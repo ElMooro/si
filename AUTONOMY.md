@@ -728,3 +728,39 @@ elsewhere just moves the lie one field over.
 10. **A source's own slip is the source's data.** The off-scale cell stays in the table as his file has it and is named
     under the picture; a rating that changed between two of his files (Barbados, B2 to C) is checked against his cells
     (ops 7005) and shown as he publishes it. Neither is corrected here.
+
+## Traps banked — ops 7008–7011 (chart buttons, the beta rule, industry discount rates, 2026-11-28)
+
+1. **Every key ending `.json` or `.html` in the live bucket is public, whatever its prefix.** The bucket policy's
+   public-read statement lists `*.json` and `*.html` beside `data/*`, and `*` runs across slashes (ops 7011). A map
+   written to `damodaran/derived/…json` "off the site" was answered by the bucket and by the data proxy (which hands
+   through whatever the bucket serves) for 22 minutes. A document for the engines only is kept gzipped under a name
+   that matches none of the forty patterns; the deploy gate pins the patterns (`test_damodaran_bank.py`).
+2. **"Not under `data/`" is not "not served", and the site is not the only door.** ops 7004 asked the bucket only for
+   a spreadsheet (refused: `.xls` matches nothing) and ops 7009 checked a prefix. A "kept private" check asks for the
+   very key from outside at all three doors - site, bucket, data proxy - and fails on anything but a refusal.
+3. **A ticker is not a company across exchanges.** His company list holds 48,157 rows on every exchange: XTRA:COP is
+   not ConocoPhillips and ASX:ALL is not Allstate (ops 7008). Only the main US exchanges are read; a ticker placed in
+   two industries is dropped.
+4. **A beta outside 0.2 to 3 is an accident of its window.** 110 of 1,500 in the factor book (34 negative, a new
+   listing at 0.000, a spin-off at -7.34): five companies had a negative cost of capital and one topped the ranking.
+   The rule (own, then his industry's, then sector peers', then 1.0) is applied in both passes and every company's
+   source is in the output. With the rule off the pass reproduces the live document exactly - that is the dry run.
+5. **A new version of the bank derives everything again.** Its signature includes the version, so a narrowed run still
+   rewrote 237 documents. The dry run compares each with the live one: nothing but the version may differ.
+6. **A key that moves is not rewritten by an unchanged signature.** The company group is derived again when its
+   documents do not list the key it is kept at now (`COMPANY_KEY not in documents`), without asking his server.
+7. **Measure before raising memory.** 1,024 MB was planned for a 22 MB workbook; read one sheet at a time
+   (`xlrd on_demand`) the whole run peaked at 122 MB. The config stayed at 512.
+8. **A document that stores a rounded input cannot be recomputed to the cent.** GF Value keeps growth to two places of
+   a percent: a re-discounting from its `dcf_meta` agrees to a tenth of a percent, not to $0.01. The dry run's
+   reproduction check allows exactly that and no more.
+9. **An industry's cost of capital is low where the industry is mostly debt.** His table gives Financial Svcs.
+   (Non-bank & Insurance) 5.00% (equity 27% of capital; cost of equity 8.27%), money-center banks 4.98%, power 5.01%,
+   integrated oil 5.07%, REITs 5.32%. Discounting a company's cash flows at it lifts the DCF most there (Visa and
+   Mastercard are placed in Financial Svcs.). Applied as asked; the cost-of-equity alternative is Khalid's call.
+10. **A chart cache tag goes beside its neighbours, never last.** Older gates require `&ldr=20261105"` to end both
+    script addresses; the new tag sits after Held by funds'. Two buttons beside one of "the twelve" keep the twelve's
+    tests true by naming the neighbours, not by loosening the order.
+11. **A hand run for proof sends no message.** `justhodl-gf-value` messages Telegram when five or more companies are
+    deep value; `{"no_alert": true}` skips it for a run made to prove a change. The engine's own run messages as before.
