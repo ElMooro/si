@@ -11,6 +11,8 @@ What is read:
   * histretSP.xls     - annual returns on stocks, bills, bonds, real estate and gold since 1928
   * ctryprem*.xlsx    - equity and country risk premiums by country (the newest of the dated files)
   * every file with an "industry averages" table (cost of capital, betas, margins, multiples, ... by region)
+  * indname.xls       - his list of companies and the industry he places each in (48,000 worldwide); only the
+                        companies listed on the main US exchanges are read, into a map kept off the site
 
 Workbooks made on a Mac count days from 1904, the others from 1900: the workbook says which, and it is obeyed.
 """
@@ -20,7 +22,7 @@ import re
 import zipfile
 import xml.etree.ElementTree as ET
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 SOURCE = "Aswath Damodaran, Damodaran Online (NYU Stern)"
 SITE = "https://pages.stern.nyu.edu/~adamodar/"
 ATTRIBUTION = "Data: Aswath Damodaran, Damodaran Online, Stern School of Business at New York University (pages.stern.nyu.edu/~adamodar)."
@@ -144,6 +146,57 @@ def excel_date(value, date1904=False):
         return None
     base = date(1904, 1, 1) if date1904 else date(1899, 12, 30)
     return (base + timedelta(days=int(value))).isoformat()
+
+
+# ------------------------------------------------------------------------------------------- his company list
+US_EXCHANGES = ("NYSE", "NasdaqGS", "NasdaqGM", "NasdaqCM", "NYSEAM", "NYSEArca", "BATS")
+
+
+def ticker_key(t):
+    """A ticker as the factor book and FMP write it: 'BRK.A' and 'BRK/A' are 'BRK-A'."""
+    return re.sub(r"[./ ]+", "-", str(t).strip().upper())
+
+
+def one_xls_sheet(raw, pattern):
+    """The rows of the one sheet of an old-format workbook whose name matches: the other sheets are never loaded
+    (his company list repeats 48,000 rows on three sheets)."""
+    import xlrd
+    wb = xlrd.open_workbook(file_contents=raw, on_demand=True)
+    name = next((n for n in wb.sheet_names() if re.search(pattern, n, re.I)), None) or wb.sheet_names()[0]
+    sh = wb.sheet_by_name(name)
+    rows = [[(c.value if c.ctype not in (0, 5, 6) else None) for c in sh.row(i)] for i in range(sh.nrows)]
+    wb.unload_sheet(name)
+    return name, rows
+
+
+def company_industries(rows):
+    """{ticker: industry} for the companies his list places on a main US exchange, and what was set aside.
+    A ticker is unique on those exchanges; the same letters on a foreign exchange are another company
+    (XTRA:COP is not ConocoPhillips), so nothing but those exchanges is read."""
+    h = next((i for i, x in enumerate(rows[:30]) if any(isinstance(c, str) and re.search(r"ticker", c, re.I) for c in x)), None)
+    if h is None:
+        raise ValueError("no heading row naming a ticker")
+    head = [text(c) for c in rows[h]]
+    jt = next(i for i, c in enumerate(head) if re.search(r"ticker", c, re.I))
+    ji = next((i for i, c in enumerate(head) if re.search(r"industry", c, re.I)), None)
+    if ji is None:
+        raise ValueError("no heading naming an industry")
+    out, clash, other = {}, [], 0
+    for x in rows[h + 1:]:
+        if len(x) <= max(jt, ji) or not isinstance(x[jt], str) or not isinstance(x[ji], str) or ":" not in x[jt] or not x[ji].strip():
+            continue
+        exch, tick = x[jt].split(":", 1)
+        if exch.strip() not in US_EXCHANGES:
+            other += 1
+            continue
+        k, ind = ticker_key(tick), text(x[ji])
+        if k in out and out[k] != ind:
+            clash.append(k)
+            continue
+        out[k] = ind
+    for k in set(clash):                      # the same ticker placed in two industries: neither is believed
+        out.pop(k, None)
+    return {"map": out, "set_aside_two_industries": sorted(set(clash)), "on_other_exchanges": other, "headings": head}
 
 
 # -------------------------------------------------------------------------------------------------------- helpers

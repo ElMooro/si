@@ -86,6 +86,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 import boto3
+import dam_industry as _ind
 try:
     import _fred_shim  # noqa: F401
 except Exception:
@@ -99,7 +100,7 @@ try:  # the FMP statement bulks (aws/shared/fmp_bank) - the 3-year EVA series wi
 except Exception:  # noqa: BLE001
     _bank = None
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 MARKET_MIN_MCAP_USD = 2_000_000_000
 MARKET_CANDIDATES = int(os.environ.get("EVA_MARKET_CANDIDATES", "1500"))
 MARKET_MOMENTUM_TOP = int(os.environ.get("EVA_MARKET_MOMENTUM_TOP", "60"))
@@ -305,6 +306,54 @@ def percentile_rank(values, sample):
     return round(100.0 * (n_below + 0.5 * n_equal) / len(cleaned), 1)
 
 
+# ---------- the beta ----------
+# A beta is the company's own when it is one a cost of equity can be built on. Outside 0.2 to 3 it is an accident of
+# the window it was measured over (a spin-off's first weeks, an oil major in a year the market ran on something
+# else): FDXF's -7.34 gave a cost of capital of -25.7% and the top of the ranking. Then, in order: the beta of the
+# company's industry in Damodaran's table (his own company list says which industry); the median usable beta of its
+# sector among the companies of this run; 1.0. The output says which, for every company.
+BETA_LOW, BETA_HIGH = 0.2, 3.0
+BETA_LIST = 400            # the companies whose beta was set aside that the document lists, largest first
+_INDUSTRIES = {"obj": None}
+_SECTOR_BETA = {}
+
+
+def usable(beta):
+    return beta is not None and BETA_LOW <= beta <= BETA_HIGH
+
+
+def beta_for(symbol, sector, own):
+    """(the beta to use, where it came from, the company's industry in his list or None)."""
+    ind = _INDUSTRIES["obj"]
+    industry = ind.industry_of(symbol) if ind is not None else None
+    if usable(own):
+        return own, "own", industry
+    if industry:
+        b = ind.figure(industry, "beta", BETA_LOW, BETA_HIGH)
+        if b is not None:
+            return round(b, 3), "industry", industry
+    b = _SECTOR_BETA.get(sector)
+    if b is not None:
+        return b, "sector peers", industry
+    return 1.0, "market", industry
+
+
+def sector_betas(rows):
+    """{sector: median usable beta} over the companies of a run."""
+    by = {}
+    for r in rows:
+        b = safe_float(r.get("beta"))
+        if usable(b) and r.get("sector"):
+            by.setdefault(r["sector"], []).append(b)
+    return {k: round(statistics.median(v), 3) for k, v in by.items() if len(v) >= 5}
+
+
+def beta_note(comp, own, source, industry):
+    if isinstance(comp, dict):
+        comp.update(beta_own=own, beta_source=source, industry=industry)
+    return comp
+
+
 # ---------- the equity risk premium ----------
 def premium_from_bank(s3=None, today=None):
     """The implied equity risk premium the warehouse holds (justhodl-damodaran reads Aswath Damodaran's monthly file):
@@ -473,7 +522,8 @@ def analyze_ticker(symbol, sector, rf_pct, ig_spread_pct, bank_only=False, row=N
 
     market_cap = safe_float(q.get("marketCap"))
     price = safe_float(q.get("price"))
-    beta = safe_float(prof.get("beta"))
+    own_beta = safe_float(prof.get("beta"))
+    beta, beta_source, his_industry = beta_for(symbol, sector, own_beta)
     eff_tax = safe_float(ratios.get("effectiveTaxRateTTM"))
     roic_ttm = safe_float(km.get("returnOnInvestedCapitalTTM"))  # decimal
     invested_capital = safe_float(km.get("investedCapitalTTM"))
@@ -491,6 +541,7 @@ def analyze_ticker(symbol, sector, rf_pct, ig_spread_pct, bank_only=False, row=N
 
     wacc_pct, wacc_comp = compute_wacc(
         market_cap, total_debt, beta, eff_tax, rf_pct, ig_spread_pct)
+    beta_note(wacc_comp, own_beta, beta_source, his_industry)
     if wacc_pct is None:
         return {"ticker": symbol, "sector": sector, "ok": False,
                 "reason": "wacc calc failed", "source": labels.get("source")}
@@ -554,6 +605,8 @@ def market_pass(rf_pct, ig_spread_pct):
         return {"available": False, "reason": "factor book screen failed: %s" % str(e)[:80]}
     rows.sort(key=lambda r: -(r.get("mcap") or 0))
     rows = rows[:MARKET_CANDIDATES]
+    _SECTOR_BETA.clear()
+    _SECTOR_BETA.update(sector_betas(rows))
     results = []
     for r in rows:
         try:
@@ -588,6 +641,7 @@ def market_pass(rf_pct, ig_spread_pct):
         "pct_value_creators": round(100.0 * n_creators / n_valid, 1) if n_valid else None,
         "regime": classify_universe(results),
         "n_super_compounders": sum(1 for x in valid if x.get("super_compounder")),
+        "betas": beta_counts(valid),
         "medians": {"eva_spread_pct": round(statistics.median(spreads), 2) if spreads else None,
                     "roic_pct": round(statistics.median([x["roic_ttm_pct"] for x in valid]), 2) if valid else None,
                     "wacc_pct": round(statistics.median([x["wacc_pct"] for x in valid]), 2) if valid else None},
@@ -606,7 +660,8 @@ def _eva_spread_only(symbol, sector, rf_pct, ig_spread_pct, row):
     q, prof, km, ratios = facts
     market_cap = safe_float(q.get("marketCap"))
     price = safe_float(q.get("price"))
-    beta = safe_float(prof.get("beta"))
+    own_beta = safe_float(prof.get("beta"))
+    beta, beta_source, his_industry = beta_for(symbol, sector, own_beta)
     eff_tax = safe_float(ratios.get("effectiveTaxRateTTM"))
     roic_ttm = safe_float(km.get("returnOnInvestedCapitalTTM"))
     invested_capital = safe_float(km.get("investedCapitalTTM"))
@@ -615,6 +670,7 @@ def _eva_spread_only(symbol, sector, rf_pct, ig_spread_pct, row):
     if roic_ttm is None or invested_capital is None or invested_capital <= 0 or market_cap is None:
         return {"ticker": symbol, "sector": sector, "ok": False, "reason": "missing core fields (roic/ic/mcap)", "source": "factor-book (bank close)"}
     wacc_pct, wacc_comp = compute_wacc(market_cap, total_debt, beta, eff_tax, rf_pct, ig_spread_pct)
+    beta_note(wacc_comp, own_beta, beta_source, his_industry)
     if wacc_pct is None:
         return {"ticker": symbol, "sector": sector, "ok": False, "reason": "wacc calc failed", "source": "factor-book (bank close)"}
     roic_pct = roic_ttm * 100.0
@@ -641,6 +697,22 @@ def classify_universe(results):
     if pct >= 0.40:
         return "MIXED"
     return "DESTROYING_VALUE_BROAD"
+
+
+def beta_counts(valid):
+    """How many companies' betas came from where, and every company whose own beta was set aside, largest first."""
+    counts, replaced = {}, []
+    for r in valid:
+        c = r.get("wacc_components") or {}
+        src = c.get("beta_source") or "own"
+        counts[src] = counts.get(src, 0) + 1
+        if src != "own":
+            replaced.append({"ticker": r.get("ticker"), "sector": r.get("sector"), "market_cap_usd": r.get("market_cap_usd"),
+                             "own": c.get("beta_own"), "used": c.get("beta"), "from": src, "industry": c.get("industry"),
+                             "wacc_pct": r.get("wacc_pct"), "eva_spread_pct": r.get("eva_spread_pct")})
+    replaced.sort(key=lambda x: -(x.get("market_cap_usd") or 0))
+    return {"usable_from": BETA_LOW, "usable_to": BETA_HIGH, "counts": counts, "n_replaced": len(replaced),
+            "replaced": replaced[:BETA_LIST], "n_listed": min(len(replaced), BETA_LIST)}
 
 
 def sector_breakdown(results):
@@ -687,6 +759,8 @@ def lambda_handler(event, context):
     if ig_oas_pct is None:
         ig_oas_pct = DEFAULT_IG_SPREAD_PCT
     set_premium(premium_from_bank())
+    _INDUSTRIES["obj"] = _ind.Industries.load(boto3.client("s3"), S3_BUCKET)
+    _SECTOR_BETA.clear()
 
     results = []
     for sym, sector in STATIC_TOP50_SPX:
@@ -771,6 +845,10 @@ def lambda_handler(event, context):
             "erp_fixed": bool(_ERP.get("fixed")),
             "erp_age_days": _ERP.get("age_days"),
             "erp_fixed_until_v1_2_pct": ERP_PCT,
+            "beta_rule": "a company's own beta when it lies between %s and %s; otherwise its industry's beta in Damodaran's table, then the median of its sector in this run, then 1.0" % (BETA_LOW, BETA_HIGH),
+            "betas": beta_counts(valid),
+            "industry_table_as_of": getattr(_INDUSTRIES["obj"], "as_of", None),
+            "companies_he_places": getattr(_INDUSTRIES["obj"], "companies", 0),
             "ig_credit_spread_pct": ig_oas_pct,
             "source_rf": "FRED DGS10",
             "source_ig_spread": "FRED BAMLC0A4CBBB",
@@ -819,6 +897,9 @@ def lambda_handler(event, context):
              "eva_spread_pct": r.get("eva_spread_pct"),
              "roic_ttm_pct": r.get("roic_ttm_pct"),
              "wacc_pct": r.get("wacc_pct"),
+             "beta": (r.get("wacc_components") or {}).get("beta"),
+             "beta_source": (r.get("wacc_components") or {}).get("beta_source"),
+             "industry": (r.get("wacc_components") or {}).get("industry"),
              "eva_momentum_pct": r.get("eva_momentum_pct"),
              "mva_usd": r.get("mva_usd"),
              "value_creator": r.get("value_creator"),

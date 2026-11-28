@@ -24,7 +24,8 @@ Per-ticker computation:
   DCF:
     FCF_TTM = TTM free cash flow
     growth = clip(5yr FCF CAGR, 3%, 15%)
-    WACC = 9% default (single-rate, conservative)
+    WACC = the cost of capital of the company's industry in Damodaran's table (v1.1.0; the whole
+           market's when he does not place the company; 9% fixed only when the warehouse has neither)
     Projection: 10yr FCF stream + terminal value at 15x
     Equity value = sum(PV FCF) + PV(TV) - net_debt
     Fair price = equity_value / shares_outstanding
@@ -79,7 +80,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "data/gf-value.json"
 
@@ -90,7 +91,49 @@ TELEGRAM_CHAT = os.environ.get("TELEGRAM_CHAT_ID", "8678089260")
 
 s3 = boto3.client("s3")
 
-WACC_DEFAULT = 0.09
+WACC_DEFAULT = 0.09       # the flat rate every company was discounted at until v1.1.0; now only when the warehouse has no table
+RATE_LOW, RATE_HIGH = 0.03, 0.20     # a cost of capital outside this is not one
+import dam_industry as _ind  # noqa: E402
+_INDUSTRIES = {"obj": None}
+
+
+def discount_rate(symbol):
+    """(the rate to discount this company's cash flows at, where it came from, its industry in his list or None).
+    Its industry's cost of capital in Damodaran's table; the whole market's when he does not place the company or the
+    industry's figure is not a cost of capital; the flat 9% when the warehouse holds no table - and the output says which."""
+    ind = _INDUSTRIES["obj"]
+    if ind is not None and ind.rows:
+        industry = ind.industry_of(symbol)
+        if industry:
+            r = ind.figure(industry, "cost_of_capital", RATE_LOW, RATE_HIGH)
+            if r is not None:
+                return round(r, 4), "industry", industry
+        m = ind.market("cost_of_capital", RATE_LOW, RATE_HIGH)
+        if m is not None:
+            return round(m, 4), "market", industry
+    return WACC_DEFAULT, "fixed", None
+
+
+def dcf_enterprise_value(fcf_ttm, growth, rate):
+    """Ten years of free cash flow growing at `growth`, and fifteen times the tenth year's, all brought back at `rate`."""
+    pv_sum = 0
+    for yr in range(1, PROJECTION_YEARS + 1):
+        pv_sum += fcf_ttm * (1 + growth) ** yr / (1 + rate) ** yr
+    terminal_value = fcf_ttm * (1 + growth) ** PROJECTION_YEARS * TERMINAL_MULTIPLE
+    return pv_sum + terminal_value / (1 + rate) ** PROJECTION_YEARS
+
+
+def discounting_summary(valid):
+    """Which rate each company with a DCF was discounted at, counted, with the middle and the ends."""
+    metas = [x["dcf_meta"] for x in valid if isinstance(x.get("dcf_meta"), dict) and x["dcf_meta"].get("wacc") is not None]
+    rates = sorted(m["wacc"] for m in metas)
+    counts = {}
+    for m in metas:
+        counts[m.get("discount_source") or "fixed"] = counts.get(m.get("discount_source") or "fixed", 0) + 1
+    ind = _INDUSTRIES["obj"]
+    return {"rule": "each company's free cash flow is discounted at the cost of capital of its industry in Damodaran's table; the whole market's when he does not place the company; %.0f%% only when the warehouse has no table" % (WACC_DEFAULT * 100),
+            "n": len(rates), "counts": counts, "median": rates[len(rates) // 2] if rates else None, "lowest": rates[0] if rates else None, "highest": rates[-1] if rates else None,
+            "fixed_until_v1_1": WACC_DEFAULT, "industry_table_as_of": getattr(ind, "as_of", None), "companies_he_places": getattr(ind, "companies", 0)}
 TERMINAL_MULTIPLE = 15.0
 PROJECTION_YEARS = 10
 GROWTH_CAP_MIN = 0.03
@@ -161,8 +204,8 @@ def safe_get(d, *keys, default=None):
     return default
 
 
-def compute_dcf(income, cashflow, balance, quote, metrics):
-    """DCF intrinsic value per share."""
+def compute_dcf(income, cashflow, balance, quote, metrics, rate=WACC_DEFAULT, rate_source="fixed", industry=None):
+    """DCF intrinsic value per share, discounted at `rate`."""
     try:
         if not isinstance(cashflow, list) or not cashflow:
             return None, "no_cashflow"
@@ -185,14 +228,7 @@ def compute_dcf(income, cashflow, balance, quote, metrics):
             cagr = 0.05
         growth = max(GROWTH_CAP_MIN, min(GROWTH_CAP_MAX, cagr))
         # Project 10yr FCF + terminal value
-        pv_sum = 0
-        for yr in range(1, PROJECTION_YEARS + 1):
-            proj_fcf = fcf_ttm * (1 + growth) ** yr
-            pv_sum += proj_fcf / (1 + WACC_DEFAULT) ** yr
-        terminal_fcf = fcf_ttm * (1 + growth) ** PROJECTION_YEARS
-        terminal_value = terminal_fcf * TERMINAL_MULTIPLE
-        pv_terminal = terminal_value / (1 + WACC_DEFAULT) ** PROJECTION_YEARS
-        enterprise_value = pv_sum + pv_terminal
+        enterprise_value = dcf_enterprise_value(fcf_ttm, growth, rate)
         # Subtract net debt
         if isinstance(balance, list) and balance:
             bs = balance[0]
@@ -216,7 +252,7 @@ def compute_dcf(income, cashflow, balance, quote, metrics):
             return None, "negative_dcf"
         return round(dcf_per_share, 2), {
             "fcf_ttm": fcf_ttm, "growth_used": round(growth * 100, 2),
-            "wacc": WACC_DEFAULT, "shares": shares,
+            "wacc": rate, "discount_source": rate_source, "industry": industry, "shares": shares,
             "net_debt": net_debt}
     except Exception as e:
         return None, f"dcf_err:{str(e)[:50]}"
@@ -400,9 +436,10 @@ def analyze_ticker(symbol):
         if not price or price <= 0:
             return None
 
+        rate, rate_source, industry = discount_rate(symbol)
         dcf_val, dcf_meta = compute_dcf(
             d.get("income"), d.get("cashflow"), d.get("balance"),
-            quote, d.get("metrics"))
+            quote, d.get("metrics"), rate, rate_source, industry)
         evebit_val, evebit_meta = compute_evebit(
             d.get("income"), d.get("balance"), quote, d.get("metrics"))
         graham_val, graham_meta = compute_graham(
@@ -439,6 +476,7 @@ def analyze_ticker(symbol):
             "price_5yr_low": round(p52_low, 2) if p52_low else None,
             "price_5yr_high": round(p52_high, 2) if p52_high else None,
             "dcf_meta": dcf_meta if isinstance(dcf_meta, dict) else None,
+            "industry": industry,
             "evebit_meta": evebit_meta if isinstance(evebit_meta, dict) else None,
             "graham_meta": graham_meta if isinstance(graham_meta, dict) else None,
         }
@@ -466,6 +504,7 @@ def lambda_handler(event, context):
     if not FMP_KEY:
         return {"statusCode": 500,
                 "body": json.dumps({"ok": False, "error": "no_fmp_key"})}
+    _INDUSTRIES["obj"] = _ind.Industries.load(s3, S3_BUCKET)
     try:
         universe = get_sp500()
         if not universe:
@@ -539,14 +578,15 @@ def lambda_handler(event, context):
             "most_overvalued": most_overvalued,
             "all_tickers": sorted(valid,
                                   key=lambda x: -x["margin_of_safety_pct"]),
+            "discounting": discounting_summary(valid),
             "methodology": {
-                "wacc": WACC_DEFAULT,
+                "wacc": "the cost of capital of each company's industry (Damodaran's table, data/industry-benchmarks.json); see discounting",
                 "terminal_multiple": TERMINAL_MULTIPLE,
                 "projection_years": PROJECTION_YEARS,
                 "growth_cap_min": GROWTH_CAP_MIN,
                 "growth_cap_max": GROWTH_CAP_MAX,
                 "composite_weights": COMP_WEIGHTS,
-                "lenses": ["DCF (10yr FCF + 15x terminal at 9% WACC)",
+                "lenses": ["DCF (10yr FCF + 15x terminal, discounted at the industry's cost of capital)",
                            "EV/EBIT (10yr median multiple, outlier-pruned)",
                            "Graham Number (sqrt(22.5 * EPS * BVPS))"],
                 "rating_bands": {
@@ -574,8 +614,9 @@ def lambda_handler(event, context):
                       ContentType="application/json",
                       CacheControl="max-age=900")
 
-        # Telegram alert if 5+ DEEP_VALUE picks
-        if n_deep_value >= 5:
+        # Telegram alert if 5+ DEEP_VALUE picks. A run asked for by hand to prove a change passes no_alert: the
+        # engine's own run of the day is the one that messages.
+        if n_deep_value >= 5 and not (isinstance(event, dict) and event.get("no_alert")):
             top5 = deepest_value[:5]
             lines = "\n".join(
                 f"- {x['ticker']} MoS {x['margin_of_safety_pct']:+.0f}% "

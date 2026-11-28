@@ -5466,6 +5466,8 @@ else if(o.id==="rvol"){
       "<button class='wsico wsdesk' id=btn-ins title='Insiders · open-market insider buys, clusters, selling clusters'><span class=g>In</span><span class=l>Insiders</span></button>"+
       "<button class='wsico wsdesk' id=btn-opta title='Options · dealer gamma per stock, squeeze setups, OPEX'><span class=g>Op</span><span class=l>Options</span></button>"+
       "<button class='wsico wsdesk' id=btn-val title='Value · every S&P 500 name, cheap against expensive'><span class=g>Va</span><span class=l>Value</span></button>"+
+      "<button class='wsico wsdesk' id=btn-eva title='EVA · which companies earn more than their capital costs them'><span class=g>Ev</span><span class=l>EVA</span></button>"+
+      "<button class='wsico wsdesk' id=btn-coc title='Cost of capital · the equity risk premium, country premiums, and cost of capital by industry'><span class=g>CoC</span><span class=l>Cost of capital</span></button>"+
       "<button class='wsico wsdesk' id=btn-cbond title='Corp bonds · bond trades company by company, duration, maturity wall'><span class=g>CB</span><span class=l>Corp bonds</span></button>"+
       "<button class='wsico wsdesk' id=btn-plumb title='Plumbing · five-layer funding stress'><span class=g>Pl</span><span class=l>Plumbing</span></button>"+
       "<button class='wsico wsdesk' id=btn-liq title='Liquidity · Fed and Treasury net liquidity'><span class=g>Lq</span><span class=l>Liquidity</span></button>"+
@@ -5559,6 +5561,8 @@ else if(o.id==="rvol"){
     var bins=document.getElementById("btn-ins"); if(bins) bins.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("insiders"); };
     var bopta=document.getElementById("btn-opta"); if(bopta) bopta.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("optx"); };
     var bval=document.getElementById("btn-val"); if(bval) bval.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("value"); };
+    var beva=document.getElementById("btn-eva"); if(beva) beva.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("eva"); };
+    var bcoc=document.getElementById("btn-coc"); if(bcoc) bcoc.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("costofcapital"); };
     var bcbond=document.getElementById("btn-cbond"); if(bcbond) bcbond.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("corpbonds"); };
     var bplumb=document.getElementById("btn-plumb"); if(bplumb) bplumb.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("plumbing"); };
     var bliq=document.getElementById("btn-liq"); if(bliq) bliq.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("liquidity"); };

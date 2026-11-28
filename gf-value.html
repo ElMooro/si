@@ -85,6 +85,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
   </section>
 
   <div class="callout" id="topcall"><strong>Deepest value pick</strong><span id="topcall_txt">loading…</span></div>
+  <p id="disc_note" style="color:var(--mute,#a8b3c7);font-size:12px;line-height:1.6;margin:10px 2px 0"></p>
 
   <div class="tabs">
     <div class="tab active" data-t="deep">Deepest Value (Top 25)</div>
@@ -113,7 +114,7 @@ tr:hover td{background:rgba(255,255,255,.02)}
       <strong>3-Lens Composite Fair Value</strong>
       <p>The GuruFocus approach (and the institutional consensus going back to Graham 1949 and Damodaran 2002) is that no single valuation method works across all business types. Cyclicals break P/E. Capital-intensive businesses break free-cash-flow growth assumptions. Negative-EPS firms break Graham. So we blend three independent lenses:</p>
       <ul>
-        <li><strong style="color:var(--green)">DCF Fair Value (40%)</strong> — 10-year projected free-cash-flow stream discounted at 9% WACC + terminal value at 15× the year-10 FCF. Growth rate is the 5-year FCF CAGR, clipped to 3–15% to prevent runaway projections. Net debt subtracted.</li>
+        <li><strong style="color:var(--green)">DCF Fair Value (40%)</strong> — 10-year projected free-cash-flow stream discounted at the cost of capital of the company's industry (<a href="/cost-of-capital.html" style="color:inherit;text-decoration:underline dotted">Damodaran's table</a>; the whole market's when he does not place the company) + terminal value at 15× the year-10 FCF. Growth rate is the 5-year FCF CAGR, clipped to 3–15% to prevent runaway projections. Net debt subtracted.</li>
         <li><strong style="color:var(--cyan)">EV/EBIT Multiple (35%)</strong> — Apply the company&rsquo;s own 10-year median EV/EBIT multiple (outliers >3σ pruned) to TTM EBIT. Capped at 8×–30× range. Bridge from enterprise to equity via cash/debt/minority.</li>
         <li><strong style="color:var(--purple)">Graham Number (25%)</strong> — √(22.5 × EPS × BVPS). Defensive floor — only valid when both EPS and book value per share are positive. Conservative baseline that flags over-extension.</li>
       </ul>
@@ -144,6 +145,10 @@ function rowHTML(r){
   const cls=RATCLS[r.rating]||"fair";
   const mosClass=r.margin_of_safety_pct>=0?"pos":"neg";
   const lenses=(r.lenses_used||[]).join(",");
+  const m=r.dcf_meta||{}, rate=m.wacc!=null?(m.wacc*100).toFixed(2)+"%":"—";
+  const placed=r.industry||m.industry||"";
+  const how=m.discount_source==="industry"?"his table's cost of capital for "+(placed||"its industry"):m.discount_source==="market"?"the whole market's cost of capital (he does not place this company)":m.wacc!=null?"a fixed rate":"";
+  const where=placed?esc(placed):m.discount_source==="market"?"not placed · whole market":"—";
   return `<tr>
     <td><span class="tk">${esc(r.ticker)}</span></td>
     <td>${usd(r.price)}</td>
@@ -151,19 +156,21 @@ function rowHTML(r){
     <td><span class="mono ${mosClass}">${pct(r.margin_of_safety_pct,1)}</span></td>
     <td><span class="flag ${cls}">${(r.rating||"").replace(/_/g," ")}</span></td>
     <td class="mono">${usd(r.dcf_fair_value)}</td>
+    <td class="mono" data-col="rate" title="${esc(how).replace(/"/g,"&quot;")}">${rate}</td>
     <td class="mono">${usd(r.evebit_fair_value)}</td>
     <td class="mono">${usd(r.graham_number)}</td>
     <td class="mono" style="color:var(--dim);font-size:10px">${esc(lenses)} (${r.n_lenses})</td>
+    <td data-col="industry" style="color:var(--dim);font-size:11px">${where}</td>
   </tr>`;
 }
 
 function tableHTML(rows){
   if(!rows||!rows.length){return `<div class="empty">No results.</div>`;}
-  const head=`<table><thead><tr>
+  const head=`<div class="gfv-scroll" style="overflow-x:auto"><table><thead><tr>
     <th>Ticker</th><th>Price</th><th>GF Value</th><th>MoS</th><th>Rating</th>
-    <th>DCF</th><th>EV/EBIT</th><th>Graham</th><th>Lenses</th>
+    <th>DCF</th><th title="The rate the DCF discounts at: the cost of capital of the company's industry">DCF rate</th><th>EV/EBIT</th><th>Graham</th><th>Lenses</th><th>Industry</th>
   </tr></thead><tbody>`;
-  return head+rows.map(rowHTML).join("")+"</tbody></table>";
+  return head+rows.map(rowHTML).join("")+"</tbody></table></div>";      // eleven columns: on a narrow screen the table scrolls in its own box, not the page
 }
 
 (async()=>{
@@ -174,6 +181,10 @@ function tableHTML(rows){
   }
   document.getElementById("k_regime").innerHTML=`<span class="regime-tag ${REGCLS[d.universe_state]||'fair'}" style="background:rgba(0,0,0,.35)">${(d.universe_state||'').replace('MARKET_','')}</span>`;
   document.getElementById("k_regime_sub").textContent=`median MoS ${pct(d.universe_median_mos_pct,1)} (n=${d.n_valid||0})`;
+  (function(){ const el=document.getElementById("disc_note"), x=d.discounting; if(!el) return;
+    if(!x||x.median==null){ el.textContent="Discount rate: a flat 9% for every company (the document is from before the change)."; return; }
+    const c=x.counts||{}, f=v=>(v*100).toFixed(2)+"%";
+    el.textContent=`Discount rates in this run: ${f(x.lowest)} to ${f(x.highest)}, median ${f(x.median)} · ${c.industry||0} companies at their industry's cost of capital, ${c.market||0} at the whole market's${c.fixed?`, ${c.fixed} at the fixed 9%`:''} · his table of ${x.industry_table_as_of||"—"}. Each company's rate and industry are in the tables below.`; })();
   document.getElementById("k_deep").textContent=d.n_deep_value||0;
   document.getElementById("k_undv").textContent=d.n_undervalued||0;
   document.getElementById("k_fair").textContent=d.n_fair||0;

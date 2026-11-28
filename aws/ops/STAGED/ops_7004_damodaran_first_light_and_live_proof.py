@@ -340,7 +340,7 @@ def main():
         us, hp = P["us"], P["home_page"]
         say("premium: %s%% at the start of %s (%s), T.Bond %s%%, expected return %s%% | a month before %s, a year before %s | his page %s -> %s, agree %s" % (
             us["premium_pct"], us["as_of"], us["measure"], us["tbond_pct"], us["expected_return_pct"], us["a_month_before"], us["a_year_before"], hp.get("page_date"), hp.get("page_values_pct"), hp.get("agree")))
-        ck(P["version"] == "1.0.0" and len(us["measures"]) == 5 and hp.get("agree") is True and [m["pct"] for m in us["measures"]] == hp.get("page_values_pct") and 2.0 < us["premium_pct"] < 8.0,
+        ck(P["version"] in ("1.0.0", "1.1.0") and len(us["measures"]) == 5 and hp.get("agree") is True and [m["pct"] for m in us["measures"]] == hp.get("page_values_pct") and 2.0 < us["premium_pct"] < 8.0,
            "the premium document carries his page's five figures for %s: %s" % (hp.get("page_date"), [m["pct"] for m in us["measures"]]))
         ck(P["monthly"]["from"][:7] == "2008-09" and P["monthly"]["n"] >= 200 and P["annual"]["from"] == 1960 and P["returns"]["from"] == 1928 and len(P["returns"]["premiums_worked_here"]) == 3 and P["attribution"].startswith("Data: Aswath Damodaran"),
            "monthly since %s (%d rows; his file skips %s), annual since %s, returns since %s, his name on it" % (P["monthly"]["from"], P["monthly"]["n"], P["monthly"]["months_his_file_skips"], P["annual"]["from"], P["returns"]["from"]))
@@ -399,7 +399,7 @@ def main():
                  "creators": "%s of %s" % (E.get("n_value_creators"), E.get("n_valid")), "medians": E.get("universe_medians"),
                  "market": {k: (E.get("market") or {}).get(k) for k in ("n_valid", "n_value_creators", "pct_value_creators", "regime", "medians", "n_super_compounders")}}
         say("after:  %s" % json.dumps(after))
-        ck(E.get("version") == "1.2.0" and w.get("equity_risk_premium_pct") == us["premium_pct"] and w.get("erp_fixed") is False and w.get("erp_as_of") == us["as_of"] and w.get("erp_fixed_until_v1_2_pct") == 5.5,
+        ck(E.get("version") in ("1.2.0", "1.3.0") and w.get("equity_risk_premium_pct") == us["premium_pct"] and w.get("erp_fixed") is False and w.get("erp_as_of") == us["as_of"] and w.get("erp_fixed_until_v1_2_pct") == 5.5,
            "the EVA document is built on the bank's premium: %s%% as of %s, not a fixed figure" % (w.get("equity_risk_premium_pct"), w.get("erp_as_of")))
         ck(str(w.get("source_erp", "")).startswith("Damodaran implied ERP at the start of %s" % us["as_of"][:7]) and ("ERP=%s%%" % us["premium_pct"]) in (E.get("methodology") or {}).get("wacc", ""),
            "and says so in its own words: %s" % w.get("source_erp"))

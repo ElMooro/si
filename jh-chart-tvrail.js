@@ -267,6 +267,8 @@
       insiders: ["Insiders · open-market insider buys, clusters, selling clusters", "/insiders.html"],
       optx: ["Options · dealer gamma per stock, squeeze setups, OPEX", "/options-analytics.html"],
       value: ["Value · every S&P 500 name, cheap against expensive", "/valuations.html"],
+      eva: ["EVA · which companies earn more than their capital costs them", "/eva.html"],
+      costofcapital: ["Cost of capital · equity risk premium, country premiums, industry cost of capital", "/cost-of-capital.html"],
       corpbonds: ["Corp bonds · bond trades company by company, duration, maturity wall", "/corpbonds.html"],
       plumbing: ["Plumbing · five-layer funding stress", "/plumbing.html"],
       liquidity: ["Liquidity · Fed and Treasury net liquidity", "/liquidity.html"],

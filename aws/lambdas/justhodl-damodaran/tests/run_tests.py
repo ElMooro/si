@@ -20,6 +20,7 @@ import dam_core as C            # noqa: E402
 import lambda_function as L     # noqa: E402
 
 XLS = open(os.path.join(HERE, "layouts.xls"), "rb").read()
+COMPANIES = open(os.path.join(HERE, "companies.xls"), "rb").read()       # a made-up company list in his layout, on three sheets as his is
 NOW = datetime(2026, 11, 28, 23, 17, tzinfo=timezone.utc)
 
 
@@ -181,6 +182,22 @@ def test_an_industry_table_is_found_under_its_preamble():
     assert C.industry_table(C.book(month_file())) is None and C.industry_table(C.book(country_file())) is None, "a workbook with no such table is not forced into one"
 
 
+def test_his_company_list_is_read_for_the_us_exchanges_only():
+    sheet, rows = C.one_xls_sheet(COMPANIES, r"by industry")
+    assert sheet == "By industry" and len(rows) == 9 and rows[0][1] == "Exchange:Ticker"
+    t = C.company_industries(rows)
+    assert t["map"]["CHPX"] == "Semiconductor", "the same letters on a foreign exchange are another company and are not read"
+    assert "PNKX" not in t["map"] and t["on_other_exchanges"] == 2, "nor is the over-the-counter market"
+    assert t["map"]["MUH-A"] == "Software (System & Application)", "a share class is written as the factor book writes it"
+    assert "TWX" not in t["map"] and t["set_aside_two_industries"] == ["TWX"], "a ticker placed in two industries is believed in neither"
+    assert C.ticker_key(" brk.a ") == "BRK-A" and C.ticker_key("BF/B") == "BF-B"
+    try:
+        C.company_industries([["Company Name", "Something else"], ["x", "y"]])
+        raise AssertionError("a sheet with no ticker heading is not a company list")
+    except ValueError:
+        pass
+
+
 def test_a_file_name_says_its_topic_and_region():
     assert C.region_of("wacc") == ("wacc", "US", "United States") and C.region_of("waccGlobal") == ("wacc", "Global", "Global")
     assert C.region_of("betaemerg")[1:] == ("Emerging", "Emerging markets") and C.region_of("R&DRest")[1:] == ("Rest", "Australia, NZ and Canada")
@@ -272,7 +289,8 @@ class Site:
     """His site, made up: pages, files with an ETag each, and what was asked of it."""
     def __init__(self):
         self.files = {"ERPbymonth.xlsx": month_file(), "histimpl.xls": XLS, "histretSP.xls": XLS, "ctryprem.xlsx": country_file(update=44561, mature=0.0423, us=0.0446),
-                      "ctrypremJuly26.xlsx": country_file(), "wacc.xls": XLS, "waccGlobal.xls": XLS, "R&D.xls": XLS, "ratings.xls": XLS, "S&P 500 Value.xlsx": month_file()}
+                      "ctrypremJuly26.xlsx": country_file(), "wacc.xls": XLS, "waccGlobal.xls": XLS, "R&D.xls": XLS, "ratings.xls": XLS, "S&P 500 Value.xlsx": month_file(),
+                      "indname.xls": COMPANIES}
         self.tags = {n: '"v1-%s"' % n for n in self.files}
         self.asked, self.broken, self.home = [], set(), HOME_HTML
 
@@ -298,10 +316,11 @@ def go(site, s3, **kw):
 def test_a_first_run_banks_reads_and_publishes():
     site, s3 = Site(), Bucket()
     summary, docs = go(site, s3)
-    assert summary["ok"] and summary["listed"] == 10 and summary["asked"] == 10 and len(summary["changed"]) == 10 and summary["swept"] and not summary["trouble"], summary
-    assert summary["groups"] == {"premium": "derived", "country": "derived", "industry": "derived"} and summary["premium"] == {"as_of": "2026-11-01", "pct": 4.41}
+    assert summary["ok"] and summary["listed"] == 11 and summary["asked"] == 11 and len(summary["changed"]) == 11 and summary["swept"] and not summary["trouble"], summary
+    assert summary["groups"] == {"premium": "derived", "country": "derived", "industry": "derived", "company": "derived"} and summary["premium"] == {"as_of": "2026-11-01", "pct": 4.41}
+    assert summary["companies"] == 4 and ("indname.xls", None) in site.asked, "his company list is asked for by name: his pages do not link it"
     raw = sorted(k for k in s3.objects if k.startswith("damodaran/raw/"))
-    assert len(raw) == 10 and "damodaran/raw/R&D.xls" in raw and s3.objects["damodaran/raw/ERPbymonth.xlsx"] == site.files["ERPbymonth.xlsx"], "every file is kept as it came"
+    assert len(raw) == 11 and "damodaran/raw/R&D.xls" in raw and s3.objects["damodaran/raw/ERPbymonth.xlsx"] == site.files["ERPbymonth.xlsx"], "every file is kept as it came"
     assert not [k for k in s3.objects if k.startswith("data/") and k.endswith((".xls", ".xlsx"))], "no file of his is put where the site serves it"
     p = json.loads(s3.objects["data/equity-risk-premium.json"])
     assert p["us"]["premium_pct"] == 4.41 and p["us"]["premium"] == 0.0441 and p["us"]["as_of"] == "2026-11-01" and p["us"]["measure"] == "sustainable_payout" and p["us"]["tbond_pct"] == 4.94
@@ -318,7 +337,11 @@ def test_a_first_run_banks_reads_and_publishes():
     t = json.loads(s3.objects["data/warm/damodaran/tables/wacc-us.json"])
     assert t["region"] == "US" and t["n"] == 7 and t["file"]["file"] == "wacc.xls" and t["attribution"] and t["caution"].startswith("Industry averages are computed once a year")
     man = json.loads(s3.objects["data/warm/damodaran/manifest.json"])
-    assert len(man["files"]) == 10 and man["sweep"] == {"at": NOW.isoformat(timespec="seconds"), "full_update": "January 9, 2026"} and len(man["runs"]) == 1 and man["files"]["wacc.xls"]["sha256"]
+    c = json.loads(s3.objects["damodaran/derived/company-industry-us.json"])
+    assert c["map"] == {"ADSX": "Advertising", "CHPX": "Semiconductor", "MUH-A": "Software (System & Application)", "ODDX": "An industry the table lacks"}, c["map"]
+    assert c["set_aside_two_industries"] == ["TWX"] and c["on_other_exchanges"] == 2 and c["industries_not_in_the_table"] == ["An industry the table lacks"] and c["sheet"] == "By industry"
+    assert not [k for k in s3.objects if k.startswith("data/") and "company" in k], "the company list is his company-level file: its map is kept off the site"
+    assert len(man["files"]) == 11 and man["sweep"] == {"at": NOW.isoformat(timespec="seconds"), "full_update": "January 9, 2026"} and len(man["runs"]) == 1 and man["files"]["wacc.xls"]["sha256"]
 
 
 def test_a_day_with_nothing_new_writes_only_the_run_log():
@@ -330,7 +353,7 @@ def test_a_day_with_nothing_new_writes_only_the_run_log():
     summary, docs = go(site, s3, now=later)
     asked = [a for a in site.asked if a[0] not in ("home.htm", "datacurrent.html")]
     assert sorted(a[0] for a in asked) == ["ERPbymonth.xlsx", "ctryprem.xlsx", "ctrypremJuly26.xlsx", "histimpl.xls", "histretSP.xls", "ratings.xls"] and all(a[1] for a in asked), "only the files that move, each with its ETag"
-    assert summary["unchanged"] == 6 and summary["changed"] == [] and summary["sweep"] is None and summary["groups"] == {"premium": "unchanged", "country": "unchanged", "industry": "unchanged"}
+    assert summary["unchanged"] == 6 and summary["changed"] == [] and summary["sweep"] is None and summary["groups"] == {"premium": "unchanged", "country": "unchanged", "industry": "unchanged", "company": "unchanged"}
     assert s3.puts == ["data/warm/damodaran/manifest.json"] and docs == {}, "no document is rewritten for nothing"
     assert len(json.loads(s3.objects["data/warm/damodaran/manifest.json"])["runs"]) == 2
 
@@ -344,7 +367,7 @@ def test_a_new_month_keeps_the_file_it_replaces():
     site.home = HOME_HTML.replace("November 1, 2026 = 4.41 %", "December 1, 2026 = 4.50 %")
     s3.puts.clear()
     summary, docs = go(site, s3, now=datetime(2026, 12, 2, 23, 17, tzinfo=timezone.utc))
-    assert summary["changed"] == ["ERPbymonth.xlsx"] and summary["groups"] == {"premium": "derived", "country": "unchanged", "industry": "unchanged"} and summary["premium"] == {"as_of": "2026-12-01", "pct": 4.5}
+    assert summary["changed"] == ["ERPbymonth.xlsx"] and summary["groups"] == {"premium": "derived", "country": "unchanged", "industry": "unchanged", "company": "unchanged"} and summary["premium"] == {"as_of": "2026-12-01", "pct": 4.5}
     assert s3.copies == [("damodaran/raw/ERPbymonth.xlsx", "damodaran/raw/_superseded/ERPbymonth.xlsx.20261102")] and s3.objects["damodaran/raw/_superseded/ERPbymonth.xlsx.20261102"] == old
     assert sorted(s3.puts) == ["damodaran/raw/ERPbymonth.xlsx", "data/equity-risk-premium.json", "data/warm/damodaran/manifest.json"], s3.puts
     man = json.loads(s3.objects["data/warm/damodaran/manifest.json"])
@@ -366,7 +389,7 @@ def test_a_file_resaved_with_the_same_content_changes_nothing():
 def test_a_dry_run_writes_nothing_and_still_derives():
     site, s3 = Site(), Bucket()
     summary, docs = go(site, s3, dry_run=True)
-    assert s3.objects == {} and s3.puts == [] and summary["dry_run"] and summary["ok"] and len(summary["changed"]) == 10
+    assert s3.objects == {} and s3.puts == [] and summary["dry_run"] and summary["ok"] and len(summary["changed"]) == 11 and docs["damodaran/derived/company-industry-us.json"]["n"] == 4
     assert docs["data/equity-risk-premium.json"]["us"]["premium_pct"] == 4.41 and len([k for k in docs if "/tables/" in k]) == 3
 
 
@@ -376,7 +399,7 @@ def test_trouble_is_named_and_does_not_stop_the_rest():
     site.files["ratings.xls"] = b"<html>moved</html>"
     summary, docs = go(site, s3)
     assert summary["ok"] and sorted(summary["trouble"]) == ["ratings.xls: not a spreadsheet (18 bytes)", "waccGlobal.xls: HTTP 404"], summary["trouble"]
-    assert len(summary["changed"]) == 8 and "damodaran/raw/ratings.xls" not in s3.objects and "data/equity-risk-premium.json" in s3.objects
+    assert len(summary["changed"]) == 9 and "damodaran/raw/ratings.xls" not in s3.objects and "data/equity-risk-premium.json" in s3.objects
     site2, s32 = Site(), Bucket()
     site2.files["ERPbymonth.xlsx"] = country_file()                     # the monthly file is not what it should be
     summary2, _ = go(site2, s32)
@@ -398,7 +421,7 @@ def test_a_run_can_be_narrowed_and_stops_when_its_time_is_up():
     ticks = iter(range(0, 100000, 100))
     site2, s32 = Site(), Bucket()
     summary2, _ = go(site2, s32, clock=lambda: next(ticks), budget=450)
-    assert summary2["stopped"] and summary2["swept"] is False and 0 < len(summary2["changed"]) < 10, summary2
+    assert summary2["stopped"] and summary2["swept"] is False and 0 < len(summary2["changed"]) < 11, summary2
     assert not json.loads(s32.objects["data/warm/damodaran/manifest.json"])["sweep"], "an unfinished sweep is finished by the next run"
 
 

@@ -113,7 +113,7 @@ def test_book_facts_bank_history_market_pass_and_labels():
     r = lf.lambda_handler({}, None)
     assert json.loads(r["body"])["ok"] is True
     out = s3.puts["data/eva-spread.json"]
-    assert out["version"] == "1.2.0" and out["universe"].startswith("STATIC_TOP50_SPX") and out["book_as_of"]["tape"] == "2026-10-24"
+    assert out["version"] == "1.3.0" and out["universe"].startswith("STATIC_TOP50_SPX") and out["book_as_of"]["tape"] == "2026-10-24"
     by = {x["ticker"]: x for x in out["all_tickers"]}
     a = by["AAPL"]
     assert a["ok"] and a["source"] == "factor-book (bank close)" and a["history_source"] == "fmp-bank statements"
@@ -227,8 +227,76 @@ def test_the_output_says_which_premium_was_used():
     assert s32.puts["data/eva-spread.json"]["data_sources"]["equity_risk_premium"].startswith("data/equity-risk-premium.json")
 
 
+BENCH = {"as_of": "2026-01-05", "benchmarks": {"US": {"cols": [{"key": "industry"}, {"key": "firms"}, {"key": "beta"}, {"key": "cost_of_capital"}],
+                                                       "rows": [["Computers/Peripherals", 36, 1.35, 0.0971], ["Trucking", 30, 1.1, 0.081], ["Odd", 3, 9.0, 0.5], ["Total Market", 5994, 0.9121, 0.0696]]}}}
+COMPANIES = {"map": {"AAPL": "Computers/Peripherals", "FDXF": "Trucking", "BRK-A": "Odd", "GOOGL": "Computers/Peripherals", "ODD": "Odd"}}
+
+
+def test_a_beta_is_the_companys_own_only_when_a_cost_of_equity_can_be_built_on_it():
+    lf, s3, book, bank = boot()
+    ind = lf._ind.Industries(BENCH, COMPANIES)
+    assert ind.ok and ind.companies == 5 and ind.as_of == "2026-01-05"
+    lf._INDUSTRIES["obj"] = ind
+    lf._SECTOR_BETA.clear()
+    lf._SECTOR_BETA.update({"Industrials": 1.11})
+    assert lf.beta_for("AAPL", "Technology", 1.2) == (1.2, "own", "Computers/Peripherals"), "a usable beta is kept as it is"
+    assert lf.beta_for("AAPL", "Technology", 0.2)[1] == "own" and lf.beta_for("AAPL", "Technology", 3.0)[1] == "own", "the ends of the range are usable"
+    assert lf.beta_for("FDXF", "Industrials", -7.34) == (1.1, "industry", "Trucking"), "a negative beta: his industry's"
+    assert lf.beta_for("AAPL", "Technology", 5.6) == (1.35, "industry", "Computers/Peripherals") and lf.beta_for("AAPL", "Technology", 0.05)[1] == "industry"
+    assert lf.beta_for("AAPL", "Technology", None) == (1.35, "industry", "Computers/Peripherals"), "no beta at all is treated the same way"
+    assert lf.beta_for("GOOG", "Technology", -1.0) == (1.35, "industry", "Computers/Peripherals") and lf.beta_for("BRK-B", "Financial Services", 0.9)[2] == "Odd", "the other share class finds the company"
+    assert lf.beta_for("HONA", "Industrials", 0.08) == (1.11, "sector peers", None), "a company he does not list: the median of its sector in this run"
+    assert lf.beta_for("ODD", "Industrials", 0.0) == (1.11, "sector peers", "Odd"), "an industry beta that is itself out of range is not used"
+    assert lf.beta_for("ZZZ", "Nowhere", -2.0) == (1.0, "market", None)
+    lf._INDUSTRIES["obj"] = None
+    assert lf.beta_for("AAPL", "Technology", -1.0) == (1.0, "market", None) and lf.beta_for("AAPL", "Industrials", 9.0)[:2] == (1.11, "sector peers"), "without the warehouse's tables the rule still holds"
+    rows = [{"sector": "Energy", "beta": b} for b in (0.5, 0.6, 0.7, 0.8, 0.9, -3.0, 0.05, 7.0)] + [{"sector": "Thin", "beta": 1.0}] * 4 + [{"sector": None, "beta": 1.0}] * 9
+    assert lf.sector_betas(rows) == {"Energy": 0.7}, "the median of the usable betas, and only for a sector with five of them"
+    assert lf._ind.spellings("brk.b") == ["BRK-B", "BRK", "BRK-A"] and lf._ind.spellings("GOOG") == ["GOOG", "GOOGL"] and lf._ind.spellings("AAPL") == ["AAPL"]
+    empty = lf._ind.Industries(None, None)
+    assert not empty.ok and empty.industry_of("AAPL") is None and empty.market("beta", 0, 9) is None
+    lf._SECTOR_BETA.clear()
+
+
+def test_the_output_says_where_every_beta_came_from():
+    lf, s3, book, bank = boot()
+    s3.gets[lf._ind.BENCH_KEY], s3.gets[lf._ind.MAP_KEY] = BENCH, COMPANIES
+    lf.lambda_handler({}, None)
+    out = s3.puts["data/eva-spread.json"]
+    w = out["wacc_inputs"]
+    assert w["beta_rule"].startswith("a company's own beta when it lies between 0.2 and 3.0") and w["industry_table_as_of"] == "2026-01-05" and w["companies_he_places"] == 5
+    assert w["betas"]["usable_from"] == 0.2 and w["betas"]["usable_to"] == 3.0 and sum(w["betas"]["counts"].values()) == out["n_valid"]
+    rows = {x["ticker"]: x for x in out["all_tickers"] if x.get("ok")}
+    assert all(x.get("beta_source") in ("own", "industry", "sector peers", "market") and x.get("beta") is not None for x in rows.values())
+    assert rows["AAPL"]["industry"] == "Computers/Peripherals"
+    assert w["betas"]["n_replaced"] == sum(1 for x in rows.values() if x["beta_source"] != "own") == len(w["betas"]["replaced"])
+    m = out.get("market") or {}
+    if m.get("available"):
+        assert sum(m["betas"]["counts"].values()) == m["n_valid"]
+
+
+def test_the_companies_whose_beta_was_set_aside_are_listed_largest_first():
+    lf = boot()[0]
+    small = {"ticker": "SMALL", "sector": "Energy", "market_cap_usd": 5e9, "wacc_pct": 7.1, "eva_spread_pct": 2.0,
+             "wacc_components": {"beta": 0.9, "beta_own": 0.05, "beta_source": "industry", "industry": "Oil/Gas (Integrated)"}}
+    own = {"ticker": "OWN", "sector": "Technology", "market_cap_usd": 9e11, "wacc_pct": 9.0, "eva_spread_pct": 30.0,
+           "wacc_components": {"beta": 1.2, "beta_own": 1.2, "beta_source": "own", "industry": "Software (System & Application)"}}
+    big = {"ticker": "BIG", "sector": "Industrials", "market_cap_usd": 4e11, "wacc_pct": 8.4, "eva_spread_pct": -1.5,
+           "wacc_components": {"beta": 1.11, "beta_own": -0.4, "beta_source": "sector peers", "industry": None}}
+    b = lf.beta_counts([small, own, big])
+    assert [x["ticker"] for x in b["replaced"]] == ["BIG", "SMALL"] and b["n_replaced"] == 2 == b["n_listed"]
+    assert b["counts"] == {"industry": 1, "own": 1, "sector peers": 1}
+    assert b["replaced"][1] == {"ticker": "SMALL", "sector": "Energy", "market_cap_usd": 5e9, "own": 0.05, "used": 0.9, "from": "industry",
+                                "industry": "Oil/Gas (Integrated)", "wacc_pct": 7.1, "eva_spread_pct": 2.0}
+    many = lf.beta_counts([dict(small, ticker="T%d" % i, market_cap_usd=float(i)) for i in range(lf.BETA_LIST + 30)])
+    assert many["n_replaced"] == lf.BETA_LIST + 30 and many["n_listed"] == lf.BETA_LIST == len(many["replaced"])
+    assert many["replaced"][0]["ticker"] == "T%d" % (lf.BETA_LIST + 29), "the largest come first, so the ones left off a long list are the smallest"
+
+
 if __name__ == "__main__":
-    tests = [test_book_facts_bank_history_market_pass_and_labels, test_without_the_banks_the_live_path_runs_unchanged,
+    tests = [test_a_beta_is_the_companys_own_only_when_a_cost_of_equity_can_be_built_on_it, test_the_output_says_where_every_beta_came_from,
+             test_the_companies_whose_beta_was_set_aside_are_listed_largest_first,
+             test_book_facts_bank_history_market_pass_and_labels, test_without_the_banks_the_live_path_runs_unchanged,
              test_the_premium_is_read_from_the_warehouse_and_only_a_fresh_one_is_used, test_cost_of_equity_is_built_on_the_premium_of_the_run,
              test_the_output_says_which_premium_was_used]
     for t in tests:

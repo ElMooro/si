@@ -19,6 +19,8 @@ Outputs (all name him and his file):
   data/country-risk-premiums.json   equity and country risk premium, rating and default spread by country
   data/industry-benchmarks.json     cost of capital, margins, returns and multiples by industry and region, and the
                                     list of every table kept under data/warm/damodaran/tables/
+  damodaran/derived/company-industry-us.json   (off the site) the industry he places each US-listed company in, by
+                                    ticker: how an engine finds a company's row in the industry tables
 
 No engine is started from here, no event is published, nothing but his site is called. {"dry_run": true} reads and
 derives and writes nothing; {"only": ["^wacc"]} narrows a run to the files whose names match; {"force_derive": true}
@@ -43,7 +45,11 @@ OUT_PREFIX = os.environ.get("OUT_PREFIX", "data/warm/damodaran/")
 PREMIUM_KEY = os.environ.get("PREMIUM_KEY", "data/equity-risk-premium.json")
 COUNTRY_KEY = os.environ.get("COUNTRY_KEY", "data/country-risk-premiums.json")
 INDUSTRY_KEY = os.environ.get("INDUSTRY_KEY", "data/industry-benchmarks.json")
+COMPANY_KEY = os.environ.get("COMPANY_KEY", "damodaran/derived/company-industry-us.json")
 MANIFEST_KEY = OUT_PREFIX + "manifest.json"
+# His company list is not linked from the two pages a run reads; it is asked for by name.
+EXTRA = {"indname.xls": C.SITE + "pc/datasets/indname.xls"}
+COMPANY_FILE = "indname.xls"
 HOME = C.SITE + "New_Home_Page/home.htm"
 CURRENT = C.SITE + "New_Home_Page/datacurrent.html"
 UA = "Mozilla/5.0 (compatible; JustHodl.AI research data bank; +https://justhodl.ai)"
@@ -55,7 +61,7 @@ RUNS_KEPT = 60
 FREQUENT = re.compile(r"^(ERPbymonth\.xlsx|ctryprem[A-Za-z0-9]*\.xlsx|histimpl\.xls|histretSP\.xlsx?|ratings\.xls)$")
 PREMIUM_FILES = ("ERPbymonth.xlsx", "histimpl.xls", "histretSP.xls")
 COUNTRY_FILE = re.compile(r"^ctryprem[A-Za-z0-9]*\.xlsx$")
-NOT_INDUSTRY = re.compile(r"^(ERP|ctryprem|histimpl|histret|S&P500|Alldata|ratings|macro|countrytaxrates|countrystats|mktcap(risk|mult))", re.I)
+NOT_INDUSTRY = re.compile(r"^(ERP|ctryprem|histimpl|histret|S&P500|Alldata|ratings|macro|countrytaxrates|countrystats|mktcap(risk|mult)|indname)", re.I)
 MONTHS = {m: i for i, m in enumerate("january february march april may june july august september october november december".split(), 1)}
 
 
@@ -275,6 +281,17 @@ def industry_documents(raw_of, files, now_iso):
     return doc, tables, none
 
 
+def company_document(raw_of, files, industries, now_iso):
+    """His US-listed companies and the industry of each. `industries` are the names in the banked US table: a company
+    placed in an industry the table does not have would lead an engine nowhere, and is counted."""
+    sheet, rows = C.one_xls_sheet(raw_of(COMPANY_FILE), r"by industry")
+    t = C.company_industries(rows)
+    names = set(t["map"].values())
+    return {"version": VERSION, "generated_at": now_iso, "source": C.SOURCE, "attribution": C.ATTRIBUTION, "file": source_of(COMPANY_FILE, files), "sheet": sheet,
+            "exchanges": list(C.US_EXCHANGES), "n": len(t["map"]), "industries": len(names), "industries_not_in_the_table": sorted(names - set(industries)) if industries else None,
+            "set_aside_two_industries": t["set_aside_two_industries"], "on_other_exchanges": t["on_other_exchanges"], "map": t["map"]}
+
+
 def body_sha(doc):
     return sha(json.dumps({k: v for k, v in doc.items() if k != "generated_at"}, sort_keys=True, separators=(",", ":")).encode())
 
@@ -305,6 +322,9 @@ def run(s3, bucket, dry_run=False, force=False, get=fetch, now=None, sleep=time.
         except Exception as e:
             trouble.append("%s: %s" % (url.rsplit("/", 1)[-1], type(e).__name__))
         sleep(PAUSE)
+    if listed:
+        for name, addr in EXTRA.items():
+            listed.setdefault(name, addr)
     if not listed:
         summary = {"ok": False, "version": VERSION, "dry_run": dry_run, "error": "neither page listed a file", "trouble": trouble}
         log("[damodaran] %s" % json.dumps(summary))
@@ -370,7 +390,8 @@ def run(s3, bucket, dry_run=False, force=False, get=fetch, now=None, sleep=time.
     have = set(files)
     plan = [("premium", [n for n in PREMIUM_FILES if n in have], lambda: {PREMIUM_KEY: premium_document(raw_of, files, home, now_iso)}),
             ("country", sorted(n for n in have if COUNTRY_FILE.match(n)), lambda: {COUNTRY_KEY: country_document(raw_of, files, now_iso)}),
-            ("industry", sorted(n for n in have if not NOT_INDUSTRY.match(n)), None)]
+            ("industry", sorted(n for n in have if not NOT_INDUSTRY.match(n)), None),
+            ("company", [COMPANY_FILE] if COMPANY_FILE in have else [], None)]
     for group, names, make in plan:
         sig = signature(names, files)
         need = force or (derived.get(group) or {}).get("signature") != sig
@@ -385,6 +406,13 @@ def run(s3, bucket, dry_run=False, force=False, get=fetch, now=None, sleep=time.
                 doc, tables, none = industry_documents(raw_of, files, now_iso)
                 out = {INDUSTRY_KEY: doc}
                 out.update({"%stables/%s.json" % (OUT_PREFIX, tid): t for tid, t in tables.items()})
+            elif group == "company":
+                try:
+                    wacc = C.industry_table(C.book(raw_of("wacc.xls")))
+                    known = [r[0] for r in wacc["rows"]] if wacc else []
+                except Exception:
+                    known = []
+                out = {COMPANY_KEY: company_document(raw_of, files, known, now_iso)}
             else:
                 out = make()
         except Exception as e:
@@ -406,6 +434,8 @@ def run(s3, bucket, dry_run=False, force=False, get=fetch, now=None, sleep=time.
                     s3.put_object(Bucket=bucket, Key=COUNTRY_KEY, Body=body, **kw)
                 elif key == INDUSTRY_KEY:
                     s3.put_object(Bucket=bucket, Key=INDUSTRY_KEY, Body=body, **kw)
+                elif key == COMPANY_KEY:
+                    s3.put_object(Bucket=bucket, Key=COMPANY_KEY, Body=body, ContentType="application/json", CacheControl="no-store")
                 else:
                     s3.put_object(Bucket=bucket, Key="%stables/%s.json" % (OUT_PREFIX, doc["id"]), Body=body, **kw)
             shas[key] = h
@@ -423,6 +453,7 @@ def run(s3, bucket, dry_run=False, force=False, get=fetch, now=None, sleep=time.
                "seconds": round(clock() - started, 1), "listed": len(listed), "asked": len(ask), "sweep": why, "swept": swept, "stopped": stopped,
                "changed": changed, "unchanged": unchanged, "banked_bytes": new_bytes, "in_bank": len(files), "groups": groups,
                "wrote": len(wrote), "wrote_keys": wrote[:12], "trouble": trouble[:20], "peak_memory_mb": peak,
+               "companies": (docs.get(COMPANY_KEY) or {}).get("n"),
                "premium": {"as_of": prem.get("as_of"), "pct": prem.get("premium_pct")} if prem else None,
                "home_page": home.get("premium"), "full_update": home.get("full_update")}
     if not dry_run:

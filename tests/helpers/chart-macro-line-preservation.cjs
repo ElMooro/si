@@ -742,10 +742,46 @@ function peelChartTabsHtml(raw,file){
  assert.equal(hash(raw),BEFORE,'chart.html');
  return raw;
 }
+// 2026-11-28: the EVA and Cost of capital buttons (Khalid: "yes add an eva button on the chart"): two buttons + clicks right after
+// Value on the chart's bar, their two workspace entries (eva.html and cost-of-capital.html), and one cache-bust beside Held by funds' in each of
+// chart.html's two script addresses (older gates need &ldr to stay last). Peeled before every older peel: each Held by funds peel takes this layer off first, so every
+// place that already peels down from Held by funds keeps working unchanged.
+function peelEvaButtonsEngine(raw,file){
+ const AFTER="d4637315294a8eee36401cd06b07b0927f824847e1a58c927bb49246accb08b5";
+ const BEFORE="cf9f5e3f7729da15bf61f29a7a9a0cb42f4c64470cfbde46cc900251362367d1";
+ const BTN="      \"<button class='wsico wsdesk' id=btn-eva title='EVA · which companies earn more than their capital costs them'><span class=g>Ev</span><span class=l>EVA</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-coc title='Cost of capital · the equity risk premium, country premiums, and cost of capital by industry'><span class=g>CoC</span><span class=l>Cost of capital</span></button>\"+\n";
+ const CLICK="    var beva=document.getElementById(\"btn-eva\"); if(beva) beva.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"eva\"); };\n    var bcoc=document.getElementById(\"btn-coc\"); if(bcoc) bcoc.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"costofcapital\"); };\n";
+ if(file!=='jh-chart-engine.js'||hash(raw)!==AFTER)return raw;
+ assert.equal(raw.split(BTN).length,2,'jh-chart-engine.js EVA and Cost of capital buttons');
+ assert.equal(raw.split(CLICK).length,2,'jh-chart-engine.js EVA and Cost of capital clicks');
+ raw=raw.replace(BTN,'').replace(CLICK,'');
+ assert.equal(hash(raw),BEFORE,'jh-chart-engine.js');
+ return raw;
+}
+function peelEvaButtonsRail(raw,file){
+ const AFTER="7fed577d9a5c552a3f80b21296a820d43dbdac3aad0e5b09de3768e980de3959";
+ const BEFORE="b53f905a672e1d53690d010220cfa44440b1deb773598e34c7aa37acaaa73dab";
+ const LINE="      eva: [\"EVA · which companies earn more than their capital costs them\", \"/eva.html\"],\n      costofcapital: [\"Cost of capital · equity risk premium, country premiums, industry cost of capital\", \"/cost-of-capital.html\"],\n";
+ if(file!=='jh-chart-tvrail.js'||hash(raw)!==AFTER)return raw;
+ assert.equal(raw.split(LINE).length,2,'jh-chart-tvrail.js EVA and Cost of capital meta');
+ raw=raw.replace(LINE,'');
+ assert.equal(hash(raw),BEFORE,'jh-chart-tvrail.js');
+ return raw;
+}
+function peelEvaButtonsHtml(raw,file){
+ const AFTER="777715e187b253e9df556f4296d9513827f817626a844cc374a94cba6c8a454c";
+ const BEFORE="5c35692e4e7233716156922f51356dc62f90642a356af7f3f4ba508fe9686397";
+ const PAIRS=[["&tabs=20261126&hbf=20261127&eva=20261128&marks=20261119", "&tabs=20261126&hbf=20261127&marks=20261119"], ["&tabs=20261126&hbf=20261127&eva=20261128&us10y=20261021c", "&tabs=20261126&hbf=20261127&us10y=20261021c"]];
+ if(file!=='chart.html'||hash(raw)!==AFTER)return raw;
+ for(const [from,to] of PAIRS){assert.equal(raw.split(from).length,2,'chart.html EVA cache-bust');raw=raw.replace(from,to);}
+ assert.equal(hash(raw),BEFORE,'chart.html');
+ return raw;
+}
 // 2026-11-27: the Held by funds button (Khalid: "Held by funds to have its own button on the chart bar that opens straight to that
 // section"): button + click right after Credit on the chart's bar, its workspace entry (Credit Before Equity opened on its section
 // s-funds), and the two cache-busts on chart.html. Peeled before every older peel.
 function peelHeldByFundsEngine(raw,file){
+ raw=peelEvaButtonsEngine(raw,file);
  const AFTER='cf9f5e3f7729da15bf61f29a7a9a0cb42f4c64470cfbde46cc900251362367d1';
  const BEFORE='0068ba17184184c1c766325589a26bf1ac96d2a1526ecaec345c022a6722d89f';
  const BTN="      \"<button class='wsico wsdesk' id=btn-hbf title='Held by funds · who holds each bond, how far apart funds mark it, and the swaps funds hold'><span class=g>Hf</span><span class=l>Held by funds</span></button>\"+\n";
@@ -758,6 +794,7 @@ function peelHeldByFundsEngine(raw,file){
  return raw;
 }
 function peelHeldByFundsRail(raw,file){
+ raw=peelEvaButtonsRail(raw,file);
  const AFTER='b53f905a672e1d53690d010220cfa44440b1deb773598e34c7aa37acaaa73dab';
  const BEFORE='2294dfc5394c09e8d22721e1ef2a837290d387b4f61f358ca10ba6565d15a819';
  const LINE="      heldby: [\"Held by funds · who holds each bond, fund marks, fund swaps\", \"/credit-before-equity.html#s-funds\"],\n";
@@ -768,6 +805,7 @@ function peelHeldByFundsRail(raw,file){
  return raw;
 }
 function peelHeldByFundsHtml(raw,file){
+ raw=peelEvaButtonsHtml(raw,file);
  const AFTER='5c35692e4e7233716156922f51356dc62f90642a356af7f3f4ba508fe9686397';
  const BEFORE='83c4969a6a0033f5dc7b21ede797e71704f2ddcd317e073c4636d650f10d28ab';
  const PAIRS=[["&mflow=20261126&tabs=20261126&hbf=20261127&marks=20261119", "&mflow=20261126&tabs=20261126&marks=20261119"], ["&mflow=20261126&tabs=20261126&hbf=20261127&us10y=20261021c", "&mflow=20261126&tabs=20261126&us10y=20261021c"]];
@@ -785,4 +823,4 @@ function normalize(raw,file){raw=peelHeldByFundsEngine(raw,file);raw=peelHeldByF
 const adaptations=require('../fixtures/chart-macro-line/test-adaptations.json');
 function normalizeLegacyTest(raw,file){const row=adaptations[file];if(!row||hash(raw)!==row.after_sha256)return raw;
  const old=fs.readFileSync(path.join(R,row.before_path),'utf8');assert.equal(hash(old),row.before_sha256,file);return old;}
-module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
+module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};

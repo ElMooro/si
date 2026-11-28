@@ -29,13 +29,19 @@ const TABS = [
 ];
 
 test('each of the twelve buttons is on the bar once, under the name Khalid gave it, between Khalid and Alert', () => {
-  const ids = [...ENGINE.matchAll(/<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g)].map((m) => m[1]);
-  assert.equal(new Set(ids).size, ids.length);
+  const every = [...ENGINE.matchAll(/<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g)].map((m) => m[1]);
+  assert.equal(new Set(every).size, every.length);
+  // (2026-11-28) Khalid: "yes add an eva button on the chart". EVA and Cost of capital stand right after Value, which they belong beside;
+  // the twelve are each where they were, in the order they had, with those two as Value's neighbours.
+  const BESIDE_VALUE = ['btn-eva', 'btn-coc'];
+  assert.deepEqual(every.slice(every.indexOf('btn-val'), every.indexOf('btn-val') + 4), ['btn-val', 'btn-eva', 'btn-coc', 'btn-cbond']);
+  const ids = every.filter((x) => !BESIDE_VALUE.includes(x));
   const at = ids.indexOf('btn-rsch');
   assert.equal(ids[at - 1], 'btn-snip');
   assert.deepEqual(ids.slice(at, at + 12), TABS.map((t) => t[0]));
   assert.equal(ids[at + 12], 'btn-alrt');
   assert.equal(ids.length, 44);          // 43 with the twelve; the Held by funds button of 2026-11-27 makes 44 (beside Credit, far from these)
+  assert.equal(every.length, 46);        // and the two beside Value make 46
   for (const [id, , , glyph, label] of TABS) {
     const m = new RegExp("<button class='wsico wsdesk' id=" + id + " title='([^']+)'><span class=g>([^<]+)</span><span class=l>([^<]+)</span></button>").exec(ENGINE);
     assert.ok(m, id);

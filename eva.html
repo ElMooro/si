@@ -131,6 +131,10 @@ tr:hover td{background:var(--panel2)}
   <h2>SECTOR BREAKDOWN <span class="sub">% value creators + median EVA spread per sector</span></h2>
   <div class="cardw" style="padding:16px 20px"><div id="sectors"><div class="loading">…</div></div></div>
 
+  <!-- BETAS TAKEN FROM THE INDUSTRY -->
+  <h2 id="betas-h">BETAS TAKEN FROM THE INDUSTRY <span class="sub">a company's own beta is used only when a cost of equity can be built on it</span></h2>
+  <div class="cardw" style="padding:14px 18px"><div id="betas"><div class="loading">…</div></div></div>
+
   <p class="note" id="methodology"></p>
   <p class="timestamp" id="ts"></p>
 </div>
@@ -145,6 +149,42 @@ const fmtNum=(x,p=1)=>x==null||isNaN(x)?"—":(+x).toFixed(p);
 const fmtMcap=x=>!x||isNaN(x)?"—":Math.abs(x)>=1e12?"$"+(x/1e12).toFixed(2)+"T":Math.abs(x)>=1e9?"$"+(x/1e9).toFixed(1)+"B":Math.abs(x)>=1e6?"$"+(x/1e6).toFixed(0)+"M":"$"+x;
 const fmtDate=s=>!s?"—":(""+s).replace("T"," ").replace(/\.\d+Z?$/,"").slice(0,16)+"Z";
 const spColor=x=>x==null?"var(--dim)":x>=20?"var(--green)":x>=5?"#7be9b4":x>=0?"var(--mute)":x>=-5?"var(--yellow)":"var(--red)";
+
+// ---------- betas taken from the industry: every company whose own beta was set aside, largest first; sortable both ways ----------
+const BETA_FROM={industry:"his industry table","sector peers":"sector peers in this run",market:"the market (1.0)"};
+const BETA_COLS=[["ticker","Ticker",0],["market_cap_usd","Mkt cap",1],["own","Own beta",1],["used","Beta used",1],["from","Taken from",0],["industry","Industry in his list",0],["wacc_pct","WACC",1],["eva_spread_pct","EVA spread",1]];
+const BETA_SHORT=12;
+function betaRows(rows,sort){
+  const k=sort.k, num=(BETA_COLS.find(c=>c[0]===k)||[])[2];
+  return rows.slice().sort((a,b)=>{
+    const x=a[k], y=b[k], nx=x==null||x==="", ny=y==null||y==="";
+    if(nx||ny) return nx&&ny?0:nx?1:-1;                       // a company with no figure stays at the bottom either way
+    return (num?x-y:String(x).localeCompare(String(y)))*sort.dir;
+  });
+}
+function betasHTML(scopes,st,asOf){
+  if(!scopes.length) return `<div class="empty">This document is from before the beta rule; every beta in it is the company's own.</div>`;
+  const sc=scopes.find(x=>x.k===st.scope)||scopes[0], b=sc.b, c=b.counts||{}, rows=betaRows(b.replaced||[],st.sort);
+  const shown=st.all?rows:rows.slice(0,BETA_SHORT);
+  const tabs=scopes.length>1?scopes.map(x=>`<button type="button" data-beta-scope="${x.k}" aria-pressed="${x.k===sc.k}" style="font:inherit;font-family:var(--mono);font-size:10.5px;letter-spacing:.6px;padding:5px 10px;margin-right:6px;border-radius:4px;cursor:pointer;border:1px solid ${x.k===sc.k?"var(--cyan)":"var(--line)"};background:${x.k===sc.k?"rgba(0,212,255,.10)":"transparent"};color:${x.k===sc.k?"var(--cyan)":"var(--mute)"}">${esc(x.name)} · ${x.b.n_replaced} of ${x.n}</button>`).join(""):"";
+  const head=`<div style="font-family:var(--mono);font-size:11px;color:var(--mute);line-height:1.7;margin-bottom:10px">${tabs}<div id="betas-sum" style="margin-top:${tabs?8:0}px"><b style="color:var(--txt)">${b.n_replaced} of ${sc.n}</b> companies · ${c.industry||0} from his industry table · ${c["sector peers"]||0} from sector peers in this run · ${c.market||0} at 1.0 · a company's own beta is used when it lies between ${b.usable_from} and ${b.usable_to}${asOf?` · his table of ${esc(asOf)}`:""}</div></div>`;
+  if(!rows.length) return head+`<div class="empty">Every company's own beta was usable in this run.</div>`;
+  const th=BETA_COLS.map(([k,label,num])=>`<th${num?' class="num"':""} data-beta-sort="${k}" aria-sort="${st.sort.k===k?(st.sort.dir>0?"ascending":"descending"):"none"}" style="cursor:pointer;user-select:none" title="Sort by ${label}; click again for the other way">${label}${st.sort.k===k?(st.sort.dir>0?" ▲":" ▼"):""}</th>`).join("");
+  const tr=shown.map(r=>`<tr>
+        <td><span class="tk">${esc(r.ticker)}<span class="sec">${esc(r.sector||"")}</span></span></td>
+        <td class="num">${fmtMcap(r.market_cap_usd)}</td>
+        <td class="num" style="color:var(--yellow)">${r.own==null?"none":fmtNum(r.own,3)}</td>
+        <td class="num" style="color:var(--cyan)">${fmtNum(r.used,3)}</td>
+        <td style="color:var(--mute)">${esc(BETA_FROM[r.from]||r.from||"")}</td>
+        <td style="color:var(--mute)">${r.industry?esc(r.industry):'<span style="color:var(--dim)">not in his list</span>'}</td>
+        <td class="num" style="color:var(--mute)">${fmtPct(r.wacc_pct,2)}</td>
+        <td class="num" style="color:${spColor(r.eva_spread_pct)}">${fmtPP(r.eva_spread_pct,2)}</td>
+      </tr>`).join("");
+  const more=rows.length>BETA_SHORT?`<button type="button" data-beta-all="1" style="font:inherit;font-family:var(--mono);font-size:10.5px;letter-spacing:.6px;margin-top:10px;padding:6px 12px;border-radius:4px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--cyan)">${st.all?`Show the ${BETA_SHORT} largest`:`Show all ${rows.length}`}</button>`:"";
+  const cut=b.n_replaced>rows.length?`<span style="font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-left:10px">the document lists the ${rows.length} largest of ${b.n_replaced}</span>`:"";
+  return head+`<div style="max-height:${st.all?"560px":"none"};overflow:auto"><table style="white-space:nowrap"><thead><tr>${th}</tr></thead><tbody>${tr}</tbody></table></div>`+more+cut;
+}
+// ---------- end betas ----------
 
 (async()=>{
   const d=await J("eva-spread.json");
@@ -179,6 +219,7 @@ const spColor=x=>x==null?"var(--dim)":x>=20?"var(--green)":x>=5?"#7be9b4":x>=0?"
       <div class="row"><span>Equity Risk Premium</span><b>${fmtPct(w.equity_risk_premium_pct,2)}</b></div>
       <div class="row" id="erp-source"><span>Premium read from</span><b>${w.erp_fixed===false&&w.erp_as_of?`<a href="/cost-of-capital.html" style="color:inherit;text-decoration:underline dotted">Damodaran · start of ${esc(new Date(w.erp_as_of+"T00:00:00Z").toLocaleString("en-US",{month:"short",year:"numeric",timeZone:"UTC"}))}</a>`:(w.erp_fixed===true?"fixed · no fresh figure in the warehouse":"a fixed figure")}</b></div>
       <div class="row"><span>IG Credit Spread (BBB OAS)</span><b>${fmtPct(w.ig_credit_spread_pct,2)}</b></div>
+      ${w.betas?(()=>{const mk=d.market&&d.market.betas?d.market:null,b=mk?mk.betas:w.betas,n=mk?mk.n_valid:d.n_valid,c=b.counts||{};return `<div class="row" id="beta-rule" title="${esc(w.beta_rule||"").replace(/"/g,"&quot;")}"><span>Betas taken from the industry</span><b><a href="#betas-h" style="color:inherit;text-decoration:underline dotted">${b.n_replaced} of ${n}</a>${b.n_replaced?` · ${c.industry||0} from his table, ${(c["sector peers"]||0)+(c.market||0)} from sector peers or 1.0`:""}</b></div>`;})():""}
       <div class="row"><span>Median Universe WACC</span><b>${fmtPct(m.wacc_pct,2)}</b></div>
     </div>`;
 
@@ -320,6 +361,24 @@ const spColor=x=>x==null?"var(--dim)":x>=20?"var(--green)":x>=5?"#7be9b4":x>=0?"
       </div>`;
     }).join("");
   }
+
+  // ---------- BETAS TAKEN FROM THE INDUSTRY ----------
+  (function(){
+    const el=document.getElementById("betas"); if(!el) return;
+    const scopes=[];
+    if(d.market&&d.market.betas) scopes.push({k:"market",name:"Whole market",b:d.market.betas,n:d.market.n_valid});
+    if(w.betas) scopes.push({k:"page",name:"The companies on this page",b:w.betas,n:d.n_valid});
+    const st={scope:scopes.length?scopes[0].k:null,sort:{k:"market_cap_usd",dir:-1},all:false};
+    const draw=()=>{ el.innerHTML=betasHTML(scopes,st,w.industry_table_as_of); };
+    el.addEventListener("click",ev=>{
+      const t=ev.target.closest("[data-beta-scope],[data-beta-sort],[data-beta-all]"); if(!t) return;
+      if(t.dataset.betaScope){ st.scope=t.dataset.betaScope; st.all=false; }
+      else if(t.dataset.betaSort){ const k=t.dataset.betaSort; st.sort=st.sort.k===k?{k,dir:-st.sort.dir}:{k,dir:(BETA_COLS.find(c=>c[0]===k)||[])[2]?-1:1}; }
+      else st.all=!st.all;
+      draw();
+    });
+    draw();
+  })();
 
   // ---------- METHODOLOGY ----------
   const meth=d.methodology||{};
