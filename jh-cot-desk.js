@@ -520,13 +520,17 @@
       s += '<div class="cd-bar2">' + '<span class="cd-ctl-l">Colour</span>' + chips("color", [["rank", "Where it stands"], ["d1", "This week’s move"], ["d4", "Four weeks’ move"]], st.color) +
         '<span class="cd-ctl-l" style="margin-left:14px">Size</span>' + chips("size", [["equal", "Equal"], ["oi", "Open interest", "A market’s open interest against its class’s median (square root, held between 0.45 and 3.2 so small markets stay readable)"]], st.size) +
         '<span class="cd-legend"><span>' + (st.color === "rank" ? "low in its range" : "selling") + '</span><span class="cd-grad" style="background:linear-gradient(90deg,' + [C.lowEnd, C.low, C.mid, C.high, C.highEnd].join(",") + ')"></span><span>' + (st.color === "rank" ? "high in its range" : "buying") + "</span></span></div>";
-      s += '<div class="cd-map" style="height:' + h + 'px" role="list" aria-label="Positioning map">';
+      s += '<div class="cd-map" data-jh-chrome="1" style="height:' + h + 'px" role="list" aria-label="Positioning map">';
       lay.classes.forEach(function (c) {
         s += '<div class="cd-mcls" style="left:' + c.x.toFixed(1) + "px;top:" + c.y.toFixed(1) + "px;width:" + c.w.toFixed(1) + "px;height:" + c.h.toFixed(1) + 'px">' + (c.head ? '<div class="cd-mhead">' + esc(c.label) + "</div>" : "") + "</div>";
         c.tiles.forEach(function (t) {
           var tv = tileValue(doc, st, t.m), bg = divColor(tv.t), ink = tv.t === null ? C.faint : inkOn(bg);
           var big = t.w > 54 && t.h > 34, showName = t.w > 30 && t.h > 15, fs = clamp(Math.min(t.w / 4.2, t.h / 2.4), 9, 17);
-          var name = t.m.t || (t.w > 90 ? t.m.name.slice(0, Math.floor(t.w / 7)) : t.m.name.slice(0, Math.max(3, Math.floor(t.w / 8))));
+          var name = t.m.t;
+          if (!name) {                               // a market without a ticker carries the CFTC's own name, in type small enough to fit its tile
+            fs = clamp(Math.min(t.w / 9, t.h / 3), 8.5, 11);
+            name = t.m.name.slice(0, Math.max(3, Math.floor((t.w - 6) / (fs * 0.62))));
+          }
           s += '<button type="button" role="listitem" class="cd-tile" data-act="open" data-id="' + esc(t.m.id) + '" data-tip="' + esc(mTip(t.m, tv.r)) + '" style="left:' + (t.x + 1).toFixed(1) + "px;top:" + (t.y + 1).toFixed(1) + "px;width:" + Math.max(0, t.w - 2).toFixed(1) + "px;height:" + Math.max(0, t.h - 2).toFixed(1) + "px;background:" + bg + ";color:" + ink + '">';
           if (showName) s += '<span class="cd-tn" style="font-size:' + fs.toFixed(1) + 'px">' + esc(name) + "</span>";
           if (big && tv.text) s += '<span class="cd-tv">' + esc(tv.text) + "</span>";
