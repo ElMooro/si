@@ -2718,7 +2718,7 @@
    ]
   },
   {
-   "expr": "cron(47 6 * * ? *)",
+   "expr": "cron(40 21 * * ? *)",
    "kind": "events",
    "name": "justhodl-cftc-full-daily",
    "state": "ENABLED",
@@ -2830,7 +2830,7 @@
    ]
   },
   {
-   "expr": "cron(0 19 ? * FRI *)",
+   "expr": "cron(10 22 * * ? *)",
    "kind": "events",
    "name": "justhodl-cot-extremes-scanner-weekly",
    "state": "ENABLED",

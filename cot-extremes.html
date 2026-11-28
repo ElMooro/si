@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>COT Extremes · JustHodl.AI</title>
-<meta name="description" content="CFTC Commitments of Traders positioning across the configured contract universe, with report dates, data coverage, descriptive percentiles and complete calculation histories.">
+<meta name="description" content="CFTC Commitments of Traders positioning in every futures market: each trader group against its own history, who is at an extreme, who moved, who flipped, the price beside it, and each market through time.">
 <link rel="manifest" href="/manifest.json">
 <meta name="theme-color" content="#facc15">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -63,6 +63,89 @@
   .error{padding:14px;background:rgba(239,68,68,0.1);border:1px solid var(--red);border-radius:6px;color:var(--red);}
   .status-bar{padding:8px 14px;background:var(--bg-card);border-top:1px solid var(--border);font-size:11px;color:var(--text-muted);display:flex;gap:14px;flex-wrap:wrap;}
   @media(max-width:1100px){.hero{grid-template-columns:repeat(2,1fr);}}
+
+  /* ---- the COT desk (jh-cot-desk.js). Frame colours only: every colour that measures something is set by the script. */
+  #cot-desk{--cd-bg:#0C0B09;--cd-card:#12110C;--cd-elev:#17150E;--cd-line:#2B2820;--cd-line2:#3A3628;--cd-faint:#6a6455;--cd-dim:#8a836f;--cd-ink2:#b5ad99;--cd-ink:#e8e2d4;--cd-accent:#F0B429;color:var(--cd-ink);font-size:13px;}
+  #cot-desk button{font-family:inherit;}
+  .cd-status{padding:10px 14px;border:1px solid var(--cd-line);border-left:3px solid var(--cd-accent);border-radius:6px;background:var(--cd-card);margin-bottom:12px;line-height:1.55;}
+  .cd-status.late{border-left-color:#E07A6A;}
+  .cd-dim{color:var(--cd-dim);font-weight:400;} .cd-warn{color:#F0B429;}
+  .cd-controls{padding:6px 0 10px;border-bottom:1px solid var(--cd-line);}
+  .cd-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:5px 0;}
+  .cd-ctl-l{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--cd-dim);min-width:104px;}
+  .cd-chips{display:inline-flex;flex-wrap:wrap;gap:4px;}
+  .cd-chip{background:var(--cd-card);color:var(--cd-ink2);border:1px solid var(--cd-line2);border-radius:4px;padding:4px 10px;font-size:11.5px;cursor:pointer;line-height:1.4;}
+  .cd-chip:hover{border-color:var(--cd-dim);color:var(--cd-ink);} .cd-chip.on{background:var(--cd-accent);border-color:var(--cd-accent);color:#0b0b0b;font-weight:600;}
+  .cd-chip:focus-visible,.cd-link:focus-visible,.cd-more:focus-visible{outline:2px solid var(--cd-ink);outline-offset:1px;}
+  .cd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:14px 0 4px;}
+  .cd-kpi{background:var(--cd-card);border:1px solid var(--cd-line);border-radius:6px;padding:12px 14px;min-width:0;}
+  .cd-kpi-l{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--cd-dim);}
+  .cd-kpi-v{font-size:24px;font-weight:700;line-height:1.25;margin:2px 0;font-variant-numeric:tabular-nums;}
+  .cd-kpi-s{font-size:12px;line-height:1.55;color:var(--cd-ink2);} .cd-kpi-n{font-size:11px;color:var(--cd-faint);margin-top:4px;line-height:1.4;}
+  .cd-link{background:none;border:0;padding:0;color:var(--cd-ink);font-size:inherit;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:var(--cd-line2);text-underline-offset:3px;}
+  .cd-link:hover{color:var(--cd-accent);} .cd-link.big{font-size:24px;font-weight:700;}
+  .cd-sec{margin:24px 0;} #cd-glance{margin-top:14px;}
+  .cd-sec h3{font-size:15px;font-weight:600;margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;color:var(--cd-ink);}
+  .cd-sec h3 .sub,.cd-sec h4 .sub{font-size:11.5px;font-weight:400;color:var(--cd-dim);}
+  .cd-sec h4{font-size:13px;font-weight:600;margin:16px 0 6px;color:var(--cd-ink);}
+  .cd-bar2{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 8px;}
+  .cd-legend{margin-left:auto;display:inline-flex;gap:8px;align-items:center;font-size:11px;color:var(--cd-dim);}
+  .cd-grad{width:120px;height:8px;border-radius:4px;display:inline-block;}
+  .cd-map{position:relative;border:1px solid var(--cd-line);border-radius:6px;background:var(--cd-bg);overflow:hidden;}
+  .cd-mcls{position:absolute;box-sizing:border-box;border:1px solid var(--cd-line);}
+  .cd-mhead{font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;color:var(--cd-dim);padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cd-tile{position:absolute;box-sizing:border-box;border:0;border-radius:3px;padding:0;margin:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;line-height:1.1;}
+  .cd-tile:hover,.cd-tile:focus-visible{outline:2px solid var(--cd-ink);outline-offset:-2px;z-index:2;}
+  .cd-tn{font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;}
+  .cd-tv{font-size:11px;opacity:.92;font-variant-numeric:tabular-nums;}
+  .cd-note{font-size:11.5px;color:var(--cd-dim);line-height:1.55;margin:8px 0 0;max-width:1100px;}
+  .cd-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;} .cd-two.wide{grid-template-columns:1.7fr 1fr;} .cd-two>div{min-width:0;}
+  .cd-card{background:var(--cd-card);border:1px solid var(--cd-line);border-radius:6px;overflow:hidden;} .cd-card.pad{padding:12px 14px;}
+  .cd-card>h4{margin:0;padding:10px 14px;border-bottom:1px solid var(--cd-line);} .cd-card.pad>h4{padding:0 0 6px;border:0;margin:0;}
+  .cd-card>.cd-note{padding:8px 14px 0;margin:0;}
+  .cd-xrow{display:grid;grid-template-columns:minmax(110px,1.2fr) 150px 64px 38px minmax(120px,1.5fr);gap:10px;align-items:center;padding:7px 14px;border-bottom:1px solid rgba(255,255,255,.04);cursor:pointer;}
+  .cd-xrow:hover,.cd-xrow:focus-visible{background:var(--cd-elev);outline:none;}
+  .cd-xn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .cd-xs{line-height:0;}
+  .cd-xv{text-align:right;font-variant-numeric:tabular-nums;} .cd-xv small{display:block;font-size:9.5px;color:var(--cd-faint);}
+  .cd-xp{font-size:20px;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;} .cd-xw{font-size:11.5px;color:var(--cd-dim);}
+  .cd-bars text,.cd-time text,.cd-scatter text{font-family:-apple-system,system-ui,"Segoe UI",sans-serif;}
+  .cd-bar,.cd-dot{cursor:pointer;} .cd-bar:hover>rect:first-child{fill:rgba(255,255,255,.05);} .cd-dot:hover text{fill:var(--cd-ink);font-weight:700;}
+  .cd-time{display:block;touch-action:pan-y;} .cd-bars,.cd-scatter{display:block;}
+  .cd-more{margin:8px 0 0;background:none;border:1px solid var(--cd-line2);color:var(--cd-ink2);border-radius:4px;padding:5px 12px;font-size:11.5px;cursor:pointer;}
+  .cd-more:hover{color:var(--cd-ink);border-color:var(--cd-dim);}
+  .cd-brow{display:grid;grid-template-columns:180px 1fr 110px 80px;gap:12px;align-items:center;padding:5px 0;} .cd-brow.head{font-size:10.5px;}
+  .cd-stack{display:flex;gap:2px;height:20px;} .cd-stack>span{display:flex;align-items:center;justify-content:center;font-size:10.5px;font-weight:600;border-radius:3px;min-width:14px;}
+  .cd-rb{display:inline-block;position:relative;height:6px;border-radius:3px;background:var(--cd-line2);vertical-align:middle;margin-right:6px;}
+  .cd-rbf{position:absolute;top:-3px;width:6px;height:12px;border-radius:3px;margin-left:-3px;box-shadow:0 0 0 2px var(--cd-card);}
+  .cd-rbn{font-variant-numeric:tabular-nums;display:inline-block;min-width:22px;text-align:right;}
+  .cd-tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--cd-line);border-radius:6px;background:var(--cd-card);}
+  .cd-t{width:100%;border-collapse:collapse;font-size:12px;}
+  .cd-t thead{background:var(--cd-elev);}
+  .cd-t th{padding:0;background:var(--cd-elev);border-bottom:1px solid var(--cd-line);text-align:left;white-space:nowrap;}
+  .cd-t th button{background:none;border:0;color:var(--cd-dim);font-size:10px;letter-spacing:.05em;text-transform:uppercase;font-weight:600;padding:8px 10px;cursor:pointer;width:100%;text-align:left;}
+  .cd-t th.r button{text-align:right;} .cd-t th button:hover{color:var(--cd-ink);}
+  .cd-t th[aria-sort="ascending"] button,.cd-t th[aria-sort="descending"] button{color:var(--cd-accent);}
+  .cd-t td{padding:6px 10px;border-bottom:1px solid rgba(255,255,255,.04);white-space:nowrap;color:var(--cd-ink);}
+  .cd-t td.r{text-align:right;font-variant-numeric:tabular-nums;}
+  .cd-t tr[data-act]{cursor:pointer;} .cd-t tbody tr:hover{background:var(--cd-elev);}
+  .cd-t td:first-child{position:sticky;left:0;background:var(--cd-card);z-index:1;} .cd-t th:first-child{position:sticky;left:0;z-index:2;}
+  .cd-t tbody tr:hover td:first-child{background:var(--cd-elev);}
+  .cd-spark{vertical-align:middle;}
+  .cd-q{background:var(--cd-card);border:1px solid var(--cd-line2);border-radius:4px;color:var(--cd-ink);padding:5px 10px;font-family:inherit;font-size:12px;width:220px;}
+  .cd-key{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px;}
+  .cd-sheetbox{border:1px solid var(--cd-accent);border-radius:8px;padding:14px 16px;background:var(--cd-bg);margin:14px 0;}
+  .cd-sh-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;}
+  .cd-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin:8px 0 12px;}
+  .cd-stat{background:var(--cd-card);border:1px solid var(--cd-line);border-radius:6px;padding:9px 12px;min-width:0;} .cd-stat-v{font-size:17px;font-weight:700;margin:2px 0;font-variant-numeric:tabular-nums;}
+  .cd-read{font-size:11.5px;color:var(--cd-ink2);min-height:18px;margin:2px 0 6px;font-variant-numeric:tabular-nums;}
+  .cd-big{font-size:22px;font-weight:700;margin:2px 0;}
+  .cd-method p,.cd-method li{font-size:12.5px;line-height:1.6;color:var(--cd-ink2);margin:0 0 8px;} .cd-method ul{margin:0 0 8px 18px;} .cd-method em{color:var(--cd-ink);font-style:normal;font-weight:600;}
+  .cd-check{color:var(--cd-dim);} .cd-check.bad{color:#E07A6A;}
+  .cd-tip{position:fixed;z-index:9999;display:none;max-width:340px;background:#1d1b14;border:1px solid #3A3628;border-radius:6px;padding:8px 10px;font-size:11.5px;line-height:1.5;color:#e8e2d4;white-space:pre-line;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.5);}
+  .nav{flex-wrap:wrap;row-gap:6px;align-items:center;}
+  .cot-view{background:none;border:1px solid #3A3628;color:#b5ad99;border-radius:4px;padding:4px 10px;font-family:inherit;font-size:12px;cursor:pointer;}
+  .cot-view:hover{color:#e8e2d4;border-color:#8a836f;}
+  @media(max-width:920px){.cd-two,.cd-two.wide{grid-template-columns:1fr;}.cd-xrow{grid-template-columns:minmax(0,1fr) 150px 56px 34px;}.cd-xw{display:none;}.cd-brow{grid-template-columns:104px 1fr 78px;}.cd-brow>span:last-child{display:none;}.cd-ctl-l{min-width:0;width:100%;}.cd-legend{margin-left:0;width:100%;}.cd-sheetbox{padding:10px;}.container{padding:10px;}}
 </style>
 <script src="/tenor-signals.js" defer></script>
 <script src="/liquidity-credit.js" defer></script>
@@ -72,7 +155,7 @@
 
 <div class="container">
   <div class="header">
-    <h1>📊 COT Extremes <span class="sub">— CFTC speculator positioning, percentile-ranked across history</span></h1>
+    <h1>📊 COT Extremes <span class="sub">— who is positioned how in every futures market the CFTC reports on, against their own history</span></h1>
     <div class="nav">
       <a href="/">Desk</a>
       <a href="/auctions.html">Auctions</a>
@@ -80,12 +163,41 @@
       <a href="/cross-asset.html">Cross-Asset</a>
     
       <a href="/stress.html">Stress</a>
-    <a href="/bonds.html" style="color:#06b6d4;font-weight:600">📈 BONDS</a></div>
+    <a href="/bonds.html" style="color:#06b6d4;font-weight:600">📈 BONDS</a>
+      <button type="button" class="cot-view" id="cot-view-btn" aria-pressed="false">Previous view</button></div>
   </div>
-  <div id="content"><div class="loading">Loading cot/extremes/current.json…</div></div>
+  <div id="cot-desk"></div>
+  <div id="classic-view" hidden>
+    <p id="cot-fallback" hidden style="font-size:12.5px;color:#F0B429;margin:0 0 8px">The desk&rsquo;s document could not be read just now, so this is the first COT page instead.</p>
+    <p style="font-size:12px;color:#8a836f;margin:0 0 12px">The first COT page: the configured contracts of the v2 publication, one reading each. <button type="button" class="cot-view" data-cot-view="desk">Back to the desk</button></p>
+    <div id="content"><div class="loading">Loading cot/extremes/current.json…</div></div>
+  </div>
 </div>
 
-<script src="/cot-extremes.js"></script>
+<script src="/jh-cot-desk.js"></script>
+<script>
+/* The desk is the page; the first COT page (cot-extremes.js on cot/extremes/current.json) is one click away and at ?view=classic. */
+(function(){
+  var desk=document.getElementById("cot-desk"),classic=document.getElementById("classic-view"),btn=document.getElementById("cot-view-btn"),mounted=false,loaded=false;
+  function show(which,push){
+    var c=which==="classic";
+    desk.hidden=c;classic.hidden=!c;
+    btn.textContent=c?"Back to the desk":"Previous view";btn.setAttribute("aria-pressed",c?"true":"false");
+    if(c&&!loaded){loaded=true;var s=document.createElement("script");s.src="/cot-extremes.js";document.body.appendChild(s);}
+    if(!c)document.getElementById("cot-fallback").hidden=true;
+    if(!c&&!mounted){
+      mounted=true;
+      window.JHCotDeskPage=window.JHCotDesk.mount(desk);
+      /* If the desk's document cannot be read, the first COT page stands in for it, and says so. */
+      window.JHCotDeskPage.then(function(api){if(!api.doc()&&!desk.hidden){mounted=false;show("classic",false);document.getElementById("cot-fallback").hidden=false;}});
+    }
+    if(push&&window.history&&history.replaceState){var u=new URL(location.href);if(c)u.searchParams.set("view","classic");else u.searchParams.delete("view");history.replaceState(null,"",u.toString());}
+  }
+  btn.addEventListener("click",function(){show(desk.hidden?"desk":"classic",true);});
+  classic.addEventListener("click",function(e){if(e.target&&e.target.getAttribute&&e.target.getAttribute("data-cot-view")==="desk")show("desk",true);});
+  show(/[?&]view=classic(&|$)/.test(location.search)?"classic":"desk",false);
+})();
+</script>
 
 <div style="max-width:1180px;margin:0 auto;padding:0 20px 26px"><h2 style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#00d4ff;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid #1c2433">Historical Context — vs Crises, Tops &amp; Bottoms</h2><div id="jhk-hist"><div style="text-align:center;padding:24px;color:#6f7b91;font-family:monospace;font-size:12px">BENCHMARKING vs HISTORY…</div></div></div>
 <script src="/interp-kit.js"></script>

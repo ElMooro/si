@@ -1,5 +1,6 @@
 import importlib.util
 import io
+import re
 import json
 import ssl
 import sys
@@ -191,3 +192,37 @@ def test_the_engines_own_suites_pass_and_the_bank_is_scheduled_after_the_cftc_pu
                         ('aws/lambdas/justhodl-cftc-full-datasets/tests/run_tests.py', '11 tests passed')):
         out = subprocess.run([sys.executable, str(root / suite)], capture_output=True, text=True, timeout=600)
         assert out.returncode == 0 and out.stdout.strip().splitlines()[-1] == line, (suite, out.stdout[-400:], out.stderr[-400:])
+    scanner = json.loads((root / 'aws/lambdas/justhodl-cot-extremes-scanner/config.json').read_text())
+    bank_cfg = json.loads((root / 'aws/lambdas/justhodl-cftc-full-datasets/config.json').read_text())
+    assert scanner['memory'] == 2048 and scanner['timeout'] >= 300 and len(scanner['description']) <= 256      # a run peaks near 930 MB (ops 7020)
+    assert bank_cfg['timeout'] == 900 and bank_cfg['memory'] >= 1024 and len(bank_cfg['description']) <= 256  # a first run of 83 files took 253-348 s
+    manifest = json.loads((root / 'config/schedule-manifest.json').read_text())
+    rule = {entry['name']: entry for entry in manifest['rules']}
+
+    def minute_of_day(name):
+        match = re.fullmatch(r'cron\((\d+) (\d+) \* \* \? \*\)', rule[name]['expr'])          # every day, one fixed minute
+        assert match and rule[name]['state'] == 'ENABLED', rule[name]
+        return int(match.group(2)) * 60 + int(match.group(1))
+    bank_at, desk_at = minute_of_day('justhodl-cftc-full-daily'), minute_of_day('justhodl-cot-extremes-scanner-weekly')
+    # The CFTC publishes at 3:30 pm New York: 20:30 UTC in winter, 19:30 in summer. Before 3.0.0 the scanner ran at
+    # 19:00 UTC on Fridays - before publication - so it always read the week before.
+    assert bank_at >= 20 * 60 + 30 + 45 and 20 <= desk_at - bank_at <= 120 and desk_at < 24 * 60
+
+
+def test_the_new_engine_modules_carry_no_contact_address_and_the_page_fixture_is_the_engines_schema():
+    import gzip
+    root = Path(__file__).resolve().parents[2]
+    address = re.compile(r'[\w.+-]+\x40[\w-]+\.[\w.-]+')
+    for name in ('cot_desk.py', 'cot_math.py', 'cot_markets.py', 'cot_warehouse.py', 'lambda_function.py', 'cot_data.py'):
+        assert not address.search((SOURCE / name).read_text()), name
+    assert not address.search((BANK_SOURCE / 'cftc_bank.py').read_text())
+    for name in ('jh-cot-desk.js', 'cot-extremes.html', 'tests/cot-desk-page.test.js'):
+        assert not address.search((root / name).read_text()), name
+    doc = json.loads(gzip.decompress((root / 'tests/fixtures/cot-desk-document.json.gz').read_bytes()))
+    import cot_desk
+    import cot_markets
+    assert doc['schema'] == cot_desk.DESK_SCHEMA and [r['key'] for r in doc['roles']] == [r['key'] for r in cot_markets.ROLES]
+    assert sorted(m['code'] for m in doc['markets'] if m['core']) == sorted(cot_markets.CORE)
+    for market in doc['markets']:
+        if market['core']:
+            assert cot_markets.units_agree(cot_markets.CORE[market['code']]['units'], market['units']) is True, market['t']
