@@ -117,7 +117,7 @@ def test_his_company_list_is_read_for_us_listings_only_and_kept_off_the_site():
     cfg = json.loads((BANK / "config.json").read_text())["env"]
     src = (BANK / "source/lambda_function.py").read_text()
     core = (BANK / "source/dam_core.py").read_text()
-    assert 'VERSION = "1.1.1"' in core
+    assert 'VERSION = "1.2.0"' in core
     assert 'COMPANY_KEY = os.environ.get("COMPANY_KEY", "damodaran/derived/company-industry-us.json.gz")' in src and cfg["COMPANY_KEY"] == "damodaran/derived/company-industry-us.json.gz"
     assert not _served_to_anyone(cfg["COMPANY_KEY"]) and not _served_to_anyone(cfg["RAW_PREFIX"] + "indname.xls"), "which company he places where is his list: the engines read it, the bucket hands it to no one else"
     assert _served_to_anyone("damodaran/derived/company-industry-us.json") and _served_to_anyone("private/x.json") and _served_to_anyone(cfg["PREMIUM_KEY"]), \
@@ -158,9 +158,10 @@ def test_a_beta_no_cost_of_equity_can_be_built_on_is_replaced_and_the_output_say
 
 def test_gf_value_discounts_at_the_industry_cost_of_capital_and_keeps_the_flat_rate_only_as_a_fallback():
     gfv = (GFV / "source/lambda_function.py").read_text()
-    assert 'VERSION = "1.1.0"' in gfv and "WACC_DEFAULT = 0.09" in gfv and "RATE_LOW, RATE_HIGH = 0.03, 0.20" in gfv and "import dam_industry as _ind" in gfv
-    order = [gfv.index(x) for x in ('ind.figure(industry, "cost_of_capital", RATE_LOW, RATE_HIGH)', 'ind.market("cost_of_capital", RATE_LOW, RATE_HIGH)', 'return WACC_DEFAULT, "fixed", None')]
-    assert order == sorted(order), "the industry's cost of capital, then the whole market's, then the flat rate"
+    assert 'VERSION = "1.2.0"' in gfv and "WACC_DEFAULT = 0.09" in gfv and "RATE_LOW, RATE_HIGH = 0.03, 0.20" in gfv and "import dam_industry as _ind" in gfv
+    order = [gfv.index(x) for x in ('if ind.is_financial(symbol):', 'ind.figure(industry, "cost_of_equity", RATE_LOW, RATE_HIGH)', 'return round(r, 4), "industry equity", industry',
+                                    'ind.figure(industry, "cost_of_capital", RATE_LOW, RATE_HIGH)', 'ind.market("cost_of_capital", RATE_LOW, RATE_HIGH)', 'return WACC_DEFAULT, "fixed", None')]
+    assert order == sorted(order), "a financial company's cost of equity, then the industry's cost of capital, then the whole market's, then the flat rate"
     assert "rate, rate_source, industry = discount_rate(symbol)" in gfv and '_INDUSTRIES["obj"] = _ind.Industries.load(s3, S3_BUCKET)' in gfv
     assert '"discounting": discounting_summary(' in gfv, "the run says how many companies got which rate"
     assert "@" not in gfv
@@ -168,3 +169,25 @@ def test_gf_value_discounts_at_the_industry_cost_of_capital_and_keeps_the_flat_r
     assert 'id="disc_note"' in page and 'data-col="rate"' in page and 'data-col="industry"' in page and "discounted at 9% WACC" not in page
     for field in ("discounting", "discount_source", "industry_table_as_of", "dcf_meta"):
         assert field in page and field in gfv, field
+
+
+def test_a_company_his_list_calls_financial_is_discounted_at_the_cost_of_equity():
+    """Khalid, 2026-11-28: "I trust your call ... Do whats best". His own practice: a financial service company is
+    valued on its equity (its debt is raw material). Which companies those are is read from his list, not decided here."""
+    core = (BANK / "source/dam_core.py").read_text()
+    bank = (BANK / "source/lambda_function.py").read_text()
+    reader = (GFV / "source/dam_industry.py").read_text()
+    gfv = (GFV / "source/lambda_function.py").read_text()
+    assert 'FINANCIAL_SECTOR = r"financials?"' in core and 're.search(r"primary sector", c, re.I)' in core and "re.fullmatch(FINANCIAL_SECTOR, sector.get(k, \"\"), re.I)" in core, \
+        "the Primary Sector column of his list says which companies are financial"
+    assert '"financial": t["financial"]' in bank and '"n_financial": len(t["financial"])' in bank and '"sectors": t["sectors"]' in bank, "the private map carries them by ticker"
+    assert 'self.financial = set((companies or {}).get("financial") or [])' in reader and "def is_financial(self, ticker):" in reader and "return any(k in self.financial for k in spellings(ticker))" in reader
+    assert '"cost_of_equity"' in core and "cost_of_equity" in gfv, "the bank's industry table carries his cost of equity, and the engine reads it"
+    assert '"financial_companies_he_lists"' in gfv and "Financials sector at its industry's cost of equity" in gfv
+    page = (ROOT / "gf-value.html").read_text()
+    assert 'm.discount_source==="industry equity"' in page and 'data-rate-kind="equity"' in page and "financial companies at their industry's cost of equity" in page and "function discNote(x){" in page
+
+
+def test_the_eva_page_keeps_to_the_width_of_a_phone():
+    page = (ROOT / "eva.html").read_text()
+    assert "@media(max-width:920px){.cardw,.super{overflow-x:auto;" in page and ".two>div{min-width:0}" in page, "each table scrolls inside its own card on a narrow screen"

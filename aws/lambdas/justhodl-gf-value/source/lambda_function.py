@@ -25,7 +25,9 @@ Per-ticker computation:
     FCF_TTM = TTM free cash flow
     growth = clip(5yr FCF CAGR, 3%, 15%)
     WACC = the cost of capital of the company's industry in Damodaran's table (v1.1.0; the whole
-           market's when he does not place the company; 9% fixed only when the warehouse has neither)
+           market's when he does not place the company; 9% fixed only when the warehouse has neither).
+           v1.2.0: a company his list places in the Financials sector is discounted at its industry's
+           cost of equity - his own practice for financial service companies.
     Projection: 10yr FCF stream + terminal value at 15x
     Equity value = sum(PV FCF) + PV(TV) - net_debt
     Fair price = equity_value / shares_outstanding
@@ -80,7 +82,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 S3_KEY = "data/gf-value.json"
 
@@ -99,12 +101,20 @@ _INDUSTRIES = {"obj": None}
 
 def discount_rate(symbol):
     """(the rate to discount this company's cash flows at, where it came from, its industry in his list or None).
-    Its industry's cost of capital in Damodaran's table; the whole market's when he does not place the company or the
-    industry's figure is not a cost of capital; the flat 9% when the warehouse holds no table - and the output says which."""
+    Its industry's cost of capital in Damodaran's table - or, for a company his list places in the Financials sector
+    (a bank, an insurer, a broker, an asset manager, a financial service company), its industry's cost of EQUITY: he
+    values those on their equity, because their debt is raw material and not financing, and an industry average of
+    lenders' balance sheets says nothing of a card network's cost of capital. Then the whole market's cost of capital
+    when he does not place the company or the industry's figure is not one; the flat 9% when the warehouse holds no
+    table. The output says which: "industry", "industry equity", "market", "fixed"."""
     ind = _INDUSTRIES["obj"]
     if ind is not None and ind.rows:
         industry = ind.industry_of(symbol)
         if industry:
+            if ind.is_financial(symbol):
+                r = ind.figure(industry, "cost_of_equity", RATE_LOW, RATE_HIGH)
+                if r is not None:
+                    return round(r, 4), "industry equity", industry
             r = ind.figure(industry, "cost_of_capital", RATE_LOW, RATE_HIGH)
             if r is not None:
                 return round(r, 4), "industry", industry
@@ -131,7 +141,8 @@ def discounting_summary(valid):
     for m in metas:
         counts[m.get("discount_source") or "fixed"] = counts.get(m.get("discount_source") or "fixed", 0) + 1
     ind = _INDUSTRIES["obj"]
-    return {"rule": "each company's free cash flow is discounted at the cost of capital of its industry in Damodaran's table; the whole market's when he does not place the company; %.0f%% only when the warehouse has no table" % (WACC_DEFAULT * 100),
+    return {"rule": "each company's free cash flow is discounted at the cost of capital of its industry in Damodaran's table; a company his list places in the Financials sector at its industry's cost of equity; the whole market's cost of capital when he does not place the company; %.0f%% only when the warehouse has no table" % (WACC_DEFAULT * 100),
+            "financial_companies_he_lists": len(getattr(ind, "financial", ()) or ()),
             "n": len(rates), "counts": counts, "median": rates[len(rates) // 2] if rates else None, "lowest": rates[0] if rates else None, "highest": rates[-1] if rates else None,
             "fixed_until_v1_1": WACC_DEFAULT, "industry_table_as_of": getattr(ind, "as_of", None), "companies_he_places": getattr(ind, "companies", 0)}
 TERMINAL_MULTIPLE = 15.0
@@ -580,13 +591,13 @@ def lambda_handler(event, context):
                                   key=lambda x: -x["margin_of_safety_pct"]),
             "discounting": discounting_summary(valid),
             "methodology": {
-                "wacc": "the cost of capital of each company's industry (Damodaran's table, data/industry-benchmarks.json); see discounting",
+                "wacc": "the cost of capital of each company's industry, and the industry's cost of equity for a financial company (Damodaran's table, data/industry-benchmarks.json); see discounting",
                 "terminal_multiple": TERMINAL_MULTIPLE,
                 "projection_years": PROJECTION_YEARS,
                 "growth_cap_min": GROWTH_CAP_MIN,
                 "growth_cap_max": GROWTH_CAP_MAX,
                 "composite_weights": COMP_WEIGHTS,
-                "lenses": ["DCF (10yr FCF + 15x terminal, discounted at the industry's cost of capital)",
+                "lenses": ["DCF (10yr FCF + 15x terminal, discounted at the industry's cost of capital; a financial company at its industry's cost of equity)",
                            "EV/EBIT (10yr median multiple, outlier-pruned)",
                            "Graham Number (sqrt(22.5 * EPS * BVPS))"],
                 "rating_bands": {

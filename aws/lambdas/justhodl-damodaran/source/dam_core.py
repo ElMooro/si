@@ -22,7 +22,7 @@ import re
 import zipfile
 import xml.etree.ElementTree as ET
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 SOURCE = "Aswath Damodaran, Damodaran Online (NYU Stern)"
 SITE = "https://pages.stern.nyu.edu/~adamodar/"
 ATTRIBUTION = "Data: Aswath Damodaran, Damodaran Online, Stern School of Business at New York University (pages.stern.nyu.edu/~adamodar)."
@@ -169,10 +169,16 @@ def one_xls_sheet(raw, pattern):
     return name, rows
 
 
+FINANCIAL_SECTOR = r"financials?"        # the Primary Sector his list gives banks, insurers, brokers, asset managers, financial services
+
+
 def company_industries(rows):
     """{ticker: industry} for the companies his list places on a main US exchange, and what was set aside.
     A ticker is unique on those exchanges; the same letters on a foreign exchange are another company
-    (XTRA:COP is not ConocoPhillips), so nothing but those exchanges is read."""
+    (XTRA:COP is not ConocoPhillips), so nothing but those exchanges is read.
+    His list also gives each company a Primary Sector. The companies it calls Financials are returned by ticker:
+    he values a financial service company on its equity, at the cost of equity (debt is its raw material, not its
+    financing), and an engine needs to know which they are. Each industry's sectors are counted for the record."""
     h = next((i for i, x in enumerate(rows[:30]) if any(isinstance(c, str) and re.search(r"ticker", c, re.I) for c in x)), None)
     if h is None:
         raise ValueError("no heading row naming a ticker")
@@ -181,7 +187,8 @@ def company_industries(rows):
     ji = next((i for i, c in enumerate(head) if re.search(r"industry", c, re.I)), None)
     if ji is None:
         raise ValueError("no heading naming an industry")
-    out, clash, other = {}, [], 0
+    js = next((i for i, c in enumerate(head) if re.search(r"primary sector", c, re.I)), None)
+    out, clash, other, sector = {}, [], 0, {}
     for x in rows[h + 1:]:
         if len(x) <= max(jt, ji) or not isinstance(x[jt], str) or not isinstance(x[ji], str) or ":" not in x[jt] or not x[ji].strip():
             continue
@@ -194,9 +201,18 @@ def company_industries(rows):
             clash.append(k)
             continue
         out[k] = ind
+        sector[k] = text(x[js]) if js is not None and len(x) > js else ""
     for k in set(clash):                      # the same ticker placed in two industries: neither is believed
         out.pop(k, None)
-    return {"map": out, "set_aside_two_industries": sorted(set(clash)), "on_other_exchanges": other, "headings": head}
+        sector.pop(k, None)
+    by = {}
+    for k, ind in out.items():
+        d = by.setdefault(ind, {})
+        d[sector.get(k) or "(none)"] = d.get(sector.get(k) or "(none)", 0) + 1
+    sectors = {ind: {"companies": sum(d.values()), "sectors": dict(sorted(d.items(), key=lambda kv: (-kv[1], kv[0])))} for ind, d in sorted(by.items())}
+    financial = sorted(k for k in out if re.fullmatch(FINANCIAL_SECTOR, sector.get(k, ""), re.I))
+    return {"map": out, "set_aside_two_industries": sorted(set(clash)), "on_other_exchanges": other, "headings": head,
+            "financial": financial, "sectors": sectors, "sector_column": head[js] if js is not None else None}
 
 
 # -------------------------------------------------------------------------------------------------------- helpers

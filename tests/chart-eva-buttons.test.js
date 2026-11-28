@@ -188,6 +188,13 @@ test('the whole market and the companies on the page are two views of one sectio
   assert.ok(EVA.includes('ev.target.closest("[data-beta-scope],[data-beta-sort],[data-beta-all]")'));
 });
 
+test('on a narrow screen eva.html keeps to the width of the screen: each table scrolls inside its own card', () => {
+  // (2026-11-28) the page was 244 px wider than a phone before this: three tables stuck out of their cards
+  assert.ok(EVA.includes('@media(max-width:920px){.cardw,.super{overflow-x:auto;-webkit-overflow-scrolling:touch}.two>div{min-width:0}.regime .wacc{min-width:0}.regime .wacc .row{flex-wrap:wrap;gap:2px 12px}}'));
+  assert.ok(EVA.includes('@media(max-width:920px){.two{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.regime{grid-template-columns:1fr}.regime .wacc{text-align:left}}'), 'the rule that was there is as it was');
+  assert.ok(EVA.includes('.cardw{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 12px}'), 'on a wide screen the cards are untouched');
+});
+
 // ---------- gf-value.html ----------
 function gfvKit() {
   const from = GFV.indexOf('function rowHTML(r){'), to = GFV.indexOf('(async()=>{', from);
@@ -195,7 +202,7 @@ function gfvKit() {
   const c = {};
   vm.createContext(c);
   const helpers = GFV.slice(GFV.indexOf('const usd='), GFV.indexOf('const REGCLS='));                 // the page's own usd, pct, esc and rating classes
-  vm.runInContext(helpers + GFV.slice(from, to) + '\n;this.rowHTML=rowHTML;this.tableHTML=tableHTML;', c);
+  vm.runInContext(helpers + GFV.slice(from, to) + '\n;this.rowHTML=rowHTML;this.tableHTML=tableHTML;this.discNote=discNote;', c);
   return c;
 }
 const GROW = (ticker, meta, industry) => ({ ticker, price: 100, gf_value: 120, margin_of_safety_pct: 16.7, rating: 'UNDERVALUED', dcf_fair_value: 130, evebit_fair_value: 110, graham_number: 90, lenses_used: ['dcf', 'evebit'], n_lenses: 2, dcf_meta: meta, industry });
@@ -240,9 +247,24 @@ test('the page says how the run discounted, and the method text names the rule',
   assert.ok(GFV.indexOf('id="topcall"') < GFV.indexOf('id="disc_note"') && GFV.indexOf('id="disc_note"') < GFV.indexOf('<div class="tabs">'), 'said above the tabs, where it is seen whichever tab is open');
   assert.ok(GFV.includes("discounted at the cost of capital of the company's industry (<a href=\"/cost-of-capital.html\""));
   assert.ok(!GFV.includes('discounted at 9% WACC'));
-  assert.ok(GFV.includes('Discount rate: a flat 9% for every company (the document is from before the change).'));
-  assert.ok(GFV.includes("companies at their industry's cost of capital, ${c.market||0} at the whole market's"));
-  assert.ok(GFV.includes("Each company's rate and industry are in the tables below."));
+  const k = gfvKit();
+  assert.equal(k.discNote(null), 'Discount rate: a flat 9% for every company (the document is from before the change).');
+  assert.equal(k.discNote({ counts: { industry: 432, market: 7 }, lowest: 0.0498, median: 0.0727, highest: 0.1066, industry_table_as_of: '2026-01-05' }),
+    "Discount rates in this run: 4.98% to 10.66%, median 7.27% · 432 companies at their industry's cost of capital, 7 at the whole market's · his table of 2026-01-05. Each company's rate and industry are in the tables below.");
+  // (2026-11-28, Khalid: "I trust your call ... Do whats best") financial companies at their industry's cost of equity
+  assert.equal(k.discNote({ counts: { industry: 365, 'industry equity': 67, market: 7, fixed: 1 }, lowest: 0.0436, median: 0.0736, highest: 0.1066, industry_table_as_of: '2026-01-05' }),
+    "Discount rates in this run: 4.36% to 10.66%, median 7.36% · 365 companies at their industry's cost of capital, 67 financial companies at their industry's cost of equity, 7 at the whole market's, 1 at the fixed 9% · his table of 2026-01-05. Each company's rate and industry are in the tables below.");
+  assert.ok(GFV.includes('if(el) el.textContent=discNote(d.discounting);'));
+  assert.ok(GFV.includes("a bank, insurer, broker, asset manager or financial service company at its industry's cost of equity, as he values them"));
+});
+
+test('a financial company shows the cost of equity it was discounted at, and says so without a pointer', () => {
+  const k = gfvKit();
+  const v = k.rowHTML(GROW('V', { wacc: 0.0827, discount_source: 'industry equity', industry: 'Financial Svcs. (Non-bank & Insurance)' }, 'Financial Svcs. (Non-bank & Insurance)'));
+  assert.ok(/<td class="mono" data-col="rate" title="his table's cost of equity for Financial Svcs\. \(Non-bank &amp; Insurance\) \(a financial company is valued on its equity\)">8\.27% <span data-rate-kind="equity"[^>]*>equity<\/span><\/td>/.test(v), v);
+  assert.equal(cell(v, 'industry')[1], 'Financial Svcs. (Non-bank &amp; Insurance)');
+  const plain = k.rowHTML(GROW('MSFT', { wacc: 0.0934, discount_source: 'industry', industry: 'Software (System & Application)' }, 'Software (System & Application)'));
+  assert.ok(!plain.includes('data-rate-kind') && cell(plain, 'rate')[1] === '9.34%', 'a company at its cost of capital carries no tag');
 });
 
 // ---------- the reader both engines share ----------

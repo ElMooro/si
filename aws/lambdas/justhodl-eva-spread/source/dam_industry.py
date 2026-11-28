@@ -5,8 +5,8 @@ justhodl-damodaran keeps two documents an engine needs for this:
                                                   for the engines only: the bucket serves any key ending .json to the outside
   data/industry-benchmarks.json                one row an industry: beta, cost of capital, margins, multiples
 
-An engine loads them once a run and asks: which industry is this ticker in, and what is that industry's beta or cost
-of capital. A figure outside the range the caller names is not returned. His tables are made once a year (early
+An engine loads them once a run and asks: which industry is this ticker in, is it a financial company in his list,
+and what is that industry's beta, cost of equity or cost of capital. A figure outside the range the caller names is not returned. His tables are made once a year (early
 January): a yardstick for an industry, which is how they are used here - never a company's own figure.
 
 The same file sits in justhodl-eva-spread and justhodl-gf-value (a deploy test holds the two copies identical).
@@ -15,7 +15,7 @@ import gzip
 import json
 import re
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 BENCH_KEY = "data/industry-benchmarks.json"
 MAP_KEY = "damodaran/derived/company-industry-us.json.gz"      # gzipped: a name the bucket does not serve to the outside
 MARKET = "Total Market"
@@ -43,6 +43,7 @@ def spellings(ticker):
 class Industries:
     def __init__(self, bench=None, companies=None):
         self.map = (companies or {}).get("map") or {}
+        self.financial = set((companies or {}).get("financial") or [])
         us = ((bench or {}).get("benchmarks") or {}).get("US") or {}
         cols = [c.get("key") for c in us.get("cols") or []]
         self.rows = {r[0]: dict(zip(cols, r)) for r in us.get("rows") or [] if r}
@@ -68,6 +69,11 @@ class Industries:
             if k in self.map:
                 return self.map[k]
         return None
+
+    def is_financial(self, ticker):
+        """True when his list places the company in the Financials sector (banks, insurers, brokers, asset managers,
+        financial services). He values those on their equity, at the cost of equity: their debt is raw material."""
+        return any(k in self.financial for k in spellings(ticker))
 
     def figure(self, industry, field, low, high):
         v = (self.rows.get(industry) or {}).get(field)

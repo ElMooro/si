@@ -29,9 +29,12 @@ def boot():
     return mod
 
 
-BENCH = {"as_of": "2026-01-05", "benchmarks": {"US": {"cols": [{"key": "industry"}, {"key": "firms"}, {"key": "beta"}, {"key": "cost_of_capital"}],
-         "rows": [["Software (System & Application)", 309, 1.28, 0.0934], ["Utility (General)", 14, 0.41, 0.0512], ["Broken", 3, 1.0, 0.004], ["Total Market", 5994, 0.9121, 0.0696]]}}}
-COMPANIES = {"map": {"MSFT": "Software (System & Application)", "DUK": "Utility (General)", "BRK-A": "Utility (General)", "BRKN": "Broken"}}
+BENCH = {"as_of": "2026-01-05", "benchmarks": {"US": {"cols": [{"key": "industry"}, {"key": "firms"}, {"key": "beta"}, {"key": "cost_of_capital"}, {"key": "cost_of_equity"}],
+         "rows": [["Software (System & Application)", 309, 1.28, 0.0934, 0.0975], ["Utility (General)", 14, 0.41, 0.0512, 0.0502], ["Broken", 3, 1.0, 0.004, 0.9],
+                  ["Financial Svcs. (Non-bank & Insurance)", 148, 0.97, 0.05, 0.0827], ["Diversified", 9, 0.88, 0.073, 0.0788], ["Total Market", 5994, 0.9121, 0.0696, 0.0802]]}}}
+COMPANIES = {"map": {"MSFT": "Software (System & Application)", "DUK": "Utility (General)", "BRK-A": "Utility (General)", "BRKN": "Broken",
+                     "V": "Financial Svcs. (Non-bank & Insurance)", "HLD-A": "Diversified", "CGLX": "Diversified", "FBRK": "Broken"},
+             "financial": ["FBRK", "HLD-A", "V"]}
 CASH = [{"freeCashFlow": 100.0}] * 6
 BAL = [{"totalDebt": 300.0, "cashAndShortTermInvestments": 100.0}]
 QUOTE = [{"sharesOutstanding": 10.0, "price": 50.0}]
@@ -45,6 +48,12 @@ def test_the_rate_is_the_industrys_then_the_markets_then_the_fixed_one():
     assert G.discount_rate("DUK") == (0.0512, "industry", "Utility (General)") and G.discount_rate("BRK-B") == (0.0512, "industry", "Utility (General)")
     assert G.discount_rate("HONA") == (0.0696, "market", None), "a company he does not list: the whole market's cost of capital"
     assert G.discount_rate("BRKN") == (0.0696, "market", "Broken"), "an industry figure that is not a cost of capital (0.4%) is not used"
+    # a company his list places in the Financials sector: its industry's cost of equity (v1.2.0)
+    assert G.discount_rate("V") == (0.0827, "industry equity", "Financial Svcs. (Non-bank & Insurance)"), "not the 5.00% an industry of lenders averages to"
+    assert G.discount_rate("HLD-B") == (0.0788, "industry equity", "Diversified"), "the other share class of a financial holding company"
+    assert G.discount_rate("CGLX") == (0.073, "industry", "Diversified"), "the same industry, not a financial company: its cost of capital"
+    assert G.discount_rate("FBRK") == (0.0696, "market", "Broken"), "a financial company whose industry carries no usable figure: the whole market's"
+    assert G._ind.Industries(BENCH, {"map": COMPANIES["map"]}).is_financial("V") is False, "a map from before the list of financial companies: every company at its cost of capital, as before"
     G._INDUSTRIES["obj"] = G._ind.Industries({"benchmarks": {"US": {"cols": [{"key": "industry"}, {"key": "cost_of_capital"}], "rows": [["Total Market", 0.9]]}}}, COMPANIES)
     assert G.discount_rate("MSFT") == (0.09, "fixed", None), "nothing usable in the table: the flat rate"
 
@@ -72,9 +81,12 @@ def test_the_run_says_which_rate_each_company_got():
              {"dcf_meta": {"wacc": 0.0696, "discount_source": "market"}}, {"dcf_meta": None}, {}]
     d = G.discounting_summary(valid)
     assert d["n"] == 3 and d["counts"] == {"industry": 2, "market": 1} and (d["lowest"], d["median"], d["highest"]) == (0.0512, 0.0696, 0.0934)
-    assert d["industry_table_as_of"] == "2026-01-05" and d["companies_he_places"] == 4 and d["fixed_until_v1_1"] == 0.09 and "industry in Damodaran's table" in d["rule"]
+    assert d["industry_table_as_of"] == "2026-01-05" and d["companies_he_places"] == 8 and d["fixed_until_v1_1"] == 0.09 and "industry in Damodaran's table" in d["rule"]
+    assert d["financial_companies_he_lists"] == 3 and "Financials sector at its industry's cost of equity" in d["rule"]
+    e = G.discounting_summary(valid + [{"dcf_meta": {"wacc": 0.0827, "discount_source": "industry equity"}}])
+    assert e["counts"] == {"industry": 2, "market": 1, "industry equity": 1} and e["n"] == 4
     assert G.discounting_summary([])["median"] is None
-    assert G.VERSION == "1.1.0"
+    assert G.VERSION == "1.2.0"
 
 
 def test_the_reader_takes_the_map_gzipped_from_the_key_the_bucket_does_not_serve():
@@ -90,9 +102,9 @@ def test_the_reader_takes_the_map_gzipped_from_the_key_the_bucket_does_not_serve
         asked.append(Key)
         return {"Body": io.BytesIO(held[Key])}
     ind = G._ind.Industries.load(types.SimpleNamespace(get_object=get_object), "b")
-    assert asked == [G._ind.BENCH_KEY, G._ind.MAP_KEY] and ind.ok and ind.companies == 4 and ind.industry_of("MSFT") == "Software (System & Application)"
+    assert asked == [G._ind.BENCH_KEY, G._ind.MAP_KEY] and ind.ok and ind.companies == 8 and ind.industry_of("MSFT") == "Software (System & Application)" and ind.is_financial("V")
     held[G._ind.MAP_KEY] = json.dumps(COMPANIES).encode()                 # not gzipped: read all the same
-    assert G._ind.Industries.load(types.SimpleNamespace(get_object=get_object), "b").companies == 4
+    assert G._ind.Industries.load(types.SimpleNamespace(get_object=get_object), "b").companies == 8
     del held[G._ind.MAP_KEY]                                              # not there: the engine falls back, and says so
     gone = G._ind.Industries.load(types.SimpleNamespace(get_object=get_object), "b")
     assert not gone.ok and gone.industry_of("MSFT") is None and gone.rows

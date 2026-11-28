@@ -18,7 +18,13 @@ Khalid, 2026-11-28: "1- yes add an eva button on the chart 2- your call just imp
   5. Pages   on justhodl.ai in a real browser: the chart's EVA and Cost of capital buttons clicked, eva.html's betas
              section sorted both ways and opened whole, gf-value.html's rate and industry columns, a phone.
 
-Safe to run again: with the map banked where it is kept and both documents on the new versions it invokes nothing.
+Second change, the same day (Khalid 10:20 CT: "I trust your call ... Do whats best"; dry run ops 7015): the map also
+lists the companies his list calls financial, and GF Value 1.2.0 discounts those at their industry's cost of equity.
+This op is the go-live and the proof of that too: the bank is run once more, narrowed, only while the map carries no
+such list (his server is asked nothing: the file is banked); GF Value once more only while its document is not 1.2.0.
+eva.html is also checked to keep to the width of a phone.
+
+Safe to run again: with the map carrying the list and both documents on the new versions it invokes nothing.
 """
 from datetime import datetime, timezone
 from pathlib import Path
@@ -246,7 +252,8 @@ def eva_part(new_page, E, ck, shots, say):
     ph.locator("#betas-h").scroll_into_view_if_needed()
     ph.wait_for_timeout(300)
     box = ph.evaluate("() => { const t = document.querySelector('#betas table'), c = t.parentElement.getBoundingClientRect(); return [Math.round(c.left), Math.round(c.right), window.innerWidth]; }")
-    ck(box[0] >= 0 and box[1] <= box[2] and not perr, "on a phone the betas table scrolls in its own box, inside the screen (%s)" % box)
+    wide = ph.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
+    ck(box[0] >= 0 and box[1] <= box[2] and box[2] == 390 and wide == 0 and not perr, "on a phone eva.html is no wider than the screen (wider by %s); each table scrolls inside its own card (%s)" % (wide, box))
     shots["6-phone-eva-betas"] = ph.screenshot(type="jpeg", quality=60)
 
 
@@ -257,8 +264,9 @@ def gfv_part(new_page, G, ck, shots, say):
     x = G["discounting"]
     c = x.get("counts") or {}
     note = re.sub(r"\s+", " ", page.locator("#disc_note").inner_text()).strip()
-    want = "Discount rates in this run: %s to %s, median %s · %d companies at their industry's cost of capital, %d at the whole market's%s · his table of %s. Each company's rate and industry are in the tables below." % (
-        pct2(x["lowest"]), pct2(x["highest"]), pct2(x["median"]), c.get("industry", 0), c.get("market", 0), (", %d at the fixed 9%%" % c["fixed"]) if c.get("fixed") else "", x.get("industry_table_as_of"))
+    want = "Discount rates in this run: %s to %s, median %s · %d companies at their industry's cost of capital, %s%d at the whole market's%s · his table of %s. Each company's rate and industry are in the tables below." % (
+        pct2(x["lowest"]), pct2(x["highest"]), pct2(x["median"]), c.get("industry", 0), ("%d financial companies at their industry's cost of equity, " % c["industry equity"]) if c.get("industry equity") else "",
+        c.get("market", 0), (", %d at the fixed 9%%" % c["fixed"]) if c.get("fixed") else "", x.get("industry_table_as_of"))
     ck(note == want and page.locator("#disc_note").is_visible(), "gf-value.html says, above its tabs: \"%s\"" % note)
     heads = page.evaluate("() => Array.from(document.querySelectorAll('#deep_body th')).map(h => h.textContent.trim())")
     ck(heads == ["Ticker", "Price", "GF Value", "MoS", "Rating", "DCF", "DCF rate", "EV/EBIT", "Graham", "Lenses", "Industry"], "the table has the nine columns it had, and DCF rate and Industry: %s" % " | ".join(heads))
@@ -266,21 +274,29 @@ def gfv_part(new_page, G, ck, shots, say):
 
     def expect(row):
         m = row.get("dcf_meta") or {}
-        rate = pct2(m["wacc"]) if m.get("wacc") is not None else "—"
+        rate = (pct2(m["wacc"]) + (" equity" if m.get("discount_source") == "industry equity" else "")) if m.get("wacc") is not None else "—"
         ind = row.get("industry") or ("not placed · whole market" if m.get("discount_source") == "market" else "—")
         return [row["ticker"], rate, ind]
     deep = page.evaluate(read, "deep_body")
     ck([d[:3] for d in deep] == [expect(row) for row in G["deepest_value"]], "the deepest-value list shows each company's rate and industry as the document has them: %s" % "; ".join("%s %s %s" % tuple(d[:3]) for d in deep[:5]))
-    ck(bool(deep) and all((d[1] == "—") or d[3] for d in deep), "pointing at a rate says where it was taken from (\"%s\")" % (deep[0][3] if deep else ""))
+    told = next((d for d in deep if d[1] != "—"), None)
+    ck(bool(deep) and all((d[1] == "—") or d[3] for d in deep), "pointing at a rate says where it was taken from (%s: \"%s\")" % (told[0] if told else "", told[3] if told else ""))
     shots["5-gf-value-rate-and-industry"] = page.screenshot(type="jpeg", quality=66)
     page.locator(".tab[data-t=all]").click()
     page.wait_for_timeout(300)
     allp = page.evaluate(read, "all_body")
     ck([d[:3] for d in allp] == [expect(row) for row in G["all_tickers"]], "the full universe: all %d companies with their rate and industry (%d not placed, at the whole market's)" % (
         len(allp), sum(1 for d in allp if d[2] == "not placed · whole market")))
+    eqp = [d for d in allp if d[1].endswith(" equity")]
+    ck(len(eqp) == c.get("industry equity", 0) and len(eqp) >= 40 and all("cost of equity for" in d[3] and "valued on its equity" in d[3] for d in eqp),
+       "%d rows carry the word equity beside their rate, the %d the document counts; pointing at one says why (%s: \"%s\")" % (len(eqp), c.get("industry equity", 0), eqp[0][0] if eqp else "", eqp[0][3] if eqp else ""))
+    row = page.locator("#all_body tbody tr", has=page.locator("[data-rate-kind=equity]")).first
+    row.scroll_into_view_if_needed()
+    page.wait_for_timeout(200)
+    shots["8-gf-value-a-financial-company"] = page.screenshot(type="jpeg", quality=66)
     page.locator(".tab[data-t=method]").click()
     meth = re.sub(r"\s+", " ", page.locator("#pane-method").inner_text())
-    ck("discounted at the cost of capital of the company's industry" in meth and "9% WACC" not in meth, "the method tab names the rule and no longer says 9%")
+    ck("discounted at the cost of capital of the company's industry" in meth and "at its industry's cost of equity, as he values them" in meth and "9% WACC" not in meth, "the method tab names both rules and no longer says 9%")
     ck(not errors, "gf-value.html threw no error (%s)" % (errors[:3] or "none"))
     ph, perr = new_page(phone=True)
     ph.goto(BASE + "/gf-value.html?probe=%d" % int(time.time()), wait_until="domcontentloaded", timeout=120000)
@@ -337,10 +353,13 @@ def main():
 
         r.section("2. The bank: his company list")
         before = {k: doc_of(k) for k in (PREMIUM, COUNTRY, INDUSTRY)}
+        held = None
         if have(MAP_KEY):
-            say("the company map is in the bucket: the bank is not run again")
+            held = json.loads(gzip.decompress(s3.get_object(Bucket=LIVE, Key=MAP_KEY)["Body"].read()))
+        if held is not None and "financial" in held:
+            say("the company map is in the bucket with its list of financial companies: the bank is not run again")
         else:
-            say("no company map where it is kept: ONE run by hand, narrowed to his company list (disclosed to Khalid)")
+            say("%s: ONE run by hand, narrowed to his company list (disclosed to Khalid)" % ("the map carries no list of financial companies yet" if held is not None else "no company map where it is kept"))
             t0 = time.time()
             resp = lam.invoke(FunctionName=BANK, InvocationType="RequestResponse", Payload=json.dumps({"trigger": "ops_7010_company_list", "only": [r"^indname\.xls$"]}).encode())
             out = json.loads(resp["Payload"].read() or b"{}")
@@ -348,9 +367,13 @@ def main():
             ck(not resp.get("FunctionError") and out.get("ok") is True and (out.get("groups") or {}).get("company") == "derived" and not out.get("trouble"), "the run finished without an error and derived the map")
         M = json.loads(gzip.decompress(s3.get_object(Bucket=LIVE, Key=MAP_KEY)["Body"].read()))
         raw = have(RAW_FILE)
+        FIN = set(M.get("financial") or [])
+        say("financial companies in his list: %s of %s | industries wholly financial: %s" % (M.get("n_financial"), M.get("n"), M.get("financial_industries")))
+        ck(len(FIN) == M.get("n_financial") and 600 <= len(FIN) <= 1000 and FIN <= set(M.get("map") or {}) and len(M.get("financial_industries") or []) == 9 and (held is None or held.get("map") == M.get("map")),
+           "the map lists %d companies his list calls financial, in nine wholly financial industries (and a few in mixed ones); the map of industries itself is unchanged" % len(FIN))
         say("the map: version %s, generated %s, file %s, sheet %r | %s companies in %s industries | other exchanges, not read: %s | set aside: %s | industries not in the table: %s" % (
             M.get("version"), M.get("generated_at"), json.dumps(M.get("file")), M.get("sheet"), M.get("n"), M.get("industries"), M.get("on_other_exchanges"), M.get("set_aside_two_industries"), M.get("industries_not_in_the_table")))
-        ck(M.get("version") == "1.1.1" and (M.get("n") or 0) >= 4000 and len(M.get("map") or {}) == M.get("n") and M.get("industries_not_in_the_table") == [] and "Aswath Damodaran" in (M.get("source") or ""),
+        ck(M.get("version") == "1.2.0" and (M.get("n") or 0) >= 4000 and len(M.get("map") or {}) == M.get("n") and M.get("industries_not_in_the_table") == [] and "Aswath Damodaran" in (M.get("source") or ""),
            "the map places %s US-listed companies in %s industries, each a row of the banked table, and names him" % (M.get("n"), M.get("industries")))
         ck(raw is not None and raw["ContentLength"] == (M.get("file") or {}).get("bytes"), "his file is kept whole beside the others (%s bytes)" % (raw or {}).get("ContentLength"))
         codes = {u: outside(u) for u in (BASE + "/" + MAP_KEY, BASE + "/data/" + MAP_KEY, "https://%s.s3.amazonaws.com/%s" % (LIVE, MAP_KEY), PROXY + MAP_KEY, PROXY + "data/" + MAP_KEY,
@@ -378,10 +401,12 @@ def main():
         IND = dam_industry.Industries.load(s3, LIVE)
         ck(IND.ok and IND.companies == M.get("n") and IND.industry_of("AAPL") == (M.get("map") or {}).get("AAPL") and dam_industry.MAP_KEY == MAP_KEY,
            "the reader both engines carry (deployed as in this checkout) reads the map from where it is kept: %s companies, AAPL in %s" % (IND.companies, IND.industry_of("AAPL")))
+        ck(IND.financial == FIN and IND.is_financial("V") and IND.is_financial("JPM") and IND.is_financial("BRK-B") == (bool({"BRK-B", "BRK", "BRK-A"} & FIN)) and not IND.is_financial("AAPL") and not IND.is_financial("PLD"),
+           "and its financial companies: Visa and JPMorgan are, Apple and Prologis are not (Berkshire: %s)" % IND.is_financial("BRK-B"))
         for key in (PREMIUM, COUNTRY, INDUSTRY):
             now_ = doc_of(key)
             diff = sorted(k for k in set(before[key]) | set(now_) if k not in ("generated_at", "version") and before[key].get(k) != now_.get(k))
-            ck(not diff and now_.get("version") in ("1.0.0", "1.1.0", "1.1.1"), "%s says what it said before, version aside (now %s)%s" % (key, now_.get("version"), (" - differs in %s" % diff[:6]) if diff else ""))
+            ck(not diff and now_.get("version") in ("1.0.0", "1.1.0", "1.1.1", "1.2.0"), "%s says what it said before, version aside (now %s)%s" % (key, now_.get("version"), (" - differs in %s" % diff[:6]) if diff else ""))
         last = (doc_of(MANIFEST).get("runs") or [{}])[-1]
         say("the bank's last run: %s" % json.dumps({k: last.get(k) for k in ("at", "seconds", "asked", "changed", "unchanged", "banked_bytes", "wrote", "groups", "peak_memory_mb", "trouble")}))
         mp = M.get("map") or {}
@@ -419,12 +444,12 @@ def main():
         rows = [x for x in E.get("all_tickers") or [] if x.get("ok", True) and x.get("wacc_pct") is not None]
         ck(bool(rows) and all(x.get("beta_source") in ("own", "industry", "sector peers", "market") and x.get("beta") is not None for x in rows), "each of the page's %d companies carries its beta and where it came from" % len(rows))
 
-        r.section("4. GF Value 1.1.0")
+        r.section("4. GF Value 1.2.0")
         G = doc_of(GFV_KEY)
         was = {"generated_at": G.get("generated_at"), "version": G.get("version"), "state": G.get("universe_state"), "median": G.get("universe_median_mos_pct"),
                "ratings": [G.get(k) for k in ("n_deep_value", "n_undervalued", "n_fair", "n_modestly_overvalued", "n_significantly_overvalued")], "n": G.get("n_valid")}
-        if G.get("version") == "1.1.0":
-            say("the live document is 1.1.0 (generated %s): the engine is not run again" % G.get("generated_at"))
+        if G.get("version") == "1.2.0":
+            say("the live document is 1.2.0 (generated %s): the engine is not run again" % G.get("generated_at"))
         else:
             say("the live document: %s" % json.dumps(was))
             say("ONE run by hand, told to send no message (disclosed to Khalid)")
@@ -440,17 +465,23 @@ def main():
             G.get("generated_at"), G.get("version"), len(allr), G.get("universe_state"), G.get("universe_median_mos_pct"), G.get("n_deep_value"), G.get("n_undervalued"), G.get("n_fair"), G.get("n_modestly_overvalued"), G.get("n_significantly_overvalued")))
         say("discounting: %s" % json.dumps({k: x.get(k) for k in ("n", "counts", "lowest", "median", "highest", "industry_table_as_of", "companies_he_places")}))
         metas = [(row["ticker"], row["dcf_meta"], row.get("industry")) for row in allr if isinstance(row.get("dcf_meta"), dict)]
-        ck(G.get("version") == "1.1.0" and x.get("n") == len(metas) and sum((x.get("counts") or {}).values()) == len(metas) and not (x.get("counts") or {}).get("fixed") and x.get("companies_he_places") == M.get("n"),
-           "GF Value is 1.1.0: %d companies have a DCF, none at the flat 9%% (%s)" % (len(metas), x.get("counts")))
+        ck(G.get("version") == "1.2.0" and x.get("n") == len(metas) and sum((x.get("counts") or {}).values()) == len(metas) and not (x.get("counts") or {}).get("fixed") and x.get("companies_he_places") == M.get("n"),
+           "GF Value is 1.2.0: %d companies have a DCF, none at the flat 9%% (%s)" % (len(metas), x.get("counts")))
         bench = {row[0]: dict(zip([c_["key"] for c_ in before[INDUSTRY]["benchmarks"]["US"]["cols"]], row)) for row in before[INDUSTRY]["benchmarks"]["US"]["rows"]}
         wrong = [t for t, m, ind in metas if not (0.03 <= m["wacc"] <= 0.20) or (m["discount_source"] == "industry" and (ind != m.get("industry") or abs(m["wacc"] - bench[ind]["cost_of_capital"]) > 0.00006))
+                 or (m["discount_source"] == "industry equity" and (ind != m.get("industry") or abs(m["wacc"] - bench[ind]["cost_of_equity"]) > 0.00006))
                  or (m["discount_source"] == "market" and abs(m["wacc"] - bench["Total Market"]["cost_of_capital"]) > 0.00006)]
-        ck(not wrong, "each company's rate is the cost of capital his table gives its industry (or the whole market's, %s, for the %d he does not place)%s" % (
+        ck(not wrong, "each company's rate is the figure his table gives its industry - cost of capital, or cost of equity for a financial company (or the whole market's, %s, for the %d he does not place)%s" % (
             pct2(bench["Total Market"]["cost_of_capital"]), (x.get("counts") or {}).get("market", 0), (" - not so for %s" % wrong[:8]) if wrong else ""))
+        eq = [t for t, m, ind in metas if m["discount_source"] == "industry equity"]
+        misplaced = [t for t, m, ind in metas if (m["discount_source"] == "industry equity") != IND.is_financial(t) and m["discount_source"] != "market"]
+        ck(len(eq) >= 40 and len(eq) == (x.get("counts") or {}).get("industry equity") and not misplaced and x.get("financial_companies_he_lists") == len(FIN),
+           "%d financial companies are discounted at their industry's cost of equity, and no other company is%s" % (len(eq), (" - not so for %s" % misplaced[:8]) if misplaced else ""))
+        say("financial, a few: %s" % "; ".join("%s %s %s" % (t, pct2(m["wacc"]), ind) for t, m, ind in metas if t in ("V", "MA", "AXP", "SCHW", "BLK", "PGR", "MET", "USB", "COIN", "SPGI")))
         say("a few: %s" % "; ".join("%s %s %s" % (t, pct2(m["wacc"]), ind or "whole market") for t, m, ind in metas if t in ("AAPL", "MSFT", "NVDA", "XOM", "V", "MA", "NEE", "AMZN", "WMT")))
-        if was["version"] != "1.1.0":
-            say("before (9%% for all): %s" % json.dumps(was))
-        r.kv(companies=M.get("n"), eva_betas_set_aside=bm.get("n_replaced"), eva_creators=mk.get("n_value_creators"), gfv_rate_median=round((x.get("median") or 0) * 100, 2),
+        if was["version"] != "1.2.0":
+            say("before this run: %s" % json.dumps(was))
+        r.kv(companies=M.get("n"), financial_companies=len(FIN), gfv_at_cost_of_equity=len(eq), eva_betas_set_aside=bm.get("n_replaced"), eva_creators=mk.get("n_value_creators"), gfv_rate_median=round((x.get("median") or 0) * 100, 2),
              gfv_median_mos=G.get("universe_median_mos_pct"), gfv_deep_value=G.get("n_deep_value"), gfv_state=G.get("universe_state"))
 
         r.section("5. The pages on justhodl.ai, in a real browser")
@@ -459,7 +490,8 @@ def main():
             try:
                 eng, rail, ch, ev, gf = (fetch(p).decode("utf-8", "replace") for p in ("/jh-chart-engine.js?probe=%d" % time.time(), "/jh-chart-tvrail.js?probe=%d" % time.time(), "/chart.html?probe=%d" % time.time(),
                                                                                       "/eva.html?probe=%d" % time.time(), "/gf-value.html?probe=%d" % time.time()))
-                ready = {"engine": "id=btn-eva" in eng and "id=btn-coc" in eng, "rail": "costofcapital: [" in rail, "chart.html": ch.count("&eva=20261128") == 2, "eva.html": 'id="betas"' in ev, "gf-value.html": 'data-col="rate"' in gf}
+                ready = {"engine": "id=btn-eva" in eng and "id=btn-coc" in eng, "rail": "costofcapital: [" in rail, "chart.html": ch.count("&eva=20261128") == 2,
+                         "eva.html": 'id="betas"' in ev and ".cardw,.super{overflow-x:auto" in ev, "gf-value.html": 'data-rate-kind="equity"' in gf and "function discNote(x){" in gf}
             except Exception as exc:          # noqa: BLE001
                 ready = {"error": type(exc).__name__}
             if ready and all(v is True for v in ready.values()):

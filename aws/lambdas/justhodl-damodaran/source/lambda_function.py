@@ -292,7 +292,11 @@ def company_document(raw_of, files, industries, now_iso):
     names = set(t["map"].values())
     return {"version": VERSION, "generated_at": now_iso, "source": C.SOURCE, "attribution": C.ATTRIBUTION, "file": source_of(COMPANY_FILE, files), "sheet": sheet,
             "exchanges": list(C.US_EXCHANGES), "n": len(t["map"]), "industries": len(names), "industries_not_in_the_table": sorted(names - set(industries)) if industries else None,
-            "set_aside_two_industries": t["set_aside_two_industries"], "on_other_exchanges": t["on_other_exchanges"], "map": t["map"]}
+            "set_aside_two_industries": t["set_aside_two_industries"], "on_other_exchanges": t["on_other_exchanges"],
+            "financial_rule": "the companies his list places in the Financials sector (its %s column): he values a financial service company on its equity, at the cost of equity" % (t["sector_column"] or "sector"),
+            "n_financial": len(t["financial"]), "financial": t["financial"],
+            "financial_industries": sorted(i for i, d in t["sectors"].items() if set(d["sectors"]) and all(re.fullmatch(C.FINANCIAL_SECTOR, s, re.I) for s in d["sectors"])),
+            "sectors": t["sectors"], "map": t["map"]}
 
 
 def body_sha(doc):

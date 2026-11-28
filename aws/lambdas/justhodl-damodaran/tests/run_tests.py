@@ -185,10 +185,17 @@ def test_an_industry_table_is_found_under_its_preamble():
 
 def test_his_company_list_is_read_for_the_us_exchanges_only():
     sheet, rows = C.one_xls_sheet(COMPANIES, r"by industry")
-    assert sheet == "By industry" and len(rows) == 9 and rows[0][1] == "Exchange:Ticker"
+    assert sheet == "By industry" and len(rows) == 13 and rows[0][1] == "Exchange:Ticker"
     t = C.company_industries(rows)
     assert t["map"]["CHPX"] == "Semiconductor", "the same letters on a foreign exchange are another company and are not read"
-    assert "PNKX" not in t["map"] and t["on_other_exchanges"] == 2, "nor is the over-the-counter market"
+    assert "PNKX" not in t["map"] and "FBKX" not in t["map"] and t["on_other_exchanges"] == 3, "nor is the over-the-counter market"
+    # the companies his list calls financial, by ticker: an engine discounts those at the cost of equity
+    assert t["sector_column"] == "Primary Sector" and t["financial"] == ["BNKX", "HLD-B"], "a US-listed bank and a financial holding company; the foreign bank is another exchange's"
+    assert t["map"]["HLD-B"] == t["map"]["CGLX"] == "Diversified" and "CGLX" not in t["financial"], "the same industry holds a financial company and one that is not: the company's own sector decides"
+    assert t["sectors"]["Diversified"] == {"companies": 2, "sectors": {"Financials": 1, "Industrials": 1}} and t["sectors"]["Banks (Regional)"] == {"companies": 1, "sectors": {"Financials": 1}}
+    assert "TWX" not in str(t["sectors"]["Advertising"]) and t["sectors"]["Advertising"]["companies"] == 1, "a ticker set aside is counted nowhere"
+    old = C.company_industries([r[:3] for r in rows])
+    assert old["financial"] == [] and old["sector_column"] is None and old["map"] == t["map"], "a list without the sector column still gives the industries"
     assert t["map"]["MUH-A"] == "Software (System & Application)", "a share class is written as the factor book writes it"
     assert "TWX" not in t["map"] and t["set_aside_two_industries"] == ["TWX"], "a ticker placed in two industries is believed in neither"
     assert C.ticker_key(" brk.a ") == "BRK-A" and C.ticker_key("BF/B") == "BF-B"
@@ -319,7 +326,7 @@ def test_a_first_run_banks_reads_and_publishes():
     summary, docs = go(site, s3)
     assert summary["ok"] and summary["listed"] == 11 and summary["asked"] == 11 and len(summary["changed"]) == 11 and summary["swept"] and not summary["trouble"], summary
     assert summary["groups"] == {"premium": "derived", "country": "derived", "industry": "derived", "company": "derived"} and summary["premium"] == {"as_of": "2026-11-01", "pct": 4.41}
-    assert summary["companies"] == 4 and ("indname.xls", None) in site.asked, "his company list is asked for by name: his pages do not link it"
+    assert summary["companies"] == 7 and ("indname.xls", None) in site.asked, "his company list is asked for by name: his pages do not link it"
     raw = sorted(k for k in s3.objects if k.startswith("damodaran/raw/"))
     assert len(raw) == 11 and "damodaran/raw/R&D.xls" in raw and s3.objects["damodaran/raw/ERPbymonth.xlsx"] == site.files["ERPbymonth.xlsx"], "every file is kept as it came"
     assert not [k for k in s3.objects if k.startswith("data/") and k.endswith((".xls", ".xlsx"))], "no file of his is put where the site serves it"
@@ -339,8 +346,12 @@ def test_a_first_run_banks_reads_and_publishes():
     assert t["region"] == "US" and t["n"] == 7 and t["file"]["file"] == "wacc.xls" and t["attribution"] and t["caution"].startswith("Industry averages are computed once a year")
     man = json.loads(s3.objects["data/warm/damodaran/manifest.json"])
     c = json.loads(gzip.decompress(s3.objects["damodaran/derived/company-industry-us.json.gz"]))
-    assert c["map"] == {"ADSX": "Advertising", "CHPX": "Semiconductor", "MUH-A": "Software (System & Application)", "ODDX": "An industry the table lacks"}, c["map"]
-    assert c["set_aside_two_industries"] == ["TWX"] and c["on_other_exchanges"] == 2 and c["industries_not_in_the_table"] == ["An industry the table lacks"] and c["sheet"] == "By industry"
+    assert c["map"] == {"ADSX": "Advertising", "CHPX": "Semiconductor", "MUH-A": "Software (System & Application)", "ODDX": "An industry the table lacks",
+                        "BNKX": "Banks (Regional)", "HLD-B": "Diversified", "CGLX": "Diversified"}, c["map"]
+    assert c["set_aside_two_industries"] == ["TWX"] and c["on_other_exchanges"] == 3 and c["sheet"] == "By industry"
+    assert c["industries_not_in_the_table"] == ["An industry the table lacks", "Banks (Regional)", "Diversified"], "the made-up table has none of the three"
+    assert c["financial"] == ["BNKX", "HLD-B"] and c["n_financial"] == 2 and c["financial_industries"] == ["Banks (Regional)"] and "Primary Sector" in c["financial_rule"]
+    assert c["sectors"]["Diversified"]["sectors"] == {"Financials": 1, "Industrials": 1}
     assert not [k for k in s3.objects if k.startswith("data/") and "company" in k], "the company list is his company-level file: its map is kept off the site"
     assert not [k for k in s3.objects if not k.startswith("data/") and k.endswith((".json", ".html"))], "outside data/ nothing ends .json or .html: the bucket serves those names to anyone"
     assert "damodaran/derived/company-industry-us.json" not in s3.objects
@@ -375,7 +386,7 @@ def test_a_map_never_written_where_it_is_kept_now_is_written_on_the_next_run():
     assert summary["groups"] == {"premium": "unchanged", "country": "unchanged", "industry": "unchanged", "company": "derived"} and summary["changed"] == []
     assert "indname.xls" not in [a[0] for a in site.asked], "his server is not asked again: the map is read from the file the bank holds"
     assert sorted(s3.puts) == ["damodaran/derived/company-industry-us.json.gz", "data/warm/damodaran/manifest.json"]
-    assert json.loads(gzip.decompress(s3.objects["damodaran/derived/company-industry-us.json.gz"]))["n"] == 4
+    assert json.loads(gzip.decompress(s3.objects["damodaran/derived/company-industry-us.json.gz"]))["n"] == 7
 
 
 def test_a_new_month_keeps_the_file_it_replaces():
@@ -409,7 +420,7 @@ def test_a_file_resaved_with_the_same_content_changes_nothing():
 def test_a_dry_run_writes_nothing_and_still_derives():
     site, s3 = Site(), Bucket()
     summary, docs = go(site, s3, dry_run=True)
-    assert s3.objects == {} and s3.puts == [] and summary["dry_run"] and summary["ok"] and len(summary["changed"]) == 11 and docs["damodaran/derived/company-industry-us.json.gz"]["n"] == 4
+    assert s3.objects == {} and s3.puts == [] and summary["dry_run"] and summary["ok"] and len(summary["changed"]) == 11 and docs["damodaran/derived/company-industry-us.json.gz"]["n"] == 7
     assert docs["data/equity-risk-premium.json"]["us"]["premium_pct"] == 4.41 and len([k for k in docs if "/tables/" in k]) == 3
 
 

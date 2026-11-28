@@ -48,6 +48,8 @@ nav.crumbs a:hover{color:var(--cyan);border-bottom-color:var(--cyan)}
 .cardw{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 12px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:920px){.two{grid-template-columns:1fr}.grid4{grid-template-columns:repeat(2,1fr)}.regime{grid-template-columns:1fr}.regime .wacc{text-align:left}}
+/* on a narrow screen each table scrolls sideways inside its own card, and the page stays the width of the screen */
+@media(max-width:920px){.cardw,.super{overflow-x:auto;-webkit-overflow-scrolling:touch}.two>div{min-width:0}.regime .wacc{min-width:0}.regime .wacc .row{flex-wrap:wrap;gap:2px 12px}}
 
 table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11.5px}
 th{text-align:left;color:var(--dim);font-weight:600;letter-spacing:.5px;padding:10px 8px;border-bottom:1px solid var(--line);text-transform:uppercase;font-size:9.5px;background:var(--panel);position:sticky;top:0}
