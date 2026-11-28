@@ -27,7 +27,7 @@ REGION, LIVE = "us-east-1", "justhodl-dashboard-live"
 ARN = "arn:aws:s3:::%s/" % LIVE
 FOLDERS = ["backups/", "errors/", "llm-cache/", "ops/", "_ops/", "aws/", "_audit/", "config/", "system-events/", "telegram/", "state/", "tools/", "bot/", "secretary/", "khalid/",
            "learning/", "signals/", "_health/", "portfolio/", "reports/", "calibration/versions/", "discovery/", "deploy/", "js/"]
-MAX_FILE, MAX_KEYS, BUDGET = 8 << 20, 9000, 540
+MAX_FILE, MAX_KEYS, MAX_LISTED, BUDGET = 4 << 20, 9000, 60000, 420
 _MASK = [(re.compile(r"(api_?key=)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***"),
          (re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", re.I), "<uuid>"), (re.compile(r"\d{9,}"), "#")]
 COUNTED = [
@@ -42,10 +42,14 @@ COUNTED = [
     ("github token", re.compile(rb"\b(?:ghp|gho|ghs|ghu)_[A-Za-z0-9]{30,}|\bgithub_pat_[A-Za-z0-9_]{30,}")),
     ("telegram chat id field", re.compile(rb'"chat_?id"\s*:\s*"?-?\d{6,}', re.I)),
 ]
-FIELD = re.compile(rb'"([A-Za-z0-9_.-]*(?:api[_-]?key|apikey|access[_-]?key|private[_-]?key|client[_-]?secret|token|secret|password|passwd|authorization|credential)[A-Za-z0-9_.-]*)"\s*:\s*"([^"\s]{12,})"', re.I)
-FIELD_ENV = re.compile(rb'"([A-Z][A-Z0-9_]*_(?:KEY|TOKEN|SECRET|PASSWORD|PASS|PWD|DSN|WEBHOOK))"\s*:\s*"([^"\s]{8,})"')      # the way a Lambda's environment is written
-ADDR_KEY = re.compile(rb"https?://([A-Za-z0-9.-]+)[^\s\"'<>]*?[?&]((?:api[_-]?key|apikey|token|access_token|key|auth|secret)[A-Za-z_]*)=([A-Za-z0-9._-]{12,})", re.I)
-EMAIL = re.compile(rb"[A-Za-z0-9._%+-]{2,}\x40([A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})")
+FIELD = re.compile(rb'"([A-Za-z0-9_.-]{0,40}(?:api[_-]?key|apikey|access[_-]?key|private[_-]?key|client[_-]?secret|token|secret|password|passwd|authorization|credential)[A-Za-z0-9_.-]{0,40})"\s{0,4}:\s{0,4}"([^"\s]{12,400})"', re.I)
+FIELD_ENV = re.compile(rb'"([A-Z][A-Z0-9_]{0,60}_(?:KEY|TOKEN|SECRET|PASSWORD|PASS|PWD|DSN|WEBHOOK))"\s{0,4}:\s{0,4}"([^"\s]{8,400})"')      # the way a Lambda's environment is written
+# Both are looked for from an anchor (the "=" of a parameter, the sign of an address) and a short window around it:
+# a pattern that may start anywhere in a megabyte of unbroken letters is quadratic, and the first run of this op hung on it.
+PARAM = re.compile(rb"[?&]((?:api[_-]?key|apikey|token|access_token|key|auth|secret)[A-Za-z_]{0,20})=([A-Za-z0-9._-]{12,200})", re.I)
+HOST = re.compile(rb"https?://([A-Za-z0-9.-]{1,120})[^\s\"'<>]{0,400}$")
+AT = re.compile(rb"\x40([A-Za-z0-9-]{1,63}(?:\.[A-Za-z0-9-]{1,63}){0,4}\.[A-Za-z]{2,24})")
+LOCAL = re.compile(rb"[A-Za-z0-9._%+-]{2,64}$")
 IMAGE = re.compile(rb"\.(?:png|jpe?g|gif|svg|webp|css|js)$", re.I)
 SECRET = {"aws access key id", "private key block", "bearer token", "json web token", "stripe secret", "telegram bot token", "slack token", "github token"}
 # a value that is plainly not a secret: a placeholder, a masked value, a name, a path, a time
@@ -93,10 +97,11 @@ def scan(body):
                 continue
             seen.add(m.start())
             out["fields"][(m.group(1).decode("ascii", "replace"), shape(m.group(2)))] += 1
-    for m in ADDR_KEY.finditer(body):
-        out["addr"][(m.group(1).decode("ascii", "replace").lower(), m.group(2).decode("ascii", "replace").lower())] += 1
-    for m in EMAIL.finditer(body):
-        if not IMAGE.search(m.group(0)):
+    for m in PARAM.finditer(body):
+        h = HOST.search(body, max(0, m.start() - 520), m.start())
+        out["addr"][((h.group(1).decode("ascii", "replace").lower() if h else "(no host before it)"), m.group(1).decode("ascii", "replace").lower())] += 1
+    for m in AT.finditer(body):
+        if LOCAL.search(body, max(0, m.start() - 64), m.start()) and not IMAGE.search(m.group(0)):
             out["domains"][m.group(1).decode("ascii", "replace").lower()] += 1
     return out
 
@@ -140,20 +145,21 @@ def main():
                 break
         capped = []
         for top in FOLDERS:
-            n, token = 0, None
+            n, seen, token = 0, 0, None
             while True:
                 kw = {"Bucket": LIVE, "Prefix": top, "MaxKeys": 1000}
                 if token:
                     kw["ContinuationToken"] = token
                 page = s3.list_objects_v2(**kw)
                 for o in page.get("Contents") or []:
+                    seen += 1
                     if public(o["Key"]):
                         keys.append((o["Key"], o["Size"], o["LastModified"].strftime("%Y-%m-%d")))
                         n += 1
                 token = page.get("NextContinuationToken")
                 if not token:
                     break
-                if n >= MAX_KEYS:
+                if n >= MAX_KEYS or seen >= MAX_LISTED:
                     capped.append(top)
                     break
         say("files a stranger can read in the bucket's root and in %d operational folders: %d (%.1f MB)%s" % (len(FOLDERS), len(keys), sum(k[1] for k in keys) / 1e6, (" | not all listed in: %s" % capped) if capped else ""))
