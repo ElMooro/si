@@ -1,10 +1,21 @@
-"""justhodl-cftc-full-datasets — E6 v1 (ops 4449).
+"""justhodl-cftc-full-datasets — the warehouse's CFTC bank. v2.0.0 (2026-11-28).
 
-Nightly deep COT from the official CFTC Socrata API
-(publicreporting.cftc.gov): legacy futures-only (6dca-aqww) and
-disaggregated futures-only (72hh-3qpy), newest 5,000 report-rows each
-(~2y across all markets) -> data/warm/cftc/{dataset}.json.gz +
-latest-summary. F4 snapshots; explicit failures; deeper backfill = E10."""
+Two things, once a day after the CFTC's publication hour:
+
+1. (E6 v1, ops 4449, unchanged) the newest 5,000 report-rows of the legacy
+   futures-only (6dca-aqww) and disaggregated futures-only (72hh-3qpy)
+   reports from the official CFTC Socrata API (publicreporting.cftc.gov)
+   -> data/warm/cftc/{dataset}.json.gz + latest-summary. 5,000 rows are
+   13 to 17 weeks across all markets (not "~2y", as this header once said).
+   F4 snapshots; explicit failures.
+
+2. (v2.0.0, cftc_bank.py) the deep history E6 left to "E10": every
+   futures-only report - traders in financial futures, disaggregated,
+   legacy - whole, by year, since each began (2006, 2006, 1986), under
+   data/warm/cftc/history/ with a manifest. The COT desk reads it and asks
+   the CFTC nothing. Event {"history": false} skips it; {"reports": [...]}
+   and {"years": [...]} narrow it; with {"dry_run": true} this second part
+   pulls and checks but writes nothing (part 1 writes as always)."""
 import gzip
 import json
 import os
@@ -74,6 +85,14 @@ def lambda_handler(event, context):
             summary["datasets"][name] = {
                 "data_unavailable": True,
                 "reason": f"{type(e).__name__}: {str(e)[:80]}"}
+    history = None
+    if not (isinstance(event, dict) and event.get("history") is False):
+        try:
+            import cftc_bank
+            history = cftc_bank.run(s3, BUCKET, now, event, context)
+        except Exception as e:  # the first bank's files stand; the kind only
+            history = {"data_unavailable": True, "reason": type(e).__name__}
+        summary["history"] = history
     s3.put_object(Bucket=BUCKET, Key="data/warm/cftc/latest-summary.json",
                   Body=json.dumps(summary).encode(),
                   ContentType="application/json", CacheControl="no-cache")
@@ -81,6 +100,7 @@ def lambda_handler(event, context):
            "loaded": {k: v.get("n_rows") for k, v in
                       summary["datasets"].items() if v.get("n_rows")},
            "failed": [k for k, v in summary["datasets"].items()
-                      if v.get("data_unavailable")]}
+                      if v.get("data_unavailable")],
+           "history": history}
     print(json.dumps(res))
     return {"statusCode": 200, "body": json.dumps(res)}

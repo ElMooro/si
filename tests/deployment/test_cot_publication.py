@@ -9,6 +9,9 @@ from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 SOURCE = Path(__file__).resolve().parents[2] / 'aws/lambdas/justhodl-cot-extremes-scanner/source'
+BANK_SOURCE = Path(__file__).resolve().parents[2] / 'aws/lambdas/justhodl-cftc-full-datasets/source'
+if str(SOURCE) not in sys.path:
+    sys.path.insert(0, str(SOURCE))          # 3.0.0: the handler imports cot_desk / cot_warehouse beside cot_data
 spec = importlib.util.spec_from_file_location('cot_data', SOURCE / 'cot_data.py')
 data = importlib.util.module_from_spec(spec); spec.loader.exec_module(data)
 
@@ -79,18 +82,38 @@ def test_calendar_trend_does_not_call_four_observations_four_weeks():
     assert row['status']=='ok' and row['trend_4w'] is None
 
 
+def bank():
+    spec = importlib.util.spec_from_file_location('cftc_bank_test', BANK_SOURCE / 'cftc_bank.py')
+    module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
+    return module
+
+
 def test_cftc_transport_keeps_tls_verification_rejects_redirects_and_caps_bodies():
-    module=handler(); assert module.ctx.check_hostname and module.ctx.verify_mode == ssl.CERT_REQUIRED
-    assert module.NoRedirect().redirect_request(None,None,302,'',{},'https://elsewhere.invalid') is None
-    for raw in (b'[]', b'{"x":NaN}', b'x'*(module.MAX_PROVIDER_BYTES+1)):
-        with patch.object(module.urllib.request,'build_opener') as opener:
-            response=opener.return_value.open.return_value.__enter__.return_value;response.read.return_value=raw
-            result=module.fetch_url('https://publicreporting.cftc.gov/resource/gpe5-46if.json')
-            assert result == ([] if raw==b'[]' else None)
-            response.read.assert_called_once_with(module.MAX_PROVIDER_BYTES+1)
-    with patch.object(module.urllib.request,'build_opener') as opener:
-        assert module.fetch_url('https://publicreporting.cftc.gov.evil.invalid/resource/gpe5-46if.json') is None
-        opener.assert_not_called()
+    # 3.0.0: the scanner asks the CFTC nothing; the one module that does is the warehouse's bank, with the same guards.
+    scanner = (SOURCE / 'lambda_function.py').read_text()
+    assert 'cftc.gov' not in scanner and 'fetch_url' not in scanner and scanner.count('urlopen') == 1 and 'api.telegram.org' in scanner
+    module = bank(); assert module.CTX.check_hostname and module.CTX.verify_mode == ssl.CERT_REQUIRED
+    assert module.NoRedirect().redirect_request(None, None, 302, '', {}, 'https://elsewhere.invalid') is None
+    good = module.year_url(module.HOSTS[0], 'tff', 2024)
+    for raw, kept in ((b'ok', True), (b'x' * 65, False)):
+        with patch.object(module.urllib.request, 'build_opener') as opener:
+            response = opener.return_value.open.return_value.__enter__.return_value; response.read.return_value = raw
+            try: result = module.fetch(good, cap=64)
+            except module.Refused as exc: result = str(exc)
+            assert result == (raw if kept else 'TOO_LARGE')
+            response.read.assert_called_once_with(65)
+    with patch.object(module.urllib.request, 'build_opener') as opener:
+        opener.return_value.open.side_effect = OSError('https://secret.invalid/?key=1')
+        try: module.fetch(good)
+        except module.Refused as exc: assert str(exc) == 'NO_ANSWER_OSError'      # the kind, never the text
+        else: raise AssertionError('a failed request was reported as an answer')
+    for url in ('https://publicreporting.cftc.gov.evil.invalid/resource/gpe5-46if.csv', 'http://publicreporting.cftc.gov/resource/gpe5-46if.csv',
+                'https://publicreporting.cftc.gov/resource/elsewhere.csv'):
+        with patch.object(module.urllib.request, 'build_opener') as opener:
+            try: module.fetch(url)
+            except module.Refused as exc: assert str(exc) == 'URL_NOT_ALLOWED'
+            else: raise AssertionError('asked an address outside the CFTC')
+            opener.assert_not_called()
 
 
 def test_universe_extension_cannot_inject_s3_paths_or_cftc_query_expressions():
@@ -128,10 +151,43 @@ def test_selected_contract_does_not_replace_global_output_and_primary_failure_re
     else:raise AssertionError('primary failure reported success')
 
 
+def panel_of(rows_by_report):
+    """A warehouse panel holding one market, as cot_warehouse.load_panel builds it."""
+    reports = {}
+    for report, rows in rows_by_report.items():
+        rows = sorted(rows, key=lambda r: r['report_date_as_yyyy_mm_dd'])
+        cols = {f: [data.integer(r.get(f)) for r in rows] for f in (*data.FIELDS[report], 'open_interest_all')}
+        reports[report] = {'markets': {'13874A': {'dates': [r['report_date_as_yyyy_mm_dd'][:10] for r in rows], 'cols': cols}}}
+    return {'reports': reports}
+
+
 def test_full_history_refetch_does_not_reuse_bad_legacy_cache_or_mix_report_types():
-    module=handler();module.fetch_url=lambda url:provider_rows()
+    # 3.0.0: the whole sample comes from the warehouse's CFTC bank every run - never from cot/history/ (the v1 cache).
+    module=handler();module._BANK['panel']=panel_of({'tff': provider_rows()})
     module.s3.get_object.side_effect=AssertionError('v1 cache cannot be reused')
     doc=module.maintain_history('ES',module.COT_CONTRACTS['ES'],float('inf'))
     assert doc['report_type']=='tff' and doc['history'][-1]['spec_net']==100 and doc['archive_status']=='PUBLISHED'
+    assert doc['refresh_status']=='FETCHED' and len(doc['history'])==30
     module.s3.get_object.assert_not_called()
     assert module.s3.put_object.call_args.kwargs['Key']=='cot/history/ES.json'
+    legacy=[{'cftc_contract_market_code':'13874A','report_date_as_yyyy_mm_dd':r['report_date_as_yyyy_mm_dd'],'open_interest_all':'1000',
+             'noncomm_positions_long_all':'7','noncomm_positions_short_all':'1'} for r in provider_rows(40)]
+    module._BANK['panel']=panel_of({'tff': provider_rows(), 'legacy': legacy})
+    doc=module.maintain_history('ES',module.COT_CONTRACTS['ES'],float('inf'))
+    assert doc['report_type']=='tff' and len(doc['history'])==30 and all('asset_mgr_positions_long' in r['positions'] for r in doc['history'])
+    module._BANK['panel']=panel_of({'legacy': legacy})
+    doc=module.maintain_history('ES',module.COT_CONTRACTS['ES'],float('inf'))
+    assert doc['report_type']=='legacy' and len(doc['history'])==40 and doc['history'][-1]['spec_net']==6
+    module._BANK['panel']=None
+    doc=module.maintain_history('ES',module.COT_CONTRACTS['ES'],float('inf'))
+    assert doc['history']==[] and doc['refresh_status']=='BANK_UNAVAILABLE' and doc['archive_status']=='NOT_WRITTEN'
+    assert data.summarize('ES',module.COT_CONTRACTS['ES'],doc,datetime.now(timezone.utc).date())['percentile'] is None
+
+
+def test_the_engines_own_suites_pass_and_the_bank_is_scheduled_after_the_cftc_publishes():
+    import subprocess
+    root = Path(__file__).resolve().parents[2]
+    for suite, line in (('aws/lambdas/justhodl-cot-extremes-scanner/tests/run_tests.py', '26 tests passed'),
+                        ('aws/lambdas/justhodl-cftc-full-datasets/tests/run_tests.py', '10 tests passed')):
+        out = subprocess.run([sys.executable, str(root / suite)], capture_output=True, text=True, timeout=600)
+        assert out.returncode == 0 and out.stdout.strip().splitlines()[-1] == line, (suite, out.stdout[-400:], out.stderr[-400:])

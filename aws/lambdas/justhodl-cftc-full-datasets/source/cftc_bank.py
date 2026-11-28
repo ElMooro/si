@@ -197,8 +197,9 @@ def plan(manifest, today, reports=None, years=None):
     return out
 
 
-def pull_year(report, year, get=fetch):
+def pull_year(report, year, get=None):
     """(gzipped CSV, what it holds) for one year, checked against the CFTC's own count. Raises Refused."""
+    get = get or fetch
     last = None
     for host in HOSTS:
         try:
@@ -251,7 +252,7 @@ def summarise(manifest, today):
     return manifest
 
 
-def run(s3, bucket, now=None, event=None, context=None, get=fetch, log=print, budget=None):
+def run(s3, bucket, now=None, event=None, context=None, get=None, log=print, budget=None):
     """One run of the bank. Returns the run's summary (also kept in the manifest under `run`)."""
     now = now or datetime.now(timezone.utc)
     event = event if isinstance(event, dict) else {}
@@ -306,7 +307,8 @@ def run(s3, bucket, now=None, event=None, context=None, get=fetch, log=print, bu
                 log("[cftc-bank] %s (%s): %d rows, %d markets, %s to %s, %.1f MB -> %.1f MB" % (
                     label, why, facts["rows"], facts["markets"], facts["first"], facts["last"], facts["bytes"] / 1e6, len(body) / 1e6))
             entry["years"][str(year)] = record
-            entry.pop("this_year_empty", None)
+            if year == now.year:
+                entry.pop("this_year_empty", None)
     summarise(manifest, now.date())
     seconds = round(time.monotonic() - started, 1)
     manifest.update(engine=ENGINE, version=VERSION, generated_at=stamp,

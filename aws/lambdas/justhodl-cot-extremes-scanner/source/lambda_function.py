@@ -1,11 +1,35 @@
-"""CFTC positioning with explicit coverage and complete calculation histories.
+"""CFTC positioning - the COT desk - read from the warehouse.
+
+justhodl-cot-extremes-scanner 3.0.0 (2026-11-28).
+
+Two publications from one read of the warehouse's CFTC bank (data/warm/cftc/history/, kept by
+justhodl-cftc-full-datasets):
+
+  cot/extremes/current.json, cot/history/<contract>.json
+        the v2 publication, to the figure: the same universe, the same arithmetic (cot_data.py, untouched), the same
+        schema. Its readers (the alert router, the signal logger) and the first page read it as before.
+  data/cot-desk.json, data/cot-desk/<id>.json
+        the desk (cot_desk.py): every market in the newest report, every trader group, five windows, flows, flips,
+        crowding, open interest, concentration, the price beside it, dollars, what followed past extremes.
+
+What 3.0.0 changed, and why:
+  * Until now this engine asked the CFTC itself. It reads the warehouse only; no request leaves it.
+  * It ran once a week, 19:00 UTC on Friday - before the CFTC publishes (3:30 pm New York, 19:30 or 20:30 UTC). So
+    every run read the report of the week before, already 10 days old, and the publication's own 10-day rule then
+    withheld every rank from Saturday on. It now runs once a day after the bank, so a report is read the evening it
+    is published (and on whichever day a holiday moves it to).
+  * A category cluster is sent to Telegram once per report, not once per run.
 
 The audit_refresh mode publishes public research only and cannot notify.
 All observations are current provider vintage, not point-in-time releases.
+
+Events: {} a normal run | {"mode": "audit_refresh"} no notification | {"contract": "ES"} one contract of the v2
+universe, nothing written | {"dry_run": true} everything computed, nothing written, nothing sent | {"desk": false}
+the v2 publication only.
 """
+import hashlib
 import json
 import re
-import ssl
 import time
 import urllib.request
 import urllib.parse
@@ -14,23 +38,28 @@ from datetime import datetime, timezone, timedelta
 
 import boto3
 from botocore.config import Config
-from cot_data import parse_rows, summarize, POSITIONING_BASIS
+from cot_data import parse_rows, summarize, FIELDS, POSITIONING_BASIS
+import cot_desk
+import cot_warehouse
 
 REGION = "us-east-1"
 BUCKET = "justhodl-dashboard-live"
 ENGINE = "justhodl-cot-extremes-scanner"
+VERSION = "3.0.0"
 SCHEMA = "cot-extremes.v2"
 HISTORY_SCHEMA = "cot-history.v2"
-MAX_PROVIDER_BYTES = 3_000_000
+DESK_KEY = "data/cot-desk.json"
+MARKET_PREFIX = "data/cot-desk/"
+STATE_KEY = MARKET_PREFIX + "state.json"
+HISTORY_WEEKS = 264
+HISTORY_LIMIT = 280
 TG_TOKEN_PARAM = "/justhodl/telegram/bot_token"
 TG_CHAT_ID_PARAM = "/justhodl/telegram/chat_id"
-CLIENT_CONFIG = Config(connect_timeout=5, read_timeout=10, retries={"max_attempts": 1})
+CLIENT_CONFIG = Config(connect_timeout=5, read_timeout=20, retries={"max_attempts": 2}, max_pool_connections=24)
 s3 = boto3.client("s3", region_name=REGION, config=CLIENT_CONFIG)
 ssm = boto3.client("ssm", region_name=REGION, config=CLIENT_CONFIG)
-ctx = ssl.create_default_context()
-DATASETS = {"tff": "gpe5-46if", "disagg": "72hh-3qpy", "legacy": "6dca-aqww"}
-HOSTS = ("publicreporting.cftc.gov", "publicreportinghub.cftc.gov")
 FINANCIAL_CATS = {"equity_index", "treasury", "currency", "volatility"}
+_BANK = {"panel": None, "status": "NOT_LOADED"}
 
 COT_CONTRACTS = {
     "ES": {"name": "S&P 500 E-Mini",     "cftc_code": "13874A", "category": "equity_index"},
@@ -65,34 +94,23 @@ COT_CONTRACTS = {
 }
 
 
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
 def strict_json(raw):
     def invalid(_):
         raise ValueError("NONFINITE_JSON")
     return json.loads(raw, parse_constant=invalid)
 
 
-def fetch_url(url):
-    parsed = urllib.parse.urlsplit(url)
-    if parsed.scheme != "https" or parsed.hostname not in HOSTS or parsed.username or parsed.password or parsed.port not in (None, 443):
-        return None
-    if parsed.path not in ("/resource/" + dataset + ".json" for dataset in DATASETS.values()):
-        return None
+def load_bank(universe):
+    """The warehouse's CFTC bank as a panel, with the v2 universe's contracts kept whatever week they last reported.
+
+    -> (panel or None, status). A status other than LOADED means every contract reports BANK_UNAVAILABLE."""
+    codes = {info["cftc_code"] for info in universe.values()}
     try:
-        request = urllib.request.Request(url, headers={"User-Agent": "JustHodl-COT-Scanner/2.0"})
-        opener = urllib.request.build_opener(NoRedirect(), urllib.request.HTTPSHandler(context=ctx))
-        with opener.open(request, timeout=10) as response:
-            raw = response.read(MAX_PROVIDER_BYTES + 1)
-            if len(raw) > MAX_PROVIDER_BYTES:
-                return None
-            return strict_json(raw)
-    except Exception:
-        # Provider/transport exception text can contain URLs or credentials.
-        return None
+        return cot_warehouse.load_panel(s3, BUCKET, extra={report: codes for report in cot_warehouse.REPORTS}), "LOADED"
+    except cot_warehouse.Unavailable as exc:
+        return None, str(exc)
+    except Exception as exc:                         # noqa: BLE001 - the kind only; text can carry a key name
+        return None, "BANK_READ_FAILED_" + type(exc).__name__
 
 
 def load_universe():
@@ -132,33 +150,34 @@ def load_universe():
 
 
 def fetch_history(info, deadline):
-    """Fetch a whole current-vintage sample; never splice different report types.
+    """A contract's whole current-vintage sample from the warehouse; never splice different report types.
 
-    v1 history can contain synthesized zeros from incorrect API field names.
-    It is not reused. Full refetch also prevents a fallback report from being
-    merged into another trader classification's percentile distribution.
+    v1 history can contain synthesized zeros from incorrect API field names. It is not reused: the sample is built
+    from the CFTC bank's own rows every run, which also prevents a fallback report from being merged into another
+    trader classification's percentile distribution. Statuses are v2's; FETCHED means read whole from the bank.
     """
     code = info["cftc_code"]
     if not re.fullmatch(r"[A-Za-z0-9]{6}", code):
         return [], None, "INVALID_CONTRACT_CODE"
-    start = (datetime.now(timezone.utc) - timedelta(weeks=264)).strftime("%Y-%m-%dT00:00:00.000")
-    query = urllib.parse.urlencode({"$where": "cftc_contract_market_code='" + code + "' AND report_date_as_yyyy_mm_dd > '" + start + "'",
-                                  "$order": "report_date_as_yyyy_mm_dd DESC", "$limit": 280})
+    panel = _BANK["panel"]
+    if panel is None:
+        return [], None, "BANK_UNAVAILABLE"
+    now = datetime.now(timezone.utc)
+    since = (now - timedelta(weeks=HISTORY_WEEKS)).strftime("%Y-%m-%d")
     preferred = "tff" if info["category"] in FINANCIAL_CATS else "disagg"
     for report_type in (preferred, "legacy"):
-        for host in HOSTS:
-            if time.monotonic() >= deadline:
-                return [], None, "RUN_DEADLINE_REACHED"
-            records = fetch_url("https://" + host + "/resource/" + DATASETS[report_type] + ".json?" + query)
-            if not isinstance(records, list) or not records:
-                continue
-            try:
-                history = parse_rows(records, report_type, code, datetime.now(timezone.utc).date())
-            except ValueError:
-                continue
-            # Retain invalid observations explicitly; they withhold the rank.
-            # A successful preferred response is never silently substituted.
-            return history, report_type, "FETCHED"
+        if time.monotonic() >= deadline:
+            return [], None, "RUN_DEADLINE_REACHED"
+        records = cot_warehouse.records(panel, report_type, code, FIELDS[report_type], since)[:HISTORY_LIMIT]
+        if not records:
+            continue
+        try:
+            history = parse_rows(records, report_type, code, now.date())
+        except ValueError:
+            continue
+        # Retain invalid observations explicitly; they withhold the rank.
+        # A successful preferred response is never silently substituted.
+        return history, report_type, "FETCHED"
     return [], None, "PROVIDER_UNAVAILABLE"
 
 
@@ -177,7 +196,9 @@ def maintain_history(contract, info, deadline):
                 "last_updated": datetime.now(timezone.utc).isoformat(),
                 "vintage_basis": "CURRENT_PROVIDER_VINTAGE", "point_in_time_certified": False,
                 "execution_eligible": False, "archive_status": "NOT_WRITTEN"}
-    if history:
+    if history and _BANK.get("dry"):
+        document["archive_status"] = "NOT_WRITTEN_DRY_RUN"
+    elif history:
         document["archive_status"] = "PUBLISHED"
         try:
             put_s3_json("cot/history/" + contract + ".json", document)
@@ -198,9 +219,52 @@ def send_telegram(message):
         return False
 
 
+def read_state():
+    """The desk's small state: when each report was first read, each market document's hash, the last report a
+    cluster was sent for. A missing or unreadable state is an empty one."""
+    try:
+        doc = strict_json(s3.get_object(Bucket=BUCKET, Key=STATE_KEY)["Body"].read(4_000_000))
+    except Exception:                                # noqa: BLE001
+        doc = None
+    doc = doc if isinstance(doc, dict) else {}
+    for key in ("first_seen", "hashes"):
+        if not isinstance(doc.get(key), dict):
+            doc[key] = {}
+    return doc
+
+
+def desk_stage(panel, now, state, dry):
+    """Build and publish the desk. -> a short summary. Market documents are written only when their content changed."""
+    started = time.monotonic()
+    prices = cot_warehouse.load_prices(s3, BUCKET)
+    desk, docs = cot_desk.build(panel, prices, now.date())
+    report = desk["report_date"]
+    state["first_seen"].setdefault(report, now.isoformat(timespec="seconds"))
+    state["first_seen"] = dict(sorted(state["first_seen"].items())[-60:])
+    desk.update(engine=ENGINE, version=VERSION, generated_at=now.isoformat(), first_read_at=state["first_seen"][report],
+                execution_eligible=False, calibration_status="DESCRIPTIVE_UNCALIBRATED", market_prefix=MARKET_PREFIX)
+    bodies = {mid: json.dumps(doc, allow_nan=False, separators=(",", ":")).encode() for mid, doc in docs.items()}
+    hashes = {mid: hashlib.sha256(body).hexdigest()[:20] for mid, body in bodies.items()}
+    changed = [mid for mid in bodies if state["hashes"].get(mid) != hashes[mid]]
+    if not dry:
+        def put(mid):
+            s3.put_object(Bucket=BUCKET, Key=MARKET_PREFIX + mid + ".json", Body=bodies[mid], ContentType="application/json", CacheControl="public, max-age=900")
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            list(pool.map(put, changed))
+        put_s3_json(DESK_KEY, desk, cache="public, max-age=300")
+    state["hashes"] = hashes
+    out = {"report_date": report, "markets": len(desk["markets"]), "leaders": desk["summary"]["leaders"], "priced": sum(1 for m in desk["markets"] if m["px"]),
+           "crowded_long": desk["summary"]["crowded_long"], "crowded_short": desk["summary"]["crowded_short"],
+           "market_documents_written": 0 if dry else len(changed), "market_documents_changed": len(changed),
+           "desk_bytes": len(json.dumps(desk, allow_nan=False, separators=(",", ":"))), "seconds": round(time.monotonic() - started, 1)}
+    print("[cot] desk " + json.dumps(out, separators=(",", ":")))
+    return out, desk
+
+
 def lambda_handler(event=None, context=None):
     event = event if isinstance(event, dict) else {}
     now = datetime.now(timezone.utc)
+    dry = bool(event.get("dry_run"))
     universe, universe_status = load_universe()
     selection = event.get("contract")
     if selection is not None and (not isinstance(selection, str) or selection not in universe):
@@ -208,6 +272,7 @@ def lambda_handler(event=None, context=None):
     contracts = {selection: universe[selection]} if selection else universe
     remaining = context.get_remaining_time_in_millis() / 1000 if context else 300
     deadline = time.monotonic() + max(0, remaining - 50)
+    _BANK["panel"], _BANK["status"] = load_bank(universe)
     def process(item):
         contract, info = item
         try:
@@ -219,8 +284,13 @@ def lambda_handler(event=None, context=None):
                         "archive_status": "NOT_WRITTEN", "execution_eligible": False,
                         "point_in_time_certified": False}
             return contract, document, summarize(contract, info, {}, now.date())
-    with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(process, contracts.items()))
+    if dry:
+        _BANK["dry"] = True
+    try:
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            results = list(pool.map(process, contracts.items()))
+    finally:
+        _BANK.pop("dry", None)
     histories = {contract: doc for contract, doc, row in results}
     snapshots = [row for contract, doc, row in results]
     snapshots.sort(key=lambda row: (row["status"] != "ok", -abs((row.get("percentile") or 0) - 50), row["contract"]))
@@ -233,6 +303,9 @@ def lambda_handler(event=None, context=None):
     alerts = [{"category": cat, "direction": direction, "report_date": stamp, "report_type": report_type,
                "contracts": names, "n": len(names)} for (cat, direction, stamp, report_type), names in clusters.items() if len(names) >= 3]
     quiet = event.get("mode") == "audit_refresh"
+    state = read_state() if not selection else {"first_seen": {}, "hashes": {}}
+    # A cluster is news once: the report that carries it is sent for once, however many days the engine reads it.
+    fresh = [a for a in alerts if a["report_date"] > str(state.get("alerted_report") or "")]
     snapshot = {"schema_version": SCHEMA, "engine": ENGINE, "generated_at": now.isoformat(), "as_of": now.isoformat(), "v": "2.0",
                 "execution_eligible": False, "calibration_status": "DESCRIPTIVE_UNCALIBRATED",
                 "universe_status": universe_status, "scope": "SELECTED_CONTRACT" if selection else "CURRENT_CONFIGURED_UNIVERSE",
@@ -245,16 +318,36 @@ def lambda_handler(event=None, context=None):
                 "thresholds": {"extreme_high_pct": 95, "extreme_low_pct": 5, "min_category_cluster": 3, "min_prior_observations": 26},
                 "history_coverage": "All observations returned and used in this run; removed contracts and prior mutable object versions are not enumerated",
                 "vintage_basis": "CURRENT_PROVIDER_VINTAGE", "point_in_time_certified": False,
+                "source": "The warehouse's CFTC bank (data/warm/cftc/history/); status " + _BANK["status"],
+                "engine_version": VERSION, "desk_key": DESK_KEY,
                 "publication_note": "Report dates describe positions, not first publication or data availability. No turning-point probability is asserted.",
-                "notification_status": "SUPPRESSED_AUDIT_REFRESH" if quiet else "SELECTED_REQUEST_NO_NOTIFICATION" if selection else "NO_CLUSTER" if not alerts else "PENDING_NORMAL_DELIVERY"}
+                "notification_status": "SUPPRESSED_AUDIT_REFRESH" if quiet else "SELECTED_REQUEST_NO_NOTIFICATION" if selection else "NO_CLUSTER" if not alerts
+                                       else "ALREADY_SENT_FOR_THIS_REPORT" if not fresh else "PENDING_NORMAL_DELIVERY"}
+    if dry:
+        snapshot["notification_status"] = "DRY_RUN_NOTHING_SENT"
     # A one-contract request never overwrites the complete dashboard universe.
-    if not selection:
+    if not selection and not dry:
         put_s3_json("cot/extremes/current.json", snapshot, cache="public, max-age=900")
-    if alerts and not quiet and not selection:
+    if fresh and not quiet and not selection and not dry:
         lines = ["CFTC COT positioning cluster (descriptive, uncalibrated)"]
-        lines.extend(a["category"] + ": " + a["direction"] + " percentile, " + ", ".join(a["contracts"]) + " (" + a["report_date"] + ")" for a in alerts)
+        lines.extend(a["category"] + ": " + a["direction"] + " percentile, " + ", ".join(a["contracts"]) + " (" + a["report_date"] + ")" for a in fresh)
         sent = send_telegram("\n".join(lines))
         snapshot["notification_status"] = "SENT" if sent else "FAILED"
         put_s3_json("cot/extremes/current.json", snapshot, cache="public, max-age=900")
-    return {"statusCode": 200, "headers": {"Content-Type": "application/json"},
-            "body": json.dumps(snapshot if selection else {"schema_version": SCHEMA, "summary": snapshot["summary"], "notification_status": snapshot["notification_status"]}, allow_nan=False)}
+        if sent:
+            state["alerted_report"] = max(a["report_date"] for a in fresh)
+            put_s3_json(STATE_KEY, state, cache="no-cache")
+    desk_out, desk_status = None, "NOT_RUN_SELECTED_CONTRACT" if selection else "NOT_RUN_ASKED_NOT_TO" if event.get("desk") is False else "BANK_UNAVAILABLE"
+    if not selection and event.get("desk") is not False and _BANK["panel"] is not None:
+        try:
+            desk_out, _ = desk_stage(_BANK["panel"], now, state, dry)
+            desk_status = "DRY_RUN_NOTHING_WRITTEN" if dry else "PUBLISHED"
+            if not dry:
+                put_s3_json(STATE_KEY, state, cache="no-cache")
+        except Exception as exc:                     # noqa: BLE001 - the v2 publication stands; the kind is logged, never the text
+            desk_status = "FAILED_" + type(exc).__name__
+            print("[cot] desk not published: " + desk_status)
+    _BANK["panel"] = None
+    body = snapshot if selection else {"schema_version": SCHEMA, "engine_version": VERSION, "summary": snapshot["summary"], "bank": _BANK["status"],
+                                       "notification_status": snapshot["notification_status"], "desk_status": desk_status, "desk": desk_out}
+    return {"statusCode": 200, "headers": {"Content-Type": "application/json"}, "body": json.dumps(body, allow_nan=False)}
