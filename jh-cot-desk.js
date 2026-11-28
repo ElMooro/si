@@ -48,6 +48,26 @@
   }
   function num(v) { return typeof v === "number" && isFinite(v); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  // The width a bold label takes in the page's own type, measured (an estimate by character count
+  // is right in one font and a letter too long in the next). Outside a browser: the estimate.
+  var _pen = null;
+  function textWidth(str, px, family) {
+    try {
+      if (typeof document !== "undefined") {
+        if (!_pen) _pen = document.createElement("canvas").getContext("2d");
+        _pen.font = "700 " + px + "px " + (family || "sans-serif");
+        return _pen.measureText(str).width;
+      }
+    } catch (e) { /* fall through to the estimate */ }
+    return String(str).length * px * 0.62;
+  }
+  function fitText(str, px, room, family) {
+    str = String(str);
+    if (textWidth(str, px, family) <= room) return str;
+    var lo = 1, hi = str.length;
+    while (lo < hi) { var mid = (lo + hi + 1) >> 1; if (textWidth(str.slice(0, mid), px, family) <= room) lo = mid; else hi = mid - 1; }
+    return str.slice(0, lo).replace(/[\s.\-_/(]+$/, "");
+  }
   function fmtInt(v, sign) {
     if (!num(v)) return "—";
     var s = Math.abs(Math.round(v)).toLocaleString("en-US");
@@ -520,6 +540,8 @@
       s += '<div class="cd-bar2">' + '<span class="cd-ctl-l">Colour</span>' + chips("color", [["rank", "Where it stands"], ["d1", "This week’s move"], ["d4", "Four weeks’ move"]], st.color) +
         '<span class="cd-ctl-l" style="margin-left:14px">Size</span>' + chips("size", [["equal", "Equal"], ["oi", "Open interest", "A market’s open interest against its class’s median (square root, held between 0.45 and 3.2 so small markets stay readable)"]], st.size) +
         '<span class="cd-legend"><span>' + (st.color === "rank" ? "low in its range" : "selling") + '</span><span class="cd-grad" style="background:linear-gradient(90deg,' + [C.lowEnd, C.low, C.mid, C.high, C.highEnd].join(",") + ')"></span><span>' + (st.color === "rank" ? "high in its range" : "buying") + "</span></span></div>";
+      var family = null;
+      try { family = getComputedStyle(el).fontFamily; } catch (e) { family = null; }
       s += '<div class="cd-map" data-jh-chrome="1" style="height:' + h + 'px" role="list" aria-label="Positioning map">';
       lay.classes.forEach(function (c) {
         s += '<div class="cd-mcls" style="left:' + c.x.toFixed(1) + "px;top:" + c.y.toFixed(1) + "px;width:" + c.w.toFixed(1) + "px;height:" + c.h.toFixed(1) + 'px">' + (c.head ? '<div class="cd-mhead">' + esc(c.label) + "</div>" : "") + "</div>";
@@ -529,7 +551,9 @@
           var name = t.m.t;
           if (!name) {                               // a market without a ticker carries the CFTC's own name, in type small enough to fit its tile
             fs = clamp(Math.min(t.w / 9, t.h / 3), 8.5, 11);
-            name = t.m.name.slice(0, Math.max(3, Math.floor((t.w - 6) / (fs * 0.62))));
+            name = fitText(t.m.name, fs, t.w - 8, family);
+          } else if (textWidth(name, fs, family) > t.w - 6) {
+            fs = Math.max(8, fs * (t.w - 6) / textWidth(name, fs, family));
           }
           s += '<button type="button" role="listitem" class="cd-tile" data-act="open" data-id="' + esc(t.m.id) + '" data-tip="' + esc(mTip(t.m, tv.r)) + '" style="left:' + (t.x + 1).toFixed(1) + "px;top:" + (t.y + 1).toFixed(1) + "px;width:" + Math.max(0, t.w - 2).toFixed(1) + "px;height:" + Math.max(0, t.h - 2).toFixed(1) + "px;background:" + bg + ";color:" + ink + '">';
           if (showName) s += '<span class="cd-tn" style="font-size:' + fs.toFixed(1) + 'px">' + esc(name) + "</span>";
@@ -1001,7 +1025,7 @@
   return {
     esc: esc, fmtInt: fmtInt, fmtNum: fmtNum, fmtPct: fmtPct, fmtK: fmtK, fmtUsd: fmtUsd, fmtDate: fmtDate, fmtRank: fmtRank, dayNo: dayNo, isoOf: isoOf,
     divColor: divColor, inkOn: inkOn, median: median, midrank: midrank, trail: trail, groupKey: groupKey, reading: reading, rankOf: rankOf, phrase: phrase,
-    scopeRows: scopeRows, extremes: extremes, breadth: breadth, audit: audit, sortBy: sortBy, csvOf: csvOf, niceTicks: niceTicks, squarify: squarify, layout: layout,
+    scopeRows: scopeRows, extremes: extremes, breadth: breadth, audit: audit, sortBy: sortBy, csvOf: csvOf, niceTicks: niceTicks, squarify: squarify, textWidth: textWidth, fitText: fitText, layout: layout,
     mapHeight: mapHeight, tileValue: tileValue, nextDue: nextDue, spark: spark, rangeStrip: rangeStrip, barsSvg: barsSvg, timePanels: timePanels, mount: mount,
     COLORS: C, GROUP_COLOR: GROUP_COLOR, SETS: SETS
   };

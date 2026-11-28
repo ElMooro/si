@@ -220,4 +220,15 @@ test('the page asks for the desk\'s documents and nothing else of its own', () =
   assert.equal((script.match(/\.fetch\(/g) || []).length, 2);         // the document's address, and the same address at the site
 });
 
+test('a market\'s name is cut to the room its tile has, measured, and a name that fits is left whole', () => {
+  assert.strictEqual(J.fitText('ES', 12, 60), 'ES');
+  const cut = J.fitText('PJM WESTERN HUB REAL TIME PEAK', 9, 60);
+  assert.ok(cut.length >= 3 && cut.length < 30 && 'PJM WESTERN HUB REAL TIME PEAK'.indexOf(cut) === 0, cut);
+  assert.ok(J.textWidth(cut, 9) <= 60, 'the cut name fits');
+  assert.ok(!/[\s.\-_/(]$/.test(cut), 'no dangling space or joiner at the cut');
+  assert.ok(J.textWidth('ABCD', 10) > J.textWidth('AB', 10));
+  assert.ok(/class="cd-map" data-jh-chrome="1"/.test(script), 'the map\'s own boxes are not numbered as sections');
+  assert.ok(!/name\.slice\(0, Math\.max\(3, Math\.floor/.test(script), 'no name is cut by counting characters');
+});
+
 console.log(n + ' tests passed');

@@ -205,7 +205,7 @@ def main():
             high, low, n_ranked = extremes(doc, doc["markets"], "spec", "3y")
             check(s3_["tiles"] == len(doc["markets"]) and s3_["kpi"][0]["v"] == str(len(high)) and s3_["kpi"][1]["v"] == str(len(low)), "all markets: %d tiles, %d high and %d low of %d ranked" % (s3_["tiles"], len(high), len(low), n_ranked))
             over = page.evaluate("() => [...document.querySelectorAll('.cd-tile .cd-tn')].filter(e => e.scrollWidth > e.parentElement.clientWidth + 1).length")
-            check(not [x for x in s3_["badges"] if x["inDesk"]] and over <= 3, "with every market drawn the desk still has no loose section badge (%d) and names fit their tiles (%d of %d do not)" % (
+            check(not [x for x in s3_["badges"] if x["inDesk"]] and over == 0, "with every market drawn the desk still has no loose section badge (%d) and names fit their tiles (%d of %d do not)" % (
                 len([x for x in s3_["badges"] if x["inDesk"]]), over, s3_["tiles"]))
             shots["3-all"] = page.screenshot(type="jpeg", quality=50)
             page.click("#cd-glance .cd-chip[data-act='cls'][data-val='power']")
