@@ -161,7 +161,7 @@ def main():
             tr = get("screener/cot-latest.json")
             cons = tr.get("contracts") or []
             say("tracker document: generated %s, latest report %s, %d contracts, window %s" % (tr.get("generated_at"), tr.get("latest_report_date"), len(cons), tr.get("date_window")))
-            matched, equal, unequal, missing, pairs = 0, 0, [], [], []
+            matched, equal, unequal, missing, pairs, names = 0, 0, [], [], [], []
             for c in cons:
                 rows = by_name.get(str(c.get("exchange") or "").strip().upper())
                 if not rows:
@@ -171,6 +171,7 @@ def main():
                 row = rows.get(c.get("latest_date"))
                 code = next(iter(rows.values()))["cftc_contract_market_code"].strip()
                 pairs.append("%s=%s|%s" % (c.get("symbol"), code, c.get("sector")))
+                names.append("%s|%s|%s|%s" % (c.get("symbol"), code, c.get("sector"), c.get("name")))
                 if not row:
                     unequal.append("%s: the bank has no row dated %s" % (c.get("symbol"), c.get("latest_date")))
                     continue
@@ -189,6 +190,9 @@ def main():
             say("   not matched by name: %s" % missing[:30])
             for i in range(0, len(pairs), 8):
                 say("   map: " + " ".join(pairs[i:i + 8]))
+            for i in range(0, len(names), 4):
+                say("   names: " + " ;; ".join(names[i:i + 4]))
+            say("   weeks per contract in the tracker's window: %s | history rows kept: %s" % (sorted({c.get("n_weeks") for c in cons}), sorted({len(c.get("history") or []) for c in cons})))
             newest = max(d for rows in by_code.values() for d in rows)
             say("the bank's newest legacy report: %s; the tracker's: %s" % (newest, tr.get("latest_report_date")))
         except Exception as e:
