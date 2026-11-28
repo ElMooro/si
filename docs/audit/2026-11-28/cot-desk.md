@@ -65,6 +65,9 @@ The report for 2026-11-24 was held back by the Thanksgiving week; the page says 
   built (31 s); 0 failed of 14. Two disclosed one-off runs: the bank 22:33 UTC, the scanner 22:36 UTC with
   `{"mode": "audit_refresh"}` (it cannot notify).
 - ops 7022 — the live site in a real browser: 41 checks, 0 failed (22:47 UTC). Re-runnable, read-only.
+  Looking at its screenshot of all 378 markets showed two loose section badges on the map and long names clipped
+  at their tiles: the map now carries `data-jh-chrome`, and names are fitted by measuring them in the page's own
+  type. A 42nd check holds both; run again at 23:22 UTC: 42 passed, 0 failed.
 - ops 7023 — read-only check of the engines' own runs.
 - Tests: bank 11, engine 26, page 17, deploy gate 11 in `test_cot_publication.py`; deployment suite 1,286; node 5,375.
 

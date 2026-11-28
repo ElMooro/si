@@ -820,3 +820,8 @@ elsewhere just moves the lie one field over.
     inspector's among them (51, not 36). Loose section badges are counted inside the block the work built.
 12. **The page that replaces a page keeps it one click away, and falls back to it.** Until the desk's document
     exists (the minutes between the pages build and the engine's first run) the first COT page stands in, and says so.
+13. **Measure a label, never count its letters, and look at every state of a control.** Names cut to
+    `width / (size x 0.62)` fitted in the sandbox's type and ran a letter long in 65 of 378 tiles on the runner's
+    Chrome; a canvas `measureText` in the block's own computed font fits them in any font (0 of 378). The first
+    proof looked at the map with 62 markets; the 378-market state had two loose section badges and the long names -
+    a block the site's numbering should leave alone carries `data-jh-chrome="1"` itself.
