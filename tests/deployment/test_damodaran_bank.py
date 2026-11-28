@@ -37,7 +37,7 @@ def test_the_bank_runs_once_a_day_and_starts_nothing():
     m = re.fullmatch(r"cron\((\d+) (\d+) \* \* \? \*\)", sched["cron"])
     assert m and sched["timezone"] == "UTC" and sched["schedule_name"] == "justhodl-damodaran-daily", "one fixed minute of one fixed hour, every day"
     assert (int(m.group(2)), int(m.group(1))) == (23, 17), "after his working day and before the EVA engine's 00:45 UTC run"
-    assert cfg["timeout"] == 600 and cfg["memory"] == 1024 and int(cfg["env"]["BUDGET_SECONDS"]) < cfg["timeout"] - 120, "a run stops asking well before the function's limit"
+    assert cfg["timeout"] == 600 and cfg["memory"] == 512 and int(cfg["env"]["BUDGET_SECONDS"]) < cfg["timeout"] - 120, "a run stops asking well before the function's limit"
     entry = [s for s in json.loads((ROOT / "config/schedule-manifest.json").read_text())["schedules"] if s["name"] == "justhodl-damodaran-daily"]
     assert len(entry) == 1 and entry[0]["expr"] == sched["cron"] and entry[0]["state"] == "ENABLED" and entry[0]["targets"][0]["arn"].endswith(":function:justhodl-damodaran")
     src = (BANK / "source/lambda_function.py").read_text() + (BANK / "source/dam_core.py").read_text()

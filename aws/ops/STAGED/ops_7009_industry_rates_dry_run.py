@@ -9,12 +9,16 @@ file, and an S3 client that refuses every write. The two engines' own functions 
 from the warehouse.
 
 Part 1  the bank 1.1.0: his company list (indname.xls) fetched once, the US-listed companies read from it, every
-        industry checked against the banked US table, well-known companies looked up, peak memory.
+        industry checked against the banked US table, well-known companies looked up, peak memory. A new version
+        of the bank derives every document again from the files it already holds: each is compared with the live
+        one, and must differ in nothing but the version it names.
 Part 2  EVA 1.3.0: the whole-market pass with every beta the company's own (the rule of 1.2.0) and with the rule
         (own if it lies between 0.2 and 3; else his industry's; else its sector peers'; else 1.0), on the premium,
         the risk-free rate and the credit spread of the engine's last run - so the two differ by the rule alone.
 Part 3  GF Value 1.1.0: every company of the live document discounted again by the engine's own arithmetic, at 9%
-        (which must reproduce the document) and at its industry's cost of capital.
+        (which must reproduce the document to the rounding of the growth rate it stores) and at its industry's cost
+        of capital. For Khalid's decision, not applied: what the industries that are mostly debt would give at his
+        cost of equity instead.
 
 Safe to run again; each run asks his server for one file.
 """
@@ -110,7 +114,19 @@ def main():
         ck(summary.get("ok") is True and not ro.writes, "the run finished and wrote nothing (%d writes refused)" % len(ro.writes))
         ck(summary.get("changed") == ["indname.xls"] and (summary.get("groups") or {}).get("company") == "derived",
            "his company list is the one file asked for and the one group derived: changed %s, groups %s" % (summary.get("changed"), summary.get("groups")))
-        ck(all(v == "unchanged" for k, v in (summary.get("groups") or {}).items() if k != "company"), "the premium, country and industry documents are left as they are (their files did not change)")
+        ck(summary.get("asked") == 1 and all(v == "derived" for v in (summary.get("groups") or {}).values()),
+           "no other file of his is asked for; the new version derives every document again from the files the bank holds (%s)" % summary.get("groups"))
+        for key in (D.PREMIUM_KEY, D.COUNTRY_KEY, D.INDUSTRY_KEY):
+            was, now_ = get(key), json.loads(json.dumps(docs.get(key) or {}))
+            diff = sorted(k for k in set(was) | set(now_) if k not in ("generated_at", "version") and was.get(k) != now_.get(k))
+            ck(not diff and was.get("version") == "1.0.0" and now_.get("version") == "1.1.0", "%s: derived again it says what the live document says, version aside%s" % (key, (" - differs in %s" % diff[:6]) if diff else ""))
+        tabs = {k: v for k, v in docs.items() if "/tables/" in k}
+        tdiff = []
+        for k in sorted(tabs)[::12]:
+            was, now_ = get(k), json.loads(json.dumps(tabs[k]))
+            if any(was.get(f) != now_.get(f) for f in set(was) | set(now_) if f not in ("generated_at", "version")):
+                tdiff.append(k)
+        ck(len(tabs) >= 230 and not tdiff, "%d industry tables derived again; the %d compared with the live ones say the same%s" % (len(tabs), len(sorted(tabs)[::12]), (" except %s" % tdiff[:4]) if tdiff else ""))
         M = docs.get(D.COMPANY_KEY) or {}
         cmap = M.get("map") or {}
         say("the document it would write to %s: version %s, file %s, sheet %r, exchanges %s" % (D.COMPANY_KEY, M.get("version"), json.dumps(M.get("file")), M.get("sheet"), M.get("exchanges")))
@@ -141,7 +157,7 @@ def main():
         say("cost of capital by industry: lowest %s | highest %s | median %.2f%%" % (
             "; ".join("%s %.2f%%" % (k, v * 100) for v, k in cocs[:4]), "; ".join("%s %.2f%%" % (k, v * 100) for v, k in cocs[-4:]), med([v for v, k in cocs]) * 100))
         r.kv(companies=M.get("n"), industries=M.get("industries"), peak_memory_mb=summary.get("peak_memory_mb"), seconds=summary.get("seconds"), megabytes=round((summary.get("banked_bytes") or 0) / 1e6, 1))
-        ck((summary.get("peak_memory_mb") or 9999) < 800, "peak memory %s MB, inside the 1,024 MB the function is given" % summary.get("peak_memory_mb"))
+        ck((summary.get("peak_memory_mb") or 9999) < 350, "peak memory %s MB, inside the 512 MB the function has (the company list is read one sheet at a time)" % summary.get("peak_memory_mb"))
 
         # ------------------------------------------------------------------------------------------- part 2
         r.section("2. EVA: the whole-market pass with every beta the company's own, and with the rule")
@@ -269,7 +285,8 @@ def main():
             out = []
             for row in allr:
                 flat = again(row, 0.09)
-                if flat and abs(flat[1] - row["gf_value"]) <= 0.011 and (row.get("dcf_fair_value") is None or flat[0] is None or abs(flat[0] - row["dcf_fair_value"]) <= 0.011) and flat[3] == row["rating"]:
+                near = lambda x, y: abs(x - y) <= max(0.011, 0.001 * abs(y))        # the document stores growth to two places of a percent
+                if flat and near(flat[1], row["gf_value"]) and (row.get("dcf_fair_value") is None or (flat[0] is not None and near(flat[0], row["dcf_fair_value"]))) and flat[3] == row["rating"]:
                     repro += 1
                 else:
                     bad += 1
@@ -278,7 +295,7 @@ def main():
                 rate, src_, industry = G.discount_rate(row["ticker"])
                 new = again(row, rate if isinstance(row.get("dcf_meta"), dict) else None)
                 out.append((row, rate, src_, industry, new))
-            ck(bad == 0, "at 9%% the arithmetic here reproduces the live document for %d of %d companies (DCF, composite and rating)" % (repro, len(allr)))
+            ck(bad == 0, "at 9%% the arithmetic here reproduces the live document for %d of %d companies (DCF and composite to a tenth of a percent, and the rating)" % (repro, len(allr)))
             with_dcf = [(row, rate, s_, i_, new) for row, rate, s_, i_, new in out if isinstance(row.get("dcf_meta"), dict)]
             say("companies with a DCF lens: %d of %d (the others keep their value: the rate does not enter their lenses; one whose cash flow gave no positive value at 9%% may gain the lens on a real run)" % (len(with_dcf), len(out)))
             cnt = {}
@@ -326,6 +343,24 @@ def main():
             top_a = [row["ticker"] for row, rate, s_, i_, new in sorted(alive, key=lambda t: -t[4][2])[:10]]
             say("ten deepest value at 9%%:              %s" % ", ".join(top_b))
             say("ten deepest value at industry rates: %s" % ", ".join(top_a))
+            # for his decision, not applied: the industries that are mostly debt, at his cost of equity
+            rowsb = G._INDUSTRIES["obj"].rows
+            lev = {k: v for k, v in rowsb.items() if isinstance(v.get("equity_weight"), (int, float)) and v["equity_weight"] < 0.5 and isinstance(v.get("cost_of_equity"), (int, float)) and not k.startswith("Total Market")}
+            n_in = {k: sum(1 for row, rate, s_, i_, new in with_dcf if i_ == k and s_ == "industry") for k in lev}
+            say("industries where debt is more than half of capital in his table (%d; %d of the companies above): %s" % (len(lev), sum(n_in.values()), "; ".join(
+                "%s: equity %.0f%% of capital, cost of capital %.2f%%, cost of equity %.2f%% (%d)" % (k, v["equity_weight"] * 100, v["cost_of_capital"] * 100, v["cost_of_equity"] * 100, n_in[k]) for k, v in sorted(lev.items(), key=lambda kv: -n_in[kv[0]]) if n_in[k])))
+            alt = []
+            for row, rate, s_, i_, new in out:
+                if new is None:
+                    continue
+                if i_ in lev and s_ == "industry" and isinstance(row.get("dcf_meta"), dict):
+                    alt.append((row, again(row, round(lev[i_]["cost_of_equity"], 4))))
+                else:
+                    alt.append((row, new))
+            alt = [(row, x) for row, x in alt if x is not None]
+            cc = {k: sum(1 for row, x in alt if x[3] == k) for k in names}
+            mc = med([x[2] for row, x in alt])
+            say("not applied - if those industries were discounted at his cost of equity instead: ratings %s | median margin of safety %.1f%% | %s" % (cc, mc, state(mc)))
             ck(all(G.RATE_LOW <= rate <= G.RATE_HIGH for row, rate, s_, i_, new in with_dcf), "every rate used is a cost of capital (between %.0f%% and %.0f%%)" % (G.RATE_LOW * 100, G.RATE_HIGH * 100))
             ck(len(dropped) <= 0.02 * len(out), "the engine's sanity bound drops at most a handful (%d of %d)" % (len(dropped), len(out)))
             r.kv(gfv_companies=len(out), gfv_with_dcf=len(with_dcf), gfv_rate_median=round(rates[len(rates) // 2] * 100, 2), gfv_median_mos_before=round(mb, 1), gfv_median_mos_after=round(ma, 1),
