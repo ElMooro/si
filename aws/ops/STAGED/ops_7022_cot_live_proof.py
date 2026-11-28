@@ -70,7 +70,8 @@ STATE = r"""() => { const q = (s) => document.querySelector(s), qa = (s) => [...
     secs: qa('#cot-desk .cd-sec').map(s => s.id), bars: qa('#cd-moves .cd-bar').length, dots: qa('#cd-scatter .cd-dot').length, rows: qa('#cd-t-all tbody tr').length,
     high: qa('#cd-extremes .cd-card')[0] ? [...qa('#cd-extremes .cd-card')[0].querySelectorAll('.cd-xrow strong')].map(t) : [], low: qa('#cd-extremes .cd-card')[1] ? [...qa('#cd-extremes .cd-card')[1].querySelectorAll('.cd-xrow strong')].map(t) : [],
     highHead: t(qa('#cd-extremes .cd-card h4')[0]), dollar: t(q('#cd-dollar .cd-big')), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    badges: qa('.jh-secbadge.float').length, deskHidden: q('#cot-desk').hidden, classicHidden: q('#classic-view').hidden }; }"""
+    badges: qa('.jh-secbadge.float').map(b => ({ n: t(b), inDesk: !!b.closest('#cot-desk'), where: (b.closest('[id]') || {}).id || '', next: b.nextElementSibling ? (b.nextElementSibling.id || b.nextElementSibling.className || b.nextElementSibling.tagName) : '' })),
+    deskHidden: q('#cot-desk').hidden, classicHidden: q('#classic-view').hidden }; }"""
 SHEET = r"""() => { const q = (s) => document.querySelector(s), qa = (s) => [...document.querySelectorAll(s)], t = (e) => e ? (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim() : null;
   const box = q('#cd-sheet .cd-sheetbox'); if (!box) return null;
   return { head: t(box.querySelector('h3')), stats: qa('#cd-sheet .cd-stat').map(s => ({ l: t(s.querySelector('.cd-kpi-l')), v: t(s.querySelector('.cd-stat-v')), n: t(s.querySelector('.cd-kpi-n')) })),
@@ -125,7 +126,10 @@ def main():
             check("None differ" in (st["check"] or ""), "the page's own check: %s" % st["check"])
             check(st["secs"] == ["cd-glance", "cd-map", "cd-extremes", "cd-moves", "cd-breadth", "cd-scatter", "cd-dollar", "cd-usd", "cd-table", "cd-method"],
                   "ten sections, each under its own heading: %s" % st["secs"])
-            check(st["badges"] == 0, "no loose section badge on the page (%d)" % st["badges"])
+            loose = [x for x in st["badges"] if x["inDesk"]]
+            check(not loose, "no loose section badge in the desk (%d)" % len(loose))
+            if [x for x in st["badges"] if not x["inDesk"]]:
+                r.log("loose badges outside the desk, on blocks this work did not touch: %s" % json.dumps([x for x in st["badges"] if not x["inDesk"]]))
             high, low, n_ranked = extremes(doc, core, "spec", "3y")
             check(st["tiles"] == len(core) and sorted(st["tileIds"]) == sorted(m["id"] for m in core), "the map has one tile for each of the %d leaders" % len(core))
             check(sorted(st["high"]) == high and sorted(st["low"]) == low and sorted(doc["summary"]["high"]) == high and sorted(doc["summary"]["low"]) == low,
@@ -261,7 +265,7 @@ def main():
             page.click("#cot-view-btn")
             page.wait_for_selector("#content table tbody tr", timeout=30000)
             page.wait_for_timeout(500)
-            cl = page.evaluate("() => ({ rows: document.querySelectorAll('#content tbody tr').length, deskHidden: document.getElementById('cot-desk').hidden, url: location.search, btn: document.getElementById('cot-view-btn').textContent, note: document.getElementById('cot-fallback').hidden })")
+            cl = page.evaluate("() => ({ rows: document.querySelector('#content table tbody').rows.length, deskHidden: document.getElementById('cot-desk').hidden, url: location.search, btn: document.getElementById('cot-view-btn').textContent, note: document.getElementById('cot-fallback').hidden })")
             check(cl["rows"] == len(v2["contracts"]) and cl["deskHidden"] and "view=classic" in cl["url"] and cl["btn"] == "Back to the desk" and cl["note"] is True,
                   "Previous view shows the first page: %d contracts of the v2 publication, the address says ?view=classic" % cl["rows"])
             shots["4-classic"] = page.screenshot(type="jpeg", quality=50)

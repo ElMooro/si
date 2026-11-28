@@ -371,12 +371,12 @@
       var ph = p.h, py = y + 16;
       function Y(v) { return py + ph - (v - lo) / (hi - lo) * ph; }
       s += '<text x="' + padL + '" y="' + (y + 11) + '" fill="' + C.ink2 + '" font-size="11" font-weight="600">' + esc(p.title) + "</text>";
-      var lx = padL + 8 + String(p.title).length * 6.4;
+      var lx = padL + 14 + String(p.title).length * 7.2;                  // room for the title in the site's own type, which runs wide
       p.series.forEach(function (sr) {
         if (p.series.length < 2 && !sr.forceKey) return;
         s += '<line x1="' + lx + '" x2="' + (lx + 14) + '" y1="' + (y + 7) + '" y2="' + (y + 7) + '" stroke="' + sr.color + '" stroke-width="2"' + (sr.dash ? ' stroke-dasharray="' + sr.dash + '"' : "") + "/>";
         s += '<text x="' + (lx + 18) + '" y="' + (y + 11) + '" fill="' + C.ink2 + '" font-size="11">' + esc(sr.name) + "</text>";
-        lx += 30 + String(sr.name).length * 6.2;
+        lx += 36 + String(sr.name).length * 7;
       });
       (p.bands || []).forEach(function (b) {
         s += '<rect x="' + padL + '" y="' + Y(Math.min(hi, b.to)).toFixed(1) + '" width="' + plotW + '" height="' + Math.max(0, Y(Math.max(lo, b.from)) - Y(Math.min(hi, b.to))).toFixed(1) + '" fill="' + b.fill + '"/>';
