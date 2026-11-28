@@ -272,7 +272,10 @@ def dollar_bet(panel, prices):
 
 
 def default_summary(rows):
-    """The desk's headline counts for the view the page opens on: large speculators, three years, the leaders."""
+    """The desk's headline counts for the view the page opens on: large speculators, three years, the leaders.
+
+    `high` / `low` are the leaders at or beyond the 95th / 5th percentile of their own three years. High means the
+    most net long (or least net short) the group has been in the window - a position can be high and still short."""
     core = [m for m in rows if m["core"]]
 
     def p3(m):
@@ -282,7 +285,7 @@ def default_summary(rows):
     low = sorted((m for m in ranked if p3(m) <= EXTREME_LOW), key=p3)
     flips = [m for m in core if ((m["g"].get("nc") or {}).get("flip") or {}).get("now")]
     return {"role": "spec", "window": "3y", "leaders": len(core), "leaders_ranked": len(ranked),
-            "crowded_long": [m["t"] for m in high], "crowded_short": [m["t"] for m in low], "flipped": [m["t"] for m in flips],
+            "high": [m["t"] for m in high], "low": [m["t"] for m in low], "flipped": [m["t"] for m in flips],
             "markets": len(rows), "markets_ranked": sum(1 for m in rows if p3(m) is not None)}
 
 
@@ -320,7 +323,7 @@ def build(panel, prices, today, log=print):
         "roles": K.ROLES,
         "groups": {report: {key: spec[0] for key, spec in groups.items()} for report, groups in K.GROUPS.items()},
         "classes": [c for c in classes if c["n"]],
-        "thresholds": {"crowded_long": EXTREME_HIGH, "crowded_short": EXTREME_LOW, "fewest_earlier_weeks": M.MIN_OBS, "window_cover": M.COVER},
+        "thresholds": {"high": EXTREME_HIGH, "low": EXTREME_LOW, "fewest_earlier_weeks": M.MIN_OBS, "window_cover": M.COVER},
         "summary": default_summary(rows),
         "dollar": dollar_bet(panel, prices),
         "markets": rows,

@@ -18,7 +18,8 @@ A run pulls, in this order and as far as its time allows:
   3. one held year per report, the one checked longest ago, so a correction the CFTC makes to an old report reaches
      the warehouse within a season;
   4. every year not yet held, newest first.
-A file is written only when its content changed, so a quiet day writes the manifest and nothing else.
+A file is written only when its content changed, so a quiet day writes the manifest and nothing else. A year that
+did not answer is asked once more before the run ends; one that still fails is "not yet held" to the next run.
 
 A year is kept only when it passes: the columns every reader needs are there, every row is as wide as the header,
 every report date falls inside the year, the answer was not cut at the row limit, and the number of rows equals the
@@ -267,6 +268,7 @@ def run(s3, bucket, now=None, event=None, context=None, get=None, log=print, bud
     todo = plan(manifest, now.date(), reports, years)
     stamp = now.isoformat(timespec="seconds")
     done = {"pulled": [], "unchanged": [], "empty": [], "failed": [], "not_reached": []}
+    retried = 0
 
     def one(item):
         report, year, why = item
@@ -280,46 +282,54 @@ def run(s3, bucket, now=None, event=None, context=None, get=None, log=print, bud
         except Exception as exc:                    # noqa: BLE001
             return item, None, None, "FAILED_" + type(exc).__name__
     with ThreadPoolExecutor(max_workers=THREADS) as pool:
-        for (report, year, why), body, facts, err in pool.map(one, todo):
-            label = "%s %d" % (report, year)
-            entry = manifest["reports"][report]
-            if err == "NOT_REACHED":
-                done["not_reached"].append(label)
-                continue
-            if err:
-                done["failed"].append({"file": label, "why": err})
-                log("[cftc-bank] %s (%s): not kept - %s" % (label, why, err))
-                continue
-            if not facts["rows"]:
-                done["empty"].append(label)
-                if year == now.year:
-                    entry["this_year_empty"] = year
-                continue
-            held = entry["years"].get(str(year)) or {}
-            record = dict(facts, key=year_key(report, year), gz_bytes=len(body), checked_at=stamp,
-                          pulled_at=held.get("pulled_at") if held.get("sha256") == facts["sha256"] else stamp)
-            if held.get("sha256") == facts["sha256"]:
-                done["unchanged"].append(label)
-            else:
-                if not dry:
-                    s3.put_object(Bucket=bucket, Key=record["key"], Body=body, ContentType="application/gzip", CacheControl="no-cache")
-                done["pulled"].append(label)
-                log("[cftc-bank] %s (%s): %d rows, %d markets, %s to %s, %.1f MB -> %.1f MB" % (
-                    label, why, facts["rows"], facts["markets"], facts["first"], facts["last"], facts["bytes"] / 1e6, len(body) / 1e6))
-            entry["years"][str(year)] = record
+        results = list(pool.map(one, todo))
+    # a year that did not answer (a stalled connection, a busy hour) is asked once more, one at a time, if time allows
+    for n, (item, body, facts, err) in enumerate(results):
+        if err and err.startswith(("NO_ANSWER_", "FAILED_")):
+            again = one(item)
+            if again[3] != "NOT_REACHED":
+                results[n] = again
+                retried += 1
+    for (report, year, why), body, facts, err in results:
+        label = "%s %d" % (report, year)
+        entry = manifest["reports"][report]
+        if err == "NOT_REACHED":
+            done["not_reached"].append(label)
+            continue
+        if err:
+            done["failed"].append({"file": label, "why": err})
+            log("[cftc-bank] %s (%s): not kept - %s" % (label, why, err))
+            continue
+        if not facts["rows"]:
+            done["empty"].append(label)
             if year == now.year:
-                entry.pop("this_year_empty", None)
+                entry["this_year_empty"] = year
+            continue
+        held = entry["years"].get(str(year)) or {}
+        record = dict(facts, key=year_key(report, year), gz_bytes=len(body), checked_at=stamp,
+                      pulled_at=held.get("pulled_at") if held.get("sha256") == facts["sha256"] else stamp)
+        if held.get("sha256") == facts["sha256"]:
+            done["unchanged"].append(label)
+        else:
+            if not dry:
+                s3.put_object(Bucket=bucket, Key=record["key"], Body=body, ContentType="application/gzip", CacheControl="no-cache")
+            done["pulled"].append(label)
+            log("[cftc-bank] %s (%s): %d rows, %d markets, %s to %s, %.1f MB -> %.1f MB" % (
+                label, why, facts["rows"], facts["markets"], facts["first"], facts["last"], facts["bytes"] / 1e6, len(body) / 1e6))
+        entry["years"][str(year)] = record
+        if year == now.year:
+            entry.pop("this_year_empty", None)
     summarise(manifest, now.date())
     seconds = round(time.monotonic() - started, 1)
     manifest.update(engine=ENGINE, version=VERSION, generated_at=stamp,
                     run={"at": stamp, "seconds": seconds, "dry_run": dry, "planned": len(todo), "pulled": done["pulled"], "unchanged": len(done["unchanged"]),
-                         "empty": done["empty"], "failed": done["failed"], "not_reached": len(done["not_reached"])})
+                         "empty": done["empty"], "failed": done["failed"], "retried": retried, "not_reached": len(done["not_reached"])})
     if not dry:
         s3.put_object(Bucket=bucket, Key=MANIFEST_KEY, Body=json.dumps(manifest, separators=(",", ":"), sort_keys=True).encode(),
                       ContentType="application/json", CacheControl="no-cache")
     out = {"version": VERSION, "phase": manifest["phase"], "newest_report": manifest["newest_report"], "years_missing": manifest["years_missing"],
            "planned": len(todo), "pulled": len(done["pulled"]), "unchanged": len(done["unchanged"]), "empty": len(done["empty"]),
-           "failed": done["failed"], "not_reached": len(done["not_reached"]), "seconds": seconds, "dry_run": dry,
+           "failed": done["failed"], "retried": retried, "not_reached": len(done["not_reached"]), "seconds": seconds, "dry_run": dry,
            "held": {r: {"years": manifest["reports"][r]["years_held"], "rows": manifest["reports"][r]["rows"],
                         "first_report": manifest["reports"][r]["first_report"], "newest_report": manifest["reports"][r]["newest_report"]} for r in REPORTS}}
     log("[cftc-bank] " + json.dumps(out, separators=(",", ":")))

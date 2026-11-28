@@ -272,8 +272,14 @@ def main():
         sys.path.insert(0, str(BANK_SRC))
         import cftc_bank as B
         t0 = time.time()
-        out = B.run(folder, LIVE, now, {}, None, log=lambda *_: None, budget=1500)
-        say("first run: %.0f s, peak memory %.0f MB; %s" % (time.time() - t0, peak_mb(), json.dumps({k: v for k, v in out.items() if k != "held"})))
+        out = B.run(folder, LIVE, now, {}, None, log=lambda *_: None, budget=825)
+        say("first run (the engine's own time allowance, 825 s): %.0f s, peak memory %.0f MB; %s" % (time.time() - t0, peak_mb(), json.dumps({k: v for k, v in out.items() if k != "held"})))
+        runs = 1
+        while (out["phase"] != "STEADY" or out["failed"]) and runs < 3:
+            runs += 1
+            t0 = time.time()
+            out = B.run(folder, LIVE, now, {}, None, log=lambda *_: None, budget=825)
+            say("run %d (what the next day's run would do): %.0f s; %s" % (runs, time.time() - t0, json.dumps({k: v for k, v in out.items() if k != "held"})))
         say("held: %s" % json.dumps(out["held"]))
         manifest = json.loads(folder.path(B.MANIFEST_KEY).read_bytes())
         gz = sum(e["gz_bytes"] for rep in manifest["reports"].values() for e in rep["years"].values())
@@ -282,13 +288,15 @@ def main():
             sum(len(rep["years"]) for rep in manifest["reports"].values()), gz / 1e6, raw / 1e6, sum(rep["rows"] for rep in manifest["reports"].values()),
             all(e["rows"] == e["source_count"] for rep in manifest["reports"].values() for e in rep["years"].values())))
         bank_ok = out["phase"] == "STEADY" and not out["failed"] and manifest["reports_agree_on_newest"]
-        (r.ok if bank_ok else r.fail)("the bank is whole after one run: phase %s, %d years missing, %d failed, the three reports agree on the newest week (%s): %s" % (
-            out["phase"], out["years_missing"], len(out["failed"]), out["newest_report"], manifest["reports_agree_on_newest"]))
+        (r.ok if bank_ok else r.fail)("the bank is whole after %d run%s: phase %s, %d years missing, %d failed, the three reports agree on the newest week (%s): %s" % (
+            runs, "" if runs == 1 else "s", out["phase"], out["years_missing"], len(out["failed"]), out["newest_report"], manifest["reports_agree_on_newest"]))
         folder.puts.clear()
         t0 = time.time()
         out2 = B.run(folder, LIVE, now, {}, None, log=lambda *_: None, budget=600)
-        say("a second run the same evening: %.0f s; planned %d, pulled %d, unchanged %d; writes %s" % (time.time() - t0, out2["planned"], out2["pulled"], out2["unchanged"], folder.puts))
-        (r.ok if out2["pulled"] == 0 and folder.puts == [B.MANIFEST_KEY] else r.fail)("a quiet day writes the manifest and nothing else")
+        say("a run on a quiet day: %.0f s; planned %d, pulled %d, unchanged %d, failed %d; writes %s" % (time.time() - t0, out2["planned"], out2["pulled"], out2["unchanged"], len(out2["failed"]), folder.puts))
+        quiet_ok = out2["pulled"] == 0 and folder.puts == [B.MANIFEST_KEY]
+        (r.ok if quiet_ok else r.fail)("a quiet day writes the manifest and nothing else")
+        bank_ok = bank_ok and quiet_ok
 
         r.section("2 and 3. The desk engine, in its own process")
         out_path = os.path.join(work, "stage2.json")

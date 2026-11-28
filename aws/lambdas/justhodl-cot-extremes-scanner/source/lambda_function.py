@@ -254,7 +254,7 @@ def desk_stage(panel, now, state, dry):
         put_s3_json(DESK_KEY, desk, cache="public, max-age=300")
     state["hashes"] = hashes
     out = {"report_date": report, "markets": len(desk["markets"]), "leaders": desk["summary"]["leaders"], "priced": sum(1 for m in desk["markets"] if m["px"]),
-           "crowded_long": desk["summary"]["crowded_long"], "crowded_short": desk["summary"]["crowded_short"],
+           "high": desk["summary"]["high"], "low": desk["summary"]["low"],
            "market_documents_written": 0 if dry else len(changed), "market_documents_changed": len(changed),
            "desk_bytes": len(json.dumps(desk, allow_nan=False, separators=(",", ":"))), "seconds": round(time.monotonic() - started, 1)}
     print("[cot] desk " + json.dumps(out, separators=(",", ":")))

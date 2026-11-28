@@ -188,6 +188,6 @@ def test_the_engines_own_suites_pass_and_the_bank_is_scheduled_after_the_cftc_pu
     import subprocess
     root = Path(__file__).resolve().parents[2]
     for suite, line in (('aws/lambdas/justhodl-cot-extremes-scanner/tests/run_tests.py', '26 tests passed'),
-                        ('aws/lambdas/justhodl-cftc-full-datasets/tests/run_tests.py', '10 tests passed')):
+                        ('aws/lambdas/justhodl-cftc-full-datasets/tests/run_tests.py', '11 tests passed')):
         out = subprocess.run([sys.executable, str(root / suite)], capture_output=True, text=True, timeout=600)
         assert out.returncode == 0 and out.stdout.strip().splitlines()[-1] == line, (suite, out.stdout[-400:], out.stderr[-400:])

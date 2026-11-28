@@ -45,7 +45,7 @@ class Cftc:
 
     def __init__(self, first=2024, last=2026):
         self.weeks = {(r, y): 4 for r in B.REPORTS for y in range(first, last + 1)}
-        self.calls, self.down, self.lie = [], set(), {}
+        self.calls, self.down, self.lie, self.once = [], set(), {}, set()
 
     def body(self, report, year):
         cols = list(B.ALWAYS) + list(B.REPORTS[report]["needs"])
@@ -68,6 +68,8 @@ class Cftc:
         self.calls.append((parts.hostname, report, year, kind))
         if (parts.hostname, report, year) in self.down or (report, year) in self.down:
             raise B.Refused("NO_ANSWER_URLError")
+        if (report, year) in self.once and sum(1 for c in self.calls if c[1:3] == (report, year) and c[3] == "csv") <= 2:
+            raise B.Refused("NO_ANSWER_TimeoutError")              # both hosts stall the first time it is asked
         if kind == "json":
             return json.dumps([{"n": str(self.lie.get((report, year), 2 * self.weeks.get((report, year), 0)))}]).encode()
         return self.body(report, year)
@@ -199,6 +201,18 @@ def a_new_report_rewrites_this_years_file_only_and_a_year_that_fails_keeps_what_
     manifest = json.loads(FAKE.store[B.MANIFEST_KEY])
     assert manifest["reports"]["tff"]["newest_report"] == "2026-02-03" and manifest["reports"]["legacy"]["newest_report"] == "2026-01-27" and manifest["reports_agree_on_newest"] is False
     assert manifest["reports"]["legacy"]["years"]["2026"]["rows"] == 8
+
+
+@test
+def a_year_that_stalls_is_asked_once_more_in_the_same_run():
+    FAKE.store.clear()
+    cftc = Cftc()
+    cftc.once.add(("disagg", 2025))
+    out = B.run(FAKE, "b", NOW, {"years": [2024, 2025, 2026]}, None, get=cftc, log=lambda *_: None, budget=600)
+    assert out["retried"] == 1 and out["failed"] == [] and out["pulled"] == 9 and "data/warm/cftc/history/disagg/2025.csv.gz" in FAKE.store
+    cftc.down.add(("legacy", 2025))
+    out = B.run(FAKE, "b", NOW, {"reports": ["legacy"], "years": [2025]}, None, get=cftc, log=lambda *_: None, budget=600)
+    assert out["retried"] == 1 and out["failed"] == [{"file": "legacy 2025", "why": "NO_ANSWER_URLError"}]
 
 
 @test
