@@ -36,7 +36,7 @@ import urllib.request
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_7016_close_backups_to_outsiders"
-APPLY = False
+APPLY = True
 REGION, LIVE, ACCOUNT = "us-east-1", "justhodl-dashboard-live", "857687956942"
 ARN = "arn:aws:s3:::%s/" % LIVE
 SID = "JustHodlEnginesOnly20261128"
