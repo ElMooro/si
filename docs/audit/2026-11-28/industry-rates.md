@@ -80,6 +80,7 @@ cost of capital asked for: their debt is financing.
   insurance brokers 6.34% to 6.95% (4), reinsurance (1), Berkshire 7.30% to 7.88%. The other 371 companies with a DCF
   keep their rate, value and rating.
 - Effect: undervalued 103 to 97, fair 86 to 87, modestly overvalued 67 to 70, significantly overvalued 211 to 213,
-  deep value 27 both ways; median margin of safety -20.9% to -21.9%. Twelve ratings changed.
+  deep value 27 both ways; median margin of safety -20.9% to -21.9% (the live runs of 15:54 and 17:08 UTC). In the
+  dry run, on one document, twelve ratings changed.
 - eva.html keeps to the width of a phone (each table scrolls inside its own card); it was 244 px wider.
 - One-off runs (disclosed): the bank 17:07 UTC (nothing asked of his server), GF Value 17:08 UTC (no message).
