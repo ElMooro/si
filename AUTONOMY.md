@@ -785,3 +785,38 @@ elsewhere just moves the lie one field over.
    of $160 of enterprise value; rounding of the stored growth rate moves it by cents that are 5% of the remainder.
 8. **`git stash` while a generator reads the tree hands it yesterday's sources.** Regenerate after; do not pull with
    an autostash while a background job is reading the checkout.
+
+## Traps banked — ops 7018–7023 (the CFTC bank and the COT desk, 2026-11-28)
+
+1. **Check an engine's hour against its source's publication hour.** The COT scanner ran at 19:00 UTC on Fridays; the
+   CFTC publishes at 3:30 pm New York (19:30 or 20:30 UTC). Every run read the week before, and the publication's own
+   10-day rule then withheld every rank from Saturday on: the page showed ranks for about five hours a week. A weekly
+   job is better as a daily one after the source's hour: it reads the report the evening it lands, and on whichever
+   day a holiday moves it to.
+2. **A bank that keeps "the newest N rows" is not a history.** 5,000 rows of the legacy report are 13 weeks. Keep the
+   source whole, by year, with the source's own count beside each file; write a file only when its content changed.
+3. **Write the reader from the source's real header.** The disaggregated report spells `swap__positions_short_all`
+   with two underscores and the legacy one `noncomm_postions_spread_all`; the newest week leaves the CFTC's group
+   blank for the S&P 500, the Nasdaq and the Dow. Print the header and a whole row before writing a column name.
+4. **A contract size is checked against the source's own words.** Each leader's size must appear in the CFTC's
+   `contract_units` text for it (tests and the dry run). A price banked in cents carries a size of units / 100.
+5. **A rank is where a position stands in its own range, not a direction.** The Swiss franc was at the 100th
+   percentile and still net short. Say "least short", not "crowded long"; name the lists high and low.
+6. **A new publication from the same rows must equal the old one before it replaces it.** The v2 document rebuilt
+   from the warehouse was held to the live one week for week and figure for figure (36 of 36) on the live run's own
+   day, because "today" is an input: a day later the same rows are stale by the publication's own rule.
+7. **`pool.map` over years: reuse nothing across the loop.** The panel loader re-used the newest year's rows through a
+   variable the loop had already overwritten; every market came out a year short and the desk built on nothing.
+   A whole run against a made-up warehouse caught it before any real row was read.
+8. **A page that draws at one fixed width draws its type at another size.** An SVG with a 900-wide viewBox in a
+   1,400-pixel card shows 12-pixel type at 19. Draw each chart at the width it is shown at; redraw on a change of
+   width only (a phone hiding its address bar changes the height and must not redraw the page).
+9. **A figure beside a bar goes where no name can be.** On bars that grow both ways from a centre line, a negative
+   bar's figure sits right of the line, not at the bar's far end where the market's name is.
+10. **A pointer click needs its target on the screen.** A tile's box is given against the viewport; below the fold a
+    `mouse.click` there lands on nothing. Scroll the target into view first; rehearse a proof op against a local
+    render before it goes to the runner.
+11. **Count the table you mean.** `#content tbody tr` counted the rows of every table in the first page, the
+    inspector's among them (51, not 36). Loose section badges are counted inside the block the work built.
+12. **The page that replaces a page keeps it one click away, and falls back to it.** Until the desk's document
+    exists (the minutes between the pages build and the engine's first run) the first COT page stands in, and says so.

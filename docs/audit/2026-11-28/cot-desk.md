@@ -1,0 +1,84 @@
+# The COT desk — 2026-11-28
+
+Khalid, 14:58 ET: "improve this engine: https://justhodl.ai/cot-extremes.html add whatever data and readings that
+would improve it exponentially and also add a lot of visuals to help read and process data much easier".
+
+## What the audit found (ops 7018, 7019)
+
+| | Before |
+|---|---|
+| When it ran | Fridays 19:00 UTC — before the CFTC publishes (3:30 pm New York: 19:30 or 20:30 UTC). Every run read the report of the week before. |
+| What the page showed | The publication withholds a rank once its report is more than 10 days old. A report read a week late is 10 days old on the Friday and 11 on the Saturday: ranks were on the page about five hours a week. On 2026-11-28 it showed 0 valid ranks, 36 withheld. |
+| Where the data came from | The CFTC itself, 36 requests a run. The warehouse's CFTC bank held the newest 5,000 rows of two reports (13 to 17 weeks), no history. |
+| Markets | 36 configured contracts (29 named, 7 added). |
+| Readings | One: asset managers plus leveraged funds (financial), managed money (commodities) or non-commercials, net, as a share of open interest, ranked over about five years; a four-week change. |
+| Visuals | A table. |
+
+## What is live
+
+**The bank** — `justhodl-cftc-full-datasets` 2.0.0, daily 21:40 UTC. Every futures-only report whole, by year:
+legacy since 1986 (292,665 rows), traders in financial futures since 2006 (47,517), disaggregated since 2006
+(187,587); 83 files, 103 MB gzipped, under `data/warm/cftc/history/` with a manifest. Each year is kept only when its
+rows equal the CFTC's own count for it. A quiet day writes the manifest and nothing else. The first bank's two files
+are written as before.
+
+**The engine** — `justhodl-cot-extremes-scanner` 3.0.0, daily 22:10 UTC, 2,048 MB (a run is 31 s and peaks at
+931 MB). No request leaves the warehouse. Two publications from one read:
+
+- `cot/extremes/current.json`, `cot/history/<contract>.json` — the v2 publication, unchanged in schema and
+  arithmetic. Rebuilt from the warehouse it equals the live one week for week and figure for figure (36 of 36).
+- `data/cot-desk.json` and one `data/cot-desk/<id>.json` per market — the desk:
+
+| | Now |
+|---|---|
+| Markets | Every market in the newest report (378): 62 leaders by ticker, and all of gas hubs, power, emissions. |
+| Trader groups | Seven roles: large speculators, commercials, small traders (legacy, since 1986); hedge funds, asset managers, producers, dealers (detailed reports, since 2006). |
+| Windows | Rank over 1, 3, 5, 10 years and the whole record. A window is ranked only when the record reaches back nine tenths of it. |
+| Per group | Longs, shorts, spreading, net, share of open interest; change over 1, 4, 13 weeks; z-score; the three-year range and where it stood 4 and 13 weeks ago; this week's move against three years of weekly moves; weeks running; last change of side; number of traders; longs and shorts ranked apart; dollars. |
+| Per market | Open interest and its rank, the four and eight largest traders' share, the price beside it (53 leaders), price against open interest in the report week, dollars a contract (each size checked against the CFTC's own words). |
+| What followed | For 51 leaders: the price change 4, 13 and 26 weeks after each past extreme, counted from the first close after publication, one case per run of extreme weeks, beside every week. |
+| The bet on the dollar | Net position in eight currencies' futures in dollars, turned over, plus the dollar index; weekly since 2009. |
+
+**The page** — `cot-extremes.html` + `jh-cot-desk.js`: the positioning map (a tile per market, by class, coloured by
+rank or by the week's move), extremes with each position inside its three-year range, who moved, class by class,
+positioning against price, the bet on the dollar through time and by currency, positions in dollars, a sheet per
+market (price, every group through time, rank through time, longs and shorts, open interest, traders,
+concentration, every group this week, what followed, every week), and every market in a table that sorts both ways
+on 33 columns, finds a market and saves a file. The first COT page is one click away (Previous view,
+`?view=classic`) and stands in if the desk's document cannot be read.
+
+## First figures (report of Tuesday 2026-11-17, read 2026-11-28 22:36 UTC)
+
+Large speculators, three years, 62 leaders (60 ranked): high — Swiss franc (100, least short), MSCI EAFE (96);
+low — natural gas, euro, silver, coffee, live cattle, lean hogs, MSCI Emerging Markets, platinum, class III milk.
+Most unusual week: Nasdaq 100, −24,826 contracts, 2.7 times its usual weekly swing. The bet on the dollar:
+$34.0 billion long, 89th percentile of three years. All 378 markets: 21 high, 27 low of 299 ranked.
+
+The report for 2026-11-24 was held back by the Thanksgiving week; the page says so.
+
+## Proof
+
+- ops 7020 — dry run on the runner, the engines' own code against the real CFTC and the live warehouse, every write
+  caught in a folder: 0 failed of 18.
+- ops 7021 — go-live 22:33–22:37 UTC: both functions run the committed code; the two rules retimed in place (backups
+  under `backups/cot-rebuild-2026-11-28/` in the private bucket); the bank whole after one run (201 s); the desk
+  built (31 s); 0 failed of 14. Two disclosed one-off runs: the bank 22:33 UTC, the scanner 22:36 UTC with
+  `{"mode": "audit_refresh"}` (it cannot notify).
+- ops 7022 — the live site in a real browser: 41 checks, 0 failed (22:47 UTC). Re-runnable, read-only.
+- ops 7023 — read-only check of the engines' own runs.
+- Tests: bank 11, engine 26, page 17, deploy gate 11 in `test_cot_publication.py`; deployment suite 1,286; node 5,375.
+
+## Found, not changed
+
+- The v2 publication's 10-day rule withholds its ranks whenever a holiday delays a report (now: 11 days). Its readers
+  (the alert router, desk.html, desk-v2.html, classic-dashboard.html) are built on that rule. The desk shows the
+  report with its age instead.
+- Three loose section badges in the "Historical Context" block under the page (the site's own kit), there before.
+- Five other engines read the CFTC themselves: `cftc-futures-positioning-agent`, `justhodl-cftc-deep-view` (through
+  that agent's cache), `justhodl-cot-tracker`, `justhodl-cot-feed`, `justhodl-crypto-cot`. Four of them run before
+  the CFTC's hour on a Friday. They can read the bank now.
+- Chicago wheat, the Ultra Treasury contracts, SOFR, the MSCI and Nikkei futures have no banked price, so no price
+  panel and no "what followed".
+- Futures prices are the nearest contract as banked, not adjusted for the roll: crude oil's "what followed" carries
+  April 2020.
+- The chart reaches the desk through its workspace list (`cot`), not through a button on the bar.
