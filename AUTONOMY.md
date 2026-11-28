@@ -764,3 +764,24 @@ elsewhere just moves the lie one field over.
     tests true by naming the neighbours, not by loosening the order.
 11. **A hand run for proof sends no message.** `justhodl-gf-value` messages Telegram when five or more companies are
     deep value; `{"no_alert": true}` skips it for a run made to prove a change. The engine's own run messages as before.
+
+## Traps banked — ops 7012–7016 (financial companies, the bucket survey, 2026-11-28)
+
+1. **Ask the source which companies are financial; do not infer it from leverage.** "Debt over half of capital" picked
+   32 companies and included a cable operator; his own Primary Sector column gives 889 companies in nine industries,
+   and separates a mortgage REIT from a tower company inside one industry. The rule reads the company, not the industry.
+2. **A pattern that can start anywhere is quadratic on a megabyte of letters.** The first deep scan hung for 13
+   minutes on an e-mail pattern over whole files. Search from an anchor (the sign, the `=` of a parameter) and read a
+   short window around it; time the scan on a hostile input before it goes to the runner.
+3. **A survey's report is public too.** A finding is a folder, a count and the kind of marker; a field's name, a host,
+   a domain - never a value, never a key name until the folder is closed. A secret is compared by fingerprint.
+4. **The data proxy keeps an edge copy.** Two files a stranger had just read were still served by the proxy for a few
+   minutes after the bucket refused them. A "closed" proof asks both doors, and asks the proxy again later.
+5. **Close by rule, not by name.** A private document kept safe by its extension is one rename from public. The two
+   engine-only folders are refused to outsiders by a statement; the deploy gate still pins the public patterns.
+6. **A bucket policy is 20,480 bytes and this one is at 18,847.** Each closed folder costs about 70 bytes; the policy
+   as it was is kept before every change.
+7. **Reproducing a stored DCF: measure the tolerance against the value before debt.** A $0.38 DCF can be what is left
+   of $160 of enterprise value; rounding of the stored growth rate moves it by cents that are 5% of the remainder.
+8. **`git stash` while a generator reads the tree hands it yesterday's sources.** Regenerate after; do not pull with
+   an autostash while a background job is reading the checkout.

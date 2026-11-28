@@ -61,3 +61,25 @@ ops 7010, twice; second run 16:14 UTC, every check passed: the two chart buttons
 justhodl.ai, each opening its page in the chart's workspace; eva.html's section against the document (twelve largest,
 "Show all 110", eight columns each way, the second view); gf-value.html's rate and industry for all 494 companies
 against the document; a phone. Seven screenshots, looked at.
+
+## Later the same day: financial companies at the cost of equity (Khalid 10:20 CT: "I trust your call ... Do whats best")
+
+The call above was made the principled way rather than by the "mostly debt" shortcut: his own company list was
+asked (ops 7012). Its Primary Sector column calls nine industries Financials - banks (money center and regional),
+brokers, financial services, the four insurance industries, asset managers - 889 US-listed companies, with 40
+mortgage REITs and three diversified holding companies (Berkshire among them) in mixed industries. Those are the
+firms he values on their equity, at the cost of equity. Cable, power, oil and property companies keep the industry
+cost of capital asked for: their debt is financing.
+
+- justhodl-damodaran 1.2.0: the private map lists the financial companies by ticker (and each industry's sectors).
+- dam_industry 1.1.0: `is_financial(ticker)`. justhodl-gf-value 1.2.0: source `industry equity`.
+- Dry run ops 7015 (re-discounting the live document reproduces it for 494 of 494), then live (ops 7010, 17:08 UTC):
+  68 companies moved - Financial Svcs. 5.00% to 8.27% (22: Visa, Mastercard, PayPal, Coinbase, Fiserv, S&P Global,
+  CME, Nasdaq...), money-center banks 4.98% to 7.34% (5), brokers 6.08% to 9.17% (4), regional banks 4.98% to 5.73% (5),
+  life insurers 5.60% to 6.82% (5), property and casualty 5.78% to 6.11% (12), asset managers 6.13% to 6.89% (9),
+  insurance brokers 6.34% to 6.95% (4), reinsurance (1), Berkshire 7.30% to 7.88%. The other 371 companies with a DCF
+  keep their rate, value and rating.
+- Effect: undervalued 103 to 97, fair 86 to 87, modestly overvalued 67 to 70, significantly overvalued 211 to 213,
+  deep value 27 both ways; median margin of safety -20.9% to -21.9%. Twelve ratings changed.
+- eva.html keeps to the width of a phone (each table scrolls inside its own card); it was 244 px wider.
+- One-off runs (disclosed): the bank 17:07 UTC (nothing asked of his server), GF Value 17:08 UTC (no message).
