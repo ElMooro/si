@@ -156,19 +156,23 @@ def main():
                 mos = max(-95.0, min(95.0, round((gf - price) / gf * 100, 1)))
                 return dcf, gf, mos, G.rating(mos), n
 
-            near = lambda x, y: abs(x - y) <= max(0.011, 0.001 * abs(y))        # the document stores growth to two places of a percent
+            near = lambda x, y, scale=None: abs(x - y) <= max(0.011, 0.001 * abs(scale if scale is not None else y))        # the document stores growth to two places of a percent
+
+            def per_share_before_debt(meta):
+                """The size the rounding of growth acts on: a DCF of $0.38 a share can be what is left of $160 of enterprise value after its debt."""
+                return G.dcf_enterprise_value(meta["fcf_ttm"], meta["growth_used"] / 100.0, meta["wacc"]) / meta["shares"]
             G._INDUSTRIES["obj"] = NEW
             bad, out = 0, []
             for row in allr:
                 meta = row.get("dcf_meta") if isinstance(row.get("dcf_meta"), dict) else None
                 same = again(row, meta["wacc"] if meta else None)
-                if not (same and near(same[1], row["gf_value"]) and (row.get("dcf_fair_value") is None or (same[0] is not None and near(same[0], row["dcf_fair_value"]))) and same[3] == row["rating"]):
+                if not (same and near(same[1], row["gf_value"]) and (row.get("dcf_fair_value") is None or (same[0] is not None and near(same[0], row["dcf_fair_value"], per_share_before_debt(meta)))) and same[3] == row["rating"]):
                     bad += 1
                     if bad <= 4:
                         say("  not reproduced: %s document %s / %s / %s, here %s" % (row.get("ticker"), row.get("dcf_fair_value"), row.get("gf_value"), row.get("rating"), same))
                 rate, src_, industry = G.discount_rate(row["ticker"])
                 out.append((row, meta, rate, src_, industry, again(row, rate if meta else None)))
-            ck(bad == 0, "at the rate each company's row names, the arithmetic here reproduces the live document for %d of %d companies" % (len(allr) - bad, len(allr)))
+            ck(bad == 0, "at the rate each company's row names, the arithmetic here reproduces the live document for %d of %d companies (to a tenth of a percent of the value before debt, and the rating)" % (len(allr) - bad, len(allr)))
             with_dcf = [x for x in out if x[1]]
             moved = [x for x in with_dcf if abs(x[2] - x[1]["wacc"]) > 1e-9]
             kept = [x for x in with_dcf if abs(x[2] - x[1]["wacc"]) <= 1e-9]
