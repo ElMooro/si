@@ -25,10 +25,23 @@ def _run(path):
     return out.stdout
 
 
+# What the live bucket's policy lets anyone read (statement PublicReadMergedV1, as read by ops 7011 on 2026-11-28).
+# "*" runs across slashes: every key ending .json or .html is public wherever it is kept.
+PUBLIC_READ = ["*.html", "*.json", "_health/*", "ai-prediction.json", "analytics/*", "archive/*", "bot/*", "cot/*", "crypto-intel.json", "data/*", "divergence/*", "edgar-insiders/*",
+               "edge-data.json", "equity-critique/*", "equity-prewarm/*", "equity-research-history/*", "equity-research/*", "etf-flows/*", "flow-data.json", "health.html", "intel/*",
+               "intelligence-report.json", "investor-debate/*", "khalid/*", "learning/*", "macro/*", "morning-brief.json", "opportunities/*", "options-flow.json", "portfolio/*", "regime/*",
+               "repo-data.json", "reports/*", "risk/*", "screener/*", "secretary/*", "sentiment/*", "stock/*", "tools/*", "valuations.json"]
+
+
+def _served_to_anyone(key):
+    import fnmatch
+    return any(fnmatch.fnmatchcase(key, p) for p in PUBLIC_READ)
+
+
 def test_the_three_engine_suites_pass():
-    assert "21 tests passed" in _run(BANK / "tests/run_tests.py")
+    assert "22 tests passed" in _run(BANK / "tests/run_tests.py")
     assert "8 tests passed" in _run(EVA / "tests/run_tests.py")
-    assert "4 tests passed" in _run(GFV / "tests/run_tests.py")
+    assert "5 tests passed" in _run(GFV / "tests/run_tests.py")
 
 
 def test_the_bank_runs_once_a_day_and_starts_nothing():
@@ -104,10 +117,13 @@ def test_his_company_list_is_read_for_us_listings_only_and_kept_off_the_site():
     cfg = json.loads((BANK / "config.json").read_text())["env"]
     src = (BANK / "source/lambda_function.py").read_text()
     core = (BANK / "source/dam_core.py").read_text()
-    assert 'VERSION = "1.1.0"' in core
-    assert 'COMPANY_KEY = os.environ.get("COMPANY_KEY", "damodaran/derived/company-industry-us.json")' in src and cfg["COMPANY_KEY"] == "damodaran/derived/company-industry-us.json"
-    assert not cfg["COMPANY_KEY"].startswith("data/"), "which company he places where is his list: the engines read it, the site does not serve it"
-    assert 's3.put_object(Bucket=bucket, Key=COMPANY_KEY, Body=body, ContentType="application/json", CacheControl="no-store")' in src, "written by its own name, so the engine manifest knows who writes it"
+    assert 'VERSION = "1.1.1"' in core
+    assert 'COMPANY_KEY = os.environ.get("COMPANY_KEY", "damodaran/derived/company-industry-us.json.gz")' in src and cfg["COMPANY_KEY"] == "damodaran/derived/company-industry-us.json.gz"
+    assert not _served_to_anyone(cfg["COMPANY_KEY"]) and not _served_to_anyone(cfg["RAW_PREFIX"] + "indname.xls"), "which company he places where is his list: the engines read it, the bucket hands it to no one else"
+    assert _served_to_anyone("damodaran/derived/company-industry-us.json") and _served_to_anyone("private/x.json") and _served_to_anyone(cfg["PREMIUM_KEY"]), \
+        "a .json name is public whatever its prefix (ops 7010 found the map's first name answered from outside)"
+    assert 's3.put_object(Bucket=bucket, Key=COMPANY_KEY, Body=gzip.compress(body, mtime=0), ContentType="application/gzip", CacheControl="no-store")' in src, "written by its own name, so the engine manifest knows who writes it"
+    assert 'if group == "company" and COMPANY_KEY not in ((derived.get(group) or {}).get("documents") or {}):' in src, "a map never written where it is kept now is written on the next run"
     assert 'EXTRA = {"indname.xls": C.SITE + "pc/datasets/indname.xls"}' in src, "his company list is asked for by its own address on his site"
     assert 'US_EXCHANGES = ("NYSE", "NasdaqGS", "NasdaqGM", "NasdaqCM", "NYSEAM", "NYSEArca", "BATS")' in core, "a ticker alone is not a company: COP in Frankfurt and ALL in Sydney are other listings (ops 7008)"
     assert "set_aside_two_industries" in core and "on_other_exchanges" in core and "industries_not_in_the_table" in src

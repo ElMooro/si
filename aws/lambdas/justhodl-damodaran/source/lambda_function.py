@@ -27,6 +27,7 @@ derives and writes nothing; {"only": ["^wacc"]} narrows a run to the files whose
 rebuilds the documents from the bank.
 """
 from datetime import datetime, timezone
+import gzip
 import hashlib
 import json
 import os
@@ -45,7 +46,9 @@ OUT_PREFIX = os.environ.get("OUT_PREFIX", "data/warm/damodaran/")
 PREMIUM_KEY = os.environ.get("PREMIUM_KEY", "data/equity-risk-premium.json")
 COUNTRY_KEY = os.environ.get("COUNTRY_KEY", "data/country-risk-premiums.json")
 INDUSTRY_KEY = os.environ.get("INDUSTRY_KEY", "data/industry-benchmarks.json")
-COMPANY_KEY = os.environ.get("COMPANY_KEY", "damodaran/derived/company-industry-us.json")
+# The bucket hands any key ending .json or .html to whoever asks, whatever its prefix (its policy, read in ops
+# 7011). The company map is for the engines only, so it is kept gzipped under a name the policy does not serve.
+COMPANY_KEY = os.environ.get("COMPANY_KEY", "damodaran/derived/company-industry-us.json.gz")
 MANIFEST_KEY = OUT_PREFIX + "manifest.json"
 # His company list is not linked from the two pages a run reads; it is asked for by name.
 EXTRA = {"indname.xls": C.SITE + "pc/datasets/indname.xls"}
@@ -395,6 +398,8 @@ def run(s3, bucket, dry_run=False, force=False, get=fetch, now=None, sleep=time.
     for group, names, make in plan:
         sig = signature(names, files)
         need = force or (derived.get(group) or {}).get("signature") != sig
+        if group == "company" and COMPANY_KEY not in ((derived.get(group) or {}).get("documents") or {}):
+            need = True                       # the map has never been written where it is kept now
         if group == "premium" and len(names) < len(PREMIUM_FILES):
             trouble.append("the premium document waits: %s not in the bank" % ", ".join(n for n in PREMIUM_FILES if n not in have))
             continue
@@ -435,7 +440,7 @@ def run(s3, bucket, dry_run=False, force=False, get=fetch, now=None, sleep=time.
                 elif key == INDUSTRY_KEY:
                     s3.put_object(Bucket=bucket, Key=INDUSTRY_KEY, Body=body, **kw)
                 elif key == COMPANY_KEY:
-                    s3.put_object(Bucket=bucket, Key=COMPANY_KEY, Body=body, ContentType="application/json", CacheControl="no-store")
+                    s3.put_object(Bucket=bucket, Key=COMPANY_KEY, Body=gzip.compress(body, mtime=0), ContentType="application/gzip", CacheControl="no-store")
                 else:
                     s3.put_object(Bucket=bucket, Key="%stables/%s.json" % (OUT_PREFIX, doc["id"]), Body=body, **kw)
             shas[key] = h

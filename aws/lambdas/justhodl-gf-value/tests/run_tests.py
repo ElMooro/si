@@ -77,6 +77,27 @@ def test_the_run_says_which_rate_each_company_got():
     assert G.VERSION == "1.1.0"
 
 
+def test_the_reader_takes_the_map_gzipped_from_the_key_the_bucket_does_not_serve():
+    import gzip
+    import io
+    import json
+    G = boot()
+    assert G._ind.MAP_KEY == "damodaran/derived/company-industry-us.json.gz" and not G._ind.MAP_KEY.endswith((".json", ".html")) and not G._ind.MAP_KEY.startswith("data/")
+    held = {G._ind.BENCH_KEY: json.dumps(BENCH).encode(), G._ind.MAP_KEY: gzip.compress(json.dumps(COMPANIES).encode())}
+    asked = []
+
+    def get_object(Bucket, Key):
+        asked.append(Key)
+        return {"Body": io.BytesIO(held[Key])}
+    ind = G._ind.Industries.load(types.SimpleNamespace(get_object=get_object), "b")
+    assert asked == [G._ind.BENCH_KEY, G._ind.MAP_KEY] and ind.ok and ind.companies == 4 and ind.industry_of("MSFT") == "Software (System & Application)"
+    held[G._ind.MAP_KEY] = json.dumps(COMPANIES).encode()                 # not gzipped: read all the same
+    assert G._ind.Industries.load(types.SimpleNamespace(get_object=get_object), "b").companies == 4
+    del held[G._ind.MAP_KEY]                                              # not there: the engine falls back, and says so
+    gone = G._ind.Industries.load(types.SimpleNamespace(get_object=get_object), "b")
+    assert not gone.ok and gone.industry_of("MSFT") is None and gone.rows
+
+
 def test_a_run_asked_for_by_hand_sends_no_message_and_the_engines_own_run_does():
     G = boot()
     G.FMP_KEY = "x"

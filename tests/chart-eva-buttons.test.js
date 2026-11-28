@@ -249,6 +249,6 @@ test('the page says how the run discounted, and the method text names the rule',
 test('the two engines read his industries through the same code, and neither reads his site', () => {
   const a = read('aws/lambdas/justhodl-eva-spread/source/dam_industry.py'), b = read('aws/lambdas/justhodl-gf-value/source/dam_industry.py');
   assert.equal(a, b);
-  assert.ok(a.includes('BENCH_KEY = "data/industry-benchmarks.json"') && a.includes('MAP_KEY = "damodaran/derived/company-industry-us.json"'));
+  assert.ok(a.includes('BENCH_KEY = "data/industry-benchmarks.json"') && a.includes('MAP_KEY = "damodaran/derived/company-industry-us.json.gz"'));
   assert.ok(!/urllib|requests|http/.test(a), 'the warehouse only');
 });

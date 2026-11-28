@@ -12,7 +12,7 @@
     "PREMIUM_KEY": "data/equity-risk-premium.json",
     "COUNTRY_KEY": "data/country-risk-premiums.json",
     "INDUSTRY_KEY": "data/industry-benchmarks.json",
-    "COMPANY_KEY": "damodaran/derived/company-industry-us.json",
+    "COMPANY_KEY": "damodaran/derived/company-industry-us.json.gz",
     "SWEEP_DAYS": "7",
     "BUDGET_SECONDS": "420"
   },

@@ -1,7 +1,8 @@
 """A company's industry in Aswath Damodaran's terms, and that industry's figures, read from the warehouse.
 
 justhodl-damodaran keeps two documents an engine needs for this:
-  damodaran/derived/company-industry-us.json   the industry he places each US-listed company in, by ticker (off the site)
+  damodaran/derived/company-industry-us.json.gz   the industry he places each US-listed company in, by ticker. Gzipped,
+                                                  for the engines only: the bucket serves any key ending .json to the outside
   data/industry-benchmarks.json                one row an industry: beta, cost of capital, margins, multiples
 
 An engine loads them once a run and asks: which industry is this ticker in, and what is that industry's beta or cost
@@ -10,12 +11,13 @@ January): a yardstick for an industry, which is how they are used here - never a
 
 The same file sits in justhodl-eva-spread and justhodl-gf-value (a deploy test holds the two copies identical).
 """
+import gzip
 import json
 import re
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BENCH_KEY = "data/industry-benchmarks.json"
-MAP_KEY = "damodaran/derived/company-industry-us.json"
+MAP_KEY = "damodaran/derived/company-industry-us.json.gz"      # gzipped: a name the bucket does not serve to the outside
 MARKET = "Total Market"
 # Two share classes of one company that are not told apart by a trailing letter after a dash.
 ALIASES = {"GOOG": "GOOGL", "NWS": "NWSA", "FOX": "FOXA"}
@@ -53,7 +55,10 @@ class Industries:
         got = []
         for k in (BENCH_KEY, MAP_KEY):
             try:
-                got.append(json.loads(s3.get_object(Bucket=bucket, Key=k)["Body"].read()))
+                raw = s3.get_object(Bucket=bucket, Key=k)["Body"].read()
+                if raw[:2] == b"\x1f\x8b":
+                    raw = gzip.decompress(raw)
+                got.append(json.loads(raw))
             except Exception:  # noqa: BLE001 - a document not there yet: the engine falls back and says so
                 got.append(None)
         return cls(got[0], got[1])

@@ -5,8 +5,12 @@ Khalid, 2026-11-28: "1- yes add an eva button on the chart 2- your call just imp
 
   1. Guard   the three functions are this checkout's and configured as their config.json says.
   2. Bank    ONE run of justhodl-damodaran, by hand, narrowed to his company list - only while the company map is not
-             in the bucket. Then: the map read back, kept where the site does not serve it; the premium, country and
-             industry documents say what they said before, version aside.
+             in the bucket where it is kept. Then: the map read back; asked for from outside it is refused; the
+             premium, country and industry documents say what they said before, version aside.
+             (The first run of this op, 15:53 UTC, found the map answered from outside under its first name: the
+             bucket serves any key ending .json, whatever its prefix - ops 7011. The map is now kept gzipped under a
+             name the bucket does not serve, and the first name is overwritten here, once, with a note that holds
+             no map. Nothing is deleted.)
   3. EVA     ONE run of justhodl-eva-spread, by hand - only while its live document is not 1.3.0. Then the document:
              where every beta came from, the companies whose own was set aside, no cost of capital below zero.
   4. Value   ONE run of justhodl-gf-value, by hand, told to send no message - only while its live document is not
@@ -14,11 +18,12 @@ Khalid, 2026-11-28: "1- yes add an eva button on the chart 2- your call just imp
   5. Pages   on justhodl.ai in a real browser: the chart's EVA and Cost of capital buttons clicked, eva.html's betas
              section sorted both ways and opened whole, gf-value.html's rate and industry columns, a phone.
 
-Safe to run again: with the map banked and both documents on the new versions it invokes nothing.
+Safe to run again: with the map banked where it is kept and both documents on the new versions it invokes nothing.
 """
 from datetime import datetime, timezone
 from pathlib import Path
 import base64
+import gzip
 import importlib.util
 import io
 import json
@@ -35,7 +40,9 @@ NAME = "ops_7010_industry_rates_go_live_and_proof"
 REGION, LIVE = "us-east-1", "justhodl-dashboard-live"
 BANK, EVA, GFV = "justhodl-damodaran", "justhodl-eva-spread", "justhodl-gf-value"
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
-MAP_KEY, RAW_FILE, MANIFEST = "damodaran/derived/company-industry-us.json", "damodaran/raw/indname.xls", "data/warm/damodaran/manifest.json"
+MAP_KEY, RAW_FILE, MANIFEST = "damodaran/derived/company-industry-us.json.gz", "damodaran/raw/indname.xls", "data/warm/damodaran/manifest.json"
+FIRST_NAME = "damodaran/derived/company-industry-us.json"          # where the map was first written, and answered from outside
+PROXY = "https://justhodl-data-proxy.raafouis.workers.dev/"
 PREMIUM, COUNTRY, INDUSTRY, EVA_KEY, GFV_KEY = "data/equity-risk-premium.json", "data/country-risk-premiums.json", "data/industry-benchmarks.json", "data/eva-spread.json", "data/gf-value.json"
 _MASK = [(re.compile(r"(api_?key=)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
 BETA_COLS = ["ticker", "market_cap_usd", "own", "used", "from", "industry", "wacc_pct", "eva_spread_pct"]
@@ -71,6 +78,16 @@ def outside(url):
         return exc.code
     except Exception as exc:                  # noqa: BLE001
         return "no answer (%s)" % type(exc).__name__
+
+
+def outside_body(url):
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 jh-ops", "Cache-Control": "no-cache"}), timeout=30) as resp:
+            return resp.status, resp.read(4096)
+    except urllib.error.HTTPError as exc:
+        return exc.code, b""
+    except Exception as exc:                  # noqa: BLE001
+        return "no answer (%s)" % type(exc).__name__, b""
 
 
 def same_package(lam, fn, source, files):
@@ -323,27 +340,48 @@ def main():
         if have(MAP_KEY):
             say("the company map is in the bucket: the bank is not run again")
         else:
-            say("no company map yet: ONE run by hand, narrowed to his company list (disclosed to Khalid)")
+            say("no company map where it is kept: ONE run by hand, narrowed to his company list (disclosed to Khalid)")
             t0 = time.time()
             resp = lam.invoke(FunctionName=BANK, InvocationType="RequestResponse", Payload=json.dumps({"trigger": "ops_7010_company_list", "only": [r"^indname\.xls$"]}).encode())
             out = json.loads(resp["Payload"].read() or b"{}")
             say("answered in %.0f s: %s" % (time.time() - t0, json.dumps({k: out.get(k) for k in ("ok", "version", "seconds", "listed", "asked", "changed", "banked_bytes", "in_bank", "groups", "wrote", "peak_memory_mb", "companies", "trouble")})))
-            ck(not resp.get("FunctionError") and out.get("ok") is True and out.get("changed") == ["indname.xls"], "the run finished without an error and banked his one file")
-        M = doc_of(MAP_KEY)
+            ck(not resp.get("FunctionError") and out.get("ok") is True and (out.get("groups") or {}).get("company") == "derived" and not out.get("trouble"), "the run finished without an error and derived the map")
+        M = json.loads(gzip.decompress(s3.get_object(Bucket=LIVE, Key=MAP_KEY)["Body"].read()))
         raw = have(RAW_FILE)
         say("the map: version %s, generated %s, file %s, sheet %r | %s companies in %s industries | other exchanges, not read: %s | set aside: %s | industries not in the table: %s" % (
             M.get("version"), M.get("generated_at"), json.dumps(M.get("file")), M.get("sheet"), M.get("n"), M.get("industries"), M.get("on_other_exchanges"), M.get("set_aside_two_industries"), M.get("industries_not_in_the_table")))
-        ck(M.get("version") == "1.1.0" and (M.get("n") or 0) >= 4000 and len(M.get("map") or {}) == M.get("n") and M.get("industries_not_in_the_table") == [] and "Aswath Damodaran" in (M.get("source") or ""),
+        ck(M.get("version") == "1.1.1" and (M.get("n") or 0) >= 4000 and len(M.get("map") or {}) == M.get("n") and M.get("industries_not_in_the_table") == [] and "Aswath Damodaran" in (M.get("source") or ""),
            "the map places %s US-listed companies in %s industries, each a row of the banked table, and names him" % (M.get("n"), M.get("industries")))
         ck(raw is not None and raw["ContentLength"] == (M.get("file") or {}).get("bytes"), "his file is kept whole beside the others (%s bytes)" % (raw or {}).get("ContentLength"))
-        codes = {u: outside(u) for u in (BASE + "/" + MAP_KEY, BASE + "/data/" + MAP_KEY, "https://justhodl-dashboard-live.s3.amazonaws.com/" + MAP_KEY, BASE + "/" + RAW_FILE,
-                                         "https://justhodl-data-proxy.raafouis.workers.dev/" + MAP_KEY, "https://justhodl-data-proxy.raafouis.workers.dev/data/" + MAP_KEY)}
+        codes = {u: outside(u) for u in (BASE + "/" + MAP_KEY, BASE + "/data/" + MAP_KEY, "https://%s.s3.amazonaws.com/%s" % (LIVE, MAP_KEY), PROXY + MAP_KEY, PROXY + "data/" + MAP_KEY,
+                                         BASE + "/" + RAW_FILE, "https://%s.s3.amazonaws.com/%s" % (LIVE, RAW_FILE), PROXY + RAW_FILE)}
         say("asked from outside: %s" % json.dumps(codes))
-        ck(all(v in (400, 401, 403, 404, 405) for v in codes.values()), "a stranger asking for the map or his file is refused by the site, the bucket and the data proxy")
+        ck(all(v in (400, 401, 403, 404, 405) for v in codes.values()), "a stranger asking for the map or his file is refused by the site, by the bucket and by the data proxy")
+        old = have(FIRST_NAME)
+        if old is not None and old["ContentLength"] > 2000:
+            say("the map's first name still holds a map (%s bytes) the bucket serves: overwritten once with a note that holds none (disclosed to Khalid; nothing is deleted)" % old["ContentLength"])
+            s3.put_object(Bucket=LIVE, Key=FIRST_NAME, ContentType="application/json", CacheControl="no-store", Body=json.dumps({
+                "moved": True, "note": "This document is kept for the engines only and is not published.", "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}).encode())
+        elif old is None:
+            say("the map's first name holds nothing")
+        else:
+            say("the map's first name holds the note (%s bytes)" % old["ContentLength"])
+        seen = {u: outside_body(u) for u in ("https://%s.s3.amazonaws.com/%s" % (LIVE, FIRST_NAME), PROXY + FIRST_NAME)}
+        say("the first name, asked from outside: %s" % json.dumps({u: [st, body.decode("utf-8", "replace")[:160]] for u, (st, body) in seen.items()}))
+        ck(all(st in (403, 404) or (len(body) < 400 and b'"map"' not in body and b"AAPL" not in body) for st, body in seen.values()), "under its first name a stranger now gets a note and no map")
+        try:
+            say("bucket versioning: %s (an earlier version of a key is not readable from outside: the public statement allows s3:GetObject only)" % (s3.get_bucket_versioning(Bucket=LIVE).get("Status") or "off"))
+        except Exception as e:                # noqa: BLE001
+            say("bucket versioning could not be read (%s)" % type(e).__name__)
+        sys.path.insert(0, str(ROOT / "aws/lambdas" / EVA / "source"))
+        import dam_industry
+        IND = dam_industry.Industries.load(s3, LIVE)
+        ck(IND.ok and IND.companies == M.get("n") and IND.industry_of("AAPL") == (M.get("map") or {}).get("AAPL") and dam_industry.MAP_KEY == MAP_KEY,
+           "the reader both engines carry (deployed as in this checkout) reads the map from where it is kept: %s companies, AAPL in %s" % (IND.companies, IND.industry_of("AAPL")))
         for key in (PREMIUM, COUNTRY, INDUSTRY):
             now_ = doc_of(key)
             diff = sorted(k for k in set(before[key]) | set(now_) if k not in ("generated_at", "version") and before[key].get(k) != now_.get(k))
-            ck(not diff and now_.get("version") in ("1.0.0", "1.1.0"), "%s says what it said before, version aside (now %s)%s" % (key, now_.get("version"), (" - differs in %s" % diff[:6]) if diff else ""))
+            ck(not diff and now_.get("version") in ("1.0.0", "1.1.0", "1.1.1"), "%s says what it said before, version aside (now %s)%s" % (key, now_.get("version"), (" - differs in %s" % diff[:6]) if diff else ""))
         last = (doc_of(MANIFEST).get("runs") or [{}])[-1]
         say("the bank's last run: %s" % json.dumps({k: last.get(k) for k in ("at", "seconds", "asked", "changed", "unchanged", "banked_bytes", "wrote", "groups", "peak_memory_mb", "trouble")}))
         mp = M.get("map") or {}

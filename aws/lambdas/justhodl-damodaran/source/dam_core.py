@@ -22,7 +22,7 @@ import re
 import zipfile
 import xml.etree.ElementTree as ET
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 SOURCE = "Aswath Damodaran, Damodaran Online (NYU Stern)"
 SITE = "https://pages.stern.nyu.edu/~adamodar/"
 ATTRIBUTION = "Data: Aswath Damodaran, Damodaran Online, Stern School of Business at New York University (pages.stern.nyu.edu/~adamodar)."

@@ -7,6 +7,7 @@ preamble, a table by year with a summary below it, and returns by year under gro
 Run: python3 aws/lambdas/justhodl-damodaran/tests/run_tests.py
 """
 from datetime import datetime, timezone
+import gzip
 import io
 import json
 import os
@@ -337,10 +338,12 @@ def test_a_first_run_banks_reads_and_publishes():
     t = json.loads(s3.objects["data/warm/damodaran/tables/wacc-us.json"])
     assert t["region"] == "US" and t["n"] == 7 and t["file"]["file"] == "wacc.xls" and t["attribution"] and t["caution"].startswith("Industry averages are computed once a year")
     man = json.loads(s3.objects["data/warm/damodaran/manifest.json"])
-    c = json.loads(s3.objects["damodaran/derived/company-industry-us.json"])
+    c = json.loads(gzip.decompress(s3.objects["damodaran/derived/company-industry-us.json.gz"]))
     assert c["map"] == {"ADSX": "Advertising", "CHPX": "Semiconductor", "MUH-A": "Software (System & Application)", "ODDX": "An industry the table lacks"}, c["map"]
     assert c["set_aside_two_industries"] == ["TWX"] and c["on_other_exchanges"] == 2 and c["industries_not_in_the_table"] == ["An industry the table lacks"] and c["sheet"] == "By industry"
     assert not [k for k in s3.objects if k.startswith("data/") and "company" in k], "the company list is his company-level file: its map is kept off the site"
+    assert not [k for k in s3.objects if not k.startswith("data/") and k.endswith((".json", ".html"))], "outside data/ nothing ends .json or .html: the bucket serves those names to anyone"
+    assert "damodaran/derived/company-industry-us.json" not in s3.objects
     assert len(man["files"]) == 11 and man["sweep"] == {"at": NOW.isoformat(timespec="seconds"), "full_update": "January 9, 2026"} and len(man["runs"]) == 1 and man["files"]["wacc.xls"]["sha256"]
 
 
@@ -356,6 +359,23 @@ def test_a_day_with_nothing_new_writes_only_the_run_log():
     assert summary["unchanged"] == 6 and summary["changed"] == [] and summary["sweep"] is None and summary["groups"] == {"premium": "unchanged", "country": "unchanged", "industry": "unchanged", "company": "unchanged"}
     assert s3.puts == ["data/warm/damodaran/manifest.json"] and docs == {}, "no document is rewritten for nothing"
     assert len(json.loads(s3.objects["data/warm/damodaran/manifest.json"])["runs"]) == 2
+
+
+def test_a_map_never_written_where_it_is_kept_now_is_written_on_the_next_run():
+    site, s3 = Site(), Bucket()
+    go(site, s3)
+    man = json.loads(s3.objects["data/warm/damodaran/manifest.json"])
+    kept = man["derived"]["company"]["documents"].pop("damodaran/derived/company-industry-us.json.gz")
+    man["derived"]["company"]["documents"]["damodaran/derived/company-industry-us.json"] = kept          # as a bank that wrote it under its first name
+    s3.objects["data/warm/damodaran/manifest.json"] = json.dumps(man).encode()
+    del s3.objects["damodaran/derived/company-industry-us.json.gz"]
+    s3.puts.clear()
+    site.asked.clear()
+    summary, docs = go(site, s3, now=datetime(2026, 11, 29, 23, 17, tzinfo=timezone.utc))
+    assert summary["groups"] == {"premium": "unchanged", "country": "unchanged", "industry": "unchanged", "company": "derived"} and summary["changed"] == []
+    assert "indname.xls" not in [a[0] for a in site.asked], "his server is not asked again: the map is read from the file the bank holds"
+    assert sorted(s3.puts) == ["damodaran/derived/company-industry-us.json.gz", "data/warm/damodaran/manifest.json"]
+    assert json.loads(gzip.decompress(s3.objects["damodaran/derived/company-industry-us.json.gz"]))["n"] == 4
 
 
 def test_a_new_month_keeps_the_file_it_replaces():
@@ -389,7 +409,7 @@ def test_a_file_resaved_with_the_same_content_changes_nothing():
 def test_a_dry_run_writes_nothing_and_still_derives():
     site, s3 = Site(), Bucket()
     summary, docs = go(site, s3, dry_run=True)
-    assert s3.objects == {} and s3.puts == [] and summary["dry_run"] and summary["ok"] and len(summary["changed"]) == 11 and docs["damodaran/derived/company-industry-us.json"]["n"] == 4
+    assert s3.objects == {} and s3.puts == [] and summary["dry_run"] and summary["ok"] and len(summary["changed"]) == 11 and docs["damodaran/derived/company-industry-us.json.gz"]["n"] == 4
     assert docs["data/equity-risk-premium.json"]["us"]["premium_pct"] == 4.41 and len([k for k in docs if "/tables/" in k]) == 3
 
 

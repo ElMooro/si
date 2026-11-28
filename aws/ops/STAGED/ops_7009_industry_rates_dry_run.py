@@ -119,7 +119,7 @@ def main():
         for key in (D.PREMIUM_KEY, D.COUNTRY_KEY, D.INDUSTRY_KEY):
             was, now_ = get(key), json.loads(json.dumps(docs.get(key) or {}))
             diff = sorted(k for k in set(was) | set(now_) if k not in ("generated_at", "version") and was.get(k) != now_.get(k))
-            ck(not diff and was.get("version") == "1.0.0" and now_.get("version") == "1.1.0", "%s: derived again it says what the live document says, version aside%s" % (key, (" - differs in %s" % diff[:6]) if diff else ""))
+            ck(not diff and now_.get("version") == D.VERSION, "%s: derived again it says what the live document says, version aside%s" % (key, (" - differs in %s" % diff[:6]) if diff else ""))
         tabs = {k: v for k, v in docs.items() if "/tables/" in k}
         tdiff = []
         for k in sorted(tabs)[::12]:
@@ -133,7 +133,7 @@ def main():
         say("companies placed: %s in %s industries | on other exchanges, not read: %s | set aside (one ticker, two industries): %s %s" % (
             M.get("n"), M.get("industries"), M.get("on_other_exchanges"), len(M.get("set_aside_two_industries") or []), (M.get("set_aside_two_industries") or [])[:12]))
         say("industries his list uses that the banked US table does not have: %s" % M.get("industries_not_in_the_table"))
-        ck(not D.COMPANY_KEY.startswith("data/") and D.COMPANY_KEY.startswith("damodaran/derived/"), "the map's key is outside what the site serves: %s" % D.COMPANY_KEY)
+        ck(not D.COMPANY_KEY.startswith("data/") and not D.COMPANY_KEY.endswith((".json", ".html")), "the map's key is not one the bucket hands to a stranger (not under data/, not ending .json: ops 7011): %s" % D.COMPANY_KEY)
         ck((M.get("n") or 0) >= 4000 and (M.get("industries") or 0) >= 85, "the list places %s US-listed companies in %s industries" % (M.get("n"), M.get("industries")))
         ck(M.get("industries_not_in_the_table") == [], "every industry it uses is a row of the banked cost of capital table")
         ck((M.get("on_other_exchanges") or 0) > 30000, "the %s rows of other exchanges were not read as US companies" % M.get("on_other_exchanges"))
