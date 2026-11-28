@@ -23,7 +23,7 @@ Khalid, 2026-11-28 09:53 ET: "1- yes add an eva button on the chart 2- your call
 | eva.html | - | a row and a section "Betas taken from the industry" (whole list, sortable both ways, two views) |
 | gf-value.html | 9 columns | 11: DCF rate and Industry; the run's rates said above the tabs; the table scrolls in its own box on a phone |
 
-## Figures (ops 7009 dry run, equal to the live documents of ops 7010)
+## Figures (EVA: the dry run of ops 7009, equal to the live document; GF Value: the live run of 15:54 UTC, ops 7010)
 
 EVA, 1,500 US companies of $2B or more: 110 betas set aside (85 from his industry table, 25 from sector peers).
 Cost of capital ran from -20.08% to 33.79% (five negative, 39 below the risk-free rate); now 4.01% to 17.49% (none
@@ -31,8 +31,9 @@ negative, six below). Median 8.22% to 8.33%. Above their cost of capital: 685 to
 On the page's 48 companies one beta changed (XOM 0.175 to 0.299, cost of capital 5.59% to 6.12%); 36 creators both ways.
 
 GF Value, 494 S&P 500 companies, 439 with a DCF: 432 at their industry's rate, 7 at the whole market's, none at 9%.
-Rates 4.98% to 10.66%, median 7.27%; 377 below the old 9%, 58 above. The DCF per share is a median 1.16 times what
-it was; the composite a median 1.05 times (held by the five-year price range for 114 companies). Ratings: deep value
+Rates 4.98% to 10.66%, median 7.27%. In the dry run, on the document of the day before (435 with a DCF): 377 below
+the old 9% and 58 above; the DCF per share a median 1.16 times what it was; the composite a median 1.05 times (held
+by the five-year price range, or without a DCF, for 114 companies); 70 ratings changed, 69 to a cheaper band. Ratings: deep value
 21 to 27, undervalued 86 to 103, fair 88 to 86, modestly overvalued 68 to 67, significantly overvalued 231 to 211.
 Median margin of safety -26.6% to -20.9%; the market verdict stays SIGNIFICANTLY OVERVALUED (the line is -20%).
 
