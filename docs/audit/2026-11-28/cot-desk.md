@@ -85,3 +85,79 @@ The report for 2026-11-24 was held back by the Thanksgiving week; the page says 
 - Futures prices are the nearest contract as banked, not adjusted for the roll: crude oil's "what followed" carries
   April 2020.
 - The chart reaches the desk through its workspace list (`cot`), not through a button on the bar.
+
+## Second pass, 2026-11-28 / 29: five things found and left to judgement
+
+Khalid, 2026-11-28 18:28 ET, of the list of things found and not changed: "do you best judgement for these".
+
+### 1. The engines that asked the CFTC themselves (ops 7024 audit, 7025 dry run, 7026 go-live)
+
+What the audit found, engine by engine:
+
+- `cftc-futures-positioning-agent` asked the CFTC up to three times a contract on every call to its public address
+  (42 to 69 s a call, 7 to 30 calls a day), and its daily rule (06:48 UTC) sent no path, so the agent answered with
+  its list of endpoints and the cache `data/cftc-all-cache.json` was only ever rebuilt when a caller happened by.
+- `justhodl-cot-tracker` read a vendor's copy of the CFTC's legacy report, Fridays only. The copy was the CFTC's own,
+  figure for figure, in 60 of 61 contracts; the 61st (RBOB gasoline, week of 2026-06-23) carried a wrong row in the
+  vendor's copy - the CFTC's own row today is the bank's.
+- `justhodl-cot-feed` asked the CFTC once per market and data set (75 to 160 s a run), futures-only and
+  futures-and-options combined; 57 of its 259 series belong to a market that stopped reporting in June 2023.
+- `justhodl-crypto-cot` asked the CFTC for 160 weeks of two contracts every day at 21:00 UTC.
+- `justhodl-cftc-deep-view` reads the agent's cache. It has never had the twelve weeks its z-scores need (the cache
+  holds eight), so it publishes levels only. LEFT AS IT IS: arming it would start feeding extremes to
+  `justhodl-signal-portfolio`; that is his decision.
+
+What was built:
+
+- The bank 2.1.0 also holds the three combined reports (157 year files, 204.5 MB gzipped, 1,051,003 rows, every
+  year equal to the CFTC's own count) and `data/warm/cftc/history/markets.json`: every market each report has
+  carried, with its first and last report date.
+- `aws/shared/cftc_bank_read.py`: `Bank.recent(report, codes, since / after / limit)` and `Bank.latest(report,
+  codes)` give the CFTC's rows as its API did (the CFTC's column names, text values, a blank left out, newest first).
+- The agent, the tracker, the feed and the crypto engine read the bank. None asks the CFTC or a vendor for
+  positions. Documents keep their shape; each says where it was read from. A bank that cannot be read leaves the
+  last document standing.
+- Dry run (ops 7025, 0 failed of 22): the agent's 29 contracts equal its live cache; the deep view on that cache
+  equals its live document; the tracker 60 of 61 (the 61st settled by the CFTC's own row); the feed 259 of 259
+  series in 1.4 s; Bitcoin and Ether equal.
+- Schedules, daily, after the bank's 21:40 UTC: agent 21:57, crypto 21:59, feed 22:04, tracker 22:06, desk 22:10
+  (as before), deep view 22:12.
+
+### 2. A rank that stands until the next report is due
+
+`cot_calendar.py`: a report is due the Friday of its week; a federal holiday from the positions day to that Friday
+moves it one business day each; a Tuesday holiday makes the positions Monday's. A report is the current one until
+the next is due - ten days in an ordinary week (the limit the first publication always used), up to fourteen in a
+holiday week. Each row of the first publication carries `next_report_due`; `cot-extremes.js` (Previous view) reads
+it; desk.html and desk-v2.html follow the status. The alert router's own ten-day rule is untouched: a new report is
+three to six days old when first read. The engine's cluster alert is only ever sent for a report within ten days of
+its positions date, so a rank that stands through a holiday week never sends a late alert.
+
+### 3. A price for every leader
+
+The S&P MidCap 400 and the Nikkei 225 are priced by their own index (the MidCap has dollar figures for the first
+time). Seven markets the warehouse has no price of are drawn by a named stand-in - MSCI EAFE and Emerging Markets
+by the funds that track them, the Ultra 10-year and Ultra bond by the 10-year and 30-year futures, three-month SOFR
+by the 2-year note future, one-month SOFR by 30-day fed funds, Chicago wheat by Kansas City wheat. A stand-in is
+named on the sheet, drawn and counted under its own name, and never used for a dollar figure (a test holds this).
+
+### 4. The roll
+
+Not fixed, because it cannot be from what is banked: the warehouse holds the nearest contract only, and adjusting
+for the roll needs each contract month's price. What changed: every futures price says it is the nearest contract,
+unadjusted, and what that means; a "what followed" window that holds a one-day move of more than 25% in a futures
+price is counted and marked (11 leader studies, crude oil's among them). A cash index, a currency or a coin has no
+roll and carries no marks.
+
+### 5. A button on the chart
+
+`COT extremes`, right after Risk Map. The workspace entry `cot` is as it was; 13F and Leaders stay neighbours.
+Ledger layer `peelCotButton*` (taken off first inside each `peelEvaButtons*`); `tests/chart-cot-button.test.js`.
+
+### Proof
+
+- ops 7026 (go-live, 0 failed): one-off runs of the bank (01:22 UTC, 252 s, 596 MB) and the desk engine (01:26 UTC,
+  37 s, quiet). The agent's cache had already been rebuilt from the bank by a caller at 01:11 UTC. The tracker, the
+  feed, the crypto engine and the deep view were not run by hand.
+- ops 7027 (live site, real browser, 24 checks, 0 failed, 01:33 UTC); ops 7022 run again (42 checks, 0 failed).
+- ops 7028 reads the readers' own runs (read-only, re-runnable).

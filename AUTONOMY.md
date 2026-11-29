@@ -825,3 +825,23 @@ elsewhere just moves the lie one field over.
     Chrome; a canvas `measureText` in the block's own computed font fits them in any font (0 of 378). The first
     proof looked at the map with 62 markets; the 378-market state had two loose section badges and the long names -
     a block the site's numbering should leave alone carries `data-jh-chrome="1"` itself.
+14. **The deploy's schedule guard wants a config to say what is live.** `config.json` `schedule` (a classic rule)
+    must name the rule's expression as it stands at deploy time, or the function is not deployed
+    (`classic_cadence_or_identity_differs`). A retime is two commits: deploy with the live time, retime through
+    `cadence_apply`, then declare the new time. A function whose trigger is a Scheduler schedule declares
+    `{"scheduler_name": ..., "cron": ...}` - a preserve-only reference the guard does not compare.
+15. **A trigger a pipeline-order plan moved is changed through `config/pipeline-order-amendments.json`.** Changing
+    it in the schedule declaration alone fails `pipeline_order.py --check` in the deploy's own tests - run the whole
+    deployment suite after touching `config/schedule-manifest.json`, not before.
+16. **Pick the minute.** 22:00 UTC already carried nine triggers. Count the declared triggers on a minute before
+    putting one there; the planner's rule is at most four.
+17. **Compare like with like when the warehouse moves under you.** The price bank ran between the live document and
+    the dry run: 29 last closes differed and "no other row moved" failed. Compare positions apart from prices, and
+    prices only where the banked close is the same.
+18. **A vendor's copy can carry a wrong row.** 60 of 61 contracts equal is not a reason to keep the vendor: ask the
+    source for the row that differs (the CFTC's own was the bank's).
+19. **In a real browser the chart's bar hides.** Move the pointer to the top edge and wait for `#jh-ah-top.show`
+    before clicking a bar button; wait inside the workspace's frame (`frame_locator`) rather than looking the frame
+    up by its address the moment the overlay opens.
+20. **An old proof counts what a new feature changes.** ops 7010 pinned 46 desk buttons; re-running it after the
+    COT button failed that one check. A count in a re-runnable op is a thing to update with the feature.
