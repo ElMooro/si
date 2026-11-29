@@ -13,7 +13,7 @@
   "environment": {},
   "schedule": {
     "rule_name": "justhodl-cot-tracker-weekly",
-    "cron": "cron(1 22 ? * FRI *)",
+    "cron": "cron(6 22 * * ? *)",
     "description": "Daily at 22:06 UTC, after the CFTC bank's own run (21:40 UTC), so a report is read the evening it is published - a Friday, or the Monday after a holiday"
   }
 }
