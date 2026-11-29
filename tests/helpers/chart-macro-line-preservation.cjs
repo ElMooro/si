@@ -742,11 +742,36 @@ function peelChartTabsHtml(raw,file){
  assert.equal(hash(raw),BEFORE,'chart.html');
  return raw;
 }
+// 2026-11-28, later the same day: the button's name (Khalid: "do you have an icon in chart.html for cot? if not add it and name it COT").
+// It was there, labelled "COT extremes"; the label and the first word of its tooltip become COT - same button, same place, same click -
+// and its cache-bust on chart.html's two script addresses moves on so the bar is re-fetched. Peeled before every older peel: the COT
+// button peel takes this layer off first.
+function peelCotNameEngine(raw,file){
+ const AFTER="8244790a9f1d08634e6ff2793899fa0d22b9cf0bf20910dfde8e6dcec7ae07a2";
+ const BEFORE="924e652a8c1e7c112b58b823f7c6a9a24b4f1ad110f27bf1f99f04611310fdb0";
+ const NOW="id=btn-cot title='COT \u00b7 Commitments of Traders: who is positioned how in every futures market, against their own history'><span class=g>COT</span><span class=l>COT</span></button>";
+ const WAS="id=btn-cot title='COT extremes \u00b7 who is positioned how in every futures market, against their own history'><span class=g>COT</span><span class=l>COT extremes</span></button>";
+ if(file!=='jh-chart-engine.js'||hash(raw)!==AFTER)return raw;
+ assert.equal(raw.split(NOW).length,2,'jh-chart-engine.js COT button name');
+ raw=raw.replace(NOW,WAS);
+ assert.equal(hash(raw),BEFORE,'jh-chart-engine.js');
+ return raw;
+}
+function peelCotNameHtml(raw,file){
+ const AFTER="0ac4431f41e4c989cf5a1781f1fd00d80ed9221e700007a4ec0a09536f951bba";
+ const BEFORE="fcec528ec50b475cb8038e1c1758255db8b2e1f04122d581b8495f8e1bf428e8";
+ const PAIRS=[["&eva=20261128&cot=20261128b&marks=20261119", "&eva=20261128&cot=20261128&marks=20261119"], ["&eva=20261128&cot=20261128b&us10y=20261021c", "&eva=20261128&cot=20261128&us10y=20261021c"]];
+ if(file!=='chart.html'||hash(raw)!==AFTER)return raw;
+ for(const [from,to] of PAIRS){assert.equal(raw.split(from).length,2,'chart.html COT name cache-bust');raw=raw.replace(from,to);}
+ assert.equal(hash(raw),BEFORE,'chart.html');
+ return raw;
+}
 // 2026-11-28: the COT extremes button (Khalid, of the chart reaching the COT desk only through its workspace list: "do you best judgement"):
 // one button + click right after Risk Map on the chart's bar - the workspace entry `cot` was already there and is untouched - and one
 // cache-bust beside EVA's in each of chart.html's two script addresses. Peeled before every older peel: each EVA peel takes this
 // layer off first, so every place that already peels down from EVA or Held by funds keeps working unchanged.
 function peelCotButtonEngine(raw,file){
+ raw=peelCotNameEngine(raw,file);
  const AFTER="924e652a8c1e7c112b58b823f7c6a9a24b4f1ad110f27bf1f99f04611310fdb0";
  const BEFORE="d4637315294a8eee36401cd06b07b0927f824847e1a58c927bb49246accb08b5";
  const BTN="      \"<button class='wsico wsdesk' id=btn-cot title='COT extremes · who is positioned how in every futures market, against their own history'><span class=g>COT</span><span class=l>COT extremes</span></button>\"+\n";
@@ -759,6 +784,7 @@ function peelCotButtonEngine(raw,file){
  return raw;
 }
 function peelCotButtonHtml(raw,file){
+ raw=peelCotNameHtml(raw,file);
  const AFTER="fcec528ec50b475cb8038e1c1758255db8b2e1f04122d581b8495f8e1bf428e8";
  const BEFORE="777715e187b253e9df556f4296d9513827f817626a844cc374a94cba6c8a454c";
  const PAIRS=[["&hbf=20261127&eva=20261128&cot=20261128&marks=20261119", "&hbf=20261127&eva=20261128&marks=20261119"], ["&hbf=20261127&eva=20261128&cot=20261128&us10y=20261021c", "&hbf=20261127&eva=20261128&us10y=20261021c"]];
@@ -850,4 +876,4 @@ function normalize(raw,file){raw=peelHeldByFundsEngine(raw,file);raw=peelHeldByF
 const adaptations=require('../fixtures/chart-macro-line/test-adaptations.json');
 function normalizeLegacyTest(raw,file){const row=adaptations[file];if(!row||hash(raw)!==row.after_sha256)return raw;
  const old=fs.readFileSync(path.join(R,row.before_path),'utf8');assert.equal(hash(old),row.before_sha256,file);return old;}
-module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
+module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};

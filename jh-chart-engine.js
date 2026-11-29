@@ -5436,7 +5436,7 @@ else if(o.id==="rvol"){
       "<button class='wsico wsdesk' id=btn-mflow title='Money flow · where money is flowing in and out: every ETF by asset class, sector, country and fund'><span class=g>⇅</span><span class=l>Flow</span></button>"+
       "<button class='wsico wsdesk' id=btn-heat title='Universe Heatmap'><span class=g>▦</span><span class=l>Heat</span></button>"+
       "<button class='wsico wsdesk' id=btn-rmap title='Risk Map · what is booming and what is getting destroyed, across every asset class'><span class=g>🗺</span><span class=l>Risk Map</span></button>"+
-      "<button class='wsico wsdesk' id=btn-cot title='COT extremes · who is positioned how in every futures market, against their own history'><span class=g>COT</span><span class=l>COT extremes</span></button>"+
+      "<button class='wsico wsdesk' id=btn-cot title='COT · Commitments of Traders: who is positioned how in every futures market, against their own history'><span class=g>COT</span><span class=l>COT</span></button>"+
       "<button class='wsico wsdesk' id=btn-auc title='Treasury Auctions'><span class=g>Auc</span><span class=l>Auction</span></button>"+
       "<button class='wsico wsdesk' id=btn-corm title='Correlation Matrix'><span class=g>▣</span><span class=l>Corr</span></button>"+
       "<button class='wsico wsdesk' id=btn-etf title='ETF Desk'><span class=g>Ⓔ</span><span class=l>ETF</span></button>"+

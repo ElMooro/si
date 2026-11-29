@@ -2,6 +2,8 @@
 // Khalid, 2026-11-28, of the chart reaching the COT desk only through its workspace list, no button on the bar:
 // "do you best judgement". One button, right after Risk Map (the other all-asset read); nothing renamed, moved or
 // removed - 13F and Leaders stay neighbours as he asked on 2026-11-04, and the workspace entry `cot` is as it was.
+// The same evening: "do you have an icon in chart.html for cot? if not add it and name it COT". It was there, labelled
+// "COT extremes"; its name on the bar is now COT - same button, same place, same click.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -15,7 +17,7 @@ const ENGINE = read('jh-chart-engine.js'), RAIL = read('jh-chart-tvrail.js'), HT
 const ledger = require('./helpers/chart-macro-line-preservation.cjs');
 const idsOf = (src) => [...src.matchAll(/<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g)].map((m) => m[1]);
 
-test('the chart bar has a COT extremes button right after Risk Map, once, and every other button is where it was', () => {
+test('the chart bar has a COT button right after Risk Map, once, and every other button is where it was', () => {
   const ids = idsOf(ENGINE);
   assert.equal(new Set(ids).size, ids.length);
   assert.equal(ids.length, 47);
@@ -24,8 +26,9 @@ test('the chart bar has a COT extremes button right after Risk Map, once, and ev
   const m = /<button class='wsico wsdesk' id=btn-cot title='([^']+)'><span class=g>([^<]+)<\/span><span class=l>([^<]+)<\/span><\/button>/.exec(ENGINE);
   assert.ok(m);
   assert.equal(m[2], 'COT');
-  assert.equal(m[3], 'COT extremes');                                   // his name for the desk
-  assert.ok(m[1].startsWith('COT extremes · '), 'the name first, what it shows beside it');
+  assert.equal(m[3], 'COT');                                            // "name it COT"
+  assert.ok(m[1].startsWith('COT · Commitments of Traders: '), 'the name first, what it stands for and shows beside it');
+  assert.ok(!/COT extremes/.test(m[0]), 'the bar no longer calls it by the longer name');
   assert.equal(ENGINE.split('id=btn-cot ').length, 2);
   const before = idsOf(ledger.peelCotButtonEngine(ENGINE, 'jh-chart-engine.js'));
   assert.equal(before.length, 46);
@@ -40,9 +43,24 @@ test('the button opens the COT desk in the chart\'s workspace through the entry 
   assert.equal(RAIL.split('      cot: ["COT extremes", "/cot-extremes.html"],\n').length, 2, 'the workspace entry, untouched');
   assert.ok(fs.existsSync(path.join(R, 'cot-extremes.html')) && read('cot-extremes.html').includes('id="cot-desk"'));
   for (const file of ['jh-chart-tvrail.js', 'jh-chart-engine.js']) {
-    const tag = new RegExp('<script src="/' + file.replace(/[.]/g, '\\.') + '\\?[^"]*&eva=20261128&cot=20261128&[^"]*&ldr=20261105"></script>');
+    const tag = new RegExp('<script src="/' + file.replace(/[.]/g, '\\.') + '\\?[^"]*&eva=20261128&cot=20261128b&[^"]*&ldr=20261105"></script>');
     assert.match(HTML, tag, file + ' is re-fetched, and &ldr stays last');
   }
+});
+
+test('the name is its own layer, taken off first: under it the button as it first went live, byte for byte', () => {
+  const e1 = ledger.peelCotNameEngine(ENGINE, 'jh-chart-engine.js'), h1 = ledger.peelCotNameHtml(HTML, 'chart.html');
+  assert.equal(sha(e1), '924e652a8c1e7c112b58b823f7c6a9a24b4f1ad110f27bf1f99f04611310fdb0');
+  assert.equal(sha(h1), 'fcec528ec50b475cb8038e1c1758255db8b2e1f04122d581b8495f8e1bf428e8');
+  assert.ok(e1.includes('<span class=g>COT</span><span class=l>COT extremes</span>') && h1.split('&cot=20261128&').length === 3 && !h1.includes('&cot=20261128b'));
+  // nothing but the name and the cache-bust differ: same number of lines, and only one line of the bar and two script tags changed
+  const diff = (a, b) => { const x = a.split('\n'), y = b.split('\n'); assert.equal(x.length, y.length); return x.filter((l, i) => l !== y[i]).length; };
+  assert.equal(diff(ENGINE, e1), 1);
+  assert.equal(diff(HTML, h1), 2);
+  assert.equal(ledger.peelCotNameEngine(e1, 'jh-chart-engine.js'), e1);
+  assert.equal(ledger.peelCotNameHtml(HTML, 'jh-chart-engine.js'), HTML);
+  const helper = read('tests/helpers/chart-macro-line-preservation.cjs');
+  for (const kind of ['Engine', 'Html']) assert.ok(helper.includes(`function peelCotButton${kind}(raw,file){\n raw=peelCotName${kind}(raw,file);`), kind);
 });
 
 test('the ledger takes this layer off first: what stood before it is the EVA layer, byte for byte', () => {

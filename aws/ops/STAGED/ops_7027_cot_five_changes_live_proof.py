@@ -5,7 +5,7 @@ Nothing is written, nothing is invoked.
   2. every leader has a price; a stand-in is named on its sheet and gives no dollar figure; an index does
   3. "what followed" marks the windows that hold a roll or a dislocation, on futures prices only
   4. the first COT page (Previous view) and desk.html show ranks again while the report is the current one
-  5. chart.html has a COT extremes button right after Risk Map; clicking it opens the desk inside the chart
+  5. chart.html has a COT button right after Risk Map (named COT since ops 7029); clicking it opens the desk inside the chart
   6. on a phone: the stand-in note, no sideways scroll, no stray section badge
   7. the documents behind it: the bank, the agent's cache, the alert state
 """
@@ -164,7 +164,7 @@ def main():
                 check(False, "desk.html's COT panel did not fill: %s" % type(e).__name__)
             ctx.close()
 
-            r.section("5. chart.html: the COT extremes button")
+            r.section("5. chart.html: the COT button")
             if os.environ.get("COT_PROOF_REHEARSAL"):
                 raise SystemExit("rehearsal: sections 1-4 done, %d failed" % len(fails))
             ctx = browser.new_context(viewport={"width": 1600, "height": 950}, user_agent=UA)
@@ -176,8 +176,8 @@ def main():
             bar = page.evaluate("() => { const ids = [...document.querySelectorAll('button.wsdesk')].map(b => b.id); const b = document.getElementById('btn-cot'); const q = b.getBoundingClientRect(); return { ids, title: b.title, text: b.innerText.replace(/\\n+/g, ' '), shown: q.width > 0 && q.height > 0 && getComputedStyle(b).visibility !== 'hidden' }; }")
             ids = bar["ids"]
             at = ids.index("btn-cot") if "btn-cot" in ids else -1
-            check(at > 0 and ids[at - 1] == "btn-rmap" and ids[at + 1] == "btn-auc" and ids.count("btn-cot") == 1 and bar["shown"] and bar["title"].startswith("COT extremes"),
-                  "the bar has one COT extremes button, shown, between Risk Map and Treasury Auctions (%d desk buttons): \"%s\" / \"%s\"" % (len(ids), bar["title"], bar["text"]))
+            check(at > 0 and ids[at - 1] == "btn-rmap" and ids[at + 1] == "btn-auc" and ids.count("btn-cot") == 1 and bar["shown"] and bar["title"].startswith("COT \u00b7 ") and bar["text"].upper() == "COT COT",
+                  "the bar has one COT button, named COT, shown, between Risk Map and Treasury Auctions (%d desk buttons): \"%s\" / \"%s\"" % (len(ids), bar["title"], bar["text"]))
             check(ids.index("btn-ldr") == ids.index("btn-13f") + 1 and ids.index("btn-eva") == ids.index("btn-val") + 1, "13F and Leaders are still neighbours, EVA still follows Value: nothing moved")
             page.mouse.move(700, 3)                 # the toolbar hides until the pointer reaches the top edge
             try:
