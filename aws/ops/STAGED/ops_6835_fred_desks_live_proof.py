@@ -324,7 +324,10 @@ def main():
                 at = ids.index("btn-13f") if "btn-13f" in ids else -1
                 r.log("desk buttons in order: %s" % " | ".join("%s" % b["label"] for b in bar))
                 r.log("around 13F: %s" % json.dumps(bar[max(0, at - 4):at + 2], ensure_ascii=False))
-                ck(at >= 4 and ids[at - 3:at + 2] == ["btn-usd", "btn-soma", "btn-bofa", "btn-13f", "btn-ldr"] and ids[at - 4] == "btn-cds", "the three buttons are not between CDS and 13F: %s" % ids)
+                # 2026-11-29: Repo (11-22) and Sovereign (11-23) were later put between CDS and Dollar at Khalid's word; the three still stand
+                # together, in order, right before 13F, after CDS, and Leaders still follows 13F.
+                ck(at >= 4 and ids[at - 3:at + 2] == ["btn-usd", "btn-soma", "btn-bofa", "btn-13f", "btn-ldr"] and "btn-cds" in ids and ids.index("btn-cds") < at - 3,
+                   "the three buttons are not together right before 13F, after CDS: %s" % ids)
                 ck(all(b["shown"] for b in bar[at - 3:at]), "a new button is not visible at 1440 px")
                 for desk, fname, heading, n_series, n_fam, btn in DESKS:
                     page.evaluate("(id) => document.getElementById(id).click()", btn)   # the toolbar sits under the chart's own layers for Playwright's pointer; the handler is what is under test
