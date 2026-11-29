@@ -61,3 +61,16 @@ def test_place_names_are_the_map_kits():
         assert P.iso3(name) == iso, name
     for name in ('Total Europe', 'Euro Area', 'All Countries', 'Caribbean Banking Centers', 'Other Asia'):
         assert P.iso3(name) is None, name
+
+
+def test_page_reads_what_the_engine_writes():
+    desks, page = text('jh-world-map-desks.js'), text('capital-inflows.html')
+    assert 'DESKS.capital = { docs: ["data/capital-inflows-countries.json"]' in desks
+    for field in ('doc.countries', 'c.flows[key]', 'c.holdings[key]', 'doc.groups', 'doc.months', 'doc.as_of', 'grand_total_matches_research', 'c.hist.f_total'):
+        assert field.replace('c.flows[key]', '.flows[key]').replace('c.holdings[key]', '.holdings[key]') in desks, field
+    build = text('aws', 'lambdas', 'justhodl-capital-inflows-countries', 'source', 'cc_build.py')
+    for key in ('"countries": countries', '"groups": groups', '"months": months', '"as_of": newest', '"grand_total_matches_research": matches', '"flows": {k: flow_stats', '"holdings": {k: level_stats'):
+        assert key in build, key
+    assert page.count('data-jwm-desk="capital"') == 1 and page.index('</header>') < page.index('data-jwm-desk="capital"') < page.index('id="jh-tearsheet"')
+    assert page.count('/jh-world-map.js?v=') == 1 and page.index('/jh-world-map.js?v=') < page.index('/jh-world-map-desks.js?v=')
+

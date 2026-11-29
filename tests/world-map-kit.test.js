@@ -158,3 +158,50 @@ test('the money-flow desk: the engine\'s 41 single-country rows and its United S
   assert.equal(D.DESKS.flows.hideWhen({ getElementById: () => ({ hidden: true }) }), false);
 });
 
+/* ------------------------------------------------------------------------------------------------ 3. capital inflows */
+test('the capital-inflows desk: the Treasury\'s own by-country series, by security and period, in dollars', () => {
+  const F = load('world-map-capital.json.gz'), model = D.DESKS.capital.model(F), U = 1e6;
+  const cur = F.countries.filter((c) => !c.late);
+  assert.equal(model.countries().length, cur.length);
+  assert.ok(cur.length >= 75 && F.checks.grand_total_matches_research === true && F.unmapped.length === 0);
+  assert.deepEqual(model.layers.map((l) => l.key), ['buy', 'hold', 'holdchg', 'us']);
+  const jp = F.countries.find((c) => c.iso3 === 'JPN'), buy = model.layers[0], hold = model.layers[1], chg = model.layers[2], us = model.layers[3];
+  for (const [mode] of buy.modes) for (const [win] of buy.windows) {
+    const want = jp.flows[mode] && jp.flows[mode][win], got = buy.value('JPN', { mode, win });
+    if (typeof want === 'number') assert.equal(got.v, want * U, mode + ' ' + win + ': the Treasury states millions, the map shows dollars'); else assert.equal(got, null);
+    const n = cur.filter((c) => c.flows[mode] && typeof c.flows[mode][win] === 'number').length;
+    assert.equal(M.paint(model, S({ layer: 'buy', mode, win }), WORLD).coloured, n, mode + ' ' + win);
+  }
+  for (const [mode] of hold.modes) {
+    const h = jp.holdings[mode];
+    assert.equal(hold.value('JPN', { mode }).v, h.last * U);
+    assert.equal(chg.value('JPN', { mode }).v, h.pct12);
+    assert.equal(M.paint(model, S({ layer: 'hold', mode }), WORLD).coloured, cur.filter((c) => c.holdings[mode] && typeof c.holdings[mode].last === 'number').length);
+  }
+  assert.equal(us.value('JPN', { mode: 'us_total', win: 'm12' }).v, jp.flows.us_total.m12 * U);
+  // a financial centre the outlines cannot show is a dot, with its figure: it can be the largest buyer on the map
+  const P = M.paint(model, S({ layer: 'buy', mode: 'total', win: 'm12' }), WORLD);
+  assert.match(P.svg, /<circle[^>]*data-iso='CYM'/);
+  assert.match(P.svg, /<text[^>]*data-iso='CYM'/);
+  const B = model.boards({ layer: 'buy', mode: 'total', win: 'm12' });
+  const top = cur.filter((c) => c.flows.total && typeof c.flows.total.m12 === 'number').sort((a, b) => b.flows.total.m12 - a.flows.total.m12);
+  assert.equal(B[0].rows[0].iso, top[0].iso3);
+  assert.equal(B[1].rows[0].iso, top[top.length - 1].iso3);
+  assert.equal(B[0].rows.length + B[1].rows.length, top.filter((c) => c.flows.total.m12 !== 0).length);
+  assert.equal(model.boards({ layer: 'hold', mode: 'all_treas' })[0].rows[0].iso, 'JPN', 'Japan holds the most Treasuries');
+  // the Treasury's totals and groups are shown apart and never coloured or added
+  const extra = model.extra({ layer: 'buy', mode: 'total', win: 'm12' });
+  assert.ok(extra.includes('Total Europe') && extra.includes('Grand Total') && extra.includes('never added to the countries'));
+  assert.ok(!model.countries().some((iso) => !M.COUNTRIES[iso]));
+  assert.match(model.status({ layer: 'buy', mode: 'total', win: 'm12' }), /the grand total agrees with your research engine/);
+  assert.match(model.layers[0].note, /legally resident/);
+  const sheet = model.sheet('JPN', {});
+  assert.ok(sheet.includes('Japan') && sheet.includes('code 42609') && (sheet.match(/<svg/g) || []).length === 2 && sheet.includes("data-jwm-scroll='cards'"));
+  assert.equal(D.DESKS.capital.model(null), null);
+  assert.equal(D.DESKS.capital.model({ countries: [] }), null);
+  const html = fs.readFileSync(path.join(ROOT, 'capital-inflows.html'), 'utf8');
+  const head = html.indexOf('</header>'), host = html.indexOf('data-jwm-desk="capital" data-jh-chrome="1"'), sheetAt = html.indexOf('id="jh-tearsheet"'), cards = html.indexOf('id="cards"');
+  assert.ok(head > 0 && host > head && sheetAt > host && cards > sheetAt, 'the heading, then the map, then his tearsheet and the page');
+  assert.ok(html.includes('/jh-tic-page.js') && html.includes('/jh-tearsheet.js'));
+});
+

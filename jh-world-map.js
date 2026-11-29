@@ -111,9 +111,16 @@
     for (i = 0; i < W.length; i++) if (W[i][0] === S.win) return S.win;
     return layer.window || W[0][0];
   }
-  function spanOf(layer, win) { var s = layer.span; if (s && typeof s === "object") s = s[win]; return isNum(s) && s > 0 ? s : 1; }
+  /* a layer may offer a second choice beside its window (which security, which side): its mode */
+  function modeOf(layer, S) {
+    var Md = layer.modes || [], i;
+    if (!Md.length) return null;
+    for (i = 0; i < Md.length; i++) if (Md[i][0] === S.mode) return S.mode;
+    return layer.mode || Md[0][0];
+  }
+  function spanOf(layer, win, mode) { var s = layer.span; if (typeof s === "function") s = s(win, mode); else if (s && typeof s === "object") s = s[win]; return isNum(s) && s > 0 ? s : 1; }
   /* what a layer says about one place, with the tone (-1..1 or 0..1) its colour is made from */
-  function read(layer, raw, win) {
+  function read(layer, raw, win, mode) {
     if (!raw) return { t: null, text: "", note: "" };
     var out = { v: raw.v, text: raw.text || "", note: raw.note || "", kind: layer.kind || "div", t: null };
     if (raw.t != null) out.t = raw.t;
@@ -123,7 +130,7 @@
       for (i = 0; i < cats.length; i++) if (cats[i].k === raw.cat) { out.t = cats[i].t; out.label = cats[i].label; out.flat = !!cats[i].flat; }
       if (out.t == null) return { t: null, text: "", note: raw.note || "" };
     } else if (isNum(raw.v)) {
-      var x = raw.v / spanOf(layer, win);
+      var x = raw.v / spanOf(layer, win, mode);
       if (layer.scale === "sqrt") x = (x < 0 ? -1 : 1) * Math.sqrt(Math.abs(x));             // dollars span four orders of magnitude: the root keeps the small ones visible
       out.t = out.kind === "seq" ? clamp(x, 0, 1) : clamp(x, -1, 1);
     }
@@ -137,8 +144,8 @@
     if (val.t === 0) return p.mid;
     return val.t > 0 ? mix(p.mid, p.pos, Math.pow(val.t, 0.8)) : mix(p.mid, p.neg, Math.pow(-val.t, 0.8));
   }
-  function legendOf(layer, win) {
-    var s0 = spanOf(layer, win), root = layer.scale === "sqrt", s = s0, f0 = layer.legend || function (v) { return fmtSigned(v, s0 < 10 ? 1 : 0) + (layer.unit || ""); };
+  function legendOf(layer, win, mode) {
+    var s0 = spanOf(layer, win, mode), root = layer.scale === "sqrt", s = s0, f0 = layer.legend || function (v) { return fmtSigned(v, s0 < 10 ? 1 : 0) + (layer.unit || ""); };
     var f = root ? function (v) { return f0(v * Math.abs(v) / s0); } : f0;                    // on a root scale the stop at half the colour is a quarter of the span
     if (layer.kind === "cat") return (layer.cats || []).map(function (c) { return { t: c.t, kind: "cat", flat: !!c.flat, label: c.label }; });
     if (layer.kind === "seq") return [0.15, 0.5, 1].map(function (t) { return { t: t, kind: "seq", label: f(s * t) + (t === 1 ? " or more" : "") }; });
@@ -148,12 +155,12 @@
   /* ------------------------------------------------------------------------------------------------ the picture
      paint() is pure: a model, a state and the outlines in, the drawing and what it says out.  Tests read it. */
   function paint(model, S, world) {
-    var layer = layerOf(model, S), win = winOf(layer, S), St = { layer: layer.key, win: win, palette: S.palette, view: S.view, sel: S.sel };
+    var layer = layerOf(model, S), win = winOf(layer, S), mode = modeOf(layer, S), St = { layer: layer.key, win: win, mode: mode, palette: S.palette, view: S.view, sel: S.sel };
     var vb = (VIEWS[S.view] || VIEWS.world)[1], k = 960 / vb[2], h = "", labels = [], n = 0, hatched = 0, iso, raw, val, why;
     var title = typeof layer.title === "function" ? layer.title(St) : (layer.title || layer.label);
     function one(iso2) {
       raw = layer.value ? layer.value(iso2, St) : null;
-      val = read(layer, raw, win);
+      val = read(layer, raw, win, mode);
       why = val.t == null && model.blank ? model.blank(iso2, St) : "";
       if (val.t != null) n++; else if (why) hatched++;
       return val;
@@ -172,11 +179,12 @@
       var p = project(DOT[d][0], DOT[d][1]);
       h += "<circle cx='" + p[0].toFixed(1) + "' cy='" + p[1].toFixed(1) + "' r='" + (4.2 / Math.sqrt(k)).toFixed(2) + "' data-iso='" + d + "' class='jwm-land has" + (S.sel === d ? " sel" : "") + "' fill='" +
         (val.t == null ? PALETTES[S.palette || "rg"].none : fill(val, S.palette)) + "' stroke='" + INK.txt + "' stroke-width='" + (0.8 / k).toFixed(3) + "'/>";
+      if (val.t != null && val.text && layer.labels !== false) labels.push({ x: p[0], y: p[1] - 7.5 / Math.sqrt(k), text: val.text, iso: d, w: Math.abs(val.t) });      // a small place can be the largest figure on the map
     });
     var marks = model.dots ? (model.dots(St) || []) : [], shown = 0;
     marks.slice().sort(function (a, b) { return (b.size || 0) - (a.size || 0); }).forEach(function (m) {     // the large ones under the small ones
       if (!isNum(m.lon) || !isNum(m.lat)) return;
-      var p = project(m.lon, m.lat), v = read(layer.dotLayer || { kind: m.kind || "div", span: m.span || 1 }, m.val, win), r = (1.6 + 5.4 * Math.sqrt(clamp(m.size || 0, 0, 1))) / Math.sqrt(k);
+      var p = project(m.lon, m.lat), v = read(layer.dotLayer || { kind: m.kind || "div", span: m.span || 1 }, m.val, win, mode), r = (1.6 + 5.4 * Math.sqrt(clamp(m.size || 0, 0, 1))) / Math.sqrt(k);
       shown++;
       h += "<circle cx='" + p[0].toFixed(1) + "' cy='" + p[1].toFixed(1) + "' r='" + r.toFixed(2) + "' data-dot='" + esc(m.id) + "' class='jwm-dot" + (m.ring ? " ring" : "") + (S.dot === m.id ? " sel" : "") + "' fill='" +
         (v.t == null ? "#5b5546" : fill(v, S.palette)) + "' fill-opacity='" + (m.ring ? 0.95 : 0.82) + "' stroke='" + (m.ring ? INK.amber : INK.sea) + "' stroke-width='" + ((m.ring ? 1.3 : 0.5) / k).toFixed(3) + "'/>";
@@ -193,12 +201,12 @@
       h += "<text x='" + L.x.toFixed(1) + "' y='" + (L.y + fs * 0.35).toFixed(1) + "' font-size='" + fs.toFixed(2) + "' text-anchor='middle' class='jwm-lbl'" + (L.iso ? " data-iso='" + L.iso + "'" : " data-dot='" + esc(L.dot) + "'") + ">" + esc(L.text) + "</text>";
     });
     h += "</svg>";
-    return { svg: h, coloured: n, hatched: hatched, dots: shown, title: title, win: win, layer: layer.key, legend: legendOf(layer, win),
+    return { svg: h, coloured: n, hatched: hatched, dots: shown, title: title, win: win, mode: mode, layer: layer.key, legend: legendOf(layer, win, mode),
              note: typeof layer.note === "function" ? layer.note(St) : (layer.note || "") };
   }
   /* every country the desk speaks of, as rows of its table */
   function tableRows(model, S) {
-    var layer = layerOf(model, S), win = winOf(layer, S), St = { layer: layer.key, win: win, palette: S.palette, view: S.view }, cols = model.columns ? model.columns(St) : [];
+    var layer = layerOf(model, S), win = winOf(layer, S), St = { layer: layer.key, win: win, mode: modeOf(layer, S), palette: S.palette, view: S.view }, cols = model.columns ? model.columns(St) : [];
     var rows = (model.countries ? model.countries(St) : []).map(function (iso) {
       var r = { iso: iso, name: nameOf(iso), region: REGION[regionOf(iso)] || "", cells: {} };
       cols.forEach(function (c) { r.cells[c.k] = c.get(iso, St); });
@@ -227,6 +235,7 @@
     ".jwm *{box-sizing:border-box}.jwm button{font:inherit;min-height:0;cursor:pointer}.jwm table{border-collapse:collapse;width:100%}.jwm th,.jwm td{min-width:0;border:0}" +
     ".jwm-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 6px}.jwm-head h2{font:700 17px/1.2 Inter,system-ui,sans-serif;margin:0;color:#e8e2d4;letter-spacing:0}.jwm-head .jwm-src{color:#8a836f;font-size:12px;flex:1 1 240px}" +
     ".jwm-hide{background:transparent;color:#b5ad99;border:1px solid #3A3628;border-radius:6px;padding:4px 10px;font-size:12px}.jwm-hide:hover{color:#F0B429;border-color:#F0B429}" +
+    ".jwm[data-jwm-first] .jwm-head{padding-left:38px}" +                                       // the site's menu button sits over the top-left corner of a page
     ".jwm.is-hidden{padding:9px 14px}.jwm.is-hidden .jwm-body{display:none}.jwm.is-hidden .jwm-head{margin:0}" +
     ".jwm-status{color:#b5ad99;margin:0 0 10px}.jwm-status b{color:#e8e2d4}" +
     ".jwm-bar{display:flex;gap:14px 18px;flex-wrap:wrap;align-items:center;margin:0 0 10px}.jwm-seg{display:flex;align-items:center;gap:8px;min-width:0}.jwm-seg>small{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.09em;text-transform:uppercase;color:#8a836f;white-space:nowrap}" +
@@ -247,7 +256,7 @@
     ".jwm-board h4 span{color:#8a836f;font-weight:500}.jwm-board ol{list-style:none;margin:0;padding:0}.jwm-board li{display:flex;gap:8px;justify-content:space-between;padding:4px 0;border-top:1px solid #1d1b14;cursor:pointer}.jwm-board li:first-child{border-top:0}" +
     ".jwm-board li:hover b{color:#F0B429}.jwm-board li b{font-weight:600;color:#e8e2d4;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jwm-board li span{font:600 12px/1.5 ui-monospace,Menlo,monospace;white-space:nowrap}" +
     ".jwm-board li small{display:block;color:#8a836f;font-weight:400;font-size:11px;white-space:normal}.jwm-more{background:transparent;border:0;color:#F0B429;padding:6px 0 0;font-size:12px}" +
-    ".jwm-fold{display:flex;align-items:center;gap:10px;width:100%;background:#12110C;color:#e8e2d4;border:1px solid #2B2820;border-radius:8px;padding:9px 12px;margin:14px 0 0;font-weight:600;text-align:left}.jwm-fold span{color:#8a836f;font-weight:400;flex:1}.jwm-fold i{font-style:normal;color:#F0B429}" +
+    ".jwm-extra{margin:14px 0 0}.jwm-extra:empty{display:none}.jwm-extra h4{margin:0 0 6px;font:700 13px/1.3 Inter,system-ui,sans-serif;color:#e8e2d4}.jwm-extra h4 span{color:#8a836f;font-weight:500}.jwm-fold{display:flex;align-items:center;gap:10px;width:100%;background:#12110C;color:#e8e2d4;border:1px solid #2B2820;border-radius:8px;padding:9px 12px;margin:14px 0 0;font-weight:600;text-align:left}.jwm-fold span{color:#8a836f;font-weight:400;flex:1}.jwm-fold i{font-style:normal;color:#F0B429}" +
     ".jwm-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 6px}.jwm-tools input{background:#12110C;color:#e8e2d4;border:1px solid #2B2820;border-radius:6px;padding:6px 9px;font:inherit;min-width:180px}.jwm-tools button{background:#12110C;color:#b5ad99;border:1px solid #2B2820;border-radius:6px;padding:6px 10px}" +
     ".jwm-scroll{overflow:auto;max-height:520px;border:1px solid #2B2820;border-radius:8px}.jwm-t th{position:sticky;top:0;background:#17150E;color:#b5ad99;font:600 10.5px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em;text-transform:uppercase;padding:8px 10px;text-align:right;cursor:pointer;white-space:nowrap;user-select:none}" +
     ".jwm-t th.l,.jwm-t td.l{text-align:left}.jwm-t th[aria-sort]{color:#F0B429}.jwm-t td{padding:6px 10px;border-top:1px solid #1d1b14;text-align:right;font:12px/1.4 ui-monospace,Menlo,monospace;color:#e8e2d4;white-space:nowrap}.jwm-t td.l{font-family:Inter,system-ui,sans-serif}" +
@@ -258,34 +267,36 @@
   function mount(host, model, opts) {
     opts = opts || {};
     var doc = host.ownerDocument, win = doc.defaultView, STORE = "jh.world-map." + model.key, world = null, tip = null;
-    var S = { layer: (model.layers[0] || {}).key, win: null, view: "world", palette: "rg", sel: null, dot: null, hidden: false, sort: { k: null, dir: "desc" }, find: "", fold: false, open: {} };
-    try { var kept = JSON.parse(win.localStorage.getItem(STORE) || "{}"); ["layer", "win", "view", "palette", "hidden"].forEach(function (k) { if (kept[k] != null) S[k] = kept[k]; }); } catch (e) { /* a browser that keeps nothing still draws */ }
+    var S = { layer: (model.layers[0] || {}).key, win: null, mode: null, view: "world", palette: "rg", sel: null, dot: null, hidden: false, sort: { k: null, dir: "desc" }, find: "", fold: false, open: {} };
+    try { var kept = JSON.parse(win.localStorage.getItem(STORE) || "{}"); ["layer", "win", "mode", "view", "palette", "hidden"].forEach(function (k) { if (kept[k] != null) S[k] = kept[k]; }); } catch (e) { /* a browser that keeps nothing still draws */ }
     try {
       var qs = new win.URLSearchParams(win.location.search);
       if (qs.get("map")) S.layer = qs.get("map");
       if (qs.get("mw")) S.win = qs.get("mw");
+      if (qs.get("mm")) S.mode = qs.get("mm");
       if (qs.get("mv") && VIEWS[qs.get("mv")]) S.view = qs.get("mv");
       if (qs.get("mc") && iso3Of(qs.get("mc"))) { S.sel = iso3Of(qs.get("mc")); S.hidden = false; }
     } catch (e2) { /* no address to read */ }
     if (!layerOf(model, S) || layerOf(model, S).key !== S.layer) S.layer = model.layers[0].key;
     if (!VIEWS[S.view]) S.view = "world";
     if (!PALETTES[S.palette]) S.palette = "rg";
-    function keep() { try { win.localStorage.setItem(STORE, JSON.stringify({ layer: S.layer, win: S.win, view: S.view, palette: S.palette, hidden: S.hidden })); } catch (e) { /* private window */ } }
+    function keep() { try { win.localStorage.setItem(STORE, JSON.stringify({ layer: S.layer, win: S.win, mode: S.mode, view: S.view, palette: S.palette, hidden: S.hidden })); } catch (e) { /* private window */ } }
     if (!doc.getElementById("jwm-css")) { var st = doc.createElement("style"); st.id = "jwm-css"; st.textContent = CSS; doc.head.appendChild(st); }
     host.classList.add("jwm");
     host.setAttribute("data-jwm-key", model.key);
     host.setAttribute("data-jh-chrome", "1");                                                 // the page's own sections keep their numbers: the map is not one of them
     host.innerHTML = "<div class='jwm-head'><h2>" + esc(model.title) + "</h2><span class='jwm-src'></span><button type='button' class='jwm-hide' data-jhide></button></div>" +
       "<div class='jwm-body'><p class='jwm-status'></p><div class='jwm-bar'></div><div class='jwm-mapwrap'><p class='jwm-title'></p><div class='jwm-map'></div><div class='jwm-legend'></div><p class='jwm-note'></p></div>" +
-      "<div class='jwm-sheet-slot'></div><div class='jwm-boards'></div><button type='button' class='jwm-fold' data-jfold></button><div class='jwm-table' hidden></div></div>";
+      "<div class='jwm-sheet-slot'></div><div class='jwm-boards'></div><div class='jwm-extra'></div><button type='button' class='jwm-fold' data-jfold></button><div class='jwm-table' hidden></div></div>";
     function q(sel) { return host.querySelector(sel); }
-    function St() { var L = layerOf(model, S); return { layer: L.key, win: winOf(L, S), palette: S.palette, view: S.view, sel: S.sel }; }
+    function St() { var L = layerOf(model, S); return { layer: L.key, win: winOf(L, S), mode: modeOf(L, S), palette: S.palette, view: S.view, sel: S.sel }; }
     function seg(label, items, cur, attr) {
       return "<div class='jwm-seg'><small>" + esc(label) + "</small><span>" + items.map(function (it) { return "<button type='button' data-" + attr + "='" + esc(it[0]) + "' aria-pressed='" + (it[0] === cur) + "'>" + esc(it[1]) + "</button>"; }).join("") + "</span></div>";
     }
     function bar() {
       var L = layerOf(model, S), W = L.windows || [], h = "";
       if (model.layers.length > 1) h += seg("Show on the map", model.layers.map(function (x) { return [x.key, x.label]; }), L.key, "jl");
+      if ((L.modes || []).length) h += seg(L.modeLabel || "Of", L.modes, modeOf(L, S), "jm");
       if (W.length) h += seg(L.windowLabel || "Over", W, winOf(L, S), "jw");
       h += seg("Look at", Object.keys(VIEWS).map(function (v) { return [v, VIEWS[v][0]]; }), S.view, "jv");
       h += seg("Colours", Object.keys(PALETTES).map(function (p) { return [p, PALETTES[p].name]; }), S.palette, "jp");
@@ -297,7 +308,7 @@
       if (!world.paths) { mapEl.innerHTML = "<p class='jwm-dim'>The map's outlines could not be read; every figure is in the table below.</p>"; return; }
       var P = paint(model, S, world);
       mapEl.innerHTML = P.svg;
-      mapEl.setAttribute("data-coloured", P.coloured); mapEl.setAttribute("data-hatched", P.hatched); mapEl.setAttribute("data-dots", P.dots); mapEl.setAttribute("data-maplayer", P.layer); mapEl.setAttribute("data-mapwin", P.win || "");
+      mapEl.setAttribute("data-coloured", P.coloured); mapEl.setAttribute("data-hatched", P.hatched); mapEl.setAttribute("data-dots", P.dots); mapEl.setAttribute("data-maplayer", P.layer); mapEl.setAttribute("data-mapwin", P.win || ""); mapEl.setAttribute("data-mapmode", P.mode || "");
       var L = layerOf(model, S), said = (L.counts ? L.counts(P, St()) : P.coloured + " countries coloured" + (P.dots ? " · " + P.dots + " " + (model.dotWord || "points") : ""));
       q(".jwm-title").innerHTML = "<b>" + esc(P.title) + "</b><span> · " + esc(said) + " · click a country for its sheet</span>";
       q(".jwm-legend").innerHTML = P.legend.map(function (s) { return "<span><i style='background:" + fill(s, S.palette) + "'></i>" + esc(s.label) + "</span>"; }).join("") +
@@ -344,13 +355,14 @@
       q("[data-jhide]").textContent = S.hidden ? "Show the map" : "Hide the map";
       q("[data-jhide]").setAttribute("aria-expanded", String(!S.hidden));
     }
-    function render() { head(); status(); bar(); draw(); sheet(); boards(); table(); }
+    function extra() { q(".jwm-extra").innerHTML = model.extra ? (model.extra(St()) || "") : ""; }
+    function render() { head(); status(); bar(); draw(); sheet(); boards(); extra(); table(); }
     function bring(el) { if (el && el.scrollIntoView) el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
     function open(iso, scroll) { S.sel = iso; S.dot = null; draw(); sheet(); if (scroll !== false) bring(q(".jwm-sheet")); }
     function tipFor(target) {
-      var iso = target.getAttribute && target.getAttribute("data-iso"), dot = target.getAttribute && target.getAttribute("data-dot"), L = layerOf(model, S), w = winOf(L, S), s = St(), h = "";
+      var iso = target.getAttribute && target.getAttribute("data-iso"), dot = target.getAttribute && target.getAttribute("data-dot"), L = layerOf(model, S), w = winOf(L, S), md = modeOf(L, S), s = St(), h = "";
       if (iso) {
-        var v = read(L, L.value ? L.value(iso, s) : null, w), why = v.t == null && model.blank ? model.blank(iso, s) : "";
+        var v = read(L, L.value ? L.value(iso, s) : null, w, md), why = v.t == null && model.blank ? model.blank(iso, s) : "";
         h = "<b>" + esc(nameOf(iso)) + "</b>" + (v.t != null ? "<div><span>" + esc(v.label || v.text) + "</span>" + (v.note ? " " + esc(v.note) : "") + "</div>" : "<div>" + esc(why || (model.noneWord || "no figure") + " here") + "</div>");
         (model.tip ? model.tip(iso, s) || [] : []).forEach(function (ln) { h += "<div>" + esc(ln[0]) + " <span>" + esc(ln[1]) + "</span></div>"; });
       } else if (dot && model.dotTip) {
@@ -367,6 +379,7 @@
       if ((b = t.closest("[data-jhide]"))) { S.hidden = !S.hidden; keep(); head(); if (!S.hidden) draw(); return; }
       if ((b = t.closest("[data-jl]"))) { S.layer = b.getAttribute("data-jl"); S.sort.k = null; keep(); render(); return; }
       if ((b = t.closest("[data-jw]"))) { S.win = b.getAttribute("data-jw"); keep(); render(); return; }
+      if ((b = t.closest("[data-jm]"))) { S.mode = b.getAttribute("data-jm"); S.sort.k = null; keep(); render(); return; }
       if ((b = t.closest("[data-jv]"))) { S.view = b.getAttribute("data-jv"); keep(); bar(); draw(); return; }
       if ((b = t.closest("[data-jp]"))) { S.palette = b.getAttribute("data-jp"); keep(); bar(); draw(); return; }
       if ((b = t.closest("[data-jclose]"))) { S.sel = null; S.dot = null; draw(); sheet(); return; }
@@ -398,7 +411,7 @@
     return { state: S, render: render, open: open, host: host, setModel: function (m) { model = m; if (!layerOf(model, S) || layerOf(model, S).key !== S.layer) S.layer = model.layers[0].key; render(); }, paint: function () { return world && world.paths ? paint(model, S, world) : null; } };
   }
 
-  return { mount: mount, paint: paint, read: read, fill: fill, legendOf: legendOf, tableRows: tableRows, sortRows: sortRows, csvOf: csvOf, iso3Of: iso3Of, nameOf: nameOf, regionOf: regionOf, project: project,
+  return { mount: mount, paint: paint, read: read, fill: fill, legendOf: legendOf, modeOf: modeOf, winOf: winOf, layerOf: layerOf, tableRows: tableRows, sortRows: sortRows, csvOf: csvOf, iso3Of: iso3Of, nameOf: nameOf, regionOf: regionOf, project: project,
            fmtNum: fmtNum, fmtPct: fmtPct, fmtSigned: fmtSigned, fmtUsd: fmtUsd, monthOf: monthOf, dayOf: dayOf, esc: esc, isNum: isNum, clamp: clamp, mix: mix, plain: plain,
            COUNTRIES: C, DOTS: DOT, VIEWS: VIEWS, PALETTES: PALETTES, REGION: REGION, CSS: CSS };
 });

@@ -226,13 +226,160 @@
       }
     };
   }
-  DESKS.flows = { docs: ["data/global-flow-map.json"], model: flowsModel, hostStyle: "max-width:1900px;margin:12px auto 0;width:calc(100% - 28px)",
+  DESKS.flows = { docs: ["data/global-flow-map.json"], model: flowsModel, first: true, hostStyle: "max-width:1900px;margin:12px auto 0;width:calc(100% - 28px)",
     hideWhen: function (doc) { var r = doc.getElementById("research-view"); return !!(r && !r.hidden); }, watch: "research-view",
     row: function (doc, key) {                                                                 // from a country's sheet to its row in the money map, which opens its funds
       var root = doc.getElementById("mm-root"), find = function () { return root && Array.prototype.filter.call(root.querySelectorAll("[data-g]"), function (e) { return e.getAttribute("data-g") === key && !e.hasAttribute("data-w"); })[0]; }, el = find();
       if (!el && root) { var more = root.querySelector("[data-open='" + key.split("|")[0] + "']"); if (more) { more.click(); el = find(); } }
       if (el) { el.scrollIntoView({ block: "center" }); el.click(); } else if (root) root.scrollIntoView({ block: "start" });
     } };
+
+
+  /* ================================================================================================================
+     3. Capital inflows (capital-inflows.html): who buys and sells US securities, country by country
+     ================================================================================================================ */
+  var CAP_SEC = [["total", "All long-term"], ["treas", "Treasury bonds"], ["bills", "Treasury bills"], ["agcy", "Agencies"], ["corp", "Corporates"], ["eqty", "Stocks"]];
+  var CAP_HOLD = [["total", "All long-term"], ["all_treas", "All Treasuries"], ["treas", "Treasury bonds"], ["bills", "Treasury bills"], ["agcy", "Agencies"], ["corp", "Corporates"], ["eqty", "Stocks"]];
+  var CAP_US = [["us_total", "All long-term"], ["us_bond", "Bonds"], ["us_eqty", "Stocks"]];
+  var CAP_WIN = [["last", "Last month"], ["m3", "3 months"], ["m12", "12 months"]], CAP_WORD = { last: "the last month", m3: "three months", m12: "twelve months" };
+  var CAP_SAY = { total: "all US long-term securities", treas: "US Treasury bonds and notes", bills: "US Treasury bills", agcy: "US agency bonds", corp: "US corporate bonds", eqty: "US stocks", all_treas: "all US Treasuries, bills and bonds",
+                  us_total: "long-term securities", us_bond: "bonds", us_eqty: "stocks" };
+  var CAP_SPAN = { last: 1.2e10, m3: 3e10, m12: 1e11 }, CAP_HELD = { total: 3e12, all_treas: 1e12, treas: 1e12, bills: 2e11, agcy: 2.5e11, corp: 5e11, eqty: 2e12 };
+  function spark(values, months, opts) {                                                     // one bar a month; what is missing is a gap, never a zero
+    opts = opts || {};
+    var W = 560, H = 96, n = values.length, have = values.filter(isNum), max = Math.max.apply(null, have.map(Math.abs).concat([1e-9])), lo = opts.line ? Math.min.apply(null, have) : 0, hi = opts.line ? Math.max.apply(null, have) : 0, h = "", i, v, x, y, pts = [];
+    if (!have.length) return "";
+    h += "<svg viewBox='0 0 " + W + " " + H + "' preserveAspectRatio='none' style='width:100%;height:96px;display:block' role='img' aria-label='" + esc(opts.label || "") + "'>";
+    if (opts.line) {
+      for (i = 0; i < n; i++) if (isNum(values[i])) pts.push((i / (n - 1) * W).toFixed(1) + "," + (H - 6 - (values[i] - lo) / ((hi - lo) || 1) * (H - 12)).toFixed(1));
+      h += "<polyline fill='none' stroke='#F0B429' stroke-width='1.6' vector-effect='non-scaling-stroke' points='" + pts.join(" ") + "'/>";
+    } else {
+      h += "<line x1='0' y1='" + H / 2 + "' x2='" + W + "' y2='" + H / 2 + "' stroke='#3A3628' stroke-width='1' vector-effect='non-scaling-stroke'/>";
+      for (i = 0; i < n; i++) {
+        v = values[i];
+        if (!isNum(v)) continue;
+        x = i * (W / n) + 1; y = Math.abs(v) / max * (H / 2 - 4);
+        h += "<rect x='" + x.toFixed(1) + "' y='" + (v >= 0 ? H / 2 - y : H / 2).toFixed(1) + "' width='" + (W / n - 2).toFixed(1) + "' height='" + Math.max(0.6, y).toFixed(1) + "' fill='" + (v >= 0 ? "#089981" : "#f23645") + "'><title>" + esc(M.monthOf(months[i]) + ": " + (opts.fmt ? opts.fmt(v) : v)) + "</title></rect>";
+      }
+    }
+    return h + "</svg><div class='jwm-dim' style='display:flex;justify-content:space-between;font-size:11px'><span>" + esc(M.monthOf(months[0])) + "</span><span>" + esc(M.monthOf(months[n - 1])) + "</span></div>";
+  }
+  function capitalModel(doc) {
+    if (!doc || !doc.countries || !doc.countries.length) return null;
+    var by = {}, U = 1e6, groups = doc.groups || [];
+    doc.countries.forEach(function (c) { if (c.iso3 && !c.late) by[c.iso3] = c; });
+    var lateBy = {};
+    (doc.late || []).forEach(function (x) { if (x.iso3) lateBy[x.iso3] = x; });
+    var isos = Object.keys(by).sort(function (a, b) { return M.nameOf(a).localeCompare(M.nameOf(b)); });
+    function flow(iso, key, win) { var f = by[iso] && by[iso].flows[key], v = f ? f[win] : null; return isNum(v) ? v * U : null; }
+    function held(iso, key, field) { var h = by[iso] && by[iso].holdings[key], v = h ? h[field] : null; return isNum(v) ? (field === "pct12" ? v : v * U) : null; }
+    function word(list, key) { var i; for (i = 0; i < list.length; i++) if (list[i][0] === key) return list[i][1]; return key; }
+    var month = M.monthOf(doc.as_of), residence = " The Treasury records a purchase against the country where the buyer is legally resident, so money managed in the Cayman Islands, Luxembourg, Ireland, Belgium or London appears there and not where its owner lives.";
+    function usdText(v) { return M.fmtUsd(v, true).replace(" ", ""); }
+    var layers = [
+      { key: "buy", label: "Foreign buying of US securities", kind: "div", scale: "sqrt", modes: CAP_SEC, modeLabel: "Of", mode: "total", windows: CAP_WIN, window: "m12",
+        span: function (w, md) { return CAP_SPAN[w] * (md === "total" ? 1 : 0.6); }, legend: function (v) { return M.fmtUsd(v, true); },
+        title: function (S) { return "Net buying of " + CAP_SAY[S.mode] + " by each country's investors, " + CAP_WORD[S.win] + " to " + month; },
+        note: "Green is net buying, red net selling, at market value. Colour deepens with the square root of the dollars." + residence,
+        value: function (iso, S) { var v = flow(iso, S.mode, S.win); return isNum(v) ? { v: v, text: usdText(v), note: "net, " + CAP_WORD[S.win] } : null; } },
+      { key: "hold", label: "What they hold", kind: "seq", scale: "sqrt", modes: CAP_HOLD, modeLabel: "Of", mode: "all_treas", span: function (w, md) { return CAP_HELD[md] || 1e12; }, legend: function (v) { return M.fmtUsd(v); },
+        title: function (S) { var p = CAP_SAY[S.mode]; return p.charAt(0).toUpperCase() + p.slice(1) + " held by each country's investors at the end of " + month; },
+        note: "Holdings at market value." + residence,
+        value: function (iso, S) { var v = held(iso, S.mode, "last"); return isNum(v) ? { v: v, text: M.fmtUsd(v).replace(" ", ""), note: "held" } : null; } },
+      { key: "holdchg", label: "Holdings, 12-month change", kind: "div", modes: CAP_HOLD, modeLabel: "Of", mode: "all_treas", span: 25, unit: "%",
+        title: function (S) { return "Change in each country's holdings of " + CAP_SAY[S.mode] + " over twelve months to " + month; },
+        note: "The change in what is held includes price changes as well as buying and selling." + residence,
+        value: function (iso, S) { var v = held(iso, S.mode, "pct12"); return isNum(v) ? { v: v, text: M.fmtPct(v, Math.abs(v) < 10 ? 1 : 0), note: "over twelve months · " + M.fmtUsd(held(iso, S.mode, "chg12"), true) } : null; } },
+      { key: "us", label: "US buying abroad", kind: "div", scale: "sqrt", modes: CAP_US, modeLabel: "Of", mode: "us_total", windows: CAP_WIN, window: "m12", span: function (w) { return CAP_SPAN[w] * 0.5; }, legend: function (v) { return M.fmtUsd(v, true); },
+        title: function (S) { return "US investors' net buying of each country's " + CAP_SAY[S.mode] + ", " + CAP_WORD[S.win] + " to " + month; },
+        note: "The other direction: money leaving the United States for each country's securities. Green is US investors buying there, red selling.",
+        value: function (iso, S) { var v = flow(iso, S.mode, S.win); return isNum(v) ? { v: v, text: usdText(v), note: "net, " + CAP_WORD[S.win] } : null; } }
+    ];
+    function cols(S) {
+      var out = [], sec = S.layer === "us" ? CAP_US : S.layer === "buy" ? CAP_SEC : null;
+      if (sec) {
+        CAP_WIN.forEach(function (w) { out.push({ k: S.mode + "_" + w[0], label: word(sec, S.mode) + ", " + w[1].toLowerCase(), tone: true, get: function (iso) { return flow(iso, S.mode, w[0]); }, text: function (v) { return M.fmtUsd(v, true); } }); });
+        out.push({ k: S.mode + "_prior", label: "The 12 months before", tone: true, get: function (iso) { return flow(iso, S.mode, "prior12"); }, text: function (v) { return M.fmtUsd(v, true); } });
+        sec.forEach(function (x) { if (x[0] !== S.mode) out.push({ k: x[0] + "_m12", label: x[1] + ", 12 months", tone: true, get: function (iso) { return flow(iso, x[0], "m12"); }, text: function (v) { return M.fmtUsd(v, true); } }); });
+      } else {
+        out.push({ k: "h_" + S.mode, label: word(CAP_HOLD, S.mode) + " held", get: function (iso) { return held(iso, S.mode, "last"); }, text: function (v) { return M.fmtUsd(v); } });
+        out.push({ k: "h3_" + S.mode, label: "Change, 3 months", tone: true, get: function (iso) { return held(iso, S.mode, "chg3"); }, text: function (v) { return M.fmtUsd(v, true); } });
+        out.push({ k: "h12_" + S.mode, label: "Change, 12 months", tone: true, get: function (iso) { return held(iso, S.mode, "chg12"); }, text: function (v) { return M.fmtUsd(v, true); } });
+        out.push({ k: "hp_" + S.mode, label: "Change, 12 months %", tone: true, get: function (iso) { return held(iso, S.mode, "pct12"); }, text: function (v) { return M.fmtPct(v, 1); } });
+        CAP_HOLD.forEach(function (x) { if (x[0] !== S.mode) out.push({ k: "h_" + x[0], label: x[1] + " held", get: function (iso) { return held(iso, x[0], "last"); }, text: function (v) { return M.fmtUsd(v); } }); });
+      }
+      return out;
+    }
+    function grid(head, rows) {
+      return "<table class='jwm-t'><thead><tr>" + head.map(function (x, i) { return "<th" + (i ? "" : " class='l'") + ">" + esc(x) + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.map(function (r) {
+        return "<tr>" + r.map(function (c, i) { return i ? "<td class='" + (c[1] > 0 ? "jwm-pos" : c[1] < 0 ? "jwm-neg" : "") + "'>" + esc(c[0]) + "</td>" : "<td class='l'>" + esc(c) + "</td>"; }).join("") + "</tr>";
+      }).join("") + "</tbody></table>";
+    }
+    function money(v, signed) { return [M.fmtUsd(v, signed), signed ? v : 0]; }
+    return {
+      key: "capital", title: "Who is buying and selling US securities, on a map", layers: layers, noneWord: "the Treasury publishes no current series for it", blankWord: "its last month is older than " + month,
+      source: "the Treasury's by-country series, from the file your capital-inflows engine keeps · data for " + esc(month) + (doc.source && doc.source.sent ? " · sent by the Treasury " + esc(M.dayOf(String(doc.source.sent).slice(0, 10))) : ""),
+      blank: function (iso) { return lateBy[iso] ? "the Treasury's last month for it is " + M.monthOf(lateBy[iso].last) : ""; },
+      status: function (S) {
+        var up = 0, dn = 0, key = S.layer === "us" ? S.mode : S.layer === "buy" ? S.mode : "total", win = S.win || "m12";
+        isos.forEach(function (iso) { var v = flow(iso, key, win); if (isNum(v)) { if (v > 0) up++; else if (v < 0) dn++; } });
+        var g = groups.filter(function (x) { return x.name === "Grand Total"; })[0], gt = g && g.flows && g.flows.total;
+        return "<b>" + isos.length + "</b> countries · data for <b>" + esc(month) + "</b> · over " + esc(CAP_WORD[win]) + ": <b>" + up + "</b> net buyers, <b>" + dn + "</b> net sellers" +
+          (gt && isNum(gt.m12) ? " · all foreign investors, all long-term securities, twelve months: <b>" + esc(M.fmtUsd(gt.m12 * U, true)) + "</b>" : "") +
+          (doc.checks && doc.checks.grand_total_matches_research ? " · the grand total agrees with your research engine's" : "");
+      },
+      countries: function () { return isos; },
+      columns: cols,
+      tip: function (iso, S) {
+        var out = [], key = S.layer === "us" ? "us_total" : S.layer === "buy" ? S.mode : "total";
+        if (!by[iso]) return out;
+        out.push([S.layer === "us" ? "US buying there" : "Net buying", "month " + M.fmtUsd(flow(iso, key, "last"), true) + " · 3M " + M.fmtUsd(flow(iso, key, "m3"), true) + " · 12M " + M.fmtUsd(flow(iso, key, "m12"), true)]);
+        if (isNum(held(iso, "all_treas", "last"))) out.push(["Treasuries held", M.fmtUsd(held(iso, "all_treas", "last")) + " (" + M.fmtPct(held(iso, "all_treas", "pct12"), 1) + " on a year)"]);
+        if (isNum(held(iso, "total", "last"))) out.push(["All long-term held", M.fmtUsd(held(iso, "total", "last"))]);
+        return out;
+      },
+      sheet: function (iso) {
+        var c = by[iso], h = "";
+        if (!c) return null;
+        h += "<p class='jwm-note' style='margin:0 0 8px'>The Treasury's row “" + esc(c.name) + "” (code " + esc(c.code) + "), " + esc(month) + ". Net purchases and holdings at market value.</p>";
+        h += "<div class='jwm-tiles'>" + tile("Net buying of US securities, 12 months", M.fmtUsd(flow(iso, "total", "m12"), true), "the 12 months before " + M.fmtUsd(flow(iso, "total", "prior12"), true) + " · last month " + M.fmtUsd(flow(iso, "total", "last"), true), flow(iso, "total", "m12")) +
+          tile("All Treasuries held", M.fmtUsd(held(iso, "all_treas", "last") != null ? held(iso, "all_treas", "last") : held(iso, "treas", "last")), held(iso, "all_treas", "last") != null ? "12 months " + M.fmtUsd(held(iso, "all_treas", "chg12"), true) + " (" + M.fmtPct(held(iso, "all_treas", "pct12"), 1) + ")" : "bonds and notes only: the Treasury gives no bills figure for it") +
+          tile("US stocks, 12 months", M.fmtUsd(flow(iso, "eqty", "m12"), true), "held " + M.fmtUsd(held(iso, "eqty", "last")), flow(iso, "eqty", "m12")) +
+          tile("US investors buying there, 12 months", M.fmtUsd(flow(iso, "us_total", "m12"), true), "they hold " + M.fmtUsd(held(iso, "us_total", "last")) + " of its securities", flow(iso, "us_total", "m12")) + "</div>";
+        h += "<h4 style='margin:10px 0 4px;font:700 13px Inter,system-ui,sans-serif'>Its investors' net buying of US securities</h4>" + grid(["", "Last month", "3 months", "12 months", "The 12 before", "Held now", "Held, 12-month change"], CAP_SEC.map(function (x) {
+          return [x[1], money(flow(iso, x[0], "last"), true), money(flow(iso, x[0], "m3"), true), money(flow(iso, x[0], "m12"), true), money(flow(iso, x[0], "prior12"), true), money(held(iso, x[0], "last")), money(held(iso, x[0], "chg12"), true)];
+        }));
+        h += "<h4 style='margin:12px 0 4px;font:700 13px Inter,system-ui,sans-serif'>US investors' net buying of its securities</h4>" + grid(["", "Last month", "3 months", "12 months", "The 12 before"], CAP_US.map(function (x) {
+          return [x[1], money(flow(iso, x[0], "last"), true), money(flow(iso, x[0], "m3"), true), money(flow(iso, x[0], "m12"), true), money(flow(iso, x[0], "prior12"), true)];
+        }));
+        if (c.hist && c.hist.f_total) h += "<div class='jwm-tiles' style='grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:10px'><div class='jwm-tile'><small>Net buying of all US long-term securities, month by month</small>" +
+          spark(c.hist.f_total.map(function (v) { return isNum(v) ? v * U : null; }), doc.months, { fmt: function (v) { return M.fmtUsd(v, true); }, label: "monthly net buying" }) + "</div>" +
+          (c.hist.h_all_treas || c.hist.h_total ? "<div class='jwm-tile'><small>" + (c.hist.h_all_treas ? "All Treasuries held" : "All US long-term securities held") + ", month by month</small>" + spark((c.hist.h_all_treas || c.hist.h_total).map(function (v) { return isNum(v) ? v * U : null; }), doc.months, { line: true, label: "holdings" }) + "</div>" : "") + "</div>";
+        h += "<p style='margin:10px 0 0'><button type='button' class='jwm-hide' data-jwm-scroll='cards'>The grand totals and their evidence, on this page ↓</button></p>";
+        return h;
+      },
+      boards: function (S) {
+        var key = S.mode, list, name = S.layer === "us" ? word(CAP_US, key) : S.layer === "buy" ? word(CAP_SEC, key) : word(CAP_HOLD, key);
+        function rowsOf(get, fmt, sub) { return isos.map(function (iso) { return [iso, get(iso)]; }).filter(function (x) { return isNum(x[1]); }).map(function (x) { return { iso: x[0], name: M.nameOf(x[0]), v: x[1], text: fmt(x[1]), sub: sub ? sub(x[0]) : "", tone: x[1] }; }); }
+        if (S.layer === "buy" || S.layer === "us") {
+          list = rowsOf(function (iso) { return flow(iso, key, S.win); }, function (v) { return M.fmtUsd(v, true); }, function (iso) { return "the 12 months before " + M.fmtUsd(flow(iso, key, "prior12"), true); });
+          return [{ title: S.layer === "us" ? "Where US investors bought most" : "Largest net buyers", sub: name + ", " + CAP_WORD[S.win], rows: list.filter(function (r) { return r.v > 0; }).sort(function (a, b) { return b.v - a.v; }) },
+                  { title: S.layer === "us" ? "Where US investors sold most" : "Largest net sellers", sub: name + ", " + CAP_WORD[S.win], rows: list.filter(function (r) { return r.v < 0; }).sort(function (a, b) { return a.v - b.v; }) }];
+        }
+        list = rowsOf(function (iso) { return held(iso, key, "last"); }, function (v) { return M.fmtUsd(v); }, function (iso) { return "12 months " + M.fmtUsd(held(iso, key, "chg12"), true) + " (" + M.fmtPct(held(iso, key, "pct12"), 1) + ")"; }).map(function (r) { r.tone = 0; return r; });
+        var chg = rowsOf(function (iso) { return held(iso, key, "chg12"); }, function (v) { return M.fmtUsd(v, true); }, function (iso) { return M.fmtPct(held(iso, key, "pct12"), 1) + " · holds " + M.fmtUsd(held(iso, key, "last")); });
+        return [{ title: "Largest holders", sub: name, rows: list.sort(function (a, b) { return b.v - a.v; }) }, { title: "Holdings up most, 12 months", sub: name, rows: chg.filter(function (r) { return r.v > 0; }).sort(function (a, b) { return b.v - a.v; }) },
+                { title: "Holdings down most, 12 months", sub: name, rows: chg.filter(function (r) { return r.v < 0; }).sort(function (a, b) { return a.v - b.v; }) }];
+      },
+      extra: function (S) {
+        var key = S.layer === "us" ? S.mode : S.layer === "buy" ? S.mode : "total", rows = groups.filter(function (g) { return g.flows && g.flows[key] && !/^(Held by|Issued by|U\.S\. |Fund Shares|Asset-Backed)/.test(g.name); });
+        if (!rows.length) return "";
+        return "<h4>The Treasury's own totals and groups <span>" + esc(S.layer === "us" ? word(CAP_US, key) : word(CAP_SEC, key)) + " · never added to the countries above</span></h4><div class='jwm-scroll' style='max-height:300px'>" +
+          grid(["", "Last month", "3 months", "12 months", "The 12 before"], rows.map(function (g) { var f = g.flows[key]; function u(v) { return isNum(v) ? v * U : null; } return [g.name, money(u(f.last), true), money(u(f.m3), true), money(u(f.m12), true), money(u(f.prior12), true)]; })) + "</div>";
+      }
+    };
+  }
+  DESKS.capital = { docs: ["data/capital-inflows-countries.json"], model: capitalModel, scroll: true };
 
   /* ---------------------------------------------------------------------------------------------------------------- */
   function notice(host, text) {
@@ -258,6 +405,7 @@
           if (!model) { notice(host, "The map could not read its figures just now. Everything below on this page is unaffected."); host.setAttribute("data-jwm-on", "failed"); return; }
           host.textContent = "";
           if (desk.hostStyle) host.setAttribute("style", desk.hostStyle);
+          if (desk.first) host.setAttribute("data-jwm-first", "1");
           var ctl = M.mount(host, model);
           if (desk.hideWhen) {                                                                 // a view of the page that was there before the map keeps the page to itself
             var sync = function () { host.style.display = desk.hideWhen(doc) ? "none" : ""; }, seen = desk.watch && doc.getElementById(desk.watch);
@@ -268,6 +416,8 @@
           win.JHWorldMapOn = win.JHWorldMapOn || {};
           win.JHWorldMapOn[name] = ctl;
           host.addEventListener("click", function (e) {                                        // from a country's sheet to the page's own rows for it
+            var down = e.target.closest ? e.target.closest("[data-jwm-scroll]") : null;                // from a sheet down to a part of the page itself
+            if (down) { var part = doc.getElementById(down.getAttribute("data-jwm-scroll")); if (part && part.scrollIntoView) part.scrollIntoView({ block: "start", behavior: "smooth" }); return; }
             var rowBtn = e.target.closest ? e.target.closest("[data-jwm-row]") : null;
             if (rowBtn && desk.row) { desk.row(doc, rowBtn.getAttribute("data-jwm-row")); return; }
             var b = e.target.closest ? e.target.closest("[data-jwm-go]") : null;
@@ -285,5 +435,5 @@
     if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", go); else go();
   }
 
-  return { DESKS: DESKS, boot: boot, cycleModel: cycleModel, flowsModel: flowsModel, PHASES: PHASES, PILLARS: PILLARS };
+  return { DESKS: DESKS, boot: boot, cycleModel: cycleModel, flowsModel: flowsModel, capitalModel: capitalModel, PHASES: PHASES, PILLARS: PILLARS };
 });

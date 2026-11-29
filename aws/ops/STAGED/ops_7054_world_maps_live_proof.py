@@ -159,6 +159,42 @@ def flows_extra(page, sel, check, rehearsal):
     page.wait_for_timeout(300)
 
 
+CAP_SEC = ("total", "treas", "bills", "agcy", "corp", "eqty")
+CAP_HOLD = ("total", "all_treas", "treas", "bills", "agcy", "corp", "eqty")
+
+
+def capital_expect(d, iso3=None):
+    doc = d["cap"]
+    cur = [c for c in doc["countries"] if not c.get("late")]
+    by = {c["iso3"]: c for c in cur}
+
+    def n_flow(key, win):
+        return sum(1 for c in cur if isnum((c["flows"].get(key) or {}).get(win)))
+
+    def n_hold(key, field):
+        return sum(1 for c in cur if isnum((c["holdings"].get(key) or {}).get(field)))
+    jp = by["JPN"]
+    return {"layers": {"buy": {w: n_flow("total", w) for w in ("last", "m3", "m12")}, "hold": {None: n_hold("all_treas", "last")}, "holdchg": {None: n_hold("all_treas", "pct12")},
+                       "us": {w: n_flow("us_total", w) for w in ("last", "m3", "m12")}},
+            "modes": {"buy": {m: n_flow(m, "m12") for m in CAP_SEC}, "hold": {m: n_hold(m, "last") for m in CAP_HOLD}},
+            "countries": len(cur), "isos": sorted(by), "pick": "JPN", "sort": ("total_m12", lambda iso: (by[iso]["flows"].get("total") or {}).get("m12")),
+            "sheet": lambda s: [("the Treasury's own row and code", ("code %s" % jp["code"]) in s["text"]), ("six classes of security and three of US buying", len(s["rows"]) == 9),
+                                ("its Treasuries held", ("%.2f tn" % (jp["holdings"]["all_treas"]["last"] / 1e6)) in s["text"] or ("%.0f bn" % (jp["holdings"]["all_treas"]["last"] / 1e3)) in s["text"])],
+            "said": [("the document is the engine's, for %s, and its grand total equals the research engine's (%s)" % (doc["as_of"], doc["checks"]["grand_total_here"]), lambda page: doc["checks"]["grand_total_matches_research"] is True),
+                     ("the Treasury's own totals are listed apart, under the boards", lambda page: page.evaluate("() => /Total Europe/.test(document.querySelector('[data-jwm-desk] .jwm-extra').innerText)"))]}
+
+
+def capital_page(page, d):
+    g = page.evaluate("() => ({ cards: document.querySelectorAll('#cards > *').length, sheet: !!document.querySelector('#jh-tearsheet *'), state: (document.getElementById('state') || {}).textContent, "
+                      "sel: (document.getElementById('selection') || { options: [] }).options.length })")
+    return (g["cards"] >= 3 and g["sel"] >= 5, "its totals cards (%d), its tearsheet (%s) and its series picker (%d series) are there; it says \"%s\"" % (g["cards"], "drawn" if g["sheet"] else "empty", g["sel"], str(g["state"])[:70]))
+
+
+def capital_extra(page, sel, check, rehearsal):
+    """The second chooser: every class of security colours the countries the document has that class for."""
+    return None
+
+
 DESKS = [
     {"key": "cycle", "page": "/global-cycle.html", "name": "Global business cycle", "docs": {"cyc": "data/global-business-cycle.json", "rec": "data/global-recession.json", "cli": "data/oecd-cli.json"},
      "expect": cycle_expect, "own": cycle_page, "before": ".stats", "go": "component-country"},
@@ -166,6 +202,7 @@ DESKS = [
      "expect": cycle_expect, "own": recession_page, "before": ".stats", "go": "recession-country"},
     {"key": "flows", "page": "/global-flow-desk.html", "name": "Money-flow engine", "docs": {"map": "data/global-flow-map.json"}, "expect": flows_expect, "own": flows_page, "before": "#mm-root", "first": True,
      "extra": flows_extra},
+    {"key": "capital", "page": "/capital-inflows.html", "name": "Capital inflows", "docs": {"cap": "data/capital-inflows-countries.json"}, "expect": capital_expect, "own": capital_page, "before": "#jh-tearsheet"},
 ]
 
 
@@ -276,6 +313,17 @@ def main():
                             page.wait_for_timeout(200)
                         g = info()
                         seen.append((layer, w, g["coloured"], g["painted"], n))
+                for layer, modes in (E.get("modes") or {}).items():                    # the second chooser of a layer (which security)
+                    page.click(sel + " [data-jl='%s']" % layer)
+                    page.wait_for_timeout(200)
+                    if layer == "buy":
+                        page.click(sel + " [data-jw='m12']")
+                    for md, n in modes.items():
+                        page.click(sel + " [data-jm='%s']" % md)
+                        page.wait_for_timeout(200)
+                        g = info()
+                        seen.append((layer, md, g["coloured"], g["painted"], n))
+                    page.click(sel + " [data-jm='%s']" % list(modes.keys())[0 if layer == "buy" else 1])
                 bad = [x for x in seen if not (x[2] == x[3] == x[4])]
                 check(not bad and sorted(set(x[0] for x in seen)) == sorted(g["layers"]), "every layer colours exactly the countries the document has a figure for: %s%s" % (
                     ", ".join("%s%s %d" % (x[0], "/" + x[1] if x[1] else "", x[2]) for x in seen), "; WRONG: %s" % bad if bad else ""))

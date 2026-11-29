@@ -7,6 +7,8 @@ series from it and writes
 It asks no provider anything.  On a day the Treasury's file has not changed it reads one small document and writes nothing.
 If the grand total it reads is not the research engine's verified grand total, it publishes nothing.
 
+Read by capital-inflows.html's world map (jh-world-map-desks.js, desk "capital").
+
 Events:  {}                 the daily check
          {"dry_run": true}  read and build whatever the day, write nothing, return the summary
          {"force": true}    build and write even when the file is the one already read
