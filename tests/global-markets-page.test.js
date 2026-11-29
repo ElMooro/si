@@ -184,3 +184,19 @@ test('a phone: a wide table scrolls inside its own box, and the seven sections k
   const reg = JSON.parse(read('config/section-registry.json')).pages['global-markets'];
   assert.deepEqual(reg.sections.map((s) => [s.n, s.key]), ids.map((id, i) => [String(i + 1), id]), 'the registry numbers them in reading order');
 });
+
+test('against the Bund is worked out from the two yields, never read from a field of that name', () => {
+  // 2026-11-29: the sovereign table's spread_vs_bund_bp is not a spread to the Bund (Germany's own reads 19 bp, Brazil's -11 under a
+  // 14% yield). The sheet said "-11 bp against the Bund" for Brazil. The page now does the subtraction itself.
+  const de = BY.DEU, jp = BY.JPN;
+  assert.equal(J.bundSpread(jp, de), Math.round((jp.bond.y10 - de.bond.y10) * 1000) / 10);
+  assert.equal(J.bundSpread(de, de), null, 'Germany has no spread to itself');
+  assert.equal(J.bundSpread({ iso3: 'XXX', bond: {} }, de), null);
+  assert.equal(J.bundSpread(jp, null), null);
+  assert.equal(J.fmtSpread(1095.3), '+1,095 bp');
+  assert.equal(J.fmtSpread(-277.2), '−277 bp');
+  assert.ok(!read('jh-global-markets.js').includes('vs_bund_bp'), 'the page reads no banked spread');
+  const eng = read('aws/lambdas/justhodl-global-markets/source/gm_desk.py');
+  assert.ok(!eng.includes('row.get("spread_vs_bund_bp")'), 'nor does the engine');
+  assert.match(eng, /b\["vs_bund_bp"\] = round\(\(b\["y10"\] - bund\["y10"\]\) \* 100\.0, 1\)/);
+});

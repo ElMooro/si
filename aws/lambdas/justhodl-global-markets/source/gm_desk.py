@@ -10,7 +10,7 @@ import gm_math as M
 import gm_universe as U
 import gm_warehouse as W
 
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 SCHEMA, COUNTRY_SCHEMA = "global-markets-desk.v1", "global-markets-country.v1"
 STALE_DAYS = 10            # a price series whose last close is this far behind the newest one in the run is not used
 LATE_DAYS = 10             # a yield, a CDS or a CISS reading older than this is shown and marked late
@@ -119,7 +119,7 @@ def build(store, now=None, log=print):
         row = sov_by.get(iso3) or {}
         if not series and row.get("yield_10y_pct") is None:
             return None, None
-        out = {"cb_rate": row.get("cb_rate_pct"), "rating": row.get("rating"), "vs_bund_bp": row.get("spread_vs_bund_bp")}
+        out = {"cb_rate": row.get("cb_rate_pct"), "rating": row.get("rating")}
         if series:
             ch, an = M.changes(series, "diff")
             out.update({"y10": round(series[-1][1], 3), "date": series[-1][0], "src": src, "freq": freq, "n": len(series), "from": series[0][0],
@@ -348,6 +348,15 @@ def build(store, now=None, log=print):
             row["bond"] = bond
         rows.append(row)
 
+    # The spread to the Bund is the desk's own: this country's 10-year yield less Germany's, each at its own last date.
+    # The sovereign table's field of that name is not that spread (Germany's own reads 19 bp, Turkey's -351 under a
+    # 35% yield: it moves like each country's own curve), so it is not read here.
+    bund = next((x["bond"] for x in rows if x["iso3"] == "DEU" and isinstance((x.get("bond") or {}).get("y10"), (int, float))), None)
+    for x in rows:
+        b = x.get("bond")
+        if b and bund and x["iso3"] != "DEU" and isinstance(b.get("y10"), (int, float)):
+            b["vs_bund_bp"] = round((b["y10"] - bund["y10"]) * 100.0, 1)
+
     # ------------------------------------------------------------------------------------------------------ the rest
     bench = []
     for sym, name, what in U.BENCHMARKS:
@@ -397,6 +406,7 @@ def build(store, now=None, log=print):
             "state": "Booming = up over a month and over three, up %.0f%% in a month or %.0f%% in three, above its 50- and 200-day averages, within %.0f%% of its 52-week high. Dumping = the mirror, %.0f%% or more under the high. Rising / Falling = three months and the 200-day average agree. Everything in dollars." % (M.BIG_MONTH, M.BIG_QUARTER, M.NEAR_HIGH, M.FAR_FROM_HIGH),
             "today": "jumped / dumped today = the last session beyond %.1f%% and beyond %.0f of its own daily standard deviations (60 sessions)" % (JUMP_PCT, JUMP_Z),
             "bonds": "the change in the 10-year yield, in basis points: a fall is a bond rally, a rise a sell-off",
+            "bund": "against the Bund = this country's 10-year yield less Germany's, each at its own last date, in basis points",
             "cds": "5-year sovereign CDS: the quote reported each day (World Government Bonds) where one is kept, otherwise the CDS desk's own measure from public trade prints; both are given on the sheet",
             "ciss": "SovCISS is the ECB's sovereign stress index, published daily for eleven euro-area governments; CISS is its systemic index (euro members, United States, United Kingdom, China)",
             "leaders": "the %d largest home-listed companies by market value; contribution = weight x move; moves from the profile file banked each day since %s" % (L.TOP, days[0] if days else "?"),

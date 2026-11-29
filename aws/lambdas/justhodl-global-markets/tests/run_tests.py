@@ -365,6 +365,11 @@ def test_a_whole_run_builds_every_layer_from_the_bucket():
     pt = by["PRT"]
     assert pt["stock"]["basis"] == "basket" and pt["stock"]["state"] is None and set(pt["stock"]["loc"]) == {"1D", "1W", "1M"} and set(pt["stock"]["usd"]) == {"1D", "1W", "1M"}
     assert by["CZE"]["bond"]["y10"] == 5.2 and by["CZE"]["bond"]["chg"] == {}
+    # the spread to the Bund is this desk's own arithmetic on the two yields; the sovereign table's field of that name is not read
+    # (the made-up table says -100 for Japan and +190 for the Czech Republic: neither is carried)
+    assert "vs_bund_bp" not in de["bond"] and jp["bond"]["vs_bund_bp"] == -130.0 and by["CZE"]["bond"]["vs_bund_bp"] == 160.0, (jp["bond"].get("vs_bund_bp"), by["CZE"]["bond"].get("vs_bund_bp"))
+    assert all(abs(x["bond"]["vs_bund_bp"] - (x["bond"]["y10"] - 3.6) * 100) < 0.06 for x in desk["countries"] if (x.get("bond") or {}).get("vs_bund_bp") is not None)
+    assert "Germany's" in desk["rules"]["bund"]
     # sovereigns the stock list does not cover come from the CDS desk; one with nothing to show is not listed
     assert by["ECU"]["sovereign_only"] and by["ECU"]["cds"]["src"] == "measured" and by["ECU"]["cds"]["chg"]["1M"] == 49.0 and by["ECU"]["region"] == "latam" and by["ECU"]["tier"] == "FM"
     assert by["NGA"]["cds"]["bp"] == 410.0 and by["NGA"]["cds"]["src"] == "reported" and "OMN" not in by

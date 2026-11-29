@@ -51,6 +51,14 @@
   function fmtBp(v) { return isNum(v) ? sign(v, Math.abs(v) < 10 ? 1 : 0) + " bp" : "–"; }
   function fmtNum(v, d) { return isNum(v) ? v.toFixed(d == null ? 2 : d) : "–"; }
   function group(v) { return String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  /* The spread to the Bund is worked out here from the two 10-year yields the document holds. The sovereign table's field
+     of that name is not that spread (Germany's own reads 19 bp), so a figure a document carries under that name is not shown. */
+  function bundSpread(c, de) {
+    var a = c && c.bond, b = de && de.bond;
+    if (!a || !b || !isNum(a.y10) || !isNum(b.y10) || c.iso3 === "DEU") return null;
+    return Math.round((a.y10 - b.y10) * 1000) / 10;
+  }
+  function fmtSpread(v) { return isNum(v) ? (v > 0 ? "+" : v < 0 ? "−" : "") + group(Math.abs(v)) + " bp" : "–"; }
   function fmtUsd(v) { return !isNum(v) ? "–" : v >= 1e12 ? "$" + (v / 1e12).toFixed(2) + "tn" : v >= 1e9 ? "$" + (v / 1e9).toFixed(1) + "bn" : "$" + (v / 1e6).toFixed(0) + "m"; }
   var MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   function day(iso) { if (!iso || String(iso).length < 10) return "–"; var p = String(iso).slice(0, 10).split("-"); return MON[+p[1] - 1] + " " + (+p[2]) + ", " + p[0]; }
@@ -445,7 +453,7 @@
       if (s && isNum(s.beta)) h += "<div><span>Sensitivity to the world</span><b>" + s.beta.toFixed(2) + "</b><em>weekly moves against " + esc((doc.world || {}).sym || "the world") + ", one year</em></div>";
       if (c.bond && isNum(c.bond.y10)) h += "<div><span>10-year yield</span><b>" + c.bond.y10.toFixed(2) + "%</b><em>" + esc(c.bond.date ? day(c.bond.date) : "as reported") + (c.bond.late ? " · late" : "") + "</em></div>";
       if (c.bond && isNum(c.bond.cb_rate)) h += "<div><span>Policy rate</span><b>" + c.bond.cb_rate.toFixed(2) + "%</b><em>" + (isNum(c.bond.y10) ? "10-year less policy rate " + fmtBp((c.bond.y10 - c.bond.cb_rate) * 100) : "") + "</em></div>";
-      if (c.bond && c.bond.rating) h += "<div><span>Rating</span><b>" + esc(c.bond.rating) + "</b><em>" + (isNum(c.bond.vs_bund_bp) ? fmtBp(c.bond.vs_bund_bp) + " against the Bund" : "") + "</em></div>";
+      if (c.bond && c.bond.rating) h += "<div><span>Rating</span><b>" + esc(c.bond.rating) + "</b><em>" + (isNum(bundSpread(c, by.DEU)) ? "10-year " + fmtSpread(bundSpread(c, by.DEU)) + " against the Bund" : "") + "</em></div>";
       if (c.cds) h += "<div><span>Sovereign CDS, 5-year</span><b>" + group(c.cds.bp) + " bp</b><em>" + esc(c.cds.src === "measured" ? "measured from trade prints" : "as reported") + (c.cds.date ? " " + day(c.cds.date) : "") +
         (c.cds.measured && c.cds.src !== "measured" ? " · prints " + group(c.cds.measured.bp) + " bp on " + day(c.cds.measured.date) : "") + "</em></div>";
       if (c.ciss && c.ciss.sov) h += "<div><span>SovCISS</span><b>" + c.ciss.sov.v.toFixed(3) + "</b><em>" + (c.ciss.sov.ended ? "ended at the ECB, last " + day(c.ciss.sov.date) : day(c.ciss.sov.date) + (isNum(c.ciss.sov.pctile) ? " · higher than " + Math.round(c.ciss.sov.pctile) + "% of its history" : "")) + "</em></div>";
@@ -617,7 +625,7 @@
   var api = {
     mount: mount, PALETTES: PALETTES, WINDOWS: WINDOWS, LAYERS: LAYERS, SPAN: SPAN, STATES: STATES, PLAIN: PLAIN, VIEWS: VIEWS, DOTS: DOTS, KEYS: KEYS,
     project: project, valueOf: valueOf, fill: fill, layerTitle: layerTitle, legendStops: legendStops, columns: columns, sortRows: sortRows, nextSort: nextSort, toCsv: toCsv,
-    checkDollars: checkDollars, statusLine: statusLine, stockMoves: stockMoves, fmtPct: fmtPct, fmtBp: fmtBp, fmtUsd: fmtUsd, day: day, mix: mix, ratingRank: ratingRank, leadName: leadName
+    checkDollars: checkDollars, statusLine: statusLine, bundSpread: bundSpread, fmtSpread: fmtSpread, stockMoves: stockMoves, fmtPct: fmtPct, fmtBp: fmtBp, fmtUsd: fmtUsd, day: day, mix: mix, ratingRank: ratingRank, leadName: leadName
   };
   return api;
 });

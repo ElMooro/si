@@ -160,7 +160,7 @@ def document(universe, funds, prior_regime, started, now):
     return {
         "generated_at": now.isoformat(),
         "generated_at_unix": int(now.timestamp()),
-        "version": "2.0.0",
+        "version": "2.0.1",
         "source": "the site's own end-of-day bank (data/warm/polygon-full/eod/), read by justhodl-global-markets; no provider is asked",
         "elapsed_seconds": round(time.time() - started, 1),
         "n_etfs": len(universe),

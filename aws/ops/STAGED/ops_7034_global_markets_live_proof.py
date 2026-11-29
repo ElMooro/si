@@ -99,7 +99,9 @@ def main():
             except Exception as exc:            # noqa: BLE001
                 say("not served yet (%s)" % str(exc)[:100])
             if 'id="gm-host"' in html and ".gm-x{" in html and "data-jh-axis" in html and '"s-glance":"1"' in html and "&gm=20261129&" in chart:      # the page as it stands since the phone fixes
-                break
+                named = re.findall(r'<script[^>]*src="(/jh-global-markets\.js[^"]*)"', html)
+                if REHEARSAL or (named and "function bundSpread" in fetch(BASE + named[0])):      # and its script since the Bund spread is worked out on the page
+                    break
             time.sleep(15)
             waited += 15
         src = re.findall(r'<script[^>]*src="(/jh-global-markets\.js[^"]*)"', html)
@@ -225,6 +227,11 @@ def main():
             check(sh["name"] == "Japan" and len(got) == 7 and all(a is not None and b is not None and abs(a - b) <= 0.051 for a, b in zip(got, want)) and sh["selOnMap"] == 1,
                   "a real click on Japan opened its sheet; its dollar moves equal the document's: %s against %s" % (row0[1:], want))
             say("stats: %s" % sh["stats"])
+            de_y, jp_y = by["DEU"]["bond"]["y10"], by["JPN"]["bond"]["y10"]
+            want_bp = round((jp_y - de_y) * 100)
+            tile = next((x for x in sh["stats"] if x.upper().startswith("RATING")), "")
+            check(("%s%d bp against the Bund" % ("+" if want_bp > 0 else "\u2212" if want_bp < 0 else "", abs(want_bp))) in tile.replace(",", ""),
+                  "against the Bund is worked out from the two yields the document holds (Japan %.3f%%, Germany %.3f%%: %+d bp): %s" % (jp_y, de_y, want_bp, tile))
             y = jp["why"]["1W"]
             check(sh["first"] == y["first"] and len(sh["drivers"]) == len(y["drivers"]), "what was behind its week, as the engine wrote it: \"%s\" then %d lines of evidence" % ((sh["first"] or "")[:200], len(sh["drivers"])))
             n_co = len(jp_doc["leaders"]["rows"])

@@ -50,6 +50,17 @@ def main():
 
         r.heading("7035 - Global Markets: its own runs, %s" % now.isoformat(timespec="minutes"))
 
+        r.section("0. The code the function holds")
+        import io, urllib.request, zipfile
+        lam = boto3.client("lambda", region_name=REGION)
+        cfg = lam.get_function_configuration(FunctionName=FN)
+        with urllib.request.urlopen(lam.get_function(FunctionName=FN)["Code"]["Location"], timeout=60) as resp:
+            zf = zipfile.ZipFile(io.BytesIO(resp.read()))
+        src = zf.read("gm_desk.py").decode("utf-8") if "gm_desk.py" in zf.namelist() else ""
+        held = (re.search(r'^VERSION = "([^"]+)"', src, re.M) or [None, None])[1]
+        check(held == "2.0.1" and 'row.get("spread_vs_bund_bp")' not in src and 'b["vs_bund_bp"] = round((b["y10"] - bund["y10"]) * 100.0, 1)' in src,
+              "the function holds version %s (code changed %s): the spread to the Bund is its own arithmetic, the sovereign table's field is not read" % (held, str(cfg.get("LastModified"))[:19]))
+
         r.section("1. Its schedule")
         g = scheduler.get_schedule(Name="global-markets-sched", GroupName="default")
         check(g.get("ScheduleExpression") == "cron(46 23 ? * * *)" and g.get("State") == "ENABLED", "global-markets-sched: %s %s tz %s" % (g.get("ScheduleExpression"), g.get("State"), g.get("ScheduleExpressionTimezone")))
@@ -82,7 +93,7 @@ def main():
         written = datetime.fromisoformat(desk["generated_at"])
         newest = max((t for t, _, _, _ in runs), default=None)
         say("the desk: generated %s, as of %s, companies as filed %s (earlier days %s); coverage %s" % (desk["generated_at"], desk["as_of"]["stocks"], desk["as_of"]["companies"], desk["as_of"]["companies_earlier"], cov))
-        check(desk["version"] == "2.0.0" and newest is not None and abs((newest - written).total_seconds()) < 400 and cov["with_stocks"] >= 45 and cov["with_bond"] >= 40 and cov["with_cds"] >= 40 and cov["with_why"] >= 40,
+        check(desk["version"] == ("2.0.1" if own else desk["version"]) and newest is not None and abs((newest - written).total_seconds()) < 400 and cov["with_stocks"] >= 45 and cov["with_bond"] >= 40 and cov["with_cds"] >= 40 and cov["with_why"] >= 40,
               "the desk is the newest run's (%s) and is whole: %d stock markets, %d yields, %d CDS, %d readings of a move" % (newest and newest.strftime("%m-%d %H:%M"), cov["with_stocks"], cov["with_bond"], cov["with_cds"], cov["with_why"]))
         if own:
             age = (written.date() - datetime.fromisoformat(desk["as_of"]["stocks"]).date()).days
@@ -91,8 +102,14 @@ def main():
         say("left out %s | notes %s | not read %s" % ([(x["what"], x["why"][:70]) for x in desk["left_out"]], desk["notes"], desk["not_read"][:5]))
         say("country documents: %s; state holds %d hashes, updated %s" % (desk.get("country_documents"), len(state.get("hashes") or {}), state.get("updated_at")))
         check((desk.get("country_documents") or {}).get("n") == len(state.get("hashes") or {}) >= 45, "one document per country, each written only when it changed (%s this run)" % (desk.get("country_documents") or {}).get("written_this_run"))
-        check(legacy.get("version") == "2.0.0" and legacy.get("n_with_data") == 15 and abs((datetime.fromisoformat(legacy["generated_at"]) - written).total_seconds()) < 400 and (legacy.get("desk") or {}).get("published") is True,
+        check(legacy.get("version") == desk["version"] and legacy.get("n_with_data") == 15 and abs((datetime.fromisoformat(legacy["generated_at"]) - written).total_seconds()) < 400 and (legacy.get("desk") or {}).get("published") is True,
               "the first engine's document was written by the same run: 15 funds, regime %s (%s)" % (legacy.get("composite_regime"), legacy.get("composite_signal")))
+        if own:
+            # 2.0.1: the spread to the Bund is the desk's own arithmetic on the two 10-year yields (the sovereign table's field of that name is not that spread)
+            de = next((c["bond"] for c in desk["countries"] if c["iso3"] == "DEU" and c.get("bond")), {})
+            sp = [(c["iso3"], c["bond"]["vs_bund_bp"], round((c["bond"]["y10"] - de["y10"]) * 100.0, 1)) for c in desk["countries"] if isinstance((c.get("bond") or {}).get("vs_bund_bp"), (int, float))]
+            check("vs_bund_bp" not in de and len(sp) >= 40 and all(abs(a - b) < 0.11 for _, a, b in sp),
+                  "against the Bund = its 10-year yield less Germany's (%s%%) for %d countries: %s" % (de.get("y10"), len(sp), ", ".join("%s %+.0f" % (i, a) for i, a, _ in sorted(sp, key=lambda x: -x[1])[:4] + sorted(sp, key=lambda x: x[1])[:3])))
         movers = sorted([c for c in desk["countries"] if c.get("why", {}).get("1D")], key=lambda c: -abs(c["stock"]["usd"].get("1D") or 0))[:5]
         for c in movers:
             say("  %s last session %+.1f%%: %s" % (c["name"], c["why"]["1D"]["r"], c["why"]["1D"]["first"][:300]))

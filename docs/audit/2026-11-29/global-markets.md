@@ -21,7 +21,7 @@ sovereign cds, sovereign ciss . call it global markets".
 
 ## What was built
 
-Engine `justhodl-global-markets` 2.0.0 (1024 MB, 300 s, Scheduler `global-markets-sched` `cron(46 23 ? * * *)`,
+Engine `justhodl-global-markets` 2.0.1 (1024 MB, 300 s, Scheduler `global-markets-sched` `cron(46 23 ? * * *)`,
 about 40 s a run). It reads the site's bucket only (`gm_warehouse.py` lists every key) and asks no provider.
 
 | Module | What it holds |
@@ -58,7 +58,27 @@ views; a sheet per country; booming and dumping with the reason; regions; every 
   median gap 1.07 points; the baskets against their indexes, median gap 0.35.
 - ops 7033 go-live 2026-11-29 03:38-03:39 UTC, 0 failed: the deployed zip read, the schedule moved from 07:15 to
   23:46 UTC through `cadence_apply` (backup in the private bucket), one run by hand at 03:39:10 UTC (quiet, 40 s).
-- ops 7034 live proof in a real browser; ops 7035 reads the engine's own runs (read-only).
+- ops 7034 live proof in a real browser, 2026-11-29 04:09 UTC: 31 checks, 0 failed (the page, the four layers, Japan's
+  sheet from a real click, the table, a 390 px phone, the chart's button by a real click). Its first two runs failed on
+  the phone alone: the page was 508 px wider than the screen with a sheet open, then the section numbers came out
+  3, 1, 2 and the menu's blocks were numbered. Both repaired before the passing run.
+- ops 7035 reads the code the function holds and the engine's own runs (read-only, no invoke).
+
+## Found by looking at the proof's screenshots: "against the Bund"
+
+Brazil's sheet read "-11 bp against the Bund" under a 14.28% yield. The figure came from
+`data/global-sovereign.json` `spread_vs_bund_bp`, which is not a spread to the Bund: Germany's own row reads +19 bp,
+Turkey's -351 bp under a 35% yield, Japan's +88 bp with a yield 63 bp below Germany's. The sovereign engine fills it
+from its source's `mainSpreadValue` (`sovereign_sources.py`); it moves like each country's own curve. Of 37 countries
+with both figures, 33 differed from yield-less-Bund by more than 15 bp.
+
+- Page (live at once): `bundSpread(c, DEU)` does the subtraction from the two 10-year yields the document holds; the
+  page reads no field of that name.
+- Engine 2.0.1: `vs_bund_bp` = the country's 10-year yield less Germany's, each at its own last date; the banked field
+  is not read. Deployed without a run by hand: the document carries it from the engine's own 23:46 UTC run.
+- Not changed, Khalid's to decide: the field itself and its other readers (`justhodl-global-sovereign`'s stress score,
+  `justhodl-bond-desk`, `justhodl-euro-fragmentation`, `justhodl-sovereign-stress`, and the Khalid engine's risk
+  board, which is left alone by standing order).
 
 ## Traps
 
@@ -73,6 +93,14 @@ views; a sheet per country; booming and dumping with the reason; regions; every 
 7. A grid column does not shrink below its content unless its items have `min-width:0`; a table in a scroll box still
    widens its grid parent without it. The phone check must be run with a sheet open.
 8. A US-listed country fund's "last session" spans a US holiday; the local index's does not. Both are shown.
+9. Section numbers (`jh-sections.js`) depend on the screen and on which block fills first: on a phone the menu's blocks
+   were numbered and the page's came out 3, 1, 2. A new page names its sections' parent with `data-jh-axis` and enters
+   its sections in `config/section-registry.json` in reading order (keys = the sections' ids); the build bakes that
+   map into the page. A pin by `data-jh-sec` on a top-level section does not work (the pass blanks it first).
+10. A field's name in another engine's document is not evidence of what it holds: check it against a country whose
+    answer is known (Germany against the Bund must be 0).
+11. A live proof that follows a push must wait for the pages build to finish (about ten minutes), or wait on a marker
+    that only the new build carries.
 
 ## Take-back
 
