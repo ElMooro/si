@@ -63912,10 +63912,72 @@
    ],
    "next": 8,
    "crawled_at": "2026-11-28T15:59:17+00:00"
+  },
+  "global-markets": {
+   "title": "Global markets · JustHodl.AI",
+   "sections": [
+    {
+     "n": "1",
+     "key": "s-glance",
+     "title": "At a glance",
+     "id": "s-glance",
+     "sub": [],
+     "first_seen": "2026-11-29"
+    },
+    {
+     "n": "2",
+     "key": "s-map",
+     "title": "The world map",
+     "id": "s-map",
+     "sub": [],
+     "first_seen": "2026-11-29"
+    },
+    {
+     "n": "3",
+     "key": "s-sheet",
+     "title": "Country sheet",
+     "id": "s-sheet",
+     "sub": [],
+     "first_seen": "2026-11-29"
+    },
+    {
+     "n": "4",
+     "key": "gm-board",
+     "title": "Booming and dumping",
+     "id": "gm-board",
+     "sub": [],
+     "first_seen": "2026-11-29"
+    },
+    {
+     "n": "5",
+     "key": "s-regions",
+     "title": "Regions",
+     "id": "s-regions",
+     "sub": [],
+     "first_seen": "2026-11-29"
+    },
+    {
+     "n": "6",
+     "key": "s-table",
+     "title": "Every country",
+     "id": "s-table",
+     "sub": [],
+     "first_seen": "2026-11-29"
+    },
+    {
+     "n": "7",
+     "key": "s-method",
+     "title": "How it is measured, and where it is read",
+     "id": "s-method",
+     "sub": [],
+     "first_seen": "2026-11-29"
+    }
+   ],
+   "next": 8
   }
  },
  "generated_at": "2026-11-28T15:59:17+00:00",
- "n_pages": 542,
- "n_sections": 5314,
+ "n_pages": 543,
+ "n_sections": 5321,
  "n_panels": 2128
 }

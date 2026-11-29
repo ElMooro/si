@@ -168,3 +168,19 @@ test('the document it was cut from is whole, and the page\'s own check of it hol
   for (const word of ['"isin', '"cusip', '"figi', 'apikey']) assert.ok(!blob.includes(word), word);
   for (const h of jp.headlines) assert.deepEqual(Object.keys(h).sort(), ['d', 'k', 'p', 't', 'u'], 'a headline is its title, its day, its publisher and its link: no article text');
 });
+
+test('a phone: a wide table scrolls inside its own box, and the seven sections keep their numbers on every screen', () => {
+  // ops 7034, 2026-11-29: with a country's sheet open the page was 508 px wider than a 390 px screen (the companies table,
+  // then the two-column blocks); and the section numbers came out 3, 1, 2 on a phone and the menu's own blocks were numbered.
+  const page = read('global-markets.html'), js = read('jh-global-markets.js');
+  assert.match(js, /function wrapTables\(h\)/);
+  assert.match(js, /el\.innerHTML = wrapTables\(h\);/, "the sheet's tables are wrapped");
+  assert.match(js, /q\("#gm-method-body"\)\.innerHTML = wrapTables\(h\);/, "the method's tables are wrapped");
+  assert.match(page, /\.gm-x\{overflow-x:auto;max-width:100%/);
+  assert.match(page, /\.gm-cols>div\{min-width:0\}/, 'a grid column may shrink below its table');
+  assert.match(page, /<div class="container" id="gm-host" data-jh-axis="1">/, "the page says which block holds its sections, so the menu's blocks are never numbered");
+  const ids = [...page.matchAll(/<section id="([^"]+)">/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ['s-glance', 's-map', 's-sheet', 'gm-board', 's-regions', 's-table', 's-method']);
+  const reg = JSON.parse(read('config/section-registry.json')).pages['global-markets'];
+  assert.deepEqual(reg.sections.map((s) => [s.n, s.key]), ids.map((id, i) => [String(i + 1), id]), 'the registry numbers them in reading order');
+});

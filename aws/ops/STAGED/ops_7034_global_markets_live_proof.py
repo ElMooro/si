@@ -26,6 +26,7 @@ NAME = "ops_7034_global_markets_live_proof"
 REGION, LIVE = "us-east-1", "justhodl-dashboard-live"
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 MINUS = "−"
+SEVEN = ["\u00a7%d" % i for i in range(1, 8)]      # the seven sections, numbered in reading order on every screen
 REHEARSAL = os.environ.get("GM_PROOF_REHEARSAL")      # a local copy of the site: no chart page, no bucket
 if REHEARSAL:
     BASE = REHEARSAL
@@ -97,7 +98,7 @@ def main():
                 chart = "&gm=20261129&" if REHEARSAL else fetch(BASE + "/chart.html?t=%d" % (time.time() * 1000))
             except Exception as exc:            # noqa: BLE001
                 say("not served yet (%s)" % str(exc)[:100])
-            if 'id="gm-host"' in html and ".gm-x{" in html and "&gm=20261129&" in chart:      # .gm-x: the page as it stands since the phone fix
+            if 'id="gm-host"' in html and ".gm-x{" in html and "data-jh-axis" in html and '"s-glance":"1"' in html and "&gm=20261129&" in chart:      # the page as it stands since the phone fixes
                 break
             time.sleep(15)
             waited += 15
@@ -146,7 +147,7 @@ def main():
                         ok = False
                     shown.append("%s %s %s/%s" % (iso, col, tds[i] if tds and i is not None else None, want))
             check(ok and len(shown) >= 24, "table cells equal the document: %s" % "; ".join(shown[:14]))
-            check(g["wide"] <= 0 and errs == [] and len(g["badges"]) == 7 and not any(b.startswith("INSIDE") for b in g["badges"]),
+            check(g["wide"] <= 0 and errs == [] and g["badges"] == SEVEN,
                   "no sideways scroll (%d px), no script error %s, seven numbered sections and no stray badge: %s" % (g["wide"], errs[:2], g["badges"]))
             say("the page's own check: %s" % g["check"])
             page.evaluate("() => document.getElementById('s-map').scrollIntoView()")
@@ -274,9 +275,31 @@ def main():
             shots["6-booming-and-dumping"] = page.screenshot(type="jpeg", quality=55)
             ctx.close()
 
-            r.section("6. chart.html: the Global markets button")
+            r.section("6. On a phone")
+            ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA)
+            page = ctx.new_page()
+            perrs = []
+            page.on("pageerror", lambda e: perrs.append(str(e)[:200]))
+            page.goto(BASE + "/global-markets.html?c=BRA&t=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_selector("#gm-host[data-ready='1']", timeout=60000)
+            page.wait_for_timeout(2500)
+            ph = page.evaluate(PAGE)
+            mapw = page.evaluate("() => document.querySelector('#gm-map svg').getBoundingClientRect().width")
+            check(ph["wide"] <= 0 and mapw > 300 and ph["sheet"] == "Brazil" and perrs == [] and ph["badges"] == SEVEN,
+                  "390 px wide: the page is %d px wider than the screen, the map %d px, the link ?c=BRA opened %s, errors %s, sections %s" % (ph["wide"], mapw, ph["sheet"], perrs[:2], ph["badges"]))
+            wide_tables = page.evaluate("""() => Array.from(document.querySelectorAll('#gm-sheet table')).map(t => { const x = t.closest('.gm-x'); return x ? [t.scrollWidth, x.clientWidth, getComputedStyle(x).overflowX] : null; })""")
+            check(bool(wide_tables) and all(w and w[2] == "auto" for w in wide_tables) and any(w[0] > w[1] for w in wide_tables),
+                  "every table on the sheet sits in its own scroll box (%d tables; the widest is %d px in a %d px box)" % (len(wide_tables), max(w[0] for w in wide_tables if w), max(w[1] for w in wide_tables if w)))
+            page.evaluate("() => document.getElementById('gm-sheet').scrollIntoView()")
+            page.wait_for_timeout(400)
+            shots["9a-phone-sheet"] = page.screenshot(type="jpeg", quality=50)
+            page.evaluate("() => document.getElementById('s-map').scrollIntoView()")
+            page.wait_for_timeout(400)
+            shots["9-phone"] = page.screenshot(type="jpeg", quality=50)
+            ctx.close()
+            r.section("7. chart.html: the Global markets button")
             if REHEARSAL:
-                raise SystemExit("rehearsal: sections 1-5 done, %d failed" % len(fails))
+                raise SystemExit("rehearsal: sections 1-6 done, %d failed%s" % (len(fails), "".join("\n   " + f for f in fails)))
             ctx = browser.new_context(viewport={"width": 1600, "height": 950}, user_agent=UA)
             page = ctx.new_page()
             page.goto(BASE + "/chart.html?s=SPY&t=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
@@ -325,22 +348,6 @@ def main():
             shots["8-desk-in-chart"] = page.screenshot(type="jpeg", quality=50)
             ctx.close()
 
-            r.section("7. On a phone")
-            ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA)
-            page = ctx.new_page()
-            perrs = []
-            page.on("pageerror", lambda e: perrs.append(str(e)[:200]))
-            page.goto(BASE + "/global-markets.html?c=BRA&t=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
-            page.wait_for_selector("#gm-host[data-ready='1']", timeout=60000)
-            page.wait_for_timeout(2500)
-            ph = page.evaluate(PAGE)
-            mapw = page.evaluate("() => document.querySelector('#gm-map svg').getBoundingClientRect().width")
-            check(ph["wide"] <= 0 and mapw > 300 and ph["sheet"] == "Brazil" and perrs == [] and not any(b.startswith("INSIDE") for b in ph["badges"]),
-                  "390 px wide: the page is %d px wider than the screen, the map %d px, the link ?c=BRA opened %s, errors %s" % (ph["wide"], mapw, ph["sheet"], perrs[:2]))
-            page.evaluate("() => document.getElementById('s-map').scrollIntoView()")
-            page.wait_for_timeout(400)
-            shots["9-phone"] = page.screenshot(type="jpeg", quality=50)
-            ctx.close()
             browser.close()
 
         for k, img in shots.items():
