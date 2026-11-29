@@ -60,6 +60,8 @@ by hand at first light (disclosed to Khalid).
   Rehearsal: `WM_PROOF_REHEARSAL=<local site>`, `WM_PROOF_DESKS=a,b`.
 - `ops_7042_dollar_map_live_proof.py` section 5b: the Positioning layer.
 - `ops_7064_map_engines_own_runs_check.py` (read-only, never invokes): the three engines' own runs.
+- `ops_7065_map_pages_served_probe.py`: the site build stamps each script's `?v=` with a hash of its content, so a page
+  always asks for the current copy; the tag in the repo's file is only a placeholder.
 - `ops_7063_data_page_width_probe.py`: data.html was already wider than the window (the site's right-hand side panel,
   `aside.jhr-panel` of jh-right-rail.js: 177 px at 1440, 521 px on a phone), with or without the map. Not changed.
 

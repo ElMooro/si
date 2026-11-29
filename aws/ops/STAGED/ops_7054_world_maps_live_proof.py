@@ -37,7 +37,7 @@ REHEARSAL = os.environ.get("WM_PROOF_REHEARSAL")
 if REHEARSAL:
     BASE = REHEARSAL
 ONLY = [x for x in os.environ.get("WM_PROOF_DESKS", "").split(",") if x]
-TAG = re.search(r"/jh-world-map-desks\.js\?v=(\w+)", (ROOT / "data.html").read_text(encoding="utf-8")).group(1)      # the copy of the map's scripts every page asks for
+SCRIPTS = {}                                              # the desks script as served, by the tag a page asks for it under (the site build stamps each script's content there)
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 _MASK = [(re.compile(r"(api_?key=)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
 MINUS = "−"
@@ -544,12 +544,18 @@ def main():
             while True:
                 html = fetch(BASE + d["page"] + "?t=%d" % (time.time() * 1000))
                 n = html.count('data-jwm-desk="%s"' % d["key"])
-                if (n == 1 and html.count("/jh-world-map.js?v=" + TAG) == 1 and html.count("/jh-world-map-desks.js?v=" + TAG) == 1) or time.time() > deadline:
+                tag = (re.search(r"/jh-world-map-desks\.js\?v=(\w+)", html) or [None, None])[1]
+                if tag and tag not in SCRIPTS:
+                    try:
+                        SCRIPTS[tag] = fetch(BASE + "/jh-world-map-desks.js?v=" + tag)
+                    except Exception:                    # noqa: BLE001
+                        SCRIPTS[tag] = ""
+                knows = bool(tag) and ("DESKS.%s = " % d["key"]) in SCRIPTS.get(tag, "")
+                if (n == 1 and html.count("/jh-world-map.js?v=") == 1 and html.count("/jh-world-map-desks.js?v=") == 1 and knows) or time.time() > deadline:
                     break
                 time.sleep(20)
-            tags = sorted(set(re.findall(r"/jh-world-map(?:-desks)?\.js\?v=(\w+)", html)))
-            if check(n == 1 and html.count("/jh-world-map.js?v=" + TAG) == 1 and html.count("/jh-world-map-desks.js?v=" + TAG) == 1 and html.index("/jh-world-map.js?v=") < html.index("/jh-world-map-desks.js?v="),
-                     "%s is served with the map's place once and its two scripts once (the copy tagged %s; served: %s), the kit first" % (d["page"], TAG, tags)):
+            if check(n == 1 and html.count("/jh-world-map.js?v=") == 1 and html.count("/jh-world-map-desks.js?v=") == 1 and knows and html.index("/jh-world-map.js?v=") < html.index("/jh-world-map-desks.js?v="),
+                     "%s is served with the map's place once and its two scripts once, the kit first; the desks script it asks for (stamped %s by the site build) knows this desk" % (d["page"], tag)):
                 ready.append(d)
 
         sync_playwright = A.ensure_playwright(r.log)

@@ -932,9 +932,10 @@ Record: `docs/audit/2026-11-29/dollar-world-map.md`.
 
 ## Traps banked — ops 7052–7064 (the world map on eleven more pages, 2026-11-29)
 
-- **A new desk in `jh-world-map-desks.js` needs a new `?v=` tag on EVERY page that carries the map.** The edge and a
-  visitor's browser keep the old copy under the old tag, and a host whose desk the old copy does not know stays empty.
-  `tests/deployment/test_world_data.py` holds every page to one tag; `ops_7054` waits for the tag the repo's pages ask for.
+- **The site build stamps every script's `?v=` with a hash of its content** (ops 7065: the pages are served asking for
+  `jh-world-map.js?v=792f19ad`, whatever tag the repo's file carries). A changed script is therefore a new URL on every
+  page at the next deploy; a hand-bumped tag changes nothing and a proof must never wait for the repo's tag to appear.
+  `ops_7054` reads the tag the served page asks for and checks that the desks script under it knows the desk.
 - **A map never downloads a large document a second time.** For two documents of 9 and 15 MB a small engine cuts what a
   map draws (`justhodl-trade-map`); for the 8 MB geo document, read uncached by its page, the map draws the table the
   page itself rendered (`desk.page`), and waits until that table is whole ("N of N countries").
