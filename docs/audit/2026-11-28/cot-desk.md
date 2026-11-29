@@ -152,6 +152,12 @@ roll and carries no marks.
 ### 5. A button on the chart
 
 `COT extremes`, right after Risk Map. The workspace entry `cot` is as it was; 13F and Leaders stay neighbours.
+
+The same evening he asked for the name ("do you have an icon in chart.html for cot? if not add it and name it COT"):
+the button's name on the bar is `COT` and its tooltip starts with it; id, glyph, place, click and the workspace entry
+are unchanged. Cache tag `&cot=20261128b`; ledger layer `peelCotName*` under the button's; live proof ops 7029
+(10 checks, 0 failed, 2026-11-29 02:20 UTC). The edge served the new `chart.html` 510 s after the push even with a
+`?t=` query: a page proof waits for its cache tag before it opens a browser.
 Ledger layer `peelCotButton*` (taken off first inside each `peelEvaButtons*`); `tests/chart-cot-button.test.js`.
 
 ### Proof
