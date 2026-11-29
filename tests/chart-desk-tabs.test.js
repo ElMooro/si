@@ -35,13 +35,13 @@ test('each of the twelve buttons is on the bar once, under the name Khalid gave 
   // the twelve are each where they were, in the order they had, with those two as Value's neighbours.
   const BESIDE_VALUE = ['btn-eva', 'btn-coc'];
   assert.deepEqual(every.slice(every.indexOf('btn-val'), every.indexOf('btn-val') + 4), ['btn-val', 'btn-eva', 'btn-coc', 'btn-cbond']);
-  const ids = every.filter((x) => !BESIDE_VALUE.includes(x));
+  const ids = every.filter((x) => !BESIDE_VALUE.includes(x) && x !== 'btn-cot');      // COT extremes stands after Risk Map (2026-11-28), far from these
   const at = ids.indexOf('btn-rsch');
   assert.equal(ids[at - 1], 'btn-snip');
   assert.deepEqual(ids.slice(at, at + 12), TABS.map((t) => t[0]));
   assert.equal(ids[at + 12], 'btn-alrt');
   assert.equal(ids.length, 44);          // 43 with the twelve; the Held by funds button of 2026-11-27 makes 44 (beside Credit, far from these)
-  assert.equal(every.length, 46);        // and the two beside Value make 46
+  assert.equal(every.length, 47);        // the two beside Value make 46, COT extremes 47
   for (const [id, , , glyph, label] of TABS) {
     const m = new RegExp("<button class='wsico wsdesk' id=" + id + " title='([^']+)'><span class=g>([^<]+)</span><span class=l>([^<]+)</span></button>").exec(ENGINE);
     assert.ok(m, id);

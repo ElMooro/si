@@ -156,6 +156,17 @@ test('the page says when the next report is due and when it is late', () => {
   assert.deepEqual(J.nextDue(doc, '2026-11-28'), { next_report: '2026-11-24', due: '2026-11-27', late: true, age: 11 });
   assert.equal(J.nextDue(doc, '2026-11-27').late, false);
   assert.equal(J.nextDue(doc, '2026-11-20').age, 3);
+  // the engine's own calendar, when the document carries it: Thanksgiving moves the next report to the Monday
+  const held = Object.assign({}, doc, { next_report: { positions_of: '2026-11-24', due: '2026-11-30', moved_by: ['Thanksgiving Day'], current_for_days: 13 } });
+  assert.deepEqual(J.nextDue(held, '2026-11-28'), { next_report: '2026-11-24', due: '2026-11-30', late: false, age: 11, known: true, moved_by: ['Thanksgiving Day'] });
+  assert.equal(J.nextDue(held, '2026-12-01').late, true);
+  assert.ok(/moves it from the Friday/.test(script) && /Until then this is the newest report there is/.test(script));
+});
+
+test('a stand-in price is named on the sheet and a window that holds a roll is marked, never dropped', () => {
+  assert.ok(/m\.px\.stand/.test(script) && /no dollar figure is taken from it/.test(script));
+  assert.ok(/not adjusted for the roll/.test(script) && /x\.e\.jump/.test(script) && /a\.jump/.test(script) && /cd-dag/.test(script));
+  assert.ok(/\.cd-dag\{/.test(html) && /\.cd-stand\{/.test(html), 'the two marks are styled in the page frame');
 });
 
 test('figures are written the same way everywhere', () => {

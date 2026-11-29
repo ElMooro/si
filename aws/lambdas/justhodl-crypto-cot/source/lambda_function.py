@@ -1,4 +1,4 @@
-"""justhodl-crypto-cot · v1.0 — CME Bitcoin & Ether COT (institutional positioning).
+"""justhodl-crypto-cot · v1.1 — CME Bitcoin & Ether COT (institutional positioning).
 
 You track Deribit/OKX perps (leverage of the crypto-native crowd) but nothing showed REGULATED
 institutional positioning. The CFTC Commitments of Traders (Traders in Financial Futures report)
@@ -12,29 +12,25 @@ The high-signal read is the SPLIT: asset managers net long while leveraged funds
 classic ETF-era cash-and-carry footprint (institutions accumulating, hedge funds harvesting basis,
 NOT directionally bearish). Each cohort's net is percentile-ranked over ~3y to flag extremes.
 
-SOURCE: CFTC public reporting (Socrata, free) — same TFF dataset the COT-extremes scanner uses.
-Weekly data; self-history + central FDR ledger registration of the asset-manager directional lean.
+SOURCE (v1.1, 2026-11-28): the warehouse's CFTC bank (data/warm/cftc/history/, the Traders in Financial
+Futures report, futures only) — the same rows this engine used to ask the CFTC's API for, 160 weeks a
+contract. Nothing here reaches outside the bucket; a bank that cannot be read leaves the last document
+standing. Weekly data; self-history + central FDR ledger registration of the asset-manager directional lean.
 """
 import json
 import time
-import urllib.request
-import urllib.parse
 from datetime import datetime, timezone
 
 import boto3
+from cftc_bank_read import Bank
 
 s3 = boto3.client("s3", region_name="us-east-1")
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/crypto-cot.json"
 HIST_KEY = "data/crypto-cot-history.json"
-TFF = "https://publicreporting.cftc.gov/resource/gpe5-46if.json"
+REPORT = "tff"
+WEEKS = 160
 CONTRACTS = {"BTC": "133741", "ETH": "146021"}
-
-
-def _get(url, timeout=40):
-    req = urllib.request.Request(url, headers={"User-Agent": "JustHodl Research raafouis@gmail.com"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        return json.loads(r.read())
 
 
 def _f(r, k):
@@ -48,10 +44,9 @@ def _pctile(v, arr):
     return round(100 * sum(1 for x in arr if x <= v) / len(arr)) if arr else None
 
 
-def cot(code):
-    params = {"cftc_contract_market_code": code,
-              "$order": "report_date_as_yyyy_mm_dd DESC", "$limit": "160"}
-    rows = _get(TFF + "?" + urllib.parse.urlencode(params))
+def cot(code, bank=None):
+    bank = bank or Bank(s3, BUCKET)
+    rows = bank.recent(REPORT, [code], limit=WEEKS).get(code)
     if not rows:
         return {"_err": "no rows"}
     am_hist = [_f(r, "asset_mgr_positions_long") - _f(r, "asset_mgr_positions_short") for r in rows]
@@ -98,14 +93,20 @@ def cot(code):
 
 def lambda_handler(event, context):
     t0 = time.time()
-    out = {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "version": "1.0"}
+    out = {"generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "version": "1.1"}
     diag = []
+    bank = Bank(s3, BUCKET)
     for sym, code in CONTRACTS.items():
         try:
-            out[sym.lower()] = cot(code)
+            out[sym.lower()] = cot(code, bank)
         except Exception as e:
             out[sym.lower()] = {"_err": str(e)[:120]}
             diag.append("%s:%s" % (sym, str(e)[:60]))
+
+    if all((out.get(sym.lower()) or {}).get("_err") for sym in CONTRACTS):
+        # nothing could be read (the bank is unavailable): the last document and its history stand
+        print("[crypto-cot] nothing read: %s" % "; ".join(diag))
+        return {"statusCode": 503, "body": json.dumps({"error": "bank_unavailable", "diag": diag})}
 
     btc = out.get("btc") or {}
     am = btc.get("asset_mgr") or {}
@@ -134,7 +135,7 @@ def lambda_handler(event, context):
         diag.append("hist:" + str(e)[:60])
 
     out["duration_s"] = round(time.time() - t0, 1)
-    out["sources"] = ["CFTC TFF (publicreporting.cftc.gov) — CME Bitcoin 133741 / Ether 146021"]
+    out["sources"] = ["CFTC TFF, read from the warehouse's CFTC bank — CME Bitcoin 133741 / Ether 146021"]
     if diag:
         out["_diag"] = diag
     s3.put_object(Bucket=BUCKET, Key=OUT_KEY, Body=json.dumps(out, default=str).encode(),

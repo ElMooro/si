@@ -37,6 +37,7 @@ if "botocore.config" not in sys.modules:
     sys.modules["botocore"] = types.ModuleType("botocore")
     sys.modules["botocore.config"] = types.SimpleNamespace(Config=lambda **k: None)
 
+import cot_calendar as C          # noqa: E402
 import cot_data                    # noqa: E402
 import cot_desk as D               # noqa: E402
 import cot_markets as K            # noqa: E402
@@ -301,6 +302,76 @@ def what_followed_is_counted_from_the_first_close_after_publication_one_case_per
     late = M.what_followed(ords, values, p_ords[:len(p_ords) - 500], p_closes[:len(p_closes) - 500])
     assert all("26" not in e["fwd"] for e in late["high"]["list"] if ords[e["i"]] + 4 + 182 > p_ords[len(p_ords) - 501])
     assert M.what_followed(ords[:150], values[:150], p_ords, p_closes) is None                              # too short a record to say anything
+    assert all("jump" not in e for side in ("high", "low") for e in study[side]["list"]) and "jump" not in study["base"]["13"]
+
+
+@test
+def a_window_that_holds_a_roll_or_a_dislocation_is_counted_and_marked():
+    n = 400
+    ords = [7000 + 7 * i for i in range(n)]
+    values = [math.sin(i / 11.0) for i in range(n)]
+    p_ords = list(range(7000, 7000 + 7 * n + 400))
+    p_closes = [100.0 + 0.05 * k for k in range(len(p_ords))]
+    plain = M.what_followed(ords, values, p_ords, p_closes)
+    first = plain["high"]["list"][0]
+    day = ords[first["i"]] + 3 + 1 + 40                                    # forty days into the first high episode: inside 13 and 26 weeks, after 4
+    k = p_ords.index(day)
+    p_closes = p_closes[:k] + [c * 0.6 for c in p_closes[k:]]              # the price gaps down 40% in a day, as a roll in steep backwardation can
+    assert M.jump_days(p_ords, p_closes) == [day]
+    study = M.what_followed(ords, values, p_ords, p_closes)
+    one = study["high"]["list"][0]
+    assert one["i"] == first["i"] and one["jump"] == ["13", "26"] and one["fwd"]["4"] == first["fwd"]["4"] and one["fwd"]["13"] < -30
+    assert study["high"]["after"]["13"]["jump"] >= 1 and "jump" not in study["high"]["after"]["4"]
+    assert study["high"]["after"]["13"]["n"] == plain["high"]["after"]["13"]["n"]                           # marked, never dropped
+    dates = ["d%d" % i for i in range(n)]
+    assert D.full_study(study, dates)["high"]["list"][0]["jump"] == ["13", "26"] and "jump" not in D.full_study(plain, dates)["high"]["list"][0]
+
+
+@test
+def the_cftcs_calendar_moves_a_report_past_a_federal_holiday_and_a_report_is_current_until_the_next_is_due():
+    assert C.release(date(2026, 11, 17)) == (date(2026, 11, 20), [])
+    assert C.next_report(date(2026, 11, 17)) == {"positions_of": date(2026, 11, 24), "due": date(2026, 11, 30), "moved_by": ["Thanksgiving Day"]}
+    assert C.current_limit_days(date(2026, 11, 17)) == 13 and C.current_limit_days(date(2026, 11, 24)) == 10
+    assert C.release(date(2026, 12, 22)) == (date(2026, 12, 28), ["Christmas Day"])
+    assert C.release(date(2026, 12, 29)) == (date(2027, 1, 4), ["New Year's Day"])
+    assert C.next_positions(date(2023, 6, 27)) == date(2023, 7, 3)                         # the Tuesday was the Fourth of July: positions are Monday's
+    assert C.release(date(2023, 7, 3)) == (date(2023, 7, 10), ["Independence Day"]) and C.next_positions(date(2023, 7, 3)) == date(2023, 7, 11)
+    assert C.release(date(2025, 6, 17)) == (date(2025, 6, 23), ["Juneteenth"])
+    assert C.release(date(2026, 1, 20)) == (date(2026, 1, 23), [])                         # a Monday holiday is before the positions day
+    assert C.federal_holidays(2027)[date(2027, 12, 31)] == "New Year's Day"                # 1 January 2028 is a Saturday
+    assert len(C.federal_holidays(2026)) == 11 and C.federal_holidays(2020).get(date(2020, 6, 19)) is None
+    spans = [C.current_limit_days(date(2016, 1, 5) + timedelta(weeks=k)) for k in range(600)]
+    assert min(spans) == 10 and max(spans) <= 14 and spans.count(10) > 480
+
+    def row(report, today):
+        history = [{"date": (report - timedelta(weeks=40 - i)).isoformat(), "ratio": i / 100.0, "spec_net": i, "open_int": 100, "status": "VALID"} for i in range(41)]
+        return cot_data.summarize("ES", {"name": "S&P 500", "category": "equity_index"}, {"history": history, "report_type": "tff", "refresh_status": "FETCHED"}, today)
+    held = row(date(2026, 11, 17), date(2026, 11, 29))                                     # twelve days old in Thanksgiving week: still the newest report there is
+    assert held["status"] == "ok" and held["percentile"] == 100.0 and held["next_report_due"] == "2026-11-30" and held["current_for_days"] == 13
+    assert row(date(2026, 11, 17), date(2026, 11, 30))["status"] == "ok" and row(date(2026, 11, 17), date(2026, 12, 1))["status"] == "stale_report"
+    assert row(date(2026, 10, 6), date(2026, 10, 16))["status"] == "ok" and row(date(2026, 10, 6), date(2026, 10, 17))["status"] == "stale_report"   # an ordinary week: ten days, as before
+
+
+@test
+def a_price_says_what_it_is_and_a_stand_in_is_named_and_never_priced_into_dollars():
+    by = {m["t"]: m for m in K.CORE.values()}
+    assert all(m["px"] for m in K.CORE.values()), [m["t"] for m in K.CORE.values() if not m["px"]]
+    assert [by[t]["kind"] for t in ("ES", "6E", "CL", "BTC", "MFS", "EMD", "NIY")] == ["index", "spot", "future", "coin", "fund", "index", "index"]
+    stand = sorted(t for t, m in by.items() if m["stand"])
+    assert stand == ["MFS", "MME", "SR1", "SR3", "TN", "UB", "ZW"]
+    assert all(by[t]["size"] is None and by[t]["pxname"] and len(by[t]["stand"]) > 40 for t in stand)
+    assert by["EMD"]["size"] == 100 and by["EMD"]["px"] == ("fmp", "^MID") and by["NIY"]["size"] is None       # yen: no dollar figure without the exchange rate
+    assert by["UB"]["face"] == 100000 and by["SR3"]["face"] == 1000000                                         # rates are dollars by face value, price or no price
+    try:
+        K._m("X", "x", "eq", ("fmp", "EFA"), 50, stand="a stand-in")
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("a stand-in price was given a contract size")
+    ords = list(range(7000, 7400))
+    px = {"sym": "EFA", "label": "a fund", "inv": False, "what": "fund", "stand": "stands in", "ords": ords, "closes": [50.0 + 0.01 * k for k in range(400)]}
+    block, at = D.price_block(px, [7350, 7357, 7364], 2, [100, 110, 120])
+    assert block["what"] == "fund" and block["stand"] == "stands in" and at == px["closes"][364]
 
 
 @test
@@ -444,7 +515,7 @@ def a_run_publishes_v2_to_the_figure_then_the_desk_and_a_second_run_rewrites_no_
     body, sent = run()
     assert body["desk_status"] == "PUBLISHED" and body["summary"] == {**body["summary"], "n_processed": 3, "n_errors": 0, "n_unranked": 0}
     v2 = json.loads(FAKE.store["cot/extremes/current.json"])
-    assert v2["schema_version"] == "cot-extremes.v2" and v2["engine"] == L.ENGINE and v2["execution_eligible"] is False and v2["engine_version"] == "3.0.0"
+    assert v2["schema_version"] == "cot-extremes.v2" and v2["engine"] == L.ENGINE and v2["execution_eligible"] is False and v2["engine_version"] == "3.1.0"
     panel = W.load_panel(FAKE, "b", log=lambda *_: None)
     since = (datetime.now(timezone.utc) - timedelta(weeks=264)).strftime("%Y-%m-%d")
     for row in v2["contracts"]:
@@ -455,7 +526,7 @@ def a_run_publishes_v2_to_the_figure_then_the_desk_and_a_second_run_rewrites_no_
         assert row == want and row["status"] == "ok" and row["report_date"] == LAST.isoformat() and row["n_prior_observations"] == 263
         assert v2["histories"][row["contract"]]["history"] == history and json.loads(FAKE.store["cot/history/%s.json" % row["contract"]])["history"] == history
     desk = json.loads(FAKE.store["data/cot-desk.json"])
-    assert desk["schema"] == "cot-desk.v1" and desk["version"] == "3.0.0" and desk["first_read_at"] and len(desk["markets"]) == len(MARKETS)
+    assert desk["schema"] == "cot-desk.v1" and desk["version"] == "3.1.0" and desk["first_read_at"] and len(desk["markets"]) == len(MARKETS)
     ids = {m["id"] for m in desk["markets"]}
     assert {k for k in FAKE.store if k.startswith("data/cot-desk/")} == {"data/cot-desk/%s.json" % i for i in ids} | {"data/cot-desk/state.json"}
     first_read = desk["first_read_at"]
@@ -485,6 +556,17 @@ def a_cluster_is_sent_once_per_report_and_never_on_a_quiet_or_dry_run():
         assert json.loads(FAKE.store["data/cot-desk/state.json"])["alerted_report"] == LAST.isoformat()
         body, sent = run()
         assert sent == [] and body["notification_status"] == "ALREADY_SENT_FOR_THIS_REPORT" and body["summary"]["n_cluster_alerts"] == 1
+        # a report that is no longer new is never sent for, however it is ranked: an alert two weeks late is not news
+        stock(FAKE, last=LAST - timedelta(weeks=2))
+
+        def crowded_whatever_its_age(contract, info, document, today):
+            row = real(contract, info, document, today)
+            row.update(status="ok", percentile=99.0, extreme="high", category="equity_index", report_type="tff")
+            return row
+        L.summarize = crowded_whatever_its_age
+        body, sent = run()
+        assert sent == [] and body["notification_status"] == "NOT_SENT_REPORT_NO_LONGER_NEW" and body["summary"]["n_cluster_alerts"] == 1
+        assert "alerted_report" not in json.loads(FAKE.store["data/cot-desk/state.json"])
     finally:
         L.summarize = real
 
@@ -526,7 +608,7 @@ def a_stale_report_is_shown_with_its_age_on_the_desk_while_v2_withholds_its_rank
 
 @test
 def the_engine_asks_nothing_outside_the_warehouse():
-    for name in ("lambda_function.py", "cot_desk.py", "cot_math.py", "cot_markets.py", "cot_warehouse.py", "cot_data.py"):
+    for name in ("lambda_function.py", "cot_desk.py", "cot_math.py", "cot_markets.py", "cot_warehouse.py", "cot_data.py", "cot_calendar.py"):
         text = open(os.path.join(HERE, "..", "source", name), encoding="utf-8").read()
         assert "publicreporting" not in text and "cftc.gov" not in text, name
         if name != "lambda_function.py":

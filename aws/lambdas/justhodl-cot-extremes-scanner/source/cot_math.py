@@ -186,6 +186,14 @@ def spaced(indexes, ords, gap_days):
     return out
 
 
+JUMP = 0.25                           # a one-day move this large in a banked price is a contract roll or a dislocation
+
+
+def jump_days(p_ords, p_closes, size=JUMP):
+    """The days a price moved by more than `size` from the close before. Pure."""
+    return [p_ords[i] for i in range(1, len(p_closes)) if p_closes[i - 1] > 0 and abs(p_closes[i] / p_closes[i - 1] - 1.0) > size]
+
+
 def what_followed(ords, values, p_ords, p_closes, high=95.0, low=5.0, weeks=156, min_obs=78, horizons=(4, 13, 26),
                   gap_weeks=13, release_days=3, entry_wait=10, exit_age=10):
     """What the price did after the weeks a positioning series stood at an extreme of its own trailing window.
@@ -195,8 +203,13 @@ def what_followed(ords, values, p_ords, p_closes, high=95.0, low=5.0, weeks=156,
     been acted on; the change is to the last close on or before that day plus 4, 13 and 26 weeks. Weeks at an extreme
     come in runs, so an episode is the first week of a run (`gap_weeks` apart). `base` is every ranked week.
 
+    A banked futures price is the nearest contract, not adjusted for the roll, and one market has printed below zero:
+    a window that holds a one-day move of more than a quarter is counted like any other and marked (`jump`), so a
+    reader can see which figures a roll or a dislocation sits inside.
+
     Returns None when fewer than 104 weeks can be ranked and priced."""
     rank = rolling_rank(ords, values, weeks, min_obs)
+    jumps = jump_days(p_ords, p_closes)
     rows = []
     for i, r in enumerate(rank):
         if r is None:
@@ -205,31 +218,38 @@ def what_followed(ords, values, p_ords, p_closes, high=95.0, low=5.0, weeks=156,
         if k >= len(p_ords) or p_ords[k] - (ords[i] + release_days) > entry_wait:
             continue
         entry_day, entry = p_ords[k], p_closes[k]
-        fwd = {}
+        fwd, marked = {}, []
         for h in horizons:
             m = bisect_right(p_ords, entry_day + 7 * h) - 1
             if m > k and (entry_day + 7 * h) - p_ords[m] <= exit_age:
                 fwd[h] = p_closes[m] / entry - 1.0
-        rows.append((i, r, entry_day, fwd))
+                a = bisect_right(jumps, entry_day)
+                if a < len(jumps) and jumps[a] <= p_ords[m]:
+                    marked.append(h)
+        rows.append((i, r, entry_day, fwd, marked))
     if len(rows) < 104:
         return None
 
     def stats(sample):
         out = {}
         for h in horizons:
-            xs = [fwd[h] for _, _, _, fwd in sample if h in fwd]
+            xs = [fwd[h] for _, _, _, fwd, _ in sample if h in fwd]
             out[str(h)] = {"n": len(xs), "up": sum(1 for x in xs if x > 0), "median_pct": round(100 * median(xs), 2) if xs else None,
                            "mean_pct": round(100 * sum(xs) / len(xs), 2) if xs else None,
                            "worst_pct": round(100 * min(xs), 2) if xs else None, "best_pct": round(100 * max(xs), 2) if xs else None}
+            held = sum(1 for _, _, _, fwd, marked in sample if h in fwd and h in marked)
+            if held:
+                out[str(h)]["jump"] = held                   # windows that hold a roll or a dislocation
         return out
-    by_index = {i: (r, entry_day, fwd) for i, r, entry_day, fwd in rows}
+    by_index = {i: (r, entry_day, fwd, marked) for i, r, entry_day, fwd, marked in rows}
     out = {"first_week_index": rows[0][0], "weeks_ranked": len(rows), "base": stats(rows)}
     for name, test in (("high", lambda r: r >= high), ("low", lambda r: r <= low)):
-        hits = [i for i, r, _, _ in rows if test(r)]
+        hits = [i for i, r, _, _, _ in rows if test(r)]
         picked = spaced(hits, ords, 7 * gap_weeks)
         sample = [(i,) + by_index[i] for i in picked]
         out[name] = {"weeks": len(hits), "episodes": len(picked), "after": stats(sample),
-                     "list": [{"i": i, "rank": by_index[i][0], "fwd": {str(h): round(100 * v, 2) for h, v in by_index[i][2].items()}} for i in picked]}
+                     "list": [dict({"i": i, "rank": by_index[i][0], "fwd": {str(h): round(100 * v, 2) for h, v in by_index[i][2].items()}},
+                                   **({"jump": [str(h) for h in by_index[i][3]]} if by_index[i][3] else {})) for i in picked]}
     return out
 
 

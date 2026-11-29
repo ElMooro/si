@@ -123,8 +123,26 @@ def class_of(code, subgroup, name, exchange):
 # size: dollars of position per contract per 1.00 of the banked price (the price's own unit: index points, dollars
 #     per ounce, cents per bushel ...).  face: a fixed dollar face value per contract (rates), used instead of a price.
 # units: the number that must appear in the CFTC's contract_units text for this market - the check on `size`.
-def _m(t, name, cls, px=None, size=None, face=None, units=None, pxname=None):
-    return {"t": t, "name": name, "cls": cls, "px": px, "size": size, "face": face, "units": units, "pxname": pxname}
+def px_kind(px):
+    """What a banked price is: a cash index, a currency's spot rate, a coin, a fund, or the nearest futures contract."""
+    if not px:
+        return None
+    if px[0] == "coin":
+        return "coin"
+    sym = px[1]
+    if sym.startswith("^"):
+        return "index"
+    if len(sym) == 6 and sym.isalpha():
+        return "spot"
+    return "future"
+
+
+def _m(t, name, cls, px=None, size=None, face=None, units=None, pxname=None, kind=None, stand=None):
+    """One leader. `stand` says so when the price is another instrument standing in for one the warehouse does
+    not hold: it is drawn and studied under its own name, and never used for a dollar figure (`size` stays unset)."""
+    assert not (stand and size), "a stand-in price is never multiplied by the contract's size"
+    return {"t": t, "name": name, "cls": cls, "px": px, "size": size, "face": face, "units": units, "pxname": pxname,
+            "kind": kind or px_kind(px), "stand": stand}
 
 
 CORE = {
@@ -133,20 +151,26 @@ CORE = {
     "209742": _m("NQ", "Nasdaq 100", "eq", ("fmp", "^NDX"), 20, units="20", pxname="Nasdaq 100 index"),
     "124603": _m("YM", "Dow Jones", "eq", ("fmp", "^DJI"), 5, units="5", pxname="Dow Jones Industrial Average"),
     "239742": _m("RTY", "Russell 2000", "eq", ("fmp", "^RUT"), 50, units="50", pxname="Russell 2000 index"),
-    "33874A": _m("EMD", "S&P MidCap 400", "eq", units="100"),
-    "244042": _m("MME", "MSCI Emerging Markets", "eq", units="50"),
-    "244041": _m("MFS", "MSCI EAFE", "eq", units="50"),
-    "240743": _m("NIY", "Nikkei 225 (yen)", "eq", units="500"),
+    "33874A": _m("EMD", "S&P MidCap 400", "eq", ("fmp", "^MID"), 100, units="100", pxname="S&P MidCap 400 index"),
+    "244042": _m("MME", "MSCI Emerging Markets", "eq", ("fmp", "EEM"), units="50", pxname="iShares MSCI Emerging Markets fund (EEM)", kind="fund",
+                 stand="The MSCI Emerging Markets index is not in the warehouse; the fund that tracks it stands in."),
+    "244041": _m("MFS", "MSCI EAFE", "eq", ("fmp", "EFA"), units="50", pxname="iShares MSCI EAFE fund (EFA)", kind="fund",
+                 stand="The MSCI EAFE index is not in the warehouse; the fund that tracks it stands in."),
+    "240743": _m("NIY", "Nikkei 225 (yen)", "eq", ("fmp", "^N225"), units="500", pxname="Nikkei 225 index, in yen"),
     "1170E1": _m("VX", "VIX", "vol", ("fmp", "^VIX"), 1000, units="1000", pxname="VIX index"),
     # treasuries and short rates: a dollar figure is the face value held, not a market value
     "042601": _m("ZT", "2-Year Note", "ust", ("fmp", "ZTUSD"), face=200000, units="200,000", pxname="2-year note futures"),
     "044601": _m("ZF", "5-Year Note", "ust", ("fmp", "ZFUSD"), face=100000, units="100,000", pxname="5-year note futures"),
     "043602": _m("ZN", "10-Year Note", "ust", ("fmp", "ZNUSD"), face=100000, units="100,000", pxname="10-year note futures"),
-    "043607": _m("TN", "Ultra 10-Year Note", "ust", face=100000, units="100,000"),
+    "043607": _m("TN", "Ultra 10-Year Note", "ust", ("fmp", "ZNUSD"), face=100000, units="100,000", pxname="10-year note futures, nearest month",
+                 stand="The Ultra 10-year contract's own price is not in the warehouse; the 10-year note future stands in. Same direction, a little less movement."),
     "020601": _m("ZB", "30-Year Bond", "ust", ("fmp", "ZBUSD"), face=100000, units="100,000", pxname="30-year bond futures"),
-    "020604": _m("UB", "Ultra Bond", "ust", face=100000, units="100,000"),
-    "134741": _m("SR3", "SOFR 3-Month", "stir", face=1000000, units="2,500"),
-    "134742": _m("SR1", "SOFR 1-Month", "stir", face=5000000, units="4,167"),
+    "020604": _m("UB", "Ultra Bond", "ust", ("fmp", "ZBUSD"), face=100000, units="100,000", pxname="30-year bond futures, nearest month",
+                 stand="The Ultra bond contract's own price is not in the warehouse; the 30-year bond future stands in. Same direction, about two thirds of the movement."),
+    "134741": _m("SR3", "SOFR 3-Month", "stir", ("fmp", "ZTUSD"), face=1000000, units="2,500", pxname="2-year note futures, nearest month",
+                 stand="SOFR futures prices are not in the warehouse; the 2-year note future stands in for the strip - both rise when the market expects lower short rates."),
+    "134742": _m("SR1", "SOFR 1-Month", "stir", ("fmp", "ZQUSD"), face=5000000, units="4,167", pxname="30-day fed funds futures, nearest month",
+                 stand="SOFR futures prices are not in the warehouse; the 30-day fed funds future stands in - it settles on the overnight rate SOFR tracks within a few hundredths."),
     "045601": _m("ZQ", "Fed Funds", "stir", ("fmp", "ZQUSD"), face=5000000, units="5,000,000", pxname="30-day fed funds futures"),
     # currencies: the price is the currency in US dollars
     "099741": _m("6E", "Euro", "fx", ("fmp", "EURUSD"), 125000, units="125,000", pxname="euro in US dollars"),
@@ -182,7 +206,8 @@ CORE = {
     # grains and oilseeds: prices banked in cents per bushel or per pound carry a size of (units / 100)
     "002602": _m("ZC", "Corn", "grains", ("fmp", "ZCUSX"), 50, units="5,000", pxname="corn futures, nearest month"),
     "005602": _m("ZS", "Soybeans", "grains", ("fmp", "ZSUSX"), 50, units="5,000", pxname="soybean futures, nearest month"),
-    "001602": _m("ZW", "Wheat", "grains", units="5,000"),
+    "001602": _m("ZW", "Wheat", "grains", ("fmp", "KEUSX"), units="5,000", pxname="Kansas City hard red winter wheat futures, nearest month",
+                 stand="Chicago wheat's own price is not in the warehouse; Kansas City wheat stands in. The two move together; the level differs."),
     "001612": _m("KE", "Wheat (Kansas City)", "grains", ("fmp", "KEUSX"), 50, units="5,000", pxname="hard red winter wheat futures, nearest month"),
     "007601": _m("ZL", "Soybean Oil", "grains", ("fmp", "ZLUSX"), 600, units="60,000", pxname="soybean oil futures, nearest month"),
     "026603": _m("ZM", "Soybean Meal", "grains", ("fmp", "ZMUSD"), 100, units="100", pxname="soybean meal futures, nearest month"),

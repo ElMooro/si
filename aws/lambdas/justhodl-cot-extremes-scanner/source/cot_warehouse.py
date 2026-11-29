@@ -212,7 +212,8 @@ def load_prices(s3, bucket, threads=12, log=print):
                 missing.append("%s (%s)" % (px[1], err or "too few closes"))
                 continue
             for code in wanted[px]:
-                out[code] = {"sym": px[1], "kind": px[0], "inv": len(px) > 2 and px[2] == "inv", "label": K.CORE[code]["pxname"], "ords": ords, "closes": closes}
+                out[code] = {"sym": px[1], "kind": px[0], "inv": len(px) > 2 and px[2] == "inv", "label": K.CORE[code]["pxname"], "ords": ords, "closes": closes,
+                             "what": K.CORE[code]["kind"], "stand": K.CORE[code]["stand"]}
     log("[cot] prices: %d of %d leaders with a banked price%s" % (len(out), sum(1 for m in K.CORE.values() if m["px"]), (" | not read: " + ", ".join(missing)) if missing else ""))
     return out
 

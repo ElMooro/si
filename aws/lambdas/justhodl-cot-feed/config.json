@@ -1,4 +1,5 @@
 {
   "memory": 512,
-  "timeout": 300
+  "timeout": 300,
+  "description": "COT feed for the TradingView watchlists: the newest CFTC row of every series named, futures-only and combined, read from the warehouse's CFTC bank; daily 22:04 UTC"
 }

@@ -17,7 +17,7 @@
   },
   "schedule": {
     "name": "justhodl-cftc-deep-view-sched",
-    "expression": "cron(0 21 ? * FRI,SAT *)",
-    "description": "CFTC COT weekly (Fri release)"
+    "expression": "cron(20 22 * * ? *)",
+    "description": "Daily, after the positioning agent rebuilds its cache from the warehouse's CFTC bank (22:00 UTC); a holiday week's report lands on a Monday"
   }
 }

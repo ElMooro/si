@@ -742,11 +742,37 @@ function peelChartTabsHtml(raw,file){
  assert.equal(hash(raw),BEFORE,'chart.html');
  return raw;
 }
+// 2026-11-28: the COT extremes button (Khalid, of the chart reaching the COT desk only through its workspace list: "do you best judgement"):
+// one button + click right after Risk Map on the chart's bar - the workspace entry `cot` was already there and is untouched - and one
+// cache-bust beside EVA's in each of chart.html's two script addresses. Peeled before every older peel: each EVA peel takes this
+// layer off first, so every place that already peels down from EVA or Held by funds keeps working unchanged.
+function peelCotButtonEngine(raw,file){
+ const AFTER="924e652a8c1e7c112b58b823f7c6a9a24b4f1ad110f27bf1f99f04611310fdb0";
+ const BEFORE="d4637315294a8eee36401cd06b07b0927f824847e1a58c927bb49246accb08b5";
+ const BTN="      \"<button class='wsico wsdesk' id=btn-cot title='COT extremes · who is positioned how in every futures market, against their own history'><span class=g>COT</span><span class=l>COT extremes</span></button>\"+\n";
+ const CLICK="    var bcot=document.getElementById(\"btn-cot\"); if(bcot) bcot.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"cot\"); };\n";
+ if(file!=='jh-chart-engine.js'||hash(raw)!==AFTER)return raw;
+ assert.equal(raw.split(BTN).length,2,'jh-chart-engine.js COT extremes button');
+ assert.equal(raw.split(CLICK).length,2,'jh-chart-engine.js COT extremes click');
+ raw=raw.replace(BTN,'').replace(CLICK,'');
+ assert.equal(hash(raw),BEFORE,'jh-chart-engine.js');
+ return raw;
+}
+function peelCotButtonHtml(raw,file){
+ const AFTER="fcec528ec50b475cb8038e1c1758255db8b2e1f04122d581b8495f8e1bf428e8";
+ const BEFORE="777715e187b253e9df556f4296d9513827f817626a844cc374a94cba6c8a454c";
+ const PAIRS=[["&hbf=20261127&eva=20261128&cot=20261128&marks=20261119", "&hbf=20261127&eva=20261128&marks=20261119"], ["&hbf=20261127&eva=20261128&cot=20261128&us10y=20261021c", "&hbf=20261127&eva=20261128&us10y=20261021c"]];
+ if(file!=='chart.html'||hash(raw)!==AFTER)return raw;
+ for(const [from,to] of PAIRS){assert.equal(raw.split(from).length,2,'chart.html COT cache-bust');raw=raw.replace(from,to);}
+ assert.equal(hash(raw),BEFORE,'chart.html');
+ return raw;
+}
 // 2026-11-28: the EVA and Cost of capital buttons (Khalid: "yes add an eva button on the chart"): two buttons + clicks right after
 // Value on the chart's bar, their two workspace entries (eva.html and cost-of-capital.html), and one cache-bust beside Held by funds' in each of
 // chart.html's two script addresses (older gates need &ldr to stay last). Peeled before every older peel: each Held by funds peel takes this layer off first, so every
 // place that already peels down from Held by funds keeps working unchanged.
 function peelEvaButtonsEngine(raw,file){
+ raw=peelCotButtonEngine(raw,file);
  const AFTER="d4637315294a8eee36401cd06b07b0927f824847e1a58c927bb49246accb08b5";
  const BEFORE="cf9f5e3f7729da15bf61f29a7a9a0cb42f4c64470cfbde46cc900251362367d1";
  const BTN="      \"<button class='wsico wsdesk' id=btn-eva title='EVA · which companies earn more than their capital costs them'><span class=g>Ev</span><span class=l>EVA</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-coc title='Cost of capital · the equity risk premium, country premiums, and cost of capital by industry'><span class=g>CoC</span><span class=l>Cost of capital</span></button>\"+\n";
@@ -769,6 +795,7 @@ function peelEvaButtonsRail(raw,file){
  return raw;
 }
 function peelEvaButtonsHtml(raw,file){
+ raw=peelCotButtonHtml(raw,file);
  const AFTER="777715e187b253e9df556f4296d9513827f817626a844cc374a94cba6c8a454c";
  const BEFORE="5c35692e4e7233716156922f51356dc62f90642a356af7f3f4ba508fe9686397";
  const PAIRS=[["&tabs=20261126&hbf=20261127&eva=20261128&marks=20261119", "&tabs=20261126&hbf=20261127&marks=20261119"], ["&tabs=20261126&hbf=20261127&eva=20261128&us10y=20261021c", "&tabs=20261126&hbf=20261127&us10y=20261021c"]];
@@ -823,4 +850,4 @@ function normalize(raw,file){raw=peelHeldByFundsEngine(raw,file);raw=peelHeldByF
 const adaptations=require('../fixtures/chart-macro-line/test-adaptations.json');
 function normalizeLegacyTest(raw,file){const row=adaptations[file];if(!row||hash(raw)!==row.after_sha256)return raw;
  const old=fs.readFileSync(path.join(R,row.before_path),'utf8');assert.equal(hash(old),row.before_sha256,file);return old;}
-module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
+module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};

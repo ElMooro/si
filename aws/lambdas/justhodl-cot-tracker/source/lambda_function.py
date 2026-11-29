@@ -1,62 +1,57 @@
 """
-justhodl-cot-tracker v2 — Commitment of Traders (COT) Futures Positioning
+justhodl-cot-tracker v3 - Commitment of Traders (COT) futures positioning
 
-DATA SOURCE FIX (v2, 2026-05-11):
-Discovered FMP's per-symbol COT endpoint returns stale 2024-02 data,
-but the date-range query (?from=X&to=Y) returns CURRENT weekly reports.
-v2 fetches a 6-month window for z-score history + uses the
-commitment-of-traders-list endpoint to dynamically discover all
-64 tracked symbols.
+v3 (2026-11-28): reads the warehouse's CFTC bank (data/warm/cftc/history/, the legacy futures-only report) instead of
+a vendor's copy of it. The vendor's rows were the CFTC's own, figure for figure (61 of 61 contracts, ops 7024), and
+arrived through one more party; the bank is checked against the CFTC's own row count every day. The universe - the
+61 symbols, names and sectors the page lists - is frozen in cot_universe.py. The document is the same one, field
+for field. No vendor key is read any more.
+
+v2 (2026-05-11) had moved from the vendor's per-symbol endpoint, which returned stale 2024-02 data, to its date-range
+query, with a 6-month window for the z-score history.
 """
-
-try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
-    from fmp_bankfirst import install as _fmp_bankfirst_install
-    _fmp_bankfirst_install()
-except Exception:  # noqa: BLE001 - the shim never blocks the engine
-    pass
 import json
-import os
 import time
-import urllib.request
-import urllib.error
 from datetime import datetime, timezone, timedelta
 from statistics import mean, stdev
 from collections import defaultdict
 
 import boto3
-from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
+from cftc_bank_read import Bank, BankUnavailable
+from cot_universe import UNIVERSE
 
-FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
-FMP_BASE = "https://financialmodelingprep.com/stable"
 S3_BUCKET = "justhodl-dashboard-live"
 S3_KEY = "screener/cot-latest.json"
-
 LOOKBACK_DAYS = 200
 EXTREME_Z_THRESHOLD = 1.5
 
 s3 = boto3.client("s3", region_name="us-east-1")
 
 
-def fmp(path, params="", retries=2):
-    url = f"{FMP_BASE}/{path}?apikey={FMP_KEY}{params}"
-    for attempt in range(retries + 1):
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "JustHodl-COT/2.0"})
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return json.loads(r.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 502, 503) and attempt < retries:
-                time.sleep(0.5 * (attempt + 1))
-                continue
-            print(f"[fmp] {path}: HTTP {e.code}")
-            return None
-        except Exception as e:
-            if attempt < retries:
-                time.sleep(0.5 * (attempt + 1))
-                continue
-            print(f"[fmp] {path}: {e}")
-            return None
-    return None
+def whole(value):
+    """A CFTC count as a whole number; a blank is nothing, as it was in the vendor's copy."""
+    try:
+        return int(float(str(value).replace(",", "")))
+    except (TypeError, ValueError):
+        return None
+
+
+def bank_reports(from_date, bank=None):
+    """The window's weekly reports for the universe, in the shape the vendor's rows had. Raises BankUnavailable."""
+    bank = bank or Bank(s3, S3_BUCKET)
+    by_code = {code: (symbol, sector, name) for symbol, code, sector, name in UNIVERSE}
+    rows = bank.recent("legacy", list(by_code), since=from_date)
+    out = []
+    for code, (symbol, sector, name) in by_code.items():
+        for row in rows.get(code, []):
+            out.append({"symbol": symbol, "name": name, "sector": sector, "date": row.get("report_date_as_yyyy_mm_dd", "")[:10],
+                        "marketAndExchangeNames": row.get("market_and_exchange_names"),
+                        "openInterestAll": whole(row.get("open_interest_all")),
+                        "noncommPositionsLongAll": whole(row.get("noncomm_positions_long_all")),
+                        "noncommPositionsShortAll": whole(row.get("noncomm_positions_short_all")),
+                        "commPositionsLongAll": whole(row.get("comm_positions_long_all")),
+                        "commPositionsShortAll": whole(row.get("comm_positions_short_all"))})
+    return out
 
 
 def process_contract(symbol, name, sector, records):
@@ -175,21 +170,18 @@ def build_summary(contracts):
 
 def lambda_handler(event, context):
     started = time.time()
-    sym_list = fmp("commitment-of-traders-list")
-    if not isinstance(sym_list, list) or not sym_list:
-        return {"statusCode": 500, "body": json.dumps({"error": "no_symbol_list"})}
-    print(f"[cot] {len(sym_list)} symbols available")
-
     today = datetime.now(timezone.utc).date()
     from_date = (today - timedelta(days=LOOKBACK_DAYS)).strftime("%Y-%m-%d")
     to_date = today.strftime("%Y-%m-%d")
-    print(f"[cot] fetching reports {from_date} -> {to_date}")
-
-    reports = fmp("commitment-of-traders-report",
-                    f"&from={from_date}&to={to_date}")
-    if not isinstance(reports, list) or not reports:
+    print(f"[cot] reading reports {from_date} -> {to_date} from the warehouse's CFTC bank")
+    try:
+        reports = bank_reports(from_date)
+    except BankUnavailable as e:
+        print(f"[cot] bank unavailable: {e}")          # the last document stands
+        return {"statusCode": 503, "body": json.dumps({"error": "bank_unavailable", "code": str(e)})}
+    if not reports:
         return {"statusCode": 500, "body": json.dumps({"error": "no_reports"})}
-    print(f"[cot] got {len(reports)} report records")
+    print(f"[cot] got {len(reports)} report records for {len(UNIVERSE)} symbols")
 
     by_symbol = defaultdict(list)
     for r in reports:
@@ -215,6 +207,7 @@ def lambda_handler(event, context):
         "n_contracts": len(contracts),
         "summary": summary,
         "contracts": contracts,
+        "source": "CFTC legacy futures-only report, read from the warehouse's CFTC bank (data/warm/cftc/history/)",
     }
 
     try:

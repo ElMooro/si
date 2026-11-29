@@ -12,6 +12,7 @@ followed" counts what happened, with the number of cases beside it.
 """
 from datetime import date
 
+import cot_calendar as C
 import cot_markets as K
 import cot_math as M
 import cot_warehouse as W
@@ -91,7 +92,8 @@ def price_block(px, ords, i, oi):
         base = W.close_on(p_ords, p_closes, day - days)
         return pct(frm / base - 1.0) if base else None
     digits = 6 if last < 0.1 else 4 if last < 10 else 2
-    block = {"sym": px["sym"], "label": px["label"], "inv": px["inv"] or None, "last": round(last, digits), "last_date": iso(last_day),
+    block = {"sym": px["sym"], "label": px["label"], "inv": px["inv"] or None, "what": px.get("what"), "stand": px.get("stand"),
+             "last": round(last, digits), "last_date": iso(last_day),
              "at_report": round(at, digits) if at else None, "since_report_pct": pct(last / at - 1.0) if at else None,
              "chg1w": moved(7), "chg4w": moved(28), "chg13w": moved(91), "chg52w": moved(364)}
     wk = (at / W.close_on(p_ords, p_closes, ords[i] - 7) - 1.0) if at and W.close_on(p_ords, p_closes, ords[i] - 7) else None
@@ -117,7 +119,7 @@ def full_study(study, dates):
         return None
     out = compact_study(study, dates)
     for side in ("high", "low"):
-        out[side]["list"] = [{"date": dates[e["i"]], "rank": e["rank"], "fwd": e["fwd"]} for e in study[side]["list"]]
+        out[side]["list"] = [dict({"date": dates[e["i"]], "rank": e["rank"], "fwd": e["fwd"]}, **({"jump": e["jump"]} if e.get("jump") else {})) for e in study[side]["list"]]
     return out
 
 
@@ -207,7 +209,7 @@ def one_market(code, legacy, detail_report, detail, px):
            "study": {k: v for k, v in full.items() if v} or None}
     if px:
         digits = 6 if px["closes"][-1] < 0.1 else 4 if px["closes"][-1] < 10 else 2
-        doc["px"] = {"sym": px["sym"], "label": px["label"], "inv": px["inv"] or None,
+        doc["px"] = {"sym": px["sym"], "label": px["label"], "inv": px["inv"] or None, "what": px.get("what"), "stand": px.get("stand"),
                      "weekly": [(round(c, digits) if c else None) for c in (W.close_on(px["ords"], px["closes"], o) for o in ords)]}
     return row, doc
 
@@ -308,13 +310,19 @@ def build(panel, prices, today, log=print):
         docs[row["id"]] = doc
     order = {key: n for n, (key, _) in enumerate(K.CLASSES)}
     rows.sort(key=lambda m: (order.get(m["cls"], 99), not m["core"], -(m["oi"] or 0), m["code"]))
-    report_ord = date.fromisoformat(report_date).toordinal()
+    report_day = date.fromisoformat(report_date)
+    report_ord = report_day.toordinal()
+    published, published_moved = C.release(report_day)
+    nxt = C.next_report(report_day)
     price_days = [m["px"]["last_date"] for m in rows if m["px"]]
     classes = [{"key": key, "label": label, "n": sum(1 for m in rows if m["cls"] == key), "leaders": sum(1 for m in rows if m["cls"] == key and m["core"])}
                for key, label in K.CLASSES]
     desk = {
         "schema": DESK_SCHEMA, "report_date": report_date, "report_age_days": today.toordinal() - report_ord,
-        "normally_published": iso(report_ord + RELEASE_DAYS), "prices_as_of": max(price_days) if price_days else None,
+        "normally_published": published.isoformat(), "published_moved_by": published_moved or None,
+        "next_report": {"positions_of": nxt["positions_of"].isoformat(), "due": nxt["due"].isoformat(), "moved_by": nxt["moved_by"] or None,
+                        "current_for_days": C.current_limit_days(report_day)},
+        "prices_as_of": max(price_days) if price_days else None,
         "bank": {"generated_at": panel["manifest"].get("generated_at"), "phase": panel["manifest"].get("phase"),
                  "reports": {r: {"newest": panel["reports"][r]["newest"], "first": panel["reports"][r]["first_report"],
                                  "years": len(panel["reports"][r]["years"]), "rows": panel["reports"][r]["rows_read"],
@@ -330,9 +338,9 @@ def build(panel, prices, today, log=print):
         "notes": [
             "Positions are the CFTC's futures-only Commitments of Traders reports, read from the warehouse. A report shows positions at the close of a Tuesday and is normally published that Friday at 3:30 pm New York time; a federal holiday in the week moves it later.",
             "A rank is where this week's net position (as a share of open interest) stands among the earlier weeks of the window, this week left out. It needs %d earlier weeks, and a history that reaches back %d%% of the window." % (M.MIN_OBS, round(100 * M.COVER)),
-            "Prices are the warehouse's banked daily closes. Futures prices are the nearest contract as banked, not adjusted for the roll from one contract month to the next; stock indexes are the cash index; a currency is its value in US dollars.",
+            "Prices are the warehouse's banked daily closes. Futures prices are the nearest contract as banked, not adjusted for the roll from one contract month to the next: they show what the front price did, not what a position held through the rolls earned. Stock indexes are the cash index; a currency is its value in US dollars. Where the warehouse does not hold a market's own price, a named instrument stands in and the sheet says so; a stand-in is never used for a dollar figure.",
             "A dollar figure is contracts times the contract size times the price on the report date; for Treasuries and short rates it is the face value held.",
-            "What followed counts the price change after past extremes, from the first close after the report's normal publication day. It is a count of what happened, not a forecast.",
+            "What followed counts the price change after past extremes, from the first close after the report's normal publication day. It is a count of what happened, not a forecast. A window that holds a one-day move of more than 25% in the banked price - a contract roll, or a dislocation such as crude oil in April 2020 - is counted and marked.",
         ],
     }
     log("[cot] desk: report %s, %d markets (%d leaders, %d with a price), %d market documents" % (

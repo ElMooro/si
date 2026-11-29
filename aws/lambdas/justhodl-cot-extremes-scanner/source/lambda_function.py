@@ -34,18 +34,19 @@ import time
 import urllib.request
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 
 import boto3
 from botocore.config import Config
 from cot_data import parse_rows, summarize, FIELDS, POSITIONING_BASIS
+import cot_calendar
 import cot_desk
 import cot_warehouse
 
 REGION = "us-east-1"
 BUCKET = "justhodl-dashboard-live"
 ENGINE = "justhodl-cot-extremes-scanner"
-VERSION = "3.0.0"
+VERSION = "3.1.0"
 SCHEMA = "cot-extremes.v2"
 HISTORY_SCHEMA = "cot-history.v2"
 DESK_KEY = "data/cot-desk.json"
@@ -305,7 +306,10 @@ def lambda_handler(event=None, context=None):
     quiet = event.get("mode") == "audit_refresh"
     state = read_state() if not selection else {"first_seen": {}, "hashes": {}}
     # A cluster is news once: the report that carries it is sent for once, however many days the engine reads it.
-    fresh = [a for a in alerts if a["report_date"] > str(state.get("alerted_report") or "")]
+    # ... and only while the report is new (ten days from its positions date, the window the alert always had): a
+    # report that stays the current one through a holiday week is not sent for again, or for the first time, late.
+    unsent = [a for a in alerts if a["report_date"] > str(state.get("alerted_report") or "")]
+    fresh = [a for a in unsent if 0 <= (now.date() - date.fromisoformat(a["report_date"])).days <= cot_calendar.ORDINARY_LIMIT_DAYS]
     snapshot = {"schema_version": SCHEMA, "engine": ENGINE, "generated_at": now.isoformat(), "as_of": now.isoformat(), "v": "2.0",
                 "execution_eligible": False, "calibration_status": "DESCRIPTIVE_UNCALIBRATED",
                 "universe_status": universe_status, "scope": "SELECTED_CONTRACT" if selection else "CURRENT_CONFIGURED_UNIVERSE",
@@ -321,8 +325,10 @@ def lambda_handler(event=None, context=None):
                 "source": "The warehouse's CFTC bank (data/warm/cftc/history/); status " + _BANK["status"],
                 "engine_version": VERSION, "desk_key": DESK_KEY,
                 "publication_note": "Report dates describe positions, not first publication or data availability. No turning-point probability is asserted.",
+                "currency_rule": "A rank is published while its report is the current one: until the next report is due - ten days after the positions date in an ordinary week, "
+                                 "up to fourteen when a US federal holiday moves the next publication. Each row carries next_report_due.",
                 "notification_status": "SUPPRESSED_AUDIT_REFRESH" if quiet else "SELECTED_REQUEST_NO_NOTIFICATION" if selection else "NO_CLUSTER" if not alerts
-                                       else "ALREADY_SENT_FOR_THIS_REPORT" if not fresh else "PENDING_NORMAL_DELIVERY"}
+                                       else "ALREADY_SENT_FOR_THIS_REPORT" if not unsent else "NOT_SENT_REPORT_NO_LONGER_NEW" if not fresh else "PENDING_NORMAL_DELIVERY"}
     if dry:
         snapshot["notification_status"] = "DRY_RUN_NOTHING_SENT"
     # A one-contract request never overwrites the complete dashboard universe.

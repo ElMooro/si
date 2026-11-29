@@ -84,7 +84,7 @@ def test(fn):
 
 
 @test
-def only_the_cftcs_two_hosts_over_tls_and_only_its_three_reports_are_ever_asked():
+def only_the_cftcs_two_hosts_over_tls_and_only_the_reports_it_banks_are_ever_asked():
     for report in B.REPORTS:
         for host in B.HOSTS:
             assert B.allowed(B.year_url(host, report, 2024)) and B.allowed(B.year_url(host, report, 2024, "json"))
@@ -145,16 +145,17 @@ def a_year_must_equal_the_cftcs_own_count_and_the_second_host_is_tried():
 @test
 def the_plan_is_this_year_first_then_january_then_a_sweep_then_what_is_missing_newest_first():
     first = B.plan({"reports": {}}, date(2026, 11, 28))
-    assert first[:3] == [("tff", 2026, "this year"), ("disagg", 2026, "this year"), ("legacy", 2026, "this year")]
-    assert len(first) == (2026 - 2006 + 1) * 2 + (2026 - 1986 + 1) and first[3][1] == 2025 and first[-1] == ("legacy", 1986, "not yet held")
+    assert first[:3] == [("tff", 2026, "this year"), ("disagg", 2026, "this year"), ("legacy", 2026, "this year")]      # futures only first, as before
+    assert [r for r, _, _ in first[3:6]] == ["tff_combined", "disagg_combined", "legacy_combined"] and len(B.REPORTS) == 6
+    assert len(first) == (2026 - 2006 + 1) * 4 + (2026 - 1986 + 1) + (2026 - 1995 + 1) == 157 and first[6][1] == 2025 and first[-1] == ("legacy", 1986, "not yet held")
     assert all(y >= B.REPORTS[r]["first_year"] for r, y, _ in first) and len(set((r, y) for r, y, _ in first)) == len(first)
-    held = {"reports": {"legacy": {"years": {str(y): {"checked_at": "2026-11-%02d" % (1 + y % 20)} for y in range(1986, 2027)}},
-                        "tff": {"years": {str(y): {"checked_at": "c"} for y in range(2006, 2027)}}, "disagg": {"years": {str(y): {"checked_at": "c"} for y in range(2006, 2027)}}}}
+    held = {"reports": {r: {"years": {str(y): {"checked_at": "c"} for y in range(spec["first_year"], 2027)}} for r, spec in B.REPORTS.items()}}
+    held["reports"]["legacy"] = {"years": {str(y): {"checked_at": "2026-11-%02d" % (1 + y % 20)} for y in range(1986, 2027)}}
     steady = B.plan(held, date(2026, 11, 28))
-    assert len(steady) == 6 and [w for _, _, w in steady] == ["this year"] * 3 + ["checked longest ago"] * 3
+    assert len(steady) == 12 and [w for _, _, w in steady] == ["this year"] * 6 + ["checked longest ago"] * 6
     assert ("legacy", 2000, "checked longest ago") in steady                      # 2000 % 20 == 0: the oldest check
     january = B.plan(held, date(2027, 1, 5))
-    assert [(r, y) for r, y, w in january if w == "last year, in January"] == [("tff", 2026), ("disagg", 2026), ("legacy", 2026)]
+    assert [(r, y) for r, y, w in january if w == "last year, in January"] == [(r, 2026) for r in B.REPORTS]
     assert all(y < 2026 for _, y, w in january if w == "checked longest ago")
     assert B.plan({"reports": {}}, date(2026, 11, 28), ["tff"], [2024, 2026]) == [("tff", 2026, "this year"), ("tff", 2024, "not yet held")]
     assert B.plan(held, date(2026, 11, 28), ["legacy"], [1990]) == [("legacy", 1990, "asked for")]
@@ -169,10 +170,10 @@ def a_first_run_banks_every_year_and_a_quiet_day_writes_the_manifest_and_nothing
         for y in range(1986, spec["first_year"]):
             cftc.weeks.pop((r, y))
     out = B.run(FAKE, "b", NOW, {}, None, get=cftc, log=lambda *_: None, budget=600)
-    assert out["phase"] == "STEADY" and out["years_missing"] == 0 and out["pulled"] == 83 and out["failed"] == [] and out["newest_report"] == "2026-01-27"
-    assert len([k for k in FAKE.store if k.endswith(".csv.gz")]) == 83 and FAKE.puts[-1] == B.MANIFEST_KEY
+    assert out["phase"] == "STEADY" and out["years_missing"] == 0 and out["pulled"] == 157 and out["failed"] == [] and out["newest_report"] == "2026-01-27"
+    assert len([k for k in FAKE.store if k.endswith(".csv.gz")]) == 157 and FAKE.puts[-1] == B.MANIFEST_KEY and FAKE.puts[-2] == B.MARKETS_KEY
     manifest = json.loads(FAKE.store[B.MANIFEST_KEY])
-    assert manifest["schema"] == "cftc-history.v1" and manifest["version"] == "2.0.0" and manifest["reports_agree_on_newest"] is True
+    assert manifest["schema"] == "cftc-history.v1" and manifest["version"] == "2.1.0" and manifest["reports_agree_on_newest"] is True
     entry = manifest["reports"]["legacy"]["years"]["1986"]
     assert entry["key"] == "data/warm/cftc/history/legacy/1986.csv.gz" and entry["rows"] == entry["source_count"] == 8 and entry["pulled_at"] == entry["checked_at"]
     assert gzip.decompress(FAKE.store[entry["key"]]) == cftc.body("legacy", 1986)
@@ -180,7 +181,7 @@ def a_first_run_banks_every_year_and_a_quiet_day_writes_the_manifest_and_nothing
     FAKE.puts.clear()
     later = datetime(2026, 11, 29, 21, 40, tzinfo=timezone.utc)
     out = B.run(FAKE, "b", later, {}, None, get=cftc, log=lambda *_: None, budget=600)
-    assert out["pulled"] == 0 and out["unchanged"] == 6 and FAKE.puts == [B.MANIFEST_KEY]
+    assert out["pulled"] == 0 and out["unchanged"] == 12 and FAKE.puts == [B.MANIFEST_KEY]          # the index did not change either
     again = json.loads(FAKE.store[B.MANIFEST_KEY])["reports"]["legacy"]["years"]["2026"]
     assert again["checked_at"] == later.isoformat(timespec="seconds") and again["pulled_at"] == NOW.isoformat(timespec="seconds")
 
@@ -196,7 +197,7 @@ def a_new_report_rewrites_this_years_file_only_and_a_year_that_fails_keeps_what_
         cftc.weeks[(r, 2026)] = 5
     cftc.down.add(("legacy", 2026))
     out = B.run(FAKE, "b", NOW, {"years": [2024, 2025, 2026]}, None, get=cftc, log=lambda *_: None, budget=600)
-    assert sorted(k for k in FAKE.puts if k.endswith(".gz")) == ["data/warm/cftc/history/disagg/2026.csv.gz", "data/warm/cftc/history/tff/2026.csv.gz"]
+    assert sorted(k for k in FAKE.puts if k.endswith(".gz")) == sorted("data/warm/cftc/history/%s/2026.csv.gz" % r for r in B.REPORTS if r != "legacy")
     assert out["failed"] == [{"file": "legacy 2026", "why": "NO_ANSWER_URLError"}] and FAKE.store["data/warm/cftc/history/legacy/2026.csv.gz"] == held["data/warm/cftc/history/legacy/2026.csv.gz"]
     manifest = json.loads(FAKE.store[B.MANIFEST_KEY])
     assert manifest["reports"]["tff"]["newest_report"] == "2026-02-03" and manifest["reports"]["legacy"]["newest_report"] == "2026-01-27" and manifest["reports_agree_on_newest"] is False
@@ -209,7 +210,7 @@ def a_year_that_stalls_is_asked_once_more_in_the_same_run():
     cftc = Cftc()
     cftc.once.add(("disagg", 2025))
     out = B.run(FAKE, "b", NOW, {"years": [2024, 2025, 2026]}, None, get=cftc, log=lambda *_: None, budget=600)
-    assert out["retried"] == 1 and out["failed"] == [] and out["pulled"] == 9 and "data/warm/cftc/history/disagg/2025.csv.gz" in FAKE.store
+    assert out["retried"] == 1 and out["failed"] == [] and out["pulled"] == 18 and "data/warm/cftc/history/disagg/2025.csv.gz" in FAKE.store
     cftc.down.add(("legacy", 2025))
     out = B.run(FAKE, "b", NOW, {"reports": ["legacy"], "years": [2025]}, None, get=cftc, log=lambda *_: None, budget=600)
     assert out["retried"] == 1 and out["failed"] == [{"file": "legacy 2025", "why": "NO_ANSWER_URLError"}]
@@ -221,7 +222,7 @@ def a_run_out_of_time_stops_asking_and_says_what_it_did_not_reach_and_a_dry_run_
     FAKE.puts.clear()
     cftc = Cftc(2006, 2026)
     out = B.run(FAKE, "b", NOW, {}, None, get=cftc, log=lambda *_: None, budget=-1)
-    assert out["pulled"] == 0 and out["not_reached"] == 83 and out["phase"] == "BACKFILL" and cftc.calls == [] and FAKE.puts == [B.MANIFEST_KEY]
+    assert out["pulled"] == 0 and out["not_reached"] == 157 and out["phase"] == "BACKFILL" and cftc.calls == [] and FAKE.puts == [B.MANIFEST_KEY]
     FAKE.store.clear()
     FAKE.puts.clear()
     out = B.run(FAKE, "b", NOW, {"dry_run": True, "reports": ["tff"], "years": [2026]}, None, get=cftc, log=lambda *_: None, budget=600)
@@ -234,9 +235,53 @@ def a_year_with_no_report_yet_is_not_missing():
     cftc = Cftc(2026, 2026)
     early = datetime(2027, 1, 2, 21, 40, tzinfo=timezone.utc)
     out = B.run(FAKE, "b", early, {"years": [2026, 2027]}, None, get=cftc, log=lambda *_: None, budget=600)
-    assert out["empty"] == 3 and out["pulled"] == 3 and "data/warm/cftc/history/legacy/2027.csv.gz" not in FAKE.store
+    assert out["empty"] == 6 and out["pulled"] == 6 and "data/warm/cftc/history/legacy/2027.csv.gz" not in FAKE.store
     manifest = json.loads(FAKE.store[B.MANIFEST_KEY])
     assert 2027 not in manifest["reports"]["legacy"]["years_missing"] and "2027" not in manifest["reports"]["legacy"]["years"]
+
+
+@test
+def the_index_of_markets_knows_when_each_was_first_and_last_reported_and_is_rebuilt_from_the_bank_itself():
+    FAKE.store.clear()
+    FAKE.puts.clear()
+    cftc = Cftc(2023, 2026)
+    plain = cftc.body
+
+    def body(report, year):                                   # one market stops reporting after 2023, as Eurodollars did
+        raw = plain(report, year).decode()
+        return raw.encode() if year == 2023 else "\n".join(line for line in raw.splitlines() if '"13874A"' not in line).encode() + b"\n"
+    cftc.body = body
+    for key in list(cftc.weeks):
+        cftc.weeks[key] = 4
+    real_count = cftc.__call__
+
+    class Half(Cftc):
+        def __call__(self, url, cap=None, timeout=None):
+            answer = real_count(url, cap, timeout)
+            if url.split("?")[0].endswith(".json") and "'2023-" not in urllib.parse.unquote(url):
+                return json.dumps([{"n": str(int(json.loads(answer)[0]["n"]) // 2)}]).encode()
+            return answer
+    half = Half(2023, 2026)
+    half.body, half.weeks, half.calls = body, cftc.weeks, cftc.calls
+    out = B.run(FAKE, "b", NOW, {"years": [2023, 2024, 2025, 2026]}, None, get=half, log=lambda *_: None, budget=600)
+    assert out["failed"] == [] and out["pulled"] == 24 and out["markets_index"]["years_indexed"] == 24 and out["markets_index"]["years_pending"] == 0
+    index = json.loads(FAKE.store[B.MARKETS_KEY])
+    assert index["schema"] == "cftc-markets.v1" and set(index["reports"]) == set(B.REPORTS)
+    assert index["reports"]["tff"]["13874A"] == ["MARKET - EXCHANGE", "2023-01-06", "2023-01-27"]            # last seen in 2023
+    assert index["reports"]["legacy_combined"]["001602"] == ["MARKET - EXCHANGE", "2023-01-06", "2026-01-27"]
+    manifest = json.loads(FAKE.store[B.MANIFEST_KEY])
+    assert "extent" not in json.dumps(manifest) and manifest["markets_index"]["markets"]["tff"] == 2
+    # the index is lost: the next run rebuilds it from the files the bank holds, asking the CFTC nothing for the old years
+    del FAKE.store[B.MARKETS_KEY]
+    half.calls.clear()
+    out = B.run(FAKE, "b", NOW, {"reports": ["tff"], "years": [2026]}, None, get=half, log=lambda *_: None, budget=600)
+    assert {c[2] for c in half.calls} == {2026} and out["markets_index"]["years_pending"] == 0 and out["markets_index"]["indexed_this_run"] == 23
+    assert json.loads(FAKE.store[B.MARKETS_KEY])["reports"] == index["reports"]
+    # a dry run reads and writes nothing of it; a run with no time left leaves the rest for the next
+    del FAKE.store[B.MARKETS_KEY]
+    FAKE.puts.clear()
+    out = B.run(FAKE, "b", NOW, {"dry_run": True, "reports": ["tff"], "years": [2026]}, None, get=half, log=lambda *_: None, budget=600)
+    assert B.MARKETS_KEY not in FAKE.store and FAKE.puts == [] and out["markets_index"]["years_pending"] == 23
 
 
 @test
@@ -264,7 +309,7 @@ def the_handler_runs_both_parts_and_the_history_stage_can_never_break_the_first(
     try:
         FAKE.store.clear()
         out = json.loads(L.lambda_handler({"years": [2026]}, None)["body"])
-        assert out["ok"] and out["loaded"] == {"legacy_futures": 1, "disaggregated_futures": 1} and out["history"]["pulled"] == 3
+        assert out["ok"] and out["loaded"] == {"legacy_futures": 1, "disaggregated_futures": 1} and out["history"]["pulled"] == 6
         summary = json.loads(FAKE.store["data/warm/cftc/latest-summary.json"])
         assert summary["history"]["newest_report"] == "2026-01-27" and summary["datasets"]["legacy_futures"]["latest_report"] == "2026-11-17"
         assert "data/warm/cftc/history/manifest.json" in FAKE.store and "data/warm/cftc/legacy_futures.json.gz" in FAKE.store

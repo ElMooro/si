@@ -12,7 +12,11 @@ function fresh(data,now=Date.now()){
 function rankAvailable(data,row,now=Date.now()){
  const stamp=typeof row.report_date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(row.report_date)?Date.parse(row.report_date+'T00:00:00Z'):NaN;
  const today=Math.floor(now/DAY)*DAY;
- return fresh(data,now)&&row.status==='ok'&&row.execution_eligible===false&&finite(row.percentile)&&row.percentile>=0&&row.percentile<=100&&Number.isFinite(stamp)&&new Date(stamp).toISOString().slice(0,10)===row.report_date&&today-stamp>=0&&today-stamp<=10*DAY;
+ // A report is the current one until the next is due: ten days in an ordinary week, up to fourteen when a federal
+ // holiday moves the next publication. The engine says which (next_report_due); anything else reads as ten.
+ const due=typeof row.next_report_due==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(row.next_report_due)?Date.parse(row.next_report_due+'T00:00:00Z'):NaN;
+ const limit=Number.isFinite(stamp)&&Number.isFinite(due)&&due-stamp>=10*DAY&&due-stamp<=14*DAY?due-stamp:10*DAY;
+ return fresh(data,now)&&row.status==='ok'&&row.execution_eligible===false&&finite(row.percentile)&&row.percentile>=0&&row.percentile<=100&&Number.isFinite(stamp)&&new Date(stamp).toISOString().slice(0,10)===row.report_date&&today-stamp>=0&&today-stamp<=limit;
 }
 function rowOf(data,row,now){
  const ranked=rankAvailable(data,row,now),pct=ranked?row.percentile:null;

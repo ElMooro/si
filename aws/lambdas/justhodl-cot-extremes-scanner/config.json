@@ -4,5 +4,5 @@
   "handler": "lambda_function.lambda_handler",
   "timeout": 420,
   "memory": 2048,
-  "description": "The COT desk, read from the warehouse's CFTC bank, once a day after it: every futures market, every trader group, five windows, flows, flips, price, dollars, what followed (data/cot-desk.json), and the v2 publication (cot/extremes/current.json)."
+  "description": "The COT desk 3.1, read from the warehouse's CFTC bank once a day after it: every futures market, seven trader groups, five windows, prices, what followed; a rank stands until the next report is due (holiday-aware). Writes cot-extremes.v2 too."
 }

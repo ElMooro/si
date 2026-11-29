@@ -15,6 +15,7 @@ import traceback
 import boto3 as _boto3_cache
 from datetime import datetime as _dt_cache, timedelta as _td_cache
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
+from cftc_bank_read import Bank, BankUnavailable  # the warehouse's CFTC bank: this agent no longer asks the CFTC itself (2026-11-28)
 
 _s3_cache = _boto3_cache.client('s3', region_name='us-east-1')
 _CACHE_BUCKET = 'justhodl-dashboard-live'
@@ -113,59 +114,73 @@ def get_field(rec, *field_names):
             return safe_int(val)
     return 0
 
-def fetch_cftc_cot_data():
-    results = {}
-    disagg_url = "https://publicreporting.cftc.gov/resource/72hh-3qpy.json"
-    tff_url = "https://publicreporting.cftc.gov/resource/gpe5-46if.json"
-    legacy_url = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"
+REPORT_OF = {"tff": "tff", "disagg": "disagg", "legacy": "legacy"}
+WEEKS_KEPT = 8
+
+
+def _bank():
+    return Bank(_s3_cache, _CACHE_BUCKET)
+
+
+def bank_rows(weeks=WEEKS_KEPT, limit=WEEKS_KEPT, contracts=None, bank=None):
+    """{contract: (rows newest first, report)} from the warehouse's CFTC bank, chosen as this agent always chose:
+    the financial-futures report for an index, a Treasury, a currency or the VIX, the disaggregated report for the
+    rest, the legacy report for a market neither carries. Rows are the CFTC's own, as its API gave them."""
+    bank = bank or _bank()
+    contracts = contracts or COT_CONTRACTS
     financial_categories = {"equity_index", "treasury", "currency", "volatility"}
-    today = datetime.now(timezone.utc)
-    eight_weeks_ago = (today - timedelta(weeks=8)).strftime("%Y-%m-%dT00:00:00.000")
+    after = (datetime.now(timezone.utc) - timedelta(weeks=weeks)).strftime("%Y-%m-%d")
+    codes = {key: info["cftc_code"] for key, info in contracts.items()}
+    found = {}
+    order_fin, order_other = ("tff", "disagg", "legacy"), ("disagg", "legacy")
+    left = dict(codes)
+    for report in ("tff", "disagg", "legacy"):
+        want = [key for key in left if report in (order_fin if contracts[key].get("category", "") in financial_categories else order_other)]
+        if not want:
+            continue
+        rows = bank.recent(report, [codes[key] for key in want], after=after, limit=limit)
+        for key in want:
+            if rows.get(codes[key]):
+                found[key] = (rows[codes[key]], report)
+                left.pop(key)
+    return found
 
+
+def fetch_cftc_cot_data():
+    """Every contract's last eight weekly reports, read from the warehouse's CFTC bank (data/warm/cftc/history/).
+
+    Until 2026-11-28 this asked the CFTC's public API up to three times a contract on every call. The bank holds the
+    same rows, checked against the CFTC's own count; nothing here reaches outside the bucket."""
+    results = {}
+    try:
+        found = bank_rows()
+    except BankUnavailable as e:
+        print(f"[BANK] unavailable: {e}")
+        return results
     for contract_key, contract_info in COT_CONTRACTS.items():
-        cftc_code = contract_info["cftc_code"]
-        category = contract_info.get("category", "")
-        is_financial = category in financial_categories
-        where_clause = f"cftc_contract_market_code='{cftc_code}' AND report_date_as_yyyy_mm_dd > '{eight_weeks_ago}'"
-        params = parse.urlencode({"$where": where_clause, "$order": "report_date_as_yyyy_mm_dd DESC", "$limit": 8})
-
+        hit = found.get(contract_key)
+        if not hit:
+            print(f"[MISS] {contract_key}: no data")
+            continue
+        records, report_type = hit
         try:
-            records = None
-            report_type = None
-
-            if is_financial:
-                data = fetch_url(f"{tff_url}?{params}")
-                if data:
-                    parsed = json.loads(data)
-                    if parsed:
-                        records = parsed
-                        report_type = "tff"
-
-            if not records:
-                data = fetch_url(f"{disagg_url}?{params}")
-                if data:
-                    parsed = json.loads(data)
-                    if parsed:
-                        records = parsed
-                        report_type = "disagg"
-
-            if not records:
-                data = fetch_url(f"{legacy_url}?{params}")
-                if data:
-                    parsed = json.loads(data)
-                    if parsed:
-                        records = parsed
-                        report_type = "legacy"
-
-            if records:
-                results[contract_key] = parse_cot_records(contract_key, contract_info, records, report_type)
-                print(f"[OK] {contract_key} ({contract_info['name']}): {len(records)} weeks via {report_type}")
-            else:
-                print(f"[MISS] {contract_key}: no data")
+            results[contract_key] = parse_cot_records(contract_key, contract_info, records, report_type)
+            print(f"[OK] {contract_key} ({contract_info['name']}): {len(records)} weeks via {report_type}")
         except Exception as e:
             print(f"[WARN] {contract_key}: {e}")
     return results
 
+
+def refresh_cache():
+    """The scheduled run: rebuild /cot/all from the bank and keep it. A bank that cannot be read leaves the cache as it is."""
+    cot_data = fetch_cftc_cot_data()
+    if not cot_data:
+        return {"refreshed": False, "reason": "BANK_UNAVAILABLE_OR_EMPTY", "contracts": 0}
+    result = {"source": "CFTC.gov", "read_from": "warehouse CFTC bank (data/warm/cftc/history/)", "contracts": len(cot_data), "data": cot_data,
+              "timestamp": datetime.now(timezone.utc).isoformat()}
+    _save_cot_all_cache(result)
+    newest = sorted({(v.get("current") or {}).get("report_date") or "" for v in cot_data.values()})
+    return {"refreshed": True, "contracts": len(cot_data), "newest_report": newest[-1] if newest else None}
 def parse_cot_records(contract_key, contract_info, records, report_type="unknown"):
     parsed = {"contract": contract_key, "name": contract_info["name"], "category": contract_info["category"], "cftc_code": contract_info["cftc_code"], "report_type": report_type, "weekly_reports": [], "current": {}, "signals": {}}
     weekly_data = []
@@ -361,6 +376,9 @@ def generate_composite_analysis(cot_data, polygon_data):
 
 def lambda_handler(event, context):
     headers = {"Content-Type": "application/json", "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization", "X-Agent": "CFTC-Futures-Positioning-Agent", "X-Version": "1.2.0"}
+    if event.get("source") == "aws.events" or event.get("refresh") is True:
+        # the daily rule, after the bank's own run: /cot/all is rebuilt whether or not anyone asked for it today
+        return respond(200, refresh_cache(), headers)
     hm = event.get("requestContext", {}).get("http", {}).get("method", event.get("httpMethod", "GET"))
     if hm == "OPTIONS":
         return {"statusCode": 200, "headers": headers, "body": ""}
@@ -371,25 +389,18 @@ def lambda_handler(event, context):
             cftc_code = COT_CONTRACTS.get(contract, {}).get("cftc_code", "")
             cat = COT_CONTRACTS.get(contract, {}).get("category", "")
             is_fin = cat in {"equity_index", "treasury", "currency", "volatility"}
-            today = datetime.now(timezone.utc)
-            two_weeks = (today - timedelta(weeks=2)).strftime("%Y-%m-%dT00:00:00.000")
-            wc = f"cftc_contract_market_code='{cftc_code}' AND report_date_as_yyyy_mm_dd > '{two_weeks}'"
-            p = parse.urlencode({"$where": wc, "$order": "report_date_as_yyyy_mm_dd DESC", "$limit": 1})
-            tff_url = "https://publicreporting.cftc.gov/resource/gpe5-46if.json"
-            disagg_url = "https://publicreporting.cftc.gov/resource/72hh-3qpy.json"
-            legacy_url = "https://publicreporting.cftc.gov/resource/6dca-aqww.json"
             raw = {}
-            for name, url in [("tff", tff_url), ("disagg", disagg_url), ("legacy", legacy_url)]:
-                d = fetch_url(f"{url}?{p}")
-                if d:
-                    parsed = json.loads(d)
-                    raw[name] = parsed[0] if parsed else "empty"
-                else:
+            after = (datetime.now(timezone.utc) - timedelta(weeks=2)).strftime("%Y-%m-%d")
+            for name in ("tff", "disagg", "legacy"):
+                try:
+                    rows = _bank().recent(name, [cftc_code], after=after, limit=1).get(cftc_code) if cftc_code else None
+                    raw[name] = rows[0] if rows else "empty"
+                except BankUnavailable:
                     raw[name] = "fetch_failed"
             return respond(200, {"contract": contract, "cftc_code": cftc_code, "category": cat, "is_financial": is_fin, "raw_responses": raw}, headers)
 
         elif "/health" in path:
-            return respond(200, {"status": "healthy", "agent": "CFTC Futures Positioning Agent", "version": "1.2.0", "data_sources": ["CFTC.gov (TFF+Disagg+Legacy)", "Polygon.io"], "contracts_tracked": len(COT_CONTRACTS), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
+            return respond(200, {"status": "healthy", "agent": "CFTC Futures Positioning Agent", "version": "1.3.0", "data_sources": ["CFTC (TFF+Disagg+Legacy), read from the warehouse's CFTC bank", "Polygon.io"], "contracts_tracked": len(COT_CONTRACTS), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
         elif "/cot/all" in path or "/positioning/all" in path:
             # Try S3 cache first (prevents timeout)
             cached = _get_cached_cot_all()
@@ -397,11 +408,13 @@ def lambda_handler(event, context):
                 return respond(200, cached, headers)
             # Cache miss - fetch live and save to cache
             cot_data = fetch_cftc_cot_data()
-            result = {"source": "CFTC.gov", "contracts": len(cot_data), "data": cot_data, "timestamp": datetime.now(timezone.utc).isoformat()}
-            try:
-                _save_cot_all_cache(result)
-            except:
-                pass
+            result = {"source": "CFTC.gov", "read_from": "warehouse CFTC bank (data/warm/cftc/history/)", "contracts": len(cot_data), "data": cot_data,
+                      "timestamp": datetime.now(timezone.utc).isoformat()}
+            if cot_data:                    # an empty answer (the bank could not be read) never replaces a good cache
+                try:
+                    _save_cot_all_cache(result)
+                except:
+                    pass
             return respond(200, result, headers)
         elif "/cot/category/" in path:
             category = path.split("/cot/category/")[-1].strip("/")
@@ -430,7 +443,7 @@ def lambda_handler(event, context):
         elif "/contracts" in path:
             return respond(200, {"contracts": {k: {"name": v["name"], "category": v["category"]} for k, v in COT_CONTRACTS.items()}, "total": len(COT_CONTRACTS)}, headers)
         else:
-            return respond(200, {"agent": "CFTC Futures Positioning Agent", "version": "1.2.0", "endpoints": {"/health": "Health", "/cot/all": "All COT", "/cot/{CONTRACT}": "Single", "/cot/category/{CAT}": "By category", "/futures": "Prices", "/analysis": "Full analysis", "/signals": "Signals", "/debug/{CONTRACT}": "Raw CFTC fields"}, "contracts": len(COT_CONTRACTS), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
+            return respond(200, {"agent": "CFTC Futures Positioning Agent", "version": "1.3.0", "endpoints": {"/health": "Health", "/cot/all": "All COT", "/cot/{CONTRACT}": "Single", "/cot/category/{CAT}": "By category", "/futures": "Prices", "/analysis": "Full analysis", "/signals": "Signals", "/debug/{CONTRACT}": "Raw CFTC fields"}, "contracts": len(COT_CONTRACTS), "timestamp": datetime.now(timezone.utc).isoformat()}, headers)
     except Exception as e:
         return respond(500, {"error": str(e), "trace": traceback.format_exc()}, headers)
 

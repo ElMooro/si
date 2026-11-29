@@ -3,6 +3,8 @@ import math
 import re
 from datetime import date, timedelta
 
+import cot_calendar
+
 FIELDS = {
     'tff': ('asset_mgr_positions_long', 'asset_mgr_positions_short',
             'lev_money_positions_long', 'lev_money_positions_short'),
@@ -72,13 +74,18 @@ def summarize(contract, info, document, today):
         return row
     current = history[-1]
     row.update(report_date=current['date'], current_ratio=current['ratio'], spec_net=current['spec_net'], open_int=current['open_int'])
-    row['report_age_days'] = (today - date.fromisoformat(current['date'])).days
+    report_day = date.fromisoformat(current['date'])
+    row['report_age_days'] = (today - report_day).days
+    # A report is the current one until the next is due: ten days in an ordinary week, longer when a federal
+    # holiday moves the next publication (cot_calendar). Past that it is stale, as it always was.
+    row['next_report_due'] = cot_calendar.next_report(report_day)['due'].isoformat()
+    row['current_for_days'] = cot_calendar.current_limit_days(report_day)
     prior = history[:-1]
     if document.get('refresh_status') != 'FETCHED':
         row['status'] = 'refresh_failed'
     elif current.get('status') != 'VALID':
         row['status'] = 'invalid_current_observation'
-    elif not 0 <= row['report_age_days'] <= 10:
+    elif not 0 <= row['report_age_days'] <= row['current_for_days']:
         row['status'] = 'stale_report'
     elif any(item.get('status') != 'VALID' for item in prior):
         row['status'] = 'invalid_history'

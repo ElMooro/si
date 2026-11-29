@@ -1,19 +1,22 @@
-"""justhodl-cot-feed v1.0 ops4153 — CFTC Socrata primary: TFF + Disagg
-(+ Legacy self-probe) latest week, keyed exactly as TV keys them:
-{code}_{F|FO}_{GROUP}{SIDE}. Writes data/cot-feed.json."""
+"""justhodl-cot-feed v2.0 — the newest CFTC row of every market the watchlists name, keyed exactly as TV keys
+them: {code}_{F|FO}_{GROUP}{SIDE}. Writes data/cot-feed.json.
+
+v2.0 (2026-11-28): reads the warehouse's CFTC bank (data/warm/cftc/history/) - the six reports, futures only (F) and
+futures-and-options combined (FO) - instead of asking the CFTC's API once per market and data set (75 to 160 seconds
+a run). The row a series is read from is the same row: the newest the report has ever carried for that market, even
+one that stopped reporting years ago (the bank's index of markets says where it is). Nothing here reaches outside
+the bucket; a bank that cannot be read leaves the last document standing."""
 import json
 import re
 import time
-import urllib.request
 from datetime import datetime, timezone
 
 import boto3
+from cftc_bank_read import Bank, BankUnavailable, DATASET_REPORT
 
-MARKER = "cot-feed v1.3 ops4193 codes-wide"
+MARKER = "cot-feed v2.0 bank"
 S3 = boto3.client("s3")
 BUCKET = "justhodl-dashboard-live"
-DOM = "https://publicreporting.cftc.gov/resource"
-UA = {"User-Agent": "Mozilla/5.0"}
 
 DATASETS = {"F": ["gpe5-46if", "72hh-3qpy", "6dca-aqww"],
             "FO": ["yw9f-hn96", "kh3c-gbw2", "jun7-fc8e"]}
@@ -31,17 +34,21 @@ GROUP = {"DP": "dealer_positions", "AMP": "asset_mgr_positions",
 SIDE = {"L": "long", "S": "short", "SPREAD": "spread"}
 
 
-def fetch_row(ds, code):
-    from urllib.parse import quote as _q
-    url = (f"{DOM}/{ds}.json?cftc_contract_market_code={_q(code, safe='')}"
-           "&$order=report_date_as_yyyy_mm_dd%20DESC&$limit=1")
-    try:
-        req = urllib.request.Request(url, headers=UA)
-        with urllib.request.urlopen(req, timeout=15) as r:
-            rows = json.loads(r.read().decode())
-        return rows[0] if rows else None
-    except Exception:
-        return None
+def newest_rows(bank, wanted):
+    """{(data set, market code): the newest row} for every market the watchlists name, one read per report.
+
+    A futures-only series looks in the three futures-only reports, a combined one in the three combined, in the
+    order the feed always tried them; a market a report never carried simply has no row there."""
+    rows = {}
+    for kind, sets in DATASETS.items():
+        codes = sorted({code for code, rep_t, _ in wanted.values() if rep_t == kind})
+        if not codes:
+            continue
+        for ds in sets:
+            found = bank.latest(DATASET_REPORT[ds], codes)
+            for code in codes:
+                rows[(ds, code)] = found.get(code)
+    return rows
 
 
 def col_value(row, base, side):
@@ -103,7 +110,13 @@ def lambda_handler(event, context):
                 m = re.match(r"([0-9A-Z+]{4,7})_(FO|F)_(.+)$", bare)
                 if m:
                     wanted[bare] = m.groups()
-    rows = {}
+    try:
+        bank = Bank(S3, BUCKET)
+        rows = newest_rows(bank, wanted)
+        newest = {DATASET_REPORT[ds]: bank.newest_report(DATASET_REPORT[ds]) for sets in DATASETS.values() for ds in sets}
+    except BankUnavailable as e:
+        print("[cot-feed] bank unavailable: %s - the last document stands" % e)
+        return {"resolved": 0, "wanted": len(wanted), "error": "bank_unavailable", "code": str(e)}
     prices = {}
     misses = []
     for bare, (code, rep_t, field) in wanted.items():
@@ -115,10 +128,7 @@ def lambda_handler(event, context):
             continue
         val = None
         for ds in DATASETS[rep_t]:
-            rk = (ds, code)
-            if rk not in rows:
-                rows[rk] = fetch_row(ds, code)
-            row = rows[rk]
+            row = rows.get((ds, code))
             if not row:
                 continue
             val, col = col_value(row, base, side)
@@ -134,6 +144,8 @@ def lambda_handler(event, context):
            "marker": MARKER, "wanted": len(wanted),
            "resolved": len(prices), "misses": misses[:80],
            "prices": prices,
+           "source": "warehouse CFTC bank (data/warm/cftc/history/)",
+           "bank_newest_report": newest,
            "elapsed_s": round(time.time() - t0, 1)}
     S3.put_object(Bucket=BUCKET, Key="data/cot-feed.json",
                   Body=json.dumps(doc).encode(),

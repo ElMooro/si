@@ -26,5 +26,6 @@
   "files_imported": 1,
   "secrets_sanitized": [],
   "imported_at": "2026-04-22T22:20:20+00:00",
-  "memory": 512
+  "memory": 512,
+  "description": "CFTC futures positioning agent: 29 contracts' last eight weekly reports, read from the warehouse's CFTC bank; the daily rule (22:00 UTC) rebuilds data/cftc-all-cache.json"
 }

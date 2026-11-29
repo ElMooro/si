@@ -310,9 +310,14 @@
     var v = r[st.color + "_pct"], sc = MOVES[st.color].scale;
     return { t: num(v) ? 0.5 + clamp(v / sc, -1, 1) / 2 : null, text: num(v) ? fmtNum(v, 1, true) : "", r: r };
   }
+  // When the next report is due. The engine works it out with the federal holidays (doc.next_report); a document
+  // from before it did is read by the ordinary week: next Tuesday's positions, published that Friday.
   function nextDue(doc, todayIso) {
-    var rep = dayNo(doc.report_date), nextTue = rep + 7, due = rep + 10, today = dayNo(todayIso);
-    return { next_report: isoOf(nextTue), due: isoOf(due), late: today > due, age: today - rep };
+    var rep = dayNo(doc.report_date), today = dayNo(todayIso), nr = doc.next_report || null;
+    var nextTue = nr && nr.positions_of ? dayNo(nr.positions_of) : rep + 7, due = nr && nr.due ? dayNo(nr.due) : rep + 10;
+    var out = { next_report: isoOf(nextTue), due: isoOf(due), late: today > due, age: today - rep };
+    if (nr) { out.known = true; out.moved_by = nr.moved_by || null; }
+    return out;
   }
 
   // ------------------------------------------------------------------------------------------------ svg pieces
@@ -496,9 +501,10 @@
       var nd = nextDue(doc, today), gen = doc.generated_at ? new Date(doc.generated_at) : null;
       var stale = gen && (Date.now() - gen.getTime()) > 2.5 * DAY && !opt.today;
       var s = '<div class="cd-status' + (nd.late ? " late" : "") + '">';
+      var moved = nd.moved_by && nd.moved_by.length ? " (" + esc(nd.moved_by.join(" and ")) + " moves it from the Friday)" : "";
       s += "<strong>Positions at the close of " + esc(fmtDate(doc.report_date, true)) + "</strong>, published " + esc(fmtDate(doc.normally_published, true)) + " · " + nd.age + " days old. ";
-      s += nd.late ? "The next report (positions of " + esc(fmtDate(nd.next_report, true)) + ") was due " + esc(fmtDate(nd.due, true)) + " and is not out: a US federal holiday in the week moves publication later. It appears here the evening the CFTC publishes it."
-                   : "Next: positions of " + esc(fmtDate(nd.next_report, true)) + ", due " + esc(fmtDate(nd.due, true)) + " at 3:30 pm New York.";
+      if (nd.late) s += "The next report (positions of " + esc(fmtDate(nd.next_report, true)) + ") was due " + esc(fmtDate(nd.due, true)) + moved + " and is not out" + (nd.known ? "." : ": a US federal holiday in the week moves publication later.") + " It appears here the evening the CFTC publishes it.";
+      else s += "Next: positions of " + esc(fmtDate(nd.next_report, true)) + ", due " + esc(fmtDate(nd.due, true)) + " at 3:30 pm New York" + moved + ". Until then this is the newest report there is.";
       s += ' <span class="cd-dim">Prices to ' + esc(fmtDate(doc.prices_as_of)) + ".</span>";
       if (stale) s += ' <span class="cd-warn">This page’s document was last built ' + esc(doc.generated_at.slice(0, 16).replace("T", " ")) + " UTC; the engine has not run since.</span>";
       return s + "</div>";
@@ -809,6 +815,7 @@
       if (m.px) stat(esc(m.px.label), fmtPrice(m.px.last), fmtPct(m.px.since_report_pct, 1, true) + " since the report · 13 weeks " + fmtPct(m.px.chg13w, 1, true) + (m.px.regime_1w ? " · report week: " + m.px.regime_1w : ""));
       if (m.conc && num(m.conc.l4)) stat("Four largest traders", fmtPct(m.conc.l4, 1) + " long / " + fmtPct(m.conc.s4, 1) + " short", "net, of open interest · ranks " + fmtRank(m.conc.l4_p3y) + " / " + fmtRank(m.conc.s4_p3y) + " (3Y)");
       s += "</div>";
+      if (m.px && m.px.stand) s += '<p class="cd-note cd-stand"><strong>The price here is ' + esc(m.px.label) + ".</strong> " + esc(m.px.stand) + " It is drawn and counted under its own name, and no dollar figure is taken from it.</p>";
       if (sheetState === "loading") s += '<p class="cd-note">Reading the market’s history…</p>';
       else if (sheetState === "failed") s += '<p class="cd-note cd-warn">The market’s history could not be read. The figures above are this week’s, from the desk’s document.</p>';
       else if (sheet && sheet.id === m.id) s += sheetCharts(m, gk);
@@ -861,11 +868,17 @@
       var s = "<h4>What followed past extremes <span class=\"sub\">" + esc(who) + ", ranked each week against the three years before it</span></h4>";
       if (!sd) return s + '<p class="cd-note">Not counted for this market: it has no banked price, or fewer than two years of weeks that can be ranked and priced.</p>';
       var rows = [["After a high extreme (rank 95 or more)", sd.high], ["After a low extreme (rank 5 or less)", sd.low], ["Every week", { after: sd.base, episodes: sd.weeks }]];
+      var anyJump = false;
+      function after(h) {
+        return { key: h, label: h + " weeks", get: function (x) { return x.e.fwd[h]; }, num: true, fmt: function (v) { return fmtPct(v, 1, true); },
+                 html: function (x) { var v = x.e.fwd[h]; return esc(fmtPct(v, 1, true)) + (x.e.jump && x.e.jump.indexOf(h) >= 0 ? ' <span class="cd-dag" title="a one-day move of more than 25% falls inside this window">†</span>' : ""); } };
+      }
       s += '<div class="cd-tw"><table class="cd-t"><thead><tr><th>Price change after</th><th class="r">Cases</th>' + ["4", "13", "26"].map(function (h) { return '<th class="r">' + h + " weeks: rose</th><th class=\"r\">middle</th><th class=\"r\">worst</th><th class=\"r\">best</th>"; }).join("") + "</tr></thead><tbody>";
       rows.forEach(function (x) {
         s += "<tr><td>" + x[0] + '</td><td class="r">' + fmtInt(x[1].episodes) + "</td>" + ["4", "13", "26"].map(function (h) {
           var a = x[1].after[h];
-          return '<td class="r">' + (a.n ? a.up + " of " + a.n : "—") + '</td><td class="r">' + fmtPct(a.median_pct, 1, true) + '</td><td class="r">' + fmtPct(a.worst_pct, 1, true) + '</td><td class="r">' + fmtPct(a.best_pct, 1, true) + "</td>";
+          if (a.jump) anyJump = true;
+          return '<td class="r">' + (a.n ? a.up + " of " + a.n + (a.jump ? ' <span class="cd-dag" title="' + a.jump + (a.jump === 1 ? " of these windows holds" : " of these windows hold") + ' a one-day move of more than 25%">†</span>' : "") : "—") + '</td><td class="r">' + fmtPct(a.median_pct, 1, true) + '</td><td class="r">' + fmtPct(a.worst_pct, 1, true) + '</td><td class="r">' + fmtPct(a.best_pct, 1, true) + "</td>";
         }).join("") + "</tr>";
       });
       s += "</tbody></table></div>";
@@ -874,11 +887,18 @@
         { key: "d", label: "Week", get: function (x) { return x.e.date; }, fmt: fmtDate, sort: function (x) { return x.e.date; } },
         { key: "s", label: "Extreme", get: function (x) { return x.side; } },
         { key: "r", label: "Rank", get: function (x) { return x.e.rank; }, num: true, fmt: fmtRank },
-        { key: "4", label: "4 weeks", get: function (x) { return x.e.fwd["4"]; }, num: true, fmt: function (v) { return fmtPct(v, 1, true); } },
-        { key: "13", label: "13 weeks", get: function (x) { return x.e.fwd["13"]; }, num: true, fmt: function (v) { return fmtPct(v, 1, true); } },
-        { key: "26", label: "26 weeks", get: function (x) { return x.e.fwd["26"]; }, num: true, fmt: function (v) { return fmtPct(v, 1, true); } }
+        after("4"), after("13"), after("26")
       ], eps, { limit: 8, col: "d", dir: -1 });
+      if (eps.some(function (x) { return x.e.jump && x.e.jump.length; })) anyJump = true;
       s += '<p class="cd-note">A case is the first week of a run of extreme weeks (runs at least thirteen weeks apart), ' + sd.high.weeks + " high weeks and " + sd.low.weeks + " low weeks since " + esc(fmtDate(sd.from)) + ". The price is " + esc(m.px ? m.px.label : "the banked price") + ", from the first close after the report’s normal publication day. Few cases, and what happened is not a forecast. A blank is a horizon that has not yet passed.</p>";
+      var what = m.px && m.px.what;
+      if (what === "future" || anyJump || (m.px && m.px.stand)) {
+        s += '<p class="cd-note">';
+        if (what === "future") s += "This price is the nearest futures contract as banked, not adjusted for the roll from one contract month to the next: it shows what the front price did, not what a position held through the rolls earned. ";
+        if (anyJump) s += '<span class="cd-dag">†</span> A one-day move of more than 25% in this price falls inside the window — a contract roll, or a dislocation (crude oil in April 2020). The window is counted like any other; the mark says which figures it sits in. ';
+        if (m.px && m.px.stand) s += esc(m.px.stand);
+        s += "</p>";
+      }
       return s;
     }
     function sheetWeeks(m) {

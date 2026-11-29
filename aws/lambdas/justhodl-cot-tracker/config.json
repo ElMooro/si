@@ -9,11 +9,11 @@
     "x86_64"
   ],
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "Commitment of Traders futures positioning tracker \u2014 weekly refresh",
+  "description": "Commitment of Traders futures positioning tracker: 61 contracts from the warehouse's CFTC bank (legacy, futures only), daily after the bank",
   "environment": {},
   "schedule": {
     "rule_name": "justhodl-cot-tracker-weekly",
-    "cron": "cron(1 22 ? * FRI *)",
-    "description": "CFTC publishes COT data Fridays at 3:30PM ET (~7:30PM UTC). Run at 22:00 UTC to catch latest."
+    "cron": "cron(6 22 * * ? *)",
+    "description": "Daily at 22:06 UTC, after the CFTC bank's own run (21:40 UTC), so a report is read the evening it is published - a Friday, or the Monday after a holiday"
   }
 }

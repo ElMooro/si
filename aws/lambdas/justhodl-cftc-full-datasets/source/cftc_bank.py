@@ -1,6 +1,6 @@
-"""The warehouse's CFTC bank: every futures-only Commitments of Traders report, whole, kept by year.
+"""The warehouse's CFTC bank: every Commitments of Traders report, whole, kept by year.
 
-justhodl-cftc-full-datasets 2.0.0 (2026-11-28). The first bank kept the newest 5,000 rows of two reports - 13 to 17
+justhodl-cftc-full-datasets 2.1.0 (2026-11-28; 2.0.0 the same day held the three futures-only reports). The first bank kept the newest 5,000 rows of two reports - 13 to 17
 weeks - so no engine could rank a market against its own past from the warehouse, and the COT desk asked the CFTC
 itself. This module holds all of it:
 
@@ -10,7 +10,14 @@ itself. This module holds all of it:
                                                   and last report date, sizes, a content hash, the CFTC's own count
                                                   for that year, when pulled and when last checked
 
-Three reports, futures only: traders in financial futures (from 2006), disaggregated (from 2006), legacy (from 1986).
+  data/warm/cftc/history/markets.json             every market each report has ever carried: its newest name, its
+                                                  first and its last report date - so a reader finds a market that
+                                                  stopped reporting years ago without opening every year
+
+Six reports. Futures only: traders in financial futures (from 2006), disaggregated (from 2006), legacy (from 1986).
+Futures and options combined (2.1.0): the same three (`tff_combined`, `disagg_combined` from 2006, `legacy_combined`
+from 1995) - the last engines that asked the CFTC themselves needed them. The futures-only reports come first in
+every step, so the readers that existed before are served first.
 
 A run pulls, in this order and as far as its time allows:
   1. this year's file of each report - the weekly report lands in it;
@@ -40,13 +47,15 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timezone
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 ENGINE = "justhodl-cftc-full-datasets"
 SCHEMA = "cftc-history.v1"
 ROOT = "data/warm/cftc/history/"
 MANIFEST_KEY = ROOT + "manifest.json"
+MARKETS_KEY = ROOT + "markets.json"
+MARKETS_SCHEMA = "cftc-markets.v1"
 HOSTS = ("publicreporting.cftc.gov", "publicreportinghub.cftc.gov")
-AGENT = "JustHodl-CFTC-Bank/2.0 (+https://justhodl.ai)"
+AGENT = "JustHodl-CFTC-Bank/2.1 (+https://justhodl.ai)"
 REPORTS = {
     "tff": {"dataset": "gpe5-46if", "first_year": 2006, "name": "Traders in Financial Futures, futures only",
             "needs": ("dealer_positions_long_all", "asset_mgr_positions_long", "lev_money_positions_long", "nonrept_positions_long_all")},
@@ -54,6 +63,12 @@ REPORTS = {
                "needs": ("prod_merc_positions_long", "swap_positions_long_all", "m_money_positions_long_all", "nonrept_positions_long_all")},
     "legacy": {"dataset": "6dca-aqww", "first_year": 1986, "name": "Legacy, futures only",
                "needs": ("noncomm_positions_long_all", "comm_positions_long_all", "nonrept_positions_long_all")},
+    "tff_combined": {"dataset": "yw9f-hn96", "first_year": 2006, "name": "Traders in Financial Futures, futures and options combined",
+                     "needs": ("dealer_positions_long_all", "asset_mgr_positions_long", "lev_money_positions_long", "nonrept_positions_long_all")},
+    "disagg_combined": {"dataset": "kh3c-gbw2", "first_year": 2006, "name": "Disaggregated, futures and options combined",
+                        "needs": ("prod_merc_positions_long", "swap_positions_long_all", "m_money_positions_long_all", "nonrept_positions_long_all")},
+    "legacy_combined": {"dataset": "jun7-fc8e", "first_year": 1995, "name": "Legacy, futures and options combined",
+                        "needs": ("noncomm_positions_long_all", "comm_positions_long_all", "nonrept_positions_long_all")},
 }
 ALWAYS = ("id", "report_date_as_yyyy_mm_dd", "cftc_contract_market_code", "market_and_exchange_names", "open_interest_all")
 ROW_LIMIT = 50000                      # the most rows one year has held is about 17,300 (legacy, 2025)
@@ -120,7 +135,8 @@ def check_year(raw, report, year):
     if any(col not in header for col in ALWAYS + REPORTS[report]["needs"]) or len(set(header)) != len(header):
         raise Refused("COLUMNS_NOT_AS_EXPECTED")
     i_date, i_code, i_id = header.index("report_date_as_yyyy_mm_dd"), header.index("cftc_contract_market_code"), header.index("id")
-    rows, dates, codes, ids = 0, set(), set(), set()
+    i_name = header.index("market_and_exchange_names")
+    rows, dates, codes, ids, extent = 0, set(), set(), set(), {}
     try:
         for row in reader:
             if not row:
@@ -138,6 +154,15 @@ def check_year(raw, report, year):
             dates.add(stamp)
             codes.add(row[i_code])
             ids.add(row[i_id])
+            code = row[i_code].strip()
+            seen = extent.get(code)
+            if seen is None:
+                extent[code] = [row[i_name].strip(), stamp, stamp]
+            else:
+                if stamp >= seen[2]:
+                    seen[0], seen[2] = row[i_name].strip(), stamp
+                if stamp < seen[1]:
+                    seen[1] = stamp
     except csv.Error:
         raise Refused("NOT_CSV") from None
     if rows >= ROW_LIMIT:
@@ -145,7 +170,42 @@ def check_year(raw, report, year):
     if len(ids) != rows:
         raise Refused("ROW_ID_REPEATED")
     return {"rows": rows, "markets": len(codes), "reports": len(dates), "first": min(dates) if dates else None,
-            "last": max(dates) if dates else None, "columns": len(header), "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+            "last": max(dates) if dates else None, "columns": len(header), "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+            "extent": extent}
+
+
+def read_markets(s3, bucket):
+    """The index of markets, or an empty one."""
+    try:
+        doc = json.loads(s3.get_object(Bucket=bucket, Key=MARKETS_KEY)["Body"].read())
+    except Exception:                               # noqa: BLE001 - the first run has none
+        doc = {}
+    if not isinstance(doc, dict) or doc.get("schema") != MARKETS_SCHEMA or not isinstance(doc.get("reports"), dict) or not isinstance(doc.get("indexed"), dict):
+        doc = {"schema": MARKETS_SCHEMA, "reports": {}, "indexed": {}}
+    for report in REPORTS:
+        doc["reports"].setdefault(report, {})
+        doc["indexed"].setdefault(report, {})
+    return doc
+
+
+def merge_extent(index, report, year, sha, extent):
+    """Fold one year's markets into the index. True when the index changed. Pure, in place.
+
+    A market's span only widens: a correction that removes a market's oldest or newest week leaves the span as it was."""
+    if index["indexed"][report].get(str(year)) == sha[:16]:
+        return False
+    held = index["reports"][report]
+    for code, (name, first, last) in extent.items():
+        seen = held.get(code)
+        if seen is None:
+            held[code] = [name, first, last]
+        else:
+            if last >= seen[2]:
+                seen[0], seen[2] = name, last
+            if first < seen[1]:
+                seen[1] = first
+    index["indexed"][report][str(year)] = sha[:16]
+    return True
 
 
 def source_count(raw):
@@ -265,6 +325,8 @@ def run(s3, bucket, now=None, event=None, context=None, get=None, log=print, bud
         remaining = context.get_remaining_time_in_millis() / 1000 if context is not None else 840
         budget = max(20, remaining - 75)
     manifest = read_manifest(s3, bucket)
+    index = read_markets(s3, bucket)
+    index_changed = False
     todo = plan(manifest, now.date(), reports, years)
     stamp = now.isoformat(timespec="seconds")
     done = {"pulled": [], "unchanged": [], "empty": [], "failed": [], "not_reached": []}
@@ -300,6 +362,7 @@ def run(s3, bucket, now=None, event=None, context=None, get=None, log=print, bud
             done["failed"].append({"file": label, "why": err})
             log("[cftc-bank] %s (%s): not kept - %s" % (label, why, err))
             continue
+        extent = facts.pop("extent", {})
         if not facts["rows"]:
             done["empty"].append(label)
             if year == now.year:
@@ -317,8 +380,35 @@ def run(s3, bucket, now=None, event=None, context=None, get=None, log=print, bud
             log("[cftc-bank] %s (%s): %d rows, %d markets, %s to %s, %.1f MB -> %.1f MB" % (
                 label, why, facts["rows"], facts["markets"], facts["first"], facts["last"], facts["bytes"] / 1e6, len(body) / 1e6))
         entry["years"][str(year)] = record
+        index_changed = merge_extent(index, report, year, facts["sha256"], extent) or index_changed
         if year == now.year:
             entry.pop("this_year_empty", None)
+    # years held from before the index existed (or changed since they were indexed) are read from the bank itself
+    pending = [(report, int(y), e) for report in REPORTS for y, e in manifest["reports"][report]["years"].items()
+               if index["indexed"][report].get(y) != str(e.get("sha256") or "")[:16]]
+    pending.sort(key=lambda item: -item[1])
+    indexed_now = 0
+    for report, year, held in pending:
+        if time.monotonic() - started > budget or dry:
+            break
+        try:
+            raw = gzip.decompress(s3.get_object(Bucket=bucket, Key=held.get("key") or year_key(report, year))["Body"].read())
+            facts = check_year(raw, report, year)
+            if facts["sha256"] != held.get("sha256"):
+                continue                            # not the file the manifest describes: the next pull settles it
+            index_changed = merge_extent(index, report, year, facts["sha256"], facts["extent"]) or index_changed
+            indexed_now += 1
+        except Exception:                           # noqa: BLE001 - one unreadable year does not stop the others
+            continue
+    still = sum(1 for report in REPORTS for y, e in manifest["reports"][report]["years"].items()
+                if index["indexed"][report].get(y) != str(e.get("sha256") or "")[:16])
+    manifest["markets_index"] = {"key": MARKETS_KEY, "schema": MARKETS_SCHEMA, "markets": {r: len(index["reports"][r]) for r in REPORTS},
+                                 "years_indexed": sum(len(v) for v in index["indexed"].values()), "years_pending": still}
+    if index_changed and not dry:
+        index["generated_at"] = stamp
+        index["engine"], index["version"] = ENGINE, VERSION
+        s3.put_object(Bucket=bucket, Key=MARKETS_KEY, Body=json.dumps(index, separators=(",", ":"), sort_keys=True).encode(),
+                      ContentType="application/json", CacheControl="no-cache")
     summarise(manifest, now.date())
     seconds = round(time.monotonic() - started, 1)
     manifest.update(engine=ENGINE, version=VERSION, generated_at=stamp,
@@ -330,6 +420,7 @@ def run(s3, bucket, now=None, event=None, context=None, get=None, log=print, bud
     out = {"version": VERSION, "phase": manifest["phase"], "newest_report": manifest["newest_report"], "years_missing": manifest["years_missing"],
            "planned": len(todo), "pulled": len(done["pulled"]), "unchanged": len(done["unchanged"]), "empty": len(done["empty"]),
            "failed": done["failed"], "retried": retried, "not_reached": len(done["not_reached"]), "seconds": seconds, "dry_run": dry,
+           "markets_index": dict(manifest["markets_index"], indexed_this_run=indexed_now),
            "held": {r: {"years": manifest["reports"][r]["years_held"], "rows": manifest["reports"][r]["rows"],
                         "first_report": manifest["reports"][r]["first_report"], "newest_report": manifest["reports"][r]["newest_report"]} for r in REPORTS}}
     log("[cftc-bank] " + json.dumps(out, separators=(",", ":")))
