@@ -63,7 +63,9 @@ HISTORY = (("flows", "total"), ("flows", "treas"), ("flows", "eqty"), ("holdings
 GRAND = "99996"                              # the Treasury's Grand Total
 # names that are groups of countries, or places that no longer exist as one reporting unit
 GROUP = re.compile(r"^(total|other|all |grand|euro area|european union|caribbean banking|middle eastern oil|african oil|british west indies|international|"
-                   r"channel islands and isle of man|united kingdom plus|belgium and luxembourg|netherlands antilles|asian oil|oil exporters|unknown|country unknown)", re.I)
+                   r"channel islands and isle of man|united kingdom plus|belgium and luxembourg|netherlands antilles|asian oil|oil exporters|unknown|country unknown|"
+                   # the file also carries the grand total split by who holds or issued the security: those are not places
+                   r"held by|issued by|fund shares|u\.s\. |asset-backed|foreign official|foreign non-official)", re.I)
 _ID = re.compile(r"^(.*?)_(\d+)$")
 _SERIES = re.compile(r'"series"\s*:\s*\[')
 

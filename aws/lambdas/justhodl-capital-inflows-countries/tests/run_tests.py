@@ -155,6 +155,12 @@ def test_a_late_country_is_listed_and_an_unknown_name_is_reported_not_guessed():
     doc = B.build(B.series_of(file_text(extra=[late, odd])), {}, pointer(), "now")
     assert doc["late"] == [{"code": "70001", "name": "Iceland", "iso3": "ISL", "last": "2026-06-01"}] and next(c for c in doc["countries"] if c["iso3"] == "ISL")["late"] is True
     assert doc["unmapped"] == [{"code": "70002", "name": "Atlantis"}] and "Atlantis" in [g["name"] for g in doc["groups"]] and doc["counts"]["current"] == doc["counts"]["countries"] - 1
+    # the grand total split by holder or issuer is a group, never a place and never "unmapped"
+    splits = ["Held by U.S. Depository Institutions", "Issued by U.S. State & Local Government; Held by Foreign Officials", "Fund Shares", "U.S. Fund Shares; Held by Foreign Non-Officials",
+              "Asset-Backed Securities", "U.S. Asset-Backed Securities held by Foreign Officials", "Foreign Official", "Foreign Non-Official", "Total IROs", "Total Regional Orgs.", "All Countries"]
+    doc = B.build(B.series_of(file_text(extra=[series("for_lt_total_net", str(80000 + i), ["2.0"] * 13, name=n) for i, n in enumerate(splits)])), {}, pointer(), "now")
+    assert not doc["unmapped"] and set(splits) <= set(g["name"] for g in doc["groups"]) and all(B.GROUP.match(n) for n in splits)
+    assert not any(B.GROUP.match(n) for n in ("Japan", "China, Mainland", "United Kingdom", "United Arab Emirates", "Hong Kong", "Israel", "Iceland", "Ireland", "India", "Indonesia", "Fiji", "Honduras", "Uruguay", "Oman"))
 
 
 def test_nothing_is_published_when_the_grand_total_is_not_the_research_engines():
