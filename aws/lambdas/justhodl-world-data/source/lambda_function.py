@@ -9,6 +9,10 @@ Economic Outlook file when that changed, and writes
   data/world-data/list.json              every indicator that has a document: name, periods, how many economies
 It asks no provider anything.  A day on which neither bank changed writes nothing.
 
+Measured on the live banks (ops 7061, 2026-11-29): 600 indicators read and cut in 3.2 s, 32 at a time; about one World
+Bank file in five has no figure for any economy (sub-national rows, aggregates only, or headings that are not periods)
+and gets no document; some files print six economies twice, and the row with more figures stands.
+
 Events:  {}                              the daily run
          {"dry_run": true, "limit": 40}  convert a sample, write nothing, return the summary
          {"limit": N}                    convert at most N World Bank indicators this run
