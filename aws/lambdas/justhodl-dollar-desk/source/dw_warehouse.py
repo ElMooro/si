@@ -73,10 +73,35 @@ def despike(series, least=SPIKE, undone=UNDONE):
     return keep, dropped
 
 
-def load(store, symbols, threads=16):
-    """{symbol: raw document} for the symbols the bank holds; a symbol it lacks is absent (and named in store.missing)."""
+def load(store, symbols, threads=12):
+    """{symbol: weekday series} for the symbols the bank holds; a symbol it lacks is absent (and named in store.missing).
+
+    Each document is turned into its series as it is read and then let go: 248 documents of five thousand rows held whole
+    took 970 MB on the first dry run; their series take a few."""
     def one(sym):
-        return sym, store.optional(price_key(sym))
+        doc = store.optional(price_key(sym))
+        return sym, (None if doc is None else weekday_series(doc))
 
     with ThreadPoolExecutor(max_workers=threads) as pool:
-        return {sym: doc for sym, doc in pool.map(one, symbols) if doc is not None}
+        return {sym: series for sym, series in pool.map(one, symbols) if series}
+
+
+def in_gold(series, gold_rows, slack=M.SLACK_DAYS):
+    """A currency's worth in gold on every day gold closed: its close on or before that day over gold's close.  Pure.
+
+    Measured on gold's own days, so a window against gold starts on the same day as the dollar's window against gold and
+    uses the very close the currency's window against the dollar uses: the three moves chain exactly.  A currency whose
+    last close is more than `slack` days before a gold day has no value for that day."""
+    out, i, n = [], 0, len(series)
+    if not n:
+        return out
+    for d, g in gold_rows:
+        while i + 1 < n and series[i + 1][0] <= d:
+            i += 1
+        at = series[i][0]
+        if at > d:
+            continue
+        if at != d and (date.fromisoformat(d) - date.fromisoformat(at)).days > slack:
+            continue
+        out.append((d, series[i][1] / g))
+    return out

@@ -88,7 +88,7 @@ def main():
         say("%.1f s, %d objects read, peak memory %.0f MB; desk %.0f KB (%.0f compressed), %d currency documents %.1f MB; %d wanted series are not in the bank (the second direction of a pair, mostly)" % (
             took, store.reads, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, len(body) / 1024, len(gzip.compress(body)) / 1024, len(docs), doc_bytes / 1e6, len(store.missing)))
         c = desk["counts"]
-        check(took < 120 and c["currencies"] >= 110 and c["countries_with_a_quote"] >= 150,
+        check(took < 120 and c["currencies"] >= 110 and c["countries_with_a_quote"] >= 150 and resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0 < 600,
               "%d currencies cover %d of %d countries (%d blank); as of %s, gold %s" % (c["currencies"], c["countries_with_a_quote"], c["countries"], c["countries_blank"], desk["as_of"]["currencies"], desk["as_of"]["gold"]))
         say("how the countries are drawn: %s" % c["by_how"])
         say("left out: %s" % [(x["ccy"], x["why"][:70]) for x in desk["left_out"]])
@@ -147,6 +147,7 @@ def main():
         fixed = sorted(x["ccy"] for x in rows if x.get("usd") and x["usd"].get("fixed"))
         say("fixed or official (%d): %s" % (len(fixed), " ".join("%s(%s,%s)" % (k, by[k]["usd"]["flat_days"], by[k]["usd"]["width52"]) for k in fixed)))
         say("notes: %s" % desk["notes"], 3000)
+        say("held back: %s" % [(x["ccy"], x["held_back"]) for x in rows if x.get("held_back")])
 
         r.section("4. Checks on every row")
         bad = []
@@ -162,12 +163,12 @@ def main():
                 bad.append("%s: a move over 95%%: %s" % (x["ccy"], u["chg"]))
             if gv:
                 want = desk["gold"]["spot"]["last"] * x["per_usd"]
-                if x["date"] == desk["gold"]["spot"]["date"] and abs(gv["px"] / want - 1.0) > 2e-3:
+                if abs(gv["px"] / want - 1.0) > 2e-3:
                     bad.append("%s: gold in the currency %s is not gold in dollars times the quote %s" % (x["ccy"], gv["px"], want))
                 for w in ("1M", "3M", "1Y"):
                     if w in gv["chg"] and w in u["chg"] and w in by["USD"]["gold"]["chg"]:
                         chained = ((1 + u["chg"][w] / 100.0) * (1 + by["USD"]["gold"]["chg"][w] / 100.0) - 1) * 100.0
-                        if abs(chained - gv["chg"][w]) > 1.5:
+                        if abs(chained - gv["chg"][w]) > 0.6:
                             bad.append("%s %s: against gold %.2f is not its move against the dollar carried by the dollar's against gold %.2f" % (x["ccy"], w, gv["chg"][w], chained))
             else:
                 bad.append("%s: no gold measurement" % x["ccy"])

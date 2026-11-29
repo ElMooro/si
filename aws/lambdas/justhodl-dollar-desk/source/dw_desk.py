@@ -30,6 +30,8 @@ FLAT_FIXED = 230               # unchanged on this many of the last 260 closes: 
 RANGE_FIXED = 1.0              # its whole range of the last year narrower than this (percent): fixed to the dollar
 RECORD_YEARS = 5               # a record low or high is called only with at least this much history
 RECORD_BAND = 0.5              # within this many percent of the extreme close
+RECORD_RANGE = 3.0             # ... and only for a currency that moves: a one-year range at least this wide (a band's edge is not a record)
+NOISY = 3                      # this many bad prints in a year make a quote noisy: a jump on its last close is held back until the next
 STATES = ("PUMPING", "RISING", "STEADY", "MIXED", "FALLING", "DUMPING")
 PLAIN = {"PUMPING": "Pumping", "RISING": "Rising", "STEADY": "Holding steady", "MIXED": "Mixed", "FALLING": "Falling", "DUMPING": "Dumping"}
 # percent moves that make a state.  Gold swings about twice as far as a currency does, so its bands are twice as wide.
@@ -71,8 +73,12 @@ def state_of(ch, last, ma50, bands):
             return "DUMPING", "%s, under its 50-day average" % said
         return "FALLING", "%s, but above its 50-day average" % said
     if m >= 0 and q >= 0:
+        if m >= bands["big_m"] or q >= bands["big_q"]:
+            return "RISING", "%s: the size of a pump, but not up over both" % said
         return "RISING", "%s: up, short of %.0f%% in a month or %.0f%% in three" % (said, bands["big_m"], bands["big_q"])
     if m <= 0 and q <= 0:
+        if m <= -bands["big_m"] or q <= -bands["big_q"]:
+            return "FALLING", "%s: the size of a dump, but not down over both" % said
         return "FALLING", "%s: down, short of %.0f%% in a month or %.0f%% in three" % (said, bands["big_m"], bands["big_q"])
     return "MIXED", "%s: the month and the quarter disagree" % said
 
@@ -92,10 +98,10 @@ def big_day(series, days=365):
     return best
 
 
-def record(series):
+def record(series, width52=None):
     """'low' / 'high' when the last close stands within RECORD_BAND percent of the lowest / highest close the bank holds,
-    with at least RECORD_YEARS of history; else None."""
-    if len(series) < 2:
+    with at least RECORD_YEARS of history and a one-year range of RECORD_RANGE percent or more; else None."""
+    if len(series) < 2 or (width52 is not None and width52 < RECORD_RANGE):
         return None
     years = (date.fromisoformat(series[-1][0]).toordinal() - date.fromisoformat(series[0][0]).toordinal()) / 365.25
     if years < RECORD_YEARS:
@@ -117,13 +123,14 @@ def view(series, bands):
     lo, hi, last = m["low52"], m["high52"], m["last"]
     sp, sp_from = M.spark(series)
     state, why = state_of(m["ch"], last, m["ma50"], bands)
+    width = None if not lo or not hi else (hi / lo - 1.0) * 100.0
     return {"date": m["date"], "chg": M.rdict(m["ch"]), "anchors": {w: a[0] for w, a in m["anchors"].items()},
             "z1d": M.r(m["z1d"]), "z1w": M.r(m["z1w"]), "sigma": M.r(m["sigma"], 3),
             "pos52": None if not lo or not hi or hi == lo else round((last - lo) / (hi - lo) * 100.0, 1),
             "from_high": None if not hi else round((last / hi - 1.0) * 100.0, 2), "from_low": None if not lo else round((last / lo - 1.0) * 100.0, 2),
-            "width52": None if not lo or not hi else round((hi / lo - 1.0) * 100.0, 2),
+            "width52": M.r(width),
             "above50": None if m["ma50"] is None else last > m["ma50"], "above200": None if m["ma200"] is None else last > m["ma200"],
-            "spark": sp, "spark_from": sp_from, "state": state, "why": why, "record": record(series), "big_day": big_day(series)}
+            "spark": sp, "spark_from": sp_from, "state": state, "why": why, "record": record(series, width), "big_day": big_day(series)}
 
 
 def unchanged(series, bars=260):
@@ -166,17 +173,15 @@ def _median(values):
 
 
 def build(store, now, log=print):
-    docs = W.load(store, U.pairs_wanted())
-    plain = {sym: W.weekday_series(doc) for sym, doc in docs.items()}
+    plain = W.load(store, U.pairs_wanted())
     gold_raw = plain.get(U.GOLD_SPOT) or []
     future = plain.get(U.GOLD_FUTURE) or []
     if len(gold_raw) < 300:
         raise RuntimeError("the gold series %s holds %d closes: the desk is not built" % (U.GOLD_SPOT, len(gold_raw)))
-    gold = dict(gold_raw)
     uses = U.currencies()
     name_of = {iso: name for iso, name, _, _, _, _, _ in U.COUNTRIES}
 
-    picked, left_out, spikes = {}, [], {}
+    picked, left_out, spikes, held = {}, [], {}, {}
     for ccy in sorted(uses):
         if ccy == "USD":
             continue
@@ -188,10 +193,15 @@ def build(store, now, log=print):
         p["flat_days"] = unchanged(quoted)
         p["series"], dropped = W.despike(p["series"])
         p["quote"] = quoted[-1][1]
-        if dropped:
-            recent = [d for d in dropped if _days_behind(d, p["series"][-1][0]) <= 365]
-            if recent:
-                spikes[ccy] = recent
+        recent = [d for d in dropped if _days_behind(d, p["series"][-1][0]) <= 365]
+        if recent:
+            spikes[ccy] = recent
+        if len(recent) >= NOISY and len(p["series"]) > 30:
+            (d0, v0), (d1, v1) = p["series"][-2], p["series"][-1]
+            jump = (v1 / v0 - 1.0) * 100.0
+            if abs(jump) >= W.SPIKE:                        # a noisy quote's last jump has no next close to confirm it
+                held[ccy] = [d1, round(jump, 2)]
+                p["series"] = p["series"][:-1]
         picked[ccy] = p
     if not picked:
         raise RuntimeError("no currency pair could be read from the price bank")
@@ -206,7 +216,7 @@ def build(store, now, log=print):
     rows, own_docs = [], {}
 
     def gold_series(series):
-        return [(d, v / gold[d]) for d, v in series if d in gold]
+        return W.in_gold(series, gold_raw)
 
     def currency_doc(ccy, name, pair, turned, series, gseries, extra=None):
         floor = date.fromordinal(date.fromisoformat(series[-1][0]).toordinal() - DAILY_DAYS).isoformat()
@@ -245,12 +255,13 @@ def build(store, now, log=print):
                "per_usd": _sig(1.0 / last), "usd_per": _sig(last), "date": series[-1][0], "history_from": series[0][0],
                "countries": list(uses[ccy]), "usd": usd, "gold": gv}
         if gv:
-            gday = gseries[-1][0]
-            gv["px"] = _sig(gold[gday] / dict(series)[gday], 7)
+            gv["px"] = _sig(1.0 / gseries[-1][1], 7)
         if ccy in U.QUOTED_AS:
             row["quoted_as"] = U.QUOTED_AS[ccy]
         if ccy in spikes:
             row["bad_prints_dropped"] = spikes[ccy]
+        if ccy in held:
+            row["held_back"] = held[ccy]
         rows.append(row)
         own_docs[ccy] = currency_doc(ccy, row["name"], p["pair"], p["turned"], series, gseries)
 
@@ -323,7 +334,11 @@ def build(store, now, log=print):
 
     notes = []
     if spikes:
-        notes.append("Bad prints left out (a jump of %.0f%% or more that the next close took back): %s." % (W.SPIKE, "; ".join("%s %s" % (c, ", ".join(d)) for c, d in sorted(spikes.items()))))
+        notes.append("Bad prints left out over the last year (a jump of %.0f%% or more that the next close took back): %s. Each currency's sheet gives the days." % (
+            W.SPIKE, ", ".join("%s %d" % (c, len(d)) for c, d in sorted(spikes.items(), key=lambda x: (-len(x[1]), x[0])))))
+    if held:
+        notes.append("A jump on the last close, held back until the next close confirms it (a quote with %d or more bad prints this year): %s." % (
+            NOISY, ", ".join("%s %+.1f%% on %s" % (c, v[1], v[0]) for c, v in sorted(held.items()))))
     fixed_list = sorted(x["ccy"] for x in rows if x.get("usd") and x["usd"].get("fixed"))
     if fixed_list:
         notes.append("Fixed to the dollar or an official quote, read as holding steady: %s." % ", ".join(fixed_list))
@@ -352,7 +367,9 @@ def build(store, now, log=print):
             "between": "In between: rising or falling (the right direction, short of the size, or on the wrong side of its 50-day average) and mixed (the month and the quarter disagree).",
             "gold_bands": "Against gold the same rule with bands twice as wide (%(big_m).0f%% / %(big_q).0f%%, steady inside %(calm_m).0f%% / %(calm_q).0f%%): gold swings about twice as far as a currency does." % BANDS["gold"],
             "fixed": "Fixed = unchanged on %d or more of the last 260 closes, or a whole one-year range under %.0f%%." % (FLAT_FIXED, RANGE_FIXED),
-            "bad_prints": "A close that jumps %.0f%% or more and is taken back by the next close is a bad print and is left out; the last close is never dropped." % W.SPIKE,
+            "bad_prints": "A close that jumps %.0f%% or more and is taken back by the next close is a bad print and is left out. The last close has no next one: it is kept, "
+                          "unless the quote has had %d or more bad prints this year and jumps again, when it is held back until the next close." % (W.SPIKE, NOISY),
+            "gold_days": "A move against gold is measured on gold's own days with the currency's close on or before each, so it equals the move against the dollar carried by the dollar's own move against gold.",
             "dollar": "The United States is drawn by the dollar index rebuilt on the bank's closes (ICE's six-pair formula); against gold it is the dollar itself.",
             "shared": "Euro members, the CFA and CFP franc unions, countries that use another's currency and the two fixed at par are drawn by that currency, and say so.",
             "blank": "A currency with no quote in the warehouse is named and left blank; one more than %d days behind the newest close is left out and named." % STALE_DAYS,

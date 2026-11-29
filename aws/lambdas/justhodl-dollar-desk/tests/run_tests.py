@@ -100,6 +100,13 @@ def bank(s3, skip=(), only=None):
             rows = path(n, base=150.0, wiggle=0.0)
             d, v = rows[-3]
             rows[-3] = (d, v * 1.04)                                             # one day on another source, taken back the next
+        elif ccy == "GMD":
+            rows = path(n, base=70.0, wiggle=0.0)
+            for back in (40, 80, 120):                                           # three days on another source this year: a noisy quote
+                d, v = rows[-back]
+                rows[-back] = (d, v * 1.03)
+            d, v = rows[-1]
+            rows[-1] = (d, v * 0.95)                                             # and a jump on the last close, with no next one to confirm it
         elif ccy == "VND":
             rows = path(n, per_month=0.3, base=25000.0)
             put_series(s3, "VNDUSD", [(d, 3.9e-05) for d, _ in rows])            # the rounded direction: never the one read
@@ -161,6 +168,11 @@ def test_the_rule():
     assert D.state_of({"1M": -1.5, "3M": -3.0}, 100, 101, b)[0] == "FALLING"
     assert D.state_of({"1M": -1.5, "3M": 5.0}, 100, 99, b)[0] == "MIXED"
     assert D.state_of({"1M": 1.0}, 100, 99, b) == (None, "under three months of closes: not rated")
+    st, why = D.state_of({"1M": 0.0, "3M": -13.3}, 100, 101, b)                      # one step down two months ago, flat since: not down over both
+    assert st == "FALLING" and "the size of a dump, but not down over both" in why
+    st, why = D.state_of({"1M": 3.0, "3M": 0.0}, 100, 99, b)
+    assert st == "RISING" and "the size of a pump, but not up over both" in why
+    assert "short of 2% in a month or 4% in three" in D.state_of({"1M": -1.5, "3M": -3.0}, 100, 101, b)[1]
     g = D.BANDS["gold"]
     assert all(g[k] == 2 * b[k] for k in b), "gold's bands are twice a currency's"
     assert D.state_of({"1M": 2.5, "3M": 5.0}, 110, 100, g)[0] == "RISING" and D.state_of({"1M": 1.5, "3M": 3.0}, 110, 100, g)[0] == "STEADY"
@@ -173,6 +185,16 @@ def test_a_record_needs_five_years():
     assert D.record([(d, 1000.0 - v) for d, v in six]) == "high"
     mid = six[:-1] + [(six[-1][0], 500.0)]
     assert D.record(mid) is None
+    assert D.record(six, width52=1.3) is None and D.record(six, width52=3.0) == "low", "the weak edge of a band is not a record"
+
+
+def test_a_move_against_gold_is_measured_on_golds_days():
+    gold = [("2026-11-23", 4000.0), ("2026-11-24", 4100.0), ("2026-11-25", 4200.0), ("2026-11-26", 4300.0), ("2026-11-27", 4400.0)]
+    ccy = [("2026-11-20", 2.0), ("2026-11-24", 2.2), ("2026-11-26", 2.4)]                                      # no close on the 23rd, 25th or 27th
+    got = W.in_gold(ccy, gold)
+    assert got == [("2026-11-23", 2.0 / 4000.0), ("2026-11-24", 2.2 / 4100.0), ("2026-11-25", 2.2 / 4200.0), ("2026-11-26", 2.4 / 4300.0), ("2026-11-27", 2.4 / 4400.0)]
+    assert W.in_gold([("2026-11-25", 2.0)], gold) == [("2026-11-25", 2.0 / 4200.0), ("2026-11-26", 2.0 / 4300.0), ("2026-11-27", 2.0 / 4400.0)]
+    assert W.in_gold([("2026-10-01", 2.0)], gold) == [] and W.in_gold([], gold) == []                        # more than ten days old: no value
 
 
 def test_the_dollar_index_is_ices_formula():
@@ -221,6 +243,15 @@ def test_a_whole_run():
     assert by["VND"]["pair"] == "USDVND" and by["VND"]["usd"]["flat_days"] < 30
     # the birr's one day on another source is gone, and said
     assert by["ETB"]["bad_prints_dropped"] and abs(by["ETB"]["usd"]["chg"]["1W"]) < 0.5 and any("ETB" in n for n in desk["notes"])
+    # the dalasi: three bad prints this year make it a noisy quote, so the jump on its last close waits for the next one
+    gm = by["GMD"]
+    assert len(gm["bad_prints_dropped"]) == 3 and gm["held_back"][0] == "2026-11-27" and gm["held_back"][1] > 5.0 and gm["date"] == "2026-11-26" and abs(gm["usd"]["chg"]["1D"]) < 0.5
+    assert any("held back" in n and "GMD" in n for n in desk["notes"]) and "held_back" not in by["ETB"], "one bad print does not make a quote noisy"
+    # against gold = against the dollar carried by the dollar's own move against gold, window by window
+    for k in ("EUR", "JPY", "TRY", "GMD", "ETB"):
+        for w in ("1W", "1M", "3M", "1Y"):
+            chained = ((1 + by[k]["usd"]["chg"][w] / 100.0) * (1 + by["USD"]["gold"]["chg"][w] / 100.0) - 1) * 100.0
+            assert abs(chained - by[k]["gold"]["chg"][w]) < 0.06, (k, w, chained, by[k]["gold"]["chg"][w])
     # the peso at its lowest in six years of closes
     assert by["ARS"]["usd"]["record"] == "low" and by["ARS"]["history_from"] < "2021-06"
     # left out, with the reason; blank, with the reason
@@ -257,7 +288,7 @@ def test_a_whole_run():
     assert abs(j["daily"]["usd_per"][-1] - by["JPY"]["usd_per"]) < 1e-9 and j["monthly"]["d"][-1] == "2026-11-27" and [c["iso3"] for c in j["countries"]] == ["JPN"]
     assert len(docs["EUR"]["daily"]["d"]) < 800 and len(docs["EUR"]["monthly"]["d"]) > 60 and set(docs) == set(by)
     assert abs(j["daily"]["oz_per"][-1] / 1e6 * desk["gold"]["spot"]["last"] / by["JPY"]["usd_per"] - 1.0) < 1e-4, "ounces for a yen times dollars an ounce = dollars for a yen"
-    for key in ("measure", "windows", "sessions", "pumping", "steady", "between", "gold_bands", "fixed", "bad_prints", "dollar", "shared", "blank"):
+    for key in ("measure", "windows", "sessions", "pumping", "steady", "between", "gold_bands", "gold_days", "fixed", "bad_prints", "dollar", "shared", "blank"):
         assert desk["rules"][key]
     assert "2% in the month or 4% in the three" in desk["rules"]["pumping"] and "4% / 8%" in desk["rules"]["gold_bands"]
 
