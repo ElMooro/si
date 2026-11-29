@@ -122,7 +122,11 @@
       out.cat = raw.cat;
       for (i = 0; i < cats.length; i++) if (cats[i].k === raw.cat) { out.t = cats[i].t; out.label = cats[i].label; out.flat = !!cats[i].flat; }
       if (out.t == null) return { t: null, text: "", note: raw.note || "" };
-    } else if (isNum(raw.v)) out.t = out.kind === "seq" ? clamp(raw.v / spanOf(layer, win), 0, 1) : clamp(raw.v / spanOf(layer, win), -1, 1);
+    } else if (isNum(raw.v)) {
+      var x = raw.v / spanOf(layer, win);
+      if (layer.scale === "sqrt") x = (x < 0 ? -1 : 1) * Math.sqrt(Math.abs(x));             // dollars span four orders of magnitude: the root keeps the small ones visible
+      out.t = out.kind === "seq" ? clamp(x, 0, 1) : clamp(x, -1, 1);
+    }
     return out;
   }
   function fill(val, palette) {
@@ -134,7 +138,8 @@
     return val.t > 0 ? mix(p.mid, p.pos, Math.pow(val.t, 0.8)) : mix(p.mid, p.neg, Math.pow(-val.t, 0.8));
   }
   function legendOf(layer, win) {
-    var s = spanOf(layer, win), f = layer.legend || function (v) { return fmtSigned(v, s < 10 ? 1 : 0) + (layer.unit || ""); };
+    var s0 = spanOf(layer, win), root = layer.scale === "sqrt", s = s0, f0 = layer.legend || function (v) { return fmtSigned(v, s0 < 10 ? 1 : 0) + (layer.unit || ""); };
+    var f = root ? function (v) { return f0(v * Math.abs(v) / s0); } : f0;                    // on a root scale the stop at half the colour is a quarter of the span
     if (layer.kind === "cat") return (layer.cats || []).map(function (c) { return { t: c.t, kind: "cat", flat: !!c.flat, label: c.label }; });
     if (layer.kind === "seq") return [0.15, 0.5, 1].map(function (t) { return { t: t, kind: "seq", label: f(s * t) + (t === 1 ? " or more" : "") }; });
     return [-1, -0.5, 0, 0.5, 1].map(function (t) { return { t: t, kind: "div", label: f(s * t) + (Math.abs(t) === 1 ? (t > 0 ? " or more" : " or less") : "") }; });

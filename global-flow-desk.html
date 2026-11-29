@@ -6,8 +6,10 @@
 </style></head><body>
 <!-- Money flow (Khalid 2026-11-25): the money map is the first view; the research view that was this page is below, unchanged, one click away
      (the Research view button, #research, or any ?run= link). jh-money-map.js draws into #mm-root and shows or hides #research-view. -->
+<section data-jwm-desk="flows" data-jh-chrome="1" aria-label="Where the money is going, on a world map"></section>
 <div id="mm-root"><noscript>The money map needs JavaScript. The research view is below.</noscript></div>
 <script src="/jh-money-map.js?v=20261126a"></script>
+<script src="/jh-world-map.js?v=20261129a" defer></script><script src="/jh-world-map-desks.js?v=20261129a" defer></script>
 <main id="research-view" hidden>
 <nav class="lead-nav" aria-label="Research links"><a href="/etf-research.html">Issuer fund research</a><a href="/capital-inflows.html">Cross-border transactions</a><a href="/calls.html">Calls</a></nav>
 <header class="panel"><div class="eyebrow">GLOBAL FLOW DESK · COMPARABLE FUND EVIDENCE</div><h1>Compare the flows. Understand the exposure.</h1><p>Trace fund issuance estimates to dated issuer records, inspect complete histories and test your own portfolio assumptions.</p><p id="state" aria-live="polite">Verifying retained research…</p><p id="asof" class="dim"></p><a id="permanent">Permanent research snapshot</a></header>

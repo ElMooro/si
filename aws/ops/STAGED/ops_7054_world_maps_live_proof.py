@@ -82,7 +82,7 @@ def isnum(v):
 
 
 # ---------------------------------------------------------------------------------------------- what each desk should show
-def cycle_expect(d):
+def cycle_expect(d, iso3=None):
     by = d["cyc"]["by_country"]
     rec = d.get("rec") or {}
     oecd = (d.get("cli") or {}).get("by_country") or {}
@@ -121,11 +121,51 @@ def recession_page(page, d):
         g["cov"], g["rows"], g["sel"], str(g["pub"])[:90]))
 
 
+def flows_expect(d, iso3):
+    doc = d["map"]
+    rows = list(doc["groups"]["countries"])
+    codes = iso3([x["id"] for x in rows])
+    by = {c: x for c, x in zip(codes, rows) if c}
+    us = [x for x in doc["groups"]["segments"] if re.match(r"^Equity\b.*United States$", x["id"])]
+    if us:
+        by["USA"] = us[0]
+    wins = [w["key"] for w in doc["windows"]]
+    india = by["IND"]
+    lost = [x["id"] for c, x in zip(codes, rows) if not c]
+    return {"layers": {"pct": {w: sum(1 for x in by.values() if isnum((x["w"].get(w) or {}).get("pct"))) for w in wins},
+                       "usd": {w: sum(1 for x in by.values() if isnum((x["w"].get(w) or {}).get("net"))) for w in wins},
+                       "assets": {None: sum(1 for x in by.values() if isnum(x.get("assets")))}},
+            "countries": len(by), "isos": sorted(by), "pick": "IND",
+            "sort": ("pct_m1", lambda iso: (by[iso]["w"].get("m1") or {}).get("pct")),
+            "sheet": lambda s: [("one row for each of the %d windows" % len(wins), len(s["rows"]) == len(wins)), ("the engine's own row is named", "the engine's row" in s["text"]),
+                                ("%d funds" % india["n"], ("%d fund" % india["n"]) in s["text"])],
+            "said": [("every country the engine names is on the map (%d rows, unresolved: %s)" % (len(rows), lost), lambda page: not lost),
+                     ("the United States is drawn from the engine's own segment (%s)" % (us[0]["id"] if us else None), lambda page: bool(us))]}
+
+
+def flows_page(page, d):
+    g = page.evaluate("() => { const r = document.getElementById('mm-root'), v = document.getElementById('research-view'); return { mm: !!(r && r.querySelector('.mm')), text: r ? r.innerText.slice(0, 60) : '', "
+                      "rows: r ? r.querySelectorAll('[data-g]').length : 0, research: v ? v.hidden : null }; }")
+    return (g["mm"] and g["rows"] > 50 and g["research"] is True, "the money map is drawn under it (%d rows that open their funds; it begins \"%s\") and the research view is still one click away" % (g["rows"], g["text"].replace("\n", " ")[:50]))
+
+
+def flows_extra(page, sel, check, rehearsal):
+    """From a country's sheet, one click opens that country's funds in the money map itself."""
+    page.click(sel + " [data-jwm-row]")
+    page.wait_for_timeout(1100)
+    t = page.evaluate("() => { const r = document.getElementById('mm-root'); const s = r && [...r.querySelectorAll('*')].filter(e => /^Close/.test((e.innerText || '').trim()) && /India/.test(e.innerText) && e.innerText.length < 6000).pop(); return s ? s.innerText.slice(0, 90).replace(/\\n/g, ' | ') : ''; }")
+    check("India" in t, "from the sheet, one click opens the country's own funds in the money map (%s)" % t[:80])
+    page.evaluate("() => { const b = [...document.querySelectorAll('#mm-root button')].find(e => e.innerText.trim() === 'Close'); if (b) b.click(); }")
+    page.wait_for_timeout(300)
+
+
 DESKS = [
     {"key": "cycle", "page": "/global-cycle.html", "name": "Global business cycle", "docs": {"cyc": "data/global-business-cycle.json", "rec": "data/global-recession.json", "cli": "data/oecd-cli.json"},
      "expect": cycle_expect, "own": cycle_page, "before": ".stats", "go": "component-country"},
     {"key": "recession", "page": "/global-recession.html", "name": "Global recession research", "docs": {"cyc": "data/global-business-cycle.json", "rec": "data/global-recession.json", "cli": "data/oecd-cli.json"},
      "expect": cycle_expect, "own": recession_page, "before": ".stats", "go": "recession-country"},
+    {"key": "flows", "page": "/global-flow-desk.html", "name": "Money-flow engine", "docs": {"map": "data/global-flow-map.json"}, "expect": flows_expect, "own": flows_page, "before": "#mm-root", "first": True,
+     "extra": flows_extra},
 ]
 
 
@@ -185,7 +225,6 @@ def main():
                 except Exception as exc:                 # noqa: BLE001
                     check(False, "its documents could not be read: %s" % str(exc)[:200])
                     continue
-                E = d["expect"](docs)
                 ctx = browser.new_context(viewport={"width": 1440, "height": 950}, user_agent=UA)
                 page = ctx.new_page()
                 errs = []
@@ -210,13 +249,15 @@ def main():
                     ctx.close()
                     continue
                 page.wait_for_timeout(1500)
+                E = d["expect"](docs, lambda names: page.evaluate("(a) => a.map(x => window.JHWorldMap.iso3Of(x))", names))
                 g = info()
                 first = E["layers"][g["layer"]]
                 want = first.get(g["win"] or None, first.get(None))
                 order = page.evaluate("(a) => { const h = document.querySelector(a[0]), b = document.querySelector(a[1]), n = document.querySelector('main h1, h1'); const y = e => e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; return [y(n), y(h), y(b)]; }", [sel, d["before"]])
-                check(g["coloured"] == g["painted"] == want and g["wide"] <= 0 and g["badges"] == 0 and order[0] is not None and order[0] < order[1] < (order[2] if order[2] is not None else 10 ** 9),
-                      "the map is on top: under the page's heading (%s px down) and above the page's own content (%s px); it opens on %s with %d countries coloured (the document has %d); nothing is wider than the window; %d px tall" % (
-                          order[1], order[2], g["title"].split(" · ")[0], g["coloured"], want, g["height"]))
+                heading_ok = d.get("first") or (order[0] is not None and order[0] < order[1])
+                check(g["coloured"] == g["painted"] == want and g["wide"] <= 0 and g["badges"] == 0 and heading_ok and order[2] is not None and order[1] < order[2],
+                      "the map is on top: %s (%s px down) and above the page's own content (%s px); it opens on %s with %d countries coloured (the document has %d); nothing is wider than the window; %d px tall" % (
+                          "the first thing on the page" if d.get("first") else "under the page's heading", order[1], order[2], g["title"].split(" · ")[0], g["coloured"], want, g["height"]))
                 for label, fn in E.get("said") or []:
                     check(bool(fn(page)), label)
                 top(sel)
@@ -260,11 +301,14 @@ def main():
                     check(bool(tip) and all(ok for _, ok in parts) and gone, "the pointer names the country (%s); a click opens its sheet (%s): %s; %d tiles" % (tip[:150], s["name"], ", ".join(n for n, _ in parts) if all(ok for _, ok in parts) else "MISSING " + str([n for n, ok in parts if not ok]), len(s["tiles"])))
                     top(sel + " .jwm-sheet")
                     shot("3-sheet")
+                    if d.get("extra"):
+                        d["extra"](page, sel, check, REHEARSAL)
                     if d.get("go") and not REHEARSAL:
                         page.click(sel + " [data-jwm-go]")
                         page.wait_for_timeout(900)
                         v = page.evaluate("(id) => { const e = document.getElementById(id); return e ? e.value : null; }", d["go"])
                         check(v == E["pick"], "from the sheet, one click sets the page's own country picker to %s and goes down to its rows" % v)
+                    top(sel + " .jwm-sheet")
                     page.click(sel + " [data-jclose]")
                 # boards
                 g = info()

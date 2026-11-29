@@ -113,3 +113,48 @@ test('the two cycle pages carry the map after their research note, and nothing o
     assert.ok(D.DESKS[desk] && D.DESKS[desk].docs.includes('data/global-business-cycle.json'));
   }
 });
+
+/* ------------------------------------------------------------------------------------------------ 2. the money-flow engine */
+test('the money-flow desk: the engine\'s 41 single-country rows and its United States segment, in its own windows', () => {
+  const F = load('world-map-flows.json.gz'), model = D.DESKS.flows.model(F);
+  assert.equal(model.unknown.length, 0, 'every country the engine names is one the map knows: ' + model.unknown);
+  assert.equal(model.countries().length, F.groups.countries.length + 1);
+  const wins = F.windows.map((w) => w.key);
+  assert.deepEqual(model.layers[0].windows.map((w) => w[0]), wins);
+  const india = F.groups.countries.find((r) => r.id === 'India'), us = F.groups.segments.find((r) => /United States/.test(r.id));
+  for (const w of wins) {
+    assert.equal(model.layers[0].value('IND', { win: w }).v, india.w[w].pct);
+    assert.equal(model.layers[1].value('IND', { win: w }).v, india.w[w].net);
+    assert.equal(model.layers[1].value('USA', { win: w }).v, us.w[w].net, 'the United States is the engine\'s own segment');
+    const P = M.paint(model, S({ layer: 'pct', win: w }), WORLD);
+    assert.equal(P.coloured, model.countries().filter((iso) => model.layers[0].value(iso, { win: w })).length);
+  }
+  assert.equal(M.paint(model, S({ layer: 'pct', win: 'm1' }), WORLD).coloured, 42);
+  // dollars are on a root scale: a quarter of the span is half the colour, and the legend says so
+  const usd = model.layers[1], span = usd.span.m1;
+  assert.equal(M.read(usd, { v: span / 4 }, 'm1').t, 0.5);
+  assert.equal(M.read(usd, { v: -span * 9 }, 'm1').t, -1);
+  assert.deepEqual(M.legendOf(usd, 'm1').map((l) => l.label.replace(/\u2212/g, '-')), ['-$2.0 bn or less', '-$500 m', '$0', '+$500 m', '+$2.0 bn or more']);
+  // the boards split the countries with a flow into in and out, each once
+  const net = (iso) => (iso === 'USA' ? us : F.groups.countries.find((r) => M.iso3Of(r.id) === iso)).w.m1.net;
+  const B = model.boards({ win: 'm1' }), moved = model.countries().filter((iso) => net(iso) !== 0).length;
+  assert.equal(B[0].rows.length + B[1].rows.length, moved);
+  assert.equal(B[2].rows.length, moved);
+  assert.ok(B[0].rows.every((r) => r.tone > 0) && B[1].rows.every((r) => r.tone < 0));
+  assert.match(model.status({ win: 'm1' }), /<b>42<\/b> countries/);
+  const sheet = model.sheet('IND', { win: 'm1' });
+  assert.match(sheet, /the engine(&#39;|')s row/);
+  assert.ok(sheet.includes('India'));
+  assert.match(sheet, /data-jwm-row='countries\|India'/);
+  assert.equal((sheet.match(/<tr/g) || []).length, wins.length + 1);
+  assert.match(model.sheet('USA', { win: 'm1' }), /data-jwm-row='segments\|Equity/);
+  assert.equal(D.DESKS.flows.model({ groups: { countries: [] } }), null);
+  assert.equal(M.tableRows(model, S({ layer: 'pct', win: 'm1' })).cols.length, 2 + 2 * wins.length);
+  const html = fs.readFileSync(path.join(ROOT, 'global-flow-desk.html'), 'utf8');
+  assert.ok(html.indexOf('data-jwm-desk="flows"') > 0 && html.indexOf('data-jwm-desk="flows"') < html.indexOf('<div id="mm-root">'), 'the map is above the money map');
+  assert.ok(html.indexOf('/jh-money-map.js') < html.indexOf('/jh-world-map.js') && html.includes('<main id="research-view" hidden>'), 'the money map and the research view are as they were');
+  // a research link (?run=, #research) keeps the page to itself: the map steps aside while the research view shows
+  assert.equal(D.DESKS.flows.hideWhen({ getElementById: () => ({ hidden: false }) }), true);
+  assert.equal(D.DESKS.flows.hideWhen({ getElementById: () => ({ hidden: true }) }), false);
+});
+

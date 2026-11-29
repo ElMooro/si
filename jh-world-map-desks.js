@@ -141,6 +141,99 @@
   DESKS.recession = { docs: ["data/global-business-cycle.json", "data/global-recession.json", "data/oecd-cli.json"], need: 0, select: ["recession-country", "component-country"],
     model: function (cyc, rec, cli) { return cycleModel(cyc, rec, cli, { key: "recession", title: "The recession research on a map" }); } };
 
+
+  /* ================================================================================================================
+     2. The money-flow engine (global-flow-desk.html): where the money in US-listed funds is going, by country
+     ================================================================================================================ */
+  var FLOW_PCT = { d1: 0.5, w1: 1.5, m1: 4, m3: 8, ytd: 20, y1: 25 }, FLOW_USD = { d1: 2e8, w1: 6e8, m1: 2e9, m3: 5e9, ytd: 1.2e10, y1: 1.5e10 };
+  function flowsModel(doc) {
+    var G = doc && doc.groups;
+    if (!G || !G.countries || !G.countries.length) return null;
+    var rows = {}, unknown = [], W = (doc.windows || []).map(function (w) { return [w.key, w.label]; }), WBY = {};
+    (doc.windows || []).forEach(function (w) { WBY[w.key] = w; });
+    G.countries.forEach(function (r) { var iso = M.iso3Of(r.id); if (iso) rows[iso] = r; else unknown.push(r.id); });
+    var us = (G.segments || []).filter(function (r) { return /^Equity\b.*United States$/.test(r.id); })[0];
+    if (us) rows.USA = us;
+    var isos = Object.keys(rows).sort(function (a, b) { return M.nameOf(a).localeCompare(M.nameOf(b)); });
+    function cell(iso, win) { var r = rows[iso]; return r && r.w ? r.w[win] : null; }
+    function span(w) { var x = WBY[w]; return x ? M.dayOf(x.start) + " to " + M.dayOf(x.end) : ""; }
+    function label(w) { return (WBY[w] || {}).label || w; }
+    var usNote = us ? " The United States is the segment the engine calls “" + us.id + "” (" + M.fmtNum(us.n) + " funds); every other country is the equity funds with 60% or more in that country." : "";
+    var about = "Shares created and redeemed in US-listed funds, valued at net asset value. It is where the money in those funds is going, not a country's whole capital account." + usNote;
+    var layers = [
+      { key: "pct", label: "Net flow, % of assets", kind: "div", windows: W, window: "m1", span: FLOW_PCT, unit: "%",
+        title: function (S) { return "Money into and out of each country's funds over " + label(S.win) + ", as a share of their assets"; },
+        note: about, value: function (iso, S) { var c = cell(iso, S.win); return c && isNum(c.pct) ? { v: c.pct, text: M.fmtPct(c.pct, Math.abs(c.pct) < 10 ? 1 : 0), note: "of assets, " + label(S.win) + " · " + M.fmtUsd(c.net, true) } : null; } },
+      { key: "usd", label: "Net flow, dollars", kind: "div", scale: "sqrt", windows: W, window: "m1", span: FLOW_USD, legend: function (v) { return M.fmtUsd(v, true); },
+        title: function (S) { return "Money into and out of each country's funds over " + label(S.win) + ", in dollars"; },
+        note: about + " Colour deepens with the square root of the dollars, so a small market's flow still shows beside a large one's.",
+        value: function (iso, S) { var c = cell(iso, S.win); return c && isNum(c.net) ? { v: c.net, text: M.fmtUsd(c.net, true).replace(" ", ""), note: "net, " + label(S.win) + " · " + M.fmtPct(c.pct, 1) + " of assets" } : null; } },
+      { key: "assets", label: "Fund assets", kind: "seq", scale: "sqrt", span: 5e10, legend: function (v) { return M.fmtUsd(v); },
+        title: "How much money US-listed funds hold in each country", note: about,
+        value: function (iso) { var r = rows[iso]; return r && isNum(r.assets) ? { v: r.assets, text: M.fmtUsd(r.assets).replace(" ", ""), note: "in " + M.fmtNum(r.n) + (r.n === 1 ? " fund" : " funds") } : null; } }
+    ];
+    var cols = [{ k: "assets", label: "Fund assets", get: function (iso) { return num(rows[iso].assets); }, text: function (v) { return M.fmtUsd(v); } },
+                { k: "n", label: "Funds", get: function (iso) { return num(rows[iso].n); }, text: function (v) { return M.fmtNum(v); } }];
+    W.forEach(function (w) {
+      cols.push({ k: "usd_" + w[0], label: w[1] + " $", tone: true, get: function (iso) { var c = cell(iso, w[0]); return c ? num(c.net) : null; }, text: function (v) { return M.fmtUsd(v, true); } });
+      cols.push({ k: "pct_" + w[0], label: w[1] + " %", tone: true, get: function (iso) { var c = cell(iso, w[0]); return c ? num(c.pct) : null; }, text: function (v) { return M.fmtPct(v, 2); } });
+    });
+    function funds(list) {
+      return list && list.length ? "<ol style='list-style:none;margin:4px 0 0;padding:0'>" + list.map(function (x) {
+        return "<li style='display:flex;justify-content:space-between;gap:10px;padding:2px 0'><b style='font:600 12px ui-monospace,Menlo,monospace'>" + esc(x[0]) + "</b><span class='" + (x[1] > 0 ? "jwm-pos" : "jwm-neg") + "' style='font:12px ui-monospace,Menlo,monospace'>" + esc(M.fmtUsd(x[1], true)) + "</span></li>";
+      }).join("") + "</ol>" : "<p class='jwm-dim' style='margin:4px 0 0'>None</p>";
+    }
+    return {
+      key: "flows", title: "Where the money is going, on a map", layers: layers, noneWord: "no US-listed fund is 60% or more in it", unknown: unknown,
+      source: "from the money map's own document · orders through " + esc(M.dayOf(doc.orders_through || doc.as_of)),
+      status: function (S) {
+        var up = 0, dn = 0, net = 0;
+        isos.forEach(function (iso) { var c = cell(iso, S.win); if (c && isNum(c.net)) { if (c.net > 0) up++; else if (c.net < 0) dn++; if (iso !== "USA") net += c.net; } });
+        return "<b>" + isos.length + "</b> countries · over " + esc(label(S.win)) + " (" + esc(span(S.win)) + "): <b>" + up + "</b> taking money in, <b>" + dn + "</b> losing it · net into the single-country funds outside the United States <b>" + esc(M.fmtUsd(net, true)) + "</b>";
+      },
+      countries: function () { return isos; },
+      columns: function () { return cols; },
+      tip: function (iso, S) {
+        var r = rows[iso], c = cell(iso, S.win), out = [];
+        if (!r) return out;
+        if (c) { out.push(["In / out", M.fmtUsd(c["in"]) + " in · " + M.fmtUsd(Math.abs(c.out)) + " out"]); if (c.top_in && c.top_in[0]) out.push(["Most in", c.top_in[0][0] + " " + M.fmtUsd(c.top_in[0][1], true)]); if (c.top_out && c.top_out[0]) out.push(["Most out", c.top_out[0][0] + " " + M.fmtUsd(c.top_out[0][1], true)]); }
+        out.push(["Funds", M.fmtNum(r.n) + " holding " + M.fmtUsd(r.assets)]);
+        return out;
+      },
+      sheet: function (iso, S) {
+        var r = rows[iso], c = cell(iso, S.win), h = "";
+        if (!r) return null;
+        h += "<p class='jwm-note' style='margin:0 0 8px'>" + esc(iso === "USA" ? "The engine's segment “" + r.id + "”: funds 70% or more in United States shares." : "Equity funds with 60% or more in " + M.nameOf(iso) + " (the engine's row “" + r.id + "”).") + " " +
+          esc(M.fmtNum(r.n)) + (r.n === 1 ? " fund" : " funds") + " holding " + esc(M.fmtUsd(r.assets)) + ".</p>";
+        h += "<table class='jwm-t'><thead><tr><th class='l'>Over</th><th>Net flow</th><th>% of assets</th><th>In</th><th>Out</th><th>Funds in / out</th><th>The period before</th></tr></thead><tbody>" + W.map(function (w) {
+          var x = cell(iso, w[0]);
+          return x ? "<tr" + (w[0] === S.win ? " style='background:#17150E'" : "") + "><td class='l'>" + esc(w[1]) + " <span class='jwm-dim'>" + esc(span(w[0])) + "</span></td><td class='" + (x.net > 0 ? "jwm-pos" : x.net < 0 ? "jwm-neg" : "") + "'>" + esc(M.fmtUsd(x.net, true)) +
+            "</td><td class='" + (x.pct > 0 ? "jwm-pos" : x.pct < 0 ? "jwm-neg" : "") + "'>" + esc(M.fmtPct(x.pct, 2)) + "</td><td>" + esc(M.fmtUsd(x["in"])) + "</td><td>" + esc(M.fmtUsd(Math.abs(x.out))) + "</td><td>" + esc(x.n_in + " / " + x.n_out) +
+            "</td><td class='jwm-dim'>" + esc(M.fmtUsd(x.prior, true)) + "</td></tr>" : "";
+        }).join("") + "</tbody></table>";
+        if (c) h += "<div class='jwm-tiles' style='grid-template-columns:repeat(auto-fit,minmax(240px,1fr))'><div class='jwm-tile'><small>Funds taking the most in, " + esc(label(S.win)) + "</small>" + funds(c.top_in) + "</div><div class='jwm-tile'><small>Funds losing the most, " + esc(label(S.win)) + "</small>" + funds(c.top_out) + "</div></div>";
+        h += "<p style='margin:10px 0 0'><button type='button' class='jwm-hide' data-jwm-row='" + esc(iso === "USA" ? "segments|" + r.id : "countries|" + r.id) + "'>All of its funds, in the money map ↓</button></p>";
+        return h;
+      },
+      boards: function (S) {
+        var have = isos.filter(function (iso) { var c = cell(iso, S.win); return c && isNum(c.pct) && c.net !== 0; });
+        function row(iso) { var c = cell(iso, S.win); return { iso: iso, name: M.nameOf(iso), text: M.fmtPct(c.pct, 2), sub: M.fmtUsd(c.net, true) + " · " + M.fmtNum(rows[iso].n) + (rows[iso].n === 1 ? " fund" : " funds"), tone: c.net }; }
+        var inn = have.filter(function (iso) { return cell(iso, S.win).net > 0; }).sort(function (a, b) { return cell(b, S.win).pct - cell(a, S.win).pct; });
+        var out = have.filter(function (iso) { return cell(iso, S.win).net < 0; }).sort(function (a, b) { return cell(a, S.win).pct - cell(b, S.win).pct; });
+        var big = have.slice().sort(function (a, b) { return Math.abs(cell(b, S.win).net) - Math.abs(cell(a, S.win).net); });
+        return [{ title: "Money going in", sub: inn.length + " countries, by share of assets, " + label(S.win), rows: inn.map(row) }, { title: "Money coming out", sub: out.length + " countries, " + label(S.win), rows: out.map(row) },
+                { title: "The largest flows in dollars", sub: label(S.win), rows: big.map(function (iso) { var c = cell(iso, S.win); return { iso: iso, name: M.nameOf(iso), text: M.fmtUsd(c.net, true), sub: M.fmtPct(c.pct, 2) + " of assets", tone: c.net }; }) }];
+      }
+    };
+  }
+  DESKS.flows = { docs: ["data/global-flow-map.json"], model: flowsModel, hostStyle: "max-width:1900px;margin:12px auto 0;width:calc(100% - 28px)",
+    hideWhen: function (doc) { var r = doc.getElementById("research-view"); return !!(r && !r.hidden); }, watch: "research-view",
+    row: function (doc, key) {                                                                 // from a country's sheet to its row in the money map, which opens its funds
+      var root = doc.getElementById("mm-root"), find = function () { return root && Array.prototype.filter.call(root.querySelectorAll("[data-g]"), function (e) { return e.getAttribute("data-g") === key && !e.hasAttribute("data-w"); })[0]; }, el = find();
+      if (!el && root) { var more = root.querySelector("[data-open='" + key.split("|")[0] + "']"); if (more) { more.click(); el = find(); } }
+      if (el) { el.scrollIntoView({ block: "center" }); el.click(); } else if (root) root.scrollIntoView({ block: "start" });
+    } };
+
   /* ---------------------------------------------------------------------------------------------------------------- */
   function notice(host, text) {
     host.classList.add("jwm");
@@ -164,11 +257,19 @@
           try { model = desk.model.apply(null, docs); } catch (e) { model = null; if (win.console) win.console.warn("world map", name, e); }
           if (!model) { notice(host, "The map could not read its figures just now. Everything below on this page is unaffected."); host.setAttribute("data-jwm-on", "failed"); return; }
           host.textContent = "";
+          if (desk.hostStyle) host.setAttribute("style", desk.hostStyle);
           var ctl = M.mount(host, model);
+          if (desk.hideWhen) {                                                                 // a view of the page that was there before the map keeps the page to itself
+            var sync = function () { host.style.display = desk.hideWhen(doc) ? "none" : ""; }, seen = desk.watch && doc.getElementById(desk.watch);
+            sync();
+            if (seen && win.MutationObserver) new win.MutationObserver(sync).observe(seen, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
+          }
           host.setAttribute("data-jwm-on", "ready");
           win.JHWorldMapOn = win.JHWorldMapOn || {};
           win.JHWorldMapOn[name] = ctl;
           host.addEventListener("click", function (e) {                                        // from a country's sheet to the page's own rows for it
+            var rowBtn = e.target.closest ? e.target.closest("[data-jwm-row]") : null;
+            if (rowBtn && desk.row) { desk.row(doc, rowBtn.getAttribute("data-jwm-row")); return; }
             var b = e.target.closest ? e.target.closest("[data-jwm-go]") : null;
             if (!b) return;
             var iso = b.getAttribute("data-jwm-go"), i, sel = null;
@@ -184,5 +285,5 @@
     if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", go); else go();
   }
 
-  return { DESKS: DESKS, boot: boot, cycleModel: cycleModel, PHASES: PHASES, PILLARS: PILLARS };
+  return { DESKS: DESKS, boot: boot, cycleModel: cycleModel, flowsModel: flowsModel, PHASES: PHASES, PILLARS: PILLARS };
 });
