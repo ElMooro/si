@@ -916,3 +916,16 @@ Record: `docs/audit/2026-11-29/dollar-world-map.md`.
 - ops 7044–7048 used; 7042 rewritten in place (the two-tab proof is gone), 7043 counts own runs from 17:03 UTC.
   Next free ops 7049.
 
+## Traps banked — ops 7049–7051 (BIS exchange-rate bank; monthly currencies on the Dollar desk, 2026-11-29)
+
+- **The BIS publishes WS_XRU monthly for 192 economies in one request** (`/data/WS_XRU/M.../all?startPeriod=2000-01
+  &format=csv`, 15.6 MB, 3 s). No daily rate for the thinly traded ones (404). Engine `justhodl-bis-xru` asks once a day.
+- **A currency read from month-ends carries `monthly: true`, a `period` and a `lag_months`, and no 1D / 1W key.** Every
+  reader must treat a missing day or week as "not published", never as zero, and must not chain its month with a
+  daily-anchored move of another series.
+- **Freshness is a rule in the engine, not a judgement on the page**: `dw_monthly.FRESH_MONTHS = 6`. Older prints stay
+  blank and the reason names the BIS's last month and figure.
+- **A new engine's first light patches the DEPLOYED `config/schedule-manifest.json` with its one entry** (backup in the
+  private bucket) and sets `MaximumRetryAttempts=0`; the repo's manifest alone does not reach the bucket.
+- **Held-back engines deploy only with a push that touches their folders.** Put a real change in each, not a blank line.
+

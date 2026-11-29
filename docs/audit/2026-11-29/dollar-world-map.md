@@ -181,3 +181,70 @@ test that runs the workflow's own commands in a throwaway repository).
 
 Page only: `git checkout d062def2 -- jh-dollar-map.js dollar-indexes.html scripts/build_workspaces.py` (the two-tab
 page; it ignores the new blocks). Engine: `git checkout 0e1d60ce -- aws/lambdas/justhodl-dollar-desk` (1.0.0).
+
+---
+
+# Third round, the same day: the countries with no quote, monthly from the BIS
+
+Khalid, 2026-11-29 11:23 CT: "Yes" - to the question the second round ended on: "should I refresh the BIS exchange-rate
+file so the 16 countries with no quote can be shown monthly?"
+
+## What stood (ops 7049: read-only audit)
+
+- The warehouse's only BIS exchange-rate file was `data/warm/bis/data/WS_XRU.dat.gz`, a one-off bulk pull of August
+  2026 (justhodl-sdmx-walker, 40 MB cap), never pulled again. No engine refreshed it.
+- The BIS answers `WS_XRU/M.../all?startPeriod=2000-01&format=csv` in one request: 192 economies, 121,127 monthly
+  values, 15.6 MB as text, about 3 s. It publishes no daily rate for any of the sixteen (404).
+- Its month-ends equal the price bank's within 0.4% on seven currencies both hold (EUR, JPY, TRY, BRL, NGN, EGP, INR).
+- Of the sixteen currencies with no daily quote, nine have a month-end no older than six months; six have a last print
+  between seven months and nine years old, three of them under a retired code (MRO, VEF, ZWL); one (KPW) is not
+  published at all. Somalia's is not at the BIS and its price-bank quote is unusable (the first round).
+
+## What was built
+
+- **`justhodl-bis-xru` 1.0** (new engine, `cron(37 21 * * ? *)` UTC, one request a day, no self-retry). Keeps the BIS's
+  answer as it came (`data/warm/bis/xru/WS_XRU_M.csv.gz`), one compact document of every economy's month-ends and
+  averages (`monthly.json.gz`, `bis-xru-monthly.v1`), and a small summary of each check. The two large objects are
+  rewritten only when the answer changed (sha-256). An answer that is not the whole file replaces nothing.
+- **`justhodl-dollar-desk` 1.2.0** (`dw_monthly.py`). A currency with no daily quote is read from the bank when its last
+  month-end is six months old at most: 1M, 3M, 6M, YTD, 1Y, month-end to month-end; no 1D, no 1W; state by the same
+  bands; a rate unchanged for a year is "fixed". Each stands at its own last month. Older, or not published: blank,
+  with the reason in `countries[].why_blank` and `blank[].why`. Nothing is carried forward and nothing is estimated.
+- **Page** (`jh-dollar-map.js?v=20261129d`). Monthly countries are painted over a month and longer and hatched over a day
+  or a week; the map's note names each with its month; tooltip, sheet (a tile "Monthly, from the BIS"), table and boards
+  say so; the sheet's history is drawn from month-ends at every range; the method lists why each blank country is blank;
+  the Strongest / Weakest tiles are picked among currencies measured on the same days.
+
+## Proof
+
+- Dry run ops 7050 (17:42 UTC, nothing written): 176 of 184 countries, 9 monthly, 8 blank; everything else unchanged.
+- First light ops 7051 (18:05 UTC): the bank ran once (5.0 s; 192 economies, newest month 2026-10), the desk once
+  (25.3 s). Each of the nine equals the bank's own figure for its month.
+- Live, in a real browser, ops 7042 (18:07 UTC): 60 checks, 0 failed. Section 3b: 176 countries coloured over a month,
+  167 coloured and 17 hatched over a week, Belarus's sheet (2.9462 at the end of Oct 2026, no day, no week, +2.79% a
+  month, three charts from month-ends), nine rows marked monthly, eight reasons listed.
+- Drawn: Angola (Sep 2026), Azerbaijan (Aug), Belarus (Oct), Eritrea (Sep), Kyrgyzstan (Jul), Mongolia (Sep), Solomon
+  Islands (Sep), Suriname (Sep), Vanuatu (Aug). Blank: Iran (BIS's last print May 2024), Mauritania (Aug 2024), South
+  Sudan (May 2025), Syria (Jul 2017), Venezuela (Nov 2025), Zimbabwe (Dec 2023), North Korea (not published), Somalia.
+
+## Runs by hand, disclosed
+
+justhodl-bis-xru once (18:05:25 UTC, its first light). justhodl-dollar-desk once (18:05:35 UTC): its third of the day,
+each for a new version (14:39 1.0.0, 17:01 1.1.0, 18:05 1.2.0). Their own runs: 21:37 and 23:52 UTC; ops 7043 reads both.
+
+## Traps
+
+- **A monthly currency's "one month" is not the dollar's "one month".** It is month-end to month-end at its own last
+  month, which may be four months back. Never chain it with the dollar's daily move against gold (page test, ops 7043).
+- **An old official rate is not a quote.** Iran's 42,000 and Syria's 11.225 are the BIS's last prints; drawing them as
+  "steady" would be a lie. `FRESH_MONTHS = 6`, and the blank says the month and the figure.
+- **The BIS keeps a retired currency's code** (MRO, VEF, ZWL) on the economy's series; the new currency has none.
+- **A push sees only its own range.** The engines of a `[skip-deploy]` commit deploy with the next push that touches
+  their folders: this push carried a real change in both.
+
+## Take-back
+
+Page: `git checkout 7bdc3b62 -- jh-dollar-map.js dollar-indexes.html scripts/build_workspaces.py` (it ignores the
+monthly rows' tags but still draws them). Engine: `git checkout 65d0dccf -- aws/lambdas/justhodl-dollar-desk` (1.1.0;
+the nine go blank again). The bank can stay: nothing else reads it. Its schedule: disable `justhodl-bis-xru-daily`.
+

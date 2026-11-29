@@ -22,7 +22,7 @@ NAME = "ops_7043_dollar_desk_own_runs_check"
 REGION, LIVE = "us-east-1", "justhodl-dashboard-live"
 FN, SCHED = "justhodl-dollar-desk", "justhodl-dollar-desk-daily"
 DESK_KEY, CURRENCY_ROOT, STATE_KEY = "data/dollar-desk.json", "data/dollar-desk/", "data/dollar-desk/state.json"
-GO_LIVE = datetime(2026, 11, 29, 17, 3, tzinfo=timezone.utc)             # the last run by hand ended 17:02:45 (ops 7048, first light of 1.1.0; the one of ops 7041 ended 14:39:53)
+GO_LIVE = datetime(2026, 11, 29, 18, 7, tzinfo=timezone.utc)             # the last run by hand ended 18:06:01 (ops 7051, first light of 1.2.0; ops 7048 ended 17:02:45, ops 7041 14:39:53)
 FIRST_OWN = datetime(2026, 11, 29, 23, 52, tzinfo=timezone.utc)
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 _MASK = [(re.compile(r"(api_?key=)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
@@ -158,6 +158,21 @@ def main():
                           c["countries_monthly"], ", ".join("%s %s" % (d["ccy"], d["period"]) for d in mo.get("drawn") or []), c["countries_blank"], mo.get("bank_newest"), str(mo.get("bank_generated_at"))[:16]))
             except Exception as exc:             # noqa: BLE001
                 check(False, "the BIS bank could not be read beside the desk: %s" % str(exc)[:160])
+            # the bank's own daily check (justhodl-bis-xru-daily, 21:37 UTC; its first light by hand was 18:05:25 on 2026-11-29)
+            try:
+                seen = get("data/warm/bis/xru/latest-summary.json")
+                at = datetime.fromisoformat(seen["checked_at"])
+                due = now.replace(hour=21, minute=37, second=0, microsecond=0)
+                if now < due + timedelta(minutes=10):
+                    due -= timedelta(days=1)
+                if due < datetime(2026, 11, 29, 21, 37, tzinfo=timezone.utc):
+                    say("the BIS bank's first own check is due 2026-11-29 21:37 UTC; its last check was %s (by hand)" % seen["checked_at"])
+                else:
+                    check(at >= due - timedelta(minutes=2) and seen.get("areas", 0) >= 150,
+                          "the BIS bank made its own daily check: %s UTC (due %s), %s economies, newest month %s, %s s, the BIS's answer %s" % (
+                              at.strftime("%m-%d %H:%M:%S"), due.strftime("%m-%d %H:%M"), seen.get("areas"), seen.get("newest"), seen.get("seconds"), "changed" if seen.get("changed") else "unchanged since %s" % str(seen.get("changed_at"))[:16]))
+            except Exception as exc:             # noqa: BLE001
+                check(False, "the BIS bank's summary could not be read: %s" % str(exc)[:160])
         dx = desk["dollar"].get("dxy") or {}
         try:
             bank = get("data/warm/fmp/historical-price-eod-full/DX-Y.NYB.json.gz")
