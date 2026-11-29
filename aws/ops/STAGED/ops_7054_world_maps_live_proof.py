@@ -144,7 +144,7 @@ def flows_expect(d, iso3):
 
 
 def flows_page(page, d):
-    g = page.evaluate("() => { const r = document.getElementById('mm-root'), v = document.getElementById('research-view'); return { mm: !!(r && r.querySelector('.mm')), text: r ? r.innerText.slice(0, 60) : '', "
+    g = page.evaluate("() => { const r = document.getElementById('mm-root'), v = document.getElementById('research-view'); return { mm: !!(r && (r.classList.contains('mm') || r.querySelector('.mm'))), text: r ? r.innerText.slice(0, 60) : '', "
                       "rows: r ? r.querySelectorAll('[data-g]').length : 0, research: v ? v.hidden : null }; }")
     return (g["mm"] and g["rows"] > 50 and g["research"] is True, "the money map is drawn under it (%d rows that open their funds; it begins \"%s\") and the research view is still one click away" % (g["rows"], g["text"].replace("\n", " ")[:50]))
 
