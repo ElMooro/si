@@ -46,7 +46,7 @@ test('the map is added to the Dollar desk and nothing of the desk is renamed, mo
   assert.match(SCRIPT, /jh-reskin-skip/, "the site's recolouring leaves the data colours alone");
   assert.match(SCRIPT, /data-dwgo='indexes'[^>]*>\S+ Dollar indexes/);
   assert.match(SCRIPT, /data-dwgo='map'[^>]*>\S+ World map</);
-  assert.deepEqual(J.LAYERS.map((l) => l[0]), ['usd', 'gold', 'idx', 'short'], 'what he had first, what he asked for after');
+  assert.deepEqual(J.LAYERS.map((l) => l[0]), ['usd', 'gold', 'idx', 'short', 'cot'], 'what he had first, what he asked for after');
 });
 
 
@@ -415,3 +415,55 @@ test('a currency no price bank quotes is drawn from the BIS month-ends: a month 
   assert.match(SCRIPT, /&& !r\.monthly; \}\);/);
 });
 
+
+test('Positioning: the COT desk\'s currency futures on the Dollar map, in that desk\'s own figures', () => {
+  // Khalid, 2026-11-29: "add it to all these" - "Currency positioning as a new layer on the Dollar map: speculators long or short each currency, from your COT data."
+  const COT = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, 'fixtures', 'cot-desk-document.json.gz'))).toString());
+  const K = J.cotCut(COT), doc = Object.assign({}, DESK, { cot: K });
+  const fx = COT.markets.filter((m) => m.cls === 'fx' && m.core);
+  assert.equal(K.n, 11);
+  assert.deepEqual(Object.keys(K.rows).sort(), fx.map((m) => J.COT_CCY[m.code]).sort(), 'every leading currency future of the report has a currency; the two cross rates have none');
+  assert.equal(K.date, COT.report_date);
+  assert.equal(K.rows.EUR.code, '099741');
+  assert.equal(K.rows.USD.name, 'US Dollar Index');
+  for (const ccy of Object.keys(K.rows)) assert.ok(CBY[J.COT_HOME[ccy]] && (CBY[J.COT_HOME[ccy]].ccy === ccy), ccy + ': the figure is written once, on a country that has that currency');
+  // net position as a share of open interest: the desk's own pct, for whoever is chosen
+  for (const [who] of J.COT_WHO) {
+    const g = K.rows.JPY.g[who], v = J.cotValue(CBY.JPN, S({ layer: 'cot', cotWho: who, cotM: 'pct' }), doc);
+    assert.equal(v.v, g.pct, who);
+    assert.equal(v.text, J.fmtPct(g.pct, 0));
+    assert.equal(v.t, Math.max(-1, Math.min(1, g.pct / 40)));
+    assert.ok(v.note.includes(g.net >= 0 ? 'net long' : 'net short') && v.note.includes('of open interest'));
+  }
+  const lf = K.rows.EUR.g.lf;
+  assert.equal(J.cotValue(CBY.DEU, S({ layer: 'cot', cotWho: 'lf', cotM: 'rank' }), doc).v, lf.p['3y']);
+  assert.equal(J.cotValue(CBY.DEU, S({ layer: 'cot', cotWho: 'lf', cotM: 'rank' }), doc).t, (lf.p['3y'] - 50) / 50);
+  assert.equal(J.cotValue(CBY.DEU, S({ layer: 'cot', cotWho: 'lf', cotM: 'd4' }), doc).v, lf.d4_pct);
+  // countries that share a currency share its colour; the United States and dollar users are the US Dollar Index future
+  const fr = J.cotValue(CBY.FRA, S({ layer: 'cot', cotWho: 'nc', cotM: 'pct' }), doc), de = J.cotValue(CBY.DEU, S({ layer: 'cot', cotWho: 'nc', cotM: 'pct' }), doc);
+  assert.ok(fr.v === de.v && fr.one === 'DEU' && de.one === 'DEU');
+  const us = J.cotValue(CBY.USA, S({ layer: 'cot', cotWho: 'nc', cotM: 'pct' }), doc);
+  assert.equal(us.v, K.rows.USD.g.nc.pct);
+  assert.match(us.note, /the US Dollar Index future/);
+  assert.equal(J.cotValue(CBY.ECU, S({ layer: 'cot', cotWho: 'nc', cotM: 'pct' }), doc).v, us.v, 'Ecuador uses the dollar');
+  // a currency with no future in the report is left alone, with the reason; nothing is inferred from a neighbour
+  const cn = J.cotValue(CBY.CHN, S({ layer: 'cot', cotWho: 'nc', cotM: 'pct' }), doc);
+  assert.ok(cn.t === null && cn.off && /no future on its currency/.test(cn.note));
+  const coloured = DESK.countries.filter((c) => J.cotValue(c, S({ layer: 'cot', cotWho: 'nc', cotM: 'pct' }), doc).t !== null);
+  assert.equal(coloured.length, DESK.countries.filter((c) => K.rows[c.ccy]).length);
+  assert.ok(coloured.length >= 35);
+  // before the document is read, and when it cannot be, the layer says so and colours nothing
+  assert.match(J.cotValue(CBY.JPN, S({ layer: 'cot', cotWho: 'nc', cotM: 'pct' }), DESK).note, /reading the COT desk's document/);
+  assert.match(J.cotValue(CBY.JPN, S({ layer: 'cot', cotWho: 'nc', cotM: 'pct', cotErr: true }), DESK).note, /could not be read/);
+  assert.equal(J.cotCut(null), null);
+  assert.equal(J.cotCut({ markets: [] }), null);
+  // title and legend
+  assert.match(J.layerTitle(S({ layer: 'cot', cotWho: 'nc', cotM: 'pct' }), doc), /^Positioning in currency futures: large speculators, net position as a share of open interest · positions of Nov 17, 2026$/);
+  assert.deepEqual(J.legendStops(S({ layer: 'cot', cotM: 'pct' }), doc).map((x) => x.t), [-1, -0.5, 0, 0.5, 1]);
+  assert.match(J.legendStops(S({ layer: 'cot', cotM: 'rank' }), doc)[4].label, /100 \(highest\)/);
+  // the page: the layer reads the COT desk's document only when it is chosen, and the desk's own layers are as they were
+  assert.ok(SCRIPT.includes('var COT_DOC = "data/cot-desk.json"') && SCRIPT.includes('if (S.layer !== "cot" || doc.cot || S.cotBusy || S.cotErr) return;'));
+  assert.equal(SCRIPT.split('getJson(COT_DOC)').length, 2, 'one place asks for it');
+  assert.ok(SCRIPT.includes("href='/cot-extremes.html'"), 'the table links to the COT desk itself');
+  assert.equal(J.valueOf(CBY.JPN, BY.JPY, S({ layer: 'usd' }), doc).v, BY.JPY.usd.chg['1M'], 'against the dollar is untouched');
+});

@@ -37,6 +37,7 @@ REHEARSAL = os.environ.get("WM_PROOF_REHEARSAL")
 if REHEARSAL:
     BASE = REHEARSAL
 ONLY = [x for x in os.environ.get("WM_PROOF_DESKS", "").split(",") if x]
+TAG = re.search(r"/jh-world-map-desks\.js\?v=(\w+)", (ROOT / "data.html").read_text(encoding="utf-8")).group(1)      # the copy of the map's scripts every page asks for
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 _MASK = [(re.compile(r"(api_?key=)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
 MINUS = "−"
@@ -543,11 +544,11 @@ def main():
             while True:
                 html = fetch(BASE + d["page"] + "?t=%d" % (time.time() * 1000))
                 n = html.count('data-jwm-desk="%s"' % d["key"])
-                if (n == 1 and html.count("/jh-world-map.js?v=") == 1 and html.count("/jh-world-map-desks.js?v=") == 1) or time.time() > deadline:
+                if (n == 1 and html.count("/jh-world-map.js?v=" + TAG) == 1 and html.count("/jh-world-map-desks.js?v=" + TAG) == 1) or time.time() > deadline:
                     break
                 time.sleep(20)
-            if check(n == 1 and html.count("/jh-world-map.js?v=") == 1 and html.count("/jh-world-map-desks.js?v=") == 1 and html.index("/jh-world-map.js?v=") < html.index("/jh-world-map-desks.js?v="),
-                     "%s is served with the map's place once and its two scripts once, the kit first" % d["page"]):
+            if check(n == 1 and html.count("/jh-world-map.js?v=" + TAG) == 1 and html.count("/jh-world-map-desks.js?v=" + TAG) == 1 and html.index("/jh-world-map.js?v=") < html.index("/jh-world-map-desks.js?v="),
+                     "%s is served with the map's place once and its two scripts once (the copy tagged %s), the kit first" % (d["page"], TAG)):
                 ready.append(d)
 
         sync_playwright = A.ensure_playwright(r.log)

@@ -181,8 +181,8 @@ def main():
                   "his scroll box is still the one thing that scrolls (%s), his cards keep their width (%s px) and the map takes the page's (%s px)" % (g["overflow"], g["catWidth"], g["viewWidth"]))
             started = sum(v for k, v in g["states"].items() if k not in ("none", "queued"))
             check(started <= 24, "his cards still load only as he reaches them: %d of %d have begun (%s)" % (started, g["cards"], g["states"]))
-            check([x[0] for x in g["nav"]] == ["map", "short", "fred", "indexes", "hide"] and "Dollar indexes" in g["nav"][3][1] and [x[0] for x in g["layers"]] == ["usd", "gold", "idx", "short"],
-                  "the bar above jumps to the map, the shortage, FRED and his indexes; the map offers four layers: %s" % [x[1] for x in g["layers"]])
+            check([x[0] for x in g["nav"]] == ["map", "short", "fred", "indexes", "hide"] and "Dollar indexes" in g["nav"][3][1] and [x[0] for x in g["layers"]] == ["usd", "gold", "idx", "short", "cot"],
+                  "the bar above jumps to the map, the shortage, FRED and his indexes; the map offers five layers: %s" % [x[1] for x in g["layers"]])
             shot("1-opens-on-the-map")
             page.click("#dw-tabs [data-dwgo='indexes']")
             page.wait_for_timeout(1300)
@@ -420,6 +420,61 @@ def main():
             v = page.evaluate(VIEW)
             check(v["layer"] == "short" and v["sheet"] == by["CNY"]["name"] and "Treasuries held" in v["mapTitle"], "a click on China in the table shows it on the map and opens its sheet (%s)" % v["sheet"])
             page.click("#dm-sheet [data-close]")
+
+            r.section("5b. Positioning: the currency futures of his COT desk on the map")
+            COT_CCY = {"099741": "EUR", "097741": "JPY", "096742": "GBP", "090741": "CAD", "092741": "CHF", "232741": "AUD", "112741": "NZD", "095741": "MXN", "102741": "BRL", "122741": "ZAR", "098662": "USD"}
+            if REHEARSAL:
+                cot = json.loads(fetch(BASE + "/data/cot-desk.json"))
+            else:
+                cot = json.loads(boto3.client("s3", region_name=REGION).get_object(Bucket=LIVE, Key="data/cot-desk.json")["Body"].read())
+            fut = {}
+            for m in cot["markets"]:
+                if m.get("code") in COT_CCY and m.get("g") and COT_CCY[m["code"]] not in fut:
+                    fut[COT_CCY[m["code"]]] = m
+
+            def num(x):
+                return isinstance(x, (int, float)) and not isinstance(x, bool)
+
+            def drawn(who, f):
+                return sum(1 for k in doc["countries"] if num(f(((fut.get(k["ccy"]) or {}).get("g") or {}).get(who) or {})))
+            page.click("#dm-bar [data-layer='cot']")
+            try:
+                page.wait_for_selector("#dm-cot tbody tr", timeout=40000)
+            except Exception:                            # noqa: BLE001
+                pass
+            if not page.query_selector("#dm-cot tbody tr"):
+                check(False, "the Positioning layer did not draw: %s" % page.evaluate("() => (document.getElementById('dm-idx') || {}).innerText || ''")[:200])
+            else:
+                page.click("#dm-bar [data-cotwho='nc']")
+                page.click("#dm-bar [data-cotm='pct']")
+                page.wait_for_timeout(500)
+                v = page.evaluate(VIEW)
+                head = page.evaluate("() => document.querySelector('.dm-cot-head').innerText.replace(/\\n/g, ' | ')")
+                trs = page.evaluate("() => [...document.querySelectorAll('#dm-cot tbody tr')].map(r => r.getAttribute('data-cot'))")
+                jp = fut["JPY"]["g"]["nc"]
+                near = set(("%+d%%" % n).replace("-", "\u2212") for n in (int(jp["pct"] // 1), int(jp["pct"] // 1) + 1))
+                want = drawn("nc", lambda g: g.get("pct"))
+                check(v["layer"] == "cot" and v["coloured"] == want and sorted(trs) == sorted(fut) and near & set(v["labels"]) and J("J.day(a)", cot["report_date"]) in head,
+                      "the layer reads the COT desk's own document (positions of %s): %d currency futures in the table, %d countries coloured (the documents give %d), one figure a currency %s; Japan's large speculators %s%% of open interest; it says \"%s\"" % (
+                          cot["report_date"], len(trs), v["coloured"], want, v["labels"], jp["pct"], head[:230]))
+                shot("5b-positioning")
+                page.click("#dm-bar [data-cotwho='lf']")
+                page.click("#dm-bar [data-cotm='rank']")
+                page.wait_for_timeout(500)
+                v = page.evaluate(VIEW)
+                want = drawn("lf", lambda g: (g.get("p") or {}).get("3y"))
+                check(v["coloured"] == want and "hedge funds" in v["mapTitle"] and any("highest" in x for x in v["legend"]),
+                      "hedge funds by three-year rank: %d countries coloured (the documents give %d); the legend runs from the lowest to the highest of three years" % (v["coloured"], want))
+                pt = page.evaluate(INSIDE, "JPN")
+                page.mouse.click(pt[0], pt[1])
+                page.wait_for_timeout(900)
+                fact = page.evaluate("() => [...document.querySelectorAll('#dm-sheet .dm-fact')].map(f => f.innerText.replace(/\\n/g, ' | ')).filter(t => /^POSITIONING|^Positioning/.test(t))")
+                check(len(fact) == 1 and "COT desk" in fact[0], "Japan's sheet carries its positioning: %s" % (fact[0][:200] if fact else "MISSING"))
+                page.click("#dm-sheet [data-close]")
+                page.click("#dm-bar [data-cotwho='nc']")
+                page.click("#dm-bar [data-cotm='pct']")
+            page.click("#dm-bar [data-layer='usd']")
+            page.wait_for_timeout(400)
 
             r.section("6. FRED on the map: every series of his desk")
             go("fred")

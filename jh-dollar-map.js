@@ -35,8 +35,45 @@
   var INK = { txt: "#e8e2d4", mute: "#b5ad99", dim: "#8a836f", line: "#2B2820", sea: "#0C0B09", edge: "#0C0B09", usd: "#F0B429", gold: "#d9a441", quote: "#b5ad99" };
   var WINDOWS = ["1D", "1W", "1M", "3M", "6M", "YTD", "1Y"];
   var WINDOW_NAME = { "1D": "last session", "1W": "one week", "1M": "one month", "3M": "three months", "6M": "six months", "YTD": "this year", "1Y": "one year" };
-  var LAYERS = [["usd", "Against the dollar"], ["gold", "Against gold"], ["idx", "Dollar indexes"], ["short", "Dollar shortage"]];
-  var LAYER_WORD = { usd: "against the dollar", gold: "against gold", idx: "against the dollar", short: "against the dollar" };
+  var LAYERS = [["usd", "Against the dollar"], ["gold", "Against gold"], ["idx", "Dollar indexes"], ["short", "Dollar shortage"], ["cot", "Positioning"]];
+  var LAYER_WORD = { usd: "against the dollar", gold: "against gold", idx: "against the dollar", short: "against the dollar", cot: "against the dollar" };
+  /* Positioning: the currency futures of the CFTC's Commitments of Traders report, as the COT desk's engine publishes them (Khalid, 2026-11-29).
+     The CFTC's own contract codes name the currency; the United States is drawn by the US Dollar Index future. */
+  var COT_DOC = "data/cot-desk.json";
+  var COT_CCY = { "099741": "EUR", "097741": "JPY", "096742": "GBP", "090741": "CAD", "092741": "CHF", "232741": "AUD", "112741": "NZD", "095741": "MXN", "102741": "BRL", "122741": "ZAR", "098662": "USD" };
+  var COT_HOME = { EUR: "DEU", JPY: "JPN", GBP: "GBR", CAD: "CAN", CHF: "CHE", AUD: "AUS", NZD: "NZL", MXN: "MEX", BRL: "BRA", ZAR: "ZAF", USD: "USA" };
+  var COT_WHO = [["nc", "Large speculators", "non-commercial traders, the CFTC's legacy report"], ["lf", "Hedge funds", "leveraged funds"], ["am", "Asset managers", "pension funds, insurers, mutual funds"], ["dl", "Dealers", "dealers and intermediaries"]];
+  var COT_M = [["pct", "Net position"], ["rank", "Three-year rank"], ["d4", "Change in four weeks"]];
+  var COT_SPAN = { pct: 40, d4: 10 };
+  function cotCut(d) {                                      // of the COT desk's document, the currency futures the map can place
+    if (!d || !d.markets) return null;
+    var rows = {}, n = 0;
+    d.markets.forEach(function (m) { var ccy = COT_CCY[m.code]; if (ccy && m.g && !rows[ccy]) { rows[ccy] = m; n++; } });
+    return n ? { date: d.report_date, due: (d.next_report || {}).due || null, rows: rows, n: n, dollar: d.dollar || null, generated_at: d.generated_at } : null;
+  }
+  function cotWho(k) { for (var i = 0; i < COT_WHO.length; i++) if (COT_WHO[i][0] === k) return COT_WHO[i]; return COT_WHO[0]; }
+  function cotGroup(doc, ccy, who) { var K = doc && doc.cot, m = K && K.rows[ccy]; return m && m.g ? m.g[who] || null : null; }
+  function cotValue(c, S, doc) {
+    var K = doc && doc.cot, who = cotWho(S.cotWho)[1];
+    if (!K) return { t: null, off: true, text: "", note: S.cotErr ? "the COT desk's document could not be read" : "reading the COT desk's document" };
+    if (!c) return { t: null, off: true, text: "", note: "" };
+    var m = K.rows[c.ccy], g = m && m.g ? m.g[S.cotWho] : null, one = COT_HOME[c.ccy], what = c.ccy === "USD" ? "the US Dollar Index future" : "the " + m_name(m) + " future";
+    if (!g) return { t: null, off: true, text: "", note: "no future on its currency in the CFTC's report" };
+    if (S.cotM === "rank") {
+      var r = g.p ? g.p["3y"] : null;
+      if (!isNum(r)) return { t: null, member: true, text: "", note: who + ", " + what + ": too little history for a three-year rank" };
+      return { t: clamp((r - 50) / 50, -1, 1), kind: "div", v: r, member: true, one: one, text: r.toFixed(0), note: who + ", " + what + ": net position ranked against its own last three years (0 lowest, 100 highest)" };
+    }
+    if (S.cotM === "d4") {
+      if (!isNum(g.d4_pct)) return { t: null, member: true, text: "", note: who + ", " + what + ": no report four weeks back" };
+      return { t: clamp(g.d4_pct / COT_SPAN.d4, -1, 1), kind: "div", v: g.d4_pct, member: true, one: one, text: sign(g.d4_pct, 1), note: who + ", " + what + ": change in net position over four weeks, in points of open interest" + (isNum(g.d4) ? " (" + sg(g.d4) + group(Math.abs(g.d4), 0) + " contracts)" : "") };
+    }
+    if (!isNum(g.pct)) return { t: null, member: true, text: "", note: who + ", " + what + ": no position reported" };
+    return { t: clamp(g.pct / COT_SPAN.pct, -1, 1), kind: "div", v: g.pct, member: true, one: one, text: fmtPct(g.pct, 0),
+      note: who + ", " + what + ": net " + (g.net >= 0 ? "long " : "short ") + group(Math.abs(g.net), 0) + " contracts, " + fmtPct(g.pct, 1) + " of open interest" };
+  }
+  function m_name(m) { return m && m.name ? m.name : "currency"; }
+  function sg(v) { return v > 0 ? "+" : v < 0 ? "−" : ""; }
   var SPAN = {                                              // the move at which a colour is full, by window
     usd: { "1D": 1, "1W": 2, "1M": 4, "3M": 8, "6M": 12, "YTD": 16, "1Y": 16 },
     gold: { "1D": 3, "1W": 6, "1M": 12, "3M": 24, "6M": 30, "YTD": 36, "1Y": 36 }
@@ -144,6 +181,7 @@
   function valueOf(c, row, S, doc) {
     if (S.layer === "idx") return idxValue(c, row, S, doc);
     if (S.layer === "short") return shortValue(c, S, doc);
+    if (S.layer === "cot") return cotValue(c, S, doc);
     var L = mlayer(S), m = row && row[L];
     if (!m) return { t: null, text: "", note: c && c.why_blank ? c.why_blank : "nothing held" };
     if (S.smode === "state") {
@@ -176,10 +214,20 @@
       return S.short === "holders" ? "Dollar shortage: Treasuries held by country, change over twelve months" :
         S.short === "peak" ? "Dollar shortage: the largest book each central bank has had on the Federal Reserve's swap lines since 2010" : "Dollar shortage: dollars drawn on the Federal Reserve's swap lines now";
     }
+    if (S.layer === "cot") {
+      var cw = cotWho(S.cotWho)[1], K = doc && doc.cot;
+      return "Positioning in currency futures: " + cw.toLowerCase() + ", " + (S.cotM === "rank" ? "net position ranked against three years" : S.cotM === "d4" ? "change in net position over four weeks" : "net position as a share of open interest") +
+        (K ? " · positions of " + day(K.date) : "");
+    }
     var who = S.layer === "gold" ? "Every currency against gold" : "Every currency against the dollar";
     return S.smode === "state" ? who + ": pumping, holding steady, dumping" : who + ", " + WINDOW_NAME[S.win];
   }
   function legendStops(S, doc) {
+    if (S.layer === "cot") {
+      if (S.cotM === "rank") return [0, 25, 50, 75, 100].map(function (v) { return { t: (v - 50) / 50, kind: "div", label: v + (v === 0 ? " (lowest in three years)" : v === 100 ? " (highest)" : "") }; });
+      var sp = COT_SPAN[S.cotM === "d4" ? "d4" : "pct"], unit = S.cotM === "d4" ? " pts" : "%";
+      return [-1, -0.5, 0, 0.5, 1].map(function (k2) { var v2 = sp * k2; return { t: k2, kind: "div", label: (v2 > 0 ? "+" : v2 < 0 ? "−" : "") + Math.abs(v2) + unit + (Math.abs(k2) === 1 ? (k2 < 0 ? " or less" : " or more") : "") + (k2 === -1 && S.cotM !== "d4" ? " (net short)" : k2 === 1 && S.cotM !== "d4" ? " (net long)" : "") }; });
+    }
     if (S.layer === "short") {
       if (S.short === "holders") return [-20, -10, 0, 10, 20].map(function (v) { return { t: v / 20, kind: "div", label: (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%" + (Math.abs(v) === 20 ? (v < 0 ? " or less" : " or more") : "") }; });
       return [[1e6, "$1 m"], [1e8, "$100 m"], [1e10, "$10 bn"], [1e11, "$100 bn or more"]].map(function (x) { return { t: usdTone(x[0]), kind: "seq", label: x[1] }; })
@@ -329,6 +377,9 @@
     var b = bankOf(doc, iso);
     if (b) out.push({ small: "Fed swap line · " + b.short, big: b.now > 0 ? fmtUsd(b.now) + " drawn" : "Nothing drawn", em: (b.standing ? "a standing line" : "opened in a crisis, since lapsed") + " · largest since 2010 " + fmtUsd(b.peak.usd) + " on " + day(b.peak.date) +
       " · last operation " + day(b.last.traded) + ", " + fmtUsd(b.last.usd) + " for " + b.last.days + " days" + (isNum(b.last.rate) ? " at " + b.last.rate + "%" : "") });
+    var cg = cotGroup(doc, c.ccy, "nc"), cl = cotGroup(doc, c.ccy, "lf");
+    if (cg && isNum(cg.pct)) out.push({ small: "Positioning · " + (c.ccy === "USD" ? "US Dollar Index future" : c.ccy + " future") + " · " + day(doc.cot.date), big: "Large speculators " + fmtPct(cg.pct, 0) + " of open interest",
+      em: "net " + (cg.net >= 0 ? "long " : "short ") + group(Math.abs(cg.net), 0) + " contracts" + (cg.p && isNum(cg.p["3y"]) ? " · three-year rank " + cg.p["3y"].toFixed(0) : "") + (cl && isNum(cl.pct) ? " · hedge funds " + fmtPct(cl.pct, 0) : "") + " · from your COT desk" });
     var h = holderOf(doc, iso);
     if (h) out.push({ small: "Treasuries held · " + (((doc.shortage || {}).holders || {}).as_of || ""), big: "$" + group(h.bn, h.bn < 100 ? 1 : 0) + " bn", em: "12 months " + bnChange(h.chg_12m) + " (" + fmtPct(h.pct_12m, 1) + ") · 3 months " + bnChange(h.chg_3m) + " · booked there, whoever owns them" });
     if (f && f.series) Object.keys(f.series).forEach(function (sid) {
@@ -423,13 +474,14 @@
     try { saved = JSON.parse(win.localStorage.getItem(STORE) || "{}") || {}; } catch (e) { saved = {}; }
     var params = new win.URLSearchParams(win.location.search || "");
     function pick(v, list, d) { return list.indexOf(v) >= 0 ? v : d; }
-    var LAYER_KEYS = LAYERS.map(function (l) { return l[0]; }), SHORT_KEYS = SHORT_MODES.map(function (l) { return l[0]; });
+    var LAYER_KEYS = LAYERS.map(function (l) { return l[0]; }), SHORT_KEYS = SHORT_MODES.map(function (l) { return l[0]; }), WHO_KEYS = COT_WHO.map(function (l) { return l[0]; }), COTM_KEYS = COT_M.map(function (l) { return l[0]; });
     var S = {
       layer: pick(params.get("layer"), LAYER_KEYS, pick(saved.layer, LAYER_KEYS, "usd")), win: pick(params.get("w"), WINDOWS, saved.win || "1M"), smode: saved.smode === "state" ? "state" : "move",
       palette: saved.palette === "cb" ? "cb" : "rg", view: pick(saved.view, Object.keys(VIEWS), "world"), unit: saved.unit === "ccy" ? "ccy" : "country",
       idx: params.get("i") || saved.idx || "calc:dxy", short: pick(params.get("m"), SHORT_KEYS, pick(saved.short, SHORT_KEYS, "swaps")),
       fold: { table: !(saved.fold && saved.fold.table === false), method: !(saved.fold && saved.fold.method === false), short: !(saved.fold && saved.fold.short === false) }, ffold: {}, fsort: null, ssort: { swaps: null, holders: null },
-      sort: null, find: "", region: "", sel: params.get("c") || null, range: "1Y", open: {}
+      sort: null, find: "", region: "", sel: params.get("c") || null, range: "1Y", open: {},
+      cotWho: pick(params.get("cw"), WHO_KEYS, pick(saved.cotWho, WHO_KEYS, "nc")), cotM: pick(params.get("cm"), COTM_KEYS, pick(saved.cotM, COTM_KEYS, "pct")), cotErr: false, cotBusy: false
     };
     S.sort = { key: "m" + S.win, dir: "desc" };
     var hidden = false;
@@ -441,7 +493,7 @@
     function sh() { return (doc && doc.shortage) || {}; }
     function has(layer) { return layer === "idx" ? !!(doc && doc.fred && doc.baskets) : layer === "short" ? !!(sh().swaps || sh().holders) : true; }
 
-    function save() { try { win.localStorage.setItem(STORE, JSON.stringify({ layer: S.layer, win: S.win, smode: S.smode, palette: S.palette, view: S.view, unit: S.unit, idx: S.idx, short: S.short, fold: S.fold })); } catch (e) {} }
+    function save() { try { win.localStorage.setItem(STORE, JSON.stringify({ layer: S.layer, win: S.win, smode: S.smode, palette: S.palette, view: S.view, unit: S.unit, idx: S.idx, short: S.short, fold: S.fold, cotWho: S.cotWho, cotM: S.cotM })); } catch (e) {} }
     function getJson(path) {
       return win.fetch("/" + path + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
         .catch(function () { return win.fetch("https://justhodl.ai/" + path + "?t=" + Date.now()).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); }); });
@@ -541,6 +593,7 @@
           "<span class='dm-lbl'>or any of the " + f.cards + "</span><select id='dm-idx-more' aria-label='Every dollar series of the desk'>" + opts + "</select></div>";
       }
       if (S.layer === "short") h += "<div class='dm-row'><span class='dm-lbl'>Measure</span>" + seg("Measure", SHORT_MODES.filter(function (m) { return m[0] === "holders" ? !!sh().holders : !!sh().swaps; }), S.short, "short") + "</div>";
+      if (S.layer === "cot") h += "<div class='dm-row'><span class='dm-lbl'>Who</span>" + seg("Who", COT_WHO, S.cotWho, "cotwho") + "<span class='dm-lbl'>Measure</span>" + seg("Measure", COT_M, S.cotM, "cotm") + "</div>";
       var over = main ? S.smode === "move" : S.layer === "idx" && !byWeight(doc, S) && !!basketFor(doc, S.idx);
       h += "<div class='dm-row'>" + (over ? "<span class='dm-lbl'>Over</span>" + seg("Window", WINDOWS.map(function (w) { return [w, w, WINDOW_NAME[w]]; }), S.win, "win") : "") +
         "<span class='dm-lbl'>Look at</span>" + seg("View", Object.keys(VIEWS).map(function (k) { return [k, VIEWS[k][0]]; }), S.view, "view") +
@@ -586,11 +639,42 @@
         el.innerHTML = h ? "<div class='dm-tiles dm-short-head'>" + h + "</div>" : "";
         return;
       }
+      if (S.layer === "cot") {
+        var K = doc.cot, wl = cotWho(S.cotWho), bet = K && K.dollar ? (S.cotWho === "lf" ? K.dollar.fast_now : S.cotWho === "nc" ? K.dollar.spec_now : null) : null, list, hiC, loC;
+        if (!K) { el.innerHTML = "<p class='dm-fine' id='dm-cot-wait'>" + (S.cotErr ? "The COT desk's document could not be read just now; the other layers are unaffected." : "Reading the COT desk's document…") + "</p>"; return; }
+        list = Object.keys(K.rows).map(function (ccy) { return { ccy: ccy, m: K.rows[ccy], g: K.rows[ccy].g[S.cotWho] }; }).filter(function (x) { return x.g && isNum(x.g.pct); }).sort(function (a, b) { return b.g.pct - a.g.pct; });
+        hiC = list[0]; loC = list[list.length - 1];
+        el.innerHTML = "<div class='dm-tiles dm-cot-head'>" +
+          t("The CFTC's report", "Positions of " + esc(day(K.date)), (K.due ? "the next is due " + esc(day(K.due)) + " · " : "") + K.n + " currency futures, from your COT desk") +
+          (bet && isNum(bet.usd) ? t("The dollar bet, " + esc(wl[1].toLowerCase()), fmtUsd(Math.abs(bet.usd)) + (bet.usd >= 0 ? " long the dollar" : " short the dollar"),
+            (bet.p && isNum(bet.p["3y"]) ? "higher than " + bet.p["3y"].toFixed(0) + "% of the last three years · " : "") + "eight currencies turned over, plus the dollar index") : "") +
+          (hiC ? t("Most long, " + esc(wl[1].toLowerCase()), esc(hiC.m.name) + " " + pct(hiC.g.pct, 0), "net " + group(Math.abs(hiC.g.net), 0) + " contracts " + (hiC.g.net >= 0 ? "long" : "short") + (hiC.g.p && isNum(hiC.g.p["3y"]) ? " · three-year rank " + hiC.g.p["3y"].toFixed(0) : "")) : "") +
+          (loC && loC !== hiC ? t("Most short, " + esc(wl[1].toLowerCase()), esc(loC.m.name) + " " + pct(loC.g.pct, 0), "net " + group(Math.abs(loC.g.net), 0) + " contracts " + (loC.g.net >= 0 ? "long" : "short") + (loC.g.p && isNum(loC.g.p["3y"]) ? " · three-year rank " + loC.g.p["3y"].toFixed(0) : "")) : "") +
+          "</div>";
+        return;
+      }
       el.innerHTML = "";
     }
     /* ---- what the chosen index is made of: under the map */
     function under() {
       var el = q("#dm-under");
+      if (S.layer === "cot") {
+        var K = doc.cot, wl = cotWho(S.cotWho);
+        if (!K) { el.innerHTML = ""; return; }
+        el.innerHTML = "<h3>Every currency future in the report: " + esc(wl[1].toLowerCase()) + " <a class='dm-link' href='/cot-extremes.html' target='_blank' rel='noopener'>Open the COT desk ↗</a></h3>" +
+          "<div class='dm-x'><table class='dm-t' id='dm-cot'><thead><tr><th class='l'>Future</th><th class='l'>Drawn on</th><th title='long minus short contracts'>Net contracts</th><th title='net position as a share of all open contracts'>% of open interest</th>" +
+          "<th title='the net position ranked against its own last three years: 0 lowest, 100 highest'>3-year rank</th><th title='change in net position, points of open interest'>1 week</th><th>4 weeks</th><th>13 weeks</th><th title='net position at the price on the report date'>In dollars</th><th class='l'>Last changed sides</th></tr></thead><tbody>" +
+          Object.keys(K.rows).map(function (ccy) { return { ccy: ccy, m: K.rows[ccy], g: K.rows[ccy].g[S.cotWho] }; }).filter(function (x) { return x.g; }).sort(function (a, b) { return (isNum(b.g.pct) ? b.g.pct : -1e9) - (isNum(a.g.pct) ? a.g.pct : -1e9); }).map(function (x) {
+            var g = x.g, home = COT_HOME[x.ccy], rk = g.p ? g.p["3y"] : null, f = g.flip;
+            return "<tr data-cot='" + esc(x.ccy) + "' data-iso='" + esc(home || "") + "'><td class='l'><b>" + esc(x.m.name) + "</b> <span class='dm-dim'>" + esc(x.m.t || "") + "</span></td><td class='l dm-dim'>" + esc(x.ccy === "EUR" ? "the euro area" : x.ccy === "USD" ? "the United States" : (cby[home] || {}).name || x.ccy) + "</td>" +
+              "<td>" + (isNum(g.net) ? "<span style='color:" + colour(g.net) + "'>" + sg(g.net) + group(Math.abs(g.net), 0) + "</span>" : "–") + "</td><td>" + pct(g.pct, 1) + "</td><td>" + (isNum(rk) ? rk.toFixed(0) : "<span class='dm-dim'>–</span>") + "</td>" +
+              [g.d1_pct, g.d4_pct, g.d13_pct].map(function (v) { return "<td>" + (isNum(v) ? "<span style='color:" + colour(v) + "'>" + sign(v, 1) + "</span>" : "<span class='dm-dim'>–</span>") + "</td>"; }).join("") +
+              "<td>" + (isNum(g.usd) ? "<span style='color:" + colour(g.usd) + "'>" + (g.usd < 0 ? "−" : "+") + fmtUsd(Math.abs(g.usd)) + "</span>" : "<span class='dm-dim'>–</span>") + "</td>" +
+              "<td class='l dm-dim'>" + (f && f.date ? "to " + esc(f.to) + " on " + esc(day(f.date)) : "–") + "</td></tr>";
+          }).join("") + "</tbody></table></div><p class='dm-fine'>" + esc(wl[1]) + ": " + esc(wl[2]) + ". A plus is a net bet on that currency rising against the dollar; for the US Dollar Index, on the dollar itself. " +
+          "The figures are the COT desk's own, from the CFTC's weekly report; they describe positions, they are not a forecast.</p>";
+        return;
+      }
       if (S.layer !== "idx" || !doc.fred) { el.innerHTML = ""; return; }
       var bk = basketFor(doc, S.idx), s = fs()[S.idx];
       if (!bk) { el.innerHTML = ""; return; }
@@ -612,7 +696,7 @@
 
     /* ---- the map */
     function drawMap() {
-      var mapEl = q("#dm-map"), title = layerTitle(S, doc), wide = S.layer === "idx" || S.layer === "short";
+      var mapEl = q("#dm-map"), title = layerTitle(S, doc), wide = S.layer === "idx" || S.layer === "short" || S.layer === "cot";
       q("#dm-map-title").innerHTML = "<b>" + esc(title) + "</b>";
       if (!world) { mapEl.innerHTML = "<div class='dm-dim'>Reading the outlines…</div>"; return; }
       if (!world.paths) { mapEl.innerHTML = "<div class='dm-dim'>The map's outlines could not be read; every figure is in the tables below.</div>"; return; }
@@ -650,13 +734,16 @@
       if (S.layer === "short" && S.short !== "holders" && sw0) said = S.short === "peak" ? (sw0.banks || []).length + " central banks have drawn since 2010" : sw0.drawing + (sw0.drawing === 1 ? " central bank has" : " central banks have") + " dollars drawn";
       else if (S.layer === "short") said = n + " countries Treasury lists by name";
       else if (S.layer === "idx") said = n + " countries in it";
+      else if (S.layer === "cot") said = doc.cot ? n + " countries, by " + doc.cot.n + " currency futures" : (S.cotErr ? "the COT desk's document could not be read" : "reading the COT desk's document");
       q("#dm-map-title").innerHTML = "<b>" + esc(title) + "</b><span class='dm-dim'> · " + said + " · click a country for its sheet</span>";
       q("#dm-legend").innerHTML = legendStops(S, doc).map(function (st) { return "<span><i style='background:" + fill(st, S.palette) + "'></i>" + esc(st.label) + "</span>"; }).join("") +
-        (wide ? "<span><i style='background:" + PALETTES[S.palette].none + "'></i>" + (S.layer === "idx" ? "not in it" : S.short === "holders" ? "not listed by Treasury" : "no swap operation since 2010") + "</span>" :
+        (wide ? "<span><i style='background:" + PALETTES[S.palette].none + "'></i>" + (S.layer === "idx" ? "not in it" : S.layer === "cot" ? "no future on its currency in the report" : S.short === "holders" ? "not listed by Treasury" : "no swap operation since 2010") + "</span>" :
           "<span><i style='background:repeating-linear-gradient(45deg," + PALETTES[S.palette].none + " 0 2px," + INK.dim + " 2px 3px)'></i>no quote in the warehouse (" + (doc.counts || {}).countries_blank + ")</span>");
       var note;
       if (S.layer === "idx") note = byWeight(doc, S) ? "The deeper the colour, the larger the currency's weight in the index." : "A minus is that currency falling against the dollar, which lifts the index by its weight. Countries that share a currency share its colour.";
       else if (S.layer === "short") note = S.short === "holders" ? ((sh().holders || {}).note || "") : ((sh().swaps || {}).note || "");
+      else if (S.layer === "cot") note = "Net position is long minus short contracts; as a share of open interest it can be compared across currencies. A plus is a net bet on the currency rising against the dollar; the United States is drawn by the US Dollar Index future, " +
+        "where a plus is a bet on the dollar. Countries that share a currency share its colour, and the figure is written once. From the CFTC's weekly Commitments of Traders report, as your COT desk reads it: positions, not a forecast.";
       else note = (S.layer === "gold" ? "A plus is the currency gaining on gold; gold priced in that currency moves the other way. The United States is the dollar itself against gold." :
         "A plus is the currency gaining on the dollar. The United States and the countries that use the dollar are drawn by the dollar index, rebuilt from six pairs: a plus there is the dollar gaining.") + " Countries that share a currency share its colour.";
       var mo = !wide && doc.monthly && doc.monthly.drawn && doc.monthly.drawn.length ? doc.monthly.drawn : null;
@@ -667,7 +754,7 @@
     function tipHtml(c) {
       if (!c) return "";
       var row = rowOf(c, by), v = valueOf(c, row, S, doc), h = "<b>" + esc(c.name) + "</b> <span>" + esc(c.ccy_name || c.ccy) + " · " + esc(c.ccy) + "</span>";
-      if (S.layer === "idx" || S.layer === "short") {
+      if (S.layer === "idx" || S.layer === "short" || S.layer === "cot") {
         h += "<div class='dm-tip-main'>" + (v.text ? esc(v.text) + " " : "") + "<span>" + esc(v.note || "") + "</span></div>";
         dollarFacts(doc, c).slice(0, 3).forEach(function (f) { h += "<div><span>" + esc(f.small) + "</span> " + esc(f.big) + "</div>"; });
         return h;
@@ -969,8 +1056,14 @@
       q("[data-fold='method']").textContent = S.fold.method ? "Show how it is measured and where it is read" : "Hide";
       q("#dm-fold-table").hidden = !!S.fold.table; q("#dm-method").hidden = !!S.fold.method;
     }
+    function needCot() {
+      if (S.layer !== "cot" || doc.cot || S.cotBusy || S.cotErr) return;
+      S.cotBusy = true;
+      getJson(COT_DOC).then(function (d) { doc.cot = cotCut(d); S.cotErr = !doc.cot; }, function () { S.cotErr = true; }).then(function () { S.cotBusy = false; if (S.layer === "cot") { bar(); idxHead(); drawMap(); under(); sheet(); } });
+    }
     function render() {
       if (!has(S.layer)) S.layer = "usd";
+      needCot();
       if (S.layer === "idx" && !fs()[S.idx]) S.idx = "calc:dxy";
       if (S.layer === "short" && ((S.short === "holders" && !sh().holders) || (S.short !== "holders" && !sh().swaps))) S.short = sh().swaps ? "swaps" : "holders";
       q("#dm-status").innerHTML = statusLine(doc); bar(); idxHead(); drawMap(); under(); glance(); drawBoards(); shortage(); fred(); tableBar(); table(); sheet(); method(); folds();
@@ -987,6 +1080,9 @@
       if ((el = t.closest("[data-layer]"))) { S.layer = el.getAttribute("data-layer"); S.sort = { key: "m" + S.win, dir: "desc" }; save(); render(); return; }
       if ((el = t.closest("[data-idx]"))) { S.idx = el.getAttribute("data-idx"); save(); bar(); idxHead(); drawMap(); under(); fred(); return; }
       if ((el = t.closest("[data-short]"))) { S.short = el.getAttribute("data-short"); save(); bar(); idxHead(); drawMap(); return; }
+      if ((el = t.closest("[data-cotwho]"))) { S.cotWho = el.getAttribute("data-cotwho"); save(); bar(); idxHead(); drawMap(); under(); return; }
+      if ((el = t.closest("[data-cotm]"))) { S.cotM = el.getAttribute("data-cotm"); save(); bar(); drawMap(); return; }
+      if ((el = t.closest("tr[data-cot]"))) { var ci = el.getAttribute("data-iso"); if (ci && cby[ci] && !t.closest("a")) open(ci, false); return; }
       if ((el = t.closest("[data-onmap]"))) { S.layer = "idx"; S.idx = el.getAttribute("data-onmap"); save(); render(); bring(host); return; }
       if ((el = t.closest("[data-card]"))) { goCard(el.getAttribute("data-card")); return; }
       if ((el = t.closest("[data-ffold]"))) { var fi = +el.getAttribute("data-ffold"); S.ffold[fi] = !famOpen(fi); fred(); return; }
@@ -1061,7 +1157,7 @@
   }
 
   var api = {
-    mount: mount, PALETTES: PALETTES, WINDOWS: WINDOWS, LAYERS: LAYERS, SPAN: SPAN, STATES: STATES, PLAIN: PLAIN, STATE_TONE: STATE_TONE, VIEWS: VIEWS, KEYS: KEYS, CSS: CSS,
+    mount: mount, cotCut: cotCut, cotValue: cotValue, COT_CCY: COT_CCY, COT_HOME: COT_HOME, COT_WHO: COT_WHO, COT_M: COT_M, PALETTES: PALETTES, WINDOWS: WINDOWS, LAYERS: LAYERS, SPAN: SPAN, STATES: STATES, PLAIN: PLAIN, STATE_TONE: STATE_TONE, VIEWS: VIEWS, KEYS: KEYS, CSS: CSS,
     project: project, rowOf: rowOf, valueOf: valueOf, goldIn: goldIn, fill: fill, layerTitle: layerTitle, legendStops: legendStops, tableRows: tableRows, columns: columns, sortRows: sortRows, nextSort: nextSort, toCsv: toCsv,
     checkGold: checkGold, statusLine: statusLine, boards: boards, mlayer: mlayer, basketFor: basketFor, memberMap: memberMap, byWeight: byWeight, bankOf: bankOf, holderOf: holderOf,
     usdTone: usdTone, fmtUsd: fmtUsd, fmtW: fmtW, contrib: contrib, gaugeGroups: gaugeGroups, gaugeName: gaugeName, gfmt: gfmt, gaugePlace: gaugePlace, fredRows: fredRows, sortMini: sortMini, dollarFacts: dollarFacts,
