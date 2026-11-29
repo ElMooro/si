@@ -1,0 +1,350 @@
+#!/usr/bin/env python3
+"""ops 7054 - the world map on the desks it was added to, on the live site, in a real browser (READ-ONLY).
+
+Khalid, 2026-11-29: "add it to all these".  For every desk that carries the shared map (jh-world-map.js) this op opens the
+page as a visitor would and checks, against the engine's own document read from the bucket:
+  - the page is served with the map's place and its two scripts once, and the site build did not recolour the kit;
+  - the map draws on top, under the page's own heading, and the page's own content is still all there under it;
+  - every layer colours exactly the countries the document has a figure for;
+  - a click on a country opens its sheet with the document's figures; the boards open whole; the table of every country
+    sorts both ways;
+  - "Hide the map" folds it to one line and is remembered; "Show the map" brings it back;
+  - on a phone nothing is wider than the screen.
+Screenshots are embedded.  Nothing is deployed, invoked or written.  Re-runnable.
+
+WM_PROOF_REHEARSAL=<local site> rehearses against a local copy (documents are then read from that copy, and the page's own
+scripts are not judged: a local copy holds cut documents).  WM_PROOF_DESKS=a,b limits the run to those desks.
+"""
+from datetime import datetime, timezone
+from pathlib import Path
+import base64
+import gzip
+import importlib.util
+import json
+import os
+import re
+import sys
+import time
+import urllib.request
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "aws" / "ops"))
+NAME = "ops_7054_world_maps_live_proof"
+REGION, LIVE = "us-east-1", "justhodl-dashboard-live"
+BASE = "https://justhodl.ai"
+REHEARSAL = os.environ.get("WM_PROOF_REHEARSAL")
+if REHEARSAL:
+    BASE = REHEARSAL
+ONLY = [x for x in os.environ.get("WM_PROOF_DESKS", "").split(",") if x]
+UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
+_MASK = [(re.compile(r"(api_?key=)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
+MINUS = "−"
+
+INFO = """(sel) => { const h = document.querySelector(sel); if (!h) return null; const m = h.querySelector('.jwm-map'), r = h.getBoundingClientRect(), W = document.documentElement.clientWidth;
+  const lands = [...h.querySelectorAll('.jwm-map .jwm-land')], none = (window.JHWorldMap.PALETTES[(window.JHWorldMapOn[h.getAttribute('data-jwm-desk')] || {state:{}}).state.palette || 'rg'] || {}).none;
+  return { on: h.getAttribute('data-jwm-on'), layer: m && m.getAttribute('data-maplayer'), win: m && m.getAttribute('data-mapwin'), coloured: m && +m.getAttribute('data-coloured'), hatched: m && +m.getAttribute('data-hatched'),
+    dots: m && +m.getAttribute('data-dots'), painted: lands.filter(e => { const f = (e.getAttribute('fill') || '').toLowerCase(); return f !== none && !/hatch/.test(f); }).length,
+    title: (h.querySelector('.jwm-title') || {}).innerText || '', status: (h.querySelector('.jwm-status') || {}).innerText || '', top: Math.round(r.top + scrollY), height: Math.round(r.height), width: Math.round(r.width),
+    wide: document.documentElement.scrollWidth - W, hidden: h.classList.contains('is-hidden'), layers: [...h.querySelectorAll('[data-jl]')].map(b => b.getAttribute('data-jl')),
+    wins: [...h.querySelectorAll('[data-jw]')].map(b => b.getAttribute('data-jw')), boards: [...h.querySelectorAll('.jwm-board')].map(b => [b.querySelector('h4').innerText, b.querySelectorAll('li').length]),
+    badges: h.querySelectorAll('.jh-secbadge').length, mapBox: m ? [Math.round(m.getBoundingClientRect().width), Math.round(m.getBoundingClientRect().height)] : null }; }"""
+INSIDE = """(iso) => { const e = document.querySelector(".jwm-map [data-iso='" + iso + "']"); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect();
+  for (let i = 1; i < 40; i++) for (let j = 1; j < 40; j++) { const x = r.left + r.width * i / 40, y = r.top + r.height * j / 40; if (document.elementFromPoint(x, y) === e) return [x, y]; } return null; }"""
+SHEET = """() => { const s = document.querySelector('.jwm-sheet'); if (!s) return null; return { name: s.querySelector('h3').innerText, tiles: [...s.querySelectorAll('.jwm-tile')].map(t => t.innerText.replace(/\\n/g, ' | ')),
+  rows: [...s.querySelectorAll('tbody tr')].map(t => [...t.children].map(c => c.innerText)), text: s.innerText }; }"""
+TABLE = """() => ({ rows: document.querySelectorAll('.jwm-table tbody tr').length, head: [...document.querySelectorAll('.jwm-table th')].map(e => [e.getAttribute('data-jsort'), e.innerText]),
+  first: [...document.querySelectorAll('.jwm-table tbody tr')].slice(0, 4).map(r => [r.getAttribute('data-iso')].concat([...r.children].map(c => c.innerText))) })"""
+
+
+def clean(text):
+    text = str(text)
+    for pat, rep in _MASK:
+        text = pat.sub(rep, text)
+    return text
+
+
+def load(stem):
+    path = next((ROOT / "aws" / "ops" / "STAGED").glob(stem + "_*.py"))
+    spec = importlib.util.spec_from_file_location(stem, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def fetch(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Cache-Control": "no-cache"})
+    with urllib.request.urlopen(req, timeout=40) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
+def isnum(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and v == v and abs(v) != float("inf")
+
+
+# ---------------------------------------------------------------------------------------------- what each desk should show
+def cycle_expect(d):
+    by = d["cyc"]["by_country"]
+    rec = d.get("rec") or {}
+    oecd = (d.get("cli") or {}).get("by_country") or {}
+    legacy = {x["iso3"]: x for x in (rec.get("unqualified_legacy_calculation") or {}).get("countries") or []}
+    recby = {x["iso3"]: x for x in rec.get("countries") or []}
+    known = set(by)
+    out = {"phase": {None: sum(1 for x in by.values() if x.get("phase") in ("EXPANSION", "RECOVERY", "AT_RISK", "RECESSION"))},
+           "level": {None: sum(1 for x in by.values() if isnum(x.get("cli_level")))},
+           "change": {w: sum(1 for x in by.values() if isnum(x.get(f))) for w, f in (("1M", "mom_change"), ("3M", "three_month_change"), ("6M", "six_month_change"), ("1Y", "yoy_change"))},
+           "pillar": {p: sum(1 for x in by.values() if isnum((((x.get("composite") or {}).get("pillars") or {}).get(p) or {}).get("z"))) for p in ("survey", "financial", "activity", "trade", "equity")},
+           "oecd": {None: sum(1 for k, x in oecd.items() if re.match(r"^[A-Z]{3}$", k) and not x.get("aggregate") and isnum(x.get("cli")) and k not in ("G4E", "G20"))}}
+    if recby:
+        out["agree"] = {None: sum(1 for x in recby.values() if x.get("confirmation") in ("CONFIRMED", "UNCONFIRMED", "DIVERGENT"))}
+    if legacy:
+        out["legacy"] = {None: sum(1 for x in legacy.values() if isnum(x.get("recession_prob_pct")))}
+    return {"layers": out, "countries": len(known), "pick": "USA", "sort": ("m6", lambda iso: by[iso].get("six_month_change")),
+            "sheet": lambda s: [("the model's label", {"EXPANSION": "Expansion", "RECOVERY": "Recovery", "AT_RISK": "At risk", "RECESSION": "Recession"}[by["USA"]["phase"]] in s["tiles"][0]),
+                                ("its synthetic index %.2f" % by["USA"]["cli_level"], ("%.2f" % by["USA"]["cli_level"]) in s["tiles"][1]),
+                                ("five pillar rows", len(s["rows"]) == 5),
+                                ("the legacy score is called a diagnostic, not a probability", (not legacy) or "not a probability" in s["text"])],
+            "said": [("the engine's abstention is on the map", lambda page: "WAIT" in page.evaluate("() => document.querySelector('[data-jwm-desk] .jwm-status').innerText"))]}
+
+
+def cycle_page(page, d):
+    """The page's own content, as it was before the map: its coverage line and its table of all configured countries."""
+    g = page.evaluate("() => ({ cov: (document.getElementById('coverage') || {}).textContent, rows: document.querySelectorAll('#country-table tbody tr, #country-table tr').length, "
+                      "sel: (document.getElementById('component-country') || { options: [] }).options.length, pub: (document.getElementById('publication') || {}).textContent })")
+    return (str(g["cov"]).startswith("34") and g["rows"] >= 34 and g["sel"] >= 34, "its coverage reads %s, its table of all configured countries has %s rows, its country picker %s entries; %s" % (g["cov"], g["rows"], g["sel"], str(g["pub"])[:90]))
+
+
+def recession_page(page, d):
+    g = page.evaluate("() => ({ cov: (document.getElementById('recession-coverage') || {}).textContent, rows: document.querySelectorAll('#recession-countries tr').length, "
+                      "sel: (document.getElementById('recession-country') || { options: [] }).options.length, pub: (document.getElementById('recession-publication') || {}).textContent, "
+                      "prob: !!document.getElementById('probability') })")
+    return (g["rows"] >= 34 and g["sel"] >= 34 and not g["prob"], "its coverage reads %s, its table of all configured countries has %s rows, its country picker %s entries, and it still shows no probability headline; %s" % (
+        g["cov"], g["rows"], g["sel"], str(g["pub"])[:90]))
+
+
+DESKS = [
+    {"key": "cycle", "page": "/global-cycle.html", "name": "Global business cycle", "docs": {"cyc": "data/global-business-cycle.json", "rec": "data/global-recession.json", "cli": "data/oecd-cli.json"},
+     "expect": cycle_expect, "own": cycle_page, "before": ".stats", "go": "component-country"},
+    {"key": "recession", "page": "/global-recession.html", "name": "Global recession research", "docs": {"cyc": "data/global-business-cycle.json", "rec": "data/global-recession.json", "cli": "data/oecd-cli.json"},
+     "expect": cycle_expect, "own": recession_page, "before": ".stats", "go": "recession-country"},
+]
+
+
+def main():
+    from ops_report import report
+    now = datetime.now(timezone.utc)
+    fails, shots = [], {}
+    A = load("ops_6846")
+    s3 = None
+    if not REHEARSAL:
+        import boto3
+        s3 = boto3.client("s3", region_name=REGION)
+    with report(NAME) as r:
+        def say(text, limit=1900):
+            r.log(clean(text)[:limit])
+
+        def check(ok, text):
+            (r.ok if ok else r.fail)(clean(text)[:1900])
+            if not ok:
+                fails.append(text)
+            return ok
+
+        def doc(key):
+            if REHEARSAL:
+                return json.loads(fetch(BASE + "/" + key))
+            body = s3.get_object(Bucket=LIVE, Key=key)["Body"].read()
+            return json.loads(gzip.decompress(body) if body[:2] == b"\x1f\x8b" else body)
+
+        r.heading("7054 - the world map on the desks that carry it, %s, %s" % ("REHEARSAL on " + BASE if REHEARSAL else "live site, real browser", now.isoformat(timespec="minutes")))
+        desks = [d for d in DESKS if not ONLY or d["key"] in ONLY]
+
+        r.section("0. What the site serves")
+        kit = fetch(BASE + "/jh-world-map.js?t=%d" % (time.time() * 1000))
+        local = (ROOT / "jh-world-map.js").read_text(encoding="utf-8")
+        check(all(c in kit for c in ("#089981", "#f23645", "#3b82f6", "#F0B429")) and "JHWorldMap" in kit, "the kit as served kept its data colours (%d bytes; the repo's is %d): the site build did not recolour it" % (len(kit.encode()), len(local.encode())))
+        ready = []
+        for d in desks:
+            deadline = time.time() + (5 if REHEARSAL else 780)
+            while True:
+                html = fetch(BASE + d["page"] + "?t=%d" % (time.time() * 1000))
+                n = html.count('data-jwm-desk="%s"' % d["key"])
+                if (n == 1 and html.count("/jh-world-map.js?v=") == 1 and html.count("/jh-world-map-desks.js?v=") == 1) or time.time() > deadline:
+                    break
+                time.sleep(20)
+            if check(n == 1 and html.count("/jh-world-map.js?v=") == 1 and html.count("/jh-world-map-desks.js?v=") == 1 and html.index("/jh-world-map.js?v=") < html.index("/jh-world-map-desks.js?v="),
+                     "%s is served with the map's place once and its two scripts once, the kit first" % d["page"]):
+                ready.append(d)
+
+        sync_playwright = A.ensure_playwright(r.log)
+        with sync_playwright() as p:
+            browser = A.launch(p, r.log)
+            for d in ready:
+                r.section("%s (%s)" % (d["name"], d["page"]))
+                sel = "[data-jwm-desk='%s']" % d["key"]
+                try:
+                    docs = {k: doc(v) for k, v in d["docs"].items()}
+                except Exception as exc:                 # noqa: BLE001
+                    check(False, "its documents could not be read: %s" % str(exc)[:200])
+                    continue
+                E = d["expect"](docs)
+                ctx = browser.new_context(viewport={"width": 1440, "height": 950}, user_agent=UA)
+                page = ctx.new_page()
+                errs = []
+                page.on("pageerror", lambda e, errs=errs: errs.append(str(e)[:200]))
+
+                def info():
+                    return page.evaluate(INFO, sel)
+
+                def shot(name, quality=50):
+                    page.wait_for_timeout(350)
+                    shots["%s-%s" % (d["key"], name)] = page.screenshot(type="jpeg", quality=quality)
+
+                def top(css):
+                    page.evaluate("(c) => { const e = document.querySelector(c); if (e) window.scrollTo(0, e.getBoundingClientRect().top + scrollY - 12); }", css)
+                    page.wait_for_timeout(250)
+
+                page.goto(BASE + d["page"] + "?t=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
+                try:
+                    page.wait_for_selector(sel + "[data-jwm-on='ready'] .jwm-map svg .jwm-land", timeout=45000)
+                except Exception:                        # noqa: BLE001
+                    check(False, "the map did not draw: %s" % page.evaluate("(s) => { const h = document.querySelector(s); return h ? [h.getAttribute('data-jwm-on'), h.innerText.slice(0, 200)] : 'no host'; }", sel))
+                    ctx.close()
+                    continue
+                page.wait_for_timeout(1500)
+                g = info()
+                first = E["layers"][g["layer"]]
+                want = first.get(g["win"] or None, first.get(None))
+                order = page.evaluate("(a) => { const h = document.querySelector(a[0]), b = document.querySelector(a[1]), n = document.querySelector('main h1, h1'); const y = e => e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; return [y(n), y(h), y(b)]; }", [sel, d["before"]])
+                check(g["coloured"] == g["painted"] == want and g["wide"] <= 0 and g["badges"] == 0 and order[0] is not None and order[0] < order[1] < (order[2] if order[2] is not None else 10 ** 9),
+                      "the map is on top: under the page's heading (%s px down) and above the page's own content (%s px); it opens on %s with %d countries coloured (the document has %d); nothing is wider than the window; %d px tall" % (
+                          order[1], order[2], g["title"].split(" · ")[0], g["coloured"], want, g["height"]))
+                for label, fn in E.get("said") or []:
+                    check(bool(fn(page)), label)
+                top(sel)
+                shot("1-on-top")
+                if not REHEARSAL:
+                    ok, text = d["own"](page, docs)
+                    check(ok, "the page's own content is all there under the map: " + text)
+                # every layer, every window
+                seen = []
+                for layer, wins in E["layers"].items():
+                    page.click(sel + " [data-jl='%s']" % layer)
+                    page.wait_for_timeout(220)
+                    for w, n in wins.items():
+                        if w is not None:
+                            page.click(sel + " [data-jw='%s']" % w)
+                            page.wait_for_timeout(200)
+                        g = info()
+                        seen.append((layer, w, g["coloured"], g["painted"], n))
+                bad = [x for x in seen if not (x[2] == x[3] == x[4])]
+                check(not bad and sorted(set(x[0] for x in seen)) == sorted(g["layers"]), "every layer colours exactly the countries the document has a figure for: %s%s" % (
+                    ", ".join("%s%s %d" % (x[0], "/" + x[1] if x[1] else "", x[2]) for x in seen), "; WRONG: %s" % bad if bad else ""))
+                last = list(E["layers"].keys())[-1]
+                top(sel)
+                shot("2-%s" % last)
+                page.click(sel + " [data-jl='%s']" % list(E["layers"].keys())[0])
+                page.wait_for_timeout(250)
+                # a country
+                pt = page.evaluate(INSIDE, E["pick"])
+                if not pt:
+                    check(False, "no point of %s could be clicked" % E["pick"])
+                else:
+                    page.mouse.move(pt[0], pt[1])
+                    page.wait_for_timeout(250)
+                    tip = page.evaluate("() => { const t = document.querySelector('.jwm-tip'); return t && t.style.display !== 'none' ? t.innerText.replace(/\\n/g, ' | ') : ''; }")
+                    page.mouse.click(pt[0], pt[1])
+                    page.wait_for_selector(sel + " .jwm-sheet", timeout=8000)
+                    page.wait_for_timeout(700)
+                    s = page.evaluate(SHEET)
+                    parts = E["sheet"](s)
+                    gone = page.evaluate("() => { const t = document.querySelector('.jwm-tip'); return !t || t.style.display === 'none'; }")
+                    check(bool(tip) and all(ok for _, ok in parts) and gone, "the pointer names the country (%s); a click opens its sheet (%s): %s; %d tiles" % (tip[:150], s["name"], ", ".join(n for n, _ in parts) if all(ok for _, ok in parts) else "MISSING " + str([n for n, ok in parts if not ok]), len(s["tiles"])))
+                    top(sel + " .jwm-sheet")
+                    shot("3-sheet")
+                    if d.get("go") and not REHEARSAL:
+                        page.click(sel + " [data-jwm-go]")
+                        page.wait_for_timeout(900)
+                        v = page.evaluate("(id) => { const e = document.getElementById(id); return e ? e.value : null; }", d["go"])
+                        check(v == E["pick"], "from the sheet, one click sets the page's own country picker to %s and goes down to its rows" % v)
+                    page.click(sel + " [data-jclose]")
+                # boards
+                g = info()
+                if g["boards"]:
+                    more = page.query_selector(sel + " [data-jall]")
+                    if more:
+                        i = more.get_attribute("data-jall")
+                        before = g["boards"][int(i)][1]
+                        more.click()
+                        page.wait_for_timeout(250)
+                        after = info()["boards"][int(i)][1]
+                        check(after > before, "the boards: %s; \"Show all\" opens a whole list (%d rows, %d before)" % ([b[0].replace("\n", " ") for b in g["boards"]], after, before))
+                    else:
+                        say("the boards: %s (none longer than its first rows)" % [b[0] for b in g["boards"]])
+                # the table
+                page.click(sel + " [data-jfold]")
+                page.wait_for_timeout(300)
+                key, fn = E["sort"]
+                t0 = page.evaluate(TABLE)
+                page.click(sel + " .jwm-table th[data-jsort='%s']" % key)
+                page.wait_for_timeout(200)
+                t1 = page.evaluate(TABLE)
+                page.click(sel + " .jwm-table th[data-jsort='%s']" % key)
+                page.wait_for_timeout(200)
+                t2 = page.evaluate(TABLE)
+                isos = [x[0] for x in t1["first"]]
+                vals = sorted([(fn(k), k) for k in E.get("isos") or docs_isos(docs, d)], key=lambda kv: kv[0] if isnum(kv[0]) else float("-inf"))
+                real = [kv for kv in vals if isnum(kv[0])]
+                check(t0["rows"] == E["countries"] and real and t1["first"][0][0] == real[-1][1] and t2["first"][0][0] == real[0][1],
+                      "the table of every country: %d rows, %d columns; sorted on \"%s\" one way it starts with %s, the other way with %s (the document's largest and smallest)" % (
+                          t0["rows"], len(t0["head"]), dict((h[0], h[1]) for h in t0["head"]).get(key, key).strip(), t1["first"][0][1], t2["first"][0][1]))
+                top(sel + " .jwm-boards")
+                shot("4-boards-and-table")
+                # hide, remembered, show
+                page.click(sel + " [data-jhide]")
+                page.wait_for_timeout(300)
+                h1 = info()
+                page.reload(wait_until="domcontentloaded")
+                page.wait_for_selector(sel + "[data-jwm-on='ready']", timeout=45000)
+                page.wait_for_timeout(900)
+                h2 = info()
+                page.click(sel + " [data-jhide]")
+                page.wait_for_timeout(600)
+                h3 = info()
+                check(h1["hidden"] and h1["height"] < 90 and h2["hidden"] and h2["height"] < 90 and not h3["hidden"] and h3["height"] > 400 and h3["coloured"] == want,
+                      "\"Hide the map\" folds it to one line (%d px), it is still folded after a reload, and \"Show the map\" brings it back (%d px, %d countries)" % (h1["height"], h3["height"], h3["coloured"]))
+                check(not errs, "no script error on the page: %s" % errs[:3])
+                ctx.close()
+                # a phone
+                ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA)
+                page = ctx.new_page()
+                page.goto(BASE + d["page"] + "?t=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
+                page.wait_for_selector(sel + "[data-jwm-on='ready'] .jwm-map svg .jwm-land", timeout=45000)
+                page.wait_for_timeout(1200)
+                g = info()
+                check(g["wide"] <= 0 and g["coloured"] == want and g["mapBox"][0] <= 390, "on a phone: %d countries coloured, the map is %d px wide, nothing is wider than the screen (%d)" % (g["coloured"], g["mapBox"][0], g["wide"]))
+                top(sel)
+                shot("5-phone", 45)
+                ctx.close()
+            browser.close()
+
+        for name, raw in shots.items():
+            b64 = base64.b64encode(raw).decode()
+            r.lines.append("<!-- SHOT %s %d bytes" % (name, len(raw)))
+            for i in range(0, len(b64), 3000):
+                r.lines.append(b64[i:i + 3000])
+            r.lines.append("SHOT-END -->")
+        r.kv(failed_checks=len(fails), desks=",".join(d["key"] for d in ready), screenshots=len(shots))
+        print("EXIT: %d failed" % len(fails))
+        if fails:
+            r.fail("%d checks failed" % len(fails))
+            raise SystemExit(1)
+        r.ok("the world map is live on %d desks" % len(ready))
+
+
+def docs_isos(docs, d):
+    if "cyc" in docs:
+        return sorted(docs["cyc"]["by_country"])
+    return []
+
+
+if __name__ == "__main__":
+    main()

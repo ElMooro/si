@@ -1,0 +1,115 @@
+/* The shared world map (jh-world-map.js) and what each desk puts on it (jh-world-map-desks.js).
+   Khalid, 2026-11-29: "add it to all these". Fixtures are the engines' own documents, cut by read-only ops 7052 / 7053. */
+const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), zlib = require('node:zlib');
+const ROOT = path.join(__dirname, '..');
+const M = require('../jh-world-map.js'), D = require('../jh-world-map-desks.js');
+const WORLD = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/cds-world.json'), 'utf8'));
+const load = (name) => JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(__dirname, 'fixtures', name))).toString('utf8'));
+const KIT = fs.readFileSync(path.join(ROOT, 'jh-world-map.js'), 'utf8'), DESKS = fs.readFileSync(path.join(ROOT, 'jh-world-map-desks.js'), 'utf8');
+const S = (o) => Object.assign({ view: 'world', palette: 'rg' }, o);
+const coloured = (svg) => (svg.match(/<(path|circle)[^>]*class='jwm-land has[^']*'[^>]*fill='#/g) || []).length;
+
+test('the kit knows every country the outlines draw, by code, by two letters and by the names sources use', () => {
+  for (const iso of Object.keys(WORLD.paths)) assert.ok(M.COUNTRIES[iso], iso + ' has a name');
+  const two = Object.values(M.COUNTRIES).map((c) => c[1]);
+  assert.equal(new Set(two).size, two.length, 'no two-letter code twice');
+  assert.ok(Object.keys(M.COUNTRIES).length >= 220);
+  for (const iso of Object.keys(M.DOTS)) assert.ok(M.COUNTRIES[iso] && !WORLD.paths[iso] || WORLD.paths[iso], iso);
+  const want = { JP: 'JPN', jpn: 'JPN', 'China, Mainland': 'CHN', 'Korea, South': 'KOR', 'N.Korea': 'PRK', 'S.Korea': 'KOR', UK: 'GBR', US: 'USA', Saudi: 'SAU', 'Taiwan Province of China': 'TWN',
+    "Côte d'Ivoire": 'CIV', 'The Netherlands': 'NLD', 'Curaçao': 'CUW', 'Macao SAR': 'MAC', 'China (proxy)': 'CHN', 'Russian Federation': 'RUS', 'Türkiye': 'TUR', KY: 'CYM', 'Cayman Islands': 'CYM', 'United Kingdom': 'GBR' };
+  for (const [k, v] of Object.entries(want)) assert.equal(M.iso3Of(k), v, k);
+  for (const not of ['Total Europe', 'Euro Area', 'All Countries', '5J', '', null, 'Other Asia', 'Grand Total']) assert.equal(M.iso3Of(not), null, String(not));
+  assert.match(KIT, /jh-reskin-skip/);
+  assert.match(DESKS, /jh-reskin-skip/);
+});
+
+test('a layer colours what has a figure, hatches what is named without one, and leaves the rest alone', () => {
+  const model = { key: 't', title: 'T', blank: (iso) => (iso === 'IRN' ? 'no print since 2024' : ''),
+    layers: [{ key: 'a', label: 'A', kind: 'div', span: 10, value: (iso) => ({ USA: { v: 5, text: '+5' }, BRA: { v: -12, text: '-12' }, CYM: { v: 3, text: '+3' }, DEU: { v: 0, text: '0' } }[iso] || null) },
+             { key: 'c', label: 'C', kind: 'cat', cats: [{ k: 'UP', label: 'Up', t: 1 }, { k: 'FLAT', label: 'Flat', t: 0, flat: true }], value: (iso) => (iso === 'JPN' ? { cat: 'UP' } : iso === 'FRA' ? { cat: 'FLAT' } : iso === 'ITA' ? { cat: 'NOPE' } : null) }] };
+  const P = M.paint(model, S({ layer: 'a' }), WORLD);
+  assert.equal(P.coloured, 4);
+  assert.equal(P.hatched, 1);
+  assert.equal(coloured(P.svg), 4);
+  assert.match(P.svg, /data-iso='IRN' class='jwm-land has' fill='url\(#jwm-hatch-t\)'/);
+  assert.match(P.svg, /<circle[^>]*data-iso='CYM'/, 'a place the outlines cannot show is a dot when it has a figure');
+  assert.ok(!/<circle[^>]*data-iso='BMU'/.test(P.svg), 'and is not drawn when it has none');
+  assert.deepEqual(P.legend.map((l) => l.t), [-1, -0.5, 0, 0.5, 1]);
+  assert.equal(M.read(model.layers[0], { v: -12 }, null).t, -1, 'a figure past the span is the full colour, never more');
+  assert.equal(M.fill({ t: 1, kind: 'div' }, 'rg'), M.PALETTES.rg.pos);
+  assert.equal(M.fill({ t: -1, kind: 'div' }, 'cb'), M.PALETTES.cb.neg);
+  assert.equal(M.fill({ t: null }, 'rg'), M.PALETTES.rg.none);
+  const C = M.paint(model, S({ layer: 'c' }), WORLD);
+  assert.equal(C.coloured, 2, 'a category the layer does not know is not coloured');
+  assert.equal(M.fill(M.read(model.layers[1], { cat: 'FLAT' }, null), 'rg'), M.PALETTES.rg.steady);
+  const E = M.paint(model, S({ layer: 'a', view: 'europe' }), WORLD);
+  assert.match(E.svg, /viewBox='450 27 144 110'/);
+});
+
+test('the table of every country sorts both ways on any column, with what has no figure last either way', () => {
+  const rows = [{ iso: 'A', name: 'Alpha', region: 'x', cells: { v: 3 } }, { iso: 'B', name: 'Beta', region: 'x', cells: { v: null } }, { iso: 'C', name: 'Gamma', region: 'y', cells: { v: -7 } }, { iso: 'D', name: 'Delta', region: 'y', cells: { v: 11 } }];
+  assert.deepEqual(M.sortRows(rows, 'v', 'desc').map((r) => r.iso), ['D', 'A', 'C', 'B']);
+  assert.deepEqual(M.sortRows(rows, 'v', 'asc').map((r) => r.iso), ['C', 'A', 'D', 'B']);
+  assert.deepEqual(M.sortRows(rows, 'name', 'asc').map((r) => r.iso), ['A', 'B', 'D', 'C']);
+  assert.equal(M.fmtUsd(1.234e12), '$1.23 tn');
+  assert.equal(M.fmtUsd(-3.4e9, true), '−$3.4 bn');
+  assert.equal(M.fmtPct(2.345), '+2.3%');
+  assert.equal(M.monthOf('2026-09-01'), 'Sep 2026');
+  assert.match(KIT, /data-jh-chrome/, "the page's own sections keep their numbers");
+});
+
+/* ------------------------------------------------------------------------------------------------ 1. cycle and recession */
+test('the cycle desks: the model\'s 34 economies by its own labels, and the recession engine\'s abstention is kept', () => {
+  const F = load('world-map-cycle.json.gz'), model = D.DESKS.cycle.model(F.cycle, F.recession, F.oecd), by = F.cycle.by_country;
+  assert.equal(model.countries().length, 34);
+  assert.deepEqual(model.layers.map((l) => l.key), ['phase', 'level', 'change', 'pillar', 'oecd', 'agree', 'legacy']);
+  const P = M.paint(model, S({ layer: 'phase' }), WORLD);
+  assert.equal(P.coloured, 34);
+  const counts = {};
+  for (const iso of model.countries()) counts[by[iso].phase] = (counts[by[iso].phase] || 0) + 1;
+  for (const p of D.PHASES) assert.match(model.status({}), new RegExp('<b>' + (counts[p.k] || 0) + '</b> ' + p.label.toLowerCase()));
+  assert.equal(model.boards({}).reduce((n, b) => n + b.rows.length, 0), 34, 'the four boards hold every economy once');
+  assert.match(model.layers[0].note, /not an official determination/);
+  // every figure is the document's own
+  const phase = model.layers[0].value('USA', {}), lvl = model.layers[1].value('USA', {}), chg = model.layers[2];
+  assert.equal(phase.cat, by.USA.phase);
+  assert.equal(lvl.v, by.USA.cli_level - 100);
+  assert.equal(chg.value('USA', { win: '6M' }).v, by.USA.six_month_change);
+  assert.equal(chg.value('USA', { win: '1M' }).v, by.USA.mom_change);
+  assert.equal(chg.value('USA', { win: '1Y' }).v, by.USA.yoy_change);
+  for (const [p] of D.PILLARS) assert.equal(model.layers[3].value('USA', { win: p }).v, by.USA.composite.pillars[p].z);
+  assert.equal(M.paint(model, S({ layer: 'oecd' }), WORLD).coloured, Object.entries(F.oecd.by_country).filter(([iso, r]) => M.COUNTRIES[iso] && !r.aggregate && typeof r.cli === 'number').length);
+  assert.equal(M.paint(model, S({ layer: 'oecd' }), WORLD).coloured, 17, 'the OECD groups (G7, G20, the four large European economies) are not countries and are not drawn');
+  // the recession engine abstains: its qualified rows carry no probability, and the map reads none from them
+  assert.ok(F.recession.countries.every((r) => r.recession_prob_pct === null));
+  assert.equal(F.recession.decision.verb, 'WAIT');
+  const legacy = model.layers.find((l) => l.key === 'legacy');
+  assert.match(legacy.title, /not a probability/);
+  assert.match(legacy.note, /publishes no qualified recession probability/);
+  assert.equal(legacy.value('USA', {}).v, F.recession.unqualified_legacy_calculation.countries.find((r) => r.iso3 === 'USA').recession_prob_pct);
+  const noLegacy = JSON.parse(JSON.stringify(F.recession));
+  delete noLegacy.unqualified_legacy_calculation;
+  assert.ok(!D.DESKS.cycle.model(F.cycle, noLegacy, F.oecd).layers.some((l) => l.key === 'legacy'), 'no legacy numbers, no legacy layer');
+  assert.deepEqual(D.DESKS.cycle.model(F.cycle, null, null).layers.map((l) => l.key), ['phase', 'level', 'change', 'pillar', 'oecd'], 'the map still draws from the cycle document alone');
+  assert.equal(D.DESKS.cycle.model(null, F.recession, F.oecd), null);
+  // a sheet and a table
+  const sheet = model.sheet('USA', {});
+  assert.match(sheet, /Model classification/);
+  assert.match(sheet, /data-jwm-go='USA'/);
+  assert.match(sheet, /diagnostic output, not a probability/);
+  const T = M.tableRows(model, S({ layer: 'phase' }));
+  assert.equal(T.rows.length, 34);
+  assert.ok(T.cols.length >= 15);
+  assert.equal(M.csvOf(model, S({ layer: 'phase' })).split('\n').length, 35);
+});
+
+test('the two cycle pages carry the map after their research note, and nothing of theirs is changed', () => {
+  for (const [file, desk, script] of [['global-cycle.html', 'cycle', 'jh-business-cycle-review.js'], ['global-recession.html', 'recession', 'jh-recession-review.js']]) {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const note = html.indexOf('<section class="note"'), host = html.indexOf('<section data-jwm-desk="' + desk + '" data-jh-chrome="1"'), stats = html.indexOf('<div class="stats">');
+    assert.ok(note > 0 && host > note && stats > host, file + ': note, then the map, then the page');
+    assert.ok(html.indexOf('/jh-world-map.js?v=') < html.indexOf('/jh-world-map-desks.js?v='), 'the kit loads before the desks');
+    assert.ok(html.includes(script) && html.includes('WAIT') && !html.includes('innerHTML'));
+    assert.ok(D.DESKS[desk] && D.DESKS[desk].docs.includes('data/global-business-cycle.json'));
+  }
+});
