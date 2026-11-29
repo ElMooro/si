@@ -634,8 +634,8 @@ def main():
                 say("the desk inside the chart was not read: %s %s" % (type(exc).__name__, str(exc)[:200]))
             check("dollar-indexes.html" in (src2 or "") and fv.get("first") == "dw-view" and not fv.get("hidden", True) and fv.get("coloured") == c["countries_with_a_quote"] and fv.get("scroll", [1])[0] == 0,
                   "the click opens the Dollar desk inside the chart on the map: %s, %s countries coloured" % (src2, fv.get("coloured")))
-            check(fv.get("cards") == CARDS and fv.get("families") == FAMILIES and (fv.get("deskTop") or 0) > (fv.get("mapBottom") or 1e9) and [x[0] for x in fv.get("layers") or []] == ["usd", "gold", "idx", "short"],
-                  "with his %s series in %s families under it, and the four layers on the map" % (fv.get("cards"), fv.get("families")))
+            check(fv.get("cards") == CARDS and fv.get("families") == FAMILIES and (fv.get("deskTop") or 0) > (fv.get("mapBottom") or 1e9) and [x[0] for x in fv.get("layers") or []] == ["usd", "gold", "idx", "short", "cot"],
+                  "with his %s series in %s families under it, and the five layers on the map" % (fv.get("cards"), fv.get("families")))
             shots["9-in-the-chart"] = page.screenshot(type="jpeg", quality=50)
             ctx.close()
             browser.close()
