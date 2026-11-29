@@ -64,6 +64,14 @@ by hand at first light (disclosed to Khalid).
   always asks for the current copy; the tag in the repo's file is only a placeholder.
 - `ops_7063_data_page_width_probe.py`: data.html was already wider than the window (the site's right-hand side panel,
   `aside.jhr-panel` of jh-right-rail.js: 177 px at 1440, 521 px on a phone), with or without the map. Not changed.
+- Final runs, 2026-11-29 UTC: ops 7054 on all eleven desks at 23:23 (162 checks, 0 failed, every page serving the
+  repo's kit to the byte); ops 7042 at 22:59 (63 checks, 0 failed; Positioning: 11 currency futures, 40 countries);
+  ops 7064 at 23:00 (each engine holds the repo's code, schedule enabled, retry 0, no error in its log; own runs due
+  23:41, 04:40 and 13:10).
+- Found by looking at the live screenshot of data.html, and fixed: two Pacific figures were cut by the right edge of
+  the frame and a few figures touched. The kit now measures a figure at the width a bold fixed-width figure takes,
+  keeps air around it and moves a figure at the edge inside the frame; ops 7054 measures both in the browser on every
+  desk, at desktop width and on a phone.
 
 ## Found and not changed (his to decide)
 
