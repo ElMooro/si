@@ -46,7 +46,8 @@ INFO = """(sel) => { const h = document.querySelector(sel); if (!h) return null;
   return { on: h.getAttribute('data-jwm-on'), layer: m && m.getAttribute('data-maplayer'), win: m && m.getAttribute('data-mapwin'), coloured: m && +m.getAttribute('data-coloured'), hatched: m && +m.getAttribute('data-hatched'),
     dots: m && +m.getAttribute('data-dots'), painted: lands.filter(e => { const f = (e.getAttribute('fill') || '').toLowerCase(); return f !== none && !/hatch/.test(f); }).length,
     title: (h.querySelector('.jwm-title') || {}).innerText || '', status: (h.querySelector('.jwm-status') || {}).innerText || '', top: Math.round(r.top + scrollY), height: Math.round(r.height), width: Math.round(r.width),
-    wide: document.documentElement.scrollWidth - W, hidden: h.classList.contains('is-hidden'), layers: [...h.querySelectorAll('[data-jl]')].map(b => b.getAttribute('data-jl')),
+    wide: document.documentElement.scrollWidth - W, mapWide: [...h.querySelectorAll('*')].filter(e => { const q = e.getBoundingClientRect(); if (!(q.width > 0 && q.right > W + 1)) return false;
+      for (let p = e.parentElement; p && p !== h.parentElement; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'hidden' || o === 'scroll') return false; } return true; }).length, hidden: h.classList.contains('is-hidden'), layers: [...h.querySelectorAll('[data-jl]')].map(b => b.getAttribute('data-jl')),
     wins: [...h.querySelectorAll('[data-jw]')].map(b => b.getAttribute('data-jw')), boards: [...h.querySelectorAll('.jwm-board')].map(b => [b.querySelector('h4').innerText, b.querySelectorAll('li').length]),
     badges: h.querySelectorAll('.jh-secbadge').length, mapBox: m ? [Math.round(m.getBoundingClientRect().width), Math.round(m.getBoundingClientRect().height)] : null }; }"""
 INSIDE = """(iso) => { const e = document.querySelector(".jwm-map [data-iso='" + iso + "']"); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect();
@@ -90,6 +91,15 @@ def isnum(v):
 def pair(n):
     """What a layer should show: a count of countries, or (countries, dots) for a layer that draws dots."""
     return n if isinstance(n, tuple) else (n, None)
+
+
+def width_word(g):
+    """Whether anything is wider than the window, and whose it is: the map's, or the page's own (ops 7063 told the two apart on data.html)."""
+    if g["wide"] <= 0:
+        return "nothing is wider than the window"
+    if g["mapWide"] == 0:
+        return "no part of the map reaches past the edge (the page itself is %d px wider than the window from its own side panel, the same with the map taken out)" % g["wide"]
+    return "%d parts of the MAP reach past the edge of the window (%d px)" % (g["mapWide"], g["wide"])
 
 
 def cycle_expect(d, iso3=None):
@@ -406,6 +416,72 @@ def world_extra(page, sel, check, rehearsal, docs=None, shot=None, top=None, fir
     page.wait_for_timeout(400)
 
 
+def bis_expect(d, iso3=None):
+    doc = d["bis"]
+    codes = [r["code"] for r in doc["by_counterparty"]]
+    by = {iso: r for iso, r in zip(iso3(codes), doc["by_counterparty"]) if iso and isnum(r.get("latest_bn"))}
+    jp, tot = by["JPN"], doc["total"]
+    return {"layers": {"yoy": {None: sum(1 for r in by.values() if isnum(r.get("yoy_pct")))}, "qoq": {None: sum(1 for r in by.values() if isnum(r.get("qoq_pct")))}, "size": {None: len(by)}},
+            "countries": len(by), "isos": sorted(by), "pick": "JPN", "sort": ("bn", lambda iso: by[iso]["latest_bn"]),
+            "sheet": lambda s: [("its claims, the change on a year and on the quarter", len(s["tiles"]) == 3), ("its period (%s)" % jp["period"], jp["period"] in s["text"])],
+            "said": [("the document is the BIS cross-border engine's: %s, %d counterparties, all countries %s bn (%+.1f%% on a year)" % (jp["period"], len(by), tot.get("latest_bn"), tot.get("yoy_pct")),
+                      lambda page: len(by) >= 10 and page.evaluate("() => /on all countries/.test(document.querySelector('[data-jwm-desk] .jwm-status').innerText)"))]}
+
+
+def bis_page(page, d):
+    done = waited(page, "() => document.querySelectorAll('#tbl tbody tr').length > 5")
+    g = page.evaluate("() => ({ rows: document.querySelectorAll('#tbl tbody tr').length, hero: document.querySelectorAll('#hero .card').length, foot: (document.getElementById('foot') || {}).innerText || '' })")
+    return (done and g["rows"] >= 10 and g["hero"] >= 2, "its %d hero cards and its counterparty board of %d rows are there (\"%s\")" % (g["hero"], g["rows"], g["foot"][:70].replace("\n", " ")))
+
+
+def eurodollar_page(page, d):
+    done = waited(page, "() => { const e = document.getElementById('hero'); return e && !/^Loading/.test(e.textContent.trim()); }")
+    g = page.evaluate("() => ({ hero: (document.getElementById('hero') || {}).innerText || '', panels: document.querySelectorAll('section.panel').length, board: (document.getElementById('board') || { children: [] }).children.length })")
+    return (done and g["panels"] >= 4, "its funding evidence is there under the map: %d panels, the comparisons board has %d parts; it says \"%s\"" % (g["panels"], g["board"], g["hero"][:80].replace("\n", " ")))
+
+
+MACRO_KEYS = (("unemployment", "value"), ("pmi", "value"), ("ip_yoy", "value"), ("equity_3m", "return_pct"), ("currency_3m", "change_pct"))
+
+
+def macro_expect(d, iso3=None):
+    doc = d["macro"]
+    by = {iso: c for iso, c in zip(iso3([c["code"] for c in doc["countries"]]), doc["countries"]) if iso}
+    layers = {"composite": {None: sum(1 for c in by.values() if isnum(c.get("composite_score")))}, "regime": {None: sum(1 for c in by.values() if c.get("regime") in ("HOT", "MIXED", "COLD"))}}
+    for k, f in MACRO_KEYS:
+        layers[k] = {None: sum(1 for c in by.values() if isinstance(c.get(k), dict) and isnum(c[k].get(f)) and isnum(c[k].get("score_0_100")))}
+    de = by["DEU"]
+    return {"layers": layers, "countries": len(by), "isos": sorted(by), "pick": "DEU", "sort": ("c", lambda iso: by[iso]["composite_score"]),
+            "sheet": lambda s: [("its composite and regime (%s)" % de["regime"], de["regime"] in s["text"]), ("one tile for each component the engine has for it (%d)" % de["n_components"], len(s["tiles"]) == 1 + sum(1 for k, _ in MACRO_KEYS if de.get(k)))],
+            "said": [("the document is the global macro engine's: %d countries, %s, average composite %s" % (len(by), doc.get("global_regime"), doc.get("global_avg_composite")),
+                      lambda page: len(by) >= 10 and page.evaluate("(w) => document.querySelector('[data-jwm-desk] .jwm-status').innerText.includes(w)", str(doc.get("global_regime"))))]}
+
+
+def macro_page(page, d):
+    done = waited(page, "() => { const e = document.getElementById('globalScore'); return e && e.textContent.trim() !== '\u2014' && document.querySelectorAll('table tbody tr').length > 5; }")
+    g = page.evaluate("() => ({ score: (document.getElementById('globalScore') || {}).textContent, rows: [...document.querySelectorAll('table tbody tr')].filter(r => !r.closest('[data-jwm-desk]')).length, regime: (document.getElementById('globalRegime') || {}).textContent })")
+    return (done and g["rows"] >= 10, "its banner (%s, %s) and its heat table of %d countries are there" % (g["regime"], g["score"], g["rows"]))
+
+
+def geo_expect(d, iso3=None):
+    rows = d["geo"]["rankings"]
+    by = {iso: r for iso, r in zip(iso3([r["country"] for r in rows]), rows) if iso}
+    cn = by["CHN"]
+    return {"layers": {"groups": {"24": sum(1 for r in by.values() if isnum(r.get("mentions_24h"))), "48": sum(1 for r in by.values() if isnum(r.get("mentions_48h")))},
+                       "terms": {None: sum(1 for r in by.values() if isnum(r.get("crisis_hits")))}, "share": {None: sum(1 for r in by.values() if isnum(r.get("crisis_share")))}},
+            "countries": len(by), "isos": sorted(by), "pick": "CHN", "go_value": "China", "sort": ("c1", lambda iso: by[iso]["mentions_24h"]),
+            "sheet": lambda s: [("the page's own five columns for it", len(s["tiles"]) == 5), ("its 24-hour count as the page prints it (%s)" % format(cn["mentions_24h"], ","), format(cn["mentions_24h"], ",") in s["text"])],
+            "said": [("the map reads the page's own table, whole: %d of %d countries, every name known to the map" % (len(by), len(rows)),
+                      lambda page: len(by) == len(rows) and page.evaluate("() => document.querySelectorAll('#geo-countries tbody tr').length") == len(rows)),
+                     ("it says what the counts are not: no stress ranking, no forecast; and draws no ranking board", lambda page: page.evaluate(
+                         "() => { const h = document.querySelector('[data-jwm-desk]'); return /no stress ranking, no forecast/.test(h.querySelector('.jwm-status').innerText) && /never a measure of risk/.test(h.querySelector('.jwm-note').innerText) && h.querySelectorAll('.jwm-board').length === 0; }"))]}
+
+
+def geo_page(page, d):
+    g = page.evaluate("() => ({ cov: (document.getElementById('geo-coverage') || {}).textContent, rows: document.querySelectorAll('#geo-countries tbody tr').length, mode: (document.getElementById('geo-mode') || {}).textContent, "
+                      "status: (document.getElementById('geo-status') || {}).textContent })")
+    return (g["rows"] >= 20 and "Unavailable" not in str(g["cov"]), "its research record is all there: coverage \"%s\", %d country rows, \"%s\"" % (str(g["cov"])[:60], g["rows"], str(g["mode"])[:60]))
+
+
 DESKS = [
     {"key": "cycle", "page": "/global-cycle.html", "name": "Global business cycle", "docs": {"cyc": "data/global-business-cycle.json", "rec": "data/global-recession.json", "cli": "data/oecd-cli.json"},
      "expect": cycle_expect, "own": cycle_page, "before": ".stats", "go": "component-country"},
@@ -421,6 +497,11 @@ DESKS = [
     {"key": "worlddata", "page": "/data.html", "name": "World Bank and IMF data", "docs": {"idx": "data/world-data/index.json", "doc": "data/world-data/imf/PCPIPCH.json", "res": "data/world-data/wb/FI.RES.TOTL.CD.json",
                                                                                          "ca": "data/world-data/wb/BN.CAB.XOKA.GD.ZS.json"},
      "expect": world_expect, "own": data_page, "before": "#g", "extra": world_extra},
+    {"key": "georisk", "page": "/geo-risk.html", "name": "Geopolitical news research", "docs": {"geo": "data/geopolitical-risk.json"}, "expect": geo_expect, "own": geo_page, "before": ".geo-controls", "go": "geo-country",
+     "ready_s": 150},
+    {"key": "bis", "page": "/bis-crossborder.html", "name": "BIS cross-border claims", "docs": {"bis": "data/bis-crossborder.json"}, "expect": bis_expect, "own": bis_page, "before": "#hero"},
+    {"key": "eurodollar", "page": "/eurodollar.html", "name": "Eurodollar funding research", "docs": {"bis": "data/bis-crossborder.json"}, "expect": bis_expect, "own": eurodollar_page, "before": "section.panel", "head": "#hero"},
+    {"key": "macro", "page": "/global-macro.html", "name": "Global macro heatmap", "docs": {"macro": "data/global-macro.json"}, "expect": macro_expect, "own": macro_page, "before": "#globalBanner"},
 ]
 
 
@@ -498,7 +579,7 @@ def main():
 
                 page.goto(BASE + d["page"] + "?t=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
                 try:
-                    page.wait_for_selector(sel + "[data-jwm-on='ready'] .jwm-map svg .jwm-land", timeout=45000)
+                    page.wait_for_selector(sel + "[data-jwm-on='ready'] .jwm-map svg .jwm-land", timeout=d.get("ready_s", 45) * 1000)
                 except Exception:                        # noqa: BLE001
                     check(False, "the map did not draw: %s" % page.evaluate("(s) => { const h = document.querySelector(s); return h ? [h.getAttribute('data-jwm-on'), h.innerText.slice(0, 200)] : 'no host'; }", sel))
                     ctx.close()
@@ -508,12 +589,12 @@ def main():
                 g = info()
                 first = E["layers"][g["layer"]]
                 want, want_dots = pair(first.get(g["win"] or None, first.get(None)))
-                order = page.evaluate("(a) => { const h = document.querySelector(a[0]), b = document.querySelector(a[1]), n = document.querySelector('main h1, h1'); const y = e => e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; return [y(n), y(h), y(b)]; }", [sel, d["before"]])
+                order = page.evaluate("(a) => { const h = document.querySelector(a[0]), b = document.querySelector(a[1]), n = document.querySelector(a[2]); const y = e => e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; return [y(n), y(h), y(b)]; }", [sel, d["before"], d.get("head", "main h1, h1")])
                 heading_ok = d.get("first") or (order[0] is not None and order[0] < order[1])
-                check(g["coloured"] == g["painted"] == want and (want_dots is None or g["dots"] == want_dots) and g["wide"] <= 0 and g["badges"] == 0 and heading_ok and order[2] is not None and order[1] < order[2],
-                      "the map is on top: %s (%s px down) and above the page's own content (%s px); it opens on %s with %s; nothing is wider than the window; %d px tall" % (
+                check(g["coloured"] == g["painted"] == want and (want_dots is None or g["dots"] == want_dots) and (g["wide"] <= 0 or g["mapWide"] == 0) and g["badges"] == 0 and heading_ok and order[2] is not None and order[1] < order[2],
+                      "the map is on top: %s (%s px down) and above the page's own content (%s px); it opens on %s with %s; %s; %d px tall" % (
                           "the first thing on the page" if d.get("first") else "under the page's heading", order[1], order[2], g["title"].split(" · ")[0],
-                          "%d countries coloured (the document has %d)" % (g["coloured"], want) if want_dots is None else "%d dots (the document has %d)" % (g["dots"], want_dots), g["height"]))
+                          "%d countries coloured (the document has %d)" % (g["coloured"], want) if want_dots is None else "%d dots (the document has %d)" % (g["dots"], want_dots), width_word(g), g["height"]))
                 for label, fn in E.get("said") or []:
                     check(bool(fn(page)), label)
                 top(sel)
@@ -576,7 +657,7 @@ def main():
                         page.click(sel + " [data-jwm-go]")
                         page.wait_for_timeout(900)
                         v = page.evaluate("(id) => { const e = document.getElementById(id); return e ? e.value : null; }", d["go"])
-                        check(v == E["pick"], "from the sheet, one click sets the page's own country picker to %s and goes down to its rows" % v)
+                        check(v == E.get("go_value", E["pick"]), "from the sheet, one click sets the page's own country picker to %s and goes down to its rows" % v)
                     top(sel + " .jwm-sheet")
                     page.click(sel + " [data-jclose]")
                 # boards
@@ -617,7 +698,7 @@ def main():
                 page.wait_for_timeout(300)
                 h1 = info()
                 page.reload(wait_until="domcontentloaded")
-                page.wait_for_selector(sel + "[data-jwm-on='ready']", timeout=45000)
+                page.wait_for_selector(sel + "[data-jwm-on='ready']", timeout=d.get("ready_s", 45) * 1000)
                 page.wait_for_timeout(900)
                 h2 = info()
                 page.click(sel + " [data-jhide]")
@@ -631,11 +712,11 @@ def main():
                 ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA)
                 page = ctx.new_page()
                 page.goto(BASE + d["page"] + "?t=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
-                page.wait_for_selector(sel + "[data-jwm-on='ready'] .jwm-map svg .jwm-land", timeout=45000)
+                page.wait_for_selector(sel + "[data-jwm-on='ready'] .jwm-map svg .jwm-land", timeout=d.get("ready_s", 45) * 1000)
                 page.wait_for_timeout(1200)
                 g = info()
-                check(g["wide"] <= 0 and g["coloured"] == want and (want_dots is None or g["dots"] == want_dots) and g["mapBox"][0] <= 390,
-                      "on a phone: %s, the map is %d px wide, nothing is wider than the screen (%d)" % ("%d countries coloured" % g["coloured"] if want_dots is None else "%d dots" % g["dots"], g["mapBox"][0], g["wide"]))
+                check((g["wide"] <= 0 or g["mapWide"] == 0) and g["coloured"] == want and (want_dots is None or g["dots"] == want_dots) and g["mapBox"][0] <= 390,
+                      "on a phone: %s, the map is %d px wide; %s" % ("%d countries coloured" % g["coloured"] if want_dots is None else "%d dots" % g["dots"], g["mapBox"][0], width_word(g)))
                 top(sel)
                 shot("5-phone", 45)
                 ctx.close()

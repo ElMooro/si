@@ -375,3 +375,78 @@ test('the World Bank and IMF desk: any indicator on the map, in the provider\'s 
   assert.deepEqual(D.DESKS.worlddata.docs, ['data/world-data/index.json']);
   assert.equal(typeof D.DESKS.worlddata.start, 'function');
 });
+
+test('the three smaller desks: BIS claims, global macro, and the geo page\'s own table, each in its engine\'s own figures and words', () => {
+  const F = load('world-map-small.json.gz');
+  // BIS: claims on each counterparty; the total is said, never coloured
+  const bis = D.bisModel(F.bis, {}), rows = F.bis.by_counterparty.filter((r) => M.iso3Of(r.code));
+  assert.equal(rows.length, 18);
+  assert.equal(M.iso3Of('5J'), null, 'the BIS code for all countries is not a country');
+  assert.deepEqual(bis.layers.map((l) => l.key), ['yoy', 'qoq', 'size']);
+  for (const l of ['yoy', 'qoq', 'size']) assert.equal(M.paint(bis, S({ layer: l }), WORLD).coloured, 18, l);
+  const jp = F.bis.by_counterparty.find((r) => r.code === 'JP');
+  assert.equal(bis.layers[0].value('JPN', {}).v, jp.yoy_pct);
+  assert.equal(bis.layers[2].value('JPN', {}).v, jp.latest_bn * 1e9);
+  assert.equal(bis.layers[2].value('JPN', {}).text, M.fmtUsd(jp.latest_bn * 1e9));
+  assert.match(bis.status({}), /on all countries <b>\$121\.5 tn<\/b>, \+3\.8% on a year/);
+  assert.ok(bis.layers[0].note.includes(F.bis.source) && bis.layers[0].note.includes('252'));
+  const grow = bis.boards({})[0].rows, top = rows.slice().sort((a, b) => b.yoy_pct - a.yoy_pct)[0];
+  assert.equal(grow[0].iso, M.iso3Of(top.code));
+  assert.ok(bis.sheet('CYM', {}).includes('Cayman Islands') && bis.sheet('CYM', {}).includes('% of the claims on all countries'));
+  assert.equal(D.DESKS.eurodollar.model(F.bis).key, 'eurodollar');
+  assert.equal(D.bisModel({ by_counterparty: [] }, {}), null);
+  // global macro: the composite around 50, the regime as the engine names it, each component coloured by the engine's own score
+  const mac = D.macroModel(F.macro), C = F.macro.countries;
+  assert.deepEqual(mac.layers.map((l) => l.key), ['composite', 'regime', 'unemployment', 'pmi', 'ip_yoy', 'equity_3m', 'currency_3m']);
+  assert.equal(M.paint(mac, S({ layer: 'composite' }), WORLD).coloured, C.length);
+  for (const k of ['unemployment', 'pmi', 'ip_yoy', 'equity_3m', 'currency_3m']) {
+    const P = M.paint(mac, S({ layer: k }), WORLD), have = C.filter((c) => c[k]).length;
+    assert.equal(P.coloured, have, k);
+    assert.equal(P.hatched, C.length - have, k + ': a country without that component is hatched, never coloured');
+  }
+  const de = C.find((c) => c.code === 'DE'), mx = C.find((c) => c.code === 'MX');
+  assert.equal(mac.layers[0].value('DEU', {}).v, de.composite_score - 50);
+  assert.equal(mac.layers[1].value('MEX', {}).cat, mx.regime);
+  assert.equal(mac.layers[2].value('DEU', {}).v, de.unemployment.score_0_100 - 50, 'coloured by the engine\'s own score');
+  assert.equal(mac.layers[2].value('DEU', {}).text, M.fmtNum(de.unemployment.value, 1) + '%');
+  assert.equal(mac.layers[5].value('DEU', {}).text, M.fmtPct(de.equity_3m.return_pct, 1));
+  assert.ok(mac.sheet('CHN', {}).includes('China (proxy)'), 'the engine\'s own name for the row is kept');
+  assert.equal(mac.boards({})[0].rows[0].iso, 'MEX');
+  assert.match(mac.blank('CHN', { layer: 'pmi' }), /no pmi component/);
+  // the geo page: the table the page itself rendered, under its own column names; counts, never a ranking of risk
+  const fmt = (v) => Number(v).toLocaleString('en-US');
+  const pg = { head: ['Country', '24h title groups', '48h title groups', 'Raw 48h entries', 'Conflict-term groups', 'Term share', 'First / last included publisher date'],
+               rows: F.geo.rankings.map((r) => [r.country, fmt(r.mentions_24h), fmt(r.mentions_48h), fmt(r.raw_mentions_48h), fmt(r.crisis_hits), r.crisis_share == null ? 'Unavailable / legacy' : (100 * r.crisis_share).toFixed(1) + '%', 'a / b']),
+               limits: 'News counts do not establish geopolitical severity.', status: '2026-11-29T11:30:31+00:00 · at page load', said: '22 of 22 countries shown. Alphabetical; no risk ranking.' };
+  const geo = D.geoModel(pg);
+  assert.equal(geo.countries().length, 22, 'every name the engine uses is a country the map knows: N.Korea, S.Korea, Saudi, UK, US');
+  assert.deepEqual(geo.layers.map((l) => l.label), ['Title groups', 'Conflict-term groups', 'Term share']);
+  assert.deepEqual(geo.layers[0].windows.map((w) => w[1]), ['24h title groups', '48h title groups']);
+  const cn = F.geo.rankings.find((r) => r.country === 'China');
+  assert.equal(geo.layers[0].value('CHN', { win: '24' }).v, cn.mentions_24h);
+  assert.equal(geo.layers[0].value('CHN', { win: '48' }).v, cn.mentions_48h);
+  assert.equal(geo.layers[1].value('CHN', {}).v, cn.crisis_hits);
+  assert.equal(geo.layers[2].value('CHN', {}).text, (100 * cn.crisis_share).toFixed(1) + '%');
+  assert.equal(M.paint(geo, S({ layer: 'share' }), WORLD).coloured, F.geo.rankings.filter((r) => r.crisis_share != null).length);
+  assert.equal(geo.boards, undefined, 'no board ranks the countries: the engine publishes no ranking');
+  assert.ok(/never a measure of risk/.test(geo.layers[0].note) && geo.layers[0].note.startsWith(pg.limits));
+  assert.match(geo.status({}), /WAIT<\/b>: no stress ranking, no forecast/);
+  assert.equal(D.DESKS.georisk.goValue('PRK', geo), 'N.Korea', 'the page\'s own picker is set by the page\'s own name');
+  assert.equal(D.geoModel({ head: ['Country'], rows: [] }), null);
+  // a filtered table is not the whole table: the map waits
+  const fake = (count, n) => ({ querySelector: (q) => q === '#geo-countries table' ? { tHead: { rows: [{ cells: pg.head.map((h) => ({ textContent: h })) }] }, tBodies: [{ rows: pg.rows.slice(0, n).map((r) => ({ cells: r.map((c) => ({ textContent: c })) })) }] } : null,
+                                   getElementById: (id) => id === 'geo-country-count' ? { textContent: count } : null });
+  assert.equal(D.geoPage(fake('3 of 22 countries shown.', 3)), null);
+  assert.equal(D.geoPage(fake('22 of 22 countries shown. Alphabetical; no risk ranking.', 22)).rows.length, 22);
+  assert.deepEqual(D.DESKS.georisk.docs, [], 'the 8 MB document is not downloaded a second time');
+  // the four pages carry the map once, with the same copy of its scripts as every other page
+  for (const [file, desk, before] of [['geo-risk.html', 'georisk', '<div class="geo-controls">'], ['bis-crossborder.html', 'bis', '<div class="grid3" id="hero">'], ['eurodollar.html', 'eurodollar', '<section class="panel">'], ['global-macro.html', 'macro', '<div id="globalBanner"']]) {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8'), host = html.indexOf('<section data-jwm-desk="' + desk + '" data-jh-chrome="1"');
+    assert.ok(host > 0 && html.indexOf(before) > host, file + ': the map is above the page\'s own content');
+    assert.equal(html.split('data-jwm-desk=').length, 2, file);
+    assert.ok(html.indexOf('/jh-world-map.js?v=') > 0 && html.indexOf('/jh-world-map.js?v=') < html.indexOf('/jh-world-map-desks.js?v='));
+    assert.ok(D.DESKS[desk]);
+  }
+  const geoHtml = fs.readFileSync(path.join(ROOT, 'geo-risk.html'), 'utf8');
+  assert.ok(geoHtml.indexOf('geo-wait') < geoHtml.indexOf('data-jwm-desk="georisk"') && !geoHtml.includes('innerHTML') && geoHtml.includes('/jh-geo-review.js'));
+});

@@ -762,6 +762,161 @@
   }
   DESKS.worlddata = { docs: [WD + "index.json"], start: worldStart, model: function () { return null; } };
 
+
+  /* ================================================================================================================
+     6. Geopolitical news research (geo-risk.html): the page's own table of country observations, drawn
+     The research engine's document is 8 MB and the page reads it uncached; the map does not download it a second
+     time.  It draws the table the page itself has validated and rendered, under that table's own column names.
+     ================================================================================================================ */
+  function cellNum(t) { var s = String(t == null ? "" : t).replace(/,/g, "").replace(/%$/, "").trim(); return s !== "" && isFinite(+s) ? +s : null; }
+  function geoPage(doc) {
+    var t = doc.querySelector("#geo-countries table"), count = doc.getElementById("geo-country-count"), m, wait = doc.querySelector("#geo-authority ~ p"), status = doc.getElementById("geo-status");
+    if (!t || !t.tHead || !t.tBodies[0] || !t.tBodies[0].rows.length) return null;
+    m = /^(\d+) of (\d+) countries/.exec(count ? count.textContent : "");
+    if (!m || m[1] !== m[2]) return null;                                                      // a filtered table is not the whole table
+    return { head: Array.prototype.map.call(t.tHead.rows[0].cells, function (c) { return c.textContent.trim(); }),
+             rows: Array.prototype.map.call(t.tBodies[0].rows, function (r) { return Array.prototype.map.call(r.cells, function (c) { return c.textContent.trim(); }); }),
+             limits: wait ? wait.textContent.trim() : "", status: status ? status.textContent.trim() : "", said: count.textContent.trim() };
+  }
+  function geoModel(pg) {
+    if (!pg || !pg.head || pg.head.length < 6 || !pg.rows.length) return null;
+    var H = pg.head, by = {}, names = {}, isos, max = {}, COLS = [1, 2, 3, 4, 5];
+    pg.rows.forEach(function (r) { var iso = M.iso3Of(r[0]); if (iso) { by[iso] = r; names[iso] = r[0]; } });
+    isos = Object.keys(by).sort(function (a, b) { return M.nameOf(a).localeCompare(M.nameOf(b)); });
+    if (!isos.length) return null;
+    COLS.forEach(function (c) { max[c] = 0; isos.forEach(function (iso) { var v = cellNum(by[iso][c]); if (v > max[c]) max[c] = v; }); });
+    function cell(iso, c) { var v = by[iso] ? cellNum(by[iso][c]) : null; return isNum(v) ? { v: v, text: by[iso][c] } : null; }
+    var note = (pg.limits ? pg.limits + " " : "") + "The map draws the table on this page, under its own column names: counts of headlines, never a measure of risk.";
+    return {
+      key: "georisk", title: "Country mentions in the news corpus on a map", noneWord: "not one of the countries the engine follows", blankWord: "no figure in the page's table", names: names,
+      source: "the table on this page, from your geopolitical news research engine · research abstention",
+      layers: [
+        { key: "groups", label: "Title groups", kind: "seq", scale: "sqrt", windows: [["24", H[1]], ["48", H[2]]], window: "24", windowLabel: "Window", span: function (win) { return max[win === "48" ? 2 : 1] || 1; },
+          legend: function (v) { return M.fmtNum(v, 0); }, title: function (S) { return H[S.win === "48" ? 2 : 1] + " naming each country"; }, note: note,
+          value: function (iso, S) { return cell(iso, S.win === "48" ? 2 : 1); } },
+        { key: "terms", label: H[4], kind: "seq", scale: "sqrt", span: max[4] || 1, legend: function (v) { return M.fmtNum(v, 0); }, title: H[4] + " for each country", note: note, value: function (iso) { return cell(iso, 4); } },
+        { key: "share", label: H[5], kind: "seq", span: Math.max(10, max[5] || 0), legend: function (v) { return M.fmtNum(v, 0) + "%"; }, title: H[5] + ": " + H[4].toLowerCase() + " as a share of " + H[2].toLowerCase(), note: note, value: function (iso) { return cell(iso, 5); } }
+      ],
+      status: function () { return "<b>" + isos.length + "</b> countries the engine follows · " + esc(pg.said) + (pg.status ? " · " + esc(pg.status.split(" · ")[0]) : "") + " · <b>WAIT</b>: no stress ranking, no forecast"; },
+      countries: function () { return isos; },
+      blank: function (iso, S) { return by[iso] && !this.layers.filter(function (l) { return l.key === S.layer; })[0].value(iso, S) ? "the page's table has no figure here" : ""; },
+      columns: function () { return COLS.map(function (c) { return { k: "c" + c, label: H[c], get: function (iso) { return cellNum(by[iso][c]); }, text: function (v) { return isNum(v) ? M.fmtNum(v, c === 5 ? 1 : 0) + (c === 5 ? "%" : "") : "–"; } }; }); },
+      tip: function (iso) { return by[iso] ? COLS.slice(0, 4).map(function (c) { return [H[c], by[iso][c]]; }) : []; },
+      sheet: function (iso) {
+        var r = by[iso];
+        if (!r) return null;
+        return "<p class='jwm-note' style='margin:0 0 8px'>As the page's table prints it for " + esc(r[0]) + ". " + esc(H[6] || "") + ": " + esc(r[6] || "–") + ".</p><div class='jwm-tiles'>" +
+          COLS.map(function (c) { return tile(H[c], r[c], ""); }).join("") + "</div><p style='margin:10px 0 0'><button type='button' class='jwm-btn' data-jwm-go='" + esc(iso) + "'>Its dated headlines, on this page</button></p>";
+      }
+    };
+  }
+  DESKS.georisk = { docs: [], page: geoPage, model: geoModel, select: ["geo-country"], goValue: function (iso, model) { return (model.names || {})[iso] || iso; } };
+
+  /* ================================================================================================================
+     7. BIS cross-border claims (bis-crossborder.html, eurodollar.html): international banks' claims on each country
+     ================================================================================================================ */
+  function bisModel(doc, opts) {
+    if (!doc || !doc.by_counterparty || !doc.by_counterparty.length) return null;
+    opts = opts || {};
+    var by = {}, isos, tot = doc.total || {}, max = 1, period = "";
+    doc.by_counterparty.forEach(function (r) { var iso = M.iso3Of(r.code); if (iso && isNum(r.latest_bn)) { by[iso] = r; if (r.latest_bn > max) max = r.latest_bn; period = period || r.period; } });
+    isos = Object.keys(by).sort(function (a, b) { return M.nameOf(a).localeCompare(M.nameOf(b)); });
+    if (!isos.length) return null;
+    function bn(v) { return M.fmtUsd(v * 1e9); }
+    var note = (doc.source || "BIS consolidated banking statistics") + ". Claims in all currencies on borrowers in each country; the engine follows " + isos.length + " counterparties of " + (doc.counterparties_in_response || "the") + " in the BIS response. Quarterly.";
+    function pctLayer(key, label, f, span, word) {
+      return { key: key, label: label, kind: "div", span: span, unit: "%", title: "International banks' claims on each country, change " + word + " (" + period + ")", note: note,
+               value: function (iso) { var r = by[iso]; return r && isNum(r[f]) ? { v: r[f], text: M.fmtPct(r[f], 1), note: bn(r.latest_bn) + " outstanding" } : null; } };
+    }
+    return {
+      key: opts.key || "bis", title: opts.title || "International banks' claims on each country", noneWord: "not one of the counterparties the engine follows",
+      source: "from your BIS cross-border engine's document · " + esc(period) + " · written " + esc(M.dayOf(doc.generated_at)),
+      layers: [pctLayer("yoy", "Change on a year", "yoy_pct", 12, "on a year"), pctLayer("qoq", "Change on the quarter", "qoq_pct", 5, "on the quarter"),
+               { key: "size", label: "Claims outstanding", kind: "seq", scale: "sqrt", span: max * 1e9, legend: function (v) { return M.fmtUsd(v); }, title: "International banks' claims on each country, outstanding (" + period + ")", note: note,
+                 value: function (iso) { var r = by[iso]; return r ? { v: r.latest_bn * 1e9, text: bn(r.latest_bn) } : null; } }],
+      status: function () {
+        return "<b>" + isos.length + "</b> counterparties · " + esc(period) + (isNum(tot.latest_bn) ? " · on all countries <b>" + esc(bn(tot.latest_bn)) + "</b>, " + esc(M.fmtPct(tot.yoy_pct, 1)) + " on a year" : "") +
+          (doc.offshore_centres && isNum(doc.offshore_centres.yoy_pct) ? " · offshore centres " + esc(M.fmtPct(doc.offshore_centres.yoy_pct, 1)) : "") + (doc.em_asia && isNum(doc.em_asia.yoy_pct) ? " · EM Asia " + esc(M.fmtPct(doc.em_asia.yoy_pct, 1)) : "");
+      },
+      countries: function () { return isos; },
+      columns: function () {
+        return [{ k: "bn", label: "Claims", get: function (iso) { return by[iso].latest_bn; }, text: function (v) { return isNum(v) ? bn(v) : "–"; } },
+                { k: "yoy", label: "On a year", tone: true, get: function (iso) { return num(by[iso].yoy_pct); }, text: function (v) { return M.fmtPct(v, 1); } },
+                { k: "qoq", label: "On the quarter", tone: true, get: function (iso) { return num(by[iso].qoq_pct); }, text: function (v) { return M.fmtPct(v, 1); } }];
+      },
+      tip: function (iso) { var r = by[iso]; return r ? [["Claims", bn(r.latest_bn)], ["On a year", M.fmtPct(r.yoy_pct, 1)], ["On the quarter", M.fmtPct(r.qoq_pct, 1)]] : []; },
+      sheet: function (iso) {
+        var r = by[iso];
+        if (!r) return null;
+        return "<p class='jwm-note' style='margin:0 0 8px'>Claims of all BIS-reporting banks on borrowers in " + esc(r.name) + ", " + esc(r.period) + ".</p><div class='jwm-tiles'>" +
+          tile("Claims outstanding", bn(r.latest_bn), isNum(tot.latest_bn) && tot.latest_bn > 0 ? M.fmtNum(100 * r.latest_bn / tot.latest_bn, 1) + "% of the claims on all countries" : "") +
+          tile("Change on a year", M.fmtPct(r.yoy_pct, 1), "all countries " + M.fmtPct(tot.yoy_pct, 1), r.yoy_pct) + tile("Change on the quarter", M.fmtPct(r.qoq_pct, 1), "all countries " + M.fmtPct(tot.qoq_pct, 1), r.qoq_pct) + "</div>";
+      },
+      boards: function () {
+        var list = isos.map(function (iso) { var r = by[iso]; return { iso: iso, name: M.nameOf(iso), v: r.yoy_pct, text: M.fmtPct(r.yoy_pct, 1), sub: bn(r.latest_bn) + " outstanding", tone: r.yoy_pct }; }).filter(function (r) { return isNum(r.v); });
+        return [{ title: "Growing fastest", sub: "claims, on a year", rows: list.filter(function (r) { return r.v > 0; }).sort(function (a, b) { return b.v - a.v; }) },
+                { title: "Shrinking", sub: "claims, on a year", rows: list.filter(function (r) { return r.v < 0; }).sort(function (a, b) { return a.v - b.v; }) },
+                { title: "The largest", sub: "claims outstanding", rows: isos.slice().sort(function (a, b) { return by[b].latest_bn - by[a].latest_bn; }).map(function (iso) { return { iso: iso, name: M.nameOf(iso), text: bn(by[iso].latest_bn), sub: M.fmtPct(by[iso].yoy_pct, 1) + " on a year", tone: 0 }; }) }];
+      }
+    };
+  }
+  DESKS.bis = { docs: ["data/bis-crossborder.json"], model: function (d) { return bisModel(d, { key: "bis" }); } };
+  DESKS.eurodollar = { docs: ["data/bis-crossborder.json"], model: function (d) { return bisModel(d, { key: "eurodollar", title: "Where international banks' claims sit: the offshore system on a map" }); } };
+
+  /* ================================================================================================================
+     8. Global macro heatmap (global-macro.html): each country's composite, regime and components
+     ================================================================================================================ */
+  var MACRO = [["unemployment", "Unemployment", "value", "%", "Unemployment rate"], ["pmi", "PMI", "value", "", "PMI, as the engine reads it"], ["ip_yoy", "Industrial production", "value", "%", "Industrial production, year on year"],
+               ["equity_3m", "Country ETF, 3 months", "return_pct", "%", "The country's ETF, three months"], ["currency_3m", "Currency, 3 months", "change_pct", "%", "The currency pair against the dollar, three months"]];
+  function macroModel(doc) {
+    if (!doc || !doc.countries || !doc.countries.length) return null;
+    var by = {}, isos;
+    doc.countries.forEach(function (c) { var iso = M.iso3Of(c.code); if (iso) by[iso] = c; });
+    isos = Object.keys(by).sort(function (a, b) { return M.nameOf(a).localeCompare(M.nameOf(b)); });
+    if (!isos.length) return null;
+    function shown(rec, f, suf) { if (!rec || !isNum(rec[f])) return "–"; return f === "value" ? (rec[f] < 0 ? "−" : "") + M.fmtNum(rec[f], 1) + suf : M.fmtPct(rec[f], 1); }
+    var scoreNote = "Coloured by the engine's own 0 to 100 score for this component (50 is neutral, higher is hotter); the figure printed is the component itself.";
+    var layers = [
+      { key: "composite", label: "Composite", kind: "div", span: 25, legend: function (v) { return M.fmtNum(50 + v, 0); }, title: "Composite score: 0 is cold contraction, 100 is hot expansion",
+        note: "The engine's composite of the components it has for each country (" + esc(doc.method || "") + "). Hot is 65 or more, cold under 45. A country with two components is scored on two.",
+        value: function (iso) { var c = by[iso]; return c && isNum(c.composite_score) ? { v: c.composite_score - 50, text: M.fmtNum(c.composite_score, 0), note: c.regime + " · " + c.n_components + " components" } : null; } },
+      { key: "regime", label: "Regime", kind: "cat", cats: [{ k: "HOT", label: "Hot (65 or more)", t: 1 }, { k: "MIXED", label: "Mixed", t: 0, flat: true }, { k: "COLD", label: "Cold (under 45)", t: -1 }],
+        title: "Each country's regime, as the engine names it", note: "From the composite score: hot at 65 or more, cold under 45, mixed between.",
+        value: function (iso) { var c = by[iso]; return c && c.regime ? { cat: c.regime, text: isNum(c.composite_score) ? M.fmtNum(c.composite_score, 0) : "" } : null; } }
+    ].concat(MACRO.map(function (m) {
+      return { key: m[0], label: m[1], kind: "div", span: 50, legend: function (v) { return "score " + M.fmtNum(50 + v, 0); }, title: m[4], note: scoreNote + (m[0] === "pmi" ? " Few countries have one." : ""),
+               value: function (iso) { var r = by[iso] && by[iso][m[0]]; return r && isNum(r[m[2]]) && isNum(r.score_0_100) ? { v: r.score_0_100 - 50, text: shown(r, m[2], m[3]), note: "score " + M.fmtNum(r.score_0_100, 0) + (r.ticker ? " · " + r.ticker : "") + (r.pair ? " · " + r.pair : "") } : null; } };
+    }));
+    return {
+      key: "macro", title: "Global macro on a map", layers: layers, noneWord: "not one of the countries the engine scores", blankWord: "no such component for this country",
+      source: "from your global macro engine's document · as of " + esc(M.dayOf(doc.as_of)),
+      status: function () {
+        var rc = doc.regime_counts || {};
+        return "<b>" + isos.length + "</b> countries · <b>" + esc(doc.global_regime || "") + "</b>, average composite <b>" + esc(M.fmtNum(doc.global_avg_composite, 1)) + "</b> · hot " + (rc.hot || 0) + ", mixed " + (rc.mixed || 0) + ", cold " + (rc.cold || 0);
+      },
+      countries: function () { return isos; },
+      blank: function (iso, S) { var c = by[iso]; return c && S.layer !== "composite" && S.layer !== "regime" && !c[S.layer] ? "the engine has no " + S.layer.replace(/_/g, " ") + " component for it" : ""; },
+      columns: function () {
+        return [{ k: "c", label: "Composite", get: function (iso) { return num(by[iso].composite_score); }, text: function (v) { return isNum(v) ? M.fmtNum(v, 0) : "–"; } }].concat(MACRO.map(function (m) {
+          return { k: m[0], label: m[1], tone: m[2] !== "value", get: function (iso) { var r = by[iso][m[0]]; return r ? num(r[m[2]]) : null; }, text: function (v) { return isNum(v) ? (m[2] === "value" ? (v < 0 ? "−" : "") + M.fmtNum(v, 1) + m[3] : M.fmtPct(v, 1)) : "–"; } };
+        }));
+      },
+      tip: function (iso) { var c = by[iso]; return c ? [["Composite", M.fmtNum(c.composite_score, 0) + " · " + c.regime]].concat(MACRO.filter(function (m) { return c[m[0]]; }).map(function (m) { return [m[1], shown(c[m[0]], m[2], m[3])]; })) : []; },
+      sheet: function (iso) {
+        var c = by[iso];
+        if (!c) return null;
+        return "<p class='jwm-note' style='margin:0 0 8px'>As the engine names it: " + esc(c.name) + ". Scored on " + esc(c.n_components) + " components.</p><div class='jwm-tiles'>" +
+          tile("Composite", M.fmtNum(c.composite_score, 0), c.regime, c.composite_score - 50) +
+          MACRO.map(function (m) { var r = c[m[0]]; return r ? tile(m[1], shown(r, m[2], m[3]), "score " + M.fmtNum(r.score_0_100, 0) + (r.ticker ? " · " + r.ticker : "") + (r.pair ? " · " + r.pair : "") + (isNum(r.delta_3m) ? " · " + M.fmtSigned(r.delta_3m, 1) + " pts in 3 months" : ""), r.score_0_100 - 50) : ""; }).join("") + "</div>";
+      },
+      boards: function () {
+        var list = isos.filter(function (iso) { return isNum(by[iso].composite_score); }).map(function (iso) { var c = by[iso]; return { iso: iso, name: M.nameOf(iso), v: c.composite_score, text: M.fmtNum(c.composite_score, 0), sub: c.regime + " · " + c.n_components + " components", tone: c.composite_score - 50 }; });
+        return [{ title: "Hottest", sub: "composite score", rows: list.slice().sort(function (a, b) { return b.v - a.v; }) }, { title: "Coldest", sub: "composite score", rows: list.slice().sort(function (a, b) { return a.v - b.v; }) }];
+      }
+    };
+  }
+  DESKS.macro = { docs: ["data/global-macro.json"], model: macroModel };
+
   /* ---------------------------------------------------------------------------------------------------------------- */
   function notice(host, text) {
     host.classList.add("jwm");
@@ -778,9 +933,12 @@
         host.setAttribute("data-jwm-on", "1");
         if (!doc.getElementById("jwm-css")) { var st = doc.createElement("style"); st.id = "jwm-css"; st.textContent = M.CSS; doc.head.appendChild(st); }
         notice(host, "Reading the map’s figures…");
-        Promise.all(desk.docs.map(function (k) {
+        var seen = !desk.page ? null : new Promise(function (done) {                           // the page's own table, once its script has drawn it whole
+          var tries = 0, timer = win.setInterval(function () { var got = null; try { got = desk.page(doc); } catch (e) { got = null; } if (got || ++tries > 300) { win.clearInterval(timer); done(got); } }, 400);
+        });
+        (seen ? seen.then(function (pg) { return [pg]; }) : Promise.all(desk.docs.map(function (k) {
           return win.fetch("/" + k, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
-        })).then(function (docs) {
+        }))).then(function (docs) {
           try { return desk.start ? desk.start(docs, win) : desk.model.apply(null, docs); } catch (e) { if (win.console) win.console.warn("world map", name, e); return null; }
         }).then(function (model) {
           if (!model) { notice(host, "The map could not read its figures just now. Everything below on this page is unaffected."); host.setAttribute("data-jwm-on", "failed"); return; }
@@ -806,7 +964,7 @@
             var iso = b.getAttribute("data-jwm-go"), i, sel = null;
             for (i = 0; i < (desk.select || []).length && !sel; i++) sel = doc.getElementById(desk.select[i]);
             if (!sel) return;
-            sel.value = iso;
+            sel.value = desk.goValue ? desk.goValue(iso, ctl.model ? ctl.model() : {}) : iso;
             if (typeof sel.onchange === "function") sel.onchange({ target: sel }); else sel.dispatchEvent(new win.Event("change", { bubbles: true }));
             if (sel.scrollIntoView) sel.scrollIntoView({ block: "center", behavior: "smooth" });
           });
@@ -816,5 +974,5 @@
     if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", go); else go();
   }
 
-  return { DESKS: DESKS, boot: boot, cycleModel: cycleModel, flowsModel: flowsModel, capitalModel: capitalModel, tradeModel: tradeModel, worldModel: worldModel, wdKey: wdKey, PHASES: PHASES, PILLARS: PILLARS };
+  return { DESKS: DESKS, boot: boot, cycleModel: cycleModel, flowsModel: flowsModel, capitalModel: capitalModel, tradeModel: tradeModel, worldModel: worldModel, wdKey: wdKey, geoModel: geoModel, geoPage: geoPage, bisModel: bisModel, macroModel: macroModel, PHASES: PHASES, PILLARS: PILLARS };
 });

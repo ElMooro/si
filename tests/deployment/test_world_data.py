@@ -80,7 +80,7 @@ def test_page_reads_what_the_engine_writes():
     assert page.count('/jh-world-map.js?v=') == 1 and page.index('/jh-world-map.js?v=') < page.index('/jh-world-map-desks.js?v=')
     # every page that carries the map asks for the same copy of its two scripts
     tags = set()
-    for name in ('data.html', 'global-cycle.html', 'global-recession.html', 'global-flow-desk.html', 'capital-inflows.html', 'port-cargo.html', 'physical-trade.html'):
+    for name in ('data.html', 'global-cycle.html', 'global-recession.html', 'global-flow-desk.html', 'capital-inflows.html', 'port-cargo.html', 'physical-trade.html', 'geo-risk.html', 'bis-crossborder.html', 'eurodollar.html', 'global-macro.html'):
         html = text(name)
         i = html.index('/jh-world-map.js?v=') + len('/jh-world-map.js?v=')
         j = html.index('/jh-world-map-desks.js?v=') + len('/jh-world-map-desks.js?v=')

@@ -410,7 +410,7 @@
     render();
     var get = opts.world ? Promise.resolve(opts.world) : win.fetch((opts.base || "/") + "assets/cds-world.json").then(function (r) { if (!r.ok) throw new Error("outlines " + r.status); return r.json(); });
     get.then(function (w) { world = w; render(); if (S.sel) sheet(); }, function () { world = {}; render(); });
-    var ctl = { state: S, render: render, open: open, host: host, paint: function () { return world && world.paths ? paint(model, S, world) : null; },
+    var ctl = { state: S, render: render, open: open, host: host, model: function () { return model; }, paint: function () { return world && world.paths ? paint(model, S, world) : null; },
                 // a desk that lets the reader choose what is drawn hands over a new model; the reader's layer, view and open country stay
                 setModel: function (m) { model = m; if (!layerOf(model, S) || layerOf(model, S).key !== S.layer) S.layer = model.layers[0].key; S.sort.k = null; S.open = {}; host.setAttribute("data-jwm-key", model.key); render(); } };
     if (model.pick) model.pick(q(".jwm-pick"), ctl);                                          // the desk's own chooser, built once, above the map's controls
