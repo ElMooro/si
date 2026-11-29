@@ -179,8 +179,26 @@ def main():
             check(at > 0 and ids[at - 1] == "btn-rmap" and ids[at + 1] == "btn-auc" and ids.count("btn-cot") == 1 and bar["shown"] and bar["title"].startswith("COT extremes"),
                   "the bar has one COT extremes button, shown, between Risk Map and Treasury Auctions (%d desk buttons): \"%s\" / \"%s\"" % (len(ids), bar["title"], bar["text"]))
             check(ids.index("btn-ldr") == ids.index("btn-13f") + 1 and ids.index("btn-eva") == ids.index("btn-val") + 1, "13F and Leaders are still neighbours, EVA still follows Value: nothing moved")
-            shots["4-chart-bar"] = page.screenshot(type="jpeg", quality=45, clip={"x": 0, "y": 0, "width": 1600, "height": 260})
-            page.click("#btn-cot")
+            page.mouse.move(700, 3)                 # the toolbar hides until the pointer reaches the top edge
+            try:
+                page.wait_for_selector("#jh-ah-top.show", timeout=6000)
+            except Exception:                   # noqa: BLE001
+                pass
+            page.wait_for_timeout(400)
+            page.evaluate("() => document.getElementById('btn-cot').scrollIntoView({ inline: 'center', block: 'nearest' })")
+            page.wait_for_timeout(300)
+            box = page.evaluate("() => { const q = document.getElementById('btn-cot').getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; }")
+            shots["4-chart-bar"] = page.screenshot(type="jpeg", quality=80, clip={"x": max(0, min(box[0] - 420, 700)), "y": max(0, box[1] - 14), "width": 900, "height": box[3] + 30})
+            try:
+                page.mouse.move(box[0] + box[2] / 2, box[1] + box[3] / 2)
+                page.click("#btn-cot", timeout=6000)
+                how = "a real click at %s" % [round(x) for x in box[:2]]
+            except Exception as exc:            # noqa: BLE001
+                how = None
+                r.log("the pointer could not click it (%s)" % str(exc)[:120])
+            check(bool(how), "the pointer reaches the button on the bar and clicks it (%s)" % how)
+            if not how:
+                page.evaluate("() => document.getElementById('btn-cot').click()")
             page.wait_for_selector("#ws-overlay.on iframe", timeout=20000)
             src = page.evaluate("() => document.querySelector('#ws-overlay iframe').getAttribute('src')")
             frame = next((f for f in page.frames if "cot-extremes" in (f.url or "")), None)
