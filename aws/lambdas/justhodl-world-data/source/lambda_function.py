@@ -5,7 +5,8 @@ run (the first run converts them all, as far as its time allows; the next run ca
 Economic Outlook file when that changed, and writes
   data/world-data/wb/<indicator>.json    one document per World Bank indicator
   data/world-data/imf/<indicator>.json   one document per indicator of the World Economic Outlook
-  data/world-data/index.json             every indicator that has a document: name, periods, how many economies
+  data/world-data/index.json             small: what there is, the short list a page opens with, the economies
+  data/world-data/list.json              every indicator that has a document: name, periods, how many economies
 It asks no provider anything.  A day on which neither bank changed writes nothing.
 
 Events:  {}                              the daily run
@@ -34,8 +35,9 @@ WB_BANK = "data/warm/worldbank-full/"
 IMF_FILE = "data/warm/imf-full/src/WEO.xml.gz"
 OUT = "data/world-data/"
 INDEX_KEY = OUT + "index.json"
+LIST_KEY = OUT + "list.json"
 STATE_KEY = OUT + "_state/converted.json.gz"          # the engine's own ledger; not a document for the site
-WORKERS, BUDGET_S, MIN_BANK = 32, 640, 1000
+WORKERS, BUDGET_S, MIN_BANK, MIN_PLACES = 32, 640, 1000, 150
 
 s3 = boto3.client("s3", config=Config(max_pool_connections=WORKERS * 2, retries={"max_attempts": 4, "mode": "standard"}))
 
@@ -64,11 +66,11 @@ def lasting(exc):
     return isinstance(exc, (zipfile.BadZipFile, csv.Error, KeyError, IndexError, ValueError)) or code in ("NoSuchKey", "404")
 
 
-def convert(code, entry, name, write):
+def convert(code, entry, name, write, economies=None):
     """One World Bank indicator: (code, ledger entry, places or None, bytes written).  No entry: try again next run."""
     try:
         table = B.wb_table(s3.get_object(Bucket=S3_BUCKET, Key="%ssrc/%s.zip" % (WB_BANK, code))["Body"].read())
-        doc = B.wb_doc(code, table, name)
+        doc = B.wb_doc(code, table, name, economies)
     except Exception as exc:                         # noqa: BLE001 - one file that does not open must not stop the rest
         if not lasting(exc):
             return code, None, None, 0
@@ -100,9 +102,13 @@ def lambda_handler(event, context):
         todo = todo[:int(event.get("limit") or 40)]
     done = errors = empty = written = again = 0
     places = dict(st.get("places") or {})
+    if len(places) < MIN_PLACES:                     # the World Bank's main table of economies, from the file that has them all
+        places = B.places_of(B.wb_table(s3.get_object(Bucket=S3_BUCKET, Key="%ssrc/%s.zip" % (WB_BANK, B.REFERENCE))["Body"].read()))
+    if len(places) < MIN_PLACES:
+        raise RuntimeError("nothing is published: the World Bank's table of economies has only %d rows" % len(places))
 
     def one(code):
-        return convert(code, bank[code], names.get(code), not dry)
+        return convert(code, bank[code], names.get(code), not dry, places)
 
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         for at in range(0, len(todo), WORKERS * 8):
@@ -117,7 +123,7 @@ def lambda_handler(event, context):
                 written += n
                 errors += 1 if entry.get("error") else 0
                 empty += 1 if entry.get("empty") else 0
-                if pl and len(pl) > len(places):
+                if pl and code == B.REFERENCE:
                     places = pl
 
     imf = {"read": False}
@@ -151,13 +157,14 @@ def lambda_handler(event, context):
                  "counts": {"indicators": len(rows), "wb": out["wb_indexed"], "imf": out["imf_indexed"], "wb_in_bank": len(bank), "wb_left": left,
                             "wb_without_a_figure": sum(1 for v in st["wb"].values() if v.get("empty")), "wb_unreadable": sum(1 for v in st["wb"].values() if v.get("error"))},
                  "sources": {"wb": {"bank": WB_BANK, "name": "World Bank Open Data"}, "imf": dict(st.get("imf_head") or {}, bank=IMF_FILE, name="IMF World Economic Outlook")},
-                 "imf_recoded": B.IMF_RECODE, "places": places, "featured": B.featured(rows), "cols": B.INDEX_COLS, "rows": rows,
+                 "imf_recoded": B.IMF_RECODE, "places": places, "featured": B.featured(rows), "list": {"key": LIST_KEY, "cols": B.INDEX_COLS, "rows": len(rows)},
                  "rules": {
                      "figures": "Every figure is the provider's own, as its file prints it. A period without a figure stays empty: nothing is carried forward or estimated.",
                      "economies": "An economy is a row the World Bank gives a region to. Its aggregates (World, regions, income groups) and the IMF's country groups are kept apart and never coloured.",
                      "imf": "The IMF's World Economic Outlook carries projections: its documents say from which year. National-currency series cannot be compared across countries.",
                      "freshness": "A document is rewritten only when the bank's file changed.",
                  }}
+        _put_doc(LIST_KEY, {"schema": B.SCHEMA, "generated_at": now, "cols": B.INDEX_COLS, "rows": rows})
         _put_doc(INDEX_KEY, index)
         s3.put_object(Bucket=S3_BUCKET, Key=STATE_KEY, Body=gzip.compress(json.dumps(st, separators=(",", ":")).encode("utf-8"), 6, mtime=0), ContentType="application/gzip")
     print("%s %s" % ("DONE" if changed else "UNCHANGED", json.dumps(out)))

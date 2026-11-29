@@ -118,6 +118,18 @@ def test_quarters_projections_and_files_with_nothing():
     assert len(long["note"]) == B.NOTE_MAX and len(long["org"]) == B.ORG_MAX
 
 
+def test_economies_are_told_by_the_world_banks_main_table_when_a_file_ships_none():
+    bare = zip_of("DT.Y", "Debt service", ["2023", "2024"], {"USA": ["1", "2"], "TUR": ["", "5"], "WLD": ["9", ""], "QQQ": ["7", ""]}, places=[])
+    assert B.wb_doc("DT.Y", B.wb_table(bare)) is None, "with no table of economies at all, nothing can be told apart"
+    ref = B.places_of(B.wb_table(CPI))
+    doc = B.wb_doc("DT.Y", B.wb_table(bare), None, ref)
+    assert doc["rows"] == {"USA": [1, 2], "TUR": [None, 5]} and doc["others"] == {"WLD": [9, None], "QQQ": [7, None]} and doc["names"] == {"WLD": "WLD (unlisted)", "QQQ": "QQQ (unlisted)"}
+    # a file that prints an economy twice: the row with more figures stands, whichever comes first
+    twice = B.wb_table(zip_of("T", "Twice", ["2023", "2024"], {"USA": ["1", "2"]}))
+    twice["rows"] = [["United States", "USA", "Twice", "T", "", "5", ""], ["United States", "USA", "Twice", "T", "1", "2", ""], ["United States", "USA", "Twice", "T", "", "9", ""]]
+    assert B.wb_doc("T", twice)["rows"] == {"USA": [1, 2]}
+
+
 def weo(extra_series=""):
     def series(area, ind, pts, scale="0", freq="A"):
         return '<Series COUNTRY="%s" INDICATOR="%s" FREQUENCY="%s" COUNTRY_UPDATE_DATE="9/26/2025" OVERLAP="OL" DECIMALS_DISPLAYED="3" SCALE="%s">%s</Series>' % (
@@ -149,10 +161,16 @@ def test_the_imf_file_becomes_one_document_per_named_indicator_with_groups_apart
     assert set(B.IMF_NAMES) >= set(i for g in B.FEATURED if g[1] == "imf" for i in g[2]) and len(B.IMF_NAMES) == 44 and len(B.IMF_GROUPS) == 13
 
 
+BIG = [("E%03d" % i, "Economy %d" % i, "Some region", "High income") for i in range(160)]
+
+
 def bank(codes):
     FAKE.store.clear()
     FAKE.meta.clear()
     have = {}
+    L.MIN_PLACES = 150
+    FAKE.store[L.WB_BANK + "src/%s.zip" % B.REFERENCE] = zip_of(B.REFERENCE, "Population, total", ["2024", "2025"], dict([("USA", ["340", "342"]), ("WLD", ["8100", "8200"])] + [(p[0], ["1", "2"]) for p in BIG]), places=PLACES + BIG)
+    have[B.REFERENCE] = {"status": "fresh", "bytes": 9, "sha": "pop1", "checked": "2026-11-16T01:20:24+00:00"}
     for i in range(1200):
         code = "X.%04d" % i
         FAKE.store[L.WB_BANK + "src/%s.zip" % code] = zip_of(code, "Series %d" % i, ["2023", "2024"], {"USA": [str(i), str(i + 1)], "DEU": ["", "2"], "WLD": ["3", ""]}) if i < 6 else b"not a zip" if i == 6 else None
@@ -180,18 +198,20 @@ def read(key):
 def test_a_whole_run_converts_what_the_bank_changed_and_a_quiet_day_writes_nothing():
     have = bank(None)
     out = L.lambda_handler({}, None)
-    # 1,200 X series: 6 real, 1 not a zip, the rest missing; plus CPI and an empty one
-    assert out["bank_indicators"] == 1202 and out["waiting"] == 1202 and out["converted"] == 1202 and out["left"] == 0 and out["empty"] == 1 and out["errors"] == 1194, out
-    assert out["wb_indexed"] == 7 and out["imf_indexed"] == 2 and out["indexed"] == 9 and out["imf"]["read"] is True and out["imf"]["indicators"] == 2 and out["changed"] is True
+    # 1,200 X series: 6 real, 1 not a zip, the rest missing; plus the reference file, CPI and an empty one
+    assert out["bank_indicators"] == 1203 and out["waiting"] == 1203 and out["converted"] == 1203 and out["left"] == 0 and out["empty"] == 1 and out["errors"] == 1194, out
+    assert out["wb_indexed"] == 8 and out["imf_indexed"] == 2 and out["indexed"] == 10 and out["imf"]["read"] is True and out["imf"]["indicators"] == 2 and out["changed"] is True
     docs = sorted(k for k in FAKE.puts if k.startswith(L.OUT + "wb/") or k.startswith(L.OUT + "imf/"))
-    assert len(docs) == 9 and L.OUT + "wb/FP.CPI.TOTL.ZG.json" in docs and L.OUT + "imf/PCPIPCH.json" in docs
-    assert FAKE.puts[-2:] == [L.INDEX_KEY, L.STATE_KEY], "the index and the ledger are written last, after every document"
-    assert all(FAKE.meta[k].get("ContentEncoding") == "gzip" and FAKE.meta[k].get("ContentType") == "application/json" for k in docs + [L.INDEX_KEY])
+    assert len(docs) == 10 and L.OUT + "wb/FP.CPI.TOTL.ZG.json" in docs and L.OUT + "imf/PCPIPCH.json" in docs
+    assert FAKE.puts[-3:] == [L.LIST_KEY, L.INDEX_KEY, L.STATE_KEY], "the list, the index and the ledger are written last, after every document"
+    assert all(FAKE.meta[k].get("ContentEncoding") == "gzip" and FAKE.meta[k].get("ContentType") == "application/json" for k in docs + [L.INDEX_KEY, L.LIST_KEY])
     assert not L.STATE_KEY.endswith(".json") and not L.STATE_KEY.endswith(".html"), "the ledger is not a document the site hands out"
     cpi = read(L.OUT + "wb/FP.CPI.TOTL.ZG.json")
     assert cpi["rows"]["TUR"] == [72.3, 53.9, 58.5, 34.9] and cpi["bank"] == {"sha": "cpi1", "checked": "2026-11-16T01:20:24+00:00"}
     idx = read(L.INDEX_KEY)
-    assert idx["cols"] == B.INDEX_COLS and len(idx["rows"]) == 9 and idx["counts"] == {"indicators": 9, "wb": 7, "imf": 2, "wb_in_bank": 1202, "wb_left": 0, "wb_without_a_figure": 1, "wb_unreadable": 1194}
+    lst = read(L.LIST_KEY)
+    assert idx["list"] == {"key": L.LIST_KEY, "cols": B.INDEX_COLS, "rows": 10} and lst["cols"] == B.INDEX_COLS and len(lst["rows"]) == 10 and "rows" not in idx, "the long list is its own document; the index stays small"
+    assert idx["counts"] == {"indicators": 10, "wb": 8, "imf": 2, "wb_in_bank": 1203, "wb_left": 0, "wb_without_a_figure": 1, "wb_unreadable": 1194}
     assert idx["places"]["CHI"] == ["Channel Islands", "Europe & Central Asia", "High income"] and "WLD" not in idx["places"] and idx["imf_recoded"] == {"KOS": "XKX", "WBG": "PSE"}
     assert idx["featured"][0]["items"][0] == ["imf", "PCPIPCH", "Inflation, average consumer prices (percent change)"] and ["wb", "FP.CPI.TOTL.ZG", "Inflation, consumer prices (annual %)"] in idx["featured"][1]["items"]
     assert idx["sources"]["imf"]["published"] == "2026-04-14" and "DO-NOT-COPY" not in json.dumps(idx)
@@ -205,23 +225,23 @@ def test_a_whole_run_converts_what_the_bank_changed_and_a_quiet_day_writes_nothi
     FAKE.store[L.WB_BANK + "_state/state.json"] = json.dumps(st).encode()
     FAKE.store[L.WB_BANK + "src/X.0002.zip"] = zip_of("X.0002", "Series 2 revised", ["2023", "2024", "2025"], {"USA": ["2", "3", "4"]})
     third = L.lambda_handler({}, None)
-    assert third["waiting"] == 1 and third["converted"] == 1 and third["errors"] == 0 and FAKE.puts == [L.OUT + "wb/X.0002.json", L.INDEX_KEY, L.STATE_KEY]
-    assert read(L.OUT + "wb/X.0002.json")["name"] == "Series 2 revised" and [r for r in read(L.INDEX_KEY)["rows"] if r[1] == "X.0002"][0][5] == "2025"
+    assert third["waiting"] == 1 and third["converted"] == 1 and third["errors"] == 0 and FAKE.puts == [L.OUT + "wb/X.0002.json", L.LIST_KEY, L.INDEX_KEY, L.STATE_KEY]
+    assert read(L.OUT + "wb/X.0002.json")["name"] == "Series 2 revised" and [r for r in read(L.LIST_KEY)["rows"] if r[1] == "X.0002"][0][5] == "2025"
     # the IMF's file changes
     FAKE.store[L.IMF_FILE] = gzip.compress(weo('<Series COUNTRY="USA" INDICATOR="BCA" FREQUENCY="A" SCALE="9"><Obs TIME_PERIOD="2025" OBS_VALUE="-1"/></Series>').encode())
     del FAKE.puts[:]
     fourth = L.lambda_handler({}, None)
-    assert fourth["converted"] == 0 and fourth["imf"]["read"] is True and FAKE.puts == [L.OUT + "imf/NGDPD.json", L.OUT + "imf/PCPIPCH.json", L.INDEX_KEY, L.STATE_KEY]
+    assert fourth["converted"] == 0 and fourth["imf"]["read"] is True and FAKE.puts == [L.OUT + "imf/NGDPD.json", L.OUT + "imf/PCPIPCH.json", L.LIST_KEY, L.INDEX_KEY, L.STATE_KEY]
 
 
 def test_a_dry_run_a_limit_and_a_run_out_of_time():
     bank(None)
     dry = L.lambda_handler({"dry_run": True, "limit": 5}, None)
-    assert dry["dry_run"] is True and dry["converted"] == 5 and dry["waiting"] == 1202 and FAKE.puts == [], "a dry run writes nothing at all"
+    assert dry["dry_run"] is True and dry["converted"] == 5 and dry["waiting"] == 1203 and FAKE.puts == [], "a dry run writes nothing at all"
     part = L.lambda_handler({"limit": 3}, None)
-    assert part["converted"] == 3 and part["left"] == 1199 and read(L.INDEX_KEY)["counts"]["wb_left"] == 1199
+    assert part["converted"] == 3 and part["left"] == 1200 and read(L.INDEX_KEY)["counts"]["wb_left"] == 1200
     rest = L.lambda_handler({}, None)
-    assert rest["waiting"] == 1199 and rest["converted"] == 1199 and rest["left"] == 0, "the next run carries on where the last stopped"
+    assert rest["waiting"] == 1200 and rest["converted"] == 1200 and rest["left"] == 0, "the next run carries on where the last stopped"
     bank(None)
     keep = L.BUDGET_S
     try:
@@ -229,17 +249,28 @@ def test_a_dry_run_a_limit_and_a_run_out_of_time():
         late = L.lambda_handler({}, None)
     finally:
         L.BUDGET_S = keep
-    assert late["converted"] == 0 and late["left"] == 1202 and late["imf"]["read"] is True and read(L.INDEX_KEY)["counts"] == dict(read(L.INDEX_KEY)["counts"], wb=0, imf=2, wb_left=1202)
+    assert late["converted"] == 0 and late["left"] == 1203 and late["imf"]["read"] is True and read(L.INDEX_KEY)["counts"] == dict(read(L.INDEX_KEY)["counts"], wb=0, imf=2, wb_left=1203)
 
 
 def test_a_read_that_failed_on_the_way_is_tried_again_and_a_file_that_does_not_open_is_not():
     bank(None)
     FAKE.flaky.add(L.WB_BANK + "src/X.0003.zip")
     out = L.lambda_handler({}, None)
-    assert out["to_try_again"] == 1 and out["converted"] == 1201 and out["left"] == 1 and out["wb_indexed"] == 6 and out["errors"] == 1194
+    assert out["to_try_again"] == 1 and out["converted"] == 1202 and out["left"] == 1 and out["wb_indexed"] == 7 and out["errors"] == 1194
     nxt = L.lambda_handler({}, None)
-    assert nxt["waiting"] == 1 and nxt["converted"] == 1 and nxt["errors"] == 0 and nxt["left"] == 0 and nxt["wb_indexed"] == 7, "only the one that failed on the way is read again"
+    assert nxt["waiting"] == 1 and nxt["converted"] == 1 and nxt["errors"] == 0 and nxt["left"] == 0 and nxt["wb_indexed"] == 8, "only the one that failed on the way is read again"
     assert L.lasting(zipfile.BadZipFile("x")) and L.lasting(KeyError("NoSuchKey")) and not L.lasting(RuntimeError("timeout")) and not L.lasting(OSError("reset"))
+
+
+def test_nothing_is_published_without_the_table_of_economies():
+    bank(None)
+    FAKE.store[L.WB_BANK + "src/%s.zip" % B.REFERENCE] = zip_of(B.REFERENCE, "Population, total", ["2025"], {"USA": ["342"]})
+    try:
+        L.lambda_handler({}, None)
+        raise AssertionError("published without the World Bank's table of economies")
+    except RuntimeError as exc:
+        assert "table of economies" in str(exc)
+    assert FAKE.puts == []
 
 
 def test_nothing_is_published_from_a_bank_whose_state_is_not_whole():
@@ -256,7 +287,7 @@ def test_the_engine_asks_no_provider_and_starts_no_engine():
     src = "".join(open(os.path.join(HERE, "..", "source", f), encoding="utf-8").read() for f in ("lambda_function.py", "wd_build.py"))
     for word in ("urllib", "http://", "https://", "socket", "requ" + "ests", ".invoke(", "put_events", "CONTACT"):
         assert word not in src, word
-    assert src.count("s3.put_object(") == 2, "documents and the index through one call, the ledger through another"
+    assert src.count("s3.put_object(") == 2, "documents, the list and the index through one call, the ledger through another"
 
 
 if __name__ == "__main__":

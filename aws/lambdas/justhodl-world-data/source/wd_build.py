@@ -10,7 +10,8 @@ module turns what they hold into documents a page can read:
   imf   one document per indicator of the IMF's World Economic Outlook: the same shape, the IMF's groups kept apart,
         and the year from which the figures are the IMF's projections.
 Every figure is the provider's own, as printed.  Nothing is filled in, carried forward or estimated: a period without a
-figure stays empty.  An economy is a row the World Bank gives a region to; every other row is kept apart.
+figure stays empty.  An economy is a row the World Bank gives a region to - in the file itself or in its main table of
+economies, since many of its smaller databases ship no such table; every other row is kept apart.
 """
 import csv
 import io
@@ -77,7 +78,8 @@ IMF_GROUPS = {
 }
 # Two places the IMF codes its own way; the World Bank's codes are used for both sources.
 IMF_RECODE = {"KOS": "XKX", "WBG": "PSE"}
-IMF_MIN_AREAS = 30
+IMF_MIN_AREAS = 20
+REFERENCE = "SP.POP.TOTL"        # the World Bank file whose table of economies is whole (every economy has a population)
 
 FEATURED = [
     ["IMF World Economic Outlook (with projections)", "imf", ["PCPIPCH", "NGDP_RPCH", "GGXWDG_NGDP", "GGXCNL_NGDP", "BCA_NGDPD", "LUR", "NGDPD", "NGDPDPC", "PPPPC", "PPPSH", "NID_NGDP", "NGSD_NGDP", "GGR_NGDP", "GGX_NGDP", "GGXWDN_NGDP", "LP"]],
@@ -162,8 +164,12 @@ def wb_table(raw):
     return out
 
 
-def wb_doc(code, table, fallback_name=None):
-    """The document of one World Bank indicator, or None when its file has no figure for any economy."""
+def wb_doc(code, table, fallback_name=None, economies=None):
+    """The document of one World Bank indicator, or None when its file has no figure for any economy.
+
+    `economies` is the World Bank's main table of economies (code -> [name, region, income group]): a file that ships no
+    table of its own, or an incomplete one, still has its rows told apart by it."""
+    economies = economies or {}
     head = table["head"]
     if not head:
         return None
@@ -176,7 +182,10 @@ def wb_doc(code, table, fallback_name=None):
             continue
         key = row[1].strip()
         place = table["places"].get(key)
-        if place and place[1]:
+        if (place and place[1]) or key in economies:
+            if key in rows:                                  # a file that prints an economy twice: the row with more figures stands
+                if sum(v is not None for v in vals) <= sum(v is not None for v in rows[key]):
+                    continue
             rows[key] = vals
         else:
             others[key] = vals

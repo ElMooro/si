@@ -99,12 +99,28 @@ def main():
         check(not missing, "every World Bank indicator of the short list is in the bank (%d; missing %s)" % (len(want), missing))
         rnd = random.Random(11)
         extra = rnd.sample(sorted(bank), 60)
-        docs, rows, kinds, sizes, places, none = {}, [], {}, [], {}, []
-        for code in [c for c in want if c in bank] + extra:
+        docs, rows, kinds, sizes, none = {}, [], {}, [], []
+        places = B.places_of(B.wb_table(raw.get_object(Bucket=LIVE, Key="%ssrc/%s.zip" % (L.WB_BANK, B.REFERENCE))["Body"].read()))
+        say("the World Bank's main table of economies, from %s: %d rows with a region" % (B.REFERENCE, len(places)))
+        for code in [c for c in want if c in bank] + extra + ["WP_time_10.6", "BN.KLT.DINV.CD.DRS", "DT.TDS.MLTC.PRVG.CD", "5.2.14_ETH.BAS.AID.SIDA", "C2.7c", "EP.CPI.2007", "SG.VAW.5559.ME.ZS"]:
+            if code not in bank:
+                continue
             table = B.wb_table(raw.get_object(Bucket=LIVE, Key="%ssrc/%s.zip" % (L.WB_BANK, code))["Body"].read())
-            doc = B.wb_doc(code, table)
+            doc = B.wb_doc(code, table, None, places)
+            own = B.wb_doc(code, table)
+            seen = {}
+            for row in table["rows"]:
+                seen[row[1]] = seen.get(row[1], 0) + 1
+            twice = {k: v for k, v in seen.items() if v > 1}
+            hd = [h.strip() for h in (table["head"] or [])]
+            hdup = sorted(set(h for h in hd if h and hd.count(h) > 1))
+            if twice or hdup or (doc is None) != (own is None) or (doc and own and len(doc["rows"]) != len(own["rows"])):
+                say("%s: rows printed more than once %s; headings printed more than once %s; economies by the file's own table %s, by the main table %s; the file's own table has %d rows, %d with a region" % (
+                    code, dict(list(twice.items())[:6]), hdup[:6], len(own["rows"]) if own else 0, len(doc["rows"]) if doc else 0, len(table["places"]), sum(1 for v in table["places"].values() if v[1])), 900)
             if doc is None:
+                withfig = [row[1] for row in table["rows"] if any((c or "").strip() for c in row[4:])]
                 none.append(code)
+                say("%s has no document: %d rows in its table, %d with any figure (%s); head %s ... %s" % (code, len(table["rows"]), len(withfig), withfig[:12], (table["head"] or [])[:5], (table["head"] or [])[-3:]), 700)
                 continue
             body = json.dumps(doc, separators=(",", ":")).encode()
             sizes.append((len(gzip.compress(body, 6)), len(body), code))
@@ -114,18 +130,30 @@ def main():
             if len(pl) > len(places):
                 places = pl
             # the document's figures are the file's own cells
-            head = table["head"]
-            bad = 0
-            for row in table["rows"][:400]:
-                vals = doc["rows"].get(row[1]) or doc["others"].get(row[1])
+            head = [h.strip() for h in table["head"]]
+            col = {}
+            for i, h in enumerate(head):
+                if i >= 4 and h not in col:
+                    col[h] = i
+            best = {}
+            for row in table["rows"]:                        # a code printed twice: the row with the most figures is the one to compare
+                n = sum(1 for c in row[4:] if (c or "").strip())
+                if row[1] not in best or n > best[row[1]][0]:
+                    best[row[1]] = (n, row)
+            bad, shown = 0, []
+            for key, (_, row) in best.items():
+                vals = doc["rows"].get(key) or doc["others"].get(key)
                 if not vals:
                     continue
                 for i, p in enumerate(doc["periods"]):
-                    cell = row[head.index(p)].strip() if head.index(p) < len(row) else ""
-                    if (vals[i] is None) != (cell == "") or (cell and abs(float(cell) - vals[i]) > 1e-9 * max(1.0, abs(vals[i]))):
+                    cell = row[col[p]].strip() if col[p] < len(row) else ""
+                    num = B.number(cell)
+                    if (vals[i] is None) != (num is None) or (num is not None and abs(num - vals[i]) > 1e-9 * max(1.0, abs(vals[i]))):
                         bad += 1
+                        if len(shown) < 4:
+                            shown.append((key, p, cell, vals[i]))
             if bad:
-                check(False, "%s: %d cells differ from the file" % (code, bad))
+                check(False, "%s: %d cells differ from the file, such as (economy, period, the file's cell, the document's figure) %s" % (code, bad, shown))
             if code in want:
                 docs["wb:" + code] = doc
                 say("%s | %s | %s %s-%s | %d economies, %d others | best of the newest: %d in %s | %s | %d bytes (%d packed)" % (
