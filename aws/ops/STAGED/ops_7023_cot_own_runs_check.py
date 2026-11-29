@@ -22,6 +22,7 @@ REGION, LIVE = "us-east-1", "justhodl-dashboard-live"
 BANK, SCANNER = "justhodl-cftc-full-datasets", "justhodl-cot-extremes-scanner"
 WANT = {"justhodl-cftc-full-daily": ("cron(40 21 * * ? *)", BANK), "justhodl-cot-extremes-scanner-weekly": ("cron(10 22 * * ? *)", SCANNER)}
 GO_LIVE = datetime(2026, 11, 28, 22, 30, tzinfo=timezone.utc)
+HAND = (datetime(2026, 11, 29, 1, 20, tzinfo=timezone.utc), datetime(2026, 11, 29, 1, 30, tzinfo=timezone.utc))      # ops 7026: the bank 01:22 UTC, the desk 01:26 UTC
 _MASK = [(re.compile(r"(api_?key=)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
 
 
@@ -85,8 +86,13 @@ def main():
             days = sorted({datetime.fromtimestamp(e["timestamp"] / 1000, timezone.utc).strftime("%Y-%m-%d") for e in ev})
             per_day = {d: sum(1 for e in ev if datetime.fromtimestamp(e["timestamp"] / 1000, timezone.utc).strftime("%Y-%m-%d") == d) for d in days}
             say("  runs by day: %s" % json.dumps(per_day))
+            # the second pass went live on 2026-11-29 01:22-01:27 UTC with one disclosed run by hand of each engine (ops 7026): those are not runs of their own
+            by_hand = sum(1 for e in ev if HAND[0] <= datetime.fromtimestamp(e["timestamp"] / 1000, timezone.utc) <= HAND[1])
+            if by_hand:
+                say("  of these, %d on 2026-11-29 between 01:20 and 01:30 UTC was the disclosed run by hand of ops 7026" % by_hand)
+                per_day["2026-11-29"] = per_day.get("2026-11-29", 0) - by_hand
             late_days = {d: n for d, n in per_day.items() if d > "2026-11-28" and n > 1}
-            check(not late_days, "%s: at most one run a day after the go-live day%s" % (fn, "" if not late_days else ": %s" % late_days))
+            check(not late_days, "%s: at most one run of its own a day after the go-live day%s" % (fn, "" if not late_days else ": %s" % late_days))
         due = int((now - GO_LIVE).total_seconds() // 86400)
         say("whole days since go-live: %d (so about that many own runs of each are due)" % due)
 
