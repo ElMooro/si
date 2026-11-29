@@ -172,10 +172,10 @@
     "#dw-tabs .dw-tab{font:700 12px/1 var(--font-mono,ui-monospace,monospace);letter-spacing:.3px;padding:9px 14px;border-radius:7px;border:1px solid var(--border,#2B2820);background:transparent;color:var(--fg-2,#b5ad99);cursor:pointer}" +
     "#dw-tabs .dw-tab:hover{color:#F0B429;border-color:#F0B429}#dw-tabs .dw-tab.on{background:#F0B429;border-color:#F0B429;color:#12110C}" +
     "#dw-tabs .dw-chips{display:flex;flex-wrap:wrap;gap:6px 14px;margin-left:6px;font:11px/1.3 var(--font-mono,ui-monospace,monospace);color:var(--fg-2,#8a836f)}#dw-tabs .dw-chips b{color:var(--fg-0,#e8e2d4);font-weight:700}" +
-    ".heatmap-content.dw-on-map{width:100%!important;max-width:1320px!important}" +
+    ".heatmap-content.dw-on-map{width:100%!important;max-width:none!important}" +
     ".dw-on-map .heatmap-header input,.dw-on-map .heatmap-header button{display:none!important}" +
-    "#dw-view{flex:1;min-height:0;overflow-y:auto;padding:16px 18px 40px;background:#0C0B09;color:#e8e2d4;font:13px/1.45 Inter,-apple-system,system-ui,sans-serif;position:relative}" +
-    "#dw-view[hidden]{display:none}#dw-view h2{font:700 13px/1.2 var(--font-mono,ui-monospace,monospace);letter-spacing:.6px;text-transform:uppercase;color:#F0B429;margin:26px 0 10px}" +
+    "#dw-view{flex:1;min-height:0;overflow-y:auto;padding:16px 22px 40px 30px;background:#0C0B09;color:#e8e2d4;font:13px/1.45 Inter,-apple-system,system-ui,sans-serif;position:relative}" +
+    "#dw-view>*{max-width:1480px;margin-left:auto;margin-right:auto}#dw-view[hidden]{display:none}#dw-view h2{font:700 13px/1.2 var(--font-mono,ui-monospace,monospace);letter-spacing:.6px;text-transform:uppercase;color:#F0B429;margin:26px auto 10px}" +
     "#dw-view h3{font:700 12px/1.3 var(--font-mono,ui-monospace,monospace);color:#b5ad99;margin:14px 0 6px;letter-spacing:.3px}" +
     "#dw-view .dm-sh-h h3{font:700 20px/1.2 Inter,-apple-system,system-ui,sans-serif;color:#e8e2d4;margin:0;letter-spacing:0}#dw-view .dm-board h3{margin:0 0 8px;color:#e8e2d4}" +
     ".dm-dim{color:#8a836f}.dm-fine{color:#8a836f;font-size:11.5px;margin:6px 0 0}#dm-status{font-size:12.5px;color:#b5ad99;margin-bottom:10px}#dm-status b{color:#e8e2d4}" +
@@ -516,11 +516,17 @@
       m.innerHTML = h;
       wireCharts(m);
     }
+    /* bring a block to the top of the view by scrolling the view itself: the page around the desk does not move */
+    function bring(el, smooth) {
+      if (!el) return;
+      var top = el.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop - 8;
+      if (host.scrollTo) host.scrollTo({ top: Math.max(0, top), behavior: smooth === false ? "auto" : "smooth" }); else host.scrollTop = Math.max(0, top);
+    }
     function open(iso, scroll) {
       S.sel = iso; tip.style.display = "none";
       drawMap(); table(); sheet();
       var c = cby[iso], row = rowOf(c, by);
-      if (scroll !== false) { var el = q("#dm-sheet"); if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "nearest" }); }
+      if (scroll !== false) bring(q("#dm-sheet"));
       if (row && !ccyDocs[row.ccy]) {
         getJson(KEYS.ccy + row.ccy + ".json").then(function (d) { ccyDocs[row.ccy] = d; }).catch(function () { ccyDocs[row.ccy] = { failed: true }; })
           .then(function () { var now = S.sel && rowOf(cby[S.sel], by); if (now && now.ccy === row.ccy) more(now); });
@@ -577,7 +583,8 @@
     host.addEventListener("mouseleave", function () { tip.style.display = "none"; });
     host.addEventListener("scroll", function () { tip.style.display = "none"; });
 
-    var api2 = { setView: setView, state: S, host: host, tabs: tabs };
+    var api2 = { setView: setView, state: S, host: host, tabs: tabs, bring: bring };
+    win.JHDollarMapView = api2;
     setView(view, true);
     return getJson(KEYS.desk).then(function (d) {
       doc = d;

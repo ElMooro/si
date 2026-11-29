@@ -49,7 +49,8 @@ VIEW = """() => {
     wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, check: (q('#dm-check') || {}).innerText || ''
   };
 }"""
-INSIDE = """(iso) => { const e = document.querySelector("#dm-map [data-iso='" + iso + "']"); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect();
+BRING = """(sel) => { const v = window.JHDollarMapView, e = document.querySelector(sel); if (v && e) v.bring(e, false); return !!(v && e); }"""
+INSIDE = """(iso) => { const e = document.querySelector("#dm-map [data-iso='" + iso + "']"); if (!e) return null; window.JHDollarMapView.bring(document.getElementById('dm-h-map'), false); const r = e.getBoundingClientRect();
   for (let i = 1; i < 40; i++) for (let j = 1; j < 40; j++) { const x = r.left + r.width * i / 40, y = r.top + r.height * j / 40; if (document.elementFromPoint(x, y) === e) return [x, y]; } return null; }"""
 FILLS = """() => { const J = window.JHDollarMap, out = {}; const want = {}; J.STATES.forEach(s => { want[J.fill({ t: J.STATE_TONE[s], kind: 'state', state: s }, 'rg')] = s; }); want[J.PALETTES.rg.none] = 'NONE';
   [...document.querySelectorAll('#dm-map .dm-land')].forEach(e => { const f = (e.getAttribute('fill') || '').toLowerCase(); const k = want[f] || (/dm-hatch/.test(f) ? 'BLANK' : 'OTHER ' + f); out[k] = (out[k] || 0) + 1; }); return out; }"""
@@ -124,7 +125,7 @@ def main():
                 script = fetch(BASE + named[0]) if named else ""
             except Exception as exc:            # noqa: BLE001
                 say("not served yet (%s)" % str(exc)[:100])
-            if len(named) == 1 and "JHDollarMap" in script and "dw-long" in script:
+            if len(named) == 1 and "JHDollarMap" in script and "JHDollarMapView" in script:      # the script as it stands since the view scrolls inside itself
                 break
             time.sleep(15)
             waited += 15
@@ -180,7 +181,7 @@ def main():
             check(any(("%.2f" % dx["last"]) in t for t in g["tiles"]) and any(("$" + group(gold["last"])) in t for t in g["tiles"]) and len(g["tiles"]) >= 5,
                   "the tiles: the dollar index %.2f, gold $%s, how many currencies are up and down, the strongest and the weakest" % (dx["last"], group(gold["last"])))
             check(g["wide"] <= 0 and errs == [], "no sideways scroll, no script error (%s)" % errs[:2])
-            page.evaluate("() => document.getElementById('dm-h-map').scrollIntoView()")
+            page.evaluate(BRING, '#dm-h-map')
             page.wait_for_timeout(400)
             shots["2-map-against-the-dollar"] = page.screenshot(type="jpeg", quality=55)
 
@@ -196,7 +197,7 @@ def main():
             check(got == want, "coloured by the rule, against the dollar, every country wears its currency's state: %s" % got)
             lg = page.evaluate(VIEW)["legend"]
             check(lg[:6] == ["Pumping", "Rising", "Holding steady", "Mixed", "Falling", "Dumping"], "the legend names the six states: %s" % lg)
-            page.evaluate("() => document.getElementById('dm-h-map').scrollIntoView()")
+            page.evaluate(BRING, '#dm-h-map')
             page.wait_for_timeout(300)
             shots["3-pumping-to-dumping"] = page.screenshot(type="jpeg", quality=55)
             page.click("#dm-bar [data-layer='gold']")
@@ -221,7 +222,7 @@ def main():
             jp = by["JPY"]
             check("Japan" in tip and "Japanese yen" in tip and (shown(jp["gold"]["chg"]["3M"]) in numbers(tip) or round(jp["gold"]["chg"]["3M"], 1) in numbers(tip)),
                   "the pointer over Japan reads its currency and the move the document holds (%+.2f%% against gold over three months): %s" % (jp["gold"]["chg"]["3M"], tip.replace("\n", " / ")[:300]))
-            page.evaluate("() => document.getElementById('dm-h-map').scrollIntoView()")
+            page.evaluate(BRING, '#dm-h-map')
             page.wait_for_timeout(300)
             shots["4-against-gold"] = page.screenshot(type="jpeg", quality=55)
             page.click("#dm-bar [data-layer='usd']")
@@ -253,15 +254,19 @@ def main():
             page.click("#dm-sheet-more [data-range='ALL']")
             page.wait_for_timeout(600)
             since = page.evaluate("() => (document.querySelector('#dm-sheet-more .dm-row .dm-dim') || {}).innerText || ''")
-            box = page.evaluate("() => { const s = document.querySelector('#dm-sheet .dm-chartbox svg'); s.scrollIntoView({ block: 'center' }); const q = s.getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; }")
+            page.evaluate(BRING, "#dm-sheet-more")
+            page.wait_for_timeout(300)
+            box = page.evaluate("() => { const q = document.querySelector('#dm-sheet .dm-chartbox svg').getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; }")
             page.mouse.move(box[0] + box[2] * 0.6, box[1] + box[3] * 0.5)
             page.wait_for_timeout(300)
             read = page.evaluate("() => (document.querySelector('#dm-sheet .dm-chartbox .dm-read em') || {}).innerText || ''")
             years = re.findall(r"(\d{4})", since)
             check(bool(years) and int(years[-1]) <= 2010 and "Against the dollar" in read and "Against gold" in read, "everything the bank holds, month by month (%s); the pointer on the chart reads a day: %s" % (since, read[:140]))
-            page.evaluate("() => document.getElementById('dm-sheet').scrollIntoView()")
+            page.evaluate(BRING, '#dm-sheet')
             page.wait_for_timeout(300)
             shots["5-the-yens-sheet"] = page.screenshot(type="jpeg", quality=55)
+            moved = page.evaluate("() => [window.scrollY, document.querySelector('#macro-modal .heatmap-content').getBoundingClientRect().width, document.documentElement.clientWidth]")
+            check(moved[0] == 0 and moved[1] >= moved[2] - 2, "opening a sheet scrolls the map's own view, not the page around the desk (the page is at %d px); the map's view fills the width (%d of %d px)" % (moved[0], moved[1], moved[2]))
 
             r.section("6. Pumping, holding steady, dumping: the three boards")
             lists = doc["lists"]["usd"]
@@ -283,7 +288,7 @@ def main():
                 page.click(".dm-board[data-board='dumping'] .dm-item")
                 page.wait_for_timeout(600)
                 check(page.evaluate("() => (document.querySelector('#dm-sheet h3') || {}).innerText") == d0["name"], "a click on it opens its sheet: %s" % d0["name"])
-            page.evaluate("() => document.getElementById('dm-h-boards').scrollIntoView()")
+            page.evaluate(BRING, '#dm-h-boards')
             page.wait_for_timeout(300)
             shots["6-the-three-boards"] = page.screenshot(type="jpeg", quality=55)
 
@@ -320,7 +325,7 @@ def main():
             n_eur = page.evaluate("() => document.querySelectorAll('#dm-t tbody tr').length")
             check(n_eur == sum(1 for co in doc["countries"] if co["region"] == "eur"), "by region: Europe has %d countries" % n_eur)
             page.click("#dm-tools [data-region='']")
-            page.evaluate("() => document.getElementById('dm-h-table').scrollIntoView()")
+            page.evaluate(BRING, '#dm-h-table')
             page.wait_for_timeout(400)
             shots["7-every-country"] = page.screenshot(type="jpeg", quality=50)
             chk = page.evaluate("() => (document.getElementById('dm-check') || {}).innerText || ''")
@@ -364,10 +369,10 @@ def main():
             tables = page.evaluate("() => [...document.querySelectorAll('#dw-view table')].map(t => { const x = t.closest('.dm-x'); return x ? getComputedStyle(x).overflowX : null; })")
             check(ph["wide"] <= 0 and inner <= 0 and mapw > 300 and ph["sheet"] == "Brazilian real" and perrs == [] and tables and all(t == "auto" for t in tables),
                   "the link ?view=map&c=BRA opens the map with %s; the page is %d px wider than the screen, the map %d px, %d tables each in its own scroll box, errors %s" % (ph["sheet"], ph["wide"], mapw, len(tables), perrs[:2]))
-            page.evaluate("() => document.getElementById('dm-h-map').scrollIntoView()")
+            page.evaluate(BRING, '#dm-h-map')
             page.wait_for_timeout(400)
             shots["9-phone-map"] = page.screenshot(type="jpeg", quality=50)
-            page.evaluate("() => document.getElementById('dm-sheet').scrollIntoView()")
+            page.evaluate(BRING, '#dm-sheet')
             page.wait_for_timeout(400)
             shots["9a-phone-sheet"] = page.screenshot(type="jpeg", quality=50)
             ctx.close()
