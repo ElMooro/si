@@ -58,8 +58,17 @@ The generator adds the script for the dollar page only (`EXTRA`).
   byte; the schedule matches; the deployed manifest gained this one schedule (backup in the private bucket); the
   Lambda's own dry run wrote nothing; ONE run by hand at 14:39:29 UTC (23.9 s, 396 of 1024 MB); a second reading on
   the runner gave the same 122 currencies, every move and state the same.
-PROOF_LINE
-- ops 7043 reads the engine's own runs (read-only, never invokes).
+- ops 7042 live proof in a real browser, 2026-11-29 15:15 UTC: 41 checks, 0 failed. His desk opens exactly as it was
+  (103 series in 9 families, the rebuilt DXY first, the search box); a real click on "World map" draws 184 countries, 167
+  coloured; coloured by the rule every country wears its currency's state on both layers; a real click inside Japan
+  opens the yen's sheet with the document's seven moves against the dollar and against gold and three charts; the
+  three boards hold the document's lists and open whole; the table is whole, sorts both ways, by country (184) and by
+  currency (122); one click returns his desk; the last tab chosen is kept; a 390 px phone; the chart's Dollar button by
+  a real click opens his desk on his own tab, and one more click shows the map inside the chart. Its first run (15:02
+  UTC, 40 checks, 0 failed) was looked at: a white strip right of the map's panel inside the chart, the menu's handle
+  on a heading, the page around the desk scrolling with a sheet. All three repaired before the passing run above.
+- ops 7043 own-runs check 15:16 UTC, 10 checks, 0 failed: version 1.0.0, schedule, no scheduled run due yet, the rebuilt
+  dollar index 104.037 against the bank's own print 104.010 (0.026% apart). Read-only: it never invokes.
 
 ## What the first dry runs found, fixed before any deploy
 

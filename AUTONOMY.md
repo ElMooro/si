@@ -869,3 +869,30 @@ Record: `docs/audit/2026-11-29/global-markets.md`.
 7. **The whole-market profile file:** `price` is in pence, cents or agorot on LSE, JNB and TLV while `marketCap` is in
    whole currency; a market value there can be wrong a thousandfold (a basket weighted by it needs a ceiling).
 8. **The Write tool stores `\uXXXX` escapes as the characters themselves**: a later byte-exact patch must use them.
+
+## Traps banked — ops 7037–7043 (the Dollar desk's world map and its engine, 2026-11-29)
+
+Record: `docs/audit/2026-11-29/dollar-world-map.md`.
+
+1. **`#macro-body` is the Macro desks' scroll box and the observer root that loads their charts.** Wrap it, restyle its
+   overflow or let it grow and every chart loads at once. A second view on such a desk is a sibling box that the script
+   adds; the desk's own view is hidden while the other shows and is never written to.
+2. **Adding to a desk Khalid built: his view stays the one the page opens on.** The new view is a tab beside it and the
+   last tab chosen is kept. Old proofs of the desk then pass unchanged (ops 6835).
+3. **Workspace pages are light by default** (`body[data-chart-theme]`, key `jh_chart_theme`). A new block either reads in
+   both themes through the page's variables or carries its own ground.
+4. **Pages deploy on every push, `[skip-deploy]` or not.** A page that reads a new document goes out after the engine's
+   first light, in its own commit; and a deployment test committed with the engine must not need the page's files.
+5. **A first-light op is idempotent**: once the document exists it only verifies, so running it again for its checks is
+   not a second run of the engine. The Lambda's own dry run before it is an invocation too: disclose both.
+6. **A quote is not a market because a bank holds it.** The price bank carries crypto tickers that look like currency
+   pairs, Sunday stubs, directions rounded to nothing (VNDUSD), quotes that flip to another source for a day, and
+   official rates that never move. Ask by ISO code, drop the stubs, read the direction that prints at or above 1, drop
+   a jump the next close takes back, hold back a noisy quote's last jump, and leave out a quote that flips ten times a
+   year.
+7. **Three moves must chain.** Currency against gold = currency against the dollar carried by the dollar against gold,
+   only if all three windows start on the same days: measure against gold on gold's own days with the currency's close
+   on or before each. A check that chains them finds an anchor a day apart (3 points on a 2%-a-day tape).
+8. **Holding 248 parsed documents costs 970 MB.** Turn each into its series inside the reader thread and let it go.
+9. **A country's box centre is often sea.** A proof clicks a point that `elementFromPoint` confirms is the country; and
+   it scrolls through the view's own `bring()`, since `scrollIntoView` also moves the page around a fixed-height desk.
