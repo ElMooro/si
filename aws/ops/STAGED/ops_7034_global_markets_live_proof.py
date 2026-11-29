@@ -97,7 +97,7 @@ def main():
                 chart = "&gm=20261129&" if REHEARSAL else fetch(BASE + "/chart.html?t=%d" % (time.time() * 1000))
             except Exception as exc:            # noqa: BLE001
                 say("not served yet (%s)" % str(exc)[:100])
-            if 'id="gm-host"' in html and "&gm=20261129&" in chart:
+            if 'id="gm-host"' in html and ".gm-x{" in html and "&gm=20261129&" in chart:      # .gm-x: the page as it stands since the phone fix
                 break
             time.sleep(15)
             waited += 15

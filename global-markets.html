@@ -74,6 +74,7 @@ a{color:var(--acc)}
 .gm-tip-why{margin-top:5px;padding-top:5px;border-top:1px solid var(--line);color:var(--mute)}
 .gm-today{font-size:12.5px;margin:0 0 6px;line-height:1.8}
 .gm-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gm-cols>div{min-width:0}
 .gm-card{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 8px;color:var(--txt);font:inherit;cursor:pointer}
 .gm-card:hover{border-color:var(--acc)}
 .gm-card-h{display:flex;align-items:center;gap:8px;justify-content:space-between}
@@ -83,6 +84,9 @@ a{color:var(--acc)}
 .gm-badge{display:inline-block;border-radius:10px;padding:1px 9px;font-family:var(--mono);font-size:10.5px;color:#fff;font-weight:600;white-space:nowrap}
 .gm-badge-none{background:var(--panel2);color:var(--dim);border:1px solid var(--line2)}
 .gm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.gm-x{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
+.gm-ld span{min-width:0;overflow-wrap:anywhere}
+.gm-first,.gm-card-w,.gm-drv-t,.gm-heads li{overflow-wrap:anywhere}
 table.gm-t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
 table.gm-t th,table.gm-t td{padding:5px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
 table.gm-t th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel);position:sticky;top:0}
@@ -209,7 +213,7 @@ table.gm-ev td:nth-child(2),table.gm-co td:first-child{white-space:normal}
   <div id="gm-tip" data-jh-chrome="1"></div>
 </div>
 
-<script src="/jh-global-markets.js?v=20261129a"></script>
+<script src="/jh-global-markets.js?v=20261129b"></script>
 <script>
 (function(){ if(window.JHGlobalMarkets) window.JHGlobalMarkets.mount(window); })();
 </script>

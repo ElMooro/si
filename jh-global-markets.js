@@ -390,6 +390,9 @@
         "<button type='button' class='gm-btn' id='gm-csv'>Save as a file</button><span class='gm-dim' id='gm-count'></span>";
     }
 
+    /* a table wider than a phone scrolls inside its own box; the page never scrolls sideways */
+    function wrapTables(h) { return h.replace(/<table class='gm-t/g, "<div class='gm-x'><table class='gm-t").replace(/<\/table>/g, "</table></div>"); }
+
     /* ---- one country's sheet */
     function lineChart(lines, o) {
       var W = o.w || 760, H = o.h || 220, L = 46, R = 10, T = 10, B = 22, xs = [], lo = Infinity, hi = -Infinity, i, j;
@@ -470,7 +473,7 @@
           "<div class='gm-cols'><div><h5>Lifted it, " + esc(lw) + "</h5>" + lst(ld.up) + "</div><div><h5>Dragged it, " + esc(lw) + "</h5>" + lst(ld.down) + "</div></div></div>";
       }
       h += "<div id='gm-sheet-more'>" + (cd ? more(c, cd) : "<div class='gm-dim'>Reading " + esc(c.name) + "'s own document…</div>") + "</div>";
-      el.innerHTML = h;
+      el.innerHTML = wrapTables(h);
       wireCharts(el);
     }
     function more(c, cd) {
@@ -554,7 +557,7 @@
         "<p class='gm-fine'>Everything comes from the site's own warehouse; the engine asks no provider. Run " + esc(String(doc.generated_at || "").replace("T", " ").slice(0, 16)) + " UTC, engine " + esc(doc.version) + ". The desk's own document: <a href='/" + KEYS.desk + "' target='_blank' rel='noopener'>" + KEYS.desk + "</a></p>" +
         ((doc.left_out || []).length ? "<h3>Left out, and why</h3><ul class='gm-rules'>" + doc.left_out.map(function (x) { return "<li><b>" + esc(x.name) + "</b> (" + esc(x.what) + "): " + esc(x.why) + "</li>"; }).join("") + "</ul>" : "") +
         ((doc.notes || []).length ? "<h3>Notes of this run</h3><ul class='gm-rules'>" + doc.notes.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + "</div></div>";
-      q("#gm-method-body").innerHTML = h;
+      q("#gm-method-body").innerHTML = wrapTables(h);
     }
     function render() { q("#gm-status").innerHTML = statusLine(doc); bar(); drawMap(); glance(); board(); regions(); tableBar(); table(); sheet(); method(); }
 
