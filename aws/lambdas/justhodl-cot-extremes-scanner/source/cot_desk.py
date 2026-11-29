@@ -196,7 +196,8 @@ def one_market(code, legacy, detail_report, detail, px):
         ratio = M.share(gs["net"], r_oi)
         spark[role] = [pct(v, 1) for v in ratio[-SPARK_WEEKS:]]
         if px and core:
-            study = M.what_followed(r_ords, ratio, px["ords"], px["closes"], EXTREME_HIGH, EXTREME_LOW, release_days=RELEASE_DAYS)
+            study = M.what_followed(r_ords, ratio, px["ords"], px["closes"], EXTREME_HIGH, EXTREME_LOW, release_days=RELEASE_DAYS,
+                                    mark_jumps=px.get("what") == "future")
             r_dates = legacy["dates"] if report == "legacy" else detail["dates"]
             studies[role], full[role] = compact_study(study, r_dates), full_study(study, r_dates)
     row["spark"] = spark
@@ -340,7 +341,7 @@ def build(panel, prices, today, log=print):
             "A rank is where this week's net position (as a share of open interest) stands among the earlier weeks of the window, this week left out. It needs %d earlier weeks, and a history that reaches back %d%% of the window." % (M.MIN_OBS, round(100 * M.COVER)),
             "Prices are the warehouse's banked daily closes. Futures prices are the nearest contract as banked, not adjusted for the roll from one contract month to the next: they show what the front price did, not what a position held through the rolls earned. Stock indexes are the cash index; a currency is its value in US dollars. Where the warehouse does not hold a market's own price, a named instrument stands in and the sheet says so; a stand-in is never used for a dollar figure.",
             "A dollar figure is contracts times the contract size times the price on the report date; for Treasuries and short rates it is the face value held.",
-            "What followed counts the price change after past extremes, from the first close after the report's normal publication day. It is a count of what happened, not a forecast. A window that holds a one-day move of more than 25% in the banked price - a contract roll, or a dislocation such as crude oil in April 2020 - is counted and marked.",
+            "What followed counts the price change after past extremes, from the first close after the report's normal publication day. It is a count of what happened, not a forecast. For a futures price, a window that holds a one-day move of more than 25% - a contract roll, or a dislocation such as crude oil in April 2020 - is counted and marked.",
         ],
     }
     log("[cot] desk: report %s, %d markets (%d leaders, %d with a price), %d market documents" % (

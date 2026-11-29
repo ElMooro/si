@@ -325,6 +325,10 @@ def a_window_that_holds_a_roll_or_a_dislocation_is_counted_and_marked():
     assert study["high"]["after"]["13"]["n"] == plain["high"]["after"]["13"]["n"]                           # marked, never dropped
     dates = ["d%d" % i for i in range(n)]
     assert D.full_study(study, dates)["high"]["list"][0]["jump"] == ["13", "26"] and "jump" not in D.full_study(plain, dates)["high"]["list"][0]
+    # a cash index, a currency or a coin has no roll: a large day in it is the market itself, and nothing is marked
+    unmarked = M.what_followed(ords, values, p_ords, p_closes, mark_jumps=False)
+    assert all("jump" not in e for e in unmarked["high"]["list"]) and "jump" not in unmarked["high"]["after"]["13"]
+    assert unmarked["high"]["list"][0]["fwd"] == one["fwd"]
 
 
 @test

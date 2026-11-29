@@ -500,7 +500,7 @@
     function renderStatus() {
       var nd = nextDue(doc, today), gen = doc.generated_at ? new Date(doc.generated_at) : null;
       var stale = gen && (Date.now() - gen.getTime()) > 2.5 * DAY && !opt.today;
-      var s = '<div class="cd-status' + (nd.late ? " late" : "") + '">';
+      var s = '<div class="cd-status' + (nd.late ? " late" : "") + '" data-jh-chrome="1">';
       var moved = nd.moved_by && nd.moved_by.length ? " (" + esc(nd.moved_by.join(" and ")) + " moves it from the Friday)" : "";
       s += "<strong>Positions at the close of " + esc(fmtDate(doc.report_date, true)) + "</strong>, published " + esc(fmtDate(doc.normally_published, true)) + " · " + nd.age + " days old. ";
       if (nd.late) s += "The next report (positions of " + esc(fmtDate(nd.next_report, true)) + ") was due " + esc(fmtDate(nd.due, true)) + moved + " and is not out" + (nd.known ? "." : ": a US federal holiday in the week moves publication later.") + " It appears here the evening the CFTC publishes it.";
@@ -895,7 +895,7 @@
       if (what === "future" || anyJump || (m.px && m.px.stand)) {
         s += '<p class="cd-note">';
         if (what === "future") s += "This price is the nearest futures contract as banked, not adjusted for the roll from one contract month to the next: it shows what the front price did, not what a position held through the rolls earned. ";
-        if (anyJump) s += '<span class="cd-dag">†</span> A one-day move of more than 25% in this price falls inside the window — a contract roll, or a dislocation (crude oil in April 2020). The window is counted like any other; the mark says which figures it sits in. ';
+        if (anyJump) s += '<span class="cd-dag">†</span> A one-day move of more than 25% in this futures price falls inside the window — a contract roll, or a dislocation (crude oil in April 2020). The window is counted like any other; the mark says which figures it sits in. ';
         if (m.px && m.px.stand) s += esc(m.px.stand);
         s += "</p>";
       }

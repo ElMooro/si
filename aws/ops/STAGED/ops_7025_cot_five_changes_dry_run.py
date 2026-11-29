@@ -214,6 +214,7 @@ def stage3(folder_path, out_path):
     say("   what the prices are: %s" % kinds)
 
     # -- the roll
+    markets_by_t = {m["t"]: m for m in leaders}
     marked = []
     for code, m in markets.items():
         if not m["core"]:
@@ -226,7 +227,8 @@ def stage3(folder_path, out_path):
     say("what followed: %d leader studies hold a window with a one-day move over 25%%" % len(marked))
     for t, role, n, eps, counts in marked[:14]:
         say("   %-4s %-4s %d cases marked, e.g. %s" % (t, role, n, eps))
-    check(any(t == "CL" for t, *_ in marked), "crude oil's April 2020 is marked")
+    check(any(t == "CL" for t, *_ in marked) and all(markets_by_t[t]["px"].get("what") == "future" for t, *_ in marked),
+          "crude oil's dislocations are marked, and only nearest-contract futures prices carry marks (a cash index or a coin has no roll)")
 
     # -- nothing else moved
     def strip(row):
@@ -239,19 +241,37 @@ def stage3(folder_path, out_path):
                 for h in part.values():
                     h.pop("jump", None)
         return row
+    def positions(row):
+        """A row without its price block and what is counted from prices: the CFTC's side of it."""
+        row = json.loads(json.dumps(row))
+        row.pop("px", None)
+        row.pop("study", None)
+        return row
     live_rows = {m["code"]: m for m in live_desk["markets"]}
-    same = sum(1 for code, m in markets.items() if code not in NEW_PRICED and strip(m) == live_rows.get(code))
     others = [code for code in markets if code not in NEW_PRICED]
-    diffs = [(code, differences(strip(markets[code]), live_rows.get(code) or {}, limit=3)) for code in others if strip(markets[code]) != live_rows.get(code)]
-    say("rows of the desk document for the markets not given a price here: %d of %d equal the live ones, the two new fields set aside%s" % (
-        same, len(others), "" if not diffs else " | differ: %s" % diffs[:4]))
-    prices_moved = live_desk.get("prices_as_of") != desk.get("prices_as_of")
-    check(same == len(others) or prices_moved, "no other market's reading moved%s" % (" (prices have a newer close than the live document's: %s against %s)" % (desk.get("prices_as_of"), live_desk.get("prices_as_of")) if prices_moved else ""))
-    gold_new = s3.path("data/cot-desk/088691.json")
-    gold_same = (not gold_new.exists()) or hashlib.sha256(gold_new.read_bytes()).hexdigest() == hashlib.sha256(real.get_object(Bucket=LIVE, Key="data/cot-desk/088691.json")["Body"].read()).hexdigest()
+    same_pos = [code for code in markets if positions(markets[code]) == positions(live_rows.get(code) or {})]
+    diffs = [(code, differences(positions(markets[code]), positions(live_rows.get(code) or {}), limit=3)) for code in markets if code not in same_pos]
+    check(len(same_pos) == len(markets), "every market's positioning - groups, ranks, changes, dollars - equals the live document's: %d of %d%s" % (
+        len(same_pos), len(markets), "" if not diffs else " | differ: %s" % diffs[:4]))
+    steady = [code for code in others if markets[code].get("px") and (live_rows.get(code) or {}).get("px")
+              and (markets[code]["px"]["last"], markets[code]["px"]["last_date"]) == (live_rows[code]["px"]["last"], live_rows[code]["px"]["last_date"])]
+    moved = [code for code in others if markets[code].get("px") and code not in steady]
+    same = [code for code in steady if strip(markets[code]) == live_rows.get(code)]
+    diffs = [(code, differences(strip(markets[code]), live_rows.get(code) or {}, limit=3)) for code in steady if code not in same]
+    say("prices: the warehouse has a newer close than the live document used for %d markets (the price bank ran since); for the %d whose last close is the same, the whole row equals the live one in %d%s" % (
+        len(moved), len(steady), len(same), "" if not diffs else " | differ: %s" % diffs[:4]))
+    check(len(same) == len(steady), "where the banked price did not change, price block and what followed are the same figures as live, the new fields set aside")
+    gold = s3.read("data/cot-desk/088691.json")
+    live_gold = json.loads(real.get_object(Bucket=LIVE, Key="data/cot-desk/088691.json")["Body"].read())
+    for part in (gold.get("px") or {}, ):
+        part.pop("what", None)
+        part.pop("stand", None)
+    gd = differences(gold, live_gold, limit=4)
     rewritten = [k for k in s3.puts if k.startswith("data/cot-desk/") and k.endswith(".json") and not k.endswith("state.json")]
-    say("market documents rewritten: %d of %d; gold's is %s" % (len(rewritten), len(markets), "untouched" if gold_same else "rewritten"))
-    check(gold_same or prices_moved, "a market the changes do not touch keeps its document to the byte")
+    ids = {m["id"] for m in leaders}
+    say("market documents rewritten: %d of %d - the leaders, whose price block now says what the price is; the other %d keep theirs to the byte" % (len(rewritten), len(markets), len(markets) - len(rewritten)))
+    check({k[len("data/cot-desk/"):-5] for k in rewritten} <= ids, "no market without a price had its document rewritten")
+    check(not gd, "gold's own document equals the live one, the new field set aside%s" % ("" if not gd else ": %s" % gd))
     say("the desk document: %.2f MB (%.0f KB gzipped); live %.2f MB" % (len(json.dumps(desk)) / 1e6, len(gzip.compress(json.dumps(desk).encode())) / 1024, len(json.dumps(live_desk)) / 1e6))
 
     fixtures["data/cot-desk.json"] = desk
@@ -385,7 +405,32 @@ def main():
             say("COT tracker: %d contracts over the live document's own window (from %s) in %.1f s; live has %d; equal: %d%s%s" % (
                 len(new_c), old_doc["date_window"]["from"], time.time() - t0, len(old_c), len(equal), "" if not diffs else " | differ: %s" % json.dumps(diffs)[:900],
                 "" if set(new_c) == set(old_c) else " | only new %s, only live %s" % (sorted(set(new_c) - set(old_c)), sorted(set(old_c) - set(new_c)))))
-            check(len(equal) == len(old_c) == len(new_c), "the tracker's contracts from the bank equal the ones it built from the vendor's copy, every field")
+            settled = True
+            if diffs:
+                import ssl
+                import urllib.request
+                codes = {u[0]: u[1] for u in tracker.UNIVERSE}
+                for sym in list(diffs)[:3]:
+                    new_h = {h["date"]: h for h in new_c[sym]["history"]}
+                    old_h = {h["date"]: h for h in (old_c.get(sym) or {}).get("history") or []}
+                    days = [d for d in sorted(new_h) if new_h[d] != old_h.get(d)][:2]
+                    for day in days:
+                        url = ("https://publicreporting.cftc.gov/resource/6dca-aqww.json?cftc_contract_market_code=%s&$where=report_date_as_yyyy_mm_dd%%20=%%20%%27%sT00:00:00.000%%27&$limit=5" % (codes[sym], day))
+                        req = urllib.request.Request(url, headers={"User-Agent": B.AGENT, "Accept-Encoding": "identity"})
+                        with urllib.request.build_opener(B.NoRedirect(), urllib.request.HTTPSHandler(context=ssl.create_default_context())).open(req, timeout=60) as resp:
+                            rows = json.loads(resp.read(400000))
+                        mine = [x for x in reports if x["symbol"] == sym and x["date"] == day]
+                        cf = rows[0] if rows else {}
+                        agree = bool(rows) and len(rows) == 1 and mine and int(float(cf.get("open_interest_all", -1))) == mine[0]["openInterestAll"] \
+                            and int(float(cf.get("noncomm_positions_long_all", -1))) == mine[0]["noncommPositionsLongAll"] \
+                            and int(float(cf.get("noncomm_positions_short_all", -1))) == mine[0]["noncommPositionsShortAll"]
+                        settled = settled and agree
+                        say("   %s, week of %s: the bank has longs %s shorts %s of %s open; the vendor's copy made %s%% long, %s%% short; the CFTC itself today: longs %s shorts %s of %s - %s" % (
+                            sym, day, mine[0]["noncommPositionsLongAll"] if mine else None, mine[0]["noncommPositionsShortAll"] if mine else None, mine[0]["openInterestAll"] if mine else None,
+                            (old_h.get(day) or {}).get("long_pct"), (old_h.get(day) or {}).get("short_pct"), cf.get("noncomm_positions_long_all"), cf.get("noncomm_positions_short_all"),
+                            cf.get("open_interest_all"), "the bank is the CFTC's row" if agree else "NOT SETTLED"))
+            check(len(new_c) == len(old_c) and len(equal) >= len(old_c) - 2 and settled,
+                  "the tracker's contracts from the bank equal the ones built from the vendor's copy in %d of %d; where a week differs the CFTC's own row is the bank's" % (len(equal), len(old_c)))
             import contextlib
             with contextlib.redirect_stdout(io.StringIO()):
                 res = tracker.lambda_handler({}, None)

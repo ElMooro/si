@@ -195,7 +195,7 @@ def jump_days(p_ords, p_closes, size=JUMP):
 
 
 def what_followed(ords, values, p_ords, p_closes, high=95.0, low=5.0, weeks=156, min_obs=78, horizons=(4, 13, 26),
-                  gap_weeks=13, release_days=3, entry_wait=10, exit_age=10):
+                  gap_weeks=13, release_days=3, entry_wait=10, exit_age=10, mark_jumps=True):
     """What the price did after the weeks a positioning series stood at an extreme of its own trailing window.
 
     The rank of each week uses only the `weeks` weeks before it. The price is taken at the first close AFTER the
@@ -205,11 +205,12 @@ def what_followed(ords, values, p_ords, p_closes, high=95.0, low=5.0, weeks=156,
 
     A banked futures price is the nearest contract, not adjusted for the roll, and one market has printed below zero:
     a window that holds a one-day move of more than a quarter is counted like any other and marked (`jump`), so a
-    reader can see which figures a roll or a dislocation sits inside.
+    reader can see which figures a roll or a dislocation sits inside. `mark_jumps` is for those prices only: a cash
+    index, a currency or a coin has no roll, and a large day in it is the market itself.
 
     Returns None when fewer than 104 weeks can be ranked and priced."""
     rank = rolling_rank(ords, values, weeks, min_obs)
-    jumps = jump_days(p_ords, p_closes)
+    jumps = jump_days(p_ords, p_closes) if mark_jumps else []
     rows = []
     for i, r in enumerate(rank):
         if r is None:
