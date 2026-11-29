@@ -539,16 +539,17 @@ def main():
         local = (ROOT / "jh-world-map.js").read_text(encoding="utf-8")
         check(all(c in kit for c in ("#089981", "#f23645", "#3b82f6", "#F0B429")) and "JHWorldMap" in kit, "the kit as served kept its data colours (%d bytes; the repo's is %d): the site build did not recolour it" % (len(kit.encode()), len(local.encode())))
         ready = []
+        deadline = time.time() + (5 if REHEARSAL else 780)     # one wait for the whole site, not one for each page
         for d in desks:
-            deadline = time.time() + (5 if REHEARSAL else 780)
             while True:
                 html = fetch(BASE + d["page"] + "?t=%d" % (time.time() * 1000))
                 n = html.count('data-jwm-desk="%s"' % d["key"])
                 if (n == 1 and html.count("/jh-world-map.js?v=" + TAG) == 1 and html.count("/jh-world-map-desks.js?v=" + TAG) == 1) or time.time() > deadline:
                     break
                 time.sleep(20)
+            tags = sorted(set(re.findall(r"/jh-world-map(?:-desks)?\.js\?v=(\w+)", html)))
             if check(n == 1 and html.count("/jh-world-map.js?v=" + TAG) == 1 and html.count("/jh-world-map-desks.js?v=" + TAG) == 1 and html.index("/jh-world-map.js?v=") < html.index("/jh-world-map-desks.js?v="),
-                     "%s is served with the map's place once and its two scripts once (the copy tagged %s), the kit first" % (d["page"], TAG)):
+                     "%s is served with the map's place once and its two scripts once (the copy tagged %s; served: %s), the kit first" % (d["page"], TAG, tags)):
                 ready.append(d)
 
         sync_playwright = A.ensure_playwright(r.log)

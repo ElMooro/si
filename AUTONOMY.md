@@ -929,3 +929,26 @@ Record: `docs/audit/2026-11-29/dollar-world-map.md`.
   private bucket) and sets `MaximumRetryAttempts=0`; the repo's manifest alone does not reach the bucket.
 - **Held-back engines deploy only with a push that touches their folders.** Put a real change in each, not a blank line.
 
+
+## Traps banked — ops 7052–7064 (the world map on eleven more pages, 2026-11-29)
+
+- **A new desk in `jh-world-map-desks.js` needs a new `?v=` tag on EVERY page that carries the map.** The edge and a
+  visitor's browser keep the old copy under the old tag, and a host whose desk the old copy does not know stays empty.
+  `tests/deployment/test_world_data.py` holds every page to one tag; `ops_7054` waits for the tag the repo's pages ask for.
+- **A map never downloads a large document a second time.** For two documents of 9 and 15 MB a small engine cuts what a
+  map draws (`justhodl-trade-map`); for the 8 MB geo document, read uncached by its page, the map draws the table the
+  page itself rendered (`desk.page`), and waits until that table is whole ("N of N countries").
+- **A research engine that withholds a figure is drawn without it.** No ranking board on the geo page, the legacy
+  recession score under its own "diagnostic output" label, cargo as "estimated tons", never trade value.
+- **World Bank zips**: three files (data, Metadata_Country, Metadata_Indicator); a row is an economy when the World Bank
+  gives it a region - in the file or in the main table from `SP.POP.TOTL`, since smaller databases ship none; six
+  economies are printed twice in some files (the row with more figures stands); headings can be quarters (`2026Q2`),
+  years to 2100, or not periods at all (`Annual`, `TG2030`: no document).
+- **The IMF's SDMX `SCALE` is a display note**: figures in the file are in units. `CONTACT_POINT` in its header is
+  address-shaped: read only the two dates and the flow name.
+- **A long run is watched by what it writes** (`InvocationType="Event"`, poll the index), never by holding the call open.
+- **`sign(v, d)` in jh-dollar-map.js formats a signed number**; it is not the sign alone.
+- **A check "nothing is wider than the window" must tell the map's parts from the page's**: data.html is wider from the
+  site's side panel with or without the map (ops 7063).
+- **A read that failed on the way is retried next run; a file that does not open is recorded and not retried** until the
+  bank's sha changes (`lambda_function.lasting`).
