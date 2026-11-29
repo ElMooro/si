@@ -32,6 +32,7 @@ RECORD_YEARS = 5               # a record low or high is called only with at lea
 RECORD_BAND = 0.5              # within this many percent of the extreme close
 RECORD_RANGE = 3.0             # ... and only for a currency that moves: a one-year range at least this wide (a band's edge is not a record)
 NOISY = 3                      # this many bad prints in a year make a quote noisy: a jump on its last close is held back until the next
+UNUSABLE = 10                  # this many and it is not a market's quote at all: the currency is left out and named
 STATES = ("PUMPING", "RISING", "STEADY", "MIXED", "FALLING", "DUMPING")
 PLAIN = {"PUMPING": "Pumping", "RISING": "Rising", "STEADY": "Holding steady", "MIXED": "Mixed", "FALLING": "Falling", "DUMPING": "Dumping"}
 # percent moves that make a state.  Gold swings about twice as far as a currency does, so its bands are twice as wide.
@@ -194,6 +195,10 @@ def build(store, now, log=print):
         p["series"], dropped = W.despike(p["series"])
         p["quote"] = quoted[-1][1]
         recent = [d for d in dropped if _days_behind(d, p["series"][-1][0]) <= 365]
+        if len(recent) >= UNUSABLE:
+            left_out.append({"ccy": ccy, "name": U.CURRENCY_NAME.get(ccy, ccy), "countries": uses[ccy],
+                             "why": "its quote in the bank flipped between two levels %d times in the last year: not a usable series" % len(recent)})
+            continue
         if recent:
             spikes[ccy] = recent
         if len(recent) >= NOISY and len(p["series"]) > 30:
@@ -368,7 +373,8 @@ def build(store, now, log=print):
             "gold_bands": "Against gold the same rule with bands twice as wide (%(big_m).0f%% / %(big_q).0f%%, steady inside %(calm_m).0f%% / %(calm_q).0f%%): gold swings about twice as far as a currency does." % BANDS["gold"],
             "fixed": "Fixed = unchanged on %d or more of the last 260 closes, or a whole one-year range under %.0f%%." % (FLAT_FIXED, RANGE_FIXED),
             "bad_prints": "A close that jumps %.0f%% or more and is taken back by the next close is a bad print and is left out. The last close has no next one: it is kept, "
-                          "unless the quote has had %d or more bad prints this year and jumps again, when it is held back until the next close." % (W.SPIKE, NOISY),
+                          "unless the quote has had %d or more bad prints this year and jumps again, when it is held back until the next close. A quote with %d or more in a year "
+                          "is not used at all." % (W.SPIKE, NOISY, UNUSABLE),
             "gold_days": "A move against gold is measured on gold's own days with the currency's close on or before each, so it equals the move against the dollar carried by the dollar's own move against gold.",
             "dollar": "The United States is drawn by the dollar index rebuilt on the bank's closes (ICE's six-pair formula); against gold it is the dollar itself.",
             "shared": "Euro members, the CFA and CFP franc unions, countries that use another's currency and the two fixed at par are drawn by that currency, and say so.",

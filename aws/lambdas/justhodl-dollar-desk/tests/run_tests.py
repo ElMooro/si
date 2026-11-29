@@ -107,6 +107,11 @@ def bank(s3, skip=(), only=None):
                 rows[-back] = (d, v * 1.03)
             d, v = rows[-1]
             rows[-1] = (d, v * 0.95)                                             # and a jump on the last close, with no next one to confirm it
+        elif ccy == "SOS":
+            rows = path(n, base=570.0, wiggle=0.0)
+            for back in range(20, 240, 20):                                      # eleven days on another source this year: not a market's quote
+                d, v = rows[-back]
+                rows[-back] = (d, v * 1.06)
         elif ccy == "VND":
             rows = path(n, per_month=0.3, base=25000.0)
             put_series(s3, "VNDUSD", [(d, 3.9e-05) for d, _ in rows])            # the rounded direction: never the one read
@@ -217,7 +222,7 @@ def test_the_universe():
     assert sorted(uses["USD"]) == ["ECU", "PAN", "PRI", "SLV", "TLS", "USA"]
     assert [c[0] for c in U.COUNTRIES if c[3] == "none"] == ["AGO", "AZE", "BLR", "ERI", "IRN", "KGZ", "MNG", "MRT", "PRK", "SLB", "SSD", "SUR", "SYR", "VEN", "VUT", "ZWE"]
     assert all(c[6] for c in U.COUNTRIES if c[0] in ("HKG", "SGP", "BHR", "MLT", "MUS")) and "XAUUSD" in U.pairs_wanted() and "USDTRY" in U.pairs_wanted() and "TRYUSD" in U.pairs_wanted()
-    assert not any(ccy in uses for ccy in ("AOA", "AZN", "VES"))
+    assert not any(ccy in uses for ccy in ("AOA", "AZN", "VES", "LSL")) and "LSO" in uses["ZAR"] and "USDLSL" not in U.pairs_wanted()
 
 
 def test_a_whole_run():
@@ -257,11 +262,12 @@ def test_a_whole_run():
     # left out, with the reason; blank, with the reason
     out_by = {x["ccy"]: x["why"] for x in desk["left_out"]}
     assert "no pair" in out_by["MXN"] and "behind the newest" in out_by["KES"] and "MXN" not in by and "KES" not in by
+    assert "flipped between two levels 11 times" in out_by["SOS"] and "SOS" not in by and "is not used at all" in desk["rules"]["bad_prints"]
     cby = {c["iso3"]: c for c in desk["countries"]}
-    assert "why_blank" in cby["MEX"] and "why_blank" in cby["KEN"] and "no quote in any bank" in cby["VEN"]["why_blank"] and cby["VEN"]["ccy"] == "VES"
+    assert "why_blank" in cby["MEX"] and "why_blank" in cby["KEN"] and "flipped" in cby["SOM"]["why_blank"] and cby["LSO"]["ccy"] == "ZAR" and cby["LSO"]["how"] == "par" and "LSO" in by["ZAR"]["countries"] and "no quote in any bank" in cby["VEN"]["why_blank"] and cby["VEN"]["ccy"] == "VES"
     assert cby["DEU"]["ccy"] == "EUR" and cby["DEU"]["how"] == "euro" and cby["ECU"]["how"] == "uses" and cby["ECU"]["ccy"] == "USD" and cby["BTN"]["how"] == "par" and "at par" in cby["BTN"]["note"]
     assert cby["HKG"]["dot"] == [114.17, 22.32] and "dot" not in cby["DEU"]
-    assert desk["counts"]["countries"] == 184 and desk["counts"]["countries_blank"] == 18 and desk["counts"]["countries_with_a_quote"] == 166 and len(desk["blank"]) == 18
+    assert desk["counts"]["countries"] == 184 and desk["counts"]["countries_blank"] == 19 and desk["counts"]["countries_with_a_quote"] == 165 and len(desk["blank"]) == 19
     # gold loses 3% a month: the dollar pumps against gold, and so does a currency fixed to it; the lira, losing as fast, holds steady
     u = by["USD"]
     assert u["is_dollar"] and u["gold"]["state"] == "PUMPING" and u["gold"]["chg"]["3M"] > 8 and u["gold"]["px"] == desk["gold"]["spot"]["last"]
