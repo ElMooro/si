@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ENGINE = ROOT / 'aws/lambdas/justhodl-dollar-desk'
 SOURCE = ENGINE / 'source'
-MODULES = ('lambda_function.py', 'dw_desk.py', 'dw_universe.py', 'dw_warehouse.py', 'gm_math.py')
+MODULES = ('lambda_function.py', 'dw_catalog.py', 'dw_desk.py', 'dw_dollar.py', 'dw_universe.py', 'dw_warehouse.py', 'gm_math.py')
 
 
 def text(path):
@@ -19,7 +19,7 @@ def text(path):
 def test_engine_suite_passes_offline():
     run = subprocess.run([sys.executable, str(ENGINE / 'tests/run_tests.py')], capture_output=True, text=True, timeout=600)
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-2000:]
-    assert '12 tests passed' in run.stdout, run.stdout[-400:]
+    assert '20 tests passed' in run.stdout, run.stdout[-400:]
 
 
 def test_engine_reads_the_bucket_only_and_never_a_provider():
@@ -27,11 +27,21 @@ def test_engine_reads_the_bucket_only_and_never_a_provider():
     for name in MODULES:
         src = (SOURCE / name).read_text(encoding='utf-8')
         for word in ('financialmodelingprep', 'polygon.io', 'apikey', 'api_key', 'managed_secret', 'stlouisfed', 'urlopen', 'requests', 'telegram', '\x40'):
+            if name == 'dw_dollar.py' and word == 'urlopen':
+                continue
             assert word not in src, (name, word)
+    # 1.1.0: one door out of the bucket, and it is the site's own - the resolver the Dollar desk's cards read their FRED series through
+    dollar = (SOURCE / 'dw_dollar.py').read_text(encoding='utf-8')
+    assert dollar.count('urlopen(') == 1 and dollar.count('http') == 1 and 'RESOLVER = "https://justhodl-data-proxy.raafouis.workers.dev/series?id="' in dollar
+    assert 'ASK_AGAIN_HOURS = 20' in dollar and 'put_object' not in dollar and 'AGENT = "JustHodlBot/1.0 justhodl-dollar-desk"' in dollar
+    assert 'SHORTAGE_KEY = "data/ciss-dollar-shortage.json"' in dollar and 'SWAPS_KEY = "data/warm/nyfed-markets/fxs-history.json.gz"' in dollar and 'HOLDERS_KEY = "data/tic-flows.json"' in dollar
     handler = (SOURCE / 'lambda_function.py').read_text(encoding='utf-8')
     # the keys it writes are literal in the handler (the engine manifest reads them there), and it deletes nothing
     assert 'DESK_KEY = "data/dollar-desk.json"' in handler and 'CURRENCY_ROOT = "data/dollar-desk/"' in handler and 'STATE_KEY = "data/dollar-desk/state.json"' in handler
     assert 'delete_object' not in handler and 'MIN_CURRENCIES = 90' in handler and handler.count('s3.put_object(') == 1
+    # the new part is called inside a try and after the thin-bank refusal: it can fail whole without touching the currencies
+    assert handler.index('raise RuntimeError("only %d currencies') < handler.index('X.extend(desk, store, now') < handler.index('if event.get("dry_run"):')
+    assert 'asking=(not event.get("dry_run")) or bool(event.get("ask"))' in handler and '_put(X.STATE_KEY, dollar_state)' in handler
     assert 'if event.get("dry_run"):' in handler and handler.index('if event.get("dry_run"):') < handler.index('_put(CURRENCY_ROOT')
     warehouse = (SOURCE / 'dw_warehouse.py').read_text(encoding='utf-8')
     assert 'FMP_ROOT = "data/warm/fmp/historical-price-eod-full/"' in warehouse and 'put_object' not in warehouse
@@ -83,6 +93,58 @@ def test_the_map_is_added_to_the_dollar_desk_and_only_there():
     assert 'jh-reskin-skip' in script and 'JHDollarMap' in script
     # his desk stays the view the page opens on
     assert 'S.sel ? "map" : "indexes"' in script
+
+
+def _catalog_of_the_page():
+    """chart-pro.html's DOLLAR_CATALOG as [(family, [(id, title, units)])], read with a bracket walk that respects strings."""
+    import re
+    src = text('chart-pro.html')
+    k = src.index('[', src.index('DOLLAR_CATALOG = ['))
+    depth, j, quote = 0, k, None
+    while True:
+        ch = src[j]
+        if quote:
+            if ch == '\\':
+                j += 2
+                continue
+            if ch == quote:
+                quote = None
+        elif ch in '"\'':
+            quote = ch
+        elif ch == '[':
+            depth += 1
+        elif ch == ']':
+            depth -= 1
+            if depth == 0:
+                break
+        j += 1
+    out = []
+    for part in re.split(r'\{\s*cat:\s*"', src[k:j + 1])[1:]:
+        out.append((part[:part.index('"')], re.findall(r'\[\s*"([^"]+)"\s*,\s*"((?:[^"\\]|\\.)*)"\s*,\s*"([^"]*)"', part)))
+    return out
+
+
+def test_the_engines_catalog_is_the_desks_card_for_card():
+    sys.path.insert(0, str(SOURCE))
+    try:
+        import importlib
+        catalog = importlib.import_module('dw_catalog')
+        dollar = importlib.import_module('dw_dollar')
+    finally:
+        sys.path.remove(str(SOURCE))
+    page = _catalog_of_the_page()
+    mine = [(name, [tuple(item) for item in items]) for name, items in catalog.CATALOG]
+    assert mine == page, 'dw_catalog.CATALOG must equal chart-pro.html DOLLAR_CATALOG: a card added to the desk is added to the engine, title and units included'
+    assert sum(len(items) for _, items in page) == 103 and len(page) == 9
+    # the cards' arithmetic the engine repeats: the same windows, the same tolerance, the same formula for the rebuilt DXY
+    src = text('chart-pro.html')
+    assert 'const tolerances = { D: 3, W: 5, M: 16, Q: 45, Y: 95 };' in src and dollar.TOLERANCE == {'D': 3, 'W': 5, 'M': 16, 'Q': 45, 'Y': 95}
+    assert 'dxy: { chart: "/chart.html?s=DXY", k: 50.14348112, legs: [["FRED:DEXUSEU", -0.576], ["FRED:DEXJPUS", 0.136], ["FRED:DEXUSUK", -0.119], ["FRED:DEXCAUS", 0.091], ["FRED:DEXSDUS", 0.042], ["FRED:DEXSZUS", 0.036]] }' in src
+    assert dollar.CALC_DXY == (50.14348112, (('DEXUSEU', -0.576), ('DEXJPUS', 0.136), ('DEXUSUK', -0.119), ('DEXCAUS', 0.091), ('DEXSDUS', 0.042), ('DEXSZUS', 0.036)))
+    assert "if (horizon === 'M') return this.monthsBack(lastTime, 1);" in src and "if (horizon === 'Y') return this.monthsBack(lastTime, 12);" in src
+    assert '/data/ciss-dollar-shortage.json' in src and dollar.FLOW == 'flows:ecb-dollar/'
+    # the Fed's published weights: 26 currencies adding to 100, seven of them advanced
+    assert len(dollar.FED_BROAD) == 26 and abs(sum(w for _, w, _ in dollar.FED_BROAD) - 100.0) < 0.002 and sum(1 for _, _, adv in dollar.FED_BROAD if adv) == 7
 
 
 def test_the_fixture_is_a_real_run():

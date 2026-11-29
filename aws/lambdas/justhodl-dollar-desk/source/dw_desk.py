@@ -21,7 +21,7 @@ import gm_math as M
 import dw_universe as U
 import dw_warehouse as W
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 SCHEMA = "dollar-desk.v1"
 CURRENCY_SCHEMA = "dollar-desk-currency.v1"
 STALE_DAYS = 5                 # a currency whose last close is further than this behind the newest close is left out

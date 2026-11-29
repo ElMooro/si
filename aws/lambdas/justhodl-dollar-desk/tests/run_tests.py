@@ -38,6 +38,8 @@ sys.modules["boto3"] = boto3
 
 import gm_math as M            # noqa: E402
 import dw_universe as U        # noqa: E402
+import dw_catalog as C         # noqa: E402
+import dw_dollar as X          # noqa: E402
 import dw_warehouse as W       # noqa: E402
 import dw_desk as D            # noqa: E402
 
@@ -322,12 +324,12 @@ def test_the_handler():
     assert out["dry_run"] and set(FAKE.store) == before and FAKE.puts == [] and out["currencies"] >= 120 and out["bytes"]["desk"] > 50000
     out = L.lambda_handler({}, None)
     desk = json.loads(FAKE.store[L.DESK_KEY])
-    assert desk["version"] == "1.0.0" and desk["currency_documents"] == out["currency_documents"] == out["currency_documents_written"] == len(desk["currencies"])
+    assert desk["version"] == "1.1.0" and desk["currency_documents"] == out["currency_documents"] == out["currency_documents_written"] == len(desk["currencies"])
     assert json.loads(FAKE.store["data/dollar-desk/JPY.json"])["ccy"] == "JPY" and json.loads(FAKE.store[L.STATE_KEY])["hashes"]["JPY"]
     assert FAKE.puts[-1] == L.DESK_KEY, "the desk is written last, after every document it points at"
     FAKE.puts.clear()
     again = L.lambda_handler({}, None)                                    # nothing new in the bank: no currency document is written again
-    assert again["currency_documents_written"] == 0 and [k for k in FAKE.puts if k.startswith(L.CURRENCY_ROOT) and k != L.STATE_KEY] == []
+    assert again["currency_documents_written"] == 0 and [k for k in FAKE.puts if k.startswith(L.CURRENCY_ROOT) and k not in (L.STATE_KEY, X.STATE_KEY)] == []
     bank(FAKE, only={"EUR", "JPY", "GBP", "CAD", "SEK", "CHF", "TRY"})    # a bank read thin publishes nothing
     FAKE.puts.clear()
     try:
@@ -343,6 +345,225 @@ def test_nothing_that_should_not_be_published():
     text = json.dumps(out["desk"]) + json.dumps(out["currencies"]["EUR"])
     for word in ('"isin', '"cusip', "api_key", "apikey", "\x40"):
         assert word not in text.lower(), word
+
+
+# ------------------------------------------------------------------------------------------ 1.1.0: the indexes and the shortage
+ASKED = []
+
+
+def fake_series(sid, last=LAST):
+    """A made-up answer of the resolver: the six rates daily, everything else monthly; a Dallas state series ended in 2023."""
+    if sid.startswith("DEX") or sid.startswith("DTWEX"):
+        days = weekdays(400, last - timedelta(days=7))
+        base = {"DEXUSEU": 1.10, "DEXJPUS": 150.0, "DEXUSUK": 1.30, "DEXCAUS": 1.40, "DEXSDUS": 10.5, "DEXSZUS": 0.90}.get(sid, 120.0)
+        return [[d.isoformat(), round(base * (1 + 0.0004 * i + 0.003 * math.sin(i / 9.0)), 6)] for i, d in enumerate(days)]
+    end = date(2023, 6, 1) if sid.endswith("MFRBDAL") else date(2026, 10, 1)
+    out, y, m = [], end.year, end.month
+    for i in range(80):
+        out.append([date(y, m, 1).isoformat(), round(100.0 + 0.2 * (80 - i) + (len(sid) % 5), 4)])
+        y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+    return out[::-1]
+
+
+def fake_fetch(url):
+    sid = url.split("fred%3A")[-1]
+    ASKED.append(sid)
+    if sid == "RBUSBIS":
+        raise TimeoutError("refused")
+    return {"obs": fake_series(sid), "source": "warehouse:made-up"}
+
+
+X.ask = fake_fetch                 # no test may reach the network
+X.PAUSE = 0.0                      # nor wait between two made-up answers
+
+
+def dollar_docs(s3):
+    """The three documents the new part reads beside the resolver, all made up."""
+    days = [d.isoformat() for d in weekdays(300)]
+    measures, series = {}, {}
+    for i, mid in enumerate(["AUX_EURUSD", "AUX_FX_EA", "AUX_FX_NONEA", "FED_SWAPS", "FED_FIMA", "FED_CUSTODY_UST", "FED_FOREIGN_RRP", "USD_TED", "USD_DXY"]):
+        vals = [round(10.0 * (i + 1) + 0.01 * k, 4) for k in range(len(days))]
+        series[mid] = {"d": days, "v": vals}
+        measures[mid] = {"id": mid, "label": "label of " + mid, "short": "short " + mid, "unit": "idx", "part": "price" if mid.startswith("USD") else "backstop", "worse": "higher", "value": vals[-1], "date": days[-1],
+                         "status": "current", "change": {"1w": 0.05, "1m": 0.2, "3m": 0.6, "12m": 2.5}, "pctile": 50.0, "high": [99.0, "2008-12-17"], "low": [1.0, "2014-01-01"], "spark": vals, "spark_from": days[0],
+                         "peaks": {"gfc2008": {"hi": [1, "x"]}}, "tops": [[1, "x"]], "evidence": {"key": "data/evidence/x"}}
+    s3.store[X.SHORTAGE_KEY] = json.dumps({"version": "1.1.0", "generated_at": "2026-11-28T07:13:00+00:00", "order": list(measures), "ecb": ["AUX_EURUSD", "AUX_FX_EA", "AUX_FX_NONEA"],
+                                           "parts": [{"id": "backstop", "name": "Dollars lent by central banks", "ids": ["FED_SWAPS", "FED_FIMA", "AUX_FX_EA"]}, {"id": "price", "name": "The price of the dollar", "ids": ["USD_DXY", "AUX_EURUSD"]}],
+                                           "measures": measures, "series": series}).encode()
+
+    def op(who, settle, matures, amount, kind=X.DOLLAR_SWAP, ccy="USD", trade=None):
+        return {"operationType": kind, "counterparty": who, "currency": ccy, "tradeDate": trade or settle, "settlementDate": settle, "maturityDate": matures, "termInDays": 7, "amount": amount, "interestRate": 4.13, "isSmallValue": ""}
+    rows = [
+        op("European Central Bank", "2020-03-19", "2020-03-26", 100e9), op("European Central Bank", "2020-03-26", "2020-04-02", 80e9),      # a roll: 100 leaves the day 80 arrives
+        op("European Central Bank", "2020-03-24", "2020-06-16", 30e9),
+        op("European Central Bank", "2026-11-27", "2026-12-03", 117e6, trade="2026-11-25"), op("Swiss National Bank", "2026-11-27", "2026-12-03", 1e6, trade="2026-11-25"),
+        op("Bank of Japan", "2020-04-01", "2020-06-24", 200e9), op("Bank of Japan", "2026-11-13", "2026-11-20", 2e6),
+        op("Bank of Japan", "2020-05-01", "2020-05-08", 5e9, kind="Non-U.S. Dollar Liquidity Swap", ccy="JPY"),
+        op("Bank of Nowhere", "2021-01-04", "2021-01-11", 3e6),
+    ]
+    s3.store[X.SWAPS_KEY] = gzip.compress(json.dumps({"rows": rows, "refreshed_at": "2026-11-28T05:22:43+00:00", "earliest": "2020-03-19", "latest": "2026-11-25"}).encode())
+    s3.store[X.HOLDERS_KEY] = json.dumps({"observation_date": "2026-09-01", "generated_at": "2026-11-28T21:45:10+00:00", "total_foreign_holdings": {"current_b": 9241.2, "3mo_change_b": -57.2, "yoy_change_b": 300.0, "yoy_pct": 3.4},
+                                          "top_holders": [{"country": "United Kingdom", "current_b": 863.1, "3mo_change_b": 5.0, "yoy_change_b": 80.0, "yoy_pct": 10.2, "as_of": "2026-09-01"},
+                                                          {"country": "Japan", "current_b": 1063.1, "3mo_change_b": -53.5, "yoy_change_b": -126.1, "yoy_pct": -10.6, "as_of": "2026-09-01"},
+                                                          {"country": "Atlantis", "current_b": 12.0, "3mo_change_b": 0.1, "yoy_change_b": 1.0, "yoy_pct": 9.0, "as_of": "2026-09-01"}]}).encode()
+
+
+def test_the_cards_arithmetic():
+    assert X.months_back(date(2026, 3, 31), 1) == date(2026, 2, 28) and X.months_back(date(2026, 12, 31), 3) == date(2026, 9, 30)
+    assert X.months_back(date(2024, 2, 29), 12) == date(2023, 2, 28) and X.months_back(date(2026, 1, 15), 1) == date(2025, 12, 15) and X.months_back(date(2026, 5, 20), 12) == date(2025, 5, 20)
+    obs = [(d.isoformat(), 100.0 + i) for i, d in enumerate(weekdays(300))]                       # +1 each session, last 399 on Friday 27 Nov 2026
+    c = X.card(obs)
+    by = dict(obs)
+    assert c["last"] == 399.0 and c["date"] == "2026-11-27" and c["spacing"] == 1
+    assert abs(c["chg"]["D"] - (399 / by["2026-11-26"] - 1) * 100) < 1e-9 and abs(c["chg"]["W"] - (399 / by["2026-11-20"] - 1) * 100) < 1e-9
+    assert abs(c["chg"]["M"] - (399 / by["2026-10-27"] - 1) * 100) < 1e-9 and abs(c["chg"]["Q"] - (399 / by["2026-08-27"] - 1) * 100) < 1e-9
+    assert abs(c["chg"]["Y"] - (399 / by["2025-11-27"] - 1) * 100) < 1e-9
+    monthly = [("2026-%02d-01" % m, 50.0 + m) for m in range(1, 11)]
+    c = X.card(monthly)                                                                            # a month back from 1 Oct is 1 Sep; a week back has no print within five days
+    assert c["chg"]["W"] is None and abs(c["chg"]["M"] - (60 / 59.0 - 1) * 100) < 1e-9 and abs(c["chg"]["Q"] - (60 / 57.0 - 1) * 100) < 1e-9 and c["chg"]["Y"] is None and c["spacing"] in (30, 31)
+    assert X.card([("2026-01-01", -4.0), ("2026-02-01", -2.0)])["chg"]["M"] == 50.0, "a change is over the size of the earlier print, as the card has it"
+    assert X.card([("2026-01-01", 0.0), ("2026-02-01", 2.0)])["chg"]["M"] is None
+    assert X.clean({"d": ["2026-01-02", "2026-01-01", "x"], "v": [2, "1.5", 3]}) == [("2026-01-01", 1.5), ("2026-01-02", 2.0)] and X.clean([["2026-01-01", None], ["2026-01-02", ""], ["2026-01-03", "."]]) == []
+    long = [((date(2020, 1, 1) + timedelta(days=i)).isoformat(), float(i)) for i in range(2000)]
+    kept = X.keep(long)
+    assert kept[-1] == long[-1] and (date.fromisoformat(kept[-1][0]) - date.fromisoformat(kept[0][0])).days == X.KEEP_DAYS and X.card(kept)["chg"] == X.card(long)["chg"]
+    assert len(X.keep([("19%02d-01-01" % y, 1.0) for y in range(10, 99)])) == X.SPARK, "an annual series keeps its last sixty prints"
+
+
+def test_the_desks_dxy_is_ices_formula_on_freds_rates():
+    legs = {sid: [(d, v) for d, v in fake_series(sid)] for sid, _ in X.CALC_DXY[1]}
+    legs["DEXSZUS"] = legs["DEXSZUS"][:-1]                                                         # the franc did not print on the last day: no value that day
+    got = X.dxy_from(legs)
+    d, v = got[-1]
+    assert d == legs["DEXSZUS"][-1][0] and len(got) == len(legs["DEXSZUS"])
+    want = 50.14348112
+    for sid, power in X.CALC_DXY[1]:
+        want *= dict(legs[sid])[d] ** power
+    assert abs(v - want) < 1e-9 and [p for _, p in X.CALC_DXY[1]] == [p for _, p in U.DXY["legs"]] and X.CALC_DXY[0] == U.DXY["scale"]
+
+
+def test_a_series_is_asked_once_a_day_and_an_ended_one_once_a_week():
+    now = NOW
+    fresh = {"read_at": (now - timedelta(hours=19)).isoformat(), "obs": [["2026-11-20", 1.0]], "spacing": 1}
+    assert not X.due(fresh, now) and X.due(dict(fresh, read_at=(now - timedelta(hours=21)).isoformat()), now) and X.due(None, now) and X.due({"read_at": now.isoformat(), "obs": []}, now)
+    gone = {"read_at": (now - timedelta(days=3)).isoformat(), "obs": [["2023-06-01", 1.0]], "spacing": 30}
+    assert not X.due(gone, now) and X.due(dict(gone, read_at=(now - timedelta(days=8)).isoformat()), now)
+    annual = {"read_at": (now - timedelta(days=2)).isoformat(), "obs": [["2025-01-01", 1.0]], "spacing": 365}
+    assert X.due(annual, now), "an annual series two years from its date is still printed: it is asked for daily"
+    assert X.ended("2023-06-01", 30, now.date()) and not X.ended("2025-01-01", 365, now.date()) and not X.ended("2026-07-01", 92, now.date())
+
+
+def test_the_catalog_and_the_baskets():
+    ids = [sid for _, items in C.CATALOG for sid, _, _ in items]
+    assert len(C.CATALOG) == 9 and len(ids) == 103 == len(set(ids)) and len(X.fred_ids()) == 94 and ids[0] == "calc:dxy"
+    assert all(sid in ids for sid in X.BASKET_OF) and all(sid in ids for sid in X.LEG_OF)
+    b = X.baskets_block()
+    assert abs(sum(m["w"] for m in b["broad"]["members"]) - 100.0) < 0.002 and len(b["broad"]["members"]) == 26 and len(b["afe"]["members"]) == 7 and len(b["eme"]["members"]) == 19
+    assert abs(sum(m["w"] for m in b["afe"]["members"]) - 100.0) < 0.01 and abs(sum(m["w"] for m in b["eme"]["members"]) - 100.0) < 0.01
+    assert [(m["ccy"], m["w"]) for m in b["dxy"]["members"]] == [(c, round(abs(p) * 100, 1)) for c, p in zip(["EUR", "JPY", "GBP", "CAD", "SEK", "CHF"], [p for _, p in U.DXY["legs"]])]
+    euro = next(m for m in b["broad"]["members"] if m["ccy"] == "EUR")["iso"]
+    assert "DEU" in euro and "FRA" in euro and "MNE" not in euro and "XKX" not in euro and len(euro) == 21, "the euro area, not everyone who uses the euro"
+    assert all(m["iso"] for k in b for m in b[k]["members"]), "every member is a country on the map"
+    assert next(m for m in b["oitp"]["members"] if m["ccy"] == "VES")["iso"] == ["VEN"] and "w" not in b["oitp"]["members"][0] and len(b["broad_goods"]["members"]) == 26
+    assert abs(sum(m["w"] for m in b["g10"]["members"]) - 100.0) < 1e-9 and sum(m["w"] for m in b["g10"]["members"] if m["iso"][0] in ("DEU", "FRA", "ITA", "NLD", "BEL")) == 57.6
+    assert set(X.BASKET_OF.values()) == set(b)
+
+
+def test_swap_lines_add_up_by_central_bank():
+    dollar_docs(FAKE)
+    sw = X.swaps_block(json.loads(gzip.decompress(FAKE.store[X.SWAPS_KEY])), NOW.date())
+    by = {x["bank"]: x for x in sw["banks"]}
+    ecb, boj, snb = by["European Central Bank"], by["Bank of Japan"], by["Swiss National Bank"]
+    assert ecb["now"] == 117e6 and snb["now"] == 1e6 and boj["now"] == 0 and sw["now"] == 118e6 and sw["drawing"] == 2 and sw["banks"][0] is ecb
+    assert ecb["peak"] == {"usd": 130e9, "date": "2020-03-24"}, "a roll is not counted twice: 100 leaves on the day 80 arrives"
+    assert boj["peak"]["usd"] == 200e9 and boj["ops"] == 2, "an operation in yen is not a dollar draw"
+    assert ecb["ccy"] == "EUR" and "DEU" in ecb["iso"] and ecb["standing"] and boj["iso"] == ["JPN"] and ecb["last"]["traded"] == "2026-11-25" and ecb["live"][0]["matures"] == "2026-12-03"
+    assert boj["year"] == {"ops": 1, "usd": 2e6, "largest": 2e6} and sw["as_of"] == "2026-11-25" and sw["operations"] == 8
+    assert sw["unknown"] == ["Bank of Nowhere"] and by["Bank of Nowhere"]["iso"] == [] and not by["Bank of Nowhere"]["standing"]
+
+
+def test_treasuries_by_country():
+    dollar_docs(FAKE)
+    h = X.holders_block(json.loads(FAKE.store[X.HOLDERS_KEY]))
+    assert [x["name"] for x in h["rows"]] == ["Japan", "United Kingdom", "Atlantis"] and [x["iso3"] for x in h["rows"]] == ["JPN", "GBR", None] and h["unknown"] == ["Atlantis"]
+    assert h["rows"][0]["pct_12m"] == -10.6 and h["as_of"] == "2026-09" and h["total"]["bn"] == 9241.2
+    known = {c[0] for c in U.COUNTRIES}
+    assert {v for v in X.HOLDER_ISO.values()} - known == {"CYM", "BMU"}, "only the two island centres have no place on the map"
+
+
+def test_the_whole_dollar_part():
+    bank(FAKE)
+    dollar_docs(FAKE)
+    del ASKED[:]
+    desk = D.build(W.Store(FAKE, "b"), NOW, log=lambda *_: None)["desk"]
+    state, out = X.extend(desk, W.Store(FAKE, "b"), NOW, log=lambda *_: None, sleep=lambda s: None)
+    f = desk["fred"]
+    assert len(ASKED) == 94 == out["asked"] and state["schema"] == X.STATE_SCHEMA and len(state["fred"]) == 93 and f["cards"] == 103
+    assert f["missing"] == ["RBUSBIS"] and f["series"]["RBUSBIS"]["missing"] and f["errors"] == {"RBUSBIS": "TimeoutError"} and any("RBUSBIS" in n for n in desk["notes"])
+    broad = f["series"]["DTWEXBGS"]
+    want = X.card([(d, v) for d, v in fake_series("DTWEXBGS")])
+    assert broad["date"] == want["date"] and abs(broad["chg"]["Y"] - want["chg"]["Y"]) < 1e-4 and broad["basket"] == "broad" and not broad["ended"] and len(broad["spark"]) == 60
+    assert f["series"]["DEXJPUS"]["ccy"] == "JPY" and f["series"]["RTWVDCA684NMFRBDAL"]["ended"] and f["series"]["RTWVDCA684NMFRBDAL"]["no_basket"] == "state" and f["series"]["NBUSBIS"]["no_basket"] == "BIS"
+    assert f["series"]["CCRETT01USM661N"]["no_basket"] == "OECD" and f["series"]["TWEXBGSANL"]["basket"] == "broad"
+    dxy = f["series"]["calc:dxy"]
+    legs = {sid: [(d, v) for d, v in fake_series(sid)] for sid, _ in X.CALC_DXY[1]}
+    assert abs(dxy["last"] - X.dxy_from(legs)[-1][1]) < 1e-3 and dxy["basket"] == "dxy" and dxy["title"].startswith("DXY")
+    flow = f["series"]["flows:ecb-dollar/FED_SWAPS"]
+    assert flow["date"] == LAST.isoformat() and flow["title"].startswith("Fed swap lines") and flow["n"] == 300 and f["series"]["flows:ecb-dollar/AUX_EURUSD"]["ccy"] == "EUR"
+    assert [fam["name"] for fam in f["families"]] == [name for name, _ in C.CATALOG] and f["families"][6]["ended"] and not f["families"][0]["ended"]
+    g = desk["shortage"]["gauges"]
+    assert g["ecb"] == ["AUX_EURUSD", "AUX_FX_EA", "AUX_FX_NONEA"] and g["measures"]["AUX_FX_EA"]["label"] == "label of AUX_FX_EA" and len(g["measures"]["FED_SWAPS"]["spark"]) == 60
+    assert "peaks" not in g["measures"]["FED_SWAPS"] and "evidence" not in g["measures"]["FED_SWAPS"] and "series" not in g and g["parts"][0]["ids"] == ["FED_SWAPS", "FED_FIMA", "AUX_FX_EA"]
+    assert desk["shortage"]["swaps"]["now"] == 118e6 and len(desk["shortage"]["holders"]["rows"]) == 3 and set(desk["baskets"]) == set(X.BASKET_OF.values())
+    assert sum(1 for s in desk["sources"] if s["key"] in (X.SHORTAGE_KEY, X.SWAPS_KEY, X.HOLDERS_KEY)) == 3
+    # a second run inside the day asks for one series only: the one that was refused
+    del ASKED[:]
+    FAKE.store[X.STATE_KEY] = json.dumps(state).encode()
+    desk2 = D.build(W.Store(FAKE, "b"), NOW, log=lambda *_: None)["desk"]
+    state2, out2 = X.extend(desk2, W.Store(FAKE, "b"), NOW + timedelta(hours=2), log=lambda *_: None, sleep=lambda s: None)
+    assert ASKED == ["RBUSBIS"] and out2["asked"] == 1 and desk2["fred"]["series"]["DTWEXBGS"] == broad
+    # a dry run asks for nothing and reads what is kept
+    del ASKED[:]
+    state3, out3 = X.extend(D.build(W.Store(FAKE, "b"), NOW, log=lambda *_: None)["desk"], W.Store(FAKE, "b"), NOW + timedelta(days=3), asking=False, log=lambda *_: None)
+    assert ASKED == [] and state3 is None and out3["asked"] == 0 and out3["cards_missing"] == 1
+    # out of time: what was not asked for is said, nothing is invented
+    del ASKED[:]
+    del FAKE.store[X.STATE_KEY]
+    desk4 = D.build(W.Store(FAKE, "b"), NOW, log=lambda *_: None)["desk"]
+    X.extend(desk4, W.Store(FAKE, "b"), NOW, budget_seconds=-1, log=lambda *_: None, sleep=lambda s: None)
+    assert ASKED == [] and "time" in desk4["fred"]["errors"] and len(desk4["fred"]["missing"]) == 95 and desk4["fred"]["series"]["flows:ecb-dollar/FED_FIMA"]["last"]
+    # nothing of the three documents: the blocks are left out and said so, the currencies stand
+    bank(FAKE)
+    desk5 = D.build(W.Store(FAKE, "b"), NOW, log=lambda *_: None)["desk"]
+    X.extend(desk5, W.Store(FAKE, "b"), NOW, asking=False, log=lambda *_: None)
+    assert desk5["shortage"] == {} and len([n for n in desk5["notes"] if "could not be read this run" in n]) == 3 and desk5["counts"]["currencies"] >= 120 and desk5["baskets"]["dxy"]
+    text = json.dumps(desk)
+    for word in ('"isin', '"cusip', "api_key", "apikey", "\x40"):
+        assert word not in text.lower(), word
+
+
+def test_the_handler_keeps_what_it_read_and_survives_the_new_part():
+    import lambda_function as L
+    bank(FAKE)
+    dollar_docs(FAKE)
+    del ASKED[:]
+    out = L.lambda_handler({"dry_run": True}, None)
+    assert ASKED == [] and FAKE.puts == [] and out["dollar"]["asked"] == 0
+    out = L.lambda_handler({}, None)
+    desk = json.loads(FAKE.store[L.DESK_KEY])
+    assert len(ASKED) == 94 and X.STATE_KEY in FAKE.puts and FAKE.puts[-1] == L.DESK_KEY and desk["fred"]["cards"] == 103 and out["dollar"]["swap_banks"] == 4 and desk["reads"] > 120
+    assert json.loads(FAKE.store[X.STATE_KEY])["fred"]["DTWEXBGS"]["n"] == 400
+    FAKE.puts.clear()
+    L.lambda_handler({}, None)                                             # the same hour: only the refused series is asked for again
+    assert ASKED[94:] == ["RBUSBIS"]
+    real, X.extend = X.extend, lambda *a, **k: (_ for _ in ()).throw(ValueError("broken"))
+    try:
+        FAKE.puts.clear()
+        out = L.lambda_handler({}, None)
+    finally:
+        X.extend = real
+    desk = json.loads(FAKE.store[L.DESK_KEY])
+    assert out["dollar"] == {"failed": "ValueError"} and FAKE.puts[-1] == L.DESK_KEY and "fred" not in desk and any("the currencies are not affected" in n for n in desk["notes"]) and desk["counts"]["currencies"] >= 120
 
 
 if __name__ == "__main__":
