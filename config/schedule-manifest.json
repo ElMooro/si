@@ -492,7 +492,7 @@
    ]
   },
   {
-   "expr": "cron(48 6 * * ? *)",
+   "expr": "cron(0 22 * * ? *)",
    "kind": "events",
    "name": "cftc-cot-weekly-update",
    "state": "ENABLED",
@@ -2704,7 +2704,7 @@
    ]
   },
   {
-   "expr": "cron(0 21 ? * FRI,SAT *)",
+   "expr": "cron(20 22 * * ? *)",
    "kind": "events",
    "name": "justhodl-cftc-deep-view-sched",
    "state": "ENABLED",
@@ -2844,7 +2844,7 @@
    ]
   },
   {
-   "expr": "cron(1 22 ? * FRI *)",
+   "expr": "cron(6 22 * * ? *)",
    "kind": "events",
    "name": "justhodl-cot-tracker-weekly",
    "state": "ENABLED",
@@ -8687,7 +8687,7 @@
    ]
   },
   {
-   "expr": "cron(45 11 * * ? *)",
+   "expr": "cron(4 22 * * ? *)",
    "group": "default",
    "kind": "scheduler",
    "name": "cot-feed-daily",
@@ -8777,7 +8777,7 @@
    ]
   },
   {
-   "expr": "cron(0 21 * * ? *)",
+   "expr": "cron(2 22 * * ? *)",
    "group": "default",
    "kind": "scheduler",
    "name": "crypto-cot-sched",
