@@ -197,7 +197,10 @@
     var fs = 9.5 / k, placed = [];
     labels.sort(function (a, b) { return b.w - a.w; }).forEach(function (L) {                 // the largest first; a label that would sit on another is left to the pointer
       if (L.x < vb[0] || L.x > vb[0] + vb[2] || L.y < vb[1] || L.y > vb[1] + vb[3]) return;
-      var w = L.text.length * fs * 0.56, box = [L.x - w / 2, L.y - fs * 0.6, L.x + w / 2, L.y + fs * 0.6], i;
+      var w = L.text.length * fs * 0.62, pad = fs * 0.3, i;                                    // the width a bold fixed-width figure really takes, and air around it
+      L.x = Math.min(Math.max(L.x, vb[0] + w / 2 + pad), vb[0] + vb[2] - w / 2 - pad);         // a figure at the edge of the frame is moved inside it, never cut
+      L.y = Math.min(Math.max(L.y, vb[1] + fs * 0.6 + pad), vb[1] + vb[3] - fs * 0.6 - pad);
+      var box = [L.x - w / 2 - pad, L.y - fs * 0.6, L.x + w / 2 + pad, L.y + fs * 0.6];
       for (i = 0; i < placed.length; i++) if (box[0] < placed[i][2] && box[2] > placed[i][0] && box[1] < placed[i][3] && box[3] > placed[i][1]) return;
       placed.push(box);
       h += "<text x='" + L.x.toFixed(1) + "' y='" + (L.y + fs * 0.35).toFixed(1) + "' font-size='" + fs.toFixed(2) + "' text-anchor='middle' class='jwm-lbl'" + (L.iso ? " data-iso='" + L.iso + "'" : " data-dot='" + esc(L.dot) + "'") + ">" + esc(L.text) + "</text>";

@@ -37,6 +37,7 @@ REHEARSAL = os.environ.get("WM_PROOF_REHEARSAL")
 if REHEARSAL:
     BASE = REHEARSAL
 ONLY = [x for x in os.environ.get("WM_PROOF_DESKS", "").split(",") if x]
+KITS = {}                                                 # the kit as served, by the tag a page asks for it under
 SCRIPTS = {}                                              # the desks script as served, by the tag a page asks for it under (the site build stamps each script's content there)
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 _MASK = [(re.compile(r"(api_?key=)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
@@ -51,6 +52,11 @@ INFO = """(sel) => { const h = document.querySelector(sel); if (!h) return null;
       for (let p = e.parentElement; p && p !== h.parentElement; p = p.parentElement) { const o = getComputedStyle(p).overflowX; if (o === 'auto' || o === 'hidden' || o === 'scroll') return false; } return true; }).length, hidden: h.classList.contains('is-hidden'), layers: [...h.querySelectorAll('[data-jl]')].map(b => b.getAttribute('data-jl')),
     wins: [...h.querySelectorAll('[data-jw]')].map(b => b.getAttribute('data-jw')), boards: [...h.querySelectorAll('.jwm-board')].map(b => [b.querySelector('h4').innerText, b.querySelectorAll('li').length]),
     badges: h.querySelectorAll('.jh-secbadge').length, mapBox: m ? [Math.round(m.getBoundingClientRect().width), Math.round(m.getBoundingClientRect().height)] : null }; }"""
+LABELS = """(sel) => { const h = document.querySelector(sel), svg = h && h.querySelector('.jwm-map svg'); if (!svg) return null; const f = svg.getBoundingClientRect();
+  const L = [...svg.querySelectorAll('.jwm-lbl')].map(e => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom, e.textContent]; });
+  const cut = L.filter(r => r[0] < f.left - 1.5 || r[2] > f.right + 1.5 || r[1] < f.top - 1.5 || r[3] > f.bottom + 1.5).map(r => r[4]), over = [];
+  for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) { const a = L[i], b = L[j]; if (Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 1 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 1) over.push(a[4] + ' on ' + b[4]); }
+  return { n: L.length, cut: cut.slice(0, 6), over: over.slice(0, 6) }; }"""
 INSIDE = """(iso) => { const e = document.querySelector(".jwm-map [data-iso='" + iso + "']"); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect();
   for (let i = 1; i < 40; i++) for (let j = 1; j < 40; j++) { const x = r.left + r.width * i / 40, y = r.top + r.height * j / 40; if (document.elementFromPoint(x, y) === e) return [x, y]; } return null; }"""
 DOT_AT = """(id) => { const e = document.querySelector(".jwm-map .jwm-dot[data-dot='" + id + "']"); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect();
@@ -551,11 +557,18 @@ def main():
                     except Exception:                    # noqa: BLE001
                         SCRIPTS[tag] = ""
                 knows = bool(tag) and ("DESKS.%s = " % d["key"]) in SCRIPTS.get(tag, "")
-                if (n == 1 and html.count("/jh-world-map.js?v=") == 1 and html.count("/jh-world-map-desks.js?v=") == 1 and knows) or time.time() > deadline:
+                ktag = (re.search(r"/jh-world-map\.js\?v=(\w+)", html) or [None, None])[1]
+                if ktag and ktag not in KITS:
+                    try:
+                        KITS[ktag] = fetch(BASE + "/jh-world-map.js?v=" + ktag)
+                    except Exception:                    # noqa: BLE001
+                        KITS[ktag] = ""
+                newest = REHEARSAL or (bool(ktag) and KITS.get(ktag) == local)      # the kit the page asks for is the repo's, to the byte
+                if (n == 1 and html.count("/jh-world-map.js?v=") == 1 and html.count("/jh-world-map-desks.js?v=") == 1 and knows and newest) or time.time() > deadline:
                     break
                 time.sleep(20)
-            if check(n == 1 and html.count("/jh-world-map.js?v=") == 1 and html.count("/jh-world-map-desks.js?v=") == 1 and knows and html.index("/jh-world-map.js?v=") < html.index("/jh-world-map-desks.js?v="),
-                     "%s is served with the map's place once and its two scripts once, the kit first; the desks script it asks for (stamped %s by the site build) knows this desk" % (d["page"], tag)):
+            if check(n == 1 and html.count("/jh-world-map.js?v=") == 1 and html.count("/jh-world-map-desks.js?v=") == 1 and knows and newest and html.index("/jh-world-map.js?v=") < html.index("/jh-world-map-desks.js?v="),
+                     "%s is served with the map's place once and its two scripts once, the kit first (stamped %s: the repo's kit to the byte); the desks script it asks for (stamped %s by the site build) knows this desk" % (d["page"], ktag, tag)):
                 ready.append(d)
 
         sync_playwright = A.ensure_playwright(r.log)
@@ -603,6 +616,10 @@ def main():
                       "the map is on top: %s (%s px down) and above the page's own content (%s px); it opens on %s with %s; %s; %d px tall" % (
                           "the first thing on the page" if d.get("first") else "under the page's heading", order[1], order[2], g["title"].split(" · ")[0],
                           "%d countries coloured (the document has %d)" % (g["coloured"], want) if want_dots is None else "%d dots (the document has %d)" % (g["dots"], want_dots), width_word(g), g["height"]))
+                lab = page.evaluate(LABELS, sel)
+                check(lab is not None and not lab["cut"] and not lab["over"],
+                      "no figure written on the map is cut by its frame or sits on another: %s figures written%s" % (
+                          lab and lab["n"], "" if lab and not lab["cut"] and not lab["over"] else "; cut %s; on another %s" % (lab and lab["cut"], lab and lab["over"])))
                 for label, fn in E.get("said") or []:
                     check(bool(fn(page)), label)
                 top(sel)
@@ -725,6 +742,10 @@ def main():
                 g = info()
                 check((g["wide"] <= 0 or g["mapWide"] == 0) and g["coloured"] == want and (want_dots is None or g["dots"] == want_dots) and g["mapBox"][0] <= 390,
                       "on a phone: %s, the map is %d px wide; %s" % ("%d countries coloured" % g["coloured"] if want_dots is None else "%d dots" % g["dots"], g["mapBox"][0], width_word(g)))
+                lab = page.evaluate(LABELS, sel)
+                check(lab is not None and not lab["cut"] and not lab["over"],
+                      "on a phone no figure on the map is cut or sits on another: %s figures written%s" % (
+                          lab and lab["n"], "" if lab and not lab["cut"] and not lab["over"] else "; cut %s; on another %s" % (lab and lab["cut"], lab and lab["over"])))
                 top(sel)
                 shot("5-phone", 45)
                 ctx.close()
