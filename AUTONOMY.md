@@ -845,3 +845,27 @@ elsewhere just moves the lie one field over.
     up by its address the moment the overlay opens.
 20. **An old proof counts what a new feature changes.** ops 7010 pinned 46 desk buttons; re-running it after the
     COT button failed that one check. A count in a re-runnable op is a thing to update with the feature.
+
+## Traps banked — ops 7030–7035 (the Global Markets desk, 2026-11-29)
+
+Record: `docs/audit/2026-11-29/global-markets.md`.
+
+1. **A field's name in another engine's document is not evidence of what it holds.** `data/global-sovereign.json`
+   `spread_vs_bund_bp` is not a spread to the Bund (Germany's own row reads +19 bp). Test a borrowed field on a row
+   whose answer is known before putting it under a label; when it fails, do the arithmetic from fields that pass.
+2. **Looking at the screenshot found what 31 green checks did not.** The proof compared the page with the document;
+   the document carried the wrong figure. Read a few cells as a reader would: does a 14% yield sit "-11 bp" from 3%?
+3. **Section numbers depend on the screen.** `jh-sections.js` numbered the menu's blocks on a phone and gave the page's
+   own 3, 1, 2. A new page names its sections' parent with `data-jh-axis` and enters its sections in
+   `config/section-registry.json` in reading order (keys = the sections' ids). A top-level `data-jh-sec` pin does not
+   work: the pass blanks it first.
+4. **A table in a scroll box still widens a grid parent** unless the grid's items have `min-width:0`. Check a phone
+   width with a sheet open, and rehearse the phone check locally before the push (`GM_PROOF_REHEARSAL`).
+5. **A proof dispatched with the push waits ten minutes for the pages build**, and a marker the old page also carries
+   lets it pass on the old page. Wait for `pages.yml` to finish, or wait on a marker only the new build has (here the
+   served script must contain the new function).
+6. **A handler rewritten into modules trips `Guard lambda stubs`** (more than half its bytes gone) unless a commit in
+   the push says `[shrink-ok]`; put it on the first commit of the rewrite.
+7. **The whole-market profile file:** `price` is in pence, cents or agorot on LSE, JNB and TLV while `marketCap` is in
+   whole currency; a market value there can be wrong a thousandfold (a basket weighted by it needs a ceiling).
+8. **The Write tool stores `\uXXXX` escapes as the characters themselves**: a later byte-exact patch must use them.
