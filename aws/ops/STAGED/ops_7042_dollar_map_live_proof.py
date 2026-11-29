@@ -512,13 +512,20 @@ def main():
             src2 = page.evaluate("() => document.querySelector('#ws-overlay iframe').getAttribute('src')")
             fv = {}
             try:
-                frame = next(f for f in page.frames if "dollar-indexes.html" in (f.url or ""))
+                frame = None
+                for _ in range(60):             # the overlay's frame takes a moment to carry its address
+                    frame = next((f for f in page.frames if "dollar-indexes.html" in (f.url or "")), None)
+                    if frame:
+                        break
+                    page.wait_for_timeout(500)
+                if not frame:
+                    raise RuntimeError("no frame of the overlay carries the Dollar desk's address: %s" % [f.url for f in page.frames][:6])
                 frame.wait_for_selector("#dw-view[data-drawn='1']", timeout=60000)
                 frame.wait_for_selector("#dm-map svg .dm-land", timeout=30000)
                 page.wait_for_timeout(1800)
                 fv = frame.evaluate(VIEW)
             except Exception as exc:            # noqa: BLE001
-                say("the desk inside the chart was not read: %s" % str(exc)[:200])
+                say("the desk inside the chart was not read: %s %s" % (type(exc).__name__, str(exc)[:200]))
             check("dollar-indexes.html" in (src2 or "") and fv.get("first") == "dw-view" and not fv.get("hidden", True) and fv.get("coloured") == c["countries_with_a_quote"] and fv.get("scroll", [1])[0] == 0,
                   "the click opens the Dollar desk inside the chart on the map: %s, %s countries coloured" % (src2, fv.get("coloured")))
             check(fv.get("cards") == CARDS and fv.get("families") == FAMILIES and (fv.get("deskTop") or 0) > (fv.get("mapBottom") or 1e9) and [x[0] for x in fv.get("layers") or []] == ["usd", "gold", "idx", "short"],

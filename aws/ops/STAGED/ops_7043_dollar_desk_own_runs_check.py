@@ -22,7 +22,7 @@ NAME = "ops_7043_dollar_desk_own_runs_check"
 REGION, LIVE = "us-east-1", "justhodl-dashboard-live"
 FN, SCHED = "justhodl-dollar-desk", "justhodl-dollar-desk-daily"
 DESK_KEY, CURRENCY_ROOT, STATE_KEY = "data/dollar-desk.json", "data/dollar-desk/", "data/dollar-desk/state.json"
-GO_LIVE = datetime(2026, 11, 29, 14, 40, tzinfo=timezone.utc)            # the one run by hand of ops 7041 ended 14:39:53
+GO_LIVE = datetime(2026, 11, 29, 17, 3, tzinfo=timezone.utc)             # the last run by hand ended 17:02:45 (ops 7048, first light of 1.1.0; the one of ops 7041 ended 14:39:53)
 FIRST_OWN = datetime(2026, 11, 29, 23, 52, tzinfo=timezone.utc)
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 _MASK = [(re.compile(r"(api_?key=)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
@@ -116,9 +116,17 @@ def main():
         keys = []
         for page in s3.get_paginator("list_objects_v2").paginate(Bucket=LIVE, Prefix=CURRENCY_ROOT):
             keys += [(o["Key"][len(CURRENCY_ROOT):], o["LastModified"]) for o in page.get("Contents") or []]
-        docs = sorted(k[:-5] for k, _ in keys if k.endswith(".json") and k != "state.json")
+        docs = sorted(k[:-5] for k, _ in keys if k.endswith(".json") and k not in ("state.json", "fred-state.json"))
         missing = sorted(set(by) - set(docs))
-        fresh = sum(1 for k, m in keys if k != "state.json" and abs((m - written).total_seconds()) < 600)
+        fresh = sum(1 for k, m in keys if k not in ("state.json", "fred-state.json") and abs((m - written).total_seconds()) < 600)
+        # 1.1.0: every card of the Dollar desk, the baskets, the dollar shortage
+        f, sh = desk.get("fred") or {}, desk.get("shortage") or {}
+        left = [n for n in desk.get("notes") or [] if "could not" in n]
+        check(f.get("cards") == 103 and len(f.get("missing") or []) <= 2 and len((sh.get("gauges") or {}).get("measures") or {}) == 15 and len((sh.get("swaps") or {}).get("banks") or []) >= 10 and len((sh.get("holders") or {}).get("rows") or []) >= 20
+              and len(desk.get("baskets") or {}) == 8 and not left,
+              "the indexes and the shortage are in it: %s cards (%d without a reading, the resolver was asked for %s series, refused %s), %d measures of %s, %d central banks with $%.1f m drawn, %d holders for %s; left out: %s" % (
+                  f.get("cards"), len(f.get("missing") or []), f.get("asked"), f.get("errors"), len((sh.get("gauges") or {}).get("measures") or {}), str((sh.get("gauges") or {}).get("generated_at"))[:10],
+                  len((sh.get("swaps") or {}).get("banks") or []), ((sh.get("swaps") or {}).get("now") or 0) / 1e6, len((sh.get("holders") or {}).get("rows") or []), (sh.get("holders") or {}).get("as_of"), left))
         check(not missing and sorted(state["hashes"]) == sorted(by), "a document and a hash for each of the desk's %d currencies (%d documents in the folder, none ever deleted; %d written by this run, the rest unchanged)" % (
             len(by), len(docs), fresh))
         usd = by["USD"]
