@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 ENGINE = ROOT / 'aws/lambdas/justhodl-dollar-desk'
 SOURCE = ENGINE / 'source'
-MODULES = ('lambda_function.py', 'dw_catalog.py', 'dw_desk.py', 'dw_dollar.py', 'dw_universe.py', 'dw_warehouse.py', 'gm_math.py')
+MODULES = ('lambda_function.py', 'dw_catalog.py', 'dw_desk.py', 'dw_dollar.py', 'dw_monthly.py', 'dw_universe.py', 'dw_warehouse.py', 'gm_math.py')
 
 
 def text(path):
@@ -19,7 +19,7 @@ def text(path):
 def test_engine_suite_passes_offline():
     run = subprocess.run([sys.executable, str(ENGINE / 'tests/run_tests.py')], capture_output=True, text=True, timeout=600)
     assert run.returncode == 0, run.stdout[-3000:] + run.stderr[-2000:]
-    assert '20 tests passed' in run.stdout, run.stdout[-400:]
+    assert '22 tests passed' in run.stdout, run.stdout[-400:]
 
 
 def test_engine_reads_the_bucket_only_and_never_a_provider():

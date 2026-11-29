@@ -355,6 +355,13 @@ DXY = {"scale": 50.14348112, "legs": (("EURUSD", -0.576), ("USDJPY", 0.136), ("G
 GOLD_SPOT, GOLD_FUTURE = "XAUUSD", "GCUSD"
 
 
+# A currency with no daily quote in any price bank: the economy and the currency code the BIS publishes it under (WS_XRU).
+# The BIS still carries the ouguiya, the bolivar and the Zimbabwean dollar under their old codes; North Korea's won is not there.
+BIS = {"AOA": ("AO", "AOA"), "AZN": ("AZ", "AZN"), "BYN": ("BY", "BYN"), "ERN": ("ER", "ERN"), "IRR": ("IR", "IRR"), "KGS": ("KG", "KGS"), "KPW": ("KP", "KPW"),
+       "MNT": ("MN", "MNT"), "MRU": ("MR", "MRO"), "SBD": ("SB", "SBD"), "SSP": ("SS", "SSP"), "SRD": ("SR", "SRD"), "SYP": ("SY", "SYP"), "VES": ("VE", "VEF"),
+       "VUV": ("VU", "VUV"), "ZWG": ("ZW", "ZWL")}
+
+
 def currencies():
     """Every currency a country on the map is shown in, with the countries that are: {code: [iso3, ...]}."""
     out = {}

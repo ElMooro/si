@@ -18,10 +18,11 @@ from datetime import date
 import math
 
 import gm_math as M
+import dw_monthly as Y
 import dw_universe as U
 import dw_warehouse as W
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 SCHEMA = "dollar-desk.v1"
 CURRENCY_SCHEMA = "dollar-desk-currency.v1"
 STALE_DAYS = 5                 # a currency whose last close is further than this behind the newest close is left out
@@ -307,6 +308,14 @@ def build(store, now, log=print):
     rows.append(usd_row)
     own_docs["USD"] = currency_doc("USD", U.CURRENCY_NAME["USD"], "DXY", False, dxy or [(d, 1.0) for d, _ in gold_raw],
                                    {"unit": {"usd_per": "the dollar index rebuilt from six pairs", "oz_per": "ounces of gold for one dollar, times a million"}}, is_dollar=True)
+    # ------------------------------------------------------- the currencies no price bank quotes: the BIS's month-ends
+    try:
+        monthly = Y.build(store, now, gold_raw, BANDS, _sig)
+    except Exception as exc:                                # noqa: BLE001 - the monthly part can fail whole: those countries stay blank
+        monthly = {"rows": [], "docs": {}, "blank": {}, "block": None, "failed": type(exc).__name__}
+    for row in monthly["rows"]:
+        rows.append(row)
+        own_docs[row["ccy"]] = dict(monthly["docs"][row["ccy"]], version=VERSION)
     rows.sort(key=lambda x: x["ccy"])
     by = {x["ccy"]: x for x in rows}
 
@@ -329,8 +338,11 @@ def build(store, now, log=print):
             c["note"] = note
         if dot:
             c["dot"] = [dot[0], dot[1]]
-        if how == "none":
-            c["why_blank"] = "the %s has no quote in any bank the warehouse holds" % U.CURRENCY_NAME.get(ccy, ccy).lower()
+        if how == "none" and ccy in by:
+            c["monthly"] = True                             # drawn from the BIS's month-ends, at its own last month
+            n_quoted += 1
+        elif how == "none":
+            c["why_blank"] = monthly["blank"].get(ccy) or "the %s has no quote in any bank the warehouse holds" % U.CURRENCY_NAME.get(ccy, ccy).lower()
         elif ccy not in by:
             c["why_blank"] = next((x["why"] for x in left_out if x["ccy"] == ccy), "its currency is not on the desk this run")
         else:
@@ -366,6 +378,10 @@ def build(store, now, log=print):
     records = sorted((x["ccy"], x["usd"]["record"]) for x in rows if x.get("usd") and x["usd"].get("record") and not x["usd"].get("fixed") and not x.get("is_dollar"))
     if records:
         notes.append("At a record against the dollar in the bank's history: %s." % ", ".join("%s (%s)" % r for r in records))
+    if monthly["rows"]:
+        notes.append("Drawn from the BIS's month-ends, each at its own last month (no day, no week): %s." % ", ".join("%s (%s)" % (x["ccy"], Y.said(x["period"])) for x in monthly["rows"]))
+    if monthly.get("failed"):
+        notes.append("The BIS's monthly prints could not be read this run (%s): the countries without a daily quote stay blank." % monthly["failed"])
     blank = [c for c in countries if c.get("why_blank")]
 
     desk = {
@@ -373,7 +389,9 @@ def build(store, now, log=print):
         "as_of": {"currencies": newest, "gold": gold_raw[-1][0]},
         "windows": list(M.WINDOWS), "states": [{"key": s, "name": PLAIN[s]} for s in STATES], "bands": BANDS, "regions": U.REGIONS,
         "dollar": dollar, "gold": gold_block, "currencies": rows, "countries": countries, "lists": lists, "breadth": breadth,
+        "monthly": monthly["block"],
         "counts": {"countries": len(countries), "countries_with_a_quote": n_quoted, "countries_blank": len(blank), "currencies": len(rows),
+                   "countries_monthly": sum(len(x["countries"]) for x in monthly["rows"]), "currencies_monthly": len(monthly["rows"]),
                    "by_how": {h: sum(1 for c in countries if c["how"] == h) for h in U.HOW}, "states": counts_states},
         "left_out": left_out,
         "blank": [{"iso3": c["iso3"], "name": c["name"], "ccy": c["ccy"], "why": c["why_blank"]} for c in blank],
@@ -395,11 +413,13 @@ def build(store, now, log=print):
             "dollar": "The United States is drawn by the dollar index rebuilt on the bank's closes (ICE's six-pair formula); against gold it is the dollar itself.",
             "shared": "Euro members, the CFA and CFP franc unions, countries that use another's currency and the two fixed at par are drawn by that currency, and say so.",
             "blank": "A currency with no quote in the warehouse is named and left blank; one more than %d days behind the newest close is left out and named." % STALE_DAYS,
+            "monthly": (monthly["block"] or {}).get("rule"),
         },
         "sources": [
             {"what": "Currency pairs against the dollar, daily closes", "key": W.FMP_ROOT + "<CCY>USD.json.gz, USD<CCY>.json.gz", "engine": "justhodl-fmp-bank"},
             {"what": "Gold, spot, dollars an ounce", "key": W.FMP_ROOT + U.GOLD_SPOT + ".json.gz", "engine": "justhodl-fmp-bank"},
             {"what": "Gold, the COMEX future (printed beside the spot)", "key": W.FMP_ROOT + U.GOLD_FUTURE + ".json.gz", "engine": "justhodl-fmp-bank"},
+            {"what": "Currencies without a daily quote: the BIS's month-ends against the dollar", "key": Y.BANK_KEY, "engine": "justhodl-bis-xru"},
         ],
         "reads": store.reads,
     }

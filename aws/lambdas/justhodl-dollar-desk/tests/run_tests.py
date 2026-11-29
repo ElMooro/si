@@ -40,6 +40,7 @@ import gm_math as M            # noqa: E402
 import dw_universe as U        # noqa: E402
 import dw_catalog as C         # noqa: E402
 import dw_dollar as X          # noqa: E402
+import dw_monthly as Y         # noqa: E402
 import dw_warehouse as W       # noqa: E402
 import dw_desk as D            # noqa: E402
 
@@ -266,7 +267,7 @@ def test_a_whole_run():
     assert "no pair" in out_by["MXN"] and "behind the newest" in out_by["KES"] and "MXN" not in by and "KES" not in by
     assert "flipped between two levels 11 times" in out_by["SOS"] and "SOS" not in by and "is not used at all" in desk["rules"]["bad_prints"]
     cby = {c["iso3"]: c for c in desk["countries"]}
-    assert "why_blank" in cby["MEX"] and "why_blank" in cby["KEN"] and "flipped" in cby["SOM"]["why_blank"] and cby["LSO"]["ccy"] == "ZAR" and cby["LSO"]["how"] == "par" and "LSO" in by["ZAR"]["countries"] and "no quote in any bank" in cby["VEN"]["why_blank"] and cby["VEN"]["ccy"] == "VES"
+    assert "why_blank" in cby["MEX"] and "why_blank" in cby["KEN"] and "flipped" in cby["SOM"]["why_blank"] and cby["LSO"]["ccy"] == "ZAR" and cby["LSO"]["how"] == "par" and "LSO" in by["ZAR"]["countries"] and "no quote in any price bank" in cby["VEN"]["why_blank"] and cby["VEN"]["ccy"] == "VES"
     assert cby["DEU"]["ccy"] == "EUR" and cby["DEU"]["how"] == "euro" and cby["ECU"]["how"] == "uses" and cby["ECU"]["ccy"] == "USD" and cby["BTN"]["how"] == "par" and "at par" in cby["BTN"]["note"]
     assert cby["HKG"]["dot"] == [114.17, 22.32] and "dot" not in cby["DEU"]
     assert desk["counts"]["countries"] == 184 and desk["counts"]["countries_blank"] == 19 and desk["counts"]["countries_with_a_quote"] == 165 and len(desk["blank"]) == 19
@@ -324,7 +325,7 @@ def test_the_handler():
     assert out["dry_run"] and set(FAKE.store) == before and FAKE.puts == [] and out["currencies"] >= 120 and out["bytes"]["desk"] > 50000
     out = L.lambda_handler({}, None)
     desk = json.loads(FAKE.store[L.DESK_KEY])
-    assert desk["version"] == "1.1.0" and desk["currency_documents"] == out["currency_documents"] == out["currency_documents_written"] == len(desk["currencies"])
+    assert desk["version"] == "1.2.0" and desk["currency_documents"] == out["currency_documents"] == out["currency_documents_written"] == len(desk["currencies"])
     assert json.loads(FAKE.store["data/dollar-desk/JPY.json"])["ccy"] == "JPY" and json.loads(FAKE.store[L.STATE_KEY])["hashes"]["JPY"]
     assert FAKE.puts[-1] == L.DESK_KEY, "the desk is written last, after every document it points at"
     FAKE.puts.clear()
@@ -564,6 +565,93 @@ def test_the_handler_keeps_what_it_read_and_survives_the_new_part():
         X.extend = real
     desk = json.loads(FAKE.store[L.DESK_KEY])
     assert out["dollar"] == {"failed": "ValueError"} and FAKE.puts[-1] == L.DESK_KEY and "fred" not in desk and any("the currencies are not affected" in n for n in desk["notes"]) and desk["counts"]["currencies"] >= 120
+
+
+# --------------------------------------------------------------- 1.2.0: the currencies no price bank quotes, from the BIS's month-ends
+def periods(last, n):
+    out, (y, m) = [], last
+    for _ in range(n):
+        out.append("%04d-%02d" % (y, m))
+        y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+    return out[::-1]
+
+
+def bis_bank(s3):
+    """A made-up BIS bank: Belarus moving, Angola held, Azerbaijan fixed, Kyrgyzstan four months late, Iran and Venezuela long silent, Mauritania in its old code."""
+    def area(ccy, last, n, value):
+        d = periods(last, n)
+        return {"ccy": ccy, "name": ccy, "E": {"d": d, "v": [round(value(i), 6) for i in range(n)]}, "A": {"d": d, "v": [round(value(i) * 1.001, 6) for i in range(n)]}}
+    areas = {
+        "BY": area("BYN", (2026, 10), 60, lambda i: 2.0 * (1.012 ** i)),                 # loses 1.2% a month, every month
+        "AO": area("AOA", (2026, 9), 60, lambda i: 913.0 + (i % 3) * 0.2),
+        "AZ": area("AZN", (2026, 8), 60, lambda i: 1.7),
+        "KG": area("KGS", (2026, 7), 60, lambda i: 87.45),
+        "SB": area("SBD", (2026, 9), 60, lambda i: 8.0 * (0.994 ** i)),                  # gains 0.6% a month
+        "IR": area("IRR", (2024, 5), 60, lambda i: 42000.0),
+        "VE": area("VEF", (2025, 11), 60, lambda i: 10.0 * (1.1 ** i)),
+        "MR": area("MRO", (2026, 10), 60, lambda i: 396.0 + i),
+        "XM": area("EUR", (2026, 10), 60, lambda i: 0.9),
+    }
+    del areas["SB"]["E"]["d"][-4], areas["SB"]["E"]["v"][-4]                             # one month-end the BIS never printed
+    s3.store[Y.BANK_KEY] = gzip.compress(json.dumps({"schema": Y.BANK_SCHEMA, "generated_at": "2026-11-28T21:37:00+00:00", "newest": "2026-10", "areas": areas}).encode())
+
+
+def test_a_month_is_measured_from_month_end_to_month_end():
+    assert Y.month_end("2026-02") == "2026-02-28" and Y.month_end("2024-02") == "2024-02-29" and Y.shift("2026-01", 1) == "2025-12" and Y.shift("2026-10", 12) == "2025-10"
+    assert Y.months_between("2026-07", "2026-11") == 4 and Y.said("2024-05") == "May 2024"
+    worth = [(p, 100.0 + i) for i, p in enumerate(periods((2026, 10), 14))]              # 113 at the end, one more each month
+    ch, anchors = Y.changes(worth)
+    assert abs(ch["1M"] - (113 / 112.0 - 1) * 100) < 1e-9 and abs(ch["3M"] - (113 / 110.0 - 1) * 100) < 1e-9 and abs(ch["1Y"] - (113 / 101.0 - 1) * 100) < 1e-9
+    assert abs(ch["YTD"] - (113 / 103.0 - 1) * 100) < 1e-9 and anchors["YTD"] == "2025-12" and anchors["1M"] == "2026-09" and "1D" not in ch and "1W" not in ch
+    gap = [x for x in worth if x[0] != "2026-07"]
+    assert "3M" not in Y.changes(gap)[0] and "1M" in Y.changes(gap)[0], "a month the BIS did not print is no anchor: nothing is carried forward"
+    bands = D.BANDS["usd"]
+    assert Y.state_of({"1M": 2.5, "3M": 5.0}, bands)[0] == "PUMPING" and Y.state_of({"1M": -2.5, "3M": -5.0}, bands)[0] == "DUMPING" and Y.state_of({"1M": 0.2, "3M": -0.4}, bands)[0] == "STEADY"
+    assert Y.state_of({"1M": 1.5, "3M": 3.0}, bands)[0] == "RISING" and Y.state_of({"1M": 1.5, "3M": -3.0}, bands)[0] == "MIXED" and Y.state_of({"1M": 1.0}, bands)[0] is None
+    assert "50-day" not in Y.state_of({"1M": 2.5, "3M": 5.0}, bands)[1] and Y.flat_months([1, 2, 2, 2]) == 2 and Y.flat_months([3, 2, 1]) == 0
+    v = Y.view(worth, bands)
+    assert v["date"] == "2026-10-31" and v["sigma"] is None and v["z1d"] is None and v["big_day"] is None and v["pos52"] == 100.0 and len(v["spark"]) == 14
+
+
+def test_the_countries_without_a_quote_are_drawn_from_the_bis_or_say_why_not():
+    bank(FAKE)
+    before = D.build(W.Store(FAKE, "b"), NOW, log=lambda *_: None)["desk"]
+    none = [c for c in before["countries"] if c["how"] == "none"]
+    assert len(none) == 16 and all("BIS exchange-rate bank was not read" in c["why_blank"] for c in none) and before["monthly"] is None and before["counts"]["countries_monthly"] == 0
+    bis_bank(FAKE)
+    out = D.build(W.Store(FAKE, "b"), NOW, log=lambda *_: None)
+    desk, by = out["desk"], {x["ccy"]: x for x in out["desk"]["currencies"]}
+    cby = {c["iso3"]: c for c in desk["countries"]}
+    drawn = sorted(x["ccy"] for x in desk["currencies"] if x.get("monthly"))
+    assert drawn == ["AOA", "AZN", "BYN", "KGS", "SBD"] and desk["counts"]["countries_monthly"] == 5 and desk["counts"]["currencies_monthly"] == 5
+    assert desk["counts"]["countries_with_a_quote"] == before["counts"]["countries_with_a_quote"] + 5 and desk["counts"]["countries_blank"] == before["counts"]["countries_blank"] - 5
+    assert desk["as_of"] == before["as_of"], "a month-end of September does not move the day the desk is as of"
+    by_ = by["BYN"]
+    assert cby["BLR"].get("monthly") and "why_blank" not in cby["BLR"] and by_["date"] == "2026-10-31" and by_["period"] == "2026-10" and by_["lag_months"] == 1 and by_["source"] == "BIS"
+    assert abs(by_["usd"]["chg"]["1M"] - (1 / 1.012 - 1) * 100) < 0.01 and abs(by_["usd"]["chg"]["1Y"] - (1.012 ** -12 - 1) * 100) < 0.01 and "1W" not in by_["usd"]["chg"] and "1D" not in by_["usd"]["chg"]
+    assert by_["usd"]["state"] == "FALLING" and not by_["usd"]["fixed"] and by_["per_usd"] == round(2.0 * 1.012 ** 59, 6 - 1) or abs(by_["per_usd"] - 2.0 * 1.012 ** 59) < 1e-3
+    assert by_["gold"] and "1M" in by_["gold"]["chg"] and abs(by_["gold"]["px"] / (by_["per_usd"] * M.at_or_before(W.load(W.Store(FAKE, "b"), [U.GOLD_SPOT])[U.GOLD_SPOT], "2026-10-31")[1]) - 1) < 1e-4
+    assert by["AZN"]["usd"]["state"] == "STEADY" and by["AZN"]["usd"]["fixed"] and "unchanged for 59 months" in by["AZN"]["usd"]["why"] and by["AZN"]["lag_months"] == 3
+    assert by["AOA"]["usd"]["fixed"] and "whole range over the last twelve month-ends" in by["AOA"]["usd"]["why"] and by["KGS"]["lag_months"] == 4
+    assert "3M" not in by["SBD"]["usd"]["chg"] and "1M" in by["SBD"]["usd"]["chg"] and by["SBD"]["usd"]["state"] is None, "the missing month-end is not filled in"
+    # the long silent, the one in an old code and the ones the BIS never had stay blank, each with its reason
+    assert "May 2024" in cby["IRN"]["why_blank"] and "42000" in cby["IRN"]["why_blank"] and "unchanged for 59 months" in cby["IRN"]["why_blank"] and "too old to draw" in cby["IRN"]["why_blank"]
+    assert "November 2025" in cby["VEN"]["why_blank"] and "in the old VEF" in cby["VEN"]["why_blank"]
+    assert "in the old MRO" in cby["MRT"]["why_blank"] and "not the currency in use" in cby["MRT"]["why_blank"]
+    assert "the BIS publishes no rate for it" in cby["PRK"]["why_blank"] and "IRR" not in by and "MRU" not in by
+    m = desk["monthly"]
+    assert [x["ccy"] for x in m["drawn"]] == drawn and {x["ccy"] for x in m["stale"]} == {c["ccy"] for c in none} - set(drawn) and m["bank_newest"] == "2026-10" and "No day, no week" in m["rule"]
+    assert desk["rules"]["monthly"] == m["rule"] and any(s["key"] == Y.BANK_KEY for s in desk["sources"]) and any("BYN (October 2026)" in n for n in desk["notes"])
+    # a week has no monthly currency in it; a month has
+    assert desk["breadth"]["usd"]["1W"]["n"] == before["breadth"]["usd"]["1W"]["n"] and desk["breadth"]["usd"]["1M"]["n"] == before["breadth"]["usd"]["1M"]["n"] + 5
+    assert "AZN" in desk["lists"]["usd"]["steady"] and "BYN" in desk["lists"]["usd"]["falling"]
+    doc = out["currencies"]["BYN"]
+    assert doc["monthly_only"] and doc["daily"]["d"] == [] and len(doc["monthly"]["d"]) == 60 and doc["monthly"]["d"][-1] == "2026-10-31" and doc["version"] == "1.2.0" and doc["monthly"]["oz_per"][-1] is not None
+    # a bank that cannot be read costs only these countries
+    FAKE.store[Y.BANK_KEY] = b"not a document"
+    broken = D.build(W.Store(FAKE, "b"), NOW, log=lambda *_: None)["desk"]
+    assert broken["counts"]["currencies"] == before["counts"]["currencies"] and broken["counts"]["countries_monthly"] == 0 and all(c.get("why_blank") for c in broken["countries"] if c["how"] == "none")
+    assert set(U.BIS) == {c[2] for c in U.COUNTRIES if c[3] == "none"}
 
 
 if __name__ == "__main__":
