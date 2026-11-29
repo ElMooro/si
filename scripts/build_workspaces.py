@@ -240,7 +240,13 @@ body.jh-ws-page .new-wl-modal { position: fixed; }
         if markup.count("<div") != markup.count("</div>"):
             raise SystemExit("unbalanced markup extracting %s" % label)
 
+    # 2026-11-29: the Dollar desk has a second view, the world map of every currency against the dollar and against gold
+    # (jh-dollar-map.js, engine justhodl-dollar-desk). The script adds its own tab bar and view; the desk's markup is untouched.
+    EXTRA = {"dollar": ('<script src="/jh-dollar-map.js?v=20261129a"></script>\n',
+                        "\n    try { if (window.JHDollarMap) JHDollarMap.mount(window); } catch (e) {}")}
+
     def page(which, title, crumb, markup, open_class):
+        extra_script, extra_boot = EXTRA.get(which, ("", ""))
         markup = markup.replace('class="heatmap-modal" id="heatmap-modal"', 'class="heatmap-modal open" id="heatmap-modal"') if which == "heatmap" else \
             markup.replace('class="heatmap-modal" id="macro-modal"', 'class="heatmap-modal open" id="macro-modal"')
         other = {"heatmap": ("/macro-economic-data.html", "Macro &amp; Economic Data"), "macro": ("/universe-heatmap.html", "Universe Heatmap"), "flows": ("/macro-economic-data.html", "Macro &amp; Economic Data"),
@@ -275,10 +281,10 @@ body.jh-ws-page .new-wl-modal { position: fixed; }
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth.js"></script>
 <script src="/assets/jh-workspaces.js"></script>
-<script>
+{extra_script}<script>
   document.addEventListener('DOMContentLoaded', function () {{
     try {{ if (window.JustHodlAuth) JustHodlAuth.init(); }} catch (e) {{}}
-    JH_WS.boot('{which}');
+    JH_WS.boot('{which}');{extra_boot}
   }});
 </script>
 <script src="/jh-nav-drawer.js" defer></script>
