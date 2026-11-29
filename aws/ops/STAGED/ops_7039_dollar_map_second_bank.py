@@ -117,6 +117,22 @@ def main():
         got, _ = listing("data/warm/bis/", limit=3000)
         xr = [(k, s) for k, s, _ in got if re.search(r"xru|xr_|exchange|WS_XRU|eer", k, re.I)]
         say("objects named for exchange rates (first 20 of %d): %s" % (len(xr), [(k[len("data/warm/bis/"):], s) for k, s in xr[:20]]))
+        r.section("4. The BIS dollar exchange rates file")
+        for key in ("data/warm/bis/data/WS_XRU.dat.gz",):
+            try:
+                head = s3.head_object(Bucket=LIVE, Key=key)
+                body = gzip.decompress(s3.get_object(Bucket=LIVE, Key=key)["Body"].read())
+                say("%s: written %s, %d bytes unpacked; it begins: %r" % (key, head["LastModified"].strftime("%Y-%m-%d %H:%M"), len(body), body[:700].decode("utf-8", "replace")))
+                text = body.decode("utf-8", "replace")
+                lines = text.split("\n")
+                say("lines: %d; line 2: %r; line 3: %r" % (len(lines), lines[1][:400] if len(lines) > 1 else None, lines[2][:400] if len(lines) > 2 else None))
+                for c in ("AZN", "BYN", "KGS", "MNT", "IRR", "AOA", "SRD", "SYP", "VES", "MRU", "SSP", "ERN", "KPW", "BTN", "SBD", "VUV", "ZWG", "FKP", "EUR", "JPY"):
+                    hits = [ln for ln in lines if c in ln[:200]]
+                    say("  %s: %d lines; first %r; last %r" % (c, len(hits), hits[0][:260] if hits else None, hits[-1][-200:] if hits else None))
+            except Exception as exc:
+                say("%s: %s: %s" % (key, type(exc).__name__, str(exc)[:200]))
+        got, _ = listing("data/warm/bis/", limit=3000)
+        say("every object under data/warm/bis/ (%d): %s" % (len(got), [(k[len("data/warm/bis/"):], s, m.strftime("%m-%d")) for k, s, m in got[:40]]))
         r.ok("read only: nothing was written, invoked or changed")
 
 
