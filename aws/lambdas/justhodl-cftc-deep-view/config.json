@@ -17,7 +17,7 @@
   },
   "schedule": {
     "name": "justhodl-cftc-deep-view-sched",
-    "expression": "cron(12 22 * * ? *)",
+    "expression": "cron(0 21 ? * FRI,SAT *)",
     "description": "Daily, after the positioning agent rebuilds its cache from the warehouse's CFTC bank (21:57 UTC); a holiday week's report lands on a Monday"
   }
 }

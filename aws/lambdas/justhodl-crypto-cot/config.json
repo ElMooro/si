@@ -12,8 +12,8 @@
   "description": "CME Bitcoin & Ether COT (CFTC TFF) — asset-manager vs leveraged-fund vs dealer positioning, percentiles, and the institutional/hedge-fund divergence.",
   "environment": {},
   "schedule": {
-    "rule_name": "justhodl-crypto-cot-daily",
+    "scheduler_name": "crypto-cot-sched",
     "cron": "cron(59 21 * * ? *)",
-    "description": "Daily at 21:59 UTC, after the CFTC bank's own run (21:40 UTC); reads the bank, not the CFTC"
+    "description": "Daily at 21:59 UTC, after the CFTC bank's own run (21:40 UTC); reads the bank, not the CFTC. An existing Scheduler schedule: the deploy preserves it, ops 7026 retimed it."
   }
 }
