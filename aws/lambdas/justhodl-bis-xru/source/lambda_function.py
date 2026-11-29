@@ -8,6 +8,8 @@ keeps
   data/warm/bis/xru/latest-summary.json what the last check found (small, every run)
 An answer that is not the whole file (too few economies or values, or nothing newer than four months) replaces nothing.
 
+Read by justhodl-dollar-desk (dw_monthly.py): the currencies no price bank quotes are drawn from these month-ends.
+
 Events:  {}                 the daily check
          {"dry_run": true}  ask and parse, write nothing, return the summary
 Why: the bulk walk of August kept WS_XRU cut at 40 MB and never asks again; the Dollar desk draws the currencies no

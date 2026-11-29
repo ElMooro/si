@@ -18,6 +18,9 @@
  * So: one page. The map is the first thing inside the desk's own scroll box (#macro-body stays the scroll box and the root that
  * lazy-loads his cards' strips); his cards follow it, untouched. Layers: against the dollar, against gold, the dollar indexes
  * (what each is made of), the dollar shortage (swap lines by central bank, Treasuries by country).
+ * Khalid, 2026-11-29, later still: "Yes" to "refresh the BIS exchange-rate file so the 16 countries with no quote can be shown
+ * monthly". A currency no price bank quotes is read from the BIS's month-ends (row.monthly): it has a month, a quarter, a half
+ * and a year, no day and no week, and stands at its own last month, which the page names wherever it shows the figure.
  */
 (function (root, factory) {
   var api = factory();
@@ -84,6 +87,8 @@
   /* gold priced in a currency moves the other way to the currency priced in gold */
   function goldIn(chg) { return isNum(chg) ? (1 / (1 + chg / 100) - 1) * 100 : null; }
   function mlayer(S) { return S.layer === "gold" ? "gold" : "usd"; }
+  /* "2026-09" -> "Sep 2026": the month a currency read from the BIS's month-ends stands at */
+  function monthOf(period) { var p = String(period || ""); return p.length >= 7 ? MON[+p.slice(5, 7) - 1] + " " + p.slice(0, 4) : ""; }
   /* the basket a series of the desk stands for: an index's currencies, or the one currency of a single rate */
   function basketFor(doc, sid) {
     var s = doc && doc.fred && doc.fred.series && doc.fred.series[sid];
@@ -146,8 +151,11 @@
       return { t: STATE_TONE[m.state], kind: "state", state: m.state, text: PLAIN[m.state], note: m.why || "" };
     }
     var v = (m.chg || {})[S.win];
-    if (!isNum(v)) return { t: null, text: "", note: "no close " + WINDOW_NAME[S.win] + " back" };
-    return { t: clamp(v / SPAN[L][S.win], -1, 1), kind: "div", v: v, text: fmtPct(v, Math.abs(v) < 10 ? 1 : 0), note: LAYER_WORD[L] + ", " + WINDOW_NAME[S.win] };
+    /* a currency read from the BIS's month-ends has no day and no week: it says so, it is never filled in */
+    if (!isNum(v) && row.monthly && (S.win === "1D" || S.win === "1W")) return { t: null, text: "", monthlyOnly: true, note: "monthly prints only, from the BIS: no figure for " + WINDOW_NAME[S.win] };
+    if (!isNum(v)) return { t: null, text: "", note: "no " + (row.monthly ? "month-end " : "close ") + WINDOW_NAME[S.win] + " back" };
+    return { t: clamp(v / SPAN[L][S.win], -1, 1), kind: "div", v: v, text: fmtPct(v, Math.abs(v) < 10 ? 1 : 0), monthly: !!row.monthly,
+      note: LAYER_WORD[L] + ", " + WINDOW_NAME[S.win] + (row.monthly ? ", month-end to month-end to " + monthOf(row.period) + " (BIS)" : "") };
   }
   function fill(val, palette) {
     var p = PALETTES[palette] || PALETTES.rg;
@@ -236,7 +244,7 @@
   function statusLine(doc) {
     var c = doc.counts || {}, g = (doc.gold || {}).spot || {}, f = doc.fred, sh = (doc.shortage || {}).gauges;
     return "<b>" + (c.currencies || 0) + " currencies</b> for <b>" + (c.countries_with_a_quote || 0) + "</b> of " + (c.countries || 0) + " countries · closes of " + esc(day((doc.as_of || {}).currencies)) +
-      " · gold $" + (isNum(g.last) ? group(g.last, 0) : "–") + " an ounce" + (f ? " · <b>" + f.cards + "</b> dollar series of your desk" : "") + (sh ? " · dollar-shortage measures of " + esc(day(sh.generated_at)) : "") +
+      " · gold $" + (isNum(g.last) ? group(g.last, 0) : "–") + " an ounce" + (c.countries_monthly ? " · <b>" + c.countries_monthly + "</b> of the countries from the BIS's month-ends" : "") + (f ? " · <b>" + f.cards + "</b> dollar series of your desk" : "") + (sh ? " · dollar-shortage measures of " + esc(day(sh.generated_at)) : "") +
       " · run " + esc(String(doc.generated_at || "").replace("T", " ").slice(0, 16)) + " UTC";
   }
   /* the three boards he asked for: pumping, holding steady, dumping */
@@ -615,7 +623,7 @@
         val = valueOf(c, rowOf(c, by), S, doc);
         if (val.t != null && val.kind !== "line") n++;
         h += "<path d='" + world.paths[iso] + "' data-iso='" + iso + "' class='dm-land" + (c && rowOf(c, by) ? " has" : "") + (S.sel === iso ? " sel" : "") + (val.member || val.kind === "seq" || val.kind === "line" ? " in" : "") + "' fill='" +
-          (c && c.why_blank && !val.off && !(wide && val.t != null) ? "url(#dm-hatch)" : fill(val, S.palette)) + "' stroke='" + INK.edge + "' stroke-width='" + (0.5 / k).toFixed(3) + "'/>";
+          ((c && c.why_blank && !val.off && !(wide && val.t != null)) || val.monthlyOnly ? "url(#dm-hatch)" : fill(val, S.palette)) + "' stroke='" + INK.edge + "' stroke-width='" + (0.5 / k).toFixed(3) + "'/>";
         if (c && val.text && (S.smode === "move" || wide) && !(val.one && val.one !== iso) && world.centroids && world.centroids[iso]) labels.push({ x: world.centroids[iso][0], y: world.centroids[iso][1], text: val.text, iso: iso, w: Math.abs(val.t == null ? 0 : val.t) });
       }
       (doc.countries || []).forEach(function (c2) {
@@ -651,6 +659,9 @@
       else if (S.layer === "short") note = S.short === "holders" ? ((sh().holders || {}).note || "") : ((sh().swaps || {}).note || "");
       else note = (S.layer === "gold" ? "A plus is the currency gaining on gold; gold priced in that currency moves the other way. The United States is the dollar itself against gold." :
         "A plus is the currency gaining on the dollar. The United States and the countries that use the dollar are drawn by the dollar index, rebuilt from six pairs: a plus there is the dollar gaining.") + " Countries that share a currency share its colour.";
+      var mo = !wide && doc.monthly && doc.monthly.drawn && doc.monthly.drawn.length ? doc.monthly.drawn : null;
+      if (mo) note += " " + mo.length + " currencies have no daily quote and are read from the BIS's month-ends, each at its own last month: " +
+        mo.map(function (x) { return (cby[x.countries[0]] ? cby[x.countries[0]].name : x.ccy) + " (" + monthOf(x.period) + ")"; }).join(", ") + ". They have no day and no week.";
       q("#dm-map-note").textContent = note;
     }
     function tipHtml(c) {
@@ -664,7 +675,7 @@
       if (!row) return h + "<div><span>" + esc(c.why_blank || "nothing held") + "</span></div>";
       h += "<div class='dm-tip-main'>" + (v.text ? esc(v.text) + " <span>" + esc(v.note || "") + "</span>" : "<span>" + esc(v.note || "") + "</span>") + "</div>";
       if (HOW[c.how]) h += "<div><span>" + esc(c.note || (c.name + " " + (c.how === "uses" ? "uses the " + (c.ccy_name || c.ccy).toLowerCase() : "is " + HOW[c.how]))) + "</span></div>";
-      if (!row.is_dollar) h += "<div>" + fmtQuote(row.per_usd) + " <span>for one dollar · " + esc(day(row.date)) + "</span></div>";
+      if (!row.is_dollar) h += "<div>" + fmtQuote(row.per_usd) + " <span>for one dollar · " + (row.monthly ? "the BIS's month-end of " + esc(monthOf(row.period)) + ", monthly prints only" : esc(day(row.date))) + "</span></div>";
       ["usd", "gold"].forEach(function (L) {
         var m = row[L]; if (!m) return;
         h += "<div><span>" + (L === "usd" ? (row.is_dollar ? "Dollar index" : "Dollar") : "Gold") + "</span> 1W " + fmtPct((m.chg || {})["1W"], 1) + " · 1M " + fmtPct((m.chg || {})["1M"], 1) + " · 3M " + fmtPct((m.chg || {})["3M"], 1) + " · <b>" + esc(m.state ? PLAIN[m.state] : "not rated") + "</b></div>";
@@ -675,7 +686,7 @@
     /* ---- tiles */
     function glance() {
       var g = (doc.gold || {}).spot || {}, dx = (doc.dollar || {}).dxy, b = ((doc.breadth || {})[ML()] || {})[S.win] || {}, st = (((doc.counts || {}).states || {})[ML()] || {}).currencies || {}, all = (doc.dollar || {}).against_all || {};
-      var have = (doc.currencies || []).filter(function (r) { return r[ML()] && isNum((r[ML()].chg || {})[S.win]) && !(ML() === "usd" && r.is_dollar) && !(r.usd && r.usd.fixed && ML() === "usd"); });
+      var have = (doc.currencies || []).filter(function (r) { return r[ML()] && isNum((r[ML()].chg || {})[S.win]) && !(ML() === "usd" && r.is_dollar) && !(r.usd && r.usd.fixed && ML() === "usd") && !r.monthly; });
       have.sort(function (a, x) { return x[ML()].chg[S.win] - a[ML()].chg[S.win]; });
       var top = have[0], bot = have[have.length - 1];
       var t = function (small, big, em) { return "<div class='dm-tile'><small>" + small + "</small><b>" + big + "</b><em>" + em + "</em></div>"; };
@@ -695,7 +706,7 @@
       show.forEach(function (r) {
         var m = r[ML()], who = (r.countries || []).map(function (i) { return cby[i] ? cby[i].name : i; });
         h += "<div class='dm-item' data-ccy='" + esc(r.ccy) + "'><b>" + esc(r.name) + " <span class='dm-dim'>" + esc(r.ccy) + "</span></b><span>1M " + pct((m.chg || {})["1M"], 1) + "</span><span>3M " + pct((m.chg || {})["3M"], 1) + "</span>" +
-          "<small>" + esc(who.length > 3 ? who.slice(0, 3).join(", ") + " and " + (who.length - 3) + " more" : who.join(", ")) + (m.fixed ? " · " + esc(m.why) : "") + (m.record ? " · at a record " + m.record + " in the bank's history" : "") + "</small></div>";
+          "<small>" + esc(who.length > 3 ? who.slice(0, 3).join(", ") + " and " + (who.length - 3) + " more" : who.join(", ")) + (r.monthly ? " · monthly, to the end of " + esc(monthOf(r.period)) + " (BIS)" : "") + (m.fixed ? " · " + esc(m.why) : "") + (m.record ? " · at a record " + m.record + " in the bank's history" : "") + "</small></div>";
       });
       if (rows.length > 5) h += "<button type='button' class='dm-more' data-open='" + key + "'>" + (openAll ? "Show the first 5" : "Show all " + rows.length) + "</button>";
       return h + "</div>";
@@ -730,7 +741,8 @@
         var selected = S.unit === "country" ? S.sel === x.key : (S.sel && cby[S.sel] && cby[S.sel].ccy === x.key);
         h += "<tr " + (S.unit === "country" ? "data-iso='" + x.key + "'" : "data-ccy='" + x.key + "'") + (selected ? " class='sel'" : "") + ">" + cols.map(function (c) {
           var v = c.get(x);
-          if (c.k === "name") return "<td class='l'>" + esc(x.name) + (x.c && x.c.why_blank ? " <span class='dm-dim' title='" + esc(x.c.why_blank) + "'>· no quote</span>" : "") + "</td>";
+          if (c.k === "name") return "<td class='l'>" + esc(x.name) + (x.c && x.c.why_blank ? " <span class='dm-dim' title='" + esc(x.c.why_blank) + "'>· no quote</span>" : "") +
+            (x.row && x.row.monthly ? " <span class='dm-dim dm-monthly' title='No daily quote in any price bank: read from the BIS, month-end to month-end'>· monthly, " + esc(monthOf(x.row.period)) + "</span>" : "") + "</td>";
           if (c.k === "code") return "<td class='l'>" + esc(x.code) + (S.unit === "country" && x.c && HOW[x.c.how] ? " <span class='dm-dim' title='" + esc(x.c.note || HOW[x.c.how]) + "'>· " + (x.c.how === "euro" ? "euro" : x.c.how === "union" ? "union" : x.c.how === "uses" ? "uses" : "at par") + "</span>" : "") + "</td>";
           if (c.kind === "quote") return "<td>" + (v == null ? "<span class='dm-dim'>–</span>" : fmtQuote(v)) + "</td>";
           if (c.kind === "pct") return "<td>" + pct(v) + "</td>";
@@ -796,7 +808,7 @@
       var u = row.usd, g = row.gold, who = (row.countries || []).map(function (i) { return cby[i] ? cby[i].name : i; });
       var h = "<div class='dm-sh-h'><h3>" + esc(row.name) + "</h3><span class='dm-dim'>" + esc(row.ccy) + (c.ccy === row.ccy && c.name !== row.name ? " · opened from " + esc(c.name) : "") + "</span><button type='button' data-close='1'>Close</button></div>";
       h += "<p class='dm-quote'>" + (row.is_dollar ? "The dollar index, rebuilt on the bank's closes: <b>" + (u && isNum(u.index) ? u.index.toFixed(2) : "–") + "</b>" :
-        "<b>" + fmtQuote(row.per_usd) + "</b> for one dollar · one unit is <b>$" + fmtQuote(row.usd_per) + "</b> <span class='dm-dim'>(the bank's " + esc(row.pair) + ")</span>") +
+        "<b>" + fmtQuote(row.per_usd) + "</b> for one dollar · one unit is <b>$" + fmtQuote(row.usd_per) + "</b> <span class='dm-dim'>(" + (row.monthly ? "the BIS's month-end of " + esc(monthOf(row.period)) : "the bank's " + esc(row.pair)) + ")</span>") +
         (g && isNum(g.px) ? " · gold is <b>" + fmtQuote(g.px) + "</b> an ounce in it" : "") + " · " + esc(day(row.date)) + "</p>";
       h += "<p class='dm-who'>" + (who.length > 1 ? "<b>" + who.length + " countries are drawn by it:</b> " : "<b>Country:</b> ") + esc(who.join(", ")) + (c.note ? " · " + esc(c.note) : "") + (row.quoted_as ? " · " + esc(row.quoted_as) : "") + "</p>";
       h += "<div class='dm-x'><table class='dm-t dm-win'><thead><tr><th class='l'></th>" + WINDOWS.map(function (w) { return "<th title='" + esc(WINDOW_NAME[w]) + "'>" + w + "</th>"; }).join("") + "<th>State</th></tr></thead><tbody>" +
@@ -805,6 +817,8 @@
           "<tr><td class='l dm-dim'>Gold priced in it</td>" + WINDOWS.map(function (w) { return "<td>" + pct(goldIn((g.chg || {})[w])) + "</td>"; }).join("") + "<td></td></tr>" : "") + "</tbody></table></div>";
       var tile = function (small, big, em) { return "<div class='dm-tile'><small>" + small + "</small><b>" + big + "</b><em>" + em + "</em></div>"; };
       h += "<div class='dm-tiles' style='margin-top:12px'>";
+      if (row.monthly) h += "<div class='dm-tile dm-monthly-tile'><small>Monthly, from the BIS</small><b>End of " + esc(monthOf(row.period)) + "</b><em>No price bank quotes it by the day. The BIS publishes its rate at each month's end, here " +
+        (row.lag_months === 1 ? "one month" : row.lag_months + " months") + " behind; every move is month-end to month-end, and there is no day and no week.</em></div>";
       if (u) h += tile(row.is_dollar ? "The dollar index, by the rule" : "Against the dollar, by the rule", badge(u), esc(u.why || "")) ;
       if (g) h += tile("Against gold, by the rule", badge(g), esc(g.why || ""));
       if (u && isNum(u.pos52)) h += tile("Its last year, against the dollar", Math.round(u.pos52) + " of 100", pct(u.from_high) + " from the high · " + pct(u.from_low) + " from the low · the whole range " + (isNum(u.width52) ? u.width52.toFixed(1) + "%" : "–"));
@@ -822,8 +836,8 @@
       if (!m) return;
       if (!cd) { m.innerHTML = "<p class='dm-dim'>Reading its history…</p>"; return; }
       if (cd.failed) { m.innerHTML = "<p class='dm-dim'>Its own document could not be read; the figures above are from the desk's document.</p>"; return; }
-      var hist = S.range === "ALL" ? cd.monthly : cd.daily, x = cut(hist || {}, S.range), per = x.usd.map(function (v) { return isNum(v) && v ? 1 / v : null; }), gpx = x.oz.map(function (v) { return isNum(v) && v ? 1e6 / v : null; });
-      var h = "<div class='dm-row' style='margin-top:14px'><span class='dm-lbl'>History</span>" + seg("Range", [["1Y", "One year"], ["3Y", "Three years"], ["ALL", "Everything held, month by month"]], S.range, "range") + "<span class='dm-dim'>since " + esc(day(x.d[0])) + "</span></div>";
+      var hist = (S.range === "ALL" || cd.monthly_only) ? cd.monthly : cd.daily, x = cut(hist || {}, S.range), per = x.usd.map(function (v) { return isNum(v) && v ? 1 / v : null; }), gpx = x.oz.map(function (v) { return isNum(v) && v ? 1e6 / v : null; });
+      var h = "<div class='dm-row' style='margin-top:14px'><span class='dm-lbl'>History</span>" + seg("Range", [["1Y", "One year"], ["3Y", "Three years"], ["ALL", "Everything held, month by month"]], S.range, "range") + "<span class='dm-dim'>since " + esc(day(x.d[0])) + (cd.monthly_only ? " · month-ends only" : "") + "</span></div>";
       h += "<h3>" + (row.is_dollar ? "The dollar index and the dollar against gold" : esc(row.name) + " against the dollar and against gold") + ", percent since the start of the range</h3>" +
         lineChart([{ name: row.is_dollar ? "Dollar index" : "Against the dollar", color: INK.usd, d: x.d, v: rebase(x.usd) }, { name: "Against gold", color: PALETTES[S.palette].up, d: x.d, v: rebase(x.oz) }], { w: 900, h: 250, zero: true, unit: "%", fmt: function (v) { return sign(v, 0) + "%"; } });
       h += "<div class='dm-cols'>" + (row.is_dollar ? "" : "<div><h3>" + esc(row.ccy) + " for one dollar</h3>" + lineChart([{ name: esc(row.ccy) + " for one dollar", color: INK.quote, d: x.d, v: per }], { w: 440, h: 190, fmt: fmtQuote }) + "</div>") +
@@ -851,12 +865,12 @@
     function openCcy(code) { var r = by[code]; if (!r) return; var iso = (r.countries || [])[0]; if (S.sel && cby[S.sel] && cby[S.sel].ccy === code) iso = S.sel; if (iso) open(iso); }
     function method() {
       var r = doc.rules || {}, chk = checkGold(doc), gf = (doc.gold || {}).future, gs = (doc.gold || {}).spot || {};
-      var h = "<div class='dm-cols'><div><h3>How it is measured</h3><ul class='dm-rules'>" + ["measure", "windows", "sessions", "pumping", "steady", "between", "gold_bands", "gold_days", "fixed", "bad_prints", "dollar", "shared", "blank"].map(function (k) { return r[k] ? "<li>" + esc(r[k]) + "</li>" : ""; }).join("") + (doc.fred && doc.fred.rule ? "<li>" + esc(doc.fred.rule) + "</li>" : "") + "</ul>" +
+      var h = "<div class='dm-cols'><div><h3>How it is measured</h3><ul class='dm-rules'>" + ["measure", "windows", "sessions", "pumping", "steady", "between", "gold_bands", "gold_days", "fixed", "bad_prints", "dollar", "shared", "blank", "monthly"].map(function (k) { return r[k] ? "<li>" + esc(r[k]) + "</li>" : ""; }).join("") + (doc.fred && doc.fred.rule ? "<li>" + esc(doc.fred.rule) + "</li>" : "") + "</ul>" +
         "<p class='dm-fine' id='dm-check'>" + (chk.n ? "Checked on this page: for " + chk.ok + " of " + chk.n + " currencies, gold priced in the currency equals gold in dollars times the currency's quote, within 0.2%" + (chk.worst > 0.2 ? " (widest gap " + chk.worst.toFixed(2) + "%, " + esc(chk.who) + ")" : "") + "." : "") + "</p>" +
         "<p class='dm-fine'>" + esc((doc.gold || {}).note || "") + (gf ? " Spot " + fmtPct((gs.chg || {})["1M"]) + " over a month, the future " + fmtPct((gf.chg || {})["1M"]) + "." : "") + "</p></div>" +
         "<div><h3>Where it is read</h3><div class='dm-x'><table class='dm-t'><tbody>" + (doc.sources || []).map(function (s) { return "<tr><td class='l'>" + esc(s.what) + "</td><td class='l dm-dim dm-key'>" + esc(s.key) + "</td><td class='l dm-dim'>" + esc(s.engine) + "</td></tr>"; }).join("") + "</tbody></table></div>" +
         "<p class='dm-fine'>Everything comes from the site's own warehouse; the engine asks no provider. Run " + esc(String(doc.generated_at || "").replace("T", " ").slice(0, 16)) + " UTC, engine justhodl-dollar-desk " + esc(doc.version) + ". The desk's own document: <a href='/" + KEYS.desk + "' target='_blank' rel='noopener' style='color:#b5ad99'>" + KEYS.desk + "</a></p>" +
-        ((doc.blank || []).length ? "<h3>No quote in the warehouse (" + doc.blank.length + ")</h3><p class='dm-fine' id='dm-blank'>" + doc.blank.map(function (x) { return esc(x.name) + " (" + esc(x.ccy) + ")"; }).join(", ") + ". They are named, never estimated.</p>" : "") +
+        ((doc.blank || []).length ? "<h3>Left blank (" + doc.blank.length + ")</h3><ul class='dm-rules' id='dm-blank'>" + doc.blank.map(function (x) { return "<li><b>" + esc(x.name) + "</b> (" + esc(x.ccy) + "): " + esc(x.why || "no quote") + "</li>"; }).join("") + "</ul><p class='dm-fine'>They are named, never estimated.</p>" : "") +
         ((doc.left_out || []).length ? "<h3>Left out this run</h3><ul class='dm-rules'>" + doc.left_out.map(function (x) { return "<li><b>" + esc(x.name) + "</b> (" + esc(x.ccy) + "): " + esc(x.why) + "</li>"; }).join("") + "</ul>" : "") +
         ((doc.notes || []).length ? "<h3>Notes of this run</h3><ul class='dm-rules'>" + doc.notes.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + "</div></div>";
       q("#dm-method").innerHTML = h;
@@ -1051,7 +1065,7 @@
     project: project, rowOf: rowOf, valueOf: valueOf, goldIn: goldIn, fill: fill, layerTitle: layerTitle, legendStops: legendStops, tableRows: tableRows, columns: columns, sortRows: sortRows, nextSort: nextSort, toCsv: toCsv,
     checkGold: checkGold, statusLine: statusLine, boards: boards, mlayer: mlayer, basketFor: basketFor, memberMap: memberMap, byWeight: byWeight, bankOf: bankOf, holderOf: holderOf,
     usdTone: usdTone, fmtUsd: fmtUsd, fmtW: fmtW, contrib: contrib, gaugeGroups: gaugeGroups, gaugeName: gaugeName, gfmt: gfmt, gaugePlace: gaugePlace, fredRows: fredRows, sortMini: sortMini, dollarFacts: dollarFacts,
-    MAIN_IDX: MAIN_IDX, SHORT_MODES: SHORT_MODES, CARD_WIN: CARD_WIN, NO_BASKET: NO_BASKET, fmtPct: fmtPct, fmtQuote: fmtQuote, group: group, day: day, mix: mix
+    monthOf: monthOf, MAIN_IDX: MAIN_IDX, SHORT_MODES: SHORT_MODES, CARD_WIN: CARD_WIN, NO_BASKET: NO_BASKET, fmtPct: fmtPct, fmtQuote: fmtQuote, group: group, day: day, mix: mix
   };
   return api;
 });

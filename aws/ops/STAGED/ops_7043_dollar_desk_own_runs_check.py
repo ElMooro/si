@@ -132,7 +132,7 @@ def main():
         usd = by["USD"]
         bad = []
         for k, x in by.items():
-            if x.get("is_dollar") or not x.get("gold"):
+            if x.get("is_dollar") or not x.get("gold") or x.get("monthly"):          # a monthly currency is measured over its own months, not the dollar's days
                 continue
             for w in ("1M", "3M", "1Y"):
                 if w in x["usd"]["chg"] and w in x["gold"]["chg"] and w in usd["gold"]["chg"]:
@@ -140,6 +140,24 @@ def main():
                     if abs(chained - x["gold"]["chg"][w]) > 0.6:
                         bad.append("%s %s %.2f / %.2f" % (k, w, x["gold"]["chg"][w], chained))
         check(len(bad) <= 2, "a move against gold = the move against the dollar carried by the dollar's own against gold, on %d currencies (%d exceptions: %s)" % (len(by) - 1, len(bad), bad[:4]))
+        # 1.2.0: the currencies no price bank quotes, from the BIS's month-ends
+        mo = desk.get("monthly") or {}
+        if mo:
+            try:
+                xru = get(mo["bank"])
+                off = []
+                for d in mo.get("drawn") or []:
+                    x = by[d["ccy"]]
+                    e = xru["areas"][x["pair"].split(".")[1]]["E"]
+                    i = e["d"].index(x["period"]) if x["period"] in e["d"] else -1
+                    if i < 0 or abs(e["v"][i] - x["per_usd"]) > 1e-5 * max(1.0, e["v"][i]) or "1W" in x["usd"]["chg"] or "1D" in x["usd"]["chg"] or not 1 <= x["lag_months"] <= 6:
+                        off.append(d["ccy"])
+                none = [k for k in desk["countries"] if k["how"] == "none"]
+                check(not off and c["countries_monthly"] == len(mo.get("drawn") or []) and all(bool(k.get("monthly")) != bool(k.get("why_blank")) for k in none),
+                      "%d countries are drawn from the BIS's month-ends, each at the bank's own figure for its month and with no day or week (%s); %d stay blank, each with its reason (the bank's newest month %s, written %s)" % (
+                          c["countries_monthly"], ", ".join("%s %s" % (d["ccy"], d["period"]) for d in mo.get("drawn") or []), c["countries_blank"], mo.get("bank_newest"), str(mo.get("bank_generated_at"))[:16]))
+            except Exception as exc:             # noqa: BLE001
+                check(False, "the BIS bank could not be read beside the desk: %s" % str(exc)[:160])
         dx = desk["dollar"].get("dxy") or {}
         try:
             bank = get("data/warm/fmp/historical-price-eod-full/DX-Y.NYB.json.gz")

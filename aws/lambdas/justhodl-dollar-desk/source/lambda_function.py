@@ -64,6 +64,7 @@ def summary(desk):
     states = desk["counts"]["states"]
     return {"version": desk["version"], "as_of": desk["as_of"], "currencies": desk["counts"]["currencies"], "countries_with_a_quote": desk["counts"]["countries_with_a_quote"],
             "countries": desk["counts"]["countries"], "blank": desk["counts"]["countries_blank"], "left_out": len(desk["left_out"]),
+            "monthly": desk["counts"].get("countries_monthly", 0), "monthly_newest": (desk.get("monthly") or {}).get("bank_newest"),
             "against_dollar": states["usd"]["currencies"], "against_gold": states["gold"]["currencies"],
             "gold": desk["gold"]["spot"]["last"], "dxy": (desk["dollar"].get("dxy") or {}).get("last")}
 

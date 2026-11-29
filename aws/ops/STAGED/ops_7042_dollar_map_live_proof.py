@@ -8,6 +8,7 @@ map" (the two-tab page this op proved in the morning no longer exists).
   1  what the site serves                         6  FRED on the map: all 103 series, the cards' own figures
   2  one page: the map first, his 103 cards under  7  his desk redraws, is searched, the map is hidden: nothing breaks
   3  the map he already had (dollar, gold, sheet)  8  a phone
+  3b the countries drawn from the BIS's month-ends
   4  the dollar indexes on the map                 9  chart.html: the Dollar button opens the same page
   5  the dollar shortage on the map
 
@@ -133,7 +134,7 @@ def main():
                 script = fetch(BASE + named[0]) if named else ""
             except Exception as exc:            # noqa: BLE001
                 say("not served yet (%s)" % str(exc)[:100])
-            if len(named) == 1 and "macroBody.insertBefore(host, macroBody.firstChild)" in script and "dollarFacts" in script:     # the script of the one-page layout
+            if len(named) == 1 and "macroBody.insertBefore(host, macroBody.firstChild)" in script and "dollarFacts" in script and "monthlyOnly" in script:     # the one-page script that knows the monthly currencies
                 break
             time.sleep(15)
             waited += 15
@@ -249,6 +250,56 @@ def main():
             check(not t0["tableShown"] and t1["tableShown"] and t1["rows"] == c["countries"] and (vals == sorted(vals) or vals == sorted(vals, reverse=True)) and vals2 == vals[::-1],
                   "the table of every country is one click away (folded so his indexes are nearer): %d rows, sorted both ways on a column" % t1["rows"])
             page.click("#dw-view [data-fold='table']")
+
+            r.section("3b. The countries no price bank quotes: the BIS's month-ends")
+            mo = (doc.get("monthly") or {}).get("drawn") or []
+            MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+            def month_of(period):
+                return "%s %s" % (MON[int(period[5:7]) - 1], period[:4])
+            if not mo:
+                say("this document draws no country from the BIS's month-ends: nothing to check here")
+            else:
+                go("map")
+                v = page.evaluate(VIEW)
+                note = page.evaluate("() => document.getElementById('dm-map-note').innerText")
+                named = [(cby[x["countries"][0]]["name"], month_of(x["period"])) for x in mo]
+                check(v["coloured"] == c["countries_with_a_quote"] and all("%s (%s)" % nm in note for nm in named) and ("%d of the countries from the BIS" % c["countries_monthly"]) in v["status"],
+                      "over a month %d countries are coloured, %d of them from the BIS's month-ends, and the map names each with its month: %s" % (v["coloured"], c["countries_monthly"], named))
+                page.click("#dm-bar [data-win='1W']")
+                page.wait_for_timeout(450)
+                v = page.evaluate(VIEW)
+                hatched = page.evaluate("() => [...document.querySelectorAll('#dm-map .dm-land')].filter(e => /dm-hatch/.test(e.getAttribute('fill') || '')).length")
+                want = sum(1 for k in doc["countries"] if (k.get("why_blank") or k.get("monthly")) and not k.get("dot"))
+                check(v["coloured"] == c["countries_with_a_quote"] - c["countries_monthly"] and hatched == want,
+                      "over a week they are hatched, not painted: %d countries coloured, %d hatched (%d blank and %d monthly)" % (v["coloured"], hatched, c["countries_blank"], c["countries_monthly"]))
+                page.click("#dm-bar [data-win='1M']")
+                page.wait_for_timeout(350)
+                pick = next((x for x in mo if not x["fixed"]), mo[0])
+                iso, row = pick["countries"][0], by[pick["ccy"]]
+                pt = page.evaluate(INSIDE, iso)
+                page.mouse.click(pt[0], pt[1])
+                page.wait_for_selector("#dm-sheet .dm-monthly-tile", timeout=10000)
+                page.wait_for_timeout(1200)
+                sh = page.evaluate("() => ({ h: document.querySelector('#dm-sheet h3').innerText, tile: document.querySelector('.dm-monthly-tile').innerText.replace(/\\n/g, ' | '), quote: document.querySelector('#dm-sheet .dm-quote').innerText, cells: [...document.querySelector('#dm-sheet table.dm-win tbody tr').children].map(td => td.innerText), charts: document.querySelectorAll('#dm-sheet-more .dm-chartbox').length, range: (document.querySelector('#dm-sheet-more .dm-row') || {}).innerText || '' })")
+                want_1m = row["usd"]["chg"].get("1M")
+                check(sh["h"] == row["name"] and ("End of " + month_of(row["period"])) in sh["tile"] and ("BIS's month-end of " + month_of(row["period"])) in sh["quote"] and sh["cells"][1].strip() in ("–", "-") and sh["cells"][2].strip() in ("–", "-")
+                      and (want_1m is None or shown(want_1m) in numbers(sh["cells"][3])) and sh["charts"] >= 2 and "month-ends only" in sh["range"],
+                      "a click on %s opens the %s: %s to the dollar at the end of %s, no day and no week, a month %s; its history is drawn from month-ends (%d charts)" % (
+                          cby[iso]["name"], row["name"], row["per_usd"], month_of(row["period"]), want_1m, sh["charts"]))
+                page.evaluate("() => window.JHDollarMapView.bring(document.getElementById('dm-sheet'), false)")
+                shot("3b-a-monthly-currency")
+                page.click("#dm-sheet [data-close]")
+                page.click("#dw-view [data-fold='table']")
+                page.wait_for_timeout(300)
+                tags = page.evaluate("() => document.querySelectorAll('#dm-t .dm-monthly').length")
+                page.click("#dw-view [data-fold='table']")
+                page.click("#dw-view [data-fold='method']")
+                page.wait_for_timeout(300)
+                why = page.evaluate("() => [...document.querySelectorAll('#dm-blank li')].map(e => e.innerText)")
+                page.click("#dw-view [data-fold='method']")
+                check(tags == c["countries_monthly"] and len(why) == c["countries_blank"] == len(doc["blank"]) and all(b["why"][:60] in w for b, w in zip(doc["blank"], why)),
+                      "the table marks the %d monthly countries, and each of the %d still blank says why: %s" % (tags, len(why), [w[:70] for w in why]))
 
             r.section("4. The dollar indexes on the map")
             page.click("#dm-bar [data-layer='idx']")

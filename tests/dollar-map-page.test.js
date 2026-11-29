@@ -161,7 +161,7 @@ test("the page checks the engine: gold in a currency is gold in dollars times th
   assert.equal(bad.who, 'JPY');
   // and the three moves chain: against gold = against the dollar carried by the dollar's own move against gold
   for (const r of DESK.currencies) {
-    if (r.is_dollar) continue;
+    if (r.is_dollar || r.monthly) continue;           // a monthly currency is measured over its own months, not the dollar's days
     for (const w of ['1M', '3M', '1Y']) {
       if (!num(r.usd.chg[w]) || !num(r.gold.chg[w]) || !num(BY.USD.gold.chg[w])) continue;
       const chained = ((1 + r.usd.chg[w] / 100) * (1 + BY.USD.gold.chg[w] / 100) - 1) * 100;
@@ -201,7 +201,7 @@ const FRED = DESK.fred, GAUGES = DESK.shortage.gauges, SWAPS = DESK.shortage.swa
 const CATALOG_SOURCE = read('chart-pro.html');
 
 test('every card of his desk is on the map: 103 series in 9 families, with his titles', () => {
-  assert.equal(DESK.version, '1.1.0');
+  assert.equal(DESK.version, '1.2.0');
   assert.equal(FRED.cards, 103);
   assert.equal(FRED.families.length, 9);
   const ids = FRED.families.flatMap((f) => f.ids);
@@ -362,3 +362,56 @@ test('a phone: the bar above the map is one row, the measures two to a row', () 
   assert.match(J.CSS, /@media \(max-width:820px\)\{[^@]*\.dm-gauges\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
   assert.match(J.CSS, /@media \(max-width:820px\)\{[^@]*#dw-tabs \.dw-chips\{display:none\}/);
 });
+
+/* ---------------------------------------------------------------------------------------------------------------------------------
+   Khalid 2026-11-29, later still: "Yes" - refresh the BIS exchange-rate file so the countries with no quote can be shown monthly. */
+test('a currency no price bank quotes is drawn from the BIS month-ends: a month and more, never a day or a week', () => {
+  const monthly = DESK.currencies.filter((r) => r.monthly);
+  assert.deepEqual(monthly.map((r) => r.ccy), DESK.monthly.drawn.map((x) => x.ccy));
+  assert.equal(monthly.length, 9);
+  assert.equal(DESK.counts.countries_monthly, 9);
+  assert.equal(DESK.counts.countries_with_a_quote + DESK.counts.countries_blank, 184);
+  const none = DESK.countries.filter((c) => c.how === 'none');
+  assert.equal(none.length, 16);
+  for (const c of none) assert.equal(!!c.monthly, !c.why_blank, c.iso3 + ': drawn from the BIS or blank with its reason, never both and never neither');
+  for (const r of monthly) {
+    assert.equal(r.source, 'BIS');
+    assert.match(r.period, /^\d{4}-\d\d$/);
+    assert.ok(r.lag_months >= 1 && r.lag_months <= 6, r.ccy + ' is no older than six months');
+    assert.ok(!('1D' in r.usd.chg) && !('1W' in r.usd.chg), r.ccy + ' has no day and no week');
+    assert.ok(Math.abs(r.per_usd * r.usd_per - 1) < 1e-4);
+    const c = CBY[r.countries[0]];
+    const week = J.valueOf(c, J.rowOf(c, BY), S({ win: '1W' }), DESK), day = J.valueOf(c, J.rowOf(c, BY), S({ win: '1D' }), DESK);
+    assert.equal(week.t, null);
+    assert.equal(week.monthlyOnly, true);
+    assert.equal(day.monthlyOnly, true);
+    assert.match(week.note, /monthly prints only, from the BIS/);
+    if (num(r.usd.chg['1M'])) {
+      const month = J.valueOf(c, J.rowOf(c, BY), S(), DESK);
+      assert.equal(month.v, r.usd.chg['1M']);
+      assert.ok(month.note.includes('month-end to month-end to ' + J.monthOf(r.period) + ' (BIS)'), 'the figure says which month it is');
+    }
+  }
+  // the fixed ones are read as holding steady, as a fixed daily quote is
+  assert.equal(BY.AZN.usd.state, 'STEADY');
+  assert.equal(BY.AZN.usd.fixed, true);
+  assert.equal(J.valueOf(CBY.AZE, BY.AZN, S({ smode: 'state' }), DESK).state, 'STEADY');
+  // the ones the BIS itself stopped printing stay blank, and say why
+  assert.match(CBY.IRN.why_blank, /BIS's last month-end for it is May 2024 .*too old to draw/);
+  assert.match(CBY.PRK.why_blank, /the BIS publishes no rate for it/);
+  assert.match(CBY.VEN.why_blank, /in the old VEF/);
+  assert.equal(J.rowOf(CBY.IRN, BY), null);
+  assert.equal(J.monthOf('2026-09'), 'Sep 2026');
+  assert.match(J.statusLine(DESK), /<b>9<\/b> of the countries from the BIS's month-ends/);
+  // its own document has month-ends only, and the page draws every range from them
+  const doc = FX.currencies.BYN;
+  assert.equal(doc.monthly_only, true);
+  assert.equal(doc.daily.d.length, 0);
+  assert.ok(doc.monthly.d.length > 300 && doc.monthly.d[doc.monthly.d.length - 1] === BY.BYN.date);
+  assert.match(SCRIPT, /var hist = \(S\.range === "ALL" \|\| cd\.monthly_only\) \? cd\.monthly : cd\.daily/);
+  // a day or a week is hatched for them, never painted as a move of nothing
+  assert.match(SCRIPT, /\|\| val\.monthlyOnly \? "url\(#dm-hatch\)" : fill\(val, S\.palette\)/);
+  // the strongest and the weakest are picked among currencies measured on the same days
+  assert.match(SCRIPT, /&& !r\.monthly; \}\);/);
+});
+

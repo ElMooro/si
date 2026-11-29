@@ -159,8 +159,13 @@ def test_the_fixture_is_a_real_run():
     import gzip
     fx = json.loads(gzip.decompress((ROOT / 'tests/fixtures/dollar-desk.json.gz').read_bytes()))
     desk = fx['desk']
-    assert desk['schema'] == 'dollar-desk.v1' and desk['version'] == '1.1.0' and len(desk['countries']) == 184 and desk['counts']['currencies'] >= 115
+    assert desk['schema'] == 'dollar-desk.v1' and desk['version'] == '1.2.0' and len(desk['countries']) == 184 and desk['counts']['currencies'] >= 115
     assert desk['fred']['cards'] == 103 and not desk['fred']['missing'] and len(desk['shortage']['gauges']['measures']) == 15 and len(desk['shortage']['swaps']['banks']) >= 10
     assert len(desk['shortage']['holders']['rows']) >= 20 and set(desk['baskets']) == {'dxy', 'broad', 'afe', 'eme', 'major', 'oitp', 'broad_goods', 'g10'}
-    assert set(fx['currencies']) == {'JPY', 'USD'} and fx['currencies']['JPY']['schema'] == 'dollar-desk-currency.v1'
+    assert set(fx['currencies']) == {'BYN', 'JPY', 'USD'} and fx['currencies']['JPY']['schema'] == 'dollar-desk-currency.v1'
+    # 1.2.0: the currencies no price bank quotes, from the BIS's month-ends - drawn, or blank with a reason
+    monthly = [r for r in desk['currencies'] if r.get('monthly')]
+    none = [c for c in desk['countries'] if c['how'] == 'none']
+    assert len(monthly) == desk['counts']['currencies_monthly'] >= 7 and len(none) == 16 and all(bool(c.get('monthly')) != bool(c.get('why_blank')) for c in none)
+    assert all('1W' not in r['usd']['chg'] and '1D' not in r['usd']['chg'] and 1 <= r['lag_months'] <= 6 for r in monthly) and fx['currencies']['BYN']['monthly_only'] is True
     assert '\x40' not in json.dumps(fx)
