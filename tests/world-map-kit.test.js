@@ -205,3 +205,94 @@ test('the capital-inflows desk: the Treasury\'s own by-country series, by securi
   assert.ok(html.includes('/jh-tic-page.js') && html.includes('/jh-tearsheet.js'));
 });
 
+
+test('the trade and shipping desk: every port and chokepoint as a dot, every country by its cargo, in the engines\' own figures', () => {
+  const F = load('world-map-trade.json.gz'), model = D.DESKS.trade.model(F), cols = F.cargo.port_cols;
+  const port = (r) => Object.fromEntries(cols.map((k, i) => [k, r[i]]));
+  assert.ok(F.counts.ports >= 2000 && F.counts.countries >= 170 && F.counts.chokepoints === 28 && F.counts.chokepoints_placed === 28 && F.unplaced.ports_n === 0);
+  assert.deepEqual(model.layers.map((l) => l.key), ['country', 'ports', 'straits', 'calls']);
+  assert.deepEqual(D.DESKS.physical.model(F).layers.map((l) => l.key), ['straits', 'country', 'ports', 'calls'], 'the shipping page opens on the chokepoints');
+  // every country PortWatch names is one the outlines or the dots can show
+  assert.deepEqual(F.cargo.countries.filter((c) => !M.COUNTRIES[c.iso3]).map((c) => c.iso3), []);
+  assert.equal(model.countries().length, F.cargo.countries.length);
+  for (const mode of ['export', 'import']) {
+    const defined = F.cargo.countries.filter((c) => typeof c[mode].pct === 'number');
+    const P = M.paint(model, S({ layer: 'country', mode }), WORLD);
+    assert.equal(P.coloured, defined.filter((c) => WORLD.paths[c.iso3] || M.DOTS[c.iso3]).length, mode);
+    const cn = F.cargo.countries.find((c) => c.iso3 === 'CHN');
+    assert.equal(model.layers[0].value('CHN', { mode }).v, cn[mode].pct);
+    // a port with cargo in either window is a dot; a zero earlier window leaves it grey, never a made-up percent
+    const rows = F.cargo.ports.map(port), now = mode === 'export' ? 'exp_now' : 'imp_now', before = mode === 'export' ? 'exp_before' : 'imp_before', pct = mode === 'export' ? 'exp_pct' : 'imp_pct';
+    const dots = model.dots({ layer: 'ports', mode }), want = rows.filter((r) => r[now] > 0 || r[before] > 0);
+    assert.equal(dots.length, want.length, mode);
+    assert.equal(dots.filter((d) => d.val === null).length, want.filter((r) => typeof r[pct] !== 'number').length);
+    assert.ok(dots.every((d) => d.size >= 0 && d.size <= 1 && Math.abs(d.lon) <= 180 && Math.abs(d.lat) <= 90));
+    assert.equal(M.paint(model, S({ layer: 'ports', mode }), WORLD).dots, want.length);
+    const big = rows.slice().sort((a, b) => b[now] - a[now])[0];
+    assert.equal(model.boards({ layer: 'ports', mode })[0].rows[0].dot, big.id, 'the largest port by weight leads its board');
+    assert.equal(dots.find((d) => d.id === big.id).size, 1);
+  }
+  // chokepoints: the PortWatch engine's own seven days against a year ago, and against the 358 days before
+  const straits = model.dots({ layer: 'straits', win: 'yoy' }), hormuz = F.calls.chokepoints.find((x) => x.name === 'Strait of Hormuz'), suez = F.calls.chokepoints.find((x) => x.name === 'Suez Canal');
+  assert.equal(straits.length, 28);
+  assert.ok(straits.every((d) => d.ring && d.label && !/Strait$|Canal$/.test(d.label)));
+  assert.equal(straits.find((d) => d.id === hormuz.id).val.v, hormuz.yoy);
+  assert.equal(model.dots({ layer: 'straits', win: 'pre' }).find((d) => d.id === suez.id).val.v, suez.vs_preceding);
+  assert.equal(model.dotName(hormuz.id), 'Strait of Hormuz');
+  const tip = model.dotTip(hormuz.id, { layer: 'straits', win: 'yoy' });
+  assert.ok(tip.name === 'Strait of Hormuz' && tip.lines[0][1].includes(M.fmtNum(hormuz.now, 1)) && tip.lines[1][1] === M.fmtPct(hormuz.yoy, 1));
+  const sheet = model.dotSheet(hormuz.id, {});
+  assert.ok(sheet.includes('A chokepoint') && sheet.includes('The same seven days a year ago') && sheet.includes('The 358 days before') && sheet.includes(M.fmtNum(hormuz.prior_year, 1)));
+  const quiet = model.boards({ layer: 'straits', win: 'yoy' })[1];
+  const worst = F.calls.chokepoints.filter((x) => typeof x.yoy === 'number').sort((a, b) => a.yoy - b.yoy)[0];
+  assert.ok(quiet.title === 'Quieter' && quiet.rows[0].name === worst.name && quiet.rows.every((r) => r.tone < 0));
+  // the ports the PortWatch engine follows for vessel calls
+  const calls = model.dots({ layer: 'calls', win: 'yoy' });
+  assert.equal(calls.length, F.calls.ports.filter((x) => x.lon != null).length);
+  assert.ok(calls.length >= 85 && calls.every((d) => d.id.startsWith('c:')));
+  // a country's sheet lists every one of its ports; a port's sheet gives both directions
+  const cn = model.sheet('CHN', {}), mine = F.cargo.ports.filter((r) => r[2] === 'CHN');
+  assert.equal((cn.match(/<tr data-dot=/g) || []).length, mine.length);
+  assert.ok(cn.includes('Its ' + mine.length + ' ports, largest first'));
+  const one = port(F.cargo.ports[0]), ps = model.dotSheet(one.id, {});
+  assert.ok(ps.includes('Exports, last seven days') && ps.includes('Imports, last seven days') && ps.includes(M.esc(M.nameOf(one.iso3))));
+  // the boards leave a country with fewer than five ports out of "rising most": one ship is not a trend
+  const rising = model.boards({ layer: 'country', mode: 'export' })[0];
+  assert.ok(rising.rows.length > 5 && rising.rows.every((r) => { const c = F.cargo.countries.find((x) => x.iso3 === r.iso); return (c.export.ports || c.ports) >= 5 && c.export.pct > 0; }));
+  for (let i = 1; i < rising.rows.length; i++) assert.ok(rising.rows[i - 1].v >= rising.rows[i].v);
+  // PortWatch's notices are shown as PortWatch words them, newest first, and said to be unvalidated
+  const extra = model.extra({});
+  assert.ok(extra.includes('unvalidated') && (extra.match(/<tr>/g) || []).length === F.notices.length + 1 && extra.includes('still open'));
+  for (let i = 1; i < F.notices.length; i++) assert.ok(F.notices[i - 1].from >= F.notices[i].from);
+  assert.match(model.status({}), /research measurements, not a forecast/);
+  assert.match(model.layers[0].note, /not customs trade value/);
+  assert.match(model.layers[2].note, /not a change in tons/);
+  assert.equal(D.DESKS.trade.model(null), null);
+  assert.equal(D.DESKS.trade.model({ cargo: { ports: [] }, calls: {} }), null);
+  // the two pages: research note, then the map, then the page's own cards; nothing of theirs is changed
+  for (const [file, desk, script] of [['port-cargo.html', 'trade', '/jh-cargo-review.js'], ['physical-trade.html', 'physical', '/jh-physical-trade-review.js']]) {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const note = html.indexOf('<section class="note"'), host = html.indexOf('<section data-jwm-desk="' + desk + '" data-jh-chrome="1"'), card = html.indexOf('<section class="card"');
+    assert.ok(note > 0 && host > note && card > host, file + ': note, then the map, then the page');
+    assert.equal(html.split('data-jwm-desk=').length, 2, file);
+    assert.ok(html.indexOf('/jh-world-map.js?v=') < html.indexOf('/jh-world-map-desks.js?v='));
+    assert.ok(html.includes(script) && !html.includes('innerHTML'));
+    assert.deepEqual(D.DESKS[desk].docs, ['data/trade-map.json']);
+  }
+});
+
+test('on a layer of dots only, no country is coloured or hatched, yet a country with a row still opens its sheet', () => {
+  const F = load('world-map-trade.json.gz'), model = D.DESKS.physical.model(F);
+  for (const layer of ['straits', 'ports', 'calls']) {
+    const P = M.paint(model, S({ layer, mode: 'export', win: 'yoy' }), WORLD);
+    assert.equal(P.coloured, 0, layer);
+    assert.equal(P.hatched, 0, layer + ': a country whose exports were zero before is not hatched on a layer that says nothing of countries');
+    assert.ok(!/url\(#jwm-hatch-[^)]*\)' stroke/.test(P.svg), layer);
+    assert.match(P.svg, /<path [^>]*data-iso='CHN' class='jwm-land has'/, layer + ': China can be clicked');
+    assert.match(P.svg, /<path [^>]*data-iso='MNG' class='jwm-land'/, layer + ': a country with no port cannot');
+  }
+  const P = M.paint(D.DESKS.trade.model(F), S({ layer: 'country', mode: 'export' }), WORLD);
+  assert.equal(P.hatched, F.cargo.countries.filter((c) => typeof c.export.pct !== 'number').length, 'on the country layer an undefined change is hatched, with its reason');
+  assert.match(D.DESKS.trade.model(F).blank('UKR', { mode: 'import' }), /were zero in the 28 days before/);
+  assert.equal(D.DESKS.trade.model(F).blank('CHN', { mode: 'export' }), '');
+});

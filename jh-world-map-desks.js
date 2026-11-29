@@ -381,6 +381,140 @@
   }
   DESKS.capital = { docs: ["data/capital-inflows-countries.json"], model: capitalModel, scroll: true };
 
+
+  /* ================================================================================================================
+     4. Trade and shipping (port-cargo.html, physical-trade.html): ports, chokepoints, countries
+     ================================================================================================================ */
+  var DIR = [["export", "Exports"], ["import", "Imports"]], DIR_WORD = { export: "exports", import: "imports" };
+  var CALL_WIN = [["yoy", "Against a year ago"], ["pre", "Against the 358 days before"]], CALL_WORD = { yoy: "the same seven days a year ago", pre: "the 358 days before" };
+  function tons(v) { return isNum(v) ? (v >= 1e6 ? M.fmtNum(v / 1e6, 2) + " m t" : v >= 1e3 ? M.fmtNum(v / 1e3, v >= 1e5 ? 0 : 1) + " k t" : M.fmtNum(v, 0) + " t") : "–"; }
+  function tradeModel(doc, opts) {
+    if (!doc || !doc.cargo || !doc.calls || !(doc.cargo.ports || []).length) return null;
+    opts = opts || {};
+    var C = doc.cargo, K = doc.calls, by = {}, other = [], PORT = {}, ports = [], STR = {}, CALL = {}, maxE = 1, maxI = 1, maxS = 1, maxC = 1;
+    (C.countries || []).forEach(function (c) { if (M.COUNTRIES[c.iso3]) by[c.iso3] = c; else other.push(c.iso3); });
+    var isos = Object.keys(by).sort(function (a, b) { return M.nameOf(a).localeCompare(M.nameOf(b)); });
+    (C.ports || []).forEach(function (r) {
+      var o = { id: r[0], name: r[1], iso3: r[2], lon: r[3], lat: r[4], export: { now: r[5], before: r[6], pct: r[7] }, import: { now: r[8], before: r[9], pct: r[10] }, last: r[11] };
+      PORT[o.id] = o; ports.push(o);
+      if (o.export.now > maxE) maxE = o.export.now;
+      if (o.import.now > maxI) maxI = o.import.now;
+    });
+    (K.chokepoints || []).forEach(function (x) { STR[x.id] = x; if (x.now > maxS) maxS = x.now; });
+    (K.ports || []).forEach(function (x) { CALL["c:" + x.id] = x; if (x.now > maxC) maxC = x.now; });
+    var day = M.dayOf(doc.as_of.cargo), W = C.window || {}, span7 = W.now ? M.dayOf(W.now[0]) + " to " + M.dayOf(W.now[1]) : "", world = C.world || {};
+    function callVal(x, win) { var v = win === "pre" ? x.vs_preceding : x.yoy; return isNum(v) ? { v: v, text: M.fmtPct(v, Math.abs(v) < 10 ? 1 : 0) } : null; }
+    var cargoNote = "Estimated shipment weight from ship tracking (IMF PortWatch): the mean of the seven days " + span7 + " against the mean of the 28 days before. It is not customs trade value, and it is not adjusted for season or holidays.";
+    var layers = [
+      { key: "country", label: "Cargo by country", kind: "div", span: 30, unit: "%", modes: DIR, modeLabel: "Direction", mode: "export",
+        title: function (S) { return "Change in each country's estimated " + DIR_WORD[S.mode] + " by sea, the last seven days against the 28 before"; }, note: cargoNote + " A country with one or two ports can swing a long way on a single ship.",
+        value: function (iso, S) { var c = by[iso], l = c && c[S.mode]; return l && isNum(l.pct) ? { v: l.pct, text: M.fmtPct(l.pct, Math.abs(l.pct) < 10 ? 1 : 0), note: DIR_WORD[S.mode] + " · " + tons(l.now) + " a day · " + (l.ports || c.ports) + " ports" } : null; } },
+      { key: "ports", label: "Every port", kind: "div", dotsOnly: true, span: 50, unit: "%", modes: DIR, modeLabel: "Direction", mode: "export", labels: false,
+        title: function (S) { return "Every port's estimated " + DIR_WORD[S.mode] + ": size is tons a day, colour the change against the 28 days before"; }, note: cargoNote + " A grey dot is a port where the earlier window was zero, so no change is defined.",
+        counts: function (P) { return M.fmtNum(P.dots) + " ports with cargo"; }, value: function () { return null; } },
+      { key: "straits", label: "Chokepoints", kind: "div", dotsOnly: true, span: 30, unit: "%", windows: CALL_WIN, windowLabel: "Compare", window: "yoy", labels: false,
+        title: function (S) { return "Vessel calls at the world's chokepoints, the last seven days against " + CALL_WORD[S.win]; },
+        note: "Ships passing each strait or canal a day (IMF PortWatch), seven days to " + M.dayOf(doc.as_of.calls_chokepoints) + ". Size is calls a day. A change in vessel calls is not a change in tons or in trade value.",
+        counts: function (P) { return P.dots + " chokepoints"; }, value: function () { return null; } },
+      { key: "calls", label: "Vessel calls at ports", kind: "div", dotsOnly: true, span: 40, unit: "%", windows: CALL_WIN, windowLabel: "Compare", window: "yoy", labels: false,
+        title: function (S) { return "Vessel calls at the ports the PortWatch engine follows, the last seven days against " + CALL_WORD[S.win]; },
+        note: "Port calls a day at " + (K.ports || []).length + " ports, seven days to " + M.dayOf(doc.as_of.calls_ports) + ". The engine follows a list of named ports, not every port in the world.",
+        counts: function (P) { return P.dots + " ports"; }, value: function () { return null; } }
+    ];
+    if (opts.first) layers.sort(function (a, b) { return (a.key === opts.first ? -1 : 0) - (b.key === opts.first ? -1 : 0); });
+    function portRows(list, mode, n) {
+      return list.slice(0, n || list.length).map(function (o) { return { dot: o.id, name: o.name, text: M.fmtPct(o[mode].pct, 1), sub: M.nameOf(o.iso3) + " · " + tons(o[mode].now) + " a day", tone: o[mode].pct }; });
+    }
+    function callRows(list, win) { return list.map(function (x) { var v = win === "pre" ? x.vs_preceding : x.yoy; return { dot: x.lon == null ? null : (STR[x.id] ? x.id : "c:" + x.id), name: x.name, text: M.fmtPct(v, 1), sub: M.fmtNum(x.now, 1) + " calls a day" + (x.country ? " · " + x.country : ""), tone: v }; }); }
+    function callsSheet(x, what) {
+      return "<p class='jwm-note' style='margin:0 0 8px'>" + esc(what) + ", vessel calls a day. Last observation " + esc(M.dayOf(x.last)) + ".</p><div class='jwm-tiles'>" +
+        tile("The last seven days", isNum(x.now) ? M.fmtNum(x.now, 1) : "–", "calls a day") + tile("The same seven days a year ago", isNum(x.prior_year) ? M.fmtNum(x.prior_year, 1) : "–", isNum(x.yoy) ? M.fmtPct(x.yoy, 1) + " on a year" : "no change is defined (" + (x.yoy_status || "") + ")", x.yoy) +
+        tile("The 358 days before", isNum(x.preceding) ? M.fmtNum(x.preceding, 1) : "–", isNum(x.vs_preceding) ? M.fmtPct(x.vs_preceding, 1) + " against them" : "", x.vs_preceding) + tile("The 30 days before", isNum(x.previous_30d) ? M.fmtNum(x.previous_30d, 1) : "–", "calls a day") + "</div>";
+    }
+    return {
+      key: opts.key || "trade", title: opts.title || "Trade and shipping on a map", layers: layers, dotWord: "ports", noneWord: "no port in PortWatch's catalogue", blankWord: "no change defined",
+      blank: function (iso, S) { var c = by[iso], l = c && c[S.mode || "export"]; return l && !isNum(l.pct) ? "no change is defined: its " + DIR_WORD[S.mode || "export"] + " were zero in the 28 days before" : ""; },
+      source: "from your port-cargo and PortWatch engines' documents · cargo to " + esc(day) + " · chokepoints to " + esc(M.dayOf(doc.as_of.calls_chokepoints)),
+      status: function () {
+        return "<b>" + M.fmtNum(ports.length) + "</b> ports in <b>" + isos.length + "</b> countries · seven days to <b>" + esc(day) + "</b> against the 28 before: world exports <b>" + esc(M.fmtPct((world.export || {}).pct, 2)) +
+          "</b>, imports <b>" + esc(M.fmtPct((world.import || {}).pct, 2)) + "</b> · <b>" + (K.chokepoints || []).length + "</b> chokepoints · research measurements, not a forecast";
+      },
+      countries: function () { return isos; },
+      columns: function () {
+        return [{ k: "ep", label: "Exports, change %", tone: true, get: function (iso) { return num(by[iso].export.pct); }, text: function (v) { return M.fmtPct(v, 1); } },
+                { k: "en", label: "Exports, t/day", get: function (iso) { return num(by[iso].export.now); }, text: function (v) { return isNum(v) ? M.fmtNum(v) : "–"; } },
+                { k: "ip", label: "Imports, change %", tone: true, get: function (iso) { return num(by[iso].import.pct); }, text: function (v) { return M.fmtPct(v, 1); } },
+                { k: "in", label: "Imports, t/day", get: function (iso) { return num(by[iso].import.now); }, text: function (v) { return isNum(v) ? M.fmtNum(v) : "–"; } },
+                { k: "n", label: "Ports", get: function (iso) { return num(by[iso].ports); }, text: function (v) { return isNum(v) ? String(v) : "–"; } }];
+      },
+      tip: function (iso) {
+        var c = by[iso];
+        return c ? [["Exports", M.fmtPct(c.export.pct, 1) + " · " + tons(c.export.now) + " a day"], ["Imports", M.fmtPct(c.import.pct, 1) + " · " + tons(c.import.now) + " a day"], ["Ports", String(c.ports)]] : [];
+      },
+      dots: function (S) {
+        if (S.layer === "ports") {
+          var mx = S.mode === "import" ? maxI : maxE;
+          return ports.filter(function (o) { return o[S.mode].now > 0 || o[S.mode].before > 0; }).map(function (o) { return { id: o.id, lon: o.lon, lat: o.lat, size: o[S.mode].now / mx, kind: "div", span: 50, val: isNum(o[S.mode].pct) ? { v: o[S.mode].pct } : null }; });
+        }
+        if (S.layer === "straits") return (K.chokepoints || []).filter(function (x) { return x.lon != null; }).map(function (x) { return { id: x.id, lon: x.lon, lat: x.lat, size: 0.25 + 0.75 * (x.now || 0) / maxS, kind: "div", span: 30, val: callVal(x, S.win), ring: true, label: x.name.replace(/ (Strait|Canal|Channel|Passage)$/, "") }; });
+        if (S.layer === "calls") return (K.ports || []).filter(function (x) { return x.lon != null; }).map(function (x) { return { id: "c:" + x.id, lon: x.lon, lat: x.lat, size: 0.15 + 0.85 * (x.now || 0) / maxC, kind: "div", span: 40, val: callVal(x, S.win) }; });
+        return [];
+      },
+      dotName: function (id) { return STR[id] ? STR[id].name : CALL[id] ? CALL[id].name : PORT[id] ? PORT[id].name : id; },
+      dotTip: function (id, S) {
+        var x = STR[id] || CALL[id], o = PORT[id];
+        if (x) return { name: x.name, lines: [["Calls a day", M.fmtNum(x.now, 1) + " · a year ago " + (isNum(x.prior_year) ? M.fmtNum(x.prior_year, 1) : "–")], ["On a year", M.fmtPct(x.yoy, 1)], ["Against the 358 days before", M.fmtPct(x.vs_preceding, 1)]].concat(x.country ? [["Country", x.country]] : []) };
+        if (o) return { name: o.name, lines: [["Country", M.nameOf(o.iso3)], ["Exports", tons(o.export.now) + " a day · " + (isNum(o.export.pct) ? M.fmtPct(o.export.pct, 1) : "no change defined")], ["Imports", tons(o.import.now) + " a day · " + (isNum(o.import.pct) ? M.fmtPct(o.import.pct, 1) : "no change defined")]] };
+        return null;
+      },
+      dotSheet: function (id) {
+        var x = STR[id] || CALL[id], o = PORT[id];
+        if (x) return callsSheet(x, STR[id] ? "A chokepoint" : "A port" + (x.country ? " in " + x.country : ""));
+        if (!o) return null;
+        return "<p class='jwm-note' style='margin:0 0 8px'>A port in " + esc(M.nameOf(o.iso3)) + " (PortWatch " + esc(o.id) + "). Estimated shipment weight, last observation " + esc(M.dayOf(o.last)) + ".</p><div class='jwm-tiles'>" +
+          tile("Exports, last seven days", tons(o.export.now) + " a day", "the 28 days before " + tons(o.export.before) + " · " + (isNum(o.export.pct) ? M.fmtPct(o.export.pct, 1) : "no change defined"), o.export.pct) +
+          tile("Imports, last seven days", tons(o.import.now) + " a day", "the 28 days before " + tons(o.import.before) + " · " + (isNum(o.import.pct) ? M.fmtPct(o.import.pct, 1) : "no change defined"), o.import.pct) + "</div>";
+      },
+      sheet: function (iso) {
+        var c = by[iso], mine;
+        if (!c) return null;
+        mine = ports.filter(function (o) { return o.iso3 === iso; }).sort(function (a, b) { return (b.export.now + b.import.now) - (a.export.now + a.import.now); });
+        return "<div class='jwm-tiles'>" + tile("Exports by sea, last seven days", M.fmtPct(c.export.pct, 1), tons(c.export.now) + " a day · the 28 days before " + tons(c.export.before) + " · " + (c.export.ports || c.ports) + " ports", c.export.pct) +
+          tile("Imports by sea, last seven days", M.fmtPct(c.import.pct, 1), tons(c.import.now) + " a day · the 28 days before " + tons(c.import.before) + " · " + (c.import.ports || c.ports) + " ports", c.import.pct) + "</div>" +
+          "<h4 style='margin:10px 0 4px;font:700 13px Inter,system-ui,sans-serif'>Its " + mine.length + " ports, largest first</h4><div class='jwm-scroll' style='max-height:320px'><table class='jwm-t'><thead><tr><th class='l'>Port</th><th>Exports, t/day</th><th>Change</th><th>Imports, t/day</th><th>Change</th></tr></thead><tbody>" +
+          mine.map(function (o) { function pc(v) { return "<td class='" + (v > 0 ? "jwm-pos" : v < 0 ? "jwm-neg" : "") + "'>" + esc(isNum(v) ? M.fmtPct(v, 1) : "–") + "</td>"; }
+            return "<tr data-dot='" + esc(o.id) + "'><td class='l'>" + esc(o.name) + "</td><td>" + esc(M.fmtNum(o.export.now)) + "</td>" + pc(o.export.pct) + "<td>" + esc(M.fmtNum(o.import.now)) + "</td>" + pc(o.import.pct) + "</tr>"; }).join("") + "</tbody></table></div>";
+      },
+      boards: function (S) {
+        var list, mode = S.mode || "export";
+        if (S.layer === "country") {
+          list = isos.filter(function (iso) { var l = by[iso][mode]; return isNum(l.pct) && (l.ports || by[iso].ports) >= 5; }).map(function (iso) { var l = by[iso][mode]; return { iso: iso, name: M.nameOf(iso), v: l.pct, text: M.fmtPct(l.pct, 1), sub: tons(l.now) + " a day · " + (l.ports || by[iso].ports) + " ports", tone: l.pct }; });
+          return [{ title: "Cargo rising most", sub: DIR_WORD[mode] + ", countries with five ports or more", rows: list.filter(function (r) { return r.v > 0; }).sort(function (a, b) { return b.v - a.v; }) },
+                  { title: "Cargo falling most", sub: DIR_WORD[mode] + ", countries with five ports or more", rows: list.filter(function (r) { return r.v < 0; }).sort(function (a, b) { return a.v - b.v; }) },
+                  { title: "The largest by weight", sub: DIR_WORD[mode] + ", tons a day", rows: isos.filter(function (iso) { return by[iso][mode].now > 0; }).sort(function (a, b) { return by[b][mode].now - by[a][mode].now; }).map(function (iso) { var l = by[iso][mode]; return { iso: iso, name: M.nameOf(iso), text: tons(l.now), sub: M.fmtPct(l.pct, 1) + " against the 28 days before", tone: 0 }; }) }];
+        }
+        if (S.layer === "ports") {
+          var big = ports.filter(function (o) { return o[mode].now > 0; }).sort(function (a, b) { return b[mode].now - a[mode].now; }), moved = big.slice(0, 300).filter(function (o) { return isNum(o[mode].pct); });
+          return [{ title: "The largest ports", sub: DIR_WORD[mode] + ", tons a day", rows: big.slice(0, 60).map(function (o) { return { dot: o.id, name: o.name, text: tons(o[mode].now), sub: M.nameOf(o.iso3) + " · " + (isNum(o[mode].pct) ? M.fmtPct(o[mode].pct, 1) : "no change defined"), tone: 0 }; }) },
+                  { title: "Rising most among the 300 largest", sub: DIR_WORD[mode], rows: portRows(moved.filter(function (o) { return o[mode].pct > 0; }).sort(function (a, b) { return b[mode].pct - a[mode].pct; }), mode, 60) },
+                  { title: "Falling most among the 300 largest", sub: DIR_WORD[mode], rows: portRows(moved.filter(function (o) { return o[mode].pct < 0; }).sort(function (a, b) { return a[mode].pct - b[mode].pct; }), mode, 60) }];
+        }
+        var src = S.layer === "straits" ? (K.chokepoints || []) : (K.ports || []), f = S.win === "pre" ? "vs_preceding" : "yoy", have = src.filter(function (x) { return isNum(x[f]); });
+        return [{ title: "Busier", sub: "against " + CALL_WORD[S.win || "yoy"], rows: callRows(have.filter(function (x) { return x[f] > 0; }).sort(function (a, b) { return b[f] - a[f]; }), S.win) },
+                { title: "Quieter", sub: "against " + CALL_WORD[S.win || "yoy"], rows: callRows(have.filter(function (x) { return x[f] < 0; }).sort(function (a, b) { return a[f] - b[f]; }), S.win) },
+                { title: "The busiest", sub: "calls a day", rows: src.filter(function (x) { return isNum(x.now); }).sort(function (a, b) { return b.now - a.now; }).map(function (x) { return { dot: x.lon == null ? null : (STR[x.id] ? x.id : "c:" + x.id), name: x.name, text: M.fmtNum(x.now, 1), sub: isNum(x[f]) ? M.fmtPct(x[f], 1) : "no change defined", tone: 0 }; }) }];
+      },
+      extra: function () {
+        var N = doc.notices || [];
+        if (!N.length) return "";
+        return "<h4>PortWatch's own disruption notices <span>newest first · as PortWatch words them; your research engine marks these labels unvalidated</span></h4><div class='jwm-scroll' style='max-height:260px'><table class='jwm-t'><thead><tr><th class='l'>Notice</th><th class='l'>Where</th><th class='l'>From</th><th class='l'>To</th><th>Ports named</th></tr></thead><tbody>" +
+          N.map(function (n) { return "<tr><td class='l'>" + esc(n.title || n.name) + "</td><td class='l jwm-dim'>" + esc(n.country || "–") + "</td><td class='l'>" + esc(M.dayOf(n.from)) + "</td><td class='l'>" + esc(n.to ? M.dayOf(n.to) : "still open") + "</td><td>" + esc(n.ports == null ? "–" : n.ports) + "</td></tr>"; }).join("") + "</tbody></table></div>";
+      }
+    };
+  }
+  DESKS.trade = { docs: ["data/trade-map.json"], model: function (d) { return tradeModel(d, { key: "trade", title: "Cargo, ports and chokepoints on a map", first: "country" }); } };
+  DESKS.physical = { docs: ["data/trade-map.json"], model: function (d) { return tradeModel(d, { key: "physical", title: "Shipping on a map: chokepoints, ports, cargo", first: "straits" }); } };
+
   /* ---------------------------------------------------------------------------------------------------------------- */
   function notice(host, text) {
     host.classList.add("jwm");
@@ -435,5 +569,5 @@
     if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", go); else go();
   }
 
-  return { DESKS: DESKS, boot: boot, cycleModel: cycleModel, flowsModel: flowsModel, capitalModel: capitalModel, PHASES: PHASES, PILLARS: PILLARS };
+  return { DESKS: DESKS, boot: boot, cycleModel: cycleModel, flowsModel: flowsModel, capitalModel: capitalModel, tradeModel: tradeModel, PHASES: PHASES, PILLARS: PILLARS };
 });

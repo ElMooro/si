@@ -5,7 +5,8 @@ Khalid, 2026-11-29: "add it to all these".  For every desk that carries the shar
 page as a visitor would and checks, against the engine's own document read from the bucket:
   - the page is served with the map's place and its two scripts once, and the site build did not recolour the kit;
   - the map draws on top, under the page's own heading, and the page's own content is still all there under it;
-  - every layer colours exactly the countries the document has a figure for;
+  - every layer colours exactly the countries the document has a figure for, and draws exactly the dots (ports,
+    chokepoints) the document has;
   - a click on a country opens its sheet with the document's figures; the boards open whole; the table of every country
     sorts both ways;
   - "Hide the map" folds it to one line and is remembered; "Show the map" brings it back;
@@ -50,6 +51,10 @@ INFO = """(sel) => { const h = document.querySelector(sel); if (!h) return null;
     badges: h.querySelectorAll('.jh-secbadge').length, mapBox: m ? [Math.round(m.getBoundingClientRect().width), Math.round(m.getBoundingClientRect().height)] : null }; }"""
 INSIDE = """(iso) => { const e = document.querySelector(".jwm-map [data-iso='" + iso + "']"); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect();
   for (let i = 1; i < 40; i++) for (let j = 1; j < 40; j++) { const x = r.left + r.width * i / 40, y = r.top + r.height * j / 40; if (document.elementFromPoint(x, y) === e) return [x, y]; } return null; }"""
+DOT_AT = """(id) => { const e = document.querySelector(".jwm-map .jwm-dot[data-dot='" + id + "']"); if (!e) return null; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect();
+  for (let i = 10; i >= 1; i--) for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = r.left + r.width / 2 + dx * r.width * (10 - i) / 22, y = r.top + r.height / 2 + dy * r.height * (10 - i) / 22;
+    if (document.elementFromPoint(x, y) === e) return [x, y]; } return null; }"""
+TIP = "() => { const t = document.querySelector('.jwm-tip'); return t && t.style.display !== 'none' ? t.innerText.replace(/\\n/g, ' | ') : ''; }"
 SHEET = """() => { const s = document.querySelector('.jwm-sheet'); if (!s) return null; return { name: s.querySelector('h3').innerText, tiles: [...s.querySelectorAll('.jwm-tile')].map(t => t.innerText.replace(/\\n/g, ' | ')),
   rows: [...s.querySelectorAll('tbody tr')].map(t => [...t.children].map(c => c.innerText)), text: s.innerText }; }"""
 TABLE = """() => ({ rows: document.querySelectorAll('.jwm-table tbody tr').length, head: [...document.querySelectorAll('.jwm-table th')].map(e => [e.getAttribute('data-jsort'), e.innerText]),
@@ -82,6 +87,11 @@ def isnum(v):
 
 
 # ---------------------------------------------------------------------------------------------- what each desk should show
+def pair(n):
+    """What a layer should show: a count of countries, or (countries, dots) for a layer that draws dots."""
+    return n if isinstance(n, tuple) else (n, None)
+
+
 def cycle_expect(d, iso3=None):
     by = d["cyc"]["by_country"]
     rec = d.get("rec") or {}
@@ -149,7 +159,7 @@ def flows_page(page, d):
     return (g["mm"] and g["rows"] > 50 and g["research"] is True, "the money map is drawn under it (%d rows that open their funds; it begins \"%s\") and the research view is still one click away" % (g["rows"], g["text"].replace("\n", " ")[:50]))
 
 
-def flows_extra(page, sel, check, rehearsal):
+def flows_extra(page, sel, check, rehearsal, **kw):
     """From a country's sheet, one click opens that country's funds in the money map itself."""
     page.click(sel + " [data-jwm-row]")
     page.wait_for_timeout(1100)
@@ -190,9 +200,111 @@ def capital_page(page, d):
     return (g["cards"] >= 3 and g["sel"] >= 5, "its totals cards (%d), its tearsheet (%s) and its series picker (%d series) are there; it says \"%s\"" % (g["cards"], "drawn" if g["sheet"] else "empty", g["sel"], str(g["state"])[:70]))
 
 
-def capital_extra(page, sel, check, rehearsal):
+def capital_extra(page, sel, check, rehearsal, **kw):
     """The second chooser: every class of security colours the countries the document has that class for."""
     return None
+
+
+def trade_expect(order):
+    def expect(d, iso3=None):
+        doc = d["trade"]
+        C, K = doc["cargo"], doc["calls"]
+        cols = C["port_cols"]
+        ports = [dict(zip(cols, row)) for row in C["ports"]]
+        codes = [c["iso3"] for c in C["countries"]]
+        known = set(x for x in iso3(codes) if x)
+        by = {c["iso3"]: c for c in C["countries"] if c["iso3"] in known}
+
+        def n_c(mode):
+            return sum(1 for c in by.values() if isnum(c[mode]["pct"]))
+
+        def n_p(mode):
+            a, b = ("exp_now", "exp_before") if mode == "export" else ("imp_now", "imp_before")
+            return sum(1 for r in ports if (r[a] or 0) > 0 or (r[b] or 0) > 0)
+        ns, nc = sum(1 for x in K["chokepoints"] if x["lon"] is not None), sum(1 for x in K["ports"] if x["lon"] is not None)
+        every = {"country": {None: n_c("export")}, "ports": {None: (0, n_p("export"))}, "straits": {"yoy": (0, ns), "pre": (0, ns)}, "calls": {"yoy": (0, nc), "pre": (0, nc)}}
+        mine = sum(1 for r in ports if r["iso3"] == "CHN")
+        c = doc["counts"]
+        return {"layers": {k: every[k] for k in order}, "modes": {"country": {m: n_c(m) for m in ("export", "import")}, "ports": {m: (0, n_p(m)) for m in ("export", "import")}},
+                "mode_back": {"country": "export", "ports": "export"}, "countries": len(by), "isos": sorted(by), "pick": "CHN", "sort": ("en", lambda iso: by[iso]["export"]["now"]),
+                "sheet": lambda s: [("its exports and its imports by sea", len(s["tiles"]) == 2), ("every one of its ports (%d)" % mine, len(s["rows"]) == mine)],
+                "said": [("the document is the trade map engine's: cargo to %s, chokepoints to %s; %d ports in %d countries, %d of %d chokepoints placed, %d ports the catalogue gives no place for" % (
+                              doc["as_of"]["cargo"], doc["as_of"]["calls_chokepoints"], c["ports"], c["countries"], c["chokepoints_placed"], c["chokepoints"], doc["unplaced"]["ports_n"]),
+                          lambda page: c["ports"] >= 1500 and c["chokepoints_placed"] >= 20 and len(codes) == len(by)),
+                         ("PortWatch's own notices are listed under the boards (%d), and said to be unvalidated" % len(doc["notices"]),
+                          lambda page: page.evaluate("() => { const e = document.querySelector('[data-jwm-desk] .jwm-extra'); return /unvalidated/.test(e.innerText) ? e.querySelectorAll('tbody tr').length : 0; }") == len(doc["notices"]))]}
+    return expect
+
+
+def waited(page, js, seconds=40):
+    try:
+        page.wait_for_function(js, timeout=seconds * 1000)
+        return True
+    except Exception:                                    # noqa: BLE001
+        return False
+
+
+def cargo_page(page, d):
+    done = waited(page, "() => { const e = document.getElementById('cargo-cohort'); return e && !/^(Unavailable|Reading|Loading)/.test(e.textContent.trim()); }")
+    g = page.evaluate("() => ({ cards: document.querySelectorAll('main section.card').length, cohort: (document.getElementById('cargo-cohort') || {}).textContent, note: !!document.querySelector('main section.note') })")
+    return (done and g["cards"] >= 5 and g["note"], "its research note and its %d cards are there; the same-port cohort reads \"%s\"" % (g["cards"], str(g["cohort"])[:110]))
+
+
+def physical_page(page, d):
+    done = waited(page, "() => { const e = document.getElementById('pt-shipping-status'); return e && !/^(Loading|Unavailable)/.test(e.textContent.trim()); }")
+    g = page.evaluate("() => ({ cards: document.querySelectorAll('main section.card').length, ship: (document.getElementById('pt-shipping-status') || {}).textContent, cov: (document.getElementById('pt-shipping-coverage') || {}).textContent, "
+                      "note: !!document.querySelector('main section.note') })")
+    return (done and g["cards"] >= 3 and g["note"], "its research note and its %d cards are there; shipping observations read \"%s\" / \"%s\"" % (g["cards"], str(g["ship"])[:70], str(g["cov"])[:90]))
+
+
+def trade_extra(page, sel, check, rehearsal, docs=None, shot=None, top=None, first=None, **kw):
+    """The dots: a chokepoint and a port answer the pointer and open their own sheets, with the document's figures."""
+    doc = docs["trade"]
+    cols = doc["cargo"]["port_cols"]
+    hz = next(x for x in doc["calls"]["chokepoints"] if x["name"] == "Strait of Hormuz")
+    big = max((dict(zip(cols, row)) for row in doc["cargo"]["ports"]), key=lambda r: r["exp_now"] or 0)
+
+    def probe(layer, dot):
+        page.click(sel + " [data-jl='%s']" % layer)
+        page.wait_for_timeout(450)
+        pt = page.evaluate(DOT_AT, dot)
+        if not pt:
+            return None, None
+        page.mouse.move(pt[0], pt[1])
+        page.wait_for_timeout(300)
+        tip = page.evaluate(TIP)
+        return pt, tip
+
+    pt, tip = probe("straits", hz["id"])
+    if not pt:
+        check(False, "the Strait of Hormuz has no dot that can be reached")
+    else:
+        top(sel)
+        page.mouse.move(*page.evaluate(DOT_AT, hz["id"]))
+        page.wait_for_timeout(250)
+        shot("3b-chokepoints")
+        page.mouse.click(*page.evaluate(DOT_AT, hz["id"]))
+        page.wait_for_timeout(700)
+        s = page.evaluate(SHEET)
+        nums = re.findall(r"\| ([0-9.,]+) \|", " | ".join(s["tiles"]) + " |") if s else []
+        shown = float(nums[0].replace(",", "")) if nums else None
+        check(bool(s) and s["name"] == hz["name"] and hz["name"] in tip and len(s["tiles"]) == 4 and shown is not None and abs(shown - hz["now"]) <= 0.051,
+              "a chokepoint is a dot that answers: the pointer says \"%s\"; a click opens its sheet (%s): %s calls a day in the document, %s on the sheet; four windows" % (tip[:140], s and s["name"], hz["now"], shown))
+        top(sel + " .jwm-sheet")
+        shot("3c-chokepoint-sheet")
+    pt, tip = probe("ports", big["id"])
+    if not pt:
+        check(False, "the largest port (%s) has no dot that can be reached" % big["name"])
+    else:
+        top(sel)
+        shot("3d-every-port")
+        page.mouse.click(*page.evaluate(DOT_AT, big["id"]))
+        page.wait_for_timeout(700)
+        s = page.evaluate(SHEET)
+        check(bool(s) and s["name"] == big["name"] and big["name"] in tip and len(s["tiles"]) == 2,
+              "a port is a dot that answers: the pointer says \"%s\"; a click opens its sheet (%s), exports and imports apart" % (tip[:140], s and s["name"]))
+    page.click(sel + " [data-jl='%s']" % first)
+    page.wait_for_timeout(300)
 
 
 DESKS = [
@@ -203,6 +315,10 @@ DESKS = [
     {"key": "flows", "page": "/global-flow-desk.html", "name": "Money-flow engine", "docs": {"map": "data/global-flow-map.json"}, "expect": flows_expect, "own": flows_page, "before": "#mm-root", "first": True,
      "extra": flows_extra},
     {"key": "capital", "page": "/capital-inflows.html", "name": "Capital inflows", "docs": {"cap": "data/capital-inflows-countries.json"}, "expect": capital_expect, "own": capital_page, "before": "#jh-tearsheet"},
+    {"key": "trade", "page": "/port-cargo.html", "name": "Port cargo", "docs": {"trade": "data/trade-map.json"}, "expect": trade_expect(("country", "ports", "straits", "calls")), "own": cargo_page, "before": "main section.card",
+     "extra": trade_extra},
+    {"key": "physical", "page": "/physical-trade.html", "name": "Physical trade", "docs": {"trade": "data/trade-map.json"}, "expect": trade_expect(("straits", "country", "ports", "calls")), "own": physical_page,
+     "before": "main section.card", "extra": trade_extra},
 ]
 
 
@@ -289,12 +405,13 @@ def main():
                 E = d["expect"](docs, lambda names: page.evaluate("(a) => a.map(x => window.JHWorldMap.iso3Of(x))", names))
                 g = info()
                 first = E["layers"][g["layer"]]
-                want = first.get(g["win"] or None, first.get(None))
+                want, want_dots = pair(first.get(g["win"] or None, first.get(None)))
                 order = page.evaluate("(a) => { const h = document.querySelector(a[0]), b = document.querySelector(a[1]), n = document.querySelector('main h1, h1'); const y = e => e ? Math.round(e.getBoundingClientRect().top + scrollY) : null; return [y(n), y(h), y(b)]; }", [sel, d["before"]])
                 heading_ok = d.get("first") or (order[0] is not None and order[0] < order[1])
-                check(g["coloured"] == g["painted"] == want and g["wide"] <= 0 and g["badges"] == 0 and heading_ok and order[2] is not None and order[1] < order[2],
-                      "the map is on top: %s (%s px down) and above the page's own content (%s px); it opens on %s with %d countries coloured (the document has %d); nothing is wider than the window; %d px tall" % (
-                          "the first thing on the page" if d.get("first") else "under the page's heading", order[1], order[2], g["title"].split(" · ")[0], g["coloured"], want, g["height"]))
+                check(g["coloured"] == g["painted"] == want and (want_dots is None or g["dots"] == want_dots) and g["wide"] <= 0 and g["badges"] == 0 and heading_ok and order[2] is not None and order[1] < order[2],
+                      "the map is on top: %s (%s px down) and above the page's own content (%s px); it opens on %s with %s; nothing is wider than the window; %d px tall" % (
+                          "the first thing on the page" if d.get("first") else "under the page's heading", order[1], order[2], g["title"].split(" · ")[0],
+                          "%d countries coloured (the document has %d)" % (g["coloured"], want) if want_dots is None else "%d dots (the document has %d)" % (g["dots"], want_dots), g["height"]))
                 for label, fn in E.get("said") or []:
                     check(bool(fn(page)), label)
                 top(sel)
@@ -312,7 +429,7 @@ def main():
                             page.click(sel + " [data-jw='%s']" % w)
                             page.wait_for_timeout(200)
                         g = info()
-                        seen.append((layer, w, g["coloured"], g["painted"], n))
+                        seen.append((layer, w, g["coloured"], g["painted"], pair(n)[0], g["dots"], pair(n)[1]))
                 for layer, modes in (E.get("modes") or {}).items():                    # the second chooser of a layer (which security)
                     page.click(sel + " [data-jl='%s']" % layer)
                     page.wait_for_timeout(200)
@@ -322,11 +439,13 @@ def main():
                         page.click(sel + " [data-jm='%s']" % md)
                         page.wait_for_timeout(200)
                         g = info()
-                        seen.append((layer, md, g["coloured"], g["painted"], n))
-                    page.click(sel + " [data-jm='%s']" % list(modes.keys())[0 if layer == "buy" else 1])
-                bad = [x for x in seen if not (x[2] == x[3] == x[4])]
-                check(not bad and sorted(set(x[0] for x in seen)) == sorted(g["layers"]), "every layer colours exactly the countries the document has a figure for: %s%s" % (
-                    ", ".join("%s%s %d" % (x[0], "/" + x[1] if x[1] else "", x[2]) for x in seen), "; WRONG: %s" % bad if bad else ""))
+                        seen.append((layer, md, g["coloured"], g["painted"], pair(n)[0], g["dots"], pair(n)[1]))
+                    page.click(sel + " [data-jm='%s']" % ((E.get("mode_back") or {}).get(layer) or list(modes.keys())[0 if layer == "buy" else 1]))
+                    page.wait_for_timeout(200)
+                bad = [x for x in seen if not (x[2] == x[3] == x[4]) or (x[6] is not None and x[5] != x[6])]
+                check(not bad and sorted(set(x[0] for x in seen)) == sorted(g["layers"]), "every layer colours exactly the countries the document has a figure for%s: %s%s" % (
+                    ", and draws exactly its dots" if any(x[6] is not None for x in seen) else "",
+                    ", ".join("%s%s %s" % (x[0], "/" + x[1] if x[1] else "", "%d" % x[2] if x[6] is None else "%d dots" % x[5]) for x in seen), "; WRONG: %s" % bad if bad else ""))
                 last = list(E["layers"].keys())[-1]
                 top(sel)
                 shot("2-%s" % last)
@@ -350,7 +469,7 @@ def main():
                     top(sel + " .jwm-sheet")
                     shot("3-sheet")
                     if d.get("extra"):
-                        d["extra"](page, sel, check, REHEARSAL)
+                        d["extra"](page, sel, check, REHEARSAL, docs=docs, shot=shot, top=top, first=list(E["layers"].keys())[0])
                     if d.get("go") and not REHEARSAL:
                         page.click(sel + " [data-jwm-go]")
                         page.wait_for_timeout(900)
@@ -385,7 +504,8 @@ def main():
                 isos = [x[0] for x in t1["first"]]
                 vals = sorted([(fn(k), k) for k in E.get("isos") or docs_isos(docs, d)], key=lambda kv: kv[0] if isnum(kv[0]) else float("-inf"))
                 real = [kv for kv in vals if isnum(kv[0])]
-                check(t0["rows"] == E["countries"] and real and t1["first"][0][0] == real[-1][1] and t2["first"][0][0] == real[0][1],
+                hi, lo = set(k for v, k in real if v == real[-1][0]), set(k for v, k in real if v == real[0][0])
+                check(t0["rows"] == E["countries"] and real and t1["first"][0][0] in hi and t2["first"][0][0] in lo,
                       "the table of every country: %d rows, %d columns; sorted on \"%s\" one way it starts with %s, the other way with %s (the document's largest and smallest)" % (
                           t0["rows"], len(t0["head"]), dict((h[0], h[1]) for h in t0["head"]).get(key, key).strip(), t1["first"][0][1], t2["first"][0][1]))
                 top(sel + " .jwm-boards")
@@ -412,7 +532,8 @@ def main():
                 page.wait_for_selector(sel + "[data-jwm-on='ready'] .jwm-map svg .jwm-land", timeout=45000)
                 page.wait_for_timeout(1200)
                 g = info()
-                check(g["wide"] <= 0 and g["coloured"] == want and g["mapBox"][0] <= 390, "on a phone: %d countries coloured, the map is %d px wide, nothing is wider than the screen (%d)" % (g["coloured"], g["mapBox"][0], g["wide"]))
+                check(g["wide"] <= 0 and g["coloured"] == want and (want_dots is None or g["dots"] == want_dots) and g["mapBox"][0] <= 390,
+                      "on a phone: %s, the map is %d px wide, nothing is wider than the screen (%d)" % ("%d countries coloured" % g["coloured"] if want_dots is None else "%d dots" % g["dots"], g["mapBox"][0], g["wide"]))
                 top(sel)
                 shot("5-phone", 45)
                 ctx.close()
