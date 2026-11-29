@@ -76,6 +76,8 @@ IMF_GROUPS = {
     "G200": "Emerging market and developing economies", "G505": "Emerging and developing Asia", "G510": "ASEAN-5", "G903": "Emerging and developing Europe",
     "G205": "Latin America and the Caribbean", "G400": "Middle East and Central Asia", "G603": "Sub-Saharan Africa",
 }
+# The file's SCALE attribute is how the IMF displays a series (9: in billions, 6: in millions); the figures in the file
+# are in units.  It is carried as the IMF states it and never applied to a figure.
 # Two places the IMF codes its own way; the World Bank's codes are used for both sources.
 IMF_RECODE = {"KOS": "XKX", "WBG": "PSE"}
 IMF_MIN_AREAS = 20

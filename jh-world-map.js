@@ -288,7 +288,7 @@
     host.setAttribute("data-jwm-key", model.key);
     host.setAttribute("data-jh-chrome", "1");                                                 // the page's own sections keep their numbers: the map is not one of them
     host.innerHTML = "<div class='jwm-head'><h2>" + esc(model.title) + "</h2><span class='jwm-src'></span><button type='button' class='jwm-hide' data-jhide></button></div>" +
-      "<div class='jwm-body'><p class='jwm-status'></p><div class='jwm-bar'></div><div class='jwm-mapwrap'><p class='jwm-title'></p><div class='jwm-map'></div><div class='jwm-legend'></div><p class='jwm-note'></p></div>" +
+      "<div class='jwm-body'><p class='jwm-status'></p><div class='jwm-pick'></div><div class='jwm-bar'></div><div class='jwm-mapwrap'><p class='jwm-title'></p><div class='jwm-map'></div><div class='jwm-legend'></div><p class='jwm-note'></p></div>" +
       "<div class='jwm-sheet-slot'></div><div class='jwm-boards'></div><div class='jwm-extra'></div><button type='button' class='jwm-fold' data-jfold></button><div class='jwm-table' hidden></div></div>";
     function q(sel) { return host.querySelector(sel); }
     function St() { var L = layerOf(model, S); return { layer: L.key, win: winOf(L, S), mode: modeOf(L, S), palette: S.palette, view: S.view, sel: S.sel }; }
@@ -410,7 +410,11 @@
     render();
     var get = opts.world ? Promise.resolve(opts.world) : win.fetch((opts.base || "/") + "assets/cds-world.json").then(function (r) { if (!r.ok) throw new Error("outlines " + r.status); return r.json(); });
     get.then(function (w) { world = w; render(); if (S.sel) sheet(); }, function () { world = {}; render(); });
-    return { state: S, render: render, open: open, host: host, setModel: function (m) { model = m; if (!layerOf(model, S) || layerOf(model, S).key !== S.layer) S.layer = model.layers[0].key; render(); }, paint: function () { return world && world.paths ? paint(model, S, world) : null; } };
+    var ctl = { state: S, render: render, open: open, host: host, paint: function () { return world && world.paths ? paint(model, S, world) : null; },
+                // a desk that lets the reader choose what is drawn hands over a new model; the reader's layer, view and open country stay
+                setModel: function (m) { model = m; if (!layerOf(model, S) || layerOf(model, S).key !== S.layer) S.layer = model.layers[0].key; S.sort.k = null; S.open = {}; host.setAttribute("data-jwm-key", model.key); render(); } };
+    if (model.pick) model.pick(q(".jwm-pick"), ctl);                                          // the desk's own chooser, built once, above the map's controls
+    return ctl;
   }
 
   return { mount: mount, paint: paint, read: read, fill: fill, legendOf: legendOf, modeOf: modeOf, winOf: winOf, layerOf: layerOf, tableRows: tableRows, sortRows: sortRows, csvOf: csvOf, iso3Of: iso3Of, nameOf: nameOf, regionOf: regionOf, project: project,

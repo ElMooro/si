@@ -296,3 +296,82 @@ test('on a layer of dots only, no country is coloured or hatched, yet a country 
   assert.match(D.DESKS.trade.model(F).blank('UKR', { mode: 'import' }), /were zero in the 28 days before/);
   assert.equal(D.DESKS.trade.model(F).blank('CHN', { mode: 'export' }), '');
 });
+
+test('the World Bank and IMF desk: any indicator on the map, in the provider\'s own figures, with projections said and aggregates apart', () => {
+  const F = load('world-map-worlddata.json.gz'), ctx = { places: F.places, year: 2026 };
+  const isNum = (v) => typeof v === 'number' && isFinite(v);
+  // IMF inflation: projections from the publication year; the newest figure is the newest before them
+  const cpi = F.docs['imf:PCPIPCH'], m = D.worldModel(cpi, ctx), P = cpi.periods, base = P.indexOf('2025');
+  assert.equal(cpi.projection_from, '2026');
+  assert.deepEqual(m.layers.map((l) => l.key), ['level', 'change']);
+  const wins = m.layers[0].windows.map((w) => w[0]);
+  assert.deepEqual(wins.slice(0, 7), ['latest', '2025', '2024', '2023', '2022', '2021', '2020']);
+  assert.deepEqual(m.layers[0].windows.filter((w) => / proj\.$/.test(w[1])).map((w) => w[0]), ['2026', '2027', '2028', '2029', '2030', '2031'], 'every projection year is offered, and marked');
+  const known = Object.keys(cpi.rows).filter((c) => M.COUNTRIES[c]);
+  assert.equal(m.countries().length, known.length);
+  assert.ok(cpi.rows.XKX && cpi.rows.PSE && !cpi.rows.KOS, 'Kosovo and the West Bank and Gaza under the World Bank\'s codes');
+  for (const y of ['2025', '2021', '2031']) {
+    const i = P.indexOf(y), have = known.filter((c) => isNum(cpi.rows[c][i]));
+    assert.equal(M.paint(m, S({ layer: 'level', win: y }), WORLD).coloured, have.length, y);
+    assert.equal(m.layers[0].value('USA', { win: y }).text.replace('%', ''), M.fmtNum(cpi.rows.USA[i], 2), y + ': the figure as the IMF prints it, to two places');
+  }
+  const newest = known.filter((c) => [0, 1, 2, 3, 4, 5].some((k) => isNum(cpi.rows[c][base - k])));
+  const PL = M.paint(m, S({ layer: 'level', win: 'latest' }), WORLD);
+  assert.equal(PL.coloured, newest.length, 'the newest figure each economy has, no older than six years');
+  assert.equal(PL.hatched, known.length - newest.length);
+  assert.match(m.layers[0].title({ win: '2031' }), /2031 \(IMF projection\)$/);
+  assert.match(m.layers[0].title({ win: 'latest' }), /each economy's newest figure, 2020 to 2025$/);
+  assert.match(m.status({}), /from <b>2026<\/b> on, the IMF's projections/);
+  // change: percentage points for a percent series, to each economy's own newest figure
+  const us = cpi.rows.USA, c5 = m.layers[1].value('USA', { win: '5' });
+  assert.ok(Math.abs(c5.v - (us[base] - us[base - 5])) < 1e-9 && / pts$/.test(c5.text) && c5.note === '2020 to 2025');
+  assert.equal(m.layers[1].value('USA', { win: '1' }).note, '2024 to 2025');
+  // the boards: highest and lowest of the period shown, whole
+  const B = m.boards({ layer: 'level', win: '2025' }), top = known.filter((c) => isNum(cpi.rows[c][base])).sort((a, b) => cpi.rows[b][base] - cpi.rows[a][base]);
+  assert.equal(B[0].rows[0].iso, top[0]);
+  assert.equal(B[1].rows[0].iso, top[top.length - 1]);
+  assert.equal(B[0].rows.length, top.length);
+  // a country's sheet: newest figure with its rank, the changes, the history as a line with the projections dashed
+  const sheet = m.sheet('JPN', {});
+  assert.ok(sheet.includes('Newest figure') && sheet.includes('highest of ' + newest.length) && sheet.includes("class='jwd-line'") && sheet.includes('stroke-dasharray') && sheet.includes('Dashed from 2026'));
+  assert.equal((sheet.match(/<tr><td/g) || []).length, 14);
+  // the IMF's groups are listed apart and never coloured
+  const extra = m.extra({});
+  assert.ok(extra.includes("The IMF's country groups") && extra.includes('Advanced economies') && extra.includes('never coloured'));
+  assert.ok(!m.countries().some((c) => /^G/.test(c) && c.length > 3));
+  // dollars: the figures in the IMF's file are in units, whatever scale it displays them at
+  const gdp = D.worldModel(F.docs['imf:NGDPD'], ctx), gi = F.docs['imf:NGDPD'].periods.indexOf('2025'), usGdp = F.docs['imf:NGDPD'].rows.USA[gi];
+  assert.ok(usGdp > 2e13 && usGdp < 5e13 && F.docs['imf:NGDPD'].scale === 9);
+  assert.equal(gdp.layers[0].value('USA', { win: '2025' }).text, '$' + M.fmtNum(usGdp / 1e12, 2) + ' tn');
+  assert.equal(gdp.layers[0].scale, 'sqrt', 'a few very large economies do not flatten the rest');
+  assert.match(gdp.layers[1].value('USA', { win: '5' }).text, /%$/);
+  // a balance is drawn around zero; a World Bank file has no projections and says its own note and source
+  const ca = D.worldModel(F.docs['wb:BN.CAB.XOKA.GD.ZS'], ctx);
+  assert.equal(ca.layers[0].kind, 'div');
+  assert.ok(!ca.layers[0].windows.some((w) => / proj\.$/.test(w[1])));
+  assert.ok(ca.layers[0].note.includes('Source:') && !/projection/.test(ca.status({})));
+  const res = F.docs['wb:FI.RES.TOTL.CD'], rm = D.worldModel(res, ctx), rb = res.periods.length - 1;
+  const cn = [0, 1, 2, 3, 4, 5].map((k) => res.rows.CHN[rb - k]).find(isNum);
+  assert.equal(rm.layers[0].value('CHN', { win: 'latest' }).text, '$' + M.fmtNum(cn / 1e12, 2) + ' tn');
+  assert.equal(rm.boards({ layer: 'level', win: 'latest' })[0].rows[0].iso, 'CHN', 'China holds the largest reserves');
+  // a thin series: what has no figure for the period is hatched with the reason, never coloured
+  const debt = D.worldModel(F.docs['wb:GC.DOD.TOTL.GD.ZS'], ctx), dP = M.paint(debt, S({ layer: 'level', win: 'latest' }), WORLD);
+  assert.ok(dP.coloured < debt.countries().length && dP.hatched === debt.countries().length - dP.coloured);
+  assert.match(debt.blank(debt.countries().find((c) => !debt.layers[0].value(c, { win: 'latest' })), { layer: 'level', win: 'latest' }), /^no figure for \d{4} to \d{4}$/);
+  // what cannot be a map
+  assert.equal(D.worldModel(null, ctx), null);
+  assert.equal(D.worldModel({ periods: ['2024'], rows: {} }, ctx), null);
+  assert.equal(D.worldModel({ periods: ['2024'], rows: { ZZZ: [1] }, name: 'x' }, ctx), null, 'no economy the map knows');
+  // the file name of an indicator is the engine's
+  assert.equal(D.wdKey('wb', 'FP.CPI.TOTL.ZG'), 'data/world-data/wb/FP.CPI.TOTL.ZG.json');
+  assert.equal(D.wdKey('wb', 'A B/C'), 'data/world-data/wb/A~20B~2fC.json');
+  const build = fs.readFileSync(path.join(ROOT, 'aws/lambdas/justhodl-world-data/source/wd_build.py'), 'utf8');
+  assert.ok(build.includes('re.sub(r"[^A-Za-z0-9._-]", lambda m: "~%02x" % ord(m.group()), str(code))'));
+  // the page: the map under the title, above the provider cards; its own script untouched
+  const html = fs.readFileSync(path.join(ROOT, 'data.html'), 'utf8');
+  const h1 = html.indexOf('<h1>DATA</h1>'), host = html.indexOf('<section data-jwm-desk="worlddata" data-jh-chrome="1"'), grid = html.indexOf('id="g"');
+  assert.ok(h1 > 0 && host > h1 && grid > host);
+  assert.ok(html.includes('/jh-data-feeds.js') && html.includes("fetch('/data/provider-catalog.json") && html.indexOf('/jh-world-map.js?v=') < html.indexOf('/jh-world-map-desks.js?v='));
+  assert.deepEqual(D.DESKS.worlddata.docs, ['data/world-data/index.json']);
+  assert.equal(typeof D.DESKS.worlddata.start, 'function');
+});

@@ -515,6 +515,253 @@
   DESKS.trade = { docs: ["data/trade-map.json"], model: function (d) { return tradeModel(d, { key: "trade", title: "Cargo, ports and chokepoints on a map", first: "country" }); } };
   DESKS.physical = { docs: ["data/trade-map.json"], model: function (d) { return tradeModel(d, { key: "physical", title: "Shipping on a map: chokepoints, ports, cargo", first: "straits" }); } };
 
+
+  /* ================================================================================================================
+     5. World Bank and IMF data (data.html): pick any indicator and see the world
+     ================================================================================================================ */
+  var WD = "data/world-data/", WD_RECENT = 6;
+  var WD_CSS = ".jwm-pick:empty{display:none}.jwd{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin:0 0 12px}.jwd-f{display:flex;flex-direction:column;gap:5px;min-width:0;flex:0 1 420px}" +
+    ".jwd-f small{font:600 10px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:#8d8672}.jwd select,.jwd input{background:#17150E;color:#e8e2d4;border:1px solid #3A3628;border-radius:8px;" +
+    "padding:8px 10px;font:13px Inter,system-ui,sans-serif;max-width:100%;width:100%;box-sizing:border-box}.jwd select:focus,.jwd input:focus{outline:2px solid #F0B429;outline-offset:1px}.jwd-grow{flex:1 1 300px}" +
+    ".jwd-hits{flex:1 1 100%;max-height:320px;overflow:auto;border:1px solid #3A3628;border-radius:8px;background:#12100B}.jwd-hits button{display:block;width:100%;text-align:left;background:none;border:0;" +
+    "border-bottom:1px solid #26231a;color:#e8e2d4;padding:8px 10px;cursor:pointer;font:13px Inter,system-ui,sans-serif}.jwd-hits button:hover,.jwd-hits button:focus{background:#1d1a12}" +
+    ".jwd-hits small{display:block;color:#8d8672;font-size:11px;margin-top:2px}.jwd-hits p{margin:0;padding:8px 10px;color:#8d8672;font-size:12px}.jwd-say{flex:1 1 100%;margin:0;color:#b5ad99;font-size:12px}.jwd-say:empty{display:none}";
+  function wdKey(src, id) { return WD + src + "/" + String(id).replace(/[^A-Za-z0-9._-]/g, function (c) { var h = c.charCodeAt(0).toString(16); return "~" + (h.length < 2 ? "0" + h : h); }) + ".json"; }
+  function quant(sorted, p) { if (!sorted.length) return null; var i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo); }
+  function yearOf(p) { return +String(p).slice(0, 4); }
+  /* one line over every period a figure exists for; a gap stays a gap; projections are drawn dashed */
+  function wdLine(periods, vals, from, fig) {
+    var W = 1000, H = 190, L = 64, R = 10, T = 12, B = 22, pts = [], lo = Infinity, hi = -Infinity, i, n = periods.length, d = "", dp = "", open = false, x, y;
+    for (i = 0; i < n; i++) if (isNum(vals[i])) { pts.push(i); if (vals[i] < lo) lo = vals[i]; if (vals[i] > hi) hi = vals[i]; }
+    if (pts.length < 2) return "";
+    if (hi === lo) { hi += 1; lo -= 1; }
+    function X(k) { return L + (W - L - R) * (n === 1 ? 0.5 : k / (n - 1)); }
+    function Y(v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); }
+    for (i = 0; i < n; i++) {
+      if (!isNum(vals[i])) { open = false; continue; }
+      x = X(i).toFixed(1); y = Y(vals[i]).toFixed(1);
+      if (from != null && i > from) dp += (dp ? "L" : "M" + X(from).toFixed(1) + " " + Y(vals[from]).toFixed(1) + "L") + x + " " + y;
+      else { d += (open ? "L" : "M") + x + " " + y; open = true; }
+    }
+    return "<svg viewBox='0 0 " + W + " " + H + "' class='jwd-line' role='img' aria-label='History' style='width:100%;height:auto;display:block;margin:8px 0 2px'>" +
+      (lo < 0 && hi > 0 ? "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + Y(0).toFixed(1) + "' y2='" + Y(0).toFixed(1) + "' stroke='#3A3628' stroke-width='1'/>" : "") +
+      "<path d='" + d + "' fill='none' stroke='#F0B429' stroke-width='2' stroke-linejoin='round'/>" + (dp ? "<path d='" + dp + "' fill='none' stroke='#F0B429' stroke-width='2' stroke-dasharray='4 4' stroke-linejoin='round'/>" : "") +
+      "<text x='" + (L - 8) + "' y='" + (T + 4) + "' font-size='11' fill='#8d8672' text-anchor='end'>" + esc(fig(hi)) + "</text><text x='" + (L - 8) + "' y='" + (H - B + 3) + "' font-size='11' fill='#8d8672' text-anchor='end'>" + esc(fig(lo)) + "</text>" +
+      "<text x='" + X(pts[0]).toFixed(1) + "' y='" + (H - 5) + "' font-size='11' fill='#8d8672'>" + esc(periods[pts[0]]) + "</text><text x='" + X(pts[pts.length - 1]).toFixed(1) + "' y='" + (H - 5) + "' font-size='11' fill='#8d8672' text-anchor='end'>" + esc(periods[pts[pts.length - 1]]) + "</text></svg>";
+  }
+  function worldModel(doc, ctx) {
+    if (!doc || !doc.periods || !doc.periods.length || !doc.rows) return null;
+    ctx = ctx || {};
+    var P = doc.periods, n = P.length, name = doc.name || doc.id, imf = doc.src === "imf", mult = 1, R = {}, off = [], code, i;
+    var pct = /%|percent/i.test(name) && !/\bindex\b/i.test(name), usd = !pct && !/ per US\$/i.test(name) && /US\$|U\.S\. dollars|international \$|international dollars/i.test(name);
+    var perYear = doc.freq === "Q" ? 4 : doc.freq === "M" ? 12 : 1, places = ctx.places || {};
+    // the IMF's SCALE attribute says how it displays a series (9: in billions); the figures in its file are in units, and are shown as they are
+    for (code in doc.rows) { if (M.COUNTRIES[code]) R[code] = doc.rows[code]; else off.push(code); }
+    var isos = Object.keys(R).sort(function (a, b) { return M.nameOf(a).localeCompare(M.nameOf(b)); });
+    if (!isos.length) return null;
+    function any(k) { for (var j = 0; j < isos.length; j++) if (isNum(R[isos[j]][k])) return true; return false; }
+    var nowYear = doc.projection_from ? +doc.projection_from - 1 : (yearOf(doc.updated || "") || ctx.year || new Date().getFullYear()), base = -1;
+    for (i = n - 1; i >= 0; i--) if (yearOf(P[i]) <= nowYear && any(i)) { base = i; break; }
+    if (base < 0) for (i = n - 1; i >= 0; i--) if (any(i)) { base = i; break; }
+    if (base < 0) return null;
+    var from = Math.max(0, base - WD_RECENT + 1), proj = imf && doc.projection_from ? P.indexOf(String(doc.projection_from)) : -1;
+    function val(iso, k) { var v = R[iso] ? R[iso][k] : null; return isNum(v) ? v * mult : null; }
+    function latest(iso) { for (var k = base; k >= from; k--) if (isNum(val(iso, k))) return { i: k, v: val(iso, k) }; return null; }
+    function at(iso, win) { if (win === "latest" || !win) return latest(iso); var k = P.indexOf(win), v = k < 0 ? null : val(iso, k); return isNum(v) ? { i: k, v: v } : null; }
+    function fig(v) {
+      if (!isNum(v)) return "–";
+      var a = Math.abs(v), s = v < 0 ? "−" : "";
+      if (pct) return s + M.fmtNum(a, a < 10 ? 2 : 1) + "%";
+      if (a >= 1e12) return s + (usd ? "$" : "") + M.fmtNum(a / 1e12, 2) + " tn";
+      if (a >= 1e9) return s + (usd ? "$" : "") + M.fmtNum(a / 1e9, a >= 1e11 ? 0 : 1) + " bn";
+      if (a >= 1e6) return s + (usd ? "$" : "") + M.fmtNum(a / 1e6, a >= 1e8 ? 0 : 1) + " m";
+      return s + (usd ? "$" : "") + M.fmtNum(a, a >= 1e4 ? 0 : a >= 100 ? (usd ? 0 : 1) : a >= 1 ? 2 : 3);
+    }
+    function chgText(d) { return !isNum(d) ? "–" : pct ? (d > 0 ? "+" : d < 0 ? "−" : "") + M.fmtNum(d, Math.abs(d) < 10 ? 2 : 1) + " pts" : M.fmtPct(d, Math.abs(d) < 10 ? 1 : 0); }
+    function change(iso, years) {
+      var cur = latest(iso), j, prev, d;
+      if (!cur) return null;
+      j = cur.i - years * perYear; prev = j >= 0 ? val(iso, j) : null;
+      if (!isNum(prev)) return null;
+      d = pct ? cur.v - prev : (prev > 0 ? (cur.v / prev - 1) * 100 : null);
+      return isNum(d) ? { v: d, i: cur.i, j: j } : null;
+    }
+    var newest = isos.map(function (iso) { var x = latest(iso); return x ? x.v : null; }).filter(isNum).sort(function (a, b) { return a - b; });
+    var neg = newest.filter(function (v) { return v < 0; }).length, div = newest.length > 0 && neg / newest.length >= 0.08, lo = 0, hi = 1, root = false, span;
+    if (div) span = quant(newest.map(Math.abs).sort(function (a, b) { return a - b; }), 0.92) || 1;
+    else {
+      lo = quant(newest, 0.04); hi = quant(newest, 0.96);
+      if (!isNum(lo)) { lo = 0; hi = 1; }
+      if (lo >= 0 && lo < 0.3 * hi) lo = 0;
+      if (hi <= lo) hi = lo + (Math.abs(lo) || 1);
+      root = lo === 0 && quant(newest, 0.5) < 0.12 * hi;
+      span = hi - lo;
+    }
+    var wins = [["latest", "Newest each has"]], k, spans = {};
+    for (k = base; k >= from; k--) wins.push([P[k], P[k]]);
+    [10, 20].forEach(function (y) { var j = base - y * perYear; if (j >= 0 && j < from && any(j)) wins.push([P[j], P[j]]); });
+    for (k = base + 1; k < n && k <= base + 6; k++) if (any(k)) wins.push([P[k], P[k] + (proj >= 0 && k >= proj ? " proj." : "")]);
+    if (n - 1 > base + 6 && any(n - 1)) wins.push([P[n - 1], P[n - 1] + (proj >= 0 ? " proj." : "")]);
+    var yrs = perYear === 1 ? [[1, "1 year"], [5, "5 years"], [10, "10 years"]] : [[1, "1 year"], [5, "5 years"]];
+    function chgSpan(win) {
+      if (spans[win] == null) { var a = isos.map(function (iso) { var c = change(iso, +win); return c ? Math.abs(c.v) : null; }).filter(isNum).sort(function (x, y) { return x - y; }); spans[win] = quant(a, 0.9) || 1; }
+      return spans[win];
+    }
+    function period(win) { return win === "latest" || !win ? "each economy's newest figure, " + (from === base ? P[base] : P[from] + " to " + P[base]) : win + (proj >= 0 && P.indexOf(win) >= proj ? " (IMF projection)" : ""); }
+    var note = (doc.note ? String(doc.note).slice(0, 460) + (String(doc.note).length > 460 ? "…" : "") : "") + (doc.org && !imf ? " Source: " + String(doc.org).slice(0, 170) + (String(doc.org).length > 170 ? "…" : "") : "");
+    var who = imf ? "IMF World Economic Outlook" : "World Bank" + (doc.database ? ", " + doc.database : ""), others = doc.others || {}, onames = doc.names || {};
+    function oname(c) { return onames[c] || (places[c] && places[c][0]) || c; }
+    function rankOf(iso) { var x = latest(iso), above = 0; if (!x) return null; isos.forEach(function (o) { var y = latest(o); if (y && y.v > x.v) above++; }); return [above + 1, newest.length]; }
+    function ord(k) { var s = ["th", "st", "nd", "rd"], v = k % 100; return k + (s[(v - 20) % 10] || s[v] || s[0]); }
+    var layers = [
+      { key: "level", label: "The figure", kind: div ? "div" : "seq", scale: root ? "sqrt" : null, span: span, windows: wins, window: "latest", windowLabel: "Period",
+        legend: function (v) { return div ? (v > 0 ? "+" : "") + fig(v) : fig(lo + v); },
+        title: function (S) { return name + " · " + period(S.win); }, note: note,
+        value: function (iso, S) { var x = at(iso, S.win); return x ? { v: div ? x.v : x.v - lo, text: fig(x.v), note: S.win === "latest" || !S.win ? "for " + P[x.i] : "" } : null; } },
+      { key: "change", label: "Change", kind: "div", span: function (win) { return chgSpan(win || "5"); }, windows: yrs.map(function (y) { return [String(y[0]), y[1]]; }), window: perYear === 1 ? "5" : "1", windowLabel: "Over",
+        legend: function (v) { return chgText(v); },
+        title: function (S) { return "Change in " + name + " over " + (S.win === "1" ? "one year" : S.win + " years") + ", to each economy's newest figure"; },
+        note: (pct ? "In percentage points: the newest figure less the figure that many years before." : "In percent of the figure that many years before. Where that figure is zero or negative no percent is defined.") + " Each economy is measured to its own newest figure, " + P[from] + " to " + P[base] + ".",
+        value: function (iso, S) { var c = change(iso, +(S.win || 5)); return c ? { v: c.v, text: chgText(c.v), note: P[c.j] + " to " + P[c.i] } : null; } }
+    ];
+    return {
+      key: "worlddata", title: "World Bank and IMF data on a map", layers: layers, noneWord: "not in this data set", blankWord: "no figure for this period", doc: { src: doc.src, id: doc.id, name: name },
+      source: "from your World Bank and IMF banks · " + esc(who) + (doc.updated ? " · " + (imf ? "published " : "the file of ") + esc(M.dayOf(doc.updated)) : ""),
+      status: function () {
+        var nb = isos.filter(function (iso) { return isNum(val(iso, base)); }).length;
+        return "<b>" + esc(name) + "</b> · <b>" + isos.length + "</b> economies on the map · " + esc(P[0]) + " to " + esc(P[n - 1]) + " · <b>" + nb + "</b> have a figure for " + esc(P[base]) +
+          (proj >= 0 ? " · from <b>" + esc(doc.projection_from) + "</b> on, the IMF's projections" : "") + (doc.freq === "Q" ? " · quarterly" : doc.freq === "M" ? " · monthly" : "");
+      },
+      countries: function () { return isos; },
+      blank: function (iso, S) { return S.layer === "level" && R[iso] && !at(iso, S.win) ? "no figure for " + (S.win === "latest" || !S.win ? P[from] + " to " + P[base] : S.win) : ""; },
+      columns: function () {
+        return [{ k: "v", label: "Newest", get: function (iso) { var x = latest(iso); return x ? x.v : null; }, text: fig, tone: div },
+                { k: "p", label: "Period", get: function (iso) { var x = latest(iso); return x ? x.i : null; }, text: function (v) { return isNum(v) ? P[v] : "–"; } }].concat(yrs.map(function (y) {
+                  return { k: "c" + y[0], label: "Change, " + y[1], tone: true, get: function (iso) { var c = change(iso, y[0]); return c ? c.v : null; }, text: chgText };
+                }));
+      },
+      tip: function (iso) {
+        var x = latest(iso), out = [];
+        if (x) out.push(["Newest", fig(x.v) + " (" + P[x.i] + ")"]);
+        yrs.forEach(function (y) { var c = change(iso, y[0]); if (c) out.push([y[1], chgText(c.v)]); });
+        return out;
+      },
+      sheet: function (iso) {
+        if (!R[iso]) return null;
+        var x = latest(iso), rk = rankOf(iso), w = others.WLD || others.G001, h, rows = [], vals = R[iso].map(function (v) { return isNum(v) ? v * mult : null; }), shown = 0, kk;
+        h = "<p class='jwm-note' style='margin:0 0 8px'>" + esc(name) + " · " + esc(who) + ".</p><div class='jwm-tiles'>" +
+          tile("Newest figure", x ? fig(x.v) : "–", x ? "for " + P[x.i] + (rk ? " · " + ord(rk[0]) + " highest of " + rk[1] : "") : "none for " + P[from] + " to " + P[base], div && x ? x.v : 0) +
+          yrs.map(function (y) { var c = change(iso, y[0]); return tile("Change over " + y[1], c ? chgText(c.v) : "–", c ? P[c.j] + " to " + P[c.i] : "no figure that far back", c ? c.v : 0); }).join("") +
+          (w && x && isNum(w[x.i]) ? tile(others.WLD ? "World" : "World (IMF)", fig(w[x.i] * mult), "for " + P[x.i]) : "") + "</div>" +
+          wdLine(P, vals, proj > 0 ? Math.max(0, proj - 1) : null, fig) + (proj >= 0 ? "<p class='jwm-note' style='margin:0 0 6px'>Dashed from " + esc(doc.projection_from) + ": the IMF's projections.</p>" : "");
+        for (kk = n - 1; kk >= 0 && shown < 14; kk--) if (isNum(vals[kk])) { rows.push("<tr><td class='l'>" + esc(P[kk]) + (proj >= 0 && kk >= proj ? " <span class='jwm-dim'>proj.</span>" : "") + "</td><td>" + esc(fig(vals[kk])) + "</td></tr>"); shown++; }
+        return h + "<div class='jwm-scroll' style='max-height:240px'><table class='jwm-t'><thead><tr><th class='l'>Period</th><th>Figure</th></tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
+      },
+      boards: function (S) {
+        var list;
+        if (S.layer === "change") {
+          list = isos.map(function (iso) { var c = change(iso, +(S.win || 5)); return c ? { iso: iso, name: M.nameOf(iso), v: c.v, text: chgText(c.v), sub: P[c.j] + " to " + P[c.i], tone: c.v } : null; }).filter(Boolean);
+          return [{ title: "Rising most", sub: "over " + (S.win === "1" ? "one year" : (S.win || 5) + " years"), rows: list.filter(function (r) { return r.v > 0; }).sort(function (a, b) { return b.v - a.v; }) },
+                  { title: "Falling most", sub: "over " + (S.win === "1" ? "one year" : (S.win || 5) + " years"), rows: list.filter(function (r) { return r.v < 0; }).sort(function (a, b) { return a.v - b.v; }) }];
+        }
+        list = isos.map(function (iso) { var x = at(iso, S.win); return x ? { iso: iso, name: M.nameOf(iso), v: x.v, text: fig(x.v), sub: S.win === "latest" || !S.win ? "for " + P[x.i] : "", tone: div ? x.v : 0 } : null; }).filter(Boolean);
+        return [{ title: "Highest", sub: period(S.win), rows: list.slice().sort(function (a, b) { return b.v - a.v; }) }, { title: "Lowest", sub: period(S.win), rows: list.slice().sort(function (a, b) { return a.v - b.v; }) }];
+      },
+      extra: function () {
+        var keys = Object.keys(others).sort(function (a, b) { return oname(a).localeCompare(oname(b)); }), rows;
+        function newestOf(v) { for (var q = base; q >= from; q--) if (isNum(v[q])) return q; return -1; }
+        rows = keys.map(function (c) { var q = newestOf(others[c]); return q < 0 ? "" : "<tr><td class='l'>" + esc(oname(c)) + "</td><td class='l jwm-dim'>" + esc(c) + "</td><td>" + esc(fig(others[c][q] * mult)) + "</td><td class='l'>" + esc(P[q]) + "</td></tr>"; })
+          .concat(off.map(function (c) { var q = newestOf(doc.rows[c]); return q < 0 ? "" : "<tr><td class='l'>" + esc(oname(c)) + " <span class='jwm-dim'>(an economy the map has no place for)</span></td><td class='l jwm-dim'>" + esc(c) + "</td><td>" + esc(fig(doc.rows[c][q] * mult)) + "</td><td class='l'>" + esc(P[q]) + "</td></tr>"; })).filter(Boolean);
+        if (!rows.length) return "";
+        return "<h4>" + (imf ? "The IMF's country groups" : "The World Bank's aggregates and other rows") + " <span>as the source prints them · kept apart: never coloured, never added to the economies</span></h4><div class='jwm-scroll' style='max-height:260px'>" +
+          "<table class='jwm-t'><thead><tr><th class='l'>Row</th><th class='l'>Code</th><th>Newest</th><th class='l'>Period</th></tr></thead><tbody>" + rows.join("") + "</tbody></table></div>";
+      }
+    };
+  }
+  /* the chooser: a short list to open with, and a search over every indicator that has a document */
+  function worldStart(docs, win) {
+    var idx = docs[0], doc = win.document, ctx, ctl = null, cur = null, list = null, listP = null, timer = null, box = null;
+    if (!idx || !idx.featured || !idx.featured.length) return Promise.resolve(null);
+    ctx = { places: idx.places || {}, year: new Date().getFullYear() };
+    if (!doc.getElementById("jwd-css")) { var st = doc.createElement("style"); st.id = "jwd-css"; st.textContent = WD_CSS; doc.head.appendChild(st); }
+    function fetchJson(key) { return win.fetch("/" + key, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
+    function featured(src, id) { var hit = null; idx.featured.forEach(function (g) { g.items.forEach(function (it) { if (it[0] === src && it[1] === id) hit = it; }); }); return hit; }
+    function first() {
+      var want = null, m, pref = null;
+      try { m = /[?&]ind=([^&#]+)/.exec(win.location.search || ""); if (m) want = decodeURIComponent(m[1]); } catch (e) { want = null; }
+      try { pref = win.localStorage.getItem("jh.world-map.worlddata.ind"); } catch (e2) { pref = null; }
+      want = want || pref;
+      if (want && want.indexOf(":") > 0) return { src: want.slice(0, want.indexOf(":")) === "imf" ? "imf" : "wb", id: want.slice(want.indexOf(":") + 1) };
+      return featured("imf", "PCPIPCH") ? { src: "imf", id: "PCPIPCH" } : { src: idx.featured[0].items[0][0], id: idx.featured[0].items[0][1] };
+    }
+    function load(src, id, file) { return fetchJson(file ? WD + file : wdKey(src, id)).then(function (d) { var m = d ? worldModel(d, ctx) : null; if (m) m.pick = pick; return m; }); }
+    function say(text) { var p = box && box.querySelector("[data-jwd-say]"); if (p) p.textContent = text || ""; }
+    function options() {
+      var h = idx.featured.map(function (g) {
+        return "<optgroup label='" + esc(g.title) + "'>" + g.items.map(function (it) { return "<option value='" + esc(it[0] + ":" + it[1]) + "'" + (cur && cur.src === it[0] && cur.id === it[1] ? " selected" : "") + ">" + esc(it[2]) + "</option>"; }).join("") + "</optgroup>";
+      }).join("");
+      if (cur && !featured(cur.src, cur.id)) h = "<optgroup label='From the full list'><option value='" + esc(cur.src + ":" + cur.id) + "' selected>" + esc(cur.name) + "</option></optgroup>" + h;
+      return h;
+    }
+    function show(src, id, file) {
+      say("Reading " + id + "…");
+      return load(src, id, file).then(function (m) {
+        if (!m) { say("That indicator's figures could not be read just now."); return false; }
+        cur = m.doc; say("");
+        if (ctl) ctl.setModel(m);
+        if (box) box.querySelector("[data-jwd-sel]").innerHTML = options();
+        try { win.localStorage.setItem("jh.world-map.worlddata.ind", src + ":" + id); } catch (e) { /* private mode: the choice simply is not kept */ }
+        try { var u = new win.URL(win.location.href); u.searchParams.set("ind", src + ":" + id); win.history.replaceState(null, "", u.toString()); } catch (e2) { /* the address stays as it was */ }
+        return true;
+      });
+    }
+    function hits(q) {
+      var el = box.querySelector("[data-jwd-hits]"), words = q.toLowerCase().split(/\s+/).filter(Boolean), found, more;
+      if (!words.length) { el.hidden = true; el.innerHTML = ""; return; }
+      el.hidden = false;
+      if (!list) { el.innerHTML = "<p>Reading the list of indicators…</p>"; return; }
+      found = list.filter(function (r) { var t = r.t; for (var j = 0; j < words.length; j++) if (t.indexOf(words[j]) < 0) return false; return true; }).sort(function (a, b) { return b.r[6] - a.r[6] || a.r[2].localeCompare(b.r[2]); });
+      more = found.length - 40;
+      el.innerHTML = found.length ? found.slice(0, 40).map(function (x) {
+        var r = x.r;
+        return "<button type='button' data-jwd-go='" + esc(r[0] + ":" + r[1]) + "' data-jwd-file='" + esc(r[9]) + "'>" + esc(r[2]) + "<small>" + (r[0] === "imf" ? "IMF World Economic Outlook" : "World Bank") + " · " + esc(r[1]) + " · " + esc(r[4]) + " to " + esc(r[5]) +
+          " · " + r[6] + " economies" + (r[3] === "Q" ? " · quarterly" : "") + "</small></button>";
+      }).join("") + (more > 0 ? "<p>" + M.fmtNum(more) + " more match: add a word to narrow them.</p>" : "") : "<p>No indicator's name or code has all of those words.</p>";
+    }
+    function needList() {
+      if (!listP) listP = fetchJson((idx.list && idx.list.key) || WD + "list.json").then(function (d) {
+        list = d && d.rows ? d.rows.map(function (r) { return { r: r, t: (r[2] + " " + r[1]).toLowerCase() }; }) : [];
+        var f = box && box.querySelector("[data-jwd-find]"); if (f && f.value) hits(f.value);
+      });
+      return listP;
+    }
+    function pick(el, c) {
+      ctl = c; box = el;
+      el.innerHTML = "<div class='jwd'><label class='jwd-f'><small>Indicator</small><select data-jwd-sel aria-label='Indicator'>" + options() + "</select></label>" +
+        "<label class='jwd-f jwd-grow'><small>Or search all " + M.fmtNum((idx.counts || {}).indicators || 0) + " indicators</small><input type='search' data-jwd-find placeholder='reserves, life expectancy, external debt, a code…' autocomplete='off' aria-label='Search every indicator'></label>" +
+        "<div class='jwd-hits' data-jwd-hits hidden></div><p class='jwd-say' data-jwd-say role='status'></p></div>";
+      el.addEventListener("change", function (e) { if (e.target.matches && e.target.matches("[data-jwd-sel]")) { var v = e.target.value, at = v.indexOf(":"); show(v.slice(0, at), v.slice(at + 1)); } });
+      el.addEventListener("input", function (e) {
+        if (!e.target.matches || !e.target.matches("[data-jwd-find]")) return;
+        var q = e.target.value; needList(); win.clearTimeout(timer); timer = win.setTimeout(function () { hits(q); }, 120);
+      });
+      el.addEventListener("focusin", function (e) { if (e.target.matches && e.target.matches("[data-jwd-find]")) needList(); });
+      el.addEventListener("click", function (e) {
+        var b = e.target.closest ? e.target.closest("[data-jwd-go]") : null, v, at;
+        if (!b) return;
+        e.stopPropagation(); v = b.getAttribute("data-jwd-go"); at = v.indexOf(":");
+        show(v.slice(0, at), v.slice(at + 1), b.getAttribute("data-jwd-file")).then(function (ok) { if (ok) { var f = box.querySelector("[data-jwd-find]"); f.value = ""; hits(""); } });
+      });
+    }
+    var f0 = first();
+    return load(f0.src, f0.id).then(function (m) {
+      if (m) { cur = m.doc; return m; }
+      var d = featured("imf", "PCPIPCH") ? ["imf", "PCPIPCH"] : idx.featured[0].items[0];                 // a remembered indicator that is gone: open the default
+      return load(d[0], d[1]).then(function (m2) { if (m2) cur = m2.doc; return m2; });
+    });
+  }
+  DESKS.worlddata = { docs: [WD + "index.json"], start: worldStart, model: function () { return null; } };
+
   /* ---------------------------------------------------------------------------------------------------------------- */
   function notice(host, text) {
     host.classList.add("jwm");
@@ -534,8 +781,8 @@
         Promise.all(desk.docs.map(function (k) {
           return win.fetch("/" + k, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
         })).then(function (docs) {
-          var model = null;
-          try { model = desk.model.apply(null, docs); } catch (e) { model = null; if (win.console) win.console.warn("world map", name, e); }
+          try { return desk.start ? desk.start(docs, win) : desk.model.apply(null, docs); } catch (e) { if (win.console) win.console.warn("world map", name, e); return null; }
+        }).then(function (model) {
           if (!model) { notice(host, "The map could not read its figures just now. Everything below on this page is unaffected."); host.setAttribute("data-jwm-on", "failed"); return; }
           host.textContent = "";
           if (desk.hostStyle) host.setAttribute("style", desk.hostStyle);
@@ -569,5 +816,5 @@
     if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", go); else go();
   }
 
-  return { DESKS: DESKS, boot: boot, cycleModel: cycleModel, flowsModel: flowsModel, capitalModel: capitalModel, tradeModel: tradeModel, PHASES: PHASES, PILLARS: PILLARS };
+  return { DESKS: DESKS, boot: boot, cycleModel: cycleModel, flowsModel: flowsModel, capitalModel: capitalModel, tradeModel: tradeModel, worldModel: worldModel, wdKey: wdKey, PHASES: PHASES, PILLARS: PILLARS };
 });

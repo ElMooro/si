@@ -307,6 +307,105 @@ def trade_extra(page, sel, check, rehearsal, docs=None, shot=None, top=None, fir
     page.wait_for_timeout(300)
 
 
+def wd_read(doc, known):
+    """What the page should draw of one world-data document: the newest period before any projection, and the counts."""
+    P = doc["periods"]
+    rows = {k: v for k, v in doc["rows"].items() if k in known}
+    year = int(doc["projection_from"]) - 1 if doc.get("projection_from") else int(str(doc.get("updated") or "9999")[:4])
+    base = max(i for i, p in enumerate(P) if int(p[:4]) <= year and any(isnum(v[i]) for v in rows.values()))
+    lo = max(0, base - 5)
+
+    def latest(k):
+        for i in range(base, lo - 1, -1):
+            if isnum(rows[k][i]):
+                return i, rows[k][i]
+        return None
+    pct = bool(re.search(r"%|percent", doc["name"], re.I)) and not re.search(r"\bindex\b", doc["name"], re.I)
+
+    def changed(k, years):
+        x = latest(k)
+        if not x or x[0] - years < 0:
+            return False
+        prev = rows[k][x[0] - years]
+        return isnum(prev) and (pct or prev > 0)
+    return {"P": P, "rows": rows, "base": base, "lo": lo, "latest": latest, "n_latest": sum(1 for k in rows if latest(k)), "at": lambda i: sum(1 for v in rows.values() if isnum(v[i])),
+            "changed": lambda years: sum(1 for k in rows if changed(k, years))}
+
+
+def world_expect(d, iso3=None):
+    idx, doc = d["idx"], d["doc"]
+    codes = sorted(set(k for key in ("doc", "res", "ca") for k in d[key]["rows"]))
+    known = set(c for c, r in zip(codes, iso3(codes)) if r == c)
+    d["_known"] = known
+    w = wd_read(doc, known)
+    P, base = w["P"], w["base"]
+    level = {"latest": w["n_latest"]}
+    for i in range(base, w["lo"] - 1, -1):
+        level[P[i]] = w["at"](i)
+    level[P[-1]] = w["at"](len(P) - 1)                        # the last projection year
+    c = idx["counts"]
+    feat = sum(len(g["items"]) for g in idx["featured"])
+    rank = sorted((v[1] for v in (w["latest"](k) for k in w["rows"]) if v), reverse=True)
+    return {"layers": {"level": level, "change": {"1": w["changed"](1), "5": w["changed"](5), "10": w["changed"](10)}}, "countries": len(w["rows"]), "isos": sorted(w["rows"]), "pick": "JPN",
+            "sort": ("v", lambda iso: (w["latest"](iso) or (None, None))[1]),
+            "sheet": lambda s: [("its newest figure and where it ranks among %d" % len(rank), ("highest of %d" % len(rank)) in s["text"]), ("its changes over one, five and ten years", len(s["tiles"]) >= 4),
+                                ("its last fourteen periods, projections marked", len(s["rows"]) == 14 and "proj." in s["text"])],
+            "said": [("the index is the engine's: %d indicators have a document (%d World Bank of %d in the bank, %d IMF); %d World Bank files have no figure for any economy, %d are still to convert" % (
+                          c["indicators"], c["wb"], c["wb_in_bank"], c["imf"], c["wb_without_a_figure"], c["wb_left"]), lambda page: c["imf"] >= (2 if REHEARSAL else 40) and c["wb"] >= (4 if REHEARSAL else 15000)),
+                     ("the chooser offers the short list (%d indicators in %d groups), opens on %s, and offers a search of all %d" % (feat, len(idx["featured"]), doc["name"], c["indicators"]),
+                      lambda page: page.evaluate("() => { const s = document.querySelector('[data-jwd-sel]'), f = document.querySelector('[data-jwd-find]'); return [s.options.length, s.value, !!f]; }") == [feat, "imf:PCPIPCH", True]),
+                     ("it says from which year the figures are the IMF's projections (%s)" % doc["projection_from"], lambda page: page.evaluate("(y) => document.querySelector('[data-jwm-desk] .jwm-status').innerText.includes('from ' + y + ' on')", doc["projection_from"]))]}
+
+
+def data_page(page, d):
+    done = waited(page, "() => document.querySelectorAll('#g a.card').length > 20")
+    g = page.evaluate("() => ({ cards: document.querySelectorAll('#g a.card').length, tot: document.querySelectorAll('#tot > div').length, roll: (document.getElementById('roll') || {}).innerText || '' })")
+    return (done and g["cards"] >= 50 and g["tot"] >= 3, "its %d provider cards, its %d totals and its theme line (\"%s\") are there" % (g["cards"], g["tot"], g["roll"][:60].replace("\n", " ")))
+
+
+def world_extra(page, sel, check, rehearsal, docs=None, shot=None, top=None, first=None, **kw):
+    """The chooser: an indicator from the short list, one found by searching every indicator, and the way back."""
+    known = docs["_known"]
+
+    def title():
+        return page.evaluate("(s) => document.querySelector(s + ' .jwm-title').innerText", sel)
+
+    def info():
+        return page.evaluate(INFO, sel)
+    page.click(sel + " [data-jl='level']")
+    page.click(sel + " [data-jw='latest']")
+    res = wd_read(docs["res"], known)
+    page.select_option(sel + " [data-jwd-sel]", "wb:FI.RES.TOTL.CD")
+    ok = waited(page, "() => /Total reserves/.test(document.querySelector('[data-jwm-desk] .jwm-title').innerText)", 25)
+    page.wait_for_timeout(500)
+    g = info()
+    check(ok and g["coloured"] == g["painted"] == res["n_latest"] and "ind=wb%3AFI.RES.TOTL.CD" in page.url,
+          "an indicator from the short list redraws the map: %s; %d economies coloured (its document has %d with a figure since %s); the address names it" % (title().split(" · ")[0], g["coloured"], res["n_latest"], res["P"][res["lo"]]))
+    top(sel)
+    shot("3b-reserves")
+    page.fill(sel + " [data-jwd-find]", "current account")
+    found = waited(page, "() => document.querySelectorAll('[data-jwd-hits] button').length > 0", 30)
+    hits = page.evaluate("() => [...document.querySelectorAll('[data-jwd-hits] button')].map(b => b.getAttribute('data-jwd-go'))")
+    top(sel)
+    shot("3c-search")
+    check(found and "wb:BN.CAB.XOKA.GD.ZS" in hits and "imf:BCA_NGDPD" in hits, "the search reads the whole list and finds \"current account\" in both sources: %d shown, first %s" % (len(hits), hits[:4]))
+    if "wb:BN.CAB.XOKA.GD.ZS" in hits:
+        ca = wd_read(docs["ca"], known)
+        page.click(sel + " [data-jwd-go='wb:BN.CAB.XOKA.GD.ZS']")
+        ok = waited(page, "() => /Current account balance \\(% of GDP\\)/.test(document.querySelector('[data-jwm-desk] .jwm-title').innerText)", 25)
+        page.wait_for_timeout(500)
+        g = info()
+        legend = page.evaluate("(s) => document.querySelector(s + ' .jwm-legend').innerText", sel)
+        stored = page.evaluate("() => { try { return localStorage.getItem('jh.world-map.worlddata.ind'); } catch (e) { return null; } }")
+        check(ok and g["coloured"] == g["painted"] == ca["n_latest"] and MINUS in legend and stored == "wb:BN.CAB.XOKA.GD.ZS",
+              "a click on a result draws it: %d economies (its document has %d); a balance is drawn around zero (%s); the choice is remembered" % (g["coloured"], ca["n_latest"], legend.replace("\n", " ")[:80]))
+        top(sel)
+        shot("3d-current-account")
+    page.select_option(sel + " [data-jwd-sel]", "imf:PCPIPCH")
+    waited(page, "() => /Inflation, average consumer prices/.test(document.querySelector('[data-jwm-desk] .jwm-title').innerText)", 25)
+    page.wait_for_timeout(400)
+
+
 DESKS = [
     {"key": "cycle", "page": "/global-cycle.html", "name": "Global business cycle", "docs": {"cyc": "data/global-business-cycle.json", "rec": "data/global-recession.json", "cli": "data/oecd-cli.json"},
      "expect": cycle_expect, "own": cycle_page, "before": ".stats", "go": "component-country"},
@@ -319,6 +418,9 @@ DESKS = [
      "extra": trade_extra},
     {"key": "physical", "page": "/physical-trade.html", "name": "Physical trade", "docs": {"trade": "data/trade-map.json"}, "expect": trade_expect(("straits", "country", "ports", "calls")), "own": physical_page,
      "before": "main section.card", "extra": trade_extra},
+    {"key": "worlddata", "page": "/data.html", "name": "World Bank and IMF data", "docs": {"idx": "data/world-data/index.json", "doc": "data/world-data/imf/PCPIPCH.json", "res": "data/world-data/wb/FI.RES.TOTL.CD.json",
+                                                                                         "ca": "data/world-data/wb/BN.CAB.XOKA.GD.ZS.json"},
+     "expect": world_expect, "own": data_page, "before": "#g", "extra": world_extra},
 ]
 
 
