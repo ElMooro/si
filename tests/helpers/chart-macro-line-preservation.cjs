@@ -742,11 +742,46 @@ function peelChartTabsHtml(raw,file){
  assert.equal(hash(raw),BEFORE,'chart.html');
  return raw;
 }
+// 2026-11-29: the Global markets button (Khalid, 2026-11-28: "build an engine that track different global stock market performances and their
+// bonds ... a global map visual ... call it global markets"): one button + click right after COT on the chart's bar, its workspace entry
+// (global-markets.html), and one cache-bust beside COT's in each of chart.html's two script addresses. Peeled before every older peel.
+function peelGlobalMarketsEngine(raw,file){
+ const AFTER="50aa8bda39cd06d185e86f7c15505ff9526f189ac417ece504374fc636119db7";
+ const BEFORE="8244790a9f1d08634e6ff2793899fa0d22b9cf0bf20910dfde8e6dcec7ae07a2";
+ const BTN="      \"<button class='wsico wsdesk' id=btn-gm title='Global markets · every stock market with its bonds, sovereign CDS and CISS on a world map; what is booming, what is dumping and why'><span class=g>🌍</span><span class=l>Global markets</span></button>\"+\n";
+ const CLICK="    var bgm=document.getElementById(\"btn-gm\"); if(bgm) bgm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"globalmkts\"); };\n";
+ if(file!=='jh-chart-engine.js'||hash(raw)!==AFTER)return raw;
+ assert.equal(raw.split(BTN).length,2,'jh-chart-engine.js Global markets button');
+ assert.equal(raw.split(CLICK).length,2,'jh-chart-engine.js Global markets click');
+ raw=raw.replace(BTN,'').replace(CLICK,'');
+ assert.equal(hash(raw),BEFORE,'jh-chart-engine.js');
+ return raw;
+}
+function peelGlobalMarketsRail(raw,file){
+ const AFTER="f0ee7dc9c6a3d63576e51ebf1cbb389a5058969492529dab0dba3f2a997bbba8";
+ const BEFORE="7fed577d9a5c552a3f80b21296a820d43dbdac3aad0e5b09de3768e980de3959";
+ const LINE="      globalmkts: [\"Global markets · stocks, bonds, sovereign CDS and CISS by country\", \"/global-markets.html\"],\n";
+ if(file!=='jh-chart-tvrail.js'||hash(raw)!==AFTER)return raw;
+ assert.equal(raw.split(LINE).length,2,'jh-chart-tvrail.js Global markets meta');
+ raw=raw.replace(LINE,'');
+ assert.equal(hash(raw),BEFORE,'jh-chart-tvrail.js');
+ return raw;
+}
+function peelGlobalMarketsHtml(raw,file){
+ const AFTER="6a77456073fd3855a768b2228d434bd4484106d1217c5cd5401ed9fe1635f722";
+ const BEFORE="0ac4431f41e4c989cf5a1781f1fd00d80ed9221e700007a4ec0a09536f951bba";
+ const PAIRS=[["&eva=20261128&cot=20261128b&gm=20261129&marks=20261119", "&eva=20261128&cot=20261128b&marks=20261119"], ["&eva=20261128&cot=20261128b&gm=20261129&us10y=20261021c", "&eva=20261128&cot=20261128b&us10y=20261021c"]];
+ if(file!=='chart.html'||hash(raw)!==AFTER)return raw;
+ for(const [from,to] of PAIRS){assert.equal(raw.split(from).length,2,'chart.html Global markets cache-bust');raw=raw.replace(from,to);}
+ assert.equal(hash(raw),BEFORE,'chart.html');
+ return raw;
+}
 // 2026-11-28, later the same day: the button's name (Khalid: "do you have an icon in chart.html for cot? if not add it and name it COT").
 // It was there, labelled "COT extremes"; the label and the first word of its tooltip become COT - same button, same place, same click -
 // and its cache-bust on chart.html's two script addresses moves on so the bar is re-fetched. Peeled before every older peel: the COT
 // button peel takes this layer off first.
 function peelCotNameEngine(raw,file){
+ raw=peelGlobalMarketsEngine(raw,file);
  const AFTER="8244790a9f1d08634e6ff2793899fa0d22b9cf0bf20910dfde8e6dcec7ae07a2";
  const BEFORE="924e652a8c1e7c112b58b823f7c6a9a24b4f1ad110f27bf1f99f04611310fdb0";
  const NOW="id=btn-cot title='COT \u00b7 Commitments of Traders: who is positioned how in every futures market, against their own history'><span class=g>COT</span><span class=l>COT</span></button>";
@@ -758,6 +793,7 @@ function peelCotNameEngine(raw,file){
  return raw;
 }
 function peelCotNameHtml(raw,file){
+ raw=peelGlobalMarketsHtml(raw,file);
  const AFTER="0ac4431f41e4c989cf5a1781f1fd00d80ed9221e700007a4ec0a09536f951bba";
  const BEFORE="fcec528ec50b475cb8038e1c1758255db8b2e1f04122d581b8495f8e1bf428e8";
  const PAIRS=[["&eva=20261128&cot=20261128b&marks=20261119", "&eva=20261128&cot=20261128&marks=20261119"], ["&eva=20261128&cot=20261128b&us10y=20261021c", "&eva=20261128&cot=20261128&us10y=20261021c"]];
@@ -811,6 +847,7 @@ function peelEvaButtonsEngine(raw,file){
  return raw;
 }
 function peelEvaButtonsRail(raw,file){
+ raw=peelGlobalMarketsRail(raw,file);
  const AFTER="7fed577d9a5c552a3f80b21296a820d43dbdac3aad0e5b09de3768e980de3959";
  const BEFORE="b53f905a672e1d53690d010220cfa44440b1deb773598e34c7aa37acaaa73dab";
  const LINE="      eva: [\"EVA · which companies earn more than their capital costs them\", \"/eva.html\"],\n      costofcapital: [\"Cost of capital · equity risk premium, country premiums, industry cost of capital\", \"/cost-of-capital.html\"],\n";
@@ -876,4 +913,4 @@ function normalize(raw,file){raw=peelHeldByFundsEngine(raw,file);raw=peelHeldByF
 const adaptations=require('../fixtures/chart-macro-line/test-adaptations.json');
 function normalizeLegacyTest(raw,file){const row=adaptations[file];if(!row||hash(raw)!==row.after_sha256)return raw;
  const old=fs.readFileSync(path.join(R,row.before_path),'utf8');assert.equal(hash(old),row.before_sha256,file);return old;}
-module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
+module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};

@@ -9317,7 +9317,7 @@
    ]
   },
   {
-   "expr": "cron(15 7 ? * * *)",
+   "expr": "cron(46 23 ? * * *)",
    "group": "default",
    "kind": "scheduler",
    "name": "global-markets-sched",

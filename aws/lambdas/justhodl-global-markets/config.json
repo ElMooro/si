@@ -1,6 +1,10 @@
 {
-  "timeout": 120,
-  "schedule": "cron(15 1 ? * * *)",
-  "description": "Cross-asset regional ETF coherence engine \u2014 every 3h",
-  "memory": 512
+  "timeout": 300,
+  "schedule": {
+    "scheduler_name": "global-markets-sched",
+    "cron": "cron(46 23 ? * * *)",
+    "description": "Daily at 23:46 UTC, after the banks it reads are written (index and currency prices 22:45, company profiles 23:13, headlines 23:27, economic calendar 23:31). An existing Scheduler schedule: the deploy preserves it, ops 7033 retimed it from 07:15."
+  },
+  "description": "Global Markets 2.0: every stock market the warehouse prices, in dollars and local currency, with bonds, sovereign CDS, SovCISS, leading companies and what was behind the move. Reads the site's bucket only.",
+  "memory": 1024
 }

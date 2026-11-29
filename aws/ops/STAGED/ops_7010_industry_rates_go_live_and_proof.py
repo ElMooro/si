@@ -137,7 +137,7 @@ def chart_part(new_page, ck, shots, say):
     desks = page.evaluate("() => Array.from(document.querySelectorAll('#tfbar .wsdesk')).map(x => x.id)")
     say("desk buttons on the bar (%d): %s" % (len(desks), " ".join(desks)))
     at = desks.index("btn-val") if "btn-val" in desks else -1
-    ck(at > 0 and desks[at:at + 4] == ["btn-val", "btn-eva", "btn-coc", "btn-cbond"] and len(set(desks)) == len(desks) == 47, "EVA and Cost of capital stand right after Value on the chart's bar, once each; 47 desk buttons, none twice (46 until COT extremes was added after Risk Map, ops 7026)")
+    ck(at > 0 and desks[at:at + 4] == ["btn-val", "btn-eva", "btn-coc", "btn-cbond"] and len(set(desks)) == len(desks) == 48, "EVA and Cost of capital stand right after Value on the chart's bar, once each; 47 desk buttons, none twice (46 until COT extremes was added after Risk Map, ops 7026)")
     ck(all(b in desks for b in ("btn-macro", "btn-flows", "btn-mflow", "btn-cbe", "btn-hbf", "btn-cds", "btn-13f", "btn-ldr", "btn-rsch", "btn-ins", "btn-cryp", "btn-alrt")), "every button that was on the bar is still there")
 
     def show_bar():

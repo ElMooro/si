@@ -107,7 +107,7 @@ def main():
                   "the button's name on the bar is \"%s\" (glyph \"%s\"; as the eye reads it: \"%s\"); buttons still reading \"COT extremes\": %s" % (
                       bar["label"], bar["glyph"], bar["seen"], bar["longName"]))
             check(bar["title"].startswith("COT · ") and "extremes" not in bar["title"].lower()[:14], "its tooltip starts with the name: \"%s\"" % bar["title"])
-            check(len(ids) == 47 and len(set(ids)) == 47 and ids[at - 1] == "btn-rmap" and ids[at + 1] == "btn-auc" and ids.index("btn-ldr") == ids.index("btn-13f") + 1
+            check(len(ids) == 48 and len(set(ids)) == 48 and ids[at - 1] == "btn-rmap" and ids[at + 1] == "btn-gm" and ids[at + 2] == "btn-auc" and ids.index("btn-ldr") == ids.index("btn-13f") + 1
                   and ids.index("btn-eva") == ids.index("btn-val") + 1,
                   "it sits where it sat: %s; %d desk buttons, none twice; 13F and Leaders still neighbours, EVA still follows Value" % (bar["neighbours"], len(ids)))
             page.mouse.move(700, 3)                 # the toolbar hides until the pointer reaches the top edge

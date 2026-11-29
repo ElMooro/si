@@ -15,7 +15,8 @@ const read = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const ENGINE = read('jh-chart-engine.js'), RAIL = read('jh-chart-tvrail.js'), HTML = read('chart.html');
 const ledger = require('./helpers/chart-macro-line-preservation.cjs');
-const idsOf = (src) => [...src.matchAll(/<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g)].map((m) => m[1]);
+const allIds = (src) => [...src.matchAll(/<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g)].map((m) => m[1]);
+const idsOf = (src) => allIds(src).filter((x) => x !== 'btn-gm');      // Global markets came after COT (2026-11-29); what was there keeps its order
 
 test('the chart bar has a COT button right after Risk Map, once, and every other button is where it was', () => {
   const ids = idsOf(ENGINE);
@@ -49,14 +50,15 @@ test('the button opens the COT desk in the chart\'s workspace through the entry 
 });
 
 test('the name is its own layer, taken off first: under it the button as it first went live, byte for byte', () => {
+  const E0 = ledger.peelGlobalMarketsEngine(ENGINE, 'jh-chart-engine.js'), H0 = ledger.peelGlobalMarketsHtml(HTML, 'chart.html');       // the layer above this one, taken off
   const e1 = ledger.peelCotNameEngine(ENGINE, 'jh-chart-engine.js'), h1 = ledger.peelCotNameHtml(HTML, 'chart.html');
   assert.equal(sha(e1), '924e652a8c1e7c112b58b823f7c6a9a24b4f1ad110f27bf1f99f04611310fdb0');
   assert.equal(sha(h1), 'fcec528ec50b475cb8038e1c1758255db8b2e1f04122d581b8495f8e1bf428e8');
   assert.ok(e1.includes('<span class=g>COT</span><span class=l>COT extremes</span>') && h1.split('&cot=20261128&').length === 3 && !h1.includes('&cot=20261128b'));
   // nothing but the name and the cache-bust differ: same number of lines, and only one line of the bar and two script tags changed
   const diff = (a, b) => { const x = a.split('\n'), y = b.split('\n'); assert.equal(x.length, y.length); return x.filter((l, i) => l !== y[i]).length; };
-  assert.equal(diff(ENGINE, e1), 1);
-  assert.equal(diff(HTML, h1), 2);
+  assert.equal(diff(E0, e1), 1);
+  assert.equal(diff(H0, h1), 2);
   assert.equal(ledger.peelCotNameEngine(e1, 'jh-chart-engine.js'), e1);
   assert.equal(ledger.peelCotNameHtml(HTML, 'jh-chart-engine.js'), HTML);
   const helper = read('tests/helpers/chart-macro-line-preservation.cjs');

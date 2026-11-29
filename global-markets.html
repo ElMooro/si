@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Global markets · JustHodl.AI</title>
+<meta name="description" content="Every stock market the warehouse can price, in dollars and in its own currency, with its government bonds, sovereign CDS and SovCISS on a world map; which markets are booming or dumping, the companies leading them and what was behind the move.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🌍</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+h3{font-size:13px;font-weight:600;color:var(--txt);margin:14px 0 8px}
+h4{font-family:var(--mono);font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--mute);margin:0 0 8px;font-weight:600}
+h5{font-size:12px;color:var(--dim);margin:0 0 6px;font-weight:600}
+.gm-h4{margin-top:16px}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.gm-dim{color:var(--dim)}
+.gm-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.55;max-width:1100px}
+.gm-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.gm-status b{color:var(--txt)}
+.gm-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.gm-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.gm-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.gm-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0}
+.gm-ts{font-size:11.5px;color:var(--mute);line-height:1.6}
+.gm-list{margin-top:5px;font-family:var(--mono);font-size:11.5px}
+.gm-link{background:none;border:0;padding:0;color:var(--txt);font:inherit;cursor:pointer;border-bottom:1px dotted var(--line2);text-align:left}
+.gm-link:hover{color:var(--acc);border-bottom-color:var(--acc)}
+.gm-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.gm-lbl{font-family:var(--mono);font-size:10px;letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);margin-left:6px}
+.gm-lbl:first-child{margin-left:0}
+.gm-seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.gm-seg button{background:var(--panel);color:var(--mute);border:0;border-right:1px solid var(--line2);padding:5px 10px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.gm-seg button:last-child{border-right:0}
+.gm-seg button:hover{color:var(--txt)}
+.gm-seg button.on{background:var(--acc);color:#12110C;font-weight:600}
+.gm-btn{background:var(--panel);color:var(--mute);border:1px solid var(--line2);border-radius:6px;padding:5px 10px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.gm-btn:hover{color:var(--acc);border-color:var(--acc)}
+.gm-mapwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px 12px;position:relative}
+#gm-map-title{font-size:12.5px;margin:0 0 6px;color:var(--mute)}
+#gm-map-title b{color:var(--txt)}
+#gm-map svg{display:block;width:100%;height:auto;max-height:640px;border-radius:4px}
+#gm-map .gm-land.has{cursor:pointer}
+#gm-map .gm-land.has:hover{stroke:#e8e2d4;stroke-width:1.2;vector-effect:non-scaling-stroke}
+#gm-map .gm-land.sel{stroke:#F0B429;stroke-width:2;vector-effect:non-scaling-stroke}
+.gm-map-lbl{fill:#e8e2d4;font-family:var(--mono);font-weight:600;pointer-events:none;paint-order:stroke;stroke:#0C0B09;stroke-width:.22em;stroke-linejoin:round}
+.gm-legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-family:var(--mono);font-size:10.5px;color:var(--mute)}
+.gm-legend span{display:inline-flex;align-items:center;gap:5px}
+.gm-legend i,.gm-chip i{display:inline-block;width:14px;height:10px;border-radius:2px;border:1px solid var(--line2)}
+.gm-hatch-key{background:repeating-linear-gradient(45deg,#1b1a15,#1b1a15 2px,#8a836f 2px,#8a836f 3px)}
+#gm-off{margin-top:8px;font-size:11.5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gm-chip{background:var(--panel2);border:1px solid var(--line2);border-radius:12px;color:var(--txt);font-family:var(--mono);font-size:11px;padding:2px 9px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.gm-chip:hover{border-color:var(--acc)}
+#gm-map-note{color:var(--dim);font-size:11.5px;margin:8px 0 0;min-height:1em}
+#gm-tip{position:absolute;display:none;z-index:30;width:300px;background:#17150E;border:1px solid var(--line2);border-radius:8px;padding:9px 11px;font-size:11.5px;color:var(--mute);line-height:1.55;pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.55)}
+#gm-tip b{color:var(--txt);font-size:13px}
+#gm-tip span{color:var(--dim)}
+.gm-tip-main{font-family:var(--mono);font-size:15px;color:var(--txt);margin:2px 0 4px}
+.gm-tip-main span{font-size:11px}
+.gm-tip-why{margin-top:5px;padding-top:5px;border-top:1px solid var(--line);color:var(--mute)}
+.gm-today{font-size:12.5px;margin:0 0 6px;line-height:1.8}
+.gm-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.gm-card{display:block;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 8px;color:var(--txt);font:inherit;cursor:pointer}
+.gm-card:hover{border-color:var(--acc)}
+.gm-card-h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.gm-card-n{font-family:var(--mono);font-size:11.5px;color:var(--mute);margin:3px 0 4px}
+.gm-card-w{font-size:12px;color:var(--mute);line-height:1.5}
+.gm-card-l{font-size:11.5px;color:var(--dim);margin-top:4px}
+.gm-badge{display:inline-block;border-radius:10px;padding:1px 9px;font-family:var(--mono);font-size:10.5px;color:#fff;font-weight:600;white-space:nowrap}
+.gm-badge-none{background:var(--panel2);color:var(--dim);border:1px solid var(--line2)}
+.gm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.gm-t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.gm-t th,table.gm-t td{padding:5px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.gm-t th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel);position:sticky;top:0}
+table.gm-t th[data-sort],table.gm-t th[data-csort]{cursor:pointer}
+table.gm-t th[data-sort]:hover,table.gm-t th[data-csort]:hover,table.gm-t th.on{color:var(--acc)}
+table.gm-t .l{text-align:left}
+table.gm-t tbody tr:hover{background:var(--panel2)}
+table.gm-t tr.sel{background:#1f1c12}
+table.gm-t tr.gm-sep td{border-top:2px solid var(--line2)}
+table.gm-t tr.gm-grp td{color:var(--acc);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;background:var(--panel)}
+table.gm-ev td:nth-child(2),table.gm-co td:first-child{white-space:normal}
+.gm-key{white-space:normal!important;word-break:break-all}
+#gm-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+#gm-find{background:var(--panel);border:1px solid var(--line2);border-radius:6px;color:var(--txt);padding:5px 9px;font-family:var(--mono);font-size:11.5px;width:170px}
+#gm-sheet{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;scroll-margin-top:12px}
+.gm-empty{padding:14px 4px;font-size:12.5px}
+.gm-sh-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.gm-sh-h h3{font-size:18px;margin:0}
+.gm-sh-h .gm-btn{margin-left:auto}
+.gm-basis{font-size:12.5px;color:var(--mute);margin:8px 0 10px;line-height:1.6}
+.gm-basis b{color:var(--txt)}
+.gm-win{margin-bottom:10px}
+.gm-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;margin:10px 0 4px}
+.gm-stats>div{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;min-width:0}
+.gm-stats span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+.gm-stats b{display:block;font-family:var(--mono);font-size:17px;margin:1px 0}
+.gm-stats em{display:block;font-style:normal;font-size:11px;color:var(--dim);line-height:1.45}
+.gm-block{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:12px;min-width:0}
+.gm-bh{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.gm-bh h4{margin:0}
+.gm-first{font-size:14px;color:var(--txt);margin:2px 0 10px;line-height:1.55}
+.gm-drv{display:grid;grid-template-columns:150px 90px 1fr;gap:10px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:12px}
+.gm-drv-l{font-family:var(--mono);font-size:11px;color:var(--mute)}
+.gm-drv-b{height:7px;background:var(--line);border-radius:4px;overflow:hidden}
+.gm-drv-b i{display:block;height:100%;background:var(--acc)}
+.gm-drv-t{color:var(--mute);line-height:1.5}
+.gm-heads{margin:10px 0 0;padding:0 0 0 16px;font-size:12px;color:var(--mute);line-height:1.7}
+.gm-heads a{color:var(--txt);text-decoration:none;border-bottom:1px dotted var(--line2)}
+.gm-heads a:hover{color:var(--acc)}
+.gm-ev{margin-top:10px}
+.gm-ld{display:grid;grid-template-columns:1fr auto 78px;gap:10px;font-size:12px;padding:4px 0;border-top:1px solid var(--line);align-items:baseline}
+.gm-ld em{font-style:normal;color:var(--dim);font-size:11px}
+.gm-ld b{font-family:var(--mono);font-weight:600}
+.gm-ld i{font-style:normal;font-family:var(--mono);font-size:11px;color:var(--dim);text-align:right}
+.gm-smalls{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:12px}
+.gm-chart{display:block;width:100%;height:auto}
+.gm-ax{fill:#8a836f;font-family:var(--mono);font-size:10px}
+.gm-read{display:flex;flex-wrap:wrap;gap:4px 14px;font-family:var(--mono);font-size:10.5px;color:var(--mute);margin-top:4px;min-height:16px}
+.gm-read span{display:inline-flex;align-items:center;gap:5px}
+.gm-read i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.gm-read em{font-style:normal;color:var(--txt);margin-left:auto}
+.gm-pos{display:inline-block;position:relative;width:74px;height:6px;background:var(--line);border-radius:3px;vertical-align:middle}
+.gm-pos i{position:absolute;top:-2px;width:3px;height:10px;background:var(--acc);border-radius:1px;transform:translateX(-1px)}
+.gm-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12px;line-height:1.65}
+.gm-check{font-size:12px;color:var(--mute);border-left:3px solid var(--line2);padding-left:10px;margin:12px 0 0}
+@media (max-width:820px){
+  .container{padding:16px 12px 48px}
+  .gm-cols{grid-template-columns:1fr}
+  .gm-drv{grid-template-columns:1fr;gap:3px}
+  .gm-drv-b{width:120px}
+  #gm-tip{display:none!important}
+  .gm-sh-h .gm-btn{margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="container" id="gm-host">
+  <header>
+    <h1>🌍 Global markets</h1>
+    <p class="subtitle">Every stock market the warehouse can price, in dollars and in its own currency, beside its government bonds, its sovereign CDS and the ECB's stress indexes. Which markets are booming and which are dumping, the companies leading them, and what the data says was behind the move.</p>
+    <nav class="crumbs">
+      <a href="/index.html">desk</a>
+      <a href="/regime-map.html">risk map</a>
+      <a href="/sovereign-desk.html">sovereign stress</a>
+      <a href="/cds.html">cds</a>
+      <a href="/bonds.html">bonds</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="gm-status" id="gm-status" data-jh-chrome="1">Reading the desk's document…</div>
+  </header>
+
+  <section id="s-glance">
+    <h2>At a glance <span class="sub">the window follows the map's</span></h2>
+    <div class="gm-tiles" id="gm-glance" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-map">
+    <h2>The world map <span class="sub">stocks · bonds · sovereign CDS · sovereign CISS</span></h2>
+    <div id="gm-bar" data-jh-chrome="1"></div>
+    <div class="gm-mapwrap" data-jh-chrome="1">
+      <div id="gm-map-title"></div>
+      <div id="gm-map"></div>
+      <div class="gm-legend" id="gm-legend"></div>
+      <div id="gm-off"></div>
+      <p id="gm-map-note"></p>
+    </div>
+  </section>
+
+  <section id="s-sheet">
+    <h2>Country sheet <span class="sub">its market, its bonds, who led it, what was behind it</span></h2>
+    <div id="gm-sheet" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="gm-board">
+    <h2>Booming and dumping <span class="sub">and what the data says was behind it</span></h2>
+    <div id="gm-board-body" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-regions">
+    <h2>Regions <span class="sub">in dollars</span></h2>
+    <div class="gm-scroll" id="gm-regions-body" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-table">
+    <h2>Every country <span class="sub">click a heading to sort, again to turn it over</span></h2>
+    <div id="gm-tools" data-jh-chrome="1"></div>
+    <div class="gm-scroll" id="gm-table-body" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-method">
+    <h2>How it is measured, and where it is read</h2>
+    <div id="gm-method-body" data-jh-chrome="1"></div>
+  </section>
+  <div id="gm-tip" data-jh-chrome="1"></div>
+</div>
+
+<script src="/jh-global-markets.js?v=20261129a"></script>
+<script>
+(function(){ if(window.JHGlobalMarkets) window.JHGlobalMarkets.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script defer src="/jh-page-ai.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

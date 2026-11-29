@@ -176,8 +176,8 @@ def main():
             bar = page.evaluate("() => { const ids = [...document.querySelectorAll('button.wsdesk')].map(b => b.id); const b = document.getElementById('btn-cot'); const q = b.getBoundingClientRect(); return { ids, title: b.title, text: b.innerText.replace(/\\n+/g, ' '), shown: q.width > 0 && q.height > 0 && getComputedStyle(b).visibility !== 'hidden' }; }")
             ids = bar["ids"]
             at = ids.index("btn-cot") if "btn-cot" in ids else -1
-            check(at > 0 and ids[at - 1] == "btn-rmap" and ids[at + 1] == "btn-auc" and ids.count("btn-cot") == 1 and bar["shown"] and bar["title"].startswith("COT \u00b7 ") and bar["text"].upper() == "COT COT",
-                  "the bar has one COT button, named COT, shown, between Risk Map and Treasury Auctions (%d desk buttons): \"%s\" / \"%s\"" % (len(ids), bar["title"], bar["text"]))
+            check(at > 0 and ids[at - 1] == "btn-rmap" and ids[at + 1] in ("btn-gm", "btn-auc") and ids.count("btn-cot") == 1 and bar["shown"] and bar["title"].startswith("COT \u00b7 ") and bar["text"].upper() == "COT COT",
+                  "the bar has one COT button, named COT, shown, right after Risk Map (%d desk buttons): \"%s\" / \"%s\"" % (len(ids), bar["title"], bar["text"]))
             check(ids.index("btn-ldr") == ids.index("btn-13f") + 1 and ids.index("btn-eva") == ids.index("btn-val") + 1, "13F and Leaders are still neighbours, EVA still follows Value: nothing moved")
             page.mouse.move(700, 3)                 # the toolbar hides until the pointer reaches the top edge
             try:

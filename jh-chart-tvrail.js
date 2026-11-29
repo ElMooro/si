@@ -257,6 +257,7 @@
       spin: ["Spin-offs", "/spinoff-desk.html"],
       act: ["Activist 13D", "/activist-13d.html"],
       cot: ["COT extremes", "/cot-extremes.html"],
+      globalmkts: ["Global markets · stocks, bonds, sovereign CDS and CISS by country", "/global-markets.html"],
       vix: ["VIX curve", "/vix-curve.html"],
       dark: ["Dark pool / ATS", "/dark-pool.html"],
       earn: ["Earnings", "/earnings.html"],
