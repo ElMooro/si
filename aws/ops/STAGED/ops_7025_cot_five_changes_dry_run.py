@@ -242,10 +242,15 @@ def stage3(folder_path, out_path):
                     h.pop("jump", None)
         return row
     def positions(row):
-        """A row without its price block and what is counted from prices: the CFTC's side of it."""
+        """A row without its price block and what is counted from prices: the CFTC's side of it. A market given a
+        price here can have dollar figures for the first time (the S&P MidCap 400: its index times 100), so those are set aside for it."""
         row = json.loads(json.dumps(row))
         row.pop("px", None)
         row.pop("study", None)
+        if row.get("code") in NEW_PRICED:
+            row.pop("usd", None)
+            for g in (row.get("g") or {}).values():
+                g.pop("usd", None)
         return row
     live_rows = {m["code"]: m for m in live_desk["markets"]}
     others = [code for code in markets if code not in NEW_PRICED]
@@ -253,6 +258,8 @@ def stage3(folder_path, out_path):
     diffs = [(code, differences(positions(markets[code]), positions(live_rows.get(code) or {}), limit=3)) for code in markets if code not in same_pos]
     check(len(same_pos) == len(markets), "every market's positioning - groups, ranks, changes, dollars - equals the live document's: %d of %d%s" % (
         len(same_pos), len(markets), "" if not diffs else " | differ: %s" % diffs[:4]))
+    newly = [markets[c]["t"] for c in NEW_PRICED if markets[c].get("usd") and not (live_rows.get(c) or {}).get("usd")]
+    say("   dollar figures for the first time: %s" % (newly or "none"))
     steady = [code for code in others if markets[code].get("px") and (live_rows.get(code) or {}).get("px")
               and (markets[code]["px"]["last"], markets[code]["px"]["last_date"]) == (live_rows[code]["px"]["last"], live_rows[code]["px"]["last_date"])]
     moved = [code for code in others if markets[code].get("px") and code not in steady]
