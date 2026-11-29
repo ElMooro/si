@@ -91,8 +91,16 @@ def test_the_map_is_added_to_the_dollar_desk_and_only_there():
     handler = (SOURCE / 'lambda_function.py').read_text(encoding='utf-8')
     assert 'desk: "data/dollar-desk.json"' in script and 'ccy: "data/dollar-desk/"' in script and 'DESK_KEY = "data/dollar-desk.json"' in handler
     assert 'jh-reskin-skip' in script and 'JHDollarMap' in script
-    # his desk stays the view the page opens on
-    assert 'S.sel ? "map" : "indexes"' in script
+    # one page since 2026-11-29: the map is the first thing inside his desk's own scroll box, his cards under it
+    assert 'if (macroBody) macroBody.insertBefore(host, macroBody.firstChild); else content.appendChild(host);' in script
+    assert 'macroBody.style.' not in script and 'macroBody.innerHTML' not in script, 'his view is never restyled, hidden or written into'
+    assert '#macro-body.dw-has-map>:not(#dw-view){max-width:min(964px,calc(80vw - 36px))' in script, 'his cards keep their width'
+    # the page reads what the engine writes: the three blocks of 1.1.0 by name
+    dollar = (SOURCE / 'dw_dollar.py').read_text(encoding='utf-8')
+    for block in ('desk["fred"]', 'desk["baskets"]', 'desk["shortage"]'):
+        assert block in dollar, block
+    for field in ('doc.fred', 'doc.baskets', 'doc.shortage', '.swaps', '.holders', '.gauges'):
+        assert field in script, field
 
 
 def _catalog_of_the_page():
@@ -151,6 +159,8 @@ def test_the_fixture_is_a_real_run():
     import gzip
     fx = json.loads(gzip.decompress((ROOT / 'tests/fixtures/dollar-desk.json.gz').read_bytes()))
     desk = fx['desk']
-    assert desk['schema'] == 'dollar-desk.v1' and desk['version'] == '1.0.0' and len(desk['countries']) == 184 and desk['counts']['currencies'] >= 115
+    assert desk['schema'] == 'dollar-desk.v1' and desk['version'] == '1.1.0' and len(desk['countries']) == 184 and desk['counts']['currencies'] >= 115
+    assert desk['fred']['cards'] == 103 and not desk['fred']['missing'] and len(desk['shortage']['gauges']['measures']) == 15 and len(desk['shortage']['swaps']['banks']) >= 10
+    assert len(desk['shortage']['holders']['rows']) >= 20 and set(desk['baskets']) == {'dxy', 'broad', 'afe', 'eme', 'major', 'oitp', 'broad_goods', 'g10'}
     assert set(fx['currencies']) == {'JPY', 'USD'} and fx['currencies']['JPY']['schema'] == 'dollar-desk-currency.v1'
     assert '\x40' not in json.dumps(fx)

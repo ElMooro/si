@@ -4,7 +4,7 @@
   "timeout": 300,
   "handler": "lambda_function.lambda_handler",
   "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "The Dollar desk's engine: every currency against the dollar and against gold over seven windows, each rated pumping to dumping, for the world map on dollar-indexes.html. Reads the price bank only, asks no provider. Once a day.",
+  "description": "The Dollar desk's engine: every currency against the dollar and gold, pumping to dumping; every card of the desk with its own figures, index baskets and the dollar shortage, for the map on dollar-indexes.html. Reads the site's own warehouse. Once a day.",
   "env": {
     "S3_BUCKET": "justhodl-dashboard-live"
   },

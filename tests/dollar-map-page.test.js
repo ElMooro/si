@@ -27,14 +27,28 @@ test('the map is added to the Dollar desk and nothing of the desk is renamed, mo
   // the other desks built from the same markup are not given the map
   for (const other of ['securities-held-outright.html', 'ice-bofa-indices.html', 'macro-economic-data.html', 'inflows-outflows.html', 'universe-heatmap.html']) assert.ok(!read(other).includes('jh-dollar-map'), other);
   assert.match(GEN, /EXTRA = \{"dollar": \(/, 'the generator adds it for the dollar page only');
-  // the desk he built stays the view the page opens on; the map is the other tab and the choice is kept
-  assert.match(SCRIPT, /pick\(storedView, \["map", "indexes"\], S\.sel \? "map" : "indexes"\)/);
-  assert.match(SCRIPT, /if \(macroBody\) macroBody\.style\.display = view === "map" \? "none" : "";/, "his view is hidden only while the map is shown, never changed");
-  assert.ok(!/macro-body["']\)\.innerHTML|macroBody\.innerHTML|macroBody\.remove|macroBody\.className/.test(SCRIPT), "the map never writes into his view");
+  // 2026-11-29, later: "the Dollar icon should open on the map first with my indexes. map on top, index below it" - one page.
+  // The map is the first thing inside his desk's own scroll box, and is put back there whenever the desk rewrites the box.
+  assert.match(SCRIPT, /if \(macroBody\) macroBody\.insertBefore\(host, macroBody\.firstChild\); else content\.appendChild\(host\);/);
+  assert.match(SCRIPT, /new win\.MutationObserver\(function \(\) \{ if \(host\.parentNode !== macroBody \|\| macroBody\.firstChild !== host/);
+  assert.match(SCRIPT, /if \(show && lastTop\) macroBody\.scrollTop = lastTop;/, 'his place on the page is kept when the desk redraws');
+  // #macro-body stays the scroll box and the root his cards lazy-load against: the map never restyles, hides or writes into it
+  assert.ok(!/macroBody\.style\./.test(SCRIPT), 'his view is never restyled or hidden');
+  assert.ok(!/macro-body["']\)\.innerHTML|macroBody\.innerHTML|macroBody\.remove\b|macroBody\.className/.test(SCRIPT), 'the map never writes into his view');
+  assert.ok(!/#macro-body[^{}]*\{[^}]*(overflow|height|display|flex)/.test(J.CSS), 'the scroll box keeps its own overflow and height');
+  assert.ok(!/#dw-view\{[^}]*(overflow|flex:)/.test(J.CSS), 'the map does not scroll on its own: one page');
+  // his cards keep the width they had (80vw, at most 1000px, less the box's padding) while the map takes the whole page
+  assert.match(J.CSS, /#macro-body\.dw-has-map>:not\(#dw-view\)\{max-width:min\(964px,calc\(80vw - 36px\)\);margin-left:auto;margin-right:auto\}/);
+  assert.match(J.CSS, /@media \(max-width:820px\)\{#macro-body\.dw-has-map>:not\(#dw-view\)\{max-width:none\}/);
+  // searching his desk folds the map away so the results are where he looks; it can be hidden, and that is remembered
+  assert.match(SCRIPT, /var show = !hidden && !searching\(\);/);
+  assert.match(SCRIPT, /win\.localStorage\.setItem\(MAP_STORE, hidden \? "hidden" : "shown"\)/);
   assert.match(SCRIPT, /jh-reskin-skip/, "the site's recolouring leaves the data colours alone");
-  assert.match(SCRIPT, /data-dwview='indexes'[^>]*>\S+ Dollar indexes</);
-  assert.match(SCRIPT, /data-dwview='map'[^>]*>\S+ World map</);
+  assert.match(SCRIPT, /data-dwgo='indexes'[^>]*>\S+ Dollar indexes/);
+  assert.match(SCRIPT, /data-dwgo='map'[^>]*>\S+ World map</);
+  assert.deepEqual(J.LAYERS.map((l) => l[0]), ['usd', 'gold', 'idx', 'short'], 'what he had first, what he asked for after');
 });
+
 
 test('one document: every country points at a currency, every currency is measured twice', () => {
   assert.equal(DESK.schema, 'dollar-desk.v1');
@@ -178,4 +192,173 @@ test('a phone: a wide table scrolls inside its own box and a grid column may shr
   assert.match(J.CSS, /\.dm-boards\{display:grid;grid-template-columns:repeat\(3,minmax\(0,1fr\)\)/);
   assert.match(J.CSS, /@media \(max-width:820px\)\{[^@]*\.dm-boards,\.dm-cols\{grid-template-columns:minmax\(0,1fr\)\}/);
   assert.equal((SCRIPT.match(/<table class='dm-t/g) || []).length, (SCRIPT.match(/<div class='dm-x'><table class='dm-t/g) || []).length, 'every table is drawn inside its scroll box');
+});
+
+/* ---------------------------------------------------------------------------------------------------------------------------------
+   Khalid 2026-11-29, later: "map should show dollar shortage and also all the different dollar index and data in fred should show
+   up on the map". */
+const FRED = DESK.fred, GAUGES = DESK.shortage.gauges, SWAPS = DESK.shortage.swaps, HOLDERS = DESK.shortage.holders;
+const CATALOG_SOURCE = read('chart-pro.html');
+
+test('every card of his desk is on the map: 103 series in 9 families, with his titles', () => {
+  assert.equal(DESK.version, '1.1.0');
+  assert.equal(FRED.cards, 103);
+  assert.equal(FRED.families.length, 9);
+  const ids = FRED.families.flatMap((f) => f.ids);
+  assert.equal(new Set(ids).size, 103);
+  assert.deepEqual(FRED.missing, []);
+  for (const id of ids) {
+    const s = FRED.series[id];
+    assert.ok(CATALOG_SOURCE.includes('"' + id + '","' + s.title + '"'), id + ' carries the title of its card');
+    assert.ok(num(s.last) && /^\d{4}-\d\d-\d\d$/.test(s.date) && s.spark.length >= 2, id);
+    for (const h of ['D', 'W', 'M', 'Q', 'Y']) assert.ok(s.chg[h] === null || num(s.chg[h]), id + ' ' + h);
+  }
+  // a family the desk calls ended has stopped printing
+  for (const f of FRED.families.filter((x) => x.ended)) for (const id of f.ids) assert.equal(FRED.series[id].ended, true, id);
+  // the table under the map: the desk's order, or both ways on any column, a series without the figure last both ways
+  const fam = FRED.families[4];                                      // annual: no week, month or quarter
+  assert.deepEqual(J.fredRows(FRED, fam, null).map((r) => r.id), fam.ids);
+  for (const f of FRED.families) {
+    for (const key of ['title', 'last', 'date', 'W', 'M', 'Q', 'Y']) {
+      const down = J.fredRows(FRED, f, { key, dir: 'desc' }), up = J.fredRows(FRED, f, { key, dir: 'asc' });
+      assert.equal(down.length, f.ids.length);
+      const get = (r) => (key === 'title' ? r.s.title : key === 'last' ? r.s.last : key === 'date' ? r.s.date : r.s.chg[key]);
+      const have = down.filter((r) => get(r) != null);
+      for (let i = 1; i < have.length; i++) assert.ok(get(have[i - 1]) >= get(have[i]), f.name + ' ' + key);
+      assert.deepEqual(up.filter((r) => get(r) != null).map(get), have.map(get).reverse());
+      assert.ok(down.slice(have.length).every((r) => get(r) == null) && up.slice(have.length).every((r) => get(r) == null), 'no figure goes last both ways');
+    }
+  }
+  assert.ok(J.MAIN_IDX.every((x) => FRED.series[x[0]] && FRED.series[x[0]].basket));
+});
+
+test('the dollar indexes on the map: a basket is the countries of its currencies, coloured by the move or by the weight', () => {
+  const dxy = J.basketFor(DESK, 'calc:dxy');
+  assert.deepEqual(dxy.members.map((m) => [m.ccy, m.w]), [['EUR', 57.6], ['JPY', 13.6], ['GBP', 11.9], ['CAD', 9.1], ['SEK', 4.2], ['CHF', 3.6]]);
+  const st = S({ layer: 'idx', idx: 'calc:dxy' });
+  const members = DESK.countries.filter((c) => !J.valueOf(c, J.rowOf(c, BY), st, DESK).off);
+  assert.equal(members.length, 26, 'the 21 members of the euro area and the five others');
+  assert.ok(!members.some((c) => ['MNE', 'XKX', 'USA'].includes(c.iso3)), 'not everyone who uses the euro, and not the dollar itself');
+  const jp = J.valueOf(CBY.JPN, BY.JPY, st, DESK);
+  assert.equal(jp.v, BY.JPY.usd.chg['1M']);
+  assert.equal(jp.w, 13.6);
+  assert.match(jp.note, /13\.6% of DXY/);
+  assert.equal(J.valueOf(CBY.BRA, BY.BRL, st, DESK).off, true);
+  // what each member did to the index: its weight times its move, the other way
+  const c = J.contrib(dxy, BY, '1M');
+  assert.ok(Math.abs(c.total - dxy.members.reduce((a, m) => a - m.w / 100 * BY[m.ccy].usd.chg['1M'], 0)) < 1e-9);
+  assert.ok(Math.sign(c.total) === Math.sign(DESK.dollar.dxy.chg['1M']), 'the members weighted move the way the rebuilt index did');
+  // the Fed's 26 weights add to 100; the advanced seven and the emerging nineteen are the same list split in two
+  const sum = (k) => DESK.baskets[k].members.reduce((a, m) => a + m.w, 0);
+  assert.ok(Math.abs(sum('broad') - 100) < 0.002 && Math.abs(sum('afe') - 100) < 0.01 && Math.abs(sum('eme') - 100) < 0.01);
+  assert.equal(DESK.baskets.afe.members.length + DESK.baskets.eme.members.length, DESK.baskets.broad.members.length);
+  assert.equal(J.basketFor(DESK, 'RTWEXBGS'), DESK.baskets.broad, 'the real monthly index has the daily one\'s basket');
+  // an ended index has no move today: its members are coloured by weight, or all alike where the weights are not carried
+  const g10 = S({ layer: 'idx', idx: 'TWEXMTHY' });
+  assert.equal(J.byWeight(DESK, g10), true);
+  const de = J.valueOf(CBY.DEU, BY.EUR, g10, DESK);
+  assert.equal(de.kind, 'seq');
+  assert.equal(de.text, '20.8%');
+  assert.equal(J.valueOf(CBY.ESP, BY.EUR, g10, DESK).off, true, 'Spain was not one of the ten');
+  assert.equal(J.valueOf(CBY.JPN, BY.JPY, S({ layer: 'idx', idx: 'DTWEXM' }), DESK).text, '');
+  assert.match(J.layerTitle(g10, DESK), /what it was made of/);
+  // one currency's rate is a basket of one; a BIS series has none and says so
+  assert.deepEqual(J.basketFor(DESK, 'DEXJPUS').members.map((m) => m.iso), [['JPN']]);
+  assert.equal(J.basketFor(DESK, 'RBUSBIS'), null);
+  assert.match(J.NO_BASKET[FRED.series.RBUSBIS.no_basket], /BIS weighs 64 economies/);
+  assert.match(J.layerTitle(S({ layer: 'idx', idx: 'RBUSBIS' }), DESK), /no basket of currencies to draw/);
+  assert.equal(FRED.series.RTWVDCA684NMFRBDAL.no_basket, 'state');
+});
+
+test('dollar shortage on the map: swap lines by central bank, Treasuries by country', () => {
+  const now = S({ layer: 'short', short: 'swaps' }), peak = S({ layer: 'short', short: 'peak' }), held = S({ layer: 'short', short: 'holders' });
+  const ecb = SWAPS.banks.find((b) => b.ccy === 'EUR'), boj = SWAPS.banks.find((b) => b.ccy === 'JPY');
+  assert.equal(SWAPS.banks.length, 11);
+  assert.ok(Math.abs(SWAPS.now - SWAPS.banks.reduce((a, b) => a + b.now, 0)) < 1);
+  assert.equal(SWAPS.drawing, SWAPS.banks.filter((b) => b.now > 0).length);
+  const de = J.valueOf(CBY.DEU, BY.EUR, now, DESK), fr = J.valueOf(CBY.FRA, BY.EUR, now, DESK);
+  assert.equal(de.v, ecb.now);
+  assert.equal(de.kind, 'seq');
+  assert.equal(de.one, 'DEU');
+  assert.equal(fr.one, 'DEU', 'the euro area\'s figure is written once, not on every member');
+  assert.equal(J.valueOf(CBY.MNE, BY.EUR, now, DESK).off, true, 'Montenegro uses the euro and has no line');
+  const jp = J.valueOf(CBY.JPN, BY.JPY, now, DESK);
+  assert.equal(boj.now, 0);
+  assert.equal(jp.kind, 'line');
+  assert.match(jp.note, /a standing swap line, nothing drawn now/);
+  assert.equal(J.valueOf(CBY.JPN, BY.JPY, peak, DESK).v, boj.peak.usd);
+  assert.equal(J.valueOf(CBY.BRA, BY.BRL, now, DESK).off, true);
+  assert.ok(J.usdTone(1e6) < J.usdTone(1e8) && J.usdTone(1e8) < J.usdTone(1e10) && J.usdTone(1e11) === 1 && J.usdTone(0) === 0);
+  assert.deepEqual([117e6, 1e6, 225.839e9, 5.4e9, 60000].map(J.fmtUsd), ['$117 m', '$1.0 m', '$226 bn', '$5.4 bn', '$60 k']);
+  assert.equal(J.legendStops(now, DESK).length, 5);
+  // Treasuries: the change over twelve months, in Treasury's own names
+  const hj = HOLDERS.rows.find((r) => r.iso3 === 'JPN');
+  const vj = J.valueOf(CBY.JPN, BY.JPY, held, DESK);
+  assert.equal(vj.v, hj.pct_12m);
+  assert.equal(vj.kind, 'div');
+  assert.ok(Math.abs(vj.t - Math.max(-1, Math.min(1, hj.pct_12m / 20))) < 1e-12);
+  assert.equal(J.valueOf(CBY.AFG, BY.AFN, held, DESK).off, true);
+  assert.equal(HOLDERS.rows.length, 24);
+  assert.deepEqual(HOLDERS.rows.filter((r) => !CBY[r.iso3]).map((r) => r.name).sort(), ['Bermuda', 'Cayman Islands'], 'the two island centres are listed, not drawn');
+  for (const r of HOLDERS.rows) assert.ok(Math.abs(r.pct_12m - r.chg_12m / (r.bn - r.chg_12m) * 100) < 0.01, r.name);
+  assert.match(J.layerTitle(held, DESK), /Treasuries held by country/);
+});
+
+test('the dollar-shortage measures: his three ECB measures lead under the ECB\'s own titles, then the Federal Reserve\'s', () => {
+  const groups = J.gaugeGroups(GAUGES);
+  assert.deepEqual(groups[0].ids, ['AUX_EURUSD', 'AUX_FX_EA', 'AUX_FX_NONEA']);
+  assert.deepEqual(groups[0].ids.map((id) => J.gaugeName(GAUGES, id)), ['EUR/USD reference rate', 'Claims on euro-area residents in foreign currency', 'Claims on non-euro-area residents in foreign currency']);
+  const all = groups.flatMap((g) => g.ids);
+  assert.equal(all.length, 15);
+  assert.equal(new Set(all).size, 15);
+  assert.deepEqual(all.slice().sort(), Object.keys(GAUGES.measures).sort());
+  assert.equal(J.gaugeName(GAUGES, 'FED_SWAPS'), GAUGES.measures.FED_SWAPS.short);
+  // the eight cards of his desk's own dollar-shortage family read the same document: the same figure on the same day
+  for (const id of FRED.families[1].ids) {
+    const m = GAUGES.measures[id.split('/')[1]], s = FRED.series[id];
+    assert.equal(s.date, m.date, id);
+    assert.ok(Math.abs(s.last - m.value) <= 1e-6 * Math.max(1, Math.abs(m.value)), id);
+  }
+  // a lending line is placed by its share of its record, never by its rank among its own idle weeks
+  const sw = J.gaugePlace(GAUGES.measures.FED_SWAPS);
+  assert.match(sw.text, /^under 0\.1% of its record, \$583\.1 bn on Dec 17, 2008$/);
+  assert.equal(sw.hot, false);
+  assert.deepEqual(J.gaugePlace({ part: 'backstop', value: 120, high: [583.135, '2008-12-17'], unit: 'usd_bn', status: 'current' }).hot, true);
+  assert.match(J.gaugePlace(GAUGES.measures.USD_TED).text, /^ended Jan 21, 2022$/);
+  assert.deepEqual(J.gaugePlace({ worse: 'lower', pctile: 6.9, start: '2007-10-03', status: 'current' }), { text: 'lower than 93% of its readings since 2007', hot: true });
+  assert.deepEqual(J.gaugePlace({ worse: null, pctile: 96.8, start: '1999-01-01', status: 'current' }), { text: 'higher than 97% of its readings since 1999', hot: false });
+  assert.deepEqual([J.gfmt('usd_bn', 0.145), J.gfmt('eur_bn', 522.139), J.gfmt('bp', 5), J.gfmt('idx', 123.5978), J.gfmt('usd', 1.0957), J.gfmt('usd_bn', -29.306, true), J.gfmt('idx', 2.4818, true)],
+    ['$0.145 bn', '€522.1 bn', '5 bp', '123.60', '1.0957', '−$29.3 bn', '+2.48']);
+});
+
+test('a country\'s sheet says what the dollar side knows about it', () => {
+  const jp = J.dollarFacts(DESK, CBY.JPN);
+  assert.deepEqual(jp.map((f) => f.small.split(' · ')[0]), ['In the dollar indexes', 'Fed swap line', 'Treasuries held', 'FRED']);
+  assert.match(jp[0].big + ' ' + jp[0].em, /DXY 13\.6% Fed broad 5\.2% · Fed advanced 10\.5%/);
+  assert.equal(jp[3].card, 'DEXJPUS');
+  assert.equal(J.dollarFacts(DESK, CBY.DEU).find((f) => f.card).card, 'DEXUSEU');
+  assert.deepEqual(J.dollarFacts(DESK, CBY.AFG), []);
+  assert.deepEqual(J.dollarFacts(DESK, CBY.MEX).map((f) => f.small.split(' · ')[0]), ['In the dollar indexes', 'Fed swap line', 'Treasuries held']);
+});
+
+test('a document from before the indexes and the shortage were added still draws the two layers it has', () => {
+  const OLD = Object.assign({}, DESK);
+  delete OLD.fred; delete OLD.baskets; delete OLD.shortage;
+  assert.equal(J.basketFor(OLD, 'calc:dxy'), null);
+  assert.equal(J.valueOf(CBY.JPN, BY.JPY, S({ layer: 'idx', idx: 'calc:dxy' }), OLD).off, true);
+  assert.equal(J.valueOf(CBY.JPN, BY.JPY, S({ layer: 'short', short: 'swaps' }), OLD).off, true);
+  assert.deepEqual(J.gaugeGroups(undefined), []);
+  assert.deepEqual(J.dollarFacts(OLD, CBY.JPN), []);
+  assert.equal(J.valueOf(CBY.JPN, BY.JPY, S(), OLD).v, BY.JPY.usd.chg['1M']);
+  assert.ok(!/dollar series of your desk|dollar-shortage measures/.test(J.statusLine(OLD)));
+  assert.match(J.statusLine(DESK), /<b>103<\/b> dollar series of your desk/);
+  assert.match(SCRIPT, /function has\(layer\) \{ return layer === "idx" \? !!\(doc && doc\.fred && doc\.baskets\) : layer === "short" \? !!\(sh\(\)\.swaps \|\| sh\(\)\.holders\) : true; \}/);
+  assert.match(SCRIPT, /id='dm-short-wait'/);
+  assert.match(SCRIPT, /id='dm-fred-wait'/);
+});
+
+test('a phone: the bar above the map is one row, the measures two to a row', () => {
+  assert.match(J.CSS, /@media \(max-width:820px\)\{[^@]*#dw-tabs\{flex-wrap:nowrap;overflow-x:auto/);
+  assert.match(J.CSS, /@media \(max-width:820px\)\{[^@]*\.dm-gauges\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}/);
+  assert.match(J.CSS, /@media \(max-width:820px\)\{[^@]*#dw-tabs \.dw-chips\{display:none\}/);
 });

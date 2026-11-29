@@ -242,7 +242,7 @@ body.jh-ws-page .new-wl-modal { position: fixed; }
 
     # 2026-11-29: the Dollar desk has a second view, the world map of every currency against the dollar and against gold
     # (jh-dollar-map.js, engine justhodl-dollar-desk). The script adds its own tab bar and view; the desk's markup is untouched.
-    EXTRA = {"dollar": ('<script src="/jh-dollar-map.js?v=20261129b"></script>\n',
+    EXTRA = {"dollar": ('<script src="/jh-dollar-map.js?v=20261129c"></script>\n',
                         "\n    try { if (window.JHDollarMap) JHDollarMap.mount(window); } catch (e) {}")}
 
     def page(which, title, crumb, markup, open_class):

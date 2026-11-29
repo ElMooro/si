@@ -154,6 +154,19 @@ def hydrate(page, limit=900):
     page.wait_for_timeout(1500)
 
 
+def to_his_desk(page, desk):
+    """Since 2026-11-29 the Dollar desk opens on its world map with his cards under it on the same page: go down to the cards.
+    (The cards load as they are reached, as on every desk; the map's own proof is ops 7042.)"""
+    if desk != "dollar":
+        return
+    try:
+        page.wait_for_function("() => !!window.JHDollarMapView", timeout=15000)
+        page.evaluate("() => window.JHDollarMapView.setView('indexes', false)")
+        page.wait_for_timeout(600)
+    except Exception:                           # noqa: BLE001 - without the map the desk is at the top anyway
+        pass
+
+
 def main():
     with report("ops_6835_fred_desks_live_proof") as r:
         now = datetime.now(timezone.utc)
@@ -192,6 +205,7 @@ def main():
                 t0 = time.time()
                 page.goto("%s/%s?nocache=%d" % (BASE, fname, stamp), wait_until="load")
                 page.wait_for_selector("#macro-body .macro-item", timeout=40000)
+                to_his_desk(page, desk)
                 page.wait_for_function("() => document.querySelectorAll('#macro-body .macro-item[data-metric-state=ready]').length >= 3", timeout=90000)
                 if desk == "dollar":
                     page.wait_for_function("() => { const c = document.querySelector('#macro-body .macro-item[data-symbol=\"calc:dxy\"]'); return c && c.dataset.metricState === 'ready' && c.querySelector('.macro-hist-line') }", timeout=90000)
@@ -301,6 +315,7 @@ def main():
                 ctx, page, errors = fresh(390)
                 page.goto("%s/%s?nocache=%d" % (BASE, fname, stamp), wait_until="load")
                 page.wait_for_selector("#macro-body .macro-item", timeout=40000)
+                to_his_desk(page, desk)
                 page.wait_for_function("() => document.querySelectorAll('#macro-body .macro-item[data-metric-state=ready] .macro-hist-line').length >= 2", timeout=90000)
                 page.wait_for_timeout(1200)
                 ph = page.evaluate("() => ({ ox: document.documentElement.scrollWidth - document.documentElement.clientWidth, cards: document.querySelectorAll('#macro-body .macro-item').length, ready: document.querySelectorAll('#macro-body .macro-item[data-metric-state=ready]').length, wide: [...document.querySelectorAll('#macro-body .macro-item')].filter(c => c.getBoundingClientRect().width > innerWidth).length })")
@@ -341,6 +356,7 @@ def main():
                         ck(False, "%s did not open /%s in the chart's overlay" % (btn, fname))
                         continue
                     frame.wait_for_selector("#macro-body .macro-item", timeout=40000)
+                    to_his_desk(frame, desk)
                     frame.wait_for_function("() => document.querySelectorAll('#macro-body .macro-item[data-metric-state=ready] .macro-hist-line').length >= 3", timeout=90000)
                     page.wait_for_timeout(1200)
                     ov = frame.evaluate("() => ({ title: document.getElementById('macro-modal-title').textContent, cards: document.querySelectorAll('#macro-body .macro-item').length, ready: document.querySelectorAll('#macro-body .macro-item[data-metric-state=ready]').length, strips: document.querySelectorAll('#macro-body .macro-hist-line').length, first: document.querySelector('#macro-body .macro-item').innerText.replace(/\\s+/g, ' ').slice(0, 150) })")

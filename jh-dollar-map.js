@@ -13,6 +13,11 @@
  * Khalid 2026-11-29: "i like your global map visual add the same to track how is every country worldwide doing against the
  * dollar and gold which one is pumping, which are dumping, which are holding steady, same for gold. this is should be under
  * my dollar dxy icon and engine".
+ * Khalid, 2026-11-29, later: "the Dollar icon should open on the map first with my indexes. map on top, index below it. also map
+ * should show dollar shortage and also all the different dollar index and data in fred should show up on the map".
+ * So: one page. The map is the first thing inside the desk's own scroll box (#macro-body stays the scroll box and the root that
+ * lazy-loads his cards' strips); his cards follow it, untouched. Layers: against the dollar, against gold, the dollar indexes
+ * (what each is made of), the dollar shortage (swap lines by central bank, Treasuries by country).
  */
 (function (root, factory) {
   var api = factory();
@@ -27,8 +32,8 @@
   var INK = { txt: "#e8e2d4", mute: "#b5ad99", dim: "#8a836f", line: "#2B2820", sea: "#0C0B09", edge: "#0C0B09", usd: "#F0B429", gold: "#d9a441", quote: "#b5ad99" };
   var WINDOWS = ["1D", "1W", "1M", "3M", "6M", "YTD", "1Y"];
   var WINDOW_NAME = { "1D": "last session", "1W": "one week", "1M": "one month", "3M": "three months", "6M": "six months", "YTD": "this year", "1Y": "one year" };
-  var LAYERS = [["usd", "Against the dollar"], ["gold", "Against gold"]];
-  var LAYER_WORD = { usd: "against the dollar", gold: "against gold" };
+  var LAYERS = [["usd", "Against the dollar"], ["gold", "Against gold"], ["idx", "Dollar indexes"], ["short", "Dollar shortage"]];
+  var LAYER_WORD = { usd: "against the dollar", gold: "against gold", idx: "against the dollar", short: "against the dollar" };
   var SPAN = {                                              // the move at which a colour is full, by window
     usd: { "1D": 1, "1W": 2, "1M": 4, "3M": 8, "6M": 12, "YTD": 16, "1Y": 16 },
     gold: { "1D": 3, "1W": 6, "1M": 12, "3M": 24, "6M": 30, "YTD": 36, "1Y": 36 }
@@ -41,7 +46,9 @@
                 mea: ["Middle East and Africa", [427, 119, 219, 235]] };
   var HOW = { own: "", euro: "a member of the euro area", union: "a member of a currency union", uses: "uses it as its own currency", par: "fixed at par to it", none: "" };
   var KEYS = { desk: "data/dollar-desk.json", ccy: "data/dollar-desk/", world: "assets/cds-world.json" };
-  var STORE = "jh.dollar-map.v1", VIEW_STORE = "jh.dollar-desk.view";
+  var STORE = "jh.dollar-map.v1", MAP_STORE = "jh.dollar-desk.map", AMBER = "#F0B429", LINE_TONE = "#4a422f";
+  var MAIN_IDX = [["calc:dxy", "DXY"], ["DTWEXBGS", "Fed broad"], ["DTWEXAFEGS", "Fed advanced"], ["DTWEXEMEGS", "Fed emerging"]];
+  var SHORT_MODES = [["swaps", "Fed swap lines, drawn now"], ["peak", "Largest draw since 2010"], ["holders", "Treasuries held, 12 months"]];
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function isNum(v) { return typeof v === "number" && isFinite(v); }
@@ -76,8 +83,63 @@
   function rowOf(c, by) { return c && by && by[c.ccy] && !c.why_blank ? by[c.ccy] : null; }
   /* gold priced in a currency moves the other way to the currency priced in gold */
   function goldIn(chg) { return isNum(chg) ? (1 / (1 + chg / 100) - 1) * 100 : null; }
-  function valueOf(c, row, S) {
-    var m = row && row[S.layer];
+  function mlayer(S) { return S.layer === "gold" ? "gold" : "usd"; }
+  /* the basket a series of the desk stands for: an index's currencies, or the one currency of a single rate */
+  function basketFor(doc, sid) {
+    var s = doc && doc.fred && doc.fred.series && doc.fred.series[sid];
+    if (!s) return null;
+    if (s.basket && doc.baskets && doc.baskets[s.basket]) return doc.baskets[s.basket];
+    if (s.ccy) {
+      var iso = [];
+      (doc.countries || []).forEach(function (c) { if (c.ccy === s.ccy && (c.how === "own" || c.how === "euro")) iso.push(c.iso3); });
+      return { name: s.ccy, single: true, long: "One currency against the dollar: " + s.ccy, members: [{ ccy: s.ccy, iso: iso }] };
+    }
+    return null;
+  }
+  function memberMap(basket) { var m = {}; ((basket && basket.members) || []).forEach(function (x) { (x.iso || []).forEach(function (i) { m[i] = x; }); }); return m; }
+  /* an index its publisher ended has no move today: its members are coloured by their weight */
+  function byWeight(doc, S) { var s = doc && doc.fred && doc.fred.series && doc.fred.series[S.idx], b = basketFor(doc, S.idx); return !!((s && s.ended) || (b && b.ended)); }
+  function bankOf(doc, iso) { var b = (((doc || {}).shortage || {}).swaps || {}).banks || [], i; for (i = 0; i < b.length; i++) if ((b[i].iso || []).indexOf(iso) >= 0) return b[i]; return null; }
+  function holderOf(doc, iso) { var r = (((doc || {}).shortage || {}).holders || {}).rows || [], i; for (i = 0; i < r.length; i++) if (r[i].iso3 === iso) return r[i]; return null; }
+  /* a million dollars is faint, a hundred billion is full: each step of the scale is ten times the one before */
+  function usdTone(v) { return v > 0 ? clamp(Math.log(v / 1e6) / Math.log(1e5), 0.1, 1) : 0; }
+  function fmtUsd(v) {
+    if (!isNum(v)) return "–";
+    var a = Math.abs(v), s = v < 0 ? "−" : "";
+    if (a >= 1e9) return s + "$" + (a / 1e9).toFixed(a >= 1e11 ? 0 : 1) + " bn";
+    if (a >= 1e6) return s + "$" + (a / 1e6).toFixed(a >= 1e8 ? 0 : 1) + " m";
+    return s + "$" + group(a / 1e3, 0) + " k";
+  }
+  function fmtW(w) { return isNum(w) ? w.toFixed(w >= 1 ? 1 : 2) + "%" : ""; }
+  function idxValue(c, row, S, doc) {
+    var bk = basketFor(doc, S.idx), mem = c && bk ? memberMap(bk)[c.iso3] : null;
+    if (!bk) return { t: null, off: true, text: "", note: "this series has no basket of currencies to draw" };
+    if (!mem) return { t: null, off: true, text: "", note: "not in " + bk.name };
+    var share = isNum(mem.w) ? fmtW(mem.w) + " of " + bk.name : "in " + bk.name;
+    if (byWeight(doc, S)) return isNum(mem.w) ? { t: clamp(Math.sqrt(mem.w / 25), 0.12, 1), kind: "seq", w: mem.w, member: true, text: fmtW(mem.w), note: share } : { t: 0.5, kind: "seq", member: true, text: "", note: share };
+    var m = row && row.usd, v = m && (m.chg || {})[S.win];
+    if (!isNum(v)) return { t: null, member: true, w: mem.w, text: "", note: share + ", no close " + WINDOW_NAME[S.win] + " back" };
+    return { t: clamp(v / SPAN.usd[S.win], -1, 1), kind: "div", v: v, w: mem.w, member: true, text: fmtPct(v, Math.abs(v) < 10 ? 1 : 0), note: share + " · against the dollar, " + WINDOW_NAME[S.win] };
+  }
+  function shortValue(c, S, doc) {
+    if (!c) return { t: null, off: true, text: "", note: "" };
+    if (S.short === "holders") {
+      var h = holderOf(doc, c.iso3);
+      if (!h || !isNum(h.pct_12m)) return { t: null, off: true, text: "", note: "not one of the holders Treasury lists by name" };
+      return { t: clamp(h.pct_12m / 20, -1, 1), kind: "div", v: h.pct_12m, text: fmtPct(h.pct_12m, 0), note: "Treasuries held, change over twelve months" };
+    }
+    var b = bankOf(doc, c.iso3);
+    if (!b) return { t: null, off: true, text: "", note: "no operation on the Federal Reserve's swap lines since 2010" };
+    var v = S.short === "peak" ? (b.peak || {}).usd : b.now;
+    if (!(v > 0)) return { t: 0, kind: "line", text: "", note: (b.standing ? "a standing swap line" : "a swap line opened in a crisis, since lapsed") + ", nothing drawn now" };
+    /* one figure for one central bank: the euro area's is written once, on Germany, not on every member */
+    return { t: usdTone(v), kind: "seq", v: v, text: fmtUsd(v), one: (b.iso || []).indexOf("DEU") >= 0 ? "DEU" : (b.iso || [])[0], bank: b.short,
+      note: (b.short ? b.short + ": " : "") + (S.short === "peak" ? "the largest book since 2010, on " + day(b.peak.date) : "drawn on the Federal Reserve's swap line now") };
+  }
+  function valueOf(c, row, S, doc) {
+    if (S.layer === "idx") return idxValue(c, row, S, doc);
+    if (S.layer === "short") return shortValue(c, S, doc);
+    var L = mlayer(S), m = row && row[L];
     if (!m) return { t: null, text: "", note: c && c.why_blank ? c.why_blank : "nothing held" };
     if (S.smode === "state") {
       if (!m.state) return { t: null, text: "", note: m.why || "not rated" };
@@ -85,29 +147,45 @@
     }
     var v = (m.chg || {})[S.win];
     if (!isNum(v)) return { t: null, text: "", note: "no close " + WINDOW_NAME[S.win] + " back" };
-    return { t: clamp(v / SPAN[S.layer][S.win], -1, 1), kind: "div", v: v, text: fmtPct(v, Math.abs(v) < 10 ? 1 : 0), note: LAYER_WORD[S.layer] + ", " + WINDOW_NAME[S.win] };
+    return { t: clamp(v / SPAN[L][S.win], -1, 1), kind: "div", v: v, text: fmtPct(v, Math.abs(v) < 10 ? 1 : 0), note: LAYER_WORD[L] + ", " + WINDOW_NAME[S.win] };
   }
   function fill(val, palette) {
     var p = PALETTES[palette] || PALETTES.rg;
     if (!val || val.t == null) return p.none;
+    if (val.kind === "seq") return mix(p.none, AMBER, 0.2 + 0.8 * clamp(val.t, 0, 1));
+    if (val.kind === "line") return LINE_TONE;
     if (val.kind === "state" && val.state === "STEADY") return p.steady;
     if (val.t === 0) return p.mid;
     return val.t > 0 ? mix(p.mid, p.pos, Math.pow(val.t, 0.8)) : mix(p.mid, p.neg, Math.pow(-val.t, 0.8));
   }
-  function layerTitle(S) {
+  function layerTitle(S, doc) {
+    if (S.layer === "idx") {
+      var s = doc && doc.fred && doc.fred.series && doc.fred.series[S.idx], b = basketFor(doc, S.idx), nm = s ? s.title : "A dollar index";
+      if (!b) return nm + ": no basket of currencies to draw";
+      return nm + (byWeight(doc, S) ? ": what it was made of" : ": its currencies against the dollar, " + WINDOW_NAME[S.win]);
+    }
+    if (S.layer === "short") {
+      return S.short === "holders" ? "Dollar shortage: Treasuries held by country, change over twelve months" :
+        S.short === "peak" ? "Dollar shortage: the largest book each central bank has had on the Federal Reserve's swap lines since 2010" : "Dollar shortage: dollars drawn on the Federal Reserve's swap lines now";
+    }
     var who = S.layer === "gold" ? "Every currency against gold" : "Every currency against the dollar";
     return S.smode === "state" ? who + ": pumping, holding steady, dumping" : who + ", " + WINDOW_NAME[S.win];
   }
-  function legendStops(S) {
-    if (S.smode === "state") return STATES.map(function (s) { return { t: STATE_TONE[s], kind: "state", state: s, label: PLAIN[s] }; });
-    var span = SPAN[S.layer][S.win], out = [], k;
+  function legendStops(S, doc) {
+    if (S.layer === "short") {
+      if (S.short === "holders") return [-20, -10, 0, 10, 20].map(function (v) { return { t: v / 20, kind: "div", label: (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%" + (Math.abs(v) === 20 ? (v < 0 ? " or less" : " or more") : "") }; });
+      return [[1e6, "$1 m"], [1e8, "$100 m"], [1e10, "$10 bn"], [1e11, "$100 bn or more"]].map(function (x) { return { t: usdTone(x[0]), kind: "seq", label: x[1] }; })
+        .concat([{ t: 0, kind: "line", label: S.short === "peak" ? "a line, never drawn since 2010" : "has a line, nothing drawn now" }]);
+    }
+    if (S.layer === "idx" && byWeight(doc, S)) return [[1, "1%"], [5, "5%"], [15, "15%"], [25, "25% or more"]].map(function (x) { return { t: clamp(Math.sqrt(x[0] / 25), 0.12, 1), kind: "seq", label: x[1] + " of the index" }; });
+    if (S.smode === "state" && S.layer !== "idx") return STATES.map(function (s) { return { t: STATE_TONE[s], kind: "state", state: s, label: PLAIN[s] }; });
+    var span = SPAN[mlayer(S)][S.win], out = [], k;
     for (k = -2; k <= 2; k++) {
       var v = span * k / 2;
       out.push({ t: k / 2, kind: "div", label: (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v) + "%" + (Math.abs(k) === 2 ? (k < 0 ? " or less" : " or more") : "") });
     }
     return out;
   }
-
   /* ------------------------------------------------------------------------------------------------------- the table */
   function stateRank(m) { return m && m.state ? STATES.length - STATES.indexOf(m.state) : null; }
   /* one line per country (each carrying its currency's row as .row) or one line per currency */
@@ -116,7 +194,7 @@
     return (doc.countries || []).map(function (c) { return { name: c.name, code: c.ccy, row: rowOf(c, by), c: c, n: 1, region: c.region, key: c.iso3 }; });
   }
   function columns(S) {
-    var L = S.layer, O = L === "usd" ? "gold" : "usd";
+    var L = mlayer(S), O = L === "usd" ? "gold" : "usd";
     var mv = function (layer, w) { return function (x) { var m = x.row && x.row[layer]; return m && isNum((m.chg || {})[w]) ? m.chg[w] : null; }; };
     var cols = [
       { k: "name", t: S.unit === "ccy" ? "Currency" : "Country", text: true, get: function (x) { return x.name; } },
@@ -156,9 +234,10 @@
     return { n: n, ok: ok, worst: worst, who: who };
   }
   function statusLine(doc) {
-    var c = doc.counts || {}, g = (doc.gold || {}).spot || {};
+    var c = doc.counts || {}, g = (doc.gold || {}).spot || {}, f = doc.fred, sh = (doc.shortage || {}).gauges;
     return "<b>" + (c.currencies || 0) + " currencies</b> for <b>" + (c.countries_with_a_quote || 0) + "</b> of " + (c.countries || 0) + " countries · closes of " + esc(day((doc.as_of || {}).currencies)) +
-      " · gold $" + (isNum(g.last) ? group(g.last, 0) : "–") + " an ounce · run " + esc(String(doc.generated_at || "").replace("T", " ").slice(0, 16)) + " UTC";
+      " · gold $" + (isNum(g.last) ? group(g.last, 0) : "–") + " an ounce" + (f ? " · <b>" + f.cards + "</b> dollar series of your desk" : "") + (sh ? " · dollar-shortage measures of " + esc(day(sh.generated_at)) : "") +
+      " · run " + esc(String(doc.generated_at || "").replace("T", " ").slice(0, 16)) + " UTC";
   }
   /* the three boards he asked for: pumping, holding steady, dumping */
   function boards(doc, by, layer) {
@@ -167,14 +246,96 @@
     return { pumping: take("pumping"), steady: take("steady"), dumping: take("dumping"), rising: take("rising"), falling: take("falling"), mixed: take("mixed") };
   }
 
+  /* ------------------------------------------------------------------------- the indexes and the shortage, as lists */
+  var CARD_WIN = { "1W": "W", "1M": "M", "3M": "Q", "1Y": "Y" };
+  var HNAME = { D: "a day", W: "a week", M: "a month", Q: "a quarter", Y: "a year" };
+  var NO_BASKET = {
+    BIS: "The BIS weighs 64 economies in its broad index and 27 in its narrow one by its own trade weights; they are not carried here, so no basket is drawn. The reading is the card's.",
+    OECD: "The OECD weighs its own set of trading partners; they are not carried here, so no basket is drawn. The reading is the card's.",
+    state: "One series for each of the fifty states, weighted by that state's exports: a map of the states, not of the world. The reading is the card's."
+  };
+  /* what each member did to the index: a currency that falls against the dollar lifts a dollar index by its weight */
+  function contrib(basket, by, win) {
+    var rows = [], total = 0, whole = true;
+    ((basket && basket.members) || []).forEach(function (m) {
+      var r = by[m.ccy], u = r && r.usd, mv = u && isNum((u.chg || {})[win]) ? u.chg[win] : null, part = isNum(m.w) && mv != null ? -m.w / 100 * mv : null;
+      if (part == null) whole = false; else total += part;
+      rows.push({ ccy: m.ccy, name: r ? r.name : m.ccy, w: isNum(m.w) ? m.w : null, iso: m.iso || [], row: r || null, move: mv, part: part });
+    });
+    return { rows: rows, total: whole && rows.length ? total : null };
+  }
+  /* his three ECB measures lead, under the ECB's own titles; then the Federal Reserve's, part by part */
+  function gaugeGroups(g) {
+    if (!g || !g.measures) return [];
+    var ecb = (g.ecb || []).filter(function (i) { return g.measures[i]; }), out = [];
+    if (ecb.length) out.push({ id: "ecb", name: "The three ECB measures", note: "The euro side: the ECB's daily fixing and two lines of the Eurosystem's weekly statement.", ids: ecb });
+    (g.parts || []).forEach(function (p) {
+      var ids = (p.ids || []).filter(function (i) { return g.measures[i] && ecb.indexOf(i) < 0; });
+      if (ids.length) out.push({ id: p.id, name: p.name, note: p.note, ids: ids });
+    });
+    return out;
+  }
+  function gaugeName(g, id) { var m = (g.measures || {})[id] || {}; return (g.ecb || []).indexOf(id) >= 0 ? m.label : (m.short || m.label); }
+  function gfmt(unit, v, change) {
+    if (!isNum(v)) return "–";
+    var s = v < 0 ? "−" : (change && v > 0 ? "+" : ""), a = Math.abs(v);
+    if (unit === "usd_bn" || unit === "eur_bn") return s + (unit === "usd_bn" ? "$" : "€") + (a >= 100 ? group(a, 1) : a >= 10 ? a.toFixed(1) : a.toFixed(3)) + " bn";
+    if (unit === "bp") return s + a.toFixed(0) + " bp";
+    if (unit === "idx") return s + a.toFixed(2);
+    return s + a.toFixed(4);
+  }
+  /* where a measure stands, in words; a lending line is placed by its share of its record (an idle line ranks high among its own idle weeks) */
+  function gaugePlace(m) {
+    if (!m) return { text: "", hot: false };
+    if (m.status === "ended") return { text: "ended " + day(m.date), hot: false };
+    var since = m.start ? " since " + String(m.start).slice(0, 4) : "";
+    if (m.part === "backstop" && m.high && isNum(m.high[0]) && m.high[0] > 0) {
+      var share = m.value / m.high[0] * 100;
+      return { text: (share < 0.1 ? "under 0.1%" : share.toFixed(1) + "%") + " of its record, " + gfmt(m.unit, m.high[0]) + " on " + day(m.high[1]), hot: share >= 10 };
+    }
+    if (!isNum(m.pctile)) return { text: "", hot: false };
+    if (m.worse === "lower") return { text: "lower than " + Math.round(100 - m.pctile) + "% of its readings" + since, hot: m.pctile <= 10 };
+    return { text: "higher than " + Math.round(m.pctile) + "% of its readings" + since, hot: m.worse === "higher" && m.pctile >= 90 };
+  }
+  /* one family of the desk's cards, in the desk's order or sorted both ways on any column */
+  function fredRows(f, fam, sort) {
+    var rows = (fam.ids || []).map(function (id, i) { return { id: id, s: (f.series || {})[id] || {}, i: i }; });
+    if (!sort || !sort.key) return rows;
+    var get = function (x) { var s = x.s; return sort.key === "title" ? s.title : sort.key === "last" ? s.last : sort.key === "date" ? s.date : (s.chg || {})[sort.key]; };
+    var have = rows.filter(function (x) { var v = get(x); return v != null && v !== ""; }), none = rows.filter(function (x) { var v = get(x); return v == null || v === ""; });
+    have.sort(function (a, b) { var x = get(a), y = get(b), c = typeof x === "string" ? x.localeCompare(y) : x - y; return (sort.dir === "asc" ? c : -c) || a.i - b.i; });
+    return have.concat(none);
+  }
+  function sortMini(rows, get, dir) {
+    var have = rows.filter(function (x) { var v = get(x); return v != null && v !== ""; }), none = rows.filter(function (x) { var v = get(x); return v == null || v === ""; });
+    have.sort(function (a, b) { var x = get(a), y = get(b), c = typeof x === "string" ? x.localeCompare(y) : x - y; return dir === "asc" ? c : -c; });
+    return have.concat(none);
+  }
+  function bnChange(v) { return isNum(v) ? (v > 0 ? "+" : v < 0 ? "−" : "") + "$" + Math.abs(v).toFixed(1) + " bn" : "–"; }
+  /* what the dollar side of the desk knows about one country: tiles for its sheet */
+  function dollarFacts(doc, c) {
+    var out = [], iso = c && c.iso3, f = doc && doc.fred, bk = (doc && doc.baskets) || {}, parts = [];
+    if (!iso) return out;
+    ["dxy", "broad", "afe", "eme"].forEach(function (k) { var m = bk[k] && memberMap(bk[k])[iso]; if (m) parts.push(bk[k].name + (isNum(m.w) ? " " + fmtW(m.w) : "")); });
+    if (parts.length) out.push({ small: "In the dollar indexes", big: parts[0], em: (parts.length > 1 ? parts.slice(1).join(" · ") + " · " : "") + "the weight of its currency in each" });
+    var b = bankOf(doc, iso);
+    if (b) out.push({ small: "Fed swap line · " + b.short, big: b.now > 0 ? fmtUsd(b.now) + " drawn" : "Nothing drawn", em: (b.standing ? "a standing line" : "opened in a crisis, since lapsed") + " · largest since 2010 " + fmtUsd(b.peak.usd) + " on " + day(b.peak.date) +
+      " · last operation " + day(b.last.traded) + ", " + fmtUsd(b.last.usd) + " for " + b.last.days + " days" + (isNum(b.last.rate) ? " at " + b.last.rate + "%" : "") });
+    var h = holderOf(doc, iso);
+    if (h) out.push({ small: "Treasuries held · " + (((doc.shortage || {}).holders || {}).as_of || ""), big: "$" + group(h.bn, h.bn < 100 ? 1 : 0) + " bn", em: "12 months " + bnChange(h.chg_12m) + " (" + fmtPct(h.pct_12m, 1) + ") · 3 months " + bnChange(h.chg_3m) + " · booked there, whoever owns them" });
+    if (f && f.series) Object.keys(f.series).forEach(function (sid) {
+      var s = f.series[sid];
+      if (s.ccy && s.ccy === c.ccy && !s.missing && sid.indexOf(":") < 0) out.push({ small: "FRED · " + sid, big: fmtQuote(s.last) + " " + (s.unit || ""), em: day(s.date) + " · a week " + fmtPct((s.chg || {}).W) + " · a year " + fmtPct((s.chg || {}).Y) + " · the Fed's noon rate, a card of your desk below", card: sid });
+    });
+    return out;
+  }
+
   var CSS = "" +
     "#dw-tabs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 18px;border-bottom:1px solid var(--border,#2B2820);background:var(--bg-1,#12110C)}" +
     "#dw-tabs .dw-tab{font:700 12px/1 var(--font-mono,ui-monospace,monospace);letter-spacing:.3px;padding:9px 14px;border-radius:7px;border:1px solid var(--border,#2B2820);background:transparent;color:var(--fg-2,#b5ad99);cursor:pointer}" +
     "#dw-tabs .dw-tab:hover{color:#F0B429;border-color:#F0B429}#dw-tabs .dw-tab.on{background:#F0B429;border-color:#F0B429;color:#12110C}" +
     "#dw-tabs .dw-chips{display:flex;flex-wrap:wrap;gap:6px 14px;margin-left:6px;font:11px/1.3 var(--font-mono,ui-monospace,monospace);color:var(--fg-2,#8a836f)}#dw-tabs .dw-chips b{color:var(--fg-0,#e8e2d4);font-weight:700}" +
-    ".heatmap-content.dw-on-map{width:100%!important;max-width:none!important}" +
-    ".dw-on-map .heatmap-header input,.dw-on-map .heatmap-header button{display:none!important}" +
-    "#dw-view{flex:1;min-height:0;overflow-y:auto;padding:16px 22px 40px 30px;background:#0C0B09;color:#e8e2d4;font:13px/1.45 Inter,-apple-system,system-ui,sans-serif;position:relative}" +
+    "#dw-view{padding:14px 18px 18px;margin:0 0 20px;border:1px solid #2B2820;border-radius:12px;background:#0C0B09;color:#e8e2d4;font:13px/1.45 Inter,-apple-system,system-ui,sans-serif;position:relative;min-height:420px}" +
     "#dw-view>*{max-width:1480px;margin-left:auto;margin-right:auto}#dw-view[hidden]{display:none}#dw-view h2{font:700 13px/1.2 var(--font-mono,ui-monospace,monospace);letter-spacing:.6px;text-transform:uppercase;color:#F0B429;margin:26px auto 10px}" +
     "#dw-view h3{font:700 12px/1.3 var(--font-mono,ui-monospace,monospace);color:#b5ad99;margin:14px 0 6px;letter-spacing:.3px}" +
     "#dw-view .dm-sh-h h3{font:700 20px/1.2 Inter,-apple-system,system-ui,sans-serif;color:#e8e2d4;margin:0;letter-spacing:0}#dw-view .dm-board h3{margin:0 0 8px;color:#e8e2d4}" +
@@ -212,6 +373,20 @@
     ".dm-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.dm-cols>div{min-width:0}.dm-chart{display:block;width:100%;height:auto}.dm-ax{fill:#8a836f;font:10px var(--font-mono,ui-monospace,monospace)}" +
     ".dm-read{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:#b5ad99;margin-top:2px;min-height:17px}.dm-read i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}.dm-read em{font-style:normal;color:#e8e2d4;margin-left:auto}" +
     ".dm-rules{margin:6px 0;padding-left:18px;color:#b5ad99;font-size:12.5px}.dm-rules li{margin:4px 0}.dm-key{font-family:var(--font-mono,ui-monospace,monospace);font-size:11px;overflow-wrap:anywhere;white-space:normal!important}" +
+    ".heatmap-content.dw-has-map{width:100%!important;max-width:none!important}#macro-body.dw-has-map>:not(#dw-view){max-width:min(964px,calc(80vw - 36px));margin-left:auto;margin-right:auto}" +
+    "#dw-tabs .dw-tab.dw-ghost{border-style:dashed;margin-left:4px}#dm-desk-h{margin:22px auto 0;padding:10px 0 2px;border-top:1px solid #2B2820;font:700 12px/1.3 var(--font-mono,ui-monospace,monospace);color:#b5ad99;letter-spacing:.3px}" +
+    ".dm-ix{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;margin:4px 0 6px;padding:10px 12px;border:1px solid #2B2820;border-radius:8px;background:#12110C}.dm-ix-main{min-width:0;flex:1 1 260px}" +
+    ".dm-ix-main small{display:block;font:700 10px/1.2 var(--font-mono,ui-monospace,monospace);letter-spacing:.7px;text-transform:uppercase;color:#8a836f}.dm-ix-main b{font-size:14.5px;overflow-wrap:anywhere}" +
+    ".dm-ix-val{font:700 20px/1.2 var(--font-mono,ui-monospace,monospace)}.dm-ix-val i{font:400 11.5px/1 Inter,-apple-system,system-ui,sans-serif;color:#8a836f;font-style:normal}" +
+    ".dm-ix-chg{display:flex;gap:14px;font:600 12.5px/1.2 var(--font-mono,ui-monospace,monospace)}.dm-ix-chg small{display:block;font:700 9.5px/1.2 var(--font-mono,ui-monospace,monospace);letter-spacing:.6px;text-transform:uppercase;color:#8a836f;margin-bottom:3px}" +
+    ".dm-ix .dm-more{margin:0}.dm-short-head{margin:4px 0 8px}.dm-spark{display:inline-block;vertical-align:middle}#dm-idx-more{background:#12110C;border:1px solid #2B2820;border-radius:7px;color:#e8e2d4;padding:7px 8px;font-size:12px;max-width:min(360px,100%)}" +
+    "a.dm-gauge{display:block;text-decoration:none;color:inherit}a.dm-gauge:hover{border-color:#F0B429}.dm-gauges{grid-template-columns:repeat(auto-fill,minmax(205px,1fr))}.dm-gauge b{font-size:17px;display:inline-block;margin-right:10px}" +
+    ".dm-gauge em{display:block}.dm-gtag{display:block;font:700 9px/1.2 var(--font-mono,ui-monospace,monospace);letter-spacing:.6px;text-transform:uppercase;color:#6a6455;margin-bottom:5px}.dm-gauge[data-part=ecb] .dm-gtag{color:#b5ad99}.dm-gauge .dm-place{color:#8a836f;margin-top:2px}.dm-gauge .dm-place.dm-hot{color:#F0B429}#dw-view h3{margin-top:16px}" +
+    ".dm-fam{border:1px solid #2B2820;border-radius:8px;margin:8px auto;background:#12110C;overflow:hidden}.dm-fam-h{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:9px 12px}.dm-fam-h b{overflow-wrap:anywhere}" +
+    ".dm-fam-h .dm-more{margin:0 0 0 auto}.dm-fam .dm-x{border:0;border-top:1px solid #2B2820;border-radius:0}.dm-onmap{margin:0;padding:5px 8px}.dm-link{cursor:pointer;border-bottom:1px dotted #6a6455}.dm-link:hover{color:#F0B429}" +
+    "table.dm-t tr.dm-total td{border-top:1px solid #3A3628;font-weight:700}table.dm-t tr[data-bank],table.dm-t tr[data-holder]{cursor:pointer}table.dm-t tr[data-bank]:hover td,table.dm-t tr[data-holder]:hover td{background:#17150E}" +
+    ".dm-foldbar{margin:4px auto 8px}.dm-foldbar .dm-more{margin:0}#dm-fold-table[hidden],#dm-method[hidden]{display:none}.macro-item.dw-flash{outline:2px solid #F0B429;outline-offset:2px;transition:outline-color .3s}" +
+    "@media (max-width:820px){#macro-body.dw-has-map>:not(#dw-view){max-width:none}#dw-view{padding:10px 9px 16px;border-radius:9px}.dm-ix-chg{gap:10px}.dm-gauges{grid-template-columns:repeat(2,minmax(0,1fr))}#dw-tabs .dw-tab.dw-ghost{margin-left:0}#dw-tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}#dw-tabs .dw-tab{flex:0 0 auto;white-space:nowrap}#dw-tabs .dw-chips{display:none}.dm-ix-val{font-size:17px}}" +
     "@media (max-width:820px){#dw-tabs{padding:8px 10px;gap:6px 8px}#dw-tabs .dw-chips{margin-left:0;font-size:10.5px;gap:3px 10px}#dw-tabs .dw-long{display:none}#dw-tabs .dw-tab{padding:8px 10px}" +
     ".dm-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.dm-tile{padding:8px 9px}.dm-tile b{font-size:15px}#dw-view{padding:12px 10px 40px}.dm-boards,.dm-cols{grid-template-columns:minmax(0,1fr)}#dw-view .dm-sh-h h3{font-size:17px}#dm-find{min-width:0;flex:1}}";
 
@@ -222,31 +397,43 @@
     if (!content) return null;
     if (!doc0.getElementById("dw-style")) { var st = doc0.createElement("style"); st.id = "dw-style"; st.textContent = CSS; doc0.head.appendChild(st); }
     var tabs = doc0.createElement("div"); tabs.id = "dw-tabs"; tabs.setAttribute("data-jh-chrome", "1");
-    var host = doc0.createElement("div"); host.id = "dw-view"; host.hidden = true;
+    var host = doc0.createElement("div"); host.id = "dw-view";
     if (header && header.nextSibling) content.insertBefore(tabs, header.nextSibling); else content.insertBefore(tabs, content.firstChild);
-    content.appendChild(host);
-    host.innerHTML = "<div id='dm-status' class='dm-dim'>Reading the desk's document…</div><div id='dm-glance' class='dm-tiles'></div>" +
-      "<h2 id='dm-h-map'>The world map</h2><div id='dm-bar'></div><div class='dm-mapwrap'><div id='dm-map-title'></div><div id='dm-map'></div><div id='dm-legend'></div><div id='dm-map-note'></div></div><div id='dm-sheet'></div>" +
+    /* the map is the first thing inside his desk's own scroll box: one page, the map on top, his indexes under it */
+    if (macroBody) macroBody.insertBefore(host, macroBody.firstChild); else content.appendChild(host);
+    host.innerHTML = "<div id='dm-status' class='dm-dim'>Reading the desk's document…</div>" +
+      "<div id='dm-bar'></div><div class='dm-mapwrap'><div id='dm-map-title'></div><div id='dm-idx'></div><div id='dm-map'></div><div id='dm-legend'></div><div id='dm-map-note'></div></div><div id='dm-sheet'></div><div id='dm-under'></div>" +
+      "<div id='dm-glance' class='dm-tiles'></div>" +
       "<h2 id='dm-h-boards'>Pumping, holding steady, dumping</h2><div id='dm-boards'></div>" +
-      "<h2 id='dm-h-table'>Every country</h2><div id='dm-tools' class='dm-tools'></div><div id='dm-table'></div>" +
-      "<h2 id='dm-h-method'>How it is measured, and where it is read</h2><div id='dm-method'></div><div id='dm-tip'></div>";
+      "<h2 id='dm-h-short'>Dollar shortage</h2><div id='dm-short'></div>" +
+      "<h2 id='dm-h-fred'>Every dollar index and series from FRED, on the map</h2><div id='dm-fred'></div>" +
+      "<h2 id='dm-h-table'>Every country</h2><div class='dm-foldbar'><button type='button' class='dm-more' data-fold='table'></button></div><div id='dm-fold-table'><div id='dm-tools' class='dm-tools'></div><div id='dm-table'></div></div>" +
+      "<h2 id='dm-h-method'>How it is measured, and where it is read</h2><div class='dm-foldbar'><button type='button' class='dm-more' data-fold='method'></button></div><div id='dm-method'></div>" +
+      "<div id='dm-desk-h'></div><div id='dm-tip'></div>";
     var q = function (sel) { return host.querySelector(sel); };
     var saved = {};
     try { saved = JSON.parse(win.localStorage.getItem(STORE) || "{}") || {}; } catch (e) { saved = {}; }
     var params = new win.URLSearchParams(win.location.search || "");
     function pick(v, list, d) { return list.indexOf(v) >= 0 ? v : d; }
+    var LAYER_KEYS = LAYERS.map(function (l) { return l[0]; }), SHORT_KEYS = SHORT_MODES.map(function (l) { return l[0]; });
     var S = {
-      layer: pick(params.get("layer"), ["usd", "gold"], saved.layer || "usd"), win: pick(params.get("w"), WINDOWS, saved.win || "1M"), smode: saved.smode === "state" ? "state" : "move",
+      layer: pick(params.get("layer"), LAYER_KEYS, pick(saved.layer, LAYER_KEYS, "usd")), win: pick(params.get("w"), WINDOWS, saved.win || "1M"), smode: saved.smode === "state" ? "state" : "move",
       palette: saved.palette === "cb" ? "cb" : "rg", view: pick(saved.view, Object.keys(VIEWS), "world"), unit: saved.unit === "ccy" ? "ccy" : "country",
+      idx: params.get("i") || saved.idx || "calc:dxy", short: pick(params.get("m"), SHORT_KEYS, pick(saved.short, SHORT_KEYS, "swaps")),
+      fold: { table: !(saved.fold && saved.fold.table === false), method: !(saved.fold && saved.fold.method === false), short: !(saved.fold && saved.fold.short === false) }, ffold: {}, fsort: null, ssort: { swaps: null, holders: null },
       sort: null, find: "", region: "", sel: params.get("c") || null, range: "1Y", open: {}
     };
     S.sort = { key: "m" + S.win, dir: "desc" };
-    var storedView = null;
-    try { storedView = win.localStorage.getItem(VIEW_STORE); } catch (e2) { storedView = null; }
-    var view = pick(params.get("view"), ["map", "indexes"], pick(storedView, ["map", "indexes"], S.sel ? "map" : "indexes"));
-    var doc = null, world = null, by = {}, cby = {}, ccyDocs = {}, worldAsked = false;
+    var hidden = false;
+    try { hidden = win.localStorage.getItem(MAP_STORE) === "hidden"; } catch (e2) { hidden = false; }
+    if (params.get("view") === "map" || S.sel) hidden = false;
+    var doc = null, world = null, by = {}, cby = {}, ccyDocs = {}, lastTop = 0;
+    function ML() { return mlayer(S); }
+    function fs() { return (doc && doc.fred && doc.fred.series) || {}; }
+    function sh() { return (doc && doc.shortage) || {}; }
+    function has(layer) { return layer === "idx" ? !!(doc && doc.fred && doc.baskets) : layer === "short" ? !!(sh().swaps || sh().holders) : true; }
 
-    function save() { try { win.localStorage.setItem(STORE, JSON.stringify({ layer: S.layer, win: S.win, smode: S.smode, palette: S.palette, view: S.view, unit: S.unit })); } catch (e) {} }
+    function save() { try { win.localStorage.setItem(STORE, JSON.stringify({ layer: S.layer, win: S.win, smode: S.smode, palette: S.palette, view: S.view, unit: S.unit, idx: S.idx, short: S.short, fold: S.fold })); } catch (e) {} }
     function getJson(path) {
       return win.fetch("/" + path + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
         .catch(function () { return win.fetch("https://justhodl.ai/" + path + "?t=" + Date.now()).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); }); });
@@ -264,9 +451,11 @@
       }).join("") + "</div>";
     }
 
-    /* ---- the two tabs: his desk, and the map */
+    /* ---- one page: the map on top, his indexes under it.  The bar above both jumps between them */
+    function searching() { var i = doc0.getElementById("macro-search-input"); return !!(i && i.value && i.value.trim().length >= 2); }
+    function deskTop() { return macroBody ? macroBody.querySelector(".macro-cat") : null; }
     function drawTabs() {
-      var chips = "";
+      var chips = "", n = doc && doc.fred ? doc.fred.cards : 103;
       if (doc) {
         var b = ((doc.breadth || {}).usd || {})["1W"] || {}, g = (doc.gold || {}).spot || {}, dx = (doc.dollar || {}).dxy, st = (((doc.counts || {}).states || {}).usd || {}).currencies || {};
         chips = "<span>Against the dollar, one week: <b>" + (b.up || 0) + " up</b> · <b>" + (b.down || 0) + " down</b> · " + (b.flat || 0) + " flat</span>" +
@@ -274,78 +463,204 @@
           (dx ? "<span>Dollar index <b>" + dx.last.toFixed(2) + "</b> " + pct((dx.chg || {})["1W"]) + " 1W</span>" : "") +
           "<span>Gold <b>$" + (isNum(g.last) ? group(g.last, 0) : "–") + "</b> " + pct((g.chg || {})["1M"]) + " 1M</span>";
       }
-      tabs.innerHTML = "<button type='button' class='dw-tab" + (view === "indexes" ? " on" : "") + "' data-dwview='indexes' title='The DXY rebuilt from FRED and every FRED dollar index'>💵 Dollar indexes</button>" +
-        "<button type='button' class='dw-tab" + (view === "map" ? " on" : "") + "' data-dwview='map' title='Every currency against the dollar and against gold: pumping, holding steady, dumping'>🌍 World map<span class='dw-long'> · currencies against the dollar and gold</span></button>" +
+      tabs.innerHTML = "<button type='button' class='dw-tab' data-dwgo='map' title='Every currency against the dollar and against gold, the dollar indexes and the dollar shortage, on a map'>🌍 World map</button>" +
+        "<button type='button' class='dw-tab' data-dwgo='short' title='Central-bank lending, the price of the dollar, official dollars, swap lines by central bank, Treasuries by country'>Dollar shortage</button>" +
+        "<button type='button' class='dw-tab' data-dwgo='fred' title='Every series of your desk with its figures, and each index on the map'>FRED on the map</button>" +
+        "<button type='button' class='dw-tab' data-dwgo='indexes' title='The DXY rebuilt from FRED and every FRED dollar index: your " + n + " cards'>💵 Dollar indexes ↓</button>" +
+        "<button type='button' class='dw-tab dw-ghost' data-dwhide='1' title='The map takes the top of the page; this folds it away and brings it back'>" + (hidden ? "Show the map" : "Hide the map") + "</button>" +
         "<div class='dw-chips'>" + chips + "</div>";
+      syncNav();
     }
-    function setView(v, keep) {
-      view = v === "map" ? "map" : "indexes";
-      if (!keep) { try { win.localStorage.setItem(VIEW_STORE, view); } catch (e) {} }
-      host.hidden = view !== "map";
-      if (macroBody) macroBody.style.display = view === "map" ? "none" : "";
-      content.classList.toggle("dw-on-map", view === "map");
-      drawTabs();
-      if (view === "map") {
-        if (!worldAsked) { worldAsked = true; getJson(KEYS.world).then(function (w) { world = w; if (doc) drawMap(); }).catch(function () { world = { failed: true }; if (doc) drawMap(); }); }
-        if (doc) render();
+    function syncNav() {
+      var top = deskTop(), on = "map";
+      if (hidden || searching()) on = "indexes";
+      else if (top && macroBody && top.getBoundingClientRect().top - macroBody.getBoundingClientRect().top < 120) on = "indexes";
+      Array.prototype.forEach.call(tabs.querySelectorAll("[data-dwgo]"), function (b) { b.classList.toggle("on", b.getAttribute("data-dwgo") === on); });
+      tabs.setAttribute("data-at", on);
+    }
+    /* keep the map where it belongs: his desk rewrites its own box when a card is added, moved or searched for */
+    function place() {
+      if (!macroBody) return;
+      var show = !hidden && !searching();
+      if (host.hidden === show) host.hidden = !show;
+      if (host.parentNode !== macroBody || macroBody.firstChild !== host) {
+        macroBody.insertBefore(host, macroBody.firstChild);
+        if (show && lastTop) macroBody.scrollTop = lastTop;
       }
+      macroBody.classList.add("dw-has-map"); content.classList.add("dw-has-map");
+      var dh = q("#dm-desk-h");
+      if (dh && !dh.firstChild) dh.innerHTML = "<span>💵 Your Dollar indexes are right below: the cards, as you arranged them</span>";
+    }
+    function setHidden(v) {
+      hidden = !!v;
+      try { win.localStorage.setItem(MAP_STORE, hidden ? "hidden" : "shown"); } catch (e) {}
+      place(); drawTabs();
+      if (!hidden && macroBody) macroBody.scrollTop = 0;
+    }
+    function goDesk(smooth) { var el = deskTop(); if (el) bring(el, smooth); }
+    function setView(v, smooth) {
+      if (v === "indexes") { goDesk(smooth); return; }
+      if (hidden) setHidden(false);
+      if (v === "short") bring(q("#dm-h-short"), smooth); else if (v === "fred") bring(q("#dm-h-fred"), smooth);
+      else if (macroBody) { if (macroBody.scrollTo && smooth !== false) macroBody.scrollTo({ top: 0, behavior: "smooth" }); else macroBody.scrollTop = 0; }
+    }
+    /* one of his cards, by the id the catalog gives it */
+    function cardOf(sid) {
+      if (!macroBody) return null;
+      var want = [sid, "FRED:" + sid, "fred:" + sid], items = macroBody.querySelectorAll(".macro-item[data-symbol]"), i;
+      for (i = 0; i < items.length; i++) if (want.indexOf(items[i].getAttribute("data-symbol")) >= 0) return items[i];
+      return null;
+    }
+    function goCard(sid) {
+      var el = cardOf(sid);
+      if (!el) { goDesk(); return; }
+      bring(el, true, 90);
+      el.classList.add("dw-flash");
+      win.setTimeout(function () { el.classList.remove("dw-flash"); }, 2600);
     }
 
     /* ---- the bar above the map */
     function bar() {
-      var h = "<div class='dm-row'><span class='dm-lbl'>Show</span>" + seg("Layer", LAYERS, S.layer, "layer") +
-        "<span class='dm-lbl'>Colour by</span>" + seg("Colour", [["move", "The move"], ["state", "Pumping to dumping"]], S.smode, "smode") + "</div>";
-      h += "<div class='dm-row'>" + (S.smode === "move" ? "<span class='dm-lbl'>Over</span>" + seg("Window", WINDOWS.map(function (w) { return [w, w, WINDOW_NAME[w]]; }), S.win, "win") : "") +
+      var layers = LAYERS.filter(function (l) { return has(l[0]); }), main = S.layer === "usd" || S.layer === "gold";
+      var h = "<div class='dm-row'><span class='dm-lbl'>Show on the map</span>" + seg("Layer", layers, S.layer, "layer") +
+        (main ? "<span class='dm-lbl'>Colour by</span>" + seg("Colour", [["move", "The move"], ["state", "Pumping to dumping"]], S.smode, "smode") : "") + "</div>";
+      if (S.layer === "idx") {
+        var f = doc.fred, opts = "";
+        f.families.forEach(function (fam) {
+          opts += "<optgroup label='" + esc(fam.name) + "'>" + fam.ids.map(function (id) { var s = f.series[id] || {}; return "<option value='" + esc(id) + "'" + (id === S.idx ? " selected" : "") + ">" + esc(s.title || id) + "</option>"; }).join("") + "</optgroup>";
+        });
+        h += "<div class='dm-row'><span class='dm-lbl'>Index</span>" + seg("Index", MAIN_IDX.filter(function (x) { return f.series[x[0]]; }), S.idx, "idx") +
+          "<span class='dm-lbl'>or any of the " + f.cards + "</span><select id='dm-idx-more' aria-label='Every dollar series of the desk'>" + opts + "</select></div>";
+      }
+      if (S.layer === "short") h += "<div class='dm-row'><span class='dm-lbl'>Measure</span>" + seg("Measure", SHORT_MODES.filter(function (m) { return m[0] === "holders" ? !!sh().holders : !!sh().swaps; }), S.short, "short") + "</div>";
+      var over = main ? S.smode === "move" : S.layer === "idx" && !byWeight(doc, S) && !!basketFor(doc, S.idx);
+      h += "<div class='dm-row'>" + (over ? "<span class='dm-lbl'>Over</span>" + seg("Window", WINDOWS.map(function (w) { return [w, w, WINDOW_NAME[w]]; }), S.win, "win") : "") +
         "<span class='dm-lbl'>Look at</span>" + seg("View", Object.keys(VIEWS).map(function (k) { return [k, VIEWS[k][0]]; }), S.view, "view") +
         "<span class='dm-lbl'>Colours</span>" + seg("Colours", [["rg", "Red / green"], ["cb", "Orange / blue", "for red-green colour blindness"]], S.palette, "pal") + "</div>";
       q("#dm-bar").innerHTML = h;
     }
+    function spark(values, w, h2, color) {
+      var v = (values || []).filter(isNum), lo, hi, i, p = "";
+      if (v.length < 2) return "";
+      lo = Math.min.apply(null, v); hi = Math.max.apply(null, v);
+      for (i = 0; i < v.length; i++) p += (i ? "L" : "M") + (1 + (w - 2) * i / (v.length - 1)).toFixed(1) + "," + (1 + (h2 - 2) * (hi === lo ? 0.5 : 1 - (v[i] - lo) / (hi - lo))).toFixed(1);
+      return "<svg class='dm-spark' viewBox='0 0 " + w + " " + h2 + "' width='" + w + "' height='" + h2 + "' aria-hidden='true'><path d='" + p + "' fill='none' stroke='" + (color || INK.usd) + "' stroke-width='1.5' stroke-linejoin='round'/></svg>";
+    }
+    /* ---- what the chosen index reads, or how the shortage stands: above the map */
+    function idxHead() {
+      var el = q("#dm-idx"), t = function (small, big, em) { return "<div class='dm-tile'><small>" + small + "</small><b>" + big + "</b><em>" + em + "</em></div>"; };
+      if (S.layer === "idx") {
+        var s = fs()[S.idx], bk = basketFor(doc, S.idx);
+        if (!s) { el.innerHTML = ""; return; }
+        el.innerHTML = "<div class='dm-ix' data-ix='" + esc(S.idx) + "'><div class='dm-ix-main'><small>" + esc(S.idx.replace(/^flows:ecb-dollar\//, "")) + (s.ended ? " · ended" : "") + "</small><b>" + esc(s.title) + "</b></div>" +
+          (s.missing ? "<span class='dm-dim'>not read this run</span>" : "<span class='dm-ix-val'>" + fmtQuote(s.last) + " <i>" + esc(s.unit || "") + " · " + esc(day(s.date)) + "</i></span>" +
+            "<span class='dm-ix-chg'>" + ["W", "M", "Q", "Y"].map(function (k) { return "<span data-h='" + k + "'><small>" + HNAME[k] + "</small>" + pct((s.chg || {})[k]) + "</span>"; }).join("") + "</span>" + spark(s.spark, 150, 34)) +
+          "<button type='button' class='dm-more' data-card='" + esc(S.idx) + "'>Its card on your desk ↓</button></div>" +
+          "<p class='dm-fine'>" + esc(bk ? bk.long + "." + (bk.source ? " Weights: " + bk.source + "." : "") : (NO_BASKET[s.no_basket] || "This series has no basket of currencies to draw.")) +
+          " The reading and its changes are the card's own figures, from FRED through the site's warehouse.</p>";
+        return;
+      }
+      if (S.layer === "short") {
+        var sw = sh().swaps, ho = sh().holders, g = ((sh().gauges || {}).measures) || {}, h = "";
+        if (S.short === "holders" && ho) {
+          var rows = (ho.rows || []).filter(function (x) { return isNum(x.pct_12m); }).slice().sort(function (a, b) { return a.pct_12m - b.pct_12m; }), lo = rows[0], hi = rows[rows.length - 1];
+          h = t("All foreign holders, " + esc(ho.as_of), "$" + group(ho.total.bn, 0) + " bn", "12 months " + bnChange(ho.total.chg_12m) + " · 3 months " + bnChange(ho.total.chg_3m)) +
+            (lo ? t("Largest fall over 12 months", esc(lo.name) + " " + pct(lo.pct_12m, 1), "$" + group(lo.bn, 0) + " bn held · " + bnChange(lo.chg_12m)) : "") +
+            (hi && hi !== lo ? t("Largest rise over 12 months", esc(hi.name) + " " + pct(hi.pct_12m, 1), "$" + group(hi.bn, 0) + " bn held · " + bnChange(hi.chg_12m)) : "") +
+            (g.FED_CUSTODY_UST ? t("In custody at the Fed for central banks", gfmt("usd_bn", g.FED_CUSTODY_UST.value), "12 months " + gfmt("usd_bn", (g.FED_CUSTODY_UST.change || {})["12m"], true) + " · " + esc(day(g.FED_CUSTODY_UST.date))) : "");
+        } else if (sw) {
+          var live = (sw.banks || []).filter(function (b) { return b.now > 0; }), top = (sw.banks || []).slice().sort(function (a, b) { return b.peak.usd - a.peak.usd; })[0], fsw = g.FED_SWAPS;
+          h = t("Drawn on the Fed's swap lines now", fmtUsd(sw.now), live.length ? live.map(function (b) { return esc(b.short) + " " + fmtUsd(b.now); }).join(" · ") : "no central bank has dollars drawn") +
+            (fsw ? t("The Fed's own balance sheet", gfmt("usd_bn", fsw.value), esc(day(fsw.date)) + " · record " + gfmt("usd_bn", fsw.high[0]) + " on " + esc(day(fsw.high[1]))) : "") +
+            (top ? t("Largest book since 2010", esc(top.short) + " " + fmtUsd(top.peak.usd), "on " + esc(day(top.peak.date)) + " · the list of operations begins in May 2010") : "") +
+            t("Operations", group(sw.operations, 0), "from " + esc(day(sw.from)) + " to " + esc(day(sw.as_of)) + " · " + (sw.banks || []).length + " central banks have drawn");
+        }
+        el.innerHTML = h ? "<div class='dm-tiles dm-short-head'>" + h + "</div>" : "";
+        return;
+      }
+      el.innerHTML = "";
+    }
+    /* ---- what the chosen index is made of: under the map */
+    function under() {
+      var el = q("#dm-under");
+      if (S.layer !== "idx" || !doc.fred) { el.innerHTML = ""; return; }
+      var bk = basketFor(doc, S.idx), s = fs()[S.idx];
+      if (!bk) { el.innerHTML = ""; return; }
+      var c = contrib(bk, by, S.win), weigh = byWeight(doc, S), h = "<h3>" + esc(bk.name) + ": what it is made of" + (bk.as_of ? " · weights of " + esc(day(bk.as_of)) : "") + "</h3>" +
+        "<div class='dm-x'><table class='dm-t' id='dm-members'><thead><tr><th class='l'>Currency</th><th class='l'>Drawn on</th><th>Weight</th>" + ["1W", "1M", "3M", "1Y"].map(function (w) { return "<th title='against the dollar, " + esc(WINDOW_NAME[w]) + "'>" + w + "</th>"; }).join("") +
+        "<th>State</th>" + (weigh ? "" : "<th title='its weight times its move, the other way: a currency that falls against the dollar lifts the index'>Adds to the index, " + S.win + "</th>") + "</tr></thead><tbody>";
+      c.rows.forEach(function (x) {
+        var u = x.row && x.row.usd, who = x.iso.map(function (i) { return cby[i] ? cby[i].name : i; });
+        h += "<tr data-ccy='" + esc(x.ccy) + "'><td class='l'>" + esc(x.name) + " <span class='dm-dim'>" + esc(x.ccy) + "</span></td><td class='l dm-dim'>" + esc(who.length > 2 ? who.length + " countries" : who.join(", ")) + "</td><td>" + (x.w == null ? "<span class='dm-dim'>–</span>" : fmtW(x.w)) + "</td>" +
+          ["1W", "1M", "3M", "1Y"].map(function (w) { return "<td>" + pct(u ? (u.chg || {})[w] : null) + "</td>"; }).join("") + "<td>" + badge(u) + "</td>" + (weigh ? "" : "<td>" + (x.part == null ? "<span class='dm-dim'>–</span>" : pct(x.part)) + "</td>") + "</tr>";
+      });
+      h += "</tbody></table></div>";
+      var card = s && CARD_WIN[S.win] ? (s.chg || {})[CARD_WIN[S.win]] : null;
+      if (!weigh) h += "<p class='dm-fine' id='dm-members-sum'>" + (c.total != null ? "Weight by weight, the members' moves come to " + fmtPct(c.total) + " for the dollar over " + WINDOW_NAME[S.win] + ", on the bank's closes of " + esc(day((doc.as_of || {}).currencies)) + ". " : "") +
+        (isNum(card) && s ? "The index itself, on FRED, moved " + fmtPct(card) + " over " + HNAME[CARD_WIN[S.win]] + " to " + esc(day(s.date)) + ": the two end on different days, and the index compounds its weights. " : "") + "Click a currency for its sheet.</p>";
+      else h += "<p class='dm-fine'>" + esc(s && s.ended ? "This series ended " + day(s.date) + "; its members are coloured by weight where the weights are known, and the moves in the table are today's." : "") + "</p>";
+      el.innerHTML = h;
+    }
 
     /* ---- the map */
     function drawMap() {
-      var mapEl = q("#dm-map");
-      q("#dm-map-title").innerHTML = "<b>" + esc(layerTitle(S)) + "</b>";
+      var mapEl = q("#dm-map"), title = layerTitle(S, doc), wide = S.layer === "idx" || S.layer === "short";
+      q("#dm-map-title").innerHTML = "<b>" + esc(title) + "</b>";
       if (!world) { mapEl.innerHTML = "<div class='dm-dim'>Reading the outlines…</div>"; return; }
-      if (!world.paths) { mapEl.innerHTML = "<div class='dm-dim'>The map's outlines could not be read; every figure is in the table below.</div>"; return; }
-      var vb = VIEWS[S.view][1], k = 960 / vb[2], h = "", labels = [], iso, c, val, n = 0, blank = 0;
-      h += "<svg viewBox='" + vb.join(" ") + "' role='img' aria-label='" + esc(layerTitle(S)) + "' preserveAspectRatio='xMidYMid meet'><rect x='0' y='0' width='960' height='415' fill='" + INK.sea + "'/>";
+      if (!world.paths) { mapEl.innerHTML = "<div class='dm-dim'>The map's outlines could not be read; every figure is in the tables below.</div>"; return; }
+      var vb = VIEWS[S.view][1], k = 960 / vb[2], h = "", labels = [], iso, c, val, n = 0;
+      h += "<svg viewBox='" + vb.join(" ") + "' role='img' aria-label='" + esc(title) + "' preserveAspectRatio='xMidYMid meet'><rect x='0' y='0' width='960' height='415' fill='" + INK.sea + "'/>";
       for (iso in world.paths) {
         c = cby[iso];
-        val = valueOf(c, rowOf(c, by), S);
-        if (val.t != null) n++; else if (c) blank++;
-        h += "<path d='" + world.paths[iso] + "' data-iso='" + iso + "' class='dm-land" + (c && rowOf(c, by) ? " has" : "") + (S.sel === iso ? " sel" : "") + "' fill='" + (c && c.why_blank ? "url(#dm-hatch)" : fill(val, S.palette)) +
-          "' stroke='" + INK.edge + "' stroke-width='" + (0.5 / k).toFixed(3) + "'/>";
-        if (c && val.text && S.smode === "move" && world.centroids && world.centroids[iso]) labels.push({ x: world.centroids[iso][0], y: world.centroids[iso][1], text: val.text, iso: iso, w: Math.abs(val.t == null ? 0 : val.t) });
+        val = valueOf(c, rowOf(c, by), S, doc);
+        if (val.t != null && val.kind !== "line") n++;
+        h += "<path d='" + world.paths[iso] + "' data-iso='" + iso + "' class='dm-land" + (c && rowOf(c, by) ? " has" : "") + (S.sel === iso ? " sel" : "") + (val.member || val.kind === "seq" || val.kind === "line" ? " in" : "") + "' fill='" +
+          (c && c.why_blank && !val.off && !(wide && val.t != null) ? "url(#dm-hatch)" : fill(val, S.palette)) + "' stroke='" + INK.edge + "' stroke-width='" + (0.5 / k).toFixed(3) + "'/>";
+        if (c && val.text && (S.smode === "move" || wide) && !(val.one && val.one !== iso) && world.centroids && world.centroids[iso]) labels.push({ x: world.centroids[iso][0], y: world.centroids[iso][1], text: val.text, iso: iso, w: Math.abs(val.t == null ? 0 : val.t) });
       }
       (doc.countries || []).forEach(function (c2) {
         if (world.paths[c2.iso3] || !c2.dot) return;
-        var val2 = valueOf(c2, rowOf(c2, by), S), p = project(c2.dot[0], c2.dot[1]);
-        if (val2.t != null) n++;
-        h += "<circle cx='" + p[0].toFixed(1) + "' cy='" + p[1].toFixed(1) + "' r='" + (4.2 / Math.sqrt(k)).toFixed(2) + "' data-iso='" + c2.iso3 + "' class='dm-land has" + (S.sel === c2.iso3 ? " sel" : "") + "' fill='" + fill(val2, S.palette) +
+        var val2 = valueOf(c2, rowOf(c2, by), S, doc), p = project(c2.dot[0], c2.dot[1]);
+        if (wide && val2.off) return;                                                             // a dot that is not part of the picture would only be noise
+        if (val2.t != null && val2.kind !== "line") n++;
+        h += "<circle cx='" + p[0].toFixed(1) + "' cy='" + p[1].toFixed(1) + "' r='" + (4.2 / Math.sqrt(k)).toFixed(2) + "' data-iso='" + c2.iso3 + "' class='dm-land has" + (S.sel === c2.iso3 ? " sel" : "") + (wide ? " in" : "") + "' fill='" + fill(val2, S.palette) +
           "' stroke='" + INK.txt + "' stroke-width='" + (0.8 / k).toFixed(3) + "'/>";
       });
       h += "<defs><pattern id='dm-hatch' width='3' height='3' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><rect width='3' height='3' fill='" + PALETTES[S.palette].none + "'/><line x1='0' y1='0' x2='0' y2='3' stroke='" + INK.dim + "' stroke-width='0.8'/></pattern></defs>";
-      var fs = 9.5 / k, placed = [];
-      labels.sort(function (a, b) { return b.w - a.w; }).forEach(function (L) {            // the largest moves are labelled first; a label that would sit on another is left to the pointer
+      var fs2 = 9.5 / k, placed = [];
+      labels.sort(function (a, b) { return b.w - a.w; }).forEach(function (L) {            // the largest are labelled first; a label that would sit on another is left to the pointer
         if (L.x < vb[0] || L.x > vb[0] + vb[2] || L.y < vb[1] || L.y > vb[1] + vb[3]) return;
-        var w = L.text.length * fs * 0.56, box = [L.x - w / 2, L.y - fs * 0.6, L.x + w / 2, L.y + fs * 0.6], i;
+        var w = L.text.length * fs2 * 0.56, box = [L.x - w / 2, L.y - fs2 * 0.6, L.x + w / 2, L.y + fs2 * 0.6], i;
         for (i = 0; i < placed.length; i++) if (box[0] < placed[i][2] && box[2] > placed[i][0] && box[1] < placed[i][3] && box[3] > placed[i][1]) return;
         placed.push(box);
-        h += "<text x='" + L.x.toFixed(1) + "' y='" + (L.y + fs * 0.35).toFixed(1) + "' font-size='" + fs.toFixed(2) + "' text-anchor='middle' class='dm-map-lbl' data-iso='" + L.iso + "'>" + esc(L.text) + "</text>";
+        h += "<text x='" + L.x.toFixed(1) + "' y='" + (L.y + fs2 * 0.35).toFixed(1) + "' font-size='" + fs2.toFixed(2) + "' text-anchor='middle' class='dm-map-lbl' data-iso='" + L.iso + "'>" + esc(L.text) + "</text>";
       });
       h += "</svg>";
       mapEl.innerHTML = h;
-      mapEl.setAttribute("data-coloured", n);
-      q("#dm-map-title").innerHTML = "<b>" + esc(layerTitle(S)) + "</b><span class='dm-dim'> · " + n + " countries coloured · click a country for its currency</span>";
-      q("#dm-legend").innerHTML = legendStops(S).map(function (st) { return "<span><i style='background:" + fill(st, S.palette) + "'></i>" + esc(st.label) + "</span>"; }).join("") +
-        "<span><i style='background:repeating-linear-gradient(45deg," + PALETTES[S.palette].none + " 0 2px," + INK.dim + " 2px 3px)'></i>no quote in the warehouse (" + (doc.counts || {}).countries_blank + ")</span>";
-      var note = S.layer === "gold" ? "A plus is the currency gaining on gold; gold priced in that currency moves the other way. The United States is the dollar itself against gold." :
-        "A plus is the currency gaining on the dollar. The United States and the countries that use the dollar are drawn by the dollar index, rebuilt from six pairs: a plus there is the dollar gaining.";
-      q("#dm-map-note").textContent = note + " Countries that share a currency share its colour.";
+      mapEl.setAttribute("data-coloured", n); mapEl.setAttribute("data-maplayer", S.layer);
+      var sw0 = sh().swaps, said = n + " countries coloured";
+      if (S.layer === "short" && S.short !== "holders" && sw0) said = S.short === "peak" ? (sw0.banks || []).length + " central banks have drawn since 2010" : sw0.drawing + (sw0.drawing === 1 ? " central bank has" : " central banks have") + " dollars drawn";
+      else if (S.layer === "short") said = n + " countries Treasury lists by name";
+      else if (S.layer === "idx") said = n + " countries in it";
+      q("#dm-map-title").innerHTML = "<b>" + esc(title) + "</b><span class='dm-dim'> · " + said + " · click a country for its sheet</span>";
+      q("#dm-legend").innerHTML = legendStops(S, doc).map(function (st) { return "<span><i style='background:" + fill(st, S.palette) + "'></i>" + esc(st.label) + "</span>"; }).join("") +
+        (wide ? "<span><i style='background:" + PALETTES[S.palette].none + "'></i>" + (S.layer === "idx" ? "not in it" : S.short === "holders" ? "not listed by Treasury" : "no swap operation since 2010") + "</span>" :
+          "<span><i style='background:repeating-linear-gradient(45deg," + PALETTES[S.palette].none + " 0 2px," + INK.dim + " 2px 3px)'></i>no quote in the warehouse (" + (doc.counts || {}).countries_blank + ")</span>");
+      var note;
+      if (S.layer === "idx") note = byWeight(doc, S) ? "The deeper the colour, the larger the currency's weight in the index." : "A minus is that currency falling against the dollar, which lifts the index by its weight. Countries that share a currency share its colour.";
+      else if (S.layer === "short") note = S.short === "holders" ? ((sh().holders || {}).note || "") : ((sh().swaps || {}).note || "");
+      else note = (S.layer === "gold" ? "A plus is the currency gaining on gold; gold priced in that currency moves the other way. The United States is the dollar itself against gold." :
+        "A plus is the currency gaining on the dollar. The United States and the countries that use the dollar are drawn by the dollar index, rebuilt from six pairs: a plus there is the dollar gaining.") + " Countries that share a currency share its colour.";
+      q("#dm-map-note").textContent = note;
     }
     function tipHtml(c) {
       if (!c) return "";
-      var row = rowOf(c, by), v = valueOf(c, row, S), h = "<b>" + esc(c.name) + "</b> <span>" + esc(c.ccy_name || c.ccy) + " · " + esc(c.ccy) + "</span>";
+      var row = rowOf(c, by), v = valueOf(c, row, S, doc), h = "<b>" + esc(c.name) + "</b> <span>" + esc(c.ccy_name || c.ccy) + " · " + esc(c.ccy) + "</span>";
+      if (S.layer === "idx" || S.layer === "short") {
+        h += "<div class='dm-tip-main'>" + (v.text ? esc(v.text) + " " : "") + "<span>" + esc(v.note || "") + "</span></div>";
+        dollarFacts(doc, c).slice(0, 3).forEach(function (f) { h += "<div><span>" + esc(f.small) + "</span> " + esc(f.big) + "</div>"; });
+        return h;
+      }
       if (!row) return h + "<div><span>" + esc(c.why_blank || "nothing held") + "</span></div>";
       h += "<div class='dm-tip-main'>" + (v.text ? esc(v.text) + " <span>" + esc(v.note || "") + "</span>" : "<span>" + esc(v.note || "") + "</span>") + "</div>";
       if (HOW[c.how]) h += "<div><span>" + esc(c.note || (c.name + " " + (c.how === "uses" ? "uses the " + (c.ccy_name || c.ccy).toLowerCase() : "is " + HOW[c.how]))) + "</span></div>";
@@ -359,37 +674,37 @@
 
     /* ---- tiles */
     function glance() {
-      var g = (doc.gold || {}).spot || {}, dx = (doc.dollar || {}).dxy, b = ((doc.breadth || {})[S.layer] || {})[S.win] || {}, st = (((doc.counts || {}).states || {})[S.layer] || {}).currencies || {}, all = (doc.dollar || {}).against_all || {};
-      var have = (doc.currencies || []).filter(function (r) { return r[S.layer] && isNum((r[S.layer].chg || {})[S.win]) && !(S.layer === "usd" && r.is_dollar) && !(r.usd && r.usd.fixed && S.layer === "usd"); });
-      have.sort(function (a, x) { return x[S.layer].chg[S.win] - a[S.layer].chg[S.win]; });
+      var g = (doc.gold || {}).spot || {}, dx = (doc.dollar || {}).dxy, b = ((doc.breadth || {})[ML()] || {})[S.win] || {}, st = (((doc.counts || {}).states || {})[ML()] || {}).currencies || {}, all = (doc.dollar || {}).against_all || {};
+      var have = (doc.currencies || []).filter(function (r) { return r[ML()] && isNum((r[ML()].chg || {})[S.win]) && !(ML() === "usd" && r.is_dollar) && !(r.usd && r.usd.fixed && ML() === "usd"); });
+      have.sort(function (a, x) { return x[ML()].chg[S.win] - a[ML()].chg[S.win]; });
       var top = have[0], bot = have[have.length - 1];
       var t = function (small, big, em) { return "<div class='dm-tile'><small>" + small + "</small><b>" + big + "</b><em>" + em + "</em></div>"; };
       q("#dm-glance").innerHTML =
         t("The dollar index", dx ? dx.last.toFixed(2) : "–", dx ? "1W " + pct((dx.chg || {})["1W"]) + " · 1M " + pct((dx.chg || {})["1M"]) + " · " + esc(dx.state ? PLAIN[dx.state] : "not rated") + " · against the median currency " + pct(all[S.win]) + " " + S.win : esc((doc.dollar || {}).dxy_missing || "")) +
         t("Gold, dollars an ounce", isNum(g.last) ? "$" + group(g.last, 0) : "–", "1W " + pct((g.chg || {})["1W"]) + " · 1M " + pct((g.chg || {})["1M"]) + " · 1Y " + pct((g.chg || {})["1Y"]) + " · " + esc(g.state ? PLAIN[g.state] : "")) +
-        t("Currencies " + LAYER_WORD[S.layer] + ", " + S.win, "<span style='color:" + PALETTES[S.palette].up + "'>" + (b.up || 0) + " up</span> · <span style='color:" + PALETTES[S.palette].dn + "'>" + (b.down || 0) + " down</span>", (b.flat || 0) + " flat of " + (b.n || 0) + " · the median moved " + pct(b.median)) +
-        t("By the rule, " + LAYER_WORD[S.layer], (st.pumping || 0) + " pumping · " + (st.dumping || 0) + " dumping", (st.steady || 0) + " holding steady · " + (st.rising || 0) + " rising · " + (st.falling || 0) + " falling · " + (st.mixed || 0) + " mixed") +
-        (top ? t("Strongest, " + S.win, esc(top.ccy) + " " + pct(top[S.layer].chg[S.win]), esc(top.name)) : "") + (bot && bot !== top ? t("Weakest, " + S.win, esc(bot.ccy) + " " + pct(bot[S.layer].chg[S.win]), esc(bot.name)) : "");
+        t("Currencies " + LAYER_WORD[ML()] + ", " + S.win, "<span style='color:" + PALETTES[S.palette].up + "'>" + (b.up || 0) + " up</span> · <span style='color:" + PALETTES[S.palette].dn + "'>" + (b.down || 0) + " down</span>", (b.flat || 0) + " flat of " + (b.n || 0) + " · the median moved " + pct(b.median)) +
+        t("By the rule, " + LAYER_WORD[ML()], (st.pumping || 0) + " pumping · " + (st.dumping || 0) + " dumping", (st.steady || 0) + " holding steady · " + (st.rising || 0) + " rising · " + (st.falling || 0) + " falling · " + (st.mixed || 0) + " mixed") +
+        (top ? t("Strongest, " + S.win, esc(top.ccy) + " " + pct(top[ML()].chg[S.win]), esc(top.name)) : "") + (bot && bot !== top ? t("Weakest, " + S.win, esc(bot.ccy) + " " + pct(bot[ML()].chg[S.win]), esc(bot.name)) : "");
     }
 
     /* ---- pumping, holding steady, dumping */
     function boardList(key, title, rows) {
-      var openAll = !!S.open[key], show = openAll ? rows : rows.slice(0, 8), tone = { pumping: 1, steady: 0, dumping: -1 }[key];
+      var openAll = !!S.open[key], show = openAll ? rows : rows.slice(0, 5), tone = { pumping: 1, steady: 0, dumping: -1 }[key];
       var h = "<div class='dm-board' data-board='" + key + "'><h3><span class='dm-badge' style='background:" + fill({ t: tone, kind: "state", state: key === "steady" ? "STEADY" : null }, S.palette) + "'>" + title + "</span><span class='dm-n'>" + rows.length + (rows.length === 1 ? " currency" : " currencies") + "</span></h3>";
       if (!rows.length) h += "<div class='dm-dim'>None today.</div>";
       show.forEach(function (r) {
-        var m = r[S.layer], who = (r.countries || []).map(function (i) { return cby[i] ? cby[i].name : i; });
+        var m = r[ML()], who = (r.countries || []).map(function (i) { return cby[i] ? cby[i].name : i; });
         h += "<div class='dm-item' data-ccy='" + esc(r.ccy) + "'><b>" + esc(r.name) + " <span class='dm-dim'>" + esc(r.ccy) + "</span></b><span>1M " + pct((m.chg || {})["1M"], 1) + "</span><span>3M " + pct((m.chg || {})["3M"], 1) + "</span>" +
           "<small>" + esc(who.length > 3 ? who.slice(0, 3).join(", ") + " and " + (who.length - 3) + " more" : who.join(", ")) + (m.fixed ? " · " + esc(m.why) : "") + (m.record ? " · at a record " + m.record + " in the bank's history" : "") + "</small></div>";
       });
-      if (rows.length > 8) h += "<button type='button' class='dm-more' data-open='" + key + "'>" + (openAll ? "Show the first 8" : "Show all " + rows.length) + "</button>";
+      if (rows.length > 5) h += "<button type='button' class='dm-more' data-open='" + key + "'>" + (openAll ? "Show the first 5" : "Show all " + rows.length) + "</button>";
       return h + "</div>";
     }
     function drawBoards() {
-      var b = boards(doc, by, S.layer);
-      q("#dm-h-boards").textContent = "Pumping, holding steady, dumping · " + LAYER_WORD[S.layer];
+      var b = boards(doc, by, ML());
+      q("#dm-h-boards").textContent = "Pumping, holding steady, dumping · " + LAYER_WORD[ML()];
       q("#dm-boards").innerHTML = "<div class='dm-boards'>" + boardList("pumping", "Pumping", b.pumping) + boardList("steady", "Holding steady", b.steady) + boardList("dumping", "Dumping", b.dumping) + "</div>" +
-        "<p class='dm-fine'>In between: " + b.rising.length + " rising, " + b.falling.length + " falling, " + b.mixed.length + " mixed (all in the table below). " + esc(((doc.rules || {})[S.layer === "gold" ? "gold_bands" : "pumping"]) || "") + " " + esc((doc.rules || {}).steady || "") + "</p>";
+        "<p class='dm-fine'>In between: " + b.rising.length + " rising, " + b.falling.length + " falling, " + b.mixed.length + " mixed (all in the table below). " + esc(((doc.rules || {})[ML() === "gold" ? "gold_bands" : "pumping"]) || "") + " " + esc((doc.rules || {}).steady || "") + "</p>";
     }
 
     /* ---- every country */
@@ -497,6 +812,7 @@
       if (u && u.record) h += tile("A record", "Record " + u.record, "the " + (u.record === "low" ? "lowest" : "highest") + " close against the dollar the bank holds, since " + esc(day(row.history_from)));
       if (row.bad_prints_dropped) h += tile("Bad prints left out", String(row.bad_prints_dropped.length), esc(row.bad_prints_dropped.slice(-4).map(day).join(", ")) + ": a jump the next close took back");
       if (row.held_back) h += tile("Its last close is held back", fmtPct(row.held_back[1]), "on " + esc(day(row.held_back[0])) + ": this quote has printed badly before, so the jump waits for the next close to confirm it");
+      dollarFacts(doc, c).forEach(function (f) { h += "<div class='dm-tile dm-fact'" + (f.card ? " data-card='" + esc(f.card) + "' style='cursor:pointer' title='Jump to its card on your desk'" : "") + "><small>" + esc(f.small) + "</small><b>" + esc(f.big) + "</b><em>" + esc(f.em) + "</em></div>"; });
       h += "</div><div id='dm-sheet-more'></div>";
       el.innerHTML = h;
       more(row);
@@ -516,11 +832,11 @@
       m.innerHTML = h;
       wireCharts(m);
     }
-    /* bring a block to the top of the view by scrolling the view itself: the page around the desk does not move */
-    function bring(el, smooth) {
-      if (!el) return;
-      var top = el.getBoundingClientRect().top - host.getBoundingClientRect().top + host.scrollTop - 8;
-      if (host.scrollTo) host.scrollTo({ top: Math.max(0, top), behavior: smooth === false ? "auto" : "smooth" }); else host.scrollTop = Math.max(0, top);
+    /* bring a block to the top of his desk's scroll box: the page around the desk does not move */
+    function bring(el, smooth, gap) {
+      if (!el || !macroBody) return;
+      var top = el.getBoundingClientRect().top - macroBody.getBoundingClientRect().top + macroBody.scrollTop - (gap || 8);
+      if (macroBody.scrollTo) macroBody.scrollTo({ top: Math.max(0, top), behavior: smooth === false ? "auto" : "smooth" }); else macroBody.scrollTop = Math.max(0, top);
     }
     function open(iso, scroll) {
       S.sel = iso; tip.style.display = "none";
@@ -535,7 +851,7 @@
     function openCcy(code) { var r = by[code]; if (!r) return; var iso = (r.countries || [])[0]; if (S.sel && cby[S.sel] && cby[S.sel].ccy === code) iso = S.sel; if (iso) open(iso); }
     function method() {
       var r = doc.rules || {}, chk = checkGold(doc), gf = (doc.gold || {}).future, gs = (doc.gold || {}).spot || {};
-      var h = "<div class='dm-cols'><div><h3>How it is measured</h3><ul class='dm-rules'>" + ["measure", "windows", "sessions", "pumping", "steady", "between", "gold_bands", "gold_days", "fixed", "bad_prints", "dollar", "shared", "blank"].map(function (k) { return r[k] ? "<li>" + esc(r[k]) + "</li>" : ""; }).join("") + "</ul>" +
+      var h = "<div class='dm-cols'><div><h3>How it is measured</h3><ul class='dm-rules'>" + ["measure", "windows", "sessions", "pumping", "steady", "between", "gold_bands", "gold_days", "fixed", "bad_prints", "dollar", "shared", "blank"].map(function (k) { return r[k] ? "<li>" + esc(r[k]) + "</li>" : ""; }).join("") + (doc.fred && doc.fred.rule ? "<li>" + esc(doc.fred.rule) + "</li>" : "") + "</ul>" +
         "<p class='dm-fine' id='dm-check'>" + (chk.n ? "Checked on this page: for " + chk.ok + " of " + chk.n + " currencies, gold priced in the currency equals gold in dollars times the currency's quote, within 0.2%" + (chk.worst > 0.2 ? " (widest gap " + chk.worst.toFixed(2) + "%, " + esc(chk.who) + ")" : "") + "." : "") + "</p>" +
         "<p class='dm-fine'>" + esc((doc.gold || {}).note || "") + (gf ? " Spot " + fmtPct((gs.chg || {})["1M"]) + " over a month, the future " + fmtPct((gf.chg || {})["1M"]) + "." : "") + "</p></div>" +
         "<div><h3>Where it is read</h3><div class='dm-x'><table class='dm-t'><tbody>" + (doc.sources || []).map(function (s) { return "<tr><td class='l'>" + esc(s.what) + "</td><td class='l dm-dim dm-key'>" + esc(s.key) + "</td><td class='l dm-dim'>" + esc(s.engine) + "</td></tr>"; }).join("") + "</tbody></table></div>" +
@@ -545,13 +861,127 @@
         ((doc.notes || []).length ? "<h3>Notes of this run</h3><ul class='dm-rules'>" + doc.notes.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + "</div></div>";
       q("#dm-method").innerHTML = h;
     }
-    function render() { q("#dm-status").innerHTML = statusLine(doc); glance(); bar(); drawMap(); drawBoards(); tableBar(); table(); sheet(); method(); host.setAttribute("data-drawn", "1"); }
+    /* ---- dollar shortage: the measures, the swap lines by central bank, Treasuries by country */
+    function miniHead(table, cols) {
+      var st = S.ssort[table];
+      return "<thead><tr>" + cols.map(function (c) { return "<th class='" + (c.text ? "l " : "") + (st && st.key === c.k ? "on" : "") + "' data-ssort='" + table + ":" + c.k + "'" + (c.text ? " data-text='1'" : "") + (c.tip ? " title='" + esc(c.tip) + "'" : "") + ">" + esc(c.t) + (st && st.key === c.k ? (st.dir === "asc" ? " ▲" : " ▼") : "") + "</th>"; }).join("") + "</tr></thead>";
+    }
+    var SWAP_COLS = [
+      { k: "bank", t: "Central bank", text: true, get: function (b) { return b.bank; } },
+      { k: "now", t: "Drawn now", tip: "operations that have settled and not yet matured", get: function (b) { return b.now; } },
+      { k: "last", t: "Last operation", tip: "the day it was traded", get: function (b) { return b.last.traded; } },
+      { k: "lastusd", t: "Its size", get: function (b) { return b.last.usd; } },
+      { k: "peak", t: "Largest since 2010", tip: "the largest book the operations add up to, since the list begins in May 2010", get: function (b) { return b.peak.usd; } },
+      { k: "peakday", t: "On", get: function (b) { return b.peak.date; } },
+      { k: "year", t: "12 months", tip: "operations in the last twelve months", get: function (b) { return b.year.ops; } }
+    ];
+    var HOLD_COLS = [
+      { k: "name", t: "Country", text: true, get: function (x) { return x.name; } },
+      { k: "bn", t: "Held, $ bn", get: function (x) { return x.bn; } },
+      { k: "c3", t: "3 months", tip: "change, $ bn", get: function (x) { return x.chg_3m; } },
+      { k: "c12", t: "12 months", tip: "change, $ bn", get: function (x) { return x.chg_12m; } },
+      { k: "p12", t: "12 months, %", get: function (x) { return x.pct_12m; } }
+    ];
+    function sorted(table, cols, rows) { var st = S.ssort[table], col = st && cols.filter(function (c) { return c.k === st.key; })[0]; return col ? sortMini(rows, col.get, st.dir) : rows; }
+    function shortage() {
+      var el = q("#dm-short"), g = sh().gauges, sw = sh().swaps, ho = sh().holders, h = "";
+      if (!g && !sw && !ho) { el.innerHTML = "<p class='dm-dim' id='dm-short-wait'>The dollar-shortage measures, the swap lines by central bank and Treasuries by country are added by the engine's run (once a day, 23:52 UTC). The eight dollar-shortage cards of your desk are below as always.</p>"; return; }
+      if (g) {
+        var hot = [];
+        h += "<div class='dm-tiles dm-gauges' id='dm-gauges'>";
+        gaugeGroups(g).forEach(function (grp) {
+          grp.ids.forEach(function (id) {
+            var m = g.measures[id], pl = gaugePlace(m), ch = m.change || {};
+            if (pl.hot) hot.push(gaugeName(g, id));
+            h += "<a class='dm-tile dm-gauge' data-gauge='" + esc(id) + "' data-part='" + esc(grp.id) + "' href='/sovereign-desk.html?view=dollar&m=" + encodeURIComponent(id) + "' target='_blank' rel='noopener' title='" +
+              esc((m.what || m.label || "") + (m.worse ? " A shortage shows as " + m.worse + "." : "") + " Opens its whole history on the Sovereign desk.") + "'>" +
+              "<span class='dm-gtag'>" + esc(grp.name) + "</span><small>" + esc(gaugeName(g, id)) + "</small><b>" + gfmt(m.unit, m.value) + "</b>" + spark(m.spark, 96, 24, pl.hot ? AMBER : INK.mute) +
+              "<em>" + esc(day(m.date)) + " · 1m " + gfmt(m.unit, ch["1m"], true) + " · 12m " + gfmt(m.unit, ch["12m"], true) + "</em>" +
+              "<em class='dm-place" + (pl.hot ? " dm-hot" : "") + "'>" + esc(pl.text) + (pl.hot ? " · the side a shortage shows on" : "") + "</em></a>";
+          });
+        });
+        h += "</div>";
+        h = "<p class='dm-quote' id='dm-short-read'>" + (hot.length ? "<b>" + hot.length + " of the measures stand on the side a dollar shortage shows on:</b> " + esc(hot.join(", ")) + "." : "<b>None of the measures stands on the side a dollar shortage shows on.</b>") +
+          " The lending lines are almost idle: " + (g.measures.FED_SWAPS ? "the Fed's swap lines " + gfmt("usd_bn", g.measures.FED_SWAPS.value) : "") + (g.measures.AUX_FX_EA ? ", the Eurosystem's foreign-currency lending " + gfmt("eur_bn", g.measures.AUX_FX_EA.value) : "") +
+          ". <span class='dm-dim'>Measures of " + esc(day(g.generated_at)) + ", from the Sovereign desk's dollar-shortage document; each opens its whole history there.</span></p>" + h;
+      }
+      var nrows = ((sw && sw.banks) || []).length + ((ho && ho.rows) || []).length;
+      h += "<div class='dm-foldbar' style='margin-top:12px'><button type='button' class='dm-more' data-fold='short'>" + (S.fold.short ? "Show the swap lines by central bank and Treasuries by country · " + nrows + " rows" : "Hide the two tables") + "</button></div>";
+      if (S.fold.short) { el.innerHTML = h; return; }
+      h += "<div class='dm-cols' id='dm-short-tables'>";
+      if (sw) {
+        h += "<div><h3>The Federal Reserve's swap lines, by central bank</h3><div class='dm-x'><table class='dm-t' id='dm-swaps'>" + miniHead("swaps", SWAP_COLS) + "<tbody>" + sorted("swaps", SWAP_COLS, sw.banks || []).map(function (b) {
+          return "<tr data-bank='" + esc(b.ccy || "") + "'><td class='l'>" + esc(b.bank) + (b.standing ? " <span class='dm-dim'>· standing</span>" : "") + "</td><td>" + (b.now > 0 ? "<b style='color:" + AMBER + "'>" + fmtUsd(b.now) + "</b>" : "<span class='dm-dim'>nothing</span>") + "</td><td>" + esc(day(b.last.traded)) + "</td><td>" + fmtUsd(b.last.usd) + "</td><td>" + fmtUsd(b.peak.usd) + "</td><td>" + esc(day(b.peak.date)) + "</td><td>" + b.year.ops + "</td></tr>";
+        }).join("") + "</tbody></table></div><p class='dm-fine'>" + esc(sw.note || "") + " Click a row to see it on the map.</p></div>";
+      }
+      if (ho) {
+        h += "<div><h3>Treasuries held, by country · " + esc(ho.as_of) + "</h3><div class='dm-x'><table class='dm-t' id='dm-holders'>" + miniHead("holders", HOLD_COLS) + "<tbody>" + sorted("holders", HOLD_COLS, ho.rows || []).map(function (x) {
+          return "<tr data-holder='" + esc(x.iso3 || "") + "'><td class='l'>" + esc(x.name) + (x.iso3 && cby[x.iso3] ? "" : " <span class='dm-dim'>· not on the map</span>") + "</td><td>" + group(x.bn, 1) + "</td><td>" + pctBn(x.chg_3m) + "</td><td>" + pctBn(x.chg_12m) + "</td><td>" + pct(x.pct_12m, 1) + "</td></tr>";
+        }).join("") + "<tr class='dm-total'><td class='l'>All foreign holders</td><td>" + group(ho.total.bn, 1) + "</td><td>" + pctBn(ho.total.chg_3m) + "</td><td>" + pctBn(ho.total.chg_12m) + "</td><td>" + pct(ho.total.pct_12m, 1) + "</td></tr></tbody></table></div><p class='dm-fine'>" + esc(ho.note || "") + " Click a row to see it on the map.</p></div>";
+      }
+      el.innerHTML = h + "</div>";
+    }
+    function pctBn(v) { return isNum(v) ? "<span style='color:" + colour(v) + "'>" + (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "</span>" : "<span class='dm-dim'>–</span>"; }
 
-    tabs.addEventListener("click", function (ev) { var el = ev.target.closest("[data-dwview]"); if (el) setView(el.getAttribute("data-dwview")); });
+    /* ---- every series of his desk, with the cards' own figures */
+    var FRED_COLS = [["title", "Series", true], ["last", "Last"], ["date", "As of"], ["W", "Week"], ["M", "Month"], ["Q", "Quarter"], ["Y", "Year"]];
+    function famOpen(i) { return S.ffold[i] != null ? S.ffold[i] : (i === 0 || i === 2); }      /* the DXY with its six currencies and the Fed's daily indexes open; the rest one click away */
+    function fred() {
+      var el = q("#dm-fred"), f = doc.fred;
+      if (!f) { el.innerHTML = "<p class='dm-dim' id='dm-fred-wait'>Every series of your desk is put on the map by the engine's run (once a day, 23:52 UTC). The cards themselves are below as always.</p>"; return; }
+      q("#dm-h-fred").textContent = "Every dollar index and series from FRED, on the map · " + f.cards + " series in " + f.families.length + " families";
+      var h = "<p class='dm-fine'>The same " + f.cards + " series as the cards of your desk below, family by family, with the cards' own figures. <b>On the map</b> draws what an index is made of; a title jumps to its card.</p>";
+      f.families.forEach(function (fam, i) {
+        var open = famOpen(i), rows = fredRows(f, fam, S.fsort);
+        h += "<div class='dm-fam' data-fam='" + i + "'><div class='dm-fam-h'><b>" + esc(fam.name) + "</b><span class='dm-dim'>" + fam.ids.length + " series</span><button type='button' class='dm-more' data-ffold='" + i + "'>" + (open ? "Hide" : "Show all " + fam.ids.length) + "</button></div>";
+        if (!open) { h += "</div>"; return; }
+        h += "<div class='dm-x'><table class='dm-t dm-fred-t'><thead><tr>" + FRED_COLS.map(function (c) {
+          var on = S.fsort && S.fsort.key === c[0];
+          return "<th class='" + (c[2] ? "l " : "") + (on ? "on" : "") + "' data-fsort='" + c[0] + "'" + (c[2] ? " data-text='1'" : "") + ">" + c[1] + (on ? (S.fsort.dir === "asc" ? " ▲" : " ▼") : "") + "</th>";
+        }).join("") + "<th>Trend</th><th></th></tr></thead><tbody>";
+        rows.forEach(function (x) {
+          var s = x.s, can = !!(s.basket || s.ccy), chg = s.chg || {};
+          h += "<tr data-fid='" + esc(x.id) + "'" + (S.layer === "idx" && S.idx === x.id ? " class='sel'" : "") + "><td class='l'><span class='dm-link' data-card='" + esc(x.id) + "' title='Jump to its card on your desk'>" + esc(s.title || x.id) + "</span> <span class='dm-dim'>" + esc(x.id.replace(/^flows:ecb-dollar\//, "")) + "</span></td>" +
+            (s.missing ? "<td colspan='7' class='dm-dim'>not read this run</td>" : "<td>" + fmtQuote(s.last) + "</td><td>" + esc(day(s.date)) + "</td>" + ["W", "M", "Q", "Y"].map(function (k) { return "<td data-h='" + k + "'>" + pct(chg[k]) + "</td>"; }).join("") + "<td>" + spark(s.spark, 84, 20, s.ended ? INK.dim : INK.usd) + "</td>") +
+            "<td>" + (can ? "<button type='button' class='dm-more dm-onmap' data-onmap='" + esc(x.id) + "'>On the map</button>" : "") + "</td></tr>";
+        });
+        h += "</tbody></table></div></div>";
+      });
+      el.innerHTML = h;
+    }
+    function folds() {
+      var n = (doc && doc.countries || []).length;
+      q("[data-fold='table']").textContent = S.fold.table ? "Show the table of all " + n + " countries" : "Hide the table";
+      q("[data-fold='method']").textContent = S.fold.method ? "Show how it is measured and where it is read" : "Hide";
+      q("#dm-fold-table").hidden = !!S.fold.table; q("#dm-method").hidden = !!S.fold.method;
+    }
+    function render() {
+      if (!has(S.layer)) S.layer = "usd";
+      if (S.layer === "idx" && !fs()[S.idx]) S.idx = "calc:dxy";
+      if (S.layer === "short" && ((S.short === "holders" && !sh().holders) || (S.short !== "holders" && !sh().swaps))) S.short = sh().swaps ? "swaps" : "holders";
+      q("#dm-status").innerHTML = statusLine(doc); bar(); idxHead(); drawMap(); under(); glance(); drawBoards(); shortage(); fred(); tableBar(); table(); sheet(); method(); folds();
+      host.setAttribute("data-drawn", "1"); host.setAttribute("data-maplayer", S.layer);
+    }
+
+    tabs.addEventListener("click", function (ev) {
+      var el = ev.target.closest("[data-dwgo]");
+      if (el) { setView(el.getAttribute("data-dwgo")); return; }
+      if (ev.target.closest("[data-dwhide]")) setHidden(!hidden);
+    });
     host.addEventListener("click", function (ev) {
       var t = ev.target, el;
       if ((el = t.closest("[data-layer]"))) { S.layer = el.getAttribute("data-layer"); S.sort = { key: "m" + S.win, dir: "desc" }; save(); render(); return; }
-      if ((el = t.closest("[data-win]"))) { var was = "m" + S.win; S.win = el.getAttribute("data-win"); if (S.sort.key === was || /^o/.test(S.sort.key)) S.sort = { key: "m" + S.win, dir: S.sort.dir }; save(); bar(); drawMap(); glance(); table(); return; }
+      if ((el = t.closest("[data-idx]"))) { S.idx = el.getAttribute("data-idx"); save(); bar(); idxHead(); drawMap(); under(); fred(); return; }
+      if ((el = t.closest("[data-short]"))) { S.short = el.getAttribute("data-short"); save(); bar(); idxHead(); drawMap(); return; }
+      if ((el = t.closest("[data-onmap]"))) { S.layer = "idx"; S.idx = el.getAttribute("data-onmap"); save(); render(); bring(host); return; }
+      if ((el = t.closest("[data-card]"))) { goCard(el.getAttribute("data-card")); return; }
+      if ((el = t.closest("[data-ffold]"))) { var fi = +el.getAttribute("data-ffold"); S.ffold[fi] = !famOpen(fi); fred(); return; }
+      if ((el = t.closest("th[data-fsort]"))) { S.fsort = nextSort(S.fsort || { key: null }, el.getAttribute("data-fsort"), !!el.getAttribute("data-text")); fred(); return; }
+      if ((el = t.closest("th[data-ssort]"))) { var sp = el.getAttribute("data-ssort").split(":"); S.ssort[sp[0]] = nextSort(S.ssort[sp[0]] || { key: null }, sp[1], !!el.getAttribute("data-text")); shortage(); return; }
+      if ((el = t.closest("[data-fold]"))) { var fk = el.getAttribute("data-fold"); S.fold[fk] = !S.fold[fk]; save(); if (fk === "short") shortage(); else folds(); return; }
+      if ((el = t.closest("tr[data-bank]"))) { S.layer = "short"; if (S.short === "holders") S.short = "swaps"; save(); render(); bring(host); return; }
+      if ((el = t.closest("tr[data-holder]"))) { S.layer = "short"; S.short = "holders"; save(); render(); var hi = el.getAttribute("data-holder"); if (hi && cby[hi]) open(hi, false); bring(host); return; }
+      if ((el = t.closest("[data-win]"))) { var was = "m" + S.win; S.win = el.getAttribute("data-win"); if (S.sort.key === was || /^o/.test(S.sort.key)) S.sort = { key: "m" + S.win, dir: S.sort.dir }; save(); bar(); drawMap(); under(); glance(); table(); return; }
       if ((el = t.closest("[data-smode]"))) { S.smode = el.getAttribute("data-smode"); save(); bar(); drawMap(); return; }
       if ((el = t.closest("[data-view]"))) { S.view = el.getAttribute("data-view"); save(); bar(); drawMap(); return; }
       if ((el = t.closest("[data-pal]"))) { S.palette = el.getAttribute("data-pal"); save(); render(); return; }
@@ -568,6 +998,7 @@
       if ((el = t.closest("[data-ccy]"))) { openCcy(el.getAttribute("data-ccy")); return; }
       if ((el = t.closest("[data-iso]")) && cby[el.getAttribute("data-iso")]) { open(el.getAttribute("data-iso")); return; }
     });
+    host.addEventListener("change", function (ev) { if (ev.target.id === "dm-idx-more") { S.idx = ev.target.value; save(); bar(); idxHead(); drawMap(); under(); fred(); } });
     host.addEventListener("input", function (ev) { if (ev.target.id === "dm-find") { S.find = ev.target.value.trim().toLowerCase(); table(); } });
     var tip = q("#dm-tip");
     host.addEventListener("mousemove", function (ev) {
@@ -581,19 +1012,32 @@
       tip.style.left = x + "px"; tip.style.top = y + "px";
     });
     host.addEventListener("mouseleave", function () { tip.style.display = "none"; });
-    host.addEventListener("scroll", function () { tip.style.display = "none"; });
+    if (macroBody) {
+      var ticking = false;
+      macroBody.addEventListener("scroll", function () {
+        if (host.parentNode === macroBody) lastTop = macroBody.scrollTop;
+        tip.style.display = "none";
+        if (!ticking) { ticking = true; (win.requestAnimationFrame || win.setTimeout)(function () { ticking = false; syncNav(); }, 60); }
+      });
+      if (win.MutationObserver) new win.MutationObserver(function () { if (host.parentNode !== macroBody || macroBody.firstChild !== host || host.hidden === (!hidden && !searching())) { place(); syncNav(); } }).observe(macroBody, { childList: true });
+      var box = doc0.getElementById("macro-search-input");
+      if (box) box.addEventListener("input", function () { if (searching()) lastTop = 0; win.setTimeout(function () { place(); syncNav(); }, 0); });
+    }
 
-    var api2 = { setView: setView, state: S, host: host, tabs: tabs, bring: bring };
+    var api2 = { setView: setView, setHidden: setHidden, state: S, host: host, tabs: tabs, bring: bring, body: macroBody, cardOf: cardOf, isHidden: function () { return hidden; } };
     win.JHDollarMapView = api2;
-    setView(view, true);
+    place(); drawTabs();
+    getJson(KEYS.world).then(function (w) { world = w; if (doc) drawMap(); }).catch(function () { world = { failed: true }; if (doc) drawMap(); });
     return getJson(KEYS.desk).then(function (d) {
       doc = d;
       (doc.currencies || []).forEach(function (r) { by[r.ccy] = r; });
       (doc.countries || []).forEach(function (c) { cby[c.iso3] = c; });
       if (S.sel && !cby[S.sel]) S.sel = null;
       host.setAttribute("data-ready", "1"); tabs.setAttribute("data-ready", "1");
-      drawTabs();
-      if (view === "map") { render(); if (S.sel) open(S.sel, false); }
+      drawTabs(); render();
+      if (S.sel) open(S.sel, false);
+      if (params.get("view") === "indexes") win.setTimeout(function () { goDesk(false); }, 0);
+      else if (params.get("view") === "short" || params.get("view") === "fred") win.setTimeout(function () { setView(params.get("view"), false); }, 0);
       return api2;
     }).catch(function (e) {
       q("#dm-status").innerHTML = "<b>The desk's document could not be read</b> <span class='dm-dim'>(" + esc(e && e.message) + "). It is written once a day by justhodl-dollar-desk.</span>";
@@ -605,7 +1049,9 @@
   var api = {
     mount: mount, PALETTES: PALETTES, WINDOWS: WINDOWS, LAYERS: LAYERS, SPAN: SPAN, STATES: STATES, PLAIN: PLAIN, STATE_TONE: STATE_TONE, VIEWS: VIEWS, KEYS: KEYS, CSS: CSS,
     project: project, rowOf: rowOf, valueOf: valueOf, goldIn: goldIn, fill: fill, layerTitle: layerTitle, legendStops: legendStops, tableRows: tableRows, columns: columns, sortRows: sortRows, nextSort: nextSort, toCsv: toCsv,
-    checkGold: checkGold, statusLine: statusLine, boards: boards, fmtPct: fmtPct, fmtQuote: fmtQuote, group: group, day: day, mix: mix
+    checkGold: checkGold, statusLine: statusLine, boards: boards, mlayer: mlayer, basketFor: basketFor, memberMap: memberMap, byWeight: byWeight, bankOf: bankOf, holderOf: holderOf,
+    usdTone: usdTone, fmtUsd: fmtUsd, fmtW: fmtW, contrib: contrib, gaugeGroups: gaugeGroups, gaugeName: gaugeName, gfmt: gfmt, gaugePlace: gaugePlace, fredRows: fredRows, sortMini: sortMini, dollarFacts: dollarFacts,
+    MAIN_IDX: MAIN_IDX, SHORT_MODES: SHORT_MODES, CARD_WIN: CARD_WIN, NO_BASKET: NO_BASKET, fmtPct: fmtPct, fmtQuote: fmtQuote, group: group, day: day, mix: mix
   };
   return api;
 });
