@@ -201,15 +201,15 @@ def main():
                 page.evaluate("() => document.getElementById('btn-cot').click()")
             page.wait_for_selector("#ws-overlay.on iframe", timeout=20000)
             src = page.evaluate("() => document.querySelector('#ws-overlay iframe').getAttribute('src')")
-            frame = next((f for f in page.frames if "cot-extremes" in (f.url or "")), None)
             n_tiles, f_status = 0, ""
-            if frame:
-                try:
-                    frame.wait_for_selector(".cd-tile", timeout=45000)
-                    n_tiles = frame.evaluate("() => document.querySelectorAll('.cd-tile').length")
-                    f_status = frame.evaluate("() => (document.querySelector('.cd-status') || {}).innerText || ''")
-                except Exception:               # noqa: BLE001
-                    n_tiles = 0
+            try:                                # the frame takes a moment to leave about:blank: wait inside it, do not look it up by address at once
+                inner = page.frame_locator("#ws-overlay iframe")
+                inner.locator(".cd-tile").first.wait_for(timeout=60000)
+                page.wait_for_timeout(800)
+                n_tiles = inner.locator(".cd-tile").count()
+                f_status = inner.locator(".cd-status").inner_text()
+            except Exception as exc:            # noqa: BLE001
+                r.log("the desk inside the chart was not read: %s" % str(exc)[:160])
             check("cot-extremes.html" in (src or "") and n_tiles == 62 and want_due in f_status, "a click on it opens the desk inside the chart: %s, %d tiles, the status line as on the page" % (src, n_tiles))
             page.wait_for_timeout(600)
             shots["5-chart-desk"] = page.screenshot(type="jpeg", quality=45)
