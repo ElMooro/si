@@ -18,6 +18,7 @@ SERIES_DAYS = 760          # daily points kept in a country document
 CDS_REGION = {"Africa": "mea", "Middle East": "mea", "DM Asia-Pacific": "apac", "EM Asia": "apac", "DM Europe": "eur", "EM Europe & CIS": "eur", "LatAm": "latam",
               "North America": "na"}
 JUMP_Z, JUMP_PCT = 2.0, 1.5
+MIN_BASKET = 10            # under this many companies a basket is shown on the sheet but is not read as what moved the market
 
 
 def _days(a, b):
@@ -280,7 +281,8 @@ def build(store, now=None, log=print):
                 heads = [h for h in heads_all if first < h["d"] <= today]
                 got = C.read(w, {"r": r_usd, "r_loc": (stock.get("loc") or {}).get(w), "basis": stock["basis"], "fx": (row.get("fx") or {}).get("chg", {}).get(w),
                                  "beta": stock.get("beta"), "world": world_m["ch"].get(w) if world_m else None, "dy": (bond or {}).get("chg", {}).get(w),
-                                 "dcds": (cds or {}).get("chg", {}).get(w), "leaders": leaders, "events": evs, "headlines": heads}, c)
+                                 "dcds": (cds or {}).get("chg", {}).get(w), "leaders": leaders if (leaders and (leaders["n"] >= MIN_BASKET or stock["basis"] == "basket")) else None,
+                                 "events": evs, "headlines": heads}, c)
                 if got:
                     got["from"] = first
                     got["events"] = [e for e in evs if e.get("s") is not None or e.get("rate")][:6]
@@ -319,6 +321,9 @@ def build(store, now=None, log=print):
         if leaders:
             doc["leaders"] = {"day": prof_day, "earlier": prof_days, "n": leaders["n"], "listed": leaders["listed"], "basket": leaders["basket"], "covered": leaders["covered"],
                               "rows": leaders["rows"], "sectors": leaders["sectors"]}
+            if leaders["refused"]:
+                doc["leaders"]["refused"] = leaders["refused"]
+                notes.append("%s: market value not believed (above $%.0f trillion as filed), left out of the basket: %s" % (c["name"], L.VALUE_LIMIT_USD / 1e12, ", ".join(leaders["refused"])))
         if ev_all:
             doc["events"] = {"released": [e for e in ev_all if e.get("a") is not None and e["d"] <= today][:40],
                              "ahead": sorted([e for e in ev_all if e.get("a") is None and e["d"] >= today], key=lambda e: (e["d"], e["t"] or ""))[:20]}

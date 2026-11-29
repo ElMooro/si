@@ -26,8 +26,8 @@ COUNTRIES = [
     _c("US", "USA", "United States", "na", "DM", "USD", ("^GSPC", "S&P 500"), "SPY", ("NASDAQ", "NYSE", "AMEX"),
        words=("United States", r"U\.S\.", "Wall Street", "S&P 500", "Nasdaq", "Dow", "Federal Reserve", "Fed", "Treasury yields")),
     _c("CA", "CAN", "Canada", "na", "DM", "CAD", ("^GSPTSE", "S&P/TSX Composite"), "EWC", ("TSX",), words=("Canada", "Canadian", "TSX", "Bank of Canada", "loonie")),
-    _c("MX", "MEX", "Mexico", "latam", "EM", "MXN", ("^MXX", "IPC Mexico"), "EWW", ("MEX",), words=("Mexico", "Mexican", "Banxico", "peso")),
-    _c("BR", "BRA", "Brazil", "latam", "EM", "BRL", ("^BVSP", "Ibovespa"), "EWZ", ("SAO",), words=("Brazil", "Brazilian", "Bovespa", "Ibovespa", "Petrobras", "real")),
+    _c("MX", "MEX", "Mexico", "latam", "EM", "MXN", ("^MXX", "IPC Mexico"), "EWW", ("MEX",), words=("Mexico", "Mexican", "Banxico")),
+    _c("BR", "BRA", "Brazil", "latam", "EM", "BRL", ("^BVSP", "Ibovespa"), "EWZ", ("SAO",), words=("Brazil", "Brazilian", "Bovespa", "Ibovespa", "Petrobras")),
     _c("AR", "ARG", "Argentina", "latam", "FM", "ARS", ("^MERV", "S&P Merval"), "ARGT", ("BUE",), words=("Argentina", "Argentine", "Merval", "Milei")),
     _c("CL", "CHL", "Chile", "latam", "EM", "CLP", None, "ECH", ("SGO",), words=("Chile", "Chilean")),
     _c("CO", "COL", "Colombia", "latam", "EM", "COP", None, "COLO", ("BVC",), words=("Colombia", "Colombian")),
@@ -68,11 +68,11 @@ COUNTRIES = [
        words=("China", "Chinese", "Shanghai", "Shenzhen", "PBOC", "yuan", "renminbi", "Beijing")),
     _c("HK", "HKG", "Hong Kong", "apac", "DM", "HKD", ("^HSI", "Hang Seng"), "EWH", ("HKSE",), dom=("HK", "CN", "MO"), words=("Hong Kong", "Hang Seng")),
     _c("TW", "TWN", "Taiwan", "apac", "EM", "TWD", ("^TWII", "Taiwan Weighted"), "EWT", ("TAI",), words=("Taiwan", "Taiwanese", "TSMC", "Taiex")),
-    _c("KR", "KOR", "South Korea", "apac", "EM", "KRW", ("^KS11", "KOSPI"), "EWY", ("KSC",), words=("Korea", "Korean", "KOSPI", "Kospi", "Samsung", "SK Hynix", "won", "Bank of Korea")),
+    _c("KR", "KOR", "South Korea", "apac", "EM", "KRW", ("^KS11", "KOSPI"), "EWY", ("KSC",), words=("Korea", "Korean", "KOSPI", "Kospi", "Samsung", "SK Hynix", "Bank of Korea")),
     _c("IN", "IND", "India", "apac", "EM", "INR", ("^NSEI", "Nifty 50"), "INDA", ("NSE",), words=("India", "Indian", "Nifty", "Sensex", "RBI", "rupee", "Mumbai")),
     _c("ID", "IDN", "Indonesia", "apac", "EM", "IDR", ("^JKSE", "Jakarta Composite"), "EIDO", ("JKT",), words=("Indonesia", "Indonesian", "rupiah", "Jakarta")),
     _c("MY", "MYS", "Malaysia", "apac", "EM", "MYR", ("^KLSE", "FTSE Bursa Malaysia KLCI"), "EWM", ("KLS",), words=("Malaysia", "Malaysian", "ringgit")),
-    _c("SG", "SGP", "Singapore", "apac", "DM", "SGD", ("^STI", "Straits Times"), "EWS", ("SES",), words=("Singapore", "Singaporean", "MAS")),
+    _c("SG", "SGP", "Singapore", "apac", "DM", "SGD", ("^STI", "Straits Times"), "EWS", ("SES",), words=("Singapore", "Singaporean")),
     _c("TH", "THA", "Thailand", "apac", "EM", "THB", ("^SET.BK", "SET"), "THD", ("SET",), words=("Thailand", "Thai", "baht", "Bangkok")),
     _c("PH", "PHL", "Philippines", "apac", "EM", "PHP", None, "EPHE", (), words=("Philippines", "Philippine", "Manila")),
     _c("VN", "VNM", "Vietnam", "apac", "FM", "VND", None, "VNM", (), words=("Vietnam", "Vietnamese", "dong", "Hanoi")),
@@ -85,7 +85,7 @@ BY_ISO2 = {c["iso2"]: c for c in COUNTRIES}
 # Benchmarks drawn beside the countries (dollars, from the Polygon bank).  The first is the world every market is read against.
 BENCHMARKS = [("ACWI", "World", "all countries"), ("EFA", "Developed ex-US", "Europe, Australasia, Far East"), ("EEM", "Emerging markets", "MSCI emerging"),
               ("EZU", "Euro area", "MSCI Eurozone"), ("AAXJ", "Asia ex-Japan", "MSCI all Asia ex-Japan"), ("ILF", "Latin America", "S&P Latin America 40"),
-              ("FM", "Frontier markets", "MSCI frontier and select emerging"), ("AFK", "Africa", "Africa index fund")]
+              ("AFK", "Africa", "Africa index fund")]
 WORLD = "ACWI"
 
 # The first engine's fifteen funds, kept in its own document for the engines and pages that read it.

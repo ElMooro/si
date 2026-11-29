@@ -174,7 +174,10 @@ def make_warehouse(drop_indexes=False):
         {"publishedDate": "2026-11-27 13:00:00", "publisher": "Made Up Wire", "title": "UKRAINE grain deal talks resume", "url": "https://example.test/d"}])
     s[W.NEWS_ROOTS[1][1] + "2026-11-26.json.gz"] = gz([
         {"publishedDate": "2026-11-26 08:00:00", "publisher": "Made Up FX", "symbol": "USDJPY", "title": "Dollar slips against Asian peers", "url": "https://example.test/e"},
-        {"publishedDate": "2026-11-26 09:00:00", "publisher": "Made Up FX", "symbol": "EURUSD", "title": "Euro steadies", "url": "https://example.test/f"}])
+        {"publishedDate": "2026-11-26 09:00:00", "publisher": "Made Up FX", "symbol": "EURUSD", "title": "Euro steadies", "url": "https://example.test/f"},
+        {"publishedDate": "2026-11-26 09:30:00", "publisher": "Made Up FX", "symbol": "USDJPY", "title": "USD/JPY Price Forecast: Japanese yen tests resistance", "url": "https://example.test/g"},
+        {"publishedDate": "2026-11-26 10:00:00", "publisher": "Made Up FX", "symbol": "USDJPY", "title": "Japanese yen firms after Tokyo inflation data", "url": "https://example.test/h"},
+        {"publishedDate": "2026-11-26 11:00:00", "publisher": "Made Up FX", "symbol": "USDBRL", "title": "Commercial real estate activity falls as the home team won", "url": "https://example.test/i"}])
     return s
 
 
@@ -264,14 +267,18 @@ def test_companies_are_home_listings_one_line_each():
             company("ADR.L", "Receipt Plc", 10, 9e10, 0.0, "GBp", "LSE", "GB", adr="true"),
             company("ETF.L", "Some Fund", 10, 9e10, 0.0, "GBp", "LSE", "GB", etf="true"),
             company("BBB.L", "Beta Plc", 200, 2e10, -2.0, "GBp", "LSE", "GB", sec="Energy"),
+            company("BBB-PA.L", "Beta Plc PFD 1/1000 C", 25, 3e10, 0.0, "GBp", "LSE", "GB"),      # a preferred share is not a company
+            company("HUGE.L", "Misprint Plc", 10, 9e15, 0.0, "GBp", "LSE", "GB"),                  # a market value nobody has
             company("ZZZ.T", "Elsewhere", 5, 1e9, 0.0, "JPY", "JPX", "JP")]
     got = W.parse_profiles(io.TextIOWrapper(gzip.GzipFile(fileobj=io.BytesIO(profile_csv(rows))), encoding="utf-8", newline=""), {"LSE"}, {})
     assert "ETF.L" not in got and "ZZZ.T" not in got and got["AAA.L"]["px"] == 1000.0
-    mem, listed = L.members(got, U.BY_ISO2["GB"])
-    assert [x["s"] for x in mem] == ["AAB.L", "BBB.L"] and listed == 2
+    refused = []
+    mem, listed = L.members(got, U.BY_ISO2["GB"], usd_per_unit=1.25, refused=refused)
+    assert [x["s"] for x in mem] == ["AAB.L", "BBB.L"] and listed == 2 and refused == ["HUGE.L"]
     earlier = {"1W": {"AAB.L": {"px": 900.0, "cap": 4.5e10}, "BBB.L": {"px": 400.0, "cap": 2.02e10}}}
     out = L.market(got, earlier, U.BY_ISO2["GB"], usd_per_unit=1.25)
     a, b = out["rows"]
+    assert out["refused"] == ["HUGE.L"]
     assert round(a["w"] + b["w"], 2) == 100.0 and a["cap_usd"] == 6.25e10
     assert round(a["r"]["1W"], 2) == 10.0 and "adj" not in a
     # the price halved while the value hardly moved: a split, so the value's move is used and the row is marked
@@ -299,8 +306,8 @@ def test_events_and_headlines_are_dated_and_matched_on_whole_words():
     assert titles("DE") == ["German stocks slide as DAX heavyweights fall"]
     assert titles("IN") == ["India's Nifty hits a record"]                       # once, and Indiana is not India
     assert titles("GB") == []                                                    # UKRAINE is not the UK
-    assert titles("JP") == ["Dollar slips against Asian peers"]                  # a currency headline quoting the yen pair
-    assert titles("FR") == []                                                    # the euro pair is not handed to every member
+    assert titles("JP") == ["Japanese yen firms after Tokyo inflation data"]     # a currency-feed headline that names the country; chart talk is left out
+    assert titles("FR") == [] and titles("BR") == [] and titles("KR") == []      # "real estate" is not Brazil, "won" is not Korea
     assert all("text" not in h for h in C.headlines_for(news, U.BY_ISO2["DE"], "2026-11-01", "2026-11-28"))
 
 

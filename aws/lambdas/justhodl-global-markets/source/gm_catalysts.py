@@ -75,10 +75,13 @@ def headline_matcher(cfg):
     return re.compile(r"(?<![A-Za-z])(?:%s)(?![A-Za-z])" % "|".join(words)) if words else None
 
 
+CHART_TALK = re.compile(r"forecast|technical|price analysis|price prediction|outlook|\bEMA\b|\bSMA\b|support|resistance|elliott|pivot|bullish|bearish|signal", re.I)
+
+
 def headlines_for(news, cfg, first_iso, last_iso, limit=60):
-    """Banked headlines naming the country (or, for a currency headline, quoting its currency), newest first, one per title."""
+    """Banked headlines naming the country, newest first, one per title.  A headline from the currency feed must name the
+    country too, and chart commentary (forecasts, support and resistance) is left out."""
     rx = headline_matcher(cfg)
-    ccy = cfg["ccy"] if cfg["ccy"] not in ("USD", "EUR") else None
     seen, out = set(), []
     for kind, x in news:
         day = str(x.get("publishedDate") or "")[:10]
@@ -87,8 +90,7 @@ def headlines_for(news, cfg, first_iso, last_iso, limit=60):
         title = " ".join(str(x.get("title") or "").split())
         if not title or title in seen:
             continue
-        sym = str(x.get("symbol") or "")
-        if not ((rx and rx.search(title)) or (kind == "currency" and ccy and ccy in sym and len(sym) == 6)):
+        if not (rx and rx.search(title)) or (kind == "currency" and CHART_TALK.search(title)):
             continue
         seen.add(title)
         out.append({"d": day, "t": title[:220], "p": str(x.get("publisher") or x.get("site") or "")[:40] or None, "u": x.get("url") or None, "k": kind})
@@ -172,7 +174,7 @@ def read(window, m, cfg):
     if surprises:
         high = [e for e in surprises if e.get("imp") == "High"]
         pick = (high or surprises)[:3]
-        s = min(0.6, 0.25 + 0.12 * len(high) + 0.04 * (len(surprises) - len(high)))
+        s = min(0.34, 0.15 + 0.04 * len(high) + 0.01 * (len(surprises) - len(high)))     # listed as evidence; a count of surprises never leads on its own
         text = "%d release%s came in away from the estimate (%d of high impact): %s." % (
             len(surprises), "" if len(surprises) == 1 else "s", len(high),
             "; ".join("%s %s against %s estimated (%s)" % (e["ev"], _n(e["a"]), _n(e["e"]), e["d"]) for e in pick))

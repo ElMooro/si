@@ -15,16 +15,30 @@ TOP = 60
 WINDOWS = ("1D", "1W", "1M")
 SPLIT_GAP = 0.25
 MOVE_LIMIT = 3.0        # a move beyond +300% between two banked days is not believed (left blank)
+VALUE_LIMIT_USD = 1.0e13    # a market value above ten trillion dollars is a misprint in the file, not a company: left out and named
+NOT_COMMON = re.compile(r"\b(PFD|Preferred|Pref|Depositary Sh\w*|Warrants?|Units?|Notes? due|Debentures?)\b|% Notes", re.I)
+NOT_COMMON_SYMBOL = re.compile(r"-P[A-Z]?$|-WS?$|-UN?$|-R$|\.WS$")
 
 
 def key_of(name):
     return re.sub(r"[^a-z0-9]+", "", str(name or "").lower())
 
 
-def members(rows, cfg, top=TOP):
-    """The market's largest companies from one day's rows: [(row)], and how many home listings there were."""
+def members(rows, cfg, top=TOP, usd_per_unit=None, refused=None):
+    """The market's largest companies from one day's rows: [(row)], and how many home listings there were.  Preferred
+    shares, warrants and units are not companies; a market value beyond VALUE_LIMIT_USD is not believed (named in `refused`)."""
     unit = cfg.get("minor") or cfg["ccy"]
-    home = [x for x in rows.values() if x["exch"] in cfg["exch"] and x["dom"] in cfg["dom"] and x["ccy"] == unit and not x["adr"]]
+    home = []
+    for x in rows.values():
+        if x["exch"] not in cfg["exch"] or x["dom"] not in cfg["dom"] or x["ccy"] != unit or x["adr"]:
+            continue
+        if NOT_COMMON.search(x["name"] or "") or NOT_COMMON_SYMBOL.search(x["s"]):
+            continue
+        if usd_per_unit and x["cap"] * usd_per_unit > VALUE_LIMIT_USD:
+            if refused is not None:
+                refused.append(x["s"])
+            continue
+        home.append(x)
     one = {}
     for x in home:
         k = key_of(x["name"]) or x["s"]
@@ -63,7 +77,8 @@ def market(today, earlier, cfg, usd_per_unit=None, top=TOP):
     """One market's leaders.  `today` = {symbol: row} of the newest banked day; `earlier` = {"1W": rows, "1M": rows} of the
     days those windows compare against (a window with no banked day is absent).  usd_per_unit = dollars per one unit of the
     market's currency (None when no currency price is held).  Returns None when the market has no home listing."""
-    rows, listed = members(today, cfg, top)
+    refused = []
+    rows, listed = members(today, cfg, top, usd_per_unit, refused)
     if not rows:
         return None
     total = sum(x["cap"] for x in rows)
@@ -115,7 +130,7 @@ def market(today, earlier, cfg, usd_per_unit=None, top=TOP):
     for w in WINDOWS:
         have = sorted([x for x in out if w in x["c"]], key=lambda x: -x["c"][w])
         lead[w] = {"up": [x["s"] for x in have[:5] if x["c"][w] > 0], "down": [x["s"] for x in reversed(have[-5:]) if x["c"][w] < 0]}
-    return {"n": len(out), "listed": listed, "basket": basket, "covered": covered, "rows": out, "sectors": sec_rows, "lead": lead}
+    return {"n": len(out), "listed": listed, "basket": basket, "covered": covered, "rows": out, "sectors": sec_rows, "lead": lead, "refused": sorted(refused)}
 
 
 def concentration(leaders, window, n=3):
