@@ -161,6 +161,20 @@ def month_ends(series):
     return [out[k] for k in sorted(out)]
 
 
+def gold_on(days, gold_rows, slack=M.SLACK_DAYS):
+    """{day: gold's close on or before it} for the days given (oldest first); a day more than `slack` after gold's last close before it has none."""
+    out, i, n = {}, 0, len(gold_rows)
+    if not n:
+        return out
+    for d in days:
+        while i + 1 < n and gold_rows[i + 1][0] <= d:
+            i += 1
+        at = gold_rows[i][0]
+        if at <= d and (at == d or (date.fromisoformat(d) - date.fromisoformat(at)).days <= slack):
+            out[d] = gold_rows[i][1]
+    return out
+
+
 def _days_behind(day, newest):
     return date.fromisoformat(newest).toordinal() - date.fromisoformat(day).toordinal()
 
@@ -223,11 +237,13 @@ def build(store, now, log=print):
     def gold_series(series):
         return W.in_gold(series, gold_raw)
 
-    def currency_doc(ccy, name, pair, turned, series, gseries, extra=None):
+    def currency_doc(ccy, name, pair, turned, series, extra=None, is_dollar=False):
         floor = date.fromordinal(date.fromisoformat(series[-1][0]).toordinal() - DAILY_DAYS).isoformat()
         daily = [(d, v) for d, v in series if d >= floor]
-        g = dict(gseries)
         monthly = month_ends(series)
+        # a currency's worth in gold on its own days: its close over gold's close on or before that day (no holes in the line)
+        at = gold_on([d for d, _ in series], gold_raw)
+        g = {d: (1.0 if is_dollar else v) / at[d] for d, v in series if d in at}
         out = {"schema": CURRENCY_SCHEMA, "version": VERSION, "ccy": ccy, "name": name, "pair": pair, "turned": turned, "as_of": series[-1][0],
                "history_from": series[0][0], "countries": [{"iso3": iso, "name": name_of[iso]} for iso in uses.get(ccy, [])],
                "unit": {"usd_per": "dollars for one unit", "oz_per": "ounces of gold for one unit, times a million"},
@@ -268,7 +284,7 @@ def build(store, now, log=print):
         if ccy in held:
             row["held_back"] = held[ccy]
         rows.append(row)
-        own_docs[ccy] = currency_doc(ccy, row["name"], p["pair"], p["turned"], series, gseries)
+        own_docs[ccy] = currency_doc(ccy, row["name"], p["pair"], p["turned"], series)
 
     # ---------------------------------------------------------------------------------------------- the dollar itself
     dxy, lacking = rebuild_dxy(plain)
@@ -289,8 +305,8 @@ def build(store, now, log=print):
     ug["px"] = _sig(gold_raw[-1][1], 7)
     usd_row["gold"] = ug
     rows.append(usd_row)
-    own_docs["USD"] = currency_doc("USD", U.CURRENCY_NAME["USD"], "DXY", False, dxy or [(d, 1.0) for d, _ in gold_raw], usd_gold,
-                                   {"unit": {"usd_per": "the dollar index rebuilt from six pairs", "oz_per": "ounces of gold for one dollar, times a million"}})
+    own_docs["USD"] = currency_doc("USD", U.CURRENCY_NAME["USD"], "DXY", False, dxy or [(d, 1.0) for d, _ in gold_raw],
+                                   {"unit": {"usd_per": "the dollar index rebuilt from six pairs", "oz_per": "ounces of gold for one dollar, times a million"}}, is_dollar=True)
     rows.sort(key=lambda x: x["ccy"])
     by = {x["ccy"]: x for x in rows}
 

@@ -294,6 +294,10 @@ def test_a_whole_run():
     assert abs(j["daily"]["usd_per"][-1] - by["JPY"]["usd_per"]) < 1e-9 and j["monthly"]["d"][-1] == "2026-11-27" and [c["iso3"] for c in j["countries"]] == ["JPN"]
     assert len(docs["EUR"]["daily"]["d"]) < 800 and len(docs["EUR"]["monthly"]["d"]) > 60 and set(docs) == set(by)
     assert abs(j["daily"]["oz_per"][-1] / 1e6 * desk["gold"]["spot"]["last"] / by["JPY"]["usd_per"] - 1.0) < 1e-4, "ounces for a yen times dollars an ounce = dollars for a yen"
+    assert all(v is not None for v in j["daily"]["oz_per"]) and all(v is not None for v in docs["EUR"]["monthly"]["oz_per"][-60:]), "no hole in a line against gold"
+    us = docs["USD"]
+    assert abs(us["daily"]["oz_per"][-1] / 1e6 * desk["gold"]["spot"]["last"] - 1.0) < 1e-4 and abs(us["daily"]["usd_per"][-1] - desk["dollar"]["dxy"]["last"]) < 1e-3, "the dollar's own document: the index, and ounces for a dollar"
+    assert D.gold_on(["2026-11-21", "2026-11-23", "2026-12-20"], [("2026-11-20", 4000.0), ("2026-11-23", 4100.0)]) == {"2026-11-21": 4000.0, "2026-11-23": 4100.0}
     for key in ("measure", "windows", "sessions", "pumping", "steady", "between", "gold_bands", "gold_days", "fixed", "bad_prints", "dollar", "shared", "blank"):
         assert desk["rules"][key]
     assert "2% in the month or 4% in the three" in desk["rules"]["pumping"] and "4% / 8%" in desk["rules"]["gold_bands"]
