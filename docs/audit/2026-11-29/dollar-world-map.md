@@ -100,3 +100,84 @@ The generator adds the script for the dollar page only (`EXTRA`).
 
 Page: `git checkout 3c9d1ca2 -- dollar-indexes.html scripts/build_workspaces.py` and remove `jh-dollar-map.js` (the
 desk is then exactly as before). Engine: disable `justhodl-dollar-desk-daily`; its documents are read by nothing else.
+
+---
+
+# Second round, the same day: one page, the dollar indexes and the dollar shortage on the map
+
+Khalid, 2026-11-29 10:29 ET: "yes the Dollar icon should open on the map first with my indexes. map on top, index below it.
+also map should show dollar shortage and also all the different dollar index and data in fred should show up on the map".
+
+## What stood (ops 7044, 7045, 7046: read-only audits)
+
+- `data/ciss-dollar-shortage.json` (CISS engine, document 1.1.0, daily 07:13 UTC) holds 15 measures in five parts, each
+  with value, date, changes, percentile, record; every one is an aggregate. Nothing in it is per country.
+- Per country, the warehouse holds two things. `data/warm/nyfed-markets/fxs-history.json.gz`: the NY Fed's list of swap
+  operations, 1,623 rows from 2010-05-18 (1,575 in dollars) for 11 central banks, refreshed daily. `data/tic-flows.json`:
+  Treasury's table of major holders as the TIC engine compiles it, 24 countries, monthly (September 2026).
+- His desk's FRED series are answered by the site's own resolver (`/series?id=fred:<ID>`, the door his cards use) in
+  0.4 to 1.1 s each; the daily ones are a week behind the market (20 November on 29 November).
+- His cards compute their changes in `MacroData.metricFromObservations`: the last print on or before a week, a month, a
+  quarter, a year earlier, blank when that print is staler than 5, 16, 45, 95 days.
+- `#macro-body` is the desk's scroll box and the root his cards lazy-load against, and the desk rewrites it
+  (`body.innerHTML`) on every redraw and search.
+- The Federal Reserve's "Total Trade Weights" for 2026 (in effect since 2 February 2026) were read from
+  federalreserve.gov/releases/h10/weights: 26 currencies adding to 100.000, seven of them advanced.
+
+## What was built
+
+- **One page.** `jh-dollar-map.js` puts `#dw-view` as the first child of `#macro-body` and puts it back, with his place
+  on the page, whenever the desk rewrites the box (MutationObserver). Nothing of his is restyled, hidden, moved or
+  renamed; his cards keep their width (964 px) while the map takes the page's. A bar above jumps to the map, the
+  shortage, FRED and "Dollar indexes ↓"; "Hide the map" folds it away and is remembered; typing in his search box folds
+  it away while he searches. The table of all countries and the method are one click away (folded) so his indexes are
+  nearer: 3,391 px down at 1440 px, one click from the bar.
+- **Engine 1.1.0** (`dw_dollar.py`, `dw_catalog.py`). The desk document gains `fred` (every one of his 103 cards with
+  the card's own figures: 94 FRED series read through the resolver, each at most once in 20 hours, an ended one weekly;
+  the rebuilt DXY by his formula; the eight shortage cards from the CISS document), `baskets` (DXY, the Fed's broad,
+  advanced and emerging with the 2026 weights; the ended goods-only and G-10 indexes by membership) and `shortage`
+  (the 15 measures; swap lines by central bank: outstanding now, last operation, largest book since 2010; Treasuries
+  by country). The new part runs inside a try after the currencies are built: it can fail whole without touching them.
+  A run takes about 72 s on the first day (94 series), far less after (27 due a day).
+- **Two layers.** *Dollar indexes*: any of the 103 series; an index draws its basket coloured by each currency's move
+  (an ended index by weight), with the card's reading above the map and a table of members, weights and what each
+  added. *Dollar shortage*: swap lines drawn now, the largest book since 2010, Treasuries held over 12 months.
+- **Under the map**: the 15 measures in one grid, his three ECB measures first under the ECB's own titles; the two
+  per-country tables (folded); every series of his desk family by family, sortable both ways, "On the map" beside each
+  index and each title jumping to its card.
+- **A country's sheet** now also says its weight in the indexes, its swap line, its Treasuries and its FRED rate.
+
+## Proof
+
+- ops 7047, dry run on the runner, 15:51 UTC: 0 failed. 94 series in 60 s; the card figures equal the CISS document's
+  on the same day for six series; the Fed's own balance sheet ($0.145 bn on 25 November) equals the operations
+  outstanding that Wednesday.
+- ops 7048, first light of 1.1.0: ONE run by hand at 17:01:31 UTC (72 s; disclosed; the second hand run of the day
+  after ops 7041's at 14:39). A second reading on the runner gave the same 103 cards.
+- ops 7042 (rewritten in place), real browser on the live site, 17:06 UTC: 56 checks, 0 failed, 15 screenshots looked
+  at. It asks his desk's own code (`MacroData.fetchMetric`) for 17 series and compares with the map: the same last
+  value and the same day, week, month, quarter and year changes.
+- Suites: node 5,405; deployment 1,308.
+
+## Found on the way and fixed: the deploy gate was red for every engine
+
+The retention sweep of 15:39 UTC archived `aws/ops/reports/latest/ops_6371_private_constitution_policy.md`. No test
+names it, but `tests/deployment/test_snapshot_conditional_storage.py` runs ops_6374, which reads it, so
+`tests/deployment/run_tests.py` (the first step of every engine deploy) stopped. The report is restored and the
+workflow's keep-list now also holds every artifact named by an ops source that a test names (commit 8eac1913, with a
+test that runs the workflow's own commands in a throwaway repository).
+
+## Traps
+
+- A click handler that looks for `closest("[data-layer]")` swallows every click once the host itself carries
+  `data-layer`: state attributes on containers need their own name (`data-maplayer`).
+- A deployment test forbids the word "requests" in the engine's source: it also catches a comment.
+- A Lambda description may not pass 256 characters; the engine's test pins it.
+- An op that looks up a frame by its address right after the overlay opens finds none: poll for it.
+- `.github/workflows/ops-retention.yml` carries an address line: Read and Edit tools only, never printed.
+- The Fed's weights are typed into the engine with their date; they change once a year (February).
+
+## Take-back
+
+Page only: `git checkout d062def2 -- jh-dollar-map.js dollar-indexes.html scripts/build_workspaces.py` (the two-tab
+page; it ignores the new blocks). Engine: `git checkout 0e1d60ce -- aws/lambdas/justhodl-dollar-desk` (1.0.0).

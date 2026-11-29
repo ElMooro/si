@@ -896,3 +896,23 @@ Record: `docs/audit/2026-11-29/dollar-world-map.md`.
 8. **Holding 248 parsed documents costs 970 MB.** Turn each into its series inside the reader thread and let it go.
 9. **A country's box centre is often sea.** A proof clicks a point that `elementFromPoint` confirms is the country; and
    it scrolls through the view's own `bring()`, since `scrollIntoView` also moves the page around a fixed-height desk.
+
+## Traps banked — ops 7044–7048 (the Dollar desk as one page; indexes and shortage on the map, 2026-11-29)
+
+- **To put something on a desk built from MacroData, put it INSIDE `#macro-body` as its first child and re-insert it
+  with a MutationObserver.** The desk rewrites that box (`body.innerHTML`) on every redraw and search, and the box is
+  the scroll box and the IntersectionObserver root its cards lazy-load against: never restyle it, wrap it or let it
+  grow. Keep `lastTop` from its scroll event and restore it after re-inserting, or the page jumps.
+- **A state attribute on a container must not share a name with the buttons' attribute.** `host[data-layer]` made
+  `closest("[data-layer]")` match every click inside the host. Containers carry `data-maplayer`.
+- **The retention sweep's keep-list must follow a test through the ops source it loads.** ops_6374 reads a report by
+  path; the sweep archived it and the deploy gate went red for every engine. Fixed in the workflow (8eac1913).
+- **`.github/workflows/ops-retention.yml` carries an address line**: Read / Edit tools only, never print the file.
+- **A figure shown beside one of his cards must be his card's figure.** Repeat the card's arithmetic in the engine
+  (`dw_dollar.card` = `MacroData.metricFromObservations`), pin the constants in a deployment test, and have the live
+  proof ask his desk's own code (`MacroData.fetchMetric`) for the same series.
+- **A lending line is placed by its share of its record**, never by its rank among its own idle weeks.
+- **An op that needs the overlay's frame polls for its address**; right after the click no frame carries it yet.
+- ops 7044–7048 used; 7042 rewritten in place (the two-tab proof is gone), 7043 counts own runs from 17:03 UTC.
+  Next free ops 7049.
+
