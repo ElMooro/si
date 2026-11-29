@@ -1,0 +1,16 @@
+{
+ "version": "pipeline-order-amendments.v1",
+ "rule": "A trigger an applied pipeline-order plan moved keeps that plan's time unless an entry here says otherwise: who asked, why, and what the engine reads now. The check (scripts/pipeline_order.py --check) then expects the amended time. An entry never loosens the cadence floor: the amended time is at most once a day.",
+ "amendments": [
+  {
+   "kind": "rule",
+   "name": "justhodl-cot-tracker-weekly",
+   "expr": "cron(6 22 * * ? *)",
+   "state": "ENABLED",
+   "date": "2026-11-29",
+   "ops": "ops 7026",
+   "was": "cron(1 22 ? * FRI *) - pass 3 put it one minute after a burst of FMP pullers",
+   "why": "Khalid, 2026-11-28, of the engines that asked the CFTC or a vendor for positions: \"do you best judgement\". The tracker no longer reads the vendor's copy of the CFTC's report; it reads the warehouse's CFTC bank, whose own run is 21:40 UTC. It fires daily at 22:06, after the bank, so a report published on the Monday after a holiday is read that evening instead of the Friday after."
+  }
+ ]
+}

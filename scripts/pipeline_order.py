@@ -728,6 +728,19 @@ def plan_paths(repo):
     return [p for p in out if p.exists()]
 
 
+AMENDMENTS = "config/pipeline-order-amendments.json"
+
+
+def amendments(repo):
+    """{(kind, name): (expr, state)} for the triggers an applied plan moved and that were deliberately changed
+    afterwards (config/pipeline-order-amendments.json: each with who asked, why, and what the engine reads now)."""
+    path = repo / AMENDMENTS
+    if not path.exists():
+        return {}
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    return {(a["kind"], a["name"]): (a["expr"], a["state"]) for a in doc.get("amendments", [])}
+
+
 def check_applied(plans, repo):
     """After --apply-repo the repo declares the applied state of every applied plan in order: each action's trigger
     at the `after` expression of the LAST applied plan that moved it, late ticks present, moved members in their
@@ -750,6 +763,9 @@ def check_applied(plans, repo):
                 bad.append("lane members")
             if not any(e.get("name") == s["name"] for e in floor.get("exempt_triggers", [])):
                 bad.append("lane exemption")
+    for key, value in amendments(repo).items():      # a planned trigger deliberately changed afterwards, on the record
+        if key in expected:
+            expected[key] = value
     bad += ["%s %s" % k for k, v in expected.items() if have.get(k) != v]
     last_tick = {}
     for plan in plans:

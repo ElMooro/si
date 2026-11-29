@@ -13,7 +13,7 @@
   "environment": {},
   "schedule": {
     "rule_name": "justhodl-crypto-cot-daily",
-    "cron": "cron(2 22 * * ? *)",
-    "description": "Daily at 22:02 UTC, after the CFTC bank's own run (21:40 UTC); reads the bank, not the CFTC"
+    "cron": "cron(59 21 * * ? *)",
+    "description": "Daily at 21:59 UTC, after the CFTC bank's own run (21:40 UTC); reads the bank, not the CFTC"
   }
 }

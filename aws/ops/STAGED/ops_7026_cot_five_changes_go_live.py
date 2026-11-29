@@ -7,18 +7,19 @@ What this changes, in order, each step only if it is not already so:
      are in the warehouse before any reader looks for them (a second run only if the first did not finish).
   3. Five schedules, through scripts/cadence_apply (drift check against the expected "before", the rule or schedule
      saved to the private bucket, read-back), and their five entries in the live declaration
-     config/schedule-manifest.json (previous copy to the private bucket). Every one is daily, after the bank's 21:40:
-       cftc-cot-weekly-update (the positioning agent)      06:48 daily      -> 22:00 daily
-       crypto-cot-sched                                      21:00 daily      -> 22:02 daily
+     config/schedule-manifest.json (previous copy to the private bucket). Every one is daily, after the bank's 21:40,
+     on a minute that fewer than four other triggers share:
+       cftc-cot-weekly-update (the positioning agent)      06:48 daily      -> 21:57 daily
+       crypto-cot-sched                                      21:00 daily      -> 21:59 daily
        cot-feed-daily                                        11:45 daily      -> 22:04 daily
        justhodl-cot-tracker-weekly                           Fridays 22:01    -> 22:06 daily
-       justhodl-cftc-deep-view-sched                         Fri, Sat 21:00   -> 22:20 daily
+       justhodl-cftc-deep-view-sched                         Fri, Sat 21:00   -> 22:12 daily
   4. ONE-OFF RUN of the positioning agent with {"refresh": true}: its cache is rebuilt from the bank (its rule never
      rebuilt it: it sent no path, and the agent answered with its list of endpoints).
   5. ONE-OFF RUN of justhodl-cot-extremes-scanner with {"mode": "audit_refresh"} (it cannot notify): the desk and
      the first publication carry 3.1.0 tonight rather than tomorrow evening.
 The COT tracker, the COT feed, the crypto COT engine and the deep view are NOT invoked: their first runs on the bank
-are their own, tomorrow from 22:02 UTC (ops 7028 reads them).
+are their own, this evening from 21:59 UTC (ops 7028 reads them).
   6. Read-only: what is live.
 """
 from concurrent.futures import ThreadPoolExecutor
@@ -54,15 +55,15 @@ DEPLOYED = {
 }
 RETIMES = [
     {"kind": "rule", "op": "retime", "name": "cftc-cot-weekly-update", "fn": AGENT,
-     "before": {"expr": "cron(48 6 * * ? *)", "state": "ENABLED"}, "after": {"expr": "cron(0 22 * * ? *)", "state": "ENABLED"}},
+     "before": {"expr": "cron(48 6 * * ? *)", "state": "ENABLED"}, "after": {"expr": "cron(57 21 * * ? *)", "state": "ENABLED"}},
     {"kind": "sched", "op": "retime", "name": "crypto-cot-sched", "group": "default", "fn": CRYPTO,
-     "before": {"expr": "cron(0 21 * * ? *)", "state": "ENABLED"}, "after": {"expr": "cron(2 22 * * ? *)", "state": "ENABLED"}},
+     "before": {"expr": "cron(0 21 * * ? *)", "state": "ENABLED"}, "after": {"expr": "cron(59 21 * * ? *)", "state": "ENABLED"}},
     {"kind": "sched", "op": "retime", "name": "cot-feed-daily", "group": "default", "fn": FEED,
      "before": {"expr": "cron(45 11 * * ? *)", "state": "ENABLED"}, "after": {"expr": "cron(4 22 * * ? *)", "state": "ENABLED"}},
     {"kind": "rule", "op": "retime", "name": "justhodl-cot-tracker-weekly", "fn": TRACKER,
      "before": {"expr": "cron(1 22 ? * FRI *)", "state": "ENABLED"}, "after": {"expr": "cron(6 22 * * ? *)", "state": "ENABLED"}},
     {"kind": "rule", "op": "retime", "name": "justhodl-cftc-deep-view-sched", "fn": DEEP,
-     "before": {"expr": "cron(0 21 ? * FRI,SAT *)", "state": "ENABLED"}, "after": {"expr": "cron(20 22 * * ? *)", "state": "ENABLED"}},
+     "before": {"expr": "cron(0 21 ? * FRI,SAT *)", "state": "ENABLED"}, "after": {"expr": "cron(12 22 * * ? *)", "state": "ENABLED"}},
 ]
 _MASK = [(re.compile(r"(api_?key=)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
 

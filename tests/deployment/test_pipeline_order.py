@@ -296,3 +296,29 @@ def test_committed_plans_match_the_configs_and_land_at_most_daily():
         assert plan["summary"]["after"]["buckets"].get("race", 0) == 0, "the plan leaves a race"
         assert plan["summary"]["unresolved_regressions"] == 0
     assert po.main(["--check"]) == 0, "a pipeline-order plan is stale: python3 scripts/pipeline_order.py --pass N --write"
+
+
+def test_a_planned_trigger_changed_afterwards_is_on_the_record_and_still_at_most_daily():
+    doc = json.loads((ROOT / "config/pipeline-order-amendments.json").read_text(encoding="utf-8"))
+    assert doc["version"] == "pipeline-order-amendments.v1" and doc["amendments"]
+    plans = [json.loads(p.read_text(encoding="utf-8")) for p in po.plan_paths(ROOT)]
+    moved = {(a["kind"], a["name"]) for plan in plans if plan.get("applied") for a in plan["actions"]}
+    sched = json.loads((ROOT / "config/schedule-manifest.json").read_text(encoding="utf-8"))
+    have = {(k, e["name"]): (e.get("expr"), e.get("state")) for sec, k in (("rules", "rule"), ("schedules", "sched")) for e in sched.get(sec, [])}
+    names = [(a["kind"], a["name"]) for a in doc["amendments"]]
+    assert len(set(names)) == len(names)
+    for a in doc["amendments"]:
+        key = (a["kind"], a["name"])
+        assert key in moved, "%s was never moved by a plan: it needs no amendment" % a["name"]
+        assert not cc.violates(a["expr"]) and a["state"] == "ENABLED", a["name"]
+        assert have.get(key) == (a["expr"], a["state"]), "the schedule declaration does not carry the amended time of %s" % a["name"]
+        assert len(a.get("why") or "") > 60 and a.get("was") and a.get("date") and a.get("ops"), "an amendment says who asked, why, and what it replaced"
+    assert po.amendments(ROOT) == {(a["kind"], a["name"]): (a["expr"], a["state"]) for a in doc["amendments"]}
+    # without the entry the check fails, as it should: a planned time is not changed in passing
+    saved = po.amendments
+    po.amendments = lambda repo: {}
+    try:
+        assert po.check_applied([p for p in plans if p.get("applied")], ROOT) is False
+    finally:
+        po.amendments = saved
+    assert po.check_applied([p for p in plans if p.get("applied")], ROOT) is True
