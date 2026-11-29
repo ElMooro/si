@@ -58,7 +58,19 @@ jobs:
           # 5240) and tests/deployment/run_tests.py - the preflight of every engine deploy - could no longer
           # import. Any artifact whose file name a test names stays loose, whatever its age.
           { git grep -hoE 'ops_[0-9]+_[A-Za-z0-9_]+\.(py|json|md)' -- tests 'aws/lambdas/*/tests/*' 2>/dev/null || true; } \
-            | sort -u > /tmp/named.txt
+            | sort -u > /tmp/named.direct.txt
+          # Named by an ops source that a test names = keep too (2026-11-29). A test that loads an ops script
+          # runs what the script reads: the 2026-11-29 sweep archived
+          # reports/latest/ops_6371_private_constitution_policy.md, which
+          # tests/deployment/test_snapshot_conditional_storage.py reaches through ops_6374's REPORT, and the
+          # deploy gate went red for every engine.
+          : > /tmp/named.via.txt
+          { grep -E '\.py$' /tmp/named.direct.txt || true; } | while IFS= read -r script; do
+            { git ls-files 'aws/ops/*' | grep -F "/${script}" || true; } | while IFS= read -r path; do
+              grep -hoE 'ops_[0-9]+_[A-Za-z0-9_]+\.(py|json|md)' "${path}" >> /tmp/named.via.txt || true
+            done
+          done
+          sort -u /tmp/named.direct.txt /tmp/named.via.txt > /tmp/named.txt
           awk -F/ -v named=/tmp/named.txt 'BEGIN { while ((getline line < named) > 0) keep[line] = 1 } !($NF in keep)' \
             /tmp/old.txt > /tmp/old.unnamed.txt
           echo "Named by a test (kept): $(( $(wc -l < /tmp/old.txt) - $(wc -l < /tmp/old.unnamed.txt) ))"
