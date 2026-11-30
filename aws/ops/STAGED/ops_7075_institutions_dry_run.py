@@ -94,8 +94,8 @@ def main():
         L.B.names_now = watched
         real_successions = L.B.successions
 
-        def watched_old(db, period, by_cusip, names, min_holders=20):  # the engine's own function, with a look at Exxon's lines in the older quarter
-            res = real_successions(db, period, by_cusip, names, min_holders)
+        def watched_old(db, period, by_cusip, names, min_holders=20, us=None):  # the engine's own function, with a look at Exxon's lines in the older quarter
+            res = real_successions(db, period, by_cusip, names, min_holders, us)
             named = L.B.labels(db)
             held = dict(db.execute("SELECT cusip, COUNT(*) FROM pos WHERE period = ? AND putcall = '' AND kind = 'SH' AND sh > 0 GROUP BY cusip", (period,)))
             present = {}
@@ -103,7 +103,7 @@ def main():
                 if c in by_cusip:
                     present[by_cusip[c]] = present.get(by_cusip[c], 0) + n
             for c, (issuer, cls) in named.items():
-                if "EXXON" in str(issuer).upper() or "ARISTA" in str(issuer).upper():
+                if ("EXXON" in str(issuer).upper() or "ARISTA" in str(issuer).upper()) and (held.get(c) or 0) >= 20:
                     seen_names.append("older quarter %s: a CUSIP ending %s written %r class %r, %s holders; the reference names it %s; key %s -> %s; that ticker's present CUSIPs held by %s; joined %s" % (
                         period, c[-2:], issuer, cls, held.get(c), by_cusip.get(c), L.B.succession_key(issuer), names.get(L.B.succession_key(issuer)),
                         present.get(names.get(L.B.succession_key(issuer)), 0), res.get(c)))

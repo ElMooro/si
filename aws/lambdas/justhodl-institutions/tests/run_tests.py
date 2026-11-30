@@ -327,6 +327,9 @@ def test_an_older_quarter_joins_a_companys_earlier_cusip_to_its_ticker_by_the_na
     assert B.successions(old, P0, by_cusip, names) == {"30231G102": "XOM"}            # thirty filers, the name filers write now, XOM's present CUSIP held by nobody then
     assert B.successions(old, P0, {**by_cusip, "30231G102": "XOM"}, names) == {}      # a CUSIP the reference names needs no joining
     assert B.successions(old, P0, by_cusip, {}) == {}
+    # today's reference knows the earlier CUSIP only under the company's Frankfurt listing: with the US tickers told, it is joined all the same
+    abroad = {**by_cusip, "30231G102": "XONA.DE"}
+    assert B.successions(old, P0, abroad, names) == {} and B.successions(old, P0, abroad, names, us={"XOM", "GOOGL", "GOOG"}) == {"30231G102": "XOM"}
     # had the present CUSIP been held then too (two lines of one company side by side), nothing is joined
     both_then = fresh()
     rows2 = [("b-%d" % cik, cik, P0, "13F-HR", "", "M%d" % cik, [("30231G102", "EXXON MOBIL CORP", 90.0, 9000.0, ""), ("30231G999", "EXXON MOBIL CORP", 10.0, 1000.0, "")]) for cik in range(1, 31)]

@@ -357,20 +357,23 @@ def names_now(db, P, ident, us=None, min_holders=20):
     return {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
 
 
-def successions(db, period, by_cusip, names, min_holders=20):
-    """{cusip: ticker} for the CUSIPs of an older quarter that no reference names today and that are a company's
-    earlier identifier (a redomicile, a reorganisation: Exxon Mobil's shares before 2026). All of these must hold:
-    ordinary shares; held by at least twenty filers; under the name filers write for one ticker now; in a quarter
-    where that ticker's present CUSIP is held by next to nobody; and no other unnamed CUSIP of that name comes near."""
+def successions(db, period, by_cusip, names, min_holders=20, us=None):
+    """{cusip: ticker} for the CUSIPs of an older quarter that the reference names no US listing for today and that are
+    a company's earlier identifier (a redomicile, a reorganisation: Exxon Mobil's shares before 2026, which today's
+    reference knows only under the company's Frankfurt listing). All of these must hold: ordinary shares; held by at
+    least twenty filers; under the name filers write for one US ticker now; in a quarter where that ticker's present
+    CUSIP is held by next to nobody; and no other such CUSIP of that name comes near. `us` = the tickers that are US
+    listings (default: every ticker the reference gives)."""
     named = labels(db)
     held = dict(db.execute("SELECT cusip, COUNT(*) FROM pos WHERE period = ? AND putcall = '' AND kind = 'SH' AND sh > 0 GROUP BY cusip", (period,)))
+    home = lambda c: c in by_cusip and (us is None or by_cusip[c] in us)       # noqa: E731
     present = {}
     for c, n in held.items():
-        if c in by_cusip:
+        if home(c):
             present[by_cusip[c]] = present.get(by_cusip[c], 0) + n
     found = {}
     for c, n in held.items():
-        if c in by_cusip or n < min_holders or not common_like(named[c][1]):
+        if home(c) or n < min_holders or not common_like(named[c][1]):
             continue
         t = names.get(succession_key(named[c][0]))
         if t and present.get(t, 0) <= max(2, 0.05 * n):

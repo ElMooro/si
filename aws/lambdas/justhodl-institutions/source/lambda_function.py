@@ -470,7 +470,7 @@ def history_quarter(window, by_cusip, names=None, ticker_names=None, us=None):
     B.reference_prices(db)
     if ticker_names:
         by_cusip = {**by_cusip, **B.name_corrections(db, by_cusip, ticker_names, us)}
-    earlier = B.successions(db, period, by_cusip, names) if names else {}
+    earlier = B.successions(db, period, by_cusip, names, us=us) if names else {}
     db.executescript("DROP TABLE IF EXISTS idmap; CREATE TABLE idmap(cusip TEXT PRIMARY KEY, ident TEXT);")
     db.executemany("INSERT OR REPLACE INTO idmap VALUES (?,?)", list(by_cusip.items()) + list(earlier.items()))
     q = """SELECT m.ident, COUNT(DISTINCT p.cik), SUM(p.sh), SUM(p.sh * COALESCE(x.p, 0)) FROM pos p JOIN idmap m ON m.cusip = p.cusip
