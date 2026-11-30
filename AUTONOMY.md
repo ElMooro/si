@@ -4,26 +4,6 @@
 because the knowledge previously lived scattered across chat history, and a
 session that hasn't internalized it will wrongly conclude the capability
 doesn't exist. It does. It is verified working as of 2026-07-05 (ops 2910).
-
-### Traps banked — ops 7067–7071 (replacing Massive, 2026-11-30)
-
-1. **FMP's bulk lane allows one whole-market file a minute.** A second `/stable/eod-bulk?date=` inside the same minute
-   answers 429 while every other FMP call goes on answering. Ask one, wait 61 s, ask the next.
-2. **FMP answers a one-day span empty.** `historical-price-eod/full?from=D&to=D` gives `[]`; ask the week up to D and
-   take D's row. And a name FMP's whole-market file lacks is one FMP has no row for at all: asking it by name does not
-   bring it (Energy Transfer, Dillard's, CECO, Cullen/Frost on 2026-11-27).
-3. **Cboe's delayed chains answer a browser, not a client.** `cdn.cboe.com/api/global/delayed_quotes/options/<SYM>.json`
-   needs `Origin` and `Referer` of www.cboe.com with a browser's User-Agent; a plain client or curl gets 403.
-4. **Massive's whole-market row is stamped 16:00 New York** (the close), in milliseconds; its per-ticker daily bars are
-   stamped 09:30. A stand-in for the whole-market file carries the close stamp.
-5. **A stand-in fills only what is missing.** `justhodl-us-eod` writes at Massive's key only where no file is there, and
-   never over one; while Massive answers nothing changes, and the comparison of the two is published every day.
-   Judge an old session by its stamp only: today's symbol directory no longer lists what has left the market.
-6. **After go-live a dry run finds what the engine already kept.** A dry-run op that expected the provider's file "kept
-   in this run" failed once the live engine had kept it: count the bucket's copy too.
-7. **Not usable as sources from the runner:** Stooq (a challenge page with HTTP 200), Yahoo (429), Binance (451), the
-   EODHD key held (401 on every data call). Nasdaq's stock screener answers but its last sale is not the close.
-
 ## ⛔ RULE ZERO — ANTI-DENIAL TRIPWIRE (2026-07-22, Khalid's explicit direction)
 
 **Claude never says "I can't push / can't deploy / no credentials / this session
@@ -972,3 +952,22 @@ Record: `docs/audit/2026-11-29/dollar-world-map.md`.
   site's side panel with or without the map (ops 7063).
 - **A read that failed on the way is retried next run; a file that does not open is recorded and not retried** until the
   bank's sha changes (`lambda_function.lasting`).
+
+## Traps banked — ops 7067–7071 (replacing Massive, 2026-11-30)
+
+1. **FMP's bulk lane allows one whole-market file a minute.** A second `/stable/eod-bulk?date=` inside the same minute
+   answers 429 while every other FMP call goes on answering. Ask one, wait 61 s, ask the next.
+2. **FMP answers a one-day span empty.** `historical-price-eod/full?from=D&to=D` gives `[]`; ask the week up to D and
+   take D's row. And a name FMP's whole-market file lacks is one FMP has no row for at all: asking it by name does not
+   bring it (Energy Transfer, Dillard's, CECO, Cullen/Frost on 2026-11-27).
+3. **Cboe's delayed chains answer a browser, not a client.** `cdn.cboe.com/api/global/delayed_quotes/options/<SYM>.json`
+   needs `Origin` and `Referer` of www.cboe.com with a browser's User-Agent; a plain client or curl gets 403.
+4. **Massive's whole-market row is stamped 16:00 New York** (the close), in milliseconds; its per-ticker daily bars are
+   stamped 09:30. A stand-in for the whole-market file carries the close stamp.
+5. **A stand-in fills only what is missing.** `justhodl-us-eod` writes at Massive's key only where no file is there, and
+   never over one; while Massive answers nothing changes, and the comparison of the two is published every day.
+   Judge an old session by its stamp only: today's symbol directory no longer lists what has left the market.
+6. **After go-live a dry run finds what the engine already kept.** A dry-run op that expected the provider's file "kept
+   in this run" failed once the live engine had kept it: count the bucket's copy too.
+7. **Not usable as sources from the runner:** Stooq (a challenge page with HTTP 200), Yahoo (429), Binance (451), the
+   EODHD key held (401 on every data call). Nasdaq's stock screener answers but its last sale is not the close.
