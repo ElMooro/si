@@ -88,14 +88,25 @@ def main():
         copied = [f for f in funds if f["src"] == "copy"]
         whole_ = sum(f.get("aum") or 0 for f in funds)
         try:
-            live = json.loads(body("data/etf-universe.json"))
-        except Exception:                        # noqa: BLE001
+            raw_live = s3.get_object(Bucket=BUCKET, Key="data/etf-universe.json")["Body"].read()
+            live = json.loads(gzip.decompress(raw_live) if raw_live[:2] == b"\x1f\x8b" else raw_live)
+        except Exception as exc:                 # noqa: BLE001
             live = {}
+            say("the headline on the site was not read: %s" % type(exc).__name__)
         was = (live.get("sources") or {}).get("funds") or {}
         now_ = head["sources"]["funds"]
         say("funds by where their flows come from: now %s; the headline on the site (version %s) %s" % (now_, live.get("version"), was))
         say("read from the copy today (funds no other series knows): %d, $%.1fbn; the largest %s" % (len(copied), sum(f.get("aum") or 0 for f in copied) / 1e9,
             [(f["t"], f.get("issuer"), round((f.get("aum") or 0) / 1e6), f.get("as_of")) for f in sorted(copied, key=lambda f: -(f.get("aum") or 0))[:12]]))
+        was_by = {}
+        try:
+            raw_f = s3.get_object(Bucket=BUCKET, Key="data/etf-universe/funds.json")["Body"].read()
+            fdoc = json.loads(gzip.decompress(raw_f) if raw_f[:2] == b"\x1f\x8b" else raw_f)
+            was_by = {row[fdoc["columns"].index("t")]: dict(zip(fdoc["columns"], row)) for row in fdoc["rows"]}
+        except Exception as exc:                 # noqa: BLE001
+            say("the fund table on the site was not read: %s" % type(exc).__name__)
+        say("the same funds on the site now (their source, their assets $m) against this run: %s" % [
+            (f["t"], (was_by.get(f["t"]) or {}).get("src"), round(((was_by.get(f["t"]) or {}).get("aum") or 0) / 1e6), round((f.get("aum") or 0) / 1e6)) for f in sorted(copied, key=lambda f: -(f.get("aum") or 0))[:14]])
         check(head.get("version") == "1.2.0" and m and int(m.group(1)) >= 5000, "version %s read the copy ledger: %s funds" % (head.get("version"), m.group(1) if m else None))
         check(sum(f.get("aum") or 0 for f in copied) <= 0.01 * whole_ and abs((now_.get("etfg") or 0) - (was.get("etfg") or 0)) <= 150 + len(copied) and (now_.get("issuer") or 0) >= (was.get("issuer") or 0) - 5,
               "while ETF Global is current nothing moves: %s funds on ETF Global (%s on the site), %s on their issuers' files (%s); %d funds, %.2f%% of the dollars, that had only an estimate now carry the issuer's net assets" % (

@@ -84,6 +84,13 @@ def test_an_old_figure_beside_a_new_nav_is_told_and_not_read_as_flows():
     assert B.copy_sound(holes) is None                                                                        # days either side of a hole tell nothing
 
 
+def test_a_whole_funds_assets_are_not_the_etfs():
+    assert B.copy_fits(124071547788, 124.3e9) and B.copy_fits(46.0e9, 45.1e9)                # FMP's shares lag by days: a few percent apart is the same fund
+    assert not B.copy_fits(43.7e9, 2.1e9) and not B.copy_fits(1.0e12, 2.3e12)                # every share class of a fund against its exchange-traded class; and the other way
+    assert B.copy_fits(5e9, None) and B.copy_fits(5e9, 0) and B.copy_fits(None, 5e9)          # nothing to hold it against: it stands
+    assert B.copy_fits(1.49e9, 1e9) and not B.copy_fits(1.51e9, 1e9) and B.copy_fits(0.67e9, 1e9) and not B.copy_fits(0.66e9, 1e9)
+
+
 def test_the_copy_is_read_when_etf_global_has_stopped_and_no_issuer_file_covers_the_fund():
     days = ["2026-11-%02d" % d for d in (19, 20, 23, 24, 25, 27)]
     copy = {d: [1.0, 100.0, 10.0] for d in days}

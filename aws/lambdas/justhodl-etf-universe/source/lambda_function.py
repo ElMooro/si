@@ -238,6 +238,12 @@ def build(event, log, generated):
             copies[ct] = f.get("rows") or []
     ledger_at["copy"] = copy_doc.get("updated_at")
     log.append("the issuers' net assets at FMP (justhodl-etf-assets): %d funds, written %s" % (len(copies), ledger_at["copy"]))
+    # a figure far from FMP's own market value of the fund is a whole fund's (every share class), or not this fund's: not read
+    apart = sorted(((rows[0][3], t, (meta.get(t) or {}).get("cap")) for t, rows in copies.items() if rows and not B.copy_fits(rows[0][3], (meta.get(t) or {}).get("cap"))), reverse=True)
+    for _a, t, _c in apart:
+        del copies[t]
+    log.append("the issuers' net assets at FMP, far from FMP's own market value of the fund and not read: %d funds, $%.1fbn; the largest (figure, market value, $m): %s" % (
+        len(apart), sum(a for a, _t, _c in apart) / 1e9, [(t, round(a / 1e6), round((c or 0) / 1e6)) for a, t, c in apart[:14]]))
     issuer_of = B.issuer_of
 
     named = set(eg) | set(prof)                                         # ETF Global lists exchange-traded funds only

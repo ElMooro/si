@@ -8,7 +8,8 @@ A fund's flow on a day = the shares it created or redeemed x its NAV. Four sourc
   copy     the issuer's own net assets as FMP carries them from the issuer's page, over FMP's NAV (to the cent), kept
            by justhodl-etf-assets: the series that remains for a fund no issuer file covers when ETF Global's feed
            has stopped. A day's flow smaller than the rounding in the NAV is held until it shows (series_copy); a
-           fund whose page pairs an old figure with a new NAV is told and not read from it (copy_sound).
+           fund whose page pairs an old figure with a new NAV is told and not read from it (copy_sound), nor is
+           one whose figure is far from FMP's own market value of the fund (a whole fund's assets: copy_fits).
   fmp      FMP's shares for the fund, which it refreshes every few days: an estimate, dated when FMP changed it.
 
 A fund is read from ONE source - the issuer's own once it reaches back 21 days, ETF Global's while it is current,
@@ -121,6 +122,17 @@ def series_issuer(rows):
 COPY_MIN = 5                 # sessions of the issuer's net assets at FMP from which a fund is read from them when nothing better is current
 NAV_STEP = 0.01              # FMP gives a fund's NAV to the cent
 SOUND_MIN = 8                # rows from which a copied series can be told sound or not
+APART = 1.5                  # a copied figure this many times FMP's own market value of the fund, or that many times under it, is not the fund's alone
+
+
+def copy_fits(aum, cap):
+    """Whether a copied net-assets figure can be the listed fund's own: within APART times FMP's market value of the
+    fund (its price x its shares) either way. An issuer's page can give the WHOLE fund - every share class of a fund
+    whose exchange-traded shares are one class of it - and a quotient of that is not the ETF's shares, nor its change
+    the ETF's flow. With no market value to hold it against, the figure stands."""
+    if not aum or not cap:
+        return True
+    return 1.0 / APART <= aum / cap <= APART
 
 
 def copy_sound(rows):
