@@ -4,7 +4,7 @@
   "timeout": 900,
   "handler": "lambda_function.lambda_handler",
   "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "Fund issuers' own daily figures kept in the warehouse: NAV, shares outstanding, net assets and holdings (iShares, State Street, Invesco, ProShares, Direxion) and FMP's shares for every US fund. What ETF flows are computed from without ETF Global. Once a day.",
+  "description": "Fund issuers' own daily figures kept in the warehouse: NAV, shares outstanding, net assets and holdings (iShares, State Street, Invesco, ProShares, Direxion) and FMP's shares for every US fund. What ETF flows are computed from without ETF Global. Daily.",
   "env": {
     "S3_BUCKET": "justhodl-dashboard-live"
   },
