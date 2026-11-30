@@ -255,7 +255,12 @@ def run(event, context):
     # ------------------------------------------------------------------------------------------------- State Street
     if want("ssga"):
         ledger = (get_json(SSGA_LEDGER) or {}).get("funds") or {}
-        assets = {t: (f.get("rows") or [[None, None, None, None]])[0][3] for t, f in ledger.items()}
+        assets = {}
+        for t, f in ledger.items():                       # a catalogue prints a trademark sign after a ticker (GLD and GLDM): a ticker is read as an exchange writes it
+            ct = re.sub(r"[^A-Z0-9.\-]", "", str(t).upper())
+            net = (f.get("rows") or [[None, None, None, None]])[0][3]
+            if ct and (ct not in assets or (net or 0) > (assets[ct] or 0)):
+                assets[ct] = net
 
         def one_ssga(t):
             st, raw = http_get(SSGA_FILE % t.lower(), timeout=45)
@@ -366,7 +371,7 @@ def run(event, context):
         ref = {"Referer": "https://investor.vanguard.com/"}
 
         def one_vg(t):
-            rows, as_of, n, size = [], None, 0, 0
+            rows, as_of, n, size, why_not = [], None, 0, 0, None
             for kind in ("stock", "bond", "short-term-reserve"):
                 start, total = 1, None
                 while total is None or start <= min(total, VANGUARD_PAGES * 500):
@@ -378,7 +383,8 @@ def run(event, context):
                         break
                     try:
                         day, part, total = E.vanguard_json(text_of(raw), kind)
-                    except E.NotHandled:                 # a fund with nothing of this kind answers without a date: its other kinds are still read
+                    except E.NotHandled as exc:          # a fund with nothing of this kind answers without a date: its other kinds are still read
+                        why_not = str(exc)[:50]
                         break
                     as_of = as_of or day
                     if kind == "stock" and start == 1 and (bank.have.get(t) or {}).get("as_of") == day and (bank.have.get(t) or {}).get("fields_set") == E.FIELDS_SET:
@@ -390,7 +396,7 @@ def run(event, context):
             # Vanguard's ETF is one share class of a fund: its service gives the whole fund's portfolio, every share class together
             if rows and sum(r.get("w") or 0.0 for r in rows) < VANGUARD_WHOLE:
                 return None, "a part of the fund only", n, size          # a kind that did not answer: a part is never kept as the fund
-            return ({"as_of": as_of, "rows": rows, "scope": WHOLE_FUND}, None, n, size) if rows else (None, "no holdings", n, size)
+            return ({"as_of": as_of, "rows": rows, "scope": WHOLE_FUND}, None, n, size) if rows else (None, why_not or "no holdings", n, size)
         bank.run("vanguard", uni.get("vanguard") or [], one_vg, 3, "Vanguard holdings service (month-end)", wait_days=VANGUARD_DAYS)
 
     have = bank.have

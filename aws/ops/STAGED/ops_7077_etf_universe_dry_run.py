@@ -259,6 +259,25 @@ def main():
                 mix = dict(json.loads(kept[k][0]).get("mix") or [])
                 check(mix.get(want, 0) >= 30, "%s is %s%% %s" % (t, mix.get(want), want))
 
+        say("files that are a whole fund's portfolio, scaled to the ETF's own share class: %s funds" % head["sources"].get("whole_fund_files_scaled_to_the_etf"))
+        for t in ("VOO", "VTI", "BND", "VUG"):
+            k = "data/etf-universe/f/%s.json" % t
+            if k in kept:
+                fd = json.loads(kept[k][0])
+                top = (fd["holdings"]["rows"] or [[None, None, None, None, None]])[0]
+                if str(fd["holdings"]["source"] or "").startswith("Vanguard") and top[2] and top[4] and fd.get("aum"):
+                    ratio = top[4] / (top[2] / 100.0 * fd["aum"])
+                    check(0.8 <= ratio <= 1.25, "%s's file is the whole fund, scaled to the ETF's own $%.0fbn: its largest line (%s) is worth $%.1fbn, %.2f%% of the fund (%.2f of weight x assets)" % (
+                        t, fd["aum"] / 1e9, top[0] or top[1], top[4] / 1e9, top[2], ratio))
+                else:
+                    say("%s: holdings from %s as of %s" % (t, fd["holdings"]["source"], fd["holdings"]["as_of"]))
+        for a_ in ("AAPL", "NVDA", "MSFT"):
+            k = "data/etf-universe/s/%s.json" % a_
+            if k in kept:
+                sd = json.loads(kept[k][0])
+                check((sd.get("pct_of_shares_out") or 0) < 25, "%s: US-listed ETFs hold %s%% of its shares ($%.0fbn in %s funds); the largest %s" % (
+                    a_, sd.get("pct_of_shares_out"), (sd.get("etf_value_usd") or 0) / 1e9, sd.get("n_funds"), [(f_[0], round((f_[5] or 0) / 1e9, 1)) for f_ in (sd.get("funds") or [])[:5]]))
+
         r.heading("5. No identifier in any document")
         cusips = set()
         try:

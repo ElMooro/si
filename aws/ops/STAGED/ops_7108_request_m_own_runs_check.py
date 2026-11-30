@@ -43,11 +43,11 @@ ENGINES = [
      "first": at(2026, 12, 1, 3, 17), "modules": ("lambda_function.py", "dp_build.py"), "max_s": 860, "max_mb": 2800},
     {"fn": "justhodl-stakes-harvest", "sched": "justhodl-stakes-harvest-daily", "cron": "cron(41 10 * * ? *)", "at": (10, 41), "hand": at(2026, 11, 30, 17, 28, 20),
      "first": at(2026, 12, 1, 10, 41), "modules": ("lambda_function.py", "sk_parse.py"), "max_s": 860, "max_mb": 900},
-    {"fn": "justhodl-ownership-feed", "sched": "justhodl-ownership-feed-daily", "cron": "cron(37 21 * * ? *)", "at": (21, 37), "hand": at(2026, 11, 30, 17, 59, 0),
+    {"fn": "justhodl-ownership-feed", "sched": "justhodl-ownership-feed-daily", "cron": "cron(37 21 * * ? *)", "at": (21, 37), "hand": at(2026, 11, 30, 17, 54, 25),
      "first": at(2026, 11, 30, 21, 37), "modules": ("lambda_function.py", "of_build.py"), "max_s": 280, "max_mb": 1400},
-    {"fn": "justhodl-etf-issuers", "sched": "justhodl-etf-issuers-daily", "cron": "cron(26 11 * * ? *)", "at": (11, 26), "hand": at(2026, 11, 30, 18, 30, 0),
+    {"fn": "justhodl-etf-issuers", "sched": "justhodl-etf-issuers-daily", "cron": "cron(26 11 * * ? *)", "at": (11, 26), "hand": at(2026, 11, 30, 18, 22, 30),
      "first": at(2026, 12, 1, 11, 26), "modules": ("lambda_function.py", "ei_parse.py"), "max_s": 880, "max_mb": 1400},
-    {"fn": "justhodl-fund-owners", "sched": "justhodl-fund-owners-daily", "cron": "cron(52 23 * * ? *)", "at": (23, 52), "hand": at(2026, 11, 30, 18, 30, 0),
+    {"fn": "justhodl-fund-owners", "sched": "justhodl-fund-owners-daily", "cron": "cron(52 23 * * ? *)", "at": (23, 52), "hand": at(2026, 11, 30, 18, 13, 50),
      "first": at(2026, 11, 30, 23, 52), "modules": ("lambda_function.py", "fo_build.py"), "max_s": 860, "max_mb": 3900},
 ]
 

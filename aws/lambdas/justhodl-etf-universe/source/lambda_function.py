@@ -413,7 +413,7 @@ def build(event, log, generated):
         {b: [(f_, a_, n_, x_) for _mv, _b, f_, a_, n_, x_ in heapq.nlargest(7, [e for e in fmp_eg if e[1] == b])] for b in fmp_off}))
     classes = [{"name": c, "val": r0(cls_tot[c][0]), "funds": cls_tot[c][1], "lt1": r0(cls_tot[c][2]), "lt5": r0(cls_tot[c][3]), "lt20": r0(cls_tot[c][4])} for c in B.LINE_CLASSES if c in cls_tot]
     log.append("what funds hold, by what a line is: %s" % [(c["name"], round((c["val"] or 0) / 1e9), c["funds"], round((c["lt5"] or 0) / 1e9, 2)) for c in classes])
-    return {"funds": funds, "classes": classes, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold), "from_holdings": from_holdings, "namesakes": dict(namesakes),
+    return {"funds": funds, "classes": classes, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold), "whole_funds": len(whole_fund), "from_holdings": from_holdings, "namesakes": dict(namesakes),
             "both_sources": n_both, "splits": sum(1 for v in notes.values() for n in v if "split" in n[1]), "set_aside": sum(1 for v in notes.values() for n in v if "set aside" in n[1]),
             "round_trips": sum(1 for v in notes.values() for n in v if "heartbeat" in n[1]), "share_classes": len(classes), "not_trading": not_trading,
             "inputs": {"etf_global_files": eg_files, "profiles_built_at": prof_built, "profiles": len(prof), "ledgers_updated_at": ledger_at, "fmp_profile_date": fmp_day},
@@ -444,7 +444,7 @@ def headline(res, generated):
             "totals": {"funds": len(funds), "current": len(cur), **tot, "in5": sum(1 for f in cur if (f["w5"] or 0) > 0), "out5": sum(1 for f in cur if (f["w5"] or 0) < 0)},
             "sources": {"funds": res["by_source"], "aum_usd": {k: r0(v) for k, v in aum_by.items()}, "holdings": res["holdings_by_source"],
                         "funds_in_both_issuer_and_etf_global": res["both_sources"], "splits_taken_out": res["splits"], "days_set_aside": res["set_aside"], "round_trips_netted": res["round_trips"],
-                        "mutual_fund_share_classes_left_out": res["share_classes"], "not_trading_left_out": res["not_trading"], "assets_taken_from_holdings": res["from_holdings"], "lines_not_the_us_security": res["namesakes"], "us_exchanges": sorted(B.US_EXCHANGES),
+                        "mutual_fund_share_classes_left_out": res["share_classes"], "not_trading_left_out": res["not_trading"], "assets_taken_from_holdings": res["from_holdings"], "whole_fund_files_scaled_to_the_etf": res["whole_funds"], "lines_not_the_us_security": res["namesakes"], "us_exchanges": sorted(B.US_EXCHANGES),
                         "inputs": res["inputs"]},
             "by": {"asset_class": B.grouped(funds, "cls"), "category": B.grouped([{**f, "cc": "%s / %s" % (f["cls"], f["cat"]) if f["cls"] and f["cat"] else None} for f in funds], "cc"),
                    "focus": B.grouped(funds, "focus")[:60], "issuer": B.grouped(funds, "issuer")[:60], "region": B.grouped(funds, "region"), "leverage": B.grouped(funds, "lev"),

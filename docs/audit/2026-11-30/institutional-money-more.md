@@ -100,8 +100,8 @@ other bonds, 10,573 stocks, 1,906 Treasuries, 1,102 agency and mortgage, 977 opt
 | `justhodl-dark-pool-weekly` | 17:25:44 | 88 s | 7101 |
 | `justhodl-stakes-harvest` | 17:28:16 | 1 s | 7102 |
 | `justhodl-ownership-feed` | 17:53:38 | 42 s | 7105 |
-| `justhodl-etf-issuers` | FILL | FILL | 7106 |
-| `justhodl-fund-owners` | FILL | FILL | 7104 |
+| `justhodl-etf-issuers` | 18:17:23 | 303 s | 7106 |
+| `justhodl-fund-owners` | 18:11:15 | 151 s | 7104 |
 | `justhodl-etf-universe` 1.1.0 | FILL | FILL | 7107 |
 
 `justhodl-institutions` was not run by hand: ops 7094 rejoined the older quarters in the warehouse from the runner,

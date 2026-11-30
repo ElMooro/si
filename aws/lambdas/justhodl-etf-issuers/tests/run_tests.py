@@ -189,6 +189,12 @@ def test_a_stock_listed_abroad_a_bond_named_by_its_coupon_a_money_fund():
     src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "source", "lambda_function.py"), encoding="utf-8").read()
     assert "except E.NotHandled:" in src and '"a part of the fund only"' in src and "VANGUARD_WHOLE = 75.0" in src, "a kind that does not answer never leaves a part kept as the fund"
     assert "timedelta(days=wait_days, seconds=1)" in src, "a fund that was not read is asked again in the next run"
+    try:
+        E.vanguard_json(json.dumps({"message": "x", "name": "y", "response": {}, "status": 500}), "stock")
+        raise AssertionError("an error document was read as holdings")
+    except E.NotHandled as exc:
+        assert "error" in str(exc)
+    assert 're.sub(r"[^A-Z0-9.\\-]", "", str(t).upper())' in src, "a ticker from the ledger is read without the sign a catalogue prints after it"
     # a stock whose name ends in a date-like figure stays a stock: it has a ticker
     assert E.finish([{"n": "ACME 5 01/02/30", "t": "ACME", "w": 1.0, "mv": 1.0}])[0]["cls"] == "Equity"
     # ARK leaves a renamed fund's old file up: the engine asks every name and keeps the newest

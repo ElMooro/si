@@ -392,6 +392,8 @@ def vanguard_json(text, kind):
         d = json.loads(text)
     except ValueError as exc:
         raise NotHandled("not a document") from exc
+    if not isinstance(d, dict) or ("fund" not in d and "message" in d):
+        raise NotHandled("the service answered an error")          # status 200 around an error document (VXUS, 2026-11-30)
     fund = d.get("fund") or {}
     entries = fund.get("entity") or []
     # the date stands on the answer; where a fund's answer leaves it there empty, on the fund or on its first line
