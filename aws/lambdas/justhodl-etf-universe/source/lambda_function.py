@@ -345,6 +345,7 @@ def headline(res, generated):
                     "ETF Global's daily file, else estimated from FMP's shares (which lag by days and give no one-day figure). Flows of funds that hold other funds are not netted. "
                     "Share splits are taken out; shares created and redeemed again within days (a heartbeat trade) count only for what stayed. "
                     "A flow's share of assets is held against the fund's assets before or after it, whichever is larger. "
+                    "The day shown is the newest day a tenth of the funds have reached; each fund's row carries its own day. "
                     "Look-through is each unleveraged fund's flow times its weight in the stock: what the fund must buy or sell to stay in proportion.",
             "totals": {"funds": len(funds), "current": len(cur), **tot, "in5": sum(1 for f in cur if (f["w5"] or 0) > 0), "out5": sum(1 for f in cur if (f["w5"] or 0) < 0)},
             "sources": {"funds": res["by_source"], "aum_usd": {k: r0(v) for k, v in aum_by.items()}, "holdings": res["holdings_by_source"],
