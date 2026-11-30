@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""ops 7082 - the three engines behind the Institutional money desk: their own runs (READ-ONLY, never invokes).
+"""ops 7082 - the four engines behind the Institutional money desk: their own runs (READ-ONLY, never invokes).
 
 Khalid, 2026-11-29: "etf flows and holding and institutional money and actions buying and selling is extremely
 important to me and i want to implement it to the fullest".  Lit on 2026-11-30, each by ONE run by hand:
   justhodl-institutions   04:22:53 UTC (ops 7078)   its own run 23:22 UTC daily
   justhodl-etf-bank       04:54:22 UTC (ops 7079)   its own run 11:40 UTC daily
   justhodl-etf-universe   05:21:33 UTC (ops 7080)   its own run 12:12 UTC daily
+  justhodl-13f-harvest    06:06:49 UTC (ops 7085, after the backfill of ops 7084 on the runner)   09:23 UTC daily
 This op reads, and changes nothing:
   - the code each function holds against the repo's, its schedule, that a failed run does not retry itself;
   - its log: every run since first light, whether each was on its schedule and alone that day, errors, time, memory;
@@ -32,6 +33,8 @@ REGION, LIVE = "us-east-1", "justhodl-dashboard-live"
 _MASK = [(re.compile(r"(api_?key=)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
 UTC = timezone.utc
 ENGINES = [
+    {"fn": "justhodl-13f-harvest", "sched": "justhodl-13f-harvest-daily", "cron": "cron(23 9 * * ? *)", "at": (9, 23), "hand": datetime(2026, 11, 30, 6, 7, 0, tzinfo=UTC),
+     "first": datetime(2026, 11, 30, 9, 23, tzinfo=UTC), "modules": ("lambda_function.py", "hv_parse.py"), "max_s": 860, "max_mb": 1400},
     {"fn": "justhodl-etf-bank", "sched": "justhodl-etf-bank-daily", "cron": "cron(40 11 * * ? *)", "at": (11, 40), "hand": datetime(2026, 11, 30, 5, 1, 0, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 11, 40, tzinfo=UTC), "modules": ("lambda_function.py", "eb_parse.py"), "max_s": 860, "max_mb": 1400},
     {"fn": "justhodl-etf-universe", "sched": "justhodl-etf-universe-daily", "cron": "cron(12 12 * * ? *)", "at": (12, 12), "hand": datetime(2026, 11, 30, 5, 25, 0, tzinfo=UTC),
@@ -225,13 +228,24 @@ def main():
         say("totals %s" % json.dumps(H["totals"]))
         check(H["totals"]["managers"] >= 7000 and (H["quality"]["named_share_pct"] or 0) >= 98 and len(H["quarters"]) >= 8, "%d managers, %.2f%% of dollars named, %d quarters" % (H["totals"]["managers"], H["quality"]["named_share_pct"], len(H["quarters"])))
         say("it rebuilds only when the warehouse has a new 13F window or harvest; between those its daily run reads the listing and stops (its fingerprint of the newest windows is %s)" % ("set" if st.get("fingerprint") else "NOT set"))
-        harvest = [o["Key"] for o in s3.list_objects_v2(Bucket=LIVE, Prefix="sec-datasets/harvest13f/").get("Contents", [])]
-        say("13F harvest files in the warehouse (the September quarter, read straight from the SEC): %s" % (harvest[-4:] or "none yet"))
+        check(H["period"] >= "2026-06-30", "the quarter published: %s against %s (the September quarter follows the first run that finds the harvest: 23:22 UTC on 2026-11-30)" % (H["period"], H["prior"]))
+
+        r.section("What the 13F harvest holds")
+        hm = get("data/warm/13f-harvest/manifest.json")
+        hs = get("data/warm/13f-harvest/_state/state.json.gz")
+        obj = s3.head_object(Bucket=LIVE, Key=hm["file"])
+        say("manifest: generated %s (%.1f h ago), first day %s after %s; %s filings in the index, %s read, %s rows, %s left; read in its last run %s (%s rows); not read %s; throttled %s; %s s" % (
+            hm.get("generated_at"), age_h(hm["generated_at"]), hm.get("first_day"), hm.get("after_data_set"), hm.get("filings_in_index"), hm.get("filings_read"), hm.get("rows"), hm.get("left_to_read"),
+            hm.get("read_now"), hm.get("rows_now"), hm.get("not_read_now"), hm.get("throttled"), hm.get("run_seconds")))
+        say("by quarter: %s; newest filing day %s; by filing day %s" % (hm.get("by_quarter"), hm.get("newest_filing_day"), dict(list((hm.get("by_filing_day") or {}).items())[:6])))
+        check(age_h(hm["generated_at"]) < 26 and (hm.get("left_to_read") or 0) < 400 and not hm.get("throttled"), "the harvest is less than a day old, nothing waits beyond a day's filings, the SEC did not refuse it")
+        check(hs.get("etag") == obj["ETag"] and hs.get("key") == hm["file"], "%s (%.1f MB, written %s) is the file the bank's state names" % (hm["file"], obj["ContentLength"] / 1e6, obj["LastModified"].strftime("%m-%d %H:%M")))
+        check(((hm.get("by_quarter") or {}).get("2026-09-30") or {}).get("filers", 0) >= 8000, "the September quarter: %s managers' reports" % ((hm.get("by_quarter") or {}).get("2026-09-30") or {}).get("filers"))
 
         r.kv(failed_checks=len(fails), **{e["fn"].replace("justhodl-", "").replace("-", "_") + "_own_runs": len(own_all.get(e["fn"]) or []) for e in ENGINES})
         if fails:
             raise SystemExit(1)
-        r.ok("the three engines are as they should be")
+        r.ok("the four engines are as they should be")
 
 
 if __name__ == "__main__":
