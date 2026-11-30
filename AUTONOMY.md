@@ -1132,3 +1132,17 @@ were not looked at**, and three things were wrong in what was published for nine
     exist, inside `try/except`, became "the headline on the site: None" and a failed check. Print the exception's type.
 11. **7,450 small FMP documents at sixteen a second take 480 s and are never told "too many".** One engine, once a
     day, 5.8 MB; about $0.24 a month of Lambda time.
+12. **The ops runner is an IAM USER (`github-actions-justhodl`), and the seal forbids it to change a user's policies.**
+    A new AWS service the runner has never called answers AccessDenied, and the runner cannot grant itself
+    (`iam:PutUserPolicy` / `AttachUserPolicy`: explicit deny in `justhodl-deny-rogue-compute`). Do not go around it
+    (group policies on its own groups would work and must not be used). The service is the ENGINE's to call.
+13. **The engines' shared role is full.** `lambda-execution-role` answers LimitExceeded to one more inline policy and
+    carries ten managed ones. An engine that needs a new permission gets a role of its own, born sealed (both deny
+    policies attached, proved by simulation: ops 7120 is the pattern) and named in its config as `"role"` with
+    `"update_role": true` (the deploy reads `role`, not `role_arn`).
+14. **What the runner cannot reach, the engine looks at itself.** `justhodl-etf-global` has a `{"probe": true}` event
+    that writes nothing and returns shapes; an op invokes it and prints. Each such look is an invocation by hand to
+    disclose.
+15. **"I subscribed" is not "the account is entitled".** `dataexchange.list_data_sets(Origin="ENTITLED")` is the
+    truth; after a subscription it can stay empty (a request the provider has to approve, another account, a last
+    step not taken). Check before building on it.

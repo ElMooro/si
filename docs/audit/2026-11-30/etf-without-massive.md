@@ -105,9 +105,37 @@ removed; three engines changed or were born, and the desk's Fund flows page gain
 5. First Trust, Schwab, JPMorgan, Global X, WisdomTree and the rest are covered through FMP's copy of their own
    figures; reading their own pages directly (First Trust's summary page is 1.0-1.6 MB a fund) is not built.
 
+## ETF Global on AWS Data Exchange - made ready on this side, not yet entitled (21:37 to 22:15 UTC)
+
+Khalid, 16:35 ET: he subscribed to the three products - "make sure everything is good on your end".
+
+- **Who may read it.** The ops runner is the IAM user `github-actions-justhodl`; Data Exchange answers it AccessDenied,
+  and the sealed guardrail `justhodl-deny-rogue-compute` refuses it `iam:PutUserPolicy` on itself (ops 7120's first
+  version: refused, as the seal intends). Not gone around: no policy on the runner's own groups (IAM would allow it -
+  a gap, written into `docs/ops/RUNAWAY_GUARDRAILS.md`, for Khalid to close as root if he wishes). The engines' shared
+  role could not take one more inline policy (LimitExceeded; ten managed policies attached).
+- **What was made instead (ops 7120, 21:59 UTC).** `justhodl-etf-global-role`, for the one engine that reads the feed:
+  trusted by Lambda only; `justhodl-deny-rogue-compute` and `justhodl-deny-fleet-self-modify` attached as on every
+  engine role; logs; Data Exchange read with export jobs only; S3 get / put under `data/warm/etf-global/` and
+  `etf-global/` only, no delete. Proved by simulation in the op (reads allowed; publish, import, subscribe, other
+  keys, delete, every sealed action and every other service denied). Undo: detach three, delete two inline, delete
+  the role.
+- **`justhodl-etf-global` 0.1.0** (deployed 22:07 UTC under that role; no schedule): it answers only `{"probe": true}`
+  and writes nothing - the entitled data sets by product, their revisions, the newest files and the head of each
+  (column names, two rows without identifiers). A signed address never leaves it.
+- **What Data Exchange answered (ops 7122, two invocations by hand of the look-only function, 22:07 and 22:13 UTC):**
+  the role is answered in us-east-1, us-east-2, us-west-2 and eu-west-1, and **the account is entitled to 0 data
+  sets**. So the subscription is not active for account 857687956942 yet: a request ETF Global still has to approve, a
+  subscription made while signed in to another account, or one not carried to its last step. Khalid is asked to look
+  at AWS Data Exchange > "Entitled data" / "Subscriptions" in the console.
+- When the data sets appear: read their shape with the same probe, then 1.0.0 keeps the daily files (identifier
+  columns dropped) and the universe reads them as its `etfg` source - Vanguard's and Fidelity's daily shares included.
+
 ## Ops
 
 7112 audit · 7113, 7114 probes of the issuers' histories · 7115 the bank's dry run (and the measure of FMP's figure) ·
 7116 dry run and 7117 first light of justhodl-etf-assets · 7077 the universe's dry run (extended) · 7082 the own-runs
-check (extended) · 7118 justhodl-etf-assets' own runs and the copy against ETF Global (read-only, re-runnable).
+check (extended) · 7118 justhodl-etf-assets' own runs and the copy against ETF Global (read-only, re-runnable) ·
+7119 the runner's own look at Data Exchange (refused: no permission) · 7120 the engine's sealed role (APPLY) · 7121 what
+the guardrails leave open (read-only, simulations) · 7122 the engine's look (one invocation a run, nothing written).
 Tests: engines 14 (bank), 4 (assets), 24 (universe); deployment suite 1,375; page suite 5,458; event graph exit 0.
