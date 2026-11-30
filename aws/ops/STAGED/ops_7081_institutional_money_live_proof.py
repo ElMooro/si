@@ -362,17 +362,33 @@ def main():
             at = ids.index("btn-instm")
             check(len(ids) == 59 and ids[at - 1:at + 3] == ["btn-bofa", "btn-instm", "btn-13f", "btn-ldr"] and bar["label"] == "Institutional money" and bar["glyph"] == "I$" and bar["title"].startswith("Institutional money · "),
                   "the bar has %d desk buttons; \"%s %s\" stands right before 13F, and 13F and Leaders are still neighbours: %s" % (len(ids), bar["glyph"], bar["label"], ids[at - 1:at + 3]))
+            page.mouse.move(800, 3)                 # the toolbar hides until the pointer reaches the top edge
+            try:
+                page.wait_for_selector("#jh-ah-top.show", timeout=6000)
+            except Exception:                       # noqa: BLE001
+                pass
+            page.wait_for_timeout(500)
             page.evaluate("() => document.getElementById('btn-instm').scrollIntoView({ inline: 'center', block: 'nearest' })")
             page.wait_for_timeout(300)
-            box = page.evaluate("() => { const q = document.getElementById('btn-instm').getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; }")
-            shots["9-chart-bar"] = page.screenshot(type="jpeg", quality=85, clip={"x": max(0, min(box[0] - 420, 700)), "y": max(0, box[1] - 14), "width": 900, "height": box[3] + 30})
+            lay = page.evaluate("""() => { const all = [...document.querySelectorAll('button.wsdesk')], W = document.documentElement.clientWidth, q = all.map(x => x.getBoundingClientRect());
+              const rows = {}; q.forEach(b => { if (b.width > 0) rows[Math.round(b.top)] = (rows[Math.round(b.top)] || 0) + 1; });
+              const tf = document.getElementById('tfbar').getBoundingClientRect(), me = document.getElementById('btn-instm').getBoundingClientRect();
+              return { rows: Object.keys(rows).map(Number).sort((a, b) => a - b).map(k => rows[k]), bar: [tf.left, tf.top, tf.width, tf.height], box: [me.left, me.top, me.width, me.height],
+                cut: all.filter((x, i) => q[i].width > 0 && (q[i].right > W + 1 || q[i].left < -1)).map(x => x.id),
+                over: all.filter((x, i) => q[i].width > 0 && all.some((y, j) => j > i && q[j].width > 0 && Math.min(q[i].right, q[j].right) - Math.max(q[i].left, q[j].left) > 1 && Math.min(q[i].bottom, q[j].bottom) - Math.max(q[i].top, q[j].top) > 1)).map(x => x.id),
+                top: (document.elementFromPoint(me.left + me.width / 2, me.top + me.height / 2) || {}).id || ((document.elementFromPoint(me.left + me.width / 2, me.top + me.height / 2) || {}).parentElement || {}).id }; }""")
+            box = lay["box"]
+            check(box[2] > 0 and box[3] > 0 and not lay["cut"] and not lay["over"], "with the bar shown, every button is inside the window and none sits on another: rows of %s, the bar %d px tall; the new button at %s, %d px wide" % (
+                lay["rows"], lay["bar"][3], [round(x) for x in box[:2]], box[2]))
+            shots["9-chart-bar"] = page.screenshot(type="jpeg", quality=85, clip={"x": 0, "y": 0, "width": 1600, "height": max(120, min(260, lay["bar"][1] + lay["bar"][3] + 12))})
             try:
+                page.mouse.move(box[0] + box[2] / 2, box[1] + box[3] / 2)
                 page.click("#btn-instm", timeout=6000)
-                how = "a real click"
+                how = "a real click at %s" % [round(x) for x in box[:2]]
             except Exception as exc:            # noqa: BLE001
-                say("the pointer could not reach the button (%s): its own click handler is called instead" % str(exc)[:120])
+                say("the pointer could not reach the button (%s; what is under that point: %s): its own click handler is called instead" % (str(exc)[:120], lay["top"]))
                 page.evaluate("() => document.getElementById('btn-instm').click()")
-                how = "the button's own click"
+                how = "NO real click (the button's own handler)"
             page.wait_for_selector("#ws-overlay.on iframe", timeout=20000)
             src2 = page.evaluate("() => document.querySelector('#ws-overlay iframe').getAttribute('src')")
             inner = page.frame_locator("#ws-overlay iframe")
@@ -380,7 +396,7 @@ def main():
             page.wait_for_timeout(1200)
             chip = inner.locator("#im-from-chart")
             chip_text = (chip.text_content() or "") if chip.is_visible() else ""
-            check(src2 == "/institutional-money.html" and chip_text.startswith(bar["active"] or "?"), "%s opened %s inside the chart; the desk offers the chart's own symbol: \"%s\"" % (how, src2, chip_text))
+            check(src2 == "/institutional-money.html" and chip_text.startswith(bar["active"] or "?") and how.startswith("a real click"), "%s opened %s inside the chart; the desk offers the chart's own symbol: \"%s\"" % (how, src2, chip_text))
             shots["10-desk-in-chart"] = page.screenshot(type="jpeg", quality=52)
             chip.click()
             inner.locator('h2.im-sheet').wait_for(timeout=45000)
