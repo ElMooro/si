@@ -55,7 +55,8 @@ def main():
 
         r.heading("1. The run (in memory)")
         t0 = time.time()
-        out = L.run({"dry_run": True, "keep": True, "workbooks": 25, "invesco_holdings": 40}, None)
+        # 60 workbooks: the funds that refused at first light and in the first own run are asked first here (nothing is saved in a dry run)
+        out = L.run({"dry_run": True, "keep": True, "workbooks": 60, "invesco_holdings": 40}, None)
         secs = time.time() - t0
         say("universe: %s" % json.dumps(out.get("universe"))[:900])
         for name, rep in (out.get("sources") or {}).items():
@@ -135,7 +136,21 @@ def main():
         say("%d funds' holdings in memory: %s" % (len(hold), dict(by_src)))
         blob = json.dumps(hold)
         fields = Counter(k for d in hold.values() for row in d["rows"][:3] for k in row)
-        check(hold and not re.search(r'"(cusip|isin|sedol|figi)"', blob, re.I), "no holdings row carries an identifier column; fields kept: %s" % dict(fields))
+        # a fund's holdings are kept again only when its publication changed: a run after the bank's own may keep none
+        check(not re.search(r'"(cusip|isin|sedol|figi)"', blob, re.I), "no holdings row carries an identifier column; %d funds' holdings new in this run; fields kept: %s" % (len(hold), dict(fields)))
+        loose = [w for d in hold.values() for row in d["rows"] for w in re.findall(r"[A-Z0-9]{9,12}", "%s %s" % (row.get("t") or "", row.get("n") or "")) if L.E.id_shaped(w)]
+        check(not loose, "no kept ticker or name carries an identifier-shaped word (%d found)" % len(loose))
+
+        r.heading("4b. Workbooks asked for and not read")
+        misses = out.get("workbook_misses") or {}
+        nxt = out.get("workbooks_next") or []
+        read_now = ((out.get("sources") or {}).get("ishares") or {}).get("errors", {}).get("workbooks read", 0)
+        say("not read: %d funds, by reason %s" % (len(misses), dict(Counter(v["why"] for v in misses.values()))))
+        say("which: %s" % " ".join(sorted(misses))[:1500])
+        say("the next run would begin with: %s" % " ".join(nxt[:25]))
+        check(read_now > 0, "workbooks read in this run: %d of 60 asked" % read_now)
+        check(misses and not set(nxt) & set(misses), "none of the %d funds not read is among the next run's first %d: a refusal waits its lap" % (len(misses), len(nxt)))
+        say("manifest: workbooks_seen %s, workbooks_not_read %s" % (out.get("workbooks_seen"), out.get("workbooks_not_read")))
         for t in ("IVV", "QQQ", "SOXL", "TLT"):
             d = hold.get(t)
             if d:

@@ -23,7 +23,7 @@ import math
 import re
 
 SCHEMA = "etf-bank.v1"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 KEEP_ROWS = 420                 # days of ledger kept per fund and source
 MONTHS = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
 ISSUER_WORDS = {"ishares": "iShares", "invesco": "Invesco", "proshares": "ProShares", "direxion": "Direxion", "state": "State Street", "spdr": "State Street",
@@ -346,3 +346,10 @@ def clean_rows(rows):
             r["n"] = " ".join(w for w in str(r["n"]).split() if not id_shaped(w))
         out.append(r)
     return out
+
+
+def workbook_order(assets, asked):
+    """The funds whose workbook is asked for next: those never asked first (the largest first), then the longest ago.
+
+    `asked` holds the time each fund was last asked, read or not: a fund that refused waits its lap like the others."""
+    return sorted(assets, key=lambda t: (asked.get(t) or "", -(assets[t] or 0), t))

@@ -324,9 +324,10 @@ def run(event, context):
     if want("ishares"):
         src = src_i
         # the workbooks: holdings, and every day's exact shares since inception; a few funds a run, the largest first
+        sizes = {t: (v["row"] or [0, 0, 0, 0])[3] for t, v in cat.items()}
         if cat and want("workbooks"):
             cap = int(event.get("workbooks", WORKBOOKS_PER_RUN))
-            order = sorted(cat, key=lambda t: (seen.get(t, ""), -((cat[t]["row"] or [0, 0, 0, 0])[3])))
+            order = E.workbook_order(sizes, seen)
             done = 0
             for t in order[:cap]:
                 if deadline - time.time() < 45:
@@ -363,7 +364,7 @@ def run(event, context):
 
     manifest = {"engine": "justhodl-etf-bank", "version": E.VERSION, "schema": E.SCHEMA, "generated_at": now_iso(), "universe": {"us_listed_funds": len(uni), "as_of": fmp_day,
                 "by_issuer": dict(Counter(u["issuer"] or "other" for u in uni.values()).most_common(30))},
-                "sources": report, "holdings_kept_now": dict(held), "workbooks_seen": len(seen), "run_seconds": round(time.time() - t0, 1), "dry_run": dry,
+                "sources": report, "holdings_kept_now": dict(held), "workbooks_seen": len(set(seen) - set(missed)), "workbooks_not_read": len(missed), "run_seconds": round(time.time() - t0, 1), "dry_run": dry,
                 "note": "A row is a fund's NAV, shares outstanding and net assets on a day as its issuer published them; fmp rows are FMP's figure and lag the issuer by days."}
     if not dry:
         put_json(MANIFEST, manifest, cache="max-age=300")
@@ -372,6 +373,8 @@ def run(event, context):
     out = {"ok": any(v["status"] == "ok" and v["funds_read_now"] for v in report.values()), **manifest}
     if dry:
         out["samples"] = samples
+        out["workbook_misses"] = missed
+        out["workbooks_next"] = E.workbook_order({t: (v["row"] or [0, 0, 0, 0])[3] for t, v in cat.items()}, seen)[:40]
         if event.get("keep"):
             out["ledgers"], out["holdings"] = books, sink
     return out
@@ -379,5 +382,5 @@ def run(event, context):
 
 def lambda_handler(event, context):
     out = run(event or {}, context)
-    print(json.dumps({k: v for k, v in out.items() if k not in ("samples", "ledgers", "holdings")}, default=str)[:6000])
+    print(json.dumps({k: v for k, v in out.items() if k not in ("samples", "ledgers", "holdings", "workbook_misses", "workbooks_next")}, default=str)[:6000])
     return out

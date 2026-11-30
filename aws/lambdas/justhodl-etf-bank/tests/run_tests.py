@@ -143,6 +143,16 @@ def test_the_ledger_keeps_exact_days_and_counts_restatements():
     assert E.clean_rows([{"t": "A", "cusip": "x", "ISIN": "y", "q": 1}]) == [{"t": "A", "q": 1}]
 
 
+def test_a_workbook_asked_for_and_not_read_waits_its_lap():
+    assets = {"IVV": 8.5e11, "IEFA": 1.5e11, "IBIT": 4.4e10, "SMALL": 1e8, "NEW": None}
+    assert E.workbook_order(assets, {}) == ["IVV", "IEFA", "IBIT", "SMALL", "NEW"]                       # never asked: the largest first
+    asked = {"IVV": "2026-11-30T04:55:00Z", "IEFA": "2026-11-30T11:42:00Z"}                               # IVV was read at first light; IEFA refused this morning
+    order = E.workbook_order(assets, asked)
+    assert order[:3] == ["IBIT", "SMALL", "NEW"] and order[3:] == ["IVV", "IEFA"]                         # the refusal does not head the next run
+    asked.update({"IBIT": "2026-12-01T11:42:00Z", "SMALL": "2026-12-01T11:42:01Z", "NEW": "2026-12-01T11:42:02Z"})
+    assert E.workbook_order(assets, asked)[:2] == ["IVV", "IEFA"]                                         # and comes round again when the lap does
+
+
 def test_kept_holdings_carry_no_identifier_in_any_place():
     rows = [{"t": "aapl", "n": "APPLE", "q": 1.0, "cusip": "x", "ISIN": "y"}, {"t": "172967424", "n": "172967424 TRS 032824 CITIGROUP INC SWAP", "q": 2.0}, {"t": "-", "n": "USD CASH"}, {"n": "BLK CSH FND TREASURY SL AGENCY"}]
     out = E.clean_rows(rows)

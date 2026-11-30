@@ -16,6 +16,7 @@ This op reads, and changes nothing:
   - how far the bank's rotation through iShares' workbooks has come.
 It starts no engine.  Re-runnable at any time.
 """
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 import gzip
@@ -148,8 +149,10 @@ def main():
                 exact += len(funds)
                 cover += sum((f["rows"][0][3] or 0) for f in funds.values() if f["rows"])
         check(cover > 6e12 and exact >= 1200, "issuers' own figures: $%.2ftn in %d funds" % (cover / 1e12, exact))
-        seen = get("data/warm/etf-bank/_state/state.json.gz").get("workbooks") or {}
-        say("iShares workbooks read so far: %d of %d funds (150 a run, largest first); holdings kept this run: %s" % (len(seen), len(ledgers["ishares"]), man.get("holdings_kept_now")))
+        bank_state = get("data/warm/etf-bank/_state/state.json.gz")
+        seen, miss = bank_state.get("workbooks") or {}, bank_state.get("workbook_misses") or {}
+        say("iShares workbooks read so far: %d of %d funds (150 a run, largest first); asked and not read: %d %s; holdings kept this run: %s" % (
+            len(set(seen) - set(miss)), len(ledgers["ishares"]), len(miss), dict(Counter(v.get("why") for v in miss.values())), man.get("holdings_kept_now")))
         keys = [o["Key"] for page in s3.get_paginator("list_objects_v2").paginate(Bucket=LIVE, Prefix="data/warm/etf-bank/holdings/") for o in page.get("Contents", [])]
         say("funds' holdings on file: %d" % len(keys))
 
