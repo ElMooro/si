@@ -300,6 +300,41 @@ def test_a_harvest_is_a_window_only_while_it_reaches_past_the_secs_data_sets():
     assert B.live_windows(sec) == sec and B.live_windows([]) == []
 
 
+
+def test_an_older_quarter_joins_a_companys_earlier_cusip_to_its_ticker_by_the_name_filers_write():
+    # now: Exxon Mobil under its present CUSIP (the reference names it XOM); Alphabet under two CUSIPs (two classes)
+    now = fresh()
+    filings = []
+    for cik in range(1, 31):
+        filings.append(("n-%d" % cik, cik, P, "13F-HR", "", "M%d" % cik, [("30231G999", "EXXON MOBIL CORP", 100.0, 11000.0, ""), ("02079K305", "ALPHABET INC", 50.0, 9000.0, ""),
+                                                                     ("02079K107", "ALPHABET INC", 40.0, 7200.0, "")]))
+    B.load_window(now, window(filings), "w", {P})
+    B.positions(now, {P: B.standing(now, P)})
+    by_cusip = {"30231G999": "XOM", "02079K305": "GOOGL", "02079K107": "GOOG"}
+    ident = {c: t for c, t in by_cusip.items()}
+    names = B.names_now(now, P, ident)
+    assert names == {"EXXONMOBIL": "XOM"}                                # a name two tickers share is left out
+    # an older quarter: the same company under its earlier CUSIP, a preferred of the same name, and a namesake few hold
+    old = fresh()
+    rows = []
+    for cik in range(1, 31):
+        held = [("30231G102", "EXXON MOBIL CORP", 90.0, 9000.0, ""), ("02079K305", "ALPHABET INC", 50.0, 7000.0, "")]
+        if cik <= 3:
+            held.append(("30299X100", "EXXON MOBIL CORP", 5.0, 100.0, ""))
+        rows.append(("o-%d" % cik, cik, P0, "13F-HR", "", "M%d" % cik, held))
+    B.load_window(old, window(rows), "w", {P0})
+    B.positions(old, {P0: B.standing(old, P0)})
+    assert B.successions(old, P0, by_cusip, names) == {"30231G102": "XOM"}            # thirty filers, the name filers write now, XOM's present CUSIP held by nobody then
+    assert B.successions(old, P0, {**by_cusip, "30231G102": "XOM"}, names) == {}      # a CUSIP the reference names needs no joining
+    assert B.successions(old, P0, by_cusip, {}) == {}
+    # had the present CUSIP been held then too (two lines of one company side by side), nothing is joined
+    both_then = fresh()
+    rows2 = [("b-%d" % cik, cik, P0, "13F-HR", "", "M%d" % cik, [("30231G102", "EXXON MOBIL CORP", 90.0, 9000.0, ""), ("30231G999", "EXXON MOBIL CORP", 10.0, 1000.0, "")]) for cik in range(1, 31)]
+    B.load_window(both_then, window(rows2), "w", {P0})
+    B.positions(both_then, {P0: B.standing(both_then, P0)})
+    assert B.successions(both_then, P0, by_cusip, names) == {}
+    assert B.succession_key("EXXON MOBIL CORP NEW") == B.succession_key("Exxon Mobil Corporation") == "EXXONMOBIL"
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

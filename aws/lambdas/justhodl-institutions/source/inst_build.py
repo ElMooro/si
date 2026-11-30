@@ -29,7 +29,8 @@ import sqlite3
 import statistics
 
 SCHEMA = "institutions.v1"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
+HISTORY_RULE = 2             # 2: an older quarter joins a company's earlier CUSIP to its ticker by the name filers write (Exxon Mobil)
 MIN_FILERS = 4000            # holdings reports a quarter needs before it is read as a quarter
 FLAT = 0.0005                # a share count within 0.05% of the quarter before is "unchanged"
 SPLIT_MIN_HOLDERS = 8        # continuing holders needed to read a split from the filings
@@ -83,6 +84,11 @@ def namekey(name):
     words = re.sub(r"[^A-Z0-9 ]", " ", str(name or "").upper()).split()
     kept = [w for w in words if w not in FORM_WORDS]
     return " ".join(kept or words)
+
+
+def succession_key(name):
+    """namekey without the words filers add after a reorganisation ("EXXON MOBIL CORP NEW", "... INC DEL")."""
+    return "".join(w for w in namekey(name).split() if w not in ("NEW", "DEL", "DELAWARE"))
 
 
 def common_like(cls):
@@ -308,6 +314,48 @@ def labels(db):
         if b is None or n > b[2]:
             best[cusip] = (issuer, cls, n)
     return {c: (b[0], b[1]) for c, b in best.items()}
+
+
+def names_now(db, P, ident, us=None, min_holders=20):
+    """{name key: ticker}: how filers write the issuer of each US-listed ordinary share they hold now - what an older
+    quarter's unnamed CUSIP is matched against. A name two tickers share (two share classes) is left out."""
+    named = labels(db)
+    seen = {}
+    q = "SELECT cusip, COUNT(*) FROM pos WHERE period = ? AND putcall = '' AND kind = 'SH' AND sh > 0 GROUP BY cusip"
+    for cusip, n in db.execute(q, (P,)):
+        t = ident.get(cusip) or ""
+        if not t or t.startswith("#") or n < min_holders or (us is not None and t not in us) or not common_like(named[cusip][1]):
+            continue
+        key = succession_key(named[cusip][0])
+        if key:
+            seen.setdefault(key, set()).add(t)
+    return {k: next(iter(v)) for k, v in seen.items() if len(v) == 1}
+
+
+def successions(db, period, by_cusip, names, min_holders=20):
+    """{cusip: ticker} for the CUSIPs of an older quarter that no reference names today and that are a company's
+    earlier identifier (a redomicile, a reorganisation: Exxon Mobil's shares before 2026). All of these must hold:
+    ordinary shares; held by at least twenty filers; under the name filers write for one ticker now; in a quarter
+    where that ticker's present CUSIP is held by next to nobody; and no other unnamed CUSIP of that name comes near."""
+    named = labels(db)
+    held = dict(db.execute("SELECT cusip, COUNT(*) FROM pos WHERE period = ? AND putcall = '' AND kind = 'SH' AND sh > 0 GROUP BY cusip", (period,)))
+    present = {}
+    for c, n in held.items():
+        if c in by_cusip:
+            present[by_cusip[c]] = present.get(by_cusip[c], 0) + n
+    found = {}
+    for c, n in held.items():
+        if c in by_cusip or n < min_holders or not common_like(named[c][1]):
+            continue
+        t = names.get(succession_key(named[c][0]))
+        if t and present.get(t, 0) <= max(2, 0.05 * n):
+            found.setdefault(t, []).append((n, c))
+    out = {}
+    for t, cands in found.items():
+        cands.sort(reverse=True)
+        if len(cands) == 1 or cands[0][0] >= 5 * cands[1][0]:
+            out[cands[0][1]] = t
+    return out
 
 
 def identities(db, P, P0, by_cusip, us=None):

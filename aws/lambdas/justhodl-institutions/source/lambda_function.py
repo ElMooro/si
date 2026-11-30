@@ -43,6 +43,7 @@ STOCKS_KEY = OUT + "/stocks.json"
 MANAGERS_KEY = OUT + "/managers.json"
 WARM = "data/warm/institutions/"
 STATE_KEY = WARM + "_state/state.json.gz"
+NAMES_KEY = WARM + "_state/names.json.gz"         # {name as filers write it: ticker}, from the newest quarter; no identifier
 WORK = os.environ.get("WORK_DIR", "/tmp/institutions")
 BUDGET_S = int(os.environ.get("BUDGET_S", "840"))
 HISTORY_QUARTERS = int(os.environ.get("HISTORY_QUARTERS", "12"))
@@ -243,6 +244,7 @@ def build(windows, log, generated, stored):
     odd = B.set_odd_rows_aside(db, unit)
     by_cusip, meta, us, bank_as_of, from_master = reference()
     ident, merged = B.identities(db, P, P0, by_cusip, us)
+    names = B.names_now(db, P, ident, us)
     n_d = B.differences(db, P, P0, ident)
     db.execute("CREATE INDEX d_ident ON d(ident)")
     comparable, changed = B.comparable_managers(db, P, P0)
@@ -428,7 +430,7 @@ def build(windows, log, generated, stored):
     named_val = sum(s["val"] or 0 for s in stocks)
     unnamed_val = sum(s["val"] or 0 for s in unnamed)
     return {"P": P, "P0": P0, "counts": counts, "loads": loads, "stocks": stocks, "unnamed": unnamed, "blobs": blobs, "moves": moves, "managers": managers, "manager_pages": n_mdocs,
-            "periods": periods_doc, "stored": stored, "splits": splits, "aside": aside_all, "merged": merged, "comparable": len(comparable), "bank_as_of": bank_as_of,
+            "periods": periods_doc, "stored": stored, "names": names, "splits": splits, "aside": aside_all, "merged": merged, "comparable": len(comparable), "bank_as_of": bank_as_of,
             "quality": {"filings_read": sum(x["filings"] for x in loads), "rows_read": sum(x["rows"] for x in loads),
                         "rows_without_identifier": sum(x["rows_without_identifier"] for x in loads), "managers": len(stands[P]), "managers_before": len(stands[P0]),
                         "managers_in_both": len(comparable), "amended": sum(1 for m in stands[P].values() if m["amended"]),
@@ -439,8 +441,9 @@ def build(windows, log, generated, stored):
                         "new_listings": sum(1 for x in stocks if x["life"] == "new listing"), "gone": sum(1 for x in stocks if x["life"] == "gone")}}
 
 
-def history_quarter(window, by_cusip):
-    """An older quarter as first filed in its own window: per ticker holders, shares, value."""
+def history_quarter(window, by_cusip, names=None):
+    """An older quarter as first filed in its own window: per ticker holders, shares, value. With `names` (how filers
+    write each ticker's issuer now), a company's earlier CUSIP is joined to its ticker (B.successions)."""
     path = fetch(window)
     with zipfile.ZipFile(path) as zf:
         filings = B.filings_of(zf)
@@ -461,11 +464,13 @@ def history_quarter(window, by_cusip):
     stands = {period: B.standing(db, period)}
     B.positions(db, stands)
     B.reference_prices(db)
+    earlier = B.successions(db, period, by_cusip, names) if names else {}
     db.executescript("DROP TABLE IF EXISTS idmap; CREATE TABLE idmap(cusip TEXT PRIMARY KEY, ident TEXT);")
-    db.executemany("INSERT INTO idmap VALUES (?,?)", list(by_cusip.items()))
+    db.executemany("INSERT OR REPLACE INTO idmap VALUES (?,?)", list(by_cusip.items()) + list(earlier.items()))
     q = """SELECT m.ident, COUNT(DISTINCT p.cik), SUM(p.sh), SUM(p.sh * COALESCE(x.p, 0)) FROM pos p JOIN idmap m ON m.cusip = p.cusip
            LEFT JOIN px x ON x.period = p.period AND x.cusip = p.cusip WHERE p.putcall = '' AND p.kind = 'SH' AND p.sh > 0 GROUP BY m.ident"""
     doc = {"period": period, "filers": len(stands[period]), "complete": False, "window": window["name"], "columns": ["holders", "shares", "value_usd"],
+           "rule": B.HISTORY_RULE if names else 1, "joined_by_name": sorted(set(earlier.values())),
            "tickers": {i: [n, r0(sh), r0(v)] for i, n, sh, v in db.execute(q)}}
     db.close()
     os.remove(db_path)
@@ -586,7 +591,9 @@ def run(event, context):
     for w in older:                                                     # a quarter already on file is not read again
         if w["name"] not in done and expected_quarter(w["name"]) in on_file:
             done[w["name"]] = {"period": expected_quarter(w["name"]), "on_file": True}
-    pending = [w for w in older if w["name"] not in done]
+    # an older quarter kept before a company's earlier CUSIP was joined to its ticker is read once more
+    stale = {p for p, d in stored_quarters().items() if not d.get("complete") and (d.get("rule") or 1) < B.HISTORY_RULE}
+    pending = [w for w in older if w["name"] not in done or expected_quarter(w["name"]) in stale]
     want_history = int(event.get("history", 3))
     # a rebuild: new filings in the newest windows, or older quarters read since the last one and none left to read
     rebuilt = finger != state.get("fingerprint") or bool(event.get("force")) or (bool(state.get("unfolded")) and not pending)
@@ -606,6 +613,7 @@ def run(event, context):
         for x in res["loads"]:
             done[x["window"]] = {"period": "read with the newest two quarters"}
         writes.update(res["blobs"])
+        writes[NAMES_KEY] = (encode("x.gz", {"period": res["P"], "names": res["names"]}), hashlib.sha1(json.dumps(res["names"], sort_keys=True).encode()).hexdigest()[:14])
         for period, d in res["periods"].items():
             writes[WARM + "periods/%s.json.gz" % period] = (encode("x.gz", d), hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:14])
         scols = ["t", "n", "sec", "ind", "etf", "h", "hb", "new", "closed", "add", "cut", "flat", "first", "sh", "shb", "net_sh", "net", "buy", "sell", "val", "px", "out", "puts", "calls", "split", "life"]
@@ -617,6 +625,9 @@ def run(event, context):
 
     hist_new = {}
     by_cusip = None
+    names = res["names"] if res else (get_json(NAMES_KEY) or {}).get("names")
+    if not names:                                                       # nothing to join by yet: the quarters on file wait for the next rebuild
+        pending = [w for w in pending if w["name"] not in done]
     for w in pending[:max(0, want_history)]:
         if deadline - time.time() < HISTORY_SECONDS:
             break
@@ -624,7 +635,7 @@ def run(event, context):
             by_cusip = reference()[0]
         th = time.time()
         try:
-            doc = history_quarter(w, by_cusip)
+            doc = history_quarter(w, by_cusip, names)
         except B.NotHandled as exc:
             done[w["name"]] = {"skipped": str(exc)}
             continue
@@ -636,6 +647,8 @@ def run(event, context):
         done[w["name"]] = {"period": doc["period"], "filers": doc["filers"]}
         if (stored.get(doc["period"]) or {}).get("complete"):             # the quarter is on file from a two-quarter read: that one stands
             continue
+        if doc["joined_by_name"]:
+            log.append("quarter %s: an earlier CUSIP joined to its ticker by name for %s" % (doc["period"], doc["joined_by_name"][:40]))
         hist_new[doc["period"]] = doc
         stored[doc["period"]] = doc
         writes[WARM + "periods/%s.json.gz" % doc["period"]] = (encode("x.gz", doc), hashlib.sha1(json.dumps(doc, sort_keys=True).encode()).hexdigest()[:14])
@@ -660,6 +673,7 @@ def run(event, context):
     if dry:
         if event.get("keep"):
             summary["kept"] = writes
+            summary["names"] = res["names"] if res else None
         summary["seconds"] = round(time.time() - t0, 1)
         return summary
     named = (STOCKS_KEY, MANAGERS_KEY, HEAD_KEY)

@@ -243,6 +243,22 @@ def main():
                 embed("institutions-t-%s" % t, json.loads(kept["data/institutions/t/%s.json" % t][0]))
         if mk in kept:
             embed("institutions-m-1067983", json.loads(kept[mk][0]))
+        # an older quarter read in this run: a company's earlier CUSIP joined to its ticker by the name filers write
+        names = out.get("names") or {}
+        say("names filers write now for a US-listed ordinary share: %d; Exxon under %s, Arista under %s" % (
+            len(names), [k for k, v in names.items() if v == "XOM"], [k for k, v in names.items() if v == "ANET"]))
+        check(any(v == "XOM" for v in names.values()), "Exxon Mobil's present name is among them")
+        import gzip as _gz
+        for k in sorted(kept):
+            if "/periods/" not in k:
+                continue
+            raw = kept[k][0]
+            d = json.loads(_gz.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+            say("%s: complete %s, rule %s, %d tickers; joined by name %d: %s; XOM %s, ANET %s, AAPL %s" % (
+                d["period"], d.get("complete"), d.get("rule"), len(d["tickers"]), len(d.get("joined_by_name") or []), (d.get("joined_by_name") or [])[:60],
+                d["tickers"].get("XOM"), d["tickers"].get("ANET"), d["tickers"].get("AAPL")))
+            if not d.get("complete"):
+                check(d.get("rule") == L.B.HISTORY_RULE and (d["tickers"].get("XOM") or [0])[0] >= 3000, "the older quarter %s now carries Exxon Mobil: %s holders" % (d["period"], (d["tickers"].get("XOM") or [None])[0]))
         r.kv(failed_checks=len(fails), period=head["period"], managers=q["managers"], tickers=out.get("tickers"), seconds=round(secs), peak_mb=round(rss_mb()))
         if fails:
             raise SystemExit(1)
