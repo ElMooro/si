@@ -42,8 +42,9 @@ def main():
             r.log("%-12s %s" % (name, [(s.get("t"), bn(s.get("net")), "%s holders" % s.get("h")) for s in rows[:10]]))
         for name in ("holders_up", "holders_down", "new_listings", "gone"):
             rows = b.get(name) or []
-            r.log("%-12s %s" % (name, [(s.get("t"), (s.get("h") or 0) - (s.get("hb") or 0) if name.startswith("holders") else "$%.1fbn" % ((s.get("val") or s.get("valb") or 0) / 1e9)) for s in rows[:8]]))
-        sec = sorted((d.get("sectors") or {}).values(), key=lambda g: -(g.get("net") or 0))
+            r.log("%-12s %s" % (name, [(s.get("t"), (s.get("h") or 0) - (s.get("hb") or 0) if name.startswith("holders") else "$%.1fbn" % ((s.get("valb") if name == "gone" else s.get("val") or 0) / 1e9)) for s in rows[:8]]))
+        groups = d.get("sectors") or []
+        sec = sorted(groups.values() if isinstance(groups, dict) else groups, key=lambda g: -(g.get("net") or 0))
         r.log("sectors by net: %s" % [(g.get("name"), bn(g.get("net"))) for g in sec])
         m = d.get("managers") or {}
         r.log("managers bought most: %s" % [(x.get("name"), bn(x.get("net"))) for x in (m.get("bought_most") or [])[:6]])
@@ -51,9 +52,11 @@ def main():
         for tk in ("XOM", "ANET", "NVDA"):
             try:
                 doc = get("data/institutions/t/%s.json" % tk)
-                q = doc.get("quarters") or doc.get("history") or []
-                r.log("%s: %d quarters on file (%s to %s)" % (tk, len(q), (q[0] or {}).get("period") if q and isinstance(q[0], dict) else (q[0][0] if q else None),
-                                                           (q[-1] or {}).get("period") if q and isinstance(q[-1], dict) else (q[-1][0] if q else None)))
+                q = next((doc[k] for k in ("quarters", "history", "q") if isinstance(doc.get(k), (list, dict)) and doc.get(k)), [])
+                if isinstance(q, dict):
+                    q = q.get("rows") or []
+                ends = [(x.get("period") or x.get("p")) if isinstance(x, dict) else (x[0] if isinstance(x, list) and x else None) for x in q]
+                r.log("%s: %d quarters on file (%s to %s); the document's parts: %s" % (tk, len(q), ends[0] if ends else None, ends[-1] if ends else None, sorted(doc)[:14]))
             except Exception as exc:             # noqa: BLE001
                 r.log("%s: not read (%s)" % (tk, type(exc).__name__))
         r.kv(read_only=True, period=d.get("period"))
