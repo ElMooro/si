@@ -17,7 +17,8 @@ STAKE_DAYS = 200               # stake filings are held against earlier ones thi
 BOARD = 100
 MOVE_PT = 0.1                  # a stake that moved less than a tenth of a point is unchanged
 CLUSTER = 3                    # insiders buying the same stock within the window that make a cluster
-STAKE_COLS = ["filed", "form", "what", "t", "company", "filer", "filer_type", "pct", "pct_prev", "chg_pt", "shares", "chg_shares", "usd", "chg_usd", "event", "amendment", "group", "purpose", "accession"]
+STAKE_COLS = ["filed", "form", "what", "t", "company", "filer", "filer_type", "pct", "pct_prev", "chg_pt", "shares", "chg_shares", "usd", "chg_usd", "event", "amendment", "group", "purpose", "accession", "fund"]
+FUND_ISSUER = re.compile(r"\bETFS?\b|\bFUNDS?\b|\bISHARES\b|\bSPDR\b|\bPORTFOLIOS?\b|\bINCOME TRUST\b|\bMUNICIPAL\b|\bBDC\b|CAPITAL CORP(ORATION)?\b.*\b(LENDING|CREDIT)\b|\b(LENDING|CREDIT) (FUND|CORP)", re.I)
 INSIDER_COLS = ["filed", "side", "t", "company", "insider", "role", "shares", "price", "usd", "txn_date", "sector", "accession"]
 FILER_TYPES = {"IN": "individual", "CO": "company", "IA": "investment adviser", "PN": "partnership", "HC": "holding company", "BD": "broker-dealer", "OO": "other", "IV": "investment company",
                "BK": "bank", "IC": "insurer", "EP": "pension plan", "FI": "foreign institution"}
@@ -68,7 +69,11 @@ def stakes(rows, cik_ticker, meta, since=None):
         prev = last.get(key)
         t = cik_ticker.get(cik)
         m = meta.get(t) or {}
-        price = m.get("price")
+        price, cap = m.get("price"), m.get("cap")
+        company = m.get("name") or str(r.get("issuer") or "")[:70]
+        # what a stake is worth: its share of the company's market value where both are known (a foreign company's
+        # ordinary shares are not its US receipts: shares at the receipt's price is five Taiwan Semiconductors), else shares at the price
+        worth = (lambda pc, sh: round(pc / 100.0 * cap) if pc is not None and cap else round(sh * price) if sh and price else None)
         chg_pt = round(pct - prev["pct"], 2) if prev and pct is not None and prev["pct"] is not None else None
         chg_sh = (shares - prev["shares"]) if prev and shares is not None and prev["shares"] is not None else None
         amended = form.endswith("/A")
@@ -84,12 +89,13 @@ def stakes(rows, cik_ticker, meta, since=None):
             what = "cut"
         else:
             what = "unchanged"
-        row = {"filed": filed, "form": form, "what": what, "t": t, "company": m.get("name") or str(r.get("issuer") or "")[:70], "cik": cik, "filer": str(r.get("filer") or "")[:70],
+        row = {"filed": filed, "form": form, "what": what, "t": t, "company": company, "cik": cik, "filer": str(r.get("filer") or "")[:70],
                "filer_type": FILER_TYPES.get(str(r.get("filer_type") or "").split(",")[0].strip().upper(), str(r.get("filer_type") or "") or None), "pct": pct,
                "pct_prev": prev["pct"] if prev else None, "chg_pt": chg_pt, "shares": round(shares) if shares is not None else None,
-               "chg_shares": round(chg_sh) if chg_sh is not None else None, "usd": round(shares * price) if shares and price else None,
-               "chg_usd": round(chg_sh * price) if chg_sh and price else None, "event": day(r.get("event")), "amendment": r.get("amendment"), "group": bool(r.get("group")),
-               "purpose": (str(r.get("purpose"))[:400] if r.get("purpose") else None), "accession": acc, "sector": m.get("sector"), "fk": "%s:%s" % key[1]}
+               "chg_shares": round(chg_sh) if chg_sh is not None else None, "usd": worth(pct, shares),
+               "chg_usd": worth(chg_pt, chg_sh) if (chg_pt or chg_sh) else None, "event": day(r.get("event")), "amendment": r.get("amendment"), "group": bool(r.get("group")),
+               "purpose": (str(r.get("purpose"))[:400] if r.get("purpose") else None), "accession": acc, "sector": m.get("sector"), "fk": "%s:%s" % key[1],
+               "fund": bool(m.get("fund") or (not t and FUND_ISSUER.search(str(r.get("issuer") or ""))))}
         last[key] = {"pct": pct, "shares": shares}
         if since is None or filed >= since:
             out.append(row)
@@ -97,8 +103,9 @@ def stakes(rows, cik_ticker, meta, since=None):
 
 
 def insiders(transactions, meta, since=None):
-    """Insiders' open-market buys and sells as the insider engine keeps them, oldest first."""
-    out, seen = [], set()
+    """Insiders' open-market buys and sells as the insider engine keeps them, oldest first. A trade reported by several
+    related filers (a fund, its general partner, the partner's owner - each files the same shares) is counted once."""
+    out, seen = [], {}
     for x in transactions or []:
         filed = day(x.get("filed_at")) or day(x.get("txn_date"))
         t = str(x.get("ticker") or "").strip().upper()
@@ -109,14 +116,24 @@ def insiders(transactions, meta, since=None):
             continue
         if usd is None and shares and price:
             usd = shares * price
-        key = (x.get("accession"), x.get("insider"), side, x.get("txn_date"), shares, price)
-        if key in seen:
+        key = (t, side, day(x.get("txn_date")), round(abs(shares), 2) if shares else None, round(price, 4) if price else None)
+        name = str(x.get("insider") or "")[:60]
+        if key in seen and key[3]:
+            row = seen[key]
+            if name and name not in row["_names"]:
+                row["_names"].append(name)
             continue
-        seen.add(key)
         m = meta.get(t) or {}
-        out.append({"filed": filed, "side": side, "t": t, "company": str(x.get("company") or m.get("name") or "")[:70], "insider": str(x.get("insider") or "")[:60], "role": str(x.get("role") or "")[:60] or None,
-                    "shares": round(abs(shares)) if shares else None, "price": round(price, 4) if price else None, "usd": round(abs(usd)) if usd else None, "txn_date": day(x.get("txn_date")),
-                    "sector": x.get("sector") or m.get("sector"), "accession": x.get("accession")})
+        row = {"filed": filed, "side": side, "t": t, "company": str(x.get("company") or m.get("name") or "")[:70], "insider": name, "role": str(x.get("role") or "")[:60] or None,
+               "shares": round(abs(shares)) if shares else None, "price": round(price, 4) if price else None, "usd": round(abs(usd)) if usd else None, "txn_date": day(x.get("txn_date")),
+               "sector": x.get("sector") or m.get("sector"), "accession": x.get("accession"), "_names": [name]}
+        seen[key] = row
+        out.append(row)
+    for row in out:
+        names = row.pop("_names")
+        if len(names) > 1:
+            row["insider"] = ("%s and %d more" % (names[0], len(names) - 1))[:70]
+        row["filers"] = len(names)
     return sorted(out, key=lambda r: (r["filed"], str(r["accession"])))
 
 
@@ -174,7 +191,7 @@ def top(rows, key, n=BOARD, reverse=True, keep=None):
 
 def boards(stake_rows, insider_rows, tickers, since):
     """The lists a page opens: stake filings by what happened, insiders' largest trades, clusters, both together."""
-    recent = [r for r in stake_rows if r["filed"] >= since]
+    recent = [r for r in stake_rows if r["filed"] >= since and not r["fund"]]       # a stake in a fund (a manager's own funds of funds) is in the feed, not on the boards
     newest_first = lambda rows: sorted(rows, key=lambda r: (r["filed"], r["accession"]), reverse=True)[:BOARD]      # noqa: E731
     ins = [r for r in insider_rows if r["filed"] >= since]
     clusters = sorted((d["summary"] for d in tickers.values() if d["summary"]["buyers"] >= CLUSTER), key=lambda s: (-s["buyers"], -s["bought"]))[:BOARD]
@@ -200,5 +217,6 @@ def counts(stake_rows, insider_rows, since):
     ins = [r for r in insider_rows if r["filed"] >= since]
     what = Counter(r["what"] for r in recent)
     return {"stake_filings": len(recent), "by_form": dict(Counter(r["form"] for r in recent)), "by_what": dict(what), "named": sum(1 for r in recent if r["t"]),
+            "on_funds": sum(1 for r in recent if r["fund"]), "by_what_companies": dict(Counter(r["what"] for r in recent if not r["fund"])),
             "insider_buys": sum(1 for r in ins if r["side"] == "buy"), "insider_sells": sum(1 for r in ins if r["side"] == "sell"),
             "insider_bought": sum(r["usd"] or 0 for r in ins if r["side"] == "buy"), "insider_sold": sum(r["usd"] or 0 for r in ins if r["side"] == "sell")}

@@ -80,6 +80,12 @@ def main():
         say("sectors, insiders' net: %s" % [(x["name"], mm(x["net"])) for x in b["sectors"]])
         for name, least in (("new_activist", 10), ("new_passive", 20), ("raised", 10), ("cut", 10), ("below_5", 5), ("insider_buys", 50), ("insider_sells", 50)):
             check(len(b[name]) >= least, "the %s board has %d rows" % (name, len(b[name])))
+        check(not [x for name in ("new_activist", "new_passive", "raised", "cut", "below_5", "largest_stakes") for x in b[name] if x["fund"]] and c.get("on_funds", 0) >= 50,
+              "stakes in funds (%d of the filings) are in the whole feed and off the boards" % c.get("on_funds", 0))
+        top_stake = (b["largest_stakes"] or [{}])[0]
+        check((top_stake.get("usd") or 0) < 2.5e11, "the largest new stake is worth $%.1fbn (%s in %s): its percent of the company's market value" % ((top_stake.get("usd") or 0) / 1e9, str(top_stake.get("filer"))[:30], top_stake.get("t")))
+        joint = [x for x in b["insider_sells"] + b["insider_buys"] if x.get("filers", 1) > 1]
+        say("trades reported by several related filers, counted once: %s" % [(x["insider"][:40], x["t"], mm(x["usd"])) for x in joint[:8]])
         big = [x for x in b["insider_buys"] if (x["usd"] or 0) > 5e9]
         check(not big, "no insider purchase above $5bn stands in the feed (%d do)" % len(big))
 

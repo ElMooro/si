@@ -7,12 +7,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "source"))
 import of_build as B          # noqa: E402
 
-META = {"ACME": {"name": "Acme Corp", "price": 20.0, "sector": "Industrials"}, "BOLT": {"name": "Bolt Inc", "price": 5.0, "sector": "Technology"}}
-CIKS = {1001: "ACME", 1002: "BOLT"}
+META = {"ACME": {"name": "Acme Corp", "price": 20.0, "cap": 200e6, "sector": "Industrials"}, "BOLT": {"name": "Bolt Inc", "price": 5.0, "cap": 50e6, "sector": "Technology"},
+        "TSMX": {"name": "Taiwan Chips ADR", "price": 350.0, "cap": 1.8e12, "sector": "Technology"}}
+CIKS = {1001: "ACME", 1002: "BOLT", 1003: "TSMX"}
 
 
-def stake(acc, form, filed, issuer_cik, filer, pct, shares, filer_cik="", amendment=None, below_5=False, purpose=None, ftype="IA", event=None, group=False):
-    return {"accession": acc, "form": "SCHEDULE " + form, "filed": filed, "issuer_cik": str(issuer_cik), "issuer": "ISSUER %s" % issuer_cik, "class": "Common Stock", "event": event or filed,
+def stake(acc, form, filed, issuer_cik, filer, pct, shares, filer_cik="", amendment=None, below_5=False, purpose=None, ftype="IA", event=None, group=False, issuer=None):
+    return {"accession": acc, "form": "SCHEDULE " + form, "filed": filed, "issuer_cik": str(issuer_cik), "issuer": issuer or "ISSUER %s" % issuer_cik, "class": "Common Stock", "event": event or filed,
             "amendment": amendment, "filer": filer, "filer_cik": filer_cik, "filer_type": ftype, "persons": 1, "shares": shares, "pct": pct, "group": group, "below_5": below_5,
             "funds": "WC", "purpose": purpose, "names": [filer]}
 
@@ -31,17 +32,18 @@ STAKES = [
     stake("B-2", "13G/A", "2026-11-20", 1002, "Index Giant Inc", 4.1, 410000, amendment=6, below_5=True),
     stake("C-1", "13G/A", "2026-11-21", 1002, "Quiet Fund", 9.0, 900000, amendment=3),                                         # the filing before it is not on file
     stake("D-1", "13G", "2026-11-22", 4444, "Quiet Fund", 5.5, 100000),                                                         # a company with no ticker
+    stake("E-1", "13G/A", "2026-11-23", 5555, "Big Manager Inc", 71.3, 1000000, amendment=2, issuer="Big Manager International Example ETF"),   # a manager's own funds holding its fund
 ]
 TRADES = [trade("F-1", "ACME", "Ann Lee", "buy", 10000, 20.0, "2026-11-18", role="CEO"), trade("F-2", "ACME", "Bo Chan", "buy", 5000, 20.0, "2026-11-19"),
           trade("F-3", "ACME", "Cy Diaz", "buy", 1000, 21.0, "2026-11-20"), trade("F-3", "ACME", "Cy Diaz", "buy", 1000, 21.0, "2026-11-20"),
-          trade("F-4", "BOLT", "Di Evans", "sell", 40000, 5.0, "2026-11-20"), {"accession": "F-5", "ticker": "BOLT", "insider": "Ed Fox", "side": "", "code": "P", "shares": 100, "price": 5,
+          trade("F-4", "BOLT", "Di Evans", "sell", 40000, 5.0, "2026-11-20"), trade("F-7", "BOLT", "Evans Family GP LLC", "sell", 40000, 5.0, "2026-11-20", role="10% Owner"), {"accession": "F-5", "ticker": "BOLT", "insider": "Ed Fox", "side": "", "code": "P", "shares": 100, "price": 5,
                                                                               "filed_at": "2026-11-21", "txn_date": "2026-11-21", "value": None},
           trade("F-0", "ACME", "Old Timer", "sell", 9, 9.0, "2026-08-01"), {"accession": "F-6", "ticker": "", "insider": "No Ticker", "side": "buy", "filed_at": "2026-11-21"}]
 
 
 def test_a_filing_is_held_against_the_same_filers_filing_before_it():
     s = B.stakes(STAKES, CIKS, META)
-    assert [r["accession"] for r in s] == ["A-1", "A-2", "A-3", "B-1", "B-2", "C-1", "D-1"]                      # a filing listed twice is one filing
+    assert [r["accession"] for r in s] == ["A-1", "A-2", "A-3", "B-1", "B-2", "C-1", "D-1", "E-1"]               # a filing listed twice is one filing
     by = {r["accession"]: r for r in s}
     assert by["A-1"]["what"] == "new activist stake" and by["A-1"]["t"] == "ACME" and by["A-1"]["usd"] == 620000 * 20 and by["A-1"]["chg_pt"] is None and by["A-1"]["form"] == "13D"
     assert by["A-2"]["what"] == "raised" and by["A-2"]["chg_pt"] == 2.7 and by["A-2"]["pct_prev"] == 6.2 and by["A-2"]["chg_shares"] == 270000 and by["A-2"]["chg_usd"] == 5400000
@@ -49,14 +51,18 @@ def test_a_filing_is_held_against_the_same_filers_filing_before_it():
     assert by["B-1"]["what"] == "new passive stake" and by["B-1"]["filer_type"] == "investment adviser" and by["B-1"]["company"] == "Acme Corp"
     assert by["B-2"]["what"] == "below 5%" and by["B-2"]["t"] == "BOLT" and by["B-2"]["chg_pt"] is None
     assert by["C-1"]["what"] == "amended" and by["D-1"]["t"] is None and by["D-1"]["usd"] is None and by["D-1"]["company"] == "ISSUER 4444"
-    assert [r["accession"] for r in B.stakes(STAKES, CIKS, META, since="2026-11-01")] == ["A-3", "B-1", "B-2", "C-1", "D-1"]
+    assert by["E-1"]["fund"] and not by["A-1"]["fund"] and not by["D-1"]["fund"]                                    # a stake in a fund is told apart
+    adr = B.stakes([stake("T-1", "13G", "2026-11-12", 1003, "Index Giant Inc", 5.1, 1.32e9)], CIKS, META)[0]
+    assert adr["usd"] == round(0.051 * 1.8e12) and adr["usd"] < 1.32e9 * 350 / 4                                    # its share of the company, not ordinary shares at the receipt's price
+    assert [r["accession"] for r in B.stakes(STAKES, CIKS, META, since="2026-11-01")] == ["A-3", "B-1", "B-2", "C-1", "D-1", "E-1"]
     assert B.stakes(STAKES, CIKS, META, since="2026-11-01")[0]["what"] == "cut"                                    # the earlier filing is still what it is held against
 
 
 def test_insiders_are_buys_and_sells_once_each():
     i = B.insiders(TRADES, META, since="2026-10-16")
-    assert [(r["t"], r["insider"], r["side"]) for r in i] == [("ACME", "Ann Lee", "buy"), ("ACME", "Bo Chan", "buy"), ("ACME", "Cy Diaz", "buy"), ("BOLT", "Di Evans", "sell"), ("BOLT", "Ed Fox", "buy")]
+    assert [(r["t"], r["insider"], r["side"]) for r in i] == [("ACME", "Ann Lee", "buy"), ("ACME", "Bo Chan", "buy"), ("ACME", "Cy Diaz", "buy"), ("BOLT", "Di Evans and 1 more", "sell"), ("BOLT", "Ed Fox", "buy")]
     assert i[0]["usd"] == 200000 and i[0]["role"] == "CEO" and i[0]["sector"] == "Industrials" and i[4]["usd"] == 500 and i[4]["side"] == "buy"      # a side read from the code; dollars from shares and price
+    assert i[3]["insider"] == "Di Evans and 1 more" and i[3]["filers"] == 2 and i[0]["filers"] == 1                 # the same shares filed by a holder and its general partner: one trade
 
 
 def test_a_stock_carries_its_holders_its_filings_and_its_insiders():
@@ -77,8 +83,8 @@ def test_filings_a_day_and_the_counts():
     assert sorted(days)[0] == "2026-11-10" and days["2026-11-10"]["d13a"] == 1 and days["2026-11-12"]["g13"] == 1 and days["2026-11-20"] == {
         "day": "2026-11-20", "d13": 0, "d13a": 0, "g13": 0, "g13a": 1, "buys": 1, "sells": 1, "bought": 21000, "sold": 200000}
     c = B.counts(s, i, "2026-11-01")
-    assert c["stake_filings"] == 5 and c["by_form"] == {"13D/A": 1, "13G": 2, "13G/A": 2} and c["named"] == 4 and c["insider_buys"] == 4 and c["insider_sold"] == 200000
-    assert c["by_what"] == {"cut": 1, "new passive stake": 2, "below 5%": 1, "amended": 1}
+    assert c["stake_filings"] == 6 and c["by_form"] == {"13D/A": 1, "13G": 2, "13G/A": 3} and c["named"] == 4 and c["insider_buys"] == 4 and c["insider_sold"] == 200000
+    assert c["by_what"] == {"cut": 1, "new passive stake": 2, "below 5%": 1, "amended": 2} and c["on_funds"] == 1 and c["by_what_companies"]["amended"] == 1
 
 
 def test_the_boards():
@@ -94,10 +100,11 @@ def test_the_documents():
     import lambda_function as L
     docs, head = L.build(STAKES, ["2026-10", "2026-11"], {"generated_at": "2026-11-29T21:10:22+00:00", "transactions": TRADES}, (CIKS, META), "2026-11-30T00:00:00+00:00", "2026-11-30")
     assert set(docs) == {L.HEAD_KEY, L.FEED_KEY, L.STOCKS_KEY, "data/ownership-feed/t/ACME.json", "data/ownership-feed/t/BOLT.json"}
-    assert head["as_of"] == {"stakes": "2026-11-22", "insiders": "2026-11-21"} and head["window"]["since"] == "2026-10-16" and head["stocks"] == 2
+    assert head["as_of"] == {"stakes": "2026-11-23", "insiders": "2026-11-21"} and head["window"]["since"] == "2026-10-16" and head["stocks"] == 2
     feed = docs[L.FEED_KEY]
     first = dict(zip(feed["stake_columns"], feed["stakes"][0]))
-    assert first["accession"] == "D-1" and first["cik"] == 4444 and len(feed["stakes"]) == 6 and len(feed["insiders"]) == 5      # A-1 was filed before the window
+    assert first["accession"] == "E-1" and first["cik"] == 5555 and first["fund"] is True and len(feed["stakes"]) == 7 and len(feed["insiders"]) == 5      # A-1 was filed before the window
+    assert not [r for name in ("new_activist", "new_passive", "raised", "cut", "below_5", "largest_stakes") for r in head["boards"][name] if r["fund"]]
     acme = docs["data/ownership-feed/t/ACME.json"]
     assert len(acme["stakes"]) == 4 and acme["holders"][0][0] == "Index Giant Inc" and acme["summary"]["stake_filings"] == 3      # the page reaches further back than the sums
     rows = [dict(zip(docs[L.STOCKS_KEY]["columns"], r)) for r in docs[L.STOCKS_KEY]["rows"]]

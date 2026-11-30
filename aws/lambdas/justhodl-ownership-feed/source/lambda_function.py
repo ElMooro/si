@@ -92,7 +92,9 @@ def reference():
         is_us = str(p.get("exchange") or "").upper() in US
         price = B.fnum(p.get("price"))
         if is_us or sym not in meta:
-            meta[sym] = {"name": str(p.get("companyName") or "")[:70], "price": price if price and price > 0 else None, "sector": p.get("sector") or None}
+            cap = B.fnum(p.get("marketCap"))
+            meta[sym] = {"name": str(p.get("companyName") or "")[:70], "price": price if price and price > 0 else None, "cap": cap if cap and cap > 0 else None, "sector": p.get("sector") or None,
+                         "fund": p.get("isEtf") in (True, "true", "True") or p.get("isFund") in (True, "true", "True")}
         try:
             cik = int(str(p.get("cik") or "").strip())
         except ValueError:
@@ -155,8 +157,10 @@ def build(stake_raw, months, insider_doc, ref, generated, today):
             "files": {"feed": FEED_KEY, "stocks": STOCKS_KEY, "stock": OUT + "/t/<TICKER>.json"},
             "notes": ["A 13D is filed by a holder of over five percent who may seek to influence the company; a 13G by a passive one. An amendment is held against the same filer's "
                       "filing before it: raised, cut, or below five percent.",
-                      "A stake's dollars are its shares at the stock's latest price, where the company has a US ticker.",
-                      "Insiders' trades are open-market purchases and sales reported on Form 4, as the insider engine keeps them (it sets aside what its checks refuse).",
+                      "A stake's dollars are its percent of the company's market value, where the company has a US ticker.",
+                      "A stake in a fund - a manager's own funds holding its other funds - is in the whole feed and off the boards.",
+                      "Insiders' trades are open-market purchases and sales reported on Form 4, as the insider engine keeps them (it sets aside what its checks refuse). A trade "
+                      "reported by several related filers is counted once.",
                       "The filings say who holds and who changed; they give no reason beyond a 13D's own stated purpose."]}
     docs[FEED_KEY] = {"schema": B.SCHEMA, "generated_at": generated, "since": since, "stake_columns": B.STAKE_COLS + ["cik"],
                       "stakes": columnar(sorted(recent, key=lambda r: (r["filed"], r["accession"]), reverse=True), B.STAKE_COLS + ["cik"]),
