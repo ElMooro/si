@@ -274,6 +274,21 @@ def test_a_file_of_another_shape_is_refused():
     raise AssertionError("a submission table without its columns was read")
 
 
+def test_the_quarter_a_window_reports():
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "..", "shared"))
+    import types
+    for name in ("boto3", "botocore", "botocore.config"):
+        sys.modules.setdefault(name, types.ModuleType(name))
+    sys.modules["botocore.config"].Config = getattr(sys.modules["botocore.config"], "Config", object)
+    import lambda_function as L
+    assert L.window_end("01jun2026-31aug2026_form13f.zip") == "2026-08-31" and L.window_end("2023q4_form13f.zip") == "2023-12-31"
+    assert L.window_end("harvest-2026-09-01.zip") == "9999-2026-09-01" and L.window_end("notes.txt") is None
+    assert L.expected_quarter("01jun2026-31aug2026_form13f.zip") == "2026-06-30" and L.expected_quarter("01dec2025-28feb2026_form13f.zip") == "2025-12-31"
+    assert L.expected_quarter("01mar2026-31may2026_form13f.zip") == "2026-03-31" and L.expected_quarter("2023q4_form13f.zip") == "2023-09-30"
+    assert L.expected_quarter("2024q1_form13f.zip") == "2023-12-31" and L.expected_quarter("harvest-2026-09-01.zip") is None
+    assert L.safe_ticker("brk-b") == "BRK-B" and L.safe_ticker("a/b c") == "A_B_C"
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

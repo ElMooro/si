@@ -17,7 +17,7 @@ No published document carries a CUSIP. A security FMP cannot name is counted in 
 Events: {} | {"dry_run": true} (everything computed, nothing written) | {"force": true} | {"history": 0}
 """
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 import gzip
 import hashlib
 import heapq
@@ -116,6 +116,20 @@ def window_end(name):
         return "%s-%02d-%02d" % (m.group(1), q * 3, 31 if q in (1, 4) else 30)
     m = re.match(r"harvest-(\d{4}-\d{2}-\d{2})", name)
     return ("9999-" + m.group(1)) if m else None
+
+
+def expected_quarter(name):
+    """The quarter a window mostly reports: the last quarter end at least 45 days before its last filing day
+    ('01dec2025-28feb2026' -> 2025-12-31; '2023q4' = filings of October to December -> 2023-09-30)."""
+    end = window_end(name)
+    if not end or end.startswith("9999"):
+        return None
+    cut = date.fromisoformat(end) - timedelta(days=44)
+    for y in (cut.year, cut.year - 1):
+        for m, d in ((12, 31), (9, 30), (6, 30), (3, 31)):
+            if date(y, m, d) <= cut:
+                return "%04d-%02d-%02d" % (y, m, d)
+    return None
 
 
 def list_windows():
@@ -563,6 +577,13 @@ def run(event, context):
     finger = hashlib.sha256(json.dumps([B.VERSION] + [[w["name"], w["bytes"], w["mark"]] for w in newest]).encode()).hexdigest()[:20]
     done = dict(state.get("history") or {})
     older = [w for w in reversed(windows[:-2]) if not w["end"].startswith("9999")][:HISTORY_QUARTERS]
+    try:
+        on_file = {o["Key"].rsplit("/", 1)[1][:10] for o in s3().list_objects_v2(Bucket=S3_BUCKET, Prefix=WARM + "periods/").get("Contents", [])}
+    except Exception:                         # noqa: BLE001
+        on_file = set()
+    for w in older:                                                     # a quarter already on file is not read again
+        if w["name"] not in done and expected_quarter(w["name"]) in on_file:
+            done[w["name"]] = {"period": expected_quarter(w["name"]), "on_file": True}
     pending = [w for w in older if w["name"] not in done]
     want_history = int(event.get("history", 3))
     # a rebuild: new filings in the newest windows, or older quarters read since the last one and none left to read
