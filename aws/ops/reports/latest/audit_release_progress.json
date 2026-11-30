@@ -1,6 +1,171 @@
 {
-  "observed_at": "2026-11-30T01:20:17.681430+00:00",
+  "observed_at": "2026-11-30T01:32:05.758281+00:00",
   "runs": [
+    {
+      "id": 46334639119,
+      "path": ".github/workflows/deploy-lambdas.yml",
+      "head_sha": "8da744e792c0b21e7a13a74ab8e4b86e76d62c80",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-11-30T01:23:55Z",
+      "updated_at": "2026-11-30T01:31:32Z",
+      "jobs": [
+        {
+          "id": 141572051843,
+          "name": "Deploy changed Lambdas",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T01:23:59Z",
+          "completed_at": "2026-11-30T01:31:30Z",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:23:59Z",
+              "completed_at": "2026-11-30T01:24:00Z"
+            },
+            {
+              "number": 2,
+              "name": "Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:24:00Z",
+              "completed_at": "2026-11-30T01:24:19Z"
+            },
+            {
+              "number": 3,
+              "name": "Use the Lambda runtime's Python for every gate",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:24:19Z",
+              "completed_at": "2026-11-30T01:24:19Z"
+            },
+            {
+              "number": 4,
+              "name": "Pin exact recovery checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:24:19Z",
+              "completed_at": "2026-11-30T01:24:19Z"
+            },
+            {
+              "number": 5,
+              "name": "Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:24:19Z",
+              "completed_at": "2026-11-30T01:24:19Z"
+            },
+            {
+              "number": 6,
+              "name": "Detect changed Lambdas",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:24:19Z",
+              "completed_at": "2026-11-30T01:24:22Z"
+            },
+            {
+              "number": 7,
+              "name": "Run deployment preflight tests",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:24:23Z",
+              "completed_at": "2026-11-30T01:30:53Z"
+            },
+            {
+              "number": 8,
+              "name": "Prime selected governed aliases before any code staging",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:30:53Z",
+              "completed_at": "2026-11-30T01:30:53Z"
+            },
+            {
+              "number": 9,
+              "name": "Preserve long validation connections on the ephemeral runner",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:30:53Z",
+              "completed_at": "2026-11-30T01:30:57Z"
+            },
+            {
+              "number": 10,
+              "name": "Deploy each changed Lambda",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:30:57Z",
+              "completed_at": "2026-11-30T01:31:26Z"
+            },
+            {
+              "number": 11,
+              "name": "Commit a redacted failure report to main (lanes cannot read job logs)",
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-11-30T01:31:26Z",
+              "completed_at": "2026-11-30T01:31:26Z"
+            },
+            {
+              "number": 12,
+              "name": "Preserve numbered candidate release evidence",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:31:26Z",
+              "completed_at": "2026-11-30T01:31:27Z"
+            },
+            {
+              "number": 13,
+              "name": "Commit Function URL patches back",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:31:27Z",
+              "completed_at": "2026-11-30T01:31:27Z"
+            },
+            {
+              "number": 14,
+              "name": "Summary",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:31:27Z",
+              "completed_at": "2026-11-30T01:31:27Z"
+            },
+            {
+              "number": 26,
+              "name": "Post Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:31:27Z",
+              "completed_at": "2026-11-30T01:31:27Z"
+            },
+            {
+              "number": 27,
+              "name": "Post Use the Lambda runtime's Python for every gate",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:31:27Z",
+              "completed_at": "2026-11-30T01:31:28Z"
+            },
+            {
+              "number": 28,
+              "name": "Post Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:31:28Z",
+              "completed_at": "2026-11-30T01:31:28Z"
+            },
+            {
+              "number": 29,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T01:31:28Z",
+              "completed_at": "2026-11-30T01:31:28Z"
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": 46333684553,
       "path": ".github/workflows/deploy-lambdas.yml",
@@ -3122,171 +3287,6 @@
           "started_at": "2026-11-29T21:33:12Z",
           "completed_at": "2026-11-29T21:33:12Z",
           "steps": []
-        }
-      ]
-    },
-    {
-      "id": 46309314545,
-      "path": ".github/workflows/deploy-lambdas.yml",
-      "head_sha": "1bb3eb2eb475cedc39287ee7329c05dc2114031a",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-11-29T20:56:31Z",
-      "updated_at": "2026-11-29T21:03:51Z",
-      "jobs": [
-        {
-          "id": 141491846321,
-          "name": "Deploy changed Lambdas",
-          "status": "completed",
-          "conclusion": "success",
-          "started_at": "2026-11-29T20:56:34Z",
-          "completed_at": "2026-11-29T21:03:51Z",
-          "steps": [
-            {
-              "number": 1,
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T20:56:35Z",
-              "completed_at": "2026-11-29T20:56:36Z"
-            },
-            {
-              "number": 2,
-              "name": "Checkout",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T20:56:36Z",
-              "completed_at": "2026-11-29T20:56:54Z"
-            },
-            {
-              "number": 3,
-              "name": "Use the Lambda runtime's Python for every gate",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T20:56:54Z",
-              "completed_at": "2026-11-29T20:56:55Z"
-            },
-            {
-              "number": 4,
-              "name": "Pin exact recovery checkout",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T20:56:55Z",
-              "completed_at": "2026-11-29T20:56:55Z"
-            },
-            {
-              "number": 5,
-              "name": "Configure AWS credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T20:56:55Z",
-              "completed_at": "2026-11-29T20:56:55Z"
-            },
-            {
-              "number": 6,
-              "name": "Detect changed Lambdas",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T20:56:55Z",
-              "completed_at": "2026-11-29T20:56:57Z"
-            },
-            {
-              "number": 7,
-              "name": "Run deployment preflight tests",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T20:56:57Z",
-              "completed_at": "2026-11-29T21:03:26Z"
-            },
-            {
-              "number": 8,
-              "name": "Prime selected governed aliases before any code staging",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T21:03:26Z",
-              "completed_at": "2026-11-29T21:03:26Z"
-            },
-            {
-              "number": 9,
-              "name": "Preserve long validation connections on the ephemeral runner",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T21:03:26Z",
-              "completed_at": "2026-11-29T21:03:29Z"
-            },
-            {
-              "number": 10,
-              "name": "Deploy each changed Lambda",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T21:03:29Z",
-              "completed_at": "2026-11-29T21:03:47Z"
-            },
-            {
-              "number": 11,
-              "name": "Commit a redacted failure report to main (lanes cannot read job logs)",
-              "status": "completed",
-              "conclusion": "skipped",
-              "started_at": "2026-11-29T21:03:47Z",
-              "completed_at": "2026-11-29T21:03:47Z"
-            },
-            {
-              "number": 12,
-              "name": "Preserve numbered candidate release evidence",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T21:03:47Z",
-              "completed_at": "2026-11-29T21:03:48Z"
-            },
-            {
-              "number": 13,
-              "name": "Commit Function URL patches back",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T21:03:48Z",
-              "completed_at": "2026-11-29T21:03:48Z"
-            },
-            {
-              "number": 14,
-              "name": "Summary",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T21:03:48Z",
-              "completed_at": "2026-11-29T21:03:48Z"
-            },
-            {
-              "number": 26,
-              "name": "Post Configure AWS credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T21:03:48Z",
-              "completed_at": "2026-11-29T21:03:48Z"
-            },
-            {
-              "number": 27,
-              "name": "Post Use the Lambda runtime's Python for every gate",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T21:03:48Z",
-              "completed_at": "2026-11-29T21:03:48Z"
-            },
-            {
-              "number": 28,
-              "name": "Post Checkout",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T21:03:48Z",
-              "completed_at": "2026-11-29T21:03:48Z"
-            },
-            {
-              "number": 29,
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-11-29T21:03:48Z",
-              "completed_at": "2026-11-29T21:03:48Z"
-            }
-          ]
         }
       ]
     },
