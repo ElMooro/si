@@ -244,7 +244,7 @@ def build(windows, log, generated, stored):
     odd = B.set_odd_rows_aside(db, unit)
     by_cusip, meta, us, bank_as_of, from_master = reference()
     ident, merged = B.identities(db, P, P0, by_cusip, us)
-    names = B.names_now(db, P, ident, us)
+    issuer_names = B.names_now(db, P, ident, us)
     n_d = B.differences(db, P, P0, ident)
     db.execute("CREATE INDEX d_ident ON d(ident)")
     comparable, changed = B.comparable_managers(db, P, P0)
@@ -430,7 +430,7 @@ def build(windows, log, generated, stored):
     named_val = sum(s["val"] or 0 for s in stocks)
     unnamed_val = sum(s["val"] or 0 for s in unnamed)
     return {"P": P, "P0": P0, "counts": counts, "loads": loads, "stocks": stocks, "unnamed": unnamed, "blobs": blobs, "moves": moves, "managers": managers, "manager_pages": n_mdocs,
-            "periods": periods_doc, "stored": stored, "names": names, "splits": splits, "aside": aside_all, "merged": merged, "comparable": len(comparable), "bank_as_of": bank_as_of,
+            "periods": periods_doc, "stored": stored, "names": issuer_names, "splits": splits, "aside": aside_all, "merged": merged, "comparable": len(comparable), "bank_as_of": bank_as_of,
             "quality": {"filings_read": sum(x["filings"] for x in loads), "rows_read": sum(x["rows"] for x in loads),
                         "rows_without_identifier": sum(x["rows_without_identifier"] for x in loads), "managers": len(stands[P]), "managers_before": len(stands[P0]),
                         "managers_in_both": len(comparable), "amended": sum(1 for m in stands[P].values() if m["amended"]),
