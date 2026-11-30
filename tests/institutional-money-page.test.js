@@ -271,6 +271,18 @@ test('the whole tables are read column by name, so a new column in a document mo
   assert.equal(gl.rows[0].length, gl.cols.length);
 });
 
+test('an address can ask for a stock or a fund, in this desk\'s words or the site\'s; a cache stamp is not a ticker', () => {
+  assert.equal(M.askedSymbol({ t: 'nvda' }), 'NVDA');
+  assert.equal(M.askedSymbol({ f: 'IVV' }), 'IVV');
+  assert.equal(M.askedSymbol({ ticker: 'brk-b' }), 'BRK-B');
+  assert.equal(M.askedSymbol({ s: 'SPY' }), 'SPY');
+  assert.equal(M.askedSymbol({ t: '1764480385000' }), null, 'a link that stamps ?t=<time> opens the desk, not a sheet for a number');
+  assert.equal(M.askedSymbol({ t: '1764480385000', s: 'AAPL' }), 'AAPL');
+  assert.equal(M.askedSymbol({ t: '7203' }), '7203', 'a short number can be a ticker');
+  assert.equal(M.askedSymbol({ t: '<script>' }), null);
+  assert.equal(M.askedSymbol({}), null);
+});
+
 test('the page: one script of its own, the ticker box, the desk block left to its own numbering, and the site\'s scripts', () => {
   assert.ok(/<script src="\/jh-institutional-money\.js\?v=\d{8}[a-z]"><\/script>/.test(PAGE) && PAGE.includes('window.JHInstitutionalMoney.mount(window)'));
   assert.ok(PAGE.includes('<form id="im-find" data-jh-chrome="1"') && PAGE.includes('id="im-ticker"') && PAGE.includes('<div id="im-view" data-jh-chrome="1">'));

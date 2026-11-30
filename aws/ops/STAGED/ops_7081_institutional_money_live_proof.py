@@ -117,12 +117,14 @@ def main():
         html, chart, waited = "", "", 0
         for _ in range(48):                     # the pages build takes minutes to reach the edge: wait for it, up to twelve minutes
             try:
-                html = fetch(BASE + "/institutional-money.html?t=%d" % (time.time() * 1000))
+                html = fetch(BASE + "/institutional-money.html?x=%d" % (time.time() * 1000))
                 chart = fetch(BASE + "/chart.html?t=%d" % (time.time() * 1000))
             except Exception as exc:            # noqa: BLE001
                 say("not served yet (%s)" % str(exc)[:100])
             if 'id="im-view"' in html and 'id="im-from-chart"' in html and "&im=20261130&" in chart:
-                break
+                named = re.findall(r'<script[^>]*src="(/jh-institutional-money\.js[^"]*)"', html)
+                if named and "askedSymbol" in fetch(BASE + named[0]):      # the script since an address's ?t= is told from a cache stamp
+                    break
             time.sleep(15)
             waited += 15
         src = re.findall(r'<script[^>]*src="(/jh-institutional-money\.js[^"]*)"', html)
@@ -143,7 +145,7 @@ def main():
             page.on("pageerror", lambda e: errs.append(str(e)[:200]))
 
             r.section("2. Institutions")
-            page.goto(BASE + "/institutional-money.html?t=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
+            page.goto(BASE + "/institutional-money.html?x=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
             page.wait_for_selector(".im-tabs", timeout=60000)
             page.wait_for_timeout(1200)
             v = page.evaluate(VIEW)
@@ -313,7 +315,7 @@ def main():
             page = ctx.new_page()
             perrs = []
             page.on("pageerror", lambda e: perrs.append(str(e)[:200]))
-            page.goto(BASE + "/institutional-money.html?t=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
+            page.goto(BASE + "/institutional-money.html?x=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
             page.wait_for_selector(".im-tabs", timeout=60000)
             page.wait_for_timeout(1200)
             v = page.evaluate(VIEW)
@@ -324,6 +326,9 @@ def main():
             page.wait_for_timeout(700)
             v = page.evaluate(VIEW)
             check((v["sheet"] or "").startswith(STOCK) and v["wide"] <= 1, "an address with ?t=%s opens that sheet straight away; nothing runs off the screen (%d px)" % (STOCK, v["wide"]))
+            page.goto(BASE + "/institutional-money.html?t=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
+            page.wait_for_selector(".im-tile", timeout=45000)
+            check(page.evaluate("() => !document.querySelector('h2.im-sheet') && document.querySelectorAll('.im-tile').length >= 6"), "an address stamped ?t=<a time> opens the desk itself, not a sheet for a number")
             shots["8b-phone-sheet"] = page.screenshot(type="jpeg", quality=50)
             ctx.close()
 

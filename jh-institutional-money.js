@@ -492,6 +492,13 @@
     return s && /^[A-Z][A-Z0-9]{0,5}(?:[.\-][A-Z0-9]{1,3})?$/.test(s) ? s : null;
   }
 
+  /* The stock or fund an address asks for: ?t= (this desk's own), ?f=, or the site's ?ticker= and ?s=. A long run of
+     digits is a cache stamp some link added, not a ticker. */
+  function askedSymbol(qs) {
+    var v = [qs.t, qs.f, qs.ticker, qs.s].filter(function (x) { return x && /^[A-Za-z0-9][A-Za-z0-9.\-]{0,11}$/.test(x) && !/^\d{7,}$/.test(x); })[0];
+    return v ? v.toUpperCase() : null;
+  }
+
   var STYLE = ".im-t td.in,.im-big.in{color:#7db3f2}.im-t td.out,.im-big.out{color:#f0946a}" +
     ".im-sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin:0 6px 0 14px;vertical-align:baseline}.im-sw:first-child{margin-left:0}" +
     ".im-sw.im-hatch{background:repeating-linear-gradient(45deg," + OUT + " 0 3px,rgba(217,89,38,.35) 3px 6px);outline:0.6px solid " + OUT + "}";
@@ -623,14 +630,15 @@
     var qs = {};
     String(win.location.search || "").replace(/^\?/, "").split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) qs[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
     if (qs.tab === "flows" || qs.tab === "look") st.tab = qs.tab;
+    var asked = askedSymbol(qs);
     view.innerHTML = '<p class="im-none">Reading the desk’s documents…</p>';
     Promise.all([get("data/institutions.json"), get("data/etf-universe.json")]).then(function () {
-      if (qs.t || qs.f) openSheet("t", qs.t || qs.f); else if (qs.m) openSheet("m", qs.m); else render();
+      if (asked) openSheet("t", asked); else if (/^\d{1,10}$/.test(qs.m || "")) openSheet("m", qs.m); else render();
       win.JHInstitutionalMoneyState = st;
     });
   }
 
-  return { mount: mount, chartSymbol: chartSymbol, institutionsHtml: institutionsHtml, flowsHtml: flowsHtml, lookHtml: lookHtml, sheetHtml: sheetHtml, esc: esc, compact: compact, money: money, moneySigned: moneySigned, count: count, countSigned: countSigned, shares: shares, pct: pct, pctSigned: pctSigned, day: day, quarter: quarter,
+  return { mount: mount, chartSymbol: chartSymbol, askedSymbol: askedSymbol, institutionsHtml: institutionsHtml, flowsHtml: flowsHtml, lookHtml: lookHtml, sheetHtml: sheetHtml, esc: esc, compact: compact, money: money, moneySigned: moneySigned, count: count, countSigned: countSigned, shares: shares, pct: pct, pctSigned: pctSigned, day: day, quarter: quarter,
     cell: cell, sorted: sorted, filtered: filtered, csv: csv, shown: shown, gridHtml: gridHtml, pairBars: pairBars, signedBars: signedBars, columns: columns, tile: tile,
     lead: lead, institutionsLists: institutionsLists, optionLists: optionLists, lifeLists: lifeLists, groupList: groupList, moveList: moveList, managerList: managerList, allStocks: allStocks, allManagers: allManagers,
     flowLists: flowLists, fundGroup: fundGroup, allFunds: allFunds, lookLists: lookLists, allLook: allLook, tickerLists: tickerLists, tickerTiles: tickerTiles, quartersPicture: quartersPicture,
