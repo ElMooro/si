@@ -16,6 +16,12 @@ its shares outstanding, and most of the large ones publish it every day:
 
 Every reader returns ledger rows [date, nav, shares, net assets] and refuses a file whose shape it does not know.
 No holding row keeps a CUSIP, ISIN or SEDOL.
+
+The day a count belongs to (measured against ETF Global over 39 sessions, ops 7115): a fund's own books count a
+day's creations in the NEXT day's shares, so most funds' histories run one session behind ETF Global's dating of the
+same count (State Street 140 funds of 188, Invesco 207 of 251); a trust that holds metal, and some others, are
+dated the same day. A row here keeps the issuer's own date. Over the days both have, the two sources' flows sum to
+within half a percent of a fund's assets on 93% of funds.
 """
 from datetime import date
 import csv

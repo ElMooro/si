@@ -215,6 +215,37 @@ def main():
                 for d in last:
                     say("    %s shares %s flow %s | ETF Global %s" % (d, "{:,.0f}".format(mine[d][1]), bn(mine[d][0]), ("shares %s flow %s" % ("{:,.0f}".format(e[d][0]), bn(e[d][2]))) if d in e else "-"))
 
+        r.section("5b. The universe's own steps on these ledgers (a rehearsal of its next run)")
+        sys.path.insert(0, str(ROOT / "aws" / "lambdas" / "justhodl-etf-universe" / "source"))
+        import eu_build as B
+        market_day = max(row[0] for ledger in led.values() for f in ledger.values() for row in f["rows"][:1])
+        for name, ledger in led.items():
+            picked, noted = Counter(), Counter()
+            win_i, win_e = Counter(), Counter()
+            shown = []
+            for t, f in ledger.items():
+                i_s, i_n = B.round_trips(*B.repair(B.series_issuer(f["rows"])))
+                e_s, e_n = B.round_trips(*B.repair({d: [v[2], v[0], v[1]] for d, v in (eg.get(t) or {}).items()}))
+                ser, src = B.choose(e_s, i_s, market_day)
+                picked[src] += 1
+                for _d, text in i_n:
+                    noted[re.sub(r"[\d.,]+", "#", text)[:44]] += 1
+                rd_i = B.read({d: v + ["issuer"] for d, v in i_s.items()}, market_day) if i_s else None
+                rd_e = B.read({d: v + ["etfg"] for d, v in e_s.items()}, market_day) if e_s else None
+                if rd_i and rd_e:
+                    for k in ("w1", "w5", "w20"):
+                        win_i[k] += rd_i.get(k) or 0
+                        win_e[k] += rd_e.get(k) or 0
+                if i_n and len(shown) < 5:
+                    shown.append((t, i_n[-2:]))
+            say("%-8s read from: %s (market day %s)" % (name, dict(picked), market_day))
+            say("         the family's flows, the issuer's series against ETF Global's: 1 day %s / %s, 5 days %s / %s, 20 days %s / %s" % (
+                bn(win_i["w1"]), bn(win_e["w1"]), bn(win_i["w5"]), bn(win_e["w5"]), bn(win_i["w20"]), bn(win_e["w20"])))
+            say("         what the universe's repairs noted in 420 days of these ledgers: %s; e.g. %s" % (dict(noted.most_common(6)), shown[:4]))
+            check(picked["issuer"] >= 0.85 * sum(picked.values()) and abs(win_i["w20"] - win_e["w20"]) <= max(3e9, 0.25 * abs(win_e["w20"])),
+                  "%s: the universe would read %d of %d funds from the issuer; twenty days of flows %s from the issuer's series, %s from ETF Global's" % (
+                      name, picked["issuer"], sum(picked.values()), bn(win_i["w20"]), bn(win_e["w20"])))
+
         r.section("6. FMP's description of the largest funds no issuer source covers (a measure)")
         try:
             key = boto3.client("ssm", region_name=REGION).get_parameter(Name="/justhodl/fmp/api-key", WithDecryption=True)["Parameter"]["Value"]
@@ -239,7 +270,7 @@ def main():
                 with urllib.request.urlopen(urllib.request.Request("https://financialmodelingprep.com/stable/etf/info?symbol=%s&apikey=%s" % (t, key), headers={"User-Agent": "justhodl-ops/1.0"}), timeout=30) as resp:
                     doc = json.loads(resp.read())
                 d = doc[0] if isinstance(doc, list) and doc else {}
-                return t, d.get("assetsUnderManagement"), d.get("nav"), str(d.get("updatedAt"))[:10]
+                return t, d.get("assetsUnderManagement"), d.get("nav"), str(d.get("updatedAt"))[:13]
             except urllib.error.HTTPError as exc:
                 return t, None, None, "HTTP %d" % exc.code
             except Exception as exc:             # noqa: BLE001
@@ -248,6 +279,7 @@ def main():
         if key:
             with ThreadPoolExecutor(6) as ex:
                 got = {t: (a, nav, upd) for t, a, nav, upd in ex.map(info, pick)}
+            say("when FMP last refreshed each of the %d (UTC day and hour): %s" % (len(got), dict(sorted(Counter(v[2] for v in got.values()).items()))))
             for f in pick:
                 a, nav, upd = got.get(f["t"], (None, None, None))
                 e = eg[f["t"]]
