@@ -114,7 +114,8 @@ def main():
             say("its first own run is due %s UTC: nothing of its own to judge yet" % FIRST.strftime("%Y-%m-%d %H:%M"))
         else:
             check(len(own) == len(on_time) == due and all(v == 1 for v in per_day.values()), "since first light: %d runs of its own, all at 11:52 UTC, one a day (%d were due): %s" % (len(own), due, dict(per_day)))
-            check(all(d is not None and d < 800 and mem is not None and mem < 950 for _, d, mem, _ in own), "its own runs fit their fifteen minutes and their memory: %s" % [(d, mem) for _, d, mem, _ in own][-10:])
+            # 2,048 MB since 2026-11-30 21:2x UTC: first light used 760 of 1,024 with one day in the ledger, and the ledger grows to 420 days a fund
+            check(all(d is not None and d < 800 and mem is not None and mem < 1850 for _, d, mem, _ in own), "its own runs fit their fifteen minutes and their memory: %s" % [(d, mem) for _, d, mem, _ in own][-10:])
         check(not errors, "no error, timeout or memory failure in its log: %s" % errors[:4])
         gbs = sum((d or 0) * (size or 0) / 1024.0 for _, d, _, size in runs)
         say("all its runs so far: %.0f GB-seconds, about $%.4f of Lambda time; a run a day at the last run's size is about $%.2f a month" % (
