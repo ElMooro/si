@@ -195,6 +195,42 @@ def rows_of(zf, stem):
     return header, gen()
 
 
+def census(zip_paths):
+    """{series number: {"etf", "classes", "index", "fof", "target"}} from Form N-CEN archives (the yearly census of
+    registered funds), oldest first so that a fund's newest filing stands. A fund is an ETF there when it is one or
+    offers a share class that is one; `classes` (share classes authorised) tells the two apart."""
+    out = {}
+    yes = lambda v: str(v).strip().upper() == "Y"                  # noqa: E731
+    for path in zip_paths:
+        zf = zipfile.ZipFile(path)
+        try:
+            hdr, rows = rows_of(zf, "FUND_REPORTED_INFO")
+            if "SERIES_ID" not in hdr:
+                continue
+            at = {c: hdr.index(c) for c in ("SERIES_ID", "IS_ETF", "IS_ETMF", "IS_INDEX", "IS_FUND_OF_FUND", "IS_TARGET_DATE", "AUTHORIZED_SHARES_CNT") if c in hdr}
+            for p in rows:
+                sid = p[at["SERIES_ID"]].strip()
+                if sid:
+                    n = fnum(p[at["AUTHORIZED_SHARES_CNT"]]) if "AUTHORIZED_SHARES_CNT" in at else None
+                    out[sid] = {"etf": any(yes(p[at[c]]) for c in ("IS_ETF", "IS_ETMF") if c in at), "classes": int(n) if n else None,
+                                "index": yes(p[at["IS_INDEX"]]) if "IS_INDEX" in at else None, "fof": yes(p[at["IS_FUND_OF_FUND"]]) if "IS_FUND_OF_FUND" in at else None,
+                                "target": yes(p[at["IS_TARGET_DATE"]]) if "IS_TARGET_DATE" in at else None}
+        except NotHandled:
+            pass
+        finally:
+            zf.close()
+    return out
+
+
+def wrapper_of(name, registrant, seen):
+    """'ETF', 'Fund with an ETF share class' or 'Mutual and other funds': by the census where it knows the fund, else by its name."""
+    if seen is None:
+        return "ETF" if ETF_WORDS.search(name or "") or ETF_WORDS.search(registrant or "") else "Mutual and other funds"
+    if seen["etf"]:
+        return "Fund with an ETF share class" if (seen["classes"] or 1) > 1 else "ETF"
+    return "Mutual and other funds"
+
+
 def open_db(path):
     if os.path.exists(path):
         os.remove(path)
@@ -358,8 +394,10 @@ def finish(db, cmap):
     return {q: (n, v) for q, n, v in db.execute("SELECT q, COUNT(*), SUM(val) FROM pos WHERE cusip NOT IN (SELECT cusip FROM cmap) GROUP BY q")}
 
 
-def funds_of(db):
-    """{sid: row} for the newest archive; 'both' when the fund also reports, for an earlier date, in the one before."""
+def funds_of(db, known=None):
+    """{sid: row} for the newest archive; 'both' when the fund also reports, for an earlier date, in the one before.
+    known: the census (see census()), which says whether a fund is an ETF and whether it follows an index."""
+    known = known or {}
     mix = {}
     for q, sid, grp, val in db.execute("SELECT q, sid, grp, val FROM mix"):
         mix.setdefault((q, sid), {})[grp] = val
@@ -373,7 +411,10 @@ def funds_of(db):
         flow = sales - redeem                                       # new money: shares sold less shares redeemed
         base = (net - flow) if net and net - flow > 0 else net
         b_net, b_date = before.get(sid, (None, None))
-        out[sid] = {"sid": sid, "name": name, "registrant": registrant, "etf": bool(ETF_WORDS.search(name or "") or ETF_WORDS.search(registrant or "")),
+        seen = known.get(sid)
+        wrap = wrapper_of(name, registrant, seen)
+        out[sid] = {"sid": sid, "name": name, "registrant": registrant, "etf": wrap == "ETF", "wrapper": wrap,
+                    "index": None if seen is None or seen["index"] is None else ("Index funds" if seen["index"] else "Active funds"),
                     "net": net, "as_of": rdate, "kind": kind_of(m, net), "sales": sales, "reinvest": reinvest, "redeem": redeem, "flow": flow,
                     "flow_pct": round(100.0 * flow / base, 2) if base and base > 0 else None, "months": [s[i] - d[i] for i in range(3)],
                     "both": bool(b_date and rdate and b_date < rdate), "net_before": b_net if b_date and rdate and b_date < rdate else None,

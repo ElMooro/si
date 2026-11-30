@@ -168,6 +168,28 @@ def test_a_new_listing_and_a_stock_that_is_gone_are_not_buying_or_selling():
     assert row["closed"] == 10 and row["sell"] == 10 * 4000 and sellers[0][6] == -4000 and sellers[0][7] == "closed", row
 
 
+def test_the_census_says_what_is_an_etf_and_what_follows_an_index():
+    cols = ["FUND_ID", "FUND_NAME", "SERIES_ID", "AUTHORIZED_SHARES_CNT", "IS_ETF", "IS_ETMF", "IS_INDEX", "IS_FUND_OF_FUND", "IS_TARGET_DATE"]
+    with tempfile.TemporaryDirectory() as tmp:
+        old, new = os.path.join(tmp, "2025q4_ncen.zip"), os.path.join(tmp, "2026q3_ncen.zip")
+        for path, rows in ((old, [["1", "Alpha Fund 3", "S000000003", "5", "N", "N", "N", "N", "N"], ["2", "Beta Energy ETF", "S999", "1", "Y", "N", "Y", "N", "N"]]),
+                           (new, [["3", "Alpha Fund 3", "S000000003", "5", "Y", "N", "Y", "N", "N"], ["4", "No series", "", "1", "Y", "N", "Y", "N", "N"]])):
+            with zipfile.ZipFile(path, "w") as zf:
+                zf.writestr("FUND_REPORTED_INFO.tsv", "\n".join("\t".join(r) for r in [cols] + rows) + "\n")
+        known = B.census([old, new])
+        assert sorted(known) == ["S000000003", "S999"] and known["S000000003"] == {"etf": True, "classes": 5, "index": True, "fof": False, "target": False}     # its newest filing stands
+        assert B.wrapper_of("Alpha Fund 3", "Alpha Trust", known["S000000003"]) == "Fund with an ETF share class" and B.wrapper_of("Beta Energy ETF", "", known["S999"]) == "ETF"
+        assert B.wrapper_of("Plain Fund", "Trust", {"etf": False, "classes": 3}) == "Mutual and other funds"
+        assert B.wrapper_of("Some ETF", "Trust", None) == "ETF" and B.wrapper_of("Growth Fund", "Trust", None) == "Mutual and other funds"       # not in the census: told by its name
+        db, _c, _m, _j, _u = loaded(tmp)
+        funds = B.funds_of(db, known)
+        assert funds["S000000003"]["wrapper"] == "Fund with an ETF share class" and funds["S000000003"]["index"] == "Index funds" and not funds["S000000003"]["etf"]
+        assert funds["S999"]["etf"] and funds["S000000004"]["index"] is None and funds["S000000004"]["wrapper"] == "Mutual and other funds"
+        by = {g["name"]: g["funds"] for g in B.flows_by(funds, "wrapper")}
+        assert by == {"Mutual and other funds": 29, "Fund with an ETF share class": 1, "ETF": 1} and [g["name"] for g in B.flows_by(funds, "index")] == ["Index funds"]
+        db.close()
+
+
 def test_dollars_in_and_out():
     with tempfile.TemporaryDirectory() as tmp:
         db, _c, _m, _j, _u = loaded(tmp)
@@ -182,8 +204,8 @@ def test_dollars_in_and_out():
         assert months["2026-03"]["full"] and months["2026-06"]["by_kind"]["Bond"] == 29 * 25e6 and months["2026-06"]["by_kind"]["Stock"] == 25e6 and months["2026-06"]["reinvest"] == 30e6
         kinds = {g["name"]: g for g in B.flows_by(funds, "kind")}
         assert kinds["Bond"]["funds"] == 29 and kinds["Bond"]["flow"] == 29 * 45e6 and kinds["Stock"]["sales"] == 9e7 + 60e6     # fund 0's amendment lists stocks only
-        wrap = {g["name"]: g for g in B.flows_by(funds, "etf", label=lambda e: "ETF" if e else "Other")}
-        assert wrap["ETF"]["funds"] == 1 and wrap["Other"]["funds"] == 30
+        wrap = {g["name"]: g for g in B.flows_by(funds, "wrapper")}
+        assert wrap["ETF"]["funds"] == 1 and wrap["Mutual and other funds"]["funds"] == 30
         groups = {g["name"]: g for g in B.holdings_by_group(db, {sid for sid, x in funds.items() if x["both"]})}
         assert groups["Treasuries"]["val"] == 29 * 3e8 and groups["Treasuries"]["before"] == 30 * 2e8 and groups["Treasuries"]["chg_pct"] == 45.0
         assert groups["Foreign stocks"]["val"] == 29 * 5e7 and groups["Corporate bonds"]["val"] == 29 * 1e8
