@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 1024,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Every US-listed fund's net assets, NAV and description as FMP carries them from the issuers' own pages, kept day by day: the daily flow series and the fund profiles that remain for funds no issuer file covers when ETF Global is gone. Daily.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-etf-assets-daily",
+    "cron": "cron(52 11 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Funds' net assets and descriptions from FMP, daily 11:52 UTC (after justhodl-etf-bank 11:40, before justhodl-etf-universe 12:12)"
+  }
+}
