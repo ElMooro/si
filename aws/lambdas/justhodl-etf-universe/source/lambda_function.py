@@ -296,6 +296,7 @@ def build(event, log, generated):
     stocks = {}
     blobs = {}
     n_hold = Counter()
+    from_holdings = 0
     for f in funds:
         t = f["t"]
         d = own.get(t)
@@ -309,6 +310,12 @@ def build(event, log, generated):
             rows, h_asof, h_src, chg = [], None, None, None
         n_hold[h_src or "none"] += 1
         f["n_hold"] = len(rows)
+        worth = B.held_assets(f["aum"], rows) if f["src"] == "fmp" else None
+        if worth:
+            # an estimated fund whose whole holdings are worth a fraction of FMP's market value for it: the holdings are the fund
+            f.update({"aum": r0(worth), "shares": r0(worth / f["nav"]) if f.get("nav") else None, "w5": None, "w20": None, "w60": None, "p5": None, "p20": None,
+                      "note": "assets are what its holdings are worth; FMP's market value for it is not its own"})
+            from_holdings += 1
         look = not f["lev"] and f["current"]
         flows = (f["w1"], f["w5"], f["w20"]) if look else None
         for x in rows:
@@ -340,7 +347,7 @@ def build(event, log, generated):
             "columns": ["fund", "name", "issuer", "shares", "weight_pct", "value_usd", "fund_flow_5d_usd", "fund_aum_usd"],
             "funds": [[fd, flow_of[fd]["name"], flow_of[fd]["issuer"], r0(sh), w, r0(mv), flow_of[fd]["w5"], flow_of[fd]["aum"]] for mv, fd, sh, w in top]})
     log.append("holdings: %s; %d securities held by at least one fund" % (dict(n_hold), len(stock_rows)))
-    return {"funds": funds, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold),
+    return {"funds": funds, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold), "from_holdings": from_holdings,
             "both_sources": n_both, "splits": sum(1 for v in notes.values() for n in v if "split" in n[1]), "set_aside": sum(1 for v in notes.values() for n in v if "set aside" in n[1]),
             "round_trips": sum(1 for v in notes.values() for n in v if "heartbeat" in n[1]), "share_classes": len(classes), "not_trading": not_trading,
             "inputs": {"etf_global_files": eg_files, "profiles_built_at": prof_built, "profiles": len(prof), "ledgers_updated_at": ledger_at, "fmp_profile_date": fmp_day},
@@ -368,7 +375,8 @@ def headline(res, generated):
             "totals": {"funds": len(funds), "current": len(cur), **tot, "in5": sum(1 for f in cur if (f["w5"] or 0) > 0), "out5": sum(1 for f in cur if (f["w5"] or 0) < 0)},
             "sources": {"funds": res["by_source"], "aum_usd": {k: r0(v) for k, v in aum_by.items()}, "holdings": res["holdings_by_source"],
                         "funds_in_both_issuer_and_etf_global": res["both_sources"], "splits_taken_out": res["splits"], "days_set_aside": res["set_aside"], "round_trips_netted": res["round_trips"],
-                        "mutual_fund_share_classes_left_out": res["share_classes"], "not_trading_left_out": res["not_trading"], "inputs": res["inputs"]},
+                        "mutual_fund_share_classes_left_out": res["share_classes"], "not_trading_left_out": res["not_trading"], "assets_taken_from_holdings": res["from_holdings"],
+                        "inputs": res["inputs"]},
             "by": {"asset_class": B.grouped(funds, "cls"), "category": B.grouped([{**f, "cc": "%s / %s" % (f["cls"], f["cat"]) if f["cls"] and f["cat"] else None} for f in funds], "cc"),
                    "focus": B.grouped(funds, "focus")[:60], "issuer": B.grouped(funds, "issuer")[:60], "region": B.grouped(funds, "region"), "leverage": B.grouped(funds, "lev"),
                    "management": B.grouped(funds, "active")},

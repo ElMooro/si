@@ -98,6 +98,8 @@ def main():
                 hsum = sum((x[4] or 0) for x in hrows if len(x) > 4)
                 say("  %-6s %-40s $%7.2fbn hold %-4s top holdings worth $%.2fbn | vol %s avg %s px %s ipo %s" % (
                     f["t"], str(f.get("name"))[:40], (f["aum"] or 0) / 1e9, f.get("n_hold"), hsum / 1e9, p_.get("volume"), p_.get("averageVolume"), p_.get("price"), p_.get("ipoDate")))
+            fixed = [f for f in est if "holdings are worth" in str(f.get("note"))]
+            say("estimated funds whose assets are taken from their holdings: %s" % [(f["t"], round((f["aum"] or 0) / 1e9, 3)) for f in fixed])
             odd = sorted(t for t in by_t if not re.fullmatch(r"[A-Z0-9]{1,6}([.\-][A-Z0-9]{1,3})?", str(t)))
             check(not odd, "every fund's ticker is a ticker (%d are not: %s)" % (len(odd), odd[:12]))
             from collections import Counter as _C

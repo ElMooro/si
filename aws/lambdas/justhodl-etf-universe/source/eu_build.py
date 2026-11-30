@@ -357,6 +357,17 @@ class Holders:
             heapq.heapreplace(self.top, item)
 
 
+def held_assets(aum, rows):
+    """What a fund's own holdings are worth, when they are whole (weights adding to about 100) and the market value FMP's
+    file gives the fund is more than three times that: the file's figure is then not this fund's assets (a fund new to
+    the file can carry a share count that is not its own). None when the file's figure stands."""
+    weight = sum(r.get("w") or 0.0 for r in rows)
+    worth = sum(r.get("mv") or 0.0 for r in rows if (r.get("mv") or 0.0) > 0)
+    if not aum or not 90.0 <= weight <= 110.0 or worth <= 0 or aum <= 3.0 * worth:
+        return None
+    return worth
+
+
 def top_rows(rows, n=TOP_HOLDINGS):
     """A fund's largest holdings [ticker, name, weight %, shares, market value], largest weight first."""
     return [[r.get("t"), r.get("n"), r.get("w"), r.get("q"), r.get("mv")] for r in heapq.nlargest(n, rows, key=lambda r: (r.get("w") or 0.0, r.get("mv") or 0.0))]

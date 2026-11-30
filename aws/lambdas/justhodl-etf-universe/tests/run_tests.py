@@ -160,6 +160,15 @@ def test_what_a_fund_bought_and_sold_between_two_publications():
     assert B.top_rows([{"t": "A", "w": 1.0}, {"t": "B", "w": 9.0}], 1) == [["B", None, 9.0, None, None]]
 
 
+def test_an_estimated_funds_assets_cannot_be_many_times_what_its_whole_holdings_are_worth():
+    whole = [{"t": "A", "w": 60.0, "mv": 6e7}, {"t": "B", "w": 39.0, "mv": 4e7}]
+    assert B.held_assets(9.27e9, whole) == 1e8                                   # FMP's market value is ninety times the holdings: the holdings are the fund
+    assert B.held_assets(2.5e8, whole) is None and B.held_assets(1e8, whole) is None        # within three times: FMP's figure stands
+    assert B.held_assets(3.19e9, [{"t": "A", "w": 100.0, "mv": 2.4e10}]) is None            # a share class of a larger portfolio: its own figure stands
+    assert B.held_assets(9e9, [{"t": "A", "w": 30.0, "mv": 1e8}]) is None                   # holdings that are not whole (a fund of swaps) decide nothing
+    assert B.held_assets(9e9, []) is None and B.held_assets(None, whole) is None
+
+
 def test_a_ticker_is_read_without_the_signs_a_catalogue_prints_after_it():
     assert B.clean_ticker("GLD\u00ae") == "GLD" and B.clean_ticker(" gldm\u00ae ") == "GLDM" and B.clean_ticker("BRK.B") == "BRK.B" and B.clean_ticker("BF-B") == "BF-B"
     assert B.clean_ticker(None) == "" and B.clean_ticker("SPY\u2122") == "SPY"
