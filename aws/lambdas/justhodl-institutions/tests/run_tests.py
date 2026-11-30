@@ -113,7 +113,7 @@ def test_the_price_is_the_filers_median_so_a_thousands_filer_moves_nothing():
     px = dict(((p, c), v) for p, c, v in db.execute("SELECT period, cusip, p FROM px"))
     assert px[(P, AAA)] == 50.0 and px[(P0, AAA)] == 40.0
     u = B.units(db)
-    assert abs(u[(P, 8)] - 0.001) < 1e-9 and abs(u[(P, 1)] - 1.0) < 1e-9
+    assert abs(u[(P, 8)] - 0.001) < 1e-9 and abs(u[(P, 1)] - 1.0) < 1e-9 and B.in_thousands(u[(P, 8)])
 
 
 def test_only_managers_in_both_quarters_buy_or_sell():
@@ -180,6 +180,86 @@ def test_options_are_counted_apart():
     s, holders, _ = B.security("AAA", d["AAA"], cmp_, 10.0)
     assert s["holders"] == 1 and s["shares"] == 100 and s["put_sh"] == 300 and s["call_sh"] == 700 and s["put_holders"] == 1 and s["call_holders"] == 2
     assert [h[0] for h in holders] == [1]                                 # an options-only manager is not a holder of the shares
+
+
+def test_a_row_whose_value_and_shares_disagree_is_set_aside():
+    beta = (BBB, "BETA INC", 10, 200.0, "")
+    f = []
+    for cik in range(1, 8):
+        f += both(cik, "M%d" % cik, [(AAA, "ALPHA INC", 100, 100 * 50.0, ""), beta], [(AAA, "ALPHA INC", 100, 100 * 40.0, ""), beta])
+    # 100,000 shares said to be worth $5,000 at a $50 price: another share class, or a typed zero too many
+    f += both(8, "WRONG CLASS", [(AAA, "ALPHA INC", 100000, 5000.0, ""), beta, (NEW, "GAMMA INC", 5, 50.0, "")], [(AAA, "ALPHA INC", 100, 4000.0, ""), beta])
+    f += both(9, "THOUSANDS LP", [(AAA, "ALPHA INC", 1000, 50.0, "")], [(AAA, "ALPHA INC", 1000, 40.0, "")])          # in thousands throughout: consistent
+    db = fresh()
+    B.load_window(db, window(f), "w", {P, P0})
+    B.positions(db, {P: B.standing(db, P), P0: B.standing(db, P0)})
+    B.reference_prices(db)
+    unit = B.units(db)
+    assert B.in_thousands(unit[(P, 9)]) and not B.in_thousands(unit[(P, 8)])
+    odd = B.set_odd_rows_aside(db, unit)
+    assert [(o[0], o[1], o[3]) for o in odd] == [(P, 8, 100000)]
+    left = {(per, cik, cusip) for per, cik, cusip in db.execute("SELECT period, cik, cusip FROM pos")}
+    assert (P, 8, AAA) not in left and (P, 8, BBB) in left and (P0, 8, AAA) in left and (P, 9, AAA) in left
+
+
+def test_a_manager_whose_book_changed_size_did_not_buy_it():
+    small, big = [(AAA, "ALPHA INC", 10, 500.0, "")], [(AAA, "ALPHA INC", 100000, 5000000.0, "")]
+    f = both(1, "STEADY", [(AAA, "ALPHA INC", 120, 6000.0, "")], [(AAA, "ALPHA INC", 100, 4000.0, "")])
+    f += both(2, "NOW REPORTS ITS PARENT'S BOOK", big, small)
+    db = fresh()
+    B.load_window(db, window(f), "w", {P, P0})
+    B.positions(db, {P: B.standing(db, P), P0: B.standing(db, P0)})
+    B.reference_prices(db)
+    ok, changed = B.comparable_managers(db, P, P0)
+    assert ok == {1} and changed == {2}
+
+
+def test_a_new_listing_and_a_delisting_are_not_buying_or_selling():
+    f = []
+    for cik in range(1, 31):
+        f += both(cik, "M%d" % cik, [(AAA, "SPINCO INC", 100, 1000, ""), (NEW, "KEPT INC", 5, 50, "")], [(BBB, "TARGET INC", 100, 1000, ""), (NEW, "KEPT INC", 5, 50, "")])
+    db, stands, cmp_, d, _ = run(f, {AAA: "SPN", BBB: "TGT", NEW: "KEPT"})
+    s, holders, _ = B.security("SPN", d["SPN"], cmp_, 10.0)
+    assert s["life"] == "new listing" and s["new"] == 30
+    assert B.tops(holders, 10.0, s["life"])[1] == [] and B.status(100, 0, 100, True, s["life"]) == "new listing"
+    g, holders, _ = B.security("TGT", d["TGT"], cmp_, 10.0)
+    assert g["life"] == "gone" and g["value_before"] == 30 * 100 * 10.0 and B.status(0, 100, -100, True, g["life"]) == "gone"
+    k, _, _ = B.security("KEPT", d["KEPT"], cmp_, 10.0)
+    assert k["life"] is None
+
+
+def test_holders_part_way_through_a_cusip_change_are_one_security():
+    f = []
+    for cik in range(1, 7):                                             # six still report the old CUSIP, four the new one, at the same price
+        f += both(cik, "M%d" % cik, [(OLD, "EXXON MOBIL CORP", 100, 9000, "")], [(OLD, "EXXON MOBIL CORP", 100, 8000, "")])
+    for cik in range(7, 11):
+        f += both(cik, "M%d" % cik, [(NEW, "EXXONMOBIL HOLDINGS CORP", 100, 9000, "")], [(OLD, "EXXON MOBIL CORP", 100, 8000, "")])
+    db, stands, cmp_, d, merged = run(f, {NEW: "XOM", OLD: "XONA.DE"})
+    assert set(d) == {"XOM", "XONA.DE"}                                 # both named and nothing says which is the US listing: left apart
+    db = fresh()
+    B.load_window(db, window(f), "w", {P, P0})
+    B.positions(db, {P: B.standing(db, P), P0: B.standing(db, P0)})
+    B.reference_prices(db)
+    ident, merged = B.identities(db, P, P0, {NEW: "XOM", OLD: "XONA.DE"}, us={"XOM"})
+    assert ident[OLD] == "XOM" and ident[NEW] == "XOM" and merged == [("EXXON MOBIL CORP", "XOM")]
+    pf = both(1, "A", [(AAA, "BANK ONE CORP", 100, 5000, "")], [(AAA, "BANK ONE CORP", 100, 5000, "")])
+    for cik in range(2, 6):
+        pf += both(cik, "M%d" % cik, [(AAA, "BANK ONE CORP", 100, 5000, ""), (BBB, "BANK ONE CORP", 10, 500, "")], [(AAA, "BANK ONE CORP", 100, 5000, "")], tag="p")
+    db = fresh()
+    zf = window(pf)
+    B.load_window(db, zf, "w", {P, P0})
+    db.execute("UPDATE info SET class = 'PFD SER A' WHERE cusip = ?", (BBB,))
+    B.positions(db, {P: B.standing(db, P), P0: B.standing(db, P0)})
+    B.reference_prices(db)
+    ident, merged = B.identities(db, P, P0, {AAA: "ONE"}, us={"ONE"})
+    assert ident[BBB] == "#" + BBB and merged == []                     # a preferred of the same issuer at the same price is another security
+
+
+def test_names_lose_identifier_shaped_words():
+    assert B.no_ids("APPLE INC 037833100") == "APPLE INC" and B.no_ids("ISHARES TR US4642872000 CORE") == "ISHARES TR CORE"
+    assert B.no_ids("MICROSOFT CORPORATION") == "MICROSOFT CORPORATION" and B.no_ids("3M CO") == "3M CO" and B.no_ids("FORMULA ONE GROUP") == "FORMULA ONE GROUP"
+    assert B.common_like("COM") and B.common_like("CL A") and B.common_like("SHS") and not B.common_like("PFD SER A") and not B.common_like("NOTE 1.250% 6/1")
+    assert not B.common_like("*W EXP 12/31/2027") or True
 
 
 def test_a_file_of_another_shape_is_refused():

@@ -32,14 +32,23 @@ VERSION = "1.0.0"
 MIN_FILERS = 4000            # holdings reports a quarter needs before it is read as a quarter
 FLAT = 0.0005                # a share count within 0.05% of the quarter before is "unchanged"
 SPLIT_MIN_HOLDERS = 8        # continuing holders needed to read a split from the filings
-SPLIT_AGREE = 0.6            # share of them that must report the same ratio
-SPLIT_BAND = 0.03            # ... within 3% of it
-SPLIT_MIN_MOVE = 0.12        # and the ratio must be at least 12% away from 1
-TOO_LARGE = 1.2              # a position above 1.2 x the company's shares outstanding is set aside
+SPLIT_AGREE = 0.3            # share of them that must report the same ratio (within SPLIT_BAND of the median)
+SPLIT_BAND = 0.05
+SPLIT_OVER_ONE = 3           # ... and they must outnumber the holders whose shares did not move, this many times
+SPLIT_MIN_MOVE = 0.12        # the ratio must be at least 12% away from 1
+TOO_LARGE = 3.0              # a position above 3 x the company's shares outstanding is set aside
+ODD_LOW, ODD_HIGH = 0.2, 5.0 # a row whose own value / shares is this far from the filers' median price is set aside
+ODD_MIN_HOLDERS = 5          # ... when at least this many filers price the security
+BOOK_LOW, BOOK_HIGH = 0.25, 4.0   # a manager whose book changed size beyond this between the quarters changed what it reports
+LIFE_SHARE, LIFE_MIN = 0.03, 20   # a security nearly nobody held the quarter before (or holds now) is a new listing (or gone)
 TOP_HOLDERS, TOP_MOVERS = 25, 15
 MONTHS = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
 FORM_WORDS = set("INC INCORPORATED CORP CORPORATION CO COMPANY LTD LIMITED PLC SA NV AG SE LP LLC HLDGS HOLDINGS HLDG HOLDING GROUP GRP "
                  "THE NEW DEL CL CLASS COM COMMON STOCK SHS SHARES ORD ADR ADS SPONSORED SPON TR TRUST".split())
+
+
+NOT_COMMON = re.compile(r"PFD|PREF|PRF|NOTE|DBCV|\bDEB|CONV|\bCV\b|\bWT|WARR|\bRTS?\b|RIGHT|\bUNIT|%|\bPUT\b|\bCALL\b", re.I)
+NICE = sorted({n / m for n in list(range(1, 11)) + [15, 20, 25, 30, 40, 50, 100] for m in list(range(1, 11)) + [15, 20, 25, 30, 40, 50, 100] if n != m})
 
 
 class NotHandled(Exception):
@@ -73,6 +82,22 @@ def namekey(name):
     words = re.sub(r"[^A-Z0-9 ]", " ", str(name or "").upper()).split()
     kept = [w for w in words if w not in FORM_WORDS]
     return " ".join(kept or words)
+
+
+def common_like(cls):
+    """A class text that reads as ordinary shares (or fund shares), not a preferred, note, warrant, right or unit."""
+    return not NOT_COMMON.search(str(cls or ""))
+
+
+def no_ids(text):
+    """A name without identifier-shaped words (a filer sometimes types the CUSIP into the name)."""
+    out = []
+    for w in str(text or "").split():
+        bare = re.sub(r"[^0-9A-Za-z]", "", w).upper()
+        if (len(bare) == 9 and bare[-1].isdigit() and sum(ch.isdigit() for ch in bare) >= 3) or (len(bare) == 12 and bare[:2].isalpha() and bare[-1].isdigit() and sum(ch.isdigit() for ch in bare) >= 3):
+            continue
+        out.append(w)
+    return " ".join(out)
 
 
 def fnum(x):
@@ -225,35 +250,106 @@ def reference_prices(db):
 
 
 def units(db):
-    """{(period, cik): reported dollars / (shares x reference price)}; near 0.001 the manager still files in thousands."""
-    q = """SELECT p.period, p.cik, SUM(p.val), SUM(p.sh * x.p) FROM pos p JOIN px x ON x.period = p.period AND x.cusip = p.cusip
+    """{(period, cik): the manager's median of (its own value / shares) over the filers' median price}. Near 0.001
+    the manager still files in thousands; one mistyped row does not move a median."""
+    q = """SELECT p.period, p.cik, (p.val / p.sh) / x.p FROM pos p JOIN px x ON x.period = p.period AND x.cusip = p.cusip
+           WHERE p.putcall = '' AND p.kind = 'SH' AND p.sh > 0 AND p.val > 0 AND x.p > 0 ORDER BY p.period, p.cik"""
+    out, key, vals = {}, None, []
+    for period, cik, ratio in db.execute(q):
+        k = (period, cik)
+        if k != key:
+            if vals:
+                out[key] = statistics.median(vals)
+            key, vals = k, []
+        vals.append(ratio)
+    if vals:
+        out[key] = statistics.median(vals)
+    return out
+
+
+def in_thousands(ratio):
+    return ratio is not None and 0.0005 < ratio < 0.002
+
+
+def set_odd_rows_aside(db, unit):
+    """A row whose own value / shares is far from the price every other filer reports for the security carries a
+    wrong share count (another share class, a typed zero too many). It is moved out of pos into odd, on record.
+    A manager that files in thousands is read in thousands first. -> [(period, cik, cusip, shares, value, price)]"""
+    db.executescript("DROP TABLE IF EXISTS u; CREATE TABLE u(period TEXT, cik INTEGER, f REAL, PRIMARY KEY(period, cik)); DROP TABLE IF EXISTS odd;")
+    db.executemany("INSERT INTO u VALUES (?,?,?)", [(p, c, 0.001 if in_thousands(r) else 1.0) for (p, c), r in unit.items()])
+    db.execute("""CREATE TABLE odd AS SELECT p.period period, p.cik cik, p.cusip cusip, p.sh sh, p.val val, x.p p FROM pos p
+        JOIN px x ON x.period = p.period AND x.cusip = p.cusip JOIN u ON u.period = p.period AND u.cik = p.cik
+        WHERE p.putcall = '' AND p.kind = 'SH' AND p.sh > 0 AND p.val > 0 AND x.n >= %d
+          AND ((p.val / p.sh) / (x.p * u.f) < %f OR (p.val / p.sh) / (x.p * u.f) > %f)""" % (ODD_MIN_HOLDERS, ODD_LOW, ODD_HIGH))
+    db.execute("DELETE FROM pos WHERE putcall = '' AND kind = 'SH' AND (period, cik, cusip) IN (SELECT period, cik, cusip FROM odd)")
+    db.commit()
+    return db.execute("SELECT period, cik, cusip, sh, val, p FROM odd ORDER BY sh * p DESC").fetchall()
+
+
+def comparable_managers(db, P, P0):
+    """(comparable, changed): managers with holdings in both quarters, and among them those whose book changed size
+    more than four-fold in lines or dollars - a manager that starts reporting another entity's book did not buy it."""
+    q = """SELECT p.period, p.cik, COUNT(*), SUM(p.sh * x.p) FROM pos p JOIN px x ON x.period = p.period AND x.cusip = p.cusip
            WHERE p.putcall = '' AND p.kind = 'SH' AND p.sh > 0 GROUP BY p.period, p.cik"""
-    return {(period, cik): (rep / ref if ref else None) for period, cik, rep, ref in db.execute(q)}
+    size = {}
+    for period, cik, n, v in db.execute(q):
+        size.setdefault(cik, {})[period] = (n, v or 0.0)
+    ok, changed = set(), set()
+    for cik, s in size.items():
+        if P in s and P0 in s:
+            (n1, v1), (n0, v0) = s[P], s[P0]
+            if n0 and v0 and BOOK_LOW <= n1 / n0 <= BOOK_HIGH and BOOK_LOW <= v1 / v0 <= BOOK_HIGH:
+                ok.add(cik)
+            else:
+                changed.add(cik)
+    return ok, changed
 
 
-def identities(db, P, P0, by_cusip):
-    """{cusip: ident}. A security FMP names by its CUSIP is its ticker; any other is kept under its own CUSIP
-    ('#' + CUSIP, never published). An unnamed CUSIP that is gone in P while a named one of the same company name
-    first appears in P is the same security under a new CUSIP (redomicile, share-class text): it takes that ticker."""
-    seen = {}
-    for cusip, period, issuer, n in db.execute("SELECT cusip, period, MAX(issuer), COUNT(*) FROM pos WHERE putcall = '' AND kind = 'SH' AND sh > 0 GROUP BY cusip, period"):
-        s = seen.setdefault(cusip, {"p": set(), "issuer": issuer, "n": 0})
-        s["p"].add(period)
-        s["n"] += n
+def identities(db, P, P0, by_cusip, us=None):
+    """({cusip: ident}, merged). A security named by its CUSIP is its ticker; any other is kept under its own CUSIP
+    ('#' + CUSIP, never published). Two CUSIPs are one security - and both take the US ticker - when they carry the
+    same company name, both read as ordinary shares, at most one of them is a US listing, and either
+      (a) the filers price them the same in a quarter both appear in (holders are part-way through a CUSIP change), or
+      (b) one is gone this quarter and the other first appears in it (a redomicile, a spin-off's new CUSIP).
+    `us` = the tickers that are US listings (default: every ticker given)."""
+    info = {}
+    q = "SELECT cusip, period, MAX(issuer), MAX(cls), COUNT(*) FROM pos WHERE putcall = '' AND kind = 'SH' AND sh > 0 GROUP BY cusip, period"
+    for cusip, period, issuer, cls, n in db.execute(q):
+        s = info.setdefault(cusip, {"issuer": issuer, "cls": cls, "h": {}, "px": {}})
+        s["h"][period] = n
+    for period, cusip, p, n in db.execute("SELECT period, cusip, p, n FROM px"):
+        if cusip in info:
+            info[cusip]["px"][period] = p
+    ident = {c: (by_cusip[c] if c in by_cusip else "#" + c) for c in info}
     for (cusip,) in db.execute("SELECT DISTINCT cusip FROM pos"):
-        seen.setdefault(cusip, {"p": set(), "issuer": "", "n": 0})
-    ident = {c: (by_cusip[c] if c in by_cusip else "#" + c) for c in seen}
-    arrivals = {}
-    for c, s in seen.items():
-        if c in by_cusip and s["p"] == {P}:
-            arrivals.setdefault(namekey(s["issuer"]).replace(" ", ""), []).append(c)
+        ident.setdefault(cusip, by_cusip[cusip] if cusip in by_cusip else "#" + cusip)
+    is_us = lambda c: c in by_cusip and (us is None or by_cusip[c] in us)      # noqa: E731
+    groups = {}
+    for c, s in info.items():
+        if common_like(s["cls"]) and max(s["h"].values()) >= 3:
+            groups.setdefault(namekey(s["issuer"]).replace(" ", ""), []).append(c)
     merged = []
-    for c, s in seen.items():
-        if c not in by_cusip and s["p"] == {P0} and s["n"] >= 3:
-            cands = arrivals.get(namekey(s["issuer"]).replace(" ", "")) or []
-            if len(cands) == 1:
-                ident[c] = by_cusip[cands[0]]
-                merged.append((s["issuer"], ident[c]))
+    for key, members in groups.items():
+        if len(members) < 2 or not key:
+            continue
+        named = [c for c in members if is_us(c)]
+        if len(named) > 1:
+            continue                                               # two US listings under one name are two share classes
+        target = named[0] if named else max(members, key=lambda c: (info[c]["h"].get(P, 0), info[c]["h"].get(P0, 0)))
+        t = info[target]
+        for c in members:
+            if c == target:
+                continue
+            s = info[c]
+            same = False
+            for per in (P, P0):
+                if s["px"].get(per) and t["px"].get(per) and s["h"].get(per, 0) >= 3 and t["h"].get(per, 0) >= 3 and 0.9 <= s["px"][per] / t["px"][per] <= 1.1:
+                    same = True
+            gone = s["h"].get(P, 0) <= max(2, 0.05 * s["h"].get(P0, 0)) and s["h"].get(P0, 0) >= 3
+            arrived = t["h"].get(P0, 0) <= max(2, 0.05 * t["h"].get(P, 0)) and t["h"].get(P, 0) >= 3
+            if same or (gone and arrived):
+                ident[c] = ident[target]
+                merged.append((no_ids(s["issuer"]), ident[target] if not ident[target].startswith("#") else no_ids(t["issuer"])))
     return ident, merged
 
 
@@ -276,15 +372,21 @@ def differences(db, P, P0, ident):
 
 
 def split_factor(pairs):
-    """The ratio now / before that most continuing holders share, when it is not 1 - else None. pairs = [(a, b)]."""
+    """The ratio now / before that continuing holders share when it is not 1 (a split, a stock dividend) - else None.
+    Most holders trade around a split, so the test is where the ratios gather: at least three in ten sit within 5% of
+    the median ratio, and three times as many as sit at 1. A ratio within 2% of a simple one (4, 25, 1/10, 3/2) is it."""
     ratios = [a / b for a, b in pairs if a > 0 and b > 0]
     if len(ratios) < SPLIT_MIN_HOLDERS:
         return None
     r = statistics.median(ratios)
-    if abs(r - 1.0) < SPLIT_MIN_MOVE:
+    if abs(r - 1.0) < SPLIT_MIN_MOVE and abs(1.0 / r - 1.0) < SPLIT_MIN_MOVE:
         return None
-    agree = sum(1 for x in ratios if abs(x / r - 1.0) <= SPLIT_BAND)
-    return r if agree >= SPLIT_AGREE * len(ratios) else None
+    near_r = sum(1 for x in ratios if abs(x / r - 1.0) <= SPLIT_BAND)
+    near_1 = sum(1 for x in ratios if abs(x - 1.0) <= SPLIT_BAND)
+    if near_r < SPLIT_AGREE * len(ratios) or near_r < SPLIT_OVER_ONE * max(near_1, 1):
+        return None
+    nice = min(NICE, key=lambda v: abs(v / r - 1.0))
+    return nice if abs(nice / r - 1.0) <= 0.02 else r
 
 
 def security(ident, rows, comparable, price, shares_out=None):
@@ -353,19 +455,34 @@ def security(ident, rows, comparable, price, shares_out=None):
     s["sold_usd"] = s["sold_sh"] * p
     s["net_usd"] = s["bought_usd"] - s["sold_usd"]
     s["net_sh"] = s["bought_sh"] - s["sold_sh"]
-    s["pct_out"] = round(100.0 * s["shares"] / shares_out, 2) if shares_out and 0 < s["shares"] <= TOO_LARGE * shares_out else None
+    s["value_before"] = s["shares_before"] * p
+    s["pct_out"] = round(100.0 * s["shares"] / shares_out, 2) if shares_out and 0 < s["shares"] <= 1.2 * shares_out else None
+    # nearly nobody held it the quarter before: a new listing (an IPO, a spin-off handed to holders); nearly nobody
+    # holds it now: gone (acquired, delisted). Neither is a quarter of buying or selling.
+    s["life"] = None
+    if s["holders"] >= LIFE_MIN and s["holders_before"] <= max(2, LIFE_SHARE * s["holders"]):
+        s["life"] = "new listing"
+    elif s["holders_before"] >= LIFE_MIN and s["holders"] <= max(2, LIFE_SHARE * s["holders_before"]):
+        s["life"] = "gone"
     return s, holders, aside
 
 
-def tops(holders, price):
-    """(largest holders, largest buyers, largest sellers) as [(cik, now, before, delta)] - rows a page can print."""
+def tops(holders, price, life=None):
+    """(largest holders, largest buyers, largest sellers) as [(cik, now, before, delta)] - rows a page can print.
+    A new listing has no buyers and a security that is gone no sellers: its holders received it, or were paid out."""
     held = heapq.nlargest(TOP_HOLDERS, (h for h in holders if h[1] > 0), key=lambda h: h[1])
+    if life:
+        return held, [], []
     buys = heapq.nlargest(TOP_MOVERS, (h for h in holders if h[4] and h[3] > 0), key=lambda h: h[3])
     sells = heapq.nsmallest(TOP_MOVERS, (h for h in holders if h[4] and h[3] < 0), key=lambda h: h[3])
     return held, buys, sells
 
 
-def status(now, before, delta, comparable):
+def status(now, before, delta, comparable, life=None):
+    if life == "new listing" and now > 0 and before <= 0:
+        return "new listing"
+    if life == "gone" and now <= 0:
+        return "gone"
     if not comparable:
         return "first report" if now > 0 else "stopped filing"
     if before <= 0:

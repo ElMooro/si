@@ -99,10 +99,16 @@ def main():
         check((q["named_share_pct"] or 0) >= 98.0, "%.2f%% of the dollars held are named by ticker (%d securities named, %d not)" % (q["named_share_pct"] or 0, q["securities_named"], q["securities_unnamed"]))
         check(3e13 < tot["value_usd"] < 1.2e14 and tot["bought_usd"] > 0 and tot["sold_usd"] > 0, "held $%.2ftn; bought $%.2ftn, sold $%.2ftn, net $%.1fbn among managers in both quarters; as reported $%.2ftn" % (
             tot["value_usd"] / 1e12, tot["bought_usd"] / 1e12, tot["sold_usd"] / 1e12, tot["net_usd"] / 1e9, (q["value_as_reported_usd"] or 0) / 1e12))
-        say("managers filing in thousands %d; splits read %d; same security under a new CUSIP %d; positions set aside %d" % (q["filed_in_thousands"], q["splits_read"], q["same_security_new_cusip"], q["positions_set_aside"]))
-        say("splits: %s" % head["splits"][:25])
-        say("set aside: %s" % head["set_aside"][:8])
+        say("managers filing in thousands %d; splits read %d; same security under a new CUSIP %d; positions set aside %d (%d rows whose value and shares disagree); "
+            "managers whose book changed size %d; named through the OpenFIGI master %d; new listings %d, gone %d" % (q["filed_in_thousands"], q["splits_read"], q["same_security_new_cusip"],
+            q["positions_set_aside"], q["rows_value_and_shares_disagree"], q["managers_whose_book_changed_size"], q["named_by_openfigi_master"], q["new_listings"], q["gone"]))
+        check(0.6 < tot["bought_usd"] / max(tot["sold_usd"], 1) < 1.9, "what managers in both quarters bought and sold is of one size: $%.2ftn against $%.2ftn (new listings $%.2ftn and delistings $%.2ftn are counted apart)" % (
+            tot["bought_usd"] / 1e12, tot["sold_usd"] / 1e12, tot["new_listings_value_usd"] / 1e12, tot["gone_value_usd"] / 1e12))
+        say("splits: %s" % head["splits"][:40])
+        say("set aside: %s" % [(a["manager"][:24], a["security"], a["shares_filed"], a["why"][:28]) for a in head["set_aside"][:14]])
         say("same security, new CUSIP: %s" % head["same_security_new_cusip"][:12])
+        say("new listings: %s" % [(x["t"], x["h"], round((x["val"] or 0) / 1e9, 1)) for x in head["boards"]["new_listings"][:14]])
+        say("gone: %s" % [(x["t"], x["hb"], round((x["valb"] or 0) / 1e9, 1)) for x in head["boards"]["gone"][:14]])
         for b in ("bought", "sold", "new_positions", "closed_positions", "holders_up", "holders_down", "etfs_bought", "etfs_sold"):
             rows = head["boards"][b][:8]
             say("%s: %s" % (b, [(x["t"], round((x["net"] or 0) / 1e9, 2), x["h"], x["hb"], x["new"], x["closed"]) for x in rows]))
@@ -145,7 +151,9 @@ def main():
             say(line)
             time.sleep(0.25)
         if diffs_h:
-            check(statistics.median(diffs_h) < 0.06 and statistics.median(diffs_s) < 0.08, "against FMP on %d names: holders differ by a median of %.1f%%, shares by %.1f%%" % (len(diffs_h), 100 * statistics.median(diffs_h), 100 * statistics.median(diffs_s)))
+            # FMP counts every investor with a line (options included) and filings made after the SEC's window closed; shares are the like-for-like figure
+            check(statistics.median(diffs_s) < 0.02 and max(diffs_s) < 0.05 and statistics.median(diffs_h) < 0.10, "against FMP on %d names: shares differ by a median of %.1f%% (largest %.1f%%), holders by %.1f%%" % (
+                len(diffs_h), 100 * statistics.median(diffs_s), 100 * max(diffs_s), 100 * statistics.median(diffs_h)))
         d = json.loads(kept["data/institutions/t/AAPL.json"][0])
         say("AAPL largest holders: %s" % [(h[1][:24], round(h[2] / 1e6, 1), h[5], h[7]) for h in d["holders"][:8]])
         say("AAPL largest buyers: %s" % [(h[1][:24], round(h[4] / 1e6, 2), h[5], h[7]) for h in d["buyers"][:6]])

@@ -36,6 +36,7 @@ import inst_build as B
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SEC_MANIFEST = "data/warm/sec-datasets/manifest.json"
 HARVEST_PREFIX = "sec-datasets/harvest13f/"
+MASTER_KEY = "data/13f-security-master.json"      # the 13F book's OpenFIGI answers (CUSIP -> ticker)
 OUT = "data/institutions"
 HEAD_KEY = OUT + ".json"
 WARM = "data/warm/institutions/"
@@ -146,27 +147,39 @@ def fetch(window):
 
 
 def reference():
-    """(by_cusip, meta): FMP's profile file as {cusip: ticker} (a US listing wins) and {ticker: name, sector, ...}."""
+    """(by_cusip, meta, us, as_of): which ticker a CUSIP is - FMP's profile file first (a US listing wins), then the 13F
+    book's OpenFIGI master for what FMP does not carry - {ticker: name, sector, ...}, and the tickers that are US listings."""
     import fmp_bank
     rows = fmp_bank.snapshot("profile") or []
-    by_cusip, rank, meta = {}, {}, {}
+    by_cusip, rank, meta, us = {}, {}, {}, set()
     for p in rows:
         sym = str(p.get("symbol") or "").upper()
         if not sym:
             continue
         ex = str(p.get("exchange") or "").upper()
-        us = ex in US
+        is_us = ex in US
         price, cap = B.fnum(p.get("price")), B.fnum(p.get("marketCap"))
-        if us or sym not in meta:
+        if is_us or sym not in meta:
             meta[sym] = {"name": str(p.get("companyName") or "")[:70], "sector": p.get("sector") or None, "industry": p.get("industry") or None,
                          "etf": p.get("isEtf") in (True, "true", "True"), "fund": p.get("isFund") in (True, "true", "True"), "price": price or None,
-                         "cap": cap or None, "shares_out": (cap / price) if price > 0 and cap > 0 else None, "us": us}
+                         "cap": cap or None, "shares_out": (cap / price) if price > 0 and cap > 0 else None, "us": is_us}
+        if is_us:
+            us.add(sym)
         c = str(p.get("cusip") or "").upper()
         if len(c) == 9:
-            score = (2 if us else 0) + (1 if p.get("isActivelyTrading") in (True, "true", "True") else 0)
+            score = (2 if is_us else 0) + (1 if p.get("isActivelyTrading") in (True, "true", "True") else 0)
             if score > rank.get(c, -1):
                 by_cusip[c], rank[c] = sym, score
-    return by_cusip, meta, getattr(fmp_bank, "as_of", lambda: None)()
+    master = (get_json(MASTER_KEY) or {}).get("by_cusip") or {}
+    added = 0
+    for c, row in master.items():
+        c = str(c).upper()
+        t = str((row or {}).get("ticker") or "").upper()
+        if len(c) == 9 and t and (row or {}).get("status") == "resolved" and (c not in by_cusip or by_cusip[c] not in us):
+            by_cusip[c] = t
+            us.add(t)
+            added += 1
+    return by_cusip, meta, us, str(getattr(fmp_bank, "as_of", lambda: None)() or "")[:19], added
 
 
 # ------------------------------------------------------------------------------------------------------------- build
@@ -211,11 +224,12 @@ def build(windows, log, generated, stored):
     n_pos = B.positions(db, stands)
     n_px = B.reference_prices(db)
     unit = B.units(db)
-    by_cusip, meta, bank_as_of = reference()
-    ident, merged = B.identities(db, P, P0, by_cusip)
+    odd = B.set_odd_rows_aside(db, unit)
+    by_cusip, meta, us, bank_as_of, from_master = reference()
+    ident, merged = B.identities(db, P, P0, by_cusip, us)
     n_d = B.differences(db, P, P0, ident)
     db.execute("CREATE INDEX d_ident ON d(ident)")
-    comparable = set(stands[P]) & set(stands[P0])
+    comparable, changed = B.comparable_managers(db, P, P0)
     log.append("standing filings %d / %d, comparable managers %d, positions %d, priced securities %d, manager-security pairs %d (%.0f s)" % (
         len(stands[P]), len(stands[P0]), len(comparable), n_pos, n_px, n_d, time.time() - t0))
 
@@ -227,7 +241,7 @@ def build(windows, log, generated, stored):
             price[i] = p
     label = {}
     for cusip, issuer, cls in db.execute("SELECT cusip, MAX(issuer), MAX(cls) FROM pos GROUP BY cusip"):
-        label["#" + cusip] = (issuer, cls)
+        label["#" + cusip] = (B.no_ids(issuer), B.no_ids(cls))
     reported = dict(db.execute("SELECT period, SUM(val) FROM pos WHERE putcall = '' GROUP BY period"))
 
     periods_doc = {}
@@ -260,8 +274,10 @@ def build(windows, log, generated, stored):
         m = meta.get(tk) if tk else None
         p = price.get(ident_)
         s, holders, aside = B.security(ident_, rows, comparable, p, (m or {}).get("shares_out"))
+        life = s["life"]
         for a in aside:
-            aside_all.append({"manager": names.get(a[0], str(a[0])), "security": tk or label.get(ident_, ("", ""))[0], "shares_filed": r0(max(a[1], a[2]))})
+            aside_all.append({"manager": names.get(a[0], str(a[0])), "security": tk or label.get(ident_, ("", ""))[0], "shares_filed": r0(max(a[1], a[2])),
+                              "why": "more than three times the company's shares outstanding"})
         if s["split"]:
             splits.append({"t": tk or label.get(ident_, ("", ""))[0], "ratio": s["split"]})
         pp = p or 0.0
@@ -275,7 +291,8 @@ def build(windows, log, generated, stored):
                 g["n"] += 1
                 if g["tp"] is None or v > g["tp"][0]:
                     g["tp"] = (v, ident_)
-            if cmp_:
+            given = (life == "new listing" and b2 <= 0) or (life == "gone" and a <= 0)       # handed to holders, or paid out: not a trade
+            if cmp_ and not given:
                 dv = delta * pp
                 if delta > 0:
                     g["bought"] += dv
@@ -294,26 +311,28 @@ def build(windows, log, generated, stored):
                 elif delta < 0:
                     g["cut"] += 1
             if cik in paged:
-                book[cik].append((ident_, a, b2, delta, cmp_))
+                book[cik].append((ident_, a, b2, delta, cmp_, life))
         if s["holders"] <= 0 and s["holders_before"] <= 0:
             return
         row = {"t": tk, "n": (m or {}).get("name") or label.get(ident_, ("", ""))[0], "sec": (m or {}).get("sector"), "ind": (m or {}).get("industry"),
                "etf": bool((m or {}).get("etf")), "h": s["holders"], "hb": s["holders_before"], "new": s["new"], "closed": s["closed"], "add": s["added"],
                "cut": s["cut"], "flat": s["unchanged"], "first": s["first_report"], "sh": r0(s["shares"]), "shb": r0(s["shares_before"]), "net_sh": r0(s["net_sh"]),
                "net": r0(s["net_usd"]), "buy": r0(s["bought_usd"]), "sell": r0(s["sold_usd"]), "val": r0(s["value"]), "px": r2(p), "out": s["pct_out"],
-               "puts": r0(s["put_sh"]), "calls": r0(s["call_sh"]), "split": s["split"]}
+               "puts": r0(s["put_sh"]), "calls": r0(s["call_sh"]), "split": s["split"], "life": life, "valb": r0(s["value_before"])}
+        if life:                                                          # a listing or a delisting is not a quarter's buying or selling
+            row["net"] = row["buy"] = row["sell"] = row["net_sh"] = None
         if tk is None:
             row["cls"] = label.get(ident_, ("", ""))[1]
             unnamed.append(row)
             return
         stocks.append(row)
-        held, buys, sells = B.tops(holders, pp)
+        held, buys, sells = B.tops(holders, pp, life)
 
         def line(h):
             cik, a, b2, delta, cmp_ = h
-            return [cik, names.get(cik, ""), r0(a), r0(a * pp), r0(delta), (round(100.0 * delta / b2, 2) if b2 > 0 and cmp_ else None), r0(delta * pp), B.status(a, b2, delta, cmp_)]
+            return [cik, names.get(cik, ""), r0(a), r0(a * pp), r0(delta), (round(100.0 * delta / b2, 2) if b2 > 0 and cmp_ else None), r0(delta * pp), B.status(a, b2, delta, cmp_, life)]
         doc = {"schema": "institutions-ticker.v1", "ticker": tk, "name": row["n"], "sector": row["sec"], "industry": row["ind"], "etf": row["etf"],
-               "period": P, "prior": P0, "generated_at": generated,
+               "period": P, "prior": P0, "generated_at": generated, "life": life,
                "summary": {**{k: s[k] for k in ("holders", "holders_before", "new", "closed", "added", "cut", "unchanged", "first_report",
                "stopped_filing", "put_holders", "call_holders", "split", "pct_out", "set_aside")}, "shares": r0(s["shares"]), "shares_before": r0(s["shares_before"]),
                "net_sh": r0(s["net_sh"]), "bought_usd": r0(s["bought_usd"]), "sold_usd": r0(s["sold_usd"]), "net_usd": r0(s["net_usd"]), "value": r0(s["value"]),
@@ -323,7 +342,7 @@ def build(windows, log, generated, stored):
                "quarter_columns": ["quarter", "holders", "shares", "value_usd"],
                "quarters": [[q_] + stored[q_]["tickers"][tk] for q_ in quarter_list if tk in stored[q_]["tickers"]]}
         blobs["%s/t/%s.json" % (OUT, safe_ticker(tk))] = pack(doc)
-        if s["holders"] >= 20:
+        if s["holders"] >= 20 and not life:
             for kind in ("buyers", "sellers"):
                 for h in doc[kind][:3]:
                     if abs(h[6] or 0) >= MOVE_MIN_USD:
@@ -359,23 +378,26 @@ def build(windows, log, generated, stored):
         rows_ = book.get(cik) or []
 
         def mline(h):
-            ident_, a, b2, delta, cmp_ = h
+            ident_, a, b2, delta, cmp_, life = h
             pp = price.get(ident_) or 0.0
             tk = None if ident_.startswith("#") else ident_
             mm = meta.get(tk) or {}
             return [tk, mm.get("name") or label.get(ident_, ("", ""))[0], mm.get("industry"), r0(a), r0(a * pp), (round(100.0 * a * pp / m["value"], 2) if m["value"] else None),
-                    r0(delta), (round(100.0 * delta / b2, 2) if b2 > 0 and cmp_ else None), r0(delta * pp), B.status(a, b2, delta, cmp_)]
+                    r0(delta), (round(100.0 * delta / b2, 2) if b2 > 0 and cmp_ else None), r0(delta * pp), B.status(a, b2, delta, cmp_, life)]
+
+        def traded(h):
+            return h[4] and not ((h[5] == "new listing" and h[2] <= 0) or (h[5] == "gone" and h[1] <= 0))
         held = heapq.nlargest(100, (h for h in rows_ if h[1] > 0), key=lambda h: h[1] * (price.get(h[0]) or 0.0))
-        buys = heapq.nlargest(30, (h for h in rows_ if h[4] and h[3] > 0), key=lambda h: h[3] * (price.get(h[0]) or 0.0))
-        sells = heapq.nsmallest(30, (h for h in rows_ if h[4] and h[3] < 0), key=lambda h: h[3] * (price.get(h[0]) or 0.0))
+        buys = heapq.nlargest(30, (h for h in rows_ if traded(h) and h[3] > 0), key=lambda h: h[3] * (price.get(h[0]) or 0.0))
+        sells = heapq.nsmallest(30, (h for h in rows_ if traded(h) and h[3] < 0), key=lambda h: h[3] * (price.get(h[0]) or 0.0))
         sec = {}
-        for ident_, a, b2, delta, cmp_ in rows_:
+        for ident_, a, b2, delta, cmp_, life in rows_:
             mm = meta.get(ident_) or {}
             k = "ETFs and funds" if mm.get("etf") or mm.get("fund") else (mm.get("sector") or "Not classified")
             e = sec.setdefault(k, [0.0, 0.0])
             pp = price.get(ident_) or 0.0
             e[0] += a * pp
-            e[1] += (delta * pp) if cmp_ else 0.0
+            e[1] += (delta * pp) if traded((ident_, a, b2, delta, cmp_, life)) else 0.0
         blobs["%s/m/%d.json" % (OUT, cik)] = pack({"schema": "institutions-manager.v1", "period": P, "prior": P0, "generated_at": generated, **m,
                       "columns": ["ticker", "name", "industry", "shares", "value_usd", "pct_of_book", "change_sh", "change_pct", "change_usd", "status"],
                       "holdings": [mline(h) for h in held], "buys": [mline(h) for h in buys], "sells": [mline(h) for h in sells],
@@ -385,6 +407,10 @@ def build(windows, log, generated, stored):
 
     db.close()
     os.remove(db_path)
+    for period, cik, cusip, sh, val, pxm in odd[:400]:
+        i = ident.get(cusip, "#" + cusip)
+        aside_all.append({"manager": names.get(cik, str(cik)), "security": i if not i.startswith("#") else label.get(i, ("", ""))[0], "shares_filed": r0(sh), "quarter": period,
+                          "why": "its filed value and its share count disagree with the price every other filer reports"})
     named_val = sum(s["val"] or 0 for s in stocks)
     unnamed_val = sum(s["val"] or 0 for s in unnamed)
     return {"P": P, "P0": P0, "counts": counts, "loads": loads, "stocks": stocks, "unnamed": unnamed, "blobs": blobs, "moves": moves, "managers": managers, "manager_pages": n_mdocs,
@@ -394,7 +420,9 @@ def build(windows, log, generated, stored):
                         "managers_in_both": len(comparable), "amended": sum(1 for m in stands[P].values() if m["amended"]),
                         "filed_in_thousands": sum(1 for m in managers if m["thousands"]), "securities_named": len(stocks), "securities_unnamed": len(unnamed),
                         "value_named_usd": named_val, "value_unnamed_usd": unnamed_val, "named_share_pct": round(100.0 * named_val / (named_val + unnamed_val), 2) if named_val else None,
-                        "value_as_reported_usd": r0(reported.get(P)), "same_security_new_cusip": len(merged), "splits_read": len(splits), "positions_set_aside": len(aside_all)}}
+                        "value_as_reported_usd": r0(reported.get(P)), "same_security_new_cusip": len(merged), "splits_read": len(splits), "positions_set_aside": len(aside_all) - min(len(odd), 400) + len(odd),
+                        "rows_value_and_shares_disagree": len(odd), "managers_whose_book_changed_size": len(changed), "named_by_openfigi_master": from_master,
+                        "new_listings": sum(1 for x in stocks if x["life"] == "new listing"), "gone": sum(1 for x in stocks if x["life"] == "gone")}}
 
 
 def history_quarter(window, by_cusip):
@@ -462,22 +490,28 @@ def headline(res, history, generated):
     P, P0 = res["P"], res["P0"]
     real = [s for s in stocks if not s["etf"]]
     etfs = [s for s in stocks if s["etf"]]
-    liquid = lambda s: (s["h"] or 0) >= 20                              # noqa: E731 - a board is for names more than a handful hold
+    liquid = lambda s: (s["h"] or 0) >= 20 and not s["life"]            # noqa: E731 - a board is for names more than a handful hold, in both quarters
     moves = res["moves"]
     tot = {k: sum(s[k] or 0 for s in stocks) + sum(s[k] or 0 for s in res["unnamed"]) for k in ("val", "buy", "sell", "net")}
     doc = {"engine": "justhodl-institutions", "version": B.VERSION, "schema": B.SCHEMA, "generated_at": generated, "period": P, "prior": P0,
            "source": {"what": "SEC Form 13F holdings reports, every filer", "windows": [x["window"] for x in res["loads"]], "names": "FMP profile file (CUSIP to ticker)",
                       "names_as_of": res["bank_as_of"]},
            "note": "Counts and dollars are filed positions of managers that reported in both quarters; a dollar figure is shares x the median price the filers themselves report. "
-                   "13F covers US-listed securities held by managers above $100 million, long positions and listed options only, up to 45 days after quarter end.",
+                   "A security nearly nobody held the quarter before is a new listing (an IPO, a spin-off) and one nearly nobody holds now is gone (acquired, delisted): "
+                   "neither counts as buying or selling. 13F covers US-listed securities held by managers above $100 million, long positions and listed options only, "
+                   "up to 45 days after quarter end.",
            "totals": {"managers": res["quality"]["managers"], "managers_in_both": res["comparable"], "value_usd": tot["val"], "bought_usd": tot["buy"], "sold_usd": tot["sell"],
                       "net_usd": tot["net"], "securities": len(stocks) + len(res["unnamed"]), "stocks_value_usd": sum(s["val"] or 0 for s in real),
-                      "etfs_value_usd": sum(s["val"] or 0 for s in etfs), "etfs_net_usd": sum(s["net"] or 0 for s in etfs), "stocks_net_usd": sum(s["net"] or 0 for s in real)},
+                      "etfs_value_usd": sum(s["val"] or 0 for s in etfs), "etfs_net_usd": sum(s["net"] or 0 for s in etfs), "stocks_net_usd": sum(s["net"] or 0 for s in real),
+                      "new_listings_value_usd": sum(s["val"] or 0 for s in stocks if s["life"] == "new listing"),
+                      "gone_value_usd": sum(s["valb"] or 0 for s in stocks if s["life"] == "gone")},
            "quality": res["quality"], "filers_by_quarter": dict(sorted(res["counts"].items())[-6:]),
            "boards": {"bought": board(real, "net", keep=liquid), "sold": board(real, "net", reverse=False, keep=liquid),
                       "new_positions": board(real, "new", 60, keep=liquid), "closed_positions": board(real, "closed", 60, keep=liquid),
                       "holders_up": sorted((s for s in real if liquid(s)), key=lambda s: -(s["h"] - s["hb"]))[:60],
-                      "holders_down": sorted((s for s in real if (s["hb"] or 0) >= 20), key=lambda s: (s["h"] - s["hb"]))[:60],
+                      "holders_down": sorted((s for s in real if (s["hb"] or 0) >= 20 and not s["life"]), key=lambda s: (s["h"] - s["hb"]))[:60],
+                      "new_listings": board([s for s in stocks if s["life"] == "new listing"], "val", 60),
+                      "gone": board([s for s in stocks if s["life"] == "gone"], "valb", 60),
                       "most_held": board(real, "h", 60), "largest": board(real, "val", 60),
                       "etfs_bought": board(etfs, "net", 60, keep=liquid), "etfs_sold": board(etfs, "net", 60, reverse=False, keep=liquid), "etfs_most_held": board(etfs, "h", 40),
                       "puts": board(real, "puts", 40, keep=liquid), "calls": board(real, "calls", 40, keep=liquid)},
@@ -553,7 +587,7 @@ def run(event, context):
         writes.update(res["blobs"])
         for period, d in res["periods"].items():
             writes[WARM + "periods/%s.json.gz" % period] = (encode("x.gz", d), hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:14])
-        scols = ["t", "n", "sec", "ind", "etf", "h", "hb", "new", "closed", "add", "cut", "flat", "first", "sh", "shb", "net_sh", "net", "buy", "sell", "val", "px", "out", "puts", "calls", "split"]
+        scols = ["t", "n", "sec", "ind", "etf", "h", "hb", "new", "closed", "add", "cut", "flat", "first", "sh", "shb", "net_sh", "net", "buy", "sell", "val", "px", "out", "puts", "calls", "split", "life"]
         mcols = ["cik", "name", "value", "n", "bought", "sold", "net", "new", "closed", "added", "cut", "filed", "comparable", "amended", "thousands", "top_buy", "top_sell", "top_pos"]
         writes[OUT + "/stocks.json"] = pack({"schema": "institutions-stocks.v1", "generated_at": generated, "period": res["P"], "prior": res["P0"],
                                              **columnar(sorted(res["stocks"], key=lambda x: -(x["val"] or 0)), scols)})
