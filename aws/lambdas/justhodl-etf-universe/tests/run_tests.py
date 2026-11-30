@@ -95,8 +95,8 @@ def test_a_whole_funds_assets_are_not_the_etfs():
     old = {"2026-10-02": [0.0, 1.092e9, 44.95]}
     assert B.copy_same(row(85.3e9), old, 46.5e9) == (False, None) and B.copy_same(row(55e9), old, None) == (True, None)
     assert B.copy_same(row(85.3e9), old, None, known=True) == (True, None) and B.copy_same(row(49e9), old, None, known=False) == (False, None)
-    # a fund ETF Global never listed: FMP's own market value of it. Its shares there lag by weeks - a fund that doubled is still itself, one thirteen times over is not
-    assert B.copy_same(row(19.8e9), {}, 10.3e9) == (True, None) and B.copy_same(row(43.7e9), {}, 3.2e9) == (False, None)
+    # a fund ETF Global never listed: FMP's own market value of it, within half again (DUHP: 19.5bn on the page, 12.4bn there - not read; it stays the estimate it was)
+    assert B.copy_same(row(13.9e9), {}, 12.4e9) == (True, None) and B.copy_same(row(19.5e9), {}, 12.4e9) == (False, None) and B.copy_same(row(43.7e9), {}, 3.2e9) == (False, None)
     assert B.copy_same(row(5e9), {}, None) == (True, None) and B.copy_same(row(5e9), {}, 0) == (True, None)             # nothing to hold it against: it stands
     assert B.copy_same(row(5e9), {}, 5e9, known=False) == (False, None)
     assert B.copy_fits(1.49e9, 1e9, 1.5) and not B.copy_fits(1.51e9, 1e9, 1.5) and B.copy_fits(0.67e9, 1e9, 1.5) and not B.copy_fits(0.66e9, 1e9, 1.5)

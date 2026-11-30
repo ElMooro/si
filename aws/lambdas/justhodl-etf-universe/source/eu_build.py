@@ -125,7 +125,7 @@ NAV_STEP = 0.01              # FMP gives a fund's NAV to the cent
 SOUND_MIN = 8                # rows from which a copied series can be told sound or not
 SAME_NEAR = 0.20             # ETF Global's net assets of a fund and the copy's, days apart at most, are the same fund's within this
 APART_OLD = 1.5              # against ETF Global's figure of weeks or months ago
-APART_CAP = 2.5              # against FMP's market value of the fund (its shares there lag by weeks: a fund that doubled is still itself)
+APART_CAP = 1.5              # against FMP's market value of the fund, for a fund ETF Global never listed (measured 2026-11-30: DUHP 19.5bn on the page, 12.4bn there)
 NEAR_DAYS = 5
 
 
@@ -148,7 +148,9 @@ def copy_same(row, etfg, cap, known=None):
         more), or not. That is a verdict, and it is kept (`known`) for the day ETF Global is gone;
       * else the verdict kept, if there is one;
       * else ETF Global's older figure, within APART_OLD times either way;
-      * else (ETF Global never listed the fund) FMP's own market value of it, within APART_CAP times either way."""
+      * else (ETF Global never listed the fund) FMP's own market value of it, within APART_CAP times either way.
+        FMP's shares lag by weeks, so this turns away some funds that are themselves: they stay the estimate they
+        were. It is no yardstick for a fund ETF Global lists (it would have turned away 1,691 funds on 2026-11-30)."""
     day, aum = row[0], row[3]
     if etfg:
         d = day if day in etfg else max(etfg)
