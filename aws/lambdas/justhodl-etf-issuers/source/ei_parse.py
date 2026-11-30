@@ -31,13 +31,15 @@ ARK_FILES = {"ARKK": ("ARK_INNOVATION_ETF_ARKK_HOLDINGS.csv",), "ARKW": ("ARK_NE
              "PRNT": ("THE_3D_PRINTING_ETF_PRNT_HOLDINGS.csv",), "IZRL": ("ARK_ISRAEL_INNOVATIVE_TECHNOLOGY_ETF_IZRL_HOLDINGS.csv",)}
 TREASURY = re.compile(r"TREASURY|\bT-?BILLS?\b|\bUST\b|US TREAS|U\.S\. TREAS|^B \d\d/\d\d/\d\d|\bTNOTE\b|\bTBOND\b|\bTIPS\b|\bSTRIPS?\b|\bWI TREASURY", re.I)
 AGENCY = re.compile(r"\bFNMA\b|FANNIE|FREDDIE|\bFHLMC\b|\bGNMA\b|GINNIE|FEDERAL NATIONAL MORTGAGE|FEDERAL HOME LOAN|\bUMBS\b|\bFHLB\b|FARM CREDIT|TENNESSEE VALLEY", re.I)
-CASH = re.compile(r"^CASH\b|\bCASH\b.*(COLLATERAL|EQUIVALENT)|PAYABLE|RECEIVABLE|MONEY MARKET|MMKT|LIQUIDITY (FUND|RATE)|^US DOLLARS?$|^U\.?S\.? DOLLAR|GOVT? MONEY|TREASURY OBLIGATIONS FUND|GOVERNMENT OBLIGATIONS FUND"
+CASH = re.compile(r"^CASH\b|\bCASH\b.*(COLLATERAL|EQUIVALENT)|PAYABLE|RECEIVABLE|MONEY MARKET|MMKT|LIQUIDITY (FUND|RATE)|^US DOLLARS?$|^U\.?S\.? DOLLAR|GOVT? MONEY|TREASURY OBLIGATIONS FUND|GOVERNMENT OBLIGATIONS FUND|\bTRSY OBLIG|^OTHER/CASH$"
                   r"|^NET OTHER ASSETS|OTHER ASSETS (AND|LESS) LIABILITIES|^DERIVATIVES? COLLATERAL", re.I)
 # a bond named the way a desk writes it: its coupon, then the day it is repaid ("MTN 4 1/8 01/10/27", "4.9 03/12/27")
 BONDNAME = re.compile(r"\b\d{1,2}(?:\.\d+)?(?: \d/\d{1,2})?%? (?:due )?\d{1,2}/\d{1,2}/\d{2,4}\s*$|\b\d{1,2}(?:\.\d+)?% (?:due )?\d{1,2}/\d{1,2}/\d{2,4}\b", re.I)
 MONEY_FUND = re.compile(r"^[A-Z]{3}XX$")          # a money market fund's ticker: five letters, the last two XX
-ABROAD = re.compile(r"[A-Z0-9]{1,8} [A-Z][A-Z0-9]")     # a listing abroad as issuers write it: its code, then its market ("2454 TT", "688702 C1")
-OPTION = re.compile(r"\b\d{1,2}/\d{1,2}/\d{2,4}\s+\$?[\d.,]+\s*[CP]\b|\b(CALL|PUT)\b.*\d|\b[A-Z]{1,6}\s*\d{6}[CP]\d{6,8}\b", re.I)
+ABROAD = re.compile(r"[A-Z0-9][A-Z0-9/.\-]{0,9} [A-Z][A-Z0-9]")     # a listing abroad as issuers write it: its code, then its market ("2454 TT", "688702 C1")
+OPTION = re.compile(r"\b\d{1,2}/\d{1,2}/\d{2,4}\s+\$?[\d.,]+\s*[CP]\b|\b\d{1,2}/\d{1,2}/\d{2,4}\s+[CP]\s?\$?\d[\d.,]*\b|\b(CALL|PUT)\b.*\d|\b[A-Z]{1,6}\s*\d{6}[CP]\d{6,8}\b", re.I)
+# a currency held as such ("KOREAN WON", "EURO"): a line of one to three words that ends in a currency's name and has no ticker
+CURRENCY = re.compile(r"^(?:[A-Z.]+ ){0,2}(?:DOLLARS?|EUROS?|YEN|POUNDS?|STERLING|FRANCS?|WON|RIYAL|RUPEES?|PESOS?|REAL|REAIS|KRONA|KRONE|KRONER|RAND|YUAN|RENMINBI|BAHT|RINGGIT|SHEKELS?|ZLOTY|DIRHAMS?|LIRA|DINAR|RUPIAH|DONG|FORINT|KORUNA)$", re.I)
 
 
 class NotHandled(Exception):
@@ -103,9 +105,9 @@ def classify(row, hint=None):
     """(cls, sub) for a line: what the file says where it says it, else what the line's own words and figures say.
     hint: 'stock', 'bond', 'cash' - what the file or its section holds."""
     name = str(row.get("n") or "")
-    if hint == "cash" or CASH.search(name) or MONEY_FUND.match(str(row.get("t") or "")):
+    if hint == "cash" or CASH.search(name) or MONEY_FUND.match(str(row.get("t") or "")) or (not row.get("t") and not row.get("loc") and CURRENCY.match(name.strip())):
         return "Cash", None
-    if re.search(r"\bSWAP\b", name, re.I):
+    if re.search(r"\bSWAP\b|\bAUTOCALL\b", name, re.I):          # an autocall is a note written with a bank: counted with the swaps
         return "Swaps", None
     if re.search(r"\bFUTURES?\b|\bFUT\b", name, re.I):
         return "Futures", None

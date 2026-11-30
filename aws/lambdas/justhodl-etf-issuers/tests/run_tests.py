@@ -178,6 +178,11 @@ def test_a_stock_listed_abroad_a_bond_named_by_its_coupon_a_money_fund():
     got = [(r["cls"], r.get("sub"), r.get("t"), r.get("loc")) for r in rows]
     assert got == [("Equity", None, None, "TT"), ("Equity", None, None, "C1"), ("Fixed Income", "Other bonds", None, None), ("Fixed Income", "Other bonds", None, None),
                    ("Fixed Income", "Treasury", None, None), ("Cash", None, "GVMXX", None), ("Options", None, None, None), ("Other", None, None, None), ("Equity", None, "MSFT", None)], got
+    more = E.finish([{"n": "KOREAN WON", "w": 0.1, "mv": 1e4}, {"n": "EURO", "w": 0.1, "mv": 1e4}, {"n": "Other/Cash", "w": 0.2, "mv": 2e4}, {"n": "GOLDMAN FS TRSY OBLIG INST 468", "w": 1.0, "mv": 1e6},
+                     {"n": "ACYN Autocall Derivative Citi", "w": 0.1, "mv": -1e5}, {"n": "2BABA US 12/18/26 C90.01 FLX", "w": 0.3, "mv": 3e4}, {"n": "SMITH & NEPHEW PLC", "t": "SN/ LN", "w": 1.2, "mv": 1e6},
+                     {"n": "CHARTWELL RETIREMENT RESIDEN", "t": "CSH-U CN", "w": 1.1, "mv": 1e6}, {"n": "DOLLAR GENERAL CORP", "t": "DG", "w": 1.0, "mv": 1e6}, {"n": "OPENAI GROUP PBC SERIES C", "w": 2.0, "mv": 2e6}])
+    assert [r["cls"] for r in more] == ["Cash", "Cash", "Cash", "Cash", "Swaps", "Options", "Equity", "Equity", "Equity", "Other"], [r["cls"] for r in more]
+    assert [r.get("loc") for r in more][6:8] == ["LN", "CN"]
     # a stock whose name ends in a date-like figure stays a stock: it has a ticker
     assert E.finish([{"n": "ACME 5 01/02/30", "t": "ACME", "w": 1.0, "mv": 1.0}])[0]["cls"] == "Equity"
     # ARK leaves a renamed fund's old file up: the engine asks every name and keeps the newest
