@@ -41,8 +41,8 @@ SPLIT_MIN_HOLDERS = 8          # continuing holders that must show the same rati
 SPLIT_AGREE = 0.15             # ... and their share of all continuing holders
 SPLIT_BAND = 0.02              # an index fund's shares move with a split to the share
 SPLIT_FAMILIES = 3             # ... from this many fund families (one family's funds of funds cut alike is a trade, not a split)
-_UP = (1.25, 4 / 3, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50, 100)
-PLAIN = tuple(sorted(set(_UP) | {1.0 / x for x in _UP}))      # the ratios a split or a reverse split takes
+_UP = (1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50, 100)
+PLAIN = tuple(sorted(set(_UP) | {1.0 / x for x in _UP}))      # the ratios a split or a reverse split takes; a quarter more shares is index funds buying an offering
 LIFE_MIN_FUNDS = 20            # a stock no fund held the quarter before and this many hold now is a new listing (a spin-off, an offering), not buying
 LIFE_SHARE = 0.02
 MONTHS = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
@@ -149,16 +149,24 @@ def kind_of(mix, net=None):
 def split_of(pairs):
     """The split ratio (shares now / shares before) between two reports, read from continuing holders - else None.
 
-    pairs = [(shares now, shares before, fund family)]. Funds report for different month-ends, so only some stand
-    either side of a split: it is read when at least eight holders, fifteen in a hundred of them, from three families,
-    show one plain ratio to within 2%."""
-    xs = [(a / b, fam) for a, b, fam in pairs if a > 0 and b > 0]
+    pairs = [(shares now, shares before, fund family, value now, value before)]. Funds report for different month-ends,
+    so only some stand either side of a split: it is read when at least eight holders, fifteen in a hundred of them,
+    from three families, show one plain ratio to within 2% - and the price a share is worth moved the other way by
+    about as much. Index funds all buying a fifth more of a company that sold new shares show one ratio too; its price
+    does not fall by a fifth for it, and that is buying."""
+    xs = [(a / b, fam, (vb / b) / (va / a) if va and vb and va > 0 and vb > 0 else None) for a, b, fam, va, vb in pairs if a > 0 and b > 0]
     if len(xs) < SPLIT_MIN_HOLDERS:
         return None
     best = None
     for ratio in PLAIN:
-        hit = [fam for x, fam in xs if abs(x / ratio - 1.0) <= SPLIT_BAND]
-        if len(hit) >= max(SPLIT_MIN_HOLDERS, SPLIT_AGREE * len(xs)) and len(set(hit)) >= SPLIT_FAMILIES and (best is None or len(hit) > best[1]):
+        hit = [(fam, pr) for x, fam, pr in xs if abs(x / ratio - 1.0) <= SPLIT_BAND]
+        if len(hit) < max(SPLIT_MIN_HOLDERS, SPLIT_AGREE * len(xs)) or len({fam for fam, _pr in hit}) < SPLIT_FAMILIES:
+            continue
+        prices = sorted(pr for _fam, pr in hit if pr)
+        band = 1.35 if 0.5 < ratio < 2 else 1.8
+        if not prices or not ratio / band <= prices[len(prices) // 2] <= ratio * band:
+            continue
+        if best is None or len(hit) > best[1]:
             best = (ratio, len(hit))
     return best[0] if best else None
 
@@ -465,7 +473,7 @@ def security(ticker, rows, funds, shares_out=None):
     """One stock from its {sid: [shares now, value now, pct of fund, shares before, value before]} rows.
     -> (summary row, largest holders, largest buyers, largest sellers). Buying and selling count funds that report in both."""
     both = {sid for sid in rows if funds.get(sid, {}).get("both")}
-    split = split_of([(rows[sid][0], rows[sid][3], funds[sid]["registrant"]) for sid in both])
+    split = split_of([(rows[sid][0], rows[sid][3], funds[sid]["registrant"], rows[sid][1], rows[sid][4]) for sid in both])
     sh = sum(r[0] for r in rows.values())
     val = sum(r[1] for r in rows.values())
     sh_b = sum(r[3] for r in rows.values())

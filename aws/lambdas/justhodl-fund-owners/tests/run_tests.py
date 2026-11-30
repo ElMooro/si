@@ -143,12 +143,16 @@ def test_a_split_is_read_from_the_holders():
                 r[3], r[4] = sh, val
         row, _top, buyers, sellers = B.security("SPLT", rows, funds)
         assert row["split"] == 4.0 and row["buy"] == 0 and row["sell"] == 0 and row["add"] == 0 and not buyers and not sellers, row
-        three = lambda a, b, n: [(a, b, FAMILIES[i % 3]) for i in range(n)]                    # noqa: E731
+        # (shares now, shares before, family, value now, value before): a split leaves a holding worth what it was
+        three = lambda a, b, n, va=40000.0, vb=38000.0: [(a, b, FAMILIES[i % 3], va, vb) for i in range(n)]      # noqa: E731
         assert B.split_of(three(100, 100, 20)) is None and B.split_of(three(1, 10, 12)) == 0.1
-        assert B.split_of([(1, 10, "One family")] * 12) is None                                 # one family's funds cut alike: a trade, not a split
+        assert B.split_of([(1, 10, "One family", 40000.0, 38000.0)] * 12) is None               # one family's funds cut alike: a trade, not a split
         some = three(400, 100, 9) + three(100, 100, 30)                                        # funds report for different month-ends: nine stand either side of it
         assert B.split_of(some) == 4.0 and B.restated(400, 100, 4.0) == 400 and B.restated(100, 100, 4.0) == 100 and B.restated(300, 100, 4.0) == 400
         assert B.split_of(three(400, 100, 5) + three(100, 100, 30)) is None and B.split_of(three(430, 100, 12)) is None
+        assert B.split_of(three(150, 100, 20, va=15000.0, vb=10000.0)) is None                  # every index fund half as many shares again at the same price: an offering bought, not a split
+        assert B.split_of(three(150, 100, 20, va=10500.0, vb=10000.0)) == 1.5                   # three for two: the share is worth two thirds of what it was
+        assert B.split_of(three(125, 100, 20, va=10000.0, vb=10000.0)) is None                  # a quarter more shares is never read as a split
         db.close()
 
 
