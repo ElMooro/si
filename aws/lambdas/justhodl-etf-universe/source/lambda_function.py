@@ -264,7 +264,7 @@ def build(event, log, generated):
         aum = rd.get("aum")
         row = {"t": t, **tg, "aum": r0(aum), "nav": rd.get("nav"), "shares": r0(rd.get("shares")), "as_of": rd.get("as_of"), "src": rd.get("source"), "current": bool(rd.get("current")),
                "w1": r0(rd.get("w1")), "w5": r0(rd.get("w5")), "w20": r0(rd.get("w20")), "w60": r0(rd.get("w60")), "run": rd.get("run") or 0, "days": rd.get("days"),
-               "p5": B.share_of(rd.get("w5"), aum), "p20": B.share_of(rd.get("w20"), aum)}
+               "p5": B.share_of(rd.get("w5"), aum), "p20": B.share_of(rd.get("w20"), aum), "note": B.brief(notes.get(t), market_day)}
         funds.append(row)
         by_source[row["src"]] += 1
     log.append("funds read: %d (%s); newest day %s" % (len(funds), dict(by_source), market_day))
@@ -376,7 +376,7 @@ def run(event, context):
         return {"ok": False, "reason": res["error"], "notes": log}
     writes = dict(res["blobs"])
     fcols = ["t", "name", "issuer", "cls", "cat", "focus", "region", "lev", "active", "aum", "nav", "shares", "as_of", "src", "current", "w1", "w5", "w20", "w60", "p5", "p20", "run", "days",
-             "n_hold", "inception", "fee"]
+             "n_hold", "inception", "fee", "note"]
     scols = ["t", "n", "sec", "ind", "etf", "funds", "sh", "val", "out", "lt1", "lt5", "lt20", "lt5_bp", "cap"]
     writes[OUT + "/funds.json"] = pack({"schema": "etf-universe-funds.v1", "generated_at": generated, "as_of": res["market_day"],
                                         **columnar(sorted(res["funds"], key=lambda f: -(f["aum"] or 0)), fcols)})

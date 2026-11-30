@@ -12,6 +12,7 @@ never from both joined; a fund neither covers is estimated from the third and sa
 days. Nothing is netted between funds that hold each other, and a leveraged fund's flow is its own dollars, not the
 exposure it carries.
 """
+from collections import Counter
 from datetime import date
 import heapq
 import math
@@ -185,6 +186,17 @@ def _short(v):
     return ("%.1f billion" % (v / 1e9)) if v >= 1e9 else (("%.1f million" % (v / 1e6)) if v >= 1e6 else "%d" % round(v))
 
 
+def brief(notes, market_day, days=30):
+    """A fund's recent notes in a few words for a table: 'Nov 20 created and redeemed again; Nov 23 a day set aside'."""
+    out = []
+    for d, text in (notes or [])[-3:]:
+        if days_between(d, market_day) > days:
+            continue
+        what = "created and redeemed again" if "heartbeat" in text else ("a day set aside" if "set aside" in text else ("split taken out" if "split" in text else text[:40]))
+        out.append("%s %d %s" % (("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")[int(d[5:7]) - 1], int(d[8:10]), what))
+    return "; ".join(out) or None
+
+
 def choose(etfg, issuer, market_day):
     """(series with its source on every day, source): one source a fund, never two laid together - issuers do not date
     their shares alike (some post a day's creations that day, some the day after), so two sources joined at a seam
@@ -266,11 +278,13 @@ def grouped(funds, key):
             k = None if f.get("active") is None else ("Active" if f["active"] else "Passive")
         if not k:
             k = "Not classified"
-        g = out.setdefault(k, {"name": k, "n": 0, "aum": 0.0, "w1": 0.0, "w5": 0.0, "w20": 0.0, "w60": 0.0, "in5": 0, "out5": 0, "names": []})
+        g = out.setdefault(k, {"name": k, "n": 0, "aum": 0.0, "w1": 0.0, "w5": 0.0, "w20": 0.0, "w60": 0.0, "in5": 0, "out5": 0, "names": [], "read": Counter()})
         g["n"] += 1
         g["aum"] += f.get("aum") or 0.0
         for w in ("w1", "w5", "w20", "w60"):
-            g[w] += f.get(w) or 0.0
+            if f.get(w) is not None:
+                g[w] += f[w]
+                g["read"][w] += 1
         if (f.get("w5") or 0) > 0:
             g["in5"] += 1
         elif (f.get("w5") or 0) < 0:
@@ -281,9 +295,11 @@ def grouped(funds, key):
         names = sorted(g.pop("names"))
         g["top_out"] = [t for v, t in names[:4] if v < 0]
         g["top_in"] = [t for v, t in reversed(names[-4:]) if v > 0]
-        g["pct5"], g["pct20"] = share_of(g["w5"], g["aum"]), share_of(g["w20"], g["aum"])
-        for k in ("aum", "w1", "w5", "w20", "w60"):
-            g[k] = round(g[k])
+        read = g.pop("read")
+        g["pct5"], g["pct20"] = (share_of(g["w5"], g["aum"]) if read["w5"] else None), (share_of(g["w20"], g["aum"]) if read["w20"] else None)
+        g["aum"] = round(g["aum"])
+        for k in ("w1", "w5", "w20", "w60"):
+            g[k] = round(g[k]) if read[k] else None              # a window no fund of the group has a reading for is not a zero
         rows.append(g)
     return sorted(rows, key=lambda g: -g["aum"])
 

@@ -76,6 +76,9 @@ def test_shares_created_and_redeemed_within_days_count_only_for_what_stayed():
     assert out["2026-11-10"][0] == 150060148.0 and out["2026-11-19"][1] == 271000000.0, "the day before is untouched and the shares are as reported"
     assert len(notes) == 1 and notes[0][0] == "2026-11-24" and "191.7 million shares created from 2026-11-11 and redeemed again by 2026-11-24 (a heartbeat trade)" in notes[0][1], notes
     assert B.read({d: v + ["etfg"] for d, v in out.items()}, "2026-11-25")["w5"] == out["2026-11-24"][0] - 60677148.0
+    assert B.brief(notes + [["2026-11-25", "a flow of 66% of the fund's assets in one day: set aside"], ["2026-11-04", "share split 3 for 1 taken out"]], "2026-11-27") == \
+        "Nov 24 created and redeemed again; Nov 25 a day set aside; Nov 4 split taken out"
+    assert B.brief([["2026-09-01", "share split 3 for 1 taken out"]], "2026-11-27") is None and B.brief(None, "2026-11-27") is None, "an old note is the fund page's, not the table's"
     grow = {"2026-11-0%d" % i: [0.0, 1e7 * (1 + 0.3 * i), 50.0] for i in range(1, 8)}                    # shares that rise and stay are money that came
     assert B.round_trips(grow, [])[0] == grow and B.round_trips(grow, [])[1] == []
     tiny = {"2026-11-01": [0.0, 1e5, 20.0], "2026-11-02": [2e6, 2e5, 20.0], "2026-11-03": [-2e6, 1e5, 20.0]}  # a $2 million fund: left alone
@@ -123,7 +126,8 @@ def test_groups_and_boards_use_current_funds_only():
     g = {x["name"]: x for x in B.grouped(funds, "cls")}
     assert g["Equity"]["n"] == 2 and g["Equity"]["aum"] == 1500 and g["Equity"]["w5"] == 50 and g["Equity"]["in5"] == 1 and g["Equity"]["out5"] == 1
     assert g["Equity"]["top_in"] == ["A"] and g["Equity"]["top_out"] == ["B"] and g["Equity"]["pct5"] == round(100.0 * 50 / 1500, 3)
-    assert g["Not classified"]["n"] == 1 and g["Not classified"]["w5"] == 0
+    assert g["Not classified"]["n"] == 1 and g["Not classified"]["w5"] is None and g["Not classified"]["pct5"] is None, "a window no fund of the group has a reading for is not a zero"
+    assert g["Equity"]["w60"] is None and g["Equity"]["w1"] is None
     assert [f["t"] for f in B.board(funds, "w5")] == ["A", "C"] or [f["t"] for f in B.board(funds, "w5")] == ["A", "C", "B"]
     assert [f["t"] for f in B.board(funds, "w5", reverse=False)][0] == "B" and "OLD" not in [f["t"] for f in B.board(funds, "w5")]
     lev = {x["name"]: x["n"] for x in B.grouped(funds + [fund("L", "Equity", 1.0, 1.0, lev=True)], "lev")}

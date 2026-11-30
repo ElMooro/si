@@ -137,7 +137,7 @@ def main():
         r.heading("3. The classes add up")
         tot = head["totals"]
         for k in ("aum", "w1", "w5", "w20"):
-            s = sum(g[k] for g in head["by"]["asset_class"])
+            s = sum(g[k] or 0 for g in head["by"]["asset_class"])
             check(abs(s - tot[k]) <= max(100.0, 1e-9 * abs(tot[k])) + len(head["by"]["asset_class"]), "%s by asset class sums to the whole: %.0f against %.0f" % (k, s, tot[k]))
         check(sum(g["n"] for g in head["by"]["asset_class"]) == tot["current"], "each current fund is in one asset class: %d of %d" % (sum(g["n"] for g in head["by"]["asset_class"]), tot["current"]))
         say("current %d of %d funds; not current by source: %s" % (tot["current"], tot["funds"], dict(Counter(f["src"] for f in funds if not f["current"]))))
