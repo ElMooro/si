@@ -43,7 +43,9 @@ ENGINES = [
      # ops 7089: one corrected run (mutual fund share classes left out), disclosed to Khalid
      # ops 7090: one more (tickers that no longer trade left out, gold once), disclosed with it
      # ops 7091: and one (a fund's line counts for a US stock only when it is that stock), disclosed with them
-     "also_by_hand": [datetime(2026, 11, 30, 13, 26, 8, tzinfo=UTC), datetime(2026, 11, 30, 13, 59, 25, tzinfo=UTC), datetime(2026, 11, 30, 15, 1, 16, tzinfo=UTC)]},
+     # ops 7107: one run of 1.1.0 (both holdings banks, every asset class), disclosed with the second build
+     "also_by_hand": [datetime(2026, 11, 30, 13, 26, 8, tzinfo=UTC), datetime(2026, 11, 30, 13, 59, 25, tzinfo=UTC), datetime(2026, 11, 30, 15, 1, 16, tzinfo=UTC),
+                      datetime(2026, 11, 30, 18, 35, 56, tzinfo=UTC)]},
     {"fn": "justhodl-institutions", "sched": "justhodl-institutions-daily", "cron": "cron(22 23 * * ? *)", "at": (23, 22), "hand": datetime(2026, 11, 30, 4, 28, 30, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 23, 22, tzinfo=UTC), "modules": ("lambda_function.py", "inst_build.py"), "max_s": 700, "max_mb": 5200},
 ]

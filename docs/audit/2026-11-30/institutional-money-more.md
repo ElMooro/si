@@ -71,7 +71,19 @@ MU $9.9bn, META $6.5bn.
 
 **More issuers (ops 7100 probe, 7103 dry runs).** All ten read. 63,577 lines in 251 funds in the dry run: 48,157
 other bonds, 10,573 stocks, 1,906 Treasuries, 1,102 agency and mortgage, 977 options, 662 cash, 95 funds, 41 swaps,
-13 futures, 51 not named (private companies held by ARK and KraneShares).
+13 futures, 51 not named (private companies held by ARK and KraneShares). First light (ops 7106): 1,273 funds' holdings
+kept from the ten issuers (First Trust 331, State Street 185, Innovator 179, ProShares 160, Global X 116, Vanguard
+114, VanEck 92, YieldMax 62, KraneShares 26, ARK 8) in 303 s. Not read: GLD and GLDM (the ledger's ticker carried a
+trademark sign; fixed after first light), MMK, BITS, COMD, OUNZ (not holdings of securities), VXUS (Vanguard's service
+answers an error for it) and BNDW (a fund of funds).
+
+**The universe with both banks (ops 7077, 7107).** 1,654 funds now carry their issuer's own holdings (381 from the
+first bank, 1,273 from the second); 4,193 are still read from FMP's file and 115 have none. 72 Vanguard files are
+scaled to the ETF's own share class (VOO 0.61 of the whole fund, VTI 0.37, BND 0.42). What US-listed ETFs hold, line
+by line: US stocks $10.10tn, foreign stocks $2.74tn, corporate and other bonds $1.08tn, Treasuries $0.93tn, agency
+and mortgage $0.27tn, municipal bonds $0.23tn, cash $0.21tn, derivatives $0.17tn, other funds $0.14tn, not told
+$0.67tn (4.1%). Five days of flows by what the lines are: US stocks +$47.6bn, Treasuries +$7.7bn, foreign stocks
++$6.1bn, municipal bonds +$1.3bn, corporate and other bonds -$0.8bn.
 
 ## What the dry runs found, and what was done
 
@@ -102,7 +114,7 @@ other bonds, 10,573 stocks, 1,906 Treasuries, 1,102 agency and mortgage, 977 opt
 | `justhodl-ownership-feed` | 17:53:38 | 42 s | 7105 |
 | `justhodl-etf-issuers` | 18:17:23 | 303 s | 7106 |
 | `justhodl-fund-owners` | 18:11:15 | 151 s | 7104 |
-| `justhodl-etf-universe` 1.1.0 | FILL | FILL | 7107 |
+| `justhodl-etf-universe` 1.1.0 | 18:35:56 | 171 s | 7107 |
 
 `justhodl-institutions` was not run by hand: ops 7094 rejoined the older quarters in the warehouse from the runner,
 and the engine's own run at 23:22 UTC rebuilds every ticker's file. The first fills of the dark-pool weeks (ops 7101)
