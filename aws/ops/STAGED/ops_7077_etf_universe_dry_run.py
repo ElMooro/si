@@ -126,6 +126,15 @@ def main():
         say("look-through bought: %s" % [(x["t"], round((x["lt5"] or 0) / 1e6), x["funds"], x["out"]) for x in head["lookthrough"]["bought"][:10]])
         say("look-through sold: %s" % [(x["t"], round((x["lt5"] or 0) / 1e6), x["funds"], x["out"]) for x in head["lookthrough"]["sold"][:10]])
         say("most owned by funds: %s" % [(x["t"], x["out"], x["funds"]) for x in head["lookthrough"]["most_owned"][:10]])
+        for x in head["lookthrough"]["most_owned"][:7]:                  # a stock nine tenths owned by funds: which holders make it so
+            k = "data/etf-universe/s/%s.json" % x["t"]
+            if k in kept:
+                sd = json.loads(kept[k][0])
+                top = sorted(sd.get("funds") or [], key=lambda row: -(row[3] or 0))[:6]
+                pct = sd.get("pct_of_shares_out") or 0
+                say("  %s (%s): %s funds hold %s%% of its shares, worth $%.2fbn; shares held %s of about %s; largest holders (fund, shares, weight %%, worth $m): %s" % (
+                    x["t"], str(sd.get("name"))[:30], sd.get("n_funds"), pct, (sd.get("etf_value_usd") or 0) / 1e9, sd.get("etf_shares"), round((sd.get("etf_shares") or 0) / pct * 100) if pct else None,
+                    [(row[0], round(row[3] or 0), row[4], round((row[5] or 0) / 1e6, 1)) for row in top]), 1500)
 
         r.heading("2. Window sums against ETF Global's rows, summed here")
         eg = {}

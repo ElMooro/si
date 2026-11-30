@@ -371,6 +371,7 @@ def headline(res, generated):
                     "The day shown is the newest day a tenth of the funds have reached; each fund's row carries its own day. "
                     "A mutual fund's share class (a five-letter ticker ending in X) that ETF Global does not list is left out. "
                     "A ticker that only FMP's file knows and that FMP says no longer trades (a matured note, a closed fund, an old ticker) is left out. "
+                    "Where an estimated fund's whole holdings are worth less than a third of FMP's market value for it, the holdings are its assets. "
                     "Look-through is each unleveraged fund's flow times its weight in the stock: what the fund must buy or sell to stay in proportion.",
             "totals": {"funds": len(funds), "current": len(cur), **tot, "in5": sum(1 for f in cur if (f["w5"] or 0) > 0), "out5": sum(1 for f in cur if (f["w5"] or 0) < 0)},
             "sources": {"funds": res["by_source"], "aum_usd": {k: r0(v) for k, v in aum_by.items()}, "holdings": res["holdings_by_source"],
