@@ -386,7 +386,8 @@ def headline(res, generated):
     funds, stocks = res["funds"], res["stocks"]
     cur = [f for f in funds if f["current"]]
     big = lambda f: (f["aum"] or 0) >= MIN_AUM                           # noqa: E731
-    plain = [s for s in stocks if not s["etf"] and (s["funds"] or 0) >= 5]
+    # the look-through boards are of stocks: a money fund that funds sweep their cash into carries a share class's ticker
+    plain = [s for s in stocks if not s["etf"] and (s["funds"] or 0) >= 5 and not B.share_class(s["t"])]
     aum_by = Counter()
     for f in cur:
         aum_by[f["src"]] += f["aum"] or 0

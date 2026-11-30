@@ -243,6 +243,7 @@ HOLDING_FIELDS = (("t", ("Ticker",)), ("n", ("Name",)), ("sector", ("Sector",)),
                   ("w", ("Market Weight", "Weight (%)", "Notional Weight")), ("q", ("Quantity", "Shares", "Par Value", "Nominal")), ("px", ("Price",)),
                   ("loc", ("Location", "Location of Risk")), ("exch", ("Exchange",)), ("ccy", ("Currency", "Market Currency")), ("mat", ("Maturity",)), ("cpn", ("Coupon (%)",)))
 NUMERIC = {"mv", "w", "q", "px", "cpn"}
+HOLDING_FIELDS_SET = 2          # 2: the exchange a line trades on is kept. When the set grows, every workbook is due again, the largest first
 
 
 def ishares_workbook(raw):

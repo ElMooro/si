@@ -184,6 +184,9 @@ def run(event, context):
     state = get_json(STATE) or {}
     seen = state.setdefault("workbooks", {})
     missed = state.setdefault("workbook_misses", {})        # a fund whose workbook was asked for and not read: it waits its turn like the others
+    if state.get("holding_fields_set") != E.HOLDING_FIELDS_SET:
+        seen.clear()                                        # the holdings on file were kept with fewer fields: every fund is due again, the largest first
+        state["holding_fields_set"] = E.HOLDING_FIELDS_SET
     uni, fmp_day = universe()
     by_issuer = {}
     for t, u in uni.items():
@@ -376,7 +379,7 @@ def run(event, context):
 
     manifest = {"engine": "justhodl-etf-bank", "version": E.VERSION, "schema": E.SCHEMA, "generated_at": now_iso(), "universe": {"us_listed_funds": len(uni), "as_of": fmp_day,
                 "by_issuer": dict(Counter(u["issuer"] or "other" for u in uni.values()).most_common(30))},
-                "sources": report, "holdings_kept_now": dict(held), "workbooks_seen": len(set(seen) - set(missed)), "workbooks_not_read": len(missed), "run_seconds": round(time.time() - t0, 1), "dry_run": dry,
+                "sources": report, "holdings_kept_now": dict(held), "workbooks_seen": len(set(seen) - set(missed)), "workbooks_not_read": len(missed), "holding_fields_set": E.HOLDING_FIELDS_SET, "run_seconds": round(time.time() - t0, 1), "dry_run": dry,
                 "note": "A row is a fund's NAV, shares outstanding and net assets on a day as its issuer published them; fmp rows are FMP's figure and lag the issuer by days. "
                         "Only what an issuer's catalogue itself calls an ETF is kept: iShares' also lists BlackRock's mutual funds, one entry a share class. "
                         "A ticker is kept as an exchange writes it, without the sign a catalogue may print after it."}

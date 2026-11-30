@@ -159,6 +159,11 @@ def test_the_ledger_keeps_exact_days_and_counts_restatements():
     assert E.clean_rows([{"t": "A", "cusip": "x", "ISIN": "y", "q": 1}]) == [{"t": "A", "q": 1}]
 
 
+def test_the_exchange_is_among_the_fields_kept_and_the_set_is_numbered():
+    assert ("exch", ("Exchange",)) in E.HOLDING_FIELDS and E.HOLDING_FIELDS_SET >= 2          # a bank that keeps more of a line asks every workbook again
+    assert E.clean_rows([{"t": "AIR", "n": "AIRBUS GROUP", "exch": "Nyse Euronext - Euronext Paris", "loc": "France"}])[0]["exch"] == "Nyse Euronext - Euronext Paris"
+
+
 def test_a_workbook_asked_for_and_not_read_waits_its_lap():
     assets = {"IVV": 8.5e11, "IEFA": 1.5e11, "IBIT": 4.4e10, "SMALL": 1e8, "NEW": None}
     assert E.workbook_order(assets, {}) == ["IVV", "IEFA", "IBIT", "SMALL", "NEW"]                       # never asked: the largest first

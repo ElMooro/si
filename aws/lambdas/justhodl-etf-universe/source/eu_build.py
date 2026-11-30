@@ -357,7 +357,7 @@ class Holders:
             heapq.heapreplace(self.top, item)
 
 
-US_EXCHANGES = frozenset(("nyse", "nasdaq", "nyse arca", "nyse american", "nyse mkt llc", "cboe bzx", "bats", "iex", "new york stock exchange inc."))
+US_EXCHANGES = frozenset(("nyse", "nasdaq", "nyse arca", "nyse american", "nyse mkt llc", "cboe bzx", "bats", "iex", "txe", "new york stock exchange inc."))
 
 
 def par_line(row, us_price):
