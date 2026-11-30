@@ -299,6 +299,7 @@ def build(event, log, generated):
     n_hold = Counter()
     from_holdings = 0
     namesakes, odd = Counter(), []
+    fmp_off, fmp_mv, fmp_eg = Counter(), Counter(), []
 
     def h_src_of(d):
         return d.get("source") or "issuer"
@@ -318,10 +319,16 @@ def build(event, log, generated):
             rows = [{"t": a, "n": n, "w": w, "q": q, "mv": mv} for a, n, w, q, mv in hold[t][0]]
             for r in rows:                                              # FMP's file says nothing of a line but its worth: a bond's par beside the issuer's ticker is told by that
                 a = r["t"]
-                if a and a in meta and not B.us_line(r, meta[a].get("price")):
-                    r["us"] = False
-                    namesakes["FMP holdings file"] += 1
-                    odd.append((r.get("mv") or 0.0, t, a, str(r.get("n"))[:40], "worth %.4g a share against %s" % ((r["mv"] / r["q"]) if r.get("q") else 0, meta[a].get("price")), None))
+                if a and a in meta and r.get("q") and r.get("mv") and meta[a].get("price"):
+                    ratio = (r["mv"] / r["q"]) / meta[a]["price"] if r["q"] > 0 and r["mv"] > 0 else None
+                    if ratio is not None and not 0.5 <= ratio <= 2.0:
+                        band = "under 0.02" if ratio < 0.02 else "0.02 to 0.2" if ratio < 0.2 else "0.2 to 0.5" if ratio < 0.5 else "2 to 5" if ratio < 5 else "5 to 50" if ratio < 50 else "over 50"
+                        fmp_off[band] += 1
+                        fmp_mv[band] += r["mv"]
+                        fmp_eg.append((r["mv"], band, t, a, str(r.get("n"))[:30], round(ratio, 4)))
+                    if B.par_line(r, meta[a]["price"]):
+                        r["us"] = False
+                        namesakes["FMP holdings file"] += 1
             h_asof, h_src, chg = hold[t][1], "FMP holdings file", None
         else:
             rows, h_asof, h_src, chg = [], None, None, None
@@ -365,6 +372,9 @@ def build(event, log, generated):
             "funds": [[fd, flow_of[fd]["name"], flow_of[fd]["issuer"], r0(sh), w, r0(mv), flow_of[fd]["w5"], flow_of[fd]["aum"]] for mv, fd, sh, w in top]})
     log.append("holdings: %s; %d securities held by at least one fund" % (dict(n_hold), len(stock_rows)))
     log.append("lines that carry a US ticker and are not that security: %s; the largest %s" % (dict(namesakes), [(f_, a_, n_, c_, e_) for _mv, f_, a_, n_, c_, e_ in heapq.nlargest(40, odd)]))
+    log.append("lines of FMP's file worth a unit far from the stock's price (only those under a fifth are set aside): %s; dollars %s; the largest of each %s" % (
+        dict(fmp_off), {k: round(v / 1e9, 2) for k, v in fmp_mv.items()},
+        {b: [(f_, a_, n_, x_) for _mv, _b, f_, a_, n_, x_ in heapq.nlargest(7, [e for e in fmp_eg if e[1] == b])] for b in fmp_off}))
     return {"funds": funds, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold), "from_holdings": from_holdings, "namesakes": dict(namesakes),
             "both_sources": n_both, "splits": sum(1 for v in notes.values() for n in v if "split" in n[1]), "set_aside": sum(1 for v in notes.values() for n in v if "set aside" in n[1]),
             "round_trips": sum(1 for v in notes.values() for n in v if "heartbeat" in n[1]), "share_classes": len(classes), "not_trading": not_trading,

@@ -63,7 +63,7 @@ def main():
         out = L.run({"dry_run": True, "keep": True}, None)
         secs = time.time() - t0
         for line in out.get("notes") or []:
-            say(line, 5200 if line.startswith("lines that carry") else 1900)
+            say(line, 5200 if line.startswith("lines ") else 1900)
         say("result: %s" % json.dumps({k: v for k, v in out.items() if k not in ("kept", "notes")}, default=str)[:1800])
         check(bool(out.get("ok")) and (out.get("funds") or 0) >= 4000, "built in %.0f s with %.0f MB at its peak: %s funds as of %s, %s securities held by a fund" % (
             secs, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, out.get("funds"), out.get("as_of"), out.get("stocks")))
@@ -87,6 +87,8 @@ def main():
             off = [f for f in live if f["t"] in prof and not flag(f["t"])]
             say("funds with a current reading from ETF Global or an issuer: %d; FMP says %d of them do not trade ($%.1fbn): %s" % (
                 len(live), len(off), sum(f["aum"] or 0 for f in off) / 1e9, [(f["t"], f["src"], round((f["aum"] or 0) / 1e9, 1)) for f in sorted(off, key=lambda f: -(f["aum"] or 0))[:16]]))
+            twins = [p for p in fmp_bank.snapshot("profile") or [] if str(p.get("symbol") or "").upper() in ("SNDK", "SQ", "AAPL")]
+            say("FMP's profile rows for three tickers: %s" % [(p.get("symbol"), p.get("companyName"), p.get("price"), p.get("marketCap"), p.get("isActivelyTrading"), p.get("exchange"), p.get("ipoDate")) for p in twins])
             est = sorted((f for f in funds if f["src"] == "fmp"), key=lambda f: -(f["aum"] or 0))
             left = head["sources"].get("not_trading_left_out")
             check(left is not None and not [f for f in est if f["t"] in prof and not flag(f["t"])],

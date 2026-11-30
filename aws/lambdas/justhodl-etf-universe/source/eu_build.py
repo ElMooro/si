@@ -360,6 +360,14 @@ class Holders:
 US_EXCHANGES = frozenset(("nyse", "nasdaq", "nyse arca", "nyse american", "nyse mkt llc", "cboe bzx", "bats", "iex", "new york stock exchange inc."))
 
 
+def par_line(row, us_price):
+    """A line of FMP's holdings file that is a bond's par amount (or a like count that is not shares) beside the
+    issuer's ticker: it is worth a unit less than a fifth of what the stock costs. Nothing else is told from FMP's
+    file - its quantities come in other units for some funds and its price for a ticker can be an old company's."""
+    q, mv = row.get("q"), row.get("mv")
+    return bool(us_price and q and mv and q > 0 and mv > 0 and (mv / q) / us_price < 0.2)
+
+
 def us_line(row, us_price):
     """Whether a line of a fund's own holdings IS the US-listed security its ticker names.
 
@@ -369,8 +377,10 @@ def us_line(row, us_price):
       where it trades, where the file says so: on a US exchange it is the stock; on another it is not - unless the
         file places the line in the United States and it is worth a share what the US security costs (a US
         exchange the file names in a way not listed here);
-      where the file says neither: a line placed abroad must be worth a share what the US security costs (an ADR
-        is; a namesake is not), and any line worth less than half or more than twice that is not the stock."""
+      where a file says where a line is placed and not where it trades (one kept before the exchange was): a
+        line placed abroad is not counted - a like price does not tell an ADR from a namesake (Roche in Zurich
+        is worth a share what Roper is in New York);
+      where the file says nothing: only a par amount is told apart (see par_line)."""
     cls = str(row.get("cls") or "").strip().lower()
     if cls and cls != "equity":
         return False
@@ -383,8 +393,8 @@ def us_line(row, us_price):
     if exch and exch != "--":
         return exch in US_EXCHANGES or (near and not abroad)
     if abroad:
-        return near
-    return ratio is None or 0.5 <= ratio <= 2.0
+        return False
+    return not par_line(row, us_price)
 
 
 def shown(row):

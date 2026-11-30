@@ -167,11 +167,15 @@ def test_a_funds_line_is_the_us_stock_only_when_it_is_that_stock():
     assert B.us_line({"cls": "Equity", "mv": 1e6, "q": 1e4, "loc": "United States", "exch": "NYSE Texas"}, 100.0)                # a US exchange written a new way, a line placed here, the same price
     assert not B.us_line({"cls": "Equity", "mv": 1e6, "q": 1e4, "loc": "United States", "exch": "NYSE Texas"}, 300.0)
     assert B.us_line({"cls": "Equity", "mv": 527651109.97, "q": 5966879.0, "loc": "China", "exch": "NASDAQ"}, 88.4)             # an ADR: placed in China, traded in New York
-    assert B.us_line({"cls": "Equity", "mv": 527651109.97, "q": 5966879.0, "loc": "China"}, 88.4)                                # the same line from a file kept before the exchange was
+    assert not B.us_line({"cls": "Equity", "mv": 527651109.97, "q": 5966879.0, "loc": "China"}, 88.4)                            # the same line from a file kept before the exchange was: not counted until it says
+    assert not B.us_line({"cls": "Equity", "mv": 2595.4e6, "q": 5371547.0, "loc": "Switzerland"}, 483.0)                         # Roche in Zurich is worth a share what Roper is in New York
+    assert B.par_line({"mv": 6.1e6, "q": 6207000.0}, 172.0) and not B.par_line({"mv": 1151.0, "q": 1.0}, 85.36)                  # FMP's file: a bond's par is set aside; a price of an old company decides nothing
+    assert not B.par_line({"mv": 3.586e7, "q": 1.0}, 358.54) and not B.par_line({"mv": 1e6, "q": 1e4}, None) and not B.par_line({"mv": 4e4, "q": 1e3}, 100.0)
     assert not B.us_line({"cls": "Fixed Income", "mv": 6.1e6, "q": 6207000.0, "loc": "United States"}, 172.0)                    # a bond of the company: its par is not shares
     assert not B.us_line({"cls": "Forwards", "mv": 1.1e6, "q": 2594177000.0, "loc": "United States"}, 11.0)                      # a currency forward named like a stock
     assert B.us_line({"cls": "Equity", "mv": 70439442096.66, "q": 196461879.0, "loc": "United States", "exch": "NASDAQ"}, 12.0)  # on a US exchange it is the stock whatever a stale price says
-    assert B.us_line({"mv": 1e6, "q": 1e4}, 100.0) and not B.us_line({"mv": 1e6, "q": 1e6}, 100.0) and B.us_line({"q": 5.0}, None)    # a file that says nothing: only a gross mismatch decides
+    assert B.us_line({"mv": 1e6, "q": 1e4}, 100.0) and not B.us_line({"mv": 1e6, "q": 1e6}, 100.0) and B.us_line({"q": 5.0}, None)    # a file that says nothing: only a par amount is told apart
+    assert B.us_line({"mv": 1151.0, "q": 1.0}, 85.36)                                                                              # ... and a ticker's price that is an old company's decides nothing
     assert not B.us_line({"cls": "Equity", "mv": 1.0e6, "q": 1.0e5, "exch": "Nasdaq Omx Nordic"}, 55.0) and not B.us_line({"cls": "Equity", "mv": 1e6, "q": 1e5, "exch": "London Stock Exchange"}, 30.0)
     assert B.shown({"t": "AIR", "n": "AIRBUS GROUP", "us": False}) == (None, "AIRBUS GROUP (AIR)") and B.shown({"t": "AAPL", "n": "APPLE", "us": True}) == ("AAPL", "APPLE")
     assert B.shown({"t": "MSFT", "n": "MICROSOFT"}) == ("MSFT", "MICROSOFT") and B.shown({"t": None, "n": "USD CASH", "us": False}) == (None, "USD CASH")
