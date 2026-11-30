@@ -77,7 +77,25 @@ def main():
 
         r.heading("1. The run (in memory)")
         t0 = time.time()
+        seen_names = []
+        real_names_now = L.B.names_now
+
+        def watched(db, P_, ident, us=None, min_holders=20):         # the engine's own function, with a look at two tickers on the way
+            res = real_names_now(db, P_, ident, us, min_holders)
+            named = L.B.labels(db)
+            held = dict(db.execute("SELECT cusip, COUNT(*) FROM pos WHERE period = ? AND putcall = '' AND kind = 'SH' AND sh > 0 GROUP BY cusip", (P_,)))
+            for c, t in ident.items():
+                if t in ("XOM", "ANET"):
+                    key = L.B.succession_key(named[c][0]) if c in named else None
+                    seen_names.append("%s: a CUSIP ending %s, written %r class %r, %s holders now, US listing %s, ordinary %s, key %s, tickers under that key %s" % (
+                        t, c[-2:], named.get(c, ("?", "?"))[0], named.get(c, ("?", "?"))[1], held.get(c), us is None or t in us, c in named and L.B.common_like(named[c][1]), key,
+                        sorted({ident[c2] for c2 in held if c2 in named and L.B.succession_key(named[c2][0]) == key and not str(ident.get(c2, "#")).startswith("#")})[:8]))
+            return res
+        L.B.names_now = watched
         out = L.run({"dry_run": True, "keep": True, "force": True, "history": 1}, None)
+        L.B.names_now = real_names_now
+        for line in seen_names:
+            say(line)
         secs = time.time() - t0
         for line in out.get("notes") or []:
             say(line)
