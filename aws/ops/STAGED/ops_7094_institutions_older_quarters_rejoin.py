@@ -73,8 +73,9 @@ def main():
         ref = L.reference()
         by_cusip, ticker_names, us = ref[0], {t: m["name"] for t, m in ref[1].items()}, ref[2]
         windows = L.list_windows()
-        older = [w for w in reversed(windows[:-2]) if not w["end"].startswith("9999")][:L.HISTORY_QUARTERS]
         stored = L.stored_quarters()
+        # the engine's own twelve, and any quarter further back that is on file (2023-03-31 was, and stayed without Exxon Mobil on the first run of this op)
+        older = [w for i, w in enumerate(w for w in reversed(windows[:-2]) if not w["end"].startswith("9999")) if i < L.HISTORY_QUARTERS or L.expected_quarter(w["name"]) in stored]
         say("13F windows in the warehouse: %d; quarters on file: %s" % (len(windows), sorted(stored)))
         written = 0
         for w in older:

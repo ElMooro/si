@@ -1,0 +1,19 @@
+{
+  "runtime": "python3.12",
+  "memory": 4096,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Every registered fund's holdings from the SEC's N-PORT data sets in the warehouse: which mutual funds and ETFs hold each stock, what they bought and sold, each fund's sales and redemptions, what funds hold by asset class. Warehouse only.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-fund-owners-daily",
+    "cron": "cron(52 23 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Fund ownership per stock from N-PORT, daily 23:52 UTC after the SEC data-set bank (22:47); rebuilds only when a new data set is banked"
+  },
+  "ephemeral_storage": 8192
+}

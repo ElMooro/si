@@ -1,0 +1,507 @@
+"""Fund owners: the SEC's Form N-PORT data sets folded into who holds each stock. Pure arithmetic over two zips - no network.
+
+Every registered fund (mutual funds, ETFs, closed-end funds) reports its whole portfolio for the last month of each
+fiscal quarter; the SEC publishes a quarter's filings as one archive. From the two newest archives:
+  * per US-listed stock: the funds that hold it, their shares and dollars, and what each did since its report three
+    months before (bought, sold, new, closed)
+  * per fund: its assets, what it holds by asset class, and its own dollar flow - shares sold to investors,
+    dividends reinvested, shares redeemed - for each of the three months of its report
+  * all funds together: dollars held by asset class, and dollars in and out by calendar month and by kind of fund
+
+Rules:
+  one filing a fund - its latest report date in the archive, then its latest filing (an amendment replaces);
+  a holding worth more than one and a half times its whole fund is a units slip: set aside, counted;
+  buying and selling are counted only for funds whose report in the newer archive is later than their report in the
+  older one (a fund new to the data bought nothing);
+  a split between the two reports is read from the holders themselves and the earlier shares restated;
+  a stock is named by its CUSIP through the reference; a company whose CUSIP changed between the two archives is
+  joined by the name funds write; the CUSIP is used inside the run and never written.
+"""
+from collections import Counter
+import heapq
+import io
+import math
+import os
+import re
+import sqlite3
+import statistics
+import zipfile
+
+SCHEMA = "fund-owners.v1"
+VERSION = "1.0.0"
+IMPOSSIBLE_SHARE = 1.5
+TOP_HOLDERS, TOP_MOVERS = 100, 30
+BOARD = 100
+MIN_FUNDS = 5                  # a stock is ranked once this many funds hold it
+FLAT = 0.0005
+SPLIT_MIN_HOLDERS = 8          # continuing holders needed to read a split from the filings
+SPLIT_AGREE = 0.3
+SPLIT_BAND = 0.05
+SPLIT_OVER_ONE = 3
+SPLIT_MIN_MOVE = 0.12
+NICE = sorted({n / m for n in list(range(1, 11)) + [15, 20, 25, 30, 40, 50, 100] for m in list(range(1, 11)) + [15, 20, 25, 30, 40, 50, 100] if n != m})
+MONTHS = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
+ETF_WORDS = re.compile(r"\bETF\b|\bETFS\b|EXCHANGE[- ]TRADED|\bSPDR\b|\bISHARES\b|\bPROSHARES\b|\bDIREXION\b|\bVANECK\b|\bWISDOMTREE\b|\bXTRACKERS\b|\bGLOBAL X\b|\bINVESCO QQQ\b", re.I)
+ID_LIKE = re.compile(r"\b(?:[A-Z]{2}[A-Z0-9]{9}\d|(?=[A-Z0-9]*\d[A-Z0-9]*\d[A-Z0-9]*\d)[A-Z0-9]{9})\b")
+
+# what a line is, from N-PORT's asset category and issuer type
+STOCK_GROUPS = ("US stocks", "Foreign stocks", "Preferred stock")
+BOND_GROUPS = ("Treasuries", "Agency and GSE", "Municipal bonds", "Corporate bonds", "Foreign government bonds", "Mortgage and asset-backed", "Loans")
+GROUPS = STOCK_GROUPS + BOND_GROUPS + ("Other funds", "Cash, repo and money funds", "Derivatives", "Commodities and real estate", "Other")
+KINDS = ("Stock", "Bond", "Mixed", "Fund of funds", "Money and cash")
+FLOW_COLS = ("s1", "s2", "s3", "v1", "v2", "v3", "d1", "d2", "d3")      # sold, reinvested, redeemed - months 1 to 3
+
+
+class NotHandled(Exception):
+    pass
+
+
+def fnum(x):
+    try:
+        v = float(x)
+    except (TypeError, ValueError):
+        return None
+    return v if math.isfinite(v) else None
+
+
+def d_iso(text):
+    t = str(text or "").strip()
+    m = re.match(r"^(\d{4})-(\d{2})-(\d{2})", t)
+    if m:
+        return m.group(0)
+    m = re.match(r"^(\d{1,2})-([A-Za-z]{3})-(\d{4})$", t)
+    if m and m.group(2).upper() in MONTHS:
+        return "%s-%02d-%02d" % (m.group(3), MONTHS[m.group(2).upper()], int(m.group(1)))
+    return None
+
+
+def no_ids(text):
+    return re.sub(r"\s+", " ", ID_LIKE.sub(" ", str(text or ""))).strip()
+
+
+NAME_DROP = frozenset("INC INCORPORATED CORP CORPORATION CO COMPANY LTD LIMITED PLC SA NV AG THE NEW DEL DELAWARE COM COMMON STOCK SHS SHARES ORD ORDINARY CLASS CL HOLDINGS HLDGS "
+                      "GROUP GRP TRUST REIT USD".split())
+
+
+def namekey(name):
+    """A company's name as a key: upper case, no punctuation, no legal-form or share-class words, joined."""
+    words = [w for w in re.sub(r"[^A-Z0-9 ]+", " ", str(name or "").upper().replace("&", " AND ")).split() if w not in NAME_DROP and not (len(w) == 1 and w.isalpha())]
+    return "".join(words)
+
+
+def real_cusip(c):
+    return len(c) == 9 and c.isalnum() and len(set(c)) > 2
+
+
+def month_back(iso, n):
+    """'YYYY-MM' n months before the month of an ISO day."""
+    y, m = int(iso[:4]), int(iso[5:7])
+    k = y * 12 + (m - 1) - n
+    return "%04d-%02d" % (k // 12, k % 12 + 1)
+
+
+def group_of(asset_cat, issuer_type, country):
+    """One of GROUPS for a holding line."""
+    a, i = str(asset_cat or "").strip().upper(), str(issuer_type or "").strip().upper()
+    if i in ("RF", "PF"):
+        return "Other funds"
+    if a == "EC":
+        return "US stocks" if str(country or "").strip().upper() in ("US", "") else "Foreign stocks"
+    if a == "EP":
+        return "Preferred stock"
+    if a in ("STIV", "RA"):
+        return "Cash, repo and money funds"
+    if a.startswith("ABS"):
+        return "Agency and GSE" if i in ("USGA", "USGSE") else "Mortgage and asset-backed"
+    if a == "LON":
+        return "Loans"
+    if a in ("DBT", "SN"):
+        return {"UST": "Treasuries", "USGA": "Agency and GSE", "USGSE": "Agency and GSE", "MUN": "Municipal bonds", "NUSS": "Foreign government bonds"}.get(i, "Corporate bonds")
+    if a.startswith("D"):
+        return "Derivatives"
+    if a in ("COMM", "RE"):
+        return "Commodities and real estate"
+    return "Other"
+
+
+def kind_of(mix, net=None):
+    """What a fund is by what it holds: one of KINDS."""
+    whole = sum(v for v in mix.values() if v > 0) or (net or 0)
+    if whole <= 0:
+        return "Mixed"
+    share = lambda names: sum(max(mix.get(n, 0.0), 0.0) for n in names) / whole      # noqa: E731
+    if share(STOCK_GROUPS) >= 0.7:
+        return "Stock"
+    if share(BOND_GROUPS) >= 0.7:
+        return "Bond"
+    if share(("Other funds",)) >= 0.7:
+        return "Fund of funds"
+    if share(("Cash, repo and money funds",)) >= 0.7:
+        return "Money and cash"
+    return "Mixed"
+
+
+def split_factor(pairs):
+    """The ratio now / before that continuing holders share when it is not 1 (a split, a stock dividend) - else None.
+    At least three in ten sit within 5% of the median ratio, and three times as many as sit at 1."""
+    ratios = [a / b for a, b in pairs if a > 0 and b > 0]
+    if len(ratios) < SPLIT_MIN_HOLDERS:
+        return None
+    r = statistics.median(ratios)
+    if abs(r - 1.0) < SPLIT_MIN_MOVE and abs(1.0 / r - 1.0) < SPLIT_MIN_MOVE:
+        return None
+    near_r = sum(1 for x in ratios if abs(x / r - 1.0) <= SPLIT_BAND)
+    near_1 = sum(1 for x in ratios if abs(x - 1.0) <= SPLIT_BAND)
+    if near_r < SPLIT_AGREE * len(ratios) or near_r < SPLIT_OVER_ONE * max(near_1, 1):
+        return None
+    nice = min(NICE, key=lambda v: abs(v / r - 1.0))
+    return nice if abs(nice / r - 1.0) <= 0.02 else r
+
+
+def member(zf, stem):
+    want = stem.upper()
+    for info in zf.infolist():
+        if info.filename.rsplit("/", 1)[-1].upper().rsplit(".", 1)[0] == want:
+            return info
+    return None
+
+
+def rows_of(zf, stem):
+    """(upper-case header, iterator of field lists) of one table; a row that is not the header's width is skipped."""
+    info = member(zf, stem)
+    if info is None:
+        raise NotHandled("the archive has no %s table" % stem)
+    stream = io.TextIOWrapper(zf.open(info), encoding="utf-8", errors="replace", newline="")
+    header = [h.strip().upper() for h in stream.readline().rstrip("\r\n").split("\t")]
+    width = len(header)
+
+    def gen():
+        for line in stream:
+            parts = line.rstrip("\r\n").split("\t")
+            if len(parts) == width:
+                yield parts
+    return header, gen()
+
+
+def open_db(path):
+    if os.path.exists(path):
+        os.remove(path)
+    db = sqlite3.connect(path)
+    for pragma in ("journal_mode=OFF", "synchronous=OFF", "temp_store=FILE", "cache_size=-300000"):
+        db.execute("PRAGMA " + pragma)
+    db.executescript("""
+        CREATE TABLE fund(q INTEGER, acc TEXT, sid TEXT, name TEXT, registrant TEXT, net REAL, rdate TEXT,
+                          s1 REAL, s2 REAL, s3 REAL, v1 REAL, v2 REAL, v3 REAL, d1 REAL, d2 REAL, d3 REAL, PRIMARY KEY(q, sid));
+        CREATE TABLE pos(q INTEGER, cusip TEXT, sid TEXT, sh REAL, val REAL, pct REAL);     -- scratch only: no CUSIP is written out
+        CREATE TABLE mix(q INTEGER, sid TEXT, grp TEXT, val REAL);
+    """)
+    return db
+
+
+def load_quarter(db, zip_path, q, names, progress=lambda msg: None):
+    """One archive into the scratch tables as quarter q (0 = the newest, 1 = the one before). -> counts.
+    names is filled {cusip: Counter of the name keys funds write for it} for the common-stock lines."""
+    zf = zipfile.ZipFile(zip_path)
+    try:
+        hdr, rows = rows_of(zf, "SUBMISSION")
+        ia, ir, ifd = hdr.index("ACCESSION_NUMBER"), hdr.index("REPORT_DATE"), hdr.index("FILING_DATE")
+        sub = {p[ia]: (d_iso(p[ir]), d_iso(p[ifd])) for p in rows}
+        reg = {}
+        if member(zf, "REGISTRANT") is not None:
+            hdr, rows = rows_of(zf, "REGISTRANT")
+            if "REGISTRANT_NAME" in hdr:
+                ia, inm = hdr.index("ACCESSION_NUMBER"), hdr.index("REGISTRANT_NAME")
+                reg = {p[ia]: p[inm] for p in rows}
+        hdr, rows = rows_of(zf, "FUND_REPORTED_INFO")
+        col = {c: hdr.index(c) for c in ("ACCESSION_NUMBER", "SERIES_NAME", "SERIES_ID", "NET_ASSETS")}
+        flow = [hdr.index("%s_FLOW_MON%d" % (k, m)) for k in ("SALES", "REINVESTMENT", "REDEMPTION") for m in (1, 2, 3)]
+        best = {}
+        for p in rows:
+            acc = p[col["ACCESSION_NUMBER"]]
+            rdate, fdate = sub.get(acc, (None, None))
+            if not rdate:
+                continue
+            sid = p[col["SERIES_ID"]].strip() or ("N:" + p[col["SERIES_NAME"]].strip().upper())
+            key = (rdate, fdate or "", acc)
+            if sid not in best or key > best[sid][0]:
+                best[sid] = (key, p)
+        if not best:
+            raise NotHandled("no filing with a readable report date")
+        acc_sid, net_of, batch = {}, {}, []
+        for sid, ((rdate, _f, acc), p) in best.items():
+            net = fnum(p[col["NET_ASSETS"]])
+            acc_sid[acc], net_of[acc] = sid, net
+            batch.append([q, acc, sid, no_ids(p[col["SERIES_NAME"]])[:90], no_ids(reg.get(acc, ""))[:70], net, rdate] + [abs(fnum(p[i]) or 0.0) for i in flow])
+        db.executemany("INSERT INTO fund VALUES (%s)" % ",".join("?" * 16), batch)
+        progress("quarter %d: %d filings, %d funds kept" % (q, len(sub), len(best)))
+
+        hdr, rows = rows_of(zf, "FUND_REPORTED_HOLDING")
+        ia, ic, ib, iu, iv, ip, iy, ias, iit, ico = (hdr.index(c) for c in (
+            "ACCESSION_NUMBER", "ISSUER_CUSIP", "BALANCE", "UNIT", "CURRENCY_VALUE", "PERCENTAGE", "PAYOFF_PROFILE", "ASSET_CAT", "ISSUER_TYPE", "INVESTMENT_COUNTRY"))
+        iname = hdr.index("ISSUER_NAME")
+        mix, pos, counts = {}, [], Counter()
+        for p in rows:
+            sid = acc_sid.get(p[ia])
+            if sid is None:
+                continue
+            counts["rows"] += 1
+            val = fnum(p[iv])
+            if val is None:
+                continue
+            net = net_of.get(p[ia])
+            if net and net > 0 and abs(val) > IMPOSSIBLE_SHARE * max(net, 1e6):
+                counts["set_aside"] += 1
+                continue
+            grp = group_of(p[ias], p[iit], p[ico])
+            m = mix.get(sid)
+            if m is None:
+                m = mix[sid] = {}
+            m[grp] = m.get(grp, 0.0) + val
+            if p[ias] == "EC" and p[iu] == "NS":
+                cusip = p[ic].strip().upper()
+                sh = fnum(p[ib])
+                if not sh or not real_cusip(cusip):
+                    counts["stock_lines_without_a_cusip"] += 1
+                    continue
+                c = names.get(cusip)
+                if c is None:
+                    c = names[cusip] = Counter()
+                c[namekey(p[iname])] += 1
+                sign = -1.0 if p[iy].strip().lower() == "short" else 1.0
+                pos.append((q, cusip, sid, sign * abs(sh), sign * abs(val), fnum(p[ip])))
+                if len(pos) >= 100000:
+                    db.executemany("INSERT INTO pos VALUES (?,?,?,?,?,?)", pos)
+                    counts["positions"] += len(pos)
+                    pos = []
+        if pos:
+            db.executemany("INSERT INTO pos VALUES (?,?,?,?,?,?)", pos)
+            counts["positions"] += len(pos)
+        db.executemany("INSERT INTO mix VALUES (?,?,?,?)", [(q, sid, g, v) for sid, m in mix.items() for g, v in m.items()])
+        db.commit()
+        counts["funds"] = len(best)
+        counts["filings"] = len(sub)
+        progress("quarter %d: %d holding rows of kept funds, %d common-stock positions with a CUSIP, %d without, %d set aside" % (
+            q, counts["rows"], counts["positions"], counts["stock_lines_without_a_cusip"], counts["set_aside"]))
+        return dict(counts)
+    finally:
+        zf.close()
+
+
+def join_names(holders, names, by_cusip, us, min_holders=20):
+    """({cusip: ticker}, [(ticker, quarter, funds)] joined by name) for the common-stock CUSIPs of both archives.
+
+    holders = {q: {cusip: funds holding}}, names = {q: {cusip: Counter of name keys}}. A CUSIP is named by the reference
+    when its ticker is a US listing. A company that changed its CUSIP between the two archives (Exxon Mobil) would read
+    as every fund buying it new: a CUSIP the reference cannot name for a US listing, held by min_holders funds, takes
+    the ticker whose name funds write for it when that ticker is otherwise all but absent that quarter (its named
+    CUSIPs held by no more than 5% as many funds, or two) and no second such CUSIP comes within a fifth of it."""
+    cmap = {}
+    for q in holders:
+        for cusip in holders[q]:
+            t = by_cusip.get(cusip)
+            if t and t in us:
+                cmap[cusip] = t
+    votes = {}
+    for q in names:
+        for cusip, c in names[q].items():
+            t = cmap.get(cusip)
+            if t and c:
+                key = c.most_common(1)[0][0]
+                if key:
+                    votes.setdefault(key, Counter())[t] += holders[q].get(cusip, 0)
+    key_ticker = {key: next(iter(v)) for key, v in votes.items() if len(v) == 1}
+    joined = []
+    for q in holders:
+        present = Counter()
+        for cusip, n in holders[q].items():
+            if cusip in cmap:
+                present[cmap[cusip]] += n
+        cand = {}
+        for cusip, n in holders[q].items():
+            if cusip in cmap or n < min_holders:
+                continue
+            c = names[q].get(cusip)
+            t = key_ticker.get(c.most_common(1)[0][0]) if c else None
+            if t:
+                cand.setdefault(t, []).append((n, cusip))
+        for t, found in cand.items():
+            found.sort(reverse=True)
+            n, cusip = found[0]
+            if present[t] <= max(2, 0.05 * n) and (len(found) == 1 or found[1][0] * 5 <= n):
+                cmap[cusip] = t
+                joined.append((t, q, n))
+    return cmap, sorted(joined)
+
+
+def finish(db, cmap):
+    """The positions by ticker and fund; the CUSIP stays behind in the scratch tables. -> common-stock lines left unnamed."""
+    db.execute("CREATE TABLE cmap(cusip TEXT PRIMARY KEY, ticker TEXT)")
+    db.executemany("INSERT INTO cmap VALUES (?,?)", list(cmap.items()))
+    db.executescript("""
+        CREATE TABLE agg AS SELECT p.q q, c.ticker ticker, p.sid sid, SUM(p.sh) sh, SUM(p.val) val, SUM(p.pct) pct
+                            FROM pos p JOIN cmap c ON c.cusip = p.cusip GROUP BY p.q, c.ticker, p.sid;
+        CREATE INDEX agg_t ON agg(ticker, sid, q);
+    """)
+    db.commit()
+    return {q: (n, v) for q, n, v in db.execute("SELECT q, COUNT(*), SUM(val) FROM pos WHERE cusip NOT IN (SELECT cusip FROM cmap) GROUP BY q")}
+
+
+def funds_of(db):
+    """{sid: row} for the newest archive; 'both' when the fund also reports, for an earlier date, in the one before."""
+    mix = {}
+    for q, sid, grp, val in db.execute("SELECT q, sid, grp, val FROM mix"):
+        mix.setdefault((q, sid), {})[grp] = val
+    before = {sid: (net, rdate) for sid, net, rdate in db.execute("SELECT sid, net, rdate FROM fund WHERE q = 1")}
+    out = {}
+    for row in db.execute("SELECT sid, name, registrant, net, rdate, %s FROM fund WHERE q = 0" % ", ".join(FLOW_COLS)):
+        sid, name, registrant, net, rdate = row[:5]
+        s, v, d = row[5:8], row[8:11], row[11:14]
+        m = mix.get((0, sid), {})
+        sales, reinvest, redeem = sum(s), sum(v), sum(d)
+        flow = sales + reinvest - redeem
+        base = (net - flow) if net and net - flow > 0 else net
+        b_net, b_date = before.get(sid, (None, None))
+        out[sid] = {"sid": sid, "name": name, "registrant": registrant, "etf": bool(ETF_WORDS.search(name or "") or ETF_WORDS.search(registrant or "")),
+                    "net": net, "as_of": rdate, "kind": kind_of(m, net), "sales": sales, "reinvest": reinvest, "redeem": redeem, "flow": flow,
+                    "flow_pct": round(100.0 * flow / base, 2) if base and base > 0 else None, "months": [s[i] + v[i] - d[i] for i in range(3)],
+                    "both": bool(b_date and rdate and b_date < rdate), "net_before": b_net if b_date and rdate and b_date < rdate else None,
+                    "mix": {g: round(x) for g, x in m.items() if abs(x) >= 1}}
+    return out
+
+
+def kinds_of(db):
+    """{sid: kind} for every fund in either archive, by its newest report."""
+    mix = {}
+    for q, sid, grp, val in db.execute("SELECT q, sid, grp, val FROM mix"):
+        mix.setdefault((q, sid), {})[grp] = val
+    out = {sid: kind_of(m) for (q, sid), m in mix.items() if q == 1}
+    out.update({sid: kind_of(m) for (q, sid), m in mix.items() if q == 0})
+    return out
+
+
+def calendar_months(db, kinds):
+    """Dollars in and out by calendar month over both archives: [{month, funds, sales, reinvest, redeem, flow, by_kind, full}].
+    A fund's month 3 is the month of its report; a month both of its reports cover is counted once (the newer)."""
+    seen, months = set(), {}
+    for q, sid, rdate, *f in db.execute("SELECT q, sid, rdate, %s FROM fund ORDER BY q" % ", ".join(FLOW_COLS)):
+        if not rdate:
+            continue
+        for i in range(3):
+            month = month_back(rdate, 2 - i)
+            if (sid, month) in seen:
+                continue
+            seen.add((sid, month))
+            m = months.setdefault(month, {"month": month, "funds": 0, "sales": 0.0, "reinvest": 0.0, "redeem": 0.0, "by_kind": {}})
+            m["funds"] += 1
+            m["sales"] += f[i]
+            m["reinvest"] += f[3 + i]
+            m["redeem"] += f[6 + i]
+            k = kinds.get(sid, "Mixed")
+            m["by_kind"][k] = m["by_kind"].get(k, 0.0) + f[i] + f[3 + i] - f[6 + i]
+    most = max((m["funds"] for m in months.values()), default=0)
+    out = []
+    for month in sorted(months):
+        m = months[month]
+        out.append({"month": month, "funds": m["funds"], "sales": round(m["sales"]), "reinvest": round(m["reinvest"]), "redeem": round(m["redeem"]),
+                    "flow": round(m["sales"] + m["reinvest"] - m["redeem"]), "by_kind": {k: round(v) for k, v in m["by_kind"].items()},
+                    "full": bool(most and m["funds"] >= 0.9 * most)})
+    return out
+
+
+def security(ticker, rows, funds, shares_out=None):
+    """One stock from its {sid: [shares now, value now, pct of fund, shares before, value before]} rows.
+    -> (summary row, largest holders, largest buyers, largest sellers). Buying and selling count funds that report in both."""
+    pairs = [(r[0], r[3]) for sid, r in rows.items() if funds.get(sid, {}).get("both")]
+    split = split_factor(pairs)
+    sh = sum(r[0] for r in rows.values())
+    val = sum(r[1] for r in rows.values())
+    sh_b = sum(r[3] for r in rows.values()) * (split or 1.0)
+    val_b = sum(r[4] for r in rows.values())
+    price = (val / sh) if sh > 0 and val > 0 else (val_b / sh_b) if sh_b > 0 and val_b > 0 else None
+    n = n_b = new = closed = add = cut = 0
+    buy = sell = 0.0
+    held, moved = [], []
+    for sid, (a, va, pct, b, _vb) in rows.items():
+        f = funds.get(sid)
+        b = b * (split or 1.0)
+        if a > 0:
+            n += 1
+        if b > 0:
+            n_b += 1
+        d = what = None
+        if f and f["both"]:
+            d = a - b
+            if b <= 0 < a:
+                what, new = "new", new + 1
+            elif a <= 0 < b:
+                what, closed = "closed", closed + 1
+            elif abs(d) <= FLAT * max(abs(a), abs(b)):
+                d, what = 0.0, "unchanged"
+            elif d > 0:
+                what, add = "added", add + 1
+            else:
+                what, cut = "cut", cut + 1
+            if price and d:
+                if d > 0:
+                    buy += d * price
+                else:
+                    sell += -d * price
+        elif a > 0:
+            what = "first report"
+        if not f:
+            continue
+        usd = None if d is None or not price else round(d * price)
+        line = [f["name"], f["registrant"], round(a), round(va), pct, None if d is None else round(d), usd, what, f["as_of"], f["etf"], f["kind"]]
+        if a > 0:
+            held.append((va, line))
+        if usd:
+            moved.append((usd, line))
+    row = {"t": ticker, "funds": n, "funds_b": n_b, "sh": round(sh), "val": round(val), "px": round(price, 4) if price else None,
+           "out": round(100.0 * sh / shares_out, 2) if shares_out and 0 < sh <= shares_out else None, "new": new, "closed": closed, "add": add, "cut": cut,
+           "buy": round(buy), "sell": round(sell), "net": round(buy - sell), "split": round(split, 4) if split else None}
+    top = [x for _v, x in heapq.nlargest(TOP_HOLDERS, held, key=lambda x: x[0])]
+    buyers = [x for _v, x in heapq.nlargest(TOP_MOVERS, (m for m in moved if m[0] > 0), key=lambda x: x[0])]
+    sellers = [x for _v, x in heapq.nsmallest(TOP_MOVERS, (m for m in moved if m[0] < 0), key=lambda x: x[0])]
+    return row, top, buyers, sellers
+
+
+HOLDER_COLS = ["fund", "family", "shares", "value", "pct_of_fund", "chg_shares", "chg_usd", "what", "as_of", "etf", "kind"]
+
+
+def board(rows, key, n=BOARD, reverse=True, keep=None):
+    pool = [r for r in rows if r.get(key) is not None and (keep is None or keep(r))]
+    return sorted(pool, key=lambda r: r[key], reverse=reverse)[:n]
+
+
+def flows_by(funds, field, label=None):
+    """Dollars in and out, the three months of each fund's report, grouped by a field of the fund."""
+    out = {}
+    for f in funds.values():
+        name = label(f[field]) if label else f[field]
+        if not name:
+            continue
+        g = out.setdefault(name, {"name": name, "funds": 0, "net": 0.0, "sales": 0.0, "reinvest": 0.0, "redeem": 0.0, "flow": 0.0})
+        g["funds"] += 1
+        g["net"] += f["net"] or 0
+        for k in ("sales", "reinvest", "redeem", "flow"):
+            g[k] += f[k] or 0
+    for g in out.values():
+        for k in ("net", "sales", "reinvest", "redeem", "flow"):
+            g[k] = round(g[k])
+        base = g["net"] - g["flow"]
+        g["flow_pct"] = round(100.0 * g["flow"] / base, 2) if base > 0 else None
+    return sorted(out.values(), key=lambda g: -g["net"])
+
+
+def holdings_by_group(db, both):
+    """[{name, val, same, before, chg, chg_pct}] for all funds together; 'same' and 'before' are the funds in both archives."""
+    now, same_now, same_before = Counter(), Counter(), Counter()
+    for q, sid, grp, val in db.execute("SELECT q, sid, grp, val FROM mix"):
+        if q == 0:
+            now[grp] += val
+            if sid in both:
+                same_now[grp] += val
+        elif sid in both:
+            same_before[grp] += val
+    return [{"name": g, "val": round(now[g]), "same": round(same_now[g]), "before": round(same_before[g]), "chg": round(same_now[g] - same_before[g]),
+             "chg_pct": round(100.0 * (same_now[g] / same_before[g] - 1), 2) if same_before[g] > 0 else None} for g in GROUPS if now[g] or same_before[g]]

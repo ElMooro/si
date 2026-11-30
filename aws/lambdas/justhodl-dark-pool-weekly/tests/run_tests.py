@@ -53,13 +53,15 @@ def test_share_of_volume_is_held_against_everything_the_stock_traded_that_week()
     volumes = {wk: {"NVDA": [1200e6, 180e9]} for wk in WEEKS}
     volumes["2026-10-19"] = {"NVDA": [300e6, 45e9]}                                # a week whose tape file misses days: smaller than what traded off it
     s = B.series_of("NVDA", f.sym["NVDA"], volumes, weeks)
-    assert [r[0] for r in s] == WEEKS and s[-1][1:8] == [140000000, 23000000000, 1000000, 400000000, 60000000000, 9000000, 1200000000]
-    assert s[-1][8] == 11.67 and s[-1][9] == 45.0                                  # 140m of 1.2bn in dark pools; 540m of 1.2bn off exchange
-    assert s[1][8] is None and s[1][9] is None and s[1][7] == 300000000            # that week keeps its figures and claims no share
+    assert [r[0] for r in s] == WEEKS and s[-1][1:8] == [140000000, 23000000000, 1000000, 400000000, 60000000000, 9000000, 180000000000]
+    assert s[-1][8] == 12.78 and s[-1][9] == 46.11                                 # $23bn of $180bn in dark pools; $83bn of $180bn off exchange
+    assert s[1][8] is None and s[1][9] is None and s[1][7] == 45000000000          # that week keeps its figures and claims no share
+    after_split = {wk: {"NVDA": [12000e6, 180e9]} for wk in WEEKS}                 # the tape read after a ten-for-one split: ten times the shares, the same dollars
+    assert B.series_of("NVDA", f.sym["NVDA"], after_split, weeks)[-1][8:] == [12.78, 46.11]
     r = B.stock_row("NVDA", f.sym["NVDA"], s)
     assert r["ats"] == 23e9 and r["ats_4w"] == 18e9 and r["ats_chg"] == 27.8 and r["otc"] == 60e9 and r["off"] == 83e9 and r["ats_of_off"] == 27.71
     assert r["trade"] == 140 and r["weeks"] == 5 and r["wk"] == "2026-11-09" and r["tier"] == "T1"
-    assert r["ats_pct"] == 11.67 and r["ats_pct_chg"] == round(11.67 - (8.33 + 10.0 + 10.83) / 3, 2)      # against the weeks that have a share
+    assert r["ats_pct"] == 12.78 and r["ats_pct_chg"] == round(12.78 - (8.33 + 10.56 + 11.67) / 3, 2) and r["vol"] == 180e9      # against the weeks that have a share
     assert B.series_of("SMLL", f.sym["SMLL"], {}, weeks)[-1][7:] == [None, None, None]
 
 
@@ -78,8 +80,8 @@ def test_totals_list_a_week_once_both_listed_tiers_have_reported_it():
     f = folded()
     f.add(row("NVDA", "2026-11-16", "ATS_W_SMBL", 1e6, 1e8, 10))                   # tier 1 is two weeks ahead of tier 2
     weeks = set(B.weeks_wanted(f))
-    t = B.totals(f, {wk: {"NVDA": [1200e6, 1], "SMLL": [10e6, 1], "OTHER": [5e9, 1]} for wk in WEEKS}, weeks)
-    assert [x[0] for x in t] == WEEKS and t[-1][1] == 23e9 + 1e7 and t[-1][2] == 60e9 and t[-1][5] == 1210000000 and t[-1][6] == round(100 * 141e6 / 1210e6, 2)
+    t = B.totals(f, {wk: {"NVDA": [1, 180e9], "SMLL": [1, 1e9], "OTHER": [1, 5e12]} for wk in WEEKS}, weeks)
+    assert [x[0] for x in t] == WEEKS and t[-1][1] == 23e9 + 1e7 and t[-1][2] == 60e9 and t[-1][5] == 181e9 and t[-1][6] == round(100 * (23e9 + 1e7) / 181e9, 2)
     assert B.sessions_of("2026-11-09") == ["2026-11-09", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"]
 
 

@@ -143,16 +143,19 @@ def pct(a, b):
 
 def series_of(sym, s, volumes, weeks):
     """A stock's weeks, oldest first: [week, ats shares, ats $, ats trades, other off-exchange shares, other $, other
-    trades, all shares that week, dark pools' share of all volume %, all off-exchange share of all volume %]."""
+    trades, all dollars it traded that week, dark pools' share of all volume %, all off-exchange share of all volume %].
+
+    The shares of volume are dollars over dollars: FINRA counts shares as they traded and a tape file read after a
+    split counts them restated, so shares over shares put NVIDIA's dark pools at a tenth of what they were."""
     out = []
     for wk in sorted(w for w in s["w"] if w in weeks):
         a = s["w"][wk]
         vol = (volumes.get(wk) or {}).get(sym)
-        vol_sh = vol[0] if vol else None
-        off = a[0] + a[3]
-        ok = vol_sh and vol_sh >= off * 0.98          # a week whose tape is smaller than what traded off it is a week the tape file misses a day of
-        out.append([wk, round(a[0]), round(a[1]), round(a[2]), round(a[3]), round(a[4]), round(a[5]), round(vol_sh) if vol_sh else None,
-                    pct(a[0], vol_sh) if ok else None, min(100.0, pct(off, vol_sh)) if ok else None])
+        vol_usd = vol[1] if vol else None
+        off = a[1] + a[4]
+        ok = vol_usd and vol_usd >= off * 0.98        # a week whose tape is smaller than what traded off it is a week the tape file misses a day of
+        out.append([wk, round(a[0]), round(a[1]), round(a[2]), round(a[3]), round(a[4]), round(a[5]), round(vol_usd) if vol_usd else None,
+                    pct(a[1], vol_usd) if ok else None, min(100.0, pct(off, vol_usd)) if ok else None])
     return out
 
 
@@ -166,7 +169,7 @@ def stock_row(sym, s, series):
     p_usd, p_pct = mean(2), (sum(r[8] for r in prior if r[8] is not None) / max(1, sum(1 for r in prior if r[8] is not None))) if any(r[8] is not None for r in prior) else None
     off_usd = last[2] + last[5]
     return {"t": sym, "n": s["n"], "tier": s["tier"], "wk": last[0], "ats": last[2], "ats_sh": last[1], "ats_tr": last[3], "otc": last[5], "otc_sh": last[4], "off": off_usd,
-            "ats_of_off": pct(last[2], off_usd), "vol_sh": last[7], "ats_pct": last[8], "off_pct": last[9],
+            "ats_of_off": pct(last[2], off_usd), "vol": last[7], "ats_pct": last[8], "off_pct": last[9],
             "ats_4w": round(p_usd) if p_usd is not None else None, "ats_chg": round(100.0 * (last[2] / p_usd - 1), 1) if p_usd else None,
             "ats_pct_4w": round(p_pct, 2) if p_pct is not None else None, "ats_pct_chg": round(last[8] - p_pct, 2) if last[8] is not None and p_pct is not None else None,
             "trade": round(last[1] / last[3]) if last[3] else None, "weeks": len(series)}
@@ -208,7 +211,7 @@ def firms_board(fold, kind, n=40):
 
 def totals(fold, volumes, weeks):
     """Week by week, listed stocks together: [week, dark-pool $, other off-exchange $, dark-pool shares, other shares,
-    all shares, dark pools' share %, off-exchange share %]. A week is listed once both tiers have reported it."""
+    all dollars, dark pools' share %, off-exchange share %] (dollars over dollars). A week is listed once both tiers have reported it."""
     out = []
     for wk in sorted(weeks):
         have = [t for t in LISTED if wk in (fold.tier_week.get((t, "ats")) or {})]
@@ -216,8 +219,8 @@ def totals(fold, volumes, weeks):
             continue
         a = [sum(fold.tier_week[(t, "ats")][wk][i] for t in LISTED) for i in range(3)]
         o = [sum((fold.tier_week.get((t, "otc")) or {}).get(wk, [0, 0, 0])[i] for t in LISTED) for i in range(3)]
-        vol = sum(v[0] for s, v in (volumes.get(wk) or {}).items() if s in fold.sym) or None
-        out.append([wk, round(a[1]), round(o[1]), round(a[0]), round(o[0]), round(vol) if vol else None, pct(a[0], vol), pct(a[0] + o[0], vol)])
+        vol = sum(v[1] for s, v in (volumes.get(wk) or {}).items() if s in fold.sym) or None
+        out.append([wk, round(a[1]), round(o[1]), round(a[0]), round(o[0]), round(vol) if vol else None, pct(a[1], vol), pct(a[1] + o[1], vol)])
     return out
 
 

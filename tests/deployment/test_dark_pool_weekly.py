@@ -1,7 +1,8 @@
 """FINRA's dark-pool file, per stock (Khalid, 2026-11-30: "FINRA's dark-pool file").
 
-justhodl-dark-pool-weekly is an engine: it reads the FINRA bank's copy of the OTC transparency weekly summary and the
-warehouse's whole-market daily files, asks no provider, starts nothing, and says plainly that the file carries no side.
+justhodl-dark-pool-weekly is a bank and its reading in one function: it asks FINRA's OTC transparency service only (the
+FINRA bank's own copy of the weekly summary stopped at 2023 - ops 7095), keeps every week it is given, builds from the
+warehouse, starts nothing, and says plainly that the file carries no side.
 """
 import json
 import os
@@ -23,16 +24,21 @@ def test_engine_tests_pass():
     assert run.returncode == 0 and '6 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
 
 
-def test_it_reads_the_warehouse_and_asks_no_one():
+def test_it_asks_finra_only_keeps_what_it_is_given_and_logs_no_credential():
     src = text('aws', 'lambdas', 'justhodl-dark-pool-weekly', 'source', 'lambda_function.py')
     pure = text('aws', 'lambdas', 'justhodl-dark-pool-weekly', 'source', 'dp_build.py')
-    assert not re.findall(r'https?://', src + pure), 'no address is asked'
+    assert set(re.findall(r'https?://([^/"\s]+)', src + pure)) == {'api.finra.org'}, 'FINRA is the one provider asked'
     for word in ('urllib', 'requests', 'boto3', 'socket'):
         assert word not in pure, 'the arithmetic is pure: ' + word
-    for word in ('urllib', 'lambda_client', '.invoke(', 'put_events', 'sqs', 'sns', 'chain_guard', 'finra_si', 'ssm'):
+    for word in ('lambda_client', '.invoke(', 'put_events', 'sqs', 'sns', 'chain_guard', 'delete_object', 'ssm'):
         assert word not in src, word
-    assert src.count('print(') == 1
-    assert 'SRC = "data/warm/finra-full/src/otcMarket__weeklySummary.jsonl.gz"' in src                      # the FINRA bank's own key
+    assert src.count('print(') == 1 and 'with _GATE:' in src and 'RATE = 3.0' in src
+    # the token lives in memory, is asked for only when FINRA refuses the plain request, and goes nowhere but the header
+    assert src.count('_AUTH[0]') == 5 and 'headers["Authorization"] = "Bearer " + _AUTH[0]' in src and 'if status in (401, 403) and not _AUTH[0]:' in src
+    for line in src.splitlines():
+        if '_AUTH' in line or 'token()' in line:
+            assert 'log' not in line and 'print' not in line and 'put(' not in line and 'return status' not in line.replace('return status, []', ''), line
+    assert 'put(WEEK_KEY % (wk, tier, kind)' in src and 'kept.get("%s|%s|%s" % (w[0], w[1], w[2])) != w[3]' in src      # a week is asked again only when FINRA's date for it moves
     assert '"data/warm/polygon-full/grouped/%s/%s.json.gz", "data/warm/us-eod/grouped/%s/%s.json.gz"' in src  # the tape, then its stand-in
     eod = text('aws', 'lambdas', 'justhodl-us-eod', 'source', 'lambda_function.py')
     assert 'OWN = ROOT + "grouped/%s/%s.json.gz"' in eod and 'MASSIVE = "data/warm/polygon-full/grouped/%s/%s.json.gz"' in eod
@@ -54,6 +60,8 @@ def test_it_says_the_file_has_no_side_and_writes_its_tables_by_name():
     assert 'no side: dollars here are dollars traded, not bought or sold' in src
     assert 'put(STOCKS_KEY, writes[STOCKS_KEY][0])' in src and 'put(HEAD_KEY, writes[HEAD_KEY][0])' in src
     assert src.index('put(STOCKS_KEY, writes[STOCKS_KEY][0])') < src.index('put(HEAD_KEY, writes[HEAD_KEY][0])')   # the headline last
-    assert 'if finger == state.get("fingerprint") and not dry and not event.get("force")' in src            # a day with nothing new costs a second
+    assert 'finger == state.get("fingerprint") and not dry and not event.get("force")' in src               # a day with no new week builds nothing
+    pure = text('aws', 'lambdas', 'justhodl-dark-pool-weekly', 'source', 'dp_build.py')
+    assert 'pct(a[1], vol_usd) if ok else None' in pure                                                       # dollars over dollars: a later split cannot move it
     for word in ('cusip', 'isin', 'figi', 'sedol'):
         assert '"%s"' % word not in src.lower() and ("'%s'" % word) not in src.lower(), word

@@ -1,9 +1,13 @@
-"""ops 7095 - dry run of justhodl-dark-pool-weekly on the runner. Read-only, re-runnable: the engine's own code reads the
-FINRA bank's weekly file and the whole-market daily files from the warehouse and builds its documents in memory; nothing
-is written and no function is invoked.
+"""ops 7095 - dry run of justhodl-dark-pool-weekly on the runner. Read-only, re-runnable: the engine's own code asks
+FINRA's OTC transparency service for the twelve newest weeks (through its one gate), reads the whole-market daily files
+from the warehouse and builds its documents in memory; nothing is written and no function is invoked.
+
+The first run of this op (2026-11-30 16:27 UTC) read the FINRA bank's own copy of the weekly file and found it stops in
+2023: the engine now asks FINRA itself and keeps each week. It also found NVIDIA's dark pools at a tenth of their size,
+shares as traded over shares restated for a later split: the share of volume is now dollars over dollars.
 
 Checks:
-  1. the bank's file is read: rows by tier and kind, the weeks, the first line's shape
+  1. FINRA answers: the weekly files on offer, the weeks asked, rows by tier and kind
   2. a stock's week: NVDA, AAPL, SPY, TSLA - dark-pool dollars, the rest of off-exchange, share of all volume
   3. the sums: the stocks of a tier add to FINRA's own figures for that week; a share of volume never passes 100%
   4. the boards and the venues
@@ -49,11 +53,13 @@ def main():
 
         r.heading("1. The run (in memory)")
         t0 = time.time()
-        out = L.run({"dry_run": True, "keep": True}, None)
+        out = L.run({"dry_run": True, "keep": True, "weeks": 12, "budget_s": 1500}, None)
         secs = time.time() - t0
         for line in out.get("notes") or []:
             say(line, 2600)
         say("result: %s" % json.dumps({k: v for k, v in out.items() if k not in ("kept", "notes")}, default=str))
+        say("FINRA %s" % ("answered once a token was sent (the plain request was refused)" if L._AUTH[0] else "answered the plain request: no credential was used"))
+        check(not out.get("unanswered") and (out.get("asked_now") or 0) >= 60, "FINRA answered every weekly file asked: %s asked, %s unanswered" % (out.get("asked_now"), out.get("unanswered")))
         if not check(bool(out.get("ok")) and (out.get("stocks") or 0) >= 5000, "built in %.0f s with %.0f MB at its peak: %s stocks, %s on their tier's newest week, %s weeks, as of %s" % (
                 secs, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, out.get("stocks"), out.get("current"), out.get("weeks"), out.get("as_of"))):
             r.kv(failed_checks=len(fails))
@@ -85,10 +91,10 @@ def main():
         tot = head["totals"]
         say("weeks in the totals: %d, %s to %s; last six [week, dark pools $bn, other off-exchange $bn, dark pools %% of volume, off-exchange %%]: %s" % (
             len(tot), tot[0][0] if tot else None, tot[-1][0] if tot else None, [(x[0], round(x[1] / 1e9, 1), round(x[2] / 1e9, 1), x[6], x[7]) for x in tot[-6:]]))
-        check(len(tot) >= 40 and all(x[1] > 0 for x in tot), "the totals run %d weeks, each with dark-pool dollars" % len(tot))
+        check(len(tot) >= 8 and all(x[1] > 0 for x in tot), "the totals run %d weeks (twelve asked; the smaller stocks are published two weeks later), each with dark-pool dollars" % len(tot))
         shares = [x[6] for x in tot if x[6] is not None]
         offs = [x[7] for x in tot if x[7] is not None]
-        check(len(shares) >= 20 and 5 < sorted(shares)[len(shares) // 2] < 20 and 30 < sorted(offs)[len(offs) // 2] < 65, "dark pools are a median %.1f%% of listed volume and all off-exchange trading %.1f%% (%d weeks with the whole tape)" % (
+        check(len(shares) >= 6 and 5 < sorted(shares)[len(shares) // 2] < 20 and 30 < sorted(offs)[len(offs) // 2] < 65, "dark pools are a median %.1f%% of listed volume and all off-exchange trading %.1f%% (%d weeks with the whole tape)" % (
             sorted(shares)[len(shares) // 2] if shares else 0, sorted(offs)[len(offs) // 2] if offs else 0, len(shares)))
         over = [x for x in rows if (x["off_pct"] or 0) > 100 or (x["ats_pct"] or 0) > 100]
         check(not over, "no stock's share of volume passes 100%% (%d do)" % len(over))
@@ -119,7 +125,7 @@ def main():
         blob = b" ".join(v[0] for k, v in list(kept.items())[:400]).decode("utf-8", "replace")
         ids = [w for w in re.findall(r'"([A-Z0-9]{9}|[A-Z]{2}[A-Z0-9]{9}[0-9])"', blob) if any(c.isdigit() for c in w) and any(c.isalpha() for c in w)]
         check(not ids and '"cusip"' not in blob.lower() and '"isin"' not in blob.lower(), "no identifier in 400 documents (%d identifier-shaped values)" % len(ids))
-        check(len(kept[L.HEAD_KEY][0]) < 1.5e6 and secs < 700, "headline %.0f KB; %.0f s on the runner" % (len(kept[L.HEAD_KEY][0]) / 1024, secs))
+        check(len(kept[L.HEAD_KEY][0]) < 1.5e6 and secs < 1500, "headline %.0f KB; %.0f s on the runner" % (len(kept[L.HEAD_KEY][0]) / 1024, secs))
         kinds = Counter(x["tier"] for x in rows)
         r.kv(failed_checks=len(fails), stocks=len(rows), tiers=dict(kinds), weeks=len(tot), seconds=round(secs), as_of=json.dumps(head["as_of"]))
         if fails:
