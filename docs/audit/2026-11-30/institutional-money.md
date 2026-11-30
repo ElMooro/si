@@ -77,6 +77,48 @@ are not function runs. Each engine's next run is its own, on its schedule.
 7078 / 7079 / 7080 first lights · 7081 the desk in a real browser · 7082 the engines' own runs (read-only) ·
 7083 harvest dry run · 7084 harvest backfill (on the runner) · 7085 harvest first light.
 
+## Corrected the same morning (2026-11-30, 12:45 to 15:10 UTC)
+
+The first own runs of the harvest, the ETF bank and the ETF universe were checked at 12:46 UTC (ops 7082, read-only):
+each ran once on its schedule, no error. Reading what they had published turned up three faults of this build. The
+flows had been checked against ETF Global to the dollar; the assets, the list of funds and the holders had not.
+
+| What was published | What it was | Now |
+|---|---|---|
+| 7,392 funds, $18.70tn of assets | 44 share classes of BlackRock's mutual funds from iShares' catalogue ($0.49tn, the S&P 500 index fund six times over); 1,529 tickers only FMP's file knew that no longer trade, at FMP's market value ($2.29tn: matured notes at $100bn each, old tickers, bonds marked as funds); gold twice (a trademark sign after the ticker) | 5,962 funds, $15.76tn |
+| "As of 2026-11-30" at 12:12 UTC | one issuer's early Monday file moved the day for everyone | the newest day a tenth of the funds have reached: 2026-11-27 |
+| AAR Corp 96% owned by funds; Roper, Trinity, CNH Industrial, Equinix likewise | a fund's line counted for a US stock whenever the ticker matched: Airbus in Paris, Roche in Zurich, Terna in Milan, a currency forward, bond funds' par amounts | a line counts only when it is that stock; the most-owned board is led by 45% |
+| A money fund led "what funds must sell" | a share class's ticker among the stocks | the look-through boards are of stocks |
+
+Every flow figure is unchanged ($11.30bn in a day, $63.59bn in five, $215.26bn in twenty): the tickers taken out
+carried no flow. The 13F side (managers, holdings, bought and sold) is untouched.
+
+Engines: `justhodl-etf-universe` 1.0.0 -> 1.0.4, `justhodl-etf-bank` 1.0.0 -> 1.0.3. In the bank: only what a catalogue
+calls an ETF; a workbook that refused waits its lap (the 37 refusals were the mutual funds); the metal trusts' share
+history is read; each line is kept with the exchange it trades on, and every workbook is due again, the largest first.
+
+Until the bank has read the international funds again (from its own run at 11:40 UTC on 2026-12-01, about three days
+for all 484), a line that an older file places abroad is not counted, so American depositary shares held by iShares'
+international funds (Taiwan Semiconductor in SOXX, Nu in EWZ) are missing from those stocks' holders.
+
+Known and left: in FMP's holdings file a foreign company can still share a US ticker (First Abu Dhabi Bank in VXUS
+under FRBA); only par amounts are told apart there. FMP's price for SNDK is an old company's, so that stock's share of
+shares outstanding reads low. The 48 share classes' and the dead tickers' own documents (`data/etf-universe/f/<T>.json`)
+stay in the bucket, linked from no table.
+
+### Runs started by hand for the corrections (each disclosed)
+
+| Engine | Started (UTC) | Took | Published |
+|---|---|---|---|
+| `justhodl-etf-universe` 1.0.2 | 13:26:08 | 86 s | share classes out |
+| `justhodl-etf-universe` 1.0.3 | 13:59:25 | 68 s | tickers that no longer trade out, gold once |
+| `justhodl-etf-universe` 1.0.4 | 15:01:16 | 86 s | a line counts only when it is that stock |
+
+The bank was not run by hand: its corrections begin with its own run at 11:40 UTC.
+
+Ops: 7089 / 7090 / 7091 the three corrected runs (APPLY, each bound to one version, never a follow-up check) ·
+7076 / 7077 the dry runs before each deploy · 7082 the own-runs check, which lists the disclosed runs.
+
 ## Open
 
 - A name that changed its identifier (Exxon Mobil) shows a short quarter history: the older quarters were read
@@ -86,4 +128,4 @@ are not function runs. Each engine's next run is its own, on its schedule.
   FINRA's ATS (dark pool) file; an actions feed (13D / 13G, Form 4).
 - The four things found broken or stale in the audit, each on Khalid's word.
 - Khalid's steps: ETF Global's free "ETF Daily Fund Flows" on AWS Data Exchange (a subscription and its terms are his
-  to accept), so the 5,564 funds still read from ETF Global keep daily flows after Massive.
+  to accept), so the 5,452 funds still read from ETF Global keep daily flows after Massive.

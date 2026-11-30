@@ -42,7 +42,8 @@ ENGINES = [
      "first": datetime(2026, 11, 30, 12, 12, tzinfo=UTC), "modules": ("lambda_function.py", "eu_build.py"), "max_s": 600, "max_mb": 2700,
      # ops 7089: one corrected run (mutual fund share classes left out), disclosed to Khalid
      # ops 7090: one more (tickers that no longer trade left out, gold once), disclosed with it
-     "also_by_hand": [datetime(2026, 11, 30, 13, 26, 8, tzinfo=UTC), datetime(2026, 11, 30, 13, 59, 25, tzinfo=UTC)]},
+     # ops 7091: and one (a fund's line counts for a US stock only when it is that stock), disclosed with them
+     "also_by_hand": [datetime(2026, 11, 30, 13, 26, 8, tzinfo=UTC), datetime(2026, 11, 30, 13, 59, 25, tzinfo=UTC), datetime(2026, 11, 30, 15, 1, 16, tzinfo=UTC)]},
     {"fn": "justhodl-institutions", "sched": "justhodl-institutions-daily", "cron": "cron(22 23 * * ? *)", "at": (23, 22), "hand": datetime(2026, 11, 30, 4, 28, 30, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 23, 22, tzinfo=UTC), "modules": ("lambda_function.py", "inst_build.py"), "max_s": 700, "max_mb": 5200},
 ]
@@ -235,6 +236,13 @@ def main():
             check(srcs.get("not_trading_left_out") is not None and sum(f.get("aum") or 0 for f in est) < 0.02 * tot["aum"] and not [f for f in big40 if f.get("src") == "fmp"] and not odd,
                   "estimated from FMP's file: %d funds, $%.1fbn (under 2%% of the whole); %s tickers that no longer trade left out; none of the forty largest is an estimate; %d tickers are not a ticker" % (
                       len(est), sum(f.get("aum") or 0 for f in est) / 1e9, srcs.get("not_trading_left_out"), len(odd)))
+            lt = U["lookthrough"]
+            say("most owned by funds: %s" % [(x["t"], x["out"], x["funds"]) for x in lt["most_owned"][:10]])
+            told = srcs.get("lines_not_the_us_security") or {}
+            check(lt["most_owned"] and lt["most_owned"][0]["out"] <= 65 and sum(told.values()) > 0 and not [x for name in lt for x in lt[name] if re.fullmatch(r"[A-Z]{4}X", str(x.get("t")))],
+                  "the stock most owned by funds is owned %s%%; %d lines told apart from the US stock whose ticker they carry; no share class on a look-through board" % (lt["most_owned"][0]["out"], sum(told.values())))
+            hold_src = srcs.get("holdings") or {}
+            say("holdings by source: %s" % hold_src)
             for t in ("SPY", "IVV", "QQQ", "TQQQ", "SOXL"):
                 f = get("data/etf-universe/f/%s.json" % t)
                 say("%s: source %s, as of %s, %d days, 1d %s 5d %s 20d %s 60d %s ($m), holdings %s from %s" % (t, f.get("src"), f.get("as_of"), len(f["series"]), *[None if f.get(k) is None else round(f[k] / 1e6) for k in ("w1", "w5", "w20", "w60")],

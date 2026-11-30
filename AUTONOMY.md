@@ -1011,3 +1011,43 @@ Record: `docs/audit/2026-11-29/dollar-world-map.md`.
 13. **Invesco's holdings address answers 500; Vanguard, Schwab, WisdomTree and VanEck refuse the runner.** Their
     funds' flows come from ETF Global while it lasts, then from FMP's shares (refreshed every few days, no one-day
     figure). Subscribing to ETF Global's own free product on AWS Data Exchange is Khalid's step.
+
+## Traps banked — ops 7089–7091 (the ETF universe corrected the morning after, 2026-11-30)
+
+The flows were checked against ETF Global to the dollar at first light; the **assets, the fund list and the holders
+were not looked at**, and three things were wrong in what was published for nine hours.
+
+1. **Look at the largest rows of anything published.** The largest-funds list would have shown it at once: notes of a
+   bank at $213bn, gold twice, an old ticker beside its new one. A sum that agrees with a provider proves the sum, not
+   the rows it was not compared on.
+2. **An issuer's catalogue is not a list of its ETFs.** iShares' US catalogue carries 44 share classes of BlackRock's
+   index mutual funds (`productView: ["mutualFund"]`), each entry with the WHOLE fund's assets (the S&P 500 index fund
+   six times over, $484bn). Keep what the catalogue itself calls an ETF; a five-letter ticker ending in X is a mutual
+   fund's share class and never an exchange-traded fund. They were also the 37 workbooks that answered 400.
+3. **FMP's `isEtf` is not "a fund that trades".** 1,380 of the 1,456 tickers only FMP's file knew were marked
+   `isActivelyTrading: false`: matured notes whose `marketCap` is a hundred billion dollars each (Barclays', iPath's),
+   bonds of companies, closed funds, the old ticker of a renamed fund (SPLG beside SPYM). $2.29tn that was no fund's
+   assets. No estimate is made for a ticker FMP says does not trade. FMP's flag disagrees with ETF Global or an issuer
+   on 25 of 5,750 live funds ($0.5bn).
+4. **A catalogue prints a trademark sign after a ticker** (State Street: `GLD®`, `GLDM®`), so gold stood twice. A
+   ticker is read as an exchange writes it, where it is read and where a ledger is loaded.
+5. **A fund's line is not the US stock because the ticker matches.** IEFA's Airbus is `AIR` in Paris and AAR Corp is
+   `AIR` in New York ("96% owned by funds"); Terna / Trinity (`TRN`), Roche / Roper (`ROP`), Power Finance of India /
+   Premier Financial (`PFC`); a bond fund prints the issuer's ticker beside a par amount; a currency forward is named
+   `CNH`; a cash line is named `CASH`. An iShares workbook says what a line is (Asset Class) and where it trades
+   (Exchange): count a line only when it is an equity on a US exchange. **A like price does not tell an ADR from a
+   namesake** (Roche is worth a share what Roper is). `Nasdaq Omx Nordic` and `Nyse Euronext - Euronext Paris` are not
+   US exchanges: match the names whole.
+6. **A reference price can be an old company's.** FMP's price for SNDK is the SanDisk of 2016 ($85 against $1,151):
+   a "twice or half the price" test set Sandisk aside in VOO, VTI and VUG. From a file that says nothing of a line,
+   only a par amount (worth a unit under a fifth of the price) is told apart.
+7. **A bound in a check can encode yesterday's wrong number.** "At least 6,000 funds" failed the corrected run
+   (5,962): the 6,000 had counted the tickers that no longer trade.
+8. **A workbook that refuses must be marked as asked.** Unmarked, the refusals headed every run and a dry run of 25
+   read none. The rotation is one pure rule (never asked first, the largest first; then the longest ago, read or
+   not). When the bank keeps more of a line, the set of fields is numbered and every workbook is due again; a file on
+   record with fewer fields is kept anew even on the same publication day.
+9. **A trust that holds metal has no holdings sheet** (IAU, SLV, IAUM): its history of shares is read all the same.
+10. **A corrected run is an APPLY op bound to one version** (`TARGET`), that reads what is published before, runs the
+    function once, and does not run it again once that version has published. The own-runs check lists each disclosed
+    run by hand so that it is not counted as the engine's own.
