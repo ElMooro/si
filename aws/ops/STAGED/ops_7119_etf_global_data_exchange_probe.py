@@ -66,8 +66,8 @@ def main():
         # ------------------------------------------------------------------------------------------------ 1. who asks
         r.section("1. Who is asking")
         ident = boto3.client("sts", region_name="us-east-1").get_caller_identity()
-        role = str(ident.get("Arn") or "").split("/")[1] if "/" in str(ident.get("Arn") or "") else "?"
-        say("account %s, the runner's role %s" % (ident.get("Account"), role))
+        arn = str(ident.get("Arn") or "")
+        say("account %s, the runner asks as %s %s" % (ident.get("Account"), "the user" if ":user/" in arn else "the role", arn.split("/")[1] if "/" in arn else "?"))
 
         # --------------------------------------------------------------------------------------- 2. entitled data sets
         r.section("2. Data sets the account is entitled to")
