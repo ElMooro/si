@@ -1094,3 +1094,41 @@ were not looked at**, and three things were wrong in what was published for nine
     only writes another file included. Write such a file with the Write tool; in a test build the constant's name
     from two strings.
 16. **A family's funds do not all fit one run.** Order by size before by name, or the first days read the small ones.
+
+## Traps banked — ops 7112–7118 (every ETF without Massive: flows from the issuers and from FMP's copy, 2026-11-30)
+
+1. **An issuer that posts a daily figure usually posts its history too.** The bank kept State Street's and Invesco's
+   shares from the day it was born and waited three weeks for 21 sessions. State Street has a NAV history workbook a
+   fund (`navhist-us-en-<ticker>.xlsx`), Invesco a list of every day (`.../navs?...&startDate=`): $3.0tn of funds moved
+   to their issuers' figures in one run. Probe for the history before building a ledger that grows a day at a time.
+2. **A fund's own books count a day's creations in the NEXT day's shares.** Most State Street and Invesco funds run
+   one session behind ETF Global's dating of the same count; trusts that hold metal are dated the same day. Compare
+   two sources of shares at the session that fits (the one before, the same, the one after), or flow sums over a
+   window will "disagree" by the two end days.
+3. **FMP's `etf/info` net assets are the issuer's own dated figure - except where the issuer rounds, pairs it with
+   another day's NAV, or gives the whole fund.** Fine for nearly every issuer (within 0.1% of ETF Global's same
+   session); rounded month-ends for Vanguard, Fidelity, ARK, GMO (a figure coarser than a part in ten thousand is
+   never a row); stale assets beside a fresh NAV (keep a reading only when the NET ASSETS moved); every share class
+   of a fund for Dimensional's share-class funds (DFAC $85bn against $49bn).
+4. **FMP's market value of a fund is no yardstick for its assets.** Its shares lag by weeks: held to "within 1.5
+   times", it turned away 1,691 funds ($907bn) whose copied figures matched ETF Global to a tenth of a percent. Use the
+   source that is about to stop to teach the system WHILE it is there: the universe keeps, fund by fund, what ETF
+   Global said of the copied figure, for the day ETF Global is gone.
+5. **FMP gives NAV to the cent: net assets over NAV is off by up to half a cent of NAV a day.** Sums over a week are
+   right (the error is in the two ends); a day's flow smaller than a cent of NAV is rounding. Hold a level of shares
+   and book a flow only when the day passes the band.
+6. **FMP does not date `etf/info`.** `updatedAt` is when FMP read the issuer's page (most funds 10:00-16:00 UTC the
+   next day). The figure is the last session closed before that UTC day; when that is not after the newest day held
+   and the figure differs, it is the next session's. Measured: the day so given carries that session's NAV at ETF
+   Global on 98.1% of funds.
+7. **A session calendar by rule needs no other engine.** Weekdays less the exchanges' holidays (Easter by the
+   computus; a holiday on a Saturday closes the Friday before, except New Year's Day) - and, where a large fund's own
+   ledger covers the span, the days that ledger lacks (closings by decree).
+8. **A slice between two markers takes everything between them.** Replacing "from `APART =` to `def series_copy`" cut
+   a function that sat between; the tests caught it. After a cut by markers, run the tests before anything else.
+9. **`ops ... | awk 'length($0) < 6000'` lets a fixture's base64 lines through** (they are 1,000-16,000 characters).
+   Read reports with `awk 'length($0) < 3000'`.
+10. **A dry run that compares with the site must read the site with the op's own client.** A helper name that does not
+    exist, inside `try/except`, became "the headline on the site: None" and a failed check. Print the exception's type.
+11. **7,450 small FMP documents at sixteen a second take 480 s and are never told "too many".** One engine, once a
+    day, 5.8 MB; about $0.24 a month of Lambda time.
