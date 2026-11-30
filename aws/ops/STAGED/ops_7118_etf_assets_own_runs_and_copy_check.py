@@ -252,6 +252,25 @@ def main():
         for src, n in picked.most_common():
             say("  %-64s %5d funds %9s (%.1f%%)" % (src, n, bn(dollars[src]), 100.0 * dollars[src] / max(1.0, whole)))
         say("left without a daily series, by issuer: %s" % [(k, bn(v)) for k, v in left.most_common(10)])
+        # ------------------------------------------------------------------------- 5. what a fund is, without ETF Global
+        r.section("5. FMP's words for what a fund is, against ETF Global's profile of it (a measure)")
+        pairs, iss_pairs = Counter(), Counter()
+        for t, d in info.items():
+            f = funds.get(t)
+            if f and f.get("cls") and d.get("asset_class"):
+                pairs[(str(f["cls"]), str(d["asset_class"]))] += 1
+            if f and f.get("issuer") and d.get("issuer"):
+                iss_pairs[(str(f["issuer"]), str(d["issuer"]))] += 1
+        by_cls = {}
+        for (ours, theirs), n in pairs.items():
+            by_cls.setdefault(ours, []).append((n, theirs))
+        for ours, lst in sorted(by_cls.items(), key=lambda kv: -sum(n for n, _w in kv[1])):
+            say("  %-22s %5d funds; FMP calls them: %s" % (ours, sum(n for n, _w in lst), [(w, n) for n, w in sorted(lst, reverse=True)[:9]]))
+        no_prof = [t for t, f in funds.items() if not f.get("cls")]
+        say("funds the universe has no class for: %d, %s; of them FMP names a class for %d: %s" % (
+            len(no_prof), bn(sum(funds[t].get("aum") or 0 for t in no_prof)), sum(1 for t in no_prof if (info.get(t) or {}).get("asset_class")),
+            dict(Counter((info.get(t) or {}).get("asset_class") for t in no_prof).most_common(8))))
+        say("issuer names, ETF Global's -> FMP's, the commonest: %s" % [("%s -> %s" % k, n) for k, n in iss_pairs.most_common(30)], 2600)
         r.kv(read_only=True, failed=len(fails), own_runs=len(own), deepest_days=deep, issuer_bn=round(dollars["issuer"] / 1e9), copy_bn=round(dollars["copy"] / 1e9))
         if fails:
             raise SystemExit(1)
