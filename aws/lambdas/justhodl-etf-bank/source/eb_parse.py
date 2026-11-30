@@ -100,8 +100,17 @@ def row(day, nav, shares, aum=None):
 
 
 # ---------------------------------------------------------------------------------------------------------- catalogues
+def is_etf(entry):
+    """iShares' US catalogue also lists BlackRock's index mutual funds: an entry a share class, each with the whole fund's assets."""
+    view = entry.get("productView")
+    views = [str(x).lower() for x in (view if isinstance(view, (list, tuple)) else [view] if view else [])]
+    if views:
+        return "etf" in views
+    return "MUTUAL" not in str(entry.get("productType") or "").upper()
+
+
 def ishares_screener(text):
-    """{ticker: {name, pid, page, asset_class, row}} for every fund of iShares' US catalogue."""
+    """{ticker: {name, pid, page, asset_class, row, etf}} for every entry of iShares' US catalogue; `etf` is the catalogue's own word."""
     doc = json.loads(text)
     if not isinstance(doc, dict) or not 50 <= len(doc) <= 3000:
         raise NotHandled("iShares catalogue size")
@@ -117,8 +126,8 @@ def ishares_screener(text):
         ad = iso(v.get("totalNetAssetsFundAsOf") or v.get("totalNetAssetsAsOf")) or nd
         r = row(nd, nav, (aum / nav) if nav and aum and nd == ad else None, aum)
         out[t] = {"name": str(v.get("fundName") or "")[:90], "pid": str(v.get("portfolioId") or pid), "page": v.get("productPageUrl"),
-                  "asset_class": v.get("aladdinAssetClass"), "row": r}
-    if sum(1 for v in out.values() if v["row"]) < 50:
+                  "asset_class": v.get("aladdinAssetClass"), "row": r, "etf": is_etf(v)}
+    if sum(1 for v in out.values() if v["row"] and v["etf"]) < 50:
         raise NotHandled("iShares catalogue carries no NAV and net assets")
     return out
 
@@ -238,8 +247,9 @@ def ishares_workbook(raw):
         raise NotHandled("iShares download is not a workbook")
     sheets = _sheets(text)
     hold, hist = sheets.get("Holdings"), sheets.get("Historical")
-    if hold is None or hist is None:
+    if hold is None and hist is None:
         raise NotHandled("iShares workbook sheets")
+    hold = hold or []                    # a trust that holds metal has no holdings sheet; its history of shares is read all the same
     as_of = shares = None
     head_at = None
     for i, cells in enumerate(hold[:25]):

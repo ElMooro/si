@@ -78,6 +78,11 @@ def main():
         by_t = {f["t"]: f for f in funds}
         say("sources: %s" % json.dumps(head["sources"])[:1500])
         say("totals: %s" % json.dumps(head["totals"]))
+        fundlike = [f for f in funds if len(str(f["t"])) == 5 and str(f["t"]).isalpha() and str(f["t"]).endswith("X")]
+        left = head["sources"].get("mutual_fund_share_classes_left_out")
+        check(not [f for f in fundlike if f["src"] == "issuer"] and left is not None,
+              "no fund read from an issuer's own figures carries a mutual fund's ticker; share classes left out %s; such tickers that ETF Global or FMP call an ETF: %s" % (
+                  left, [(f["t"], f["src"], round((f["aum"] or 0) / 1e9, 2)) for f in fundlike][:12]))
         for b in ("in1", "out1", "in5", "out5", "in20", "out20", "in5_pct", "out5_pct", "runs_in", "runs_out"):
             say("%s: %s" % (b, [(x["t"], round((x.get("w1" if b.endswith("1") else ("w20" if "20" in b else "w5")) or 0) / 1e6), x.get("p5"), x.get("run"), x["src"]) for x in head["boards"][b][:8]]))
         say("asset classes: %s" % [(g["name"], g["n"], round(g["aum"] / 1e9), round(g["w1"] / 1e6), round(g["w5"] / 1e6), round(g["w20"] / 1e6)) for g in head["by"]["asset_class"]])

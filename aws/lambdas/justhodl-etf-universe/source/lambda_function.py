@@ -215,7 +215,10 @@ def build(event, log, generated):
         ledgers[src], ledger_at[src] = doc.get("funds") or {}, doc.get("updated_at")
     issuer_of = B.issuer_of
 
-    tickers = set(eg) | {t for src in ISSUERS for t in ledgers[src]} | {t for t, m in meta.items() if m["etf"]} | set(prof)
+    known = set(eg) | {t for t, m in meta.items() if m["etf"]} | set(prof)
+    # an issuer's catalogue may list its mutual funds beside its ETFs: a share class nobody else calls an ETF is not one
+    classes = {t for src in ISSUERS for t in ledgers[src] if B.share_class(t)} - known
+    tickers = known | ({t for src in ISSUERS for t in ledgers[src]} - classes)
     both, noted = {}, {}
     newest = []
     for t in tickers:
@@ -326,7 +329,7 @@ def build(event, log, generated):
     log.append("holdings: %s; %d securities held by at least one fund" % (dict(n_hold), len(stock_rows)))
     return {"funds": funds, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold),
             "both_sources": n_both, "splits": sum(1 for v in notes.values() for n in v if "split" in n[1]), "set_aside": sum(1 for v in notes.values() for n in v if "set aside" in n[1]),
-            "round_trips": sum(1 for v in notes.values() for n in v if "heartbeat" in n[1]),
+            "round_trips": sum(1 for v in notes.values() for n in v if "heartbeat" in n[1]), "share_classes": len(classes),
             "inputs": {"etf_global_files": eg_files, "profiles_built_at": prof_built, "profiles": len(prof), "ledgers_updated_at": ledger_at, "fmp_profile_date": fmp_day},
             "profiles": (prof, prof_built) if prof_new else None}
 
@@ -350,7 +353,7 @@ def headline(res, generated):
             "totals": {"funds": len(funds), "current": len(cur), **tot, "in5": sum(1 for f in cur if (f["w5"] or 0) > 0), "out5": sum(1 for f in cur if (f["w5"] or 0) < 0)},
             "sources": {"funds": res["by_source"], "aum_usd": {k: r0(v) for k, v in aum_by.items()}, "holdings": res["holdings_by_source"],
                         "funds_in_both_issuer_and_etf_global": res["both_sources"], "splits_taken_out": res["splits"], "days_set_aside": res["set_aside"], "round_trips_netted": res["round_trips"],
-                        "inputs": res["inputs"]},
+                        "mutual_fund_share_classes_left_out": res["share_classes"], "inputs": res["inputs"]},
             "by": {"asset_class": B.grouped(funds, "cls"), "category": B.grouped([{**f, "cc": "%s / %s" % (f["cls"], f["cat"]) if f["cls"] and f["cat"] else None} for f in funds], "cc"),
                    "focus": B.grouped(funds, "focus")[:60], "issuer": B.grouped(funds, "issuer")[:60], "region": B.grouped(funds, "region"), "leverage": B.grouped(funds, "lev"),
                    "management": B.grouped(funds, "active")},

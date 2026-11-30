@@ -19,7 +19,7 @@ import math
 import re
 
 SCHEMA = "etf-universe.v1"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 WINDOWS = (1, 5, 20, 60)
 STALE_DAYS = 6               # a fund whose newest day is older than this against the market's newest day is not ranked
 GAP_DAYS = 5                 # two ledger days further apart than this are not one session apart: no flow is made of them
@@ -195,6 +195,12 @@ def brief(notes, market_day, days=30):
         what = "created and redeemed again" if "heartbeat" in text else ("a day set aside" if "set aside" in text else ("split taken out" if "split" in text else text[:40]))
         out.append("%s %d %s" % (("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")[int(d[5:7]) - 1], int(d[8:10]), what))
     return "; ".join(out) or None
+
+
+def share_class(ticker):
+    """A mutual fund's share class: five letters ending in X. No exchange-traded fund carries such a ticker."""
+    t = str(ticker or "")
+    return len(t) == 5 and t.isalpha() and t.endswith("X")
 
 
 def market_day_of(newest_days):

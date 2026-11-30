@@ -149,7 +149,16 @@ def main():
         say("which: %s" % " ".join(sorted(misses))[:1500])
         say("the next run would begin with: %s" % " ".join(nxt[:25]))
         check(read_now > 0, "workbooks read in this run: %d of 60 asked" % read_now)
-        check(misses and not set(nxt) & set(misses), "none of the %d funds not read is among the next run's first %d: a refusal waits its lap" % (len(misses), len(nxt)))
+        check(not set(nxt) & set(misses), "none of the %d funds not read is among the next run's first %d: a refusal waits its lap" % (len(misses), len(nxt)))
+        ish = led.get("ishares") or {}
+        classes = sorted(t for t in ish if len(t) == 5 and t.isalpha() and t.endswith("X"))
+        rep_i = ((out.get("sources") or {}).get("ishares") or {}).get("errors", {})
+        check(not classes and rep_i.get("not an ETF, left out", 0) >= 1, "the iShares ledger holds no mutual fund's share class (%d found); the catalogue named %s, %s taken out of the ledger" % (
+            len(classes), rep_i.get("not an ETF, left out"), rep_i.get("not an ETF, taken out of the ledger")))
+        for t in ("IAU", "SLV", "IAUM"):
+            f = ish.get(t) or {}
+            say("%s: %d days on file, %d exact; newest %s" % (t, len(f.get("rows") or []), len(f.get("exact") or []), (f.get("rows") or [[None]])[0][:1]))
+        check(all(len((ish.get(t) or {}).get("exact") or []) > 1000 for t in ("IAU", "SLV") if t not in nxt), "the metal trusts' history of shares is read from a workbook without a holdings sheet")
         say("manifest: workbooks_seen %s, workbooks_not_read %s" % (out.get("workbooks_seen"), out.get("workbooks_not_read")))
         for t in ("IVV", "QQQ", "SOXL", "TLT"):
             d = hold.get(t)

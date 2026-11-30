@@ -160,6 +160,13 @@ def test_what_a_fund_bought_and_sold_between_two_publications():
     assert B.top_rows([{"t": "A", "w": 1.0}, {"t": "B", "w": 9.0}], 1) == [["B", None, 9.0, None, None]]
 
 
+def test_a_mutual_funds_share_class_is_told_by_its_ticker():
+    for t in ("BSPIX", "WFSPX", "MAIIX", "VFIAX"):
+        assert B.share_class(t), t
+    for t in ("IVV", "SPY", "QQQ", "SOXL", "IBIT", "IAUM", "XLK", "X", "DAX", "GDX", "GDXJ", "BRK.B", "FBTCX1", None, ""):
+        assert not B.share_class(t), t
+
+
 def test_one_issuers_early_file_does_not_move_the_day_the_universe_is_read_for():
     # Monday 2026-11-30, before the open: 138 Direxion funds carry a file dated that day, 5,869 funds end on Friday
     days = ["2026-11-27"] * 5869 + ["2026-11-30"] * 138 + ["2026-11-25"] * 300 + [""] * 40

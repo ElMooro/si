@@ -195,7 +195,15 @@ def run(event, context):
         try:
             if st != 200:
                 raise E.NotHandled("status %d" % st)
-            cat = E.ishares_screener(raw.decode("utf-8", "replace"))
+            listed = E.ishares_screener(raw.decode("utf-8", "replace"))
+            cat = {t: v for t, v in listed.items() if v["etf"]}
+            for t in set(listed) - set(cat):
+                # a mutual fund's share class: its entry carries the whole fund's assets, so no shares can be made of it, and it has no workbook
+                src.errors["not an ETF, left out"] += 1
+                if src.ledger.pop(t, None) is not None:
+                    src.errors["not an ETF, taken out of the ledger"] += 1
+                seen.pop(t, None)
+                missed.pop(t, None)
             for t, v in cat.items():
                 if v["row"]:
                     src.take(t, [v["row"]], name=v["name"])           # derived (net assets / NAV): never over a day the workbook gave exactly

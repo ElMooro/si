@@ -31,7 +31,12 @@ def test_ishares_catalogue_gives_shares_as_net_assets_over_nav():
                      "navAmount": {"d": "731.39", "r": 731.388835}, "navAmountAsOf": {"d": "Nov 27, 2026", "r": 20261127}, "totalNetAssets": {"r": 847277395824.07},
                      "totalNetAssetsFund": {"r": 847277395824.07}, "totalNetAssetsFundAsOf": {"r": 20261127}, "aladdinAssetClass": "Equity"}
     doc["1"]["totalNetAssetsFundAsOf"] = {"r": 20261125}                 # net assets of another day than the NAV: no shares are made of them
+    doc["239726"]["productView"] = ["etf"]
+    doc["282302"] = {"localExchangeTicker": "BSPIX", "fundName": "iShares S&P 500 Index Fund", "portfolioId": 282302, "navAmount": {"r": 800.0}, "navAmountAsOf": {"r": 20261127},
+                     "totalNetAssetsFund": {"r": 58e9}, "totalNetAssetsFundAsOf": {"r": 20261127}, "productView": ["mutualFund"], "productType": "BLK_MUTUAL_FUND_DATA"}
     cat = E.ishares_screener(json.dumps(doc))
+    assert cat["IVV"]["etf"] is True and cat["X2"]["etf"] is True and cat["BSPIX"]["etf"] is False       # a share class of a mutual fund is named, and named for what it is
+    assert E.is_etf({"productType": "BLK_MUTUAL_FUND_DATA"}) is False and E.is_etf({"productView": "etf"}) is True
     r = cat["IVV"]["row"]
     assert r[0] == "2026-11-27" and abs(r[2] - 1158450000) < 1 and cat["IVV"]["pid"] == "239726"      # the issuer's own shares outstanding that day
     assert cat["X1"]["row"] is None and cat["X2"]["row"][2] == 100.0
@@ -121,6 +126,15 @@ def test_ishares_workbook_holdings_and_history_without_identifiers():
                            "loc": "United States", "ccy": "USD"}]
     assert wb["history"] == [["2026-11-27", 731.388835, 1158450000.0, round(731.388835 * 1158450000.0, 2)], ["2026-11-25", 719.874874, 1157650000.0, round(719.874874 * 1157650000.0, 2)]]
     assert "037833100" not in json.dumps(wb)                             # the CUSIP column is never read
+    trust = WORKBOOK[:WORKBOOK.index('<ss:Worksheet ss:Name="Holdings"')] + WORKBOOK[WORKBOOK.index('<ss:Worksheet ss:Name="Historical"'):]
+    wb = E.ishares_workbook(trust.encode())                              # a trust that holds metal: no holdings sheet, the same history of shares
+    assert wb["rows"] == [] and wb["as_of"] is None and [h[0] for h in wb["history"]] == ["2026-11-27", "2026-11-25"]
+    try:
+        E.ishares_workbook(WORKBOOK[:WORKBOOK.index('<ss:Worksheet ss:Name="Holdings"')].encode() + b'<ss:Worksheet ss:Name="Disclaimers"><ss:Table></ss:Table></ss:Worksheet></ss:Workbook>')
+    except E.NotHandled:
+        pass
+    else:
+        raise AssertionError("a workbook with neither sheet was read")
     try:
         E.ishares_workbook(b"<!DOCTYPE html><html>blocked</html>")
     except E.NotHandled:
