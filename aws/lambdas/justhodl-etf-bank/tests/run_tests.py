@@ -125,7 +125,7 @@ def test_ishares_workbook_holdings_and_history_without_identifiers():
     wb = E.ishares_workbook(WORKBOOK.encode())
     assert wb["as_of"] == "2026-11-27" and wb["shares"] == 1158450000.0
     assert wb["rows"] == [{"t": "AAPL", "n": "APPLE", "sector": "Information Technology", "cls": "Equity", "mv": 70439442096.66, "w": 8.31, "q": 196461879.0, "px": 358.54,
-                           "loc": "United States", "ccy": "USD"}]
+                           "loc": "United States", "exch": "NASDAQ", "ccy": "USD"}]                # where the line trades is kept: AIR in Paris is not AIR in New York
     assert wb["history"] == [["2026-11-27", 731.388835, 1158450000.0, round(731.388835 * 1158450000.0, 2)], ["2026-11-25", 719.874874, 1157650000.0, round(719.874874 * 1157650000.0, 2)]]
     assert "037833100" not in json.dumps(wb)                             # the CUSIP column is never read
     trust = WORKBOOK[:WORKBOOK.index('<ss:Worksheet ss:Name="Holdings"')] + WORKBOOK[WORKBOOK.index('<ss:Worksheet ss:Name="Historical"'):]

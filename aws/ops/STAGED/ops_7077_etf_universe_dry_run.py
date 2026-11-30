@@ -63,7 +63,7 @@ def main():
         out = L.run({"dry_run": True, "keep": True}, None)
         secs = time.time() - t0
         for line in out.get("notes") or []:
-            say(line)
+            say(line, 5200 if line.startswith("lines that carry") else 1900)
         say("result: %s" % json.dumps({k: v for k, v in out.items() if k not in ("kept", "notes")}, default=str)[:1800])
         check(bool(out.get("ok")) and (out.get("funds") or 0) >= 4000, "built in %.0f s with %.0f MB at its peak: %s funds as of %s, %s securities held by a fund" % (
             secs, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, out.get("funds"), out.get("as_of"), out.get("stocks")))
@@ -126,7 +126,8 @@ def main():
         say("look-through bought: %s" % [(x["t"], round((x["lt5"] or 0) / 1e6), x["funds"], x["out"]) for x in head["lookthrough"]["bought"][:10]])
         say("look-through sold: %s" % [(x["t"], round((x["lt5"] or 0) / 1e6), x["funds"], x["out"]) for x in head["lookthrough"]["sold"][:10]])
         say("most owned by funds: %s" % [(x["t"], x["out"], x["funds"]) for x in head["lookthrough"]["most_owned"][:10]])
-        for x in head["lookthrough"]["most_owned"][:7]:                  # a stock nine tenths owned by funds: which holders make it so
+        check(head["sources"].get("lines_not_the_us_security") is not None, "lines that carry a US ticker and are not that security are told apart: %s" % head["sources"].get("lines_not_the_us_security"))
+        for x in head["lookthrough"]["most_owned"][:12]:                 # the stocks most owned by funds: which holders make it so
             k = "data/etf-universe/s/%s.json" % x["t"]
             if k in kept:
                 sd = json.loads(kept[k][0])

@@ -160,6 +160,24 @@ def test_what_a_fund_bought_and_sold_between_two_publications():
     assert B.top_rows([{"t": "A", "w": 1.0}, {"t": "B", "w": 9.0}], 1) == [["B", None, 9.0, None, None]]
 
 
+def test_a_funds_line_is_the_us_stock_only_when_it_is_that_stock():
+    airbus = {"t": "AIR", "n": "AIRBUS GROUP", "cls": "Equity", "mv": 973105994.08, "q": 4544935.0, "loc": "France"}
+    assert not B.us_line(airbus, 101.5)                                                    # AIR in Paris is not AAR Corp in New York (no exchange on file: the price tells)
+    assert not B.us_line({**airbus, "exch": "Nyse Euronext - Euronext Paris"}, 214.0)      # with the exchange on file, a like price abroad does not make it the stock
+    assert B.us_line({"cls": "Equity", "mv": 1e6, "q": 1e4, "loc": "United States", "exch": "NYSE Texas"}, 100.0)                # a US exchange written a new way, a line placed here, the same price
+    assert not B.us_line({"cls": "Equity", "mv": 1e6, "q": 1e4, "loc": "United States", "exch": "NYSE Texas"}, 300.0)
+    assert B.us_line({"cls": "Equity", "mv": 527651109.97, "q": 5966879.0, "loc": "China", "exch": "NASDAQ"}, 88.4)             # an ADR: placed in China, traded in New York
+    assert B.us_line({"cls": "Equity", "mv": 527651109.97, "q": 5966879.0, "loc": "China"}, 88.4)                                # the same line from a file kept before the exchange was
+    assert not B.us_line({"cls": "Fixed Income", "mv": 6.1e6, "q": 6207000.0, "loc": "United States"}, 172.0)                    # a bond of the company: its par is not shares
+    assert not B.us_line({"cls": "Forwards", "mv": 1.1e6, "q": 2594177000.0, "loc": "United States"}, 11.0)                      # a currency forward named like a stock
+    assert B.us_line({"cls": "Equity", "mv": 70439442096.66, "q": 196461879.0, "loc": "United States", "exch": "NASDAQ"}, 12.0)  # on a US exchange it is the stock whatever a stale price says
+    assert B.us_line({"mv": 1e6, "q": 1e4}, 100.0) and not B.us_line({"mv": 1e6, "q": 1e6}, 100.0) and B.us_line({"q": 5.0}, None)    # a file that says nothing: only a gross mismatch decides
+    assert not B.us_line({"cls": "Equity", "mv": 1.0e6, "q": 1.0e5, "exch": "Nasdaq Omx Nordic"}, 55.0) and not B.us_line({"cls": "Equity", "mv": 1e6, "q": 1e5, "exch": "London Stock Exchange"}, 30.0)
+    assert B.shown({"t": "AIR", "n": "AIRBUS GROUP", "us": False}) == (None, "AIRBUS GROUP (AIR)") and B.shown({"t": "AAPL", "n": "APPLE", "us": True}) == ("AAPL", "APPLE")
+    assert B.shown({"t": "MSFT", "n": "MICROSOFT"}) == ("MSFT", "MICROSOFT") and B.shown({"t": None, "n": "USD CASH", "us": False}) == (None, "USD CASH")
+    assert B.top_rows([{"t": "AIR", "n": "AIRBUS GROUP", "w": 0.5, "q": 1.0, "mv": 2.0, "us": False}], 1) == [[None, "AIRBUS GROUP (AIR)", 0.5, 1.0, 2.0]]
+
+
 def test_an_estimated_funds_assets_cannot_be_many_times_what_its_whole_holdings_are_worth():
     whole = [{"t": "A", "w": 60.0, "mv": 6e7}, {"t": "B", "w": 39.0, "mv": 4e7}]
     assert B.held_assets(9.27e9, whole) == 1e8                                   # FMP's market value is ninety times the holdings: the holdings are the fund

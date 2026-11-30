@@ -23,7 +23,7 @@ import math
 import re
 
 SCHEMA = "etf-bank.v1"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 KEEP_ROWS = 420                 # days of ledger kept per fund and source
 MONTHS = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
 ISSUER_WORDS = {"ishares": "iShares", "invesco": "Invesco", "proshares": "ProShares", "direxion": "Direxion", "state": "State Street", "spdr": "State Street",
@@ -241,7 +241,7 @@ def _sheets(text):
 
 HOLDING_FIELDS = (("t", ("Ticker",)), ("n", ("Name",)), ("sector", ("Sector",)), ("cls", ("Asset Class",)), ("mv", ("Market Value",)),
                   ("w", ("Market Weight", "Weight (%)", "Notional Weight")), ("q", ("Quantity", "Shares", "Par Value", "Nominal")), ("px", ("Price",)),
-                  ("loc", ("Location", "Location of Risk")), ("ccy", ("Currency", "Market Currency")), ("mat", ("Maturity",)), ("cpn", ("Coupon (%)",)))
+                  ("loc", ("Location", "Location of Risk")), ("exch", ("Exchange",)), ("ccy", ("Currency", "Market Currency")), ("mat", ("Maturity",)), ("cpn", ("Coupon (%)",)))
 NUMERIC = {"mv", "w", "q", "px", "cpn"}
 
 

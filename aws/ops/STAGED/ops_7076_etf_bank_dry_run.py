@@ -141,6 +141,12 @@ def main():
         loose = [w for d in hold.values() for row in d["rows"] for w in re.findall(r"[A-Z0-9]{9,12}", "%s %s" % (row.get("t") or "", row.get("n") or "")) if L.E.id_shaped(w)]
         check(not loose, "no kept ticker or name carries an identifier-shaped word (%d found)" % len(loose))
 
+        exch_us = Counter(str(row.get("exch")) for d in hold.values() if d["source"].startswith("iShares") for row in d["rows"] if row.get("cls") == "Equity" and row.get("loc") == "United States")
+        exch_ab = Counter(str(row.get("exch")) for d in hold.values() if d["source"].startswith("iShares") for row in d["rows"] if row.get("cls") == "Equity" and row.get("loc") not in (None, "United States", "--"))
+        say("where equity lines placed in the United States trade: %s" % dict(exch_us.most_common(14)))
+        say("where equity lines placed abroad trade: %s" % dict(exch_ab.most_common(14)))
+        check(not hold or any("exch" in row for d in hold.values() if d["source"].startswith("iShares") for row in d["rows"][:5]), "a line of an iShares workbook is kept with the exchange it trades on")
+
         r.heading("4b. Workbooks asked for and not read")
         misses = out.get("workbook_misses") or {}
         nxt = out.get("workbooks_next") or []
@@ -199,30 +205,6 @@ def main():
                 sum((x.get("aum") or 0) for x in rows if x.get("src") == "issuer") / 1e12,
                 sum((x.get("aum") or 0) for x in rows if x.get("src") == "issuer" and x not in hit) / 1e12))
             cat_now = L.E.ishares_screener(raw.decode("utf-8", "replace"))
-            # what a workbook says of each line: is there a column that tells a Paris listing from a New York one
-            for t in ("IEFA", "IEMG", "BINC", "IALT", "IVV"):
-                if t not in cat_now:
-                    continue
-                st2, wb = L.http(L.ISHARES_WORKBOOK % cat_now[t]["pid"], timeout=90)
-                rows_ = (L.E._sheets(wb.decode("utf-8", "replace")).get("Holdings") or [])
-                at = next((i for i, c in enumerate(rows_[:25]) if c and c[0] in ("Ticker", "Name", "Issuer Ticker") and len(c) >= 5), None)
-                if at is None:
-                    say("%s: status %s, no holdings header in %d lines" % (t, st2, len(rows_)))
-                    continue
-                cols_ = [c for c in rows_[at] if not re.search(r"cusip|isin|sedol|figi", c, re.I)]
-                say("%s: status %s, %d lines; columns %s" % (t, st2, len(rows_) - at - 1, cols_))
-                keep_ = [j for j, c in enumerate(rows_[at]) if not re.search(r"cusip|isin|sedol|figi", c, re.I)]
-                want_ = {"IEFA": ("AIR", "TRN", "NHC", "ASML"), "IEMG": ("PFC", "PDD", "NXST", "CNH"), "BINC": ("NXST", "ECPG"), "IALT": ("CNH",), "IVV": ("AAPL", "ACN", "LIN")}[t]
-                shown = 0
-                for line in rows_[at + 1:]:
-                    if line and line[0] in want_ and shown < 8:
-                        shown += 1
-                        say("    %s" % safe([line[j] for j in keep_ if j < len(line)])[:420])
-                from collections import Counter as _C2
-                for name_ in ("Asset Class", "Exchange", "Market Currency", "Currency", "Location"):
-                    if name_ in rows_[at]:
-                        j_ = rows_[at].index(name_)
-                        say("    %s: %s" % (name_, dict(_C2(line[j_] for line in rows_[at + 1:] if j_ < len(line) and any(line)).most_common(9))))
             for t in [t for t, v in misses.items() if v["why"] == "iShares workbook sheets"][:3]:
                 st2, wb = L.http(L.ISHARES_WORKBOOK % cat_now[t]["pid"], timeout=90)
                 sheets = L.E._sheets(wb.decode("utf-8", "replace"))

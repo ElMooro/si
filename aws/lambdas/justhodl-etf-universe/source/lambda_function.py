@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 import csv
 import gzip
 import hashlib
+import heapq
 import io
 import json
 import os
@@ -297,14 +298,30 @@ def build(event, log, generated):
     blobs = {}
     n_hold = Counter()
     from_holdings = 0
+    namesakes, odd = Counter(), []
+
+    def h_src_of(d):
+        return d.get("source") or "issuer"
     for f in funds:
         t = f["t"]
         d = own.get(t)
         if d:
             rows = [{"t": B.ticker_of(x.get("t")), "n": B.no_ids(x.get("n"))[:70], "w": x.get("w"), "q": x.get("q"), "mv": x.get("mv"), "px": x.get("px")} for x in d["rows"]]
+            for r, x in zip(rows, d["rows"]):                           # is the line the US-listed security its ticker names, or a namesake abroad, a bond, a currency
+                a = r["t"]
+                r["us"] = bool(a and a in meta and B.us_line(x, meta[a].get("price")))
+                if a and a in meta and not r["us"]:
+                    namesakes[h_src_of(d)] += 1
+                    odd.append((r.get("mv") or 0.0, t, a, str(r.get("n"))[:40], x.get("cls"), x.get("exch") or x.get("loc")))
             h_asof, h_src, chg = d.get("as_of"), d.get("source"), B.changes(rows, d.get("prev"))
         elif t in hold:
             rows = [{"t": a, "n": n, "w": w, "q": q, "mv": mv} for a, n, w, q, mv in hold[t][0]]
+            for r in rows:                                              # FMP's file says nothing of a line but its worth: a bond's par beside the issuer's ticker is told by that
+                a = r["t"]
+                if a and a in meta and not B.us_line(r, meta[a].get("price")):
+                    r["us"] = False
+                    namesakes["FMP holdings file"] += 1
+                    odd.append((r.get("mv") or 0.0, t, a, str(r.get("n"))[:40], "worth %.4g a share against %s" % ((r["mv"] / r["q"]) if r.get("q") else 0, meta[a].get("price")), None))
             h_asof, h_src, chg = hold[t][1], "FMP holdings file", None
         else:
             rows, h_asof, h_src, chg = [], None, None, None
@@ -320,7 +337,7 @@ def build(event, log, generated):
         flows = (f["w1"], f["w5"], f["w20"]) if look else None
         for x in rows:
             a = x["t"]
-            if a and a in meta and a != t:
+            if a and a in meta and a != t and x.get("us", True):
                 stocks.setdefault(a, B.Holders()).add(t, x["q"], x["w"], x["mv"], flows)
         s = series.get(t) or {}
         days = sorted(s)[-B.KEEP_DAYS:]
@@ -347,7 +364,8 @@ def build(event, log, generated):
             "columns": ["fund", "name", "issuer", "shares", "weight_pct", "value_usd", "fund_flow_5d_usd", "fund_aum_usd"],
             "funds": [[fd, flow_of[fd]["name"], flow_of[fd]["issuer"], r0(sh), w, r0(mv), flow_of[fd]["w5"], flow_of[fd]["aum"]] for mv, fd, sh, w in top]})
     log.append("holdings: %s; %d securities held by at least one fund" % (dict(n_hold), len(stock_rows)))
-    return {"funds": funds, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold), "from_holdings": from_holdings,
+    log.append("lines that carry a US ticker and are not that security: %s; the largest %s" % (dict(namesakes), [(f_, a_, n_, c_, e_) for _mv, f_, a_, n_, c_, e_ in heapq.nlargest(40, odd)]))
+    return {"funds": funds, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold), "from_holdings": from_holdings, "namesakes": dict(namesakes),
             "both_sources": n_both, "splits": sum(1 for v in notes.values() for n in v if "split" in n[1]), "set_aside": sum(1 for v in notes.values() for n in v if "set aside" in n[1]),
             "round_trips": sum(1 for v in notes.values() for n in v if "heartbeat" in n[1]), "share_classes": len(classes), "not_trading": not_trading,
             "inputs": {"etf_global_files": eg_files, "profiles_built_at": prof_built, "profiles": len(prof), "ledgers_updated_at": ledger_at, "fmp_profile_date": fmp_day},
@@ -372,11 +390,12 @@ def headline(res, generated):
                     "A mutual fund's share class (a five-letter ticker ending in X) that ETF Global does not list is left out. "
                     "A ticker that only FMP's file knows and that FMP says no longer trades (a matured note, a closed fund, an old ticker) is left out. "
                     "Where an estimated fund's whole holdings are worth less than a third of FMP's market value for it, the holdings are its assets. "
-                    "Look-through is each unleveraged fund's flow times its weight in the stock: what the fund must buy or sell to stay in proportion.",
+                    "Look-through is each unleveraged fund's flow times its weight in the stock: what the fund must buy or sell to stay in proportion. "
+                    "A fund's line counts for a US stock only when it is that stock: not a foreign company with the same ticker at home, a bond of the company or a currency.",
             "totals": {"funds": len(funds), "current": len(cur), **tot, "in5": sum(1 for f in cur if (f["w5"] or 0) > 0), "out5": sum(1 for f in cur if (f["w5"] or 0) < 0)},
             "sources": {"funds": res["by_source"], "aum_usd": {k: r0(v) for k, v in aum_by.items()}, "holdings": res["holdings_by_source"],
                         "funds_in_both_issuer_and_etf_global": res["both_sources"], "splits_taken_out": res["splits"], "days_set_aside": res["set_aside"], "round_trips_netted": res["round_trips"],
-                        "mutual_fund_share_classes_left_out": res["share_classes"], "not_trading_left_out": res["not_trading"], "assets_taken_from_holdings": res["from_holdings"],
+                        "mutual_fund_share_classes_left_out": res["share_classes"], "not_trading_left_out": res["not_trading"], "assets_taken_from_holdings": res["from_holdings"], "lines_not_the_us_security": res["namesakes"],
                         "inputs": res["inputs"]},
             "by": {"asset_class": B.grouped(funds, "cls"), "category": B.grouped([{**f, "cc": "%s / %s" % (f["cls"], f["cat"]) if f["cls"] and f["cat"] else None} for f in funds], "cc"),
                    "focus": B.grouped(funds, "focus")[:60], "issuer": B.grouped(funds, "issuer")[:60], "region": B.grouped(funds, "region"), "leverage": B.grouped(funds, "lev"),

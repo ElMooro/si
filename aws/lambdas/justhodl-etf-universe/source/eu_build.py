@@ -19,7 +19,7 @@ import math
 import re
 
 SCHEMA = "etf-universe.v1"
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 WINDOWS = (1, 5, 20, 60)
 STALE_DAYS = 6               # a fund whose newest day is older than this against the market's newest day is not ranked
 GAP_DAYS = 5                 # two ledger days further apart than this are not one session apart: no flow is made of them
@@ -357,6 +357,45 @@ class Holders:
             heapq.heapreplace(self.top, item)
 
 
+US_EXCHANGES = frozenset(("nyse", "nasdaq", "nyse arca", "nyse american", "nyse mkt llc", "cboe bzx", "bats", "iex", "new york stock exchange inc."))
+
+
+def us_line(row, us_price):
+    """Whether a line of a fund's own holdings IS the US-listed security its ticker names.
+
+    An international fund prints a foreign company's home ticker (AIR is Airbus in Paris and AAR Corp in New York), a
+    bond fund prints the issuer's ticker beside a par amount, and a currency forward is named like a stock (CNH).
+      what the line is, where the file says so: an equity, or it is not the stock;
+      where it trades, where the file says so: on a US exchange it is the stock; on another it is not - unless the
+        file places the line in the United States and it is worth a share what the US security costs (a US
+        exchange the file names in a way not listed here);
+      where the file says neither: a line placed abroad must be worth a share what the US security costs (an ADR
+        is; a namesake is not), and any line worth less than half or more than twice that is not the stock."""
+    cls = str(row.get("cls") or "").strip().lower()
+    if cls and cls != "equity":
+        return False
+    q, mv = row.get("q"), row.get("mv")
+    ratio = (mv / q) / us_price if us_price and q and mv and q > 0 and mv > 0 else None
+    near = ratio is not None and 0.9 <= ratio <= 1.1
+    exch = str(row.get("exch") or "").strip().lower()
+    loc = str(row.get("loc") or "").strip().lower()
+    abroad = bool(loc) and loc not in ("united states", "--")
+    if exch and exch != "--":
+        return exch in US_EXCHANGES or (near and not abroad)
+    if abroad:
+        return near
+    return ratio is None or 0.5 <= ratio <= 2.0
+
+
+def shown(row):
+    """(ticker, name) as a fund's line is published: the ticker only when the line is the US-listed security it names,
+    so that a line opened from a fund's holdings never opens a namesake; otherwise the file's ticker follows the name."""
+    t, n = row.get("t"), row.get("n")
+    if row.get("us", True) or not t:
+        return t, n
+    return None, ("%s (%s)" % (n, t)) if n else t
+
+
 def held_assets(aum, rows):
     """What a fund's own holdings are worth, when they are whole (weights adding to about 100) and the market value FMP's
     file gives the fund is more than three times that: the file's figure is then not this fund's assets (a fund new to
@@ -370,7 +409,7 @@ def held_assets(aum, rows):
 
 def top_rows(rows, n=TOP_HOLDINGS):
     """A fund's largest holdings [ticker, name, weight %, shares, market value], largest weight first."""
-    return [[r.get("t"), r.get("n"), r.get("w"), r.get("q"), r.get("mv")] for r in heapq.nlargest(n, rows, key=lambda r: (r.get("w") or 0.0, r.get("mv") or 0.0))]
+    return [[*shown(r), r.get("w"), r.get("q"), r.get("mv")] for r in heapq.nlargest(n, rows, key=lambda r: (r.get("w") or 0.0, r.get("mv") or 0.0))]
 
 
 def changes(rows, prev):
@@ -389,7 +428,7 @@ def changes(rows, prev):
             continue
         d = q1 - (q0 or 0.0)
         usd = d * r["px"] if r.get("px") else (d / q1 * r["mv"] if r.get("mv") and q1 else None)
-        out.append([r.get("t"), r.get("n"), q1, q0, d, usd, "new" if q0 is None else ("added" if d > 0 else "cut")])
+        out.append([*shown(r), q1, q0, d, usd, "new" if q0 is None else ("added" if d > 0 else "cut")])
     for k, v in before.items():
         if k not in seen and v and v[0]:
             out.append([None, k, 0.0, v[0], -v[0], None, "closed"])
