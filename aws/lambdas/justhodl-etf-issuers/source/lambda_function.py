@@ -199,7 +199,7 @@ class Bank:
     def run(self, src, tickers, one, workers=4, source=None, wait_days=0):
         """Ask an issuer for its funds, the longest-unasked first. one(ticker) -> (reading | {fund: reading} | None, why, requests, bytes)."""
         t0 = time.time()
-        rep = {"listed": len(tickers), "asked": 0, "read": 0, "kept": 0, "same": 0, "requests": 0, "bytes": 0, "errors": Counter(), "days": Counter()}
+        rep = {"listed": len(tickers), "asked": 0, "read": 0, "kept": 0, "same": 0, "requests": 0, "bytes": 0, "errors": Counter(), "days": Counter(), "missed": []}
         fresh = (datetime.now(timezone.utc) - timedelta(days=wait_days)).isoformat() if wait_days else None
         # the longest-unasked first; among funds never asked, the order they were listed in (a family's largest first)
         todo = [t for t in sorted(tickers, key=lambda t: self.asked.get(t) or "") if not (fresh and (self.asked.get(t) or "") > fresh)]
@@ -226,6 +226,7 @@ class Bank:
                 self.asked[t] = now_iso()
                 if not got:
                     rep["errors"][why or "not read"] += 1
+                    rep["missed"].append("%s: %s" % (t, why or "not read"))
                     if wait_days:                        # a fund that was not read does not wait its days: it is asked again in the next run
                         self.asked[t] = (datetime.now(timezone.utc) - timedelta(days=wait_days, seconds=1)).isoformat()
                     continue
@@ -240,7 +241,7 @@ class Bank:
         newest = max((d for d in rep["days"] if d), default=None)
         self.report[src] = {"status": "ok" if rep["read"] or not rep["asked"] else "nothing read", "funds_listed": rep["listed"], "asked_now": rep["asked"], "read_now": rep["read"], "kept_now": rep["kept"],
                             "unchanged": rep["same"], "newest_day": newest, "funds_on_newest_day": rep["days"].get(newest, 0), "requests": rep["requests"], "bytes_read": rep["bytes"],
-                            "errors": dict(rep["errors"]), "seconds": round(time.time() - t0, 1)}
+                            "errors": dict(rep["errors"]), "not_read": rep["missed"][:25], "seconds": round(time.time() - t0, 1)}
 
 
 def run(event, context):
