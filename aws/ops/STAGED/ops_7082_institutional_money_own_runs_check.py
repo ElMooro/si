@@ -37,7 +37,7 @@ ENGINES = [
     {"fn": "justhodl-etf-universe", "sched": "justhodl-etf-universe-daily", "cron": "cron(12 12 * * ? *)", "at": (12, 12), "hand": datetime(2026, 11, 30, 5, 25, 0, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 12, 12, tzinfo=UTC), "modules": ("lambda_function.py", "eu_build.py"), "max_s": 600, "max_mb": 2700},
     {"fn": "justhodl-institutions", "sched": "justhodl-institutions-daily", "cron": "cron(22 23 * * ? *)", "at": (23, 22), "hand": datetime(2026, 11, 30, 4, 28, 30, tzinfo=UTC),
-     "first": datetime(2026, 11, 30, 23, 22, tzinfo=UTC), "modules": ("lambda_function.py", "inst_build.py"), "max_s": 700, "max_mb": 2700},
+     "first": datetime(2026, 11, 30, 23, 22, tzinfo=UTC), "modules": ("lambda_function.py", "inst_build.py"), "max_s": 700, "max_mb": 5200},
 ]
 ETFG = "data/warm/polygon-bank/etf-global-fund-flows-by-date/"
 SOURCES = ("ishares", "ssga", "invesco", "proshares", "direxion", "fmp")

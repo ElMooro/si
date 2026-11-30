@@ -60,7 +60,7 @@ def test_no_identifier_is_published():
 def test_schedule_is_once_a_day_and_matches_the_manifest():
     cfg = json.loads(text('aws', 'lambdas', 'justhodl-institutions', 'config.json'))
     sch = cfg['eventbridge_scheduler']
-    assert sch['cron'] == 'cron(22 23 * * ? *)' and cfg['timeout'] == 900 and cfg['memory'] == 3008 and cfg['ephemeral_storage'] == 8192
+    assert sch['cron'] == 'cron(22 23 * * ? *)' and cfg['timeout'] == 900 and cfg['memory'] == 6144 and cfg['ephemeral_storage'] == 8192      # its first run used 2,840 of 3,008 MB: no room for a larger quarter
     man = json.loads(text('config', 'schedule-manifest.json'))
     rows = [x for x in man['schedules'] if x['name'] == sch['schedule_name']]
     assert len(rows) == 1 and rows[0]['expr'] == sch['cron'] and rows[0]['state'] == 'ENABLED'
