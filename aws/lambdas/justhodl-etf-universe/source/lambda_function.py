@@ -406,7 +406,7 @@ def headline(res, generated):
             "totals": {"funds": len(funds), "current": len(cur), **tot, "in5": sum(1 for f in cur if (f["w5"] or 0) > 0), "out5": sum(1 for f in cur if (f["w5"] or 0) < 0)},
             "sources": {"funds": res["by_source"], "aum_usd": {k: r0(v) for k, v in aum_by.items()}, "holdings": res["holdings_by_source"],
                         "funds_in_both_issuer_and_etf_global": res["both_sources"], "splits_taken_out": res["splits"], "days_set_aside": res["set_aside"], "round_trips_netted": res["round_trips"],
-                        "mutual_fund_share_classes_left_out": res["share_classes"], "not_trading_left_out": res["not_trading"], "assets_taken_from_holdings": res["from_holdings"], "lines_not_the_us_security": res["namesakes"],
+                        "mutual_fund_share_classes_left_out": res["share_classes"], "not_trading_left_out": res["not_trading"], "assets_taken_from_holdings": res["from_holdings"], "lines_not_the_us_security": res["namesakes"], "us_exchanges": sorted(B.US_EXCHANGES),
                         "inputs": res["inputs"]},
             "by": {"asset_class": B.grouped(funds, "cls"), "category": B.grouped([{**f, "cc": "%s / %s" % (f["cls"], f["cat"]) if f["cls"] and f["cat"] else None} for f in funds], "cc"),
                    "focus": B.grouped(funds, "focus")[:60], "issuer": B.grouped(funds, "issuer")[:60], "region": B.grouped(funds, "region"), "leverage": B.grouped(funds, "lev"),

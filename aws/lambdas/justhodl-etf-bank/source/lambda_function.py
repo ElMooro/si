@@ -383,7 +383,8 @@ def run(event, context):
                 "sources": report, "holdings_kept_now": dict(held), "workbooks_seen": len(set(seen) - set(missed)), "workbooks_not_read": len(missed), "holding_fields_set": E.HOLDING_FIELDS_SET, "run_seconds": round(time.time() - t0, 1), "dry_run": dry,
                 "note": "A row is a fund's NAV, shares outstanding and net assets on a day as its issuer published them; fmp rows are FMP's figure and lag the issuer by days. "
                         "Only what an issuer's catalogue itself calls an ETF is kept: iShares' also lists BlackRock's mutual funds, one entry a share class. "
-                        "A ticker is kept as an exchange writes it, without the sign a catalogue may print after it."}
+                        "A ticker is kept as an exchange writes it, without the sign a catalogue may print after it. "
+                        "A line of an iShares workbook is kept with what it is and the exchange it trades on: a fund's Airbus in Paris is not AAR Corp in New York."}
     if not dry:
         put_json(MANIFEST, manifest, cache="max-age=300")
         state["updated_at"] = manifest["generated_at"]
