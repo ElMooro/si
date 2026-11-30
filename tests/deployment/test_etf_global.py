@@ -49,6 +49,26 @@ def test_a_signed_address_and_an_identifier_never_leave_it():
     assert chr(64) not in src and chr(64) not in pure
 
 
+def test_it_runs_under_its_own_sealed_role_and_no_other_engine_does():
+    cfg = json.loads(text('aws', 'lambdas', 'justhodl-etf-global', 'config.json'))
+    assert cfg['role'] == 'arn:aws:iam::857687956942:role/justhodl-etf-global-role' and cfg['update_role'] is True
+    op = text('aws', 'ops', 'STAGED', 'ops_7120_data_exchange_read_grant.py')
+    for word in ('justhodl-deny-rogue-compute', 'justhodl-deny-fleet-self-modify', '"lambda.amazonaws.com"', 'EXPORT_ASSET_TO_SIGNED_URL', 'data/warm/etf-global/'):
+        assert word in op, word
+    for word in ('put_user_policy', 'attach_user_policy', 'put_group_policy', 'attach_group_policy', 'create_policy(', '"s3:*"', '"dataexchange:*"'):
+        assert word not in op, word                                    # nothing is granted to a user or a group, and nothing wide
+    assert '"Sid": "ItsOwnCorner", "Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject"]' in op     # its own corner, and no delete
+    others = []
+    base = os.path.join(ROOT, 'aws', 'lambdas')
+    for name in os.listdir(base):
+        path = os.path.join(base, name, 'config.json')
+        if name != 'justhodl-etf-global' and os.path.isfile(path):
+            with open(path, encoding='utf-8') as fh:
+                if 'justhodl-etf-global-role' in fh.read():
+                    others.append(name)
+    assert not others, others
+
+
 def test_it_has_no_schedule_yet():
     cfg = json.loads(text('aws', 'lambdas', 'justhodl-etf-global', 'config.json'))
     assert 'eventbridge_scheduler' not in cfg and 'Schedule' not in cfg and len(cfg['description']) <= 256
