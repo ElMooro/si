@@ -1,120 +1,133 @@
 # 1. The run (in memory)
 
 **Status:** success  
-**Duration:** 81.4s  
-**Finished:** 2026-11-30T16:46:26+00:00  
+**Duration:** 80.5s  
+**Finished:** 2026-11-30T17:20:37+00:00  
 
 ## Data
 
 | failed_checks | funds | net_assets_bn | seconds | tickers |
 |---|---|---|---|---|
-| 0 | 13900 | 45326 | 78 | 8060 |
+| 0 | 13900 | 45326 | 77 | 8060 |
 
 ## Log
-- `16:46:23` reference: 43112 CUSIPs named, 25984 US listings (8 s)
-- `16:46:23` archives fetched: 2026q3_nport.zip 462 MB, 2026q2_nport.zip 441 MB (12 s)
-- `16:46:23` quarter 0: 14066 filings, 13900 funds kept
-- `16:46:23` quarter 0: 4885209 holding rows of kept funds, 1178421 common-stock positions with a CUSIP, 657822 without, 85 set aside
-- `16:46:23` quarter 1: 14416 filings, 13622 funds kept
-- `16:46:23` quarter 1: 4841957 holding rows of kept funds, 1164063 common-stock positions with a CUSIP, 655117 without, 70 set aside
-- `16:46:23` a CUSIP the reference does not name, joined to its ticker by the name funds write: ALIT (earlier archive, 181 funds), AUD (newest archive, 20 funds), CLBK (earlier archive, 151 funds), CRTO (earlier archive, 32 funds), CYBR (newest archive, 30 funds), DD (earlier archive, 685 funds), DMRC (earlier archive, 93 funds), FFICX (newest archive, 42 funds), GTES (earlier archive, 152 funds), HON (earlier archive, 1011 funds), MQ (earlier archive, 200 funds), MRX (earlier archive, 61 funds), RBKB (earlier archive, 71 funds), SA (earlier archive, 48 funds), SKHY (earlier archive, 66 funds), SVC (earlier archive, 130 funds), TEVA (newest archive, 274 funds), TRI (earlier archive, 207 funds), UPLD (earlier archive, 22 funds), WSE (earlier archive, 24 funds), XOM (earlier archive, 1487 funds), XPRO (earlier archive, 93 funds)
-- `16:46:23` result: {"ok": true, "version": "1.0.0", "archives": ["2026q3_nport.zip", "2026q2_nport.zip"], "dry_run": true, "rebuilt": true, "period": {"newest": "2026q3_nport.zip", "before": "2026q2_nport.zip", "report_months": {"2026-04": 1, "2026-05": 2680, "2026-06": 7025, "2026-07": 4194}, "newest_report": "2026-07-31"}, "totals": {"funds": 13900, "funds_in_both": 13375, "net_assets": 45326158048312, "sales": 3677767884580, "reinvest": 185157695652, "redeem": 3373335188429, "flow": 489590391803, "stocks": 8060, "stocks_value": 25219844377809, "bought": 2138351854097, "sold": 1821431034636}, "tickers": 8060, "quality": {"newest": {"rows": 4885209, "stock_lines_without_a_cusip": 657822, "set_aside": 85, "positions": 1178421, "funds": 13900, "filings": 14066}, "before": {"rows": 4841957, "stock_lines_without_a_cusip": 655117, "positions": 1164063, "set_aside": 70, "funds": 13622, "filings": 14416}, "tickers_named": 8060, "splits_read": 25, "common_stock_lines_not_named": {"newest": {"lines": 103964, "value": 3308184720668}, "before": {"lines": 104633, "value": 3169802305459}}, "joined_by_name": ["ALIT", "AUD", "CLBK", "CRTO", "CYBR", "DD", "DMRC", "FFICX", "GTES", "HON", "MQ", "MRX", "RBKB", "SA", "SKHY", "SVC", "TEVA", "TRI", "UPLD", "WSE", "XOM", "XPRO"]}, "documents": 8063, "documents_changed": 8063, "bytes_changed": 86900551, "seconds": 78.0}
-- `16:46:23` ✅ built in 78 s with 922 MB at its peak: 8060 tickers, 8063 documents
-- `16:46:23` period: {"newest": "2026q3_nport.zip", "before": "2026q2_nport.zip", "report_months": {"2026-04": 1, "2026-05": 2680, "2026-06": 7025, "2026-07": 4194}, "newest_report": "2026-07-31"}
-- `16:46:23` totals: {"funds": 13900, "funds_in_both": 13375, "net_assets": 45326158048312, "sales": 3677767884580, "reinvest": 185157695652, "redeem": 3373335188429, "flow": 489590391803, "stocks": 8060, "stocks_value": 25219844377809, "bought": 2138351854097, "sold": 1821431034636}
-- `16:46:23` quality: {"newest": {"rows": 4885209, "stock_lines_without_a_cusip": 657822, "set_aside": 85, "positions": 1178421, "funds": 13900, "filings": 14066}, "before": {"rows": 4841957, "stock_lines_without_a_cusip": 655117, "positions": 1164063, "set_aside": 70, "funds": 13622, "filings": 14416}, "tickers_named": 8060, "splits_read": 25, "common_stock_lines_not_named": {"newest": {"lines": 103964, "value": 3308184720668}, "before": {"lines": 104633, "value": 3169802305459}}, "joined_by_name": ["ALIT", "AUD", "CLBK", "CRTO", "CYBR", "DD", "DMRC", "FFICX", "GTES", "HON", "MQ", "MRX", "RBKB", "SA", "SKHY", "SVC", "TEVA", "TRI", "UPLD", "WSE", "XOM", "XPRO"]}
-- `16:46:23` ✅ 13900 funds with $45326.2bn of net assets; 13375 report in both archives
-- `16:46:23` ✅ at least four funds in five report in both archives (13375 of 13900)
+- `17:20:34` reference: 43112 CUSIPs named, 25984 US listings (6 s)
+- `17:20:34` archives fetched: 2026q3_nport.zip 462 MB, 2026q2_nport.zip 441 MB (10 s)
+- `17:20:34` quarter 0: 14066 filings, 13900 funds kept
+- `17:20:34` quarter 0: 4885209 holding rows of kept funds, 1178421 common-stock positions with a CUSIP, 657822 without, 85 set aside
+- `17:20:34` quarter 1: 14416 filings, 13622 funds kept
+- `17:20:34` quarter 1: 4841957 holding rows of kept funds, 1164063 common-stock positions with a CUSIP, 655117 without, 70 set aside
+- `17:20:34` a CUSIP the reference does not name, joined to its ticker by the name funds write: ALIT (earlier archive, 181 funds), AUD (newest archive, 20 funds), CLBK (earlier archive, 151 funds), CRTO (earlier archive, 32 funds), CYBR (newest archive, 30 funds), DD (earlier archive, 685 funds), DMRC (earlier archive, 93 funds), FFICX (newest archive, 42 funds), GTES (earlier archive, 152 funds), HON (earlier archive, 1011 funds), MQ (earlier archive, 200 funds), MRX (earlier archive, 61 funds), RBKB (earlier archive, 71 funds), SA (earlier archive, 48 funds), SKHY (earlier archive, 66 funds), SVC (earlier archive, 130 funds), TEVA (newest archive, 274 funds), TRI (earlier archive, 207 funds), UPLD (earlier archive, 22 funds), WSE (earlier archive, 24 funds), XOM (earlier archive, 1487 funds), XPRO (earlier archive, 93 funds)
+- `17:20:34` result: {"ok": true, "version": "1.0.0", "archives": ["2026q3_nport.zip", "2026q2_nport.zip"], "dry_run": true, "rebuilt": true, "period": {"newest": "2026q3_nport.zip", "before": "2026q2_nport.zip", "report_months": {"2026-04": 1, "2026-05": 2680, "2026-06": 7025, "2026-07": 4194}, "newest_report": "2026-07-31"}, "totals": {"funds": 13900, "funds_in_both": 13375, "net_assets": 45326158048312, "sales": 3677767884580, "reinvest": 185157695652, "redeem": 3373335188429, "flow": 304432696151, "stocks": 8060, "stocks_value": 25219844377809, "bought": 1909348490074, "sold": 1783881761173}, "tickers": 8060, "quality": {"newest": {"rows": 4885209, "stock_lines_without_a_cusip": 657822, "set_aside": 85, "positions": 1178421, "funds": 13900, "filings": 14066}, "before": {"rows": 4841957, "stock_lines_without_a_cusip": 655117, "positions": 1164063, "set_aside": 70, "funds": 13622, "filings": 14416}, "tickers_named": 8060, "splits_read": 17, "common_stock_lines_not_named": {"newest": {"lines": 103964, "value": 3308184720668}, "before": {"lines": 104633, "value": 3169802305459}}, "joined_by_name": ["ALIT", "AUD", "CLBK", "CRTO", "CYBR", "DD", "DMRC", "FFICX", "GTES", "HON", "MQ", "MRX", "RBKB", "SA", "SKHY", "SVC", "TEVA", "TRI", "UPLD", "WSE", "XOM", "XPRO"]}, "documents": 8063, "documents_changed": 8063, "bytes_changed": 87165370, "seconds": 77.2}
+- `17:20:34` ✅ built in 77 s with 922 MB at its peak: 8060 tickers, 8063 documents
+- `17:20:34` period: {"newest": "2026q3_nport.zip", "before": "2026q2_nport.zip", "report_months": {"2026-04": 1, "2026-05": 2680, "2026-06": 7025, "2026-07": 4194}, "newest_report": "2026-07-31"}
+- `17:20:34` totals: {"funds": 13900, "funds_in_both": 13375, "net_assets": 45326158048312, "sales": 3677767884580, "reinvest": 185157695652, "redeem": 3373335188429, "flow": 304432696151, "stocks": 8060, "stocks_value": 25219844377809, "bought": 1909348490074, "sold": 1783881761173}
+- `17:20:34` quality: {"newest": {"rows": 4885209, "stock_lines_without_a_cusip": 657822, "set_aside": 85, "positions": 1178421, "funds": 13900, "filings": 14066}, "before": {"rows": 4841957, "stock_lines_without_a_cusip": 655117, "positions": 1164063, "set_aside": 70, "funds": 13622, "filings": 14416}, "tickers_named": 8060, "splits_read": 17, "common_stock_lines_not_named": {"newest": {"lines": 103964, "value": 3308184720668}, "before": {"lines": 104633, "value": 3169802305459}}, "joined_by_name": ["ALIT", "AUD", "CLBK", "CRTO", "CYBR", "DD", "DMRC", "FFICX", "GTES", "HON", "MQ", "MRX", "RBKB", "SA", "SKHY", "SVC", "TEVA", "TRI", "UPLD", "WSE", "XOM", "XPRO"]}
+- `17:20:34` ✅ 13900 funds with $45326.2bn of net assets; 13375 report in both archives
+- `17:20:34` ✅ at least four funds in five report in both archives (13375 of 13900)
 # 2. Dollars in and out
 
-- `16:46:23` three months of each fund's report: sold $3677.8bn, reinvested $185.2bn, redeemed $3373.3bn, net $489.6bn
-- `16:46:23`   Stock             6510 funds, $30885.2bn of assets: sold $2234.7bn, redeemed $2207.7bn, net $120.0bn (0.39%)
-- `16:46:23`   Bond              3409 funds, $8573.8bn of assets: sold $749.8bn, redeemed $520.9bn, net $285.4bn (3.44%)
-- `16:46:23`   Fund of funds     2255 funds, $3072.4bn of assets: sold $191.8bn, redeemed $203.1bn, net $6.6bn (0.22%)
-- `16:46:23`   Mixed             1591 funds, $2528.8bn of assets: sold $323.8bn, redeemed $286.3bn, net $54.8bn (2.22%)
-- `16:46:23`   Money and cash     135 funds, $265.9bn of assets: sold $177.7bn, redeemed $155.4bn, net $22.7bn (9.33%)
-- `16:46:23`   Mutual and other funds    8647 funds, $35069.7bn of assets: net $54.7bn (0.16%)
-- `16:46:23`   Named as an ETF           5253 funds, $10256.5bn of assets: net $434.9bn (4.43%)
-- `16:46:23`   2025-09*     3 funds: sold $0.0bn, redeemed $0.0bn, net $-0.0bn; by kind {'Bond': -0.0, 'Fund of funds': 0.0, 'Stock': -0.0}
-- `16:46:23`   2025-10*     3 funds: sold $0.0bn, redeemed $0.0bn, net $-0.0bn; by kind {'Bond': 0.0, 'Fund of funds': 0.0, 'Stock': -0.0}
-- `16:46:23`   2025-11*    18 funds: sold $0.0bn, redeemed $0.1bn, net $0.1bn; by kind {'Bond': 0.0, 'Fund of funds': -0.0, 'Mixed': 0.0, 'Stock': 0.1}
-- `16:46:23`   2025-12*  2688 funds: sold $221.7bn, redeemed $192.8bn, net $215.9bn; by kind {'Bond': 21.0, 'Fund of funds': 17.7, 'Mixed': 28.7, 'Money and cash': 3.4, 'Stock': 145.0}
-- `16:46:23`   2026-01*  9480 funds: sold $834.7bn, redeemed $750.5bn, net $101.2bn; by kind {'Bond': 93.6, 'Fund of funds': -7.4, 'Mixed': -11.3, 'Money and cash': 4.8, 'Stock': 21.5}
-- `16:46:23`   2026-02  13601 funds: sold $998.4bn, redeemed $833.8bn, net $190.7bn; by kind {'Bond': 104.2, 'Fund of funds': 3.6, 'Mixed': 4.8, 'Money and cash': 15.6, 'Stock': 62.4}
-- `16:46:23`   2026-03  13609 funds: sold $1274.8bn, redeemed $1198.3bn, net $134.3bn; by kind {'Bond': 61.3, 'Fund of funds': 2.0, 'Mixed': 13.0, 'Money and cash': 9.7, 'Stock': 48.2}
-- `16:46:23`   2026-04  13838 funds: sold $1056.1bn, redeemed $958.5bn, net $132.2bn; by kind {'Bond': 62.8, 'Fund of funds': -4.9, 'Mixed': -3.6, 'Money and cash': 1.6, 'Stock': 76.3}
-- `16:46:23`   2026-05  13902 funds: sold $1078.7bn, redeemed $966.0bn, net $147.3bn; by kind {'Bond': 122.1, 'Fund of funds': 9.3, 'Mixed': 11.5, 'Money and cash': 13.6, 'Stock': -9.3}
-- `16:46:23`   2026-06* 11219 funds: sold $1268.8bn, redeemed $1220.6bn, net $152.5bn; by kind {'Bond': 69.8, 'Fund of funds': 3.4, 'Mixed': 19.4, 'Money and cash': 5.1, 'Stock': 54.8}
-- `16:46:23`   2026-07*  4194 funds: sold $257.1bn, redeemed $243.2bn, net $21.0bn; by kind {'Bond': 20.4, 'Fund of funds': 0.3, 'Mixed': 9.5, 'Money and cash': -5.9, 'Stock': -3.2}
-- `16:46:23` ✅ 4 calendar months are covered by nine funds in ten, each with over $100bn sold and redeemed
-- `16:46:23` ✅ redemptions and sales are of one size ($3373.3bn against $3862.9bn)
-- `16:46:23` largest inflows: [('iShares Core S&P 500 ETF', 60.6, 7.33), ('VANGUARD 500 INDEX FUND', 35.8, 2.19), ('Roundhill Memory ETF', 20.0, 335.48), ('VANGUARD TOTAL BOND MARKET II INDE', 18.2, 4.97), ('State Street(R) SPDR(R) Portfolio ', 17.9, 13.18), ('iShares 0-3 Month Treasury Bond ET', 16.8, 22.39), ('VANGUARD TOTAL BOND MARKET INDEX F', 11.5, 2.99), ('Invesco QQQ Trust, Series 1', 10.8, 2.26), ('Invesco NASDAQ 100 ETF', 9.8, 11.27), ('iShares iBoxx $ Investment Grade C', 9.8, 49.34)]
-- `16:46:23` largest outflows: [('VANGUARD INSTITUTIONAL INDEX FUND', -11.6, -3.2), ('Fidelity SAI U.S. Momentum Index F', -6.4, -72.15), ('iShares MSCI USA Quality Factor ET', -6.4, -12.03), ('Growth Fund of America', -6.1, -1.65), ('Investment Co of America', -6.0, -3.16), ('Fidelity International Discovery F', -6.0, -46.64), ('ProShares UltraPro QQQ', -5.4, -11.92), ('Fidelity Diversified International', -5.4, -35.78), ('iShares MSCI USA Value Factor ETF', -4.9, -35.05), ('AMCAP Fund', -4.8, -4.67)]
-- `16:46:23` registrants in: [('iShares Trust', 129.4), ('VANGUARD INDEX FUNDS', 42.6), ('VANGUARD BOND INDEX FUNDS', 32.1), ('SPDR SERIES TRUST', 26.9), ('Fidelity Rutland Square Trust ', 20.9), ('Roundhill ETF Trust', 20.3), ('SCHWAB STRATEGIC TRUST', 17.1), ('Invesco Exchange-Traded Fund T', 16.5), ('J.P. Morgan Exchange-Traded Fu', 15.1), ('Dimensional ETF Trust', 14.8)]
-- `16:46:23` registrants out: [('Fidelity Investment Trust', -14.5), ('Principal Funds, Inc', -11.2), ('VANGUARD INSTITUTIONAL INDEX F', -9.0), ('American Funds Target Date Ret', -8.9), ('JPMorgan Trust I', -7.3), ('VANGUARD CHESTER FUNDS', -7.3), ('JPMorgan Trust II', -7.1), ('Growth Fund of America', -6.1), ('Investment Co of America', -6.0), ('College Retirement Equities Fu', -6.0)]
+- `17:20:34` three months of each fund's report: sold $3677.8bn, redeemed $3373.3bn, new money $304.4bn; distributions reinvested $185.2bn
+- `17:20:34` ✅ new money is shares sold less shares redeemed
+- `17:20:34`   Stock             6510 funds, $30885.2bn of assets: sold $2234.7bn, redeemed $2207.7bn, net $27.0bn (0.09%)
+- `17:20:34`   Bond              3409 funds, $8573.8bn of assets: sold $749.8bn, redeemed $520.9bn, net $228.9bn (2.74%)
+- `17:20:34`   Fund of funds     2255 funds, $3072.4bn of assets: sold $191.8bn, redeemed $203.1bn, net $-11.3bn (-0.37%)
+- `17:20:34`   Mixed             1591 funds, $2528.8bn of assets: sold $323.8bn, redeemed $286.3bn, net $37.5bn (1.5%)
+- `17:20:34`   Money and cash     135 funds, $265.9bn of assets: sold $177.7bn, redeemed $155.4bn, net $22.3bn (9.16%)
+- `17:20:34`   Mutual and other funds    8647 funds, $35069.7bn of assets: net $-129.5bn (-0.37%)
+- `17:20:34`   Named as an ETF           5253 funds, $10256.5bn of assets: net $434.0bn (4.42%)
+- `17:20:34`   2025-09*     3 funds: sold $0.0bn, redeemed $0.0bn, net $-0.0bn; by kind {'Bond': -0.0, 'Fund of funds': 0.0, 'Stock': -0.0}
+- `17:20:34`   2025-10*     3 funds: sold $0.0bn, redeemed $0.0bn, net $-0.0bn; by kind {'Bond': 0.0, 'Fund of funds': 0.0, 'Stock': -0.0}
+- `17:20:34`   2025-11*    18 funds: sold $0.0bn, redeemed $0.1bn, net $-0.1bn; by kind {'Bond': 0.0, 'Fund of funds': -0.0, 'Mixed': 0.0, 'Stock': -0.1}
+- `17:20:34`   2025-12*  2688 funds: sold $221.7bn, redeemed $192.8bn, net $28.9bn; by kind {'Bond': 15.3, 'Fund of funds': -4.7, 'Mixed': 4.8, 'Money and cash': 3.4, 'Stock': 10.0}
+- `17:20:34`   2026-01*  9480 funds: sold $834.7bn, redeemed $750.5bn, net $84.2bn; by kind {'Bond': 80.6, 'Fund of funds': -9.1, 'Mixed': -13.0, 'Money and cash': 4.7, 'Stock': 21.0}
+- `17:20:34`   2026-02  13601 funds: sold $998.4bn, redeemed $833.8bn, net $164.5bn; by kind {'Bond': 87.9, 'Fund of funds': 2.4, 'Mixed': 3.3, 'Money and cash': 15.5, 'Stock': 55.5}
+- `17:20:34`   2026-03  13609 funds: sold $1274.8bn, redeemed $1198.3bn, net $76.4bn; by kind {'Bond': 42.6, 'Fund of funds': 0.9, 'Mixed': 7.9, 'Money and cash': 9.6, 'Stock': 15.4}
+- `17:20:34`   2026-04  13838 funds: sold $1056.1bn, redeemed $958.5bn, net $97.6bn; by kind {'Bond': 45.5, 'Fund of funds': -5.6, 'Mixed': -8.0, 'Money and cash': 1.5, 'Stock': 64.2}
+- `17:20:34`   2026-05  13902 funds: sold $1078.7bn, redeemed $966.0bn, net $112.7bn; by kind {'Bond': 105.3, 'Fund of funds': -0.1, 'Mixed': 10.4, 'Money and cash': 13.5, 'Stock': -16.3}
+- `17:20:34`   2026-06* 11219 funds: sold $1268.8bn, redeemed $1220.6bn, net $48.2bn; by kind {'Bond': 51.4, 'Fund of funds': -4.1, 'Mixed': 9.0, 'Money and cash': 5.0, 'Stock': -13.0}
+- `17:20:34`   2026-07*  4194 funds: sold $257.1bn, redeemed $243.2bn, net $14.0bn; by kind {'Bond': 16.7, 'Fund of funds': 0.0, 'Mixed': 9.1, 'Money and cash': -5.9, 'Stock': -5.9}
+- `17:20:34` ✅ 4 calendar months are covered by nine funds in ten, each with over $100bn sold and redeemed
+- `17:20:34` ✅ redemptions and sales are of one size ($3373.3bn against $3862.9bn)
+- `17:20:34` largest inflows: [('iShares Core S&P 500 ETF', 60.6, 7.33), ('VANGUARD 500 INDEX FUND', 34.1, 2.08), ('Roundhill Memory ETF', 20.0, 335.48), ('State Street(R) SPDR(R) Portfolio ', 17.9, 13.18), ('iShares 0-3 Month Treasury Bond ET', 16.8, 22.39), ('VANGUARD TOTAL BOND MARKET II INDE', 14.4, 3.89), ('Invesco QQQ Trust, Series 1', 10.8, 2.26), ('Invesco NASDAQ 100 ETF', 9.8, 11.27), ('iShares iBoxx $ Investment Grade C', 9.8, 49.34), ('VANGUARD TOTAL BOND MARKET INDEX F', 9.3, 2.39)]
+- `17:20:34` largest outflows: [('VANGUARD INSTITUTIONAL INDEX FUND', -12.6, -3.46), ('Washington Mutual Investors Fund', -7.1, -3.16), ('Investment Co of America', -6.9, -3.61), ('Fidelity SAI U.S. Momentum Index F', -6.4, -72.15), ('iShares MSCI USA Quality Factor ET', -6.4, -12.03), ('Growth Fund of America', -6.1, -1.65), ('Fidelity International Discovery F', -6.0, -46.64), ('ProShares UltraPro QQQ', -5.4, -11.92), ('Fidelity Diversified International', -5.4, -35.78), ('American Balanced Fund', -5.3, -1.81)]
+- `17:20:34` registrants in: [('iShares Trust', 129.4), ('VANGUARD INDEX FUNDS', 35.1), ('SPDR SERIES TRUST', 26.9), ('VANGUARD BOND INDEX FUNDS', 25.5), ('Roundhill ETF Trust', 20.3), ('SCHWAB STRATEGIC TRUST', 17.1), ('Fidelity Rutland Square Trust ', 16.8), ('Invesco Exchange-Traded Fund T', 16.5), ('J.P. Morgan Exchange-Traded Fu', 15.1), ('Dimensional ETF Trust', 14.8)]
+- `17:20:34` registrants out: [('Fidelity Investment Trust', -14.5), ('Principal Funds, Inc', -11.7), ('VANGUARD INSTITUTIONAL INDEX F', -10.1), ('American Funds Target Date Ret', -8.9), ('JPMorgan Trust II', -8.5), ('JPMorgan Trust I', -8.0), ('VANGUARD CHESTER FUNDS', -7.5), ('Washington Mutual Investors Fu', -7.1), ('Investment Co of America', -6.9), ('Growth Fund of America', -6.1)]
 # 3. What funds hold, by asset class
 
-- `16:46:23`   US stocks                    $24298.2bn; the same funds a quarter before $21541.4bn -> $24277.7bn (12.7%)
-- `16:46:23`   Foreign stocks               $7134.5bn; the same funds a quarter before $6709.9bn -> $7117.6bn (6.08%)
-- `16:46:23`   Preferred stock              $162.7bn; the same funds a quarter before $159.4bn -> $161.9bn (1.54%)
-- `16:46:23`   Treasuries                   $2333.9bn; the same funds a quarter before $2279.0bn -> $2326.8bn (2.1%)
-- `16:46:23`   Agency and GSE               $1316.8bn; the same funds a quarter before $1308.1bn -> $1315.2bn (0.54%)
-- `16:46:23`   Municipal bonds              $1212.4bn; the same funds a quarter before $1172.1bn -> $1205.9bn (2.88%)
-- `16:46:23`   Corporate bonds              $2816.6bn; the same funds a quarter before $2732.0bn -> $2807.3bn (2.76%)
-- `16:46:23`   Foreign government bonds     $564.7bn; the same funds a quarter before $533.2bn -> $562.4bn (5.48%)
-- `16:46:23`   Mortgage and asset-backed    $890.5bn; the same funds a quarter before $843.0bn -> $879.2bn (4.3%)
-- `16:46:23`   Loans                        $262.0bn; the same funds a quarter before $250.0bn -> $252.5bn (1.01%)
-- `16:46:23`   Other funds                  $4247.8bn; the same funds a quarter before $4026.6bn -> $4235.2bn (5.18%)
-- `16:46:23`   Cash, repo and money funds   $530.8bn; the same funds a quarter before $501.1bn -> $539.0bn (7.55%)
-- `16:46:23`   Derivatives                  $176.4bn; the same funds a quarter before $141.2bn -> $173.8bn (23.07%)
-- `16:46:23`   Commodities and real estate  $18.3bn; the same funds a quarter before $19.1bn -> $18.0bn (-5.86%)
-- `16:46:23`   Other                        $46.7bn; the same funds a quarter before $47.6bn -> $46.4bn (-2.51%)
-- `16:46:23` ✅ US stocks $24298.2bn, Treasuries $2333.9bn, corporate bonds $2816.6bn, municipal bonds $1212.4bn
+- `17:20:34`   US stocks                    $24298.2bn; the same funds a quarter before $21541.4bn -> $24277.7bn (12.7%)
+- `17:20:34`   Foreign stocks               $7134.5bn; the same funds a quarter before $6709.9bn -> $7117.6bn (6.08%)
+- `17:20:34`   Preferred stock              $162.7bn; the same funds a quarter before $159.4bn -> $161.9bn (1.54%)
+- `17:20:34`   Treasuries                   $2333.9bn; the same funds a quarter before $2279.0bn -> $2326.8bn (2.1%)
+- `17:20:34`   Agency and GSE               $1316.8bn; the same funds a quarter before $1308.1bn -> $1315.2bn (0.54%)
+- `17:20:34`   Municipal bonds              $1212.4bn; the same funds a quarter before $1172.1bn -> $1205.9bn (2.88%)
+- `17:20:34`   Corporate bonds              $2816.6bn; the same funds a quarter before $2732.0bn -> $2807.3bn (2.76%)
+- `17:20:34`   Foreign government bonds     $564.7bn; the same funds a quarter before $533.2bn -> $562.4bn (5.48%)
+- `17:20:34`   Mortgage and asset-backed    $890.5bn; the same funds a quarter before $843.0bn -> $879.2bn (4.3%)
+- `17:20:34`   Loans                        $262.0bn; the same funds a quarter before $250.0bn -> $252.5bn (1.01%)
+- `17:20:34`   Other funds                  $4247.8bn; the same funds a quarter before $4026.6bn -> $4235.2bn (5.18%)
+- `17:20:34`   Cash, repo and money funds   $530.8bn; the same funds a quarter before $501.1bn -> $539.0bn (7.55%)
+- `17:20:34`   Derivatives                  $176.4bn; the same funds a quarter before $141.2bn -> $173.8bn (23.07%)
+- `17:20:34`   Commodities and real estate  $18.3bn; the same funds a quarter before $19.1bn -> $18.0bn (-5.86%)
+- `17:20:34`   Other                        $46.7bn; the same funds a quarter before $47.6bn -> $46.4bn (-2.51%)
+- `17:20:34` ✅ US stocks $24298.2bn, Treasuries $2333.9bn, corporate bonds $2816.6bn, municipal bonds $1212.4bn
 # 4. A stock's fund holders
 
-- `16:46:23` AAPL Apple Inc.: 2108 funds (1925 before) hold $1051.5bn, 24.37% of its shares; new 193, closed 23, added 682, cut 981; bought $55.3bn, sold $58.4bn, net $-3.1bn; split None
-- `16:46:23`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 134.9, 5.8716, 'unchanged'), ('VANGUARD 500 INDEX FUND', 110.1, 6.59, 'added'), ('Fidelity 500 Index Fund', 58.6, 7.0454, 'cut'), ('iShares Core S&P 500 ETF', 58.5, 6.5823, 'added'), ('VANGUARD GROWTH INDEX FUND', 44.3, 11.6694, 'cut'), ('Invesco QQQ Trust, Series 1', 32.7, 6.6676, 'added')]
-- `16:46:23`     buyers: [('iShares Russell 1000 Value E', 4394), ('iShares Core S&P 500 ETF', 3924), ('Putnam Large Cap Value Fund', 3428), ('State Street(R) Technology S', 2914)]; sellers: [('iShares Russell 1000 Growth ', -6337), ('JPMorgan Large Cap Growth Fu', -4111), ('T. Rowe Price Blue Chip Grow', -3559), ('T. Rowe Price Growth Stock F', -2772)]
-- `16:46:23` NVDA NVIDIA Corporation: 2345 funds (2221 before) hold $1375.1bn, 28.15% of its shares; new 133, closed 28, added 835, cut 1085; bought $45.1bn, sold $29.3bn, net $15.8bn; split None
-- `16:46:23`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 146.0, 6.3554, 'cut'), ('VANGUARD 500 INDEX FUND', 125.6, 7.5142, 'added'), ('iShares Core S&P 500 ETF', 66.7, 7.5059, 'added'), ('Fidelity 500 Index Fund', 65.7, 7.8901, 'added'), ('VANGUARD GROWTH INDEX FUND', 47.9, 12.6294, 'cut'), ('Invesco QQQ Trust, Series 1', 37.2, 7.5968, 'added')]
-- `16:46:23`     buyers: [('VanEck Semiconductor ETF', 4367), ('iShares Core S&P 500 ETF', 4183), ('State Street(R) Technology S', 3224), ('VANGUARD INFORMATION TECHNOL', 2300)]; sellers: [('Growth Fund of America', -1684), ('American Balanced Fund', -1564), ('Washington Mutual Investors ', -1324), ('VANGUARD WELLINGTON FUND', -1253)]
-- `16:46:23` XOM Exxonmobil Holdings Corporat: 1468 funds (1481 before) hold $165.5bn, 28.44% of its shares; new 50, closed 67, added 513, cut 710; bought $7.8bn, sold $7.7bn, net $0.2bn; split None
-- `16:46:23`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 18.0, 0.7829, 'cut'), ('VANGUARD 500 INDEX FUND', 14.7, 0.8786, 'added'), ('State Street(R) Energy Select Sect', 8.1, 22.6716, 'cut'), ('iShares Core S&P 500 ETF', 7.8, 0.8777, 'added'), ('Fidelity 500 Index Fund', 7.8, 0.9335, 'cut'), ('VANGUARD VALUE INDEX FUND', 5.4, 2.1194, 'added')]
-- `16:46:23`     buyers: [('iShares MSCI USA Quality Fac', 932), ('Fidelity SAI U.S. Low Volati', 544), ('Invesco S&P 500 Momentum ETF', 543), ('iShares Core S&P 500 ETF', 466)]; sellers: [('First Trust Morningstar Divi', -683), ('Columbia Dividend Income Fun', -358), ('VANGUARD WELLINGTON FUND', -353), ('BNY Mellon Dynamic Value Fun', -321)]
-- `16:46:23` MSFT Microsoft Corporation: 2533 funds (2450 before) hold $839.3bn, 27.96% of its shares; new 131, closed 56, added 945, cut 1146; bought $43.6bn, sold $58.7bn, net $-15.1bn; split None
-- `16:46:23`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 88.0, 3.8283, 'unchanged'), ('VANGUARD 500 INDEX FUND', 71.8, 4.2966, 'added'), ('Fidelity 500 Index Fund', 42.8, 5.1414, 'added'), ('iShares Core S&P 500 ETF', 38.1, 4.2917, 'added'), ('VANGUARD GROWTH INDEX FUND', 28.9, 7.6145, 'cut'), ('Invesco QQQ Trust, Series 1', 21.3, 4.3473, 'added')]
-- `16:46:23`     buyers: [('iShares Russell 1000 Value E', 3354), ('iShares Core S&P 500 ETF', 2699), ('Putnam Large Cap Value Fund', 2164), ('State Street(R) Technology S', 2006)]; sellers: [('iShares Russell 1000 Growth ', -5033), ('JPMorgan Large Cap Growth Fu', -3600), ('T. Rowe Price Blue Chip Grow', -3506), ('T. Rowe Price Growth Stock F', -2156)]
-- `16:46:23` ANET Arista Networks, Inc.: 1206 funds (1177 before) hold $55.6bn, 26.03% of its shares; new 100, closed 80, added 459, cut 505; bought $4.6bn, sold $3.9bn, net $0.7bn; split None
-- `16:46:23`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 5.8, 0.2512, 'added'), ('VANGUARD 500 INDEX FUND', 4.5, 0.272, 'added'), ('iShares Core S&P 500 ETF', 2.4, 0.2717, 'added'), ('Fidelity 500 Index Fund', 2.1, 0.2532, 'added'), ('VANGUARD GROWTH INDEX FUND', 2.0, 0.5166, 'cut'), ('State Street(R) Technology Select ', 1.2, 0.9773, 'cut')]
-- `16:46:23`     buyers: [('New Perspective Fund', 279), ('T. Rowe Price Capital Apprec', 278), ('Growth Fund of America', 199), ('Columbia Seligman Technology', 168)]; sellers: [('Invesco American Franchise F', -216), ('AMCAP Fund', -191), ('T. Rowe Price Communications', -178), ('iShares MSCI USA Quality Fac', -126)]
-- `16:46:23` SNDK Sandisk Corporation: 1049 funds (786 before) hold $89.3bn, 3.99% of its shares; new 365, closed 113, added 280, cut 326; bought $25.4bn, sold $18.3bn, net $7.1bn; split None
-- `16:46:23`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 10.7, 0.4652, 'added'), ('VANGUARD 500 INDEX FUND', 8.7, 0.5219, 'added'), ('Invesco QQQ Trust, Series 1', 7.1, 1.4584, 'new'), ('iShares Core S&P 500 ETF', 4.6, 0.5215, 'added'), ('Fidelity Growth Company Fund', 3.8, 3.8904, 'cut'), ('VANGUARD GROWTH INDEX FUND', 3.6, 0.9436, 'cut')]
-- `16:46:23`     buyers: [('Invesco QQQ Trust, Series 1', 6186), ('JPMorgan Large Cap Growth Fu', 2440), ('Invesco NASDAQ 100 ETF', 1235), ('iShares Russell 1000 Growth ', 1094)]; sellers: [('Fidelity Growth Company Fund', -4402), ('iShares Russell Mid-Cap ETF', -1075), ('Fidelity Growth Company K6 F', -1046), ('Fidelity Mid Cap Index Fund', -1043)]
-- `16:46:23` SPY State Street SPDR S&P 500 ET: 102 funds (103 before) hold $4.4bn, 0.55% of its shares; new 10, closed 15, added 39, cut 44; bought $0.7bn, sold $1.0bn, net $-0.3bn; split None
-- `16:46:23`     largest: [('Swan Hedged Equity US Large Cap ET', 0.6, 92.2914, 'added'), ('Easterly Hedged Equity Fund', 0.6, 88.6487, 'added'), ('Catalyst/Millburn Hedge Strategy F', 0.4, 3.7755, 'added'), ('State Street Moderate ETF Portfoli', 0.3, 20.8864, 'added'), ('Calamos Market Neutral Income Fund', 0.3, 1.5795, 'added'), ('HCM Sector Plus Fund', 0.2, 9.8183, 'unchanged')]
-- `16:46:23`     buyers: [('Neuberger Quality Equity Fun', 68), ('Vest US Large Cap 10% Buffer', 56), ('Nuveen S&P 500 Dynamic Overw', 56), ('Guggenheim Macro Opportuniti', 56)]; sellers: [('TappAlpha S&P 500 Growth & D', -275), ('VANGUARD WINDSOR II FUND', -198), ('Touchstone Strategic Trust-T', -75), ('Bramshill Income Performance', -75)]
-- `16:46:23` ✅ Apple: 2108 funds hold $1051.5bn, 24.37% of its shares
-- `16:46:23` ✅ Exxon Mobil: 1468 funds, 50 of them new (an identifier that changed is not read as every fund buying)
-- `16:46:23` stocks whose funds hold over 60% of the shares: 43 ['KDP', 'CNP', 'ELAN', 'ESE', 'NPO', 'MTN', 'VSEC', 'LGND', 'CWST', 'ESAB', 'DIOD', 'SLM', 'VCYT', 'WING', 'ATMU', 'WHD', 'VECO', 'OSIS', 'AAP', 'JOE']
-- `16:46:23` splits read from the holders: 25 [('HON', 0.5), ('CVNA', 5.0), ('DD', 0.3333), ('VUG', 6.0), ('PIEQ', 0.7778), ('JDVI', 984.2662), ('SLS', 1.2), ('FHEQ', 0.8333), ('VO', 4.0), ('MGK', 5.0), ('SWANX', 0.7778), ('SBS', 5.0), ('ASST', 1.3333), ('AVO', 1.4), ('ICVT', 0.8889), ('SPHIX', 0.8), ('FRWD', 4.0), ('LRGG', 1.3333), ('VDE', 0.7778), ('SWMCX', 0.8333), ('GUNR', 1.1667), ('EXUS', 1.3333), ('EAGG', 1.1667), ('MUA', 2.8571), ('XTIA', 1.25)]
+- `17:20:34` AAPL Apple Inc.: 2108 funds (1925 before) hold $1051.5bn, 24.37% of its shares; new 193, closed 23, added 682, cut 981; bought $55.4bn, sold $58.3bn, net $-2.9bn; split None; None
+- `17:20:34`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 134.9, 5.8716, 'unchanged'), ('VANGUARD 500 INDEX FUND', 110.1, 6.59, 'added'), ('Fidelity 500 Index Fund', 58.6, 7.0454, 'cut'), ('iShares Core S&P 500 ETF', 58.5, 6.5823, 'added'), ('VANGUARD GROWTH INDEX FUND', 44.3, 11.6694, 'cut'), ('Invesco QQQ Trust, Series 1', 32.7, 6.6676, 'added')]
+- `17:20:34`     buyers: [('iShares Russell 1000 Value E', 4282), ('iShares Core S&P 500 ETF', 3924), ('Putnam Large Cap Value Fund', 3566), ('State Street(R) Technology S', 2914)]; sellers: [('iShares Russell 1000 Growth ', -6337), ('JPMorgan Large Cap Growth Fu', -4111), ('T. Rowe Price Blue Chip Grow', -3559), ('T. Rowe Price Growth Stock F', -2772)]
+- `17:20:34` NVDA NVIDIA Corporation: 2345 funds (2221 before) hold $1375.1bn, 28.15% of its shares; new 133, closed 28, added 835, cut 1085; bought $45.0bn, sold $29.3bn, net $15.8bn; split None; None
+- `17:20:34`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 146.0, 6.3554, 'cut'), ('VANGUARD 500 INDEX FUND', 125.6, 7.5142, 'added'), ('iShares Core S&P 500 ETF', 66.7, 7.5059, 'added'), ('Fidelity 500 Index Fund', 65.7, 7.8901, 'added'), ('VANGUARD GROWTH INDEX FUND', 47.9, 12.6294, 'cut'), ('Invesco QQQ Trust, Series 1', 37.2, 7.5968, 'added')]
+- `17:20:34`     buyers: [('VanEck Semiconductor ETF', 4367), ('iShares Core S&P 500 ETF', 4183), ('State Street(R) Technology S', 3224), ('VANGUARD INFORMATION TECHNOL', 2300)]; sellers: [('Growth Fund of America', -1684), ('American Balanced Fund', -1564), ('Washington Mutual Investors ', -1324), ('VANGUARD WELLINGTON FUND', -1253)]
+- `17:20:34` XOM Exxonmobil Holdings Corporat: 1468 funds (1481 before) hold $165.5bn, 28.44% of its shares; new 50, closed 67, added 513, cut 710; bought $8.0bn, sold $7.9bn, net $0.1bn; split None; None
+- `17:20:34`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 18.0, 0.7829, 'cut'), ('VANGUARD 500 INDEX FUND', 14.7, 0.8786, 'added'), ('State Street(R) Energy Select Sect', 8.1, 22.6716, 'cut'), ('iShares Core S&P 500 ETF', 7.8, 0.8777, 'added'), ('Fidelity 500 Index Fund', 7.8, 0.9335, 'cut'), ('VANGUARD VALUE INDEX FUND', 5.4, 2.1194, 'added')]
+- `17:20:34`     buyers: [('iShares MSCI USA Quality Fac', 1016), ('Fidelity SAI U.S. Low Volati', 593), ('Invesco S&P 500 Momentum ETF', 553), ('Capital Group Dividend Value', 473)]; sellers: [('First Trust Morningstar Divi', -812), ('Columbia Dividend Income Fun', -358), ('VANGUARD WELLINGTON FUND', -353), ('BNY Mellon Dynamic Value Fun', -343)]
+- `17:20:34` KLAC KLA Corporation: 1289 funds (1221 before) hold $141.3bn, 34.39% of its shares; new 110, closed 52, added 430, cut 629; bought $9.5bn, sold $8.4bn, net $1.1bn; split 10; None
+- `17:20:34`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 12.5, 0.5445, 'cut'), ('VANGUARD 500 INDEX FUND', 10.2, 0.6111, 'added'), ('Invesco QQQ Trust, Series 1', 8.4, 1.707, 'added'), ('iShares Core S&P 500 ETF', 5.4, 0.6104, 'added'), ('VanEck Semiconductor ETF', 4.3, 5.574, 'added'), ('VANGUARD GROWTH INDEX FUND', 4.2, 1.1028, 'cut')]
+- `17:20:34`     buyers: [('iShares Semiconductor ETF', 1003), ('New Perspective Fund', 580), ('American Balanced Fund', 509), ('Select Technology Portfolio', 496)]; sellers: [('VANGUARD PRIMECAP FUND', -824), ('VANGUARD DIVIDEND GROWTH FUN', -701), ('iShares MSCI USA Quality Fac', -529), ('ACAP Strategic Fund', -311)]
+- `17:20:34` BKNG Booking Holdings Inc.: 1189 funds (1233 before) hold $49.8bn, 37.54% of its shares; new 71, closed 120, added 386, cut 580; bought $4.1bn, sold $4.1bn, net $-0.0bn; split 25; None
+- `17:20:34`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 4.4, 0.1908, 'cut'), ('VANGUARD 500 INDEX FUND', 3.6, 0.214, 'cut'), ('Invesco QQQ Trust, Series 1', 2.9, 0.5982, 'cut'), ('Dodge & Cox Stock Fund', 2.1, 1.8155, 'added'), ('iShares Core S&P 500 ETF', 1.9, 0.2139, 'added'), ('Fidelity 500 Index Fund', 1.7, 0.2075, 'added')]
+- `17:20:34`     buyers: [('First Eagle Global Fund', 670), ('Investment Co of America', 508), ('College Retirement Equities ', 191), ('Growth Fund of America', 173)]; sellers: [('Janus Henderson Forty Fund', -340), ('JPMorgan Large Cap Growth Fu', -267), ('T. Rowe Price Value Fund, In', -186), ('Invesco American Franchise F', -135)]
+- `17:20:34` HON Honeywell International Inc.: 998 funds (1007 before) hold $28.0bn, 38.02% of its shares; new 58, closed 73, added 352, cut 439; bought $1.8bn, sold $2.3bn, net $-0.5bn; split 0.5; None
+- `17:20:34`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 2.3, 0.098, 'cut'), ('Fidelity 500 Index Fund', 1.9, 0.2322, 'added'), ('VANGUARD 500 INDEX FUND', 1.8, 0.11, 'added'), ('Invesco QQQ Trust, Series 1', 1.5, 0.3072, 'added'), ('N/A', 1.2, 2.7509, 'cut'), ('MFS Value Fund', 1.1, 2.082, 'added')]
+- `17:20:34`     buyers: [('MFS Value Fund', 297), ('MFS Growth Fund', 179), ('VANGUARD WELLINGTON FUND', 133), ('Capital Income Builder', 111)]; sellers: [('Invesco Aerospace & Defense ', -353), ('VANGUARD EQUITY INCOME FUND', -226), ('BlackRock Equity Dividend Fu', -135), ('ClearBridge Appreciation Fun', -117)]
+- `17:20:34` HONA Honeywell Aerospace Inc: 772 funds (0 before) hold $17.7bn, 25.79% of its shares; new 757, closed 0, added 0, cut 6; bought $0.0bn, sold $0.0bn, net $-0.0bn; split None; new listing
+- `17:20:34`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 2.2, 0.0968, 'new listing'), ('VANGUARD 500 INDEX FUND', 1.8, 0.1086, 'new listing'), ('Invesco QQQ Trust, Series 1', 1.5, 0.3034, 'new listing'), ('iShares Core S&P 500 ETF', 1.0, 0.1087, 'new listing'), ('VANGUARD VALUE INDEX FUND', 0.7, 0.2621, 'new listing'), ('Putnam Large Cap Value Fund', 0.4, 0.809, 'new listing')]
+- `17:20:34`     buyers: []; sellers: [('JPMorgan U.S. Large Cap Core', -5), ('First Trust Long/Short Equit', -5), ('JPMorgan Research Market Neu', -2), ('Spectrum Fund', -1)]
+- `17:20:34` DD DuPont de Nemours, Inc.: 671 funds (679 before) hold $5.8bn, 40.82% of its shares; new 35, closed 46, added 209, cut 317; bought $0.3bn, sold $0.5bn, net $-0.2bn; split 0.3333; None
+- `17:20:34`     largest: [('VANGUARD TOTAL STOCK MARKET INDEX ', 0.6, 0.0256, 'added'), ('VANGUARD 500 INDEX FUND', 0.5, 0.0287, 'added'), ('VANGUARD SMALL-CAP INDEX FUND', 0.4, 0.2252, 'cut'), ('VANGUARD SMALL-CAP VALUE INDEX FUN', 0.3, 0.3971, 'cut'), ('iShares Core S&P 500 ETF', 0.3, 0.0287, 'added'), ('Fidelity 500 Index Fund', 0.3, 0.0305, 'cut')]
+- `17:20:34`     buyers: [('Invesco S&P 500 Quality ETF', 48), ('State Street(R) Materials Se', 41), ('Victory Sycamore Established', 24), ('Invesco S&P 500 Equal Weight', 17)]; sellers: [('College Retirement Equities ', -48), ('Nuveen Dividend Value Fund', -43), ('Nuveen Large Cap Value Fund', -40), ('Invesco Main Street Fund', -33)]
+- `17:20:34` VDE Vanguard Energy ETF: 17 funds (19 before) hold $0.1bn, 0.77% of its shares; new 0, closed 2, added 2, cut 14; bought $0.0bn, sold $0.0bn, net $-0.0bn; split None; None
+- `17:20:34`     largest: [('2030 Lifetime Blend Portfolio', 0.0, 1.0356, 'cut'), ('Lifestyle Blend Growth Portfolio', 0.0, 0.7358, 'cut'), ('2025 Lifetime Blend Portfolio', 0.0, 1.2546, 'cut'), ('2035 Lifetime Blend Portfolio', 0.0, 0.7926, 'cut'), ('Lifestyle Blend Balanced Portfolio', 0.0, 0.5414, 'cut'), ('Lifestyle Blend Aggressive Portfol', 0.0, 0.8996, 'cut')]
+- `17:20:34`     buyers: [('SOUND MIND INVESTING DYNAMIC', 1), ('SMI MULTI-STRATEGY FUND', 0)]; sellers: [('2030 Lifetime Blend Portfoli', -3), ('Lifestyle Blend Growth Portf', -3), ('Lifestyle Blend Balanced Por', -3), ('2025 Lifetime Blend Portfoli', -3)]
+- `17:20:34` SPY State Street SPDR S&P 500 ET: 102 funds (103 before) hold $4.4bn, 0.55% of its shares; new 10, closed 15, added 39, cut 44; bought $0.7bn, sold $1.0bn, net $-0.3bn; split None; None
+- `17:20:34`     largest: [('Swan Hedged Equity US Large Cap ET', 0.6, 92.2914, 'added'), ('Easterly Hedged Equity Fund', 0.6, 88.6487, 'added'), ('Catalyst/Millburn Hedge Strategy F', 0.4, 3.7755, 'added'), ('State Street Moderate ETF Portfoli', 0.3, 20.8864, 'added'), ('Calamos Market Neutral Income Fund', 0.3, 1.5795, 'added'), ('HCM Sector Plus Fund', 0.2, 9.8183, 'unchanged')]
+- `17:20:34`     buyers: [('Neuberger Quality Equity Fun', 68), ('Vest US Large Cap 10% Buffer', 56), ('Nuveen S&P 500 Dynamic Overw', 56), ('Guggenheim Macro Opportuniti', 56)]; sellers: [('TappAlpha S&P 500 Growth & D', -239), ('VANGUARD WINDSOR II FUND', -198), ('Touchstone Strategic Trust-T', -75), ('Bramshill Income Performance', -75)]
+- `17:20:34` ✅ Apple: 2108 funds hold $1051.5bn, 24.37% of its shares
+- `17:20:34` ✅ Exxon Mobil: 1468 funds, 50 of them new (an identifier that changed is not read as every fund buying)
+- `17:20:34` stocks whose funds hold over 60% of the shares: 43 ['KDP', 'CNP', 'ELAN', 'ESE', 'NPO', 'MTN', 'VSEC', 'LGND', 'CWST', 'ESAB', 'DIOD', 'SLM', 'VCYT', 'WING', 'ATMU', 'WHD', 'VECO', 'OSIS', 'AAP', 'JOE']
+- `17:20:34` splits read from the holders: 17 [('KLAC', 10), ('BKNG', 25), ('HON', 0.5), ('CVNA', 5), ('DD', 0.3333), ('POWL', 3), ('VUG', 6), ('LUNR', 1.25), ('TSEM', 0.75), ('ZBIO', 1.3333), ('RXRX', 1.25), ('BW', 1.3333), ('BBAI', 1.25), ('SBS', 5), ('ASST', 1.3333), ('UPLD', 0.1), ('PAAI', 0.1667)]
 # 5. Boards
 
-- `16:46:23` bought     [('KLAC', 124.18, 1289, 34.39), ('BKNG', 42.21, 1189, 37.54), ('SPCX', 27.74, 581, 1.31), ('CRWD', 18.63, 1060, 10.11), ('HONA', 17.71, 772, 25.79), ('NVDA', 15.78, 2345, 28.15), ('AMD', 15.57, 1583, 28.57), ('GOOGL', 11.23, 2100, 13.9), ('AVGO', 9.89, 2174, 33.77), ('GOOG', 9.89, 1465, 10.43)]
-- `16:46:23` ✅ the bought board has 100 stocks
-- `16:46:23` sold       [('MSFT', -15.1, 2533, 27.96), ('MU', -13.99, 1719, 32.66), ('META', -6.28, 2145, 27.2), ('CSCO', -5.51, 1537, 30.98), ('CRM', -5.46, 1179, 30.38), ('NFLX', -4.69, 1454, 33.65), ('LLY', -4.64, 1729, 28.69), ('VLO', -4.56, 973, 34.79), ('BE', -4.54, 628, 24.11), ('HLT', -3.93, 954, 38.96)]
-- `16:46:23` ✅ the sold board has 100 stocks
-- `16:46:23` held       [('NVDA', 15.78, 2345, 28.15), ('AAPL', -3.11, 2108, 24.37), ('MSFT', -15.1, 2533, 27.96), ('AMZN', 1.49, 2229, 24.35), ('AVGO', 9.89, 2174, 33.77), ('GOOGL', 11.23, 2100, 13.9), ('GOOG', 9.89, 1465, 10.43), ('META', -6.28, 2145, 27.2), ('MU', -13.99, 1719, 32.66), ('LLY', -4.64, 1729, 28.69)]
-- `16:46:23` ✅ the held board has 100 stocks
-- `16:46:23` most_funds [('MSFT', -15.1, 2533, 27.96), ('NVDA', 15.78, 2345, 28.15), ('AMZN', 1.49, 2229, 24.35), ('AVGO', 9.89, 2174, 33.77), ('META', -6.28, 2145, 27.2), ('AAPL', -3.11, 2108, 24.37), ('GOOGL', 11.23, 2100, 13.9), ('LLY', -4.64, 1729, 28.69), ('MU', -13.99, 1719, 32.66), ('V', -0.2, 1675, 27.23)]
-- `16:46:23` ✅ the most_funds board has 100 stocks
-- `16:46:23` new        [('HONA', 17.71, 772, 25.79), ('SPCX', 27.74, 581, 1.31), ('FDXF', 5.42, 552, 24.39), ('MRVL', -1.57, 1006, 34.96), ('SNDK', 7.08, 1049, 3.99), ('MU', -13.99, 1719, 32.66), ('CBRS', 4.35, 313, 8.7), ('AMD', 15.57, 1583, 28.57), ('LITE', 3.2, 986, 37.11), ('INTC', 6.86, 1227, 26.35)]
-- `16:46:23` ✅ the new board has 100 stocks
-- `16:46:23` closed     [('INTU', -2.3, 1096, 30.61), ('MASI', -2.2, 69, 6.11), ('BLD', -2.5, 285, 39.43), ('EPAM', -0.07, 368, 51.39), ('POOL', 0.3, 449, 46.1), ('TMHC', -0.95, 266, 38.44), ('BSX', 0.06, 951, 32.88), ('THR', -0.77, 40, 3.79), ('CAG', 0.11, 392, 38.37), ('NUVL', -1.5, 188, 22.29)]
-- `16:46:23` ✅ the closed board has 100 stocks
-- `16:46:23` share      [('GPMT', 0.0, 28, 98.78), ('GRYP', 0.01, 15, 92.85), ('MTN', 0.13, 363, 78.57), ('DBD', 0.28, 281, 70.02), ('PATK', 0.05, 338, 68.63), ('OSIS', 0.02, 337, 68.15), ('VC', 0.01, 408, 67.35), ('AKR', 0.18, 268, 66.91), ('ASO', -0.03, 343, 65.9), ('MTX', 0.08, 324, 65.22)]
-- `16:46:23` ✅ the share board has 100 stocks
+- `17:20:34` new listings (holders received them; not counted as buying): [('SPCX', 581, 27.8), ('HONA', 772, 17.7), ('CCL', 236, 6.3), ('FDXF', 552, 5.4), ('CBRS', 313, 4.4), ('FRVO', 225, 1.2), ('QNT', 94, 0.8), ('BXDC', 111, 0.7), ('AADX', 71, 0.4), ('COAG', 59, 0.3), ('LCLN', 84, 0.3), ('MFP', 91, 0.3), ('KARD', 49, 0.3), ('HAWK', 96, 0.3)]
+- `17:20:34` gone (holders were paid out; not counted as selling): [('COG', 661, 11.1), ('HOLX', 386, 3.7), ('AL', 207, 1.9), ('SEE', 202, 1.7), ('TPH', 291, 1.6), ('TERN', 227, 1.2), ('APLS', 227, 1.2), ('CSGS', 246, 1.0), ('FOLD', 151, 1.0), ('EXAS', 62, 1.0), ('CFLT', 48, 0.7), ('VRE', 237, 0.6), ('SLNO', 199, 0.6), ('CWEN-A', 216, 0.5)]
+- `17:20:34` ✅ no stock is bought for more than $60bn net in a quarter (the most: CRWD, $17.2bn)
+- `17:20:34` bought     [('CRWD', 17.16, 1060, 10.11), ('AMD', 16.54, 1583, 28.57), ('NVDA', 15.76, 2345, 28.15), ('SNDK', 11.89, 1049, 3.99), ('GOOGL', 11.87, 2100, 13.9), ('GOOG', 10.2, 1465, 10.43), ('AVGO', 10.09, 2174, 33.77), ('DVN', 9.37, 933, 38.87), ('AMAT', 8.6, 1429, 33.77), ('UNH', 8.49, 1532, 36.25)]
+- `17:20:34` ✅ the bought board has 100 stocks
+- `17:20:34` sold       [('MSFT', -14.89, 2533, 27.96), ('MU', -9.85, 1719, 32.66), ('META', -6.49, 2145, 27.2), ('CRM', -5.75, 1179, 30.38), ('NFLX', -5.51, 1454, 33.65), ('LLY', -4.35, 1729, 28.69), ('INTU', -3.92, 1096, 30.61), ('HLT', -3.83, 954, 38.96), ('VLO', -3.78, 973, 34.79), ('C', -3.73, 1223, 28.69)]
+- `17:20:34` ✅ the sold board has 100 stocks
+- `17:20:34` held       [('NVDA', 15.76, 2345, 28.15), ('AAPL', -2.92, 2108, 24.37), ('MSFT', -14.89, 2533, 27.96), ('AMZN', 1.49, 2229, 24.35), ('AVGO', 10.09, 2174, 33.77), ('GOOGL', 11.87, 2100, 13.9), ('GOOG', 10.2, 1465, 10.43), ('META', -6.49, 2145, 27.2), ('MU', -9.85, 1719, 32.66), ('LLY', -4.35, 1729, 28.69)]
+- `17:20:34` ✅ the held board has 100 stocks
+- `17:20:34` most_funds [('MSFT', -14.89, 2533, 27.96), ('NVDA', 15.76, 2345, 28.15), ('AMZN', 1.49, 2229, 24.35), ('AVGO', 10.09, 2174, 33.77), ('META', -6.49, 2145, 27.2), ('AAPL', -2.92, 2108, 24.37), ('GOOGL', 11.87, 2100, 13.9), ('LLY', -4.35, 1729, 28.69), ('MU', -9.85, 1719, 32.66), ('V', -0.15, 1675, 27.23)]
+- `17:20:34` ✅ the most_funds board has 100 stocks
+- `17:20:34` new        [('MRVL', 3.87, 1006, 34.96), ('SNDK', 11.89, 1049, 3.99), ('MU', -9.85, 1719, 32.66), ('AMD', 16.54, 1583, 28.57), ('LITE', 3.62, 986, 37.11), ('INTC', 7.35, 1227, 26.35), ('COHR', 0.99, 982, 37.64), ('VEEV', 1.02, 787, 32.64), ('WDC', 2.24, 1198, 39.81), ('CASY', -0.78, 827, 40.68)]
+- `17:20:34` ✅ the new board has 100 stocks
+- `17:20:34` closed     [('INTU', -3.92, 1096, 30.61), ('MASI', -2.19, 69, 6.11), ('BLD', -2.61, 285, 39.43), ('EPAM', -0.43, 368, 51.39), ('POOL', 0.33, 449, 46.1), ('TMHC', -0.78, 266, 38.44), ('BSX', -0.67, 951, 32.88), ('THR', -0.69, 40, 3.79), ('CAG', 0.03, 392, 38.37), ('NUVL', -1.27, 188, 22.29)]
+- `17:20:34` ✅ the closed board has 100 stocks
+- `17:20:34` share      [('GPMT', 0.0, 28, 98.78), ('GRYP', 0.01, 15, 92.85), ('MTN', 0.14, 363, 78.57), ('DBD', 0.29, 281, 70.02), ('PATK', 0.02, 338, 68.63), ('OSIS', -0.01, 337, 68.15), ('VC', 0.01, 408, 67.35), ('AKR', 0.18, 268, 66.91), ('ASO', -0.04, 343, 65.9), ('MTX', 0.08, 324, 65.22)]
+- `17:20:34` ✅ the share board has 100 stocks
 # 6. No identifier; sizes
 
-- `16:46:25` ✅ no CUSIP of the reference (43112 known) stands in any of 8063 documents (0 found); no series number
-- `16:46:26` documents 8063, 86.9 MB in all; headline 256 KB; stocks table 1247 KB; funds table 2331 KB; a stock's own: median 4.4 KB, largest 24.7 KB
-- `16:46:26` ✅ 78 s on the runner; headline 256 KB; funds table 2.4 MB
+- `17:20:36` ✅ no CUSIP of the reference (43112 known) stands in any of 8063 documents (0 found); no series number
+- `17:20:37` documents 8063, 87.2 MB in all; headline 294 KB; stocks table 1353 KB; funds table 2331 KB; a stock's own: median 4.2 KB, largest 24.7 KB
+- `17:20:37` ✅ 77 s on the runner; headline 294 KB; funds table 2.4 MB
