@@ -156,6 +156,50 @@ def main():
             if d:
                 say("%s (%s) as of %s, shares %s, %d rows; first %s" % (t, d["source"], d["as_of"], d["shares"], d["n"], json.dumps(d["rows"][:2])[:500]))
 
+        r.heading("4c. What the catalogue calls each fund, and the funds whose workbook has other sheets")
+        try:
+            def safe(v):
+                text = json.dumps(v, default=str)[:90]
+                return " ".join("***" if L.E.id_shaped(w.strip('",{}[]:')) else w for w in text.split())
+            st, raw = L.http(L.ISHARES_CATALOGUE)
+            doc = json.loads(raw.decode("utf-8", "replace"))
+            by_t = {str(v.get("localExchangeTicker") or "").strip().upper(): v for v in doc.values() if isinstance(v, dict)}
+            fundlike = sorted(t for t in by_t if len(t) == 5 and t.endswith("X"))
+            say("catalogue: status %s, %d entries, %d with a mutual fund's ticker (five letters ending in X); refused workbooks among them: %d of %d" % (
+                st, len(by_t), len(fundlike), sum(1 for t, v in misses.items() if v["why"].startswith("workbook status") and t in fundlike),
+                sum(1 for v in misses.values() if v["why"].startswith("workbook status"))))
+            a, b = by_t.get("IVV") or {}, by_t.get(fundlike[0] if fundlike else "") or {}
+            names = sorted(k for k in set(a) | set(b) if not re.search(r"cusip|isin|sedol|figi", k, re.I))
+            say("fields: %s" % " ".join(names)[:1700])
+            for k in names:
+                if re.search(r"type|view|style|struct|vehicle|share|product|invest|categ|class|domicile|exchange", k, re.I) and a.get(k) != b.get(k):
+                    say("  %s: IVV %s | %s %s" % (k, safe(a.get(k)), fundlike[0] if fundlike else "-", safe(b.get(k))))
+                    kinds = Counter((t in fundlike, safe(v.get(k))) for t, v in by_t.items())
+                    if len(kinds) <= 12:
+                        say("    all entries (fund-like ticker, value): %s" % dict(kinds.most_common(12)))
+            pub = json.loads(body("data/etf-universe/funds.json"))
+            cols = pub.get("columns") or []
+            rows = [dict(zip(cols, row)) for row in pub.get("rows") or []]
+            hit = [x for x in rows if str(x.get("t") or "") in fundlike]
+            say("published universe: %d funds, columns %s" % (len(rows), cols))
+            say("published universe: %d of them carry a mutual fund's ticker; assets $%.1fbn; sources %s; first %s" % (
+                len(hit), sum((x.get("aum") or 0) for x in hit) / 1e9, dict(Counter(str(x.get("src")) for x in hit)),
+                [(x.get("t"), x.get("issuer"), round((x.get("aum") or 0) / 1e9, 1), x.get("w1"), x.get("w5"), x.get("current")) for x in hit[:10]]))
+            say("published universe: funds from their issuers $%.2ftn; without those tickers $%.2ftn" % (
+                sum((x.get("aum") or 0) for x in rows if x.get("src") == "issuer") / 1e12,
+                sum((x.get("aum") or 0) for x in rows if x.get("src") == "issuer" and x not in hit) / 1e12))
+            cat_now = L.E.ishares_screener(raw.decode("utf-8", "replace"))
+            for t in [t for t, v in misses.items() if v["why"] == "iShares workbook sheets"][:3]:
+                st2, wb = L.http(L.ISHARES_WORKBOOK % cat_now[t]["pid"], timeout=90)
+                sheets = L.E._sheets(wb.decode("utf-8", "replace"))
+                say("%s: status %s, %.1f MB, sheets %s" % (t, st2, len(wb) / 1e6, {k: len(v) for k, v in sheets.items()}))
+                for name, cells in sheets.items():
+                    for line in cells[:9]:
+                        if any(line):
+                            say("    %s | %s" % (name, safe(line[:8])))
+        except Exception as exc:                # noqa: BLE001
+            say("catalogue look: %s %s" % (type(exc).__name__, exc))
+
         r.heading("5. What each tier covers")
         try:
             import fmp_bank
