@@ -102,6 +102,11 @@ def main():
                 continue
             c = rec.get("compared") or {}
             say("%s: %s names (FMP's file: %s; asked by name %s, answered %s); against Massive's %s: %s" % (ds, rec.get("names"), rec.get("file"), rec.get("asked_by_name"), rec.get("answered_by_name"), c.get("theirs"), c))
+            if ds < "2026-11-01":            # a session months back: tickers that have left the market since are not in today's directory, and splits since then separate the two files
+                check(bool(c) and c.get("same_stamp") is True and c.get("names_pct", 0) >= 90.0 and c.get("dollars_pct", 0) >= 98.5 and not rec.get("refused"),
+                      "%s, a summer day asked for its stamp: the same stamp as Massive's (16:00 New York in summer time); %.2f%% of the names and %.3f%% of the dollars (today's directory no longer lists what has left the market since: %s)" % (
+                          ds, c.get("names_pct", 0), c.get("dollars_pct", 0), (c.get("missing_most_traded") or [])[:8]))
+                continue
             check(bool(c) and c.get("names_pct", 0) >= 97.0 and c.get("dollars_pct", 0) >= 99.5 and c.get("close_within_0_1_pct", 0) >= 97.5 and c.get("ohlc_within_0_2_pct", 0) >= 96.0
                   and c.get("same_stamp") is True and abs((c.get("volume_ratio_median") or 0) - 1) < 0.02 and not rec.get("refused"),
                   "%s: %s of Massive's %s tickers (%.2f%% of the names, %.3f%% of the dollars traded); close within 0.1%% on %.2f%%, open / high / low / close within 0.2%% on %.2f%%; volume ratio %s; the same stamp; most traded of the %d it lacks: %s" % (
@@ -153,6 +158,30 @@ def main():
         shown = [x for x in doc.get("results") or [] if x["T"] in ("SPY", "AAPL", "BRK.B", "ET", "IWM")]
         say("rows of the stand-in: %s" % shown)
         say("its own account of itself: %s" % {k: v for k, v in (doc.get("stand_in") or {}).items() if k != "note"})
+
+        r.section("3. The heavily traded names FMP's file lacks, asked one by one")
+        fk = L.fmp_key()
+        lack = [B.norm(t) for t in (c.get("missing_most_traded") or [])[:8]]
+        for k in lack:
+            st, body, _w = L.http(L.FMP + "historical-price-eod/full?symbol=%s&from=%s&to=%s&apikey=%s" % (k, "2026-11-20", GONE, fk), timeout=30)
+            st2, body2, _w = L.http(L.FMP + "batch-quote?symbols=%s&apikey=%s" % (k, fk), timeout=30)
+            st3, body3, _w = L.http(L.FMP + "search-symbol?query=%s&apikey=%s" % (k, fk), timeout=30)
+            try:
+                found = [(x.get("symbol"), x.get("exchange")) for x in json.loads(body3) if isinstance(x, dict)][:5]
+            except Exception:                   # noqa: BLE001
+                found = None
+            say("%-8s history HTTP %s %s | quote HTTP %s %s | search HTTP %s %s" % (k, st, body[:150].decode("utf-8", "replace").replace("\n", " "), st2, body2[:110].decode("utf-8", "replace").replace("\n", " "), st3, found))
+        NH = {"Accept": "application/json, text/plain, */*", "Origin": "https://www.nasdaq.com", "Referer": "https://www.nasdaq.com/", "User-Agent": L.UA}
+        import urllib.request
+        for k in lack[:4]:
+            try:
+                req = urllib.request.Request("https://api.nasdaq.com/api/quote/%s/historical?assetclass=stocks&fromdate=2026-11-20&todate=%s&limit=10" % (k, GONE), headers=NH)
+                with urllib.request.urlopen(req, timeout=30) as resp:
+                    rows = ((json.loads(resp.read()).get("data") or {}).get("tradesTable") or {}).get("rows") or []
+                real_row = next((x for x in real.get("results") or [] if B.norm(x.get("T")) == k), {})
+                say("%-8s Nasdaq's own page of its history: %d rows, newest %s | Massive's row %s" % (k, len(rows), rows[:1], [real_row.get(f) for f in ("o", "h", "l", "c", "v")]))
+            except Exception as exc:            # noqa: BLE001
+                say("%-8s Nasdaq's history not read: %s" % (k, type(exc).__name__))
 
         cut = {"stand_in": doc.get("stand_in"), "results": (doc.get("results") or [])[:120], "compared": c, "sessions": {d: (out["sessions"].get(d) or {}) for d in DATES}}
         blob = base64.b64encode(gzip.compress(json.dumps(cut, separators=(",", ":")).encode())).decode()
