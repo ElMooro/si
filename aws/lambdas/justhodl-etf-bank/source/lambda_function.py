@@ -179,6 +179,7 @@ def run(event, context):
     want = lambda n: not only or n in only                                  # noqa: E731
     state = get_json(STATE) or {}
     seen = state.setdefault("workbooks", {})
+    missed = state.setdefault("workbook_misses", {})        # a fund whose workbook was asked for and not read: it waits its turn like the others
     uni, fmp_day = universe()
     by_issuer = {}
     for t, u in uni.items():
@@ -333,14 +334,21 @@ def run(event, context):
                 st, raw = http(ISHARES_WORKBOOK % cat[t]["pid"], timeout=90)
                 src.requests += 1
                 src.bytes += len(raw)
+                why = None
                 if st != 200:
-                    src.errors["workbook status %d" % st] += 1
+                    why = "workbook status %d" % st
+                else:
+                    try:
+                        wb = E.ishares_workbook(raw)
+                    except E.NotHandled as exc:
+                        why = str(exc)[:50]
+                if why:
+                    # asked and not read: marked as asked, so it comes round again with its lap and not at the head of every run
+                    src.errors[why] += 1
+                    seen[t] = now_iso()
+                    missed[t] = {"n": (missed.get(t) or {}).get("n", 0) + 1, "why": why, "at": seen[t]}
                     continue
-                try:
-                    wb = E.ishares_workbook(raw)
-                except E.NotHandled as exc:
-                    src.errors[str(exc)[:50]] += 1
-                    continue
+                missed.pop(t, None)
                 if wb["history"]:
                     src.take(t, wb["history"], name=cat[t]["name"], exact=True)
                 if keep_holdings(t, "iShares", wb["as_of"], wb["shares"], wb["rows"], "iShares fund download", dry, sink):
