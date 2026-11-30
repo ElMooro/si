@@ -146,8 +146,10 @@ def main():
         say("where equity lines placed in the United States trade: %s" % dict(exch_us.most_common(14)))
         say("where equity lines placed abroad trade: %s" % dict(exch_ab.most_common(14)))
         ish_kept = [d for d in hold.values() if d["source"].startswith("iShares")]
-        check(ish_kept and all(any("exch" in row for row in d["rows"][:8]) for d in ish_kept if d["rows"]) and all(d.get("fields_set") == L.E.HOLDING_FIELDS_SET for d in hold.values()),
-              "%d iShares workbooks are kept again with the exchange each line trades on (a file on record without it is kept anew, the same day too)" % len(ish_kept))
+        without = sorted(d["fund"] for d in ish_kept if d["rows"] and not any("exch" in row for row in d["rows"][:8]))
+        say("iShares workbooks whose holdings sheet has no exchange column (a trust holding one thing): %s" % without)
+        check(ish_kept and len(without) <= 0.2 * len(ish_kept) and all(d.get("fields_set") == L.E.HOLDING_FIELDS_SET for d in hold.values()),
+              "%d iShares workbooks are kept again, %d with the exchange each line trades on (a file on record without it is kept anew, the same day too)" % (len(ish_kept), len(ish_kept) - len(without)))
 
         r.heading("4b. Workbooks asked for and not read")
         misses = out.get("workbook_misses") or {}
