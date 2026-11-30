@@ -14,6 +14,7 @@ exposure it carries.
 """
 from datetime import date
 import heapq
+import math
 
 SCHEMA = "etf-universe.v1"
 VERSION = "1.0.0"
@@ -43,10 +44,12 @@ def days_between(a, b):
 
 
 def num(x):
+    """A finite number or None: a file's 'NaN' or 'inf' is not a figure."""
     try:
-        return float(x)
+        v = float(x)
     except (TypeError, ValueError):
         return None
+    return v if math.isfinite(v) else None
 
 
 def series_etfg(rows):
