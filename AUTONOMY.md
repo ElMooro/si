@@ -971,3 +971,43 @@ Record: `docs/audit/2026-11-29/dollar-world-map.md`.
    in this run" failed once the live engine had kept it: count the bucket's copy too.
 7. **Not usable as sources from the runner:** Stooq (a challenge page with HTTP 200), Yahoo (429), Binance (451), the
    EODHD key held (401 on every data call). Nasdaq's stock screener answers but its last sale is not the close.
+
+## Traps banked — ops 7073–7085 (institutional money: every 13F filer, ETF flows and holdings, 2026-11-30)
+
+1. **A check piped to `tail` hides its exit code.** `preflight ... | tail -1 && git commit` committed twice past a
+   FAIL (a config description over 256 characters). Send the output to a file, read `$?`, then commit.
+2. **13F as filed is not clean.** A manager files in dollars or in thousands (take its median row ratio, not a row); a
+   row's value and shares can disagree with every other filer's price (set it aside); a book can change size
+   four-fold between quarters because the filer changed what it reports (not buying or selling); a company can carry
+   two identifiers in one quarter; a split shows as every holder's shares moving by one ratio; an IPO or a spin-off is
+   not "bought", an acquired company is not "sold". Each of these was a phantom $1-3tn of buying in the first dry run.
+3. **ETF Global's file reports a share split as a flow** (QUAL's 4-for-1 as "$144bn"), **and issuers do not date their
+   shares alike** (ETF Global's day D is iShares' D+1, ProShares' D−1, Invesco's and Direxion's D). Read a fund from
+   one source, never two joined at a seam; compare sources on trading-day neighbours, a split apart told from a
+   disagreement.
+4. **Shares created and redeemed again within days are not money moving.** ARKK went 79 million → 271 million → 82
+   million shares in nine sessions (a heartbeat trade, in kind); unnetted it led every outflow board and the whole
+   look-through "sold" board. Net the round trip; say so on the fund's row.
+5. **A flow's share of assets against what is left can pass −100%.** Hold it against the assets before or after the
+   flow, whichever is larger.
+6. **A holdings file names a swap or a bond line by its identifier where a share has its ticker** (FMP's `asset`
+   column). A ticker is kept only when it is one; identifier-shaped words leave names. Check the values, not only the
+   column names — and a report that prints the lines around a found identifier prints its neighbours' too: mask every
+   identifier-shaped word in what is printed.
+7. **`allow_nan=False` did its job.** A provider's "NaN" stopped a run before a document was written. Number readers
+   return None (or 0 where a sum needs it) for anything non-finite.
+8. **Lambda's "Max Memory Used" is not the runner's peak.** The institutions engine peaked at 1.6 GB on the runner and
+   reported 2,840 of 3,008 MB in Lambda. Read the first run's REPORT line before trusting a size.
+9. **A proof must not stamp a page's own parameter.** The first live proof opened `institutional-money.html?t=<time>`
+   and the desk took the time for a ticker. The page now tells a ticker from a cache stamp; proofs stamp with `?x=`.
+10. **`innerText` is the styled text.** A heading upper-cased by a style reads "HOLDERS"; `textContent` reads what is
+    written.
+11. **A document written through a dict of keys is invisible to the engine manifest.** Write the whole tables by
+    name (`put(STOCKS_KEY, ...)`) and the page's data contract traces them to the engine.
+12. **The SEC's 13F data set trails the filings by weeks.** `justhodl-13f-harvest` reads the filings themselves
+    (form index, then one full-submission file a filing, one gate for every thread, never above eight a second). Its
+    file is the truth: the state records the file's ETag, and when the two disagree the file's own list of filings
+    decides what is read again. A harvest is a window only while it reaches past the SEC's data sets.
+13. **Invesco's holdings address answers 500; Vanguard, Schwab, WisdomTree and VanEck refuse the runner.** Their
+    funds' flows come from ETF Global while it lasts, then from FMP's shares (refreshed every few days, no one-day
+    figure). Subscribing to ETF Global's own free product on AWS Data Exchange is Khalid's step.
