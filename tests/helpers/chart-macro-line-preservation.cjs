@@ -742,12 +742,48 @@ function peelChartTabsHtml(raw,file){
  assert.equal(hash(raw),BEFORE,'chart.html');
  return raw;
 }
+// 2026-11-30: the Institutional money button (Khalid, 2026-11-29: "etf flows and holding and institutional money and actions buying and
+// selling is extremely important to me and i want to implement it to the fullest"): one button + click right before 13F on the chart's
+// bar (13F and Leaders stay neighbours), its workspace entry (institutional-money.html) before 13F's, and one cache-bust beside the
+// world desks' in each of chart.html's two script addresses. Peeled before every older peel: the world desks' peel takes this off first.
+function peelInstMoneyEngine(raw,file){
+ const AFTER="55a4c2d07a88570f056ec0d9e28de33909a3da01ca017ff95e19d866b650f7f1";
+ const BEFORE="810bf9a535add1a4009c0ff5d1014bc9462420fef88aceab852be57befecf3f7";
+ const BTN="      \"<button class='wsico wsdesk' id=btn-instm title='Institutional money · every 13F manager, every fund’s flows and holdings, and the funds that hold each stock'><span class=g>I$</span><span class=l>Institutional money</span></button>\"+\n";
+ const CLICK="    var binstm=document.getElementById(\"btn-instm\"); if(binstm) binstm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"instmoney\"); };\n";
+ if(file!=='jh-chart-engine.js'||hash(raw)!==AFTER)return raw;
+ assert.equal(raw.split(BTN).length,2,'jh-chart-engine.js institutional money button');
+ assert.equal(raw.split(CLICK).length,2,'jh-chart-engine.js institutional money click');
+ raw=raw.replace(BTN,'').replace(CLICK,'');
+ assert.equal(hash(raw),BEFORE,'jh-chart-engine.js');
+ return raw;
+}
+function peelInstMoneyRail(raw,file){
+ const AFTER="01629644db6f450c71bd32ba8a0f84dd4e7389d1362778cb31af3fa38bff8490";
+ const BEFORE="58925a8ea188dac7b16a7796fd3650caf29b14a65f56194540fef2f01bc23496";
+ const LINE="      instmoney: [\"Institutional money · every 13F manager, ETF flows and holdings\", \"/institutional-money.html\"],\n";
+ if(file!=='jh-chart-tvrail.js'||hash(raw)!==AFTER)return raw;
+ assert.equal(raw.split(LINE).length,2,'jh-chart-tvrail.js institutional money entry');
+ raw=raw.replace(LINE,'');
+ assert.equal(hash(raw),BEFORE,'jh-chart-tvrail.js');
+ return raw;
+}
+function peelInstMoneyHtml(raw,file){
+ const AFTER="c4e766e69396c943e49f04807f61ddc935dbda5644adfdfcc77fe4f1e9ab665c";
+ const BEFORE="6465eb86ac9a878ca1d73a8be79d70fc961c1c452d24f1f8bb0c392f17bb438f";
+ const PAIRS=[["&wd=20261129&im=20261130&marks=20261119", "&wd=20261129&marks=20261119"], ["&wd=20261129&im=20261130&us10y=20261021c", "&wd=20261129&us10y=20261021c"]];
+ if(file!=='chart.html'||hash(raw)!==AFTER)return raw;
+ for(const [from,to] of PAIRS){assert.equal(raw.split(from).length,2,'chart.html institutional money cache-bust');raw=raw.replace(from,to);}
+ assert.equal(hash(raw),BEFORE,'chart.html');
+ return raw;
+}
 // 2026-11-29, evening: ten buttons for the desks that carry the world map (Khalid, after the map went on them: "now add an icon for
 // every single of these engines on chart.html"): Global cycle, Global recession, Capital inflows, Port cargo, Physical trade, Data,
 // Geo risk, BIS cross-border, Eurodollar, Global macro - ten buttons + clicks right after Global markets, their ten workspace entries
 // after its entry, and one cache-bust beside Global markets' in each of chart.html's two script addresses. Money flow and Dollar had
 // their buttons already and are as they were. Peeled before every older peel: the Global markets peel takes this layer off first.
 function peelWorldDesksEngine(raw,file){
+ raw=peelInstMoneyEngine(raw,file);
  const AFTER="810bf9a535add1a4009c0ff5d1014bc9462420fef88aceab852be57befecf3f7";
  const BEFORE="50aa8bda39cd06d185e86f7c15505ff9526f189ac417ece504374fc636119db7";
  const BTNS="      \"<button class='wsico wsdesk' id=btn-gcyc title='Global business cycle · where each economy stands in its cycle, on a world map'><span class=g>Cyc</span><span class=l>Global cycle</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-grec title='Global recession · the recession research desk, country by country on a world map'><span class=g>Rec</span><span class=l>Global recession</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-tic title='Capital inflows · foreign buying and selling of US securities by country, from the Treasury (TIC), on a world map'><span class=g>TIC</span><span class=l>Capital inflows</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-port title='Port cargo · cargo by country and every port as a dot, on a world map'><span class=g>⚓</span><span class=l>Port cargo</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-ptrd title='Physical trade · the chokepoints (Suez, Panama, Hormuz) and vessel calls, on a world map'><span class=g>🚢</span><span class=l>Physical trade</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-data title='Data · any World Bank or IMF indicator on a world map, over the catalog of every provider'><span class=g>WB</span><span class=l>Data</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-geo title='Geopolitical risk · the news research desk: headlines naming each country, on a world map'><span class=g>Geo</span><span class=l>Geo risk</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-bis title='BIS cross-border · international banks’ claims on each country, on a world map'><span class=g>BIS</span><span class=l>Cross-border</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-euro title='Eurodollar · offshore dollar funding research, with banks’ cross-border claims on a world map'><span class=g>€$</span><span class=l>Eurodollar</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-gmac title='Global macro · each country’s composite, regime, unemployment, PMI and industrial production, on a world map'><span class=g>Mac</span><span class=l>Global macro</span></button>\"+\n";
@@ -760,6 +796,7 @@ function peelWorldDesksEngine(raw,file){
  return raw;
 }
 function peelWorldDesksRail(raw,file){
+ raw=peelInstMoneyRail(raw,file);
  const AFTER="58925a8ea188dac7b16a7796fd3650caf29b14a65f56194540fef2f01bc23496";
  const BEFORE="f0ee7dc9c6a3d63576e51ebf1cbb389a5058969492529dab0dba3f2a997bbba8";
  const LINES="      gcycle: [\"Global business cycle · where each economy stands in its cycle, on a world map\", \"/global-cycle.html\"],\n      grecession: [\"Global recession · the recession research desk, country by country\", \"/global-recession.html\"],\n      capinflows: [\"Capital inflows · foreign buying and selling of US securities by country (TIC)\", \"/capital-inflows.html\"],\n      portcargo: [\"Port cargo · cargo by country, every port and chokepoint\", \"/port-cargo.html\"],\n      physicaltrade: [\"Physical trade · chokepoints, vessel calls and the evidence behind them\", \"/physical-trade.html\"],\n      worlddata: [\"Data · World Bank and IMF indicators on a world map, every provider\", \"/data.html\"],\n      georisk: [\"Geopolitical risk · the news research desk, headlines by country\", \"/geo-risk.html\"],\n      bisxb: [\"BIS cross-border · international banks’ claims on each country\", \"/bis-crossborder.html\"],\n      eurodollar: [\"Eurodollar · offshore dollar funding research\", \"/eurodollar.html\"],\n      globalmacro: [\"Global macro · composite, regime, unemployment, PMI and industrial production by country\", \"/global-macro.html\"],\n";
@@ -770,6 +807,7 @@ function peelWorldDesksRail(raw,file){
  return raw;
 }
 function peelWorldDesksHtml(raw,file){
+ raw=peelInstMoneyHtml(raw,file);
  const AFTER="6465eb86ac9a878ca1d73a8be79d70fc961c1c452d24f1f8bb0c392f17bb438f";
  const BEFORE="6a77456073fd3855a768b2228d434bd4484106d1217c5cd5401ed9fe1635f722";
  const PAIRS=[["&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&marks=20261119", "&eva=20261128&cot=20261128b&gm=20261129&marks=20261119"], ["&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&us10y=20261021c", "&eva=20261128&cot=20261128b&gm=20261129&us10y=20261021c"]];
@@ -952,4 +990,4 @@ function normalize(raw,file){raw=peelHeldByFundsEngine(raw,file);raw=peelHeldByF
 const adaptations=require('../fixtures/chart-macro-line/test-adaptations.json');
 function normalizeLegacyTest(raw,file){const row=adaptations[file];if(!row||hash(raw)!==row.after_sha256)return raw;
  const old=fs.readFileSync(path.join(R,row.before_path),'utf8');assert.equal(hash(old),row.before_sha256,file);return old;}
-module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
+module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};

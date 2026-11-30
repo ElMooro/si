@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Institutional money · JustHodl.AI</title>
+<meta name="description" content="What every 13F manager holds, bought and sold; every US-listed fund's flows and holdings; which funds hold each stock and what their flows make them buy or sell.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🏛️</text></svg>">
+<style>
+:root{
+  --bg:#0a0e14;--panel:#0f131a;--panel2:#11161f;--line:#1c2433;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e6eaf2;--mute:#a8b3c7;--dim:#6f7b91;--cyan:#00d4ff;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1320px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:14px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--cyan)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:30px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub,h3 .sub{font-size:10.5px;color:var(--dim);letter-spacing:.6px;text-transform:none;font-weight:400}
+h2.im-sheet{font-size:20px;letter-spacing:.5px;color:var(--txt);text-transform:none;justify-content:flex-start;align-items:baseline}
+h2.im-sheet .sub{font-size:13px;color:var(--mute)}
+h3{font-size:13px;font-weight:600;color:var(--txt);margin:0 0 8px}
+h3.im-part{font-family:var(--mono);font-size:12px;letter-spacing:1.3px;text-transform:uppercase;color:var(--cyan);margin:28px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--cyan);border-bottom-color:var(--cyan)}
+a{color:var(--cyan)}
+#im-find{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+#im-find label{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+#im-ticker{font:inherit;font-size:15px;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;width:min(340px,100%);text-transform:uppercase}
+#im-ticker:focus{outline:none;border-color:var(--cyan)}
+#im-find button{font:inherit;font-size:13px;font-weight:600;color:var(--bg);background:var(--cyan);border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+#im-find #im-from-chart{color:var(--txt);background:var(--panel2);border:1px solid var(--line);font-weight:500}
+#im-find #im-from-chart[hidden]{display:none}
+.im-tabs{display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);margin:0 0 14px;position:sticky;top:0;background:var(--bg);z-index:5;padding-top:6px}
+.im-tab{font:inherit;font-size:13px;color:var(--mute);background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;cursor:pointer}
+.im-tab.on{color:var(--txt);border-bottom-color:var(--cyan)}
+.im-tab:hover{color:var(--txt)}
+.im-asof{color:var(--mute);font-size:12.5px;margin:0 0 12px}
+.im-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0 0 14px}
+.im-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.im-lbl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.im-big{font-size:22px;font-weight:650;margin:3px 0 2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.im-sub{font-size:11.5px;color:var(--mute)}
+.im-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr));gap:12px;align-items:start}
+.im-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px;min-width:0}
+.im-two .im-card{margin:0}
+.im-two .im-card.open{grid-column:1/-1}
+.im-cardhead{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;margin:0 0 8px}
+.im-title{font:inherit;font-size:13px;font-weight:600;color:var(--txt);background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.im-title:hover .im-view{color:var(--cyan)}
+.im-n{font-weight:400;font-size:11.5px;color:var(--dim);margin-left:4px}
+.im-view{font-family:var(--mono);font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:2px 8px;margin-left:8px}
+.im-cardsub{font-size:11.5px;color:var(--dim)}
+.im-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.im-tools input{font:inherit;font-size:13px;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;width:min(280px,100%)}
+.im-count{font-size:11.5px;color:var(--dim)}
+.im-btn{font:inherit;font-size:12px;color:var(--mute);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
+.im-btn:hover{color:var(--txt)}
+.im-back{margin:0 0 10px}
+.im-morebtn{margin-top:8px}
+.im-scroll{overflow-x:auto;max-width:100%}
+.im-card.open .im-scroll{max-height:72vh;overflow-y:auto}
+.im-t{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.im-t th{position:sticky;top:0;background:var(--panel);font-weight:500;padding:0;border-bottom:1px solid var(--line);white-space:nowrap}
+.im-t th button{font:inherit;font-size:10.5px;font-family:var(--mono);letter-spacing:.6px;text-transform:uppercase;color:var(--dim);background:none;border:0;padding:6px 8px;cursor:pointer;width:100%}
+.im-t th.l button{text-align:left}.im-t th.r button{text-align:right}
+.im-t th button:hover,.im-t th[aria-sort="ascending"] button,.im-t th[aria-sort="descending"] button{color:var(--txt)}
+.im-t td{padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.im-t td.l{text-align:left}.im-t td.r{text-align:right}
+.im-t tbody tr:hover{background:var(--panel2)}
+.im-link{font:inherit;color:var(--cyan);background:none;border:0;padding:0;cursor:pointer;text-align:inherit;font-weight:600}
+.im-link:hover{text-decoration:underline}
+.im-none{color:var(--dim)}
+.im-note{color:var(--dim);font-size:11.5px;margin:8px 0 12px}
+.im-key{color:var(--mute);font-size:11.5px;margin:0 0 8px}
+.im-pic{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}
+.im-svg{display:block;width:100%;height:auto;max-width:860px}
+.im-text p{margin:0 0 8px;color:var(--mute);font-size:12.5px;max-width:1080px}
+.im-chartlink{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase;margin-left:10px}
+@media (max-width:640px){.container{padding:16px 12px 48px}.im-big{font-size:19px}.im-t{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Institutional money</h1>
+    <p class="subtitle">What every 13F manager holds, bought and sold; every US-listed fund's flows and holdings; which funds hold each stock, and what their inflows and outflows make them buy or sell. Every list opens whole and sorts both ways.</p>
+    <nav class="crumbs">
+      <a href="/13f.html">13F book · 18 managers</a>
+      <a href="/inflows-outflows.html">Inflows &amp; outflows</a>
+      <a href="/global-flow-desk.html">Money flow</a>
+      <a href="/insider-clusters.html">Insiders</a>
+      <a href="/leaders.html">Leaders</a>
+      <a href="/chart.html">Chart</a>
+    </nav>
+  </header>
+
+  <form id="im-find" data-jh-chrome="1" autocomplete="off">
+    <label for="im-ticker">A stock, a fund or a manager</label>
+    <input id="im-ticker" name="t" type="search" placeholder="AAPL · IVV · or a manager's CIK" aria-label="Ticker of a stock or a fund, or a manager's CIK number" maxlength="24">
+    <button type="submit">Open</button>
+    <button type="button" id="im-from-chart" hidden></button>
+  </form>
+
+  <section id="s-desk">
+    <div id="im-view" data-jh-chrome="1"><p class="im-none">Reading the desk's documents…</p></div>
+  </section>
+</div>
+
+<script src="/jh-institutional-money.js?v=20261130b"></script>
+<script>
+(function(){ if(window.JHInstitutionalMoney) window.JHInstitutionalMoney.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script defer src="/jh-page-ai.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

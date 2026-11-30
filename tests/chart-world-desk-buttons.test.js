@@ -13,8 +13,11 @@ const crypto = require('node:crypto');
 const R = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const ENGINE = read('jh-chart-engine.js'), RAIL = read('jh-chart-tvrail.js'), HTML = read('chart.html');
 const ledger = require('./helpers/chart-macro-line-preservation.cjs');
+// The Institutional money button came the next day (2026-11-30): that layer is taken off first, and this file reads the chart as the
+// world desks left it. tests/chart-institutional-money-button.test.js holds the layer above.
+const ENGINE = ledger.peelInstMoneyEngine(read('jh-chart-engine.js'), 'jh-chart-engine.js'), RAIL = ledger.peelInstMoneyRail(read('jh-chart-tvrail.js'), 'jh-chart-tvrail.js'),
+  HTML = ledger.peelInstMoneyHtml(read('chart.html'), 'chart.html');
 const idsOf = (src) => [...src.matchAll(/<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g)].map((m) => m[1]);
 
 // id, glyph, name on the bar, the name his list gave it (the tooltip starts with it), workspace key, page, the map's place on that page
