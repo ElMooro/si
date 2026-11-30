@@ -301,15 +301,22 @@ def run(event, context):
             except (E.NotHandled, ValueError):
                 return t, st, None, len(raw)
         todo = sorted(priced, key=lambda t: seen_inv.get(t, ""))[:int(event.get("invesco_holdings", 120))] if deadline - time.time() > 420 else []
-        for t, st, hold, size in fan(todo, one_h, 12):
-            src.requests += 1
-            src.bytes += size
-            if hold and hold["rows"]:
-                seen_inv[t] = now_iso()
-                if keep_holdings(t, "Invesco", hold["as_of"], priced[t][2], hold["rows"], "Invesco holdings", dry, sink):
-                    held["invesco"] += 1
-            else:
-                src.errors["holdings status %d" % st if st != 200 else "holdings not this fund's"] += 1
+        # a dozen at a time, four abreast; a dozen refusals in a row and the rest wait for tomorrow's run
+        for i in range(0, len(todo), 12):
+            answered = 0
+            for t, st, hold, size in fan(todo[i:i + 12], one_h, 4):
+                src.requests += 1
+                src.bytes += size
+                if hold and hold["rows"]:
+                    answered += 1
+                    seen_inv[t] = now_iso()
+                    if keep_holdings(t, "Invesco", hold["as_of"], priced[t][2], hold["rows"], "Invesco holdings", dry, sink):
+                        held["invesco"] += 1
+                else:
+                    src.errors["holdings status %d" % st if st != 200 else "holdings not this fund's"] += 1
+            if not answered:
+                src.errors["holdings left for the next run"] += len(todo) - i - len(todo[i:i + 12])
+                break
         report["invesco"], books["invesco"] = src.close(), src.ledger
 
     # ------------------------------------------------- iShares' workbooks, last, with the time the other sources left

@@ -19,6 +19,7 @@ from datetime import date
 import csv
 import io
 import json
+import math
 import re
 
 SCHEMA = "etf-bank.v1"
@@ -47,14 +48,15 @@ def num(x):
     if isinstance(x, dict):
         x = x.get("r")
     if isinstance(x, (int, float)):
-        return float(x)
+        return float(x) if math.isfinite(x) else None
     s = re.sub(r"[,$%\s]", "", str(x or ""))
     if not s or s in ("-", "--", "N/A", "n/a"):
         return None
     try:
-        return float(s)
+        v = float(s)
     except ValueError:
         return None
+    return v if math.isfinite(v) else None
 
 
 def iso(text):

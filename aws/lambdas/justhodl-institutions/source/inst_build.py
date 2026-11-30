@@ -23,6 +23,7 @@ from collections import Counter
 import csv
 import heapq
 import io
+import math
 import re
 import sqlite3
 import statistics
@@ -102,9 +103,10 @@ def no_ids(text):
 
 def fnum(x):
     try:
-        return float(x)
+        v = float(x)
     except (TypeError, ValueError):
         return 0.0
+    return v if math.isfinite(v) else 0.0
 
 
 def open_db(path):
