@@ -7,8 +7,8 @@ A fund's flow on a day = the shares it created or redeemed x its NAV. Three sour
   etfg     ETF Global's daily file (through Massive), kept by the Polygon bank: shares, NAV and the flow itself.
   fmp      FMP's shares for the fund, which it refreshes every few days: an estimate, dated when FMP changed it.
 
-Per fund one daily series is laid from the first two (the issuer's figure wins a day both have); a fund neither
-covers is estimated from the third and says so. Windows are sums of the fund's own last 1 / 5 / 20 / 60 reported
+A fund is read from ONE of the first two - the issuer's own once it reaches back 21 days, ETF Global's until then -
+never from both joined; a fund neither covers is estimated from the third and says so. Share splits are taken out. Windows are sums of the fund's own last 1 / 5 / 20 / 60 reported
 days. Nothing is netted between funds that hold each other, and a leveraged fund's flow is its own dollars, not the
 exposure it carries.
 """
@@ -77,12 +77,51 @@ def series_issuer(rows):
     return out
 
 
-def lay(etfg, issuer):
-    """One series {date: [flow, shares, nav, source]}; the issuer's figure wins a day both have."""
-    out = {d: v + ["etfg"] for d, v in etfg.items()}
-    for d, v in issuer.items():
-        out[d] = v + ["issuer"]
-    return out
+NICE = sorted({n / m for n in list(range(1, 11)) + [15, 20, 25, 30, 40, 50, 100] for m in list(range(1, 11)) + [15, 20, 25, 30, 40, 50, 100] if n != m})
+ASIDE_SHARE, ASIDE_MIN_AUM = 0.6, 5e7      # a day's flow above 60% of a $50 million fund's assets, with no split, is not ranked
+
+
+def repair(series):
+    """(series, notes): share splits taken out of a series {date: [flow, shares, nav]}, impossible days set aside.
+    A split shows as shares jumping by a ratio while NAV moves by its inverse (assets unchanged): that day's flow is
+    then the shares beyond the split, at the day's NAV - not the whole jump, which a feed that multiplies the change in
+    shares by NAV reports as a flow many times the fund. A day whose flow exceeds 60% of the assets the fund had the
+    day before, with no split, is kept at zero and noted: it is not a reading to rank a fund on."""
+    out, notes, prev = {}, [], None
+    for d in sorted(series):
+        f, sh, nav = series[d][0], series[d][1], series[d][2]
+        if prev and sh and nav and prev[0] and prev[1]:
+            r_sh, r_nav = sh / prev[0], nav / prev[1]
+            if (r_sh > 1.4 or r_sh < 0.7) and abs(r_sh * r_nav - 1.0) < 0.12:
+                k = min(NICE, key=lambda v: abs(v / r_sh - 1.0))
+                if abs(k / r_sh - 1.0) > 0.06:
+                    k = 1.0 / r_nav
+                f = (sh - k * prev[0]) * nav
+                notes.append([d, ("share split %g for 1 taken out" % round(k, 4)) if k >= 1 else ("reverse split 1 for %g taken out" % round(1 / k, 4))])
+            elif prev[0] * prev[1] >= ASIDE_MIN_AUM and abs(f) > ASIDE_SHARE * prev[0] * prev[1]:
+                notes.append([d, "a flow of %.0f%% of the fund's assets in one day: set aside" % (100.0 * abs(f) / (prev[0] * prev[1]))])
+                f = 0.0
+        out[d] = [f, sh, nav]
+        if sh and nav:
+            prev = (sh, nav)
+    return out, notes
+
+
+def choose(etfg, issuer, market_day):
+    """(series with its source on every day, source): one source a fund, never two laid together - issuers do not date
+    their shares alike (some post a day's creations that day, some the day after), so two sources joined at a seam
+    count a day twice or not at all. The issuer's own series when it reaches back 21 days, or when ETF Global's is not
+    current; else ETF Global's; else whatever the issuer has."""
+    e_cur = bool(etfg) and days_between(max(etfg), market_day) <= STALE_DAYS
+    if issuer and (len(issuer) >= 21 or not e_cur):
+        pick, src = issuer, "issuer"
+    elif etfg:
+        pick, src = etfg, "etfg"
+    elif issuer:
+        pick, src = issuer, "issuer"
+    else:
+        return {}, None
+    return {d: v + [src] for d, v in pick.items()}, src
 
 
 def read(series, market_day):

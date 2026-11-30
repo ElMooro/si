@@ -188,7 +188,7 @@ def run(event, context):
     # ----------------------------------------------------------------------------------------------- iShares catalogue
     cat = {}
     if want("ishares"):
-        src = Source("ishares", dry)
+        src_i = src = Source("ishares", dry)
         st, raw = http(ISHARES_CATALOGUE, timeout=60)
         src.requests, src.bytes = 1, len(raw)
         try:
@@ -200,37 +200,6 @@ def run(event, context):
                     src.take(t, [v["row"]], name=v["name"])           # derived (net assets / NAV): never over a day the workbook gave exactly
         except (E.NotHandled, ValueError) as exc:
             src.status = "catalogue not read: %s" % str(exc)[:80]
-        # the workbooks: holdings, and every day's exact shares since inception; a few funds a run, the largest first
-        if cat and want("workbooks"):
-            cap = int(event.get("workbooks", WORKBOOKS_PER_RUN))
-            order = sorted(cat, key=lambda t: (seen.get(t, ""), -((cat[t]["row"] or [0, 0, 0, 0])[3])))
-            done = 0
-            for t in order[:cap]:
-                if deadline - time.time() < 150:
-                    break
-                st, raw = http(ISHARES_WORKBOOK % cat[t]["pid"], timeout=90)
-                src.requests += 1
-                src.bytes += len(raw)
-                if st != 200:
-                    src.errors["workbook status %d" % st] += 1
-                    continue
-                try:
-                    wb = E.ishares_workbook(raw)
-                except E.NotHandled as exc:
-                    src.errors[str(exc)[:50]] += 1
-                    continue
-                if wb["history"]:
-                    src.take(t, wb["history"], name=cat[t]["name"], exact=True)
-                if keep_holdings(t, "iShares", wb["as_of"], wb["shares"], wb["rows"], "iShares fund download", dry, sink):
-                    held["ishares"] += 1
-                seen[t] = now_iso()
-                done += 1
-                samples.setdefault("ishares_workbook", {"fund": t, "as_of": wb["as_of"], "shares": wb["shares"], "holdings": len(wb["rows"]), "history_days": len(wb["history"]),
-                                                        "first_rows": wb["rows"][:3], "history_head": wb["history"][:3]})
-                time.sleep(0.15)
-            src.errors["workbooks read"] = done
-        report["ishares"], books["ishares"] = src.close(), src.ledger
-
     # ------------------------------------------------------------------------------------------------- State Street
     if want("ssga"):
         src = Source("ssga", dry)
@@ -244,36 +213,6 @@ def run(event, context):
         except (E.NotHandled, ValueError) as exc:
             src.status = "catalogue not read: %s" % str(exc)[:80]
         report["ssga"], books["ssga"] = src.close(), src.ledger
-
-    # ------------------------------------------------------------------------------------------------------ Invesco
-    if want("invesco"):
-        src = Source("invesco", dry)
-
-        def one(t):
-            st, raw = http(INVESCO_PRICES % t, headers=INVESCO_HEADERS, timeout=30)
-            try:
-                r = E.invesco_prices(raw.decode("utf-8", "replace"), t) if st == 200 else None
-            except (E.NotHandled, ValueError):
-                r = None
-            hold = None
-            if r:
-                st2, raw2 = http(INVESCO_HOLDINGS % t, headers=INVESCO_HEADERS, timeout=30)
-                try:
-                    hold = E.invesco_holdings(raw2.decode("utf-8", "replace"), t) if st2 == 200 else None
-                except (E.NotHandled, ValueError):
-                    hold = None
-                return t, st, r, hold, len(raw) + len(raw2)
-            return t, st, r, hold, len(raw)
-        for t, st, r, hold, size in fan(sorted(by_issuer.get("Invesco") or []), one, 6):
-            src.requests += 2 if r else 1
-            src.bytes += size
-            if r:
-                src.take(t, [r], name=uni[t]["name"], exact=True)
-                if hold and keep_holdings(t, "Invesco", hold["as_of"], r[2], hold["rows"], "Invesco holdings", dry, sink):
-                    held["invesco"] += 1
-            else:
-                src.errors["status %d" % st if st != 200 else "not this fund's document"] += 1
-        report["invesco"], books["invesco"] = src.close(), src.ledger
 
     # ---------------------------------------------------------------------------------------------------- ProShares
     if want("proshares"):
@@ -331,6 +270,81 @@ def run(event, context):
         else:
             src.status = "the FMP bank gave no date"
         report["fmp"], books["fmp"] = src.close(), src.ledger
+
+    # ------------------------------------------------------------------------------------------------------ Invesco
+    if want("invesco"):
+        src = Source("invesco", dry)
+
+        seen_inv = state.setdefault("invesco_holdings", {})
+
+        def one(t):
+            st, raw = http(INVESCO_PRICES % t, headers=INVESCO_HEADERS, timeout=30)
+            try:
+                r = E.invesco_prices(raw.decode("utf-8", "replace"), t) if st == 200 else None
+            except (E.NotHandled, ValueError):
+                r = None
+            return t, st, r, len(raw)
+        priced = {}
+        for t, st, r, size in fan(sorted(by_issuer.get("Invesco") or []), one, 12):
+            src.requests += 1
+            src.bytes += size
+            if r:
+                src.take(t, [r], name=uni[t]["name"], exact=True)
+                priced[t] = r
+            else:
+                src.errors["status %d" % st if st != 200 else "not this fund's document"] += 1
+
+        def one_h(t):
+            st, raw = http(INVESCO_HOLDINGS % t, headers=INVESCO_HEADERS, timeout=30)
+            try:
+                return t, st, (E.invesco_holdings(raw.decode("utf-8", "replace"), t) if st == 200 else None), len(raw)
+            except (E.NotHandled, ValueError):
+                return t, st, None, len(raw)
+        todo = sorted(priced, key=lambda t: seen_inv.get(t, ""))[:int(event.get("invesco_holdings", 120))] if deadline - time.time() > 420 else []
+        for t, st, hold, size in fan(todo, one_h, 12):
+            src.requests += 1
+            src.bytes += size
+            if hold and hold["rows"]:
+                seen_inv[t] = now_iso()
+                if keep_holdings(t, "Invesco", hold["as_of"], priced[t][2], hold["rows"], "Invesco holdings", dry, sink):
+                    held["invesco"] += 1
+            else:
+                src.errors["holdings status %d" % st if st != 200 else "holdings not this fund's"] += 1
+        report["invesco"], books["invesco"] = src.close(), src.ledger
+
+    # ------------------------------------------------- iShares' workbooks, last, with the time the other sources left
+    if want("ishares"):
+        src = src_i
+        # the workbooks: holdings, and every day's exact shares since inception; a few funds a run, the largest first
+        if cat and want("workbooks"):
+            cap = int(event.get("workbooks", WORKBOOKS_PER_RUN))
+            order = sorted(cat, key=lambda t: (seen.get(t, ""), -((cat[t]["row"] or [0, 0, 0, 0])[3])))
+            done = 0
+            for t in order[:cap]:
+                if deadline - time.time() < 45:
+                    break
+                st, raw = http(ISHARES_WORKBOOK % cat[t]["pid"], timeout=90)
+                src.requests += 1
+                src.bytes += len(raw)
+                if st != 200:
+                    src.errors["workbook status %d" % st] += 1
+                    continue
+                try:
+                    wb = E.ishares_workbook(raw)
+                except E.NotHandled as exc:
+                    src.errors[str(exc)[:50]] += 1
+                    continue
+                if wb["history"]:
+                    src.take(t, wb["history"], name=cat[t]["name"], exact=True)
+                if keep_holdings(t, "iShares", wb["as_of"], wb["shares"], wb["rows"], "iShares fund download", dry, sink):
+                    held["ishares"] += 1
+                seen[t] = now_iso()
+                done += 1
+                samples.setdefault("ishares_workbook", {"fund": t, "as_of": wb["as_of"], "shares": wb["shares"], "holdings": len(wb["rows"]), "history_days": len(wb["history"]),
+                                                        "first_rows": wb["rows"][:3], "history_head": wb["history"][:3]})
+                time.sleep(0.15)
+            src.errors["workbooks read"] = done
+        report["ishares"], books["ishares"] = src.close(), src.ledger
 
     manifest = {"engine": "justhodl-etf-bank", "version": E.VERSION, "schema": E.SCHEMA, "generated_at": now_iso(), "universe": {"us_listed_funds": len(uni), "as_of": fmp_day,
                 "by_issuer": dict(Counter(u["issuer"] or "other" for u in uni.values()).most_common(30))},

@@ -101,10 +101,13 @@ def main():
                     d = eg.setdefault(x["composite_ticker"], {})
                     if x["effective_date"] not in d or str(x.get("processed_date") or "") >= d[x["effective_date"]][1]:
                         d[x["effective_date"]] = (float(x["fund_flow"]), str(x.get("processed_date") or ""))
-        same = n = 0
+        same = n = repaired = 0
         off = []
         for t, f in by_t.items():
             if f["src"] != "etfg" or t not in eg:
+                continue
+            if json.loads(kept["data/etf-universe/f/%s.json" % L.safe(t)][0]).get("notes"):
+                repaired += 1                                           # a split taken out or a day set aside: its sums are not the feed's, by design
                 continue
             days = sorted(eg[t])
             for w, k in ((1, "w1"), (5, "w5"), (20, "w20")):
@@ -115,7 +118,14 @@ def main():
                         same += 1
                     else:
                         off.append((t, k, f[k], round(mine)))
-        check(n > 5000 and same == n, "%d window sums of funds read from ETF Global equal the sums taken here: %d of %d%s" % (n, same, n, (" - e.g. %s" % off[:4]) if off else ""))
+        check(n > 5000 and same == n, "%d window sums of funds read from ETF Global equal the sums taken here: %d of %d%s; %d funds with a split taken out or a day set aside are not compared" % (
+            n, same, n, (" - e.g. %s" % off[:4]) if off else "", repaired))
+        noted = []
+        for k, (b, _m) in kept.items():
+            if "/f/" in k and b.find(b'"notes":[[') >= 0:
+                d = json.loads(b)
+                noted += [(d["t"], x[0], x[1]) for x in d["notes"]]
+        say("splits taken out and days set aside (%d): %s" % (len(noted), sorted(noted, key=lambda x: x[1])[-40:]))
         iss = [f for f in funds if f["src"] == "issuer"]
         say("funds read from the issuers' own figures: %d (they appear once the ETF bank has two days on file)" % len(iss))
         for t in ("SPY", "IVV", "QQQ", "VOO", "TLT", "IBIT", "SOXL", "ARKK", "JEPI"):

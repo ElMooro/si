@@ -25,7 +25,6 @@ import io
 import json
 import os
 import re
-import statistics
 import time
 
 import boto3
@@ -215,7 +214,7 @@ def build(event, log, generated):
     issuer_of = B.issuer_of
 
     tickers = set(eg) | {t for src in ISSUERS for t in ledgers[src]} | {t for t, m in meta.items() if m["etf"]} | set(prof)
-    series = {}
+    both, noted = {}, {}
     market_day = ""
     for t in tickers:
         iss = {}
@@ -223,14 +222,24 @@ def build(event, log, generated):
             f = ledgers[src].get(t)
             if f and f.get("rows"):
                 iss.update(B.series_issuer(f["rows"]))
-        s = B.lay(B.series_etfg(eg.get(t) or []), iss)
-        if s:
-            series[t] = s
-            market_day = max(market_day, max(s))
+        e_s, e_n = B.repair(B.series_etfg(eg.get(t) or []))
+        i_s, i_n = B.repair(iss)
+        if e_s or i_s:
+            both[t] = (e_s, i_s)
+            noted[t] = (e_n, i_n)
+            market_day = max(market_day, max(e_s) if e_s else "", max(i_s) if i_s else "")
     if not market_day:
         return {"error": "no fund has a dated flow in the warehouse"}
+    series, notes = {}, {}
+    for t, (e_s, i_s) in both.items():
+        s, src = B.choose(e_s, i_s, market_day)
+        if s:
+            series[t] = s
+            notes[t] = [n for n in noted[t][0 if src == "etfg" else 1] if n[0] in s][-8:]
+    n_both = sum(1 for e_s, i_s in both.values() if e_s and i_s)
+    del both
 
-    funds, gaps = [], []
+    funds = []
     by_source = Counter()
     for t in sorted(tickers):
         m = meta.get(t) or {}
@@ -249,12 +258,6 @@ def build(event, log, generated):
                 continue
             rd = {"as_of": fmp_day, "shares": m["cap"] / m["price"], "nav": m["price"], "aum": m["cap"], "source": "fmp", "days": 1, "current": True,
                   "w1": None, "w5": None, "w20": None, "w60": None, "run": 0, "sources": {"fmp": 1}}
-        if s:                                                           # where the issuer and ETF Global both give a day: how far apart
-            for d in sorted(s)[-10:]:
-                e = next((x for x in (eg.get(t) or []) if x.get("effective_date") == d), None)
-                if s[d][3] == "issuer" and e and (abs(s[d][0]) >= 5e6 or abs(B.num(e.get("fund_flow")) or 0) >= 5e6):
-                    ef = B.num(e.get("fund_flow")) or 0.0
-                    gaps.append(abs(s[d][0] - ef) / max(abs(s[d][0]), abs(ef)))
         aum = rd.get("aum")
         row = {"t": t, **tg, "aum": r0(aum), "nav": rd.get("nav"), "shares": r0(rd.get("shares")), "as_of": rd.get("as_of"), "src": rd.get("source"), "current": bool(rd.get("current")),
                "w1": r0(rd.get("w1")), "w5": r0(rd.get("w5")), "w20": r0(rd.get("w20")), "w60": r0(rd.get("w60")), "run": rd.get("run") or 0, "days": rd.get("days"),
@@ -294,6 +297,7 @@ def build(event, log, generated):
         days = sorted(s)[-B.KEEP_DAYS:]
         doc = {"schema": "etf-universe-fund.v1", "generated_at": generated, **{k: f[k] for k in f if k != "n_hold"},
                "series_columns": ["date", "flow_usd", "shares", "nav", "source"], "series": [[d_] + [r0(s[d_][0]), r0(s[d_][1]), s[d_][2], s[d_][3]] for d_ in days],
+               "notes": notes.get(t) or [],
                "holdings": {"as_of": h_asof, "source": h_src, "n": len(rows), "columns": ["ticker", "name", "weight_pct", "shares", "value_usd"], "rows": B.top_rows(rows)},
                "changes": chg}
         blobs["%s/f/%s.json" % (OUT, safe(t))] = pack(doc)
@@ -315,7 +319,8 @@ def build(event, log, generated):
             "funds": [[fd, flow_of[fd]["name"], flow_of[fd]["issuer"], r0(sh), w, r0(mv), flow_of[fd]["w5"], flow_of[fd]["aum"]] for mv, fd, sh, w in top]})
     log.append("holdings: %s; %d securities held by at least one fund" % (dict(n_hold), len(stock_rows)))
     return {"funds": funds, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold),
-            "gaps": gaps, "inputs": {"etf_global_files": eg_files, "profiles_built_at": prof_built, "profiles": len(prof), "ledgers_updated_at": ledger_at, "fmp_profile_date": fmp_day},
+            "both_sources": n_both, "splits": sum(1 for v in notes.values() for n in v if "split" in n[1]), "set_aside": sum(1 for v in notes.values() for n in v if "set aside" in n[1]),
+            "inputs": {"etf_global_files": eg_files, "profiles_built_at": prof_built, "profiles": len(prof), "ledgers_updated_at": ledger_at, "fmp_profile_date": fmp_day},
             "profiles": (prof, prof_built) if prof_new else None}
 
 
@@ -327,7 +332,6 @@ def headline(res, generated):
     aum_by = Counter()
     for f in cur:
         aum_by[f["src"]] += f["aum"] or 0
-    gaps = res["gaps"]
     tot = {k: sum(f[k] or 0 for f in cur) for k in ("aum", "w1", "w5", "w20")}
     return {"engine": "justhodl-etf-universe", "version": B.VERSION, "schema": B.SCHEMA, "generated_at": generated, "as_of": res["market_day"],
             "note": "A fund's flow is the shares it created or redeemed times its NAV, from the issuer's own figures where the issuer publishes them every day, else from "
@@ -335,8 +339,7 @@ def headline(res, generated):
                     "Look-through is each unleveraged fund's flow times its weight in the stock: what the fund must buy or sell to stay in proportion.",
             "totals": {"funds": len(funds), "current": len(cur), **tot, "in5": sum(1 for f in cur if (f["w5"] or 0) > 0), "out5": sum(1 for f in cur if (f["w5"] or 0) < 0)},
             "sources": {"funds": res["by_source"], "aum_usd": {k: r0(v) for k, v in aum_by.items()}, "holdings": res["holdings_by_source"],
-                        "issuer_vs_etf_global": {"fund_days": len(gaps), "median_gap_pct": round(100 * statistics.median(gaps), 3) if gaps else None,
-                                                 "within_5pct_share": round(100.0 * sum(1 for g in gaps if g <= 0.05) / len(gaps), 1) if gaps else None},
+                        "funds_in_both_issuer_and_etf_global": res["both_sources"], "splits_taken_out": res["splits"], "days_set_aside": res["set_aside"],
                         "inputs": res["inputs"]},
             "by": {"asset_class": B.grouped(funds, "cls"), "category": B.grouped([{**f, "cc": "%s / %s" % (f["cls"], f["cat"]) if f["cls"] and f["cat"] else None} for f in funds], "cc"),
                    "focus": B.grouped(funds, "focus")[:60], "issuer": B.grouped(funds, "issuer")[:60], "region": B.grouped(funds, "region"), "leverage": B.grouped(funds, "lev"),

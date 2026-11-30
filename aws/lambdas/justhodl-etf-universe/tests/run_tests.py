@@ -26,18 +26,41 @@ def test_etf_global_rows_and_the_later_processed_wins():
     assert B.series_etfg(rows) == {"2026-11-25": [7.0, 1.0, 2.0]}
 
 
-def test_the_issuer_wins_a_day_both_have_and_windows_are_the_funds_own_days():
+def test_one_source_a_fund_and_windows_are_the_funds_own_days():
     etfg = {"2026-11-2%d" % i: [float(i), 100.0, 10.0] for i in range(0, 8)}
-    issuer = {"2026-11-27": [70.0, 107.0, 10.0]}
-    s = B.lay(etfg, issuer)
-    assert s["2026-11-27"] == [70.0, 107.0, 10.0, "issuer"] and s["2026-11-26"][3] == "etfg"
+    short = {"2026-11-27": [70.0, 107.0, 10.0]}
+    s, src = B.choose(etfg, short, "2026-11-27")
+    assert src == "etfg" and s["2026-11-27"] == [7.0, 100.0, 10.0, "etfg"]          # the issuer has one day: ETF Global's series is the fund's, whole
+    long_ = {"2026-10-%02d" % i: [1.0, 100.0, 10.0] for i in range(1, 31)}
+    s, src = B.choose(etfg, long_, "2026-11-27")
+    assert src == "issuer" and "2026-11-27" not in s and len(s) == 30                # the issuer's reaches back: it is the fund's, and nothing of the other is joined on
+    s, src = B.choose({"2026-10-01": [1.0, 1.0, 1.0]}, short, "2026-11-27")
+    assert src == "issuer"                                                           # ETF Global's is weeks old: the issuer's, however short
+    assert B.choose({}, {}, "2026-11-27") == ({}, None)
+    s, _ = B.choose(etfg, {}, "2026-11-27")
     rd = B.read(s, "2026-11-27")
-    assert rd["as_of"] == "2026-11-27" and rd["w1"] == 70.0 and rd["w5"] == 70.0 + 6 + 5 + 4 + 3 and rd["w20"] is None and rd["current"]
-    assert rd["aum"] == 107.0 * 10.0 and rd["source"] == "issuer" and rd["sources"] == {"issuer": 1, "etfg": 7}
-    assert rd["run"] == 7                                                      # seven days of inflow in a row; the day of 0 ends the run
+    assert rd["as_of"] == "2026-11-27" and rd["w1"] == 7.0 and rd["w5"] == 7 + 6 + 5 + 4 + 3 and rd["w20"] is None and rd["current"]
+    assert rd["aum"] == 1000.0 and rd["source"] == "etfg" and rd["sources"] == {"issuer": 0, "etfg": 8}
+    assert rd["run"] == 7                                                             # seven days of inflow in a row; the day of 0 ends the run
     assert B.read({"2026-11-01": [1.0, 1.0, 1.0, "etfg"]}, "2026-11-27")["current"] is False
     out = B.read({"2026-11-26": [-1.0, 1.0, 1.0, "etfg"], "2026-11-27": [-2.0, 1.0, 1.0, "etfg"]}, "2026-11-27")
     assert out["run"] == -2 and B.read({}, "2026-11-27") is None
+
+
+def test_a_split_is_taken_out_and_an_impossible_day_set_aside():
+    # QUAL in ETF Global's file, 2026-11: 216.05 million shares, then 865.6 million the day of a 4-for-1 split; the feed's flow that day was $144 billion
+    s = {"2026-11-03": [0.0, 216050000.0, 200.0], "2026-11-04": [144369900000.0, 865600000.0, 50.1], "2026-11-05": [10.0, 865600000.0, 50.0]}
+    out, notes = B.repair(s)
+    assert abs(out["2026-11-04"][0] - (865600000.0 - 4 * 216050000.0) * 50.1) < 1 and notes == [["2026-11-04", "share split 4 for 1 taken out"]]
+    assert out["2026-11-05"] == [10.0, 865600000.0, 50.0]
+    rev = {"2026-11-03": [0.0, 1000000.0, 5.0], "2026-11-04": [-4500000.0, 100000.0, 50.0]}
+    out, notes = B.repair(rev)
+    assert out["2026-11-04"][0] == 0.0 and notes == [["2026-11-04", "reverse split 1 for 10 taken out"]]
+    odd = {"2026-11-03": [0.0, 10000000.0, 10.0], "2026-11-04": [900000000.0, 100000000.0, 10.0]}
+    out, notes = B.repair(odd)
+    assert out["2026-11-04"][0] == 0.0 and "set aside" in notes[0][1]
+    small = {"2026-11-03": [0.0, 100000.0, 25.0], "2026-11-04": [5000000.0, 300000.0, 25.0]}                # a new fund tripling from $2.5 million is a launch, not an error
+    assert B.repair(small)[0]["2026-11-04"][0] == 5000000.0 and B.repair(small)[1] == []
 
 
 def test_an_estimate_from_fmp_has_no_one_day_figure():
