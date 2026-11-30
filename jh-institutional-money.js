@@ -386,7 +386,7 @@
       tile("5 days", moneySigned(F.w5), isNum(F.p5) ? pctSigned(F.p5) + " of assets" : "", sign(F.w5)) + tile("20 days", moneySigned(F.w20), isNum(F.p20) ? pctSigned(F.p20) + " of assets" : "", sign(F.w20)) +
       tile("60 days", moneySigned(F.w60), F.days + " days on file", sign(F.w60)) + tile("Run", cell("run", F.run)[0], "source: " + sourceWord(F.src), sign(F.run));
   }
-  function sourceWord(s) { return s === "issuer" ? "the issuer's own shares outstanding" : s === "etfg" ? "ETF Global's daily file" : s === "fmp" ? "an estimate from FMP's shares" : (s || DASH); }
+  function sourceWord(s) { return s === "issuer" ? "the issuer's own shares outstanding" : s === "etfg" ? "ETF Global's daily file" : s === "copy" ? "the issuer's own net assets, as FMP carries them" : s === "fmp" ? "an estimate from FMP's shares" : (s || DASH); }
 
   /* ---------------------------------------------------------------------------------------------------- mount */
   /* ---------------------------------------------------------------------------------------------------- pages */
@@ -428,7 +428,8 @@
     h += '<p class="im-asof">As of ' + esc(day(U.as_of)) + " · " + count(t.current) + " funds with a current reading of " + count(t.funds) + " US-listed · flow = shares created or redeemed × NAV</p>";
     h += '<div class="im-tiles">' + tile("Funds", count(t.current), money(t.aum) + " of assets") + tile("1 day", moneySigned(t.w1), "all funds together", sign(t.w1)) + tile("5 days", moneySigned(t.w5), count(t.in5) + " funds in, " + count(t.out5) + " out", sign(t.w5)) +
       tile("20 days", moneySigned(t.w20), "", sign(t.w20)) + tile("From issuers' own figures", count((s.funds || {}).issuer || 0) + " funds", money((s.aum_usd || {}).issuer || 0) + " of assets") +
-      tile("From ETF Global · estimated", count((s.funds || {}).etfg || 0) + " · " + count((s.funds || {}).fmp || 0), "ETF Global's daily file · FMP's shares") + "</div>";
+      tile("From ETF Global · estimated", count((s.funds || {}).etfg || 0) + " · " + count((s.funds || {}).fmp || 0), "ETF Global's daily file · FMP's shares") +
+      ((s.funds || {}).copy ? tile("From issuers' net assets", count(s.funds.copy) + " funds", money((s.aum_usd || {}).copy || 0) + " of assets, as FMP carries them") : "") + "</div>";
     var cls = (by.asset_class || []).filter(function (g) { return g.name !== "Not classified"; });
     h += '<h2>Asset classes <span class="sub">net flow, 5 days</span></h2>' + key() + '<div class="im-pic">' + signedBars(cls.map(function (g) { return { label: g.name, v: g.w5, note: count(g.n) + " funds, " + money(g.aum) }; }), "im-h-cls") + "</div>" +
       L(fundGroup("f-cls", "Asset classes", "", by.asset_class, "classes", 8));

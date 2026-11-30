@@ -1,14 +1,19 @@
 """Every US-listed fund's flows and holdings from the warehouse. Pure: rows in, rows out.
 
-A fund's flow on a day = the shares it created or redeemed x its NAV. Three sources say it, in this order:
+A fund's flow on a day = the shares it created or redeemed x its NAV. Four sources say it, in this order:
 
   issuer   the fund's own shares outstanding and NAV, kept by justhodl-etf-bank (iShares, State Street, Invesco,
            ProShares, Direxion). A day's flow needs that day and the session before.
   etfg     ETF Global's daily file (through Massive), kept by the Polygon bank: shares, NAV and the flow itself.
+  copy     the issuer's own net assets as FMP carries them from the issuer's page, over FMP's NAV (to the cent), kept
+           by justhodl-etf-assets: the series that remains for a fund no issuer file covers when ETF Global's feed
+           has stopped. A day's flow smaller than the rounding in the NAV is held until it shows (series_copy); a
+           fund whose page pairs an old figure with a new NAV is told and not read from it (copy_sound).
   fmp      FMP's shares for the fund, which it refreshes every few days: an estimate, dated when FMP changed it.
 
-A fund is read from ONE of the first two - the issuer's own once it reaches back 21 days, ETF Global's until then -
-never from both joined; a fund neither covers is estimated from the third and says so. Share splits are taken out. Windows are sums of the fund's own last 1 / 5 / 20 / 60 reported
+A fund is read from ONE source - the issuer's own once it reaches back 21 days, ETF Global's while it is current,
+the copy when ETF Global's is not - never from two joined; a fund none covers is estimated from the last and says
+so. Share splits are taken out. Windows are sums of the fund's own last 1 / 5 / 20 / 60 reported
 days. Nothing is netted between funds that hold each other, and a leveraged fund's flow is its own dollars, not the
 exposure it carries.
 """
@@ -19,7 +24,7 @@ import math
 import re
 
 SCHEMA = "etf-universe.v1"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 WINDOWS = (1, 5, 20, 60)
 STALE_DAYS = 6               # a fund whose newest day is older than this against the market's newest day is not ranked
 GAP_DAYS = 5                 # two ledger days further apart than this are not one session apart: no flow is made of them
@@ -110,6 +115,66 @@ def series_issuer(rows):
         if not (nav and sh and sh0) or days_between(d0, d) > GAP_DAYS or days_between(d0, d) <= 0:
             continue
         out[d] = [(sh - sh0) * nav, sh, nav]
+    return out
+
+
+COPY_MIN = 5                 # sessions of the issuer's net assets at FMP from which a fund is read from them when nothing better is current
+NAV_STEP = 0.01              # FMP gives a fund's NAV to the cent
+SOUND_MIN = 8                # rows from which a copied series can be told sound or not
+
+
+def copy_sound(rows):
+    """Whether a fund's copied rows are ONE day's figures each: None while fewer than SOUND_MIN rows tell, else True / False.
+
+    Where an issuer's page shows yesterday's net assets beside today's NAV, their quotient moves each day by
+    (yesterday's return - today's): a "flow" the market made, not an investor. A sound series has days that do not
+    follow that figure (most days no shares move at all); a mixed one follows it day after day. Told on the days the
+    figure is large enough to see (a tenth of a percent, and three times the rounding in the NAV): when six in ten of
+    them are explained by it, the series is not sound. A fund whose NAV hardly moves cannot be told - nor much hurt."""
+    days = sorted(r for r in rows or [] if r and r[1] and r[2])[-40:]
+    if len(days) < SOUND_MIN:
+        return None
+    triples = usable = explained = 0
+    for a, b, c in zip(days, days[1:], days[2:]):
+        if days_between(a[0], b[0]) > GAP_DAYS or days_between(b[0], c[0]) > GAP_DAYS:
+            continue
+        triples += 1
+        x = (b[1] / a[1] - 1.0) - (c[1] / b[1] - 1.0)
+        d = c[2] / b[2] - 1.0
+        if abs(x) < max(0.001, 3 * NAV_STEP / c[1]):
+            continue
+        usable += 1
+        explained += abs(d - x) < 0.35 * abs(x)
+    if triples < SOUND_MIN - 2:
+        return None
+    if usable < 4:
+        return True
+    return explained < 0.6 * usable
+
+
+def series_copy(rows):
+    """{date: [flow, shares, nav]} from justhodl-etf-assets' rows [date, nav, shares, net assets], newest first: the
+    issuer's own net assets as FMP carries them, over a NAV given to the cent.
+
+    Half a cent in the NAV moves the quotient by 0.005 / NAV of the fund's shares, on each of two days: a change in
+    shares smaller than a cent of NAV is not told apart from no change at all. So the series holds a LEVEL of shares.
+    A day moves the level, and has a flow, only when its shares stand further from the level than that band; what a
+    day holds back is in the next day that passes. No day shows a flow that is only rounding, and a week's sum is right
+    to the band (the error is in the two ends, it does not add up). The oldest day has no flow; nor has a day whose
+    day before is more than GAP_DAYS back (the level starts again there)."""
+    out, level, prev = {}, None, None
+    for r in sorted(rows or []):
+        d, nav, sh = r[0], r[1], r[2]
+        if not (nav and sh):
+            continue
+        if level is None or days_between(prev, d) > GAP_DAYS:
+            level, prev = sh, d
+            continue
+        flow = 0.0
+        if abs(sh - level) > NAV_STEP / nav * sh:
+            flow, level = (sh - level) * nav, sh
+        out[d] = [flow, level, nav]
+        prev = d
     return out
 
 
@@ -220,18 +285,27 @@ def market_day_of(newest_days):
     return max(reached) if reached else max(counts, key=lambda d: (counts[d], d))
 
 
-def choose(etfg, issuer, market_day):
+def choose(etfg, issuer, market_day, copy=None):
     """(series with its source on every day, source): one source a fund, never two laid together - issuers do not date
     their shares alike (some post a day's creations that day, some the day after), so two sources joined at a seam
     count a day twice or not at all. The issuer's own series when it reaches back 21 days, or when ETF Global's is not
-    current; else ETF Global's; else whatever the issuer has."""
+    current; else ETF Global's while it is current; else the issuer's net assets as FMP carries them ("copy") once
+    they reach back COPY_MIN sessions and are current - the series that remains when ETF Global's feed has stopped;
+    else ETF Global's as it was left; else whatever the issuer, then the copy, has."""
     e_cur = bool(etfg) and days_between(max(etfg), market_day) <= STALE_DAYS
+    c_cur = bool(copy) and len(copy) >= COPY_MIN and days_between(max(copy), market_day) <= STALE_DAYS
     if issuer and (len(issuer) >= 21 or not e_cur):
         pick, src = issuer, "issuer"
+    elif etfg and e_cur:
+        pick, src = etfg, "etfg"
+    elif c_cur:
+        pick, src = copy, "copy"
     elif etfg:
         pick, src = etfg, "etfg"
     elif issuer:
         pick, src = issuer, "issuer"
+    elif copy:
+        pick, src = copy, "copy"
     else:
         return {}, None
     return {d: v + [src] for d, v in pick.items()}, src
@@ -258,6 +332,9 @@ def read(series, market_day):
         run += 1
     out["run"] = run * sign
     out["sources"] = {s: sum(1 for d in days[-20:] if series[d][3] == s) for s in ("issuer", "etfg")}
+    copied = sum(1 for d in days[-20:] if series[d][3] == "copy")
+    if copied:
+        out["sources"]["copy"] = copied
     return out
 
 

@@ -78,6 +78,28 @@ def main():
         by_t = {f["t"]: f for f in funds}
         say("sources: %s" % json.dumps(head["sources"])[:1500])
         say("totals: %s" % json.dumps(head["totals"]))
+
+        # 1.2.0 (2026-11-30, Request N): the issuers' net assets at FMP (justhodl-etf-assets) as the series that remains when ETF Global stops
+        r.heading("1c. The issuers' net assets at FMP: read, and not yet in anyone's way")
+        notes_ = [line for line in out.get("notes") or [] if "net assets at FMP" in line]
+        for line in notes_:
+            say(line)
+        m = re.search(r"\(justhodl-etf-assets\): (\d+) funds", " ".join(notes_))
+        copied = [f for f in funds if f["src"] == "copy"]
+        whole_ = sum(f.get("aum") or 0 for f in funds)
+        try:
+            live = json.loads(body("data/etf-universe.json"))
+        except Exception:                        # noqa: BLE001
+            live = {}
+        was = (live.get("sources") or {}).get("funds") or {}
+        now_ = head["sources"]["funds"]
+        say("funds by where their flows come from: now %s; the headline on the site (version %s) %s" % (now_, live.get("version"), was))
+        say("read from the copy today (funds no other series knows): %d, $%.1fbn; the largest %s" % (len(copied), sum(f.get("aum") or 0 for f in copied) / 1e9,
+            [(f["t"], f.get("issuer"), round((f.get("aum") or 0) / 1e6), f.get("as_of")) for f in sorted(copied, key=lambda f: -(f.get("aum") or 0))[:12]]))
+        check(head.get("version") == "1.2.0" and m and int(m.group(1)) >= 5000, "version %s read the copy ledger: %s funds" % (head.get("version"), m.group(1) if m else None))
+        check(sum(f.get("aum") or 0 for f in copied) <= 0.01 * whole_ and abs((now_.get("etfg") or 0) - (was.get("etfg") or 0)) <= 150 + len(copied) and (now_.get("issuer") or 0) >= (was.get("issuer") or 0) - 5,
+              "while ETF Global is current nothing moves: %s funds on ETF Global (%s on the site), %s on their issuers' files (%s); %d funds, %.2f%% of the dollars, that had only an estimate now carry the issuer's net assets" % (
+                  now_.get("etfg"), was.get("etfg"), now_.get("issuer"), was.get("issuer"), len(copied), 100.0 * sum(f.get("aum") or 0 for f in copied) / max(1.0, whole_)))
         # ---- the estimated tier (FMP's shares): what remains in it, and how far FMP's word on trading can be trusted
         try:
             import fmp_bank

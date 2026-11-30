@@ -47,6 +47,61 @@ def test_one_source_a_fund_and_windows_are_the_funds_own_days():
     assert out["run"] == -2 and B.read({}, "2026-11-27") is None
 
 
+def test_the_issuers_net_assets_at_fmp_make_a_series_without_rounding_noise():
+    # a fund like SCHD: NAV 35.65 to the cent, 3.48 billion shares. A cent of NAV is 0.028% of the shares: less than that is not a flow.
+    nav, base = 35.65, 3480000000.0
+    steps = [("2026-11-18", 1.0), ("2026-11-19", 1.00008), ("2026-11-20", 0.99994), ("2026-11-23", 1.0010), ("2026-11-24", 1.0011), ("2026-11-25", 1.0030)]
+    rows = [[d, nav, base * k, base * k * nav] for d, k in reversed(steps)]
+    s = B.series_copy(rows)
+    assert sorted(s) == [d for d, _k in steps[1:]]                                                  # the oldest day has no flow
+    assert s["2026-11-19"][0] == 0.0 and s["2026-11-20"][0] == 0.0 and s["2026-11-24"][0] == 0.0   # rounding, not money
+    assert abs(s["2026-11-23"][0] - base * 0.0010 * nav) < 1.0 and s["2026-11-23"][1] == base * 1.0010
+    assert abs(sum(v[0] for v in s.values()) - base * 0.0030 * nav) < 1.0                           # what a day held back is in the next day that passes
+    assert s["2026-11-20"][1] == base                                                               # the shares shown are the level held
+    gap = B.series_copy([["2026-12-10", nav, base * 1.2, 1.0]] + rows)
+    assert "2026-12-10" not in gap                                                                  # after a hole the level starts again: no flow is made across it
+    nxt = B.series_copy([["2026-12-11", nav, base * 1.21, 1.0], ["2026-12-10", nav, base * 1.2, 1.0]] + rows)
+    assert abs(nxt["2026-12-11"][0] - base * 0.01 * nav) < 1.0
+    assert B.series_copy(None) == {} and B.series_copy([]) == {}
+
+
+def test_an_old_figure_beside_a_new_nav_is_told_and_not_read_as_flows():
+    navs = [50.0, 50.6, 50.1, 50.9, 50.3, 51.0, 50.2, 50.8, 51.5, 50.9, 51.4, 50.7]
+    days = ["2026-11-%02d" % d for d in (9, 10, 11, 12, 13, 16, 17, 18, 19, 20, 23, 24)]
+    shares = 1e8
+    sound = [[d, n, shares, shares * n] for d, n in zip(days, navs)]
+    assert B.copy_sound(list(reversed(sound))) is True and not any(v[0] for v in B.series_copy(sound).values())
+    # the same fund where the page shows the day before's net assets beside the day's NAV: the quotient swings with the market
+    mixed = [[days[i], navs[i], shares * navs[i - 1] / navs[i], shares * navs[i - 1]] for i in range(1, len(days))]
+    assert B.copy_sound(mixed) is False and sum(1 for v in B.series_copy(mixed).values() if v[0]) >= 8      # read as flows, they would be eight days of money nobody moved
+    # real money on some days does not make a sound fund look mixed
+    moved = [[d, n, shares * (1.03 if i >= 5 else 1.0) * (0.98 if i >= 9 else 1.0), 1.0] for i, (d, n) in enumerate(zip(days, navs))]
+    assert B.copy_sound(moved) is True
+    assert B.copy_sound(sound[:7]) is None and B.copy_sound(None) is None and B.copy_sound([]) is None       # too few days to tell: not a series yet
+    flat = [[d, 100.0 + 0.01 * (i % 2), shares, 1.0] for i, d in enumerate(days)]
+    assert B.copy_sound(flat) is True                                                                         # a NAV that hardly moves cannot be told, nor much hurt
+    holes = [sound[0], sound[1]] + [["2027-01-%02d" % (4 + i), 50.0 + i, shares, 1.0] for i in range(6)]
+    assert B.copy_sound(holes) is None                                                                        # days either side of a hole tell nothing
+
+
+def test_the_copy_is_read_when_etf_global_has_stopped_and_no_issuer_file_covers_the_fund():
+    days = ["2026-11-%02d" % d for d in (19, 20, 23, 24, 25, 27)]
+    copy = {d: [1.0, 100.0, 10.0] for d in days}
+    current = {"2026-11-27": [5.0, 100.0, 10.0], "2026-11-25": [5.0, 100.0, 10.0]}
+    stopped = {"2026-10-01": [5.0, 100.0, 10.0]}
+    short = {"2026-11-27": [2.0, 100.0, 10.0]}
+    assert B.choose(current, {}, "2026-11-27", copy)[1] == "etfg"                                   # while ETF Global is current nothing changes
+    s, src = B.choose(stopped, {}, "2026-11-27", copy)
+    assert src == "copy" and s["2026-11-27"] == [1.0, 100.0, 10.0, "copy"] and "2026-10-01" not in s
+    assert B.choose(stopped, short, "2026-11-27", copy)[1] == "issuer"                              # the issuer's own file comes first, however short
+    assert B.choose(stopped, {}, "2026-11-27", {d: copy[d] for d in days[-3:]})[1] == "etfg"        # three sessions of the copy are not yet a series: ETF Global's as it was left
+    assert B.choose({}, {}, "2026-11-27", {d: copy[d] for d in days[-3:]})[1] == "copy"             # ... unless the fund has nothing else
+    assert B.choose(stopped, {}, "2026-11-27", {d: copy[d] for d in days[:5]})[1] == "copy" and B.choose(stopped, {}, "2026-12-20", copy)[1] == "etfg"   # a copy that has itself stopped is no better
+    rd = B.read(s, "2026-11-27")
+    assert rd["source"] == "copy" and rd["sources"] == {"issuer": 0, "etfg": 0, "copy": 6} and rd["w5"] == 5.0
+    assert B.choose(current, short, "2026-11-27") == B.choose(current, short, "2026-11-27", None)   # the old callers go on as before
+
+
 def test_a_split_is_taken_out_and_an_impossible_day_set_aside():
     # QUAL in ETF Global's file, 2026-11: 216.05 million shares, then 865.6 million the day of a 4-for-1 split; the feed's flow that day was $144 billion
     s = {"2026-11-03": [0.0, 216050000.0, 200.0], "2026-11-04": [144369900000.0, 865600000.0, 50.1], "2026-11-05": [10.0, 865600000.0, 50.0]}

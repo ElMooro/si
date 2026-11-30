@@ -197,6 +197,7 @@ test('a fund sheet: its flows day by day, its holdings, what it bought and sold,
   assert.ok(t.includes('No 13F manager reports VVV under this ticker.'));
   assert.equal(M.sourceWord('etfg'), "ETF Global's daily file");
   assert.equal(M.sourceWord('fmp'), "an estimate from FMP's shares");
+  assert.equal(M.sourceWord('copy'), "the issuer's own net assets, as FMP carries them");
 });
 
 test('a manager sheet: its book, what it bought and sold, and sectors', () => {
@@ -228,6 +229,13 @@ test('the flows page: totals, sources, classes and categories, every board, issu
   assert.deepEqual(five.cols.slice(0, 3).map(c => c.label), ['Fund', 'Name', '5 days']);
   assert.equal(five.rows.length, 11);
   assert.ok(text(M.flowsHtml(null)).includes('not on file yet'));
+  // funds read from the issuers' net assets at FMP (when ETF Global's feed has stopped) have a tile of their own, beside the others; none read so, no tile
+  assert.ok(!t.includes("From issuers' net assets"));
+  const later = JSON.parse(JSON.stringify(U));
+  later.sources.funds.copy = 3210;
+  later.sources.aum_usd.copy = 3.4e12;
+  const lt = text(M.flowsHtml(later));
+  assert.ok(lt.includes("From issuers' net assets 3,210 funds $3.40T of assets, as FMP carries them") && lt.includes('From ETF Global · estimated') && lt.includes("From issuers' own figures"));
 });
 
 test('the look-through page: what the funds\' flows make them buy and sell, stock by stock', () => {

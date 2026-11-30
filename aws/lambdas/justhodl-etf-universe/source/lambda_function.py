@@ -3,6 +3,8 @@
 Reads the warehouse only (no provider is asked):
   * justhodl-etf-bank's ledgers: the issuers' own shares outstanding and NAV, and FMP's shares for every fund
   * ETF Global's daily flow files and fund profiles in the Polygon bank (kept as history when Massive ends)
+  * justhodl-etf-assets' ledger: the issuers' own net assets as FMP carries them - a fund's series when ETF Global's
+    has stopped and no issuer file covers the fund
   * FMP's whole-universe ETF holdings file in the FMP bank, and the issuers' own holdings in the ETF bank
   * FMP's profile file: names, prices, market value
 
@@ -44,6 +46,7 @@ PROFILES_KEY = WARM + "profiles.json.gz"
 ETFG_FLOWS = "data/warm/polygon-bank/etf-global-fund-flows-by-date/"
 ETFG_PROFILES = "data/warm/polygon-bank/etf-global-profiles/"
 LEDGER = "data/warm/etf-bank/ledger/%s.json.gz"
+COPIES = "data/warm/etf-assets/ledger.json.gz"     # justhodl-etf-assets: the issuers' own net assets as FMP carries them
 ISSUER_HOLDINGS = "data/warm/etf-bank/holdings/"
 MORE_HOLDINGS = "data/warm/etf-issuers/holdings/"   # justhodl-etf-issuers: State Street, Vanguard, First Trust, Global X, ARK, KraneShares, ProShares, VanEck, YieldMax, Innovator
 FMP_HOLDINGS = "data/warm/fmp-bank/etf-holder-bulk/"
@@ -227,6 +230,14 @@ def build(event, log, generated):
             ct = B.clean_ticker(t)
             if ct and len(f.get("rows") or []) >= len((ledgers[src].get(ct) or {}).get("rows") or []):
                 ledgers[src][ct] = f
+    copy_doc = get_json(COPIES) or {}
+    copies = {}
+    for t, f in (copy_doc.get("funds") or {}).items():
+        ct = B.clean_ticker(t)
+        if ct and len(f.get("rows") or []) >= len(copies.get(ct) or []):
+            copies[ct] = f.get("rows") or []
+    ledger_at["copy"] = copy_doc.get("updated_at")
+    log.append("the issuers' net assets at FMP (justhodl-etf-assets): %d funds, written %s" % (len(copies), ledger_at["copy"]))
     issuer_of = B.issuer_of
 
     named = set(eg) | set(prof)                                         # ETF Global lists exchange-traded funds only
@@ -237,6 +248,7 @@ def build(event, log, generated):
     tickers = every - classes
     both, noted = {}, {}
     newest = []
+    copy_told = Counter()
     for t in tickers:
         iss = {}
         for src in ISSUERS:
@@ -245,23 +257,28 @@ def build(event, log, generated):
                 iss.update(B.series_issuer(f["rows"]))
         e_s, e_n = B.repair(B.series_etfg(eg.get(t) or []))
         i_s, i_n = B.repair(iss)
+        sound = B.copy_sound(copies.get(t))                                 # None: too few days to tell - not a series yet
+        copy_told[sound] += 1
+        c_s, c_n = B.repair(B.series_copy(copies.get(t))) if sound else ({}, [])
         if not B.tag(prof.get(t), (meta.get(t) or {}).get("name"), None)["lev"]:        # a leveraged fund's shares do swing; a heartbeat trade is an unleveraged fund's
             e_s, e_n = B.round_trips(e_s, e_n)
             i_s, i_n = B.round_trips(i_s, i_n)
-        if e_s or i_s:
-            both[t] = (e_s, i_s)
-            noted[t] = (e_n, i_n)
-            newest.append(max(max(e_s) if e_s else "", max(i_s) if i_s else ""))
+            c_s, c_n = B.round_trips(c_s, c_n)
+        if e_s or i_s or c_s:
+            both[t] = (e_s, i_s, c_s)
+            noted[t] = {"etfg": e_n, "issuer": i_n, "copy": c_n}
+            newest.append(max(max(e_s) if e_s else "", max(i_s) if i_s else "", max(c_s) if c_s else ""))
     market_day = B.market_day_of(newest)
     if not market_day:
         return {"error": "no fund has a dated flow in the warehouse"}
     series, notes = {}, {}
-    for t, (e_s, i_s) in both.items():
-        s, src = B.choose(e_s, i_s, market_day)
+    for t, (e_s, i_s, c_s) in both.items():
+        s, src = B.choose(e_s, i_s, market_day, c_s)
         if s:
             series[t] = s
-            notes[t] = [n for n in noted[t][0 if src == "etfg" else 1] if n[0] in s][-8:]
-    n_both = sum(1 for e_s, i_s in both.values() if e_s and i_s)
+            notes[t] = [n for n in noted[t][src] if n[0] in s][-8:]
+    n_both = sum(1 for e_s, i_s, _c in both.values() if e_s and i_s)
+    log.append("the issuers' net assets at FMP as a series: sound %d funds, an old figure beside a new NAV %d, too few days to tell %d" % (copy_told[True], copy_told[False], copy_told[None]))
     del both
 
     funds = []
@@ -282,6 +299,10 @@ def build(event, log, generated):
                 # Its market value there is not a fund's assets (a note of a bank can carry the bank's).
                 not_trading += 1
                 continue
+            elif copies.get(t):                                         # the issuer's net assets at FMP, one day of them: assets known, no flow yet
+                c = copies[t][0]
+                rd = {"as_of": c[0], "shares": c[2], "nav": c[1], "aum": c[3], "source": "copy", "days": 1, "current": B.days_between(c[0], market_day) <= B.STALE_DAYS,
+                      "w1": None, "w5": None, "w20": None, "w60": None, "run": 0, "sources": {"copy": 1}}
             else:
                 rd = B.estimate((ledgers["fmp"].get(t) or {}).get("rows") or [], market_day)
         if rd is None:
@@ -432,7 +453,9 @@ def headline(res, generated):
     tot = {k: sum(f[k] or 0 for f in cur) for k in ("aum", "w1", "w5", "w20")}
     return {"engine": "justhodl-etf-universe", "version": B.VERSION, "schema": B.SCHEMA, "generated_at": generated, "as_of": res["market_day"],
             "note": "A fund's flow is the shares it created or redeemed times its NAV, from the issuer's own figures where the issuer publishes them every day, else from "
-                    "ETF Global's daily file, else estimated from FMP's shares (which lag by days and give no one-day figure). Flows of funds that hold other funds are not netted. "
+                    "ETF Global's daily file while it is current, else from the issuer's own net assets as FMP carries them (over a NAV given to the cent: a day's flow "
+                    "smaller than that rounding is held until it shows), else estimated from FMP's shares (which lag by days and give no one-day figure). "
+                    "Flows of funds that hold other funds are not netted. "
                     "Share splits are taken out; shares created and redeemed again within days (a heartbeat trade) count only for what stayed. "
                     "A flow's share of assets is held against the fund's assets before or after it, whichever is larger. "
                     "The day shown is the newest day a tenth of the funds have reached; each fund's row carries its own day. "
