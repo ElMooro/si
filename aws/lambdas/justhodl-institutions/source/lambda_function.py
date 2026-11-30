@@ -524,7 +524,7 @@ def headline(res, history, generated):
            "note": "Counts and dollars are filed positions of managers that reported in both quarters; a dollar figure is shares x the median price the filers themselves report. "
                    "A security nearly nobody held the quarter before is a new listing (an IPO, a spin-off) and one nearly nobody holds now is gone (acquired, delisted): "
                    "neither counts as buying or selling. 13F covers US-listed securities held by managers above $100 million, long positions and listed options only, "
-                   "up to 45 days after quarter end.",
+                   "up to 45 days after quarter end. A stock whose shares took a new CUSIP keeps its earlier quarters: they are joined to it by the name filers write.",
            "totals": {"managers": res["quality"]["managers"], "managers_in_both": res["comparable"], "value_usd": tot["val"], "bought_usd": tot["buy"], "sold_usd": tot["sell"],
                       "net_usd": tot["net"], "securities": len(stocks) + len(res["unnamed"]), "stocks_value_usd": sum(s["val"] or 0 for s in real),
                       "etfs_value_usd": sum(s["val"] or 0 for s in etfs), "etfs_net_usd": sum(s["net"] or 0 for s in etfs), "stocks_net_usd": sum(s["net"] or 0 for s in real),
