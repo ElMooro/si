@@ -1,0 +1,276 @@
+# 7093 - the shape of the files, FINRA asked properly, a 13D and a 13G as filed
+
+**Status:** success  
+**Duration:** 22.7s  
+**Finished:** 2026-11-30T15:37:21+00:00  
+
+## Log
+## 1. Issuers' files: header and two lines, identifier columns dropped
+
+- `15:36:59` State Street SPY: 53 KB, sheets ['xl/worksheets/sheet1.xml', 'xl/worksheets/_rels/sheet1.xml.rels']
+- `15:36:59`     ['Fund Name:', 'State Street® SPDR® S&amp;P 500® ETF Trust']
+- `15:36:59`     ['Ticker Symbol:', 'SPY']
+- `15:36:59`     ['Holdings:', 'As of 27-Nov-2026']
+- `15:36:59`     ['Name', 'Ticker', 'Identifier', 'SEDOL', 'Weight', 'Sector', 'Shares Held', 'Local Currency']
+- `15:36:59`     ['APPLE INC', 'AAPL', '8.302797', '-', '1.80290453E8', 'USD']
+- `15:36:59`     ['MICROSOFT CORP', 'MSFT', '5.806938', '-', '9.[id9]', 'USD']
+- `15:36:59`     columns: ['Name', 'Ticker', 'Identifier', 'SEDOL', 'Weight', 'Sector', 'Shares Held', 'Local Currency']
+- `15:36:59` State Street JNK (bonds): 116 KB, sheets ['xl/worksheets/sheet1.xml', 'xl/worksheets/_rels/sheet1.xml.rels']
+- `15:36:59`     ['Fund Name:', 'State Street® SPDR® Bloomberg High Yield Bond ETF']
+- `15:36:59`     ['Ticker Symbol:', 'JNK']
+- `15:36:59`     ['Holdings:', 'As of 27-Nov-2026']
+- `15:36:59`     ['Name', 'Identifier', 'SEDOL', 'Weight', 'Coupon', 'Par Value', 'Market Value', 'Local Currency']
+- `15:36:59`     ['SSI US GOV MONEY MARKET CLASS', '0.817732', '3.9159755', '4.960997577E7', '4.960997577E7', 'USD', '12/31/2050']
+- `15:36:59`     ['1261229 BC LTD SR SECURED 144A 04/32 10', '0.654313', '10.0', '3.8026E7', '3.969572166E7', 'USD', '04/15/2032']
+- `15:36:59`     columns: ['Name', 'Identifier', 'SEDOL', 'Weight', 'Coupon', 'Par Value', 'Market Value', 'Local Currency', 'Maturity']
+- `15:36:59` State Street BIL (bills): 18 KB, sheets ['xl/worksheets/sheet1.xml', 'xl/worksheets/_rels/sheet1.xml.rels']
+- `15:36:59`     ['Fund Name:', 'State Street® SPDR® Bloomberg 1-3 Month T-Bill ETF']
+- `15:36:59`     ['Ticker Symbol:', 'BIL']
+- `15:36:59`     ['Holdings:', 'As of 27-Nov-2026']
+- `15:36:59`     ['Name', 'Identifier', 'SEDOL', 'Weight', 'Coupon', 'Par Value', 'Market Value', 'Local Currency']
+- `15:36:59`     ['TREASURY BILL 01/27 0.00000', '9.932774', '0.0', '5.201286E9', '5.17880344127E9', 'USD', '01/07/2027']
+- `15:36:59`     ['TREASURY BILL 01/27 0.00000', '8.338728', '0.0', '4.377356E9', '4.34769149009E9', 'USD', '01/28/2027']
+- `15:36:59`     columns: ['Name', 'Identifier', 'SEDOL', 'Weight', 'Coupon', 'Par Value', 'Market Value', 'Local Currency', 'Maturity']
+- `15:36:59` State Street GLD (gold): status 404, 0 bytes
+- `15:37:00` State Street SPDW (international): 184 KB, sheets ['xl/worksheets/sheet1.xml', 'xl/worksheets/_rels/sheet1.xml.rels']
+- `15:37:00`     ['Fund Name:', 'State Street® SPDR® Portfolio Developed World ex-US ETF']
+- `15:37:00`     ['Ticker Symbol:', 'SPDW']
+- `15:37:00`     ['Holdings:', 'As of 27-Nov-2026']
+- `15:37:00`     ['Name', 'Ticker', 'Identifier', 'SEDOL', 'Weight', 'Sector', 'Shares Held', 'Local Currency']
+- `15:37:00`     ['SAMSUNG ELECTR GDR REG S', 'SMSN', '1.934768', '-', '235009.0', 'USD']
+- `15:37:00`     ['ASML HOLDING NV', 'ASML', '1.610212', '-', '496073.0', 'EUR']
+- `15:37:00`     columns: ['Name', 'Ticker', 'Identifier', 'SEDOL', 'Weight', 'Sector', 'Shares Held', 'Local Currency']
+- `15:37:00` Global X BOTZ: status 200 text/csv, 7 KB, 90 lines
+- `15:37:00`     ['Global X Robotics & Artificial Intelligence ETF']
+- `15:37:00`     ['Fund Holdings Data as of 11/27/2026']
+- `15:37:00`     ['% of Net Assets', 'Ticker', 'Name', 'SEDOL', 'Market Price ($)', 'Shares Held', 'Market Value ($)']
+- `15:37:00`     ['0.04', 'EH', 'EHANG HOLDINGS LTD-SPS ADR', '2.58', '453,544.00', '1,170,143.52']
+- `15:37:00`     ['0.04', '7779 JP', 'CYBERDYNE INC', '1.040328393048283', '1,106,144.00', '1,150,753.01']
+- `15:37:00`     ['0.04', 'RR', 'RICHTECH ROBOTICS INC-CL B', '0.6508000016101742', '1,490,522.00', '970,031.72']
+- `15:37:00` Global X CLIP (bills): status 200 text/csv, 2 KB, 33 lines
+- `15:37:00`     ['Global X 1-3 Month T-Bill ETF']
+- `15:37:00`     ['Fund Holdings Data as of 11/27/2026']
+- `15:37:00`     ['% of Net Assets', 'Ticker', 'Name', 'SEDOL', 'Market Price ($)', 'Shares Held', 'Market Value ($)']
+- `15:37:00`     ['0.04', '', 'B 02/16/27', '0.9910776727272727', '1,100,000.00', '1,090,185.44']
+- `15:37:00`     ['0.03', '', 'CASH', '1.0', '679,417.40', '679,417.40']
+- `15:37:00`     ['-2.93', '', 'OTHER PAYABLE & RECEIVABLES', '1.0', '-79,607,028.76', '-79,607,028.76']
+- `15:37:01` ARK ARKK: status 200 application/octet-stream, 5 KB, 46 lines
+- `15:37:01`     ['date', 'fund', 'company', 'ticker', 'cusip', 'shares', 'market value ($)', 'weight (%)']
+- `15:37:01`     ['11/30/2026', 'ARKK', 'TESLA INC', 'TSLA', '1,861,610', '$744,644,000.00', '13.14%']
+- `15:37:01`     ['11/30/2026', 'ARKK', 'SPACE EXPLORATION TECHN-CL A', 'SPCX', '3,883,368', '$518,779,131.12', '9.15%']
+- `15:37:01`     ['11/30/2026', 'ARKK', 'TEMPUS AI INC-CL A', 'TEM', '5,055,908', '$282,675,816.28', '4.99%']
+- `15:37:01` KraneShares KWEB: status 200 text/csv; charset=utf-8, 3 KB, 49 lines
+- `15:37:01`     ['KWEB Holdings', 'As of 2026-11-27', 'Holdings Are Subject To Change']
+- `15:37:01`     ['Rank', 'Company Name', '% of Net Assets', 'Ticker', 'Identifier', 'Shares Held', 'Market Value($)']
+- `15:37:01`     ['1', 'PDD HOLDINGS INC', '10.09', 'PDD', '4,965,321', '439,083,336']
+- `15:37:01`     ['2', 'TENCENT HOLDINGS LTD', '9.41', '700', '9,113,775', '409,796,229']
+- `15:37:01`     ['3', 'ALIBABA GROUP HOLDING LTD', '8.11', '9988', '31,291,664', '352,952,574']
+- `15:37:01` ProShares TQQQ: status 200 text/csv, 12 KB, 134 lines
+- `15:37:01`     ['PORTFOLIO HOLDINGS INFORMATION', '', '', '', '']
+- `15:37:01`     ['AS OF 11/27/2026', '', '', '', '']
+- `15:37:01`     ['', '', '', '', '']
+- `15:37:01`     ['Fund Ticker', ' Fund Name', ' Security Ticker', ' Security Sedol', ' Security Description', ' Coupon', ' Maturity Date', ' Shares/Contracts', ' Exposure Value (Notional + G/L)', ' Market Value']
+- `15:37:01`     ['TQQQ', 'ProShares UltraPro QQQ', '', 'NASDAQ 100 Index SWAP BNP Paribas', '', '', '281319', '7518641308.41', '']
+- `15:37:01`     ['TQQQ', 'ProShares UltraPro QQQ', '', 'NASDAQ 100 Index SWAP Societe Generale', '', '', '277772', '7423842803.08', '']
+- `15:37:01`     ['TQQQ', 'ProShares UltraPro QQQ', '', 'NASDAQ 100 Index SWAP Goldman Sachs International', '', '', '273976', '7322389426.64', '']
+- `15:37:01` ProShares TBT (bonds): status 200 text/csv, 1 KB, 15 lines
+- `15:37:01`     ['PORTFOLIO HOLDINGS INFORMATION', '', '', '', '']
+- `15:37:01`     ['AS OF 11/27/2026', '', '', '', '']
+- `15:37:01`     ['', '', '', '', '']
+- `15:37:01`     ['Fund Ticker', ' Fund Name', ' Security Ticker', ' Security Sedol', ' Security Description', ' Coupon', ' Maturity Date', ' Shares/Contracts', ' Exposure Value (Notional + G/L)', ' Market Value']
+- `15:37:01`     ['TBT', 'ProShares UltraShort 20+ Year Treasury', '', 'ICE 20+ YEAR U.S. TREASURY INDEX SWAP GOLDMAN SACHS INTERNATIONAL', '', '', '-1052913', '-97583976.84', '']
+- `15:37:01`     ['TBT', 'ProShares UltraShort 20+ Year Treasury', '', 'ICE 20+ YEAR U.S. TREASURY INDEX SWAP MORGAN STANLEY & CO. INTERNATIONAL PLC', '', '', '-1045501', '-96897032.68', '']
+- `15:37:01`     ['TBT', 'ProShares UltraShort 20+ Year Treasury', '', 'ICE 20+ YEAR U.S. TREASURY INDEX SWAP CITIBANK NA', '', '', '-980659', '-90887476.12', '']
+- `15:37:02` YieldMax TSLY (Tidal): status 200 text/csv, 2 KB, 21 lines
+- `15:37:02`     ['Date', 'Account', 'StockTicker', 'CUSIP', 'SecurityName', 'Shares', 'Price', 'MarketValue', 'Weightings', 'NetAssets', 'SharesOutstanding', 'CreationUnits']
+- `15:37:02`     ['11/30/2026', 'TSLY', '[id9]', 'United States Treasury Note/Bond 3.375% 09/15/2027', '126308000', '99.091221', '125160139.42', '20.82%', '601184803.43', '28354965', '1134.2']
+- `15:37:02`     ['11/30/2026', 'TSLY', '2TSLA 261218P00390010', 'TSLA 12/18/2026 390.01 P', '-8038', '15.1124', '-12147347.12', '-2.02%', '601184803.43', '28354965', '1134.2']
+- `15:37:02`     ['11/30/2026', 'TSLY', '[id9]', 'United States Treasury Note/Bond 2.375% 05/15/2027', '163076000', '99.089921', '161591879.57', '26.88%', '601184803.43', '28354965', '1134.2']
+- `15:37:02` Innovator (all funds): status 200 application/octet-stream, 1209 KB, 9314 lines
+- `15:37:02`     ['Date', 'Account', 'StockTicker', 'CUSIP', 'SecurityName', 'Shares', 'Price', 'MarketValue', 'Weightings', 'NetAssets', 'SharesOutstanding', 'CreationUnits']
+- `15:37:02`     ['11/30/2026', 'AAPR', '2VOO  280331C00645350', 'VOO 03/31/2028 645.35 C', '45.00000000', '95.000500', '427502.25', '0.65%', '65602020.00', '2200000', '88.000000000000', '']
+- `15:37:02`     ['11/30/2026', 'AAPR', '2VOO  280331C00691570', 'VOO 03/31/2028 691.57 C', '-1072.00000000', '65.880900', '-7062432.48', '-10.77%', '65602020.00', '2200000', '88.000000000000', '']
+- `15:37:02`     ['11/30/2026', 'AAPR', '2VOO  280331P00597550', 'VOO 03/31/2028 597.55 P', '1072.00000000', '28.387700', '3043161.44', '4.64%', '65602020.00', '2200000', '88.000000000000', '']
+- `15:37:02` Invesco QQQ: status 200; top names {'effectiveDate': '2026-11-29', 'effectiveBusinessDate': '2026-11-27', 'totalNumberOfHoldings': 106, 'holdings': 106}; a holding's names ['currency', 'issuerName', 'localCurrencyName', 'securityTypeCode', 'securityTypeName', 'ticker', 'units']
+- `15:37:02`     first holding: {'ticker': 'ADBE', 'issuerName': 'Adobe Inc', 'units': 8647048, 'securityTypeName': 'Common Stock', 'currency': 'USD', 'localCurrencyName': 'US Dollar', 'securityTypeCode': 'COM'}
+- `15:37:03` Invesco BKLN: status 500, 0 holdings, as of None; types {}; first {}
+- `15:37:03` Invesco PGX: status 500, 0 holdings, as of None; types {}; first {}
+- `15:37:04` Invesco DBC: status 500, 0 holdings, as of None; types {}; first {}
+- `15:37:05` First Trust FXN: status 200, 410 KB, as of 11/27/2026, table found True, 5 rows
+- `15:37:05`     ['', 'Printer Friendly Page']
+- `15:37:05`     ['', 'Fact Sheet']
+- `15:37:05`     ['', 'Summary Prospectus']
+- `15:37:05`     ['', 'Monthly Performance Report']
+- `15:37:06` First Trust FIXD: status 200, 767 KB, as of 11/27/2026, table found True, 6 rows
+- `15:37:06`     ['', 'Printer Friendly Page']
+- `15:37:06`     ['', 'Fact Sheet']
+- `15:37:06`     ['', 'Summary Prospectus']
+- `15:37:06`     ['', 'Monthly Performance Report']
+## 2. Vanguard and VanEck by other addresses
+
+- `15:37:06` Vanguard old public api (fund 0968 stock)    -> 0 URLError, 0 bytes; 
+- `15:37:06` Vanguard investor api with paging            -> 404 , 0 bytes; 
+- `15:37:08` Vanguard vmf api                             -> 200 application/json; charset=ut, 174396 bytes; {"size":503,"asOfDate":"2026-10-31T00:00:00-04:00","self":{"type":"application/xml,application/json","href":"http://api.vanguard.com/rs/ire/01/ind/fund/VOO/portfolio-holding/stock?start=1&count=500","ref":"self"},"next":
+- `15:37:08` Vanguard institutional product api           -> 200 text/html;charset=utf-8, 65770 bytes;  <!DOCTYPE HTML> <html lang="en">     <head>     <meta charset="UTF-8"/>      <meta name="template" content="page-content"/>     <meta name="viewport" content="width=device-width, initial-scale=1"/>      <title>Home | Va
+- `15:37:09` Vanguard advisors holdings page              -> 200 text/html; charset=utf-8, 161676 bytes; <!doctype html> <html lang="en"> 	<head> 		<script src="https://corp-etm-arl.web.vanguard.com/fas_prd/379f26abac75/74315b3499e2/launch-02c257bd248a.min.js"></script> 		<script> 			var fpidHttpRequest = new XMLHttpRequest
+- `15:37:09` Vanguard price/overview api                  -> 404 , 0 bytes; 
+- `15:37:10` VanEck SMH holdings (cookies kept)           -> 200 text/html; charset=utf-8, 284726 bytes;       <!DOCTYPE html> <html lang="en-US"> <head>     <meta name="viewport" content="width=device-width, initial-scale=1" />     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />     <script typ
+- `15:37:11` VanEck holdings download                     -> 200 application/vnd.openxmlforma, 5445 bytes; PK   �|~]���p�   /     xl/workbook.xml���n�0D��{���PEI�� �^� 'Y��y��khU����Vo��.~W��(4P�=.��$��۶^��sGty?p�40�4WRr?�7��C�,EoR��$y�h���V��޸ �{�)�)�����a�G�tYz���"V.�����v���^w�7�����"k
+- `15:37:11` Schwab holdings csv guess                    -> 403 , 0 bytes; 
+- `15:37:11` WisdomTree fund page (cookies kept)          -> 403 , 0 bytes; 
+## 3. FINRA's weekly summary, asked with week and tier as equals
+
+- `15:37:12` weeks on offer: status 200, 2000 rows; types {('T1', 'ATS_W_FIRM'): 101, ('T1', 'ATS_W_SMBL'): 101, ('T1', 'ATS_W_SMBL_FIRM'): 101, ('T1', 'OTC_W_FIRM'): 101, ('T1', 'OTC_W_SMBL'): 101, ('T1', 'OTC_W_SMBL_FIRM'): 101, ('NA', 'ATS_W_VOL_STATS'): 100, ('NA', 'OTC_W_VOL_STATS'): 100, ('OTCE', 'ATS_W_FIRM'): 100, ('OTCE', 'ATS_W_SMBL'): 100, ('OTCE', 'ATS_W_SMBL_FIRM'): 100, ('OTCE', 'OTC_W_FIRM'): 100, ('OTCE', 'OTC_W_SMBL'): 100, ('OTCE', 'OTC_W_SMBL_FIRM'): 100, ('T2', 'ATS_W_FIRM'): 99, ('T2', 'ATS_W_SMBL'): 99, ('T2', 'ATS_W_SMBL_FIRM'): 99, ('T2', 'OTC_W_FIRM'): 99, ('T2', 'OTC_W_SMBL'): 99, ('T2', 'OTC_W_SMBL_FIRM'): 99}
+- `15:37:12` newest week of each: {'NA ATS_W_VOL_STATS': ('2026-10-26', '2026-11-30'), 'NA OTC_W_VOL_STATS': ('2026-10-26', '2026-11-30'), 'OTCE ATS_W_FIRM': ('2026-10-26', '2026-11-30'), 'OTCE ATS_W_SMBL': ('2026-10-26', '2026-11-30'), 'OTCE ATS_W_SMBL_FIRM': ('2026-10-26', '2026-11-30'), 'OTCE OTC_W_FIRM': ('2026-10-26', '2026-11-30'), 'OTCE OTC_W_SMBL': ('2026-10-26', '2026-11-30'), 'OTCE OTC_W_SMBL_FIRM': ('2026-10-26', '2026-11-30'), 'T1 ATS_W_FIRM': ('2026-11-09', '2026-11-30'), 'T1 ATS_W_SMBL': ('2026-11-09', '2026-11-30'), 'T1 ATS_W_SMBL_FIRM': ('2026-11-09', '2026-11-30'), 'T1 OTC_W_FIRM': ('2026-11-09', '2026-11-30'), 'T1 OTC_W_SMBL': ('2026-11-09', '2026-11-30'), 'T1 OTC_W_SMBL_FIRM': ('2026-11-09', '2026-11-30'), 'T2 ATS_W_FIRM': ('2026-10-26', '2026-11-30'), 'T2 ATS_W_SMBL': ('2026-10-26', '2026-11-30'), 'T2 ATS_W_SMBL_FIRM': ('2026-10-26', '2026-11-30'), 'T2 OTC_W_FIRM': ('2026-10-26', '2026-11-30'), 'T2 OTC_W_SMBL': ('2026-10-26', '2026-11-30'), 'T2 OTC_W_SMBL_FIRM': ('2026-10-26', '2026-11-30')}
+- `15:37:12` oldest week on offer: 2024-12-02
+- `15:37:13`   T1 ATS_W_SMBL week 2026-11-09: status 200, 2707 rows in 1.2 s, 1346 KB, record headers {'record-limit': '5000', 'record-max-limit': '5000', 'record-offset': '0', 'record-total': '2707'}
+- `15:37:13`       {"issueSymbolIdentifier": "NVDA", "issueName": "NVIDIA Corporation Common Stock", "marketParticipantName": null, "MPID": null, "totalWeeklyTradeCount": 3417711, "totalWeeklyShareQuantity": 322550756, "totalNotionalSum": 54168073793.09167, "productTypeCode": "UTP", "lastUpdateDate": "2026-11-30"}
+- `15:37:13`       {"issueSymbolIdentifier": "SPCX", "issueName": "Space Exploration Technologies Corp. Class A Common Stock", "marketParticipantName": null, "MPID": null, "totalWeeklyTradeCount": 779781, "totalWeeklyShareQuantity": 73456414, "totalNotionalSum": 10398271115.392237, "productTypeCode": "UTP", "lastUpdateDate": "2026-11-30"}
+- `15:37:13`       {"issueSymbolIdentifier": "NU", "issueName": "Nu Holdings Ltd.", "marketParticipantName": null, "MPID": null, "totalWeeklyTradeCount": 194709, "totalWeeklyShareQuantity": 71800039, "totalNotionalSum": 889615716.428378, "productTypeCode": "CTS", "lastUpdateDate": "2026-11-30"}
+- `15:37:14`   T1 OTC_W_SMBL week 2026-11-09: status 200, 2717 rows in 1.2 s, 1378 KB, record headers {'record-limit': '5000', 'record-max-limit': '5000', 'record-offset': '0', 'record-total': '2717'}
+- `15:37:14`       {"issueSymbolIdentifier": "NVDA", "issueName": "NVIDIA Corporation Common Stock", "marketParticipantName": null, "MPID": null, "totalWeeklyTradeCount": 14760703, "totalWeeklyShareQuantity": 834143868.84585, "totalNotionalSum": 140087656264.5018, "productTypeCode": "UTP", "lastUpdateDate": "2026-11-30"}
+- `15:37:14`       {"issueSymbolIdentifier": "GOVT", "issueName": "iShares U.S. Treasury Bond ETF", "marketParticipantName": null, "MPID": null, "totalWeeklyTradeCount": 132672, "totalWeeklyShareQuantity": 224645474.417472, "totalNotionalSum": 4952948684.388658, "productTypeCode": "CTS", "lastUpdateDate": "2026-11-30"}
+- `15:37:14`       {"issueSymbolIdentifier": "INTC", "issueName": "Intel Corporation Common Stock", "marketParticipantName": null, "MPID": null, "totalWeeklyTradeCount": 1124806, "totalWeeklyShareQuantity": 214111253.575327, "totalNotionalSum": 12821562631.185802, "productTypeCode": "UTP", "lastUpdateDate": "2026-11-30"}
+- `15:37:16`   T2 ATS_W_SMBL week 2026-10-26: status 200, 5000 rows in 1.7 s, 2496 KB, record headers {'record-limit': '5000', 'record-max-limit': '5000', 'record-offset': '0', 'record-total': '9403'}
+- `15:37:16`       {"issueSymbolIdentifier": "BBD", "issueName": "Banco Bradesco S.A. American Depositary Shares (Each representing one Preferred Shares)", "marketParticipantName": null, "MPID": null, "totalWeeklyTradeCount": 125420, "totalWeeklyShareQuantity": 86033895, "totalNotionalSum": 242011760.052516, "productTypeCode": "CTS", "lastUpdateDate": "2026-11-30"}
+- `15:37:16`       {"issueSymbolIdentifier": "SOXL", "issueName": "Direxion Daily Semiconductor Bull 3X ETF", "marketParticipantName": null, "MPID": null, "totalWeeklyTradeCount": 1193311, "totalWeeklyShareQuantity": 77637929, "totalNotionalSum": 7084823897.11854, "productTypeCode": "CTS", "lastUpdateDate": "2026-11-30"}
+- `15:37:16`       {"issueSymbolIdentifier": "GRAB", "issueName": "Grab Holdings Limited Class A Ordinary Shares", "marketParticipantName": null, "MPID": null, "totalWeeklyTradeCount": 130236, "totalWeeklyShareQuantity": 52342926, "totalNotionalSum": 142886874.049992, "productTypeCode": "UTP", "lastUpdateDate": "2026-11-30"}
+- `15:37:16`   OTC ATS_W_SMBL: no week listed
+- `15:37:18`   T1 ATS_W_SMBL_FIRM week 2026-11-09: status 200, 5000 rows in 1.6 s, 2542 KB, record headers {'record-limit': '5000', 'record-max-limit': '5000', 'record-offset': '0', 'record-total': '58088'}
+- `15:37:18`       {"issueSymbolIdentifier": "NVDA", "issueName": "NVIDIA Corporation Common Stock", "marketParticipantName": "CGXS ONECHRONOS", "MPID": "CGXS", "totalWeeklyTradeCount": 80087, "totalWeeklyShareQuantity": 13956714, "totalNotionalSum": 2336984708.3025, "productTypeCode": null, "lastUpdateDate": "2026-11-30"}
+- `15:37:18`       {"issueSymbolIdentifier": "INTC", "issueName": "Intel Corporation Common Stock", "marketParticipantName": "UBSA UBS ATS", "MPID": "UBSA", "totalWeeklyTradeCount": 104436, "totalWeeklyShareQuantity": 10895098, "totalNotionalSum": 654380581.723, "productTypeCode": null, "lastUpdateDate": "2026-11-30"}
+- `15:37:18`       {"issueSymbolIdentifier": "IEFA", "issueName": "iShares Core MSCI EAFE ETF", "marketParticipantName": "INCR INTELLIGENT CROSS LLC", "MPID": "INCR", "totalWeeklyTradeCount": 20159, "totalWeeklyShareQuantity": 7768141, "totalNotionalSum": 753691882.259107, "productTypeCode": null, "lastUpdateDate": "2026-11-30"}
+- `15:37:18`   historic, week of 2025-06-02: status 400, {}; b'{"statusCode":400,"statusDescription":"Bad Request","requestId":"83800199-f471-4444-bd28-99e8bafca62d","message":"Invalid query field \'summaryTypeCode\'.  Only the following fields can be queried for this historical dataset [weekStartDate, tierIdentifier, histo'
+## 4. What the FINRA bank keeps
+
+- `15:37:19`   src/otcMarket__monthlySummary.jsonl.gz                  218.5 MB; e.g. src/otcMarket__monthlySummary.jsonl.gz
+- `15:37:19`   src/otcMarket__weeklySummary.jsonl.gz                   215.5 MB; e.g. src/otcMarket__weeklySummary.jsonl.gz
+- `15:37:19`   src/otcMarket__consolidatedShortInterest.jsonl.gz       168.1 MB; e.g. src/otcMarket__consolidatedShortInterest.jsonl.gz
+- `15:37:19`   src/otcMarket__regShoDaily.jsonl.gz                      97.5 MB; e.g. src/otcMarket__regShoDaily.jsonl.gz
+- `15:37:19`   src/otcMarket__otcBlocksSummary.jsonl.gz                  0.3 MB; e.g. src/otcMarket__otcBlocksSummary.jsonl.gz
+- `15:37:19`   src/otcMarket__blocksSummary.jsonl.gz                     0.2 MB; e.g. src/otcMarket__blocksSummary.jsonl.gz
+- `15:37:19`   src/otcMarket__weeklyDownloadDetails.jsonl.gz             0.0 MB; e.g. src/otcMarket__weeklyDownloadDetails.jsonl.gz
+- `15:37:19`   _state/state.json                                         0.0 MB; e.g. _state/state.json
+- `15:37:19`   src/otcMarket__monthlyDownloadDetails.jsonl.gz            0.0 MB; e.g. src/otcMarket__monthlyDownloadDetails.jsonl.gz
+- `15:37:19`   manifest.json                                             0.0 MB; e.g. manifest.json
+- `15:37:19` manifest: {"as_of": "2026-11-30T02:29:28+00:00", "engine": "justhodl-finra-full", "version": "1.0.0", "datasets_catalog": 9, "datasets_banked": 8, "rows": 22212147, "mb": 700.1, "invalid_named": 10, "failures": 11, "phase": "COMPLETE", "note": "complete FINRA Query API warehouse: every discovered dataset fully paginated since inception (OTC/ATS weeklies, TRACE aggregates, short interest...); daily rediscovery, weekly redrain"}
+## 5. A Schedule 13D and a Schedule 13G as filed
+
+- `15:37:19` SCHEDULE 13D filed 2026-11-27 (index name Reliance Global Group, Inc.): status 200, 90 KB; header {'CONFORMED SUBMISSION TYPE': 'SCHEDULE 13D', 'FILED AS OF DATE': '20261127', 'DATE AS OF CHANGE': '20261127'}; subject ('Reliance Global Group, Inc.', 'cik 0001812727'); filed by ['Beyman Ezra']; documents [('SCHEDULE 13D', 'primary_doc.xml'), ('EX-99.1', 'ex99-1.htm'), ('EX-99.2', 'ex99-2.htm')]
+- `15:37:19`     tags: ['fundType', 'com:street1', 'com:street2', 'com:city', 'com:stateOrCountry', 'com:zipCode', 'reportingPersonInfo', 'reportingPersonCIK', 'reportingPersonNoCIK', 'reportingPersonName', 'memberOfGroup', 'legalProceedings', 'citizenshipOrOrganization', 'soleVotingPower', 'sharedVotingPower', 'soleDispositivePower', 'sharedDispositivePower', 'aggregateAmountOwned', 'isAggregateExcludeShares', 'percentOfClass', 'typeOfReportingPerson', 'commentContent', 'signaturePerson', 'signatureReportingPerson', 'signatureDetails', 'signature', 'title', 'date', 'issuerName', 'edgarSubmission', 'schemaVersion', 'headerData', 'submissionType', 'filerInfo', 'filer', 'filerCredentials', 'cik', 'ccc', 'liveTestFlag', 'formData', 'coverPageHeader', 'securitiesClassTitle', 'dateOfEvent', 'previouslyFiledFlag', 'issuerInfo', 'issuerCIK', 'issuerCusips', 'issuerCusipNumber', 'address', 'authorizedPersons', 'notificationInfo', 'personName', 'personPhoneNum', 'personAddress', 'reportingPersons', 'items1To7', 'item1', 'securityTitle', 'issuerPrincipalAddress', 'commentText', 'item2', 'filingPersonName', 'principalBusinessAddress', 'principalJob', 'hasBeenConvicted', 'convictionDescription', 'citizenship', 'item3', 'fundsSource', 'item4', 'transactionPurpose', 'item5', 'percentageOfClassSecurities', 'numberOfShares', 'transactionDesc', 'listOfShareholders', 'date5PercentOwnership', 'item6', 'contractDescription', 'item7', 'filedExhibits', 'signatureInfo']
+- `15:37:19`     issuerName: ['Reliance Global Group, Inc.', 'Reliance Global Group, Inc.']
+- `15:37:19`     issuerCIK: ['0001812727']
+- `15:37:19`     securitiesClassTitle: ['Common Stock, par value $0.086 per share']
+- `15:37:19`     dateOfEvent: ['11/20/2026']
+- `15:37:19`     reportingPersonName: ['Ezra Beyman', 'Mordechai Menachem Beyman', 'Judah Korman']
+- `15:37:19`     aggregateAmountOwned: ['323982.00', '323982.00', '323982.00']
+- `15:37:19`     percentOfClass: ['17.9', '17.9', '17.9']
+- `15:37:19`     typeOfReportingPerson: ['IN', 'IN', 'IN']
+- `15:37:19`     soleVotingPower: ['228512.00', '32500.00', '62957.00']
+- `15:37:19`     sharedVotingPower: ['13.00', '0.00', '0.00']
+- `15:37:19`     fundType: ['PF', 'OO', 'PF', 'OO']
+- `15:37:19`     transactionPurpose: ['On October 15, 2026, GNK Holdings LLC ("GNK") and Gabrielle Philipson delivered to the Issuer a demand that th']
+- `15:37:19`     previouslyFiledFlag: ['false']
+- `15:37:19`     memberOfGroup: ['a', 'a', 'a']
+- `15:37:19`     citizenshipOrOrganization: ['X1', 'X1', 'X1']
+- `15:37:20` SCHEDULE 13D filed 2026-11-27 (index name Beyman Ezra): status 200, 90 KB; header {'CONFORMED SUBMISSION TYPE': 'SCHEDULE 13D', 'FILED AS OF DATE': '20261127', 'DATE AS OF CHANGE': '20261127'}; subject ('Reliance Global Group, Inc.', 'cik 0001812727'); filed by ['Beyman Ezra']; documents [('SCHEDULE 13D', 'primary_doc.xml'), ('EX-99.1', 'ex99-1.htm'), ('EX-99.2', 'ex99-2.htm')]
+- `15:37:20`     tags: ['fundType', 'com:street1', 'com:street2', 'com:city', 'com:stateOrCountry', 'com:zipCode', 'reportingPersonInfo', 'reportingPersonCIK', 'reportingPersonNoCIK', 'reportingPersonName', 'memberOfGroup', 'legalProceedings', 'citizenshipOrOrganization', 'soleVotingPower', 'sharedVotingPower', 'soleDispositivePower', 'sharedDispositivePower', 'aggregateAmountOwned', 'isAggregateExcludeShares', 'percentOfClass', 'typeOfReportingPerson', 'commentContent', 'signaturePerson', 'signatureReportingPerson', 'signatureDetails', 'signature', 'title', 'date', 'issuerName', 'edgarSubmission', 'schemaVersion', 'headerData', 'submissionType', 'filerInfo', 'filer', 'filerCredentials', 'cik', 'ccc', 'liveTestFlag', 'formData', 'coverPageHeader', 'securitiesClassTitle', 'dateOfEvent', 'previouslyFiledFlag', 'issuerInfo', 'issuerCIK', 'issuerCusips', 'issuerCusipNumber', 'address', 'authorizedPersons', 'notificationInfo', 'personName', 'personPhoneNum', 'personAddress', 'reportingPersons', 'items1To7', 'item1', 'securityTitle', 'issuerPrincipalAddress', 'commentText', 'item2', 'filingPersonName', 'principalBusinessAddress', 'principalJob', 'hasBeenConvicted', 'convictionDescription', 'citizenship', 'item3', 'fundsSource', 'item4', 'transactionPurpose', 'item5', 'percentageOfClassSecurities', 'numberOfShares', 'transactionDesc', 'listOfShareholders', 'date5PercentOwnership', 'item6', 'contractDescription', 'item7', 'filedExhibits', 'signatureInfo']
+- `15:37:20`     issuerName: ['Reliance Global Group, Inc.', 'Reliance Global Group, Inc.']
+- `15:37:20`     issuerCIK: ['0001812727']
+- `15:37:20`     securitiesClassTitle: ['Common Stock, par value $0.086 per share']
+- `15:37:20`     dateOfEvent: ['11/20/2026']
+- `15:37:20`     reportingPersonName: ['Ezra Beyman', 'Mordechai Menachem Beyman', 'Judah Korman']
+- `15:37:20`     aggregateAmountOwned: ['323982.00', '323982.00', '323982.00']
+- `15:37:20`     percentOfClass: ['17.9', '17.9', '17.9']
+- `15:37:20`     typeOfReportingPerson: ['IN', 'IN', 'IN']
+- `15:37:20`     soleVotingPower: ['228512.00', '32500.00', '62957.00']
+- `15:37:20`     sharedVotingPower: ['13.00', '0.00', '0.00']
+- `15:37:20`     fundType: ['PF', 'OO', 'PF', 'OO']
+- `15:37:20`     transactionPurpose: ['On October 15, 2026, GNK Holdings LLC ("GNK") and Gabrielle Philipson delivered to the Issuer a demand that th']
+- `15:37:20`     previouslyFiledFlag: ['false']
+- `15:37:20`     memberOfGroup: ['a', 'a', 'a']
+- `15:37:20`     citizenshipOrOrganization: ['X1', 'X1', 'X1']
+- `15:37:20` SCHEDULE 13D/A filed 2026-11-27 (index name Xerox Holdings Corp): status 200, 93 KB; header {'CONFORMED SUBMISSION TYPE': 'SCHEDULE 13D/A', 'FILED AS OF DATE': '20261127', 'DATE AS OF CHANGE': '20261127'}; subject ('Xerox Holdings Corp', 'cik 0001770450'); filed by ['STARTEEPO SICAV a.s.']; documents [('SCHEDULE 13D/A', 'primary_doc.xml'), ('EX-99.8', 'ex99-8.htm'), ('EX-99.9', 'ex99-9.htm')]
+- `15:37:20`     tags: ['com:street1', 'com:city', 'com:stateOrCountry', 'com:zipCode', 'issuerName', 'com:street2', 'reportingPersonInfo', 'reportingPersonCIK', 'reportingPersonNoCIK', 'reportingPersonName', 'memberOfGroup', 'fundType', 'legalProceedings', 'citizenshipOrOrganization', 'soleVotingPower', 'sharedVotingPower', 'soleDispositivePower', 'sharedDispositivePower', 'aggregateAmountOwned', 'isAggregateExcludeShares', 'percentOfClass', 'typeOfReportingPerson', 'commentContent', 'signaturePerson', 'signatureReportingPerson', 'signatureDetails', 'signature', 'title', 'date', 'edgarSubmission', 'schemaVersion', 'headerData', 'submissionType', 'filerInfo', 'filer', 'filerCredentials', 'cik', 'ccc', 'liveTestFlag', 'formData', 'coverPageHeader', 'amendmentNo', 'securitiesClassTitle', 'dateOfEvent', 'previouslyFiledFlag', 'issuerInfo', 'issuerCIK', 'issuerCusips', 'issuerCusipNumber', 'address', 'authorizedPersons', 'notificationInfo', 'personName', 'personPhoneNum', 'personAddress', 'reportingPersons', 'items1To7', 'item1', 'securityTitle', 'issuerPrincipalAddress', 'commentText', 'item5', 'percentageOfClassSecurities', 'numberOfShares', 'transactionDesc', 'date5PercentOwnership', 'item6', 'contractDescription', 'item7', 'filedExhibits', 'signatureInfo']
+- `15:37:20`     issuerName: ['Xerox Holdings Corp', 'Xerox Holdings Corp']
+- `15:37:20`     issuerCIK: ['0001770450']
+- `15:37:20`     securitiesClassTitle: ['Common Stock, par value $1 per share']
+- `15:37:20`     dateOfEvent: ['11/24/2026']
+- `15:37:20`     reportingPersonName: ['STARTEEPO SICAV a.s.', 'Frantisek Bostl']
+- `15:37:20`     aggregateAmountOwned: ['1440000.00', '1742800.00']
+- `15:37:20`     percentOfClass: ['1.05', '1.27']
+- `15:37:20`     typeOfReportingPerson: ['OO', 'IN']
+- `15:37:20`     soleVotingPower: ['0.00', '302800.00']
+- `15:37:20`     sharedVotingPower: ['1440000.00', '1440000.00']
+- `15:37:20`     amendmentNo: ['4']
+- `15:37:20`     fundType: ['OO', 'PF']
+- `15:37:20`     previouslyFiledFlag: ['false']
+- `15:37:20`     memberOfGroup: ['a', 'a']
+- `15:37:20`     citizenshipOrOrganization: ['2N', '2N']
+- `15:37:20` SCHEDULE 13D/A filed 2026-11-27 (index name Versamet Royalties Corp): status 200, 46 KB; header {'CONFORMED SUBMISSION TYPE': 'SCHEDULE 13D/A', 'FILED AS OF DATE': '20261127', 'DATE AS OF CHANGE': '20261127'}; subject ('Versamet Royalties Corp', 'cik 0002080073'); filed by ['Tether Global Investments Fund, S.I.C.A.F., S.A.']; documents [('SCHEDULE 13D/A', 'primary_doc.xml'), ('EX-99.(A)', 'tm2630708d1_sc-a.htm'), ('EX-99.(B)', 'tm2630708d1_sc-b.htm'), ('EX-99.1', 'tm2630708d1_ex99-1.htm')]
+- `15:37:20`     tags: ['com:street1', 'com:city', 'com:stateOrCountry', 'com:zipCode', 'reportingPersonInfo', 'reportingPersonNoCIK', 'reportingPersonName', 'fundType', 'legalProceedings', 'citizenshipOrOrganization', 'soleVotingPower', 'sharedVotingPower', 'soleDispositivePower', 'sharedDispositivePower', 'aggregateAmountOwned', 'isAggregateExcludeShares', 'percentOfClass', 'typeOfReportingPerson', 'commentContent', 'signaturePerson', 'signatureReportingPerson', 'signatureDetails', 'signature', 'title', 'date', 'issuerName', 'notificationInfo', 'personName', 'personPhoneNum', 'personAddress', 'com:street2', 'reportingPersonCIK', 'edgarSubmission', 'schemaVersion', 'headerData', 'submissionType', 'previousAccessionNumber', 'filerInfo', 'filer', 'filerCredentials', 'cik', 'ccc', 'liveTestFlag', 'formData', 'coverPageHeader', 'amendmentNo', 'securitiesClassTitle', 'dateOfEvent', 'previouslyFiledFlag', 'issuerInfo', 'issuerCIK', 'issuerCusips', 'issuerCusipNumber', 'address', 'authorizedPersons', 'reportingPersons', 'items1To7', 'item1', 'securityTitle', 'issuerPrincipalAddress', 'commentText', 'item5', 'percentageOfClassSecurities', 'numberOfShares', 'transactionDesc', 'listOfShareholders', 'date5PercentOwnership', 'item7', 'filedExhibits', 'signatureInfo']
+- `15:37:20`     issuerName: ['VERSAMET ROYALTIES CORPORATION', 'VERSAMET ROYALTIES CORPORATION']
+- `15:37:20`     issuerCIK: ['0002080073']
+- `15:37:20`     securitiesClassTitle: ['Common Shares, no par value']
+- `15:37:20`     dateOfEvent: ['11/25/2026']
+- `15:37:20`     reportingPersonName: ['Tether Global Investments Fund, S.I.C.A.F., S.A.', 'Tether International, S.A. de C.V.', 'Giancarlo Devasini']
+- `15:37:20`     aggregateAmountOwned: ['14936962.00', '10088606.00', '14936962.00']
+- `15:37:20`     percentOfClass: ['13.7', '9.3', '13.7']
+- `15:37:20`     typeOfReportingPerson: ['CO', 'CO', 'IN']
+- `15:37:20`     soleVotingPower: ['0.00', '0.00', '0.00']
+- `15:37:20`     sharedVotingPower: ['14936962.00', '10088606.00', '14936962.00']
+- `15:37:20`     amendmentNo: ['2']
+- `15:37:20`     fundType: ['OO', 'WC', 'OO']
+- `15:37:20`     previouslyFiledFlag: ['false']
+- `15:37:20`     citizenshipOrOrganization: ['H3', 'H3', 'L6']
+- `15:37:20` SCHEDULE 13G filed 2026-11-27 (index name TERAWULF INC.): status 200, 905 KB; header {'CONFORMED SUBMISSION TYPE': 'SCHEDULE 13G', 'FILED AS OF DATE': '20261127', 'DATE AS OF CHANGE': '20261127'}; subject ('TERAWULF INC.', 'cik 0001083301'); filed by ['JANE STREET GROUP, LLC']; documents [('SCHEDULE 13G', 'primary_doc.xml'), ('EX-1', 'POA.pdf')]
+- `15:37:20`     tags: ['reportingPersonName', 'notApplicableFlag', 'classPercent', 'coverPageHeaderReportingPersonDetails', 'citizenshipOrOrganization', 'reportingPersonBeneficiallyOwnedNumberOfShares', 'soleVotingPower', 'sharedVotingPower', 'soleDispositivePower', 'sharedDispositivePower', 'reportingPersonBeneficiallyOwnedAggregateNumberOfShares', 'typeOfReportingPerson', 'signatureInformation', 'signatureDetails', 'signature', 'title', 'date', 'issuerName', 'issuerPrincipalExecutiveOfficeAddress', 'edgarSubmission', 'schemaVersion', 'headerData', 'submissionType', 'filerInfo', 'filer', 'filerCredentials', 'cik', 'ccc', 'liveTestFlag', 'formData', 'coverPageHeader', 'securitiesClassTitle', 'eventDateRequiresFilingThisStatement', 'issuerInfo', 'issuerCik', 'issuerCusips', 'issuerCusipNumber', 'com:street1', 'com:city', 'com:stateOrCountry', 'com:zipCode', 'designateRulesPursuantThisScheduleFiled', 'designateRulePursuantThisScheduleFiled', 'items', 'item1', 'item2', 'filingPersonName', 'principalBusinessOfficeOrResidenceAddress', 'citizenship', 'item3', 'item4', 'amountBeneficiallyOwned', 'numberOfSharesPersonHas', 'solePowerOrDirectToVote', 'sharedPowerOrDirectToVote', 'solePowerOrDirectToDispose', 'sharedPowerOrDirectToDispose', 'item5', 'classOwnership5PercentOrLess', 'item6', 'item7', 'subsidiaryIdentificationAndClassification', 'item8', 'item9', 'item10', 'certifications']
+- `15:37:20`     issuerName: ['TERAWULF INC.', 'TERAWULF INC.']
+- `15:37:20`     securitiesClassTitle: ['Common Stock, $0.001 par value per share']
+- `15:37:20`     eventDateRequiresFilingThisStatement: ['11/20/2026']
+- `15:37:20`     reportingPersonName: ['JANE STREET GROUP, LLC', 'Jane Street Capital, LLC', 'Jane Street Global Trading, LLC', 'Jane Street Singapore Pte. Ltd']
+- `15:37:20`     classPercent: ['5.9', '4.8', '1.1', '0.0']
+- `15:37:20`     reportingPersonBeneficiallyOwnedAggregateNumberOfShares: ['29658142.00', '24067311.00', '5590437.00', '394.00']
+- `15:37:20`     typeOfReportingPerson: ['HC', 'BD', 'OO', 'OO']
+- `15:37:20`     soleVotingPower: ['0.00', '0.00', '0.00', '0.00']
+- `15:37:20`     sharedVotingPower: ['29658142.00', '24067311.00', '5590437.00', '394.00']
+- `15:37:20`     citizenshipOrOrganization: ['DE', 'DE', 'DE', 'U0']
+- `15:37:20` SCHEDULE 13G filed 2026-11-27 (index name Orca Capital AG): status 200, 7 KB; header {'CONFORMED SUBMISSION TYPE': 'SCHEDULE 13G', 'FILED AS OF DATE': '20261127', 'DATE AS OF CHANGE': '20261127'}; subject ('NewGenIvf Group Ltd', 'cik 0001981662'); filed by ['Orca Capital AG']; documents [('SCHEDULE 13G', 'primary_doc.xml')]
+- `15:37:20`     tags: ['notApplicableFlag', 'issuerName', 'issuerPrincipalExecutiveOfficeAddress', 'reportingPersonName', 'classPercent', 'edgarSubmission', 'schemaVersion', 'headerData', 'submissionType', 'filerInfo', 'filer', 'filerCredentials', 'cik', 'ccc', 'liveTestFlag', 'formData', 'coverPageHeader', 'securitiesClassTitle', 'eventDateRequiresFilingThisStatement', 'issuerInfo', 'issuerCik', 'issuerCusips', 'issuerCusipNumber', 'com:street1', 'com:street2', 'com:city', 'com:stateOrCountry', 'com:zipCode', 'designateRulesPursuantThisScheduleFiled', 'designateRulePursuantThisScheduleFiled', 'coverPageHeaderReportingPersonDetails', 'citizenshipOrOrganization', 'reportingPersonBeneficiallyOwnedNumberOfShares', 'soleVotingPower', 'sharedVotingPower', 'soleDispositivePower', 'sharedDispositivePower', 'reportingPersonBeneficiallyOwnedAggregateNumberOfShares', 'aggregateAmountExcludesCertainSharesFlag', 'typeOfReportingPerson', 'comments', 'items', 'item1', 'item2', 'filingPersonName', 'principalBusinessOfficeOrResidenceAddress', 'citizenship', 'item3', 'item4', 'amountBeneficiallyOwned', 'numberOfSharesPersonHas', 'solePowerOrDirectToVote', 'sharedPowerOrDirectToVote', 'solePowerOrDirectToDispose', 'sharedPowerOrDirectToDispose', 'item5', 'item6', 'item7', 'item8', 'item9', 'item10', 'certifications', 'signatureInformation', 'signatureDetails', 'signature', 'title', 'date']
+- `15:37:20`     issuerName: ['NewGenIvf Group Limited', 'NewGenIvf Group Limited']
+- `15:37:20`     securitiesClassTitle: ['Class A Ordinary Shares, no par value per share']
+- `15:37:20`     eventDateRequiresFilingThisStatement: ['11/19/2026']
+- `15:37:20`     reportingPersonName: ['Orca Capital AG', 'Orca Capital AG']
+- `15:37:20`     classPercent: ['9.9', '9.9  %']
+- `15:37:20`     reportingPersonBeneficiallyOwnedAggregateNumberOfShares: ['444635.00']
+- `15:37:20`     typeOfReportingPerson: ['CO']
+- `15:37:20`     soleVotingPower: ['444635.00']
+- `15:37:20`     sharedVotingPower: ['0.00']
+- `15:37:20`     citizenshipOrOrganization: ['2M']
+- `15:37:21` SCHEDULE 13G/A filed 2026-11-27 (index name Liang Changlin): status 200, 108 KB; header {'CONFORMED SUBMISSION TYPE': 'SCHEDULE 13G/A', 'FILED AS OF DATE': '20261127', 'DATE AS OF CHANGE': '20261127'}; subject ('Dingdong (Cayman) Ltd', 'cik 0001854545'); filed by ['Liang Changlin']; documents [('SCHEDULE 13G/A', 'primary_doc.xml'), ('EX-99.1', 'ck0000000000-ex99_1.pdf')]
+- `15:37:21`     tags: ['reportingPersonName', 'notApplicableFlag', 'coverPageHeaderReportingPersonDetails', 'citizenshipOrOrganization', 'reportingPersonBeneficiallyOwnedNumberOfShares', 'soleVotingPower', 'sharedVotingPower', 'soleDispositivePower', 'sharedDispositivePower', 'reportingPersonBeneficiallyOwnedAggregateNumberOfShares', 'aggregateAmountExcludesCertainSharesFlag', 'classPercent', 'typeOfReportingPerson', 'comments', 'signatureInformation', 'signatureDetails', 'signature', 'title', 'date', 'edgarSubmission', 'schemaVersion', 'headerData', 'submissionType', 'filerInfo', 'filer', 'filerCredentials', 'cik', 'ccc', 'liveTestFlag', 'formData', 'coverPageHeader', 'amendmentNo', 'securitiesClassTitle', 'eventDateRequiresFilingThisStatement', 'issuerInfo', 'issuerCik', 'issuerName', 'issuerCusips', 'issuerCusipNumber', 'issuerPrincipalExecutiveOfficeAddress', 'street1', 'street2', 'city', 'stateOrCountry', 'zipCode', 'designateRulesPursuantThisScheduleFiled', 'designateRulePursuantThisScheduleFiled', 'items', 'item3', 'item4', 'amountBeneficiallyOwned', 'item5', 'item6', 'item7', 'item8', 'item9', 'item10', 'exhibitInfo']
+- `15:37:21`     issuerName: ['Dingdong (Cayman) Limited']
+- `15:37:21`     securitiesClassTitle: ['Class A Ordinary Shares, par value $0.000002 per share Class B Ordinary Shares, par value $0.000002 per share']
+- `15:37:21`     eventDateRequiresFilingThisStatement: ['09/30/2026']
+- `15:37:21`     reportingPersonName: ['DDL Group Limited', '4DDL Holding Limited', 'EatBetter Holding Limited', 'Changlin Liang']
+- `15:37:21`     classPercent: ['15.4', '2.9', '6.4', '24.8']
+- `15:37:21`     reportingPersonBeneficiallyOwnedAggregateNumberOfShares: ['54543800', '10328321', '22658663', '87931577']
+- `15:37:21`     typeOfReportingPerson: ['OO', 'OO', 'OO', 'IN']
+- `15:37:21`     soleVotingPower: ['54543800', '10328321', '22658663', '87931577']
+- `15:37:21`     sharedVotingPower: ['0', '0', '0', '0']
+- `15:37:21`     amendmentNo: ['3']
+- `15:37:21`     citizenshipOrOrganization: ['D8', 'D8', 'D8', 'F4']
+- `15:37:21` SCHEDULE 13G/A filed 2026-11-27 (index name Dingdong (Cayman) Ltd): status 200, 108 KB; header {'CONFORMED SUBMISSION TYPE': 'SCHEDULE 13G/A', 'FILED AS OF DATE': '20261127', 'DATE AS OF CHANGE': '20261127'}; subject ('Dingdong (Cayman) Ltd', 'cik 0001854545'); filed by ['Liang Changlin']; documents [('SCHEDULE 13G/A', 'primary_doc.xml'), ('EX-99.1', 'ck0000000000-ex99_1.pdf')]
+- `15:37:21`     tags: ['reportingPersonName', 'notApplicableFlag', 'coverPageHeaderReportingPersonDetails', 'citizenshipOrOrganization', 'reportingPersonBeneficiallyOwnedNumberOfShares', 'soleVotingPower', 'sharedVotingPower', 'soleDispositivePower', 'sharedDispositivePower', 'reportingPersonBeneficiallyOwnedAggregateNumberOfShares', 'aggregateAmountExcludesCertainSharesFlag', 'classPercent', 'typeOfReportingPerson', 'comments', 'signatureInformation', 'signatureDetails', 'signature', 'title', 'date', 'edgarSubmission', 'schemaVersion', 'headerData', 'submissionType', 'filerInfo', 'filer', 'filerCredentials', 'cik', 'ccc', 'liveTestFlag', 'formData', 'coverPageHeader', 'amendmentNo', 'securitiesClassTitle', 'eventDateRequiresFilingThisStatement', 'issuerInfo', 'issuerCik', 'issuerName', 'issuerCusips', 'issuerCusipNumber', 'issuerPrincipalExecutiveOfficeAddress', 'street1', 'street2', 'city', 'stateOrCountry', 'zipCode', 'designateRulesPursuantThisScheduleFiled', 'designateRulePursuantThisScheduleFiled', 'items', 'item3', 'item4', 'amountBeneficiallyOwned', 'item5', 'item6', 'item7', 'item8', 'item9', 'item10', 'exhibitInfo']
+- `15:37:21`     issuerName: ['Dingdong (Cayman) Limited']
+- `15:37:21`     securitiesClassTitle: ['Class A Ordinary Shares, par value $0.000002 per share Class B Ordinary Shares, par value $0.000002 per share']
+- `15:37:21`     eventDateRequiresFilingThisStatement: ['09/30/2026']
+- `15:37:21`     reportingPersonName: ['DDL Group Limited', '4DDL Holding Limited', 'EatBetter Holding Limited', 'Changlin Liang']
+- `15:37:21`     classPercent: ['15.4', '2.9', '6.4', '24.8']
+- `15:37:21`     reportingPersonBeneficiallyOwnedAggregateNumberOfShares: ['54543800', '10328321', '22658663', '87931577']
+- `15:37:21`     typeOfReportingPerson: ['OO', 'OO', 'OO', 'IN']
+- `15:37:21`     soleVotingPower: ['54543800', '10328321', '22658663', '87931577']
+- `15:37:21`     sharedVotingPower: ['0', '0', '0', '0']
+- `15:37:21`     amendmentNo: ['3']
+- `15:37:21`     citizenshipOrOrganization: ['D8', 'D8', 'D8', 'F4']
+- `15:37:21` ✅ probe read; nothing was written and no function was invoked
