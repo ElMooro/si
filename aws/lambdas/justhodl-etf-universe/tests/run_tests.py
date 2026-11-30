@@ -160,6 +160,17 @@ def test_what_a_fund_bought_and_sold_between_two_publications():
     assert B.top_rows([{"t": "A", "w": 1.0}, {"t": "B", "w": 9.0}], 1) == [["B", None, 9.0, None, None]]
 
 
+def test_one_issuers_early_file_does_not_move_the_day_the_universe_is_read_for():
+    # Monday 2026-11-30, before the open: 138 Direxion funds carry a file dated that day, 5,869 funds end on Friday
+    days = ["2026-11-27"] * 5869 + ["2026-11-30"] * 138 + ["2026-11-25"] * 300 + [""] * 40
+    assert B.market_day_of(days) == "2026-11-27"
+    assert B.market_day_of(["2026-11-27"] * 5000 + ["2026-11-30"] * 1300) == "2026-11-30", "a day a fifth of the funds have reached is the day"
+    assert B.market_day_of(["2026-11-27"] * 5000 + ["2026-11-30"] * 400 + ["2026-12-01"] * 300) == "2026-11-30", "counted with every later day: 700 funds are on or past the 30th"
+    assert B.market_day_of(["2026-11-27"] * 9 + ["2026-11-28"] * 2) == "2026-11-27", "with few funds: the day most of them have"
+    assert B.market_day_of([]) == "" and B.market_day_of(["", ""]) == ""
+    assert B.read({"2026-11-30": [5.0, 1e6, 10.0, "issuer"]}, "2026-11-27")["current"] is True, "a fund ahead of the day is current"
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

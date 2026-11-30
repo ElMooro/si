@@ -19,7 +19,7 @@ import math
 import re
 
 SCHEMA = "etf-universe.v1"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 WINDOWS = (1, 5, 20, 60)
 STALE_DAYS = 6               # a fund whose newest day is older than this against the market's newest day is not ranked
 GAP_DAYS = 5                 # two ledger days further apart than this are not one session apart: no flow is made of them
@@ -195,6 +195,18 @@ def brief(notes, market_day, days=30):
         what = "created and redeemed again" if "heartbeat" in text else ("a day set aside" if "set aside" in text else ("split taken out" if "split" in text else text[:40]))
         out.append("%s %d %s" % (("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")[int(d[5:7]) - 1], int(d[8:10]), what))
     return "; ".join(out) or None
+
+
+def market_day_of(newest_days):
+    """The day the universe is read for: the newest day that a tenth of the funds with a dated series (25 at least)
+    have reached. One issuer's early file, dated a session that has not traded yet, does not move the day for the
+    seven thousand funds beside it. `newest_days` = each fund's newest dated day."""
+    counts = Counter(d for d in newest_days if d)
+    if not counts:
+        return ""
+    need = max(25, 0.1 * sum(counts.values()))
+    reached = [d for d in counts if sum(n for day, n in counts.items() if day >= d) >= need]
+    return max(reached) if reached else max(counts, key=lambda d: (counts[d], d))
 
 
 def choose(etfg, issuer, market_day):

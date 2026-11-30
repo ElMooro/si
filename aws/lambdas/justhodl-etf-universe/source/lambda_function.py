@@ -217,7 +217,7 @@ def build(event, log, generated):
 
     tickers = set(eg) | {t for src in ISSUERS for t in ledgers[src]} | {t for t, m in meta.items() if m["etf"]} | set(prof)
     both, noted = {}, {}
-    market_day = ""
+    newest = []
     for t in tickers:
         iss = {}
         for src in ISSUERS:
@@ -232,7 +232,8 @@ def build(event, log, generated):
         if e_s or i_s:
             both[t] = (e_s, i_s)
             noted[t] = (e_n, i_n)
-            market_day = max(market_day, max(e_s) if e_s else "", max(i_s) if i_s else "")
+            newest.append(max(max(e_s) if e_s else "", max(i_s) if i_s else ""))
+    market_day = B.market_day_of(newest)
     if not market_day:
         return {"error": "no fund has a dated flow in the warehouse"}
     series, notes = {}, {}
