@@ -157,12 +157,13 @@ def keep_holdings(ticker, issuer, as_of, shares, rows, source, dry, sink=None):
         return False
     rows = E.clean_rows(rows)
     old = get_json(HOLDINGS % ticker) or {}
-    if old.get("as_of") == as_of and len(old.get("rows") or []) == len(rows):
-        return False
+    if old.get("as_of") == as_of and len(old.get("rows") or []) == len(rows) and old.get("fields_set") == E.HOLDING_FIELDS_SET:
+        return False                                        # the same publication, kept with the same fields
     prev = old.get("prev")
     if old.get("as_of") and old.get("as_of") < as_of:
         prev = {"as_of": old["as_of"], "shares": old.get("shares"), "q": {str(r.get("t") or r.get("n")): [r.get("q"), r.get("w")] for r in old.get("rows") or []}}
-    doc = {"schema": "etf-holdings.v1", "fund": ticker, "issuer": issuer, "source": source, "as_of": as_of, "shares": shares, "kept_at": now_iso(), "n": len(rows), "rows": rows, "prev": prev}
+    doc = {"schema": "etf-holdings.v1", "fund": ticker, "issuer": issuer, "source": source, "as_of": as_of, "shares": shares, "kept_at": now_iso(), "fields_set": E.HOLDING_FIELDS_SET,
+           "n": len(rows), "rows": rows, "prev": prev}
     if not dry:
         put_json(HOLDINGS % ticker, doc)
     elif sink is not None:

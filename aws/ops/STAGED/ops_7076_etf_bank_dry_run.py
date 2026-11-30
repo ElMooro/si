@@ -145,7 +145,9 @@ def main():
         exch_ab = Counter(str(row.get("exch")) for d in hold.values() if d["source"].startswith("iShares") for row in d["rows"] if row.get("cls") == "Equity" and row.get("loc") not in (None, "United States", "--"))
         say("where equity lines placed in the United States trade: %s" % dict(exch_us.most_common(14)))
         say("where equity lines placed abroad trade: %s" % dict(exch_ab.most_common(14)))
-        check(not hold or any("exch" in row for d in hold.values() if d["source"].startswith("iShares") for row in d["rows"][:5]), "a line of an iShares workbook is kept with the exchange it trades on")
+        ish_kept = [d for d in hold.values() if d["source"].startswith("iShares")]
+        check(ish_kept and all(any("exch" in row for row in d["rows"][:8]) for d in ish_kept if d["rows"]) and all(d.get("fields_set") == L.E.HOLDING_FIELDS_SET for d in hold.values()),
+              "%d iShares workbooks are kept again with the exchange each line trades on (a file on record without it is kept anew, the same day too)" % len(ish_kept))
 
         r.heading("4b. Workbooks asked for and not read")
         misses = out.get("workbook_misses") or {}
