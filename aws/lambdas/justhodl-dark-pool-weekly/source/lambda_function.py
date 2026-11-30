@@ -228,14 +228,16 @@ def fold_weeks(kept, got, log):
         doc = get_json(WEEK_KEY % (wk, tier, kind))
         return k, (doc or {}).get("rows")
     fold, missing = B.Fold(), 0
-    with ThreadPoolExecutor(24) as ex:
-        for (wk, tier, kind), rows in ex.map(one, sorted(read)):               # oldest first: a stock's name and tier are its newest week's
-            if rows is None:
-                missing += 1
-                continue
-            for r in rows:
-                r["weekStartDate"], r["tierIdentifier"], r["summaryTypeCode"] = wk, tier, kind
-                fold.add(r)
+    read.sort()                                                                # oldest first: a stock's name and tier are its newest week's
+    with ThreadPoolExecutor(16) as ex:
+        for i in range(0, len(read), 16):                                      # sixteen files at a time: a year of weeks is never in memory at once
+            for (wk, tier, kind), rows in ex.map(one, read[i:i + 16]):
+                if rows is None:
+                    missing += 1
+                    continue
+                for r in rows:
+                    r["weekStartDate"], r["tierIdentifier"], r["summaryTypeCode"] = wk, tier, kind
+                    fold.add(r)
     log.append("weeks read from the warehouse: %d files (%d not found); rows by tier and kind: %s" % (len(read) - missing, missing, {"%s %s" % k: v for k, v in sorted(fold.rows.items())}))
     log.append("newest week of each: %s; oldest %s; FINRA's last update %s" % ({"%s %s" % k: v for k, v in sorted(fold.newest.items())}, min(fold.oldest.values(), default=None), fold.updated))
     return fold
