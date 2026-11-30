@@ -101,7 +101,7 @@ def main():
                 check("names" not in rec or rec.get("refused") or rec.get("no_session"), "%s (Thanksgiving): no session is built - %s" % (ds, rec.get("no_session") or rec.get("refused") or rec))
                 continue
             c = rec.get("compared") or {}
-            say("%s: %s names (FMP's file: %s; asked by name %s, answered %s); against Massive's %s: %s" % (ds, rec.get("names"), rec.get("file"), rec.get("asked_by_name"), rec.get("answered_by_name"), c.get("theirs"), c))
+            say("%s: %s names (FMP's file: %s; asked by name %s, answered %s: %s); against Massive's %s: %s" % (ds, rec.get("names"), rec.get("file"), rec.get("asked_by_name"), rec.get("answered_by_name"), rec.get("by_name"), c.get("theirs"), c))
             if ds < "2026-11-01":            # a session months back: tickers that have left the market since are not in today's directory, and splits since then separate the two files
                 check(bool(c) and c.get("same_stamp") is True and c.get("names_pct", 0) >= 90.0 and c.get("dollars_pct", 0) >= 98.5 and not rec.get("refused"),
                       "%s, a summer day asked for its stamp: the same stamp as Massive's (16:00 New York in summer time); %.2f%% of the names and %.3f%% of the dollars (today's directory no longer lists what has left the market since: %s)" % (

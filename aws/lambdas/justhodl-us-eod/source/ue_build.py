@@ -19,7 +19,7 @@ import re
 from zoneinfo import ZoneInfo
 
 SCHEMA = "us-eod.v1"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 NY = ZoneInfo("America/New_York")
 MIN_ROWS = 8000             # a US session has about 12,000 names; fewer than this is not a session
 MIN_SHARE = 0.85            # of the names the session before had

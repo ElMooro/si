@@ -190,6 +190,8 @@ def test_beside_massives_file_the_session_is_kept_and_measured_and_massives_is_u
     out = L.lambda_handler({"dates": ["2026-11-24"]}, None)
     rec = out["sessions"]["2026-11-24"]
     assert rec["names"] == 59 and rec["asked_by_name"] == 2 and rec["answered_by_name"] == 1       # two names the file lacked were asked by name, one answered
+    assert rec["by_name"] == {"answered": 1, "no row of that session": 1}
+    assert [a for a in w.asked if a.startswith("name")] == ["name T0059", "name T0058"]                 # one at a time, the most traded first
     c = rec["compared"]
     assert c["both"] == 59 and c["theirs"] == 60 and c["close_within_0_1_pct"] == 100.0 and c["ohlc_within_0_2_pct"] == 100.0 and c["same_stamp"] is True
     assert c["missing_most_traded"] == ["T0059"] and 0.99 < c["volume_ratio_median"] < 1.0

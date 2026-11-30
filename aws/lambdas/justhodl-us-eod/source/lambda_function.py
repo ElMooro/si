@@ -22,7 +22,6 @@ Events:  {}                                   the daily run
          {"dates": ["2026-11-24"], ...}       these sessions instead of the last four
          {"fill": false}                      never write at Massive's key in this run
 """
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 import gzip
 import json
@@ -158,32 +157,39 @@ def before(date_iso, days=9):
 
 
 def by_name(names, date_iso, key, deadline):
-    """Ask FMP for one session of each of these names -> {norm: (o, h, l, c, v)}.
+    """Ask FMP for one session of each of these names -> ({norm: (o, h, l, c, v)}, how the asking went).
 
-    The week up to the session is asked and the session's own row taken: a span of one day is answered empty."""
-    out = {}
+    The week up to the session is asked and the session's own row taken: a span of one day is answered empty.
+    One name at a time, ten a second at the most: asked eight at a time, every one of them was turned away."""
+    out, went = {}, {}
     y, m, d = (int(x) for x in date_iso.split("-"))
     since = (datetime(y, m, d) - timedelta(days=7)).date().isoformat()
 
-    def one(k):
+    def note(what):
+        went[what] = went.get(what, 0) + 1
+
+    for k in names:
         if time.time() > deadline:
-            return
+            note("not asked, out of time")
+            continue
+        t0 = time.time()
         st, raw, _w = http(FMP + "historical-price-eod/full?symbol=%s&from=%s&to=%s&apikey=%s" % (k, since, date_iso, key), timeout=20)
         if st != 200:
-            return
-        try:
-            rows = json.loads(raw)
-        except Exception:                            # noqa: BLE001
-            return
-        for x in rows if isinstance(rows, list) else []:
-            if (x.get("date") or "")[:10] == date_iso:
-                row = tuple(B._num(x.get(f)) for f in ("open", "high", "low", "close", "volume"))
-                if B.holds_together(*row):
-                    out[k] = row
-
-    with ThreadPoolExecutor(max_workers=8) as pool:
-        list(pool.map(one, names))
-    return out
+            note("HTTP %s" % st)
+        else:
+            try:
+                rows = json.loads(raw)
+            except Exception:                        # noqa: BLE001
+                rows = None
+            found = False
+            for x in rows if isinstance(rows, list) else []:
+                if (x.get("date") or "")[:10] == date_iso:
+                    row = tuple(B._num(x.get(f)) for f in ("open", "high", "low", "close", "volume"))
+                    if B.holds_together(*row):
+                        out[k], found = row, True
+            note("answered" if found else "no row of that session")
+        time.sleep(max(0.0, 0.1 - (time.time() - t0)))
+    return out, went
 
 
 def lambda_handler(event, context):
@@ -239,8 +245,8 @@ def lambda_handler(event, context):
         if prior:
             lack = sorted(((r["c"] * (r.get("v") or 0), B.norm(r["T"])) for r in prior.get("results") or [] if isinstance(r.get("c"), (int, float))
                            and B.norm(r.get("T")) in uni and B.norm(r.get("T")) not in rows and r["c"] * (r.get("v") or 0) >= NAME_MIN_DOLLARS), reverse=True)[:NAME_CAP]
-            named = by_name([k for _d, k in lack], ds, key, deadline - 20) if lack else {}
-            rec["asked_by_name"], rec["answered_by_name"] = len(lack), len(named)
+            named, went = by_name([k for _d, k in lack], ds, key, deadline - 20) if lack else ({}, {})
+            rec["asked_by_name"], rec["answered_by_name"], rec["by_name"] = len(lack), len(named), went
         doc = B.session(rows, uni, ds, stamp, uni_source, by_name=named)
         refused = B.check(doc, len(prior.get("results") or []) if prior else None, prior)
         rec.update({"names": doc["resultsCount"], "file": counts, "universe": uni_source, "before": prior_date and "%s (%s)" % (prior_date, prior_whose), "built_at": stamp})
@@ -277,7 +283,7 @@ def lambda_handler(event, context):
             "schema": "us-eod-manifest.v1", "engine": ENGINE, "version": B.VERSION, "generated_at": stamp,
             "what": "The whole US market's end-of-day session built from FMP's whole-market file, kept beside Massive's own file of the same day and measured against it. Where Massive's file is missing this one is written in its place, marked as a stand-in.",
             "newest_session": (sorted(state["sessions"]) or [None])[-1], "stands_in_for": standing,
-            "sessions": {d: {k: v for k, v in state["sessions"][d].items() if k in ("names", "compared", "stands_in", "asked_by_name", "answered_by_name", "built_at", "before", "universe")} for d in keep},
+            "sessions": {d: {k: v for k, v in state["sessions"][d].items() if k in ("names", "compared", "stands_in", "asked_by_name", "answered_by_name", "by_name", "built_at", "before", "universe")} for d in keep},
             "no_session": state.get("no_session", {}), "universe": summary["universe"], "last_run": {"fmp": summary["fmp"], "seconds": summary["seconds"]},
             "not_carried": ["vw", "n"],
         }
