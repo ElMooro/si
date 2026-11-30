@@ -235,7 +235,9 @@ def test_dollars_in_and_out():
         funds = B.funds_of(db)
         f = funds["S%09d" % 3]
         assert f["sales"] == 60e6 and f["reinvest"] == 3e6 and f["redeem"] == 15e6 and f["flow"] == 45e6 and f["months"] == [5e6, 15e6, 25e6] and f["both"], f      # new money: sold less redeemed
-        assert f["flow_pct"] == round(100 * 45e6 / (1e9 - 45e6), 2) and f["kind"] == "Bond" and not f["etf"] and funds["S999"]["etf"] and not funds["S999"]["both"]
+        # found on the live page: a fund that began the quarter with almost nothing read "+144,886% of its assets". A flow is held
+        # against assets before or after it, whichever is larger: an inflow against assets now, an outflow against assets before
+        assert f["flow_pct"] == round(100 * 45e6 / 1e9, 2) and f["kind"] == "Bond" and not f["etf"] and funds["S999"]["etf"] and not funds["S999"]["both"]
         months = {m["month"]: m for m in B.calendar_months(db, B.kinds_of(db))}
         assert sorted(months) == ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"], sorted(months)
         assert months["2026-04"]["sales"] == 30 * 10e6 and months["2026-04"]["redeem"] == 30 * 5e6 and months["2026-04"]["funds"] == 31

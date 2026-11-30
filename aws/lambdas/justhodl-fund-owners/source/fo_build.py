@@ -31,7 +31,7 @@ import sqlite3
 import zipfile
 
 SCHEMA = "fund-owners.v1"
-VERSION = "1.0.0"
+VERSION = "1.0.1"              # 1.0.1: a flow is held against assets before or after it, whichever is larger
 IMPOSSIBLE_SHARE = 1.5
 TOP_HOLDERS, TOP_MOVERS = 100, 30
 BOARD = 100
@@ -458,7 +458,9 @@ def funds_of(db, known=None):
         m = mix.get((0, sid), {})
         sales, reinvest, redeem = sum(s), sum(v), sum(d)
         flow = sales - redeem                                       # new money: shares sold less shares redeemed
-        base = (net - flow) if net and net - flow > 0 else net
+        # held against the fund's assets before the flow or after it, whichever is larger: a fund that began the
+        # quarter with nothing took in its whole size, not a thousand times it
+        base = max(net or 0.0, (net or 0.0) - flow)
         b_net, b_date = before.get(sid, (None, None))
         seen = known.get(sid)
         wrap = wrapper_of(name, registrant, seen)
@@ -604,7 +606,7 @@ def flows_by(funds, field, label=None):
     for g in out.values():
         for k in ("net", "sales", "reinvest", "redeem", "flow"):
             g[k] = round(g[k])
-        base = g["net"] - g["flow"]
+        base = max(g["net"], g["net"] - g["flow"])
         g["flow_pct"] = round(100.0 * g["flow"] / base, 2) if base > 0 else None
     return sorted(out.values(), key=lambda g: -g["net"])
 
