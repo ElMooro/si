@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-11-30T03:50:14.658560+00:00",
+  "observed_at": "2026-11-30T03:51:24.227665+00:00",
   "runs": [
     {
       "id": 46349405253,
@@ -335,18 +335,18 @@
       "id": 46348551097,
       "path": ".github/workflows/pages.yml",
       "head_sha": "70f71724fcc98671f25fe56426e79fd5510294e9",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-11-30T03:40:38Z",
-      "updated_at": "2026-11-30T03:40:42Z",
+      "updated_at": "2026-11-30T03:50:53Z",
       "jobs": [
         {
           "id": 141616507162,
           "name": "build",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-11-30T03:40:41Z",
-          "completed_at": null,
+          "completed_at": "2026-11-30T03:50:38Z",
           "steps": [
             {
               "number": 1,
@@ -527,84 +527,159 @@
             {
               "number": 23,
               "name": "Content-hash stamp ALL shared JS/CSS (html + dynamic in-JS refs)",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-11-30T03:50:08Z",
-              "completed_at": null
+              "completed_at": "2026-11-30T03:50:09Z"
             },
             {
               "number": 24,
               "name": "Bake SEO layer (canonical/OG/description + sitemap)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:09Z",
+              "completed_at": "2026-11-30T03:50:09Z"
             },
             {
               "number": 25,
               "name": "Build complete producer-to-page data contracts",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:09Z",
+              "completed_at": "2026-11-30T03:50:21Z"
             },
             {
               "number": 26,
               "name": "Final built page syntax gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:21Z",
+              "completed_at": "2026-11-30T03:50:30Z"
             },
             {
               "number": 27,
               "name": "Block repository-only directories in public artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:30Z",
+              "completed_at": "2026-11-30T03:50:30Z"
             },
             {
               "number": 28,
               "name": "Stamp every page and asset in commit-bound build manifest",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:30Z",
+              "completed_at": "2026-11-30T03:50:31Z"
             },
             {
               "number": 29,
               "name": "Run actions/upload-pages-artifact@v3",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:31Z",
+              "completed_at": "2026-11-30T03:50:34Z"
             },
             {
               "number": 56,
               "name": "Post Set up Python 3.12 (review hashes are bound to 3.12)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:34Z",
+              "completed_at": "2026-11-30T03:50:34Z"
             },
             {
               "number": 57,
               "name": "Post Set up Node 22",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:34Z",
+              "completed_at": "2026-11-30T03:50:34Z"
             },
             {
               "number": 58,
               "name": "Post Run actions/checkout@v4",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:34Z",
+              "completed_at": "2026-11-30T03:50:34Z"
+            },
+            {
+              "number": 59,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:34Z",
+              "completed_at": "2026-11-30T03:50:34Z"
             }
           ]
+        },
+        {
+          "id": 141619683778,
+          "name": "deploy",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-11-30T03:50:42Z",
+          "completed_at": "2026-11-30T03:50:52Z",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:43Z",
+              "completed_at": "2026-11-30T03:50:44Z"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/deploy-pages@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:44Z",
+              "completed_at": "2026-11-30T03:50:50Z"
+            },
+            {
+              "number": 3,
+              "name": "Report deploy outcome",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:50Z",
+              "completed_at": "2026-11-30T03:50:50Z"
+            },
+            {
+              "number": 4,
+              "name": "Purge Cloudflare cache on success (ops 4366 \u2014 success path never purged)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:50Z",
+              "completed_at": "2026-11-30T03:50:50Z"
+            },
+            {
+              "number": 5,
+              "name": "Fail this run when Pages was not deployed",
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-11-30T03:50:50Z",
+              "completed_at": "2026-11-30T03:50:50Z"
+            },
+            {
+              "number": 6,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-11-30T03:50:50Z",
+              "completed_at": "2026-11-30T03:50:50Z"
+            }
+          ]
+        },
+        {
+          "id": 141619759988,
+          "name": "self-heal",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-11-30T03:50:52Z",
+          "completed_at": "2026-11-30T03:50:52Z",
+          "steps": []
         }
       ]
     },
