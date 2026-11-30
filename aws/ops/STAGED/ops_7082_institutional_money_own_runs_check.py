@@ -37,7 +37,7 @@ ENGINES = [
     {"fn": "justhodl-13f-harvest", "sched": "justhodl-13f-harvest-daily", "cron": "cron(23 9 * * ? *)", "at": (9, 23), "hand": datetime(2026, 11, 30, 6, 7, 0, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 9, 23, tzinfo=UTC), "modules": ("lambda_function.py", "hv_parse.py"), "max_s": 860, "max_mb": 1400},
     {"fn": "justhodl-etf-bank", "sched": "justhodl-etf-bank-daily", "cron": "cron(40 11 * * ? *)", "at": (11, 40), "hand": datetime(2026, 11, 30, 5, 1, 0, tzinfo=UTC),
-     "first": datetime(2026, 11, 30, 11, 40, tzinfo=UTC), "modules": ("lambda_function.py", "eb_parse.py"), "max_s": 860, "max_mb": 1400},
+     "first": datetime(2026, 11, 30, 11, 40, tzinfo=UTC), "modules": ("lambda_function.py", "eb_parse.py"), "max_s": 860, "max_mb": 1850},        # 2,048 MB since 1.1.0 reads whole histories (it used 950 of 1,536 before)
     {"fn": "justhodl-etf-universe", "sched": "justhodl-etf-universe-daily", "cron": "cron(12 12 * * ? *)", "at": (12, 12), "hand": datetime(2026, 11, 30, 5, 25, 0, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 12, 12, tzinfo=UTC), "modules": ("lambda_function.py", "eu_build.py"), "max_s": 600, "max_mb": 2700,
      # ops 7089: one corrected run (mutual fund share classes left out), disclosed to Khalid
