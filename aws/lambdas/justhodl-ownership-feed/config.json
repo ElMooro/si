@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 1536,
+  "timeout": 300,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "One feed of who is taking, raising and cutting stakes: Schedule 13D and 13G filings from the warehouse's stakes bank beside insiders' open-market buys and sells (Form 4), per stock and newest first. Warehouse only.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-ownership-feed-daily",
+    "cron": "cron(37 21 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Stakes and insiders feed, daily 21:37 UTC after the insider engine (21:10); the stakes bank reads EDGAR at 10:41"
+  }
+}
