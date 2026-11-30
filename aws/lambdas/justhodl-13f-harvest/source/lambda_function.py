@@ -20,7 +20,7 @@ harvest starts again from its end; the filings it had read past that day are car
 justhodl-institutions reads a harvest as its newest window; a filing in both is counted once.
 
 Events: {} | {"dry_run": true} (reads a few filings, writes nothing; "max": n, "keep": true, "ciks": [..] first) |
-        {"max": n} | {"budget_s": n} (a backfill on a runner).
+        {"max": n} | {"budget_s": n, "rate": n} (a backfill on a runner; the rate is held to eight a second).
 """
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
@@ -218,6 +218,8 @@ def run(event, context):
     budget = float(event.get("budget_s") or BUDGET_S)
     if context is not None and hasattr(context, "get_remaining_time_in_millis"):
         budget = min(budget, context.get_remaining_time_in_millis() / 1000.0 - 60)
+    if event.get("rate"):                                 # a backfill may go a little faster; never as fast as the SEC's limit of ten a second
+        globals()["RATE"] = max(1.0, min(8.0, float(event["rate"])))
     today = datetime.now(timezone.utc).date()
     log, errors = [], {}
     shutil.rmtree(WORK, ignore_errors=True)
