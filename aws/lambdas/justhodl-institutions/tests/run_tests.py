@@ -1,0 +1,201 @@
+"""Tests for justhodl-institutions: the reading of 13F filings into one two-quarter comparison. Run: python run_tests.py"""
+import io
+import os
+import sys
+import tempfile
+import zipfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "source"))
+import inst_build as B  # noqa: E402
+
+SUB = ["ACCESSION_NUMBER", "FILING_DATE", "SUBMISSIONTYPE", "CIK", "PERIODOFREPORT"]
+COV = ["ACCESSION_NUMBER", "REPORTCALENDARORQUARTER", "ISAMENDMENT", "AMENDMENTNO", "AMENDMENTTYPE", "FILINGMANAGER_NAME", "REPORTTYPE"]
+INF = ["ACCESSION_NUMBER", "INFOTABLE_SK", "NAMEOFISSUER", "TITLEOFCLASS", "CUSIP", "FIGI", "VALUE", "SSHPRNAMT", "SSHPRNAMTTYPE", "PUTCALL"]
+P, P0 = "2026-06-30", "2026-03-31"
+PER = {P: "30-JUN-2026", P0: "31-MAR-2026"}
+FILED = {P: "14-AUG-2026", P0: "15-MAY-2026"}
+AAA, BBB, OLD, NEW = "111111111", "222222222", "333333333", "444444444"
+
+
+def tsv(cols, rows):
+    return "\n".join(["\t".join(cols)] + ["\t".join(str(r.get(c, "")) for c in cols) for r in rows]) + "\n"
+
+
+def window(filings):
+    """filings = [(acc, cik, period, type, amend_type, name, [(cusip, issuer, shares, value, putcall)], filed?)]"""
+    subs, covs, infos = [], [], []
+    for f in filings:
+        acc, cik, period, typ, atype, name, rows = f[:7]
+        filed = f[7] if len(f) > 7 else FILED[period]
+        subs.append({"ACCESSION_NUMBER": acc, "FILING_DATE": filed, "SUBMISSIONTYPE": typ, "CIK": cik, "PERIODOFREPORT": PER[period]})
+        covs.append({"ACCESSION_NUMBER": acc, "ISAMENDMENT": "Y" if typ.endswith("/A") else "N", "AMENDMENTTYPE": atype, "FILINGMANAGER_NAME": name, "REPORTTYPE": "13F HOLDINGS REPORT"})
+        for k, (cusip, issuer, shares, value, pc) in enumerate(rows):
+            infos.append({"ACCESSION_NUMBER": acc, "INFOTABLE_SK": k, "NAMEOFISSUER": issuer, "TITLEOFCLASS": "COM", "CUSIP": cusip, "VALUE": value, "SSHPRNAMT": shares,
+                          "SSHPRNAMTTYPE": "SH", "PUTCALL": pc})
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("SUBMISSION.tsv", tsv(SUB, subs))
+        zf.writestr("COVERPAGE.tsv", tsv(COV, covs))
+        zf.writestr("INFOTABLE.tsv", tsv(INF, infos))
+    buf.seek(0)
+    return zipfile.ZipFile(buf)
+
+
+def fresh():
+    d = tempfile.mkdtemp()
+    return B.open_db(os.path.join(d, "t.sqlite"))
+
+
+def both(cik, name, now, before, tag=""):
+    """a manager's two quarters; now / before = [(cusip, issuer, shares, value, putcall)]"""
+    return [("%s-%d-b" % (tag, cik), cik, P0, "13F-HR", "", name, before), ("%s-%d-a" % (tag, cik), cik, P, "13F-HR", "", name, now)]
+
+
+def run(filings, by_cusip):
+    db = fresh()
+    B.load_window(db, window(filings), "w", {P, P0})
+    stands = {P: B.standing(db, P), P0: B.standing(db, P0)}
+    B.positions(db, stands)
+    B.reference_prices(db)
+    ident, merged = B.identities(db, P, P0, by_cusip)
+    B.differences(db, P, P0, ident)
+    cmp_ = set(stands[P]) & set(stands[P0])
+    out = {}
+    cur, rows = None, []
+    for i, cik, a, b, pa, ca, pb, cb in db.execute("SELECT ident, cik, a, b, pa, ca, pb, cb FROM d ORDER BY ident"):
+        if i != cur:
+            if rows:
+                out[cur] = rows
+            cur, rows = i, []
+        rows.append((cik, a, b, pa, ca, pb, cb))
+    if rows:
+        out[cur] = rows
+    return db, stands, cmp_, out, merged
+
+
+def test_dates_and_names():
+    assert B.d_iso("30-JUN-2026") == "2026-06-30" and B.d_iso("2026-06-30") == "2026-06-30" and B.d_iso("garbage") is None
+    assert B.quarter_before("2026-03-31") == "2025-12-31" and B.quarter_before("2026-06-30") == "2026-03-31" and B.quarter_before("2026-09-30") == "2026-06-30"
+    assert B.is_quarter_end("2026-12-31") and not B.is_quarter_end("2026-11-30")
+    assert B.namekey("EXXON MOBIL CORP") == B.namekey("Exxon Mobil Corporation (New)") == "EXXON MOBIL"
+    assert B.namekey("THE CO") != ""                                   # a name made only of form words keeps its words
+
+
+def test_the_filing_that_stands():
+    rows = [(AAA, "ALPHA INC", 100, 1000, "")]
+    f = [("o1", 1, P, "13F-HR", "", "ONE", rows, "10-AUG-2026"),
+         ("o1r", 1, P, "13F-HR/A", "RESTATEMENT", "ONE CAPITAL", [(AAA, "ALPHA INC", 150, 1500, "")], "20-AUG-2026"),
+         ("o2", 2, P, "13F-HR", "", "TWO", rows, "10-AUG-2026"),
+         ("o2n", 2, P, "13F-HR/A", "NEW HOLDINGS", "TWO", [(BBB, "BETA INC", 50, 500, "")], "21-AUG-2026"),
+         ("o3", 3, P, "13F-HR", "", "THREE", rows, "10-AUG-2026"),
+         ("o3e", 3, P, "13F-HR/A", "RESTATEMENT", "THREE", [], "22-AUG-2026")]
+    db = fresh()
+    B.load_window(db, window(f), "w", {P})
+    s = B.standing(db, P)
+    assert s[1]["accs"] == ["o1r"] and s[1]["amended"] and s[1]["name"] == "ONE CAPITAL"      # a restatement replaces
+    assert s[2]["accs"] == ["o2", "o2n"]                                                        # new holdings add
+    assert s[3]["accs"] == ["o3"]                                                               # an amendment with no rows changes nothing
+    B.positions(db, {P: s})
+    got = {(cik, cusip): sh for cik, cusip, sh in db.execute("SELECT cik, cusip, sh FROM pos")}
+    assert got == {(1, AAA): 150, (2, AAA): 100, (2, BBB): 50, (3, AAA): 100}
+    # the same filings offered again (the SEC's file after the harvest) are not counted twice
+    B.load_window(db, window(f), "w2", {P})
+    assert db.execute("SELECT COUNT(*) FROM info").fetchone()[0] == 5
+
+
+def test_the_price_is_the_filers_median_so_a_thousands_filer_moves_nothing():
+    f = []
+    for cik in range(1, 8):
+        f += both(cik, "M%d" % cik, [(AAA, "ALPHA INC", 100, 100 * 50.0, "")], [(AAA, "ALPHA INC", 100, 100 * 40.0, "")])
+    f += both(8, "THOUSANDS LP", [(AAA, "ALPHA INC", 1000, 50.0, "")], [(AAA, "ALPHA INC", 1000, 40.0, "")])      # files $ thousands
+    db, stands, cmp_, d, _ = run(f, {AAA: "AAA"})
+    px = dict(((p, c), v) for p, c, v in db.execute("SELECT period, cusip, p FROM px"))
+    assert px[(P, AAA)] == 50.0 and px[(P0, AAA)] == 40.0
+    u = B.units(db)
+    assert abs(u[(P, 8)] - 0.001) < 1e-9 and abs(u[(P, 1)] - 1.0) < 1e-9
+
+
+def test_only_managers_in_both_quarters_buy_or_sell():
+    f = both(1, "ADDS", [(AAA, "ALPHA INC", 150, 7500, "")], [(AAA, "ALPHA INC", 100, 4000, "")])
+    f += both(2, "CUTS", [(AAA, "ALPHA INC", 60, 3000, "")], [(AAA, "ALPHA INC", 100, 4000, "")])
+    f += both(3, "LEAVES", [(BBB, "BETA INC", 10, 100, "")], [(AAA, "ALPHA INC", 100, 4000, ""), (BBB, "BETA INC", 10, 100, "")])
+    f += both(4, "ARRIVES", [(AAA, "ALPHA INC", 40, 2000, ""), (BBB, "BETA INC", 10, 100, "")], [(BBB, "BETA INC", 10, 100, "")])
+    f += both(5, "HOLDS", [(AAA, "ALPHA INC", 100, 5000, "")], [(AAA, "ALPHA INC", 100, 4000, "")])
+    f += [("first", 6, P, "13F-HR", "", "FIRST FILING", [(AAA, "ALPHA INC", 900, 45000, "")])]                  # no filing the quarter before
+    f += [("gone", 7, P0, "13F-HR", "", "STOPPED FILING", [(AAA, "ALPHA INC", 700, 28000, "")])]               # none this quarter
+    db, stands, cmp_, d, _ = run(f, {AAA: "AAA", BBB: "BBB"})
+    assert cmp_ == {1, 2, 3, 4, 5}
+    s, holders, aside = B.security("AAA", d["AAA"], cmp_, 50.0)
+    assert (s["holders"], s["holders_before"]) == (5, 5)
+    assert (s["new"], s["closed"], s["added"], s["cut"], s["unchanged"], s["first_report"], s["stopped_filing"]) == (1, 1, 1, 1, 1, 1, 1)
+    assert s["bought_sh"] == 50 + 40 and s["sold_sh"] == 40 + 100 and s["net_sh"] == -50          # the 900 and the 700 are in neither
+    assert s["net_usd"] == -50 * 50.0 and s["value"] == (150 + 60 + 40 + 100 + 900) * 50.0
+    held, buys, sells = B.tops(holders, 50.0)
+    assert held[0][0] == 6 and [h[0] for h in buys] == [1, 4] and [h[0] for h in sells] == [3, 2]
+    st = {h[0]: B.status(h[1], h[2], h[3], h[4]) for h in holders}
+    assert st == {1: "added", 2: "cut", 3: "closed", 4: "new", 5: "unchanged", 6: "first report", 7: "stopped filing"}
+
+
+def test_a_split_is_read_from_the_filings():
+    f = []
+    for cik in range(1, 11):                                            # ten holders report four times the shares: a 4-for-1 split
+        f += both(cik, "M%d" % cik, [(AAA, "ALPHA INC", 400, 4000, "")], [(AAA, "ALPHA INC", 100, 4000, "")])
+    f += both(11, "REAL BUYER", [(AAA, "ALPHA INC", 800, 8000, "")], [(AAA, "ALPHA INC", 100, 4000, "")])     # doubled in split terms
+    db, stands, cmp_, d, _ = run(f, {AAA: "AAA"})
+    s, holders, _ = B.security("AAA", d["AAA"], cmp_, 10.0)
+    assert abs(s["split"] - 4.0) < 1e-9 and s["unchanged"] == 10 and s["added"] == 1 and s["bought_sh"] == 400 and s["sold_sh"] == 0
+    assert s["shares_before"] == 11 * 400
+    assert B.split_factor([(100, 100)] * 9 + [(400, 100)]) is None        # one holder quadrupling is a purchase
+    assert B.split_factor([(110, 100)] * 20) is None                      # everyone adding 10% is not a split
+
+
+def test_one_company_under_a_new_cusip_keeps_its_holders():
+    f = []
+    for cik in range(1, 6):
+        f += both(cik, "M%d" % cik, [(NEW, "OTHER NAME HOLDINGS CORP", 100, 9000, "")], [(OLD, "EXXON MOBIL CORP", 100, 8000, "")])
+    db, stands, cmp_, d, merged = run(f, {NEW: "XOM"})
+    assert "#" + OLD in d and merged == []                                # different names: left apart, never joined on a guess
+    f2 = []
+    for cik in range(1, 6):
+        f2 += both(cik, "M%d" % cik, [(NEW, "EXXONMOBIL HOLDINGS CORP", 100, 9000, "")], [(OLD, "EXXON MOBIL CORP", 100, 8000, "")], tag="x")
+    db, stands, cmp_, d, merged = run(f2, {NEW: "XOM"})
+    assert list(d) == ["XOM"] and merged == [("EXXON MOBIL CORP", "XOM")]
+    s, _, _ = B.security("XOM", d["XOM"], cmp_, 90.0)
+    assert s["new"] == 0 and s["closed"] == 0 and s["unchanged"] == 5
+
+
+def test_a_position_larger_than_the_company_is_set_aside():
+    f = both(1, "OK", [(AAA, "ALPHA INC", 100, 1000, "")], [(AAA, "ALPHA INC", 100, 1000, "")])
+    f += both(2, "TYPO", [(AAA, "ALPHA INC", 5000000, 1000, "")], [(AAA, "ALPHA INC", 100, 1000, "")])
+    db, stands, cmp_, d, _ = run(f, {AAA: "AAA"})
+    s, holders, aside = B.security("AAA", d["AAA"], cmp_, 10.0, shares_out=10000)
+    assert len(aside) == 1 and aside[0][0] == 2 and s["holders"] == 1 and s["shares"] == 100 and s["set_aside"] == 1 and s["pct_out"] == 1.0
+
+
+def test_options_are_counted_apart():
+    f = both(1, "HEDGED", [(AAA, "ALPHA INC", 100, 1000, ""), (AAA, "ALPHA INC", 300, 3000, "Put"), (AAA, "ALPHA INC", 200, 2000, "Call")], [(AAA, "ALPHA INC", 100, 1000, "")])
+    f += both(2, "OPTIONS ONLY", [(AAA, "ALPHA INC", 500, 5000, "Call")], [(BBB, "BETA INC", 1, 10, "")])
+    db, stands, cmp_, d, _ = run(f, {AAA: "AAA", BBB: "BBB"})
+    s, holders, _ = B.security("AAA", d["AAA"], cmp_, 10.0)
+    assert s["holders"] == 1 and s["shares"] == 100 and s["put_sh"] == 300 and s["call_sh"] == 700 and s["put_holders"] == 1 and s["call_holders"] == 2
+    assert [h[0] for h in holders] == [1]                                 # an options-only manager is not a holder of the shares
+
+
+def test_a_file_of_another_shape_is_refused():
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("SUBMISSION.tsv", "A\tB\n1\t2\n")
+    buf.seek(0)
+    try:
+        B.filings_of(zipfile.ZipFile(buf))
+    except B.NotHandled:
+        return
+    raise AssertionError("a submission table without its columns was read")
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for t in tests:
+        t()
+    print("%d tests passed" % len(tests))
