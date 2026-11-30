@@ -23,6 +23,10 @@
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var SHORT = 8;                       // rows a list shows before it is opened whole
   var PAGE = 250;                      // rows drawn at a time in a list opened whole
+  /* Desks added beside the first three (jh-institutional-money-more.js): tabs, whole tables read on demand, and parts
+     of a stock's own sheet. tabs: {id, label, docs: [paths], html(docs, L)}; lazy: {id: [path, fn(doc) -> list or lists]};
+     parts: {path(ticker), html(ticker, docs, L)}. */
+  var EXTRA = { tabs: [], lazy: {}, parts: [] };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function isNum(v) { return typeof v === "number" && isFinite(v); }
@@ -50,6 +54,7 @@
   function sign(v) { return isNum(v) && v !== 0 ? (v > 0 ? "in" : "out") : ""; }
 
   /* One cell by the kind of its column -> [text, class]. */
+  var STATUS_IN = ["new", "added", "new listing", "bought", "raised", "new activist stake", "new passive stake"], STATUS_OUT = ["closed", "cut", "gone", "sold", "below 5%"];
   function cell(kind, v) {
     switch (kind) {
       case "usd": return [money(v), ""];
@@ -61,13 +66,15 @@
       case "pct": return [pct(v), ""];
       case "pcts": return [pctSigned(v), sign(v)];
       case "bp": return [isNum(v) ? (v < 0 ? MINUS : v > 0 ? "+" : "") + Math.abs(v).toFixed(1) + " bp" : DASH, sign(v)];
+      case "pctn": return [pctSigned(v, 1), ""];            /* a change that is not money in or out: signed, in ink */
+      case "pp": return [isNum(v) ? (v < 0 ? MINUS : v > 0 ? "+" : "") + Math.abs(v).toFixed(2) + " pt" : DASH, ""];
       case "px": return [isNum(v) ? "$" + trim(v.toFixed(2)) : DASH, ""];
       case "date": return [v ? day(v) : DASH, ""];
       case "run": return [isNum(v) && v !== 0 ? Math.abs(v) + (Math.abs(v) === 1 ? " day " : " days ") + (v > 0 ? "in" : "out") : DASH, sign(v)];
       case "bool": return [v === true ? "yes" : v === false ? "no" : DASH, ""];
       case "list": return [v && v.length ? v.join(", ") : DASH, ""];
       case "pair": return [v && v[0] ? v[0] + " " + moneySigned(v[1]) : DASH, ""];
-      case "status": return [v || DASH, v === "new" || v === "added" || v === "new listing" ? "in" : v === "closed" || v === "cut" || v === "gone" ? "out" : ""];
+      case "status": return [v || DASH, STATUS_IN.indexOf(v) >= 0 ? "in" : STATUS_OUT.indexOf(v) >= 0 ? "out" : ""];
       default: return [v == null || v === "" ? DASH : String(v), ""];
     }
   }
@@ -460,7 +467,8 @@
       if (T === undefined || S === undefined || F === undefined) return h + '<p class="im-none">Reading ' + esc(sh.id) + "…</p>";
       var name = (T && T.name) || (F && F.name) || (S && S.name) || "";
       h += '<h2 class="im-sheet">' + esc(sh.id) + ' <span class="sub">' + esc(name) + (T && T.industry ? " · " + esc(T.industry) : "") + '</span> <a class="im-chartlink" href="/chart.html?s=' + encodeURIComponent(sh.id) + '" data-im-chart="' + esc(sh.id) + '" target="_top">open on the chart</a></h2>';
-      if (!T && !S && !F) return h + '<p class="im-none">No 13F manager reports ' + esc(sh.id) + " and no US-listed fund lists it. Check the ticker.</p>";
+      var more = EXTRA.parts.map(function (p) { return p.html(sh.id, docs, L) || ""; }).join("");
+      if (!T && !S && !F && !more) return h + '<p class="im-none">No 13F manager reports ' + esc(sh.id) + " and no US-listed fund lists it. Check the ticker.</p>";
       if (F) {
         h += '<h3 class="im-part">The fund · flows and holdings <span class="sub">' + esc([F.issuer, F.cls, F.cat, F.focus].filter(Boolean).join(" · ")) + "</span></h3>" + '<div class="im-tiles">' + fundTiles(F) + "</div>";
         var ser = (F.series || []).slice(-90);
@@ -479,6 +487,7 @@
         h += '<h3 class="im-part">Funds holding it <span class="sub">US-listed ETFs</span></h3><div class="im-tiles">' + tile("Funds holding it", count(S.n_funds), "") +
           tile("They hold", money(S.etf_value_usd), shares(S.etf_shares) + " shares") + tile("Of its shares", isNum(S.pct_of_shares_out) ? pct(S.pct_of_shares_out, 2) : DASH, "held by US-listed funds") + "</div>" + L(stockFundsList(S));
       }
+      h += more;
       h += '<p class="im-note">More on this name: <a href="/insider-clusters.html">insiders</a> · <a href="/13f.html">the 18 managers’ 13F book</a> · <a href="/short-interest-research.html">short interest</a> · <a href="/why.html?ticker=' + encodeURIComponent(sh.id) + '">research</a></p>';
       return h;
     }
@@ -532,19 +541,26 @@
     function render(keepScroll) {
       var y = win.scrollY;
       st.lists = {};
-      var tabs = [["institutions", "Institutions · 13F"], ["flows", "ETF flows"], ["look", "ETF holdings · look-through"]];
+      var tabs = [["institutions", "Institutions · 13F"], ["flows", "ETF flows"], ["look", "ETF holdings · look-through"]].concat(EXTRA.tabs.map(function (x) { return [x.id, x.label]; }));
+      var extra = EXTRA.tabs.filter(function (x) { return x.id === st.tab; })[0];
       var h = '<div class="im-tabs" role="tablist">' + tabs.map(function (t) {
         return '<button type="button" role="tab" class="im-tab' + (!st.sheet && st.tab === t[0] ? " on" : "") + '" aria-selected="' + (!st.sheet && st.tab === t[0]) + '" data-im-tab="' + t[0] + '">' + esc(t[1]) + "</button>";
       }).join("") + "</div>";
-      h += '<div class="im-body">' + (st.sheet ? sheetHtml(st.sheet, st.docs, listHtml) : st.tab === "flows" ? flowsHtml(st.docs["data/etf-universe.json"], listHtml) : st.tab === "look" ? lookHtml(st.docs["data/etf-universe.json"], listHtml) : institutionsHtml(st.docs["data/institutions.json"], listHtml)) + "</div>";
+      h += '<div class="im-body">' + (st.sheet ? sheetHtml(st.sheet, st.docs, listHtml) : extra ? extra.html(st.docs, listHtml) : st.tab === "flows" ? flowsHtml(st.docs["data/etf-universe.json"], listHtml) : st.tab === "look" ? lookHtml(st.docs["data/etf-universe.json"], listHtml) : institutionsHtml(st.docs["data/institutions.json"], listHtml)) + "</div>";
       view.innerHTML = h;
-      ["i-all", "i-allm", "f-all", "l-all"].forEach(function (id) { if (st.loaded && st.loaded[id]) fillLazy(id); });
+      Object.keys(LAZY).forEach(function (id) { if (st.loaded && st.loaded[id]) fillLazy(id); });
       if (keepScroll) win.scrollTo(0, y);
     }
     var LAZY = { "i-all": ["data/institutions/stocks.json", allStocks], "i-allm": ["data/institutions/managers.json", allManagers], "f-all": ["data/etf-universe/funds.json", allFunds], "l-all": ["data/etf-universe/stocks.json", allLook] };
+    Object.keys(EXTRA.lazy).forEach(function (id) { LAZY[id] = EXTRA.lazy[id]; });
     function fillLazy(id) {
       var slot = doc.getElementById("im-slot-" + id), d = st.docs[LAZY[id][0]];
-      if (slot && d) slot.innerHTML = listHtml(LAZY[id][1](d));
+      if (slot && d) slot.innerHTML = [].concat(LAZY[id][1](d)).map(listHtml).join("");
+    }
+    function showTab(id) {
+      st.tab = id; st.sheet = null; url(); render();
+      var x = EXTRA.tabs.filter(function (t) { return t.id === id; })[0];
+      if (x && x.docs.some(function (p) { return st.docs[p] === undefined; })) Promise.all(x.docs.map(get)).then(function () { if (!st.sheet && st.tab === id) render(); });
     }
     function redraw(id) {
       var g = st.lists[id], el = view.querySelector('[data-im-grid="' + id + '"]');
@@ -568,7 +584,7 @@
       url();
       render();
       win.scrollTo(0, 0);
-      var need = kind === "m" ? ["data/institutions/m/" + id + ".json"] : ["data/institutions/t/" + id + ".json", "data/etf-universe/s/" + id + ".json", "data/etf-universe/f/" + id + ".json"];
+      var need = kind === "m" ? ["data/institutions/m/" + id + ".json"] : ["data/institutions/t/" + id + ".json", "data/etf-universe/s/" + id + ".json", "data/etf-universe/f/" + id + ".json"].concat(EXTRA.parts.map(function (p) { return p.path(id); }));
       Promise.all(need.map(get)).then(function () { if (st.sheet && st.sheet.id === id) render(); });
     }
     view.addEventListener("click", function (e) {
@@ -579,7 +595,7 @@
         if (win.top !== win && typeof win.top.jhOpenSymbol === "function") { e.preventDefault(); win.top.jhOpenSymbol(t.getAttribute("data-im-chart")); }
         return;
       }
-      if (t.hasAttribute("data-im-tab")) { st.tab = t.getAttribute("data-im-tab"); st.sheet = null; url(); render(); return; }
+      if (t.hasAttribute("data-im-tab")) { showTab(t.getAttribute("data-im-tab")); return; }
       if (t.hasAttribute("data-im-back")) { st.sheet = null; url(); render(); return; }
       if (t.hasAttribute("data-im-open")) { var p = t.getAttribute("data-im-open"); openSheet(p.slice(0, 1), p.slice(2)); return; }
       if (t.hasAttribute("data-im-load")) {
@@ -629,16 +645,18 @@
     }
     var qs = {};
     String(win.location.search || "").replace(/^\?/, "").split("&").forEach(function (kv) { var i = kv.indexOf("="); if (i > 0) qs[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); });
-    if (qs.tab === "flows" || qs.tab === "look") st.tab = qs.tab;
+    if (qs.tab === "flows" || qs.tab === "look" || EXTRA.tabs.some(function (x) { return x.id === qs.tab; })) st.tab = qs.tab;
     var asked = askedSymbol(qs);
     view.innerHTML = '<p class="im-none">Reading the desk’s documents…</p>';
     Promise.all([get("data/institutions.json"), get("data/etf-universe.json")]).then(function () {
-      if (asked) openSheet("t", asked); else if (/^\d{1,10}$/.test(qs.m || "")) openSheet("m", qs.m); else render();
+      if (asked) openSheet("t", asked); else if (/^\d{1,10}$/.test(qs.m || "")) openSheet("m", qs.m); else showTab(st.tab);
       win.JHInstitutionalMoneyState = st;
     });
   }
 
-  return { mount: mount, chartSymbol: chartSymbol, askedSymbol: askedSymbol, institutionsHtml: institutionsHtml, flowsHtml: flowsHtml, lookHtml: lookHtml, sheetHtml: sheetHtml, esc: esc, compact: compact, money: money, moneySigned: moneySigned, count: count, countSigned: countSigned, shares: shares, pct: pct, pctSigned: pctSigned, day: day, quarter: quarter,
+  return { addTab: function (x) { EXTRA.tabs.push(x); }, addLazy: function (id, path, fn) { EXTRA.lazy[id] = [path, fn]; }, addPart: function (x) { EXTRA.parts.push(x); },
+    key: key, pairsHtml: pairsHtml, lazyHtml: lazyHtml, isNum: isNum, sign: sign, group: group, hatch: hatch, INK: INK, MUTE: MUTE, DIM: DIM, LINE: LINE,
+    mount: mount, chartSymbol: chartSymbol, askedSymbol: askedSymbol, institutionsHtml: institutionsHtml, flowsHtml: flowsHtml, lookHtml: lookHtml, sheetHtml: sheetHtml, esc: esc, compact: compact, money: money, moneySigned: moneySigned, count: count, countSigned: countSigned, shares: shares, pct: pct, pctSigned: pctSigned, day: day, quarter: quarter,
     cell: cell, sorted: sorted, filtered: filtered, csv: csv, shown: shown, gridHtml: gridHtml, pairBars: pairBars, signedBars: signedBars, columns: columns, tile: tile,
     lead: lead, institutionsLists: institutionsLists, optionLists: optionLists, lifeLists: lifeLists, groupList: groupList, moveList: moveList, managerList: managerList, allStocks: allStocks, allManagers: allManagers,
     flowLists: flowLists, fundGroup: fundGroup, allFunds: allFunds, lookLists: lookLists, allLook: allLook, tickerLists: tickerLists, tickerTiles: tickerTiles, quartersPicture: quartersPicture,
