@@ -233,38 +233,23 @@ def positions(db, stands):
 def reference_prices(db):
     """px(period, cusip, p, n): the median of value / shares over the managers that hold the security outright."""
     db.executescript("DROP TABLE IF EXISTS px; CREATE TABLE px(period TEXT, cusip TEXT, p REAL, n INTEGER, PRIMARY KEY(period, cusip));")
-    cur = db.execute("SELECT period, cusip, val / sh FROM pos WHERE putcall = '' AND kind = 'SH' AND sh > 0 AND val > 0 ORDER BY period, cusip")
-    out, key, vals = [], None, []
-    for period, cusip, p in cur:
-        k = (period, cusip)
-        if k != key:
-            if vals:
-                out.append(key + (statistics.median(vals), len(vals)))
-            key, vals = k, []
-        vals.append(p)
-    if vals:
-        out.append(key + (statistics.median(vals), len(vals)))
-    db.executemany("INSERT INTO px VALUES (?,?,?,?)", out)
+    vals = {}
+    for period, cusip, p in db.execute("SELECT period, cusip, val / sh FROM pos WHERE putcall = '' AND kind = 'SH' AND sh > 0 AND val > 0"):
+        vals.setdefault((period, cusip), []).append(p)
+    db.executemany("INSERT INTO px VALUES (?,?,?,?)", [k + (statistics.median(v), len(v)) for k, v in vals.items()])
     db.commit()
-    return len(out)
+    return len(vals)
 
 
 def units(db):
     """{(period, cik): the manager's median of (its own value / shares) over the filers' median price}. Near 0.001
     the manager still files in thousands; one mistyped row does not move a median."""
     q = """SELECT p.period, p.cik, (p.val / p.sh) / x.p FROM pos p JOIN px x ON x.period = p.period AND x.cusip = p.cusip
-           WHERE p.putcall = '' AND p.kind = 'SH' AND p.sh > 0 AND p.val > 0 AND x.p > 0 ORDER BY p.period, p.cik"""
-    out, key, vals = {}, None, []
+           WHERE p.putcall = '' AND p.kind = 'SH' AND p.sh > 0 AND p.val > 0 AND x.p > 0"""
+    vals = {}
     for period, cik, ratio in db.execute(q):
-        k = (period, cik)
-        if k != key:
-            if vals:
-                out[key] = statistics.median(vals)
-            key, vals = k, []
-        vals.append(ratio)
-    if vals:
-        out[key] = statistics.median(vals)
-    return out
+        vals.setdefault((period, cik), []).append(ratio)
+    return {k: statistics.median(v) for k, v in vals.items()}
 
 
 def in_thousands(ratio):
@@ -305,6 +290,16 @@ def comparable_managers(db, P, P0):
     return ok, changed
 
 
+def labels(db):
+    """{cusip: (issuer name, class text)} as most filers write them (not the alphabetically last spelling)."""
+    best = {}
+    for cusip, issuer, cls, n in db.execute("SELECT cusip, issuer, cls, COUNT(*) FROM pos GROUP BY cusip, issuer, cls"):
+        b = best.get(cusip)
+        if b is None or n > b[2]:
+            best[cusip] = (issuer, cls, n)
+    return {c: (b[0], b[1]) for c, b in best.items()}
+
+
 def identities(db, P, P0, by_cusip, us=None):
     """({cusip: ident}, merged). A security named by its CUSIP is its ticker; any other is kept under its own CUSIP
     ('#' + CUSIP, never published). Two CUSIPs are one security - and both take the US ticker - when they carry the
@@ -313,9 +308,10 @@ def identities(db, P, P0, by_cusip, us=None):
       (b) one is gone this quarter and the other first appears in it (a redomicile, a spin-off's new CUSIP).
     `us` = the tickers that are US listings (default: every ticker given)."""
     info = {}
-    q = "SELECT cusip, period, MAX(issuer), MAX(cls), COUNT(*) FROM pos WHERE putcall = '' AND kind = 'SH' AND sh > 0 GROUP BY cusip, period"
-    for cusip, period, issuer, cls, n in db.execute(q):
-        s = info.setdefault(cusip, {"issuer": issuer, "cls": cls, "h": {}, "px": {}})
+    named = labels(db)
+    q = "SELECT cusip, period, COUNT(*) FROM pos WHERE putcall = '' AND kind = 'SH' AND sh > 0 GROUP BY cusip, period"
+    for cusip, period, n in db.execute(q):
+        s = info.setdefault(cusip, {"issuer": named[cusip][0], "cls": named[cusip][1], "h": {}, "px": {}})
         s["h"][period] = n
     for period, cusip, p, n in db.execute("SELECT period, cusip, p, n FROM px"):
         if cusip in info:

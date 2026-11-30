@@ -1,0 +1,150 @@
+"""Tests for justhodl-etf-bank's readers, on the issuers' real figures of 2026-11-27 (ops 7073 / 7074). Run: python run_tests.py"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "source"))
+import eb_parse as E  # noqa: E402
+
+
+def test_numbers_and_dates():
+    assert E.num("1,158,450,000.00") == 1158450000.0 and E.num("$716.71") == 716.71 and E.num({"d": "731.39", "r": 731.388835}) == 731.388835
+    assert E.num("--") is None and E.num("") is None and E.num("abc") is None
+    for text in (20261127, "2026-11-27", "11/27/2026", "11/27/2026 12:00:00 AM", "Nov 27, 2026", "Nov 27 2026", {"d": "Nov 27, 2026", "r": 20261127}):
+        assert E.iso(text) == "2026-11-27", text
+    assert E.iso("13/45/2026") is None and E.iso("soon") is None
+
+
+def test_the_issuer_is_told_from_the_name():
+    for name, issuer in (("iShares Core S&P 500 ETF", "iShares"), ("State Street SPDR S&P 500 ETF", "State Street"), ("Invesco QQQ Trust", "Invesco"),
+                         ("ProShares UltraPro QQQ", "ProShares"), ("Direxion Daily Semiconductor Bull 3X ETF", "Direxion"), ("FT Vest U.S. Equity Buffer ETF", "First Trust"),
+                         ("First Trust NASDAQ Cybersecurity ETF", "First Trust"), ("Global X Robotics & Artificial Intelligence ETF", "Global X"), ("Vanguard S&P 500 ETF", "Vanguard")):
+        assert E.issuer_of(name) == issuer, name
+    assert E.issuer_of("Some Unknown Fund") is None and E.issuer_of("") is None
+
+
+def test_ishares_catalogue_gives_shares_as_net_assets_over_nav():
+    doc = {str(i): {"localExchangeTicker": "X%d" % i, "fundName": "Fund %d" % i, "portfolioId": i, "navAmount": {"r": 10.0}, "navAmountAsOf": {"r": 20261127},
+                    "totalNetAssets": {"r": 1000.0}, "totalNetAssetsFundAsOf": {"r": 20261127}} for i in range(60)}
+    doc["239726"] = {"localExchangeTicker": "IVV", "fundName": "iShares Core S&P 500 ETF", "portfolioId": 239726, "productPageUrl": "/us/products/239726/ishares-core-s-p-500-etf",
+                     "navAmount": {"d": "731.39", "r": 731.388835}, "navAmountAsOf": {"d": "Nov 27, 2026", "r": 20261127}, "totalNetAssets": {"r": 847277395824.07},
+                     "totalNetAssetsFund": {"r": 847277395824.07}, "totalNetAssetsFundAsOf": {"r": 20261127}, "aladdinAssetClass": "Equity"}
+    doc["1"]["totalNetAssetsFundAsOf"] = {"r": 20261125}                 # net assets of another day than the NAV: no shares are made of them
+    cat = E.ishares_screener(json.dumps(doc))
+    r = cat["IVV"]["row"]
+    assert r[0] == "2026-11-27" and abs(r[2] - 1158450000) < 1 and cat["IVV"]["pid"] == "239726"      # the issuer's own shares outstanding that day
+    assert cat["X1"]["row"] is None and cat["X2"]["row"][2] == 100.0
+    try:
+        E.ishares_screener(json.dumps({"a": {}}))
+    except E.NotHandled:
+        return
+    raise AssertionError("a catalogue of one fund was read")
+
+
+def test_state_street_catalogue():
+    rows = [{"domicile": "US", "fundName": "F%d" % i, "fundTicker": "S%d" % i, "nav": ["$10.00", 10.0], "aum": ["$5.00 M", 5.0], "asOfDate": ["Nov 25 2026", "2026-11-25"]} for i in range(25)]
+    rows.append({"domicile": "US", "fundName": "State Street® SPDR® S&P 500® ETF Trust", "fundTicker": "SPY", "nav": ["$716.71", 716.71], "aum": ["$762,991.36 M", 762991.36],
+                 "asOfDate": ["Nov 25 2026", "2026-11-25"]})
+    rows.append({"domicile": "IE", "fundName": "UCITS", "fundTicker": "SPY5", "nav": ["$1", 1.0], "aum": ["$1 M", 1.0], "asOfDate": ["Nov 25 2026", "2026-11-25"]})
+    out = E.ssga_finder(json.dumps({"data": {"funds": {"etfs": {"datas": rows}}}}))
+    r = out["SPY"]["row"]
+    assert r[0] == "2026-11-25" and abs(r[2] - 762991.36e6 / 716.71) < 1 and abs(r[2] / 1064582116 - 1) < 1e-4       # the issuer's own count that day: 1,064,582,116
+    assert "SPY5" not in out and "®" not in out["SPY"]["name"]
+
+
+def test_invesco_documents_must_be_the_fund_asked_for():
+    text = json.dumps({"effectiveDate": "2026-11-27", "cusip": "QQQ", "currency": "USD", "nav": 650.449204, "marketValue": 456387683690.16, "sharesOutstanding": 701650000})
+    assert E.invesco_prices(text, "QQQ") == ["2026-11-27", 650.449204, 701650000.0, 456387683690.16]
+    try:
+        E.invesco_prices(text, "RSP")
+    except E.NotHandled:
+        pass
+    else:
+        raise AssertionError("another fund's document was read as RSP's")
+    h = E.invesco_holdings(json.dumps({"cusip": "QQQ", "effectiveDate": "2026-11-26", "effectiveBusinessDate": "2026-11-25", "holdings": [
+        {"ticker": "AAPL", "issuerName": "Apple Inc", "units": 114647031, "percentageOfTotalNetAssets": 9.18488, "securityTypeName": "Common Stock", "cusip": "037833100"}]}), "QQQ")
+    assert h["as_of"] == "2026-11-25" and h["rows"] == [{"t": "AAPL", "n": "Apple Inc", "w": 9.18488, "q": 114647031.0, "type": "Common Stock"}]
+    assert "cusip" not in json.dumps(h)
+
+
+def test_proshares_head_newest_first_and_a_cut_line_is_dropped():
+    head = ("Date,ProShares Name,Ticker,NAV,Prior NAV,NAV Change (%),NAV Change ($),Shares Outstanding (000),Assets Under Management\n"
+            "11/27/2026,ProShares UltraPro QQQ,TQQQ,48.7521,45.2549,7.72778,3.4972,609650,29721717765\n"
+            "11/25/2026,ProShares UltraPro QQQ,TQQQ,45.2549,46.1579,-1.95633,-0.903,612200,27705049780\n"
+            "11/24/2026,ProShares UltraPro QQQ,TQQQ,46.1579,49.1029,-5.99761,-2.945,600200,2770")
+    rows = E.proshares_nav(head, "TQQQ")
+    assert rows == [["2026-11-27", 48.7521, 609650000.0, 29721717765.0], ["2026-11-25", 45.2549, 612200000.0, 27705049780.0]]
+    assert E.proshares_nav(head, "SQQQ") == []
+    try:
+        E.proshares_nav("<html>404</html>", "TQQQ")
+    except E.NotHandled:
+        return
+    raise AssertionError("a page was read as a NAV file")
+
+
+def test_direxion_file():
+    text = ('Direxion Daily Semiconductor Bull 3X ETF\nSOXL\nShares Outstanding:412200060\n\n\n'
+            '"TradeDate","AccountTicker","StockTicker","SecurityDescription","Shares","Price","MarketValue","Cusip","HoldingsPercent"\n'
+            '"11/27/2026 12:00:00 AM","SOXL","AMD","ADVANCED MICRO DEVICES","1945772.0000","406.0300","790041805.1600","007903107","5.9796479898"\n')
+    d = E.direxion_csv(text, "SOXL")
+    assert d["shares"] == 412200060.0 and d["as_of"] == "2026-11-27"
+    assert d["rows"] == [{"t": "AMD", "n": "ADVANCED MICRO DEVICES", "q": 1945772.0, "px": 406.03, "mv": 790041805.16, "w": 5.9796479898}]
+    try:
+        E.direxion_csv(text, "SOXS")
+    except E.NotHandled:
+        return
+    raise AssertionError("another fund's file was read")
+
+
+WORKBOOK = """<?xml version="1.0"?><ss:Workbook xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+<ss:Worksheet ss:Name="Holdings"><ss:Table>
+<ss:Row><ss:Cell><ss:Data ss:Type="String">11/27/2026</ss:Data></ss:Cell></ss:Row>
+<ss:Row><ss:Cell><ss:Data ss:Type="String">iShares Core S&amp;P 500 ETF</ss:Data></ss:Cell></ss:Row>
+<ss:Row><ss:Cell><ss:Data ss:Type="String">Fund Holdings as of</ss:Data></ss:Cell><ss:Cell><ss:Data ss:Type="String">Nov 27, 2026</ss:Data></ss:Cell></ss:Row>
+<ss:Row><ss:Cell><ss:Data ss:Type="String">Shares Outstanding</ss:Data></ss:Cell><ss:Cell><ss:Data ss:Type="String">1,158,450,000.00</ss:Data></ss:Cell></ss:Row>
+<ss:Row></ss:Row>
+<ss:Row><ss:Cell><ss:Data>Ticker</ss:Data></ss:Cell><ss:Cell><ss:Data>Name</ss:Data></ss:Cell><ss:Cell><ss:Data>Type</ss:Data></ss:Cell><ss:Cell><ss:Data>Sector</ss:Data></ss:Cell><ss:Cell><ss:Data>Asset Class</ss:Data></ss:Cell><ss:Cell><ss:Data>Market Value</ss:Data></ss:Cell><ss:Cell><ss:Data>Notional Value</ss:Data></ss:Cell><ss:Cell><ss:Data>Quantity</ss:Data></ss:Cell><ss:Cell><ss:Data>Price</ss:Data></ss:Cell><ss:Cell><ss:Data>Location</ss:Data></ss:Cell><ss:Cell><ss:Data>Exchange</ss:Data></ss:Cell><ss:Cell><ss:Data>Currency</ss:Data></ss:Cell><ss:Cell><ss:Data>FX Rate</ss:Data></ss:Cell><ss:Cell><ss:Data>Accrual Date</ss:Data></ss:Cell><ss:Cell><ss:Data>Notional Weight</ss:Data></ss:Cell><ss:Cell><ss:Data>Market Weight</ss:Data></ss:Cell><ss:Cell><ss:Data>CUSIP</ss:Data></ss:Cell></ss:Row>
+<ss:Row><ss:Cell><ss:Data>AAPL</ss:Data></ss:Cell><ss:Cell><ss:Data>APPLE</ss:Data></ss:Cell><ss:Cell><ss:Data>EQUITY</ss:Data></ss:Cell><ss:Cell><ss:Data>Information Technology</ss:Data></ss:Cell><ss:Cell><ss:Data>Equity</ss:Data></ss:Cell><ss:Cell><ss:Data>70439442096.66</ss:Data></ss:Cell><ss:Cell><ss:Data>70439442096.66</ss:Data></ss:Cell><ss:Cell><ss:Data>196461879</ss:Data></ss:Cell><ss:Cell><ss:Data>358.54</ss:Data></ss:Cell><ss:Cell><ss:Data>United States</ss:Data></ss:Cell><ss:Cell><ss:Data>NASDAQ</ss:Data></ss:Cell><ss:Cell><ss:Data>USD</ss:Data></ss:Cell><ss:Cell><ss:Data>1</ss:Data></ss:Cell><ss:Cell><ss:Data>--</ss:Data></ss:Cell><ss:Cell><ss:Data>8.3</ss:Data></ss:Cell><ss:Cell><ss:Data>8.31</ss:Data></ss:Cell><ss:Cell><ss:Data>037833100</ss:Data></ss:Cell></ss:Row>
+</ss:Table></ss:Worksheet>
+<ss:Worksheet ss:Name="Historical"><ss:Table>
+<ss:Row><ss:Cell><ss:Data>As Of</ss:Data></ss:Cell><ss:Cell><ss:Data>NAV per Share</ss:Data></ss:Cell><ss:Cell><ss:Data>Ex-Dividends</ss:Data></ss:Cell><ss:Cell><ss:Data>Shares Outstanding</ss:Data></ss:Cell></ss:Row>
+<ss:Row><ss:Cell><ss:Data>Nov 27, 2026</ss:Data></ss:Cell><ss:Cell><ss:Data>731.388835</ss:Data></ss:Cell><ss:Cell><ss:Data>--</ss:Data></ss:Cell><ss:Cell><ss:Data>1158450000</ss:Data></ss:Cell></ss:Row>
+<ss:Row><ss:Cell><ss:Data>Nov 25, 2026</ss:Data></ss:Cell><ss:Cell><ss:Data>719.874874</ss:Data></ss:Cell><ss:Cell><ss:Data>--</ss:Data></ss:Cell><ss:Cell><ss:Data>1157650000</ss:Data></ss:Cell></ss:Row>
+</ss:Table></ss:Worksheet></ss:Workbook>"""
+
+
+def test_ishares_workbook_holdings_and_history_without_identifiers():
+    wb = E.ishares_workbook(WORKBOOK.encode())
+    assert wb["as_of"] == "2026-11-27" and wb["shares"] == 1158450000.0
+    assert wb["rows"] == [{"t": "AAPL", "n": "APPLE", "sector": "Information Technology", "cls": "Equity", "mv": 70439442096.66, "w": 8.31, "q": 196461879.0, "px": 358.54,
+                           "loc": "United States", "ccy": "USD"}]
+    assert wb["history"] == [["2026-11-27", 731.388835, 1158450000.0, round(731.388835 * 1158450000.0, 2)], ["2026-11-25", 719.874874, 1157650000.0, round(719.874874 * 1157650000.0, 2)]]
+    assert "037833100" not in json.dumps(wb)                             # the CUSIP column is never read
+    try:
+        E.ishares_workbook(b"<!DOCTYPE html><html>blocked</html>")
+    except E.NotHandled:
+        return
+    raise AssertionError("a page was read as a workbook")
+
+
+def test_the_ledger_keeps_exact_days_and_counts_restatements():
+    led = {}
+    assert E.merge(led, "IVV", [["2026-11-27", 731.39, 1158450001.2, 8.47e11]], name="iShares Core S&P 500 ETF") == (1, 0)       # derived from the catalogue
+    assert E.merge(led, "IVV", [["2026-11-27", 731.388835, 1158450000.0, 8.47e11], ["2026-11-25", 719.874874, 1157650000.0, 8.33e11]], exact=True) == (1, 0)
+    assert led["IVV"]["rows"][0][2] == 1158450000.0 and led["IVV"]["exact"] == ["2026-11-25", "2026-11-27"]
+    assert E.merge(led, "IVV", [["2026-11-27", 731.39, 1158450001.2, 8.47e11]]) == (0, 0) and led["IVV"]["rows"][0][2] == 1158450000.0     # a derived reading never replaces an exact one
+    assert E.merge(led, "IVV", [["2026-11-25", 719.874874, 1157700000.0, 8.33e11]], exact=True) == (0, 1)                                 # the issuer restated a day
+    assert [r[0] for r in led["IVV"]["rows"]] == ["2026-11-27", "2026-11-25"]
+    fm = {}
+    assert E.changed_only(fm, "VOO", ["2026-11-27", 670.0, 1.5e9, 1.0e12]) == 1
+    assert E.changed_only(fm, "VOO", ["2026-11-28", 671.0, 1.5e9, 1.0e12]) == 0          # the same shares the next day: FMP has not refreshed
+    assert E.changed_only(fm, "VOO", ["2026-11-29", 672.0, 1.51e9, 1.0e12]) == 1 and len(fm["VOO"]["rows"]) == 2
+    assert E.clean_rows([{"t": "A", "cusip": "x", "ISIN": "y", "q": 1}]) == [{"t": "A", "q": 1}]
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for t in tests:
+        t()
+    print("%d tests passed" % len(tests))

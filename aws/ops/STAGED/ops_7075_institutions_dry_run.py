@@ -209,8 +209,10 @@ def main():
         for c, k in hits.items():
             raw = kept[k][0]
             raw = gzip.decompress(raw) if k.endswith(".gz") else raw
-            if re.search(rb'(?<![0-9A-Za-z])' + c.encode() + rb'(?![0-9A-Za-z])', raw):
+            m = re.search(rb'(?<![0-9A-Za-z])' + c.encode() + rb'(?![0-9A-Za-z])', raw)
+            if m:
                 real[c] = k
+                say("   found in %s: ...%s[the identifier]%s..." % (k, raw[max(0, m.start() - 110):m.start()].decode("utf-8", "replace"), raw[m.end():m.end() + 60].decode("utf-8", "replace")))
         check(len(cusips) > 20000 and not real, "%d documents (%.0f MB) searched for %d CUSIPs of the SEC's file: %d found as a whole word%s" % (
             scanned, size / 1e6, len(cusips), len(real), (" - e.g. in " + ", ".join(sorted(set(real.values()))[:4])) if real else ""))
 

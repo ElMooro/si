@@ -239,9 +239,7 @@ def build(windows, log, generated, stored):
                WHERE p.period = ? AND p.putcall = '' AND p.kind = 'SH' AND p.sh > 0 GROUP BY m.ident"""
         for i, p in db.execute(q, (period,)):
             price[i] = p
-    label = {}
-    for cusip, issuer, cls in db.execute("SELECT cusip, MAX(issuer), MAX(cls) FROM pos GROUP BY cusip"):
-        label["#" + cusip] = (B.no_ids(issuer), B.no_ids(cls))
+    label = {"#" + cusip: (B.no_ids(issuer), B.no_ids(cls)) for cusip, (issuer, cls) in B.labels(db).items()}
     reported = dict(db.execute("SELECT period, SUM(val) FROM pos WHERE putcall = '' GROUP BY period"))
 
     periods_doc = {}

@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 1536,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "What fund issuers publish about their own funds, kept day by day: NAV, shares outstanding and net assets (iShares, State Street, Invesco, ProShares, Direxion; FMP's shares for every US fund as the tier below) and the issuers' holdings. The ledgers ETF flows are computed from when ETF Global's feed is gone. Once a day.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-etf-bank-daily",
+    "cron": "cron(40 11 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "ETF issuers' own figures, daily 11:40 UTC (06:40 New York: the issuers have posted the session before)"
+  }
+}

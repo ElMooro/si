@@ -15225,6 +15225,21 @@
      "path": null
     }
    ]
+  },
+  {
+   "expr": "cron(40 11 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-etf-bank-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-etf-bank",
+     "input": "{}",
+     "path": null
+    }
+   ]
   }
  ]
 }
