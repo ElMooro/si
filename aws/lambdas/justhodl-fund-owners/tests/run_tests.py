@@ -162,7 +162,11 @@ def test_a_split_is_read_from_the_holders():
         assert B.split_of(spun) is None and B.split_of(spun, changed=True) == 0.5              # ... and a new identifier: a reverse split
         assert B.split_of(three(100, 100, 20), changed=True) is None, "a changed identifier alone is no split"
         assert 1.19 < B.price_band(1.5) < 1.21 and B.price_band(10) == 2.2 and B.price_band(0.5) == B.price_band(2)
-        assert B.common_ratio(three(50, 100, 7) + three(100, 100, 3)) == (0.5, 7, 10) and B.common_ratio([]) is None
+        assert B.common_ratio(three(50, 100, 7) + three(100, 100, 3)) == ([(0.5, 7), (1.0, 3)], 10) and B.common_ratio([]) is None
+        # a split late in the window stands between few funds' reports: thirty holders with the price to match are enough among a thousand
+        late = three(300, 100, 33, va=10500.0, vb=10000.0) + three(100, 100, 900)
+        assert B.split_of(late) == 3.0 and B.split_of(three(300, 100, 12, va=10500.0, vb=10000.0) + three(100, 100, 900)) is None
+        assert B.split_of(three(50, 100, 33, va=6100.0, vb=10000.0) + three(100, 100, 900), changed=True) is None, "without the price, fifteen in a hundred"
         row2, _t, _b, _s = B.security("SPLT", rows, funds, changed=True)
         assert row2["split"] == 4.0 and "_common" not in row2, "a stock that did not move by billions carries no log line"
         db.close()

@@ -195,8 +195,8 @@ def build(paths, ref, pair, generated, log, known=None):
             row, top, buyers, sellers = B.security(t, rows, funds, m.get("shares_out"), changed=t in renamed)
             common = row.pop("_common", None)
             if common:
-                large.append((abs(row["net"]), "%s net $%.1fbn, split %s, %s; most continuing holders' shares now / before: %s (%d of %d)" % (
-                    t, row["net"] / 1e9, row["split"], "identifier changed" if t in renamed else "same identifier", common[0], common[1], common[2])))
+                large.append((abs(row["net"]), "%s net $%.1fbn, split %s, %s, funds hold %s%% of its shares; continuing holders' shares now / before, the commonest: %s of %d" % (
+                    t, row["net"] / 1e9, row["split"], "identifier changed" if t in renamed else "same identifier", row["out"], common[0], common[1])))
             if not row["funds"] and not row["funds_b"]:
                 return
             row.update(n=m.get("name"), sec=m.get("sector"), ind=m.get("industry"), etf=bool(m.get("etf")))

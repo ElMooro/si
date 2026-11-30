@@ -39,6 +39,7 @@ MIN_FUNDS = 5                  # a stock is ranked once this many funds hold it
 FLAT = 0.0005
 SPLIT_MIN_HOLDERS = 8          # continuing holders that must show the same ratio for a split to be read from the filings
 SPLIT_AGREE = 0.15             # ... and their share of all continuing holders
+SPLIT_ENOUGH = 30               # ... or this many of them, when the price a share is worth moved by the split's ratio too
 SPLIT_BAND = 0.02              # an index fund's shares move with a split to the share
 SPLIT_FAMILIES = 3             # ... from this many fund families (one family's funds of funds cut alike is a trade, not a split)
 _UP = (1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50, 100)
@@ -171,12 +172,15 @@ def split_of(pairs, changed=False):
     best = None
     for ratio in PLAIN:
         hit = [(fam, pr) for x, fam, pr in xs if abs(x / ratio - 1.0) <= SPLIT_BAND]
-        if len(hit) < max(SPLIT_MIN_HOLDERS, SPLIT_AGREE * len(xs)) or len({fam for fam, _pr in hit}) < SPLIT_FAMILIES:
+        if len(hit) < SPLIT_MIN_HOLDERS or len({fam for fam, _pr in hit}) < SPLIT_FAMILIES:
             continue
         prices = sorted(pr for _fam, pr in hit if pr)
         band = price_band(ratio)
         by_price = bool(prices) and ratio / band <= prices[len(prices) // 2] <= ratio * band
-        if not by_price and not changed:
+        # by its price, thirty holders are enough however many hold the stock (a split late in the window stands between
+        # few funds' reports); by a changed identifier alone, fifteen in a hundred must agree
+        need = min(SPLIT_AGREE * len(xs), SPLIT_ENOUGH) if by_price else SPLIT_AGREE * len(xs)
+        if len(hit) < need or not (by_price or changed):
             continue
         if best is None or len(hit) > best[1]:
             best = (ratio, len(hit))
@@ -184,13 +188,10 @@ def split_of(pairs, changed=False):
 
 
 def common_ratio(pairs):
-    """(ratio to two places, holders showing it, continuing holders) - the ratio of shares now to shares before that most
-    continuing holders share. A log line for a stock that moved by billions and no split explains."""
-    xs = Counter(round(a / b, 2) for a, b, *_rest in pairs if a > 0 and b > 0)
-    if not xs:
-        return None
-    ratio, n = xs.most_common(1)[0]
-    return ratio, n, sum(xs.values())
+    """[(ratio to one place, holders showing it), ...] the four ratios of shares now to shares before that most continuing
+    holders share, and how many continue. A log line for a stock that moved by billions and no split explains."""
+    xs = Counter(round(a / b, 1) for a, b, *_rest in pairs if a > 0 and b > 0)
+    return (xs.most_common(4), sum(xs.values())) if xs else None
 
 
 def restated(a, b, ratio):
