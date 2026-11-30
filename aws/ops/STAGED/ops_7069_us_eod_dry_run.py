@@ -114,8 +114,15 @@ def main():
         wrote = sorted(kept.mem)
         say("kept in memory, as the engine would have written: %s" % [k.replace("data/warm/us-eod/", "") for k in wrote])
         check(not [k for k in wrote if k.startswith("data/warm/polygon-full/")] and out["stands_in_for"] == [], "nothing would be written in Massive's folder while its files are there")
-        check(all(L.OWN % (d[:4], d) in kept.mem and L.KEEP % (d[:4], d) in kept.mem for d in DATES if d != HOLIDAY) and L.MANIFEST in kept.mem and L.STATE in kept.mem,
-              "each session's own document and FMP's file as it came would be kept, with the manifest and the state")
+        def in_bucket(k):
+            try:
+                raw.head_object(Bucket=LIVE, Key=k)
+                return True
+            except Exception:                   # noqa: BLE001
+                return False
+
+        check(all(L.OWN % (d[:4], d) in kept.mem and (L.KEEP % (d[:4], d) in kept.mem or in_bucket(L.KEEP % (d[:4], d))) for d in DATES if d != HOLIDAY) and L.MANIFEST in kept.mem and L.STATE in kept.mem,
+              "each session's own document would be kept, and FMP's file as it came is kept (in this run, or already in the bucket since the engine went live), with the manifest and the state")
         man = json.loads(gzip.decompress(kept.mem[L.MANIFEST]))
         say("the manifest: newest session %s, stands in for %s, no session %s, %d sessions listed, %.1f KB" % (man.get("newest_session"), man.get("stands_in_for"), man.get("no_session"), len(man.get("sessions") or {}), len(json.dumps(man)) / 1e3))
         size = {d: round(len(kept.mem[L.OWN % (d[:4], d)]) / 1e6, 2) for d in DATES if L.OWN % (d[:4], d) in kept.mem}
