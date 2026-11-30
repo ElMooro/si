@@ -29,7 +29,7 @@ import sqlite3
 import statistics
 
 SCHEMA = "institutions.v1"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 MIN_FILERS = 4000            # holdings reports a quarter needs before it is read as a quarter
 FLAT = 0.0005                # a share count within 0.05% of the quarter before is "unchanged"
 SPLIT_MIN_HOLDERS = 8        # continuing holders needed to read a split from the filings
@@ -88,6 +88,14 @@ def namekey(name):
 def common_like(cls):
     """A class text that reads as ordinary shares (or fund shares), not a preferred, note, warrant, right or unit."""
     return not NOT_COMMON.search(str(cls or ""))
+
+
+def live_windows(windows):
+    """The windows to read, oldest first: the SEC's data sets, and a harvest of filings as filed only while it reaches
+    past them. A harvest starts the day after the data sets ended when it was begun ('9999-<first day>'); once the SEC
+    publishes the next data set, that data set holds the harvest's filings and the harvest is no longer a window."""
+    sec_end = max((w["end"] for w in windows if not w["end"].startswith("9999")), default="")
+    return sorted((w for w in windows if not w["end"].startswith("9999") or w["end"][5:] > sec_end), key=lambda w: w["end"])
 
 
 def no_ids(text):

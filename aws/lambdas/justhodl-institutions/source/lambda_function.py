@@ -151,7 +151,7 @@ def list_windows():
                 out.append({"name": name, "key": o["Key"], "bytes": o["Size"], "end": end, "mark": o["ETag"].strip('"')})
     except Exception:                         # noqa: BLE001 - no harvest yet
         pass
-    return sorted(out, key=lambda w: w["end"])
+    return B.live_windows(out)
 
 
 def fetch(window):

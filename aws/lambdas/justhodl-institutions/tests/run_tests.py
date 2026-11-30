@@ -289,6 +289,17 @@ def test_the_quarter_a_window_reports():
     assert L.safe_ticker("brk-b") == "BRK-B" and L.safe_ticker("a/b c") == "A_B_C"
 
 
+def test_a_harvest_is_a_window_only_while_it_reaches_past_the_secs_data_sets():
+    w = lambda name, end: {"name": name, "end": end}                    # noqa: E731
+    sec = [w("01mar2026-31may2026_form13f.zip", "2026-05-31"), w("01jun2026-31aug2026_form13f.zip", "2026-08-31")]
+    got = B.live_windows([w("harvest-2026-09-01.zip", "9999-2026-09-01")] + sec)
+    assert [x["name"] for x in got] == ["01mar2026-31may2026_form13f.zip", "01jun2026-31aug2026_form13f.zip", "harvest-2026-09-01.zip"], "the harvest is the newest window"
+    later = sec + [w("01sep2026-30nov2026_form13f.zip", "2026-11-30")]
+    got = B.live_windows(later + [w("harvest-2026-09-01.zip", "9999-2026-09-01"), w("harvest-2026-12-01.zip", "9999-2026-12-01")])
+    assert [x["name"] for x in got][-2:] == ["01sep2026-30nov2026_form13f.zip", "harvest-2026-12-01.zip"] and len(got) == 4, "the data set that holds its filings takes the old harvest's place"
+    assert B.live_windows(sec) == sec and B.live_windows([]) == []
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
