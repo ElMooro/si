@@ -198,6 +198,12 @@ def main():
         newest = (fo.get("period") or {}).get("newest")
         check((tot.get("funds") or 0) >= 9000 and (not nport or newest == nport[-1]),
               "the fund document is built from the newest archive on file (%s; the bank's newest %s): %s funds, %s stocks" % (newest, nport[-1:] or None, tot.get("funds"), tot.get("stocks")))
+        say("version %s; largest inflows against assets: %s" % (fo.get("version"), [(str(x.get("name"))[:34], x.get("flow_pct")) for x in (fo.get("funds_in_pct") or [])[:5]]))
+        if fo.get("version") == "1.0.0":
+            say("version 1.0.0 is what first light published: a fund that began the quarter with almost nothing reads thousands of percent on that one board; 1.0.1 rebuilds it at the engine's own 23:52 UTC run")
+        else:
+            check(all((x.get("flow_pct") or 0) <= 100.0 for x in fo.get("funds_in_pct") or []) and all((x.get("flow_pct") or 0) >= -100.0 for x in fo.get("funds_out_pct") or []),
+                  "no fund took in or lost more than its whole size: a flow is held against assets before or after it, whichever is larger")
         ap = get("data/fund-owners/t/AAPL.json") or {}
         check(len(ap.get("holders") or []) >= 50, "Apple's own page: %s funds hold it" % ((ap.get("summary") or {}).get("funds")))
 

@@ -116,9 +116,31 @@ $0.67tn (4.1%). Five days of flows by what the lines are: US stocks +$47.6bn, Tr
 | `justhodl-fund-owners` | 18:11:15 | 151 s | 7104 |
 | `justhodl-etf-universe` 1.1.0 | 18:35:56 | 171 s | 7107 |
 
+No engine was run by hand a second time. `justhodl-fund-owners` 1.0.1 (a flow held against assets before or after
+it, whichever is larger: a fund that began the quarter with almost nothing read "+144,886% of its assets" on one
+board) was deployed at 18:50 UTC and rebuilds at the engine's own 23:52 UTC run: its version is part of the build's
+fingerprint. The issuers bank's ticker fix (GLD, GLDM) applies from its own run at 11:26 UTC on 2026-12-01.
+
 `justhodl-institutions` was not run by hand: ops 7094 rejoined the older quarters in the warehouse from the runner,
 and the engine's own run at 23:22 UTC rebuilds every ticker's file. The first fills of the dark-pool weeks (ops 7101)
 and of the stakes bank (ops 7097) were written from the runner, not by a function.
+
+## Checked on the live site (ops 7109, a real browser; 7081; 7108; 7082)
+
+- First run of ops 7109 (18:16 UTC): 3 of 31 checks failed - every fund, every listed stock and the whole feed came up
+  as cards of eight rows to open again. The pictures were looked at and showed more: half-width cards of two names and
+  no number; the fund-flow picture labelled "sold" and "bought" where it draws redeemed and sold to investors; a value
+  change coloured as money in or out; "Reports for Apr 2026" from one fund's report.
+- Fixed and run again (18:40 UTC): 0 failed, 13 pictures looked at. Six tabs, the first three where they were; totals
+  equal the documents ($3.68T sold to investors, $3.37T redeemed, new money +$304B; dark pools $1.04T in the newest
+  whole week; 130 new activist stakes, insiders bought $751M and sold $7.20B); a board opened to all 100 and sorted
+  both ways; every fund (13,900), every listed stock (14,754) and the whole feed (5,527 filings, 3,647 trades) fetched
+  by a click; NVDA's sheet kept what it had and gained its registered funds and its dark-pool weeks; ten asset classes
+  on the look-through tab; 390 px wide nothing runs off the screen.
+- ops 7081 (18:41 UTC): the first three tabs as before, 0 failed. ops 7108 (18:43 UTC): the five engines hold the
+  repo's code, each ran once by hand, schedules on, no retry, no error. ops 7082 (18:44 UTC): the first build's
+  engines, the universe's four runs by hand listed.
+- Suites: node 5,458 pass; deployment 1,370 pass; engine manifest 938 engines.
 
 ## Ops
 
