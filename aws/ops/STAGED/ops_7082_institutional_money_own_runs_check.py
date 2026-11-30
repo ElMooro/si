@@ -41,7 +41,8 @@ ENGINES = [
     {"fn": "justhodl-etf-universe", "sched": "justhodl-etf-universe-daily", "cron": "cron(12 12 * * ? *)", "at": (12, 12), "hand": datetime(2026, 11, 30, 5, 25, 0, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 12, 12, tzinfo=UTC), "modules": ("lambda_function.py", "eu_build.py"), "max_s": 600, "max_mb": 2700,
      # ops 7089: one corrected run (mutual fund share classes left out), disclosed to Khalid
-     "also_by_hand": [datetime(2026, 11, 30, 13, 26, 8, tzinfo=UTC)]},
+     # ops 7090: one more (tickers that no longer trade left out, gold once), disclosed with it
+     "also_by_hand": [datetime(2026, 11, 30, 13, 26, 8, tzinfo=UTC), datetime(2026, 11, 30, 13, 59, 25, tzinfo=UTC)]},
     {"fn": "justhodl-institutions", "sched": "justhodl-institutions-daily", "cron": "cron(22 23 * * ? *)", "at": (23, 22), "hand": datetime(2026, 11, 30, 4, 28, 30, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 23, 22, tzinfo=UTC), "modules": ("lambda_function.py", "inst_build.py"), "max_s": 700, "max_mb": 5200},
 ]
@@ -216,7 +217,7 @@ def main():
             say("sources %s" % json.dumps({k: v for k, v in srcs.items() if k != "inputs"}))
             say("ledgers it read were written: %s" % (srcs.get("inputs") or {}).get("ledgers_updated_at"))
             check(age_h(U["generated_at"]) < 26 or not own_all.get("justhodl-etf-universe"), "the universe's headline is less than a day old")
-            check(tot["funds"] >= 6000 and tot["current"] >= 0.9 * tot["funds"] and (srcs["funds"].get("issuer") or 0) >= 300, "%d funds, %d current; %s from their issuers' own figures, %s from ETF Global, %s estimated" % (
+            check(tot["funds"] >= 5000 and tot["current"] >= 0.9 * tot["funds"] and (srcs["funds"].get("issuer") or 0) >= 300 and 1.2e13 < tot["aum"] < 2e13, "%d funds, %d current; %s from their issuers' own figures, %s from ETF Global, %s estimated" % (
                 tot["funds"], tot["current"], srcs["funds"].get("issuer"), srcs["funds"].get("etfg"), srcs["funds"].get("fmp")))
             for k in ("aum", "w1", "w5", "w20"):
                 s = sum(g[k] or 0 for g in U["by"]["asset_class"])
@@ -228,6 +229,12 @@ def main():
             say("the largest funds: %s" % [(f["t"], str(f.get("name"))[:34], f.get("issuer"), round((f.get("aum") or 0) / 1e9), f.get("src"), f.get("as_of")) for f in frows[:40]], 3800)
             classes = [f["t"] for f in frows if len(str(f["t"])) == 5 and str(f["t"]).isalpha() and str(f["t"]).endswith("X") and f.get("src") != "etfg"]
             check(not classes and srcs.get("mutual_fund_share_classes_left_out") is not None, "no mutual fund's share class is among the funds (%d found); left out %s" % (len(classes), srcs.get("mutual_fund_share_classes_left_out")))
+            est = [f for f in frows if f.get("src") == "fmp"]
+            big40 = frows[:40]
+            odd = [f["t"] for f in frows if not re.fullmatch(r"[A-Z0-9]{1,6}([.\-][A-Z0-9]{1,3})?", str(f["t"]))]
+            check(srcs.get("not_trading_left_out") is not None and sum(f.get("aum") or 0 for f in est) < 0.02 * tot["aum"] and not [f for f in big40 if f.get("src") == "fmp"] and not odd,
+                  "estimated from FMP's file: %d funds, $%.1fbn (under 2%% of the whole); %s tickers that no longer trade left out; none of the forty largest is an estimate; %d tickers are not a ticker" % (
+                      len(est), sum(f.get("aum") or 0 for f in est) / 1e9, srcs.get("not_trading_left_out"), len(odd)))
             for t in ("SPY", "IVV", "QQQ", "TQQQ", "SOXL"):
                 f = get("data/etf-universe/f/%s.json" % t)
                 say("%s: source %s, as of %s, %d days, 1d %s 5d %s 20d %s 60d %s ($m), holdings %s from %s" % (t, f.get("src"), f.get("as_of"), len(f["series"]), *[None if f.get(k) is None else round(f[k] / 1e6) for k in ("w1", "w5", "w20", "w60")],

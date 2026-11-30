@@ -132,7 +132,8 @@ def main():
             for k in ("w1", "w5", "w20"):
                 g = sum(f.get(k) or 0 for f in gone if f["current"])
                 check(abs(tot[k] - (b_tot[k] - g)) <= max(3e8, 0.02 * abs(b_tot[k])), "%s: %.0f $m before, %.0f $m now; what left carried %.0f $m" % (k, b_tot[k] / 1e6, tot[k] / 1e6, g / 1e6))
-        check(tot["funds"] >= 6000 and tot["current"] >= 0.9 * tot["funds"] and 1.2e13 < tot["aum"] < 3e13, "as of %s: %d funds, %d with a current reading, $%.2ftn of assets" % (head["as_of"], tot["funds"], tot["current"], tot["aum"] / 1e12))
+        # ETF Global alone lists some 5,450 funds; the 6,000 this bound once asked for counted the tickers that no longer trade
+        check(tot["funds"] >= 5000 and tot["current"] >= 0.9 * tot["funds"] and 1.2e13 < tot["aum"] < 2e13, "as of %s: %d funds, %d with a current reading, $%.2ftn of assets" % (head["as_of"], tot["funds"], tot["current"], tot["aum"] / 1e12))
         for k in ("aum", "w1", "w5", "w20"):
             s = sum(g[k] or 0 for g in head["by"]["asset_class"])
             check(abs(s - tot[k]) <= max(100.0, 1e-9 * abs(tot[k])) + len(head["by"]["asset_class"]), "%s by asset class sums to the whole: %.0f against %.0f" % (k, s, tot[k]))
