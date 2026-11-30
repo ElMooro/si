@@ -594,7 +594,7 @@ def main():
             page.wait_for_timeout(1500)
             bar = page.evaluate("() => { const all = [...document.querySelectorAll('button.wsdesk')]; const b = document.getElementById('btn-usd'); return { ids: all.map(x => x.id), label: b.querySelector('.l').textContent }; }")
             ids = bar["ids"]
-            check(ids.count("btn-usd") == 1 and len(ids) == len(set(ids)) == 48, "the chart's bar is as it was: %d desk buttons, one Dollar button (\"%s\")" % (len(ids), bar["label"]))
+            check(ids.count("btn-usd") == 1 and len(ids) == len(set(ids)) == 58, "the chart's bar is as it was: %d desk buttons, one Dollar button (\"%s\")" % (len(ids), bar["label"]))
             page.mouse.move(700, 3)                 # the toolbar hides until the pointer reaches the top edge
             try:
                 page.wait_for_selector("#jh-ah-top.show", timeout=6000)

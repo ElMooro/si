@@ -5438,6 +5438,16 @@ else if(o.id==="rvol"){
       "<button class='wsico wsdesk' id=btn-rmap title='Risk Map · what is booming and what is getting destroyed, across every asset class'><span class=g>🗺</span><span class=l>Risk Map</span></button>"+
       "<button class='wsico wsdesk' id=btn-cot title='COT · Commitments of Traders: who is positioned how in every futures market, against their own history'><span class=g>COT</span><span class=l>COT</span></button>"+
       "<button class='wsico wsdesk' id=btn-gm title='Global markets · every stock market with its bonds, sovereign CDS and CISS on a world map; what is booming, what is dumping and why'><span class=g>🌍</span><span class=l>Global markets</span></button>"+
+      "<button class='wsico wsdesk' id=btn-gcyc title='Global business cycle · where each economy stands in its cycle, on a world map'><span class=g>Cyc</span><span class=l>Global cycle</span></button>"+
+      "<button class='wsico wsdesk' id=btn-grec title='Global recession · the recession research desk, country by country on a world map'><span class=g>Rec</span><span class=l>Global recession</span></button>"+
+      "<button class='wsico wsdesk' id=btn-tic title='Capital inflows · foreign buying and selling of US securities by country, from the Treasury (TIC), on a world map'><span class=g>TIC</span><span class=l>Capital inflows</span></button>"+
+      "<button class='wsico wsdesk' id=btn-port title='Port cargo · cargo by country and every port as a dot, on a world map'><span class=g>⚓</span><span class=l>Port cargo</span></button>"+
+      "<button class='wsico wsdesk' id=btn-ptrd title='Physical trade · the chokepoints (Suez, Panama, Hormuz) and vessel calls, on a world map'><span class=g>🚢</span><span class=l>Physical trade</span></button>"+
+      "<button class='wsico wsdesk' id=btn-data title='Data · any World Bank or IMF indicator on a world map, over the catalog of every provider'><span class=g>WB</span><span class=l>Data</span></button>"+
+      "<button class='wsico wsdesk' id=btn-geo title='Geopolitical risk · the news research desk: headlines naming each country, on a world map'><span class=g>Geo</span><span class=l>Geo risk</span></button>"+
+      "<button class='wsico wsdesk' id=btn-bis title='BIS cross-border · international banks’ claims on each country, on a world map'><span class=g>BIS</span><span class=l>Cross-border</span></button>"+
+      "<button class='wsico wsdesk' id=btn-euro title='Eurodollar · offshore dollar funding research, with banks’ cross-border claims on a world map'><span class=g>€$</span><span class=l>Eurodollar</span></button>"+
+      "<button class='wsico wsdesk' id=btn-gmac title='Global macro · each country’s composite, regime, unemployment, PMI and industrial production, on a world map'><span class=g>Mac</span><span class=l>Global macro</span></button>"+
       "<button class='wsico wsdesk' id=btn-auc title='Treasury Auctions'><span class=g>Auc</span><span class=l>Auction</span></button>"+
       "<button class='wsico wsdesk' id=btn-corm title='Correlation Matrix'><span class=g>▣</span><span class=l>Corr</span></button>"+
       "<button class='wsico wsdesk' id=btn-etf title='ETF Desk'><span class=g>Ⓔ</span><span class=l>ETF</span></button>"+
@@ -5524,6 +5534,16 @@ else if(o.id==="rvol"){
     var brm=document.getElementById("btn-rmap"); if(brm) brm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("riskmap"); };
     var bcot=document.getElementById("btn-cot"); if(bcot) bcot.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("cot"); };
     var bgm=document.getElementById("btn-gm"); if(bgm) bgm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("globalmkts"); };
+    var bgcyc=document.getElementById("btn-gcyc"); if(bgcyc) bgcyc.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("gcycle"); };
+    var bgrec=document.getElementById("btn-grec"); if(bgrec) bgrec.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("grecession"); };
+    var btic=document.getElementById("btn-tic"); if(btic) btic.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("capinflows"); };
+    var bport=document.getElementById("btn-port"); if(bport) bport.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("portcargo"); };
+    var bptrd=document.getElementById("btn-ptrd"); if(bptrd) bptrd.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("physicaltrade"); };
+    var bdata=document.getElementById("btn-data"); if(bdata) bdata.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("worlddata"); };
+    var bgeo=document.getElementById("btn-geo"); if(bgeo) bgeo.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("georisk"); };
+    var bbis=document.getElementById("btn-bis"); if(bbis) bbis.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("bisxb"); };
+    var beuro=document.getElementById("btn-euro"); if(beuro) beuro.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("eurodollar"); };
+    var bgmac=document.getElementById("btn-gmac"); if(bgmac) bgmac.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("globalmacro"); };
     var bauc=document.getElementById("btn-auc"); if(bauc) bauc.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("auction"); };
     var bcm=document.getElementById("btn-corm"); if(bcm) bcm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("corr"); };
     var betf=document.getElementById("btn-etf"); if(betf) betf.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("etf"); };

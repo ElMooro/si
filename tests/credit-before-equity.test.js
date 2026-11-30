@@ -1116,8 +1116,9 @@ test('the chart has a Credit button between Bonds and CDS, and it opens this boa
   assert.ok(CHART_ENGINE.includes('var bcbe=document.getElementById("btn-cbe"); if(bcbe) bcbe.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("credit"); };'));
   // every desk that was on the bar is still on it, once, in the order it had
   const every = [...CHART_ENGINE.matchAll(/<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g)].map(m => m[1]);
-  const ids = every.filter(x => x !== 'btn-cot' && x !== 'btn-gm');       // COT extremes was added after Risk Map on 2026-11-28; the desks that were there keep their order
-  assert.equal(every.length, ids.length + 2);       // COT, then Global markets (2026-11-29)
+  const WORLD_DESKS = ['btn-gcyc', 'btn-grec', 'btn-tic', 'btn-port', 'btn-ptrd', 'btn-data', 'btn-geo', 'btn-bis', 'btn-euro', 'btn-gmac'];      // the ten world-map desks (2026-11-29, evening) stand after Global markets
+  const ids = every.filter(x => x !== 'btn-cot' && x !== 'btn-gm' && !WORLD_DESKS.includes(x));       // COT extremes was added after Risk Map on 2026-11-28; the desks that were there keep their order
+  assert.equal(every.length, ids.length + 12);      // COT, then Global markets (2026-11-29), then the ten world-map desks the same evening
   assert.deepEqual(ids.slice(0, 20), ['btn-macro', 'btn-flows', 'btn-mflow', 'btn-heat', 'btn-rmap', 'btn-auc', 'btn-corm', 'btn-etf', 'btn-str', 'btn-bnd', 'btn-cbe', 'btn-hbf', 'btn-cds', 'btn-repo', 'btn-sov', 'btn-usd', 'btn-soma', 'btn-bofa', 'btn-13f', 'btn-ldr']);
   assert.deepEqual(ids.filter(x => x !== 'btn-hbf').slice(0, 19), ['btn-macro', 'btn-flows', 'btn-mflow', 'btn-heat', 'btn-rmap', 'btn-auc', 'btn-corm', 'btn-etf', 'btn-str', 'btn-bnd', 'btn-cbe', 'btn-cds', 'btn-repo', 'btn-sov', 'btn-usd', 'btn-soma', 'btn-bofa', 'btn-13f', 'btn-ldr'], 'every desk that was there is in the order it had');
   assert.equal(new Set(ids).size, ids.length);

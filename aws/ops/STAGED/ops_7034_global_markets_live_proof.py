@@ -316,7 +316,7 @@ def main():
             bar = page.evaluate("() => { const all = [...document.querySelectorAll('button.wsdesk')]; const b = document.getElementById('btn-gm'); return { ids: all.map(x => x.id), label: b.querySelector('.l').textContent, title: b.title }; }")
             ids = bar["ids"]
             at = ids.index("btn-gm")
-            check(bar["label"] == "Global markets" and bar["title"].startswith("Global markets") and ids[at - 1] == "btn-cot" and ids[at + 1] == "btn-auc" and len(ids) == len(set(ids)) == 48
+            check(bar["label"] == "Global markets" and bar["title"].startswith("Global markets") and ids[at - 1] == "btn-cot" and ids[at + 11] == "btn-auc" and len(ids) == len(set(ids)) == 58
                   and ids.index("btn-ldr") == ids.index("btn-13f") + 1, "the bar has one Global markets button, right after COT (%d desk buttons, none twice; 13F and Leaders still neighbours): \"%s\"" % (len(ids), bar["title"]))
             page.mouse.move(700, 3)                 # the toolbar hides until the pointer reaches the top edge
             try:

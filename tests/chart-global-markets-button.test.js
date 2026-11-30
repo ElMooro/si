@@ -11,8 +11,11 @@ const crypto = require('node:crypto');
 const R = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const ENGINE = read('jh-chart-engine.js'), RAIL = read('jh-chart-tvrail.js'), HTML = read('chart.html');
 const ledger = require('./helpers/chart-macro-line-preservation.cjs');
+// The ten world-map desks came after Global markets the same evening (2026-11-29): that layer is taken off first, and this file reads
+// the chart as Global markets left it. tests/chart-world-desk-buttons.test.js holds the layer above.
+const ENGINE = ledger.peelWorldDesksEngine(read('jh-chart-engine.js'), 'jh-chart-engine.js'), RAIL = ledger.peelWorldDesksRail(read('jh-chart-tvrail.js'), 'jh-chart-tvrail.js'),
+  HTML = ledger.peelWorldDesksHtml(read('chart.html'), 'chart.html');
 const idsOf = (src) => [...src.matchAll(/<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g)].map((m) => m[1]);
 
 test('the chart bar has a Global markets button right after COT, once, and every other button is where it was', () => {
