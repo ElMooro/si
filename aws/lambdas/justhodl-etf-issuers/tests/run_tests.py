@@ -183,6 +183,9 @@ def test_a_stock_listed_abroad_a_bond_named_by_its_coupon_a_money_fund():
                      {"n": "CHARTWELL RETIREMENT RESIDEN", "t": "CSH-U CN", "w": 1.1, "mv": 1e6}, {"n": "DOLLAR GENERAL CORP", "t": "DG", "w": 1.0, "mv": 1e6}, {"n": "OPENAI GROUP PBC SERIES C", "w": 2.0, "mv": 2e6}])
     assert [r["cls"] for r in more] == ["Cash", "Cash", "Cash", "Cash", "Swaps", "Options", "Equity", "Equity", "Equity", "Other"], [r["cls"] for r in more]
     assert [r.get("loc") for r in more][6:8] == ["LN", "CN"]
+    by_sector = E.finish([{"n": "Rolls-Royce Holdings Plc", "sector": "Industrials", "w": 1.0, "mv": 1e6}, {"n": "Mystery Line", "sector": "Bond", "w": 1.0, "mv": 1e6}, {"n": "Mystery Two", "w": 1.0, "mv": 1e6}])
+    assert [r["cls"] for r in by_sector] == ["Equity", "Other", "Other"], "a line with an industry sector and no ticker is a stock listed abroad"
+    assert "key=lambda t: (-size.get(t, 0.0), t)" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "source", "lambda_function.py"), encoding="utf-8").read(), "a family's largest fund is asked first"
     # a stock whose name ends in a date-like figure stays a stock: it has a ticker
     assert E.finish([{"n": "ACME 5 01/02/30", "t": "ACME", "w": 1.0, "mv": 1.0}])[0]["cls"] == "Equity"
     # ARK leaves a renamed fund's old file up: the engine asks every name and keeps the newest

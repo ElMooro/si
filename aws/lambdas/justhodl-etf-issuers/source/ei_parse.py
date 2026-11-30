@@ -35,6 +35,8 @@ CASH = re.compile(r"^CASH\b|\bCASH\b.*(COLLATERAL|EQUIVALENT)|PAYABLE|RECEIVABLE
                   r"|^NET OTHER ASSETS|OTHER ASSETS (AND|LESS) LIABILITIES|^DERIVATIVES? COLLATERAL", re.I)
 # a bond named the way a desk writes it: its coupon, then the day it is repaid ("MTN 4 1/8 01/10/27", "4.9 03/12/27")
 BONDNAME = re.compile(r"\b\d{1,2}(?:\.\d+)?(?: \d/\d{1,2})?%? (?:due )?\d{1,2}/\d{1,2}/\d{2,4}\s*$|\b\d{1,2}(?:\.\d+)?% (?:due )?\d{1,2}/\d{1,2}/\d{2,4}\b", re.I)
+SECTOR = re.compile(r"^(information technology|technology|financials?|health ?care|industrials?|consumer (discretionary|staples|cyclical|defensive)|energy|materials|basic materials|utilities|real estate"
+                    r"|communication services|telecommunication services|stock)$", re.I)
 MONEY_FUND = re.compile(r"^[A-Z]{3}XX$")          # a money market fund's ticker: five letters, the last two XX
 ABROAD = re.compile(r"[A-Z0-9][A-Z0-9/.\-]{0,9} [A-Z][A-Z0-9]")     # a listing abroad as issuers write it: its code, then its market ("2454 TT", "688702 C1")
 OPTION = re.compile(r"\b\d{1,2}/\d{1,2}/\d{2,4}\s+\$?[\d.,]+\s*[CP]\b|\b\d{1,2}/\d{1,2}/\d{2,4}\s+[CP]\s?\$?\d[\d.,]*\b|\b(CALL|PUT)\b.*\d|\b[A-Z]{1,6}\s*\d{6}[CP]\d{6,8}\b", re.I)
@@ -123,6 +125,8 @@ def classify(row, hint=None):
     if re.search(r"\bETF\b|\bFUND\b|\bTRUST\b.*\bSHARES\b", name, re.I) and hint != "stock":
         return "Funds", None
     if row.get("t") or row.get("loc") or hint == "stock":      # a line listed abroad is a stock all the same
+        return "Equity", None
+    if SECTOR.match(str(row.get("sector") or "").strip()):      # a file that gives a line's industry sector and no ticker (a stock listed abroad)
         return "Equity", None
     return "Other", None
 

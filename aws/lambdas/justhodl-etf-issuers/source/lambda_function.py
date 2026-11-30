@@ -128,9 +128,10 @@ ARK_NAMES = {}                # {ticker: the fund's name today}, filled by unive
 
 
 def universe():
-    """{source: [tickers]} of US-listed funds by the family their name begins with, from FMP's profile file in the bank."""
+    """{source: [tickers]} of US-listed funds by the family their name begins with, from FMP's profile file in the bank;
+    a family's largest fund first (FMP's market value), so a run that cannot ask for all reads the largest."""
     import fmp_bank
-    out = {}
+    out, size = {}, {}
     for p in fmp_bank.snapshot("profile") or []:
         if p.get("isEtf") not in (True, "true", "True") or str(p.get("exchange") or "").upper() not in US or p.get("isActivelyTrading") in (False, "false", "False"):
             continue
@@ -140,8 +141,9 @@ def universe():
         for prefix, src in NAMES:
             if t and name.startswith(prefix):
                 out.setdefault(src, []).append(t)
+                size[t] = max(size.get(t, 0.0), E.num(p.get("marketCap") or p.get("mktCap")) or 0.0)
                 break
-    return {k: sorted(set(v)) for k, v in out.items()}
+    return {k: sorted(set(v), key=lambda t: (-size.get(t, 0.0), t)) for k, v in out.items()}
 
 
 def sessions_back(n=7):
@@ -198,7 +200,8 @@ class Bank:
         t0 = time.time()
         rep = {"listed": len(tickers), "asked": 0, "read": 0, "kept": 0, "same": 0, "requests": 0, "bytes": 0, "errors": Counter(), "days": Counter()}
         fresh = (datetime.now(timezone.utc) - timedelta(days=wait_days)).isoformat() if wait_days else None
-        todo = [t for t in sorted(tickers, key=lambda t: (self.asked.get(t) or "", t)) if not (fresh and (self.asked.get(t) or "") > fresh)]
+        # the longest-unasked first; among funds never asked, the order they were listed in (a family's largest first)
+        todo = [t for t in sorted(tickers, key=lambda t: self.asked.get(t) or "") if not (fresh and (self.asked.get(t) or "") > fresh)]
         if self.cap:
             todo = todo[:self.cap]
 
@@ -253,7 +256,7 @@ def run(event, context):
         def one_ssga(t):
             st, raw = http_get(SSGA_FILE % t.lower(), timeout=45)
             return (E.ssga_workbook(raw, t, assets.get(t)), None, 1, len(raw)) if st == 200 else (None, "status %d" % st, 1, len(raw))
-        bank.run("ssga", sorted(assets), one_ssga, 4, "State Street daily holdings workbook")
+        bank.run("ssga", sorted(assets, key=lambda t: (-(assets[t] or 0.0), t)), one_ssga, 4, "State Street daily holdings workbook")
 
     # --------------------------------------------------------------------------------- files named by a day: Global X
     def dated(src, probe, url_of):
