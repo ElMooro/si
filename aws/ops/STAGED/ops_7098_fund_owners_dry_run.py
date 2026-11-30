@@ -129,6 +129,9 @@ def main():
         r.heading("5. Boards")
         say("new listings (holders received them; not counted as buying): %s" % [(x_["t"], x_["funds"], round(x_["val"] / 1e9, 1)) for x_ in head["boards"]["listed"][:14]])
         say("gone (holders were paid out; not counted as selling): %s" % [(x_["t"], x_["funds_b"], round((x_["val_b"] or 0) / 1e9, 1)) for x_ in head["boards"]["gone"][:14]])
+        say("every holder's shares moved together, no split (a merger paid in shares; not counted as buying or selling) [ticker, shares now for one before, funds, held $bn, net beyond it $bn]: %s" % [
+            (x_["t"], x_["every"], x_["funds"], round(x_["val"] / 1e9, 1), round(x_["net"] / 1e9, 2)) for x_ in head["boards"]["reshaped"][:30]])
+        check(len(head["boards"]["reshaped"]) <= 60, "stocks whose share count changed for every holder are few (%d)" % len(head["boards"]["reshaped"]))
         top_buy = head["boards"]["bought"][0]
         check(top_buy["net"] < 6e10, "no stock is bought for more than $60bn net in a quarter (the most: %s, $%.1fbn)" % (top_buy["t"], top_buy["net"] / 1e9))
         for name in ("bought", "sold", "held", "most_funds", "new", "closed", "share"):

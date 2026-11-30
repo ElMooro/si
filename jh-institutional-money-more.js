@@ -53,6 +53,11 @@
     { label: "Closed", kind: "int" }, { label: "Added", kind: "int" }, { label: "Cut", kind: "int" }, { label: "Held", kind: "usd" }, { label: "Of shares out", kind: "pct" }, { label: "Sector" }];
   function fstockRow(s) { return [s.t, s.n, s.net, s.buy, s.sell, s.funds, (s.funds || 0) - (s.funds_b || 0), s.new, s.closed, s.add, s.cut, s.val, s.out, s.sec || (s.etf ? "ETF" : null)]; }
   function fboard(id, title, sub, rows, j, dir) { var L = M.lead(FSTOCK, (rows || []).map(fstockRow), j, 2); return list(id, title, sub, L.cols, L.rows, L.j, dir, "names"); }
+  var RESHAPED = [{ label: "Ticker", open: "t" }, { label: "Name" }, { label: "Shares now for one before" }, { label: "Funds", kind: "int" }, { label: "Held now", kind: "usd" }, { label: "Held before", kind: "usd" },
+    { label: "Net bought beyond it", kind: "usds" }, { label: "Sector" }];
+  var LIFE_NOTE = { "new listing": "No fund held it the quarter before: its holders are not counted as buyers.", "gone": "No fund holds it now: its holders are not counted as sellers.",
+    "more shares to every holder": "Every holder’s shares rose together with no split (a merger paid in shares): only what a fund did beyond that counts as buying or selling.",
+    "fewer shares to every holder": "Every holder’s shares fell together with no split: only what a fund did beyond that counts as buying or selling." };
   var LIFE = [{ label: "Ticker", open: "t" }, { label: "Name" }, { label: "Funds now", kind: "int" }, { label: "Funds before", kind: "int" }, { label: "Held now", kind: "usd" }, { label: "Held before", kind: "usd" }, { label: "Sector" }];
   function lifeRows(rows) { return (rows || []).map(function (s) { return [s.t, s.n, s.funds, s.funds_b, s.val, s.val_b, s.sec]; }); }
   var FFUND = [{ label: "Fund" }, { label: "Family" }, { label: "New money", kind: "usds", tip: "Shares sold to investors less shares redeemed, the three months of the fund's report" }, { label: "Of its assets", kind: "pcts" },
@@ -100,6 +105,9 @@
       M.lazyHtml("n-allf", "Every fund", "the whole table: every registered fund, its assets by class and its dollars in and out") + '<div id="im-slot-n-allf"></div>';
     h += '<h2>New listings and delistings <span class="sub">not counted as buying or selling</span></h2>' + M.pairsHtml(L, [list("n-nl", "New in funds", "no fund held it the quarter before", LIFE, lifeRows(b.listed), 4, "desc", "names"),
       list("n-gn", "Gone from funds", "no fund holds it now", LIFE, lifeRows(b.gone), 5, "desc", "names")]);
+    if ((b.reshaped || []).length) h += '<h2>Share count changed for every holder <span class="sub">a merger paid in shares, or a share count shrunk for all · not counted as buying or selling</span></h2>' +
+      M.pairsHtml(L, [list("n-rs", "Every holder’s shares moved together", "shares now for each share before, the median fund", RESHAPED,
+        b.reshaped.map(function (s) { return [s.t, s.n, isNum(s.every) ? String(s.every) + " for 1" : "", s.funds, s.val, s.val_b, s.net, s.sec]; }), 4, "desc", "names")]);
     var q = H.quality || {};
     h += '<h2>How to read this</h2><div class="im-card im-text">' + (H.notes || []).map(function (n) { return "<p>" + esc(n) + "</p>"; }).join("") + "<p>" +
       esc("Archives " + [p.newest, p.before].join(" and ") + ". " + count(q.splits_read) + " share splits were read from the holders; " + count((q.joined_by_name || []).length) +
@@ -116,7 +124,7 @@
     h += '<div class="im-tiles">' + tile("Funds holding it", count(s.funds), M.countSigned((s.funds || 0) - (s.funds_b || 0)) + " against the quarter before") + tile("They hold", money(s.val), M.shares(s.sh) + " shares") +
       tile("Of its shares", isNum(s.out) ? pct(s.out, 2) : "–", "held by registered funds") + tile("Bought", money(s.buy), "funds that report in both quarters", "in") + tile("Sold", money(s.sell), "", "out") +
       tile("Net bought", moneySigned(s.net), count(s.new) + " new · " + count(s.closed) + " closed", sign(s.net)) + "</div>";
-    if (s.life) h += '<p class="im-note">' + esc(s.life === "new listing" ? "No fund held it the quarter before: its holders are not counted as buyers." : "No fund holds it now: its holders are not counted as sellers.") + "</p>";
+    if (s.life) h += '<p class="im-note">' + esc(LIFE_NOTE[s.life] || s.life) + (isNum(s.every) ? " Shares now for each share before, the median fund: " + esc(String(s.every)) + "." : "") + "</p>";
     if (s.split) h += '<p class="im-note">A share split of ' + esc(String(s.split)) + " for 1 between the two reports was read from the holders; a fund's earlier shares are restated where its two reports stand either side of it.</p>";
     h += L(list("nt-h-" + id, "Largest fund holders", "the " + count((T.holders || []).length) + " largest of " + count(s.funds), NHOLDER, T.holders || [], 3, "desc", "funds")) +
       M.pairsHtml(L, [list("nt-b-" + id, "Funds that bought most", "", NHOLDER, T.buyers || [], 6, "desc", "funds"), list("nt-s-" + id, "Funds that sold most", "", NHOLDER, T.sellers || [], 6, "asc", "funds")]);

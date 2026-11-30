@@ -45,6 +45,8 @@ SPLIT_FAMILIES = 3             # ... from this many fund families (one family's 
 _UP = (1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50, 100)
 PLAIN = tuple(sorted(set(_UP) | {1.0 / x for x in _UP}))      # the ratios a split or a reverse split takes; a quarter more shares is index funds buying an offering
 LARGE_MOVE = 8e9               # a stock funds bought or sold this much of, net, in a quarter is named in the run's log with its holders' common ratio
+EVERY_MIN, EVERY_RATIO, EVERY_SHARE = 20, 1.4, 0.6          # every holder's shares moving together with no split: see every_holder()
+MORE_SHARES, FEWER_SHARES = "more shares to every holder", "fewer shares to every holder"
 LIFE_MIN_FUNDS = 20            # a stock no fund held the quarter before and this many hold now is a new listing (a spin-off, an offering), not buying
 LIFE_SHARE = 0.02
 MONTHS = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
@@ -192,6 +194,22 @@ def common_ratio(pairs):
     holders share, and how many continue. A log line for a stock that moved by billions and no split explains."""
     xs = Counter(round(a / b, 1) for a, b, *_rest in pairs if a > 0 and b > 0)
     return (xs.most_common(4), sum(xs.values())) if xs else None
+
+
+def every_holder(pairs):
+    """The ratio every holder's shares moved by together when no split explains it - else None: a company that paid for
+    another in its own shares (each holder of the one it bought now holds more of it), or shrank its share count for
+    all. Read when at least twenty funds continue, their median holds four tenths more (or less), and six in ten moved
+    that way by a quarter or more. Index funds buying an ordinary offering do not all hold four tenths more."""
+    xs = sorted(a / b for a, b, *_rest in pairs if a > 0 and b > 0)
+    if len(xs) < EVERY_MIN:
+        return None
+    med = xs[len(xs) // 2]
+    if med >= EVERY_RATIO and sum(1 for x in xs if x >= 1.25) >= EVERY_SHARE * len(xs):
+        return med
+    if med <= 1.0 / EVERY_RATIO and sum(1 for x in xs if x <= 0.8) >= EVERY_SHARE * len(xs):
+        return med
+    return None
 
 
 def restated(a, b, ratio):
@@ -499,6 +517,7 @@ def security(ticker, rows, funds, shares_out=None, changed=False):
     both = {sid for sid in rows if funds.get(sid, {}).get("both")}
     pairs = [(rows[sid][0], rows[sid][3], funds[sid]["registrant"], rows[sid][1], rows[sid][4]) for sid in both]
     split = split_of(pairs, changed)
+    every = None if split else every_holder(pairs)
     sh = sum(r[0] for r in rows.values())
     val = sum(r[1] for r in rows.values())
     sh_b = sum(r[3] for r in rows.values())
@@ -511,6 +530,9 @@ def security(ticker, rows, funds, shares_out=None, changed=False):
         life = "new listing"
     elif n_b >= LIFE_MIN_FUNDS and n <= max(2, LIFE_SHARE * n_b):
         life = "gone"
+    elif every:
+        life = MORE_SHARES if every > 1 else FEWER_SHARES
+    listing = life in ("new listing", "gone")
     new = closed = add = cut = 0
     buy = sell = 0.0
     held, moved = [], []
@@ -518,7 +540,7 @@ def security(ticker, rows, funds, shares_out=None, changed=False):
         f = funds.get(sid)
         d = usd = what = None
         if sid in both:
-            b2 = restated(a, b, split)
+            b2 = restated(a, b, split or every)
             d = a - b2
             if b <= 0 < a:
                 what, new, usd = "new", new + 1, va                # worth what the fund reports for it
@@ -530,7 +552,7 @@ def security(ticker, rows, funds, shares_out=None, changed=False):
                 what = "added" if d > 0 else "cut"
                 add, cut = add + (d > 0), cut + (d < 0)
                 usd = d * price if price else None
-            if life:
+            if listing:
                 what, usd = life if what in ("new", "closed") else what, (None if what in ("new", "closed") else usd)
             if usd:
                 if usd > 0:
@@ -549,6 +571,8 @@ def security(ticker, rows, funds, shares_out=None, changed=False):
     row = {"t": ticker, "funds": n, "funds_b": n_b, "sh": round(sh), "val": round(val), "val_b": round(val_b), "px": round(price, 4) if price else None,
            "out": round(100.0 * sh / shares_out, 2) if shares_out and 0 < sh <= shares_out else None, "new": new, "closed": closed, "add": add, "cut": cut,
            "buy": round(buy), "sell": round(sell), "net": round(buy - sell), "split": round(split, 4) if split else None, "life": life}
+    if every:
+        row["every"] = round(every, 2)                            # shares now for one before, for every holder together
     if abs(buy - sell) >= LARGE_MOVE:
         row["_common"] = common_ratio(pairs)                      # for the run's log; never written out
     top = [x for _v, x in heapq.nlargest(TOP_HOLDERS, held, key=lambda x: x[0])]

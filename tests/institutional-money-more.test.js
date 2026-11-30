@@ -119,6 +119,18 @@ test('stakes and insiders: what happened to each stake, insiders in and out, clu
   assert.ok(html.includes('data-im-load="o-all"') && html.includes('data-im-load="o-alls"'));
 });
 
+test('a merger paid in shares: every holder\'s shares moved together, listed apart and never as buying', () => {
+  const plain = X.fundsHtml(H);
+  assert.ok(!ids(plain).includes('n-rs') && !text(plain).includes('Share count changed for every holder'), 'no such stock, no empty list');
+  const b = Object.assign({}, H.boards, { reshaped: [{ t: 'DVN', n: 'Devon Energy', sec: 'Energy', funds: 933, funds_b: 745, val: 4.1e10, val_b: 2.2e10, net: 3e8, every: 1.8, life: 'more shares to every holder' }] });
+  const html = X.fundsHtml(Object.assign({}, H, { boards: b })), t = text(html);
+  assert.deepEqual(ids(html).slice(-3), ['n-nl', 'n-gn', 'n-rs']);
+  for (const s of ['Share count changed for every holder a merger paid in shares, or a share count shrunk for all · not counted as buying or selling', 'DVN', '1.8 for 1', '+$300M']) assert.ok(t.includes(s), s);
+  const part = text(X.fundsPart('AAA', { 'data/fund-owners/t/AAA.json': Object.assign({}, HT, { summary: Object.assign({}, HT.summary, { life: 'more shares to every holder', every: 1.8, split: null }) }) }, M.gridHtml));
+  assert.ok(part.includes('Every holder’s shares rose together with no split (a merger paid in shares): only what a fund did beyond that counts as buying or selling. Shares now for each share before, the median fund: 1.8.'), part.slice(0, 600));
+  assert.ok(!part.includes('No fund holds it now'), 'a stock that is not gone is not called gone');
+});
+
 test('a stock\'s own sheet gains its fund holders, its dark-pool weeks and its stakes and insiders; a part with no document says nothing', () => {
   const docs = { 'data/fund-owners/t/AAA.json': HT, 'data/dark-pool-weekly/t/AAA.json': DT, 'data/ownership-feed/t/AAA.json': OT };
   const f = text(X.fundsPart('AAA', docs, M.gridHtml)), d = X.darkPart('AAA', docs, M.gridHtml), o = text(X.stakesPart('AAA', docs, M.gridHtml));

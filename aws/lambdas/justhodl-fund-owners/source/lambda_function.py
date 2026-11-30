@@ -247,7 +247,9 @@ def build(paths, ref, pair, generated, log, known=None):
                    "held": [slim(r) for r in B.board(plain, "val")], "most_funds": [slim(r) for r in B.board(plain, "funds")],
                    "new": [slim(r) for r in B.board(plain, "new", keep=lambda r: r["new"] > 0)], "closed": [slim(r) for r in B.board(plain, "closed", keep=lambda r: r["closed"] > 0)],
                    "share": [slim(r) for r in B.board(plain, "out")],
-                   "listed": [slim(r) for r in B.board([r for r in stocks if r["life"] == "new listing"], "val")], "gone": [slim(r) for r in B.board([r for r in stocks if r["life"] == "gone"], "val_b")]},
+                   "listed": [slim(r) for r in B.board([r for r in stocks if r["life"] == "new listing"], "val")], "gone": [slim(r) for r in B.board([r for r in stocks if r["life"] == "gone"], "val_b")],
+                   # a merger paid in shares, a share count shrunk for all: every holder's shares moved together, and that is not buying or selling
+                   "reshaped": [dict(slim(r), every=r.get("every"), life=r["life"]) for r in B.board([r for r in stocks if r["life"] in (B.MORE_SHARES, B.FEWER_SHARES)], "val")]},
         "quality": {"newest": counts[0], "before": counts[1], "tickers_named": len(stocks), "splits_read": sum(1 for r in stocks if r["split"]),
                     "common_stock_lines_not_named": {("newest" if q == 0 else "before"): {"lines": n, "value": round(v or 0)} for q, (n, v) in unnamed.items()},
                     "joined_by_name": [t for t, _q, _n in joined], "funds_in_the_census": sum(1 for f in fl if f["index"] is not None)},

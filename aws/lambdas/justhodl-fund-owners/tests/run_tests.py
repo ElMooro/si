@@ -172,6 +172,25 @@ def test_a_split_is_read_from_the_holders():
         db.close()
 
 
+def test_a_merger_paid_in_shares_is_not_every_fund_buying():
+    """Found in the fourth dry run: Devon paid for Coterra in its own shares, every fund that held both held 1.8 times the
+    Devon it had, and Devon read as the seventh most bought stock of the quarter ($9.4bn)."""
+    fam = lambda i: FAMILIES[i % 3]                                                             # noqa: E731
+    merged = [(180 + i % 5, 100, fam(i), 9000.0, 5000.0) for i in range(40)] + [(100, 100, fam(i), 5000.0, 5000.0) for i in range(8)]
+    got = B.every_holder(merged)
+    assert got is not None and 1.8 <= got <= 1.84 and B.split_of(merged) is None, got
+    assert B.every_holder([(110 + i % 20, 100, fam(i), 1.0, 1.0) for i in range(60)]) is None, "index funds a tenth to a third heavier: buying"
+    assert B.every_holder(merged[:12]) is None, "too few holders to say"
+    assert B.every_holder([(55, 100, fam(i), 1.0, 1.0) for i in range(30)]) == 0.55
+    funds = {"f%d" % i: {"both": True, "registrant": fam(i), "name": "Fund %d" % i, "as_of": "2026-06-30", "etf": False, "kind": "Stock"} for i in range(48)}
+    rows = {"f%d" % i: [a, a * 50.0, 1.0, b, b * 50.0] for i, (a, b, _f, _va, _vb) in enumerate(merged)}
+    rows["f47"] = [400.0, 20000.0, 1.0, 100.0, 5000.0]                                         # one fund did buy: four times what it had
+    row, _top, buyers, _sellers = B.security("DVNX", rows, funds)
+    assert row["life"] == B.MORE_SHARES and row["split"] is None and 1.8 <= row["every"] <= 1.84, row
+    assert row["buy"] < 0.2 * sum(r[0] - r[3] for r in rows.values()) * 50.0, "the shares every holder received are not bought"
+    assert buyers and buyers[0][0] == "Fund 47", "what a fund did beyond that still is"
+
+
 def test_a_new_listing_and_a_stock_that_is_gone_are_not_buying_or_selling():
     funds = {"S%d" % i: {"both": True, "registrant": FAMILIES[i % 3], "name": "Fund %d" % i, "as_of": "2026-06-30", "etf": False, "kind": "Stock"} for i in range(40)}
     spun = {"S%d" % i: [100.0, 5000.0, 0.5, 0.0, 0.0] for i in range(40)}
