@@ -16,6 +16,7 @@ from pathlib import Path
 import base64
 import importlib.util
 import json
+import os
 import re
 import sys
 import time
@@ -28,10 +29,13 @@ REGION, LIVE = "us-east-1", "justhodl-dashboard-live"
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 MINUS = "−"
 STOCK, FUND = "NVDA", "IVV"
+REHEARSAL, FIXTURES = os.environ.get("IM_PROOF_REHEARSAL"), os.environ.get("IM_PROOF_FX")      # a local copy of the site and of the documents: no chart, no bucket
+if REHEARSAL:
+    BASE = REHEARSAL
 VIEW = """() => {
   const all = (s) => [...document.querySelectorAll(s)], tx = (e) => (e.textContent || '').replace(/\\s+/g, ' ').trim();      // textContent: what is written, not what a style upper-cases
   return { tabs: all('.im-tab').map(tx), on: all('.im-tab.on').map(tx), asof: tx(document.querySelector('.im-asof') || document.createElement('i')), tiles: all('.im-tile').map(t => [...t.children].map(tx).join(' / ')), cards: all('.im-card').length,
-    titles: all('.im-card > .im-cardhead .im-title').map(e => tx(e).replace(/ (view all|open|show fewer)$/, '')), pics: all('svg.im-svg').length, hatched: all('svg.im-svg rect').filter(r => /^url\\(/.test(r.getAttribute('fill') || '')).length,
+    titles: all('.im-card > .im-cardhead .im-title').map(e => (e.firstChild ? e.firstChild.textContent : '').replace(/\\s+/g, ' ').trim()), pics: all('svg.im-svg').length, hatched: all('svg.im-svg rect').filter(r => /^url\\(/.test(r.getAttribute('fill') || '')).length,
     solid: all('svg.im-svg rect').filter(r => (r.getAttribute('fill') || '').toLowerCase() === '#3987e5').length, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     sheet: document.querySelector('h2.im-sheet') ? tx(document.querySelector('h2.im-sheet')) : null, parts: all('.im-part').map(tx), badges: all('.jh-secbadge').length, bad: /NaN|undefined|\\[object/.test(document.getElementById('im-view').textContent) };
 }"""
@@ -89,7 +93,7 @@ def main():
     import boto3
     from ops_report import report
     A = load("ops_6846")
-    s3 = boto3.client("s3", region_name=REGION)
+    s3 = None if REHEARSAL else boto3.client("s3", region_name=REGION)
     now = datetime.now(timezone.utc)
     fails, shots = [], {}
     with report(NAME) as r:
@@ -103,6 +107,8 @@ def main():
             return ok
 
         def doc_of(key):
+            if REHEARSAL:
+                return json.loads((Path(FIXTURES) / key.replace("/", "__")).read_text(encoding="utf-8"))
             return json.loads(s3.get_object(Bucket=LIVE, Key=key)["Body"].read())
 
         r.heading("7081 - Institutional money on the live site, in a real browser, %s" % now.isoformat(timespec="minutes"))
@@ -115,7 +121,7 @@ def main():
 
         r.section("1. What the site serves")
         html, chart, waited = "", "", 0
-        for _ in range(48):                     # the pages build takes minutes to reach the edge: wait for it, up to twelve minutes
+        for _ in range(1 if REHEARSAL else 48):  # the pages build takes minutes to reach the edge: wait for it, up to twelve minutes
             try:
                 html = fetch(BASE + "/institutional-money.html?x=%d" % (time.time() * 1000))
                 chart = fetch(BASE + "/chart.html?t=%d" % (time.time() * 1000))
@@ -132,8 +138,8 @@ def main():
         script = fetch(BASE + src[0]) if src else ""
         check("jh-reskin-skip" in script and "JHInstitutionalMoney" in script and "#3987e5" in script and "#d95926" in script and "chartSymbol" in script,
               "the script as served kept its data colours (%d bytes): the site build did not recolour it" % len(script))
-        served_h = json.loads(fetch(BASE + "/data/institutions.json?t=%d" % (time.time() * 1000)))
-        served_u = json.loads(fetch(BASE + "/data/etf-universe.json?t=%d" % (time.time() * 1000)))
+        served_h = H if REHEARSAL else json.loads(fetch(BASE + "/data/institutions.json?t=%d" % (time.time() * 1000)))
+        served_u = U if REHEARSAL else json.loads(fetch(BASE + "/data/etf-universe.json?t=%d" % (time.time() * 1000)))
         check(served_h.get("generated_at") == H["generated_at"] and served_u.get("generated_at") == U["generated_at"], "the site hands out the two engines' documents of %s and %s" % (served_h.get("generated_at"), served_u.get("generated_at")))
 
         sync_playwright = A.ensure_playwright(r.log)
@@ -143,6 +149,9 @@ def main():
             page = ctx.new_page()
             errs = []
             page.on("pageerror", lambda e: errs.append(str(e)[:200]))
+            if REHEARSAL:
+                ctx.route("**/data/**", lambda rt: (lambda f: rt.fulfill(status=200, content_type="application/json", body=f.read_text(encoding="utf-8")) if f.exists() else rt.fulfill(status=404, body="{}"))(
+                    Path(FIXTURES) / re.sub(r"\?.*$", "", rt.request.url.split("/data/", 1)[1]).join(["data/", ""]).replace("/", "__")))
 
             r.section("2. Institutions")
             page.goto(BASE + "/institutional-money.html?x=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
@@ -159,7 +168,7 @@ def main():
                   "the totals on the page are the document's: %s managers, %s held, %s bought, %s sold, %s net" % (format(tot["managers"], ","), money(tot["value_usd"]), money(tot["bought_usd"]), money(tot["sold_usd"]), money(tot["net_usd"], True)))
             want_titles = ["Sectors", "Industries", "Bought most", "Sold most", "Most new positions", "Most closed positions", "Holders rising", "Holders falling", "ETFs institutions bought", "ETFs institutions sold",
                            "Held by the most managers", "Largest positions of all managers together", "Largest buys", "Largest sales", "Largest managers", "Bought most", "Sold most", "Most shares under puts", "Most shares under calls", "New listings", "Gone"]
-            have = [re.sub(r" [\d,]+ (names|sectors|industries|moves|managers|rows)$", "", t) for t in v["titles"]]
+            have = v["titles"]
             check(all(t in have for t in want_titles) and v["pics"] >= 1 and v["hatched"] >= 8 and v["solid"] >= 8 and v["wide"] <= 1 and not v["bad"] and not errs,
                   "%d cards, every list named (%d of %d); the sector picture draws %d solid bars (bought) and %d hatched (sold); nothing overflows; no page error %s" % (v["cards"], sum(t in have for t in want_titles), len(want_titles), v["solid"], v["hatched"], errs[:2]))
             shots["1-institutions"] = page.screenshot(type="jpeg", quality=60)
@@ -191,7 +200,7 @@ def main():
             with page.expect_download(timeout=15000) as dl:
                 page.click('[data-im-csv="i-bought"]')
             text = Path(dl.value.path()).read_text(encoding="utf-8")
-            lines = text.strip().split("\r\n")
+            lines = text.strip().splitlines()                 # read_text has already made one kind of line ending of them
             check(lines[0].startswith("Ticker,Name,Net bought,Bought,Sold,Holders") and len(lines) == n_board + 1 and lines[1].split(",")[0] == least["t"],
                   "\"Download as a file\" saved %s: %d rows under the page's headings, in the order shown (first %s)" % (dl.value.suggested_filename, len(lines) - 1, lines[1].split(",")[0]))
             shots["2-board-open"] = page.screenshot(type="jpeg", quality=55)
@@ -312,6 +321,9 @@ def main():
 
             r.section("7. On a phone")
             ctx = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, is_mobile=True, has_touch=True, user_agent=UA)
+            if REHEARSAL:
+                ctx.route("**/data/**", lambda rt: (lambda f: rt.fulfill(status=200, content_type="application/json", body=f.read_text(encoding="utf-8")) if f.exists() else rt.fulfill(status=404, body="{}"))(
+                    Path(FIXTURES) / re.sub(r"\?.*$", "", rt.request.url.split("/data/", 1)[1]).join(["data/", ""]).replace("/", "__")))
             page = ctx.new_page()
             perrs = []
             page.on("pageerror", lambda e: perrs.append(str(e)[:200]))
@@ -333,6 +345,10 @@ def main():
             ctx.close()
 
             r.section("8. chart.html: the Institutional money button")
+            if REHEARSAL:
+                say("a rehearsal has no chart: this part is run on the live site only")
+                browser.close()
+                raise SystemExit(1 if fails else 0)
             ctx = browser.new_context(viewport={"width": 1600, "height": 950}, user_agent=UA)
             page = ctx.new_page()
             cerrs = []
