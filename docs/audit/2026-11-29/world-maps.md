@@ -73,6 +73,41 @@ by hand at first light (disclosed to Khalid).
   keeps air around it and moves a figure at the edge inside the frame; ops 7054 measures both in the browser on every
   desk, at desktop width and on a phone.
 
+## The chart's buttons (the same evening)
+
+Khalid, 18:45 ET: "now add an icon for every single of these engines on chart.html". Money flow (Flow) and the Dollar
+map (Dollar) had a button. The other ten got one, right after Global markets and in the order of his list, each
+opening its own page in the chart's workspace:
+
+| Button | Name on the bar | Opens |
+|---|---|---|
+| Cyc | Global cycle | global-cycle.html |
+| Rec | Global recession | global-recession.html |
+| TIC | Capital inflows | capital-inflows.html |
+| anchor | Port cargo | port-cargo.html |
+| ship | Physical trade | physical-trade.html |
+| WB | Data | data.html |
+| Geo | Geo risk | geo-risk.html |
+| BIS | Cross-border | bis-crossborder.html |
+| euro-dollar | Eurodollar | eurodollar.html |
+| Mac | Global macro | global-macro.html |
+
+- Nothing renamed, moved or removed: the 48 buttons that were there keep their order; the older side-list entry
+  `wei` ("World equity indices" -> global-cycle.html) is as it was.
+- Files: `jh-chart-engine.js` (ten buttons, ten clicks), `jh-chart-tvrail.js` (ten workspace entries), `chart.html`
+  (`&wd=20261129` on its two script addresses). Byte ledger: `peelWorldDesksEngine / Rail / Html`, taken off first
+  inside `peelGlobalMarkets*`. Tests: `tests/chart-world-desk-buttons.test.js`; the four older chart tests set the ten
+  aside as they do Global markets.
+- Proof: `ops_7066_world_desk_buttons_live_proof.py` (read-only, re-runnable), 2026-11-30 00:14 UTC: 23 checks, 0
+  failed. A real click on each of the twelve opened its desk inside the chart with its map drawn; the cross closed it;
+  no script error. The bar holds 58 desk buttons: three rows of them at 1600 px and at 1366 px (the whole bar is one
+  row taller at 1366 px than with 48), twelve short rows on a phone (two more than before).
+- Rehearsal of anything on the chart from the sandbox: the chart will not start without its charting library, which it
+  takes from unpkg (not reachable from the sandbox). Take the same version from the npm registry and hand it to the
+  browser with a route (`WD_PROOF_LIB`), then the bar builds and the desks open from a local copy of the site.
+- Taking it back: revert the commit "Chart: a button for every desk that carries the world map"; the ledger's
+  before-hashes are the chart as the Global markets button left it.
+
 ## Found and not changed (his to decide)
 
 - The IMF bank's `WEO.xml.gz` is the April 2026 edition (kept 2026-08-25). The bank itself stored
