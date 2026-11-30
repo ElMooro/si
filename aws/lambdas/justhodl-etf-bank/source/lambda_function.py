@@ -123,7 +123,11 @@ class Source:
 
     def __init__(self, name, dry):
         self.name, self.dry = name, dry
-        self.ledger = (get_json(LEDGER % name) or {}).get("funds") or {}
+        self.ledger = {}
+        for t, f in ((get_json(LEDGER % name) or {}).get("funds") or {}).items():       # a ticker once kept with a catalogue's sign after it joins its fund
+            ct = E.clean_ticker(t)
+            if ct and len(f.get("rows") or []) >= len((self.ledger.get(ct) or {}).get("rows") or []):
+                self.ledger[ct] = f
         self.added = self.restated = self.requests = self.bytes = 0
         self.errors = Counter()
         self.days = Counter()

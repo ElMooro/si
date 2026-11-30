@@ -121,7 +121,8 @@ def reference():
         price, cap = B.num(p.get("price")) or 0.0, B.num(p.get("marketCap")) or 0.0
         if t:
             meta[t] = {"name": str(p.get("companyName") or "")[:90], "price": price or None, "cap": cap or None, "shares_out": (cap / price) if price > 0 and cap > 0 else None,
-                       "etf": p.get("isEtf") in (True, "true", "True"), "sector": p.get("sector") or None, "industry": p.get("industry") or None}
+                       "etf": p.get("isEtf") in (True, "true", "True"), "sector": p.get("sector") or None, "industry": p.get("industry") or None,
+                       "trading": p.get("isActivelyTrading") not in (False, "false", "False", 0)}
     return meta, str(getattr(fmp_bank, "as_of", lambda: None)() or "")[:10]
 
 
@@ -212,7 +213,11 @@ def build(event, log, generated):
     ledgers, ledger_at = {}, {}
     for src in ISSUERS + ("fmp",):
         doc = get_json(LEDGER % src) or {}
-        ledgers[src], ledger_at[src] = doc.get("funds") or {}, doc.get("updated_at")
+        ledgers[src], ledger_at[src] = {}, doc.get("updated_at")
+        for t, f in (doc.get("funds") or {}).items():                   # one fund, one ticker: the longer record stands when a catalogue wrote it two ways
+            ct = B.clean_ticker(t)
+            if ct and len(f.get("rows") or []) >= len((ledgers[src].get(ct) or {}).get("rows") or []):
+                ledgers[src][ct] = f
     issuer_of = B.issuer_of
 
     named = set(eg) | set(prof)                                         # ETF Global lists exchange-traded funds only
@@ -252,6 +257,7 @@ def build(event, log, generated):
 
     funds = []
     by_source = Counter()
+    not_trading = 0
     for t in sorted(tickers):
         m = meta.get(t) or {}
         tg = B.tag(prof.get(t), m.get("name"), issuer_of(m.get("name")))
@@ -262,6 +268,11 @@ def build(event, log, generated):
             if first:                                                   # the issuer's first day on file: assets known, no flow yet
                 rd = {"as_of": first[0], "shares": first[2], "nav": first[1], "aum": first[3], "source": "issuer", "days": 1, "current": B.days_between(first[0], market_day) <= B.STALE_DAYS,
                       "w1": None, "w5": None, "w20": None, "w60": None, "run": 0, "sources": {"issuer": 1}}
+            elif m and not m.get("trading"):
+                # only FMP's file knows it, and FMP says it does not trade: a matured note, a closed fund, a ticker that was changed.
+                # Its market value there is not a fund's assets (a note of a bank can carry the bank's).
+                not_trading += 1
+                continue
             else:
                 rd = B.estimate((ledgers["fmp"].get(t) or {}).get("rows") or [], market_day)
         if rd is None:
@@ -331,7 +342,7 @@ def build(event, log, generated):
     log.append("holdings: %s; %d securities held by at least one fund" % (dict(n_hold), len(stock_rows)))
     return {"funds": funds, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold),
             "both_sources": n_both, "splits": sum(1 for v in notes.values() for n in v if "split" in n[1]), "set_aside": sum(1 for v in notes.values() for n in v if "set aside" in n[1]),
-            "round_trips": sum(1 for v in notes.values() for n in v if "heartbeat" in n[1]), "share_classes": len(classes),
+            "round_trips": sum(1 for v in notes.values() for n in v if "heartbeat" in n[1]), "share_classes": len(classes), "not_trading": not_trading,
             "inputs": {"etf_global_files": eg_files, "profiles_built_at": prof_built, "profiles": len(prof), "ledgers_updated_at": ledger_at, "fmp_profile_date": fmp_day},
             "profiles": (prof, prof_built) if prof_new else None}
 
@@ -352,11 +363,12 @@ def headline(res, generated):
                     "A flow's share of assets is held against the fund's assets before or after it, whichever is larger. "
                     "The day shown is the newest day a tenth of the funds have reached; each fund's row carries its own day. "
                     "A mutual fund's share class (a five-letter ticker ending in X) that ETF Global does not list is left out. "
+                    "A ticker that only FMP's file knows and that FMP says no longer trades (a matured note, a closed fund, an old ticker) is left out. "
                     "Look-through is each unleveraged fund's flow times its weight in the stock: what the fund must buy or sell to stay in proportion.",
             "totals": {"funds": len(funds), "current": len(cur), **tot, "in5": sum(1 for f in cur if (f["w5"] or 0) > 0), "out5": sum(1 for f in cur if (f["w5"] or 0) < 0)},
             "sources": {"funds": res["by_source"], "aum_usd": {k: r0(v) for k, v in aum_by.items()}, "holdings": res["holdings_by_source"],
                         "funds_in_both_issuer_and_etf_global": res["both_sources"], "splits_taken_out": res["splits"], "days_set_aside": res["set_aside"], "round_trips_netted": res["round_trips"],
-                        "mutual_fund_share_classes_left_out": res["share_classes"], "inputs": res["inputs"]},
+                        "mutual_fund_share_classes_left_out": res["share_classes"], "not_trading_left_out": res["not_trading"], "inputs": res["inputs"]},
             "by": {"asset_class": B.grouped(funds, "cls"), "category": B.grouped([{**f, "cc": "%s / %s" % (f["cls"], f["cat"]) if f["cls"] and f["cat"] else None} for f in funds], "cc"),
                    "focus": B.grouped(funds, "focus")[:60], "issuer": B.grouped(funds, "issuer")[:60], "region": B.grouped(funds, "region"), "leverage": B.grouped(funds, "lev"),
                    "management": B.grouped(funds, "active")},

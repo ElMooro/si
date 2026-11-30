@@ -23,7 +23,7 @@ import math
 import re
 
 SCHEMA = "etf-bank.v1"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 KEEP_ROWS = 420                 # days of ledger kept per fund and source
 MONTHS = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
 ISSUER_WORDS = {"ishares": "iShares", "invesco": "Invesco", "proshares": "ProShares", "direxion": "Direxion", "state": "State Street", "spdr": "State Street",
@@ -100,6 +100,11 @@ def row(day, nav, shares, aum=None):
 
 
 # ---------------------------------------------------------------------------------------------------------- catalogues
+def clean_ticker(ticker):
+    """A ticker as an exchange writes it: State Street's catalogue prints a trademark sign after some."""
+    return re.sub(r"[^A-Z0-9.\-]", "", str(ticker or "").upper())
+
+
 def is_etf(entry):
     """iShares' US catalogue also lists BlackRock's index mutual funds: an entry a share class, each with the whole fund's assets."""
     view = entry.get("productView")
@@ -142,7 +147,7 @@ def ssga_finder(text):
         raise NotHandled("State Street catalogue size")
     out = {}
     for v in rows:
-        t = str(v.get("fundTicker") or "").strip().upper()
+        t = clean_ticker(v.get("fundTicker"))
         if not t or v.get("domicile") != "US":
             continue
         try:

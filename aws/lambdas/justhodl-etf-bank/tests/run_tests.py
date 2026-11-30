@@ -52,7 +52,9 @@ def test_state_street_catalogue():
     rows.append({"domicile": "US", "fundName": "State Street® SPDR® S&P 500® ETF Trust", "fundTicker": "SPY", "nav": ["$716.71", 716.71], "aum": ["$762,991.36 M", 762991.36],
                  "asOfDate": ["Nov 25 2026", "2026-11-25"]})
     rows.append({"domicile": "IE", "fundName": "UCITS", "fundTicker": "SPY5", "nav": ["$1", 1.0], "aum": ["$1 M", 1.0], "asOfDate": ["Nov 25 2026", "2026-11-25"]})
+    rows.append({"domicile": "US", "fundName": "SPDR® Gold Shares", "fundTicker": "GLD®", "nav": ["$380.00", 380.0], "aum": ["$120,000.00 M", 120000.0], "asOfDate": ["Nov 25 2026", "2026-11-25"]})
     out = E.ssga_finder(json.dumps({"data": {"funds": {"etfs": {"datas": rows}}}}))
+    assert "GLD" in out and not [t for t in out if "®" in t] and E.clean_ticker("GLDM®") == "GLDM" and E.clean_ticker("BRK.B") == "BRK.B"      # the sign after a ticker is the catalogue's, not the exchange's
     r = out["SPY"]["row"]
     assert r[0] == "2026-11-25" and abs(r[2] - 762991.36e6 / 716.71) < 1 and abs(r[2] / 1064582116 - 1) < 1e-4       # the issuer's own count that day: 1,064,582,116
     assert "SPY5" not in out and "®" not in out["SPY"]["name"]

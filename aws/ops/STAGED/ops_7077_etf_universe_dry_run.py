@@ -78,36 +78,35 @@ def main():
         by_t = {f["t"]: f for f in funds}
         say("sources: %s" % json.dumps(head["sources"])[:1500])
         say("totals: %s" % json.dumps(head["totals"]))
-        # ---- the estimated tier (FMP's shares): what stands at its head, and what FMP itself says of each
+        # ---- the estimated tier (FMP's shares): what remains in it, and how far FMP's word on trading can be trusted
         try:
             import fmp_bank
             prof = {str(p.get("symbol") or "").upper(): p for p in fmp_bank.snapshot("profile") or []}
-            one = prof.get("SPY") or {}
-            say("FMP profile fields: %s" % sorted(k for k in one if not re.search(r"cusip|isin|cik|figi|sedol", k, re.I)))
+            flag = lambda t: (prof.get(t) or {}).get("isActivelyTrading") not in (False, "false", "False", 0)     # noqa: E731
+            live = [f for f in funds if f["src"] in ("etfg", "issuer") and f["current"]]
+            off = [f for f in live if f["t"] in prof and not flag(f["t"])]
+            say("funds with a current reading from ETF Global or an issuer: %d; FMP says %d of them do not trade ($%.1fbn): %s" % (
+                len(live), len(off), sum(f["aum"] or 0 for f in off) / 1e9, [(f["t"], f["src"], round((f["aum"] or 0) / 1e9, 1)) for f in sorted(off, key=lambda f: -(f["aum"] or 0))[:16]]))
             est = sorted((f for f in funds if f["src"] == "fmp"), key=lambda f: -(f["aum"] or 0))
-            for lo in (5e9, 1e9, 1e8):
-                big = [f for f in est if (f["aum"] or 0) >= lo]
-                say("estimated tier: %d funds of $%.1fbn or more carry $%.2ftn of its $%.2ftn" % (len(big), lo / 1e9, sum(f["aum"] for f in big) / 1e12, sum(f["aum"] or 0 for f in est) / 1e12))
-            for f in est[:70]:
+            left = head["sources"].get("not_trading_left_out")
+            check(left is not None and not [f for f in est if f["t"] in prof and not flag(f["t"])],
+                  "no estimated fund is one FMP says does not trade; left out %s; the estimated tier is now %d funds, $%.1fbn" % (left, len(est), sum(f["aum"] or 0 for f in est) / 1e9))
+            for f in est[:40]:
                 p_ = prof.get(f["t"]) or {}
-                say("  %-6s %-40s $%7.1fbn hold %-4s w5 %s | active %s vol %s avg %s px %s ipo %s exch %s fund %s" % (
-                    f["t"], str(f.get("name"))[:40], (f["aum"] or 0) / 1e9, f.get("n_hold"), None if f.get("w5") is None else round(f["w5"] / 1e6), p_.get("isActivelyTrading"), p_.get("volume"),
-                    p_.get("averageVolume", p_.get("volAvg")), p_.get("price"), p_.get("ipoDate"), p_.get("exchange"), p_.get("isFund")))
-            notes = [f for f in est if re.search(r"\bETN\b|exchange[- ]traded note|ipath|etracs|\bnotes?\b", str(f.get("name")), re.I)]
-            say("estimated tier: %d funds whose name says a note, carrying $%.2ftn; e.g. %s" % (len(notes), sum(f["aum"] or 0 for f in notes) / 1e12, [(f["t"], round((f["aum"] or 0) / 1e9, 1)) for f in notes[:12]]))
-            idle = [f for f in est if (prof.get(f["t"]) or {}).get("isActivelyTrading") in (False, "false", "False")]
-            say("estimated tier: %d funds FMP says are not actively trading, carrying $%.2ftn; e.g. %s" % (len(idle), sum(f["aum"] or 0 for f in idle) / 1e12, [(f["t"], round((f["aum"] or 0) / 1e9, 1)) for f in idle[:12]]))
-            novol = [f for f in est if not (prof.get(f["t"]) or {}).get("volume")]
-            say("estimated tier: %d funds with no volume in FMP's file, carrying $%.2ftn; e.g. %s" % (len(novol), sum(f["aum"] or 0 for f in novol) / 1e12, [(f["t"], round((f["aum"] or 0) / 1e9, 1)) for f in novol[:12]]))
-            nohold = [f for f in est if not f.get("n_hold")]
-            say("estimated tier: %d funds with no holdings on file, carrying $%.2ftn" % (len(nohold), sum(f["aum"] or 0 for f in nohold) / 1e12))
+                fd = json.loads(kept["data/etf-universe/f/%s.json" % f["t"]][0]) if ("data/etf-universe/f/%s.json" % f["t"]) in kept else {}
+                hrows = ((fd.get("holdings") or {}).get("rows") or [])
+                hsum = sum((x[4] or 0) for x in hrows if len(x) > 4)
+                say("  %-6s %-40s $%7.2fbn hold %-4s top holdings worth $%.2fbn | vol %s avg %s px %s ipo %s" % (
+                    f["t"], str(f.get("name"))[:40], (f["aum"] or 0) / 1e9, f.get("n_hold"), hsum / 1e9, p_.get("volume"), p_.get("averageVolume"), p_.get("price"), p_.get("ipoDate")))
             odd = sorted(t for t in by_t if not re.fullmatch(r"[A-Z0-9]{1,6}([.\-][A-Z0-9]{1,3})?", str(t)))
-            say("tickers that are not a ticker: %d %s" % (len(odd), odd[:30]))
+            check(not odd, "every fund's ticker is a ticker (%d are not: %s)" % (len(odd), odd[:12]))
             from collections import Counter as _C
-            names = _C(re.sub(r"[^a-z0-9]+", " ", str(f.get("name")).lower()).strip() for f in funds if f.get("name"))
-            twice = [(n, [f["t"] for f in funds if re.sub(r"[^a-z0-9]+", " ", str(f.get("name")).lower()).strip() == n]) for n, c in names.items() if c > 1]
+            key = lambda f: re.sub(r"[^a-z0-9]+", " ", str(f.get("name")).lower()).strip()                           # noqa: E731
+            names = _C(key(f) for f in funds if f.get("name") and f["current"])
+            twice = [(n, [f["t"] for f in funds if f["current"] and key(f) == n]) for n, c in names.items() if c > 1]
             twice = sorted(twice, key=lambda x: -max((by_t[t]["aum"] or 0) for t in x[1]))
-            say("funds whose name stands twice: %d; the largest %s" % (len(twice), [(n[:36], [(t, by_t[t]["src"], round((by_t[t]["aum"] or 0) / 1e9, 1)) for t in ts]) for n, ts in twice[:14]]), 3600)
+            say("current funds whose name stands twice: %d; the largest %s" % (len(twice), [(n[:36], [(t, by_t[t]["src"], round((by_t[t]["aum"] or 0) / 1e9, 1)) for t in ts]) for n, ts in twice[:12]]), 3600)
+            say("the largest funds: %s" % [(f["t"], round((f["aum"] or 0) / 1e9), f["src"]) for f in sorted(funds, key=lambda f: -(f["aum"] or 0))[:45]], 3000)
         except Exception as exc:                # noqa: BLE001
             say("estimated tier look: %s %s" % (type(exc).__name__, exc))
         fundlike = [f for f in funds if len(str(f["t"])) == 5 and str(f["t"]).isalpha() and str(f["t"]).endswith("X")]

@@ -19,7 +19,7 @@ import math
 import re
 
 SCHEMA = "etf-universe.v1"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 WINDOWS = (1, 5, 20, 60)
 STALE_DAYS = 6               # a fund whose newest day is older than this against the market's newest day is not ranked
 GAP_DAYS = 5                 # two ledger days further apart than this are not one session apart: no flow is made of them
@@ -195,6 +195,11 @@ def brief(notes, market_day, days=30):
         what = "created and redeemed again" if "heartbeat" in text else ("a day set aside" if "set aside" in text else ("split taken out" if "split" in text else text[:40]))
         out.append("%s %d %s" % (("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")[int(d[5:7]) - 1], int(d[8:10]), what))
     return "; ".join(out) or None
+
+
+def clean_ticker(ticker):
+    """A ticker as an exchange writes it: a catalogue may print a trademark sign after one."""
+    return re.sub(r"[^A-Z0-9.\-]", "", str(ticker or "").upper())
 
 
 def share_class(ticker):
