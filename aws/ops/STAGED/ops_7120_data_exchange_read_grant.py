@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""ops 7120 - let the ops runner READ what the account is entitled to on AWS Data Exchange (one inline grant). APPLY.
+"""ops 7120 - let the ENGINES' role read what the account is entitled to on AWS Data Exchange (one inline grant). APPLY.
 
 Khalid subscribed to ETF Global's three free products on 2026-11-30 (16:35 ET) and asked that everything be made good on
-this end. ops 7119 could not look: the runner (github-actions-justhodl) is answered AccessDenied by Data Exchange.
+this end. Something on this side has to be allowed to read them. Who:
 
-The runner asks as the IAM user github-actions-justhodl. This adds ONE inline policy to it (and to any role named in ROLES):
+  * NOT the ops runner. It is the IAM user github-actions-justhodl, and the sealed guardrail justhodl-deny-rogue-compute
+    (2026-10-20, docs/ops/RUNAWAY_GUARDRAILS.md Layer 0) forbids it to change a user's policies - this op's first
+    version tried and was refused. That seal is Khalid's; it is not gone around (no group policy, no new role).
+  * The engines' role, lambda-execution-role: the guardrails leave a narrow inline grant on a role open (ops 7121 by
+    simulation; ops 6715 and 6717 did the same), and no seal names Data Exchange. justhodl-etf-global runs under it.
+
+This adds ONE inline policy to that role:
   dataexchange-entitled-read
       Allow  dataexchange: ListDataSets, GetDataSet, ListDataSetRevisions, GetRevision, ListRevisionAssets, GetAsset,
              GetJob, StartJob, CancelJob                                      (reading, and running an export it made)
       Allow  dataexchange: CreateJob  ONLY for the three EXPORT job types     (a file out to a signed address or to S3)
-It allows no subscribing, no publishing, no data set / revision / asset to be made, changed or deleted, and no import.
-It prints the role's existing statements (actions and resources only), puts the policy, and simulates until IAM agrees -
-and that a publishing action stays denied. Reversible: delete the inline policy. Re-runnable (the same document again).
-No key involved.
+It allows no subscribing (the seal denies that too), no publishing, no data set / revision / asset to be made, changed or
+deleted, and no import. It prints the role's policy NAMES, puts the policy, and simulates until IAM agrees - and that
+publishing stays denied. Reversible: delete the inline policy. Re-runnable (the same document again). No key involved.
 """
 from pathlib import Path
 import json
@@ -27,7 +32,7 @@ sys.path.insert(0, str(ROOT / "aws" / "ops"))
 from ops_report import report  # noqa: E402
 
 NAME = "ops_7120_data_exchange_read_grant"
-ROLES = ()                         # roles granted beside the runner itself (the engine's, when it is born)
+ROLES = ("lambda-execution-role",)
 POLICY = "dataexchange-entitled-read"
 READ = ["dataexchange:ListDataSets", "dataexchange:GetDataSet", "dataexchange:ListDataSetRevisions", "dataexchange:GetRevision", "dataexchange:ListRevisionAssets", "dataexchange:GetAsset",
         "dataexchange:GetJob", "dataexchange:StartJob", "dataexchange:CancelJob"]
@@ -44,7 +49,7 @@ def statements(doc):
 
 
 def grant(iam, r, kind, name, arn):
-    """Put the inline policy on a user or a role; where a user's inline room is full, a managed policy of the same document is attached instead."""
+    """Put the inline policy on a role and prove by simulation what it lets through. A user is never granted here."""
     from botocore.exceptions import ClientError
     r.section("%s %s" % (kind, name))
     if kind == "user":
@@ -60,29 +65,15 @@ def grant(iam, r, kind, name, arn):
     before = {e["EvalActionName"]: e["EvalDecision"] for e in iam.simulate_principal_policy(PolicySourceArn=arn, ActionNames=READ[:6] + MUST_STAY_DENIED)["EvaluationResults"]}
     r.log("before: %s" % before)
     how = "inline"
+    doc_text = json.dumps(DOC, separators=(",", ":"))
     try:
         if kind == "user":
-            iam.put_user_policy(UserName=name, PolicyName=POLICY, PolicyDocument=json.dumps(DOC))
-        else:
-            iam.put_role_policy(RoleName=name, PolicyName=POLICY, PolicyDocument=json.dumps(DOC))
+            raise SystemExit("a user is not granted here: the sealed guardrails forbid it")
+        iam.put_role_policy(RoleName=name, PolicyName=POLICY, PolicyDocument=doc_text)
     except ClientError as exc:
         code = exc.response.get("Error", {}).get("Code")
-        if code != "LimitExceeded" and code != "LimitExceededException":
-            raise
-        # a user's inline policies share 2,048 characters: the same document as a managed policy, attached
-        how = "managed"
-        account = arn.split(":")[4]
-        parn = "arn:aws:iam::%s:policy/justhodl-%s" % (account, POLICY)
-        try:
-            iam.create_policy(PolicyName="justhodl-" + POLICY, PolicyDocument=json.dumps(DOC), Description="Read what the account is entitled to on AWS Data Exchange; export jobs only (ops 7120)")
-        except ClientError as exc2:
-            if exc2.response.get("Error", {}).get("Code") != "EntityAlreadyExists":
-                raise
-        if kind == "user":
-            iam.attach_user_policy(UserName=name, PolicyArn=parn)
-        else:
-            iam.attach_role_policy(RoleName=name, PolicyArn=parn)
-        r.log("the inline room is full (%s): attached the managed policy justhodl-%s instead" % (code, POLICY))
+        r.fail("the policy was not put (%s): nothing else is tried" % code)
+        return False
     r.log("put %s %s: %s" % (how, POLICY, json.dumps(DOC)))
     after = {}
     for _ in range(12):
@@ -104,23 +95,10 @@ def main():
     iam = boto3.client("iam", config=CFG)
     fails = 0
     with report(NAME) as r:
-        r.heading("7120 - the ops runner may read what the account is entitled to on AWS Data Exchange (one grant)")
-        me = boto3.client("sts", region_name="us-east-1").get_caller_identity()["Arn"]
-        targets = []
-        if ":user/" in me:
-            targets.append(("user", me.split(":user/")[1].split("/")[-1], me))
-        elif ":assumed-role/" in me:
-            role_name = me.split(":assumed-role/")[1].split("/")[0]
-            targets.append(("role", role_name, iam.get_role(RoleName=role_name)["Role"]["Arn"]))
-        r.log("the runner asks as a %s" % (targets[0][0] if targets else "principal of a kind this op does not know"))
+        r.heading("7120 - the engines' role may read what the account is entitled to on AWS Data Exchange (one inline grant)")
         for role_name in ROLES:
-            targets.append(("role", role_name, iam.get_role(RoleName=role_name)["Role"]["Arn"]))
-        if not targets:
-            r.fail("nobody to grant")
-            raise SystemExit(1)
-        for kind, name, arn in targets:
-            fails += not grant(iam, r, kind, name, arn)
-        r.kv(principals=len(targets), failed=fails, policy=POLICY)
+            fails += not grant(iam, r, "role", role_name, iam.get_role(RoleName=role_name)["Role"]["Arn"])
+        r.kv(principals=len(ROLES), failed=fails, policy=POLICY)
         if fails:
             raise SystemExit(1)
 

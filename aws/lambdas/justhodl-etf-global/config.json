@@ -1,0 +1,11 @@
+{
+  "runtime": "python3.12",
+  "memory": 1024,
+  "timeout": 600,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "ETF Global's own files from AWS Data Exchange (the account's free subscription): daily fund flows, constituents and fund profiles of every US-listed ETF - the feed Massive resold, without Massive. 0.1.0 looks only; no schedule yet.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  }
+}
