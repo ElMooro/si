@@ -137,13 +137,12 @@ def main():
         check(sum(1 for f in ledger.values() if f.get("rows")) >= 5500 and len(info) >= 7000, "%d funds have a row, %d are described; the longest ledger is %d days" % (sum(1 for f in ledger.values() if f.get("rows")), len(info), deep))
         coarse = [t for t, d in info.items() if not d.get("fine") and (ledger.get(t) or {}).get("rows") and d.get("seen") == (man.get("generated_at") or "")[:10]]
         say("funds described as rounded today that hold rows from an earlier, finer figure: %d %s" % (len(coarse), coarse[:10]))
-        # the universe reads a fund's copy only when the figure can be the listed fund's own: within 1.5 times FMP's market value of it, either way
+        # the universe reads a fund's copy only when the figure is the listed fund's own and not a whole fund's (every share class): eu_build.copy_same
         fmp_led = (get("data/warm/etf-bank/ledger/fmp.json.gz") or {}).get("funds") or {}
         cap_of = {t: (f.get("rows") or [[None, None, None, None]])[0][3] for t, f in fmp_led.items()}
-        apart = sorted(((f["rows"][0][3], t, cap_of.get(t)) for t, f in ledger.items() if f.get("rows") and not B.copy_fits(f["rows"][0][3], cap_of.get(t))), reverse=True)
-        say("funds whose figure is far from FMP's own market value of the fund (a whole fund's assets, every share class): %d, %s; the largest (figure, market value, $m) %s" % (
-            len(apart), bn(sum(a for a, _t, _c in apart)), [(t, round(a / 1e6), round((c or 0) / 1e6)) for a, t, c in apart[:12]]))
-        not_the_etf = {t for _a, t, _c in apart}
+        known = (get("data/warm/etf-universe/_state/state.json.gz") or {}).get("copy_same") or {}
+        say("verdicts the universe has kept (what ETF Global said of a fund's copied figure while it was there): %d funds, %d the fund's own, %d not" % (
+            len(known), sum(1 for v in known.values() if v and v[0]), sum(1 for v in known.values() if v and not v[0])))
 
         # ------------------------------------------------------------------------- 3. the copy against ETF Global
         r.section("3. Flows made of the copy against ETF Global's for the same days")
@@ -159,6 +158,16 @@ def main():
         eg = {t: B.series_etfg(rows) for t, rows in eg_rows.items()}
         eg_newest = max((max(s_) for s_ in eg.values() if s_), default=None)
         say("ETF Global's files: %s; %d funds; its newest day %s" % ([k.rsplit("/", 1)[-1] for k in keys], len(eg), eg_newest))
+        not_the_etf, how = set(), Counter()
+        for t, f in ledger.items():
+            if f.get("rows"):
+                reads, verdict = B.copy_same(f["rows"][0], eg.get(t) or {}, cap_of.get(t), (known.get(t) or [None])[0])
+                how["ETF Global, now" if verdict is not None else "remembered" if t in known else "an older figure or FMP's market value"] += 1
+                if not reads:
+                    not_the_etf.add(t)
+        apart = sorted(((ledger[t]["rows"][0][3], t) for t in not_the_etf), reverse=True)
+        say("whose fund a copied figure is, told by: %s" % dict(how))
+        say("not the listed fund's own (a whole fund's, every share class) and not read: %d funds, %s; the largest ($m) %s" % (len(apart), bn(sum(a for a, _t in apart)), [(t, round(a / 1e6)) for a, t in apart[:16]]))
         by_iss, told = {}, Counter()
         if deep < 4:
             say("no fund has four days yet: the comparison begins when the ledger is four sessions deep (it is %d)" % deep)

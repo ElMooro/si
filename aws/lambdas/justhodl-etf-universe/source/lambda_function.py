@@ -238,12 +238,8 @@ def build(event, log, generated):
             copies[ct] = f.get("rows") or []
     ledger_at["copy"] = copy_doc.get("updated_at")
     log.append("the issuers' net assets at FMP (justhodl-etf-assets): %d funds, written %s" % (len(copies), ledger_at["copy"]))
-    # a figure far from FMP's own market value of the fund is a whole fund's (every share class), or not this fund's: not read
-    apart = sorted(((rows[0][3], t, (meta.get(t) or {}).get("cap")) for t, rows in copies.items() if rows and not B.copy_fits(rows[0][3], (meta.get(t) or {}).get("cap"))), reverse=True)
-    for _a, t, _c in apart:
-        del copies[t]
-    log.append("the issuers' net assets at FMP, far from FMP's own market value of the fund and not read: %d funds, $%.1fbn; the largest (figure, market value, $m): %s" % (
-        len(apart), sum(a for a, _t, _c in apart) / 1e9, [(t, round(a / 1e6), round((c or 0) / 1e6)) for a, t, c in apart[:14]]))
+    known = dict((get_json(STATE_KEY) or {}).get("copy_same") or {})      # {fund: [what ETF Global said of its copied figure, the day]} - kept for when ETF Global is gone
+    not_own, said = [], Counter()
     issuer_of = B.issuer_of
 
     named = set(eg) | set(prof)                                         # ETF Global lists exchange-traded funds only
@@ -263,6 +259,15 @@ def build(event, log, generated):
                 iss.update(B.series_issuer(f["rows"]))
         e_s, e_n = B.repair(B.series_etfg(eg.get(t) or []))
         i_s, i_n = B.repair(iss)
+        if copies.get(t):
+            # is the copied figure the listed fund's own, or a whole fund's (every share class)?
+            reads, verdict = B.copy_same(copies[t][0], e_s, (meta.get(t) or {}).get("cap"), (known.get(t) or [None])[0])
+            if verdict is not None:
+                known[t] = [verdict, copies[t][0][0]]
+            said["ETF Global, now" if verdict is not None else "remembered" if t in known else "an older figure or FMP's market value"] += 1
+            if not reads:
+                not_own.append((copies[t][0][3], t))
+                del copies[t]
         sound = B.copy_sound(copies.get(t))                                 # None: too few days to tell - not a series yet
         copy_told[sound] += 1
         c_s, c_n = B.repair(B.series_copy(copies.get(t))) if sound else ({}, [])
@@ -285,6 +290,9 @@ def build(event, log, generated):
             notes[t] = [n for n in noted[t][src] if n[0] in s][-8:]
     n_both = sum(1 for e_s, i_s, _c in both.values() if e_s and i_s)
     log.append("the issuers' net assets at FMP as a series: sound %d funds, an old figure beside a new NAV %d, too few days to tell %d" % (copy_told[True], copy_told[False], copy_told[None]))
+    not_own.sort(reverse=True)
+    log.append("the issuers' net assets at FMP, whose fund: told by %s; not the listed fund's own (a whole fund's, every share class) and not read: %d funds, $%.1fbn; the largest ($m) %s" % (
+        dict(said), len(not_own), sum(a for a, _t in not_own) / 1e9, [(t, round(a / 1e6)) for a, t in not_own[:14]]))
     del both
 
     funds = []
@@ -441,7 +449,7 @@ def build(event, log, generated):
     classes = [{"name": c, "val": r0(cls_tot[c][0]), "funds": cls_tot[c][1], "lt1": r0(cls_tot[c][2]), "lt5": r0(cls_tot[c][3]), "lt20": r0(cls_tot[c][4])} for c in B.LINE_CLASSES if c in cls_tot]
     log.append("what funds hold, by what a line is: %s" % [(c["name"], round((c["val"] or 0) / 1e9), c["funds"], round((c["lt5"] or 0) / 1e9, 2)) for c in classes])
     return {"funds": funds, "classes": classes, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold), "whole_funds": len(whole_fund), "from_holdings": from_holdings, "namesakes": dict(namesakes),
-            "both_sources": n_both, "splits": sum(1 for v in notes.values() for n in v if "split" in n[1]), "set_aside": sum(1 for v in notes.values() for n in v if "set aside" in n[1]),
+            "copy_same": known, "both_sources": n_both, "splits": sum(1 for v in notes.values() for n in v if "split" in n[1]), "set_aside": sum(1 for v in notes.values() for n in v if "set aside" in n[1]),
             "round_trips": sum(1 for v in notes.values() for n in v if "heartbeat" in n[1]), "share_classes": len(classes), "not_trading": not_trading,
             "inputs": {"etf_global_files": eg_files, "profiles_built_at": prof_built, "profiles": len(prof), "ledgers_updated_at": ledger_at, "fmp_profile_date": fmp_day},
             "profiles": (prof, prof_built) if prof_new else None}
@@ -536,7 +544,7 @@ def run(event, context):
     put(HEAD_KEY, writes[HEAD_KEY][0])                                  # the headline last: it names the others
     for k in changed:
         hashes[k] = writes[k][1]
-    state.update(hashes=hashes, updated_at=generated, as_of=res["market_day"], version=B.VERSION)
+    state.update(hashes=hashes, updated_at=generated, as_of=res["market_day"], version=B.VERSION, copy_same=res["copy_same"])
     put(STATE_KEY, pack(state, gz=True)[0], "no-cache")
     summary["seconds"] = round(time.time() - t0, 1)
     return summary

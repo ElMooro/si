@@ -85,10 +85,21 @@ def test_an_old_figure_beside_a_new_nav_is_told_and_not_read_as_flows():
 
 
 def test_a_whole_funds_assets_are_not_the_etfs():
-    assert B.copy_fits(124071547788, 124.3e9) and B.copy_fits(46.0e9, 45.1e9)                # FMP's shares lag by days: a few percent apart is the same fund
-    assert not B.copy_fits(43.7e9, 2.1e9) and not B.copy_fits(1.0e12, 2.3e12)                # every share class of a fund against its exchange-traded class; and the other way
-    assert B.copy_fits(5e9, None) and B.copy_fits(5e9, 0) and B.copy_fits(None, 5e9)          # nothing to hold it against: it stands
-    assert B.copy_fits(1.49e9, 1e9) and not B.copy_fits(1.51e9, 1e9) and B.copy_fits(0.67e9, 1e9) and not B.copy_fits(0.66e9, 1e9)
+    # DFAC on 2026-11-27 (ops 7077): 85.3bn on the issuer's page as FMP carries it, 49bn at ETF Global - every share class of the fund
+    row = lambda aum: ["2026-11-27", 43.58, aum / 43.58, aum]                                      # noqa: E731
+    now = {"2026-11-25": [0.0, 2.0e9, 49.0], "2026-11-27": [0.0, 1.0e9, 49.0]}
+    assert B.copy_same(row(49.4e9), now, None) == (True, True) and B.copy_same(row(55e9), now, None) == (True, True)     # a day's creations apart is the same fund
+    assert B.copy_same(row(85.3e9), now, None) == (False, False)                                    # told, and the verdict is one to keep
+    assert B.copy_same(row(49.4e9), {"2026-11-24": [0.0, 1.0e9, 49.0]}, None) == (True, True)       # ETF Global's row a few days back still tells
+    # ETF Global's row is weeks old (it stopped): the verdict kept decides; with none, its old figure within half again either way
+    old = {"2026-10-02": [0.0, 1.092e9, 44.95]}
+    assert B.copy_same(row(85.3e9), old, 46.5e9) == (False, None) and B.copy_same(row(55e9), old, None) == (True, None)
+    assert B.copy_same(row(85.3e9), old, None, known=True) == (True, None) and B.copy_same(row(49e9), old, None, known=False) == (False, None)
+    # a fund ETF Global never listed: FMP's own market value of it. Its shares there lag by weeks - a fund that doubled is still itself, one thirteen times over is not
+    assert B.copy_same(row(19.8e9), {}, 10.3e9) == (True, None) and B.copy_same(row(43.7e9), {}, 3.2e9) == (False, None)
+    assert B.copy_same(row(5e9), {}, None) == (True, None) and B.copy_same(row(5e9), {}, 0) == (True, None)             # nothing to hold it against: it stands
+    assert B.copy_same(row(5e9), {}, 5e9, known=False) == (False, None)
+    assert B.copy_fits(1.49e9, 1e9, 1.5) and not B.copy_fits(1.51e9, 1e9, 1.5) and B.copy_fits(0.67e9, 1e9, 1.5) and not B.copy_fits(0.66e9, 1e9, 1.5)
 
 
 def test_the_copy_is_read_when_etf_global_has_stopped_and_no_issuer_file_covers_the_fund():

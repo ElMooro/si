@@ -9,7 +9,8 @@ A fund's flow on a day = the shares it created or redeemed x its NAV. Four sourc
            by justhodl-etf-assets: the series that remains for a fund no issuer file covers when ETF Global's feed
            has stopped. A day's flow smaller than the rounding in the NAV is held until it shows (series_copy); a
            fund whose page pairs an old figure with a new NAV is told and not read from it (copy_sound), nor is
-           one whose figure is far from FMP's own market value of the fund (a whole fund's assets: copy_fits).
+           one whose figure is a whole fund's and not the listed class's (copy_same: told by ETF Global while it
+           is there, and remembered).
   fmp      FMP's shares for the fund, which it refreshes every few days: an estimate, dated when FMP changed it.
 
 A fund is read from ONE source - the issuer's own once it reaches back 21 days, ETF Global's while it is current,
@@ -122,17 +123,45 @@ def series_issuer(rows):
 COPY_MIN = 5                 # sessions of the issuer's net assets at FMP from which a fund is read from them when nothing better is current
 NAV_STEP = 0.01              # FMP gives a fund's NAV to the cent
 SOUND_MIN = 8                # rows from which a copied series can be told sound or not
-APART = 1.5                  # a copied figure this many times FMP's own market value of the fund, or that many times under it, is not the fund's alone
+SAME_NEAR = 0.20             # ETF Global's net assets of a fund and the copy's, days apart at most, are the same fund's within this
+APART_OLD = 1.5              # against ETF Global's figure of weeks or months ago
+APART_CAP = 2.5              # against FMP's market value of the fund (its shares there lag by weeks: a fund that doubled is still itself)
+NEAR_DAYS = 5
 
 
-def copy_fits(aum, cap):
-    """Whether a copied net-assets figure can be the listed fund's own: within APART times FMP's market value of the
-    fund (its price x its shares) either way. An issuer's page can give the WHOLE fund - every share class of a fund
-    whose exchange-traded shares are one class of it - and a quotient of that is not the ETF's shares, nor its change
-    the ETF's flow. With no market value to hold it against, the figure stands."""
-    if not aum or not cap:
+def copy_fits(aum, ref, apart=APART_CAP):
+    """Whether a copied net-assets figure is within `apart` times a figure it is held against, either way. With nothing
+    to hold it against, it stands."""
+    if not aum or not ref:
         return True
-    return 1.0 / APART <= aum / cap <= APART
+    return 1.0 / apart <= aum / ref <= apart
+
+
+def copy_same(row, etfg, cap, known=None):
+    """(read it?, what ETF Global says or None) for a fund's newest copied row [date, nav, shares, net assets].
+
+    An issuer's page can give the WHOLE fund - every share class of a fund whose exchange-traded shares are one class
+    of it (measured 2026-11-30: DFAC 85bn there, 49bn at ETF Global). A quotient of that is not the ETF's shares, nor
+    its change the ETF's flow. So a copied figure is read only when it is the listed fund's own:
+      * ETF Global has the fund on the copy's day, or within NEAR_DAYS of it: the two are within a fifth of each
+        other (a day's creations and a few days' prices lie between them; a whole fund is half again as large or
+        more), or not. That is a verdict, and it is kept (`known`) for the day ETF Global is gone;
+      * else the verdict kept, if there is one;
+      * else ETF Global's older figure, within APART_OLD times either way;
+      * else (ETF Global never listed the fund) FMP's own market value of it, within APART_CAP times either way."""
+    day, aum = row[0], row[3]
+    if etfg:
+        d = day if day in etfg else max(etfg)
+        ref = (etfg[d][1] or 0) * (etfg[d][2] or 0)
+        if ref:
+            if abs(days_between(d, day)) <= NEAR_DAYS:
+                verdict = copy_fits(aum, ref, 1.0 + SAME_NEAR)
+                return verdict, verdict
+            if known is None:
+                return copy_fits(aum, ref, APART_OLD), None
+    if known is not None:
+        return bool(known), None
+    return copy_fits(aum, cap), None
 
 
 def copy_sound(rows):

@@ -108,6 +108,9 @@ def main():
         say("the same funds on the site now (their source, their assets $m) against this run: %s" % [
             (f["t"], (was_by.get(f["t"]) or {}).get("src"), round(((was_by.get(f["t"]) or {}).get("aum") or 0) / 1e6), round((f.get("aum") or 0) / 1e6)) for f in sorted(copied, key=lambda f: -(f.get("aum") or 0))[:14]])
         check(head.get("version") == "1.2.0" and m and int(m.group(1)) >= 5000, "version %s read the copy ledger: %s funds" % (head.get("version"), m.group(1) if m else None))
+        w = re.search(r"told by (\{.*?\}); not the listed fund's own.*?not read: (\d+) funds, \$([\d.]+)bn", " ".join(notes_))
+        check(bool(w) and int(w.group(2)) <= 400 and "ETF Global, now" in w.group(1),
+              "whose fund a copied figure is, is told by ETF Global while it is there (%s); %s funds, $%sbn, carry a whole fund's assets and are not read" % (w.group(1) if w else None, w.group(2) if w else None, w.group(3) if w else None))
         check(sum(f.get("aum") or 0 for f in copied) <= 0.01 * whole_ and abs((now_.get("etfg") or 0) - (was.get("etfg") or 0)) <= 150 + len(copied) and (now_.get("issuer") or 0) >= (was.get("issuer") or 0) - 5,
               "while ETF Global is current nothing moves: %s funds on ETF Global (%s on the site), %s on their issuers' files (%s); %d funds, %.2f%% of the dollars, that had only an estimate now carry the issuer's net assets" % (
                   now_.get("etfg"), was.get("etfg"), now_.get("issuer"), was.get("issuer"), len(copied), 100.0 * sum(f.get("aum") or 0 for f in copied) / max(1.0, whole_)))
