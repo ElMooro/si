@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 1536,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Fund issuers' own holdings files kept in the warehouse, every asset class: State Street, Vanguard, First Trust, Global X, ARK, KraneShares, ProShares, VanEck, YieldMax, Innovator. A bank: it asks the issuers; engines read the warehouse.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-etf-issuers-daily",
+    "cron": "cron(26 11 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Issuers' holdings files, daily 11:26 UTC, before the ETF universe (12:12) reads them"
+  }
+}
