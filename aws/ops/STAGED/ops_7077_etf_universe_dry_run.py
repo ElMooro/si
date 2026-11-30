@@ -229,6 +229,36 @@ def main():
             say("IVV: series %d days, last %s; holdings %s as of %s from %s; first %s; changes %s" % (len(sample["series"]), sample["series"][-1:], sample["holdings"]["n"], sample["holdings"]["as_of"],
                 sample["holdings"]["source"], sample["holdings"]["rows"][:2], (sample["changes"] or {}).get("n")))
 
+        r.heading("4c. Every asset class (1.1.0): what the funds hold line by line, and where their flows went")
+        cls = (head.get("lookthrough") or {}).get("classes") or []
+        for c in cls:
+            say("  %-36s funds hold $%.1fbn; %d funds have 1%% or more in it; flows into it: 1 day $%.2fbn, 5 days $%.2fbn, 20 days $%.2fbn" % (
+                c["name"], (c["val"] or 0) / 1e9, c["funds"], (c["lt1"] or 0) / 1e9, (c["lt5"] or 0) / 1e9, (c["lt20"] or 0) / 1e9))
+        val = {c["name"]: c["val"] or 0 for c in cls}
+        whole = sum(val.values())
+        check(val.get("US stocks", 0) > 5e12 and val.get("Treasuries", 0) > 2e11 and val.get("Corporate and other bonds", 0) > 2e11 and val.get("Foreign stocks", 0) > 3e11,
+              "US stocks $%.2ftn, foreign stocks $%.2ftn, Treasuries $%.2ftn, agency and mortgage $%.2ftn, municipal $%.2ftn, corporate and other bonds $%.2ftn, cash $%.2ftn" % tuple(
+                  val.get(k, 0) / 1e12 for k in ("US stocks", "Foreign stocks", "Treasuries", "Agency, mortgage and asset-backed", "Municipal bonds", "Corporate and other bonds", "Cash")))
+        check(val.get("Not told", 0) <= 0.08 * max(1.0, whole), "lines no file and no word names: $%.1fbn of $%.1fbn (%.1f%%)" % (val.get("Not told", 0) / 1e9, whole / 1e9, 100.0 * val.get("Not told", 0) / max(1.0, whole)))
+        look = [f for f in funds if f["current"] and not f["lev"]]
+        s5, c5 = sum(f["w5"] or 0 for f in look), sum(c["lt5"] or 0 for c in cls)
+        check(abs(c5 - s5) <= 0.15 * abs(s5) + 2e9, "the classes' flows add to the unleveraged funds' flows, less the funds with no holdings on file: $%.2fbn against $%.2fbn" % (c5 / 1e9, s5 / 1e9))
+        srcs = Counter()
+        for k, (b, _m) in kept.items():
+            if "/f/" in k:
+                srcs[json.loads(b)["holdings"]["source"] or "none"] += 1
+        say("funds by where their holdings come from: %s" % dict(srcs.most_common()))
+        for t in ("SPY", "BND", "VOO", "AGG", "TLT", "MUB", "HYG", "JEPI", "BIL", "FIXD", "SMH", "ARKK", "BOTZ", "TQQQ", "TSLY", "AOR"):
+            k = "data/etf-universe/f/%s.json" % t
+            if k in kept:
+                fd = json.loads(kept[k][0])
+                say("  %-5s holdings from %s as of %s (%d lines): %s" % (t, fd["holdings"]["source"], fd["holdings"]["as_of"], fd["holdings"]["n"], fd.get("mix")))
+        for t, want in (("BND", "Treasuries"), ("SPY", "US stocks"), ("MUB", "Municipal bonds")):
+            k = "data/etf-universe/f/%s.json" % t
+            if k in kept:
+                mix = dict(json.loads(kept[k][0]).get("mix") or [])
+                check(mix.get(want, 0) >= 30, "%s is %s%% %s" % (t, mix.get(want), want))
+
         r.heading("5. No identifier in any document")
         cusips = set()
         try:

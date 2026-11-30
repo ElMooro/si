@@ -176,6 +176,22 @@ test('on the page the three desks stand beside the first three: a tab reads its 
   assert.ok(view.innerHTML.includes('Dark pools and off-exchange trading') && view.innerHTML.includes('Back to the desk'));
 });
 
+test('every asset class: the look-through tab sums the funds\' flows by what each line is, and a fund\'s sheet says what its lines are', () => {
+  const U = { as_of: '2026-11-27', lookthrough: { bought: [], sold: [], classes: [{ name: 'US stocks', val: 9e12, funds: 3000, lt1: 2e9, lt5: 3.1e10, lt20: 9e10 }, { name: 'Treasuries', val: 1.2e12, funds: 400, lt1: 1e9, lt5: 8e9, lt20: 2e10 },
+    { name: 'Corporate and other bonds', val: 9e11, funds: 600, lt1: -2e8, lt5: -1.5e9, lt20: 4e9 }, { name: 'Not told', val: 1e11, funds: 50, lt1: 0, lt5: 1e8, lt20: 0 }] } };
+  const html = M.lookHtml(U), t = text(html);
+  assert.ok(t.includes('Every asset class what the funds hold, line by line, and where their flows went · 5 days'));
+  const pic = html.split('Every asset class')[1].split('data-im-grid')[0];
+  assert.ok(pic.includes('US stocks') && pic.includes('Treasuries') && pic.includes('url(#im-h-lc)') && !pic.includes('Not told'), 'money into a class is solid, money out of it hatched; lines nobody could name are in the list, not the picture');
+  const g = html.split('data-im-grid="l-cls"')[1];
+  for (const s of ['US stocks', '+$31.0B', '$9.00T', 'Corporate and other bonds', '−$1.50B', 'Not told']) assert.ok(text(g).includes(s), s);
+  assert.ok(!text(M.lookHtml({ as_of: '2026-11-27', lookthrough: { bought: [], sold: [] } })).includes('Every asset class'), 'a document from before the classes says nothing of them');
+  const lists = M.fundLists({ holdings: { n: 2, rows: [], as_of: '2026-11-27' }, mix: [['Treasuries', 80.2], ['Agency, mortgage and asset-backed', 15.1], ['Cash', 4.7]], series: [] });
+  assert.deepEqual(lists.map((x) => x.id), ['fd-hold', 'fd-mix', 'fd-days']);
+  assert.ok(text(M.gridHtml(lists[1])).includes('Treasuries 80.20%'));
+  assert.deepEqual(M.fundLists({ holdings: { n: 0, rows: [] }, series: [] }).map((x) => x.id), ['fd-hold', 'fd-days']);
+});
+
 test('the page loads the second script before the desk is mounted; the scripts read the warehouse and show no identifier', () => {
   const a = PAGE.indexOf('/jh-institutional-money.js?v='), b = PAGE.indexOf('/jh-institutional-money-more.js?v='), c = PAGE.indexOf('window.JHInstitutionalMoney.mount(window)');
   assert.ok(a > 0 && a < b && b < c);

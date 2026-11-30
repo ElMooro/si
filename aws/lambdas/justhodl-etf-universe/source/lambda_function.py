@@ -45,6 +45,7 @@ ETFG_FLOWS = "data/warm/polygon-bank/etf-global-fund-flows-by-date/"
 ETFG_PROFILES = "data/warm/polygon-bank/etf-global-profiles/"
 LEDGER = "data/warm/etf-bank/ledger/%s.json.gz"
 ISSUER_HOLDINGS = "data/warm/etf-bank/holdings/"
+MORE_HOLDINGS = "data/warm/etf-issuers/holdings/"   # justhodl-etf-issuers: State Street, Vanguard, First Trust, Global X, ARK, KraneShares, ProShares, VanEck, YieldMax, Innovator
 FMP_HOLDINGS = "data/warm/fmp-bank/etf-holder-bulk/"
 ISSUERS = ("ishares", "ssga", "invesco", "proshares", "direxion")
 PROFILE_DAYS = 7
@@ -199,11 +200,18 @@ def fmp_holdings(funds, log):
 
 
 def issuer_holdings(log):
-    keys = [k for k, _s, _m in listing(ISSUER_HOLDINGS) if k.endswith(".json.gz")]
-    with ThreadPoolExecutor(32) as ex:
-        docs = [d for d in ex.map(get_json, keys) if d and d.get("fund") and d.get("rows")]
-    log.append("issuers' own holdings in the ETF bank: %d funds" % len(docs))
-    return {d["fund"]: d for d in docs}
+    """{fund: the issuer's own holdings} from the two banks that keep them; where both hold a fund, the newer publication."""
+    out, counts = {}, {}
+    for prefix in (ISSUER_HOLDINGS, MORE_HOLDINGS):
+        keys = [k for k, _s, _m in listing(prefix) if k.endswith(".json.gz")]
+        with ThreadPoolExecutor(32) as ex:
+            docs = [d for d in ex.map(get_json, keys) if d and d.get("fund") and d.get("rows")]
+        counts[prefix.split("/")[2]] = len(docs)
+        for d in docs:
+            if d["fund"] not in out or str(d.get("as_of") or "") > str(out[d["fund"]].get("as_of") or ""):
+                out[d["fund"]] = d
+    log.append("issuers' own holdings in the banks: %s; %d funds" % (counts, len(out)))
+    return out
 
 
 # ------------------------------------------------------------------------------------------------------------- build
@@ -300,17 +308,21 @@ def build(event, log, generated):
     from_holdings = 0
     namesakes, odd = Counter(), []
     fmp_off, fmp_mv, fmp_eg = Counter(), Counter(), []
+    cls_tot = {}                                          # what funds hold by what a line is: [dollars, funds, flow x share for 1 / 5 / 20 days]
 
     def h_src_of(d):
         return d.get("source") or "issuer"
     for f in funds:
         t = f["t"]
         d = own.get(t)
+        muni = bool(re.search(r"muni", " ".join(str(f.get(k) or "") for k in ("cat", "focus", "name")), re.I))
         if d:
             rows = [{"t": B.ticker_of(x.get("t")), "n": B.no_ids(x.get("n"))[:70], "w": x.get("w"), "q": x.get("q"), "mv": x.get("mv"), "px": x.get("px")} for x in d["rows"]]
+            is_us = B.us_by_price if d.get("place") == "price" else B.us_line      # a file that gives no exchange is told by currency and price
             for r, x in zip(rows, d["rows"]):                           # is the line the US-listed security its ticker names, or a namesake abroad, a bond, a currency
                 a = r["t"]
-                r["us"] = bool(a and a in meta and B.us_line(x, meta[a].get("price")))
+                r["us"] = bool(a and a in meta and is_us(x, meta[a].get("price")))
+                r["c"] = B.line_class(x, r["us"], bool(r["us"] and meta[a].get("etf")), muni)
                 if a and a in meta and not r["us"]:
                     namesakes[h_src_of(d)] += 1
                     odd.append((r.get("mv") or 0.0, t, a, str(r.get("n"))[:40], x.get("cls"), x.get("exch") or x.get("loc")))
@@ -329,6 +341,8 @@ def build(event, log, generated):
                     if B.par_line(r, meta[a]["price"]):
                         r["us"] = False
                         namesakes["FMP holdings file"] += 1
+                us = bool(a and a in meta and r.get("us", True))
+                r["c"] = B.line_class(r, us, bool(us and meta[a].get("etf")), muni)
             h_asof, h_src, chg = hold[t][1], "FMP holdings file", None
         else:
             rows, h_asof, h_src, chg = [], None, None, None
@@ -342,6 +356,17 @@ def build(event, log, generated):
             from_holdings += 1
         look = not f["lev"] and f["current"]
         flows = (f["w1"], f["w5"], f["w20"]) if look else None
+        mix = B.class_dollars(rows, f["aum"])
+        whole = sum(v for v in mix.values() if v > 0)
+        shares_by_class = sorted(((c, round(100.0 * v / whole, 2)) for c, v in mix.items() if whole and v / whole >= 0.0005), key=lambda kv: -kv[1])
+        if f["current"] and whole:
+            for c, v in mix.items():
+                agg = cls_tot.setdefault(c, [0.0, 0, 0.0, 0.0, 0.0])
+                agg[0] += v
+                agg[1] += 1 if v / whole >= 0.01 else 0
+                if flows and v > 0:
+                    for i in range(3):
+                        agg[2 + i] += (flows[i] or 0.0) * v / whole
         for x in rows:
             a = x["t"]
             if a and a in meta and a != t and x.get("us", True):
@@ -352,6 +377,7 @@ def build(event, log, generated):
                "series_columns": ["date", "flow_usd", "shares", "nav", "source"], "series": [[d_] + [r0(s[d_][0]), r0(s[d_][1]), s[d_][2], s[d_][3]] for d_ in days],
                "notes": notes.get(t) or [],
                "holdings": {"as_of": h_asof, "source": h_src, "n": len(rows), "columns": ["ticker", "name", "weight_pct", "shares", "value_usd"], "rows": B.top_rows(rows)},
+               "mix_columns": ["what the lines are", "share_pct"], "mix": shares_by_class,
                "changes": chg}
         blobs["%s/f/%s.json" % (OUT, safe(t))] = pack(doc)
     del hold
@@ -375,7 +401,9 @@ def build(event, log, generated):
     log.append("lines of FMP's file worth a unit far from the stock's price (only those under a fifth are set aside): %s; dollars %s; the largest of each %s" % (
         dict(fmp_off), {k: round(v / 1e9, 2) for k, v in fmp_mv.items()},
         {b: [(f_, a_, n_, x_) for _mv, _b, f_, a_, n_, x_ in heapq.nlargest(7, [e for e in fmp_eg if e[1] == b])] for b in fmp_off}))
-    return {"funds": funds, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold), "from_holdings": from_holdings, "namesakes": dict(namesakes),
+    classes = [{"name": c, "val": r0(cls_tot[c][0]), "funds": cls_tot[c][1], "lt1": r0(cls_tot[c][2]), "lt5": r0(cls_tot[c][3]), "lt20": r0(cls_tot[c][4])} for c in B.LINE_CLASSES if c in cls_tot]
+    log.append("what funds hold, by what a line is: %s" % [(c["name"], round((c["val"] or 0) / 1e9), c["funds"], round((c["lt5"] or 0) / 1e9, 2)) for c in classes])
+    return {"funds": funds, "classes": classes, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold), "from_holdings": from_holdings, "namesakes": dict(namesakes),
             "both_sources": n_both, "splits": sum(1 for v in notes.values() for n in v if "split" in n[1]), "set_aside": sum(1 for v in notes.values() for n in v if "set aside" in n[1]),
             "round_trips": sum(1 for v in notes.values() for n in v if "heartbeat" in n[1]), "share_classes": len(classes), "not_trading": not_trading,
             "inputs": {"etf_global_files": eg_files, "profiles_built_at": prof_built, "profiles": len(prof), "ledgers_updated_at": ledger_at, "fmp_profile_date": fmp_day},
@@ -419,7 +447,8 @@ def headline(res, generated):
             "lookthrough": {"bought": sorted(plain, key=lambda s: -(s["lt5"] or 0))[:BOARD], "sold": sorted(plain, key=lambda s: (s["lt5"] or 0))[:BOARD],
                             "bought_bp": sorted((s for s in plain if (s["cap"] or 0) >= 2e9 and s["lt5_bp"] is not None), key=lambda s: -s["lt5_bp"])[:BOARD],
                             "sold_bp": sorted((s for s in plain if (s["cap"] or 0) >= 2e9 and s["lt5_bp"] is not None), key=lambda s: s["lt5_bp"])[:BOARD],
-                            "most_owned": sorted((s for s in plain if s["out"] is not None and (s["cap"] or 0) >= 1e9), key=lambda s: -s["out"])[:BOARD]},
+                            "most_owned": sorted((s for s in plain if s["out"] is not None and (s["cap"] or 0) >= 1e9), key=lambda s: -s["out"])[:BOARD],
+                            "classes": res["classes"]},
             "files": {"funds": OUT + "/funds.json", "stocks": OUT + "/stocks.json", "fund": OUT + "/f/<FUND>.json", "stock": OUT + "/s/<TICKER>.json"}}
 
 

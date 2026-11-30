@@ -19,7 +19,7 @@ import math
 import re
 
 SCHEMA = "etf-universe.v1"
-VERSION = "1.0.4"
+VERSION = "1.1.0"
 WINDOWS = (1, 5, 20, 60)
 STALE_DAYS = 6               # a fund whose newest day is older than this against the market's newest day is not ranked
 GAP_DAYS = 5                 # two ledger days further apart than this are not one session apart: no flow is made of them
@@ -395,6 +395,73 @@ def us_line(row, us_price):
     if abroad:
         return False
     return not par_line(row, us_price)
+
+
+def us_by_price(row, us_price):
+    """Whether a line of a file that says nothing of where a line trades IS the US-listed security its ticker names.
+
+    The issuers' files kept by justhodl-etf-issuers give a line's ticker, shares and worth, some its currency, none its
+    exchange. A line is the US security when the file calls it an equity (or calls it nothing), does not place it
+    abroad (another currency, a foreign code), and is worth a share between six tenths and five thirds of what the US
+    security costs - wide, because Vanguard's file is a month-end; narrow enough that Airbus is not AAR Corp."""
+    cls = str(row.get("cls") or "").strip().lower()
+    if cls and cls != "equity":
+        return False
+    if str(row.get("loc") or "").strip():
+        return False
+    q, mv = row.get("q"), row.get("mv")
+    if us_price and q and mv and q > 0 and mv > 0:
+        return 0.6 <= (mv / q) / us_price <= 1.67
+    return True
+
+
+LINE_CLASSES = ("US stocks", "Foreign stocks", "Treasuries", "Agency, mortgage and asset-backed", "Municipal bonds", "Corporate and other bonds", "Cash", "Swaps, futures and options",
+                "Other funds", "Not told")
+_TREASURY = re.compile(r"TREASUR|\bT-?BILLS?\b|\bUST\b|US TREAS|U\.S\. TREAS|^B \d\d/\d\d/\d\d|\bTNOTE\b|\bTIPS\b|\bSTRIPS?\b", re.I)
+_AGENCY = re.compile(r"\bFNMA\b|FANNIE|FREDDIE|\bFHLMC\b|\bGNMA\b|GINNIE|FEDERAL NATIONAL MORTGAGE|FEDERAL HOME LOAN|\bUMBS\b|\bFHLB\b|\bMBS\b|\bCMBS\b|\bABS\b|\bCMO\b|MORTGAGE|AGENCY|ASSET[- ]BACKED|\bCLO\b", re.I)
+_CASH = re.compile(r"^CASH\b|\bCASH\b.*(COLLATERAL|EQUIVALENT|AND/OR)|PAYABLE|RECEIVABLE|MONEY MARKET|MMKT|LIQUIDITY (FUND|RATE)|^US DOLLARS?$|^U\.?S\.? DOLLAR|^USD( CASH)?$|GOVT? MONEY"
+                   r"|OBLIGATIONS FUND|^NET OTHER ASSETS|OTHER ASSETS (AND|LESS) LIABILITIES|^DERIVATIVES? COLLATERAL|^CASH COLLATERAL", re.I)
+_DERIV = re.compile(r"\bSWAPS?\b|\bFUTURES?\b|\bFUT\b|\bFORWARDS?\b|\bFX\b|\bOPTIONS?\b|\b\d{1,2}/\d{1,2}/\d{2,4}\s+\$?[\d.,]+\s*[CP]\b|\b(CALL|PUT)\b.*\d", re.I)
+_BOND = re.compile(r"\d(\.\d+)?\s?%|\b\d{1,2}/\d{1,2}/\d{2,4}\b|\b20[2-9]\d\b|\bNOTES?\b|\bBONDS?\b|\b144A\b|\bSR\b|\bDEBENTURE|\bPERP\b|\bFRN\b", re.I)
+
+
+def line_class(row, is_us, ticker_is_fund=False, muni=False):
+    """One of LINE_CLASSES for a fund's line: what its file says it is (cls, sub, sector) where it says so, else what
+    the line's own words say. is_us: the line is the US-listed security its ticker names. muni: the fund is a
+    municipal-bond fund (a file names a municipal bond by its issuer and purpose, not by the word)."""
+    cls = str(row.get("cls") or "").strip().lower()
+    name = str(row.get("n") or "")
+    told = " ".join(str(row.get(k) or "") for k in ("sub", "sector"))
+    if cls in ("cash", "money market", "cash and/or derivatives", "cash collateral and margins") or (not cls and _CASH.search(name)):
+        return "Cash"
+    if cls in ("swaps", "futures", "options", "fx", "forwards", "derivatives") or (cls != "equity" and not is_us and _DERIV.search(name)):
+        return "Swaps, futures and options"
+    if cls == "funds":
+        return "Other funds"
+    bond = cls in ("fixed income", "bond", "bonds") or (not cls and not is_us and (_TREASURY.search(name) or row.get("mat") or row.get("cpn") is not None or _BOND.search(name)))
+    if bond:
+        if _TREASURY.search(told) or _TREASURY.search(name):
+            return "Treasuries"
+        if _AGENCY.search(told) or _AGENCY.search(name):
+            return "Agency, mortgage and asset-backed"
+        return "Municipal bonds" if muni else "Corporate and other bonds"
+    if is_us:
+        return "Other funds" if ticker_is_fund else "US stocks"
+    if cls == "equity" or (row.get("t") and not cls):
+        return "Foreign stocks"
+    return "Not told"
+
+
+def class_dollars(rows, assets):
+    """{class: dollars} of a fund's lines (each row carries its class under 'c'): a line's worth, or its weight of the fund's assets."""
+    out = {}
+    for r in rows:
+        usd = r.get("mv")
+        if usd is None and r.get("w") is not None and assets:
+            usd = r["w"] / 100.0 * assets
+        if usd:
+            out[r["c"]] = out.get(r["c"], 0.0) + usd
+    return out
 
 
 def shown(row):

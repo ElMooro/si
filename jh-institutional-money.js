@@ -368,6 +368,9 @@
   function fundLists(F) {
     var out = [{ id: "fd-hold", title: "Holdings", sub: (F.holdings.n > F.holdings.rows.length ? "the largest " + F.holdings.rows.length + " of " + group(F.holdings.n) : group(F.holdings.n) + " lines") +
       (F.holdings.as_of ? ", as of " + day(F.holdings.as_of) : "") + (F.holdings.source ? " · " + F.holdings.source : ""), cols: FHOLD_COLS, rows: F.holdings.rows || [], sort: { j: 2, dir: "desc" }, unit: "lines", short: 15 }];
+    if (F.mix && F.mix.length) {
+      out.push({ id: "fd-mix", title: "What its lines are", sub: "stocks, bonds, cash and the rest, as a share of what it holds", cols: [{ label: "What the lines are" }, { label: "Share of the fund", kind: "pct" }], rows: F.mix, sort: { j: 1, dir: "desc" }, unit: "classes", short: 10 });
+    }
     if (F.changes && F.changes.lines && F.changes.lines.length) {
       out.push({ id: "fd-chg", title: "What it bought and sold", sub: "between its holdings of " + day(F.changes.since) + " and " + day(F.holdings.as_of), cols: FCHG_COLS, rows: F.changes.lines, sort: { j: 5, dir: "desc" }, unit: "lines", short: 12 });
     }
@@ -445,6 +448,15 @@
     var b = ((U.lookthrough || {}).bought || []).slice(0, 10), s = ((U.lookthrough || {}).sold || []).slice(0, 10);
     h += '<div class="im-pic">' + signedBars(b.concat(s.slice().reverse()).map(function (x) { return { label: x.t + " " + (x.n || ""), v: x.lt5, note: count(x.funds) + " funds hold it" }; }), "im-h-lt", null, 250) + "</div>";
     h += pairsHtml(L, lookLists(U)) + lazyHtml("l-all", "Every security a fund holds", "the whole table, all columns") + '<div id="im-slot-l-all"></div>';
+    var cls = (U.lookthrough || {}).classes || [];
+    if (cls.length) {
+      /* every line of every fund - stocks, bonds, bills, cash, swaps - and what the funds' flows put into each */
+      h += '<h2>Every asset class <span class="sub">what the funds hold, line by line, and where their flows went · 5 days</span></h2>' + key() + '<div class="im-pic">' +
+        signedBars(cls.filter(function (c) { return c.name !== "Not told"; }).map(function (c) { return { label: c.name, v: c.lt5, note: "funds hold " + money(c.val) + " of it" }; }), "im-h-lc", null, 250) + "</div>" +
+        L({ id: "l-cls", title: "Asset classes, line by line", sub: "each unleveraged fund's flow times the share of it in that class", cols: [{ label: "What the lines are" }, { label: "Funds' flows into it, 5 days", kind: "usds" },
+          { label: "1 day", kind: "usds" }, { label: "20 days", kind: "usds" }, { label: "Held by funds", kind: "usd" }, { label: "Funds with 1% or more in it", kind: "int" }],
+        rows: cls.map(function (c) { return [c.name, c.lt5, c.lt1, c.lt20, c.val, c.funds]; }), sort: { j: 4, dir: "desc" }, unit: "classes", short: 12 });
+    }
     h += '<div class="im-card im-text"><p>Type a fund’s ticker in the box above to open its holdings, its daily flows and what it bought and sold since it last published; type a stock’s ticker to see every fund that holds it.</p></div>';
     return h;
   }

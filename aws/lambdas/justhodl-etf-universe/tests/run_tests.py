@@ -182,6 +182,39 @@ def test_a_funds_line_is_the_us_stock_only_when_it_is_that_stock():
     assert B.top_rows([{"t": "AIR", "n": "AIRBUS GROUP", "w": 0.5, "q": 1.0, "mv": 2.0, "us": False}], 1) == [[None, "AIRBUS GROUP (AIR)", 0.5, 1.0, 2.0]]
 
 
+def test_a_file_that_gives_no_exchange_is_told_by_currency_and_price():
+    us = B.us_by_price
+    assert us({"cls": "Equity", "t": "AAPL", "q": 100.0, "mv": 28000.0}, 285.0)                       # worth a share what Apple costs
+    assert us({"cls": "Equity", "t": "NVDA", "q": 100.0, "mv": 14000.0}, 190.0)                       # a month-end price a quarter lower: still the stock
+    assert not us({"cls": "Equity", "t": "AIR", "q": 100.0, "mv": 17500.0}, 70.0)                     # Airbus in Paris, two and a half times AAR Corp
+    assert not us({"cls": "Equity", "t": "ASML", "q": 10.0, "mv": 7000.0, "loc": "EUR"}, 700.0)       # the Amsterdam line, in euros
+    assert not us({"cls": "Equity", "t": "SMSN", "q": 10.0, "mv": 500.0, "loc": "JP"}, 50.0)
+    assert not us({"cls": "Fixed Income", "t": "F", "q": 1e6, "mv": 1e6}, 11.0) and not us({"cls": "Swaps", "t": "QQQ"}, 500.0)
+    assert us({"t": "RRC", "q": None, "mv": None}, 35.0)                                              # nothing to tell it by: it stands
+
+
+def test_every_line_has_a_class():
+    c = B.line_class
+    assert c({"cls": "Equity", "t": "AAPL", "n": "APPLE INC"}, True) == "US stocks" and c({"cls": "Equity", "t": "AIR", "n": "AIRBUS SE"}, False) == "Foreign stocks"
+    assert c({"cls": "Equity", "t": "VOO", "n": "Vanguard S&P 500 ETF"}, True, ticker_is_fund=True) == "Other funds"
+    assert c({"cls": "Fixed Income", "sub": "Treasury", "n": "TREASURY BILL 01/27"}, False) == "Treasuries" and c({"cls": "Fixed Income", "sector": "Treasury", "n": "TREASURY NOTE"}, False) == "Treasuries"
+    assert c({"cls": "Fixed Income", "sector": "MBS Pass-Through", "n": "UMBS 30YR TBA"}, False) == "Agency, mortgage and asset-backed"
+    assert c({"cls": "Fixed Income", "sub": "Agency and mortgage", "n": "Federal National Mortgage Assn."}, False) == "Agency, mortgage and asset-backed"
+    assert c({"cls": "Fixed Income", "sector": "Industrial", "n": "FORD MOTOR CO"}, False) == "Corporate and other bonds"
+    assert c({"cls": "Fixed Income", "sector": "State Tax-Backed", "n": "CALIFORNIA ST"}, False, muni=True) == "Municipal bonds"
+    for cls in ("Cash", "Money Market", "Cash Collateral and Margins"):
+        assert c({"cls": cls, "n": "BLK CSH FND TREASURY SL AGENCY"}, False) == "Cash", cls
+    for cls in ("Swaps", "Futures", "Options", "FX"):
+        assert c({"cls": cls, "n": "x"}, False) == "Swaps, futures and options", cls
+    # FMP's holdings file says nothing of what a line is: it is told by its own words
+    assert c({"t": "NVDA", "n": "NVIDIA Corp"}, True) == "US stocks" and c({"t": "7203.T", "n": "Toyota Motor Corp"}, False) == "Foreign stocks"
+    assert c({"t": None, "n": "United States Treasury Notes 4.25% 11/15/2034"}, False) == "Treasuries" and c({"t": None, "n": "Ford Motor Credit Co LLC 6.95% 03/06/2026"}, False) == "Corporate and other bonds"
+    assert c({"t": None, "n": "Cash"}, False) == "Cash" and c({"t": None, "n": "S&P 500 EMINI FUT DEC26"}, False) == "Swaps, futures and options"
+    assert c({"t": None, "n": "Something with no word of what it is"}, False) == "Not told" and c({"cls": "Other", "n": "odd"}, False) == "Not told"
+    rows = [{"c": "US stocks", "mv": 60.0}, {"c": "Treasuries", "mv": None, "w": 30.0}, {"c": "Cash", "mv": 10.0}, {"c": "Cash", "mv": -2.0}, {"c": "Not told"}]
+    assert B.class_dollars(rows, 100.0) == {"US stocks": 60.0, "Treasuries": 30.0, "Cash": 8.0} and set(B.LINE_CLASSES) >= {"US stocks", "Municipal bonds", "Not told"}
+
+
 def test_an_estimated_funds_assets_cannot_be_many_times_what_its_whole_holdings_are_worth():
     whole = [{"t": "A", "w": 60.0, "mv": 6e7}, {"t": "B", "w": 39.0, "mv": 4e7}]
     assert B.held_assets(9.27e9, whole) == 1e8                                   # FMP's market value is ninety times the holdings: the holdings are the fund

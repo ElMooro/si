@@ -22,7 +22,7 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=180)
-    assert run.returncode == 0 and '17 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
+    assert run.returncode == 0 and '19 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
 
 
 def test_it_reads_the_warehouse_and_asks_no_one():
@@ -41,6 +41,10 @@ def test_what_it_reads_is_what_the_banks_write():
     bank = text('aws', 'lambdas', 'justhodl-etf-bank', 'source', 'lambda_function.py')
     assert 'LEDGER = "data/warm/etf-bank/ledger/%s.json.gz"' in src and 'ROOT = "data/warm/etf-bank/"' in bank and 'LEDGER = ROOT + "ledger/%s.json.gz"' in bank
     assert 'ISSUER_HOLDINGS = "data/warm/etf-bank/holdings/"' in src and 'HOLDINGS = ROOT + "holdings/%s.json.gz"' in bank
+    more = text('aws', 'lambdas', 'justhodl-etf-issuers', 'source', 'lambda_function.py')
+    assert 'MORE_HOLDINGS = "data/warm/etf-issuers/holdings/"' in src and 'ROOT = "data/warm/etf-issuers/"' in more and 'HOLDINGS = ROOT + "holdings/%s.json.gz"' in more      # the second bank's own key
+    assert 'is_us = B.us_by_price if d.get("place") == "price" else B.us_line' in src and '"place": "price"' in more            # a file that gives no exchange is told by currency and price
+    assert 'r["c"] = B.line_class(' in src and '"classes": res["classes"]' in src                                                # every line has a class; flows are summed by class
     for name in re.findall(r'ISSUERS = \(([^)]*)\)', src)[0].replace('"', '').split(', '):
         assert 'Source("%s", dry)' % name in bank, name                # every issuer ledger read is one the bank keeps
     assert 'Source("fmp", dry)' in bank and 'ISSUERS + ("fmp",)' in src
