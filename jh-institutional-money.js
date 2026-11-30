@@ -59,6 +59,7 @@
     switch (kind) {
       case "usd": return [money(v), ""];
       case "usds": return [moneySigned(v), sign(v)];
+      case "usdn": return [moneySigned(v), ""];           /* a change in dollars that is not money in or out: signed, in ink */
       case "int": return [count(v), ""];
       case "ints": return [countSigned(v), sign(v)];
       case "sh": return [shares(v), ""];
@@ -138,13 +139,13 @@
   }
   /* Two bars a row from a centre line: what came in (solid, right) and what went out (hatched, left).
      rows = [{label, in, out, note}] */
-  function pairBars(rows, id, fmt) {
-    var f = fmt || money, max = 0;
+  function pairBars(rows, id, fmt, words) {
+    var f = fmt || money, max = 0, w = words || {};
     rows.forEach(function (r) { max = Math.max(max, r.in || 0, r.out || 0); });
     if (!rows.length || !max) return "";
     var W = 720, lab = 190, mid = lab + (W - lab) / 2, half = (W - lab) / 2 - 64, rh = 26, H = rows.length * rh + 26;
-    var h = '<svg class="im-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Bought and sold, by row">' + hatch(id) +
-      '<text x="' + (mid - 8) + '" y="12" text-anchor="end" fill="' + DIM + '" font-size="10.5">sold</text><text x="' + (mid + 8) + '" y="12" fill="' + DIM + '" font-size="10.5">bought</text>';
+    var h = '<svg class="im-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + esc(w.aria || "Bought and sold, by row") + '">' + hatch(id) +
+      '<text x="' + (mid - 8) + '" y="12" text-anchor="end" fill="' + DIM + '" font-size="10.5">' + esc(w.out || "sold") + '</text><text x="' + (mid + 8) + '" y="12" fill="' + DIM + '" font-size="10.5">' + esc(w.in || "bought") + "</text>";
     rows.forEach(function (r, i) {
       var y = 20 + i * rh, wi = half * (r.in || 0) / max, wo = half * (r.out || 0) / max;
       h += '<g><title>' + esc(r.label + ": bought " + f(r.in) + ", sold " + f(r.out) + (r.note ? " · " + r.note : "")) + "</title>" +
@@ -193,8 +194,10 @@
     h += '<text x="' + padL + '" y="10" fill="' + DIM + '" font-size="10.5">' + esc((opt.fmt || moneySigned)(max)) + "</text>" + (min < 0 ? '<text x="' + (W - padR) + '" y="10" text-anchor="end" fill="' + DIM + '" font-size="10.5">low ' + esc((opt.fmt || moneySigned)(min)) + "</text>" : "");
     return h + "</svg>";
   }
-  function key() {
-    return '<p class="im-key"><span class="im-sw" style="background:' + IN + '"></span>money in · bought <span class="im-sw im-hatch"></span>money out · sold</p>';
+  /* words: {in, out} where a desk's money in and out are not buying and selling (a fund's shares sold to investors and redeemed) */
+  function key(words) {
+    var w = words || {};
+    return '<p class="im-key"><span class="im-sw" style="background:' + IN + '"></span>money in · ' + esc(w.in || "bought") + ' <span class="im-sw im-hatch"></span>money out · ' + esc(w.out || "sold") + "</p>";
   }
   function tile(label, big, sub, cls) {
     return '<div class="im-tile"><div class="im-lbl">' + esc(label) + '</div><div class="im-big' + (cls ? " " + cls : "") + '">' + esc(big) + '</div><div class="im-sub">' + esc(sub || "") + "</div></div>";

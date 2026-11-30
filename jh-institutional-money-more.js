@@ -64,32 +64,46 @@
     { label: "Sold", kind: "usd" }, { label: "Redeemed", kind: "usd" }, { label: "Reinvested", kind: "usd", tip: "Distributions reinvested: not new money" }, { label: "Assets", kind: "usd" }, { label: "Kind" }, { label: "Wrapper" },
     { label: "Index or active" }, { label: "Stocks", kind: "usd" }, { label: "Bonds", kind: "usd" }, { label: "Other funds", kind: "usd" }, { label: "Cash", kind: "usd" }, { label: "Report", kind: "date" }];
   function ffundRow(f) { return [f.name, f.family, f.flow, f.flow_pct, f.sales, f.redeem, f.reinvest, f.net, f.kind, f.wrapper, f.index, f.stocks, f.bonds, f.funds, f.cash, f.as_of]; }
-  function ffunds(id, title, sub, rows, j, dir) { return list(id, title, sub, FFUND, (rows || []).map(ffundRow), j, dir, "funds"); }
+  /* The months the funds' newest reports are for: a month one fund in a hundred reports for, not a lone straggler's. */
+  function reportMonths(p) {
+    var m = p.report_months || {}, all = Object.keys(m).sort(), n = all.reduce(function (a, k) { return a + (m[k] || 0); }, 0);
+    var kept = all.filter(function (k) { return (m[k] || 0) >= 0.01 * n; });
+    return kept.length ? kept : all;
+  }
+  /* A card is half a screen wide: its figures stand right after the name, the family and the dates after them
+     (the live proof showed cards of two names and no number). order = the columns' places as they are read. */
+  function arrange(cols, rows, j, order) {
+    return { cols: order.map(function (i) { return cols[i]; }), rows: (rows || []).map(function (r) { return order.map(function (i) { return r[i]; }); }), j: j == null ? null : order.indexOf(j) };
+  }
+  var FFUND_ORDER = [0, 2, 3, 7, 4, 5, 6, 1, 8, 9, 10, 11, 12, 13, 14, 15];
+  function ffunds(id, title, sub, rows, j, dir) { var A = arrange(FFUND, (rows || []).map(ffundRow), j, FFUND_ORDER); return list(id, title, sub, A.cols, A.rows, A.j, dir, "funds"); }
   var FGROUP = [{ label: "Name" }, { label: "New money", kind: "usds" }, { label: "Of assets", kind: "pcts" }, { label: "Sold", kind: "usd" }, { label: "Redeemed", kind: "usd" }, { label: "Reinvested", kind: "usd" }, { label: "Assets", kind: "usd" }, { label: "Funds", kind: "int" }];
   function fgroup(id, title, sub, rows, j, dir, unit, short) { return list(id, title, sub, FGROUP, (rows || []).map(function (g) { return [g.name, g.flow, g.flow_pct, g.sales, g.redeem, g.reinvest, g.net, g.funds]; }), j == null ? 1 : j, dir, unit || "groups", short); }
-  var FHOLD = [{ label: "Asset class" }, { label: "Held now", kind: "usd" }, { label: "Same funds, before", kind: "usd", tip: "Funds that report in both quarters" }, { label: "Same funds, now", kind: "usd" }, { label: "Change", kind: "usds", tip: "Price moves and trading together" }, { label: "Change %", kind: "pcts" }];
+  /* A fund's money in is shares sold to investors, its money out shares redeemed: not buying and selling. */
+  var FLOW_WORDS = { in: "sold to investors", out: "redeemed", aria: "Sold to investors and redeemed, by row" };
+  var FHOLD = [{ label: "Asset class" }, { label: "Held now", kind: "usd" }, { label: "Same funds, before", kind: "usd", tip: "Funds that report in both quarters" }, { label: "Same funds, now", kind: "usd" }, { label: "Change", kind: "usdn", tip: "Price moves and trading together: not money in or out" }, { label: "Change %", kind: "pctn" }];
   /* A whole table fetched by a click opens whole, as the first three desks' do. */
   function whole(x) { [].concat(x).forEach(function (l) { l.open = true; }); return x; }
   function allFundStocks(doc) { return whole(list("n-all", "Every stock a fund holds", "", FSTOCK.concat([{ label: "Listing" }]), rowsOf(doc).map(function (s) { return fstockRow(s).concat([s.life]); }), 11, "desc", "names")); }
-  function allFundFunds(doc) { return whole(list("n-allf", "Every fund", "", FFUND, rowsOf(doc).map(ffundRow), 7, "desc", "funds")); }
+  function allFundFunds(doc) { return whole(ffunds("n-allf", "Every fund", "", rowsOf(doc), 7, "desc")); }
   function fundsHtml(H, L) {
     L = L || M.gridHtml;
     if (H === undefined) return '<p class="im-none">Reading the funds’ reports…</p>';
     if (!H) return '<p class="im-none">The fund owners document is not on file yet.</p>';
-    var t = H.totals, p = H.period || {}, b = H.boards || {}, h = "", months = Object.keys(p.report_months || {});
+    var t = H.totals, p = H.period || {}, b = H.boards || {}, h = "", months = reportMonths(p);
     h += '<p class="im-asof">Reports for ' + esc(months.length ? month(months[0]) + " to " + month(months[months.length - 1]) : "–") + " · " + count(t.funds) + " registered funds, " + count(t.funds_in_both) +
       " in both quarters · mutual funds, ETFs and closed-end funds · SEC Form N-PORT</p>";
     h += '<div class="im-tiles">' + tile("Funds", count(t.funds), money(t.net_assets) + " of assets") + tile("Sold to investors", money(t.sales), "three months of each fund's report", "in") +
       tile("Redeemed", money(t.redeem), "", "out") + tile("New money", moneySigned(t.flow), "sold less redeemed", sign(t.flow)) + tile("Reinvested", money(t.reinvest), "distributions; not new money") +
       tile("Stocks: bought · sold", money(t.bought) + " · " + money(t.sold), count(t.stocks) + " US-listed stocks held") + "</div>";
     var full = (H.months || []).filter(function (m) { return m.full; });
-    if (full.length) h += '<h2>Dollars in and out, month by month <span class="sub">all funds together · months nine funds in ten have reported</span></h2>' + M.key() + '<div class="im-pic">' +
-      M.pairBars(full.map(function (m) { return { label: month(m.month), in: m.sales, out: m.redeem, note: "new money " + moneySigned(m.flow) + ", " + count(m.funds) + " funds" }; }), "im-h-nm") + "</div>" +
-      L(list("n-months", "Every month on file", "an asterisk-free month is one nine funds in ten have reported", [{ label: "Month" }, { label: "New money", kind: "usds" }, { label: "Sold", kind: "usd" }, { label: "Redeemed", kind: "usd" },
+    if (full.length) h += '<h2>Dollars in and out, month by month <span class="sub">all funds together · months nine funds in ten have reported</span></h2>' + M.key(FLOW_WORDS) + '<div class="im-pic">' +
+      M.pairBars(full.map(function (m) { return { label: month(m.month), in: m.sales, out: m.redeem, note: "new money " + moneySigned(m.flow) + ", " + count(m.funds) + " funds" }; }), "im-h-nm", null, FLOW_WORDS) + "</div>" +
+      L(list("n-months", "Every month on file", "a whole month is one nine funds in ten have reported", [{ label: "Month" }, { label: "New money", kind: "usds" }, { label: "Sold", kind: "usd" }, { label: "Redeemed", kind: "usd" },
         { label: "Reinvested", kind: "usd" }, { label: "Funds reporting", kind: "int" }, { label: "Stock funds", kind: "usds" }, { label: "Bond funds", kind: "usds" }, { label: "Mixed", kind: "usds" }, { label: "Whole", kind: "bool" }],
       (H.months || []).map(function (m) { var k = m.by_kind || {}; return [m.month, m.flow, m.sales, m.redeem, m.reinvest, m.funds, k.Stock, k.Bond, k.Mixed, m.full]; }), 0, "desc", "months", 6));
     h += '<h2>Kinds of fund <span class="sub">by what each fund holds · sold to investors and redeemed</span></h2><div class="im-pic">' +
-      M.pairBars((H.by_kind || []).map(function (g) { return { label: g.name + " funds", in: g.sales, out: g.redeem, note: "new money " + moneySigned(g.flow) + ", " + count(g.funds) + " funds" }; }), "im-h-nk") + "</div>" +
+      M.pairBars((H.by_kind || []).map(function (g) { return { label: g.name + " funds", in: g.sales, out: g.redeem, note: "new money " + moneySigned(g.flow) + ", " + count(g.funds) + " funds" }; }), "im-h-nk", null, FLOW_WORDS) + "</div>" +
       M.pairsHtml(L, [fgroup("n-kind", "Kinds of fund", "", H.by_kind, 1, "desc", "kinds"), fgroup("n-wrap", "ETFs and mutual funds", "by the SEC's fund census", H.by_wrapper, 1, "desc", "kinds"),
         fgroup("n-mgmt", "Index funds and active funds", "by the SEC's fund census", H.by_management, 1, "desc", "kinds")]);
     var hold = (H.holdings || []).filter(function (g) { return g.val > 0; });
@@ -116,20 +130,22 @@
         " companies whose identifier changed were joined by name; the SEC's census knows " + count(q.funds_in_the_census) + " of the funds. " + stamp(H)) + "</p></div>";
     return h;
   }
+  var NHOLDER_ORDER = [0, 3, 6, 4, 7, 2, 5, 1, 8, 9, 10];
   var NHOLDER = [{ label: "Fund" }, { label: "Family" }, { label: "Shares", kind: "sh" }, { label: "Worth", kind: "usd" }, { label: "Of the fund", kind: "pct" }, { label: "Change, shares", kind: "shs" }, { label: "Change, dollars", kind: "usds" },
     { label: "What it did", kind: "status" }, { label: "Report", kind: "date" }, { label: "ETF", kind: "bool" }, { label: "Kind" }];
   function fundsPart(id, docs, L) {
     var T = docs["data/fund-owners/t/" + id + ".json"];
     if (!T) return "";
-    var s = T.summary || {}, months = Object.keys((T.period || {}).report_months || {});
+    var s = T.summary || {}, months = reportMonths(T.period || {});
     var h = '<h3 class="im-part">Registered funds · mutual funds and ETFs <span class="sub">N-PORT reports for ' + esc(months.length ? month(months[0]) + " to " + month(months[months.length - 1]) : "–") + "</span></h3>";
     h += '<div class="im-tiles">' + tile("Funds holding it", count(s.funds), M.countSigned((s.funds || 0) - (s.funds_b || 0)) + " against the quarter before") + tile("They hold", money(s.val), M.shares(s.sh) + " shares") +
       tile("Of its shares", isNum(s.out) ? pct(s.out, 2) : "–", "held by registered funds") + tile("Bought", money(s.buy), "funds that report in both quarters", "in") + tile("Sold", money(s.sell), "", "out") +
       tile("Net bought", moneySigned(s.net), count(s.new) + " new · " + count(s.closed) + " closed", sign(s.net)) + "</div>";
     if (s.life) h += '<p class="im-note">' + esc(LIFE_NOTE[s.life] || s.life) + (isNum(s.every) ? " Shares now for each share before, the median fund: " + esc(String(s.every)) + "." : "") + "</p>";
     if (s.split) h += '<p class="im-note">A share split of ' + esc(String(s.split)) + " for 1 between the two reports was read from the holders; a fund's earlier shares are restated where its two reports stand either side of it.</p>";
-    h += L(list("nt-h-" + id, "Largest fund holders", "the " + count((T.holders || []).length) + " largest of " + count(s.funds), NHOLDER, T.holders || [], 3, "desc", "funds")) +
-      M.pairsHtml(L, [list("nt-b-" + id, "Funds that bought most", "", NHOLDER, T.buyers || [], 6, "desc", "funds"), list("nt-s-" + id, "Funds that sold most", "", NHOLDER, T.sellers || [], 6, "asc", "funds")]);
+    var held = function (lid, title, sub, rows, j, dir) { var A = arrange(NHOLDER, rows, j, NHOLDER_ORDER); return list(lid, title, sub, A.cols, A.rows, A.j, dir, "funds"); };
+    h += L(held("nt-h-" + id, "Largest fund holders", "the " + count((T.holders || []).length) + " largest of " + count(s.funds), T.holders || [], 3, "desc")) +
+      M.pairsHtml(L, [held("nt-b-" + id, "Funds that bought most", "", T.buyers || [], 6, "desc"), held("nt-s-" + id, "Funds that sold most", "", T.sellers || [], 6, "asc")]);
     return h;
   }
 
@@ -185,10 +201,12 @@
   var STAKE = [{ label: "Filed", kind: "date" }, { label: "Ticker", open: "t" }, { label: "Company" }, { label: "Filer" }, { label: "What happened", kind: "status" }, { label: "Stake", kind: "pct" }, { label: "Before", kind: "pct" },
     { label: "Change", kind: "pp" }, { label: "Worth", kind: "usd", tip: "Its shares at the stock's latest price" }, { label: "Change, dollars", kind: "usds" }, { label: "Shares", kind: "sh" }, { label: "Form" }, { label: "Filer is" }, { label: "Its stated purpose" }];
   function stakeRow(r) { return [r.filed, r.t, r.company, r.filer, r.what, r.pct, r.pct_prev, r.chg_pt, r.usd, r.chg_usd, r.shares, r.form, r.filer_type, r.purpose]; }
-  function stakes(id, title, sub, rows, j, dir) { return list(id, title, sub, STAKE, (rows || []).map(stakeRow), j, dir, "filings"); }
+  var STAKE_ORDER = [1, 2, 5, 7, 8, 3, 4, 0, 6, 9, 10, 11, 12, 13];
+  function stakes(id, title, sub, rows, j, dir) { var A = arrange(STAKE, (rows || []).map(stakeRow), j, STAKE_ORDER); return list(id, title, sub, A.cols, A.rows, A.j, dir, "filings"); }
   var INSIDER = [{ label: "Filed", kind: "date" }, { label: "Ticker", open: "t" }, { label: "Company" }, { label: "Insider" }, { label: "Role" }, { label: "Dollars", kind: "usd" }, { label: "Shares", kind: "sh" }, { label: "Price", kind: "px" }, { label: "Bought or sold", kind: "status" }, { label: "Traded", kind: "date" }, { label: "Sector" }];
   function insiderRow(r) { return [r.filed, r.t, r.company, r.insider, r.role, r.usd, r.shares, r.price, r.side === "buy" ? "bought" : "sold", r.txn_date, r.sector]; }
-  function insiders(id, title, sub, rows, j, dir) { return list(id, title, sub, INSIDER, (rows || []).map(insiderRow), j, dir, "trades"); }
+  var INSIDER_ORDER = [1, 2, 5, 3, 4, 0, 6, 7, 8, 9, 10];
+  function insiders(id, title, sub, rows, j, dir) { var A = arrange(INSIDER, (rows || []).map(insiderRow), j, INSIDER_ORDER); return list(id, title, sub, A.cols, A.rows, A.j, dir, "trades"); }
   var OSTOCK = [{ label: "Ticker", open: "t" }, { label: "Company" }, { label: "Insiders: net", kind: "usds" }, { label: "Bought", kind: "usd" }, { label: "Sold", kind: "usd" }, { label: "Buyers", kind: "int" }, { label: "Sellers", kind: "int" },
     { label: "Stake filings", kind: "int" }, { label: "13D", kind: "int", tip: "Filings by holders who may seek to influence the company" }, { label: "New stakes", kind: "int" }, { label: "Raised", kind: "int" }, { label: "Cut", kind: "int" },
     { label: "Holders above 5%", kind: "int" }, { label: "They hold", kind: "pct" }, { label: "Newest", kind: "date" }, { label: "Sector" }];

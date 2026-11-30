@@ -119,6 +119,20 @@ test('stakes and insiders: what happened to each stake, insiders in and out, clu
   assert.ok(html.includes('data-im-load="o-all"') && html.includes('data-im-load="o-alls"'));
 });
 
+test('found by looking at the live page: a fund\'s money in is sold to investors, not bought; a lone fund\'s month is not the reports\' month; a change in worth is in ink', () => {
+  const html = X.fundsHtml(H);
+  const pic = html.slice(html.indexOf('Dollars in and out, month by month'), html.indexOf('Every month on file'));
+  assert.ok(pic.includes('money in · sold to investors') && pic.includes('money out · redeemed'), 'the legend says what a fund\'s money in and out are');
+  assert.ok(/>redeemed<\/text>/.test(pic) && />sold to investors<\/text>/.test(pic) && !/>bought<\/text>/.test(pic) && !/>sold<\/text>/.test(pic), 'and so do the picture\'s two sides');
+  const first = M.pairBars([{ label: 'A', in: 2, out: 1 }], 'x');
+  assert.ok(/>sold<\/text>/.test(first) && />bought<\/text>/.test(first) && M.key().includes('money in · bought') && M.key().includes('money out · sold'), 'the first three desks\' pictures keep their words');
+  const strag = Object.assign({}, H, { period: Object.assign({}, H.period, { report_months: { '2026-04': 1, '2026-05': 2680, '2026-06': 7025, '2026-07': 4194 } }) });
+  assert.ok(text(X.fundsHtml(strag)).includes('Reports for May 2026 to Jul 2026'), 'one fund reporting for April does not make April a month of the reports');
+  const cls = html.slice(html.indexOf('data-im-grid="n-hold"'));
+  const row = cls.slice(cls.indexOf('US stocks'), cls.indexOf('</tr>', cls.indexOf('US stocks')));
+  assert.ok(!/class="[^"]*\b(in|out)\b[^"]*"/.test(row), 'a change in what funds hold is price and trading together: written in ink, not as money in or out: ' + row.slice(0, 300));
+});
+
 test('a merger paid in shares: every holder\'s shares moved together, listed apart and never as buying', () => {
   const plain = X.fundsHtml(H);
   assert.ok(!ids(plain).includes('n-rs') && !text(plain).includes('Share count changed for every holder'), 'no such stock, no empty list');
@@ -152,12 +166,17 @@ test('the whole tables are read column by name', () => {
   assert.deepEqual(M.shown(stocks)[0].slice(0, 3), ['AAA', 'Alpha Inc.', 5e9]);
   assert.equal(M.shown(stocks)[1][14], 'gone');
   const funds = X.allFundFunds({ columns: ['wrapper', 'name', 'flow', 'net'], rows: [['ETF', 'Core 500 ETF', 6e10, 9e11]] });
-  assert.deepEqual([funds.rows[0][0], funds.rows[0][2], funds.rows[0][7], funds.rows[0][9]], ['Core 500 ETF', 6e10, 9e11, 'ETF']);
+  assert.deepEqual([funds.rows[0][0], funds.rows[0][1], funds.rows[0][3], funds.rows[0][9]], ['Core 500 ETF', 6e10, 9e11, 'ETF']);
+  assert.deepEqual(funds.cols.slice(0, 4).map((c) => c.label), ['Fund', 'New money', 'Of its assets', 'Assets'], 'a card is half a screen wide: the figures stand right after the name');
+  assert.equal(funds.cols[funds.sort.j].label, 'Assets');
   const dark = X.allDark({ columns: ['t', 'n', 'ats', 'tier', 'wk'], rows: [['AAA', 'Alpha Inc.', 5.4e10, 'T1', '2026-11-09'], ['SML', 'Small Co', 1e6, 'T2', '2026-10-26']] });
   assert.deepEqual(dark.rows[1].slice(0, 3).concat(dark.rows[1][11]), ['SML', 'Small Co', 1e6, 'Other listed']);
   const feed = X.allFeed({ since: '2026-10-16', stake_columns: OT.stake_columns.concat(['cik']), stakes: [OT.stakes[0].concat([1001])], insider_columns: OT.insider_columns, insiders: OT.insiders });
   assert.deepEqual(feed.map((g) => g.id), ['o-all', 'o-alli']);
-  assert.ok(feed[0].rows[0][3] === 'Index Giant Inc' && feed[1].rows[0][8] === 'bought');
+  assert.ok(feed[0].rows[0][5] === 'Index Giant Inc' && feed[1].rows[0][8] === 'bought');
+  assert.deepEqual(feed[0].cols.slice(0, 6).map((c) => c.label), ['Ticker', 'Company', 'Stake', 'Change', 'Worth', 'Filer']);
+  assert.deepEqual(feed[1].cols.slice(0, 4).map((c) => c.label), ['Ticker', 'Company', 'Dollars', 'Insider']);
+  assert.ok(feed[0].cols[feed[0].sort.j].label === 'Filed' && feed[1].cols[feed[1].sort.j].label === 'Filed', 'each list still sorts by the column it sorted by');
   assert.equal(X.allOwnStocks({ columns: ['t', 'company', 'net', 'newest'], rows: [['AAA', 'AAA Corp', 3.21e5, '2026-11-20']] }).rows[0][0], 'AAA');
   // found on the live site (ops 7109): a whole table fetched by a click came up as a card of eight rows to open again
   const own = X.allOwnStocks({ columns: ['t', 'company', 'net', 'newest'], rows: [['AAA', 'AAA Corp', 3.21e5, '2026-11-20']] });
