@@ -41,6 +41,13 @@ root user (lifting one is a console action by Khalid as root: IAM -> Policies ->
 | `justhodl-deny-fleet-self-modify` | the 13 Lambda execution roles other than the governor's | an engine may not create or rewrite functions, event-source mappings, roles or policies, un-throttle itself, pass roles, assume roles, or touch bucket-level settings, budgets or topics (rules, schedules and permissions stay allowed: schedule-liveness and backend-agent repair them, the cadence floor contains them) |
 | `justhodl-deny-runner-escape` | the runner group | no role assumption, no leaving or re-shaping its own group, no trust-policy edits |
 
+A role made after the seal carries it too: `justhodl-etf-global-role` (2026-11-30, ops 7120 - the one engine that
+reads the account's AWS Data Exchange subscription) was born with `justhodl-deny-rogue-compute` and
+`justhodl-deny-fleet-self-modify` attached, and the op proves the explicit denies by simulation. The runner itself
+could not be given the Data Exchange read: the seal refuses `iam:PutUserPolicy` / `AttachUserPolicy` (as designed).
+**Known gap, not used:** `iam:PutGroupPolicy` / `AttachGroupPolicy` on the runner's own groups still simulate
+"allowed" - the runner could widen itself through a group. Closing it is a root-only edit of the sealed policy.
+
 Proven by IAM simulation (ops 6578/6579): the runner and the generic `lambda-execution-role` get explicitDeny on the
 sealed actions and stay allowed on everything the platform needs (deploys, S3, EventBridge, concurrency, SSM, Budgets).
 SageMaker itself is at zero (ops 6578): the three endpoints deleted (configurations saved under
