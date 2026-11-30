@@ -100,10 +100,11 @@ class World:
             return 200, self.files[d].encode(), len(self.files[d]) // 5
         if "historical-price-eod" in url:
             k = url.split("symbol=")[1].split("&")[0]
-            d = url.split("from=")[1][:10]
+            since, d = url.split("from=")[1][:10], url.split("to=")[1][:10]
+            assert since < d, "a span of one day is answered empty by the provider: the week before is asked"
             self.asked.append("name " + k)
             row = self.by_name.get(k)
-            return 200, json.dumps([dict(row, date=d)] if row else []).encode(), 50
+            return 200, json.dumps([dict(row, date=d), dict(row, date=since, close=1.0, open=1.0, high=1.0, low=1.0)] if row else []).encode(), 50
         raise AssertionError("an address the engine has no business asking")
 
     def put(self, key, obj):

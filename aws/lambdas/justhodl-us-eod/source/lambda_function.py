@@ -158,13 +158,17 @@ def before(date_iso, days=9):
 
 
 def by_name(names, date_iso, key, deadline):
-    """Ask FMP for one session of each of these names -> {norm: (o, h, l, c, v)}."""
+    """Ask FMP for one session of each of these names -> {norm: (o, h, l, c, v)}.
+
+    The week up to the session is asked and the session's own row taken: a span of one day is answered empty."""
     out = {}
+    y, m, d = (int(x) for x in date_iso.split("-"))
+    since = (datetime(y, m, d) - timedelta(days=7)).date().isoformat()
 
     def one(k):
         if time.time() > deadline:
             return
-        st, raw, _w = http(FMP + "historical-price-eod/full?symbol=%s&from=%s&to=%s&apikey=%s" % (k, date_iso, date_iso, key), timeout=20)
+        st, raw, _w = http(FMP + "historical-price-eod/full?symbol=%s&from=%s&to=%s&apikey=%s" % (k, since, date_iso, key), timeout=20)
         if st != 200:
             return
         try:
