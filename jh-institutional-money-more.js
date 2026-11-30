@@ -68,8 +68,10 @@
   var FGROUP = [{ label: "Name" }, { label: "New money", kind: "usds" }, { label: "Of assets", kind: "pcts" }, { label: "Sold", kind: "usd" }, { label: "Redeemed", kind: "usd" }, { label: "Reinvested", kind: "usd" }, { label: "Assets", kind: "usd" }, { label: "Funds", kind: "int" }];
   function fgroup(id, title, sub, rows, j, dir, unit, short) { return list(id, title, sub, FGROUP, (rows || []).map(function (g) { return [g.name, g.flow, g.flow_pct, g.sales, g.redeem, g.reinvest, g.net, g.funds]; }), j == null ? 1 : j, dir, unit || "groups", short); }
   var FHOLD = [{ label: "Asset class" }, { label: "Held now", kind: "usd" }, { label: "Same funds, before", kind: "usd", tip: "Funds that report in both quarters" }, { label: "Same funds, now", kind: "usd" }, { label: "Change", kind: "usds", tip: "Price moves and trading together" }, { label: "Change %", kind: "pcts" }];
-  function allFundStocks(doc) { return list("n-all", "Every stock a fund holds", "", FSTOCK.concat([{ label: "Listing" }]), rowsOf(doc).map(function (s) { return fstockRow(s).concat([s.life]); }), 11, "desc", "names"); }
-  function allFundFunds(doc) { return list("n-allf", "Every fund", "", FFUND, rowsOf(doc).map(ffundRow), 7, "desc", "funds"); }
+  /* A whole table fetched by a click opens whole, as the first three desks' do. */
+  function whole(x) { [].concat(x).forEach(function (l) { l.open = true; }); return x; }
+  function allFundStocks(doc) { return whole(list("n-all", "Every stock a fund holds", "", FSTOCK.concat([{ label: "Listing" }]), rowsOf(doc).map(function (s) { return fstockRow(s).concat([s.life]); }), 11, "desc", "names")); }
+  function allFundFunds(doc) { return whole(list("n-allf", "Every fund", "", FFUND, rowsOf(doc).map(ffundRow), 7, "desc", "funds")); }
   function fundsHtml(H, L) {
     L = L || M.gridHtml;
     if (H === undefined) return '<p class="im-none">Reading the funds’ reports…</p>';
@@ -140,7 +142,7 @@
   function dboard(id, title, sub, rows, j, dir) { var L = M.lead(DSTOCK, (rows || []).map(dstockRow), j, 2); return list(id, title, sub, L.cols, L.rows, L.j, dir, "names"); }
   var DVENUE = [{ label: "Name" }, { label: "Dollars traded", kind: "usd" }, { label: "Share", kind: "pct" }, { label: "Against its 4 weeks", kind: "pctn" }, { label: "Shares", kind: "sh" }, { label: "Trades", kind: "int" }, { label: "Average trade, shares", kind: "int" }];
   function dvenues(id, title, sub, v) { return list(id, title, sub, DVENUE, ((v || {}).rows || []).map(function (x) { return [x.name, x.usd, x.share, x.chg, x.sh, x.trades, x.trade]; }), 1, "desc", "names", 10); }
-  function allDark(doc) { return list("d-all", "Every listed stock", "", DSTOCK, rowsOf(doc).map(dstockRow), 2, "desc", "names"); }
+  function allDark(doc) { return whole(list("d-all", "Every listed stock", "", DSTOCK, rowsOf(doc).map(dstockRow), 2, "desc", "names")); }
   function darkHtml(D, L) {
     L = L || M.gridHtml;
     if (D === undefined) return '<p class="im-none">Reading FINRA’s weeks…</p>';
@@ -193,8 +195,8 @@
   function ostockRow(s) { return [s.t, s.company, s.net, s.bought, s.sold, s.buyers, s.sellers, s.stake_filings, s.activist, s.new_stakes, s.raised, s.cut, s.holders, s.held_pct, s.newest, s.sector]; }
   function ostocks(id, title, sub, rows, j, dir) { var L = M.lead(OSTOCK, (rows || []).map(ostockRow), j, 2); return list(id, title, sub, L.cols, L.rows, L.j, dir, "names"); }
   function objs(cols, rows) { return (rows || []).map(function (r) { var o = {}; cols.forEach(function (c, i) { o[c] = r[i]; }); return o; }); }
-  function allFeed(doc) { return [stakes("o-all", "Every stake filing", "Schedules 13D and 13G since " + day(doc.since), objs(doc.stake_columns, doc.stakes), 0, "desc"), insiders("o-alli", "Every insider trade", "open-market buys and sales", objs(doc.insider_columns, doc.insiders), 0, "desc")]; }
-  function allOwnStocks(doc) { return ostocks("o-alls", "Every stock in the feed", "", rowsOf(doc), 14, "desc"); }
+  function allFeed(doc) { return whole([stakes("o-all", "Every stake filing", "Schedules 13D and 13G since " + day(doc.since), objs(doc.stake_columns, doc.stakes), 0, "desc"), insiders("o-alli", "Every insider trade", "open-market buys and sales", objs(doc.insider_columns, doc.insiders), 0, "desc")]); }
+  function allOwnStocks(doc) { return whole(ostocks("o-alls", "Every stock in the feed", "", rowsOf(doc), 14, "desc")); }
   function stakesHtml(O, L) {
     L = L || M.gridHtml;
     if (O === undefined) return '<p class="im-none">Reading the filings…</p>';

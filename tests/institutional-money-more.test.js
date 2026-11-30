@@ -159,6 +159,11 @@ test('the whole tables are read column by name', () => {
   assert.deepEqual(feed.map((g) => g.id), ['o-all', 'o-alli']);
   assert.ok(feed[0].rows[0][3] === 'Index Giant Inc' && feed[1].rows[0][8] === 'bought');
   assert.equal(X.allOwnStocks({ columns: ['t', 'company', 'net', 'newest'], rows: [['AAA', 'AAA Corp', 3.21e5, '2026-11-20']] }).rows[0][0], 'AAA');
+  // found on the live site (ops 7109): a whole table fetched by a click came up as a card of eight rows to open again
+  const own = X.allOwnStocks({ columns: ['t', 'company', 'net', 'newest'], rows: [['AAA', 'AAA Corp', 3.21e5, '2026-11-20']] });
+  for (const g of [stocks, funds, dark, feed[0], feed[1], own]) assert.equal(g.open, true, g.id + ' opens whole');
+  const many = X.allDark({ columns: ['t', 'n', 'ats', 'tier', 'wk'], rows: Array.from({ length: 30 }, (_, i) => ['S' + i, 'Stock ' + i, 1e6 * (i + 1), 'T2', '2026-10-26']) });
+  assert.equal((M.gridHtml(many).match(/<tr>/g) || []).length - 1, 30, 'all thirty rows are drawn, not eight');
 });
 
 test('on the page the three desks stand beside the first three: a tab reads its own document when it is opened, and a ticker asks for every part', async () => {
