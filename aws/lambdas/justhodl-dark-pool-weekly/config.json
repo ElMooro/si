@@ -1,0 +1,19 @@
+{
+  "runtime": "python3.12",
+  "memory": 3008,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "FINRA's weekly dark-pool (ATS) and off-exchange file, read from the FINRA bank in the warehouse: per stock dollars and shares in dark pools, their share of all volume, the venues, week by week. Warehouse only; rebuilds when the bank's file changes.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-dark-pool-weekly-daily",
+    "cron": "cron(17 3 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Dark-pool weekly volumes per stock, daily 03:17 UTC, after the FINRA bank (02:29); rebuilds only when the bank's file changed"
+  },
+  "ephemeral_storage": 2048
+}
