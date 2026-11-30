@@ -322,6 +322,27 @@ def changed_only(ledger, ticker, r, name=None):
     return 1
 
 
+TICKER = re.compile(r"^[A-Z0-9]{1,6}(?:[.\-/][A-Z0-9]{1,4}){0,2}$")
+
+
+def id_shaped(word):
+    """A word shaped like a securities identifier: nine characters ending in a digit, or twelve starting with two
+    letters, with three digits or more."""
+    bare = re.sub(r"[^0-9A-Za-z]", "", str(word or "")).upper()
+    digits = sum(ch.isdigit() for ch in bare)
+    return (len(bare) == 9 and bare[-1].isdigit() and digits >= 3) or (len(bare) == 12 and bare[:2].isalpha() and bare[-1].isdigit() and digits >= 3)
+
+
 def clean_rows(rows):
-    """Holdings rows without identifier columns (a defence: no reader above keeps one)."""
-    return [{k: v for k, v in r.items() if not DROP.search(k)} for r in rows]
+    """Holdings rows without identifiers: no identifier column (no reader above keeps one), no identifier standing in
+    the ticker's place (a swap or a bond line: it keeps its name and carries no ticker), none typed into a name."""
+    out = []
+    for r in rows:
+        r = {k: v for k, v in r.items() if not DROP.search(k)}
+        if "t" in r:
+            t = str(r["t"] or "").strip().upper()
+            r["t"] = t if TICKER.match(t) and not id_shaped(t) else None
+        if r.get("n") is not None:
+            r["n"] = " ".join(w for w in str(r["n"]).split() if not id_shaped(w))
+        out.append(r)
+    return out

@@ -143,6 +143,14 @@ def test_the_ledger_keeps_exact_days_and_counts_restatements():
     assert E.clean_rows([{"t": "A", "cusip": "x", "ISIN": "y", "q": 1}]) == [{"t": "A", "q": 1}]
 
 
+def test_kept_holdings_carry_no_identifier_in_any_place():
+    rows = [{"t": "aapl", "n": "APPLE", "q": 1.0, "cusip": "x", "ISIN": "y"}, {"t": "172967424", "n": "172967424 TRS 032824 CITIGROUP INC SWAP", "q": 2.0}, {"t": "-", "n": "USD CASH"}, {"n": "BLK CSH FND TREASURY SL AGENCY"}]
+    out = E.clean_rows(rows)
+    assert out[0] == {"t": "AAPL", "n": "APPLE", "q": 1.0} and out[1] == {"t": None, "n": "TRS 032824 CITIGROUP INC SWAP", "q": 2.0}
+    assert out[2] == {"t": None, "n": "USD CASH"} and out[3] == {"n": "BLK CSH FND TREASURY SL AGENCY"}
+    assert E.num("NaN") is None and E.num(float("inf")) is None and E.num("1,158,450,000.00") == 1158450000.0
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

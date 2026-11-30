@@ -41,6 +41,7 @@ def main():
     from ops_report import report
     import first_light as FL
     import lambda_function as L
+    import eb_parse as E
     s3 = boto3.client("s3", region_name="us-east-1")
     logs = boto3.client("logs", region_name="us-east-1")
     fails = []
@@ -152,10 +153,11 @@ def main():
             h = doc_of(k)
             by[h.get("source")] = by.get(h.get("source"), 0) + 1
             for row in h.get("rows") or []:
-                if any(i in str(c).lower() for c in row for i in IDENT):
+                if any(i in str(c).lower() for c in row for i in IDENT) or E.id_shaped(row.get("t")) or any(E.id_shaped(w) for w in str(row.get("n") or "").split()):
                     bad += 1
+            bad += sum(1 for k2 in ((h.get("prev") or {}).get("q") or {}) if any(E.id_shaped(w) for w in str(k2).split()))
         say("%d funds' holdings in the bucket: %s" % (len(keys), by))
-        check(len(keys) >= 100 and not bad, "holdings are kept for %d funds and no row carries an identifier column" % len(keys))
+        check(len(keys) >= 100 and not bad, "holdings are kept for %d funds; no row carries an identifier column, and none stands in a ticker's place or in a name (%d found)" % (len(keys), bad))
         for t in ("IVV", "SOXL"):
             if held(L.HOLDINGS % t):
                 h = doc_of(L.HOLDINGS % t)
