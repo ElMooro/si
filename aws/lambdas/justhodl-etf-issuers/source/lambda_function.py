@@ -60,6 +60,7 @@ ISSUER = {"ssga": "State Street", "vanguard": "Vanguard", "firsttrust": "First T
           "innovator": "Innovator", "vaneck": "VanEck"}
 WHOLE_FUND = "the whole fund, every share class"      # a reader scales such a file's shares and dollars to the ETF's own assets
 VANGUARD_DAYS = 6             # Vanguard publishes month-ends: a fund is asked again after this many days
+VANGUARD_WHOLE = 75.0         # a reading whose weights add to less than this is a part of the fund (its largest bond fund's rounded weights add to 87)
 VANGUARD_PAGES = 60           # pages of 500 lines a fund is read to (its largest bond fund has under 12,000 lines)
 
 _S3 = None
@@ -225,6 +226,8 @@ class Bank:
                 self.asked[t] = now_iso()
                 if not got:
                     rep["errors"][why or "not read"] += 1
+                    if wait_days:                        # a fund that was not read does not wait its days: it is asked again in the next run
+                        self.asked[t] = (datetime.now(timezone.utc) - timedelta(days=wait_days, seconds=1)).isoformat()
                     continue
                 for fund, reading in (got.items() if "rows" not in got else [(t, got)]):
                     rep["read"] += 1
@@ -372,7 +375,10 @@ def run(event, context):
                         if kind == "stock" and start == 1:
                             return None, "status %d" % st, n, size
                         break
-                    day, part, total = E.vanguard_json(text_of(raw), kind)
+                    try:
+                        day, part, total = E.vanguard_json(text_of(raw), kind)
+                    except E.NotHandled:                 # a fund with nothing of this kind answers without a date: its other kinds are still read
+                        break
                     as_of = as_of or day
                     if kind == "stock" and start == 1 and (bank.have.get(t) or {}).get("as_of") == day and (bank.have.get(t) or {}).get("fields_set") == E.FIELDS_SET:
                         return {"as_of": day, "rows": [{}] * bank.have[t]["n"]}, None, n, size       # the month-end already on file: 'same', nothing more is asked
@@ -381,6 +387,8 @@ def run(event, context):
                     if not part:
                         break
             # Vanguard's ETF is one share class of a fund: its service gives the whole fund's portfolio, every share class together
+            if rows and sum(r.get("w") or 0.0 for r in rows) < VANGUARD_WHOLE:
+                return None, "a part of the fund only", n, size          # a kind that did not answer: a part is never kept as the fund
             return ({"as_of": as_of, "rows": rows, "scope": WHOLE_FUND}, None, n, size) if rows else (None, "no holdings", n, size)
         bank.run("vanguard", uni.get("vanguard") or [], one_vg, 3, "Vanguard holdings service (month-end)", wait_days=VANGUARD_DAYS)
 

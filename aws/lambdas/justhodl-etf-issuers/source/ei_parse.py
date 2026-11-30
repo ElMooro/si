@@ -392,8 +392,10 @@ def vanguard_json(text, kind):
         d = json.loads(text)
     except ValueError as exc:
         raise NotHandled("not a document") from exc
-    as_of = iso(d.get("asOfDate"))
-    entries = (d.get("fund") or {}).get("entity") or []
+    fund = d.get("fund") or {}
+    entries = fund.get("entity") or []
+    # the date stands on the answer; where a fund's answer leaves it there empty, on the fund or on its first line
+    as_of = iso(d.get("asOfDate")) or iso(fund.get("asOfDate")) or iso(fund.get("date")) or next((iso(e.get("asOfDate")) for e in entries[:3] if isinstance(e, dict) and e.get("asOfDate")), None)
     if not as_of:
         raise NotHandled("no date")
     rows = []

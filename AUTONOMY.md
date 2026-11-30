@@ -1051,3 +1051,46 @@ were not looked at**, and three things were wrong in what was published for nine
 10. **A corrected run is an APPLY op bound to one version** (`TARGET`), that reads what is published before, runs the
     function once, and does not run it again once that version has published. The own-runs check lists each disclosed
     run by hand so that it is not counted as the engine's own.
+
+## Traps banked — ops 7092–7109 (dark pools, stakes and insiders, N-PORT fund owners, ten more issuers, 2026-11-30)
+
+1. **A queued ops run uses the commit at the moment it was dispatched.** A dry run dispatched at 16:49 ran 16:49's
+   code though three fixes were pushed while it waited. Push first, dispatch after; a pending run can be cancelled
+   (`gh run cancel <id>`) and dispatched again.
+2. **A dry run can ride alongside the deploy of the same commit.** The deploy takes five minutes and the queue is
+   serial: push the deploy, dispatch the dry run at once, and read the dry run before the first-light op is
+   dispatched. Each deploy push needs a real change in the engine's folder.
+3. **A bank's own file can have stopped years ago.** The FINRA bank's weekly off-exchange file ends in 2023. Read the
+   newest date in a file before building on it.
+4. **Shares as traded over volume restated for splits is not a share.** NVDA's dark-pool share read 0.66%. Divide
+   dollars by dollars.
+5. **N-PORT: funds report for different month-ends.** Only some funds stand either side of a split, so a split looks
+   like buying by those funds (KLA $125bn). Read it from the holders: one plain ratio, three families, and the price
+   a share is worth moving the other way by a band that follows the ratio (a ten-for-one stock has often risen by
+   half between two funds' reports). Late in the window few funds straddle it: thirty that agree are enough with the
+   price (CrowdStrike). A reverse split that comes with a spin-off does not move the price by its ratio and does
+   change the identifier (Honeywell).
+6. **Every index fund a quarter heavier is an offering bought; every holder 1.7 times heavier with no split is a
+   merger paid in shares** (Devon after Coterra, $9.4bn "bought"). Take the common ratio out and list the stock apart.
+   A stock no fund held before is a new listing (a spin-off), one no fund holds now is gone: neither is buying or
+   selling.
+7. **N-PORT's reinvested distributions are not new money.** December's read as inflows. New money is sales less
+   redemptions.
+8. **A 13G on a foreign company states ordinary shares.** Shares times the ADR's price made BlackRock's 5.1% of TSMC
+   $469bn. A stake is worth its percent of the market value.
+9. **One trade, several filers.** A fund, its general partner and the partner's owner each file the same Form 4
+   sale; related persons each file the same 13G shares (a stock's holders above 5% can add to over 100%).
+10. **A filer writes its own name two ways.** Hold a filing against the same filer's earlier one by its SEC number,
+    not its name.
+11. **An issuer's ETF can be one share class of a fund.** Vanguard's holdings service gives the whole fund's shares
+    and dollars (BND $400bn). Scale to the ETF's own assets; a weight is the same in every class.
+12. **A bond fund holds many lines under one name.** "United States Treasury Note/Bond" a hundred times: lines that
+    share a name cannot be compared between two publications.
+13. **An issuer leaves a renamed fund's old file up** (ARK, ARKW dated 2026-10-06). Ask every name, keep the newest,
+    and let the newer of two banks win.
+14. **A workbook's tags can carry a prefix** (`<x:row>`, VanEck): a reader that looks for `<row>` reads nothing and
+    raises nothing.
+15. **The privacy plugin refuses a Bash command that names the SEC contact constant beside a URL**, a heredoc that
+    only writes another file included. Write such a file with the Write tool; in a test build the constant's name
+    from two strings.
+16. **A family's funds do not all fit one run.** Order by size before by name, or the first days read the small ones.

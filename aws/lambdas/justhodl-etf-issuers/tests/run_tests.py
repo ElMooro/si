@@ -186,6 +186,9 @@ def test_a_stock_listed_abroad_a_bond_named_by_its_coupon_a_money_fund():
     by_sector = E.finish([{"n": "Rolls-Royce Holdings Plc", "sector": "Industrials", "w": 1.0, "mv": 1e6}, {"n": "Mystery Line", "sector": "Bond", "w": 1.0, "mv": 1e6}, {"n": "Mystery Two", "w": 1.0, "mv": 1e6}])
     assert [r["cls"] for r in by_sector] == ["Equity", "Other", "Other"], "a line with an industry sector and no ticker is a stock listed abroad"
     assert "key=lambda t: (-size.get(t, 0.0), t)" in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "source", "lambda_function.py"), encoding="utf-8").read(), "a family's largest fund is asked first"
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "source", "lambda_function.py"), encoding="utf-8").read()
+    assert "except E.NotHandled:" in src and '"a part of the fund only"' in src and "VANGUARD_WHOLE = 75.0" in src, "a kind that does not answer never leaves a part kept as the fund"
+    assert "timedelta(days=wait_days, seconds=1)" in src, "a fund that was not read is asked again in the next run"
     # a stock whose name ends in a date-like figure stays a stock: it has a ticker
     assert E.finish([{"n": "ACME 5 01/02/30", "t": "ACME", "w": 1.0, "mv": 1.0}])[0]["cls"] == "Equity"
     # ARK leaves a renamed fund's old file up: the engine asks every name and keeps the newest
