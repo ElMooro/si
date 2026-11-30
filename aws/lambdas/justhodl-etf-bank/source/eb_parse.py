@@ -5,8 +5,10 @@ its shares outstanding, and most of the large ones publish it every day:
 
   iShares        one catalogue of every fund (NAV and net assets; shares = net assets / NAV), and one workbook a
                  fund with its holdings and every day's NAV and shares outstanding since inception
-  State Street   one catalogue of every fund (NAV, net assets in $ millions)
-  Invesco        one small document a fund (NAV, shares outstanding, net assets) and one of its holdings
+  State Street   one catalogue of every fund (NAV, net assets in $ millions), and one workbook a fund with every
+                 day's NAV, shares outstanding and net assets since inception
+  Invesco        one small document a fund (NAV, shares outstanding, net assets), one of its holdings, and one list
+                 of every day's NAV and net assets since inception
   ProShares      one file a fund, newest day first (NAV, shares outstanding in thousands, net assets)
   Direxion       one file a fund: shares outstanding, then the holdings
   FMP            (not an issuer) its market value / price for every US-listed fund - the issuer's shares as of a
@@ -17,13 +19,15 @@ No holding row keeps a CUSIP, ISIN or SEDOL.
 """
 from datetime import date
 import csv
+import html
 import io
 import json
 import math
 import re
+import zipfile
 
 SCHEMA = "etf-bank.v1"
-VERSION = "1.0.3"
+VERSION = "1.1.0"
 KEEP_ROWS = 420                 # days of ledger kept per fund and source
 MONTHS = {m: i + 1 for i, m in enumerate("jan feb mar apr may jun jul aug sep oct nov dec".split())}
 ISSUER_WORDS = {"ishares": "iShares", "invesco": "Invesco", "proshares": "ProShares", "direxion": "Direxion", "state": "State Street", "spdr": "State Street",
@@ -60,7 +64,7 @@ def num(x):
 
 
 def iso(text):
-    """20261127, '2026-11-27', '11/27/2026', '11/27/2026 12:00:00 AM', 'Nov 27, 2026', 'Nov 25 2026' -> '2026-11-27'; else None."""
+    """20261127, '2026-11-27', '11/27/2026', '11/27/2026 12:00:00 AM', 'Nov 27, 2026', 'Nov 25 2026', '27-Nov-2026' -> '2026-11-27'; else None."""
     if isinstance(text, dict):
         text = text.get("r")
     s = str(text or "").strip()
@@ -75,9 +79,13 @@ def iso(text):
             y, mo, d = int(m.group(3)), int(m.group(1)), int(m.group(2))
         else:
             m = re.match(r"([A-Za-z]{3})[a-z]*\.? (\d{1,2}),? (\d{4})", s)
-            if not m or m.group(1).lower() not in MONTHS:
-                return None
-            y, mo, d = int(m.group(3)), MONTHS[m.group(1).lower()], int(m.group(2))
+            if m and m.group(1).lower() in MONTHS:
+                y, mo, d = int(m.group(3)), MONTHS[m.group(1).lower()], int(m.group(2))
+            else:
+                m = re.match(r"(\d{1,2})-([A-Za-z]{3})-(\d{4})$", s)                       # State Street's history writes 27-Nov-2026
+                if not m or m.group(2).lower() not in MONTHS:
+                    return None
+                y, mo, d = int(m.group(3)), MONTHS[m.group(2).lower()], int(m.group(1))
     try:
         return date(y, mo, d).isoformat()
     except ValueError:
@@ -170,6 +178,40 @@ def invesco_prices(text, ticker):
     if not isinstance(doc, dict) or str(doc.get("cusip") or "").upper() != ticker.upper():      # the document echoes the ticker asked for
         raise NotHandled("Invesco document is not this fund's")
     return row(iso(doc.get("effectiveDate")), num(doc.get("nav")), num(doc.get("sharesOutstanding")), num(doc.get("marketValue")))
+
+
+def invesco_history(text, known=None):
+    """Invesco's list of a fund's days -> rows newest first. A day gives the NAV (six places) and the net assets (to the
+    cent); their quotient is the share count itself, to the share. The list counts every day of the calendar: a
+    Saturday, a Sunday, and a day that repeats the day before to the cent (a holiday carried over) are left out.
+
+    The list does not name its fund. `known` is a row of the same fund read from its own document: the list must hold
+    that day at that NAV, or it is refused."""
+    doc = json.loads(text)
+    if not isinstance(doc, list) or not doc or not isinstance(doc[0], dict):
+        raise NotHandled("Invesco history is not a list of days")
+    days = []
+    for x in doc:
+        day, nav = iso(x.get("effectiveDate")), num(x.get("netAssetValue"))
+        aum = num(x.get("shareclassTotalNetAssets")) or num(x.get("totalNetAssets"))
+        if day and nav and aum and nav > 0 and aum > 0:
+            days.append((day, nav, aum))
+    days.sort()
+    if known:
+        same = [d for d in days if d[0] == known[0]]
+        if not same or abs(same[0][1] / known[1] - 1) > 1e-4:
+            raise NotHandled("Invesco history is not this fund's")
+    out, prev = [], None
+    for day, nav, aum in days:
+        carried = prev is not None and prev[1] == nav and prev[2] == aum
+        prev = (day, nav, aum)
+        if carried or date.fromisoformat(day).weekday() >= 5:
+            continue
+        out.append(row(day, nav, float(round(aum / nav)), aum))
+    if not out:
+        raise NotHandled("Invesco history: no day read")
+    out.reverse()
+    return out
 
 
 def invesco_holdings(text, ticker):
@@ -297,6 +339,88 @@ def ishares_workbook(raw):
 
 
 # ---------------------------------------------------------------------------------------------------------- the ledger
+def xlsx_rows(raw, limit=None):
+    """The first sheet of a workbook as rows of text, each cell in its own column (a workbook leaves empty cells out),
+    whatever prefix its writer gave the tags. No library."""
+    try:
+        zf = zipfile.ZipFile(io.BytesIO(raw))
+    except zipfile.BadZipFile as exc:
+        raise NotHandled("not a workbook") from exc
+    tag = lambda name: r"(?:\w+:)?" + name                                      # noqa: E731
+    shared = []
+    if "xl/sharedStrings.xml" in zf.namelist():
+        for si in re.findall(r"<%s\b[^>]*>(.*?)</%s>" % (tag("si"), tag("si")), zf.read("xl/sharedStrings.xml").decode("utf-8", "replace"), re.S):
+            shared.append(html.unescape("".join(re.findall(r"<%s\b[^>]*>(.*?)</%s>" % (tag("t"), tag("t")), si, re.S))))
+    sheets = sorted(n for n in zf.namelist() if re.match(r"xl/worksheets/[^/]+\.xml$", n))
+    if not sheets:
+        raise NotHandled("the workbook has no sheet")
+    text = zf.read(sheets[0]).decode("utf-8", "replace")
+    rows = []
+    for body in re.findall(r"<%s\b[^>]*>(.*?)</%s>" % (tag("row"), tag("row")), text, re.S):
+        cells = {}
+        at = 0
+        for attrs, inner in re.findall(r"<%s\b([^>]*?)(?:/>|>(.*?)</%s>)" % (tag("c"), tag("c")), body, re.S):
+            ref = re.search(r'\br="([A-Z]+)\d+"', attrs)
+            if ref:
+                at = 0
+                for ch in ref.group(1):
+                    at = at * 26 + (ord(ch) - 64)
+                at -= 1
+            v = re.search(r"<%s\b[^>]*>(.*?)</%s>" % (tag("v"), tag("v")), inner or "", re.S)
+            inline = re.findall(r"<%s\b[^>]*>(.*?)</%s>" % (tag("t"), tag("t")), inner or "", re.S)
+            val = v.group(1) if v else html.unescape("".join(inline))
+            if v and re.search(r'\bt="s"', attrs):
+                val = shared[int(val)] if val.isdigit() and int(val) < len(shared) else ""
+            elif v:
+                val = html.unescape(val)
+            cells[at] = val.strip()
+            at += 1
+        rows.append([cells.get(i, "") for i in range(max(cells) + 1)] if cells else [])
+        if limit and len(rows) >= limit:
+            break
+    return rows
+
+
+AGREE = 0.03                    # a day's NAV x shares against the net assets printed beside it: further apart than this and the columns are not what they say
+
+
+def ssga_history(raw, ticker=None):
+    """State Street's NAV history workbook of a fund -> (the ticker it names, rows newest first): each day's NAV, shares
+    outstanding and net assets as the fund counted them, back to its first day. The lines under the table are the
+    issuer's notice and are left out; a workbook that names another fund, or whose columns do not multiply out, is refused."""
+    rows = xlsx_rows(raw)
+    named = head_at = None
+    for i, cells in enumerate(rows[:20]):
+        low = [c.strip().lower().rstrip(":") for c in cells]
+        if low and low[0] == "ticker symbol" and len(cells) > 1:
+            named = clean_ticker(cells[1])
+        if "date" in low and "nav" in low and "shares outstanding" in low:
+            head_at, head = i, low
+            break
+    if head_at is None:
+        raise NotHandled("State Street history: no table of days")
+    if ticker and named and named != clean_ticker(ticker):
+        raise NotHandled("State Street history names another fund")
+    at = {name: head.index(name) for name in ("date", "nav", "shares outstanding")}
+    at_assets = head.index("total net assets") if "total net assets" in head else None
+    cell = lambda cells, i: cells[i] if i is not None and i < len(cells) else None      # noqa: E731
+    out = []
+    for cells in rows[head_at + 1:]:
+        day = iso(cell(cells, at["date"]))
+        if not day:
+            continue
+        r = row(day, num(cell(cells, at["nav"])), num(cell(cells, at["shares outstanding"])), num(cell(cells, at_assets)))
+        if r:
+            out.append(r)
+    if not out:
+        raise NotHandled("State Street history: no day read")
+    out.sort(reverse=True)
+    newest = out[0]
+    if abs(newest[1] * newest[2] / newest[3] - 1) > AGREE:
+        raise NotHandled("State Street history: NAV x shares is not the net assets beside it")
+    return named, out
+
+
 def merge(ledger, ticker, rows, name=None, exact=False):
     """Put rows into a source's ledger {ticker: {name, rows newest-first, exact days}}. A day already held is
     replaced only by an exact reading over a derived one, or by a different value (counted as a restatement).

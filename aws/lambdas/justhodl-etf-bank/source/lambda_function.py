@@ -10,12 +10,14 @@ A bank: it asks the issuers (no key, public files) and keeps what they answer; e
   data/warm/etf-bank/manifest.json               what each source answered in the last run
 
 A fund's net flow is the change in its shares outstanding times its NAV; the ledgers are what that is computed from
-when ETF Global's feed (through Massive) is gone. Events: {} | {"dry_run": true} | {"only": ["ishares", ...]} |
-{"workbooks": n}
+when ETF Global's feed (through Massive) is gone. A source that publishes a fund's whole history (iShares' workbook,
+State Street's NAV history workbook, Invesco's list of days) fills the fund's ledger back at once: the fund's
+flows do not wait for the days to pile up. Events: {} | {"dry_run": true} | {"only": ["ishares", ...]} |
+{"workbooks": n} | {"histories": n}
 """
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import gzip
 import json
 import os
@@ -44,9 +46,15 @@ ISHARES_CATALOGUE = ("https://www.ishares.com/us/product-screener/product-screen
 ISHARES_WORKBOOK = ("https://www.blackrock.com/varnish-api/blk-one01-product-data/product-data/api/v1/get-fund-document?appSubType=ISHARES&appType=PRODUCT_PAGE"
                     "&component=fundDownload&locale=en_US&portfolioId=%s&targetSite=us-ishares&userType=individual")
 SSGA_CATALOGUE = "https://www.ssga.com/bin/v1/ssmp/fund/fundfinder?country=us&language=en&role=intermediary&product=etfs&ui=fund-finder"
+SSGA_HISTORY = "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/navhist-us-en-%s.xlsx"
+HISTORIES_PER_RUN = int(os.environ.get("HISTORIES_PER_RUN", "64"))      # a source's funds whose whole history is read again each run, by turns
+HISTORY_S = int(os.environ.get("HISTORY_S", "240"))                     # the most seconds a source's histories may take of a run
 INVESCO_PRICES = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/%s/prices?idType=ticker&variationType=priceListing&productType=ETF"
 INVESCO_HOLDINGS = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/%s/holdings/fund?idType=ticker&productType=ETF"
+INVESCO_HISTORY = "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/%s/navs?idType=ticker&productType=ETF&startDate=%s"
 INVESCO_HEADERS = {"Origin": "https://www.invesco.com", "Referer": "https://www.invesco.com/"}
+HISTORY_FIRST_DAYS, HISTORY_AGAIN_DAYS = 640, 45      # calendar days asked of a list of days: until the ledger is long (its 420 sessions), and on a fund's later turns
+HISTORY_LONG = 250                                    # sessions in a fund's ledger from which only the last days are asked again
 PROSHARES_NAV = "https://accounts.profunds.com/etfdata/ByFund/%s-historical_nav.csv"
 DIREXION_FILE = "https://www.direxion.com/holdings/%s.csv"
 HOSTS = ("https://www.ishares.com/", "https://www.blackrock.com/", "https://www.ssga.com/", "https://dng-api.invesco.com/", "https://accounts.profunds.com/", "https://www.direxion.com/")
@@ -134,11 +142,12 @@ class Source:
         self.t0 = time.time()
         self.status = "ok"
 
-    def take(self, ticker, rows, name=None, exact=False):
+    def take(self, ticker, rows, name=None, exact=False, count=True):
+        """`count` is off for a history read beside the day's own reading: the fund was read once, not twice."""
         a, r = E.merge(self.ledger, ticker, rows, name=name, exact=exact)
         self.added += a
         self.restated += r
-        if rows and rows[0]:
+        if count and rows and rows[0]:
             self.days[rows[0][0]] += 1
 
     def close(self):
@@ -174,6 +183,31 @@ def keep_holdings(ticker, issuer, as_of, shares, rows, source, dry, sink=None):
 def fan(items, fn, workers):
     with ThreadPoolExecutor(workers) as ex:
         return list(ex.map(fn, items))
+
+
+def histories(src, sizes, asked, fetch, cap, until, workers=6, exact=True):
+    """Read the whole history of a source's funds into its ledger: every fund never asked (the largest first), then
+    `cap` of the others, the longest ago first. `fetch(ticker)` -> (rows newest first or None, why not, bytes).
+    A fund that did not answer is marked as asked and waits its turn like the others. -> (read, the first fund read)."""
+    order = E.workbook_order(sizes, asked)
+    due = [t for t in order if t not in asked] + [t for t in order if t in asked][:cap]
+    read, first = 0, None
+    for i in range(0, len(due), workers * 4):
+        if time.time() > until:
+            src.errors["histories left for the next run"] += len(due) - i
+            break
+        for t, (rows, why, size) in zip(due[i:i + workers * 4], fan(due[i:i + workers * 4], fetch, workers)):
+            src.requests += 1
+            src.bytes += size
+            asked[t] = now_iso()
+            if not rows:
+                src.errors["history: %s" % (why or "not read")] += 1
+                continue
+            src.take(t, rows, exact=exact, count=False)
+            read += 1
+            first = first or {"fund": t, "days": len(rows), "newest": rows[0], "oldest": rows[-1]}
+    src.errors["histories read"] = read
+    return read, first
 
 
 def run(event, context):
@@ -225,8 +259,25 @@ def run(event, context):
         try:
             if st != 200:
                 raise E.NotHandled("status %d" % st)
-            for t, v in E.ssga_finder(raw.decode("utf-8", "replace")).items():
-                src.take(t, [v["row"]], name=v["name"])
+            listed = E.ssga_finder(raw.decode("utf-8", "replace"))
+            for t, v in listed.items():
+                src.take(t, [v["row"]], name=v["name"])           # derived (net assets / NAV): never over a day the workbook gave exactly
+
+            def ssga_book(t):
+                st, raw = http(SSGA_HISTORY % t.lower(), timeout=60)
+                if st != 200:
+                    return None, "status %d" % st, len(raw)
+                try:
+                    return E.ssga_history(raw, t)[1], None, len(raw)
+                except E.NotHandled as exc:
+                    return None, str(exc)[:60], len(raw)
+                except Exception as exc:                # noqa: BLE001 - a workbook of another make is a count in the report, not a crash
+                    return None, "not read (%s)" % type(exc).__name__, len(raw)
+            if want("histories"):
+                _n, first = histories(src, {t: (v["row"] or [0, 0, 0, 0])[3] for t, v in listed.items()}, state.setdefault("ssga_histories", {}), ssga_book,
+                                      int(event.get("histories", HISTORIES_PER_RUN)), min(deadline - 120, time.time() + HISTORY_S))
+                if first:
+                    samples["ssga_history"] = first
         except (E.NotHandled, ValueError) as exc:
             src.status = "catalogue not read: %s" % str(exc)[:80]
         report["ssga"], books["ssga"] = src.close(), src.ledger
@@ -310,6 +361,28 @@ def run(event, context):
                 priced[t] = r
             else:
                 src.errors["status %d" % st if st != 200 else "not this fund's document"] += 1
+
+        asked_inv = state.setdefault("invesco_histories", {})
+
+        def invesco_days(t):
+            # the whole span until the fund's ledger is long (a fund whose first asking failed is asked for the whole span again)
+            have = len((src.ledger.get(t) or {}).get("rows") or [])
+            since = (datetime.now(timezone.utc) - timedelta(days=HISTORY_AGAIN_DAYS if have >= HISTORY_LONG else HISTORY_FIRST_DAYS)).strftime("%Y-%m-%d")
+            st, raw = http(INVESCO_HISTORY % (t, since), headers=INVESCO_HEADERS, timeout=60)
+            if st != 200:
+                return None, "status %d" % st, len(raw)
+            try:
+                return E.invesco_history(raw.decode("utf-8", "replace"), priced[t]), None, len(raw)
+            except E.NotHandled as exc:
+                return None, str(exc)[:60], len(raw)
+            except Exception as exc:                    # noqa: BLE001
+                return None, "not read (%s)" % type(exc).__name__, len(raw)
+        if want("histories") and priced:
+            # derived (net assets / NAV, to the share): never over the day the fund's own document gave exactly
+            _n, first = histories(src, {t: r[3] for t, r in priced.items()}, asked_inv, invesco_days, int(event.get("histories", HISTORIES_PER_RUN)),
+                                  min(deadline - 120, time.time() + HISTORY_S), exact=False)
+            if first:
+                samples["invesco_history"] = first
 
         def one_h(t):
             st, raw = http(INVESCO_HOLDINGS % t, headers=INVESCO_HEADERS, timeout=30)

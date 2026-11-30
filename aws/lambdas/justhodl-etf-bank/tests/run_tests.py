@@ -11,7 +11,7 @@ import eb_parse as E  # noqa: E402
 def test_numbers_and_dates():
     assert E.num("1,158,450,000.00") == 1158450000.0 and E.num("$716.71") == 716.71 and E.num({"d": "731.39", "r": 731.388835}) == 731.388835
     assert E.num("--") is None and E.num("") is None and E.num("abc") is None
-    for text in (20261127, "2026-11-27", "11/27/2026", "11/27/2026 12:00:00 AM", "Nov 27, 2026", "Nov 27 2026", {"d": "Nov 27, 2026", "r": 20261127}):
+    for text in (20261127, "2026-11-27", "11/27/2026", "11/27/2026 12:00:00 AM", "Nov 27, 2026", "Nov 27 2026", "27-Nov-2026", {"d": "Nov 27, 2026", "r": 20261127}):
         assert E.iso(text) == "2026-11-27", text
     assert E.iso("13/45/2026") is None and E.iso("soon") is None
 
@@ -58,6 +58,81 @@ def test_state_street_catalogue():
     r = out["SPY"]["row"]
     assert r[0] == "2026-11-25" and abs(r[2] - 762991.36e6 / 716.71) < 1 and abs(r[2] / 1064582116 - 1) < 1e-4       # the issuer's own count that day: 1,064,582,116
     assert "SPY5" not in out and "®" not in out["SPY"]["name"]
+
+
+def _workbook(rows):
+    """A workbook as a spreadsheet program writes it: text in the shared strings, numbers in the cells."""
+    import io
+    import zipfile
+    shared, body = [], ""
+    for i, cells in enumerate(rows, 1):
+        body += '<row r="%d">' % i
+        for j, v in enumerate(cells):
+            ref = "%s%d" % (chr(65 + j), i)
+            if isinstance(v, str) and v:
+                if v not in shared:
+                    shared.append(v)
+                body += '<c r="%s" t="s"><v>%d</v></c>' % (ref, shared.index(v))
+            elif v != "":
+                body += '<c r="%s"><v>%s</v></c>' % (ref, repr(v).replace("e+", "E"))
+        body += "</row>"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as zf:
+        zf.writestr("xl/sharedStrings.xml", "<sst>%s</sst>" % "".join("<si><t>%s</t></si>" % t.replace("&", "&amp;") for t in shared))
+        zf.writestr("xl/worksheets/sheet1.xml", "<worksheet><sheetData>%s</sheetData></worksheet>" % body)
+    return buf.getvalue()
+
+
+def test_state_street_history_workbook():
+    # State Street's own figures for SPY (ops 7113): 27-Nov-2026, NAV 728.140359, 1,066,682,116 shares, $776,694,298,662 of net assets
+    rows = [["Fund Name:", "State Street® SPDR® S&P 500® ETF Trust"], ["Ticker Symbol:", "SPY"], [], ["Date", "NAV", "Shares Outstanding", "Total Net Assets"],
+            ["27-Nov-2026", 728.140359, 1066682116.0, 776694298662.31], ["25-Nov-2026", 716.71, 1064582116.0, 762991360000.0], ["24-Nov-2026", 710.0, 1064082116.0, 755498302360.0],
+            ["Before investing in a fund, consider its objectives, risks, charges and expenses.", "", "", ""]]
+    named, hist = E.ssga_history(_workbook(rows), "SPY")
+    assert named == "SPY" and [r[0] for r in hist] == ["2026-11-27", "2026-11-25", "2026-11-24"]                    # newest first; the notice under the table is not a day
+    assert hist[0] == ["2026-11-27", 728.140359, 1066682116.0, 776694298662.31]                                     # the count as the fund gave it, not a quotient
+    gold = [["Fund Name:", "SPDR® Gold Shares"], ["Ticker Symbol:", "GLD®"], ["Date", "NAV", "Shares Outstanding", "Total Net Assets"], ["27-Nov-2026", 332.980175, 360600000.0, 120072651176.79]]
+    assert E.ssga_history(_workbook(gold), "GLD")[0] == "GLD"                                                       # the sign after the ticker is the catalogue's
+    for bad, why in ((rows[:1] + [["Ticker Symbol:", "XLK"]] + rows[2:], "another fund"), (rows[:4] + [["27-Nov-2026", 728.140359, 1066682116.0, 5.0e9]], "not the net assets"),
+                     (rows[:3] + [["Date", "Close"]], "no table"), (rows[:4], "no day")):
+        try:
+            E.ssga_history(_workbook(bad), "SPY")
+            raise AssertionError("read a workbook it should refuse: " + why)
+        except E.NotHandled as exc:
+            assert why in str(exc), exc
+    try:
+        E.ssga_history(b"<html>not found</html>", "SPY")
+        raise AssertionError("read a page as a workbook")
+    except E.NotHandled:
+        pass
+
+
+def test_invesco_list_of_days():
+    # Invesco's own figures for QQQ (ops 7114): net assets to the cent over a six-place NAV is the share count itself (701,650,000 on 2026-11-27)
+    day = lambda d, nav, aum: {"effectiveDate": d, "netAssetValue": nav, "shareclassTotalNetAssets": aum, "totalNetAssets": aum, "marketValue": None}      # noqa: E731
+    doc = [day("2026-11-24", 640.0, 448640000000.0), day("2026-11-25", 645.0, 452241750000.0), day("2026-11-26", 645.0, 452241750000.0),      # Thanksgiving: the day before, carried
+           day("2026-11-27", 650.449204, 456387683690.16), day("2026-11-28", 650.449204, 456387683690.16), day("2026-11-29", 650.449204, 456387683690.16),
+           {"effectiveDate": "2026-11-23", "netAssetValue": None, "shareclassTotalNetAssets": None}]
+    known = ["2026-11-27", 650.449204, 701650000.0, 456387683690.16]
+    hist = E.invesco_history(json.dumps(doc), known)
+    assert [r[0] for r in hist] == ["2026-11-27", "2026-11-25", "2026-11-24"]                                        # no weekend, no carried holiday, no empty day
+    assert hist[0][2] == 701650000.0 and hist[1][2] == 701150000.0 and hist[2][2] == 701000000.0
+    for bad_known in (["2026-11-27", 218.23, 1.0, 1.0], ["2026-12-01", 650.449204, 1.0, 1.0]):                       # the list does not name its fund: it must hold the day we know
+        try:
+            E.invesco_history(json.dumps(doc), bad_known)
+            raise AssertionError("took another fund's list")
+        except E.NotHandled:
+            pass
+    for bad in ({"message": "no"}, []):
+        try:
+            E.invesco_history(json.dumps(bad))
+            raise AssertionError("read %r" % (bad,))
+        except E.NotHandled:
+            pass
+    led = {}
+    E.merge(led, "QQQ", [known], exact=True)
+    E.merge(led, "QQQ", [["2026-11-27", 650.449204, 701650001.0, 456387683690.16]] + hist[1:])                       # a quotient never replaces the day the fund's own document gave
+    assert led["QQQ"]["rows"][0][2] == 701650000.0 and len(led["QQQ"]["rows"]) == 3 and led["QQQ"]["exact"] == ["2026-11-27"]
 
 
 def test_invesco_documents_must_be_the_fund_asked_for():
