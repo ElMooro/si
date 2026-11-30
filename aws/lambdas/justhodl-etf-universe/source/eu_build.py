@@ -1,0 +1,231 @@
+"""Every US-listed fund's flows and holdings from the warehouse. Pure: rows in, rows out.
+
+A fund's flow on a day = the shares it created or redeemed x its NAV. Three sources say it, in this order:
+
+  issuer   the fund's own shares outstanding and NAV, kept by justhodl-etf-bank (iShares, State Street, Invesco,
+           ProShares, Direxion). A day's flow needs that day and the session before.
+  etfg     ETF Global's daily file (through Massive), kept by the Polygon bank: shares, NAV and the flow itself.
+  fmp      FMP's shares for the fund, which it refreshes every few days: an estimate, dated when FMP changed it.
+
+Per fund one daily series is laid from the first two (the issuer's figure wins a day both have); a fund neither
+covers is estimated from the third and says so. Windows are sums of the fund's own last 1 / 5 / 20 / 60 reported
+days. Nothing is netted between funds that hold each other, and a leveraged fund's flow is its own dollars, not the
+exposure it carries.
+"""
+from datetime import date
+import heapq
+
+SCHEMA = "etf-universe.v1"
+VERSION = "1.0.0"
+WINDOWS = (1, 5, 20, 60)
+STALE_DAYS = 6               # a fund whose newest day is older than this against the market's newest day is not ranked
+GAP_DAYS = 5                 # two ledger days further apart than this are not one session apart: no flow is made of them
+KEEP_DAYS = 130              # days of a fund's series published
+TOP_HOLDINGS, TOP_FUNDS = 100, 60
+
+
+ISSUER_WORDS = {"ishares": "iShares", "invesco": "Invesco", "proshares": "ProShares", "direxion": "Direxion", "state": "SSgA", "spdr": "SSgA", "vanguard": "Vanguard",
+                "first": "First Trust", "ft": "First Trust", "global": "Global X", "schwab": "Charles Schwab", "jpmorgan": "JPMorgan", "fidelity": "Fidelity",
+                "wisdomtree": "WisdomTree", "vaneck": "Van Eck", "dimensional": "Dimensional Fund Advisors", "avantis": "American Century Investments", "ark": "ARK",
+                "innovator": "Innovator Capital Management", "pacer": "Pacer Financial", "franklin": "Franklin Templeton Investments", "goldman": "Goldman Sachs",
+                "pgim": "PGIM Investments", "xtrackers": "DWS", "graniteshares": "GraniteShares", "roundhill": "Roundhill Investments", "amplify": "Amplify",
+                "simplify": "Simplify Asset Management", "defiance": "Defiance ETFs", "calamos": "Calamos Advisors", "pimco": "PIMCO", "t.": "T. Rowe Price"}
+
+
+def issuer_of(name):
+    """The fund family from the first word of a fund's name, in ETF Global's spelling of the family; else None."""
+    words = str(name or "").replace("\u00ae", "").split()
+    return ISSUER_WORDS.get(words[0].lower()) if words else None
+
+
+def days_between(a, b):
+    return (date.fromisoformat(b) - date.fromisoformat(a)).days
+
+
+def num(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def series_etfg(rows):
+    """{date: [flow, shares, nav]} from ETF Global's rows of one fund; of two rows for a day the later-processed wins."""
+    out, proc = {}, {}
+    for r in rows:
+        d = str(r.get("effective_date") or "")
+        f, sh, nav = num(r.get("fund_flow")), num(r.get("shares_outstanding")), num(r.get("nav"))
+        if len(d) != 10 or f is None:
+            continue
+        p = str(r.get("processed_date") or "")
+        if d not in out or p >= proc[d]:
+            out[d], proc[d] = [f, sh, nav], p
+    return out
+
+
+def series_issuer(rows):
+    """{date: [flow, shares, nav]} from a ledger's rows [date, nav, shares, net assets], newest first: the shares that
+    appeared or went since the ledger's day before, at that day's NAV. The oldest day has no flow; nor has a day whose
+    day before is more than GAP_DAYS back."""
+    out = {}
+    for i in range(len(rows) - 1):
+        d, nav, sh = rows[i][0], rows[i][1], rows[i][2]
+        d0, sh0 = rows[i + 1][0], rows[i + 1][2]
+        if not (nav and sh and sh0) or days_between(d0, d) > GAP_DAYS or days_between(d0, d) <= 0:
+            continue
+        out[d] = [(sh - sh0) * nav, sh, nav]
+    return out
+
+
+def lay(etfg, issuer):
+    """One series {date: [flow, shares, nav, source]}; the issuer's figure wins a day both have."""
+    out = {d: v + ["etfg"] for d, v in etfg.items()}
+    for d, v in issuer.items():
+        out[d] = v + ["issuer"]
+    return out
+
+
+def read(series, market_day):
+    """A fund's reading from its series: newest day, shares, NAV, net assets, the window sums, its run of days in
+    one direction, and whether it is current against the market's newest day."""
+    days = sorted(series)
+    if not days:
+        return None
+    last = series[days[-1]]
+    out = {"as_of": days[-1], "shares": last[1], "nav": last[2], "aum": (last[1] * last[2]) if last[1] and last[2] else None, "source": last[3], "days": len(days),
+           "current": days_between(days[-1], market_day) <= STALE_DAYS}
+    for n in WINDOWS:
+        out["w%d" % n] = sum(series[d][0] for d in days[-n:]) if len(days) >= n else None
+    run, sign = 0, 0
+    for d in reversed(days):
+        f = series[d][0]
+        s = 1 if f > 0 else (-1 if f < 0 else 0)
+        if s == 0 or (sign and s != sign):
+            break
+        sign = s
+        run += 1
+    out["run"] = run * sign
+    out["sources"] = {s: sum(1 for d in days[-20:] if series[d][3] == s) for s in ("issuer", "etfg")}
+    return out
+
+
+def estimate(rows, market_day):
+    """A reading from FMP's ledger [date, price, shares, market value] (a row only when its shares moved, newest
+    first): the shares that moved in the last 7 / 30 / 90 days at the newest price. No one-day figure: FMP's date is
+    when it refreshed, not when the fund traded."""
+    if not rows or not rows[0][1] or not rows[0][2]:
+        return None
+    px, sh = rows[0][1], rows[0][2]
+    out = {"as_of": rows[0][0], "shares": sh, "nav": px, "aum": px * sh, "source": "fmp", "days": len(rows), "current": days_between(rows[0][0], market_day) <= 12,
+           "w1": None, "run": 0, "sources": {"fmp": len(rows)}}
+    for key, span in (("w5", 7), ("w20", 30), ("w60", 90)):
+        back = next((r for r in rows if days_between(r[0], market_day) >= span), None)
+        out[key] = (sh - back[2]) * px if back and len(rows) > 1 else None
+    return out
+
+
+def tag(profile, fmp_name, issuer_from_name):
+    """A fund's classification: ETF Global's profile where there is one, else what its name says."""
+    p = profile or {}
+    lev = str(p.get("leverage_style") or "").lower()
+    name = str(p.get("description") or fmp_name or "")
+    words = name.lower()
+    guess_lev = any(w in words for w in (" 2x", " 3x", "ultra", "leveraged", "inverse", " bear ", " bull ", "-1x", " 1.5x", "short "))
+    return {"name": name[:90], "issuer": p.get("issuer") or issuer_from_name or "Other", "cls": p.get("asset_class") or None, "cat": p.get("category") or None,
+            "focus": p.get("focus") or None, "region": p.get("region") or None, "dev": p.get("development_class") or None,
+            "lev": (lev == "leveraged") if lev else guess_lev, "active": (str(p.get("management_classification") or "").lower() == "active") if p else None,
+            "inception": p.get("inception_date") or None, "fee": num(p.get("net_expenses")), "kind": p.get("product_type") or "etf", "tagged": bool(p)}
+
+
+def grouped(funds, key):
+    """[{name, n, aum, w1, w5, w20, in5, out5, top_in, top_out}] over current funds, largest assets first. A fund with no
+    reading for a window adds nothing to it."""
+    out = {}
+    for f in funds:
+        if not f.get("current"):
+            continue
+        k = f.get(key) if key != "lev" else ("Leveraged and inverse" if f.get("lev") else "Unleveraged")
+        if key == "active":
+            k = None if f.get("active") is None else ("Active" if f["active"] else "Passive")
+        if not k:
+            k = "Not classified"
+        g = out.setdefault(k, {"name": k, "n": 0, "aum": 0.0, "w1": 0.0, "w5": 0.0, "w20": 0.0, "w60": 0.0, "in5": 0, "out5": 0, "names": []})
+        g["n"] += 1
+        g["aum"] += f.get("aum") or 0.0
+        for w in ("w1", "w5", "w20", "w60"):
+            g[w] += f.get(w) or 0.0
+        if (f.get("w5") or 0) > 0:
+            g["in5"] += 1
+        elif (f.get("w5") or 0) < 0:
+            g["out5"] += 1
+        g["names"].append((f.get("w5") or 0.0, f["t"]))
+    rows = []
+    for g in out.values():
+        names = sorted(g.pop("names"))
+        g["top_out"] = [t for v, t in names[:4] if v < 0]
+        g["top_in"] = [t for v, t in reversed(names[-4:]) if v > 0]
+        g["pct5"] = round(100.0 * g["w5"] / g["aum"], 3) if g["aum"] else None
+        g["pct20"] = round(100.0 * g["w20"] / g["aum"], 3) if g["aum"] else None
+        for k in ("aum", "w1", "w5", "w20", "w60"):
+            g[k] = round(g[k])
+        rows.append(g)
+    return sorted(rows, key=lambda g: -g["aum"])
+
+
+def board(funds, key, n=60, reverse=True, keep=None):
+    pool = [f for f in funds if f.get("current") and f.get(key) is not None and f.get(key) != 0 and (keep is None or keep(f))]
+    return sorted(pool, key=lambda f: f[key], reverse=reverse)[:n]
+
+
+class Holders:
+    """Which funds hold a security, kept small: totals and the largest holders."""
+
+    def __init__(self):
+        self.n = 0
+        self.shares = 0.0
+        self.mv = 0.0
+        self.lt = [0.0, 0.0, 0.0]          # the fund's 1 / 5 / 20-day flow x its weight in this security
+        self.top = []
+
+    def add(self, fund, shares, weight, mv, flows, name=None):
+        self.n += 1
+        self.shares += shares or 0.0
+        self.mv += mv or 0.0
+        if flows and weight:
+            for i, f in enumerate(flows):
+                if f:
+                    self.lt[i] += f * weight / 100.0
+        item = (mv or 0.0, fund, shares, weight)
+        if len(self.top) < TOP_FUNDS:
+            heapq.heappush(self.top, item)
+        elif item > self.top[0]:
+            heapq.heapreplace(self.top, item)
+
+
+def top_rows(rows, n=TOP_HOLDINGS):
+    """A fund's largest holdings [ticker, name, weight %, shares, market value], largest weight first."""
+    return [[r.get("t"), r.get("n"), r.get("w"), r.get("q"), r.get("mv")] for r in heapq.nlargest(n, rows, key=lambda r: (r.get("w") or 0.0, r.get("mv") or 0.0))]
+
+
+def changes(rows, prev):
+    """What moved between two publications of a fund's holdings: [ticker or name, shares now, shares before, change]
+    for the lines whose quantity changed, largest move in shares x price first where a price is known."""
+    if not prev or not prev.get("q"):
+        return None
+    before = prev["q"]
+    seen, out = set(), []
+    for r in rows:
+        k = str(r.get("t") or r.get("n"))
+        seen.add(k)
+        q0 = (before.get(k) or [None])[0]
+        q1 = r.get("q")
+        if q1 is None or (q0 is not None and abs(q1 - q0) <= max(1e-9, 1e-6 * abs(q0))):
+            continue
+        d = q1 - (q0 or 0.0)
+        usd = d * r["px"] if r.get("px") else (d / q1 * r["mv"] if r.get("mv") and q1 else None)
+        out.append([r.get("t"), r.get("n"), q1, q0, d, usd, "new" if q0 is None else ("added" if d > 0 else "cut")])
+    for k, v in before.items():
+        if k not in seen and v and v[0]:
+            out.append([None, k, 0.0, v[0], -v[0], None, "closed"])
+    out.sort(key=lambda x: -abs(x[5] if x[5] is not None else 0.0))
+    return {"since": prev.get("as_of"), "lines": out[:60], "n": len(out)}

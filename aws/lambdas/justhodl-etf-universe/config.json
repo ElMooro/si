@@ -1,0 +1,19 @@
+{
+  "runtime": "python3.12",
+  "memory": 3008,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Every US-listed fund: daily flows (issuers' own figures, ETF Global, FMP's shares below them), holdings, which funds hold each stock and what their flows make them buy or sell. Reads the warehouse only. Once a day.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-etf-universe-daily",
+    "cron": "cron(12 12 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Fund flows and holdings for every US fund, daily 12:12 UTC, after the ETF bank has read the issuers (11:40)"
+  },
+  "ephemeral_storage": 2048
+}

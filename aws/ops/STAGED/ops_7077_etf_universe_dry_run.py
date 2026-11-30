@@ -1,0 +1,221 @@
+"""ops 7077 - dry run of justhodl-etf-universe on the runner. Read-only, re-runnable: the engine's own code reads the
+warehouse and builds every document in memory; nothing is written and no function is invoked.
+
+Checks:
+  1. how many funds it read and from which source; the newest day
+  2. its window sums against a sum taken here from ETF Global's rows (an independent reading of the same file)
+  3. the totals by asset class add up to the whole; a fund is in one class
+  4. holdings: a fund's weights add to about 100; a stock's holders are funds that list it
+  5. no document carries an identifier (every CUSIP of FMP's profile file is looked for)
+  6. size, time, memory
+Fixtures for building the page offline are embedded at the end.
+"""
+from collections import Counter
+from pathlib import Path
+import base64
+import gzip
+import json
+import re
+import resource
+import statistics
+import sys
+import time
+
+import boto3
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "aws" / "ops"))
+sys.path.insert(0, str(ROOT / "aws" / "shared"))
+sys.path.insert(0, str(ROOT / "aws" / "lambdas" / "justhodl-etf-universe" / "source"))
+NAME = "ops_7077_etf_universe_dry_run"
+BUCKET = "justhodl-dashboard-live"
+MASK = re.compile(r"(api_?key=|apikey=|token=|Bearer\s+)[A-Za-z0-9_\-\.]+", re.I)
+ADDR = re.compile(r"[A-Za-z0-9._%+\-]+\x40[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+
+
+def clean(text):
+    return ADDR.sub("[address]", MASK.sub(r"\1***", str(text)))
+
+
+def main():
+    from ops_report import report
+    import lambda_function as L
+    s3 = boto3.client("s3", "us-east-1")
+    fails = []
+    with report(NAME) as r:
+        def say(text):
+            r.log(clean(text)[:1900])
+
+        def check(ok, text):
+            (r.ok if ok else r.fail)(clean(text)[:900])
+            if not ok:
+                fails.append(text)
+
+        def embed(name, obj):
+            blob = base64.b64encode(gzip.compress(json.dumps(obj, separators=(",", ":"), allow_nan=False).encode(), 9)).decode()
+            r.lines.append("<!-- FIXTURE %s %d bytes gzip+base64" % (name, len(blob)))
+            r.lines.extend(blob[i:i + 16000] for i in range(0, len(blob), 16000))
+            r.lines.append("FIXTURE-END -->")
+            say("fixture %s embedded: %d characters" % (name, len(blob)))
+
+        r.heading("1. The run (in memory)")
+        t0 = time.time()
+        out = L.run({"dry_run": True, "keep": True}, None)
+        secs = time.time() - t0
+        for line in out.get("notes") or []:
+            say(line)
+        say("result: %s" % json.dumps({k: v for k, v in out.items() if k not in ("kept", "notes")}, default=str)[:1800])
+        check(bool(out.get("ok")) and (out.get("funds") or 0) >= 4000, "built in %.0f s with %.0f MB at its peak: %s funds as of %s, %s securities held by a fund" % (
+            secs, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0, out.get("funds"), out.get("as_of"), out.get("stocks")))
+        if not out.get("ok") or not out.get("kept"):
+            r.kv(failed_checks=len(fails) or 1)
+            raise SystemExit(1)
+        kept = out["kept"]
+        head = json.loads(kept["data/etf-universe.json"][0])
+        funds_doc = json.loads(kept["data/etf-universe/funds.json"][0])
+        cols = funds_doc["columns"]
+        funds = [dict(zip(cols, row)) for row in funds_doc["rows"]]
+        by_t = {f["t"]: f for f in funds}
+        say("sources: %s" % json.dumps(head["sources"])[:1500])
+        say("totals: %s" % json.dumps(head["totals"]))
+        for b in ("in1", "out1", "in5", "out5", "in20", "out20", "in5_pct", "out5_pct", "runs_in", "runs_out"):
+            say("%s: %s" % (b, [(x["t"], round((x.get("w1" if b.endswith("1") else ("w20" if "20" in b else "w5")) or 0) / 1e6), x.get("p5"), x.get("run"), x["src"]) for x in head["boards"][b][:8]]))
+        say("asset classes: %s" % [(g["name"], g["n"], round(g["aum"] / 1e9), round(g["w1"] / 1e6), round(g["w5"] / 1e6), round(g["w20"] / 1e6)) for g in head["by"]["asset_class"]])
+        say("categories: %s" % [(g["name"], g["n"], round(g["aum"] / 1e9), round(g["w5"] / 1e6)) for g in head["by"]["category"][:16]])
+        say("issuers: %s" % [(g["name"], g["n"], round(g["aum"] / 1e9), round(g["w5"] / 1e6)) for g in head["by"]["issuer"][:14]])
+        say("leverage: %s; management: %s" % ([(g["name"], g["n"], round(g["aum"] / 1e9), round(g["w5"] / 1e6)) for g in head["by"]["leverage"]],
+                                              [(g["name"], g["n"], round(g["aum"] / 1e9), round(g["w5"] / 1e6)) for g in head["by"]["management"]]))
+        say("look-through bought: %s" % [(x["t"], round((x["lt5"] or 0) / 1e6), x["funds"], x["out"]) for x in head["lookthrough"]["bought"][:10]])
+        say("look-through sold: %s" % [(x["t"], round((x["lt5"] or 0) / 1e6), x["funds"], x["out"]) for x in head["lookthrough"]["sold"][:10]])
+        say("most owned by funds: %s" % [(x["t"], x["out"], x["funds"]) for x in head["lookthrough"]["most_owned"][:10]])
+
+        r.heading("2. Window sums against ETF Global's rows, summed here")
+        eg = {}
+        keys = sorted(o["Key"] for o in s3.list_objects_v2(Bucket=BUCKET, Prefix="data/warm/polygon-bank/etf-global-fund-flows-by-date/").get("Contents", []))[-4:]
+        for k in keys:
+            raw = s3.get_object(Bucket=BUCKET, Key=k)["Body"].read()
+            rows = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+            rows = rows if isinstance(rows, list) else (rows.get("results") or [])
+            for x in rows:
+                if x.get("fund_flow") is not None:
+                    d = eg.setdefault(x["composite_ticker"], {})
+                    if x["effective_date"] not in d or str(x.get("processed_date") or "") >= d[x["effective_date"]][1]:
+                        d[x["effective_date"]] = (float(x["fund_flow"]), str(x.get("processed_date") or ""))
+        same = n = 0
+        off = []
+        for t, f in by_t.items():
+            if f["src"] != "etfg" or t not in eg:
+                continue
+            days = sorted(eg[t])
+            for w, k in ((1, "w1"), (5, "w5"), (20, "w20")):
+                if len(days) >= w and f[k] is not None:
+                    mine = sum(eg[t][d][0] for d in days[-w:])
+                    n += 1
+                    if abs(mine - f[k]) <= max(1.0, 1e-6 * abs(mine)):
+                        same += 1
+                    else:
+                        off.append((t, k, f[k], round(mine)))
+        check(n > 5000 and same == n, "%d window sums of funds read from ETF Global equal the sums taken here: %d of %d%s" % (n, same, n, (" - e.g. %s" % off[:4]) if off else ""))
+        iss = [f for f in funds if f["src"] == "issuer"]
+        say("funds read from the issuers' own figures: %d (they appear once the ETF bank has two days on file)" % len(iss))
+        for t in ("SPY", "IVV", "QQQ", "VOO", "TLT", "IBIT", "SOXL", "ARKK", "JEPI"):
+            f = by_t.get(t)
+            if f:
+                say("%s: aum $%.1fbn, 1d %s, 5d %s, 20d %s ($m), run %s, as of %s, source %s, holdings %s" % (t, (f["aum"] or 0) / 1e9, None if f["w1"] is None else round(f["w1"] / 1e6),
+                    None if f["w5"] is None else round(f["w5"] / 1e6), None if f["w20"] is None else round(f["w20"] / 1e6), f["run"], f["as_of"], f["src"], f["n_hold"]))
+
+        r.heading("3. The classes add up")
+        tot = head["totals"]
+        for k in ("aum", "w1", "w5", "w20"):
+            s = sum(g[k] for g in head["by"]["asset_class"])
+            check(abs(s - tot[k]) <= max(100.0, 1e-9 * abs(tot[k])) + len(head["by"]["asset_class"]), "%s by asset class sums to the whole: %.0f against %.0f" % (k, s, tot[k]))
+        check(sum(g["n"] for g in head["by"]["asset_class"]) == tot["current"], "each current fund is in one asset class: %d of %d" % (sum(g["n"] for g in head["by"]["asset_class"]), tot["current"]))
+        say("current %d of %d funds; not current by source: %s" % (tot["current"], tot["funds"], dict(Counter(f["src"] for f in funds if not f["current"]))))
+
+        r.heading("4. Holdings")
+        sums = []
+        for k, (b, _m) in kept.items():
+            if "/f/" in k:
+                d = json.loads(b)
+                h = d["holdings"]
+                if h["n"] >= 20 and h["n"] <= 100 and not d["lev"]:
+                    sums.append(sum(x[2] or 0 for x in h["rows"]))
+        if sums:
+            near = sum(1 for s in sums if 90 <= s <= 110) / len(sums)
+            check(near >= 0.8, "of %d unleveraged funds with 20 to 100 holdings, the weights add to between 90 and 110 on %.1f%% (median %.1f)" % (len(sums), 100 * near, statistics.median(sums)))
+        for t in ("AAPL", "NVDA", "TSLA"):
+            k = "data/etf-universe/s/%s.json" % t
+            if k in kept:
+                d = json.loads(kept[k][0])
+                bad = 0
+                for row in d["funds"][:15]:
+                    fd = json.loads(kept["data/etf-universe/f/%s.json" % row[0]][0])
+                    if fd["holdings"]["n"] <= 100 and t not in [x[0] for x in fd["holdings"]["rows"]]:
+                        bad += 1
+                check(bad == 0, "%s: %d funds hold it (%.2f%% of its shares, $%.1fbn); its largest holders each list it: %s" % (t, d["n_funds"], d["pct_of_shares_out"] or 0, d["etf_value_usd"] / 1e9,
+                      [(x[0], x[4]) for x in d["funds"][:6]]))
+        sample = json.loads(kept["data/etf-universe/f/IVV.json"][0]) if "data/etf-universe/f/IVV.json" in kept else None
+        if sample:
+            say("IVV: series %d days, last %s; holdings %s as of %s from %s; first %s; changes %s" % (len(sample["series"]), sample["series"][-1:], sample["holdings"]["n"], sample["holdings"]["as_of"],
+                sample["holdings"]["source"], sample["holdings"]["rows"][:2], (sample["changes"] or {}).get("n")))
+
+        r.heading("5. No identifier in any document")
+        cusips = set()
+        try:
+            import fmp_bank
+            for p in fmp_bank.snapshot("profile") or []:
+                c = str(p.get("cusip") or "").upper()
+                if len(c) == 9:
+                    cusips.add(c)
+                i = str(p.get("isin") or "").upper()
+                if len(i) == 12:
+                    cusips.add(i)
+        except Exception as exc:                # noqa: BLE001
+            say("identifier list: %s %s" % (type(exc).__name__, exc))
+        tickers = {k.rsplit("/", 1)[1][:-5] for k in kept if "/s/" in k or "/f/" in k}
+        cusips -= tickers
+        tok = re.compile(rb'(?<=["\s(/])(?:[0-9A-Z]{9}|[A-Z]{2}[0-9A-Z]{10})(?=["\s),.;/])')       # inside a text: a nine-digit dollar figure is not an identifier
+        hits, size = {}, 0
+        for k, (b, _m) in kept.items():
+            raw = gzip.decompress(b) if k.endswith(".gz") else b
+            size += len(raw)
+            for t in set(tok.findall(raw)):
+                if t.decode() in cusips:
+                    hits.setdefault(t.decode(), k)
+        for c, k in list(hits.items())[:4]:
+            raw = kept[k][0]
+            m = re.search(rb'(?<=["\s(/])' + c.encode() + rb'(?=["\s),.;/])', raw)
+            say("   found in %s: ...%s[the identifier]%s..." % (k, raw[max(0, m.start() - 110):m.start()].decode("utf-8", "replace"), raw[m.end():m.end() + 50].decode("utf-8", "replace")))
+        check(len(cusips) > 30000 and not hits, "%d documents (%.0f MB) searched for %d CUSIPs and ISINs of FMP's file: %d found" % (len(kept), size / 1e6, len(cusips), len(hits)))
+
+        r.heading("6. Size")
+        for part in ("/f/", "/s/"):
+            v = [len(b) for k, (b, _m) in kept.items() if part in k]
+            say("%s documents: %d, median %.1f KB, largest %.1f KB, all %.1f MB" % (part, len(v), statistics.median(v) / 1024, max(v) / 1024, sum(v) / 1e6))
+        for k in ("data/etf-universe.json", "data/etf-universe/funds.json", "data/etf-universe/stocks.json"):
+            say("%s: %.0f KB" % (k, len(kept[k][0]) / 1024))
+        check(len(kept["data/etf-universe.json"][0]) < 2.5e6 and secs < 700, "headline %.0f KB; %.0f s on the runner" % (len(kept["data/etf-universe.json"][0]) / 1024, secs))
+
+        trimmed = json.loads(json.dumps(head))
+        for b in trimmed["boards"]:
+            trimmed["boards"][b] = trimmed["boards"][b][:14]
+        for b in trimmed["lookthrough"]:
+            trimmed["lookthrough"][b] = trimmed["lookthrough"][b][:14]
+        for b in ("focus", "issuer", "category"):
+            trimmed["by"][b] = trimmed["by"][b][:24]
+        embed("etf-universe-head", trimmed)
+        embed("etf-universe-funds-300", {**{k: v for k, v in funds_doc.items() if k != "rows"}, "rows": funds_doc["rows"][:300]})
+        st = json.loads(kept["data/etf-universe/stocks.json"][0])
+        embed("etf-universe-stocks-300", {**{k: v for k, v in st.items() if k != "rows"}, "rows": st["rows"][:300]})
+        for t in ("IVV", "ARKK"):
+            if "data/etf-universe/f/%s.json" % t in kept:
+                embed("etf-universe-f-%s" % t, json.loads(kept["data/etf-universe/f/%s.json" % t][0]))
+        if "data/etf-universe/s/AAPL.json" in kept:
+            embed("etf-universe-s-AAPL", json.loads(kept["data/etf-universe/s/AAPL.json"][0]))
+        r.kv(failed_checks=len(fails), funds=out.get("funds"), as_of=out.get("as_of"), seconds=round(secs))
+        if fails:
+            raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

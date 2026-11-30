@@ -1,0 +1,108 @@
+"""Tests for justhodl-etf-universe's arithmetic, on figures the issuers and ETF Global published for 2026-11 (ops 7073).
+Run: python run_tests.py"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "source"))
+import eu_build as B  # noqa: E402
+
+# iShares' own history of IVV (date, NAV, shares outstanding), newest first
+IVV = [["2026-11-27", 731.388835, 1158450000.0, 0], ["2026-11-25", 719.874874, 1157650000.0, 0], ["2026-11-24", 721.692815, 1157550000.0, 0], ["2026-11-23", 715.0, 1158750000.0, 0]]
+
+
+def test_a_flow_is_the_shares_that_moved_times_the_nav():
+    s = B.series_issuer(IVV)
+    assert sorted(s) == ["2026-11-24", "2026-11-25", "2026-11-27"]            # the oldest day has no day before it
+    assert abs(s["2026-11-27"][0] - 800000 * 731.388835) < 1 and abs(s["2026-11-24"][0] - (-1200000 * 721.692815)) < 1
+    gap = [["2026-11-27", 10.0, 200.0, 0], ["2026-11-10", 10.0, 100.0, 0]]
+    assert B.series_issuer(gap) == {}                                          # seventeen days apart is not one session: no flow is made of it
+
+
+def test_etf_global_rows_and_the_later_processed_wins():
+    rows = [{"effective_date": "2026-11-25", "processed_date": "2026-11-25", "composite_ticker": "IVV", "shares_outstanding": 1.0, "nav": 2.0, "fund_flow": 5.0},
+            {"effective_date": "2026-11-25", "processed_date": "2026-11-26", "composite_ticker": "IVV", "shares_outstanding": 1.0, "nav": 2.0, "fund_flow": 7.0},
+            {"effective_date": "bad", "fund_flow": 1.0}, {"effective_date": "2026-11-24", "fund_flow": None}]
+    assert B.series_etfg(rows) == {"2026-11-25": [7.0, 1.0, 2.0]}
+
+
+def test_the_issuer_wins_a_day_both_have_and_windows_are_the_funds_own_days():
+    etfg = {"2026-11-2%d" % i: [float(i), 100.0, 10.0] for i in range(0, 8)}
+    issuer = {"2026-11-27": [70.0, 107.0, 10.0]}
+    s = B.lay(etfg, issuer)
+    assert s["2026-11-27"] == [70.0, 107.0, 10.0, "issuer"] and s["2026-11-26"][3] == "etfg"
+    rd = B.read(s, "2026-11-27")
+    assert rd["as_of"] == "2026-11-27" and rd["w1"] == 70.0 and rd["w5"] == 70.0 + 6 + 5 + 4 + 3 and rd["w20"] is None and rd["current"]
+    assert rd["aum"] == 107.0 * 10.0 and rd["source"] == "issuer" and rd["sources"] == {"issuer": 1, "etfg": 7}
+    assert rd["run"] == 7                                                      # seven days of inflow in a row; the day of 0 ends the run
+    assert B.read({"2026-11-01": [1.0, 1.0, 1.0, "etfg"]}, "2026-11-27")["current"] is False
+    out = B.read({"2026-11-26": [-1.0, 1.0, 1.0, "etfg"], "2026-11-27": [-2.0, 1.0, 1.0, "etfg"]}, "2026-11-27")
+    assert out["run"] == -2 and B.read({}, "2026-11-27") is None
+
+
+def test_an_estimate_from_fmp_has_no_one_day_figure():
+    rows = [["2026-11-27", 50.0, 1200.0, 0], ["2026-11-20", 49.0, 1100.0, 0], ["2026-10-20", 48.0, 1000.0, 0]]
+    e = B.estimate(rows, "2026-11-27")
+    assert e["w1"] is None and e["w5"] == (1200 - 1100) * 50.0 and e["w20"] == (1200 - 1000) * 50.0 and e["w60"] is None and e["source"] == "fmp"
+    assert B.estimate([["2026-11-27", 50.0, 1200.0, 0]], "2026-11-27")["w5"] is None and B.estimate([], "2026-11-27") is None
+
+
+def test_classification_comes_from_the_profile_else_from_the_name():
+    p = {"issuer": "iShares", "description": "iShares Core S&P 500 ETF", "asset_class": "Equity", "category": "Size and Style", "focus": "Large Cap", "region": "North America",
+         "leverage_style": "unleveraged", "management_classification": "passive", "net_expenses": 0.03}
+    t = B.tag(p, "x", None)
+    assert (t["issuer"], t["cls"], t["lev"], t["active"], t["fee"], t["tagged"]) == ("iShares", "Equity", False, False, 0.03, True)
+    t = B.tag(None, "Direxion Daily Semiconductor Bull 3X ETF", B.issuer_of("Direxion Daily Semiconductor Bull 3X ETF"))
+    assert (t["issuer"], t["cls"], t["lev"], t["active"], t["tagged"]) == ("Direxion", None, True, None, False)
+    assert B.issuer_of("State Street SPDR S&P 500 ETF") == "SSgA" and B.issuer_of("Unknown Fund") is None
+
+
+def fund(t, cls, aum, w5, lev=False, current=True, **kw):
+    return {"t": t, "cls": cls, "aum": aum, "w1": kw.get("w1"), "w5": w5, "w20": kw.get("w20"), "w60": None, "lev": lev, "active": kw.get("active"), "current": current,
+            "p5": 100.0 * w5 / aum if aum and w5 is not None else None, "run": kw.get("run", 0)}
+
+
+def test_groups_and_boards_use_current_funds_only():
+    funds = [fund("A", "Equity", 1000.0, 100.0), fund("B", "Equity", 500.0, -50.0), fund("C", "Fixed Income", 200.0, 20.0), fund("OLD", "Equity", 9e9, 9e9, current=False),
+             fund("N", None, 10.0, None)]
+    g = {x["name"]: x for x in B.grouped(funds, "cls")}
+    assert g["Equity"]["n"] == 2 and g["Equity"]["aum"] == 1500 and g["Equity"]["w5"] == 50 and g["Equity"]["in5"] == 1 and g["Equity"]["out5"] == 1
+    assert g["Equity"]["top_in"] == ["A"] and g["Equity"]["top_out"] == ["B"] and g["Equity"]["pct5"] == round(100.0 * 50 / 1500, 3)
+    assert g["Not classified"]["n"] == 1 and g["Not classified"]["w5"] == 0
+    assert [f["t"] for f in B.board(funds, "w5")] == ["A", "C"] or [f["t"] for f in B.board(funds, "w5")] == ["A", "C", "B"]
+    assert [f["t"] for f in B.board(funds, "w5", reverse=False)][0] == "B" and "OLD" not in [f["t"] for f in B.board(funds, "w5")]
+    lev = {x["name"]: x["n"] for x in B.grouped(funds + [fund("L", "Equity", 1.0, 1.0, lev=True)], "lev")}
+    assert lev == {"Unleveraged": 4, "Leveraged and inverse": 1}
+
+
+def test_holders_of_a_stock_and_look_through():
+    h = B.Holders()
+    h.add("IVV", 196461879.0, 8.31, 70439442096.66, (800000 * 731.39, 1e9, 2e9))
+    h.add("SOXL", 10.0, 5.0, 4000.0, None)                                    # a leveraged fund's flow is not looked through
+    h.add("QQQ", 114647031.0, 9.18, 41000000000.0, (None, -5e8, None))
+    assert h.n == 3 and h.shares == 196461879.0 + 10.0 + 114647031.0
+    assert abs(h.lt[1] - (1e9 * 0.0831 - 5e8 * 0.0918)) < 1e-3 and abs(h.lt[2] - 2e9 * 0.0831) < 1e-3
+    assert [x[1] for x in sorted(h.top, reverse=True)] == ["IVV", "QQQ", "SOXL"]
+    big = B.Holders()
+    for i in range(B.TOP_FUNDS + 30):
+        big.add("F%d" % i, 1.0, 1.0, float(i), None)
+    assert big.n == B.TOP_FUNDS + 30 and len(big.top) == B.TOP_FUNDS and min(x[0] for x in big.top) == 30.0
+
+
+def test_what_a_fund_bought_and_sold_between_two_publications():
+    rows = [{"t": "TSLA", "n": "TESLA INC", "q": 1859330.0, "px": 380.14, "mv": 706805706.2}, {"t": "NEW", "n": "NEWCO", "q": 100.0, "px": 10.0}, {"t": "SAME", "n": "SAME CO", "q": 5.0, "px": 1.0}]
+    prev = {"as_of": "2026-11-25", "q": {"TSLA": [1900000.0, 12.0], "SAME": [5.0, 1.0], "GONE": [77.0, 0.5]}}
+    c = B.changes(rows, prev)
+    assert c["since"] == "2026-11-25" and c["n"] == 3
+    first = c["lines"][0]
+    assert first[0] == "TSLA" and first[4] == 1859330.0 - 1900000.0 and abs(first[5] - (1859330.0 - 1900000.0) * 380.14) < 1e-6 and first[6] == "cut"
+    kinds = {(x[0] or x[1]): x[6] for x in c["lines"]}
+    assert kinds == {"TSLA": "cut", "NEW": "new", "GONE": "closed"} and B.changes(rows, None) is None
+    assert B.top_rows([{"t": "A", "w": 1.0}, {"t": "B", "w": 9.0}], 1) == [["B", None, 9.0, None, None]]
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
+    for t in tests:
+        t()
+    print("%d tests passed" % len(tests))

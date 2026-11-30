@@ -209,7 +209,7 @@ def main():
         for c, k in hits.items():
             raw = kept[k][0]
             raw = gzip.decompress(raw) if k.endswith(".gz") else raw
-            m = re.search(rb'(?<![0-9A-Za-z])' + c.encode() + rb'(?![0-9A-Za-z])', raw)
+            m = re.search(rb'(?<=["\s(/])' + c.encode() + rb'(?=["\s),.;/])', raw)             # inside a text: a nine-digit dollar figure is not an identifier
             if m:
                 real[c] = k
                 say("   found in %s: ...%s[the identifier]%s..." % (k, raw[max(0, m.start() - 110):m.start()].decode("utf-8", "replace"), raw[m.end():m.end() + 60].decode("utf-8", "replace")))

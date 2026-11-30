@@ -1,0 +1,405 @@
+"""justhodl-etf-universe - every US-listed fund: its flows, its holdings, and which funds hold each stock.
+
+Reads the warehouse only (no provider is asked):
+  * justhodl-etf-bank's ledgers: the issuers' own shares outstanding and NAV, and FMP's shares for every fund
+  * ETF Global's daily flow files and fund profiles in the Polygon bank (kept as history when Massive ends)
+  * FMP's whole-universe ETF holdings file in the FMP bank, and the issuers' own holdings in the ETF bank
+  * FMP's profile file: names, prices, market value
+
+Publishes:
+  data/etf-universe.json                headline: by asset class, category, issuer, region; boards; look-through
+  data/etf-universe/funds.json          one row per fund (the whole table)
+  data/etf-universe/stocks.json         one row per stock: funds holding it, share of the company, look-through flow
+  data/etf-universe/f/<FUND>.json       a fund: daily flows, shares, NAV, holdings, what changed since last published
+  data/etf-universe/s/<TICKER>.json     a stock: the funds that hold it
+
+No published document carries a CUSIP or an ISIN. Events: {} | {"dry_run": true} | {"profiles": true} (re-read them)
+"""
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import csv
+import gzip
+import hashlib
+import io
+import json
+import os
+import re
+import statistics
+import time
+
+import boto3
+from botocore.config import Config
+
+import eu_build as B
+
+S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
+OUT = "data/etf-universe"
+HEAD_KEY = OUT + ".json"
+WARM = "data/warm/etf-universe/"
+STATE_KEY = WARM + "_state/state.json.gz"
+PROFILES_KEY = WARM + "profiles.json.gz"
+ETFG_FLOWS = "data/warm/polygon-bank/etf-global-fund-flows-by-date/"
+ETFG_PROFILES = "data/warm/polygon-bank/etf-global-profiles/"
+LEDGER = "data/warm/etf-bank/ledger/%s.json.gz"
+ISSUER_HOLDINGS = "data/warm/etf-bank/holdings/"
+FMP_HOLDINGS = "data/warm/fmp-bank/etf-holder-bulk/"
+ISSUERS = ("ishares", "ssga", "invesco", "proshares", "direxion")
+PROFILE_DAYS = 7
+PROFILE_FIELDS = ("issuer", "description", "inception_date", "product_type", "asset_class", "category", "focus", "development_class", "region", "leverage_style",
+                  "management_classification", "net_expenses", "aum", "effective_date")
+US = ("NASDAQ", "NYSE", "AMEX", "CBOE", "BATS", "ARCA")
+BOARD = 60
+MIN_AUM = 1e8                 # a fund is ranked by share of its assets from $100 million up
+
+_S3 = None
+
+
+def s3():
+    global _S3
+    if _S3 is None:
+        _S3 = boto3.client("s3", config=Config(retries={"max_attempts": 4, "mode": "standard"}, max_pool_connections=48))
+    return _S3
+
+
+def now_iso():
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
+def get_json(key, default=None):
+    try:
+        body = s3().get_object(Bucket=S3_BUCKET, Key=key)["Body"].read()
+    except Exception:                         # noqa: BLE001
+        return default
+    if body[:2] == b"\x1f\x8b":
+        body = gzip.decompress(body)
+    return json.loads(body)
+
+
+def pack(doc, gz=False):
+    body = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    basis = json.dumps({k: v for k, v in doc.items() if k != "generated_at"}, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return (gzip.compress(body, 6) if gz else body), hashlib.sha1(basis).hexdigest()[:14]
+
+
+def put(key, body, cache="max-age=300"):
+    extra = {"ContentEncoding": "gzip"} if key.endswith(".gz") else {}
+    s3().put_object(Bucket=S3_BUCKET, Key=key, Body=body, ContentType="application/json", CacheControl=cache, **extra)
+
+
+def listing(prefix):
+    out, token = [], None
+    while True:
+        kw = {"Bucket": S3_BUCKET, "Prefix": prefix, "MaxKeys": 1000}
+        if token:
+            kw["ContinuationToken"] = token
+        resp = s3().list_objects_v2(**kw)
+        out += [(o["Key"], o["Size"], o["LastModified"]) for o in resp.get("Contents", [])]
+        token = resp.get("NextContinuationToken")
+        if not token:
+            return out
+
+
+def r0(x):
+    return None if x is None else int(round(x))
+
+
+def safe(t):
+    return re.sub(r"[^A-Z0-9.\-]", "_", str(t).upper())[:24]
+
+
+# ------------------------------------------------------------------------------------------------------------ inputs
+def reference():
+    """({ticker: name, price, cap, shares_out, etf, us}, date) from FMP's profile file - every US listing."""
+    import fmp_bank
+    meta = {}
+    for p in fmp_bank.snapshot("profile") or []:
+        if str(p.get("exchange") or "").upper() not in US:
+            continue
+        t = str(p.get("symbol") or "").upper()
+        price, cap = B.num(p.get("price")) or 0.0, B.num(p.get("marketCap")) or 0.0
+        if t:
+            meta[t] = {"name": str(p.get("companyName") or "")[:90], "price": price or None, "cap": cap or None, "shares_out": (cap / price) if price > 0 and cap > 0 else None,
+                       "etf": p.get("isEtf") in (True, "true", "True"), "sector": p.get("sector") or None, "industry": p.get("industry") or None}
+    return meta, str(getattr(fmp_bank, "as_of", lambda: None)() or "")[:10]
+
+
+def profiles(force, log):
+    """{ticker: ETF Global's newest profile row}; re-read from the Polygon bank once a week (thousands of small files)."""
+    doc = get_json(PROFILES_KEY) or {}
+    built = str(doc.get("built_at") or "")
+    fresh = built and (datetime.now(timezone.utc) - datetime.fromisoformat(built)).days < PROFILE_DAYS
+    if doc.get("funds") and fresh and not force:
+        return doc["funds"], built, False
+    keys = [k for k, _s, _m in listing(ETFG_PROFILES) if k.endswith(".json.gz")]
+    if len(keys) < 1000:                                                # the bank's folder is not there (or was emptied): keep what is on file
+        return doc.get("funds") or {}, built, False
+
+    def newest(key):
+        rows = get_json(key)
+        rows = rows if isinstance(rows, list) else ((rows or {}).get("results") or [])
+        rows = [r for r in rows if isinstance(r, dict) and r.get("composite_ticker")]
+        if not rows:
+            return None
+        r = max(rows, key=lambda x: str(x.get("effective_date") or ""))
+        return str(r["composite_ticker"]).upper(), {k: r.get(k) for k in PROFILE_FIELDS}
+    t0 = time.time()
+    with ThreadPoolExecutor(32) as ex:
+        got = dict(x for x in ex.map(newest, keys) if x)
+    log.append("profiles re-read: %d funds from %d files (%.0f s)" % (len(got), len(keys), time.time() - t0))
+    if len(got) < 1000:
+        return doc.get("funds") or {}, built, False
+    return got, now_iso(), True
+
+
+def etfg_rows(log):
+    """{ticker: [rows]} from the newest daily flow files of ETF Global in the Polygon bank."""
+    keys = sorted(k for k, _s, _m in listing(ETFG_FLOWS) if k.endswith(".json.gz"))[-4:]
+    out, n = {}, 0
+    for k in keys:
+        rows = get_json(k) or []
+        rows = rows if isinstance(rows, list) else (rows.get("results") or [])
+        for r in rows:
+            t = r.get("composite_ticker")
+            if t:
+                out.setdefault(str(t).upper(), []).append(r)
+                n += 1
+    log.append("ETF Global daily files: %s, %d rows, %d funds" % (", ".join(k.split("/")[-1] for k in keys), n, len(out)))
+    return out, [k.split("/")[-1] for k in keys]
+
+
+def fmp_holdings(funds, log):
+    """{fund: ([(ticker, name, weight, shares, value)], as of)} from FMP's whole-universe holdings file, US funds only."""
+    resp = s3().list_objects_v2(Bucket=S3_BUCKET, Prefix=FMP_HOLDINGS, Delimiter="/")
+    parts = sorted(p["Prefix"] for p in resp.get("CommonPrefixes", []) if "/part-" in p["Prefix"])
+    out, asof, n, t0 = {}, {}, 0, time.time()
+    for part in parts:
+        try:
+            obj = s3().get_object(Bucket=S3_BUCKET, Key=part + "latest.csv.gz")
+        except Exception:                     # noqa: BLE001
+            continue
+        rd = csv.reader(io.TextIOWrapper(gzip.GzipFile(fileobj=obj["Body"]), encoding="utf-8", errors="replace", newline=""))
+        head = next(rd, None)
+        if not head or head[:5] != ["symbol", "name", "sharesNumber", "asset", "weightPercentage"]:
+            log.append("%s: columns differ, not read" % part)
+            continue
+        iv, iu = head.index("marketValue"), head.index("lastUpdated")
+        for rec in rd:
+            if len(rec) <= iu or rec[0] not in funds:
+                continue
+            out.setdefault(rec[0], []).append((rec[3].strip().upper() or None, rec[1][:70], B.num(rec[4]), B.num(rec[2]), B.num(rec[iv])))
+            if rec[iu] > asof.get(rec[0], ""):
+                asof[rec[0]] = rec[iu][:10]
+            n += 1
+    log.append("FMP holdings file: %d parts, %d rows of %d US funds (%.0f s)" % (len(parts), n, len(out), time.time() - t0))
+    return {f: (rows, asof.get(f)) for f, rows in out.items()}
+
+
+def issuer_holdings(log):
+    keys = [k for k, _s, _m in listing(ISSUER_HOLDINGS) if k.endswith(".json.gz")]
+    with ThreadPoolExecutor(32) as ex:
+        docs = [d for d in ex.map(get_json, keys) if d and d.get("fund") and d.get("rows")]
+    log.append("issuers' own holdings in the ETF bank: %d funds" % len(docs))
+    return {d["fund"]: d for d in docs}
+
+
+# ------------------------------------------------------------------------------------------------------------- build
+def build(event, log, generated):
+    meta, fmp_day = reference()
+    prof, prof_built, prof_new = profiles(bool(event.get("profiles")), log)
+    eg, eg_files = etfg_rows(log)
+    ledgers, ledger_at = {}, {}
+    for src in ISSUERS + ("fmp",):
+        doc = get_json(LEDGER % src) or {}
+        ledgers[src], ledger_at[src] = doc.get("funds") or {}, doc.get("updated_at")
+    issuer_of = B.issuer_of
+
+    tickers = set(eg) | {t for src in ISSUERS for t in ledgers[src]} | {t for t, m in meta.items() if m["etf"]} | set(prof)
+    series = {}
+    market_day = ""
+    for t in tickers:
+        iss = {}
+        for src in ISSUERS:
+            f = ledgers[src].get(t)
+            if f and f.get("rows"):
+                iss.update(B.series_issuer(f["rows"]))
+        s = B.lay(B.series_etfg(eg.get(t) or []), iss)
+        if s:
+            series[t] = s
+            market_day = max(market_day, max(s))
+    if not market_day:
+        return {"error": "no fund has a dated flow in the warehouse"}
+
+    funds, gaps = [], []
+    by_source = Counter()
+    for t in sorted(tickers):
+        m = meta.get(t) or {}
+        tg = B.tag(prof.get(t), m.get("name"), issuer_of(m.get("name")))
+        s = series.get(t)
+        rd = B.read(s, market_day) if s else None
+        if rd is None:
+            first = next((ledgers[src][t]["rows"][0] for src in ISSUERS if t in ledgers[src] and ledgers[src][t].get("rows")), None)
+            if first:                                                   # the issuer's first day on file: assets known, no flow yet
+                rd = {"as_of": first[0], "shares": first[2], "nav": first[1], "aum": first[3], "source": "issuer", "days": 1, "current": B.days_between(first[0], market_day) <= B.STALE_DAYS,
+                      "w1": None, "w5": None, "w20": None, "w60": None, "run": 0, "sources": {"issuer": 1}}
+            else:
+                rd = B.estimate((ledgers["fmp"].get(t) or {}).get("rows") or [], market_day)
+        if rd is None:
+            if not (m.get("cap") and m.get("price")):
+                continue
+            rd = {"as_of": fmp_day, "shares": m["cap"] / m["price"], "nav": m["price"], "aum": m["cap"], "source": "fmp", "days": 1, "current": True,
+                  "w1": None, "w5": None, "w20": None, "w60": None, "run": 0, "sources": {"fmp": 1}}
+        if s:                                                           # where the issuer and ETF Global both give a day: how far apart
+            for d in sorted(s)[-10:]:
+                e = next((x for x in (eg.get(t) or []) if x.get("effective_date") == d), None)
+                if s[d][3] == "issuer" and e and (abs(s[d][0]) >= 5e6 or abs(B.num(e.get("fund_flow")) or 0) >= 5e6):
+                    ef = B.num(e.get("fund_flow")) or 0.0
+                    gaps.append(abs(s[d][0] - ef) / max(abs(s[d][0]), abs(ef)))
+        aum = rd.get("aum")
+        row = {"t": t, **tg, "aum": r0(aum), "nav": rd.get("nav"), "shares": r0(rd.get("shares")), "as_of": rd.get("as_of"), "src": rd.get("source"), "current": bool(rd.get("current")),
+               "w1": r0(rd.get("w1")), "w5": r0(rd.get("w5")), "w20": r0(rd.get("w20")), "w60": r0(rd.get("w60")), "run": rd.get("run") or 0, "days": rd.get("days"),
+               "p5": round(100.0 * rd["w5"] / aum, 3) if aum and rd.get("w5") is not None else None, "p20": round(100.0 * rd["w20"] / aum, 3) if aum and rd.get("w20") is not None else None}
+        funds.append(row)
+        by_source[row["src"]] += 1
+    log.append("funds read: %d (%s); newest day %s" % (len(funds), dict(by_source), market_day))
+
+    # ------------------------------------------------------------------------------------------------- holdings
+    us_funds = {f["t"] for f in funds}
+    hold = fmp_holdings(us_funds, log)
+    own = issuer_holdings(log)
+    flow_of = {f["t"]: f for f in funds}
+    stocks = {}
+    blobs = {}
+    n_hold = Counter()
+    for f in funds:
+        t = f["t"]
+        d = own.get(t)
+        if d:
+            rows = [{"t": (str(x.get("t")).upper() if x.get("t") else None), "n": x.get("n"), "w": x.get("w"), "q": x.get("q"), "mv": x.get("mv"), "px": x.get("px")} for x in d["rows"]]
+            h_asof, h_src, chg = d.get("as_of"), d.get("source"), B.changes(rows, d.get("prev"))
+        elif t in hold:
+            rows = [{"t": a, "n": n, "w": w, "q": q, "mv": mv} for a, n, w, q, mv in hold[t][0]]
+            h_asof, h_src, chg = hold[t][1], "FMP holdings file", None
+        else:
+            rows, h_asof, h_src, chg = [], None, None, None
+        n_hold[h_src or "none"] += 1
+        f["n_hold"] = len(rows)
+        look = not f["lev"] and f["current"]
+        flows = (f["w1"], f["w5"], f["w20"]) if look else None
+        for x in rows:
+            a = x["t"]
+            if a and a in meta and a != t:
+                stocks.setdefault(a, B.Holders()).add(t, x["q"], x["w"], x["mv"], flows)
+        s = series.get(t) or {}
+        days = sorted(s)[-B.KEEP_DAYS:]
+        doc = {"schema": "etf-universe-fund.v1", "generated_at": generated, **{k: f[k] for k in f if k != "n_hold"},
+               "series_columns": ["date", "flow_usd", "shares", "nav", "source"], "series": [[d_] + [r0(s[d_][0]), r0(s[d_][1]), s[d_][2], s[d_][3]] for d_ in days],
+               "holdings": {"as_of": h_asof, "source": h_src, "n": len(rows), "columns": ["ticker", "name", "weight_pct", "shares", "value_usd"], "rows": B.top_rows(rows)},
+               "changes": chg}
+        blobs["%s/f/%s.json" % (OUT, safe(t))] = pack(doc)
+    del hold
+
+    stock_rows = []
+    for a, h in stocks.items():
+        m = meta[a]
+        so = m.get("shares_out")
+        pct = round(100.0 * h.shares / so, 2) if so and 0 < h.shares <= 1.5 * so else None
+        row = {"t": a, "n": m["name"], "sec": m.get("sector"), "ind": m.get("industry"), "etf": m["etf"], "funds": h.n, "sh": r0(h.shares), "val": r0(h.mv), "out": pct,
+               "lt1": r0(h.lt[0]), "lt5": r0(h.lt[1]), "lt20": r0(h.lt[2]), "cap": r0(m.get("cap")),
+               "lt5_bp": round(1e4 * h.lt[1] / m["cap"], 2) if m.get("cap") else None}
+        stock_rows.append(row)
+        top = sorted(h.top, reverse=True)
+        blobs["%s/s/%s.json" % (OUT, safe(a))] = pack({"schema": "etf-universe-stock.v1", "generated_at": generated, "ticker": a, "name": m["name"], "n_funds": h.n,
+            "etf_shares": r0(h.shares), "etf_value_usd": r0(h.mv), "pct_of_shares_out": pct,
+            "columns": ["fund", "name", "issuer", "shares", "weight_pct", "value_usd", "fund_flow_5d_usd", "fund_aum_usd"],
+            "funds": [[fd, flow_of[fd]["name"], flow_of[fd]["issuer"], r0(sh), w, r0(mv), flow_of[fd]["w5"], flow_of[fd]["aum"]] for mv, fd, sh, w in top]})
+    log.append("holdings: %s; %d securities held by at least one fund" % (dict(n_hold), len(stock_rows)))
+    return {"funds": funds, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold),
+            "gaps": gaps, "inputs": {"etf_global_files": eg_files, "profiles_built_at": prof_built, "profiles": len(prof), "ledgers_updated_at": ledger_at, "fmp_profile_date": fmp_day},
+            "profiles": (prof, prof_built) if prof_new else None}
+
+
+def headline(res, generated):
+    funds, stocks = res["funds"], res["stocks"]
+    cur = [f for f in funds if f["current"]]
+    big = lambda f: (f["aum"] or 0) >= MIN_AUM                           # noqa: E731
+    plain = [s for s in stocks if not s["etf"] and (s["funds"] or 0) >= 5]
+    aum_by = Counter()
+    for f in cur:
+        aum_by[f["src"]] += f["aum"] or 0
+    gaps = res["gaps"]
+    tot = {k: sum(f[k] or 0 for f in cur) for k in ("aum", "w1", "w5", "w20")}
+    return {"engine": "justhodl-etf-universe", "version": B.VERSION, "schema": B.SCHEMA, "generated_at": generated, "as_of": res["market_day"],
+            "note": "A fund's flow is the shares it created or redeemed times its NAV, from the issuer's own figures where the issuer publishes them every day, else from "
+                    "ETF Global's daily file, else estimated from FMP's shares (which lag by days and give no one-day figure). Flows of funds that hold other funds are not netted. "
+                    "Look-through is each unleveraged fund's flow times its weight in the stock: what the fund must buy or sell to stay in proportion.",
+            "totals": {"funds": len(funds), "current": len(cur), **tot, "in5": sum(1 for f in cur if (f["w5"] or 0) > 0), "out5": sum(1 for f in cur if (f["w5"] or 0) < 0)},
+            "sources": {"funds": res["by_source"], "aum_usd": {k: r0(v) for k, v in aum_by.items()}, "holdings": res["holdings_by_source"],
+                        "issuer_vs_etf_global": {"fund_days": len(gaps), "median_gap_pct": round(100 * statistics.median(gaps), 3) if gaps else None,
+                                                 "within_5pct_share": round(100.0 * sum(1 for g in gaps if g <= 0.05) / len(gaps), 1) if gaps else None},
+                        "inputs": res["inputs"]},
+            "by": {"asset_class": B.grouped(funds, "cls"), "category": B.grouped([{**f, "cc": "%s / %s" % (f["cls"], f["cat"]) if f["cls"] and f["cat"] else None} for f in funds], "cc"),
+                   "focus": B.grouped(funds, "focus")[:60], "issuer": B.grouped(funds, "issuer")[:60], "region": B.grouped(funds, "region"), "leverage": B.grouped(funds, "lev"),
+                   "management": B.grouped(funds, "active")},
+            "boards": {"in1": B.board(funds, "w1", BOARD), "out1": B.board(funds, "w1", BOARD, reverse=False), "in5": B.board(funds, "w5", BOARD), "out5": B.board(funds, "w5", BOARD, reverse=False),
+                       "in20": B.board(funds, "w20", BOARD), "out20": B.board(funds, "w20", BOARD, reverse=False),
+                       "in5_pct": B.board(funds, "p5", BOARD, keep=big), "out5_pct": B.board(funds, "p5", BOARD, reverse=False, keep=big),
+                       "runs_in": B.board(funds, "run", 40, keep=big), "runs_out": B.board(funds, "run", 40, reverse=False, keep=big),
+                       "largest": B.board(funds, "aum", BOARD)},
+            "lookthrough": {"bought": sorted(plain, key=lambda s: -(s["lt5"] or 0))[:BOARD], "sold": sorted(plain, key=lambda s: (s["lt5"] or 0))[:BOARD],
+                            "bought_bp": sorted((s for s in plain if (s["cap"] or 0) >= 2e9 and s["lt5_bp"] is not None), key=lambda s: -s["lt5_bp"])[:BOARD],
+                            "sold_bp": sorted((s for s in plain if (s["cap"] or 0) >= 2e9 and s["lt5_bp"] is not None), key=lambda s: s["lt5_bp"])[:BOARD],
+                            "most_owned": sorted((s for s in plain if s["out"] is not None and (s["cap"] or 0) >= 1e9), key=lambda s: -s["out"])[:BOARD]},
+            "files": {"funds": OUT + "/funds.json", "stocks": OUT + "/stocks.json", "fund": OUT + "/f/<FUND>.json", "stock": OUT + "/s/<TICKER>.json"}}
+
+
+def columnar(rows, cols):
+    return {"columns": cols, "rows": [[r.get(c) for c in cols] for r in rows]}
+
+
+def run(event, context):
+    t0 = time.time()
+    dry = bool(event.get("dry_run"))
+    log = []
+    generated = now_iso()
+    res = build(event, log, generated)
+    if res.get("error"):
+        return {"ok": False, "reason": res["error"], "notes": log}
+    writes = dict(res["blobs"])
+    fcols = ["t", "name", "issuer", "cls", "cat", "focus", "region", "lev", "active", "aum", "nav", "shares", "as_of", "src", "current", "w1", "w5", "w20", "w60", "p5", "p20", "run", "days",
+             "n_hold", "inception", "fee"]
+    scols = ["t", "n", "sec", "ind", "etf", "funds", "sh", "val", "out", "lt1", "lt5", "lt20", "lt5_bp", "cap"]
+    writes[OUT + "/funds.json"] = pack({"schema": "etf-universe-funds.v1", "generated_at": generated, "as_of": res["market_day"],
+                                        **columnar(sorted(res["funds"], key=lambda f: -(f["aum"] or 0)), fcols)})
+    writes[OUT + "/stocks.json"] = pack({"schema": "etf-universe-stocks.v1", "generated_at": generated, "as_of": res["market_day"],
+                                         **columnar(sorted(res["stocks"], key=lambda s: -(s["val"] or 0)), scols)})
+    head = headline(res, generated)
+    head["run_seconds"] = round(time.time() - t0, 1)
+    writes[HEAD_KEY] = pack(head)
+    if res["profiles"]:
+        writes[PROFILES_KEY] = pack({"built_at": res["profiles"][1], "funds": res["profiles"][0]}, gz=True)
+    state = get_json(STATE_KEY) or {}
+    hashes = dict(state.get("hashes") or {})
+    changed = [k for k, (_b, mark) in writes.items() if hashes.get(k) != mark or k == HEAD_KEY]
+    summary = {"ok": True, "dry_run": dry, "as_of": res["market_day"], "funds": len(res["funds"]), "stocks": len(res["stocks"]), "sources": head["sources"], "totals": head["totals"],
+               "documents": len(writes), "documents_changed": len(changed), "bytes_changed": sum(len(writes[k][0]) for k in changed), "notes": log}
+    if dry:
+        if event.get("keep"):
+            summary["kept"] = writes
+        summary["seconds"] = round(time.time() - t0, 1)
+        return summary
+    with ThreadPoolExecutor(32) as ex:
+        list(ex.map(lambda k: put(k, writes[k][0], "max-age=1800" if "/f/" in k or "/s/" in k else "max-age=300"), [k for k in changed if k != HEAD_KEY]))
+    put(HEAD_KEY, writes[HEAD_KEY][0])                                  # the headline last: it names the others
+    for k in changed:
+        hashes[k] = writes[k][1]
+    state.update(hashes=hashes, updated_at=generated, as_of=res["market_day"], version=B.VERSION)
+    put(STATE_KEY, pack(state, gz=True)[0], "no-cache")
+    summary["seconds"] = round(time.time() - t0, 1)
+    return summary
+
+
+def lambda_handler(event, context):
+    out = run(event or {}, context)
+    print(json.dumps({k: v for k, v in out.items() if k != "kept"}, default=str)[:6000])
+    return out
