@@ -1,0 +1,19 @@
+{
+  "runtime": "python3.12",
+  "memory": 1536,
+  "timeout": 900,
+  "ephemeral_storage": 3072,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "13F holdings reports filed since the SEC's newest Form 13F data set, read from EDGAR as filed and kept in the data sets' own layout, so a quarter is read when it is filed and not when the SEC bundles it. Once a day.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-13f-harvest-daily",
+    "cron": "cron(23 9 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "13F filings as filed, daily 09:23 UTC (EDGAR's form index has the day before by then)"
+  }
+}
