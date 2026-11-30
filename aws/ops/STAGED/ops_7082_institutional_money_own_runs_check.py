@@ -5,7 +5,7 @@ Khalid, 2026-11-29: "etf flows and holding and institutional money and actions b
 important to me and i want to implement it to the fullest".  Lit on 2026-11-30, each by ONE run by hand:
   justhodl-institutions   04:22:53 UTC (ops 7078)   its own run 23:22 UTC daily
   justhodl-etf-bank       04:54:22 UTC (ops 7079)   its own run 11:40 UTC daily
-  justhodl-etf-universe   see HAND below (ops 7080) its own run 12:12 UTC daily
+  justhodl-etf-universe   05:21:33 UTC (ops 7080)   its own run 12:12 UTC daily
 This op reads, and changes nothing:
   - the code each function holds against the repo's, its schedule, that a failed run does not retry itself;
   - its log: every run since first light, whether each was on its schedule and alone that day, errors, time, memory;
@@ -34,7 +34,7 @@ UTC = timezone.utc
 ENGINES = [
     {"fn": "justhodl-etf-bank", "sched": "justhodl-etf-bank-daily", "cron": "cron(40 11 * * ? *)", "at": (11, 40), "hand": datetime(2026, 11, 30, 5, 1, 0, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 11, 40, tzinfo=UTC), "modules": ("lambda_function.py", "eb_parse.py"), "max_s": 860, "max_mb": 1400},
-    {"fn": "justhodl-etf-universe", "sched": "justhodl-etf-universe-daily", "cron": "cron(12 12 * * ? *)", "at": (12, 12), "hand": datetime(2026, 11, 30, 5, 40, 0, tzinfo=UTC),
+    {"fn": "justhodl-etf-universe", "sched": "justhodl-etf-universe-daily", "cron": "cron(12 12 * * ? *)", "at": (12, 12), "hand": datetime(2026, 11, 30, 5, 25, 0, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 12, 12, tzinfo=UTC), "modules": ("lambda_function.py", "eu_build.py"), "max_s": 600, "max_mb": 2700},
     {"fn": "justhodl-institutions", "sched": "justhodl-institutions-daily", "cron": "cron(22 23 * * ? *)", "at": (23, 22), "hand": datetime(2026, 11, 30, 4, 28, 30, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 23, 22, tzinfo=UTC), "modules": ("lambda_function.py", "inst_build.py"), "max_s": 700, "max_mb": 2700},
