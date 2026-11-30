@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.join(HERE, "..", "source"))
 import fo_build as B          # noqa: E402
 
 OLD, NEW, GOOG_A, GOOG_C, SPLIT, OTHER = "12345AB10", "12345AB28", "98765CD10", "98765CD28", "55555EF10", "77777GH10"   # made-up identifiers
+FAMILIES = ("Alpha Trust", "Gamma Funds", "Delta Series Trust")
 SUB = ["ACCESSION_NUMBER", "FILING_DATE", "REPORT_DATE"]
 REG = ["ACCESSION_NUMBER", "REGISTRANT_NAME"]
 INFO = ["ACCESSION_NUMBER", "SERIES_NAME", "SERIES_ID", "NET_ASSETS"] + ["%s_FLOW_MON%d" % (k, m) for k in ("SALES", "REINVESTMENT", "REDEMPTION") for m in (1, 2, 3)]
@@ -48,8 +49,8 @@ def make(tmp):
         a_new, a_old = "N-%03d" % i, "O-%03d" % i
         subs_n.append([a_new, "2026-08-25", "30-JUN-2026"])
         subs_o.append([a_old, "2026-05-25", "2026-03-31"])
-        regs_n.append([a_new, "Alpha Trust"])
-        regs_o.append([a_old, "Alpha Trust"])
+        regs_n.append([a_new, FAMILIES[i % 3]])
+        regs_o.append([a_old, FAMILIES[i % 3]])
         infos_n.append(info(a_new, "Alpha Fund %d" % i, sid, 1e9, sales=(10e6, 20e6, 30e6), reinvest=(1e6, 1e6, 1e6), redeem=(5e6, 5e6, 5e6)))
         infos_o.append(info(a_old, "Alpha Fund %d" % i, sid, 9e8, sales=(4e6, 4e6, 4e6), redeem=(8e6, 8e6, 8e6)))
         holds_n += [stock(a_new, "Exxon Mobil Corp", NEW, 1100, 110000), stock(a_new, "Alphabet Inc Class A", GOOG_A, 500, 100000), stock(a_new, "Splitco Inc", SPLIT, 400, 40000),
@@ -142,8 +143,29 @@ def test_a_split_is_read_from_the_holders():
                 r[3], r[4] = sh, val
         row, _top, buyers, sellers = B.security("SPLT", rows, funds)
         assert row["split"] == 4.0 and row["buy"] == 0 and row["sell"] == 0 and row["add"] == 0 and not buyers and not sellers, row
-        assert B.split_factor([(100, 100)] * 20) is None and B.split_factor([(1, 10)] * 12) == 0.1
+        three = lambda a, b, n: [(a, b, FAMILIES[i % 3]) for i in range(n)]                    # noqa: E731
+        assert B.split_of(three(100, 100, 20)) is None and B.split_of(three(1, 10, 12)) == 0.1
+        assert B.split_of([(1, 10, "One family")] * 12) is None                                 # one family's funds cut alike: a trade, not a split
+        some = three(400, 100, 9) + three(100, 100, 30)                                        # funds report for different month-ends: nine stand either side of it
+        assert B.split_of(some) == 4.0 and B.restated(400, 100, 4.0) == 400 and B.restated(100, 100, 4.0) == 100 and B.restated(300, 100, 4.0) == 400
+        assert B.split_of(three(400, 100, 5) + three(100, 100, 30)) is None and B.split_of(three(430, 100, 12)) is None
         db.close()
+
+
+def test_a_new_listing_and_a_stock_that_is_gone_are_not_buying_or_selling():
+    funds = {"S%d" % i: {"both": True, "registrant": FAMILIES[i % 3], "name": "Fund %d" % i, "as_of": "2026-06-30", "etf": False, "kind": "Stock"} for i in range(40)}
+    spun = {"S%d" % i: [100.0, 5000.0, 0.5, 0.0, 0.0] for i in range(40)}
+    row, top, buyers, sellers = B.security("SPUN", spun, funds)
+    assert row["life"] == "new listing" and row["buy"] == 0 and row["new"] == 40 and not buyers and top[0][7] == "new listing" and top[0][6] is None, row
+    gone = {"S%d" % i: [0.0, 0.0, None, 100.0, 5000.0] for i in range(40)}
+    row, top, buyers, sellers = B.security("GONE", gone, funds)
+    assert row["life"] == "gone" and row["sell"] == 0 and row["closed"] == 40 and row["val_b"] == 200000 and not sellers and not top, row
+    few = {"S%d" % i: ([100.0, 5000.0, 0.5, 0.0, 0.0] if i < 30 else [100.0, 5000.0, 0.5, 100.0, 4000.0]) for i in range(40)}
+    row, _t, buyers, _s = B.security("REAL", few, funds)
+    assert row["life"] is None and row["new"] == 30 and row["buy"] == 30 * 5000 and len(buyers) == 30 and buyers[0][6] == 5000, row     # a position opened is worth what the fund reports
+    out = {"S%d" % i: ([0.0, 0.0, None, 100.0, 4000.0] if i < 10 else [100.0, 5000.0, 0.5, 100.0, 4000.0]) for i in range(40)}
+    row, _t, _b, sellers = B.security("OUT", out, funds)
+    assert row["closed"] == 10 and row["sell"] == 10 * 4000 and sellers[0][6] == -4000 and sellers[0][7] == "closed", row
 
 
 def test_dollars_in_and_out():
@@ -151,15 +173,15 @@ def test_dollars_in_and_out():
         db, _c, _m, _j, _u = loaded(tmp)
         funds = B.funds_of(db)
         f = funds["S%09d" % 3]
-        assert f["sales"] == 60e6 and f["reinvest"] == 3e6 and f["redeem"] == 15e6 and f["flow"] == 48e6 and f["months"] == [6e6, 16e6, 26e6] and f["both"], f
-        assert f["flow_pct"] == round(100 * 48e6 / (1e9 - 48e6), 2) and f["kind"] == "Bond" and not f["etf"] and funds["S999"]["etf"] and not funds["S999"]["both"]
+        assert f["sales"] == 60e6 and f["reinvest"] == 3e6 and f["redeem"] == 15e6 and f["flow"] == 45e6 and f["months"] == [5e6, 15e6, 25e6] and f["both"], f      # new money: sold less redeemed
+        assert f["flow_pct"] == round(100 * 45e6 / (1e9 - 45e6), 2) and f["kind"] == "Bond" and not f["etf"] and funds["S999"]["etf"] and not funds["S999"]["both"]
         months = {m["month"]: m for m in B.calendar_months(db, B.kinds_of(db))}
         assert sorted(months) == ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"], sorted(months)
         assert months["2026-04"]["sales"] == 30 * 10e6 and months["2026-04"]["redeem"] == 30 * 5e6 and months["2026-04"]["funds"] == 31
         assert months["2026-05"]["sales"] == 30 * 20e6 + 9e7 and months["2026-05"]["funds"] == 31 and months["2026-02"]["flow"] == 30 * (4e6 - 8e6)
-        assert months["2026-03"]["full"] and months["2026-06"]["by_kind"]["Bond"] == 29 * 26e6 and months["2026-06"]["by_kind"]["Stock"] == 26e6
+        assert months["2026-03"]["full"] and months["2026-06"]["by_kind"]["Bond"] == 29 * 25e6 and months["2026-06"]["by_kind"]["Stock"] == 25e6 and months["2026-06"]["reinvest"] == 30e6
         kinds = {g["name"]: g for g in B.flows_by(funds, "kind")}
-        assert kinds["Bond"]["funds"] == 29 and kinds["Bond"]["flow"] == 29 * 48e6 and kinds["Stock"]["sales"] == 9e7 + 60e6     # fund 0's amendment lists stocks only
+        assert kinds["Bond"]["funds"] == 29 and kinds["Bond"]["flow"] == 29 * 45e6 and kinds["Stock"]["sales"] == 9e7 + 60e6     # fund 0's amendment lists stocks only
         wrap = {g["name"]: g for g in B.flows_by(funds, "etf", label=lambda e: "ETF" if e else "Other")}
         assert wrap["ETF"]["funds"] == 1 and wrap["Other"]["funds"] == 30
         groups = {g["name"]: g for g in B.holdings_by_group(db, {sid for sid, x in funds.items() if x["both"]})}
@@ -184,14 +206,16 @@ def test_the_documents_carry_no_identifier():
         assert set(docs) >= {L.HEAD_KEY, L.STOCKS_KEY, L.FUNDS_KEY, "data/fund-owners/t/XOM.json"} and built["tickers"] == 4
         head = docs[L.HEAD_KEY]
         assert head["totals"]["funds"] == 31 and head["totals"]["funds_in_both"] == 30 and head["quality"]["joined_by_name"] == ["XOM"]
-        assert head["period"]["report_months"] == {"2026-05": 1, "2026-06": 30} and head["registrants"]["in"][0]["name"] == "Alpha Trust"
+        assert head["period"]["report_months"] == {"2026-05": 1, "2026-06": 30} and head["registrants"]["in"][0]["flow"] == 450e6 and head["registrants"]["in"][-1]["name"] == "Beta ETF Trust" and head["registrants"]["count"] == 4
         stocks = docs[L.STOCKS_KEY]
         xom = dict(zip(stocks["columns"], next(r for r in stocks["rows"] if r[0] == "XOM")))
         assert xom["n"] == "Exxon Mobil Corporation" and xom["funds"] == 31 and xom["add"] == 30 and xom["new"] == 0
         fund = dict(zip(docs[L.FUNDS_KEY]["columns"], next(r for r in docs[L.FUNDS_KEY]["rows"] if r[0] == "Alpha Fund 3")))
-        assert fund["bonds"] == 4e8 and fund["stocks"] > 0 and fund["kind"] == "Bond" and fund["family"] == "Alpha Trust"
+        assert fund["bonds"] == 4e8 and fund["stocks"] > 0 and fund["kind"] == "Bond" and fund["family"] == "Alpha Trust" and fund["flow"] == 45e6
         one = docs["data/fund-owners/t/XOM.json"]
         assert len(one["holders"]) == 31 and one["columns"] == B.HOLDER_COLS and one["summary"]["t"] == "XOM"
+        goog = dict(zip(stocks["columns"], next(r for r in stocks["rows"] if r[0] == "GOOG")))
+        assert goog["life"] == "gone" and goog["sell"] == 0 and goog["funds"] == 0 and goog["funds_b"] == 30 and [r["t"] for r in head["boards"]["gone"]] == ["GOOG"]
         assert not os.path.exists(os.path.join(tmp, "scratch.db"))
 
 

@@ -76,7 +76,8 @@ def main():
         check(tot["funds_in_both"] >= 0.8 * tot["funds"], "at least four funds in five report in both archives (%d of %d)" % (tot["funds_in_both"], tot["funds"]))
 
         r.heading("2. Dollars in and out")
-        say("three months of each fund's report: sold %s, reinvested %s, redeemed %s, net %s" % (bn(tot["sales"]), bn(tot["reinvest"]), bn(tot["redeem"]), bn(tot["flow"])))
+        say("three months of each fund's report: sold %s, redeemed %s, new money %s; distributions reinvested %s" % (bn(tot["sales"]), bn(tot["redeem"]), bn(tot["flow"]), bn(tot["reinvest"])))
+        check(abs(tot["flow"] - (tot["sales"] - tot["redeem"])) < 1e6, "new money is shares sold less shares redeemed")
         for g in head["by_kind"]:
             say("  %-16s %5d funds, %s of assets: sold %s, redeemed %s, net %s (%s%%)" % (g["name"], g["funds"], bn(g["net"]), bn(g["sales"]), bn(g["redeem"]), bn(g["flow"]), g["flow_pct"]))
         for g in head["by_wrapper"]:
@@ -103,14 +104,14 @@ def main():
         stocks = docs[L.STOCKS_KEY]
         rows = [dict(zip(stocks["columns"], x)) for x in stocks["rows"]]
         by_t = {x["t"]: x for x in rows}
-        for t in ("AAPL", "NVDA", "XOM", "MSFT", "ANET", "SNDK", "SPY"):
+        for t in ("AAPL", "NVDA", "XOM", "KLAC", "BKNG", "HON", "HONA", "DD", "VDE", "SPY"):
             x = by_t.get(t)
             if not x:
                 say("%s: not in the table" % t)
                 continue
             d = docs.get("%s/t/%s.json" % (L.OUT, t)) or {}
-            say("%s %s: %d funds (%d before) hold %s, %s%% of its shares; new %d, closed %d, added %d, cut %d; bought %s, sold %s, net %s; split %s" % (
-                t, (x["n"] or "")[:28], x["funds"], x["funds_b"], bn(x["val"]), x["out"], x["new"], x["closed"], x["add"], x["cut"], bn(x["buy"]), bn(x["sell"]), bn(x["net"]), x["split"]))
+            say("%s %s: %d funds (%d before) hold %s, %s%% of its shares; new %d, closed %d, added %d, cut %d; bought %s, sold %s, net %s; split %s; %s" % (
+                t, (x["n"] or "")[:28], x["funds"], x["funds_b"], bn(x["val"]), x["out"], x["new"], x["closed"], x["add"], x["cut"], bn(x["buy"]), bn(x["sell"]), bn(x["net"]), x["split"], x["life"]))
             say("    largest: %s" % [(h[0][:34], round(h[3] / 1e9, 1), h[4], h[7]) for h in (d.get("holders") or [])[:6]])
             say("    buyers: %s; sellers: %s" % ([(h[0][:28], round(h[6] / 1e6)) for h in (d.get("buyers") or [])[:4]], [(h[0][:28], round(h[6] / 1e6)) for h in (d.get("sellers") or [])[:4]]))
         a, x = by_t.get("AAPL") or {}, by_t.get("XOM") or {}
@@ -122,6 +123,10 @@ def main():
         say("splits read from the holders: %d %s" % (len(splits), splits[:30]))
 
         r.heading("5. Boards")
+        say("new listings (holders received them; not counted as buying): %s" % [(x_["t"], x_["funds"], round(x_["val"] / 1e9, 1)) for x_ in head["boards"]["listed"][:14]])
+        say("gone (holders were paid out; not counted as selling): %s" % [(x_["t"], x_["funds_b"], round((x_["val_b"] or 0) / 1e9, 1)) for x_ in head["boards"]["gone"][:14]])
+        top_buy = head["boards"]["bought"][0]
+        check(top_buy["net"] < 6e10, "no stock is bought for more than $60bn net in a quarter (the most: %s, $%.1fbn)" % (top_buy["t"], top_buy["net"] / 1e9))
         for name in ("bought", "sold", "held", "most_funds", "new", "closed", "share"):
             b = head["boards"][name]
             say("%-10s %s" % (name, [(x_["t"], round((x_["net"] or 0) / 1e9, 2), x_["funds"], x_["out"]) for x_ in b[:10]]))

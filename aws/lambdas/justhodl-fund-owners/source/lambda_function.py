@@ -39,7 +39,7 @@ FUNDS_KEY = OUT + "/funds.json"
 STATE_KEY = "data/warm/fund-owners/_state/state.json.gz"
 WORK = os.environ.get("WORK_DIR", "/tmp/fund-owners")
 US = ("NASDAQ", "NYSE", "AMEX", "CBOE", "BATS", "ARCA")
-STOCK_COLS = ["t", "n", "sec", "ind", "etf", "funds", "funds_b", "sh", "val", "px", "out", "new", "closed", "add", "cut", "buy", "sell", "net", "split"]
+STOCK_COLS = ["t", "n", "sec", "ind", "etf", "funds", "funds_b", "sh", "val", "val_b", "px", "out", "new", "closed", "add", "cut", "buy", "sell", "net", "split", "life"]
 FUND_COLS = ["name", "family", "etf", "kind", "net", "as_of", "sales", "reinvest", "redeem", "flow", "flow_pct", "both", "stocks", "bonds", "funds", "cash", "other"]
 
 _S3 = None
@@ -134,7 +134,7 @@ def reference():
     return by_cusip, meta, us
 
 
-def slim(row, keys=("t", "n", "sec", "funds", "val", "out", "new", "closed", "buy", "sell", "net")):
+def slim(row, keys=("t", "n", "sec", "funds", "funds_b", "val", "val_b", "out", "new", "closed", "buy", "sell", "net")):
     return {k: row.get(k) for k in keys}
 
 
@@ -203,7 +203,7 @@ def build(paths, ref, pair, generated, log):
             os.remove(db_path)
 
     stocks.sort(key=lambda r: -r["val"])
-    plain = [r for r in stocks if not r["etf"] and r["funds"] >= B.MIN_FUNDS]
+    plain = [r for r in stocks if not r["etf"] and r["funds"] >= B.MIN_FUNDS and not r["life"]]
     fl = sorted(funds.values(), key=lambda f: -(f["net"] or 0))
     sized = [f for f in fl if (f["net"] or 0) >= 50e6]
     tot = lambda k: round(sum(f[k] or 0 for f in fl))                                 # noqa: E731
@@ -222,15 +222,20 @@ def build(paths, ref, pair, generated, log):
         "boards": {"bought": [slim(r) for r in B.board(plain, "net")], "sold": [slim(r) for r in B.board(plain, "net", reverse=False)],
                    "held": [slim(r) for r in B.board(plain, "val")], "most_funds": [slim(r) for r in B.board(plain, "funds")],
                    "new": [slim(r) for r in B.board(plain, "new", keep=lambda r: r["new"] > 0)], "closed": [slim(r) for r in B.board(plain, "closed", keep=lambda r: r["closed"] > 0)],
-                   "share": [slim(r) for r in B.board(plain, "out")]},
+                   "share": [slim(r) for r in B.board(plain, "out")],
+                   "listed": [slim(r) for r in B.board([r for r in stocks if r["life"] == "new listing"], "val")], "gone": [slim(r) for r in B.board([r for r in stocks if r["life"] == "gone"], "val_b")]},
         "quality": {"newest": counts[0], "before": counts[1], "tickers_named": len(stocks), "splits_read": sum(1 for r in stocks if r["split"]),
                     "common_stock_lines_not_named": {("newest" if q == 0 else "before"): {"lines": n, "value": round(v or 0)} for q, (n, v) in unnamed.items()},
                     "joined_by_name": [t for t, _q, _n in joined]},
         "source": {"what": "SEC Form N-PORT data sets (every registered fund's portfolio for the last month of each fiscal quarter)", "archives": [pair[0]["name"], pair[1]["name"]],
                    "names": "FMP profile file (CUSIP to ticker), the 13F book's security master"},
         "notes": ["Funds report for different month-ends: each fund's own report date is given. A stock's fund holders are summed across those dates.",
-                  "Sold, reinvested and redeemed are each fund's own dollars for the three months of its report: shares sold to investors, dividends reinvested, shares redeemed.",
-                  "Bought and sold in a stock: the change in shares of funds that report in both archives, valued at the reported price. A fund new to the data bought nothing.",
+                  "Money in and out of a fund is its own figure for the three months of its report: shares sold to investors less shares redeemed. Distributions reinvested are given "
+                  "beside it and are not counted as new money.",
+                  "Bought and sold in a stock: the change in shares of funds that report in both archives, valued at the reported price; a position opened or closed is worth what "
+                  "the fund itself reported for it. A fund new to the data bought nothing.",
+                  "A stock no fund held the quarter before (a spin-off, an offering) or none holds now is listed apart: its holders received it or were paid out.",
+                  "A split is read from the holders; funds report for different month-ends, so each fund's earlier shares are restated only where its two reports stand either side of it.",
                   "A fund that holds other funds is counted with them: totals of assets count that money twice.",
                   "A fund is marked an ETF by its name; an index fund with both a mutual-fund and an ETF share class reports one portfolio and is counted once.",
                   "Money market funds report on Form N-MFP, not here."],

@@ -13,7 +13,11 @@ Rules:
   a holding worth more than one and a half times its whole fund is a units slip: set aside, counted;
   buying and selling are counted only for funds whose report in the newer archive is later than their report in the
   older one (a fund new to the data bought nothing);
-  a split between the two reports is read from the holders themselves and the earlier shares restated;
+  a split between the two reports is read from the holders themselves; funds report for different month-ends, so
+  each fund's earlier shares are restated only where its own ratio says its two reports stand either side of it;
+  a position opened or closed is worth what the fund itself reported for it;
+  a stock no fund held before (a spin-off, an offering) or none holds now is listed apart from buying and selling;
+  money in and out of a fund is shares sold less shares redeemed; reinvested distributions are given beside it;
   a stock is named by its CUSIP through the reference; a company whose CUSIP changed between the two archives is
   joined by the name funds write; the CUSIP is used inside the run and never written.
 """
@@ -24,7 +28,6 @@ import math
 import os
 import re
 import sqlite3
-import statistics
 import zipfile
 
 SCHEMA = "fund-owners.v1"
@@ -34,12 +37,14 @@ TOP_HOLDERS, TOP_MOVERS = 100, 30
 BOARD = 100
 MIN_FUNDS = 5                  # a stock is ranked once this many funds hold it
 FLAT = 0.0005
-SPLIT_MIN_HOLDERS = 8          # continuing holders needed to read a split from the filings
-SPLIT_AGREE = 0.3
-SPLIT_BAND = 0.05
-SPLIT_OVER_ONE = 3
-SPLIT_MIN_MOVE = 0.12
-NICE = sorted({n / m for n in list(range(1, 11)) + [15, 20, 25, 30, 40, 50, 100] for m in list(range(1, 11)) + [15, 20, 25, 30, 40, 50, 100] if n != m})
+SPLIT_MIN_HOLDERS = 8          # continuing holders that must show the same ratio for a split to be read from the filings
+SPLIT_AGREE = 0.15             # ... and their share of all continuing holders
+SPLIT_BAND = 0.02              # an index fund's shares move with a split to the share
+SPLIT_FAMILIES = 3             # ... from this many fund families (one family's funds of funds cut alike is a trade, not a split)
+_UP = (1.25, 4 / 3, 1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50, 100)
+PLAIN = tuple(sorted(set(_UP) | {1.0 / x for x in _UP}))      # the ratios a split or a reverse split takes
+LIFE_MIN_FUNDS = 20            # a stock no fund held the quarter before and this many hold now is a new listing (a spin-off, an offering), not buying
+LIFE_SHARE = 0.02
 MONTHS = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
 ETF_WORDS = re.compile(r"\bETF\b|\bETFS\b|EXCHANGE[- ]TRADED|\bSPDR\b|\bISHARES\b|\bPROSHARES\b|\bDIREXION\b|\bVANECK\b|\bWISDOMTREE\b|\bXTRACKERS\b|\bGLOBAL X\b|\bINVESCO QQQ\b", re.I)
 ID_LIKE = re.compile(r"\b(?:[A-Z]{2}[A-Z0-9]{9}\d|(?=[A-Z0-9]*\d[A-Z0-9]*\d[A-Z0-9]*\d)[A-Z0-9]{9})\b")
@@ -141,21 +146,28 @@ def kind_of(mix, net=None):
     return "Mixed"
 
 
-def split_factor(pairs):
-    """The ratio now / before that continuing holders share when it is not 1 (a split, a stock dividend) - else None.
-    At least three in ten sit within 5% of the median ratio, and three times as many as sit at 1."""
-    ratios = [a / b for a, b in pairs if a > 0 and b > 0]
-    if len(ratios) < SPLIT_MIN_HOLDERS:
+def split_of(pairs):
+    """The split ratio (shares now / shares before) between two reports, read from continuing holders - else None.
+
+    pairs = [(shares now, shares before, fund family)]. Funds report for different month-ends, so only some stand
+    either side of a split: it is read when at least eight holders, fifteen in a hundred of them, from three families,
+    show one plain ratio to within 2%."""
+    xs = [(a / b, fam) for a, b, fam in pairs if a > 0 and b > 0]
+    if len(xs) < SPLIT_MIN_HOLDERS:
         return None
-    r = statistics.median(ratios)
-    if abs(r - 1.0) < SPLIT_MIN_MOVE and abs(1.0 / r - 1.0) < SPLIT_MIN_MOVE:
-        return None
-    near_r = sum(1 for x in ratios if abs(x / r - 1.0) <= SPLIT_BAND)
-    near_1 = sum(1 for x in ratios if abs(x - 1.0) <= SPLIT_BAND)
-    if near_r < SPLIT_AGREE * len(ratios) or near_r < SPLIT_OVER_ONE * max(near_1, 1):
-        return None
-    nice = min(NICE, key=lambda v: abs(v / r - 1.0))
-    return nice if abs(nice / r - 1.0) <= 0.02 else r
+    best = None
+    for ratio in PLAIN:
+        hit = [fam for x, fam in xs if abs(x / ratio - 1.0) <= SPLIT_BAND]
+        if len(hit) >= max(SPLIT_MIN_HOLDERS, SPLIT_AGREE * len(xs)) and len(set(hit)) >= SPLIT_FAMILIES and (best is None or len(hit) > best[1]):
+            best = (ratio, len(hit))
+    return best[0] if best else None
+
+
+def restated(a, b, ratio):
+    """A fund's earlier shares, restated by the split when its own two reports stand either side of it."""
+    if not ratio or a <= 0 or b <= 0:
+        return b
+    return b * ratio if abs(math.log(a / (b * ratio))) < abs(math.log(a / b)) else b
 
 
 def member(zf, stem):
@@ -358,12 +370,12 @@ def funds_of(db):
         s, v, d = row[5:8], row[8:11], row[11:14]
         m = mix.get((0, sid), {})
         sales, reinvest, redeem = sum(s), sum(v), sum(d)
-        flow = sales + reinvest - redeem
+        flow = sales - redeem                                       # new money: shares sold less shares redeemed
         base = (net - flow) if net and net - flow > 0 else net
         b_net, b_date = before.get(sid, (None, None))
         out[sid] = {"sid": sid, "name": name, "registrant": registrant, "etf": bool(ETF_WORDS.search(name or "") or ETF_WORDS.search(registrant or "")),
                     "net": net, "as_of": rdate, "kind": kind_of(m, net), "sales": sales, "reinvest": reinvest, "redeem": redeem, "flow": flow,
-                    "flow_pct": round(100.0 * flow / base, 2) if base and base > 0 else None, "months": [s[i] + v[i] - d[i] for i in range(3)],
+                    "flow_pct": round(100.0 * flow / base, 2) if base and base > 0 else None, "months": [s[i] - d[i] for i in range(3)],
                     "both": bool(b_date and rdate and b_date < rdate), "net_before": b_net if b_date and rdate and b_date < rdate else None,
                     "mix": {g: round(x) for g, x in m.items() if abs(x) >= 1}}
     return out
@@ -397,13 +409,13 @@ def calendar_months(db, kinds):
             m["reinvest"] += f[3 + i]
             m["redeem"] += f[6 + i]
             k = kinds.get(sid, "Mixed")
-            m["by_kind"][k] = m["by_kind"].get(k, 0.0) + f[i] + f[3 + i] - f[6 + i]
+            m["by_kind"][k] = m["by_kind"].get(k, 0.0) + f[i] - f[6 + i]
     most = max((m["funds"] for m in months.values()), default=0)
     out = []
     for month in sorted(months):
         m = months[month]
         out.append({"month": month, "funds": m["funds"], "sales": round(m["sales"]), "reinvest": round(m["reinvest"]), "redeem": round(m["redeem"]),
-                    "flow": round(m["sales"] + m["reinvest"] - m["redeem"]), "by_kind": {k: round(v) for k, v in m["by_kind"].items()},
+                    "flow": round(m["sales"] - m["redeem"]), "by_kind": {k: round(v) for k, v in m["by_kind"].items()},
                     "full": bool(most and m["funds"] >= 0.9 * most)})
     return out
 
@@ -411,54 +423,58 @@ def calendar_months(db, kinds):
 def security(ticker, rows, funds, shares_out=None):
     """One stock from its {sid: [shares now, value now, pct of fund, shares before, value before]} rows.
     -> (summary row, largest holders, largest buyers, largest sellers). Buying and selling count funds that report in both."""
-    pairs = [(r[0], r[3]) for sid, r in rows.items() if funds.get(sid, {}).get("both")]
-    split = split_factor(pairs)
+    both = {sid for sid in rows if funds.get(sid, {}).get("both")}
+    split = split_of([(rows[sid][0], rows[sid][3], funds[sid]["registrant"]) for sid in both])
     sh = sum(r[0] for r in rows.values())
     val = sum(r[1] for r in rows.values())
-    sh_b = sum(r[3] for r in rows.values()) * (split or 1.0)
+    sh_b = sum(r[3] for r in rows.values())
     val_b = sum(r[4] for r in rows.values())
-    price = (val / sh) if sh > 0 and val > 0 else (val_b / sh_b) if sh_b > 0 and val_b > 0 else None
-    n = n_b = new = closed = add = cut = 0
+    price = (val / sh) if sh > 0 and val > 0 else None
+    n = sum(1 for r in rows.values() if r[0] > 0)
+    n_b = sum(1 for r in rows.values() if r[3] > 0)
+    life = None
+    if n >= LIFE_MIN_FUNDS and n_b <= max(2, LIFE_SHARE * n):
+        life = "new listing"
+    elif n_b >= LIFE_MIN_FUNDS and n <= max(2, LIFE_SHARE * n_b):
+        life = "gone"
+    new = closed = add = cut = 0
     buy = sell = 0.0
     held, moved = [], []
-    for sid, (a, va, pct, b, _vb) in rows.items():
+    for sid, (a, va, pct, b, vb) in rows.items():
         f = funds.get(sid)
-        b = b * (split or 1.0)
-        if a > 0:
-            n += 1
-        if b > 0:
-            n_b += 1
-        d = what = None
-        if f and f["both"]:
-            d = a - b
+        d = usd = what = None
+        if sid in both:
+            b2 = restated(a, b, split)
+            d = a - b2
             if b <= 0 < a:
-                what, new = "new", new + 1
+                what, new, usd = "new", new + 1, va                # worth what the fund reports for it
             elif a <= 0 < b:
-                what, closed = "closed", closed + 1
-            elif abs(d) <= FLAT * max(abs(a), abs(b)):
+                what, closed, usd = "closed", closed + 1, -vb       # worth what the fund last reported for it
+            elif abs(d) <= FLAT * max(abs(a), abs(b2)):
                 d, what = 0.0, "unchanged"
-            elif d > 0:
-                what, add = "added", add + 1
             else:
-                what, cut = "cut", cut + 1
-            if price and d:
-                if d > 0:
-                    buy += d * price
+                what = "added" if d > 0 else "cut"
+                add, cut = add + (d > 0), cut + (d < 0)
+                usd = d * price if price else None
+            if life:
+                what, usd = life if what in ("new", "closed") else what, (None if what in ("new", "closed") else usd)
+            if usd:
+                if usd > 0:
+                    buy += usd
                 else:
-                    sell += -d * price
+                    sell += -usd
         elif a > 0:
             what = "first report"
         if not f:
             continue
-        usd = None if d is None or not price else round(d * price)
-        line = [f["name"], f["registrant"], round(a), round(va), pct, None if d is None else round(d), usd, what, f["as_of"], f["etf"], f["kind"]]
+        line = [f["name"], f["registrant"], round(a), round(va), pct, None if d is None else round(d), None if usd is None else round(usd), what, f["as_of"], f["etf"], f["kind"]]
         if a > 0:
             held.append((va, line))
         if usd:
             moved.append((usd, line))
-    row = {"t": ticker, "funds": n, "funds_b": n_b, "sh": round(sh), "val": round(val), "px": round(price, 4) if price else None,
+    row = {"t": ticker, "funds": n, "funds_b": n_b, "sh": round(sh), "val": round(val), "val_b": round(val_b), "px": round(price, 4) if price else None,
            "out": round(100.0 * sh / shares_out, 2) if shares_out and 0 < sh <= shares_out else None, "new": new, "closed": closed, "add": add, "cut": cut,
-           "buy": round(buy), "sell": round(sell), "net": round(buy - sell), "split": round(split, 4) if split else None}
+           "buy": round(buy), "sell": round(sell), "net": round(buy - sell), "split": round(split, 4) if split else None, "life": life}
     top = [x for _v, x in heapq.nlargest(TOP_HOLDERS, held, key=lambda x: x[0])]
     buyers = [x for _v, x in heapq.nlargest(TOP_MOVERS, (m for m in moved if m[0] > 0), key=lambda x: x[0])]
     sellers = [x for _v, x in heapq.nsmallest(TOP_MOVERS, (m for m in moved if m[0] < 0), key=lambda x: x[0])]
