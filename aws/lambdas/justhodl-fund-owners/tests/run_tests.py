@@ -153,6 +153,18 @@ def test_a_split_is_read_from_the_holders():
         assert B.split_of(three(150, 100, 20, va=15000.0, vb=10000.0)) is None                  # every index fund half as many shares again at the same price: an offering bought, not a split
         assert B.split_of(three(150, 100, 20, va=10500.0, vb=10000.0)) == 1.5                   # three for two: the share is worth two thirds of what it was
         assert B.split_of(three(125, 100, 20, va=10000.0, vb=10000.0)) is None                  # a quarter more shares is never read as a split
+        # found in the third dry run: a stock that split ten for one had risen by half between two funds' reports (KLA), and
+        # read as $125bn of buying; a reverse split with a spin-off (Honeywell) does not move the price by its ratio
+        assert B.split_of(three(1000, 100, 20, va=15000.0, vb=10000.0)) == 10.0                # ten for one, the holding worth half as much again
+        assert B.split_of(three(1000, 100, 20, va=40000.0, vb=10000.0)) is None                # ten times the shares at four times the worth is not a split
+        assert B.split_of(three(200, 100, 20, va=15000.0, vb=10000.0)) is None                 # twice the shares, half as much again in worth: bought
+        spun = three(50, 100, 20, va=6100.0, vb=10000.0)                                        # half the shares, each worth 1.22 times what it was
+        assert B.split_of(spun) is None and B.split_of(spun, changed=True) == 0.5              # ... and a new identifier: a reverse split
+        assert B.split_of(three(100, 100, 20), changed=True) is None, "a changed identifier alone is no split"
+        assert 1.19 < B.price_band(1.5) < 1.21 and B.price_band(10) == 2.2 and B.price_band(0.5) == B.price_band(2)
+        assert B.common_ratio(three(50, 100, 7) + three(100, 100, 3)) == (0.5, 7, 10) and B.common_ratio([]) is None
+        row2, _t, _b, _s = B.security("SPLT", rows, funds, changed=True)
+        assert row2["split"] == 4.0 and "_common" not in row2, "a stock that did not move by billions carries no log line"
         db.close()
 
 

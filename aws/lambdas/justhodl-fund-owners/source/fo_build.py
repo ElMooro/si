@@ -43,6 +43,7 @@ SPLIT_BAND = 0.02              # an index fund's shares move with a split to the
 SPLIT_FAMILIES = 3             # ... from this many fund families (one family's funds of funds cut alike is a trade, not a split)
 _UP = (1.5, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 15, 20, 25, 30, 40, 50, 100)
 PLAIN = tuple(sorted(set(_UP) | {1.0 / x for x in _UP}))      # the ratios a split or a reverse split takes; a quarter more shares is index funds buying an offering
+LARGE_MOVE = 8e9               # a stock funds bought or sold this much of, net, in a quarter is named in the run's log with its holders' common ratio
 LIFE_MIN_FUNDS = 20            # a stock no fund held the quarter before and this many hold now is a new listing (a spin-off, an offering), not buying
 LIFE_SHARE = 0.02
 MONTHS = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
@@ -146,14 +147,24 @@ def kind_of(mix, net=None):
     return "Mixed"
 
 
-def split_of(pairs):
+def price_band(ratio):
+    """How far the price a share is worth may stand from the split's own ratio and still be the split: narrow for a small
+    ratio (half more shares at four fifths of the price is an offering that fell, not a split), wide for a large one (a
+    stock that splits ten for one has often risen by half in the months between two funds' reports)."""
+    big = max(ratio, 1.0 / ratio)
+    return min(2.2, 0.98 * math.sqrt(big))
+
+
+def split_of(pairs, changed=False):
     """The split ratio (shares now / shares before) between two reports, read from continuing holders - else None.
 
     pairs = [(shares now, shares before, fund family, value now, value before)]. Funds report for different month-ends,
     so only some stand either side of a split: it is read when at least eight holders, fifteen in a hundred of them,
-    from three families, show one plain ratio to within 2% - and the price a share is worth moved the other way by
-    about as much. Index funds all buying a fifth more of a company that sold new shares show one ratio too; its price
-    does not fall by a fifth for it, and that is buying."""
+    from three families, show one plain ratio to within 2% - and either the price a share is worth moved the other way
+    by about as much, or the security's identifier changed between the two archives (changed=True: a reverse split
+    that comes with a spin-off does not move the price by its ratio, and it does change the identifier). Index funds
+    all buying a fifth more of a company that sold new shares show one ratio too; its price does not fall by a fifth
+    for it, its identifier stays, and that is buying."""
     xs = [(a / b, fam, (vb / b) / (va / a) if va and vb and va > 0 and vb > 0 else None) for a, b, fam, va, vb in pairs if a > 0 and b > 0]
     if len(xs) < SPLIT_MIN_HOLDERS:
         return None
@@ -163,12 +174,23 @@ def split_of(pairs):
         if len(hit) < max(SPLIT_MIN_HOLDERS, SPLIT_AGREE * len(xs)) or len({fam for fam, _pr in hit}) < SPLIT_FAMILIES:
             continue
         prices = sorted(pr for _fam, pr in hit if pr)
-        band = 1.35 if 0.5 < ratio < 2 else 1.8
-        if not prices or not ratio / band <= prices[len(prices) // 2] <= ratio * band:
+        band = price_band(ratio)
+        by_price = bool(prices) and ratio / band <= prices[len(prices) // 2] <= ratio * band
+        if not by_price and not changed:
             continue
         if best is None or len(hit) > best[1]:
             best = (ratio, len(hit))
     return best[0] if best else None
+
+
+def common_ratio(pairs):
+    """(ratio to two places, holders showing it, continuing holders) - the ratio of shares now to shares before that most
+    continuing holders share. A log line for a stock that moved by billions and no split explains."""
+    xs = Counter(round(a / b, 2) for a, b, *_rest in pairs if a > 0 and b > 0)
+    if not xs:
+        return None
+    ratio, n = xs.most_common(1)[0]
+    return ratio, n, sum(xs.values())
 
 
 def restated(a, b, ratio):
@@ -469,11 +491,13 @@ def calendar_months(db, kinds):
     return out
 
 
-def security(ticker, rows, funds, shares_out=None):
+def security(ticker, rows, funds, shares_out=None, changed=False):
     """One stock from its {sid: [shares now, value now, pct of fund, shares before, value before]} rows.
-    -> (summary row, largest holders, largest buyers, largest sellers). Buying and selling count funds that report in both."""
+    -> (summary row, largest holders, largest buyers, largest sellers). Buying and selling count funds that report in both.
+    changed: its identifier is not the same in the two archives (a corporate action stands between them)."""
     both = {sid for sid in rows if funds.get(sid, {}).get("both")}
-    split = split_of([(rows[sid][0], rows[sid][3], funds[sid]["registrant"], rows[sid][1], rows[sid][4]) for sid in both])
+    pairs = [(rows[sid][0], rows[sid][3], funds[sid]["registrant"], rows[sid][1], rows[sid][4]) for sid in both]
+    split = split_of(pairs, changed)
     sh = sum(r[0] for r in rows.values())
     val = sum(r[1] for r in rows.values())
     sh_b = sum(r[3] for r in rows.values())
@@ -524,6 +548,8 @@ def security(ticker, rows, funds, shares_out=None):
     row = {"t": ticker, "funds": n, "funds_b": n_b, "sh": round(sh), "val": round(val), "val_b": round(val_b), "px": round(price, 4) if price else None,
            "out": round(100.0 * sh / shares_out, 2) if shares_out and 0 < sh <= shares_out else None, "new": new, "closed": closed, "add": add, "cut": cut,
            "buy": round(buy), "sell": round(sell), "net": round(buy - sell), "split": round(split, 4) if split else None, "life": life}
+    if abs(buy - sell) >= LARGE_MOVE:
+        row["_common"] = common_ratio(pairs)                      # for the run's log; never written out
     top = [x for _v, x in heapq.nlargest(TOP_HOLDERS, held, key=lambda x: x[0])]
     buyers = [x for _v, x in heapq.nlargest(TOP_MOVERS, (m for m in moved if m[0] > 0), key=lambda x: x[0])]
     sellers = [x for _v, x in heapq.nsmallest(TOP_MOVERS, (m for m in moved if m[0] < 0), key=lambda x: x[0])]

@@ -33,6 +33,10 @@ TREASURY = re.compile(r"TREASURY|\bT-?BILLS?\b|\bUST\b|US TREAS|U\.S\. TREAS|^B 
 AGENCY = re.compile(r"\bFNMA\b|FANNIE|FREDDIE|\bFHLMC\b|\bGNMA\b|GINNIE|FEDERAL NATIONAL MORTGAGE|FEDERAL HOME LOAN|\bUMBS\b|\bFHLB\b|FARM CREDIT|TENNESSEE VALLEY", re.I)
 CASH = re.compile(r"^CASH\b|\bCASH\b.*(COLLATERAL|EQUIVALENT)|PAYABLE|RECEIVABLE|MONEY MARKET|MMKT|LIQUIDITY (FUND|RATE)|^US DOLLARS?$|^U\.?S\.? DOLLAR|GOVT? MONEY|TREASURY OBLIGATIONS FUND|GOVERNMENT OBLIGATIONS FUND"
                   r"|^NET OTHER ASSETS|OTHER ASSETS (AND|LESS) LIABILITIES|^DERIVATIVES? COLLATERAL", re.I)
+# a bond named the way a desk writes it: its coupon, then the day it is repaid ("MTN 4 1/8 01/10/27", "4.9 03/12/27")
+BONDNAME = re.compile(r"\b\d{1,2}(?:\.\d+)?(?: \d/\d{1,2})?%? (?:due )?\d{1,2}/\d{1,2}/\d{2,4}\s*$|\b\d{1,2}(?:\.\d+)?% (?:due )?\d{1,2}/\d{1,2}/\d{2,4}\b", re.I)
+MONEY_FUND = re.compile(r"^[A-Z]{3}XX$")          # a money market fund's ticker: five letters, the last two XX
+ABROAD = re.compile(r"[A-Z0-9]{1,8} [A-Z][A-Z0-9]")     # a listing abroad as issuers write it: its code, then its market ("2454 TT", "688702 C1")
 OPTION = re.compile(r"\b\d{1,2}/\d{1,2}/\d{2,4}\s+\$?[\d.,]+\s*[CP]\b|\b(CALL|PUT)\b.*\d|\b[A-Z]{1,6}\s*\d{6}[CP]\d{6,8}\b", re.I)
 
 
@@ -99,7 +103,7 @@ def classify(row, hint=None):
     """(cls, sub) for a line: what the file says where it says it, else what the line's own words and figures say.
     hint: 'stock', 'bond', 'cash' - what the file or its section holds."""
     name = str(row.get("n") or "")
-    if hint == "cash" or CASH.search(name):
+    if hint == "cash" or CASH.search(name) or MONEY_FUND.match(str(row.get("t") or "")):
         return "Cash", None
     if re.search(r"\bSWAP\b", name, re.I):
         return "Swaps", None
@@ -107,7 +111,7 @@ def classify(row, hint=None):
         return "Futures", None
     if OPTION.search(name) or OPTION.search(str(row.get("raw_t") or "")):
         return "Options", None
-    bondish = hint == "bond" or row.get("mat") or (row.get("cpn") is not None and hint != "stock") or (TREASURY.search(name) and hint != "stock")
+    bondish = hint == "bond" or row.get("mat") or (hint != "stock" and (row.get("cpn") is not None or TREASURY.search(name) or (BONDNAME.search(name) and not row.get("t"))))
     if bondish:
         if TREASURY.search(name):
             return "Fixed Income", "Treasury"
@@ -116,7 +120,7 @@ def classify(row, hint=None):
         return "Fixed Income", row.get("sub") or "Other bonds"
     if re.search(r"\bETF\b|\bFUND\b|\bTRUST\b.*\bSHARES\b", name, re.I) and hint != "stock":
         return "Funds", None
-    if row.get("t") or hint == "stock":
+    if row.get("t") or row.get("loc") or hint == "stock":      # a line listed abroad is a stock all the same
         return "Equity", None
     return "Other", None
 
@@ -135,7 +139,7 @@ def finish(rows, hint=None):
             continue
         if t:
             r["t"] = t
-        elif raw_t and re.fullmatch(r"[A-Z0-9]{1,8} [A-Z]{2}", str(raw_t).strip().upper()):
+        elif raw_t and ABROAD.fullmatch(str(raw_t).strip().upper()):
             r["loc"] = str(raw_t).strip().upper().rsplit(" ", 1)[1]            # a foreign listing's code with its country
         cls, sub = classify(r, hint)
         r["cls"] = cls

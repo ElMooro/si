@@ -95,8 +95,19 @@ def main():
                   classes.get("Equity", 0), sum(n for k, n in classes.items() if k.startswith("Fixed Income")), classes.get("Cash", 0), classes.get("Swaps", 0), classes.get("Options", 0), classes.get("Futures", 0)))
         other = classes.get("Other", 0)
         check(other <= 0.08 * max(1, sum(classes.values())), "lines the readers could not name: %d of %d" % (other, sum(classes.values())))
-        samples = [x["n"] for d in held.values() for x in d["rows"] if x["cls"] == "Other"][:14]
-        say("lines called Other: %s" % samples)
+        by_iss = {}
+        for d in held.values():
+            for x in d["rows"]:
+                if x["cls"] == "Other":
+                    e = by_iss.setdefault(d["issuer"], [0, 0.0, []])
+                    e[0] += 1
+                    e[1] += x.get("mv") or 0.0
+                    if len(e[2]) < 9:
+                        e[2].append("%s (%s)" % (x.get("n"), d["fund"]))
+        for iss, (n_o, usd_o, names_o) in sorted(by_iss.items(), key=lambda kv: -kv[1][1]):
+            say("lines called Other, %-12s %5d lines, $%.2fbn: %s" % (iss, n_o, usd_o / 1e9, names_o))
+        stale = sorted((d["as_of"], d["fund"], d["issuer"]) for d in held.values() if d["issuer"] != "Vanguard" and d["as_of"] < max(x["as_of"] for x in held.values() if x["issuer"] == d["issuer"]))
+        say("funds whose file is older than their issuer's newest: %s" % stale[:20])
         check(ids == 0, "no identifier column and no identifier-shaped word in any row (%d found)" % ids)
         whole = [d for d in held.values() if 95 <= d["weights"] <= 105]
         check(len(whole) >= 0.6 * max(1, len(held)), "%d of %d funds' weights add to about 100" % (len(whole), len(held)))

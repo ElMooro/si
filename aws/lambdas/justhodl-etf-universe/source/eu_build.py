@@ -489,6 +489,15 @@ def top_rows(rows, n=TOP_HOLDINGS):
     return [[*shown(r), r.get("w"), r.get("q"), r.get("mv")] for r in heapq.nlargest(n, rows, key=lambda r: (r.get("w") or 0.0, r.get("mv") or 0.0))]
 
 
+def share_class_part(doc, assets):
+    """The part of a whole fund's portfolio that is the ETF's own, 0 < part <= 1, or 1.0: an issuer whose ETF is one share
+    class of a fund (Vanguard) publishes the whole fund's shares and dollars; a line's weight is the same in every class."""
+    worth = doc.get("worth") or 0.0
+    if doc.get("scope") and assets and worth > 0 and assets < worth:
+        return assets / worth
+    return 1.0
+
+
 def changes(rows, prev):
     """What moved between two publications of a fund's holdings: [ticker or name, shares now, shares before, change]
     for the lines whose quantity changed, largest move in shares x price first where a price is known."""
@@ -496,9 +505,12 @@ def changes(rows, prev):
         return None
     before = prev["q"]
     seen, out = set(), []
+    names = Counter(str(r.get("t") or r.get("n")) for r in rows)
     for r in rows:
         k = str(r.get("t") or r.get("n"))
         seen.add(k)
+        if names[k] > 1:                     # a bond fund's many lines under one name ("United States Treasury Note/Bond") cannot be told apart: not compared
+            continue
         q0 = (before.get(k) or [None])[0]
         q1 = r.get("q")
         if q1 is None or (q0 is not None and abs(q1 - q0) <= max(1e-9, 1e-6 * abs(q0))):

@@ -247,6 +247,22 @@ def test_one_issuers_early_file_does_not_move_the_day_the_universe_is_read_for()
     assert B.read({"2026-11-30": [5.0, 1e6, 10.0, "issuer"]}, "2026-11-27")["current"] is True, "a fund ahead of the day is current"
 
 
+def test_a_whole_funds_file_is_scaled_to_the_etf_and_same_named_bond_lines_are_not_compared():
+    """Vanguard's ETF is one share class of a fund and its file is the whole fund's portfolio: counted as it stands, the
+    ETFs would own several times what they do. And a bond fund holds many lines under one name: the change between two
+    publications cannot be read for those."""
+    doc = {"scope": "the whole fund, every share class", "worth": 400e9}
+    assert abs(B.share_class_part(doc, 150e9) - 0.375) < 1e-12
+    assert B.share_class_part(doc, 500e9) == 1.0 and B.share_class_part(doc, None) == 1.0, "never scaled up, never without the fund's own assets"
+    assert B.share_class_part({"worth": 400e9}, 150e9) == 1.0, "an ETF's own file is left as it is"
+    rows = [{"t": None, "n": "United States Treasury Note/Bond", "q": 100.0, "mv": 100.0}, {"t": None, "n": "United States Treasury Note/Bond", "q": 300.0, "mv": 300.0},
+            {"t": "AAPL", "n": "Apple Inc.", "q": 120.0, "mv": 1200.0, "px": 10.0}]
+    got = B.changes(rows, {"as_of": "2026-09-30", "q": {"United States Treasury Note/Bond": [250.0, 1.0], "AAPL": [100.0, 2.0]}})
+    assert got["n"] == 1 and got["lines"][0][-1] == "added" and got["lines"][0][-3] == 20.0, got
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "source", "lambda_function.py"), encoding="utf-8").read()
+    assert "B.share_class_part(d, f[\"aum\"])" in src and "scaled(x.get(\"q\"))" in src and "scaled(x.get(\"mv\"))" in src
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

@@ -160,6 +160,31 @@ def test_first_trust_vanguard_vaneck():
             pass
 
 
+def test_a_stock_listed_abroad_a_bond_named_by_its_coupon_a_money_fund():
+    """Found in the first dry run: a third of a world fund's lines were called Other (stocks listed abroad), a short
+    bond fund's notes were called Other (the file has no coupon column: the name carries it), and a money market fund
+    held as cash was called a stock."""
+    rows = E.finish([
+        {"n": "MEDIATEK INC", "t": "2454 TT", "w": 2.1, "mv": 5e6},
+        {"n": "SUZHOU CENTEC COMMUNICATIO-A", "t": "688702 C1", "w": 1.0, "mv": 2e6},
+        {"n": "CREDIT AGRICOLE SA/LONDON MTN 4 1/8 01/10/27", "w": 3.9, "mv": 6786505.0},
+        {"n": "AMERICAN HONDA FINANCE CORP MTN 4.9 03/12/27", "w": 3.3, "mv": 5751526.0},
+        {"n": "U.S. Treasury Bill, 0%, due 12/31/2026", "w": 34.1, "mv": 9.8e8},
+        {"n": "STATE ST INST US GOV", "t": "GVMXX", "w": 5.8, "mv": 6940495.0},
+        {"n": "SPY 12/31/2026 762.63 P", "w": 4.8, "mv": 1.6e8},
+        {"n": "ANTHROPIC, PBC", "w": 4.6, "mv": 1.6e7},
+        {"n": "MICROSOFT CORP", "t": "MSFT", "w": 4.1, "mv": 1.4e7},
+    ])
+    got = [(r["cls"], r.get("sub"), r.get("t"), r.get("loc")) for r in rows]
+    assert got == [("Equity", None, None, "TT"), ("Equity", None, None, "C1"), ("Fixed Income", "Other bonds", None, None), ("Fixed Income", "Other bonds", None, None),
+                   ("Fixed Income", "Treasury", None, None), ("Cash", None, "GVMXX", None), ("Options", None, None, None), ("Other", None, None, None), ("Equity", None, "MSFT", None)], got
+    # a stock whose name ends in a date-like figure stays a stock: it has a ticker
+    assert E.finish([{"n": "ACME 5 01/02/30", "t": "ACME", "w": 1.0, "mv": 1.0}])[0]["cls"] == "Equity"
+    # ARK leaves a renamed fund's old file up: the engine asks every name and keeps the newest
+    src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "source", "lambda_function.py"), encoding="utf-8").read()
+    assert 'got["as_of"] > best["as_of"]' in src and "ARK_NAMES.get(t" in src
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

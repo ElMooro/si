@@ -19,7 +19,7 @@ MOVE_PT = 0.1                  # a stake that moved less than a tenth of a point
 CLUSTER = 3                    # insiders buying the same stock within the window that make a cluster
 STAKE_COLS = ["filed", "form", "what", "t", "company", "filer", "filer_type", "pct", "pct_prev", "chg_pt", "shares", "chg_shares", "usd", "chg_usd", "event", "amendment", "group", "purpose", "accession", "fund"]
 FUND_ISSUER = re.compile(r"\bETFS?\b|\bFUNDS?\b|\bISHARES\b|\bSPDR\b|\bPORTFOLIOS?\b|\bINCOME TRUST\b|\bMUNICIPAL\b|\bBDC\b|CAPITAL CORP(ORATION)?\b.*\b(LENDING|CREDIT)\b|\b(LENDING|CREDIT) (FUND|CORP)", re.I)
-INSIDER_COLS = ["filed", "side", "t", "company", "insider", "role", "shares", "price", "usd", "txn_date", "sector", "accession"]
+INSIDER_COLS = ["filed", "side", "t", "company", "insider", "role", "shares", "price", "usd", "txn_date", "sector", "accession", "filers", "fund"]
 FILER_TYPES = {"IN": "individual", "CO": "company", "IA": "investment adviser", "PN": "partnership", "HC": "holding company", "BD": "broker-dealer", "OO": "other", "IV": "investment company",
                "BK": "bank", "IC": "insurer", "EP": "pension plan", "FI": "foreign institution"}
 
@@ -126,7 +126,9 @@ def insiders(transactions, meta, since=None):
         m = meta.get(t) or {}
         row = {"filed": filed, "side": side, "t": t, "company": str(x.get("company") or m.get("name") or "")[:70], "insider": name, "role": str(x.get("role") or "")[:60] or None,
                "shares": round(abs(shares)) if shares else None, "price": round(price, 4) if price else None, "usd": round(abs(usd)) if usd else None, "txn_date": day(x.get("txn_date")),
-               "sector": x.get("sector") or m.get("sector"), "accession": x.get("accession"), "_names": [name]}
+               "sector": x.get("sector") or m.get("sector"), "accession": x.get("accession"), "_names": [name],
+               # a large holder adding to a listed fund (an interval fund, an ETF's seed investor) is a trade in a fund, not a company's insider buying
+               "fund": bool(m.get("fund") or FUND_ISSUER.search(str(x.get("company") or m.get("name") or "")))}
         seen[key] = row
         out.append(row)
     for row in out:
@@ -193,9 +195,11 @@ def boards(stake_rows, insider_rows, tickers, since):
     """The lists a page opens: stake filings by what happened, insiders' largest trades, clusters, both together."""
     recent = [r for r in stake_rows if r["filed"] >= since and not r["fund"]]       # a stake in a fund (a manager's own funds of funds) is in the feed, not on the boards
     newest_first = lambda rows: sorted(rows, key=lambda r: (r["filed"], r["accession"]), reverse=True)[:BOARD]      # noqa: E731
-    ins = [r for r in insider_rows if r["filed"] >= since]
-    clusters = sorted((d["summary"] for d in tickers.values() if d["summary"]["buyers"] >= CLUSTER), key=lambda s: (-s["buyers"], -s["bought"]))[:BOARD]
-    both = sorted((d["summary"] for d in tickers.values() if d["summary"]["buyers"] >= 1 and (d["summary"]["new_stakes"] or d["summary"]["raised"])), key=lambda s: -s["bought"])[:BOARD]
+    ins = [r for r in insider_rows if r["filed"] >= since and not r.get("fund")]
+    funds = {r["t"] for r in insider_rows if r.get("fund")} | {r["t"] for r in stake_rows if r["fund"] and r["t"]}
+    companies = [d["summary"] for t, d in tickers.items() if t not in funds]
+    clusters = sorted((s for s in companies if s["buyers"] >= CLUSTER), key=lambda s: (-s["buyers"], -s["bought"]))[:BOARD]
+    both = sorted((s for s in companies if s["buyers"] >= 1 and (s["new_stakes"] or s["raised"])), key=lambda s: -s["bought"])[:BOARD]
     sectors = {}
     for r in ins:
         s = sectors.setdefault(r["sector"] or "Not stated", {"name": r["sector"] or "Not stated", "bought": 0, "sold": 0, "buys": 0, "sells": 0})

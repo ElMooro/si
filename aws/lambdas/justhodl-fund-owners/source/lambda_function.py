@@ -186,11 +186,17 @@ def build(paths, ref, pair, generated, log, known=None):
         dates = Counter((f["as_of"] or "")[:7] for f in funds.values())
         period = {"newest": pair[0]["name"], "before": pair[1]["name"], "report_months": dict(sorted(dates.items())), "newest_report": max((f["as_of"] or "" for f in funds.values()), default=None)}
 
+        renamed = {t for t, _q, _n in joined}                 # tickers whose two archives name them by different identifiers
+        large = []
         stocks, docs = [], {}
 
         def close(t, rows):
             m = meta.get(t) or {}
-            row, top, buyers, sellers = B.security(t, rows, funds, m.get("shares_out"))
+            row, top, buyers, sellers = B.security(t, rows, funds, m.get("shares_out"), changed=t in renamed)
+            common = row.pop("_common", None)
+            if common:
+                large.append((abs(row["net"]), "%s net $%.1fbn, split %s, %s; most continuing holders' shares now / before: %s (%d of %d)" % (
+                    t, row["net"] / 1e9, row["split"], "identifier changed" if t in renamed else "same identifier", common[0], common[1], common[2])))
             if not row["funds"] and not row["funds_b"]:
                 return
             row.update(n=m.get("name"), sec=m.get("sector"), ind=m.get("industry"), etf=bool(m.get("etf")))
@@ -213,6 +219,8 @@ def build(paths, ref, pair, generated, log, known=None):
                 r[3], r[4] = sh or 0.0, val or 0.0
         if cur is not None:
             close(cur, rows)
+        for _size, line in sorted(large, reverse=True)[:25]:
+            log.append("a large move: " + line)
     finally:
         db.close()
         if os.path.exists(db_path):
@@ -296,6 +304,7 @@ def run(event, context):
             for p in paths:
                 if os.path.exists(p):
                     os.remove(p)
+    docs[HEAD_KEY]["run_seconds"] = round(time.time() - t0, 1)
     writes = {k: pack(d) for k, d in docs.items()}
     hashes = dict(state.get("hashes") or {})
     changed = [k for k, (_b, mark) in writes.items() if hashes.get(k) != mark or k == HEAD_KEY]

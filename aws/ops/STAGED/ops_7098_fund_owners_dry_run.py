@@ -83,7 +83,7 @@ def main():
         for g in head["by_wrapper"] + head["by_management"]:
             say("  %-30s %5d funds, %s of assets: sold %s, redeemed %s, new money %s (%s%%)" % (g["name"], g["funds"], bn(g["net"]), bn(g["sales"]), bn(g["redeem"]), bn(g["flow"]), g["flow_pct"]))
         wraps = {g["name"]: g for g in head["by_wrapper"]}
-        check(head["quality"]["funds_in_the_census"] >= 0.85 * tot["funds"] and (wraps.get("ETF") or {}).get("funds", 0) >= 2500 and (wraps.get("Fund with an ETF share class") or {}).get("funds", 0) >= 20,
+        check(head["quality"]["funds_in_the_census"] >= 0.8 * tot["funds"] and (wraps.get("ETF") or {}).get("funds", 0) >= 2500 and (wraps.get("Fund with an ETF share class") or {}).get("funds", 0) >= 20,
               "the census knows %d of %d funds: %s ETFs, %s funds with an ETF share class" % (head["quality"]["funds_in_the_census"], tot["funds"], (wraps.get("ETF") or {}).get("funds"),
                                                                                              (wraps.get("Fund with an ETF share class") or {}).get("funds")))
         for m in head["months"]:

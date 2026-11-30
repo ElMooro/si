@@ -96,6 +96,20 @@ def test_the_boards():
     assert [(x["name"], x["net"]) for x in b["sectors"]] == [("Industrials", 321000), ("Technology", -199500)]
 
 
+def test_a_large_holder_adding_to_a_listed_fund_is_not_an_insider_buying_a_company():
+    """Found in the second dry run: the largest 'insider buy' of the month was a 10% owner adding to an ETF series trust."""
+    more = TRADES + [{"accession": "F-9", "ticker": "NFRX", "company": "2023 ETF Series Trust", "insider": "Harrison Real Assets", "role": "10% Owner", "side": "buy", "shares": 1000000, "price": 45.0,
+                      "value": 45e6, "filed_at": "2026-11-09", "txn_date": "2026-11-09"}]
+    s, i = B.stakes(STAKES, CIKS, META), B.insiders(more, META, since="2026-10-16")
+    in_feed = [r for r in i if r["t"] == "NFRX"]
+    assert len(in_feed) == 1 and in_feed[0]["fund"] is True and "fund" in B.INSIDER_COLS, "the trade stays in the whole feed, marked"
+    assert all(r["fund"] is False for r in i if r["t"] in ("ACME", "BOLT"))
+    b = B.boards(s, i, B.per_ticker([r for r in s if r["filed"] >= "2026-10-16"], i), "2026-10-16")
+    assert "NFRX" not in [r["t"] for r in b["insider_buys"]] and [r["insider"] for r in b["insider_buys"]][:1] == ["Ann Lee"]
+    assert "NFRX" not in [c["t"] for c in b["clusters"]] + [c["t"] for c in b["both"]]
+    assert sum(x["bought"] for x in b["sectors"]) < 45e6, "and its dollars are not in a sector's insider buying"
+
+
 def test_the_documents():
     import lambda_function as L
     docs, head = L.build(STAKES, ["2026-10", "2026-11"], {"generated_at": "2026-11-29T21:10:22+00:00", "transactions": TRADES}, (CIKS, META), "2026-11-30T00:00:00+00:00", "2026-11-30")

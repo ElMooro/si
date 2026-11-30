@@ -20,8 +20,10 @@ import gzip
 import http.cookiejar
 import json
 import os
+import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import boto3
@@ -56,6 +58,7 @@ NAMES = (("Vanguard ", "vanguard"), ("First Trust ", "firsttrust"), ("FT ", "fir
          ("Innovator ", "innovator"), ("VanEck ", "vaneck"))
 ISSUER = {"ssga": "State Street", "vanguard": "Vanguard", "firsttrust": "First Trust", "globalx": "Global X", "ark": "ARK", "kraneshares": "KraneShares", "proshares": "ProShares", "yieldmax": "YieldMax",
           "innovator": "Innovator", "vaneck": "VanEck"}
+WHOLE_FUND = "the whole fund, every share class"      # a reader scales such a file's shares and dollars to the ETF's own assets
 VANGUARD_DAYS = 6             # Vanguard publishes month-ends: a fund is asked again after this many days
 VANGUARD_PAGES = 60           # pages of 500 lines a fund is read to (its largest bond fund has under 12,000 lines)
 
@@ -121,6 +124,9 @@ def text_of(raw):
     return raw.decode("utf-8", "replace")
 
 
+ARK_NAMES = {}                # {ticker: the fund's name today}, filled by universe(): ARK names its files after its funds
+
+
 def universe():
     """{source: [tickers]} of US-listed funds by the family their name begins with, from FMP's profile file in the bank."""
     import fmp_bank
@@ -129,6 +135,8 @@ def universe():
         if p.get("isEtf") not in (True, "true", "True") or str(p.get("exchange") or "").upper() not in US or p.get("isActivelyTrading") in (False, "false", "False"):
             continue
         t, name = str(p.get("symbol") or "").upper(), str(p.get("companyName") or "").replace("®", "")
+        if t in E.ARK_FILES:
+            ARK_NAMES[t] = name
         for prefix, src in NAMES:
             if t and name.startswith(prefix):
                 out.setdefault(src, []).append(t)
@@ -169,13 +177,15 @@ class Bank:
         prev = None
         if old.get("as_of") and old["as_of"] < as_of and not self.dry:
             before = get_json(HOLDINGS % ticker) or {}
-            prev = {"as_of": before.get("as_of"), "shares": before.get("shares"), "q": {str(r.get("t") or r.get("n")): [r.get("q"), r.get("w")] for r in before.get("rows") or []}}
+            names = Counter(str(r.get("t") or r.get("n")) for r in before.get("rows") or [])      # a bond fund holds many lines under one name: those are not compared
+            prev = {"as_of": before.get("as_of"), "shares": before.get("shares"),
+                    "q": {str(r.get("t") or r.get("n")): [r.get("q"), r.get("w")] for r in before.get("rows") or [] if names[str(r.get("t") or r.get("n"))] == 1}}
         worth, weights = E.worth(rows)
         by_cls = Counter()
         for r in rows:
             by_cls[r["cls"] + ((" / " + r["sub"]) if r.get("sub") else "")] += r.get("mv") or 0.0
         doc = {"schema": E.SCHEMA, "fund": ticker, "issuer": ISSUER[src], "source": source, "as_of": as_of, "shares": reading.get("shares"), "net_assets": reading.get("net_assets"), "kept_at": now_iso(),
-               "fields_set": E.FIELDS_SET, "place": "price", "n": len(rows), "worth": round(worth, 2), "weights": round(weights, 3), "rows": rows, "prev": prev}
+               "fields_set": E.FIELDS_SET, "place": "price", "scope": reading.get("scope"), "n": len(rows), "worth": round(worth, 2), "weights": round(weights, 3), "rows": rows, "prev": prev}
         if not self.dry:
             put_json(HOLDINGS % ticker, doc)
         elif self.sink is not None:
@@ -288,13 +298,24 @@ def run(event, context):
     # ------------------------------------------------------------------------------------------------------------ ARK
     if want("ark"):
         def one_ark(t):
+            """ARK names a fund's file after the fund, and leaves the old file up when it renames one: every name it may
+            go by is asked (the fund's name today first), and the newest file is the one kept."""
             n = size = 0
-            for name in E.ARK_FILES[t]:
-                st, raw = http_get(ARK % name, timeout=30)
+            st, best = 0, None
+            today = re.sub(r"[^A-Z0-9&.]+", "_", ARK_NAMES.get(t, "").upper()).strip("_")
+            names = ([today + "_" + t + "_HOLDINGS.csv"] if today else []) + list(E.ARK_FILES[t])
+            for name in dict.fromkeys(names):
+                st, raw = http_get(ARK % urllib.parse.quote(name, safe="&._"), timeout=30)
                 n, size = n + 1, size + len(raw)
-                if st == 200:
-                    return E.ark_csv(text_of(raw), t), None, n, size
-            return None, "status %d" % st, n, size
+                if st != 200:
+                    continue
+                try:
+                    got = E.ark_csv(text_of(raw), t)
+                except E.NotHandled:
+                    continue
+                if got.get("as_of") and (best is None or got["as_of"] > best["as_of"]):
+                    best = got
+            return (best, None, n, size) if best else (None, "status %d" % st, n, size)
         bank.run("ark", sorted(E.ARK_FILES), one_ark, 2, "ARK daily holdings file")
 
     # ------------------------------------------------------------------------------- Tidal's families: YieldMax, Innovator
@@ -356,7 +377,8 @@ def run(event, context):
                     start += 500
                     if not part:
                         break
-            return ({"as_of": as_of, "rows": rows}, None, n, size) if rows else (None, "no holdings", n, size)
+            # Vanguard's ETF is one share class of a fund: its service gives the whole fund's portfolio, every share class together
+            return ({"as_of": as_of, "rows": rows, "scope": WHOLE_FUND}, None, n, size) if rows else (None, "no holdings", n, size)
         bank.run("vanguard", uni.get("vanguard") or [], one_vg, 3, "Vanguard holdings service (month-end)", wait_days=VANGUARD_DAYS)
 
     have = bank.have

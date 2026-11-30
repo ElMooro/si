@@ -308,6 +308,7 @@ def build(event, log, generated):
     from_holdings = 0
     namesakes, odd = Counter(), []
     fmp_off, fmp_mv, fmp_eg = Counter(), Counter(), []
+    whole_fund = {}                                       # {fund: the ETF's part of a whole fund's published portfolio}
     cls_tot = {}                                          # what funds hold by what a line is: [dollars, funds, flow x share for 1 / 5 / 20 days]
 
     def h_src_of(d):
@@ -317,7 +318,11 @@ def build(event, log, generated):
         d = own.get(t)
         muni = bool(re.search(r"muni", " ".join(str(f.get(k) or "") for k in ("cat", "focus", "name")), re.I))
         if d:
-            rows = [{"t": B.ticker_of(x.get("t")), "n": B.no_ids(x.get("n"))[:70], "w": x.get("w"), "q": x.get("q"), "mv": x.get("mv"), "px": x.get("px")} for x in d["rows"]]
+            part = B.share_class_part(d, f["aum"])                       # Vanguard's file is the whole fund: the ETF's own part of each line
+            scaled = (lambda v: v * part if v is not None else None) if part < 1.0 else (lambda v: v)
+            rows = [{"t": B.ticker_of(x.get("t")), "n": B.no_ids(x.get("n"))[:70], "w": x.get("w"), "q": scaled(x.get("q")), "mv": scaled(x.get("mv")), "px": x.get("px")} for x in d["rows"]]
+            if part < 1.0:
+                whole_fund[t] = round(part, 4)
             is_us = B.us_by_price if d.get("place") == "price" else B.us_line      # a file that gives no exchange is told by currency and price
             for r, x in zip(rows, d["rows"]):                           # is the line the US-listed security its ticker names, or a namesake abroad, a bond, a currency
                 a = r["t"]
@@ -326,7 +331,10 @@ def build(event, log, generated):
                 if a and a in meta and not r["us"]:
                     namesakes[h_src_of(d)] += 1
                     odd.append((r.get("mv") or 0.0, t, a, str(r.get("n"))[:40], x.get("cls"), x.get("exch") or x.get("loc")))
-            h_asof, h_src, chg = d.get("as_of"), d.get("source"), B.changes(rows, d.get("prev"))
+            prev = d.get("prev")
+            if prev and prev.get("q") and part < 1.0:
+                prev = dict(prev, q={k: [v[0] * part if v and v[0] is not None else None] + list(v[1:]) for k, v in prev["q"].items()})
+            h_asof, h_src, chg = d.get("as_of"), d.get("source"), B.changes(rows, prev)
         elif t in hold:
             rows = [{"t": a, "n": n, "w": w, "q": q, "mv": mv} for a, n, w, q, mv in hold[t][0]]
             for r in rows:                                              # FMP's file says nothing of a line but its worth: a bond's par beside the issuer's ticker is told by that
@@ -397,6 +405,8 @@ def build(event, log, generated):
             "columns": ["fund", "name", "issuer", "shares", "weight_pct", "value_usd", "fund_flow_5d_usd", "fund_aum_usd"],
             "funds": [[fd, flow_of[fd]["name"], flow_of[fd]["issuer"], r0(sh), w, r0(mv), flow_of[fd]["w5"], flow_of[fd]["aum"]] for mv, fd, sh, w in top]})
     log.append("holdings: %s; %d securities held by at least one fund" % (dict(n_hold), len(stock_rows)))
+    log.append("files that are a whole fund's portfolio, scaled to the ETF's own share class: %d funds; the largest %s" % (
+        len(whole_fund), [(t_, whole_fund[t_]) for t_ in sorted(whole_fund, key=lambda t_: -(flow_of[t_]["aum"] or 0))[:8]]))
     log.append("lines that carry a US ticker and are not that security: %s; the largest %s" % (dict(namesakes), [(f_, a_, n_, c_, e_) for _mv, f_, a_, n_, c_, e_ in heapq.nlargest(40, odd)]))
     log.append("lines of FMP's file worth a unit far from the stock's price (only those under a fifth are set aside): %s; dollars %s; the largest of each %s" % (
         dict(fmp_off), {k: round(v / 1e9, 2) for k, v in fmp_mv.items()},
