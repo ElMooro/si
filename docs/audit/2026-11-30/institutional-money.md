@@ -46,9 +46,18 @@ Each engine runs once a day on its own schedule, starts nothing, and retries not
   5,564 from ETF Global, 1,460 estimated from FMP's shares; 8,287 securities held by a fund; window sums equal ETF
   Global's own rows summed (16,123 of 16,123); classes add up to the whole; 90 round trips netted, 12 splits taken
   out; no identifier in 15,683 published documents.
-- **The harvest's dry run:** EDGAR's form index lists 9,804 holdings reports from 8,892 filers filed since
-  2026-09-01; 72 read as filed in 29 s, the largest first (BlackRock 50,911 rows, Berkshire's September quarter 89
-  rows and $304.2bn); the institutions engine's own reader takes them as a window.
+- **The harvest:** EDGAR's form index lists 9,804 holdings reports from 8,892 filers filed since 2026-09-01. The
+  backfill (ops 7084, on the runner, 05:39-06:01 UTC) read all of them as filed: 4,230,229 rows, a 104 MB file, the
+  September quarter from 8,875 managers, at eight requests a second, never refused.
+- **The September quarter, read before the engine's own run** (ops 7075 dry run, 06:06 UTC): 2026-09-30 against
+  2026-06-30; 8,875 managers (8,502 in both), 99.86% of dollars named; held $74.21tn; bought $5.37tn, sold $4.95tn.
+  Shares agree with FMP's reading within 0.4% on ten names (largest 0.6%); Berkshire $304.2bn in 30 positions, FMP's
+  figure exactly. The engine publishes it at its own 23:22 UTC run.
+- **The desk on the live site** (ops 7081, 06:08 UTC, a real browser, 32 checks, 0 failed): totals equal the
+  documents; a board opened to all 100 names, sorted both ways, searched, saved as a file; every security (15,579)
+  and every fund (7,392) fetched by a click; a stock's, a manager's and a fund's sheet; nothing off screen at 390 px;
+  on the chart a real click on "I$ Institutional money" opened the desk, the chart's own symbol was offered, and
+  "open on the chart" changed the chart.
 
 ## Runs started by hand (each engine's first light, 2026-11-30)
 
@@ -57,9 +66,10 @@ Each engine runs once a day on its own schedule, starts nothing, and retries not
 | `justhodl-institutions` | 04:22:53 | 319 s |
 | `justhodl-etf-bank` | 04:54:22 | 392 s |
 | `justhodl-etf-universe` | 05:21:33 | 177 s |
+| `justhodl-13f-harvest` | 06:06:49 | 2 s (nothing new after the backfill) |
 
 The older 13F quarters and the harvest's backfill were read on the GitHub runner with the engines' own code; those
-are not function runs.
+are not function runs. Each engine's next run is its own, on its schedule.
 
 ## Ops
 
@@ -68,6 +78,9 @@ are not function runs.
 7083 harvest dry run · 7084 harvest backfill (on the runner) · 7085 harvest first light.
 
 ## Open
+
+- A name that changed its identifier (Exxon Mobil) shows a short quarter history: the older quarters were read
+  before the two identifiers were joined.
 
 - More issuers' holdings (State Street's workbooks, First Trust, Global X, ARK); SEC N-PORT per-stock fund ownership;
   FINRA's ATS (dark pool) file; an actions feed (13D / 13G, Form 4).
