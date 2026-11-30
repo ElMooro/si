@@ -39,7 +39,9 @@ ENGINES = [
     {"fn": "justhodl-etf-bank", "sched": "justhodl-etf-bank-daily", "cron": "cron(40 11 * * ? *)", "at": (11, 40), "hand": datetime(2026, 11, 30, 5, 1, 0, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 11, 40, tzinfo=UTC), "modules": ("lambda_function.py", "eb_parse.py"), "max_s": 860, "max_mb": 1400},
     {"fn": "justhodl-etf-universe", "sched": "justhodl-etf-universe-daily", "cron": "cron(12 12 * * ? *)", "at": (12, 12), "hand": datetime(2026, 11, 30, 5, 25, 0, tzinfo=UTC),
-     "first": datetime(2026, 11, 30, 12, 12, tzinfo=UTC), "modules": ("lambda_function.py", "eu_build.py"), "max_s": 600, "max_mb": 2700},
+     "first": datetime(2026, 11, 30, 12, 12, tzinfo=UTC), "modules": ("lambda_function.py", "eu_build.py"), "max_s": 600, "max_mb": 2700,
+     # ops 7089: one corrected run (mutual fund share classes left out), disclosed to Khalid
+     "also_by_hand": [datetime(2026, 11, 30, 13, 26, 8, tzinfo=UTC)]},
     {"fn": "justhodl-institutions", "sched": "justhodl-institutions-daily", "cron": "cron(22 23 * * ? *)", "at": (23, 22), "hand": datetime(2026, 11, 30, 4, 28, 30, tzinfo=UTC),
      "first": datetime(2026, 11, 30, 23, 22, tzinfo=UTC), "modules": ("lambda_function.py", "inst_build.py"), "max_s": 700, "max_mb": 5200},
 ]
@@ -111,7 +113,10 @@ def main():
                     errors += [(datetime.fromtimestamp(ev["timestamp"] / 1000, UTC).strftime("%m-%d %H:%M"), ev["message"][:200]) for ev in page.get("events") or []]
             runs.sort()
             say("every run since first light (ended, seconds, memory): %s" % [(t.strftime("%m-%d %H:%M:%S"), d, "%s of %s MB" % (mem, size)) for t, d, mem, size in runs])
-            own = [x for x in runs if x[0] > e["hand"] + timedelta(minutes=5)]
+            by_hand = [x for x in runs if any(timedelta(0) <= x[0] - h0 <= timedelta(minutes=16) for h0 in e.get("also_by_hand", []))]
+            if by_hand:
+                say("started by hand after first light, disclosed (not its own): %s" % [(t.strftime("%m-%d %H:%M:%S"), d) for t, d, _, _ in by_hand])
+            own = [x for x in runs if x[0] > e["hand"] + timedelta(minutes=5) and x not in by_hand]
             own_all[fn] = own
             h, mi = e["at"]
             on_time = [x for x in own if 0 <= ((x[0].hour * 60 + x[0].minute) - (h * 60 + mi)) % 1440 <= 16]
@@ -218,6 +223,11 @@ def main():
                 check(abs(s - tot[k]) <= max(100.0, 1e-9 * abs(tot[k])) + len(U["by"]["asset_class"]), "%s by asset class sums to the whole: %.0f against %.0f" % (k, s, tot[k]))
             for name in ("in5", "out5", "in5_pct", "out5_pct"):
                 say("%-9s %s" % (name, [(x["t"], round((x.get("w5") or 0) / 1e6), x.get("p5"), x.get("src"), x.get("note")) for x in (U["boards"].get(name) or [])[:6]]))
+            ft = get("data/etf-universe/funds.json")
+            frows = [dict(zip(ft["columns"], row)) for row in ft["rows"]]
+            say("the largest funds: %s" % [(f["t"], str(f.get("name"))[:34], f.get("issuer"), round((f.get("aum") or 0) / 1e9), f.get("src"), f.get("as_of")) for f in frows[:40]], 3800)
+            classes = [f["t"] for f in frows if len(str(f["t"])) == 5 and str(f["t"]).isalpha() and str(f["t"]).endswith("X") and f.get("src") != "etfg"]
+            check(not classes and srcs.get("mutual_fund_share_classes_left_out") is not None, "no mutual fund's share class is among the funds (%d found); left out %s" % (len(classes), srcs.get("mutual_fund_share_classes_left_out")))
             for t in ("SPY", "IVV", "QQQ", "TQQQ", "SOXL"):
                 f = get("data/etf-universe/f/%s.json" % t)
                 say("%s: source %s, as of %s, %d days, 1d %s 5d %s 20d %s 60d %s ($m), holdings %s from %s" % (t, f.get("src"), f.get("as_of"), len(f["series"]), *[None if f.get(k) is None else round(f[k] / 1e6) for k in ("w1", "w5", "w20", "w60")],
