@@ -43,8 +43,8 @@ def main():
     s3 = boto3.client("s3", "us-east-1")
     fails = []
     with report(NAME) as r:
-        def say(text):
-            r.log(clean(text)[:1900])
+        def say(text, limit=1900):
+            r.log(clean(text)[:limit])
 
         def check(ok, text):
             (r.ok if ok else r.fail)(clean(text)[:900])
@@ -205,7 +205,8 @@ def main():
         for c, k in list(hits.items())[:4]:
             raw = kept[k][0]
             m = re.search(rb'(?<=["\s(/])' + c.encode() + rb'(?=["\s),.;/])', raw)
-            say("   found in %s: ...%s[the identifier]%s..." % (k, raw[max(0, m.start() - 110):m.start()].decode("utf-8", "replace"), raw[m.end():m.end() + 50].decode("utf-8", "replace")))
+            shape = re.compile(r"\b(?:[0-9A-Z]{9}|[A-Z]{2}[0-9A-Z]{10})\b")      # the lines around it are printed without any identifier-shaped word
+            say("   found in %s: ...%s[the identifier]%s..." % (k, shape.sub("[id]", raw[max(0, m.start() - 110):m.start()].decode("utf-8", "replace")), shape.sub("[id]", raw[m.end():m.end() + 50].decode("utf-8", "replace"))))
         check(len(cusips) > 30000 and not hits, "%d documents (%.0f MB) searched for %d CUSIPs and ISINs of FMP's file: %d found" % (len(kept), size / 1e6, len(cusips), len(hits)))
 
         r.heading("6. Size")
