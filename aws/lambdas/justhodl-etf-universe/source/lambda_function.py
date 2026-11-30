@@ -35,6 +35,8 @@ import eu_build as B
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT = "data/etf-universe"
 HEAD_KEY = OUT + ".json"
+FUNDS_KEY = OUT + "/funds.json"
+STOCKS_KEY = OUT + "/stocks.json"
 WARM = "data/warm/etf-universe/"
 STATE_KEY = WARM + "_state/state.json.gz"
 PROFILES_KEY = WARM + "profiles.json.gz"
@@ -378,9 +380,9 @@ def run(event, context):
     fcols = ["t", "name", "issuer", "cls", "cat", "focus", "region", "lev", "active", "aum", "nav", "shares", "as_of", "src", "current", "w1", "w5", "w20", "w60", "p5", "p20", "run", "days",
              "n_hold", "inception", "fee", "note"]
     scols = ["t", "n", "sec", "ind", "etf", "funds", "sh", "val", "out", "lt1", "lt5", "lt20", "lt5_bp", "cap"]
-    writes[OUT + "/funds.json"] = pack({"schema": "etf-universe-funds.v1", "generated_at": generated, "as_of": res["market_day"],
+    writes[FUNDS_KEY] = pack({"schema": "etf-universe-funds.v1", "generated_at": generated, "as_of": res["market_day"],
                                         **columnar(sorted(res["funds"], key=lambda f: -(f["aum"] or 0)), fcols)})
-    writes[OUT + "/stocks.json"] = pack({"schema": "etf-universe-stocks.v1", "generated_at": generated, "as_of": res["market_day"],
+    writes[STOCKS_KEY] = pack({"schema": "etf-universe-stocks.v1", "generated_at": generated, "as_of": res["market_day"],
                                          **columnar(sorted(res["stocks"], key=lambda s: -(s["val"] or 0)), scols)})
     head = headline(res, generated)
     head["run_seconds"] = round(time.time() - t0, 1)
@@ -397,8 +399,13 @@ def run(event, context):
             summary["kept"] = writes
         summary["seconds"] = round(time.time() - t0, 1)
         return summary
+    named = (FUNDS_KEY, STOCKS_KEY, HEAD_KEY)
     with ThreadPoolExecutor(32) as ex:
-        list(ex.map(lambda k: put(k, writes[k][0], "max-age=1800" if "/f/" in k or "/s/" in k else "max-age=300"), [k for k in changed if k != HEAD_KEY]))
+        list(ex.map(lambda k: put(k, writes[k][0], "max-age=1800" if "/f/" in k or "/s/" in k else "max-age=300"), [k for k in changed if k not in named]))
+    if FUNDS_KEY in changed:
+        put(FUNDS_KEY, writes[FUNDS_KEY][0])                            # the whole tables by name: what writes them can be traced from the code
+    if STOCKS_KEY in changed:
+        put(STOCKS_KEY, writes[STOCKS_KEY][0])
     put(HEAD_KEY, writes[HEAD_KEY][0])                                  # the headline last: it names the others
     for k in changed:
         hashes[k] = writes[k][1]

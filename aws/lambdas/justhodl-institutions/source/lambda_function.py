@@ -39,6 +39,8 @@ HARVEST_PREFIX = "sec-datasets/harvest13f/"
 MASTER_KEY = "data/13f-security-master.json"      # the 13F book's OpenFIGI answers (CUSIP -> ticker)
 OUT = "data/institutions"
 HEAD_KEY = OUT + ".json"
+STOCKS_KEY = OUT + "/stocks.json"
+MANAGERS_KEY = OUT + "/managers.json"
 WARM = "data/warm/institutions/"
 STATE_KEY = WARM + "_state/state.json.gz"
 WORK = os.environ.get("WORK_DIR", "/tmp/institutions")
@@ -534,7 +536,7 @@ def headline(res, history, generated):
                         "sold_most": sorted((m for m in managers if m["comparable"]), key=lambda m: (m["net"] or 0))[:40]},
            "unnamed": sorted(res["unnamed"], key=lambda s: -(s["val"] or 0))[:40], "splits": res["splits"][:80], "set_aside": sorted(res["aside"], key=lambda a: -(a["shares_filed"] or 0))[:40],
            "same_security_new_cusip": [{"was": a, "now": b} for a, b in res["merged"][:80]],
-           "quarters": history, "files": {"stocks": OUT + "/stocks.json", "managers": OUT + "/managers.json", "ticker": OUT + "/t/<TICKER>.json", "manager": OUT + "/m/<CIK>.json"}}
+           "quarters": history, "files": {"stocks": STOCKS_KEY, "managers": MANAGERS_KEY, "ticker": OUT + "/t/<TICKER>.json", "manager": OUT + "/m/<CIK>.json"}}
     return doc
 
 
@@ -608,9 +610,9 @@ def run(event, context):
             writes[WARM + "periods/%s.json.gz" % period] = (encode("x.gz", d), hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:14])
         scols = ["t", "n", "sec", "ind", "etf", "h", "hb", "new", "closed", "add", "cut", "flat", "first", "sh", "shb", "net_sh", "net", "buy", "sell", "val", "px", "out", "puts", "calls", "split", "life"]
         mcols = ["cik", "name", "value", "n", "bought", "sold", "net", "new", "closed", "added", "cut", "filed", "comparable", "amended", "thousands", "top_buy", "top_sell", "top_pos"]
-        writes[OUT + "/stocks.json"] = pack({"schema": "institutions-stocks.v1", "generated_at": generated, "period": res["P"], "prior": res["P0"],
+        writes[STOCKS_KEY] = pack({"schema": "institutions-stocks.v1", "generated_at": generated, "period": res["P"], "prior": res["P0"],
                                              **columnar(sorted(res["stocks"], key=lambda x: -(x["val"] or 0)), scols)})
-        writes[OUT + "/managers.json"] = pack({"schema": "institutions-managers.v1", "generated_at": generated, "period": res["P"], "prior": res["P0"],
+        writes[MANAGERS_KEY] = pack({"schema": "institutions-managers.v1", "generated_at": generated, "period": res["P"], "prior": res["P0"],
                                                "paged": res["manager_pages"], **columnar(res["managers"], mcols)})
 
     hist_new = {}
@@ -660,8 +662,13 @@ def run(event, context):
             summary["kept"] = writes
         summary["seconds"] = round(time.time() - t0, 1)
         return summary
+    named = (STOCKS_KEY, MANAGERS_KEY, HEAD_KEY)
     with ThreadPoolExecutor(32) as ex:
-        list(ex.map(lambda k: put(k, writes[k][0], "max-age=3600" if "/t/" in k or "/m/" in k else "max-age=300"), [k for k in changed if k != HEAD_KEY]))
+        list(ex.map(lambda k: put(k, writes[k][0], "max-age=3600" if "/t/" in k or "/m/" in k else "max-age=300"), [k for k in changed if k not in named]))
+    if STOCKS_KEY in changed:
+        put(STOCKS_KEY, writes[STOCKS_KEY][0])                          # the whole tables by name: what writes them can be traced from the code
+    if MANAGERS_KEY in changed:
+        put(MANAGERS_KEY, writes[MANAGERS_KEY][0])
     if HEAD_KEY in writes:
         put(HEAD_KEY, writes[HEAD_KEY][0])                              # the headline last: it names the others
     for k in changed:
