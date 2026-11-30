@@ -186,7 +186,7 @@ def fmp_holdings(funds, log):
         for rec in rd:
             if len(rec) <= iu or rec[0] not in funds:
                 continue
-            out.setdefault(rec[0], []).append((rec[3].strip().upper() or None, rec[1][:70], B.num(rec[4]), B.num(rec[2]), B.num(rec[iv])))
+            out.setdefault(rec[0], []).append((B.ticker_of(rec[3]), B.no_ids(rec[1])[:70], B.num(rec[4]), B.num(rec[2]), B.num(rec[iv])))
             if rec[iu] > asof.get(rec[0], ""):
                 asof[rec[0]] = rec[iu][:10]
             n += 1
@@ -224,6 +224,9 @@ def build(event, log, generated):
                 iss.update(B.series_issuer(f["rows"]))
         e_s, e_n = B.repair(B.series_etfg(eg.get(t) or []))
         i_s, i_n = B.repair(iss)
+        if not B.tag(prof.get(t), (meta.get(t) or {}).get("name"), None)["lev"]:        # a leveraged fund's shares do swing; a heartbeat trade is an unleveraged fund's
+            e_s, e_n = B.round_trips(e_s, e_n)
+            i_s, i_n = B.round_trips(i_s, i_n)
         if e_s or i_s:
             both[t] = (e_s, i_s)
             noted[t] = (e_n, i_n)
@@ -261,7 +264,7 @@ def build(event, log, generated):
         aum = rd.get("aum")
         row = {"t": t, **tg, "aum": r0(aum), "nav": rd.get("nav"), "shares": r0(rd.get("shares")), "as_of": rd.get("as_of"), "src": rd.get("source"), "current": bool(rd.get("current")),
                "w1": r0(rd.get("w1")), "w5": r0(rd.get("w5")), "w20": r0(rd.get("w20")), "w60": r0(rd.get("w60")), "run": rd.get("run") or 0, "days": rd.get("days"),
-               "p5": round(100.0 * rd["w5"] / aum, 3) if aum and rd.get("w5") is not None else None, "p20": round(100.0 * rd["w20"] / aum, 3) if aum and rd.get("w20") is not None else None}
+               "p5": B.share_of(rd.get("w5"), aum), "p20": B.share_of(rd.get("w20"), aum)}
         funds.append(row)
         by_source[row["src"]] += 1
     log.append("funds read: %d (%s); newest day %s" % (len(funds), dict(by_source), market_day))
@@ -278,7 +281,7 @@ def build(event, log, generated):
         t = f["t"]
         d = own.get(t)
         if d:
-            rows = [{"t": (str(x.get("t")).upper() if x.get("t") else None), "n": x.get("n"), "w": x.get("w"), "q": x.get("q"), "mv": x.get("mv"), "px": x.get("px")} for x in d["rows"]]
+            rows = [{"t": B.ticker_of(x.get("t")), "n": B.no_ids(x.get("n"))[:70], "w": x.get("w"), "q": x.get("q"), "mv": x.get("mv"), "px": x.get("px")} for x in d["rows"]]
             h_asof, h_src, chg = d.get("as_of"), d.get("source"), B.changes(rows, d.get("prev"))
         elif t in hold:
             rows = [{"t": a, "n": n, "w": w, "q": q, "mv": mv} for a, n, w, q, mv in hold[t][0]]
@@ -307,7 +310,7 @@ def build(event, log, generated):
     for a, h in stocks.items():
         m = meta[a]
         so = m.get("shares_out")
-        pct = round(100.0 * h.shares / so, 2) if so and 0 < h.shares <= 1.5 * so else None
+        pct = round(100.0 * h.shares / so, 2) if so and 0 < h.shares <= so else None                # more than every share: a stale file somewhere, not a reading
         row = {"t": a, "n": m["name"], "sec": m.get("sector"), "ind": m.get("industry"), "etf": m["etf"], "funds": h.n, "sh": r0(h.shares), "val": r0(h.mv), "out": pct,
                "lt1": r0(h.lt[0]), "lt5": r0(h.lt[1]), "lt20": r0(h.lt[2]), "cap": r0(m.get("cap")),
                "lt5_bp": round(1e4 * h.lt[1] / m["cap"], 2) if m.get("cap") else None}
@@ -320,6 +323,7 @@ def build(event, log, generated):
     log.append("holdings: %s; %d securities held by at least one fund" % (dict(n_hold), len(stock_rows)))
     return {"funds": funds, "stocks": stock_rows, "blobs": blobs, "market_day": market_day, "by_source": dict(by_source), "holdings_by_source": dict(n_hold),
             "both_sources": n_both, "splits": sum(1 for v in notes.values() for n in v if "split" in n[1]), "set_aside": sum(1 for v in notes.values() for n in v if "set aside" in n[1]),
+            "round_trips": sum(1 for v in notes.values() for n in v if "heartbeat" in n[1]),
             "inputs": {"etf_global_files": eg_files, "profiles_built_at": prof_built, "profiles": len(prof), "ledgers_updated_at": ledger_at, "fmp_profile_date": fmp_day},
             "profiles": (prof, prof_built) if prof_new else None}
 
@@ -336,10 +340,12 @@ def headline(res, generated):
     return {"engine": "justhodl-etf-universe", "version": B.VERSION, "schema": B.SCHEMA, "generated_at": generated, "as_of": res["market_day"],
             "note": "A fund's flow is the shares it created or redeemed times its NAV, from the issuer's own figures where the issuer publishes them every day, else from "
                     "ETF Global's daily file, else estimated from FMP's shares (which lag by days and give no one-day figure). Flows of funds that hold other funds are not netted. "
+                    "Share splits are taken out; shares created and redeemed again within days (a heartbeat trade) count only for what stayed. "
+                    "A flow's share of assets is held against the fund's assets before or after it, whichever is larger. "
                     "Look-through is each unleveraged fund's flow times its weight in the stock: what the fund must buy or sell to stay in proportion.",
             "totals": {"funds": len(funds), "current": len(cur), **tot, "in5": sum(1 for f in cur if (f["w5"] or 0) > 0), "out5": sum(1 for f in cur if (f["w5"] or 0) < 0)},
             "sources": {"funds": res["by_source"], "aum_usd": {k: r0(v) for k, v in aum_by.items()}, "holdings": res["holdings_by_source"],
-                        "funds_in_both_issuer_and_etf_global": res["both_sources"], "splits_taken_out": res["splits"], "days_set_aside": res["set_aside"],
+                        "funds_in_both_issuer_and_etf_global": res["both_sources"], "splits_taken_out": res["splits"], "days_set_aside": res["set_aside"], "round_trips_netted": res["round_trips"],
                         "inputs": res["inputs"]},
             "by": {"asset_class": B.grouped(funds, "cls"), "category": B.grouped([{**f, "cc": "%s / %s" % (f["cls"], f["cat"]) if f["cls"] and f["cat"] else None} for f in funds], "cc"),
                    "focus": B.grouped(funds, "focus")[:60], "issuer": B.grouped(funds, "issuer")[:60], "region": B.grouped(funds, "region"), "leverage": B.grouped(funds, "lev"),

@@ -15,6 +15,7 @@ exposure it carries.
 from datetime import date
 import heapq
 import math
+import re
 
 SCHEMA = "etf-universe.v1"
 VERSION = "1.0.0"
@@ -50,6 +51,37 @@ def num(x):
     except (TypeError, ValueError):
         return None
     return v if math.isfinite(v) else None
+
+
+TICKER = re.compile(r"^[A-Z0-9]{1,6}(?:[.\-/][A-Z0-9]{1,4}){0,2}$")
+
+
+def id_shaped(word):
+    """A word shaped like a securities identifier: nine characters ending in a digit, or twelve starting with two
+    letters, with three digits or more."""
+    bare = re.sub(r"[^0-9A-Za-z]", "", str(word or "")).upper()
+    digits = sum(ch.isdigit() for ch in bare)
+    return (len(bare) == 9 and bare[-1].isdigit() and digits >= 3) or (len(bare) == 12 and bare[:2].isalpha() and bare[-1].isdigit() and digits >= 3)
+
+
+def no_ids(text):
+    """A name without identifier-shaped words (a holdings file names a swap or a bond by its identifier)."""
+    return " ".join(w for w in str(text or "").split() if not id_shaped(w))
+
+
+def ticker_of(asset):
+    """A holdings line's ticker, or None: a file's 'asset' is a ticker for a share and an identifier or a description
+    for a swap, a bond or cash - those lines keep their name and carry no ticker."""
+    a = str(asset or "").strip().upper()
+    return a if TICKER.match(a) and not id_shaped(a) else None
+
+
+def share_of(flow, assets):
+    """A flow as a percent of the fund's assets before or after it, whichever is larger: money that left is held
+    against what the fund had, money that came against what it has. Between -100 and 100."""
+    if flow is None or not assets or assets <= 0:
+        return None
+    return round(100.0 * flow / max(assets, assets - flow), 3)
 
 
 def series_etfg(rows):
@@ -108,6 +140,49 @@ def repair(series):
         if sh and nav:
             prev = (sh, nav)
     return out, notes
+
+
+TRIP_UP, TRIP_BACK, TRIP_DAYS, TRIP_MIN_AUM = 0.25, 0.10, 10, 5e7
+
+
+def round_trips(series, notes):
+    """(series, notes): shares created and redeemed again within days are not money that came and left. A fund hands
+    low-cost stock out through such a trade (a 'heartbeat': a bank creates shares in kind and redeems them a few days
+    on), and nothing is bought or sold in the market for it. Where a fund of $50 million or more sees its shares rise
+    by a quarter or more and return to within a tenth of where they started inside ten reported days, the days of the
+    trip carry no flow and its last day carries what stayed: the shares beyond the start, at that day's NAV. Sums over
+    the whole trip are unchanged. Not applied to a leveraged fund by the caller: its shares do swing like this."""
+    days = [d for d in sorted(series) if series[d][1] and series[d][2]]
+    out = {d: list(v) for d, v in series.items()}
+    notes = list(notes)
+    i = 0
+    while i < len(days) - 2:
+        base, nav0 = out[days[i]][1], out[days[i]][2]
+        end, peak = None, base
+        if base * nav0 >= TRIP_MIN_AUM:
+            for j in range(i + 1, min(i + 1 + TRIP_DAYS, len(days))):
+                sh = out[days[j]][1]
+                peak = max(peak, sh)
+                if peak >= base * (1.0 + TRIP_UP) and sh < peak and sh <= base * (1.0 + TRIP_BACK):
+                    end = j
+                    break
+        if end is None:
+            i += 1
+            continue
+        inside = set(days[i + 1:end + 1])
+        for d in inside:
+            out[d][0] = 0.0
+        out[days[end]][0] = (out[days[end]][1] - base) * out[days[end]][2]
+        notes = [n for n in notes if not (n[0] in inside and "set aside" in n[1])]
+        notes.append([days[end], "%s shares created from %s and redeemed again by %s (a heartbeat trade): only what stayed is counted" % (
+            _short(peak - base), days[i + 1], days[end])])
+        i = end
+    notes.sort(key=lambda n: n[0])
+    return out, notes
+
+
+def _short(v):
+    return ("%.1f billion" % (v / 1e9)) if v >= 1e9 else (("%.1f million" % (v / 1e6)) if v >= 1e6 else "%d" % round(v))
 
 
 def choose(etfg, issuer, market_day):
@@ -206,8 +281,7 @@ def grouped(funds, key):
         names = sorted(g.pop("names"))
         g["top_out"] = [t for v, t in names[:4] if v < 0]
         g["top_in"] = [t for v, t in reversed(names[-4:]) if v > 0]
-        g["pct5"] = round(100.0 * g["w5"] / g["aum"], 3) if g["aum"] else None
-        g["pct20"] = round(100.0 * g["w20"] / g["aum"], 3) if g["aum"] else None
+        g["pct5"], g["pct20"] = share_of(g["w5"], g["aum"]), share_of(g["w20"], g["aum"])
         for k in ("aum", "w1", "w5", "w20", "w60"):
             g[k] = round(g[k])
         rows.append(g)

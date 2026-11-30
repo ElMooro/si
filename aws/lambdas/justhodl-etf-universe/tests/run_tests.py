@@ -63,6 +63,38 @@ def test_a_split_is_taken_out_and_an_impossible_day_set_aside():
     assert B.repair(small)[0]["2026-11-04"][0] == 5000000.0 and B.repair(small)[1] == []
 
 
+def test_shares_created_and_redeemed_within_days_count_only_for_what_stayed():
+    # ARKK in ETF Global's file, 2026-11 (shares outstanding, NAV): 79.35 million shares became 271 million in six days and 82.4 million three days on
+    days = [("2026-11-10", 150060148, 79300000, 77.104575), ("2026-11-11", 3855229, 79350000, 78.433216), ("2026-11-12", 1329443011, 96300000, 76.448803),
+            ("2026-11-13", 3730701586, 145100000, 74.929107), ("2026-11-16", 0, 160000000, 71.545119), ("2026-11-18", 3445448400, 208600000, 70.964999),
+            ("2026-11-19", 4428215938, 271000000, 68.844203), ("2026-11-20", -10336957080, 120850000, 64.273223), ("2026-11-23", -1163345336, 102750000, 69.38371),
+            ("2026-11-24", -1411958498, 82400000, 67.419053), ("2026-11-25", -60677148, 81500000, 67.286)]
+    s = {d: [float(f), float(sh), nav] for d, f, sh, nav in days}
+    out, notes = B.round_trips(*B.repair(s))
+    assert [out[d][0] for d, *_ in days[1:9]] == [0.0] * 8, "the days of the trip carry no flow"
+    assert abs(out["2026-11-24"][0] - (82400000 - 79300000) * 67.419053) < 1 and out["2026-11-25"][0] == -60677148.0, "its last day carries what stayed; the day after is its own"
+    assert out["2026-11-10"][0] == 150060148.0 and out["2026-11-19"][1] == 271000000.0, "the day before is untouched and the shares are as reported"
+    assert len(notes) == 1 and notes[0][0] == "2026-11-24" and "191.7 million shares created from 2026-11-11 and redeemed again by 2026-11-24 (a heartbeat trade)" in notes[0][1], notes
+    assert B.read({d: v + ["etfg"] for d, v in out.items()}, "2026-11-25")["w5"] == out["2026-11-24"][0] - 60677148.0
+    grow = {"2026-11-0%d" % i: [0.0, 1e7 * (1 + 0.3 * i), 50.0] for i in range(1, 8)}                    # shares that rise and stay are money that came
+    assert B.round_trips(grow, [])[0] == grow and B.round_trips(grow, [])[1] == []
+    tiny = {"2026-11-01": [0.0, 1e5, 20.0], "2026-11-02": [2e6, 2e5, 20.0], "2026-11-03": [-2e6, 1e5, 20.0]}  # a $2 million fund: left alone
+    assert B.round_trips(tiny, [])[0] == tiny
+
+
+def test_a_flows_share_of_assets_is_bounded():
+    assert B.share_of(-8.5e9, 5.5e9) == round(100 * -8.5 / 14.0, 3), "money that left is held against what the fund had"
+    assert B.share_of(687e6, 717e6) == round(100 * 687 / 717.0, 3), "money that came is held against what the fund has"
+    assert B.share_of(None, 1e9) is None and B.share_of(1.0, 0) is None and -100 <= B.share_of(-1e12, 1.0) <= 0
+
+
+def test_a_holdings_line_carries_a_ticker_or_none_and_no_identifier():
+    assert [B.ticker_of(a) for a in ("aapl", "BRK-B", "BF.B", "7203.T", "NOVO-B.CO", "0700.HK", "AGPXX")] == ["AAPL", "BRK-B", "BF.B", "7203.T", "NOVO-B.CO", "0700.HK", "AGPXX"]
+    assert [B.ticker_of(a) for a in ("172967424 TRS 032824", "172967424", "US0378331005", "CASH & OTHER", "", None, "-", "B0SWJX3")] == [None] * 8
+    assert B.no_ids("912810TM0 SWP") == "SWP" and B.no_ids("CITIGROUP INC SWAP") == "CITIGROUP INC SWAP" and B.no_ids("US0378331005 APPLE") == "APPLE"
+    assert B.no_ids("TREASURY BILL 2026") == "TREASURY BILL 2026" and B.no_ids(None) == ""
+
+
 def test_an_estimate_from_fmp_has_no_one_day_figure():
     rows = [["2026-11-27", 50.0, 1200.0, 0], ["2026-11-20", 49.0, 1100.0, 0], ["2026-10-20", 48.0, 1000.0, 0]]
     e = B.estimate(rows, "2026-11-27")

@@ -164,6 +164,16 @@ def main():
                         bad += 1
                 check(bad == 0, "%s: %d funds hold it (%.2f%% of its shares, $%.1fbn); its largest holders each list it: %s" % (t, d["n_funds"], d["pct_of_shares_out"] or 0, d["etf_value_usd"] / 1e9,
                       [(x[0], x[4]) for x in d["funds"][:6]]))
+        # the funds at the head of the boards, day by day: a board led by a reading that is not money moving is a wrong board
+        for bname in ("out5", "in5", "out5_pct", "in5_pct"):
+            for row in (head["boards"].get(bname) or [])[:5]:
+                k = "data/etf-universe/f/%s.json" % L.safe(row["t"])
+                if k in kept:
+                    fd = json.loads(kept[k][0])
+                    say("%s %s (aum $%.0fm, 5d %.0fm = %s%%, 20d %sm): shares in millions %s; notes %s" % (bname, row["t"], (fd.get("aum") or 0) / 1e6, (fd.get("w5") or 0) / 1e6, fd.get("p5"),
+                        round((fd.get("w20") or 0) / 1e6), [(x[0][5:], round((x[2] or 0) / 1e6, 2)) for x in fd["series"][-14:]], fd.get("notes")), 2400)
+        trips = [(json.loads(kept[k][0])["t"], n) for k in kept if "/f/" in k for n in json.loads(kept[k][0]).get("notes") or [] if "heartbeat" in n[1]]
+        say("round trips netted (%d): %s" % (len(trips), trips[:40]), 6000)
         sample = json.loads(kept["data/etf-universe/f/IVV.json"][0]) if "data/etf-universe/f/IVV.json" in kept else None
         if sample:
             say("IVV: series %d days, last %s; holdings %s as of %s from %s; first %s; changes %s" % (len(sample["series"]), sample["series"][-1:], sample["holdings"]["n"], sample["holdings"]["as_of"],
