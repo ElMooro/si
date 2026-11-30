@@ -158,7 +158,8 @@ def main():
         for t in ("IAU", "SLV", "IAUM"):
             f = ish.get(t) or {}
             say("%s: %d days on file, %d exact; newest %s" % (t, len(f.get("rows") or []), len(f.get("exact") or []), (f.get("rows") or [[None]])[0][:1]))
-        check(all(len((ish.get(t) or {}).get("exact") or []) > 1000 for t in ("IAU", "SLV") if t not in nxt), "the metal trusts' history of shares is read from a workbook without a holdings sheet")
+        # the ledger keeps a fund's newest 420 days
+        check(all(len((ish.get(t) or {}).get("exact") or []) >= 400 for t in ("IAU", "SLV") if t not in nxt), "the metal trusts' history of shares is read from a workbook without a holdings sheet")
         say("manifest: workbooks_seen %s, workbooks_not_read %s" % (out.get("workbooks_seen"), out.get("workbooks_not_read")))
         for t in ("IVV", "QQQ", "SOXL", "TLT"):
             d = hold.get(t)

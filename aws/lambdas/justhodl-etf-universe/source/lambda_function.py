@@ -215,10 +215,12 @@ def build(event, log, generated):
         ledgers[src], ledger_at[src] = doc.get("funds") or {}, doc.get("updated_at")
     issuer_of = B.issuer_of
 
-    known = set(eg) | {t for t, m in meta.items() if m["etf"]} | set(prof)
-    # an issuer's catalogue may list its mutual funds beside its ETFs: a share class nobody else calls an ETF is not one
-    classes = {t for src in ISSUERS for t in ledgers[src] if B.share_class(t)} - known
-    tickers = known | ({t for src in ISSUERS for t in ledgers[src]} - classes)
+    named = set(eg) | set(prof)                                         # ETF Global lists exchange-traded funds only
+    every = named | {t for src in ISSUERS for t in ledgers[src]} | {t for t, m in meta.items() if m["etf"]}
+    # an issuer's catalogue may list its mutual funds beside its ETFs, and FMP keeps the old ticker of a mutual fund that became an ETF:
+    # a share class that ETF Global does not list is not an exchange-traded fund
+    classes = {t for t in every if B.share_class(t)} - named
+    tickers = every - classes
     both, noted = {}, {}
     newest = []
     for t in tickers:
