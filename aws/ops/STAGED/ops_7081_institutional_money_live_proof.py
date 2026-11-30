@@ -29,6 +29,7 @@ REGION, LIVE = "us-east-1", "justhodl-dashboard-live"
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 MINUS = "−"
 STOCK, FUND = "NVDA", "IVV"
+FIRST_TABS = ["Institutions · 13F", "ETF flows", "ETF holdings · look-through"]        # three more stand after them since 2026-11-30 (ops 7109 proves those)
 REHEARSAL, FIXTURES = os.environ.get("IM_PROOF_REHEARSAL"), os.environ.get("IM_PROOF_FX")      # a local copy of the site and of the documents: no chart, no bucket
 if REHEARSAL:
     BASE = REHEARSAL
@@ -163,7 +164,7 @@ def main():
             say("tiles: %s" % v["tiles"])
             tot = H["totals"]
             tiles = " | ".join(v["tiles"])
-            check(v["on"] == ["Institutions · 13F"] and len(v["tabs"]) == 3 and format(tot["managers"], ",") in tiles and near(tiles, money(tot["value_usd"])) and near(tiles, money(tot["bought_usd"]))
+            check(v["on"] == ["Institutions · 13F"] and v["tabs"][:3] == FIRST_TABS and format(tot["managers"], ",") in tiles and near(tiles, money(tot["value_usd"])) and near(tiles, money(tot["bought_usd"]))
                   and near(tiles, money(tot["sold_usd"])) and near(tiles, money(tot["net_usd"], True)),
                   "the totals on the page are the document's: %s managers, %s held, %s bought, %s sold, %s net" % (format(tot["managers"], ","), money(tot["value_usd"]), money(tot["bought_usd"]), money(tot["sold_usd"]), money(tot["net_usd"], True)))
             want_titles = ["Sectors", "Industries", "Bought most", "Sold most", "Most new positions", "Most closed positions", "Holders rising", "Holders falling", "ETFs institutions bought", "ETFs institutions sold",
@@ -331,7 +332,7 @@ def main():
             page.wait_for_selector(".im-tabs", timeout=60000)
             page.wait_for_timeout(1200)
             v = page.evaluate(VIEW)
-            check(v["wide"] <= 1 and len(v["tabs"]) == 3 and len(v["tiles"]) >= 6 and not v["bad"] and not perrs, "390 px wide: nothing runs off the screen (%d px), 3 tabs, %d tiles; no page error %s" % (v["wide"], len(v["tiles"]), perrs[:2]))
+            check(v["wide"] <= 1 and v["tabs"][:3] == FIRST_TABS and len(v["tiles"]) >= 6 and not v["bad"] and not perrs, "390 px wide: nothing runs off the screen (%d px), the first three tabs in their places, %d tiles; no page error %s" % (v["wide"], len(v["tiles"]), perrs[:2]))
             shots["8-phone"] = page.screenshot(type="jpeg", quality=50)
             page.goto(BASE + "/institutional-money.html?t=%s&x=%d" % (STOCK, time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
             page.wait_for_selector('[data-im-grid="t-hold"]', timeout=45000)
