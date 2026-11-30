@@ -60,6 +60,8 @@ def test_a_reading_is_dated_and_kept_only_when_the_figure_changes():
     assert led["SCHD"]["rows"][0][0] == "2026-11-27" and abs(led["SCHD"]["rows"][0][2] - 124071547788 / 35.65) < 0.01 and led["SCHD"]["rows"][0][3] == 124071547788.0
     # the same figure, read again by FMP on Tuesday: nothing
     assert B.take(led, "SCHD", rd(124071547788, 35.65, "2026-12-01T03:00:00"), [], "2026-12-01") == "same" and len(led["SCHD"]["rows"]) == 1
+    # the same net assets beside a NEW NAV: an old figure next to a fresh price (an issuer that posts assets once a month) - never a row
+    assert B.take(led, "SCHD", rd(124071547788, 35.91, "2026-12-01T09:00:00"), [], "2026-12-01") == "same" and led["SCHD"]["rows"][0][1] == 35.65
     # Tuesday's run after FMP read Monday's figure on Tuesday morning
     assert B.take(led, "SCHD", rd(124500000123, 35.80, "2026-12-01T10:20:00"), [], "2026-12-01") == "added" and led["SCHD"]["rows"][0][0] == "2026-11-30"
     # Wednesday's run; FMP had read Tuesday's figure on Tuesday EVENING (the issuer posts at night): by the clock it would be Monday's - it is the next session's

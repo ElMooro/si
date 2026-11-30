@@ -9,7 +9,11 @@ left when ETF Global's feed (through Massive) is gone.
 
 Three things it is not:
   * FMP does not date the figure. It is the issuer's figure of the last session that had closed before FMP read the
-    page; FMP says when it read it (updatedAt). A reading is kept only when the figure has changed.
+    page; FMP says when it read it (updatedAt). A reading is kept only when the NET ASSETS have changed: a fund's
+    assets do not stand still to the dollar from one session to the next, so net assets that have not moved while
+    the NAV has are an old figure beside a new NAV (some issuers post assets once a month) - their quotient would be
+    a flow nobody made. Measured on 5,729 funds read on 2026-11-30 (ops 7116): the session a reading is dated on
+    carries that session's NAV at ETF Global on 98.1% of funds.
   * FMP gives NAV to the cent. Shares made of it are off by up to half a cent in the NAV - a part in several thousand
     on any one day, nothing over a week (the error does not add up: it is in the two ends only). A reader that ranks
     funds on one day's flow has to allow for it (the universe does).
@@ -167,7 +171,8 @@ def take(ledger, ticker, rd, sessions, today):
 
     The figure belongs to the last session closed before FMP read the page. When that is not after the newest day
     already held and the figure differs, the figure is the NEXT session's (FMP read the page on the evening the issuer
-    posted it) if that session has closed; else the day held is restated.
+    posted it) if that session has closed; else the day held is restated. Net assets that have not moved are no
+    new reading, whatever the NAV beside them says.
     -> "added" | "same" | "restated" | "coarse" | "undated" | "none"."""
     if not rd or not rd.get("aum") or not rd.get("nav"):
         return "none"
@@ -184,7 +189,7 @@ def take(ledger, ticker, rd, sessions, today):
     rows = f["rows"]
     if rows:
         newest = rows[0]
-        if newest[1] == row[1] and newest[3] == row[3]:
+        if newest[3] == row[3]:
             return "same"
         if day <= newest[0]:
             nxt = session_after(newest[0], sessions)

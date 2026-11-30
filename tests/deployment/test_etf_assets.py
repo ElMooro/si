@@ -51,7 +51,7 @@ def test_the_key_is_never_logged_and_no_identifier_is_kept():
 def test_a_rounded_figure_never_makes_a_row():
     pure = text('aws', 'lambdas', 'justhodl-etf-assets', 'source', 'ea_build.py')
     assert 'FINE = 1e-4' in pure and 'if not rd.get("fine"):\n        return "coarse"' in pure
-    assert 'if newest[1] == row[1] and newest[3] == row[3]:\n            return "same"' in pure
+    assert 'if newest[3] == row[3]:\n            return "same"' in pure                # net assets that have not moved are no new reading, whatever the NAV says
 
 
 def test_schedule_is_once_a_day_and_matches_the_manifest():

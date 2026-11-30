@@ -181,7 +181,7 @@ def main():
         prof_keys = sorted(o["Key"] for o in s3.list_objects_v2(Bucket=BUCKET, Prefix="data/warm/polygon-bank/etf-global-profiles").get("Contents", []))[-3:]
         say("ETF Global's profile files in the warehouse: %s" % [k.rsplit("/", 2)[-2:] for k in prof_keys])
         pairs = Counter()
-        cls_col = "asset_class" if "asset_class" in tbl.get("columns", []) else None
+        cls_col = "cls" if "cls" in tbl.get("columns", []) else None
         for t, d in info.items():
             f = funds.get(t)
             if f and cls_col and d.get("asset_class"):
