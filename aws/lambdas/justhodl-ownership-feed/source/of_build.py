@@ -223,4 +223,5 @@ def counts(stake_rows, insider_rows, since):
     return {"stake_filings": len(recent), "by_form": dict(Counter(r["form"] for r in recent)), "by_what": dict(what), "named": sum(1 for r in recent if r["t"]),
             "on_funds": sum(1 for r in recent if r["fund"]), "by_what_companies": dict(Counter(r["what"] for r in recent if not r["fund"])),
             "insider_buys": sum(1 for r in ins if r["side"] == "buy"), "insider_sells": sum(1 for r in ins if r["side"] == "sell"),
+            "insider_on_funds": sum(1 for r in ins if r.get("fund")),            # trades in listed funds: in the feed, off the boards
             "insider_bought": sum(r["usd"] or 0 for r in ins if r["side"] == "buy"), "insider_sold": sum(r["usd"] or 0 for r in ins if r["side"] == "sell")}
