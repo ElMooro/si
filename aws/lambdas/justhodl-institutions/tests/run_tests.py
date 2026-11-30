@@ -335,6 +335,20 @@ def test_an_older_quarter_joins_a_companys_earlier_cusip_to_its_ticker_by_the_na
     assert B.successions(both_then, P0, by_cusip, names) == {}
     assert B.succession_key("EXXON MOBIL CORP NEW") == B.succession_key("Exxon Mobil Corporation") == "EXXONMOBIL"
 
+
+def test_a_cusip_given_to_an_unrelated_company_is_set_right_by_the_name_filers_write():
+    db = fresh()
+    rows = [("c-%d" % cik, cik, P, "13F-HR", "", "M%d" % cik, [("040413106", "ARISTA NETWORKS INC", 10.0, 1000.0, ""), ("02079K305", "ALPHABET INC", 5.0, 900.0, ""),
+                                                           ("531229854", "LIBERTY MEDIA CORP DEL", 5.0, 400.0, "")]) for cik in range(1, 31)]
+    B.load_window(db, window(rows), "w", {P})
+    B.positions(db, {P: B.standing(db, P)})
+    by_cusip = {"040413106": "ARTH", "02079K305": "GOOGL", "531229854": "FWONK"}
+    names = {"ARTH": "Arch Therapeutics, Inc.", "ANET": "Arista Networks, Inc.", "GOOGL": "Alphabet Inc.", "GOOG": "Alphabet Inc.", "FWONK": "Liberty Media Corporation Series C Liberty Formula One",
+             "LMC": "Liberty Media Corporation"}
+    assert B.name_corrections(db, by_cusip, names) == {"040413106": "ANET"}          # an unrelated name on it, and the name written is one ticker's own
+    assert B.name_corrections(db, {**by_cusip, "040413106": "ANET"}, names) == {}       # a tracking stock keeps its ticker: its names share a word
+    assert B.name_corrections(db, by_cusip, {**names, "ANET2": "Arista Networks Inc"}) == {}        # two tickers of that name: nothing is decided
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

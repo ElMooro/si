@@ -243,6 +243,10 @@ def build(windows, log, generated, stored):
     unit = B.units(db)
     odd = B.set_odd_rows_aside(db, unit)
     by_cusip, meta, us, bank_as_of, from_master = reference()
+    wrong = B.name_corrections(db, by_cusip, {t: m["name"] for t, m in meta.items()}, us)
+    if wrong:
+        by_cusip = {**by_cusip, **wrong}
+        log.append("a CUSIP the reference gave to an unrelated company, set right by the name filers write: %d (%s)" % (len(wrong), sorted(set(wrong.values()))[:30]))
     ident, merged = B.identities(db, P, P0, by_cusip, us)
     issuer_names = B.names_now(db, P, ident, us)
     n_d = B.differences(db, P, P0, ident)
@@ -441,7 +445,7 @@ def build(windows, log, generated, stored):
                         "new_listings": sum(1 for x in stocks if x["life"] == "new listing"), "gone": sum(1 for x in stocks if x["life"] == "gone")}}
 
 
-def history_quarter(window, by_cusip, names=None):
+def history_quarter(window, by_cusip, names=None, ticker_names=None, us=None):
     """An older quarter as first filed in its own window: per ticker holders, shares, value. With `names` (how filers
     write each ticker's issuer now), a company's earlier CUSIP is joined to its ticker (B.successions)."""
     path = fetch(window)
@@ -464,6 +468,8 @@ def history_quarter(window, by_cusip, names=None):
     stands = {period: B.standing(db, period)}
     B.positions(db, stands)
     B.reference_prices(db)
+    if ticker_names:
+        by_cusip = {**by_cusip, **B.name_corrections(db, by_cusip, ticker_names, us)}
     earlier = B.successions(db, period, by_cusip, names) if names else {}
     db.executescript("DROP TABLE IF EXISTS idmap; CREATE TABLE idmap(cusip TEXT PRIMARY KEY, ident TEXT);")
     db.executemany("INSERT OR REPLACE INTO idmap VALUES (?,?)", list(by_cusip.items()) + list(earlier.items()))
@@ -624,7 +630,7 @@ def run(event, context):
                                                "paged": res["manager_pages"], **columnar(res["managers"], mcols)})
 
     hist_new = {}
-    by_cusip = None
+    by_cusip = ticker_names = us_now = None
     names = res["names"] if res else (get_json(NAMES_KEY) or {}).get("names")
     if not names:                                                       # nothing to join by yet: the quarters on file wait for the next rebuild
         pending = [w for w in pending if w["name"] not in done]
@@ -632,10 +638,11 @@ def run(event, context):
         if deadline - time.time() < HISTORY_SECONDS:
             break
         if by_cusip is None:
-            by_cusip = reference()[0]
+            ref = reference()
+            by_cusip, ticker_names, us_now = ref[0], {t: m["name"] for t, m in ref[1].items()}, ref[2]
         th = time.time()
         try:
-            doc = history_quarter(w, by_cusip, names)
+            doc = history_quarter(w, by_cusip, names, ticker_names, us_now)
         except B.NotHandled as exc:
             done[w["name"]] = {"skipped": str(exc)}
             continue

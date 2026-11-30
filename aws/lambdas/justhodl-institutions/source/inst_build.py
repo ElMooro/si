@@ -316,6 +316,31 @@ def labels(db):
     return {c: (b[0], b[1]) for c, b in best.items()}
 
 
+def name_corrections(db, by_cusip, ticker_names, us=None, min_holders=20):
+    """{cusip: ticker} for a CUSIP the reference gives to one company while filers write another's name on it (Arista
+    Networks' earlier CUSIP stood under an unrelated ticker). Corrected only when the two names share no word at all,
+    twenty filers or more hold it as ordinary shares, and the name filers write is one US-listed ticker's own name."""
+    named = labels(db)
+    by_key = {}
+    for t, nm in ticker_names.items():
+        if nm and (us is None or t in us):
+            by_key.setdefault(succession_key(nm), set()).add(t)
+    held = dict(db.execute("SELECT cusip, COUNT(DISTINCT cik) FROM pos WHERE putcall = '' AND kind = 'SH' AND sh > 0 GROUP BY cusip"))
+    out = {}
+    for c, (issuer, cls) in named.items():
+        t = by_cusip.get(c)
+        if not t or held.get(c, 0) < min_holders or not common_like(cls):
+            continue
+        key = succession_key(issuer)
+        theirs = set(namekey(ticker_names.get(t) or "").split())
+        if not key or not theirs or theirs & set(namekey(issuer).split()):
+            continue
+        cands = by_key.get(key) or set()
+        if len(cands) == 1 and t not in cands:
+            out[c] = next(iter(cands))
+    return out
+
+
 def names_now(db, P, ident, us=None, min_holders=20):
     """{name key: ticker}: how filers write the issuer of each US-listed ordinary share they hold now - what an older
     quarter's unnamed CUSIP is matched against. A name two tickers share (two share classes) is left out."""
