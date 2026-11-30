@@ -182,7 +182,8 @@ def invesco_prices(text, ticker):
 
 def invesco_history(text, known=None):
     """Invesco's list of a fund's days -> rows newest first. A day gives the NAV (six places) and the net assets (to the
-    cent); their quotient is the share count itself, to the share. The list counts every day of the calendar: a
+    cent); their quotient is the share count within a few shares in hundreds of millions (measured, ops 7115: QQQ and
+    RSP to the share, PGX five shares off 373 million). The list counts every day of the calendar: a
     Saturday, a Sunday, and a day that repeats the day before to the cent (a holiday carried over) are left out.
 
     The list does not name its fund. `known` is a row of the same fund read from its own document: the list must hold

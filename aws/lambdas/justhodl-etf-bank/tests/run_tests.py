@@ -108,7 +108,7 @@ def test_state_street_history_workbook():
 
 
 def test_invesco_list_of_days():
-    # Invesco's own figures for QQQ (ops 7114): net assets to the cent over a six-place NAV is the share count itself (701,650,000 on 2026-11-27)
+    # Invesco's own figures for QQQ (ops 7114): net assets to the cent over a six-place NAV gives the share count (701,650,000 on 2026-11-27)
     day = lambda d, nav, aum: {"effectiveDate": d, "netAssetValue": nav, "shareclassTotalNetAssets": aum, "totalNetAssets": aum, "marketValue": None}      # noqa: E731
     doc = [day("2026-11-24", 640.0, 448640000000.0), day("2026-11-25", 645.0, 452241750000.0), day("2026-11-26", 645.0, 452241750000.0),      # Thanksgiving: the day before, carried
            day("2026-11-27", 650.449204, 456387683690.16), day("2026-11-28", 650.449204, 456387683690.16), day("2026-11-29", 650.449204, 456387683690.16),

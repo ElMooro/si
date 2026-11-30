@@ -136,45 +136,53 @@ def main():
                     eg.setdefault(t, {})[d] = (float(x["shares_outstanding"]), float(x.get("nav") or 0), float(x["fund_flow"]))
         eg_days = sorted({d for v in eg.values() for d in v})
         say("ETF Global's files: %s; %d funds, %d days (%s to %s)" % ([k.rsplit("/", 1)[-1] for k in keys], len(eg), len(eg_days), eg_days[:1], eg_days[-1:]))
-        say("An issuer and ETF Global do not date a creation alike (one posts it that day, the other the day after): shares are held against ETF Global's same day, "
-            "the day before and the day after, and flows are summed over the days both have, where a day's shift cancels except at the two ends.")
+        say("An issuer and ETF Global do not date a creation alike: a fund's books count a day's creations in the next day's shares, ETF Global counts them that day. "
+            "So each fund is first laid against ETF Global a session before, the same session and a session after, and compared at the one that fits.")
         for name, ledger in led.items():
             n = same = near = 0
-            pairs, lines = [], []
+            pairs, lags = [], Counter()
             for t, f in ledger.items():
                 e = eg.get(t) or {}
                 if not e:
                     continue
                 days = sorted(e)
+                at = {d: i for i, d in enumerate(days)}
                 mine = flows_of(f["rows"])
                 by_day = {row[0]: row for row in f["rows"]}
+                # the session ETF Global dates the issuer's count on: the same one, the one before or the one after - whichever makes the most days equal
+                score = Counter()
                 for d in days:
-                    if d not in by_day:
-                        continue
-                    i = days.index(d)
-                    rels = [by_day[d][2] / e[days[j]][0] - 1 for j in (i - 1, i, i + 1) if 0 <= j < len(days) and e[days[j]][0]]
-                    if rels:
+                    if d in by_day:
+                        for lag in (-1, 0, 1):
+                            j = at[d] + lag
+                            if 0 <= j < len(days) and e[days[j]][0] and abs(by_day[d][2] / e[days[j]][0] - 1) <= 1e-4:
+                                score[lag] += 1
+                lag = max((-1, 0, 1), key=lambda k: (score[k], k == 0)) if score else 0
+                lags[lag] += 1
+                for d in days:
+                    j = at[d] + lag
+                    if d in by_day and 0 <= j < len(days) and e[days[j]][0]:
                         n += 1
-                        rel = min(rels, key=abs)
+                        rel = by_day[d][2] / e[days[j]][0] - 1
                         same += abs(rel) <= 1e-4
                         near += abs(rel) <= 5e-3
-                common = [d for d in days[1:] if d in mine]
+                common = [d for d in days if d in mine and 1 <= at[d] + lag < len(days)]
                 if len(common) >= 10:
-                    fi, fe = sum(mine[d][0] for d in common), sum(e[d][2] for d in common)
-                    aum = f["rows"][0][3]
-                    pairs.append((t, fi, fe, aum, len(common)))
+                    fi, fe = sum(mine[d][0] for d in common), sum(e[days[at[d] + lag]][2] for d in common)
+                    pairs.append((t, fi, fe, f["rows"][0][3], len(common)))
             if pairs:
                 close_ = sum(1 for _t, fi, fe, a, _n in pairs if abs(fi - fe) <= 0.005 * a)
                 big = [(t, fi, fe, a) for t, fi, fe, a, _n in pairs if max(abs(fi), abs(fe)) >= 0.01 * a]
                 sign = sum(1 for _t, fi, fe, _a in big if (fi > 0) == (fe > 0))
                 tot_i, tot_e = sum(p[1] for p in pairs), sum(p[2] for p in pairs)
                 far = sorted(pairs, key=lambda p: -abs(p[1] - p[2]))[:6]
-                say("%-8s fund-days of shares compared %d: equal within 0.01%% on %.1f%%, within 0.5%% on %.1f%%" % (name, n, 100.0 * same / max(1, n), 100.0 * near / max(1, n)))
+                say("%-8s the session ETF Global puts the issuer's count on: the one before %d funds, the same %d funds, the one after %d funds" % (name, lags[-1], lags[0], lags[1]))
+                say("         fund-days of shares compared %d: equal within 0.01%% on %.1f%%, within 0.5%% on %.1f%%" % (n, 100.0 * same / max(1, n), 100.0 * near / max(1, n)))
                 say("         flows over the days both have (%d funds, median %d days): the two sums within 0.5%% of the fund's assets on %d funds (%.1f%%); of %d funds that moved 1%% of assets, the direction agrees on %d" % (
                     len(pairs), statistics.median(p[4] for p in pairs), close_, 100.0 * close_ / len(pairs), len(big), sign))
                 say("         the family's net flow over those days: issuer %s, ETF Global %s" % (bn(tot_i), bn(tot_e)))
                 say("         furthest apart: %s" % [(t, bn(fi), bn(fe), "of " + bn(a)) for t, fi, fe, a, _n in far])
-                check(near / max(1, n) >= 0.9 and close_ / len(pairs) >= 0.85 and (not big or sign / len(big) >= 0.9),
+                check(near / max(1, n) >= 0.97 and close_ / len(pairs) >= 0.9 and (not big or sign / len(big) >= 0.95),
                       "%s: shares agree within 0.5%% on %.1f%% of %d fund-days; the flow sums agree on %.1f%% of %d funds; direction agrees on %d of %d funds that moved" % (
                           name, 100.0 * near / max(1, n), n, 100.0 * close_ / len(pairs), len(pairs), sign, len(big)))
             else:
@@ -182,18 +190,18 @@ def main():
 
         r.section("4. Invesco: the quotient against the count its own document gives")
         hits = []
-        for t in ("QQQ", "RSP", "QQQM", "BKLN", "SPLV", "PGX", "IWY", "PBUS"):
+        for t in ("QQQ", "RSP", "QQQM", "BKLN", "SPLV", "PGX", "PHO", "PBUS"):
             st, raw = L.http(L.INVESCO_PRICES % t, headers=L.INVESCO_HEADERS, timeout=30)
             try:
                 known = L.E.invesco_prices(raw.decode("utf-8", "replace"), t)
                 st2, raw2 = L.http(L.INVESCO_HISTORY % (t, "2026-11-01"), headers=L.INVESCO_HEADERS, timeout=30)
                 hist = {x[0]: x for x in L.E.invesco_history(raw2.decode("utf-8", "replace"), known)}
                 q = hist[known[0]][2]
-                hits.append(abs(q - known[2]) <= 1.0)
+                hits.append(abs(q / known[2] - 1) <= 1e-6)
                 say("  %-5s %s: the document %s shares, the quotient %s; days in the list since 1 Nov: %d (%s)" % (t, known[0], "{:,.0f}".format(known[2]), "{:,.0f}".format(q), len(hist), sorted(hist)[:1]))
             except Exception as exc:             # noqa: BLE001
                 say("  %-5s not compared: status %s, %s" % (t, st, type(exc).__name__))
-        check(len(hits) >= 5 and all(hits), "Invesco's net assets over its NAV is the share count to the share on %d of %d funds compared" % (sum(hits), len(hits)))
+        check(len(hits) >= 5 and all(hits), "Invesco's net assets over its NAV is the share count within one part in a million on %d of %d funds compared" % (sum(hits), len(hits)))
 
         r.section("5. Side by side")
         for t in ("SPY", "GLD", "QQQ", "RSP"):
