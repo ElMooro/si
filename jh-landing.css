@@ -1,0 +1,52 @@
+/* jh-reskin-skip
+ * The landing page (Khalid, 2026-11-29): a black page, the name in shining gold, and the ways in.
+ * jh-landing.js puts the class jh-landing-on on <html> when nobody is signed in; with the class off this file does nothing
+ * and the command desk is the page it always was.
+ */
+html.jh-landing-on,
+html.jh-landing-on body { background: #000 !important; }
+html.jh-landing-on body { overflow: hidden !important; margin: 0; }
+html.jh-landing-on body > *:not(#jh-landing) { display: none !important; }
+
+#jh-landing { display: none; }
+html.jh-landing-on #jh-landing {
+  display: flex; position: fixed; inset: 0; z-index: 2147483000; box-sizing: border-box;
+  flex-direction: column; align-items: center; justify-content: center; gap: clamp(28px, 6vh, 56px);
+  padding: 28px 20px; background: #000; color: #b9a56a; overflow: auto;
+  font: 14px/1.4 ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+#jh-landing .jl-name {
+  margin: 0; font-family: Didot, "Bodoni MT", "Playfair Display", Georgia, "Times New Roman", serif;
+  font-weight: 500; font-size: clamp(44px, 10.5vw, 118px); line-height: 1.05; letter-spacing: .045em; text-align: center;
+  background-image: linear-gradient(100deg, #6f5110 0%, #b8902a 14%, #f4dc86 27%, #fff8cf 34%, #e3bf4e 43%, #94701a 57%, #d9b445 70%, #fbeaa0 80%, #a47d1f 91%, #6f5110 100%);
+  background-size: 240% 100%; background-position: 115% 0;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 22px rgba(214, 170, 48, .16));
+  animation: jl-shine 8s linear infinite;
+}
+@keyframes jl-shine { from { background-position: 115% 0; } to { background-position: -125% 0; } }
+@media (prefers-reduced-motion: reduce) { #jh-landing .jl-name { animation: none; background-position: 42% 0; } }
+
+#jh-landing .jl-ways { width: min(320px, 100%); display: flex; flex-direction: column; gap: 10px; }
+#jh-landing .jl-btn, #jh-landing .jl-in {
+  box-sizing: border-box; width: 100%; height: 44px; border-radius: 3px; font: inherit; letter-spacing: .02em;
+  border: 1px solid rgba(214, 170, 48, .38); background: transparent; color: #ecd98f;
+}
+#jh-landing .jl-btn { cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+#jh-landing .jl-btn:hover, #jh-landing .jl-btn:focus-visible { background: #d6aa30; border-color: #d6aa30; color: #0a0700; outline: none; }
+#jh-landing .jl-btn[disabled] { opacity: .5; cursor: default; }
+#jh-landing .jl-btn.jl-go { background: rgba(214, 170, 48, .14); }
+#jh-landing .jl-in { padding: 0 12px; color: #f3e6b4; }
+#jh-landing .jl-in::placeholder { color: rgba(214, 170, 48, .45); }
+#jh-landing .jl-in:focus { outline: none; border-color: #e6c453; box-shadow: 0 0 0 2px rgba(214, 170, 48, .18); }
+#jh-landing .jl-or { display: flex; align-items: center; gap: 12px; color: rgba(214, 170, 48, .5); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; margin: 4px 0; }
+#jh-landing .jl-or::before, #jh-landing .jl-or::after { content: ""; flex: 1; height: 1px; background: rgba(214, 170, 48, .22); }
+#jh-landing form { display: flex; flex-direction: column; gap: 10px; margin: 0; }
+#jh-landing .jl-links { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+#jh-landing .jl-link { background: none; border: 0; padding: 4px 0; font: inherit; font-size: 12px; color: rgba(236, 217, 143, .72); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+#jh-landing .jl-link:hover, #jh-landing .jl-link:focus-visible { color: #fff3bf; outline: none; }
+#jh-landing .jl-say { min-height: 18px; margin: 2px 0 0; font-size: 12.5px; text-align: center; color: #e9d48a; }
+#jh-landing .jl-say.bad { color: #f0a48f; }
+#jh-landing .jl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+#jh-landing [hidden] { display: none !important; }
