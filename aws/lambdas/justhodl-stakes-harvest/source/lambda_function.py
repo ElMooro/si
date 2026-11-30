@@ -191,7 +191,7 @@ def run(event, context):
     cutoff = (today - timedelta(days=KEEP_DONE_DAYS)).isoformat()
     done = {a: d for a, d in done.items() if d >= cutoff}
     manifest = {"engine": "justhodl-stakes-harvest", "version": P.VERSION, "schema": P.SCHEMA, "generated_at": now_iso(), "through": read_through if not left else state.get("through"),
-                "read_now": len(rows), "left": left, "errors": dict(errors), "months": counts, "filings": sum(m["filings"] for m in counts.values()),
+                "read_now": len(rows), "left": left, "listed": len(index), "listed_since": since, "errors": dict(errors), "months": counts, "filings": sum(m["filings"] for m in counts.values()),
                 "not_served": {a: v for a, v in failed.items() if v[0] >= GIVE_UP}, "run_seconds": round(time.time() - t0, 1), "dry_run": dry,
                 "note": "Schedule 13D and 13G filings as filed since they became structured documents (2025). A row is a filing: the filer, the company by its SEC number and "
                         "name, the shares and percent of the class beneficially owned (for a group, the largest figure reported), the date of the event, and a 13D's stated purpose."}
@@ -199,7 +199,7 @@ def run(event, context):
         put_json(MANIFEST, manifest, cache="max-age=300")
         # the day read through moves only once nothing filed up to it is left unread
         put_json(STATE, {"done": done, "failed": failed, "through": manifest["through"], "months": counts, "updated_at": manifest["generated_at"]})
-    out = {"ok": True, **{k: v for k, v in manifest.items() if k != "note"}, "since": since, "listed": len(index), "bytes_written": written, "notes": log}
+    out = {"ok": True, **{k: v for k, v in manifest.items() if k != "note"}, "since": since, "bytes_written": written, "notes": log}
     if dry and event.get("keep"):
         out["rows"] = rows
     return out

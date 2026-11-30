@@ -353,6 +353,7 @@ def run(event, context):
     generated = now_iso()
     src = {"key": "FINRA OTC transparency weekly summary (api.finra.org), kept under " + WARM + "weeks/", "bytes": None, "written": fold.updated}
     head, table, blobs, stocks = build(fold, volumes, generated, src)
+    head["source"].update(weekly_files_kept=len(kept), weekly_files_asked_now=len(got), weekly_files_unanswered=unanswered)
     head["run_seconds"] = round(time.time() - t0, 1)
     writes = dict(blobs)
     writes[STOCKS_KEY] = pack(table)
