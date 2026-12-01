@@ -10,9 +10,10 @@ marks a full restatement as "new holdings" is then counted twice.
 
 This op watches the engine's own `standing` step and prints, for both quarters:
   1. the filings of the managers in question: form, amendment kind, day filed, rows, dollars - and what stood
-  2. every manager whose standing set holds a NEW HOLDINGS amendment: how much of the amendment is already in what it
-     is added to (the same security, the same side, shares within a quarter of each other)
-  3. how many dollars are counted twice by the rule as it is
+  2. every amendment marked NEW HOLDINGS, replayed in filing order: how many of its lines (security, put / call, kind)
+     are already in what stood, and what the engine's rule (inst_build.again, 1.2.1) makes of it
+  3. the ones read as additions though part of their lines are already there; 4. the small ones read as the report again
+The engine's dry run then gives the quarter's totals under the corrected rule.
 """
 from collections import Counter
 from pathlib import Path
@@ -80,36 +81,51 @@ def main():
 
             def keys(acc):
                 return {(c, pc, k): sh for c, pc, k, sh in db.execute("SELECT cusip, putcall, kind, SUM(shares) FROM info WHERE acc = ? GROUP BY cusip, putcall, kind", (acc,))}
-            say("2. standing sets that hold a NEW HOLDINGS amendment")
-            twice, rows = 0.0, []
-            for cik, m in out.items():
-                if len(m["accs"]) < 2:
+            say("2. every amendment marked NEW HOLDINGS, replayed in filing order with the engine's own rule (inst_build.again)")
+            rows, n_rows = [], {acc: n for acc, n in db.execute("SELECT acc, n FROM sub WHERE period = ?", (period,))}
+            for cik, lst in filings.items():
+                lst = [f for f in lst if n_rows.get(f[0])]
+                if not any(f[2] != "13F-HR" and f[3].startswith("NEW") for f in lst):
                     continue
-                base, extra_all = keys(m["accs"][0]), m["accs"][1:]
-                for acc in extra_all:
-                    add = keys(acc)
-                    same = [k for k, sh in add.items() if k in base and base[k] and sh and 0.8 <= sh / base[k] <= 1.25]
-                    n, v = size.get(acc, (0, 0))
-                    share = len(same) / max(1, len(add))
-                    rows.append((v, m["name"], len(add), len(same), share, len(base), size.get(m["accs"][0], (0, 0))[1]))
-                    if share >= 0.5 and len(add) >= 10:
-                        twice += v
-                    for k, sh in add.items():
-                        base[k] = base.get(k, 0) + (sh or 0)
-            rows.sort(reverse=True)
-            say("   managers with an amendment added to a report: %d; amendments: %d" % (len({x[1] for x in rows}), len(rows)))
-            for v, name, n_add, n_same, share, n_base, v_base in rows[:22]:
-                say("      %-44s the amendment %5d lines %10s; already in the report it is added to: %5d lines (%3.0f%%); that report %5d lines %10s" % (str(name)[:44], n_add, bn(v), n_same, 100 * share, n_base, bn(v_base)))
-            dup = [x for x in rows if x[4] >= 0.5 and x[2] >= 10]
-            say("3. amendments that repeat the report they are added to (half their lines or more, ten lines or more): %d, %s as filed, counted twice by the rule as it is; by share repeated: %s" % (
-                len(dup), bn(twice), dict(sorted(Counter(round(x[4], 1) for x in rows if x[2] >= 10).items()))))
+                stood, name = {}, next((f[4] for f in reversed(lst) if f[4]), "")
+                for acc, filed, typ, atype, _n in lst:
+                    k = keys(acc)
+                    if typ == "13F-HR" or not atype.startswith("NEW"):
+                        stood = dict(k)
+                        continue
+                    both = [x for x in k if x in stood]
+                    near = [x for x in both if stood[x] and k[x] and 0.8 <= k[x] / stood[x] <= 1.25]
+                    is_again = B.again(set(k), set(stood))
+                    rows.append((size.get(acc, (0, 0))[1], name, len(k), len(both), len(near), len(stood), is_again, sum(v for a2, (_n2, v) in size.items() if a2 in {f[0] for f in lst} and a2 != acc)))
+                    if is_again:
+                        stood = dict(k)
+                    else:
+                        for x, sh in k.items():
+                            stood[x] = stood.get(x, 0) + (sh or 0)
+            rows.sort(key=lambda x: -x[0])
+            say("   amendments: %d of %d managers; read as the report again (restates): %d, %s as filed; read as additions: %d, %s as filed" % (
+                len(rows), len({x[1] for x in rows}), sum(1 for x in rows if x[6]), bn(sum(x[0] for x in rows if x[6])), sum(1 for x in rows if not x[6]), bn(sum(x[0] for x in rows if not x[6]))))
+            for v, name, n_add, n_both, n_near, n_base, is_again, _o in rows[:26]:
+                say("      %-9s %-40s the amendment %5d lines %9s; already in what stood %5d (%3.0f%% of it, %3.0f%% of what stood; shares near the same on %5d); what stood %5d lines" % (
+                    "RESTATES" if is_again else "adds", str(name)[:40], n_add, bn(v), n_both, 100.0 * n_both / max(1, n_add), 100.0 * n_both / max(1, n_base), n_near, n_base))
+            grey = [x for x in rows if not x[6] and x[3] and (x[3] >= 0.1 * x[2] or x[3] >= 0.1 * x[5])]
+            say("3. read as additions though a tenth or more of the lines are already there: %d" % len(grey))
+            for v, name, n_add, n_both, n_near, n_base, is_again, _o in grey[:20]:
+                say("      %-40s the amendment %5d lines %9s; already in what stood %5d (%3.0f%% of it, %3.0f%% of what stood; shares near the same on %5d); what stood %5d lines" % (
+                    str(name)[:40], n_add, bn(v), n_both, 100.0 * n_both / max(1, n_add), 100.0 * n_both / max(1, n_base), n_near, n_base))
+            tiny = [x for x in rows if x[6] and (x[2] < 10 or x[5] < 10)]
+            say("4. read as the report again with fewer than ten lines on either side: %d %s" % (len(tiny), [(str(x[1])[:28], x[2], x[3], x[5]) for x in tiny[:12]]))
+            say("5. what the engine's rule returns: managers %d, with an amendment standing %d, amendments read as the report again %d" % (
+                len(out), sum(1 for m in out.values() if m["amended"]), sum(m.get("again", 0) for m in out.values())))
             return out
         B.standing = watched
         t0 = time.time()
         try:
             out = L.run({"dry_run": True, "force": True, "history": 0}, None)
             say("the engine's dry run: period %s against %s, %.0f s, peak memory %.0f MB" % (out.get("period"), out.get("prior"), time.time() - t0, resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024.0))
-            say("result: %s" % json.dumps({k: v for k, v in out.items() if k not in ("kept", "notes")}, default=str)[:900])
+            say("totals under the corrected rule: %s" % json.dumps(out.get("totals"), default=str))
+            say("on the site now (the rule as it was): managers 8,875, held $74.21tn, bought $5.37tn, sold $4.95tn, net +$427bn")
+            say("quality: %s" % json.dumps(out.get("quality"), default=str))
         finally:
             B.standing = real
         r.kv(read_only=True, quarters=len(seen))
