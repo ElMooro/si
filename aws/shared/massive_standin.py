@@ -134,11 +134,12 @@ def _new_york_offset(at):
     return timedelta(hours=4 if march <= at < november else 5)
 
 
-def _midnight_ms(day_iso, new_york):
-    """Massive stamps a daily bar at the start of its day: New York's midnight for a stock or an index, UTC's for a coin or a pair."""
+def _midnight_ms(day_iso, kind):
+    """Massive stamps a daily bar at the start of its day: New York's midnight for a stock, Chicago's for an index
+    (an hour later), UTC's for a coin or a pair.  Measured against Massive's own bars, ops 7135 and 7136."""
     at = datetime.strptime(day_iso, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-    if new_york:
-        at += _new_york_offset(at + timedelta(hours=12))
+    if kind in ("stock", "index"):
+        at += _new_york_offset(at + timedelta(hours=12)) + (timedelta(hours=1) if kind == "index" else timedelta(0))
     return int(at.timestamp()) * 1000
 
 
@@ -149,6 +150,12 @@ def _last_completed_session(now):
     while d.weekday() >= 5:
         d -= timedelta(days=1)
     return d
+
+
+def _day_before_new_yorks(now):
+    """Massive's "previous close" is the newest session before New York's own calendar day (it turns at New York's
+    midnight, not at the close): measured 2026-12-01 23:09 UTC, when /prev still gave Monday's bar."""
+    return ((now - _new_york_offset(now)).date() - timedelta(days=1))
 
 
 def _date_arg(v):
@@ -225,14 +232,14 @@ def _forming(ticker):
     return (str(doc.get("session"))[:10], row[0], row[1], row[2], row[3], row[4])
 
 
-def _bar(row, new_york, ticker=None):
-    d = {"v": row[5], "o": row[1], "c": row[4], "h": row[2], "l": row[3], "t": _midnight_ms(row[0], new_york)}
+def _bar(row, kind, ticker=None):
+    d = {"v": None if kind == "index" else row[5], "o": row[1], "c": row[4], "h": row[2], "l": row[3], "t": _midnight_ms(row[0], kind)}
     d = {k: v for k, v in d.items() if v is not None}
     return {"T": ticker, **d} if ticker else d
 
 
-def _bars_body(ticker, rows, source, new_york, with_ticker=False):
-    out = [_bar(r, new_york, ticker if with_ticker else None) for r in rows]
+def _bars_body(ticker, rows, source, kind, with_ticker=False):
+    out = [_bar(r, kind, ticker if with_ticker else None) for r in rows]
     body = {"ticker": ticker, "queryCount": len(out), "resultsCount": len(out), "adjusted": True, "results": out, "status": "OK",
             "request_id": "bank-" + hashlib.sha256(("%s|%d|%s" % (ticker, len(out), rows[-1][0] if rows else "")).encode()).hexdigest()[:16],
             "count": len(out), "stand_in": {"source": source, "newest": rows[-1][0] if rows else None, "not_carried": ["vw", "n"]}}
@@ -261,14 +268,18 @@ def _aggs(path, q, now):
         if forming and forming[0] > rows[-1][0]:
             rows.append(forming)
             source = "fmp-price-bank+forming-bar"
-    new_york = kind in ("stock", "index")
-    last_session = _last_completed_session(now) if new_york else (now - timedelta(days=1)).date()
+    if kind == "pair":
+        rows = [r for r in rows if datetime.strptime(r[0], "%Y-%m-%d").weekday() != 5]      # Massive writes no Saturday bar for a pair
+        if not rows:
+            return None
+    last_session = _last_completed_session(now) if kind in ("stock", "index") else (now - timedelta(days=1)).date()
     newest = datetime.strptime(rows[-1][0], "%Y-%m-%d").date()
     if prev:
-        if (last_session - newest).days > STALE_DAYS:
+        before = _day_before_new_yorks(now) if kind in ("stock", "index") else last_session
+        done = [r for r in rows if r[0] <= before.isoformat()]
+        if not done or (before - datetime.strptime(done[-1][0], "%Y-%m-%d").date()).days > STALE_DAYS:
             return None
-        done = [r for r in rows if r[0] <= last_session.isoformat()]
-        return _bars_body(ticker, done[-1:], source, new_york, with_ticker=True) if done else None
+        return _bars_body(ticker, done[-1:], source, kind, with_ticker=True)
     _t, mult, span, a, b = m.groups()
     if mult != "1" or span != "day":
         return None
@@ -288,7 +299,7 @@ def _aggs(path, q, now):
     sel = [r for r in rows if lo <= r[0] <= hi]
     if sort == "desc":
         sel.reverse()
-    return _bars_body(ticker, sel[:limit], source, new_york)
+    return _bars_body(ticker, sel[:limit], source, kind)
 
 
 # ----------------------------------------------------------------------------------------------- whole market

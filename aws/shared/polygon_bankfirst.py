@@ -37,6 +37,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
+VERSION = "2.0.0"                   # 2.0.0 (2026-12-01): install() also installs massive_standin
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/polygon-full/eod/"
 MANIFEST = ROOT + "manifest.json"

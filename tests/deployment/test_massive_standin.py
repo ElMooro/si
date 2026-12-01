@@ -85,8 +85,10 @@ def test_daily_bars_come_from_the_price_bank_in_massives_envelope():
     assert [r["c"] for r in d["results"]] == [106.0, 105.0], "the newest two, newest first"
     summer = ask("https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-23/2026-11-23")
     assert summer["results"][0]["t"] == int(datetime(2026, 11, 23, 5, tzinfo=timezone.utc).timestamp() * 1000)
-    assert ms._midnight_ms("2026-07-01", True) == int(datetime(2026, 7, 1, 4, tzinfo=timezone.utc).timestamp() * 1000)
-    assert ms._midnight_ms("2026-07-01", False) == int(datetime(2026, 7, 1, tzinfo=timezone.utc).timestamp() * 1000)
+    assert ms._midnight_ms("2026-07-01", "stock") == int(datetime(2026, 7, 1, 4, tzinfo=timezone.utc).timestamp() * 1000)
+    assert ms._midnight_ms("2026-07-01", "index") == int(datetime(2026, 7, 1, 5, tzinfo=timezone.utc).timestamp() * 1000), "an index is stamped at Chicago's midnight"
+    assert ms._midnight_ms("2026-12-01", "index") == int(datetime(2026, 12, 1, 6, tzinfo=timezone.utc).timestamp() * 1000)
+    assert ms._midnight_ms("2026-07-01", "pair") == int(datetime(2026, 7, 1, tzinfo=timezone.utc).timestamp() * 1000)
 
 
 def test_the_previous_close_is_the_last_completed_session_with_its_ticker():
@@ -102,9 +104,12 @@ def test_the_previous_close_is_the_last_completed_session_with_its_ticker():
     assert d["results"][0]["c"] == 606.0
     d = ask("https://api.polygon.io/v2/aggs/ticker/SPY/range/1/day/2026-12-01/2026-12-02", datetime(2026, 12, 2, 16, 0, tzinfo=timezone.utc))
     assert [r["c"] for r in d["results"]] == [606.0, 611] and d["stand_in"]["source"] == "fmp-price-bank+forming-bar"
-    # after the close, before the price bank's evening run, the day just ended is the previous close
-    d = ask("https://api.massive.com/v2/aggs/ticker/SPY/prev", datetime(2026, 12, 2, 21, 45, tzinfo=timezone.utc))
-    assert d["results"][0]["c"] == 611
+    # Massive's previous close turns at New York's midnight, not at the close: that evening it is still Tuesday's ...
+    d = ask("https://api.massive.com/v2/aggs/ticker/SPY/prev", datetime(2026, 12, 2, 23, 9, tzinfo=timezone.utc))
+    assert d["results"][0]["c"] == 606.0
+    # ... and after New York's midnight it is Wednesday's, from the forming-bar file until the price bank has the day
+    d = ask("https://api.massive.com/v2/aggs/ticker/SPY/prev", datetime(2026, 12, 3, 5, 30, tzinfo=timezone.utc))
+    assert d["results"][0]["c"] == 611 and d["results"][0]["t"] == int(datetime(2026, 12, 2, 5, tzinfo=timezone.utc).timestamp() * 1000)
 
 
 def test_pairs_indexes_and_coins_have_their_own_shelves_and_utc_days():
@@ -115,7 +120,11 @@ def test_pairs_indexes_and_coins_have_their_own_shelves_and_utc_days():
     d = ask("https://api.massive.com/v2/aggs/ticker/C:EURUSD/range/1/day/2026-11-23/2026-12-01?adjusted=true&sort=asc&limit=50000")
     assert d["ticker"] == "C:EURUSD" and len(d["results"]) == 6 and d["results"][0]["t"] == int(datetime(2026, 11, 23, tzinfo=timezone.utc).timestamp() * 1000)
     d = ask("https://api.polygon.io/v2/aggs/ticker/I:SPX/prev")
-    assert d["results"][0]["c"] == 6006.0 and d["results"][0]["T"] == "I:SPX"
+    assert d["results"][0]["c"] == 6006.0 and d["results"][0]["T"] == "I:SPX" and "v" not in d["results"][0], "Massive's index bars carry no volume"
+    assert d["results"][0]["t"] == int(datetime(2026, 12, 1, 6, tzinfo=timezone.utc).timestamp() * 1000)
+    price_bank(s3, "USDJPY", ["2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30"], base=150.0)
+    d = ask("https://api.polygon.io/v2/aggs/ticker/C:USDJPY/range/1/day/2026-11-27/2026-11-30")
+    assert len(d["results"]) == 3, "no Saturday bar for a pair; Sunday's is kept, as Massive keeps it"
     d = ask("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/day/2026-11-30/2026-12-01")
     assert [r["c"] for r in d["results"]] == [90005.0, 90006.0]
     assert ask("https://api.polygon.io/v2/aggs/ticker/X:ETHUSD/prev") is None and ask("https://api.polygon.io/v2/aggs/ticker/C:AUDJPY/prev") is None
@@ -315,6 +324,7 @@ def test_switched_off_massive_is_never_asked():
 def test_the_shim_installs_it_and_the_banks_never_do():
     src = open(os.path.join(ROOT, "aws", "shared", "polygon_bankfirst.py"), encoding="utf-8").read()
     assert "import massive_standin\n        massive_standin.install()" in src and "massive_standin.uninstall()" in src
+    pb.uninstall()                          # an engine imported by an earlier test may have put the doors in place
     true_open = urllib.request.OpenerDirector.open
     true_urlopen = urllib.request.urlopen
     try:
