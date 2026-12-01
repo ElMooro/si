@@ -30,7 +30,7 @@ import sqlite3
 import statistics
 
 SCHEMA = "institutions.v1"
-VERSION = "1.2.1"              # 1.2.1: an amendment marked "new holdings" that is the list again restates it (a book was counted twice)
+VERSION = "1.2.1"              # 1.2.1 (2026-12-01): an amendment marked "new holdings" that is the list again restates it (a book was counted twice: ops 7124 / 7125)
 HISTORY_RULE = 2             # 2: an older quarter joins a company's earlier CUSIP to its ticker by the name filers write (Exxon Mobil)
 MIN_FILERS = 4000            # holdings reports a quarter needs before it is read as a quarter
 FLAT = 0.0005                # a share count within 0.05% of the quarter before is "unchanged"
