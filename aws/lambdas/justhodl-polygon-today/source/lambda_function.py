@@ -24,7 +24,7 @@ Real data only: no trade is ever synthesized; the snapshot's own `updated` stamp
 the other data source"): when Massive's snapshot is refused on both hosts (or there is no key) the forming bars come from
 FMP's whole-exchange quote files instead - four requests (NASDAQ, NYSE, AMEX, CBOE), each name's open, day high / low,
 last price, volume and the quote's own stamp (real time: ops 7130 found them seconds old, where Massive's tape is 15
-minutes behind; 85% of Massive's names and 97.8% of the dollars before the fourth file) - for the tickers listed in the United States, in the
+minutes behind; 95.7% of Massive's names and 99.85% of the dollars traded, 12,293 names in 4 s) - for the tickers listed in the United States, in the
 warehouse's spelling (Nasdaq Trader's directory, kept by justhodl-us-eod).  Same key, same rows (no VWAP: FMP carries
 none), a `stand_in` block that says so, and the delay measured from the quotes' own stamps.  Massive is still asked
 first on every run, so the day it answers again it is the source again.
