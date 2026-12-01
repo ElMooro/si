@@ -6,7 +6,7 @@
   "memory": 1024,
   "timeout": 600,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "TradingView chart-bar bank (server-side WebSocket, SSM session): universe pull/refresh (v1.1); v1.2 mode=polygon-append (Polygon grouped-daily for US sessions TradingView refuses); v1.3 mode=fmp-append (non-tape names from the FMP warehouse, proof-gated).",
+  "description": "TradingView chart-bar bank: universe pull/refresh (v1.1); v1.2 mode=polygon-append (missing US sessions); v1.3 mode=fmp-append (non-tape names, FMP warehouse); v1.4 the append reads the warehouse's whole-market file first, Massive only if it is not there.",
   "eventbridge_rules": [
     "justhodl-tv-bars-hourly"
   ],

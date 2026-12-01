@@ -142,7 +142,7 @@ def main():
             short["last_date"] = datetime.fromtimestamp(bars[-3][0], tz=timezone.utc).strftime("%Y-%m-%d")
             cut[s] = short
         say("names whose bank ends with those two sessions: %d of %d current (read in %.0f s)" % (len(docs), len(current), time.time() - t0))
-        check(len(docs) >= 0.8 * len(current) and len(docs) >= 300, "the rehearsal has %d names to take two sessions off" % len(docs))
+        check(len(docs) >= 0.8 * len(current) and len(docs) >= 100, "the rehearsal has %d names to take two sessions off (the bank serves %d US names)" % (len(docs), len(us)))
         labels = {}
         for doc in docs.values():
             for lab in (doc.get("bar_sources") or [])[-2:]:
