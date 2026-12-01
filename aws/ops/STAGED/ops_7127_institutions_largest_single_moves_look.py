@@ -67,6 +67,23 @@ def main():
                     t, str(m.get("manager"))[:34], "$%.1fbn" % (usd / 1e9), sh / 1e6, "-" if pct is None else "%+.0f%%" % pct,
                     "" if was_of_out is None else ", which was %.1f%% of shares outstanding" % was_of_out, "-" if of_out is None else "%.1f%%" % of_out,
                     s.get("pct_out"), s.get("holders"), s.get("price"), " ETF" if pages[t].get("etf") else "", word))
+        r.section("EEM: who holds it")
+        eem = pages.get("EEM") or get("data/institutions/t/EEM.json") or {}
+        es = eem.get("summary") or {}
+        say("all filers: %s holders, %.1fm shares now, %.1fm before, share of shares outstanding %s; puts %.1fm, calls %.1fm" % (
+            es.get("holders"), (es.get("shares") or 0) / 1e6, (es.get("shares_before") or 0) / 1e6, es.get("pct_out"), (es.get("put_sh") or 0) / 1e6, (es.get("call_sh") or 0) / 1e6))
+        for h in (eem.get("holders") or [])[:8]:
+            say("   %-36s %9.1fm shares now (%s of all filers' shares), change %+9.1fm (%s%%), %s" % (
+                str(h[1])[:36], (h[2] or 0) / 1e6, "%.0f%%" % (100.0 * (h[2] or 0) / es["shares"]) if es.get("shares") else "-", (h[4] or 0) / 1e6, h[5], h[7]))
+        say("its quarters on file (holders, shares in millions): %s" % [(q[0], q[1], round((q[2] or 0) / 1e6)) for q in (eem.get("quarters") or [])[-8:]])
+        r.section("Securities with 300 holders and more whose share of shares outstanding is not shown")
+        tbl = get("data/institutions/stocks.json") or {}
+        cols = tbl.get("columns") or []
+        rows = [dict(zip(cols, x)) for x in tbl.get("rows") or []]
+        blank = sorted((x for x in rows if x.get("out") is None and (x.get("h") or 0) >= 300 and not x.get("life")), key=lambda x: -(x.get("val") or 0))
+        say("stocks table: %d rows; with 300 holders and more %d; of those with no share of shares outstanding %d (ETFs %d), worth $%.0fbn" % (
+            len(rows), sum(1 for x in rows if (x.get("h") or 0) >= 300), len(blank), sum(1 for x in blank if x.get("etf")), sum(x.get("val") or 0 for x in blank) / 1e9))
+        say("largest: %s" % [(x.get("t"), "ETF" if x.get("etf") else "", "$%.1fbn" % ((x.get("val") or 0) / 1e9), x.get("h")) for x in blank[:24]])
         r.section("read")
         say("moves larger than a single holder's trade can be (a fifth of shares outstanding, or a position of two fifths of them the quarter before): %d %s" % (len(odd), odd))
         r.kv(read_only=True, odd=len(odd))
