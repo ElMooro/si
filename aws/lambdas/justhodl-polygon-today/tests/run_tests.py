@@ -94,6 +94,72 @@ def test_handler_skips_outside_the_session_and_without_forming_bars():
     assert empty["wrote"] is False and "no forming day bar" in empty["why"] and calls == ["fixture-key"] and not lf.S3.objects
 
 
+DIRECTORY = "Nasdaq Traded|Symbol|Security Name|Listing Exchange|Market Category|ETF|Round Lot Size|Test Issue|Financial Status|CQS Symbol|NASDAQ Symbol|NextShares\n" + "".join(
+    "Y|%s|x|N| |N|100|%s| |%s|%s|N\n" % (sym, test, cqs, sym) for sym, cqs, test in (("SPY", "SPY", "N"), ("AAPL", "", "N"), ("BRK.B", "BRK.B", "N"), ("ZTEST", "ZTEST", "Y"))) + "".join(
+    "Y|N%04d|x|Q|Q|N|100|N|N||N%04d|N\n" % (i, i) for i in range(3100)) + "File Creation Time: 1201202616:00|||||||||||\n"
+
+
+def quotes(now_ny):
+    stamp = int(now_ny.timestamp()) - 60
+    q = [{"symbol": "SPY", "price": 749.10, "open": 747.94, "dayHigh": 749.05, "dayLow": 747.05, "volume": 3594789, "previousClose": 752.69, "timestamp": stamp},   # the range trails the last price by a tick
+         {"symbol": "BRK-B", "price": 501.5, "open": 500.0, "dayHigh": 502.0, "dayLow": 499.5, "volume": 1200, "timestamp": stamp - 30},
+         {"symbol": "AAPL", "price": 350.67, "open": 351.35, "dayHigh": 353.87, "dayLow": 350.0, "volume": 2670219, "timestamp": stamp},
+         {"symbol": "STALE", "price": 1.5, "open": 1.0, "dayHigh": 2.0, "dayLow": 0.5, "volume": 100, "timestamp": int(datetime(2026, 11, 9, 16, 0, tzinfo=NY).timestamp())},
+         {"symbol": "NOTUS.L", "price": 9.0, "open": 9.0, "dayHigh": 9.0, "dayLow": 9.0, "volume": 5, "timestamp": stamp},      # not listed in the United States
+         {"symbol": "ZTEST", "price": 9.0, "open": 9.0, "dayHigh": 9.0, "dayLow": 9.0, "volume": 5, "timestamp": stamp},        # a test issue
+         {"symbol": "bad", "price": "x"}]
+    return q + [{"symbol": "N%04d" % i, "price": 10.5, "open": 10.0, "dayHigh": 11.0, "dayLow": 9.0, "volume": 100 + i, "timestamp": stamp} for i in range(3100)]
+
+
+class S3Read(S3Stub):
+    def get_object(self, Bucket, Key):
+        import io
+        return {"Body": io.BytesIO(self.objects[Key])}
+
+
+def refused(key):
+    raise RuntimeError("https://api.massive.com: HTTP Error 403: Forbidden apiKey=fixture-key")
+
+
+def test_when_massive_refuses_the_forming_bars_come_from_fmp_quotes_in_the_warehouse_spelling():
+    now_ny = datetime(2026, 12, 1, 11, 30, tzinfo=NY)
+    lf.S3 = S3Read()
+    lf.S3.objects[lf.UNIVERSE_KEY] = gzip.compress(DIRECTORY.encode())
+    asked = []
+    real_snapshot, real_quotes = lf.snapshot, lf.fmp_quotes
+    lf.snapshot, lf.fmp_quotes = refused, lambda key: (asked.append(key) or quotes(now_ny), ["NASDAQ", "NYSE", "AMEX"])
+    try:
+        out = lf.lambda_handler({}, None, now=now_ny.astimezone(timezone.utc))
+    finally:
+        lf.snapshot, lf.fmp_quotes = real_snapshot, real_quotes
+    assert out["wrote"] is True and out["stand_in"] is True and out["massive"] == "RuntimeError" and out["n"] == 3103 and asked == ["fixture-key"], out
+    assert "fixture-key" not in json.dumps(out) and "apiKey" not in json.dumps(out)
+    body = lf.S3.doc(lf.OUT_KEY)
+    assert body["version"] == "1.1.0" and body["session"] == "2026-12-01" and body["stand_in"]["source"] == "fmp-batch-exchange-quote" and body["stand_in"]["why"] == "RuntimeError"
+    assert body["rows"]["SPY"] == [747.94, 749.1, 747.05, 749.1, 3594789.0, None, (int(now_ny.timestamp()) - 60) * 1000]      # the high is never under the last price
+    assert "BRK.B" in body["rows"] and "BRK-B" not in body["rows"] and "STALE" not in body["rows"] and "NOTUS.L" not in body["rows"] and "ZTEST" not in body["rows"]
+    assert body["delay_minutes"] == 1 and body["as_of"].startswith("2026-12-01T16:29") and body["fields"][5] == "vw"
+    man = lf.S3.doc(lf.MANIFEST_KEY)
+    assert man["stand_in"]["exchanges"] == ["NASDAQ", "NYSE", "AMEX"] and man["host"] == "fmp:batch-exchange-quote" and man["n"] == 3103
+
+
+def test_quotes_that_do_not_make_a_session_are_not_written_and_massive_stays_first():
+    now_ny = datetime(2026, 12, 1, 11, 30, tzinfo=NY)
+    lf.S3 = S3Read()
+    lf.S3.objects[lf.UNIVERSE_KEY] = gzip.compress(DIRECTORY.encode())
+    real_snapshot, real_quotes = lf.snapshot, lf.fmp_quotes
+    lf.snapshot, lf.fmp_quotes = refused, lambda key: (quotes(now_ny)[:50], ["NASDAQ"])
+    try:
+        out = lf.lambda_handler({}, None, now=now_ny.astimezone(timezone.utc))
+        assert out["wrote"] is False and "do not make a session" in out["why"] and lf.OUT_KEY not in lf.S3.objects and "fixture-key" not in json.dumps(out), out
+        lf.snapshot, lf.fmp_quotes = (lambda key: (snapshot_doc(now_ny), "https://api.massive.com")), lambda key: (_ for _ in ()).throw(AssertionError("FMP is not asked while Massive answers"))
+        out = lf.lambda_handler({}, None, now=now_ny.astimezone(timezone.utc))
+        assert out["wrote"] is True and "stand_in" not in out and "stand_in" not in lf.S3.doc(lf.OUT_KEY) and lf.S3.doc(lf.MANIFEST_KEY)["stand_in"] is None
+    finally:
+        lf.snapshot, lf.fmp_quotes = real_snapshot, real_quotes
+    assert lf.norm("HPEpC") == "HPE-PC" and lf.norm("brk/b") == "BRK-B" and lf.universe() != {} and lf.stand_in_rows([{"symbol": "SPY"}], {"SPY": "SPY"}, now_ny.astimezone(timezone.utc))[0] == {}
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
