@@ -1,0 +1,352 @@
+"""massive_standin: the day Massive refuses, the warehouse answers in its place (Khalid, 2026-12-01: "One fleet-wide deploy
+so those 96 engines fall back to FMP instead of Massive").
+
+While Massive answers, nothing changes.  When it refuses (HTTP 401 / 402 / 403) - or the switch says "off" - a request
+for daily bars, the whole-market file, a stock snapshot or an option chain is answered from the bucket in Massive's own
+envelope; anything the warehouse does not hold is refused exactly as a closed account would refuse it.
+"""
+import gzip
+import io
+import json
+import os
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "aws", "shared"))
+
+import massive_standin as ms          # noqa: E402
+import options_bank_read as obr       # noqa: E402
+import polygon_bankfirst as pb        # noqa: E402
+
+NOW = datetime(2026, 12, 2, 14, 0, tzinfo=timezone.utc)        # Wednesday morning: Tuesday Dec 1 is the last completed session
+
+
+class S3:
+    def __init__(self):
+        self.store, self.gets = {}, []
+
+    def get_object(self, Bucket, Key):
+        self.gets.append(Key)
+        if Key not in self.store:
+            raise KeyError(Key)
+        return {"Body": io.BytesIO(self.store[Key])}
+
+
+def fresh(switch=None):
+    s3 = S3()
+    ms._S3 = obr._S3 = pb._S3 = s3
+    for cache in (ms._series_cache, ms._doc_cache, obr._cache, pb._cache):
+        cache.clear()
+    ms._switch.update(at=0.0, mode="auto")
+    ms._said["refused"] = False
+    for k in ms.STATS:
+        ms.STATS[k] = 0
+    os.environ.pop("MASSIVE_STANDIN_MODE", None)
+    if switch:
+        s3.store[ms.SWITCH_KEY] = json.dumps({"massive": switch}).encode()
+    return s3
+
+
+def price_bank(s3, symbol, days, base=100.0, root=None):
+    rows = [{"symbol": symbol, "date": d, "open": base + i, "high": base + i + 2, "low": base + i - 1, "close": base + i + 1, "volume": 1000 + i,
+             "change": 1, "changePercent": 1, "vwap": base + i + 0.5} for i, d in enumerate(days)]
+    s3.store[(root or ms.FMP_ROOT) + ms._key_name(symbol)] = gzip.compress(json.dumps(list(reversed(rows))).encode())
+
+
+DAYS = ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01"]
+
+
+def ask(url, now=NOW):
+    raw = ms.stand_in(url, now)
+    return json.loads(raw) if raw else None
+
+
+def test_a_massive_ticker_is_read_from_the_right_shelf():
+    assert ms.source_of("AAPL") == ("stock", "AAPL") and ms.source_of("BRK.B") == ("stock", "BRK-B")
+    assert ms.source_of("C:EURUSD") == ("pair", "EURUSD") and ms.source_of("X:BTCUSD") == ("coin", "BTCUSD")
+    assert ms.source_of("I:SPX") == ("index", "^GSPC") and ms.source_of("I:VIX") == ("index", "^VIX") and ms.source_of("I:NOPE") is None
+    for bad in ("O:SPY261218C00500000", "BACpB", "aapl", "../x", "C:EURUSDX", ""):
+        assert ms.source_of(bad) is None, bad
+
+
+def test_daily_bars_come_from_the_price_bank_in_massives_envelope():
+    s3 = fresh()
+    price_bank(s3, "AAPL", DAYS)
+    d = ask("https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-24/2026-12-02?adjusted=true&sort=asc&limit=5000&apiKey=K")
+    assert d["status"] == "OK" and d["ticker"] == "AAPL" and d["adjusted"] is True and d["resultsCount"] == 5 == len(d["results"]) == d["queryCount"]
+    first = d["results"][0]
+    assert first == {"v": 1001, "o": 101.0, "c": 102.0, "h": 103.0, "l": 100.0, "t": int(datetime(2026, 11, 24, 5, tzinfo=timezone.utc).timestamp() * 1000)}
+    assert "vw" not in first and "n" not in first and d["stand_in"] == {"source": "fmp-price-bank", "newest": "2026-12-01", "not_carried": ["vw", "n"]}
+    assert "K" not in json.dumps(d).replace("OK", "")
+    d = ask("https://api.massive.com/v2/aggs/ticker/AAPL/range/1/day/2026-11-01/2026-12-02?sort=desc&limit=2")
+    assert [r["c"] for r in d["results"]] == [106.0, 105.0], "the newest two, newest first"
+    summer = ask("https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-23/2026-11-23")
+    assert summer["results"][0]["t"] == int(datetime(2026, 11, 23, 5, tzinfo=timezone.utc).timestamp() * 1000)
+    assert ms._midnight_ms("2026-07-01", True) == int(datetime(2026, 7, 1, 4, tzinfo=timezone.utc).timestamp() * 1000)
+    assert ms._midnight_ms("2026-07-01", False) == int(datetime(2026, 7, 1, tzinfo=timezone.utc).timestamp() * 1000)
+
+
+def test_the_previous_close_is_the_last_completed_session_with_its_ticker():
+    s3 = fresh()
+    price_bank(s3, "SPY", DAYS, base=600.0)
+    d = ask("https://api.massive.com/v2/aggs/ticker/SPY/prev?adjusted=true")
+    assert d["ticker"] == "SPY" and d["adjusted"] is True and len(d["results"]) == 1
+    assert d["results"][0]["T"] == "SPY" and d["results"][0]["c"] == 606.0
+    # during Wednesday's session the forming bar is there, and the previous close is still Tuesday's
+    s3.store[ms.TODAY_KEY] = gzip.compress(json.dumps({"session": "2026-12-02", "as_of": "x", "rows": {"SPY": [610, 612, 609, 611, 5000, None, 1796220000000]}}).encode())
+    ms._doc_cache.clear()
+    d = ask("https://api.massive.com/v2/aggs/ticker/SPY/prev", datetime(2026, 12, 2, 16, 0, tzinfo=timezone.utc))
+    assert d["results"][0]["c"] == 606.0
+    d = ask("https://api.polygon.io/v2/aggs/ticker/SPY/range/1/day/2026-12-01/2026-12-02", datetime(2026, 12, 2, 16, 0, tzinfo=timezone.utc))
+    assert [r["c"] for r in d["results"]] == [606.0, 611] and d["stand_in"]["source"] == "fmp-price-bank+forming-bar"
+    # after the close, before the price bank's evening run, the day just ended is the previous close
+    d = ask("https://api.massive.com/v2/aggs/ticker/SPY/prev", datetime(2026, 12, 2, 21, 45, tzinfo=timezone.utc))
+    assert d["results"][0]["c"] == 611
+
+
+def test_pairs_indexes_and_coins_have_their_own_shelves_and_utc_days():
+    s3 = fresh()
+    price_bank(s3, "EURUSD", DAYS, base=1.0)
+    price_bank(s3, "^GSPC", DAYS, base=6000.0)
+    price_bank(s3, "BTCUSD", DAYS, base=90000.0, root=ms.EXCHANGE_ROOT)
+    d = ask("https://api.massive.com/v2/aggs/ticker/C:EURUSD/range/1/day/2026-11-23/2026-12-01?adjusted=true&sort=asc&limit=50000")
+    assert d["ticker"] == "C:EURUSD" and len(d["results"]) == 6 and d["results"][0]["t"] == int(datetime(2026, 11, 23, tzinfo=timezone.utc).timestamp() * 1000)
+    d = ask("https://api.polygon.io/v2/aggs/ticker/I:SPX/prev")
+    assert d["results"][0]["c"] == 6006.0 and d["results"][0]["T"] == "I:SPX"
+    d = ask("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/day/2026-11-30/2026-12-01")
+    assert [r["c"] for r in d["results"]] == [90005.0, 90006.0]
+    assert ask("https://api.polygon.io/v2/aggs/ticker/X:ETHUSD/prev") is None and ask("https://api.polygon.io/v2/aggs/ticker/C:AUDJPY/prev") is None
+
+
+def test_what_the_warehouse_cannot_answer_truthfully_is_not_answered():
+    s3 = fresh()
+    price_bank(s3, "AAPL", DAYS)
+    price_bank(s3, "GONE", ["2026-10-01", "2026-10-02"])
+    for url in ("https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-24/2026-12-02?adjusted=false",
+                "https://api.polygon.io/v2/aggs/ticker/AAPL/range/5/minute/2026-11-24/2026-12-02",
+                "https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/week/2026-11-24/2026-12-02",
+                "https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-24/2026-12-02?timestamp=1",
+                "https://api.polygon.io/v2/aggs/ticker/NOPE/prev",
+                "https://api.polygon.io/v2/aggs/ticker/GONE/prev",
+                "https://api.polygon.io/v2/aggs/ticker/GONE/range/1/day/2026-11-01/2026-12-02",
+                "https://api.polygon.io/v3/reference/tickers/AAPL", "https://api.polygon.io/v2/reference/news?ticker=AAPL",
+                "https://example.com/v2/aggs/ticker/AAPL/prev", "http://api.polygon.io/v2/aggs/ticker/AAPL/prev"):
+        assert ask(url) is None, url
+    old = ask("https://api.polygon.io/v2/aggs/ticker/GONE/range/1/day/2026-09-25/2026-10-02")
+    assert len(old["results"]) == 2, "a window that ended while the series was alive is still answered"
+
+
+def test_the_whole_market_file_is_the_one_the_warehouse_holds():
+    s3 = fresh()
+    doc = {"adjusted": True, "queryCount": 2, "results": [{"T": "AAPL", "o": 1, "h": 2, "l": 1, "c": 2, "v": 10, "t": 1}, {"T": "MSFT", "o": 3, "h": 4, "l": 3, "c": 4, "v": 20, "t": 1}],
+           "resultsCount": 2, "status": "OK", "stand_in": {"source": "fmp-eod-bulk"}}
+    s3.store[ms.GROUPED_KEY % ("2026", "2026-12-01")] = gzip.compress(json.dumps(doc).encode())
+    assert ask("https://api.massive.com/v2/aggs/grouped/locale/us/market/stocks/2026-12-01?adjusted=true&include_otc=false") == doc
+    assert ask("https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/2026-11-26?adjusted=true") is None, "a day without a file (a holiday) is not made up"
+    assert ask("https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/2026-12-01?adjusted=false") is None
+
+
+def test_a_stock_snapshot_is_todays_forming_bars_against_the_session_before():
+    s3 = fresh()
+    s3.store[ms.TODAY_KEY] = gzip.compress(json.dumps({"session": "2026-12-02", "as_of": "2026-12-02T15:45:00+00:00", "rows": {
+        "AAPL": [200, 204, 199, 202, 50000, 201.5, 1796226300000], "MSFT": [400, 401, 390, 392, 30000, None, 1796226300000], "TINY": [1, 3, 1, 3, 500, None, 1796226300000],
+        "NEW": [10, 11, 9, 10.5, 90000, None, 1796226300000]}}).encode())
+    s3.store[ms.GROUPED_KEY % ("2026", "2026-12-01")] = gzip.compress(json.dumps({"results": [
+        {"T": "AAPL", "o": 198, "h": 201, "l": 197, "c": 200, "v": 60000}, {"T": "MSFT", "o": 399, "h": 402, "l": 398, "c": 400, "v": 40000}, {"T": "TINY", "o": 1, "h": 1, "l": 1, "c": 1, "v": 100}]}).encode())
+    one = ask("https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers/AAPL?apiKey=K")
+    assert one["status"] == "OK" and one["ticker"]["day"] == {"o": 200, "h": 204, "l": 199, "c": 202, "v": 50000}
+    assert one["ticker"]["prevDay"]["c"] == 200 and one["ticker"]["todaysChange"] == 2 and one["ticker"]["todaysChangePerc"] == 1.0
+    assert one["ticker"]["updated"] == 1796226300000 * 1000000 and "lastTrade" not in one["ticker"] and one["stand_in"]["session"] == "2026-12-02"
+    assert ask("https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers/NOPE") is None
+    some = ask("https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers?tickers=msft,NEW,NOPE")
+    assert [t["ticker"] for t in some["tickers"]] == ["MSFT", "NEW"] and some["count"] == 2 and "prevDay" not in some["tickers"][1]
+    every = ask("https://api.massive.com/v2/snapshot/locale/us/markets/stocks/tickers?include_otc=false")
+    assert every["count"] == 4
+    up = ask("https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/gainers")
+    down = ask("https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/losers")
+    assert [t["ticker"] for t in up["tickers"]] == ["AAPL", "MSFT"] and [t["ticker"] for t in down["tickers"]] == ["MSFT", "AAPL"], "a mover traded 10,000 shares and has a session before"
+
+
+def test_an_option_request_goes_to_the_options_bank():
+    s3 = fresh()
+    rows = [["SPY261218C00600000", 1.0, 10, 1.2, 12, 0.2, 100, 5, 0.5, 0.01, -0.02, 0.1, 0.03, 1.1, 1.0, 1.3, 0.9, 1.1, "2026-12-01T15:59:00", 1.05]]
+    fields = ["o", "bid", "bs", "ask", "as", "iv", "oi", "vol", "delta", "gamma", "theta", "vega", "rho", "theo", "open", "high", "low", "last", "lt", "pc"]
+    key = "options-bank/cboe/2026/2026-12-01/SPY.json.gz"
+    s3.store[key] = gzip.compress(json.dumps({"symbol": "SPY", "source": "x", "session": "2026-12-01", "captured_at": "2026-12-01T21:40:00+00:00",
+                                               "underlying": {"price": 680.0}, "fields": fields, "rows": rows}).encode())
+    s3.store[obr.MANIFEST] = gzip.compress(json.dumps({"symbols": {"SPY": {"session": "2026-12-01", "key": key}}}).encode())
+    d = ask("https://api.polygon.io/v3/snapshot/options/SPY?limit=250&apiKey=K")
+    assert d["results"][0]["details"]["ticker"] == "O:SPY261218C00600000" and ms.STATS["options"] == 1
+    d = ask("https://api.polygon.io/v2/aggs/ticker/O:SPY261218C00600000/prev?adjusted=true")
+    assert d["results"][0]["v"] == 5
+    assert ask("https://api.polygon.io/v3/snapshot/options/QQQ?limit=250") is None, "no chain kept = no answer"
+
+
+class Net:
+    """What the network would do: answer, or refuse with a status."""
+    def __init__(self, status=200):
+        self.status, self.calls = status, []
+
+    def open(self, opener, fullurl, data=None, timeout=None):
+        url = fullurl.full_url if isinstance(fullurl, urllib.request.Request) else fullurl
+        self.calls.append(url)
+        if self.status != 200:
+            raise urllib.error.HTTPError(url, self.status, "refused", None, io.BytesIO(b'{"status":"NOT_AUTHORIZED"}'))
+        return io.BytesIO(b'{"live": true}')
+
+
+def hooked(net):
+    ms.uninstall()
+    true_open = urllib.request.OpenerDirector.open
+    urllib.request.OpenerDirector.open = net.open
+    ms.install()
+    return true_open
+
+
+def unhook(true_open):
+    ms.uninstall()
+    urllib.request.OpenerDirector.open = true_open
+
+
+BARS = "https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-24/2026-12-02?adjusted=true&apiKey=SECRETKEY"
+
+
+def test_while_massive_answers_nothing_changes():
+    s3 = fresh()
+    price_bank(s3, "AAPL", DAYS)
+    net = Net(200)
+    true_open = hooked(net)
+    try:
+        opener = urllib.request.build_opener()
+        assert json.loads(opener.open(BARS).read()) == {"live": True} and net.calls == [BARS]
+        assert json.loads(opener.open(urllib.request.Request("https://example.com/x")).read()) == {"live": True}
+        assert s3.gets == [ms.SWITCH_KEY] and ms.STATS["stood_in"] == 0 and ms.STATS["asked"] == 1, "one look at the switch, nothing else"
+        assert not any(k.startswith(ms.FMP_ROOT) for k in s3.gets), "the warehouse is not read while Massive answers"
+    finally:
+        unhook(true_open)
+
+
+def test_a_request_to_another_host_never_reads_the_switch():
+    s3 = fresh()
+    net = Net(200)
+    true_open = hooked(net)
+    try:
+        urllib.request.build_opener().open("https://financialmodelingprep.com/stable/quote?symbol=AAPL")
+        urllib.request.build_opener().open(urllib.request.Request("https://api.polygon.io/v2/x", data=b"{}"))       # a POST is not ours
+        assert s3.gets == [] and ms.STATS["asked"] == 0
+    finally:
+        unhook(true_open)
+
+
+def test_when_massive_refuses_the_warehouse_answers_and_other_failures_stay_failures():
+    s3 = fresh()
+    price_bank(s3, "AAPL", DAYS)
+    for status in (401, 402, 403):
+        net = Net(status)
+        true_open = hooked(net)
+        try:
+            resp = urllib.request.build_opener().open(urllib.request.Request(BARS, headers={"User-Agent": "x"}), timeout=5)
+            d = json.loads(resp.read())
+            assert resp.status == 200 and d["stand_in"]["source"] == "fmp-price-bank" and len(d["results"]) == 5 and net.calls == [BARS]
+            assert "SECRETKEY" not in resp.geturl() and resp.headers["X-JH-Source"] == "warehouse-stand-in"
+        finally:
+            unhook(true_open)
+    for status in (404, 429, 500, 503):
+        net = Net(status)
+        true_open = hooked(net)
+        try:
+            urllib.request.build_opener().open(BARS)
+            raise AssertionError("answered a %s" % status)
+        except urllib.error.HTTPError as exc:
+            assert exc.code == status
+        finally:
+            unhook(true_open)
+    net = Net(403)
+    true_open = hooked(net)
+    try:
+        urllib.request.build_opener().open("https://api.polygon.io/v2/reference/news?ticker=AAPL&apiKey=SECRETKEY")
+        raise AssertionError("answered")
+    except urllib.error.HTTPError as exc:
+        assert exc.code == 403, "what the warehouse does not hold stays the provider's refusal"
+    finally:
+        unhook(true_open)
+
+
+def test_switched_off_massive_is_never_asked():
+    s3 = fresh("off")
+    price_bank(s3, "AAPL", DAYS)
+    net = Net(200)
+    true_open = hooked(net)
+    try:
+        d = json.loads(urllib.request.build_opener().open(BARS).read())
+        assert d["stand_in"]["source"] == "fmp-price-bank" and net.calls == []
+        try:
+            urllib.request.build_opener().open("https://api.massive.com/v3/reference/tickers/AAPL?apiKey=SECRETKEY")
+            raise AssertionError("answered")
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 403 and "SECRETKEY" not in exc.url and b"switched off" in exc.read() and net.calls == []
+        urllib.request.build_opener().open("https://example.com/still-live")
+        assert net.calls == ["https://example.com/still-live"]
+    finally:
+        unhook(true_open)
+    fresh("live")
+    price_bank(ms._S3, "AAPL", DAYS)
+    net = Net(403)
+    true_open = hooked(net)
+    try:
+        urllib.request.build_opener().open(BARS)
+        raise AssertionError("stood in while live")
+    except urllib.error.HTTPError as exc:
+        assert exc.code == 403
+    finally:
+        unhook(true_open)
+    fresh("garbage")
+    assert ms.mode() == "auto"
+    os.environ["MASSIVE_STANDIN_MODE"] = "off"
+    try:
+        assert ms.mode() == "off"
+    finally:
+        os.environ.pop("MASSIVE_STANDIN_MODE", None)
+
+
+def test_the_shim_installs_it_and_the_banks_never_do():
+    src = open(os.path.join(ROOT, "aws", "shared", "polygon_bankfirst.py"), encoding="utf-8").read()
+    assert "import massive_standin\n        massive_standin.install()" in src and "massive_standin.uninstall()" in src
+    true_open = urllib.request.OpenerDirector.open
+    true_urlopen = urllib.request.urlopen
+    try:
+        pb.install()
+        assert urllib.request.OpenerDirector.open is ms._open and ms._installed["done"]
+        pb.uninstall()
+        assert urllib.request.OpenerDirector.open is true_open and urllib.request.urlopen is true_urlopen
+        old = os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+        for fn in sorted(ms.NEVER_INSTALL_IN):
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = fn
+            ms.install()
+            assert urllib.request.OpenerDirector.open is true_open, fn
+        if old is None:
+            os.environ.pop("AWS_LAMBDA_FUNCTION_NAME", None)
+        else:
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = old
+        assert pb.NEVER_INSTALL_IN <= ms.NEVER_INSTALL_IN
+    finally:
+        pb.uninstall()
+        urllib.request.OpenerDirector.open = true_open
+        urllib.request.urlopen = true_urlopen
+
+
+def test_it_asks_no_provider_and_prints_no_key():
+    src = open(os.path.join(ROOT, "aws", "shared", "massive_standin.py"), encoding="utf-8").read()
+    assert "urlopen(" not in src and "financialmodelingprep" not in src and "cboe.com" not in src, "every answer is read from the bucket"
+    assert src.count("print(") == 2 and "_no_key(target)" in src and "\x40" not in src
+    assert 'REFUSALS = (401, 402, 403)' in src and 'SWITCH_KEY = "data/warm/polygon-full/_switch.json"' in src
+
+
+if __name__ == "__main__":
+    tests = [v for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
+    for fn in tests:
+        fn()
+    print("%d tests passed" % len(tests))

@@ -18,6 +18,8 @@ answer exactly:
   * the live answer would not have paginated (rows <= limit);
   * adjusted=false, any multiplier/timespan other than 1/day, snapshots, grouped, trades, quotes, news, reference ->
     live, untouched.
+install() also installs massive_standin: when Massive REFUSES a request (or is switched off), the warehouse answers in
+its place - the FMP price bank's daily rows, the whole-market file, today's forming bars, the options bank.
 Cost guards mirror fmp_bankfirst: 25 consecutive misses on a ticker family -> live for the rest of the 15-minute window;
 90 s of bank time -> live.  Any failure inside the shim falls through to the network.  Counters: STATS.
 """
@@ -345,6 +347,11 @@ def _urlopen(url, data=None, timeout=None, *args, **kwargs):
 
 
 def install():
+    try:                                    # the day Massive refuses: the warehouse answers in its place (aws/shared/massive_standin.py)
+        import massive_standin
+        massive_standin.install()
+    except Exception:  # noqa: BLE001
+        pass
     if _installed["done"]:
         return
     if os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "") in NEVER_INSTALL_IN or os.environ.get("POLYGON_BANKFIRST_DISABLE") == "1":
@@ -355,6 +362,11 @@ def install():
 
 
 def uninstall():
+    try:
+        import massive_standin
+        massive_standin.uninstall()
+    except Exception:  # noqa: BLE001
+        pass
     if _installed["done"] and _installed["real"]:
         urllib.request.urlopen = _installed["real"]
     _installed["done"] = False
