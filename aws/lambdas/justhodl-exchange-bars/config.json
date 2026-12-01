@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 512,
+  "timeout": 240,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Finished daily bars of the coins and currency crosses Massive is asked for and the FMP price bank does not keep, from FMP, once a day. The stand-in for Massive reads them.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-exchange-bars-daily",
+    "cron": "cron(20 0 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Coins and currency crosses, daily 00:20 UTC (after the UTC day has ended)"
+  }
+}
