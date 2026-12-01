@@ -1146,3 +1146,33 @@ were not looked at**, and three things were wrong in what was published for nine
 15. **"I subscribed" is not "the account is entitled".** `dataexchange.list_data_sets(Origin="ENTITLED")` is the
     truth; after a subscription it can stay empty (a request the provider has to approve, another account, a last
     step not taken). Check before building on it.
+
+## Traps banked — ops 7123–7131 (the September 13F quarter corrected; daily candles and the forming bar without Massive, 2026-12-01)
+
+1. **Look at the largest rows before reporting a quarter.** The September 13F quarter published green (47 + 32
+   checks) with one manager's book counted twice: an amendment marked "new holdings" that was the whole list
+   again. Totals looked plausible; the largest net buyer (+105% of its book, 2,626 of 2,927 positions "added")
+   did not. `inst_build.new_holdings()` now reads such an amendment as what it is (adds / restates / repeats).
+2. **A test that reads today's date is run in thought for every weekday.** The COT scanner's engine suite expected
+   263 prior weekly reports; Tuesday to Thursday it is 262. It first met a Tuesday at 00:36 UTC and failed the
+   deploy preflight for another engine - and would have held every deploy until Friday.
+3. **A push that fails preflight, or is held back, is not carried by the next push of another folder.** The
+   deploy takes the folders changed in the push it runs for. The engine deploys with a later push that changes
+   its own folder (a config description is enough; a source change moves the manifest and any byte ledger).
+4. **The chart ledger's chain has a pinned head.** Two tests assert the first peels of `normalize`
+   (peelHeldByFunds..., peelChartTabs...). A new peel goes beside the older peels of the same file
+   (peelWarehouseFirst just before peelTriggerCap), never first.
+5. **A check that failed may be the check.** "No fund took in more than its whole size" was false for funds
+   worth less now than the money they took in (2X single-stock funds). Look at the rows (ops 7126) before
+   touching the engine; here the figures were true and the check and the page's words were corrected.
+6. **Two tapes, fifteen minutes apart, do not agree on a last price.** FMP's whole-exchange quotes are real time,
+   Massive's snapshot 15 minutes behind: last price within 0.5% on 76% of names is agreement, not error. Compare
+   what cannot move (the session, the stamp convention, the open) and coverage in dollars.
+7. **FMP exchange codes for whole-exchange quotes:** NASDAQ, NYSE, AMEX, CBOE answer (CBOE = 1,644 US-listed
+   funds the other three lack); BATS, ARCA, NYSEARCA, PNK answer nothing; OTC answers 14,552 quotes with no
+   US-listed name (6 MB: do not ask it).
+8. **A rehearsal can run an engine's own code on the runner** with an S3 wrapper that reads the real warehouse
+   and keeps every write in memory, the provider patched to refuse, `chain_guard` stubbed (a rehearsal is not an
+   engine start): ops 7129 (tv-bars) and 7130 (polygon-today). Nothing is invoked or written.
+9. **An own-runs check dispatched two minutes after a deploy finds no run.** A five-minute lane member needs one
+   tick; the evening append needs its evening. Say so in the op and re-run it then.
