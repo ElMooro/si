@@ -238,6 +238,8 @@ def build(windows, log, generated, stored):
                 loads.append(B.load_window(db, zf, w["name"], {P, P0}))
             log.append("loaded %s: %s filings, %s rows (%.0f s)" % (w["name"], loads[-1]["filings"], loads[-1]["rows"], time.time() - t0))
     stands = {P: B.standing(db, P), P0: B.standing(db, P0)}
+    log.append("amendments marked new holdings that are the list again or part of it again, not added a second time: %d this quarter, %d the quarter before" % (
+        sum(m.get("again", 0) for m in stands[P].values()), sum(m.get("again", 0) for m in stands[P0].values())))
     n_pos = B.positions(db, stands)
     n_px = B.reference_prices(db)
     unit = B.units(db)
@@ -438,6 +440,7 @@ def build(windows, log, generated, stored):
             "quality": {"filings_read": sum(x["filings"] for x in loads), "rows_read": sum(x["rows"] for x in loads),
                         "rows_without_identifier": sum(x["rows_without_identifier"] for x in loads), "managers": len(stands[P]), "managers_before": len(stands[P0]),
                         "managers_in_both": len(comparable), "amended": sum(1 for m in stands[P].values() if m["amended"]),
+                        "amendments_reread": sum(m.get("again", 0) for m in stands[P].values()), "amendments_reread_before": sum(m.get("again", 0) for m in stands[P0].values()),
                         "filed_in_thousands": sum(1 for m in managers if m["thousands"]), "securities_named": len(stocks), "securities_unnamed": len(unnamed),
                         "value_named_usd": named_val, "value_unnamed_usd": unnamed_val, "named_share_pct": round(100.0 * named_val / (named_val + unnamed_val), 2) if named_val else None,
                         "value_as_reported_usd": r0(reported.get(P)), "same_security_new_cusip": len(merged), "splits_read": len(splits), "positions_set_aside": len(aside_all) - min(len(odd), 400) + len(odd),
