@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-01T16:45:55.580013+00:00",
+  "observed_at": "2026-12-01T16:45:59.495422+00:00",
   "runs": [
     {
       "id": 46693923419,
@@ -335,10 +335,10 @@
       "id": 46692782762,
       "path": ".github/workflows/pages.yml",
       "head_sha": "a566410e682173cdad1bba48fd518dbc8a294928",
-      "status": "queued",
+      "status": "in_progress",
       "conclusion": null,
       "created_at": "2026-12-01T16:34:19Z",
-      "updated_at": "2026-12-01T16:45:45Z",
+      "updated_at": "2026-12-01T16:45:51Z",
       "jobs": [
         {
           "id": 142808205093,
@@ -617,11 +617,52 @@
         {
           "id": 142812762751,
           "name": "deploy",
-          "status": "queued",
+          "status": "in_progress",
           "conclusion": null,
-          "started_at": "2026-12-01T16:45:45Z",
+          "started_at": "2026-12-01T16:45:51Z",
           "completed_at": null,
-          "steps": []
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-01T16:45:51Z",
+              "completed_at": "2026-12-01T16:45:52Z"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/deploy-pages@v4",
+              "status": "in_progress",
+              "conclusion": null,
+              "started_at": "2026-12-01T16:45:52Z",
+              "completed_at": null
+            },
+            {
+              "number": 3,
+              "name": "Report deploy outcome",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 4,
+              "name": "Purge Cloudflare cache on success (ops 4366 \u2014 success path never purged)",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            },
+            {
+              "number": 5,
+              "name": "Fail this run when Pages was not deployed",
+              "status": "pending",
+              "conclusion": null,
+              "started_at": null,
+              "completed_at": null
+            }
+          ]
         }
       ]
     },
