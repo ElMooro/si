@@ -6,7 +6,7 @@ No network, no AWS, no clock of its own.  The document is the price bank's own s
 from datetime import date, timedelta
 import math
 
-VERSION = "1.0.0"
+VERSION = "1.0.0"                   # dry run ops 7137 (2026-12-01): ten symbols kept, two left to the price bank, closes within 0.5% of Massive's
 # What Massive is asked for that the FMP price bank does not keep (audit ops 7134, 2026-12-01): coins and three crosses.
 COINS = ("BTCUSD", "ETHUSD", "SOLUSD", "XRPUSD", "DOGEUSD", "AVAXUSD", "LINKUSD", "ADAUSD", "PEPEUSD")
 CROSSES = ("AUDJPY", "EURJPY", "NZDJPY")
