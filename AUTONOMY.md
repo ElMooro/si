@@ -1176,3 +1176,22 @@ were not looked at**, and three things were wrong in what was published for nine
    engine start): ops 7129 (tv-bars) and 7130 (polygon-today). Nothing is invoked or written.
 9. **An own-runs check dispatched two minutes after a deploy finds no run.** A five-minute lane member needs one
    tick; the evening append needs its evening. Say so in the op and re-run it then.
+
+### Traps banked - ops 7133-7138 (2026-12-01, the warehouse answering in Massive's place)
+
+1. Cboe's delayed option chains refuse a client that says who it is (HTTP 403, runner and AWS) and the site's terms
+   keep the data to personal non-commercial use. Do not pose as a browser on their page; the options source is
+   Khalid's decision. Read a source's terms BEFORE building on it, not after.
+2. An engine's entry file may be byte-pinned by another lane's ledger (docs/audit/dependency-map.json,
+   tests/fixtures/*/edits.json, research-network/transition.json). Before a fleet-wide source edit, look for the
+   file's present sha256 in tests/ and docs/; 29 of 34 were pinned. aws/shared/managed_secret.py is pinned too.
+3. A custom opener (urllib.request.build_opener().open) does not pass through a patched urllib.request.urlopen: the
+   one door for every urllib request is urllib.request.OpenerDirector.open.
+4. Massive's stamps: a stock's daily bar at New York's midnight, an index's at Chicago's midnight (no volume), a
+   pair's and a coin's at 00:00 UTC; a pair has a Sunday bar and no Saturday bar; /prev turns at New York's
+   midnight, not at the close.
+5. A test that swaps a global (urllib's open) must first take down what an engine imported by an earlier test put
+   there: in the suite's one process the shim is already installed.
+6. scripts/shared_dependents.py is the count of a shared module's importers (95 for the shim, not 290).
+7. deploy-lambdas queues pushes (never cancels): a held-back push and a deploy push made during a fleet deploy wait
+   their turn.
