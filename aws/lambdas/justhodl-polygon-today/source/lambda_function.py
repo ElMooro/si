@@ -22,8 +22,9 @@ Real data only: no trade is ever synthesized; the snapshot's own `updated` stamp
 
 1.1.0 (2026-12-01, Khalid: "substitute the data i get from massive ... they are about to cancel my account"; "keep adding
 the other data source"): when Massive's snapshot is refused on both hosts (or there is no key) the forming bars come from
-FMP's whole-exchange quote files instead - three requests (NASDAQ, NYSE, AMEX; about 1.9 MB together), each name's open,
-day high / low, last price, volume and the quote's own stamp - for the tickers listed in the United States, in the
+FMP's whole-exchange quote files instead - four requests (NASDAQ, NYSE, AMEX, CBOE), each name's open, day high / low,
+last price, volume and the quote's own stamp (real time: ops 7130 found them seconds old, where Massive's tape is 15
+minutes behind; 85% of Massive's names and 97.8% of the dollars before the fourth file) - for the tickers listed in the United States, in the
 warehouse's spelling (Nasdaq Trader's directory, kept by justhodl-us-eod).  Same key, same rows (no VWAP: FMP carries
 none), a `stand_in` block that says so, and the delay measured from the quotes' own stamps.  Massive is still asked
 first on every run, so the day it answers again it is the source again.
@@ -52,7 +53,7 @@ HOSTS = ("https://api.massive.com", "https://api.polygon.io")
 NY = ZoneInfo("America/New_York")
 SESSION_OPEN = (9, 30)
 FMP_QUOTES = "https://financialmodelingprep.com/stable/batch-exchange-quote?exchange=%s&short=false&apikey=%s"
-FMP_EXCHANGES = ("NASDAQ", "NYSE", "AMEX")
+FMP_EXCHANGES = ("NASDAQ", "NYSE", "AMEX", "CBOE")     # the fourth carries the Cboe-listed funds (1,644 US names: IEFA, IGV, GOVT, ARKK...)
 UNIVERSE_KEY = os.environ.get("UNIVERSE_KEY", "data/warm/us-eod/universe/latest.txt.gz")
 STAND_IN_MIN = 3000         # a session's forming bars are 9,000 names and more; fewer than this is not written
 _PREF = re.compile(r"^([A-Z]+)p([A-Z]*)$")
@@ -134,7 +135,7 @@ def fmp_quotes(key):
     for ex in FMP_EXCHANGES:
         try:
             req = urllib.request.Request(FMP_QUOTES % (ex, key), headers={"User-Agent": "justhodl-polygon-today/" + VERSION, "Accept-Encoding": "gzip"})
-            with urllib.request.urlopen(req, timeout=10) as resp:
+            with urllib.request.urlopen(req, timeout=8) as resp:
                 raw = resp.read()
                 if resp.headers.get("Content-Encoding") == "gzip":
                     raw = gzip.decompress(raw)

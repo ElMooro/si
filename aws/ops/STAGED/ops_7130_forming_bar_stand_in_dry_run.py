@@ -6,7 +6,7 @@ It asks Massive's snapshot once (as the engine does every five minutes) and FMP'
   1. the engine as it is: Massive's snapshot -> today's forming bars
   2. the engine with Massive refusing: FMP's whole-exchange quotes -> the same file, a stand_in block
   3. the two side by side: names, dollars, how close the last price / open / range / volume are, how old the stamps are
-  4. two more exchange codes FMP may answer (Cboe-listed funds), asked once each: what they would add
+  4. two more exchange codes FMP may answer, asked once each: what they would add (CBOE was found here and is now read)
 """
 from pathlib import Path
 import gzip
@@ -131,8 +131,11 @@ def main():
             for t in ("SPY", "QQQ", "NVDA", "AAPL", "TSLA", "BRK.B", "IWM", "TLT"):
                 if t in mr or t in fr:
                     say("   %-6s Massive %s | stand-in %s" % (t, mr.get(t), fr.get(t)))
-            check(len(both) >= 0.8 * len(mr) and dollars(mr, both) >= 0.95 * dollars(mr, mr), "the stand-in carries four names in five and 95% of the dollars traded")
-            check(within(3, 0.005) >= 0.9 * n, "its last price is within half a percent of Massive's (15 minutes delayed) on nine names in ten")
+            say("open within 0.5%%: %.1f%%; last price within 0.5%% among the 500 most traded: %.1f%%" % (
+                100.0 * within(0, 0.005) / n, 100.0 * sum(1 for t in sorted(both, key=lambda t: -(mr[t][3] or 0) * (mr[t][4] or 0))[:500] if abs(fr[t][3] / mr[t][3] - 1) <= 0.005) / 500.0))
+            check(len(both) >= 0.9 * len(mr) and dollars(mr, both) >= 0.99 * dollars(mr, mr), "with the Cboe file the stand-in carries nine names in ten and 99% of the dollars traded")
+            check(within(0, 0.005) >= 0.9 * n and within(3, 0.02) >= 0.9 * n,
+                  "the same session: the open is within half a percent on nine names in ten, and the last price within 2% (the stand-in is real time, Massive's tape 15 minutes behind)")
             check(F.get("delay_minutes") is not None and af[0] < 30, "its newest stamp is %.1f minutes old; the file says delay_minutes %s" % (af[0], F.get("delay_minutes")))
         r.section("4. other exchange codes at FMP, asked once each")
         try:
@@ -144,7 +147,7 @@ def main():
         uni = L.universe()
         have = set((F or {}).get("rows") or {})
         import urllib.request
-        for ex in ("CBOE", "BATS", "ARCA", "NYSEARCA"):
+        for ex in ("OTC", "PNK"):
             if not key:
                 break
             try:
