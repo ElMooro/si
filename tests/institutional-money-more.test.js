@@ -228,6 +228,12 @@ test('every asset class: the look-through tab sums the funds\' flows by what eac
   assert.deepEqual(M.fundLists({ holdings: { n: 0, rows: [] }, series: [] }).map((x) => x.id), ['fd-hold', 'fd-days']);
 });
 
+test('a fund\'s new money against its assets says what a figure above 100% is', () => {
+  // justhodl-fund-owners 1.0.1 holds a flow against assets now or before it, whichever is larger; an inflow still reads
+  // above 100% for a fund worth less now than the money it took in (2X single-stock daily funds: ops 7126)
+  assert.ok(/label: "Of its assets", kind: "pcts", tip: "[^"]*Above 100%: the fund is worth less now than the money it took in"/.test(SRC));
+});
+
 test('the page loads the second script before the desk is mounted; the scripts read the warehouse and show no identifier', () => {
   const a = PAGE.indexOf('/jh-institutional-money.js?v='), b = PAGE.indexOf('/jh-institutional-money-more.js?v='), c = PAGE.indexOf('window.JHInstitutionalMoney.mount(window)');
   assert.ok(a > 0 && a < b && b < c);

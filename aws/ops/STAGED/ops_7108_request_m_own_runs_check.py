@@ -202,8 +202,18 @@ def main():
         if fo.get("version") == "1.0.0":
             say("version 1.0.0 is what first light published: a fund that began the quarter with almost nothing reads thousands of percent on that one board; 1.0.1 rebuilds it at the engine's own 23:52 UTC run")
         else:
-            check(all((x.get("flow_pct") or 0) <= 100.0 for x in fo.get("funds_in_pct") or []) and all((x.get("flow_pct") or 0) >= -100.0 for x in fo.get("funds_out_pct") or []),
-                  "no fund took in or lost more than its whole size: a flow is held against assets before or after it, whichever is larger")
+            # a flow is held against the fund's assets now or before the money moved, whichever is larger. An outflow
+            # cannot pass -100%. An inflow can pass +100% in one case only: the fund is worth less now than the money
+            # it took in (ops 7126: 2X single-stock daily funds that lost it; 32 rows of 100 on 2026-11-30).
+            def base_of(x):
+                return max(x.get("net") or 0.0, (x.get("net") or 0.0) - (x.get("flow") or 0.0))
+            both_boards = (fo.get("funds_in_pct") or []) + (fo.get("funds_out_pct") or [])
+            off = [x.get("name") for x in both_boards if base_of(x) > 0 and abs((x.get("flow_pct") or 0) - 100.0 * (x.get("flow") or 0) / base_of(x)) > 0.02]
+            over = [x for x in fo.get("funds_in_pct") or [] if (x.get("flow_pct") or 0) > 100.0]
+            check(not off and all((x.get("flow_pct") or 0) >= -100.0 for x in fo.get("funds_out_pct") or []) and all((x.get("flow") or 0) > (x.get("net") or 0) for x in over)
+                  and max([x.get("flow_pct") or 0 for x in fo.get("funds_in_pct") or []] or [0]) < 1000.0,
+                  "a flow is held against assets now or before it, whichever is larger: no outflow beyond -100%%, no inflow in the thousands of percent; %d inflows above 100%% are funds worth less now than the money they took in (largest %s)" % (
+                      len(over), [(str(x.get("name"))[:30], x.get("flow_pct")) for x in over[:2]]))
         ap = get("data/fund-owners/t/AAPL.json") or {}
         check(len(ap.get("holders") or []) >= 50, "Apple's own page: %s funds hold it" % ((ap.get("summary") or {}).get("funds")))
 
