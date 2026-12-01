@@ -104,26 +104,34 @@ def test_the_filing_that_stands():
     assert db.execute("SELECT COUNT(*) FROM info").fetchone()[0] == 5
 
 
-def test_an_amendment_marked_new_holdings_that_is_the_report_again_restates_it():
+def test_an_amendment_marked_new_holdings_that_is_the_list_again_restates_it():
     CCC, DDD, EEE, FFF = "555555555", "666666666", "777777777", "888888888"
     book = [(AAA, "ALPHA INC", 100, 1000, ""), (BBB, "BETA INC", 200, 2000, ""), (CCC, "GAMMA INC", 300, 3000, ""), (DDD, "DELTA INC", 400, 4000, "")]
     again = [(AAA, "ALPHA INC", 100, 1000, ""), (BBB, "BETA INC", 210, 2100, ""), (CCC, "GAMMA INC", 300, 3000, ""), (EEE, "EPSILON INC", 50, 500, "")]
+    longer = [(AAA, "ALPHA INC", 900, 9000, ""), (BBB, "BETA INC", 200, 2000, ""), (CCC, "GAMMA INC", 30, 300, ""), (DDD, "DELTA INC", 40, 400, ""),
+              (EEE, "EPSILON INC", 50, 500, ""), (FFF, "ZETA INC", 70, 700, "")]
     f = [("a1", 1, P, "13F-HR", "", "DOUBLE", book, "10-AUG-2026"),                              # the whole list again under the wrong mark
          ("a1n", 1, P, "13F-HR/A", "NEW HOLDINGS", "DOUBLE", again, "20-AUG-2026"),
          ("a2", 2, P, "13F-HR", "", "ADDS", book, "10-AUG-2026"),                                # a true addition: lines the report did not have
          ("a2n", 2, P, "13F-HR/A", "NEW HOLDINGS", "ADDS", [(EEE, "EPSILON INC", 50, 500, "")], "20-AUG-2026"),
-         ("a3", 3, P, "13F-HR", "", "ONE MORE LOT", book, "10-AUG-2026"),                        # one line of four again: an addition, the report stands
+         ("a3", 3, P, "13F-HR", "", "ONE MORE LOT", book, "10-AUG-2026"),                        # another lot of one line of four: an addition
          ("a3n", 3, P, "13F-HR/A", "NEW HOLDINGS", "ONE MORE LOT", [(AAA, "ALPHA INC", 25, 250, "")], "20-AUG-2026"),
-         ("a4", 4, P, "13F-HR", "", "THEN ADDS", book, "10-AUG-2026"),                           # the report again, and then a true addition to it
+         ("a4", 4, P, "13F-HR", "", "THEN ADDS", book, "10-AUG-2026"),                           # the list again, and then a true addition to it
          ("a4n", 4, P, "13F-HR/A", "NEW HOLDINGS", "THEN ADDS", again, "20-AUG-2026"),
-         ("a4m", 4, P, "13F-HR/A", "NEW HOLDINGS", "THEN ADDS", [(FFF, "ZETA INC", 70, 700, "")], "25-AUG-2026")]
+         ("a4m", 4, P, "13F-HR/A", "NEW HOLDINGS", "THEN ADDS", [(FFF, "ZETA INC", 70, 700, "")], "25-AUG-2026"),
+         ("a5", 5, P, "13F-HR", "", "PART AGAIN", book + [(EEE, "EPSILON INC", 50, 500, "")], "10-AUG-2026"),   # two lines of five filed again, share for share
+         ("a5n", 5, P, "13F-HR/A", "NEW HOLDINGS", "PART AGAIN", [(CCC, "GAMMA INC", 300, 3000, ""), (DDD, "DELTA INC", 400, 4000, "")], "20-AUG-2026"),
+         ("a6", 6, P, "13F-HR", "", "SHORT FIRST", book[:2], "10-AUG-2026"),                     # a short first report, then the full list
+         ("a6n", 6, P, "13F-HR/A", "NEW HOLDINGS", "SHORT FIRST", longer, "20-AUG-2026")]
     db = fresh()
     B.load_window(db, window(f), "w", {P})
     s = B.standing(db, P)
     assert s[1]["accs"] == ["a1n"] and s[1]["amended"] and s[1]["again"] == 1
-    assert s[2]["accs"] == ["a2", "a2n"] and s[2]["again"] == 0
+    assert s[2]["accs"] == ["a2", "a2n"] and s[2]["again"] == 0 and s[2]["amended"]
     assert s[3]["accs"] == ["a3", "a3n"] and s[3]["again"] == 0
     assert s[4]["accs"] == ["a4n", "a4m"] and s[4]["again"] == 1
+    assert s[5]["accs"] == ["a5"] and s[5]["again"] == 1 and not s[5]["amended"] and s[5]["filed"] == "2026-08-10"
+    assert s[6]["accs"] == ["a6n"] and s[6]["again"] == 1
     B.positions(db, {P: s})
     got = {}
     for cik, cusip, sh in db.execute("SELECT cik, cusip, sh FROM pos"):
@@ -132,7 +140,11 @@ def test_an_amendment_marked_new_holdings_that_is_the_report_again_restates_it()
     assert got[2] == {AAA: 100, BBB: 200, CCC: 300, DDD: 400, EEE: 50}
     assert got[3] == {AAA: 125, BBB: 200, CCC: 300, DDD: 400}
     assert got[4] == {AAA: 100, BBB: 210, CCC: 300, EEE: 50, FFF: 70}
-    assert not B.again(set(), {1}) and not B.again({1}, set()) and B.again({1, 2}, {1, 2, 3}) and not B.again({1, 9, 8}, {1, 2, 3})
+    assert got[5] == {AAA: 100, BBB: 200, CCC: 300, DDD: 400, EEE: 50}                          # nothing counted twice
+    assert got[6] == {AAA: 900, BBB: 200, CCC: 30, DDD: 40, EEE: 50, FFF: 70}
+    nh = B.new_holdings
+    assert nh({}, {1: 5.0}) == "adds" and nh({1: 5.0}, {}) == "adds" and nh({9: 1.0}, {1: 5.0, 2: 5.0}) == "adds"
+    assert nh({1: 5.0, 2: 9.0}, {1: 5.0, 2: 5.0, 3: 5.0}) == "restates" and nh({1: 5.0}, {1: 5.0, 2: 5.0, 3: 5.0}) == "repeats" and nh({1: 1.0}, {1: 5.0, 2: 5.0, 3: 5.0}) == "adds"
 
 
 def test_the_price_is_the_filers_median_so_a_thousands_filer_moves_nothing():

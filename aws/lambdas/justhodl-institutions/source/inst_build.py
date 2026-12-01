@@ -8,7 +8,7 @@ tables, so one loader reads both.
 What is built here, for the newest complete quarter P against the quarter before P0:
 
   * one table per manager and quarter: the filing that stands (a restatement replaces, "new holdings" adds - unless
-    the amendment is the report over again, which would count the manager's book twice: then it restates)
+    the amendment is the list over again, which would count the manager's book twice: then it restates)
   * a reference price per security = the median of value / shares over every filer that holds it, so a filer that
     still writes thousands, or mistypes a value, moves nothing. Every dollar figure is shares x that price.
   * per security: who holds it, who is new, who left, who added, who cut, and the shares and dollars that moved -
@@ -43,7 +43,8 @@ TOO_LARGE = 3.0              # a position above 3 x the company's shares outstan
 ODD_LOW, ODD_HIGH = 0.2, 5.0 # a row whose own value / shares is this far from the filers' median price is set aside
 ODD_MIN_HOLDERS = 5          # ... when at least this many filers price the security
 BOOK_LOW, BOOK_HIGH = 0.25, 4.0   # a manager whose book changed size beyond this between the quarters changed what it reports
-AGAIN = 0.5                  # an amendment marked "new holdings" is the report again when half its lines are already in it and it covers half of it
+AGAIN = 0.5                  # an amendment marked "new holdings" that brings back half of what stands is the list again: it restates
+SAME_LOT = 0.2               # ... and a line of it is a repeat when it already stands with a share count within a fifth
 LIFE_SHARE, LIFE_MIN = 0.03, 20   # a security nearly nobody held the quarter before (or holds now) is a new listing (or gone)
 TOP_HOLDERS, TOP_MOVERS = 25, 15
 MONTHS = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
@@ -211,31 +212,41 @@ def load_window(db, zf, win, periods, batch=50000):
 
 
 def lines_of(db, accs):
-    """{acc: {(cusip, put / call, kind)}}: the lines of a handful of filings, in one pass over the rows."""
+    """{acc: {(cusip, put / call, kind): shares}}: the lines of a handful of filings, in one pass over the rows."""
     out, accs = {}, sorted(set(accs))
     for i in range(0, len(accs), 400):
         part = accs[i:i + 400]
-        for acc, cusip, putcall, kind in db.execute("SELECT DISTINCT acc, cusip, putcall, kind FROM info WHERE acc IN (%s)" % ",".join("?" * len(part)), part):
-            out.setdefault(acc, set()).add((cusip, putcall, kind))
+        q = "SELECT acc, cusip, putcall, kind, SUM(shares) FROM info WHERE acc IN (%s) GROUP BY acc, cusip, putcall, kind" % ",".join("?" * len(part))
+        for acc, cusip, putcall, kind, sh in db.execute(q, part):
+            out.setdefault(acc, {})[(cusip, putcall, kind)] = sh or 0.0
     return out
 
 
-def again(add, base, share=AGAIN):
-    """Is an amendment marked "new holdings" the report over again? `add` is the amendment's lines, `base` the lines
-    of what stands. A true addition brings lines the report did not have. A whole list filed under that mark brings
-    the report's own lines back - and adding it would count the manager's book twice (American Century, 2026 Q3:
-    2,926 of its 2,933 lines; First Eagle, Assenagon, Cantor the quarter before)."""
+def new_holdings(add, base):
+    """What an amendment marked "new holdings" is: "adds" | "restates" | "repeats". `add` is the amendment's lines
+    {line: shares}, `base` the lines of what stands.
+
+      restates  it brings back half or more of the lines that stand: the whole list again under the wrong mark
+                (American Century, 2026 Q3: 2,926 of 2,926 lines; First Eagle, Assenagon, Cantor the quarter before).
+                Adding it would count the manager's book twice.
+      repeats   half or more of its lines already stand with the same share count: part of the report filed again.
+                It changes nothing.
+      adds      anything else - lines the report did not have, or another lot of a line it had - as the form says."""
     if not add or not base:
-        return False
-    both = len(add & base)
-    return both >= share * len(add) and both >= share * len(base)
+        return "adds"
+    both = [k for k in add if k in base]
+    if len(both) >= AGAIN * len(base):
+        return "restates"
+    same = sum(1 for k in both if base[k] > 0 and add[k] > 0 and abs(add[k] / base[k] - 1.0) <= SAME_LOT)
+    return "repeats" if same >= AGAIN * len(add) else "adds"
 
 
 def standing(db, period):
     """{cik: {accs, name, filed, amended, filings, again}}: the filing or filings that stand for a manager's quarter.
     In filing order: an original replaces what stood; an amendment marked "new holdings" adds to it - unless it is the
-    report over again (`again`), which restates it; any other amendment restates it. A filing with no position rows
-    changes nothing. `again` counts the amendments read as a restatement against their own mark."""
+    list again, which restates it, or a repeat of part of it, which changes nothing (`new_holdings`); any other
+    amendment restates it. A filing with no position rows changes nothing. `again` counts the amendments not read as
+    their mark says."""
     out, filed_by = {}, {}
     q = """SELECT s.acc, s.cik, s.filed, s.type, COALESCE(c.amend_type, ''), COALESCE(c.name, ''), s.n
            FROM sub s LEFT JOIN cover c ON c.acc = s.acc WHERE s.period = ? ORDER BY s.cik, s.filed, s.acc"""
@@ -246,20 +257,26 @@ def standing(db, period):
             m["name"] = name
         if n:
             filed_by.setdefault(cik, []).append((acc, filed, typ, atype))
-    adds = [cik for cik, lst in filed_by.items() if any(typ != "13F-HR" and atype.startswith("NEW") for _a, _f, typ, atype in lst)]
-    lines = lines_of(db, [f[0] for cik in adds for f in filed_by[cik]]) if adds else {}
+    marked = [cik for cik, lst in filed_by.items() if any(typ != "13F-HR" and atype.startswith("NEW") for _a, _f, typ, atype in lst)]
+    lines = lines_of(db, [f[0] for cik in marked for f in filed_by[cik]]) if marked else {}
     for cik, lst in filed_by.items():
         m = out[cik]
         for acc, filed, typ, atype in lst:
-            if typ == "13F-HR":
-                m["accs"] = [acc]
-            elif atype.startswith("NEW") and not again(lines.get(acc) or set(), set().union(*[lines.get(a) or set() for a in m["accs"]])):
+            what = "restates"
+            if typ != "13F-HR" and atype.startswith("NEW"):
+                base = {}
+                for a in m["accs"]:
+                    for k, sh in (lines.get(a) or {}).items():
+                        base[k] = base.get(k, 0.0) + sh
+                what = new_holdings(lines.get(acc) or {}, base)
+                m["again"] += what != "adds"
+            if what == "repeats":
+                continue
+            if what == "adds":
                 m["accs"].append(acc)
-                m["amended"] = True
             else:
-                m["again"] += 1 if atype.startswith("NEW") and m["accs"] else 0
                 m["accs"] = [acc]
-                m["amended"] = True
+            m["amended"] = m["amended"] or typ != "13F-HR"
             m["filed"] = filed
     return {cik: m for cik, m in out.items() if m["accs"]}
 
