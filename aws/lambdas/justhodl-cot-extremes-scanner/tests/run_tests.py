@@ -527,7 +527,10 @@ def a_run_publishes_v2_to_the_figure_then_the_desk_and_a_second_run_rewrites_no_
         report = "tff" if info["category"] in L.FINANCIAL_CATS else "disagg"
         history = cot_data.parse_rows(W.records(panel, report, info["cftc_code"], cot_data.FIELDS[report], since)[:280], report, info["cftc_code"], TODAY)
         want = cot_data.summarize(row["contract"], info, {"history": history, "report_type": report, "refresh_status": "FETCHED"}, TODAY)
-        assert row == want and row["status"] == "ok" and row["report_date"] == LAST.isoformat() and row["n_prior_observations"] == 263
+        assert row == want and row["status"] == "ok" and row["report_date"] == LAST.isoformat()
+        # the weekly reports after `since` up to LAST, less the current one: 263 from Friday to Monday, 262 from Tuesday to
+        # Thursday (the new Tuesday's report is not out, and the window has moved on a week). A fixed 263 held the fleet's deploys.
+        assert row["n_prior_observations"] == ((LAST - date.fromisoformat(since)).days - 1) // 7 in (262, 263)
         assert v2["histories"][row["contract"]]["history"] == history and json.loads(FAKE.store["cot/history/%s.json" % row["contract"]])["history"] == history
     desk = json.loads(FAKE.store["data/cot-desk.json"])
     assert desk["schema"] == "cot-desk.v1" and desk["version"] == "3.1.0" and desk["first_read_at"] and len(desk["markets"]) == len(MARKETS)
