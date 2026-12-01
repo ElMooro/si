@@ -600,6 +600,46 @@ def polygon_grouped(day, key):
     return out
 
 
+# v1.4 (2026-12-01, Khalid: "substitute the data i get from massive ... they are about to cancel my account"): a session the
+# warehouse already holds is read from the warehouse - Massive's own whole-market file (justhodl-polygon-full, 02:29 UTC)
+# or the stand-in built from FMP's (justhodl-us-eod, 02:44 UTC): same key, same envelope - and Massive is asked only for a
+# session that is not there yet.  A refusal no longer loses the run: the sessions the warehouse held are appended and the
+# newest follows the day after.  A weekday without a file is "no session" only when the stand-in's manifest says so;
+# otherwise the append stops before it, so a bank is never given a hole.
+GROUPED_KEY = "data/warm/polygon-full/grouped/%04d/%s.json.gz"
+US_EOD_MANIFEST = "data/warm/us-eod/manifest.json"
+STAND_IN_SRC = "fmp-eod-bulk:stand-in"
+WHOLE_MARKET_MIN = 5000
+
+
+def _warehouse_json(key):
+    try:
+        raw = s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
+        return json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+    except Exception:
+        return None
+
+
+def warehouse_grouped(day):
+    """One session's whole-market file as the warehouse holds it: ({ticker: [ts, o, h, l, c, v]}, per-bar producer label),
+    or (None, None) when no file is there, it cannot be read or it is not a whole market."""
+    doc = _warehouse_json(GROUPED_KEY % (day.year, day.isoformat()))
+    if not isinstance(doc, dict):
+        return None, None
+    ts = session_open_ts(day)
+    out = {}
+    for row in doc.get("results") or []:
+        t = row.get("T") if isinstance(row, dict) else None
+        if not isinstance(t, str):
+            continue
+        cand = [ts, row.get("o"), row.get("h"), row.get("l"), row.get("c"), row.get("v")]
+        if valid_bar(cand):
+            out[t.upper()] = cand
+    if len(out) < WHOLE_MARKET_MIN:
+        return None, None
+    return out, (STAND_IN_SRC if doc.get("stand_in") else POLY_SRC)
+
+
 def poly_ticker(sym):
     """'US:BRK.B' / 'NYSE:BRK.B' -> 'BRK.B'; None for anything that is not a plain US listing (futures, funds, FX...)."""
     if ":" not in str(sym):
@@ -615,9 +655,10 @@ def polygon_append(event, context):
     """mode=polygon-append: append the sessions missing from each banked US name from Polygon grouped daily aggregates."""
     from datetime import date as _date, timedelta as _td
     from managed_secret import managed_secret
-    key = managed_secret(("POLYGON_KEY", "POLYGON_API_KEY", "POLY_KEY"), ("/justhodl/polygon/api-key",))
-    if not key:
-        raise RuntimeError("no Polygon key (env POLYGON_KEY or SSM /justhodl/polygon/api-key)")
+    try:
+        key = managed_secret(("POLYGON_KEY", "POLYGON_API_KEY", "POLY_KEY"), ("/justhodl/polygon/api-key",))
+    except Exception:
+        key = None                               # without a key the warehouse is still read
     idx = _gj(UNIV_IDX_KEY, {"symbols": {}})
     syms = idx.get("symbols") or {}
     last_ok = last_completed_session()
@@ -660,20 +701,37 @@ def polygon_append(event, context):
         d = d - _td(days=1)
     dates.sort()
     grouped, calls, holidays = {}, 0, []
+    src_of, refused, waiting, asked = {}, None, [], set()
+    no_session = set((_warehouse_json(US_EOD_MANIFEST) or {}).get("no_session") or [])
     t_last = 0.0
     for day in dates:
         if context and context.get_remaining_time_in_millis() < 120000:
             break
-        wait = t_last + POLY_CALL_GAP_S - time.monotonic()
-        if wait > 0:
-            time.sleep(wait)
-        t_last = time.monotonic()
-        rows = polygon_grouped(day, key)
-        calls += 1
+        rows, src_of[day] = warehouse_grouped(day)
+        if rows is None and day.isoformat() in no_session:
+            rows = {}
+        elif rows is None:
+            if not key:
+                refused = "no key"
+            else:
+                wait = t_last + POLY_CALL_GAP_S - time.monotonic()
+                if wait > 0:
+                    time.sleep(wait)
+                t_last = time.monotonic()
+                calls += 1
+                try:
+                    rows, src_of[day] = polygon_grouped(day, key), POLY_SRC
+                    asked.add(day)
+                except Exception as e:           # refused or down: its name only, never its text
+                    refused = type(e).__name__
+            if refused:
+                waiting = [x.isoformat() for x in dates if x >= day]
+                break
         if rows:
             grouped[day] = rows
         else:
             holidays.append(day.isoformat())
+    src_by_ts = {session_open_ts(day): src_of.get(day) or POLY_SRC for day in grouped}
     done = fail = skipped = 0
     appended_rows = 0
     per_sym = {}
@@ -703,7 +761,11 @@ def polygon_append(event, context):
             if not rows:
                 skipped += 1
                 continue
-            doc = merged_document(old, rows, old.get("symbol") or sym, old.get("tv_symbol") or sym, POLY_SRC)
+            doc = old
+            for src in (POLY_SRC, STAND_IN_SRC):
+                part = [r for r in rows if src_by_ts.get(r[0], POLY_SRC) == src]
+                if part:
+                    doc = merged_document(doc, part, old.get("symbol") or sym, old.get("tv_symbol") or sym, src)
             s3.put_object(Bucket=BUCKET, Key=key_s3, Body=gzip.compress(json.dumps(doc).encode()),
                           ContentType="application/gzip", CacheControl="public, max-age=900")
             syms[sym] = {"key": key_s3, "n": doc["n"], "first": doc["first_date"], "last": doc["last_date"], "as_of": doc["as_of"]}
@@ -720,7 +782,10 @@ def polygon_append(event, context):
     cur["n_symbols"] = len(cur["symbols"])
     cur["polygon_append"] = {"at": cur["updated_at"], "through": last_ok.isoformat(), "dates": [x.isoformat() for x in sorted(grouped)], "holidays_or_unavailable": holidays,
                             "calls": calls, "symbols_needing": len(todo), "appended_symbols": done, "appended_rows": appended_rows, "failed": fail, "skipped": skipped,
-                            "gap_older_than_window": too_old}
+                            "gap_older_than_window": too_old,
+                            "from_warehouse": [x.isoformat() for x in sorted(grouped) if x not in asked],
+                            "from_stand_in": [x.isoformat() for x in sorted(grouped) if src_of.get(x) == STAND_IN_SRC],
+                            "massive_refused": refused, "waiting_for_the_warehouse": waiting}
     s3.put_object(Bucket=BUCKET, Key=UNIV_IDX_KEY, Body=json.dumps(cur, default=str).encode(),
                   ContentType="application/json", CacheControl="no-cache")
     return {"ok": True, "mode": "polygon-append", **cur["polygon_append"], "sample": dict(list(per_sym.items())[:5])}
