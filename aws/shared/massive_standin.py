@@ -496,12 +496,16 @@ def _details(ticker, q, now):
     if not isinstance(res, dict) or res.get("ticker") != ticker:
         return None
     res = dict(res)
-    note = {"source": "%s ticker-details" % where, "as_of": written, "market_cap": "as banked"}
-    shares = res.get("weighted_shares_outstanding") or res.get("share_class_shares_outstanding")
-    close, day = _newest_close(ticker) if res.get("market") == "stocks" else (None, None)
-    if shares and close:
-        res["market_cap"] = round(float(shares) * close, 2)
-        note["market_cap"] = "shares outstanding as banked x the close of %s" % day
+    note = {"source": "%s ticker-details" % where, "as_of": written}
+    if res.get("market_cap"):
+        # Massive's own figure is weighted shares outstanding x a daily close (measured 2026-12-02: the close before the
+        # newest one at 03:25 UTC).  A banked figure is days old, so it is worked again; a fund has none and gets none.
+        note["market_cap"] = "as banked"
+        shares = res.get("weighted_shares_outstanding") or res.get("share_class_shares_outstanding")
+        close, day = _newest_close(ticker) if res.get("market") == "stocks" else (None, None)
+        if shares and close:
+            res["market_cap"] = round(float(shares) * close, 2)
+            note["market_cap"] = "shares outstanding as banked x the close of %s" % day
     return json.dumps({"request_id": "stand-in", "results": res, "status": "OK", "stand_in": note}, separators=(",", ":")).encode()
 
 

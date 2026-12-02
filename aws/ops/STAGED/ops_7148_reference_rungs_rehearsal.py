@@ -122,22 +122,31 @@ def main():
             say("market=%s: %s" % (market, "%d rows on the first page, %s" % (len(o["results"]), o["stand_in"]) if o else "not answered (the kept list is older than %d days, or absent)" % MS.REFERENCE_STALE_DAYS))
 
         r.section("2. details")
-        apart, lines = [], []
+        lines, mine_ok, theirs_ok, compared, funds = [], 0, 0, 0, []
+        a, b = (now - timedelta(days=12)).date().isoformat(), now.date().isoformat()
         for t in NAMES:
             url = "https://api.polygon.io/v3/reference/tickers/%s" % t
             o, ms_ = ours(url)
             m, err = massive(url)
             mr, orr = (m or {}).get("results") or {}, (o or {}).get("results") or {}
-            if o and m and mr.get("market_cap") and orr.get("market_cap"):
-                apart.append(abs(orr["market_cap"] / mr["market_cap"] - 1) * 100)
-            lines.append("%s: ours cap %s shares %s (%s; %.0f ms) | Massive cap %s shares %s%s" % (
-                t, orr.get("market_cap"), orr.get("weighted_shares_outstanding"), (o or {}).get("stand_in"), ms_, mr.get("market_cap"), mr.get("weighted_shares_outstanding"), " [%s]" % err if err else ""))
-        for line in lines[:6]:
+            bars, _ = ours("https://api.polygon.io/v2/aggs/ticker/%s/range/1/day/%s/%s?adjusted=true&sort=asc&limit=50" % (t, a, b))
+            closes = [x.get("c") for x in (bars or {}).get("results") or []][-4:]
+            shares = mr.get("weighted_shares_outstanding") or orr.get("weighted_shares_outstanding")
+            if ("market_cap" in mr) != ("market_cap" in orr):
+                funds.append(t)
+            if mr.get("market_cap") and orr.get("market_cap") and shares and closes:
+                compared += 1
+                ip, tp = orr["market_cap"] / shares, mr["market_cap"] / shares
+                mine_ok += 1 if abs(ip / closes[-1] - 1) < 0.002 else 0
+                theirs_ok += 1 if any(abs(tp / c - 1) < 0.002 for c in closes) else 0
+                lines.append("%s: ours %.2f a share (%s; %.0f ms) | Massive %.2f a share | the last closes on file %s" % (t, ip, (o or {}).get("stand_in"), ms_, tp, closes))
+            else:
+                lines.append("%s: ours cap %s | Massive cap %s%s (a fund carries none)" % (t, orr.get("market_cap"), mr.get("market_cap"), " [%s]" % err if err else ""))
+        for line in lines[:7]:
             say(line)
-        if apart:
-            check(len(apart) >= 8 and sorted(apart)[len(apart) // 2] < 2.0 and max(apart) < 8.0, "market cap: %d names compared, median %.2f%% apart, worst %.2f%%" % (len(apart), sorted(apart)[len(apart) // 2], max(apart)))
-        else:
-            check(False, "no market cap could be compared")
+        check(compared >= 8 and mine_ok == compared, "market cap: on %d of %d names ours is the banked share count x the newest close on file" % (mine_ok, compared))
+        check(theirs_ok >= compared - 1, "market cap: on %d of %d names Massive's own figure is the same share count x one of the last four closes (it trails by a session at this hour)" % (theirs_ok, compared))
+        check(not funds, "a name has a market cap from us exactly when it has one from Massive (differ: %s)" % funds)
         o, _ = ours("https://api.polygon.io/v3/reference/tickers/AAPL")
         same = sorted(k for k in ((massive("https://api.polygon.io/v3/reference/tickers/AAPL")[0] or {}).get("results") or {}) if k not in ((o or {}).get("results") or {}))
         check(o is not None and not same, "details carry every field Massive's do (missing: %s)" % same)

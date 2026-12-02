@@ -233,7 +233,8 @@ def test_details_are_the_banked_ones_with_a_market_cap_worked_from_the_newest_cl
         "ticker": "AAPL", "name": "Apple Inc.", "market": "stocks", "type": "CS", "market_cap": 1.0, "weighted_shares_outstanding": 100, "share_class_shares_outstanding": 90}}, days_old=4)
     s3.keep(ms.BANK_ROOT + "ticker-details/OLD.json.gz", {"status": "OK", "results": {"ticker": "OLD", "market": "stocks", "market_cap": 5.0, "weighted_shares_outstanding": 10}}, days_old=4)
     s3.keep(ms.BANK_ROOT + "ticker-details/BRK.B.json.gz", {"status": "OK", "results": {"ticker": "BRK.B", "market": "stocks", "market_cap": 7.0, "share_class_shares_outstanding": 3}})
-    s3.store[ms.TODAY_KEY] = gzip.compress(json.dumps({"session": "2026-12-02", "rows": {"AAPL": [200, 204, 199, 202, 50000]}}).encode())
+    s3.keep(ms.BANK_ROOT + "ticker-details/SPY.json.gz", {"status": "OK", "results": {"ticker": "SPY", "market": "stocks", "type": "ETF", "share_class_shares_outstanding": 1000}})
+    s3.store[ms.TODAY_KEY] = gzip.compress(json.dumps({"session": "2026-12-02", "rows": {"AAPL": [200, 204, 199, 202, 50000], "SPY": [600, 601, 599, 600, 9000]}}).encode())
     s3.store[ms.GROUPED_KEY % ("2026", "2026-12-01")] = gzip.compress(json.dumps({"results": [{"T": "BRK.B", "o": 1, "h": 1, "l": 1, "c": 500, "v": 9}]}).encode())
     got = ask("https://api.polygon.io/v3/reference/tickers/AAPL?apiKey=K")
     assert got["status"] == "OK" and got["results"]["name"] == "Apple Inc." and got["results"]["market_cap"] == 20200.0
@@ -241,6 +242,8 @@ def test_details_are_the_banked_ones_with_a_market_cap_worked_from_the_newest_cl
     assert ask("https://api.polygon.io/v3/reference/tickers/brk.b")["results"]["market_cap"] == 1500.0, "the newest whole-market file when the forming file has no bar"
     old = ask("https://api.polygon.io/v3/reference/tickers/OLD")
     assert old["results"]["market_cap"] == 5.0 and old["stand_in"]["market_cap"] == "as banked", "no close on file: the banked figure, said to be so"
+    fund = ask("https://api.polygon.io/v3/reference/tickers/SPY")
+    assert "market_cap" not in fund["results"] and fund["stand_in"] == {"source": "polygon-bank ticker-details", "as_of": "2026-12-01"}, "Massive gives a fund no market cap: none is made"
     for bad in ("AAPL?date=2024-01-02", "NOPE", "types", "AAPL/events"):
         assert ask("https://api.polygon.io/v3/reference/tickers/" + bad) is None, bad
     aged = fresh()
