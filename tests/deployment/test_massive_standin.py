@@ -388,7 +388,8 @@ def test_news_is_the_three_publishers_massive_carries_from_the_banked_days():
         news_row("TSLA", "2026-12-01 12:00:00", "https://seekingalpha.com/article/1", "another publisher"),
         news_row("AMD", "not a time", "https://www.zacks.com/stock/news/2/amd", "no stamp")])
     s3.keep(ms.NEWS_ROOT + "news-press-releases-latest/2026-12-01.json.gz", [
-        news_row("KO", "2026-11-30 08:00:00", "https://www.globenewswire.com/news-release/2026/11/30/1/ko.html", "Coca-Cola K")])
+        news_row("KO", "2026-11-30 08:00:00", "https://www.globenewswire.com/news-release/2026/11/30/1/ko.html", "Coca-Cola K"),
+        news_row(None, "2026-12-01 17:00:00", "https://www.globenewswire.com/news-release/2026/12/01/2/nobody.html", "tied to no company")])
     s3.keep(ms.NEWS_ROOT + "news-stock-latest/2026-11-29.json.gz", [
         news_row("AAPL", "2026-11-28 12:00:00", "https://www.zacks.com/stock/news/0/apple-old", "Apple old"), news_row("AAPL", "2026-12-01 09:30:00", apple, "Apple A")])
     ms._news_cache.clear()

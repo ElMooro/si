@@ -98,17 +98,21 @@ def main():
             say("   a day, ours / Massive's: %s" % {d: "%d/%d" % (dm.get(d, 0), dt.get(d, 0)) for d in sorted(set(dm) | set(dt))[-8:]})
             pm, pt = Counter(a["publisher"]["name"] for a in M), Counter((a.get("publisher") or {}).get("name") for a in T)
             say("   publishers, ours: %s | Massive's: %s" % (dict(pm), dict(pt.most_common(4))))
-            full = sorted(d for d in dt if d in dm and d < (now - timedelta(hours=30)).date().isoformat())[-3:]
-            tm, tt = {norm(a["title"]) for a in M if a["published_utc"][:10] in full}, {norm(a["title"]) for a in T if a["published_utc"][:10] in full}
+            lo, hi = max(M[-1]["published_utc"], T[-1]["published_utc"]) if M else "", min(M[0]["published_utc"], T[0]["published_utc"]) if M else ""
+            full = "%s .. %s" % (lo, hi)                               # the stretch both answers cover
+            pad = lambda stamp, hours: (datetime.strptime(stamp[:19], "%Y-%m-%dT%H:%M:%S") + timedelta(hours=hours)).strftime("%Y-%m-%dT%H:%M:%SZ")      # noqa: E731
+            tt = {norm(a["title"]) for a in T if lo and pad(lo, 3) <= a["published_utc"] <= pad(hi, -3)}       # FMP stamps some publishers two hours late
+            tm = {norm(a["title"]) for a in M}
             share = len(tm & tt) / max(1, len(tt))
-            say("   on %s: Massive's %d articles, ours %d, the same title %d (%.0f%% of Massive's)" % (full, len(tt), len(tm), len(tm & tt), 100 * share))
+            say("   in %s: Massive's %d articles, the same title in ours %d (%.0f%% of Massive's)" % (full, len(tt), len(tm & tt), 100 * share))
             nt = sorted(len(a["tickers"]) for a in M)
             say("   tickers an article, ours: median %d, none on %d of %d; Massive's median %d" % (
                 nt[len(nt) // 2] if nt else 0, sum(1 for x in nt if x == 0), len(nt), sorted(len(a.get("tickers") or []) for a in T)[len(T) // 2]))
             lag = (datetime.strptime(T[0]["published_utc"][:19], "%Y-%m-%dT%H:%M:%S") - datetime.strptime(M[0]["published_utc"][:19], "%Y-%m-%dT%H:%M:%S")).total_seconds() / 3600 if M else None
             say("   our newest article is %.1f hours older than Massive's newest (the bank writes a day's file once, late in the evening UTC)" % lag)
-            check(len(M) >= 300 and set(pm) <= {"Zacks Investment Research", "The Motley Fool", "GlobeNewswire Inc."} and share >= 0.4 and lag is not None and lag <= 48,
-                  "the stand-in gives Massive's three publishers, at least four in ten of Massive's own articles on full days, no more than two days behind")
+            check(len(M) >= 300 and set(pm) <= {"Zacks Investment Research", "The Motley Fool", "GlobeNewswire Inc."} and len(tt) >= 50 and share >= 0.4 and lag is not None and lag <= 48
+                  and all(a["tickers"] for a in M),
+                  "the stand-in gives Massive's three publishers, every article with a ticker, at least four in ten of Massive's own articles in the stretch both cover, no more than two days behind")
             keys = set(M[0]) if M else set()
             check({"id", "publisher", "title", "published_utc", "article_url", "tickers", "description", "keywords", "insights"} <= keys,
                   "an article carries the fields the four engines read: %s" % sorted(keys))

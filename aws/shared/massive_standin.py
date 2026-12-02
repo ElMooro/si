@@ -720,7 +720,8 @@ def _news(u, q, now):
                 seen[url] = art
     if newest_file is None or (today - datetime.strptime(newest_file, "%Y-%m-%d").date()).days > NEWS_STALE_DAYS:
         return None                                   # the feed stopped: not an answer for "the news"
-    rows = [a for a in seen.values() if _ranged(q, field, a[field]) and (not ticker or ticker in a["tickers"])]
+    # Massive gives no article without a ticker (ops 7175: none of 2,000); a press release FMP ties to no company is left out
+    rows = [a for a in seen.values() if a["tickers"] and _ranged(q, field, a[field]) and (not ticker or ticker in a["tickers"])]
     rows.sort(key=lambda a: (a[field], a["id"]), reverse=(order != "asc"))
     note = {"source": "fmp news bank", "newest_day_kept": newest_file, "days_read": back + 1, "publishers": sorted(v[0] for v in NEWS_PUBLISHERS.values()),
             "not_carried": ["insights", "keywords", "author"]}
