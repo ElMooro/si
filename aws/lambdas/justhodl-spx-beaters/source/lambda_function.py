@@ -25,6 +25,11 @@ score multiplier. Score = weighted average of AVAILABLE legs (weights
 renormalize; >=2 legs required to list). Honest partials: first runs
 carry a short ledger -> 12-1 flagged partial until 53 weeks accrue.
 """
+try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 import gzip
 import io
 import json

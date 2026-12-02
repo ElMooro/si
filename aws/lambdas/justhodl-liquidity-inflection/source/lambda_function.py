@@ -5,6 +5,11 @@ heuristic scorer and strategy studies below are retained audit material without
 an event route. Current measurements and archival descriptive features confer
 no trade, forecast, closed-loop logging or position-sizing authority.
 """
+try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 import json, os, time, urllib.request, urllib.parse, bisect
 from datetime import datetime, timezone, timedelta
 from statistics import mean, stdev

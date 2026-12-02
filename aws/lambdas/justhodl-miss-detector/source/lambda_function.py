@@ -55,6 +55,11 @@ The miss-summary.json is the INPUT TO THE CALIBRATOR — when a signal type
 has > N near-misses with thresholds within X% of firing, the calibrator will
 propose tightening that threshold. That's the closed loop.
 """
+try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 
 import json
 import os

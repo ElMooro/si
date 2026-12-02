@@ -19,6 +19,11 @@ Blocks (each normalized to [-1..+1], + = risk-on), reweighted over whatever is l
 
 OUTPUT: data/risk-regime.json  (+ data/risk-regime-state.json for transition alerts)
 """
+try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 import json, os, time, urllib.request, urllib.parse, statistics
 from datetime import datetime, timezone, timedelta
 from concurrent.futures import ThreadPoolExecutor, as_completed

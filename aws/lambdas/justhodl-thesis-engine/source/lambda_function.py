@@ -18,6 +18,11 @@ Only FDR survivors that are firing today emit into justhodl-signals.
 
 Output: data/thesis-engine.json   State: data/thesis-state-v2.json.gz
 """
+try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 
 import gzip
 import io

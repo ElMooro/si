@@ -13,6 +13,11 @@ supply_chain_laggards → harvester (eng:supply-chain-graph), measure-before-tru
 Powers supply-chain.html (d3 SPLC-style visual). Perf via Polygon grouped-daily (scales).
 Honest scope: curated hubs, not paid full-universe.
 """
+try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 import json
 import os
 import time

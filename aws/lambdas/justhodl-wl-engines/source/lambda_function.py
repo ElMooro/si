@@ -23,6 +23,11 @@ Performance: rolling z-scores are computed ONCE PER SYMBOL in O(n) with
 running sums (naive per-member recomputation would be ~800M ops and time
 out), stored as array('f') to keep 2,900 symbols x 1,746 weeks in ~20MB.
 """
+try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 
 import gzip
 import io

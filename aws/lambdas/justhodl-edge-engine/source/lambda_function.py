@@ -1,3 +1,8 @@
+try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 import json, os, sys, boto3, urllib.request, time, concurrent.futures
 from datetime import datetime, timezone
 try:

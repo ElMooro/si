@@ -19,6 +19,11 @@ Families:
   TURN        top/bottom marks|signals|before|after ...
   CONDITIONAL when|if ... then/expect/→ ...
 """
+try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 from public_brain_projection import playbook_public
 import json
 import re

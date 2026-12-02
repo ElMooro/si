@@ -14,6 +14,11 @@ Two modes on one Lambda:
 Cost: ~390 invocations/day at 128-512MB — free-tier dust. Websocket DO is
 the future upgrade path if 60s granularity ever proves insufficient.
 """
+try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 import json, gzip, os, time, urllib.request, urllib.parse
 from datetime import datetime, timezone
 import boto3

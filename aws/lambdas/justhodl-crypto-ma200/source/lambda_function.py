@@ -12,6 +12,11 @@ grades excess-vs-SPY. Crypto grading needs an excess-vs-BTC benchmark path — a
 separate build. Until then this is a clean detector, measure-before-trust still
 applies before treating the retest as a proven edge.
 """
+try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 import os, json, time, urllib.request
 from datetime import datetime, timezone, timedelta
 from decimal import Decimal
