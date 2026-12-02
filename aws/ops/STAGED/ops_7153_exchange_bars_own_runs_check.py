@@ -5,6 +5,8 @@ starts nothing, writes nothing.  (ops 7138 was its first light, one run by hand 
 
   the schedule   justhodl-exchange-bars-daily, cron(20 0 * * ? *) UTC
   an own run     adds the day that just finished to each symbol it keeps; a symbol the price bank keeps fresh is left to it
+  1.1.0          (deployed 2026-12-02) every coin of Massive's own day files is kept, and the whole-market coin file of a
+                 day is built beside Massive's own - in its place only once Massive has missed two days running
 """
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -13,6 +15,7 @@ import io
 import json
 import re
 import sys
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -96,7 +99,7 @@ def main():
             for t, _, _ in own:
                 per_day[t.date()] = per_day.get(t.date(), 0) + 1
             check(all(n == 1 for n in per_day.values()), "once a day and no more: %s" % {d.isoformat(): n for d, n in sorted(per_day.items())})
-            check(max((secs or 0) for _, secs, _ in own) < 120 and max((mb or 0) for _, _, mb in own) < 400, "an own run is short and light: longest %s s, most memory %s MB" % (
+            check(max((secs or 0) for _, secs, _ in own) < 560 and max((mb or 0) for _, _, mb in own) < 480, "an own run ends inside its time and memory (600 s, 512 MB): longest %s s, most memory %s MB" % (
                 max((secs or 0) for _, secs, _ in own), max((mb or 0) for _, _, mb in own)))
         check(not errors, "no time-out, traceback or error line in its log: %s" % errors[:4])
 
@@ -125,6 +128,42 @@ def main():
             say("   %s: %d days, %s .. %s; newest row %s" % (sym, len(rows), dates[-1] if dates else None, dates[0] if dates else None,
                                                              {k: rows[0].get(k) for k in ("date", "open", "high", "low", "close", "volume")} if rows else None))
             check(dates == sorted(set(dates), reverse=True) and (not dates or dates[0] <= yesterday), "%s: newest first, no day twice, no day still running" % sym)
+        r.section("4. the coin market (1.1.0)")
+        market = man.get("coin_market") or {}
+        day = market.get("day_file") or {}
+        none = sorted(k for k, v in syms.items() if v.get("no_history_since"))
+        slips = {k: v["starts_after_a_unit_slip"] for k, v in syms.items() if v.get("starts_after_a_unit_slip")}
+        say("manifest: %s coins of Massive's files %s; kept here %d, left to the price bank %d, FMP has no history of %d %s; first fills cut at a unit slip: %s" % (
+            market.get("coins"), (market.get("read_from") or [])[-2:], len(kept), len(left), len(none), none[:30], slips))
+        say("the day file: %s" % json.dumps(day)[:900])
+        shelf_days = [o["Key"] for o in s3.list_objects_v2(Bucket=LIVE, Prefix="data/warm/massive-standin/grouped-crypto/", MaxKeys=50).get("Contents", [])]
+        built_days = sorted(o["Key"].rsplit("/", 1)[1][:10] for o in s3.list_objects_v2(Bucket=LIVE, Prefix="data/warm/massive-standin/_built/grouped-crypto/", MaxKeys=1000).get("Contents", []))
+        massive_newest = max((o["Key"].rsplit("/", 1)[1][:10] for o in s3.list_objects_v2(Bucket=LIVE, Prefix="data/warm/polygon-bank/grouped-crypto/%s/" % now.year, MaxKeys=1000).get("Contents", [])), default=None)
+        say("built beside Massive's: %s; in Massive's place: %s; Massive's own newest day file: %s" % (built_days[-6:], shelf_days[-6:], massive_newest))
+        if man.get("version") != "1.1.0" or not market:
+            say("the manifest is still of 1.0.0: the first own run of 1.1.0 is the next 00:20 UTC")
+        else:
+            bm = day.get("beside_massive") or {}
+            check((market.get("coins") or 0) >= 250 and len(kept) + len(left) >= 250, "the market kept: %s coins asked, %d with a history" % (market.get("coins"), len(kept) + len(left)))
+            check(bool(day.get("built_beside_massive")) and bm.get("on_both", 0) >= 200 and bm.get("close_within_1_percent", 0) >= 0.9 * bm.get("on_both", 1),
+                  "a day file was built beside Massive's (%s): %s coins on both, the close within 1%% on %s; FMP's dollars traded %s times Massive's (median)" % (
+                      day.get("built_beside_massive"), bm.get("on_both"), bm.get("close_within_1_percent"), bm.get("dollars_traded_over_massives_median")))
+            frozen = (day.get("massive_file_missing_days_running") or 0) >= 2
+            check(bool(shelf_days) == frozen and bool(day.get("written_in_massives_place")) == frozen,
+                  "the built file stands in Massive's place only once Massive has missed two days (missing now: %s days; in its place: %d files)" % (day.get("massive_file_missing_days_running"), len(shelf_days)))
+            if built_days:
+                key = "data/warm/massive-standin/_built/grouped-crypto/%s/%s.json.gz" % (built_days[-1][:4], built_days[-1])
+                doc = get(key)
+                rows = doc.get("results") or []
+                check(len(rows) >= 200 and all(x["T"].startswith("X:") and x["T"].endswith("USD") and x.get("c") for x in rows), "%s: %d coins, each X:<coin>USD with a close; e.g. %s" % (key.rsplit("/", 1)[1], len(rows), rows[:1]))
+                try:
+                    with urllib.request.urlopen("https://%s.s3.amazonaws.com/%s" % (LIVE, key), timeout=20) as resp:
+                        code = resp.status
+                except urllib.error.HTTPError as e:
+                    code = e.code
+                except Exception as e:                       # noqa: BLE001
+                    code = type(e).__name__
+                check(code == 403, "a stranger asking the bucket for that file by name is refused (HTTP %s)" % code)
         if fails:
             r.fail("%d finding(s)" % len(fails))
             raise SystemExit(1)

@@ -129,9 +129,17 @@ def main():
             say("details: %s" % json.dumps({k: v for k, v in det.items() if k != "shown"}))
             check(out["not_written"] == [] and lst["from"] == "massive" and not lst["frozen"], "nothing refused; Massive feeds the bank, so the list is Massive's own (%d rows)" % lst.get("rows", 0))
             check(det["massive_documents_read"] >= 0.99 * det["tickers"], "Massive's documents read for %d of %d tickers" % (det["massive_documents_read"], det["tickers"]))
-            flat = json.dumps([d for d, _ in built.values()])
-            bad = [w for w in ('"cik"', "figi", "cusip", "isin") if w in flat.lower()]
-            check(len(built) == det["tickers"] and not bad, "%d documents built; identifier fields in them: %s" % (len(built), bad or "none"))
+            def names(x):                                    # every field NAME at any depth (a ticker is called CIK; "advertising" holds "isin": values are not looked at)
+                if isinstance(x, dict):
+                    for k, v in x.items():
+                        yield k
+                        yield from names(v)
+                elif isinstance(x, list):
+                    for v in x:
+                        yield from names(v)
+            fields = Counter(k for d, _ in built.values() for k in names(d))
+            bad = sorted(k for k in fields if k.lower() in RB.IDENTIFIERS or any(w in k.lower() for w in ("figi", "cusip", "isin", "sedol")) or k.lower() == "cik")
+            check(len(built) == det["tickers"] and not bad, "%d documents built; identifier fields in them: %s (field names: %s)" % (len(built), bad or "none", sorted(fields)))
             rows = lists[0] if lists else []
             check(rows and not any(k in row for row in rows for k in RB.IDENTIFIERS), "the list's %d rows carry no identifier; fields %s" % (len(rows), sorted({k for row in rows for k in row})))
             moved = {t: (doc, cur) for t, (doc, cur) in built.items() if cur and cur.get("s") in ("sec", "ledger")}

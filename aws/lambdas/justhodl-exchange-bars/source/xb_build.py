@@ -23,6 +23,7 @@ JUMP = 10.0                         # a close ten times the day before, or a ten
 # the universe is read from Massive's newest day files as the warehouse keeps them, so it stays what it last was the day
 # Massive stops.  Measured (ops 7160): FMP's "volume" of a coin is the DOLLARS traded, worldwide (BTCUSD 11.7 billion on
 # 2026-12-01 at 59,565; 3.2 to 7.1 times Massive's own dollars on the radar's coins) - never a count of coins.
+# Dry run ops 7161: of 37 coins built beside Massive's file of 2026-12-01, the close is within 1% on 36; every stamp equal.
 UNIVERSE_FILES = 10                 # Massive's newest day files the universe is read from
 UNIVERSE_DAYS = 1800                # a universe coin's first fill: one request's span
 UNIVERSE_MAX = 420                  # never more coins than this a run

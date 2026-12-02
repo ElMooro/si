@@ -8,7 +8,7 @@ import hashlib
 import json
 import re
 
-VERSION = "1.0.0"
+VERSION = "1.0.0"               # dry run ops 7161 (2026-12-02): 13,271 documents; the stand-in's answers from them equal Massive's live ones on 8 of 8
 FREEZE_DAYS = 3                 # Massive's list unwritten this many days: the directory makes the list
 MIN_LISTED = 10000              # a list shorter than this is not the list (13,271 on 2026-12-02)
 MAX_MOVE = 0.05                 # the list may not grow or shrink by more than this in one run
