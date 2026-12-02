@@ -191,7 +191,11 @@ test('only banked coins, only intraday, only the dollar tape: every other reques
 });
 test('the worker change is five ledgered hunks and both preservation chains know it',()=>{
  const hash=s=>crypto.createHash('sha256').update(s).digest('hex'),t=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/worker-crypto-tape/transition.json'),'utf8'));
- let raw=fs.readFileSync(path.join(__dirname,'..',t.path),'utf8');assert.equal(hash(raw),t.after_sha256);assert.equal(t.replacements.length,5);
+ let raw=fs.readFileSync(path.join(__dirname,'..',t.path),'utf8');
+ /* 2026-12-02: a later ledgered change (the stand-in for Massive) sits on top of this one; it is peeled first, hunk for hunk. */
+ const later=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/worker-massive-standin/transition.json'),'utf8'));
+ if(hash(raw)===later.after_sha256){for(const e of [...later.replacements].reverse()){assert.equal(raw.split(e.after).length,2);raw=raw.replace(e.after,()=>e.before);}assert.equal(hash(raw),later.before_sha256);}
+ assert.equal(hash(raw),t.after_sha256);assert.equal(t.replacements.length,5);
  for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2);raw=raw.replace(e.after,()=>e.before);}assert.equal(hash(raw),t.before_sha256);
  assert.equal(require('./helpers/worker-userstore-preservation.cjs').normalize(fs.readFileSync(path.join(__dirname,'..',t.path),'utf8'),t.path).length>0,true);
  assert.match(fs.readFileSync(path.join(__dirname,'deployment/worker_userstore_preservation.py'),'utf8'),/def peel_crypto_tape\(raw, file\):[\s\S]*raw = peel_crypto_tape\(raw, file\)\n    raw = peel_crawler_gate\(raw, file\)/);

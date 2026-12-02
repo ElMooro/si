@@ -7,6 +7,7 @@ import { handleAskDesk } from './ask_desk_api.js';
 import {reviewedArtifact, serveReviewedArtifact} from './reviewed-artifacts.js';
 import {warehouseOHLC, formingSession, yahooChartSymbol, isCryptoWarehouse, mergeBarsPrefer, yahooResultToBars, binanceSymbol, binanceKlinesToBars} from './warehouse-ohlc.js';
 import {sameCoinDaily, coinbaseProduct, coinbaseCandlesToBars, formingBars, utcToday, bankLastDay, intradayPlan, intradayPages, intradayBars} from './crypto-tape.js';
+import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference} from './massive-standin.js';
 /**
  * justhodl-data-proxy v2.1.0
  *
@@ -1791,8 +1792,7 @@ export default {
           if (tickers.length) {
             try {
               const snapUrl = `https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers?tickers=${tickers.join(",")}&apiKey=${polygonKey}`;
-              const r = await fetch(snapUrl);
-              const d = await r.json();
+              const d = await snapshotTickers(snapUrl, tickers, env);   /* Massive while it answers; FMP's quotes when it refuses (massive-standin.js) */
               const delta = {};
               for (const t of (d.tickers || [])) {
                 const day = t.day || {}, prev = t.prevDay || {}, lt = t.lastTrade || {}, min = t.min || {};
@@ -1882,8 +1882,7 @@ export default {
 
       try {
         const snapUrl = `https://api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers?tickers=${tickers.join(",")}&apiKey=${polygonKey}`;
-        const snapResp = await fetch(snapUrl, { cf: { cacheTtl: 30, cacheEverything: true } });
-        const snapData = await snapResp.json();
+        const snapData = await snapshotTickers(snapUrl, tickers, env, { cf: { cacheTtl: 30, cacheEverything: true } });   /* Massive, or FMP's quotes when it refuses */
         const out = { tickers: {}, ts: Date.now() };
         for (const t of (snapData.tickers || [])) {
           const day = t.day || {};
@@ -1973,7 +1972,7 @@ export default {
       async function poly(path) {
         let last = { error: "no host" };
         const abs = /^https?:\/\//.test(path);
-        const hostsToTry = abs ? [""] : hosts;
+        const hostsToTry = abs ? [""] : (massiveOff(env) ? [] : hosts);
         for (const host of hostsToTry) {
           try {
             let u = abs ? path : (host + path);
@@ -1987,6 +1986,10 @@ export default {
           } catch (e) {
             last = { ok: false, error: String(e).slice(0, 120) };
           }
+        }
+        if (!abs && (massiveOff(env) || massiveRefused(last.status))) {   /* Massive refused (or is switched off): FMP in Massive's shape, where FMP has it */
+          const alt = await standInReference(path, env);
+          if (alt) return alt;
         }
         return last;
       }
@@ -2324,12 +2327,11 @@ export default {
       }
       try {
         const aggUrl = `https://api.polygon.io/v2/aggs/ticker/${ticker}/range/${mult}/${span}/${fmt(from)}/${fmt(to)}?adjusted=true&sort=asc&limit=50000&apiKey=${polygonKey}`;
-        const resp = await fetch(aggUrl, { cf: { cacheTtl: ttl, cacheEverything: true } });
-        const data = await resp.json();
+        const data = await massiveBars(aggUrl, { ticker, mult, span, from: fmt(from), to: fmt(to), tail }, env, { cf: { cacheTtl: ttl, cacheEverything: true } });   /* Massive, or FMP's bars when it refuses */
         const bars = (tail ? (data.results || []).slice(-2) : (data.results || [])).map(b => ({
           time: Math.floor(b.t / 1000), open: b.o, high: b.h, low: b.l, close: b.c, value: b.v,
         }));
-        const out = JSON.stringify({ ticker, span, mult, bars, count: bars.length, source: tail ? "forming-session tail" : "polygon (warehouse empty)" });
+        const out = JSON.stringify({ ticker, span, mult, bars, count: bars.length, source: tail ? "forming-session tail" : (data.stand_in ? "fmp (warehouse empty)" : "polygon (warehouse empty)") });
         const finalResp = new Response(out, {
           headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${ttl}`, "X-Cache": "MISS", ...corsHeaders() },
         });

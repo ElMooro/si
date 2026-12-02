@@ -1,0 +1,200 @@
+// The chart's proxy without Massive (Khalid, 2026-12-01: "The chart's proxy" - step 3 of covering Massive).
+// /quotes, /ohlc and /poly ask Massive as before; only when it refuses (HTTP 401 / 402 / 403) or env.MASSIVE_MODE is
+// "off" are they answered from FMP in Massive's own shape (cloudflare/workers/justhodl-data-proxy/src/massive-standin.js).
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const {pathToFileURL} = require('node:url');
+const SRC = path.join(__dirname, '../cloudflare/workers/justhodl-data-proxy/src');
+const workerURL = pathToFileURL(path.join(SRC, 'index.js'));
+const moduleURL = pathToFileURL(path.join(SRC, 'massive-standin.js'));
+
+const QUOTES = [
+  {symbol: 'AAPL', price: 351.19, open: 350.935, dayHigh: 351.72, dayLow: 348.45, previousClose: 354, volume: 38431177, change: -2.81, changePercentage: -0.79379, timestamp: 1796158801, name: 'Apple'},
+  {symbol: 'BRK-B', price: 573.72, open: 574.09, dayHigh: 577.73, dayLow: 573.72, previousClose: 574.12, volume: 3573947, timestamp: 1796158801},
+];
+const DAILY = [];                                   // FMP's own order: newest first
+for (let i = 0; i < 120; i++) {
+  const d = new Date(Date.UTC(2026, 11, 1) - i * 86400000);
+  if ([0, 6].includes(d.getUTCDay())) continue;
+  DAILY.push({symbol: 'AAPL', date: d.toISOString().slice(0, 10), open: 200 - i, high: 202 - i, low: 199 - i, close: 201 - i, volume: 1000 + i, vwap: 200 - i});
+}
+const FIVE = ['2026-12-01 09:30:00', '2026-12-01 09:35:00', '2026-12-01 09:40:00', '2026-12-01 09:45:00'].map((date, i) => ({date, open: 10 + i, high: 12 + i, low: 9 + i, close: 11 + i, volume: 100 + i}));
+
+function fmpAnswer(u) {
+  const p = u.pathname.replace('/stable/', ''), q = u.searchParams;
+  assert.equal(q.get('apikey'), 'fmpfixture');
+  if (p === 'batch-quote') return QUOTES.filter(x => q.get('symbols').split(',').includes(x.symbol));
+  if (p === 'historical-price-eod/full') return DAILY.filter(x => x.date >= q.get('from') && x.date <= q.get('to'));
+  if (p === 'historical-chart/5min') return q.get('to') >= '2026-12-01' && q.get('from') <= '2026-12-01' ? [...FIVE].reverse() : [];
+  if (p === 'profile') return [{symbol: 'AAPL', companyName: 'Apple Inc.', marketCap: 5.2e12, description: 'Makes phones.', website: 'https://www.apple.com', ipoDate: '1980-12-12', exchange: 'NASDAQ',
+    industry: 'Consumer Electronics', fullTimeEmployees: '164000', currency: 'USD', isEtf: false, isActivelyTrading: true, cusip: 'NEVER-PASSED-ON', isin: 'NEVER-PASSED-ON', cik: 'NEVER-PASSED-ON', image: 'https://logo.example/x.png'}];
+  if (p === 'dividends') return [{symbol: 'AAPL', date: '2026-11-10', recordDate: '2026-11-10', paymentDate: '2026-11-13', declarationDate: '2026-10-30', dividend: 0.27, adjDividend: 0.27, frequency: 'Quarterly', yield: 0.3}];
+  if (p === 'splits') return [{symbol: 'AAPL', date: '2020-08-31', numerator: 4, denominator: 1, splitType: 'stock-split'}];
+  if (p === 'news/stock') return [{symbol: 'AAPL', publishedDate: '2026-12-01 16:31:00', publisher: 'Example Wire', title: 'A headline', site: 'example.com', text: 'A summary.', url: 'https://example.com/a', image: 'https://img.example/a.jpg'}];
+  if (p === 'stock-peers') return [{symbol: 'MSFT', companyName: 'Microsoft'}, {symbol: 'BRK-B', companyName: 'Berkshire'}];
+  return [];
+}
+
+async function ask(route, {massive = 200, env = {}, body} = {}) {
+  const calls = [];
+  const original = global.fetch;
+  global.caches = {default: {match: async () => null, put: async () => {}}};
+  global.fetch = async input => {
+    const u = new URL(typeof input === 'string' ? input : input.url);
+    calls.push(u.hostname + u.pathname);
+    if (u.hostname.endsWith('.amazonaws.com')) return Response.json({url: 'https://bank.example'});
+    if (u.hostname === 'bank.example') return Response.json({warehouse_empty: true, bars: []});
+    if (u.hostname === 'api.polygon.io' || u.hostname === 'api.massive.com') {
+      if (massive !== 200) return Response.json({status: 'NOT_AUTHORIZED', message: 'closed'}, {status: massive});
+      return Response.json(body || {tickers: [{ticker: 'AAPL', day: {c: 1, v: 2}, prevDay: {c: 1}, lastTrade: {p: 9}}], results: [{t: 1700000000000, o: 1, h: 2, l: 1, c: 2, v: 5}], status: 'OK'});
+    }
+    if (u.hostname === 'financialmodelingprep.com') return Response.json(fmpAnswer(u));
+    throw new Error('not expected: ' + u.hostname);
+  };
+  try {
+    const worker = (await import(workerURL)).default;
+    const response = await worker.fetch(new Request('https://worker.example' + route), {POLYGON_KEY: 'fixture', FMP_KEY: 'fmpfixture', ...env}, {waitUntil: () => {}});
+    const text = await response.text();
+    return {status: response.status, doc: JSON.parse(text), text, calls};
+  } finally { global.fetch = original; }
+}
+
+test('New York\'s clock, a share class and the interval a request is built from', async () => {
+  const M = await import(moduleURL);
+  assert.equal(M.newYorkEpoch('2026-12-01'), Date.UTC(2026, 11, 1, 5) / 1000);
+  assert.equal(M.newYorkEpoch('2026-07-01'), Date.UTC(2026, 6, 1, 4) / 1000);
+  assert.equal(M.newYorkEpoch('2026-12-01 09:30:00'), Date.UTC(2026, 11, 1, 14, 30) / 1000);
+  assert.equal(M.newYorkEpoch('not a date'), null);
+  assert.equal(M.fmpSymbol('brk.b'), 'BRK-B');
+  assert.deepEqual([M.intervalFor('minute', 1), M.intervalFor('minute', 5), M.intervalFor('minute', 10), M.intervalFor('minute', 15), M.intervalFor('minute', 60), M.intervalFor('hour', 1), M.intervalFor('hour', 4), M.intervalFor('day', 1)],
+    [['1min', 1], ['5min', 5], ['5min', 5], ['15min', 15], ['30min', 30], ['1hour', 1], ['4hour', 4], null]);
+  assert.equal(M.refused(403) && M.refused(401) && M.refused(402), true);
+  assert.equal(M.refused(429) || M.refused(500) || M.refused(200) || M.refused(404), false);
+  assert.equal(M.massiveOff({MASSIVE_MODE: 'OFF'}), true);
+  assert.equal(M.massiveOff({}) || M.massiveOff({MASSIVE_MODE: 'auto'}), false);
+});
+
+test('while Massive answers, /quotes is Massive\'s answer and FMP is not asked', async () => {
+  const r = await ask('/quotes?tickers=AAPL');
+  assert.equal(r.doc.tickers.AAPL.price, 9);
+  assert.deepEqual(r.calls, ['api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers']);
+});
+
+test('when Massive refuses, /quotes is FMP\'s quotes in the same shape, under the names that were asked', async () => {
+  for (const status of [401, 402, 403]) {
+    const r = await ask('/quotes?tickers=AAPL,BRK.B,NOPE', {massive: status});
+    assert.deepEqual(r.calls, ['api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers', 'financialmodelingprep.com/stable/batch-quote']);
+    assert.deepEqual(Object.keys(r.doc.tickers).sort(), ['AAPL', 'BRK.B']);
+    const a = r.doc.tickers.AAPL;
+    assert.equal(a.price, 351.19); assert.equal(a.prevClose, 354); assert.equal(a.open, 350.935); assert.equal(a.high, 351.72); assert.equal(a.low, 348.45);
+    assert.equal(a.volume, 38431177); assert.equal(a.dayClose, 351.19); assert.equal(a.lastTradeTs, 1796158801000); assert.equal(a.updatedTs, 1796158801000);
+    assert.ok(Math.abs(a.change + 2.81) < 1e-9 && Math.abs(a.changePct + 0.79379) < 1e-3);
+    assert.ok(!r.text.includes('fmpfixture') && !r.text.includes('fixture'));
+  }
+});
+
+test('another failure of Massive\'s is not a refusal: FMP is not asked', async () => {
+  for (const status of [429, 500]) {
+    const r = await ask('/quotes?tickers=AAPL', {massive: status});
+    assert.deepEqual(r.calls, ['api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers']);
+    assert.deepEqual(r.doc.tickers, {});
+  }
+});
+
+test('switched off, Massive is never asked', async () => {
+  const r = await ask('/quotes?tickers=AAPL', {env: {MASSIVE_MODE: 'off'}});
+  assert.deepEqual(r.calls, ['financialmodelingprep.com/stable/batch-quote']);
+  assert.equal(r.doc.tickers.AAPL.price, 351.19);
+  const o = await ask('/ohlc?ticker=AAPL&span=day&days=30', {env: {MASSIVE_MODE: 'off'}});
+  assert.ok(!o.calls.some(c => c.includes('polygon.io') || c.includes('massive.com')));
+  assert.equal(o.doc.source, 'fmp (warehouse empty)');
+});
+
+test('/ohlc: Massive\'s bars while it answers, FMP\'s daily bars on New York\'s midnight when it refuses', async () => {
+  let r = await ask('/ohlc?ticker=AAPL&span=day&days=30');
+  assert.equal(r.doc.source, 'polygon (warehouse empty)'); assert.equal(r.doc.count, 1);
+  assert.ok(!r.calls.some(c => c.startsWith('financialmodelingprep.com')));
+  r = await ask('/ohlc?ticker=AAPL&span=day&days=4000', {massive: 403});
+  assert.equal(r.doc.source, 'fmp (warehouse empty)'); assert.equal(r.doc.count, DAILY.length);
+  const last = r.doc.bars[r.doc.bars.length - 1], first = r.doc.bars[0];
+  assert.deepEqual(last, {time: Date.UTC(2026, 11, 1, 5) / 1000, open: 200, high: 202, low: 199, close: 201, value: 1000});
+  assert.ok(first.time < last.time && r.doc.bars.every((b, i) => !i || b.time > r.doc.bars[i - 1].time), 'oldest first');
+  assert.equal(r.calls.filter(c => c === 'financialmodelingprep.com/stable/historical-price-eod/full').length, 1);
+  r = await ask('/ohlc?ticker=AAPL&span=week&days=4000', {massive: 403});
+  assert.ok(r.doc.count > 15 && r.doc.count < DAILY.length / 4, 'weeks are formed from FMP\'s days');
+});
+
+test('/ohlc: bars finer than a day come from FMP\'s own interval, New York\'s clock, and a multiple is formed from it', async () => {
+  let r = await ask('/ohlc?ticker=AAPL&span=minute&mult=5&days=5', {massive: 403});
+  assert.equal(r.doc.source, 'fmp (warehouse empty)'); assert.equal(r.doc.count, 4);
+  assert.deepEqual(r.doc.bars[0], {time: Date.UTC(2026, 11, 1, 14, 30) / 1000, open: 10, high: 12, low: 9, close: 11, value: 100});
+  assert.ok(r.calls.includes('financialmodelingprep.com/stable/historical-chart/5min'));
+  r = await ask('/ohlc?ticker=AAPL&span=minute&mult=10&days=5', {massive: 403});
+  assert.equal(r.doc.count, 2);
+  assert.deepEqual(r.doc.bars[0], {time: Date.UTC(2026, 11, 1, 14, 30) / 1000, open: 10, high: 13, low: 9, close: 12, value: 201});
+});
+
+test('the forming tail is today\'s bar from FMP\'s quote', async () => {
+  const M = await import(moduleURL);
+  const original = global.fetch;
+  global.fetch = async input => Response.json(fmpAnswer(new URL(typeof input === 'string' ? input : input.url)));
+  try {
+    const got = await M.standInBars({ticker: 'AAPL', mult: 1, span: 'day', from: '2026-11-30', to: '2026-12-01', tail: true}, {FMP_KEY: 'fmpfixture'});
+    assert.deepEqual(got.results, [{t: Date.UTC(2026, 11, 1, 5), o: 350.935, h: 351.72, l: 348.45, c: 351.19, v: 38431177}]);
+    assert.equal(await M.standInBars({ticker: 'NOPE', mult: 1, span: 'day', from: 'a', to: 'b', tail: true}, {FMP_KEY: 'fmpfixture'}), null);
+    assert.equal(await M.standInBars({ticker: 'AAPL', mult: 1, span: 'day', from: '2026-11-01', to: '2026-12-01'}, {}), null, 'no key, no answer');
+  } finally { global.fetch = original; }
+});
+
+test('/poly/ref: the chart\'s panels are answered in Massive\'s shape, with no identifier and no logo', async () => {
+  const r = await ask('/poly/ref?ticker=AAPL', {massive: 403});
+  assert.equal(r.status, 200);
+  const d = r.doc.tickerDetail.results;
+  assert.equal(d.name, 'Apple Inc.'); assert.equal(d.market_cap, 5.2e12); assert.equal(d.homepage_url, 'https://www.apple.com'); assert.equal(d.list_date, '1980-12-12');
+  assert.equal(d.total_employees, 164000); assert.equal(d.sic_description, 'Consumer Electronics'); assert.equal(d.type, 'CS'); assert.equal(d.currency_name, 'usd');
+  assert.ok(!r.text.includes('NEVER-PASSED-ON') && !r.text.includes('logo.example') && !r.text.includes('img.example') && !r.text.includes('fmpfixture'));
+  assert.deepEqual(r.doc.dividends.results[0], {ticker: 'AAPL', cash_amount: 0.27, currency: 'USD', dividend_type: 'CD', ex_dividend_date: '2026-11-10', record_date: '2026-11-10', pay_date: '2026-11-13',
+    declaration_date: '2026-10-30', frequency: 4});
+  assert.deepEqual(r.doc.splits.results[0], {ticker: 'AAPL', execution_date: '2020-08-31', split_from: 1, split_to: 4});
+  assert.deepEqual(r.doc.news.results[0], {title: 'A headline', article_url: 'https://example.com/a', description: 'A summary.', tickers: ['AAPL'], published_utc: '2026-12-01T21:31:00Z', publisher: {name: 'Example Wire'}});
+  assert.deepEqual(r.doc.related.results, [{ticker: 'MSFT'}, {ticker: 'BRK.B'}]);
+  assert.equal(r.doc.snapshot.ticker.day.c, 351.19); assert.equal(r.doc.snapshot.ticker.prevDay.c, 354);
+});
+
+test('/poly: what FMP does not have stays Massive\'s refusal, and indicators are worked out from the daily bars', async () => {
+  const s = await ask('/poly/short?ticker=AAPL', {massive: 403});
+  assert.equal(s.doc.http, 403); assert.ok(!s.calls.some(c => c.startsWith('financialmodelingprep.com')));
+  const t = await ask('/poly/tech?ticker=AAPL', {massive: 403});
+  const closes = [...DAILY].reverse().map(x => x.close), n = closes.length;
+  const sma = closes.slice(n - 50).reduce((a, b) => a + b, 0) / 50;
+  assert.ok(Math.abs(t.doc.sma.results.values[0].value - sma) < 1e-9); assert.equal(t.doc.sma.results.values[0].timestamp, Date.UTC(2026, 11, 1, 5));
+  assert.equal(t.doc.sma.results.values.length, 30);
+  assert.equal(t.doc.rsi.results.values[0].value, 100, 'a series that only rises has an RSI of 100');
+  assert.ok(t.doc.ema.results.values[0].value > sma && t.doc.macd.results.values[0].histogram !== undefined);
+  const live = await ask('/poly/short?ticker=AAPL', {body: {results: [{settlement_date: '2026-11-14'}], status: 'OK'}});
+  assert.equal(live.doc.results[0].settlement_date, '2026-11-14'); assert.ok(!live.calls.some(c => c.startsWith('financialmodelingprep.com')));
+});
+
+test('the worker change is seven ledgered hunks and both preservation chains know it', () => {
+  const hash = s => crypto.createHash('sha256').update(s).digest('hex'), t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-massive-standin/transition.json'), 'utf8'));
+  let raw = fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8');
+  assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 7);
+  for (const e of [...t.replacements].reverse()) { assert.equal(raw.split(e.after).length, 2); raw = raw.replace(e.after, () => e.before); }
+  assert.equal(hash(raw), t.before_sha256);
+  assert.equal(require('./helpers/worker-userstore-preservation.cjs').normalize(fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8'), t.path).length > 0, true);
+  assert.match(fs.readFileSync(path.join(__dirname, 'helpers/worker-userstore-preservation.cjs'), 'utf8'), /function normalize\(raw,file\)\{raw=peelMassiveStandin\(raw,file\);raw=peelCryptoTape\(raw,file\);/);
+  assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /def normalize\(raw,file\):\n    raw = peel_massive_standin\(raw, file\)\n    raw = peel_crypto_tape\(raw, file\)/);
+});
+
+test('the stand-in asks FMP only, names no key in what it returns, and the Worker asks Massive first', () => {
+  const src = fs.readFileSync(path.join(SRC, 'massive-standin.js'), 'utf8'), index = fs.readFileSync(path.join(SRC, 'index.js'), 'utf8');
+  assert.deepEqual([...new Set((src.match(/https:\/\/[a-z0-9.\-]+/g) || []))].sort(), ['https://api.massive.com', 'https://financialmodelingprep.com']);
+  assert.ok(!/console\.(log|error|warn)/.test(src) && !src.includes('\x40'));
+  assert.ok(!/cusip|isin|figi/i.test(src.replace(/\/\/[^\n]*/g, '')), 'no identifier field is read');
+  assert.match(index, /const snapData = await snapshotTickers\(snapUrl, tickers, env, \{ cf: \{ cacheTtl: 30, cacheEverything: true \} \}\);/);
+  assert.match(index, /const hostsToTry = abs \? \[""\] : \(massiveOff\(env\) \? \[\] : hosts\);/);
+  assert.match(src, /if \(!massiveOff\(env\)\) \{\n    const r = init \? await fetch\(snapUrl, init\) : await fetch\(snapUrl\);\n    if \(!refused\(r\.status\)\) return r\.json\(\);/);
+});

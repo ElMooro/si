@@ -1,0 +1,36 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "why": "2026-12-02 (Khalid, 2026-12-01: 'The chart's proxy' - step 3 of covering Massive): /stream, /quotes, /ohlc and /poly ask Massive as before and, only when it refuses (HTTP 401 / 402 / 403) or env.MASSIVE_MODE is 'off', are answered from FMP in Massive's own shape by src/massive-standin.js. Seven hunks; nothing else in the Worker changes.",
+ "before_sha256": "08f7a30a6ff14b1eadbb05421d29d5b1ada95f485f319f3b53ad13f2f09e9262",
+ "after_sha256": "721785c84eb2d9b29d63d903d32c85eeabd5263f6695512148c9644539d66e01",
+ "replacements": [
+  {
+   "before": "import {sameCoinDaily, coinbaseProduct, coinbaseCandlesToBars, formingBars, utcToday, bankLastDay, intradayPlan, intradayPages, intradayBars} from './crypto-tape.js';\n",
+   "after": "import {sameCoinDaily, coinbaseProduct, coinbaseCandlesToBars, formingBars, utcToday, bankLastDay, intradayPlan, intradayPages, intradayBars} from './crypto-tape.js';\nimport {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference} from './massive-standin.js';\n"
+  },
+  {
+   "before": "              const r = await fetch(snapUrl);\n              const d = await r.json();\n              const delta = {};\n",
+   "after": "              const d = await snapshotTickers(snapUrl, tickers, env);   /* Massive while it answers; FMP's quotes when it refuses (massive-standin.js) */\n              const delta = {};\n"
+  },
+  {
+   "before": "        const snapResp = await fetch(snapUrl, { cf: { cacheTtl: 30, cacheEverything: true } });\n        const snapData = await snapResp.json();\n",
+   "after": "        const snapData = await snapshotTickers(snapUrl, tickers, env, { cf: { cacheTtl: 30, cacheEverything: true } });   /* Massive, or FMP's quotes when it refuses */\n"
+  },
+  {
+   "before": "        const hostsToTry = abs ? [\"\"] : hosts;\n",
+   "after": "        const hostsToTry = abs ? [\"\"] : (massiveOff(env) ? [] : hosts);\n"
+  },
+  {
+   "before": "            last = { ok: false, error: String(e).slice(0, 120) };\n          }\n        }\n        return last;\n      }\n",
+   "after": "            last = { ok: false, error: String(e).slice(0, 120) };\n          }\n        }\n        if (!abs && (massiveOff(env) || massiveRefused(last.status))) {   /* Massive refused (or is switched off): FMP in Massive's shape, where FMP has it */\n          const alt = await standInReference(path, env);\n          if (alt) return alt;\n        }\n        return last;\n      }\n"
+  },
+  {
+   "before": "        const resp = await fetch(aggUrl, { cf: { cacheTtl: ttl, cacheEverything: true } });\n        const data = await resp.json();\n",
+   "after": "        const data = await massiveBars(aggUrl, { ticker, mult, span, from: fmt(from), to: fmt(to), tail }, env, { cf: { cacheTtl: ttl, cacheEverything: true } });   /* Massive, or FMP's bars when it refuses */\n"
+  },
+  {
+   "before": "        const out = JSON.stringify({ ticker, span, mult, bars, count: bars.length, source: tail ? \"forming-session tail\" : \"polygon (warehouse empty)\" });\n",
+   "after": "        const out = JSON.stringify({ ticker, span, mult, bars, count: bars.length, source: tail ? \"forming-session tail\" : (data.stand_in ? \"fmp (warehouse empty)\" : \"polygon (warehouse empty)\") });\n"
+  }
+ ]
+}
