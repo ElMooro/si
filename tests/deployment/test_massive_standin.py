@@ -42,7 +42,7 @@ class S3:
 def fresh(switch=None):
     s3 = S3()
     ms._S3 = obr._S3 = pb._S3 = s3
-    for cache in (ms._series_cache, ms._doc_cache, ms._object_cache, obr._cache, pb._cache):
+    for cache in (ms._series_cache, ms._doc_cache, ms._object_cache, ms._news_cache, obr._cache, pb._cache):
         cache.clear()
     ms._switch.update(at=0.0, mode="auto")
     ms._said["refused"] = False
@@ -371,6 +371,45 @@ def test_a_coins_volume_is_coins_as_massives_is():
     assert got["results"][0]["c"] == 50001.0 and got["results"][0]["v"] == round(1000 / 50001.0, 6)
     price_bank(s3, "SPY", DAYS)
     assert ask("https://api.polygon.io/v2/aggs/ticker/SPY/range/1/day/2026-11-23/2026-12-02")["results"][0]["v"] == 1000, "a stock's volume is shares, as kept"
+
+
+def news_row(symbol, when, url, title, text="said so"):
+    return {"symbol": symbol, "publishedDate": when, "publisher": "as FMP names it", "title": title, "image": "https://images.example/x.png", "site": "x", "text": text, "url": url}
+
+
+def test_news_is_the_three_publishers_massive_carries_from_the_banked_days():
+    s3 = fresh()
+    news = "https://api.polygon.io/v2/reference/news"
+    assert ask(news + "?limit=5") is None, "no banked day: no answer"
+    apple = "https://www.zacks.com/stock/news/1/apple-a"
+    s3.keep(ms.NEWS_ROOT + "news-stock-latest/2026-12-01.json.gz", [
+        news_row("NVDA", "2026-12-01 16:00:00", "https://www.fool.com/investing/2026/12/01/nvda/", "Nvidia N"),
+        news_row("AAPL", "2026-12-01 09:30:00", apple, "Apple A", "about apple"), news_row("MSFT", "2026-12-01 09:30:00", apple, "Apple A"),
+        news_row("TSLA", "2026-12-01 12:00:00", "https://seekingalpha.com/article/1", "another publisher"),
+        news_row("AMD", "not a time", "https://www.zacks.com/stock/news/2/amd", "no stamp")])
+    s3.keep(ms.NEWS_ROOT + "news-press-releases-latest/2026-12-01.json.gz", [
+        news_row("KO", "2026-11-30 08:00:00", "https://www.globenewswire.com/news-release/2026/11/30/1/ko.html", "Coca-Cola K")])
+    s3.keep(ms.NEWS_ROOT + "news-stock-latest/2026-11-29.json.gz", [
+        news_row("AAPL", "2026-11-28 12:00:00", "https://www.zacks.com/stock/news/0/apple-old", "Apple old"), news_row("AAPL", "2026-12-01 09:30:00", apple, "Apple A")])
+    ms._news_cache.clear()
+    page = ask(news + "?limit=2&order=desc&sort=published_utc&apiKey=K")
+    assert [a["title"] for a in page["results"]] == ["Nvidia N", "Apple A"] and page["count"] == 2 and page["status"] == "OK"
+    a = page["results"][1]
+    assert a["published_utc"] == "2026-12-01T14:30:00Z", "FMP's stamp is New York's clock"
+    assert a["tickers"] == ["AAPL", "MSFT"] and a["publisher"] == {"name": "Zacks Investment Research", "homepage_url": "https://www.zacks.com/"}
+    assert a["article_url"] == apple and a["description"] == "about apple" and a["keywords"] == [] and a["insights"] == [] and len(a["id"]) == 64
+    assert page["stand_in"]["source"] == "fmp news bank" and page["stand_in"]["newest_day_kept"] == "2026-12-01" and page["stand_in"]["not_carried"] == ["insights", "keywords", "author"]
+    rest = ask(page["next_url"] + "&apiKey=K")
+    assert [x["title"] for x in rest["results"]] == ["Coca-Cola K", "Apple old"] and "next_url" not in rest, "one article once, however many days kept it"
+    assert [x["title"] for x in ask(news + "?ticker=AAPL&limit=8&order=desc&sort=published_utc")["results"]] == ["Apple A", "Apple old"]
+    assert [x["title"] for x in ask(news + "?ticker=MSFT")["results"]] == ["Apple A"] and ask(news + "?ticker=TSLA")["results"] == []
+    assert [x["title"] for x in ask(news + "?limit=200&order=desc&sort=published_utc&published_utc.gte=2026-12-01")["results"]] == ["Nvidia N", "Apple A"]
+    assert [x["title"] for x in ask(news + "?order=asc&limit=1000")["results"]] == ["Apple old", "Coca-Cola K", "Apple A", "Nvidia N"]
+    for bad in ("?sort=title", "?order=sideways", "?ticker=aapl$", "?published_utc.gte=soon", "?search=apple", "?limit=many"):
+        assert ask(news + bad) is None, bad
+    s3 = fresh()
+    s3.keep(ms.NEWS_ROOT + "news-stock-latest/2026-11-27.json.gz", [news_row("AAPL", "2026-11-27 09:30:00", apple, "Apple A")])
+    assert ask(news + "?limit=5") is None, "the feed stopped five days ago: not the news"
 
 
 class Net:

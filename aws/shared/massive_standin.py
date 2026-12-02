@@ -28,6 +28,8 @@ What the warehouse answers (anything else is not answered):
         the list, the details and the related companies as banked (market_cap worked again from the newest close)
     /v3/reference/dividends?ticker=<T>, /v3/reference/splits?ticker=<T>   a ticker's whole history from the shelf
     /v2/aggs/grouped/locale/global/market/crypto|fx/<date>   the whole-market coin / currency file kept for that day
+    /v2/reference/news[?ticker=<T>]   the articles of the three publishers Massive carries (Zacks, The Motley Fool,
+        GlobeNewswire) as the FMP bank keeps FMP's news a day at a time; no insights, no keywords, no author
 
 Reference answers are looked for on the shelf first (data/warm/massive-standin/<dataset>/..., written in Massive's own
 shapes by top-up banks, so they stay fresh after Massive is gone) and then in the Polygon bank's verbatim copy.  A list or
@@ -57,7 +59,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
-VERSION = "1.2.0"                 # 1.2.0 (2026-12-02): bars as traded (adjusted=false), monthly bars, install(leave=...)
+VERSION = "1.3.0"                 # 1.3.0 (2026-12-02): news;  1.2.0: bars as traded (adjusted=false), monthly bars, install(leave=...)
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SWITCH_KEY = "data/warm/polygon-full/_switch.json"
 FMP_ROOT = "data/warm/fmp/historical-price-eod-full/"
@@ -87,6 +89,18 @@ TICKERS_RE = re.compile(r"^/v3/reference/tickers/?$")
 RELATED_RE = re.compile(r"^/v1/related-companies/([A-Za-z0-9.\-]{1,16})/?$")
 ACTIONS_RE = re.compile(r"^/v3/reference/(dividends|splits)/?$")
 GLOBAL_RE = re.compile(r"^/v2/aggs/grouped/locale/global/market/(crypto|fx)/(\d{4}-\d{2}-\d{2})/?$")
+NEWS_RE = re.compile(r"^/v2/reference/news/?$")
+NEWS_ROOT = "data/warm/fmp/"                          # the FMP bank keeps FMP's news feeds a day at a time: <feed>/<day>.json.gz
+NEWS_FEEDS = ("news-stock-latest", "news-press-releases-latest")
+# Massive's news is three publishers (ops 7175: 2,000 of its newest 2,000 articles).  FMP's feed is ten times as wide; an
+# engine that counts what a month of news says must be handed the same kind of month, so only these three are answered.
+NEWS_PUBLISHERS = {"zacks.com": ("Zacks Investment Research", "https://www.zacks.com/"),
+                   "fool.com": ("The Motley Fool", "https://www.fool.com/"),
+                   "globenewswire.com": ("GlobeNewswire Inc.", "https://www.globenewswire.com")}
+NEWS_DAYS = 35                    # the furthest back a request with a from-date is read
+NEWS_TICKER_DAYS = 14             # one ticker's news without a from-date
+NEWS_DEFAULT_DAYS = 7             # the newest news without a from-date
+NEWS_STALE_DAYS = 3               # no day file newer than this: the feed stopped, no answer
 ACTION_DATE = {"dividends": "ex_dividend_date", "splits": "execution_date"}
 ACTION_SORTS = {"dividends": ("ex_dividend_date", "pay_date", "record_date", "declaration_date", "cash_amount"), "splits": ("execution_date",)}
 _installed = {"done": False, "real": None, "leave": None}
@@ -95,6 +109,7 @@ _said = {"refused": False}
 _series_cache: dict = {}
 _doc_cache: dict = {}
 _object_cache: dict = {}
+_news_cache: dict = {}
 _MAX_SERIES = 24
 _S3 = None
 
@@ -615,6 +630,103 @@ def _actions(u, what, q, now):
     return _page(u, q, rows, note, default=10)
 
 
+def _news_day(day):
+    """One banked day of FMP's news (both feeds) cut to the publishers Massive carries, in Massive's shape: {address:
+    article}, or None when the bank has no file for the day.  FMP gives a row a ticker and stamps it with New York's
+    clock; the rows of one article are joined and the stamp is turned to UTC."""
+    hit = _news_cache.get(day)
+    if hit and time.time() - hit[0] < 900:
+        return hit[1]
+    out, found = {}, False
+    for feed in NEWS_FEEDS:
+        raw = _raw("%s%s/%s.json.gz" % (NEWS_ROOT, feed, day))
+        if not raw:
+            continue
+        try:
+            doc = json.loads(raw)
+        except Exception:  # noqa: BLE001
+            continue
+        found = True
+        for x in doc if isinstance(doc, list) else (doc or {}).get("rows") or []:
+            if not isinstance(x, dict) or not x.get("url") or not x.get("title"):
+                continue
+            url = str(x["url"])
+            host = urllib.parse.urlsplit(url).netloc.lower()
+            who = next((v for k, v in NEWS_PUBLISHERS.items() if host == k or host.endswith("." + k)), None)
+            if who is None:
+                continue
+            art = out.get(url)
+            if art is None:
+                try:
+                    local = datetime.strptime(str(x.get("publishedDate"))[:19].replace("T", " "), "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
+                except ValueError:
+                    continue
+                at = local + _new_york_offset(local + timedelta(hours=5))
+                art = out[url] = {"id": hashlib.sha256(url.encode()).hexdigest(), "publisher": {"name": who[0], "homepage_url": who[1]},
+                                  "title": str(x["title"]), "published_utc": at.strftime("%Y-%m-%dT%H:%M:%SZ"), "article_url": url, "tickers": [],
+                                  "description": str(x.get("text") or ""), "keywords": [], "insights": []}
+                if x.get("image"):
+                    art["image_url"] = str(x["image"])
+            sym = str(x.get("symbol") or "").upper()
+            if re.fullmatch(r"[A-Z][A-Z0-9.\-]{0,9}", sym) and sym not in art["tickers"]:
+                art["tickers"].append(sym)
+    got = out if found else None
+    if len(_news_cache) >= NEWS_DAYS + 2:
+        _news_cache.pop(next(iter(_news_cache)))
+    _news_cache[day] = (time.time(), got)
+    return got
+
+
+def _news(u, q, now):
+    """Massive's news list from the FMP bank's day files: newest first unless asked otherwise, one ticker's or everyone's,
+    paged the way Massive pages.  How far back is read depends on the request alone, so every page of one walk sees the
+    same list."""
+    if "cursor" in q:
+        q, offset = _uncursor(q["cursor"])
+        if q is None:
+            return None
+        q = dict(q, _offset=offset)
+    field = "published_utc"
+    if set(q) - ({"ticker", "limit", "order", "sort", "_offset"} | _range_keys(field)) or q.get("sort", field) != field:
+        return None
+    ticker = str(q.get("ticker", "")).upper()
+    if "ticker" in q and not re.fullmatch(r"[A-Z][A-Z0-9.\-]{0,9}", ticker):
+        return None
+    order = str(q.get("order", "desc")).lower()
+    if order not in ("asc", "desc"):
+        return None
+    floor = min((str(q[k])[:10] for k in (field, field + ".gte", field + ".gt") if k in q), default=None)
+    today = now.date()
+    if floor is not None:
+        try:
+            back = (today - datetime.strptime(floor, "%Y-%m-%d").date()).days + 2      # a day's file reaches into the day before
+        except ValueError:
+            return None
+        back = max(1, min(NEWS_DAYS, back))
+    else:
+        back = NEWS_TICKER_DAYS if ticker else NEWS_DEFAULT_DAYS
+    seen, newest_file = {}, None
+    for i in range(back + 1):
+        day = (today - timedelta(days=i)).isoformat()
+        got = _news_day(day)
+        if got is None:
+            continue
+        newest_file = newest_file or day
+        for url, art in got.items():
+            old = seen.get(url)
+            if old is None:
+                seen[url] = art
+            elif len(art["tickers"]) > len(old["tickers"]):
+                seen[url] = art
+    if newest_file is None or (today - datetime.strptime(newest_file, "%Y-%m-%d").date()).days > NEWS_STALE_DAYS:
+        return None                                   # the feed stopped: not an answer for "the news"
+    rows = [a for a in seen.values() if _ranged(q, field, a[field]) and (not ticker or ticker in a["tickers"])]
+    rows.sort(key=lambda a: (a[field], a["id"]), reverse=(order != "asc"))
+    note = {"source": "fmp news bank", "newest_day_kept": newest_file, "days_read": back + 1, "publishers": sorted(v[0] for v in NEWS_PUBLISHERS.values()),
+            "not_carried": ["insights", "keywords", "author"]}
+    return _page(u, q, rows, note, default=10)
+
+
 def _reference(u, q, now):
     path = u.path
     q = {k: v for k, v in q.items() if k != "_offset"}                           # ours alone: it travels inside a cursor
@@ -667,6 +779,8 @@ def stand_in(url, now=None):
             body, kind = _grouped_global(u.path, q, now), "grouped"
         elif TICKERS_RE.match(u.path) or ACTIONS_RE.match(u.path) or RELATED_RE.match(u.path) or DETAILS_RE.match(u.path):
             body, kind = _reference(u, q, now), "reference"
+        elif NEWS_RE.match(u.path):
+            body, kind = _news(u, q, now), "reference"
         else:
             body, kind = None, None
         if body is None:

@@ -1,6 +1,6 @@
 """The door: engines whose own file is another lane's get Massive's stand-in through their entry point.
 
-Six engines ask Massive with urllib and were left without the stand-in because their lambda_function.py is held byte
+Seven engines ask Massive with urllib and were left without the stand-in because their lambda_function.py is held byte
 for byte by other lanes' ledgers.  Their config.json names massive_door.lambda_handler instead: one small module, the
 same in every one of them, that puts the stand-in in place and hands the event to the engine's own handler.
 """
@@ -17,16 +17,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, "aws", "shared"))
 import massive_standin as ms          # noqa: E402
 
-DOORED = ["justhodl-accumulation-radar", "justhodl-ai-chat", "justhodl-daily-report-v3",
+DOORED = ["justhodl-accumulation-radar", "justhodl-ai-chat", "justhodl-daily-report-v3", "justhodl-financial-secretary",
           "justhodl-stock-analyzer", "justhodl-symbol-dictionary", "justhodl-tape-reader"]
 # asked Massive without the stand-in on 2026-12-02 and deliberately NOT given the door:
 #   justhodl-portfolio-snapshot, justhodl-polygon-daily-snapshot   file what comes back as the provider's own bytes
 #   justhodl-katlin            keeps coin bars in a bank of its own under Massive's name (a stand-in bar's volume is not Massive's)
 #   justhodl-symdir            decides which symbols the chart asks Massive for
 #   justhodl-signal-logger     already falls back to FMP
-#   justhodl-financial-secretary   its config.json is held byte for byte by another lane's ledger (tests/fixtures/crypto-sentiment)
-NOT_DOORED = ["justhodl-portfolio-snapshot", "justhodl-polygon-daily-snapshot", "justhodl-katlin", "justhodl-symdir", "justhodl-signal-logger",
-              "justhodl-financial-secretary"]
+NOT_DOORED = ["justhodl-portfolio-snapshot", "justhodl-polygon-daily-snapshot", "justhodl-katlin", "justhodl-symdir", "justhodl-signal-logger"]
 
 
 def door_path(engine):
@@ -67,6 +65,29 @@ def test_each_engines_config_names_the_door_and_its_own_file_is_untouched():
         assert "\ndef lambda_handler(" in own, engine
         assert "massive_standin" not in own and "polygon_bankfirst" not in own, "%s: the door is the only way in" % engine
         assert engine not in ms.NEVER_INSTALL_IN, engine
+
+
+def test_a_config_another_lanes_ledger_holds_is_reversed_exactly_for_that_ledger():
+    """financial-secretary's config.json is in tests/fixtures/crypto-sentiment/edits.json: the older gate must still see
+    the bytes it reviewed, through the recorded transition and nothing looser."""
+    sys.path.insert(0, os.path.join(ROOT, "tests"))
+    import massive_door_preservation as door
+    import research_network_preservation as chain
+    plans = json.load(open(os.path.join(ROOT, "tests", "fixtures", "massive-door", "transition.json"), encoding="utf-8"))["sources"]
+    assert sorted(plans) == ["aws/lambdas/justhodl-financial-secretary/config.json"], "only a ledger-held config is recorded"
+    for rel, plan in plans.items():
+        now = open(os.path.join(ROOT, rel), encoding="utf-8").read()
+        before = door.preceding_source(rel)
+        assert hashlib.sha256(now.encode()).hexdigest() == plan["after_sha256"] and hashlib.sha256(before.encode()).hexdigest() == plan["before_sha256"]
+        assert '"handler": "lambda_function.lambda_handler"' in before and "update_handler" not in before and "massive_door" not in before
+        assert chain.preceding_source(rel) == before, "the older gates' chain reverses the door first"
+        try:
+            door.preceding_source(rel, now.replace('"update_handler": true', '"update_handler": true ', 1))
+            raise AssertionError("an edit that is not the recorded one was let through")
+        except AssertionError as exc:
+            assert "let through" not in str(exc)
+    other = os.path.join("aws", "lambdas", "justhodl-ai-chat", "config.json")
+    assert door.preceding_source(other) == open(os.path.join(ROOT, other), encoding="utf-8").read(), "a file not recorded is left as it is"
 
 
 def test_the_daily_reports_evidence_requests_are_left_to_massive():

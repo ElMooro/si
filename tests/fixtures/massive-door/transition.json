@@ -1,0 +1,15 @@
+{
+  "note": "The door (2026-12-02): an engine's config.json names massive_door.lambda_handler. Recorded here only for a config.json that an older lane's ledger holds byte for byte; older gates reverse exactly this edit.",
+  "sources": {
+    "aws/lambdas/justhodl-financial-secretary/config.json": {
+      "before_sha256": "06c99df0da0c48f7c9b3a3fdcc61e3c1566f6edbacb0fd1b6a3fc03f02123525",
+      "after_sha256": "4c0cdeabf970875257c4bd3c48459e60939fb8411435842e09556183958aec6c",
+      "edits": [
+        [
+          "\"handler\": \"lambda_function.lambda_handler\"",
+          "\"handler\": \"massive_door.lambda_handler\",\n  \"update_handler\": true"
+        ]
+      ]
+    }
+  }
+}
