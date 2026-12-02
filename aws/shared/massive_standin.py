@@ -35,6 +35,8 @@ Reference answers are looked for on the shelf first (data/warm/massive-standin/<
 shapes by top-up banks, so they stay fresh after Massive is gone) and then in the Polygon bank's verbatim copy.  A list or
 a details object older than REFERENCE_STALE_DAYS is not an answer.
 
+News is a day's file at a time: the bank writes it once, late in the evening UTC, so the newest article can be a day old.
+
 No provider is asked here: every answer is read from the bucket.  A stand-in answer carries a top-level "stand_in"
 block naming where it came from; its bars carry no vw and no n (the sources do not have them).  Any failure inside this
 module falls through to the caller's own request.

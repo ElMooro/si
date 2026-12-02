@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 7172 - the six doors after their deploy. READ-ONLY, re-runnable. No function is invoked.
+"""ops 7172 - the seven doors after their deploy. READ-ONLY, re-runnable. No function is invoked.
 
 For each engine that got Massive's stand-in through its entry module (source/massive_door.py):
   1. the function's handler is the door, its update succeeded, and its package holds the repo's own door, the repo's own
@@ -18,8 +18,8 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_7172_massive_doors_live_check"
-PUSHED = datetime(2026, 12, 2, 17, 53, tzinfo=timezone.utc)      # the third fleet deploy: stand-in 1.2.0 + the doors
-DOORED = ["justhodl-accumulation-radar", "justhodl-ai-chat", "justhodl-daily-report-v3", "justhodl-stock-analyzer",
+PUSHED = datetime(2026, 12, 2, 20, 22, tzinfo=timezone.utc)      # the fourth fleet deploy: stand-in 1.3.0 (news) + the secretary's door
+DOORED = ["justhodl-accumulation-radar", "justhodl-ai-chat", "justhodl-daily-report-v3", "justhodl-financial-secretary", "justhodl-stock-analyzer",
           "justhodl-symbol-dictionary", "justhodl-tape-reader"]
 _MASK = [(re.compile(r"(api_?key=|apikey=|token=|Bearer\s+)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
 BAD = ['"Runtime.ImportModuleError"', '"massive-door"', '"Task timed out"', '"Traceback"', '"Runtime.HandlerNotFound"']
@@ -49,9 +49,9 @@ def main():
             return ok
 
         now = datetime.now(timezone.utc)
-        r.heading("7172 - the six doors, live, %s (read-only)" % now.isoformat(timespec="minutes"))
+        r.heading("7172 - the seven doors, live, %s (read-only)" % now.isoformat(timespec="minutes"))
         standin = (ROOT / "aws/shared/massive_standin.py").read_text(encoding="utf-8")
-        check('VERSION = "1.2.0"' in standin, "the repo's stand-in is 1.2.0")
+        check('VERSION = "1.3.0"' in standin, "the repo's stand-in is 1.3.0")
         start = int((PUSHED - timedelta(minutes=1)).timestamp() * 1000)
         for fn in DOORED:
             r.section(fn)
@@ -74,7 +74,7 @@ def main():
             check(cfg.get("Handler") == "massive_door.lambda_handler" and cfg.get("State") == "Active" and cfg.get("LastUpdateStatus") == "Successful" and at >= PUSHED,
                   "handler %s, state %s, last update %s at %s UTC (%s s, %s MB)" % (
                       cfg.get("Handler"), cfg.get("State"), cfg.get("LastUpdateStatus"), at.strftime("%m-%d %H:%M"), cfg.get("Timeout"), cfg.get("MemorySize")))
-            check(door and own and shim, "its package holds the repo's door (%s), the engine's own file untouched (%s) and stand-in 1.2.0 (%s), byte for byte" % (door, own, shim))
+            check(door and own and shim, "its package holds the repo's door (%s), the engine's own file untouched (%s) and the repo's stand-in (%s), byte for byte" % (door, own, shim))
             group = "/aws/lambda/" + fn
             try:
                 runs = sum(len(p.get("events") or []) for p in logs.get_paginator("filter_log_events").paginate(
