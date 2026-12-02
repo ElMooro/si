@@ -174,6 +174,8 @@ def main(rehearse=False, name=NAME):
             check(seen["5m"]["bars"] > 50 and seen["5m"]["step"] == 300, "clicking 5m changed the chart to five-minute candles (%s bars, %s s apart)" % (seen["5m"]["bars"], seen["5m"]["step"]))
             check(seen["1h"]["bars"] > 20 and seen["1h"]["step"] in (3600, 1800), "clicking 1h changed the chart to hourly candles (%s bars, %s s apart)" % (seen["1h"]["bars"], seen["1h"]["step"]))
             check(all(seen[tf].get("volume") and "Unavailable" not in seen[tf]["volume"] for tf in ("5m", "1h")), "the chart shows volume on both timeframes: %s" % {tf: seen[tf].get("volume") for tf in ("5m", "1h")})
+            ages = {tf: round((time.time() - float(seen[tf].get("last_time") or 0)) / 86400, 1) for tf in ("5m", "1h")}
+            check(all(a < 6 for a in ages.values()), "the newest candle of each timeframe is days old, not months: %s" % ages)
             quotes = [x for x in net if x[0].startswith("/quotes")]
             say("quote requests seen while the chart was open: %s" % quotes[:3])
             say("page errors: %s" % errors[:3])
