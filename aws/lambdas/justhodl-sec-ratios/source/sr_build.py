@@ -12,7 +12,10 @@ VERSION = "1.0.0"
 LOOK_BACK = 800                 # days: a period that ended longer before the newest one is not read
 OLD_AFTER = 200                 # days since the last period ended: the figures are marked old (a late filer)
 MAX_AGE = 460                   # ... and after this many days they are not given at all
-DOMESTIC = ("10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT", "10-QT")     # only a company that files these is kept: a foreign filer's 20-F is in another money or per ordinary share
+DOMESTIC = ("10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT", "10-QT")     # only what these filings say is read: a foreign filer's 20-F is in another money or per
+#                                                                       ordinary share, and a proxy statement or a prospectus repeats a year without the quarters
+EQUITY_QUARTERS = 4             # return on equity is over the average of this many quarter-ends (FMP's own: AAPL 1.27615 on 2026-12-02, to the digit)
+BANK_REVENUE = ("InterestAndDividendIncomeOperating", "NoninterestIncome")     # a bank's revenue before interest paid, as FMP counts it
 FORMS = ("10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT", "10-QT", "20-F", "40-F", "20-F/A", "40-F/A")     # the filings that carry financial statements
 GIVE_UP_DAYS = 60               # a filer whose facts could not be fetched this long after it filed is left to the weekly pass
 
@@ -28,7 +31,8 @@ FLOWS = {
     "income_tax": ("IncomeTaxExpenseBenefit",),
     "net_income": ("NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"),
     "interest_expense": ("InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestAndDebtExpense", "InterestExpenseOperating"),
-    "depreciation": ("DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet", "Depreciation"),
+    "depreciation": ("DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAmortizationAndOther",
+                     "Depreciation"),
     "operating_cash_flow": ("NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"),
     "capex": ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsToAcquireOtherPropertyPlantAndEquipment",
               "PaymentsForCapitalImprovements", "PaymentsToAcquireOilAndGasPropertyAndEquipment"),
@@ -84,7 +88,7 @@ def durations(facts, tags, unit="USD"):
         got = {}
         for o in _rows(facts, tag, unit):
             s, e, v = o.get("start"), o.get("end"), _number(o.get("val"))
-            if not s or not e or v is None:
+            if not s or not e or v is None or o.get("form") not in DOMESTIC:
                 continue
             filed = str(o.get("filed") or "")
             if (s, e) not in got or filed > got[(s, e)][1]:
@@ -106,7 +110,7 @@ def instants(facts, tags, unit="USD", family="us-gaap"):
         got = {}
         for o in _rows(facts, tag, unit, family):
             e, v = o.get("end"), _number(o.get("val"))
-            if o.get("start") or not e or v is None:
+            if o.get("start") or not e or v is None or o.get("form") not in DOMESTIC:
                 continue
             filed = str(o.get("filed") or "")
             if e not in got or filed > got[e][1]:
@@ -136,7 +140,7 @@ def ttm(per):
     total, last, filed, form = per[fy][0], None, per[fy][1], None
     for q in sorted((k for k in per if 80 <= days(*k) <= 100 and k[1] > fy[1]), key=lambda k: k[1]):
         before = [k for k in per if 80 <= days(*k) <= 100 and abs(days(k[1], q[1]) - 365) <= 10]
-        if not before:
+        if not before or abs(days(last or fy[1], q[0]) - 1) > 7:           # each quarter must follow the one before it: a missing quarter makes no figure
             return None, None, None, None
         total, last, filed, form = total + per[q][0] - per[before[0]][0], q[1], max(filed, per[q][1]), per[q][2]
     if last:
@@ -159,6 +163,11 @@ def fundamentals(facts):
                 best = (value, end, filed, tag, form)
         if best:
             flows[name], ends[name], filed_by[name], tags[name], forms[name] = best
+    parts = [ttm(durations(facts, (t,))[0]) for t in BANK_REVENUE]
+    if all(p[0] is not None for p in parts) and parts[0][1] == parts[1][1] and parts[0][1] >= ends.get("revenue", "") and (
+            parts[0][1] > ends.get("revenue", "") or parts[0][0] + parts[1][0] > flows.get("revenue", 0.0)):
+        flows["revenue"], ends["revenue"], filed_by["revenue"], tags["revenue"], forms["revenue"] = (
+            parts[0][0] + parts[1][0], parts[0][1], max(parts[0][2], parts[1][2]), " + ".join(BANK_REVENUE), parts[0][3])
     lead = next((n for n in ("net_income", "revenue", "operating_income") if n in ends), None)
     if lead is None:
         return None
@@ -209,11 +218,9 @@ def total_debt(f, leases=False):
 
 
 def usable(f, today):
-    """(may this filer's figures be given, why not).  A foreign filer and a filer silent for over a year are left out."""
-    if f.get("form") not in DOMESTIC:
-        return False, "not a 10-K or 10-Q filer (%s)" % f.get("form")
+    """(may this filer's figures be given, why not).  A filer silent for over a year is left out."""
     if days(f["through"], today) > MAX_AGE:
-        return False, "its last period ended %s" % f["through"]
+        return False, "the last period ended over %d days ago" % MAX_AGE
     return True, None
 
 
@@ -221,6 +228,23 @@ def average_equity(f, quarters):
     """Shareholders' equity averaged over the newest `quarters` quarter-ends, or None when fewer are reported."""
     got = [v for _, v in (f.get("equity_by_quarter") or [])[:quarters]]
     return sum(got) / len(got) if len(got) == quarters else None
+
+
+def weekday(day):
+    return date.fromisoformat(day).weekday() < 5
+
+
+def read_through(through, read):
+    """The last day whose index counts as read.  read: [(day, status)] oldest first; 200 = a file, 403 / 404 = no file
+    for that day (the SEC answers so for a holiday) - believed only when a LATER day gave a file, so a refusal of
+    everything is never taken for a run of holidays."""
+    last_file = max((i for i, (_, status) in enumerate(read) if status == 200), default=-1)
+    for i, (day, status) in enumerate(read):
+        if status == 200 or (status in (403, 404) and i < last_file):
+            through = day
+        else:
+            break
+    return through
 
 
 def _div(a, b):
@@ -254,7 +278,7 @@ def ratios(f, price, shares):
         "grossProfitMarginTTM": _div(gross, revenue),
         "operatingProfitMarginTTM": _div(g("operating_income"), revenue),
         "netProfitMarginTTM": _div(income, revenue),
-        "returnOnEquityTTM": _div(income, equity),
+        "returnOnEquityTTM": _div(income, average_equity(f, EQUITY_QUARTERS) or equity),
         "returnOnAssetsTTM": _div(income, assets),
         "currentRatioTTM": _div(s("current_assets"), s("current_liabilities")),
         "quickRatioTTM": _div(s("current_assets") - s("inventory", 0.0), s("current_liabilities")) if s("current_assets") is not None else None,
@@ -325,14 +349,16 @@ def filers(index_text, wanted, forms=FORMS):
 
 
 def index_days(through, today, back):
-    """The days whose index is still to read: after the last one read, never further back than `back` days, up to yesterday."""
+    """The weekdays whose index is still to read: after the last one read, never further back than `back` days, up to
+    yesterday.  (The SEC takes no filings at a weekend: there is no file to ask for.)"""
     end = date.fromisoformat(today) - timedelta(days=1)
     start = end - timedelta(days=back - 1)
     if through:
         start = max(start, date.fromisoformat(through) + timedelta(days=1))
     out = []
     while start <= end:
-        out.append(start.isoformat())
+        if start.weekday() < 5:
+            out.append(start.isoformat())
         start += timedelta(days=1)
     return out
 

@@ -151,22 +151,25 @@ def intake(took, cik_of, files, size, started, today, dry, limit):
     -> (what to remember, an account, [(file key, figures or False, when the copy was written or None)])."""
     due, through = dict(took.get("due") or {}), took.get("through")
     number_of = {cik_of[min(ts)]: min(ts) for ts in files.values()}            # filer number -> the ticker it is remembered by
-    days, read = B.index_days(through, today, INDEX_DAYS), []
+    days, read, found = B.index_days(through, today, INDEX_DAYS), [], {}
     for d in days:
         status, body, _ = sec(SEC_INDEX % (int(d[:4]), B.quarter(d), d.replace("-", "")), timeout=40)
         time.sleep(SEC_GAP_S)
-        if status == 200:
-            for number, filed in B.filers(body.decode("latin-1"), number_of).items():
-                due[number_of[number]] = max(due.get(number_of[number], ""), filed)
-        elif status != 404:                          # a weekend or a holiday has no file (404); anything else: read from this day the next run
-            read.append((d, status))
-            break
-        through = d
         read.append((d, status))
+        if status == 200:
+            found[d] = B.filers(body.decode("latin-1"), number_of)
+        elif status not in (403, 404):               # neither a file nor "no file for that day": read from this day the next run
+            break
+    through = B.read_through(through, read)
+    for d, filed_that_day in found.items():
+        if through and d <= through:
+            for number, filed in filed_that_day.items():
+                due[number_of[number]] = max(due.get(number_of[number], ""), filed)
     floor = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=B.GIVE_UP_DAYS)).date().isoformat()
     due = {t: d for t, d in due.items() if d >= floor and t in cik_of and RAW % cik_of[t] in files}
     queue = sorted(due, key=lambda t: -size(RAW % cik_of[t]))
-    account = {"index_days_read": read, "filers_due": len(queue), "new_facts": 0, "unchanged": 0, "not_fetched": 0, "left_for_the_next_run": 0}
+    account = {"index_days_asked": len(read), "with_a_file": sum(1 for _, st in read if st == 200), "other_answers": sorted({st for _, st in read if st != 200}),
+               "read_through": through, "filers_due": len(queue), "new_facts": 0, "unchanged": 0, "not_fetched": 0, "left_for_the_next_run": 0}
 
     def fetch(t):
         key, etag = RAW % cik_of[t], None
@@ -303,7 +306,7 @@ def lambda_handler(event, context):
         f = fund[t]
         ok, why_not = B.usable(f, today)
         if not ok:
-            left_out[why_not.split(" (")[0].split(" ended")[0]] = left_out.get(why_not.split(" (")[0].split(" ended")[0], 0) + 1
+            left_out[why_not] = left_out.get(why_not, 0) + 1
             continue
         price = closes.get(spell(t))
         kept = (shelf.get(spell(t)) or {}).get("w")
