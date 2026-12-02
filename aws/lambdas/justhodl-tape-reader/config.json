@@ -1,0 +1,4 @@
+{
+  "handler": "massive_door.lambda_handler",
+  "update_handler": true
+}

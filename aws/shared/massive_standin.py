@@ -14,8 +14,10 @@ The mode is one small object, read at most every five minutes:  data/warm/polygo
 (env MASSIVE_STANDIN_MODE overrides it).  A missing or unreadable switch means "auto".
 
 What the warehouse answers (anything else is not answered):
-    /v2/aggs/ticker/<T>/range/1/day/<from>/<to>, /v2/aggs/ticker/<T>/prev   (adjusted)
-        stocks and funds   the FMP price bank's own daily rows + today's forming bar
+    /v2/aggs/ticker/<T>/range/1/day/<from>/<to>, /v2/aggs/ticker/<T>/prev, /v2/aggs/ticker/<T>/range/1/month/<from>/<to>
+        stocks and funds   the FMP price bank's own daily rows + today's forming bar (a month is its days put together)
+                           adjusted=false: the same rows multiplied back by the splits executed after each day, when the
+                           ticker's whole split history is on the shelf; without it there is no answer
         C:<pair>           the FMP price bank's currency rows;  I:<index> its index rows;  X:<coin> a coin's rows
         O:<contract>       the options bank
     /v2/aggs/grouped/locale/us/market/stocks/<date>     the whole-market file the warehouse holds for that session
@@ -33,6 +35,9 @@ a details object older than REFERENCE_STALE_DAYS is not an answer.
 No provider is asked here: every answer is read from the bucket.  A stand-in answer carries a top-level "stand_in"
 block naming where it came from; its bars carry no vw and no n (the sources do not have them).  Any failure inside this
 module falls through to the caller's own request.
+
+install(leave=...) takes a rule naming requests this module never touches.  evidence_request is one: a lane that files
+a provider's own bytes as evidence must get Massive's answer or Massive's refusal, never a stand-in filed under its name.
 """
 from __future__ import annotations
 
@@ -51,7 +56,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
-VERSION = "1.1.0"                 # 1.1.0 (2026-12-02): lists, details, related companies, the coin and currency day files, the shelf
+VERSION = "1.2.0"                 # 1.2.0 (2026-12-02): bars as traded (adjusted=false), monthly bars, install(leave=...)
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SWITCH_KEY = "data/warm/polygon-full/_switch.json"
 FMP_ROOT = "data/warm/fmp/historical-price-eod-full/"
@@ -83,7 +88,7 @@ ACTIONS_RE = re.compile(r"^/v3/reference/(dividends|splits)/?$")
 GLOBAL_RE = re.compile(r"^/v2/aggs/grouped/locale/global/market/(crypto|fx)/(\d{4}-\d{2}-\d{2})/?$")
 ACTION_DATE = {"dividends": "ex_dividend_date", "splits": "execution_date"}
 ACTION_SORTS = {"dividends": ("ex_dividend_date", "pay_date", "record_date", "declaration_date", "cash_amount"), "splits": ("execution_date",)}
-_installed = {"done": False, "real": None}
+_installed = {"done": False, "real": None, "leave": None}
 _switch = {"at": 0.0, "mode": "auto"}
 _said = {"refused": False}
 _series_cache: dict = {}
@@ -256,14 +261,17 @@ def _forming(ticker):
 
 
 def _bar(row, kind, ticker=None):
-    d = {"v": None if kind == "index" else row[5], "o": row[1], "c": row[4], "h": row[2], "l": row[3], "t": _midnight_ms(row[0], kind)}
+    v = None if kind == "index" else row[5]
+    if kind == "coin" and v is not None:
+        v = round(v / row[4], 6)                      # the sources keep a coin's DOLLARS traded; Massive's v is coins
+    d = {"v": v, "o": row[1], "c": row[4], "h": row[2], "l": row[3], "t": _midnight_ms(row[0], kind)}
     d = {k: v for k, v in d.items() if v is not None}
     return {"T": ticker, **d} if ticker else d
 
 
-def _bars_body(ticker, rows, source, kind, with_ticker=False):
+def _bars_body(ticker, rows, source, kind, with_ticker=False, adjusted=True):
     out = [_bar(r, kind, ticker if with_ticker else None) for r in rows]
-    body = {"ticker": ticker, "queryCount": len(out), "resultsCount": len(out), "adjusted": True, "results": out, "status": "OK",
+    body = {"ticker": ticker, "queryCount": len(out), "resultsCount": len(out), "adjusted": adjusted, "results": out, "status": "OK",
             "request_id": "bank-" + hashlib.sha256(("%s|%d|%s" % (ticker, len(out), rows[-1][0] if rows else "")).encode()).hexdigest()[:16],
             "count": len(out), "stand_in": {"source": source, "newest": rows[-1][0] if rows else None, "not_carried": ["vw", "n"]}}
     return json.dumps(body, separators=(",", ":")).encode("utf-8")
@@ -275,8 +283,10 @@ def _aggs(path, q, now):
     ticker = urllib.parse.unquote((m or prev).group(1))
     if ticker.startswith("O:"):
         return None                                   # the caller hands option contracts to the options bank
-    if str(q.get("adjusted", "true")).lower() not in ("true", "1") or set(q) - {"adjusted", "sort", "limit"}:
+    how = str(q.get("adjusted", "true")).lower()
+    if how not in ("true", "1", "false", "0") or set(q) - {"adjusted", "sort", "limit"}:
         return None
+    adjusted = how in ("true", "1")
     src = source_of(ticker)
     if not src:
         return None
@@ -295,6 +305,11 @@ def _aggs(path, q, now):
         rows = [r for r in rows if datetime.strptime(r[0], "%Y-%m-%d").weekday() != 5]      # Massive writes no Saturday bar for a pair
         if not rows:
             return None
+    if not adjusted and kind == "stock":
+        rows = _as_traded(ticker, rows)
+        if rows is None:
+            return None
+        source += " x splits"
     last_session = _last_completed_session(now) if kind in ("stock", "index") else (now - timedelta(days=1)).date()
     newest = datetime.strptime(rows[-1][0], "%Y-%m-%d").date()
     if prev:
@@ -302,9 +317,9 @@ def _aggs(path, q, now):
         done = [r for r in rows if r[0] <= before.isoformat()]
         if not done or (before - datetime.strptime(done[-1][0], "%Y-%m-%d").date()).days > STALE_DAYS:
             return None
-        return _bars_body(ticker, done[-1:], source, kind, with_ticker=True)
+        return _bars_body(ticker, done[-1:], source, kind, with_ticker=True, adjusted=adjusted)
     _t, mult, span, a, b = m.groups()
-    if mult != "1" or span != "day":
+    if mult != "1" or span not in ("day", "month") or (span == "month" and kind not in ("stock", "index")):
         return None
     try:
         d_from, d_to = _date_arg(a), _date_arg(b)
@@ -319,10 +334,62 @@ def _aggs(path, q, now):
     if d_to < last_session and newest < d_to and (d_to - newest).days > STALE_DAYS:
         return None
     lo, hi = d_from.isoformat(), d_to.isoformat()
-    sel = [r for r in rows if lo <= r[0] <= hi]
+    if span == "month":
+        sel = _months([r for r in rows if lo[:7] <= r[0][:7] <= hi[:7]])      # Massive widens the window to whole months
+        source += ", days put together"
+    else:
+        sel = [r for r in rows if lo <= r[0] <= hi]
     if sort == "desc":
         sel.reverse()
-    return _bars_body(ticker, sel[:limit], source, kind)
+    return _bars_body(ticker, sel[:limit], source, kind, adjusted=adjusted)
+
+
+def _months(rows):
+    """Daily rows put together by calendar month: first open, highest high, lowest low, last close, volume added up.  The
+    month still running is a bar of the days so far, as Massive's is."""
+    out = []
+    for r in rows:
+        o, h, l = (r[4] if r[k] is None else r[k] for k in (1, 2, 3))      # a day kept without its range is its close
+        if out and out[-1][0][:7] == r[0][:7]:
+            m = out[-1]
+            m[2], m[3], m[4] = max(m[2], h), min(m[3], l), r[4]
+            m[5] += r[5] or 0
+        else:
+            out.append([r[0][:7] + "-01", o, h, l, r[4], r[5] or 0])
+    return out
+
+
+def _as_traded(ticker, rows):
+    """The rows as they traded (adjusted=false).  The price bank keeps split-adjusted rows, so a row is multiplied back by
+    every split executed after its day (volume divided).  The ticker's whole split history has to be on the shelf (the
+    actions index writes it); without it, or with a split it cannot read, there is no answer.  A split dated after the
+    newest row has not happened to these rows yet and is left out."""
+    name = ticker.upper()
+    doc, _written = _object("%ssplits/%s.json.gz" % (SHELF_ROOT, name))
+    if not isinstance(doc, dict) or doc.get("ticker") != name or doc.get("complete") is not True or not isinstance(doc.get("results"), list):
+        return None
+    newest, steps = rows[-1][0], []
+    for r in doc["results"]:
+        try:
+            day, a, b = str(r["execution_date"])[:10], float(r["split_from"]), float(r["split_to"])
+            datetime.strptime(day, "%Y-%m-%d")
+        except (KeyError, TypeError, ValueError):
+            return None
+        if a <= 0 or b <= 0:
+            return None
+        if a != b and day <= newest:
+            steps.append((day, b / a))
+    if not steps:
+        return rows
+    steps.sort()
+    out, f, i = [], 1.0, len(steps) - 1
+    for r in reversed(rows):
+        while i >= 0 and steps[i][0] > r[0]:
+            f *= steps[i][1]
+            i -= 1
+        out.append(r if f == 1.0 else [r[0]] + [None if x is None else round(x * f, 4) for x in r[1:5]] + [None if r[5] is None else round(r[5] / f, 2)])
+    out.reverse()
+    return out
 
 
 # ----------------------------------------------------------------------------------------------- whole market
@@ -681,6 +748,8 @@ def _open(self, fullurl, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
                 target = fullurl
         if target is not None and not HOST_RE.match(target):
             target = None
+        if target is not None and _installed["leave"] is not None and _installed["leave"](fullurl):
+            target = None                              # this request is the caller's and Massive's alone
         how = mode() if target is not None else "live"
     except Exception:  # noqa: BLE001
         target, how = None, "live"
@@ -707,11 +776,25 @@ def _open(self, fullurl, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
         return _Resp(body, _no_key(target))
 
 
-def install():
+def evidence_request(request):
+    """True for a request that carries its own Authorization header.  The daily report's research lane asks that way and
+    files what comes back as the provider's own bytes (report_source_store): a warehouse answer must never be filed as
+    Massive's, so with install(leave=evidence_request) such a request gets Massive's answer or Massive's refusal."""
+    return isinstance(request, urllib.request.Request) and request.has_header("Authorization")
+
+
+LEAVE_IN = {"justhodl-daily-report-v3": evidence_request}       # engines whose install() carries a rule without naming it
+
+
+def install(leave=None):
+    """leave: a rule (request -> bool) naming requests this module never touches; set by the first install only.  An
+    engine named in LEAVE_IN gets its rule by itself."""
     if _installed["done"]:
         return
-    if os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "") in NEVER_INSTALL_IN or os.environ.get("MASSIVE_STANDIN_DISABLE") == "1":
+    fn = os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "")
+    if fn in NEVER_INSTALL_IN or os.environ.get("MASSIVE_STANDIN_DISABLE") == "1":
         return
+    _installed["leave"] = leave if callable(leave) else LEAVE_IN.get(fn)
     _installed["real"] = urllib.request.OpenerDirector.open
     urllib.request.OpenerDirector.open = _open
     _installed["done"] = True
@@ -720,7 +803,7 @@ def install():
 def uninstall():
     if _installed["done"] and _installed["real"]:
         urllib.request.OpenerDirector.open = _installed["real"]
-    _installed["done"] = False
+    _installed["done"], _installed["leave"] = False, None
 
 
 def print_stats(prefix="[massive-standin]"):

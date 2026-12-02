@@ -6,5 +6,7 @@
   "schedule": {
     "rule_name": "symbol-dictionary-weekly",
     "cron": "cron(0 5 ? * SUN *)"
-  }
+  },
+  "handler": "massive_door.lambda_handler",
+  "update_handler": true
 }

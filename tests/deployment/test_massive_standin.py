@@ -307,6 +307,72 @@ def test_the_whole_market_coin_and_currency_files_are_the_days_own_file():
     assert ms.STATS["grouped"] == 2 and ms.STATS["reference"] == 0
 
 
+def test_bars_as_traded_are_the_adjusted_rows_times_the_splits_after_each_day():
+    s3 = fresh()
+    price_bank(s3, "AAPL", DAYS)
+    price_bank(s3, "EURUSD", DAYS, base=1.0)
+    url = "https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-23/2026-12-02?adjusted=false&limit=5"
+    assert ask(url) is None, "no split history on the shelf: no answer"
+    s3.keep(ms.SHELF_ROOT + "splits/AAPL.json.gz", {"ticker": "AAPL", "complete": True, "results": [
+        {"execution_date": "2027-01-15", "split_from": 1, "split_to": 2},          # not yet happened to these rows
+        {"execution_date": "2026-11-27", "split_from": 1, "split_to": 4},
+        {"execution_date": "2020-08-31", "split_from": 1, "split_to": 4}]})         # before every row asked for
+    ms._object_cache.clear()
+    got = ask(url.replace("limit=5", "limit=50"))
+    adj = ask(url.replace("adjusted=false&limit=5", "adjusted=true&limit=50"))
+    assert got["adjusted"] is False and adj["adjusted"] is True and got["stand_in"]["source"] == "fmp-price-bank x splits"
+    days = [datetime.fromtimestamp(r["t"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d") for r in got["results"]]
+    assert days == DAYS and [r["t"] for r in got["results"]] == [r["t"] for r in adj["results"]]
+    for day, raw, a in zip(days, got["results"], adj["results"]):
+        f = 4 if day < "2026-11-27" else 1
+        assert (raw["o"], raw["h"], raw["l"], raw["c"], raw["v"]) == (a["o"] * f, a["h"] * f, a["l"] * f, a["c"] * f, a["v"] / f), day
+    one = ask("https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-25/2026-11-25?adjusted=false&limit=5")
+    assert one["resultsCount"] == 1 and one["results"][0]["c"] == 4 * 103, "the day before the split, at the price it traded"
+    assert ask("https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-28/2026-11-29?adjusted=false&limit=5")["resultsCount"] == 0, "a weekend is an empty answer, not a refusal"
+    assert ask("https://api.polygon.io/v2/aggs/ticker/AAPL/prev?adjusted=false")["results"][0]["c"] == 106
+    assert ask("https://api.polygon.io/v2/aggs/ticker/C:EURUSD/range/1/day/2026-11-23/2026-12-02?adjusted=false")["resultsCount"] > 0, "a pair has no splits"
+    for bad in ({"ticker": "AAPL", "complete": False, "results": []}, {"ticker": "MSFT", "complete": True, "results": []},
+                {"ticker": "AAPL", "complete": True, "results": [{"execution_date": "2026-11-27", "split_from": 0, "split_to": 4}]},
+                {"ticker": "AAPL", "complete": True, "results": [{"execution_date": "soon", "split_from": 1, "split_to": 4}]}):
+        s3.keep(ms.SHELF_ROOT + "splits/AAPL.json.gz", bad)
+        ms._object_cache.clear()
+        assert ask(url) is None, bad
+    s3.keep(ms.SHELF_ROOT + "splits/AAPL.json.gz", {"ticker": "AAPL", "complete": True, "results": [{"execution_date": "2026-11-30", "split_from": 10, "split_to": 1}]})
+    ms._object_cache.clear()
+    back = ask(url.replace("limit=5", "limit=50"))["results"]
+    assert back[0]["c"] == 10.1 and back[0]["v"] == 10000 and back[-1]["c"] == 106, "a reverse split: ten old shares for one"
+    s3.keep(ms.SHELF_ROOT + "splits/AAPL.json.gz", {"ticker": "AAPL", "complete": True, "results": []})
+    ms._object_cache.clear()
+    assert ask(url.replace("limit=5", "limit=50"))["results"] == adj["results"], "never split: as traded is as kept"
+
+
+def test_a_month_is_its_days_put_together():
+    s3 = fresh()
+    days = ["2026-10-29", "2026-10-30", "2026-11-02", "2026-11-03", "2026-11-30", "2026-12-01"]
+    price_bank(s3, "SPY", days)
+    price_bank(s3, "BTCUSD", days, root=ms.EXCHANGE_ROOT)
+    got = ask("https://api.polygon.io/v2/aggs/ticker/SPY/range/1/month/2026-11-15/2026-12-31?adjusted=true&sort=desc&limit=5000&apiKey=K")
+    dec, nov = got["results"]
+    assert got["resultsCount"] == 2 and got["stand_in"]["source"] == "fmp-price-bank, days put together"
+    assert (nov["o"], nov["h"], nov["l"], nov["c"], nov["v"]) == (102, 106, 101, 105, 1002 + 1003 + 1004), "the window is widened to the whole month"
+    assert (dec["o"], dec["h"], dec["l"], dec["c"], dec["v"]) == (105, 107, 104, 106, 1005), "the running month is its days so far"
+    assert nov["t"] == ms._midnight_ms("2026-11-01", "stock") and dec["t"] == ms._midnight_ms("2026-12-01", "stock")
+    all_ = ask("https://api.polygon.io/v2/aggs/ticker/SPY/range/1/month/1990-01-01/2026-12-31?adjusted=true&sort=asc&limit=2")
+    assert [r["c"] for r in all_["results"]] == [102, 105], "oldest first, cut at the limit"
+    for url in ("https://api.polygon.io/v2/aggs/ticker/SPY/range/2/month/2026-01-01/2026-12-31", "https://api.polygon.io/v2/aggs/ticker/SPY/range/1/quarter/2026-01-01/2026-12-31",
+                "https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/month/2026-01-01/2026-12-31"):
+        assert ask(url) is None, url
+
+
+def test_a_coins_volume_is_coins_as_massives_is():
+    s3 = fresh()
+    price_bank(s3, "BTCUSD", DAYS, base=50000.0, root=ms.EXCHANGE_ROOT)        # the sources keep a coin's dollars traded
+    got = ask("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/day/2026-11-23/2026-12-02")
+    assert got["results"][0]["c"] == 50001.0 and got["results"][0]["v"] == round(1000 / 50001.0, 6)
+    price_bank(s3, "SPY", DAYS)
+    assert ask("https://api.polygon.io/v2/aggs/ticker/SPY/range/1/day/2026-11-23/2026-12-02")["results"][0]["v"] == 1000, "a stock's volume is shares, as kept"
+
+
 class Net:
     """What the network would do: answer, or refuse with a status."""
     def __init__(self, status=200):
@@ -432,6 +498,48 @@ def test_switched_off_massive_is_never_asked():
         assert ms.mode() == "off"
     finally:
         os.environ.pop("MASSIVE_STANDIN_MODE", None)
+
+
+def test_a_request_named_by_the_leave_rule_is_massives_alone():
+    s3 = fresh()
+    price_bank(s3, "AAPL", DAYS)
+    evidence = lambda: urllib.request.Request(BARS, headers={"Authorization": "Bearer SECRETKEY"})      # noqa: E731
+    assert ms.evidence_request(evidence()) and not ms.evidence_request(urllib.request.Request(BARS)) and not ms.evidence_request(BARS)
+    for switch in (None, "off"):
+        fresh(switch).store.update(s3.store)
+        net = Net(403)
+        ms.uninstall()
+        true_open = urllib.request.OpenerDirector.open
+        urllib.request.OpenerDirector.open = net.open
+        ms.install(leave=ms.evidence_request)
+        try:
+            try:
+                urllib.request.build_opener().open(evidence(), timeout=5)
+                raise AssertionError("a stand-in answer was handed to the evidence lane")
+            except urllib.error.HTTPError as exc:
+                assert exc.code == 403 and net.calls == [BARS] and ms.STATS["asked"] == 0, "Massive's own refusal, untouched"
+            d = json.loads(urllib.request.build_opener().open(BARS, timeout=5).read())
+            assert d["stand_in"]["source"] == "fmp-price-bank", "the engine's other requests are still answered"
+            ms.install(leave=None)
+            assert ms._installed["leave"] is ms.evidence_request, "a second install does not change the rule"
+        finally:
+            unhook(true_open)
+        assert ms._installed["leave"] is None and not ms._installed["done"]
+    assert ms.LEAVE_IN == {"justhodl-daily-report-v3": ms.evidence_request}
+    true_open, old = urllib.request.OpenerDirector.open, os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+    try:
+        for fn, rule in (("justhodl-daily-report-v3", ms.evidence_request), ("justhodl-ai-chat", None)):
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = fn
+            ms.install()
+            assert ms._installed["leave"] is rule and ms._installed["done"], fn
+            ms.uninstall()
+    finally:
+        ms.uninstall()
+        urllib.request.OpenerDirector.open = true_open
+        if old is None:
+            os.environ.pop("AWS_LAMBDA_FUNCTION_NAME", None)
+        else:
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = old
 
 
 def test_the_shim_installs_it_and_the_banks_never_do():
