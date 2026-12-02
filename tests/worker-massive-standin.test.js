@@ -38,10 +38,10 @@ function fmpAnswer(u) {
   return [];
 }
 
-async function ask(route, {massive = 200, env = {}, body} = {}) {
-  const calls = [];
+async function ask(route, {massive = 200, env = {}, body, cache} = {}) {
+  const calls = [], pending = [];
   const original = global.fetch;
-  global.caches = {default: {match: async () => null, put: async () => {}}};
+  global.caches = {default: cache || {match: async () => null, put: async () => {}}};
   global.fetch = async input => {
     const u = new URL(typeof input === 'string' ? input : input.url);
     calls.push(u.hostname + u.pathname);
@@ -56,8 +56,9 @@ async function ask(route, {massive = 200, env = {}, body} = {}) {
   };
   try {
     const worker = (await import(workerURL)).default;
-    const response = await worker.fetch(new Request('https://worker.example' + route), {POLYGON_KEY: 'fixture', FMP_KEY: 'fmpfixture', ...env}, {waitUntil: () => {}});
+    const response = await worker.fetch(new Request('https://worker.example' + route), {POLYGON_KEY: 'fixture', FMP_KEY: 'fmpfixture', ...env}, {waitUntil: p => { pending.push(p); }});
     const text = await response.text();
+    await Promise.all(pending);
     return {status: response.status, doc: JSON.parse(text), text, calls};
   } finally { global.fetch = original; }
 }
@@ -129,6 +130,33 @@ test('a rehearsal is one request with Massive off, and only a holder of FMP\'s k
   assert.ok(!r.text.includes(token));
 });
 
+test('a rehearsal keeps a shelf of its own in the Worker\'s cache: it reads no visitor\'s answer and leaves none for a visitor', async () => {
+  /* Seen live on 2026-12-02: the rehearsal's answers sat under the visitors' cache keys for up to five minutes, and the plain look that followed was handed them. */
+  const token = crypto.createHash('sha256').update('massive-off:fmpfixture').digest('hex');
+  const shelf = new Map();
+  const cache = {match: async k => (shelf.has(k.url) ? new Response(shelf.get(k.url)) : null), put: async (k, r) => { shelf.set(k.url, await r.text()); }};
+  const routes = ['/quotes?tickers=AAPL', '/ohlc?ticker=AAPL&span=minute&mult=5&days=5', '/poly/tech?ticker=AAPL'];
+  const outside = c => c.includes('polygon.io') || c.includes('massive.com') || c.includes('financialmodelingprep.com');
+  for (const route of routes) { const r = await ask(route, {cache}); assert.ok(r.calls.some(c => c.includes('polygon.io') || c.includes('massive.com')), route); }
+  const visitors = [...shelf.keys()];
+  assert.equal(visitors.length, 3); assert.ok(visitors.every(k => !k.includes('massive-off/')));
+  for (const route of routes) {                        // the rehearsal: not handed the visitor's answer, FMP is asked, Massive is not
+    const r = await ask(route + '&rehearse=' + token, {cache});
+    assert.ok(r.calls.some(c => c.includes('financialmodelingprep.com')), route); assert.ok(!r.calls.some(c => c.includes('polygon.io') || c.includes('massive.com')), route);
+  }
+  const mine = [...shelf.keys()].filter(k => !visitors.includes(k));
+  assert.equal(mine.length, 3); assert.ok(mine.every(k => /^https:\/\/(quotes|ohlc|poly)\.cache\/massive-off\//.test(k)), JSON.stringify(mine));
+  for (const route of routes) {                        // a visitor afterwards: Massive's answer from the visitors' shelf, no provider asked, nothing of the rehearsal's
+    const r = await ask(route, {cache});
+    assert.ok(!r.calls.some(outside), route); assert.ok(!r.text.includes('stand-in') && !r.text.includes('stand_in'), route);
+  }
+  let r = await ask(routes[0] + '&rehearse=' + token, {cache});   // and the rehearsal reads its own shelf the second time
+  assert.ok(!r.calls.some(outside)); assert.equal(r.doc.tickers.AAPL.price, 351.19);
+  r = await ask(routes[1] + '&rehearse=wrong', {cache});          // a wrong proof is an ordinary visitor
+  assert.equal(r.doc.source, 'polygon (warehouse empty)');
+  assert.equal(shelf.size, 6);
+});
+
 test('/ohlc: Massive\'s bars while it answers, FMP\'s daily bars on New York\'s midnight when it refuses', async () => {
   let r = await ask('/ohlc?ticker=AAPL&span=day&days=30');
   assert.equal(r.doc.source, 'polygon (warehouse empty)'); assert.equal(r.doc.count, 1);
@@ -194,10 +222,10 @@ test('/poly: what FMP does not have stays Massive\'s refusal, and indicators are
   assert.equal(live.doc.results[0].settlement_date, '2026-11-14'); assert.ok(!live.calls.some(c => c.startsWith('financialmodelingprep.com')));
 });
 
-test('the worker change is eight ledgered hunks and both preservation chains know it', () => {
+test('the worker change is eleven ledgered hunks and both preservation chains know it', () => {
   const hash = s => crypto.createHash('sha256').update(s).digest('hex'), t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-massive-standin/transition.json'), 'utf8'));
   let raw = fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8');
-  assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 8);
+  assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 11);
   for (const e of [...t.replacements].reverse()) { assert.equal(raw.split(e.after).length, 2); raw = raw.replace(e.after, () => e.before); }
   assert.equal(hash(raw), t.before_sha256);
   assert.equal(require('./helpers/worker-userstore-preservation.cjs').normalize(fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8'), t.path).length > 0, true);

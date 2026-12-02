@@ -7,7 +7,7 @@ import { handleAskDesk } from './ask_desk_api.js';
 import {reviewedArtifact, serveReviewedArtifact} from './reviewed-artifacts.js';
 import {warehouseOHLC, formingSession, yahooChartSymbol, isCryptoWarehouse, mergeBarsPrefer, yahooResultToBars, binanceSymbol, binanceKlinesToBars} from './warehouse-ohlc.js';
 import {sameCoinDaily, coinbaseProduct, coinbaseCandlesToBars, formingBars, utcToday, bankLastDay, intradayPlan, intradayPages, intradayBars} from './crypto-tape.js';
-import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal} from './massive-standin.js';
+import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal, cacheSpace as massiveCacheSpace} from './massive-standin.js';
 /**
  * justhodl-data-proxy v2.1.0
  *
@@ -1872,7 +1872,7 @@ export default {
       const polygonKey = env.POLYGON_KEY || ""   /* audit 2026-09-08 INST-06: secret only, no literal fallback */;
 
       // Edge cache key per ticker set
-      const qCacheKey = new Request(`https://quotes.cache/${tickers.sort().join(",")}`, { method: "GET" });
+      const qCacheKey = new Request(`https://quotes.cache/${massiveCacheSpace(env)}${tickers.sort().join(",")}`, { method: "GET" });
       const qCache = caches.default;
       let qResp = await qCache.match(qCacheKey);
       if (qResp) {
@@ -1944,7 +1944,7 @@ export default {
       }
       const hosts = ["https://api.massive.com", "https://api.polygon.io"];
       const cache = caches.default;
-      const ck = new Request(`https://poly.cache/${kind}/${ticker}`, { method: "GET" });
+      const ck = new Request(`https://poly.cache/${massiveCacheSpace(env)}${kind}/${ticker}`, { method: "GET" });
       const hit = await cache.match(ck);
       if (hit) {
         const b = await hit.text();
@@ -2319,7 +2319,7 @@ export default {
       const from = new Date(to.getTime() - (tail ? 1 : days) * 86400000);
       const fmt = (d) => d.toISOString().slice(0, 10);
       const ttl = span === "minute" ? 60 : span === "hour" ? 120 : 300;
-      const ohlcKey = new Request(`https://ohlc.cache/warehouse-v1/${ticker}/${mult}${span}/${tail ? 'tail2' : days}`, { method: "GET" });
+      const ohlcKey = new Request(`https://ohlc.cache/${massiveCacheSpace(env)}warehouse-v1/${ticker}/${mult}${span}/${tail ? 'tail2' : days}`, { method: "GET" });
       const oc = caches.default;
       let cached = await oc.match(ohlcKey);
       if (cached) {

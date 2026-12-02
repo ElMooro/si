@@ -167,7 +167,7 @@ def main(rehearse=False, name=NAME):
                     asked[:4]))
                 if tf in ("5m", "1h"):
                     shots["2-aapl-%s" % tf] = page.screenshot(type="jpeg", quality=45)
-                    legend = page.evaluate("() => { const e = Array.from(document.querySelectorAll('div,span')).find(x => /^\\s*Volume\\s/.test(x.textContent || '') && (x.textContent || '').length < 40); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : null; }")
+                    legend = page.evaluate("() => { const e = document.querySelector('#legend .leg-row[data-kind=vol]'); return e ? (e.textContent || '').replace(/\\s+/g, ' ').trim().slice(0, 60) : null; }")
                     say("   the chart's volume legend on %s: %r" % (tf, legend))
                     seen[tf]["volume"] = legend
                     stand_in["browser " + tf] = any("fmp" in x[3] for x in asked)

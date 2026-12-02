@@ -26,6 +26,10 @@ const MAX_PAGES = 5;
 
 export const refused = status => REFUSED.has(Number(status));
 export const massiveOff = env => String((env && env.MASSIVE_MODE) || '').toLowerCase() === 'off';   // set by rehearsal() only
+/* Answers given while Massive is switched off (a rehearsal) keep a shelf of their own in the Worker's cache:
+   a rehearsal never reads what a visitor was given, and nothing it is given is handed to a visitor.
+   A refusal by Massive itself uses the ordinary shelf: that IS what every visitor gets that day. */
+export const cacheSpace = env => massiveOff(env) ? 'massive-off/' : '';
 
 // env for this one request: with Massive off when the request proves it holds FMP's key, else env itself.
 export async function rehearsal(url, env) {
