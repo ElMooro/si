@@ -27,3 +27,11 @@ filters requests coming in, not requests going out.
 ## What was changed
 
 Nothing: there was no address to update. ops 7111 is run again after the move to see the new addresses answer.
+
+## 2026-12-02 13:02 UTC - the move has happened (ops 7111, read-only, last scheduled check)
+
+- `api.openfigi.com` now gives 69.187.27.102, one of the two new addresses in the notice (on 2026-12-01 21:01 UTC it
+  still gave the old 69.187.80.14).
+- One anonymous mapping request made by name was answered by that address: HTTP 200, one row (IBM).
+- The eight engines' logs of the last 36 hours: 0 lines that speak of a failure reaching OpenFIGI.
+- Nothing of ours was changed and nothing needs changing. No further check is scheduled.
