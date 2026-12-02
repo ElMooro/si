@@ -12,7 +12,7 @@ import os
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(ROOT, "aws", "shared"))
@@ -26,19 +26,23 @@ NOW = datetime(2026, 12, 2, 14, 0, tzinfo=timezone.utc)        # Wednesday morni
 
 class S3:
     def __init__(self):
-        self.store, self.gets = {}, []
+        self.store, self.gets, self.written = {}, [], {}
 
     def get_object(self, Bucket, Key):
         self.gets.append(Key)
         if Key not in self.store:
             raise KeyError(Key)
-        return {"Body": io.BytesIO(self.store[Key])}
+        return {"Body": io.BytesIO(self.store[Key]), "LastModified": self.written.get(Key, NOW - timedelta(days=1))}
+
+    def keep(self, key, doc, days_old=1):
+        self.store[key] = gzip.compress(json.dumps(doc).encode())
+        self.written[key] = NOW - timedelta(days=days_old)
 
 
 def fresh(switch=None):
     s3 = S3()
     ms._S3 = obr._S3 = pb._S3 = s3
-    for cache in (ms._series_cache, ms._doc_cache, obr._cache, pb._cache):
+    for cache in (ms._series_cache, ms._doc_cache, ms._object_cache, obr._cache, pb._cache):
         cache.clear()
     ms._switch.update(at=0.0, mode="auto")
     ms._said["refused"] = False
@@ -192,6 +196,112 @@ def test_an_option_request_goes_to_the_options_bank():
     d = ask("https://api.polygon.io/v2/aggs/ticker/O:SPY261218C00600000/prev?adjusted=true")
     assert d["results"][0]["v"] == 5
     assert ask("https://api.polygon.io/v3/snapshot/options/QQQ?limit=250") is None, "no chain kept = no answer"
+
+
+LISTED = [{"ticker": t, "name": t + " Inc.", "market": "stocks", "locale": "us", "primary_exchange": x, "type": k, "active": True}
+          for t, k, x in (("AAA", "ETF", "ARCX"), ("AAPL", "CS", "XNAS"), ("BABA", "ADRC", "XNYS"), ("IBM", "CS", "XNYS"), ("MSFT", "CS", "XNAS"), ("ZZZ", "CS", "XNAS"))]
+
+
+def test_a_ticker_list_is_paged_the_way_massive_pages_it():
+    s3 = fresh()
+    s3.keep(ms.BANK_ROOT + "tickers-stocks-active/latest.json.gz", LISTED)
+    one = ask("https://api.polygon.io/v3/reference/tickers?type=CS&market=stocks&active=true&limit=2&apiKey=K")
+    assert [r["ticker"] for r in one["results"]] == ["AAPL", "IBM"] and one["status"] == "OK" and one["count"] == 2
+    assert one["next_url"].startswith("https://api.polygon.io/v3/reference/tickers?cursor=jh1.") and "K" not in one["next_url"].split("cursor=")[1][:0] and "apiKey" not in one["next_url"]
+    assert one["stand_in"] == {"source": "polygon-bank tickers-stocks-active/latest", "as_of": "2026-12-01", "listed": 4}
+    two = ask(one["next_url"] + "&apiKey=K")                      # an engine adds its key to next_url and asks again
+    assert [r["ticker"] for r in two["results"]] == ["MSFT", "ZZZ"] and "next_url" not in two
+    every = ask("https://api.massive.com/v3/reference/tickers?market=stocks&active=true&limit=1000")
+    assert [r["ticker"] for r in every["results"]] == [r["ticker"] for r in LISTED] and "next_url" not in every
+    some = ask("https://api.polygon.io/v3/reference/tickers?market=stocks&ticker.gte=B&exchange=XNYS&order=desc")
+    assert [r["ticker"] for r in some["results"]] == ["IBM", "BABA"]
+    for bad in ("?market=stocks&search=apple", "?type=CS", "?market=stocks&active=false", "?market=stocks&sort=name", "?market=otc", "?market=stocks&cursor=abc", "?market=stocks&limit=x"):
+        assert ask("https://api.polygon.io/v3/reference/tickers" + bad) is None, bad
+    assert ask("https://api.polygon.io/v3/reference/tickers?market=stocks&_offset=3&limit=2")["results"][0]["ticker"] == "AAA", "the paging field is ours alone"
+    s3.keep(ms.SHELF_ROOT + "tickers-stocks-active/latest.json.gz", {"results": LISTED[:2]})      # a top-up bank's list is looked at first
+    ms._object_cache.clear()
+    top = ask("https://api.polygon.io/v3/reference/tickers?market=stocks")
+    assert len(top["results"]) == 2 and top["stand_in"]["source"] == "shelf tickers-stocks-active/latest"
+    stale = fresh()
+    stale.keep(ms.BANK_ROOT + "tickers-stocks-active/latest.json.gz", LISTED, days_old=ms.REFERENCE_STALE_DAYS + 1)
+    assert ask("https://api.polygon.io/v3/reference/tickers?market=stocks") is None, "a list nobody has refreshed for weeks is not an answer"
+
+
+def test_details_are_the_banked_ones_with_a_market_cap_worked_from_the_newest_close():
+    s3 = fresh()
+    s3.keep(ms.BANK_ROOT + "ticker-details/AAPL.json.gz", {"request_id": "r", "status": "OK", "results": {
+        "ticker": "AAPL", "name": "Apple Inc.", "market": "stocks", "type": "CS", "market_cap": 1.0, "weighted_shares_outstanding": 100, "share_class_shares_outstanding": 90}}, days_old=4)
+    s3.keep(ms.BANK_ROOT + "ticker-details/OLD.json.gz", {"status": "OK", "results": {"ticker": "OLD", "market": "stocks", "market_cap": 5.0, "weighted_shares_outstanding": 10}}, days_old=4)
+    s3.keep(ms.BANK_ROOT + "ticker-details/BRK.B.json.gz", {"status": "OK", "results": {"ticker": "BRK.B", "market": "stocks", "market_cap": 7.0, "share_class_shares_outstanding": 3}})
+    s3.store[ms.TODAY_KEY] = gzip.compress(json.dumps({"session": "2026-12-02", "rows": {"AAPL": [200, 204, 199, 202, 50000]}}).encode())
+    s3.store[ms.GROUPED_KEY % ("2026", "2026-12-01")] = gzip.compress(json.dumps({"results": [{"T": "BRK.B", "o": 1, "h": 1, "l": 1, "c": 500, "v": 9}]}).encode())
+    got = ask("https://api.polygon.io/v3/reference/tickers/AAPL?apiKey=K")
+    assert got["status"] == "OK" and got["results"]["name"] == "Apple Inc." and got["results"]["market_cap"] == 20200.0
+    assert got["stand_in"] == {"source": "polygon-bank ticker-details", "as_of": "2026-11-28", "market_cap": "shares outstanding as banked x the close of 2026-12-02"}
+    assert ask("https://api.polygon.io/v3/reference/tickers/brk.b")["results"]["market_cap"] == 1500.0, "the newest whole-market file when the forming file has no bar"
+    old = ask("https://api.polygon.io/v3/reference/tickers/OLD")
+    assert old["results"]["market_cap"] == 5.0 and old["stand_in"]["market_cap"] == "as banked", "no close on file: the banked figure, said to be so"
+    for bad in ("AAPL?date=2024-01-02", "NOPE", "types", "AAPL/events"):
+        assert ask("https://api.polygon.io/v3/reference/tickers/" + bad) is None, bad
+    aged = fresh()
+    aged.keep(ms.BANK_ROOT + "ticker-details/AAPL.json.gz", {"status": "OK", "results": {"ticker": "AAPL", "market": "stocks"}}, days_old=ms.REFERENCE_STALE_DAYS + 1)
+    assert ask("https://api.polygon.io/v3/reference/tickers/AAPL") is None
+
+
+def test_related_companies_are_the_banked_answer():
+    s3 = fresh()
+    s3.keep(ms.BANK_ROOT + "related-companies/NVDA.json.gz", {"request_id": "r", "results": [{"ticker": "AMD"}, {"ticker": "TSM"}], "status": "OK", "ticker": "NVDA"}, days_old=30)
+    got = ask("https://api.polygon.io/v1/related-companies/NVDA?apiKey=K")
+    assert got["results"] == [{"ticker": "AMD"}, {"ticker": "TSM"}] and got["ticker"] == "NVDA" and got["stand_in"]["source"] == "polygon-bank related-companies"
+    assert ask("https://api.polygon.io/v1/related-companies/NOPE") is None
+
+
+DIVS = [{"ticker": "KO", "ex_dividend_date": d, "pay_date": d[:8] + "28", "cash_amount": c, "dividend_type": k, "frequency": 4, "currency": "USD"}
+        for d, c, k in (("2025-03-14", 0.51, "CD"), ("2025-06-13", 0.51, "CD"), ("2025-09-15", 0.51, "CD"), ("2025-12-01", 0.51, "CD"), ("2026-03-13", 0.53, "CD"), ("2026-06-12", 2.0, "SC"))]
+
+
+def test_dividends_and_splits_are_a_tickers_whole_history_or_no_answer():
+    s3 = fresh()
+    url = "https://api.polygon.io/v3/reference/dividends?ticker=KO"
+    s3.keep(ms.BANK_ROOT + "dividends/2026-06.json.gz", [DIVS[-1]])
+    assert ask(url + "&limit=20") is None, "the bank's monthly files are not a ticker's history: no shelf file, no answer"
+    s3.keep(ms.SHELF_ROOT + "dividends/KO.json.gz", {"ticker": "KO", "complete": True, "sources": ["polygon-bank dividends", "fmp dividends-calendar"], "results": list(reversed(DIVS))})
+    ms._object_cache.clear()
+    got = ask(url + "&limit=20&order=desc&sort=ex_dividend_date&apiKey=K")
+    assert [r["ex_dividend_date"] for r in got["results"]] == [r["ex_dividend_date"] for r in reversed(DIVS)] and "next_url" not in got and got["status"] == "OK"
+    assert got["stand_in"] == {"source": "shelf dividends", "as_of": "2026-12-01", "built_from": ["polygon-bank dividends", "fmp dividends-calendar"]}
+    page = ask(url + "&limit=4")
+    assert [r["ex_dividend_date"] for r in page["results"]] == ["2026-06-12", "2026-03-13", "2025-12-01", "2025-09-15"], "newest first unless asked otherwise"
+    rest = ask(page["next_url"] + "&apiKey=K")
+    assert [r["ex_dividend_date"] for r in rest["results"]] == ["2025-06-13", "2025-03-14"] and "next_url" not in rest
+    assert [r["cash_amount"] for r in ask(url + "&ex_dividend_date.gte=2025-12-01&order=asc&limit=1000&dividend_type=CD")["results"]] == [0.51, 0.53]
+    assert [r["cash_amount"] for r in ask(url + "&sort=cash_amount&limit=2")["results"]] == [2.0, 0.53]
+    for bad in ("&cash_amount=0.51", "&sort=ticker", "&limit=0x", ""):
+        assert (ask(url + bad) is None) == bool(bad), bad
+    assert ask("https://api.polygon.io/v3/reference/dividends?limit=5") is None and ask("https://api.polygon.io/v3/reference/dividends?ticker=PEP") is None
+    s3.keep(ms.SHELF_ROOT + "dividends/PEP.json.gz", {"ticker": "PEP", "complete": False, "results": DIVS[:1]})
+    s3.keep(ms.SHELF_ROOT + "splits/KO.json.gz", {"ticker": "KO", "complete": True, "sources": ["polygon-bank splits"], "results": [
+        {"ticker": "KO", "execution_date": "2012-08-13", "split_from": 1, "split_to": 2}, {"ticker": "KO", "execution_date": "1996-05-13", "split_from": 1, "split_to": 2}]})
+    ms._object_cache.clear()
+    assert ask("https://api.polygon.io/v3/reference/dividends?ticker=PEP") is None, "a history not marked whole is not handed out as one"
+    sp = ask("https://api.polygon.io/v3/reference/splits?ticker=KO&limit=1000&apiKey=K")
+    assert [r["execution_date"] for r in sp["results"]] == ["2012-08-13", "1996-05-13"] and sp["stand_in"]["source"] == "shelf splits"
+    assert ask("https://api.polygon.io/v3/reference/splits?ticker=KO&dividend_type=CD") is None
+
+
+def test_the_whole_market_coin_and_currency_files_are_the_days_own_file():
+    s3 = fresh()
+    doc = {"adjusted": True, "queryCount": 2, "results": [{"T": "X:BTCUSD", "o": 1, "h": 2, "l": 1, "c": 2, "v": 10, "t": 1}, {"T": "X:ETHUSD", "c": 4, "v": 20, "t": 1}], "resultsCount": 2, "status": "OK"}
+    s3.keep(ms.BANK_ROOT + "grouped-crypto/2026/2026-12-01.json.gz", doc)
+    got = ask("https://api.polygon.io/v2/aggs/grouped/locale/global/market/crypto/2026-12-01?adjusted=true&apiKey=K")
+    assert got["results"] == doc["results"] and got["status"] == "OK" and got["stand_in"] == {"source": "polygon-bank grouped-crypto", "as_of": "2026-12-01"}
+    assert ask("https://api.polygon.io/v2/aggs/grouped/locale/global/market/crypto/2026-11-30?adjusted=true") is None, "a day nobody kept is not made up"
+    assert ask("https://api.polygon.io/v2/aggs/grouped/locale/global/market/crypto/2026-12-01?adjusted=false") is None
+    assert ask("https://api.polygon.io/v2/aggs/grouped/locale/global/market/fx/2026-12-01") is None
+    s3.keep(ms.SHELF_ROOT + "grouped-fx/2026/2026-12-01.json.gz", {"results": [{"T": "C:EURUSD", "c": 1.1, "v": 5, "t": 1}], "status": "OK"})
+    ms._object_cache.clear()                                      # a miss is remembered for ten minutes
+    assert ask("https://api.massive.com/v2/aggs/grouped/locale/global/market/fx/2026-12-01")["stand_in"]["source"] == "shelf grouped-fx"
+    assert ms.STATS["grouped"] == 2 and ms.STATS["reference"] == 0
 
 
 class Net:

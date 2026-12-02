@@ -174,12 +174,17 @@ def load_prior_artifact(s3, bucket, ticker):
         return {}
 
 
+_UNANSWERED = []   # 2026-12-02: the reference lists the provider did not answer for the ticker under way (not "no events")
+
+
 def fetch_polygon_splits(ticker, api_key):
     """Normalized split/spinoff events from Polygon. [] on any failure."""
     if not api_key:
         return []
     data = _http_get_json("%s?ticker=%s&limit=1000&apiKey=%s"
                           % (POLYGON_SPLITS_URL, ticker, api_key))
+    if data is None:
+        _UNANSWERED.append("splits")
     events = []
     results = (data or {}).get("results") or []
     if not isinstance(results, list):
@@ -217,6 +222,8 @@ def fetch_polygon_dividends(ticker, api_key):
         return []
     data = _http_get_json("%s?ticker=%s&limit=1000&apiKey=%s"
                           % (POLYGON_DIVS_URL, ticker, api_key))
+    if data is None:
+        _UNANSWERED.append("dividends")
     events = []
     results = (data or {}).get("results") or []
     if not isinstance(results, list):
@@ -507,10 +514,17 @@ def process_ticker(s3, bucket, ticker, poly_key):
     gen = _now_iso()
     prior = load_prior_artifact(s3, bucket, ticker)
     try:
+        del _UNANSWERED[:]
         splits = fetch_polygon_splits(ticker, poly_key)
         time.sleep(PACE_S)
         divs = fetch_polygon_dividends(ticker, poly_key)
         time.sleep(PACE_S)
+        if _UNANSWERED:
+            # 2026-12-02: a provider that does not answer (a closed account answers HTTP 403) is not a ticker without
+            # events.  Read as one, this pass wrote an empty history over the one on file - factor 1.0 everywhere, 200
+            # tickers a day.  What is on file stays; the ticker is counted as failed and comes round again next lap.
+            print("[corpact] %s: %s not answered (HTTP %s) - the artifact on file stays" % (ticker, " and ".join(_UNANSWERED), _LAST_HTTP_CODE))
+            return None, {"ok": False, "unanswered": list(_UNANSWERED)}
         events = dedupe_events(splits + divs)
         events = resolve_dividend_factors(events, prior, ticker, poly_key)
         time.sleep(PACE_S)

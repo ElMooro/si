@@ -21,6 +21,14 @@ What the warehouse answers (anything else is not answered):
     /v2/aggs/grouped/locale/us/market/stocks/<date>     the whole-market file the warehouse holds for that session
     /v2/snapshot/locale/us/markets/stocks/tickers[/<T>], /gainers, /losers   today's forming bars + the session before
     /v3/snapshot/options/..., /v3/reference/options/contracts   the options bank (aws/shared/options_bank_read.py)
+    /v3/reference/tickers?market=..., /v3/reference/tickers/<T>, /v1/related-companies/<T>
+        the list, the details and the related companies as banked (market_cap worked again from the newest close)
+    /v3/reference/dividends?ticker=<T>, /v3/reference/splits?ticker=<T>   a ticker's whole history from the shelf
+    /v2/aggs/grouped/locale/global/market/crypto|fx/<date>   the whole-market coin / currency file kept for that day
+
+Reference answers are looked for on the shelf first (data/warm/massive-standin/<dataset>/..., written in Massive's own
+shapes by top-up banks, so they stay fresh after Massive is gone) and then in the Polygon bank's verbatim copy.  A list or
+a details object older than REFERENCE_STALE_DAYS is not an answer.
 
 No provider is asked here: every answer is read from the bucket.  A stand-in answer carries a top-level "stand_in"
 block naming where it came from; its bars carry no vw and no n (the sources do not have them).  Any failure inside this
@@ -28,6 +36,7 @@ module falls through to the caller's own request.
 """
 from __future__ import annotations
 
+import base64
 import gzip
 import hashlib
 import io
@@ -54,18 +63,31 @@ MODES = ("auto", "off", "live")
 NEVER_INSTALL_IN = {"justhodl-polygon-full", "justhodl-polygon-eod", "justhodl-polygon-bank", "justhodl-tv-bars", "justhodl-provider-catalog",
                     "justhodl-provider-coverage", "justhodl-polygon-today", "justhodl-us-eod", "justhodl-options-bank"}
 INDEX = {"SPX": "^GSPC", "NDX": "^NDX", "VIX": "^VIX", "DJI": "^DJI", "RUT": "^RUT", "COMP": "^IXIC", "TNX": "^TNX", "DXY": "DX-Y.NYB"}
-STATS = {"asked": 0, "refused": 0, "stood_in": 0, "no_answer": 0, "errors": 0, "bars": 0, "grouped": 0, "snapshot": 0, "options": 0}
+STATS = {"asked": 0, "refused": 0, "stood_in": 0, "no_answer": 0, "errors": 0, "bars": 0, "grouped": 0, "snapshot": 0, "options": 0, "reference": 0}
 HOST_RE = re.compile(r"^https://api\.(?:polygon\.io|massive\.com)/")
 RANGE_RE = re.compile(r"^/v2/aggs/ticker/([^/]+)/range/(\d+)/([a-z]+)/([^/]+)/([^/]+)/?$")
 PREV_RE = re.compile(r"^/v2/aggs/ticker/([^/]+)/prev/?$")
 GROUPED_RE = re.compile(r"^/v2/aggs/grouped/locale/us/market/stocks/(\d{4}-\d{2}-\d{2})/?$")
 SNAP_RE = re.compile(r"^/v2/snapshot/locale/us/markets/stocks/(tickers|gainers|losers)(?:/([A-Za-z0-9.\-]+))?/?$")
 OPTION_RE = re.compile(r"^/v3/snapshot/options/|^/v3/reference/options/contracts/?$")
+SHELF_ROOT = "data/warm/massive-standin/"             # top-up banks write here in Massive's own shapes; looked at before the Polygon bank
+BANK_ROOT = "data/warm/polygon-bank/"                 # the Polygon bank's verbatim copies
+REFERENCE_STALE_DAYS = 45         # a ticker list or a details object older than this is not an answer
+RELATED_STALE_DAYS = 180          # related companies move slowly
+LISTS = {"stocks": "tickers-stocks-active", "crypto": "tickers-crypto", "fx": "tickers-fx", "indices": "tickers-indices"}
+DETAILS_RE = re.compile(r"^/v3/reference/tickers/([A-Za-z0-9.\-:]{1,24})/?$")
+TICKERS_RE = re.compile(r"^/v3/reference/tickers/?$")
+RELATED_RE = re.compile(r"^/v1/related-companies/([A-Za-z0-9.\-]{1,16})/?$")
+ACTIONS_RE = re.compile(r"^/v3/reference/(dividends|splits)/?$")
+GLOBAL_RE = re.compile(r"^/v2/aggs/grouped/locale/global/market/(crypto|fx)/(\d{4}-\d{2}-\d{2})/?$")
+ACTION_DATE = {"dividends": "ex_dividend_date", "splits": "execution_date"}
+ACTION_SORTS = {"dividends": ("ex_dividend_date", "pay_date", "record_date", "declaration_date", "cash_amount"), "splits": ("execution_date",)}
 _installed = {"done": False, "real": None}
 _switch = {"at": 0.0, "mode": "auto"}
 _said = {"refused": False}
 _series_cache: dict = {}
 _doc_cache: dict = {}
+_object_cache: dict = {}
 _MAX_SERIES = 24
 _S3 = None
 
@@ -363,6 +385,191 @@ def _snapshot(path, q):
     return json.dumps({"status": "OK", "request_id": "bank-today-" + session, "count": len(out), "tickers": out, "stand_in": stand_in}, separators=(",", ":")).encode()
 
 
+# ----------------------------------------------------------------------------------------------- reference
+def _object(key, ttl=600):
+    """(document, the day it was written) of one object, or (None, None).  A small cache: a list is paged through."""
+    now = time.time()
+    hit = _object_cache.get(key)
+    if hit and now - hit[0] < ttl:
+        return hit[1], hit[2]
+    doc = written = None
+    try:
+        got = _s3().get_object(Bucket=BUCKET, Key=key)
+        body = got["Body"].read()
+        doc = json.loads(gzip.decompress(body) if body[:2] == b"\x1f\x8b" else body)
+        written = got.get("LastModified")
+    except Exception:  # noqa: BLE001
+        doc = written = None
+    if len(_object_cache) >= 6:
+        _object_cache.pop(next(iter(_object_cache)))
+    _object_cache[key] = (now, doc, written)
+    return doc, written
+
+
+def _kept(dataset, name, now, stale_days=None):
+    """The shelf's object, else the Polygon bank's: (document, where, the day written) or (None, None, None)."""
+    for root, where in ((SHELF_ROOT, "shelf"), (BANK_ROOT, "polygon-bank")):
+        doc, written = _object("%s%s/%s.json.gz" % (root, dataset, name))
+        if doc is None:
+            continue
+        if stale_days is not None and written is not None and (now - written).days > stale_days:
+            continue
+        return doc, where, (written.date().isoformat() if written is not None else None)
+    return None, None, None
+
+
+def _cursor(q, offset):
+    return "jh1." + base64.urlsafe_b64encode(json.dumps({"q": q, "o": offset}, sort_keys=True, separators=(",", ":")).encode()).decode().rstrip("=")
+
+
+def _uncursor(text):
+    if not str(text).startswith("jh1."):
+        return None, None
+    raw = str(text)[4:]
+    got = json.loads(base64.urlsafe_b64decode(raw + "=" * (-len(raw) % 4)))
+    return ({str(k): str(v) for k, v in got["q"].items()}, int(got["o"])) if isinstance(got.get("q"), dict) else (None, None)
+
+
+def _page(u, q, rows, stand_in, top=1000, default=10):
+    """One page of rows in Massive's list envelope; the next page is asked from the host that was asked."""
+    try:
+        limit = max(1, min(top, int(q.get("limit", default))))
+    except ValueError:
+        return None
+    offset = int(q.get("_offset", 0))
+    out = {"results": rows[offset:offset + limit], "status": "OK", "request_id": "stand-in", "count": len(rows[offset:offset + limit])}
+    if offset + limit < len(rows):
+        keep = {k: v for k, v in q.items() if k != "_offset"}
+        out["next_url"] = "https://%s%s?cursor=%s" % (u.netloc, u.path, _cursor(keep, offset + limit))
+    out["stand_in"] = stand_in
+    return json.dumps(out, separators=(",", ":")).encode()
+
+
+def _ranged(q, field, value):
+    """Does a row's value pass the request's field / field.gte / .gt / .lte / .lt filters (text order, as Massive's dates and tickers)?"""
+    v = "" if value is None else str(value)
+    for op, test in (("", lambda x: v == x), (".gte", lambda x: v >= x), (".gt", lambda x: v > x), (".lte", lambda x: v <= x), (".lt", lambda x: v < x)):
+        if field + op in q and not test(q[field + op]):
+            return False
+    return True
+
+
+def _range_keys(field):
+    return {field, field + ".gte", field + ".gt", field + ".lte", field + ".lt"}
+
+
+def _newest_close(ticker):
+    """(close, its day) of a stock from the forming-bar file, else from the newest whole-market file; (None, None) when neither has it."""
+    bar = _forming(ticker)
+    if bar and bar[4]:
+        return float(bar[4]), bar[0]
+    before, day = _session_before((datetime.now(timezone.utc).date() + timedelta(days=1)).isoformat())
+    row = before.get(ticker)
+    return (float(row[3]), day) if row and row[3] else (None, None)
+
+
+def _tickers(u, q, now):
+    if "cursor" in q:
+        q, offset = _uncursor(q["cursor"])
+        if q is None:
+            return None
+        q = dict(q, _offset=offset)
+    allowed = {"market", "type", "active", "limit", "sort", "order", "exchange", "_offset"} | _range_keys("ticker")
+    if set(q) - allowed or q.get("market") not in LISTS or str(q.get("active", "true")).lower() != "true" or q.get("sort", "ticker") != "ticker":
+        return None
+    doc, where, written = _kept(LISTS[q["market"]], "latest", now, REFERENCE_STALE_DAYS)
+    rows = doc if isinstance(doc, list) else (doc.get("results") if isinstance(doc, dict) else None)
+    if not isinstance(rows, list) or not rows:
+        return None
+    rows = [r for r in rows if isinstance(r, dict) and r.get("ticker") and r.get("active", True)
+            and ("type" not in q or r.get("type") == q["type"]) and ("exchange" not in q or r.get("primary_exchange") == q["exchange"])
+            and _ranged(q, "ticker", r.get("ticker"))]
+    rows.sort(key=lambda r: r["ticker"], reverse=(str(q.get("order", "asc")).lower() == "desc"))
+    return _page(u, q, rows, {"source": "%s %s/latest" % (where, LISTS[q["market"]]), "as_of": written, "listed": len(rows)}, default=100)
+
+
+def _details(ticker, q, now):
+    if q:                                                                      # a point-in-time ?date= is not kept
+        return None
+    doc, where, written = _kept("ticker-details", ticker, now, REFERENCE_STALE_DAYS)
+    res = doc.get("results") if isinstance(doc, dict) else None
+    if not isinstance(res, dict) or res.get("ticker") != ticker:
+        return None
+    res = dict(res)
+    note = {"source": "%s ticker-details" % where, "as_of": written, "market_cap": "as banked"}
+    shares = res.get("weighted_shares_outstanding") or res.get("share_class_shares_outstanding")
+    close, day = _newest_close(ticker) if res.get("market") == "stocks" else (None, None)
+    if shares and close:
+        res["market_cap"] = round(float(shares) * close, 2)
+        note["market_cap"] = "shares outstanding as banked x the close of %s" % day
+    return json.dumps({"request_id": "stand-in", "results": res, "status": "OK", "stand_in": note}, separators=(",", ":")).encode()
+
+
+def _related(ticker, q, now):
+    doc, where, written = _kept("related-companies", ticker, now, RELATED_STALE_DAYS)
+    if q or not isinstance(doc, dict) or not isinstance(doc.get("results"), list):
+        return None
+    out = {"request_id": "stand-in", "results": doc["results"], "status": "OK", "ticker": ticker,
+           "stand_in": {"source": "%s related-companies" % where, "as_of": written}}
+    return json.dumps(out, separators=(",", ":")).encode()
+
+
+def _actions(u, what, q, now):
+    """A ticker's dividends or splits from its own file on the shelf: the whole history, or no answer at all (a partial
+    history would be taken for the whole one by an engine that builds adjustment factors from it)."""
+    if "cursor" in q:
+        q, offset = _uncursor(q["cursor"])
+        if q is None:
+            return None
+        q = dict(q, _offset=offset)
+    field = ACTION_DATE[what]
+    allowed = {"ticker", "limit", "sort", "order", "_offset"} | _range_keys(field) | ({"dividend_type", "frequency"} if what == "dividends" else set())
+    ticker = str(q.get("ticker", "")).upper()
+    if set(q) - allowed or not re.fullmatch(r"[A-Z0-9.\-]{1,16}", ticker) or q.get("sort", field) not in ACTION_SORTS[what]:
+        return None
+    doc, written = _object("%s%s/%s.json.gz" % (SHELF_ROOT, what, ticker))
+    if not isinstance(doc, dict) or doc.get("ticker") != ticker or doc.get("complete") is not True or not isinstance(doc.get("results"), list):
+        return None
+    rows = [r for r in doc["results"] if isinstance(r, dict) and r.get(field) and _ranged(q, field, r.get(field))
+            and ("dividend_type" not in q or r.get("dividend_type") == q["dividend_type"])
+            and ("frequency" not in q or str(r.get("frequency")) == q["frequency"])]
+    key = q.get("sort", field)
+    rows.sort(key=lambda r: (r.get(key) is None, r.get(key) if isinstance(r.get(key), (int, float)) else str(r.get(key) or ""), str(r.get(field))),
+              reverse=(str(q.get("order", "desc")).lower() != "asc"))
+    note = {"source": "shelf %s" % what, "as_of": written.date().isoformat() if written is not None else None, "built_from": doc.get("sources")}
+    return _page(u, q, rows, note, default=10)
+
+
+def _reference(u, q, now):
+    path = u.path
+    q = {k: v for k, v in q.items() if k != "_offset"}                           # ours alone: it travels inside a cursor
+    if TICKERS_RE.match(path):
+        return _tickers(u, q, now)
+    m = ACTIONS_RE.match(path)
+    if m:
+        return _actions(u, m.group(1), q, now)
+    m = RELATED_RE.match(path)
+    if m:
+        return _related(m.group(1).upper(), q, now)
+    m = DETAILS_RE.match(path)
+    if m and m.group(1) != "types":
+        return _details(urllib.parse.unquote(m.group(1)).upper(), q, now)
+    return None
+
+
+def _grouped_global(path, q, now):
+    """The whole-market coin or currency file of one day, as kept (Massive's own answer, or a top-up bank's in its shape)."""
+    market, day = GLOBAL_RE.match(path).groups()
+    if str(q.get("adjusted", "true")).lower() not in ("true", "1") or set(q) - {"adjusted"}:
+        return None
+    doc, where, written = _kept("grouped-" + market, "%s/%s" % (day[:4], day), now)
+    if not isinstance(doc, dict) or not isinstance(doc.get("results"), list) or not doc["results"]:
+        return None
+    out = dict(doc)
+    out["stand_in"] = {"source": "%s grouped-%s" % (where, market), "as_of": written}
+    return json.dumps(out, separators=(",", ":")).encode()
+
+
 # ----------------------------------------------------------------------------------------------- one door
 def stand_in(url, now=None):
     """Bytes in Massive's envelope for a Massive URL from the warehouse, or None.  Never raises."""
@@ -381,6 +588,10 @@ def stand_in(url, now=None):
             body, kind = _grouped(u.path, q), "grouped"
         elif SNAP_RE.match(u.path):
             body, kind = _snapshot(u.path, q), "snapshot"
+        elif GLOBAL_RE.match(u.path):
+            body, kind = _grouped_global(u.path, q, now), "grouped"
+        elif TICKERS_RE.match(u.path) or ACTIONS_RE.match(u.path) or RELATED_RE.match(u.path) or DETAILS_RE.match(u.path):
+            body, kind = _reference(u, q, now), "reference"
         else:
             body, kind = None, None
         if body is None:
@@ -508,6 +719,6 @@ def uninstall():
 
 
 def print_stats(prefix="[massive-standin]"):
-    print("%s mode=%s asked=%d refused=%d stood_in=%d (bars %d, whole-market %d, snapshot %d, options %d) no_answer=%d errors=%d" % (
+    print("%s mode=%s asked=%d refused=%d stood_in=%d (bars %d, whole-market %d, snapshot %d, options %d, reference %d) no_answer=%d errors=%d" % (
         prefix, _switch["mode"], STATS["asked"], STATS["refused"], STATS["stood_in"], STATS["bars"], STATS["grouped"], STATS["snapshot"], STATS["options"],
-        STATS["no_answer"], STATS["errors"]))
+        STATS["reference"], STATS["no_answer"], STATS["errors"]))
