@@ -75,6 +75,7 @@ test('New York\'s clock, a share class and the interval a request is built from'
   assert.equal(M.refused(429) || M.refused(500) || M.refused(200) || M.refused(404), false);
   assert.equal(M.massiveOff({MASSIVE_MODE: 'OFF'}), true);
   assert.equal(M.massiveOff({}) || M.massiveOff({MASSIVE_MODE: 'auto'}), false);
+  assert.equal(M.MODE, 'auto', 'the committed mode is auto: Massive first, FMP on a refusal');
 });
 
 test('while Massive answers, /quotes is Massive\'s answer and FMP is not asked', async () => {

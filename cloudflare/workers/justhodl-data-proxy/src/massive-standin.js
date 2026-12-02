@@ -4,8 +4,11 @@
 // Worker asked it: /stream and /quotes (the stock snapshot), /ohlc (bars the warehouse does not hold, and the forming
 // tail) and /poly/<kind> (what the chart's panels read).  The rule is the fleet's (aws/shared/massive_standin.py):
 //
-//   Massive is asked as before.  Only when it REFUSES (HTTP 401 / 402 / 403) - or env.MASSIVE_MODE is "off", and then
-//   it is not asked at all - is the request answered from FMP, the subscription already paid for, in Massive's own shape.
+//   Massive is asked as before.  Only when it REFUSES (HTTP 401 / 402 / 403) - or MODE below is "off", and then it is
+//   not asked at all - is the request answered from FMP, the subscription already paid for, in Massive's own shape.
+//
+// MODE is a line of this file on purpose: the Worker's bindings are a reviewed baseline (scripts/worker_release.py
+// refuses a deploy whose configuration differs), so the switch is a one-line commit, not a variable or a secret.
 //
 // What a stand-in answer is not: it carries no trade outside the regular session (FMP's quote is the session's last
 // price; its bars finer than a day run 09:30 to 16:00 New York), no vw, no trade count.  It says so: "stand_in".
@@ -19,7 +22,8 @@ const REACH = {'1min': 3, '5min': 7, '15min': 20, '30min': 40, '1hour': 60, '4ho
 const MAX_PAGES = 5;
 
 export const refused = status => REFUSED.has(Number(status));
-export const massiveOff = env => String((env && env.MASSIVE_MODE) || '').toLowerCase() === 'off';
+export const MODE = 'auto';          // 'auto' = Massive first, FMP on a refusal;  'off' = Massive is never asked
+export const massiveOff = env => MODE === 'off' || String((env && env.MASSIVE_MODE) || '').toLowerCase() === 'off';   // env: tests only
 export const fmpSymbol = t => String(t || '').toUpperCase().replace('.', '-');
 const num = v => (typeof v === 'number' && Number.isFinite(v)) ? v : null;
 

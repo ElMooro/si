@@ -75,6 +75,14 @@ jobs:
             /tmp/old.txt > /tmp/old.unnamed.txt
           echo "Named by a test (kept): $(( $(wc -l < /tmp/old.txt) - $(wc -l < /tmp/old.unnamed.txt) ))"
           mv /tmp/old.unnamed.txt /tmp/old.txt
+          # Named by its path in a release script or a check = keep (2026-12-02). scripts/worker_release.py reads its
+          # reviewed baseline aws/ops/reports/worker-source/6354-36658515237.json by path; the 2026-11-29 sweep archived
+          # it and every Worker deploy failed its release evidence (FileNotFoundError) until it was put back.
+          { git grep -hoE 'aws/ops/(reports|ran)/[A-Za-z0-9_./-]+' -- scripts aws/ops/checks 2>/dev/null || true; } \
+            | sort -u > /tmp/named.paths.txt
+          { grep -vxF -f /tmp/named.paths.txt /tmp/old.txt || true; } > /tmp/old.unpathed.txt
+          echo "Named by a release script or a check (kept): $(( $(wc -l < /tmp/old.txt) - $(wc -l < /tmp/old.unpathed.txt) ))"
+          mv /tmp/old.unpathed.txt /tmp/old.txt
 
           COUNT=$(wc -l < /tmp/old.txt | tr -d ' ')
           echo "Artifacts to archive: ${COUNT}"

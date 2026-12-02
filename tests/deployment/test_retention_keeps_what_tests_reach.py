@@ -61,3 +61,42 @@ def test_the_report_the_sweep_took_is_back():
     assert (ROOT / 'aws/ops/reports/latest/ops_6371_private_constitution_policy.md').stat().st_size > 100000
     workflow = (ROOT / '.github/workflows/ops-retention.yml').read_text(encoding='utf-8')
     assert "sort -u /tmp/named.direct.txt /tmp/named.via.txt > /tmp/named.txt" in workflow
+
+
+def test_an_artifact_a_release_script_names_by_its_path_is_kept():
+    """2026-12-02: scripts/worker_release.py reads aws/ops/reports/worker-source/6354-36658515237.json (the reviewed
+    baseline of the Worker's configuration).  The 2026-11-29 sweep archived it; the next Worker deploy failed with
+    FileNotFoundError.  A path under aws/ops/reports or aws/ops/ran written out in scripts/ or aws/ops/checks/ stays loose."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp) / 'repo'
+        files = {
+            'scripts/release.py': "BASELINE = ROOT/'aws/ops/reports/worker-source/1234-baseline.json'\n",
+            'aws/ops/checks/check.py': "SEEN = 'aws/ops/ran/ops_9100_a_check_reads_me.json'\n",
+            'aws/ops/reports/worker-source/1234-baseline.json': '{}\n',
+            'aws/ops/reports/worker-source/release-1.json': '{}\n',
+            'aws/ops/ran/ops_9100_a_check_reads_me.json': '{}\n',
+            'aws/ops/ran/ops_9101_nobody.json': '{}\n',
+        }
+        for name, text in files.items():
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            (root / name).write_text(text, encoding='utf-8')
+        _git(root, 'init', '-q')
+        _git(root, 'add', '-A')
+        _git(root, 'commit', '-q', '-m', 'old', date=OLD)
+        lists = Path(tmp) / 'lists'
+        lists.mkdir()
+        body = _body().replace('/tmp/', shlex.quote(lists.resolve().as_posix()) + '/')
+        subprocess.run(['bash', '-c', body], cwd=root, check=True, capture_output=True, text=True)
+        assert (root / 'aws/ops/reports/worker-source/1234-baseline.json').exists(), 'the baseline a release script reads must stay loose'
+        assert (root / 'aws/ops/ran/ops_9100_a_check_reads_me.json').exists()
+        assert not (root / 'aws/ops/reports/worker-source/release-1.json').exists() and not (root / 'aws/ops/ran/ops_9101_nobody.json').exists()
+
+
+def test_the_workers_reviewed_baseline_is_back():
+    # restored from the commit before the 2026-11-29 sweep (5508ce1e^); scripts/worker_release.py cannot run without it
+    import json
+    release = (ROOT / 'scripts/worker_release.py').read_text(encoding='utf-8')
+    assert "BASELINE = ROOT/'aws/ops/reports/worker-source/6354-36658515237.json'" in release
+    doc = json.loads((ROOT / 'aws/ops/reports/worker-source/6354-36658515237.json').read_bytes())
+    assert doc['configuration'] and doc['source_members']
+
