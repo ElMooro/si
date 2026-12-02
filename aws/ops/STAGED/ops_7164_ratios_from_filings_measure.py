@@ -104,7 +104,8 @@ def main():
 
         now = datetime.now(timezone.utc)
         r.heading("7164 - the ratios worked out from SEC filings, beside FMP's (read-only), %s" % now.isoformat(timespec="minutes"))
-        listed = {x["ticker"]: x for x in read("data/warm/polygon-bank/tickers-stocks-active/latest.json.gz").get("results") or []}
+        doc = read("data/warm/polygon-bank/tickers-stocks-active/latest.json.gz")
+        listed = {x["ticker"]: x for x in (doc if isinstance(doc, list) else doc.get("results") or [])}
         index = read("data/xbrl-fundamentals-index.json")
         have = index.get("tickers")
         have = set(have if isinstance(have, list) and have and isinstance(have[0], str) else [x.get("ticker") for x in have] if isinstance(have, list) else have or [])
@@ -137,7 +138,8 @@ def main():
                 hist = hist if isinstance(hist, list) else hist.get("historical") or []
                 newest = max(hist, key=lambda x: str(x.get("date")))
                 price = float(newest["close"])
-                det = read("data/warm/polygon-bank/ticker-details/%s.json.gz" % t).get("results") or {}
+                det = read("data/warm/polygon-bank/ticker-details/%s.json.gz" % t)
+                det = (det.get("results") if isinstance(det, dict) else None) or {}
                 shares = det.get("weighted_shares_outstanding")
                 cap = price * shares if shares else None
                 ours = {"pe": price / eps if eps and eps > 0 else None, "ps": cap / revenue if cap and revenue else None,
