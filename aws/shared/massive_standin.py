@@ -24,6 +24,7 @@ What the warehouse answers (anything else is not answered):
         C:<pair>           the FMP price bank's currency rows;  I:<index> its index rows;  X:<coin> a coin's rows
         O:<contract>       the options bank
     /v2/aggs/grouped/locale/us/market/stocks/<date>     the whole-market file the warehouse holds for that session
+        (the same file is a stock's previous close: /prev answers from it for every ticker it holds)
     /v2/snapshot/locale/us/markets/stocks/tickers[/<T>], /gainers, /losers   today's forming bars + the session before
     /v3/snapshot/options/..., /v3/reference/options/contracts   the options bank (aws/shared/options_bank_read.py)
     /v3/reference/tickers?market=..., /v3/reference/tickers/<T>, /v1/related-companies/<T>
