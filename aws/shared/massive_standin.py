@@ -335,7 +335,9 @@ def _aggs(path, q, now):
         return None
     lo, hi = d_from.isoformat(), d_to.isoformat()
     if span == "month":
-        sel = _months([r for r in rows if lo[:7] <= r[0][:7] <= hi[:7]])      # Massive widens the window to whole months
+        # Massive widens the window to whole months.  Its limit counts the days read, ours the months given: the same
+        # answer whenever the limit covers the window (the callers ask for 5000)
+        sel = _months([r for r in rows if lo[:7] <= r[0][:7] <= hi[:7]])
         source += ", days put together"
     else:
         sel = [r for r in rows if lo <= r[0] <= hi]

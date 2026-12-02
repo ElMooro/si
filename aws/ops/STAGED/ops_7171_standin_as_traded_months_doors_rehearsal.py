@@ -151,7 +151,7 @@ def main():
             check(mine is not None and len(both) >= min(len(T), len(M)) - 1 and len(done) and eq >= 0.98 * len(done),
                   "%s: our months sit on Massive's stamps and %d of %d finished months have its prices" % (ticker, eq, len(done)))
             check(near(hi_t.get("h"), hi_m.get("h"), 0.003) or len(M) > len(T), "%s: the all-time high is the same (or ours looks further back)" % ticker)
-        url = "%s/v2/aggs/ticker/SPY/range/1/month/2026-08-15/2026-10-15?adjusted=true&sort=asc&limit=50" % base
+        url = "%s/v2/aggs/ticker/SPY/range/1/month/2026-08-15/2026-10-15?adjusted=true&sort=asc&limit=5000" % base      # Massive counts its limit in DAYS read, not in months given
         theirs, err = massive(url)
         mine = ours(url)
         stamp = lambda d: [datetime.fromtimestamp(x["t"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d %H:%M") for x in (d or {}).get("results") or []]      # noqa: E731
