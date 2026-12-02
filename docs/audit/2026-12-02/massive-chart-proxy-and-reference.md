@@ -104,3 +104,50 @@ shim: liquidity-inflection (its own test), symdir, symbol-dictionary, polygon-da
 | ETF Global | waiting for the entitlement |
 | the engines without the shim | above |
 | the banks themselves | polygon-full, polygon-bank, tv-bars' Massive rung, polygon-today |
+
+## 6. The first night, and the dividends and splits index (2026-12-02, afternoon UTC)
+
+**The fleet's first night on 1.1.0** (ops 7139 at 13:23 UTC, read-only): 119 of 119 importers carry the code, 38 had
+run by themselves, no failure names the shim or the stand-in, no engine fails that did not fail the day before. Two
+engines were answered by the warehouse after Massive refused (cftc-futures-positioning-agent, justhodl-price-redundancy:
+index tickers, which Massive refuses on this plan). The coin and cross bank's own-runs check is ops 7153 (its first own
+run is 2026-12-03 00:20 UTC).
+
+**justhodl-actions-index 1.0.0** - the shelf's first top-up bank. Three engines ask Massive for a ticker's dividends
+(asset-compass, corporate-actions, gap-metrics) and one for its splits (corporate-actions). The warehouse holds the
+rows by month; the stand-in answers only from a ticker's whole history.
+
+Measured first (ops 7154, read-only):
+
+| source | what it holds | how fresh |
+|---|---|---|
+| Polygon bank `dividends/<month>` | 296 files 2000-08 .. 2026-12, 2,104,802 rows, 78,941 tickers (7,518 on today's list); every row inside its month's file, ids unique | the current and the previous month rewritten daily, older months written once |
+| Polygon bank `splits/<month>` | 321 files 1993-06 .. 2026-12, 29,034 rows | the same |
+| FMP bank `dividends-calendar`, `splits-calendar` | months 2000-01 .. 2017-12 and 2026-10 .. 2026-12 (the years between were never backfilled) | the current and the previous month rewritten daily |
+| the bank beside Massive live | KO, AAPL, MUB, O, NVDA, JEPI: the same rows; AAPL's 1987 split is before the bank's first month | |
+| FMP beside Massive, US listings, 2026-11 | 98.7% of Massive's ticker-days are in FMP, the amount within 0.5% on 98.4% of those; splits 120 of 121 with the same ratio | FMP is late on funds' month-start distributions |
+
+The engine (`ai_build.py` pure + `lambda_function.py`; 1,536 MB, 600 s; Scheduler `justhodl-actions-index-daily`
+cron(40 3 * * ? *) UTC) reads every month file once a day and keeps one document for every ticker on the list of US
+listings - a ticker with no row gets a document with no results, because "none" is an answer and an engine that is
+refused takes the ticker for failed:
+
+    data/warm/massive-standin/dividends/<T>.json.gz    {"ticker", "complete": true, "results": [Massive's rows, newest first], "sources"}
+    data/warm/massive-standin/splits/<T>.json.gz
+    data/warm/massive-standin/_index/actions-state.json.gz     one fingerprint a document: only a changed one is written
+    data/warm/massive-standin/_index/actions-manifest.json
+
+While Massive feeds the Polygon bank, a document is Massive's own rows. When the bank's newest month has gone unwritten
+for three days, FMP's banked calendar months add the rows dated after that day that the bank does not hold (within
+three days of a row it holds = the same event), in Massive's field names with `stand_in_source`; nothing FMP does not
+say is filled in (no dividend type, no currency). A run that reads a short list, too few month files or far fewer rows
+than the last good run writes nothing. It asks no provider, starts nothing, deletes nothing.
+
+Dry run ops 7155 (the engine's own code on the runner, the live bucket, the writer replaced by one that fails): 13,271
+documents a set (7,518 with dividends = 341,497 rows; 3,056 with splits = 5,555 rows), 12 s, peak 617 MB; ten dividend
+documents and four split documents equal Massive's live answer row for row; the stand-in answers corporate-actions',
+asset-compass' and gap-metrics' questions from them with the same rows in the same order; frozen ten days ahead, FMP
+would add 26 dividend rows (class shares such as AGM.A, AKO.A, BF.B, GEF.B), all dated after the bank's last day.
+
+Not covered by it: a ticker that is not on today's list (delisted names, OTC) has no document, so the refusal stands;
+splits before June 1993; `adjusted=false` bars.
