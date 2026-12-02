@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Pricing · JustHodl.AI</title>
-<meta name="description" content="JustHodl.AI subscription plans — institutional-grade market intelligence for every level.">
+<title>No plans · justhodl.ai</title>
+<meta name="description" content="This is a personal website for personal use. It is not a public website.">
 <style>
 :root {
   --bg: #0a0e14; --bg-1: #0c1018; --bg-2: #0f1420; --bg-3: #131929;
@@ -132,171 +132,21 @@ a { color: var(--cyan); text-decoration: none; }
     <a href="/pre-pump-radar.html">Radar</a>
     <a href="/screener/">Screener</a>
     <a href="/proof.html">Proof</a>
-    <a href="/opportunities.html">Opportunities</a><a href="/dislocations.html">Buy the Laggard</a><a href="/compounders.html">Compounders</a><a href="/capital-flow.html">Capital Flow</a><a href="/deep-value-overlap.html">Overlap Board</a><a href="/backlog.html">Backlog</a><a href="/my-portfolio.html">My Portfolio</a><a href="/ask.html">Ask</a><a href="/track-public.html">Track Record</a><a href="/pricing.html" style="color:var(--cyan)">Pricing</a>
+    <a href="/opportunities.html">Opportunities</a><a href="/dislocations.html">Buy the Laggard</a><a href="/compounders.html">Compounders</a><a href="/capital-flow.html">Capital Flow</a><a href="/deep-value-overlap.html">Overlap Board</a><a href="/backlog.html">Backlog</a><a href="/my-portfolio.html">My Portfolio</a><a href="/ask.html">Ask</a><a href="/track-public.html">Track Record</a>
   </nav>
   <div class="spacer"></div>
   <div data-auth-slot></div>
 </header>
 
 <section class="hero">
-  <div style="max-width:680px;margin:0 auto 20px;background:rgba(38,255,175,0.07);border:1px solid #2a3550;border-radius:10px;padding:12px 18px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:#a8b3c7">
-    <b style="color:#26ffaf">Early access</b> — the full platform is <b style="color:#fff">free right now</b> while we finalize accounts &amp; billing. <b style="color:#fff">Early users lock in these prices</b> when billing goes live — the tiers below are what you'll be grandfathered into, not a preview that changes on you. <a href="/contact.html" style="color:#22d3ee">Join the early-access list →</a>
-  </div>
-  <h1>Trade with an <span class="grad">institutional edge</span></h1>
-  <p>Real-time signal intelligence, self-improving calibration, and a hedge-fund-grade trading terminal — at a fraction of a Bloomberg seat.</p>
-  <div class="billing-toggle">
-    <span class="opt active" id="bill-monthly">Monthly</span>
-    <div class="toggle-switch" id="bill-toggle"><div class="knob"></div></div>
-    <span class="opt" id="bill-annual">Annual</span>
-    <span class="save-badge">Save 20%</span>
-  </div>
+  <h1>No plans</h1>
+  <p>This is a personal website for personal use. It is not a public website. Nothing is sold here: there are no plans, no subscriptions and no checkout.</p>
 </section>
 
-<section class="plans" id="plans"></section>
-
-<section class="faq">
-  <h2>Frequently Asked</h2>
-  <div class="faq-item"><div class="faq-q">Can I change plans anytime?</div><div class="faq-a">Yes — upgrade, downgrade, or cancel from your account at any time. Changes prorate automatically.</div></div>
-  <div class="faq-item"><div class="faq-q">What payment methods do you accept?</div><div class="faq-a">All major cards via Stripe. Your payment details are never stored on our servers.</div></div>
-  <div class="faq-item"><div class="faq-q">Is there a free trial?</div><div class="faq-a">The Free plan is permanent — no card required. Pro and Elite include a 7-day money-back guarantee.</div></div>
-  <div class="faq-item"><div class="faq-q">What's the difference between Pro and Elite?</div><div class="faq-a">Pro gives you real-time signals, cascade alerts, trade tickets, and AI thesis. Elite unlocks the full institutional stack — insider clusters, 13F tracking, options flow, risk desk, crisis intelligence, and API access.</div></div>
-</section>
-
-<div class="footer-note">JustHodl.AI is a research & analytics platform, not a registered investment advisor. Nothing here is financial advice.</div>
-
-<!-- Auth -->
 <script src="/auth-config.js?v=2"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/auth.js"></script>
 
-<script>
-const PLANS = [
-  {
-    id: 'free', name: 'Free', cls: 'free',
-    tagline: 'Charts + your own watchlists. Get a feel for the platform.',
-    monthly: 0, annual: 0,
-    cta: 'Current Plan',
-    features: [
-      { t: 'TradingView-grade Chart Pro terminal', ok: true },
-      { t: 'Unlimited personal watchlists', ok: true },
-      { t: 'Color flags + cloud sync across devices', ok: true },
-      { t: 'Stock screener (basic)', ok: true },
-      { t: 'Signals (15-min delayed)', ok: true },
-      { head: 'Not included' },
-      { t: 'Real-time signals', ok: false },
-      { t: 'Trade tickets + AI thesis', ok: false },
-      { t: 'Telegram alerts', ok: false },
-    ],
-  },
-  {
-    id: 'pro', name: 'Pro', cls: 'pro', featured: true,
-    tagline: 'Real-time signals, trade tickets, and AI — for the active trader.',
-    monthly: 49, annual: 470,
-    cta: 'Upgrade to Pro',
-    features: [
-      { t: 'Everything in Free, plus:', ok: true, bold: true },
-      { t: '<b>Real-time</b> pre-pump cascade signals', ok: true },
-      { t: 'Cascade alerts + signal board (live)', ok: true },
-      { t: 'Horizon-aware trade tickets (entry/stop/TP)', ok: true },
-      { t: 'AI thesis per ticker (Claude)', ok: true },
-      { t: 'Telegram alerts (morning digest)', ok: true },
-      { t: 'Multi-chart layouts (2x2, 1+3)', ok: true },
-      { t: 'Options flow scanner', ok: true },
-      { head: 'Not included' },
-      { t: 'Insider clusters, 13F, risk desk', ok: false },
-    ],
-  },
-  {
-    id: 'elite', name: 'Elite', cls: 'elite',
-    tagline: 'The full institutional stack. Everything we build.',
-    monthly: 149, annual: 1430,
-    cta: 'Go Elite',
-    features: [
-      { t: 'Everything in Pro, plus:', ok: true, bold: true },
-      { t: '<b>Insider cluster</b> intelligence', ok: true },
-      { t: '<b>Activist 13D + 13F</b> institutional tracking', ok: true },
-      { t: 'CRO risk desk (14-engine cockpit)', ok: true },
-      { t: 'Crisis knowledge base (16 macro frameworks)', ok: true },
-      { t: 'Eurodollar / liquidity intelligence', ok: true },
-      { t: 'Self-improvement calibration panel', ok: true },
-      { t: 'All horizons (1d → 30d) per signal', ok: true },
-      { t: 'Weekly AI hedge-fund memo', ok: true },
-      { t: '<b>Public API access</b> (5k req/hr)', ok: true },
-      { t: 'Priority support', ok: true },
-    ],
-  },
-];
-
-let isAnnual = false;
-
-function renderPlans() {
-  const el = document.getElementById('plans');
-  el.innerHTML = PLANS.map(p => {
-    const price = isAnnual ? p.annual : p.monthly;
-    const priceStr = price === 0 ? '$0' : '$' + (isAnnual ? Math.round(p.annual/12) : p.monthly);
-    const period = price === 0 ? 'forever' : '/mo';
-    const note = price === 0 ? '' : (isAnnual ? `$${p.annual} billed annually` : 'billed monthly');
-    const features = p.features.map(f => {
-      if (f.head) return `<li class="section-head">${f.head}</li>`;
-      const icon = f.ok ? '<span class="check">✓</span>' : '<span class="x">×</span>';
-      return `<li class="${f.ok ? '' : 'muted'}">${icon}<span>${f.t}</span></li>`;
-    }).join('');
-    return `
-      <div class="plan ${p.featured ? 'featured' : ''} ${p.cls}">
-        <div class="plan-name ${p.cls}">${p.name}</div>
-        <div class="plan-tagline">${p.tagline}</div>
-        <div class="plan-price"><span class="amount">${priceStr}</span><span class="period">${period}</span></div>
-        <div class="plan-price-note">${note}</div>
-        <div class="plan-cta ${p.cls}" data-plan="${p.id}">${p.cta}</div>
-        <ul class="plan-features">${features}</ul>
-      </div>`;
-  }).join('');
-
-  el.querySelectorAll('.plan-cta[data-plan]').forEach(btn => {
-    btn.addEventListener('click', () => onSelectPlan(btn.dataset.plan));
-  });
-}
-
-function onSelectPlan(planId) {
-  if (planId === 'free') {
-    if (window.JustHodlAuth && JustHodlAuth.getUser && !JustHodlAuth.getUser()) JustHodlAuth.openSignIn();
-    return;
-  }
-  // Paid plan → go straight to checkout. startCheckout() handles sign-in
-  // (opens the modal if not logged in) and the missing-price case itself.
-  startCheckout(planId);
-}
-
-async function startCheckout(planId) {
-  const cfg = window.JUSTHODL_AUTH_CONFIG || {};
-  const user = window.JustHodlAuth && JustHodlAuth.getUser ? JustHodlAuth.getUser() : null;
-  if (!user) { if (window.JustHodlAuth) JustHodlAuth.openSignIn(); return; }
-  const priceId = cfg.proPriceId || 'price_1TfKrrQ0UPXfFGwHVUfVhyaA';
-  if (!priceId) { alert('Plan not configured yet.'); return; }
-  try {
-    const r = await fetch((cfg.syncBase || 'https://justhodl-data-proxy.raafouis.workers.dev') + '/create-checkout', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ priceId, plan: (btn.dataset.plan||'pro'), userId: user.id, email: user.email, returnUrl: location.origin })
-    });
-    const d = await r.json();
-    if (d.url) { location.href = d.url; }              // → Stripe-hosted checkout
-    else { alert(d.error || 'Could not start checkout. Try again.'); }
-  } catch (e) {
-    alert('Could not reach checkout. Try again in a moment.');
-  }
-}
-
-document.getElementById('bill-toggle').addEventListener('click', () => {
-  isAnnual = !isAnnual;
-  document.getElementById('bill-toggle').classList.toggle('annual', isAnnual);
-  document.getElementById('bill-monthly').classList.toggle('active', !isAnnual);
-  document.getElementById('bill-annual').classList.toggle('active', isAnnual);
-  renderPlans();
-});
-
-renderPlans();
-if (window.JustHodlAuth) JustHodlAuth.init();
-</script>
 
   <script src="/jh-page-ai.js" defer></script>
 <script src="/jh-nav-drawer.js" defer></script>

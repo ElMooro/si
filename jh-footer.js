@@ -13,7 +13,7 @@
   if (document.getElementById("jh-shared-footer")) return;
 
   var LINKS = [["About", "/about.html"], ["Glossary", "/glossary.html"],
-               ["Pricing", "/pricing.html"], ["Status", "/status.html"],
+               ["Status", "/status.html"],
                ["Terms", "/terms.html"], ["Privacy", "/privacy.html"]];
 
   function esc(s) {

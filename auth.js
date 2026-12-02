@@ -11,8 +11,8 @@
  *   JustHodlAuth.openSignIn()            // open the sign-in modal
  *   JustHodlAuth.signOut()
  *   JustHodlAuth.getUser()               // {id, email, ...} or null
- *   JustHodlAuth.getTier()               // 'free' | 'pro' | 'elite'
- *   JustHodlAuth.hasAccess('feature')    // bool, gating helper
+ *   JustHodlAuth.getTier()               // always 'free': there are no plans (kept for older callers)
+ *   JustHodlAuth.hasAccess('feature')    // always true: nothing is gated by a plan
  *   JustHodlAuth.onChange(cb)            // cb(user) when auth state changes
  *   JustHodlAuth.userKey()               // stable storage key (user id or device id)
  *
@@ -33,26 +33,8 @@
   let tierExpiryTimer = null;
   const changeListeners = [];
 
-  // ── Tier → entitlements map (which features each tier unlocks) ──
-  // Edit freely as your product evolves.
-  const ENTITLEMENTS = {
-    free: new Set([
-      "chart_basic", "watchlists_own", "screener_basic", "signals_delayed",
-    ]),
-    pro: new Set([
-      "chart_basic", "watchlists_own", "screener_basic", "signals_delayed",
-      "signals_realtime", "cascade_alerts", "trade_tickets", "ai_thesis",
-      "telegram_alerts", "multi_chart", "options_flow",
-    ]),
-    elite: new Set([
-      "chart_basic", "watchlists_own", "screener_basic", "signals_delayed",
-      "signals_realtime", "cascade_alerts", "trade_tickets", "ai_thesis",
-      "telegram_alerts", "multi_chart", "options_flow",
-      "insider_clusters", "activist_13d", "thirteen_f", "risk_desk",
-      "crisis_kb", "liquidity_intel", "api_access", "weekly_memo",
-      "calibration_panel", "all_horizons",
-    ]),
-  };
+  // No plans (Khalid, 2026-12-02): "This isnt a public website. This a personal website for personal use ... remove all
+  // the different plans we had put in place".  Nothing is sold, no plan is looked up, and nothing is gated by one.
 
   function notify() {
     changeListeners.forEach((cb) => { try { cb(currentUser, JustHodlAuth.getTier()); } catch (e) {} });
@@ -120,48 +102,15 @@
     },
 
     async _loadTier() {
-      // audit-20260909-billing-authority-v1: only the authenticated durable
-      // Stripe projection can grant a tier. Profiles and user metadata are not
-      // authorization sources; an unavailable or expired authority means free.
+      // there are no plans: nothing is asked of anyone (the name is kept for the callers above)
       this._resetTier();
-      const generation = tierLoadGeneration;
-      const expectedUser = currentUser && currentUser.id;
-      if (!supabase || !expectedUser || !CFG.syncBase) return;
-      try {
-        const session = await Promise.race([supabase.auth.getSession(),
-          new Promise(resolve => setTimeout(() => resolve(null), 3000))]);
-        const token = session && session.data && session.data.session && session.data.session.access_token;
-        if (!token || session.data.session.user.id !== expectedUser) return;
-        const response = await fetch(CFG.syncBase + "/plan/self", {
-          headers: { Authorization: "Bearer " + token }, cache: "no-store", signal: AbortSignal.timeout(5000),
-        });
-        const projection = response.ok ? await response.json() : null;
-        if (generation === tierLoadGeneration && currentUser && currentUser.id === expectedUser && projection
-            && projection.src === "durable_stripe_projection"
-            && Number.isSafeInteger(projection.version)
-            && Number.isFinite(projection.valid_until_ms) && projection.valid_until_ms > Date.now()
-            && ["free", "pro", "elite", "enterprise"].includes(projection.plan)) {
-          currentTier = projection.plan === "enterprise" ? "elite" : projection.plan;
-          currentTierValidUntil = projection.valid_until_ms;
-          tierExpiryTimer = setTimeout(() => {
-            if (generation !== tierLoadGeneration) return;
-            this._resetTier(); this._renderAuthUI(); notify();
-            this._loadTier().then(() => { this._renderAuthUI(); notify(); });
-          }, Math.max(1, currentTierValidUntil - Date.now()));
-        }
-      } catch (_) { if (generation === tierLoadGeneration) this._resetTier(); }
     },
 
     getUser() { return currentUser; },
-    getTier() {
-      return currentUser && currentTierValidUntil > Date.now() ? currentTier : "free";
-    },
+    getTier() { return "free"; },
     isAuthed() { return !!currentUser; },
 
-    hasAccess(feature) {
-      const set = ENTITLEMENTS[this.getTier()] || ENTITLEMENTS.free;
-      return set.has(feature);
-    },
+    hasAccess(feature) { return true; },
 
     // Stable per-user storage key — Supabase user id when logged in, else device id
     userKey() {
@@ -291,19 +240,14 @@
         if (currentUser) {
           const email = currentUser.email || "account";
           const initial = (email[0] || "U").toUpperCase();
-          const tierBadge = tier !== "free"
-            ? `<span class="jh-tier-badge ${tier}">${tier.toUpperCase()}</span>` : "";
           slot.innerHTML = `
             <div class="jh-user-menu" id="jh-user-menu">
               <div class="jh-user-trigger">
                 <span class="jh-avatar">${initial}</span>
-                ${tierBadge}
                 <span class="jh-caret">▼</span>
               </div>
               <div class="jh-user-dropdown">
                 <div class="jh-user-email">${email}</div>
-                <div class="jh-user-tier">Plan: <b>${tier.toUpperCase()}</b></div>
-                <a href="/pricing.html" class="jh-menu-link">Manage Subscription</a>
                 <a href="#" class="jh-menu-link" id="jh-signout">Sign Out</a>
               </div>
             </div>`;

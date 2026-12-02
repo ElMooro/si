@@ -28,7 +28,7 @@ h1{font-size:26px;font-weight:800;color:var(--fg-0);margin-bottom:24px}
 </style></head><body>
 <header class="header">
   <div class="brand"><span class="brand-dot"></span><span>JustHodl<span style="color:var(--fg-3)">.AI</span></span></div>
-  <nav class="nav"><a href="/">Home</a><a href="/chart-pro.html">Chart Pro</a><a href="/pricing.html">Pricing</a><a href="/my-portfolio.html">My Portfolio</a></nav>
+  <nav class="nav"><a href="/">Home</a><a href="/chart-pro.html">Chart Pro</a><a href="/my-portfolio.html">My Portfolio</a></nav>
   <div class="spacer"></div><div data-auth-slot></div>
 </header>
 <div class="wrap">
@@ -46,7 +46,7 @@ function render(){
   const el = document.getElementById('content');
   if(!u){
     el.innerHTML = `<div class="signin-prompt">
-      <p>Sign in to manage your account, plan, and synced watchlists.</p>
+      <p>Sign in to manage your account and synced watchlists.</p>
       <button class="btn primary" onclick="JustHodlAuth.openSignIn()">Sign In / Create Account</button>
     </div>`;
     return;
@@ -57,17 +57,11 @@ function render(){
       <div class="row"><span class="k">User ID</span><span class="v" style="font-size:11px">${esc((u.id||'').slice(0,18))}…</span></div>
       <div class="row"><span class="k">Signed in via</span><span class="v">${esc((u.app_metadata&&u.app_metadata.provider)||'email')}</span></div>
     </div>
-    <div class="card"><h2>💎 Plan</h2>
-      <div class="row"><span class="k">Current plan</span><span class="badge ${tier}">${tier.toUpperCase()}</span></div>
-      <div class="row"><span class="k">Manage</span><span>
-        <a href="/pricing.html" class="btn ghost" style="padding:7px 14px;font-size:12px">${tier==='free'?'Upgrade':'Change plan'}</a>
-        ${tier!=='free'?'<button id="billing-btn" class="btn ghost" style="padding:7px 14px;font-size:12px;margin-left:8px;cursor:pointer">Manage billing</button>':''}
-      </span></div>
+    <div class="card"><h2>🎨 Appearance</h2>
       <div class="row"><span class="k">Appearance</span><span>
         <button class="btn ghost jh-themeopt" data-t="dark" style="padding:7px 14px;font-size:12px;cursor:pointer">🌙 Dark</button>
         <button class="btn ghost jh-themeopt" data-t="light" style="padding:7px 14px;font-size:12px;margin-left:8px;cursor:pointer">☀️ Light</button>
       </span></div><!-- JH_SETTINGS_V2 -->
-      <div class="muted">${tier==='free'?'On the Free plan. Upgrade to Pro for full access.':'Thanks for supporting JustHodl.'}</div>
     </div>
     <div class="card"><h2>🔭 Watchlists</h2>
       <div class="row"><span class="k">Sync</span><span class="v" style="color:var(--green)">Cloud-synced ✓</span></div>
@@ -109,31 +103,7 @@ else boot();   // DOM already parsed (scripts ran late/cached) → run now
       if (window.__jhTheme) window.__jhTheme.set(th);
       else { try { localStorage.setItem("jh_theme", th); localStorage.setItem("jh_theme_ts", String(Date.now())); document.documentElement.setAttribute("data-theme", th); } catch(_){} }
     }
-    if (t && t.id === "billing-btn") {
-      t.disabled = true; t.textContent = "Opening…";
-      fetch("https://justhodl-data-proxy.raafouis.workers.dev/billing-portal", {
-        method: "POST", headers: { "Authorization": "Bearer " + (sbTok()||"") } })
-      .then(function(r){ return r.json(); })
-      .then(function(d){ if (d && d.url) location.href = d.url; else { t.textContent = "Unavailable"; } })
-      .catch(function(){ t.textContent = "Unavailable"; });
-    }
   });
-
-  /* JH_SETTINGS_V3: checkout result toast */
-  try {
-    var qs = new URLSearchParams(location.search);
-    var ck = qs.get("checkout");
-    if (ck === "success" || ck === "cancel") {
-      var b = document.createElement("div");
-      b.style.cssText = "max-width:620px;margin:14px auto -30px;padding:12px 16px;border-radius:10px;font-size:13px;border:1px solid " +
-        (ck === "success" ? "#26ffaf;color:#26ffaf;background:rgba(38,255,175,.06)" : "#2a3550;color:#a8b3c7;background:#0f1420");
-      b.textContent = ck === "success"
-        ? "✓ Payment confirmed — your plan updates here within a minute."
-        : "Checkout canceled — no changes were made.";
-      var w = document.querySelector(".wrap"); if (w) w.insertBefore(b, w.firstChild);
-      try { history.replaceState(null, "", location.pathname); } catch(_){}
-    }
-  } catch(e){}
 
   /* JH_SETTINGS_V3: synced favorites + color tags (read-only mirror of the sidebar) */
   var TAG_HEX = { red:"#ef4444", orange:"#f97316", yellow:"#eab308", green:"#22c55e", blue:"#3b82f6" };

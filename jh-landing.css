@@ -50,3 +50,5 @@ html.jh-landing-on #jh-landing {
 #jh-landing .jl-say.bad { color: #f0a48f; }
 #jh-landing .jl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 #jh-landing [hidden] { display: none !important; }
+/* Khalid, 2026-12-02: the site is personal, and the landing page says so under the name */
+#jh-landing .jl-personal { margin: 0 0 26px; max-width: 30em; text-align: center; font-size: 13px; line-height: 1.6; letter-spacing: .06em; color: rgba(236, 217, 143, .86); }

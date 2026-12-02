@@ -62,6 +62,14 @@ test('the landing page offers every way in, and writes no address, name or passw
   assert.ok(!/<img|<svg/.test(JS), 'no logo of another company is drawn');
 });
 
+test('the landing page says the site is personal, under the name', () => {
+  // Khalid, 2026-12-02: "This isnt a public website. This a personal website for personal use. Put that on the landing page"
+  const say = 'This is a personal website for personal use. It is not a public website.';
+  assert.ok(JS.includes('<h1 class="jl-name">justhodl.ai</h1>\' +') && JS.includes('<p class="jl-personal" id="jl-personal">' + say + '</p>'));
+  assert.ok(JS.indexOf('jl-name') < JS.indexOf('jl-personal') && JS.indexOf('jl-personal') < JS.indexOf('id="jl-ways"'), 'between the name and the ways in');
+  assert.ok(/#jh-landing \.jl-personal \{[^}]*text-align: center;[^}]*\}/.test(CSS));
+});
+
 test('a fault in the landing page never hides the site, and signing out brings it back', () => {
   assert.ok(/\} catch \(e\) \{\s*off\(\);/.test(JS), 'fail open');
   assert.ok(JS.includes('if (held && !wantsNewPassword() && !arrived) return;'), 'signed in: the desk, as always');

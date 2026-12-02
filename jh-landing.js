@@ -207,6 +207,8 @@
     box.setAttribute("role", "main");
     box.innerHTML =
       '<h1 class="jl-name">justhodl.ai</h1>' +
+      // 2026-12-02, the owner's words: "This isnt a public website. This a personal website for personal use. Put that on the landing page"
+      '<p class="jl-personal" id="jl-personal">This is a personal website for personal use. It is not a public website.</p>' +
       '<div class="jl-ways" id="jl-ways">' +
         '<button class="jl-btn" type="button" id="jl-google">Continue with Google</button>' +
         '<button class="jl-btn" type="button" id="jl-facebook">Continue with Facebook</button>' +
