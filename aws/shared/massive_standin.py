@@ -1,8 +1,9 @@
 """massive_standin - answer a Massive (Polygon) request from the warehouse when Massive will not.
 
 Massive is about to close the account (Khalid, 2026-11-29).  About 130 engines build their own urllib requests to
-api.polygon.io / api.massive.com.  After install() (polygon_bankfirst.install() calls it), every urllib request to those
-two hosts goes through one place:
+api.polygon.io / api.massive.com.  After install() (polygon_bankfirst.install() calls it; an engine whose own file is
+another lane's gets it through its entry module, source/massive_door.py), every urllib request to those two hosts goes
+through one place:
 
     mode "auto" (the default)   Massive is asked as before.  Only when it REFUSES (HTTP 401 / 402 / 403) is the request
                                 answered from the warehouse, in Massive's own envelope.  Nothing changes while it answers.
