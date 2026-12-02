@@ -1259,3 +1259,15 @@ were not looked at**, and three things were wrong in what was published for nine
 8. **The FMP bank's `shares-float-all` is one file of 2026-10-25** (never refreshed), and the bank keeps no ratios, key-metrics or profiles: do not design on them.
 9. **`data/xbrl-fundamentals/<T>.json` drops a fact's start date and many files are weeks old.** Twelve-month figures need the raw facts (`data/xbrl-raw/`), and a ratios bank needs a daily filings intake first.
 10. **Coinbase's market data terms allow internal use only** (no display of the data or of anything derived from it). Read an exchange's terms before building on its free feed.
+
+### Traps banked - ops 7165-7170 (2026-12-02, the ratios bank from SEC filings)
+
+1. **The SEC answers 403 - not 404 - for a daily index file that does not exist** (a weekend, a federal holiday), and 503 when busy; 403 is also its answer to a client it is throttling. Never read a status as "no file": ask only days a file can exist for (weekdays, not `federal_holidays`), treat every other answer as a failure to retry.
+2. **A reader that stops at the first failed day loses every day after it for a run.** Read the later days anyway, use what they give, and only hold back the "read through" mark (justhodl-sec-ratios 1.0.1).
+3. **A proxy statement (DEF 14A), a prospectus (S-1) and a foreign annual report (20-F) all put facts in a company's SEC document.** Twelve-month figures must read 10-K / 10-Q facts only, or a year is repeated without its quarters and a foreign filer's figures arrive in another currency.
+4. **`data/xbrl-fundamentals/<T>.json` and `data/xbrl-raw/` are refreshed about a thousand filers a week** (the weekly engine saves its state after every ticker and re-reads the cached copy before asking). Many copies are a quarter behind; justhodl-sec-ratios now fetches whoever filed, daily, and refreshes the same copies.
+5. **FMP's return on equity is net income over the average of four quarter-ends**, its quick ratio is (current assets - inventory) / current liabilities, its debt counts leases. Measure a definition against the provider before publishing a field under the provider's name.
+6. **Of several tags reporting the same period, revenue is the largest**: a bank tags its fee income under the contract-revenue tag beside its total.
+7. **A company re-registered with the SEC has no full year under its new number** (XOM in 2026): no twelve months can be worked out until its first 10-K there.
+8. **A first-light check must not fail on a provider's passing mood.** ops 7169 failed on "25 index days read" when the SEC was busy; the engine had done its work. Check what the engine guarantees, and report a provider's answers.
+9. **Close a new folder under `data/` BEFORE its engine's first run** (ops 7167, then ops 7169), with a marker written from inside to probe from outside.
