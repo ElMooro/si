@@ -66,15 +66,13 @@ def test_the_reader_answers_in_massives_envelope_and_says_what_it_is():
     assert '\x40' not in read
 
 
-def test_config_and_schedule_once_a_day_after_the_options_session():
+def test_it_is_not_in_service_until_a_permitted_source_exists():
+    """Cboe answers HTTP 403 to a client that says who it is (ops 7133, 7134) and its site terms keep the data to personal,
+    non-commercial use.  The engine is not scheduled and not deployed; the source is Khalid's decision."""
     cfg = json.loads(text('aws', 'lambdas', 'justhodl-options-bank', 'config.json'))
-    sch = cfg['eventbridge_scheduler']
     assert cfg['runtime'] == 'python3.12' and cfg['handler'] == 'lambda_function.lambda_handler' and len(cfg['description']) <= 256
-    assert cfg['timeout'] == 900 and cfg['memory'] == 1536
-    assert sch['schedule_name'] == 'justhodl-options-bank-daily' and sch['cron'] == 'cron(40 21 ? * MON-FRI *)' and sch['timezone'] == 'UTC'
+    assert 'eventbridge_scheduler' not in cfg and 'schedule' not in cfg and cfg['description'].startswith('NOT IN SERVICE')
     src = text('aws', 'lambdas', 'justhodl-options-bank', 'source', 'lambda_function.py')
     assert int(re.search(r'^BUDGET_S = (\d+)', src, re.M).group(1)) < cfg['timeout']
     man = json.loads(text('config', 'schedule-manifest.json'))
-    mine = [s for s in man['schedules'] if s['name'] == 'justhodl-options-bank-daily']
-    assert len(mine) == 1 and mine[0]['expr'] == sch['cron'] and mine[0]['state'] == 'ENABLED'
-    assert mine[0]['targets'][0]['arn'].endswith(':function:justhodl-options-bank') and mine[0]['targets'][0]['input'] == '{}'
+    assert not [s for s in man['schedules'] if 'options-bank' in s['name']], 'no schedule points at a function that is not there'
