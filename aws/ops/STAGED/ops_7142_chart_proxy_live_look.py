@@ -7,6 +7,10 @@
      back, and the requests behind each change are recorded; pictures are taken
   3. which mode the answers show: Massive answering, or the stand-in (FMP)
 Nothing is written anywhere.
+
+main(rehearse=True) (ops 7145) asks the same things as a REHEARSAL: every request to the Worker carries the proof that
+the caller holds FMP's key (sha256 of "massive-off:" + the key; the key is never sent, the proof is never printed), and
+the Worker answers those requests - and only those - as if Massive were switched off.
 """
 from datetime import datetime, timezone
 from pathlib import Path
@@ -31,8 +35,11 @@ VIEW = r"""() => { const v = window.jhGetView ? window.jhGetView() : {}; const d
            step: d.length > 2 && typeof d[d.length - 1].time === 'number' ? d[d.length - 1].time - d[d.length - 2].time : null }; }"""
 
 
+PROOF = {"q": ""}
+
+
 def get(path):
-    req = urllib.request.Request(PROXY + path, headers={"User-Agent": "jh-ops-probe/1.0", "Accept": "application/json"})
+    req = urllib.request.Request(PROXY + path + PROOF["q"], headers={"User-Agent": "jh-ops-probe/1.0", "Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=40) as resp:
             return json.loads(resp.read()), resp.status, dict(resp.headers)
@@ -45,22 +52,32 @@ def get(path):
         return None, type(e).__name__, {}
 
 
-def main():
+def main(rehearse=False, name=NAME):
     from ops_report import report
     fails, shots = [], {}
-    with report(NAME) as r:
+    if rehearse:
+        import boto3
+        import hashlib
+        key = boto3.client("ssm", region_name="us-east-1").get_parameter(Name="/justhodl/fmp/api-key", WithDecryption=True)["Parameter"]["Value"]
+        PROOF["q"] = "&rehearse=" + hashlib.sha256(("massive-off:" + key).encode()).hexdigest()
+        del key
+    with report(name) as r:
+        def hide(text):
+            text = str(text)
+            return text.replace(PROOF["q"][10:], "***") if PROOF["q"] else text
+
         def say(text):
-            r.log(str(text)[:1700])
+            r.log(hide(text)[:1700])
 
         def check(ok, text):
-            (r.ok if ok else r.fail)(str(text)[:1600])
+            (r.ok if ok else r.fail)(hide(text)[:1600])
             if not ok:
                 fails.append(text)
             return ok
 
         now = datetime.now(timezone.utc)
         stamp = int(time.time())
-        r.heading("7142 - the chart's proxy on the live site, %s (read-only)" % now.isoformat(timespec="minutes"))
+        r.heading("%s - the chart's proxy on the live site%s, %s (read-only)" % (name.split("_")[1], " - REHEARSAL: these requests are answered as if Massive were switched off" if rehearse else "", now.isoformat(timespec="minutes")))
 
         r.section("1. the Worker's routes, asked directly")
         stand_in = {}
@@ -119,8 +136,16 @@ def main():
                     src = str(body.get("source") or "")[:40]
                 except Exception:                            # noqa: BLE001
                     pass
-                net.append((url.split("workers.dev")[1].split("&_=")[0][:70], resp.status, n, src))
+                net.append((url.split("workers.dev")[1].split("&_=")[0].split("&rehearse=")[0].split("?rehearse=")[0][:70], resp.status, n, src))
             page.on("response", on_response)
+            if rehearse:
+                def with_proof(route):
+                    u = route.request.url
+                    if any(k in u for k in ("/ohlc", "/quotes", "/poly/")) and "rehearse=" not in u:
+                        route.continue_(url=u + ("&" if "?" in u else "?") + PROOF["q"][1:])
+                    else:
+                        route.continue_()
+                page.route("**/*.workers.dev/**", with_proof)
             page.goto("%s/chart.html?nocache=%d" % (BASE, stamp), wait_until="domcontentloaded")
             page.wait_for_function("() => typeof window.jhGoSymbol === 'function' && typeof window.jhSetTf === 'function' && (window.lastBars || []).length > 0", timeout=90000)
             page.wait_for_timeout(6000)
@@ -162,6 +187,9 @@ def main():
             for i in range(0, len(b64), 3000):
                 r.lines.append(b64[i:i + 3000])
             r.lines.append("SHOT-END -->")
+        if rehearse:
+            check(all(stand_in.get(k) for k in ("quotes", "ohlc 5 minutes", "ohlc 1 hour", "ohlc 1 minute", "panels", "indicators", "browser 5m", "browser 1h")),
+                  "in the rehearsal every answer came from the stand-in: %s" % json.dumps(stand_in))
         r.kv(failed_checks=len(fails), shots=len(shots), stand_in=sum(1 for v in stand_in.values() if v), massive=sum(1 for v in stand_in.values() if not v))
         if fails:
             raise SystemExit(1)

@@ -75,7 +75,6 @@ test('New York\'s clock, a share class and the interval a request is built from'
   assert.equal(M.refused(429) || M.refused(500) || M.refused(200) || M.refused(404), false);
   assert.equal(M.massiveOff({MASSIVE_MODE: 'OFF'}), true);
   assert.equal(M.massiveOff({}) || M.massiveOff({MASSIVE_MODE: 'auto'}), false);
-  assert.equal(M.MODE, 'auto', 'the committed mode is auto: Massive first, FMP on a refusal');
 });
 
 test('while Massive answers, /quotes is Massive\'s answer and FMP is not asked', async () => {
@@ -112,6 +111,22 @@ test('switched off, Massive is never asked', async () => {
   const o = await ask('/ohlc?ticker=AAPL&span=day&days=30', {env: {MASSIVE_MODE: 'off'}});
   assert.ok(!o.calls.some(c => c.includes('polygon.io') || c.includes('massive.com')));
   assert.equal(o.doc.source, 'fmp (warehouse empty)');
+});
+
+test('a rehearsal is one request with Massive off, and only a holder of FMP\'s key can ask for it', async () => {
+  const token = crypto.createHash('sha256').update('massive-off:fmpfixture').digest('hex');
+  let r = await ask('/quotes?tickers=AAPL&rehearse=' + token);
+  assert.deepEqual(r.calls, ['financialmodelingprep.com/stable/batch-quote']); assert.equal(r.doc.tickers.AAPL.price, 351.19);
+  r = await ask('/ohlc?ticker=AAPL&span=minute&mult=5&days=5&rehearse=' + token);
+  assert.equal(r.doc.source, 'fmp (warehouse empty)'); assert.ok(!r.calls.some(c => c.includes('polygon.io')));
+  for (const bad of [token.replace(/.$/, token.endsWith('0') ? '1' : '0'), 'off', '1', crypto.createHash('sha256').update('massive-off:another-key').digest('hex')]) {
+    r = await ask('/quotes?tickers=AAPL&rehearse=' + bad);
+    assert.deepEqual(r.calls, ['api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers'], 'a wrong proof changes nothing');
+    assert.equal(r.doc.tickers.AAPL.price, 9);
+  }
+  r = await ask('/quotes?tickers=AAPL&rehearse=' + crypto.createHash('sha256').update('massive-off:').digest('hex'), {env: {FMP_KEY: ''}});
+  assert.deepEqual(r.calls, ['api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers'], 'no key held, no rehearsal');
+  assert.ok(!r.text.includes(token));
 });
 
 test('/ohlc: Massive\'s bars while it answers, FMP\'s daily bars on New York\'s midnight when it refuses', async () => {
@@ -179,10 +194,10 @@ test('/poly: what FMP does not have stays Massive\'s refusal, and indicators are
   assert.equal(live.doc.results[0].settlement_date, '2026-11-14'); assert.ok(!live.calls.some(c => c.startsWith('financialmodelingprep.com')));
 });
 
-test('the worker change is seven ledgered hunks and both preservation chains know it', () => {
+test('the worker change is eight ledgered hunks and both preservation chains know it', () => {
   const hash = s => crypto.createHash('sha256').update(s).digest('hex'), t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-massive-standin/transition.json'), 'utf8'));
   let raw = fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8');
-  assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 7);
+  assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 8);
   for (const e of [...t.replacements].reverse()) { assert.equal(raw.split(e.after).length, 2); raw = raw.replace(e.after, () => e.before); }
   assert.equal(hash(raw), t.before_sha256);
   assert.equal(require('./helpers/worker-userstore-preservation.cjs').normalize(fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8'), t.path).length > 0, true);

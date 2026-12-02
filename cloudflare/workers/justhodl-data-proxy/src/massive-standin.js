@@ -4,11 +4,14 @@
 // Worker asked it: /stream and /quotes (the stock snapshot), /ohlc (bars the warehouse does not hold, and the forming
 // tail) and /poly/<kind> (what the chart's panels read).  The rule is the fleet's (aws/shared/massive_standin.py):
 //
-//   Massive is asked as before.  Only when it REFUSES (HTTP 401 / 402 / 403) - or MODE below is "off", and then it is
-//   not asked at all - is the request answered from FMP, the subscription already paid for, in Massive's own shape.
+//   Massive is asked as before.  Only when it REFUSES (HTTP 401 / 402 / 403) is the request answered from FMP, the
+//   subscription already paid for, in Massive's own shape.  There is no switch to forget: the day the account
+//   closes, Massive refuses and the stand-in answers.
 //
-// MODE is a line of this file on purpose: the Worker's bindings are a reviewed baseline (scripts/worker_release.py
-// refuses a deploy whose configuration differs), so the switch is a one-line commit, not a variable or a secret.
+// A REHEARSAL answers one request as if Massive were switched off (it is not asked at all): the request carries
+// ?rehearse=<sha256 of "massive-off:" + FMP's key>, which only a holder of that key can form; the key itself is never
+// sent.  Everyone else's requests are untouched.  (The Worker's bindings are a reviewed baseline - scripts/
+// worker_release.py refuses a deploy whose configuration differs - so the rehearsal is not a variable or a secret.)
 //
 // What a stand-in answer is not: it carries no trade outside the regular session (FMP's quote is the session's last
 // price; its bars finer than a day run 09:30 to 16:00 New York), no vw, no trade count.  It says so: "stand_in".
@@ -22,8 +25,17 @@ const REACH = {'1min': 3, '5min': 7, '15min': 20, '30min': 40, '1hour': 60, '4ho
 const MAX_PAGES = 5;
 
 export const refused = status => REFUSED.has(Number(status));
-export const MODE = 'auto';          // 'auto' = Massive first, FMP on a refusal;  'off' = Massive is never asked
-export const massiveOff = env => MODE === 'off' || String((env && env.MASSIVE_MODE) || '').toLowerCase() === 'off';   // env: tests only
+export const massiveOff = env => String((env && env.MASSIVE_MODE) || '').toLowerCase() === 'off';   // set by rehearsal() only
+
+// env for this one request: with Massive off when the request proves it holds FMP's key, else env itself.
+export async function rehearsal(url, env) {
+  const given = url.searchParams.get('rehearse') || '';
+  if (!/^[a-f0-9]{64}$/.test(given) || !env || !env.FMP_KEY) return env;
+  const want = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('massive-off:' + env.FMP_KEY)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  let apart = 0;
+  for (let i = 0; i < 64; i++) apart |= want.charCodeAt(i) ^ given.charCodeAt(i);
+  return apart === 0 ? Object.create(env, {MASSIVE_MODE: {value: 'off', enumerable: true}}) : env;
+}
 export const fmpSymbol = t => String(t || '').toUpperCase().replace('.', '-');
 const num = v => (typeof v === 'number' && Number.isFinite(v)) ? v : null;
 

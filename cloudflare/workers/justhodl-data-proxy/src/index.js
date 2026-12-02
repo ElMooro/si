@@ -7,7 +7,7 @@ import { handleAskDesk } from './ask_desk_api.js';
 import {reviewedArtifact, serveReviewedArtifact} from './reviewed-artifacts.js';
 import {warehouseOHLC, formingSession, yahooChartSymbol, isCryptoWarehouse, mergeBarsPrefer, yahooResultToBars, binanceSymbol, binanceKlinesToBars} from './warehouse-ohlc.js';
 import {sameCoinDaily, coinbaseProduct, coinbaseCandlesToBars, formingBars, utcToday, bankLastDay, intradayPlan, intradayPages, intradayBars} from './crypto-tape.js';
-import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference} from './massive-standin.js';
+import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal} from './massive-standin.js';
 /**
  * justhodl-data-proxy v2.1.0
  *
@@ -729,6 +729,7 @@ export class WorkspaceCoordinator {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    if (url.searchParams.has("rehearse")) env = await massiveRehearsal(url, env);   /* one request as if Massive were off; only a holder of FMP's key can ask (massive-standin.js) */
     // ops 6628 (Khalid 2026-10-23): self-declared crawlers get no data - GET/HEAD only, see crawler-gate.js. Browsers,
     // the runner's HeadlessChrome probes, scripts, engines, webhooks and user-initiated AI fetches pass unchanged.
     const refused = crawlerGate(request, url, corsHeaders());
