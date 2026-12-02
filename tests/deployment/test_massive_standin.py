@@ -42,7 +42,7 @@ class S3:
 def fresh(switch=None):
     s3 = S3()
     ms._S3 = obr._S3 = pb._S3 = s3
-    for cache in (ms._series_cache, ms._doc_cache, ms._object_cache, ms._news_cache, obr._cache, pb._cache):
+    for cache in (ms._series_cache, ms._doc_cache, ms._object_cache, ms._news_cache, ms._market_cache, obr._cache, pb._cache):
         cache.clear()
     ms._switch.update(at=0.0, mode="auto")
     ms._said["refused"] = False
@@ -113,7 +113,33 @@ def test_the_previous_close_is_the_last_completed_session_with_its_ticker():
     assert d["results"][0]["c"] == 606.0
     # ... and after New York's midnight it is Wednesday's, from the forming-bar file until the price bank has the day
     d = ask("https://api.massive.com/v2/aggs/ticker/SPY/prev", datetime(2026, 12, 3, 5, 30, tzinfo=timezone.utc))
-    assert d["results"][0]["c"] == 611 and d["results"][0]["t"] == int(datetime(2026, 12, 2, 5, tzinfo=timezone.utc).timestamp() * 1000)
+    assert d["results"][0]["c"] == 611 and d["results"][0]["t"] == int(datetime(2026, 12, 2, 9, tzinfo=timezone.utc).timestamp() * 1000), \
+        "a stock's previous close is stamped at 04:00 New York of its session, where Massive stamps it"
+
+
+def market_file(s3, day, bars):
+    s3.keep(ms.GROUPED_KEY % (day[:4], day), {"status": "OK", "results": [{"T": t, "o": o, "h": h, "l": lo, "c": c, "v": v, "t": 0} for t, (o, h, lo, c, v) in bars.items()]})
+
+
+def test_a_tickers_own_file_a_session_behind_is_caught_up_from_the_whole_market_day_files():
+    s3 = fresh()
+    price_bank(s3, "MSFT", DAYS[:-2], base=400.0)                 # its own file stops at Friday Nov 27: Monday and Tuesday are not in it yet
+    price_bank(s3, "AAPL", DAYS)                                  # this one is up to date
+    market_file(s3, "2026-11-30", {"MSFT": (480.0, 490.0, 479.0, 487.2, 3000), "AAPL": (1, 2, 1, 2, 9)})
+    market_file(s3, "2026-12-01", {"MSFT": (486.0, 488.0, 470.0, 475.46, 3400), "AAPL": (1, 2, 1, 2, 9)})
+    d = ask("https://api.polygon.io/v2/aggs/ticker/MSFT/prev?adjusted=true")
+    assert d["results"][0]["c"] == 475.46 and d["results"][0]["v"] == 3400 and d["stand_in"]["source"] == "fmp-price-bank+day-files", "yesterday's close, not the day before's"
+    assert d["results"][0]["t"] == int(datetime(2026, 12, 1, 9, tzinfo=timezone.utc).timestamp() * 1000)
+    rng = ask("https://api.polygon.io/v2/aggs/ticker/MSFT/range/1/day/2026-11-25/2026-12-02?adjusted=true&sort=asc")
+    assert [r["c"] for r in rng["results"]] == [403.0, 404.0, 487.2, 475.46] and rng["results"][-1]["t"] == int(datetime(2026, 12, 1, 5, tzinfo=timezone.utc).timestamp() * 1000)
+    own = ask("https://api.polygon.io/v2/aggs/ticker/AAPL/prev")
+    assert own["results"][0]["c"] == 106 and own["stand_in"]["source"] == "fmp-price-bank", "a file that is up to date is used as it is"
+    price_bank(s3, "THIN", DAYS[:-1])                             # not in Tuesday's whole-market file: it did not trade
+    assert ask("https://api.polygon.io/v2/aggs/ticker/THIN/prev")["results"][0]["c"] == 105, "no row in the day file: the newest it has"
+    s3 = fresh()
+    price_bank(s3, "MSFT", DAYS[:-1], base=400.0)
+    assert ask("https://api.polygon.io/v2/aggs/ticker/MSFT/prev")["results"][0]["c"] == 405.0, "no day file: as before"
+    assert len(ms._market_cache) <= 9
 
 
 def test_pairs_indexes_and_coins_have_their_own_shelves_and_utc_days():

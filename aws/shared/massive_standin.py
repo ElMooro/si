@@ -16,7 +16,9 @@ The mode is one small object, read at most every five minutes:  data/warm/polygo
 
 What the warehouse answers (anything else is not answered):
     /v2/aggs/ticker/<T>/range/1/day/<from>/<to>, /v2/aggs/ticker/<T>/prev, /v2/aggs/ticker/<T>/range/1/month/<from>/<to>
-        stocks and funds   the FMP price bank's own daily rows + today's forming bar (a month is its days put together)
+        stocks and funds   the FMP price bank's own daily rows + today's forming bar (a month is its days put together);
+                           a ticker's own file is refreshed when its turn comes, so the sessions it has not caught up
+                           with are taken from the whole-market day files, which are written once a night for everyone
                            adjusted=false: the same rows multiplied back by the splits executed after each day, when the
                            ticker's whole split history is on the shelf; without it there is no answer
         C:<pair>           the FMP price bank's currency rows;  I:<index> its index rows;  X:<coin> a coin's rows
@@ -61,7 +63,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
-VERSION = "1.3.0"                 # 1.3.0 (2026-12-02): news;  1.2.0: bars as traded (adjusted=false), monthly bars, install(leave=...)
+VERSION = "1.4.0"                 # 1.4.0 (2026-12-02): a ticker's newest sessions from the whole-market day files, /prev stamped 04:00 New York;  1.3.0: news
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SWITCH_KEY = "data/warm/polygon-full/_switch.json"
 FMP_ROOT = "data/warm/fmp/historical-price-eod-full/"
@@ -112,6 +114,8 @@ _series_cache: dict = {}
 _doc_cache: dict = {}
 _object_cache: dict = {}
 _news_cache: dict = {}
+_market_cache: dict = {}
+PREV_STAMP_HOURS = 4              # Massive stamps a stock's previous close at 04:00 New York of its session (ops 7177); a range's day bar at midnight
 _MAX_SERIES = 24
 _S3 = None
 
@@ -278,17 +282,17 @@ def _forming(ticker):
     return (str(doc.get("session"))[:10], row[0], row[1], row[2], row[3], row[4])
 
 
-def _bar(row, kind, ticker=None):
+def _bar(row, kind, ticker=None, later_ms=0):
     v = None if kind == "index" else row[5]
     if kind == "coin" and v is not None:
         v = round(v / row[4], 6)                      # the sources keep a coin's DOLLARS traded; Massive's v is coins
-    d = {"v": v, "o": row[1], "c": row[4], "h": row[2], "l": row[3], "t": _midnight_ms(row[0], kind)}
+    d = {"v": v, "o": row[1], "c": row[4], "h": row[2], "l": row[3], "t": _midnight_ms(row[0], kind) + later_ms}
     d = {k: v for k, v in d.items() if v is not None}
     return {"T": ticker, **d} if ticker else d
 
 
-def _bars_body(ticker, rows, source, kind, with_ticker=False, adjusted=True):
-    out = [_bar(r, kind, ticker if with_ticker else None) for r in rows]
+def _bars_body(ticker, rows, source, kind, with_ticker=False, adjusted=True, later_ms=0):
+    out = [_bar(r, kind, ticker if with_ticker else None, later_ms) for r in rows]
     body = {"ticker": ticker, "queryCount": len(out), "resultsCount": len(out), "adjusted": adjusted, "results": out, "status": "OK",
             "request_id": "bank-" + hashlib.sha256(("%s|%d|%s" % (ticker, len(out), rows[-1][0] if rows else "")).encode()).hexdigest()[:16],
             "count": len(out), "stand_in": {"source": source, "newest": rows[-1][0] if rows else None, "not_carried": ["vw", "n"]}}
@@ -315,10 +319,14 @@ def _aggs(path, q, now):
     rows = list(rows)
     source = "fmp-price-bank"
     if kind == "stock":
+        caught_up = _newest_sessions(ticker, rows[-1][0], now)
+        if caught_up:
+            rows += caught_up
+            source = "fmp-price-bank+day-files"
         forming = _forming(ticker)
         if forming and forming[0] > rows[-1][0]:
             rows.append(forming)
-            source = "fmp-price-bank+forming-bar"
+            source += "+forming-bar"
     if kind == "pair":
         rows = [r for r in rows if datetime.strptime(r[0], "%Y-%m-%d").weekday() != 5]      # Massive writes no Saturday bar for a pair
         if not rows:
@@ -335,7 +343,8 @@ def _aggs(path, q, now):
         done = [r for r in rows if r[0] <= before.isoformat()]
         if not done or (before - datetime.strptime(done[-1][0], "%Y-%m-%d").date()).days > STALE_DAYS:
             return None
-        return _bars_body(ticker, done[-1:], source, kind, with_ticker=True, adjusted=adjusted)
+        return _bars_body(ticker, done[-1:], source, kind, with_ticker=True, adjusted=adjusted,
+                          later_ms=PREV_STAMP_HOURS * 3600 * 1000 if kind == "stock" else 0)
     _t, mult, span, a, b = m.groups()
     if mult != "1" or span not in ("day", "month") or (span == "month" and kind not in ("stock", "index")):
         return None
@@ -362,6 +371,44 @@ def _aggs(path, q, now):
     if sort == "desc":
         sel.reverse()
     return _bars_body(ticker, sel[:limit], source, kind, adjusted=adjusted)
+
+
+def _market_day(day_iso):
+    """{ticker: (o, h, l, c, v)} of one whole-market day file, kept small (the parsed file itself is let go), or None when
+    the warehouse has no file for the day."""
+    hit = _market_cache.get(day_iso)
+    if hit and time.time() - hit[0] < 3600:
+        return hit[1]
+    out, raw = None, _raw(GROUPED_KEY % (day_iso[:4], day_iso))
+    if raw:
+        try:
+            doc = json.loads(raw)
+            if isinstance(doc, dict) and doc.get("results"):
+                out = {r.get("T"): (r.get("o"), r.get("h"), r.get("l"), r.get("c"), r.get("v")) for r in doc["results"] if isinstance(r, dict) and r.get("c")}
+        except Exception:  # noqa: BLE001
+            out = None
+    if len(_market_cache) >= 9:
+        _market_cache.pop(next(iter(_market_cache)))
+    _market_cache[day_iso] = (time.time(), out or None)
+    return out or None
+
+
+def _newest_sessions(ticker, newest, now):
+    """The ticker's rows of the whole-market day files for the sessions after its own file's newest row, oldest first.
+    A ticker's own file is refreshed when its turn comes (ops 7177: seven of sixteen large names a session behind in the
+    afternoon); the day files are written once a night for every ticker.  Looks no further back than STALE_DAYS."""
+    out, day = [], _day_before_new_yorks(now)
+    for _ in range(STALE_DAYS + 2):
+        iso = day.isoformat()
+        if iso <= newest:
+            break
+        if day.weekday() < 5:
+            row = (_market_day(iso) or {}).get(ticker)
+            if row is not None and isinstance(row[3], (int, float)) and row[3] > 0:
+                out.append((iso,) + tuple(row))
+        day -= timedelta(days=1)
+    out.reverse()
+    return out
 
 
 def _months(rows):
@@ -425,9 +472,9 @@ def _session_before(day_iso):
     day = datetime.strptime(day_iso, "%Y-%m-%d").date()
     for back in range(1, 8):
         d = (day - timedelta(days=back)).isoformat()
-        doc = _doc(GROUPED_KEY % (d[:4], d), 3600)
-        if isinstance(doc, dict) and doc.get("results"):
-            return {r.get("T"): (r.get("o"), r.get("h"), r.get("l"), r.get("c"), r.get("v")) for r in doc["results"] if isinstance(r, dict) and r.get("c")}, d
+        market = _market_day(d)
+        if market:
+            return market, d
     return {}, None
 
 

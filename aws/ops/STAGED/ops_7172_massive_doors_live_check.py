@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_7172_massive_doors_live_check"
 PUSHED = datetime(2026, 12, 2, 20, 22, tzinfo=timezone.utc)      # the fourth fleet deploy: stand-in 1.3.0 (news) + the secretary's door
+SNAPSHOT = "justhodl-portfolio-snapshot"          # its own entry module: the previous close's second origin (source/previous_close_door.py)
 DOORED = ["justhodl-accumulation-radar", "justhodl-ai-chat", "justhodl-daily-report-v3", "justhodl-financial-secretary", "justhodl-stock-analyzer",
           "justhodl-symbol-dictionary", "justhodl-tape-reader"]
 _MASK = [(re.compile(r"(api_?key=|apikey=|token=|Bearer\s+)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
@@ -51,17 +52,19 @@ def main():
         now = datetime.now(timezone.utc)
         r.heading("7172 - the seven doors, live, %s (read-only)" % now.isoformat(timespec="minutes"))
         standin = (ROOT / "aws/shared/massive_standin.py").read_text(encoding="utf-8")
-        check('VERSION = "1.3.0"' in standin, "the repo's stand-in is 1.3.0")
+        check('VERSION = "1.4.0"' in standin, "the repo's stand-in is 1.4.0")
         start = int((PUSHED - timedelta(minutes=1)).timestamp() * 1000)
-        for fn in DOORED:
+        for fn in DOORED + [SNAPSHOT]:
             r.section(fn)
+            module = "previous_close_door" if fn == SNAPSHOT else "massive_door"
+            which = {"Qualifier": "live"} if fn == SNAPSHOT else {}          # the snapshot runs from its alias: a validated version
             try:
-                cfg = lam.get_function_configuration(FunctionName=fn)
+                cfg = lam.get_function_configuration(FunctionName=fn, **which)
             except Exception as e:                               # noqa: BLE001
                 check(False, "%s: the function could not be read (%s)" % (fn, type(e).__name__))
                 continue
             at = datetime.strptime(cfg["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
-            with urllib.request.urlopen(lam.get_function(FunctionName=fn)["Code"]["Location"], timeout=60) as resp:
+            with urllib.request.urlopen(lam.get_function(FunctionName=fn, **which)["Code"]["Location"], timeout=60) as resp:
                 zf = zipfile.ZipFile(io.BytesIO(resp.read()))
             names = set(zf.namelist())
             src = ROOT / "aws/lambdas" / fn / "source"
@@ -69,11 +72,12 @@ def main():
             def same(member, path):
                 return member in names and zf.read(member) == path.read_bytes()
 
-            door, own, shim = same("massive_door.py", src / "massive_door.py"), same("lambda_function.py", src / "lambda_function.py"), \
+            door, own, shim = same(module + ".py", src / (module + ".py")), same("lambda_function.py", src / "lambda_function.py"), \
                 same("massive_standin.py", ROOT / "aws/shared/massive_standin.py")
-            check(cfg.get("Handler") == "massive_door.lambda_handler" and cfg.get("State") == "Active" and cfg.get("LastUpdateStatus") == "Successful" and at >= PUSHED,
-                  "handler %s, state %s, last update %s at %s UTC (%s s, %s MB)" % (
-                      cfg.get("Handler"), cfg.get("State"), cfg.get("LastUpdateStatus"), at.strftime("%m-%d %H:%M"), cfg.get("Timeout"), cfg.get("MemorySize")))
+            check(cfg.get("Handler") == module + ".lambda_handler" and cfg.get("State") == "Active" and cfg.get("LastUpdateStatus") == "Successful" and at >= PUSHED,
+                  "handler %s%s, state %s, last update %s at %s UTC (%s s, %s MB)" % (
+                      cfg.get("Handler"), " on alias live (version %s)" % cfg.get("Version") if which else "", cfg.get("State"), cfg.get("LastUpdateStatus"),
+                      at.strftime("%m-%d %H:%M"), cfg.get("Timeout"), cfg.get("MemorySize")))
             check(door and own and shim, "its package holds the repo's door (%s), the engine's own file untouched (%s) and the repo's stand-in (%s), byte for byte" % (door, own, shim))
             group = "/aws/lambda/" + fn
             try:

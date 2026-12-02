@@ -60,7 +60,7 @@ def day_file(s3, day, bars):
 def warehouse(bars=None, day=None):
     s3 = S3()
     ms._S3 = s3
-    for cache in (ms._series_cache, ms._doc_cache, ms._object_cache, ms._news_cache):
+    for cache in (ms._series_cache, ms._doc_cache, ms._object_cache, ms._news_cache, ms._market_cache):
         cache.clear()
     ms._switch.update(at=0.0, mode="auto")
     day_file(s3, day or last_session(), bars if bars is not None else {"AAPL": (107.0, 110.0, 106.0, 108.5, 1007), "BRK.B": (500.0, 505.0, 499.0, 501.0, 300),
