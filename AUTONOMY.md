@@ -1246,3 +1246,16 @@ were not looked at**, and three things were wrong in what was published for nine
    month's file - measure that first (ops 7154: 0 rows outside their month in 2.1 million).
 5. **pyflakes and pytest are not installed in the sandbox**: `python3.12 -m py_compile` and the engines' own
    `tests/run_tests.py` are what runs here.
+
+### Traps banked - ops 7159-7164 (2026-12-02, the shelf's list, details and coin day file)
+
+1. **The stand-in reads the shelf BEFORE the Polygon bank, with no freshness test on a dated file.** A top-up must never write a built copy where Massive's own exists: build it under `_built/` beside Massive's and put it in Massive's place only once Massive's has been missing two days (justhodl-exchange-bars 1.1.0).
+2. **A list or details object on the shelf goes stale by its LastModified (45 days).** A write-on-change engine must also rewrite an unchanged object before that (justhodl-reference-shelf: by 30 days, spread over 10).
+3. **FMP's "volume" of a coin is dollars traded worldwide, not coins** (ops 7160: 5 to 13 times Massive's own dollars). Massive's `v` is coins: `v = dollars / close`. A reader with a dollar floor sees more coins pass.
+4. **The Polygon bank's `tickers-stocks-active/latest.json.gz` is a plain list**, not `{"results": [...]}`. Read it with `rows_of()`.
+5. **Checking for identifiers by searching the text finds a ticker called CIK and the word "advertising".** Check field NAMES, at every depth.
+6. **`grep -c pattern file && next` stops the chain when the count is 0** (grep exits 1). It skipped a preflight once. Put the count on its own line.
+7. **Two engines in one op: both modules are called `lambda_function`.** Load each with `importlib.util.spec_from_file_location` under its own name.
+8. **The FMP bank's `shares-float-all` is one file of 2026-10-25** (never refreshed), and the bank keeps no ratios, key-metrics or profiles: do not design on them.
+9. **`data/xbrl-fundamentals/<T>.json` drops a fact's start date and many files are weeks old.** Twelve-month figures need the raw facts (`data/xbrl-raw/`), and a ratios bank needs a daily filings intake first.
+10. **Coinbase's market data terms allow internal use only** (no display of the data or of anything derived from it). Read an exchange's terms before building on its free feed.
