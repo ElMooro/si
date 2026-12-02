@@ -39,12 +39,13 @@ function fmpAnswer(u) {
 }
 
 async function ask(route, {massive = 200, env = {}, body, cache} = {}) {
-  const calls = [], pending = [];
+  const calls = [], pending = [], asked = [];
   const original = global.fetch;
   global.caches = {default: cache || {match: async () => null, put: async () => {}}};
   global.fetch = async input => {
     const u = new URL(typeof input === 'string' ? input : input.url);
     calls.push(u.hostname + u.pathname);
+    asked.push(u.hostname + u.pathname + u.search.replace(/([?&]api_?key=)[^&]*/i, '$1K'));
     if (u.hostname.endsWith('.amazonaws.com')) return Response.json({url: 'https://bank.example'});
     if (u.hostname === 'bank.example') return Response.json({warehouse_empty: true, bars: []});
     if (u.hostname === 'api.polygon.io' || u.hostname === 'api.massive.com') {
@@ -59,7 +60,7 @@ async function ask(route, {massive = 200, env = {}, body, cache} = {}) {
     const response = await worker.fetch(new Request('https://worker.example' + route), {POLYGON_KEY: 'fixture', FMP_KEY: 'fmpfixture', ...env}, {waitUntil: p => { pending.push(p); }});
     const text = await response.text();
     await Promise.all(pending);
-    return {status: response.status, doc: JSON.parse(text), text, calls};
+    return {status: response.status, doc: JSON.parse(text), text, calls, asked};
   } finally { global.fetch = original; }
 }
 
@@ -169,6 +170,26 @@ test('/ohlc: Massive\'s bars while it answers, FMP\'s daily bars on New York\'s 
   assert.equal(r.calls.filter(c => c === 'financialmodelingprep.com/stable/historical-price-eod/full').length, 1);
   r = await ask('/ohlc?ticker=AAPL&span=week&days=4000', {massive: 403});
   assert.ok(r.doc.count > 15 && r.doc.count < DAILY.length / 4, 'weeks are formed from FMP\'s days');
+});
+
+test('/ohlc: Massive is asked for bars finer than a day newest-first, and the answer is turned round', async () => {
+  /* ops 7149: asked oldest-first with limit=50000 (counted in base bars), the 1h window ended 629 days before today. */
+  const t0 = 1796140800000, hour = 3600000;
+  const newestFirst = {status: 'OK', next_url: 'https://api.polygon.io/v2/aggs/more', results: [3, 2, 1, 0].map(i => ({t: t0 + i * hour, o: 10 + i, h: 12 + i, l: 9 + i, c: 11 + i, v: 100 + i}))};
+  let r = await ask('/ohlc?ticker=AAPL&span=hour&mult=1&days=730', {body: newestFirst});
+  const massive = r.asked.filter(x => x.startsWith('api.polygon.io'));
+  assert.equal(massive.length, 1); assert.ok(massive[0].includes('/range/1/hour/') && massive[0].includes('&sort=desc&') && massive[0].includes('limit=50000'), massive[0]);
+  assert.equal(r.doc.source, 'polygon (warehouse empty)');
+  assert.deepEqual(r.doc.bars.map(b => b.time), [1, 2, 3].map(i => (t0 + i * hour) / 1000), 'in time order, and the oldest bar of a cut answer (it may be a part of one) is left out');
+  assert.equal(r.doc.bars[2].close, 14);
+  r = await ask('/ohlc?ticker=AAPL&span=minute&mult=5&days=30', {body: {status: 'OK', results: newestFirst.results}});
+  assert.ok(r.asked.some(x => x.includes('/range/5/minute/') && x.includes('&sort=desc&')));
+  assert.equal(r.doc.bars.length, 4, 'an answer that was not cut keeps every bar'); assert.ok(r.doc.bars[0].time < r.doc.bars[3].time);
+  r = await ask('/ohlc?ticker=XYZQ&span=day&mult=1&days=400', {body: {status: 'OK', results: [...newestFirst.results].reverse()}});
+  const day = r.asked.filter(x => x.startsWith('api.polygon.io'));
+  assert.ok(day.length === 1 && day[0].includes('&sort=asc&'), 'daily bars are asked as before'); assert.ok(r.doc.bars[0].time < r.doc.bars[3].time);
+  r = await ask('/ohlc?ticker=AAPL&span=hour&mult=1&days=730', {massive: 403});
+  assert.equal(r.doc.source, 'polygon stand-in: fmp (warehouse empty)', 'a refusal is still answered by the stand-in');
 });
 
 test('/ohlc: bars finer than a day come from FMP\'s own interval, New York\'s clock, and a multiple is formed from it', async () => {

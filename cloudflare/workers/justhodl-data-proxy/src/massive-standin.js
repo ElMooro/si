@@ -172,8 +172,19 @@ export async function standInBars(q, env, ttl = 60) {
 // Massive's aggregates for the /ohlc route: its own answer while it answers, FMP's bars when it refuses.
 export async function massiveBars(aggUrl, q, env, init) {
   if (!massiveOff(env)) {
-    const r = await fetch(aggUrl, init);
-    if (!refused(r.status)) return r.json();
+    /* Massive counts limit= in BASE bars (the minutes under an hour bar), so a long window of bars finer than a day asked
+       oldest-first is cut at the old end: the chart's 1h view ended 629 days back, 4h 630, 30m 260 (ops 7149, 2026-12-02).
+       Such bars are asked newest-first and turned round; a window that fits is the same bars either way. */
+    const newestFirst = (q.span === 'minute' || q.span === 'hour') && !q.tail && aggUrl.includes('&sort=asc&');
+    const r = await fetch(newestFirst ? aggUrl.replace('&sort=asc&', '&sort=desc&') : aggUrl, init);
+    if (!refused(r.status)) {
+      const data = await r.json();
+      if (newestFirst && data && Array.isArray(data.results)) {
+        data.results.reverse();
+        if (data.next_url && data.results.length > 1) data.results.shift();   // cut short: the oldest bar may be a part of one
+      }
+      return data;
+    }
   }
   return (await standInBars(q, env, init && init.cf && init.cf.cacheTtl)) || {results: []};
 }
