@@ -6,8 +6,11 @@ from" and, the same day, "Yes build the free ratios bank from SEC filings so FMP
 for US companies, running beside FMP for a few weeks before anything is switched."  Forty-four engines ask FMP for
 ratios today.  Once a day this engine:
 
-  1. reads each filer's facts as the SEC published them (data/xbrl-raw/, kept by justhodl-xbrl-fundamentals) - only a
-     file written since it last looked - and works out the last twelve months and the newest balance sheet (sr_build)
+  0. asks the SEC which companies filed a 10-K or a 10-Q since it last looked (the daily index: one small file a
+     day) and fetches those companies' facts (data.sec.gov, no key; the copy in data/xbrl-raw/ is refreshed with it)
+  1. reads each filer's facts as the SEC published them (data/xbrl-raw/, also kept by justhodl-xbrl-fundamentals once a
+     week) - only a file written since it last looked - and works out the last twelve months and the newest balance
+     sheet (sr_build)
   2. takes the newest close of every ticker from the warehouse's whole-market daily file, and its shares outstanding
      from the stand-in's shelf (justhodl-reference-shelf), else from the filing's own cover page
   3. works out the ratios under FMP's own field names:
@@ -24,7 +27,9 @@ A run that finds no fresh prices, or far fewer tickers than the run before, writ
 
 Events:  {}                                  the daily run
          {"dry_run": true}                   read and build; write nothing; return the summary
-                                             ("tickers": [...] = only these, read anew, their figures returned; "beside": n = lay n beside FMP)
+                                             ("tickers": [...] = only these, read anew, their figures returned; "beside": n = lay n beside FMP;
+                                              "intake": n = read the SEC's index and fetch at most n filers' facts, keeping nothing;
+                                              "max_copies": n = read at most n of the copies kept)
 """
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -40,6 +45,7 @@ import boto3
 from botocore.config import Config
 from managed_secret import managed_secret
 
+import edgar
 import sr_build as B
 
 ENGINE = "justhodl-sec-ratios"
@@ -56,11 +62,17 @@ RAW = RAW_PREFIX + "CIK%010d.json"
 PRICES = "data/warm/polygon-full/grouped/"                      # the whole-market daily files (Massive's, or justhodl-us-eod's in their place)
 SHELF_STATE = "data/warm/massive-standin/_index/reference-state.json.gz"    # {"shares": {ticker: {"w": weighted shares outstanding, ...}}}
 FMP = "https://financialmodelingprep.com/stable/%s?symbol=%s&apikey=%s"
+SEC_INDEX = "https://www.sec.gov/Archives/edgar/daily-index/%d/QTR%d/master.%s.idx"      # every filing of one day, one small file
+SEC_FACTS = "https://data.sec.gov/api/xbrl/companyfacts/CIK%010d.json"                 # one filer's facts; no key; fair access 10 requests a second
+INDEX_DAYS = 50                 # days of the index read on a first run (a whole reporting season); after that, the days since the last one read
+INTAKE_BUDGET_S = 300           # filers' facts are fetched until this many seconds into the run; the rest wait for the next run
+INTAKE_THREADS = 3
+SEC_GAP_S = 0.34                # a pause after each request of each thread: under half the SEC's fair-access rate
 BESIDE = 150                    # tickers a day laid beside FMP's own ratios (0 = none)
 BESIDE_TOP = 30                 # ... of which the largest, every day
 BESIDE_KEEP = 30                # days a ticker's comparison counts in the score
 GAP_S = 0.15
-RAW_BUDGET_S = 560              # filings are read until this many seconds into the run; the rest wait for the next run
+RAW_BUDGET_S = 620              # the copies kept are read until this many seconds into the run; the rest wait for the next run
 READERS, CHUNK = 4, 24
 MIN_SHARE = 0.8                 # fewer tickers than this share of the run before: nothing is written
 PRICE_MAX_AGE = 6               # days
@@ -117,6 +129,82 @@ def _prices(now):
     return None, {}
 
 
+def sec(url, etag=None, timeout=60):
+    """(status, body, the SEC's ETag).  The client name sent is the shared SEC client's declared one; it is never printed."""
+    headers = {"User-Agent": edgar.USER_AGENT, "Accept-Encoding": "gzip"}
+    if etag:
+        headers["If-None-Match"] = etag
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout) as resp:
+            raw = resp.read()
+            if resp.headers.get("Content-Encoding") == "gzip":
+                raw = gzip.decompress(raw)
+            return 200, raw, resp.headers.get("ETag")
+    except urllib.error.HTTPError as exc:
+        return exc.code, None, None
+    except Exception:                                # noqa: BLE001
+        return 0, None, None
+
+
+def intake(took, cik_of, files, size, started, today, dry, limit):
+    """Step 0.  Who filed since the last look, and their facts fresh from the SEC.
+    -> (what to remember, an account, [(file key, figures or False, when the copy was written or None)])."""
+    due, through = dict(took.get("due") or {}), took.get("through")
+    number_of = {cik_of[min(ts)]: min(ts) for ts in files.values()}            # filer number -> the ticker it is remembered by
+    days, read = B.index_days(through, today, INDEX_DAYS), []
+    for d in days:
+        status, body, _ = sec(SEC_INDEX % (int(d[:4]), B.quarter(d), d.replace("-", "")), timeout=40)
+        time.sleep(SEC_GAP_S)
+        if status == 200:
+            for number, filed in B.filers(body.decode("latin-1"), number_of).items():
+                due[number_of[number]] = max(due.get(number_of[number], ""), filed)
+        elif status != 404:                          # a weekend or a holiday has no file (404); anything else: read from this day the next run
+            read.append((d, status))
+            break
+        through = d
+        read.append((d, status))
+    floor = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=B.GIVE_UP_DAYS)).date().isoformat()
+    due = {t: d for t, d in due.items() if d >= floor and t in cik_of and RAW % cik_of[t] in files}
+    queue = sorted(due, key=lambda t: -size(RAW % cik_of[t]))
+    account = {"index_days_read": read, "filers_due": len(queue), "new_facts": 0, "unchanged": 0, "not_fetched": 0, "left_for_the_next_run": 0}
+
+    def fetch(t):
+        key, etag = RAW % cik_of[t], None
+        try:
+            etag = (s3.head_object(Bucket=S3_BUCKET, Key=key).get("Metadata") or {}).get("sec-etag")
+        except Exception:                            # noqa: BLE001
+            pass
+        status, body, new = sec(SEC_FACTS % cik_of[t], etag)
+        time.sleep(SEC_GAP_S)
+        if status == 304:
+            return t, "unchanged", None, None
+        if status != 200 or not body:
+            return t, "not_fetched", None, None
+        try:
+            facts = json.loads(body.decode("utf-8", "ignore"))
+        except ValueError:
+            return t, "not_fetched", None, None
+        when = None
+        if not dry:                                  # the copy justhodl-xbrl-fundamentals keeps, as it keeps it: the SEC's bytes and the SEC's ETag
+            s3.put_object(Bucket=S3_BUCKET, Key=key, Body=body, ContentType="application/json", Metadata={"sec-etag": new} if new else {})
+            when = s3.head_object(Bucket=S3_BUCKET, Key=key)["LastModified"]
+        return t, "new_facts", (B.fundamentals(facts) or False), when
+    fresh = []
+    queue = queue[:limit] if limit is not None else queue
+    for i in range(0, len(queue), INTAKE_THREADS * 4):
+        if time.time() - started > INTAKE_BUDGET_S:
+            account["left_for_the_next_run"] = len(queue) - i
+            break
+        with ThreadPoolExecutor(INTAKE_THREADS) as pool:
+            for t, what, got, when in pool.map(fetch, queue[i:i + INTAKE_THREADS * 4]):
+                account[what] += 1
+                if what != "not_fetched":
+                    due.pop(t, None)
+                if what == "new_facts":
+                    fresh.append((RAW % cik_of[t], got, when))
+    return {"through": through, "due": due}, account, fresh
+
+
 def ask(path, ticker, key):
     """FMP's own figures of one ticker, or {}.  The address carries the key and is never printed, logged or returned."""
     req = urllib.request.Request(FMP % (path, ticker, key), headers={"User-Agent": "JustHodl-sec-ratios/1.0"})
@@ -165,7 +253,24 @@ def lambda_handler(event, context):
     stamp = lambda key: written[key].isoformat(timespec="seconds")                       # noqa: E731
     name = lambda key: min(by_file[key])                                               # noqa: E731  (a file is remembered by a ticker of its filer, never by its number)
     size = lambda key: max(closes.get(spell(t), 0.0) * ((shelf.get(spell(t)) or {}).get("w") or 0.0) for t in by_file[key])    # noqa: E731
+    # ---- 0. who filed since the last look: their facts fresh from the SEC
+    took = state.get("intake") or {}
+    if not dry or event.get("intake"):
+        took, summary["intake"], fresh = intake(took, cik_of, by_file, size, started, today, dry, int(event["intake"]) if dry else None)
+        for key, got, when in fresh:
+            for t in by_file[key]:
+                if got:
+                    fund[t] = got
+                else:
+                    fund.pop(t, None)
+            if when is not None:
+                written[key] = when
+                seen[name(key)] = stamp(key)
+        if dry:
+            summary["intake"]["shown"] = {min(by_file[key]): (got or None) for key, got, _ in fresh[:12]}
     todo = sorted((k for k in by_file if only or seen.get(name(k)) != stamp(k)), key=size, reverse=True)       # the largest companies first
+    if dry and event.get("max_copies") is not None:
+        todo = todo[:int(event["max_copies"])]
     account = {"files": len(by_file), "changed_since_last_looked": len(todo), "read": 0, "unreadable": 0, "nothing_usable": 0, "left_for_the_next_run": 0}
 
     def one(key):
@@ -191,11 +296,15 @@ def lambda_handler(event, context):
     summary["filings"] = account
 
     # ---- 2. the ratios of every ticker with figures
-    out, old = {}, 0
+    out, old, left_out = {}, 0, {}
     for t in sorted(fund):
         if t not in cik_of:
             continue
         f = fund[t]
+        ok, why_not = B.usable(f, today)
+        if not ok:
+            left_out[why_not.split(" (")[0].split(" ended")[0]] = left_out.get(why_not.split(" (")[0].split(" ended")[0], 0) + 1
+            continue
         price = closes.get(spell(t))
         kept = (shelf.get(spell(t)) or {}).get("w")
         cover = (f.get("cover_shares") or [None])[0]
@@ -207,7 +316,7 @@ def lambda_handler(event, context):
                         "shares": shares, "shares_from": ("the shelf" if kept else "the filing's cover page" if cover else None), "old": is_old}
         out[t] = row
     priced = sum(1 for r in out.values() if r.get("marketCap"))
-    summary["ratios"] = {"tickers": len(out), "with_a_market_value": priced, "figures_marked_old": old}
+    summary["ratios"] = {"tickers": len(out), "with_a_market_value": priced, "figures_marked_old": old, "left_out": left_out}
 
     # ---- 3. beside FMP's own
     n = int(event.get("beside", 0)) if dry else BESIDE
@@ -263,11 +372,12 @@ def lambda_handler(event, context):
         _put(LATEST, doc)
         _put(DAILY % day, doc)
         _put(FUND, {"schema": "sec-fundamentals.v1", "generated_at": summary["generated_at"], "tickers": fund})
-        _put(STATE, {"version": B.VERSION, "seen": seen, "beside": comparisons})
+        _put(STATE, {"version": B.VERSION, "seen": seen, "beside": comparisons, "intake": took})
     _put(MANIFEST, {"schema": "sec-ratios-manifest.v1", "engine": ENGINE, "version": B.VERSION, "generated_at": summary["generated_at"], "price_day": day,
-                    "reads": "data/xbrl-raw (SEC company facts), data/warm/polygon-full/grouped (closes), data/warm/massive-standin/_index/reference-state (shares outstanding); FMP only to compare",
-                    "filings": account, "ratios": summary["ratios"] if not why else before.get("ratios"), "beside_fmp": summary["beside_fmp"], "refused": why or None,
+                    "reads": "the SEC's daily index and company facts (no key), data/xbrl-raw (the copies kept), data/warm/polygon-full/grouped (closes), data/warm/massive-standin/_index/reference-state (shares outstanding); FMP only to compare",
+                    "intake": summary.get("intake"), "filings": account, "ratios": summary["ratios"] if not why else before.get("ratios"), "beside_fmp": summary["beside_fmp"],
+                    "refused": why or None,
                     "seconds": summary["seconds"]}, gz=False)
-    print("[sec-ratios] %s" % json.dumps({"version": B.VERSION, "seconds": summary["seconds"], "price_day": day, "filings": account, "ratios": summary["ratios"],
+    print("[sec-ratios] %s" % json.dumps({"version": B.VERSION, "seconds": summary["seconds"], "price_day": day, "intake": summary.get("intake"), "filings": account, "ratios": summary["ratios"],
                                           "beside_fmp": {k: v for k, v in summary["beside_fmp"].items() if k != "score"}, "refused": why or None}))
     return summary

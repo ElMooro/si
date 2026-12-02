@@ -6,15 +6,20 @@ warehouse keeps it (data/xbrl-raw/): {"facts": {"us-gaap": {tag: {"units": {unit
 Only what a company reports in US dollars under US accounting tags is read (Khalid, 2026-12-02: "yes for US
 companies").  What was measured is in ops 7164 and 7165 (2026-12-02).
 """
-from datetime import date
+from datetime import date, timedelta
 
 VERSION = "1.0.0"
 LOOK_BACK = 800                 # days: a period that ended longer before the newest one is not read
-OLD_AFTER = 200                 # days since the last period ended: the figures are marked old (a late or yearly filer)
+OLD_AFTER = 200                 # days since the last period ended: the figures are marked old (a late filer)
+MAX_AGE = 460                   # ... and after this many days they are not given at all
+DOMESTIC = ("10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT", "10-QT")     # only a company that files these is kept: a foreign filer's 20-F is in another money or per ordinary share
+FORMS = ("10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT", "10-QT", "20-F", "40-F", "20-F/A", "40-F/A")     # the filings that carry financial statements
+GIVE_UP_DAYS = 60               # a filer whose facts could not be fetched this long after it filed is left to the weekly pass
 
 # A figure's tags, most usual first.  The tag whose newest period is the latest is the one the company uses now.
 FLOWS = {
-    "revenue": ("RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet"),
+    "revenue": ("RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax", "SalesRevenueGoodsNet",
+                "RevenuesNetOfInterestExpense"),
     "cost_of_revenue": ("CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold"),
     "gross_profit": ("GrossProfit",),
     "operating_income": ("OperatingIncomeLoss",),
@@ -22,10 +27,11 @@ FLOWS = {
                       "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments"),
     "income_tax": ("IncomeTaxExpenseBenefit",),
     "net_income": ("NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic"),
-    "interest_expense": ("InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestAndDebtExpense"),
+    "interest_expense": ("InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestAndDebtExpense", "InterestExpenseOperating"),
     "depreciation": ("DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet", "Depreciation"),
     "operating_cash_flow": ("NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations"),
-    "capex": ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"),
+    "capex": ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsToAcquireOtherPropertyPlantAndEquipment",
+              "PaymentsForCapitalImprovements", "PaymentsToAcquireOilAndGasPropertyAndEquipment"),
     "dividends_paid": ("PaymentsOfDividendsCommonStock", "PaymentsOfDividends"),
 }
 PER_SHARE = {"eps_diluted": ("EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "EarningsPerShareBasic")}
@@ -44,9 +50,13 @@ STOCKS = {
     "short_borrowings": ("ShortTermBorrowings", "CommercialPaper"),
     "lease_long": ("OperatingLeaseLiabilityNoncurrent",),
     "lease_current": ("OperatingLeaseLiabilityCurrent",),
+    "finance_lease_long": ("FinanceLeaseLiabilityNoncurrent",),
+    "finance_lease_current": ("FinanceLeaseLiabilityCurrent",),
 }
+LARGEST = ("revenue",)                          # of several tags reporting the same newest period, the total is the largest (a bank's fee income is a part)
 WHOLE_DEBT = ("LongTermDebt",)                  # a tag that already holds the part due within a year
-ADDED = ("short_term_investments", "inventory", "receivables", "debt_long", "debt_current", "short_borrowings", "lease_long", "lease_current")   # absent on the newest balance sheet = none
+ADDED = ("short_term_investments", "inventory", "receivables", "debt_long", "debt_current", "short_borrowings", "lease_long", "lease_current",
+         "finance_lease_long", "finance_lease_current")                                   # absent on the newest balance sheet = none
 
 
 def _number(v):
@@ -141,10 +151,14 @@ def fundamentals(facts):
      "balance_day", "stocks": {name: value}, "year_before": {"equity", "assets"}, "tags": {name: tag}, "cover_shares"}"""
     flows, tags, ends, filed_by, forms = {}, {}, {}, {}, {}
     for name, group in list(FLOWS.items()) + list(PER_SHARE.items()):
-        per, tag = durations(facts, group, "USD/shares" if name in PER_SHARE else "USD")
-        value, end, filed, form = ttm(per) if per else (None, None, None, None)
-        if value is not None:
-            flows[name], ends[name], filed_by[name], tags[name], forms[name] = value, end, filed, tag, form
+        unit, best = ("USD/shares" if name in PER_SHARE else "USD"), None
+        for tags_tried in ([(t,) for t in group] if name in LARGEST else [group]):
+            per, tag = durations(facts, tags_tried, unit)
+            value, end, filed, form = ttm(per) if per else (None, None, None, None)
+            if value is not None and (best is None or (end, value) > (best[1], best[0])):
+                best = (value, end, filed, tag, form)
+        if best:
+            flows[name], ends[name], filed_by[name], tags[name], forms[name] = best
     lead = next((n for n in ("net_income", "revenue", "operating_income") if n in ends), None)
     if lead is None:
         return None
@@ -170,6 +184,8 @@ def fundamentals(facts):
                 old = [e for e in got if abs(days(e, balance_day) - 365) <= 10]
                 if old:
                     before[name] = got[max(old)][0]
+            if name == "equity":                     # the quarter-ends of the last fifteen months, newest first
+                out["equity_by_quarter"] = [[e, got[e][0]] for e in sorted(got, reverse=True) if 0 <= days(e, balance_day) <= 460][:6]
     out.update({"balance_day": balance_day, "stocks": stocks, "year_before": before})
     cover, _ = instants(facts, ("EntityCommonStockSharesOutstanding",), "shares", "dei")
     if not cover:
@@ -188,8 +204,23 @@ def total_debt(f, leases=False):
     if tags.get("debt_long") not in WHOLE_DEBT:
         debt += s.get("debt_current", 0.0)
     if leases:
-        debt += s.get("lease_long", 0.0) + s.get("lease_current", 0.0)
+        debt += s.get("lease_long", 0.0) + s.get("lease_current", 0.0) + s.get("finance_lease_long", 0.0) + s.get("finance_lease_current", 0.0)
     return debt
+
+
+def usable(f, today):
+    """(may this filer's figures be given, why not).  A foreign filer and a filer silent for over a year are left out."""
+    if f.get("form") not in DOMESTIC:
+        return False, "not a 10-K or 10-Q filer (%s)" % f.get("form")
+    if days(f["through"], today) > MAX_AGE:
+        return False, "its last period ended %s" % f["through"]
+    return True, None
+
+
+def average_equity(f, quarters):
+    """Shareholders' equity averaged over the newest `quarters` quarter-ends, or None when fewer are reported."""
+    got = [v for _, v in (f.get("equity_by_quarter") or [])[:quarters]]
+    return sum(got) / len(got) if len(got) == quarters else None
 
 
 def _div(a, b):
@@ -204,9 +235,14 @@ def ratios(f, price, shares):
     cap = price * shares if price and shares else None
     revenue, income, equity, assets = g("revenue"), g("net_income"), s("equity"), s("assets")
     gross = g("gross_profit") if g("gross_profit") is not None else (revenue - g("cost_of_revenue") if revenue is not None and g("cost_of_revenue") is not None else None)
-    fcf = g("operating_cash_flow") - g("capex", 0.0) if g("operating_cash_flow") is not None else None
-    ebitda = g("operating_income") + g("depreciation") if g("operating_income") is not None and g("depreciation") is not None else None
-    debt = total_debt(f)
+    fcf = g("operating_cash_flow") - g("capex") if g("operating_cash_flow") is not None and g("capex") is not None else None     # no capital spending tagged: no figure, not a flattering one
+    ebitda = None
+    if g("depreciation") is not None:
+        if income is not None and g("income_tax") is not None:
+            ebitda = income + g("income_tax") + g("interest_expense", 0.0) + g("depreciation")
+        elif g("operating_income") is not None:
+            ebitda = g("operating_income") + g("depreciation")
+    debt = total_debt(f, leases=True)
     cash = s("cash")
     ev = cap + (debt or 0.0) - (cash or 0.0) if cap is not None and (debt is not None or cash is not None) else None
     out = {
@@ -221,7 +257,7 @@ def ratios(f, price, shares):
         "returnOnEquityTTM": _div(income, equity),
         "returnOnAssetsTTM": _div(income, assets),
         "currentRatioTTM": _div(s("current_assets"), s("current_liabilities")),
-        "quickRatioTTM": _div((s("cash") or 0.0) + s("short_term_investments", 0.0) + s("receivables", 0.0), s("current_liabilities")) if s("cash") is not None else None,
+        "quickRatioTTM": _div(s("current_assets") - s("inventory", 0.0), s("current_liabilities")) if s("current_assets") is not None else None,
         "debtToEquityRatioTTM": _div(debt, equity),
         "interestCoverageRatioTTM": _div(g("operating_income"), g("interest_expense")),
         "effectiveTaxRateTTM": _div(g("income_tax"), g("pretax_income")),
@@ -266,3 +302,40 @@ def score(pairs):
         d.sort()
         out[k] = {"n": len(d), "within_2": sum(1 for x in d if x <= 2), "within_5": sum(1 for x in d if x <= 5), "within_10": sum(1 for x in d if x <= 10), "median": round(d[len(d) // 2], 2)}
     return out
+
+
+# ----------------------------------------------------------------------------------------------- who filed
+def filers(index_text, wanted, forms=FORMS):
+    """The SEC's daily master index -> {filer number: the day it filed} for the wanted filers and forms.
+    A line of it reads  number|company name|form|date filed|file name."""
+    out = {}
+    for line in (index_text or "").splitlines():
+        cells = line.split("|")
+        if len(cells) != 5 or cells[2].strip() not in forms:
+            continue
+        try:
+            number = int(cells[0])
+        except ValueError:
+            continue
+        day = cells[3].strip()
+        day = "%s-%s-%s" % (day[:4], day[4:6], day[6:8]) if len(day) == 8 and day.isdigit() else day[:10]
+        if number in wanted and len(day) == 10:
+            out[number] = max(out.get(number, ""), day)
+    return out
+
+
+def index_days(through, today, back):
+    """The days whose index is still to read: after the last one read, never further back than `back` days, up to yesterday."""
+    end = date.fromisoformat(today) - timedelta(days=1)
+    start = end - timedelta(days=back - 1)
+    if through:
+        start = max(start, date.fromisoformat(through) + timedelta(days=1))
+    out = []
+    while start <= end:
+        out.append(start.isoformat())
+        start += timedelta(days=1)
+    return out
+
+
+def quarter(day):
+    return (int(day[5:7]) - 1) // 3 + 1
