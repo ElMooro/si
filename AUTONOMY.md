@@ -1293,3 +1293,11 @@ were not looked at**, and three things were wrong in what was published for nine
 6. **An engine with before/after gates on its file can still get a second origin through its entry module**: `previous_close_door.py` replaces the one module-level name the engine looks up at call time. The release gate (`validate_snapshot_candidate.py`) takes new tracked files in `source/`, but counts the engine's own tests (`Ran 210 tests`): a new test goes in `tests/deployment/`.
 7. **A check that compares two windows must first make sure they overlap** (ops 7176's first run compared "full days" when the two answers shared half a day), and a volume tolerance must allow for the provider's later revisions.
 8. **FMP's terms**: a public website that shows FMP-sourced values is public data display under FMP's own guidance. Building more on FMP does not settle that; it is Khalid's to settle with FMP.
+
+### Traps banked - ops 7179 (2026-12-02, a personal website, no plans)
+
+1. **Every page with a title is in the drawer's list**: `scripts/gen_nav_manifest.py` writes `nav-manifest.json` from the repo's pages on each deploy and skips only pages titled "Redirecting". Removing the links to a page does not take it out of navigation; turning it into a redirect stub does (pricing.html now sends a visitor home).
+2. **Look at the live page before saying a link is gone**: the first live look found one link to the old plans page on every page, drawn by a script after load from a file no grep for the page's markup shows.
+3. **The site build stamps its own `?v=` on the landing files**: check the served tag by pattern, not by the repo's string.
+4. **A test that says "nobody is told by a name" reads comments too** (tests/landing-page.test.js): a quote in a script's comment is attributed to "the owner", not by name.
+5. **Removing the plans from the site does not touch the payment provider or the Worker**: the checkout routes still exist in the Worker (no page links to them), and products or subscribers live in the provider's own account, which is the owner's to close.
