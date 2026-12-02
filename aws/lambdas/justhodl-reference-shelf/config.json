@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 2048,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "The list of US listings and every ticker's details kept fresh for the stand-in for Massive: Nasdaq Trader's directory, SEC filings, the funds' ledger. Once a day. Reads the bucket only.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-reference-shelf-daily",
+    "cron": "cron(20 4 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "List of listings and ticker details for the stand-in, daily 04:20 UTC (after the directory at 02:44 and the dividends-and-splits index at 03:40)"
+  }
+}

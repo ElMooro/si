@@ -29,6 +29,14 @@ class FakeS3:
         self.store[Key] = Body
         self.puts.append(Key)
 
+    def list_objects_v2(self, Bucket, Prefix, MaxKeys=1000, ContinuationToken=None):
+        keys = sorted(k for k in self.store if k.startswith(Prefix))
+        start = int(ContinuationToken or 0)
+        out = {"Contents": [{"Key": k} for k in keys[start:start + 3]]}                # three a page: the paging is walked
+        if start + 3 < len(keys):
+            out["NextContinuationToken"] = str(start + 3)
+        return out
+
 
 FAKE = FakeS3()
 sys.modules.setdefault("boto3", types.SimpleNamespace(client=lambda *a, **k: FAKE))
@@ -183,6 +191,125 @@ def test_the_stand_in_reads_this_folder_for_a_coin_and_a_cross():
     d = json.loads(MS.stand_in("https://api.massive.com/v2/aggs/ticker/C:AUDJPY/range/1/day/2026-11-27/2026-12-01?adjusted=true&sort=asc&limit=50000", at))
     assert len(d["results"]) == 4, "Friday, Sunday, Monday, Tuesday: no Saturday bar for a pair"
     assert MS.EXCHANGE_ROOT == L.ROOT
+
+
+# ----------------------------------------------------------------------------------------------- 1.1.0: the coin market
+def massive_day(day, coins):
+    """Massive's whole-market coin file of one day, as the Polygon bank keeps it: T, c, v (coins) and the day's last millisecond."""
+    y, m, d = (int(p) for p in day.split("-"))
+    stamp = int(datetime(y, m, d, tzinfo=timezone.utc).timestamp() * 1000) + 86399999
+    k = (date.fromisoformat(day) - date(2020, 1, 1)).days
+    return {"adjusted": True, "status": "OK", "resultsCount": len(coins),
+            "results": [{"T": "X:" + s, "o": 100.0 + k, "h": 102.0 + k, "l": 99.0 + k, "c": 101.0 + k, "v": float(v), "vw": 100.5 + k, "t": stamp, "n": 9} for s, v in coins]}
+
+
+def keep_massive_days(days, coins):
+    for day in days:
+        FAKE.store[L.MASSIVE_DAYS + "%s/%s.json.gz" % (day[:4], day)] = gzip.compress(json.dumps(massive_day(day, coins)).encode())
+
+
+MARKET = [("BTCUSD", 20000), ("ZECUSD", 9000), ("HYPEUSD", 7000), ("TINYUSD", 5), ("EURUSD_BAD", 1), ("ETHEUR", 50000)]
+
+
+def test_the_coins_are_massives_own_the_most_traded_first():
+    files = [massive_day("2026-11-30", MARKET), massive_day("2026-12-01", [("NEARUSD", 8000), ("BTCUSD", 30000)]), None, {"results": [{"T": "C:EURUSD", "c": 1.1, "v": 9e9}, {"T": "X:ZEROUSD", "c": 0, "v": 9}]}]
+    assert B.universe(files) == ["BTCUSD", "ZECUSD", "NEARUSD", "HYPEUSD", "TINYUSD"], "a pair, a coin against another money, an unsafe name and a coin without a close are not the market"
+    assert B.first_day("BTCUSD", "2026-12-02") == "2015-01-01" and B.first_day("ZECUSD", "2026-12-02") == "2021-12-29"
+    assert B.windows(None, "2026-12-02", B.first_day("ZECUSD", "2026-12-02")) == [("2021-12-29", "2026-12-02")], "a coin's first fill is one request"
+
+
+def test_a_day_row_is_massives_shape_and_its_volume_is_coins():
+    row = B.day_row("BTCUSD", {"date": "2026-12-01", "open": 59542.0, "high": 61414.0, "low": 59228.4, "close": 59565.43, "volume": 11711813184.0})
+    assert row["T"] == "X:BTCUSD" and (row["o"], row["h"], row["l"], row["c"]) == (59542.0, 61414.0, 59228.4, 59565.43)
+    assert abs(row["v"] * row["c"] - 11711813184.0) < 1.0, "FMP's volume is the dollars traded: the coins are dollars / close"
+    assert datetime.fromtimestamp(row["t"] / 1000, timezone.utc).isoformat(timespec="milliseconds") == "2026-12-01T23:59:59.999+00:00"
+    assert B.day_row("X", {"date": "2026-12-01", "close": 0}) is None and "v" not in B.day_row("X", {"date": "2026-12-01", "close": 2.0})
+    days = [{"date": "2026-12-01", "close": 5.0}, {"date": "2026-11-30", "close": 4.0}, {"date": "2026-11-29", "close": 0.3}, {"date": "2026-11-28", "close": 0.3}]
+    assert B.clean_tail(days) == (days[:2], "2026-11-30") and B.clean_tail(days[2:]) == (days[2:], None)
+    assert B.missing_run(["12-01", "11-30", "11-29"], {"11-29"}) == 2 and B.missing_run(["12-01"], {"12-01"}) == 0
+    assert B.enough(20, 30) and not B.enough(19, 30) and not B.enough(100, 300)
+
+
+def test_the_daily_run_keeps_the_whole_market_and_builds_the_day_file_beside_massives():
+    w = World(NOW).use()
+    keep_massive_days(["2026-11-29", "2026-11-30", "2026-12-01"], [(s, v) for s, v in MARKET] + [("COIN%02dUSD" % i, 100 - i) for i in range(30)])
+    try:
+        out = L.lambda_handler({}, None)
+        market = out["coin_market"]
+        assert market["coins"] == 9 + 3 + 30 and market["read_from"] == ["2026-11-29", "2026-11-30", "2026-12-01"], market["coins"]
+        assert out["symbols"]["ZECUSD"]["first"] == "2021-12-29" and out["symbols"]["BTCUSD"]["first"] == "2020-01-01" and out["symbols"]["AUDJPY"]["written"]
+        assert ("ZECUSD", "2021-12-29", "2026-12-02") in w.asked and len([a for a in w.asked if a[0] == "ZECUSD"]) == 1
+        day = market["day_file"]
+        assert day["massive_file_missing_days_running"] == 0 and day["built_beside_massive"] == ["2026-12-01", "2026-11-30"] and day["written_in_massives_place"] == []
+        assert day["beside_massive"]["day"] == "2026-12-01" and day["beside_massive"]["on_both"] == 34 and day["beside_massive"]["coins_built"] == 42
+        built = doc_at(L.BUILT % ("2026", "2026-12-01"))
+        assert [r["T"] for r in built["results"]][:2] == ["X:ADAUSD", "X:AVAXUSD"] and not any(r["T"].startswith("X:AUD") for r in built["results"]), "a cross is not a coin"
+        assert not any(k.startswith(L.SHELF + "grouped-crypto/") for k in FAKE.store), "while Massive files the day, nothing is put in its place"
+        assert doc_at(L.MANIFEST)["coin_market"]["day_file"]["built_beside_massive"] == ["2026-12-01", "2026-11-30"]
+    finally:
+        L.datetime = datetime
+
+
+def test_once_massive_has_missed_two_days_the_built_file_answers_in_its_place():
+    w = World(NOW).use()
+    coins = [(s, v) for s, v in MARKET] + [("COIN%02dUSD" % i, 100 - i) for i in range(30)]
+    keep_massive_days(["2026-11-28", "2026-11-29", "2026-11-30"], coins)                      # one day missing: wait
+    try:
+        out = L.lambda_handler({}, None)
+        day = out["coin_market"]["day_file"]
+        assert day["massive_file_missing_days_running"] == 1 and day["written_in_massives_place"] == [] and "2026-12-01" in day["waiting"]
+        assert not any(k.startswith(L.SHELF + "grouped-crypto/") for k in FAKE.store)
+        w.now = NOW + timedelta(days=1)                                                       # two days missing: the built files take the place
+        out = L.lambda_handler({}, None)
+        day = out["coin_market"]["day_file"]
+        assert day["massive_file_missing_days_running"] == 2 and day["written_in_massives_place"] == ["2026-12-02", "2026-12-01"], day
+        MS._S3 = FAKE
+        MS._object_cache.clear()
+        at = datetime(2026, 12, 3, 9, 0, tzinfo=timezone.utc)
+        ours = json.loads(MS.stand_in("https://api.polygon.io/v2/aggs/grouped/locale/global/market/crypto/2026-12-02?adjusted=true&apiKey=K", at))
+        assert ours["stand_in"]["source"] == "shelf grouped-crypto" and {"X:BTCUSD", "X:ZECUSD"} <= {r["T"] for r in ours["results"]} and ours["resultsCount"] == 42
+        zec = next(r for r in ours["results"] if r["T"] == "X:ZECUSD")
+        assert zec["c"] > 0 and abs(zec["v"] * zec["c"] - (10 + (date(2026, 12, 2) - date(2020, 1, 1)).days)) < 1e-3
+        theirs = json.loads(MS.stand_in("https://api.polygon.io/v2/aggs/grouped/locale/global/market/crypto/2026-11-30?adjusted=true&apiKey=K", at))
+        assert theirs["stand_in"]["source"] == "polygon-bank grouped-crypto" and theirs["results"][0]["n"] == 9, "a day Massive filed is answered with Massive's own file"
+    finally:
+        L.datetime = datetime
+
+
+def test_a_coin_fmp_has_no_history_of_is_not_asked_every_day():
+    w = World(NOW).use()
+    keep_massive_days(["2026-11-30", "2026-12-01"], [("BTCUSD", 9), ("GONEUSD", 5)])
+    real = w.ask
+    w.ask = lambda symbol, lo, hi, key: ([], None) if symbol == "GONEUSD" else real(symbol, lo, hi, key)
+    L.ask = w.ask
+    try:
+        out = L.lambda_handler({}, None)
+        assert out["symbols"]["GONEUSD"] == {"no_history_since": "2026-12-02"} and L.ROOT + "GONEUSD.json.gz" not in FAKE.store
+        w.asked.clear()
+        w.now = NOW + timedelta(days=3)
+        out = L.lambda_handler({}, None)
+        assert out["symbols"]["GONEUSD"] == {"no_history_since": "2026-12-02"} and out["fmp_requests"] == 12, "twelve named symbols asked; the coin without a history is left for a week"
+        w.now = NOW + timedelta(days=7)
+        calls = []
+        L.ask = lambda symbol, lo, hi, key: (calls.append(symbol), ([], None) if symbol == "GONEUSD" else real(symbol, lo, hi, key))[1]
+        L.lambda_handler({}, None)
+        assert "GONEUSD" in calls
+    finally:
+        L.datetime = datetime
+
+
+def test_a_dry_run_of_the_market_writes_nothing_and_can_be_kept_small():
+    World(NOW).use()
+    keep_massive_days(["2026-12-01"], [("BTCUSD", 9)] + [("COIN%02dUSD" % i, 100 - i) for i in range(30)])
+    before = dict(FAKE.store)
+    try:
+        out = L.lambda_handler({"dry_run": True, "limit": 5}, None)
+        assert out["coin_market"]["coins"] == 9 + 5 and FAKE.store == before and FAKE.puts == [], "the five most traded of the market beside the nine named"
+        assert "COIN04USD" in out["symbols"] and "COIN05USD" not in out["symbols"]
+        day = out["coin_market"]["day_file"]
+        assert day["not_the_market"] == {"2026-12-01": 14, "2026-11-30": 14} and day["built_beside_massive"] == [], "fourteen coins are under the floor of twenty"
+    finally:
+        L.datetime = datetime
 
 
 def test_it_asks_fmp_only_never_prints_the_address_and_starts_no_engine():

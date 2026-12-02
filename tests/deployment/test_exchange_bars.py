@@ -3,6 +3,10 @@
 The FMP price bank keeps most pairs and every index but not nine coins and three crosses.  justhodl-exchange-bars asks
 FMP for the ones it lacks and keeps their finished days in the price bank's own shape under data/warm/exchange-bars/,
 which the stand-in for Massive (aws/shared/massive_standin.py) reads when the price bank has no file.
+
+1.1.0 (Khalid, 2026-12-02: "the daily coin file ... Building their refreshers is next"): every coin of Massive's own
+day files is kept too, and the whole-market coin file of a day is built from them - beside Massive's own while Massive
+files it, in its place once Massive has missed two days running.
 """
 import json
 import os
@@ -21,7 +25,7 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=180)
-    assert run.returncode == 0 and '9 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
+    assert run.returncode == 0 and '15 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
 
 
 def test_it_asks_fmp_only_and_the_key_is_never_printed():
@@ -52,7 +56,7 @@ def test_config_and_schedule_once_a_day_after_the_utc_day():
     cfg = json.loads(text('aws', 'lambdas', 'justhodl-exchange-bars', 'config.json'))
     sch = cfg['eventbridge_scheduler']
     assert cfg['runtime'] == 'python3.12' and cfg['handler'] == 'lambda_function.lambda_handler' and len(cfg['description']) <= 256
-    assert cfg['timeout'] == 240 and cfg['memory'] == 512
+    assert cfg['timeout'] == 600 and cfg['memory'] == 512
     assert sch['schedule_name'] == 'justhodl-exchange-bars-daily' and sch['cron'] == 'cron(20 0 * * ? *)' and sch['timezone'] == 'UTC'
     src = text('aws', 'lambdas', 'justhodl-exchange-bars', 'source', 'lambda_function.py')
     assert int(re.search(r'^BUDGET_S = (\d+)', src, re.M).group(1)) < cfg['timeout']
@@ -60,3 +64,24 @@ def test_config_and_schedule_once_a_day_after_the_utc_day():
     mine = [s for s in man['schedules'] if s['name'] == 'justhodl-exchange-bars-daily']
     assert len(mine) == 1 and mine[0]['expr'] == sch['cron'] and mine[0]['state'] == 'ENABLED'
     assert mine[0]['targets'][0]['arn'].endswith(':function:justhodl-exchange-bars') and mine[0]['targets'][0]['input'] == '{}'
+
+
+def test_the_coin_market_is_massives_own_and_the_built_day_file_never_shadows_massives():
+    src = text('aws', 'lambdas', 'justhodl-exchange-bars', 'source', 'lambda_function.py')
+    pure = text('aws', 'lambdas', 'justhodl-exchange-bars', 'source', 'xb_build.py')
+    stand_in = text('aws', 'shared', 'massive_standin.py')
+    assert 'MASSIVE_DAYS = "data/warm/polygon-bank/grouped-crypto/"' in src and 'BANK_ROOT = "data/warm/polygon-bank/"' in stand_in
+    assert 'SHELF = "data/warm/massive-standin/"' in src and 'SHELF_ROOT = "data/warm/massive-standin/"' in stand_in
+    assert 'DAY = SHELF + "grouped-crypto/%s/%s.json.gz"' in src and 'BUILT = SHELF + "_built/grouped-crypto/%s/%s.json.gz"' in src
+    assert '_kept("grouped-" + market, "%s/%s" % (day[:4], day), now)' in stand_in, 'the stand-in reads the day file the engine writes'
+    assert src.count('_put(DAY %') == 1 and 'if run >= B.FROZEN_AFTER:\n            if not dry:\n                _put(DAY % (d[:4], d), doc)' in src
+    assert 'FROZEN_AFTER = 2' in pure and 'out["v"] = round(dollars / c, 6)' in pure, "FMP's volume of a coin is dollars traded; Massive's v is coins"
+    assert 'COIN_RE = re.compile(r"[A-Z0-9]{1,12}USD")' in pure and 'UNIVERSE_DAYS = 1800' in pure
+    assert 'delete_object' not in src
+
+
+if __name__ == '__main__':
+    tests = [v for k, v in sorted(globals().items()) if k.startswith('test_') and callable(v)]
+    for fn in tests:
+        fn()
+    print('%d tests passed' % len(tests))
