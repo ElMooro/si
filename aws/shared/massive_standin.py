@@ -51,6 +51,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
+VERSION = "1.1.0"                 # 1.1.0 (2026-12-02): lists, details, related companies, the coin and currency day files, the shelf
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SWITCH_KEY = "data/warm/polygon-full/_switch.json"
 FMP_ROOT = "data/warm/fmp/historical-price-eod-full/"

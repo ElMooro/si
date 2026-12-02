@@ -1,0 +1,102 @@
+# The chart's proxy and Massive's smaller pieces (2026-12-02)
+
+Khalid, 2026-12-01 19:54 CT: "Dont worry about options right now. Keep finishing the work to cover all massive".
+Continues `docs/audit/2026-12-01/massive-fleet-lane.md`.
+
+## 1. The chart's proxy (the Worker) - live
+
+`cloudflare/workers/justhodl-data-proxy/src/massive-standin.js` + eleven ledgered hunks in `index.js`
+(`tests/fixtures/worker-massive-standin/transition.json`). Massive is asked first; only on HTTP 401 / 402 / 403 does
+FMP answer the same request in Massive's shape.
+
+| route | what answers on a refusal |
+|---|---|
+| `/stream`, `/quotes` | FMP `batch-quote`, mapped to Massive's snapshot fields |
+| `/ohlc` | day / week / month from `historical-price-eod/full`; minute and hour from `historical-chart/<interval>`, New York's clock, paged; a multiple is formed from the base interval. Source label `polygon stand-in: fmp (warehouse empty)` |
+| `/poly/ref`, `/poly/tech` | news, dividends, splits, a name's details (named fields only: no identifier, no logo), related names (US listings), single snapshot; RSI / SMA / EMA / MACD worked from daily bars |
+| not stood in | short interest, options, contracts, ETF Global, events, VWAP |
+
+Rehearsal door: `?rehearse=<sha256("massive-off:" + the FMP key)>` makes ONE request behave as if Massive were off.
+No binding was added (the Worker's configuration is a reviewed baseline). The proof is never printed or logged.
+
+Live proof (real browser on chart.html, pictures looked at):
+
+| run | what it showed |
+|---|---|
+| ops 7145 02:45 UTC | every answer from the stand-in; 5m and 1h candles drew; the legend said **Volume Unavailable** |
+| fix 6acf4353 | the chart reads volume only from a source it knows (`volumeCodec`: warehouse, yahoo, polygon, forming-session); the stand-in's label now begins `polygon stand-in:` |
+| ops 7145 02:52, ops 7142 02:54 | volume drew - but the plain look was handed the rehearsal's answers (1h bars, panels, indicators) |
+| cause | the Worker's cache keys leave the query out (`quotes.cache` 30 s, `poly.cache` 120 s, `ohlc.cache` 60 / 120 / 300 s): the rehearsal's answers sat on the visitors' shelf until they expired |
+| fix cf68954e | while Massive is switched off the three keys carry `massive-off/`; a refusal by Massive itself stays on the ordinary shelf |
+| ops 7145 03:15, ops 7142 03:17 | rehearsal: all stand-in, legend `Volume 2.21M` / `Volume 4.39M`; plain look two minutes later: all Massive |
+
+Known differences of the stand-in: no pre-market or after-hours candles (FMP's intraday bars are the regular session);
+hourly candles start on the half hour (9:30 New York) where Massive's start on the hour; bars carry no vw.
+
+Existing defect on Massive's own path, not part of this change: the 1h chart (`/ohlc?span=hour&days=730`) ends on
+2025-03-12 - Massive cuts the answer at 50,000 base bars, oldest first.
+
+## 2. The fleet stand-in 1.1.0 - reference rungs
+
+`aws/shared/massive_standin.py`. Every answer is read from the bucket; no provider is asked.
+
+| request | answered from |
+|---|---|
+| `/v3/reference/tickers?market=...` | the banked list (`tickers-stocks-active`, `-crypto`, `-fx`, `-indices` `/latest`), filters `type`, `exchange`, `ticker` ranges, `order`, `limit`; paged with its own `cursor` on the host that was asked |
+| `/v3/reference/tickers/<T>` | the banked details; `market_cap` worked again as banked share count x the newest close (only where Massive gives one: a fund has none) |
+| `/v1/related-companies/<T>` | the banked answer |
+| `/v2/aggs/grouped/locale/global/market/crypto` and `fx` `/<date>` | that day's file as kept |
+| `/v3/reference/dividends?ticker=`, `/splits?ticker=` | a ticker's WHOLE history from the shelf, or no answer (the bank keeps these by month: 296 files, 111 MB of dividends - not a ticker's history) |
+
+The shelf: `data/warm/massive-standin/<dataset>/...`, Massive's own shapes, looked at before the Polygon bank's
+verbatim copy. Nothing writes there yet. It is where top-up banks will put lists, details, per-ticker dividends and
+splits and coin day files that stay fresh after Massive is gone - without another fleet deploy. A list or details
+older than 45 days is not an answer (`REFERENCE_STALE_DAYS`), related companies 180 days.
+
+Rehearsal ops 7148 (read-only, runner, live bucket, Massive's own answers beside ours): common stocks 5,299 of 5,299,
+every listing 13,271 of 13,271, types equal; related companies 6 of 6; coin and currency day files are Massive's;
+the engines' own loops through the door with Massive switched off for the process (resilience 5,678 names, upside
+radar 7,972, details, related, the coin day file). Measured: Massive's `market_cap` is weighted shares outstanding x a
+daily close, and at 03:25 UTC it is the close BEFORE the newest one.
+
+Audit correction: the static map's "short" family was noise. No engine asks Massive for short interest; they read
+`data/short-interest.json` (FINRA). The real smaller pieces, found by the URL paths in engine code:
+dividends (asset-compass, corporate-actions, gap-metrics), splits (corporate-actions), the coin day file (crypto-ma200),
+news (deal-scanner, one leg among FMP legs), details (etf-flows, market-map), lists (resilience, upside-radar),
+related companies (supply-chain-graph), an NBBO quote (liquidity-profile). Monthly bars: daily-report-v3 only.
+
+## 3. justhodl-corporate-actions - an empty history no longer replaces the one on file
+
+Found while reading how the engine asks for splits and dividends: both fetches return `[]` for "no events" and for "the
+provider did not answer", and the per-ticker pass then wrote the artifact - factor 1.0 everywhere - over the one on
+file. The day Massive closes the account that is 200 tickers a day. Now a pass with an unanswered list writes nothing
+and counts the ticker as failed (`tests/deployment/test_corporate_actions_unanswered.py`).
+
+## 4. Twenty-four more engines carry the shim
+
+b0742b35 added the standard block to 25 engines; its deploy failed in preflight on
+`justhodl-liquidity-inflection/tests/test_research.py` (KeyError: the test looks for two functions in
+justhodl-signal-board's entry file that are not there - it fails on a clean tree). None of the 25 deployed.
+7cc63302 took liquidity-inflection back out. The other 24 are importers of the shim and deploy with the fleet deploy of
+1.1.0: crypto-ma200, dealer-gex, edge-engine, impact-graph, intraday-pulse, ma200-reclaim, market-internals,
+miss-detector, money-flow-state, opex-calendar, playbook-engine, polygon-fx-regime, polygon-options-flow, readthrough,
+risk-regime, sector-capital-fusion, sector-flow-state, sector-tilt, spx-beaters, spx-ma, supply-chain-graph,
+thesis-engine, upside-radar, wl-engines. Each passes the deploy gate's own engine test step locally.
+
+Left out, pinned by a ledger or a byte test of their own: accumulation-radar, ai-chat, daily-report-v3,
+financial-secretary, katlin, options-flow-scanner, portfolio-snapshot, signal-logger, tape-reader. Also without the
+shim: liquidity-inflection (its own test), symdir, symbol-dictionary, polygon-daily-snapshot.
+
+## 5. Still on Massive after this
+
+| piece | state |
+|---|---|
+| option chains | no permitted source; set aside by Khalid 2026-12-01 |
+| dividends and splits by ticker | the rung is in; the shelf is empty until an index bank is built from the Polygon bank's months + FMP's `dividends-calendar` / `splits-calendar` |
+| unadjusted daily bars (`adjusted=false`, corporate-actions) | not answered |
+| lists and details after the cancellation | the Polygon bank's copies stop refreshing; answers stop after 45 days unless a top-up bank writes the shelf (FMP `stock-list` / `etf-list` / `shares-float-all`, Nasdaq Trader's directory) |
+| the coin day file after the cancellation | needs a top-up bank (the FMP price bank keeps 476 coins against the dollar) |
+| news | not stood in; deal-scanner keeps its FMP legs |
+| ETF Global | waiting for the entitlement |
+| the engines without the shim | above |
+| the banks themselves | polygon-full, polygon-bank, tv-bars' Massive rung, polygon-today |

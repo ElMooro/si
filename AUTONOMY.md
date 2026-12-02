@@ -1195,3 +1195,29 @@ were not looked at**, and three things were wrong in what was published for nine
 6. scripts/shared_dependents.py is the count of a shared module's importers (95 for the shim, not 290).
 7. deploy-lambdas queues pushes (never cancels): a held-back push and a deploy push made during a fleet deploy wait
    their turn.
+
+### Traps banked - ops 7140-7148 (2026-12-02, the chart's proxy and Massive's smaller pieces)
+
+1. **The Worker caches by keys that leave the query out** (`quotes.cache/<tickers>`, `poly.cache/<kind>/<ticker>`,
+   `ohlc.cache/warehouse-v1/...`). Anything that makes one request behave differently (a rehearsal, a test door) must
+   carry its own shelf in those keys, or its answers are handed to visitors until they expire - and it is handed theirs.
+2. **The chart reads a bar's volume only from a source it knows** (`jh-chart-engine.js` `volumeCodec`: warehouse, yahoo,
+   polygon, forming-session). A new `/ohlc` source label that begins otherwise draws candles and says "Volume
+   Unavailable". Look at the picture, not at the bar count.
+3. **A name imported into the Worker's `index.js` can collide with a local** (`refused`): import under a name of its own.
+4. **The Worker's bindings are a reviewed baseline** (`scripts/worker_release.py`): no new var or secret for a switch.
+   A switch that must not change the configuration is a request that proves it holds a key the Worker already has.
+5. **The retention sweep archived the Worker's release baseline** (2026-11-29) and the next Worker deploy failed with
+   FileNotFoundError. `ops-retention.yml` now keeps what `scripts/` and `aws/ops/checks` name.
+6. **A deploy that selects an engine runs that engine's own tests** (`tests/run_tests.py`, else pytest on
+   `tests/test_*.py`) - tests the deployment suite never runs. One engine whose own test fails on a clean tree
+   (justhodl-liquidity-inflection) fails the whole push and nothing deploys. Run the gate's own step for every engine a
+   push selects before pushing.
+7. **A static map of "who calls what" built from words is not a map of calls.** The "short" family (11 engines) was
+   every file that says "short-interest"; none asks Massive for it. Map by URL path.
+8. **Massive's `market_cap` is weighted shares outstanding x a daily close, and it trails the newest close by a
+   session in the small hours UTC.** Compare a recomputed figure to closes, not to Massive's figure.
+9. **"[] on any failure" turns a refusal into "no events".** justhodl-corporate-actions wrote an empty history over the
+   one on file whenever its two lists failed. A fetch that can fail must say so apart from an empty answer.
+10. **run_one.py needs `PYTHONPATH=tests/deployment:scripts:aws/ops/checks`** for tests that import helper modules; a
+    bare run prints "failed: 1" for a ModuleNotFoundError that is the harness's.
