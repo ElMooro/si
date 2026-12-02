@@ -43,11 +43,12 @@ test('the sign-in script names no plan, no subscription and no checkout',()=>{
     assert.equal(source.includes(gone),false,gone);
 });
 
-test('the pages that sold plans say what the site is instead',()=>{
-  const whole=read('pricing.html');const plans=whole.slice(whole.indexOf('</head>'));   // what a visitor is shown and what runs; the old style rules are dead weight
-  assert.ok(whole.includes('<title>No plans'));
-  assert.ok(plans.includes('<h1>No plans</h1>')&&plans.includes(SAY)&&plans.includes('there are no plans, no subscriptions and no checkout'));
-  for(const gone of ['create-checkout','plan-cta','billing-toggle','Save 20%','Early access','data-plan','Upgrade','$'+'{priceStr}'])assert.equal(plans.includes(gone),false,'pricing.html: '+gone);
+test('the plans page is gone and the pages that named plans no longer do',()=>{
+  const plans=read('pricing.html');   // the plans page is gone: its address sends a visitor home, and no navigation lists a page titled "Redirecting"
+  assert.ok(plans.includes('<meta http-equiv="refresh" content="0;url=/">')&&plans.includes('<title>Redirecting</title>')&&plans.length<600);
+  for(const gone of ['create-checkout','plan-cta','billing-toggle','Save 20%','Early access','data-plan','Upgrade','Pricing','Stripe'])assert.equal(plans.includes(gone),false,'pricing.html: '+gone);
+  assert.equal(JSON.parse(read('nav-manifest.json')).categories.some(c=>c.pages.some(p=>p.href==='/pricing.html')),false,'the navigation list names no plans page');
+  assert.ok(read('terms.html').includes('No plans, no payments')&&read('terms.html').includes(SAY));
   const settings=read('settings.html');
   for(const gone of ['pricing.html','billing-btn','billing-portal','Current plan','Upgrade to Pro','Payment confirmed','Change plan'])assert.equal(settings.includes(gone),false,'settings.html: '+gone);
   assert.ok(settings.includes('<h2>🎨 Appearance</h2>')&&settings.includes('jh-themeopt'),'the appearance choice stays');

@@ -6,7 +6,7 @@ page and go ahead and remove all the different plans we had put in place".
 
   1. the site serves the changed files as the repo has them (waits for the Pages deploy)
   2. a visitor who is not signed in: the landing page says it under the name, on a desktop and on a phone
-  3. the old plans page says "No plans"; nothing on it sells or starts a checkout
+  3. the old plans page is gone: its address sends a visitor home, to the landing page
   4. no page's navigation links to a plans page: the pages edited, and the two whose files other work holds
   5. the sign-in script asks nobody for a plan; the welcome, terms and privacy pages name no plan or payment
   6. with a sign-in held in the browser the command desk opens as before
@@ -64,7 +64,7 @@ def main():
 
         r.section("1. What the site serves")
         marks = {"jh-landing.js": (["jl-personal", SAY], []), "jh-landing.css": ([".jl-personal"], []), "auth.js": (["hasAccess(feature) { return true; }"], ["/plan/self", "ENTITLEMENTS"]),
-                 "sidebar.js": (['a[href="/pricing.html"],a[href="pricing.html"]'], ['"pricing.html", ']), "jh-footer.js": ([], ["pricing"]), "pricing.html": (["No plans", SAY], ["create-checkout"]),
+                 "sidebar.js": (['a[href="/pricing.html"],a[href="pricing.html"]'], ['"pricing.html", ']), "jh-footer.js": ([], ["pricing"]), "pricing.html": (['content="0;url=/"', "<title>Redirecting</title>"], ["create-checkout", "plan-cta"]), "nav-manifest.json": ([], ["pricing"]),
                  "settings.html": (["Appearance"], ["billing-btn", "pricing.html"]), "welcome.html": (["A personal website"], ["EARLY ACCESS"]), "terms.html": (["No plans, no payments"], []),
                  "about.html": ([], ["pricing.html"]), "my-portfolio.html": ([], ["pricing.html"])}
         waited, behind = 0, list(marks)
@@ -84,8 +84,9 @@ def main():
         check(not behind, "after %d s the site serves the changed files: %s" % (waited, "all %d of them" % len(marks) if not behind else "NOT yet " + ", ".join(behind)))
         ref = (re.search(r"https://([a-z0-9]+)\.supabase\.co", fetch(BASE + "/auth-config.js?t=%d" % (time.time() * 1000))) or [None, "none"])[1]
         html = fetch("%s/?t=%d" % (BASE, time.time() * 1000))
-        check("/jh-landing.js?v=20261202a" in html and "/jh-landing.css?v=20261202a" in html, "the home page asks for the new landing files (v=20261202a)")
-        js = fetch(BASE + "/jh-landing.js?v=20261202a")
+        tag = (re.search(r'<script src="(/jh-landing\.js\?v=[\w.-]+)"></script>', html) or [None, None])[1]
+        check(bool(tag) and "/jh-landing.css?v=" in html, "the home page asks for the landing files by a version of its own (%s: the site build stamps it)" % tag)
+        js = fetch(BASE + (tag or "/jh-landing.js"))
         check('<p class="jl-personal" id="jl-personal">' + SAY + "</p>" in js and AT not in js, "the landing script as served carries the statement, and no address")
 
         sync_playwright = A.ensure_playwright(r.log)
@@ -115,14 +116,13 @@ def main():
                 ctx.close()
 
             r.section("3. The old plans page")
-            ctx, page, errs = visit("/pricing.html")
-            v = page.evaluate("""() => { const t = document.body.innerText; return { h1: (document.querySelector('h1') || {}).textContent, title: document.title,
-              cards: document.querySelectorAll('.plan, .plan-cta, .billing-toggle, [data-plan]').length, dollars: (t.match(/\\$\\s?\\d/g) || []).length,
-              words: ['Upgrade', 'per month', '/mo', 'Annual', 'Monthly', 'Subscribe', 'checkout', 'Early access'].filter(w => t.toLowerCase().includes(w.toLowerCase())), text: t.replace(/\\s+/g, ' ').slice(0, 400),
-              links: document.querySelectorAll('a[href*="pricing.html"]').length }; }""")
-            check(v["h1"] == "No plans" and SAY in v["text"] and v["cards"] == 0 and v["dollars"] == 0 and not v["words"] and v["links"] == 0 and not errs,
-                  "it reads \"%s\" (tab: %s): no plan card, no price, no checkout word %s, no error %s. It says: %s" % (v["h1"], v["title"], v["words"], errs[:2], v["text"][:230]))
-            shots["2-no-plans"] = page.screenshot(type="jpeg", quality=70)
+            ctx, page, errs = visit("/pricing.html", wait=4000)
+            v = page.evaluate(LANDING)
+            where = page.evaluate("() => location.pathname")
+            body = page.evaluate("() => document.body.innerText")
+            check(where == "/" and v["on"] and v["say"] == SAY and v["shown"] and not re.search(r"\$\s?\d|Upgrade|per month|Subscribe|Early access", body),
+                  "its address now sends a visitor home (landed on %s): the landing page with the statement, no plan card, no price, no checkout" % where)
+            shots["2-old-plans-address"] = page.screenshot(type="jpeg", quality=60)
             ctx.close()
 
             r.section("4. No navigation leads to a plans page")
