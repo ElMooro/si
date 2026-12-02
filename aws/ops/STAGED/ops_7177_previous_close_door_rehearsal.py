@@ -7,7 +7,7 @@ READ-ONLY.  The engine is not imported whole and no function is invoked: the doo
 parse_previous_close, lifted out of its source.  Massive is asked for sixteen previous closes (key from SSM, sent as a
 header).  Nothing is written; no private book is read - the symbols are a fixed list of large names.
 
-  1. the warehouse's close beside Massive's: the same bar?
+  1. the warehouse's close (this ticker's row of the newest whole-market day file) beside Massive's: the same bar?
   2. forty symbols one after another: how long the warehouse takes (the engine accepts closes for 45 seconds)
   3. the three ways the door answers: Massive's own, the warehouse's after a refusal, Massive's refusal when the
      warehouse has nothing
@@ -151,13 +151,13 @@ def main():
 
         r.section("2. forty symbols, one after another")
         mode["provider"] = "refuse"
-        for cache in (MS._series_cache,):
+        for cache in (MS._doc_cache, MS._object_cache):
             cache.clear()
         t0 = time.time()
         got = [door.fetch_previous_close(s)["source_evidence"].get("status") == "MEASURED_PREVIOUS_CLOSE" for s in BESIDE + MORE]
         took = time.time() - t0
         say("   %d of %d answered by the warehouse in %.1f s (%.0f ms a symbol)" % (sum(got), len(got), took, 1000 * took / len(got)))
-        check(sum(got) >= len(got) - 2 and took < 30, "forty closes fit well inside the engine's 45 seconds")
+        check(sum(got) >= len(got) - 2 and took < 30, "forty closes (one whole-market file, read once, and each ticker's split history) fit well inside the engine's 45 seconds")
 
         r.section("3. when the warehouse has nothing")
         q = door.fetch_previous_close("ZZZZQ")

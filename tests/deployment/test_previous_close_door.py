@@ -40,24 +40,31 @@ class S3:
         return {"Body": io.BytesIO(self.store[Key]), "LastModified": datetime.now(timezone.utc) - timedelta(hours=6)}
 
 
-def sessions(n=8):
-    out, day = [], datetime.now(timezone.utc).date() - timedelta(days=1)
-    while len(out) < n:
-        if day.weekday() < 5:
-            out.append(day.isoformat())
+def new_york_today():
+    now = datetime.now(timezone.utc)
+    return (now - ms._new_york_offset(now)).date()
+
+
+def last_session():
+    day = new_york_today() - timedelta(days=1)
+    while day.weekday() >= 5:
         day -= timedelta(days=1)
-    return list(reversed(out))
+    return day.isoformat()
 
 
-def warehouse(symbols):
+def day_file(s3, day, bars):
+    s3.store[ms.GROUPED_KEY % (day[:4], day)] = gzip.compress(json.dumps({"status": "OK", "results": [
+        {"T": t, "o": o, "h": h, "l": lo, "c": c, "v": v, "t": 0} for t, (o, h, lo, c, v) in bars.items()]}).encode())
+
+
+def warehouse(bars=None, day=None):
     s3 = S3()
     ms._S3 = s3
     for cache in (ms._series_cache, ms._doc_cache, ms._object_cache, ms._news_cache):
         cache.clear()
     ms._switch.update(at=0.0, mode="auto")
-    for sym in symbols:
-        rows = [{"symbol": sym, "date": d, "open": 100.0 + i, "high": 103.0 + i, "low": 99.0 + i, "close": 101.5 + i, "volume": 1000 + i} for i, d in enumerate(sessions())]
-        s3.store[ms.FMP_ROOT + ms._key_name(sym)] = gzip.compress(json.dumps(list(reversed(rows))).encode())
+    day_file(s3, day or last_session(), bars if bars is not None else {"AAPL": (107.0, 110.0, 106.0, 108.5, 1007), "BRK.B": (500.0, 505.0, 499.0, 501.0, 300),
+                                                                         "ODD": (5, 4, 6, 5, 5)})
     return s3
 
 
@@ -99,7 +106,7 @@ def load(provider):
 
 
 def test_what_massive_sends_is_filed_as_massives_and_the_warehouse_is_not_read():
-    s3 = warehouse(["AAPL"])
+    s3 = warehouse()
     sent = provider_quote("AAPL", price=250.0)
     door, engine = load(lambda symbol, collection_deadline=None: sent)
     assert engine.fetch_polygon_latest is door.fetch_previous_close, "batch_fetch_prices looks this name up when it runs"
@@ -109,20 +116,22 @@ def test_what_massive_sends_is_filed_as_massives_and_the_warehouse_is_not_read()
 
 def test_after_a_refusal_the_close_comes_from_the_warehouse_under_the_warehouses_name():
     for status in (401, 402, 403):
-        s3 = warehouse(["AAPL"])
+        s3 = warehouse()
         door, engine = load(lambda symbol, collection_deadline=None: provider_quote(symbol, "HTTP_ERROR", status))
         q = door.fetch_previous_close("AAPL", collection_deadline=time.monotonic() + 30)
         t = q["source_evidence"]
-        assert set(q) == KEYS and q["price"] == 101.5 + 7 and q["open"] == 107.0 and q["high"] == 110.0 and q["low"] == 106.0 and q["volume"] == 1007
+        assert set(q) == KEYS and q["price"] == 108.5 and q["open"] == 107.0 and q["high"] == 110.0 and q["low"] == 106.0 and q["volume"] == 1007
         assert q["price_basis"] == "SPLIT_ADJUSTED_PREVIOUS_DAY_CLOSE" and q["price_timestamp_basis"] == "AGGREGATE_WINDOW_START_UTC_MS" and q["currency"] is None
-        assert q["as_of_unix_ms"] == ms._midnight_ms(sessions()[-1], "stock"), "the bar's own day, stamped the way Massive stamps it"
-        assert t["endpoint_origin"] == "s3://justhodl-dashboard-live" and t["endpoint_path"] == "/data/warm/fmp/historical-price-eod-full/AAPL.json.gz"
+        day = last_session()
+        assert q["as_of_unix_ms"] == ms._midnight_ms(day, "stock") + 4 * 3600 * 1000, "the session's day at 04:00 New York, where Massive stamps a previous close"
+        assert t["endpoint_origin"] == "s3://justhodl-dashboard-live" and t["endpoint_path"] == "/data/warm/polygon-full/grouped/%s/%s.json.gz" % (day[:4], day)
         assert "polygon" not in t["endpoint_origin"] and t["origin_kind"] == "WAREHOUSE_AFTER_PROVIDER_REFUSAL"
         assert t["provider_origin"] == "https://api.polygon.io" and t["provider_http_status"] == status and "http_status" not in t
-        assert s3.gets == [ms.FMP_ROOT + "AAPL.json.gz"], "the object the evidence names is the one that was read"
+        assert s3.gets[0] == t["endpoint_path"][1:] and not any(k.startswith(ms.FMP_ROOT) for k in s3.gets), "the object the evidence names is the one that was read"
         raw = base64.b64decode(t["body"])
         body = json.loads(raw)
-        assert body["stand_in"]["source"] == "fmp-price-bank" and body["ticker"] == "AAPL" and body["results"][0]["c"] == q["price"], "the body says where it came from"
+        assert body["warehouse"] == {"object": t["endpoint_path"][1:], "session": day, "row_of": "AAPL", "split_history": "not on the shelf"}, "the body says where it came from"
+        assert body["ticker"] == "AAPL" and body["results"][0]["c"] == q["price"] and body["results"][0]["T"] == "AAPL" and body["adjusted"] is True
         # the rules the page's reader (jh-portfolio-quotes.js) and the engine's collector apply to any filed close
         assert t["schema_version"] == "previous-close-source.v1" and t["requested_symbol"] == "AAPL" and t["status"] == "MEASURED_PREVIOUS_CLOSE" and t["reason_code"] is None
         assert t["body_complete"] is True and t["body_bytes"] == len(raw) <= engine.PREVIOUS_CLOSE_MAX_BYTES and t["body_sha256"] == hashlib.sha256(raw).hexdigest()
@@ -131,34 +140,43 @@ def test_after_a_refusal_the_close_comes_from_the_warehouse_under_the_warehouses
         assert engine.parse_previous_close(raw, "AAPL")["price"] == q["price"], "the engine's own bar rules accepted it"
 
 
-def test_a_share_class_is_read_from_its_own_object():
-    s3 = warehouse(["BRK-B"])
+def test_a_share_class_and_a_split_history_on_the_shelf():
+    s3 = warehouse()
+    s3.store[ms.SHELF_ROOT + "splits/BRK.B.json.gz"] = gzip.compress(json.dumps({"ticker": "BRK.B", "complete": True, "results": [
+        {"execution_date": "2010-01-21", "split_from": 1, "split_to": 50}]}).encode())
     door, _engine = load(lambda symbol, collection_deadline=None: provider_quote(symbol, "HTTP_ERROR", 403))
     q = door.fetch_previous_close("BRK.B")
-    assert q["price"] == 108.5 and q["source_evidence"]["endpoint_path"].endswith("/BRK-B.json.gz") and q["source_evidence"]["requested_symbol"] == "BRK.B"
-    assert json.loads(base64.b64decode(q["source_evidence"]["body"]))["ticker"] == "BRK.B"
+    assert q["price"] == 501.0 and q["source_evidence"]["requested_symbol"] == "BRK.B"
+    body = json.loads(base64.b64decode(q["source_evidence"]["body"]))
+    assert body["ticker"] == "BRK.B" and body["warehouse"]["split_history"] == "on the shelf, none after the session"
 
 
-def test_no_answer_in_the_warehouse_leaves_massives_refusal_as_it_was():
-    s3 = warehouse(["AAPL"])
+def test_what_the_warehouse_cannot_vouch_for_leaves_massives_refusal_as_it_was():
     refused = {}
 
     def provider(symbol, collection_deadline=None):
         refused[symbol] = provider_quote(symbol, "HTTP_ERROR", 403)
         return refused[symbol]
 
+    s3 = warehouse()
     door, _engine = load(provider)
     assert door.fetch_previous_close("NOPE") is refused["NOPE"] and refused["NOPE"]["price"] is None, "a missing price, never a guessed one"
     assert door.fetch_previous_close("X:BTCUSD") is refused["X:BTCUSD"], "only a stock's close has this origin"
-    s3.store[ms.FMP_ROOT + "OLD.json.gz"] = gzip.compress(json.dumps([{"date": "2026-01-05", "open": 1, "high": 2, "low": 1, "close": 2, "volume": 5}]).encode())
-    assert door.fetch_previous_close("OLD") is refused["OLD"], "a series that stopped is not yesterday's close"
-    s3.store[ms.FMP_ROOT + "ODD.json.gz"] = gzip.compress(json.dumps([{"date": sessions()[-1], "open": 5, "high": 4, "low": 6, "close": 5, "volume": 5}]).encode())
     assert door.fetch_previous_close("ODD") is refused["ODD"], "a bar the engine's own rules refuse is not filed"
     assert door.fetch_previous_close("AAPL", collection_deadline=time.monotonic() - 1) is refused["AAPL"], "past the collection deadline nothing more is read"
+    s3.store[ms.SHELF_ROOT + "splits/AAPL.json.gz"] = gzip.compress(json.dumps({"ticker": "AAPL", "complete": True, "results": [
+        {"execution_date": new_york_today().isoformat(), "split_from": 1, "split_to": 4}]}).encode())
+    ms._object_cache.clear()
+    assert door.fetch_previous_close("AAPL") is refused["AAPL"], "a split taking effect after the session: the file's close is not vouched for"
+    old = (new_york_today() - timedelta(days=7)).isoformat()
+    warehouse(day=old)
+    assert door.fetch_previous_close("AAPL") is refused["AAPL"], "a day file a week old is not the previous close"
+    warehouse(bars={})
+    assert door.fetch_previous_close("AAPL") is refused["AAPL"], "no whole-market file: no answer"
 
 
 def test_any_other_failure_is_massives_alone():
-    s3 = warehouse(["AAPL"])
+    s3 = warehouse()
     for reason, status in (("HTTP_ERROR", 429), ("HTTP_ERROR", 500), ("HTTP_ERROR", 404), ("HTTP_ERROR", None), ("TRANSPORT_OR_SOURCE_UNAVAILABLE", None),
                            ("RESPONSE_URL_MISMATCH", None), ("PROVIDER_UNCONFIGURED", None), ("COLLECTION_ACCEPTANCE_DEADLINE", 403)):
         sent = provider_quote("AAPL", reason, status)
