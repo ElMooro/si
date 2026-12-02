@@ -1228,3 +1228,21 @@ were not looked at**, and three things were wrong in what was published for nine
     refused", the run ends in failure with 117 of 118 deployed. Recovery, no source change needed:
     `gh workflow run deploy-lambdas.yml --ref main -f function=<name>` once main records the live Worker release.
 12. **`npm error EIDLETIMEOUT` on "Install wrangler"** is the registry, not the change: `gh run rerun <id> --failed`.
+
+### Traps banked - ops 7153-7158 (2026-12-02, the shelf's first bank)
+
+1. **`data/` is a published folder: every key under it is readable by name, whatever it ends with.** A `.json.gz`
+   under `data/warm/` answered a stranger HTTP 200 (the 403 remembered for a `.json.gz` was a key OUTSIDE `data/`).
+   An engine-only folder under `data/` needs its pattern in the refusing statement (ops 7157 is the model: dry run,
+   apply, probes at the bucket, the proxy and the site - and do not ask the proxy for the key BEFORE the change, it
+   keeps a copy).
+2. **The runner's peak memory is not the function's.** A dry run on the runner does not write; the function held both
+   sets while 24 threads wrote 26,542 objects: 617 MB there, 1,381 MB here. Size from the first light's own REPORT
+   line, and release one large set before building the next.
+3. **A refusal is not "none".** A stand-in that answers only tickers WITH rows turns every non-payer into a failed
+   ticker for an engine that (rightly) keeps its artifact on a refusal. The index writes a document with no results
+   for every listed ticker.
+4. **A month-keyed bank can be turned into a per-key index without a provider** when every row sits inside its own
+   month's file - measure that first (ops 7154: 0 rows outside their month in 2.1 million).
+5. **pyflakes and pytest are not installed in the sandbox**: `python3.12 -m py_compile` and the engines' own
+   `tests/run_tests.py` are what runs here.

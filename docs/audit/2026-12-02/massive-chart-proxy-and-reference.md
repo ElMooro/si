@@ -151,3 +151,23 @@ would add 26 dividend rows (class shares such as AGM.A, AKO.A, BF.B, GEF.B), all
 
 Not covered by it: a ticker that is not on today's list (delisted names, OTC) has no document, so the refusal stands;
 splits before June 1993; `adjusted=false` bars.
+
+First light ops 7156 (APPLY, one run by hand 2026-12-02 13:59:35 UTC): 146 s, 13,271 dividend and 13,271 split
+documents written, the state and the manifest; the stand-in on the runner, reading the real shelf, answered
+corporate-actions' (dividends and splits), asset-compass' and gap-metrics' questions and "a company that pays nothing"
+with the rows Massive gave at the same moment. Its REPORT line showed a peak of 1,381 MB of the 1,536 given - the dry
+run on the runner had peaked at 617 MB (it does not write, and the function held both sets while it wrote 26,542
+objects). Redeployed with 2,048 MB and one set in memory at a time; no second run by hand. Own-runs check: ops 7158
+(first own run 2026-12-03 03:40 UTC).
+
+**The shelf is for the engines only (ops 7157).** The first light's last check asked the bucket for a document as a
+stranger and was answered: `data/` is a published folder, whatever a key ends with. The rule for new work since ops
+7016 is a closed folder for engine-only documents. `data/warm/massive-standin/*` and `data/warm/exchange-bars/*` were
+added to the statement ops 7016 made (JustHodlEnginesOnly20261128; dry run 14:06 UTC, applied 14:10 UTC): refused
+from outside at the bucket, the data proxy and the site, read from inside as before, seven published documents served
+as before; the policy is 18,979 of 20,480 bytes and still twelve statements; the policy as it was is kept at
+`backups/bucket-policy/20261202T141048Z-before-standin-folders.policy`. The other provider banks under `data/warm/`
+are readable by name as they were at the 2026-11-28 survey; that was not changed.
+
+ETF Global, the last scheduled look (ops 7122, 14:08 UTC, one look-only invocation): 0 entitled data sets.
+
