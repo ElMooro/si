@@ -63,7 +63,7 @@ def main():
                 continue
             at = datetime.strptime(cfg["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
             (fresh if at >= PUSHED else old).append(fn)
-        check(len(fresh) >= 0.95 * (len(deps) - len(gone)), "%d of %d importers carry code changed after the push of 23:23 UTC; not changed: %s; no such function: %s" % (len(fresh), len(deps), old[:20], gone[:20]))
+        check(len(fresh) >= 0.95 * (len(deps) - len(gone)), "%d of %d importers carry code changed after the push of %s UTC; not changed: %s; no such function: %s" % (len(fresh), len(deps), PUSHED.strftime("%Y-%m-%d %H:%M"), old[:20], gone[:20]))
 
         r.section("2. their own runs since the deploy")
         since = int(PUSHED.timestamp() * 1000)

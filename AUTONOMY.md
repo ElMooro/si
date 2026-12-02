@@ -1221,3 +1221,10 @@ were not looked at**, and three things were wrong in what was published for nine
    one on file whenever its two lists failed. A fetch that can fail must say so apart from an empty answer.
 10. **run_one.py needs `PYTHONPATH=tests/deployment:scripts:aws/ops/checks`** for tests that import helper modules; a
     bare run prints "failed: 1" for a ModuleNotFoundError that is the harness's.
+11. **Never deploy the Worker while a Lambda deploy that selects justhodl-portfolio-risk or justhodl-portfolio-snapshot
+    is running.** Their ordered prerequisite (`scripts/check_worker_prerequisite.py`) compares the LIVE Worker receipt
+    with the release recorded at the Lambda deploy's own commit. A Worker deployed in between (119cab35, 13 minutes
+    into the 1.1.0 fleet deploy) makes the two differ: "Ordered Worker prerequisite not verified; native deployment
+    refused", the run ends in failure with 117 of 118 deployed. Recovery, no source change needed:
+    `gh workflow run deploy-lambdas.yml --ref main -f function=<name>` once main records the live Worker release.
+12. **`npm error EIDLETIMEOUT` on "Install wrangler"** is the registry, not the change: `gh run rerun <id> --failed`.
