@@ -2,7 +2,8 @@
 """ops 7170 - justhodl-sec-ratios (the stock ratios from companies' own SEC filings, beside FMP's) running by itself.
 READ-ONLY and re-runnable: reads the function's code and configuration, its schedule, its log, its manifest and its
 documents; asks no provider; starts nothing, writes nothing.
-(ops 7169 was its first light, one run by hand 2026-12-02 - never re-run.)
+(ops 7169 was its first light, one run by hand 2026-12-02 16:48 UTC - never re-run.  1.0.1 deployed after it: a busy
+answer from the SEC for one index day no longer stops the reading.)
 
   the schedule   justhodl-sec-ratios-daily, cron(10 7 * * ? *) UTC
   an own run     asks the SEC who filed and fetches their facts, reads the copies changed, works out the ratios, lays
@@ -25,7 +26,7 @@ sys.path.insert(0, str(ROOT / "aws" / "ops"))
 sys.path.insert(0, str(ROOT / "aws" / "shared"))
 NAME = "ops_7170_sec_ratios_own_runs_check"
 REGION, LIVE, FN = "us-east-1", "justhodl-dashboard-live", "justhodl-sec-ratios"
-FIRST_LIGHT = datetime(2026, 12, 2, 17, 0, 0, tzinfo=timezone.utc)        # ops 7169, by hand (FIRST-LIGHT-MINUTE)
+FIRST_LIGHT = datetime(2026, 12, 2, 16, 48, 1, tzinfo=timezone.utc)       # ops 7169, by hand
 UTC = timezone.utc
 _MASK = [(re.compile(r"(api_?key=|apikey=|token=|Bearer\s+)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***")]
 

@@ -152,24 +152,22 @@ def intake(took, cik_of, files, size, started, today, dry, limit):
     -> (what to remember, an account, [(file key, figures or False, when the copy was written or None)])."""
     due, through = dict(took.get("due") or {}), took.get("through")
     number_of = {cik_of[min(ts)]: min(ts) for ts in files.values()}            # filer number -> the ticker it is remembered by
-    days, read, found = B.index_days(through, today, INDEX_DAYS), [], {}
+    days, read = B.index_days(through, today, INDEX_DAYS), []
     for d in days:
-        status, body, _ = sec(SEC_INDEX % (int(d[:4]), B.quarter(d), d.replace("-", "")), timeout=40)
-        time.sleep(SEC_GAP_S)
+        for attempt in range(3):                     # a day is asked three times before it counts as failed (the SEC answers 503 when busy)
+            status, body, _ = sec(SEC_INDEX % (int(d[:4]), B.quarter(d), d.replace("-", "")), timeout=40)
+            time.sleep(SEC_GAP_S if status == 200 else 2.0)
+            if status == 200:
+                break
         read.append((d, status))
-        if status == 200:
-            found[d] = B.filers(body.decode("latin-1"), number_of)
-        elif status not in (403, 404):               # neither a file nor "no file for that day": read from this day the next run
-            break
-    through = B.read_through(through, read)
-    for d, filed_that_day in found.items():
-        if through and d <= through:
-            for number, filed in filed_that_day.items():
+        if status == 200:                            # whoever filed is fetched now, whether or not an earlier day has to be asked again
+            for number, filed in B.filers(body.decode("latin-1"), number_of).items():
                 due[number_of[number]] = max(due.get(number_of[number], ""), filed)
+    through, failed = B.read_through(through, read, took.get("failed"))
     floor = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=B.GIVE_UP_DAYS)).date().isoformat()
     due = {t: d for t, d in due.items() if d >= floor and t in cik_of and RAW % cik_of[t] in files}
     queue = sorted(due, key=lambda t: -size(RAW % cik_of[t]))
-    account = {"index_days_asked": len(read), "with_a_file": sum(1 for _, st in read if st == 200), "other_answers": sorted({st for _, st in read if st != 200}),
+    account = {"index_days_asked": len(read), "with_a_file": sum(1 for _, st in read if st == 200), "days_that_failed": {d: st for d, st in read if st != 200},
                "read_through": through, "filers_due": len(queue), "new_facts": 0, "unchanged": 0, "not_fetched": 0, "left_for_the_next_run": 0}
 
     def fetch(t):
@@ -206,7 +204,7 @@ def intake(took, cik_of, files, size, started, today, dry, limit):
                     due.pop(t, None)
                 if what == "new_facts":
                     fresh.append((RAW % cik_of[t], got, when))
-    return {"through": through, "due": due}, account, fresh
+    return {"through": through, "due": due, "failed": failed}, account, fresh
 
 
 def ask(path, ticker, key):

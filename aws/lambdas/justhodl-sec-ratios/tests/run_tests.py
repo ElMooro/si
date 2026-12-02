@@ -126,10 +126,8 @@ class Net:
             day = url.rsplit("master.", 1)[1][:8]
             day = "%s-%s-%s" % (day[:4], day[4:6], day[6:])
             if day in self.refuse:
-                return 500, None, None
-            if day not in self.index:
-                return 403, None, None
-            return 200, ("CIK|Company Name|Form Type|Date Filed|File Name\n--------\n" + "\n".join("%d|Made-up|%s|%s|edgar/data/x.txt" % (n, form, day.replace("-", "")) for n, form in self.index[day])).encode(), None
+                return 503, None, None
+            return 200, ("CIK|Company Name|Form Type|Date Filed|File Name\n--------\n" + "\n".join("%d|Made-up|%s|%s|edgar/data/x.txt" % (n, form, day.replace("-", "")) for n, form in self.index.get(day, []))).encode(), None
         number = int(url.rsplit("CIK", 1)[1][:10])
         if number not in self.facts:
             return 304, None, None
@@ -235,12 +233,14 @@ def test_who_filed_is_read_from_the_secs_daily_index():
     text = "Description: Daily Index\n\nCIK|Company Name|Form Type|Date Filed|File Name\n----\n1000|A Corp|10-Q|20261201|edgar/data/1000/a.txt\n1001|B Corp|8-K|20261201|x\n" \
            "1002|C Corp|10-K/A|2026-12-01|x\n9999|Other|10-Q|20261201|x\nbad line\n1000|A Corp|10-K|20261130|x\n"
     assert B.filers(text, {1000, 1001, 1002}) == {1000: "2026-12-01", 1002: "2026-12-01"}, "the forms that carry statements, of the wanted filers; the later day when a filer filed twice"
-    assert B.index_days(None, "2026-12-02", 7) == ["2026-11-25", "2026-11-26", "2026-11-27", "2026-11-30", "2026-12-01"], "weekdays only"
+    assert B.index_days(None, "2026-12-02", 7) == ["2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01"], "no weekend, and no Thanksgiving: the SEC takes no filings then"
     assert B.index_days("2026-11-27", "2026-12-02", 50) == ["2026-11-30", "2026-12-01"] and B.index_days("2026-12-01", "2026-12-02", 50) == []
-    read = [("2026-11-25", 200), ("2026-11-26", 403), ("2026-11-27", 200), ("2026-11-30", 403)]
-    assert B.read_through("2026-11-24", read) == "2026-11-27", "a holiday is believed once a later day gave a file; a refusal at the end is asked again"
-    assert B.read_through("2026-11-24", [("2026-11-25", 403), ("2026-11-26", 403)]) == "2026-11-24", "a refusal of everything is not a run of holidays"
-    assert B.read_through("2026-11-24", [("2026-11-25", 200), ("2026-11-26", 500), ("2026-11-27", 200)]) == "2026-11-25" and B.quarter("2026-12-01") == 4 and B.quarter("2026-03-31") == 1
+    assert {"2026-01-19", "2026-07-03", "2026-10-12", "2026-11-11", "2026-11-26", "2026-12-25"} <= B.federal_holidays(2026) and "2027-12-31" in B.federal_holidays(2027)
+    read = [("2026-11-25", 200), ("2026-11-27", 503), ("2026-11-30", 200)]
+    assert B.read_through("2026-11-24", read) == ("2026-11-25", {"2026-11-27": 1}), "a day that failed is asked again: the reading counts up to the day before it"
+    assert B.read_through("2026-11-24", read, {"2026-11-27": 2}) == ("2026-11-30", {}), "failed in three runs with a later day read: a day without a file"
+    assert B.read_through("2026-11-24", [("2026-11-25", 403), ("2026-11-27", 403)], {"2026-11-25": 9, "2026-11-27": 9})[0] == "2026-11-24", "a refusal of everything is never a run of days without a file"
+    assert B.read_through(None, [("2026-11-25", 200), ("2026-11-27", 200)]) == ("2026-11-27", {}) and B.quarter("2026-12-01") == 4 and B.quarter("2026-03-31") == 1
 
 
 def test_fmp_beside_and_the_score():
@@ -287,11 +287,13 @@ def test_step_0_fetches_the_facts_of_whoever_filed():
     assert FAKE.meta[L.RAW % 1000] == {"sec-etag": "etag-new"} and json.loads(FAKE.store[L.RAW % 1000]) == company(3.0), "the copy is refreshed as justhodl-xbrl-fundamentals keeps it: the SEC's bytes, the SEC's ETag"
     assert FAKE.read(L.FUND)["tickers"]["AAA"]["flows"]["revenue"] == 1320.0 and out["filings"]["read"] == 2, "the fresh facts are used as they arrive; the copy just written is not read back"
     state = FAKE.read(L.STATE)
-    assert state["intake"] == {"through": "2026-12-01", "due": {}}
+    assert state["intake"] == {"through": "2026-12-01", "due": {}, "failed": {}}
     run_net.sec_calls.clear()
+    run_net.refuse.add("2026-12-02")
     nxt = run(at_=NOW + timedelta(days=1))
-    assert [u for u, _ in run_net.sec_calls if "daily-index" in u] == ["https://www.sec.gov/Archives/edgar/daily-index/2026/QTR4/master.20261202.idx"], "only the days since the last one read"
-    assert nxt["intake"]["read_through"] == "2026-12-01" and nxt["intake"]["other_answers"] == [403], "yesterday's file is not there yet: asked again tomorrow"
+    assert [u for u, _ in run_net.sec_calls if "daily-index" in u] == ["https://www.sec.gov/Archives/edgar/daily-index/2026/QTR4/master.20261202.idx"] * 3, "only the days since the last one read; a busy answer is asked three times"
+    assert nxt["intake"]["read_through"] == "2026-12-01" and nxt["intake"]["days_that_failed"] == {"2026-12-02": 503}, "yesterday's file could not be had: asked again tomorrow"
+    assert FAKE.read(L.STATE)["intake"]["failed"] == {"2026-12-02": 1}
 
 
 def test_a_filer_that_cannot_be_fetched_stays_due_and_a_failed_index_day_is_read_again():
@@ -300,8 +302,8 @@ def test_a_filer_that_cannot_be_fetched_stays_due_and_a_failed_index_day_is_read
     net.sec = lambda url, etag=None, timeout=60, real=net.sec: (503, None, None) if "companyfacts" in url else real(url, etag, timeout)
     L.sec = net.sec
     out = run()
-    assert out["intake"]["read_through"] == "2026-11-27" and out["intake"]["filers_due"] == 1 and out["intake"]["not_fetched"] == 1, "the day that failed and every day after it wait"
-    assert FAKE.read(L.STATE)["intake"] == {"through": "2026-11-27", "due": {"AAA": "2026-11-27"}}
+    assert out["intake"]["read_through"] == "2026-11-27" and out["intake"]["filers_due"] == 2 and out["intake"]["not_fetched"] == 2, "the day that failed is asked again; who filed on the days after it is not kept waiting"
+    assert FAKE.read(L.STATE)["intake"] == {"through": "2026-11-27", "due": {"AAA": "2026-11-27", "BBB": "2026-12-01"}, "failed": {"2026-11-30": 1}}
     late = run(at_=NOW + timedelta(days=70))
     assert late["intake"]["filers_due"] == 0 and late["intake"]["not_fetched"] == 0, "after sixty days a filer is left to the weekly pass"
 

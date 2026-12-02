@@ -8,7 +8,10 @@ companies").  What was measured is in ops 7164 and 7165 (2026-12-02).
 """
 from datetime import date, timedelta
 
-VERSION = "1.0.0"               # dry runs ops 7165, 7166, 7168 (2026-12-02): where a filing is current, P/E within 5% of FMP's on 36 of 40, ROE 38 of 40
+VERSION = "1.0.1"               # dry runs ops 7165, 7166, 7168 (2026-12-02): where a filing is current, P/E within 5% of FMP's on 36 of 40, ROE 38 of 40
+#                                 1.0.1 (first light, ops 7169): the SEC answered 503 for one index day and the reading stopped there - a day is now
+#                                 asked three times, the days after it are still read, and a federal holiday (no file) is not asked at all
+FORGIVE_AFTER = 3               # runs: an index day that failed in this many runs, with later days read, is taken as a day without a file
 LOOK_BACK = 800                 # days: a period that ended longer before the newest one is not read
 OLD_AFTER = 200                 # days since the last period ended: the figures are marked old (a late filer)
 MAX_AGE = 460                   # ... and after this many days they are not given at all
@@ -230,21 +233,46 @@ def average_equity(f, quarters):
     return sum(got) / len(got) if len(got) == quarters else None
 
 
-def weekday(day):
-    return date.fromisoformat(day).weekday() < 5
+def _nth(year, month, weekday_, n):
+    first = date(year, month, 1)
+    return first + timedelta(days=(weekday_ - first.weekday()) % 7 + 7 * (n - 1))
 
 
-def read_through(through, read):
-    """The last day whose index counts as read.  read: [(day, status)] oldest first; 200 = a file, 403 / 404 = no file
-    for that day (the SEC answers so for a holiday) - believed only when a LATER day gave a file, so a refusal of
-    everything is never taken for a run of holidays."""
+def _last(year, month, weekday_):
+    d = (date(year + (month == 12), month % 12 + 1, 1)) - timedelta(days=1)
+    return d - timedelta(days=(d.weekday() - weekday_) % 7)
+
+
+def federal_holidays(year):
+    """The days the SEC takes no filings besides weekends: the federal holidays, as observed."""
+    days_ = [date(year, 1, 1), _nth(year, 1, 0, 3), _nth(year, 2, 0, 3), _last(year, 5, 0), date(year, 6, 19), date(year, 7, 4), _nth(year, 9, 0, 1),
+             _nth(year, 10, 0, 2), date(year, 11, 11), _nth(year, 11, 3, 4), date(year, 12, 25), date(year + 1, 1, 1)]
+    out = set()
+    for d in days_:
+        d = d - timedelta(days=1) if d.weekday() == 5 else d + timedelta(days=1) if d.weekday() == 6 else d
+        if d.year == year:
+            out.add(d.isoformat())
+    return out
+
+
+def read_through(through, read, failed_before=None):
+    """(the last day whose index counts as read, {day: runs it has failed in}).  read: [(day, status)] oldest first;
+    200 = that day's file.  Any other answer is a failure: the reading counts only up to the day before it, and the day
+    is asked again in the next run - unless it has now failed in FORGIVE_AFTER runs while a later day gave a file (a
+    day the SEC was closed that no calendar knew of): then it is taken as a day without a file."""
+    failed = {d: n for d, n in (failed_before or {}).items()}
     last_file = max((i for i, (_, status) in enumerate(read) if status == 200), default=-1)
+    blocked = False
     for i, (day, status) in enumerate(read):
-        if status == 200 or (status in (403, 404) and i < last_file):
-            through = day
+        if status == 200:
+            failed.pop(day, None)
         else:
-            break
-    return through
+            failed[day] = failed.get(day, 0) + 1
+            if not (failed[day] >= FORGIVE_AFTER and i < last_file):
+                blocked = True
+        if not blocked:
+            through = day
+    return through, {d: n for d, n in failed.items() if not through or d > through}
 
 
 def _div(a, b):
@@ -349,15 +377,15 @@ def filers(index_text, wanted, forms=FORMS):
 
 
 def index_days(through, today, back):
-    """The weekdays whose index is still to read: after the last one read, never further back than `back` days, up to
-    yesterday.  (The SEC takes no filings at a weekend: there is no file to ask for.)"""
+    """The days whose index is still to read: after the last one read, never further back than `back` days, up to
+    yesterday.  (The SEC takes no filings at a weekend or on a federal holiday: there is no file to ask for.)"""
     end = date.fromisoformat(today) - timedelta(days=1)
     start = end - timedelta(days=back - 1)
     if through:
         start = max(start, date.fromisoformat(through) + timedelta(days=1))
-    out = []
+    out, closed = [], federal_holidays(start.year) | federal_holidays(end.year)
     while start <= end:
-        if start.weekday() < 5:
+        if start.weekday() < 5 and start.isoformat() not in closed:
             out.append(start.isoformat())
         start += timedelta(days=1)
     return out
