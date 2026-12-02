@@ -65,14 +65,15 @@ FMP = "https://financialmodelingprep.com/stable/%s?symbol=%s&apikey=%s"
 SEC_INDEX = "https://www.sec.gov/Archives/edgar/daily-index/%d/QTR%d/master.%s.idx"      # every filing of one day, one small file
 SEC_FACTS = "https://data.sec.gov/api/xbrl/companyfacts/CIK%010d.json"                 # one filer's facts; no key; fair access 10 requests a second
 INDEX_DAYS = 50                 # days of the index read on a first run (a whole reporting season); after that, the days since the last one read
-INTAKE_BUDGET_S = 300           # filers' facts are fetched until this many seconds into the run; the rest wait for the next run
+INTAKE_BUDGET_S = 480           # filers' facts are fetched until this many seconds into the run; the rest wait for the next run
+#                                 (ops 7168: 4,236 filers filed in the last fifty days - a first reporting season takes a few nights, the largest first)
 INTAKE_THREADS = 3
 SEC_GAP_S = 0.34                # a pause after each request of each thread: under half the SEC's fair-access rate
 BESIDE = 150                    # tickers a day laid beside FMP's own ratios (0 = none)
 BESIDE_TOP = 30                 # ... of which the largest, every day
 BESIDE_KEEP = 30                # days a ticker's comparison counts in the score
 GAP_S = 0.15
-RAW_BUDGET_S = 620              # the copies kept are read until this many seconds into the run; the rest wait for the next run
+RAW_BUDGET_S = 700              # the copies kept are read until this many seconds into the run; the rest wait for the next run
 READERS, CHUNK = 4, 24
 MIN_SHARE = 0.8                 # fewer tickers than this share of the run before: nothing is written
 PRICE_MAX_AGE = 6               # days
