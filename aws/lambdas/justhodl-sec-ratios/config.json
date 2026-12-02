@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 3008,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Stock ratios (P/E, P/S, P/B, ROE, margins, EV/EBITDA) worked out from companies' own SEC filings, the newest close and shares outstanding, under FMP's field names, once a day; a share of them is laid beside FMP's own. Nothing reads them yet.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-sec-ratios-daily",
+    "cron": "cron(10 7 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Ratios from SEC filings, daily 07:10 UTC (after the day's price file, the shelf's share counts at 04:20 and the filings intake at 06:00)"
+  }
+}
