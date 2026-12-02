@@ -2,7 +2,7 @@
  "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
  "why": "2026-12-02 (Khalid, 2026-12-01: 'The chart's proxy' - step 3 of covering Massive): /stream, /quotes, /ohlc and /poly ask Massive as before and, only when it refuses (HTTP 401 / 402 / 403) or in a rehearsal (a request proving it holds FMP's key), are answered from FMP in Massive's own shape by src/massive-standin.js. Eight hunks; nothing else in the Worker changes.",
  "before_sha256": "08f7a30a6ff14b1eadbb05421d29d5b1ada95f485f319f3b53ad13f2f09e9262",
- "after_sha256": "3eb222e3754fc474fb58eae3daa3b1c3bdf8424d152740ade1ee140f4afa773e",
+ "after_sha256": "9d344046b1497eb21405aa80a612102cd8d5675eed542898ad56f5797a2372c3",
  "replacements": [
   {
    "before": "import {sameCoinDaily, coinbaseProduct, coinbaseCandlesToBars, formingBars, utcToday, bankLastDay, intradayPlan, intradayPages, intradayBars} from './crypto-tape.js';\n",
@@ -30,7 +30,7 @@
   },
   {
    "before": "        const out = JSON.stringify({ ticker, span, mult, bars, count: bars.length, source: tail ? \"forming-session tail\" : \"polygon (warehouse empty)\" });\n",
-   "after": "        const out = JSON.stringify({ ticker, span, mult, bars, count: bars.length, source: tail ? \"forming-session tail\" : (data.stand_in ? \"fmp (warehouse empty)\" : \"polygon (warehouse empty)\") });\n"
+   "after": "        const out = JSON.stringify({ ticker, span, mult, bars, count: bars.length, source: tail ? \"forming-session tail\" : (data.stand_in ? \"polygon stand-in: fmp (warehouse empty)\" : \"polygon (warehouse empty)\")   /* the chart reads volume only from a source it knows; the stand-in keeps the polygon path's handling and says what it is */ });\n"
   },
   {
    "before": "  async fetch(request, env, ctx) {\n    const url = new URL(request.url);\n",

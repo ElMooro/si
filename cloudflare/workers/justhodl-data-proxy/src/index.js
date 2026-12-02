@@ -2332,7 +2332,7 @@ export default {
         const bars = (tail ? (data.results || []).slice(-2) : (data.results || [])).map(b => ({
           time: Math.floor(b.t / 1000), open: b.o, high: b.h, low: b.l, close: b.c, value: b.v,
         }));
-        const out = JSON.stringify({ ticker, span, mult, bars, count: bars.length, source: tail ? "forming-session tail" : (data.stand_in ? "fmp (warehouse empty)" : "polygon (warehouse empty)") });
+        const out = JSON.stringify({ ticker, span, mult, bars, count: bars.length, source: tail ? "forming-session tail" : (data.stand_in ? "polygon stand-in: fmp (warehouse empty)" : "polygon (warehouse empty)")   /* the chart reads volume only from a source it knows; the stand-in keeps the polygon path's handling and says what it is */ });
         const finalResp = new Response(out, {
           headers: { "Content-Type": "application/json", "Cache-Control": `public, max-age=${ttl}`, "X-Cache": "MISS", ...corsHeaders() },
         });

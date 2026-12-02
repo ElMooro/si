@@ -110,7 +110,7 @@ test('switched off, Massive is never asked', async () => {
   assert.equal(r.doc.tickers.AAPL.price, 351.19);
   const o = await ask('/ohlc?ticker=AAPL&span=day&days=30', {env: {MASSIVE_MODE: 'off'}});
   assert.ok(!o.calls.some(c => c.includes('polygon.io') || c.includes('massive.com')));
-  assert.equal(o.doc.source, 'fmp (warehouse empty)');
+  assert.equal(o.doc.source, 'polygon stand-in: fmp (warehouse empty)');
 });
 
 test('a rehearsal is one request with Massive off, and only a holder of FMP\'s key can ask for it', async () => {
@@ -118,7 +118,7 @@ test('a rehearsal is one request with Massive off, and only a holder of FMP\'s k
   let r = await ask('/quotes?tickers=AAPL&rehearse=' + token);
   assert.deepEqual(r.calls, ['financialmodelingprep.com/stable/batch-quote']); assert.equal(r.doc.tickers.AAPL.price, 351.19);
   r = await ask('/ohlc?ticker=AAPL&span=minute&mult=5&days=5&rehearse=' + token);
-  assert.equal(r.doc.source, 'fmp (warehouse empty)'); assert.ok(!r.calls.some(c => c.includes('polygon.io')));
+  assert.equal(r.doc.source, 'polygon stand-in: fmp (warehouse empty)'); assert.ok(!r.calls.some(c => c.includes('polygon.io')));
   for (const bad of [token.replace(/.$/, token.endsWith('0') ? '1' : '0'), 'off', '1', crypto.createHash('sha256').update('massive-off:another-key').digest('hex')]) {
     r = await ask('/quotes?tickers=AAPL&rehearse=' + bad);
     assert.deepEqual(r.calls, ['api.polygon.io/v2/snapshot/locale/us/markets/stocks/tickers'], 'a wrong proof changes nothing');
@@ -134,7 +134,7 @@ test('/ohlc: Massive\'s bars while it answers, FMP\'s daily bars on New York\'s 
   assert.equal(r.doc.source, 'polygon (warehouse empty)'); assert.equal(r.doc.count, 1);
   assert.ok(!r.calls.some(c => c.startsWith('financialmodelingprep.com')));
   r = await ask('/ohlc?ticker=AAPL&span=day&days=4000', {massive: 403});
-  assert.equal(r.doc.source, 'fmp (warehouse empty)'); assert.equal(r.doc.count, DAILY.length);
+  assert.equal(r.doc.source, 'polygon stand-in: fmp (warehouse empty)'); assert.equal(r.doc.count, DAILY.length);
   const last = r.doc.bars[r.doc.bars.length - 1], first = r.doc.bars[0];
   assert.deepEqual(last, {time: Date.UTC(2026, 11, 1, 5) / 1000, open: 200, high: 202, low: 199, close: 201, value: 1000});
   assert.ok(first.time < last.time && r.doc.bars.every((b, i) => !i || b.time > r.doc.bars[i - 1].time), 'oldest first');
@@ -145,7 +145,7 @@ test('/ohlc: Massive\'s bars while it answers, FMP\'s daily bars on New York\'s 
 
 test('/ohlc: bars finer than a day come from FMP\'s own interval, New York\'s clock, and a multiple is formed from it', async () => {
   let r = await ask('/ohlc?ticker=AAPL&span=minute&mult=5&days=5', {massive: 403});
-  assert.equal(r.doc.source, 'fmp (warehouse empty)'); assert.equal(r.doc.count, 4);
+  assert.equal(r.doc.source, 'polygon stand-in: fmp (warehouse empty)'); assert.equal(r.doc.count, 4);
   assert.deepEqual(r.doc.bars[0], {time: Date.UTC(2026, 11, 1, 14, 30) / 1000, open: 10, high: 12, low: 9, close: 11, value: 100});
   assert.ok(r.calls.includes('financialmodelingprep.com/stable/historical-chart/5min'));
   r = await ask('/ohlc?ticker=AAPL&span=minute&mult=10&days=5', {massive: 403});
@@ -212,5 +212,9 @@ test('the stand-in asks FMP only, names no key in what it returns, and the Worke
   assert.ok(!/cusip|isin|figi/i.test(src.replace(/\/\/[^\n]*/g, '')), 'no identifier field is read');
   assert.match(index, /const snapData = await snapshotTickers\(snapUrl, tickers, env, \{ cf: \{ cacheTtl: 30, cacheEverything: true \} \}\);/);
   assert.match(index, /const hostsToTry = abs \? \[""\] : \(massiveOff\(env\) \? \[\] : hosts\);/);
+  /* the chart (jh-chart-engine.js volumeCodec) reads a bar's volume only when the source starts with a name it knows */
+  const chart = fs.readFileSync(path.join(__dirname, '../jh-chart-engine.js'), 'utf8');
+  assert.ok(chart.includes('if(s.indexOf("polygon")===0 || s.indexOf("forming-session")===0) return true;'));
+  assert.ok(index.includes('"polygon stand-in: fmp (warehouse empty)"'));
   assert.match(src, /if \(!massiveOff\(env\)\) \{\n    const r = init \? await fetch\(snapUrl, init\) : await fetch\(snapUrl\);\n    if \(!refused\(r\.status\)\) return r\.json\(\);/);
 });

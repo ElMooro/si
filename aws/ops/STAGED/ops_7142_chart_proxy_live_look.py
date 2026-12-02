@@ -98,7 +98,7 @@ def main(rehearse=False, name=NAME):
                 datetime.fromtimestamp(bars[0]["time"], timezone.utc).isoformat(timespec="minutes"), datetime.fromtimestamp(bars[-1]["time"], timezone.utc).isoformat(timespec="minutes")) if bars else ""))
             if label in ("5 minutes", "1 hour", "1 minute"):
                 check(st == 200 and len(bars) > 20, "/ohlc %s answers with bars" % label)
-                stand_in["ohlc " + label] = str(src).startswith("fmp")
+                stand_in["ohlc " + label] = "fmp" in str(src)
         d, st, _h = get("/poly/ref?ticker=AAPL&_=%d" % stamp)
         d = d or {}
         td = (d.get("tickerDetail") or {}).get("results") or {}
@@ -167,9 +167,13 @@ def main(rehearse=False, name=NAME):
                     asked[:4]))
                 if tf in ("5m", "1h"):
                     shots["2-aapl-%s" % tf] = page.screenshot(type="jpeg", quality=45)
-                    stand_in["browser " + tf] = any(x[3].startswith("fmp") for x in asked)
+                    legend = page.evaluate("() => { const e = Array.from(document.querySelectorAll('div,span')).find(x => /^\\s*Volume\\s/.test(x.textContent || '') && (x.textContent || '').length < 40); return e ? e.textContent.replace(/\\s+/g, ' ').trim() : null; }")
+                    say("   the chart's volume legend on %s: %r" % (tf, legend))
+                    seen[tf]["volume"] = legend
+                    stand_in["browser " + tf] = any("fmp" in x[3] for x in asked)
             check(seen["5m"]["bars"] > 50 and seen["5m"]["step"] == 300, "clicking 5m changed the chart to five-minute candles (%s bars, %s s apart)" % (seen["5m"]["bars"], seen["5m"]["step"]))
             check(seen["1h"]["bars"] > 20 and seen["1h"]["step"] in (3600, 1800), "clicking 1h changed the chart to hourly candles (%s bars, %s s apart)" % (seen["1h"]["bars"], seen["1h"]["step"]))
+            check(all(seen[tf].get("volume") and "Unavailable" not in seen[tf]["volume"] for tf in ("5m", "1h")), "the chart shows volume on both timeframes: %s" % {tf: seen[tf].get("volume") for tf in ("5m", "1h")})
             quotes = [x for x in net if x[0].startswith("/quotes")]
             say("quote requests seen while the chart was open: %s" % quotes[:3])
             say("page errors: %s" % errors[:3])
