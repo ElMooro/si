@@ -53,7 +53,7 @@ def test_config_and_schedule_once_a_day():
     cfg = json.loads(text('aws', 'lambdas', 'justhodl-actions-index', 'config.json'))
     sch = cfg['eventbridge_scheduler']
     assert cfg['runtime'] == 'python3.12' and cfg['handler'] == 'lambda_function.lambda_handler' and len(cfg['description']) <= 256
-    assert cfg['timeout'] == 600 and cfg['memory'] == 1536 and len(sch['description']) <= 256
+    assert cfg['timeout'] == 600 and cfg['memory'] == 2048 and len(sch['description']) <= 256
     assert sch['schedule_name'] == 'justhodl-actions-index-daily' and sch['cron'] == 'cron(40 3 * * ? *)' and sch['timezone'] == 'UTC'
     man = json.loads(text('config', 'schedule-manifest.json'))
     mine = [s for s in man['schedules'] if s['name'] == 'justhodl-actions-index-daily']

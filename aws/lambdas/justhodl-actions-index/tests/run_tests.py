@@ -287,7 +287,7 @@ def test_it_starts_nothing_and_asks_no_provider():
         assert word not in pure, "the builder is pure: " + word
     assert "\x40" not in src and "\x40" not in pure
     cfg = json.load(open(os.path.join(HERE, "..", "config.json"), encoding="utf-8"))
-    assert len(cfg["description"]) <= 256 and cfg["eventbridge_scheduler"]["cron"] == "cron(40 3 * * ? *)" and cfg["memory"] == 1536 and cfg["timeout"] == 600
+    assert len(cfg["description"]) <= 256 and cfg["eventbridge_scheduler"]["cron"] == "cron(40 3 * * ? *)" and cfg["memory"] == 2048 and cfg["timeout"] == 600
 
 
 if __name__ == "__main__":

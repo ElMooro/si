@@ -22,6 +22,7 @@ Events:  {}                    the daily run
 """
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+import gc
 import gzip
 import json
 import os
@@ -140,6 +141,8 @@ def lambda_handler(event, context):
         if dry and event.get("show"):
             account["shown"] = {t: docs.get(t) for t in list(event["show"])[:12]}
         summary["sets"][what] = account
+        del docs, prints, changed                # one set at a time in memory: the first light peaked at 1,381 MB with both alive
+        gc.collect()
     summary["seconds"] = round(time.time() - started, 1)
     if not dry:
         if any(summary["sets"][w].get("written") for w in summary["sets"]) or not state:

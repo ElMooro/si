@@ -100,7 +100,7 @@ def main():
             for t, _, _ in own:
                 per_day[t.date()] = per_day.get(t.date(), 0) + 1
             check(all(n == 1 for n in per_day.values()), "once a day and no more: %s" % {d.isoformat(): n for d, n in sorted(per_day.items())})
-            check(max((secs or 0) for _, secs, _ in own) < 300 and max((mb or 0) for _, _, mb in own) < 1300, "an own run fits the function (600 s, 1,536 MB): longest %s s, most memory %s MB" % (
+            check(max((secs or 0) for _, secs, _ in own) < 300 and max((mb or 0) for _, _, mb in own) < 1500, "an own run fits the function (600 s, 2,048 MB): longest %s s, most memory %s MB" % (
                 max((secs or 0) for _, secs, _ in own), max((mb or 0) for _, _, mb in own)))
         check(not errors, "no time-out, traceback or error line in its log: %s" % errors[:4])
 
