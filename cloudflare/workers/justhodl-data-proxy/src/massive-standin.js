@@ -224,7 +224,7 @@ export async function standInReference(path, env) {
   if ((m = /^\/v1\/related-companies\/([A-Z0-9.\-]{1,12})$/.exec(u.pathname))) {
     const rows = await fmp(`stock-peers?symbol=${encodeURIComponent(fmpSymbol(m[1]))}`, env, 3600);
     if (!rows) return null;
-    return ok({ticker: m[1], results: rows.filter(x => x && x.symbol).map(x => ({ticker: String(x.symbol).replace('-', '.')}))});
+    return ok({ticker: m[1], results: rows.filter(x => x && /^[A-Z]{1,5}(-[A-Z])?$/.test(String(x.symbol || ''))).map(x => ({ticker: String(x.symbol).replace('-', '.')}))});   // US-listed names only
   }
   if ((m = /^\/v2\/snapshot\/locale\/us\/markets\/stocks\/tickers\/([A-Z0-9.\-]{1,12})$/.exec(u.pathname))) {
     const snap = await standInSnapshot([m[1]], env, 15);

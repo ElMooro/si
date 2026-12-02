@@ -34,7 +34,7 @@ function fmpAnswer(u) {
   if (p === 'dividends') return [{symbol: 'AAPL', date: '2026-11-10', recordDate: '2026-11-10', paymentDate: '2026-11-13', declarationDate: '2026-10-30', dividend: 0.27, adjDividend: 0.27, frequency: 'Quarterly', yield: 0.3}];
   if (p === 'splits') return [{symbol: 'AAPL', date: '2020-08-31', numerator: 4, denominator: 1, splitType: 'stock-split'}];
   if (p === 'news/stock') return [{symbol: 'AAPL', publishedDate: '2026-12-01 16:31:00', publisher: 'Example Wire', title: 'A headline', site: 'example.com', text: 'A summary.', url: 'https://example.com/a', image: 'https://img.example/a.jpg'}];
-  if (p === 'stock-peers') return [{symbol: 'MSFT', companyName: 'Microsoft'}, {symbol: 'BRK-B', companyName: 'Berkshire'}];
+  if (p === 'stock-peers') return [{symbol: 'MSFT', companyName: 'Microsoft'}, {symbol: '002241.SZ', companyName: 'Listed elsewhere'}, {symbol: 'BRK-B', companyName: 'Berkshire'}];
   return [];
 }
 

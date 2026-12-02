@@ -159,7 +159,7 @@ jobs:
           # audit 2026-09-08: data-proxy service role + provider keys come from SSM
           # (soft-fail: an absent parameter leaves the existing secret untouched;
           # ops_5219 creates the parameters and re-dispatches this workflow).
-          for pair in "ADMIN_TOKEN:/justhodl/api-admin/token" "POLYGON_KEY:/justhodl/polygon/api-key" "FRED_KEY:/justhodl/fred/api-key" "FMP_KEY:/justhodl/fmp/api-key"; do
+          for pair in "ADMIN_TOKEN:/justhodl/api-admin/token" "POLYGON_KEY:/justhodl/polygon/api-key" "FRED_KEY:/justhodl/fred/api-key" "FMP_KEY:/justhodl/fmp/api-key" "MASSIVE_MODE:/justhodl/massive/mode"; do
             var="${pair%%:*}"; name="${pair#*:}"
             val=$(aws ssm get-parameter --name "$name" --with-decryption --region ${{ secrets.AWS_REGION }} --query 'Parameter.Value' --output text 2>/dev/null || true)
             if [ -n "$val" ] && [ "$val" != "None" ]; then echo "::add-mask::$val"; echo "$var=$val" >> $GITHUB_ENV; echo "ssm: $name -> $var"; else echo "::warning::ssm parameter $name absent -- $var not attached this run"; fi
@@ -215,6 +215,8 @@ jobs:
               if [ -n "${POLYGON_KEY:-}" ]; then echo "$POLYGON_KEY" | wrangler secret put POLYGON_KEY; fi
               if [ -n "${FRED_KEY:-}" ]; then echo "$FRED_KEY" | wrangler secret put FRED_KEY; fi
               if [ -n "${FMP_KEY:-}" ]; then echo "$FMP_KEY" | wrangler secret put FMP_KEY; fi
+              # 2026-12-02: "off" = the chart's proxy never asks Massive (src/massive-standin.js); absent or "auto" = Massive first, FMP on a refusal
+              if [ -n "${MASSIVE_MODE:-}" ]; then echo "$MASSIVE_MODE" | wrangler secret put MASSIVE_MODE; fi
             fi
 
             echo "✅ $w deployed"
