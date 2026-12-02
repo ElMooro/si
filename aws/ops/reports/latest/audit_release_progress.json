@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-02T04:12:59.176483+00:00",
+  "observed_at": "2026-12-02T04:43:30.136736+00:00",
   "runs": [
     {
       "id": 46804697098,
@@ -244,18 +244,18 @@
       "id": 46804133938,
       "path": ".github/workflows/deploy-lambdas.yml",
       "head_sha": "47251a2c13a59b2baa69570928a88f2d2c41e488",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "failure",
       "created_at": "2026-12-02T03:39:10Z",
-      "updated_at": "2026-12-02T03:39:14Z",
+      "updated_at": "2026-12-02T04:42:46Z",
       "jobs": [
         {
           "id": 143197751372,
           "name": "Deploy changed Lambdas",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "failure",
           "started_at": "2026-12-02T03:39:13Z",
-          "completed_at": null,
+          "completed_at": "2026-12-02T04:42:45Z",
           "steps": [
             {
               "number": 1,
@@ -332,68 +332,224 @@
             {
               "number": 10,
               "name": "Deploy each changed Lambda",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "failure",
               "started_at": "2026-12-02T03:46:42Z",
-              "completed_at": null
+              "completed_at": "2026-12-02T04:42:35Z"
             },
             {
               "number": 11,
               "name": "Commit a redacted failure report to main (lanes cannot read job logs)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-02T04:42:35Z",
+              "completed_at": "2026-12-02T04:42:41Z"
             },
             {
               "number": 12,
               "name": "Preserve numbered candidate release evidence",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-02T04:42:41Z",
+              "completed_at": "2026-12-02T04:42:42Z"
             },
             {
               "number": 13,
               "name": "Commit Function URL patches back",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-12-02T04:42:42Z",
+              "completed_at": "2026-12-02T04:42:42Z"
             },
             {
               "number": 14,
               "name": "Summary",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-02T04:42:42Z",
+              "completed_at": "2026-12-02T04:42:42Z"
             },
             {
               "number": 26,
               "name": "Post Configure AWS credentials",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-02T04:42:42Z",
+              "completed_at": "2026-12-02T04:42:42Z"
             },
             {
               "number": 27,
               "name": "Post Use the Lambda runtime's Python for every gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-12-02T04:42:42Z",
+              "completed_at": "2026-12-02T04:42:42Z"
             },
             {
               "number": 28,
               "name": "Post Checkout",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-02T04:42:42Z",
+              "completed_at": "2026-12-02T04:42:42Z"
+            },
+            {
+              "number": 29,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-02T04:42:42Z",
+              "completed_at": "2026-12-02T04:42:42Z"
             }
-          ]
+          ],
+          "failure_diagnostics": {
+            "available": true,
+            "function_failures": [
+              {
+                "function": "justhodl-portfolio-risk",
+                "aws_errors": [],
+                "validation_fields": [],
+                "stages": [],
+                "configuration_errors": [],
+                "transport_flags": []
+              }
+            ],
+            "exception_types": [
+              "RuntimeError"
+            ],
+            "aws_error_codes": [],
+            "missing_modules": [
+              "insider_hygiene"
+            ],
+            "traceback_locations": [],
+            "failed_test_names": [],
+            "javascript_test_locations": [],
+            "failed_javascript_test_numbers": [],
+            "validation_failures": [],
+            "failed_functions": [
+              "justhodl-portfolio-risk"
+            ],
+            "deployed_functions": [
+              "cftc-futures-positioning-agent",
+              "justhodl-alert-backtester",
+              "justhodl-alpha-calibrator",
+              "justhodl-anomaly-detector",
+              "justhodl-asset-compass",
+              "justhodl-backtest-engine",
+              "justhodl-bloomberg-v8",
+              "justhodl-bond-trace",
+              "justhodl-bottom",
+              "justhodl-breadth-thrust",
+              "justhodl-calls-backtest",
+              "justhodl-campaign-scan",
+              "justhodl-chart-data",
+              "justhodl-corporate-actions",
+              "justhodl-correlation-surface",
+              "justhodl-crisis-canaries",
+              "justhodl-crypto-emergence",
+              "justhodl-crypto-etf-flows",
+              "justhodl-crypto-ma200",
+              "justhodl-cycle-clock",
+              "justhodl-cyclical-bagger",
+              "justhodl-deal-scanner",
+              "justhodl-dealer-gex",
+              "justhodl-dislocation-detector",
+              "justhodl-earnings-tracker",
+              "justhodl-edge-discovery",
+              "justhodl-edge-engine",
+              "justhodl-etf-flows",
+              "justhodl-factor-regime",
+              "justhodl-factor-risk",
+              "justhodl-fiat-peg-monitor",
+              "justhodl-floor-audit",
+              "justhodl-gap-metrics",
+              "justhodl-historical-analogs",
+              "justhodl-ignition",
+              "justhodl-impact-graph",
+              "justhodl-implied-prob",
+              "justhodl-industry-rotation",
+              "justhodl-insider-radar",
+              "justhodl-interpretation-grader",
+              "justhodl-intraday-pulse",
+              "justhodl-ka-metrics",
+              "justhodl-khalid-metrics",
+              "justhodl-leaders",
+              "justhodl-leadlag-graph",
+              "justhodl-liquidity-profile",
+              "justhodl-ma-reversion",
+              "justhodl-ma200-reclaim",
+              "justhodl-macro-regime",
+              "justhodl-market-internals",
+              "justhodl-market-map",
+              "justhodl-miss-detector",
+              "justhodl-momentum-scanner",
+              "justhodl-money-flow-state",
+              "justhodl-nobrainer-tracker",
+              "justhodl-opex-calendar",
+              "justhodl-options-analytics",
+              "justhodl-options-flow",
+              "justhodl-options-gamma",
+              "justhodl-outcome-checker",
+              "justhodl-pairs-scanner",
+              "justhodl-paper-book",
+              "justhodl-phase-detector",
+              "justhodl-playbook-engine",
+              "justhodl-pnl-attribution",
+              "justhodl-polygon-fx-regime",
+              "justhodl-polygon-options-flow",
+              "justhodl-portfolio-sizer",
+              "justhodl-post-earnings-mean-rev",
+              "justhodl-pre-pump-detector",
+              "justhodl-price-redundancy",
+              "justhodl-prospective-evaluator",
+              "justhodl-pump-mechanics",
+              "justhodl-readthrough",
+              "justhodl-regime-conditional-trust",
+              "justhodl-resilience",
+              "justhodl-risk-ratios",
+              "justhodl-risk-regime",
+              "justhodl-rotation-dashboard",
+              "justhodl-rotation-radar",
+              "justhodl-seasonality",
+              "justhodl-sector-capital-fusion",
+              "justhodl-sector-emergence",
+              "justhodl-sector-flow-state",
+              "justhodl-sector-rotation",
+              "justhodl-sector-tilt",
+              "justhodl-signal-harvester",
+              "justhodl-signal-portfolio",
+              "justhodl-signal-scorecard",
+              "justhodl-sizing-engine",
+              "justhodl-smart-beta",
+              "justhodl-spx-beaters",
+              "justhodl-spx-ma",
+              "justhodl-stock-volatility",
+              "justhodl-strategy-portfolio",
+              "justhodl-strength",
+              "justhodl-stress-loadings",
+              "justhodl-supply-chain-graph",
+              "justhodl-supply-inflection-scanner",
+              "justhodl-tail-risk",
+              "justhodl-tape-truth",
+              "justhodl-technical-overlays",
+              "justhodl-theme-detector",
+              "justhodl-theme-rotation",
+              "justhodl-thesis-engine",
+              "justhodl-trade-evaluator",
+              "justhodl-trade-journal",
+              "justhodl-trade-logger",
+              "justhodl-trade-ticket-monitor",
+              "justhodl-trade-tickets",
+              "justhodl-tradingview",
+              "justhodl-tv-watchlist-tracker",
+              "justhodl-upside-radar",
+              "justhodl-us-cycle",
+              "justhodl-valuations-agent",
+              "justhodl-vol-regime",
+              "justhodl-wave-signal-logger",
+              "justhodl-wl-engines"
+            ]
+          }
         }
       ]
     },
@@ -4577,358 +4733,6 @@
           "conclusion": "skipped",
           "started_at": "2026-12-02T00:40:23Z",
           "completed_at": "2026-12-02T00:40:23Z",
-          "steps": []
-        }
-      ]
-    },
-    {
-      "id": 46774298297,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "70e816cde4592f3b26e81fc1cbec5a3edc70ac34",
-      "status": "completed",
-      "conclusion": "success",
-      "created_at": "2026-12-01T23:55:37Z",
-      "updated_at": "2026-12-02T00:05:39Z",
-      "jobs": [
-        {
-          "id": 143095620453,
-          "name": "build",
-          "status": "completed",
-          "conclusion": "success",
-          "started_at": "2026-12-01T23:55:40Z",
-          "completed_at": "2026-12-02T00:05:18Z",
-          "steps": [
-            {
-              "number": 1,
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-01T23:55:41Z",
-              "completed_at": "2026-12-01T23:55:43Z"
-            },
-            {
-              "number": 2,
-              "name": "Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-01T23:55:43Z",
-              "completed_at": "2026-12-01T23:56:01Z"
-            },
-            {
-              "number": 3,
-              "name": "Set up Node 22",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-01T23:56:01Z",
-              "completed_at": "2026-12-01T23:56:01Z"
-            },
-            {
-              "number": 4,
-              "name": "Set up Python 3.12 (review hashes are bound to 3.12)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-01T23:56:01Z",
-              "completed_at": "2026-12-01T23:56:02Z"
-            },
-            {
-              "number": 5,
-              "name": "Block published credentials",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-01T23:56:02Z",
-              "completed_at": "2026-12-01T23:56:43Z"
-            },
-            {
-              "number": 6,
-              "name": "Brain publication boundaries",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-01T23:56:43Z",
-              "completed_at": "2026-12-01T23:56:44Z"
-            },
-            {
-              "number": 7,
-              "name": "Frontend + worker behavioural tests",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-01T23:56:44Z",
-              "completed_at": "2026-12-02T00:01:32Z"
-            },
-            {
-              "number": 8,
-              "name": "Public page source syntax and regression gate",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:01:32Z",
-              "completed_at": "2026-12-02T00:01:41Z"
-            },
-            {
-              "number": 9,
-              "name": "Required sovereign page dependency reaches the artifact",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:01:41Z",
-              "completed_at": "2026-12-02T00:01:41Z"
-            },
-            {
-              "number": 10,
-              "name": "Engine wiring registry must match what the pages declare (audit 2026-09-08 C-6)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:01:41Z",
-              "completed_at": "2026-12-02T00:01:41Z"
-            },
-            {
-              "number": 11,
-              "name": "Forbid [object Object] / undefined% literals in any page (page-gate, now blocking)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:01:41Z",
-              "completed_at": "2026-12-02T00:01:42Z"
-            },
-            {
-              "number": 12,
-              "name": "Offline build boundary regression gate",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:01:42Z",
-              "completed_at": "2026-12-02T00:01:43Z"
-            },
-            {
-              "number": 13,
-              "name": "Public artifact boundary regression",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:01:43Z",
-              "completed_at": "2026-12-02T00:01:43Z"
-            },
-            {
-              "number": 14,
-              "name": "Assemble lean site artifact",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:01:43Z",
-              "completed_at": "2026-12-02T00:04:42Z"
-            },
-            {
-              "number": 15,
-              "name": "Build standalone workspace engines from chart-pro (universe-heatmap.html, macro-economic-data.html, assets/jh-workspaces.*)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:04:42Z",
-              "completed_at": "2026-12-02T00:04:42Z"
-            },
-            {
-              "number": 16,
-              "name": "Bake section numbers into every page + ship home layout/registry (ops 5200)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:04:42Z",
-              "completed_at": "2026-12-02T00:04:43Z"
-            },
-            {
-              "number": 17,
-              "name": "Preserve homepage source (offline; no market snapshot)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:04:43Z",
-              "completed_at": "2026-12-02T00:04:43Z"
-            },
-            {
-              "number": 18,
-              "name": "CI gate \u2014 template leaks + dead-paint ratchet",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:04:43Z",
-              "completed_at": "2026-12-02T00:04:43Z"
-            },
-            {
-              "number": 19,
-              "name": "Bake right-rail source references (offline)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:04:43Z",
-              "completed_at": "2026-12-02T00:04:44Z"
-            },
-            {
-              "number": 20,
-              "name": "Bake engine directory (source references; availability unchecked)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:04:44Z",
-              "completed_at": "2026-12-02T00:04:52Z"
-            },
-            {
-              "number": 21,
-              "name": "Preserve provider page source (offline; no live inventory snapshot)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:04:52Z",
-              "completed_at": "2026-12-02T00:04:52Z"
-            },
-            {
-              "number": 22,
-              "name": "Reskin legacy palette -> Amber (all pages; index+screener untouched)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:04:52Z",
-              "completed_at": "2026-12-02T00:04:53Z"
-            },
-            {
-              "number": 23,
-              "name": "Content-hash stamp ALL shared JS/CSS (html + dynamic in-JS refs)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:04:53Z",
-              "completed_at": "2026-12-02T00:04:53Z"
-            },
-            {
-              "number": 24,
-              "name": "Bake SEO layer (canonical/OG/description + sitemap)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:04:53Z",
-              "completed_at": "2026-12-02T00:04:53Z"
-            },
-            {
-              "number": 25,
-              "name": "Build complete producer-to-page data contracts",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:04:53Z",
-              "completed_at": "2026-12-02T00:05:03Z"
-            },
-            {
-              "number": 26,
-              "name": "Final built page syntax gate",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:03Z",
-              "completed_at": "2026-12-02T00:05:12Z"
-            },
-            {
-              "number": 27,
-              "name": "Block repository-only directories in public artifact",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:12Z",
-              "completed_at": "2026-12-02T00:05:12Z"
-            },
-            {
-              "number": 28,
-              "name": "Stamp every page and asset in commit-bound build manifest",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:12Z",
-              "completed_at": "2026-12-02T00:05:13Z"
-            },
-            {
-              "number": 29,
-              "name": "Run actions/upload-pages-artifact@v3",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:13Z",
-              "completed_at": "2026-12-02T00:05:15Z"
-            },
-            {
-              "number": 56,
-              "name": "Post Set up Python 3.12 (review hashes are bound to 3.12)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:15Z",
-              "completed_at": "2026-12-02T00:05:15Z"
-            },
-            {
-              "number": 57,
-              "name": "Post Set up Node 22",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:15Z",
-              "completed_at": "2026-12-02T00:05:16Z"
-            },
-            {
-              "number": 58,
-              "name": "Post Run actions/checkout@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:16Z",
-              "completed_at": "2026-12-02T00:05:16Z"
-            },
-            {
-              "number": 59,
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:16Z",
-              "completed_at": "2026-12-02T00:05:16Z"
-            }
-          ]
-        },
-        {
-          "id": 143100673771,
-          "name": "deploy",
-          "status": "completed",
-          "conclusion": "success",
-          "started_at": "2026-12-02T00:05:24Z",
-          "completed_at": "2026-12-02T00:05:38Z",
-          "steps": [
-            {
-              "number": 1,
-              "name": "Set up job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:24Z",
-              "completed_at": "2026-12-02T00:05:25Z"
-            },
-            {
-              "number": 2,
-              "name": "Run actions/deploy-pages@v4",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:25Z",
-              "completed_at": "2026-12-02T00:05:36Z"
-            },
-            {
-              "number": 3,
-              "name": "Report deploy outcome",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:36Z",
-              "completed_at": "2026-12-02T00:05:36Z"
-            },
-            {
-              "number": 4,
-              "name": "Purge Cloudflare cache on success (ops 4366 \u2014 success path never purged)",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:36Z",
-              "completed_at": "2026-12-02T00:05:37Z"
-            },
-            {
-              "number": 5,
-              "name": "Fail this run when Pages was not deployed",
-              "status": "completed",
-              "conclusion": "skipped",
-              "started_at": "2026-12-02T00:05:37Z",
-              "completed_at": "2026-12-02T00:05:37Z"
-            },
-            {
-              "number": 6,
-              "name": "Complete job",
-              "status": "completed",
-              "conclusion": "success",
-              "started_at": "2026-12-02T00:05:37Z",
-              "completed_at": "2026-12-02T00:05:37Z"
-            }
-          ]
-        },
-        {
-          "id": 143100857501,
-          "name": "self-heal",
-          "status": "completed",
-          "conclusion": "skipped",
-          "started_at": "2026-12-02T00:05:39Z",
-          "completed_at": "2026-12-02T00:05:38Z",
           "steps": []
         }
       ]
