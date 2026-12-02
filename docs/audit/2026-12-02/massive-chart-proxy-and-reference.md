@@ -33,8 +33,12 @@ Live proof (real browser on chart.html, pictures looked at):
 Known differences of the stand-in: no pre-market or after-hours candles (FMP's intraday bars are the regular session);
 hourly candles start on the half hour (9:30 New York) where Massive's start on the hour; bars carry no vw.
 
-Existing defect on Massive's own path, not part of this change: the 1h chart (`/ohlc?span=hour&days=730`) ends on
-2025-03-12 - Massive cuts the answer at 50,000 base bars, oldest first.
+A defect on Massive's own path, seen in the pictures and mended (119cab35): the chart's 1h view ended on 2025-03-12.
+`/ohlc` asked a window oldest-first with `limit=50000`, and Massive counts that limit in BASE bars (the minutes under an
+hour bar), so a long window was cut at the old end - 1h ended 629 days before today, 4h 630, 30m 260 (ops 7149,
+read-only). `massiveBars` now asks bars finer than a day newest-first and turns the answer round; the oldest bar of a
+cut answer is left out. Live look ops 7142 at 03:56 UTC: the 1h view holds 965 bars, the newest of 2026-12-02 00:00 UTC;
+a check now fails the look when the newest candle of a timeframe is more than six days old.
 
 ## 2. The fleet stand-in 1.1.0 - reference rungs
 
