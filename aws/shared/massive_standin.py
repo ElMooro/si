@@ -341,6 +341,13 @@ def _aggs(path, q, now):
     if prev:
         before = _day_before_new_yorks(now) if kind in ("stock", "index") else last_session
         done = [r for r in rows if r[0] <= before.isoformat()]
+        if kind == "stock" and adjusted:
+            # the whole-market day file IS the previous close of every ticker it holds (ops 7177 and 7178: Massive's own
+            # bar on every name asked); a ticker's own file can carry another close for the same session (BRK.B 574.46 / 573.72)
+            market, day = _session_before((before + timedelta(days=1)).isoformat())
+            row = market.get(ticker)
+            if row is not None and (before - datetime.strptime(day, "%Y-%m-%d").date()).days <= STALE_DAYS and (not done or day >= done[-1][0]):
+                done, source = [(day,) + tuple(row)], "whole-market day file"
         if not done or (before - datetime.strptime(done[-1][0], "%Y-%m-%d").date()).days > STALE_DAYS:
             return None
         return _bars_body(ticker, done[-1:], source, kind, with_ticker=True, adjusted=adjusted,

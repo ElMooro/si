@@ -125,15 +125,19 @@ def test_a_tickers_own_file_a_session_behind_is_caught_up_from_the_whole_market_
     s3 = fresh()
     price_bank(s3, "MSFT", DAYS[:-2], base=400.0)                 # its own file stops at Friday Nov 27: Monday and Tuesday are not in it yet
     price_bank(s3, "AAPL", DAYS)                                  # this one is up to date
-    market_file(s3, "2026-11-30", {"MSFT": (480.0, 490.0, 479.0, 487.2, 3000), "AAPL": (1, 2, 1, 2, 9)})
-    market_file(s3, "2026-12-01", {"MSFT": (486.0, 488.0, 470.0, 475.46, 3400), "AAPL": (1, 2, 1, 2, 9)})
+    market_file(s3, "2026-11-30", {"MSFT": (480.0, 490.0, 479.0, 487.2, 3000), "AAPL": (104.0, 106.5, 103.0, 104.9, 1100)})
+    market_file(s3, "2026-12-01", {"MSFT": (486.0, 488.0, 470.0, 475.46, 3400), "AAPL": (105.0, 107.5, 104.0, 105.9, 1200)})
     d = ask("https://api.polygon.io/v2/aggs/ticker/MSFT/prev?adjusted=true")
-    assert d["results"][0]["c"] == 475.46 and d["results"][0]["v"] == 3400 and d["stand_in"]["source"] == "fmp-price-bank+day-files", "yesterday's close, not the day before's"
+    assert d["results"][0]["c"] == 475.46 and d["results"][0]["v"] == 3400 and d["stand_in"]["source"] == "whole-market day file", "yesterday's close, not the day before's"
     assert d["results"][0]["t"] == int(datetime(2026, 12, 1, 9, tzinfo=timezone.utc).timestamp() * 1000)
     rng = ask("https://api.polygon.io/v2/aggs/ticker/MSFT/range/1/day/2026-11-25/2026-12-02?adjusted=true&sort=asc")
     assert [r["c"] for r in rng["results"]] == [403.0, 404.0, 487.2, 475.46] and rng["results"][-1]["t"] == int(datetime(2026, 12, 1, 5, tzinfo=timezone.utc).timestamp() * 1000)
+    assert rng["stand_in"]["source"] == "fmp-price-bank+day-files"
     own = ask("https://api.polygon.io/v2/aggs/ticker/AAPL/prev")
-    assert own["results"][0]["c"] == 106 and own["stand_in"]["source"] == "fmp-price-bank", "a file that is up to date is used as it is"
+    assert own["results"][0]["c"] == 105.9 and own["stand_in"]["source"] == "whole-market day file", "the day file is the previous close of every ticker it holds"
+    assert ask("https://api.polygon.io/v2/aggs/ticker/AAPL/prev?adjusted=false") is None, "as traded needs the ticker's split history"
+    days = ask("https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-27/2026-12-02?adjusted=true")
+    assert [r["c"] for r in days["results"]] == [104, 105, 106] and days["stand_in"]["source"] == "fmp-price-bank", "a range keeps the rows of a file that is up to date"
     price_bank(s3, "THIN", DAYS[:-1])                             # not in Tuesday's whole-market file: it did not trade
     assert ask("https://api.polygon.io/v2/aggs/ticker/THIN/prev")["results"][0]["c"] == 105, "no row in the day file: the newest it has"
     s3 = fresh()
