@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "aws" / "ops"))
 sys.path.insert(0, str(ROOT / "scripts"))
 NAME = "ops_7139_fleet_lane_own_runs_check"
 LIVE = "justhodl-dashboard-live"
-PUSHED = datetime(2026, 12, 2, 21, 31, tzinfo=timezone.utc)   # the fifth fleet deploy (stand-in 1.4.0); the fourth was 2026-12-02 20:22 UTC
+PUSHED = datetime(2026, 12, 3, 0, 14, tzinfo=timezone.utc)   # the sixth fleet deploy (stand-in 1.5.0: the warehouse first); the fifth was 2026-12-02 21:31 UTC
 _MASK = [(re.compile(r"(api_?key=|apikey=|token=|Bearer\s+)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***"),
          (re.compile(r"\b[0-9a-fA-F]{24,}\b"), "[hex]")]
 BAD = '?"Traceback" ?"Task timed out" ?"Runtime exited" ?"errorMessage" ?"Runtime.ImportModuleError"'
@@ -81,7 +81,7 @@ def main():
             try:
                 bad = logs.filter_log_events(logGroupName=group, filterPattern=BAD, startTime=since, limit=20).get("events", [])
                 was = logs.filter_log_events(logGroupName=group, filterPattern=BAD, startTime=day_before, endTime=since, limit=20).get("events", [])
-                said = logs.filter_log_events(logGroupName=group, filterPattern='"massive-standin"', startTime=since, limit=20).get("events", [])
+                said = logs.filter_log_events(logGroupName=group, filterPattern='"massive-standin"', startTime=since, limit=60).get("events", [])
             except Exception:                                # noqa: BLE001
                 continue
             if bad:
@@ -102,7 +102,28 @@ def main():
         r.section("3. where the stand-in spoke")
         for fn, v in sorted(spoke.items()):
             say("   %s: %d line(s) - %s" % (fn, v[0], v[1]))
-        say("%d engines were answered by the warehouse after a refusal from Massive" % len(spoke))
+        say("%d engines carry stand-in lines since the deploy" % len(spoke))
+
+        r.section("3b. the warehouse first: who answered from the warehouse, and what each still sent on to Massive")
+        first, left, refused = [], {}, []
+        for fn in sorted(spoke):
+            try:
+                lines = [e["message"].strip() for e in logs.filter_log_events(logGroupName="/aws/lambda/" + fn, filterPattern='"massive-standin"', startTime=since, limit=60).get("events", [])]
+            except Exception:                                # noqa: BLE001
+                continue
+            if any("warehouse first: answering" in x for x in lines):
+                first.append(fn)
+            if any("Massive refused" in x for x in lines):
+                refused.append(fn)
+            for x in lines:
+                m = re.search(r"nothing held for (\S+) - Massive asked", x)
+                if m:
+                    left.setdefault(m.group(1), set()).add(fn.replace("justhodl-", ""))
+        say("answered from the warehouse first (%d): %s" % (len(first), ", ".join(f.replace("justhodl-", "") for f in first)))
+        say("answered from the warehouse after a refusal from Massive (%d): %s" % (len(refused), ", ".join(f.replace("justhodl-", "") for f in refused)))
+        for kind, who in sorted(left.items()):
+            say("   still Massive's: %s  <- %s" % (kind, ", ".join(sorted(who))))
+        say("%d kinds of request were sent on to Massive by engines on the warehouse first" % len(left))
 
         r.section("4. the switch")
         try:
@@ -110,7 +131,7 @@ def main():
             say("the switch object says: %s" % raw[:120])
         except Exception as e:                               # noqa: BLE001
             say("no switch object (%s): the fleet runs in auto - Massive first, the warehouse on a refusal" % type(e).__name__)
-        r.kv(failed_checks=len(fails), importers=len(deps), fresh=len(fresh), ran=ran, failing_now=len(failed_now), new_failures=len(new_failures), stood_in=len(spoke))
+        r.kv(failed_checks=len(fails), importers=len(deps), fresh=len(fresh), ran=ran, failing_now=len(failed_now), new_failures=len(new_failures), stood_in=len(spoke), warehouse_first=len(first), still_massive_kinds=len(left))
         if fails:
             raise SystemExit(1)
         r.ok("read")

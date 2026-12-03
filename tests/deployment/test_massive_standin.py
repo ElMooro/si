@@ -47,6 +47,7 @@ def fresh(switch=None):
     ms._switch.update(at=0.0, mode="auto")
     ms._said["refused"] = False
     ms._said["first"] = False
+    ms._left.clear()
     for k in ms.STATS:
         ms.STATS[k] = 0
     os.environ.pop("MASSIVE_STANDIN_MODE", None)
@@ -625,6 +626,11 @@ def test_warehouse_first_asks_massive_only_for_what_the_warehouse_does_not_hold(
         live = json.loads(urllib.request.build_opener().open(news, timeout=5).read())
         assert live == {"live": True} and net.calls == [news], "what the warehouse does not hold is Massive's, as before"
         assert ms.STATS["first"] == 1 and ms.mode() == "first"
+        urllib.request.build_opener().open(news, timeout=5).read()
+        assert ms._left == {"/v2/reference/news"} and ms.STATS["sent_on"] == 2, "the kind sent on is named once, by its path alone"
+        assert ms._family("https://api.polygon.io/v3/snapshot/options/AAPL/O:AAPL261218C00200000?apiKey=SECRETKEY") == "/v3/snapshot/options/<name>/<name>"
+        assert ms._family("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/4/hour/2026-10-01/2026-12-01?apiKey=SECRETKEY") == "/v2/aggs/ticker/<name>/range/4/hour/<day>/<day>"
+        assert ms._family("https://api.polygon.io/vX/reference/ipos?apiKey=SECRETKEY") == "/vX/reference/ipos"
     finally:
         unhook(true_open)
     net = Net(403)                                                  # the day the account ends: only the leftovers are refused
@@ -693,7 +699,7 @@ def test_the_shim_installs_it_and_the_banks_never_do():
 def test_it_asks_no_provider_and_prints_no_key():
     src = open(os.path.join(ROOT, "aws", "shared", "massive_standin.py"), encoding="utf-8").read()
     assert "urlopen(" not in src and "financialmodelingprep" not in src and "cboe.com" not in src, "every answer is read from the bucket"
-    assert src.count("print(") == 3 and "_no_key(target)" in src and "\x40" not in src
+    assert src.count("print(") == 4 and "Massive asked\" % kind" in src and "_no_key(target)" in src and "\x40" not in src
     assert 'REFUSALS = (401, 402, 403)' in src and 'SWITCH_KEY = "data/warm/polygon-full/_switch.json"' in src
 
 

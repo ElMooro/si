@@ -82,7 +82,7 @@ MODES = ("auto", "off", "live", "first")
 NEVER_INSTALL_IN = {"justhodl-polygon-full", "justhodl-polygon-eod", "justhodl-polygon-bank", "justhodl-tv-bars", "justhodl-provider-catalog",
                     "justhodl-provider-coverage", "justhodl-polygon-today", "justhodl-us-eod", "justhodl-options-bank"}
 INDEX = {"SPX": "^GSPC", "NDX": "^NDX", "VIX": "^VIX", "DJI": "^DJI", "RUT": "^RUT", "COMP": "^IXIC", "TNX": "^TNX", "DXY": "DX-Y.NYB"}
-STATS = {"first": 0, "asked": 0, "refused": 0, "stood_in": 0, "no_answer": 0, "errors": 0, "bars": 0, "grouped": 0, "snapshot": 0, "options": 0, "reference": 0}
+STATS = {"first": 0, "sent_on": 0, "asked": 0, "refused": 0, "stood_in": 0, "no_answer": 0, "errors": 0, "bars": 0, "grouped": 0, "snapshot": 0, "options": 0, "reference": 0}
 HOST_RE = re.compile(r"^https://api\.(?:polygon\.io|massive\.com)/")
 RANGE_RE = re.compile(r"^/v2/aggs/ticker/([^/]+)/range/(\d+)/([a-z]+)/([^/]+)/([^/]+)/?$")
 PREV_RE = re.compile(r"^/v2/aggs/ticker/([^/]+)/prev/?$")
@@ -116,6 +116,8 @@ ACTION_SORTS = {"dividends": ("ex_dividend_date", "pay_date", "record_date", "de
 _installed = {"done": False, "real": None, "leave": None}
 _switch = {"at": 0.0, "mode": "auto"}
 _said = {"refused": False}
+_left = set()                    # kinds of request this container sent on to Massive in mode "first" (each said once)
+LEFT_SAID_MAX = 8
 _series_cache: dict = {}
 _doc_cache: dict = {}
 _object_cache: dict = {}
@@ -916,6 +918,14 @@ def _no_key(url):
     return re.sub(r"([?&](?:apiKey|apikey)=)[^&]*", r"\1***", str(url))
 
 
+def _family(url):
+    """The kind of a request, for the log: its path with the names and the days taken out.  Never the query, so never a key."""
+    path = urllib.parse.urlsplit(str(url)).path
+    path = re.sub(r"/\d{4}-\d{2}-\d{2}(?=/|$)", "/<day>", path)
+    path = re.sub(r"/(?:[A-Z]{1,2}:)?[A-Z][A-Z0-9.\-]{0,28}(?=/|$)", "/<name>", path)
+    return path[:90]
+
+
 def _refusal(url):
     body = b'{"status":"NOT_AUTHORIZED","request_id":"stand-in","message":"Massive is switched off for this system and the warehouse holds no answer for this request."}'
     return urllib.error.HTTPError(_no_key(url), 403, "Forbidden", _headers(len(body)), io.BytesIO(body))
@@ -949,6 +959,14 @@ def _open(self, fullurl, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
                 _said["first"] = True
                 print("[massive-standin] warehouse first: answering from the warehouse, Massive only for what it does not hold")
             return _Resp(body, _no_key(target))
+        STATS["sent_on"] += 1
+        try:
+            kind = _family(target)
+            if kind not in _left and len(_left) < LEFT_SAID_MAX:
+                _left.add(kind)
+                print("[massive-standin] warehouse first: nothing held for %s - Massive asked" % kind)
+        except Exception:  # noqa: BLE001
+            pass
         return real(self, fullurl, data, timeout)       # the warehouse has no answer: Massive's, as before
     if how == "off":
         body = stand_in(target)
