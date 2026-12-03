@@ -106,8 +106,8 @@ def main():
                         d = json.loads(resp.read())
                     res = d.get("results") if "results" in d else (d.get("ticker") or d.get("tickers"))
                     n = len(res) if isinstance(res, list) else (1 if res else 0)
-                    who = "the warehouse (%s)" % (d.get("stand_in") or {}).get("source") if "stand_in" in d else "Massive"
-                    by_us = "stand_in" in d and not reached
+                    by_us = not reached                      # the door never let the request out
+                    who = ("the warehouse (%s)" % ((d.get("stand_in") or {}).get("source") or "the file as the bank keeps it")) if by_us else "Massive"
                 except urllib.error.HTTPError as e:
                     n, who, by_us = 0, "Massive refused (HTTP %s)" % e.code, False
                 (ours if by_us else theirs).append(label)
