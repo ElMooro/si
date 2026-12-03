@@ -81,3 +81,36 @@ Volume, warehouse over Massive: median 0.998. A day's originals: 197 objects, 1.
 
 Deploy window: the sector engines require the report's compiler to be their own, so the seven engines went out
 together between the last sector run (23:37 UTC) and the report's next run (13:00 UTC).
+
+## 4. The guard for evidence lanes (stand-in 1.6.0, fleet deploy #7, pushed 01:52 UTC, success 02:51 UTC)
+
+Two more engines retain Polygon's answer as Polygon's own bytes and ask with the key in the address while carrying the
+stand-in: the price engine (justhodl-tradingview, `price_io.py`) and justhodl-prospective-evaluator. At a refusal, or
+in mode `first`, the warehouse's answer would have been retained under Polygon's name. Nothing was ever filed that way
+(Massive has refused nothing). A request sent under one of three User-Agents (`EVIDENCE_AGENTS`) is now left to Massive
+in every engine and every mode (proven on the real network, ops 7180). The switch takes `"except": [functions]`.
+The news tracker engine carries the fleet's block. ops 7172 and 7139 after the deploy: clean, 120 of 120.
+
+## 5. Coin volume (ops 7189-7193; justhodl-exchange-bars 1.2.0; stand-in 1.7.0, fleet deploy #8, pushed 03:10 UTC)
+
+| measured | |
+|---|---|
+| the warehouse's coin volume (FMP's dollars traded worldwide / the close) over Massive's (its venues) | 31 times at the median of 307 coins; 1.3 to 399 times for the middle 80% |
+| a factor per coin fitted on the older days, tried on the newest seven | 0.998 at the median; within half to double on 263 of 307; outside a third to triple on 22 (venue changes: HYPE, MLN, WELL) |
+| the stand-in with the factors, beside Massive's own day files (ops 7193, 68 coins) | 1.006 at the median; 66 within half to double; 25.8 times without the factor |
+
+Why it matters: an engine that keeps its own coin series and adds a day at a time would have shown the change of
+source as a volume spike on every coin. justhodl-bottom is such an engine and carries the stand-in; justhodl-katlin is
+one too and does not carry it yet. The coin bank measures each coin's factor while Massive's own files are there
+(median of up to 28 common days) and keeps them in `data/warm/massive-standin/_index/coin-volume-scale.json.gz`; the
+factors stand when Massive's files stop. The stand-in multiplies and says so (`stand_in.volume`).
+
+Also found: the buy desk's coin lane fails TODAY with Massive on - 88 of 93 coins answer "HTTP Error 429" (Massive's
+coin access is the free tier, five requests a minute). Its 4-hour lane works (69 of 70 names).
+
+Sizes of the other lanes (ops 7189): the price engine resolves 168 of 11,097 rows through Polygon; the prospective
+evaluator asks 30 requests a run.
+
+Still to do before the account can end: widen the switch to every engine (with justhodl-bottom left out until the
+factor table exists); justhodl-katlin (the fleet's block, 4-hour bars from FMP, the splits list from the warehouse);
+a named warehouse provider for the price engine and the prospective evaluator; a day with the banks refused.

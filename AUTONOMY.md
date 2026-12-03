@@ -1321,3 +1321,17 @@ were not looked at**, and three things were wrong in what was published for nine
 - `financial-secretary` builds an IPO-calendar address and never asks it; `tape-truth` has not run since August.
   Before building a stand-in for a kind of request, check that a live engine really sends it (ops 7186).
 - A second background test run writing to the same file as one still running garbles both: one output file per run.
+
+### Traps banked - ops 7189-7193 (2026-12-03, coin volume; the buy desk's coin lane)
+
+- Two sources of "the same" series can differ in LEVEL, not only in shape: FMP's coin volume is dollars traded
+  worldwide, Massive's is coins on its venues - 31 times apart at the median coin. Before a source is switched under an
+  engine that keeps its own series and appends a day at a time, lay the two side by side on the days both hold.
+- A factor measured on common days is only measurable while the old source still writes: measure and keep it BEFORE
+  the old source ends (justhodl-exchange-bars 1.2.0; the factors stand afterwards).
+- A deployment test that reads two files (an engine's and a shared one) ties their commits together: if only one side
+  can go first, keep the cross-check in the test of the side that goes second.
+- A held-back commit of the stand-in changes what ops 7172 compares against (the repo's version and bytes): run the
+  check of the deploy before, not after, the next version is committed - and say so in the notes a follow-up reads.
+- `degraded` in an engine's own document is worth reading before planning its rewire: the buy desk said
+  "crypto lane: 88/93 Polygon errors" (HTTP 429) for a provider that was still answering everyone else.
