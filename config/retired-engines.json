@@ -4,10 +4,17 @@
  "switched_off": [
   "ecb-auto-updater",
   "ecb-data-daily-updater",
+  "justhodl-catalyst-clusters",
+  "justhodl-causality-scanner",
+  "justhodl-crypto-funding",
+  "justhodl-dark-pool",
   "justhodl-engine-robustness",
+  "justhodl-feed-catalog",
   "justhodl-hist-banker",
   "justhodl-ici-flows",
   "justhodl-kill-switch",
+  "justhodl-positioning-analog",
+  "justhodl-research-backtest",
   "justhodl-transcript-indexer",
   "ofrapi",
   "treasury-auto-updater"
@@ -70,5 +77,19 @@
   "justhodl-sec-bulk": "Restored 2026-10-23 (Khalid: '100% of the data pulled'): SEC XBRL companyfacts/submissions is the free full-history fundamentals source and the warehouse doctrine (2026-09-02) keeps every provider's history on data.html whether or not a page reads it yet. 'Orphan: nobody reads' was the wrong test for a warehouse lane. Weekly (SEC bulk refreshes nightly; quarterly data) - justhodl-sec-bulk-weekly ENABLED, the hourly/daily copies stay DISABLED.",
   "macro-financial-intelligence": "Restored 2026-11-02 (Khalid: 'turn these on'): it reads FRED (Fed MBS holdings WSHOMCB, DFF, T10Y2Y, DGS10, DGS2) into its own bucket macro-financial-intelligence/latest_brief.json and serves a page from its Function URL (justhodl-ultimate-orchestrator calls it); the Oct 20 'missing key' looked in the wrong bucket. v2.0.1 removed two constants presented as data (health 7.5, liquidity NORMAL), named the MBS series correctly and fixed the page's f-string crash; rule macro-financial-daily-execution rate(1 day) ENABLED (ops 6714).",
   "treasury-api": "Restored 2026-11-02 (Khalid: 'turn these on'): Treasury FiscalData auctions API (TreasuryMarketAPI i1hgpjotq7 + Function URL; called by daily-liquidity-report, fmp-stock-picks-agent, email-reports-v2, ultimate-orchestrator) writing openbb-lambda-data/treasury_historical_comprehensive.json. It had answered nothing since 2026-05-28: FiscalData rejects the old bid_to_cover_ratio:not.is.null filter with HTTP 400 (ops 6713) - fixed; its history update rule (deleted before 2026-10) replaced by the EventBridge Scheduler schedule treasury-api-history-update cron(0 10 ? * MON,THU *) UTC with input {\"source\":\"aws.events\"} (ops 6714; the classic rule quota is full). treasury-auto-updater stays off (it only logged)."
+ },
+ "switched_off_2026_12_03": {
+  "reason": "Khalid, 2026-12-03: \"Only repair the ones we need with data and use that arent duplicate to other engines in my system. The ones that are duplicate retire\"",
+  "engines": {
+   "justhodl-catalyst-clusters": "duplicate: justhodl-catalyst-calendar and justhodl-catalyst-chain are live; published nothing for 67 days",
+   "justhodl-causality-scanner": "no page or engine reads it; lead-lag discovery is covered by justhodl-leadlag-graph and justhodl-edge-discovery; ran into its time limit every run for 43 days",
+   "justhodl-crypto-funding": "duplicate: justhodl-hyperliquid-perps (funding and open interest) and justhodl-crypto-basis are live; published nothing for 85 days; its source's terms keep the data to personal use",
+   "justhodl-dark-pool": "duplicate: justhodl-dark-pool-weekly (FINRA weekly dark-pool file) and justhodl-finra-short (daily short volume) are live; this engine failed every run for 47 days",
+   "justhodl-feed-catalog": "duplicate: justhodl-feed-registry, justhodl-engine-registry and the freshness report are live; failed every run for 15 days",
+   "justhodl-positioning-analog": "duplicate: justhodl-historical-analogs is live; failed every run for 39 days",
+   "justhodl-research-backtest": "duplicate: justhodl-signal-backtest and justhodl-track-record are live; the research desk no longer issues the ratings it graded; failed every run for 52 days"
+  },
+  "record": "docs/audit/2026-12-03/engine-triage.md",
+  "ops": "7208 (dry run), 7209 (apply)"
  }
 }

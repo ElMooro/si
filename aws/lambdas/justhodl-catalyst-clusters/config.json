@@ -10,6 +10,7 @@
     "schedule_name": "justhodl-catalyst-clusters-daily",
     "cron": "cron(15 14 * * ? *)",
     "timezone": "UTC",
+    "state": "DISABLED",
     "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
     "description": "Catalyst clusters daily at 14:15 UTC (after catalyst-classifier)"
   }

@@ -411,7 +411,7 @@
    "expr": "cron(8 14 * * ? *)",
    "kind": "events",
    "name": "causality-scanner-daily-resurrected",
-   "state": "ENABLED",
+   "state": "DISABLED",
    "targets": [
     {
      "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-causality-scanner",
@@ -1083,7 +1083,7 @@
    "expr": "cron(15 6 * * ? *)",
    "kind": "events",
    "name": "feed-catalog-daily",
-   "state": "ENABLED",
+   "state": "DISABLED",
    "targets": [
     {
      "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-feed-catalog",
@@ -3099,7 +3099,7 @@
    "expr": "cron(57 4 * * ? *)",
    "kind": "events",
    "name": "justhodl-crypto-funding-hourly",
-   "state": "ENABLED",
+   "state": "DISABLED",
    "targets": [
     {
      "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-crypto-funding",
@@ -3267,7 +3267,7 @@
    "expr": "cron(31 23 ? * MON-FRI *)",
    "kind": "events",
    "name": "justhodl-dark-pool-daily",
-   "state": "ENABLED",
+   "state": "DISABLED",
    "targets": [
     {
      "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-dark-pool",
@@ -5604,7 +5604,7 @@
    "expr": "cron(40 22 * * ? *)",
    "kind": "events",
    "name": "justhodl-positioning-analog-daily",
-   "state": "ENABLED",
+   "state": "DISABLED",
    "targets": [
     {
      "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-positioning-analog",
@@ -5890,7 +5890,7 @@
    "expr": "cron(2 11 * * ? *)",
    "kind": "events",
    "name": "justhodl-research-backtest-daily",
-   "state": "ENABLED",
+   "state": "DISABLED",
    "targets": [
     {
      "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-research-backtest:live",
@@ -10236,7 +10236,7 @@
    "group": "default",
    "kind": "scheduler",
    "name": "justhodl-catalyst-clusters-daily",
-   "state": "ENABLED",
+   "state": "DISABLED",
    "timezone": "UTC",
    "targets": [
     {

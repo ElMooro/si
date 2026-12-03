@@ -2,6 +2,113 @@
  "generated": "2026-10-20",
  "reason": "Khalid, 2026-10-20: switch off the orphans and the broken writers; delete the idle functions",
  "switch_off": {
+  "ecb-auto-updater": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "ecb-weekly-update",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(0 6 ? * MON *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
+  "ecb-data-daily-updater": {
+   "triggers": [],
+   "tick": "daily-06utc",
+   "hold": false
+  },
+  "justhodl-catalyst-clusters": {
+   "triggers": [
+    {
+     "kind": "sched",
+     "name": "justhodl-catalyst-clusters-daily",
+     "bus": null,
+     "group": "default",
+     "state": "ENABLED",
+     "expr": "cron(15 14 * * ? *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
+  "justhodl-causality-scanner": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "causality-scanner-daily-resurrected",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(8 14 * * ? *)"
+    },
+    {
+     "kind": "rule",
+     "name": "causality-scanner-weekly",
+     "bus": "default",
+     "group": null,
+     "state": "DISABLED",
+     "expr": "cron(0 21 ? * SUN *)"
+    },
+    {
+     "kind": "sched",
+     "name": "causality-scanner-sched",
+     "bus": null,
+     "group": "default",
+     "state": "DISABLED",
+     "expr": "cron(0 21 ? * SUN *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
+  "justhodl-crypto-funding": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "justhodl-crypto-funding-hourly",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(57 4 * * ? *)"
+    },
+    {
+     "kind": "sched",
+     "name": "crypto-funding-sched",
+     "bus": null,
+     "group": "default",
+     "state": "DISABLED",
+     "expr": "cron(15 4 ? * * *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
+  "justhodl-dark-pool": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "justhodl-dark-pool-daily",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(31 23 ? * MON-FRI *)"
+    },
+    {
+     "kind": "rule",
+     "name": "justhodl-dark-pool-weekly",
+     "bus": "default",
+     "group": null,
+     "state": "DISABLED",
+     "expr": "cron(0 14 ? * WED *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
   "justhodl-engine-robustness": {
    "triggers": [
     {
@@ -24,6 +131,28 @@
    "tick": null,
    "hold": false
   },
+  "justhodl-feed-catalog": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "feed-catalog-daily",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(15 6 * * ? *)"
+    },
+    {
+     "kind": "rule",
+     "name": "justhodl-feed-catalog-cadence",
+     "bus": "default",
+     "group": null,
+     "state": "DISABLED",
+     "expr": "cron(50 21 * * ? *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
   "justhodl-hist-banker": {
    "triggers": [
     {
@@ -33,6 +162,20 @@
      "group": "default",
      "state": "ENABLED",
      "expr": "cron(45 4 ? * WED *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
+  "justhodl-ici-flows": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "justhodl-ici-flows-weekly",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(30 16 ? * WED,THU *)"
     }
    ],
    "tick": null,
@@ -52,6 +195,42 @@
    "tick": null,
    "hold": false
   },
+  "justhodl-positioning-analog": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "justhodl-positioning-analog-daily",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(40 22 * * ? *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
+  "justhodl-research-backtest": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "justhodl-research-backtest-daily",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(2 11 * * ? *)"
+    },
+    {
+     "kind": "rule",
+     "name": "null",
+     "bus": "default",
+     "group": null,
+     "state": "DISABLED",
+     "expr": "cron(30 7 ? * * *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
   "justhodl-transcript-indexer": {
    "triggers": [
     {
@@ -61,39 +240,6 @@
      "group": "default",
      "state": "ENABLED",
      "expr": "cron(0 3 * * ? *)"
-    }
-   ],
-   "tick": null,
-   "hold": false
-  },
-  "ecb-auto-updater": {
-   "triggers": [
-    {
-     "kind": "rule",
-     "name": "ecb-weekly-update",
-     "bus": "default",
-     "group": null,
-     "state": "ENABLED",
-     "expr": "cron(0 6 ? * MON *)"
-    }
-   ],
-   "tick": null,
-   "hold": false
-  },
-  "ecb-data-daily-updater": {
-   "triggers": [],
-   "tick": "daily-06utc",
-   "hold": false
-  },
-  "justhodl-ici-flows": {
-   "triggers": [
-    {
-     "kind": "rule",
-     "name": "justhodl-ici-flows-weekly",
-     "bus": "default",
-     "group": null,
-     "state": "ENABLED",
-     "expr": "cron(30 16 ? * WED,THU *)"
     }
    ],
    "tick": null,
@@ -287,5 +433,18 @@
    "restored_at": "2026-10-23",
    "enabled_trigger": "justhodl-sec-bulk-weekly"
   }
+ },
+ "added_2026_12_03": {
+  "reason": "Khalid, 2026-12-03: \"Only repair the ones we need with data and use that arent duplicate to other engines in my system. The ones that are duplicate retire\"",
+  "switch_off": {
+   "justhodl-catalyst-clusters": "duplicate: justhodl-catalyst-calendar and justhodl-catalyst-chain are live; published nothing for 67 days",
+   "justhodl-causality-scanner": "no page or engine reads it; lead-lag discovery is covered by justhodl-leadlag-graph and justhodl-edge-discovery; ran into its time limit every run for 43 days",
+   "justhodl-crypto-funding": "duplicate: justhodl-hyperliquid-perps (funding and open interest) and justhodl-crypto-basis are live; published nothing for 85 days; its source's terms keep the data to personal use",
+   "justhodl-dark-pool": "duplicate: justhodl-dark-pool-weekly (FINRA weekly dark-pool file) and justhodl-finra-short (daily short volume) are live; this engine failed every run for 47 days",
+   "justhodl-feed-catalog": "duplicate: justhodl-feed-registry, justhodl-engine-registry and the freshness report are live; failed every run for 15 days",
+   "justhodl-positioning-analog": "duplicate: justhodl-historical-analogs is live; failed every run for 39 days",
+   "justhodl-research-backtest": "duplicate: justhodl-signal-backtest and justhodl-track-record are live; the research desk no longer issues the ratings it graded; failed every run for 52 days"
+  },
+  "ops": "7208 (dry run), 7209 (apply)"
  }
 }
