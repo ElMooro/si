@@ -128,7 +128,7 @@ def main():
             def one(x):
                 extra = ("%.2f%% of shares out" % x["pso"]) if key in ("largest_of_shares_out", "threshold_like") and x.get("pso") is not None else (
                     "%.1f days of volume" % x["dov"] if key == "largest_days_of_volume" else ("+%s" % money(x.get("chg_usd")) if key == "rises_usd" else (
-                        "%d days" % (x.get("thr") or x["run"]) if key in ("standing",) else ("was %s sh" % format(x["psh"], ",") if key == "cleared" else money(x.get("usd"))))))
+                        "%d days" % x["run"] if key in ("standing",) else ("was %s sh" % format(x["psh"], ",") if key == "cleared" else money(x.get("usd"))))))
                 return "%s %s" % (x["s"], extra)
             r.log("%-34s (%d rows): %s" % (label.get(key, key), len(rows), "; ".join(one(x) for x in rows[:9])))
         names = [x for x in (desk.get("boards") or {}).get("largest_stocks_usd", [])[:5]]

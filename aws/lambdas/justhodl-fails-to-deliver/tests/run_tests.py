@@ -1,5 +1,5 @@
 """Tests for justhodl-fails-to-deliver: the arithmetic (ftd_build) on records shaped as the keeper stores them
-(ops 7223), and the handler end to end on an in-memory bucket. Run: python run_tests.py"""
+(ops 7223; split cases from ops 7227), and the handler end to end on an in-memory bucket. Run: python run_tests.py"""
 import gzip
 import io
 import json
