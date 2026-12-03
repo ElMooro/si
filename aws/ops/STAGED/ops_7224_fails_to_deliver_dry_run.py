@@ -119,6 +119,12 @@ def main():
         tot = desk.get("totals") or {}
         dates = desk.get("dates") or []
         r.log("dollars by date, last ten: %s" % "; ".join("%s %s" % (d[5:], money(v)) for d, v in list(zip(dates, tot.get("usd") or []))[-10:]))
+        src = desk.get("source") or {}
+        r.log("prices set aside as misprints: %s: %s" % (src.get("prices_set_aside"), "; ".join("%s %s reported at %s" % (x["s"], x["date"], x["reported_price"]) for x in (src.get("prices_set_aside_list") or [])[:8])))
+        for m, found in sorted((tot.get("off_scale") or {}).items()):
+            for x in found:
+                r.log("off the scale in %s: %s at %s; the largest: %s" % (m, dates[x["at"]], money(x["value"]) if m == "usd" else format(int(x["value"]), ","),
+                      "; ".join("%s %s" % (w[0], money(w[1]) if m == "usd" else format(int(w[1]), ",")) for w in x["largest"])))
 
         r.section("C. the boards' leaders")
         label = {"largest_usd": "largest in dollars", "largest_stocks_usd": "largest stocks", "largest_funds_usd": "largest funds", "largest_of_shares_out": "largest against shares outstanding",

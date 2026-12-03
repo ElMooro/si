@@ -55,7 +55,7 @@ NOTES = [
     "A balance is the net number of shares that had failed to be delivered at the clearing house as of that settlement date. It is the balance outstanding, not that day's new fails.",
     "The file does not say why delivery failed. A fail is not a count of short sales, and a large balance in a fund often reflects how fund shares are created and settled.",
     "The SEC publishes each half month about two weeks after it ends. A date with no row for a security means none was reported; nothing is filled in.",
-    "Dollars are shares at the SEC's own price column: the security's closing price on the day before.",
+    "Dollars are shares at the SEC's own price column: the security's closing price on the day before. A price over ten times, or under a tenth of, the prices reported on both sides of it is a misprint in the file: it is set aside and that balance carries no dollar figure.",
     "A balance is in the shares of its own date, so the share count is taken back before any split executed after that date; where two readings of the count are held the larger is used. A balance above half the count is set aside and no figure is made from it.",
     "The threshold-like list applies Regulation SHO's test (10,000 shares or more and at least 0.5% of shares outstanding, five settlement days in a row) to these balances. It is this desk's arithmetic, not an exchange's official threshold list.",
 ]
@@ -213,6 +213,7 @@ def lambda_handler(event=None, context=None):
         raise ValueError("records read (%d, %d observations) differ from the summary's count (%s, %s): nothing published" % (
             fold.records, fold.observations, counts.get("cusips"), counts.get("original_rows")))
     read_s = round(time.time() - t0, 1)
+    misprints = B.set_aside_prices(fold)
     n = len(dates)
     as_of = dates[-1]
     missing = []
@@ -235,13 +236,17 @@ def lambda_handler(event=None, context=None):
         "source": {"publisher": "U.S. Securities and Exchange Commission", "file": "Fails-to-Deliver Data", "kept_by": "justhodl-squeeze-fuel",
                    "kept_at": summary.get("generated_at"), "archives": archives, "records": fold.records, "observations": fold.observations,
                    "symbols": len(symbols), "symbols_under_several_records": sum(1 for r in rows if r["recs"] > 1),
-                   "observations_without_a_symbol": fold.no_symbol, "observations_not_read": fold.bad},
+                   "observations_without_a_symbol": fold.no_symbol, "observations_not_read": fold.bad,
+                   "prices_set_aside": len(misprints),
+                   "prices_set_aside_list": [{"s": s, "date": dates[at], "reported_price": p} for s, at, p in misprints[:40]]},
         "warehouse": {"classes": len(classes), "share_counts": len(shares), "volume": len(volume), "volume_sessions": sessions, "missing": missing,
                       "share_counts_through": counted.get("through"), "split_months_read": counted.get("split_months") or [],
                       "counts_taken_back_before_a_split": counted.get("taken_back", 0), "larger_of_two_readings_used": counted.get("larger_reading_used", 0)},
         "rules": {"threshold_shares": B.THRESHOLD_SHARES, "threshold_share_of_shares_out_pct": 100 * B.THRESHOLD_SHARE, "threshold_days": B.THRESHOLD_DAYS,
                   "standing_days": B.STANDING_DAYS, "cleared_lookback_dates": B.CLEARED_LOOKBACK, "board_rows": B.BOARD,
-                  "share_count_fits_up_to_pct": 100 * B.FIT_SHARE, "classes": list(B.CLASSES)},
+                  "share_count_fits_up_to_pct": 100 * B.FIT_SHARE, "classes": list(B.CLASSES),
+                  "price_far_times": B.PRICE_FAR, "price_near_dates": B.PRICE_NEAR_DATES,
+                  "off_scale_times": B.OFF_SCALE, "off_scale_share": B.OFF_SCALE_SHARE, "off_scale_most": B.OFF_SCALE_MOST},
         "notes": NOTES, "headline": head, "totals": tot, "boards": B.boards(rows),
         "table": {"key": TABLE, "rows": len(table["rows"]), "cols": table["cols"]},
         "history": {"prefix": FOLDER + "h/", "files": len(buckets), "rule": "two hex digits: the low byte of the 32-bit FNV-1a hash of the symbol", "symbols": len(symbols)},

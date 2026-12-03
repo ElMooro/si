@@ -17,8 +17,9 @@ date, not that day's new fails; it does not say why delivery failed, and it is n
 Nothing is imputed: a date with no row for a security is "not reported", never a zero that was measured.
 """
 from datetime import date
+import math
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 FIELDS = ("settlement_date", "reported_symbol", "reported_description", "fail_balance_shares", "reported_previous_day_price")
 BOARD = 60                      # rows a board carries; the whole table is its own document
 THRESHOLD_SHARES = 10000        # Regulation SHO's threshold test: 10,000 shares or more ...
@@ -34,6 +35,11 @@ NOT_LISTED = "Not on the exchange list"
 CLASSES = ("Fund", "Stock", "ADR", "Preferred", "Other", NOT_LISTED)        # every class a document can carry; the page draws these
 FIT_SHARE = 0.5                 # a balance above half the share count on its date: the count is set aside, no figure is made
 NEAR_DAYS = 3                   # a split the second bank dates within this many days of one the first has is the same split
+PRICE_FAR = 10.0                # a price over ten times, or under a tenth of, the prices reported on BOTH sides of it ...
+PRICE_NEAR_DATES = 10           # ... each within this many settlement dates, is a misprint: no dollar figure is made from it
+OFF_SCALE = 4.0                 # a date over this many times the value 96% of dates stand at or under is off the chart's scale
+OFF_SCALE_SHARE = 0.04
+OFF_SCALE_MOST = 3              # more dates than this over the bound: the series is simply uneven, nothing is off the scale
 
 
 def number(text):
@@ -76,6 +82,7 @@ class Fold:
         self.series = {}            # symbol -> {date index: [shares, price, usd, records]}
         self.names = {}             # symbol -> the description of its newest observation
         self.records = self.observations = self.no_symbol = self.bad = self.off_calendar = 0
+        self.prices_set_aside = []  # (symbol, date index, the price as reported)
 
     def add(self, record):
         self.records += 1
@@ -118,6 +125,61 @@ class Fold:
         return (self.names.get(symbol) or (0, ""))[1]
 
 
+def far_prices(cells):
+    """Date indexes of one symbol whose reported price cannot be read with the prices around it.
+
+    Read on the kept records (ops 7228): on 2026-06-30 the SEC's file prices IBDR at 24,235.00 between 24.22 and
+    24.23 - a thousand times its neighbours, $147M of fails that are $147K. A price over PRICE_FAR times, or under
+    1/PRICE_FAR of, BOTH neighbouring reported prices, each within PRICE_NEAR_DATES settlement dates, is that kind of
+    misprint. A split moves the price once and it stays moved; a misprint comes back."""
+    idx = sorted(at for at, c in cells.items() if c[1] is not None and c[1] > 0)
+    out = []
+    for k in range(1, len(idx) - 1):
+        a, at, b = idx[k - 1], idx[k], idx[k + 1]
+        if at - a > PRICE_NEAR_DATES or b - at > PRICE_NEAR_DATES:
+            continue
+        p, lo, hi = cells[at][1], min(cells[a][1], cells[b][1]), max(cells[a][1], cells[b][1])
+        if p > PRICE_FAR * hi or p < lo / PRICE_FAR:
+            out.append(at)
+    return out
+
+
+def set_aside_prices(fold):
+    """Withhold every misprinted price (far_prices) from the fold: the balance stays, its price and dollars become
+    "none". -> [(symbol, date index, the price as reported)], kept on the fold for the desk to list."""
+    found = [(symbol, at, cells[at][1]) for symbol, cells in fold.series.items() for at in far_prices(cells)]
+    for symbol, at, _p in found:
+        cell = fold.series[symbol][at]
+        cell[1] = None
+        cell[2] = None if cell[0] else 0.0
+    fold.prices_set_aside = sorted(found, key=lambda x: (x[1], x[0]))
+    return fold.prices_set_aside
+
+
+def off_scale(values):
+    """Date indexes that stand off the scale of the rest (the page mirrors this rule to draw them as broken bars).
+
+    On 2026-06-29 the SEC's file carries one-day balances of 249 million GOOG, 320 million XOM, 178 million PG ...:
+    $435bn against a usual $4bn. That is what was published, so it is shown - but on a chart scaled to it every other
+    date is a line on the floor."""
+    n = len(values)
+    if n < 10:
+        return []
+    ref = sorted(values, reverse=True)[max(1, int(math.ceil(OFF_SCALE_SHARE * n)))]
+    if not ref > 0:
+        return []
+    out = [i for i, v in enumerate(values) if v > OFF_SCALE * ref]
+    return out if len(out) <= OFF_SCALE_MOST else []
+
+
+def largest_on(series, at, measure, n=6):
+    """The symbols that make a date: [[symbol, value]] by dollars ("usd") or shares, largest first."""
+    k = 2 if measure == "usd" else 0
+    found = [(cells[at][k], symbol) for symbol, cells in series.items() if at in cells and cells[at][k]]
+    found.sort(key=lambda x: (-x[0], x[1]))
+    return [[symbol, round(v, 2) if k == 2 else int(v)] for v, symbol in found[:n]]
+
+
 def totals(series, n_dates, classes=None):
     """Per settlement date: securities reported, shares, dollars at the SEC's previous-day price, rows with no
     price; and the same dollars by class when classes are known."""
@@ -139,6 +201,7 @@ def totals(series, n_dates, classes=None):
     out["shares"] = [int(round(v)) for v in out["shares"]]
     out["usd"] = [round(v, 2) for v in out["usd"]]
     out["by_class"] = {k: [round(v, 2) for v in vs] for k, vs in sorted(out["by_class"].items())}
+    out["off_scale"] = {m: [{"at": i, "value": out[m][i], "largest": largest_on(series, i, m)} for i in off_scale(out[m])] for m in ("usd", "shares")}
     return out
 
 

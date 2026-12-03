@@ -149,6 +149,41 @@ class Arithmetic(unittest.TestCase):
                          ["Stock", "Fund", "ADR", "Preferred", "Other", "Other", "Other", B.NOT_LISTED, "Other"])
         self.assertTrue(all(B.class_of(x) in B.CLASSES for x in ("CS", "ETF", "ADRC", "PFD", "RIGHT", None, "anything")))
 
+    def test_a_misprinted_price_is_set_aside_and_a_price_that_stays_moved_is_kept(self):
+        """ops 7228, real records: the SEC's file prices IBDR at 24,235.00 on 2026-06-30 between 24.22 and 24.23."""
+        f = B.Fold(FIELDS, DATES)
+        f.add(record("1", [obs(DATES[3], "IBDR", 100, 24.22), obs(DATES[4], "IBDR", 6078, 24235.0), obs(DATES[5], "IBDR", 50, 24.23)]))
+        f.add(record("2", [obs(DATES[3], "LOWP", 100, 24.0), obs(DATES[4], "LOWP", 100, 0.024), obs(DATES[5], "LOWP", 100, 24.1)]))          # a thousandth
+        f.add(record("3", [obs(DATES[3], "SPLT", 100, 0.04), obs(DATES[4], "SPLT", 100, 4.1), obs(DATES[5], "SPLT", 100, 4.0)]))              # a reverse split: it stays
+        f.add(record("4", [obs(DATES[3], "MOVE", 100, 10.0), obs(DATES[4], "MOVE", 100, 95.0), obs(DATES[5], "MOVE", 100, 10.5)]))            # under ten times: a real day
+        f.add(record("5", [obs(DATES[0], "FARA", 100, 1.0), obs(DATES[11], "FARA", 100, 500.0), obs(DATES[23], "FARA", 100, 1.0)]))           # neighbours too far away to judge
+        f.add(record("6", [obs(DATES[4], "ENDS", 100, 9000.0), obs(DATES[5], "ENDS", 100, 9.0)]))                                             # a first observation has one neighbour
+        self.assertEqual(B.set_aside_prices(f), [("IBDR", 4, 24235.0), ("LOWP", 4, 0.024)])
+        self.assertEqual(f.series["IBDR"][4], [6078.0, None, None, 1])                  # the balance stays; no price, no dollars
+        self.assertEqual((f.series["SPLT"][4][1], f.series["MOVE"][4][1], f.series["FARA"][11][1], f.series["ENDS"][4][1]), (4.1, 95.0, 500.0, 9000.0))
+        t = B.totals(f.series, len(DATES))
+        self.assertEqual((t["no_price"][4], t["securities"][4]), (2, 5))
+        self.assertEqual(B.set_aside_prices(folded()), [])
+
+    def test_a_date_far_off_the_scale_of_the_rest_is_named_with_who_made_it(self):
+        """ops 7228, real records: 2026-06-29 stands at $435bn against a usual $4bn - GOOG, GOOGL, AMD, XOM for one day."""
+        usual = [4.0, 5.0, 3.0, 6.0, 4.5, 7.0, 3.5, 5.5, 4.2, 6.1] * 3
+        self.assertEqual(B.off_scale(usual), [])
+        self.assertEqual(B.off_scale(usual[:12] + [435.0] + usual[12:]), [12])
+        self.assertEqual(B.off_scale(usual + [28.0]), [])                               # exactly four times the reference is on the scale
+        self.assertEqual(B.off_scale(usual + [28.1]), [30])
+        self.assertEqual(B.off_scale([1.0] * 26 + [9.0] * 4), [])                       # four dates far above: an uneven series, not a broken scale
+        self.assertEqual(B.off_scale([0.0] * 28 + [5.0, 9.0]), [])                      # a sparse series has no usual level to stand off
+        self.assertEqual(B.off_scale([1.0, 2.0, 400.0]), [])                            # too short to judge
+        f = B.Fold(FIELDS, DATES)
+        f.add(record("1", [obs(d, "STND", 1000, 10.0) for d in DATES]))
+        f.add(record("2", [obs(DATES[7], "GOOG", 248_973_807, 334.69), obs(DATES[7], "XOM", 320_137_071, 136.54), obs(DATES[7], "TINY", 5, 1.0)]))
+        t = B.totals(f.series, len(DATES))
+        self.assertEqual([x["at"] for x in t["off_scale"]["usd"]], [7])
+        self.assertEqual(t["off_scale"]["usd"][0]["largest"][:2], [["GOOG", round(248_973_807 * 334.69, 2)], ["XOM", round(320_137_071 * 136.54, 2)]])
+        self.assertEqual(t["off_scale"]["shares"][0]["largest"][:2], [["XOM", 320_137_071], ["GOOG", 248_973_807]])
+        self.assertEqual(B.totals(folded().series, len(DATES))["off_scale"], {"usd": [], "shares": []})
+
     def test_splits_are_read_from_both_banks_and_one_split_is_not_counted_twice(self):
         first = [[{"ticker": "LICN", "execution_date": "2026-11-20", "split_from": 100, "split_to": 1}, {"ticker": "BAD", "execution_date": "2026-11-20", "split_from": 0, "split_to": 1}]]
         second = [[{"symbol": "LICN", "date": "2026-11-21", "numerator": 1, "denominator": 100},            # the same split, a day apart
@@ -285,6 +320,7 @@ class Handler(unittest.TestCase):
         self.assertEqual(desk["table"], {"key": "data/fails-to-deliver/table.json", "rows": 5, "cols": list(B.COLS)})
         self.assertIs(desk["calls_eligible"], False)
         self.assertEqual(len(desk["notes"]), 6)
+        self.assertEqual((desk["source"]["prices_set_aside"], desk["source"]["prices_set_aside_list"], desk["totals"]["off_scale"]), (0, [], {"usd": [], "shares": []}))
         wh = desk["warehouse"]
         self.assertEqual((wh["share_counts_through"], wh["split_months_read"], wh["counts_taken_back_before_a_split"], wh["missing"]), ("2026-11-20", ["2026-10", "2026-11"], 1, []))
         table = json.loads(db.objects["data/fails-to-deliver/table.json"])
