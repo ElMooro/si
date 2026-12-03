@@ -25,16 +25,26 @@ Logic:
 Output:
   data/_freshness-monitor.json with last run state
   Telegram + SNS alerts (deduped 4h per key)
+
+v3.1.0 (2026-12-03, after the "648 new stale key(s)" notice that came every morning):
+  - a document stored packed (gzip) is unpacked before it is read; five sound documents were called invalid;
+  - each document is judged against the schedule of the engine that writes it, read from the live engine
+    directory (data/engine-registry.json): a document may reach the flat limit, or 15 hours after its engine's
+    next scheduled run, whichever is later. A weekly engine's document is no longer overdue after 39 hours;
+    the flat limit is never tightened, and an explicit key_overrides entry still decides alone;
+  - the notice names what became overdue SINCE THE RUN BEFORE (the monitor runs once a day; the 4 hour memory
+    made every standing row "new" each morning), with the open total, and a weekly reminder when nothing is new.
+  The report's states and fields are unchanged.
 """
-import os, json, re, time, math, urllib.request, urllib.parse
+import os, json, re, time, math, zlib, calendar, urllib.request, urllib.parse
 import boto3
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from botocore.exceptions import ClientError
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from private_artifact import is_private_source
 from public_brain_projection import FRESHNESS_REASONS, PUBLIC_FRESHNESS_REPORT, sanitize_public
 
-VERSION = "3.0.0"   # audit 2026-09-08 INST-13: content validation, source-vs-artifact age, missing expected outputs, truncation coverage
+VERSION = "3.1.0"   # 3.0.0 audit 2026-09-08 INST-13; 3.1.0 packed documents, each engine's own schedule, a notice of what changed
 REGION = os.environ.get('AWS_REGION', 'us-east-1')
 ACCOUNT = '857687956942'
 BUCKET = os.environ.get('S3_BUCKET', 'justhodl-dashboard-live')
@@ -170,12 +180,172 @@ def list_keys_under_rule(rule):
     return keys, False
 
 
+# ── each engine's own schedule (v3.1.0) ───────────────────────────────────────
+# The flat limit (26 h x 1.5 = 39 h) is right for an engine that runs every day: one missed run and 15 hours.
+# The same idea for any schedule: a document dated t is overdue once its engine's next scheduled run after t is
+# more than GRACE_H hours in the past. The flat limit stays the floor, so this only ever gives a document longer.
+GRACE_H = float(os.environ.get('SCHEDULE_GRACE_H', '15'))
+REGISTRY_KEY = 'data/engine-registry.json'
+REGISTRY_MAX_AGE_H = float(os.environ.get('REGISTRY_MAX_AGE_H', '80'))
+_DOW = {'SUN': 1, 'MON': 2, 'TUE': 3, 'WED': 4, 'THU': 5, 'FRI': 6, 'SAT': 7}
+_MONTH = {m.upper(): i for i, m in enumerate(calendar.month_abbr) if m}
+
+
+def _cron_field(expr, lo, hi, names=None):
+    def val(tok):
+        tok = tok.upper()
+        return names[tok] if names and tok in names else int(tok)
+    out = set()
+    for part in expr.split(','):
+        step = 1
+        if '/' in part:
+            part, s = part.split('/')
+            step = int(s)
+        if part in ('*', '?'):
+            a, b = lo, hi
+        elif '-' in part:
+            a, b = (val(x) for x in part.split('-'))
+        else:
+            a = val(part)
+            b = hi if step > 1 else a
+        if not (lo <= a <= hi and lo <= b <= hi and step >= 1):
+            raise ValueError('schedule field out of range')
+        seq = list(range(a, b + 1)) if a <= b else list(range(a, hi + 1)) + list(range(lo, b + 1))
+        out.update(seq[::step])
+    return sorted(out)
+
+
+def parse_schedule(expr, tz=None):
+    """An EventBridge schedule expression -> a small dict, or None when it is not understood (the flat limit applies)."""
+    try:
+        expr = (expr or '').strip()
+        m = re.fullmatch(r'rate\((\d+)\s+(minute|minutes|hour|hours|day|days)\)', expr)
+        if m:
+            n, unit = int(m.group(1)), m.group(2)
+            hours = n / 60 if unit.startswith('minute') else n if unit.startswith('hour') else n * 24
+            return {'rate_h': hours} if hours > 0 else None
+        m = re.fullmatch(r'cron\((.+)\)', expr)
+        f = m.group(1).split() if m else []
+        if len(f) < 5:
+            return None
+        last_day = f[2].upper() == 'L'
+        zone = None
+        if tz and tz not in ('UTC', 'Etc/UTC', 'GMT', 'Z'):
+            from zoneinfo import ZoneInfo
+            zone = ZoneInfo(tz)
+        return {'minutes': _cron_field(f[0], 0, 59), 'hours': _cron_field(f[1], 0, 23),
+                'doms': None if f[2] in ('*', '?') or last_day else set(_cron_field(f[2], 1, 31)),
+                'months': set(_cron_field(f[3], 1, 12, _MONTH)),
+                'dows': None if f[4] in ('*', '?') else set(_cron_field(f[4], 1, 7, _DOW)),
+                'last_day': last_day, 'zone': zone}
+    except Exception:
+        return None
+
+
+def next_run_after(spec, t):
+    """The first scheduled start strictly after t (timezone-aware), in UTC; None if none within two years."""
+    if 'rate_h' in spec:
+        return t + timedelta(hours=spec['rate_h'])
+    zone = spec.get('zone') or timezone.utc
+    local = t.astimezone(zone)
+    day = local.replace(hour=0, minute=0, second=0, microsecond=0, tzinfo=None)
+    naive = local.replace(tzinfo=None)
+    for _ in range(740):
+        ok = day.month in spec['months']
+        if ok and spec['last_day']:
+            ok = day.day == calendar.monthrange(day.year, day.month)[1]
+        if ok and spec['doms'] is not None:
+            ok = day.day in spec['doms']
+        if ok and spec['dows'] is not None:
+            ok = ((day.weekday() + 1) % 7) + 1 in spec['dows']
+        if ok:
+            for h in spec['hours']:
+                for mi in spec['minutes']:
+                    cand = day.replace(hour=h, minute=mi)
+                    if cand > naive:
+                        return cand.replace(tzinfo=zone).astimezone(timezone.utc)
+        day += timedelta(days=1)
+    return None
+
+
+class Rhythm:
+    """The enabled schedules of one engine."""
+
+    def __init__(self, entries):
+        self.specs = [s for s in (parse_schedule(e, tz) for e, tz in entries) if s]
+
+    def next_after(self, t):
+        runs = [x for x in (next_run_after(s, t) for s in self.specs) if x]
+        return min(runs) if runs else None
+
+
+def allowed_age_h(t, flat_h, rhythms):
+    """Hours a document dated t may reach before it is overdue: the flat limit, or GRACE_H hours after the next
+    scheduled run of the engine that writes it, whichever is later. Several writers: the soonest run decides."""
+    try:
+        runs = [x for x in (r.next_after(t) for r in rhythms or ()) if x]
+        if not runs:
+            return flat_h
+        return max(flat_h, (min(runs) - t).total_seconds() / 3600 + GRACE_H)
+    except Exception:
+        return flat_h
+
+
+def load_rhythms(now, writers):
+    """engine -> Rhythm from the live engine directory, and its lists of written documents added to `writers`.
+    An absent, unreadable or old directory gives {}: every document then keeps the flat limit, as before 3.1.0."""
+    try:
+        raw, _ = _unpack(s3.get_object(Bucket=BUCKET, Key=REGISTRY_KEY)['Body'].read())
+        doc = json.loads(raw)
+        made = _parse_ts(doc.get('generated_at'))
+        if not made or (now - made).total_seconds() / 3600 > REGISTRY_MAX_AGE_H:
+            print("[freshness-monitor] SCHEDULES_UNAVAILABLE directory_old")
+            return {}
+        out = {}
+        for name, rec in (doc.get('engines') or {}).items():
+            if not isinstance(rec, dict):
+                continue
+            entries = [(x.get('expr'), x.get('tz')) for x in rec.get('schedules') or []
+                       if isinstance(x, dict) and x.get('state') == 'ENABLED' and x.get('expr')]
+            rhythm = Rhythm(entries) if entries else None
+            if rhythm and rhythm.specs:
+                out[name] = rhythm
+            for key in rec.get('outs') or []:
+                if isinstance(key, str):
+                    writers.setdefault(key, set()).add(name)
+        return out
+    except Exception:
+        print("[freshness-monitor] SCHEDULES_UNAVAILABLE")
+        return {}
+
+
+def rhythms_for(key, writers, rhythms, manifest):
+    """The schedules that bear on one document; none when a key_overrides entry sets its limit by hand."""
+    if not rhythms or key in ((manifest or {}).get('key_overrides') or {}):
+        return []
+    return [rhythms[e] for e in sorted(writers.get(key, ())) if e in rhythms]
+
+
+# ── packed documents (v3.1.0) ─────────────────────────────────────────────────
+UNPACK_MAX_BYTES = int(os.environ.get('UNPACK_MAX_BYTES', str(32 * 1024 * 1024)))
+
+
+def _unpack(raw, cap=None):
+    """(bytes, whole): a gzip-packed body unpacked up to `cap`; any other body as it is. `whole` is False when the
+    packed stream did not end inside what was read (a ranged head, or a body larger than the cap)."""
+    if raw[:2] != b'\x1f\x8b':
+        return raw, True
+    d = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    out = d.decompress(raw, cap or UNPACK_MAX_BYTES)
+    return out, bool(d.eof)
+
+
 # ── content validation (audit 2026-09-08 INST-13) ─────────────────────────────
 # LastModified only proves a writer ran; it says nothing about what it wrote. For the
 # scoped feeds (depth-1 data/*.json + key_overrides) the body is inspected: a zero-byte or
 # non-JSON object is EMPTY/INVALID, a fresh wrapper whose OWN generated_at is stale is
 # SOURCE_STALE (a writer copying old data forward), and a future timestamp is INVALID.
-VALIDATE_MAX_BYTES = int(os.environ.get('VALIDATE_MAX_BYTES', str(3 * 1024 * 1024)))
+VALIDATE_MAX_BYTES = int(os.environ.get('VALIDATE_MAX_BYTES', str(16 * 1024 * 1024)))   # 3 MB until 3.1.0: desks of 3-7 MB were never read whole
 TS_FIELDS = ('generated_at', 'as_of', 'updated_at', 'updated', 'timestamp', 'ts', 'last_updated', 'run_ts')
 _ts_re = re.compile(r'"(generated_at|as_of|updated_at|updated|timestamp|ts|last_updated|run_ts)"\s*:\s*"([^"]{8,40})"')
 
@@ -191,7 +361,7 @@ def _parse_ts(v):
         return None
 
 
-def validate_body(key, size, max_age_h, now=None, schema=None):
+def validate_body(key, size, max_age_h, now=None, schema=None, rhythms=None):
     """Fetch (bounded) and classify the object's content. Returns a dict of findings."""
     now = now or datetime.now(timezone.utc)
     if is_private_source(key):
@@ -201,8 +371,16 @@ def validate_body(key, size, max_age_h, now=None, schema=None):
         return {'validated': True, 'content_status': 'EMPTY', **failure('ZERO_BYTE_OBJECT')}
     try:
         ts = None
+        head_bytes = None
+        whole = False
         if size <= VALIDATE_MAX_BYTES:
-            body = s3.get_object(Bucket=BUCKET, Key=key)['Body'].read()
+            try:
+                body, whole = _unpack(s3.get_object(Bucket=BUCKET, Key=key)['Body'].read())
+            except zlib.error:
+                return {'validated': True, 'content_status': 'INVALID', **failure('INVALID_JSON')}
+            if not whole:
+                head_bytes = body[:262144]   # packed and larger than the cap once unpacked: its head only
+        if whole:
             try:
                 doc = json.loads(body)
             except Exception:
@@ -228,7 +406,13 @@ def validate_body(key, size, max_age_h, now=None, schema=None):
                             break
             out['n_top_level'] = len(doc) if isinstance(doc, (list, dict)) else None
         else:
-            head = s3.get_object(Bucket=BUCKET, Key=key, Range='bytes=0-65535')['Body'].read().decode('utf-8', 'ignore')
+            if head_bytes is None:
+                head_bytes = s3.get_object(Bucket=BUCKET, Key=key, Range='bytes=0-65535')['Body'].read()
+                try:
+                    head_bytes, _ = _unpack(head_bytes)
+                except zlib.error:
+                    pass
+            head = head_bytes.decode('utf-8', 'ignore')
             m = _ts_re.search(head)
             ts = _parse_ts(m.group(2)) if m else None
             if m:
@@ -243,7 +427,7 @@ def validate_body(key, size, max_age_h, now=None, schema=None):
             if src_age_h < -0.1:
                 out['content_status'] = 'INVALID'
                 out.update(failure('SOURCE_TIME_FUTURE'))
-            elif src_age_h > max_age_h * ALERT_RATIO:
+            elif src_age_h > allowed_age_h(ts, max_age_h * ALERT_RATIO, rhythms):
                 out['content_status'] = 'SOURCE_STALE'
                 out.update(failure('SOURCE_TIME_STALE'))
             else:
@@ -264,8 +448,9 @@ def scoped_key(key, manifest):
     return key in ov or (key.startswith('data/') and '/' not in key[len('data/'):])
 
 
-def load_expected_keys():
+def load_expected_keys(writers=None):
     """Expected outputs from the deploy-time engine manifest (data/engine-manifest.json).
+    `writers`, when given, is filled key -> {every engine that declares it} for the schedule lookup.
     The generator has known false negatives/positives (audit section C), so a declared key that has
     NEVER been seen on S3 is reported as DECLARED_ABSENT (informational); a declared key that WAS seen
     before and is now gone is MISSING (alerting)."""
@@ -281,6 +466,8 @@ def load_expected_keys():
         for k in (eng.get('keys') or []):
             if isinstance(k, str) and k.endswith('.json'):
                 out[k] = eng.get('engine') or eng.get('name')
+                if writers is not None and isinstance(out[k], str):
+                    writers.setdefault(k, set()).add(out[k])
     return out
 
 
@@ -297,8 +484,8 @@ def save_seen_keys(seen):
                   ContentType='application/json', CacheControl='max-age=60, public')
 
 
-def evaluate_key(obj, rule, manifest):
-    """Evaluate one S3 object's freshness."""
+def evaluate_key(obj, rule, manifest, rhythms=None, engine=None):
+    """Evaluate one S3 object's freshness. `rhythms`: the schedules of the engine(s) that write it, if known."""
     key = obj['Key']
     if is_excluded(key, manifest):
         return None
@@ -316,11 +503,12 @@ def evaluate_key(obj, rule, manifest):
         return {'key':key, 'status':'UNKNOWN', **failure('INVALID_FRESHNESS_SLA'), 'age_h':None}
     last_modified = obj['LastModified']
     age_h = (datetime.now(timezone.utc) - last_modified).total_seconds() / 3600
-    alert_threshold = max_age_h * ALERT_RATIO
+    alert_threshold = allowed_age_h(last_modified, max_age_h * ALERT_RATIO, rhythms)
     
     result = {
         'key': key,
-        'max_age_h': max_age_h,
+        # the limit this document is held to: age may reach max_age_h x ALERT_RATIO (its engine's schedule counted in)
+        'max_age_h': round(alert_threshold / ALERT_RATIO, 2),
         'artifact_age_h': round(age_h, 2),
         'age_h': round(age_h, 2),          # kept for v1 consumers (artifact age)
         'last_modified': last_modified.isoformat(),
@@ -333,13 +521,15 @@ def evaluate_key(obj, rule, manifest):
     # audit 2026-09-08 INST-13: a fresh LastModified is not a fresh feed -- inspect scoped bodies
     if True:  # Every declared/enumerated JSON feed is validated, including nested outputs.
         schema = (manifest.get('key_overrides') or {}).get(key)
-        v = validate_body(key, obj.get('Size', 0), max_age_h, schema=schema)
+        v = validate_body(key, obj.get('Size', 0), max_age_h, schema=schema, rhythms=rhythms)
         result.update(v)
         cs = v.get('content_status')
         if cs in ('EMPTY', 'INVALID'):
             result['status'] = cs
         elif cs in ('SOURCE_STALE', 'UNKNOWN', 'UNVERIFIED'):
             result['status'] = 'UNKNOWN' if cs == 'UNVERIFIED' else cs
+    if engine:
+        result['engine'] = engine
     return result
 
 
@@ -371,6 +561,90 @@ def should_alert(key, history):
         return (datetime.now(timezone.utc) - last_ts).total_seconds() / 3600 > DEDUPE_HOURS
     except Exception:
         return True
+
+
+# ── the notice (v3.1.0) ───────────────────────────────────────────────────────
+# A finding is a document that is missing, unreadable, dated too long ago, or written too long ago for the
+# schedule of the engine that writes it. A document that is only undated (UNKNOWN) and was written inside its
+# limit is "unverified": it stays in the report and in the totals, and is never announced as overdue.
+PROBLEM_STATES = ('STALE', 'SOURCE_STALE', 'MISSING', 'INVALID', 'EMPTY')
+HARD_STATES = ('INVALID', 'EMPTY', 'MISSING')
+REMINDER_DAYS = float(os.environ.get('REMINDER_DAYS', '6.5'))
+
+
+def overdue(row):
+    if row.get('status') in PROBLEM_STATES:
+        return True
+    age, limit = row.get('artifact_age_h'), row.get('max_age_h')
+    return (isinstance(age, (int, float)) and isinstance(limit, (int, float)) and not isinstance(age, bool)
+            and limit > 0 and age > limit * ALERT_RATIO)
+
+
+def load_previous():
+    """key -> was it a finding in the report of the run before; None when there is no usable report to compare with."""
+    try:
+        doc = json.loads(s3.get_object(Bucket=BUCKET, Key='data/_freshness-monitor.json')['Body'].read())
+        rows = doc.get('results')
+        if doc.get('status') not in ('HEALTHY', 'DEGRADED') or not isinstance(rows, list) or not rows:
+            return None
+        return {r['key']: overdue(r) for r in rows if isinstance(r, dict) and isinstance(r.get('key'), str)}
+    except Exception:
+        return None
+
+
+def _past_limit(r):
+    """How far past its limit, as a ratio (1.0 = at the limit); 0 when it cannot be told."""
+    age = r.get('source_age_h') if r.get('status') == 'SOURCE_STALE' else r.get('artifact_age_h')
+    limit = (r.get('max_age_h') or 0) * ALERT_RATIO
+    return age / limit if isinstance(age, (int, float)) and limit else 0.0
+
+
+def notice_line(r):
+    def h(x):
+        return f"{x:.0f} h" if isinstance(x, (int, float)) else "an unknown time"
+    st = r.get('status')
+    who = f" <- {r['engine']}" if isinstance(r.get('engine'), str) else ''
+    limit = h((r.get('max_age_h') or 0) * ALERT_RATIO) if r.get('max_age_h') else 'unknown'
+    if st == 'MISSING':
+        what = 'the expected document is absent'
+    elif st in ('INVALID', 'EMPTY'):
+        what = r.get('reason') or 'unreadable'
+    elif st == 'SOURCE_STALE':
+        what = f"its own date is {h(r.get('source_age_h'))} old; written {h(r.get('artifact_age_h'))} ago (limit {limit})"
+    else:
+        what = f"written {h(r.get('artifact_age_h'))} ago (limit {limit})"
+    severity = "🔴" if (st in HARD_STATES or _past_limit(r) > 3) else "🟡"
+    return f"{severity} `{r['key']}` [{st}]{who}\n     {what}"
+
+
+def compose_notice(new_rows, standing_rows, counts, compared=True):
+    """(subject, text). new_rows: findings that were not findings at the run before, most serious first.
+    standing_rows: the weekly reminder's rows, or None. counts: open, scheduled, unverified, tracked, cleared."""
+    n_open, cleared = counts['open'], counts.get('cleared')
+    if not compared:
+        head = f"{len(new_rows)} overdue (no earlier run to compare with)"
+    elif new_rows:
+        head = f"{len(new_rows)} newly overdue since the last run"
+    else:
+        head = "nothing new since the last run"
+    if cleared:
+        head += f", {cleared} cleared"
+    lines = [f"🕰️ *FRESHNESS MONITOR* — {head}",
+             f"Open in all: {n_open} of {counts['tracked']} tracked documents ({counts['scheduled']} of them written by an engine "
+             f"with a live schedule). {counts['unverified']} more carry no date of their own or were too large to read whole; "
+             f"they are not counted as overdue."]
+    for r in new_rows[:12]:
+        lines.append(notice_line(r))
+    if len(new_rows) > 12:
+        lines.append(f"\n_+{len(new_rows) - 12} more, see data/_freshness-monitor.json_")
+    if standing_rows:
+        lines.append(f"\n*Still open (weekly reminder)* - engines with a live schedule first, most recently overdue first:")
+        for r in standing_rows[:12]:
+            lines.append(notice_line(r))
+        if len(standing_rows) > 12:
+            lines.append(f"\n_+{len(standing_rows) - 12} more, see data/_freshness-monitor.json_")
+    subject = f"Freshness: {len(new_rows)} new, {n_open} open" + (f", {cleared} cleared" if cleared else '')
+    return subject[:100], "\n".join(lines)
 
 
 def failure(code):
@@ -430,7 +704,21 @@ def lambda_handler(event=None, context=None):
     if not isinstance(rules, list) or not rules or any(not isinstance(r, dict) or not isinstance(r.get('prefix', 'data/'), str) for r in rules):
         return publish_unknown('FRESHNESS_MANIFEST_INVALID', mode=mode)
     print(f"[freshness-monitor] {len(rules)} rule(s) in manifest")
-    
+
+    # v3.1.0: who writes each document, and on which schedule - read once, before any document is judged.
+    writers, expected_failed = {}, False
+    try:
+        expected = load_expected_keys(writers)
+    except Exception:
+        expected, expected_failed = {}, True
+    rhythms = load_rhythms(datetime.now(timezone.utc), writers)
+    print(f"[freshness-monitor] schedules={len(rhythms)} documents_with_writer={len(writers)}")
+
+    def judge(obj, rule):
+        names = sorted(writers.get(obj['Key'], ()))
+        return evaluate_key(obj, rule, manifest, rhythms_for(obj['Key'], writers, rhythms, manifest),
+                            names[0] if len(names) == 1 else None)
+
     # Walk each rule
     all_results = []
     coverage = {'rules': [], 'truncated_rules': [], 'keys_enumerated': 0, 'bodies_validated': 0, 'private_sources_excluded': 0, 'expected_private_sources_excluded': 0}
@@ -455,16 +743,14 @@ def lambda_handler(event=None, context=None):
             if obj['Key'] in present:
                 continue
             present.add(obj['Key'])
-            r = evaluate_key(obj, rule, manifest)
+            r = judge(obj, rule)
             if r is not None:
                 all_results.append(r)
                 if r.get('validated'):
                     coverage['bodies_validated'] += 1
 
     # audit 2026-09-08 INST-13: expected outputs that are ABSENT never entered the result set before.
-    try:
-        expected = load_expected_keys()
-    except Exception:
+    if expected_failed:
         return publish_unknown('EXPECTED_MANIFEST_UNAVAILABLE', coverage, mode, all_results)
     seen = {k: v for k, v in load_seen_keys().items() if not is_private_source(k)}
     now_iso_seen = datetime.now(timezone.utc).isoformat()
@@ -507,7 +793,7 @@ def lambda_handler(event=None, context=None):
             continue
         obj['Key'] = k
         obj['Size'] = obj.get('ContentLength', obj.get('Size', 0))
-        result = evaluate_key(obj, rule, manifest)
+        result = judge(obj, rule)
         if result is not None:
             result['engine'] = eng
             all_results.append(result)
@@ -532,9 +818,21 @@ def lambda_handler(event=None, context=None):
     # alerts cover every non-fresh state, not only LastModified age
     stale = stale + invalid + source_stale + missing + unknown
     
-    # Dedupe alerts
+    # v3.1.0: the notice is about what CHANGED. The monitor runs once a day, so the 4 hour memory let every
+    # standing row through as "new" each morning (640 a day); the report of the run before is the memory now.
     history = load_alert_history() if not quiet else {}
-    new_alerts = [r for r in stale if should_alert(r['key'], history)]
+    problems = [r for r in stale if overdue(r)]
+    previous = load_previous() if not quiet else None
+    open_now = {r['key'] for r in problems}
+    if previous is None:
+        findings, cleared = problems, None
+    else:
+        findings = [r for r in problems if not previous.get(r['key'], False)]
+        cleared = sum(1 for k, was in previous.items() if was and k not in open_now)
+    new_alerts = [r for r in findings if should_alert(r['key'], history)]
+    scheduled = {r['key'] for r in problems if rhythms_for(r['key'], writers, rhythms, manifest)}
+    print(f"[freshness-monitor] findings={len(problems)} with_live_schedule={len(scheduled)} new={len(new_alerts)} "
+          f"cleared={cleared} unverified={len(stale) - len(problems)} compared={previous is not None}")
 
     # v1.2 escalation: persistent staleness must not hide behind dedupe.
     # If anything is >3x past its SLA (or >=10 keys stale), send an un-deduped
@@ -559,31 +857,35 @@ def lambda_handler(event=None, context=None):
 
     suppressed = len(stale) - len(new_alerts)
     
-    # Send digest
+    # Send the notice: what became overdue since the run before; once a week also what is still open.
     sent_telegram = False
     sent_sns = False
-    if new_alerts and not quiet:
-        new_alerts.sort(key=lambda r: ((r.get('age_h') or 0) / (r.get('max_age_h') or 1)) if r.get('status') == 'STALE' else 1e9, reverse=True)
-        lines = [f"🕰️ *FRESHNESS MONITOR* — {len(new_alerts)} new stale key(s)"]
-        for r in new_alerts[:12]:
-            ratio = (r['age_h'] / r['max_age_h']) if (r.get('age_h') is not None and r.get('max_age_h')) else 99.0
-            severity = "🔴" if (ratio > 3 or r.get('status') in ('INVALID', 'EMPTY', 'MISSING')) else "🟡"
-            lines.append(f"{severity} `{r['key']}` [{r.get('status')}]")
-            if r.get('status') == 'STALE':
-                lines.append(f"     {r['age_h']}h old (max {r['max_age_h']}h, ratio {ratio:.1f}×)")
-            else:
-                lines.append(f"     {r.get('reason') or r.get('last_seen') or ''}")
-        if len(new_alerts) > 12:
-            lines.append(f"\n_+{len(new_alerts)-12} more, see data/_freshness-monitor.json_")
-        if suppressed:
-            lines.append(f"\n_({suppressed} suppressed by {DEDUPE_HOURS}h dedupe)_")
-        digest = "\n".join(lines)
+    stamp = datetime.now(timezone.utc).timestamp()
+    try:
+        reminder_due = stamp - float(history.get('_standing') or 0) > REMINDER_DAYS * 86400
+    except Exception:
+        reminder_due = True
+    reminder = bool(problems) and reminder_due and previous is not None
+    if not quiet and (new_alerts or reminder):
+        new_alerts.sort(key=lambda r: (0 if r.get('status') in HARD_STATES else 1, -_past_limit(r)))
+        standing = None
+        if reminder:
+            named = {r['key'] for r in new_alerts}
+            standing = sorted((r for r in problems if r['key'] not in named),
+                              key=lambda r: (0 if r.get('status') in ('INVALID', 'EMPTY') else 1,
+                                             0 if r['key'] in scheduled else 1,
+                                             r.get('artifact_age_h') if isinstance(r.get('artifact_age_h'), (int, float)) else 1e12))
+        subject, digest = compose_notice(new_alerts, standing, {'open': len(problems), 'scheduled': len(scheduled),
+                                         'unverified': len(stale) - len(problems), 'tracked': len(all_results),
+                                         'cleared': cleared}, compared=previous is not None)
         sent_telegram = send_telegram(digest)
-        sent_sns = publish_sns(f"Freshness: {len(new_alerts)} stale", digest)
-        
+        sent_sns = publish_sns(subject, digest)
+
         now_iso = datetime.now(timezone.utc).isoformat()
         for r in new_alerts:
             history[r['key']] = now_iso
+        if reminder:
+            history['_standing'] = stamp
         save_alert_history(history)
     
     # Run state

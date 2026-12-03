@@ -291,6 +291,221 @@ def test_projection_whitelists_diagnostics_and_withholds_unmarked_legacy():
     assert safe["results"][0]["reason"] == "Content inspection unavailable."
     assert sanitize_public("data/_freshness-monitor.json", safe) == safe
 
+# ── v3.1.0: packed documents, each engine's own schedule, a notice of what changed ──────────────────────────────
+def _gz(doc):
+    import gzip
+    return gzip.compress(json.dumps(doc).encode())
+
+
+def test_packed_document_is_unpacked_before_it_is_read():
+    packed = _gz({"generated_at": _iso(1), "rows": [1, 2, 3]})
+    old = _gz({"generated_at": _iso(300), "rows": [1]})
+    broken = b"\x1f\x8b" + b"not a gzip stream at all"
+    mod, s3 = _load({"data/p.json": packed, "data/o.json": old, "data/x.json": broken, "data/e.json": _gz({})})
+    ok = mod.validate_body("data/p.json", len(packed), 26)
+    assert ok["content_status"] == "OK" and ok["validated"] is True and ok["n_top_level"] == 2, ok
+    assert mod.validate_body("data/o.json", len(old), 26)["content_status"] == "SOURCE_STALE"
+    assert mod.validate_body("data/x.json", len(broken), 26)["content_status"] == "INVALID"
+    assert mod.validate_body("data/e.json", 20, 26)["content_status"] == "EMPTY"
+    # a packed document too large to read whole: the head of the UNPACKED text is searched, not the packed bytes
+    mod.VALIDATE_MAX_BYTES = 10
+    head = mod.validate_body("data/p.json", len(packed), 26)
+    assert head["content_status"] == "UNKNOWN" and head["source_ts_field"] == "generated_at" and head["partial_validation"], head
+    assert mod.validate_body("data/o.json", len(old), 26)["content_status"] == "SOURCE_STALE"
+    mod.VALIDATE_MAX_BYTES = 10 ** 9
+    mod.UNPACK_MAX_BYTES = 8          # larger than the cap once unpacked -> head only, never a false "invalid"
+    capped = mod.validate_body("data/p.json", len(packed), 26)
+    assert capped.get("partial_validation") and capped["content_status"] in ("UNKNOWN", "SOURCE_STALE"), capped
+    assert mod._unpack(b'{"a":1}') == (b'{"a":1}', True)
+
+
+def test_schedule_calendar_walks_the_real_pause():
+    mod, _ = _load({})
+    utc = timezone.utc
+    fri = datetime(2026, 12, 4, 21, 30, tzinfo=utc)          # a Friday, after the 21:25 run
+    def nxt(expr, t, tz=None):
+        return mod.next_run_after(mod.parse_schedule(expr, tz), t)
+    assert nxt("cron(25 21 ? * MON-FRI *)", fri) == datetime(2026, 12, 7, 21, 25, tzinfo=utc)      # Monday
+    assert nxt("cron(57 7 * * ? *)", fri) == datetime(2026, 12, 5, 7, 57, tzinfo=utc)
+    assert nxt("cron(0 9 ? * SUN *)", fri) == datetime(2026, 12, 6, 9, 0, tzinfo=utc)
+    assert nxt("cron(0 9 ? * 1 *)", fri) == datetime(2026, 12, 6, 9, 0, tzinfo=utc)               # 1 = Sunday at AWS
+    assert nxt("cron(30 13 ? * TUE-SAT *)", fri) == datetime(2026, 12, 5, 13, 30, tzinfo=utc)
+    assert nxt("cron(0 6 1 * ? *)", fri) == datetime(2027, 1, 1, 6, 0, tzinfo=utc)
+    assert nxt("cron(0 12 L * ? *)", fri) == datetime(2026, 12, 31, 12, 0, tzinfo=utc)
+    assert nxt("cron(15 * * * ? *)", fri) == datetime(2026, 12, 4, 22, 15, tzinfo=utc)
+    assert nxt("cron(0 0/6 * * ? *)", fri) == datetime(2026, 12, 5, 0, 0, tzinfo=utc)
+    assert nxt("rate(7 days)", fri) == fri + timedelta(days=7)
+    assert nxt("cron(0 9 ? * * *)", datetime(2026, 12, 4, 9, 0, tzinfo=utc)) == datetime(2026, 12, 5, 9, 0, tzinfo=utc), "strictly after"
+    for unknown in ("cron(0 8 ? * 2#1 *)", "cron(0 8 15W * ? *)", "cron(61 8 * * ? *)", "every day", "", None, "cron(0 8)"):
+        assert mod.parse_schedule(unknown) is None, unknown
+    ny = nxt("cron(30 16 ? * MON-FRI *)", fri, "America/New_York")       # 16:30 New York on Friday = 21:30 UTC
+    assert ny == datetime(2026, 12, 7, 21, 30, tzinfo=utc), ny
+
+
+def test_a_document_is_held_to_its_own_engines_schedule_and_never_tighter_than_the_flat_limit():
+    mod, _ = _load({})
+    now = datetime.now(timezone.utc)
+    flat = 26 * mod.ALERT_RATIO
+    weekly = mod.Rhythm([("rate(7 days)", None)])
+    hourly = mod.Rhythm([("rate(1 hour)", None)])
+    t = now - timedelta(hours=60)
+    assert mod.allowed_age_h(t, flat, [weekly]) == 7 * 24 + mod.GRACE_H
+    assert mod.allowed_age_h(t, flat, [hourly]) == flat, "an engine that runs more often never tightens the flat limit"
+    assert mod.allowed_age_h(t, flat, [weekly, hourly]) == flat, "several writers: the soonest run decides"
+    assert mod.allowed_age_h(t, flat, []) == flat and mod.allowed_age_h(t, flat, None) == flat
+    assert mod.allowed_age_h(t, flat, [mod.Rhythm([("cron(0 8 ? * 2#1 *)", None)])]) == flat, "not understood -> flat"
+    daily = mod.Rhythm([("rate(1 day)", None)])
+    assert mod.allowed_age_h(t, flat, [daily]) == flat == 24 + mod.GRACE_H, "the flat limit IS one missed daily run and 15 hours"
+
+    body = lambda hours: json.dumps({"generated_at": _iso(hours), "rows": [1]}).encode()
+    mod, s3 = _load({"data/w.json": body(60), "data/late.json": body(200)})
+    obj = lambda key, hours: {"Key": key, "Size": 60, "LastModified": datetime.now(timezone.utc) - timedelta(hours=hours)}
+    rule = {"default_max_age_h": 26}
+    weekly = [mod.Rhythm([("rate(7 days)", None)])]
+    flat_row = mod.evaluate_key(obj("data/w.json", 60), rule, {})
+    assert flat_row["status"] == "SOURCE_STALE" and flat_row["max_age_h"] == 26, flat_row
+    row = mod.evaluate_key(obj("data/w.json", 60), rule, {}, weekly, "justhodl-weekly")
+    assert row["status"] == "FRESH" and row["engine"] == "justhodl-weekly", row
+    assert abs(row["max_age_h"] * mod.ALERT_RATIO - (168 + mod.GRACE_H)) < 0.02, row
+    late = mod.evaluate_key(obj("data/late.json", 200), rule, {}, weekly)
+    assert late["status"] == "SOURCE_STALE" and "engine" not in late, late       # a missed weekly run and 15 h
+    undated = {"Key": "data/none.json", "Size": 9, "LastModified": datetime.now(timezone.utc) - timedelta(hours=200)}
+    s3.objects["data/none.json"] = b'{"rows":[1]}'
+    u = mod.evaluate_key(undated, rule, {}, weekly)
+    assert u["status"] == "UNKNOWN" and mod.overdue(u) is True, "undated AND written too long ago is a finding"
+    undated["LastModified"] = datetime.now(timezone.utc) - timedelta(hours=60)
+    u = mod.evaluate_key(undated, rule, {}, weekly)
+    assert u["status"] == "UNKNOWN" and mod.overdue(u) is False, "undated but inside its limit is only unverified"
+
+
+def _registry(hours_ago=2, **engines):
+    return json.dumps({"generated_at": _iso(hours_ago), "engines": engines}).encode()
+
+
+def test_schedules_come_from_the_live_engine_directory_and_an_explicit_limit_decides_alone():
+    rec = lambda expr, state="ENABLED", outs=(): {"schedules": [{"kind": "scheduler", "state": state, "expr": expr, "tz": "UTC"}], "outs": list(outs)}
+    reg = _registry(2, **{"justhodl-weekly": rec("cron(0 9 ? * SUN *)", outs=["data/w.json"]),
+                         "justhodl-off": rec("cron(0 9 ? * SUN *)", "DISABLED", ["data/off.json"]),
+                         "justhodl-blank": {"schedules": [{"kind": "scheduler", "state": "ENABLED", "expr": None}], "outs": ["data/b.json"]},
+                         "justhodl-odd": rec("cron(0 8 ? * 2#1 *)", outs=["data/odd.json"])})
+    mod, s3 = _load({"data/engine-registry.json": reg})
+    writers = {"data/w.json": {"justhodl-other"}}
+    rhythms = mod.load_rhythms(datetime.now(timezone.utc), writers)
+    assert set(rhythms) == {"justhodl-weekly"}, rhythms
+    assert writers["data/w.json"] == {"justhodl-other", "justhodl-weekly"} and writers["data/off.json"] == {"justhodl-off"}
+    assert len(mod.rhythms_for("data/w.json", writers, rhythms, {})) == 1
+    assert mod.rhythms_for("data/off.json", writers, rhythms, {}) == [] and mod.rhythms_for("data/unknown.json", writers, rhythms, {}) == []
+    assert mod.rhythms_for("data/w.json", writers, rhythms, {"key_overrides": {"data/w.json": 30}}) == [], "a hand-set limit decides alone"
+    for bad in (_registry(200, **{"justhodl-weekly": rec("rate(7 days)")}), b"not json", _gz({"generated_at": "garbage"})):
+        mod, s3 = _load({"data/engine-registry.json": bad})
+        assert mod.load_rhythms(datetime.now(timezone.utc), {}) == {}, "an old or unreadable directory keeps the flat limit"
+    mod, s3 = _load({})
+    assert mod.load_rhythms(datetime.now(timezone.utc), {}) == {}
+    mod, s3 = _load({"data/engine-registry.json": __import__("gzip").compress(_registry(2, **{"justhodl-weekly": rec("rate(7 days)")}))})
+    assert set(mod.load_rhythms(datetime.now(timezone.utc), {})) == {"justhodl-weekly"}, "a packed directory is read too"
+
+
+def _notice_fixture(feeds, registry=None, previous=None, history=None):
+    manifest = {"rules": [{"prefix": "data/", "default_max_age_h": 26}]}
+    expected = {"engines": [{"engine": "justhodl-" + name, "keys": ["data/%s.json" % name]} for name in feeds]}
+    objects = {"data/_freshness-manifest.json": json.dumps(manifest).encode(),
+               "data/engine-manifest.json": json.dumps(expected).encode(),
+               **{"data/%s.json" % name: json.dumps({"generated_at": _iso(hours), "rows": [1]}).encode() for name, hours in feeds.items()}}
+    if registry is not None:
+        objects["data/engine-registry.json"] = registry
+    if previous is not None:
+        objects["data/_freshness-monitor.json"] = json.dumps(previous).encode()
+    if history is not None:
+        objects["data/_freshness-alert-history.json"] = json.dumps(history).encode()
+    mod, s3 = _load(objects)
+    sent = []
+    mod.send_telegram = lambda text: sent.append(("telegram", text)) or True
+    mod.publish_sns = lambda subject, text: sent.append(("sns", subject, text)) or True
+    return mod, s3, sent
+
+
+def _report(mod, s3):
+    return json.loads(s3.objects["data/_freshness-monitor.json"])
+
+
+def test_the_notice_names_only_what_became_overdue_since_the_run_before():
+    now_ts = datetime.now(timezone.utc).timestamp()
+    recent = {"_standing": now_ts - 3600}
+    # run 1: nothing to compare with -> everything overdue is named once
+    mod, s3, sent = _notice_fixture({"old": 300, "good": 1})
+    mod.lambda_handler()
+    first = _report(mod, s3)
+    subject = [x for x in sent if x[0] == "sns"][0][1]
+    assert subject == "Freshness: 1 new, 1 open", subject
+    assert "no earlier run to compare with" in sent[0][1] and "data/old.json" in sent[0][1] and "data/good.json" not in sent[0][1]
+    # run 2: the same standing finding, the reminder not yet due -> silence (it was 640 lines every morning)
+    mod, s3, sent = _notice_fixture({"old": 300, "good": 1}, previous=first, history=recent)
+    mod.lambda_handler()
+    assert sent == [], sent
+    state = _report(mod, s3)
+    assert state["n_alerts_raised"] == 0 and state["status"] == "DEGRADED"
+    assert state["n_stale"] == 2, "the standing finding and the undated engine manifest stay in the report"
+    # run 3: another document goes overdue, one clears -> only the new one is named, with the open total
+    mod, s3, sent = _notice_fixture({"old": 1, "good": 300, "also": 300}, previous={**first, "results": first["results"] + [
+        {"key": "data/also.json", "status": "SOURCE_STALE", "artifact_age_h": 0.0, "max_age_h": 26}]}, history=recent)
+    mod.lambda_handler()
+    sns = [x for x in sent if x[0] == "sns"]
+    assert len(sns) == 1 and sns[0][1] == "Freshness: 1 new, 2 open, 1 cleared", sns
+    text = sns[0][2]
+    assert "1 newly overdue since the last run, 1 cleared" in text and "data/good.json" in text and "<- justhodl-good" in text
+    assert "data/also.json" not in text and "Still open" not in text, text
+    history = json.loads(s3.objects["data/_freshness-alert-history.json"])
+    assert "data/good.json" in history and "data/also.json" not in history and history["_standing"] == recent["_standing"]
+    # run 4: nothing new, the weekly reminder is due -> one notice listing what is still open
+    mod, s3, sent = _notice_fixture({"old": 300, "good": 1}, previous=first, history={"_standing": now_ts - 8 * 86400})
+    mod.lambda_handler()
+    sns = [x for x in sent if x[0] == "sns"]
+    assert len(sns) == 1 and sns[0][1] == "Freshness: 0 new, 1 open", sns
+    assert "nothing new since the last run" in sns[0][2] and "Still open (weekly reminder)" in sns[0][2] and "data/old.json" in sns[0][2]
+    assert json.loads(s3.objects["data/_freshness-alert-history.json"])["_standing"] > now_ts - 60
+    # a quiet run never reads the report before, never notifies
+    mod, s3, sent = _notice_fixture({"old": 300}, previous=first)
+    s3.reads.clear()
+    mod.lambda_handler({"mode": "quiet_refresh"})
+    assert sent == [] and "data/_freshness-monitor.json" not in s3.reads
+
+
+def test_a_weekly_engines_document_is_not_announced_two_days_after_its_run():
+    weekly = {"schedules": [{"kind": "events", "state": "ENABLED", "expr": "rate(7 days)"}], "outs": []}
+    reg = _registry(2, **{"justhodl-slow": weekly})
+    mod, s3, sent = _notice_fixture({"slow": 60, "daily": 60}, registry=reg)
+    mod.lambda_handler()
+    state = _report(mod, s3)
+    rows = {r["key"]: r for r in state["results"]}
+    assert rows["data/slow.json"]["status"] == "FRESH" and rows["data/slow.json"]["max_age_h"] > 100, rows["data/slow.json"]
+    assert rows["data/daily.json"]["status"] == "SOURCE_STALE" and rows["data/daily.json"]["max_age_h"] == 26
+    text = [x for x in sent if x[0] == "sns"][0][2]
+    assert "data/daily.json" in text and "data/slow.json" not in text
+    assert "(0 of them written by an engine with a live schedule)" in text, text
+    checker_path = HERE.parents[2] / "ops/checks/audit_20260909_accounting.py"
+    spec = importlib.util.spec_from_file_location("freshness_release_checker_31", checker_path)
+    checker = importlib.util.module_from_spec(spec); spec.loader.exec_module(checker)
+    assert checker.inspect_payload("data/_freshness-monitor.json", state) == []
+
+
+def test_notice_lines_and_ranking_are_plain_and_complete():
+    mod, _ = _load({})
+    rows = [{"key": "data/a.json", "status": "SOURCE_STALE", "source_age_h": 90.4, "artifact_age_h": 2.0, "max_age_h": 26, "engine": "justhodl-a"},
+            {"key": "data/m.json", "status": "MISSING", "max_age_h": 26, "age_h": None},
+            {"key": "data/u.json", "status": "UNKNOWN", "artifact_age_h": 500.0, "max_age_h": 26}]
+    assert all(mod.overdue(r) for r in rows)
+    assert not mod.overdue({"key": "data/f.json", "status": "FRESH", "artifact_age_h": 1.0, "max_age_h": 26})
+    assert not mod.overdue({"key": "data/n.json", "status": "UNKNOWN", "artifact_age_h": None, "max_age_h": None})
+    a = mod.notice_line(rows[0])
+    assert "its own date is 90 h old; written 2 h ago (limit 39 h)" in a and "<- justhodl-a" in a and a.startswith("🟡"), a
+    assert "the expected document is absent" in mod.notice_line(rows[1]) and mod.notice_line(rows[1]).startswith("🔴")
+    assert "written 500 h ago (limit 39 h)" in mod.notice_line(rows[2]) and mod.notice_line(rows[2]).startswith("🔴")
+    many = [dict(rows[0], key="data/k%02d.json" % i) for i in range(15)]
+    subject, text = mod.compose_notice(many, None, {"open": 40, "scheduled": 7, "unverified": 300, "tracked": 1583, "cleared": 0})
+    assert subject == "Freshness: 15 new, 40 open" and "+3 more" in text and text.count("`data/k") == 12
+    assert "Open in all: 40 of 1583 tracked documents (7 of them written by an engine with a live schedule). 300 more" in text
+    assert "\x40" not in text
+
 
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]

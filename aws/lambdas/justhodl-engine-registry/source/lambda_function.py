@@ -16,6 +16,9 @@ readers keep working: generated_at, n_engines, count, engines{name -> record})
     reads          artifact keys it reads (same source)
     runtime, memory_mb, timeout_s, last_modified, package_type
     schedules      [{kind, name, state, expr}] — classic rules and Scheduler
+                   (1.1.0: a Scheduler entry carries its expression and time zone too; the listing call does
+                   not return them, so each entry is read once. The freshness monitor takes every engine's
+                   real pause between runs from here.)
     scheduled      True if any binding is ENABLED
   }
 
@@ -24,13 +27,14 @@ READ-ONLY toward everything except its own output key. Never invokes anything.
 import json
 import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import boto3
 from botocore.config import Config
 
-VERSION = "1.0.0"
-MARKER = "engine-registry v1.0.0 live fleet directory"
+VERSION = "1.1.0"
+MARKER = "engine-registry v1.1.0 live fleet directory"
 
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/engine-registry.json"
@@ -92,8 +96,32 @@ def attach_schedules(functions):
                 functions[fn]["schedules"].append(
                     {"kind": "scheduler", "name": s["Name"], "group": s.get("GroupName"),
                      "state": s.get("State"), "expr": None})
+    fill_scheduler_expressions(functions)
     for f in functions.values():
         f["scheduled"] = any(x.get("state") == "ENABLED" for x in f["schedules"])
+
+
+def fill_scheduler_expressions(functions, workers=8):
+    """Scheduler's listing omits the expression: read each entry once and record expr and tz.
+    An entry that cannot be read keeps expr None (its engine is then judged by the flat limit); never raises."""
+    entries = [x for f in functions.values() for x in f["schedules"] if x.get("kind") == "scheduler"]
+
+    def read(entry):
+        try:
+            got = sch.get_schedule(Name=entry["name"], GroupName=entry.get("group") or "default")
+            entry["expr"] = got.get("ScheduleExpression")
+            entry["tz"] = got.get("ScheduleExpressionTimezone") or "UTC"
+            return True
+        except Exception as e:  # one unreadable entry must not sink the directory
+            return type(e).__name__
+    if not entries:
+        return {"read": 0, "failed": 0}
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        results = list(pool.map(read, entries))
+    failed = [r for r in results if r is not True]
+    print("[registry] scheduler expressions: %d read, %d failed %s" % (
+        len(results) - len(failed), len(failed), sorted(set(failed))[:4]))
+    return {"read": len(results) - len(failed), "failed": len(failed)}
 
 
 def attach_outputs(functions):
