@@ -4,9 +4,9 @@
 The two engines' NEW code is loaded from the repository and run here, on the runner, with every write and every
 notice caught in memory:
   * the engine directory is BUILT (its listing and one read per Scheduler entry) and kept in memory - not written;
-  * the monitor runs its whole normal path twice - once on the directory as it is in the bucket today (what the
-    release's own quiet run will see), once on the directory 1.1.0 would write (what tomorrow's run will see) -
-    reading the real documents; its four writes and its notice are caught and shown, never sent or stored.
+  * the monitor runs its whole normal path twice on the directory 1.1.0 would write - once with the engine list
+    that is in the bucket today, once with the repository's current engine list - reading the real documents;
+    its four writes and its notice are caught and shown, never sent or stored.
 
 Shown: the states beside this morning's real report, how many documents get a longer limit and from which pause,
 what became of the five "not valid" documents, the notice as it would read, the open findings whose engine has a
@@ -168,6 +168,8 @@ def main():
             findings = [x for x in rows if mon.overdue(x)]
             r.log(f"FINDINGS (missing, unreadable, dated or written too long ago): {len(findings)} | unverified only: {sum(1 for x in rows if x.get('status') != 'FRESH') - len(findings)}")
             r.kv(**{label[:1].lower() + "_findings": len(findings), label[:1].lower() + "_fresh": by.get("FRESH", 0), label[:1].lower() + "_seconds": round(took)})
+            hand = [x for x in rows if isinstance(x.get("max_age_h"), (int, float)) and x["max_age_h"] * 1.5 < 38.9]
+            r.log(f"documents still held to a hand-set limit under 39 h: {len(hand)}: " + ", ".join(f"{x['key']} ({x['max_age_h'] * 1.5:.0f} h, {x.get('status')})" for x in hand[:20]))
             for kind, *rest in sent:
                 if kind == "sns":
                     r.log("NOTICE THAT WOULD GO OUT - subject: " + clean(rest[0]))
@@ -182,8 +184,25 @@ def main():
             return doc, mon
 
         today_dir = real.get_object(Bucket=BUCKET, Key="data/engine-registry.json")["Body"].read()
-        run("B. the monitor on today's directory (1.0.0 - what the release's quiet run sees)", {})
-        res = run("C. the monitor on the 1.1.0 directory (what tomorrow's own run sees)", {"data/engine-registry.json": body})
+        r.section("B. the engine list the monitor reads in the bucket (data/engine-manifest.json) beside the repository's")
+        head = real.head_object(Bucket=BUCKET, Key="data/engine-manifest.json")
+        in_bucket = json.loads(real.get_object(Bucket=BUCKET, Key="data/engine-manifest.json")["Body"].read())
+        repo_bytes = (ROOT / "engine-manifest.json").read_bytes()
+        in_repo = json.loads(repo_bytes)
+
+        def facts(m):
+            keys = {k for e in m.get("engines") or [] for k in e.get("keys") or []}
+            return keys, f"generated {str(m.get('generated_at'))[:19]}, schema {m.get('schema_version')}, {len(m.get('engines') or [])} engines, {len(keys)} documents"
+        kb, fb = facts(in_bucket)
+        kr, fr = facts(in_repo)
+        r.log(f"in the bucket: written {head['LastModified'].isoformat()[:19]}, {head['ContentLength']:,} B | {fb}")
+        r.log(f"in the repository: {len(repo_bytes):,} B | {fr}")
+        r.log(f"documents only the repository's list knows: {len(kr - kb)} | only the bucket's: {len(kb - kr)}")
+        r.log("    e.g. " + ", ".join(sorted(k for k in kr - kb if k.count('/') == 1)[:30]))
+        r.kv(engine_list_in_bucket_written=head["LastModified"].isoformat()[:19], documents_bucket_list_lacks=len(kr - kb))
+        run("C. the monitor on the 1.1.0 directory with the bucket's engine list as it is", {"data/engine-registry.json": body})
+        res = run("E. the monitor on the 1.1.0 directory with the repository's engine list (what tomorrow's run sees once that list is refreshed)",
+                  {"data/engine-registry.json": body, "data/engine-manifest.json": repo_bytes})
         if res:
             doc, mon = res
             r.section("D. open findings whose engine has a live schedule (the ones that should be refreshing)")
@@ -202,10 +221,10 @@ def main():
                     rr = mon.Rhythm(entries)
                     if rr.specs:
                         rh[name] = rr
-            live = [x for x in doc["results"] if mon.overdue(x) and any(w in rh for w in writers.get(x["key"], ()))]
+            live = [x for x in doc["results"] if mon.overdue(x) and mon.rhythms_for(x["key"], writers, rh)]
             r.log(f"{len(live)} finding(s) with a live schedule; by state {json.dumps(dict(Counter(x.get('status') for x in live)))}")
-            live.sort(key=lambda x: x.get("artifact_age_h") if isinstance(x.get("artifact_age_h"), (int, float)) else 1e12)
-            for x in live[:60]:
+            live.sort(key=mon._overdue_age)
+            for x in live[:75]:
                 who = ",".join(sorted(w for w in writers.get(x["key"], ()) if w in rh))[:60]
                 r.log(f"    {x['key']} [{x.get('status')}] written {x.get('artifact_age_h')} h, own date {x.get('source_age_h')} h, limit {round((x.get('max_age_h') or 0) * 1.5)} h <- {who}")
             r.kv(findings_with_live_schedule=len(live))
