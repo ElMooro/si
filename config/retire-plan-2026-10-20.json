@@ -256,6 +256,34 @@
    "hold": false,
    "added": "2026-10-26",
    "why": "Khalid, 2026-10-26: fix the fleet-health failures. The function's only job is a synchronous invoke of treasury-api, which this plan holds at reserved concurrency 0 (switched off 2026-10-20 as a broken writer); every daily-morn tick since then throttled the invoke until the 3 s timeout (3 errors/day, ops 6672/6674). It leaves the daily-morn tick with its target; re-enable both together or neither."
+  },
+  "justhodl-cryptoquant": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "justhodl-cryptoquant-daily",
+     "bus": "default",
+     "group": null,
+     "state": "ENABLED",
+     "expr": "cron(5 21 * * ? *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
+  },
+  "justhodl-cq-feed": {
+   "triggers": [
+    {
+     "kind": "sched",
+     "name": "cq-feed-daily",
+     "bus": null,
+     "group": "default",
+     "state": "ENABLED",
+     "expr": "cron(50 10 * * ? *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
   }
  },
  "delete": {
@@ -446,5 +474,12 @@
    "justhodl-research-backtest": "duplicate: justhodl-signal-backtest and justhodl-track-record are live; the research desk no longer issues the ratings it graded; failed every run for 52 days"
   },
   "ops": "7208 (dry run), 7209 (apply)"
+ },
+ "added_2026_12_03_cryptoquant": {
+  "reason": "Khalid, 2026-12-03 10:38 CT: \"we arent using cryptoquant anymore\"",
+  "switch_off": {
+   "justhodl-cryptoquant": "CryptoQuant is no longer used (the owner's word). Its API answers 402 payment required / credits exhausted on all 54 core measures since 2026-12-02 (403 on 47 since 2026-11-25); the engine failed every run, three attempts a day",
+   "justhodl-cq-feed": "CryptoQuant is no longer used (the owner's word). The feed asks the same account for the full catalog snapshot once a day"
+  }
  }
 }

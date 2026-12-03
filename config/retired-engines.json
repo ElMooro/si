@@ -6,7 +6,9 @@
   "ecb-data-daily-updater",
   "justhodl-catalyst-clusters",
   "justhodl-causality-scanner",
+  "justhodl-cq-feed",
   "justhodl-crypto-funding",
+  "justhodl-cryptoquant",
   "justhodl-dark-pool",
   "justhodl-engine-robustness",
   "justhodl-feed-catalog",
@@ -91,5 +93,15 @@
   },
   "record": "docs/audit/2026-12-03/engine-triage.md",
   "ops": "7208 (dry run), 7209 (apply)"
+ },
+ "switched_off_2026_12_03_cryptoquant": {
+  "reason": "Khalid, 2026-12-03 10:38 CT: \"we arent using cryptoquant anymore\"",
+  "engines": {
+   "justhodl-cryptoquant": "CryptoQuant is no longer used (the owner's word). Its API answers 402 payment required / credits exhausted on all 54 core measures since 2026-12-02 (403 on 47 since 2026-11-25); the engine failed every run, three attempts a day",
+   "justhodl-cq-feed": "CryptoQuant is no longer used (the owner's word). The feed asks the same account for the full catalog snapshot once a day"
+  },
+  "record": "docs/audit/2026-12-03/engine-triage.md",
+  "kept": "every document and the warehouse history under data/warm/cryptoquant/ stay; nothing is deleted",
+  "way_back": "set the two triggers ENABLED in config/schedule-manifest.json (repository and bucket copy) and live, and take both names off switched_off"
  }
 }
