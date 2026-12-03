@@ -1363,3 +1363,40 @@ were not looked at**, and three things were wrong in what was published for nine
   others, and it asks under a browser's name. It was left as it is.
 - A switch that changes the LEVEL of a series for many engines waits for whatever restores the level: the fleet is
   widened to "warehouse first" only once the coin factor table exists (ops 7205 refuses without it).
+
+### Traps banked - ops 7207-7220 (2026-12-03, failing engines: retire the duplicates, repair the unique ones)
+
+Record: `docs/audit/2026-12-03/engine-triage.md`.
+
+* **A document that carries copies of its sources grows with them until a fixed bound refuses it.**
+  `justhodl-signal-fabric` embedded every source whole in both documents; on 2026-12-02 one passed the
+  16 MiB bound its readers enforce and the engine published nothing. Carry a source by reference (key,
+  bytes, SHA-256, stored version) and each row once. `justhodl-signal-genealogy` has the same disease at
+  64 MiB (`complete_artifact_exceeds_budget`), still open.
+* **An adapter that finds nothing is not an adapter that works.** Four of the fabric's seven adapters read
+  nothing for weeks because their sources had changed shape (a field renamed, a list renamed, a rank that
+  became a sum). No error, no notice: the document was simply thinner. Print, per source, the collection
+  picked, the rows read and the rows that became a stance (ops 7214) before believing a roll-up.
+* **A recording store that refuses the whole run on one request it does not accept turns one stray link
+  into an outage.** `justhodl-china-liquidity`: the PBoC page gained a link with a part after "#"; the
+  walk asked for it and nothing was published for three weeks. The guard belongs in the transport
+  (`_edge` / `_html`): drop the fragment, skip another host, stop short of the store's own limits.
+* **Read an engine's tests before editing it.** The hardened research engines pin their legacy functions
+  by AST to a fixture (`test_original_functions_preserved_except_scoped_transport`); only the transport
+  functions may change. An edit elsewhere fails the engine's own gate.
+* **The failure context a hardened engine logs is the diagnosis.** `retained_attempts`, `stage`, and the
+  per-request records under its private folder give the request it died on (ops 7212) without running it.
+* **A latch that asks for "explicit review" stays shut until someone runs the release.** The
+  capital-structure refresh control has been `failed` since 2026-10-08; every daily plan refuses; and
+  `justhodl-share-flows` has had no qualified snapshot since. `release_failed_control` exists; the
+  release is the owner's call.
+* **`justhodl-schedule-liveness` re-fires every engine whose document is stale** (2.5x cadence, daily
+  13:30 UTC): a failing engine runs twice a day, three attempts each. A switched-off trigger is not
+  checked.
+* **A held-back change to a shared module is not in the later push range.** Touch the shared module (or
+  each dependent's folder) again in the deploy push, or its dependents are not selected.
+* **Retiring an engine whose trigger an applied pipeline plan had timed** needs the retired ledger read
+  by `scripts/pipeline_order.py` (`switched_off`), or `check_applied` goes red.
+* **A browser check that evaluates straight after `goto` can land in the page's own reload** ("Execution
+  context was destroyed"): wait a few seconds, and retry the read.
+
