@@ -60,9 +60,11 @@ def main():
             say("steps of more than 0.4%% in that ratio (%d): %s" % (len(steps), steps[:8]))
             apart = [d for d, x in ratio if abs(x - 1) > 0.001]
             say("sessions more than 0.1%% apart: %d of %d; the newest five: %s" % (len(apart), len(ratio), [(d, ours[d], theirs[d]) for d in apart[-5:]]))
-            sp = MS._object(MS.SHELF_ROOT + "splits/%s.json.gz" % sym) if hasattr(MS, "SHELF_ROOT") else None
-            if sp:
-                say("splits the shelf keeps for it: %s" % json.dumps(sp)[:300])
+            try:
+                sp = MS._object(MS.SHELF_ROOT + "splits/%s.json.gz" % sym)
+                say("splits the shelf keeps for it: %s" % (json.dumps(sp, default=str)[:300] if sp else "none"))
+            except Exception as e:                  # noqa: BLE001
+                say("the shelf's splits could not be read (%s)" % type(e).__name__)
         r.ok("read")
     return 0
 
