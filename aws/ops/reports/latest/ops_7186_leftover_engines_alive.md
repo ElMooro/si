@@ -1,58 +1,58 @@
-# 7186 - the leftover engines: alive, last run, refused already? (read-only), 2026-12-03T00:30+00:00
+# 7186 - the leftover engines: alive, last run, refused already? (read-only), 2026-12-03T00:33+00:00
 
 **Status:** success  
-**Duration:** 102.7s  
-**Finished:** 2026-12-03T00:32:19+00:00  
+**Duration:** 31.3s  
+**Finished:** 2026-12-03T00:33:57+00:00  
 
 ## Log
 ## options (set aside by Khalid)
 
-- `00:30:41`    implied-prob                 193 run(s) in eight days, last 11-26 21:55
-- `00:30:43`    liquidity-profile              1 run(s) in eight days, last 11-27 22:03
-- `00:30:49`    opex-calendar                 97 run(s) in eight days, last 11-25 21:55
-- `00:30:54`    options-analytics            195 run(s) in eight days, last 11-27 13:00
-- `00:30:57`    options-flow                  10 run(s) in eight days, last 11-26 23:51
-- `00:30:59`    options-flow-scanner           4 run(s) in eight days, last 11-28 22:04
-- `00:31:04`    options-gamma                194 run(s) in eight days, last 11-26 21:55
-- `00:31:07`    polygon-options-flow           3 run(s) in eight days, last 11-27 19:22
-- `00:31:12`    tail-risk                    194 run(s) in eight days, last 11-26 21:55
-- `00:31:15`    vol-regime                     4 run(s) in eight days, last 11-28 17:00
-- `00:31:18`    vol-surface                    4 run(s) in eight days, last 11-28 13:31
-- `00:31:18`    options-bank                 no such function (ResourceNotFoundException)
+- `00:33:27`    implied-prob                 newest log line 12-02 22:25
+- `00:33:29`    liquidity-profile            newest log line 11-27 22:03
+- `00:33:30`    opex-calendar                newest log line 12-02 21:55
+- `00:33:31`    options-analytics            newest log line 12-02 21:55
+- `00:33:32`    options-flow                 newest log line 12-02 15:34
+- `00:33:33`    options-flow-scanner         newest log line 12-02 22:04
+- `00:33:33`    options-gamma                newest log line 12-02 21:55
+- `00:33:34`    polygon-options-flow         newest log line 12-02 19:22
+- `00:33:35`    tail-risk                    newest log line 12-02 21:55
+- `00:33:36`    vol-regime                   newest log line 12-02 17:00
+- `00:33:37`    vol-surface                  newest log line 12-02 13:31
+- `00:33:37`    options-bank                 no such function (ResourceNotFoundException)
 ## ETF Global
 
-- `00:31:20`    crypto-etf-flows               4 run(s) in eight days, last 11-28 21:50
-- `00:31:22`    etf-constituents               4 run(s) in eight days, last 11-28 22:49
-- `00:31:25`    etf-fund-flows                 4 run(s) in eight days, last 11-28 22:02
-- `00:31:27`    etf-global-desk                4 run(s) in eight days, last 11-28 23:08
-- `00:31:30`    flow-lookthrough               4 run(s) in eight days, last 11-28 23:20
-- `00:31:32`    etf-universe                   8 run(s) in eight days, last 12-02 12:14
+- `00:33:38`    crypto-etf-flows             newest log line 12-02 21:50
+- `00:33:38`    etf-constituents             newest log line 12-02 22:52
+- `00:33:39`    etf-fund-flows               newest log line 12-02 22:02
+- `00:33:40`    etf-global-desk              newest log line 12-02 23:09
+- `00:33:41`    flow-lookthrough             newest log line 12-02 23:15
+- `00:33:42`    etf-universe                 newest log line 12-02 12:14
 ## Benzinga and financials
 
-- `00:31:35`    benzinga-earnings              4 run(s) in eight days, last 11-28 11:20
-- `00:31:38`    estimate-revisions            24 run(s) in eight days, last 11-28 13:34
-- `00:31:42`    earnings-tracker               4 run(s) in eight days, last 11-28 11:31
+- `00:33:43`    benzinga-earnings            newest log line 12-02 11:20
+- `00:33:44`    estimate-revisions           newest log line 12-02 13:34
+- `00:33:45`    earnings-tracker             newest log line 12-02 11:31
 ## intraday bars
 
-- `00:31:44`    katlin                         4 run(s) in eight days, last 11-26 23:51
-- `00:31:45`    tape-truth                   no run in eight days
+- `00:33:46`    katlin                       newest log line 12-02 23:51
+- `00:33:46`    tape-truth                   no run in eight days (newest log line 2026-08-18)
 ## no stand-in in the engine
 
-- `00:31:47`    narrative-density-tracker      4 run(s) in eight days, last 11-28 11:00
-- `00:31:51`    symdir                       1078 run(s) in eight days, last 11-25 23:09
-- `00:31:53`    signal-logger                  4 run(s) in eight days, last 11-28 22:07
-- `00:31:56`    liquidity-inflection           4 run(s) in eight days, last 11-28 12:10
-- `00:31:59`    polygon-daily-snapshot         4 run(s) in eight days, last 11-28 21:30
-- `00:32:01`    fleet-monitor                  4 run(s) in eight days, last 11-28 02:30
+- `00:33:47`    narrative-density-tracker    newest log line 12-02 11:00
+- `00:33:48`    symdir                       newest log line 12-02 23:52
+- `00:33:48`    signal-logger                newest log line 12-02 22:07
+- `00:33:49`    liquidity-inflection         newest log line 12-02 12:10
+- `00:33:50`    polygon-daily-snapshot       newest log line 12-02 21:30
+- `00:33:51`    fleet-monitor                newest log line 12-02 02:30
 ## the banks
 
-- `00:32:03`    polygon-full                   4 run(s) in eight days, last 11-28 02:29
-- `00:32:06`    polygon-bank                  26 run(s) in eight days, last 11-26 22:51
-- `00:32:11`    polygon-today                192 run(s) in eight days, last 11-26 21:55
-- `00:32:13`    tv-bars                       14 run(s) in eight days, last 11-26 02:30
-- `00:32:15`    us-eod                         4 run(s) in eight days, last 12-02 02:44
-- `00:32:17`    exchange-bars                  2 run(s) in eight days, last 12-03 00:22
-- `00:32:19`    reference-shelf                1 run(s) in eight days, last 12-02 15:37
-- `00:32:19` no run in eight days or no such function: ['options-bank', 'tape-truth']
-- `00:32:19` already carrying refusal lines: []
-- `00:32:19` ✅ read
+- `00:33:52`    polygon-full                 newest log line 12-02 02:29
+- `00:33:53`    polygon-bank                 newest log line 12-02 22:54
+- `00:33:54`    polygon-today                newest log line 12-02 21:55
+- `00:33:55`    tv-bars                      newest log line 12-02 23:58
+- `00:33:56`    us-eod                       newest log line 12-02 02:44
+- `00:33:57`    exchange-bars                newest log line 12-03 00:20
+- `00:33:57`    reference-shelf              newest log line 12-02 15:37
+- `00:33:57` no run in eight days or no such function: ['options-bank', 'tape-truth']
+- `00:33:57` already carrying refusal lines: []
+- `00:33:57` ✅ read
