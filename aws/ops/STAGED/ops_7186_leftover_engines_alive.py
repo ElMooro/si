@@ -55,29 +55,26 @@ def main():
                     continue
                 group = "/aws/lambda/" + fn
                 try:
-                    runs, token = [], None
-                    for _ in range(4):
-                        kw = dict(logGroupName=group, filterPattern="REPORT", startTime=since, limit=1000)
-                        if token:
-                            kw["nextToken"] = token
-                        page = logs.filter_log_events(**kw)
-                        runs += page.get("events", [])
-                        token = page.get("nextToken")
-                        if not token:
-                            break
-                    bad = logs.filter_log_events(logGroupName=group, filterPattern=REFUSED, startTime=int((now - timedelta(days=2)).timestamp() * 1000), limit=50).get("events", [])
+                    streams = logs.describe_log_streams(logGroupName=group, orderBy="LastEventTime", descending=True, limit=3).get("logStreams", [])
                 except Exception as e:              # noqa: BLE001
                     say("   %-28s its log could not be read (%s)" % (short, type(e).__name__))
                     continue
-                if not runs:
+                stamp = max([st.get("lastEventTimestamp") or st.get("lastIngestionTime") or 0 for st in streams] or [0])
+                if stamp < since:
                     dead.append(short)
-                    say("   %-28s no run in eight days" % short)
+                    say("   %-28s no run in eight days (newest log line %s)" % (short, datetime.fromtimestamp(stamp / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d") if stamp else "none"))
                     continue
-                last = datetime.fromtimestamp(max(e["timestamp"] for e in runs) / 1000.0, tz=timezone.utc)
-                line = "   %-28s %3d run(s) in eight days, last %s" % (short, len(runs), last.strftime("%m-%d %H:%M"))
+                last = datetime.fromtimestamp(stamp / 1000.0, tz=timezone.utc)
+                bad = []
+                try:
+                    for st in streams[:2]:
+                        bad += logs.filter_log_events(logGroupName=group, logStreamNames=[st["logStreamName"]], filterPattern=REFUSED, limit=20).get("events", [])
+                except Exception:                   # noqa: BLE001
+                    pass
+                line = "   %-28s newest log line %s" % (short, last.strftime("%m-%d %H:%M"))
                 if bad:
                     refused_now.append(short)
-                    line += "; %d refusal line(s) in two days, newest: %s" % (len(bad), bad[-1]["message"].strip()[:170])
+                    line += "; %d refusal line(s) in its newest runs, newest: %s" % (len(bad), bad[-1]["message"].strip()[:170])
                 say(line)
         say("no run in eight days or no such function: %s" % sorted(dead))
         say("already carrying refusal lines: %s" % sorted(refused_now))
