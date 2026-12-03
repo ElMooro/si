@@ -741,6 +741,18 @@ def amendments(repo):
     return {(a["kind"], a["name"]): (a["expr"], a["state"]) for a in doc.get("amendments", [])}
 
 
+def switched_off(repo):
+    """{(kind, name)} for the triggers of engines switched off on the record (config/retired-engines.json with the
+    triggers listed in config/retire-plan-2026-10-20.json). A plan may have set such a trigger's time while the
+    engine still ran; once the engine is retired the repo declares the trigger at the planned time, DISABLED."""
+    reg, plan = repo / "config/retired-engines.json", repo / "config/retire-plan-2026-10-20.json"
+    if not reg.exists() or not plan.exists():
+        return set()
+    off = set(json.loads(reg.read_text(encoding="utf-8")).get("switched_off") or [])
+    spec = json.loads(plan.read_text(encoding="utf-8")).get("switch_off") or {}
+    return {(t["kind"], t["name"]) for fn, entry in spec.items() if fn in off for t in entry.get("triggers") or []}
+
+
 def check_applied(plans, repo):
     """After --apply-repo the repo declares the applied state of every applied plan in order: each action's trigger
     at the `after` expression of the LAST applied plan that moved it, late ticks present, moved members in their
@@ -766,6 +778,9 @@ def check_applied(plans, repo):
     for key, value in amendments(repo).items():      # a planned trigger deliberately changed afterwards, on the record
         if key in expected:
             expected[key] = value
+    for key in switched_off(repo):                   # its engine was retired afterwards, on the record: planned time, off
+        if key in expected:
+            expected[key] = (expected[key][0], "DISABLED")
     bad += ["%s %s" % k for k, v in expected.items() if have.get(k) != v]
     last_tick = {}
     for plan in plans:

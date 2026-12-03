@@ -322,3 +322,32 @@ def test_a_planned_trigger_changed_afterwards_is_on_the_record_and_still_at_most
     finally:
         po.amendments = saved
     assert po.check_applied([p for p in plans if p.get("applied")], ROOT) is True
+
+
+def test_a_planned_trigger_of_an_engine_retired_afterwards_is_expected_off_at_its_planned_time():
+    """Khalid, 2026-12-03: duplicates are retired. A plan had set the time of two of their triggers; the repo now
+    declares them DISABLED at that time, and only because the retired ledger names the engine."""
+    plans = [json.loads(p.read_text(encoding="utf-8")) for p in po.plan_paths(ROOT) if json.loads(p.read_text(encoding="utf-8")).get("applied")]
+    moved = {(a["kind"], a["name"]): (a["after"]["expr"], a["after"]["state"]) for plan in plans for a in plan["actions"]}
+    off = po.switched_off(ROOT)
+    both = sorted(k for k in off if k in moved)
+    assert ("rule", "justhodl-dark-pool-daily") in both and ("rule", "justhodl-research-backtest-daily") in both, both
+    sched = json.loads((ROOT / "config/schedule-manifest.json").read_text(encoding="utf-8"))
+    have = {(k, e["name"]): (e.get("expr"), e.get("state")) for sec, k in (("rules", "rule"), ("schedules", "sched")) for e in sched.get(sec, [])}
+    amended = po.amendments(ROOT)
+    for key in both:
+        expr = amended.get(key, moved[key])[0]
+        assert have[key] == (expr, "DISABLED"), "%s: a retired engine's trigger stays at its planned time, switched off" % key[1]
+    assert po.check_applied(plans, ROOT) is True
+    # without the ledger the same repo fails the check: a planned trigger is not switched off in passing
+    saved = po.switched_off
+    po.switched_off = lambda repo: set()
+    try:
+        assert po.check_applied(plans, ROOT) is False
+    finally:
+        po.switched_off = saved
+    # the ledger speaks only for engines it names
+    registry = json.loads((ROOT / "config/retired-engines.json").read_text(encoding="utf-8"))
+    plan = json.loads((ROOT / "config/retire-plan-2026-10-20.json").read_text(encoding="utf-8"))
+    assert all(fn in registry["switched_off"] for fn in plan["added_2026_12_03"]["switch_off"])
+    assert {(t["kind"], t["name"]) for fn in plan["added_2026_12_03"]["switch_off"] for t in plan["switch_off"][fn]["triggers"]} <= off
