@@ -123,6 +123,7 @@ _said = {"refused": False}
 # figure over the worldwide one on the days both hold (the median), and keeps the factors on the shelf; they stand when
 # Massive's files stop.  A coin's volume here is the worldwide figure times its factor (the market's own factor for a coin
 # that has none), and the answer says so.
+# Rehearsed on what the bucket holds (ops 7193, 68 coins): 1.006 of Massive's level at the median coin, 25.8 without it.
 SCALE_KEY = SHELF_ROOT + "_index/coin-volume-scale.json.gz"
 SCALE_MAX = 5.0
 _scale = {"at": 0.0, "doc": None}
