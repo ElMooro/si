@@ -79,11 +79,30 @@ class Arithmetic(unittest.TestCase):
         self.assertEqual((two["yoy_pct"], two["one_filing"]), (90.0, False))               # only last year's filing has it: given, and marked
         self.assertTrue(B.row("X", {"through": "2026-09-30", "shares": two}, TODAY)["data_suspect"])
 
-    def test_a_quarter_on_quarter_change_too_large_to_be_one_share_basis_is_not_given_and_basic_stands_in_for_diluted(self):
-        f = facts("Split Co", NetIncomeLoss=flow(10e6, 9e6, 7e6), WeightedAverageNumberOfSharesOutstandingBasic=shares(200e6, 198e6, before_quarter=100e6))
+    def test_the_basic_count_leads_and_the_diluted_count_stands_beside_it(self):
+        """ops 7231, real filings: diluted shares count potential shares only in a profit, so a company that swung
+        between loss and profit showed a change in its count that no share was issued or bought for."""
+        f = facts("Swing Co", NetIncomeLoss=flow(10e6, 9e6, 7e6), WeightedAverageNumberOfSharesOutstandingBasic=shares(200e6, 198e6, before_quarter=100e6),
+                  WeightedAverageNumberOfDilutedSharesOutstanding=shares(230e6, 198e6))
         s = B.company(f)["shares"]
-        self.assertEqual((s["basis"], s["yoy_pct"], s["qoq_pct"], s["cagr3_pct"]), ("basic", round(100 * (200 / 198 - 1), 3), None, None))
+        self.assertEqual((s["basis"], s["yoy_pct"], s["diluted_yoy_pct"], s["cagr3_pct"]), ("basic", round(100 * (200 / 198 - 1), 3), round(100 * (230 / 198 - 1), 3), None))
+        self.assertIsNone(s["qoq_pct"])                                                    # 100M to 200M in a quarter: two filings on two share bases, not given
+        r = B.row("SWNG", B.company(f), TODAY)
+        self.assertEqual((r["read"], r["sh_yoy_pct"], r["sh_dil_yoy_pct"], r["sh_basis"]), ("NEUTRAL", 1.01, 16.162, "basic"))
+        self.assertEqual(B.company(shrinker())["shares"]["diluted_yoy_pct"], None)          # only the diluted count reported: it leads, nothing stands beside it
         self.assertIsNone(B.company(facts("No Shares", NetIncomeLoss=flow(10e6, 9e6, 7e6)))["shares"])
+
+    def test_a_row_is_a_companys_own_shares(self):
+        """ops 7231: a commodity fund trust files a 10-K too - its redemptions read as a 1,050% buyback yield on each of its dozen funds."""
+        kinds = {"JPM": "CS", "AMJB": "ETN", "JPM.PC": "PFD", "GOOG": "CS", "GOOGL": "CS", "UVXY": "ETF", "BOIL": "ETF", "ACME.WS": "WARRANT", "ACME": "CS", "TSM": "ADRC"}
+        self.assertEqual(B.listed(["JPM", "AMJB", "JPM.PC"], kinds), ["JPM"])
+        self.assertEqual(B.listed(["GOOGL", "GOOG"], kinds), ["GOOG", "GOOGL"])
+        self.assertEqual(B.listed(["UVXY", "BOIL"], kinds), [])
+        self.assertEqual(B.listed(["ACME", "ACME.WS", "ACME.U"], kinds), ["ACME"])          # its unit is not on the list: the listed share is the row
+        self.assertEqual(B.listed(["OTCC"], kinds), ["OTCC"])                              # a company none of whose tickers is listed keeps them
+        self.assertEqual(B.listed(["F1", "F2", "F3", "F4", "F5"], kinds), [])               # ... unless there are many: a fund trust
+        self.assertEqual(B.listed(["TSM"], kinds), ["TSM"])
+        self.assertEqual((B.listed(["A", "B"], None), B.listed(["A", "B", "C", "D", "E"], None)), (["A", "B"], []))
 
     def test_a_filer_without_twelve_months_of_cash_flow_gives_nothing_and_a_stale_line_is_not_reported(self):
         self.assertIsNone(B.company(facts("Empty")))
@@ -116,8 +135,8 @@ class Arithmetic(unittest.TestCase):
         self.assertTrue(B.row("SHRK", B.company(shrinker()), "2027-06-01")["old"])
         self.assertIsNone(B.row("SHRK", B.company(shrinker()), "2028-02-01"))
 
-    def flagged(self, yoy, buyback, cap=1e9, issued=None, sbc=None, bought=0, sold=0, buyers=0):
-        c = {"name": "x", "through": "2026-09-30", "buybacks": buyback, "issuance": issued, "stock_comp": sbc, "dividends": None, "tax_withheld": None, "late": [],
+    def flagged(self, yoy, buyback, cap=1e9, issued=None, sbc=None, bought=0, sold=0, buyers=0, ocf=None):
+        c = {"name": "x", "through": "2026-09-30", "buybacks": buyback, "issuance": issued, "stock_comp": sbc, "dividends": None, "tax_withheld": None, "late": [], "operating_cash_flow": ocf,
              "shares": {"yoy_pct": yoy, "one_filing": True, "basis": "diluted", "shares": 1e6, "end": "2026-09-30"}}
         return B.row("X", c, TODAY, market_cap=cap, insider={"bought": bought, "sold": sold, "buyers": buyers, "sellers": 1 if sold else 0})["flags"]
 
@@ -133,19 +152,23 @@ class Arithmetic(unittest.TestCase):
         self.assertEqual(self.flagged(-1.5, None, bought=100000.0), ["INSIDER_CONVICTION"])
         self.assertEqual(self.flagged(-1.5, None, bought=5000.0, buyers=2), ["INSIDER_CONVICTION"])
         self.assertEqual(self.flagged(0.0, None, bought=900000.0), [])                          # buying, but the count is not shrinking
-        self.assertEqual(self.flagged(150.0, None, issued=300e6), ["DEATH_SPIRAL"])
-        self.assertEqual(self.flagged(150.0, None, issued=100e6), [])
+        self.assertEqual(self.flagged(-0.6, 100e9, cap=5e12, sold=52.7e6), [])                   # ops 7231: Apple's insiders' planned sales, 0.001% of its value
+        self.assertEqual(self.flagged(-0.6, 100e9, cap=5e12, sold=1.2e9), ["MGMT_SELLING_INTO_BUYBACK"])
+        self.assertEqual(self.flagged(150.0, None, issued=300e6, ocf=-40e6), ["DEATH_SPIRAL"])   # printing shares to cover the burn
+        self.assertEqual(self.flagged(150.0, None, issued=300e6, ocf=25e6), [])                  # a listing or a merger: the business pays its way
+        self.assertEqual(self.flagged(150.0, None, issued=300e6), [])                            # cash from operations not reported: not claimed
+        self.assertEqual(self.flagged(150.0, None, issued=100e6, ocf=-40e6), [])
 
     def rows(self):
         def co(t, yoy, bb, cap, **kw):
             c = {"name": t + " Corp", "through": kw.pop("through", "2026-09-30"), "buybacks": bb, "issuance": kw.pop("issued", None), "stock_comp": kw.pop("sbc", None),
-                 "dividends": kw.pop("div", None), "tax_withheld": None, "late": [],
+                 "dividends": kw.pop("div", None), "tax_withheld": None, "late": [], "operating_cash_flow": kw.pop("ocf", None),
                  "shares": None if yoy is None else {"yoy_pct": yoy, "one_filing": kw.pop("one_filing", True), "basis": "diluted", "shares": 1e6, "end": "2026-09-30"}}
             r = B.row(t, c, TODAY, market_cap=cap, insider=kw.pop("insider", None))
             r["first_of_filer"] = kw.pop("first", True)
             return r
         return [co("BIG", -4.0, 900e6, 20e9, div=100e6), co("MID", -1.2, 30e6, 1e9), co("TINY", -9.0, 5e6, 50e6), co("WASH", 0.1, 40e6, 2e9, sbc=30e6),
-                co("DILU", 6.0, None, 3e9, issued=200e6), co("SPIR", 240.0, None, 40e6, issued=30e6), co("OLDY", -8.0, 500e6, 5e9, through="2026-03-31"),
+                co("DILU", 6.0, None, 3e9, issued=200e6), co("SPIR", 240.0, None, 40e6, issued=30e6, ocf=-5e6), co("OLDY", -8.0, 500e6, 5e9, through="2026-03-31"),
                 co("TWIN", -4.0, 900e6, 20e9, div=100e6, first=False), co("SUSP", 55.0, None, 4e9, one_filing=False), co("NOSH", None, 12e6, 1e9),
                 co("SELL", -0.2, 60e6, 3e9, insider={"bought": 0, "sold": 4e6, "buyers": 0, "sellers": 3}), co("CONV", -2.0, None, 600e6, insider={"bought": 3e5, "sold": 0, "buyers": 1, "sellers": 0})]
 
@@ -156,6 +179,8 @@ class Arithmetic(unittest.TestCase):
         self.assertEqual([r["ticker"] for r in b["shrinking_fastest"]], ["BIG", "TWIN", "CONV", "MID"])
         self.assertEqual([r["ticker"] for r in b["top_diluters"]], ["DILU"])                                                    # SUSP stands on two filings: not ranked
         self.assertEqual([r["ticker"] for r in b["extreme_diluters"]], ["SPIR"])
+        more = self.rows() + [dict(self.rows()[5], ticker="HUGE", market_cap=9e9, sh_yoy_pct=95.0)]
+        self.assertEqual([r["ticker"] for r in B.boards(more)["extreme_diluters"]], ["HUGE", "SPIR"])            # the largest company first, not the largest multiple
         self.assertEqual([r["ticker"] for r in b["sbc_washers"]], ["WASH"])
         self.assertEqual([r["ticker"] for r in b["mgmt_selling_into_buyback"]], ["SELL"])
         self.assertEqual([r["ticker"] for r in b["insider_conviction"]], ["CONV"])
@@ -194,13 +219,17 @@ class Bucket:
 
 
 def bucket(broken=()):
-    grower = facts("Grower Corp", NetIncomeLoss=flow(-50e6, -40e6, -30e6), ProceedsFromIssuanceOfCommonStock=flow(300e6, 250e6, 100e6),
-                   WeightedAverageNumberOfDilutedSharesOutstanding=shares(30e6, 10e6))
+    grower = facts("Grower Corp", NetCashProvidedByUsedInOperatingActivities=flow(-50e6, -40e6, -30e6), ProceedsFromIssuanceOfCommonStock=flow(300e6, 250e6, 100e6),
+                   WeightedAverageNumberOfSharesOutstandingBasic=shares(30e6, 10e6), WeightedAverageNumberOfDilutedSharesOutstanding=shares(30e6, 10e6))
+    trust = facts("Commodity Trust II", NetCashProvidedByUsedInOperatingActivities=flow(1e6, 1e6, 1e6), PaymentsForRepurchaseOfCommonStock=flow(19e9, 15e9, 14e9))
     objects = {
-        "data/xbrl-fundamentals-index.json": json.dumps({"tickers": {"SHRK": {"cik": 1111}, "SHRK-B": {"cik": 1111}, "GROW": {"cik": 2222}, "GONE": {"cik": 3333}, "NONE": {"cik": 4444}}}).encode(),
+        "data/xbrl-fundamentals-index.json": json.dumps({"tickers": {"SHRK": {"cik": 1111}, "SHRK-B": {"cik": 1111}, "GROW": {"cik": 2222}, "GONE": {"cik": 3333}, "NONE": {"cik": 4444}, "UVXY": {"cik": 5555}, "BOIL": {"cik": 5555}}}).encode(),
         "data/xbrl-raw/CIK0000001111.json": json.dumps(shrinker()).encode(),
         "data/xbrl-raw/CIK0000002222.json": json.dumps(grower).encode(),
         "data/xbrl-raw/CIK0000004444.json": json.dumps(facts("Nothing Co")).encode(),
+        "data/xbrl-raw/CIK0000005555.json": json.dumps(trust).encode(),
+        "data/warm/massive-standin/tickers-stocks-active/latest.json.gz": gz({"results": [{"ticker": "SHRK", "type": "CS"}, {"ticker": "SHRK.B", "type": "CS"}, {"ticker": "GROW", "type": "CS"},
+                                                                                           {"ticker": "UVXY", "type": "ETF"}, {"ticker": "BOIL", "type": "ETF"}]}),
         "data/warm/sec-ratios/latest.json.gz": gz({"price_day": "2026-12-02", "tickers": {
             "SHRK": {"marketCap": 10e9, "priceToEarningsRatioTTM": 20.0, "priceToSalesRatioTTM": 3.0}, "SHRK.B": {"marketCap": 10.1e9}, "GROW": {"marketCap": 1e9}}}),
         "data/warm/polygon-full/grouped/2026/2026-12-02.json.gz": gz({"results": [{"T": "SHRK", "c": 100.0}, {"T": "SHRK.B", "c": 101.0}, {"T": "GROW", "c": 12.5}]}),
@@ -241,7 +270,7 @@ class Handler(unittest.TestCase):
         out = engine(db).lambda_handler({"dry_run": True}, None)
         self.assertEqual(db.writes, [])
         self.assertEqual((out["ok"], out["dry_run"], out["rows"], out["price_day"], out["missing"]), (True, True, 3, "2026-12-02", []))
-        self.assertEqual(out["filers"], {"filers": 3, "read": 3, "unreadable": 0, "no_twelve_months": 1, "too_old": 0, "left": 0})          # GONE has no copy kept
+        self.assertEqual(out["filers"], {"filers": 4, "read": 4, "unreadable": 0, "no_twelve_months": 1, "not_a_companys_shares": 1, "too_old": 0, "left": 0})     # GONE has no copy kept; the trust's funds are no rows
         one = engine(bucket()).lambda_handler({"dry_run": True, "tickers": ["grow"]}, None)
         self.assertEqual([r["ticker"] for r in one["shown"]], ["GROW"])
 
@@ -261,7 +290,7 @@ class Handler(unittest.TestCase):
         self.assertEqual((desk["headline"]["companies"], desk["headline"]["buybacks_ttm_usd"], desk["headline"]["reads"]["EXTREME_DILUTION"]), (3, 430e6, 1))     # the filer's two tickers: its buyback once
         self.assertEqual(desk["insider_window"], {"since": "2026-11-02", "days": 30, "as_of": "2026-12-02T21:37:12+00:00"})
         self.assertEqual([r["ticker"] for r in desk["boards"]["extreme_diluters"]], ["GROW"])
-        self.assertEqual((desk["calls_eligible"], desk["sizing_eligible"], desk["forecast_qualified"], len(desk["notes"])), (False, False, False, 7))
+        self.assertEqual((desk["calls_eligible"], desk["sizing_eligible"], desk["forecast_qualified"], len(desk["notes"])), (False, False, False, 8))
         both = db.objects["data/share-flows-desk.json"].decode() + db.objects["data/share-flows-desk/table.json"].decode()
         self.assertTrue(all(x not in both for x in ("1111", "2222", "cik", "CIK", "accn")), "no filer number or filing number is copied")
 
@@ -282,10 +311,11 @@ class Handler(unittest.TestCase):
 
     def test_without_the_market_documents_the_desk_still_says_what_the_filings_say(self):
         db = bucket()
-        for key in ("data/warm/sec-ratios/latest.json.gz", "data/ownership-feed/stocks.json", "data/warm/massive-standin/_index/reference-state.json.gz"):
+        for key in ("data/warm/sec-ratios/latest.json.gz", "data/ownership-feed/stocks.json", "data/warm/massive-standin/_index/reference-state.json.gz",
+                    "data/warm/massive-standin/tickers-stocks-active/latest.json.gz"):
             del db.objects[key]
         out = engine(db).lambda_handler({"dry_run": True, "tickers": ["SHRK"]}, None)
-        self.assertEqual(len(out["missing"]), 4)
+        self.assertEqual(len(out["missing"]), 5)
         r = out["shown"][0]
         self.assertEqual((r["buyback_ttm_usd"], r["sh_yoy_pct"], r["read"], r["market_cap"], r["buyback_yield_pct"], r["flags"]), (430e6, -5.0, "BUYBACK_HEAVY", None, None, []))
 

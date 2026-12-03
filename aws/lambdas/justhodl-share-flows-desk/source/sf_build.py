@@ -7,10 +7,12 @@ warehouse already keeps.
 
 What is measured, and from what:
 
-  share count   the weighted average DILUTED shares of the newest period against the same period a year before, BOTH
-                taken from ONE filing. A filing restates its comparative periods for every split, so the two numbers
-                stand on the same share basis by construction (measured on 400 filers, ops 7230: where a company
-                reports the count at all, the newest filing always carries its own year-ago figure).
+  share count   the weighted average shares outstanding (basic) of the newest period against the same period a year
+                before, BOTH taken from ONE filing. A filing restates its comparative periods for every split, so the
+                two numbers stand on the same share basis by construction (measured on 400 filers, ops 7230: where a
+                company reports the count at all, the newest filing always carries its own year-ago figure). The
+                diluted count is given beside it: it also moves when a company swings between profit and loss
+                (potential shares count only in a profit), which the first dry run showed as false swings (ops 7231).
   three years   the chain of three yearly changes, each from a filing that carries both of its years.
   cash          the last twelve months of each cash-flow line: the newest full year, plus the year so far, less the same
                 stretch a year before (the SEC ratios bank's arithmetic, laid beside FMP's on ops 7164-7168).
@@ -38,7 +40,10 @@ ISSUANCE_TOTAL = ("ProceedsFromIssuanceOrSaleOfEquity",)             # a total o
 STOCK_COMP = ("ShareBasedCompensation", "AllocatedShareBasedCompensationExpense")
 TAX_WITHHELD = ("PaymentsRelatedToTaxWithholdingForShareBasedCompensation",)
 DIVIDENDS = ("PaymentsOfDividendsCommonStock", "PaymentsOfDividends")
-SHARE_TAGS = (("diluted", "WeightedAverageNumberOfDilutedSharesOutstanding"), ("basic", "WeightedAverageNumberOfSharesOutstandingBasic"))
+SHARE_TAGS = (("basic", "WeightedAverageNumberOfSharesOutstandingBasic"), ("diluted", "WeightedAverageNumberOfDilutedSharesOutstanding"))
+OPERATING = ANCHOR[:2]
+COMMON = ("CS", "OS", "ADRC")   # listing types that are a company's own shares; a fund, a note, a preferred, a warrant or a unit is not a row
+MANY_TICKERS = 4                # a filer with more tickers than this that are not on the list is a fund trust
 
 # the read of a company: its share count against a year before, in per cent
 EXTREME = 80.0
@@ -53,9 +58,11 @@ WASH_SHARE = 0.6                # ... of which stock pay and stock sold for cash
 WASH_FLAT = -0.5                # ... while the share count is not falling (down less than half a per cent)
 BLUFF_RISE = 1.0                # BUYBACK_BLUFF: that buyback while the share count ROSE at least 1%
 SELLING_BUYBACK_YIELD = 1.5     # MGMT_SELLING_INTO_BUYBACK: a buyback of at least 1.5% of the market value ...
-SELLING_NET_USD = 2e6           # ... while insiders sold, net of their buys, at least $2M on the open market
+SELLING_NET_USD = 2e6           # ... while insiders sold, net of their buys, at least $2M on the open market ...
+SELLING_NET_SHARE = 0.0002      # ... and at least 0.02% of the market value (ops 7231: $52.7M of planned sales flagged Apple)
 CONVICTION_USD = 1e5            # INSIDER_CONVICTION: a shrinking count and open-market insider buys of $100K, or two buyers
-SPIRAL_ISSUED = 20.0            # DEATH_SPIRAL: extreme dilution with stock sold for cash of at least 20% of the market value
+SPIRAL_ISSUED = 20.0            # DEATH_SPIRAL: extreme dilution, stock sold for cash of at least 20% of the market value,
+                                # and cash from operations negative: printing shares to cover the burn (a listing or a merger is not this)
 QOQ_BAND = 40.0                 # a quarter-on-quarter change beyond this is two filings on two share bases: not given
 
 
@@ -152,31 +159,43 @@ def issuance(facts):
 
 
 def share_change(facts):
-    """The share count against a year before, from ONE filing. -> None, or
-    {"basis" diluted|basic, "end", "span_days", "shares", "yoy_pct", "one_filing", "qoq_pct", "cagr3_pct"}."""
+    """The share count against a year before, from ONE filing: the basic count, with the diluted one beside it.
+    -> None, or {"basis", "end", "span_days", "shares", "yoy_pct", "one_filing", "qoq_pct", "cagr3_pct", "diluted_yoy_pct"}."""
+    got = {}
     for basis, tag in SHARE_TAGS:
-        obs = [o for o in observations(facts, tag, "shares") if o["start"] and o["val"] > 0]
-        if not obs:
-            continue
-        end = max(o["end"] for o in obs)
-        at_end = [o for o in obs if o["end"] == end]
-        span = min(days(o["start"], o["end"]) for o in at_end)                   # the quarter where one is given, else the year
-        cur = max((o for o in at_end if days(o["start"], o["end"]) - span <= 3), key=lambda o: (o["filed"], o["accn"]))
-        prior = [o for o in obs if abs(days(o["end"], end) - 365) <= 10 and abs(days(o["start"], o["end"]) - span) <= 10]
-        if not prior:
-            continue
-        same = [o for o in prior if o["accn"] and o["accn"] == cur["accn"]]
-        before = max(same or prior, key=lambda o: o["filed"])
-        out = {"basis": basis, "end": end, "span_days": span, "shares": cur["val"], "yoy_pct": round(100.0 * (cur["val"] / before["val"] - 1), 3),
-               "one_filing": bool(same), "qoq_pct": None, "cagr3_pct": None}
-        if 80 <= span <= 100:                                                    # the quarter before: another filing, so only a small change is believed
-            prev = [o for o in obs if 80 <= days(o["start"], o["end"]) <= 100 and 80 <= days(o["end"], end) <= 100]
-            if prev:
-                q = 100.0 * (cur["val"] / max(prev, key=lambda o: o["filed"])["val"] - 1)
-                out["qoq_pct"] = round(q, 3) if abs(q) <= QOQ_BAND else None
-        out["cagr3_pct"] = cagr3(obs)
-        return out
-    return None
+        one = _change([o for o in observations(facts, tag, "shares") if o["start"] and o["val"] > 0])
+        if one:
+            got[basis] = one
+    if not got:
+        return None
+    basis = "basic" if "basic" in got else "diluted"
+    out = dict(got[basis], basis=basis, diluted_yoy_pct=None)
+    if basis == "basic" and "diluted" in got and got["diluted"]["end"] == out["end"] and got["diluted"]["one_filing"]:
+        out["diluted_yoy_pct"] = got["diluted"]["yoy_pct"]
+    return out
+
+
+def _change(obs):
+    if not obs:
+        return None
+    end = max(o["end"] for o in obs)
+    at_end = [o for o in obs if o["end"] == end]
+    span = min(days(o["start"], o["end"]) for o in at_end)                       # the quarter where one is given, else the year
+    cur = max((o for o in at_end if days(o["start"], o["end"]) - span <= 3), key=lambda o: (o["filed"], o["accn"]))
+    prior = [o for o in obs if abs(days(o["end"], end) - 365) <= 10 and abs(days(o["start"], o["end"]) - span) <= 10]
+    if not prior:
+        return None
+    same = [o for o in prior if o["accn"] and o["accn"] == cur["accn"]]
+    before = max(same or prior, key=lambda o: o["filed"])
+    out = {"end": end, "span_days": span, "shares": cur["val"], "yoy_pct": round(100.0 * (cur["val"] / before["val"] - 1), 3),
+           "one_filing": bool(same), "qoq_pct": None, "cagr3_pct": None}
+    if 80 <= span <= 100:                                                        # the quarter before: another filing, so only a small change is believed
+        prev = [o for o in obs if 80 <= days(o["start"], o["end"]) <= 100 and 80 <= days(o["end"], end) <= 100]
+        if prev:
+            q = 100.0 * (cur["val"] / max(prev, key=lambda o: o["filed"])["val"] - 1)
+            out["qoq_pct"] = round(q, 3) if abs(q) <= QOQ_BAND else None
+    out["cagr3_pct"] = cagr3(obs)
+    return out
 
 
 def cagr3(obs):
@@ -208,13 +227,15 @@ def cagr3(obs):
 def company(facts):
     """One filer's worked figures, or None when it reports no twelve months of cash flow in US dollars.
 
-    {"name", "through", "filed", "buybacks", "issuance", "issuance_lines", "stock_comp", "tax_withheld", "dividends",
-     "late": [lines whose own twelve months end earlier than the company's], "shares": share_change() or None}"""
+    {"name", "through", "filed", "operating_cash_flow", "buybacks", "issuance", "issuance_lines", "stock_comp",
+     "tax_withheld", "dividends", "late": [lines whose own twelve months end earlier than the company's],
+     "shares": share_change() or None}"""
     anchor = line(facts, ANCHOR)
     if anchor[0] is None:
         return None
     through, filed = anchor[1], anchor[2]
-    out = {"name": str((facts or {}).get("entityName") or "")[:80], "through": through, "late": []}
+    out = {"name": str((facts or {}).get("entityName") or "")[:80], "through": through, "late": [],
+           "operating_cash_flow": anchor[0] if anchor[3] in OPERATING else None}
     for name, got in (("buybacks", line(facts, BUYBACKS)), ("issuance", issuance(facts)), ("stock_comp", line(facts, STOCK_COMP)),
                       ("tax_withheld", line(facts, TAX_WITHHELD)), ("dividends", line(facts, DIVIDENDS))):
         v, e, f = got[0], got[1], got[2]
@@ -258,7 +279,8 @@ def row(ticker, c, today, price=None, market_cap=None, shares_out=None, pe=None,
     ins = insider or {}
     bought, sold = number(ins.get("bought")), number(ins.get("sold"))
     out = {"ticker": ticker, "name": c.get("name") or "", "read": read_of(yoy), "flags": [],
-           "sh_yoy_pct": yoy, "sh_qoq_pct": sh.get("qoq_pct"), "sh_3y_cagr_pct": sh.get("cagr3_pct"), "sh_basis": sh.get("basis"), "sh_end": sh.get("end"),
+           "sh_yoy_pct": yoy, "sh_qoq_pct": sh.get("qoq_pct"), "sh_3y_cagr_pct": sh.get("cagr3_pct"), "sh_dil_yoy_pct": sh.get("diluted_yoy_pct"),
+           "sh_basis": sh.get("basis"), "sh_end": sh.get("end"), "ocf_ttm_usd": c.get("operating_cash_flow"),
            "shares_weighted": None if sh.get("shares") is None else int(sh["shares"]),
            "buyback_ttm_usd": bb, "issuance_ttm_usd": iss, "sbc_ttm_usd": sbc, "tax_withheld_ttm_usd": c.get("tax_withheld"), "div_ttm_usd": div,
            "buyback_yield_pct": pct(bb, cap), "issuance_pct_mcap": pct(iss, cap), "buyback_net_yield_pct": pct(net, cap), "sbc_pct_mcap": pct(sbc, cap),
@@ -279,11 +301,11 @@ def flags_of(r):
     if meaningful and yoy is not None and yoy >= WASH_FLAT and (r.get("issuance_ttm_usd") or 0.0) + (r.get("sbc_ttm_usd") or 0.0) >= WASH_SHARE * r["buyback_ttm_usd"]:
         out.append("SBC_WASH")
     net_sold = (r.get("insider_sell_usd") or 0.0) - (r.get("insider_buy_usd") or 0.0)
-    if by is not None and by >= SELLING_BUYBACK_YIELD and net_sold >= SELLING_NET_USD:
+    if by is not None and by >= SELLING_BUYBACK_YIELD and net_sold >= max(SELLING_NET_USD, SELLING_NET_SHARE * (r.get("market_cap") or 0.0)):
         out.append("MGMT_SELLING_INTO_BUYBACK")
     if r.get("read") in ("BUYBACK_HEAVY", "SHRINKING") and ((r.get("insider_buy_usd") or 0.0) >= CONVICTION_USD or (r.get("insider_n_buyers") or 0) >= 2):
         out.append("INSIDER_CONVICTION")
-    if r.get("extreme") and (r.get("issuance_pct_mcap") or 0.0) >= SPIRAL_ISSUED:
+    if r.get("extreme") and (r.get("issuance_pct_mcap") or 0.0) >= SPIRAL_ISSUED and (r.get("ocf_ttm_usd") or 0.0) < 0:
         out.append("DEATH_SPIRAL")
     return out
 
@@ -303,7 +325,7 @@ def boards(rows):
         "mgmt_selling_into_buyback": top([r for r in fresh if "MGMT_SELLING_INTO_BUYBACK" in r["flags"]], lambda r: (-((r["insider_sell_usd"] or 0) - (r["insider_buy_usd"] or 0)), r["ticker"])),
         "sbc_washers": top([r for r in sized if "SBC_WASH" in r["flags"]], lambda r: (-(r["buyback_ttm_usd"] or 0), r["ticker"])),
         "top_diluters": top([r for r in sized if r["sh_yoy_pct"] is not None and DILUTING <= r["sh_yoy_pct"] < EXTREME and not r["data_suspect"]], lambda r: (-r["sh_yoy_pct"], r["ticker"])),
-        "extreme_diluters": top([r for r in fresh if r["extreme"]], lambda r: (-r["sh_yoy_pct"], r["ticker"])),
+        "extreme_diluters": top([r for r in fresh if r["extreme"]], lambda r: (-(r["market_cap"] or 0), -r["sh_yoy_pct"], r["ticker"])),      # the largest first: the multiples run to millions
     }
 
 
@@ -321,14 +343,25 @@ def headline(rows):
             "with_market_value": sum(1 for r in fresh if r["market_cap"]), "with_insider_trades": sum(1 for r in fresh if r["insider_buy_usd"] or r["insider_sell_usd"])}
 
 
-COLS = ("ticker", "name", "read", "flags", "sh_yoy_pct", "sh_qoq_pct", "sh_3y_cagr_pct", "sh_basis", "shares_weighted",
+COLS = ("ticker", "name", "read", "flags", "sh_yoy_pct", "sh_qoq_pct", "sh_3y_cagr_pct", "sh_dil_yoy_pct", "sh_basis", "shares_weighted",
         "buyback_ttm_usd", "issuance_ttm_usd", "sbc_ttm_usd", "tax_withheld_ttm_usd", "div_ttm_usd",
         "buyback_yield_pct", "issuance_pct_mcap", "buyback_net_yield_pct", "sbc_pct_mcap", "div_yield_pct", "total_shareholder_yield_pct",
         "price", "market_cap", "shares_outstanding", "pe_ttm", "ps_ttm", "insider_buy_usd", "insider_n_buyers", "insider_sell_usd", "insider_n_sellers",
-        "through", "filed", "late", "extreme", "data_suspect", "old")
+        "ocf_ttm_usd", "through", "filed", "late", "extreme", "data_suspect", "old")
 
 
 def table(rows):
     """The whole table as columns and rows, the largest market value first."""
     ordered = sorted(rows, key=lambda r: (-(r["market_cap"] or 0), r["ticker"]))
     return {"cols": list(COLS), "rows": [[r.get(c) for c in COLS] for r in ordered]}
+
+
+def listed(tickers, kinds):
+    """The tickers of one filer that are a company's own shares. `kinds` is {ticker: listing type}, or None when the
+    list could not be read. A filer none of whose tickers is on the list (an unlisted company) keeps them, unless it
+    has more than MANY_TICKERS: that is a fund trust."""
+    kinds = kinds or {}
+    on = sorted(t for t in tickers if kinds.get(t) in COMMON)
+    if on or any(t in kinds for t in tickers):
+        return on
+    return sorted(tickers) if len(tickers) <= MANY_TICKERS else []
