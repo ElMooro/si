@@ -149,9 +149,35 @@ class Arithmetic(unittest.TestCase):
                          ["Stock", "Fund", "ADR", "Preferred", "Other", "Other", "Other", B.NOT_LISTED, "Other"])
         self.assertTrue(all(B.class_of(x) in B.CLASSES for x in ("CS", "ETF", "ADRC", "PFD", "RIGHT", None, "anything")))
 
+    def test_splits_are_read_from_both_banks_and_one_split_is_not_counted_twice(self):
+        first = [[{"ticker": "LICN", "execution_date": "2026-11-20", "split_from": 100, "split_to": 1}, {"ticker": "BAD", "execution_date": "2026-11-20", "split_from": 0, "split_to": 1}]]
+        second = [[{"symbol": "LICN", "date": "2026-11-21", "numerator": 1, "denominator": 100},            # the same split, a day apart
+                   {"symbol": "BRK-B", "date": "2026-11-05", "numerator": 3, "denominator": 2},
+                   {"symbol": "LICN", "date": "2026-06-01", "numerator": 1, "denominator": 4}, {"symbol": "X", "date": "soon", "numerator": 1, "denominator": 4}]]
+        self.assertEqual(B.splits_of(first, second), {"LICN": [("2026-06-01", 4.0, 1.0), ("2026-11-20", 100.0, 1.0)], "BRK.B": [("2026-11-05", 2.0, 3.0)]})
+        self.assertEqual(B.months("2026-11-13", "2027-01-02"), ["2026-11", "2026-12", "2027-01"])
+        self.assertEqual(B.rows_of({"results": [{"a": 1}, 2]}), [{"a": 1}])
+
+    def test_a_count_is_taken_back_before_a_split_executed_after_the_date(self):
+        """ops 7227, real records: LICN's balance of 6,802,102 on 2026-11-13 read 2,011% of 338,268 shares - the count
+        AFTER the 100-for-1 reverse split of 2026-11-20. Its count on the date was 33.8 million: 20.1%."""
+        dates = ["2026-11-10", "2026-11-12", "2026-11-13"]
+        self.assertEqual(B.counts_on(338_268, dates, [("2026-11-20", 100.0, 1.0)], "2026-12-03"), [33_826_800.0] * 3)
+        self.assertEqual(B.counts_on(338_268, dates, [("2026-06-01", 4.0, 1.0)], "2026-12-03"), 338_268)                  # before the window: already in the count
+        self.assertEqual(B.counts_on(338_268, dates, [("2026-12-09", 50.0, 1.0)], "2026-12-03"), 338_268)                 # announced, not executed yet
+        self.assertEqual(B.counts_on(1000, dates, [("2026-11-12", 1.0, 2.0)], "2026-12-03"), [500.0, 1000.0, 1000.0])      # a split inside the window
+        self.assertEqual(B.counts_on(1000, dates, [("2026-11-12", 10.0, 1.0), ("2026-11-20", 5.0, 1.0)], "2026-12-03"), [50_000.0, 5000.0, 5000.0])
+        f, n = folded(), len(DATES)
+        counts = B.counts_on(100_000, DATES, [("2026-11-20", 100.0, 1.0)], "2026-12-03")
+        r = B.row("STND", f.series["STND"], n, shares_out=counts)                      # 83,000 of 10,000,000 on the date
+        self.assertEqual((r["so"], r["pso"], "so_unfit" in r), (10_000_000, 0.83, False))
+        self.assertEqual(B.row("STND", f.series["STND"], n, shares_out=100_000)["so_unfit"], True)                         # what the count read before
+        inside = B.counts_on(2_000_000, DATES, [(DATES[-3], 1.0, 4.0)], "2026-12-03")                                     # 4-for-1 three dates ago
+        self.assertEqual((inside[-4], inside[-3]), (500_000.0, 2_000_000.0))
+        self.assertEqual(B.row("STND", f.series["STND"], n, shares_out=inside)["thr"], B.row("STND", f.series["STND"], n, shares_out=2_000_000)["thr"])
+
     def test_a_share_count_that_cannot_be_this_securitys_makes_no_figure(self):
-        """ops 7224, real records: PARA read 284% of shares outstanding and LICN 2,011% - a reused ticker, a count from
-        before a reverse split. A balance above half the count is not measured against it."""
+        """A balance above half the count on its date is not measured against it."""
         f, n = folded(), len(DATES)
         unfit = B.row("STND", f.series["STND"], n, shares_out=100_000)                 # 83,000 of 100,000
         self.assertTrue(unfit["so_unfit"])
@@ -201,7 +227,10 @@ def bucket(with_warehouse=True, cusips=6, rows=None):
     if with_warehouse:
         objects["data/warm/massive-standin/tickers-stocks-active/latest.json.gz"] = gz({"results": [
             {"ticker": "STND", "name": "Standing Company", "type": "CS"}, {"ticker": "FUND", "name": "Big Fund", "type": "ETF"}, {"ticker": "ELSE", "type": "CS"}]})
-        objects["data/warm/massive-standin/_index/reference-state.json.gz"] = gz({"shares": {"STND": {"w": 2_000_000}, "FUND": {"w": 0}, "ELSE": {"w": 5}}})
+        objects["data/warm/massive-standin/_index/reference-state.json.gz"] = gz({"through": "2026-11-20", "shares": {
+            "STND": {"w": 200_000, "c": 9, "d": "2026-11-19", "s": "massive"}, "FUND": {"w": 0}, "ELSE": {"w": 5}}})     # STND: the count AFTER its reverse split
+        objects["data/warm/polygon-bank/splits/2026-10.json.gz"] = gz({"results": [{"ticker": "ELSE", "execution_date": "2026-10-09", "split_from": 1, "split_to": 2}]})
+        objects["data/warm/fmp/splits-calendar/2026-11.json.gz"] = gz([{"symbol": "STND", "date": "2026-11-18", "numerator": 1, "denominator": 10}])   # 10 for 1, after the latest date
         for day in ("2026-10-30", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-07"):
             objects["data/warm/polygon-full/grouped/2026/%s.json.gz" % day] = gz({"results": [{"T": "STND", "v": 40000}, {"T": "FUND", "v": 1_000_000}]})
     return Bucket(objects)
@@ -256,6 +285,11 @@ class Handler(unittest.TestCase):
         self.assertEqual(desk["table"], {"key": "data/fails-to-deliver/table.json", "rows": 5, "cols": list(B.COLS)})
         self.assertIs(desk["calls_eligible"], False)
         self.assertEqual(len(desk["notes"]), 6)
+        wh = desk["warehouse"]
+        self.assertEqual((wh["share_counts_through"], wh["split_months_read"], wh["counts_taken_back_before_a_split"], wh["missing"]), ("2026-11-20", ["2026-10", "2026-11"], 1, []))
+        table = json.loads(db.objects["data/fails-to-deliver/table.json"])
+        stnd = dict(zip(table["cols"], next(x for x in table["rows"] if x[0] == "STND")))
+        self.assertEqual((stnd["so"], stnd["pso"]), (2_000_000, 4.15))               # 83,000 against the count on the date, not the 200,000 after the split
         self.assertEqual(desk["rules"]["classes"], list(B.CLASSES))
         table = json.loads(db.objects["data/fails-to-deliver/table.json"])
         self.assertEqual(len(table["rows"]), 5)

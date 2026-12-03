@@ -47,6 +47,7 @@ FOLDER = "data/fails-to-deliver/"
 TABLE, STATE = FOLDER + "table.json", FOLDER + "_state.json"
 LIST = "data/warm/massive-standin/tickers-stocks-active/latest.json.gz"
 SHARES = "data/warm/massive-standin/_index/reference-state.json.gz"
+SPLITS = ("data/warm/polygon-bank/splits/%s.json.gz", "data/warm/fmp/splits-calendar/%s.json.gz")       # the banks' monthly split files
 GROUPED = "data/warm/polygon-full/grouped/%s/%s.json.gz"
 SESSIONS = 20
 READERS, WRITERS = 16, 16
@@ -55,7 +56,7 @@ NOTES = [
     "The file does not say why delivery failed. A fail is not a count of short sales, and a large balance in a fund often reflects how fund shares are created and settled.",
     "The SEC publishes each half month about two weeks after it ends. A date with no row for a security means none was reported; nothing is filled in.",
     "Dollars are shares at the SEC's own price column: the security's closing price on the day before.",
-    "A share count is used only where it can be this security's: a balance above half of it is taken as a count that does not fit (a reused ticker, a count from before a reverse split) and no figure is made from it.",
+    "A balance is in the shares of its own date, so the share count is taken back before any split executed after that date; where two readings of the count are held the larger is used. A balance above half the count is set aside and no figure is made from it.",
     "The threshold-like list applies Regulation SHO's test (10,000 shares or more and at least 0.5% of shares outstanding, five settlement days in a row) to these balances. It is this desk's arithmetic, not an exchange's official threshold list.",
 ]
 
@@ -107,10 +108,55 @@ def read_records(summary, fold):
     return len(keys)
 
 
-def enrichment(symbols, as_of, missing):
+def share_counts(state, symbols, classes, dates, missing):
+    """Each symbol's share count ON each settlement date -> ({symbol: count or [count by date]}, what was done).
+
+    The shelf keeps a company's weighted count and a fund's class count, each brought to the shelf's `through` day
+    with every split applied. Here the count is taken back before each split executed after a date (B.counts_on),
+    and where the shelf holds a second, larger reading of the count the larger is used: a share of shares
+    outstanding is never raised by an old or a too-new count."""
+    kept = (state or {}).get("shares") or {}
+    through = state.get("through") if isinstance((state or {}).get("through"), str) and len(state["through"]) == 10 else None
+    did = {"through": through, "split_months": [], "taken_back": 0, "larger_reading_used": 0}
+    if not kept or not dates:
+        return {}, did
+    through = through or dates[-1]
+    names = B.months(dates[0], through)
+
+    def month(pattern, name):
+        try:
+            return B.rows_of(_doc(pattern % name))
+        except Exception:  # noqa: BLE001
+            return None
+    with ThreadPoolExecutor(8) as pool:
+        first = list(pool.map(lambda m: month(SPLITS[0], m), names))
+        second = list(pool.map(lambda m: month(SPLITS[1], m), names))
+    unread = [m for m, a, b in zip(names, first, second) if a is None and b is None]
+    if unread:
+        missing.append("splits of %s" % ", ".join(unread))
+    did["split_months"] = [m for m in names if m not in unread]
+    splits = B.splits_of([x or [] for x in first], [x or [] for x in second])
+    out = {}
+    for t, row in kept.items():
+        if t not in symbols or not isinstance(row, dict):
+            continue
+        order = ("c", "w") if classes.get(t) == "Fund" else ("w", "c")
+        count = next((row[k] for k in order if isinstance(row.get(k), (int, float)) and not isinstance(row.get(k), bool) and row[k] > 0), None)
+        if not count:
+            continue
+        held = row.get("held")
+        if isinstance(held, list) and held and isinstance(held[0], (int, float)) and held[0] > count:
+            count = held[0]
+            did["larger_reading_used"] += 1
+        out[t] = B.counts_on(count, dates, splits.get(t), through)
+        did["taken_back"] += isinstance(out[t], list)
+    return out, did
+
+
+def enrichment(symbols, as_of, missing, dates=()):
     """What the warehouse knows of each symbol: its class and name, shares outstanding, mean volume of the SESSIONS
     sessions to the latest settlement date."""
-    classes, listed_names, shares, volume, sessions_read = {}, {}, {}, {}, []
+    classes, listed_names, shares, volume, sessions_read, counted = {}, {}, {}, {}, [], {}
     listing = _optional(LIST, "the list of listings", missing)
     for r in (listing or {}).get("results") or []:
         t = r.get("ticker")
@@ -119,10 +165,11 @@ def enrichment(symbols, as_of, missing):
             if isinstance(r.get("name"), str):
                 listed_names[t] = r["name"]
     state = _optional(SHARES, "share counts", missing)
-    for t, row in ((state or {}).get("shares") or {}).items():
-        w = row.get("w") if isinstance(row, dict) else None
-        if t in symbols and isinstance(w, (int, float)) and w > 0:
-            shares[t] = w
+    try:
+        shares, counted = share_counts(state if isinstance(state, dict) else {}, symbols, classes, list(dates), missing)
+    except Exception as e:  # noqa: BLE001
+        shares = {}
+        missing.append("share counts (%s)" % type(e).__name__)
     try:
         year = as_of[:4]
         days = []
@@ -147,7 +194,7 @@ def enrichment(symbols, as_of, missing):
         sessions_read = days
     except Exception as e:  # noqa: BLE001
         missing.append("trading volume (%s)" % type(e).__name__)
-    return classes, listed_names, shares, volume, sessions_read
+    return classes, listed_names, shares, volume, sessions_read, counted
 
 
 def lambda_handler(event=None, context=None):
@@ -170,7 +217,7 @@ def lambda_handler(event=None, context=None):
     as_of = dates[-1]
     missing = []
     symbols = set(fold.series)
-    classes, listed_names, shares, volume, sessions = enrichment(symbols, as_of, missing)
+    classes, listed_names, shares, volume, sessions, counted = enrichment(symbols, as_of, missing, dates)
     names = {s: (listed_names.get(s) or fold.name(s)) for s in symbols}
     rows = []
     for symbol, cells in fold.series.items():
@@ -189,7 +236,9 @@ def lambda_handler(event=None, context=None):
                    "kept_at": summary.get("generated_at"), "archives": archives, "records": fold.records, "observations": fold.observations,
                    "symbols": len(symbols), "symbols_under_several_records": sum(1 for r in rows if r["recs"] > 1),
                    "observations_without_a_symbol": fold.no_symbol, "observations_not_read": fold.bad},
-        "warehouse": {"classes": len(classes), "share_counts": len(shares), "volume": len(volume), "volume_sessions": sessions, "missing": missing},
+        "warehouse": {"classes": len(classes), "share_counts": len(shares), "volume": len(volume), "volume_sessions": sessions, "missing": missing,
+                      "share_counts_through": counted.get("through"), "split_months_read": counted.get("split_months") or [],
+                      "counts_taken_back_before_a_split": counted.get("taken_back", 0), "larger_of_two_readings_used": counted.get("larger_reading_used", 0)},
         "rules": {"threshold_shares": B.THRESHOLD_SHARES, "threshold_share_of_shares_out_pct": 100 * B.THRESHOLD_SHARE, "threshold_days": B.THRESHOLD_DAYS,
                   "standing_days": B.STANDING_DAYS, "cleared_lookback_dates": B.CLEARED_LOOKBACK, "board_rows": B.BOARD,
                   "share_count_fits_up_to_pct": 100 * B.FIT_SHARE, "classes": list(B.CLASSES)},

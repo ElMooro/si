@@ -16,6 +16,8 @@ What a balance is not (the SEC's own description, repeated on the page): it is t
 date, not that day's new fails; it does not say why delivery failed, and it is not a count of short sales.
 Nothing is imputed: a date with no row for a security is "not reported", never a zero that was measured.
 """
+from datetime import date
+
 VERSION = "1.0.0"
 FIELDS = ("settlement_date", "reported_symbol", "reported_description", "fail_balance_shares", "reported_previous_day_price")
 BOARD = 60                      # rows a board carries; the whole table is its own document
@@ -30,8 +32,8 @@ CLASS = {"CS": "Stock", "OS": "Stock", "ADRC": "ADR", "ADRP": "ADR", "ADRR": "AD
          "PFD": "Preferred"}                # warrants, rights, units and structured products are "Other"
 NOT_LISTED = "Not on the exchange list"
 CLASSES = ("Fund", "Stock", "ADR", "Preferred", "Other", NOT_LISTED)        # every class a document can carry; the page draws these
-FIT_SHARE = 0.5                 # a balance above half the share count: the count does not fit this security (ops 7224:
-                                # reused tickers and counts from before a reverse split read 284% and 2,011% of shares outstanding)
+FIT_SHARE = 0.5                 # a balance above half the share count on its date: the count is set aside, no figure is made
+NEAR_DAYS = 3                   # a split the second bank dates within this many days of one the first has is the same split
 
 
 def number(text):
@@ -140,19 +142,89 @@ def totals(series, n_dates, classes=None):
     return out
 
 
-def run_length(cells, last, test=lambda cell: cell[0] > 0):
-    """Settlement dates in a row, ending on `last`, on which the symbol passes `test`."""
+def run_length(cells, last, test=lambda cell, at: cell[0] > 0):
+    """Settlement dates in a row, ending on `last`, on which the symbol passes `test(cell, date index)`."""
     n = 0
     at = last
-    while at >= 0 and at in cells and test(cells[at]):
+    while at >= 0 and at in cells and test(cells[at], at):
         n += 1
         at -= 1
     return n
 
 
+def rows_of(doc):
+    if isinstance(doc, list):
+        return [x for x in doc if isinstance(x, dict)]
+    if isinstance(doc, dict):
+        for name in ("results", "data", "rows"):
+            if isinstance(doc.get(name), list):
+                return [x for x in doc[name] if isinstance(x, dict)]
+    return []
+
+
+def months(first, last):
+    """["YYYY-MM", ...] from the month of `first` to the month of `last` (ISO days)."""
+    y, m = int(first[:4]), int(first[5:7])
+    out = []
+    while (y, m) <= (int(last[:4]), int(last[5:7])):
+        out.append("%04d-%02d" % (y, m))
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def _apart(a, b):
+    return abs((date.fromisoformat(a) - date.fromisoformat(b)).days)
+
+
+def splits_of(first_months, second_months):
+    """{symbol: [(day, from, to)] oldest first} from the banks' monthly split files - read as the reference shelf
+    reads them: the Polygon bank's rows (execution_date, split_from, split_to), then the FMP bank's (date,
+    denominator, numerator; a share class written with a dash) where the first has no split within NEAR_DAYS."""
+    out = {}
+    for rows in first_months:
+        for r in rows:
+            day, a, b = str(r.get("execution_date") or "")[:10], number(r.get("split_from")), number(r.get("split_to"))
+            if isinstance(r.get("ticker"), str) and len(day) == 10 and a and b and a > 0 and b > 0:
+                out.setdefault(r["ticker"], set()).add((day, a, b))
+    for rows in second_months:
+        for r in rows:
+            t, day = str(r.get("symbol") or "").strip().upper().replace("-", "."), str(r.get("date") or "")[:10]
+            a, b = number(r.get("denominator")), number(r.get("numerator"))
+            if not t or len(day) != 10 or not a or not b or a <= 0 or b <= 0:
+                continue
+            try:
+                held = out.setdefault(t, set())
+                if not any(_apart(x[0], day) <= NEAR_DAYS for x in held):
+                    held.add((day, a, b))
+            except ValueError:
+                continue
+    return {t: sorted(v) for t, v in out.items() if v}
+
+
+def counts_on(count, dates, splits, through):
+    """The share count on each settlement date.
+
+    The shelf brings a count to `through`: every split executed by that day is in it. A fail balance is in the shares
+    of ITS OWN date. Measured on the kept records (ops 7227): the nine largest "shares of shares outstanding" were all
+    reverse splits executed after the settlement date - LICN, 100 for 1 a week later, read 2,011% - so the count is
+    taken back before every split executed after a date: count on the date = count x from / to of each such split.
+    -> the count itself when no split falls after the first date, else a list by date index."""
+    late = [x for x in splits or () if dates and dates[0] < x[0] <= through]
+    if not late:
+        return count
+    out = []
+    for day in dates:
+        c = float(count)
+        for when, a, b in late:
+            if day < when:
+                c = c * a / b
+        out.append(c)
+    return out
+
+
 def row(symbol, cells, n_dates, name="", kind=None, shares_out=None, adv=None):
     """One symbol on the latest settlement date (index n_dates - 1). None when it has not been on the list within
-    CLEARED_LOOKBACK dates."""
+    CLEARED_LOOKBACK dates. `shares_out` is the share count, or the count on each date (counts_on)."""
     last = n_dates - 1
     seen = [at for at, c in cells.items() if c[0] > 0]
     if not seen or max(seen) < last - CLEARED_LOOKBACK:
@@ -169,13 +241,18 @@ def row(symbol, cells, n_dates, name="", kind=None, shares_out=None, adv=None):
            "run": run_length(cells, last), "days": len(seen), "last": newest,
            "mx": int(cells[peak_at][0]), "mxd": peak_at, "a20": int(round(sum(window) / len(window))),
            "recs": now[3] or cells[newest][3]}
-    if shares_out and shares_out > 0:
-        if max(now[0], before[0]) > FIT_SHARE * shares_out:
-            out["so_unfit"] = True                         # counted on the desk; no figure is made from a count that cannot be this security's
+    by_date = isinstance(shares_out, list)
+
+    def count(at):
+        return (shares_out[at] if 0 <= at < len(shares_out) else 0) if by_date else shares_out
+    if shares_out and count(last) > 0:
+        so = count(last)
+        if now[0] > FIT_SHARE * so or (last >= 1 and count(last - 1) > 0 and before[0] > FIT_SHARE * count(last - 1)):
+            out["so_unfit"] = True                         # counted on the desk; no figure is made from a count the balance exceeds by half
         else:
-            out["so"] = int(shares_out)
-            out["pso"] = round(100.0 * now[0] / shares_out, 4)
-            out["thr"] = run_length(cells, last, lambda c: c[0] >= THRESHOLD_SHARES and c[0] >= THRESHOLD_SHARE * shares_out)
+            out["so"] = int(round(so))
+            out["pso"] = round(100.0 * now[0] / so, 4)
+            out["thr"] = run_length(cells, last, lambda c, at: count(at) > 0 and c[0] >= THRESHOLD_SHARES and c[0] >= THRESHOLD_SHARE * count(at))
     if adv and adv > 0:
         out["adv"] = int(adv)
         out["dov"] = round(now[0] / adv, 3)

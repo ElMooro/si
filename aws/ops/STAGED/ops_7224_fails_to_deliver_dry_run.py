@@ -105,6 +105,8 @@ def main():
             r.log("a history file: smallest %s B, median %s B, largest %s B" % (format(sizes[0], ","), format(sizes[len(sizes) // 2], ","), format(sizes[-1], ",")))
             check(sizes[-1] < 1_500_000, "the largest history file is a light read (%s B)" % format(sizes[-1], ","))
 
+        r.log("share counts: brought by the shelf to %s; split months read %s; taken back before a later split for %s symbols; the larger of two readings used for %s" % (
+            wh.get("share_counts_through"), wh.get("split_months_read"), wh.get("counts_taken_back_before_a_split"), wh.get("larger_of_two_readings_used")))
         r.section("B. the latest date")
         h = desk.get("headline") or {}
         r.log("%s: %s securities, %s shares, %s at the SEC's previous-day price (%d with no price); the date before %s (%s%%); twenty-date average %s (%s%%); rank in the window %s of %s" % (
@@ -113,6 +115,7 @@ def main():
         r.log("by class: %s" % "; ".join("%s %s in %s securities" % (k, money(v["usd"]), format(v["securities"], ",")) for k, v in sorted((h.get("by_class") or {}).items(), key=lambda t: -t[1]["usd"])))
         r.log("new on the list %s, cleared %s, standing %d+ days with 10,000+ shares %s, threshold-like %s; share count known for %s, volume for %s" % (
             h.get("new_on_the_list"), h.get("cleared"), (desk.get("rules") or {}).get("standing_days", 0), h.get("standing"), h.get("threshold_like"), h.get("with_share_count"), h.get("with_volume")))
+        r.log("share counts set aside (a balance above half the count on its date): %s" % h.get("share_count_set_aside"))
         tot = desk.get("totals") or {}
         dates = desk.get("dates") or []
         r.log("dollars by date, last ten: %s" % "; ".join("%s %s" % (d[5:], money(v)) for d, v in list(zip(dates, tot.get("usd") or []))[-10:]))
