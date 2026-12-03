@@ -120,9 +120,10 @@ def main():
             behind = {k: v.get("newest") for k, v in kept.items() if str(v.get("newest")) < (made - timedelta(days=2)).date().isoformat()}
             # 2026-12-03: FMP stopped quoting a few small coins long ago (CLOUDUSD, MAGICUSD, NANOUSD, COWUSD, DSHUSD): their histories are
             # kept as they are and the stand-in does not answer from a series that stopped.  A symbol a few days behind is the fault to see.
-            stopped = {k: v for k, v in behind.items() if str(v) < (made - timedelta(days=30)).date().isoformat()}
+            # the engine asks every symbol again each run with six days of overlap: one with nothing new for over a week stopped at FMP
+            stopped = {k: v for k, v in behind.items() if str(v) < (made - timedelta(days=8)).date().isoformat()}
             late = {k: v for k, v in behind.items() if k not in stopped}
-            say("FMP stopped quoting %d of the %d symbols kept (their newest day is over a month old): %s" % (len(stopped), len(kept), stopped))
+            say("FMP stopped quoting %d of the %d symbols kept (their newest day is over a week old): %s" % (len(stopped), len(kept), stopped))
             check(not late and len(stopped) <= max(3, 0.03 * len(kept)), "every symbol FMP still quotes reaches the day before its run, or the one before that: behind %s" % late)
             stale_left = {k: d for k, d in left.items() if str(d) < (made - timedelta(days=4)).date().isoformat()}
             check(not stale_left, "a symbol left to the price bank is fresh there: stale %s" % stale_left)
