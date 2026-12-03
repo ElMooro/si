@@ -135,7 +135,8 @@ EDGE = "https://justhodl-data-proxy.raafouis.workers.dev/gov?u="
 
 _PBOC_HOSTS = ("www.pbc.gov.cn", "pbc.gov.cn")
 _ASK_LIMIT = 60        # the recording transport refuses the WHOLE run at 64 recorded requests: stop short of it
-_ASK_SECONDS = 78      # ... and stops asking providers 80 s into the run; a request after that is only a record
+_ASK_SECONDS = 70      # ... stops asking providers at 80 s and must begin its last write before 95 s. The first
+                       # live run took 88 s (ops 7217), most of the last ten on navigation pages: publication first.
 _NOT_ASKED = {"off_site": 0, "no_room": 0, "out_of_time": 0, "gone_at_edge": 0}
 
 

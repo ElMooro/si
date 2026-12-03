@@ -142,20 +142,37 @@ def main():
         r.section("C. nothing 2.3 said is changed for the adapters left alone")
         untouched = ("trend-reversal", "ai-rerating", "congress-direct")
         diff = 0
+
+        def said(e):        # a stance without the place its row is kept (2.3: a copy of the row; 2.4: where the row is)
+            return dict(e, provenance={k: v for k, v in e["provenance"].items() if k not in ("record", "record_at")})
+        occ = {name: ctx.get("occurrences") or [] for name, ctx in (fab_n.get("source_context") or {}).items()}
+        rows_kept = True
         for sym, t in rows_o.items():
-            a = [e for e in t["engines"] if e["engine"] in untouched]
-            b = [e for e in rows_n.get(sym, {}).get("engines", []) if e["engine"] in untouched]
+            a = [said(e) for e in t["engines"] if e["engine"] in untouched]
+            b = [said(e) for e in rows_n.get(sym, {}).get("engines", []) if e["engine"] in untouched]
             if a != b:
                 diff += 1
+            for e_old, e_new in zip([e for e in t["engines"] if e["engine"] in untouched], [e for e in rows_n.get(sym, {}).get("engines", []) if e["engine"] in untouched]):
+                name, n = e_new["provenance"]["record_at"][len("source_context/"):].rsplit("/occurrences/", 1)
+                if occ.get(name, [{}] * (int(n) + 1))[int(n)].get("record") != e_old["provenance"].get("record"):
+                    rows_kept = False
         r.log("stances of trend-reversal, AI re-rating and Congress, ticker by ticker: %s" % ("identical on all %d tickers" % len(rows_o) if not diff else "DIFFERENT on %d" % diff))
         if diff:
             bad.append("an untouched adapter's stance changed")
+        r.log("the row behind each of those stances, found where 2.4 says it is kept: %s" % ("the same row 2.3 carried, on every one" if rows_kept else "DIFFERENT"))
+        if not rows_kept:
+            bad.append("a stance's row is not where it is said to be")
         for name in ("trend-reversal", "ai-rerating", "congress-direct/senate", "congress-direct/house", "squeeze-fuel"):
             a, b = (fab_o.get("source_context") or {}).get(name), (fab_n.get("source_context") or {}).get(name)
             if a != b:
                 bad.append("source context of %s changed" % name)
         r.log("their source contexts (references, occurrences, counts): %s" % ("identical" if not any("source context" in x for x in bad) else "DIFFERENT"))
-        same = all(fab_o.get(k) == fab_n.get(k) and bus_o.get(k) == bus_n.get(k) for k in (
+        def steady(doc, k):     # the compound context stamps the second it was read
+            v = doc.get(k)
+            if k == "compound_context" and isinstance(v, dict):
+                v = dict(v, receipt={a: b for a, b in (v.get("receipt") or {}).items() if a != "received_at"})
+            return v
+        same = all(steady(fab_o, k) == steady(fab_n, k) and steady(bus_o, k) == steady(bus_n, k) for k in (
             "calls_eligible", "sizing_eligible", "forecast_qualified", "ranking_eligible", "current_vote_eligible", "source_freshness_qualified",
             "weight_inputs", "compound_context", "short_interest_context", "congress_context", "news_context", "holdings_context"))
         r.log("boundary flags, weights' inputs and the other contexts: %s" % ("identical" if same else "DIFFERENT"))
@@ -185,10 +202,10 @@ def main():
             r.log("%s, largest fields: %s" % (label, ", ".join("%s %s" % (k, format(n, ",")) for n, k in parts)))
         ctxs = sorted(((size(v), k) for k, v in (fab_n.get("source_context") or {}).items()), reverse=True)
         r.log("source_context by source: %s" % ", ".join("%s %s" % (k, format(n, ",")) for n, k in ctxs))
-        rec = sum(size(e.get("provenance", {}).get("record")) for t in rows_n.values() for e in t["engines"])
-        occ = sum(size(e.get("provenance", {}).get("record")) for t in rows_n.values() for e in t.get("all_occurrences") or [])
-        r.log("copies of source rows inside the ticker entries: engines %s B + all_occurrences %s B; by_ticker repeats the engines (%s B)" % (
-            format(rec, ","), format(occ, ","), format(size(fab_n.get("by_ticker")), ",")))
+        copies = sum(1 for t in rows_n.values() for e in t["engines"] + (t.get("all_occurrences") or []) if "record" in e.get("provenance", {}))
+        r.log("copies of source rows left inside the ticker entries: %d; by_ticker %s B" % (copies, format(size(fab_n.get("by_ticker")), ",")))
+        if copies:
+            bad.append("a ticker entry still carries a copy of its source row")
         largest = max(len(v) for v in w_new.values())
         if largest > 0.6 * BOUND:
             bad.append("a document is past 60%% of the bound (%.1f%%)" % (100.0 * largest / BOUND))

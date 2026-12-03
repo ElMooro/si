@@ -407,9 +407,9 @@ class Tests(unittest.TestCase):
                 self.http=[{}]*n
                 if began is not None:self.started=began
             def urlopen(self,*a,**k):raise AssertionError('Not asked in this test')
-        ask=self.module._ask;self.assertEqual((self.module._ASK_LIMIT,self.module._ASK_SECONDS),(60,78))
+        ask=self.module._ask;self.assertEqual((self.module._ASK_LIMIT,self.module._ASK_SECONDS),(60,70))
         import time as clock
-        for age,asked in ((0,True),(70,True),(79,False),(500,False)):
+        for age,asked in ((0,True),(65,True),(71,False),(500,False)):
             rq=SimpleNamespace(urlopen=Recording(10,clock.monotonic()-age).urlopen)
             self.assertEqual(ask('http://www.pbc.gov.cn/a.html',rq) is not None,asked,age)
         for made,need,room in ((0,2,True),(58,2,True),(59,2,False),(59,1,True),(60,1,False),(64,1,False)):

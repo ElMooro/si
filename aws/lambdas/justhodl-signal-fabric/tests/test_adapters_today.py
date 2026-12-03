@@ -15,7 +15,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[4]
 sys.path[:0] = [str(ROOT / 'aws/shared'), str(ROOT / 'aws/shared/tests')]
 from ciss_vintage_test_support import load  # noqa: E402
-from fabric_numeric import stance, ordinals  # noqa: E402
+from fabric_numeric import stance, ordinals, digest as m_digest  # noqa: E402
 
 
 class Storage:
@@ -123,6 +123,15 @@ class Whole(unittest.TestCase):
         self.assertNotIn('row_rank_basis', ctx['opportunities'])
         self.assertEqual((ctx['opportunities']['selected_count'], ctx['opportunities']['candidate_count']), (3, 1))
         self.assertEqual([o['status'] for o in ctx['insider-clusters']['occurrences']], ['descriptive_candidate', 'not_selected_or_invalid_adapter'])
+        # a stance names the row it was read from; the row itself is published once, whole
+        for e in row['engines'] + row['all_occurrences']:
+            self.assertNotIn('record', e['provenance'])
+            engine, n = e['provenance']['record_at'].split('/')[1], int(e['provenance']['record_at'].rsplit('/', 1)[1])
+            at = ctx[engine]['occurrences'][n]
+            self.assertEqual((at['pointer'], at['evidence_id'], at['symbol']), (e['provenance']['pointer'], e['evidence_id'], 'QAONLY'))
+            self.assertEqual(m_digest(at['record']), e['provenance']['parsed_record_sha256'])
+        self.assertEqual(ctx['opportunities']['occurrences'][2]['record'], TODAY['data/opportunities.json']['all'][2])     # a row with no stance is whole too
+        self.assertEqual(bus['tickers']['QAONLY']['research_evidence']['engines'], row['engines'])
         # still research context only
         for doc in (fab, bus):
             for flag in ('calls_eligible', 'sizing_eligible', 'forecast_qualified', 'current_vote_eligible'):

@@ -9,6 +9,8 @@ Output: data/signal-fabric.json
 Congress were putting anything on a ticker: insider-clusters now lists its people under `insiders` and counts them
 in `n_insiders`; magic-formula publishes its ranking as `top_30`; opportunities publishes `all` with
 `opportunity_score`. The rules themselves (two or more insiders, top thirty, score of sixty) are unchanged.
+A stance now names the row it was read from (its place in source_context and the row's SHA-256) instead of carrying
+another copy of it: every row is still published whole, once, in source_context.
 
 2.3 (2026-12-03): a source is carried by reference, not by copy. Until 2.2 every source document was embedded whole
 in BOTH published documents (and again in the day's archive), so the fabric's own size followed the size of its
@@ -310,8 +312,12 @@ def lambda_handler(event=None, context=None):
                 'independence_eligible': False, 'ancestry': [], 'ancestry_status': 'not_traced',
                 'forecast_qualified': False, 'sizing_eligible': False,
                 'calls_eligible': False, 'current_vote_eligible': False,
+                # The row itself is published once, whole, at source_context[<engine>].occurrences[<n>].record (same
+                # pointer). Until 2.3 a second copy rode here, and a third and fourth through all_occurrences and
+                # by_ticker: with every adapter reading again that was a third of each document.
                 'provenance': {'producer': engine, 'source': source, 'pointer': pointer,
-                               'record': deepcopy(row), 'parsed_record_sha256': digest(row)},
+                               'record_at': 'source_context/' + context_key + '/occurrences/' + str(i),
+                               'parsed_record_sha256': digest(row)},
                 'link': 'https://justhodl.ai' + PAGE.get(engine, '/engine-leaderboard.html')}
             fab.setdefault(sym, []).append(envelope)
         evidence['selected_count'] = len(rows)
