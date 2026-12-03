@@ -114,3 +114,25 @@ evaluator asks 30 requests a run.
 Still to do before the account can end: widen the switch to every engine (with justhodl-bottom left out until the
 factor table exists); justhodl-katlin (the fleet's block, 4-hour bars from FMP, the splits list from the warehouse);
 a named warehouse provider for the price engine and the prospective evaluator; a day with the banks refused.
+
+## 6. The buy desk (justhodl-katlin) and the recent-splits list (deployed 05:07 UTC, cc630fe2)
+
+The buy desk asks Massive for three things the warehouse's stand-in did not give: its coins' daily bars (88 of 93
+answer HTTP 429 today), the whole market's splits since a date (to rebase its own bars), and 4-hour bars for its
+shortlist of 70 names.
+
+- `justhodl-actions-index` 1.1.0 also writes `data/warm/massive-standin/splits-recent/latest.json.gz`: every listed
+  ticker's splits of the last 500 days in Massive's field names, from the rows it already keeps per ticker (Massive's
+  own while it feeds the bank, FMP's calendar after). Laid beside Massive's own answer to the engine's request
+  (ops 7194): the same split on 357 of 357 listed tickers.
+- `justhodl-katlin` starts through `source/new_sources_door.py`. Its own file is compared function by function with
+  a legacy copy by another lane's test, so it is not edited: the door replaces the two names the engine looks up.
+  The splits list has the warehouse's list as a second source; the 4-hour lane has FMP's bars (a stock's are the
+  regular session's, two a day - a standard 4h chart; Massive's also carry the thin bars before and after the
+  session). The order follows the fleet's switch. FMP gave 97 bars a name for 70 days; the session's last close within
+  1% of Massive's on 6 of 7 names (ops 7194).
+- The coin lane needs no code: with the stand-in in place and the switch on `first`, the coins come from the warehouse
+  at the level of Massive's venues. The buy desk and the bottom desk join the switch only after the coin factors are
+  verified (ops 7192).
+- The release of a governed engine validates its candidate by running it: the buy desk ran once more at 05:04 UTC
+  (184 s). In that run FMP filled the one name Massive had no 4-hour bars for (70 of 70).
