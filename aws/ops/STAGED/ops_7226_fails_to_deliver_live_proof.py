@@ -75,7 +75,7 @@ def main():
         r.log("the engine's document: as of %s, %s securities, generated %s" % (desk["as_of"], format(h["securities"], ","), desk["generated_at"][:19]))
 
         r.section("1. the site serves the changed files")
-        want = {"/fails-to-deliver.html": ['id="ftd-host"', "jh-fails-to-deliver.js?v=20261203b", 'id="ftd-scale"'], "/jh-fails-to-deliver.js": ["JHFailsToDeliver", "bucketOf", "offScale"],
+        want = {"/fails-to-deliver.html": ['id="ftd-host"', "jh-fails-to-deliver.js", 'id="ftd-scale"', 'data-jh-sec="6"'],       # the build stamps its own ?v= on a script address "/jh-fails-to-deliver.js": ["JHFailsToDeliver", "bucketOf", "offScale"],
                 "/jh-chart-engine.js": ["id=btn-ftd "], "/jh-chart-tvrail.js": ['"/fails-to-deliver.html"'], "/chart.html": ["&ftd=20261203"]}
         served = {}
         for _ in range(40):

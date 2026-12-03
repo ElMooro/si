@@ -1400,3 +1400,27 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
 * **A browser check that evaluates straight after `goto` can land in the page's own reload** ("Execution
   context was destroyed"): wait a few seconds, and retry the read.
 
+### Traps banked - ops 7221-7229 (2026-12-03, CryptoQuant retired; the fails-to-deliver desk)
+
+Record: `docs/audit/2026-12-03/engine-triage.md`.
+
+* **A green proof is not a look.** Every check of the first live proof of the fails-to-deliver desk
+  passed while its main chart was a flat line under one $435bn date. A browser proof keeps screenshots
+  in its report (`<!-- SHOT name ... SHOT-END -->`, base64); decode them and look before reporting.
+* **A count brought to today does not fit a balance of three weeks ago.** The reference shelf applies
+  every split to its share counts; a dated quantity (a fail balance, a short interest, a holding) is in
+  the shares of its own date. Take the count back before each split executed after the date
+  (`ftd_build.counts_on`) or a reverse split reads as 2,011% of the company.
+* **Published is not the same as plausible, and neither is ours to rewrite.** 2026-06-29 in the SEC's
+  file carries 249 million GOOG for one day. It is shown as published and named; the chart draws it
+  broken (`off_scale`) rather than hiding it or flattening the rest. A misprinted price (a thousand
+  times both neighbours) is different: it is withheld from the dollars, counted and listed.
+* **The chart bar writes its labels in capitals** (CSS). A proof compares a button's label without
+  regard to case.
+* **A new desk button moves the count every older proof pinned** (58, then 59, now 60). Those proofs
+  are records of their day; a new one states the count it found.
+* **The site's section numbers follow the order blocks first became tall**, not page order, when a page
+  draws its parts after a fetch. Pin them: `data-jh-sec="1"` ... on each section.
+* **`tests/test_offline_pages.py` needs `env -u NODE_OPTIONS`** in the sandbox: the offline boundary
+  approves the Node parser only when that variable is unset.
+

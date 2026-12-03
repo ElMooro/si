@@ -144,3 +144,49 @@ newest-first sort fail for that run (the CN flow is then absent, the publication
   institutional-footprint (positioning-analog), track-record (backtest results), crypto-risk and
   plumbing (crypto-funding), pre-pump-radar (catalyst-clusters), workspace and system (feed-catalog),
   capitulation-desk / chart-pro / why and two chart scripts (dark-pool).
+
+## Khalid's three answers (2026-12-03 10:38 CT)
+
+> 1 - rebuild share flows. 2- we arent using cryptoquant anymore 3- absolutely not the fails to deliver
+> should have its own engine and its own tab easily accessible on chart.html
+
+1. **Share flows: rebuild** on the free SEC filings bank. The capital-structure refresh latch is not
+   released; the six-hour FMP sweep (`capital-structure-source-refresh.yml`) has its schedule switched
+   off once the rebuild is live.
+2. **CryptoQuant is no longer used.** The two engines that asked it are retired (below).
+3. **The fails-to-deliver data stays**, CUSIPs included, in `data/squeeze-fuel.json`; it gets its own
+   engine and its own button on the chart (below).
+
+## CryptoQuant retired (ops 7221 dry run, ops 7222 applied 16:42 UTC)
+
+`justhodl-cryptoquant` (rule `justhodl-cryptoquant-daily`) and `justhodl-cq-feed` (Scheduler
+`cq-feed-daily`) are switched off; nothing is deleted. The account had answered 402 / 403 since
+2026-11-25. Ledgers: `config/retired-engines.json` (`switched_off_2026_12_03_cryptoquant`), the retire
+plan (`added_2026_12_03_cryptoquant`), `config/schedule-manifest.json`. Backups:
+`s3://justhodl-ops-private-857687956942/backups/retire-cryptoquant-2026-12-03/`. About thirteen engines,
+onchain.html and the chart's on-chain series still read the CryptoQuant documents; those are frozen.
+
+## Fails to deliver: its own engine, desk and chart button
+
+* **Engine** `justhodl-fails-to-deliver` (1.1.0), once a day 14:10 UTC. It asks no provider: it reads
+  the SEC records `justhodl-squeeze-fuel` keeps (18,542 records, 720,793 dated balances, 125 settlement
+  dates) and publishes, keyed by symbol and with no CUSIP copied, `data/fails-to-deliver.json` (desk),
+  `data/fails-to-deliver/table.json` (about 14,000 rows) and 256 history files under
+  `data/fails-to-deliver/h/`. Ten seconds a run.
+* **Desk** https://justhodl.ai/fails-to-deliver.html: one symbol, the market at a glance, every
+  settlement date by class, ten boards that each open whole, the whole table, what a balance is and is
+  not.
+* **Chart**: button `FTD / Fails to deliver` right before Institutional money (60 desk buttons); it
+  opens the desk in the workspace on the chart's own symbol.
+
+Three things the kept records taught, each now a rule of the engine and a test:
+
+| Seen | Cause (op) | Rule |
+|---|---|---|
+| LICN at 2,011% of shares outstanding, PARA 284% | A reverse split executed AFTER the settlement date: the shelf brings a count to today, the balance is in the shares of its date (ops 7227) | The count is taken back before every split executed after a date; the larger of two held readings is used; a balance above half the count is set aside |
+| One date at $435bn against a usual $4bn | 2026-06-29: one-day balances of 249M GOOG, 320M XOM, 178M PG ... as the SEC published them (ops 7228) | Kept as published; `totals.off_scale` names the date and who made it; the page draws the bar broken with its value written, Full scale one click away |
+| IBDR and IBDS priced 24,235 and 24,220 on 2026-06-30 | A misprint in the SEC's price column, a thousand times its neighbours (ops 7228) | A price over ten times, or under a tenth of, both neighbouring reported prices is set aside; the balance carries no dollar figure; the desk lists each one |
+
+Hand runs of the engine on 2026-12-03, both disclosed: 17:44 UTC (ops 7225, first light) and 18:21 UTC
+(ops 7229, first run of 1.1.0). Proofs: ops 7224 (dry run on the real records), ops 7226 (the live
+site in a real browser, with screenshots).
