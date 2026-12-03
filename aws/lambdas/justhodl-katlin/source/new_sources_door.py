@@ -26,6 +26,10 @@ the engine's handler.  Which source is asked first follows the fleet's switch (a
    Massive's also carry the thin bars before and after the session (four a day).  A coin's run round the clock and its
    volume, kept by FMP in dollars, is turned into coins.  Measured (ops 7184): 97 bars for 70 days of AAPL.
 
+Rehearsed on the runner over the real network (ops 7194, 2026-12-03): the warehouse's list gave the engine Massive's own
+splits on 357 of 357 listed tickers; FMP gave 97 bars a name for 70 days, the session's last close within 1% of
+Massive's on 6 of 7 names (a two-dollar stock was 2.3% apart).
+
 Nothing here is guessed: when neither source answers, the engine gets what it got before (an error it reports itself).
 To take it out: config.json's handler back to lambda_function.lambda_handler.
 """

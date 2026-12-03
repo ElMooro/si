@@ -129,7 +129,8 @@ def document(what, ticker, rows):
 def recent_splits(docs, today):
     """Every listed ticker's splits executed in the last RECENT_DAYS, oldest first, in Massive's field names: what
     /v3/reference/splits?execution_date.gte=<day> gives.  docs: {ticker: the shelf document}.  The same rows always give
-    the same bytes.  (justhodl-katlin asks Massive that way to rebase its own bars; the list keeps it answered.)"""
+    the same bytes.  (justhodl-katlin asks Massive that way to rebase its own bars; the list keeps it answered.)
+    Laid beside Massive's own answer (ops 7194, 2026-12-03): the same split on 357 of 357 listed tickers since 2026-08-29."""
     since = (today - timedelta(days=RECENT_DAYS)).isoformat()
     rows = []
     for ticker in sorted(docs):
