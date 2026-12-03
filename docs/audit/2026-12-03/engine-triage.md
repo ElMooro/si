@@ -1,0 +1,117 @@
+# Failing engines: retire the duplicates, repair the unique ones (2026-12-03)
+
+Owner's instruction, 2026-12-03 09:05 CT, after the freshness notice was repaired (see
+`freshness-notice-648.md`):
+
+> Only repair the ones we need with data and use that arent duplicate to other engines in my system.
+> The ones that are duplicate retire, the ones that have unique data and use that arent available
+> anywhere in my system fix and improve and give me direct link to access them
+
+## How each engine was judged
+
+ops 7207 (read only) took the sixteen engines the repaired notice lists first and, for each: its live
+schedule, its runs and failures over three days, its documents, and the shape of what it publishes.
+`/tmp`-side audits then listed, from the repository, who READS each document (engines and pages) and
+which other engines publish the same thing. An engine is a duplicate when another engine that works
+publishes the same information from the same or a better source. Retiring means switching the
+schedule off. Nothing is deleted: code, documents and history stay.
+
+## Result
+
+| Engine | Verdict | Why |
+|---|---|---|
+| justhodl-dark-pool | retired | daily FINRA short-volume read; `justhodl-dark-pool-weekly` (FINRA ATS, the real off-exchange data) and `justhodl-finra-short` cover it |
+| justhodl-research-backtest | retired | `justhodl-signal-backtest` and the track record engines grade the same signals |
+| justhodl-causality-scanner | retired | nothing read its document; `justhodl-leadlag-graph` and `justhodl-edge-discovery` do lead / lag |
+| justhodl-positioning-analog | retired | `justhodl-historical-analogs` |
+| justhodl-feed-catalog | retired | `justhodl-feed-registry`, the engine directory and the freshness report |
+| justhodl-crypto-funding | retired | `justhodl-hyperliquid-perps` + `justhodl-crypto-basis`; also its source's terms (OKX API Agreement s. 9.4, read 2026-12-03) do not allow showing its data to third parties, and it asked under a browser's name |
+| justhodl-catalyst-clusters | retired (borderline, told to the owner) | `justhodl-catalyst-calendar` + `justhodl-catalyst-chain` |
+| justhodl-signal-fabric | **repaired** (2.3) | the only per-ticker roll-up of what the signal engines say; five engines read it |
+| justhodl-china-liquidity | **repaired** | the only China money / credit read; fourteen engines read it |
+| justhodl-share-flows | to repair | buybacks and issuance per company; 14 engines + 14 pages read it |
+| justhodl-estimate-revisions | to repair | analyst estimate changes; 17 engines + 5 pages |
+| justhodl-sec-10kq | to repair | new 10-K / 10-Q filings feed |
+| justhodl-cryptoquant | to repair, owner's call on the plan | on-chain measures; the provider answers 403 on 47 of 54 since 11-25 |
+| justhodl-signal-genealogy | to repair | which signals descend from which |
+| justhodl-outcome-checker | to repair | grades calls after the fact |
+| justhodl-position-sizer | not broken | answers `reviewed_model_unchanged` by design |
+| justhodl-ticket-ai-rationale | not broken | no new trade tickets to explain |
+
+## The retirement (ops 7208 dry run, ops 7209 applied 15:18 UTC)
+
+Same procedure as 2026-10-20 (ops 6563 / 6566 / 6675):
+
+* triggers switched off, nothing deleted - rules `justhodl-dark-pool-daily`,
+  `justhodl-research-backtest-daily`, `causality-scanner-daily-resurrected`,
+  `justhodl-positioning-analog-daily`, `feed-catalog-daily`, `justhodl-crypto-funding-hourly`, and the
+  Scheduler entry `justhodl-catalyst-clusters-daily`;
+* `config/retired-engines.json` (`switched_off`, with reasons under `switched_off_2026_12_03`) and
+  `config/retire-plan-2026-10-20.json` (`added_2026_12_03`) agree; `config/schedule-manifest.json`
+  (repository and bucket copy) carries the seven DISABLED, so the reconciler does not switch them back;
+* backups of every trigger and of the bucket's schedule manifest:
+  `s3://justhodl-ops-private-857687956942/backups/retire-2026-12-03/20261203T151828Z/`;
+* way back for any one of them: set its trigger ENABLED in the three files above and re-enable the
+  trigger; its code and documents are untouched.
+
+`scripts/pipeline_order.py` now reads the retired ledger: a trigger whose time an applied plan had set
+is expected at that time, DISABLED, once its engine is retired on the record (two of the seven).
+
+## Repairs
+
+### justhodl-signal-fabric 2.3 - sources by reference, not by copy
+
+*Cause (ops 7210).* The engine embedded every source document whole in BOTH documents it publishes
+(and in the day's archive). Their size followed the sources': 16.15 MB and 16.56 MB on 12-01, and on
+12-02 one passed the 16 MiB bound its readers enforce, so the engine - correctly, by its own rule
+"no partial population published" - published nothing. Fifteen megabytes of each document were copies.
+
+*Repair.* Each source is now named by what was read - key, bytes, SHA-256 of the bytes, stored
+version - with its short top-level scalar fields. Every row occurrence, ticker row, engine, conflict,
+weight and boundary flag is unchanged. A refusal now logs each document's size; a warning is logged at
+60 % of the bound.
+
+*Dry run (ops 7211).* 2.2 and 2.3 run on the same bytes: 16.9 MB -> 4.2 MB (25 % of the bound) and
+16.5 MB -> 3.8 MB; tickers, engines, occurrences (1,633 across 8 sources), conflicts, counts, weights,
+the bus rows and the flags identical; ten references, each matching the bytes read; the readers' own
+code accepts the new documents. `data/best-setups.json` embeds the bus it reads (17.8 MB today) and
+shrinks with it at its next run.
+
+*Noted, not changed:* four of its sources (opportunities, insider-clusters, magic-formula,
+squeeze-fuel) contribute no stance today; the fabric is in effect trend-reversal + AI re-rating +
+Congress. That is the adapters' rule in `aws/shared/fabric_numeric.py`, to be looked at separately.
+
+### justhodl-china-liquidity - one stray link no longer costs the whole publication
+
+*Cause (ops 7212).* Under its research store every request goes through a recording transport that
+declares one government host and at most 64 requests a run, and answers anything else by refusing the
+WHOLE run ("Undeclared provider request"). The engine's page walk follows whatever a PBoC release page
+links to. From 2026-11-12 the newest release page carried a link to another site; the walk asked for
+it at request 44, and nothing was published for three weeks. The run was also at its limits: 46 s of
+its 80 s went to FRED, and two listing pages that no longer exist cost four refused requests.
+
+*Repair, in the transport's own two functions only* (`_edge`, `_html` - the original calculation and
+walk are pinned to their pre-research form by the engine's tests and are untouched):
+
+* an address that is not a plain one on the PBoC's own site is not asked (and its fragment, which the
+  recording transport refuses too, is dropped);
+* nothing is asked once the run is close to 64 recorded requests, or past 78 s;
+* a page the edge reports gone (404 / 410) is not asked a second time directly.
+
+Tests reproduce the three-week refusal without the guard and hold the repair (30 pass).
+
+*Known, left as they are (inside the pinned walk):* the same month on two listings makes its
+newest-first sort fail for that run (the CN flow is then absent, the publication is not affected); the
+"body is here" test looks for the monthly wording only, so a cumulative release costs extra requests.
+
+## Also found
+
+* `justhodl-schedule-liveness` (daily 13:30 UTC) re-fires every engine whose document is stale beyond
+  2.5x its cadence. A failing engine therefore ran twice a day, three times each with Lambda's own
+  retries. Switched-off triggers are not checked, so the retired seven are out of it.
+* The engine list in the bucket (`data/engine-manifest.json`) was 47 days old; refreshed once
+  (ops 7204). It still needs an upload that does not depend on `run-ops.yml`.
+* Pages still reading a retired engine's document, to be pointed at the surviving engine:
+  institutional-footprint (positioning-analog), track-record (backtest results), crypto-risk and
+  plumbing (crypto-funding), pre-pump-radar (catalyst-clusters), workspace and system (feed-catalog),
+  capitulation-desk / chart-pro / why and two chart scripts (dark-pool).

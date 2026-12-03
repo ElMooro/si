@@ -133,11 +133,60 @@ _PBOC_LIST = "http://www.pbc.gov.cn/en/3688247/3688978/3709140/index.html"
 
 EDGE = "https://justhodl-data-proxy.raafouis.workers.dev/gov?u="
 
+_PBOC_HOSTS = ("www.pbc.gov.cn", "pbc.gov.cn")
+_ASK_LIMIT = 60        # the recording transport refuses the WHOLE run at 64 recorded requests: stop short of it
+_ASK_SECONDS = 78      # ... and stops asking providers 80 s into the run; a request after that is only a record
+_NOT_ASKED = {"off_site": 0, "no_room": 0, "out_of_time": 0, "gone_at_edge": 0}
+
+
+def _ask(u, rq, need=1):
+    """The address to ask for - or None when the recording transport must not be asked at all.
+
+    Under research publication every request goes through a recording transport that declares ONE government host
+    and at most 64 requests a run, and answers anything else by refusing the whole run ("Undeclared provider
+    request"). The page walks in this file follow whatever a release page links to. Since 2026-11-12 one such link
+    led to another site, and the engine published nothing for three weeks (ops 7212). The transport's own two
+    functions therefore decline, quietly and for that one request only: an address that is not a plain one on the
+    PBoC's own site (another host, credentials, a repeated query field), and any request once the run is close to
+    the bound. The fragment, which the recording transport refuses as well, is dropped. No other site is asked,
+    exactly as before - the difference is that one stray link no longer costs the whole publication."""
+    import urllib.parse as _up
+    try:
+        p = _up.urlsplit(str(u).strip())
+        pairs = _up.parse_qsl(p.query, keep_blank_values=True)
+        plain = (p.scheme in ("http", "https") and p.netloc in _PBOC_HOSTS and not p.username and not p.password
+                 and len(dict(pairs)) == len(pairs))
+    except Exception:
+        plain = False
+    if not plain:
+        _NOT_ASKED["off_site"] += 1
+        return None
+    owner = getattr(rq.urlopen, "__self__", None)
+    made, began = getattr(owner, "http", None), getattr(owner, "started", None)
+    if isinstance(made, list) and len(made) + need > _ASK_LIMIT:
+        _NOT_ASKED["no_room"] += 1
+        return None
+    if isinstance(began, (int, float)) and __import__("time").monotonic() - began > _ASK_SECONDS:
+        _NOT_ASKED["out_of_time"] += 1          # the recording transport would only write "not attempted"
+        return None
+    return _up.urlunsplit((p.scheme, p.netloc, p.path, p.query, ""))
+
+
+def _gone(rq):
+    """True when the recording transport's last request was answered "no such page" (404 / 410). The edge relays
+    the PBoC's own answer, so asking the same address again directly only spends the run's seconds."""
+    made = getattr(getattr(rq.urlopen, "__self__", None), "http", None)
+    last = made[-1] if isinstance(made, list) and made and isinstance(made[-1], dict) else {}
+    return last.get("status") == "http_response" and last.get("http_status") in (404, 410)
+
 
 def _edge(u, timeout=25, cap=500_000):
     """ops 3625: fetch CN gov via the CF /gov edge (allowlisted); direct fallback."""
     import urllib.parse as _up
     _rq = request  # Scoped retained transport; no unrecorded local import.
+    u = _ask(u, _rq, need=2)          # the edge, then the direct fallback
+    if not u:
+        return "", "not_asked"
     try:
         r = _rq.urlopen(_rq.Request(EDGE + _up.quote(u, safe=""),
                                      headers={"User-Agent": "Mozilla/5.0"}), timeout=timeout)
@@ -146,6 +195,9 @@ def _edge(u, timeout=25, cap=500_000):
             return b.decode("utf-8", "replace"), "edge"
     except Exception as e:
         print("[china-liq] edge fail", str(e)[:60])
+        if _gone(_rq):
+            _NOT_ASKED["gone_at_edge"] += 1
+            return "", "edge_gone"
     return _html(u, timeout=timeout, limit=cap), "direct"
 
 
@@ -339,6 +391,9 @@ _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct",
 def _html(url, timeout=18, limit=500_000):
     import re as _re
     _rq = request  # Scoped retained transport; no unrecorded local import.
+    url = _ask(url, _rq)
+    if not url:
+        return ""
     try:
         r = _rq.urlopen(_rq.Request(url, headers={"User-Agent": "JustHodl research contact@justhodl.ai"}),
                         timeout=timeout)
@@ -660,9 +715,15 @@ def lambda_handler(event, context):
     """Retain original sources and full history before conditional publication."""
     import sys
     import china_store
+    _NOT_ASKED.update({k: 0 for k in _NOT_ASKED})
     try:
-        return china_store.run(sys.modules[__name__], event, context)
+        result = china_store.run(sys.modules[__name__], event, context)
+        if any(_NOT_ASKED.values()):
+            print('[china-research] page references not asked:', json.dumps(_NOT_ASKED, sort_keys=True))
+        return result
     except Exception as exc:
+        if any(_NOT_ASKED.values()):
+            print('[china-research] page references not asked:', json.dumps(_NOT_ASKED, sort_keys=True))
         # Safe diagnostic only; raw provider/credential URLs never enter logs.
         print('[china-research] retained publication refused:', type(exc).__name__)
         failure=getattr(exc,'research_failure',None)

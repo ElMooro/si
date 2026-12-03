@@ -353,4 +353,101 @@ class Tests(unittest.TestCase):
         for key in store.KEYS:self.assertEqual(first.data[key],after.data[key],key)
 
 
+    # ---- 2026-12-03 (ops 7212): one stray link in a release page must not cost the whole publication ----
+    def stray(self,req,timeout=None):
+        """The CN release page is a shell: its body sits in a second page, and it also links to other sites."""
+        url=req if isinstance(req,str) else req.full_url
+        p=urllib.parse.urlsplit(url);q=dict(urllib.parse.parse_qsl(p.query))
+        target=urllib.parse.urlsplit(q['u']) if 'u' in q else p
+        if target.netloc in ('www.pbc.gov.cn','pbc.gov.cn') and target.path=='/cn/report.html':
+            self.calls.append(url)
+            shell=('<html>shell<iframe src="https://camlmac.pbc.gov.cn/frame.html"></iframe>'
+                   '<a href="http://www.pbc.gov.cn.evil.invalid/x.html">x</a>'
+                   '<a href="https://www.gov.cn/zhengce/release.html">gov</a>'
+                   '<script>var page={url:"/cn/body.html#top"}</script></html>').encode()+b' '*401
+            return Response(shell,url)
+        if target.netloc in ('www.pbc.gov.cn','pbc.gov.cn') and 'diaochatongjisi' in target.path:
+            # one listing carries the release (the same month on two listings is a separate, older weakness of the walk)
+            self.calls.append(url);first=target.path.endswith('/116225/index.html')
+            return Response(('<a href="/cn/report.html">2026年8月社会融资规模增量统计数据报告</a>' if first else '<p>older</p>').encode()+b' '*401,url)
+        if target.path=='/cn/body.html':self.assertEqual(target.fragment,'')
+        return self.source(req,timeout)
+    def test_a_link_to_another_site_in_a_release_page_is_not_asked_and_the_run_still_publishes(self):
+        self.module._NOT_ASKED.update({k:0 for k in self.module._NOT_ASKED})
+        m,p,result=self.execute(opener=self.stray)
+        self.assertTrue(result['published'])
+        asked=[urllib.parse.unquote(u) for u in self.calls]
+        self.assertFalse([u for u in asked if 'camlmac' in u or 'evil.invalid' in u or 'www.gov.cn' in u])
+        self.assertTrue(any(u.endswith('https://www.pbc.gov.cn/cn/body.html') for u in asked),'the body page on the declared site is still fetched')
+        self.assertEqual(self.module._NOT_ASKED,{'off_site':2,'no_room':0,'out_of_time':0,'gone_at_edge':0})
+        plan=store.strict(store.retained(m,self.module.S3_BUCKET,p['publication_context']['manifest']))
+        self.assertTrue(all(r['request']['source_host'] in ('api.stlouisfed.org','api.db.nomics.world','www.pbc.gov.cn') for r in plan['http_attempts']))
+        self.assertLessEqual(len(plan['http_attempts']),60)
+        # the walk keeps the reference as the page wrote it; the request went out without its fragment (checked in stray)
+        self.assertEqual((p['tsf']['pboc_cn']['period'],p['tsf']['pboc_cn']['attachment']),('2026-08','http://www.pbc.gov.cn/cn/body.html#top'))
+    def test_without_the_guard_the_same_page_refuses_the_whole_run_as_it_did_for_three_weeks(self):
+        with patch.object(self.module,'_ask',side_effect=lambda u,rq,need=1:u):
+            with self.assertRaises(store.EvidenceError) as caught:self.execute(opener=self.stray)
+        self.assertEqual(str(caught.exception),'Undeclared provider request')
+        self.assertEqual(caught.exception.research_failure['stage'],'calculate_sources')
+    def test_the_transport_declines_exactly_what_the_recording_transport_would_refuse(self):
+        ask=self.module._ask;free=SimpleNamespace(urlopen=lambda *a,**k:None)
+        self.assertEqual(ask('http://www.pbc.gov.cn/a/b.html?x=1#frag',free),'http://www.pbc.gov.cn/a/b.html?x=1')
+        self.assertEqual(ask(' https://pbc.gov.cn/a.html ',free),'https://pbc.gov.cn/a.html')
+        for accepted in ('http://www.pbc.gov.cn/a/b.html?x=1','https://pbc.gov.cn/a.html'):
+            self.assertEqual(store.identity(accepted)['source_host'],'www.pbc.gov.cn')
+        for refused in ('https://camlmac.pbc.gov.cn/a.html','https://www.pbc.gov.cn.evil.invalid/a','https://www.pbc.gov.cn:8443/a',
+                        'https://u:p\x40www.pbc.gov.cn/a','https://www.pbc.gov.cn/a?x=1&x=2','ftp://www.pbc.gov.cn/a'):
+            self.assertIsNone(ask(refused,free),refused)
+            with self.assertRaises(store.EvidenceError):store.identity(refused)
+        for nothing in ('/cn/a.html','javascript:void(0)','',None,7):self.assertIsNone(ask(nothing,free))
+    def test_the_transport_stops_short_of_the_bound_of_recorded_requests(self):
+        class Recording:
+            def __init__(self,n,began=None):
+                self.http=[{}]*n
+                if began is not None:self.started=began
+            def urlopen(self,*a,**k):raise AssertionError('Not asked in this test')
+        ask=self.module._ask;self.assertEqual((self.module._ASK_LIMIT,self.module._ASK_SECONDS),(60,78))
+        import time as clock
+        for age,asked in ((0,True),(70,True),(79,False),(500,False)):
+            rq=SimpleNamespace(urlopen=Recording(10,clock.monotonic()-age).urlopen)
+            self.assertEqual(ask('http://www.pbc.gov.cn/a.html',rq) is not None,asked,age)
+        for made,need,room in ((0,2,True),(58,2,True),(59,2,False),(59,1,True),(60,1,False),(64,1,False)):
+            rq=SimpleNamespace(urlopen=Recording(made).urlopen)
+            self.assertEqual(ask('http://www.pbc.gov.cn/a.html',rq,need=need) is not None,room,(made,need))
+        # and the two transport functions return nothing, quietly, without asking
+        full=SimpleNamespace(Request=urllib.request.Request,urlopen=Recording(64).urlopen)
+        with patch.object(self.module,'request',full):
+            self.assertEqual(self.module._edge('http://www.pbc.gov.cn/a.html'),('','not_asked'))
+            self.assertEqual(self.module._html('http://www.pbc.gov.cn/a.html'),'')
+            self.assertEqual(self.module._edge('https://www.gov.cn/a.html'),('','not_asked'))
+    def test_the_entry_reports_what_was_not_asked_and_starts_each_run_from_zero(self):
+        self.module._NOT_ASKED.update(off_site=5,no_room=3,out_of_time=1,gone_at_edge=4);lines=[]
+        def run(module,event,context):
+            self.assertEqual(set(module._NOT_ASKED.values()),{0});module._NOT_ASKED['off_site']=2;return {'published':True}
+        with patch.object(store,'run',side_effect=run),patch('builtins.print',side_effect=lambda *a,**k:lines.append(' '.join(str(x) for x in a))):
+            self.assertEqual(self.module.lambda_handler({},None),{'published':True})
+        self.assertEqual(lines,['[china-research] page references not asked: {"gone_at_edge": 0, "no_room": 0, "off_site": 2, "out_of_time": 0}'])
+    def test_a_page_the_edge_reports_gone_is_not_asked_a_second_time_directly(self):
+        """Two of the five CN listings no longer exist; each cost an edge request and then a direct one - about ten
+        seconds of an eighty-second run (ops 7212)."""
+        direct=[]
+        def opener(req,timeout=None):
+            url=req if isinstance(req,str) else req.full_url
+            p=urllib.parse.urlsplit(url);q=dict(urllib.parse.parse_qsl(p.query))
+            target=urllib.parse.urlsplit(q['u']) if 'u' in q else p
+            if target.path.endswith(('/index_1.html','/index_2.html')):
+                self.calls.append(url)
+                if 'u' not in q:direct.append(url)
+                return Response(b'gone',url,404)
+            if target.path.endswith('/116319/index.html') and 'u' in q:
+                self.calls.append(url);raise OSError('edge unreachable')      # a transport failure still falls back
+            if target.path.endswith('/116319/index.html'):direct.append(url)
+            return self.stray(req,timeout)
+        self.module._NOT_ASKED.update({k:0 for k in self.module._NOT_ASKED})
+        m,p,result=self.execute(opener=opener)
+        self.assertTrue(result['published']);self.assertEqual(self.module._NOT_ASKED['gone_at_edge'],2)
+        self.assertEqual([urllib.parse.urlsplit(u).path for u in direct],['/diaochatongjisi/116219/116319/index.html'])
+        self.assertEqual(p['tsf']['pboc_cn']['period'],'2026-08')
+
 if __name__=='__main__':unittest.main()
