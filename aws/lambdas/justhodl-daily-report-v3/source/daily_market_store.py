@@ -36,6 +36,14 @@ def warehouse(client, bucket, request, url, deadline):
         return None
     if not raw: return None
     if len(raw) > MAX_BYTES: raise ValueError('warehouse response exceeds bound')
+    try:
+        # A session still forming when it was read is not a completed day: if the answer's newest bar is the forming
+        # bar (the end-of-day files do not hold that session yet), the warehouse has no original for this request.
+        if '+forming-bar' in str((json.loads(raw).get('stand_in') or {}).get('source')):
+            forming = massive_standin._forming(request['symbol'])
+            if not forming or str(forming[0]) <= request['end']: return None
+    except Exception:
+        return None
     received = datetime.now(timezone.utc)
     evidence = capture(client, bucket, 'warehouse', equity_source_url('warehouse', request), raw, received)
     if read_verified(client, bucket, evidence) != raw:

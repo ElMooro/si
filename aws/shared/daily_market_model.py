@@ -179,7 +179,9 @@ def equity(source, generated_at):
     if provider == 'warehouse':
         # the same fields, worded for where these bars came from; a Polygon row is unchanged by this branch
         out['identity_scope'] = 'US ticker as the warehouse end-of-day price bank names it in this vintage; not a permanent historical security identifier'
-        out['price_kind'] = 'completed ET daily close from the warehouse end-of-day files ('+payload['stand_in']['source']+')'
+        out['price_kind'] = 'completed ET daily close from the warehouse end-of-day files'
+        # measured 2026-12-03 (ops 7188): the end-of-day provider and Polygon treat a spin-off differently (FDX, HON, CMCSA)
+        out['adjustment'] = 'adjusted_as_the_warehouse_end_of_day_file_current_retrieved_vintage; splits, and spin-offs as its provider treats them'
     return out
 
 

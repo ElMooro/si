@@ -114,13 +114,29 @@ class MarketStoreTests(unittest.TestCase):
         out=build(got,NOW)
         row=out['stocks']['AAA']
         self.assertEqual((row['evidence']['provider'],row['date'],row['quality']['status']),('warehouse','2026-09-17','fresh'))
-        self.assertIn('warehouse end-of-day files (fmp-price-bank)',row['price_kind'])
+        self.assertEqual(row['price_kind'],'completed ET daily close from the warehouse end-of-day files')
+        self.assertIn('spin-offs as its provider treats them',row['adjustment'])
         self.assertEqual(out['quality']['errors'],{'BBB':'HTTP_403'})
         # the same bars under Polygon's name are the same measurements: only the wording of where they came from differs
         named=build({'contract':CONTRACT,'universe':['AAA'],'equities':{'AAA':stock()},'crypto':None,'errors':{}},NOW)['stocks']['AAA']
-        self.assertEqual({k:v for k,v in row.items() if k not in ('evidence','price_kind','identity_scope','name')},
-                         {k:v for k,v in named.items() if k not in ('evidence','price_kind','identity_scope','name')})
-        self.assertEqual(named['price_kind'],'completed ET daily aggregate close')
+        worded=('evidence','price_kind','identity_scope','adjustment','name')
+        self.assertEqual({k:v for k,v in row.items() if k not in worded},{k:v for k,v in named.items() if k not in worded})
+        self.assertEqual((named['price_kind'],named['adjustment']),('completed ET daily aggregate close','split_adjusted_current_retrieved_vintage'))
+
+    def test_a_session_still_forming_is_not_retained_as_a_completed_day(self):
+        import massive_standin
+        body=json.loads(self.warehouse_body());body['stand_in']['source']='fmp-price-bank+forming-bar'
+        body=json.dumps(body,separators=(',',':')).encode()
+        for forming,kept in ((('2026-09-18',1,1,1,1,1),True),(('2026-09-17',1,1,1,1,1),False),(None,False)):
+            s3=client();self.asked=[]
+            with patch.object(market,'fetch',self.refused()),patch.object(market,'datetime') as dt,patch.object(massive_standin,'stand_in',lambda url,now=None:body),patch.object(massive_standin,'_forming',lambda ticker:forming),patch.object(market,'warehouse_mode',lambda:'auto'):
+                dt.now.return_value=datetime.fromisoformat(NOW)
+                got=market.collect(s3,'test',['AAA'],{},'fixture-provider-key')
+            # the window ends 2026-09-17: a forming bar of a later day was cut off by the window; one of that day or earlier is in it
+            self.assertEqual('AAA' in got['equities'],kept,forming)
+            if not kept:
+                self.assertEqual(got['errors'],{'AAA':'HTTP_403'})
+                self.assertFalse(any('/warehouse/' in key for key in s3.objects),'nothing of it was retained')
 
     def test_neither_provider_is_ever_retained_or_read_under_the_others_name(self):
         from daily_market_model import build,equity
