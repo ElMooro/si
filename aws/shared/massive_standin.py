@@ -70,7 +70,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
-VERSION = "1.6.0"   # 1.6.0 (2026-12-03): a request of an evidence lane (told by its User-Agent) is never answered here; the switch may name functions it leaves in auto ("except"); 1.5.0: mode "first"
+VERSION = "1.7.0"   # 1.7.0 (2026-12-03): a coin's volume is brought to the level of Massive's venues (the coin bank's factor); 1.6.0: an evidence lane's request is never answered here; the switch's "except"; 1.5.0: mode "first"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SWITCH_KEY = "data/warm/polygon-full/_switch.json"
 FMP_ROOT = "data/warm/fmp/historical-price-eod-full/"
@@ -117,6 +117,15 @@ ACTION_SORTS = {"dividends": ("ex_dividend_date", "pay_date", "record_date", "de
 _installed = {"done": False, "real": None, "leave": None}
 _switch = {"at": 0.0, "mode": "auto"}
 _said = {"refused": False}
+# A coin's volume.  The sources keep a coin's DOLLARS traded WORLDWIDE; Massive's v is COINS traded on ITS venues: 31 times
+# less at the median coin, 1.3 to 399 times across coins (ops 7191, 307 coins).  An engine that keeps its own coin series
+# and adds a day at a time would see that step as a volume spike.  justhodl-exchange-bars measures, coin by coin, Massive's
+# figure over the worldwide one on the days both hold (the median), and keeps the factors on the shelf; they stand when
+# Massive's files stop.  A coin's volume here is the worldwide figure times its factor (the market's own factor for a coin
+# that has none), and the answer says so.
+SCALE_KEY = SHELF_ROOT + "_index/coin-volume-scale.json.gz"
+SCALE_MAX = 5.0
+_scale = {"at": 0.0, "doc": None}
 # Lanes that retain a provider's answer as that provider's own original bytes ask under these names.  Whatever the mode,
 # such a request gets Massive's answer or Massive's refusal: a warehouse answer must never be retained as Massive's.
 #   JustHodl-SourceEvidence/1.0       justhodl-daily-report-v3 (daily_market_store.py; it names the warehouse itself)
@@ -288,11 +297,34 @@ def _series(kind, symbol):
                 out[d] = (d, f("open"), f("high"), f("low"), c, f("volume"))
         if out:
             rows = [out[d] for d in sorted(out)]
+            if kind == "coin":
+                k, _whose = _coin_scale(symbol)
+                if k:                                  # the worldwide figure at the level of Massive's venues
+                    rows = [(r[0], r[1], r[2], r[3], r[4], None if r[5] is None else r[5] * k) for r in rows]
             break
     if len(_series_cache) >= _MAX_SERIES:
         _series_cache.pop(next(iter(_series_cache)))
     _series_cache[symbol] = (now, rows)
     return rows
+
+
+def _coin_scale(symbol):
+    """(factor, whose) for a coin's volume: its own factor, else the market's, else (None, None).  Read once an hour."""
+    now = time.time()
+    if now - _scale["at"] > 3600:
+        _scale["at"] = now
+        raw = _raw(SCALE_KEY)
+        try:
+            doc = json.loads(raw) if raw else None
+        except Exception:  # noqa: BLE001
+            doc = None
+        _scale["doc"] = doc if isinstance(doc, dict) else None
+    doc = _scale["doc"] or {}
+    for whose, hit in (("its own", (doc.get("coins") or {}).get(symbol)), ("the market's", doc.get("market"))):
+        k = hit.get("k") if isinstance(hit, dict) else None
+        if isinstance(k, (int, float)) and not isinstance(k, bool) and 0 < k <= SCALE_MAX:
+            return float(k), whose
+    return None, None
 
 
 def _forming(ticker):
@@ -320,6 +352,10 @@ def _bars_body(ticker, rows, source, kind, with_ticker=False, adjusted=True, lat
     body = {"ticker": ticker, "queryCount": len(out), "resultsCount": len(out), "adjusted": adjusted, "results": out, "status": "OK",
             "request_id": "bank-" + hashlib.sha256(("%s|%d|%s" % (ticker, len(out), rows[-1][0] if rows else "")).encode()).hexdigest()[:16],
             "count": len(out), "stand_in": {"source": source, "newest": rows[-1][0] if rows else None, "not_carried": ["vw", "n"]}}
+    if kind == "coin":
+        k, whose = _coin_scale((source_of(ticker) or (None, ""))[1])
+        body["stand_in"]["volume"] = ("dollars traded worldwide / the close, times %s (%s factor): the level of Massive's venues" % (("%.6g" % k), whose)) if k else \
+            "dollars traded worldwide / the close; no factor is kept, so NOT at the level of Massive's venues"
     return json.dumps(body, separators=(",", ":")).encode("utf-8")
 
 
@@ -342,15 +378,28 @@ def _aggs(path, q, now):
         return None
     rows = list(rows)
     source = "fmp-price-bank"
+    from_day_files, forming_day = set(), None
     if kind == "stock":
         caught_up = _newest_sessions(ticker, rows[-1][0], now)
         if caught_up:
             rows += caught_up
             source = "fmp-price-bank+day-files"
+            from_day_files = {r[0] for r in caught_up}
         forming = _forming(ticker)
         if forming and forming[0] > rows[-1][0]:
             rows.append(forming)
             source += "+forming-bar"
+            forming_day = forming[0]
+
+    def read_from(label, given):
+        """The answer's label names only the files whose rows are IN it (ops 7187: a window ending yesterday said
+        "+forming-bar" because today's row had been read, then cut off by the window)."""
+        held = {r[0] for r in given}
+        if not from_day_files & held:
+            label = label.replace("+day-files", "")
+        if forming_day not in held:
+            label = label.replace("+forming-bar", "")
+        return label
     if kind == "pair":
         rows = [r for r in rows if datetime.strptime(r[0], "%Y-%m-%d").weekday() != 5]      # Massive writes no Saturday bar for a pair
         if not rows:
@@ -374,7 +423,7 @@ def _aggs(path, q, now):
                 done, source = [(day,) + tuple(row)], "whole-market day file"
         if not done or (before - datetime.strptime(done[-1][0], "%Y-%m-%d").date()).days > STALE_DAYS:
             return None
-        return _bars_body(ticker, done[-1:], source, kind, with_ticker=True, adjusted=adjusted,
+        return _bars_body(ticker, done[-1:], read_from(source, done[-1:]), kind, with_ticker=True, adjusted=adjusted,
                           later_ms=PREV_STAMP_HOURS * 3600 * 1000 if kind == "stock" else 0)
     _t, mult, span, a, b = m.groups()
     if mult != "1" or span not in ("day", "month") or (span == "month" and kind not in ("stock", "index")):
@@ -395,10 +444,12 @@ def _aggs(path, q, now):
     if span == "month":
         # Massive widens the window to whole months.  Its limit counts the days read, ours the months given: the same
         # answer whenever the limit covers the window (the callers ask for 5000)
-        sel = _months([r for r in rows if lo[:7] <= r[0][:7] <= hi[:7]])
-        source += ", days put together"
+        days = [r for r in rows if lo[:7] <= r[0][:7] <= hi[:7]]
+        sel = _months(days)
+        source = read_from(source, days) + ", days put together"
     else:
         sel = [r for r in rows if lo <= r[0] <= hi]
+        source = read_from(source, sel)
     if sort == "desc":
         sel.reverse()
     return _bars_body(ticker, sel[:limit], source, kind, adjusted=adjusted)

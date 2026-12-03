@@ -48,6 +48,7 @@ def fresh(switch=None):
     ms._said["refused"] = False
     ms._said["first"] = False
     ms._left.clear()
+    ms._scale.update(at=0.0, doc=None)
     for k in ms.STATS:
         ms.STATS[k] = 0
     os.environ.pop("MASSIVE_STANDIN_MODE", None)
@@ -110,6 +111,11 @@ def test_the_previous_close_is_the_last_completed_session_with_its_ticker():
     assert d["results"][0]["c"] == 606.0
     d = ask("https://api.polygon.io/v2/aggs/ticker/SPY/range/1/day/2026-12-01/2026-12-02", datetime(2026, 12, 2, 16, 0, tzinfo=timezone.utc))
     assert [r["c"] for r in d["results"]] == [606.0, 611] and d["stand_in"]["source"] == "fmp-price-bank+forming-bar"
+    # the label names only the files whose rows are IN the answer: a window that ends on Tuesday holds no forming bar
+    d = ask("https://api.polygon.io/v2/aggs/ticker/SPY/range/1/day/2026-11-24/2026-12-01", datetime(2026, 12, 2, 16, 0, tzinfo=timezone.utc))
+    assert d["results"][-1]["c"] == 606.0 and d["stand_in"]["source"] == "fmp-price-bank", d["stand_in"]
+    d = ask("https://api.massive.com/v2/aggs/ticker/SPY/prev", datetime(2026, 12, 2, 16, 0, tzinfo=timezone.utc))
+    assert "forming-bar" not in d["stand_in"]["source"]
     # Massive's previous close turns at New York's midnight, not at the close: that evening it is still Tuesday's ...
     d = ask("https://api.massive.com/v2/aggs/ticker/SPY/prev", datetime(2026, 12, 2, 23, 9, tzinfo=timezone.utc))
     assert d["results"][0]["c"] == 606.0
@@ -401,8 +407,44 @@ def test_a_coins_volume_is_coins_as_massives_is():
     price_bank(s3, "BTCUSD", DAYS, base=50000.0, root=ms.EXCHANGE_ROOT)        # the sources keep a coin's dollars traded
     got = ask("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/day/2026-11-23/2026-12-02")
     assert got["results"][0]["c"] == 50001.0 and got["results"][0]["v"] == round(1000 / 50001.0, 6)
+    assert "NOT at the level of Massive's venues" in got["stand_in"]["volume"], "without a factor the answer says what its volume is not"
     price_bank(s3, "SPY", DAYS)
-    assert ask("https://api.polygon.io/v2/aggs/ticker/SPY/range/1/day/2026-11-23/2026-12-02")["results"][0]["v"] == 1000, "a stock's volume is shares, as kept"
+    spy = ask("https://api.polygon.io/v2/aggs/ticker/SPY/range/1/day/2026-11-23/2026-12-02")
+    assert spy["results"][0]["v"] == 1000 and "volume" not in spy["stand_in"], "a stock's volume is shares, as kept"
+
+
+def test_a_coins_volume_sits_at_the_level_of_massives_venues():
+    """The coin bank's factor (Massive's venues over the worldwide figure) is applied to every bar of the coin, and said."""
+    table = {"schema": "coin-volume-scale.v1", "market": {"k": 0.03, "coins": 300},
+             "coins": {"BTCUSD": {"k": 0.04, "days": 28, "from": "2026-11-01", "through": "2026-11-30"}, "BADUSD": {"k": 99.0}, "NEGUSD": {"k": -1}}}
+    s3 = fresh()
+    s3.keep(ms.SCALE_KEY, table)
+    for sym in ("BTCUSD", "NEWUSD", "BADUSD"):
+        price_bank(s3, sym, DAYS, base=50000.0, root=ms.EXCHANGE_ROOT)
+    btc = ask("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/day/2026-11-23/2026-12-02")
+    assert btc["results"][0]["v"] == round(1000 * 0.04 / 50001.0, 6) and btc["results"][0]["c"] == 50001.0, "its own factor; the prices untouched"
+    assert "times 0.04 (its own factor)" in btc["stand_in"]["volume"]
+    new = ask("https://api.polygon.io/v2/aggs/ticker/X:NEWUSD/range/1/day/2026-11-23/2026-12-02")
+    assert new["results"][0]["v"] == round(1000 * 0.03 / 50001.0, 6) and "the market's factor" in new["stand_in"]["volume"], "a coin with none gets the market's"
+    bad = ask("https://api.polygon.io/v2/aggs/ticker/X:BADUSD/range/1/day/2026-11-23/2026-12-02")
+    assert bad["results"][0]["v"] == round(1000 * 0.03 / 50001.0, 6), "a factor that cannot be a venue share is not used: the market's is"
+    prev = ask("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/prev")
+    last = [r for r in btc["results"] if r["c"] == prev["results"][0]["c"]]
+    assert last and prev["results"][0]["v"] == last[0]["v"], "the previous day is the same series"
+    assert ms._coin_scale("BTCUSD") == (0.04, "its own") and ms._coin_scale("NEGUSD") == (0.03, "the market's")
+    price_bank(s3, "SPY", DAYS)
+    price_bank(s3, "EURUSD", DAYS, base=1.0)
+    assert ask("https://api.polygon.io/v2/aggs/ticker/SPY/range/1/day/2026-11-23/2026-12-02")["results"][0]["v"] == 1000, "stocks are not touched"
+    assert ask("https://api.polygon.io/v2/aggs/ticker/C:EURUSD/range/1/day/2026-11-23/2026-12-02")["results"][0].get("v") in (1000, None), "nor pairs"
+    # both ends name the same object and refuse the same figures
+    bank = open(os.path.join(ROOT, "aws", "lambdas", "justhodl-exchange-bars", "source", "lambda_function.py"), encoding="utf-8").read()
+    pure = open(os.path.join(ROOT, "aws", "lambdas", "justhodl-exchange-bars", "source", "xb_build.py"), encoding="utf-8").read()
+    assert ms.SCALE_KEY == "data/warm/massive-standin/_index/coin-volume-scale.json.gz" and 'SCALE = SHELF + "_index/coin-volume-scale.json.gz"' in bank
+    assert ms.SCALE_MAX == 5.0 and "SCALE_MAX = 5.0" in pure
+    s3 = fresh()
+    s3.store[ms.SCALE_KEY] = b"not json"
+    price_bank(s3, "BTCUSD", DAYS, base=50000.0, root=ms.EXCHANGE_ROOT)
+    assert ask("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/day/2026-11-23/2026-12-02")["results"][0]["v"] == round(1000 / 50001.0, 6), "a table that cannot be read changes nothing"
 
 
 def news_row(symbol, when, url, title, text="said so"):
