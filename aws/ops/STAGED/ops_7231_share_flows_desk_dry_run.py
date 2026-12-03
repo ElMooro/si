@@ -123,10 +123,10 @@ def main():
             if not x:
                 r.log("   %-6s not in the table" % t)
                 continue
-            r.log(clean("   %-6s %-22s %-16s count %s (diluted %s, qoq %s, 3y %s/yr, %s) | buyback %s (%s) | sold %s | pay %s (%s) | div %s | net %s | total %s | cap %s P/E %s | insiders +%s -%s | to %s%s%s %s" % (
+            r.log(clean("   %-6s %-22s %-16s count %s (diluted %s, qoq %s, 3y %s/yr, %s) | buyback %s (%s) | sold %s | pay %s (%s) | div %s | net %s | total %s | cap %s (%s sh) | insiders +%s -%s | to %s%s%s %s" % (
                 t, (x["name"] or "")[:22], x["read"], pc(x["sh_yoy_pct"], 2), pc(x["sh_dil_yoy_pct"], 2), pc(x["sh_qoq_pct"], 2), pc(x["sh_3y_cagr_pct"], 2), x["sh_basis"],
                 usd(x["buyback_ttm_usd"]), pc(x["buyback_yield_pct"], 2), usd(x["issuance_ttm_usd"]), usd(x["sbc_ttm_usd"]), pc(x["sbc_pct_mcap"], 2), usd(x["div_ttm_usd"]),
-                pc(x["buyback_net_yield_pct"], 2), pc(x["total_shareholder_yield_pct"], 2), usd(x["market_cap"]), x["pe_ttm"], usd(x["insider_buy_usd"]), usd(x["insider_sell_usd"]),
+                pc(x["buyback_net_yield_pct"], 2), pc(x["total_shareholder_yield_pct"], 2), usd(x["market_cap"]), format(x["shares_outstanding"] or 0, ","), usd(x["insider_buy_usd"]), usd(x["insider_sell_usd"]),
                 x["through"], " OLD" if x["old"] else "", " late:%s" % x["late"] if x["late"] else "", x["flags"] or "")))
 
         r.section("D. the boards' leaders")
@@ -155,6 +155,8 @@ def main():
         for x in fresh:
             basis[x["sh_basis"]] = basis.get(x["sh_basis"], 0) + 1
         r.log("the count's basis: %s" % basis)
+        nocap = [x for x in fresh if not x["market_cap"]]
+        r.log("no market value for %d: %d have no close, %d no share count" % (len(nocap), sum(1 for x in nocap if not x["price"]), sum(1 for x in nocap if x["price"] and not x["shares_outstanding"])))
         r.section("E. what must hold")
         text = json.dumps(desk) + json.dumps(table)
         check(not re.search(r'"cik"|CIK\d|"accn"|\b\d{10}-\d{2}-\d{6}\b', text), "no filer number or filing number is copied")

@@ -126,19 +126,25 @@ class Arithmetic(unittest.TestCase):
         self.assertTrue(all(B.read_of(v) in B.READS for v in (-50, -2, 0, 5, 20, 500)))
 
     def test_a_row_carries_yields_on_the_market_value_and_says_what_is_not_reported(self):
-        r = B.row("SHRK", B.company(shrinker()), TODAY, price=100.0, market_cap=10e9, shares_out=100e6, pe=20.0, ps=3.0, insider={"buyers": 1, "sellers": 0, "bought": 250000.0, "sold": 0})
+        r = B.row("SHRK", B.company(shrinker()), TODAY, price=100.0, shares_out=100e6, insider={"buyers": 1, "sellers": 0, "bought": 250000.0, "sold": 0})
+        self.assertEqual((r["market_cap"], r["price"], r["shares_outstanding"]), (10e9, 100.0, 100000000))                      # the close times shares outstanding
         self.assertEqual((r["read"], r["sh_yoy_pct"], r["buyback_yield_pct"], r["issuance_pct_mcap"], r["buyback_net_yield_pct"], r["sbc_pct_mcap"]), ("BUYBACK_HEAVY", -5.0, 4.3, 0.33, 3.97, 1.2))
         self.assertEqual((r["div_ttm_usd"], r["div_yield_pct"], r["total_shareholder_yield_pct"]), (None, None, 3.97))
         self.assertEqual((r["flags"], r["old"], r["extreme"], r["data_suspect"], r["shares_weighted"]), (["INSIDER_CONVICTION"], False, False, False, 95000000))
+        f = shrinker()
+        f["facts"]["dei"] = {"EntityCommonStockSharesOutstanding": {"units": {"shares": [{"end": "2026-10-20", "val": 96e6, "filed": "2026-10-30", "accn": "Q3", "form": "10-Q"},
+                                                                                                {"end": "2025-10-20", "val": 50e6, "filed": "2025-10-30", "accn": "Q3-2025", "form": "10-Q"}]}}}
+        cover = B.row("SHRK", B.company(f), TODAY, price=100.0)                             # no count on the shelf: the cover of the newest filing
+        self.assertEqual((cover["shares_outstanding"], cover["market_cap"]), (96000000, 9.6e9))
         bare = B.row("SHRK", B.company(shrinker()), TODAY)                                 # no market value known: dollars stay, yields are not made
         self.assertEqual((bare["buyback_ttm_usd"], bare["buyback_yield_pct"], bare["market_cap"], bare["flags"]), (430e6, None, None, []))
         self.assertTrue(B.row("SHRK", B.company(shrinker()), "2027-06-01")["old"])
         self.assertIsNone(B.row("SHRK", B.company(shrinker()), "2028-02-01"))
 
-    def flagged(self, yoy, buyback, cap=1e9, issued=None, sbc=None, bought=0, sold=0, buyers=0, ocf=None):
+    def flagged(self, yoy, buyback, cap=1e9, issued=None, sbc=None, bought=0, sold=0, buyers=0, ocf=None, years=True):
         c = {"name": "x", "through": "2026-09-30", "buybacks": buyback, "issuance": issued, "stock_comp": sbc, "dividends": None, "tax_withheld": None, "late": [], "operating_cash_flow": ocf,
-             "shares": {"yoy_pct": yoy, "one_filing": True, "basis": "diluted", "shares": 1e6, "end": "2026-09-30"}}
-        return B.row("X", c, TODAY, market_cap=cap, insider={"bought": bought, "sold": sold, "buyers": buyers, "sellers": 1 if sold else 0})["flags"]
+             "shares": {"yoy_pct": yoy, "one_filing": True, "basis": "diluted", "shares": 1e6, "end": "2026-09-30", "cagr3_pct": 30.0 if years else None}}
+        return B.row("X", c, TODAY, price=cap / 1e6, shares_out=1e6, insider={"bought": bought, "sold": sold, "buyers": buyers, "sellers": 1 if sold else 0})["flags"]
 
     def test_flags(self):
         self.assertEqual(self.flagged(0.2, 20e6, sbc=9e6, issued=3e6), ["SBC_WASH"])            # 2% buyback, 60% of it stock pay and stock sold, count flat
@@ -147,6 +153,8 @@ class Arithmetic(unittest.TestCase):
         self.assertEqual(self.flagged(3.0, 20e6), ["BUYBACK_BLUFF"])                            # buying back while the count rises
         self.assertEqual(self.flagged(3.0, 20e6, sbc=20e6), ["BUYBACK_BLUFF", "SBC_WASH"])
         self.assertEqual(self.flagged(3.0, 9e6), [])                                            # under 1% of the market value: not meaningful
+        self.assertEqual(self.flagged(41.4, 36e6, sbc=30e6), [])                                # ops 7231: a merger paid in stock (OMC +41%) is neither a bluff nor a wash
+        self.assertEqual(self.flagged(9.9, 36e6), ["BUYBACK_BLUFF"])
         self.assertEqual(self.flagged(-0.6, 15e6, sold=2.5e6, bought=0.4e6), ["MGMT_SELLING_INTO_BUYBACK"])
         self.assertEqual(self.flagged(-0.6, 15e6, sold=2.3e6, bought=0.4e6), [])                # net 1.9M
         self.assertEqual(self.flagged(-1.5, None, bought=100000.0), ["INSIDER_CONVICTION"])
@@ -157,18 +165,19 @@ class Arithmetic(unittest.TestCase):
         self.assertEqual(self.flagged(150.0, None, issued=300e6, ocf=-40e6), ["DEATH_SPIRAL"])   # printing shares to cover the burn
         self.assertEqual(self.flagged(150.0, None, issued=300e6, ocf=25e6), [])                  # a listing or a merger: the business pays its way
         self.assertEqual(self.flagged(150.0, None, issued=300e6), [])                            # cash from operations not reported: not claimed
+        self.assertEqual(self.flagged(150.0, None, issued=300e6, ocf=-40e6, years=False), [])    # formed or listed this year: no three years behind it
         self.assertEqual(self.flagged(150.0, None, issued=100e6, ocf=-40e6), [])
 
     def rows(self):
         def co(t, yoy, bb, cap, **kw):
             c = {"name": t + " Corp", "through": kw.pop("through", "2026-09-30"), "buybacks": bb, "issuance": kw.pop("issued", None), "stock_comp": kw.pop("sbc", None),
                  "dividends": kw.pop("div", None), "tax_withheld": None, "late": [], "operating_cash_flow": kw.pop("ocf", None),
-                 "shares": None if yoy is None else {"yoy_pct": yoy, "one_filing": kw.pop("one_filing", True), "basis": "diluted", "shares": 1e6, "end": "2026-09-30"}}
-            r = B.row(t, c, TODAY, market_cap=cap, insider=kw.pop("insider", None))
+                 "shares": None if yoy is None else {"yoy_pct": yoy, "one_filing": kw.pop("one_filing", True), "basis": "diluted", "shares": 1e6, "end": "2026-09-30", "cagr3_pct": kw.pop("cagr", None)}}
+            r = B.row(t, c, TODAY, price=cap / 1e6, shares_out=1e6, insider=kw.pop("insider", None))
             r["first_of_filer"] = kw.pop("first", True)
             return r
         return [co("BIG", -4.0, 900e6, 20e9, div=100e6), co("MID", -1.2, 30e6, 1e9), co("TINY", -9.0, 5e6, 50e6), co("WASH", 0.1, 40e6, 2e9, sbc=30e6),
-                co("DILU", 6.0, None, 3e9, issued=200e6), co("SPIR", 240.0, None, 40e6, issued=30e6, ocf=-5e6), co("OLDY", -8.0, 500e6, 5e9, through="2026-03-31"),
+                co("DILU", 6.0, None, 3e9, issued=200e6), co("SPIR", 240.0, None, 40e6, issued=30e6, ocf=-5e6, cagr=50.0), co("OLDY", -8.0, 500e6, 5e9, through="2026-03-31"),
                 co("TWIN", -4.0, 900e6, 20e9, div=100e6, first=False), co("SUSP", 55.0, None, 4e9, one_filing=False), co("NOSH", None, 12e6, 1e9),
                 co("SELL", -0.2, 60e6, 3e9, insider={"bought": 0, "sold": 4e6, "buyers": 0, "sellers": 3}), co("CONV", -2.0, None, 600e6, insider={"bought": 3e5, "sold": 0, "buyers": 1, "sellers": 0})]
 
@@ -230,10 +239,10 @@ def bucket(broken=()):
         "data/xbrl-raw/CIK0000005555.json": json.dumps(trust).encode(),
         "data/warm/massive-standin/tickers-stocks-active/latest.json.gz": gz({"results": [{"ticker": "SHRK", "type": "CS"}, {"ticker": "SHRK.B", "type": "CS"}, {"ticker": "GROW", "type": "CS"},
                                                                                            {"ticker": "UVXY", "type": "ETF"}, {"ticker": "BOIL", "type": "ETF"}]}),
-        "data/warm/sec-ratios/latest.json.gz": gz({"price_day": "2026-12-02", "tickers": {
-            "SHRK": {"marketCap": 10e9, "priceToEarningsRatioTTM": 20.0, "priceToSalesRatioTTM": 3.0}, "SHRK.B": {"marketCap": 10.1e9}, "GROW": {"marketCap": 1e9}}}),
         "data/warm/polygon-full/grouped/2026/2026-12-02.json.gz": gz({"results": [{"T": "SHRK", "c": 100.0}, {"T": "SHRK.B", "c": 101.0}, {"T": "GROW", "c": 12.5}]}),
-        "data/warm/massive-standin/_index/reference-state.json.gz": gz({"shares": {"SHRK": {"w": 100e6}, "GROW": {"w": 80e6}}}),
+        "data/warm/polygon-full/grouped/2026/2026-12-03.json.gz": gz({"results": [{"T": "SHRK", "c": 1.0}]}),          # today's file, still filling: not a whole session
+        "data/warm/polygon-full/grouped/2026/2026-12-01.json.gz": gz({"results": [{"T": "SHRK", "c": 90.0}, {"T": "SHRK.B", "c": 91.0}, {"T": "GROW", "c": 12.0}]}),
+        "data/warm/massive-standin/_index/reference-state.json.gz": gz({"shares": {"SHRK": {"w": 100e6}, "SHRK.B": {"w": 100e6}, "GROW": {"w": 80e6}}}),
         "data/ownership-feed.json": json.dumps({"generated_at": "2026-12-02T21:37:12+00:00", "window": {"since": "2026-11-02", "days": 30}}).encode(),
         "data/ownership-feed/stocks.json": json.dumps({"generated_at": "2026-12-02T21:37:12+00:00", "since": "2026-11-02", "columns": ["t", "company", "buyers", "sellers", "bought", "sold", "net"],
                                                        "rows": [["SHRK", "Shrinker", 2, 0, 400000.0, 0, 400000.0], ["QUIET", "Quiet", 0, 0, 0, 0, 0]]}).encode(),
@@ -261,6 +270,7 @@ def engine(db, min_rows=1):
                 sys.modules[k] = v
     L.print = lambda *a, **k: None
     L.MIN_ROWS = min_rows
+    L.MIN_CLOSES = 2
     return L
 
 
@@ -282,10 +292,10 @@ class Handler(unittest.TestCase):
         rows = {r[0]: dict(zip(table["cols"], r)) for r in table["rows"]}
         self.assertEqual(sorted(rows), ["GROW", "SHRK", "SHRK.B"])                         # a share class is written with a dot, as the price files write it
         shrk, grow = rows["SHRK"], rows["GROW"]
-        self.assertEqual((shrk["read"], shrk["price"], shrk["market_cap"], shrk["shares_outstanding"], shrk["pe_ttm"], shrk["insider_buy_usd"], shrk["insider_n_buyers"]),
-                         ("BUYBACK_HEAVY", 100.0, 10e9, 100000000, 20.0, 400000.0, 2))
-        self.assertEqual((shrk["flags"], rows["SHRK.B"]["insider_buy_usd"]), (["INSIDER_CONVICTION"], None))
-        self.assertEqual((grow["read"], grow["sh_yoy_pct"], grow["issuance_ttm_usd"], grow["issuance_pct_mcap"], grow["flags"]), ("EXTREME_DILUTION", 200.0, 450e6, 45.0, ["DEATH_SPIRAL"]))
+        self.assertEqual((shrk["read"], shrk["price"], shrk["market_cap"], shrk["shares_outstanding"], shrk["insider_buy_usd"], shrk["insider_n_buyers"]),
+                         ("BUYBACK_HEAVY", 100.0, 10e9, 100000000, 400000.0, 2))
+        self.assertEqual((shrk["flags"], rows["SHRK.B"]["insider_buy_usd"], rows["SHRK.B"]["market_cap"], rows["SHRK.B"]["price"]), (["INSIDER_CONVICTION"], None, 10.1e9, 101.0))
+        self.assertEqual((grow["read"], grow["sh_yoy_pct"], grow["issuance_ttm_usd"], grow["issuance_pct_mcap"], grow["flags"]), ("EXTREME_DILUTION", 200.0, 450e6, 45.0, []))          # no three years of filings behind it: not called a spiral
         self.assertEqual((desk["contract"], desk["price_day"], desk["table"]["rows"], desk["table"]["key"]), ("share-flows-desk.v1", "2026-12-02", 3, "data/share-flows-desk/table.json"))
         self.assertEqual((desk["headline"]["companies"], desk["headline"]["buybacks_ttm_usd"], desk["headline"]["reads"]["EXTREME_DILUTION"]), (3, 430e6, 1))     # the filer's two tickers: its buyback once
         self.assertEqual(desk["insider_window"], {"since": "2026-11-02", "days": 30, "as_of": "2026-12-02T21:37:12+00:00"})
@@ -311,11 +321,11 @@ class Handler(unittest.TestCase):
 
     def test_without_the_market_documents_the_desk_still_says_what_the_filings_say(self):
         db = bucket()
-        for key in ("data/warm/sec-ratios/latest.json.gz", "data/ownership-feed/stocks.json", "data/warm/massive-standin/_index/reference-state.json.gz",
-                    "data/warm/massive-standin/tickers-stocks-active/latest.json.gz"):
+        for key in ("data/ownership-feed/stocks.json", "data/warm/massive-standin/_index/reference-state.json.gz", "data/warm/massive-standin/tickers-stocks-active/latest.json.gz",
+                    "data/warm/polygon-full/grouped/2026/2026-12-02.json.gz", "data/warm/polygon-full/grouped/2026/2026-12-01.json.gz"):
             del db.objects[key]
         out = engine(db).lambda_handler({"dry_run": True, "tickers": ["SHRK"]}, None)
-        self.assertEqual(len(out["missing"]), 5)
+        self.assertEqual(len(out["missing"]), 4)
         r = out["shown"][0]
         self.assertEqual((r["buyback_ttm_usd"], r["sh_yoy_pct"], r["read"], r["market_cap"], r["buyback_yield_pct"], r["flags"]), (430e6, -5.0, "BUYBACK_HEAVY", None, None, []))
 

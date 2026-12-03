@@ -7,8 +7,7 @@ Reads
     data/xbrl-fundamentals-index.json                      who files under which ticker (justhodl-xbrl-fundamentals)
     data/xbrl-raw/                                         each filer's company-facts document as the SEC publishes it
                                                            (refreshed every night by justhodl-sec-ratios)
-    data/warm/sec-ratios/latest.json.gz                    market value, P/E, P/S (justhodl-sec-ratios)
-    data/warm/polygon-full/grouped/<Y>/<day>.json.gz       the close of that bank's price day
+    data/warm/polygon-full/grouped/<Y>/<day>.json.gz       the newest close of every ticker
     data/warm/massive-standin/tickers-stocks-active/latest.json.gz   what each ticker is: a company's shares, or a fund, note, warrant
     data/warm/massive-standin/_index/reference-state.json.gz   shares outstanding
     data/ownership-feed.json, data/ownership-feed/stocks.json  insiders' open-market buys and sells from SEC Form 4
@@ -39,8 +38,7 @@ S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 INDEX = "data/xbrl-fundamentals-index.json"
 RAW_PREFIX = "data/xbrl-raw/"
 RAW = RAW_PREFIX + "CIK%010d.json"
-RATIOS = "data/warm/sec-ratios/latest.json.gz"
-GROUPED = "data/warm/polygon-full/grouped/%s/%s.json.gz"
+PRICES = "data/warm/polygon-full/grouped/"
 SHELF = "data/warm/massive-standin/_index/reference-state.json.gz"
 LIST = "data/warm/massive-standin/tickers-stocks-active/latest.json.gz"
 INSIDER_HEAD = "data/ownership-feed.json"
@@ -51,12 +49,13 @@ READERS = 6
 CHUNK = 60
 BUDGET_S = 760                  # the copies are read until this many seconds into the run; a pass that is not whole writes nothing
 MIN_ROWS = 2000                 # fewer companies than this: nothing is written
+MIN_CLOSES = 3000               # a day file with fewer closes than this is not a whole session
 MIN_SHARE = 0.8                 # ... or fewer than this share of the run before
 NOTES = [
     "The share count is the weighted average number of shares outstanding (basic) of the newest reported period against the same period a year before, both read from one filing. A filing restates its year-ago figure for every split, so a split cannot pass for dilution or a buyback. The diluted count is shown beside it; it also moves when a company swings between profit and loss.",
-    "A company that listed, merged for stock or reorganized within the year shows a jump in its count: a year ago it had few shares or none. That is what the filings say; it is not the same thing as a company printing shares to cover its losses, which Death spiral marks (extreme dilution, stock sold for a fifth of its market value, and cash from operations negative).",
+    "A company that listed, merged for stock or reorganized within the year shows a jump in its count: a year ago it had few shares or none. That is what the filings say; it is not the same thing as a company printing shares to cover its losses, which Death spiral marks (a company with three years of filings, extreme dilution, stock sold for a fifth of its market value, and cash from operations negative). The name is the old desk's; the rule is only those facts.",
     "Buybacks, stock sold for cash, stock pay and dividends are the last twelve months of the company's own cash-flow statement. A line a company does not report is a dash, never a zero.",
-    "Yields are those dollars over the company's market value: the newest close times shares outstanding, as the SEC ratios bank publishes it.",
+    "Yields are those dollars over the company's market value: the newest close times shares outstanding.",
     "Cash paid for buybacks is not shares retired: stock pay hands out new shares at the same time. The share count is the ground truth. SBC wash and Buyback bluff mark the companies where the cash says one thing and the count another.",
     "Insider figures are open-market buys and sells reported on SEC Form 4 over the window named above the boards. Grants and option exercises are not counted.",
     "The reads, from Buyback heavy to Extreme dilution, are thresholds on the share count, listed under the rules. They describe what the filings say; they are not a call to buy or sell.",
@@ -116,17 +115,23 @@ def filers(only=None):
     return {k: sorted(v) for k, v in out.items()}
 
 
-def market(missing):
-    """What the warehouse knows of each ticker: -> (price day, {ticker: close}, {ticker: ratios row}, {ticker: shares}, {ticker: listing type} or None)."""
-    ratios = _get(RATIOS) or {}
-    rows = ratios.get("tickers") if isinstance(ratios.get("tickers"), dict) else {}
-    day = ratios.get("price_day") if isinstance(ratios.get("price_day"), str) else None
-    if not rows:
-        missing.append("market values (the SEC ratios bank)")
-    closes = {}
-    if day:
-        doc = _get(GROUPED % (day[:4], day)) or {}
-        closes = {str(r.get("T")): float(r["c"]) for r in doc.get("results") or [] if isinstance(r, dict) and r.get("T") and isinstance(r.get("c"), (int, float)) and r["c"] > 0}
+def market(now, missing):
+    """What the warehouse knows of each ticker: -> (price day, {ticker: close}, {ticker: shares outstanding}, {ticker: listing type} or None)."""
+    found = {}
+    for year in (now.year, now.year - 1):
+        for key in _keys("%s%d/" % (PRICES, year)):
+            name = key.rsplit("/", 1)[1]
+            if name.endswith(".json.gz") and len(name) == 18 and name[:10] <= now.date().isoformat():
+                found[name[:10]] = key
+        if found:
+            break
+    day, closes = None, {}
+    for d in sorted(found, reverse=True)[:3]:                 # the newest session the warehouse holds whole
+        doc = _get(found[d]) or {}
+        got = {str(r.get("T")): float(r["c"]) for r in doc.get("results") or [] if isinstance(r, dict) and r.get("T") and isinstance(r.get("c"), (int, float)) and r["c"] > 0}
+        if len(got) > MIN_CLOSES:
+            day, closes = d, got
+            break
     if not closes:
         missing.append("closes")
     shelf = (_get(SHELF) or {}).get("shares") or {}
@@ -137,7 +142,7 @@ def market(missing):
     kinds = {str(r.get("ticker")): str(r.get("type") or "") for r in listing if isinstance(r, dict) and r.get("ticker")} or None
     if not kinds:
         missing.append("the list of listings")
-    return day, closes, rows, shares, kinds
+    return day, closes, shares, kinds
 
 
 def insiders(missing):
@@ -167,7 +172,7 @@ def lambda_handler(event=None, context=None):
     today, generated = now.date().isoformat(), now.isoformat(timespec="seconds")
     missing = []
     by_file = filers(only)
-    day, closes, ratios, shares, kinds = market(missing)
+    day, closes, shares, kinds = market(now, missing)
     ins, window = insiders(missing)
     account = {"filers": len(by_file), "read": 0, "unreadable": 0, "no_twelve_months": 0, "not_a_companys_shares": 0, "too_old": 0, "left": 0}
     rows = []
@@ -189,12 +194,11 @@ def lambda_handler(event=None, context=None):
                 if not got:
                     account["no_twelve_months"] += 1
                     continue
-                own = B.listed([spell(t) for t in by_file[key]], kinds)
+                own = B.listed(sorted({spell(t) for t in by_file[key]}), kinds)
                 if not own:
                     account["not_a_companys_shares"] += 1
                 for n, s in enumerate(own):
-                    ratio = ratios.get(s) or {}
-                    r = B.row(s, got, today, closes.get(s), ratio.get("marketCap"), shares.get(s), ratio.get("priceToEarningsRatioTTM"), ratio.get("priceToSalesRatioTTM"), ins.get(s))
+                    r = B.row(s, got, today, closes.get(s), shares.get(s), ins.get(s))
                     if r is None:
                         account["too_old"] += 1
                         continue
@@ -206,16 +210,16 @@ def lambda_handler(event=None, context=None):
     desk = {
         "engine": ENGINE, "version": B.VERSION, "contract": "share-flows-desk.v1", "generated_at": generated, "price_day": day,
         "source": {"publisher": "U.S. Securities and Exchange Commission", "file": "company facts (10-K and 10-Q)", "kept_at": RAW_PREFIX, "filers": account,
-                   "market_values": "justhodl-sec-ratios", "insiders": "justhodl-ownership-feed (SEC Form 4)", "missing": missing},
+                   "market_values": "the newest close times shares outstanding (the reference shelf, else the filing's cover)", "insiders": "justhodl-ownership-feed (SEC Form 4)", "missing": missing},
         "insider_window": window, "headline": head, "boards": B.boards(rows),
         "table": {"key": TABLE, "rows": len(table["rows"]), "cols": table["cols"]},
         "rules": {"reads_on_share_count_yoy_pct": {"EXTREME_DILUTION": [B.EXTREME, None], "HEAVY_DILUTION": [B.HEAVY, B.EXTREME], "DILUTING": [B.DILUTING, B.HEAVY],
                                                  "NEUTRAL": [B.SHRINKING, B.DILUTING], "SHRINKING": [B.BUYBACK_HEAVY, B.SHRINKING], "BUYBACK_HEAVY": [None, B.BUYBACK_HEAVY]},
-                  "sbc_wash": {"buyback_yield_pct": B.WASH_BUYBACK_YIELD, "stock_pay_and_stock_sold_share_of_buyback": B.WASH_SHARE, "share_count_not_below_pct": B.WASH_FLAT},
-                  "buyback_bluff": {"buyback_yield_pct": B.WASH_BUYBACK_YIELD, "share_count_up_pct": B.BLUFF_RISE},
+                  "sbc_wash": {"buyback_yield_pct": B.WASH_BUYBACK_YIELD, "stock_pay_and_stock_sold_share_of_buyback": B.WASH_SHARE, "share_count_between_pct": [B.WASH_FLAT, B.HEAVY]},
+                  "buyback_bluff": {"buyback_yield_pct": B.WASH_BUYBACK_YIELD, "share_count_between_pct": [B.BLUFF_RISE, B.HEAVY]},
                   "mgmt_selling_into_buyback": {"buyback_yield_pct": B.SELLING_BUYBACK_YIELD, "insider_net_sold_usd": B.SELLING_NET_USD, "and_share_of_market_value_pct": 100 * B.SELLING_NET_SHARE},
                   "insider_conviction": {"reads": ["BUYBACK_HEAVY", "SHRINKING"], "insider_bought_usd": B.CONVICTION_USD, "or_buyers": 2},
-                  "death_spiral": {"extreme_dilution": True, "stock_sold_pct_of_market_value": B.SPIRAL_ISSUED, "cash_from_operations": "negative"},
+                  "death_spiral": {"extreme_dilution": True, "stock_sold_pct_of_market_value": B.SPIRAL_ISSUED, "cash_from_operations": "negative", "years_of_filings": 3},
                   "rows": {"listing_types": list(B.COMMON), "fund_trust_over_tickers": B.MANY_TICKERS},
                   "boards": {"rows": B.BOARD, "min_market_value_usd": B.MIN_CAP, "min_buyback_usd": B.MIN_CASH},
                   "old_after_days": B.OLD_AFTER, "dropped_after_days": B.MAX_AGE},

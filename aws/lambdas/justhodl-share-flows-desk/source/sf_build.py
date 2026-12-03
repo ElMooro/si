@@ -16,7 +16,8 @@ What is measured, and from what:
   three years   the chain of three yearly changes, each from a filing that carries both of its years.
   cash          the last twelve months of each cash-flow line: the newest full year, plus the year so far, less the same
                 stretch a year before (the SEC ratios bank's arithmetic, laid beside FMP's on ops 7164-7168).
-  against size  each cash figure as a share of the market value the SEC ratios bank publishes.
+  against size  each cash figure as a share of the market value: the newest close times shares outstanding (the
+                reference shelf's count, else the count on the cover of the newest filing).
 
 Nothing is imputed: a line the company does not report is "not reported", never zero.
 """
@@ -56,13 +57,16 @@ READS = ("BUYBACK_HEAVY", "SHRINKING", "NEUTRAL", "DILUTING", "HEAVY_DILUTION", 
 WASH_BUYBACK_YIELD = 1.0        # SBC_WASH: a buyback of at least 1% of the market value ...
 WASH_SHARE = 0.6                # ... of which stock pay and stock sold for cash make up at least 60% ...
 WASH_FLAT = -0.5                # ... while the share count is not falling (down less than half a per cent)
-BLUFF_RISE = 1.0                # BUYBACK_BLUFF: that buyback while the share count ROSE at least 1%
+BLUFF_RISE = 1.0                # BUYBACK_BLUFF: that buyback while the share count ROSE at least 1% ...
+                                # ... and, for both, less than HEAVY: a count up 10% or more is a merger paid in stock or an
+                                # offering, not stock pay outrunning a buyback (ops 7231: OMC +41%, DVN +82% after their mergers)
 SELLING_BUYBACK_YIELD = 1.5     # MGMT_SELLING_INTO_BUYBACK: a buyback of at least 1.5% of the market value ...
 SELLING_NET_USD = 2e6           # ... while insiders sold, net of their buys, at least $2M on the open market ...
 SELLING_NET_SHARE = 0.0002      # ... and at least 0.02% of the market value (ops 7231: $52.7M of planned sales flagged Apple)
 CONVICTION_USD = 1e5            # INSIDER_CONVICTION: a shrinking count and open-market insider buys of $100K, or two buyers
 SPIRAL_ISSUED = 20.0            # DEATH_SPIRAL: extreme dilution, stock sold for cash of at least 20% of the market value,
-                                # and cash from operations negative: printing shares to cover the burn (a listing or a merger is not this)
+                                # cash from operations negative, and three years of filings behind it: printing shares to
+                                # cover the burn (a listing, a merger or a company formed this year is not this)
 QOQ_BAND = 40.0                 # a quarter-on-quarter change beyond this is two filings on two share bases: not given
 
 
@@ -251,6 +255,9 @@ def company(facts):
             out["issuance_lines"] = got[3]
     out["filed"] = filed
     out["shares"] = share_change(facts)
+    cover = [o for o in observations(facts, "EntityCommonStockSharesOutstanding", "shares", "dei") if not o["start"] and o["val"] > 0]
+    newest = max(cover, key=lambda o: (o["end"], o["filed"])) if cover else None
+    out["cover_shares"] = newest["val"] if newest and days(newest["end"], through) <= STALE_LINE else None        # the count on the newest filing's cover
     return out
 
 
@@ -265,13 +272,16 @@ def pct(part, whole):
     return None if part is None or not whole or whole <= 0 else round(100.0 * part / whole, 3)
 
 
-def row(ticker, c, today, price=None, market_cap=None, shares_out=None, pe=None, ps=None, insider=None):
-    """One ticker's row of the table from its filer's figures, or None when the figures are older than MAX_AGE."""
+def row(ticker, c, today, price=None, shares_out=None, insider=None):
+    """One ticker's row of the table from its filer's figures, or None when the figures are older than MAX_AGE.
+    The market value is the close times shares outstanding: the shelf's count, else the cover of the newest filing."""
     age = days(c["through"], today)
     if age > MAX_AGE:
         return None
     sh = c.get("shares") or {}
     yoy = sh.get("yoy_pct")
+    shares_out = shares_out if shares_out and shares_out > 0 else c.get("cover_shares")
+    market_cap = price * shares_out if price and shares_out else None
     cap = market_cap if market_cap and market_cap >= 1e6 else None
     bb, iss, sbc, div = c.get("buybacks"), c.get("issuance"), c.get("stock_comp"), c.get("dividends")
     net = None if bb is None and iss is None else (bb or 0.0) - (iss or 0.0)
@@ -285,7 +295,7 @@ def row(ticker, c, today, price=None, market_cap=None, shares_out=None, pe=None,
            "buyback_ttm_usd": bb, "issuance_ttm_usd": iss, "sbc_ttm_usd": sbc, "tax_withheld_ttm_usd": c.get("tax_withheld"), "div_ttm_usd": div,
            "buyback_yield_pct": pct(bb, cap), "issuance_pct_mcap": pct(iss, cap), "buyback_net_yield_pct": pct(net, cap), "sbc_pct_mcap": pct(sbc, cap),
            "div_yield_pct": pct(div, cap), "total_shareholder_yield_pct": pct(total, cap),
-           "price": price, "market_cap": cap, "shares_outstanding": None if not shares_out else int(shares_out), "pe_ttm": pe, "ps_ttm": ps,
+           "price": price, "market_cap": None if cap is None else round(cap, 2), "shares_outstanding": None if not shares_out else int(shares_out),
            "insider_buy_usd": bought or None, "insider_n_buyers": ins.get("buyers") or None, "insider_sell_usd": sold or None, "insider_n_sellers": ins.get("sellers") or None,
            "through": c["through"], "filed": c.get("filed"), "late": c.get("late") or [],
            "extreme": bool(yoy is not None and yoy >= EXTREME), "data_suspect": bool(sh and not sh.get("one_filing")), "old": age > OLD_AFTER}
@@ -296,16 +306,16 @@ def row(ticker, c, today, price=None, market_cap=None, shares_out=None, pe=None,
 def flags_of(r):
     out, yoy, by = [], r.get("sh_yoy_pct"), r.get("buyback_yield_pct")
     meaningful = by is not None and by >= WASH_BUYBACK_YIELD
-    if meaningful and yoy is not None and yoy >= BLUFF_RISE:
+    if meaningful and yoy is not None and BLUFF_RISE <= yoy < HEAVY:
         out.append("BUYBACK_BLUFF")
-    if meaningful and yoy is not None and yoy >= WASH_FLAT and (r.get("issuance_ttm_usd") or 0.0) + (r.get("sbc_ttm_usd") or 0.0) >= WASH_SHARE * r["buyback_ttm_usd"]:
+    if meaningful and yoy is not None and WASH_FLAT <= yoy < HEAVY and (r.get("issuance_ttm_usd") or 0.0) + (r.get("sbc_ttm_usd") or 0.0) >= WASH_SHARE * r["buyback_ttm_usd"]:
         out.append("SBC_WASH")
     net_sold = (r.get("insider_sell_usd") or 0.0) - (r.get("insider_buy_usd") or 0.0)
     if by is not None and by >= SELLING_BUYBACK_YIELD and net_sold >= max(SELLING_NET_USD, SELLING_NET_SHARE * (r.get("market_cap") or 0.0)):
         out.append("MGMT_SELLING_INTO_BUYBACK")
     if r.get("read") in ("BUYBACK_HEAVY", "SHRINKING") and ((r.get("insider_buy_usd") or 0.0) >= CONVICTION_USD or (r.get("insider_n_buyers") or 0) >= 2):
         out.append("INSIDER_CONVICTION")
-    if r.get("extreme") and (r.get("issuance_pct_mcap") or 0.0) >= SPIRAL_ISSUED and (r.get("ocf_ttm_usd") or 0.0) < 0:
+    if r.get("extreme") and (r.get("issuance_pct_mcap") or 0.0) >= SPIRAL_ISSUED and (r.get("ocf_ttm_usd") or 0.0) < 0 and r.get("sh_3y_cagr_pct") is not None:
         out.append("DEATH_SPIRAL")
     return out
 
@@ -346,7 +356,7 @@ def headline(rows):
 COLS = ("ticker", "name", "read", "flags", "sh_yoy_pct", "sh_qoq_pct", "sh_3y_cagr_pct", "sh_dil_yoy_pct", "sh_basis", "shares_weighted",
         "buyback_ttm_usd", "issuance_ttm_usd", "sbc_ttm_usd", "tax_withheld_ttm_usd", "div_ttm_usd",
         "buyback_yield_pct", "issuance_pct_mcap", "buyback_net_yield_pct", "sbc_pct_mcap", "div_yield_pct", "total_shareholder_yield_pct",
-        "price", "market_cap", "shares_outstanding", "pe_ttm", "ps_ttm", "insider_buy_usd", "insider_n_buyers", "insider_sell_usd", "insider_n_sellers",
+        "price", "market_cap", "shares_outstanding", "insider_buy_usd", "insider_n_buyers", "insider_sell_usd", "insider_n_sellers",
         "ocf_ttm_usd", "through", "filed", "late", "extreme", "data_suspect", "old")
 
 
