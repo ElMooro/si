@@ -234,6 +234,7 @@
       dollar: ["Dollar indexes · DXY and FRED", "/dollar-indexes.html"],
       soma: ["Fed securities held outright", "/securities-held-outright.html"],
       bofa: ["ICE BofA indices", "/ice-bofa-indices.html"],
+      ftd: ["Fails to deliver · the SEC balance of failed deliveries, every security and settlement date", "/fails-to-deliver.html"],
       instmoney: ["Institutional money · every 13F manager, ETF flows and holdings", "/institutional-money.html"],
       "13f": ["13F · Institutional book", "/13f.html"],
       leaders: ["Leaders · industry leaders vs S&P 500", "/leaders.html"],

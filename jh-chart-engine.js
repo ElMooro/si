@@ -5461,6 +5461,7 @@ else if(o.id==="rvol"){
       "<button class='wsico wsdesk' id=btn-usd title='Dollar indexes · the DXY and every FRED dollar index'><span class=g>$</span><span class=l>Dollar</span></button>"+
       "<button class='wsico wsdesk' id=btn-soma title='Fed securities held outright · every H.4.1 line on FRED'><span class=g>Fed</span><span class=l>Outright</span></button>"+
       "<button class='wsico wsdesk' id=btn-bofa title='ICE BofA indices · spreads, yields and total return'><span class=g>ICE</span><span class=l>BofA</span></button>"+
+      "<button class='wsico wsdesk' id=btn-ftd title='Fails to deliver · shares that failed to be delivered, for every security and settlement date, from the SEC file; opens on the chart symbol'><span class=g>FTD</span><span class=l>Fails to deliver</span></button>"+
       "<button class='wsico wsdesk' id=btn-instm title='Institutional money · every 13F manager, every fund’s flows and holdings, and the funds that hold each stock'><span class=g>I$</span><span class=l>Institutional money</span></button>"+
       "<button class='wsico wsdesk' id=btn-13f title='13F · Institutional holdings'><span class=g>🏦</span><span class=l>13F</span></button>"+
       "<button class='wsico wsdesk' id=btn-ldr title='Leaders · industry leaders vs S&P 500'><span class=g>👑</span><span class=l>Leaders</span></button>"+
@@ -5558,6 +5559,7 @@ else if(o.id==="rvol"){
     var busd=document.getElementById("btn-usd"); if(busd) busd.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("dollar"); };
     var bsoma=document.getElementById("btn-soma"); if(bsoma) bsoma.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("soma"); };
     var bbofa=document.getElementById("btn-bofa"); if(bbofa) bbofa.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("bofa"); };
+    var bftd=document.getElementById("btn-ftd"); if(bftd) bftd.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("ftd"); };
     var binstm=document.getElementById("btn-instm"); if(binstm) binstm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("instmoney"); };
     var b13f=document.getElementById("btn-13f"); if(b13f) b13f.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("13f"); };
     var bldr=document.getElementById("btn-ldr"); if(bldr) bldr.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("leaders"); };

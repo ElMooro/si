@@ -12,8 +12,11 @@ const crypto = require('node:crypto');
 const R = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const ENGINE = read('jh-chart-engine.js'), RAIL = read('jh-chart-tvrail.js'), HTML = read('chart.html');
 const ledger = require('./helpers/chart-macro-line-preservation.cjs');
+// The Fails to deliver button came three days later (2026-12-03), right before this one: that layer is taken off first, and this file
+// reads the chart as Institutional money left it. tests/chart-ftd-button.test.js holds the layer above.
+const ENGINE = ledger.peelFtdEngine(read('jh-chart-engine.js'), 'jh-chart-engine.js'), RAIL = ledger.peelFtdRail(read('jh-chart-tvrail.js'), 'jh-chart-tvrail.js'),
+  HTML = ledger.peelFtdHtml(read('chart.html'), 'chart.html');
 const M = require(path.join(R, 'jh-institutional-money.js'));
 const idsOf = (src) => [...src.matchAll(/<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g)].map((m) => m[1]);
 

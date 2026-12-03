@@ -13,6 +13,7 @@ Khalid, 2026-12-03: "the fails to deliver should have its own engine and its own
 Nothing is written, nothing is invoked. The sign-in held in the browser is made up (no account is touched).
 """
 from pathlib import Path
+import base64
 import importlib.util
 import json
 import re
@@ -56,7 +57,7 @@ def main():
     from ops_report import report
     A = load("ops_6846")
     s3 = boto3.client("s3", region_name="us-east-1")
-    fails = []
+    fails, shots = [], {}
     with report(NAME) as r:
         def check(ok, text):
             (r.ok if ok else r.fail)(str(text)[:1200])
@@ -126,6 +127,9 @@ def main():
             check((seen.get("classes") or 0) >= 4, "the classes with their dollars are listed (%s)" % seen.get("classes"))
             check((seen.get("bars") or 0) >= len(desk["dates"]) and seen.get("metrics") == 3, "the totals chart draws its bars (%s rectangles for %d dates) with three measures" % (seen.get("bars"), len(desk["dates"])))
             check(as_of in (seen.get("read") or ""), "the readout starts on the latest date: %s" % str(seen.get("read"))[:150].replace("\n", " "))
+            page.evaluate("() => document.getElementById('ftd-glance').scrollIntoView({ block: 'start' })")
+            page.wait_for_timeout(400)
+            shots["1-desk-glance-and-totals"] = page.screenshot(type="jpeg", quality=72)
             box = page.evaluate("() => { const q = document.querySelector('#ftd-totals .ftd-hit').getBoundingClientRect(); return [q.left, q.top, q.width, q.height]; }")
             page.mouse.move(box[0] + box[2] * 0.25, box[1] + box[3] / 2)
             page.wait_for_timeout(300)
@@ -144,6 +148,10 @@ def main():
                     empty.append(name)
                 r.log("    %-28s %2s rows shown | %s" % (name, now.get("boardRows"), str(now.get("boardFirst"))[:120].replace("\t", " | ").replace("\n", " ")))
             check(not empty, "every board has rows%s" % ("" if not empty else ": empty %s" % empty))
+            page.click("#ftd-board-tabs button:nth-child(4)")
+            page.evaluate("() => document.getElementById('ftd-board-tabs').scrollIntoView({ block: 'start' })")
+            page.wait_for_timeout(400)
+            shots["2-desk-board-of-shares-outstanding"] = page.screenshot(type="jpeg", quality=72)
             page.click("#ftd-board-tabs button:nth-child(1)")
             page.click("#ftd-board-open")
             for _ in range(40):
@@ -175,6 +183,9 @@ def main():
                 page.wait_for_timeout(500)
             check(now.get("symTiles") == 5 and (now.get("symBars") or 0) > 20 and (now.get("symRows") or 0) > 20 and "NVDA" in (now.get("sym") or ""),
                   "looking up nvda: five tiles, its chart (%s bars) and every reported date (%s rows): %s" % (now.get("symBars"), now.get("symRows"), str(now.get("sym"))[:150].replace("\n", " | ")))
+            page.evaluate("() => document.getElementById('ftd-sym-body').scrollIntoView({ block: 'start' })")
+            page.wait_for_timeout(400)
+            shots["3-desk-one-symbol"] = page.screenshot(type="jpeg", quality=72)
             check((now.get("notes") or 0) == len(desk["notes"]) and (now.get("wide") or 0) <= 0, "the notes say what a balance is and is not (%s); nothing runs off the side" % now.get("notes"))
             check(not errs, "no script error on the desk%s" % ((": " + "; ".join(errs[:3])) if errs else ""))
             ctx.close()
@@ -197,6 +208,12 @@ def main():
             page.wait_for_timeout(500)
             bar = look(page, BAR)
             ids = bar.get("ids") or []
+            try:
+                page.evaluate("() => document.getElementById('btn-ftd').scrollIntoView({ inline: 'center', block: 'nearest' })")
+                page.wait_for_timeout(300)
+                shots["4-chart-bar"] = page.screenshot(type="jpeg", quality=80, clip={"x": 0, "y": 0, "width": 1600, "height": 240})
+            except Exception:  # noqa: BLE001
+                pass
             at = ids.index("btn-ftd") if "btn-ftd" in ids else -1
             check(len(ids) == len(set(ids)) == 60 and at > 0 and ids[at - 1:at + 4] == ["btn-bofa", "btn-ftd", "btn-instm", "btn-13f", "btn-ldr"],
                   "the bar has 60 desk buttons, none twice; Fails to deliver stands right before Institutional money: %s" % ids[max(0, at - 1):at + 4])
@@ -230,6 +247,7 @@ def main():
                     page.wait_for_timeout(700)
                 check(inside.get("tiles") == 7 and (inside.get("bars") or 0) >= len(desk["dates"]), "inside the chart the desk is drawn (tiles %s, bars %s)" % (inside.get("tiles"), inside.get("bars")))
                 check(inside.get("symTiles") == 5 and str(active or "").upper() in (inside.get("sym") or ""), "it opens on the chart's own symbol, %s: %s" % (active, str(inside.get("sym"))[:120].replace("\n", " | ")))
+            shots["5-chart-desk-open"] = page.screenshot(type="jpeg", quality=60)
             page.click("#wsx", timeout=6000)
             page.wait_for_timeout(500)
             after = look(page, BAR)
@@ -237,7 +255,13 @@ def main():
             check(not errs, "no script error on the chart%s" % ((": " + "; ".join(errs[:3])) if errs else ""))
             ctx.close()
             browser.close()
-        r.kv(problems=len(fails), as_of=desk["as_of"], securities=h["securities"], buttons=60)
+        for k, img in shots.items():
+            b64 = base64.b64encode(img).decode()
+            r.lines.append("<!-- SHOT %s %d bytes" % (k, len(img)))
+            for i in range(0, len(b64), 3000):
+                r.lines.append(b64[i:i + 3000])
+            r.lines.append("SHOT-END -->")
+        r.kv(problems=len(fails), as_of=desk["as_of"], securities=h["securities"], buttons=60, screenshots=len(shots))
         if not fails:
             r.ok("the desk works on the live site: %s/fails-to-deliver.html, and the FTD button on %s/chart.html" % (BASE, BASE))
 

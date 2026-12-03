@@ -361,7 +361,7 @@ def main():
             bar = page.evaluate("() => { const all = [...document.querySelectorAll('button.wsdesk')]; const b = document.getElementById('btn-instm'); return { ids: all.map(x => x.id), glyph: b.querySelector('.g').textContent, label: b.querySelector('.l').textContent, title: b.title, active: window.jhActive }; }")
             ids = bar["ids"]
             at = ids.index("btn-instm")
-            check(len(ids) == 59 and ids[at - 1:at + 3] == ["btn-bofa", "btn-instm", "btn-13f", "btn-ldr"] and bar["label"] == "Institutional money" and bar["glyph"] == "I$" and bar["title"].startswith("Institutional money · "),
+            check(len(ids) >= 59 and len(ids) == len(set(ids)) and ids[at:at + 3] == ["btn-instm", "btn-13f", "btn-ldr"] and bar["label"] == "Institutional money" and bar["glyph"] == "I$" and bar["title"].startswith("Institutional money · "),
                   "the bar has %d desk buttons; \"%s %s\" stands right before 13F, and 13F and Leaders are still neighbours: %s" % (len(ids), bar["glyph"], bar["label"], ids[at - 1:at + 3]))
             page.mouse.move(800, 3)                 # the toolbar hides until the pointer reaches the top edge
             try:

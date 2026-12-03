@@ -754,7 +754,43 @@ function peelChartTabsHtml(raw,file){
 // selling is extremely important to me and i want to implement it to the fullest"): one button + click right before 13F on the chart's
 // bar (13F and Leaders stay neighbours), its workspace entry (institutional-money.html) before 13F's, and one cache-bust beside the
 // world desks' in each of chart.html's two script addresses. Peeled before every older peel: the world desks' peel takes this off first.
+// 2026-12-03: the Fails to deliver button (Khalid: "the fails to deliver should have its own engine and its own tab easily accessible on
+// chart.html"): one button + click right before Institutional money on the chart's bar (ICE BofA | Fails to deliver | Institutional money |
+// 13F | Leaders - 13F and Leaders stay neighbours), its workspace entry before that desk's (fails-to-deliver.html), and one cache-bust
+// beside Institutional money's in each of chart.html's two script addresses. The newest layer: the Institutional money peel takes it off first.
+function peelFtdEngine(raw,file){
+ const AFTER="261ed998e2e9589e0a01d22f97a2974161bd0f7d4f27d8cbd348614ea4cfd09c";
+ const BEFORE="55a4c2d07a88570f056ec0d9e28de33909a3da01ca017ff95e19d866b650f7f1";
+ const BTN="      \"<button class='wsico wsdesk' id=btn-ftd title='Fails to deliver · shares that failed to be delivered, for every security and settlement date, from the SEC file; opens on the chart symbol'><span class=g>FTD</span><span class=l>Fails to deliver</span></button>\"+\n";
+ const CLICK="    var bftd=document.getElementById(\"btn-ftd\"); if(bftd) bftd.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"ftd\"); };\n";
+ if(file!=='jh-chart-engine.js'||hash(raw)!==AFTER)return raw;
+ assert.equal(raw.split(BTN).length,2,'jh-chart-engine.js fails to deliver button');
+ assert.equal(raw.split(CLICK).length,2,'jh-chart-engine.js fails to deliver click');
+ raw=raw.replace(BTN,'').replace(CLICK,'');
+ assert.equal(hash(raw),BEFORE,'jh-chart-engine.js');
+ return raw;
+}
+function peelFtdRail(raw,file){
+ const AFTER="b592ba9a92d47efa8b7fe980e73d04c098b3217fa98444898e1175878a52f811";
+ const BEFORE="01629644db6f450c71bd32ba8a0f84dd4e7389d1362778cb31af3fa38bff8490";
+ const LINE="      ftd: [\"Fails to deliver · the SEC balance of failed deliveries, every security and settlement date\", \"/fails-to-deliver.html\"],\n";
+ if(file!=='jh-chart-tvrail.js'||hash(raw)!==AFTER)return raw;
+ assert.equal(raw.split(LINE).length,2,'jh-chart-tvrail.js fails to deliver entry');
+ raw=raw.replace(LINE,'');
+ assert.equal(hash(raw),BEFORE,'jh-chart-tvrail.js');
+ return raw;
+}
+function peelFtdHtml(raw,file){
+ const AFTER="aa80b878840313229187ab6c99c7ba17f3b443a90e63eabd9b204e8af0e1c2b2";
+ const BEFORE="c4e766e69396c943e49f04807f61ddc935dbda5644adfdfcc77fe4f1e9ab665c";
+ const PAIRS=[["&wd=20261129&im=20261130&ftd=20261203&marks=20261119", "&wd=20261129&im=20261130&marks=20261119"], ["&wd=20261129&im=20261130&ftd=20261203&us10y=20261021c", "&wd=20261129&im=20261130&us10y=20261021c"]];
+ if(file!=='chart.html'||hash(raw)!==AFTER)return raw;
+ for(const [from,to] of PAIRS){assert.equal(raw.split(from).length,2,'chart.html fails to deliver cache-bust');raw=raw.replace(from,to);}
+ assert.equal(hash(raw),BEFORE,'chart.html');
+ return raw;
+}
 function peelInstMoneyEngine(raw,file){
+ raw=peelFtdEngine(raw,file);
  const AFTER="55a4c2d07a88570f056ec0d9e28de33909a3da01ca017ff95e19d866b650f7f1";
  const BEFORE="810bf9a535add1a4009c0ff5d1014bc9462420fef88aceab852be57befecf3f7";
  const BTN="      \"<button class='wsico wsdesk' id=btn-instm title='Institutional money · every 13F manager, every fund’s flows and holdings, and the funds that hold each stock'><span class=g>I$</span><span class=l>Institutional money</span></button>\"+\n";
@@ -767,6 +803,7 @@ function peelInstMoneyEngine(raw,file){
  return raw;
 }
 function peelInstMoneyRail(raw,file){
+ raw=peelFtdRail(raw,file);
  const AFTER="01629644db6f450c71bd32ba8a0f84dd4e7389d1362778cb31af3fa38bff8490";
  const BEFORE="58925a8ea188dac7b16a7796fd3650caf29b14a65f56194540fef2f01bc23496";
  const LINE="      instmoney: [\"Institutional money · every 13F manager, ETF flows and holdings\", \"/institutional-money.html\"],\n";
@@ -777,6 +814,7 @@ function peelInstMoneyRail(raw,file){
  return raw;
 }
 function peelInstMoneyHtml(raw,file){
+ raw=peelFtdHtml(raw,file);
  const AFTER="c4e766e69396c943e49f04807f61ddc935dbda5644adfdfcc77fe4f1e9ab665c";
  const BEFORE="6465eb86ac9a878ca1d73a8be79d70fc961c1c452d24f1f8bb0c392f17bb438f";
  const PAIRS=[["&wd=20261129&im=20261130&marks=20261119", "&wd=20261129&marks=20261119"], ["&wd=20261129&im=20261130&us10y=20261021c", "&wd=20261129&us10y=20261021c"]];
@@ -998,4 +1036,4 @@ function normalize(raw,file){raw=peelHeldByFundsEngine(raw,file);raw=peelHeldByF
 const adaptations=require('../fixtures/chart-macro-line/test-adaptations.json');
 function normalizeLegacyTest(raw,file){const row=adaptations[file];if(!row||hash(raw)!==row.after_sha256)return raw;
  const old=fs.readFileSync(path.join(R,row.before_path),'utf8');assert.equal(hash(old),row.before_sha256,file);return old;}
-module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
+module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelFtdEngine,peelFtdRail,peelFtdHtml,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
