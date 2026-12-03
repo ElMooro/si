@@ -1,4 +1,8 @@
-"""justhodl-engine-registry -- tests (fake AWS clients, nothing is called)."""
+"""justhodl-engine-registry -- tests (fake AWS clients, nothing is called).
+
+1.1.0 (2026-12-03): build() was also run against the live account before its deploy, nothing written
+(aws/ops/STAGED/ops_7203_freshness_monitor_rehearsal.py, section A: 390 Scheduler entries read, none failed).
+"""
 from __future__ import annotations
 
 import importlib.util

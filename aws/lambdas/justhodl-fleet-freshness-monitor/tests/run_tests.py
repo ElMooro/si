@@ -1,4 +1,8 @@
-"""justhodl-fleet-freshness-monitor -- audit 2026-09-08 INST-13 tests (fake S3, no AWS)."""
+"""justhodl-fleet-freshness-monitor -- audit 2026-09-08 INST-13 tests (fake S3, no AWS).
+
+3.1.0 (2026-12-03) was also run whole against the real bucket before its deploy, every write and notice caught
+in memory: aws/ops/STAGED/ops_7203_freshness_monitor_rehearsal.py.
+"""
 from __future__ import annotations
 
 import importlib.util
