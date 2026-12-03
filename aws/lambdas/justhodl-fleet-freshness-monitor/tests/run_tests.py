@@ -382,7 +382,7 @@ def _registry(hours_ago=2, **engines):
     return json.dumps({"generated_at": _iso(hours_ago), "engines": engines}).encode()
 
 
-def test_schedules_come_from_the_live_engine_directory_and_an_explicit_limit_decides_alone():
+def test_schedules_come_from_the_live_engine_directory_and_lengthen_a_hand_set_limit_too():
     rec = lambda expr, state="ENABLED", outs=(): {"schedules": [{"kind": "scheduler", "state": state, "expr": expr, "tz": "UTC"}], "outs": list(outs)}
     reg = _registry(2, **{"justhodl-weekly": rec("cron(0 9 ? * SUN *)", outs=["data/w.json"]),
                          "justhodl-off": rec("cron(0 9 ? * SUN *)", "DISABLED", ["data/off.json"]),
@@ -393,9 +393,22 @@ def test_schedules_come_from_the_live_engine_directory_and_an_explicit_limit_dec
     rhythms = mod.load_rhythms(datetime.now(timezone.utc), writers)
     assert set(rhythms) == {"justhodl-weekly"}, rhythms
     assert writers["data/w.json"] == {"justhodl-other", "justhodl-weekly"} and writers["data/off.json"] == {"justhodl-off"}
-    assert len(mod.rhythms_for("data/w.json", writers, rhythms, {})) == 1
-    assert mod.rhythms_for("data/off.json", writers, rhythms, {}) == [] and mod.rhythms_for("data/unknown.json", writers, rhythms, {}) == []
-    assert mod.rhythms_for("data/w.json", writers, rhythms, {"key_overrides": {"data/w.json": 30}}) == [], "a hand-set limit decides alone"
+    assert len(mod.rhythms_for("data/w.json", writers, rhythms)) == 1
+    assert mod.rhythms_for("data/off.json", writers, rhythms) == [] and mod.rhythms_for("data/unknown.json", writers, rhythms) == []
+    assert mod.rhythms_for("data/w.json", writers, {}) == []
+    # a limit set by hand when the engine ran every 30 minutes (2 h) is a floor, like the flat limit
+    s3.objects["data/w.json"] = json.dumps({"generated_at": _iso(20), "rows": [1]}).encode()
+    obj = {"Key": "data/w.json", "Size": 60, "LastModified": datetime.now(timezone.utc) - timedelta(hours=20)}
+    by_hand = {"key_overrides": {"data/w.json": 2.0}}
+    assert mod.evaluate_key(obj, {"default_max_age_h": 26}, by_hand)["status"] == "SOURCE_STALE"
+    held = mod.evaluate_key(obj, {"default_max_age_h": 26}, by_hand, mod.rhythms_for("data/w.json", writers, rhythms))
+    assert held["status"] == "FRESH" and held["max_age_h"] > 2.0, held
+    long_by_hand = {"key_overrides": {"data/w.json": 2000}}
+    assert mod.evaluate_key(obj, {"default_max_age_h": 26}, long_by_hand, mod.rhythms_for("data/w.json", writers, rhythms))["max_age_h"] == 2000
+    # several engines declare one document: the one named for it decides
+    many = {"data/fund-owners.json": {"justhodl-fund-owners", "justhodl-credit-before-equity"}, "data/x.json": {"justhodl-a", "justhodl-b"}}
+    assert mod.writers_of("data/fund-owners.json", many) == ["justhodl-fund-owners"]
+    assert mod.writers_of("data/x.json", many) == ["justhodl-a", "justhodl-b"] and mod.writers_of("data/none.json", many) == []
     for bad in (_registry(200, **{"justhodl-weekly": rec("rate(7 days)")}), b"not json", _gz({"generated_at": "garbage"})):
         mod, s3 = _load({"data/engine-registry.json": bad})
         assert mod.load_rhythms(datetime.now(timezone.utc), {}) == {}, "an old or unreadable directory keeps the flat limit"

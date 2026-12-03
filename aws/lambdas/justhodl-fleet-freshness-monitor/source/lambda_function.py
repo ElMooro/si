@@ -29,9 +29,9 @@ Output:
 v3.1.0 (2026-12-03, after the "648 new stale key(s)" notice that came every morning):
   - a document stored packed (gzip) is unpacked before it is read; five sound documents were called invalid;
   - each document is judged against the schedule of the engine that writes it, read from the live engine
-    directory (data/engine-registry.json): a document may reach the flat limit, or 15 hours after its engine's
-    next scheduled run, whichever is later. A weekly engine's document is no longer overdue after 39 hours;
-    the flat limit is never tightened, and an explicit key_overrides entry still decides alone;
+    directory (data/engine-registry.json): a document may reach its limit (flat, or set by hand in key_overrides),
+    or 15 hours after its engine's next scheduled run, whichever is later. A weekly engine's document is no
+    longer overdue after 39 hours; no limit is ever tightened;
   - the notice names what became overdue SINCE THE RUN BEFORE (the monitor runs once a day; the 4 hour memory
     made every standing row "new" each morning), with the open total, and a weekly reminder when nothing is new.
   The report's states and fields are unchanged.
@@ -319,11 +319,21 @@ def load_rhythms(now, writers):
         return {}
 
 
-def rhythms_for(key, writers, rhythms, manifest):
-    """The schedules that bear on one document; none when a key_overrides entry sets its limit by hand."""
-    if not rhythms or key in ((manifest or {}).get('key_overrides') or {}):
-        return []
-    return [rhythms[e] for e in sorted(writers.get(key, ())) if e in rhythms]
+def writers_of(key, writers):
+    """The engines that decide for one document: every engine that declares it, narrowed to those named for it
+    when several do (data/fund-owners.json belongs to justhodl-fund-owners, whoever else mentions it)."""
+    names = sorted(e for e in writers.get(key, ()) if isinstance(e, str))
+    if len(names) > 1:
+        stem = re.sub(r'\.json$', '', key.rsplit('/', 1)[-1]).lower()
+        own = [e for e in names if len(stem) >= 4 and (stem in e.lower() or e.lower().replace('justhodl-', '') in key.lower())]
+        names = own or names
+    return names
+
+
+def rhythms_for(key, writers, rhythms):
+    """The schedules that bear on one document. A limit set by hand in key_overrides is a floor like the flat
+    limit: most were set when engines ran every 30 minutes, and every engine now runs at most once a day."""
+    return [rhythms[e] for e in writers_of(key, writers) if e in rhythms] if rhythms else []
 
 
 # ── packed documents (v3.1.0) ─────────────────────────────────────────────────
@@ -599,6 +609,12 @@ def _past_limit(r):
     return age / limit if isinstance(age, (int, float)) and limit else 0.0
 
 
+def _overdue_age(r):
+    """The age that made it a finding: its own date when that is what is old, else when it was written."""
+    age = r.get('source_age_h') if r.get('status') == 'SOURCE_STALE' else r.get('artifact_age_h')
+    return age if isinstance(age, (int, float)) else 1e12
+
+
 def notice_line(r):
     def h(x):
         return f"{x:.0f} h" if isinstance(x, (int, float)) else "an unknown time"
@@ -715,8 +731,8 @@ def lambda_handler(event=None, context=None):
     print(f"[freshness-monitor] schedules={len(rhythms)} documents_with_writer={len(writers)}")
 
     def judge(obj, rule):
-        names = sorted(writers.get(obj['Key'], ()))
-        return evaluate_key(obj, rule, manifest, rhythms_for(obj['Key'], writers, rhythms, manifest),
+        names = writers_of(obj['Key'], writers)
+        return evaluate_key(obj, rule, manifest, rhythms_for(obj['Key'], writers, rhythms),
                             names[0] if len(names) == 1 else None)
 
     # Walk each rule
@@ -830,7 +846,7 @@ def lambda_handler(event=None, context=None):
         findings = [r for r in problems if not previous.get(r['key'], False)]
         cleared = sum(1 for k, was in previous.items() if was and k not in open_now)
     new_alerts = [r for r in findings if should_alert(r['key'], history)]
-    scheduled = {r['key'] for r in problems if rhythms_for(r['key'], writers, rhythms, manifest)}
+    scheduled = {r['key'] for r in problems if rhythms_for(r['key'], writers, rhythms)}
     print(f"[freshness-monitor] findings={len(problems)} with_live_schedule={len(scheduled)} new={len(new_alerts)} "
           f"cleared={cleared} unverified={len(stale) - len(problems)} compared={previous is not None}")
 
@@ -873,8 +889,7 @@ def lambda_handler(event=None, context=None):
             named = {r['key'] for r in new_alerts}
             standing = sorted((r for r in problems if r['key'] not in named),
                               key=lambda r: (0 if r.get('status') in ('INVALID', 'EMPTY') else 1,
-                                             0 if r['key'] in scheduled else 1,
-                                             r.get('artifact_age_h') if isinstance(r.get('artifact_age_h'), (int, float)) else 1e12))
+                                             0 if r['key'] in scheduled else 1, _overdue_age(r)))
         subject, digest = compose_notice(new_alerts, standing, {'open': len(problems), 'scheduled': len(scheduled),
                                          'unverified': len(stale) - len(problems), 'tracked': len(all_results),
                                          'cleared': cleared}, compared=previous is not None)
