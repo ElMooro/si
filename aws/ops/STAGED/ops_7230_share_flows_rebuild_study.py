@@ -93,13 +93,12 @@ def main():
 
         r.section("B. the raw copies of the SEC's company facts")
         index, _ = doc("data/xbrl-fundamentals-index.json")
-        index = index or {}
+        index = (index or {}).get("tickers") or {}
         cik_of = {}
         for t, v in index.items():
-            c = v.get("cik") if isinstance(v, dict) else v
             try:
-                cik_of[t] = int(c)
-            except (TypeError, ValueError):
+                cik_of[str(t).upper()] = int(v.get("cik"))
+            except (AttributeError, TypeError, ValueError):
                 continue
         sizes, token = {}, None
         while True:
