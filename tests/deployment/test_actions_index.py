@@ -21,7 +21,7 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=240)
-    assert run.returncode == 0 and '13 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
+    assert run.returncode == 0 and '15 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
 
 
 def test_it_reads_the_bucket_only_and_never_deletes():

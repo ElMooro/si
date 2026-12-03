@@ -206,7 +206,9 @@ def test_a_whole_run_writes_every_listed_ticker_and_the_next_run_writes_nothing(
     assert not any(k.startswith(FMPB) for k in FAKE.gets), "while Massive feeds the bank, FMP's months are not even read"
     man = json.loads(FAKE.store[L.MANIFEST])
     assert man["sets"]["dividends"]["rows_kept"] == d["rows"] and man["listed"] == 5200 and "shown" not in man["sets"]["dividends"]
-    assert len(FAKE.puts) == 5200 * 2 + 2 and set(names) == {k.rsplit("/", 1)[1][:-8] for k in FAKE.puts if "/dividends/" in k}
+    assert len(FAKE.puts) == 5200 * 2 + 3 and set(names) == {k.rsplit("/", 1)[1][:-8] for k in FAKE.puts if "/dividends/" in k}
+    recent = FAKE.read(L.RECENT)
+    assert recent["schema"] == "splits-recent.v1" and recent["results"] == [] and s["recent_list"]["rows"] == 0, "the only split kept is years old: an empty list is still the list"
     FAKE.puts.clear()
     again = L.lambda_handler({}, None)
     assert again["sets"]["dividends"]["changed"] == 0 and again["sets"]["splits"]["changed"] == 0 and FAKE.puts == [L.MANIFEST], "only the manifest is written when nothing changed"
@@ -215,6 +217,34 @@ def test_a_whole_run_writes_every_listed_ticker_and_the_next_run_writes_nothing(
     third = L.lambda_handler({}, None)
     assert third["sets"]["dividends"]["changed"] == 2 and sorted(k for k in FAKE.puts if "/dividends/" in k) == [SHELF + "dividends/AAPL.json.gz", SHELF + "dividends/KO.json.gz"]
     assert FAKE.read(SHELF + "dividends/KO.json.gz")["results"][0]["cash_amount"] == 0.57 and L.STATE in FAKE.puts
+
+
+def test_the_recent_splits_list_is_the_whole_markets_by_date():
+    from datetime import date
+    docs = {"NVDA": {"results": [{"ticker": "NVDA", "execution_date": "2026-06-10", "split_from": 1, "split_to": 10, "id": "x"}, {"execution_date": "2021-07-20", "split_from": 1, "split_to": 4}]},
+            "AAA": {"results": [{"execution_date": "2026-06-10", "split_from": 20, "split_to": 1, "stand_in_source": "fmp splits-calendar"}, {"execution_date": "2026-09-01", "split_from": 0, "split_to": 2},
+                                {"execution_date": "bad", "split_from": 1, "split_to": 2}]},
+            "NONE": {"results": []}, "GONE": None}
+    got = B.recent_splits(docs, date(2026, 12, 3))
+    assert got["since"] == "2025-07-21" and got["count"] == 2 and [r["ticker"] for r in got["results"]] == ["AAA", "NVDA"], "oldest first, then by ticker"
+    assert got["results"][1] == {"ticker": "NVDA", "execution_date": "2026-06-10", "split_from": 1.0, "split_to": 10.0}, "Massive's field names; no id carried"
+    assert got["results"][0]["stand_in_source"] == "fmp splits-calendar" and got["results"][0]["split_from"] == 20.0, "a row FMP added after the bank froze says so"
+    assert B.encode(got) == B.encode(B.recent_splits(dict(reversed(list(docs.items()))), date(2026, 12, 3))), "the same rows give the same bytes"
+    assert B.digest(got["results"]) == B.digest(B.recent_splits(docs, date(2026, 12, 4))["results"]), "a day later the same rows are the same list"
+
+
+def test_the_recent_list_is_written_when_its_rows_change_and_not_otherwise():
+    world()
+    FAKE.keep(BANK + "splits/2026-11.json.gz", [{"ticker": "T0001", "execution_date": "2026-11-12", "split_from": 1, "split_to": 3, "id": "s1"}])
+    first = L.lambda_handler({}, None)
+    assert first["sets"]["splits"]["recent_list"]["rows"] == 1 and first["sets"]["splits"]["recent_list"]["written"] is True
+    assert FAKE.read(L.RECENT)["results"] == [{"ticker": "T0001", "execution_date": "2026-11-12", "split_from": 1.0, "split_to": 3.0}]
+    FAKE.puts.clear()
+    again = L.lambda_handler({}, None)
+    assert "written" not in again["sets"]["splits"]["recent_list"] and L.RECENT not in FAKE.puts and L.STATE not in FAKE.puts
+    FAKE.puts.clear()
+    dry = L.lambda_handler({"dry_run": True}, None)
+    assert dry["sets"]["splits"]["recent_list"]["rows"] == 1 and FAKE.puts == []
 
 
 def test_a_dry_run_writes_nothing_and_can_show_a_document():

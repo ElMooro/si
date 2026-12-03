@@ -39,6 +39,7 @@ S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SHELF = "data/warm/massive-standin/"
 STATE = SHELF + "_index/actions-state.json.gz"
 MANIFEST = SHELF + "_index/actions-manifest.json"
+RECENT = SHELF + "splits-recent/latest.json.gz"          # the whole market's recent splits as one list (1.1.0)
 BANK = "data/warm/polygon-bank/"
 FMP_BANK = "data/warm/fmp/"
 LISTS = (SHELF + "tickers-stocks-active/latest.json.gz", BANK + "tickers-stocks-active/latest.json.gz")
@@ -138,6 +139,16 @@ def lambda_handler(event, context):
                 list(pool.map(lambda t: _put("%s%s/%s.json.gz" % (SHELF, what, t), B.encode(docs[t])), changed))
             account["written"] = len(changed)
             new_state[what] = prints
+        if what == "splits" and not why and docs:
+            recent = B.recent_splits(docs, now.date())
+            account["recent_list"] = {"since": recent["since"], "rows": recent["count"]}
+            mark = B.digest(recent["results"])           # the rows alone: the window's first day moves every day, the list seldom
+            if not dry and state.get("splits_recent") != mark:
+                _put(RECENT, B.encode(recent))
+                account["recent_list"]["written"] = True
+            new_state["splits_recent"] = mark
+        elif what == "splits":
+            new_state["splits_recent"] = state.get("splits_recent")
         if dry and event.get("show"):
             account["shown"] = {t: docs.get(t) for t in list(event["show"])[:12]}
         summary["sets"][what] = account
@@ -145,7 +156,7 @@ def lambda_handler(event, context):
         gc.collect()
     summary["seconds"] = round(time.time() - started, 1)
     if not dry:
-        if any(summary["sets"][w].get("written") for w in summary["sets"]) or not state:
+        if any(summary["sets"][w].get("written") for w in summary["sets"]) or not state or new_state.get("splits_recent") != state.get("splits_recent"):
             _put(STATE, json.dumps(new_state, separators=(",", ":")).encode())
         _put(MANIFEST, json.dumps({"schema": "actions-index-manifest.v1", "engine": ENGINE, "version": B.VERSION, "generated_at": summary["generated_at"],
                                    "reads": "data/warm/polygon-bank/dividends|splits/<month>, data/warm/fmp/dividends-calendar|splits-calendar/<month> once the bank is frozen",

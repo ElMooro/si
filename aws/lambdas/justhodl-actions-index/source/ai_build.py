@@ -14,11 +14,12 @@ a row dated after the bank's last write, of a ticker on the list, that the bank 
 field names with stand_in_source saying where it came from.  While Massive answers, FMP adds nothing: the document is
 what Massive itself would say (six tickers compared row for row, ops 7154).
 """
-from datetime import date
+from datetime import date, timedelta
 import hashlib
 import json
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"            # 1.1.0 (2026-12-03): the whole market's recent splits as one list, for an engine that asks by date and not by ticker
+RECENT_DAYS = 500            # how far back that list reaches
 DATE = {"dividends": "ex_dividend_date", "splits": "execution_date"}
 SINCE = {"dividends": "2000-08", "splits": "1993-06"}        # where the Polygon bank's months begin
 FMP_SET = {"dividends": "dividends-calendar", "splits": "splits-calendar"}
@@ -123,6 +124,26 @@ def document(what, ticker, rows):
     if any(r.get("stand_in_source") for r in rows):
         sources.append("fmp %s (rows dated after Massive stopped feeding the bank)" % FMP_SET[what])
     return {"ticker": ticker, "complete": True, "results": rows, "sources": sources}
+
+
+def recent_splits(docs, today):
+    """Every listed ticker's splits executed in the last RECENT_DAYS, oldest first, in Massive's field names: what
+    /v3/reference/splits?execution_date.gte=<day> gives.  docs: {ticker: the shelf document}.  The same rows always give
+    the same bytes.  (justhodl-katlin asks Massive that way to rebase its own bars; the list keeps it answered.)"""
+    since = (today - timedelta(days=RECENT_DAYS)).isoformat()
+    rows = []
+    for ticker in sorted(docs):
+        for r in (docs[ticker] or {}).get("results") or []:
+            day = str(r.get("execution_date") or "")[:10]
+            a, b = _number(r.get("split_from")), _number(r.get("split_to"))
+            if len(day) == 10 and day >= since and a and b and a > 0 and b > 0:
+                row = {"ticker": ticker, "execution_date": day, "split_from": a, "split_to": b}
+                if r.get("stand_in_source"):
+                    row["stand_in_source"] = r["stand_in_source"]
+                rows.append(row)
+    rows.sort(key=lambda r: (r["execution_date"], r["ticker"], r["split_from"], r["split_to"]))
+    return {"schema": "splits-recent.v1", "since": since, "count": len(rows), "results": rows,
+            "what": "Every listed ticker's splits executed since that day, oldest first, in Massive's field names (ticker, execution_date, split_from, split_to)."}
 
 
 def digest(doc):
