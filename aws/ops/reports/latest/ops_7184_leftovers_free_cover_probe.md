@@ -1,0 +1,28 @@
+# 7184 - what could cover intraday bars and the IPO calendar without Massive (read-only), 2026-12-03T00:23+00:00
+
+**Status:** success  
+**Duration:** 9.4s  
+**Finished:** 2026-12-03T00:23:12+00:00  
+
+## Log
+## 1. the folders the FMP bank keeps (names only)
+
+- `00:23:03` 87 folders under data/warm/fmp/
+- `00:23:03` folders on IPOs or intraday: ['all-exchange-market-hours', 'historical-chart-1min', 'ipos-calendar', 'ipos-disclosure', 'ipos-prospectus']
+- `00:23:03` all folder names: _state, actively-trading-list, all-exchange-market-hours, all-industry-classification, analyst-estimates-annual, analyst-estimates-quarter, available-countries, available-exchanges, available-industries, available-sectors, batch-etf-quotes, batch-exchange-quote, batch-index-quotes, batch-mutualfund-quotes, biggest-gainers, biggest-losers, cik-list, commitment-of-traders-analysis, commitment-of-traders-list, commitment-of-traders-report, commodities-list, crowdfunding-offerings-latest, cryptocurrency-list, delisted-companies, dividends-calendar, dowjones-constituent, earning-call-transcript-dates, earning-call-transcript-latest, earnings, earnings-calendar, earnings-transcript-list, economic-calendar, etf-holdings, etf-info, etf-list, financial-statement-symbol-list, fmp-articles, forex-list, fundraising-latest, grades, grades-latest-news, historical-chart-1min, historical-dowjones-constituent, historical-industry-pe, historical-industry-performance, historical-nasdaq-constituent, historical-price-eod-full, historical-sector-pe, historical-sector-performance, historical-sp500-constituent, house-latest, index-list, industry-pe-snapshot, industry-performance-snapshot, insider-trading-latest, insider-trading-search, insider-trading-transaction-type, institutional-ownership-latest, ipos-calendar, ipos-disclosure, ipos-prospectus, latest-financial-statements, market-risk-premium, mergers-acquisitions-latest, most-actives, nasdaq-constituent, news-crypto-latest, news-forex-latest, news-general-latest, news-press-releases-latest, news-stock-latest, price-target-latest-news, sec-filings-8k, sec-filings-financials, sec-filings-search-form-type, sector-pe-snapshot,
+## 2. FMP's answer with the key we hold
+
+- `00:23:04` the IPO calendar (30 days back, 60 ahead): HTTP 200, 20437 bytes; 71 rows; fields ['actions', 'company', 'daa', 'date', 'dealSize', 'exchange', 'marketCap', 'priceRange', 'shares', 'symbol']; first {"symbol": "RACV", "date": "2026-12-02", "daa": "2026-12-02T05:00:00.000Z", "company": "Research Alliance Corporation V", "exchange": "NASDAQ", "actions": "Priced", "shar; last {"symbol": "EMIL", "date": "2026-11-03", "daa": "2026-11-03T05:00:00.000Z", "company": "VanEck EM Focus Inflation Bond ETF", "exchange": "NYSE", "actions": "Priced", "sha
+- `00:23:05` 4-hour bars, AAPL, 70 days: HTTP 200, 14272 bytes; 97 rows; fields ['close', 'date', 'high', 'low', 'open', 'volume']; first {"date": "2026-12-02 13:30:00", "open": 351.278, "low": 350.41501, "high": 352.25671, "close": 351.09, "volume": 12704131.55049}; last {"date": "2026-09-24 09:30:00", "open": 336.72, "low": 334.3, "high": 338.91, "close": 338.13, "volume": 12226759}
+- `00:23:05` 1-minute bars, AAPL, 2026-12-02: HTTP 200, 57218 bytes; 389 rows; fields ['close', 'date', 'high', 'low', 'open', 'volume']; first {"date": "2026-12-02 15:59:00", "open": 351.01, "low": 350.985, "high": 351.18, "close": 351.09, "volume": 741043.5504899994}; last {"date": "2026-12-02 09:31:00", "open": 350.04, "low": 349.57, "high": 350.88, "close": 350.88, "volume": 235667}
+- `00:23:06` 5-minute bars, AAPL, 2026-12-02: HTTP 200, 11558 bytes; 78 rows; fields ['close', 'date', 'high', 'low', 'open', 'volume']; first {"date": "2026-12-02 15:55:00", "open": 350.915, "low": 350.74, "high": 351.41501, "close": 351.09, "volume": 2217848.5504899994}; last {"date": "2026-12-02 09:30:00", "open": 350.09, "low": 349.46, "high": 352.3, "close": 350.83, "volume": 1998578}
+- `00:23:07` 4-hour bars, BTCUSD, 70 days: HTTP 200, 68741 bytes; 419 rows; fields ['close', 'date', 'high', 'low', 'open', 'volume']; first {"date": "2026-12-02 16:00:00", "open": 59591.08, "low": 58746.79, "high": 59593.04, "close": 59094.13, "volume": 3905685938.8384113}; last {"date": "2026-09-24 00:00:00", "open": 83928.17, "low": 83736.4, "high": 84595.84, "close": 84503.45, "volume": 1329354618.8892984}
+## 3. Massive's answer to the same bar questions
+
+- `00:23:08` 4-hour bars, AAPL, 70 days: HTTP 200, 217 bars; fields ['c', 'h', 'l', 'n', 'o', 't', 'v', 'vw']; first 2026-09-24 08:00Z (o 336.41 c 336.9 v 451903.8009679999); last 2026-12-03 00:00Z (c 350.57); volume in all 1599471863
+- `00:23:08`    FMP for the same question: 97 bars; volume in all 1452183935 (0.91x Massive's); its stamps run 2026-09-24 09:30:00 .. 2026-12-02 13:30:00
+- `00:23:10` 1-minute bars, AAPL, 2026-12-02: HTTP 200, 823 bars; fields ['c', 'h', 'l', 'n', 'o', 't', 'v', 'vw']; first 2026-12-02 09:00Z (o 351.75 c 352.5 v 872.590467); last 2026-12-03 00:08Z (c 350.57); volume in all 24558909
+- `00:23:10`    FMP for the same question: 389 bars; volume in all 22363133 (0.91x Massive's); its stamps run 2026-12-02 09:31:00 .. 2026-12-02 15:59:00
+- `00:23:12` 4-hour bars, BTCUSD, 70 days: HTTP 200, 208 bars; fields ['c', 'h', 'l', 'n', 'o', 't', 'v', 'vw']; first 2026-09-24 00:00Z (o 84378.31 c 83928.16 v 1681.4785500300004); last 2026-10-28 12:00Z (c 80418.6); volume in all 319775
+- `00:23:12`    FMP for the same question: 419 bars; volume in all 2291513752283 (7166020.58x Massive's); its stamps run 2026-09-24 00:00:00 .. 2026-12-02 16:00:00
+- `00:23:12` ✅ read
