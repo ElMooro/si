@@ -122,6 +122,7 @@ _said = {"refused": False}
 #   JustHodl-SourceEvidence/1.0       justhodl-daily-report-v3 (daily_market_store.py; it names the warehouse itself)
 #   JustHodl-native-prices/1.0        justhodl-tradingview (price_io.py)
 #   JustHodl-ProspectiveResearch/1.0  justhodl-prospective-evaluator
+# Proven on the real network in modes first and off (ops 7180, 2026-12-03): each got Massive's own bytes.
 EVIDENCE_AGENTS = ("JustHodl-SourceEvidence/1.0", "JustHodl-native-prices/1.0", "JustHodl-ProspectiveResearch/1.0")
 _left = set()                    # kinds of request this container sent on to Massive in mode "first" (each said once)
 LEFT_SAID_MAX = 8

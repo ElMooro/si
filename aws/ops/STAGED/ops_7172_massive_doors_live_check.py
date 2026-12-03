@@ -18,7 +18,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_7172_massive_doors_live_check"
-PUSHED = datetime(2026, 12, 3, 1, 38, tzinfo=timezone.utc)      # the seventh fleet deploy: stand-in 1.6.0 (evidence lanes left to Massive)
+PUSHED = datetime(2026, 12, 3, 1, 52, tzinfo=timezone.utc)      # the seventh fleet deploy: stand-in 1.6.0 (evidence lanes left to Massive)
 SNAPSHOT = "justhodl-portfolio-snapshot"          # its own entry module: the previous close's second origin (source/previous_close_door.py)
 DOORED = ["justhodl-accumulation-radar", "justhodl-ai-chat", "justhodl-daily-report-v3", "justhodl-financial-secretary", "justhodl-stock-analyzer",
           "justhodl-symbol-dictionary", "justhodl-tape-reader"]

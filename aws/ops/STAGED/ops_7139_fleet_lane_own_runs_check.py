@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "aws" / "ops"))
 sys.path.insert(0, str(ROOT / "scripts"))
 NAME = "ops_7139_fleet_lane_own_runs_check"
 LIVE = "justhodl-dashboard-live"
-PUSHED = datetime(2026, 12, 3, 1, 38, tzinfo=timezone.utc)   # the seventh fleet deploy (stand-in 1.6.0: evidence lanes left to Massive); the sixth was 2026-12-03 00:19 UTC
+PUSHED = datetime(2026, 12, 3, 1, 52, tzinfo=timezone.utc)   # the seventh fleet deploy (stand-in 1.6.0: evidence lanes left to Massive); the sixth was 2026-12-03 00:19 UTC
 _MASK = [(re.compile(r"(api_?key=|apikey=|token=|Bearer\s+)[^&\s\"']*", re.I), r"\1***"), (re.compile(r"[\w.+-]+\x40[\w-]+\.[\w.-]+"), "***"),
          (re.compile(r"\b[0-9a-fA-F]{24,}\b"), "[hex]")]
 BAD = '?"Traceback" ?"Task timed out" ?"Runtime exited" ?"errorMessage" ?"Runtime.ImportModuleError"'
