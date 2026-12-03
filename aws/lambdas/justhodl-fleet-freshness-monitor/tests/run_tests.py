@@ -520,6 +520,78 @@ def test_notice_lines_and_ranking_are_plain_and_complete():
     assert "\x40" not in text
 
 
+def _cloudwatch(mod, counts, calls=None, fail=False):
+    """A stand-in for CloudWatch: counts = engine -> (runs, failed runs), split over two pages and two days."""
+    class CW:
+        def get_metric_data(self, **kw):
+            if fail:
+                raise RuntimeError("AccessDenied SYNTHETIC_PRIVATE_DIAGNOSTIC")
+            if calls is not None:
+                calls.append(kw)
+            rows = []
+            for q in kw["MetricDataQueries"]:
+                fn = q["MetricStat"]["Metric"]["Dimensions"][0]["Value"]
+                n = counts.get(fn, (0, 0))[0 if q["MetricStat"]["Metric"]["MetricName"] == "Invocations" else 1]
+                rows.append({"Id": q["Id"], "Values": [n - n // 2, n // 2] if not kw.get("NextToken") else []})
+            return {"MetricDataResults": rows, **({} if kw.get("NextToken") else {"NextToken": "more"})}
+    mod.boto3.client = lambda svc, *a, **k: CW()
+
+
+def test_engine_runs_come_from_cloudwatch_counts_and_never_break_the_notice():
+    mod, _ = _load({})
+    calls = []
+    _cloudwatch(mod, {"justhodl-a": (9, 9), "justhodl-b": (3, 0), "justhodl-c": (7, 6)}, calls)
+    runs = mod.engine_runs(["justhodl-a", "justhodl-b", "justhodl-c", "justhodl-idle", None, "justhodl-a", "bad name!"])
+    assert runs == {"justhodl-a": (9, 9), "justhodl-b": (3, 0), "justhodl-c": (7, 6), "justhodl-idle": (0, 0)}, runs
+    assert len(calls) == 2 and len(calls[0]["MetricDataQueries"]) == 8, "one request (and its second page) for all engines"
+    assert (calls[0]["EndTime"] - calls[0]["StartTime"]).total_seconds() == mod.RUNS_HOURS * 3600
+    assert mod.engine_runs([]) == {} and mod.engine_runs([None]) == {}
+    many = ["justhodl-e%03d" % i for i in range(300)]
+    calls.clear()
+    assert len(mod.engine_runs(many)) == 300 and [len(c["MetricDataQueries"]) for c in calls] == [500, 500, 100, 100]
+    import contextlib, io
+    _cloudwatch(mod, {}, fail=True)
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        assert mod.engine_runs(["justhodl-a"]) == {}
+    assert "ENGINE_RUNS_UNAVAILABLE" in out.getvalue() and "SYNTHETIC_PRIVATE_DIAGNOSTIC" not in out.getvalue()
+
+    row = lambda engine: {"key": "data/%s.json" % engine, "status": "SOURCE_STALE", "source_age_h": 50.0, "artifact_age_h": 50.0, "max_age_h": 26, "engine": "justhodl-" + engine}
+    line = lambda engine: mod.notice_line(row(engine), runs)
+    assert "its engine FAILED every run (9 of 9 in 3 days)" in line("a") and line("a").startswith("🔴")
+    assert "its engine ran without error - the document was not rewritten" in line("b") and line("b").startswith("🟡")
+    assert "its engine failed 6 of 7 runs in 3 days" in line("c") and line("c").startswith("🔴")
+    assert "its engine has not run in 3 days" in line("idle") and line("idle").startswith("🔴")
+    assert "its engine" not in line("unknown") and "its engine" not in mod.notice_line(row("a"))
+    assert [mod.engine_trouble(row(e), runs) for e in ("a", "b", "c", "idle", "unknown")] == [True, False, True, True, False]
+    subject, text = mod.compose_notice([row("a"), row("b")], [row("c")], {"open": 9, "scheduled": 4, "unverified": 2, "tracked": 50, "cleared": 3}, runs=runs)
+    assert subject == "Freshness: 2 new (1 with a failing engine), 9 open, 3 cleared", subject
+    assert "failing engines first" in text and text.index("data/a.json") < text.index("data/b.json") < text.index("data/c.json")
+
+
+def test_the_notice_puts_failing_engines_first_and_asks_only_for_scheduled_writers():
+    daily = lambda: {"schedules": [{"kind": "events", "state": "ENABLED", "expr": "rate(1 day)"}], "outs": []}
+    reg = _registry(2, **{"justhodl-quiet": daily(), "justhodl-broken": daily()})
+    mod, s3, sent = _notice_fixture({"quiet": 300, "broken": 200, "orphan": 300}, registry=reg)
+    calls = []
+    _cloudwatch(mod, {"justhodl-quiet": (3, 0), "justhodl-broken": (9, 9)}, calls)
+    mod.sns = types.SimpleNamespace(publish=lambda **k: None)
+    mod.lambda_handler()
+    asked = sorted({q["MetricStat"]["Metric"]["Dimensions"][0]["Value"] for q in calls[0]["MetricDataQueries"]})
+    assert asked == ["justhodl-broken", "justhodl-quiet"], "an engine with no live schedule is not asked about"
+    subject, text = [x for x in sent if x[0] == "sns"][0][1:]
+    assert subject == "Freshness: 3 new (1 with a failing engine), 3 open", subject
+    assert text.index("data/broken.json") < text.index("data/quiet.json") and text.index("data/broken.json") < text.index("data/orphan.json")
+    assert "(2 of them written by an engine with a live schedule)" in text
+    assert "FAILED every run (9 of 9 in 3 days)" in text and "ran without error - the document was not rewritten" in text
+    # a quiet run asks CloudWatch nothing
+    mod, s3, sent = _notice_fixture({"broken": 200}, registry=reg)
+    mod.boto3.client = lambda *a, **k: (_ for _ in ()).throw(AssertionError("a quiet run must not ask CloudWatch"))
+    mod.lambda_handler({"mode": "quiet_refresh"})
+    mod.lambda_handler({"mode": "validate_only"})
+    assert sent == []
+
+
 if __name__ == "__main__":
     tests = [(k, v) for k, v in sorted(globals().items()) if k.startswith("test_") and callable(v)]
     for name, fn in tests:

@@ -34,6 +34,9 @@ v3.1.0 (2026-12-03, after the "648 new stale key(s)" notice that came every morn
     longer overdue after 39 hours; no limit is ever tightened;
   - the notice names what became overdue SINCE THE RUN BEFORE (the monitor runs once a day; the 4 hour memory
     made every standing row "new" each morning), with the open total, and a weekly reminder when nothing is new.
+  - a finding's line says how its engine's own runs ended over three days (CloudWatch run and failed-run counts,
+    asked only for the engines behind the findings): "failed every run", "has not run", or "ran without error,
+    the document was not rewritten" - a document is also left alone when nothing changed at its source.
   The report's states and fields are unchanged.
 """
 import os, json, re, time, math, zlib, calendar, urllib.request, urllib.parse
@@ -609,13 +612,75 @@ def _past_limit(r):
     return age / limit if isinstance(age, (int, float)) and limit else 0.0
 
 
+RUNS_HOURS = int(os.environ.get('RUNS_HOURS', '72'))
+
+
+def engine_runs(engines, now=None):
+    """engine -> (runs, failed runs) over the last RUNS_HOURS, from CloudWatch's own counts; {} when unreadable.
+    Asked for the engines behind the findings only (two series each, 500 to a call)."""
+    names = sorted(e for e in set(engines) if isinstance(e, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,64}', e))[:600]
+    if not names:
+        return {}
+    try:
+        cw = boto3.client('cloudwatch', region_name=REGION)
+        end = (now or datetime.now(timezone.utc)).replace(minute=0, second=0, microsecond=0) + timedelta(hours=1)
+        start = end - timedelta(hours=RUNS_HOURS)
+        queries, who = [], {}
+        for i, fn in enumerate(names):
+            for tag, metric in (('r', 'Invocations'), ('e', 'Errors')):
+                who[f"{tag}{i}"] = (fn, tag)
+                queries.append({'Id': f"{tag}{i}", 'ReturnData': True, 'MetricStat': {
+                    'Metric': {'Namespace': 'AWS/Lambda', 'MetricName': metric, 'Dimensions': [{'Name': 'FunctionName', 'Value': fn}]},
+                    'Period': 86400, 'Stat': 'Sum'}})
+        totals = {fn: [0, 0] for fn in names}
+        for at in range(0, len(queries), 500):
+            token = None
+            while True:
+                kw = {'MetricDataQueries': queries[at:at + 500], 'StartTime': start, 'EndTime': end}
+                if token:
+                    kw['NextToken'] = token
+                got = cw.get_metric_data(**kw)
+                for row in got.get('MetricDataResults', []):
+                    fn, tag = who.get(row.get('Id'), (None, None))
+                    if fn:
+                        totals[fn][0 if tag == 'r' else 1] += int(round(sum(row.get('Values') or [])))
+                token = got.get('NextToken')
+                if not token:
+                    break
+        return {fn: (v[0], v[1]) for fn, v in totals.items()}
+    except Exception:
+        print("[freshness-monitor] ENGINE_RUNS_UNAVAILABLE")
+        return {}
+
+
+def engine_trouble(r, runs):
+    """True when the finding's engine failed runs or did not run at all in the window."""
+    got = (runs or {}).get(r.get('engine'))
+    return bool(got) and (got[0] == 0 or got[1] > 0)
+
+
+def _engine_word(r, runs):
+    got = (runs or {}).get(r.get('engine'))
+    if not got:
+        return ''
+    n, bad = got
+    days = max(1, round(RUNS_HOURS / 24))
+    if n == 0:
+        return f"; its engine has not run in {days} days"
+    if bad >= n:
+        return f"; its engine FAILED every run ({bad} of {n} in {days} days)"
+    if bad:
+        return f"; its engine failed {bad} of {n} runs in {days} days"
+    return "; its engine ran without error - the document was not rewritten"
+
+
 def _overdue_age(r):
     """The age that made it a finding: its own date when that is what is old, else when it was written."""
     age = r.get('source_age_h') if r.get('status') == 'SOURCE_STALE' else r.get('artifact_age_h')
     return age if isinstance(age, (int, float)) else 1e12
 
 
-def notice_line(r):
+def notice_line(r, runs=None):
     def h(x):
         return f"{x:.0f} h" if isinstance(x, (int, float)) else "an unknown time"
     st = r.get('status')
@@ -629,13 +694,14 @@ def notice_line(r):
         what = f"its own date is {h(r.get('source_age_h'))} old; written {h(r.get('artifact_age_h'))} ago (limit {limit})"
     else:
         what = f"written {h(r.get('artifact_age_h'))} ago (limit {limit})"
-    severity = "🔴" if (st in HARD_STATES or _past_limit(r) > 3) else "🟡"
-    return f"{severity} `{r['key']}` [{st}]{who}\n     {what}"
+    severity = "🔴" if (st in HARD_STATES or engine_trouble(r, runs) or _past_limit(r) > 3) else "🟡"
+    return f"{severity} `{r['key']}` [{st}]{who}\n     {what}{_engine_word(r, runs)}"
 
 
-def compose_notice(new_rows, standing_rows, counts, compared=True):
+def compose_notice(new_rows, standing_rows, counts, compared=True, runs=None):
     """(subject, text). new_rows: findings that were not findings at the run before, most serious first.
-    standing_rows: the weekly reminder's rows, or None. counts: open, scheduled, unverified, tracked, cleared."""
+    standing_rows: the weekly reminder's rows, or None. counts: open, scheduled, unverified, tracked, cleared.
+    runs: engine -> (runs, failed runs), when CloudWatch could be read."""
     n_open, cleared = counts['open'], counts.get('cleared')
     if not compared:
         head = f"{len(new_rows)} overdue (no earlier run to compare with)"
@@ -650,16 +716,18 @@ def compose_notice(new_rows, standing_rows, counts, compared=True):
              f"with a live schedule). {counts['unverified']} more carry no date of their own or were too large to read whole; "
              f"they are not counted as overdue."]
     for r in new_rows[:12]:
-        lines.append(notice_line(r))
+        lines.append(notice_line(r, runs))
     if len(new_rows) > 12:
         lines.append(f"\n_+{len(new_rows) - 12} more, see data/_freshness-monitor.json_")
     if standing_rows:
-        lines.append(f"\n*Still open (weekly reminder)* - engines with a live schedule first, most recently overdue first:")
+        lines.append(f"\n*Still open (weekly reminder)* - failing engines first, then the most recently overdue:")
         for r in standing_rows[:12]:
-            lines.append(notice_line(r))
+            lines.append(notice_line(r, runs))
         if len(standing_rows) > 12:
             lines.append(f"\n_+{len(standing_rows) - 12} more, see data/_freshness-monitor.json_")
-    subject = f"Freshness: {len(new_rows)} new, {n_open} open" + (f", {cleared} cleared" if cleared else '')
+    failing = sum(1 for r in new_rows if engine_trouble(r, runs))
+    subject = (f"Freshness: {len(new_rows)} new" + (f" ({failing} with a failing engine)" if failing else '')
+               + f", {n_open} open" + (f", {cleared} cleared" if cleared else ''))
     return subject[:100], "\n".join(lines)
 
 
@@ -883,16 +951,19 @@ def lambda_handler(event=None, context=None):
         reminder_due = True
     reminder = bool(problems) and reminder_due and previous is not None
     if not quiet and (new_alerts or reminder):
-        new_alerts.sort(key=lambda r: (0 if r.get('status') in HARD_STATES else 1, -_past_limit(r)))
+        # how the engines behind the findings ran: only those with a live schedule can be expected to have run
+        runs = engine_runs(r.get('engine') for r in problems if r['key'] in scheduled)
+        new_alerts.sort(key=lambda r: (0 if r.get('status') in HARD_STATES else 1, 0 if engine_trouble(r, runs) else 1, -_past_limit(r)))
         standing = None
         if reminder:
             named = {r['key'] for r in new_alerts}
             standing = sorted((r for r in problems if r['key'] not in named),
-                              key=lambda r: (0 if r.get('status') in ('INVALID', 'EMPTY') else 1,
+                              key=lambda r: (0 if r.get('status') in ('INVALID', 'EMPTY') else 1, 0 if engine_trouble(r, runs) else 1,
                                              0 if r['key'] in scheduled else 1, _overdue_age(r)))
         subject, digest = compose_notice(new_alerts, standing, {'open': len(problems), 'scheduled': len(scheduled),
                                          'unverified': len(stale) - len(problems), 'tracked': len(all_results),
-                                         'cleared': cleared}, compared=previous is not None)
+                                         'cleared': cleared}, compared=previous is not None, runs=runs)
+        print(f"[freshness-monitor] engines_asked={len(runs)} failing_or_idle={sum(1 for v in runs.values() if v[0] == 0 or v[1] > 0)}")
         sent_telegram = send_telegram(digest)
         sent_sns = publish_sns(subject, digest)
 
