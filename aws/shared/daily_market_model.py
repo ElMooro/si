@@ -11,7 +11,10 @@ answer this system's warehouse gives in the same shape (the end-of-day price
 bank and the whole-market day files, put together by massive_standin) when
 Polygon is refused or no longer asked. A warehouse answer says so in its own
 bytes ("stand_in") and is never accepted under Polygon's name, nor Polygon's
-under the warehouse's.
+under the warehouse's. Measured over the report's 198 stocks on 2026-12-03
+(ops 7187): the same session on 197 of 197 and the same close and changes on
+193; the two providers treat a spin-off differently, so a warehouse row words
+its adjustment as its own.
 """
 from calendar import monthrange
 from copy import deepcopy
