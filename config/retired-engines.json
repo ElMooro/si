@@ -17,6 +17,7 @@
   "justhodl-kill-switch",
   "justhodl-positioning-analog",
   "justhodl-research-backtest",
+  "justhodl-share-flows",
   "justhodl-transcript-indexer",
   "ofrapi",
   "treasury-auto-updater"
@@ -103,5 +104,14 @@
   "record": "docs/audit/2026-12-03/engine-triage.md",
   "kept": "every document and the warehouse history under data/warm/cryptoquant/ stay; nothing is deleted",
   "way_back": "set the two triggers ENABLED in config/schedule-manifest.json (repository and bucket copy) and live, and take both names off switched_off"
+ },
+ "switched_off_2026_12_03_share_flows": {
+  "reason": "Khalid, 2026-12-03 10:38 CT: \"1 - rebuild share flows\"",
+  "engines": {
+   "justhodl-share-flows": "Rebuilt as justhodl-share-flows-desk on the SEC filings the warehouse keeps (the owner's word: \"rebuild share flows\"). This publisher can publish only what the capital-structure source refresh hands it, and that sweep (11,305 FMP requests) has been latched failed since 2026-10-08 and is now switched off; the function has failed every run since"
+  },
+  "record": "docs/audit/2026-12-03/engine-triage.md",
+  "kept": "the function, data/share-flows.json (recorded 2026-09-25), every recorded artifact under data/capital-structure-research/ and the page share-flows.html stay; nothing is deleted",
+  "way_back": "set justhodl-share-flows-daily ENABLED in config/schedule-manifest.json (repository and bucket copy) and live, take the name off switched_off, and enable the workflow capital-structure-source-refresh.yml again"
  }
 }

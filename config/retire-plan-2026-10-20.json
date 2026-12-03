@@ -284,6 +284,20 @@
    ],
    "tick": null,
    "hold": false
+  },
+  "justhodl-share-flows": {
+   "triggers": [
+    {
+     "kind": "sched",
+     "name": "justhodl-share-flows-daily",
+     "bus": null,
+     "group": "default",
+     "state": "ENABLED",
+     "expr": "cron(35 13 * * ? *)"
+    }
+   ],
+   "tick": null,
+   "hold": false
   }
  },
  "delete": {
@@ -480,6 +494,12 @@
   "switch_off": {
    "justhodl-cryptoquant": "CryptoQuant is no longer used (the owner's word). Its API answers 402 payment required / credits exhausted on all 54 core measures since 2026-12-02 (403 on 47 since 2026-11-25); the engine failed every run, three attempts a day",
    "justhodl-cq-feed": "CryptoQuant is no longer used (the owner's word). The feed asks the same account for the full catalog snapshot once a day"
+  }
+ },
+ "added_2026_12_03_share_flows": {
+  "reason": "Khalid, 2026-12-03 10:38 CT: \"1 - rebuild share flows\"",
+  "switch_off": {
+   "justhodl-share-flows": "Rebuilt as justhodl-share-flows-desk on the SEC filings the warehouse keeps (the owner's word: \"rebuild share flows\"). This publisher can publish only what the capital-structure source refresh hands it, and that sweep (11,305 FMP requests) has been latched failed since 2026-10-08 and is now switched off; the function has failed every run since"
   }
  }
 }

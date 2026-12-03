@@ -13266,7 +13266,7 @@
    "group": "default",
    "kind": "scheduler",
    "name": "justhodl-share-flows-daily",
-   "state": "ENABLED",
+   "state": "DISABLED",
    "timezone": "UTC",
    "targets": [
     {
