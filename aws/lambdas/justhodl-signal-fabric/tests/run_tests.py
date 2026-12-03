@@ -1,4 +1,5 @@
-"""Run the real holdings consumer and feature-bus exclusion regressions, and the by-reference tests (2.3)."""
+"""Run the real holdings consumer and feature-bus exclusion regressions, and the by-reference tests (2.3;
+dry run ops 7211: every field a reader uses identical to 2.2, documents at a quarter of the bound)."""
 from pathlib import Path
 import sys
 import unittest

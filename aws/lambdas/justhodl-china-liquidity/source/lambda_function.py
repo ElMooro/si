@@ -145,11 +145,12 @@ def _ask(u, rq, need=1):
     Under research publication every request goes through a recording transport that declares ONE government host
     and at most 64 requests a run, and answers anything else by refusing the whole run ("Undeclared provider
     request"). The page walks in this file follow whatever a release page links to. Since 2026-11-12 one such link
-    led to another site, and the engine published nothing for three weeks (ops 7212). The transport's own two
-    functions therefore decline, quietly and for that one request only: an address that is not a plain one on the
-    PBoC's own site (another host, credentials, a repeated query field), and any request once the run is close to
-    the bound. The fragment, which the recording transport refuses as well, is dropped. No other site is asked,
-    exactly as before - the difference is that one stray link no longer costs the whole publication."""
+    was an address that transport does not accept, and the engine published nothing for three weeks (ops 7212,
+    7213). The transport's own two functions therefore prepare each address and decline, quietly and for that one
+    request only: the part after "#" (which the recording transport refuses) is dropped; an address that is not
+    a plain one on the PBoC's own site (another host, credentials, a repeated query field) is not asked; nor is
+    any request once the run is close to its bounds. No other site is asked, exactly as before - the difference
+    is that one stray link no longer costs the whole publication."""
     import urllib.parse as _up
     try:
         p = _up.urlsplit(str(u).strip())
