@@ -46,6 +46,7 @@ def fresh(switch=None):
         cache.clear()
     ms._switch.update(at=0.0, mode="auto")
     ms._said["refused"] = False
+    ms._said["first"] = False
     for k in ms.STATS:
         ms.STATS[k] = 0
     os.environ.pop("MASSIVE_STANDIN_MODE", None)
@@ -612,6 +613,56 @@ def test_a_request_named_by_the_leave_rule_is_massives_alone():
             os.environ["AWS_LAMBDA_FUNCTION_NAME"] = old
 
 
+def test_warehouse_first_asks_massive_only_for_what_the_warehouse_does_not_hold():
+    s3 = fresh("first")
+    price_bank(s3, "AAPL", DAYS)
+    news = "https://api.polygon.io/v2/reference/news?ticker=AAPL&apiKey=SECRETKEY"
+    net = Net(200)
+    true_open = hooked(net)
+    try:
+        d = json.loads(urllib.request.build_opener().open(BARS, timeout=5).read())
+        assert d["stand_in"]["source"] == "fmp-price-bank" and net.calls == [], "the warehouse answered: Massive was not asked"
+        live = json.loads(urllib.request.build_opener().open(news, timeout=5).read())
+        assert live == {"live": True} and net.calls == [news], "what the warehouse does not hold is Massive's, as before"
+        assert ms.STATS["first"] == 1 and ms.mode() == "first"
+    finally:
+        unhook(true_open)
+    net = Net(403)                                                  # the day the account ends: only the leftovers are refused
+    true_open = hooked(net)
+    try:
+        assert json.loads(urllib.request.build_opener().open(BARS, timeout=5).read())["stand_in"]["source"] == "fmp-price-bank" and net.calls == []
+        try:
+            urllib.request.build_opener().open(news, timeout=5)
+            raise AssertionError("answered")
+        except urllib.error.HTTPError as exc:
+            assert exc.code == 403 and net.calls == [news]
+    finally:
+        unhook(true_open)
+    # a switch that names functions is for those functions alone
+    old = os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+    try:
+        for fn, asked in (("justhodl-in-the-first-group", []), ("justhodl-not-yet", [BARS])):
+            s3 = fresh()
+            price_bank(s3, "AAPL", DAYS)
+            s3.store[ms.SWITCH_KEY] = json.dumps({"massive": "first", "only": ["justhodl-in-the-first-group"]}).encode()
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = fn
+            net = Net(200)
+            true_open = hooked(net)
+            try:
+                urllib.request.build_opener().open(BARS, timeout=5).read()
+                assert net.calls == asked and ms.mode() == ("first" if not asked else "auto"), fn
+            finally:
+                unhook(true_open)
+        s3 = fresh()
+        s3.store[ms.SWITCH_KEY] = json.dumps({"massive": "first", "only": "everyone"}).encode()
+        assert ms.mode() == "auto", "a list that cannot be read names nobody"
+    finally:
+        if old is None:
+            os.environ.pop("AWS_LAMBDA_FUNCTION_NAME", None)
+        else:
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = old
+
+
 def test_the_shim_installs_it_and_the_banks_never_do():
     src = open(os.path.join(ROOT, "aws", "shared", "polygon_bankfirst.py"), encoding="utf-8").read()
     assert "import massive_standin\n        massive_standin.install()" in src and "massive_standin.uninstall()" in src
@@ -642,7 +693,7 @@ def test_the_shim_installs_it_and_the_banks_never_do():
 def test_it_asks_no_provider_and_prints_no_key():
     src = open(os.path.join(ROOT, "aws", "shared", "massive_standin.py"), encoding="utf-8").read()
     assert "urlopen(" not in src and "financialmodelingprep" not in src and "cboe.com" not in src, "every answer is read from the bucket"
-    assert src.count("print(") == 2 and "_no_key(target)" in src and "\x40" not in src
+    assert src.count("print(") == 3 and "_no_key(target)" in src and "\x40" not in src
     assert 'REFUSALS = (401, 402, 403)' in src and 'SWITCH_KEY = "data/warm/polygon-full/_switch.json"' in src
 
 

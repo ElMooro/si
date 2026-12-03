@@ -10,9 +10,14 @@ through one place:
     mode "off"                  Massive is not asked at all: the warehouse answers, or the caller gets the HTTP 403 it
                                 would get from a closed account.  This is the day the account ends, and the rehearsal.
     mode "live"                 this module does nothing.
+    mode "first"                the warehouse is asked FIRST; only what it cannot answer goes to Massive, as before.
+                                The engines run on the new sources while Massive is still there for the rest
+                                (Khalid, 2026-12-02: "rewire the engines to the new sources instead of massive"), so
+                                the day the account ends only the leftovers are refused.
 
 The mode is one small object, read at most every five minutes:  data/warm/polygon-full/_switch.json  {"massive": "off"}
-(env MASSIVE_STANDIN_MODE overrides it).  A missing or unreadable switch means "auto".
+(env MASSIVE_STANDIN_MODE overrides it).  A missing or unreadable switch means "auto".  The switch may name the
+functions it is for - {"massive": "first", "only": ["justhodl-a", "justhodl-b"]} - and every other function stays "auto".
 
 What the warehouse answers (anything else is not answered):
     /v2/aggs/ticker/<T>/range/1/day/<from>/<to>, /v2/aggs/ticker/<T>/prev, /v2/aggs/ticker/<T>/range/1/month/<from>/<to>
@@ -64,7 +69,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
-VERSION = "1.4.0"                 # 1.4.0 (2026-12-02): a ticker's newest sessions from the whole-market day files, /prev stamped 04:00 New York;  1.3.0: news
+VERSION = "1.5.0"                 # 1.5.0 (2026-12-03): mode "first" (the warehouse first, Massive for the rest), a switch for named functions;  1.4.0 (2026-12-02): a ticker's newest sessions from the whole-market day files, /prev stamped 04:00 New York;  1.3.0: news
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SWITCH_KEY = "data/warm/polygon-full/_switch.json"
 FMP_ROOT = "data/warm/fmp/historical-price-eod-full/"
@@ -73,11 +78,11 @@ TODAY_KEY = "data/warm/polygon-full/today.json.gz"
 GROUPED_KEY = "data/warm/polygon-full/grouped/%s/%s.json.gz"
 REFUSALS = (401, 402, 403)
 STALE_DAYS = 5                    # a series whose newest row is older than this is not an answer for a window reaching today
-MODES = ("auto", "off", "live")
+MODES = ("auto", "off", "live", "first")
 NEVER_INSTALL_IN = {"justhodl-polygon-full", "justhodl-polygon-eod", "justhodl-polygon-bank", "justhodl-tv-bars", "justhodl-provider-catalog",
                     "justhodl-provider-coverage", "justhodl-polygon-today", "justhodl-us-eod", "justhodl-options-bank"}
 INDEX = {"SPX": "^GSPC", "NDX": "^NDX", "VIX": "^VIX", "DJI": "^DJI", "RUT": "^RUT", "COMP": "^IXIC", "TNX": "^TNX", "DXY": "DX-Y.NYB"}
-STATS = {"asked": 0, "refused": 0, "stood_in": 0, "no_answer": 0, "errors": 0, "bars": 0, "grouped": 0, "snapshot": 0, "options": 0, "reference": 0}
+STATS = {"first": 0, "asked": 0, "refused": 0, "stood_in": 0, "no_answer": 0, "errors": 0, "bars": 0, "grouped": 0, "snapshot": 0, "options": 0, "reference": 0}
 HOST_RE = re.compile(r"^https://api\.(?:polygon\.io|massive\.com)/")
 RANGE_RE = re.compile(r"^/v2/aggs/ticker/([^/]+)/range/(\d+)/([a-z]+)/([^/]+)/([^/]+)/?$")
 PREV_RE = re.compile(r"^/v2/aggs/ticker/([^/]+)/prev/?$")
@@ -157,7 +162,8 @@ def _doc(key, ttl):
 
 
 def mode(now=None):
-    """auto | off | live.  The environment first, then the switch object (read at most every five minutes)."""
+    """auto | off | live | first.  The environment first, then the switch object (read at most every five minutes).  A
+    switch that names functions ("only") is for those functions alone: every other one runs in auto."""
     env = (os.environ.get("MASSIVE_STANDIN_MODE") or "").strip().lower()
     if env in MODES:
         return env
@@ -168,7 +174,11 @@ def mode(now=None):
         raw = _raw(SWITCH_KEY)
         if raw:
             try:
-                got = str((json.loads(raw) or {}).get("massive") or "auto").lower()
+                doc = json.loads(raw) or {}
+                got = str(doc.get("massive") or "auto").lower()
+                only = doc.get("only")
+                if only is not None and os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "") not in (only if isinstance(only, list) else []):
+                    got = "auto"
             except Exception:  # noqa: BLE001
                 got = "auto"
         _switch["mode"] = got if got in MODES else "auto"
@@ -931,6 +941,15 @@ def _open(self, fullurl, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
     if target is None or how == "live":
         return real(self, fullurl, data, timeout)
     STATS["asked"] += 1
+    if how == "first":
+        body = stand_in(target)
+        if body is not None:
+            STATS["first"] += 1
+            if not _said.get("first"):
+                _said["first"] = True
+                print("[massive-standin] warehouse first: answering from the warehouse, Massive only for what it does not hold")
+            return _Resp(body, _no_key(target))
+        return real(self, fullurl, data, timeout)       # the warehouse has no answer: Massive's, as before
     if how == "off":
         body = stand_in(target)
         if body is not None:
