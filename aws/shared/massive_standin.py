@@ -18,6 +18,7 @@ through one place:
 The mode is one small object, read at most every five minutes:  data/warm/polygon-full/_switch.json  {"massive": "off"}
 (env MASSIVE_STANDIN_MODE overrides it).  A missing or unreadable switch means "auto".  The switch may name the
 functions it is for - {"massive": "first", "only": ["justhodl-a", "justhodl-b"]} - and every other function stays "auto".
+    {"massive": "first", "except": ["justhodl-c"]} is every engine but the ones named (they stay in auto).
 
 What the warehouse answers (anything else is not answered):
     /v2/aggs/ticker/<T>/range/1/day/<from>/<to>, /v2/aggs/ticker/<T>/prev, /v2/aggs/ticker/<T>/range/1/month/<from>/<to>
@@ -69,7 +70,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
-VERSION = "1.5.0"                 # 1.5.0 (2026-12-03): mode "first" (the warehouse first, Massive for the rest), a switch for named functions;  1.4.0 (2026-12-02): a ticker's newest sessions from the whole-market day files, /prev stamped 04:00 New York;  1.3.0: news
+VERSION = "1.6.0"   # 1.6.0 (2026-12-03): a request of an evidence lane (told by its User-Agent) is never answered here; the switch may name functions it leaves in auto ("except"); 1.5.0: mode "first"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SWITCH_KEY = "data/warm/polygon-full/_switch.json"
 FMP_ROOT = "data/warm/fmp/historical-price-eod-full/"
@@ -116,6 +117,12 @@ ACTION_SORTS = {"dividends": ("ex_dividend_date", "pay_date", "record_date", "de
 _installed = {"done": False, "real": None, "leave": None}
 _switch = {"at": 0.0, "mode": "auto"}
 _said = {"refused": False}
+# Lanes that retain a provider's answer as that provider's own original bytes ask under these names.  Whatever the mode,
+# such a request gets Massive's answer or Massive's refusal: a warehouse answer must never be retained as Massive's.
+#   JustHodl-SourceEvidence/1.0       justhodl-daily-report-v3 (daily_market_store.py; it names the warehouse itself)
+#   JustHodl-native-prices/1.0        justhodl-tradingview (price_io.py)
+#   JustHodl-ProspectiveResearch/1.0  justhodl-prospective-evaluator
+EVIDENCE_AGENTS = ("JustHodl-SourceEvidence/1.0", "JustHodl-native-prices/1.0", "JustHodl-ProspectiveResearch/1.0")
 _left = set()                    # kinds of request this container sent on to Massive in mode "first" (each said once)
 LEFT_SAID_MAX = 8
 _series_cache: dict = {}
@@ -179,7 +186,10 @@ def mode(now=None):
                 doc = json.loads(raw) or {}
                 got = str(doc.get("massive") or "auto").lower()
                 only = doc.get("only")
-                if only is not None and os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "") not in (only if isinstance(only, list) else []):
+                me = os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "")
+                if only is not None and me not in (only if isinstance(only, list) else []):
+                    got = "auto"
+                if isinstance(doc.get("except"), list) and me in doc["except"]:
                     got = "auto"
             except Exception:  # noqa: BLE001
                 got = "auto"
@@ -945,6 +955,8 @@ def _open(self, fullurl, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
             target = None
         if target is not None and _installed["leave"] is not None and _installed["leave"](fullurl):
             target = None                              # this request is the caller's and Massive's alone
+        if target is not None and evidence_agent(fullurl):
+            target = None                              # an evidence lane's request: Massive's answer or Massive's refusal
         how = mode() if target is not None else "live"
     except Exception:  # noqa: BLE001
         target, how = None, "live"
@@ -993,6 +1005,14 @@ def evidence_request(request):
     files what comes back as the provider's own bytes (report_source_store): a warehouse answer must never be filed as
     Massive's, so with install(leave=evidence_request) such a request gets Massive's answer or Massive's refusal."""
     return isinstance(request, urllib.request.Request) and request.has_header("Authorization")
+
+
+def evidence_agent(request):
+    """True for a request an evidence lane sends (EVIDENCE_AGENTS), in any engine and in any mode."""
+    try:
+        return isinstance(request, urllib.request.Request) and (request.get_header("User-agent") or "") in EVIDENCE_AGENTS
+    except Exception:  # noqa: BLE001
+        return False
 
 
 LEAVE_IN = {"justhodl-daily-report-v3": evidence_request}       # engines whose install() carries a rule without naming it

@@ -1301,3 +1301,23 @@ were not looked at**, and three things were wrong in what was published for nine
 3. **The site build stamps its own `?v=` on the landing files**: check the served tag by pattern, not by the repo's string.
 4. **A test that says "nobody is told by a name" reads comments too** (tests/landing-page.test.js): a quote in a script's comment is attributed to "the owner", not by name.
 5. **Removing the plans from the site does not touch the payment provider or the Worker**: the checkout routes still exist in the Worker (no page links to them), and products or subscribers live in the provider's own account, which is the owner's to close.
+
+### Traps banked - ops 7180-7188 (2026-12-03, the warehouse first; the research archive's second provider)
+
+- A stand-in answer does not always carry a `stand_in` note: the whole-market day is handed out as the bank keeps it.
+  Tell who answered by whether Massive was reached, not by the note (ops 7180 failed once on this).
+- A filtered log search (`filter_log_events` with a pattern over days) stops short and hands back a token: the newest
+  event it returned is not the engine's last run. Read `describe_log_streams(orderBy="LastEventTime")` for that.
+- The stand-in's `source` label names the files it READ, before the window is cut: `+forming-bar` is there whenever
+  today's forming row was appended, even when the window ends yesterday. Ask `_forming(ticker)` for the row's day.
+- Mode `first` is `off` with Massive kept as a net: after the account ends the two behave the same, except that the
+  refusal is Massive's own.
+- The provider name of an equity original is fixed in a NETWORK, not one engine: `daily_market_model.equity()`
+  (seven engines), `daily_market_store.verify_sources()`, `sector_market_replay.original()`, and the price engine's
+  own lane (`justhodl-tradingview/source/price_model.py`, not changed). The sector engines refuse a report whose
+  compiler is not their own: deploy the seven together, between 23:40 and 13:00 UTC.
+- Two adjusted price histories are not one: providers treat spin-offs differently in BOTH directions (FDX: FMP
+  adjusts, Massive does not; HON: the reverse). Lay long changes side by side on the whole universe before a switch.
+- `financial-secretary` builds an IPO-calendar address and never asks it; `tape-truth` has not run since August.
+  Before building a stand-in for a kind of request, check that a live engine really sends it (ops 7186).
+- A second background test run writing to the same file as one still running garbles both: one output file per run.

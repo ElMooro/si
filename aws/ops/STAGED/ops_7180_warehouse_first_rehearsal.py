@@ -48,7 +48,7 @@ def main():
 
         now = datetime.now(timezone.utc)
         r.heading("7180 - warehouse first: which requests the warehouse answers and which still reach Massive (read-only), %s" % now.isoformat(timespec="minutes"))
-        check(MS.VERSION == "1.5.0" and "first" in MS.MODES, "the module on the runner is stand-in %s" % MS.VERSION)
+        check(MS.VERSION == "1.6.0" and "first" in MS.MODES, "the module on the runner is stand-in %s" % MS.VERSION)
         key = ssm.get_parameter(Name="/justhodl/massive-api-key", WithDecryption=True)["Parameter"]["Value"]
         real_open = urllib.request.OpenerDirector.open
         reached = []
@@ -114,6 +114,24 @@ def main():
                 if by_us != expect:
                     wrong.append(label)
                 r.log(clean("   %-28s -> %-58s rows %-6s Massive asked: %s%s" % (label, who[:58], n, "yes" if reached else "no", "" if by_us == expect else "   <-- NOT AS EXPECTED")))
+            r.section("an evidence lane's request (told by its User-Agent) in mode first and in mode off: Massive's own answer, never the warehouse's")
+            bars = api + asks[0][1]
+            for how in ("first", "off"):
+                os.environ["MASSIVE_STANDIN_MODE"] = how
+                for agent in MS.EVIDENCE_AGENTS:
+                    del reached[:]
+                    with urllib.request.urlopen(urllib.request.Request(bars, headers={"Authorization": "Bearer " + key, "User-Agent": agent}), timeout=40) as resp:
+                        d = json.loads(resp.read())
+                    ok = bool(reached) and "stand_in" not in d and len(d.get("results") or []) > 5
+                    if not ok:
+                        wrong.append("%s in %s" % (agent, how))
+                    r.log(clean("   mode %-5s %-34s -> %s (Massive asked: %s, rows %d)" % (how, agent, "Massive's own bytes" if ok else "NOT AS EXPECTED", "yes" if reached else "no", len(d.get("results") or []))))
+                del reached[:]
+                with urllib.request.urlopen(urllib.request.Request(bars, headers={"Authorization": "Bearer " + key, "User-Agent": "JustHodl-ops/1.0"}), timeout=40) as resp:
+                    d = json.loads(resp.read())
+                if reached or "stand_in" not in d:
+                    wrong.append("an ordinary request in %s" % how)
+                r.log("   mode %-5s an ordinary request          -> %s" % (how, "the warehouse" if not reached and "stand_in" in d else "NOT AS EXPECTED"))
         finally:
             MS.uninstall()
             urllib.request.OpenerDirector.open = real_open

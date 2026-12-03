@@ -669,6 +669,63 @@ def test_warehouse_first_asks_massive_only_for_what_the_warehouse_does_not_hold(
             os.environ["AWS_LAMBDA_FUNCTION_NAME"] = old
 
 
+def test_an_evidence_lanes_request_is_never_answered_here_whatever_the_mode():
+    """A lane that retains a provider's answer as that provider's own bytes gets Massive's answer or Massive's refusal."""
+    for agent in ms.EVIDENCE_AGENTS:
+        for how in ("first", "off", "auto"):
+            s3 = fresh(None if how == "auto" else how)
+            price_bank(s3, "AAPL", DAYS)
+            net = Net(403 if how == "auto" else 200)            # in auto the test is the refusal: it is not stood in
+            true_open = hooked(net)
+            try:
+                asked = urllib.request.Request(BARS, headers={"User-Agent": agent})
+                if how == "auto":
+                    try:
+                        urllib.request.build_opener().open(asked, timeout=5)
+                        raise AssertionError("answered")
+                    except urllib.error.HTTPError as exc:
+                        assert exc.code == 403, (agent, how)
+                else:
+                    assert json.loads(urllib.request.build_opener().open(asked, timeout=5).read()) == {"live": True}, (agent, how)
+                assert net.calls == [BARS] and ms.STATS["asked"] == 0, (agent, how)
+                # the same request under an ordinary name is the warehouse's, in every one of these modes
+                plain = urllib.request.Request(BARS, headers={"User-Agent": "justhodl-engine/1.0"})
+                assert json.loads(urllib.request.build_opener().open(plain, timeout=5).read())["stand_in"]["source"] == "fmp-price-bank", (agent, how)
+            finally:
+                unhook(true_open)
+    # the names are the ones the lanes really send: a lane renamed there must be renamed here
+    lanes = {"JustHodl-SourceEvidence/1.0": ("aws", "lambdas", "justhodl-daily-report-v3", "source", "daily_market_store.py"),
+             "JustHodl-native-prices/1.0": ("aws", "lambdas", "justhodl-tradingview", "source", "price_io.py"),
+             "JustHodl-ProspectiveResearch/1.0": ("aws", "lambdas", "justhodl-prospective-evaluator", "source", "lambda_function.py")}
+    assert set(lanes) == set(ms.EVIDENCE_AGENTS)
+    for agent, path in lanes.items():
+        src = open(os.path.join(ROOT, *path), encoding="utf-8", errors="replace").read()
+        assert "'User-Agent':'%s'" % agent in src.replace("'User-Agent': '", "'User-Agent':'") or "'%s'" % agent in src, agent
+    assert ms.evidence_agent(BARS) is False and ms.evidence_agent(urllib.request.Request(BARS)) is False
+
+
+def test_the_switch_may_leave_named_functions_in_auto():
+    old = os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+    try:
+        for fn, want in (("justhodl-left-out", "auto"), ("justhodl-anyone-else", "first")):
+            s3 = fresh()
+            s3.store[ms.SWITCH_KEY] = json.dumps({"massive": "first", "except": ["justhodl-left-out"]}).encode()
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = fn
+            assert ms.mode() == want, fn
+        s3 = fresh()
+        s3.store[ms.SWITCH_KEY] = json.dumps({"massive": "first", "only": ["justhodl-a"], "except": ["justhodl-a"]}).encode()
+        os.environ["AWS_LAMBDA_FUNCTION_NAME"] = "justhodl-a"
+        assert ms.mode() == "auto", "named in both: left out"
+        s3 = fresh()
+        s3.store[ms.SWITCH_KEY] = json.dumps({"massive": "first", "except": "justhodl-a"}).encode()
+        assert ms.mode() == "first", "a list that cannot be read leaves nobody out"
+    finally:
+        if old is None:
+            os.environ.pop("AWS_LAMBDA_FUNCTION_NAME", None)
+        else:
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = old
+
+
 def test_the_shim_installs_it_and_the_banks_never_do():
     src = open(os.path.join(ROOT, "aws", "shared", "polygon_bankfirst.py"), encoding="utf-8").read()
     assert "import massive_standin\n        massive_standin.install()" in src and "massive_standin.uninstall()" in src

@@ -18,7 +18,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_7172_massive_doors_live_check"
-PUSHED = datetime(2026, 12, 3, 0, 14, tzinfo=timezone.utc)      # the sixth fleet deploy: stand-in 1.5.0 (the warehouse first)
+PUSHED = datetime(2026, 12, 3, 1, 38, tzinfo=timezone.utc)      # the seventh fleet deploy: stand-in 1.6.0 (evidence lanes left to Massive)
 SNAPSHOT = "justhodl-portfolio-snapshot"          # its own entry module: the previous close's second origin (source/previous_close_door.py)
 DOORED = ["justhodl-accumulation-radar", "justhodl-ai-chat", "justhodl-daily-report-v3", "justhodl-financial-secretary", "justhodl-stock-analyzer",
           "justhodl-symbol-dictionary", "justhodl-tape-reader"]
@@ -52,7 +52,7 @@ def main():
         now = datetime.now(timezone.utc)
         r.heading("7172 - the seven doors, live, %s (read-only)" % now.isoformat(timespec="minutes"))
         standin = (ROOT / "aws/shared/massive_standin.py").read_text(encoding="utf-8")
-        check('VERSION = "1.5.0"' in standin, "the repo's stand-in is 1.5.0")
+        check('VERSION = "1.6.0"' in standin, "the repo's stand-in is 1.6.0")
         start = int((PUSHED - timedelta(minutes=1)).timestamp() * 1000)
         for fn in DOORED + [SNAPSHOT]:
             r.section(fn)
