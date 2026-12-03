@@ -5,6 +5,11 @@ Other legacy adapters and weights remain research heuristics; grouping names doe
 not establish source independence, calibrated probabilities or portfolio fit.
 Output: data/signal-fabric.json
 
+2.4 (2026-12-03): three adapters read what their source publishes today. Only trend-reversal, AI re-rating and
+Congress were putting anything on a ticker: insider-clusters now lists its people under `insiders` and counts them
+in `n_insiders`; magic-formula publishes its ranking as `top_30`; opportunities publishes `all` with
+`opportunity_score`. The rules themselves (two or more insiders, top thirty, score of sixty) are unchanged.
+
 2.3 (2026-12-03): a source is carried by reference, not by copy. Until 2.2 every source document was embedded whole
 in BOTH published documents (and again in the day's archive), so the fabric's own size followed the size of its
 sources; on 2026-12-02 one document passed the 16 MiB bound its readers enforce and the engine refused to publish at
@@ -15,7 +20,7 @@ import hashlib, json, math, re, time
 from copy import deepcopy
 from decimal import Decimal
 from context_evidence_store import strict, encode, MAX_BYTES, MAX_TOTAL
-from fabric_numeric import CONTRACT, field, symbol, collection, stance, weight, digest, family_projection
+from fabric_numeric import CONTRACT, field, symbol, collection, stance, ordinals, weight, digest, family_projection
 from datetime import datetime, timezone
 
 import boto3
@@ -25,7 +30,7 @@ from compound_research_context import BASIS as COMPOUND_CONTEXT_BASIS, read as r
 s3 = boto3.client("s3", region_name="us-east-1")
 B = "justhodl-dashboard-live"
 OUT = "data/signal-fabric.json"
-VERSION = '2.3'
+VERSION = '2.4'
 WARN_SHARE = 0.6            # say so in the log once a document passes this share of the bound
 RECEIPTS = {}               # key -> what was read this run (filled by rd)
 TICK_RX = re.compile(r"^[A-Z][A-Z0-9.\-]{0,6}$")
@@ -129,11 +134,13 @@ ADAPTERS = [
      "compound-aggregator"),
     ("data/ai-rerating-radar.json", ("all_ranked", "rows"),
      st_rerating, "ai-rerating"),
+    # 2.4: the collection each engine publishes TODAY comes last, after the names it used to carry
+    # (ops 7214 / 7215: magic-formula -> top_30, opportunities -> all; neither old name exists any more).
     ("data/magic-formula.json",
-     ("rows", "top", "ranked", "top_50", "stocks"),
+     ("rows", "top", "ranked", "top_50", "stocks", "top_30"),
      st_magic, "magic-formula"),
     ("data/opportunities.json",
-     ("rows", "opportunities", "ranked", "results"),
+     ("rows", "opportunities", "ranked", "results", "all"),
      st_opps, "opportunities"),
     ("data/insider-clusters.json", ("clusters", "rows"),
      st_insider, "insider-clusters"),
@@ -273,10 +280,14 @@ def lambda_handler(event=None, context=None):
         source_context[context_key] = evidence
         if engine not in weights:
             weights[engine] = weight(engine, lb, learned, regime)
+        positions = ordinals(engine, key, rows)
+        if positions is not None:
+            evidence['row_rank_basis'] = ('position in the published list (its order checked against magic_rank)' if any(positions)
+                                          else 'the published list is not in magic_rank order: no rank read')
         for i, row in enumerate(rows):
             pointer = prefix + '/' + key + '/' + str(i)
             sym = symbol(row)
-            st = stance(engine, row)
+            st = stance(engine, row, ordinal=positions[i] if positions else None)
             occ = {'pointer': pointer, 'record': deepcopy(row), 'symbol': sym,
                    'status': 'withheld_invalid_identity' if sym is None else 'not_selected_or_invalid_adapter',
                    'current_vote_eligible': False}

@@ -88,7 +88,7 @@ class ByReference(unittest.TestCase):
     def test_every_row_occurrence_and_every_field_a_reader_uses_is_still_there(self):
         m, db, _ = run(sources())
         fab, bus = json.loads(db.writes['data/signal-fabric.json']), json.loads(db.writes['data/feature-bus.json'])
-        self.assertEqual(fab['version'], '2.3')
+        self.assertEqual(fab['version'], m.VERSION)
         rows = sources()['data/trend-reversal.json']['rows']
         self.assertEqual([o['record'] for o in fab['source_context']['trend-reversal']['occurrences']], rows)
         self.assertEqual(fab['source_context']['trend-reversal']['packet_scalars'],

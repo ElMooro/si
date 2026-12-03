@@ -56,7 +56,24 @@ def collection(packet, names):
     return key, packet[key], 'received'
 
 
-def stance(engine, row):
+def ordinals(engine, key, rows):
+    """The published position (1 = best) of each row of a ranked list, or None when the list states none.
+
+    2026-12-03 (ops 7214 / 7215): magic-formula now publishes its ranking as the list `top_30`, best first, and a
+    row's `magic_rank` is the SUM of its two ranks (16 ... 2204), not a position - read as a position it put the
+    best company at "#16" and would drop the rest. A position is taken from the list only when the list's own
+    order can be checked: every row carries a numeric `magic_rank` and they never decrease. When it cannot, every
+    position is 0 - no rank - so the sum is never read as a position for this list. None means the collection is
+    not such a list at all (an older document, another engine): the row's own fields are read as before."""
+    if engine != 'magic-formula' or key != 'top_30' or not isinstance(rows, list) or not rows:
+        return None
+    sums = [number(r.get('magic_rank'), 0) if isinstance(r, dict) else None for r in rows]
+    if any(v is None for v in sums) or any(b < a for a, b in zip(sums, sums[1:])):
+        return [0] * len(rows)
+    return list(range(1, len(rows) + 1))
+
+
+def stance(engine, row, ordinal=None):
     """Presence is authoritative; missing direction/units cannot be invented."""
     if not isinstance(row, dict):
         return None
@@ -70,15 +87,26 @@ def stance(engine, row):
         if score is not None and score >= 55:
             return 'rerating', 'composite %s' % score, 'UP', score / 100
     elif engine == 'magic-formula':
-        rank = number(field(row, 'rank', 'magic_rank'), 1, integer=True)
+        # A row's own `rank` stays authoritative. Without one, the checked position in the published list is the
+        # rank; only a document with neither falls back to the legacy reading of `magic_rank`.
+        if 'rank' in row or ordinal is None:
+            rank = number(field(row, 'rank', 'magic_rank'), 1, integer=True)
+        else:
+            rank = number(ordinal, 1, integer=True)
         if rank is not None and rank <= 30:
             return 'value-rank', 'MF #%s' % rank, 'UP', max(.3, 1 - rank / 40)
     elif engine == 'opportunities':
-        score = number(field(row, 'go_score', 'score', 'composite'), 0, 100)
+        # the present document scores every covered company in `opportunity_score` (0-100)
+        score = number(field(row, 'go_score', 'score', 'composite', 'opportunity_score'), 0, 100)
         if score is not None and score >= 60:
             return 'opportunity', 'score %s' % score, 'UP', score / 100
     elif engine == 'insider-clusters':
-        count = number(field(row, 'insiders', 'n_insiders', 'cluster_size'), 0, integer=True)
+        # The present document names the people in `insiders` (a list) and counts them in `n_insiders`. A list is
+        # not a malformed count, so the count is read from its own field; any other `insiders` stays authoritative.
+        if isinstance(row.get('insiders'), list):
+            count = number(field(row, 'n_insiders', 'cluster_size'), 0, integer=True)
+        else:
+            count = number(field(row, 'insiders', 'n_insiders', 'cluster_size'), 0, integer=True)
         if count is not None and count >= 2:
             return 'insider-cluster', '%s insiders' % count, 'UP', min(1, count / 5)
     elif engine == 'congress-direct':
