@@ -87,6 +87,37 @@ test('the totals chart stacks dollars by class to the engine\'s own total and dr
   assert.ok(!/NaN|undefined|Infinity/.test(svg));
 });
 
+test('a date far off the scale of the rest is drawn broken with its value written, and whole one click away', () => {
+  // ops 7228, the kept records: 2026-06-29 stands at $435bn against a usual $4bn (GOOG, GOOGL, AMD, XOM for one day)
+  const usual = [4, 5, 3, 6, 4.5, 7, 3.5, 5.5, 4.2, 6.1];
+  const thirty = [].concat(usual, usual, usual);
+  const cases = [thirty, thirty.slice(0, 12).concat([435], thirty.slice(12)), thirty.concat([28]), thirty.concat([28.1]),
+    Array(26).fill(1).concat(Array(4).fill(9)), Array(28).fill(0).concat([5, 9]), [1, 2, 400]];
+  assert.deepEqual(cases.map(F.offScale), [[], [12], [], [30], [], [], []], 'the engine\'s rule (ftd_build.off_scale), on the same vectors as its own test');
+  const values = cases[1].map((v) => v * 1e9), dates = values.map((_, i) => '2026-06-' + String(1 + (i % 28)).padStart(2, '0'));
+  const model = { bars: values.map((v) => ({ total: v, parts: [['Fund', v * 0.6], ['Stock', v * 0.4]] })), max: Math.max(...values) };
+  const fit = F.barsSvg(model, dates, { fmt: F.fmtUsd, label: 'x' }), full = F.barsSvg(model, dates, { fmt: F.fmtUsd, label: 'x', full: true });
+  assert.equal((fit.match(/class="ftd-off"/g) || []).length, 1);
+  assert.ok(fit.includes('>$435.00bn ↑</text>'), 'the broken bar carries the value it really stands at');
+  assert.equal((fit.match(/class="ftd-cut"/g) || []).length, 2);
+  assert.ok(fit.includes('>$10.00bn</text>') && !fit.includes('>$500.00bn</text>'), 'the scale is the scale of every other date');
+  assert.ok(full.includes('>$500.00bn</text>') && !full.includes('ftd-off') && !full.includes('ftd-cut'), 'full scale draws it whole, as before');
+  const heights = (svg) => [...svg.matchAll(/<rect x="[\d.]+" y="([\d.]+)" width="[\d.]+" height="([\d.]+)" fill="#/g)].map((m) => +m[2]);
+  const h = heights(fit), tallest = Math.max(...h);
+  assert.ok(Math.abs(h[24] / h[25] - 1.5) < 0.02, 'inside the broken bar the classes keep their proportion (60 to 40)');
+  assert.ok(tallest <= 250 - 26 - 24 + 0.5, 'nothing is drawn above the chart');
+  assert.ok(!/NaN|undefined|Infinity/.test(fit + full));
+  assert.ok(F.barsSvg(F.stackModel(FIX.desk.totals, 'usd'), FIX.desk.dates, { fmt: F.fmtUsd, label: 'x' }).indexOf('ftd-off') < 0, 'an even series has no broken bar');
+  assert.deepEqual(FIX.desk.totals.off_scale, { usd: [], shares: [] });
+  assert.ok(SRC.includes('data-scale="\' + where + \':fit"') && SRC.includes('Readable scale') && SRC.includes('Full scale'));
+  assert.ok(PAGE.includes('id="ftd-scale"') && PAGE.includes('id="ftd-totals-note"') && PAGE.includes('.ftd-seg:empty{display:none}'));
+});
+
+test('the six sections carry their numbers in page order', () => {
+  const pins = [...PAGE.matchAll(/<section id="(s-[a-z]+)" data-jh-sec="(\d)">/g)].map((m) => [m[1], +m[2]]);
+  assert.deepEqual(pins, [['s-symbol', 1], ['s-glance', 2], ['s-totals', 3], ['s-boards', 4], ['s-all', 5], ['s-method', 6]]);
+});
+
 test('figures are written the way a desk reads them', () => {
   assert.deepEqual([7171300000, 537800000, 2700, 0, -2500000, null].map(F.fmtUsd), ['$7.17bn', '$537.8m', '$3k', '$0', '−$2.5m', '–']);
   assert.deepEqual([488618480, 8207042, 24, null].map(F.fmtShares), ['488.6m', '8.2m', '24', '–']);

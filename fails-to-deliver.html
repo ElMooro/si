@@ -44,6 +44,7 @@ a{color:var(--acc)}
 .ftd-seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
 .ftd-seg button{background:var(--panel);color:var(--mute);border:0;border-right:1px solid var(--line2);padding:5px 10px;font-family:var(--mono);font-size:11px;cursor:pointer}
 .ftd-seg button:last-child{border-right:0}
+.ftd-seg:empty{display:none}
 .ftd-seg button:hover{color:var(--txt)}
 .ftd-seg button.on{background:var(--acc);color:#12110C;font-weight:600}
 .ftd-btn{background:var(--panel);color:var(--mute);border:1px solid var(--line2);border-radius:6px;padding:5px 10px;font-family:var(--mono);font-size:11px;cursor:pointer}
@@ -52,6 +53,7 @@ a{color:var(--acc)}
 .ftd-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px 10px;margin-top:10px}
 .ftd-chart{display:block;width:100%;height:auto}
 .ftd-ax{fill:#8a836f;font-family:var(--mono);font-size:10px}
+.ftd-off{fill:#e8e2d4;font-family:var(--mono);font-size:10.5px;font-weight:600}
 .ftd-hit{cursor:crosshair}
 .ftd-read{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-family:var(--mono);font-size:11px;color:var(--mute);margin-top:6px;min-height:18px}
 .ftd-read b{color:var(--txt)}
@@ -99,7 +101,7 @@ table.ftd-table tbody tr:hover{background:var(--panel2)}
     <div class="ftd-status" id="ftd-status" data-jh-chrome="1">Reading the desk's document…</div>
   </header>
 
-  <section id="s-symbol">
+  <section id="s-symbol" data-jh-sec="1">
     <h2>One symbol <span class="sub">its balance on every settlement date</span></h2>
     <div class="ftd-row" data-jh-chrome="1">
       <input id="ftd-sym-q" type="search" placeholder="Symbol" aria-label="Symbol to look up" autocomplete="off" spellcheck="false">
@@ -108,22 +110,23 @@ table.ftd-table tbody tr:hover{background:var(--panel2)}
     <div id="ftd-sym-body" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-glance">
+  <section id="s-glance" data-jh-sec="2">
     <h2>At a glance <span class="sub">the latest settlement date the SEC has published</span></h2>
     <div class="ftd-tiles" id="ftd-glance" data-jh-chrome="1"></div>
     <div id="ftd-classes" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-totals">
+  <section id="s-totals" data-jh-sec="3">
     <h2>The whole market, date by date <span class="sub">hover a bar for its date</span></h2>
-    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="ftd-metric"></span></div>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="ftd-metric"></span><span class="ftd-seg" id="ftd-scale"></span></div>
     <div class="ftd-chartwrap" data-jh-chrome="1">
       <div id="ftd-totals"></div>
       <div class="ftd-read" id="ftd-totals-read"></div>
     </div>
+    <p class="ftd-fine" id="ftd-totals-note"></p>
   </section>
 
-  <section id="s-boards">
+  <section id="s-boards" data-jh-sec="4">
     <h2>Boards <span class="sub">click a symbol for its series · click a heading to sort, again to turn it over</span></h2>
     <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="ftd-board-tabs"></span></div>
     <p id="ftd-board-note"></p>
@@ -131,19 +134,19 @@ table.ftd-table tbody tr:hover{background:var(--panel2)}
     <div class="ftd-scroll" id="ftd-board-body" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-all">
+  <section id="s-all" data-jh-sec="5">
     <h2>Every symbol on the list <span class="sub">and those that left it within ten dates</span></h2>
     <div class="ftd-row" id="ftd-all-tools" data-jh-chrome="1"></div>
     <div class="ftd-scroll" id="ftd-all-body" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-method">
+  <section id="s-method" data-jh-sec="6">
     <h2>What this is, and what it is not</h2>
     <div id="ftd-notes" data-jh-chrome="1"></div>
   </section>
 </div>
 
-<script src="/jh-fails-to-deliver.js?v=20261203a"></script>
+<script src="/jh-fails-to-deliver.js?v=20261203b"></script>
 <script>
 (function(){ if(window.JHFailsToDeliver) window.JHFailsToDeliver.mount(window); })();
 </script>

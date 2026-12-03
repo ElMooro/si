@@ -19,7 +19,7 @@
 })(typeof window !== "undefined" ? window : null, function () {
   "use strict";
   var KEYS = { desk: "data/fails-to-deliver.json", table: "data/fails-to-deliver/table.json", history: "data/fails-to-deliver/h/" };
-  var INK = { txt: "#e8e2d4", mute: "#b5ad99", dim: "#8a836f", line: "#2B2820", acc: "#F0B429", up: "#f7525f", dn: "#2bb89f" };   // a balance growing is the warm colour
+  var INK = { txt: "#e8e2d4", mute: "#b5ad99", dim: "#8a836f", line: "#2B2820", panel: "#12110C", acc: "#F0B429", up: "#f7525f", dn: "#2bb89f" };   // a balance growing is the warm colour
   var CLASSES = ["Fund", "Stock", "ADR", "Preferred", "Other", "Not on the exchange list"];        // ftd_build.CLASSES, in the engine's order
   // six slots of the charts' dark palette in its fixed order; checked on this page's surface (#12110C) for lightness, chroma,
   // colour-blind and full-colour separation of neighbours in the stack, and contrast. The names beside them carry the identity too.
@@ -168,6 +168,17 @@
     }
     return { bars: out, max: max, classes: classes };
   }
+  /* ftd_build.off_scale, the same rule: date indexes over four times the value 96% of dates stand at or under; none when
+     more than three would be (the series is simply uneven). Those bars are drawn broken, with their value written. */
+  function offScale(values) {
+    var n = values.length;
+    if (n < 10) return [];
+    var ref = values.slice().sort(function (a, b) { return b - a; })[Math.max(1, Math.ceil(0.04 * n))];
+    if (!(ref > 0)) return [];
+    var out = [];
+    values.forEach(function (v, i) { if (v > 4 * ref) out.push(i); });
+    return out.length <= 3 ? out : [];
+  }
   function niceMax(v) {
     if (!(v > 0)) return 1;
     var p = Math.pow(10, Math.floor(Math.log(v) / Math.LN10)), m = v / p;
@@ -208,7 +219,10 @@
     return h + "</tbody></table>";
   }
   function barsSvg(model, dates, opt) {
-    var W = 1000, H = opt.h || 250, L = 58, R = 8, T = 10, B = 24, n = model.bars.length, top = niceMax(model.max), bw = (W - L - R) / Math.max(1, n);
+    var totalsOf = model.bars.map(function (b) { return b.total; }), off = opt.full ? [] : offScale(totalsOf), isOff = {};
+    off.forEach(function (i) { isOff[i] = true; });
+    var body = off.length ? Math.max.apply(null, totalsOf.filter(function (v, i) { return !isOff[i]; })) : model.max;
+    var W = 1000, H = opt.h || 250, L = 58, R = 8, T = off.length ? 26 : 10, B = 24, n = model.bars.length, top = niceMax(body), bw = (W - L - R) / Math.max(1, n);
     var y = function (v) { return T + (H - T - B) * (1 - v / top); };
     var s = '<svg viewBox="0 0 ' + W + " " + H + '" class="ftd-chart" role="img" aria-label="' + esc(opt.label) + '">';
     [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
@@ -217,13 +231,19 @@
            '<text x="' + (L - 6) + '" y="' + (yy + 3).toFixed(1) + '" text-anchor="end" class="ftd-ax">' + esc(opt.fmt(v)) + "</text>";
     });
     model.bars.forEach(function (b, i) {
-      var x = L + i * bw + 0.6, w = Math.max(1, bw - 1.2), base = 0;
+      var x = L + i * bw + 0.6, w = Math.max(1, bw - 1.2), base = 0, k = isOff[i] ? top / b.total : 1;      // a bar off the scale fills the height, its parts in proportion
       b.parts.forEach(function (p) {
         if (!(p[1] > 0)) return;
-        var y1 = y(base + p[1]), y0 = y(base);
+        var y1 = y(base + p[1] * k), y0 = y(base);
         s += '<rect x="' + x.toFixed(1) + '" y="' + y1.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + Math.max(0.5, y0 - y1).toFixed(1) + '" fill="' + (CLASS_INK[p[0]] || opt.ink || INK.acc) + '"/>';
-        base += p[1];
+        base += p[1] * k;
       });
+      if (isOff[i]) {                                   // the break: two cuts through the bar, and the value it really stands at
+        var mid = x + w / 2, anchor = mid < L + 60 ? "start" : mid > W - R - 60 ? "end" : "middle";
+        s += '<rect class="ftd-cut" x="' + (x - 1.5).toFixed(1) + '" y="' + (T + 9) + '" width="' + (w + 3).toFixed(1) + '" height="3" fill="' + INK.panel + '"/>' +
+             '<rect class="ftd-cut" x="' + (x - 1.5).toFixed(1) + '" y="' + (T + 16) + '" width="' + (w + 3).toFixed(1) + '" height="3" fill="' + INK.panel + '"/>' +
+             '<text class="ftd-off" x="' + mid.toFixed(1) + '" y="' + (T - 8) + '" text-anchor="' + anchor + '">' + esc(opt.fmt(b.total)) + " ↑</text>";
+      }
     });
     var step = Math.max(1, Math.round(n / 8));
     for (var i = 0; i < n; i += step) s += '<text x="' + (L + i * bw + bw / 2).toFixed(1) + '" y="' + (H - 7) + '" text-anchor="middle" class="ftd-ax">' + esc(shortDay(dates[i])) + "</text>";
@@ -231,13 +251,16 @@
     s += '<line class="ftd-cross" x1="0" x2="0" y1="' + T + '" y2="' + (H - B) + '" stroke="' + INK.txt + '" stroke-width="1" opacity="0"/>';
     return s + "</svg>";
   }
+  function scaleButtons(where, full) {
+    return '<button type="button" data-scale="' + where + ':fit" class="' + (full ? "" : "on") + '">Readable scale</button><button type="button" data-scale="' + where + ':full" class="' + (full ? "on" : "") + '">Full scale</button>';
+  }
 
   /* ------------------------------------------------------------------------------------------------------------ mount */
   function mount(win, opt) {
     opt = opt || {};
     var doc = win.document, $ = function (id) { return doc.getElementById(id); };
     var S = { desk: null, table: null, rows: null, metric: "usd", board: BOARDS[0][0], boardSort: null, boardWhole: false,
-              all: { sort: "usd", dir: "desc", q: "", cls: "All", limit: 400 }, sym: null, hist: {} };
+              all: { sort: "usd", dir: "desc", q: "", cls: "All", limit: 400 }, sym: null, hist: {}, full: false, symFull: false };
     function get(path) {
       return win.fetch("/" + path + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
         .catch(function () { return win.fetch("https://justhodl.ai/" + path + "?t=" + Date.now()).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); }); });
@@ -290,7 +313,15 @@
     function drawTotals() {
       var d = S.desk, m = stackModel(d.totals, S.metric), fmt = S.metric === "usd" ? fmtUsd : S.metric === "shares" ? fmtShares : fmtInt;
       $("ftd-metric").innerHTML = METRICS.map(function (x) { return '<button type="button" data-metric="' + x[0] + '" class="' + (S.metric === x[0] ? "on" : "") + '">' + x[1] + "</button>"; }).join("");
-      $("ftd-totals").innerHTML = barsSvg(m, d.dates, { fmt: fmt, label: "Fails to deliver by settlement date", ink: "#3987e5" });
+      var off = offScale(m.bars.map(function (b) { return b.total; })), named = ((d.totals.off_scale || {})[S.metric]) || [];
+      $("ftd-scale").innerHTML = off.length ? scaleButtons("totals", S.full) : "";
+      $("ftd-totals").innerHTML = barsSvg(m, d.dates, { fmt: fmt, label: "Fails to deliver by settlement date", ink: "#3987e5", full: S.full });
+      $("ftd-totals-note").innerHTML = off.map(function (i) {
+        var who = (named.filter(function (x) { return x.at === i; })[0] || {}).largest || [];
+        return "<b>" + esc(day(d.dates[i])) + "</b> stands at " + fmt(m.bars[i].total) + ", far off the scale of every other date: one-day balances as the SEC published them" +
+          (who.length ? ", the largest in " + who.map(function (w) { return '<button type="button" class="ftd-link" data-sym="' + esc(w[0]) + '">' + esc(w[0]) + "</button> " + fmt(w[1]); }).join(", ") : "") +
+          ". " + (S.full ? "Drawn here at its full height." : "Its bar is drawn broken, with its value above it; Full scale draws it whole.");
+      }).join("<br>");
       hover($("ftd-totals"), $("ftd-totals-read"), d.dates.length, function (i) {
         var b = m.bars[i];
         return "<b>" + esc(day(d.dates[i])) + "</b> " + fmt(b.total) + (b.parts.length > 1 ? b.parts.filter(function (p) { return p[1] > 0; }).map(function (p) {
@@ -340,10 +371,11 @@
         ["Days of volume", isNum(row.dov) ? row.dov.toFixed(2) : "–", isNum(row.adv) ? fmtShares(row.adv) + " a day over twenty sessions" : "no volume in the warehouse"]
       ];
       var model = { bars: ser.map(function (p) { return { total: p.sh || 0, parts: [["All", p.sh || 0]] }; }), max: st.peak ? st.peak.sh : 0 };
+      var symOff = offScale(model.bars.map(function (b) { return b.total; }));
       host.innerHTML = '<div class="ftd-sym-h"><h3>' + esc(sym) + ' <span class="ftd-dim">' + esc(one.n || "") + '</span></h3><span class="ftd-cls"><i style="background:' + (CLASS_INK[one.k] || INK.dim) + '"></i>' + esc(one.k) + "</span>" +
-        '<button type="button" class="ftd-btn" id="ftd-sym-chart">Open ' + esc(sym) + ' on the chart</button><button type="button" class="ftd-btn" id="ftd-sym-csv">Save as a file</button></div>' +
+        '<button type="button" class="ftd-btn" id="ftd-sym-chart">Open ' + esc(sym) + ' on the chart</button><button type="button" class="ftd-btn" id="ftd-sym-csv">Save as a file</button>' + (symOff.length ? '<span class="ftd-seg">' + scaleButtons("sym", S.symFull) + "</span>" : "") + "</div>" +
         '<div class="ftd-tiles">' + tiles.map(function (t) { return '<div class="ftd-tile"><div class="ftd-tl">' + esc(t[0]) + '</div><div class="ftd-tv">' + esc(t[1]) + '</div><div class="ftd-ts">' + esc(t[2]) + "</div></div>"; }).join("") + "</div>" +
-        '<div class="ftd-chartwrap"><div id="ftd-sym-chartbox">' + barsSvg(model, S.desk.dates, { fmt: fmtShares, label: sym + " fails to deliver by settlement date", ink: INK.acc, h: 220 }) + '</div><div class="ftd-read" id="ftd-sym-read"></div></div>' +
+        '<div class="ftd-chartwrap"><div id="ftd-sym-chartbox">' + barsSvg(model, S.desk.dates, { fmt: fmtShares, label: sym + " fails to deliver by settlement date", ink: INK.acc, h: 220, full: S.symFull }) + '</div><div class="ftd-read" id="ftd-sym-read"></div></div>' +
         '<details class="ftd-det"><summary>Every reported date (' + st.days + ")</summary>" + '<table class="ftd-table"><thead><tr><th class="l">Settlement date</th><th class="r">Balance</th><th class="r">Price</th><th class="r">Dollars</th><th class="r">Change</th></tr></thead><tbody>' +
         ser.map(function (p, i) { return [p, i]; }).filter(function (x) { return x[0].sh != null; }).reverse().map(function (x) {
           var p = x[0], prev = ser[x[1] - 1], chg = prev ? (p.sh || 0) - (prev.sh || 0) : null;
@@ -379,6 +411,7 @@
       var a;
       if ((a = t.getAttribute("data-sym"))) return openSymbol(a);
       if ((a = t.getAttribute("data-metric"))) { S.metric = a; return drawTotals(); }
+      if ((a = t.getAttribute("data-scale"))) { if (a.indexOf("sym:") === 0) { S.symFull = a === "sym:full"; return drawSymbol(); } S.full = a === "totals:full"; return drawTotals(); }
       if ((a = t.getAttribute("data-board"))) { S.board = a; S.boardSort = null; S.boardOpen = false; return drawBoards(); }
       if ((a = t.getAttribute("data-cls"))) { S.all.cls = a; return drawAll(); }
       if ((a = t.getAttribute("data-sort"))) {
@@ -414,7 +447,7 @@
     });
   }
 
-  return { mount: mount, KEYS: KEYS, BOARDS: BOARDS, COLUMNS: COLUMNS, CLASSES: CLASSES, CLASS_INK: CLASS_INK, METRICS: METRICS, bucketOf: bucketOf, rowsOf: rowsOf, boardRows: boardRows,
+  return { mount: mount, KEYS: KEYS, BOARDS: BOARDS, COLUMNS: COLUMNS, CLASSES: CLASSES, CLASS_INK: CLASS_INK, METRICS: METRICS, bucketOf: bucketOf, rowsOf: rowsOf, boardRows: boardRows, offScale: offScale,
            sortRows: sortRows, filterRows: filterRows, csv: csv, seriesOf: seriesOf, symbolStats: symbolStats, stackModel: stackModel, niceMax: niceMax, chartSymbol: chartSymbol,
            fmtUsd: fmtUsd, fmtShares: fmtShares, fmtInt: fmtInt, fmtPct: fmtPct, fmtSigned: fmtSigned, fmtPx: fmtPx, day: day, shortDay: shortDay, tableHtml: tableHtml, barsSvg: barsSvg };
 });

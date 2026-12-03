@@ -34,6 +34,8 @@ DESK = """() => { const t = id => { const e = document.getElementById(id); retur
     boardFirst: (document.querySelector('#ftd-board-body tbody tr') || {}).innerText || null, note: t('ftd-board-note'),
     allRows: n('#ftd-all-body tbody tr'), allTools: t('ftd-all-tools'), allFirst: (document.querySelector('#ftd-all-body tbody tr') || {}).innerText || null,
     sym: t('ftd-sym-body'), symTiles: n('#ftd-sym-body .ftd-tile'), symBars: n('#ftd-sym-chartbox svg rect:not(.ftd-hit)'), symRows: n('#ftd-sym-body details tbody tr'),
+    off: [...document.querySelectorAll('#ftd-totals .ftd-off')].map(e => e.textContent), scale: [...document.querySelectorAll('#ftd-scale button')].map(b => b.textContent + (b.classList.contains('on') ? ' (on)' : '')),
+    totalsNote: t('ftd-totals-note'), badges: ['s-symbol', 's-glance', 's-totals', 's-boards', 's-all', 's-method'].map(id => { const b = document.querySelector('.jh-secbadge[data-for="' + id + '"]'); return b ? b.textContent : null; }),
     notes: n('#ftd-notes li'), gate: document.documentElement.classList.contains('jh-landing-on'), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }"""
 BAR = """() => { const b = [...document.querySelectorAll('button.wsico.wsdesk')]; return { ids: b.map(x => x.id), ftd: (() => { const e = document.getElementById('btn-ftd'); if (!e) return null;
   const q = e.getBoundingClientRect(); return { label: e.innerText.replace(/\\s+/g, ' ').trim(), title: e.title, shown: q.width > 0 && q.height > 0 }; })() }; }"""
@@ -73,7 +75,7 @@ def main():
         r.log("the engine's document: as of %s, %s securities, generated %s" % (desk["as_of"], format(h["securities"], ","), desk["generated_at"][:19]))
 
         r.section("1. the site serves the changed files")
-        want = {"/fails-to-deliver.html": ['id="ftd-host"', "jh-fails-to-deliver.js"], "/jh-fails-to-deliver.js": ["JHFailsToDeliver", "bucketOf"],
+        want = {"/fails-to-deliver.html": ['id="ftd-host"', "jh-fails-to-deliver.js?v=20261203b", 'id="ftd-scale"'], "/jh-fails-to-deliver.js": ["JHFailsToDeliver", "bucketOf", "offScale"],
                 "/jh-chart-engine.js": ["id=btn-ftd "], "/jh-chart-tvrail.js": ['"/fails-to-deliver.html"'], "/chart.html": ["&ftd=20261203"]}
         served = {}
         for _ in range(40):
@@ -135,6 +137,31 @@ def main():
             page.wait_for_timeout(300)
             moved = look(page).get("read") or ""
             check(moved != seen.get("read") and as_of not in moved, "hovering a bar a quarter of the way along reads another date: %s" % moved[:120].replace("\n", " "))
+            named = (desk.get("totals") or {}).get("off_scale", {}).get("usd") or []
+            if named:
+                first = named[0]
+                y2, m2, d2 = desk["dates"][first["at"]].split("-")
+                day2 = "%s %d, %s" % (MON[int(m2) - 1], int(d2), y2)
+                check(len(seen.get("off") or []) == len(named) and (seen.get("scale") or []) == ["Readable scale (on)", "Full scale"],
+                      "the date far off the scale is drawn broken with its value written (%s), and the scale has its switch %s" % (seen.get("off"), seen.get("scale")))
+                check(day2 in (seen.get("totalsNote") or "") and first["largest"][0][0] in (seen.get("totalsNote") or ""), "the note under the chart names it and who made it: %s" % str(seen.get("totalsNote"))[:330])
+                page.click("#ftd-scale button[data-scale='totals:full']")
+                page.wait_for_timeout(400)
+                whole = look(page)
+                shots["1b-desk-totals-full-scale"] = page.screenshot(type="jpeg", quality=72)
+                check(not whole.get("off") and (whole.get("scale") or []) == ["Readable scale", "Full scale (on)"], "Full scale draws it whole (no broken bar): %s" % whole.get("scale"))
+                page.click("#ftd-scale button[data-scale='totals:fit']")
+                page.wait_for_timeout(400)
+                check(len(look(page).get("off") or []) == len(named), "Readable scale brings the broken bar back")
+            else:
+                check(not seen.get("off") and not seen.get("scale"), "no date stands off the scale: no broken bar, no switch")
+            badges = seen.get("badges")
+            for _ in range(12):                     # the site's numbering script comes a moment after the page's own drawing
+                if badges and all(badges):
+                    break
+                page.wait_for_timeout(500)
+                badges = look(page).get("badges")
+            check(badges == ["§1", "§2", "§3", "§4", "§5", "§6"], "the six sections are numbered in page order: %s" % badges)
             page.click("#ftd-metric button[data-metric='securities']")
             page.wait_for_timeout(300)
             check("securities" in (look(page).get("read") or ""), "the Securities measure redraws the chart")
@@ -218,7 +245,7 @@ def main():
             check(len(ids) == len(set(ids)) == 60 and at > 0 and ids[at - 1:at + 4] == ["btn-bofa", "btn-ftd", "btn-instm", "btn-13f", "btn-ldr"],
                   "the bar has 60 desk buttons, none twice; Fails to deliver stands right before Institutional money: %s" % ids[max(0, at - 1):at + 4])
             ftd = bar.get("ftd") or {}
-            check(ftd.get("shown") and "Fails to deliver" in (ftd.get("label") or "") and (ftd.get("title") or "").startswith("Fails to deliver"), "the button is shown and named: %s" % ftd.get("label"))
+            check(ftd.get("shown") and "fails to deliver" in (ftd.get("label") or "").lower() and (ftd.get("title") or "").startswith("Fails to deliver"), "the button is shown and named: %s" % ftd.get("label"))   # the bar writes its labels in capitals
             active = page.evaluate("() => window.jhActive")
             page.evaluate("() => document.getElementById('btn-ftd').scrollIntoView({ inline: 'center', block: 'nearest' })")
             page.wait_for_timeout(250)
