@@ -134,11 +134,14 @@ def main():
             top(page, "#s-glance")
             shots["1-glance"] = page.screenshot(type="jpeg", quality=72)
             check(len(seen.get("tabs") or []) == 8 and seen.get("boardRows") == 15, "eight boards; the first shows fifteen rows: %s" % str(seen.get("boardFirst"))[:150].replace("\t", " | "))
-            empty = []
+            empty, widest = [], [0, 0, ""]
             for i, name in enumerate(seen.get("tabs") or []):
                 page.click("#sfd-board-tabs button:nth-child(%d)" % (i + 1))
                 page.wait_for_timeout(250)
                 now = look(page)
+                fits = page.evaluate("() => { const b = document.getElementById('sfd-board-body'); return [b.scrollWidth, b.clientWidth]; }")
+                if fits[0] - fits[1] > widest[0] - widest[1] or not widest[2]:
+                    widest = [fits[0], fits[1], name]
                 if not now.get("boardRows"):
                     empty.append(name)
                 r.log("    %-30s %2s rows shown | %s" % (name, now.get("boardRows"), str(now.get("boardFirst"))[:170].replace("\t", " | ").replace("\n", " ")))
@@ -146,6 +149,7 @@ def main():
                     top(page, "#s-boards")
                     shots["2-board-%d" % (i + 1)] = page.screenshot(type="jpeg", quality=70)
             check(not empty, "every board has rows%s" % ("" if not empty else ": empty %s" % empty))
+            check(widest[0] <= widest[1] + 1, "every board's table fits its frame at 1440 px, the Flags column included (the widest, %s: %s of %s px)" % (widest[2], widest[0], widest[1]))
             page.click("#sfd-board-tabs button:nth-child(1)")
             page.click("#sfd-board-open")
             now = {}

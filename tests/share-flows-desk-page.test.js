@@ -89,7 +89,9 @@ test('a table shows every column with its sort mark, links each symbol, marks wh
   assert.ok(html.includes('Buyback heavy</span>') && html.includes('#5598e7'));
   const all = F.tableHtml(WIDE, 0, null);
   assert.equal((all.match(/<tr>/g) || []).length, 1 + 12);
-  assert.ok(all.includes('class="sfd-flag" title="A buyback of 1% of the market value or more, of which stock pay'), 'a flag carries its rule');
+  assert.ok(all.includes('class="sfd-flag" title="SBC wash: A buyback of 1% of the market value or more, of which stock pay'), 'a flag carries its name and rule');
+  assert.ok(all.includes('>Mgmt selling</span>') && !all.includes('>Mgmt selling into the buyback</span>'), 'in a table a flag wears its short name, so the row fits the page');
+  assert.ok(Object.values(F.FLAGS).every((d) => d.length === 3 && d[2].length <= 16));
   assert.ok(all.includes('×3.4'), 'SPIR, up 240%, reads as a multiple');
   assert.ok(/\+55\.0%<span class="sfd-mark" title="The year-ago count comes from another filing/.test(all), 'a count from two filings is marked');
   assert.ok(!/NaN|undefined/.test(all));

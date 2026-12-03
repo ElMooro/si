@@ -30,11 +30,11 @@
   var READ_OF = {};
   READS.forEach(function (r) { READ_OF[r[0]] = r; });
   var FLAGS = {
-    SBC_WASH: ["SBC wash", "A buyback of 1% of the market value or more, of which stock pay and stock sold make up at least 60%, while the share count is not falling."],
-    BUYBACK_BLUFF: ["Buyback bluff", "A buyback of 1% of the market value or more while the share count rose 1% to 10%."],
-    MGMT_SELLING_INTO_BUYBACK: ["Mgmt selling into the buyback", "A buyback of 1.5% of the market value or more while insiders sold, net, $2M or more and at least 0.02% of the market value."],
-    INSIDER_CONVICTION: ["Insider conviction", "A shrinking share count and open-market insider buys of $100K, or two buyers."],
-    DEATH_SPIRAL: ["Death spiral", "Three years of filings, share count up 80% or more, stock sold for a fifth of the market value or more, and cash from operations negative."]
+    SBC_WASH: ["SBC wash", "A buyback of 1% of the market value or more, of which stock pay and stock sold make up at least 60%, while the share count is not falling.", "SBC wash"],
+    BUYBACK_BLUFF: ["Buyback bluff", "A buyback of 1% of the market value or more while the share count rose 1% to 10%.", "Bluff"],
+    MGMT_SELLING_INTO_BUYBACK: ["Mgmt selling into the buyback", "A buyback of 1.5% of the market value or more while insiders sold, net, $2M or more and at least 0.02% of the market value.", "Mgmt selling"],
+    INSIDER_CONVICTION: ["Insider conviction", "A shrinking share count and open-market insider buys of $100K, or two buyers.", "Insiders buying"],
+    DEATH_SPIRAL: ["Death spiral", "Three years of filings, share count up 80% or more, stock sold for a fifth of the market value or more, and cash from operations negative.", "Death spiral"]
   };
   var BOARDS = [
     ["top_buybacks", "Top buybacks", "The largest buybacks against the company's own market value, last twelve months. Companies of $250M or more that bought back $10M or more. Check the share count beside it: cash spent with a flat count means stock pay is eating the buyback."],
@@ -53,7 +53,7 @@
     ["sh_yoy_pct", "Share count", "count", "Weighted average shares outstanding, newest period against the same period a year before, both from one filing"],
     ["sh_3y_cagr_pct", "3 years /yr", "pct", "The yearly rate of change in the share count over three years"],
     ["buyback_ttm_usd", "Buyback", "usd", "Cash paid to buy back stock, last twelve months"],
-    ["buyback_yield_pct", "Buyback yield", "pct1", "The buyback as a share of the market value"],
+    ["buyback_yield_pct", "Yield", "pct1", "The buyback as a share of the market value"],
     ["issuance_ttm_usd", "Stock sold", "usd", "Cash raised by selling stock, last twelve months"],
     ["buyback_net_yield_pct", "Net yield", "signed", "Buyback less stock sold, as a share of the market value"],
     ["sbc_pct_mcap", "Stock pay", "pct1", "Stock-based compensation as a share of the market value"],
@@ -142,13 +142,14 @@
   }
 
   function readHtml(v) { var r = READ_OF[v]; return r ? '<span class="sfd-read"><i style="background:' + r[2] + '"></i>' + esc(r[1]) + "</span>" : '<span class="sfd-dim">–</span>'; }
-  function flagsHtml(f) { return (f || []).map(function (x) { var d = FLAGS[x] || [x, ""]; return '<span class="sfd-flag" title="' + esc(d[1]) + '">' + esc(d[0]) + "</span>"; }).join(""); }
+  /* in a table a flag wears its short name (the row is narrow); its full name and rule are the tip */
+  function flagsHtml(f, short) { return (f || []).map(function (x) { var d = FLAGS[x] || [x, "", x]; return '<span class="sfd-flag" title="' + esc(short ? d[0] + ": " + d[1] : d[1]) + '">' + esc(short ? d[2] : d[0]) + "</span>"; }).join(""); }
   function cellHtml(r, c) {
     var k = c[0], kind = c[2], v = k === "insider_net" ? insiderNet(r) : r[k];
     if (kind === "sym") return '<button type="button" class="sfd-link" data-sym="' + esc(v) + '">' + esc(v) + "</button>";
     if (kind === "text") return esc(v || "");
     if (kind === "read") return readHtml(v);
-    if (kind === "flags") return flagsHtml(v);
+    if (kind === "flags") return flagsHtml(v, true);
     if (kind === "count") return esc(fmtCount(v)) + (r.data_suspect ? '<span class="sfd-mark" title="The year-ago count comes from another filing: a split between them is not ruled out">*</span>' : "");
     if (kind === "usd" || kind === "net") return esc(fmtUsd(v)) + (kind === "usd" && (r.late || []).indexOf(k === "buyback_ttm_usd" ? "buybacks" : k === "issuance_ttm_usd" ? "issuance" : "-") >= 0 ? '<span class="sfd-mark" title="The last full year: the newest quarterly filing does not break this line out">†</span>' : "");
     if (kind === "signed") return esc(fmtSigned(v));
@@ -279,7 +280,7 @@
       var tiles = [
         ["Share count, a year", fmtCount(r.sh_yoy_pct), isNum(r.sh_yoy_pct) ? (r.sh_basis === "diluted" ? "diluted" : "basic") + " weighted average, to " + day(r.sh_end || r.through) + (r.data_suspect ? " · from two filings" : "") : "no count that can be read"],
         ["Diluted count", fmtCount(r.sh_dil_yoy_pct), "counting options and convertibles"],
-        ["A quarter · three years", fmtCount(r.sh_qoq_pct) + " · " + (isNum(r.sh_3y_cagr_pct) ? fmtSigned(r.sh_3y_cagr_pct, 2) + "/yr" : "–"), "against the quarter before · yearly rate over three years"],
+        ["Three years", isNum(r.sh_3y_cagr_pct) ? fmtSigned(r.sh_3y_cagr_pct, 2) + " a year" : "–", "the yearly rate of change in the count" + (isNum(r.sh_qoq_pct) ? " · against the quarter before: " + fmtCount(r.sh_qoq_pct) : "")],
         ["Net buyback yield", fmtSigned(r.buyback_net_yield_pct, 2), "buyback less stock sold, of the market value"],
         ["Total shareholder yield", fmtSigned(r.total_shareholder_yield_pct, 2), "adding dividends"],
         ["Insiders, net", fmtUsd(net), (r.insider_buy_usd ? "bought " + fmtUsd(r.insider_buy_usd) + " (" + (r.insider_n_buyers || 0) + ")" : "no buys") + " · " + (r.insider_sell_usd ? "sold " + fmtUsd(r.insider_sell_usd) + " (" + (r.insider_n_sellers || 0) + ")" : "no sells") + (w.days ? " in " + w.days + " days" : "")]
