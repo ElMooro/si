@@ -1335,3 +1335,31 @@ were not looked at**, and three things were wrong in what was published for nine
   check of the deploy before, not after, the next version is committed - and say so in the notes a follow-up reads.
 - `degraded` in an engine's own document is worth reading before planning its rewire: the buy desk said
   "crypto lane: 88/93 Polygon errors" (HTTP 429) for a provider that was still answering everyone else.
+
+### Traps banked - ops 7198-7205 (2026-12-03, the freshness notice "648 new stale key(s)"; the bucket's engine list)
+
+- A monitor built for a 30-minute cadence keeps its memory in hours. When every engine went to once a day, the
+  freshness monitor's 4-hour memory made EVERY standing row "new" each morning (634-731 a day for two weeks) and the
+  error monitor's 15-minute window sees almost nothing. After a cadence change, read each monitor's windows.
+- "Not valid JSON" from a monitor may be a sound document stored packed (ContentEncoding gzip): a browser unpacks
+  it, `json.loads(get_object(...).read())` does not. Look at the first two bytes (1f 8b) before believing it.
+- One flat age limit calls a weekly engine's document stale after 39 hours. The limit that follows the idea is
+  "the next scheduled run of the engine that writes it, plus the grace a daily engine gets" (15 h); never tighter
+  than the limit in the rules file. Schedules: the LIVE ones (data/engine-registry.json, written daily 05:40 UTC,
+  1.1.0 carries Scheduler expressions too). The repository's config.json declarations match the live schedule for
+  only about three engines in four.
+- The bucket's data/engine-manifest.json is uploaded ONLY by run-ops.yml (push-triggered ops). With [skip-ops] on
+  every push it stood still from 2026-10-17 to 2026-12-03 and did not know 117 documents; the health run reads the
+  repository's copy, so nothing showed. ops 7204 refreshed it once; until an upload step exists outside run-ops.yml,
+  refresh it after a deploy that adds or renames outputs (same single write: the committed engine-manifest.json).
+- Write-only-when-changed (since 2026-11-21) means a document's age no longer proves its engine failed. The notice
+  therefore says how the engine's own runs ended (CloudWatch run and failed-run counts): "failed every run" is
+  trouble; "ran without error, not rewritten" is either an unchanged source or a silent skip - age alone cannot tell.
+- An engine that fails every run costs three runs a day (Lambda retries an async failure twice): a 900-second
+  engine failing daily burns 45 minutes of compute a day while publishing nothing.
+- Counting "has not run in three days" as trouble is only right when a run was due in those days.
+- Before reviving a dormant engine, read its provider's terms as for a new one: justhodl-crypto-funding (dead on a
+  missing import since September) reads OKX, whose API agreement allows personal use and bars showing the data to
+  others, and it asks under a browser's name. It was left as it is.
+- A switch that changes the LEVEL of a series for many engines waits for whatever restores the level: the fleet is
+  widened to "warehouse first" only once the coin factor table exists (ops 7205 refuses without it).
