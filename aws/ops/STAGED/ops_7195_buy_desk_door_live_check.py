@@ -66,6 +66,13 @@ def main():
         cfg = fn["Configuration"]
         check(cfg.get("Handler") == "new_sources_door.lambda_handler" and cfg.get("State") == "Active" and cfg.get("LastUpdateStatus") == "Successful",
               "handler %s, state %s, last update %s at %s (%s s, %s MB)" % (cfg.get("Handler"), cfg.get("State"), cfg.get("LastUpdateStatus"), cfg.get("LastModified", "")[:16], cfg.get("Timeout"), cfg.get("MemorySize")))
+        try:                                           # the engine is released through an alias: its schedules start what "live" points at
+            alias = lam.get_alias(FunctionName=FN, Name="live")
+            live = lam.get_function_configuration(FunctionName=FN, Qualifier="live")
+            check(live.get("Handler") == "new_sources_door.lambda_handler" and live.get("CodeSha256") == cfg.get("CodeSha256"),
+                  "the alias live points at version %s: handler %s, the same code as the newest (%s)" % (alias.get("FunctionVersion"), live.get("Handler"), live.get("CodeSha256") == cfg.get("CodeSha256")))
+        except Exception as e:                          # noqa: BLE001
+            say("no alias live could be read (%s)" % type(e).__name__)
         with urllib.request.urlopen(fn["Code"]["Location"], timeout=120) as resp:
             pack = zipfile.ZipFile(io.BytesIO(resp.read()))
         same = {}
