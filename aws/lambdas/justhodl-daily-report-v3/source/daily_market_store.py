@@ -7,10 +7,41 @@ from urllib.parse import urlencode, quote
 import urllib.request
 import urllib.error
 
-from daily_market_model import CONTRACT, ET
+from daily_market_model import CONTRACT, ET, equity_source_url
 from evidence_store import capture, read_verified, public_source_url
 
 MAX_BYTES = 4 * 1024 * 1024
+REFUSALS = (401, 402, 403)          # Polygon (Massive) will not answer this account: the warehouse is asked, under its own name
+
+
+def warehouse_mode():
+    """'first' / 'off' when the fleet's switch puts the warehouse before Polygon for this engine, else 'auto'."""
+    try:
+        import massive_standin
+        how = massive_standin.mode()
+        return how if how in ('first', 'off') else 'auto'
+    except Exception:
+        return 'auto'
+
+
+def warehouse(client, bucket, request, url, deadline):
+    """The warehouse's answer to the same request, retained under the provider name 'warehouse'; None when it has none.
+
+    The bytes kept are the warehouse's own answer (they say so: "stand_in"); they are never retained as Polygon's."""
+    if deadline - time.monotonic() < 3: raise TimeoutError('market acquisition budget exhausted')
+    try:
+        import massive_standin
+        raw = massive_standin.stand_in(url)
+    except Exception:
+        return None
+    if not raw: return None
+    if len(raw) > MAX_BYTES: raise ValueError('warehouse response exceeds bound')
+    received = datetime.now(timezone.utc)
+    evidence = capture(client, bucket, 'warehouse', equity_source_url('warehouse', request), raw, received)
+    if read_verified(client, bucket, evidence) != raw:
+        raise ValueError('retained source readback differs')
+    return {'request': request, 'response': json.loads(raw), 'evidence': evidence,
+            'acquired_at': received.isoformat()}
 
 
 def fetch(url, headers, deadline):
@@ -50,16 +81,26 @@ def collect(client, bucket, symbols, names, polygon_key, budget_seconds=400):
     start = end-timedelta(days=400)
     universe = list(dict.fromkeys(symbols))
     out = {'contract': CONTRACT, 'universe': universe, 'equities': {}, 'crypto': None, 'errors': {}}
+    how = warehouse_mode()
     def stock(symbol):
         request = {'symbol': symbol, 'start': start.isoformat(), 'end': end.isoformat(), 'multiplier': 1,
                    'timespan': 'day', 'adjusted': True, 'sort': 'desc', 'limit': 50000}
         url = 'https://api.polygon.io/v2/aggs/ticker/'+quote(symbol, safe='')+'/range/1/day/'+start.isoformat()+'/'+end.isoformat()+'?adjusted=true&sort=desc&limit=50000'
-        result = source(client, bucket, 'polygon', url, request, {'Authorization': 'Bearer '+polygon_key}, deadline)
+        result = warehouse(client, bucket, request, url, deadline) if how != 'auto' else None
+        if result is None:
+            if not polygon_key: raise LookupError('MISSING_PROVIDER_CREDENTIAL')
+            try:
+                result = source(client, bucket, 'polygon', url, request, {'Authorization': 'Bearer '+polygon_key}, deadline)
+            except urllib.error.HTTPError as exc:
+                if exc.code not in REFUSALS or how != 'auto': raise
+                result = warehouse(client, bucket, request, url, deadline)
+                if result is None: raise
         result['name'] = names.get(symbol, symbol)
         return result
     def safe_error(exc):
+        if isinstance(exc, LookupError) and str(exc) == 'MISSING_PROVIDER_CREDENTIAL': return 'MISSING_PROVIDER_CREDENTIAL'
         return 'HTTP_'+str(exc.code) if isinstance(exc, urllib.error.HTTPError) else type(exc).__name__
-    if polygon_key:
+    if polygon_key or how != 'auto':
         with ThreadPoolExecutor(max_workers=3) as pool:
             futures = {pool.submit(stock, symbol): symbol for symbol in universe}
             for future in as_completed(futures):
@@ -96,6 +137,9 @@ def verify_sources(sources, read):
         request = item['request']
         if evidence['provider'] == 'polygon':
             expected = 'https://api.polygon.io/v2/aggs/ticker/'+quote(request['symbol'], safe='')+'/range/1/day/'+request['start']+'/'+request['end']+'?adjusted=true&sort=desc&limit=50000'
+        elif evidence['provider'] == 'warehouse':
+            if 'stand_in' not in item['response']: raise ValueError('market response origin differs from the provider named')
+            expected = equity_source_url('warehouse', request)
         elif evidence['provider'] == 'coingecko':
             expected = 'https://api.coingecko.com/api/v3/coins/markets?'+urlencode({**request, 'sparkline': 'false'})
         else: raise ValueError('market provider differs')

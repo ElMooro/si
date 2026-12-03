@@ -43,6 +43,24 @@ class SectorTests(unittest.TestCase):
         before=deepcopy(self.packet);actual=replay.restore(self.packet,model.SYMBOLS,self.objects.__getitem__)
         self.assertEqual(actual,self.sources);self.assertEqual(before,self.packet)
         p,s,o=fixtures(('SMH',));self.assertIsNone(replay.restore(p,model.SYMBOLS,o.__getitem__)['SMH'])
+    def test_a_warehouse_original_is_replayed_under_its_own_name_and_never_under_polygons(self):
+        symbol='XLK';src=deepcopy(self.sources[symbol])
+        response={**src['response'],'stand_in':{'source':'fmp-price-bank','newest':'2026-09-18','not_carried':['vw','n']}}
+        raw=model.encoded(response);digest=model.sha(raw)
+        url=replay.public_source_url(daily_market_model.equity_source_url('warehouse',src['request']));key='data/evidence/warehouse/'+model.sha(url.encode())+'/'+digest+'.bin.gz'
+        objects={key:raw};src['response']=response;src['evidence']={**src['evidence'],'provider':'warehouse','source_url':url,'sha256':digest,'key':key,'bytes':len(raw)}
+        self.assertEqual(replay.original(src,symbol,objects.__getitem__),src)
+        row=daily_market_model.equity(src,STAMP)
+        self.assertEqual(row['evidence']['provider'],'warehouse');self.assertIn('warehouse end-of-day files',row['price_kind'])
+        self.assertEqual(row['history'],daily_market_model.equity(self.sources[symbol],STAMP)['history'],'the same bars measure the same')
+        named=deepcopy(src);named['evidence']['provider']='polygon'                      # the warehouse answer under Polygon's name
+        with self.assertRaisesRegex(ValueError,'request identity'):replay.original(named,symbol,objects.__getitem__)
+        other=deepcopy(src);other['evidence']['provider']='yahoo'
+        with self.assertRaisesRegex(ValueError,'request identity'):replay.original(other,symbol,objects.__getitem__)
+        moved=deepcopy(src);moved['request']['end']='2026-09-18'                          # another window is another original
+        with self.assertRaisesRegex(ValueError,'request identity'):replay.original(moved,symbol,objects.__getitem__)
+        polygon=deepcopy(self.sources[symbol]);polygon['evidence']['provider']='warehouse'   # Polygon's bytes under the warehouse's name
+        with self.assertRaisesRegex(ValueError,'request identity'):replay.original(polygon,symbol,self.objects.__getitem__)
     def test_provider_compiler_current_and_input_tampering_fail(self):
         p=deepcopy(self.packet);p['stocks']['XLK']['price']+=1
         with self.assertRaisesRegex(ValueError,'Published market'):replay.restore(p,model.SYMBOLS,self.objects.__getitem__)

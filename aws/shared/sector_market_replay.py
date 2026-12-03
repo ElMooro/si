@@ -54,12 +54,16 @@ def original(source,symbol,read):
     if request.get('symbol')!=symbol:raise ValueError('Market source symbol differs')
     # The reviewed aggregate compiler separately validates all request fields,
     # calendar bounds, row dates, finite OHLCV, count and pagination semantics.
-    url='https://api.polygon.io/v2/aggs/ticker/'+quote(symbol,safe='')+'/range/1/day/'+str(request.get('start'))+'/'+str(request.get('end'))+'?adjusted=true&sort=desc&limit=50000'
+    # An original is Polygon's own, or the warehouse's answer under the warehouse's own name (daily_market_model).
+    provider=evidence.get('provider')
+    if provider not in daily_market_model.EQUITY_PROVIDERS:raise ValueError('Market original request identity differs')
+    if provider=='polygon':url='https://api.polygon.io/v2/aggs/ticker/'+quote(symbol,safe='')+'/range/1/day/'+str(request.get('start'))+'/'+str(request.get('end'))+'?adjusted=true&sort=desc&limit=50000'
+    else:url=daily_market_model.equity_source_url(provider,{'symbol':symbol,'start':request.get('start'),'end':request.get('end')})
     url=public_source_url(url)
     digest=evidence.get('sha256','')
-    if (evidence.get('contract')!='source-evidence.v1' or evidence.get('provider')!='polygon' or evidence.get('captured') is not True
+    if (evidence.get('contract')!='source-evidence.v1' or evidence.get('captured') is not True
         or evidence.get('source_url')!=public_source_url(url) or not re.fullmatch('[a-f0-9]{64}',digest)
-        or evidence.get('key')!='data/evidence/polygon/'+sha(url.encode())+'/'+digest+'.bin.gz'
+        or evidence.get('key')!='data/evidence/'+provider+'/'+sha(url.encode())+'/'+digest+'.bin.gz'
         or type(evidence.get('bytes')) is not int or not 0<evidence['bytes']<=MAX):raise ValueError('Market original request identity differs')
     raw=read(evidence['key'])
     if not isinstance(raw,bytes) or len(raw)!=evidence['bytes'] or sha(raw)!=digest or json.loads(raw)!=source.get('response'):raise ValueError('Market original bytes differ')

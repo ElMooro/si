@@ -4,6 +4,14 @@ Polygon aggregates are ET daily windows, split adjusted, not dividend total
 returns or executable closing-auction fills. CoinGecko changes are explicitly
 provider reported. Neither ticker identity nor current adjusted history proves
 historical point-in-time security-master or corporate-action availability.
+
+An equity original is retained under the name of the provider that gave it and
+no other: "polygon" for Polygon's (Massive's) own bytes, "warehouse" for the
+answer this system's warehouse gives in the same shape (the end-of-day price
+bank and the whole-market day files, put together by massive_standin) when
+Polygon is refused or no longer asked. A warehouse answer says so in its own
+bytes ("stand_in") and is never accepted under Polygon's name, nor Polygon's
+under the warehouse's.
 """
 from calendar import monthrange
 from copy import deepcopy
@@ -14,6 +22,21 @@ from zoneinfo import ZoneInfo
 
 CONTRACT = 'daily-market-sources.v1'
 ET = ZoneInfo('America/New_York')
+EQUITY_PROVIDERS = ('polygon', 'warehouse')
+WAREHOUSE_ORIGIN = 'https://justhodl-dashboard-live.s3.amazonaws.com/data/warm/fmp/historical-price-eod-full/'
+
+
+def equity_source_url(provider, request):
+    """The one request address a retained equity original may carry, by provider (before public_source_url)."""
+    symbol, window = str(request['symbol']), (str(request['start']), str(request['end']))
+    if not re.fullmatch(r'[A-Z][A-Z.\-]{0,6}', symbol) or not all(re.fullmatch(r'\d{4}-\d{2}-\d{2}', day) for day in window):
+        raise ValueError('unsupported equity request identity')
+    if provider == 'polygon':
+        return 'https://api.polygon.io/v2/aggs/ticker/'+symbol+'/range/1/day/'+window[0]+'/'+window[1]+'?adjusted=true&sort=desc&limit=50000'
+    if provider == 'warehouse':
+        # the price bank's own file of the symbol (its name writes a class share with a dash), and the window asked of it
+        return WAREHOUSE_ORIGIN+symbol.replace('.', '-')+'.json.gz?symbol='+symbol+'&range='+window[0]+'_'+window[1]+'&sort=desc&limit=50000'
+    raise ValueError('market provider differs')
 
 
 def clock(value):
@@ -65,8 +88,15 @@ def comparison(rows, target, current, tolerance=7):
 
 
 def equity(source, generated_at):
-    acquired, now, evidence = receipt(source, 'polygon', generated_at)
+    provider = (source.get('evidence') or {}).get('provider')
+    if provider not in EQUITY_PROVIDERS:
+        raise ValueError('unsupported equity provider')
+    acquired, now, evidence = receipt(source, provider, generated_at)
     request, payload = source['request'], source['response']
+    if ('stand_in' in payload) != (provider == 'warehouse'):
+        raise ValueError('response origin differs from the provider named')
+    if provider == 'warehouse' and not (isinstance(payload['stand_in'], dict) and isinstance(payload['stand_in'].get('source'), str) and payload['stand_in']['source']):
+        raise ValueError('warehouse answer does not name its files')
     symbol = request['symbol']
     if not re.fullmatch(r'[A-Z][A-Z.\-]{0,6}', symbol):
         raise ValueError('unsupported equity symbol')
@@ -146,6 +176,10 @@ def equity(source, generated_at):
         out['sma'+str(count)] = sum(closes[-count:])/count if len(closes) >= count and status == 'fresh' else None
     out['technical_definitions'] = {'sma': 'arithmetic mean of the last N observed completed daily closes; no signal',
                                     'eligibility': 'descriptive measurements only'}
+    if provider == 'warehouse':
+        # the same fields, worded for where these bars came from; a Polygon row is unchanged by this branch
+        out['identity_scope'] = 'US ticker as the warehouse end-of-day price bank names it in this vintage; not a permanent historical security identifier'
+        out['price_kind'] = 'completed ET daily close from the warehouse end-of-day files ('+payload['stand_in']['source']+')'
     return out
 
 

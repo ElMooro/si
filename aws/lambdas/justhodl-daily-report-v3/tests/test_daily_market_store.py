@@ -77,5 +77,98 @@ class MarketStoreTests(unittest.TestCase):
         self.assertEqual(got['crypto']['response'][0]['last_updated'],'2026-09-18T21:59:00Z')
         self.assertEqual(market.verify_sources(got,lambda k:gzip.decompress(s3.objects[k])),2)
 
+    # ---- the warehouse as a provider under its own name (Khalid, 2026-12-02: the research archive names the warehouse)
+    def warehouse_body(self):
+        body=dict(stock()['response']);body['stand_in']={'source':'fmp-price-bank','newest':'2026-09-17','not_carried':['vw','n']}
+        return json.dumps(body,separators=(',',':')).encode()
+
+    def refused(self,code=403):
+        import urllib.error
+        def fake_fetch(url,headers,deadline):
+            if 'coingecko' in url:return json.dumps(coins()['response']).encode(),datetime.fromisoformat(NOW)
+            self.asked.append(url)
+            raise urllib.error.HTTPError(url,code,'Forbidden',None,None)
+        return fake_fetch
+
+    def test_a_refusal_is_answered_by_the_warehouse_and_retained_under_its_own_name(self):
+        import massive_standin
+        s3=client();self.asked=[];body=self.warehouse_body();handed=[]
+        def stand_in(url,now=None):
+            handed.append(url)
+            return body if '/AAA/' in url else None
+        with patch.object(market,'fetch',self.refused()),patch.object(market,'datetime') as dt,patch.object(massive_standin,'stand_in',stand_in),patch.object(market,'warehouse_mode',lambda:'auto'):
+            dt.now.return_value=datetime.fromisoformat(NOW)
+            got=market.collect(s3,'test',['AAA','BBB'],{'AAA':'Alpha'},'fixture-provider-key')
+        self.assertEqual(got['errors'],{'BBB':'HTTP_403'},'a stock the warehouse has no answer for keeps the refusal')
+        self.assertEqual(len(self.asked),2,'Polygon was asked first for both')
+        self.assertTrue(all('apiKey' not in u and 'fixture-provider-key' not in u for u in handed))
+        item=got['equities']['AAA'];ev=item['evidence']
+        self.assertEqual((ev['provider'],item['name']),('warehouse','Alpha'))
+        self.assertTrue(ev['key'].startswith('data/evidence/warehouse/') and 'polygon' not in ev['key'])
+        self.assertEqual(ev['source_url'],'https://justhodl-dashboard-live.s3.amazonaws.com/data/warm/fmp/historical-price-eod-full/AAA.json.gz?symbol=AAA&range=2025-08-13_2026-09-17&sort=desc&limit=50000')
+        self.assertEqual(gzip.decompress(s3.objects[ev['key']]),body,'the bytes kept are the warehouse answer itself')
+        self.assertNotIn('fixture-provider-key',json.dumps(got))
+        reader=lambda key:gzip.decompress(s3.objects[key])
+        self.assertEqual(market.verify_sources(got,reader),2)
+        from daily_market_model import build
+        out=build(got,NOW)
+        row=out['stocks']['AAA']
+        self.assertEqual((row['evidence']['provider'],row['date'],row['quality']['status']),('warehouse','2026-09-17','fresh'))
+        self.assertIn('warehouse end-of-day files (fmp-price-bank)',row['price_kind'])
+        self.assertEqual(out['quality']['errors'],{'BBB':'HTTP_403'})
+        # the same bars under Polygon's name are the same measurements: only the wording of where they came from differs
+        named=build({'contract':CONTRACT,'universe':['AAA'],'equities':{'AAA':stock()},'crypto':None,'errors':{}},NOW)['stocks']['AAA']
+        self.assertEqual({k:v for k,v in row.items() if k not in ('evidence','price_kind','identity_scope','name')},
+                         {k:v for k,v in named.items() if k not in ('evidence','price_kind','identity_scope','name')})
+        self.assertEqual(named['price_kind'],'completed ET daily aggregate close')
+
+    def test_neither_provider_is_ever_retained_or_read_under_the_others_name(self):
+        from daily_market_model import build,equity
+        s3=client();body=self.warehouse_body()
+        # a warehouse answer filed as Polygon's: refused by the compiler
+        fake=stock();fake['response']=json.loads(body)
+        with self.assertRaisesRegex(ValueError,'origin differs'):equity(fake,NOW)
+        # Polygon's bytes filed as the warehouse's: refused by the compiler and by the replay check
+        eq=stock();raw=json.dumps(eq['response']).encode()
+        from daily_market_model import equity_source_url
+        eq['evidence']=capture(s3,'test','warehouse',equity_source_url('warehouse',eq['request']),raw,datetime.fromisoformat(NOW))
+        with self.assertRaisesRegex(ValueError,'origin differs'):equity(eq,NOW)
+        sources={'contract':CONTRACT,'universe':['AAA'],'equities':{'AAA':eq},'crypto':None,'errors':{}}
+        with self.assertRaisesRegex(ValueError,'origin differs'):market.verify_sources(sources,lambda key:gzip.decompress(s3.objects[key]))
+        self.assertEqual(build(sources,NOW)['quality']['errors']['AAA'],'INVALID_SOURCE_RESPONSE')
+        # a warehouse original whose address names another stock or another window is not this request's original
+        good=stock();good['response']=json.loads(body)
+        good['evidence']=capture(s3,'test','warehouse',equity_source_url('warehouse',{**good['request'],'symbol':'BBB'}),body,datetime.fromisoformat(NOW))
+        sources['equities']['AAA']=good
+        with self.assertRaisesRegex(ValueError,'request identity'):market.verify_sources(sources,lambda key:gzip.decompress(s3.objects[key]))
+        with self.assertRaisesRegex(ValueError,'market provider differs'):equity_source_url('yahoo',good['request'])
+        other=stock();other['evidence']['provider']='yahoo'
+        with self.assertRaisesRegex(ValueError,'unsupported equity provider'):equity(other,NOW)
+
+    def test_the_fleets_switch_puts_the_warehouse_first_and_other_failures_stay_failures(self):
+        import massive_standin
+        body=self.warehouse_body()
+        for how,held,asked,provider in (('first',True,0,'warehouse'),('off',True,0,'warehouse'),('first',False,1,None),('auto',True,1,'warehouse')):
+            s3=client();self.asked=[]
+            with patch.object(market,'fetch',self.refused()),patch.object(market,'datetime') as dt,patch.object(massive_standin,'stand_in',lambda url,now=None:body if held else None),patch.object(market,'warehouse_mode',lambda:how):
+                dt.now.return_value=datetime.fromisoformat(NOW)
+                got=market.collect(s3,'test',['AAA'],{},'fixture-provider-key')
+            self.assertEqual(len(self.asked),asked,how)
+            self.assertEqual(got['equities'].get('AAA',{}).get('evidence',{}).get('provider'),provider,how)
+            if provider is None:self.assertEqual(got['errors'],{'AAA':'HTTP_403'})
+        # a failure that is not a refusal is not papered over: the warehouse is not asked in its place
+        s3=client();self.asked=[];called=[]
+        with patch.object(market,'fetch',self.refused(500)),patch.object(market,'datetime') as dt,patch.object(massive_standin,'stand_in',lambda url,now=None:called.append(url) or body),patch.object(market,'warehouse_mode',lambda:'auto'):
+            dt.now.return_value=datetime.fromisoformat(NOW)
+            got=market.collect(s3,'test',['AAA'],{},'fixture-provider-key')
+        self.assertEqual((got['errors'],called),({'AAA':'HTTP_500'},[]))
+        # with the warehouse first no credential is needed for what it holds; without one the rest says so
+        s3=client();self.asked=[]
+        with patch.object(market,'fetch',self.refused()),patch.object(market,'datetime') as dt,patch.object(massive_standin,'stand_in',lambda url,now=None:body if '/AAA/' in url else None),patch.object(market,'warehouse_mode',lambda:'first'):
+            dt.now.return_value=datetime.fromisoformat(NOW)
+            got=market.collect(s3,'test',['AAA','BBB'],{},'')
+        self.assertEqual((sorted(got['equities']),got['errors'],self.asked),(['AAA'],{'BBB':'MISSING_PROVIDER_CREDENTIAL'},[]))
+        self.assertEqual(market.warehouse_mode() in ('auto','first','off'),True)
+
 
 if __name__=='__main__':unittest.main()
