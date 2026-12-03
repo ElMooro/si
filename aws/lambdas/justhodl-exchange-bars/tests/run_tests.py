@@ -218,6 +218,46 @@ def test_the_coins_are_massives_own_the_most_traded_first():
     assert B.windows(None, "2026-12-02", B.first_day("ZECUSD", "2026-12-02")) == [("2021-12-29", "2026-12-02")], "a coin's first fill is one request"
 
 
+def test_a_coins_volume_factor_is_the_median_of_the_days_both_hold():
+    days = ["2026-11-%02d" % d for d in range(20, 28)]
+    # worldwide: 1,000,000 dollars at a close of 10 = 100,000 coins a day; Massive's venues: 4,000 coins, one wild day
+    rows = {"AAAUSD": {d: {"date": d, "close": 10.0, "volume": 1_000_000.0} for d in days},
+            "FEWUSD": {d: {"date": d, "close": 1.0, "volume": 500.0} for d in days[:3]},
+            "ZEROUSD": {d: {"date": d, "close": 2.0, "volume": 0.0} for d in days}}
+    files = {d: {"results": [{"T": "X:AAAUSD", "v": 4000.0, "c": 10.0}, {"T": "X:FEWUSD", "v": 5.0}, {"T": "X:ZEROUSD", "v": 7.0}, {"T": "C:EURUSD", "v": 9.0}, "junk"]} for d in days}
+    files[days[3]]["results"][0] = {"T": "X:AAAUSD", "v": 400000.0, "c": 10.0}
+    theirs = B.massive_volumes(files)
+    assert theirs[days[0]] == {"AAAUSD": 4000.0, "FEWUSD": 5.0, "ZEROUSD": 7.0} and B.massive_volumes({"x": None, "y": {"results": []}}) == {}
+    got = B.volume_scale(rows, theirs, before={"FEWUSD": {"k": 0.5, "days": 9, "from": "2026-10-01", "through": "2026-10-20"}, "GONEUSD": {"k": 0.2, "days": 6}, "BAD": {"k": None}})
+    assert got["AAAUSD"] == {"k": 0.04, "days": 8, "from": days[0], "through": days[-1]}, "the median: one wild day does not move it"
+    assert got["FEWUSD"]["k"] == 0.5 and got["FEWUSD"]["through"] == "2026-10-20", "three common days are not a measure: the factor it had stands"
+    assert got["GONEUSD"]["k"] == 0.2 and "ZEROUSD" not in got and "BAD" not in got
+    assert B.volume_scale({"HUGEUSD": {d: {"date": d, "close": 1.0, "volume": 1.0} for d in days}}, {d: {"HUGEUSD": 100.0} for d in days}) == {}, "a hundred times the world is a broken figure"
+
+
+def test_the_table_carries_a_market_factor_and_the_day_file_uses_both():
+    coins = {"C%02dUSD" % i: {"k": 0.01 * (i + 1), "days": 20, "from": "2026-11-01", "through": "2026-11-28"} for i in range(25)}
+    table = B.scale_table(coins, None, "2026-12-03T00:20:00+00:00")
+    assert table["schema"] == "coin-volume-scale.v1" and table["market"] == {"k": 0.13, "coins": 25} and list(table["coins"]) == sorted(coins)
+    few = B.scale_table({"AUSD": {"k": 0.5, "days": 9}}, {"market": {"k": 0.03, "coins": 300}}, "t")
+    assert few["market"] == {"k": 0.03, "coins": 300}, "too few coins to speak for the market: the market factor it had stands"
+    assert B.factor(table, "C00USD") == 0.01 and B.factor(table, "NEWUSD") == 0.13 and B.factor(None, "C00USD") is None and B.factor({"coins": {"X": {"k": 99}}}, "X") is None
+    kept = {"C00USD": {"2026-12-01": {"date": "2026-12-01", "close": 10.0, "volume": 1_000_000.0}}, "NEWUSD": {"2026-12-01": {"date": "2026-12-01", "close": 2.0, "volume": 1000.0}}}
+    doc, n = B.day_file("2026-12-01", kept, ["C00USD", "NEWUSD"], table)
+    by = {r["T"]: r for r in doc["results"]}
+    assert n == 2 and by["X:C00USD"]["v"] == 1000.0 and by["X:NEWUSD"]["v"] == 65.0 and "volume factor" in doc["sources"][0]
+    plain, _ = B.day_file("2026-12-01", kept, ["C00USD"])
+    assert plain["results"][0]["v"] == 100000.0 and "volume factor" not in plain["sources"][0], "without a table the day file is what it was"
+
+
+def test_the_engine_measures_while_massives_files_are_fresh_and_lets_the_factors_stand_after():
+    import lambda_function as L
+    src = open(L.__file__, encoding="utf-8").read()
+    assert 'SCALE = SHELF + "_index/coin-volume-scale.json.gz"' in src and "B.SCALE_FRESH_DAYS" in src and '"standing"' in src
+    assert "fresh_table[\"coins\"] != (was.get(\"coins\") or {})" in src, "the table is written only when a factor changed"
+    assert B.SCALE_FILES == 28 and B.SCALE_MIN_DAYS == 5 and B.SCALE_LOOKBACK_DAYS >= B.SCALE_FILES + 7
+
+
 def test_a_day_row_is_massives_shape_and_its_volume_is_coins():
     row = B.day_row("BTCUSD", {"date": "2026-12-01", "open": 59542.0, "high": 61414.0, "low": 59228.4, "close": 59565.43, "volume": 11711813184.0})
     assert row["T"] == "X:BTCUSD" and (row["o"], row["h"], row["l"], row["c"]) == (59542.0, 61414.0, 59228.4, 59565.43)

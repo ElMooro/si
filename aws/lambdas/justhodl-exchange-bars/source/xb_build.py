@@ -7,7 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 import math
 import re
 
-VERSION = "1.1.0"                   # 1.0.0 (ops 7137): twelve named symbols.  1.1.0 (ops 7160, 7161): every coin of Massive's own day files + the day file
+VERSION = "1.2.0"                   # 1.2.0 (ops 7191): a coin's volume factor - Massive's venues over the worldwide figure - measured while Massive's files are there.  1.1.0: every coin of Massive's day files + the day file
 # What Massive is asked for that the FMP price bank does not keep (audit ops 7134, 2026-12-01): coins and three crosses.
 COINS = ("BTCUSD", "ETHUSD", "SOLUSD", "XRPUSD", "DOGEUSD", "AVAXUSD", "LINKUSD", "ADAUSD", "PEPEUSD")
 CROSSES = ("AUDJPY", "EURJPY", "NZDJPY")
@@ -33,6 +33,11 @@ FROZEN_AFTER = 2                    # Massive's own file missing this many days 
 RETRY_DAYS = 7                      # a coin FMP has no history of is asked again after this many days
 DAYS_BACK = 7                       # the days a run looks back over
 COIN_RE = re.compile(r"[A-Z0-9]{1,12}USD")
+SCALE_FILES = 28                    # Massive's newest day files a coin's volume factor is measured over
+SCALE_MIN_DAYS = 5                  # fewer common days than this is not a measure
+SCALE_LOOKBACK_DAYS = 40            # how far back a coin's own rows are kept in hand for the measure
+SCALE_FRESH_DAYS = 3                # Massive's newest day file older than this: nothing is measured, the kept factors stand
+SCALE_MAX = 5.0                     # a factor above this is a broken figure on one side, not a venue share
 DAY_MS = 86400000
 
 
@@ -160,15 +165,70 @@ def recent(doc, since):
     return out
 
 
-def day_row(symbol, row):
-    """One coin's finished day in Massive's field names, or None.  v is coins, as Massive's is: FMP's dollars traded / the close."""
+def massive_volumes(files):
+    """{day: {symbol: coins traded}} of Massive's own whole-market coin files ({day: document})."""
+    out = {}
+    for day, doc in (files or {}).items():
+        rows = doc.get("results") if isinstance(doc, dict) else None
+        got = {}
+        for x in rows or []:
+            if isinstance(x, dict) and str(x.get("T") or "").startswith("X:"):
+                v = num(x.get("v"))
+                if v is not None and v > 0:
+                    got[str(x["T"])[2:]] = v
+        if got:
+            out[day] = got
+    return out
+
+
+def volume_scale(rows_by_symbol, massive_by_day, before=None):
+    """{symbol: {"k", "days", "from", "through"}}: a coin's volume on Massive's venues over the same coin's volume
+    worldwide (FMP's dollars traded / the close), the MEDIAN of the days both hold.
+
+    Measured 2026-12-03 (ops 7191, 307 coins): the worldwide figure is 31 times Massive's at the median coin (1.3 to 399
+    times across coins), so a series fed by Massive and continued by the warehouse would jump.  A factor fitted on older
+    days and tried on the newest seven put the scaled figure at 0.998 of Massive's at the median, within half to double
+    on 263 of 307.  A coin with too few common days keeps the factor it had (`before`); so does every coin once Massive's
+    files stop."""
+    out = {s: dict(v) for s, v in (before or {}).items() if isinstance(v, dict) and num(v.get("k"))}
+    for symbol, rows in (rows_by_symbol or {}).items():
+        ratios = []
+        for day, coins in massive_by_day.items():
+            theirs, row = coins.get(symbol), (rows or {}).get(day)
+            if not theirs or not isinstance(row, dict):
+                continue
+            c, dollars = num(row.get("close")), num(row.get("volume"))
+            if c and c > 0 and dollars and dollars > 0:
+                ratios.append((day, theirs / (dollars / c)))
+        if len(ratios) < SCALE_MIN_DAYS:
+            continue
+        vals = sorted(r for _, r in ratios)
+        k = vals[len(vals) // 2]
+        if 0 < k <= SCALE_MAX:
+            out[symbol] = {"k": float("%.6g" % k), "days": len(ratios), "from": min(d for d, _ in ratios), "through": max(d for d, _ in ratios)}
+    return out
+
+
+def scale_table(coins, before, generated_at):
+    """The document the stand-in reads: every coin's factor and the market's own (the median coin's), for a coin that has none."""
+    ks = sorted(v["k"] for v in coins.values())
+    market = {"k": ks[len(ks) // 2], "coins": len(ks)} if len(ks) >= DAY_MIN else (before or {}).get("market")
+    return {"schema": "coin-volume-scale.v1", "generated_at": generated_at,
+            "what": "A coin's volume on Massive's venues over the same coin's volume worldwide (FMP's dollars traded / the close): the median of the days "
+                    "both hold. The stand-in multiplies the worldwide figure by it, so a coin's volume keeps the level engines were fed by Massive.",
+            "market": market, "coins": {s: coins[s] for s in sorted(coins)}}
+
+
+def day_row(symbol, row, k=None):
+    """One coin's finished day in Massive's field names, or None.  v is coins, as Massive's is: FMP's dollars traded / the
+    close, times the coin's volume factor when one is given (the level of Massive's venues)."""
     c = num(row.get("close"))
     if c is None or c <= 0:
         return None
     out = {"T": "X:" + symbol}
     dollars = num(row.get("volume"))
     if dollars is not None and dollars >= 0:
-        out["v"] = round(dollars / c, 6)
+        out["v"] = round(dollars / c * (k if k else 1.0), 6)
     for ours, theirs in (("o", "open"), ("c", "close"), ("h", "high"), ("l", "low")):
         v = num(row.get(theirs))
         if v is not None:
@@ -178,16 +238,24 @@ def day_row(symbol, row):
     return out
 
 
-def day_file(day, kept, coins):
+def factor(table, symbol):
+    """A coin's volume factor from the table: its own, else the market's, else None."""
+    hit = ((table or {}).get("coins") or {}).get(symbol) or (table or {}).get("market") or {}
+    k = num(hit.get("k")) if isinstance(hit, dict) else None
+    return k if k and 0 < k <= SCALE_MAX else None
+
+
+def day_file(day, kept, coins, table=None):
     """(the whole-market coin file of one day in Massive's shape, how many coins are in it).  kept: {symbol: {date: row}}."""
     rows = []
     for symbol in sorted(coins):
         row = (kept.get(symbol) or {}).get(day)
-        got = day_row(symbol, row) if row else None
+        got = day_row(symbol, row, factor(table, symbol)) if row else None
         if got:
             rows.append(got)
+    how = "v = FMP's dollars traded / the close" + (", times the coin's volume factor (the level of Massive's venues)" if table else "")
     doc = {"adjusted": True, "queryCount": len(rows), "resultsCount": len(rows), "status": "OK", "request_id": "stand-in", "results": rows,
-           "sources": ["fmp historical-price-eod/full, as the warehouse keeps it; v = FMP's dollars traded / the close"]}
+           "sources": ["fmp historical-price-eod/full, as the warehouse keeps it; " + how]}
     return doc, len(rows)
 
 

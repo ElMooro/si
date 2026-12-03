@@ -25,7 +25,7 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=180)
-    assert run.returncode == 0 and '15 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
+    assert run.returncode == 0 and '18 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
 
 
 def test_it_asks_fmp_only_and_the_key_is_never_printed():
@@ -75,7 +75,10 @@ def test_the_coin_market_is_massives_own_and_the_built_day_file_never_shadows_ma
     assert 'DAY = SHELF + "grouped-crypto/%s/%s.json.gz"' in src and 'BUILT = SHELF + "_built/grouped-crypto/%s/%s.json.gz"' in src
     assert '_kept("grouped-" + market, "%s/%s" % (day[:4], day), now)' in stand_in, 'the stand-in reads the day file the engine writes'
     assert src.count('_put(DAY %') == 1 and 'if run >= B.FROZEN_AFTER:\n            if not dry:\n                _put(DAY % (d[:4], d), doc)' in src
-    assert 'FROZEN_AFTER = 2' in pure and 'out["v"] = round(dollars / c, 6)' in pure, "FMP's volume of a coin is dollars traded; Massive's v is coins"
+    assert 'FROZEN_AFTER = 2' in pure and 'out["v"] = round(dollars / c * (k if k else 1.0), 6)' in pure, "FMP's volume of a coin is dollars traded; Massive's v is coins (times the coin's factor when one is kept)"
+    # 1.2.0: the coin's volume factor - Massive's venues over the worldwide figure - is measured here and read by the stand-in from one object
+    assert 'SCALE = SHELF + "_index/coin-volume-scale.json.gz"' in src and 'SCALE_MAX = 5.0' in pure
+    assert src.count('_put(SCALE,') == 1 and 'B.SCALE_FRESH_DAYS' in src, "written in one place, and only while Massive's own files are fresh"
     assert 'COIN_RE = re.compile(r"[A-Z0-9]{1,12}USD")' in pure and 'UNIVERSE_DAYS = 1800' in pure
     assert 'delete_object' not in src
 

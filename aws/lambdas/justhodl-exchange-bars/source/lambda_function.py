@@ -50,6 +50,7 @@ BUDGET_S = 480
 SHELF = "data/warm/massive-standin/"
 DAY = SHELF + "grouped-crypto/%s/%s.json.gz"                  # the stand-in reads this one before the Polygon bank's
 BUILT = SHELF + "_built/grouped-crypto/%s/%s.json.gz"         # a built copy kept beside Massive's own; no engine reads it
+SCALE = SHELF + "_index/coin-volume-scale.json.gz"             # every coin's volume factor; the stand-in multiplies by it
 MASSIVE_DAYS = "data/warm/polygon-bank/grouped-crypto/"       # Massive's own day files, as the Polygon bank keeps them
 DAY_KEY_RE = re.compile(r"/(\d{4}-\d{2}-\d{2})\.json\.gz$")
 
@@ -90,14 +91,14 @@ def _massive_days():
             return out
 
 
-def day_files(now, kept, coins, massive_days, dry):
+def day_files(now, kept, coins, massive_days, dry, table=None):
     """Build the whole-market coin file of the last days from the histories kept; say what was written where."""
     days = [(now.date() - timedelta(days=i)).isoformat() for i in range(1, B.DAYS_BACK + 1)]
     run = B.missing_run(days, massive_days)
     holding = sum(1 for s in coins if kept.get(s))
     account = {"coins_with_a_history": holding, "massive_file_missing_days_running": run, "built_beside_massive": [], "written_in_massives_place": [], "not_the_market": {}}
     for d in (days[:run] if run >= B.FROZEN_AFTER else days[:2]):
-        doc, n = B.day_file(d, kept, coins)
+        doc, n = B.day_file(d, kept, coins, table)
         if not B.enough(n, holding):
             account["not_the_market"][d] = n                   # FMP has not closed that day for most coins yet: the next run takes it
             continue
@@ -137,10 +138,11 @@ def lambda_handler(event, context):
     asked = event.get("symbols")
     whole = not (isinstance(asked, list) and asked)
     symbols = list(B.SYMBOLS) if whole else [str(s).upper() for s in asked][:40]
-    coins, massive_days, before = [], {}, {}
+    coins, massive_days, before, massive_files = [], {}, {}, {}
     if whole:
         massive_days = _massive_days()
-        market = B.universe([_get(massive_days[d]) for d in sorted(massive_days)[-B.UNIVERSE_FILES:]])
+        massive_files = {d: _get(massive_days[d]) for d in sorted(massive_days)[-B.SCALE_FILES:]}
+        market = B.universe([massive_files[d] for d in sorted(massive_files)[-B.UNIVERSE_FILES:]])
         if dry and event.get("limit"):
             market = market[:int(event["limit"])]
         coins = list(B.COINS) + [c for c in market if c not in B.SYMBOLS][:B.UNIVERSE_MAX]
@@ -148,7 +150,8 @@ def lambda_handler(event, context):
         before = (_get(MANIFEST) or {}).get("symbols") or {}
     key = managed_secret(("FMP_KEY", "FMP_API_KEY"), ("/justhodl/fmp/api-key",))
     since = (now - timedelta(days=B.DAYS_BACK + 1)).date().isoformat()
-    out, calls, recent = {}, 0, {}
+    since_scale = (now - timedelta(days=B.SCALE_LOOKBACK_DAYS)).date().isoformat()
+    out, calls, recent, measured = {}, 0, {}, {}
     for symbol in symbols:
         rec = {}
         out[symbol] = rec
@@ -160,6 +163,7 @@ def lambda_handler(event, context):
         if newest_theirs and newest_theirs >= (now - timedelta(days=FRESH_DAYS)).date().isoformat():
             rec["left_to_the_price_bank"] = newest_theirs
             recent[symbol] = B.recent(theirs, since)
+            measured[symbol] = B.recent(theirs, since_scale)
             continue
         kept = _get(ROOT + symbol + ".json.gz")
         kept = kept if isinstance(kept, list) else None
@@ -198,14 +202,35 @@ def lambda_handler(event, context):
                 recent[symbol] = B.recent(kept, since)
             continue
         recent[symbol] = B.recent(doc, since)
+        measured[symbol] = B.recent(doc, since_scale)
         if not dry and (added or changed):
             _put(ROOT + symbol + ".json.gz", doc)
             rec["written"] = True
-    day_account = day_files(now, recent, coins, massive_days, dry) if whole else None
+    table, scale_account = None, None
+    if whole:
+        was = _get(SCALE) or {}
+        table = was if was.get("coins") else None
+        newest_massive = max(massive_files, default=None)
+        if newest_massive and newest_massive >= (now - timedelta(days=B.SCALE_FRESH_DAYS + 1)).date().isoformat():
+            wanted = {s: rows for s, rows in measured.items() if B.COIN_RE.fullmatch(s)}
+            factors = B.volume_scale(wanted, B.massive_volumes(massive_files), was.get("coins"))
+            if len(factors) >= B.DAY_MIN:
+                fresh_table = B.scale_table(factors, was, now.isoformat(timespec="seconds"))
+                scale_account = {"coins": len(factors), "measured_through_the_newest_file": sum(1 for s in wanted if (factors.get(s) or {}).get("through") == newest_massive),
+                                 "market": fresh_table["market"], "massive_files": [min(massive_files), newest_massive]}
+                if not dry and fresh_table["coins"] != (was.get("coins") or {}):
+                    _put(SCALE, fresh_table)
+                    scale_account["written"] = True
+                table = fresh_table
+            else:
+                scale_account = {"not_measured": "%d coins have enough common days: fewer than %d" % (len(factors), B.DAY_MIN)}
+        else:
+            scale_account = {"standing": "Massive's newest coin file is %s: nothing is measured, the factors kept stand (%d coins)" % (newest_massive, len((was.get("coins") or {})))}
+    day_account = day_files(now, recent, coins, massive_days, dry, table) if whole else None
     summary = {"engine": ENGINE, "version": B.VERSION, "generated_at": now.isoformat(timespec="seconds"), "dry_run": dry, "symbols": out,
                "fmp_requests": calls, "seconds": round(time.time() - started, 1)}
     if whole:
-        summary["coin_market"] = {"coins": len(coins), "read_from": sorted(massive_days)[-B.UNIVERSE_FILES:], "day_file": day_account}
+        summary["coin_market"] = {"coins": len(coins), "read_from": sorted(massive_days)[-B.UNIVERSE_FILES:], "day_file": day_account, "volume_scale": scale_account}
     if not dry:
         if not whole:                                          # a run of a few named symbols keeps what the manifest says of the rest
             was = _get(MANIFEST) or {}
