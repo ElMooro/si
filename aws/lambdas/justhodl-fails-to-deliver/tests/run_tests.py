@@ -145,8 +145,24 @@ class Arithmetic(unittest.TestCase):
         self.assertEqual(B.average_volume([]), {})
 
     def test_classes(self):
-        self.assertEqual([B.class_of(x) for x in ("CS", "ETF", "adrc", "PFD", "WARRANT", None, "XYZ")],
-                         ["Stock", "Fund", "ADR", "Preferred", "Warrant or right", B.NOT_LISTED, "Other"])
+        self.assertEqual([B.class_of(x) for x in ("CS", "ETF", "adrc", "PFD", "WARRANT", "UNIT", "SP", None, "XYZ")],
+                         ["Stock", "Fund", "ADR", "Preferred", "Other", "Other", "Other", B.NOT_LISTED, "Other"])
+        self.assertTrue(all(B.class_of(x) in B.CLASSES for x in ("CS", "ETF", "ADRC", "PFD", "RIGHT", None, "anything")))
+
+    def test_a_share_count_that_cannot_be_this_securitys_makes_no_figure(self):
+        """ops 7224, real records: PARA read 284% of shares outstanding and LICN 2,011% - a reused ticker, a count from
+        before a reverse split. A balance above half the count is not measured against it."""
+        f, n = folded(), len(DATES)
+        unfit = B.row("STND", f.series["STND"], n, shares_out=100_000)                 # 83,000 of 100,000
+        self.assertTrue(unfit["so_unfit"])
+        self.assertTrue(all(k not in unfit for k in ("so", "pso", "thr")))
+        edge = B.row("STND", f.series["STND"], n, shares_out=166_000)                  # exactly half: still measured
+        self.assertEqual((edge["pso"], "so_unfit" in edge), (50.0, False))
+        fell = B.row("GONE", f.series["GONE"], n, shares_out=10_000)                   # 9,000 the date before, none now
+        self.assertTrue(fell["so_unfit"])
+        rows = [unfit, B.row("FUND", f.series["FUND"], n, shares_out=50_000_000)]
+        self.assertEqual([r["s"] for r in B.boards(rows)["largest_of_shares_out"]], ["FUND"])
+        self.assertEqual(B.headline(B.totals(f.series, n), rows, n)["share_count_set_aside"], 1)
 
 
 class Bucket:
@@ -239,7 +255,8 @@ class Handler(unittest.TestCase):
         self.assertNotIn("so", fund)                                       # a share count of zero is no share count
         self.assertEqual(desk["table"], {"key": "data/fails-to-deliver/table.json", "rows": 5, "cols": list(B.COLS)})
         self.assertIs(desk["calls_eligible"], False)
-        self.assertEqual(len(desk["notes"]), 5)
+        self.assertEqual(len(desk["notes"]), 6)
+        self.assertEqual(desk["rules"]["classes"], list(B.CLASSES))
         table = json.loads(db.objects["data/fails-to-deliver/table.json"])
         self.assertEqual(len(table["rows"]), 5)
         hist = json.loads(db.objects["data/fails-to-deliver/h/%s.json" % B.bucket_of("STND")])

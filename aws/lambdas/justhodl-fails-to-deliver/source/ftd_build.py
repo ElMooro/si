@@ -26,9 +26,12 @@ STANDING_DAYS = 13              # the close-out horizon the rule gives a thresho
 CLEARED_LOOKBACK = 10           # a symbol that left the list within this many dates is still shown, as cleared
 BUCKETS = 256
 
-CLASS = {"CS": "Stock", "ADRC": "ADR", "ADRP": "ADR", "ADRR": "ADR", "ETF": "Fund", "ETN": "Fund", "ETV": "Fund", "ETS": "Fund", "FUND": "Fund",
-         "PFD": "Preferred", "WARRANT": "Warrant or right", "RIGHT": "Warrant or right", "UNIT": "Unit", "SP": "Structured product", "OS": "Stock"}
+CLASS = {"CS": "Stock", "OS": "Stock", "ADRC": "ADR", "ADRP": "ADR", "ADRR": "ADR", "ETF": "Fund", "ETN": "Fund", "ETV": "Fund", "ETS": "Fund", "FUND": "Fund",
+         "PFD": "Preferred"}                # warrants, rights, units and structured products are "Other"
 NOT_LISTED = "Not on the exchange list"
+CLASSES = ("Fund", "Stock", "ADR", "Preferred", "Other", NOT_LISTED)        # every class a document can carry; the page draws these
+FIT_SHARE = 0.5                 # a balance above half the share count: the count does not fit this security (ops 7224:
+                                # reused tickers and counts from before a reverse split read 284% and 2,011% of shares outstanding)
 
 
 def number(text):
@@ -167,9 +170,12 @@ def row(symbol, cells, n_dates, name="", kind=None, shares_out=None, adv=None):
            "mx": int(cells[peak_at][0]), "mxd": peak_at, "a20": int(round(sum(window) / len(window))),
            "recs": now[3] or cells[newest][3]}
     if shares_out and shares_out > 0:
-        out["so"] = int(shares_out)
-        out["pso"] = round(100.0 * now[0] / shares_out, 4)
-        out["thr"] = run_length(cells, last, lambda c: c[0] >= THRESHOLD_SHARES and c[0] >= THRESHOLD_SHARE * shares_out)
+        if max(now[0], before[0]) > FIT_SHARE * shares_out:
+            out["so_unfit"] = True                         # counted on the desk; no figure is made from a count that cannot be this security's
+        else:
+            out["so"] = int(shares_out)
+            out["pso"] = round(100.0 * now[0] / shares_out, 4)
+            out["thr"] = run_length(cells, last, lambda c: c[0] >= THRESHOLD_SHARES and c[0] >= THRESHOLD_SHARE * shares_out)
     if adv and adv > 0:
         out["adv"] = int(adv)
         out["dov"] = round(now[0] / adv, 3)
@@ -214,7 +220,8 @@ def headline(tot, rows, n_dates):
            "cleared": sum(1 for r in rows if r["sh"] == 0 and r["psh"] > 0),
            "standing": sum(1 for r in on if r["run"] >= STANDING_DAYS and r["sh"] >= THRESHOLD_SHARES),
            "threshold_like": sum(1 for r in on if r.get("thr", 0) >= THRESHOLD_DAYS),
-           "with_share_count": sum(1 for r in on if "so" in r), "with_volume": sum(1 for r in on if "adv" in r)}
+           "with_share_count": sum(1 for r in on if "so" in r), "with_volume": sum(1 for r in on if "adv" in r),
+           "share_count_set_aside": sum(1 for r in on if r.get("so_unfit"))}
     out["by_class"] = {k: {"usd": v[last], "securities": sum(1 for r in on if r["k"] == k)} for k, v in tot["by_class"].items()}
     return out
 

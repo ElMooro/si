@@ -55,6 +55,7 @@ NOTES = [
     "The file does not say why delivery failed. A fail is not a count of short sales, and a large balance in a fund often reflects how fund shares are created and settled.",
     "The SEC publishes each half month about two weeks after it ends. A date with no row for a security means none was reported; nothing is filled in.",
     "Dollars are shares at the SEC's own price column: the security's closing price on the day before.",
+    "A share count is used only where it can be this security's: a balance above half of it is taken as a count that does not fit (a reused ticker, a count from before a reverse split) and no figure is made from it.",
     "The threshold-like list applies Regulation SHO's test (10,000 shares or more and at least 0.5% of shares outstanding, five settlement days in a row) to these balances. It is this desk's arithmetic, not an exchange's official threshold list.",
 ]
 
@@ -190,7 +191,8 @@ def lambda_handler(event=None, context=None):
                    "observations_without_a_symbol": fold.no_symbol, "observations_not_read": fold.bad},
         "warehouse": {"classes": len(classes), "share_counts": len(shares), "volume": len(volume), "volume_sessions": sessions, "missing": missing},
         "rules": {"threshold_shares": B.THRESHOLD_SHARES, "threshold_share_of_shares_out_pct": 100 * B.THRESHOLD_SHARE, "threshold_days": B.THRESHOLD_DAYS,
-                  "standing_days": B.STANDING_DAYS, "cleared_lookback_dates": B.CLEARED_LOOKBACK, "board_rows": B.BOARD},
+                  "standing_days": B.STANDING_DAYS, "cleared_lookback_dates": B.CLEARED_LOOKBACK, "board_rows": B.BOARD,
+                  "share_count_fits_up_to_pct": 100 * B.FIT_SHARE, "classes": list(B.CLASSES)},
         "notes": NOTES, "headline": head, "totals": tot, "boards": B.boards(rows),
         "table": {"key": TABLE, "rows": len(table["rows"]), "cols": table["cols"]},
         "history": {"prefix": FOLDER + "h/", "files": len(buckets), "rule": "two hex digits: the low byte of the 32-bit FNV-1a hash of the symbol", "symbols": len(symbols)},
