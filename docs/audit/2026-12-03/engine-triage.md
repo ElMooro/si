@@ -190,3 +190,46 @@ Three things the kept records taught, each now a rule of the engine and a test:
 Hand runs of the engine on 2026-12-03, both disclosed: 17:44 UTC (ops 7225, first light) and 18:21 UTC
 (ops 7229, first run of 1.1.0). Proofs: ops 7224 (dry run on the real records), ops 7226 (the live
 site in a real browser, with screenshots).
+
+## Share Flows rebuilt on SEC filings
+
+What was found (ops 7230): `data/share-flows.json` is the recorded research document of 2026-09-25
+(1,615 issuers); the daily FMP sweep behind it (`capital-structure-source-refresh.yml`, 11,305 requests)
+has been latched failed since 2026-10-08, so `justhodl-share-flows` failed every run. The desk Khalid
+had - buybacks, dilution and insider money, with its boards - survives only as
+`tests/fixtures/legacy-capital-structure-research-page.html.txt`.
+
+What was built, beside the recorded research and without touching it:
+
+* **Engine** `justhodl-share-flows-desk` (1.0.0), once a day 08:20 UTC. It asks no provider: it reads
+  each filer's SEC company facts the warehouse keeps (`data/xbrl-raw/`, 5,893 copies), the newest close,
+  the reference shelf's share counts and the ownership feed's insider trades, and publishes
+  `data/share-flows-desk.json` and `data/share-flows-desk/table.json`. 212 seconds a run; 3,989
+  companies; buybacks of $1,188bn, dividends $728bn, stock pay $391bn, stock sold $151bn in twelve
+  months.
+* **Desk** https://justhodl.ai/share-flows-desk.html: one company, every company at a glance, eight
+  boards that each open whole, every company with filters, the rules in words. The research page
+  `share-flows.html` is as it was, with a link to the desk.
+
+Rules the three dry runs (ops 7231) taught:
+
+| Seen | Rule |
+|---|---|
+| A commodity fund trust files a 10-K: its redemptions read as a 1,050% buyback yield on each fund; a bank's notes carried the bank's buyback | Rows are a company's own listed shares only |
+| Diluted counts swing when a company moves between loss and profit (GameStop +8.4% diluted, +0.3% basic) | The basic count leads; the diluted change stands beside it |
+| A year-ago count from another filing may stand on another share basis | Both counts come from ONE filing; otherwise the row is marked and not ranked |
+| Apple's insiders' planned sales ($52.7M) flagged it as selling into its buyback | Net sales must also be 0.02% of the market value |
+| A stock merger (OMC +41%, DVN +82%) read as a buyback bluff | Bluff and wash apply only while the count is up less than 10% |
+| A company formed this year read as a death spiral | Death spiral needs three years of filings and cash from operations negative |
+| The desk would have been the first reader of the SEC ratios bank, which is still being scored beside FMP | Market value is the close times shares outstanding; the bank is not read (`test_sec_ratios.py` holds) |
+
+Switched off, nothing deleted: the schedule of `justhodl-share-flows` (ops 7234 dry run, ops 7235
+applied 20:16 UTC; ledgers `switched_off_2026_12_03_share_flows`) and the sweep's workflow (disabled
+through GitHub; its file is untouched because a test pins its cron). The refresh latch was not released.
+
+Not done, and Khalid's to decide: twelve engines read `data/share-flows.json` through
+`capital_structure_context.decision_view`, which hands them nothing by that lane's rule. They do not
+read the new desk.
+
+One hand run of the new engine on 2026-12-03, disclosed: 19:48 UTC (ops 7232). Proofs: ops 7231 (dry
+run), ops 7233 (the live site in a real browser, with screenshots).

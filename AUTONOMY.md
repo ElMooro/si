@@ -1424,3 +1424,25 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
 * **`tests/test_offline_pages.py` needs `env -u NODE_OPTIONS`** in the sandbox: the offline boundary
   approves the Node parser only when that variable is unset.
 
+### Traps banked - ops 7230-7235 (2026-12-03, Share Flows rebuilt on SEC filings)
+
+Record: `docs/audit/2026-12-03/engine-triage.md`.
+
+* **A filer is not a company.** `data/xbrl-raw/` holds every 10-K filer: commodity fund trusts, and banks
+  whose notes trade under their own tickers. Keep a row only for a listed common share (listing type
+  CS / OS / ADRC) or a fund's redemptions become a 1,050% buyback yield.
+* **Take both ends of a change from one filing.** Company facts keep every vintage of a figure. A filing
+  restates its comparatives for splits, so the newest filing's own year-ago number stands on today's
+  share basis; last year's filing does not. Match on the accession, not on the period alone.
+* **Diluted shares move without a share moving.** Potential shares count only in a profit. Lead with
+  the basic count.
+* **A new engine that reads a bank on trial breaks that bank's promise.** `test_sec_ratios.py` asserts
+  nothing reads `data/warm/sec-ratios/` while it is scored beside FMP; the deployment suite caught the
+  new desk doing so. Compute the market value from the close and the share count instead.
+* **A workflow whose cron a test pins is switched off in GitHub, not in its file**
+  (`PUT /actions/workflows/<file>/disable`; state `disabled_manually`).
+* **A new schedule is declared in the bucket's manifest too** (`config/schedule-manifest.json`): the
+  deploy creates it from `config.json`, but the reconciler reads the bucket's copy. Append the entry as
+  the repository declares it, after a backup (ops 7232).
+* **A table that scrolls sideways hides its last column.** "Nothing runs off the side" passed while
+  Flags was cut; measure `scrollWidth` against `clientWidth` of the table's own frame, on every board.
