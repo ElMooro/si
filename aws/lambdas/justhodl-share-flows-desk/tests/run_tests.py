@@ -1,5 +1,5 @@
 """Tests for justhodl-share-flows-desk: the arithmetic (sf_build) on company facts shaped as the SEC publishes them,
-and the handler end to end on an in-memory bucket. Run: python run_tests.py"""
+and the handler end to end on an in-memory bucket (cases from the dry runs of ops 7231). Run: python run_tests.py"""
 import gzip
 import io
 import json
