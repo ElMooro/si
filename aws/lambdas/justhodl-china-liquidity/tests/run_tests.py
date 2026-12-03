@@ -1,4 +1,5 @@
-"""Isolated native entry, full retained originals, definitions and calendar replay."""
+"""Isolated native entry, full retained originals, definitions and calendar replay; and, since 2026-12-03,
+the transport that keeps one stray page reference from costing the whole publication (ops 7212, 7213, 7217)."""
 from pathlib import Path
 from copy import deepcopy
 from datetime import date, timedelta

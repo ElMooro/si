@@ -1,5 +1,6 @@
 """Run the real holdings consumer and feature-bus exclusion regressions, and the by-reference tests (2.3;
-dry run ops 7211: every field a reader uses identical to 2.2, documents at a quarter of the bound)."""
+dry run ops 7211: every field a reader uses identical to 2.2, documents at a quarter of the bound), and the
+adapter tests (2.4; dry run ops 7216: 626 tickers where 2.3 saw 269, nothing 2.3 published changed)."""
 from pathlib import Path
 import sys
 import unittest

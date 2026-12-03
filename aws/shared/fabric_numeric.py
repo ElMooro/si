@@ -3,6 +3,10 @@
 Weights and strengths below are legacy heuristics, never calibrated confidence.
 No source freshness, independence, forward edge or portfolio authority is earned
 by this arithmetic. Every received occurrence survives in the source context.
+
+2026-12-03 (fabric 2.4, dry run ops 7216): three rules read where their source keeps its number today - the insider
+count in `n_insiders`, the opportunity score in `opportunity_score`, the magic-formula position in the order of
+`top_30` - and `ordinals` checks that order before any position is taken from it.
 """
 from copy import deepcopy
 from decimal import Decimal
