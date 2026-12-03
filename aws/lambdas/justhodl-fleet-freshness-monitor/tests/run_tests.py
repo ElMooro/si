@@ -556,6 +556,11 @@ def test_engine_runs_come_from_cloudwatch_counts_and_never_break_the_notice():
         assert mod.engine_runs(["justhodl-a"]) == {}
     assert "ENGINE_RUNS_UNAVAILABLE" in out.getvalue() and "SYNTHETIC_PRIVATE_DIAGNOSTIC" not in out.getvalue()
 
+    # an engine silent for three days is in trouble only when a run was due in those days
+    rhythms = {"justhodl-idle": mod.Rhythm([("rate(1 day)", None)]), "justhodl-weekly": mod.Rhythm([("rate(30 days)", None)])}
+    kept = mod.drop_not_due({**runs, "justhodl-weekly": (0, 0), "justhodl-unknown-schedule": (0, 0)}, rhythms)
+    assert kept == runs, kept
+    assert mod.drop_not_due({}, rhythms) == {} and mod.drop_not_due(None, None) == {}
     row = lambda engine: {"key": "data/%s.json" % engine, "status": "SOURCE_STALE", "source_age_h": 50.0, "artifact_age_h": 50.0, "max_age_h": 26, "engine": "justhodl-" + engine}
     line = lambda engine: mod.notice_line(row(engine), runs)
     assert "its engine FAILED every run (9 of 9 in 3 days)" in line("a") and line("a").startswith("🔴")

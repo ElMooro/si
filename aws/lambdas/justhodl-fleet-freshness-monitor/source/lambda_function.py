@@ -653,6 +653,22 @@ def engine_runs(engines, now=None):
         return {}
 
 
+def drop_not_due(runs, rhythms, now=None):
+    """An engine with no run in the window is only in trouble if a run was due in it: a weekly engine is
+    rightly silent for three days. Such engines are taken out, so nothing is said about them."""
+    now = now or datetime.now(timezone.utc)
+    start = now - timedelta(hours=RUNS_HOURS)
+    out = {}
+    for engine, (n, bad) in (runs or {}).items():
+        if n == 0:
+            rhythm = (rhythms or {}).get(engine)
+            due = rhythm.next_after(start) if rhythm else None
+            if not due or due > now - timedelta(hours=2):
+                continue
+        out[engine] = (n, bad)
+    return out
+
+
 def engine_trouble(r, runs):
     """True when the finding's engine failed runs or did not run at all in the window."""
     got = (runs or {}).get(r.get('engine'))
@@ -953,6 +969,7 @@ def lambda_handler(event=None, context=None):
     if not quiet and (new_alerts or reminder):
         # how the engines behind the findings ran: only those with a live schedule can be expected to have run
         runs = engine_runs(r.get('engine') for r in problems if r['key'] in scheduled)
+        runs = drop_not_due(runs, rhythms)
         new_alerts.sort(key=lambda r: (0 if r.get('status') in HARD_STATES else 1, 0 if engine_trouble(r, runs) else 1, -_past_limit(r)))
         standing = None
         if reminder:
