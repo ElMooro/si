@@ -51,15 +51,15 @@
     ["name", "Name", "text", ""],
     ["read", "Read", "read", "A threshold on the share count against a year before"],
     ["sh_yoy_pct", "Share count", "count", "Weighted average shares outstanding, newest period against the same period a year before, both from one filing"],
-    ["sh_3y_cagr_pct", "3 years /yr", "pct", "The yearly rate of change in the share count over three years"],
+    ["sh_3y_cagr_pct", "3y /yr", "pct", "The yearly rate of change in the share count over three years"],
     ["buyback_ttm_usd", "Buyback", "usd", "Cash paid to buy back stock, last twelve months"],
     ["buyback_yield_pct", "Yield", "pct1", "The buyback as a share of the market value"],
     ["issuance_ttm_usd", "Stock sold", "usd", "Cash raised by selling stock, last twelve months"],
     ["buyback_net_yield_pct", "Net yield", "signed", "Buyback less stock sold, as a share of the market value"],
     ["sbc_pct_mcap", "Stock pay", "pct1", "Stock-based compensation as a share of the market value"],
     ["total_shareholder_yield_pct", "Total yield", "signed", "Buyback less stock sold, plus dividends, as a share of the market value"],
-    ["insider_net", "Insiders net", "net", "Insiders' open-market buys less sells, in the window named above the boards"],
-    ["market_cap", "Market value", "usd", "The newest close times shares outstanding"],
+    ["insider_net", "Insiders", "net", "Insiders' open-market buys less sells, in the window named above the boards"],
+    ["market_cap", "Mkt value", "usd", "The newest close times shares outstanding"],
     ["flags", "Flags", "flags", ""]
   ];
 
