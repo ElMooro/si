@@ -77,18 +77,42 @@ the bus rows and the flags identical; ten references, each matching the bytes re
 code accepts the new documents. `data/best-setups.json` embeds the bus it reads (17.8 MB today) and
 shrinks with it at its next run.
 
-*Noted, not changed:* four of its sources (opportunities, insider-clusters, magic-formula,
-squeeze-fuel) contribute no stance today; the fabric is in effect trend-reversal + AI re-rating +
-Congress. That is the adapters' rule in `aws/shared/fabric_numeric.py`, to be looked at separately.
+*Live.* Deployed in e844b947; first run by hand at 16:07 UTC (ops 7217, disclosed): 4.2 MB and
+3.8 MB, 269 tickers, no whole copy of a source left.
+
+### justhodl-signal-fabric 2.4 - three adapters read what their source publishes today
+
+*Found (ops 7214, 7215).* Only trend-reversal, AI re-rating and Congress were putting anything on a
+ticker. The other sources had changed shape and the adapters had not followed:
+
+| Source | Adapter expected | Document carries today |
+|---|---|---|
+| insider-clusters | a count in `insiders` | `insiders` is the list of people; the count is `n_insiders` |
+| magic-formula | a list named rows / top / ranked / top_50 / stocks, with a position | `top_30`, best first; `magic_rank` is the SUM of two ranks (16 ... 2204) |
+| opportunities | rows / opportunities / ranked / results with `score` | `all` (1,240 companies) with `opportunity_score` |
+| squeeze-fuel | `rows` with `squeeze_score` | rebuilt as SEC fails-to-deliver research; no score any more - nothing to read |
+
+*Repair.* The rules are unchanged (two or more insiders, top thirty, a score of sixty); only where each
+finds its number is. A position is read from `top_30` only when the list's order checks against the
+sums; otherwise no rank is read and the sum is never taken for a position. What a row states stays
+authoritative. A stance now names the row it was read from (its place in `source_context` and the
+row's SHA-256) instead of carrying second, third and fourth copies of it: every row is still published
+whole, once.
+
+*Also seen:* `data/squeeze-fuel.json` lists 18,542 CUSIPs under the published folder. They come from
+the SEC's public fails-to-deliver files, but nothing else under `data/` carries security identifiers;
+raised with the owner, not changed here.
 
 ### justhodl-china-liquidity - one stray link no longer costs the whole publication
 
-*Cause (ops 7212).* Under its research store every request goes through a recording transport that
-declares one government host and at most 64 requests a run, and answers anything else by refusing the
-WHOLE run ("Undeclared provider request"). The engine's page walk follows whatever a PBoC release page
-links to. From 2026-11-12 the newest release page carried a link to another site; the walk asked for
-it at request 44, and nothing was published for three weeks. The run was also at its limits: 46 s of
-its 80 s went to FRED, and two listing pages that no longer exist cost four refused requests.
+*Cause (ops 7212, confirmed by ops 7217).* Under its research store every request goes through a
+recording transport that declares one government host and at most 64 requests a run, and answers
+anything else by refusing the WHOLE run ("Undeclared provider request"). The engine's page walk
+follows whatever a PBoC release page links to. From 2026-11-13 the release page carried the PBoC's
+new assistant link, `/AiWza/index.html#/...`: an address with a part after "#", which that transport
+refuses. The walk asked for it as its sixth reference, every day, and nothing was published for three
+weeks. The run was also at its limits: 46 s of its 80 s went to FRED, and two listing pages that no
+longer exist cost four refused requests.
 
 *Repair, in the transport's own two functions only* (`_edge`, `_html` - the original calculation and
 walk are pinned to their pre-research form by the engine's tests and are untouched):
@@ -99,6 +123,11 @@ walk are pinned to their pre-research form by the engine's tests and are untouch
 * a page the edge reports gone (404 / 410) is not asked a second time directly.
 
 Tests reproduce the three-week refusal without the guard and hold the repair (30 pass).
+
+*Live.* Dry run on the day's real pages (ops 7213): completes. Deployed in e844b947; first run by
+hand at 16:07 UTC (ops 7217, disclosed): published in 88 s after 38 requests - the first document
+since 2026-11-12. 88 s is close to the 95 s by which the last write must begin, most of the final ten
+spent on navigation pages, so the transport now stops asking at 70 s.
 
 *Known, left as they are (inside the pinned walk):* the same month on two listings makes its
 newest-first sort fail for that run (the CN flow is then absent, the publication is not affected); the

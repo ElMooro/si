@@ -76,12 +76,17 @@ def main():
             page.goto("%s/macro-leads.html?t=%d#china-calendar" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
 
             r.section("1. macro-leads.html - China monetary and price research")
+            page.wait_for_timeout(3000)             # the sign-in script may reload the page once
             seen = {}
             for _ in range(40):
-                seen = page.evaluate(CHINA)
+                try:
+                    seen = page.evaluate(CHINA)
+                except Exception:                    # a navigation in flight: look again
+                    seen = {}
                 if seen.get("status") and "Loading" not in seen["status"] and seen.get("series"):
                     break
                 page.wait_for_timeout(1000)
+            r.log("address after loading: %s" % page.url.split("?")[0])
             r.log("status line: %s" % seen.get("status"))
             check(not seen.get("gate"), "the page is open (not the landing gate)")
             check(bool(seen.get("status")) and stamp[:10] in (seen.get("status") or ""), "the section shows the document published %s (page says: %s)" % (stamp[:10], (seen.get("status") or "")[:60]))
