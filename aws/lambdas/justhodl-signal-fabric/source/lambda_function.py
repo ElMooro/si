@@ -3,7 +3,14 @@
 Compound records remain inspectable context and cannot create directional votes.
 Other legacy adapters and weights remain research heuristics; grouping names does
 not establish source independence, calibrated probabilities or portfolio fit.
-Output: data/signal-fabric.json"""
+Output: data/signal-fabric.json
+
+2.3 (2026-12-03): a source is carried by reference, not by copy. Until 2.2 every source document was embedded whole
+in BOTH published documents (and again in the day's archive), so the fabric's own size followed the size of its
+sources; on 2026-12-02 one document passed the 16 MiB bound its readers enforce and the engine refused to publish at
+all. Now each source is named by what was read - key, bytes, SHA-256 of the bytes, stored version - with its
+top-level scalar fields, and every row occurrence of the declared collection is still published in full. Nothing a
+reader uses is removed: tickers, engines, occurrences, conflicts, weights and the boundary flags are unchanged."""
 import hashlib, json, math, re, time
 from copy import deepcopy
 from decimal import Decimal
@@ -18,6 +25,9 @@ from compound_research_context import BASIS as COMPOUND_CONTEXT_BASIS, read as r
 s3 = boto3.client("s3", region_name="us-east-1")
 B = "justhodl-dashboard-live"
 OUT = "data/signal-fabric.json"
+VERSION = '2.3'
+WARN_SHARE = 0.6            # say so in the log once a document passes this share of the bound
+RECEIPTS = {}               # key -> what was read this run (filled by rd)
 TICK_RX = re.compile(r"^[A-Z][A-Z0-9.\-]{0,6}$")
 DOWN_RX = re.compile(r"DOWN|UNDER|SHORT|SELL|BEAR|AVOID|TOP_FORM",
                      re.I)
@@ -170,7 +180,13 @@ def rd(key):
                 raise ValueError('Fabric source exceeds bound')
         if len(chunks) != length:
             raise ValueError('Incomplete Fabric source')
-        return __import__('sec_ftd_context').guard(key, strict(bytes(chunks), response.get('ContentEncoding', '')))
+        packet = __import__('sec_ftd_context').guard(key, strict(bytes(chunks), response.get('ContentEncoding', '')))
+        modified = response.get('LastModified')
+        RECEIPTS[key] = {'source': key, 'status': 'received', 'bytes': length,
+                         'sha256': hashlib.sha256(bytes(chunks)).hexdigest(),
+                         'version_id': response.get('VersionId') if isinstance(response.get('VersionId'), str) else None,
+                         'last_modified': modified.isoformat() if hasattr(modified, 'isoformat') else None}
+        return packet
     except Exception:
         return None
     finally:
@@ -181,9 +197,46 @@ def rd(key):
                 pass
 
 
+def packet_ref(key):
+    """What was read for `key` this run: enough to fetch the very same bytes again (stored version, SHA-256, length).
+    A hash identifies this read; it does not establish a source vintage."""
+    got = RECEIPTS.get(key)
+    return deepcopy(got) if got else {'source': key, 'status': 'receipt_unavailable'}
+
+
+SCALAR_CHARS, SCALAR_FIELDS = 256, 64
+
+
+def packet_scalars(packet):
+    """The top-level scalar fields of a received packet (its own clocks, version, counts) - never a collection, never
+    a long text, never more than a handful: this is a label for the reference, not a second copy of the source."""
+    if not isinstance(packet, dict):
+        return None
+    out = {}
+    for k in sorted(packet, key=str):
+        v = packet[k]
+        if v is None or isinstance(v, (bool, int, float)) or (isinstance(v, str) and len(v) <= SCALAR_CHARS):
+            out[k] = v
+            if len(out) == SCALAR_FIELDS:
+                break
+    return out
+
+
+def by_reference(context, key):
+    """A context object with its whole-packet copy replaced by the reference to what was read."""
+    if not isinstance(context, dict):
+        return context
+    out = {k: v for k, v in context.items() if k != 'packet'}
+    out['packet_ref'] = packet_ref(key)
+    out['packet_scalars'] = packet_scalars(context.get('packet'))
+    out['packet_retention'] = 'by_reference'
+    return out
+
+
 def lambda_handler(event=None, context=None):
     t0 = time.time()
     generated = datetime.now(timezone.utc).isoformat()
+    RECEIPTS.clear()
     cache = {}
     total_bytes = 0
 
@@ -212,7 +265,8 @@ def lambda_handler(event=None, context=None):
         key, rows, status = collection(packet, keys)
         context_key = engine + prefix
         evidence = {'source': source, 'collection': key, 'status': status,
-                    'packet': deepcopy(packet), 'occurrences': [],
+                    'packet_ref': packet_ref(source), 'packet_scalars': packet_scalars(packet),
+                    'packet_retention': 'by_reference', 'occurrences': [],
                     'source_freshness_qualified': False, 'current_vote_eligible': False,
                     'original_bytes_retained': False,
                     'observation_note': 'Received publication clocks are context, not observation freshness.'}
@@ -256,6 +310,11 @@ def lambda_handler(event=None, context=None):
     total_bytes += len(encode(compound_context))
     if total_bytes > MAX_TOTAL:
         raise ValueError('Complete Fabric context exceeds aggregate bound')
+    receipt = compound_context.get('receipt') if isinstance(compound_context.get('receipt'), dict) else {}
+    if receipt.get('status') == 'received':
+        RECEIPTS[receipt.get('source')] = {'source': receipt.get('source'), 'status': 'received',
+                                           'bytes': receipt.get('source_bytes'), 'sha256': receipt.get('source_sha256'),
+                                           'version_id': None, 'last_modified': None}
     for key, keys, _, engine in ADAPTERS:
         if engine != 'compound-aggregator':
             add_rows(read_once(key), keys, engine, key)
@@ -343,6 +402,7 @@ def lambda_handler(event=None, context=None):
             bus[row['ticker']].update(news_24h=nw.get('n_24h'), news_7d=nw.get('n_7d'), news_burst=nw.get('burst'))
     previous = read_once('data/feature-bus.json')
     boundary = {'measurement_contract': CONTRACT, 'generated_at': generated,
+                'source_packets': 'by_reference',
                 'compound_research_boundary': COMPOUND_CONTEXT_BASIS,
                 'calls_eligible': False, 'sizing_eligible': False, 'forecast_qualified': False,
                 'ranking_eligible': False, 'current_vote_eligible': False,
@@ -351,11 +411,13 @@ def lambda_handler(event=None, context=None):
                 'population_note': 'Complete received declared collections within bounds; upstream universe completeness unqualified.'}
     trace = {'source_context': source_context, 'weight_context': weights,
              'weight_inputs': {'leaderboard': lb, 'learned': learned, 'cycle': cycle},
-             'short_interest_context': {'packet': short_interest, 'current_vote_eligible': False},
+             'short_interest_context': by_reference({'packet': short_interest, 'current_vote_eligible': False,
+                                                     'note': 'Context only: no short-interest row grants a vote.'},
+                                                    'data/short-interest.json'),
              'news_context': news_packet, 'congress_context': congress,
              'holdings_context': holdings_qualification,
-             'compound_context': compound_context}
-    out = {**boundary, **trace, 'engine': 'justhodl-signal-fabric', 'version': '2.2',
+             'compound_context': by_reference(compound_context, 'data/compound-signals.json')}
+    out = {**boundary, **trace, 'engine': 'justhodl-signal-fabric', 'version': VERSION,
            'elapsed_s': round(time.time() - t0, 1),
            'architecture': 'Typed descriptive adapter research; no calibrated confidence, independent roots, current votes or portfolio authority.',
            'source_stats': source_stats, 'source_stats_semantics': 'included descriptive family occurrences after validation',
@@ -372,7 +434,9 @@ def lambda_handler(event=None, context=None):
                ('data/archive/feature-bus/' + generated[:10].replace('-', '') + '.json', bus_packet),
                ('data/fabric-events.json', events_packet), (OUT, out)]
     encoded = [(key, encode(value)) for key, value in planned]
-    if any(len(raw) > MAX_BYTES for _, raw in encoded):
+    sizes = {key: len(raw) for key, raw in encoded}
+    if any(n > MAX_BYTES for n in sizes.values()):
+        print(json.dumps({'ok': False, 'refused': 'output_exceeds_bound', 'bound': MAX_BYTES, 'bytes': sizes}))
         raise ValueError('Complete Fabric output exceeds bound; no partial population published')
     prepared = dict(encoded)
     # Literal public destinations keep the static source-to-page contract visible.
@@ -383,6 +447,10 @@ def lambda_handler(event=None, context=None):
     s3.put_object(Bucket=B, Key='data/fabric-events.json', Body=prepared['data/fabric-events.json'],
                   ContentType='application/json', CacheControl='no-cache')
     s3.put_object(Bucket=B, Key=OUT, Body=prepared[OUT], ContentType='application/json', CacheControl='no-cache')
-    print(json.dumps({'ok': True, 'bus': len(bus), 'events': 0, 'tickers': len(tickers),
-                      'conflicts': len(conflicts), 'sources': source_stats}))
+    largest = max(sizes.values())
+    print(json.dumps({'ok': True, 'version': VERSION, 'bus': len(bus), 'events': 0, 'tickers': len(tickers),
+                      'conflicts': len(conflicts), 'sources': source_stats, 'bytes': sizes,
+                      'share_of_bound': round(largest / MAX_BYTES, 3)}))
+    if largest > WARN_SHARE * MAX_BYTES:
+        print('WARN signal-fabric: largest document at %d%% of the %d-byte bound' % (round(100 * largest / MAX_BYTES), MAX_BYTES))
     return {'ok': True}

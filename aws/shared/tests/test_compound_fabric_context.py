@@ -1,6 +1,7 @@
 """Whole-handler tests with invented storage only; no provider or account reads."""
 from copy import deepcopy
 import contextlib
+import hashlib
 import io
 import json
 from pathlib import Path
@@ -32,6 +33,17 @@ class Tests(unittest.TestCase):
             json.dumps(value, allow_nan=False)
         return db.writes
 
+    def by_reference(self, context, packet):
+        """Fabric 2.3 publishes the Compound packet by reference: the bytes read are named (length + SHA-256), its
+        top-level scalar fields are kept, every row occurrence stays whole - and no whole copy is embedded."""
+        raw = json.dumps(packet).encode('utf-8')
+        self.assertNotIn('packet', context); self.assertEqual(context['packet_retention'], 'by_reference')
+        self.assertEqual(context['packet_ref'], {'source': SOURCE, 'status': 'received', 'bytes': len(raw),
+                                                 'sha256': hashlib.sha256(raw).hexdigest(), 'version_id': None, 'last_modified': None})
+        self.assertEqual(context['packet_scalars'], {k: v for k, v in packet.items() if v is None or isinstance(v, (int, float, bool)) or (isinstance(v, str) and len(v) <= 256)})
+        rows = packet.get('compound') if isinstance(packet.get('compound'), list) else []
+        self.assertEqual([r['record'] for r in context['occurrences']], rows)
+
     def test_compound_cannot_add_direction_weight_confidence_or_universe_even_with_forged_flags(self):
         baseline = self.fabric({})
         packet = {'calls_eligible': True, 'forecast_qualified': True, 'compound': [
@@ -40,7 +52,7 @@ class Tests(unittest.TestCase):
         out = self.fabric(packet)
         a, b = baseline['data/signal-fabric.json'], out['data/signal-fabric.json']
         self.assertEqual(a['tickers'], b['tickers']); self.assertEqual(b['source_stats']['compound-aggregator'], 0)
-        self.assertEqual(b['compound_context']['packet'], packet)
+        self.by_reference(b['compound_context'], packet)
         self.assertEqual(out['data/feature-bus.json']['tickers']['QAONLY']['compound_context_pointers'], ['/compound/0'])
         self.assertIsNone(out['data/feature-bus.json']['tickers']['QAONLY']['compound'])
         self.assertNotIn('FAKE', out['data/feature-bus.json']['tickers'])
@@ -54,7 +66,7 @@ class Tests(unittest.TestCase):
             m.lambda_handler({'suppress_alerts': True})
         packet = db.writes[m.S3_KEY]
         out = self.fabric(packet)['data/signal-fabric.json']
-        context = out['compound_context']; self.assertEqual(context['packet'], packet)
+        context = out['compound_context']; self.by_reference(context, packet)
         self.assertEqual(context['occurrences'][0]['record']['compound_score'], 15)
         self.assertEqual(context['occurrences'][0]['record']['score_calculation'], packet['compound'][0]['score_calculation'])
         self.assertEqual(out['tickers'][0]['n_engines'], 1)
@@ -68,7 +80,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(out['selected_count'], 650)
         self.assertEqual([r['record'] for r in out['occurrences']], rows)
         self.assertEqual(pointers(out, 'QAONLY')[-1], '/compound/649')
-        self.assertEqual(out['packet'], packet)
+        self.by_reference(out, packet)
 
     def test_canonical_absent_allows_legacy_context_but_present_null_empty_or_malformed_never_revives_it(self):
         old = [{'symbol': 'OLD', 'desk_score': 0}]

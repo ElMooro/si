@@ -87,7 +87,10 @@ class Whole(unittest.TestCase):
         self.assertEqual(out['tickers'][0]['fabric_score'], .3)
         self.assertFalse(out['current_vote_eligible']); self.assertFalse(out['source_freshness_qualified'])
         source = out['source_context']['trend-reversal']
-        self.assertEqual(source['packet']['generated_at'], '2001-01-01T00:00:00Z')
+        # 2.3: the source is carried by reference (what was read), with its own top-level clocks - never a whole copy
+        self.assertNotIn('packet', source); self.assertEqual(source['packet_retention'], 'by_reference')
+        self.assertEqual(source['packet_scalars']['generated_at'], '2001-01-01T00:00:00Z')
+        self.assertEqual((source['packet_ref']['status'], source['packet_ref']['source']), ('received', 'data/trend-reversal.json'))
         self.assertFalse(source['current_vote_eligible']); self.assertFalse(out['tickers'][0]['engines'][0]['current_vote_eligible'])
 
     def test_missing_direction_and_invalid_ticker_do_not_inflate_counts(self):
