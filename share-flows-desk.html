@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Share Flows · Buybacks, Dilution &amp; Insider Money · JustHodl.AI</title>
+<meta name="description" content="Who is really returning capital and who is quietly printing shares: buybacks, stock sold, stock pay, dividends and the change in share count of every US company, worked out from its own SEC filings, beside insiders' open-market trades.">
+<meta name="jh-primary-engine" content="justhodl-share-flows-desk">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🔬</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+h3{font-family:var(--mono);font-size:16px;font-weight:600;color:var(--txt);margin:0}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.sfd-dim{color:var(--dim);font-weight:400;font-size:12.5px}
+.sfd-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.sfd-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.sfd-status b{color:var(--txt)}
+.sfd-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.sfd-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.sfd-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.sfd-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.sfd-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.sfd-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.sfd-seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.sfd-seg button{background:var(--panel);color:var(--mute);border:0;border-right:1px solid var(--line2);padding:5px 10px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.sfd-seg button:last-child{border-right:0}
+.sfd-seg:empty{display:none}
+.sfd-seg button:hover{color:var(--txt)}
+.sfd-seg button.on{background:var(--acc);color:#12110C;font-weight:600}
+.sfd-btn{background:var(--panel);color:var(--mute);border:1px solid var(--line2);border-radius:6px;padding:5px 10px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.sfd-btn:hover{color:var(--acc);border-color:var(--acc)}
+.sfd-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.sfd-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px 10px;margin-top:10px}
+.sfd-chart{display:block;width:100%;height:auto}
+.sfd-ax{fill:#8a836f;font-family:var(--mono);font-size:10px}
+.sfd-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;max-height:720px;overflow-y:auto}
+table.sfd-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.sfd-table th,table.sfd-table td{padding:5px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.sfd-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel);position:sticky;top:0}
+table.sfd-table th[data-sort]{cursor:pointer}
+table.sfd-table th[data-sort]:hover,table.sfd-table th.on{color:var(--acc)}
+table.sfd-table .l{text-align:left}
+table.sfd-table td:nth-child(2){max-width:260px;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+table.sfd-table tbody tr:hover{background:var(--panel2)}
+.sfd-link{background:none;border:0;padding:0;color:var(--txt);font:inherit;font-weight:600;cursor:pointer;border-bottom:1px dotted var(--line2)}
+.sfd-link:hover{color:var(--acc);border-bottom-color:var(--acc)}
+#sfd-board-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+#sfd-sym-q,#sfd-q{background:var(--panel);border:1px solid var(--line2);border-radius:6px;color:var(--txt);padding:6px 9px;font-family:var(--mono);font-size:12px;width:190px;text-transform:uppercase}
+#sfd-q{text-transform:none}
+.sfd-sym-h{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 10px}
+.sfd-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+@media (max-width:720px){
+  .container{padding:16px 12px 48px}
+  .sfd-tv{font-size:18px}
+  #sfd-sym-q,#sfd-q{width:100%}
+}
+.sfd-read{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--txt);font-family:var(--mono);font-size:11px}
+.sfd-read i,.sfd-leg i,.sfd-capt i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.sfd-flag{display:inline-block;margin:0 4px 0 0;padding:1px 7px;border-radius:5px;font-family:var(--mono);font-size:10px;color:var(--txt);background:var(--panel2);border:1px solid var(--line2);white-space:nowrap}
+.sfd-mark{color:var(--acc);margin-left:2px;cursor:help}
+.sfd-bar{display:block;width:100%;height:22px;margin-top:14px}
+.sfd-legend,#sfd-flags{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
+.sfd-leg{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 9px;color:var(--mute);font-size:12px;cursor:pointer}
+.sfd-leg:hover{border-color:var(--acc);color:var(--txt)}
+.sfd-leg b{color:var(--txt);font-family:var(--mono);font-weight:600}
+.sfd-btn.on{border-color:var(--acc);color:var(--acc)}
+.sfd-kv{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.sfd-kv span{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-family:var(--mono);font-size:11.5px;color:var(--mute)}
+.sfd-kv b{color:var(--txt);font-weight:600}
+.sfd-cash{display:block;width:100%;height:auto;max-width:980px}
+.sfd-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.sfd-capt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;font-family:var(--mono);font-size:11px;color:var(--mute);margin-bottom:6px}
+.sfd-capt span{display:inline-flex;align-items:center;gap:6px}
+.sfd-capt em{font-style:normal;color:var(--dim);margin-left:auto}
+.sfd-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+#sfd-all-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+table.sfd-table td:nth-child(2){max-width:230px}
+</style>
+</head>
+<body>
+<div class="container" id="sfd-host" data-jh-axis="1">
+  <header>
+    <h1>🔬 Share Flows</h1>
+    <p class="subtitle">Buybacks, dilution and insider money. Who is really returning capital, and who is quietly printing shares: every US company's share count against a year ago, and where its cash went, worked out from its own filings with the SEC.</p>
+    <nav class="crumbs">
+      <a href="/index.html">desk</a>
+      <a href="/buyback-scanner.html">buyback scanner</a>
+      <a href="/insider.html">insiders</a>
+      <a href="/institutional-money.html">institutional money</a>
+      <a href="/share-flows.html">recorded research view</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="sfd-status" id="sfd-status" data-jh-chrome="1">Reading the desk's document…</div>
+  </header>
+
+  <section id="s-symbol" data-jh-sec="1">
+    <h2>One company <span class="sub">its share count and where its cash went</span></h2>
+    <div class="sfd-row" data-jh-chrome="1">
+      <input id="sfd-sym-q" type="search" placeholder="Symbol" aria-label="Symbol to look up" autocomplete="off" spellcheck="false">
+      <button type="button" class="sfd-btn" id="sfd-sym-go">Look up</button>
+    </div>
+    <div id="sfd-sym-body" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-glance" data-jh-sec="2">
+    <h2>At a glance <span class="sub">every company, last twelve months</span></h2>
+    <div class="sfd-tiles" id="sfd-glance" data-jh-chrome="1"></div>
+    <div id="sfd-reads" data-jh-chrome="1"></div>
+    <div id="sfd-flags" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-boards" data-jh-sec="3">
+    <h2>Boards <span class="sub">click a symbol for the company · click a heading to sort, again to turn it over</span></h2>
+    <div class="sfd-row" data-jh-chrome="1"><span class="sfd-seg" id="sfd-board-tabs"></span></div>
+    <p id="sfd-board-note"></p>
+    <div class="sfd-row" id="sfd-board-tools" data-jh-chrome="1"></div>
+    <div class="sfd-scroll" id="sfd-board-body" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-all" data-jh-sec="4">
+    <h2>Every company <span class="sub">filter by name, read or flag</span></h2>
+    <div id="sfd-all-tools" data-jh-chrome="1"></div>
+    <div class="sfd-scroll" id="sfd-all-body" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-method" data-jh-sec="5">
+    <h2>What this is, and what it is not</h2>
+    <div id="sfd-notes" data-jh-chrome="1"></div>
+  </section>
+</div>
+
+<script src="/jh-share-flows-desk.js?v=20261203a"></script>
+<script>
+(function(){ if(window.JHShareFlowsDesk) window.JHShareFlowsDesk.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script defer src="/jh-page-ai.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
