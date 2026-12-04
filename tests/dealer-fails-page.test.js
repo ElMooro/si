@@ -248,12 +248,21 @@ test('this view never speaks in the desk\'s own controls: its buttons carry data
 test('the page: both views one click apart, the desk as it was, the dealers sections pinned after it', () => {
   assert.ok(/<button type="button" data-dlview="equity" class="on" aria-pressed="true">/.test(PAGE));
   assert.ok(/<button type="button" data-dlview="dealers" aria-pressed="false">/.test(PAGE));
-  const equity = PAGE.slice(PAGE.indexOf('<div id="ftd-view-equity">'), PAGE.indexOf('<div id="ftd-view-dealers" hidden>'));
-  const dealers = PAGE.slice(PAGE.indexOf('<div id="ftd-view-dealers" hidden>'), PAGE.indexOf('<script src="/jh-fails-to-deliver.js'));
-  assert.deepEqual([...equity.matchAll(/<section id="([\w-]+)" data-jh-sec="(\d+)">/g)].map((m) => [m[1], +m[2]]),
+  assert.deepEqual([...PAGE.matchAll(/<section id="([\w-]+)" data-jh-sec="(\d+)">/g)].map((m) => [m[1], +m[2]]),
     [['s-symbol', 1], ['s-glance', 2], ['s-totals', 3], ['s-boards', 4], ['s-all', 5], ['s-method', 6]]);
-  assert.deepEqual([...dealers.matchAll(/<section id="([\w-]+)" data-jh-sec="(\d+)">/g)].map((m) => [m[1], +m[2]]),
+  assert.deepEqual([...PAGE.matchAll(/<section id="([\w-]+)" data-jh-sec="(\d+)" data-ftd-view="dealers" hidden>/g)].map((m) => [m[1], +m[2]]),
     [['s-dl-now', 7], ['s-dl-long', 8], ['s-dl-map', 9], ['s-dl-crises', 10], ['s-dl-alarms', 11], ['s-dl-daily', 12], ['s-dl-weeks', 13], ['s-dl-method', 14]]);
+  // the sections sit side by side under the page's one numbered parent: a wrapper around a view would itself be
+  // numbered, and the desk's own first section would stop being section 1 (live, 2026-12-04: it read 1.1)
+  const host = PAGE.slice(PAGE.indexOf('<div class="container" id="ftd-host" data-jh-axis="1">'), PAGE.indexOf('<script src="/jh-fails-to-deliver.js'));
+  assert.equal((host.match(/<section /g) || []).length, 14);
+  assert.ok(!/id="ftd-view-/.test(PAGE) && !/ftd-view-/.test(SRC), 'no wrapper around a view');
+  let depth = 0, sectionsAt = new Set();
+  for (const m of host.matchAll(/<(\/?)(div|section)\b[^>]*>/g)) {
+    if (m[1]) depth -= 1; else { if (m[2] === 'section') sectionsAt.add(depth); depth += 1; }
+  }
+  assert.deepEqual([...sectionsAt], [1], 'every section is a child of the numbered parent');
+  assert.ok(/querySelectorAll\("section\[data-jh-sec\]"\)/.test(SRC) && SRC.includes('get("embed")'));
   assert.ok(PAGE.indexOf('/jh-fails-to-deliver.js?v=') < PAGE.indexOf('/jh-dealer-fails.js?v=') && PAGE.indexOf('/jh-dealer-fails.js?v=') < PAGE.indexOf('JHDealerFails.mount(window)'));
   assert.ok(PAGE.includes('dealers.teaser(S.desk.dealers)'), 'the switch says the dealers\' level before the view is opened');
   const ids = [...new Set([...SRC.matchAll(/(?:\$|seg|hover)\("([\w-]+)"/g)].map((m) => m[1]).concat([...SRC.matchAll(/hover\("[\w-]+", "([\w-]+)"/g)].map((m) => m[1])))];

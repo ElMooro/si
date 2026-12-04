@@ -159,7 +159,6 @@ table.dlf-weeks thead tr:nth-child(2) th{top:26px}
     <div class="ftd-status" id="dlf-status" data-jh-chrome="1" hidden>Reading the dealers document…</div>
   </header>
 
-  <div id="ftd-view-equity">
   <section id="s-symbol" data-jh-sec="1">
     <h2>One symbol <span class="sub">its balance on every settlement date</span></h2>
     <div class="ftd-row" data-jh-chrome="1">
@@ -203,16 +202,14 @@ table.dlf-weeks thead tr:nth-child(2) th{top:26px}
     <h2>What this is, and what it is not</h2>
     <div id="ftd-notes" data-jh-chrome="1"></div>
   </section>
-  </div>
 
-  <div id="ftd-view-dealers" hidden>
-  <section id="s-dl-now" data-jh-sec="7">
+  <section id="s-dl-now" data-jh-sec="7" data-ftd-view="dealers" hidden>
     <h2>This week <span class="sub">what failed, and how unusual the last four weeks are</span></h2>
     <div class="ftd-tiles dlf-tiles" id="dlf-now" data-jh-chrome="1"></div>
     <p class="ftd-fine">The marker is the last four weeks' average against the usual week of the year before them: elevated from 2×, high from 4×, extreme from 8×. A slow climb is caught by the five-year rank instead: elevated above 95% of the last five years (and at least 1.25× normal), high at a five-year high (and at least 1.5×). A class averaging under $5bn a week raises no alarm.</p>
   </section>
 
-  <section id="s-dl-long" data-jh-sec="8">
+  <section id="s-dl-long" data-jh-sec="8" data-ftd-view="dealers" hidden>
     <h2>Since 1990 <span class="sub">hover for a week · shaded: named crises · the strip under the chart is the alarm level, taller the higher</span></h2>
     <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="dlf-class"></span><span class="ftd-seg" id="dlf-side"></span></div>
     <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="dlf-range"></span><span class="ftd-seg" id="dlf-scale"></span><span class="ftd-seg" id="dlf-smooth"></span></div>
@@ -224,7 +221,7 @@ table.dlf-weeks thead tr:nth-child(2) th{top:26px}
     <ol class="ftd-fine dlf-marks" id="dlf-marks"></ol>
   </section>
 
-  <section id="s-dl-map" data-jh-sec="9">
+  <section id="s-dl-map" data-jh-sec="9" data-ftd-view="dealers" hidden>
     <h2>Alarm map <span class="sub">every class, every week of the range chosen above: which moved, and which moved first</span></h2>
     <div class="ftd-chartwrap" data-jh-chrome="1">
       <div id="dlf-map"></div>
@@ -233,7 +230,7 @@ table.dlf-weeks thead tr:nth-child(2) th{top:26px}
     <p class="ftd-fine">Each row is one class: the higher of its two sides, and the taller the mark the higher the level. A column lit across several rows is a week when fails rose everywhere at once.</p>
   </section>
 
-  <section id="s-dl-crises" data-jh-sec="10">
+  <section id="s-dl-crises" data-jh-sec="10" data-ftd-view="dealers" hidden>
     <h2>What happened in each crisis <span class="sub">half a year either side of the named weeks</span></h2>
     <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="dlf-crisis-class"></span></div>
     <div class="dlf-cards" id="dlf-crises" data-jh-chrome="1"></div>
@@ -242,14 +239,14 @@ table.dlf-weeks thead tr:nth-child(2) th{top:26px}
     <div class="ftd-scroll" id="dlf-matrix" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-dl-alarms" data-jh-sec="11">
+  <section id="s-dl-alarms" data-jh-sec="11" data-ftd-view="dealers" hidden>
     <h2>Every alarm since 1990 <span class="sub">click a class to open the stretch on the chart · click a heading to sort</span></h2>
     <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="dlf-floor"></span><span class="ftd-seg" id="dlf-acls"></span></div>
     <div class="ftd-row" data-jh-chrome="1"><span class="ftd-count" id="dlf-alarm-count"></span><button type="button" class="ftd-btn" id="dlf-alarm-more" hidden></button></div>
     <div class="ftd-scroll" id="dlf-alarms" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-dl-daily" data-jh-sec="12">
+  <section id="s-dl-daily" data-jh-sec="12" data-ftd-view="dealers" hidden>
     <h2>Day by day <span class="sub">Treasury fails at the clearing house (FICC), the timelier count</span></h2>
     <div class="ftd-chartwrap" data-jh-chrome="1">
       <div id="dlf-daily"></div>
@@ -258,7 +255,7 @@ table.dlf-weeks thead tr:nth-child(2) th{top:26px}
     <p class="ftd-fine">Bars: one day's Treasury fails at the clearing house, to deliver and to receive added together. Line: the 20-day average. This is a different count from the weekly report above, so its level does not compare with it; it arrives a week sooner.</p>
   </section>
 
-  <section id="s-dl-weeks" data-jh-sec="13">
+  <section id="s-dl-weeks" data-jh-sec="13" data-ftd-view="dealers" hidden>
     <h2>Every week <span class="sub">newest first · billions of dollars</span></h2>
     <div class="ftd-row" data-jh-chrome="1">
       <input id="dlf-week-q" type="search" placeholder="A year or a date, e.g. 2008" aria-label="Weeks to show" autocomplete="off" spellcheck="false">
@@ -269,7 +266,7 @@ table.dlf-weeks thead tr:nth-child(2) th{top:26px}
     <div class="ftd-scroll" id="dlf-weeks" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-dl-method" data-jh-sec="14">
+  <section id="s-dl-method" data-jh-sec="14" data-ftd-view="dealers" hidden>
     <h2>What these figures are, and what they are not</h2>
     <ul class="ftd-rules" id="dlf-notes"></ul>
     <p class="ftd-fine">“All four classes” is the total the OFR's Short-term Funding Monitor draws as “Primary dealer failures to deliver or receive” (its chart of the same New York Fed report, which starts in 2015). Here that total reaches back to July 2001, and Treasuries, agency debt and agency MBS to July 1990.</p>
@@ -277,11 +274,10 @@ table.dlf-weeks thead tr:nth-child(2) th{top:26px}
     <ul class="ftd-rules" id="dlf-sources"></ul>
     <p class="ftd-fine">Document: <a href="/data/fails-to-deliver/dealers.json">data/fails-to-deliver/dealers.json</a></p>
   </section>
-  </div>
 </div>
 
 <script src="/jh-fails-to-deliver.js?v=20261203b"></script>
-<script src="/jh-dealer-fails.js?v=20261204a"></script>
+<script src="/jh-dealer-fails.js?v=20261204b"></script>
 <script>
 (function(){
   var dealers = window.JHDealerFails ? window.JHDealerFails.mount(window) : null;

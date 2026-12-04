@@ -36,7 +36,9 @@ BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/5
 MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 LOOK = """() => { const t = id => { const e = document.getElementById(id); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }, n = sel => document.querySelectorAll(sel).length,
     shown = id => { const e = document.getElementById(id); return !!e && !e.hidden && e.getBoundingClientRect().height > 0; };
-  return { equity: shown('ftd-view-equity'), dealers: shown('ftd-view-dealers'), hash: location.hash, teaser: t('dlf-teaser'), views: [...document.querySelectorAll('[data-dlview]')].map(b => b.dataset.dlview + (b.classList.contains('on') ? ' (on)' : '')),
+  return { equity: shown('s-symbol') && shown('s-method'), dealers: shown('s-dl-now') && shown('s-dl-method'), hash: location.hash,
+    loose: [...document.querySelectorAll('.jh-secbadge:not(.sub)')].filter(b => b.getBoundingClientRect().height > 0).map(b => b.textContent).filter(x => !/^§\\d+$/.test(x) || ![...document.querySelectorAll('section[data-jh-sec]')].some(s => !s.hidden && '§' + s.dataset.jhSec === x)),
+    embedOnly: [...document.querySelectorAll('section[data-jh-sec]')].filter(s => !s.hidden && s.getBoundingClientRect().height > 0).map(s => s.id), teaser: t('dlf-teaser'), views: [...document.querySelectorAll('[data-dlview]')].map(b => b.dataset.dlview + (b.classList.contains('on') ? ' (on)' : '')),
     ftdStatus: t('ftd-status'), ftdTiles: n('#ftd-glance .ftd-tile'), ftdBars: n('#ftd-totals svg rect:not(.ftd-hit)'), ftdAll: n('#ftd-all-body tbody tr'),
     status: t('dlf-status'), tiles: [...document.querySelectorAll('#dlf-now .dlf-tile')].map(e => ({ cls: e.dataset.class, level: e.dataset.level, text: e.innerText.replace(/\\s+/g, ' ').trim() })),
     lines: n('#dlf-long path.dlf-line'), bands: n('#dlf-long rect.dlf-band'), epLabels: n('#dlf-long text.dlf-ep'), strip: n('#dlf-long rect.dlf-alarm'), marks: n('#dlf-long line.dlf-mark'),
@@ -130,8 +132,8 @@ def main():
                 check(False, "the OFR bank's %s could not be compared: %s" % (mnemonic, type(e).__name__))
 
         r.section("1. the site serves the changed page and the new script")
-        want = {"/fails-to-deliver.html": ['data-dlview="dealers"', 'id="ftd-view-dealers"', "jh-dealer-fails.js", 'id="dlf-matrix"', 'data-jh-sec="14"', 'id="ftd-host"'],
-                "/jh-dealer-fails.js": ["JHDealerFails", "data-dlzoom", "timeLabels"]}
+        want = {"/fails-to-deliver.html": ['data-dlview="dealers"', 'data-ftd-view="dealers" hidden', "jh-dealer-fails.js?v=20261204b", 'id="dlf-matrix"', 'data-jh-sec="14"', 'id="ftd-host"'],
+                "/jh-dealer-fails.js": ["JHDealerFails", "data-dlzoom", "timeLabels", "section[data-jh-sec]", "hashchange"]}
         served = {}
         for _ in range(48):
             served = {}
@@ -219,7 +221,7 @@ def main():
             page.mouse.move(box[0] + box[2] * at / (len(weeks) - 1), box[1] + box[3] / 2)
             page.wait_for_timeout(300)
             moved = look(page).get("read") or ""
-            check("2008" in moved and "Extreme" in moved, "hovering over autumn 2008 reads that week and its level: %s" % moved[:230])
+            check("2008" in moved and "extreme" in moved.lower() and "Lehman" in moved, "hovering over autumn 2008 reads that week and its level: %s" % moved[:230])
             page.click("#dlf-range button[data-dlrange='1996']")
             page.click("#dlf-scale button[data-dlscale='linear']")
             page.click("#dlf-class button[data-dlcls='mbs']")
@@ -305,6 +307,8 @@ def main():
                 page.wait_for_timeout(500)
                 badges = look(page).get("badges")
             check((badges or [])[6:] == ["§7", "§8", "§9", "§10", "§11", "§12", "§13", "§14"], "the dealers sections are numbered in page order after the desk's six: %s" % (badges or [])[6:])
+            loose = look(page).get("loose")
+            check(loose == [], "no section number on the page but those of the eight sections shown%s" % ("" if not loose else ": %s" % loose))
             now = look(page)
             check(now.get("wide") == 0, "nothing runs off the side at 1440 (page overflow %s px)" % now.get("wide"))
             over = [f for f in now.get("frames") or [] if f[1] is not None and f[1] > f[2] + 1]
@@ -316,6 +320,22 @@ def main():
             back = look(page)
             check(back.get("equity") and not back.get("dealers") and back.get("hash") == "" and back.get("ftdTiles") == 7 and (back.get("badges") or [])[:6] == ["§1", "§2", "§3", "§4", "§5", "§6"],
                   "the switch goes back to the SEC view, as it was (sections %s)" % (back.get("badges") or [])[:6])
+            check(back.get("loose") == [], "and no other section number is on the page%s" % ("" if not back.get("loose") else ": %s" % back.get("loose")))
+            page.evaluate("() => { location.hash = '#dealers'; }")
+            page.wait_for_timeout(1500)
+            again = look(page)
+            check(again.get("dealers") and not again.get("equity"), "a link to #dealers followed on the open page opens the dealers view")
+            for sec, only in (("8", "s-dl-long"), ("2", "s-glance")):
+                page.goto("%s/fails-to-deliver.html?embed=%s&t=%d" % (BASE, sec, time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
+                alone = {}
+                for _ in range(30):
+                    page.wait_for_timeout(800)
+                    alone = look(page)
+                    if alone.get("embedOnly") == [only] and (only != "s-dl-long" or alone.get("lines")):
+                        break
+                check(alone.get("embedOnly") == [only], "section %s shown alone (as the home page's Add bar asks for it) draws only that section: %s" % (sec, alone.get("embedOnly")))
+                if sec == "8":
+                    snap(page, "10-section-8-alone")
             check(not errs, "no script error on the page%s" % ((": " + "; ".join(errs[:3])) if errs else ""))
             ctx.close()
             ctx = browser.new_context(viewport={"width": 390, "height": 844}, user_agent=UA, device_scale_factor=2)

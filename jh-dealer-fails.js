@@ -530,7 +530,7 @@
     }
     function drawDaily() {
       var c = dailyChart(D.daily), host = $("dlf-daily"), sec = $("s-dl-daily");
-      if (!c) { if (sec) sec.hidden = true; return; }
+      if (!c) { if (sec) { sec.setAttribute("data-dl-empty", "1"); sec.hidden = true; } return; }
       host.innerHTML = c.svg;
       var dates = D.daily.dates, text = function (i) { return "<b>" + day(dates[i]) + "</b> <span>" + fmtBn(c.values[i]) + " failed that day</span>" + (isNum(c.avg[i]) ? " <span>20-day average " + fmtBn(c.avg[i]) + "</span>" : ""); };
       hover("dlf-daily", "dlf-daily-read", c.geo, text, text(dates.length - 1));
@@ -560,9 +560,13 @@
     }
     /* the page's two views: the SEC's desk as it was, and this one; the switch keeps either one click away */
     function view(name) {
-      var dealers = name === "dealers", a = $("ftd-view-equity"), b = $("ftd-view-dealers");
-      if (a) a.hidden = dealers;
-      if (b) b.hidden = !dealers;
+      var dealers = name === "dealers";
+      /* each section is switched by itself: the page's blocks stay side by side under one parent, so the section
+         numbers (and the addresses built on them) are the ones the desk always had */
+      /* the desk's own six sections are left exactly as written; a section of this view says so itself */
+      Array.prototype.forEach.call(doc.querySelectorAll("section[data-jh-sec]"), function (el) {
+        el.hidden = (el.getAttribute("data-ftd-view") === "dealers") !== dealers || el.getAttribute("data-dl-empty") === "1";
+      });
       [["ftd-status", dealers], ["ftd-subtitle", dealers], ["dlf-status", !dealers], ["dlf-subtitle", !dealers]].forEach(function (p) { var el = $(p[0]); if (el) el.hidden = p[1]; });
       Array.prototype.forEach.call(doc.querySelectorAll("[data-dlview]"), function (btn) { btn.classList.toggle("on", btn.dataset.dlview === name); btn.setAttribute("aria-pressed", btn.dataset.dlview === name ? "true" : "false"); });
       try { if (win.history && win.history.replaceState) win.history.replaceState(null, "", dealers ? "#dealers" : win.location.pathname + win.location.search); } catch (e) {}
@@ -592,7 +596,14 @@
       } else if (t.tagName === "TH" && d.dlsort) { S.adir = S.asort === d.dlsort ? -S.adir : (d.dlsort === "name" || d.dlsort === "side" ? 1 : -1); S.asort = d.dlsort; drawAlarms(); }
     });
     doc.addEventListener("input", function (ev) { if (ev.target.id === "dlf-week-q" && D) { S.wq = ev.target.value; S.wlimit = 104; drawWeeks(); } });
-    var started = /^#dealers/.test(String((win.location || {}).hash || "")) || opt.view === "dealers" ? view("dealers") : Promise.resolve(null);
+    /* one section shown alone on another page (the home page's Add bar asks for "?embed=<section>"): a dealers
+       section opens the dealers view, or it would be asked for while still hidden */
+    var asked = "";
+    try { asked = new win.URLSearchParams(String((win.location || {}).search || "")).get("embed") || ""; } catch (e) {}
+    var alone = !!asked && Array.prototype.some.call(doc.querySelectorAll('[data-ftd-view="dealers"]'), function (el) { return el.id === asked || el.getAttribute("data-jh-sec") === asked; });
+    var started = /^#dealers/.test(String((win.location || {}).hash || "")) || alone || opt.view === "dealers" ? view("dealers") : Promise.resolve(null);
+    /* a link to "#dealers" followed while the page is already open changes the address without loading the page again */
+    if (win.addEventListener) win.addEventListener("hashchange", function () { if (/^#dealers/.test(String(win.location.hash || ""))) view("dealers"); });
     return { show: show, view: view, state: S, zoom: zoom, teaser: function (summary) { var el = $("dlf-teaser"); if (el) el.innerHTML = teaser(summary); }, started: started };
   }
   /* what the switch says of the dealers view before it is opened, from the desk's own summary of that layer */
