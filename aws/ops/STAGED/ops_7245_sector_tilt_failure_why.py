@@ -192,6 +192,56 @@ def main():
                     r.log("    providers named in its inputs: %s; origin kinds: %s" % (provs, kinds))
         except Exception as e:  # noqa: BLE001
             r.log("not read: %s %s" % (type(e).__name__, clean(e)[:160]))
+        r.section("4. the engine's own record of each request, and what may invoke it")
+        try:
+            import sector_tilt_store as T2
+            prefix = T2.PREFIX + "requests/"
+            rows = []
+            for page in s3.get_paginator("list_objects_v2").paginate(Bucket=BUCKET, Prefix=prefix):
+                for o in page.get("Contents") or []:
+                    if o["LastModified"] >= now - timedelta(days=4):
+                        rows.append(o)
+            rows.sort(key=lambda o: o["LastModified"])
+            r.log("request records under %s in the last four days: %d" % (prefix, len(rows)))
+            for o in rows[-10:]:
+                d = json.loads(s3.get_object(Bucket=BUCKET, Key=o["Key"])["Body"].read())
+                r.log("    written %s: status %s, phase %s, error %s, started %s, completed %s, generated %s" % (
+                    o["LastModified"].strftime("%m-%d %H:%M:%S"), d.get("status"), d.get("phase"), d.get("error"), str(d.get("started_at"))[:19], str(d.get("completed_at"))[:19], str(d.get("generated_at"))[:19]))
+        except Exception as e:  # noqa: BLE001
+            r.log("request records not read: %s %s" % (type(e).__name__, clean(e)[:160]))
+        try:
+            pol = json.loads(lam.get_policy(FunctionName="justhodl-sector-tilt")["Policy"])
+            for st in pol.get("Statement") or []:
+                who = st.get("Principal")
+                src = (((st.get("Condition") or {}).get("ArnLike") or {}).get("AWS:SourceArn")) or ""
+                r.log("    may invoke: %s from %s" % (clean(json.dumps(who)), clean(str(src).split(":")[-1])))
+        except Exception as e:  # noqa: BLE001
+            r.log("invoke policy not read: %s" % type(e).__name__)
+        try:
+            hits = []
+            for page in sched.get_paginator("list_schedules").paginate():
+                for sc in page.get("Schedules") or []:
+                    if (sc.get("Target") or {}).get("Arn", "").endswith(":justhodl-sector-tilt"):
+                        hits.append("%s %s (group %s)" % (sc.get("Name"), sc.get("State"), sc.get("GroupName")))
+            r.log("    schedules of any name aimed at it: %s" % (hits or "none"))
+            for h in hits:
+                try:
+                    d = sched.get_schedule(Name=h.split(" ")[0], GroupName=h.split("group ")[1].rstrip(")"))
+                    r.log("        %s: %s %s" % (d.get("Name"), d.get("ScheduleExpression"), d.get("State")))
+                except Exception as e:  # noqa: BLE001
+                    r.log("        %s not read: %s" % (h.split(" ")[0], type(e).__name__))
+        except Exception as e:  # noqa: BLE001
+            r.log("schedules not listed: %s" % type(e).__name__)
+        try:
+            doc = json.loads(s3.get_object(Bucket=BUCKET, Key="data/sector-tilt.json")["Body"].read())
+            r.log("the published tilt document now: generated %s, contract %s" % (str(doc.get("generated_at"))[:19], doc.get("contract")))
+        except Exception as e:  # noqa: BLE001
+            r.log("published document not read: %s" % type(e).__name__)
+        try:
+            vers = s3.list_object_versions(Bucket=BUCKET, Prefix="data/sector-rotation.json", MaxKeys=6).get("Versions") or []
+            r.log("the sector packet's last copies: %s" % ["%s %s B" % (v["LastModified"].strftime("%m-%d %H:%M:%S"), format(v["Size"], ",")) for v in vers if v["Key"] == "data/sector-rotation.json"][:5])
+        except Exception as e:  # noqa: BLE001
+            r.log("the sector packet's copies not listed: %s" % type(e).__name__)
         try:
             sw = json.loads(s3.get_object(Bucket=BUCKET, Key="data/warm/polygon-full/_switch.json")["Body"].read())
             r.log("the switch now: %s" % clean(json.dumps(sw))[:260])

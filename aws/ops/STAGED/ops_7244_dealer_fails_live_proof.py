@@ -132,7 +132,7 @@ def main():
                 check(False, "the OFR bank's %s could not be compared: %s" % (mnemonic, type(e).__name__))
 
         r.section("1. the site serves the changed page and the new script")
-        want = {"/fails-to-deliver.html": ['data-dlview="dealers"', 'data-ftd-view="dealers" hidden', "jh-dealer-fails.js?v=20261204b", 'id="dlf-matrix"', 'data-jh-sec="14"', 'id="ftd-host"'],
+        want = {"/fails-to-deliver.html": ['data-dlview="dealers"', 'data-ftd-view="dealers" hidden', "jh-dealer-fails.js?v=20261204b", "599 of 620 weeks", 'id="dlf-matrix"', 'data-jh-sec="14"', 'id="ftd-host"'],
                 "/jh-dealer-fails.js": ["JHDealerFails", "data-dlzoom", "timeLabels", "section[data-jh-sec]", "hashchange"]}
         served = {}
         for _ in range(48):
