@@ -11,6 +11,8 @@ and what the warehouse knows of each ticker, and publishes what a desk shows.
     data/fails-to-deliver/h/<xx>.json       every symbol's whole series, in 256 files (xx = ftd_build.bucket_of:
                                             the low byte of the symbol's FNV-1a hash), read when a symbol is opened
     data/fails-to-deliver/_state.json       what the last run read and wrote
+    data/fails-to-deliver/dealers.json      Treasuries and primary dealers: fails to deliver and to receive, weekly
+                                            from July 1990, with how unusual each week is (see dealer_fails.py)
 
 Read from the warehouse, all optional (a missing one leaves its columns empty and is named in the document):
     data/warm/massive-standin/tickers-stocks-active/latest.json.gz    what each ticker is (stock, fund, ADR ...)
@@ -21,6 +23,13 @@ The desk and the table are written every run (the freshness of the desk is the f
 file is written only when its content changed, so a day with no new SEC file writes two objects.
 The documents are keyed by SYMBOL as the SEC reports it; the reported CUSIPs stay where they are kept
 (data/squeeze-fuel.json and its record files) and are not copied here.
+
+Khalid, 2026-12-03: "add also treasuries and primary dealers fails to receive and fails to deliver ... and go back
+with all the data to 1996 so we can clearly see what happen during crisis". That layer too asks no provider. It reads
+    data/warm/nyfed-research/dealer-fails-history.json   July 1990 - March 2013, banked once (ops 7242)
+    data/settlement-fails.json                           April 2013 on, kept by justhodl-settlement-fails
+    data/repo-history/DTCC-TREASURY-FAILS.json           the FICC's daily figure, kept by the repo board (optional)
+and it never holds the equity desk back: if it cannot be built the desk says why and the last dealers document stays.
 
 Events:  {}                   the daily run
          {"dry_run": true}    read and build, write nothing, return the summary
@@ -36,6 +45,7 @@ import time
 import boto3
 from botocore.config import Config
 
+import dealer_fails as D
 import ftd_build as B
 
 ENGINE = "justhodl-fails-to-deliver"
@@ -51,6 +61,21 @@ SPLITS = ("data/warm/polygon-bank/splits/%s.json.gz", "data/warm/fmp/splits-cale
 GROUPED = "data/warm/polygon-full/grouped/%s/%s.json.gz"
 SESSIONS = 20
 READERS, WRITERS = 16, 16
+DEALERS = FOLDER + "dealers.json"
+DEALER_HISTORY = "data/warm/nyfed-research/dealer-fails-history.json"
+DEALER_PRESENT = "data/settlement-fails.json"
+DEALER_DAILY = "data/repo-history/DTCC-TREASURY-FAILS.json"
+DEALER_LATE_DAYS = 21          # the report is published eight days after its week; three weeks without one is late
+DEALER_NOTES = [
+    "These are the New York Fed's figures from the weekly report its primary dealers file (FR 2004). A week runs to Wednesday and is published on the Thursday of the week after.",
+    "A week's figure adds up the fails outstanding on each day of that week: a $50 million delivery that is four days late counts as $200 million. It is not the amount failing on one day and not a count of securities.",
+    "A fail to deliver is a sale a dealer did not deliver; a fail to receive is a purchase it did not receive. The same unsettled trade can be in both columns, and only trades with a primary dealer on one side are counted.",
+    "Treasuries include TIPS throughout and Corporate includes non-agency mortgage securities throughout, as the report had them until March 2013; since April 2013 those parts are also shown on their own. Corporate fails have been collected since July 2001, so 'All four classes' starts there.",
+    "Times normal compares the last four weeks' average with the middle week of the year before them. The five-year rank says how many of every hundred four-week averages of the five years before were lower. Elevated: twice normal, or above 95 of 100. High: four times normal, or the highest in five years. Extreme: eight times normal.",
+    "A fails charge has applied to Treasuries since May 2009 and to agency debt and agency MBS since February 2012. Fails before and after those dates are not on the same footing.",
+    "The daily series is the FICC's figure for Treasury fails as the repo board keeps it from DTCC's file: one day's fails at the clearing house, to deliver and to receive added together. It is the timelier of the two and its level does not compare with the weekly figures.",
+    "This is a record of what was reported. It makes no forecast and is no advice to trade.",
+]
 NOTES = [
     "A balance is the net number of shares that had failed to be delivered at the clearing house as of that settlement date. It is the balance outstanding, not that day's new fails.",
     "The file does not say why delivery failed. A fail is not a count of short sales, and a large balance in a fund often reflects how fund shares are created and settled.",
@@ -197,6 +222,48 @@ def enrichment(symbols, as_of, missing, dates=()):
     return classes, listed_names, shares, volume, sessions_read, counted
 
 
+def dealer_layer(generated):
+    """The Treasury and primary-dealer document, or the reason it could not be built: (document, None) or (None, why)."""
+    try:
+        bank = _doc(DEALER_HISTORY)
+        kept = _doc(DEALER_PRESENT)
+        weeks, cols = D.join(D.read_history(bank), D.present_weeks(kept.get("classes")))
+        daily = None
+        try:
+            h = _doc(DEALER_DAILY)
+            dates, values = h.get("dates") or [], h.get("values") or []
+            if dates and len(dates) == len(values) and dates == sorted(dates):
+                daily = {"dates": dates, "usd": values, "kept_by": "justhodl-repo", "publisher": "DTCC (FICC)", "document": DEALER_DAILY}
+        except Exception:  # noqa: BLE001
+            daily = None
+        check = bank.get("file_against_service") or {}
+        sources = dict(bank.get("sources") or {})
+        sources["present"] = {"publisher": "Federal Reserve Bank of New York", "title": "Primary Dealer Statistics (FR 2004), settlement fails",
+                              "kept_by": "justhodl-settlement-fails", "document": DEALER_PRESENT, "kept_at": kept.get("generated_at"),
+                              "address": "https://markets.newyorkfed.org/api/pd/"}
+        doc = D.desk(weeks, cols, generated, sources, daily)
+        age = (datetime.fromisoformat(generated).date() - datetime.fromisoformat(doc["as_of"]).date()).days
+        doc.update(engine=ENGINE, version=B.VERSION, segments=bank.get("segments"), file_against_service={k: check.get(k) for k in ("weeks", "first", "last", "cells", "equal", "differ")},
+                   quality={"newest_week": doc["as_of"], "days_old": age, "late": age > DEALER_LATE_DAYS, "late_after_days": DEALER_LATE_DAYS},
+                   notes=DEALER_NOTES + ["July 1990 to January 1998 is the New York Fed's own fails file, which it has withdrawn from its site. It is read from the Internet Archive's copy of "
+                                         "October 2012 and equals the New York Fed's service on %s of %s figures in the weeks both cover (%s to %s); from January 1998 the figures are the service's."
+                                         % (format(check.get("equal") or 0, ","), format(check.get("cells") or 0, ","), check.get("first"), check.get("last"))])
+        return doc, None
+    except Exception as e:  # noqa: BLE001
+        return None, "%s: %s" % (type(e).__name__, str(e)[:200])
+
+
+def dealer_summary(doc, why):
+    """What the desk itself says of the dealers layer: where it is and the newest week in a few figures."""
+    if doc is None:
+        return {"ok": False, "key": DEALERS, "reason": why}
+    return {"ok": True, "key": DEALERS, "as_of": doc["as_of"], "first_week": doc["weeks"][0], "weeks": len(doc["weeks"]), "late": doc["quality"]["late"],
+            "headline": doc["headline"],
+            "classes": [{"key": c["key"], "name": c["name"], "level": c["level"], "level_name": c["level_name"],
+                         **{s: None if c[s] is None else {k: c[s][k] for k in ("week", "usd_mn", "average_usd_mn", "normal_usd_mn", "x", "rank_5y", "level")} for s in D.SIDES}}
+                        for c in doc["classes"]]}
+
+
 def lambda_handler(event=None, context=None):
     event = event if isinstance(event, dict) else {}
     dry = event.get("dry_run") is True
@@ -252,6 +319,9 @@ def lambda_handler(event=None, context=None):
         "history": {"prefix": FOLDER + "h/", "files": len(buckets), "rule": "two hex digits: the low byte of the 32-bit FNV-1a hash of the symbol", "symbols": len(symbols)},
         "calls_eligible": False, "sizing_eligible": False, "forecast_qualified": False,
     }
+    dealers, dealers_why = dealer_layer(generated)
+    desk["dealers"] = dealer_summary(dealers, dealers_why)
+    dealers_raw = None if dealers is None else _encode(dealers)
     desk_raw = _encode(desk)
     table_raw = _encode({"engine": ENGINE, "version": B.VERSION, "generated_at": generated, "as_of": as_of, "dates": dates, **table})
     bucket_raw = {name: _encode({"as_of": as_of, "dates": dates, "symbols": body}) for name, body in buckets.items()}
@@ -259,7 +329,10 @@ def lambda_handler(event=None, context=None):
     result = {"ok": True, "version": B.VERSION, "dry_run": dry, "as_of": as_of, "dates": n, "files_read": files, "records": fold.records,
               "observations": fold.observations, "symbols": len(symbols), "rows": len(rows), "read_s": read_s,
               "securities": head["securities"], "usd": head["usd"], "desk_bytes": len(desk_raw), "table_bytes": len(table_raw),
-              "history_files": len(bucket_raw), "history_bytes": sum(len(v) for v in bucket_raw.values()), "missing": missing}
+              "history_files": len(bucket_raw), "history_bytes": sum(len(v) for v in bucket_raw.values()), "missing": missing,
+              "dealers": {"ok": dealers is not None, "reason": dealers_why, "bytes": None if dealers_raw is None else len(dealers_raw),
+                          "as_of": None if dealers is None else dealers["as_of"], "weeks": None if dealers is None else len(dealers["weeks"]),
+                          "highest_level": None if dealers is None else dealers["headline"]["highest_level_name"]}}
     if dry:
         result.update(history_written=None, seconds=round(time.time() - t0, 1), headline=head,
                       boards={k: [[r["s"], r["usd"], r["sh"], r["run"]] for r in v[:8]] for k, v in desk["boards"].items()})
@@ -273,7 +346,9 @@ def lambda_handler(event=None, context=None):
     with ThreadPoolExecutor(WRITERS) as pool:
         list(pool.map(lambda name: _put(FOLDER + "h/" + name + ".json", bucket_raw[name]), changed))
     _put(TABLE, table_raw)
-    _put(OUT, desk_raw)                       # the desk last: it names the table and the history it stands on
+    if dealers_raw is not None:
+        _put(DEALERS, dealers_raw)
+    _put(OUT, desk_raw)                       # the desk last: it names the table, the history and the dealers document it stands on
     _put(STATE, _encode({"engine": ENGINE, "version": B.VERSION, "written_at": generated, "as_of": as_of,
                          "summary_generated_at": summary.get("generated_at"), "history": digests, "history_written": len(changed)}))
     result.update(history_written=len(changed), seconds=round(time.time() - t0, 1))

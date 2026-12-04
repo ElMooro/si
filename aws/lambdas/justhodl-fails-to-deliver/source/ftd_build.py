@@ -19,7 +19,7 @@ Nothing is imputed: a date with no row for a security is "not reported", never a
 from datetime import date
 import math
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 FIELDS = ("settlement_date", "reported_symbol", "reported_description", "fail_balance_shares", "reported_previous_day_price")
 BOARD = 60                      # rows a board carries; the whole table is its own document
 THRESHOLD_SHARES = 10000        # Regulation SHO's threshold test: 10,000 shares or more ...
