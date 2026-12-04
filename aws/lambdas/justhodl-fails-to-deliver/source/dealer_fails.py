@@ -227,12 +227,19 @@ def join(frozen, present):
 # 1990 (October 1998, September 2001, summer 2003, early 2008, autumn 2008, September 2011 among them) - but read the
 # record agency MBS fails of late 2010 as 1.6 times normal, because fails had by then been high for a year, and read
 # corporate fails as normal through 2022, when they were the highest since 2007. The rank catches both.
+# Two things keep the rank honest (both measured on the history): a five-year high counts only with a real rise behind
+# it (corporate fails drifting up a little each year made a "five-year high" forty times at 1.1 to 1.3 times normal),
+# and a class averaging under $5bn a week raises no alarm at all (agency debt has run near $1bn a week since 2015,
+# where a doubling is a handful of trades; no other class has been that small).
 MONTH = 4                 # weeks averaged
 YEAR = 52                 # weeks of the year before them
 NEED = 26                 # of which at least this many must carry a figure
 ELEVATED, HIGH, EXTREME = 2.0, 4.0, 8.0
-RANK_ELEVATED = 95        # above 95 of every 100 four-week averages of the five years before: elevated
-RANK_HIGH = 100           # above every one of them (a five-year high): high
+RANK_ELEVATED = 95        # above 95 of every 100 four-week averages of the five years before: elevated ...
+RANK_ELEVATED_TIMES = 1.25    # ... if it is also this many times normal
+RANK_HIGH = 100           # above every one of them (a five-year high): high ...
+RANK_HIGH_TIMES = 1.5         # ... if it is also this many times normal
+SMALL = 5000              # millions: a four-week average under this raises no alarm
 RANK_NEED = 104           # four-week averages needed before a rank is said
 LEVELS = ("normal", "elevated", "high", "extreme")
 FIVE_YEARS = 260
@@ -305,12 +312,15 @@ def rank_of(averages, i):
     return min(99, int(100.0 * (below + 0.5 * sum(1 for v in part if v == averages[i])) / len(part)))
 
 
-def level_of(x, rank=None):
-    """0 normal, 1 elevated, 2 high, 3 extreme - by times normal, or by the five-year rank where that says more."""
-    if x is None and rank is None:
+def level_of(x, rank=None, average_usd_mn=None):
+    """0 normal, 1 elevated, 2 high, 3 extreme - by times normal, or by the five-year rank where that says more and
+    there is a rise behind it. None when nothing can be measured yet; 0 for an amount too small to alarm on."""
+    if x is None:
         return None
-    by_x = 0 if x is None else 3 if x >= EXTREME else 2 if x >= HIGH else 1 if x >= ELEVATED else 0
-    by_rank = 0 if rank is None else 2 if rank >= RANK_HIGH else 1 if rank >= RANK_ELEVATED else 0
+    if average_usd_mn is not None and average_usd_mn < SMALL:
+        return 0
+    by_x = 3 if x >= EXTREME else 2 if x >= HIGH else 1 if x >= ELEVATED else 0
+    by_rank = 0 if rank is None else 2 if rank >= RANK_HIGH and x >= RANK_HIGH_TIMES else 1 if rank >= RANK_ELEVATED and x >= RANK_ELEVATED_TIMES else 0
     return max(by_x, by_rank)
 
 
@@ -327,7 +337,7 @@ def measure(col):
         norm.append(None if n is None else int(round(n)))
         x.append(m)
         rank.append(r)
-        lvl.append(level_of(m, r))
+        lvl.append(level_of(m, r, a))
     return {"avg": avg, "normal": norm, "x": x, "rank": rank, "level": lvl}
 
 
@@ -357,7 +367,7 @@ def stretches(weeks, col, m, floor=1):
             cur.update(x=m["x"][i], x_week=weeks[i])
         if m["rank"][i] is not None and (cur["rank"] is None or m["rank"][i] > cur["rank"]):
             cur["rank"] = m["rank"][i]
-        cur["five_year_high"] = cur["five_year_high"] or m["rank"][i] == RANK_HIGH
+        cur["five_year_high"] = cur["five_year_high"] or (m["rank"][i] == RANK_HIGH and m["x"][i] is not None and m["x"][i] >= RANK_HIGH_TIMES)
         cur["level"] = max(cur["level"], lv)
     for s in out:
         first, last = s.pop("_first"), s.pop("_last")
@@ -446,7 +456,8 @@ def desk(weeks, cols, generated, sources, daily=None):
         "alarms": alarms, "episodes": episode_rows(weeks, cols, measured),
         "marks": [{"week": d, "text": t} for d, t in MARKS],
         "rules": {"weeks_averaged": MONTH, "weeks_of_the_year_before": YEAR, "weeks_needed": NEED, "elevated_times": ELEVATED, "high_times": HIGH,
-                  "extreme_times": EXTREME, "elevated_rank": RANK_ELEVATED, "high_rank": RANK_HIGH, "rank_weeks": FIVE_YEARS, "rank_needs": RANK_NEED,
+                  "extreme_times": EXTREME, "elevated_rank": RANK_ELEVATED, "elevated_rank_needs_times": RANK_ELEVATED_TIMES, "high_rank": RANK_HIGH,
+                  "high_rank_needs_times": RANK_HIGH_TIMES, "rank_weeks": FIVE_YEARS, "rank_needs": RANK_NEED, "no_alarm_under_usd_mn": SMALL,
                   "levels": list(LEVELS), "percentile_weeks": FIVE_YEARS, "stretch_gap_weeks": GAP,
                   "first_week": FIRST_WEEK, "service_from": SERVICE_FROM, "present_from": PRESENT_FROM, "corporate_from": CORPORATE_FROM},
         "sources": sources, "daily": daily,

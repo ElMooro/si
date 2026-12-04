@@ -171,16 +171,16 @@ class DealerHistory(unittest.TestCase):
 
 class DealerMeasures(unittest.TestCase):
     def test_times_normal_is_four_weeks_against_the_middle_week_of_the_year_before(self):
-        col = [100] * 60 + [400] * 4
-        self.assertEqual(D.average(col, 63), 400.0)
-        self.assertEqual(D.normal(col, 63), 100)                       # the year before the four weeks, not including them
-        self.assertEqual(D.average(col, 61), 250.0)
+        col = [10000] * 60 + [40000] * 4
+        self.assertEqual(D.average(col, 63), 40000.0)
+        self.assertEqual(D.normal(col, 63), 10000)                     # the year before the four weeks, not including them
+        self.assertEqual(D.average(col, 61), 25000.0)
         self.assertIsNone(D.average(col, 2))
         self.assertIsNone(D.average([1, None, 1, 1], 3))
         self.assertIsNone(D.normal(col, 20))                           # fewer than 26 weeks before
         m = D.measure(col)
         self.assertEqual((m["x"][63], m["level"][63], m["x"][60], m["level"][60]), (4.0, 2, 1.75, 0))
-        self.assertEqual((m["avg"][63], m["normal"][63]), (400, 100))
+        self.assertEqual((m["avg"][63], m["normal"][63]), (40000, 10000))
         odd = [100, 300] * 30 + [800] * 4
         self.assertEqual(D.normal(odd, 63), 200.0)                     # the middle of an even number of weeks
 
@@ -196,33 +196,43 @@ class DealerMeasures(unittest.TestCase):
         self.assertEqual(D.rank_of(old, 301), 100)                     # a high more than five years back does not count
 
     def test_the_levels(self):
-        for x, rank, level in ((1.99, None, 0), (2.0, None, 1), (3.99, 50, 1), (4.0, 0, 2), (7.99, None, 2), (8.0, None, 3),
-                               (1.0, 94, 0), (1.0, 95, 1), (1.0, 99, 1), (1.0, 100, 2), (9.0, 100, 3), (None, 100, 2), (None, 10, 0)):
+        for x, rank, level in ((1.99, None, 0), (2.0, None, 1), (3.99, 50, 1), (4.0, 0, 2), (7.99, None, 2), (8.0, None, 3), (9.0, 100, 3),
+                               (1.3, 94, 0), (1.3, 95, 1), (1.3, 100, 1), (1.24, 100, 0),      # a rank counts only with a rise behind it
+                               (1.5, 100, 2), (1.49, 100, 1), (1.6, 99, 1)):
             self.assertEqual(D.level_of(x, rank), level, (x, rank))
         self.assertIsNone(D.level_of(None, None))
+        self.assertIsNone(D.level_of(None, 100))                       # no normal yet: nothing is said
+        self.assertEqual((D.level_of(9.0, 100, 4999), D.level_of(9.0, 100, 5000), D.level_of(9.0, None, None)), (0, 3, 3))   # too small an amount to alarm on
 
     def test_a_slow_climb_is_caught_by_the_rank_though_it_never_doubles(self):
-        col = [int(1000 * 1.006 ** i) for i in range(300)]             # six tenths of a percent a week
+        col = [int(10000 * 1.018 ** i) for i in range(300)]            # 1.8 percent a week: 1.6 times normal, never twice
         m = D.measure(col)
         self.assertLess(max(v for v in m["x"] if v is not None), 2.0)
-        self.assertEqual((m["rank"][299], m["level"][299]), (100, 2))
+        self.assertEqual((m["rank"][299], m["x"][299] >= 1.5, m["level"][299]), (100, True, 2))
+        drift = [int(10000 * 1.003 ** i) for i in range(300)]          # 0.3 percent a week: a "five-year high" every week, 1.1 times normal
+        md = D.measure(drift)
+        self.assertEqual((md["rank"][299], md["x"][299] < 1.25, md["level"][299]), (100, True, 0))
+        tiny = [int(10 * 1.018 ** i) for i in range(300)]              # the same climb in an amount too small to matter
+        self.assertEqual((D.measure(tiny)["rank"][299], D.measure(tiny)["level"][299]), (100, 0))
 
     def test_a_stretch_keeps_its_peak_and_one_week_under_the_line_stays_inside(self):
-        col = [100] * 160 + [900, 900, 900, 900, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+        col = [10000] * 160 + [90000, 90000, 90000, 90000] + [10000] * 12
         weeks = wk("2000-01-05", len(col))
         m = D.measure(col)
         got = D.stretches(weeks, col, m)
         self.assertEqual(len(got), 1)
         s = got[0]
-        self.assertEqual((s["from"], s["to"], s["x"], s["x_week"], s["level"], s["top_usd_mn"], s["top_week"]), (weeks[160], weeks[166], 9.0, weeks[163], 3, 900, weeks[160]))
+        self.assertEqual((s["from"], s["to"], s["x"], s["x_week"], s["level"], s["top_usd_mn"], s["top_week"]), (weeks[160], weeks[166], 9.0, weeks[163], 3, 90000, weeks[160]))
         self.assertEqual((s["five_year_high"], s["rank"], s["weeks"]), (True, 100, 7))
         short = D.stretches(weeks[:76], col[100:], D.measure(col[100:]))[0]
         self.assertEqual((short["rank"], short["five_year_high"], short["level"]), (None, False, 3))      # under two years of history: no rank is said
-        apart = [100] * 60 + [900] * 4 + [100] * 8 + [900] * 4
+        apart = [10000] * 60 + [90000] * 4 + [10000] * 8 + [90000] * 4
         m2 = D.measure(apart)
         self.assertEqual(len(D.stretches(wk("2000-01-05", len(apart)), apart, m2)), 2)
         self.assertEqual(len(D.stretches(weeks, col, m, floor=3)), 1)
-        self.assertEqual(D.stretches(weeks, [100] * len(col), D.measure([100] * len(col))), [])
+        self.assertEqual(D.stretches(weeks, [10000] * len(col), D.measure([10000] * len(col))), [])
+        small = [100] * 160 + [900] * 4 + [100] * 12
+        self.assertEqual(D.stretches(weeks, small, D.measure(small)), [])                                 # nine times normal of very little
 
     def test_the_newest_week_says_since_when(self):
         col = [100] * 60 + [300, 120, 90, 250]
