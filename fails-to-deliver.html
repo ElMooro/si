@@ -84,23 +84,82 @@ table.ftd-table tbody tr:hover{background:var(--panel2)}
   .ftd-tv{font-size:18px}
   #ftd-sym-q,#ftd-q{width:100%}
 }
+/* the page's two views, and the Treasuries and primary dealers view (jh-dealer-fails.js) */
+.ftd-views{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+.ftd-views button{flex:1 1 300px;text-align:left;background:var(--panel);border:1px solid var(--line2);border-radius:8px;padding:10px 14px;cursor:pointer;color:var(--mute);font-family:inherit;font-size:12px;line-height:1.6}
+.ftd-views button b{display:block;font-family:var(--mono);font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--txt)}
+.ftd-views button:hover{border-color:var(--acc)}
+.ftd-views button.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.ftd-views button.on b{color:var(--acc)}
+.dlf-chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--mono);font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--txt);border:1px solid var(--line2);border-radius:10px;padding:1px 8px;white-space:nowrap;vertical-align:baseline}
+.dlf-chip i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.dlf-chip[data-level=normal],.dlf-chip[data-level=none]{color:var(--mute)}
+.dlf-tiles{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.dlf-tile[data-level=elevated]{border-color:#f5c542}
+.dlf-tile[data-level=high]{border-color:#ee6c2c}
+.dlf-tile[data-level=extreme]{border-color:#c81e4a}
+.dlf-th{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px}
+.dlf-side{display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:baseline;margin-top:8px}
+.dlf-sl{font-size:11.5px;color:var(--mute);display:inline-flex;align-items:center;gap:6px}
+.dlf-sl i{width:12px;height:3px;border-radius:2px;display:inline-block}
+.dlf-sv{font-family:var(--mono);font-size:19px;font-weight:600;text-align:right}
+.dlf-sc{grid-column:1/-1;font-size:11px;color:var(--dim);text-align:right}
+.dlf-m{margin-top:2px}
+.dlf-meter{display:block;width:100%;max-width:270px;height:auto}
+.dlf-mt{display:block;font-size:11px;color:var(--mute);margin-top:1px}
+.dlf-mt b{color:var(--txt);font-family:var(--mono)}
+.dlf-open,.dlf-zoom{font-size:11.5px}
+.dlf-open{display:inline-block;margin-top:8px}
+.dlf-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--mute);margin-bottom:4px}
+#dlf-long,#dlf-map,#dlf-daily{overflow-x:auto}
+.dlf-long,.dlf-map,.dlf-daily{min-width:760px}
+.dlf-bandkey i{background:#e8e2d4;opacity:.25}
+.dlf-ep{fill:#b5ad99;font-family:var(--mono);font-size:10px}
+.dlf-markno{fill:#F0B429;font-family:var(--mono);font-size:9.5px}
+.dlf-rowname{fill:#e8e2d4;font-size:12px}
+.dlf-peak{fill:#e8e2d4;font-family:var(--mono);font-size:10.5px;font-weight:600}
+.dlf-marks{padding-left:0;list-style:none;display:flex;flex-wrap:wrap;gap:2px 18px}
+.dlf-marks b{color:var(--acc);font-family:var(--mono)}
+.dlf-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.dlf-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
+.dlf-ct{font-weight:600;font-size:13px;color:var(--txt)}
+.dlf-cw{margin:6px 0}
+.dlf-h3{margin:24px 0 2px;font-size:13px}
+.dlf-lv{display:inline-flex;align-items:center;gap:5px;color:var(--txt)}
+.dlf-lv i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.dlf-pk{color:var(--dim);margin-left:6px}
+.dlf-na{color:var(--faint)}
+table.ftd-table th[data-dlsort]{cursor:pointer}
+table.ftd-table th[data-dlsort]:hover{color:var(--acc)}
+table.dlf-weeks td:nth-child(2),table.dlf-matrix td:nth-child(2),table.dlf-alarms td:nth-child(2){color:inherit;max-width:none}
+table.dlf-weeks th.dlf-pair{text-align:center;border-left:1px solid var(--line)}
+table.dlf-weeks thead tr:nth-child(2) th{top:26px}
+#dlf-week-q{background:var(--panel);border:1px solid var(--line2);border-radius:6px;color:var(--txt);padding:6px 9px;font-family:var(--mono);font-size:12px;width:230px}
 </style>
 </head>
 <body>
 <div class="container" id="ftd-host" data-jh-axis="1">
   <header>
     <h1>📭 Fails to deliver</h1>
-    <p class="subtitle">The balance of shares that failed to be delivered at the clearing house, for every security and every settlement date, from the SEC's own file. The market's totals, the largest balances, the ones standing longest, and any symbol's whole series.</p>
+    <p class="subtitle" id="ftd-subtitle">The balance of shares that failed to be delivered at the clearing house, for every security and every settlement date, from the SEC's own file. The market's totals, the largest balances, the ones standing longest, and any symbol's whole series.</p>
+    <p class="subtitle" id="dlf-subtitle" hidden>Treasuries, agency debt, agency mortgage securities and corporate bonds that the primary dealers failed to deliver or to receive, week by week since July 1990, from the New York Fed's own report. Every crisis since then, how unusual each week was, and which class moved first.</p>
     <nav class="crumbs">
       <a href="/index.html">desk</a>
       <a href="/institutional-money.html">institutional money</a>
       <a href="/13f.html">13f</a>
       <a href="/squeeze.html">squeeze</a>
+      <a href="/repo.html">repo</a>
       <a href="/chart.html">chart</a>
     </nav>
+    <div class="ftd-views" id="ftd-views" role="group" aria-label="What to look at" data-jh-chrome="1">
+      <button type="button" data-dlview="equity" class="on" aria-pressed="true"><b>Stocks and funds</b><span>the SEC's file, by settlement date</span></button>
+      <button type="button" data-dlview="dealers" aria-pressed="false"><b>Treasuries and primary dealers</b><span id="dlf-teaser">New York Fed, weekly since 1990</span></button>
+    </div>
     <div class="ftd-status" id="ftd-status" data-jh-chrome="1">Reading the desk's document…</div>
+    <div class="ftd-status" id="dlf-status" data-jh-chrome="1" hidden>Reading the dealers document…</div>
   </header>
 
+  <div id="ftd-view-equity">
   <section id="s-symbol" data-jh-sec="1">
     <h2>One symbol <span class="sub">its balance on every settlement date</span></h2>
     <div class="ftd-row" data-jh-chrome="1">
@@ -144,11 +203,90 @@ table.ftd-table tbody tr:hover{background:var(--panel2)}
     <h2>What this is, and what it is not</h2>
     <div id="ftd-notes" data-jh-chrome="1"></div>
   </section>
+  </div>
+
+  <div id="ftd-view-dealers" hidden>
+  <section id="s-dl-now" data-jh-sec="7">
+    <h2>This week <span class="sub">what failed, and how unusual the last four weeks are</span></h2>
+    <div class="ftd-tiles dlf-tiles" id="dlf-now" data-jh-chrome="1"></div>
+    <p class="ftd-fine">The marker is the last four weeks' average against the usual week of the year before them: elevated from 2×, high from 4×, extreme from 8×. A slow climb is caught by the five-year rank instead: elevated above 95% of the last five years (and at least 1.25× normal), high at a five-year high (and at least 1.5×). A class averaging under $5bn a week raises no alarm.</p>
+  </section>
+
+  <section id="s-dl-long" data-jh-sec="8">
+    <h2>Since 1990 <span class="sub">hover for a week · shaded: named crises · the strip under the chart is the alarm level, taller the higher</span></h2>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="dlf-class"></span><span class="ftd-seg" id="dlf-side"></span></div>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="dlf-range"></span><span class="ftd-seg" id="dlf-scale"></span><span class="ftd-seg" id="dlf-smooth"></span></div>
+    <div class="ftd-chartwrap" data-jh-chrome="1">
+      <div class="dlf-legend" id="dlf-legend"></div>
+      <div id="dlf-long"></div>
+      <div class="ftd-read" id="dlf-long-read"></div>
+    </div>
+    <ol class="ftd-fine dlf-marks" id="dlf-marks"></ol>
+  </section>
+
+  <section id="s-dl-map" data-jh-sec="9">
+    <h2>Alarm map <span class="sub">every class, every week of the range chosen above: which moved, and which moved first</span></h2>
+    <div class="ftd-chartwrap" data-jh-chrome="1">
+      <div id="dlf-map"></div>
+      <div class="ftd-read" id="dlf-map-read"></div>
+    </div>
+    <p class="ftd-fine">Each row is one class: the higher of its two sides, and the taller the mark the higher the level. A column lit across several rows is a week when fails rose everywhere at once.</p>
+  </section>
+
+  <section id="s-dl-crises" data-jh-sec="10">
+    <h2>What happened in each crisis <span class="sub">half a year either side of the named weeks</span></h2>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="dlf-crisis-class"></span></div>
+    <div class="dlf-cards" id="dlf-crises" data-jh-chrome="1"></div>
+    <h3 class="dlf-h3">Which class moved</h3>
+    <p class="ftd-fine">For each named stretch: the most the last four weeks reached against normal (or the five-year rank where that says more), and the largest week not delivered.</p>
+    <div class="ftd-scroll" id="dlf-matrix" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-dl-alarms" data-jh-sec="11">
+    <h2>Every alarm since 1990 <span class="sub">click a class to open the stretch on the chart · click a heading to sort</span></h2>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="dlf-floor"></span><span class="ftd-seg" id="dlf-acls"></span></div>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-count" id="dlf-alarm-count"></span><button type="button" class="ftd-btn" id="dlf-alarm-more" hidden></button></div>
+    <div class="ftd-scroll" id="dlf-alarms" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-dl-daily" data-jh-sec="12">
+    <h2>Day by day <span class="sub">Treasury fails at the clearing house (FICC), the timelier count</span></h2>
+    <div class="ftd-chartwrap" data-jh-chrome="1">
+      <div id="dlf-daily"></div>
+      <div class="ftd-read" id="dlf-daily-read"></div>
+    </div>
+    <p class="ftd-fine">Bars: one day's Treasury fails at the clearing house, to deliver and to receive added together. Line: the 20-day average. This is a different count from the weekly report above, so its level does not compare with it; it arrives a week sooner.</p>
+  </section>
+
+  <section id="s-dl-weeks" data-jh-sec="13">
+    <h2>Every week <span class="sub">newest first · billions of dollars</span></h2>
+    <div class="ftd-row" data-jh-chrome="1">
+      <input id="dlf-week-q" type="search" placeholder="A year or a date, e.g. 2008" aria-label="Weeks to show" autocomplete="off" spellcheck="false">
+      <span class="ftd-count" id="dlf-week-count"></span>
+      <button type="button" class="ftd-btn" id="dlf-week-more" hidden></button>
+      <button type="button" class="ftd-btn" id="dlf-save">Save every week as a file</button>
+    </div>
+    <div class="ftd-scroll" id="dlf-weeks" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-dl-method" data-jh-sec="14">
+    <h2>What these figures are, and what they are not</h2>
+    <ul class="ftd-rules" id="dlf-notes"></ul>
+    <p class="ftd-fine">“All four classes” is the total the OFR's Short-term Funding Monitor draws as “Primary dealer failures to deliver or receive” (its chart of the same New York Fed report, which starts in 2015). Here that total reaches back to July 2001, and Treasuries, agency debt and agency MBS to July 1990.</p>
+    <p class="ftd-fine">Read from:</p>
+    <ul class="ftd-rules" id="dlf-sources"></ul>
+    <p class="ftd-fine">Document: <a href="/data/fails-to-deliver/dealers.json">data/fails-to-deliver/dealers.json</a></p>
+  </section>
+  </div>
 </div>
 
 <script src="/jh-fails-to-deliver.js?v=20261203b"></script>
+<script src="/jh-dealer-fails.js?v=20261204a"></script>
 <script>
-(function(){ if(window.JHFailsToDeliver) window.JHFailsToDeliver.mount(window); })();
+(function(){
+  var dealers = window.JHDealerFails ? window.JHDealerFails.mount(window) : null;
+  if(window.JHFailsToDeliver) window.JHFailsToDeliver.mount(window).then(function(S){ if(dealers && S && S.desk) dealers.teaser(S.desk.dealers); });
+})();
 </script>
 <script defer src="/jh-nav-drawer.js"></script>
 <script defer src="/jh-page-ai.js"></script>

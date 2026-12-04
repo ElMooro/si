@@ -95,6 +95,21 @@ def main():
         above = [c for c in doc["classes"] if c["level"]]
         r.log("the engine's document: %d weeks %s .. %s, generated %s; above normal: %s" % (len(weeks), weeks[0], weeks[-1], doc["generated_at"][:19], [(c["name"], c["level_name"]) for c in above] or "none"))
 
+        r.section("0. the total is the one the OFR's monitor charts (Short-term Funding Monitor, chart 29)")
+        import gzip
+        for side, mnemonic in (("deliver", "NYPD-PD_AFtD_TOT-A"), ("receive", "NYPD-PD_AFtR_TOT-A")):
+            try:
+                kept = json.loads(gzip.decompress(s3.get_object(Bucket=BUCKET, Key="data/warm/ofr/series/%s.json.gz" % mnemonic)["Body"].read()))
+                ts = ((kept.get("payload") or {}).get(mnemonic) or {}).get("timeseries") or {}
+                ofr = {str(x[0])[:10]: x[1] for part in ts.values() if isinstance(part, list) for x in part if isinstance(x, list) and len(x) >= 2 and x[1] is not None}
+                mine = dict(zip(weeks, cols["all.%s" % side]))
+                both = sorted(d for d in ofr if mine.get(d) is not None)
+                equal = sum(1 for d in both if abs(ofr[d] - mine[d] * 1e6) < 0.5)
+                check(len(both) > 500 and equal >= len(both) - 3, "All four classes, to %s: equal to the OFR's %s on %d of the %d weeks both carry (%s .. %s; the OFR's series starts in 2015)" % (
+                    side, mnemonic, equal, len(both), both[0] if both else None, both[-1] if both else None))
+            except Exception as e:  # noqa: BLE001
+                check(False, "the OFR bank's %s could not be compared: %s" % (mnemonic, type(e).__name__))
+
         r.section("1. the site serves the changed page and the new script")
         want = {"/fails-to-deliver.html": ['data-dlview="dealers"', 'id="ftd-view-dealers"', "jh-dealer-fails.js", 'id="dlf-matrix"', 'data-jh-sec="14"', 'id="ftd-host"'],
                 "/jh-dealer-fails.js": ["JHDealerFails", "data-dlzoom", "timeLabels"]}
