@@ -1446,3 +1446,33 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   the repository declares it, after a backup (ops 7232).
 * **A table that scrolls sideways hides its last column.** "Nothing runs off the side" passed while
   Flags was cut; measure `scrollWidth` against `clientWidth` of the table's own frame, on every board.
+
+## Traps banked - ops 7236-7244 (2026-12-04, the portfolio snapshot's guard; Treasury and dealer fails since 1990)
+
+* **A traceback that passes through an entry module is not the entry module's fault.** ops 7172 showed
+  `justhodl-portfolio-snapshot` failing on every run "in" `previous_close_door.py`; the refusal was the
+  engine's own storage guard, on record since October. Read the exception's own text and look for it in
+  the repository before putting a handler back.
+* **Two protections can refuse each other for weeks.** The bucket's keep-ten-old-copies rule (ops 6571)
+  and the snapshot's "no expiry rule may reach my files" guard: nothing published since 2026-10-16.
+  ops 7236 names the rule with the guard's own test. Neither side was changed without Khalid's word.
+* **A publisher's page can be gone behind an HTTP 200.** The New York Fed's site answers every address
+  with a shell a browser fills in; the old fails page resolved to "page not found" only in a real
+  browser (ops 7239). Its guide still links to it.
+* **A withdrawn file is usable once proven.** The 1990-2012 fails file came from the Internet Archive;
+  before banking it, every week it shares with the publisher's live service was compared (5,764 of
+  5,786 figures equal, the rest later revisions) and the service's figure is used wherever both speak.
+* **An alarm rule is tried on the whole history before it is believed.** One-week multiples fired 69
+  times; a one-year "normal" grew used to a year-long record (late 2010 MBS read 1.6x); a five-year rank
+  alone cried "high" at 1.1x on a drifting series; a $1bn class doubled on a handful of trades. Each
+  rule in `dealer_fails.py` answers one of those, and says so.
+* **Two scripts on one page share one click listener's attribute names.** The desk's script acts on
+  any `data-cls`, `data-scale`, `data-sort`; the second view's buttons carry `data-dl*` only, and a test
+  holds that.
+* **Two neighbouring alarm colours need more than hue.** The stock warning and serious steps sit 13.6
+  apart (under 15: hard to tell even with full colour vision). The levels were re-stepped and a strip's
+  mark rises with its level, so a level is never colour alone.
+* **The sandbox can render a page with real data**: google-chrome, playwright and a ten-line server
+  that maps `/data/...` to local files. Look before pushing, not only after.
+* **GitHub can create a push's runs minutes late** (five to six minutes on 2026-12-04). Ask for the runs
+  by `head_sha` before deciding a push did nothing; do not dispatch a second deploy on top of it.
