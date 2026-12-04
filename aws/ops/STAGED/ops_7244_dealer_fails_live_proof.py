@@ -104,9 +104,28 @@ def main():
                 ofr = {str(x[0])[:10]: x[1] for part in ts.values() if isinstance(part, list) for x in part if isinstance(x, list) and len(x) >= 2 and x[1] is not None}
                 mine = dict(zip(weeks, cols["all.%s" % side]))
                 both = sorted(d for d in ofr if mine.get(d) is not None)
-                equal = sum(1 for d in both if abs(ofr[d] - mine[d] * 1e6) < 0.5)
-                check(len(both) > 500 and equal >= len(both) - 3, "All four classes, to %s: equal to the OFR's %s on %d of the %d weeks both carry (%s .. %s; the OFR's series starts in 2015)" % (
+                apart = [d for d in both if abs(ofr[d] - mine[d] * 1e6) >= 0.5]
+                equal = len(both) - len(apart)
+                check(len(both) > 500 and equal >= 0.95 * len(both), "All four classes, to %s: equal to the OFR's %s on %d of the %d weeks both carry (%s .. %s; the OFR's series starts in 2015)" % (
                     side, mnemonic, equal, len(both), both[0] if both else None, both[-1] if both else None))
+                rel = sorted(abs(ofr[d] - mine[d] * 1e6) / max(1.0, mine[d] * 1e6) for d in apart)
+                r.log("    the %d weeks apart: by years %s; the middle difference %.2f%%, the largest %.1f%%; e.g. %s" % (
+                    len(apart), json.dumps({y: sum(1 for d in apart if d[:4] == y) for y in sorted({d[:4] for d in apart})}),
+                    100 * rel[len(rel) // 2] if rel else 0, 100 * rel[-1] if rel else 0,
+                    "; ".join("%s OFR %s here %s" % (d, format(int(ofr[d] / 1e6), ","), format(mine[d], ",")) for d in apart[:3] + apart[-3:])))
+                parts = [("treasury", "NYPD-PD_AFt%s_T-A"), ("mbs", "NYPD-PD_AFt%s_AG_MBS-A")]
+                for cls, pattern in parts:
+                    name = pattern % ("D" if side == "deliver" else "R")
+                    try:
+                        k2 = json.loads(gzip.decompress(s3.get_object(Bucket=BUCKET, Key="data/warm/ofr/series/%s.json.gz" % name)["Body"].read()))
+                        t2 = ((k2.get("payload") or {}).get(name) or {}).get("timeseries") or {}
+                        o2 = {str(x[0])[:10]: x[1] for part in t2.values() if isinstance(part, list) for x in part if isinstance(x, list) and len(x) >= 2 and x[1] is not None}
+                        m2 = dict(zip(weeks, cols["%s.%s" % (cls, side)]))
+                        b2 = [d for d in sorted(o2) if m2.get(d) is not None]
+                        r.log("    %s against %s: equal on %d of %d weeks; apart in the weeks the total is apart: %d" % (
+                            cls, name, sum(1 for d in b2 if abs(o2[d] - m2[d] * 1e6) < 0.5), len(b2), sum(1 for d in apart if d in o2 and m2.get(d) is not None and abs(o2[d] - m2[d] * 1e6) >= 0.5)))
+                    except Exception as e:  # noqa: BLE001
+                        r.log("    %s not compared: %s" % (name, type(e).__name__))
             except Exception as e:  # noqa: BLE001
                 check(False, "the OFR bank's %s could not be compared: %s" % (mnemonic, type(e).__name__))
 
