@@ -189,7 +189,7 @@ def main():
             press(page, "[data-fhscale='even']")
             press(page, "[data-fhshow='avg']")
             b = look(page)
-            check(b.get("on") == ["Failing 13 dates in a row", "Since 2009", "Even steps", "The month’s level"] and b.get("day") == 0 and b.get("month") == 1 and "thirteen" in (b.get("what") or ""),
+            check(b.get("on") == ["Failing 13 dates in a row", "Since 2009", "Even steps", "The month's level"] and b.get("day") == 0 and b.get("month") == 1 and "thirteen" in (b.get("what") or ""),
                   "series, range, scale and what is drawn each redraw the chart: %s" % b.get("on"))
             snap(page, "4-thirteen-in-a-row-since-2009", "#s-fh-long")
             press(page, "[data-fhseries='n10k']")
