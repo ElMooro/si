@@ -165,8 +165,6 @@ def main():
                 hours = (hb["LastModified"] - datetime.strptime(x, "%Y-%m-%d").replace(tzinfo=timezone.utc) - timedelta(days=1)).total_seconds() / 3600.0
                 seen.append((x, hours, st))
                 r.log("    built copy of %s (written %.1f h after the day ended) beside Massive's own: %s" % (x, hours, json.dumps(st)))
-        settled = [st for _, hours, st in seen if hours >= 20]
-        early = [st for _, hours, st in seen if hours < 20]
         settled = [(x, st) for x, hours, st in seen if hours >= 20 and x >= "2026-12-02"]             # the volume factor exists since the copy of 2 December
         early = [st for _, hours, st in seen if hours < 20]
         check(bool(settled) and all(st["largest_60_within_1pct"] >= 0.85 * st["largest_60_in_built"] and 0.5 <= (st["largest_60_dollars_ratio"] or 0) <= 2.0 for _, st in settled),
@@ -184,6 +182,57 @@ def main():
             r.log("yesterday (%s) is answered now: %d coins, %s" % (y, len(got["results"]), got["stand_in"]["source"]))
         else:
             r.warn("yesterday (%s) is not answered at this hour (%s UTC): neither Massive's file nor a built copy is kept yet" % (y, now.strftime("%H:%M")))
+
+        r.section("3b. a coin's own rows: only days finished at the source")
+        # FMP fills a coin's daily row in after the day has ended (ops 7271): the newest row of a file written twenty minutes
+        # after midnight is not that day yet.  1.8.0 hands a coin's row out only when its file was written COIN_SETTLE_HOURS
+        # after the day ended, and says which day it withheld.  Every bar handed out is put beside Massive's own bar of that day.
+        own_days = {}
+
+        def massive_day(d):
+            if d not in own_days:
+                try:
+                    raw = s3.get_object(Bucket=BUCKET, Key="data/warm/polygon-bank/grouped-crypto/%s/%s.json.gz" % (d[:4], d))["Body"].read()
+                    doc = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+                    own_days[d] = {row["T"]: row for row in doc.get("results") or [] if row.get("c") and row.get("v")}
+                except Exception:  # noqa: BLE001
+                    own_days[d] = None
+            return own_days[d]
+        lo, hi = (now.date() - timedelta(days=6)).isoformat(), now.date().isoformat()
+        thin, compared, withheld_said, newest_seen = [], 0, 0, {}
+        coins = ("BTC", "ETH", "SOL", "XRP", "DOGE", "ADA", "AVAX", "LINK", "LTC", "SUI", "BNB", "TRX", "DOT", "UNI", "AAVE", "NEAR", "ATOM", "XLM", "BCH", "HBAR", "ALGO", "FIL", "APT", "ARB", "OP")
+        for coin in coins:
+            got = ours("https://api.polygon.io/v2/aggs/ticker/X:%sUSD/range/1/day/%s/%s?adjusted=true&sort=asc&limit=50" % (coin, lo, hi))
+            if not got:
+                r.log("    %-5s nothing handed out for the last six days" % coin)
+                continue
+            label = got.get("stand_in") or {}
+            withheld_said += 1 if label.get("withheld") else 0
+            newest_seen[coin] = label.get("newest")
+            line = []
+            for b in got.get("results") or []:
+                d = datetime.fromtimestamp(b["t"] / 1000, tz=timezone.utc).strftime("%Y-%m-%d")
+                m = (massive_day(d) or {}).get("X:%sUSD" % coin)
+                if not m or not b.get("v"):
+                    continue
+                compared += 1
+                ratio, gap = (b["v"] * b["c"]) / (m["v"] * m["c"]), abs(b["c"] / m["c"] - 1)
+                line.append("%s x%.2f" % (d[5:], ratio))
+                if ratio < 0.5 or gap > 0.01:
+                    thin.append("%s %s: dollars x%.2f, close %.2f%% away" % (coin, d, ratio, 100 * gap))
+            r.log("    %-5s newest %s%s | dollars over Massive's own: %s" % (coin, label.get("newest"), (" | withheld: " + str(label.get("withheld"))[:24]) if label.get("withheld") else "", "; ".join(line)))
+        days_behind = sorted((now.date() - datetime.strptime(v, "%Y-%m-%d").date()).days for v in newest_seen.values() if v)
+        r.log("%d of %d coins answered; %d bars put beside Massive's own; newest day handed out is %s days back (fewest / median / most)" % (
+            len(newest_seen), len(coins), compared, (days_behind[0], days_behind[len(days_behind) // 2], days_behind[-1]) if days_behind else None))
+        check(len(newest_seen) >= 20 and compared >= 60, "enough to judge: %d coins, %d bars" % (len(newest_seen), compared))
+        check(len(thin) <= max(2, compared // 25), "no bar handed out is an unfinished day (under half of Massive's dollars or a close over 1%% away): %d of %d%s" % (
+            len(thin), compared, (" - " + "; ".join(thin[:6])) if thin else ""))
+        check(withheld_said >= 1, "an answer says which day it withheld: %d of %d answers" % (withheld_said, len(newest_seen)))
+        y1 = (now.date() - timedelta(days=1)).isoformat()
+        one = ours("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/day/%s/%s?adjusted=true" % (y1, y1))
+        if newest_seen.get("BTC") and newest_seen["BTC"] < y1:
+            check(one is None and ours("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/prev?adjusted=true") is None,
+                  "yesterday alone (%s) and the previous close of a coin whose yesterday is withheld are not answered" % y1)
 
         r.section("4. the engines' own reading, with Massive switched off for this process")
         reached = []

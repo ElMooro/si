@@ -58,10 +58,16 @@ def fresh(switch=None):
     return s3
 
 
-def price_bank(s3, symbol, days, base=100.0, root=None):
+def price_bank(s3, symbol, days, base=100.0, root=None, written=None):
     rows = [{"symbol": symbol, "date": d, "open": base + i, "high": base + i + 2, "low": base + i - 1, "close": base + i + 1, "volume": 1000 + i,
              "change": 1, "changePercent": 1, "vwap": base + i + 0.5} for i, d in enumerate(days)]
     s3.store[(root or ms.FMP_ROOT) + ms._key_name(symbol)] = gzip.compress(json.dumps(list(reversed(rows))).encode())
+    if written is not None:
+        s3.written[(root or ms.FMP_ROOT) + ms._key_name(symbol)] = written
+
+
+LATER = datetime(2026, 12, 3, 14, 0, tzinfo=timezone.utc)      # a day on: the coin bank wrote at 00:20 UTC, a day after 1 December ended
+COIN_WRITTEN = datetime(2026, 12, 3, 0, 20, tzinfo=timezone.utc)
 
 
 DAYS = ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2026-12-01"]
@@ -96,6 +102,7 @@ def test_a_day_without_a_session_is_answered_as_massive_answers_it():
 
 def test_off_answers_from_the_warehouse_alone_and_says_once_what_it_withheld(capsys=None):
     import contextlib
+    ask_open = lambda u: urllib.request.build_opener().open(u)      # noqa: E731 - never urlopen: another module's test may have left its own in place
     s3 = fresh("off")
     price_bank(s3, "AAPL", DAYS)
     seen = []
@@ -106,10 +113,10 @@ def test_off_answers_from_the_warehouse_alone_and_says_once_what_it_withheld(cap
     out = io.StringIO()
     try:
         with contextlib.redirect_stdout(out):
-            got = json.loads(urllib.request.urlopen("https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-23/2026-12-01?adjusted=true&apiKey=K").read())
+            got = json.loads(ask_open("https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-23/2026-12-01?adjusted=true&apiKey=K").read())
             for _ in range(3):
                 try:
-                    urllib.request.urlopen("https://api.polygon.io/v3/snapshot/options/SPY?apiKey=K")
+                    ask_open("https://api.polygon.io/v3/snapshot/options/SPY?apiKey=K")
                     raise AssertionError("an option chain nobody keeps was answered")
                 except urllib.error.HTTPError as e:
                     assert e.code == 403
@@ -119,12 +126,12 @@ def test_off_answers_from_the_warehouse_alone_and_says_once_what_it_withheld(cap
             for url in ("https://api.polygon.io/v2/aggs/ticker/ZZZQ/range/1/day/2024-03-01/2024-03-01?adjusted=false&apiKey=K",
                         "https://api.polygon.io/v2/aggs/ticker/ZZZQ/prev?adjusted=true&apiKey=K"):
                 try:
-                    urllib.request.urlopen(url)
+                    ask_open(url)
                     raise AssertionError("bars nobody keeps were answered")
                 except urllib.error.HTTPError as e:
                     assert e.code == 404 and "apiKey=K" not in e.url and b"keeps no bars of this name" in e.read()
             try:
-                urllib.request.urlopen("https://api.polygon.io/v2/aggs/ticker/O:SPY261218C00600000/prev?apiKey=K")
+                ask_open("https://api.polygon.io/v2/aggs/ticker/O:SPY261218C00600000/prev?apiKey=K")
                 raise AssertionError("an option contract nobody keeps was answered")
             except urllib.error.HTTPError as e:
                 assert e.code == 403, "an option contract is the options bank's kind: the closed account's answer"
@@ -138,6 +145,61 @@ def test_off_answers_from_the_warehouse_alone_and_says_once_what_it_withheld(cap
                     "[massive-standin] Massive is off: nothing held for /v2/aggs/ticker/<name>/range/1/day/<day>/<day> - refused here",
                     "[massive-standin] Massive is off: nothing held for /v2/aggs/ticker/<name>/prev - refused here"], said
     assert (ms.STATS["off"], ms.STATS["withheld"], ms.STATS["sent_on"]) == (1, 6, 0)
+
+
+def test_a_coins_day_is_handed_out_only_once_it_is_finished_at_its_source():
+    # ops 7270 / 7271 (ten large coins, four days): read twenty minutes after midnight UTC, FMP's row of the day just over
+    # carries 29-56% of the dollars it carries a day later and a close 0.4% off; Massive's bar of that day is final at
+    # midnight.  A coin's row is handed out only when its file was written COIN_SETTLE_HOURS after the day ended.
+    days = DAYS + ["2026-12-02"]
+    url = "https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/day/2026-11-27/2026-12-03"
+    one = "https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/day/2026-12-02/2026-12-02"
+    prev = "https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/prev"
+    s3 = fresh()
+    price_bank(s3, "BTCUSD", days, base=90000.0, root=ms.EXCHANGE_ROOT, written=COIN_WRITTEN)      # written 00:20 on 3 December
+    got = ask(url, LATER)
+    assert [r["c"] for r in got["results"]] == [90004.0, 90005.0, 90006.0], "2 December had been over for twenty minutes: withheld"
+    assert got["stand_in"]["newest"] == "2026-12-01" and got["stand_in"]["withheld"].startswith("2026-12-02 and later: not a finished day at the source")
+    assert ask(one, LATER) is None, "a window of withheld days only is not answered: 'no bars' would not be true"
+    assert ask(prev, LATER) is None, "nor is an older bar handed out as the previous close"
+    s3 = fresh()
+    price_bank(s3, "BTCUSD", days, base=90000.0, root=ms.EXCHANGE_ROOT, written=datetime(2026, 12, 3, 20, 5, tzinfo=timezone.utc))
+    late = datetime(2026, 12, 3, 21, 0, tzinfo=timezone.utc)
+    got = ask(url, late)
+    assert [r["c"] for r in got["results"]][-1] == 90007.0 and "withheld" not in got["stand_in"], "written twenty hours after the day ended: finished"
+    assert ask(prev, late)["results"][0]["c"] == 90007.0 and ask(one, late)["resultsCount"] == 1
+    # the switch may carry the hour once it is measured and the coin bank runs after it: no deploy
+    s3 = fresh()
+    s3.store[ms.SWITCH_KEY] = json.dumps({"massive": "first", "coin_day_final_after_hours": 5}).encode()
+    price_bank(s3, "BTCUSD", days, base=90000.0, root=ms.EXCHANGE_ROOT, written=datetime(2026, 12, 3, 5, 20, tzinfo=timezone.utc))
+    assert ms._coin_settle_hours() == 5.0 and [r["c"] for r in ask(url, LATER)["results"]][-1] == 90007.0
+    for bad in ("soon", -1, 500, True, None):
+        s3 = fresh()
+        s3.store[ms.SWITCH_KEY] = json.dumps({"massive": "first", "coin_day_final_after_hours": bad}).encode()
+        assert ms._coin_settle_hours() == ms.COIN_SETTLE_HOURS == 20.0, "a figure that cannot be an hour count changes nothing"
+    # a stock, a pair and an index are their source's finished rows already: nothing is withheld from them
+    s3 = fresh()
+    price_bank(s3, "AAPL", DAYS)
+    price_bank(s3, "EURUSD", DAYS, base=1.0)
+    assert len(ask("https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-23/2026-12-01")["results"]) == 6
+    assert len(ask("https://api.polygon.io/v2/aggs/ticker/C:EURUSD/range/1/day/2026-11-23/2026-12-01")["results"]) == 6
+    # the coins' whole-market day: a day the coin bank built before it was finished is not an answer, Massive's own file always is
+    day = "https://api.polygon.io/v2/aggs/grouped/locale/global/market/crypto/2026-12-02?adjusted=true&apiKey=K"
+    built = {"adjusted": True, "resultsCount": 1, "status": "OK", "request_id": "stand-in", "results": [{"T": "X:BTCUSD", "c": 90000.0, "v": 4.9, "t": 1}]}
+    key = ms.SHELF_ROOT + "grouped-crypto/2026/2026-12-02.json.gz"
+    s3 = fresh()
+    s3.keep(key, built)
+    s3.written[key] = COIN_WRITTEN
+    assert ask(day, LATER) is None, "built twenty minutes after the day ended"
+    s3.written[key] = datetime(2026, 12, 4, 0, 20, tzinfo=timezone.utc)
+    ms._object_cache.clear()
+    assert ask(day, datetime(2026, 12, 4, 1, 0, tzinfo=timezone.utc))["stand_in"]["source"] == "shelf grouped-crypto", "built a day later: finished"
+    s3 = fresh()
+    s3.keep(key, built)
+    s3.written[key] = COIN_WRITTEN
+    own = {"results": [{"T": "X:BTCUSD", "c": 90010.0, "v": 13.0, "t": 2}], "status": "OK"}
+    s3.keep(ms.BANK_ROOT + "grouped-crypto/2026/2026-12-02.json.gz", own)
+    assert ask(day, LATER)["stand_in"]["source"] == "polygon-bank grouped-crypto", "Massive's own file of the day stands in for the unfinished built one"
 
 
 def test_the_coins_newest_day_is_not_taken_from_the_copy_built_at_midnight():
@@ -242,7 +304,7 @@ def test_pairs_indexes_and_coins_have_their_own_shelves_and_utc_days():
     s3 = fresh()
     price_bank(s3, "EURUSD", DAYS, base=1.0)
     price_bank(s3, "^GSPC", DAYS, base=6000.0)
-    price_bank(s3, "BTCUSD", DAYS, base=90000.0, root=ms.EXCHANGE_ROOT)
+    price_bank(s3, "BTCUSD", DAYS, base=90000.0, root=ms.EXCHANGE_ROOT, written=COIN_WRITTEN)
     d = ask("https://api.massive.com/v2/aggs/ticker/C:EURUSD/range/1/day/2026-11-23/2026-12-01?adjusted=true&sort=asc&limit=50000")
     assert d["ticker"] == "C:EURUSD" and len(d["results"]) == 6 and d["results"][0]["t"] == int(datetime(2026, 11, 23, tzinfo=timezone.utc).timestamp() * 1000)
     d = ask("https://api.polygon.io/v2/aggs/ticker/I:SPX/prev")
@@ -251,8 +313,8 @@ def test_pairs_indexes_and_coins_have_their_own_shelves_and_utc_days():
     price_bank(s3, "USDJPY", ["2026-11-27", "2026-11-28", "2026-11-29", "2026-11-30"], base=150.0)
     d = ask("https://api.polygon.io/v2/aggs/ticker/C:USDJPY/range/1/day/2026-11-27/2026-11-30")
     assert len(d["results"]) == 3, "no Saturday bar for a pair; Sunday's is kept, as Massive keeps it"
-    d = ask("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/day/2026-11-30/2026-12-01")
-    assert [r["c"] for r in d["results"]] == [90005.0, 90006.0]
+    d = ask("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/day/2026-11-30/2026-12-01", LATER)
+    assert [r["c"] for r in d["results"]] == [90005.0, 90006.0] and "withheld" not in d["stand_in"]
     assert ask("https://api.polygon.io/v2/aggs/ticker/X:ETHUSD/prev") is None and ask("https://api.polygon.io/v2/aggs/ticker/C:AUDJPY/prev") is None
 
 
@@ -504,7 +566,7 @@ def test_a_coins_volume_sits_at_the_level_of_massives_venues():
     s3 = fresh()
     s3.keep(ms.SCALE_KEY, table)
     for sym in ("BTCUSD", "NEWUSD", "BADUSD"):
-        price_bank(s3, sym, DAYS, base=50000.0, root=ms.EXCHANGE_ROOT)
+        price_bank(s3, sym, DAYS, base=50000.0, root=ms.EXCHANGE_ROOT, written=COIN_WRITTEN)
     btc = ask("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/range/1/day/2026-11-23/2026-12-02")
     assert btc["results"][0]["v"] == round(1000 * 0.04 / 50001.0, 6) and btc["results"][0]["c"] == 50001.0, "its own factor; the prices untouched"
     assert "times 0.04 (its own factor)" in btc["stand_in"]["volume"]
@@ -512,7 +574,7 @@ def test_a_coins_volume_sits_at_the_level_of_massives_venues():
     assert new["results"][0]["v"] == round(1000 * 0.03 / 50001.0, 6) and "the market's factor" in new["stand_in"]["volume"], "a coin with none gets the market's"
     bad = ask("https://api.polygon.io/v2/aggs/ticker/X:BADUSD/range/1/day/2026-11-23/2026-12-02")
     assert bad["results"][0]["v"] == round(1000 * 0.03 / 50001.0, 6), "a factor that cannot be a venue share is not used: the market's is"
-    prev = ask("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/prev")
+    prev = ask("https://api.polygon.io/v2/aggs/ticker/X:BTCUSD/prev", LATER)
     last = [r for r in btc["results"] if r["c"] == prev["results"][0]["c"]]
     assert last and prev["results"][0]["v"] == last[0]["v"], "the previous day is the same series"
     assert ms._coin_scale("BTCUSD") == (0.04, "its own") and ms._coin_scale("NEGUSD") == (0.03, "the market's")

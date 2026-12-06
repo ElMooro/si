@@ -74,7 +74,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
-VERSION = "1.8.0"   # 1.8.0 (2026-12-06): a day without a session is answered as Massive answers it (no results), the switch may give a function a mode of its own, "off" says what it withheld; 1.7.0 (2026-12-03): a coin's volume is brought to the level of Massive's venues (the coin bank's factor); 1.6.0: an evidence lane's request is never answered here; the switch's "except"; 1.5.0: mode "first"
+VERSION = "1.8.0"   # 1.8.0 (2026-12-06): a day without a session is answered as Massive answers it (no results), a coin's day is handed out only once it is finished at its source, the switch may give a function a mode of its own, "off" says what it withheld; 1.7.0 (2026-12-03): a coin's volume is brought to the level of Massive's venues (the coin bank's factor); 1.6.0: an evidence lane's request is never answered here; the switch's "except"; 1.5.0: mode "first"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SWITCH_KEY = "data/warm/polygon-full/_switch.json"
 FMP_ROOT = "data/warm/fmp/historical-price-eod-full/"
@@ -131,6 +131,14 @@ _said = {"refused": False}
 # that has none), and the answer says so.
 # Rehearsed on what the bucket holds (ops 7193, 68 coins): 1.006 of Massive's level at the median coin, 25.8 without it.
 SCALE_KEY = SHELF_ROOT + "_index/coin-volume-scale.json.gz"
+# A coin's FINISHED day.  FMP fills a coin's daily row in after the day has ended: read twenty minutes after midnight UTC,
+# the row of the day just over carried 29-56% of the dollars it carries a day later, and a close 0.4% off (ops 7270, 7271:
+# ten large coins, four days).  Massive's bar of that day is final at midnight.  So a coin's row is handed out only when the
+# file that holds it was written at least this many hours after the day ended; the newer rows are withheld and the answer
+# says so.  The switch object may carry another figure ("coin_day_final_after_hours") once the source's hour is measured
+# and the coin bank runs after it - no deploy needed.
+COIN_SETTLE_HOURS = 20.0
+_withheld = {}                   # coin symbol -> the first day withheld from its rows as read (for the answer's label)
 SCALE_MAX = 5.0
 _scale = {"at": 0.0, "doc": None}
 # Lanes that retain a provider's answer as that provider's own original bytes ask under these names.  Whatever the mode,
@@ -160,15 +168,37 @@ def _s3():
     return _S3
 
 
+def _raw_at(key):
+    """(the object's bytes, when it was written) or (None, None)."""
+    try:
+        got = _s3().get_object(Bucket=BUCKET, Key=key)
+        body, written = got["Body"].read(), got.get("LastModified")
+    except Exception:  # noqa: BLE001
+        return None, None
+    try:
+        return (gzip.decompress(body) if body[:2] == b"\x1f\x8b" else body), (written if isinstance(written, datetime) else None)
+    except Exception:  # noqa: BLE001
+        return None, None
+
+
 def _raw(key):
+    return _raw_at(key)[0]
+
+
+def _coin_settle_hours():
+    doc = _doc(SWITCH_KEY, 300)
+    v = doc.get("coin_day_final_after_hours") if isinstance(doc, dict) else None
+    return float(v) if isinstance(v, (int, float)) and not isinstance(v, bool) and 0 <= v <= 72 else COIN_SETTLE_HOURS
+
+
+def _finished_by(day_iso, written, hours):
+    """Was the day over for `hours` when the file was written?  Nothing known about the writing: nothing is withheld."""
+    if written is None:
+        return True
     try:
-        body = _s3().get_object(Bucket=BUCKET, Key=key)["Body"].read()
-    except Exception:  # noqa: BLE001
-        return None
-    try:
-        return gzip.decompress(body) if body[:2] == b"\x1f\x8b" else body
-    except Exception:  # noqa: BLE001
-        return None
+        return (written - timedelta(hours=hours)).date() > datetime.strptime(day_iso, "%Y-%m-%d").date()
+    except (TypeError, ValueError):
+        return True
 
 
 def _doc(key, ttl):
@@ -291,7 +321,7 @@ def _series(kind, symbol):
         return hit[1]
     rows = None
     for root in ((FMP_ROOT, EXCHANGE_ROOT) if kind in ("coin", "pair") else (FMP_ROOT,)):
-        raw = _raw(root + _key_name(symbol))
+        raw, written = _raw_at(root + _key_name(symbol))
         if not raw:
             continue
         try:
@@ -310,6 +340,17 @@ def _series(kind, symbol):
         if out:
             rows = [out[d] for d in sorted(out)]
             if kind == "coin":
+                hours = _coin_settle_hours()
+                done = [r for r in rows if _finished_by(r[0], written, hours)]      # the rows are in day order: a prefix
+                _withheld.pop(symbol, None)
+                if len(done) < len(rows):
+                    if len(_withheld) >= 64:
+                        _withheld.pop(next(iter(_withheld)))
+                    _withheld[symbol] = rows[len(done)][0]
+                    rows = done
+                if not rows:
+                    rows = None
+                    continue                           # nothing finished in this file: the next shelf, or no answer
                 k, _whose = _coin_scale(symbol)
                 if k:                                  # the worldwide figure at the level of Massive's venues
                     rows = [(r[0], r[1], r[2], r[3], r[4], None if r[5] is None else r[5] * k) for r in rows]
@@ -365,6 +406,9 @@ def _bars_body(ticker, rows, source, kind, with_ticker=False, adjusted=True, lat
             "request_id": "bank-" + hashlib.sha256(("%s|%d|%s" % (ticker, len(out), rows[-1][0] if rows else "")).encode()).hexdigest()[:16],
             "count": len(out), "stand_in": {"source": source, "newest": rows[-1][0] if rows else None, "not_carried": ["vw", "n"]}}
     if kind == "coin":
+        late = _withheld.get((source_of(ticker) or (None, ""))[1])
+        if late:
+            body["stand_in"]["withheld"] = "%s and later: not a finished day at the source when its file was written (a coin's day counts %g h after it ends)" % (late, _coin_settle_hours())
         k, whose = _coin_scale((source_of(ticker) or (None, ""))[1])
         body["stand_in"]["volume"] = ("dollars traded worldwide / the close, times %s (%s factor): the level of Massive's venues" % (("%.6g" % k), whose)) if k else \
             "dollars traded worldwide / the close; no factor is kept, so NOT at the level of Massive's venues"
@@ -435,6 +479,8 @@ def _aggs(path, q, now):
                 done, source = [(day,) + tuple(row)], "whole-market day file"
         if not done or (before - datetime.strptime(done[-1][0], "%Y-%m-%d").date()).days > STALE_DAYS:
             return None
+        if kind == "coin" and _withheld.get(symbol) and _withheld[symbol] <= before.isoformat():
+            return None                               # the day before today is not finished at the source: an older bar is not "the previous close"
         return _bars_body(ticker, done[-1:], read_from(source, done[-1:]), kind, with_ticker=True, adjusted=adjusted,
                           later_ms=PREV_STAMP_HOURS * 3600 * 1000 if kind == "stock" else 0)
     _t, mult, span, a, b = m.groups()
@@ -462,6 +508,8 @@ def _aggs(path, q, now):
     else:
         sel = [r for r in rows if lo <= r[0] <= hi]
         source = read_from(source, sel)
+        if kind == "coin" and not sel and _withheld.get(symbol) and hi >= _withheld[symbol]:
+            return None                               # every day asked is one withheld as unfinished: "no bars" would not be true
     if sort == "desc":
         sel.reverse()
     return _bars_body(ticker, sel[:limit], source, kind, adjusted=adjusted)
@@ -919,10 +967,17 @@ def _grouped_global(path, q, now):
     market, day = GLOBAL_RE.match(path).groups()
     if str(q.get("adjusted", "true")).lower() not in ("true", "1") or set(q) - {"adjusted"}:
         return None
-    doc, where, written = _kept("grouped-" + market, "%s/%s" % (day[:4], day), now)
-    # NOT the coin bank's built copy of the newest day (shelf _built/): twenty minutes after midnight FMP's row of the day
-    # just ended carries well under half of the day's dollars (ops 7270, 7271) - an engine that prunes its list by the
-    # newest day's dollars traded must not be handed that.  Until the coin bank builds a finished day, this day is not held.
+    # A coin day the coin bank built from FMP's rows (the shelf's place, written once Massive's own files stop) is an answer
+    # only when it was written after the day was finished at the source (COIN_SETTLE_HOURS): twenty minutes after midnight
+    # FMP's row of the day just over carries well under half of the day's dollars (ops 7270, 7271), and the coin 200-day
+    # engine prunes its list by the newest day's dollars traded.  The copies under _built/ are never read.
+    doc = where = written = None
+    for root, label in ((SHELF_ROOT, "shelf"), (BANK_ROOT, "polygon-bank")):
+        got, at = _object("%sgrouped-%s/%s/%s.json.gz" % (root, market, day[:4], day))
+        if got is None or (label == "shelf" and market == "crypto" and not _finished_by(day, at, _coin_settle_hours())):
+            continue
+        doc, where, written = got, label, (at.date().isoformat() if at is not None else None)
+        break
     if not isinstance(doc, dict) or not isinstance(doc.get("results"), list) or not doc["results"]:
         return None
     out = dict(doc)
