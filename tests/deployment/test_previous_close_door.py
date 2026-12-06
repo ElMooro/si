@@ -127,7 +127,11 @@ def test_after_a_refusal_the_close_comes_from_the_warehouse_under_the_warehouses
         assert t["endpoint_origin"] == "s3://justhodl-dashboard-live" and t["endpoint_path"] == "/data/warm/polygon-full/grouped/%s/%s.json.gz" % (day[:4], day)
         assert "polygon" not in t["endpoint_origin"] and t["origin_kind"] == "WAREHOUSE_AFTER_PROVIDER_REFUSAL"
         assert t["provider_origin"] == "https://api.polygon.io" and t["provider_http_status"] == status and "http_status" not in t
-        assert s3.gets[0] == t["endpoint_path"][1:] and not any(k.startswith(ms.FMP_ROOT) for k in s3.gets), "the object the evidence names is the one that was read"
+        # after a weekend the door first looks for Sunday's and Saturday's file, which do not exist (found on a Sunday,
+        # 2026-12-06: this line compared the first object asked for, and failed on Sundays and Mondays only)
+        days_read = [k for k in s3.gets if k.startswith(ms.GROUPED_KEY.split("%")[0])]
+        assert days_read[-1] == t["endpoint_path"][1:] and all(k > days_read[-1] for k in days_read[:-1]), "the object the evidence names is the one that was read"
+        assert not any(k.startswith(ms.FMP_ROOT) for k in s3.gets)
         raw = base64.b64decode(t["body"])
         body = json.loads(raw)
         assert body["warehouse"] == {"object": t["endpoint_path"][1:], "session": day, "row_of": "AAPL", "split_history": "not on the shelf"}, "the body says where it came from"

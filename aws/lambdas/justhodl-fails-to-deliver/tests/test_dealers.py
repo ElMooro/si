@@ -310,7 +310,7 @@ class DealerHandler(unittest.TestCase):
         self.assertEqual((out["dealers"]["ok"], out["dealers"]["weeks"], out["dealers"]["as_of"], out["dealers"]["highest_level"]), (True, 1900, "2026-11-25", "high"))
         self.assertLess(db.writes.index("data/fails-to-deliver/dealers.json"), db.writes.index("data/fails-to-deliver.json"))
         doc = json.loads(db.objects["data/fails-to-deliver/dealers.json"])
-        self.assertEqual((doc["engine"], doc["version"], doc["layer"], doc["unit"], doc["as_of"], len(doc["weeks"])), ("justhodl-fails-to-deliver", "1.2.0", "dealer-fails", "usd_mn", "2026-11-25", 1900))
+        self.assertEqual((doc["engine"], doc["version"], doc["layer"], doc["unit"], doc["as_of"], len(doc["weeks"])), ("justhodl-fails-to-deliver", "1.3.0", "dealer-fails", "usd_mn", "2026-11-25", 1900))
         self.assertEqual(doc["cols"]["treasury.deliver"][doc["weeks"].index("2008-10-22")], 2683588)
         self.assertEqual(doc["file_against_service"], {"weeks": 768, "first": "1998-01-28", "last": "2012-10-10", "cells": 5786, "equal": 5764, "differ": 22})
         self.assertEqual((doc["daily"]["dates"][0], doc["daily"]["kept_by"], len(doc["daily"]["usd"])), ("2025-08-14", "justhodl-repo", 324))
@@ -321,7 +321,7 @@ class DealerHandler(unittest.TestCase):
         d = desk["dealers"]
         self.assertEqual((d["ok"], d["as_of"], d["first_week"], d["weeks"], [c["key"] for c in d["classes"]]), (True, "2026-11-25", "1990-07-04", 1900, ["treasury", "agency", "mbs", "corporate", "all"]))
         self.assertEqual(d["classes"][3]["deliver"], {"week": "2026-11-25", "usd_mn": 52773, "average_usd_mn": 66685, "normal_usd_mn": 36622, "x": 1.82, "rank_5y": 100, "level": 2})
-        self.assertEqual(desk["version"], "1.2.0")
+        self.assertEqual(desk["version"], "1.3.0")
 
     def test_a_dry_run_builds_the_dealers_layer_and_writes_nothing(self):
         db = self.bucket()

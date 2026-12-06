@@ -4,7 +4,7 @@
   "timeout": 300,
   "handler": "lambda_function.lambda_handler",
   "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "The fails-to-deliver desk: the SEC's Fails-to-Deliver balances the warehouse keeps (totals by date, a row per symbol, each symbol's series) and the New York Fed's Treasury and primary-dealer fails weekly since 1990. Warehouse only; no provider is asked.",
+  "description": "The fails-to-deliver desk: the SEC's Fails-to-Deliver balances the warehouse keeps (totals by date, a row per symbol), how many securities failed on every settlement date since 2004, and the New York Fed's dealer fails weekly since 1990. Warehouse only.",
   "env": {
     "S3_BUCKET": "justhodl-dashboard-live"
   },

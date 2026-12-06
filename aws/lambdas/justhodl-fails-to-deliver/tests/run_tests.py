@@ -1,6 +1,7 @@
 """Tests for justhodl-fails-to-deliver: the arithmetic (ftd_build) on records shaped as the keeper stores them
 (ops 7223; split cases from ops 7227, price and scale cases from ops 7228), and the handler end to end on an in-memory bucket.
-The Treasury and primary-dealer layer's tests (engine 1.2.0) are in test_dealers.py and run from here. Run: python run_tests.py"""
+The Treasury and primary-dealer layer's tests (engine 1.2.0) are in test_dealers.py and the tests of the record since 2004
+(engine 1.3.0) in test_history.py; both run from here. Run: python run_tests.py"""
 import gzip
 import io
 import json
@@ -380,6 +381,7 @@ class Handler(unittest.TestCase):
 
 sys.path.insert(0, HERE)
 from test_dealers import DealerHandler, DealerHistory, DealerMeasures  # noqa: E402,F401  (the Treasury and primary-dealer layer)
+from test_history import HistoryHandler, HistoryMeasures, HistoryOnTheRealRecord  # noqa: E402,F401  (stocks and funds since 2004)
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

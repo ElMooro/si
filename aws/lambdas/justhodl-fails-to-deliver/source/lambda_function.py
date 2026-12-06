@@ -31,6 +31,14 @@ with all the data to 1996 so we can clearly see what happen during crisis". That
     data/repo-history/DTCC-TREASURY-FAILS.json           the FICC's daily figure, kept by the repo board (optional)
 and it never holds the equity desk back: if it cannot be built the desk says why and the last dealers document stays.
 
+Khalid, 2026-12-06: "extend the stock and fund to go all the way back ... im more interest in the visual chart on
+number of them failing more than anything im more in gaging stress". The SEC's file starts on 22 March 2004; the
+whole archive is kept by justhodl-sec-ftd-history, and this engine reads its one table of counts
+    data/warm/sec-ftd-history/joined.json.gz             every settlement date since 2004: how many securities failed
+and publishes data/fails-to-deliver/market-history.json - the counts, how far each stands above its own normal, the
+alarm level, every alarm since 2004 and each named stretch of stress (ftd_history.py). Like the dealers layer it
+never holds the desk back.
+
 Events:  {}                   the daily run
          {"dry_run": true}    read and build, write nothing, return the summary
 """
@@ -47,6 +55,7 @@ from botocore.config import Config
 
 import dealer_fails as D
 import ftd_build as B
+import ftd_history as H
 
 ENGINE = "justhodl-fails-to-deliver"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -66,6 +75,19 @@ DEALER_HISTORY = "data/warm/nyfed-research/dealer-fails-history.json"
 DEALER_PRESENT = "data/settlement-fails.json"
 DEALER_DAILY = "data/repo-history/DTCC-TREASURY-FAILS.json"
 DEALER_LATE_DAYS = 21          # the report is published eight days after its week; three weeks without one is late
+MARKET_TABLE = "data/warm/sec-ftd-history/joined.json.gz"
+MARKET = FOLDER + "market-history.json"
+MARKET_LATE_DAYS = 50          # a half month is published about two weeks after it ends, so the newest date is two to five weeks old
+MARKET_NOTES = [
+    "Each figure is a count of securities on one settlement date, from the SEC's own Fails-to-Deliver files: every stock and fund with a balance of shares not delivered at the clearing house. The record starts on 22 March 2004, the SEC's first date; nothing earlier was published.",
+    "Until 15 September 2008 the SEC listed only balances of 10,000 shares or more. 'Failing 10,000 shares or more' is therefore the one count that means the same thing over the whole record; 'All securities' starts on 16 September 2008.",
+    "'5 dates in a row' and '13 dates in a row' count the securities at 10,000 shares or more on every one of the last five or thirteen settlement dates - fails that are not clearing. Thirteen dates is Regulation SHO's close-out horizon for a threshold security.",
+    "The month's level is the average of the last twenty settlement dates without the two highest and the two lowest. A single date can stand far from its neighbours for a reason of the calendar - the day after a bank holiday on which the exchanges were open, an index reconstitution, a quarterly expiry - and is not stress.",
+    "Times normal compares that level with the middle date of the year before it. The five-year rank says what share of the five years before were lower. Elevated: 1.25 times normal, or above 95% of the five years and at least 1.1 times. High: 1.5 times, or a five-year high and at least 1.25 times. Extreme: twice normal. An alarm also needs the level to stand at least 25 securities above normal. Dollars step at 1.5, 2 and 3 times.",
+    "The count fell by two thirds in the autumn of 2008, when the SEC required fails to be closed out by the next morning (Rule 204T, 18 September 2008). Levels before and after that rule are not on the same footing; each date is compared with its own year.",
+    "A fail can come from a long sale as well as a short one, and a fund's fails often reflect how its shares are created. The file does not say why delivery failed.",
+    "This is a record of what was reported. It makes no forecast and is no advice to trade.",
+]
 DEALER_NOTES = [
     "These are the New York Fed's figures from the weekly report its primary dealers file (FR 2004). A week runs to Wednesday and is published on the Thursday of the week after.",
     "A week's figure adds up the fails outstanding on each day of that week: a $50 million delivery that is four days late counts as $200 million. It is not the amount failing on one day and not a count of securities.",
@@ -253,6 +275,29 @@ def dealer_layer(generated):
         return None, "%s: %s" % (type(e).__name__, str(e)[:200])
 
 
+def market_layer(generated):
+    """The stock and fund fails since 2004 as a gauge: (document, None), or (None, why) when it could not be built."""
+    try:
+        table = _doc(MARKET_TABLE)
+        doc = H.desk(table, generated)
+        age = (datetime.fromisoformat(generated).date() - datetime.fromisoformat(doc["last"]).date()).days
+        doc.update(engine=ENGINE, version=B.VERSION, kept_by="justhodl-sec-ftd-history", table=MARKET_TABLE,
+                   quality={"newest_date": doc["last"], "days_old": age, "late": age > MARKET_LATE_DAYS, "late_after_days": MARKET_LATE_DAYS,
+                            "archives": table.get("files"), "archives_advertised": table.get("advertised"), "complete": table.get("complete"),
+                            "half_months_not_listed_by_the_sec": table.get("missing_half_months")},
+                   notes=MARKET_NOTES)
+        return doc, None
+    except Exception as e:  # noqa: BLE001
+        return None, "%s: %s" % (type(e).__name__, str(e)[:200])
+
+
+def market_summary(doc, why):
+    """What the desk itself says of the long record: where it is and the gauge's reading on the newest date."""
+    if doc is None:
+        return {"ok": False, "key": MARKET, "reason": why}
+    return {"ok": True, "key": MARKET, "late": doc["quality"]["late"], **{k: v for k, v in H.summary(doc).items() if k not in ("available", "key")}}
+
+
 def dealer_summary(doc, why):
     """What the desk itself says of the dealers layer: where it is and the newest week in a few figures."""
     if doc is None:
@@ -322,6 +367,9 @@ def lambda_handler(event=None, context=None):
     dealers, dealers_why = dealer_layer(generated)
     desk["dealers"] = dealer_summary(dealers, dealers_why)
     dealers_raw = None if dealers is None else _encode(dealers)
+    market, market_why = market_layer(generated)
+    desk["market_history"] = market_summary(market, market_why)
+    market_raw = None if market is None else _encode(market)
     desk_raw = _encode(desk)
     table_raw = _encode({"engine": ENGINE, "version": B.VERSION, "generated_at": generated, "as_of": as_of, "dates": dates, **table})
     bucket_raw = {name: _encode({"as_of": as_of, "dates": dates, "symbols": body}) for name, body in buckets.items()}
@@ -332,7 +380,10 @@ def lambda_handler(event=None, context=None):
               "history_files": len(bucket_raw), "history_bytes": sum(len(v) for v in bucket_raw.values()), "missing": missing,
               "dealers": {"ok": dealers is not None, "reason": dealers_why, "bytes": None if dealers_raw is None else len(dealers_raw),
                           "as_of": None if dealers is None else dealers["as_of"], "weeks": None if dealers is None else len(dealers["weeks"]),
-                          "highest_level": None if dealers is None else dealers["headline"]["highest_level_name"]}}
+                          "highest_level": None if dealers is None else dealers["headline"]["highest_level_name"]},
+              "market_history": {"ok": market is not None, "reason": market_why, "bytes": None if market_raw is None else len(market_raw),
+                                 "first": None if market is None else market["first"], "last": None if market is None else market["last"],
+                                 "dates": None if market is None else len(market["dates"]), "level": None if market is None else market["headline"]["level"]}}
     if dry:
         result.update(history_written=None, seconds=round(time.time() - t0, 1), headline=head,
                       boards={k: [[r["s"], r["usd"], r["sh"], r["run"]] for r in v[:8]] for k, v in desk["boards"].items()})
@@ -348,7 +399,9 @@ def lambda_handler(event=None, context=None):
     _put(TABLE, table_raw)
     if dealers_raw is not None:
         _put(DEALERS, dealers_raw)
-    _put(OUT, desk_raw)                       # the desk last: it names the table, the history and the dealers document it stands on
+    if market_raw is not None:
+        _put(MARKET, market_raw)
+    _put(OUT, desk_raw)                       # the desk last: it names the table, the histories and the dealers document it stands on
     _put(STATE, _encode({"engine": ENGINE, "version": B.VERSION, "written_at": generated, "as_of": as_of,
                          "summary_generated_at": summary.get("generated_at"), "history": digests, "history_written": len(changed)}))
     result.update(history_written=len(changed), seconds=round(time.time() - t0, 1))

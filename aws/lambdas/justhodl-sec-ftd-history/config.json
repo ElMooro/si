@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 1024,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Bank of the SEC's Fails-to-Deliver archive since March 2004: each archive kept as published, and the count of securities failing on every settlement date. Asks the SEC once a day for its index and for an archive not yet held.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-sec-ftd-history-daily",
+    "cron": "cron(40 13 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "SEC fails-to-deliver archive bank, daily 13:40 UTC, half an hour before the desk that reads it (14:10); a new archive appears twice a month"
+  }
+}
