@@ -153,9 +153,23 @@ test('the page carries the block right under the composite, and the script befor
   assert.match(PAGE, /<div data-glance="plumbing"><\/div>/);
 });
 
+test('no address moves: the page keeps its section axis, and the block has a number of its own', () => {
+  // Adding a big block inside .container gave it more big children than the body, so the numbering took the container
+  // as the page's axis and every section changed its number (seen live by ops 7261). The axis is pinned where it was.
+  assert.match(PAGE, /<body data-jh-axis>/);
+  const reg = JSON.parse(fs.readFileSync(path.join(R, 'config', 'section-registry.json'), 'utf8')).pages.plumbing.sections;
+  const top = Object.fromEntries(reg.map((s) => [s.key, s.n]));
+  assert.deepEqual([top['plumbing-stress'], top['eurodollar-context'], top['engine-data']], ['1', '7', '22']);
+  const subs = Object.fromEntries(reg.find((s) => s.key === 'plumbing-stress').sub.map((x) => [x.key, [x.n, x.id]]));
+  assert.deepEqual([subs['plumbing-stress/composite'], subs['plumbing-stress/conceptmap'], subs['plumbing-stress/alertshost'], subs['plumbing-stress/plumbing-gauges']],
+    [['1.1', 'composite'], ['1.3', 'conceptMap'], ['1.4', 'alertsHost'], ['1.11', 'plumbing-gauges']]);
+  const all = reg.flatMap((s) => [s.n].concat(s.sub.map((x) => x.n)));
+  assert.equal(new Set(all).size, all.length);
+});
+
 test('the script: one document, no provider, no at-sign, exported for tests', () => {
   assert.equal(J.KEY, 'data/plumbing-gauges.json');
-  assert.equal(SRC.indexOf('@'), -1);
+  assert.equal(SRC.indexOf(String.fromCharCode(64)), -1);
   assert.match(SRC.split('\n')[0], /jh-reskin-skip/);
   assert.doesNotMatch(SRC, /https?:\/\/(?!www\.w3\.org)/);
   assert.deepEqual(J.LEVELS.map((l) => l[0]), D.levels);

@@ -12592,6 +12592,13 @@
        "id": "jh-s1-8",
        "first_seen": "2026-11-17",
        "missing_since": "2026-12-03"
+      },
+      {
+       "n": "1.11",
+       "key": "plumbing-stress/plumbing-gauges",
+       "title": "More plumbing gauges",
+       "id": "plumbing-gauges",
+       "first_seen": "2026-12-06"
       }
      ],
      "first_seen": "2026-09-04"

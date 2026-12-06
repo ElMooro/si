@@ -40,7 +40,7 @@ LOOK = """() => { const q = s => document.querySelector(s), n = s => document.qu
     fine: [...document.querySelectorAll('#plumbing-gauges .pg-detail .pg-fine')].map(t).slice(0, 3), episodes: n('#plumbing-gauges table.pg-episodes tbody tr'),
     alarms: n('#plumbing-gauges table.pg-alarms tbody tr'), more: t(q('#plumbing-gauges [data-pg-all]')), notes: n('#plumbing-gauges .pg-notes li'),
     badge: (() => { const b = document.querySelector('.jh-secbadge[data-for="plumbing-gauges"]') || (host && host.querySelector('.jh-secbadge')); return b ? b.textContent : null; })(),
-    badges: [...document.querySelectorAll('.jh-secbadge')].map(b => (b.dataset.for || '') + '=' + b.textContent).slice(0, 30),
+    badges: [...document.querySelectorAll('.jh-secbadge')].map(b => (b.dataset.for || '') + '=' + b.textContent).slice(0, 40),
     composite: t(q('#compLabel')), score: t(q('#compScore')), layerCards: n('.layers .layer'), glance: !!q('[data-glance="plumbing"]') && q('[data-glance="plumbing"]').children.length, jed: !!q('[data-jed="plumbing"]'),
     indicatorRows: n('#indicatorTable tbody tr') || n('table tbody tr'), gate: document.documentElement.classList.contains('jh-landing-on'),
     wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, frame: (() => { const f = q('#plumbing-gauges [data-pg-frame]'); return f ? [f.scrollWidth, f.clientWidth] : null; })() }; }"""
@@ -233,7 +233,16 @@ def main():
             check((s.get("composite") or "—") != "—" and (s.get("score") or "—") != "—" and s.get("layerCards", 0) >= 4 and s.get("glance") and s.get("jed"),
                   "the composite (%s, %s), its %s layers, the glance and the engine-data block are as they were" % (s.get("composite"), s.get("score"), s.get("layerCards")))
             r.log("section badges on the page: %s" % s.get("badges"))
-            r.log("the block's own badge: %s" % s.get("badge"))
+            reg = json.loads((ROOT / "config" / "section-registry.json").read_text(encoding="utf-8"))["pages"]["plumbing"]["sections"]
+            numbers = {}
+            for sec in reg:
+                numbers[sec.get("id")] = "\u00a7" + str(sec["n"])
+                for sub in sec.get("sub") or []:
+                    numbers[sub.get("id")] = "\u00a7" + str(sub["n"])
+            got = dict(b.split("=", 1) for b in (s.get("badges") or []) if "=" in b)
+            named = {k: got[k] for k in ("composite", "conceptMap", "alertsHost", "eurodollar-context", "engine-data", "plumbing-gauges") if k in got}
+            check(all(k in named for k in ("composite", "engine-data", "plumbing-gauges")) and all(numbers.get(k) == v for k, v in named.items()) and named.get("composite") == "\u00a71.1" and named.get("plumbing-gauges") == "\u00a71.11",
+                  "no address moved: each registered section carries its number, and the new block its own (%s)" % named)
             check(s.get("wide", 1) <= 1, "nothing runs off the side at 1440 (page overflow %s px)" % s.get("wide"))
             check(not errs, "no script error on the page%s" % ("" if not errs else ": %s" % errs[:3]))
             ctx.close()
