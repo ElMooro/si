@@ -80,8 +80,51 @@ def main():
         except Exception as e:  # noqa: BLE001
             check(False, "the dry run stopped: %s: %s" % (type(e).__name__, clean(e)[:300]))
 
-        r.section("B. six archives of other eras, one by one")
         listing = A.advertised(ask(A.INDEX).decode("utf-8", "replace"))
+        if fails:
+            r.section("A2. the lines the reader would not take as rows, in the record's first eight archives")
+            import io
+            import zipfile
+            for item in listing[:8]:
+                time.sleep(0.8)
+                raw = ask(item["url"])
+                with zipfile.ZipFile(io.BytesIO(raw)) as z:
+                    for m in z.infolist():
+                        body = z.read(m)
+                        try:
+                            text = body.decode("utf-8-sig")
+                        except UnicodeDecodeError:
+                            text = body.decode("latin-1")
+                        kinds, shown, rows = {}, [], 0
+                        for line in text.splitlines()[1:]:
+                            if not line.strip():
+                                continue
+                            f = line.split("|")
+                            why = None
+                            if len(f) != 6:
+                                why = "%d fields" % len(f)
+                            elif not re.fullmatch(r"[0-9]{8}", f[0].strip()):
+                                why = "date %r" % f[0].strip()[:12]
+                            elif not f[3].strip().isdigit():
+                                why = "quantity %r" % f[3].strip()[:14]
+                            elif not f[1].strip():
+                                why = "no identifier"
+                            if why is None:
+                                rows += 1
+                                continue
+                            if line.strip().startswith("Trailer"):
+                                kinds["control line"] = kinds.get("control line", 0) + 1
+                                continue
+                            kind = re.sub(r"[0-9]+", "N", why)
+                            kinds[kind] = kinds.get(kind, 0) + 1
+                            if len(shown) < 3:
+                                g = list(f)
+                                if len(g) > 1:
+                                    g[1] = "#" * len(g[1])
+                                shown.append(clean("|".join(g))[:150])
+                        r.log("%s / %s: %s rows; not rows: %s %s" % (item["name"], m.filename, format(rows, ","), kinds, shown))
+
+        r.section("B. six archives of other eras, one by one")
         by_name = {x["name"]: x for x in listing}
         picks = ["cnsp_sec_fails_2008q3.zip", "cnsp_sec_fails_2009q2.zip", "cnsfails200907a.zip"] + [x["name"] for x in listing if x["issue"] >= 0] + [listing[-1]["name"]]
         for name in picks:
