@@ -6,7 +6,7 @@ Khalid, 2026-12-06: "Ok now keep finishing the massive stuff so we can cancel it
 
     data/warm/polygon-full/_switch.json   {"massive": "first", "except": [...], "modes": {<engine>: "off", ...}}
 
-"off" (stand-in 1.8.0, fleet deploy of 2026-12-06 22:47 UTC): the engine's Massive requests are answered by the
+"off" (stand-in 1.8.0, fleet deploy of 2026-12-06 23:0x UTC): the engine's Massive requests are answered by the
 warehouse ALONE. What the warehouse does not hold is refused inside the engine - HTTP 403 as a closed account
 answers, HTTP 404 for the bars of one name nobody keeps - and each kind refused is logged once
 ("[massive-standin] Massive is off: nothing held for <kind> - refused here"). Massive is not asked at all.
@@ -35,7 +35,7 @@ sys.path.insert(0, str(ROOT / "aws" / "ops"))
 sys.path.insert(0, str(ROOT / "aws" / "shared"))
 NAME = "ops_7272_massive_off_first_group"
 BUCKET = "justhodl-dashboard-live"
-DEPLOYED_AFTER = datetime(2026, 12, 6, 22, 45, tzinfo=timezone.utc)      # fleet deploy #9 (stand-in 1.8.0 knows "modes" and says what off withheld)
+DEPLOYED_AFTER = datetime(2026, 12, 6, 22, 59, tzinfo=timezone.utc)      # fleet deploy #9 (stand-in 1.8.0 knows "modes" and says what off withheld)
 EXCEPT = ["justhodl-daily-report-v3"]
 GROUP = ["justhodl-breadth-thrust", "justhodl-ma200-reclaim", "justhodl-supply-chain-graph", "justhodl-crypto-ma200",
          "justhodl-corporate-actions", "justhodl-deal-scanner", "justhodl-factor-risk", "justhodl-liquidity-profile"]

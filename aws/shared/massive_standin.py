@@ -140,6 +140,7 @@ SCALE_KEY = SHELF_ROOT + "_index/coin-volume-scale.json.gz"
 COIN_SETTLE_HOURS = 20.0
 # Rehearsed on the real warehouse (ops 7270, 2026-12-06): 25 coins, 123 bars beside Massive's own, none an unfinished day;
 # the year's 8 holidays answered with Massive's own counts; off: a kept name answered, an unkept one 404, an option chain 403.
+# The importers' own tests pass on the runner too, where the live switch is read (ops 7276).
 _withheld = {}                   # coin symbol -> the first day withheld from its rows as read (for the answer's label)
 SCALE_MAX = 5.0
 _scale = {"at": 0.0, "doc": None}
