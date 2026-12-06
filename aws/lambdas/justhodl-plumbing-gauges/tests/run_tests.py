@@ -2,7 +2,8 @@
 gauges (gauges) on cuts of the real record (ops 7258: the bank's two documents as it writes them, the banked OFR
 hedge-fund-monitor series, the Treasury curve's fit errors since 1996; ops 7263-7265: the Fed's exchange rates, bill rate
 and target, ICE BofA yields to worst, the repo board's two histories, the two official ten-year yields, the Eurosystem's
-foreign-currency claims), and the handler end to end on an in-memory bucket. Deployed first on 2026-12-06.
+foreign-currency claims), and the handler end to end on an in-memory bucket. Deployed first on 2026-12-06;
+version 1.1.0 (twenty-three gauges, the combined view) the same day.
 Run: python run_tests.py"""
 import gzip
 import io
