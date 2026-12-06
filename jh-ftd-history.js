@@ -317,7 +317,7 @@
     });
     svg.push('<text class="ftd-ax" x="' + L + '" y="' + (H - 2) + '">' + MON[+dates[i0].slice(5, 7) - 1] + " " + dates[i0].slice(0, 4) + "</text>");
     svg.push('<text class="ftd-ax" x="' + (W - R) + '" y="' + (H - 2) + '" text-anchor="end">' + MON[+dates[i1].slice(5, 7) - 1] + " " + dates[i1].slice(0, 4) + "</text></svg>");
-    var words = "Most on one date: <b>" + fmt(s.peak, m.unit) + "</b> on " + day(s.peak_date) + "." + (isNum(s.x) ? " The month’s level reached <b>" + fmtTimes(s.x) + "</b> normal" + (s.level ? "." : ": no alarm.") : "");
+    var words = "Most on one date: <b>" + fmt(s.peak, m.unit) + "</b> on " + day(s.peak_date) + "." + (isNum(s.x) ? " The month’s level reached <b>" + fmtTimes(s.x) + "</b> normal" + (s.level ? "." : ": no alarm on these dates.") : "");
     return '<div class="dlf-card fh-card" data-ep="' + esc(ep.id) + '" data-level="' + LEVELS[s.level || 0][0] + '"><div class="dlf-th"><span class="dlf-ct">' + esc(ep.name) + "</span>" + (lv ? chip(s.level || 0) : "") + '</div><div class="ftd-ts">' + day(ep.from) + " to " + day(ep.to) + "</div>" +
       svg.join("") + '<p class="ftd-fine dlf-cw">' + words + " " + esc(ep.note) + '</p><button type="button" class="ftd-link dlf-zoom" data-fhzoom="' + esc(ep.id) + '">open on the long chart</button></div>';
   }
