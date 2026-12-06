@@ -43,7 +43,7 @@ def ask(url, limit=6_000_000):
 def main():
     import boto3
     from ops_report import report
-    X = load("xlsx_min", ROOT / "aws/lambdas/justhodl-plumbing-sources/source/xlsx_min.py")
+    X = load("xlsx_min", ROOT / "aws/ops/STAGED/lib_xlsx_min.py")
     s3 = boto3.client("s3", region_name="us-east-1")
     with report(NAME) as r:
         r.heading("ops 7257 - shapes of the new sources and of banked series nothing reads (read only)")
