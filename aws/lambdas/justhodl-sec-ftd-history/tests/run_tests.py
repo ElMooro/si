@@ -1,7 +1,7 @@
 """Tests for justhodl-sec-ftd-history: the archive's parsing and counts (ftd_archive) on files shaped as the SEC
 publishes them (ops 7249: six columns in every era, control lines present or absent, some members latin-1, three
 monthly members in a quarterly archive, every balance listed from 16 September 2008), and the bank end to end on an
-in-memory bucket with a made-up SEC. Run: python run_tests.py"""
+in-memory bucket with a made-up SEC. Deployed first on 2026-12-06. Run: python run_tests.py"""
 import gzip
 import io
 import json
