@@ -1572,3 +1572,35 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   the median over the 21 days they overlap - otherwise the record ends where its feed did and says so.
 - **Month-by-month counts need the slow gauges carried.** Without carrying a quarterly gauge's last reading through
   the months its publisher takes, the newest months of a combined chart show a false calm (9 gauges instead of 23).
+
+## Traps banked - ops 7269-7276, stand-in 1.8.0: holidays, a coin's finished day, and Massive off (2026-12-06)
+
+- **A test that reads the fleet's switch passes in the sandbox and fails at the deploy gate.** The sandbox has no
+  credentials, so `massive_standin.mode()` cannot read the switch and says "auto". The runner has them: since ops 7205
+  the live switch says "first", and a collector test of the daily report that did not pin the mode got its "failing"
+  ticker answered by the REAL warehouse (BBB is a real fund). The gate stops at the first failing engine, before any
+  function is touched - and before the other engines' tests run. Pin the mode in every test of code that reads the
+  switch (`patch.object(market, 'warehouse_mode', ...)`), and before a fleet push run ops 7276: every importer's own
+  tests ON THE RUNNER, all at once.
+- **A new test must not use `urllib.request.urlopen`.** The deployment suite runs every module in one process; another
+  module's test can leave its own `urlopen` in place. The stand-in's tests use `urllib.request.build_opener().open(...)`.
+  The suite also sorts tests by name inside a module: run the WHOLE suite after adding a test, not the file alone.
+- **A source's "finished day" is not finished at midnight.** FMP fills a coin's daily row in after the day has ended:
+  read twenty minutes after midnight UTC, the row of the day just over carried 29-56% of the dollars it carries a day
+  later and a close 0.4% off (ops 7270, 7271). A bank that keeps "every day before today" keeps an unfinished day; an
+  engine that prunes by the newest day's dollars drops good coins. The stand-in now hands a coin's row out only when
+  its file was written 20 hours after the day ended and names the day it withheld. Measure a new source's settle hour
+  before trusting its newest row: compare a row read early with the same row a day later.
+- **A refusal code is a statement; engines generalise from it.** With Massive off, the stand-in refused what it does
+  not hold as a closed account does (HTTP 403). The corporate actions engine reads a 403 on a session over a year old
+  as the floor of the whole account's history and stops asking for every other ticker's older dividends (ops 6806).
+  One unkept name is one name: HTTP 404. Before choosing an error for many engines, grep what each does with it.
+- **Do not infer a holiday from a missing file.** The first draft answered "no session" when a later day's file
+  existed. The banks WRITE DOWN the days without a session (polygon-full manifest "holidays", us-eod manifest
+  "no_session"); only a recorded day, or a weekend, is answered as one.
+- **A dead code path is not a dependency.** The census listed justhodl-liquidity-inflection for its `polygon_closes`
+  function; its handler has routed only to the research store for months. Read the handler before counting an asker.
+- **An op that reads thousands of objects one by one does not finish.** ops 7269's first run was still reading after
+  19 minutes (5,636 tickers, two S3 reads each, 0.3 s a read from the runner). Sample a spread (240 names) and say so.
+- **A later push does not disturb a running fleet deploy** when its subject carries [skip-deploy]; ops reports and
+  staged ops can be pushed while the 70 minutes run.
