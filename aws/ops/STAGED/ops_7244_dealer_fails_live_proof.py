@@ -307,7 +307,11 @@ def main():
                     break
                 page.wait_for_timeout(500)
                 badges = look(page).get("badges")
-            check((badges or [])[6:] == ["§7", "§8", "§9", "§10", "§11", "§12", "§13", "§14"], "the dealers sections are numbered in page order after the desk's six: %s" % (badges or [])[6:])
+            # the numbers are the site's section list's (config/section-registry.json, append-only), not the page's own
+            # order: what matters is one whole number a section, none twice, the dealers' eight in rising order
+            nums = [int(b[1:]) if b and re.fullmatch("§[0-9]+", b) else None for b in (badges or [])]
+            check(len(nums) == 14 and None not in nums and len(set(nums)) == 14 and nums[6:] == sorted(nums[6:]),
+                  "every section carries one whole number of its own, the dealers' eight in rising order: %s | %s" % ((badges or [])[:6], (badges or [])[6:]))
             loose = look(page).get("loose")
             check(loose == [], "no section number on the page but those of the eight sections shown%s" % ("" if not loose else ": %s" % loose))
             now = look(page)
@@ -319,14 +323,18 @@ def main():
             page.click("button[data-dlview='equity']")
             page.wait_for_timeout(500)
             back = look(page)
-            check(back.get("equity") and not back.get("dealers") and back.get("hash") == "" and back.get("ftdTiles") == 7 and (back.get("badges") or [])[:6] == ["§1", "§2", "§3", "§4", "§5", "§6"],
+            check(back.get("equity") and not back.get("dealers") and back.get("hash") == "" and back.get("ftdTiles") == 7 and (back.get("badges") or []) == (badges or []),
                   "the switch goes back to the SEC view, as it was (sections %s)" % (back.get("badges") or [])[:6])
             check(back.get("loose") == [], "and no other section number is on the page%s" % ("" if not back.get("loose") else ": %s" % back.get("loose")))
             page.evaluate("() => { location.hash = '#dealers'; }")
             page.wait_for_timeout(1500)
             again = look(page)
             check(again.get("dealers") and not again.get("equity"), "a link to #dealers followed on the open page opens the dealers view")
-            for sec, only in (("8", "s-dl-long"), ("2", "s-glance")):
+            number = dict(zip(['s-symbol', 's-glance', 's-totals', 's-boards', 's-all', 's-method', 's-dl-now', 's-dl-long', 's-dl-map', 's-dl-crises', 's-dl-alarms', 's-dl-daily', 's-dl-weeks', 's-dl-method'],
+                              [(b or "§")[1:] for b in (badges or [])]))
+            r.log("    the long chart's own address: fails-to-deliver.html#%s (the alarm map #%s, each crisis #%s, every alarm #%s)" % (
+                number.get("s-dl-long"), number.get("s-dl-map"), number.get("s-dl-crises"), number.get("s-dl-alarms")))
+            for sec, only in ((number.get("s-dl-long") or "?", "s-dl-long"), (number.get("s-glance") or "?", "s-glance")):
                 page.goto("%s/fails-to-deliver.html?embed=%s&t=%d" % (BASE, sec, time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
                 alone = {}
                 for _ in range(30):
@@ -335,7 +343,7 @@ def main():
                     if alone.get("embedOnly") == [only] and (only != "s-dl-long" or alone.get("lines")):
                         break
                 check(alone.get("embedOnly") == [only], "section %s shown alone (as the home page's Add bar asks for it) draws only that section: %s" % (sec, alone.get("embedOnly")))
-                if sec == "8":
+                if only == "s-dl-long":
                     snap(page, "10-section-8-alone")
             check(not errs, "no script error on the page%s" % ((": " + "; ".join(errs[:3])) if errs else ""))
             ctx.close()
