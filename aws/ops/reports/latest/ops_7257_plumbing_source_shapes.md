@@ -1,0 +1,190 @@
+# ops 7257 - shapes of the new sources and of banked series nothing reads (read only)
+
+**Status:** success  
+**Duration:** 34.7s  
+**Finished:** 2026-12-06T18:02:45+00:00  
+
+## Log
+## 1. New York Fed - reserve demand elasticity workbook
+
+- `18:02:11` RDE / sheet 'Cover Sheet': 9 rows
+- `18:02:11`     | None ; None ; None ; NEW YORK FED  ECONOMIC RESEARCH ; None ; None ; None ; None ; None ; None ; None
+- `18:02:11`     | None ; None ; None ; https://www.newyorkfed.org/research
+- `18:02:11`     | None ; None ; None ; Reserve Demand Elasticity ; None ; None ; None ; None ; None ; None ; None ; None
+- `18:02:11`     | None ; None ; None ; Updated on November 16 for release on November ; None ; None ; None ; None
+- `18:02:11`     | None ; None ; None ; How to cite this report:  ; None ; None ; None ; None ; None ; None ; None ; None
+- `18:02:11`     | None ; None ; None ; Federal Reserve Bank of New York, Reserve Dema ; None ; None ; None ; None ; None ; None ; None ; None
+- `18:02:11`     | None ; None ; None ; Source: Daily data on reserves and the fed fun ; None ; None ; None ; None ; None ; None ; None ; None
+- `18:02:11`     | None ; None ; None ; Source: Daily data on reserves and the fed fun ; None ; None ; None ; None ; None ; None ; None ; None
+- `18:02:11`     | None ; None ; None ; For any questions, please contact New York Fed ; None ; None ; None ; None ; None ; None
+- `18:02:11`     | None ; None ; None ; Please refer to our Terms of Use. ; None ; None ; None ; None ; None ; None
+- `18:02:11` RDE / sheet 'chart data': 728 rows
+- `18:02:11`     | None ; None ; None ; NEW YORK FED  ECONOMIC RESEARCH ; None ; None ; None ; None ; None ; None ; None
+- `18:02:11`     | None ; None ; None ; https://www.newyorkfed.org/research
+- `18:02:11`     | Date ; Elasticity - 50th percentile (main) ; Elasticity - 2.5th percentile ; Elasticity - 97.5th percentile ; Elasticity - 16th percentile ; Elasticity - 84th percentile
+- `18:02:11`     | 2010-01-20 ; -3.244 ; -5.6563 ; -0.64684 ; -4.3692 ; -2.1723
+- `18:02:11`     | 2010-01-27 ; -2.8689 ; -5.0105 ; -0.41066 ; -3.9128 ; -1.8044
+- `18:02:11`     | 2010-02-08 ; -2.8618 ; -5.3809 ; -0.27986 ; -3.8943 ; -1.6847
+- `18:02:11`     | 2010-02-16 ; -2.7065 ; -4.9155 ; -0.50644 ; -3.7157 ; -1.7023
+- `18:02:11`     | ...
+- `18:02:11`     | 2026-10-27 ; -0.3531 ; -0.76075 ; 0.072632 ; -0.55832 ; -0.1497
+- `18:02:11`     | 2026-11-06 ; -0.3793 ; -0.7857 ; 0.062522 ; -0.5993 ; -0.16132
+- `18:02:11`     | 2026-11-16 ; -0.32685 ; -0.70362 ; 0.1065 ; -0.5358 ; -0.10975
+## 2. Cleveland Fed - systemic risk indicator workbook
+
+- `18:02:12` workbook links in the page: 1
+- `18:02:12`     path shape: https://www.clevelandfed.org/-/media/project/clevelandfedtenant/clevelandfedsite/indicators-and-data/systemic-risk-indicators/sri-historical-release-prior-to-20170224.xlsx
+- `18:02:12` SRI / sheet 'Sheet1': 2245 rows
+- `18:02:12`     | date ; add ; diff ; kbe ; pdd
+- `18:02:12`     | 2008-03-24 ; 2.1577 ; 0.20068 ; 42.74 ; 2.3583
+- `18:02:12`     | 2008-03-25 ; 2.1914 ; 0.25015 ; 42.15 ; 2.4415
+- `18:02:12`     | 2008-03-26 ; 2.0877 ; 0.23891 ; 40.25 ; 2.3266
+- `18:02:12`     | 2008-03-27 ; 2.0247 ; 0.22964 ; 39.53 ; 2.2544
+- `18:02:12`     | 2008-03-28 ; 1.9755 ; 0.22507 ; 38.693 ; 2.2006
+- `18:02:12`     | 2008-03-31 ; 1.9636 ; 0.21815 ; 38.85 ; 2.1817
+- `18:02:12`     | ...
+- `18:02:12`     | 2017-02-21 ; 4.5539 ; 0.23047 ; 45.48 ; 4.7844
+- `18:02:12`     | 2017-02-22 ; 4.4383 ; 0.28095 ; 45.48 ; 4.7193
+- `18:02:12`     | 2017-02-23 ; 4.4628 ; 0.20641 ; 45.45 ; 4.6692
+## 3. Treasury FedInvest - does the page itself answer an honest client
+
+- `18:02:12` https://www.treasurydirect.gov/GA-FI/FedInvest/selectSecurityPriceDate -> HTTP 200 text/html;charset=ISO-8859-1 8,621 bytes
+- `18:02:13` https://www.treasurydirect.gov/GA-FI/FedInvest/todaySecurityPriceDetail -> HTTP 200 text/html;charset=ISO-8859-1 7,969 bytes
+## 4. the OFR hedge fund monitor series the bank holds
+
+- `18:02:13` catalog entries 497; one entry: "FICC-SPONSORED_REPO_VOL"
+- `18:02:13`     SCOOS-NET_BSCAPACITY | 
+- `18:02:13`     SCOOS-NET_COLLATTERMS | 
+- `18:02:13`     SCOOS-NET_CPSTRENGTH | 
+- `18:02:13`     SCOOS-NET_HF_CREDITAVAILABILITY | 
+- `18:02:13`     SCOOS-NET_HF_CREDITPRICE | 
+- `18:02:13`     SCOOS-NET_HF_CREDITTERMS | 
+- `18:02:13`     SCOOS-NET_HF_LEVERAGEUSE | 
+- `18:02:13`     SCOOS-NET_HF_MOSTFAVORED | 
+- `18:02:13`     SCOOS-NET_HF_NEGOTIATIONEFFORTS | 
+- `18:02:13`     SCOOS-NET_INTERNALCHARGES | 
+- `18:02:13`     SCOOS-NET_LENDERCOMPET | 
+- `18:02:13`     SCOOS-NET_LENDERWILLINGNESS | 
+- `18:02:13`     SCOOS-NET_LIQCONDITIONS | 
+- `18:02:13`     FICC-SPONSORED_REPO_VOL | 
+- `18:02:13`     FICC-SPONSORED_REVREPO_VOL | 
+- `18:02:13` Form PF, all qualifying hedge funds: 30 series
+- `18:02:13`     FPF-ALLQHF_FINANCINGLIQUIDITYLE7_SUM | 
+- `18:02:13`     FPF-ALLQHF_FINANCINGLIQUIDTYGT1LE7_PERCENT | 
+- `18:02:13`     FPF-ALLQHF_FINANCINGLIQUIDTYGT1LE7_SUM | 
+- `18:02:13`     FPF-ALLQHF_FINANCINGLIQUIDTYGT7LE90_PERCENT | 
+- `18:02:13`     FPF-ALLQHF_FINANCINGLIQUIDTYGT7LE90_SUM | 
+- `18:02:13`     FPF-ALLQHF_FINANCINGLIQUIDTYGT90_PERCENT | 
+- `18:02:13`     FPF-ALLQHF_FINANCINGLIQUIDTYGT90_SUM | 
+- `18:02:13`     FPF-ALLQHF_FINANCINGLIQUIDTYLE1_PERCENT | 
+- `18:02:13`     FPF-ALLQHF_FINANCINGLIQUIDTYLE1_SUM | 
+- `18:02:13`     FPF-ALLQHF_GAVN10_BORROWING_PERCENT | 
+- `18:02:13`     FPF-ALLQHF_GAVN10_CASHRATIO_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN10_COUNT_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN10_DERVOLOTC_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN10_GAV_SHARE | 
+- `18:02:13`     FPF-ALLQHF_GAVN10_LEVERAGERATIO_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN10_OPENPOSITIONS_SUM | 
+- `18:02:13`     FPF-ALLQHF_GAVN10_SHARE_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN11TO50_CASHRATIO_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN11TO50_COUNT_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN11TO50_DERVOLOTC_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN11TO50_LEVERAGERATIO_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN11TO50_SHARE_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN51_CASHRATIO_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN51_COUNT_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN51_DERVOLOTC_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN51_LEVERAGERATIO_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAVN51_SHARE_AVERAGE | 
+- `18:02:13`     FPF-ALLQHF_GAV_SUM | 
+- `18:02:13`     FPF-ALLQHF_GNE_SUM | 
+- `18:02:13`     FPF-ALLQHF_NAV_SUM | 
+- `18:02:13` Form PF by strategy: 72 series
+- `18:02:13`     FPF-STRATEGY_CREDIT_BORROWING_PCTCHANGE | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_BORROWING_SUM | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_CASHRATIO_GAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_CASHRATIO_NAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_COUNT | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_GAV_PCTCHANGE | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_GAV_SUM | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_GNE_CHANGE | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_GNE_PCTCHANGE | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_GNE_SUM | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_GROSSRETURN_GAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_GROSSRETURN_NAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_LEVERAGERATIO_GAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_LEVERAGERATIO_NAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_NAV_PCTCHANGE | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_NAV_SUM | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_NETRETURN_GAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_CREDIT_NETRETURN_NAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_MACRO_BORROWING_PCTCHANGE | 
+- `18:02:13`     FPF-STRATEGY_MACRO_BORROWING_SUM | 
+- `18:02:13`     FPF-STRATEGY_MACRO_CASHRATIO_GAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_MACRO_CASHRATIO_NAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_MACRO_COUNT | 
+- `18:02:13`     FPF-STRATEGY_MACRO_GAV_PCTCHANGE | 
+- `18:02:13`     FPF-STRATEGY_MACRO_GAV_SUM | 
+- `18:02:13`     FPF-STRATEGY_MACRO_GNE_CHANGE | 
+- `18:02:13`     FPF-STRATEGY_MACRO_GNE_PCTCHANGE | 
+- `18:02:13`     FPF-STRATEGY_MACRO_GNE_SUM | 
+- `18:02:13`     FPF-STRATEGY_MACRO_GROSSRETURN_GAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_MACRO_GROSSRETURN_NAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_MACRO_LEVERAGERATIO_GAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_MACRO_LEVERAGERATIO_NAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_MACRO_NAV_PCTCHANGE | 
+- `18:02:13`     FPF-STRATEGY_MACRO_NAV_SUM | 
+- `18:02:13`     FPF-STRATEGY_MACRO_NETRETURN_GAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_MACRO_NETRETURN_NAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_MULTI_BORROWING_PCTCHANGE | 
+- `18:02:13`     FPF-STRATEGY_MULTI_BORROWING_SUM | 
+- `18:02:13`     FPF-STRATEGY_MULTI_CASHRATIO_GAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_MULTI_CASHRATIO_NAVWMEAN | 
+- `18:02:13`     FPF-STRATEGY_MULTI_COUNT | 
+- `18:02:13`     FPF-STRATEGY_MULTI_GAV_PCTCHANGE | 
+- `18:02:13`     FPF-STRATEGY_MULTI_GAV_SUM | 
+- `18:02:13`     FPF-STRATEGY_MULTI_GNE_CHANGE | 
+- `18:02:13`     FPF-STRATEGY_MULTI_GNE_PCTCHANGE | 
+- `18:02:13`     FPF-STRATEGY_MULTI_GNE_SUM | 
+- `18:02:13` Treasury futures positions: 24 series
+- `18:02:13`     TFF-LF_FV_LONG_POS10YREQV | 
+- `18:02:13`     TFF-LF_FV_LONG_POSITION | 
+- `18:02:13`     TFF-LF_FV_NET_POS10YREQV | 
+- `18:02:13`     TFF-LF_FV_NET_POSITION | 
+- `18:02:13`     TFF-LF_FV_SHORT_POS10YREQV | 
+- `18:02:13`     TFF-LF_FV_SHORT_POSITION | 
+- `18:02:13`     TFF-LF_TU_LONG_POS10YREQV | 
+- `18:02:13`     TFF-LF_TU_LONG_POSITION | 
+- `18:02:13`     TFF-LF_TU_NET_POS10YREQV | 
+- `18:02:13`     TFF-LF_TU_NET_POSITION | 
+- `18:02:13`     TFF-LF_TU_SHORT_POS10YREQV | 
+- `18:02:13`     TFF-LF_TU_SHORT_POSITION | 
+- `18:02:13`     TFF-LF_TY_LONG_POS10YREQV | 
+- `18:02:13`     TFF-LF_TY_LONG_POSITION | 
+- `18:02:13`     TFF-LF_TY_NET_POS10YREQV | 
+- `18:02:13`     TFF-LF_TY_NET_POSITION | 
+- `18:02:13`     TFF-LF_TY_SHORT_POS10YREQV | 
+- `18:02:13`     TFF-LF_TY_SHORT_POSITION | 
+- `18:02:13`     TFF-LF_US_LONG_POS10YREQV | 
+- `18:02:13`     TFF-LF_US_LONG_POSITION | 
+- `18:02:13`     TFF-LF_US_NET_POS10YREQV | 
+- `18:02:13`     TFF-LF_US_NET_POSITION | 
+- `18:02:13`     TFF-LF_US_SHORT_POS10YREQV | 
+- `18:02:13`     TFF-LF_US_SHORT_POSITION | 
+- `18:02:13` first tokens: [('STRATEGY', 154), ('TFF:LF', 135), ('ALLQHF', 96), ('ASSETCLASS', 50), ('BORROW', 10), ('TFF:AI', 6), ('TFF:DI', 6), ('TFF:OR', 6), ('COLLATERALTYPE', 3), ('GAVN10', 2), ('GAVN11TO50', 2), ('GAVN51', 2), ('INVESTOMUNI', 1), ('INVESTORFI', 1), ('INVESTORNONPROF', 1), ('INVESTORNONUS', 1), ('INVESTOROTHER', 1), ('INVESTORPENSION', 1), ('INVESTORPRIVFUND', 1), ('INVESTORUSINDV', 1), ('OCRATEALL', 1), ('OCRATECASHSEC', 1)]
+- `18:02:13` series file FPF-ALLQHF_ALTERNATE_COUNT: keys ['FPF-ALLQHF_ALTERNATE_COUNT']; 0 observations; first [] last []
+- `18:02:13` series file TFF-AI_TREAS_LONG_DV01: keys ['TFF-AI_TREAS_LONG_DV01']; 0 observations; first [] last []
+- `18:02:13` series file SCOOS-NET_BSCAPACITY: keys ['SCOOS-NET_BSCAPACITY']; 0 observations; first [] last []
+## 5. Treasury constant-maturity yields in the warehouse
+
+- `18:02:15` DGS1MO: 6337 observations, ['2001-07-31', 3.67] .. ['2026-12-03', 4.29]; document keys ['as_of', 'cache_age_s', 'cached', 'first', 'freq', 'id', 'last', 'ms']
+- `18:02:16` DGS3MO: 11313 observations, ['1981-09-01', 17.01] .. ['2026-12-03', 4.34]; document keys ['as_of', 'cache_age_s', 'cached', 'first', 'freq', 'id', 'last', 'ms']
+- `18:02:17` DGS6MO: 11313 observations, ['1981-09-01', 17.17] .. ['2026-12-03', 4.52]; document keys ['as_of', 'cache_age_s', 'cached', 'first', 'freq', 'id', 'last', 'ms']
+- `18:02:18` DGS1: 16215 observations, ['1962-01-02', 3.22] .. ['2026-12-03', 4.71]; document keys ['as_of', 'cache_age_s', 'cached', 'first', 'freq', 'id', 'last', 'ms']
+- `18:02:18` DGS2: 12623 observations, ['1976-06-01', 7.26] .. ['2026-12-03', 4.86]; document keys ['as_of', 'cache_age_s', 'cached', 'first', 'freq', 'id', 'last', 'ms']
+- `18:02:42` DGS3: 16215 observations, ['1962-01-02', 3.7] .. ['2026-12-03', 4.89]; document keys ['as_of', 'cached', 'first', 'freq', 'id', 'last', 'ms', 'n']
+- `18:02:42` DGS5: 16215 observations, ['1962-01-02', 3.88] .. ['2026-12-03', 4.92]; document keys ['as_of', 'cache_age_s', 'cached', 'first', 'freq', 'id', 'last', 'ms']
+- `18:02:43` DGS7: 14345 observations, ['1969-07-01', 6.88] .. ['2026-12-03', 4.99]; document keys ['as_of', 'cache_age_s', 'cached', 'first', 'freq', 'id', 'last', 'ms']
+- `18:02:44` DGS10: 16215 observations, ['1962-01-02', 4.06] .. ['2026-12-03', 5.08]; document keys ['as_of', 'cache_age_s', 'cached', 'first', 'freq', 'id', 'last', 'ms']
+- `18:02:44` DGS20: 14526 observations, ['1962-01-02', 4.07] .. ['2026-12-03', 5.47]; document keys ['as_of', 'cache_age_s', 'cached', 'first', 'freq', 'id', 'last', 'ms']
+- `18:02:45` DGS30: 12445 observations, ['1977-02-15', 7.7] .. ['2026-12-03', 5.42]; document keys ['as_of', 'cache_age_s', 'cached', 'first', 'freq', 'id', 'last', 'ms']
