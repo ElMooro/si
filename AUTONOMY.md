@@ -1520,3 +1520,28 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   number a reader already uses.
 - **A new bank's first fill can run from the ops runner with the engine's own code** (ops 7251): one code path, no
   Lambda time limit, resumable; the Lambda's first own run then finds everything held.
+
+## Traps banked - ops 7255-7262, the plumbing scan and the thirteen gauges (2026-12-06)
+
+- **A bank that says "COMPLETE" can be months behind.** The OFR hedge fund monitor's state read COMPLETE-maintaining
+  while 495 of its 497 series were up to three months old (only one dataset was refreshed daily). Judge a bank by its
+  newest observation against the source's, never by its own status word.
+- **"No schedule" in the schedule manifest is not "dead".** Many engines run from EventBridge rules the manifest's
+  target list does not name; judge liveness by the document's date in the bucket (ops 7255).
+- **Warehouse and no reader.** The Fed data download (17 release zips) and FiscalData (33 endpoints) are banked daily
+  and no engine reads them: "do we have the data" has two answers - banked, and watched.
+- **A big block added inside a page's container can move every section number on the page.** jh-sections takes as the
+  page's axis the element with the most big children; one more child in .container beat the body, the container
+  became the axis and the composite read section 2 instead of 1.1. Pin `data-jh-axis` on the element that was the
+  axis, register the new block's key with its own number, and make the live proof compare badges with the registry.
+- **Never redraw the heading a section badge lives in.** A block that rewrites its whole innerHTML on each click
+  drops its badge until the numbering catches up: write the heading once, redraw a body slot.
+- **Grading "times its normal" needs three guards**: smooth a noisy two-week series (the middle of three periods),
+  demand an absolute rise as well as a multiple, and keep "extreme" for a five-year high - else a small base makes
+  everything extreme. Slow build-ups (leverage, borrowing) are graded against their whole record instead.
+- **The New York Fed's research data files** sit at /medialibrary/Research/Interactives/Data/<product>/download-data
+  (xlsx); its Terms of Use allow business use with its attribution line.
+- **TreasuryDirect's FedInvest** answers an honest client's GET and refuses its form POST (403): not chased.
+- **The Write tool can turn an escaped at-sign into a literal one**; in a test write String.fromCharCode(64).
+- **A patch script must not abort half way unnoticed**: an assert on a pattern that occurs twice stops the script
+  before it writes, and the next check then runs on the old file - read the script's own output before the check's.
