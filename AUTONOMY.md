@@ -1476,3 +1476,24 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   that maps `/data/...` to local files. Look before pushing, not only after.
 * **GitHub can create a push's runs minutes late** (five to six minutes on 2026-12-04). Ask for the runs
   by `head_sha` before deciding a push did nothing; do not dispatch a second deploy on top of it.
+
+## Traps banked - ops 7245-7247 and the dealers view's live proof (2026-12-04 / 12-06)
+
+- **A page's `data-jh-sec` pins are not the numbers shown.** `jh-sections.js` blanks the attribute before it numbers;
+  the numbers are the section list's (`config/section-registry.json`, nightly crawl, append-only, baked into the page).
+  The crawl calls `canonical()`, which strips pins and counts only visible big blocks - a small or lazily drawn
+  section is never registered and takes the next free number at run time (fails-to-deliver: One symbol reads 6).
+  A proof reads the numbers from the page; it never assumes them.
+- **Never wrap a view in a div under a `data-jh-axis` parent.** The wrapper becomes a section and its first child
+  reads `1.1`. Keep sections direct children and hide or show each one.
+- **The site build stamps its own `?v=` on script addresses.** A deploy check looks for a script by name only
+  (ops 7244 waited twelve minutes for a version string that is never served).
+- **`scripts/build_page_data_contracts.py` runs under python3.12 only**: its reviewed AST hashes differ under
+  another Python and it stops with "Internal family source review drift".
+- **The seven importers of `aws/shared/daily_market_model.py` are deployed between 18:40 UTC and 18:00 UTC.**
+  justhodl-sector-tilt (18:06 UTC) replays the packet justhodl-sector-rotation wrote at 18:38 UTC the evening before
+  and requires equality: new replay code against the old code's packet stops it in "compile" for a day (2026-12-03).
+  Its own record of each request is under `data/sector-tilt-research/requests/` (phase at failure).
+- **An OFR series can lag the New York Fed's revisions.** The dealer statistics are revised after first print; the
+  OFR's copy keeps the first print on some weeks (21 of 620). Compare with the publisher's own service (ops 7246)
+  before calling a difference an error.
