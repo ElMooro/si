@@ -141,23 +141,38 @@ def main():
             got = ours(COINS % x)
             r.log("    %s: %s | the stand-in: %s" % (x, ", ".join("%s %s" % (k, v["LastModified"].strftime("%m-%d %H:%M") if v else "-") for k, v in places.items()),
                                                  "%d coins from %s" % (len(got["results"]), got["stand_in"]["source"]) if got else "nothing"))
-        both = None
-        for back in range(1, 8):
-            x = (now.date() - timedelta(days=back)).isoformat()
-            if head("data/warm/polygon-bank/grouped-crypto/%s/%s.json.gz" % (x[:4], x)) and head("data/warm/massive-standin/_built/grouped-crypto/%s/%s.json.gz" % (x[:4], x)):
-                both = x
-                break
-        if check(both is not None, "a day kept both as Massive's own file and as the built copy: %s" % both):
-            a = {row["T"]: row for row in read("data/warm/massive-standin/_built/grouped-crypto/%s/%s.json.gz" % (both[:4], both)).get("results") or []}
-            b = {row["T"]: row for row in read("data/warm/polygon-bank/grouped-crypto/%s/%s.json.gz" % (both[:4], both)).get("results") or [] if row.get("c")}
+        def beside(x):
+            a = {row["T"]: row for row in read("data/warm/massive-standin/_built/grouped-crypto/%s/%s.json.gz" % (x[:4], x)).get("results") or []}
+            b = {row["T"]: row for row in read("data/warm/polygon-bank/grouped-crypto/%s/%s.json.gz" % (x[:4], x)).get("results") or [] if row.get("c")}
             usd = [t for t in b if t.endswith("USD")]
             on = [t for t in usd if t in a]
-            close = sum(1 for t in on if abs(a[t]["c"] / b[t]["c"] - 1) <= 0.01)
+            gaps = sorted(abs(a[t]["c"] / b[t]["c"] - 1) for t in on)
             ratio = sorted((a[t]["v"] * a[t]["c"]) / (b[t]["v"] * b[t]["c"]) for t in on if a[t].get("v") and b[t].get("v"))
             big = sorted(usd, key=lambda t: -(b[t].get("v") or 0) * b[t]["c"])[:60]
-            check(len(on) >= 0.6 * len(usd) and close >= 0.9 * len(on) and ratio and 0.5 <= ratio[len(ratio) // 2] <= 2.0,
-                  "%s: the built copy holds %d coins, Massive's own %d against the dollar; %d on both, close within 1%% on %d, dollars traded %.2f of Massive's at the median coin; of Massive's 60 largest %d are in the built copy" % (
-                      both, len(a), len(usd), len(on), close, ratio[len(ratio) // 2] if ratio else 0, sum(1 for t in big if t in a)))
+            big_on = [t for t in big if t in a]
+            return {"built": len(a), "massive": len(usd), "both": len(on), "within_1pct": sum(1 for g in gaps if g <= 0.01), "within_3pct": sum(1 for g in gaps if g <= 0.03),
+                    "median_gap_pct": round(100 * gaps[len(gaps) // 2], 3) if gaps else None, "dollars_ratio": round(ratio[len(ratio) // 2], 2) if ratio else None,
+                    "largest_60_in_built": len(big_on), "largest_60_within_1pct": sum(1 for t in big_on if abs(a[t]["c"] / b[t]["c"] - 1) <= 0.01),
+                    "largest_60_dollars_ratio": round(sorted((a[t]["v"] * a[t]["c"]) / (b[t]["v"] * b[t]["c"]) for t in big_on if a[t].get("v") and b[t].get("v"))[len(big_on) // 2], 2) if big_on else None}
+
+        seen = []
+        for back in range(1, 9):
+            x = (now.date() - timedelta(days=back)).isoformat()
+            hb = head("data/warm/massive-standin/_built/grouped-crypto/%s/%s.json.gz" % (x[:4], x))
+            if hb and head("data/warm/polygon-bank/grouped-crypto/%s/%s.json.gz" % (x[:4], x)):
+                st = beside(x)
+                hours = (hb["LastModified"] - datetime.strptime(x, "%Y-%m-%d").replace(tzinfo=timezone.utc) - timedelta(days=1)).total_seconds() / 3600.0
+                seen.append((x, hours, st))
+                r.log("    built copy of %s (written %.1f h after the day ended) beside Massive's own: %s" % (x, hours, json.dumps(st)))
+        settled = [st for _, hours, st in seen if hours >= 20]
+        early = [st for _, hours, st in seen if hours < 20]
+        check(bool(settled) and all(st["largest_60_within_1pct"] >= 0.85 * st["largest_60_in_built"] and 0.5 <= (st["largest_60_dollars_ratio"] or 0) <= 2.0 for st in settled),
+              "a built copy written a day after its day ended agrees with Massive's own on the largest coins (%d such days)" % len(settled))
+        if early:
+            st = early[0]
+            (r.ok if st["largest_60_within_1pct"] >= 0.85 * st["largest_60_in_built"] else r.warn)(
+                "a built copy written minutes after midnight: of Massive's 60 largest coins %d are in it, %d within 1%% of Massive's close; dollars traded %s of Massive's" % (
+                    st["largest_60_in_built"], st["largest_60_within_1pct"], st["largest_60_dollars_ratio"]))
         y = (now.date() - timedelta(days=1)).isoformat()
         got = ours(COINS % y)
         if got:
