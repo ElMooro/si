@@ -1,7 +1,7 @@
 """Tests for justhodl-plumbing-sources: the two readers (plumbing_parse) on the files as their publishers served them on
 2026-12-06 (ops 7258: the New York Fed's Reserve Demand Elasticity workbook, the Federal Reserve Board's three
 daylight-overdraft files), and the bank end to end on an in-memory bucket with a made-up publisher.
-Run: python run_tests.py"""
+Deployed first on 2026-12-06. Run: python run_tests.py"""
 import gzip
 import io
 import json

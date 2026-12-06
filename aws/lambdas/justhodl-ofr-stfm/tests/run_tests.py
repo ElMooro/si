@@ -3,7 +3,8 @@
 The bank had no refresh: a banked mnemonic was never fetched again and every series file stayed as written on
 2026-08-06 (ops 6893).  These hold the refresh to its contract - every series of the five datasets reaches the bank,
 a file is written only when its observations changed, a truncated answer never replaces a full history, one failing
-dataset does not stop the others, and a dry run writes nothing.
+dataset does not stop the others, and a dry run writes nothing.  Since 2026-12-06 the hedge fund monitor's four
+datasets are refreshed the same way (ops 7259: 495 of its 497 series had fallen behind).
 
 Run: python3 aws/lambdas/justhodl-ofr-stfm/tests/run_tests.py
 """

@@ -1,7 +1,7 @@
 """Tests for justhodl-plumbing-gauges: the grading arithmetic (gauge_math) on small made-up series, the thirteen gauges
 (gauges) on a cut of the real record (ops 7258, 2026-12-06: the bank's two documents as it writes them, the banked OFR
 hedge-fund-monitor series, the Treasury curve's fit errors since 1996), and the handler end to end on an in-memory
-bucket. Run: python run_tests.py"""
+bucket. Deployed first on 2026-12-06. Run: python run_tests.py"""
 import gzip
 import io
 import json
