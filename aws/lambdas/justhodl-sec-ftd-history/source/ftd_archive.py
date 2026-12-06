@@ -126,7 +126,8 @@ def read_member(body):
         if not line.strip():
             continue
         fields = line.split("|")
-        if len(fields) != 6 or not _DATE.fullmatch(fields[0].strip()):
+        # a name can hold the separator itself ("BAM| ENTMT INC", 2004): the price is the last field, whatever the count
+        if len(fields) < 6 or not _DATE.fullmatch(fields[0].strip()):
             hit = _COUNT.fullmatch(line.strip())
             if hit:
                 said_rows = int(hit.group(1))
@@ -137,7 +138,7 @@ def read_member(body):
                 continue
             odd += 1
             continue
-        stamp, security, quantity, price = fields[0].strip(), fields[1].strip(), fields[3].strip(), fields[5].strip()
+        stamp, security, quantity, price = fields[0].strip(), fields[1].strip(), fields[3].strip(), fields[-1].strip()
         if not quantity.isdigit() or not security:
             odd += 1
             continue

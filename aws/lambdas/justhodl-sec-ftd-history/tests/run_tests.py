@@ -131,6 +131,13 @@ class Parsing(unittest.TestCase):
         by_date, checked = A.read_member(body)
         self.assertEqual((len(by_date), checked["control"], checked["encoding"]), (2, "absent", "latin-1"))
 
+    def test_a_name_that_holds_the_separator_is_still_one_row(self):
+        # 2004's files carry names such as "BAM| ENTMT INC" (ops 7250): seven fields, and the file's own count includes them
+        body = HEAD + "\r\n20040901|AAA000001|BFUN|84455|BAM| ENTMT INC|.\r\n20040901|BBB000002|OKAY|20000|OKAY CORP|3.5\r\nTrailer record count 2\r\nTrailer total quantity of shares 104455\r\n"
+        by_date, checked = A.read_member(body.encode())
+        self.assertEqual(by_date, {"2004-09-01": [("AAA000001", 84455, None), ("BBB000002", 20000, 3.5)]})
+        self.assertEqual((checked["rows"], checked["odd_lines"], checked["control"]), (2, 0, "matches"))
+
     def test_a_cut_or_altered_file_is_refused(self):
         rows = [("2009-07-01", "AAA000001", "STND", 20000, "10.00"), ("2009-07-02", "AAA000001", "STND", 21000, "10.00")]
         good = text(rows)
