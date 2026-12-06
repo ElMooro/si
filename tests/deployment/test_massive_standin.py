@@ -113,14 +113,31 @@ def test_off_answers_from_the_warehouse_alone_and_says_once_what_it_withheld(cap
                     raise AssertionError("an option chain nobody keeps was answered")
                 except urllib.error.HTTPError as e:
                     assert e.code == 403
+            # the bars of ONE name nobody keeps: "not found", never the closed account's 403 - the corporate actions engine
+            # reads a 403 on a session over a year old as the floor of the whole account's history (ops 6806) and would stop
+            # asking for every other ticker's older dividends
+            for url in ("https://api.polygon.io/v2/aggs/ticker/ZZZQ/range/1/day/2024-03-01/2024-03-01?adjusted=false&apiKey=K",
+                        "https://api.polygon.io/v2/aggs/ticker/ZZZQ/prev?adjusted=true&apiKey=K"):
+                try:
+                    urllib.request.urlopen(url)
+                    raise AssertionError("bars nobody keeps were answered")
+                except urllib.error.HTTPError as e:
+                    assert e.code == 404 and "apiKey=K" not in e.url and b"keeps no bars of this name" in e.read()
+            try:
+                urllib.request.urlopen("https://api.polygon.io/v2/aggs/ticker/O:SPY261218C00600000/prev?apiKey=K")
+                raise AssertionError("an option contract nobody keeps was answered")
+            except urllib.error.HTTPError as e:
+                assert e.code == 403, "an option contract is the options bank's kind: the closed account's answer"
     finally:
         ms.uninstall()
         urllib.request.OpenerDirector.open = real
     said = out.getvalue().strip().split("\n")
     assert got["resultsCount"] == len(DAYS) and not seen
     assert said == ["[massive-standin] Massive is off: the warehouse answers alone, what it does not hold is refused here",
-                    "[massive-standin] Massive is off: nothing held for /v3/snapshot/options/<name> - refused here"], said
-    assert (ms.STATS["off"], ms.STATS["withheld"], ms.STATS["sent_on"]) == (1, 3, 0)
+                    "[massive-standin] Massive is off: nothing held for /v3/snapshot/options/<name> - refused here",
+                    "[massive-standin] Massive is off: nothing held for /v2/aggs/ticker/<name>/range/1/day/<day>/<day> - refused here",
+                    "[massive-standin] Massive is off: nothing held for /v2/aggs/ticker/<name>/prev - refused here"], said
+    assert (ms.STATS["off"], ms.STATS["withheld"], ms.STATS["sent_on"]) == (1, 6, 0)
 
 
 def test_the_coins_newest_day_is_not_taken_from_the_copy_built_at_midnight():

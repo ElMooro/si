@@ -9,6 +9,10 @@ through one place:
                                 answered from the warehouse, in Massive's own envelope.  Nothing changes while it answers.
     mode "off"                  Massive is not asked at all: the warehouse answers, or the caller gets the HTTP 403 it
                                 would get from a closed account.  This is the day the account ends, and the rehearsal.
+                                One kind is refused as "not found" (HTTP 404) instead: the bars of ONE name the
+                                warehouse does not keep.  A 403 there would say more than is true - the corporate
+                                actions engine reads a 403 on an old session as the floor of the whole account's
+                                history and stops asking for every other ticker's older dividends (ops 6806).
     mode "live"                 this module does nothing.
     mode "first"                the warehouse is asked FIRST; only what it cannot answer goes to Massive, as before.
                                 The engines run on the new sources while Massive is still there for the rest
@@ -1026,6 +1030,18 @@ def _family(url):
 
 
 def _refusal(url):
+    """What the caller gets when Massive is off and the warehouse holds no answer: a closed account's HTTP 403 - but for the
+    bars of ONE name (a range or a previous close; never an option contract, whose whole kind is the options bank's) a
+    404, because that says only what is true: this name is not kept.  See the note on mode "off" at the top."""
+    try:
+        path = urllib.parse.urlsplit(str(url)).path
+        m = RANGE_RE.match(path) or PREV_RE.match(path)
+        one_name = bool(m) and not urllib.parse.unquote(m.group(1)).startswith("O:")
+    except Exception:  # noqa: BLE001
+        one_name = False
+    if one_name:
+        body = b'{"status":"NOT_FOUND","request_id":"stand-in","message":"Massive is switched off for this system and the warehouse keeps no bars of this name for this request."}'
+        return urllib.error.HTTPError(_no_key(url), 404, "Not Found", _headers(len(body)), io.BytesIO(body))
     body = b'{"status":"NOT_AUTHORIZED","request_id":"stand-in","message":"Massive is switched off for this system and the warehouse holds no answer for this request."}'
     return urllib.error.HTTPError(_no_key(url), 403, "Forbidden", _headers(len(body)), io.BytesIO(body))
 

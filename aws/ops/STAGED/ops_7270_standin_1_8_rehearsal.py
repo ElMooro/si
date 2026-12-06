@@ -215,6 +215,19 @@ def main():
             check(ses[0] == "answer" and ses[1] > 8000, "a session: %s with %s rows" % (ses[0], format(ses[1], ",")))
             check(coin[0] == "answer" and coin[1] > 200, "the coins two days back: %s with %d rows" % coin)
             check(opt[0] == "HTTP 403", "an option chain, which the warehouse does not hold: %s, as a closed account answers" % opt[0])
+            # the corporate actions engine's own question: one day's bar as traded, a session over a year old.  A name the
+            # warehouse keeps is answered; a name it does not keep is "not found" (HTTP 404), never a closed account's 403,
+            # which that engine reads as the floor of the whole account's history (it would stop asking for everyone's older dividends)
+            one = "https://api.polygon.io/v2/aggs/ticker/%s/range/1/day/%s/%s?adjusted=false"
+            old = "2025-06-13"                                    # a Friday
+            kept = grouped(one % ("AAPL", old, old))
+            sunday = grouped(one % ("AAPL", "2025-06-15", "2025-06-15"))
+            unkept = [grouped(one % (t, old, old))[0] for t in ("ZZZQ", "ET")]
+            prev = grouped("https://api.polygon.io/v2/aggs/ticker/ZZZQ/prev?adjusted=true")
+            check(kept == ("answer", 1), "a kept name's bar as traded, a session over a year old (AAPL %s): %s with %d row" % ((old,) + kept))
+            check(sunday == ("answer", 0), "the same name on a Sunday: %s with %d rows (the engine walks back a day)" % sunday)
+            check(unkept[0] == "HTTP 404" and prev[0] == "HTTP 404", "a name nobody keeps (made up): bars %s, previous close %s - not found, not a closed account's refusal" % (unkept[0], prev[0]))
+            r.log("    a listed name the price bank does not keep (ET): %s" % unkept[1])
             check(not reached, "nothing reached Massive: %s" % (reached or "no request"))
         finally:
             MS.uninstall()
