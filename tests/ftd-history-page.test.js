@@ -154,7 +154,7 @@ test('each crisis: its card, and the table of which count moved', () => {
   assert.ok(covid.includes('data-ep="mar2020"') && covid.includes('data-level="high"') && covid.includes('data-fhzoom="mar2020"'));
   assert.ok(plain(covid).includes('March 2020 crash High Mar 9, 2020 to Mar 27, 2020 Most on one date: 1,775 on Mar 24, 2020. The month’s level reached 1.73× normal. Four market-wide trading halts'), plain(covid));
   const lehman = plain(J.episodeCard(D, ep.lehman2008, 'n10k'));
-  assert.ok(lehman.includes('Most on one date: 4,198 on Sep 22, 2008. The month’s level reached 1.04× normal: it stayed at its normal level.'), lehman);
+  assert.ok(lehman.includes('Most on one date: 4,198 on Sep 22, 2008. The month’s level reached 1.04× normal: no alarm.'), lehman);
   assert.ok(plain(J.episodeCard(D, ep.jul2008, 'n13')).includes('Most on one date: 1,427 on Jul 21, 2008'));
   const before = plain(J.episodeCard(D, ep.aug2007, 'n'));
   assert.equal(before, 'August 2007 quant unwind Aug 6, 2007 to Aug 17, 2007 All securities failing was not published then (it starts on Sep 16, 2008).');

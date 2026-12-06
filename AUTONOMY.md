@@ -1497,3 +1497,26 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
 - **An OFR series can lag the New York Fed's revisions.** The dealer statistics are revised after first print; the
   OFR's copy keeps the first print on some weeks (21 of 620). Compare with the publisher's own service (ops 7246)
   before calling a difference an error.
+
+## Traps banked - ops 7249-7253, the SEC fails archive and the stress gauge (2026-12-06)
+
+- **The SEC's Fails-to-Deliver file starts on 22 March 2004, and until 15 September 2008 lists only balances of
+  10,000 shares or more.** A count across that date must use the 10,000-share line or it shows a jump that is the
+  file's, not the market's.
+- **A name can hold the column separator** ("BAM| ENTMT INC", 2004): seven fields a row. Read the price as the last
+  field; the file's own control lines count such rows.
+- **An archive can repeat the last date of the one before it** (the March 2004 file ends on 1 April). A date belongs
+  to the archive that lists it first; compare the repeat and put it on record.
+- **One settlement date is not stress.** The day after a bank holiday on which the exchanges were open (Veterans Day,
+  Columbus Day), an index reconstitution or a quarterly expiry can double the count for a day. Grade the month
+  without its two highest and two lowest dates, and draw such a date broken on an even scale.
+- **A relative alarm on a small count is noise**: 51 securities against 29 is "1.74 times normal". An alarm also needs
+  an absolute rise (25 securities).
+- **A test that walks back from today must hold on a Sunday.** `test_previous_close_door.py` compared the first object
+  asked for; after a weekend the door first asks for the weekend's files. It failed on Sundays and Mondays only and
+  would have blocked every deploy on those days.
+- **Seed the section list when a page gains sections** (`config/section-registry.json`): give the sections the crawl
+  never registered the numbers the live page shows, then the new ones the next numbers, or a new section takes a
+  number a reader already uses.
+- **A new bank's first fill can run from the ops runner with the engine's own code** (ops 7251): one code path, no
+  Lambda time limit, resumable; the Lambda's first own run then finds everything held.
