@@ -67278,9 +67278,129 @@
      "id": "jh-s5",
      "sub": [],
      "first_seen": "2026-12-04"
+    },
+    {
+     "n": "6",
+     "key": "s-symbol",
+     "title": "One symbol",
+     "id": "s-symbol",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "7",
+     "key": "s-all",
+     "title": "Every symbol on the list",
+     "id": "s-all",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "8",
+     "key": "s-dl-now",
+     "title": "This week",
+     "id": "s-dl-now",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "9",
+     "key": "s-dl-long",
+     "title": "Since 1990",
+     "id": "s-dl-long",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "10",
+     "key": "s-dl-map",
+     "title": "Alarm map",
+     "id": "s-dl-map",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "11",
+     "key": "s-dl-crises",
+     "title": "What happened in each crisis",
+     "id": "s-dl-crises",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "12",
+     "key": "s-dl-alarms",
+     "title": "Every alarm since 1990",
+     "id": "s-dl-alarms",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "13",
+     "key": "s-dl-daily",
+     "title": "Day by day",
+     "id": "s-dl-daily",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "14",
+     "key": "s-dl-weeks",
+     "title": "Every week",
+     "id": "s-dl-weeks",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "15",
+     "key": "s-dl-method",
+     "title": "What these figures are, and what they are not",
+     "id": "s-dl-method",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "16",
+     "key": "s-fh-now",
+     "title": "Stress gauge",
+     "id": "s-fh-now",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "17",
+     "key": "s-fh-long",
+     "title": "Since 2004",
+     "id": "s-fh-long",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "18",
+     "key": "s-fh-crises",
+     "title": "What happened in each crisis",
+     "id": "s-fh-crises",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "19",
+     "key": "s-fh-alarms",
+     "title": "Every alarm since 2004",
+     "id": "s-fh-alarms",
+     "sub": [],
+     "first_seen": "2026-12-06"
+    },
+    {
+     "n": "20",
+     "key": "s-fh-days",
+     "title": "Every settlement date since 2004",
+     "id": "s-fh-days",
+     "sub": [],
+     "first_seen": "2026-12-06"
     }
    ],
-   "next": 6,
+   "next": 21,
    "crawled_at": "2026-12-06T16:08:42+00:00"
   },
   "share-flows-desk": {
@@ -67317,6 +67437,6 @@
  },
  "generated_at": "2026-12-06T16:08:42+00:00",
  "n_pages": 570,
- "n_sections": 5590,
+ "n_sections": 5605,
  "n_panels": 2233
 }

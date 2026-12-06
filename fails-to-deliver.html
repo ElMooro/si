@@ -135,6 +135,16 @@ table.dlf-weeks td:nth-child(2),table.dlf-matrix td:nth-child(2),table.dlf-alarm
 table.dlf-weeks th.dlf-pair{text-align:center;border-left:1px solid var(--line)}
 table.dlf-weeks thead tr:nth-child(2) th{top:26px}
 #dlf-week-q{background:var(--panel);border:1px solid var(--line2);border-radius:6px;color:var(--txt);padding:6px 9px;font-family:var(--mono);font-size:12px;width:230px}
+/* stocks and funds since 2004: the count of fails as a gauge of stress (jh-ftd-history.js) */
+#fh-long{overflow-x:auto}
+.fh-long{min-width:760px}
+.fh-tiles{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.fh-tile .ftd-tv{font-size:26px}
+.fh-status{margin:0 0 12px}
+table.ftd-table th[data-fhsort]{cursor:pointer}
+table.ftd-table th[data-fhsort]:hover{color:var(--acc)}
+table.fh-days-table td:nth-child(2){color:inherit;max-width:none}
+#fh-day-q{background:var(--panel);border:1px solid var(--line2);border-radius:6px;color:var(--txt);padding:6px 9px;font-family:var(--mono);font-size:12px;width:230px}
 </style>
 </head>
 <body>
@@ -152,7 +162,7 @@ table.dlf-weeks thead tr:nth-child(2) th{top:26px}
       <a href="/chart.html">chart</a>
     </nav>
     <div class="ftd-views" id="ftd-views" role="group" aria-label="What to look at" data-jh-chrome="1">
-      <button type="button" data-dlview="equity" class="on" aria-pressed="true"><b>Stocks and funds</b><span>the SEC's file, by settlement date</span></button>
+      <button type="button" data-dlview="equity" class="on" aria-pressed="true"><b>Stocks and funds</b><span>the SEC's file, by settlement date <span id="fh-teaser"></span></span></button>
       <button type="button" data-dlview="dealers" aria-pressed="false"><b>Treasuries and primary dealers</b><span id="dlf-teaser">New York Fed, weekly since 1990</span></button>
     </div>
     <div class="ftd-status" id="ftd-status" data-jh-chrome="1">Reading the desk's document…</div>
@@ -172,6 +182,41 @@ table.dlf-weeks thead tr:nth-child(2) th{top:26px}
     <h2>At a glance <span class="sub">the latest settlement date the SEC has published</span></h2>
     <div class="ftd-tiles" id="ftd-glance" data-jh-chrome="1"></div>
     <div id="ftd-classes" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-fh-now" data-jh-sec="15" data-ftd-view="equity-history">
+    <h2>Stress gauge <span class="sub">how many securities are failing, against their own normal · the SEC's whole record, since 2004</span></h2>
+    <div class="ftd-status fh-status" id="fh-status" hidden></div>
+    <div class="ftd-tiles fh-tiles" id="fh-now" data-jh-chrome="1"></div>
+    <p class="ftd-fine">The marker is the month's level (the last twenty settlement dates, without the two highest and the two lowest) against the usual date of the year before it: elevated from 1.25×, high from 1.5×, extreme from 2× (dollars: 1.5×, 2×, 3×). A slow climb is caught by the five-year rank: elevated above 95% of the last five years, high at a five-year high. One odd date, such as the day after a bank holiday, does not move the level.</p>
+  </section>
+
+  <section id="s-fh-long" data-jh-sec="16" data-ftd-view="equity-history">
+    <h2>Since 2004 <span class="sub">hover for a date · shaded: named stress · the strip under the chart is the alarm level, taller the higher</span></h2>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="fh-series"></span></div>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="fh-range"></span><span class="ftd-seg" id="fh-scale"></span><span class="ftd-seg" id="fh-show"></span></div>
+    <div class="ftd-chartwrap" data-jh-chrome="1">
+      <div class="dlf-legend" id="fh-legend"></div>
+      <div id="fh-long"></div>
+      <div class="ftd-read" id="fh-long-read"></div>
+    </div>
+    <p class="ftd-fine" id="fh-what"></p>
+    <ol class="ftd-fine dlf-marks" id="fh-marks"></ol>
+  </section>
+
+  <section id="s-fh-crises" data-jh-sec="17" data-ftd-view="equity-history">
+    <h2>What happened in each crisis <span class="sub">half a year either side of the named dates</span></h2>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="fh-crisis-series"></span></div>
+    <div class="dlf-cards" id="fh-crises" data-jh-chrome="1"></div>
+    <h3 class="dlf-h3">Every stretch against every count</h3>
+    <p class="ftd-fine">The highest single date in and just after each stretch, and beside it how far above normal the month ran. A coloured dot means the month reached an alarm level. A click opens those dates on the long chart.</p>
+    <div class="ftd-scroll" id="fh-matrix"></div>
+  </section>
+
+  <section id="s-fh-alarms" data-jh-sec="18" data-ftd-view="equity-history">
+    <h2>Every alarm since 2004 <span class="sub">each stretch of dates a count stood above its own normal</span></h2>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="fh-floor"></span><span class="ftd-seg" id="fh-aseries"></span><span class="ftd-count" id="fh-alarm-count"></span><button type="button" class="ftd-btn" id="fh-alarm-more" data-fhmore="alarms" hidden>Show all</button></div>
+    <div class="ftd-scroll" id="fh-alarms"></div>
   </section>
 
   <section id="s-totals" data-jh-sec="3">
@@ -198,9 +243,18 @@ table.dlf-weeks thead tr:nth-child(2) th{top:26px}
     <div class="ftd-scroll" id="ftd-all-body" data-jh-chrome="1"></div>
   </section>
 
+  <section id="s-fh-days" data-jh-sec="19" data-ftd-view="equity-history">
+    <h2>Every settlement date since 2004 <span class="sub">the counts, newest first</span></h2>
+    <div class="ftd-row" data-jh-chrome="1"><input id="fh-day-q" type="search" placeholder="2008, 2008-09, Sep 22 …" aria-label="Find a date" autocomplete="off"><span class="ftd-count" id="fh-day-count"></span><button type="button" class="ftd-btn" id="fh-day-more" data-fhmore="days" hidden>Show all</button><button type="button" class="ftd-btn" id="fh-save" data-fhsave="1">Save as a file</button></div>
+    <div class="ftd-scroll" id="fh-days"></div>
+  </section>
+
   <section id="s-method" data-jh-sec="6">
     <h2>What this is, and what it is not</h2>
     <div id="ftd-notes" data-jh-chrome="1"></div>
+    <h3 class="dlf-h3">The record since 2004</h3>
+    <ul class="ftd-rules" id="fh-notes"></ul>
+    <ul class="ftd-fine" id="fh-sources"></ul>
   </section>
 
   <section id="s-dl-now" data-jh-sec="7" data-ftd-view="dealers" hidden>
@@ -278,10 +332,16 @@ table.dlf-weeks thead tr:nth-child(2) th{top:26px}
 
 <script src="/jh-fails-to-deliver.js?v=20261203b"></script>
 <script src="/jh-dealer-fails.js?v=20261204b"></script>
+<script src="/jh-ftd-history.js?v=20261206a"></script>
 <script>
 (function(){
   var dealers = window.JHDealerFails ? window.JHDealerFails.mount(window) : null;
-  if(window.JHFailsToDeliver) window.JHFailsToDeliver.mount(window).then(function(S){ if(dealers && S && S.desk) dealers.teaser(S.desk.dealers); });
+  var record = window.JHFtdHistory ? window.JHFtdHistory.mount(window) : null;      // stocks and funds since 2004: its own document, loaded beside the desk
+  if(window.JHFailsToDeliver) window.JHFailsToDeliver.mount(window).then(function(S){
+    if(dealers && S && S.desk) dealers.teaser(S.desk.dealers);
+    var t = document.getElementById("fh-teaser");
+    if(t && record && S && S.desk) t.innerHTML = window.JHFtdHistory.teaser(S.desk.market_history);
+  });
 })();
 </script>
 <script defer src="/jh-nav-drawer.js"></script>

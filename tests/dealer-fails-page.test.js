@@ -255,7 +255,7 @@ test('the page: both views one click apart, the desk as it was, the dealers sect
   // the sections sit side by side under the page's one numbered parent: a wrapper around a view would itself be
   // numbered, and the desk's own first section would stop being section 1 (live, 2026-12-04: it read 1.1)
   const host = PAGE.slice(PAGE.indexOf('<div class="container" id="ftd-host" data-jh-axis="1">'), PAGE.indexOf('<script src="/jh-fails-to-deliver.js'));
-  assert.equal((host.match(/<section /g) || []).length, 14);
+  assert.equal((host.match(/<section /g) || []).length, 19, 'the desk\'s six, the dealers\' eight, and the five of the record since 2004 (tests/ftd-history-page.test.js)');
   assert.ok(!/id="ftd-view-/.test(PAGE) && !/ftd-view-/.test(SRC), 'no wrapper around a view');
   let depth = 0, sectionsAt = new Set();
   for (const m of host.matchAll(/<(\/?)(div|section)\b[^>]*>/g)) {
