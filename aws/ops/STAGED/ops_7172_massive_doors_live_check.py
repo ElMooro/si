@@ -52,7 +52,7 @@ def main():
         now = datetime.now(timezone.utc)
         r.heading("7172 - the seven doors, live, %s (read-only)" % now.isoformat(timespec="minutes"))
         standin = (ROOT / "aws/shared/massive_standin.py").read_text(encoding="utf-8")
-        check('VERSION = "1.7.0"' in standin, "the repo's stand-in is 1.7.0")
+        check('VERSION = "1.8.0"' in standin, "the repo's stand-in is 1.8.0")
         start = int((PUSHED - timedelta(minutes=1)).timestamp() * 1000)
         for fn in DOORED + [SNAPSHOT]:
             r.section(fn)

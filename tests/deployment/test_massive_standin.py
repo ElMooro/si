@@ -47,6 +47,7 @@ def fresh(switch=None):
     ms._switch.update(at=0.0, mode="auto")
     ms._said["refused"] = False
     ms._said["first"] = False
+    ms._said["off"] = False
     ms._left.clear()
     ms._scale.update(at=0.0, doc=None)
     for k in ms.STATS:
@@ -69,6 +70,76 @@ DAYS = ["2026-11-23", "2026-11-24", "2026-11-25", "2026-11-27", "2026-11-30", "2
 def ask(url, now=NOW):
     raw = ms.stand_in(url, now)
     return json.loads(raw) if raw else None
+
+
+def test_a_day_without_a_session_is_answered_as_massive_answers_it():
+    # ops 7269: three engines ask the eight holidays of a year again at every run; Massive answers HTTP 200 with both counts
+    # 0 and no results.  The warehouse answers the same for a weekend and for a weekday a bank has written down as no session.
+    s3 = fresh()
+    day = "https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/%s?adjusted=true&apiKey=K"
+    assert ask(day % "2026-11-26") is None, "nothing written down: a missing file is not read as a holiday"
+    s3.store["data/warm/polygon-full/manifest.json"] = json.dumps({"holidays": ["2026-09-07", "2026-11-26"]}).encode()
+    s3.store["data/warm/us-eod/manifest.json"] = json.dumps({"no_session": {"2026-07-03": "FMP's file holds 0 US rows of this date"}}).encode()
+    ms._doc_cache.clear()
+    got = ask(day % "2026-11-26")
+    assert {k: got[k] for k in ("adjusted", "queryCount", "resultsCount", "status")} == {"adjusted": True, "queryCount": 0, "resultsCount": 0, "status": "OK"} and "results" not in got
+    assert got["stand_in"]["source"] == "no whole-market file for 2026-11-26: recorded as no session by the whole-market bank"
+    assert ask(day % "2026-07-03")["stand_in"]["source"].endswith("recorded as no session by the FMP day-file bank")
+    assert ask(day % "2026-11-28")["stand_in"]["source"].endswith("a weekend") and ask(day % "2026-11-29")["resultsCount"] == 0
+    assert ask(day % "2026-11-27") is None, "a weekday no bank wrote down is not answered, file or no file"
+    assert ask(day % "2026-12-02") is None and ask(day % "2026-12-03") is None, "today and a day to come are not answered"
+    assert ask((day % "2026-11-26").replace("adjusted=true", "adjusted=false")) is None
+    s3.keep(ms.GROUPED_KEY % ("2026", "2026-11-26"), {"results": [{"T": "AAPL", "c": 1}], "resultsCount": 1})
+    assert ask(day % "2026-11-26")["resultsCount"] == 1, "a file that is kept is always the answer"
+    assert ms.STATS["grouped"] == 5
+
+
+def test_off_answers_from_the_warehouse_alone_and_says_once_what_it_withheld(capsys=None):
+    import contextlib
+    s3 = fresh("off")
+    price_bank(s3, "AAPL", DAYS)
+    seen = []
+    ms.uninstall()
+    real = urllib.request.OpenerDirector.open
+    urllib.request.OpenerDirector.open = lambda self, u, data=None, timeout=None: seen.append(u) or (_ for _ in ()).throw(AssertionError("the network was reached"))
+    ms.install()
+    out = io.StringIO()
+    try:
+        with contextlib.redirect_stdout(out):
+            got = json.loads(urllib.request.urlopen("https://api.polygon.io/v2/aggs/ticker/AAPL/range/1/day/2026-11-23/2026-12-01?adjusted=true&apiKey=K").read())
+            for _ in range(3):
+                try:
+                    urllib.request.urlopen("https://api.polygon.io/v3/snapshot/options/SPY?apiKey=K")
+                    raise AssertionError("an option chain nobody keeps was answered")
+                except urllib.error.HTTPError as e:
+                    assert e.code == 403
+    finally:
+        ms.uninstall()
+        urllib.request.OpenerDirector.open = real
+    said = out.getvalue().strip().split("\n")
+    assert got["resultsCount"] == len(DAYS) and not seen
+    assert said == ["[massive-standin] Massive is off: the warehouse answers alone, what it does not hold is refused here",
+                    "[massive-standin] Massive is off: nothing held for /v3/snapshot/options/<name> - refused here"], said
+    assert (ms.STATS["off"], ms.STATS["withheld"], ms.STATS["sent_on"]) == (1, 3, 0)
+
+
+def test_the_coins_newest_day_comes_from_the_built_copy_until_massives_own_is_kept():
+    # ops 7269: Massive's file of a day reaches the bank eleven hours into the next one; the coin engine asks at 00:40 UTC
+    s3 = fresh()
+    url = "https://api.polygon.io/v2/aggs/grouped/locale/global/market/crypto/2026-12-01?adjusted=true&apiKey=K"
+    built = {"adjusted": True, "queryCount": 1, "resultsCount": 1, "status": "OK", "request_id": "stand-in", "results": [{"T": "X:BTCUSD", "c": 90000.0, "v": 12.5, "t": 1}], "sources": ["fmp"]}
+    assert ask(url) is None
+    s3.keep(ms.BUILT_ROOT + "grouped-crypto/2026/2026-12-01.json.gz", built)
+    ms._object_cache.clear()                              # a container remembers for ten minutes that a file was not there
+    got = ask(url)
+    assert got["results"] == built["results"] and got["stand_in"] == {"source": "the coin bank's built copy, Massive's own not kept yet: grouped-crypto", "as_of": "2026-12-01"}
+    own = {"results": [{"T": "X:BTCUSD", "c": 90010.0, "v": 13.0, "t": 2}], "status": "OK"}
+    s3.keep(ms.BANK_ROOT + "grouped-crypto/2026/2026-12-01.json.gz", own)
+    ms._object_cache.clear()
+    assert ask(url)["results"] == own["results"] and ask(url)["stand_in"]["source"] == "polygon-bank grouped-crypto", "Massive's own file wins once it is kept"
+    s3.keep(ms.BUILT_ROOT + "grouped-fx/2026/2026-12-01.json.gz", built)
+    ms._object_cache.clear()
+    assert ask(url.replace("/crypto/", "/fx/")) is None, "only the coins have a built copy"
 
 
 def test_a_massive_ticker_is_read_from_the_right_shelf():
@@ -761,6 +832,17 @@ def test_the_switch_may_leave_named_functions_in_auto():
         s3 = fresh()
         s3.store[ms.SWITCH_KEY] = json.dumps({"massive": "first", "except": "justhodl-a"}).encode()
         assert ms.mode() == "first", "a list that cannot be read leaves nobody out"
+        # a mode of its own: everyone off, one engine still sends on to Massive what the warehouse does not hold (ops 7269:
+        # option chains have no stand-in yet, so the engines that ask them stay on "first" while the rest is proven "off")
+        for fn, want in (("justhodl-options", "first"), ("justhodl-anyone-else", "off"), ("justhodl-left-out", "auto"), ("justhodl-odd", "off")):
+            s3 = fresh()
+            s3.store[ms.SWITCH_KEY] = json.dumps({"massive": "off", "except": ["justhodl-left-out"], "modes": {"justhodl-options": "first", "justhodl-odd": "sometimes"}}).encode()
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = fn
+            assert ms.mode() == want, fn
+        s3 = fresh()
+        s3.store[ms.SWITCH_KEY] = json.dumps({"massive": "first", "except": ["justhodl-a"], "modes": {"justhodl-a": "off"}}).encode()
+        os.environ["AWS_LAMBDA_FUNCTION_NAME"] = "justhodl-a"
+        assert ms.mode() == "off", "its own mode is read last"
     finally:
         if old is None:
             os.environ.pop("AWS_LAMBDA_FUNCTION_NAME", None)
@@ -798,7 +880,7 @@ def test_the_shim_installs_it_and_the_banks_never_do():
 def test_it_asks_no_provider_and_prints_no_key():
     src = open(os.path.join(ROOT, "aws", "shared", "massive_standin.py"), encoding="utf-8").read()
     assert "urlopen(" not in src and "financialmodelingprep" not in src and "cboe.com" not in src, "every answer is read from the bucket"
-    assert src.count("print(") == 4 and "Massive asked\" % kind" in src and "_no_key(target)" in src and "\x40" not in src
+    assert src.count("print(") == 6 and "Massive asked\" % kind" in src and "refused here\" % kind" in src and "_no_key(target)" in src and "\x40" not in src
     assert 'REFUSALS = (401, 402, 403)' in src and 'SWITCH_KEY = "data/warm/polygon-full/_switch.json"' in src
 
 

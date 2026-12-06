@@ -70,7 +70,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
-VERSION = "1.7.0"   # 1.7.0 (2026-12-03): a coin's volume is brought to the level of Massive's venues (the coin bank's factor); 1.6.0: an evidence lane's request is never answered here; the switch's "except"; 1.5.0: mode "first"
+VERSION = "1.8.0"   # 1.8.0 (2026-12-06): a day without a session is answered as Massive answers it (no results), the coins' newest day from the built copy until Massive's own is kept, the switch may give a function a mode of its own, "off" says what it withheld; 1.7.0 (2026-12-03): a coin's volume is brought to the level of Massive's venues (the coin bank's factor); 1.6.0: an evidence lane's request is never answered here; the switch's "except"; 1.5.0: mode "first"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SWITCH_KEY = "data/warm/polygon-full/_switch.json"
 FMP_ROOT = "data/warm/fmp/historical-price-eod-full/"
@@ -83,7 +83,7 @@ MODES = ("auto", "off", "live", "first")
 NEVER_INSTALL_IN = {"justhodl-polygon-full", "justhodl-polygon-eod", "justhodl-polygon-bank", "justhodl-tv-bars", "justhodl-provider-catalog",
                     "justhodl-provider-coverage", "justhodl-polygon-today", "justhodl-us-eod", "justhodl-options-bank"}
 INDEX = {"SPX": "^GSPC", "NDX": "^NDX", "VIX": "^VIX", "DJI": "^DJI", "RUT": "^RUT", "COMP": "^IXIC", "TNX": "^TNX", "DXY": "DX-Y.NYB"}
-STATS = {"first": 0, "sent_on": 0, "asked": 0, "refused": 0, "stood_in": 0, "no_answer": 0, "errors": 0, "bars": 0, "grouped": 0, "snapshot": 0, "options": 0, "reference": 0}
+STATS = {"first": 0, "sent_on": 0, "off": 0, "withheld": 0, "asked": 0, "refused": 0, "stood_in": 0, "no_answer": 0, "errors": 0, "bars": 0, "grouped": 0, "snapshot": 0, "options": 0, "reference": 0}
 HOST_RE = re.compile(r"^https://api\.(?:polygon\.io|massive\.com)/")
 RANGE_RE = re.compile(r"^/v2/aggs/ticker/([^/]+)/range/(\d+)/([a-z]+)/([^/]+)/([^/]+)/?$")
 PREV_RE = re.compile(r"^/v2/aggs/ticker/([^/]+)/prev/?$")
@@ -92,6 +92,9 @@ SNAP_RE = re.compile(r"^/v2/snapshot/locale/us/markets/stocks/(tickers|gainers|l
 OPTION_RE = re.compile(r"^/v3/snapshot/options/|^/v3/reference/options/contracts/?$")
 SHELF_ROOT = "data/warm/massive-standin/"             # top-up banks write here in Massive's own shapes; looked at before the Polygon bank
 BANK_ROOT = "data/warm/polygon-bank/"                 # the Polygon bank's verbatim copies
+BUILT_ROOT = SHELF_ROOT + "_built/"                   # the coin bank's own day file, built beside Massive's every night (ops 7269)
+NO_SESSION_DOCS = (("data/warm/polygon-full/manifest.json", "holidays", "the whole-market bank"),     # where a day without a session is written down
+                   ("data/warm/us-eod/manifest.json", "no_session", "the FMP day-file bank"))
 REFERENCE_STALE_DAYS = 45         # a ticker list or a details object older than this is not an answer
 RELATED_STALE_DAYS = 180          # related companies move slowly
 LISTS = {"stocks": "tickers-stocks-active", "crypto": "tickers-crypto", "fx": "tickers-fx", "indices": "tickers-indices"}
@@ -175,7 +178,7 @@ def _doc(key, ttl):
         val = json.loads(raw) if raw else None
     except Exception:  # noqa: BLE001
         val = None
-    if len(_doc_cache) >= 4:
+    if len(_doc_cache) >= 8:
         _doc_cache.pop(next(iter(_doc_cache)))
     _doc_cache[key] = (now, val)
     return val
@@ -183,7 +186,9 @@ def _doc(key, ttl):
 
 def mode(now=None):
     """auto | off | live | first.  The environment first, then the switch object (read at most every five minutes).  A
-    switch that names functions ("only") is for those functions alone: every other one runs in auto."""
+    switch that names functions ("only") is for those functions alone: every other one runs in auto; "except" leaves the
+    named ones in auto; "modes" gives a function a mode of its own ({"massive": "off", "modes": {"an-engine": "first"}}:
+    everyone off, that engine still sends on to Massive what the warehouse does not hold) and is read last."""
     env = (os.environ.get("MASSIVE_STANDIN_MODE") or "").strip().lower()
     if env in MODES:
         return env
@@ -202,6 +207,9 @@ def mode(now=None):
                     got = "auto"
                 if isinstance(doc.get("except"), list) and me in doc["except"]:
                     got = "auto"
+                own = doc.get("modes")
+                if isinstance(own, dict) and str(own.get(me) or "").lower() in MODES:
+                    got = str(own[me]).lower()
             except Exception:  # noqa: BLE001
                 got = "auto"
         _switch["mode"] = got if got in MODES else "auto"
@@ -543,11 +551,37 @@ def _as_traded(ticker, rows):
 
 
 # ----------------------------------------------------------------------------------------------- whole market
-def _grouped(path, q):
+def _grouped(path, q, now=None):
     day = GROUPED_RE.match(path).group(1)
     if str(q.get("adjusted", "true")).lower() not in ("true", "1") or set(q) - {"adjusted", "include_otc"}:
         return None
-    return _raw(GROUPED_KEY % (day[:4], day))
+    return _raw(GROUPED_KEY % (day[:4], day)) or _no_session(day, now or datetime.now(timezone.utc))
+
+
+def _no_session(day_iso, now):
+    """Massive's own answer for a day on which the market did not open - HTTP 200, both counts 0, no results (ops 7269:
+    Thanksgiving and a Saturday, 111 bytes each) - for a Saturday, a Sunday, or a weekday the banks have RECORDED as no
+    session: the whole-market bank writes a holiday down when Massive answers a day with nothing, the FMP day-file bank
+    when FMP's file holds no US rows of the date.  Nothing is inferred from a missing file: a weekday neither bank has
+    written down is not answered (engines ask the eight holidays of a year again at every run)."""
+    try:
+        day = datetime.strptime(day_iso, "%Y-%m-%d").date()
+    except ValueError:
+        return None
+    why = "a weekend"
+    if day.weekday() < 5:
+        if day >= now.date():
+            return None
+        why = None
+        for key, field, who in NO_SESSION_DOCS:
+            if day_iso in ((_doc(key, 3600) or {}).get(field) or ()):
+                why = "recorded as no session by " + who
+                break
+        if not why:
+            return None
+    body = {"adjusted": True, "queryCount": 0, "resultsCount": 0, "status": "OK", "request_id": "stand-in",
+            "stand_in": {"source": "no whole-market file for %s: %s" % (day_iso, why)}}
+    return json.dumps(body, separators=(",", ":")).encode()
 
 
 def _session_before(day_iso):
@@ -883,6 +917,11 @@ def _grouped_global(path, q, now):
     if str(q.get("adjusted", "true")).lower() not in ("true", "1") or set(q) - {"adjusted"}:
         return None
     doc, where, written = _kept("grouped-" + market, "%s/%s" % (day[:4], day), now)
+    if doc is None and market == "crypto":
+        # Massive's own file of a day reaches the bank about eleven hours into the next one; until then the coin bank's
+        # built copy of that day (the same coins from FMP, volume at the level of Massive's venues) is the answer
+        doc, at = _object("%sgrouped-crypto/%s/%s.json.gz" % (BUILT_ROOT, day[:4], day))
+        where, written = "the coin bank's built copy, Massive's own not kept yet:", (at.date().isoformat() if at is not None else None)
     if not isinstance(doc, dict) or not isinstance(doc.get("results"), list) or not doc["results"]:
         return None
     out = dict(doc)
@@ -905,7 +944,7 @@ def stand_in(url, now=None):
         elif RANGE_RE.match(u.path) or PREV_RE.match(u.path):
             body, kind = _aggs(u.path, q, now), "bars"
         elif GROUPED_RE.match(u.path):
-            body, kind = _grouped(u.path, q), "grouped"
+            body, kind = _grouped(u.path, q, now), "grouped"
         elif SNAP_RE.match(u.path):
             body, kind = _snapshot(u.path, q), "snapshot"
         elif GLOBAL_RE.match(u.path):
@@ -1035,8 +1074,20 @@ def _open(self, fullurl, data=None, timeout=socket._GLOBAL_DEFAULT_TIMEOUT):
         return real(self, fullurl, data, timeout)       # the warehouse has no answer: Massive's, as before
     if how == "off":
         body = stand_in(target)
+        if not _said.get("off"):
+            _said["off"] = True
+            print("[massive-standin] Massive is off: the warehouse answers alone, what it does not hold is refused here")
         if body is not None:
+            STATS["off"] += 1
             return _Resp(body, _no_key(target))
+        STATS["withheld"] += 1
+        try:
+            kind = _family(target)
+            if kind not in _left and len(_left) < LEFT_SAID_MAX:
+                _left.add(kind)
+                print("[massive-standin] Massive is off: nothing held for %s - refused here" % kind)
+        except Exception:  # noqa: BLE001
+            pass
         raise _refusal(target)
     try:
         return real(self, fullurl, data, timeout)

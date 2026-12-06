@@ -48,7 +48,7 @@ def main():
 
         now = datetime.now(timezone.utc)
         r.heading("7180 - warehouse first: which requests the warehouse answers and which still reach Massive (read-only), %s" % now.isoformat(timespec="minutes"))
-        check(MS.VERSION == "1.7.0" and "first" in MS.MODES, "the module on the runner is stand-in %s" % MS.VERSION)
+        check(MS.VERSION == "1.8.0" and "first" in MS.MODES, "the module on the runner is stand-in %s" % MS.VERSION)
         key = ssm.get_parameter(Name="/justhodl/massive-api-key", WithDecryption=True)["Parameter"]["Value"]
         real_open = urllib.request.OpenerDirector.open
         reached = []
