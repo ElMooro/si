@@ -44,7 +44,10 @@ class Source:
                      "nypd": {"NYPD-PD_AFtD_T-A": body([["2026-11-04", 9.0e10], ["2026-11-11", 1.0e11]])},
                      "mmf": {"MMF-MMF_RP_TOT-M": body([["2026-09-30", 2.9e12], ["2026-10-31", 3.0e12]])},
                      "tyld": {"TYLD-TCMR-10Yr-A": body(daily(20, 4.1))},
-                     "ficc": {"FICC-SPONSORED_REPO_VOL": body(daily(25, 1.08e12))}}
+                     "ficc": {"FICC-SPONSORED_REPO_VOL": body(daily(25, 1.08e12))},
+                     "tff": {"TFF-LF_TREAS_SHORT_POS10YREQV": body([["2026-11-10", 8.8e11], ["2026-11-17", 8.9e11]])},
+                     "scoos": {"SCOOS-NET_HF_CREDITTERMS": body([["2026-06-30", 5.0], ["2026-09-30", 5.88]])},
+                     "fpf": {"FPF-ALLQHF_NAV_SUM": body([["2026-03-31", 5.4e12], ["2026-06-30", 5.5e12]])}}
         self.calls, self.broken = [], set()
 
     def fetch(self, url):
@@ -155,7 +158,12 @@ def test_a_dry_run_reports_and_writes_nothing():
 def test_the_hedge_fund_pair_keeps_its_bare_layout():
     src, bank, known = Source(), Bank(), {}
     out = run(src, bank, known, datasets=R.HF_DATASETS, prefix="data/warm/ofr-hfm/series/", layout="raw")
-    assert out["written_ids"] == ["FICC-SPONSORED_REPO_VOL"]
+    # since 2026-12-06 every hedge-fund-monitor dataset is kept level, not the sponsored-repo pair alone
+    assert R.HF_DATASETS == ("ficc", "tff", "scoos", "fpf")
+    assert out["written_ids"] == ["FICC-SPONSORED_REPO_VOL", "TFF-LF_TREAS_SHORT_POS10YREQV", "SCOOS-NET_HF_CREDITTERMS", "FPF-ALLQHF_NAV_SUM"]
+    assert list(bank.doc("data/warm/ofr-hfm/series/TFF-LF_TREAS_SHORT_POS10YREQV.json.gz")) == ["TFF-LF_TREAS_SHORT_POS10YREQV"]
+    again = run(src, bank, known, datasets=R.HF_DATASETS, prefix="data/warm/ofr-hfm/series/", layout="raw")
+    assert again["written"] == 0 and again["unchanged"] == 4
     doc = bank.doc("data/warm/ofr-hfm/series/FICC-SPONSORED_REPO_VOL.json.gz")
     assert list(doc) == ["FICC-SPONSORED_REPO_VOL"] and "timeseries" in doc["FICC-SPONSORED_REPO_VOL"]
 
@@ -225,7 +233,7 @@ def test_the_engine_refreshes_a_bank_that_was_complete_and_frozen():
     lf = handler_with(src, s3)
     res = json.loads(lf.lambda_handler({}, None)["body"])
     assert res["refresh"]["written"] == 7 and res["refresh_problems"] == {"shrank": 0, "failed": 0, "datasets": {}}, res
-    assert res["hf_refresh"]["written"] == 1
+    assert res["hf_refresh"]["written"] == 4                 # the pair's dataset and the monitor's three others
     sofr = json.loads(gzip.decompress(s3.objects["data/warm/ofr/series/FNYR-SOFR-A.json.gz"]))
     assert len(sofr["payload"]["FNYR-SOFR-A"]["timeseries"]["aggregation"]) == 40
     saved = json.loads(s3.objects["data/warm/ofr/state.json"])
@@ -242,7 +250,7 @@ def test_the_engine_dry_run_writes_nothing_at_all():
     s3 = FakeS3({"data/warm/ofr/state.json": json.dumps({"done": [], "catalog": []}).encode()})
     lf = handler_with(src, s3)
     res = json.loads(lf.lambda_handler({"dry_run": True}, None)["body"])
-    assert res["dry_run"] and len(res["would_write"]) == 7 and res["hf"]["would_write"] == ["FICC-SPONSORED_REPO_VOL"], res
+    assert res["dry_run"] and len(res["would_write"]) == 7 and res["hf"]["would_write"] == ["FICC-SPONSORED_REPO_VOL", "TFF-LF_TREAS_SHORT_POS10YREQV", "SCOOS-NET_HF_CREDITTERMS", "FPF-ALLQHF_NAV_SUM"], res
     assert s3.puts == []
 
 

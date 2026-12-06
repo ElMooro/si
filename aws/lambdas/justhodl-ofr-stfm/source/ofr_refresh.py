@@ -15,7 +15,8 @@ import hashlib
 import json
 
 DATASETS = ("fnyr", "repo", "nypd", "mmf", "tyld")
-HF_DATASETS = ("ficc",)
+HF_DATASETS = ("ficc", "tff", "scoos", "fpf")   # 2026-12-06: the whole hedge fund monitor, not the sponsored-repo pair alone -
+#                                                 its other 495 series stood up to three months behind the source (ops 7258)
 SHRINK_FLOOR = 0.9          # a series may lose a few revised points, never a tenth of its history
 
 
