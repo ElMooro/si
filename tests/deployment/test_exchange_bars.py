@@ -73,7 +73,9 @@ def test_the_coin_market_is_massives_own_and_the_built_day_file_never_shadows_ma
     assert 'MASSIVE_DAYS = "data/warm/polygon-bank/grouped-crypto/"' in src and 'BANK_ROOT = "data/warm/polygon-bank/"' in stand_in
     assert 'SHELF = "data/warm/massive-standin/"' in src and 'SHELF_ROOT = "data/warm/massive-standin/"' in stand_in
     assert 'DAY = SHELF + "grouped-crypto/%s/%s.json.gz"' in src and 'BUILT = SHELF + "_built/grouped-crypto/%s/%s.json.gz"' in src
-    assert '_kept("grouped-" + market, "%s/%s" % (day[:4], day), now)' in stand_in, 'the stand-in reads the day file the engine writes'
+    assert 'for root, label in ((SHELF_ROOT, "shelf"), (BANK_ROOT, "polygon-bank")):\n        got, at = _object("%sgrouped-%s/%s/%s.json.gz" % (root, market, day[:4], day))' in stand_in, 'the stand-in reads the day file the engine writes'
+    assert 'label == "shelf" and market == "crypto" and not _finished_by(day, at, _coin_settle_hours())' in stand_in and 'COIN_SETTLE_HOURS = 20.0' in stand_in, \
+        'a coin day the engine built before the day was finished at FMP is not an answer (ops 7270, 7271)'
     assert src.count('_put(DAY %') == 1 and 'if run >= B.FROZEN_AFTER:\n            if not dry:\n                _put(DAY % (d[:4], d), doc)' in src
     assert 'FROZEN_AFTER = 2' in pure and 'out["v"] = round(dollars / c * (k if k else 1.0), 6)' in pure, "FMP's volume of a coin is dollars traded; Massive's v is coins (times the coin's factor when one is kept)"
     # 1.2.0: the coin's volume factor - Massive's venues over the worldwide figure - is measured here and read by the stand-in from one object
