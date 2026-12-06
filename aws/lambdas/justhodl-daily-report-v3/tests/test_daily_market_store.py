@@ -67,7 +67,9 @@ class MarketStoreTests(unittest.TestCase):
             calls.append((url,headers))
             if '/BBB/' in url:raise TimeoutError('credential=must-not-escape')
             return json.dumps(coin['response'] if 'coingecko' in url else eq['response']).encode(),datetime.fromisoformat(NOW)
-        with patch.object(market,'fetch',fake_fetch),patch.object(market,'datetime') as dt:
+        # The fleet's switch is pinned: with credentials on hand this test would read the live one, and on "first" the real
+        # warehouse answers a real ticker before the fixture provider is asked (the deploy gate of 2026-12-06 22:52 UTC).
+        with patch.object(market,'fetch',fake_fetch),patch.object(market,'datetime') as dt,patch.object(market,'warehouse_mode',lambda:'auto'):
             dt.now.return_value=datetime.fromisoformat(NOW)
             got=market.collect(s3,'test',['AAA','BBB'],{},'fixture-provider-key')
         self.assertEqual(got['errors'],{'BBB':'TimeoutError'})
