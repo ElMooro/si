@@ -48,7 +48,7 @@ LOOK = """() => { const H = '#plumbing-gauges', q = s => document.querySelector(
     labels: all(H + ' .pg-chart text.pg-ep').map(e => e.textContent), axis: all(H + ' .pg-chart text.pg-ax').map(e => e.textContent).slice(0, 9),
     read: t(q(H + ' [data-pg-read]')), range: all(H + ' [data-pg-range][aria-pressed=true]').map(b => b.innerText.trim()),
     episodes: n(H + ' table.pg-episodes tbody tr'), alarms: n(H + ' table.pg-alarms tbody tr'), notes: n(H + ' .pg-notes li'),
-    badges: all('.jh-secbadge').map(b => (b.dataset.for || '') + '=' + b.textContent).slice(0, 40),
+    badges: all('.jh-secbadge').map(b => (b.dataset.for || '') + '=' + b.textContent).slice(0, 40), inBlock: all(H + ' .jh-secbadge').map(b => b.textContent),
     composite: t(q('#compLabel')), score: t(q('#compScore')), layerCards: n('.layers .layer'), glance: !!glance && glance.children.length, jed: !!q('[data-jed="plumbing"]'),
     gate: document.documentElement.classList.contains('jh-landing-on'), scrollY: Math.round(window.scrollY),
     wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, frame: (() => { const f = q(H + ' [data-pg-frame]'); return f ? [f.scrollWidth, f.clientWidth] : null; })() }; }"""
@@ -118,8 +118,8 @@ def main():
             return
 
         r.section("1. the site serves the changed page, the new script and the document")
-        want = {"/plumbing.html": ['<section id="plumbing-gauges" data-plumbing-gauges', "jh-plumbing-gauges.js?v=", 'id="composite"', 'data-jed="plumbing"'],
-                "/jh-plumbing-gauges.js": ["JHPlumbingGauges", "data-pg-mini", "data-pg-mixfig", "Every gauge, its whole record"],
+        want = {"/plumbing.html": ['<section id="plumbing-gauges" data-plumbing-gauges data-jh-sec="1.11"', "jh-plumbing-gauges.js?v=", 'id="composite"', 'data-jed="plumbing"'],
+                "/jh-plumbing-gauges.js": ["JHPlumbingGauges", "data-pg-mini", "data-pg-mixfig", "Every gauge, its whole record", "pg-wrap", "pg-y5"],
                 "/data/plumbing-gauges.json": ['"contract":"plumbing-gauges.v2"', '"repo_spike"', '"combined"', '"generated_at":"%s"' % doc["generated_at"]]}
         served, lacking, pages = {}, {}, {}
         for _ in range(14):
@@ -339,6 +339,7 @@ def main():
             named = {k2: got[k2] for k2 in ("composite", "conceptMap", "alertsHost", "eurodollar-context", "engine-data", "plumbing-gauges") if k2 in got}
             check(all(k2 in named for k2 in ("composite", "engine-data", "plumbing-gauges")) and all(numbers.get(k2) == v for k2, v in named.items()) and named.get("composite") == "§1.1" and named.get("plumbing-gauges") == "§1.11",
                   "no address moved: each registered section carries its number, and the block keeps its own (%s)" % named)
+            check(s.get("inBlock") == ["\u00a71.11"], "the block carries one section number, its own: %s" % s.get("inBlock"))
             check(s.get("wide", 1) <= 1, "nothing runs off the side at 1440 (page overflow %s px)" % s.get("wide"))
             check(not errs, "no script error on the page%s" % ("" if not errs else ": %s" % errs[:3]))
             ctx.close()
@@ -359,6 +360,13 @@ def main():
             check(len(s.get("cards") or []) == 23 and s.get("wide", 1) <= 1 and (s.get("mix") or {}).get("plot") == 1 and len((s.get("mix") or {}).get("rows") or []) == 23 and s.get("frame") and s["frame"][0] > s["frame"][1],
                   "on a phone's width the 23 charts (each %s px wide), the combined chart with its 23 rows and the open gauge are drawn and nothing runs off the side (page overflow %s px); the big chart scrolls inside its frame %s" % (
                       sorted(set(t["w"] for t in s.get("cards") or []))[:2], s.get("wide"), s.get("frame")))
+            for _ in range(12):
+                if s.get("inBlock"):
+                    break
+                page.wait_for_timeout(500)
+                s = look(page)
+            r.log("section badges on the phone: %s" % s.get("badges"))
+            check(s.get("inBlock") == ["\u00a71.11"], "on the phone too the block is one numbered panel with its own number (%s); the numbering reads this page's other blocks by size there, as it did before" % s.get("inBlock"))
             check(not errs2, "no script error on the phone%s" % ("" if not errs2 else ": %s" % errs2[:3]))
             snap(page, "16-phone-charts", "#plumbing-gauges [data-pg-anchor=top]", quality=52, offset=6)
             snap(page, "17-phone-all-together", "#plumbing-gauges [data-pg-anchor=mix]", quality=52, offset=6)

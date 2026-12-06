@@ -283,7 +283,9 @@ test('the page carries the block at the top, right under its header, and the scr
   const at = (needle) => { const i = PAGE.indexOf(needle); assert.ok(i >= 0, needle); return i; };
   const block = at('<section id="plumbing-gauges" data-plumbing-gauges');
   assert.ok(at('<h1>Plumbing & Stress') < block && block < at('<div data-glance="plumbing"></div>') && block < at('<div id="composite"') && block < at('<div class="layers">'));
-  assert.match(PAGE, /<a href="\/master-rank\.html">Action Items<\/a>\n      <\/div>\n    <\/div>\n    <section id="plumbing-gauges" data-plumbing-gauges aria-label="More plumbing gauges"><\/section>\n<div data-glance="plumbing"><\/div>/);
+  assert.match(PAGE, /<a href="\/master-rank\.html">Action Items<\/a>\n      <\/div>\n    <\/div>\n    <section id="plumbing-gauges" data-plumbing-gauges data-jh-sec="1\.11" aria-label="More plumbing gauges"><\/section>\n<div data-glance="plumbing"><\/div>/);
+  // its number is pinned: on a phone the numbering reads this page's blocks by size and numbers them by position, and an
+  // unpinned block took a number there and pushed the ones after it (seen live by ops 7268)
   assert.equal(count(PAGE, /data-plumbing-gauges/g), 1);
   assert.ok(at('<div class="container">') < block);                        // still inside the container: its key and its section number do not change
   const script = at('<script src="/jh-plumbing-gauges.js?v=');
@@ -314,4 +316,9 @@ test('the script: one document, no provider, no at-sign, exported for tests', ()
   assert.deepEqual(J.RANGES.map((r) => r[0]), ['all', '10y', '5y', '2y']);
   assert.deepEqual([J.MIXES.map((r) => r[0]), J.HEATS.map((r) => r[0])], [['count', 'share'], ['level', 'rank']]);
   assert.equal(count(SRC, /\\x40media/g), 2);                              // its two width rules, written without the sign
+  // On a phone the heading wraps tall; the site's numbering then took the heading and the body for two numbered panels
+  // and left three badges in the block (seen live by ops 7268). One wrapper keeps the block a single panel at any width.
+  assert.match(SRC, /host\.innerHTML = '<div class="pg-wrap">' \+ head\(\) \+ '<div data-pg-body="1"><\/div><\/div>';/);
+  const years = (J.mix(D, STATE).match(/<span(?: class="pg-y5")? style="left:[0-9.]+%">\d{4}<\/span>/g) || []).map((x) => [x.slice(-11, -7), /pg-y5/.test(x)]);
+  assert.deepEqual(years, [['1995', true], ['2000', false], ['2005', true], ['2010', false], ['2015', true], ['2020', false], ['2025', true]]);   // a phone keeps the decades
 });

@@ -68,3 +68,43 @@ document. `HF_DATASETS = ("ficc",)` restores the OFR bank's narrower refresh. No
 
 New York Fed Terms of Use: content may be used, copied and distributed for personal or business purposes with its
 attribution line (carried in the bank's document and on the page). Federal Reserve Board and OFR: US-government works.
+
+## The same day, later: twenty-three gauges, and their charts at the top of the page
+
+Khalid, 14:29 ET: "now put a chart for every single metric at the top of the page dating back as far as that metric
+goes and also put a chart that combines all of them and improve the visual that sum up all of them. also i think you
+should add DXY, and ice bank of america semi worst from fred , also btp bund". 14:36 ET: "also add united states repo
+rate, overnight spike signal stress and 4 week treasury secondary market a huge spide signal stress , german 10 year
+minus italian 10 year, Claims on euro-area residents in foreign currency".
+
+Reading taken: the block moves to the top of plumbing.html (above the glance and the composite); every gauge gets a
+chart of its whole record; one chart combines all of them month by month; today's summary becomes four counts and a
+strip of one cell a gauge. "German 10 year minus Italian 10 year" is the BTP-Bund gauge read the other way up: one
+gauge, named for both.
+
+Ten gauges added (justhodl-plumbing-gauges 1.1.0, contract plumbing-gauges.v2), every one from series the warehouse
+already kept - no new provider, nothing paid:
+
+| gauge | series | record from | graded |
+|---|---|---|---|
+| US repo rate spike | repo board's overnight Treasury repo rate less the middle of the Fed's target | 20 Feb 1998 | +15 / +30 / +100 bp |
+| 4-week bill spike | DTB4WK less the target (DFEDTAR, then the middle of DFEDTARL-DFEDTARU) | 31 Jul 2001 | either way: +15/+30/+60 or -75/-125/-175 bp |
+| Dollar index (DXY) | rebuilt from the six H.10 rates with the index's own weights | 4 Jan 1999 | thirteen-week rise of 5 / 8 / 12% |
+| IG, high-yield, CCC, euro high-yield, EM corporate yield to worst | ICE BofA ...SYTW from FRED | 1996-1998 | times its normal of the year before |
+| BTP-Bund | repo board's banked daily history to 1 Oct 2026, then Italy's yield less the Bundesbank's | 1 Mar 1991 | times normal, at least 50 bp above it |
+| Eurosystem FX claims | AUX_FX_EA of the dollar-shortage document (ECB weekly statement) | 1 Jan 1999 | times normal, at least 5 bn above it |
+
+At first light (ops 7267, 20:23 UTC): 9 of 23 above normal - overdrafts peak and hedge funds' leverage HIGH; reserve
+scarcity, curve dislocation, the four-week bill (+23.5 bp over the target), the dollar (+5.6% in thirteen weeks), IG
+and CCC yields to worst, hedge funds' repo borrowing ELEVATED. October 2008 in the combined view: 12 of the 13 gauges
+that had a record stood above normal, six of them extreme; the repo rate was the one that did not spike.
+
+Proof: ops 7266 (dry run from the checkout), ops 7267 (APPLY ONCE - one run of justhodl-plumbing-gauges by hand, 46 s,
+disclosed; never re-run), ops 7268 (live browser proof, re-runnable). The document is 2.4 MB, 390 KB over the wire.
+The previous document is kept under backups/plumbing-gauges/20261206T202338Z/ in the private bucket.
+
+Worth knowing: the dollar index lags by the Fed's own publication (a week or two); yields to worst carry the level of
+rates as well as credit, so they also rise when the Fed raises rates; the repo-rate gauge reads a spike only - in
+late 2008 repo rates fell far below the target and the gauge reads normal; on a phone this page's section numbers
+differ from the desktop's (the numbering reads blocks by size) - that was so before today, and the block is pinned
+to 1.11 at every width.

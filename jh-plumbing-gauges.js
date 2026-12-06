@@ -63,7 +63,7 @@
     ".pg-my{position:relative;height:176px}.pg-my span{position:absolute;right:0;transform:translateY(50%);font:10.5px ui-monospace,Menlo,Consolas,monospace;color:#8a836f;white-space:nowrap}",
     ".pg-my em{position:absolute;left:0;top:0;font:normal 10.5px/1.3 ui-monospace,Menlo,Consolas,monospace;color:#8a836f;max-width:calc(100% - 34px)}",
     ".pg-mtop{display:block;width:100%;height:176px}",
-    ".pg-mxa{position:relative;height:20px}.pg-mxa span{position:absolute;top:4px;transform:translateX(-50%);font:10.5px ui-monospace,Menlo,Consolas,monospace;color:#8a836f}",
+    ".pg-mxa{position:relative;height:20px}.pg-mxa span{position:absolute;top:4px;transform:translateX(-50%);font:10.5px ui-monospace,Menlo,Consolas,monospace;color:#8a836f;white-space:nowrap;overflow-wrap:normal}",
     ".pg-hg{font:600 9.5px/1.3 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;color:#6a6455;text-align:right;padding:7px 0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".pg-hl{display:block;width:100%;background:none;border:0;padding:0;color:#b5ad99;font:inherit;font-size:11.5px;line-height:15px;text-align:right;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}",
     ".pg-hl:hover,.pg-hl[aria-pressed=true]{color:#F0B429}",
@@ -89,7 +89,7 @@
     ".pg-link{background:none;border:0;border-bottom:1px dotted #8a836f;color:#e8e2d4;font:inherit;font-weight:600;padding:0;cursor:pointer}",
     ".pg-notes{margin:14px 0 0;padding:0 0 0 18px;font-size:12.5px;line-height:1.55;color:#b5ad99}",
     "\x40media (max-width:760px){.pg-sum{grid-template-columns:1fr}.pg-stats{flex-wrap:wrap}.pg-stat{flex:1 1 0;min-width:64px;padding:7px 9px 6px}.pg-stat b{font-size:22px}}",
-    "\x40media (max-width:560px){.pg-root{padding:14px 12px}.pg-tiles{grid-template-columns:1fr}.pg-seg button{padding:7px 8px}.pg-mixfig{--pg-lab:104px}.pg-hl{font-size:10.5px}.pg-my em{display:none}}"
+    "\x40media (max-width:560px){.pg-root{padding:14px 12px}.pg-tiles{grid-template-columns:1fr}.pg-seg button{padding:7px 8px}.pg-mixfig{--pg-lab:118px}.pg-hl{font-size:10.5px}.pg-my em{display:none}.pg-mxa .pg-y5{display:none}}"
   ].join("\n");
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -392,7 +392,7 @@
     s.push("</svg>");
     var yl = ticks.map(function (t) { return '<span style="bottom:' + (t / top * 100).toFixed(2) + '%">' + t + (share ? "%" : "") + "</span>"; }).join("");
     var xl = "", seen = {};
-    for (i = 0; i < N; i++) { var y = +c.months[i].slice(0, 4); if (!seen[y] && y % 5 === 0) { seen[y] = 1; if (i / N > 0.015 && i / N < 0.985) xl += '<span style="left:' + ((i + 0.5) / N * 100).toFixed(2) + '%">' + y + "</span>"; } }
+    for (i = 0; i < N; i++) { var y = +c.months[i].slice(0, 4); if (!seen[y] && y % 5 === 0) { seen[y] = 1; if (i / N > 0.015 && i / N < 0.985) xl += '<span' + (y % 10 ? ' class="pg-y5"' : "") + ' style="left:' + ((i + 0.5) / N * 100).toFixed(2) + '%">' + y + "</span>"; } }
     var seg = function (list, attr, cur, label) {
       return '<span class="pg-seg" role="group" aria-label="' + label + '">' + list.map(function (r) { return '<button type="button" ' + attr + '="' + r[0] + '" aria-pressed="' + (cur === r[0] ? "true" : "false") + '">' + r[1] + "</button>"; }).join("") + "</span>";
     };
@@ -496,7 +496,8 @@
     if (!host) return null;
     if (!docu.getElementById("pg-style")) { var st = docu.createElement("style"); st.id = "pg-style"; st.textContent = CSS; docu.head.appendChild(st); }
     host.classList.add("pg-root");
-    host.innerHTML = head() + '<div data-pg-body="1"></div>';
+    /* one wrapper: the site's numbering splits a block that has two tall children into two numbered panels (seen on a phone, where the heading wraps tall) */
+    host.innerHTML = '<div class="pg-wrap">' + head() + '<div data-pg-body="1"></div></div>';
     var slot = host.querySelector("[data-pg-body]");
     var S = { doc: null, state: { open: null, range: "all", all: false, mix: "count", heat: "level" } };
     function touch(node, at) { node.addEventListener("touchstart", function (ev) { if (ev.touches && ev.touches[0]) at(ev.touches[0]); }, { passive: true }); }

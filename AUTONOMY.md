@@ -1545,3 +1545,30 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
 - **The Write tool can turn an escaped at-sign into a literal one**; in a test write String.fromCharCode(64).
 - **A patch script must not abort half way unnoticed**: an assert on a pattern that occurs twice stops the script
   before it writes, and the next check then runs on the old file - read the script's own output before the check's.
+
+## Traps banked - ops 7263-7268, twenty-three gauges and their charts at the top of the page (2026-12-06)
+
+- **A page's section numbers differ on a phone.** jh-sections reads a page's blocks by size (96 px tall, 40% of the
+  window wide), so at 390 px other blocks are "big", keys change and unregistered blocks are numbered by position
+  (plumbing.html reads 2.x on a phone, 1.x on a desktop). A block of ours must not take a positional number there:
+  pin it (`data-jh-sec="1.11"`, the kit's documented pin). The live proof now reads the badges at both widths.
+- **A block with two tall children is split into two numbered panels.** The block's heading wrapped to four lines on
+  a phone (over 96 px), the kit took heading and body for two panels and left three badges in the block. Mount the
+  heading and the body inside ONE wrapper; test that the block carries exactly one badge at both widths.
+- **Look at the phone screenshots, not only the checks.** Every check of the first live proof was green while the
+  phone shot showed three badges in the block and a year label wrapped letter by letter (a positioned label inside
+  an `overflow-wrap:anywhere` block needs `white-space:nowrap`).
+- **Piping a build to `head` kills it.** `python build.py | head -n 2` ends the script at its third print (SIGPIPE),
+  before it writes its file; the preview then showed the previous document. Send the output to a log and read that.
+- **A class name used twice counts twice.** A switch row and the bars it switches shared a class; the test that
+  counted bars against the document was one over.
+- **Publish the reader before the document.** The page that reads both versions of the document went live first,
+  the engine's new document after it: no minute in which a page reads a document it does not know.
+- **A stress gauge on a level that trends is graded on its pace.** The dollar index is graded on its thirteen-week
+  change (5 / 8 / 12%); a rate that strains both ways (the four-week bill over or under the Fed's target) takes
+  separate steps on each side, and its "furthest" is the distance from zero.
+- **A banked spread whose feed ended is carried on only where the two sources agree.** BTP-Bund's daily history
+  ended 1 October 2026; it is joined to Italy's yield less the Bundesbank's only because the two differ by 3.3 bp at
+  the median over the 21 days they overlap - otherwise the record ends where its feed did and says so.
+- **Month-by-month counts need the slow gauges carried.** Without carrying a quarterly gauge's last reading through
+  the months its publisher takes, the newest months of a combined chart show a false calm (9 gauges instead of 23).
