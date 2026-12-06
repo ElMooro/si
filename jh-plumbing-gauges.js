@@ -260,10 +260,14 @@
       " · furthest on record " + fmt(g.record.value, g, g.id === "basis_unwind") + " on " + day(g.record.date) + ' · source: <a href="' + esc(g.url) + '" target="_blank" rel="noopener">' + esc(g.publisher) + "</a>. " + esc(g.attribution || "") + "</p>" +
       '<div class="pg-cols"><div><div class="pg-gname">In each named stress</div>' + episodesTable(doc, g) + '</div><div><div class="pg-gname">Every stretch above normal</div><div data-pg-alarms="1">' + alarmsTable(g, state.all) + "</div></div></div>";
   }
-  function render(doc, state) {
+  /* the block's heading is written once and never redrawn: the site's section number lives in it */
+  function head() {
+    return '<div class="pg-head"><h2 class="pg-title">More plumbing gauges</h2><span class="pg-sub">reserves, payments, the Treasury basis trade, hedge funds’ borrowing, dealers’ terms · each read against its own record</span></div>';
+  }
+  function render(doc, state) { return head() + body(doc, state); }
+  function body(doc, state) {
     var open = gaugeOf(doc, state.open) || doc.gauges[0];
-    var h = '<div class="pg-head"><h2 class="pg-title">More plumbing gauges</h2><span class="pg-sub">reserves, payments, the Treasury basis trade, hedge funds’ borrowing, dealers’ terms · each read against its own record</span></div>' +
-      '<div class="pg-status" data-pg-status="1">' + statusHtml(doc) + "</div>";
+    var h = '<div class="pg-status" data-pg-status="1">' + statusHtml(doc) + "</div>";
     (doc.groups || []).forEach(function (grp) {
       h += '<div class="pg-group" data-pg-group="' + esc(grp.id) + '"><div class="pg-gname">' + esc(grp.name) + '</div><div class="pg-tiles">' +
         grp.gauges.map(function (id) { var g = gaugeOf(doc, id); return g ? tile(g, g.id === open.id) : ""; }).join("") + "</div></div>";
@@ -282,9 +286,11 @@
     if (!host) return null;
     if (!docu.getElementById("pg-style")) { var st = docu.createElement("style"); st.id = "pg-style"; st.textContent = CSS; docu.head.appendChild(st); }
     host.classList.add("pg-root");
+    host.innerHTML = head() + '<div data-pg-body="1"></div>';
+    var slot = host.querySelector("[data-pg-body]");
     var S = { doc: null, state: { open: null, range: "all", all: false } };
     function draw() {
-      host.innerHTML = render(S.doc, S.state);
+      slot.innerHTML = body(S.doc, S.state);
       var frame = host.querySelector("[data-pg-frame]"), read = host.querySelector("[data-pg-read]"), g = gaugeOf(S.doc, S.state.open), svg = frame && frame.querySelector("svg");
       if (!svg || !g) return;
       var r = rangeOf(g, S.state.range), cross = svg.querySelector(".pg-cross");
@@ -307,20 +313,20 @@
       else { S.state.all = true; draw(); }
     });
     function start(doc) {
-      if (!doc || !doc.gauges || !doc.gauges.length) { host.innerHTML = '<div class="pg-status">The plumbing gauges’ document has no gauges in it.</div>'; return; }
+      if (!doc || !doc.gauges || !doc.gauges.length) { slot.innerHTML = '<div class="pg-status">The plumbing gauges’ document has no gauges in it.</div>'; return; }
       S.doc = doc; S.state.open = firstOpen(doc); draw();
     }
     if (opt.doc) start(opt.doc);
     else {
-      host.innerHTML = '<div class="pg-status">Loading the plumbing gauges…</div>';
+      slot.innerHTML = '<div class="pg-status">Loading the plumbing gauges…</div>';
       var get = opt.fetch || win.fetch.bind(win);
       get("/" + KEY, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(start)
-        .catch(function (e) { host.innerHTML = '<div class="pg-status">The plumbing gauges could not be read (' + esc(e && e.message) + ").</div>"; });
+        .catch(function (e) { slot.innerHTML = '<div class="pg-status">The plumbing gauges could not be read (' + esc(e && e.message) + ").</div>"; });
     }
     return S;
   }
   var api = { KEY: KEY, LEVELS: LEVELS, RANGES: RANGES, fmt: fmt, day: day, chip: chip, rangeOf: rangeOf, nice: nice, levelRuns: levelRuns, chart: chart, readOne: readOne, tile: tile, statusHtml: statusHtml,
-    episodesTable: episodesTable, alarmsTable: alarmsTable, detail: detail, render: render, firstOpen: firstOpen, gaugeOf: gaugeOf, mount: mount };
+    episodesTable: episodesTable, alarmsTable: alarmsTable, detail: detail, head: head, body: body, render: render, firstOpen: firstOpen, gaugeOf: gaugeOf, mount: mount };
   if (typeof window !== "undefined" && window.document) {
     var go = function () { if (window.document.querySelector("[data-plumbing-gauges]")) mount(window); };
     if (window.document.readyState === "loading") window.document.addEventListener("DOMContentLoaded", go); else go();

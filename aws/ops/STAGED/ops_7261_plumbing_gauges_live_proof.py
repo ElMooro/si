@@ -232,6 +232,11 @@ def main():
             s = look(page)
             check((s.get("composite") or "—") != "—" and (s.get("score") or "—") != "—" and s.get("layerCards", 0) >= 4 and s.get("glance") and s.get("jed"),
                   "the composite (%s, %s), its %s layers, the glance and the engine-data block are as they were" % (s.get("composite"), s.get("score"), s.get("layerCards")))
+            for _ in range(12):                                   # the numbering redraws a moment after the page does
+                if any(x.startswith("plumbing-gauges=") for x in (s.get("badges") or [])):
+                    break
+                page.wait_for_timeout(500)
+                s = look(page)
             r.log("section badges on the page: %s" % s.get("badges"))
             reg = json.loads((ROOT / "config" / "section-registry.json").read_text(encoding="utf-8"))["pages"]["plumbing"]["sections"]
             numbers = {}
