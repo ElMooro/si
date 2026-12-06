@@ -123,23 +123,19 @@ def test_off_answers_from_the_warehouse_alone_and_says_once_what_it_withheld(cap
     assert (ms.STATS["off"], ms.STATS["withheld"], ms.STATS["sent_on"]) == (1, 3, 0)
 
 
-def test_the_coins_newest_day_comes_from_the_built_copy_until_massives_own_is_kept():
-    # ops 7269: Massive's file of a day reaches the bank eleven hours into the next one; the coin engine asks at 00:40 UTC
+def test_the_coins_newest_day_is_not_taken_from_the_copy_built_at_midnight():
+    # ops 7270 / 7271: the coin bank's copy of a day, built twenty minutes after that day ended, carried 38% of the dollars
+    # Massive's own file shows (FMP fills a day's row in afterwards); the coin 200-day engine prunes its list by the newest
+    # day's dollars traded.  So that copy is never an answer: the day is not held until Massive's own file, or a shelf file, is.
     s3 = fresh()
     url = "https://api.polygon.io/v2/aggs/grouped/locale/global/market/crypto/2026-12-01?adjusted=true&apiKey=K"
-    built = {"adjusted": True, "queryCount": 1, "resultsCount": 1, "status": "OK", "request_id": "stand-in", "results": [{"T": "X:BTCUSD", "c": 90000.0, "v": 12.5, "t": 1}], "sources": ["fmp"]}
+    built = {"adjusted": True, "queryCount": 1, "resultsCount": 1, "status": "OK", "request_id": "stand-in", "results": [{"T": "X:BTCUSD", "c": 90000.0, "v": 4.9, "t": 1}]}
+    s3.keep(ms.SHELF_ROOT + "_built/grouped-crypto/2026/2026-12-01.json.gz", built)
     assert ask(url) is None
-    s3.keep(ms.BUILT_ROOT + "grouped-crypto/2026/2026-12-01.json.gz", built)
-    ms._object_cache.clear()                              # a container remembers for ten minutes that a file was not there
-    got = ask(url)
-    assert got["results"] == built["results"] and got["stand_in"] == {"source": "the coin bank's built copy, Massive's own not kept yet: grouped-crypto", "as_of": "2026-12-01"}
     own = {"results": [{"T": "X:BTCUSD", "c": 90010.0, "v": 13.0, "t": 2}], "status": "OK"}
     s3.keep(ms.BANK_ROOT + "grouped-crypto/2026/2026-12-01.json.gz", own)
     ms._object_cache.clear()
-    assert ask(url)["results"] == own["results"] and ask(url)["stand_in"]["source"] == "polygon-bank grouped-crypto", "Massive's own file wins once it is kept"
-    s3.keep(ms.BUILT_ROOT + "grouped-fx/2026/2026-12-01.json.gz", built)
-    ms._object_cache.clear()
-    assert ask(url.replace("/crypto/", "/fx/")) is None, "only the coins have a built copy"
+    assert ask(url)["results"] == own["results"] and ask(url)["stand_in"]["source"] == "polygon-bank grouped-crypto"
 
 
 def test_a_massive_ticker_is_read_from_the_right_shelf():

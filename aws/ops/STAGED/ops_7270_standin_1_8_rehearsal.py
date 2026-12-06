@@ -6,8 +6,9 @@ Khalid, 2026-12-06: "Ok now keep finishing the massive stuff so we can cancel it
 ops 7269 measured what the fleet still sends on to Massive. Two of the four kinds are days the warehouse has nothing
 for by nature: a market holiday (three engines ask the year's holidays again at every run) and the coins' newest day
 (Massive's own file reaches the bank eleven hours into the next day; the coin engine asks at 00:40 UTC). 1.8.0 answers
-the first as Massive does (no results) where a bank has written the day down as no session, and the second from the
-coin bank's built copy until Massive's own file is kept. This op runs the module of the checkout on the real bucket:
+the first as Massive does (no results) where a bank has written the day down as no session. The second it does NOT
+answer from the coin bank's copy built at midnight: this op measured that copy at 38% of the day's dollars (section 3),
+and ops 7271 that FMP fills a day's row in afterwards. This op runs the module of the checkout on the real bucket:
 
   1. every weekday of the last 330 days without a file, and two weekend days: answered, and from which record;
      the same day asked of Massive (two small questions) - same counts, same status, no results
@@ -166,13 +167,17 @@ def main():
                 r.log("    built copy of %s (written %.1f h after the day ended) beside Massive's own: %s" % (x, hours, json.dumps(st)))
         settled = [st for _, hours, st in seen if hours >= 20]
         early = [st for _, hours, st in seen if hours < 20]
-        check(bool(settled) and all(st["largest_60_within_1pct"] >= 0.85 * st["largest_60_in_built"] and 0.5 <= (st["largest_60_dollars_ratio"] or 0) <= 2.0 for st in settled),
+        settled = [(x, st) for x, hours, st in seen if hours >= 20 and x >= "2026-12-02"]             # the volume factor exists since the copy of 2 December
+        early = [st for _, hours, st in seen if hours < 20]
+        check(bool(settled) and all(st["largest_60_within_1pct"] >= 0.85 * st["largest_60_in_built"] and 0.5 <= (st["largest_60_dollars_ratio"] or 0) <= 2.0 for _, st in settled),
               "a built copy written a day after its day ended agrees with Massive's own on the largest coins (%d such days)" % len(settled))
         if early:
             st = early[0]
-            (r.ok if st["largest_60_within_1pct"] >= 0.85 * st["largest_60_in_built"] else r.warn)(
-                "a built copy written minutes after midnight: of Massive's 60 largest coins %d are in it, %d within 1%% of Massive's close; dollars traded %s of Massive's" % (
-                    st["largest_60_in_built"], st["largest_60_within_1pct"], st["largest_60_dollars_ratio"]))
+            r.warn("a built copy written minutes after midnight is NOT a finished day: of Massive's 60 largest coins %d are in it, %d within 1%% of Massive's close, but dollars traded are %s of Massive's" % (
+                st["largest_60_in_built"], st["largest_60_within_1pct"], st["largest_60_dollars_ratio"]))
+        newest_day = (now.date() - timedelta(days=1)).isoformat()
+        if head("data/warm/massive-standin/_built/grouped-crypto/%s/%s.json.gz" % (newest_day[:4], newest_day)) and not head("data/warm/polygon-bank/grouped-crypto/%s/%s.json.gz" % (newest_day[:4], newest_day)):
+            check(ours(COINS % newest_day) is None, "the stand-in does not answer %s from the copy built at midnight" % newest_day)
         y = (now.date() - timedelta(days=1)).isoformat()
         got = ours(COINS % y)
         if got:

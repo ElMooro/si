@@ -70,7 +70,7 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
-VERSION = "1.8.0"   # 1.8.0 (2026-12-06): a day without a session is answered as Massive answers it (no results), the coins' newest day from the built copy until Massive's own is kept, the switch may give a function a mode of its own, "off" says what it withheld; 1.7.0 (2026-12-03): a coin's volume is brought to the level of Massive's venues (the coin bank's factor); 1.6.0: an evidence lane's request is never answered here; the switch's "except"; 1.5.0: mode "first"
+VERSION = "1.8.0"   # 1.8.0 (2026-12-06): a day without a session is answered as Massive answers it (no results), the switch may give a function a mode of its own, "off" says what it withheld; 1.7.0 (2026-12-03): a coin's volume is brought to the level of Massive's venues (the coin bank's factor); 1.6.0: an evidence lane's request is never answered here; the switch's "except"; 1.5.0: mode "first"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SWITCH_KEY = "data/warm/polygon-full/_switch.json"
 FMP_ROOT = "data/warm/fmp/historical-price-eod-full/"
@@ -92,7 +92,6 @@ SNAP_RE = re.compile(r"^/v2/snapshot/locale/us/markets/stocks/(tickers|gainers|l
 OPTION_RE = re.compile(r"^/v3/snapshot/options/|^/v3/reference/options/contracts/?$")
 SHELF_ROOT = "data/warm/massive-standin/"             # top-up banks write here in Massive's own shapes; looked at before the Polygon bank
 BANK_ROOT = "data/warm/polygon-bank/"                 # the Polygon bank's verbatim copies
-BUILT_ROOT = SHELF_ROOT + "_built/"                   # the coin bank's own day file, built beside Massive's every night (ops 7269)
 NO_SESSION_DOCS = (("data/warm/polygon-full/manifest.json", "holidays", "the whole-market bank"),     # where a day without a session is written down
                    ("data/warm/us-eod/manifest.json", "no_session", "the FMP day-file bank"))
 REFERENCE_STALE_DAYS = 45         # a ticker list or a details object older than this is not an answer
@@ -917,11 +916,9 @@ def _grouped_global(path, q, now):
     if str(q.get("adjusted", "true")).lower() not in ("true", "1") or set(q) - {"adjusted"}:
         return None
     doc, where, written = _kept("grouped-" + market, "%s/%s" % (day[:4], day), now)
-    if doc is None and market == "crypto":
-        # Massive's own file of a day reaches the bank about eleven hours into the next one; until then the coin bank's
-        # built copy of that day (the same coins from FMP, volume at the level of Massive's venues) is the answer
-        doc, at = _object("%sgrouped-crypto/%s/%s.json.gz" % (BUILT_ROOT, day[:4], day))
-        where, written = "the coin bank's built copy, Massive's own not kept yet:", (at.date().isoformat() if at is not None else None)
+    # NOT the coin bank's built copy of the newest day (shelf _built/): twenty minutes after midnight FMP's row of the day
+    # just ended carries well under half of the day's dollars (ops 7270, 7271) - an engine that prunes its list by the
+    # newest day's dollars traded must not be handed that.  Until the coin bank builds a finished day, this day is not held.
     if not isinstance(doc, dict) or not isinstance(doc.get("results"), list) or not doc["results"]:
         return None
     out = dict(doc)
