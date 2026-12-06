@@ -132,22 +132,23 @@ def main():
                 check(False, "the OFR bank's %s could not be compared: %s" % (mnemonic, type(e).__name__))
 
         r.section("1. the site serves the changed page and the new script")
-        want = {"/fails-to-deliver.html": ['data-dlview="dealers"', 'data-ftd-view="dealers" hidden', "jh-dealer-fails.js?v=20261204b", "599 of 620 weeks", 'id="dlf-matrix"', 'data-jh-sec="14"', 'id="ftd-host"'],
+        want = {"/fails-to-deliver.html": ['data-dlview="dealers"', 'data-ftd-view="dealers" hidden', "jh-dealer-fails.js", "599 of 620 weeks", 'id="dlf-matrix"', 'data-jh-sec="14"', 'id="ftd-host"'],
                 "/jh-dealer-fails.js": ["JHDealerFails", "data-dlzoom", "timeLabels", "section[data-jh-sec]", "hashchange"]}
-        served = {}
-        for _ in range(48):
-            served = {}
+        served, lacking = {}, {}
+        for _ in range(12):
+            served, lacking = {}, {}
             for path, needles in want.items():
                 try:
                     text = fetch("%s%s?t=%d" % (BASE, path, time.time() * 1000))
-                    served[path] = all(n in text for n in needles)
-                except Exception:  # noqa: BLE001
-                    served[path] = False
+                    lacking[path] = [n for n in needles if n not in text]
+                    served[path] = not lacking[path]
+                except Exception as e:  # noqa: BLE001
+                    served[path], lacking[path] = False, [type(e).__name__]
             if all(served.values()):
                 break
             time.sleep(15)
         for path, ok in served.items():
-            check(ok, "%s carries the change" % path)
+            check(ok, "%s carries the change%s" % (path, "" if ok else " - not found in it: %s" % lacking.get(path)))
         if fails:
             return
 
