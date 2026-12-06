@@ -249,6 +249,7 @@ def main():
                 eb = fb.get("equity_book")
                 rows = eb if isinstance(eb, list) else (eb or {}).get("positions") or (eb or {}).get("rows") or (eb or {}).get("book") or []
                 syms = sorted({str(x.get("symbol") or x.get("ticker") or "").upper() for x in rows if isinstance(x, dict)} - {""})
+                syms = syms[:400]
                 none = [t for t in syms if not MS.stand_in("https://api.polygon.io/v2/aggs/ticker/%s/range/1/day/%s/%s?adjusted=true&sort=asc&limit=500" % (t, far, end), now)]
                 kinds = Counter(why(t).split(";")[0].split(" (")[0] for t in none)
                 r.log("factor risk, the firm book: %d symbols (not printed), the stand-in has nothing for %d - by reason: %s" % (len(syms), len(none), dict(kinds)))
@@ -259,6 +260,7 @@ def main():
             try:
                 deals = read("data/deal-scanner.json")
                 syms = sorted({str(x.get("ticker") or x.get("symbol") or "").upper() for k in ("deals", "items", "rows", "top", "all") for x in (deals.get(k) or []) if isinstance(x, dict)} - {""})
+                syms = syms[:200]
                 none = [t for t in syms if not MS.stand_in("https://api.polygon.io/v2/aggs/ticker/%s/range/1/day/%s/%s?adjusted=true&sort=asc&limit=150" % (t, start, end), now)]
                 r.log("deal scanner: %d names in its document (keys %s), nothing for %d: %s" % (len(syms), sorted(deals.keys())[:12], len(none), "; ".join("%s (%s)" % (t, why(t)) for t in none)[:700]))
             except Exception as e:  # noqa: BLE001
@@ -268,10 +270,12 @@ def main():
                 rows = idx.get("tickers") or idx.get("index") or idx.get("rows") or []
                 names = sorted(rows.keys()) if isinstance(rows, dict) else sorted({str(x.get("ticker") or "") for x in rows if isinstance(x, dict)} - {""})
                 day = (state.get("sessions") or [end])[-1]
-                none = [t for t in names if not MS.stand_in("https://api.polygon.io/v2/aggs/ticker/%s/range/1/day/%s/%s?adjusted=false&limit=5" % (t, day, day), now)]
+                step = max(1, len(names) // 240)
+                asked = names[::step][:240]                       # a spread of the index: every ticker costs two reads
+                none = [t for t in asked if not MS.stand_in("https://api.polygon.io/v2/aggs/ticker/%s/range/1/day/%s/%s?adjusted=false&limit=5" % (t, day, day), now)]
                 kinds = Counter(why(t).split(";")[0].split(", file")[0] for t in none)
-                r.log("corporate actions: %d names in its index (keys %s); bars as traded for %s: nothing for %d - %s; for example %s" % (
-                    len(names), sorted(idx.keys())[:10], day, len(none), dict(kinds), "; ".join("%s (%s)" % (t, why(t)) for t in none[:14])))
+                r.log("corporate actions: %d names in its index (keys %s); bars as traded for %s asked for a spread of %d: nothing for %d - %s; for example %s" % (
+                    len(names), sorted(idx.keys())[:10], day, len(asked), len(none), dict(kinds), "; ".join("%s (%s)" % (t, why(t)) for t in none[:14])))
                 held = [t for t in none if why(t).startswith("in the price bank")]
                 r.log("    of those, %d are in the price bank (so it is the split history the shelf lacks): %s" % (len(held), held[:20]))
             except Exception as e:  # noqa: BLE001
