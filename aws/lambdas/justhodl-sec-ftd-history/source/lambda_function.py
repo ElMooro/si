@@ -144,9 +144,12 @@ def run(s3, ask, deadline, dry=False, log=print, pause=PAUSE, limit=None):
                "superseded": sorted(n for n in files if n not in names), "sources": SOURCES}
         _put(s3, STATE, json.dumps(doc, separators=(",", ":")).encode("utf-8"), "application/json")
 
+    def summary_of(name):
+        return kept[name] if name in kept else json.loads(gzip.decompress(_get(s3, SUMMARY % _stem(name))))
+
     if start is not None:
         prev = listing[start - 1] if start else None
-        carry = None
+        carry, earlier = None, None
         if prev is not None:
             carry = A.carry_read(gzip.decompress(_get(s3, CARRY % _stem(prev["name"]))).decode("utf-8"))
         before = sum(files[n]["dates"] for n in names[:start])
@@ -163,17 +166,25 @@ def run(s3, ask, deadline, dry=False, log=print, pause=PAUSE, limit=None):
                 asked += 1
                 fetched += 1
             members, by_date = A.read_archive(raw)
+            repeats = []
+            if last and min(by_date) <= last:          # an archive that repeats the last date(s) of the one before it
+                if earlier is None:
+                    earlier = summary_of(prev["name"])
+                by_date, repeats = A.repeated(by_date, earlier)
+                if len(repeats) > 3:
+                    raise ValueError("%s repeats %d dates of %s" % (item["name"], len(repeats), prev["name"]))
+                log("[sec-ftd-history] %s repeats %s of %s: %s" % (item["name"], [x["date"] for x in repeats], prev["name"], ["same" if x["same"] else "differs" for x in repeats]))
             dates, cols, carry = A.summarise(by_date, carry, before)
-            if last and dates[0] <= last:
-                raise ValueError("%s starts on %s, not after %s" % (item["name"], dates[0], last))
-            summary = A.file_summary(item, raw, members, dates, cols, _now(), prev["name"] if prev else None)
+            summary = A.file_summary(item, raw, members, dates, cols, _now(), prev["name"] if prev else None, repeats)
+            earlier = summary
             if not dry:
                 if new:
                     _put(s3, ORIGINAL % item["name"], raw, "application/zip")
                 _put(s3, CARRY % _stem(item["name"]), gzip.compress(A.carry_text(carry).encode("utf-8"), 6, mtime=0), "application/gzip")
                 _put(s3, SUMMARY % _stem(item["name"]), _pack(summary), "application/gzip")
-            else:
-                kept[item["name"]] = summary
+            kept[item["name"]] = summary
+            if len(kept) > 3 and not dry:              # memory: the summaries of this run are in the bucket already
+                kept.pop(next(iter(kept)))
             files[item["name"]] = A.ledger_row(summary)
             banked.append(item["name"])
             before += len(dates)
@@ -194,9 +205,7 @@ def run(s3, ask, deadline, dry=False, log=print, pause=PAUSE, limit=None):
             if table.get("contract") != A.JOINED_CONTRACT or table.get("files") != len(held) or table.get("version") != A.VERSION:
                 table = None
         if table is None:
-            summaries = []
-            for name in held:
-                summaries.append(kept[name] if name in kept else json.loads(gzip.decompress(_get(s3, SUMMARY % _stem(name)))))
+            summaries = [summary_of(name) for name in held]
             dates, cols, joined_files = A.join(summaries)
             table = joined_doc(dates, cols, joined_files, _now(), listing)
         else:

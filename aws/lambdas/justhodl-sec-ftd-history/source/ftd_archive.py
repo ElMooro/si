@@ -267,10 +267,36 @@ def summarise(by_date, carry, before=0):
     return dates, cols, carry
 
 
-def file_summary(item, raw, members, dates, cols, banked_at, carry_from):
+def repeated(by_date, earlier):
+    """Dates an archive repeats from the one before it (the March 2004 file ends on 1 April, where the April file starts).
+
+    A date belongs to the archive that lists it first. earlier: that archive's summary, or None. Returns the
+    archive's own dates and, for each repeated one, both readings, so a difference is on record and never silent.
+    """
+    if not earlier:
+        return by_date, []
+    last = earlier["last"]
+    own = {day: rows for day, rows in by_date.items() if day > last}
+    notes = []
+    for day in sorted(set(by_date) - set(own)):
+        rows = by_date[day]
+        note = {"date": day, "rows": len(rows), "shares": sum(r[1] for r in rows)}
+        if day in earlier["dates"]:
+            at = earlier["dates"].index(day)
+            note.update(earlier_rows=earlier["cols"]["n"][at], earlier_shares=earlier["cols"]["sh"][at])
+            note["same"] = note["rows"] == note["earlier_rows"] and note["shares"] == note["earlier_shares"]
+        else:
+            note["same"] = False
+        notes.append(note)
+    if not own:
+        raise ValueError("every date of the archive is already in the one before it")
+    return own, notes
+
+
+def file_summary(item, raw, members, dates, cols, banked_at, carry_from, repeats=()):
     return {"contract": SUMMARY_CONTRACT, "version": VERSION, "file": item["name"], "url": item["url"], "period": item["period"],
             "bytes": len(raw), "sha256": hashlib.sha256(bytes(raw)).hexdigest(), "banked_at": banked_at, "carry_from": carry_from,
-            "members": members, "first": dates[0], "last": dates[-1], "dates": dates, "cols": cols}
+            "members": members, "repeats": list(repeats), "first": dates[0], "last": dates[-1], "dates": dates, "cols": cols}
 
 
 def ledger_row(summary):
@@ -278,7 +304,8 @@ def ledger_row(summary):
     controls = sorted({m["control"] for m in summary["members"]})
     return {"url": summary["url"], "period": summary["period"], "bytes": summary["bytes"], "sha256": summary["sha256"],
             "banked_at": summary["banked_at"], "first": summary["first"], "last": summary["last"], "dates": len(summary["dates"]),
-            "rows": rows, "control": controls[0] if len(controls) == 1 else "mixed", "carry_from": summary["carry_from"]}
+            "rows": rows, "control": controls[0] if len(controls) == 1 else "mixed", "carry_from": summary["carry_from"],
+            "repeats": summary.get("repeats") or []}
 
 
 def join(summaries):

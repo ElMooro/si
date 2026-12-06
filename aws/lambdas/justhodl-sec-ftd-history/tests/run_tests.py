@@ -328,13 +328,33 @@ class Bank(unittest.TestCase):
             self.run_bank(db, sec)
         self.assertEqual(db.writes, [])
 
-    def test_an_archive_that_overlaps_the_one_before_stops_the_run(self):
+    def test_a_date_repeated_from_the_archive_before_is_counted_once(self):
+        # the SEC's March 2004 file ends on 1 April, the date its April file starts on (ops 7250)
         files = world(2)
-        files["cnsfails200907b.zip"] = archive([("cnsfails200907b.txt", text(month_rows(days(2009, 7, 3, 5))))])
+        files["cnsfails200907b.zip"] = archive([("cnsfails200907b.txt", text(month_rows(days(2009, 7, 5, 4))))])     # 5 July is the last date of 07a
+        db = Bucket()
+        out = self.run_bank(db, Sec(files))
+        self.assertEqual((out["held"], out["dates"], out["last"]), (4, 44, "2009-07-08"))
+        table = json.loads(gzip.decompress(db.objects[L.JOINED]))
+        self.assertEqual(table["dates"].count("2009-07-05"), 1)
+        note = json.loads(db.objects[L.STATE])["files"]["cnsfails200907b.zip"]["repeats"]
+        self.assertEqual([(x["date"], x["same"]) for x in note], [("2009-07-05", True)])
+        summary = json.loads(gzip.decompress(db.objects["sec-ftd/summary/cnsfails200907b.sum.gz"]))
+        self.assertEqual((summary["first"], summary["dates"][0]), ("2009-07-06", "2009-07-06"))
+        # a repeat that differs is put on record, and the first reading stays
+        files["cnsfails200907b.zip"] = archive([("cnsfails200907b.txt", text(month_rows(days(2009, 7, 5, 4), level=70000)))])
+        db = Bucket()
+        self.run_bank(db, Sec(files))
+        note = json.loads(db.objects[L.STATE])["files"]["cnsfails200907b.zip"]["repeats"]
+        self.assertEqual([(x["date"], x["same"], x["earlier_shares"] != x["shares"]) for x in note], [("2009-07-05", False, True)])
+        # an archive that repeats many dates of the one before is not the SEC's habit: the run stops
+        files["cnsfails200907b.zip"] = archive([("cnsfails200907b.txt", text(month_rows(days(2009, 7, 1, 9))))])
         db = Bucket()
         with self.assertRaises(ValueError):
             self.run_bank(db, Sec(files))
-        self.assertNotIn("sec-ftd/original/cnsfails200907b.zip", db.objects)
+        self.assertNotIn("sec-ftd/summary/cnsfails200907b.sum.gz", db.objects)
+        own, notes = A.repeated({"2009-07-05": [("A", 1, None)], "2009-07-06": [("A", 2, None)]}, None)
+        self.assertEqual((sorted(own), notes), (["2009-07-05", "2009-07-06"], []))
 
     def test_only_the_sec_is_asked_and_the_client_is_not_shown(self):
         ask = L.client()
