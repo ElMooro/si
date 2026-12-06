@@ -105,7 +105,7 @@ def main():
         say("%d engines carry stand-in lines since the deploy" % len(spoke))
 
         r.section("3b. the warehouse first: who answered from the warehouse, and what each still sent on to Massive")
-        first, left, refused = [], {}, []
+        first, left, refused, off, withheld = [], {}, [], [], {}
         for fn in sorted(spoke):
             try:
                 lines = [e["message"].strip() for e in logs.filter_log_events(logGroupName="/aws/lambda/" + fn, filterPattern='"massive-standin"', startTime=since, limit=60).get("events", [])]
@@ -115,23 +115,34 @@ def main():
                 first.append(fn)
             if any("Massive refused" in x for x in lines):
                 refused.append(fn)
+            if any("Massive is off: the warehouse answers alone" in x for x in lines):
+                off.append(fn)
             for x in lines:
                 m = re.search(r"nothing held for (\S+) - Massive asked", x)
                 if m:
                     left.setdefault(m.group(1), set()).add(fn.replace("justhodl-", ""))
+                m = re.search(r"Massive is off: nothing held for (\S+) - refused here", x)
+                if m:
+                    withheld.setdefault(m.group(1), set()).add(fn.replace("justhodl-", ""))
         say("answered from the warehouse first (%d): %s" % (len(first), ", ".join(f.replace("justhodl-", "") for f in first)))
         say("answered from the warehouse after a refusal from Massive (%d): %s" % (len(refused), ", ".join(f.replace("justhodl-", "") for f in refused)))
         for kind, who in sorted(left.items()):
             say("   still Massive's: %s  <- %s" % (kind, ", ".join(sorted(who))))
         say("%d kinds of request were sent on to Massive by engines on the warehouse first" % len(left))
+        # mode off (stand-in 1.8.0): the warehouse answers alone; each kind it does not hold is refused in the engine and said once
+        say("ran with Massive OFF (%d): %s" % (len(off), ", ".join(f.replace("justhodl-", "") for f in off)))
+        for kind, who in sorted(withheld.items()):
+            say("   refused with Massive off (the warehouse does not hold it): %s  <- %s" % (kind, ", ".join(sorted(who))))
+        clean_off = [f.replace("justhodl-", "") for f in off if not any(f.replace("justhodl-", "") in who for who in withheld.values())]
+        say("ran with Massive off and were refused nothing (%d): %s" % (len(clean_off), ", ".join(clean_off)))
 
         r.section("4. the switch")
         try:
             raw = s3.get_object(Bucket=LIVE, Key="data/warm/polygon-full/_switch.json")["Body"].read()
-            say("the switch object says: %s" % raw[:120])
+            say("the switch object says: %s" % raw[:900])
         except Exception as e:                               # noqa: BLE001
             say("no switch object (%s): the fleet runs in auto - Massive first, the warehouse on a refusal" % type(e).__name__)
-        r.kv(failed_checks=len(fails), importers=len(deps), fresh=len(fresh), ran=ran, failing_now=len(failed_now), new_failures=len(new_failures), stood_in=len(spoke), warehouse_first=len(first), still_massive_kinds=len(left))
+        r.kv(failed_checks=len(fails), importers=len(deps), fresh=len(fresh), ran=ran, failing_now=len(failed_now), new_failures=len(new_failures), stood_in=len(spoke), warehouse_first=len(first), still_massive_kinds=len(left), ran_off=len(off), refused_kinds_off=len(withheld))
         if fails:
             raise SystemExit(1)
         r.ok("read")
