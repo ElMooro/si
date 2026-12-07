@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fundamentals History · Every Year and Quarter a Company Has Filed, As First Filed and As It Stands · JustHodl.AI</title>
+<meta name="description" content="A company's financial statements by fiscal year and by quarter as far back as it has filed them with the SEC: each figure as it was first filed and as it stands now, with share splits put on one footing.">
+<meta name="jh-primary-engine" content="justhodl-fundamentals-history">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>📚</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.fh-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.fh-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.fh-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.fh-status b{color:var(--txt)}
+.fh-warn{color:#e07a6a}
+.fh-form{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0}
+.fh-form label{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+.fh-input{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font-family:var(--mono);font-size:13px;width:150px;text-transform:uppercase}
+.fh-input:focus{outline:none;border-color:var(--acc)}
+.fh-input.fh-widein{width:min(320px,100%);text-transform:none}
+.fh-picks{display:flex;flex-wrap:wrap;gap:6px}
+.fh-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.fh-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.fh-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.fh-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.fh-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.fh-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.fh-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.fh-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.fh-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.fh-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.fh-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.fh-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.fh-legend span,.fh-tip span{display:inline-flex;align-items:center;gap:6px}
+.fh-legend i,.fh-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.fh-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:38px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 14px;align-content:flex-start}
+.fh-tip b{color:var(--txt);font-weight:600}
+.fh-tipnote{color:var(--dim);flex-basis:100%}
+.fh-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.fh-table{border-collapse:separate;border-spacing:0;width:100%;font-family:var(--mono);font-size:11.5px}
+table.fh-table th,table.fh-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.fh-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.fh-table .l{text-align:left}
+table.fh-table tbody tr:hover td{background:var(--panel2)}
+table.fh-table .fh-stick{position:sticky;left:0;background:var(--bg);z-index:1;border-right:1px solid var(--line);max-width:260px;white-space:normal;min-width:150px}
+table.fh-table th.fh-stick{background:var(--panel);font-weight:400;letter-spacing:0;color:var(--faint)}
+table.fh-table td.fh-re{box-shadow:inset 0 -2px 0 #3987e5}
+table.fh-table td.fh-wo{color:var(--mute);font-style:italic}
+table.fh-table td.fh-wo::before{content:"~";color:var(--faint);margin-right:2px;font-style:normal}
+table.fh-table td.fh-wrap{white-space:normal;overflow-wrap:anywhere;word-break:break-word;color:var(--mute);font-size:11px;min-width:180px}
+table.fh-tags td:first-child{white-space:normal;min-width:110px}
+.fh-unit{color:var(--faint);font-size:10px}
+.fh-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 8px}
+.fh-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.fh-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.fh-btn:hover{border-color:var(--acc);color:var(--acc)}
+.fh-btn[aria-pressed="true"]{border-color:var(--acc);color:var(--acc);background:var(--panel2)}
+.fh-seg{display:inline-flex;gap:0}
+.fh-seg .fh-btn{border-radius:0;margin-left:-1px}
+.fh-seg .fh-btn:first-child{border-radius:6px 0 0 6px;margin-left:0}
+.fh-seg .fh-btn:last-child{border-radius:0 6px 6px 0}
+.fh-controls{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 12px}
+.fh-key{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--dim);font-size:11.5px;margin:8px 0 0}
+.fh-key b{font-family:var(--mono);font-weight:400;color:var(--mute)}
+.fh-key .fh-re-key{box-shadow:inset 0 -2px 0 #3987e5;padding:0 3px}
+.fh-rules{margin:0 0 10px;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.fh-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .fh-tv{font-size:18px}
+  table.fh-table .fh-stick{min-width:120px;max-width:150px}
+}
+</style>
+</head>
+<body>
+<div class="container" id="fh-host" data-jh-axis="1">
+  <header>
+    <h1>📚 Fundamentals History</h1>
+    <p class="subtitle">A company's own financial statements, by fiscal year and by quarter, as far back as it has filed them with the SEC — fifteen to twenty years for an old filer. Each figure is kept twice: as it was <b>first filed</b>, with the day, and as it <b>stands now</b> when a later report changed it. Share splits are read from the filings, so earnings per share from 2008 and from this year sit on one footing.</p>
+    <nav class="crumbs">
+      <a href="/why.html">research desk</a>
+      <a href="/share-flows-desk.html">share flows</a>
+      <a href="/cost-of-capital.html">cost of capital</a>
+      <a href="/institutional-money.html">institutional money</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <form class="fh-form" id="fh-form" data-jh-chrome="1" autocomplete="off">
+      <label for="fh-ticker">Company</label>
+      <input class="fh-input" id="fh-ticker" name="t" list="fh-tickers" placeholder="AAPL" spellcheck="false" aria-label="Ticker">
+      <datalist id="fh-tickers"></datalist>
+      <button type="submit" class="fh-btn">Open</button>
+      <span class="fh-picks">
+        <button type="button" class="fh-btn" data-fh-pick="AAPL">AAPL</button>
+        <button type="button" class="fh-btn" data-fh-pick="MSFT">MSFT</button>
+        <button type="button" class="fh-btn" data-fh-pick="NVDA">NVDA</button>
+        <button type="button" class="fh-btn" data-fh-pick="AMZN">AMZN</button>
+        <button type="button" class="fh-btn" data-fh-pick="JPM">JPM</button>
+        <button type="button" class="fh-btn" data-fh-pick="COST">COST</button>
+        <button type="button" class="fh-btn" data-fh-pick="KO">KO</button>
+      </span>
+    </form>
+    <div class="fh-status" id="fh-status" data-jh-chrome="1">Reading the company…</div>
+  </header>
+
+  <section id="s-glance" data-jh-sec="1">
+    <h2>At a glance <span class="sub">the newest fiscal year filed</span></h2>
+    <div class="fh-tiles" id="fh-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-long" data-jh-sec="2">
+    <h2>The long view <span class="sub">every year or quarter it has filed</span></h2>
+    <div class="fh-controls" data-jh-chrome="1">
+      <span class="fh-seg" role="group" aria-label="Fiscal years or quarters">
+        <button type="button" class="fh-btn" data-fh-axis="y" aria-pressed="true">Fiscal years</button>
+        <button type="button" class="fh-btn" data-fh-axis="q" aria-pressed="false">Quarters</button>
+      </span>
+      <span class="fh-seg" role="group" aria-label="As it stands now or as first filed">
+        <button type="button" class="fh-btn" data-fh-basis="now" aria-pressed="true">As it stands now</button>
+        <button type="button" class="fh-btn" data-fh-basis="first" aria-pressed="false">As first filed</button>
+      </span>
+      <span class="fh-count">"As it stands now" puts share counts and per-share figures on today's shares; "as first filed" is what the market was told on the day. A lighter bar is a quarter worked out from the year so far.</span>
+    </div>
+    <div class="fh-two">
+      <div class="fh-chartwrap" data-jh-chrome="1"><h3 class="fh-h4">Revenue</h3><div id="fh-c-revenue"></div></div>
+      <div class="fh-chartwrap" data-jh-chrome="1"><h3 class="fh-h4">Net income</h3><div id="fh-c-profit"></div></div>
+      <div class="fh-chartwrap" data-jh-chrome="1"><h3 class="fh-h4">Earnings per share, diluted</h3><div id="fh-c-eps"></div></div>
+      <div class="fh-chartwrap" data-jh-chrome="1"><h3 class="fh-h4">Free cash flow</h3><div id="fh-c-fcf"></div></div>
+      <div class="fh-chartwrap" data-jh-chrome="1"><h3 class="fh-h4">Margins, percent of revenue</h3><div id="fh-c-margins"></div></div>
+      <div class="fh-chartwrap" data-jh-chrome="1"><h3 class="fh-h4">Shares, diluted</h3><div id="fh-c-shares"></div></div>
+      <div class="fh-chartwrap" data-jh-chrome="1"><h3 class="fh-h4">Cash and debt</h3><div id="fh-c-balance"></div></div>
+      <div class="fh-chartwrap" data-jh-chrome="1"><h3 class="fh-h4">Paid out to shareholders</h3><div id="fh-c-returned"></div></div>
+    </div>
+  </section>
+
+  <section id="s-statements" data-jh-sec="3">
+    <h2>The statements <span class="sub">every line read, oldest on the left</span></h2>
+    <div class="fh-controls" data-jh-chrome="1">
+      <span class="fh-seg" role="group" aria-label="Which statement">
+        <button type="button" class="fh-btn" data-fh-statement="income" aria-pressed="true">Income statement</button>
+        <button type="button" class="fh-btn" data-fh-statement="balance" aria-pressed="false">Balance sheet</button>
+        <button type="button" class="fh-btn" data-fh-statement="cash_flow" aria-pressed="false">Cash flow</button>
+        <button type="button" class="fh-btn" data-fh-statement="ratios" aria-pressed="false">What they give together</button>
+      </span>
+      <span class="fh-count" id="fh-statement-count"></span>
+      <button type="button" class="fh-btn" id="fh-statement-open">Open the whole history</button>
+    </div>
+    <div class="fh-scroll" id="fh-statement" data-jh-chrome="1"></div>
+    <p class="fh-key"><span><b class="fh-re-key">123</b> changed by a later filing (point at it for both figures and their days)</span><span><b>~123</b> worked out from other filed figures, not filed on its own</span><span>the fiscal years and quarters switch above applies here too</span></p>
+  </section>
+
+  <section id="s-changes" data-jh-sec="4">
+    <h2>What was changed after it was filed <span class="sub">first filed against as it stands</span></h2>
+    <div class="fh-row" data-jh-chrome="1"><span class="fh-count" id="fh-changes-count"></span><button type="button" class="fh-btn" id="fh-changes-open">Open the whole list</button></div>
+    <div class="fh-scroll" id="fh-changes" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-tags" data-jh-sec="5">
+    <h2>Splits, and where each line is read from <span class="sub">the company's own tags</span></h2>
+    <div class="fh-row" data-jh-chrome="1"><button type="button" class="fh-btn" id="fh-tags-open">Open every line</button></div>
+    <div id="fh-tags" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-all" data-jh-sec="6">
+    <h2>Every company held <span class="sub">deepest first · pick one to open it above</span></h2>
+    <div class="fh-tiles" id="fh-index-tiles" data-jh-chrome="1"></div>
+    <div class="fh-row" data-jh-chrome="1" style="margin-top:12px">
+      <input class="fh-input fh-widein" id="fh-filter" placeholder="Filter by ticker or name" aria-label="Filter companies" spellcheck="false">
+      <span class="fh-count" id="fh-index-count"></span>
+      <button type="button" class="fh-btn" id="fh-index-open">Open the whole list</button>
+    </div>
+    <div class="fh-scroll" id="fh-index" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="7">
+    <h2>Whose figures these are, and what this is not</h2>
+    <div id="fh-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-fundamentals-history.js?v=20261207a"></script>
+<script>
+  (function () { if (window.JHFundamentalsHistory) window.JHFundamentalsHistory.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script defer src="/jh-page-ai.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
