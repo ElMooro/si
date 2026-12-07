@@ -6,10 +6,35 @@ import short_position_context
 import short_volume_context
 
 CONTRACT='squeeze-pretrigger-research.v1'
-INPUTS={'finra':'data/finra-short.json','short_interest':'data/short-interest-tickers.json','catalyst':'data/catalyst-calendar.json'}
+# 2026-12-07: a fourth declared input - the PUBLISHED excerpt of the borrow bank (data/borrow-desk.json: the market's counts
+# and the names on its boards). The bank's own table is closed and is not an input here: this engine keeps every input whole.
+INPUTS={'finra':'data/finra-short.json','short_interest':'data/short-interest-tickers.json','catalyst':'data/catalyst-calendar.json','borrow':'data/borrow-desk.json'}
 FLAGS=('calls_eligible','sizing_eligible','execution_eligible','forecast_qualified')
 MAX_BYTES=16*1024*1024
 MAX_ROWS=500
+BORROW_ROWS=120
+BORROW_COLUMNS=('ticker','class','fee','available','capped','fee_1d','fee_5d','days')
+BORROW_NOTE="One broker's indicative borrow fee (percent a year) and shares on offer, read once a session from its public file: not a quote, and other lenders differ. A description; no probability, rank or trade is made from it."
+
+def borrow_context(packet):
+    """The borrow desk's published excerpt as a bounded description: the market's counts and the first rows of each of its
+    boards, in its own order. Anything else than that exact document is unavailable, never a guess."""
+    base={'contract':'borrow-desk-context.v1','status':'unavailable','source':INPUTS['borrow'],'day':None,'market':None,'columns':[],'boards':{},
+          'note':BORROW_NOTE,'independent_investment_votes':0,**dict.fromkeys(FLAGS,False)}
+    if not isinstance(packet,dict) or packet.get('schema')!='borrow-desk.v1' or packet.get('ok') is not True:return base
+    columns=packet.get('columns');boards=packet.get('boards')
+    if (not isinstance(columns,list) or len(set(map(str,columns)))!=len(columns) or 'ticker' not in columns or 'fee' not in columns
+            or not isinstance(boards,list) or not isinstance(packet.get('market'),dict)):return base
+    keep=[c for c in BORROW_COLUMNS if c in columns];at=[columns.index(c) for c in keep];out={}
+    for board in boards:
+        if not isinstance(board,dict) or not isinstance(board.get('key'),str) or board['key'] in out or not isinstance(board.get('rows'),list):return base
+        if any(not isinstance(row,list) or len(row)!=len(columns) for row in board['rows']):return base
+        out[board['key']]={'title':board.get('title'),'by':board.get('by'),'rows_in_source':len(board['rows']),
+                           'rows':[[row[i] for i in at] for row in board['rows'][:BORROW_ROWS]]}
+    base.update(status='descriptive_excerpt',day=packet.get('day'),file_time_new_york=packet.get('file_time_new_york'),sessions_held=packet.get('sessions_held'),
+                market=packet['market'],columns=keep,boards=out,
+                selection='The first %d rows of each board as its publisher ordered them: a bounded description, not a rank made here.'%BORROW_ROWS)
+    return base
 
 def strict(raw,encoding=''):
     if not isinstance(raw,bytes) or len(raw)>MAX_BYTES:raise ValueError('Bounded whole source required')
@@ -50,7 +75,7 @@ def reported_clock(value):
 
 def project(attempts,sources,generated_at,validate_ref,prefix):
     if set(attempts)!=set(INPUTS) or reported_clock(generated_at) is None:raise ValueError('Complete attempt inventory and aware publication clock required')
-    metadata={};positions=short_position_context.descriptive_context(None)
+    metadata={};positions=short_position_context.descriptive_context(None);borrow=borrow_context(None)
     for name,key in INPUTS.items():
         attempt=attempts[name]
         if not isinstance(attempt,dict) or attempt.get('source_key')!=key:raise ValueError('Exact input binding required')
@@ -69,6 +94,7 @@ def project(attempts,sources,generated_at,validate_ref,prefix):
             meta.update(read_status='parsed',reported_generated_at=reported_clock(packet.get('generated_at')),
                         reported_as_of=reported_clock(packet.get('as_of')))
             if name=='short_interest':positions=short_position_context.descriptive_context(packet)
+            if name=='borrow':borrow=borrow_context(packet)
             if name=='finra':
                 # The boundary must continue to withhold any donor pressure or
                 # squeeze score. Its clock-dependent reference status is not
@@ -80,7 +106,7 @@ def project(attempts,sources,generated_at,validate_ref,prefix):
         metadata[name]=meta
     keys=sorted(positions['by_ticker']);selected=keys[:MAX_ROWS]
     reason='Squeeze probability and portfolio actions are withheld: float/borrow measurements, point-in-time identity, source freshness and an out-of-sample net-of-cost scorecard are not qualified.'
-    return {'engine':'squeeze-pretrigger','version':'2.0.0','contract':CONTRACT,'measurement_contract':CONTRACT,
+    return {'engine':'squeeze-pretrigger','version':'2.1.0','contract':CONTRACT,'measurement_contract':CONTRACT,
         'generated_at':generated_at,'as_of':generated_at,'as_of_semantics':'Publication time only; not an observation date.',
         'observation_date':None,'state':'UNQUALIFIED','previous_state':None,'state_description':reason,
         'portfolio_action':'WAIT','call':None,'signal_strength':None,**dict.fromkeys(FLAGS,False),
@@ -92,6 +118,7 @@ def project(attempts,sources,generated_at,validate_ref,prefix):
             'source_occurrences':positions['source_occurrences'],'ambiguous_symbol_count':len(positions['ambiguous_symbols']),
             'unresolved_occurrence_count':len(positions['unresolved_occurrences']),'identity_verified':False,
             'whole_source_body_retained':isinstance(metadata['short_interest'].get('original_ref'),dict),**dict.fromkeys(FLAGS,False)},
+        'borrow_context':borrow,
         'short_volume_definition':short_volume_context.NOTE,
         'summary':{'n_candidates_evaluated':None,'n_imminent_5of5':None,'n_pretrigger_4of5':None,'n_early_3of5':None,'n_total_setups':None,
             'feeds_available':{name:meta['read_status']=='parsed' for name,meta in metadata.items()},'availability_is_freshness':False},

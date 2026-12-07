@@ -477,12 +477,19 @@ import hashlib,threading
 import offexchange_measurements as offexchange
 from float_observations import (CONTRACT,strict,clock,number,symbol,envelope,content,original,
     source_ref,validate_ref,universe,finra_files,price_evidence,dossier)
+# 2026-12-07, by the owner's word: what it costs to borrow each requested ticker rides beside its record as context.
+# The broker's table is a closed one: it is read through the one shared reader and is never kept under this engine's
+# public sources. It establishes nothing here - borrow_rate, float, short interest, score and call stay unset.
+try:import borrow_read
+except Exception:borrow_read=None
 
 
 def _float_source_identity():
     directory=Path(__file__).resolve().parent
     paths={name:directory/name for name in ('lambda_function.py','float_observations.py')}
     paths['offexchange_measurements.py']=Path(offexchange.__file__)
+    reader=globals().get('borrow_read')
+    if reader is not None and getattr(reader,'__file__',None):paths['borrow_read.py']=Path(reader.__file__)
     return {name:{'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()} for name,path in paths.items() for raw in [path.read_bytes()]}
 
 
@@ -569,6 +576,35 @@ def _float_finra_day(stamp,sources):
     a['observation_date']=stamp.isoformat();return a
 
 
+def _float_borrow(records,today):
+    """One broker's indicative borrow fee and shares on offer beside each request record: context, never evidence."""
+    out={'status':'unavailable','reason':None,'research_status':'descriptive_single_broker_context','source':None,
+        'requested_tickers':len({r['ticker'] for r in records}),'tickers_with_reading':0,'tickers_dear':0,'tickers_very_dear':0,'tickers_scarce':0,
+        'original_retained_under_public_sources':False,'borrow_rate_established':False,
+        'calls_eligible':False,'sizing_eligible':False,'execution_eligible':False,'independent_evidence_eligible':False}
+    for row in records:row['borrow_context']=None
+    reader=globals().get('borrow_read')
+    if reader is None:out['reason']='shared_reader_not_bundled';return out
+    try:
+        book=reader.load(S3,BUCKET,today=today)
+        found=reader.excerpt(book,[r['ticker'] for r in records]) if book.get('ok') else {}
+        source=reader.source(book,shown=len(found))
+    except Exception as exc:out['reason']='reader_refused_'+type(exc).__name__;return out
+    out['source']=source
+    if not book.get('ok'):out['reason']='table_absent_unreadable_or_stale';return out
+    # only finite numbers enter this strict document: anything else in the broker's row is no reading for that field
+    plain=lambda v:v if v is None or isinstance(v,bool) else number(v)
+    readings={ticker:{k:plain(reading.get(k)) for k in reader.FIELDS} for ticker,reading in found.items()}
+    for row in records:
+        reading=readings.get(row['ticker'])
+        if reading is None:row['borrow_context']={'status':'not_in_the_brokers_file','as_of':book.get('day')};continue
+        row['borrow_context']={'status':'reading','as_of':book.get('day'),**reading,'fee_band':reader.level(reading.get('fee')),
+            'dear':reader.is_dear(reading),'very_dear':reader.is_dear(reading,reader.VERY_DEAR),'scarce':reader.is_scarce(reading)}
+    out.update(status='read',tickers_with_reading=len(readings),tickers_dear=sum(1 for v in readings.values() if reader.is_dear(v)),
+        tickers_very_dear=sum(1 for v in readings.values() if reader.is_dear(v,reader.VERY_DEAR)),tickers_scarce=sum(1 for v in readings.values() if reader.is_scarce(v)))
+    return out
+
+
 def lambda_handler(event=None,context=None):
     started=time.monotonic();checked=datetime.now(timezone.utc);today=checked.date().isoformat()
     if S3_KEY!='data/microcap-float-squeeze.json':raise ValueError('Declared research output required')
@@ -615,11 +651,12 @@ def lambda_handler(event=None,context=None):
     records=[]
     for i,(member,group) in enumerate(zip(selected,captures)):
         row=dossier(member,group,sources.raw,flow,today);row['request_index']=i;records.append(row)
+    borrow=_float_borrow(records,checked.date())
     prior_ref=_float_archive(previous_raw) if previous_raw is not None else None
-    packet={'engine':'justhodl-microcap-float-squeeze','version':'1.1.0','schema_version':2,'measurement_contract':CONTRACT,
+    packet={'engine':'justhodl-microcap-float-squeeze','version':'1.2.0','schema_version':2,'measurement_contract':CONTRACT,
         'method':'reported_finra_flow_and_market_source_observations','status':'RESEARCH_ONLY','source_files':_float_source_identity(),
         'generated_at':datetime.now(timezone.utc).isoformat(),'acquisition_started_at':checked.isoformat(),'checked_as_of':today,
-        'universe_acquisition':capture,'universe_membership':membership,'request_records':records,'previous_publication':prior_ref,
+        'universe_acquisition':capture,'universe_membership':membership,'request_records':records,'borrow_context':borrow,'previous_publication':prior_ref,
         'finra_acquisitions':finra,'finra_file_coverage':{k:v for k,v in flow.items() if k!='by_literal_symbol'},
         'finra_request_window':{'calendar_days_examined':looked_back,'maximum_calendar_days':44,'target_nonempty_files':20,'nonempty_parsed_files':parsed_dates,'stop_reason':stopped or 'original_lookback_exhausted'},
         'n_finra_observations':sum(len(r['finra_observations']) for r in records),'n_price_records':sum(r['price_evidence'].get('records') or 0 for r in records),
@@ -633,6 +670,7 @@ def lambda_handler(event=None,context=None):
             'CNMS excludes exchange executions. Literal symbol joins do not prove security continuity, ownership or an independent investment vote.',
             'Missing files, invalid files, absent symbol rows and zero denominators remain explicit. Neither a weekday request nor a source row proves an exchange session calendar.',
             'Reported market cap and price do not establish float. No float, borrow rate, revenue floor or dollar-volume qualification is invented.',
+            'Borrow context is one broker\'s indicative fee and shares on offer, from a closed table read through the shared reader. It is not retained under these public sources, is not a quote, and establishes no borrow rate, float or squeeze claim here.',
             'Volume means use explicitly dated source rows in provider volume units. Currency, corporate actions, historical membership and executable returns remain unverified.'],
         'retained_unique_source_bytes':sources.bytes,'duration_s':round(time.monotonic()-started,2)}
     raw=json.dumps(packet,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode()

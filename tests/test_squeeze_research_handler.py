@@ -8,7 +8,7 @@ class Whole(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory(prefix='squeeze-candidate-',dir=None);self.here=Path(self.tmp.name);self.addCleanup(self.tmp.cleanup)
   for a,b in [('aws/lambdas/justhodl-squeeze-pretrigger/source/lambda_function.py','lambda_function.py'),('aws/lambdas/justhodl-squeeze-pretrigger/source/squeeze_research_model.py','squeeze_research_model.py')]: (self.here/b).write_bytes((W/a).read_bytes())
-  self.mem=Memory();self.mem.head='data/squeeze-pretrigger.json';self.mem.inputs={'data/finra-short.json','data/short-interest-tickers.json','data/catalyst-calendar.json'};self.mem.prefix='audit-private/20260909-originals/squeeze-pretrigger-research/'
+  self.mem=Memory();self.mem.head='data/squeeze-pretrigger.json';self.mem.inputs={'data/finra-short.json','data/short-interest-tickers.json','data/catalyst-calendar.json','data/borrow-desk.json'};self.mem.prefix='audit-private/20260909-originals/squeeze-pretrigger-research/'
   self.fake=types.ModuleType('boto3')
   def client(name,**kw):self.assertEqual(name,'s3');self.mem.clients.append(kw);return self.mem
   self.fake.client=client;cfg=types.ModuleType('botocore.config');cfg.Config=lambda **kw:kw
@@ -24,7 +24,8 @@ class Whole(unittest.TestCase):
  def fill(self):
   self.mem.objects.update({'data/finra-short.json':b'{"calls_eligible":true,"tickers":{"TEST":{"short_utilization":99}}}',
    'data/short-interest-tickers.json':b'{"contract":"short-interest-tickers.v1","by_ticker":{"TEST":{"short_interest":0}}}',
-   'data/catalyst-calendar.json':b'{"events":[{"ticker":"TEST","date":"2026-10-01","text":"invented"}]}'})
+   'data/catalyst-calendar.json':b'{"events":[{"ticker":"TEST","date":"2026-10-01","text":"invented"}]}',
+   'data/borrow-desk.json':b'{"schema":"borrow-desk.v1","ok":true,"day":"2026-09-30","market":{"tickers":3,"fee_median":1.22},"columns":["ticker","name","class","fee","available","capped"],"boards":[{"key":"dearest","title":"Dearest to borrow","rows":[["TEST","Test Inc","stock",64.5,800,false]]}]}'})
  def safe(self):
   p=self.packet();self.assertEqual(p['state'],'UNQUALIFIED');self.assertEqual(p['portfolio_action'],'WAIT');self.assertIsNone(p['recommended_trade']);self.assertTrue(all(p[k] is False for k in self.model.FLAGS));self.assertEqual(self.mem.writes[-1]['Key'],self.mem.head);self.assertTrue(all(s.closed for s in self.mem.streams));self.assertEqual(len(self.mem.clients),1);return p
  def test_imports_and_disabled_legacy_never_resolve_keys_or_call_clients(self):

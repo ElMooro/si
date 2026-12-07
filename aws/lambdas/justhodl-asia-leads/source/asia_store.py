@@ -6,6 +6,7 @@ from copy import deepcopy
 from types import SimpleNamespace
 import contextlib,hashlib,json,math,re,time,urllib.request,urllib.error,urllib.parse
 import asia_measurements as measurements
+import taiwan_read
 HEAD='data/asia-leads.json'
 KEYS=(HEAD,'asia/kr-flash-tape.json','kcs/flash-cache.json','asia/tw-orders-levels.json')
 PRIVATE='audit-private/20260909-originals/asia-leads-research/'
@@ -13,7 +14,11 @@ CONTRACT='asia-leads-research.v1'
 LIMIT=64*1024*1024
 sha=lambda raw:hashlib.sha256(raw).hexdigest()
 encode=lambda value:json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf-8')
-COMPILERS=('lambda_function.py','asia_store.py','asia_measurements.py','managed_secret.py')
+COMPILERS=('lambda_function.py','asia_store.py','asia_measurements.py','managed_secret.py','taiwan_read.py')
+# 2026-12-07: one declared read beside the native calculation - the published reading of Taiwan's monthly company sales
+# (justhodl-taiwan-revenue). It is read once before the providers are asked, kept whole like every other original, named
+# in the plan and loaded from there on replay; the native functions do not see it.
+CONTEXT=('data/taiwan-revenue.json',)
 class EvidenceError(ValueError):
     pass
 
@@ -260,6 +265,25 @@ def calculate(module,session,credentials):
         for key,value in original.items():setattr(module,key,value)
 
 
+def context_read(client,bucket,key):
+    """A declared context document, or None when it cannot be read: the engine publishes without it and says so."""
+    try:return get(client,bucket,key)
+    except EvidenceError:return None
+
+
+def company_sales(context,at):
+    """Taiwan's monthly company sales beside the export series: what the hardware chain's companies filed, read from the
+    retained reading with the reference clock. A description, not an export measure."""
+    row=(context or {}).get(CONTEXT[0])
+    book=taiwan_read.parse(row['raw'],today=measurements.clock(at).date()) if row else {'ok':False,'why':'the Taiwan reading was not there'}
+    out=taiwan_read.brief(book)
+    if out.get('ok'):out['headline']=taiwan_read.headline(book)
+    out.update(research_status='descriptive_company_filings_context',
+               note='Monthly operating revenue as each Taiwan-listed company filed it. A description beside the export series: not an export value, an order, a forecast or a portfolio instruction.',
+               **measurements.FLAGS)
+    return out
+
+
 def overlay(old,new):
     if not isinstance(old,dict) or not isinstance(new,dict):return deepcopy(new)
     result=deepcopy(old)
@@ -267,9 +291,9 @@ def overlay(old,new):
     return result
 
 
-def projection(previous,native,review,at,compilers):
+def projection(previous,native,review,at,compilers,context=None):
     out=overlay(previous,native)
-    out.update(version='1.4.0',contract=CONTRACT,generated_at=at,measurement_review=review,compiler_sha256=compilers,
+    out.update(version='1.5.0',contract=CONTRACT,generated_at=at,measurement_review=review,compiler_sha256=compilers,
                legacy_calculation=deepcopy(native),portfolio_action='WAIT',**measurements.FLAGS)
     for sid,row in review['series'].items():
         field=out[row['key']]
@@ -287,6 +311,7 @@ def projection(previous,native,review,at,compilers):
     out['elapsed_status']='Native calculation uses a frozen reference clock for replay; original HTTP attempts carry actual acquisition clocks.'
     if isinstance(out.get('korea_flash_tape'),dict):
         out['korea_flash_tape']['validated_sample_status']='Legacy field name: an unverified prior-month news candidate, not external validation.'
+    out['taiwan_company_sales']=company_sales(context,at)
     out['quality']={'status':'descriptive_measurements' if all(r['status']=='measured' for r in review['series'].values()) else 'partial_measurements',
                     'observation_freshness_verified':False,'legacy_populated_is_not_verified_coverage':True}
     out['research_limits']='Complete acquired responses and compiler are retained. Legacy news title limits, regex signs/periods and Taiwan order extraction are reproducible but unqualified. Full response retention does not make that extraction accurate. Historical vintages, independent evidence, forecasts and sizing remain unverified.'
@@ -298,9 +323,9 @@ def publication_context(ref,count):
             'sources_atomic':False,'multiple_head_atomic':False,'public_write_count':count}
 
 
-def publications(predecessors,pending,review,at,compilers):
+def publications(predecessors,pending,review,at,compilers,context=None):
     out={key:overlay(strict(predecessors[key]['raw']) if predecessors[key] else {},strict(raw)) for key,raw in pending.items()}
-    out[HEAD]=projection(strict(predecessors[HEAD]['raw']),strict(pending[HEAD]),review,at,compilers)
+    out[HEAD]=projection(strict(predecessors[HEAD]['raw']),strict(pending[HEAD]),review,at,compilers,context)
     return out
 
 
@@ -314,10 +339,12 @@ def run(module,event=None,context=None,at=None,opener=None):
     previous=strict(predecessors[HEAD]['raw'])
     if not isinstance(previous,dict) or measurements.clock(previous.get('generated_at'))>=measurements.clock(at):raise EvidenceError('Exact older predecessor required')
     originals={key:{'original':retain(client,bucket,row['raw']),'etag':row['etag']} if row else None for key,row in predecessors.items()}
+    context={key:context_read(client,bucket,key) for key in CONTEXT}
+    held={key:{'original':retain(client,bucket,row['raw']),'etag':row['etag']} if row else None for key,row in context.items()}
     session=Session(client,bucket,at,predecessors,opener);credentials=(module.FRED,module.NEWSAPI_KEY,module.FMP_KEY)
     result=calculate(module,session,credentials);compilers=compiler_hashes()
-    output=publications(predecessors,session.pending,session.review,at,compilers)
-    plan={'contract':CONTRACT,'generated_at':at,'predecessors':originals,'compiler_sha256':compilers,'http_attempts':session.http,
+    output=publications(predecessors,session.pending,session.review,at,compilers,context)
+    plan={'contract':CONTRACT,'generated_at':at,'predecessors':originals,'context_reads':held,'compiler_sha256':compilers,'http_attempts':session.http,
           'native_reads':session.reads,'native_return':result,'credential_presence':[bool(c) for c in credentials],
           'native_outputs':{key:retain(client,bucket,raw) for key,raw in session.pending.items()},
           'projections':{key:retain(client,bucket,encode(value)) for key,value in output.items()},'multiple_head_atomic':False}
@@ -340,6 +367,9 @@ def replay(module,client,bucket,packet):
             or HEAD not in plan.get('native_outputs',{}) or not set(plan['native_outputs'])<=set(KEYS) or set(plan.get('projections',{}))!=set(plan['native_outputs'])):
         raise EvidenceError('Exact original compiler and publication required')
     predecessors={key:{'raw':retained(client,bucket,row['original']),'etag':row['etag']} if row else None for key,row in plan['predecessors'].items()}
+    held=plan.get('context_reads')
+    if not isinstance(held,dict) or set(held)!=set(CONTEXT):raise EvidenceError('Exact declared context reads required')
+    context={key:{'raw':retained(client,bucket,row['original']),'etag':row['etag']} if row else None for key,row in held.items()}
     if predecessors[HEAD] is None or measurements.clock(strict(predecessors[HEAD]['raw']).get('generated_at'))>=measurements.clock(plan['generated_at']):raise EvidenceError('Exact older predecessor required')
     class Replay:
         def __init__(self):
@@ -368,7 +398,7 @@ def replay(module,client,bucket,packet):
     if session.expected or session.reads!=plan['native_reads'] or encode(result)!=encode(plan['native_return']) or set(session.pending)!=set(plan['native_outputs']):raise EvidenceError('Complete native execution differs')
     for key,raw in session.pending.items():
         if raw!=retained(client,bucket,plan['native_outputs'][key]):raise EvidenceError('Complete native output differs')
-    output=publications(predecessors,session.pending,session.review,plan['generated_at'],plan['compiler_sha256'])
+    output=publications(predecessors,session.pending,session.review,plan['generated_at'],plan['compiler_sha256'],context)
     for key,value in output.items():
         if encode(value)!=retained(client,bucket,plan['projections'][key]):raise EvidenceError('Complete original projection differs')
     output[HEAD]['publication_context']=publication_context(ref,len(output))

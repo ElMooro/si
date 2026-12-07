@@ -261,7 +261,8 @@ def test_apac_flows_carries_the_company_sales_beside_its_flow_signal():
     text = src("justhodl-apac-flows")
     assert 'doc["taiwan_company_sales"] = taiwan_read.brief(tw_book)' in text and '"tw_monthly_sales": tw_sales,' in text
     assert text.index('doc["taiwan_fundamentals"] = {"error"') < text.index("import taiwan_read"), "added beside the export-orders block, which is as it was"
-    assert '"version": "1.2.0"' in text
+    assert '"version": "1.2.1"' in text          # 1.2.1: the Taiwan export-orders block says how old it is (2026-12-07)
+    assert '"months_behind": eo.get("months_behind"), "stale": bool(tm.get("stale") or eo.get("stale") or sc.get("stale")),' in text
     bridges = ast.literal_eval(re.search(r"^BRIDGES = (\[.*?^\])", text, re.M | re.S).group(1))
     chain = src("justhodl-taiwan-revenue", "tw_chain.py")
     for b in bridges:

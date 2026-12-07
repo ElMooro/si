@@ -559,7 +559,7 @@ def eastmoney_southbound():
 
 def lambda_handler(event=None, context=None):
     now = datetime.now(timezone.utc)
-    doc = {"engine": "justhodl-apac-flows", "version": "1.2.0",
+    doc = {"engine": "justhodl-apac-flows", "version": "1.2.1",
            "generated_at": now.isoformat(timespec="seconds"), "status": "LIVE",
            "thesis": "Taiwan/Korea foreign-flow leadership as an early read on US sectors",
            "sources": {}}
@@ -590,6 +590,10 @@ def lambda_handler(event=None, context=None):
             "semiconductor_production_yoy_pct": sc.get("yoy_3mma_pct"), "semiconductor_read": sc.get("read"),
             "semiconductor_inventory_yoy_pct": inv.get("yoy_pct"),
             "as_of": eo.get("latest_period"), "source": "Taiwan MOEA open data",
+            # 2026-12-07: the ministry's own site turns cloud addresses away, so the feed may come through the open-data
+            # platform's older copy. How old it is rides with the figures; a stale block is never read as this month's.
+            "months_behind": eo.get("months_behind"), "stale": bool(tm.get("stale") or eo.get("stale") or sc.get("stale")),
+            "door": eo.get("door"),
             "note": "Booked orders lead shipments 1-3mo; the fundamental backdrop to the foreign-flow leadership signal."}
     except Exception as e:
         doc["taiwan_fundamentals"] = {"error": str(e)[:80]}

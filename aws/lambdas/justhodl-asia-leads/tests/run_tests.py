@@ -6,7 +6,7 @@ from types import ModuleType,SimpleNamespace
 from unittest.mock import patch
 import ast,importlib.util,json,sys,unittest,urllib.parse,urllib.error,ssl
 ROOT=Path(__file__).resolve().parents[4];SOURCE=Path(__file__).resolve().parents[1]/'source'
-sys.path.insert(0,str(SOURCE));import asia_store as store;import asia_measurements as model
+sys.path.insert(0,str(SOURCE));sys.path.insert(1,str(ROOT/'aws'/'shared'));import asia_store as store;import asia_measurements as model   # shared modules sit beside the source in the deployed zip
 AT='2026-09-28T10:20:00+00:00'
 
 
@@ -217,6 +217,60 @@ class Tests(unittest.TestCase):
         self.assertEqual(out['returned_rows'],500);self.assertEqual(len(out['observations']),500)
         self.assertEqual(out['observations'][-4]['original']['value'],'.');self.assertIsNone(out['three_month']['percent'])
         self.assertEqual(out['three_month']['previous_month'],'2026-05')
+
+
+def reading(made='2026-09-27T10:30:00Z'):
+    """The Taiwan monthly-sales reading as its own engine's tests make it (the page tests' fixture), dated for this test's clock."""
+    import gzip
+    doc=json.loads(gzip.decompress((ROOT/'tests/fixtures/taiwan-revenue.json.gz').read_bytes()));doc['generated_at']=made
+    return store.encode(doc)
+
+
+class TaiwanCompanySales(Tests):
+    """2026-12-07, the owner of the Taiwan monthly-sales bank: "Now add them to the corresponding engines". One declared read
+    beside the native calculation: kept whole, named in the plan, loaded from there on replay. The native functions are as they were."""
+    def test_the_reading_is_read_once_kept_whole_projected_and_replayed_without_a_request(self):
+        m=Memory();raw=reading();m.data[store.CONTEXT[0]]=raw
+        m,p,out=self.execute(m);block=p['taiwan_company_sales']
+        self.assertTrue(block['ok']);self.assertEqual(block['month'],'2026-10');self.assertEqual(block['source']['document'],'data/taiwan-revenue.json')
+        self.assertEqual(block['chain']['yoy'],json.loads(raw)['chain']['all']['yoy']);self.assertTrue(block['headline'].startswith("Taiwan's hardware chain billed NT$"))
+        self.assertEqual(block['research_status'],'descriptive_company_filings_context')
+        for flag in model.FLAGS:self.assertIs(block[flag],False)
+        self.assertEqual(p['version'],'1.5.0');self.assertEqual(p['portfolio_action'],'WAIT');self.assertFalse(p['calls_eligible'])
+        self.assertEqual(m.reads.count(store.CONTEXT[0]),1)
+        plan=store.strict(store.retained(m,self.module.BUCKET,p['publication_context']['manifest']))
+        self.assertEqual(set(plan['context_reads']),set(store.CONTEXT))
+        self.assertEqual(store.retained(m,self.module.BUCKET,plan['context_reads'][store.CONTEXT[0]]['original']),raw)
+        self.assertIn('taiwan_read.py',p['compiler_sha256']);self.assertEqual(len(p['compiler_sha256']),5)
+        before=len(self.calls);reads=len(m.reads)
+        self.assertEqual(store.replay(self.module,m,self.module.BUCKET,p)['provider_requests'],0);self.assertEqual(len(self.calls),before)
+        self.assertNotIn(store.CONTEXT[0],m.reads[reads:])           # replay reads the kept copy, never the live document
+        self.assertNotIn(store.CONTEXT[0],m.writes)                  # the engine never writes another engine's document
+        self.assertEqual(p['korea_exports']['old_nested'],42)        # everything else is as it was
+    def test_a_later_change_of_the_live_reading_cannot_change_what_a_replay_gives(self):
+        m=Memory();m.data[store.CONTEXT[0]]=reading();m,p,_=self.execute(m)
+        doc=json.loads(m.data[store.CONTEXT[0]]);doc['chain']['all']['yoy']=-99.0;m.data[store.CONTEXT[0]]=store.encode(doc)
+        self.assertEqual(store.replay(self.module,m,self.module.BUCKET,p)['provider_requests'],0)
+        bad=deepcopy(p);bad['taiwan_company_sales']['chain']['yoy']=-99.0
+        with self.assertRaises(store.EvidenceError):store.replay(self.module,m,self.module.BUCKET,bad)
+    def test_absent_denied_old_or_foreign_readings_publish_without_a_figure_and_say_why(self):
+        for case in ('absent','denied','old','foreign','future'):
+            m=Memory()
+            if case=='denied':m.data[store.CONTEXT[0]]=reading();m.denied.add(store.CONTEXT[0])
+            elif case=='old':m.data[store.CONTEXT[0]]=reading('2026-09-01T10:30:00Z')
+            elif case=='foreign':m.data[store.CONTEXT[0]]=store.encode({'schema':'other','generated_at':'2026-09-27T10:30:00Z'})
+            elif case=='future':m.data[store.CONTEXT[0]]=reading('2026-12-07T03:00:00Z')
+            m,p,out=self.execute(m);block=p['taiwan_company_sales']
+            self.assertTrue(out['published'],case);self.assertIs(block['ok'],False,case);self.assertTrue(block['why'],case)
+            self.assertNotIn('chain',block,case);self.assertNotIn('headline',block,case)
+            for flag in model.FLAGS:self.assertIs(block[flag],False)
+            self.assertEqual(store.replay(self.module,m,self.module.BUCKET,p)['provider_requests'],0,case)
+    def test_a_plan_without_its_declared_context_cannot_replay(self):
+        m=Memory();m.data[store.CONTEXT[0]]=reading();m,p,_=self.execute(m)
+        ref=p['publication_context']['manifest'];plan=store.strict(m.data[ref['key']]);del plan['context_reads']
+        raw=store.encode(plan);forged={'key':store.PRIVATE+store.sha(raw)+'.bin','sha256':store.sha(raw),'bytes':len(raw)};m.data[forged['key']]=raw
+        bad=deepcopy(p);bad['publication_context']['manifest']=forged
+        with self.assertRaises(store.EvidenceError):store.replay(self.module,m,self.module.BUCKET,bad)
 
 
 if __name__=='__main__':unittest.main()

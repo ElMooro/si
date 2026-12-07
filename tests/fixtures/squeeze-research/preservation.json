@@ -37,7 +37,19 @@
         ]
       ],
       "prefix": "",
-      "suffix": ""
+      "suffix": "",
+      "later_edits": [
+        [
+          "    \"schedule_name\": \"justhodl-squeeze-pretrigger-daily\",\n    \"cron\": \"cron(30 23 * * ? *)\",\n",
+          "    \"schedule_name\": \"justhodl-squeeze-pretrigger-daily\",\n    \"cron\": \"cron(32 23 * * ? *)\",\n"
+        ]
+      ],
+      "schedule_changes": [
+        [
+          "cron(30 23 * * ? *)",
+          "cron(32 23 * * ? *)"
+        ]
+      ]
     },
     "aws/lambdas/justhodl-squeeze-pretrigger/tests/run_tests.py": {
       "predecessor": "tests/fixtures/squeeze-research/aws__lambdas__justhodl-squeeze-pretrigger__tests__run_tests.py.txt",
@@ -83,7 +95,13 @@
         ]
       ],
       "prefix": "",
-      "suffix": ""
+      "suffix": "",
+      "later_edits": [
+        [
+          "<script>\nconst S3=\"https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/\";\n",
+          "<script>\nconst S3=\"https://justhodl.ai/data/\";\n"
+        ]
+      ]
     },
     "retail-edges.html": {
       "predecessor": "tests/fixtures/squeeze-research/retail-edges.html.txt",
@@ -108,7 +126,13 @@
         ]
       ],
       "prefix": "",
-      "suffix": ""
+      "suffix": "",
+      "later_edits": [
+        [
+          "<script src=\"/assets/impact-strip.js\" defer></script>\n<script>document.addEventListener(\"DOMContentLoaded\",function(){if(window.jhImpactStripAuto)jhImpactStripAuto(\"jh-impact-strip\",\"https://justhodl-dashboard-live.s3.amazonaws.com/data/stealth-accumulation.json\");});</script>\n",
+          "<script src=\"/assets/impact-strip.js\" defer></script>\n<script>document.addEventListener(\"DOMContentLoaded\",function(){if(window.jhImpactStripAuto)jhImpactStripAuto(\"jh-impact-strip\",\"https://justhodl.ai/data/stealth-accumulation.json\");});</script>\n"
+        ]
+      ]
     },
     "jh-chart-tvsearch.js": {
       "predecessor": "tests/fixtures/squeeze-research/jh-chart-tvsearch.js.txt",
@@ -151,6 +175,12 @@
           "function normalize(raw,file){",
           "function normalize(raw,file){\n raw=require('./squeeze-research-preservation.cjs').normalize(raw,file);"
         ]
+      ],
+      "later_edits": [
+        [
+          "function normalize(raw,file){\n",
+          "function normalize(raw,file){\n raw=require(\"./chart-cq-definition-preservation.cjs\").normalize(raw,file);\n"
+        ]
       ]
     },
     "tests/warehouse-observation-preservation.test.js": {
@@ -163,6 +193,12 @@
         [
           "  assert.equal(current,prior.replace('function normalize(raw,file){','function normalize(raw,file){'+hook));",
           "  const squeezeHook=file==='observation-cache'?\"\\n raw=require('./squeeze-research-preservation.cjs').normalize(raw,file);\":'';\n  assert.equal(current,prior.replace('function normalize(raw,file){','function normalize(raw,file){'+squeezeHook+hook));"
+        ]
+      ],
+      "later_edits": [
+        [
+          " for(const file of ['observation-cache','observation-diagnostics']){\n  const p='tests/helpers/'+file+'-preservation.cjs',prior=fs.readFileSync(path.join(D,'pre502',p+'.txt'),'utf8'),current=fs.readFileSync(path.join(R,p),'utf8');\n",
+          " for(const file of ['observation-cache','observation-diagnostics']){\n  const p='tests/helpers/'+file+'-preservation.cjs',prior=fs.readFileSync(path.join(D,'pre502',p+'.txt'),'utf8'),current=require('./helpers/chart-cq-definition-preservation.cjs').normalize(fs.readFileSync(path.join(R,p),'utf8'),p);\n"
         ]
       ]
     },
@@ -177,7 +213,14 @@
           ".normalizeLegacyTest(fs.readFileSync(path.join(R,file),'utf8').split(",
           ".normalizeLegacyTest(require('./helpers/squeeze-research-preservation.cjs').normalizeTest(fs.readFileSync(path.join(R,file),'utf8'),file).split("
         ]
+      ],
+      "later_edits": [
+        [
+          " assert.equal(hash(old),record.prior.sha256);assert.equal(old.split(record.old).length-1,1);\n const current=fs.readFileSync(path.join(R,'chart.html'),'utf8').replace('/jh-khalid-sniper.js?v=20261001-user-scope','/jh-khalid-sniper.js?v=20261001-snapshot');assert.equal(current,old.replace(record.old,record.fresh));assert.equal(hash(current),record.sha256);\n",
+          " assert.equal(hash(old),record.prior.sha256);assert.equal(old.split(record.old).length-1,1);\n const current=require('./helpers/chart-readout-layout-preservation.cjs').normalizeHtml(fs.readFileSync(path.join(R,'chart.html'),'utf8')).replace('/jh-khalid-sniper.js?v=20261001-user-scope','/jh-khalid-sniper.js?v=20261001-snapshot');assert.equal(current,old.replace(record.old,record.fresh));assert.equal(hash(current),record.sha256);\n"
+        ]
       ]
     }
-  }
+  },
+  "later_edits_note": "2026-12-07: six of these files were changed after this record was made (the schedule's minute 30 -> 32; the site's data address on two pages; one more layer in three test helpers, which the site's own preservation chain takes off before it reads `edits`). `edits` is as it was. `later_edits` records each later change exactly, for tests/test_squeeze_research_preservation.py, which had failed on them and kept the engine from passing its own gate."
 }

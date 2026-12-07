@@ -26,7 +26,12 @@ from datetime import datetime, timezone
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
-VERSION = "1.7.2"
+try:
+    import taiwan_read          # aws/shared, bundled beside this file: the one reader of the Taiwan monthly-sales reading
+except Exception:  # noqa: BLE001 - the stages never wait for it
+    taiwan_read = None
+
+VERSION = "1.8.0"
 BUCKET = "justhodl-dashboard-live"
 KEY = "data/boom-stage.json"
 S3 = boto3.client("s3", region_name="us-east-1")
@@ -203,6 +208,32 @@ TRADE_MAP = {
 }
 
 
+TAIWAN_SEMIS = ("Foundry", "Chip design", "Memory", "Packaging and test")     # the chip groups of Taiwan's hardware chain
+
+
+def _taiwan_sales(now):
+    """Taiwan's monthly company sales for the TW-semis pair (2026-12-07): what its chip companies billed in the last
+    whole month, on the year - a value figure that is monthly and weeks old. From the published reading through the
+    shared reader; {} when there is none (the pair then stands on what it stood on before)."""
+    if taiwan_read is None:
+        return {}
+    try:
+        book = taiwan_read.parse(_get(taiwan_read.DOCUMENT), today=now.date())
+        if not book.get("ok"):
+            return {"why": book.get("why")}
+        semis = taiwan_read.roles(book, list(TAIWAN_SEMIS)) or {}
+        chain = taiwan_read.pulse(book) or {}
+        return {"month": book["month"], "semis_yoy": semis.get("yoy"),
+                "context": {"month": book["month"], "chip_companies_yoy_pct": semis.get("yoy"), "chip_companies": semis.get("companies"),
+                            "chip_revenue_twd_bn": semis.get("revenue_twd_bn"), "by_group": semis.get("by_role"),
+                            "hardware_chain_yoy_pct": chain.get("yoy"), "hardware_chain_trend": chain.get("trend"),
+                            "being_filed": {k: v for k, v in (taiwan_read.filing(book) or {}).items() if k != "chain"},
+                            "source": "data/taiwan-revenue.json (monthly revenue as each Taiwan-listed company filed it)",
+                            "page": taiwan_read.PAGE}}
+    except Exception as e:  # noqa: BLE001 - the stages never wait for it
+        return {"why": "the Taiwan reading was left out: %s" % type(e).__name__}
+
+
 def _get(key):
     try:
         return json.loads(S3.get_object(Bucket=BUCKET, Key=key)["Body"].read())
@@ -298,6 +329,14 @@ def lambda_handler(event=None, context=None):
         v_yoy2 = twx["yoy_pct"]
         tw_src = ("asia-leads TW goods exports yoy (orders series still "
                   "building its 12m vintage)")
+    # 2026-12-07: when the orders series has no year-on-year print, the value leg is what Taiwan's chip companies
+    # billed last month (foundry, chip design, memory, packaging and test) - monthly, weeks old, ahead of the
+    # goods-exports proxy. True orders still take the leg when they arrive.
+    tw_sales = _taiwan_sales(now)
+    if tw.get("yoy_pct") is None and tw.get("yoy") is None and isinstance(tw_sales.get("semis_yoy"), (int, float)):
+        v_yoy2 = tw_sales["semis_yoy"]
+        tw_src = ("Taiwan chip companies' monthly sales on the year, " + str(tw_sales["month"])
+                  + " (foundry, chip design, memory, packaging and test; as filed)")
 
     # CN - broad economy (credit value vs port volume)
     tsf = ((cn.get("tsf") or {}).get("pboc_cn") or {})
@@ -412,7 +451,8 @@ def lambda_handler(event=None, context=None):
                                         "when the vintage completes"))},
                   "volume": {"src": "portwatch Taiwan ports",
                              "vs_baseline_pct": vp7, "z": vz7,
-                             "n_ports": npt7}, "context": {}})
+                             "n_ports": npt7},
+                  "context": {"taiwan_company_sales": tw_sales.get("context") or {"why": tw_sales.get("why") or "no reading"}}})
 
     # --- new specialization pairs (Khalid tier-1 map) ---
     NEW = [
