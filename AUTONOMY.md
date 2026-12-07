@@ -1695,3 +1695,24 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   export-orders and production tables stop at 2021-07. A repaired feed that is old must SAY it is old (`stale`,
   `months_behind`, the door) and its readers must carry that along.
 - **The microcap float squeeze engine runs from the evening tick (about 22:00 UTC); its own rule is DISABLED by design.**
+
+## Traps banked - ops 7307-7312, the China money and credit bank (2026-12-07)
+- **Probe the publisher's own site with an honest client before reaching for a mirror or an edge.** The People's Bank's
+  statistics pages answer `JustHodl-research/1.0` from the runner AND from Lambda; DBnomics' copies of the same series
+  were months stale (check `indexed_at` and the last period, not just that a series exists).
+- **A government table's address changes at every update**: keep the way to find it (root -> year -> section -> label),
+  never the address. Its English pages can lag the national-language ones by a year.
+- **Have a probe op hand back the real pages REDUCED to rows and cells** (FILE blocks, gzip + base64, like SHOT blocks):
+  the parser's tests then stand on the publisher's real shapes without the sandbox ever reaching the site.
+- **An "of which" table does not add up to its total.** A check that expects components to sum to the total fails on
+  honest data; check "most of it and never more than it".
+- **When a publisher changes a definition, look for its own restated base in the same table's notes** (narrow money 2025:
+  comparable 2024 balances and growth sit in a second block under the note) before computing growth across the break.
+- **Read only the first block of a table with several**: older years append blocks with other meanings (shares, restated
+  months) under the same month labels.
+- **A local browser IS available in the sandbox** (python playwright with `/usr/bin/google-chrome`, `--no-sandbox`):
+  serve the page, its script and a fixture from a temp dir and LOOK before pushing. It caught chart text drawn at 6 px
+  (a fixed 1000-unit drawing squeezed into a half-width box) and end labels cut off at the edge.
+- **Draw a chart as wide, in its own units, as its box on the screen** (pass the box's width; redraw on resize): text
+  then stays the size it was written at on a desk and on a phone.
+- **A re-run of a dry run that asks a publisher 67 times is not a routine check**: fix the op's text, note it, do not re-run.
