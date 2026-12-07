@@ -1850,3 +1850,6 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   Wait for a run to start before dispatching the next.
 - **An ops check that formats a number must format it as the page does** (ops 7293: 4406.9 is "4,407%" on the page;
   `%d` cut it to 4406 and the check failed on its own arithmetic).
+
+### Trap banked - ops 7305 (2026-12-07 23:55 UTC)
+- A check that a published document names no key of a closed folder must look for the KEY shape (the folder with a slash, e.g. `borrow-bank/`), not the bare word: the shared reader's source block names the bank ENGINE (`justhodl-borrow-bank`) on purpose and a bare-word match fails on it. List the fields where the word stands (field names only) so the next reader can judge.
