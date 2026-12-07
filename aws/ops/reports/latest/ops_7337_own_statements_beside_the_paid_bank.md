@@ -1,8 +1,8 @@
 # ops 7337 - the own bank's statements beside the paid bank's, column by column (read only)
 
 **Status:** success  
-**Duration:** 62.0s  
-**Finished:** 2026-12-07T20:28:53+00:00  
+**Duration:** 79.1s  
+**Finished:** 2026-12-07T20:33:27+00:00  
 
 ## Data
 
@@ -13,580 +13,580 @@
 ## Log
 ## 1. the bank as it stands
 
-- `20:27:51` heartbeat: made 2026-12-07T20:01:32+00:00, version 1.1.0, 4214 companies in the index, 4,214 held in full; waiting for the next run 0
-- `20:27:51` the switch file data/warm/fundamentals-history/_door.json: absent (off: no engine reads a statement from the own bank)
-- `20:27:51` the mapping judged here: sec_statement_rows 1.0.0; the bank's own: None
-- `20:27:51` ✅ the bank holds 4,214 companies in full at a version the statements can be made from
-- `20:27:56` read 726 of the 726 companies sampled (every 6th and 30 named) in 5 s
-- `20:27:56` their documents' versions: {'1.1.0': 726}
-- `20:27:58` income-statement           the own bank stands in for 627 of 726 sampled companies (86.4%); 99 fall to the paid bank
-- `20:27:58` balance-sheet-statement    the own bank stands in for 707 of 726 sampled companies (97.4%); 19 fall to the paid bank
-- `20:27:58` cash-flow-statement        the own bank stands in for 718 of 726 sampled companies (98.9%); 8 fall to the paid bank
-- `20:27:58` paid bank, income-statement: 25 files, 105 MB; years 2022..2026; kinds {'Q1.csv.gz': 5, 'Q2.csv.gz': 5, 'Q3.csv.gz': 5, 'Q4.csv.gz': 5, 'annual.csv.gz': 5}
-- `20:27:58` paid bank, balance-sheet-statement: 25 files, 164 MB; years 2022..2026; kinds {'Q1.csv.gz': 5, 'Q2.csv.gz': 5, 'Q3.csv.gz': 5, 'Q4.csv.gz': 5, 'annual.csv.gz': 5}
-- `20:27:58` paid bank, cash-flow-statement: 25 files, 94 MB; years 2022..2026; kinds {'Q1.csv.gz': 5, 'Q2.csv.gz': 5, 'Q3.csv.gz': 5, 'Q4.csv.gz': 5, 'annual.csv.gz': 5}
+- `20:32:09` heartbeat: made 2026-12-07T20:01:32+00:00, version 1.1.0, 4214 companies in the index, 4,214 held in full; waiting for the next run 0
+- `20:32:09` the switch file data/warm/fundamentals-history/_door.json: absent (off: no engine reads a statement from the own bank)
+- `20:32:09` the mapping judged here: sec_statement_rows 1.0.0; the bank's own: None
+- `20:32:09` ✅ the bank holds 4,214 companies in full at a version the statements can be made from
+- `20:32:16` read 726 of the 726 companies sampled (every 6th and 30 named) in 7 s
+- `20:32:16` their documents' versions: {'1.1.0': 726}
+- `20:32:19` income-statement           the own bank stands in for 627 of 726 sampled companies (86.4%); 99 fall to the paid bank
+- `20:32:19` balance-sheet-statement    the own bank stands in for 707 of 726 sampled companies (97.4%); 19 fall to the paid bank
+- `20:32:19` cash-flow-statement        the own bank stands in for 718 of 726 sampled companies (98.9%); 8 fall to the paid bank
+- `20:32:19` paid bank, income-statement: 25 files, 105 MB; years 2022..2026; kinds {'Q1.csv.gz': 5, 'Q2.csv.gz': 5, 'Q3.csv.gz': 5, 'Q4.csv.gz': 5, 'annual.csv.gz': 5}
+- `20:32:19` paid bank, balance-sheet-statement: 25 files, 164 MB; years 2022..2026; kinds {'Q1.csv.gz': 5, 'Q2.csv.gz': 5, 'Q3.csv.gz': 5, 'Q4.csv.gz': 5, 'annual.csv.gz': 5}
+- `20:32:19` paid bank, cash-flow-statement: 25 files, 94 MB; years 2022..2026; kinds {'Q1.csv.gz': 5, 'Q2.csv.gz': 5, 'Q3.csv.gz': 5, 'Q4.csv.gz': 5, 'annual.csv.gz': 5}
 ## 2. every column, by fiscal year
 
-- `20:28:01` **income-statement** - 5 paid files read, 2863 paid rows for the sampled companies, 2532 matched to a row of ours; fiscal year and period named alike in 2501 (98.8%)
-- `20:28:01`    newest period held, company by company: {'ours is OLDER': 9, 'the same newest period': 613, 'the own bank does not stand in': 83, 'ours is newer': 1}; older, e.g. A 2025-10-31<2026-10-31, COO 2025-10-31<2026-10-31, DE 2025-11-02<2026-11-01, EUDA 2022-12-31<2025-12-31, HOV 2025-10-31<2026-10-31, IGC 2025-03-31<2026-03-31, NGVC 2025-09-30<2026-09-30, SATS 2024-12-31<2025-12-31, TSBK 2025-09-30<2026-09-30
-- `20:28:01` revenue                                    both  2510  within 1%  91.1%  within 5%  95.3%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     0 | both 0    22
-- `20:28:01` costOfRevenue                              both  1520  within 1%  81.3%  within 5%  86.6%  other sign  0.0% | ours 0, theirs a figure   948 | theirs 0, ours a figure     1 | both 0    63
-- `20:28:01` grossProfit                                both  1528  within 1%  79.6%  within 5%  84.6%  other sign  0.0% | ours 0, theirs a figure   988 | theirs 0, ours a figure     0 | both 0    16
-- `20:28:01` researchAndDevelopmentExpenses             both   993  within 1%  93.2%  within 5%  94.9%  other sign  0.0% | ours 0, theirs a figure    60 | theirs 0, ours a figure   110 | both 0  1369
-- `20:28:01` generalAndAdministrativeExpenses           both   989  within 1%  79.8%  within 5%  84.1%  other sign  0.0% | ours 0, theirs a figure   671 | theirs 0, ours a figure    70 | both 0   802
-- `20:28:01` sellingAndMarketingExpenses                both   488  within 1%  92.0%  within 5%  93.0%  other sign  0.4% | ours 0, theirs a figure   489 | theirs 0, ours a figure    25 | both 0  1530
-- `20:28:01` sellingGeneralAndAdministrativeExpenses    both  2032  within 1%  76.4%  within 5%  83.0%  other sign  0.0% | ours 0, theirs a figure   366 | theirs 0, ours a figure    57 | both 0    77
-- `20:28:01` otherExpenses                              both   915  within 1%  40.0%  within 5%  43.0%  other sign  0.0% | ours 0, theirs a figure   841 | theirs 0, ours a figure   251 | both 0   525
-- `20:28:01` operatingExpenses                          both  1755  within 1%  62.5%  within 5%  68.9%  other sign  0.0% | ours 0, theirs a figure   773 | theirs 0, ours a figure     0 | both 0     4
-- `20:28:01` costAndExpenses                            both  2138  within 1%  79.1%  within 5%  87.9%  other sign  0.0% | ours 0, theirs a figure   394 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:01` netInterestIncome                          both  2008  within 1%  57.1%  within 5%  62.8%  other sign  0.3% | ours 0, theirs a figure   410 | theirs 0, ours a figure    26 | both 0    88
-- `20:28:01` interestIncome                             both   846  within 1%  89.1%  within 5%  90.7%  other sign  0.0% | ours 0, theirs a figure   695 | theirs 0, ours a figure   112 | both 0   879
-- `20:28:01` interestExpense                            both  1851  within 1%  84.2%  within 5%  88.2%  other sign  0.2% | ours 0, theirs a figure   357 | theirs 0, ours a figure    40 | both 0   284
-- `20:28:01` depreciationAndAmortization                both  2462  within 1%  65.8%  within 5%  70.6%  other sign  0.0% | ours 0, theirs a figure    34 | theirs 0, ours a figure    11 | both 0    25
-- `20:28:01` ebitda                                     both  2488  within 1%  15.8%  within 5%  37.3%  other sign  0.0% | ours 0, theirs a figure    43 | theirs 0, ours a figure     1 | both 0     0
-- `20:28:01` ebit                                       both  2485  within 1%  19.4%  within 5%  41.2%  other sign  0.0% | ours 0, theirs a figure    45 | theirs 0, ours a figure     2 | both 0     0
-- `20:28:01` nonOperatingIncomeExcludingInterest        both  1725  within 1%   0.1%  within 5%   0.6%  other sign 25.9% | ours 0, theirs a figure   461 | theirs 0, ours a figure    64 | both 0   282
-- `20:28:01` operatingIncome                            both  2040  within 1%  80.2%  within 5%  84.6%  other sign  0.1% | ours 0, theirs a figure   489 | theirs 0, ours a figure     0 | both 0     3
-- `20:28:01` totalOtherIncomeExpensesNet                both  1856  within 1%  74.9%  within 5%  78.6%  other sign  0.0% | ours 0, theirs a figure   401 | theirs 0, ours a figure    14 | both 0   261
-- `20:28:01` incomeBeforeTax                            both  2319  within 1%  93.6%  within 5%  96.0%  other sign  0.1% | ours 0, theirs a figure   212 | theirs 0, ours a figure     1 | both 0     0
-- `20:28:01` incomeTaxExpense                           both  2265  within 1%  95.8%  within 5%  96.6%  other sign  0.6% | ours 0, theirs a figure     9 | theirs 0, ours a figure    20 | both 0   238
-- `20:28:01` netIncomeFromContinuingOperations          both  2531  within 1%  80.8%  within 5%  87.6%  other sign  0.0% | ours 0, theirs a figure     1 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:01` netIncomeFromDiscontinuedOperations        both   103  within 1%  94.2%  within 5%  95.1%  other sign  0.0% | ours 0, theirs a figure    78 | theirs 0, ours a figure    17 | both 0  2334
-- `20:28:01` otherAdjustmentsToNetIncome                both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure    68 | theirs 0, ours a figure     0 | both 0  2464
-- `20:28:01` netIncome                                  both  2531  within 1%  94.1%  within 5%  96.5%  other sign  0.0% | ours 0, theirs a figure     1 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:01` netIncomeDeductions                        both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   172 | theirs 0, ours a figure     0 | both 0  2360
-- `20:28:01` bottomLineNetIncome                        both  2531  within 1%  81.1%  within 5%  88.6%  other sign  0.0% | ours 0, theirs a figure     1 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:01` eps                                        both  2430  within 1%  85.9%  within 5%  90.2%  other sign  0.0% | ours 0, theirs a figure   102 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:01` epsDiluted                                 both  2406  within 1%  86.1%  within 5%  90.3%  other sign  0.0% | ours 0, theirs a figure   126 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:01` weightedAverageShsOut                      both  2436  within 1%  89.6%  within 5%  92.7%  other sign  0.0% | ours 0, theirs a figure    95 | theirs 0, ours a figure     1 | both 0     0
-- `20:28:01` weightedAverageShsOutDil                   both  2416  within 1%  89.8%  within 5%  92.5%  other sign  0.0% | ours 0, theirs a figure   115 | theirs 0, ours a figure     1 | both 0     0
-- `20:28:05` **balance-sheet-statement** - 5 paid files read, 2855 paid rows for the sampled companies, 2741 matched to a row of ours; fiscal year and period named alike in 2711 (98.9%)
-- `20:28:05`    newest period held, company by company: {'ours is OLDER': 10, 'the same newest period': 679, 'the own bank does not stand in': 16, 'ours is newer': 1}; older, e.g. A 2025-10-31<2026-10-31, COO 2025-10-31<2026-10-31, DE 2025-11-02<2026-11-01, EUDA 2022-12-31<2025-12-31, HOV 2025-10-31<2026-10-31, IGC 2025-03-31<2026-03-31, MLGO 2022-12-31<2025-12-31, NGVC 2025-09-30<2026-09-30, SATS 2024-12-31<2025-12-31, TSBK 2025-09-30<2026-09-30
-- `20:28:05` cashAndCashEquivalents                     both  2712  within 1%  90.6%  within 5%  93.2%  other sign  0.0% | ours 0, theirs a figure    21 | theirs 0, ours a figure     1 | both 0     7
-- `20:28:05` shortTermInvestments                       both   585  within 1%  94.4%  within 5%  94.7%  other sign  0.0% | ours 0, theirs a figure   411 | theirs 0, ours a figure    35 | both 0  1710
-- `20:28:05` cashAndShortTermInvestments                both  2713  within 1%  77.8%  within 5%  81.0%  other sign  0.0% | ours 0, theirs a figure    21 | theirs 0, ours a figure     0 | both 0     7
-- `20:28:05` netReceivables                             both  1698  within 1%  52.2%  within 5%  59.3%  other sign  0.0% | ours 0, theirs a figure   799 | theirs 0, ours a figure     6 | both 0   238
-- `20:28:05` accountsReceivables                        both  1547  within 1%  80.8%  within 5%  83.6%  other sign  0.0% | ours 0, theirs a figure   844 | theirs 0, ours a figure     5 | both 0   345
-- `20:28:05` otherReceivables                           both   358  within 1%  38.5%  within 5%  40.8%  other sign  0.0% | ours 0, theirs a figure   858 | theirs 0, ours a figure    67 | both 0  1458
-- `20:28:05` inventory                                  both  1298  within 1%  95.5%  within 5%  96.3%  other sign  0.0% | ours 0, theirs a figure   188 | theirs 0, ours a figure    29 | both 0  1226
-- `20:28:05` prepaids                                   both   531  within 1%  78.9%  within 5%  79.8%  other sign  0.0% | ours 0, theirs a figure   580 | theirs 0, ours a figure   106 | both 0  1524
-- `20:28:05` otherCurrentAssets                         both  1999  within 1%  30.0%  within 5%  33.1%  other sign  0.0% | ours 0, theirs a figure   225 | theirs 0, ours a figure   136 | both 0   381
-- `20:28:05` totalCurrentAssets                         both  2196  within 1%  96.3%  within 5%  97.6%  other sign  0.0% | ours 0, theirs a figure   520 | theirs 0, ours a figure     1 | both 0    24
-- `20:28:05` propertyPlantEquipmentNet                  both  2145  within 1%  19.8%  within 5%  26.0%  other sign  0.0% | ours 0, theirs a figure   388 | theirs 0, ours a figure    13 | both 0   195
-- `20:28:05` goodwill                                   both  1680  within 1%  97.9%  within 5%  98.5%  other sign  0.0% | ours 0, theirs a figure    15 | theirs 0, ours a figure    18 | both 0  1028
-- `20:28:05` intangibleAssets                           both  1794  within 1%  85.3%  within 5%  86.6%  other sign  0.0% | ours 0, theirs a figure   187 | theirs 0, ours a figure    36 | both 0   724
-- `20:28:05` goodwillAndIntangibleAssets                both  2043  within 1%  80.9%  within 5%  83.9%  other sign  0.0% | ours 0, theirs a figure    84 | theirs 0, ours a figure    20 | both 0   594
-- `20:28:05` longTermInvestments                        both   319  within 1%  67.4%  within 5%  69.9%  other sign  0.0% | ours 0, theirs a figure  1145 | theirs 0, ours a figure    25 | both 0  1252
-- `20:28:05` taxAssets                                  both   862  within 1%  95.0%  within 5%  95.7%  other sign  0.0% | ours 0, theirs a figure   170 | theirs 0, ours a figure    72 | both 0  1637
-- `20:28:05` otherNonCurrentAssets                      both  2038  within 1%  12.5%  within 5%  14.8%  other sign  0.1% | ours 0, theirs a figure   516 | theirs 0, ours a figure   121 | both 0    66
-- `20:28:05` totalNonCurrentAssets                      both  2195  within 1%  74.5%  within 5%  76.7%  other sign  0.0% | ours 0, theirs a figure   514 | theirs 0, ours a figure     1 | both 0    31
-- `20:28:05` otherAssets                                both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   106 | theirs 0, ours a figure     0 | both 0  2635
-- `20:28:05` totalAssets                                both  2741  within 1%  96.6%  within 5%  98.2%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:05` totalPayables                              both  1813  within 1%  46.2%  within 5%  54.7%  other sign  0.0% | ours 0, theirs a figure   687 | theirs 0, ours a figure     5 | both 0   236
-- `20:28:05` accountPayables                            both  1812  within 1%  93.9%  within 5%  94.6%  other sign  0.0% | ours 0, theirs a figure   659 | theirs 0, ours a figure     6 | both 0   264
-- `20:28:05` otherPayables                              both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure  1328 | theirs 0, ours a figure     0 | both 0  1413
-- `20:28:05` accruedExpenses                            both  1081  within 1%  22.3%  within 5%  25.6%  other sign  0.0% | ours 0, theirs a figure   961 | theirs 0, ours a figure    88 | both 0   611
-- `20:28:05` shortTermDebt                              both  1092  within 1%  64.5%  within 5%  67.2%  other sign  0.0% | ours 0, theirs a figure   601 | theirs 0, ours a figure    41 | both 0  1007
-- `20:28:05` capitalLeaseObligationsCurrent             both  1445  within 1%  85.3%  within 5%  89.3%  other sign  0.0% | ours 0, theirs a figure    52 | theirs 0, ours a figure   571 | both 0   673
-- `20:28:05` taxPayables                                both   722  within 1%  74.4%  within 5%  75.3%  other sign  0.0% | ours 0, theirs a figure   325 | theirs 0, ours a figure   191 | both 0  1503
-- `20:28:05` deferredRevenue                            both  1100  within 1%  81.4%  within 5%  83.8%  other sign  0.0% | ours 0, theirs a figure   248 | theirs 0, ours a figure   136 | both 0  1257
-- `20:28:05` otherCurrentLiabilities                    both  1795  within 1%   5.0%  within 5%   8.5%  other sign  0.1% | ours 0, theirs a figure   492 | theirs 0, ours a figure   252 | both 0   202
-- `20:28:05` totalCurrentLiabilities                    both  2194  within 1%  98.2%  within 5%  98.5%  other sign  0.0% | ours 0, theirs a figure   517 | theirs 0, ours a figure     0 | both 0    30
-- `20:28:05` longTermDebt                               both  1592  within 1%  79.4%  within 5%  85.1%  other sign  0.0% | ours 0, theirs a figure   462 | theirs 0, ours a figure    31 | both 0   656
-- `20:28:05` capitalLeaseObligationsNonCurrent          both  1803  within 1%  85.3%  within 5%  89.1%  other sign  0.0% | ours 0, theirs a figure   280 | theirs 0, ours a figure   193 | both 0   465
-- `20:28:05` deferredRevenueNonCurrent                  both   450  within 1%  93.1%  within 5%  94.2%  other sign  0.0% | ours 0, theirs a figure   104 | theirs 0, ours a figure   117 | both 0  2070
-- `20:28:05` deferredTaxLiabilitiesNonCurrent           both  1058  within 1%  90.3%  within 5%  91.8%  other sign  0.0% | ours 0, theirs a figure   172 | theirs 0, ours a figure    77 | both 0  1434
-- `20:28:05` otherNonCurrentLiabilities                 both  1773  within 1%  49.6%  within 5%  54.1%  other sign  0.0% | ours 0, theirs a figure   500 | theirs 0, ours a figure   109 | both 0   359
-- `20:28:05` totalNonCurrentLiabilities                 both  2137  within 1%  92.6%  within 5%  94.3%  other sign  0.0% | ours 0, theirs a figure   530 | theirs 0, ours a figure     0 | both 0    74
-- `20:28:05` otherLiabilities                           both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure    46 | theirs 0, ours a figure     0 | both 0  2695
-- `20:28:05` capitalLeaseObligations                    both  1915  within 1%  62.6%  within 5%  66.5%  other sign  0.0% | ours 0, theirs a figure   272 | theirs 0, ours a figure   143 | both 0   411
-- `20:28:05` totalLiabilities                           both  2736  within 1%  94.1%  within 5%  96.5%  other sign  0.0% | ours 0, theirs a figure     4 | theirs 0, ours a figure     0 | both 0     1
-- `20:28:05` treasuryStock                              both   993  within 1%  99.6%  within 5%  99.7%  other sign  0.0% | ours 0, theirs a figure    26 | theirs 0, ours a figure     6 | both 0  1716
-- `20:28:05` preferredStock                             both   173  within 1%  97.1%  within 5%  97.1%  other sign  0.0% | ours 0, theirs a figure   158 | theirs 0, ours a figure     8 | both 0  2402
-- `20:28:05` commonStock                                both  2127  within 1%  94.6%  within 5%  95.2%  other sign  0.0% | ours 0, theirs a figure   434 | theirs 0, ours a figure     6 | both 0   174
-- `20:28:05` retainedEarnings                           both  2646  within 1%  97.7%  within 5%  98.3%  other sign  0.0% | ours 0, theirs a figure    58 | theirs 0, ours a figure     9 | both 0    28
-- `20:28:05` additionalPaidInCapital                    both  2415  within 1%  98.7%  within 5%  98.8%  other sign  0.0% | ours 0, theirs a figure    23 | theirs 0, ours a figure    17 | both 0   286
-- `20:28:05` accumulatedOtherComprehensiveIncomeLoss    both  2001  within 1%  95.7%  within 5%  96.5%  other sign  0.1% | ours 0, theirs a figure    91 | theirs 0, ours a figure    14 | both 0   635
-- `20:28:05` otherTotalStockholdersEquity               both   160  within 1%  59.4%  within 5%  62.5%  other sign  0.0% | ours 0, theirs a figure    75 | theirs 0, ours a figure   672 | both 0  1834
-- `20:28:05` totalStockholdersEquity                    both  2736  within 1%  93.8%  within 5%  95.0%  other sign  0.0% | ours 0, theirs a figure     5 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:05` totalEquity                                both  2737  within 1%  89.8%  within 5%  92.7%  other sign  0.0% | ours 0, theirs a figure     4 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:05` minorityInterest                           both   756  within 1%  81.3%  within 5%  83.2%  other sign  0.0% | ours 0, theirs a figure    81 | theirs 0, ours a figure     5 | both 0  1899
-- `20:28:05` totalLiabilitiesAndTotalEquity             both  2741  within 1%  96.4%  within 5%  98.0%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:05` totalInvestments                           both   740  within 1%  62.7%  within 5%  66.5%  other sign  0.0% | ours 0, theirs a figure  1041 | theirs 0, ours a figure    25 | both 0   935
-- `20:28:05` totalDebt                                  both  1695  within 1%  16.0%  within 5%  33.9%  other sign  0.0% | ours 0, theirs a figure   956 | theirs 0, ours a figure     1 | both 0    89
-- `20:28:05` netDebt                                    both  1764  within 1%  13.5%  within 5%  29.2%  other sign  0.0% | ours 0, theirs a figure   973 | theirs 0, ours a figure     0 | both 0     4
-- `20:28:09` **cash-flow-statement** - 5 paid files read, 2854 paid rows for the sampled companies, 2793 matched to a row of ours; fiscal year and period named alike in 2762 (98.9%)
-- `20:28:09`    newest period held, company by company: {'ours is OLDER': 8, 'the same newest period': 694, 'the own bank does not stand in': 3, 'ours is newer': 1}; older, e.g. A 2025-10-31<2026-10-31, DE 2025-11-02<2026-11-01, EUDA 2022-12-31<2025-12-31, IGC 2025-03-31<2026-03-31, MLGO 2022-12-31<2025-12-31, NGVC 2025-09-30<2026-09-30, SATS 2024-12-31<2025-12-31, TSBK 2025-09-30<2026-09-30
-- `20:28:09` netIncome                                  both  2788  within 1%  81.0%  within 5%  87.7%  other sign  0.0% | ours 0, theirs a figure     1 | theirs 0, ours a figure     3 | both 0     1
-- `20:28:09` depreciationAndAmortization                both  2622  within 1%  65.9%  within 5%  70.4%  other sign  0.0% | ours 0, theirs a figure    77 | theirs 0, ours a figure     8 | both 0    86
-- `20:28:09` deferredIncomeTax                          both  1778  within 1%  78.2%  within 5%  83.1%  other sign  0.3% | ours 0, theirs a figure    40 | theirs 0, ours a figure   242 | both 0   733
-- `20:28:09` stockBasedCompensation                     both  2330  within 1%  93.9%  within 5%  95.1%  other sign  0.1% | ours 0, theirs a figure    83 | theirs 0, ours a figure   193 | both 0   187
-- `20:28:09` changeInWorkingCapital                     both  2785  within 1%   2.4%  within 5%   7.7%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     8 | both 0     0
-- `20:28:09` accountsReceivables                        both  1600  within 1%  76.7%  within 5%  79.0%  other sign  0.4% | ours 0, theirs a figure   750 | theirs 0, ours a figure     7 | both 0   436
-- `20:28:09` inventory                                  both  1316  within 1%  93.3%  within 5%  94.2%  other sign  1.1% | ours 0, theirs a figure   126 | theirs 0, ours a figure    11 | both 0  1340
-- `20:28:09` accountsPayables                           both  1909  within 1%  93.0%  within 5%  93.6%  other sign  0.0% | ours 0, theirs a figure   434 | theirs 0, ours a figure   164 | both 0   286
-- `20:28:09` otherWorkingCapital                        both  2748  within 1%   1.3%  within 5%   3.9%  other sign  0.2% | ours 0, theirs a figure     2 | theirs 0, ours a figure    43 | both 0     0
-- `20:28:09` otherNonCashItems                          both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure  2756 | theirs 0, ours a figure     0 | both 0    37
-- `20:28:09` netCashProvidedByOperatingActivities       both  2792  within 1%  95.8%  within 5%  97.2%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     1 | both 0     0
-- `20:28:09` investmentsInPropertyPlantAndEquipment     both  2290  within 1%  86.6%  within 5%  88.4%  other sign  0.2% | ours 0, theirs a figure   197 | theirs 0, ours a figure    31 | both 0   275
-- `20:28:09` acquisitionsNet                            both   667  within 1%  69.4%  within 5%  73.8%  other sign  0.4% | ours 0, theirs a figure   640 | theirs 0, ours a figure    25 | both 0  1461
-- `20:28:09` purchasesOfInvestments                     both   851  within 1%  68.4%  within 5%  76.9%  other sign  0.0% | ours 0, theirs a figure   495 | theirs 0, ours a figure    32 | both 0  1415
-- `20:28:09` salesMaturitiesOfInvestments               both   733  within 1%  61.9%  within 5%  68.2%  other sign  0.0% | ours 0, theirs a figure   610 | theirs 0, ours a figure    15 | both 0  1435
-- `20:28:09` otherInvestingActivities                   both  1931  within 1%  35.2%  within 5%  40.2%  other sign  0.3% | ours 0, theirs a figure    33 | theirs 0, ours a figure   400 | both 0   429
-- `20:28:09` netCashProvidedByInvestingActivities       both  2699  within 1%  96.5%  within 5%  97.6%  other sign  0.0% | ours 0, theirs a figure    20 | theirs 0, ours a figure     2 | both 0    72
-- `20:28:09` netDebtIssuance                            both  1171  within 1%  42.2%  within 5%  48.3%  other sign  0.0% | ours 0, theirs a figure  1102 | theirs 0, ours a figure    10 | both 0   510
-- `20:28:09` longTermNetDebtIssuance                    both  1087  within 1%  51.5%  within 5%  57.6%  other sign  0.1% | ours 0, theirs a figure  1053 | theirs 0, ours a figure    28 | both 0   625
-- `20:28:09` shortTermNetDebtIssuance                   both   224  within 1%  83.5%  within 5%  84.4%  other sign  0.0% | ours 0, theirs a figure   536 | theirs 0, ours a figure     9 | both 0  2024
-- `20:28:09` netStockIssuance                           both  2025  within 1%  55.9%  within 5%  63.9%  other sign  0.2% | ours 0, theirs a figure   402 | theirs 0, ours a figure    71 | both 0   295
-- `20:28:09` netCommonStockIssuance                     both  2020  within 1%  58.2%  within 5%  66.1%  other sign  0.2% | ours 0, theirs a figure   388 | theirs 0, ours a figure    76 | both 0   309
-- `20:28:09` commonStockIssuance                        both  1133  within 1%  68.4%  within 5%  72.0%  other sign  0.0% | ours 0, theirs a figure   413 | theirs 0, ours a figure   336 | both 0   911
-- `20:28:09` commonStockRepurchased                     both  1222  within 1%  87.5%  within 5%  89.1%  other sign  0.7% | ours 0, theirs a figure   253 | theirs 0, ours a figure    30 | both 0  1288
-- `20:28:09` netPreferredStockIssuance                  both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   149 | theirs 0, ours a figure     0 | both 0  2644
-- `20:28:09` netDividendsPaid                           both  1131  within 1%  90.2%  within 5%  92.4%  other sign  0.7% | ours 0, theirs a figure   168 | theirs 0, ours a figure     5 | both 0  1489
-- `20:28:09` commonDividendsPaid                        both  1110  within 1%  96.8%  within 5%  97.8%  other sign  0.7% | ours 0, theirs a figure   130 | theirs 0, ours a figure    26 | both 0  1527
-- `20:28:09` preferredDividendsPaid                     both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   176 | theirs 0, ours a figure     0 | both 0  2617
-- `20:28:09` otherFinancingActivities                   both  2336  within 1%  15.8%  within 5%  19.1%  other sign  0.3% | ours 0, theirs a figure    17 | theirs 0, ours a figure   349 | both 0    91
-- `20:28:09` netCashProvidedByFinancingActivities       both  2775  within 1%  96.8%  within 5%  97.8%  other sign  0.0% | ours 0, theirs a figure     4 | theirs 0, ours a figure     1 | both 0    13
-- `20:28:09` effectOfForexChangesOnCash                 both   941  within 1%  90.0%  within 5%  91.5%  other sign  0.1% | ours 0, theirs a figure   492 | theirs 0, ours a figure     1 | both 0  1359
-- `20:28:09` netChangeInCash                            both  2775  within 1%  92.6%  within 5%  94.7%  other sign  0.0% | ours 0, theirs a figure     4 | theirs 0, ours a figure     4 | both 0    10
-- `20:28:09` cashAtEndOfPeriod                          both  2727  within 1%  93.4%  within 5%  96.0%  other sign  0.0% | ours 0, theirs a figure    59 | theirs 0, ours a figure     0 | both 0     7
-- `20:28:09` cashAtBeginningOfPeriod                    both  2718  within 1%  93.5%  within 5%  95.8%  other sign  0.0% | ours 0, theirs a figure    53 | theirs 0, ours a figure     3 | both 0    19
-- `20:28:09` operatingCashFlow                          both  2792  within 1%  95.8%  within 5%  97.2%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     1 | both 0     0
-- `20:28:09` capitalExpenditure                         both  2305  within 1%  81.7%  within 5%  84.1%  other sign  0.2% | ours 0, theirs a figure   234 | theirs 0, ours a figure    16 | both 0   238
-- `20:28:09` freeCashFlow                               both  2791  within 1%  75.8%  within 5%  81.5%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     2 | both 0     0
-- `20:28:09` incomeTaxesPaid                            both  1518  within 1%  92.3%  within 5%  94.3%  other sign  0.9% | ours 0, theirs a figure    25 | theirs 0, ours a figure   625 | both 0   625
-- `20:28:09` interestPaid                               both  1572  within 1%  97.3%  within 5%  97.9%  other sign  0.0% | ours 0, theirs a figure    44 | theirs 0, ours a figure   626 | both 0   551
+- `20:32:22` **income-statement** - 5 paid files read, 2863 paid rows for the sampled companies, 2532 matched to a row of ours; fiscal year and period named alike in 2501 (98.8%)
+- `20:32:22`    newest period held, company by company: {'ours is OLDER': 9, 'the same newest period': 613, 'the own bank does not stand in': 83, 'ours is newer': 1}; older, e.g. A 2025-10-31<2026-10-31, COO 2025-10-31<2026-10-31, DE 2025-11-02<2026-11-01, EUDA 2022-12-31<2025-12-31, HOV 2025-10-31<2026-10-31, IGC 2025-03-31<2026-03-31, NGVC 2025-09-30<2026-09-30, SATS 2024-12-31<2025-12-31, TSBK 2025-09-30<2026-09-30
+- `20:32:22` revenue                                    both  2510  within 1%  91.1%  within 5%  95.3%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     0 | both 0    22
+- `20:32:22` costOfRevenue                              both  1520  within 1%  81.3%  within 5%  86.6%  other sign  0.0% | ours 0, theirs a figure   948 | theirs 0, ours a figure     1 | both 0    63
+- `20:32:22` grossProfit                                both  1528  within 1%  79.6%  within 5%  84.6%  other sign  0.0% | ours 0, theirs a figure   988 | theirs 0, ours a figure     0 | both 0    16
+- `20:32:22` researchAndDevelopmentExpenses             both   993  within 1%  93.2%  within 5%  94.9%  other sign  0.0% | ours 0, theirs a figure    60 | theirs 0, ours a figure   110 | both 0  1369
+- `20:32:22` generalAndAdministrativeExpenses           both   989  within 1%  79.8%  within 5%  84.1%  other sign  0.0% | ours 0, theirs a figure   671 | theirs 0, ours a figure    70 | both 0   802
+- `20:32:22` sellingAndMarketingExpenses                both   488  within 1%  92.0%  within 5%  93.0%  other sign  0.4% | ours 0, theirs a figure   489 | theirs 0, ours a figure    25 | both 0  1530
+- `20:32:22` sellingGeneralAndAdministrativeExpenses    both  2032  within 1%  76.4%  within 5%  83.0%  other sign  0.0% | ours 0, theirs a figure   366 | theirs 0, ours a figure    57 | both 0    77
+- `20:32:22` otherExpenses                              both   922  within 1%  41.8%  within 5%  44.5%  other sign  0.0% | ours 0, theirs a figure   834 | theirs 0, ours a figure   248 | both 0   528
+- `20:32:22` operatingExpenses                          both  1755  within 1%  63.7%  within 5%  69.9%  other sign  0.0% | ours 0, theirs a figure   773 | theirs 0, ours a figure     0 | both 0     4
+- `20:32:22` costAndExpenses                            both  2156  within 1%  80.9%  within 5%  89.6%  other sign  0.0% | ours 0, theirs a figure   376 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:22` netInterestIncome                          both  2008  within 1%  57.1%  within 5%  62.8%  other sign  0.3% | ours 0, theirs a figure   410 | theirs 0, ours a figure    26 | both 0    88
+- `20:32:22` interestIncome                             both   846  within 1%  89.1%  within 5%  90.7%  other sign  0.0% | ours 0, theirs a figure   695 | theirs 0, ours a figure   112 | both 0   879
+- `20:32:22` interestExpense                            both  1851  within 1%  84.2%  within 5%  88.2%  other sign  0.2% | ours 0, theirs a figure   357 | theirs 0, ours a figure    40 | both 0   284
+- `20:32:22` depreciationAndAmortization                both  2462  within 1%  65.8%  within 5%  70.6%  other sign  0.0% | ours 0, theirs a figure    34 | theirs 0, ours a figure    11 | both 0    25
+- `20:32:22` ebitda                                     both  2488  within 1%  41.7%  within 5%  55.5%  other sign  0.0% | ours 0, theirs a figure    43 | theirs 0, ours a figure     1 | both 0     0
+- `20:32:22` ebit                                       both  2487  within 1%  56.8%  within 5%  66.5%  other sign  0.0% | ours 0, theirs a figure    43 | theirs 0, ours a figure     2 | both 0     0
+- `20:32:22` nonOperatingIncomeExcludingInterest        both  1779  within 1%  52.0%  within 5%  55.4%  other sign  0.0% | ours 0, theirs a figure   407 | theirs 0, ours a figure    67 | both 0   279
+- `20:32:22` operatingIncome                            both  2485  within 1%  76.3%  within 5%  81.0%  other sign  0.1% | ours 0, theirs a figure    44 | theirs 0, ours a figure     2 | both 0     1
+- `20:32:22` totalOtherIncomeExpensesNet                both  1869  within 1%  74.7%  within 5%  78.3%  other sign  0.0% | ours 0, theirs a figure   388 | theirs 0, ours a figure    15 | both 0   260
+- `20:32:22` incomeBeforeTax                            both  2319  within 1%  93.6%  within 5%  96.0%  other sign  0.1% | ours 0, theirs a figure   212 | theirs 0, ours a figure     1 | both 0     0
+- `20:32:22` incomeTaxExpense                           both  2265  within 1%  95.8%  within 5%  96.6%  other sign  0.6% | ours 0, theirs a figure     9 | theirs 0, ours a figure    20 | both 0   238
+- `20:32:22` netIncomeFromContinuingOperations          both  2531  within 1%  80.8%  within 5%  87.6%  other sign  0.0% | ours 0, theirs a figure     1 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:22` netIncomeFromDiscontinuedOperations        both   103  within 1%  94.2%  within 5%  95.1%  other sign  0.0% | ours 0, theirs a figure    78 | theirs 0, ours a figure    17 | both 0  2334
+- `20:32:22` otherAdjustmentsToNetIncome                both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure    68 | theirs 0, ours a figure     0 | both 0  2464
+- `20:32:22` netIncome                                  both  2531  within 1%  94.1%  within 5%  96.5%  other sign  0.0% | ours 0, theirs a figure     1 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:22` netIncomeDeductions                        both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   172 | theirs 0, ours a figure     0 | both 0  2360
+- `20:32:22` bottomLineNetIncome                        both  2531  within 1%  81.1%  within 5%  88.6%  other sign  0.0% | ours 0, theirs a figure     1 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:22` eps                                        both  2430  within 1%  85.9%  within 5%  90.2%  other sign  0.0% | ours 0, theirs a figure   102 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:22` epsDiluted                                 both  2406  within 1%  86.1%  within 5%  90.3%  other sign  0.0% | ours 0, theirs a figure   126 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:22` weightedAverageShsOut                      both  2436  within 1%  89.6%  within 5%  92.7%  other sign  0.0% | ours 0, theirs a figure    95 | theirs 0, ours a figure     1 | both 0     0
+- `20:32:22` weightedAverageShsOutDil                   both  2416  within 1%  89.8%  within 5%  92.5%  other sign  0.0% | ours 0, theirs a figure   115 | theirs 0, ours a figure     1 | both 0     0
+- `20:32:27` **balance-sheet-statement** - 5 paid files read, 2855 paid rows for the sampled companies, 2741 matched to a row of ours; fiscal year and period named alike in 2711 (98.9%)
+- `20:32:27`    newest period held, company by company: {'ours is OLDER': 10, 'the same newest period': 679, 'the own bank does not stand in': 16, 'ours is newer': 1}; older, e.g. A 2025-10-31<2026-10-31, COO 2025-10-31<2026-10-31, DE 2025-11-02<2026-11-01, EUDA 2022-12-31<2025-12-31, HOV 2025-10-31<2026-10-31, IGC 2025-03-31<2026-03-31, MLGO 2022-12-31<2025-12-31, NGVC 2025-09-30<2026-09-30, SATS 2024-12-31<2025-12-31, TSBK 2025-09-30<2026-09-30
+- `20:32:27` cashAndCashEquivalents                     both  2712  within 1%  90.6%  within 5%  93.2%  other sign  0.0% | ours 0, theirs a figure    21 | theirs 0, ours a figure     1 | both 0     7
+- `20:32:27` shortTermInvestments                       both   585  within 1%  94.4%  within 5%  94.7%  other sign  0.0% | ours 0, theirs a figure   411 | theirs 0, ours a figure    35 | both 0  1710
+- `20:32:27` cashAndShortTermInvestments                both  2713  within 1%  77.8%  within 5%  81.0%  other sign  0.0% | ours 0, theirs a figure    21 | theirs 0, ours a figure     0 | both 0     7
+- `20:32:27` netReceivables                             both  1698  within 1%  52.2%  within 5%  59.3%  other sign  0.0% | ours 0, theirs a figure   799 | theirs 0, ours a figure     6 | both 0   238
+- `20:32:27` accountsReceivables                        both  1547  within 1%  80.8%  within 5%  83.6%  other sign  0.0% | ours 0, theirs a figure   844 | theirs 0, ours a figure     5 | both 0   345
+- `20:32:27` otherReceivables                           both   358  within 1%  38.5%  within 5%  40.8%  other sign  0.0% | ours 0, theirs a figure   858 | theirs 0, ours a figure    67 | both 0  1458
+- `20:32:27` inventory                                  both  1298  within 1%  95.5%  within 5%  96.3%  other sign  0.0% | ours 0, theirs a figure   188 | theirs 0, ours a figure    29 | both 0  1226
+- `20:32:27` prepaids                                   both   531  within 1%  78.9%  within 5%  79.8%  other sign  0.0% | ours 0, theirs a figure   580 | theirs 0, ours a figure   106 | both 0  1524
+- `20:32:27` otherCurrentAssets                         both  1999  within 1%  30.0%  within 5%  33.1%  other sign  0.0% | ours 0, theirs a figure   225 | theirs 0, ours a figure   136 | both 0   381
+- `20:32:27` totalCurrentAssets                         both  2196  within 1%  96.3%  within 5%  97.6%  other sign  0.0% | ours 0, theirs a figure   520 | theirs 0, ours a figure     1 | both 0    24
+- `20:32:27` propertyPlantEquipmentNet                  both  2145  within 1%  19.8%  within 5%  26.0%  other sign  0.0% | ours 0, theirs a figure   388 | theirs 0, ours a figure    13 | both 0   195
+- `20:32:27` goodwill                                   both  1680  within 1%  97.9%  within 5%  98.5%  other sign  0.0% | ours 0, theirs a figure    15 | theirs 0, ours a figure    18 | both 0  1028
+- `20:32:27` intangibleAssets                           both  1794  within 1%  85.3%  within 5%  86.6%  other sign  0.0% | ours 0, theirs a figure   187 | theirs 0, ours a figure    36 | both 0   724
+- `20:32:27` goodwillAndIntangibleAssets                both  2043  within 1%  80.9%  within 5%  83.9%  other sign  0.0% | ours 0, theirs a figure    84 | theirs 0, ours a figure    20 | both 0   594
+- `20:32:27` longTermInvestments                        both   319  within 1%  67.4%  within 5%  69.9%  other sign  0.0% | ours 0, theirs a figure  1145 | theirs 0, ours a figure    25 | both 0  1252
+- `20:32:27` taxAssets                                  both   862  within 1%  95.0%  within 5%  95.7%  other sign  0.0% | ours 0, theirs a figure   170 | theirs 0, ours a figure    72 | both 0  1637
+- `20:32:27` otherNonCurrentAssets                      both  2043  within 1%   7.4%  within 5%   9.4%  other sign  0.0% | ours 0, theirs a figure   511 | theirs 0, ours a figure   121 | both 0    66
+- `20:32:27` totalNonCurrentAssets                      both  2196  within 1%  93.4%  within 5%  95.5%  other sign  0.0% | ours 0, theirs a figure   513 | theirs 0, ours a figure     1 | both 0    31
+- `20:32:27` otherAssets                                both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   106 | theirs 0, ours a figure     0 | both 0  2635
+- `20:32:27` totalAssets                                both  2741  within 1%  96.6%  within 5%  98.2%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:27` totalPayables                              both  1813  within 1%  46.2%  within 5%  54.7%  other sign  0.0% | ours 0, theirs a figure   687 | theirs 0, ours a figure     5 | both 0   236
+- `20:32:27` accountPayables                            both  1812  within 1%  93.9%  within 5%  94.6%  other sign  0.0% | ours 0, theirs a figure   659 | theirs 0, ours a figure     6 | both 0   264
+- `20:32:27` otherPayables                              both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure  1328 | theirs 0, ours a figure     0 | both 0  1413
+- `20:32:27` accruedExpenses                            both  1081  within 1%  22.3%  within 5%  25.6%  other sign  0.0% | ours 0, theirs a figure   961 | theirs 0, ours a figure    88 | both 0   611
+- `20:32:27` shortTermDebt                              both  1092  within 1%  64.5%  within 5%  67.2%  other sign  0.0% | ours 0, theirs a figure   601 | theirs 0, ours a figure    41 | both 0  1007
+- `20:32:27` capitalLeaseObligationsCurrent             both  1445  within 1%  85.3%  within 5%  89.3%  other sign  0.0% | ours 0, theirs a figure    52 | theirs 0, ours a figure   571 | both 0   673
+- `20:32:27` taxPayables                                both   722  within 1%  74.4%  within 5%  75.3%  other sign  0.0% | ours 0, theirs a figure   325 | theirs 0, ours a figure   191 | both 0  1503
+- `20:32:27` deferredRevenue                            both  1100  within 1%  81.4%  within 5%  83.8%  other sign  0.0% | ours 0, theirs a figure   248 | theirs 0, ours a figure   136 | both 0  1257
+- `20:32:27` otherCurrentLiabilities                    both  1795  within 1%   5.0%  within 5%   8.5%  other sign  0.1% | ours 0, theirs a figure   492 | theirs 0, ours a figure   252 | both 0   202
+- `20:32:27` totalCurrentLiabilities                    both  2194  within 1%  98.2%  within 5%  98.5%  other sign  0.0% | ours 0, theirs a figure   517 | theirs 0, ours a figure     0 | both 0    30
+- `20:32:27` longTermDebt                               both  1592  within 1%  79.4%  within 5%  85.1%  other sign  0.0% | ours 0, theirs a figure   462 | theirs 0, ours a figure    31 | both 0   656
+- `20:32:27` capitalLeaseObligationsNonCurrent          both  1803  within 1%  85.3%  within 5%  89.1%  other sign  0.0% | ours 0, theirs a figure   280 | theirs 0, ours a figure   193 | both 0   465
+- `20:32:27` deferredRevenueNonCurrent                  both   450  within 1%  93.1%  within 5%  94.2%  other sign  0.0% | ours 0, theirs a figure   104 | theirs 0, ours a figure   117 | both 0  2070
+- `20:32:27` deferredTaxLiabilitiesNonCurrent           both  1058  within 1%  90.3%  within 5%  91.8%  other sign  0.0% | ours 0, theirs a figure   172 | theirs 0, ours a figure    77 | both 0  1434
+- `20:32:27` otherNonCurrentLiabilities                 both  1773  within 1%  49.5%  within 5%  54.5%  other sign  0.0% | ours 0, theirs a figure   500 | theirs 0, ours a figure   109 | both 0   359
+- `20:32:27` totalNonCurrentLiabilities                 both  2137  within 1%  92.7%  within 5%  94.9%  other sign  0.0% | ours 0, theirs a figure   530 | theirs 0, ours a figure     0 | both 0    74
+- `20:32:27` otherLiabilities                           both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure    46 | theirs 0, ours a figure     0 | both 0  2695
+- `20:32:27` capitalLeaseObligations                    both  1915  within 1%  62.6%  within 5%  66.5%  other sign  0.0% | ours 0, theirs a figure   272 | theirs 0, ours a figure   143 | both 0   411
+- `20:32:27` totalLiabilities                           both  2736  within 1%  94.1%  within 5%  96.5%  other sign  0.0% | ours 0, theirs a figure     4 | theirs 0, ours a figure     0 | both 0     1
+- `20:32:27` treasuryStock                              both   993  within 1%  99.6%  within 5%  99.7%  other sign  0.0% | ours 0, theirs a figure    26 | theirs 0, ours a figure     6 | both 0  1716
+- `20:32:27` preferredStock                             both   173  within 1%  97.1%  within 5%  97.1%  other sign  0.0% | ours 0, theirs a figure   158 | theirs 0, ours a figure     8 | both 0  2402
+- `20:32:27` commonStock                                both  2127  within 1%  94.6%  within 5%  95.2%  other sign  0.0% | ours 0, theirs a figure   434 | theirs 0, ours a figure     6 | both 0   174
+- `20:32:27` retainedEarnings                           both  2646  within 1%  97.7%  within 5%  98.3%  other sign  0.0% | ours 0, theirs a figure    58 | theirs 0, ours a figure     9 | both 0    28
+- `20:32:27` additionalPaidInCapital                    both  2415  within 1%  98.7%  within 5%  98.8%  other sign  0.0% | ours 0, theirs a figure    23 | theirs 0, ours a figure    17 | both 0   286
+- `20:32:27` accumulatedOtherComprehensiveIncomeLoss    both  2001  within 1%  95.7%  within 5%  96.5%  other sign  0.1% | ours 0, theirs a figure    91 | theirs 0, ours a figure    14 | both 0   635
+- `20:32:27` otherTotalStockholdersEquity               both   160  within 1%  59.4%  within 5%  62.5%  other sign  0.0% | ours 0, theirs a figure    75 | theirs 0, ours a figure   672 | both 0  1834
+- `20:32:27` totalStockholdersEquity                    both  2736  within 1%  93.8%  within 5%  95.0%  other sign  0.0% | ours 0, theirs a figure     5 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:27` totalEquity                                both  2737  within 1%  89.8%  within 5%  92.7%  other sign  0.0% | ours 0, theirs a figure     4 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:27` minorityInterest                           both   756  within 1%  81.3%  within 5%  83.2%  other sign  0.0% | ours 0, theirs a figure    81 | theirs 0, ours a figure     5 | both 0  1899
+- `20:32:27` totalLiabilitiesAndTotalEquity             both  2741  within 1%  96.4%  within 5%  98.0%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:27` totalInvestments                           both   740  within 1%  62.7%  within 5%  66.5%  other sign  0.0% | ours 0, theirs a figure  1041 | theirs 0, ours a figure    25 | both 0   935
+- `20:32:27` totalDebt                                  both  2410  within 1%  52.6%  within 5%  67.1%  other sign  0.0% | ours 0, theirs a figure   241 | theirs 0, ours a figure     7 | both 0    83
+- `20:32:27` netDebt                                    both  2422  within 1%  49.6%  within 5%  64.4%  other sign  0.0% | ours 0, theirs a figure   315 | theirs 0, ours a figure     0 | both 0     4
+- `20:32:31` **cash-flow-statement** - 5 paid files read, 2854 paid rows for the sampled companies, 2793 matched to a row of ours; fiscal year and period named alike in 2762 (98.9%)
+- `20:32:31`    newest period held, company by company: {'ours is OLDER': 8, 'the same newest period': 694, 'the own bank does not stand in': 3, 'ours is newer': 1}; older, e.g. A 2025-10-31<2026-10-31, DE 2025-11-02<2026-11-01, EUDA 2022-12-31<2025-12-31, IGC 2025-03-31<2026-03-31, MLGO 2022-12-31<2025-12-31, NGVC 2025-09-30<2026-09-30, SATS 2024-12-31<2025-12-31, TSBK 2025-09-30<2026-09-30
+- `20:32:31` netIncome                                  both  2788  within 1%  81.0%  within 5%  87.7%  other sign  0.0% | ours 0, theirs a figure     1 | theirs 0, ours a figure     3 | both 0     1
+- `20:32:31` depreciationAndAmortization                both  2622  within 1%  65.9%  within 5%  70.4%  other sign  0.0% | ours 0, theirs a figure    77 | theirs 0, ours a figure     8 | both 0    86
+- `20:32:31` deferredIncomeTax                          both  1778  within 1%  78.2%  within 5%  83.1%  other sign  0.3% | ours 0, theirs a figure    40 | theirs 0, ours a figure   242 | both 0   733
+- `20:32:31` stockBasedCompensation                     both  2330  within 1%  93.9%  within 5%  95.1%  other sign  0.1% | ours 0, theirs a figure    83 | theirs 0, ours a figure   193 | both 0   187
+- `20:32:31` changeInWorkingCapital                     both  2785  within 1%   2.4%  within 5%   7.7%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     8 | both 0     0
+- `20:32:31` accountsReceivables                        both  1600  within 1%  76.7%  within 5%  79.0%  other sign  0.4% | ours 0, theirs a figure   750 | theirs 0, ours a figure     7 | both 0   436
+- `20:32:31` inventory                                  both  1316  within 1%  93.3%  within 5%  94.2%  other sign  1.1% | ours 0, theirs a figure   126 | theirs 0, ours a figure    11 | both 0  1340
+- `20:32:31` accountsPayables                           both  1909  within 1%  93.0%  within 5%  93.6%  other sign  0.0% | ours 0, theirs a figure   434 | theirs 0, ours a figure   164 | both 0   286
+- `20:32:31` otherWorkingCapital                        both  2748  within 1%   1.3%  within 5%   3.9%  other sign  0.2% | ours 0, theirs a figure     2 | theirs 0, ours a figure    43 | both 0     0
+- `20:32:31` otherNonCashItems                          both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure  2756 | theirs 0, ours a figure     0 | both 0    37
+- `20:32:31` netCashProvidedByOperatingActivities       both  2792  within 1%  95.8%  within 5%  97.2%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     1 | both 0     0
+- `20:32:31` investmentsInPropertyPlantAndEquipment     both  2290  within 1%  86.6%  within 5%  88.4%  other sign  0.2% | ours 0, theirs a figure   197 | theirs 0, ours a figure    31 | both 0   275
+- `20:32:31` acquisitionsNet                            both   667  within 1%  69.4%  within 5%  73.8%  other sign  0.4% | ours 0, theirs a figure   640 | theirs 0, ours a figure    25 | both 0  1461
+- `20:32:31` purchasesOfInvestments                     both   851  within 1%  68.4%  within 5%  76.9%  other sign  0.0% | ours 0, theirs a figure   495 | theirs 0, ours a figure    32 | both 0  1415
+- `20:32:31` salesMaturitiesOfInvestments               both   733  within 1%  61.9%  within 5%  68.2%  other sign  0.0% | ours 0, theirs a figure   610 | theirs 0, ours a figure    15 | both 0  1435
+- `20:32:31` otherInvestingActivities                   both  1931  within 1%  35.2%  within 5%  40.2%  other sign  0.3% | ours 0, theirs a figure    33 | theirs 0, ours a figure   400 | both 0   429
+- `20:32:31` netCashProvidedByInvestingActivities       both  2699  within 1%  96.5%  within 5%  97.6%  other sign  0.0% | ours 0, theirs a figure    20 | theirs 0, ours a figure     2 | both 0    72
+- `20:32:31` netDebtIssuance                            both  1171  within 1%  42.2%  within 5%  48.3%  other sign  0.0% | ours 0, theirs a figure  1102 | theirs 0, ours a figure    10 | both 0   510
+- `20:32:31` longTermNetDebtIssuance                    both  1087  within 1%  51.5%  within 5%  57.6%  other sign  0.1% | ours 0, theirs a figure  1053 | theirs 0, ours a figure    28 | both 0   625
+- `20:32:31` shortTermNetDebtIssuance                   both   224  within 1%  83.5%  within 5%  84.4%  other sign  0.0% | ours 0, theirs a figure   536 | theirs 0, ours a figure     9 | both 0  2024
+- `20:32:31` netStockIssuance                           both  2025  within 1%  55.9%  within 5%  63.9%  other sign  0.2% | ours 0, theirs a figure   402 | theirs 0, ours a figure    71 | both 0   295
+- `20:32:31` netCommonStockIssuance                     both  2020  within 1%  58.2%  within 5%  66.1%  other sign  0.2% | ours 0, theirs a figure   388 | theirs 0, ours a figure    76 | both 0   309
+- `20:32:31` commonStockIssuance                        both  1133  within 1%  68.4%  within 5%  72.0%  other sign  0.0% | ours 0, theirs a figure   413 | theirs 0, ours a figure   336 | both 0   911
+- `20:32:31` commonStockRepurchased                     both  1222  within 1%  87.5%  within 5%  89.1%  other sign  0.7% | ours 0, theirs a figure   253 | theirs 0, ours a figure    30 | both 0  1288
+- `20:32:31` netPreferredStockIssuance                  both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   149 | theirs 0, ours a figure     0 | both 0  2644
+- `20:32:31` netDividendsPaid                           both  1131  within 1%  90.2%  within 5%  92.4%  other sign  0.7% | ours 0, theirs a figure   168 | theirs 0, ours a figure     5 | both 0  1489
+- `20:32:31` commonDividendsPaid                        both  1110  within 1%  96.8%  within 5%  97.8%  other sign  0.7% | ours 0, theirs a figure   130 | theirs 0, ours a figure    26 | both 0  1527
+- `20:32:31` preferredDividendsPaid                     both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   176 | theirs 0, ours a figure     0 | both 0  2617
+- `20:32:31` otherFinancingActivities                   both  2336  within 1%  15.8%  within 5%  19.1%  other sign  0.3% | ours 0, theirs a figure    17 | theirs 0, ours a figure   349 | both 0    91
+- `20:32:31` netCashProvidedByFinancingActivities       both  2775  within 1%  96.8%  within 5%  97.8%  other sign  0.0% | ours 0, theirs a figure     4 | theirs 0, ours a figure     1 | both 0    13
+- `20:32:31` effectOfForexChangesOnCash                 both   941  within 1%  90.0%  within 5%  91.5%  other sign  0.1% | ours 0, theirs a figure   492 | theirs 0, ours a figure     1 | both 0  1359
+- `20:32:31` netChangeInCash                            both  2775  within 1%  92.6%  within 5%  94.7%  other sign  0.0% | ours 0, theirs a figure     4 | theirs 0, ours a figure     4 | both 0    10
+- `20:32:31` cashAtEndOfPeriod                          both  2727  within 1%  93.4%  within 5%  96.0%  other sign  0.0% | ours 0, theirs a figure    59 | theirs 0, ours a figure     0 | both 0     7
+- `20:32:31` cashAtBeginningOfPeriod                    both  2718  within 1%  93.5%  within 5%  95.8%  other sign  0.0% | ours 0, theirs a figure    53 | theirs 0, ours a figure     3 | both 0    19
+- `20:32:31` operatingCashFlow                          both  2792  within 1%  95.8%  within 5%  97.2%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     1 | both 0     0
+- `20:32:31` capitalExpenditure                         both  2305  within 1%  81.7%  within 5%  84.1%  other sign  0.2% | ours 0, theirs a figure   234 | theirs 0, ours a figure    16 | both 0   238
+- `20:32:31` freeCashFlow                               both  2791  within 1%  75.8%  within 5%  81.5%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     2 | both 0     0
+- `20:32:31` incomeTaxesPaid                            both  1518  within 1%  92.3%  within 5%  94.3%  other sign  0.9% | ours 0, theirs a figure    25 | theirs 0, ours a figure   625 | both 0   625
+- `20:32:31` interestPaid                               both  1572  within 1%  97.3%  within 5%  97.9%  other sign  0.0% | ours 0, theirs a figure    44 | theirs 0, ours a figure   626 | both 0   551
 ## 3. every column, by quarter (the paid bank's files for 2025 and 2026)
 
-- `20:28:13` **income-statement** - 8 paid files read, 5021 paid rows for the sampled companies, 4407 matched to a row of ours; fiscal year and period named alike in 4355 (98.8%)
-- `20:28:13`    newest period held, company by company: {'ours is OLDER': 25, 'the same newest period': 529, 'the own bank does not stand in': 80, 'ours is newer': 74}; older, e.g. A 2026-07-31<2026-10-31, AEE 2026-06-30<2026-09-30, BKE 2026-08-01<2026-10-31, C 2025-12-31<2026-09-30, CAL 2026-08-01<2026-10-31, COO 2026-07-31<2026-10-31, CTRN 2026-08-01<2026-10-31, D 2026-03-31<2026-09-30, DE 2026-08-02<2026-11-01, FR 2026-06-30<2026-09-30, HIW 2026-03-31<2026-09-30, HOV 2026-07-31<2026-10-31, HPP 2026-03-31<2026-09-30, IGC 2025-12-31<2026-03-31
-- `20:28:13` revenue                                    both  4356  within 1%  91.6%  within 5%  94.5%  other sign  0.0% | ours 0, theirs a figure     2 | theirs 0, ours a figure     2 | both 0    47
-- `20:28:13` costOfRevenue                              both  2603  within 1%  79.1%  within 5%  85.9%  other sign  0.0% | ours 0, theirs a figure  1670 | theirs 0, ours a figure     3 | both 0   131
-- `20:28:13` grossProfit                                both  2619  within 1%  77.0%  within 5%  82.7%  other sign  0.0% | ours 0, theirs a figure  1749 | theirs 0, ours a figure     2 | both 0    37
-- `20:28:13` researchAndDevelopmentExpenses             both  1600  within 1%  92.8%  within 5%  95.2%  other sign  0.0% | ours 0, theirs a figure    70 | theirs 0, ours a figure    20 | both 0  2717
-- `20:28:13` generalAndAdministrativeExpenses           both  1718  within 1%  83.4%  within 5%  86.7%  other sign  0.1% | ours 0, theirs a figure  1009 | theirs 0, ours a figure   137 | both 0  1543
-- `20:28:13` sellingAndMarketingExpenses                both   862  within 1%  91.5%  within 5%  92.9%  other sign  0.6% | ours 0, theirs a figure   529 | theirs 0, ours a figure    63 | both 0  2953
-- `20:28:13` sellingGeneralAndAdministrativeExpenses    both  3523  within 1%  80.1%  within 5%  85.3%  other sign  0.0% | ours 0, theirs a figure   595 | theirs 0, ours a figure   114 | both 0   175
-- `20:28:13` otherExpenses                              both  1337  within 1%  46.2%  within 5%  48.4%  other sign  0.1% | ours 0, theirs a figure  1442 | theirs 0, ours a figure   470 | both 0  1158
-- `20:28:13` operatingExpenses                          both  3028  within 1%  60.8%  within 5%  69.2%  other sign  0.0% | ours 0, theirs a figure  1354 | theirs 0, ours a figure     8 | both 0    17
-- `20:28:13` costAndExpenses                            both  3721  within 1%  79.3%  within 5%  87.1%  other sign  0.0% | ours 0, theirs a figure   683 | theirs 0, ours a figure     1 | both 0     2
-- `20:28:13` netInterestIncome                          both  3291  within 1%  58.3%  within 5%  62.2%  other sign  0.5% | ours 0, theirs a figure   889 | theirs 0, ours a figure    36 | both 0   191
-- `20:28:13` interestIncome                             both  1357  within 1%  89.4%  within 5%  91.0%  other sign  0.2% | ours 0, theirs a figure  1214 | theirs 0, ours a figure   166 | both 0  1670
-- `20:28:13` interestExpense                            both  2998  within 1%  85.9%  within 5%  88.7%  other sign  0.6% | ours 0, theirs a figure   722 | theirs 0, ours a figure    53 | both 0   634
-- `20:28:13` depreciationAndAmortization                both  4025  within 1%  68.7%  within 5%  72.5%  other sign  0.0% | ours 0, theirs a figure   163 | theirs 0, ours a figure   135 | both 0    84
-- `20:28:13` ebitda                                     both  4313  within 1%  17.3%  within 5%  37.6%  other sign  0.0% | ours 0, theirs a figure    91 | theirs 0, ours a figure     3 | both 0     0
-- `20:28:13` ebit                                       both  4311  within 1%  22.4%  within 5%  42.1%  other sign  0.0% | ours 0, theirs a figure    91 | theirs 0, ours a figure     5 | both 0     0
-- `20:28:13` nonOperatingIncomeExcludingInterest        both  2744  within 1%   0.9%  within 5%   1.2%  other sign 30.2% | ours 0, theirs a figure   939 | theirs 0, ours a figure   203 | both 0   521
-- `20:28:13` operatingIncome                            both  3548  within 1%  78.1%  within 5%  83.3%  other sign  0.0% | ours 0, theirs a figure   856 | theirs 0, ours a figure     0 | both 0     3
-- `20:28:13` totalOtherIncomeExpensesNet                both  3096  within 1%  73.7%  within 5%  77.2%  other sign  0.0% | ours 0, theirs a figure   826 | theirs 0, ours a figure    16 | both 0   469
-- `20:28:13` incomeBeforeTax                            both  3890  within 1%  93.7%  within 5%  95.4%  other sign  0.0% | ours 0, theirs a figure   517 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:13` incomeTaxExpense                           both  3768  within 1%  95.8%  within 5%  96.7%  other sign  0.6% | ours 0, theirs a figure    64 | theirs 0, ours a figure     4 | both 0   571
-- `20:28:13` netIncomeFromContinuingOperations          both  4403  within 1%  80.3%  within 5%  87.4%  other sign  0.0% | ours 0, theirs a figure     2 | theirs 0, ours a figure     2 | both 0     0
-- `20:28:13` netIncomeFromDiscontinuedOperations        both    91  within 1%  80.2%  within 5%  82.4%  other sign  1.1% | ours 0, theirs a figure    82 | theirs 0, ours a figure    19 | both 0  4215
-- `20:28:13` otherAdjustmentsToNetIncome                both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   134 | theirs 0, ours a figure     0 | both 0  4273
-- `20:28:13` netIncome                                  both  4405  within 1%  94.1%  within 5%  96.3%  other sign  0.0% | ours 0, theirs a figure     1 | theirs 0, ours a figure     0 | both 0     1
-- `20:28:13` netIncomeDeductions                        both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   261 | theirs 0, ours a figure     0 | both 0  4146
-- `20:28:13` bottomLineNetIncome                        both  4403  within 1%  83.0%  within 5%  89.7%  other sign  0.0% | ours 0, theirs a figure     2 | theirs 0, ours a figure     2 | both 0     0
-- `20:28:13` eps                                        both  4205  within 1%  78.1%  within 5%  87.2%  other sign  0.0% | ours 0, theirs a figure   198 | theirs 0, ours a figure     3 | both 0     1
-- `20:28:13` epsDiluted                                 both  4162  within 1%  78.3%  within 5%  86.9%  other sign  0.0% | ours 0, theirs a figure   241 | theirs 0, ours a figure     3 | both 0     1
-- `20:28:13` weightedAverageShsOut                      both  4241  within 1%  89.1%  within 5%  94.3%  other sign  0.0% | ours 0, theirs a figure   164 | theirs 0, ours a figure     2 | both 0     0
-- `20:28:13` weightedAverageShsOutDil                   both  4209  within 1%  87.9%  within 5%  93.8%  other sign  0.0% | ours 0, theirs a figure   196 | theirs 0, ours a figure     2 | both 0     0
-- `20:28:19` **balance-sheet-statement** - 8 paid files read, 5016 paid rows for the sampled companies, 4910 matched to a row of ours; fiscal year and period named alike in 4860 (99.0%)
-- `20:28:19`    newest period held, company by company: {'ours is OLDER': 25, 'the same newest period': 600, 'ours is newer': 81, 'the own bank does not stand in': 2}; older, e.g. A 2026-07-31<2026-10-31, AEE 2026-06-30<2026-09-30, BKE 2026-08-01<2026-10-31, C 2025-12-31<2026-09-30, CAL 2026-08-01<2026-10-31, COO 2026-07-31<2026-10-31, CTRN 2026-08-01<2026-10-31, D 2026-03-31<2026-09-30, DE 2026-08-02<2026-11-01, FR 2026-06-30<2026-09-30, HIW 2026-03-31<2026-09-30, HOV 2026-07-31<2026-10-31, HPP 2026-03-31<2026-09-30, IGC 2025-12-31<2026-03-31
-- `20:28:19` cashAndCashEquivalents                     both  4850  within 1%  90.1%  within 5%  92.7%  other sign  0.0% | ours 0, theirs a figure    40 | theirs 0, ours a figure     4 | both 0    16
-- `20:28:19` shortTermInvestments                       both   991  within 1%  93.4%  within 5%  94.2%  other sign  0.0% | ours 0, theirs a figure   723 | theirs 0, ours a figure    58 | both 0  3138
-- `20:28:19` cashAndShortTermInvestments                both  4853  within 1%  77.0%  within 5%  80.2%  other sign  0.0% | ours 0, theirs a figure    40 | theirs 0, ours a figure     2 | both 0    15
-- `20:28:19` netReceivables                             both  2903  within 1%  58.5%  within 5%  65.2%  other sign  0.0% | ours 0, theirs a figure  1428 | theirs 0, ours a figure    18 | both 0   561
-- `20:28:19` accountsReceivables                        both  2680  within 1%  85.4%  within 5%  88.1%  other sign  0.0% | ours 0, theirs a figure  1465 | theirs 0, ours a figure    12 | both 0   753
-- `20:28:19` otherReceivables                           both   513  within 1%  46.4%  within 5%  47.6%  other sign  0.0% | ours 0, theirs a figure  1417 | theirs 0, ours a figure    86 | both 0  2894
-- `20:28:19` inventory                                  both  2224  within 1%  95.6%  within 5%  96.1%  other sign  0.0% | ours 0, theirs a figure   280 | theirs 0, ours a figure    38 | both 0  2368
-- `20:28:19` prepaids                                   both   804  within 1%  84.7%  within 5%  85.6%  other sign  0.0% | ours 0, theirs a figure   975 | theirs 0, ours a figure   180 | both 0  2951
-- `20:28:19` otherCurrentAssets                         both  3482  within 1%  33.1%  within 5%  35.8%  other sign  0.0% | ours 0, theirs a figure   399 | theirs 0, ours a figure   335 | both 0   694
-- `20:28:19` totalCurrentAssets                         both  3944  within 1%  96.9%  within 5%  98.1%  other sign  0.0% | ours 0, theirs a figure   948 | theirs 0, ours a figure     0 | both 0    18
-- `20:28:19` propertyPlantEquipmentNet                  both  3618  within 1%  23.7%  within 5%  29.7%  other sign  0.0% | ours 0, theirs a figure   795 | theirs 0, ours a figure    27 | both 0   470
-- `20:28:19` goodwill                                   both  2874  within 1%  98.6%  within 5%  99.0%  other sign  0.0% | ours 0, theirs a figure    42 | theirs 0, ours a figure    26 | both 0  1968
-- `20:28:19` intangibleAssets                           both  2952  within 1%  89.0%  within 5%  89.9%  other sign  0.0% | ours 0, theirs a figure   436 | theirs 0, ours a figure    55 | both 0  1467
-- `20:28:19` goodwillAndIntangibleAssets                both  3497  within 1%  83.6%  within 5%  86.0%  other sign  0.0% | ours 0, theirs a figure   239 | theirs 0, ours a figure    28 | both 0  1146
-- `20:28:19` longTermInvestments                        both   582  within 1%  71.0%  within 5%  74.1%  other sign  0.0% | ours 0, theirs a figure  1967 | theirs 0, ours a figure    34 | both 0  2327
-- `20:28:19` taxAssets                                  both  1452  within 1%  97.7%  within 5%  98.2%  other sign  0.0% | ours 0, theirs a figure   142 | theirs 0, ours a figure    56 | both 0  3260
-- `20:28:19` otherNonCurrentAssets                      both  3597  within 1%  13.5%  within 5%  15.4%  other sign  0.1% | ours 0, theirs a figure   931 | theirs 0, ours a figure   253 | both 0   129
-- `20:28:19` totalNonCurrentAssets                      both  3927  within 1%  88.6%  within 5%  90.2%  other sign  0.0% | ours 0, theirs a figure   937 | theirs 0, ours a figure     0 | both 0    46
-- `20:28:19` otherAssets                                both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   208 | theirs 0, ours a figure     0 | both 0  4702
-- `20:28:19` totalAssets                                both  4908  within 1%  98.1%  within 5%  99.0%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     2 | both 0     0
-- `20:28:19` totalPayables                              both  3076  within 1%  57.4%  within 5%  63.4%  other sign  0.0% | ours 0, theirs a figure  1290 | theirs 0, ours a figure    18 | both 0   526
-- `20:28:19` accountPayables                            both  3076  within 1%  96.6%  within 5%  96.8%  other sign  0.0% | ours 0, theirs a figure  1212 | theirs 0, ours a figure    18 | both 0   604
-- `20:28:19` otherPayables                              both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure  1958 | theirs 0, ours a figure     0 | both 0  2952
-- `20:28:19` accruedExpenses                            both  1713  within 1%  37.2%  within 5%  39.6%  other sign  0.0% | ours 0, theirs a figure  1523 | theirs 0, ours a figure   284 | both 0  1390
-- `20:28:19` shortTermDebt                              both  1886  within 1%  67.4%  within 5%  69.7%  other sign  0.0% | ours 0, theirs a figure  1097 | theirs 0, ours a figure    77 | both 0  1850
-- `20:28:19` capitalLeaseObligationsCurrent             both  2215  within 1%  93.0%  within 5%  94.8%  other sign  0.0% | ours 0, theirs a figure    95 | theirs 0, ours a figure   859 | both 0  1741
-- `20:28:19` taxPayables                                both   791  within 1%  80.8%  within 5%  81.8%  other sign  0.0% | ours 0, theirs a figure   274 | theirs 0, ours a figure   547 | both 0  3298
-- `20:28:19` deferredRevenue                            both  1759  within 1%  86.6%  within 5%  88.1%  other sign  0.0% | ours 0, theirs a figure   417 | theirs 0, ours a figure   318 | both 0  2416
-- `20:28:19` otherCurrentLiabilities                    both  2951  within 1%   9.6%  within 5%  12.5%  other sign  0.1% | ours 0, theirs a figure   840 | theirs 0, ours a figure   647 | both 0   472
-- `20:28:19` totalCurrentLiabilities                    both  3930  within 1%  98.0%  within 5%  98.7%  other sign  0.0% | ours 0, theirs a figure   939 | theirs 0, ours a figure     1 | both 0    40
-- `20:28:19` longTermDebt                               both  2692  within 1%  82.5%  within 5%  86.6%  other sign  0.0% | ours 0, theirs a figure   954 | theirs 0, ours a figure    44 | both 0  1220
-- `20:28:19` capitalLeaseObligationsNonCurrent          both  2913  within 1%  92.0%  within 5%  93.5%  other sign  0.0% | ours 0, theirs a figure   451 | theirs 0, ours a figure   289 | both 0  1257
-- `20:28:19` deferredRevenueNonCurrent                  both   734  within 1%  94.7%  within 5%  96.2%  other sign  0.0% | ours 0, theirs a figure   146 | theirs 0, ours a figure   197 | both 0  3833
-- `20:28:19` deferredTaxLiabilitiesNonCurrent           both  1839  within 1%  95.2%  within 5%  95.6%  other sign  0.0% | ours 0, theirs a figure   192 | theirs 0, ours a figure    57 | both 0  2822
-- `20:28:19` otherNonCurrentLiabilities                 both  3182  within 1%  60.2%  within 5%  62.6%  other sign  0.0% | ours 0, theirs a figure   909 | theirs 0, ours a figure   165 | both 0   654
-- `20:28:19` totalNonCurrentLiabilities                 both  3839  within 1%  95.2%  within 5%  96.7%  other sign  0.0% | ours 0, theirs a figure   957 | theirs 0, ours a figure     2 | both 0   112
-- `20:28:19` otherLiabilities                           both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure    60 | theirs 0, ours a figure     0 | both 0  4850
-- `20:28:19` capitalLeaseObligations                    both  3076  within 1%  70.7%  within 5%  72.8%  other sign  0.0% | ours 0, theirs a figure   456 | theirs 0, ours a figure   262 | both 0  1116
-- `20:28:19` totalLiabilities                           both  4903  within 1%  96.1%  within 5%  97.7%  other sign  0.0% | ours 0, theirs a figure     7 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:19` treasuryStock                              both  1751  within 1%  99.0%  within 5%  99.2%  other sign  0.2% | ours 0, theirs a figure    70 | theirs 0, ours a figure    36 | both 0  3053
-- `20:28:19` preferredStock                             both   289  within 1%  96.2%  within 5%  96.2%  other sign  0.0% | ours 0, theirs a figure   301 | theirs 0, ours a figure     9 | both 0  4311
-- `20:28:19` commonStock                                both  3686  within 1%  96.7%  within 5%  97.1%  other sign  0.0% | ours 0, theirs a figure   867 | theirs 0, ours a figure    13 | both 0   344
-- `20:28:19` retainedEarnings                           both  4727  within 1%  98.1%  within 5%  98.8%  other sign  0.0% | ours 0, theirs a figure   115 | theirs 0, ours a figure    20 | both 0    48
-- `20:28:19` additionalPaidInCapital                    both  4221  within 1%  99.1%  within 5%  99.3%  other sign  0.0% | ours 0, theirs a figure    57 | theirs 0, ours a figure    96 | both 0   536
-- `20:28:19` accumulatedOtherComprehensiveIncomeLoss    both  3530  within 1%  96.6%  within 5%  97.1%  other sign  0.1% | ours 0, theirs a figure   161 | theirs 0, ours a figure    28 | both 0  1191
-- `20:28:19` otherTotalStockholdersEquity               both   269  within 1%  52.8%  within 5%  59.1%  other sign  0.4% | ours 0, theirs a figure   159 | theirs 0, ours a figure  1290 | both 0  3192
-- `20:28:19` totalStockholdersEquity                    both  4900  within 1%  92.5%  within 5%  93.7%  other sign  0.0% | ours 0, theirs a figure     7 | theirs 0, ours a figure     3 | both 0     0
-- `20:28:19` totalEquity                                both  4903  within 1%  88.1%  within 5%  91.3%  other sign  0.0% | ours 0, theirs a figure     7 | theirs 0, ours a figure     0 | both 0     0
-- `20:28:19` minorityInterest                           both  1288  within 1%  82.5%  within 5%  83.8%  other sign  0.0% | ours 0, theirs a figure   192 | theirs 0, ours a figure    14 | both 0  3416
-- `20:28:19` totalLiabilitiesAndTotalEquity             both  4909  within 1%  97.9%  within 5%  98.8%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     1 | both 0     0
-- `20:28:19` totalInvestments                           both  1281  within 1%  63.9%  within 5%  67.8%  other sign  0.0% | ours 0, theirs a figure  1846 | theirs 0, ours a figure    40 | both 0  1743
-- `20:28:19` totalDebt                                  both  2878  within 1%  22.2%  within 5%  37.3%  other sign  0.0% | ours 0, theirs a figure  1809 | theirs 0, ours a figure     1 | both 0   222
-- `20:28:19` netDebt                                    both  2946  within 1%  19.6%  within 5%  33.2%  other sign  0.0% | ours 0, theirs a figure  1954 | theirs 0, ours a figure     0 | both 0    10
-- `20:28:23` **cash-flow-statement** - 8 paid files read, 4976 paid rows for the sampled companies, 4872 matched to a row of ours; fiscal year and period named alike in 4820 (98.9%)
-- `20:28:23`    newest period held, company by company: {'the same newest period': 584, 'ours is OLDER': 19, 'ours is newer': 98, 'the own bank does not stand in': 7}; older, e.g. AEE 2026-06-30<2026-09-30, C 2025-12-31<2026-09-30, D 2026-03-31<2026-09-30, FR 2026-06-30<2026-09-30, HIW 2026-03-31<2026-09-30, HPP 2026-03-31<2026-09-30, IGC 2025-12-31<2026-03-31, KIM 2026-06-30<2026-09-30, MAA 2026-03-31<2026-09-30, MLGO 2023-03-31<2026-06-30, MPT 2026-03-31<2026-09-30, NEE 2026-03-31<2026-09-30, NGVC 2026-06-30<2026-09-30, NWN 2026-06-30<2026-09-30
-- `20:28:23` netIncome                                  both  4854  within 1%  80.6%  within 5%  87.1%  other sign  0.0% | ours 0, theirs a figure     3 | theirs 0, ours a figure    14 | both 0     1
-- `20:28:23` depreciationAndAmortization                both  4364  within 1%  66.9%  within 5%  70.8%  other sign  0.0% | ours 0, theirs a figure   225 | theirs 0, ours a figure    40 | both 0   243
-- `20:28:23` deferredIncomeTax                          both  2119  within 1%  89.3%  within 5%  90.3%  other sign  0.1% | ours 0, theirs a figure   487 | theirs 0, ours a figure   115 | both 0  2151
-- `20:28:23` stockBasedCompensation                     both  3770  within 1%  90.3%  within 5%  91.6%  other sign  0.2% | ours 0, theirs a figure   166 | theirs 0, ours a figure   383 | both 0   553
-- `20:28:23` changeInWorkingCapital                     both  4787  within 1%   4.4%  within 5%  13.3%  other sign  0.1% | ours 0, theirs a figure     5 | theirs 0, ours a figure    79 | both 0     1
-- `20:28:23` accountsReceivables                        both  2568  within 1%  75.8%  within 5%  78.7%  other sign  0.1% | ours 0, theirs a figure  1167 | theirs 0, ours a figure    25 | both 0  1112
-- `20:28:23` inventory                                  both  2023  within 1%  92.2%  within 5%  93.5%  other sign  0.0% | ours 0, theirs a figure   160 | theirs 0, ours a figure    25 | both 0  2664
-- `20:28:23` accountsPayables                           both  2946  within 1%  92.0%  within 5%  92.9%  other sign  0.0% | ours 0, theirs a figure   732 | theirs 0, ours a figure   374 | both 0   820
-- `20:28:23` otherWorkingCapital                        both  4727  within 1%   2.5%  within 5%   7.2%  other sign  0.2% | ours 0, theirs a figure     4 | theirs 0, ours a figure   140 | both 0     1
-- `20:28:23` otherNonCashItems                          both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure  4773 | theirs 0, ours a figure     0 | both 0    99
-- `20:28:23` netCashProvidedByOperatingActivities       both  4864  within 1%  94.2%  within 5%  95.9%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     7 | both 0     1
-- `20:28:23` investmentsInPropertyPlantAndEquipment     both  3677  within 1%  85.5%  within 5%  86.8%  other sign  0.0% | ours 0, theirs a figure   428 | theirs 0, ours a figure    71 | both 0   696
-- `20:28:23` acquisitionsNet                            both   512  within 1%  73.8%  within 5%  77.5%  other sign  0.0% | ours 0, theirs a figure   856 | theirs 0, ours a figure    34 | both 0  3470
-- `20:28:23` purchasesOfInvestments                     both  1237  within 1%  70.1%  within 5%  77.0%  other sign  0.1% | ours 0, theirs a figure   782 | theirs 0, ours a figure    38 | both 0  2815
-- `20:28:23` salesMaturitiesOfInvestments               both  1103  within 1%  61.2%  within 5%  66.8%  other sign  0.0% | ours 0, theirs a figure   935 | theirs 0, ours a figure    37 | both 0  2797
-- `20:28:23` otherInvestingActivities                   both  2946  within 1%  37.7%  within 5%  41.8%  other sign  0.2% | ours 0, theirs a figure    85 | theirs 0, ours a figure   716 | both 0  1125
-- `20:28:23` netCashProvidedByInvestingActivities       both  4518  within 1%  95.6%  within 5%  96.7%  other sign  0.0% | ours 0, theirs a figure    75 | theirs 0, ours a figure     7 | both 0   272
-- `20:28:23` netDebtIssuance                            both  1486  within 1%  45.3%  within 5%  49.7%  other sign  0.1% | ours 0, theirs a figure  2004 | theirs 0, ours a figure    27 | both 0  1355
-- `20:28:23` longTermNetDebtIssuance                    both  1342  within 1%  54.7%  within 5%  59.5%  other sign  0.1% | ours 0, theirs a figure  1878 | theirs 0, ours a figure    42 | both 0  1610
-- `20:28:23` shortTermNetDebtIssuance                   both   317  within 1%  80.1%  within 5%  81.4%  other sign  0.0% | ours 0, theirs a figure   876 | theirs 0, ours a figure    23 | both 0  3656
-- `20:28:23` netStockIssuance                           both  2739  within 1%  67.1%  within 5%  72.5%  other sign  0.0% | ours 0, theirs a figure   975 | theirs 0, ours a figure    69 | both 0  1089
-- `20:28:23` netCommonStockIssuance                     both  2739  within 1%  68.4%  within 5%  73.9%  other sign  0.0% | ours 0, theirs a figure   980 | theirs 0, ours a figure    69 | both 0  1084
-- `20:28:23` commonStockIssuance                        both  1507  within 1%  72.5%  within 5%  75.8%  other sign  0.1% | ours 0, theirs a figure   848 | theirs 0, ours a figure   209 | both 0  2308
-- `20:28:23` commonStockRepurchased                     both  1686  within 1%  88.8%  within 5%  90.7%  other sign  0.0% | ours 0, theirs a figure   507 | theirs 0, ours a figure    39 | both 0  2640
-- `20:28:23` netPreferredStockIssuance                  both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure    79 | theirs 0, ours a figure     0 | both 0  4793
-- `20:28:23` netDividendsPaid                           both  1791  within 1%  90.6%  within 5%  92.5%  other sign  0.1% | ours 0, theirs a figure   336 | theirs 0, ours a figure     5 | both 0  2740
-- `20:28:23` commonDividendsPaid                        both  1763  within 1%  96.9%  within 5%  97.2%  other sign  0.0% | ours 0, theirs a figure   232 | theirs 0, ours a figure    33 | both 0  2844
-- `20:28:23` preferredDividendsPaid                     both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   250 | theirs 0, ours a figure     0 | both 0  4622
-- `20:28:23` otherFinancingActivities                   both  3483  within 1%  20.6%  within 5%  24.7%  other sign  0.1% | ours 0, theirs a figure    71 | theirs 0, ours a figure   933 | both 0   385
-- `20:28:23` netCashProvidedByFinancingActivities       both  4644  within 1%  95.0%  within 5%  96.4%  other sign  0.0% | ours 0, theirs a figure    44 | theirs 0, ours a figure    12 | both 0   172
-- `20:28:23` effectOfForexChangesOnCash                 both  1575  within 1%  88.3%  within 5%  89.3%  other sign  0.0% | ours 0, theirs a figure   889 | theirs 0, ours a figure     1 | both 0  2407
-- `20:28:23` netChangeInCash                            both  4844  within 1%  92.1%  within 5%  94.4%  other sign  0.0% | ours 0, theirs a figure     1 | theirs 0, ours a figure     5 | both 0    22
-- `20:28:23` cashAtEndOfPeriod                          both  4709  within 1%  92.2%  within 5%  95.1%  other sign  0.0% | ours 0, theirs a figure   138 | theirs 0, ours a figure     9 | both 0    16
-- `20:28:23` cashAtBeginningOfPeriod                    both  4718  within 1%  92.4%  within 5%  95.2%  other sign  0.0% | ours 0, theirs a figure   126 | theirs 0, ours a figure    10 | both 0    18
-- `20:28:23` operatingCashFlow                          both  4864  within 1%  94.2%  within 5%  95.9%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     7 | both 0     1
-- `20:28:23` capitalExpenditure                         both  3721  within 1%  83.6%  within 5%  85.2%  other sign  0.0% | ours 0, theirs a figure   537 | theirs 0, ours a figure    27 | both 0   587
-- `20:28:23` freeCashFlow                               both  4862  within 1%  76.5%  within 5%  81.2%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     8 | both 0     2
-- `20:28:23` incomeTaxesPaid                            both  1315  within 1%  87.3%  within 5%  88.1%  other sign  1.1% | ours 0, theirs a figure    79 | theirs 0, ours a figure   764 | both 0  2714
-- `20:28:23` interestPaid                               both  1659  within 1%  90.8%  within 5%  91.3%  other sign  0.4% | ours 0, theirs a figure    90 | theirs 0, ours a figure   901 | both 0  2222
+- `20:32:35` **income-statement** - 8 paid files read, 5021 paid rows for the sampled companies, 4407 matched to a row of ours; fiscal year and period named alike in 4355 (98.8%)
+- `20:32:35`    newest period held, company by company: {'ours is OLDER': 25, 'the same newest period': 529, 'the own bank does not stand in': 80, 'ours is newer': 74}; older, e.g. A 2026-07-31<2026-10-31, AEE 2026-06-30<2026-09-30, BKE 2026-08-01<2026-10-31, C 2025-12-31<2026-09-30, CAL 2026-08-01<2026-10-31, COO 2026-07-31<2026-10-31, CTRN 2026-08-01<2026-10-31, D 2026-03-31<2026-09-30, DE 2026-08-02<2026-11-01, FR 2026-06-30<2026-09-30, HIW 2026-03-31<2026-09-30, HOV 2026-07-31<2026-10-31, HPP 2026-03-31<2026-09-30, IGC 2025-12-31<2026-03-31
+- `20:32:35` revenue                                    both  4356  within 1%  91.6%  within 5%  94.5%  other sign  0.0% | ours 0, theirs a figure     2 | theirs 0, ours a figure     2 | both 0    47
+- `20:32:35` costOfRevenue                              both  2603  within 1%  79.1%  within 5%  85.9%  other sign  0.0% | ours 0, theirs a figure  1670 | theirs 0, ours a figure     3 | both 0   131
+- `20:32:35` grossProfit                                both  2619  within 1%  77.0%  within 5%  82.7%  other sign  0.0% | ours 0, theirs a figure  1749 | theirs 0, ours a figure     2 | both 0    37
+- `20:32:35` researchAndDevelopmentExpenses             both  1600  within 1%  92.8%  within 5%  95.2%  other sign  0.0% | ours 0, theirs a figure    70 | theirs 0, ours a figure    20 | both 0  2717
+- `20:32:35` generalAndAdministrativeExpenses           both  1718  within 1%  83.4%  within 5%  86.7%  other sign  0.1% | ours 0, theirs a figure  1009 | theirs 0, ours a figure   137 | both 0  1543
+- `20:32:35` sellingAndMarketingExpenses                both   862  within 1%  91.5%  within 5%  92.9%  other sign  0.6% | ours 0, theirs a figure   529 | theirs 0, ours a figure    63 | both 0  2953
+- `20:32:35` sellingGeneralAndAdministrativeExpenses    both  3523  within 1%  80.1%  within 5%  85.3%  other sign  0.0% | ours 0, theirs a figure   595 | theirs 0, ours a figure   114 | both 0   175
+- `20:32:35` otherExpenses                              both  1343  within 1%  47.2%  within 5%  49.4%  other sign  0.1% | ours 0, theirs a figure  1436 | theirs 0, ours a figure   466 | both 0  1162
+- `20:32:35` operatingExpenses                          both  3028  within 1%  61.3%  within 5%  69.5%  other sign  0.0% | ours 0, theirs a figure  1354 | theirs 0, ours a figure     8 | both 0    17
+- `20:32:35` costAndExpenses                            both  3746  within 1%  80.7%  within 5%  88.8%  other sign  0.0% | ours 0, theirs a figure   658 | theirs 0, ours a figure     1 | both 0     2
+- `20:32:35` netInterestIncome                          both  3291  within 1%  58.3%  within 5%  62.2%  other sign  0.5% | ours 0, theirs a figure   889 | theirs 0, ours a figure    36 | both 0   191
+- `20:32:35` interestIncome                             both  1357  within 1%  89.4%  within 5%  91.0%  other sign  0.2% | ours 0, theirs a figure  1214 | theirs 0, ours a figure   166 | both 0  1670
+- `20:32:35` interestExpense                            both  2998  within 1%  85.9%  within 5%  88.7%  other sign  0.6% | ours 0, theirs a figure   722 | theirs 0, ours a figure    53 | both 0   634
+- `20:32:35` depreciationAndAmortization                both  4025  within 1%  68.7%  within 5%  72.5%  other sign  0.0% | ours 0, theirs a figure   163 | theirs 0, ours a figure   135 | both 0    84
+- `20:32:35` ebitda                                     both  4311  within 1%  38.9%  within 5%  52.8%  other sign  0.0% | ours 0, theirs a figure    93 | theirs 0, ours a figure     3 | both 0     0
+- `20:32:35` ebit                                       both  4311  within 1%  53.5%  within 5%  63.4%  other sign  0.0% | ours 0, theirs a figure    91 | theirs 0, ours a figure     5 | both 0     0
+- `20:32:35` nonOperatingIncomeExcludingInterest        both  2852  within 1%  51.8%  within 5%  54.7%  other sign  0.7% | ours 0, theirs a figure   831 | theirs 0, ours a figure   220 | both 0   504
+- `20:32:35` operatingIncome                            both  4313  within 1%  74.2%  within 5%  79.4%  other sign  0.0% | ours 0, theirs a figure    91 | theirs 0, ours a figure     3 | both 0     0
+- `20:32:35` totalOtherIncomeExpensesNet                both  3112  within 1%  73.6%  within 5%  77.0%  other sign  0.0% | ours 0, theirs a figure   810 | theirs 0, ours a figure    16 | both 0   469
+- `20:32:35` incomeBeforeTax                            both  3890  within 1%  93.7%  within 5%  95.4%  other sign  0.0% | ours 0, theirs a figure   517 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:35` incomeTaxExpense                           both  3768  within 1%  95.8%  within 5%  96.7%  other sign  0.6% | ours 0, theirs a figure    64 | theirs 0, ours a figure     4 | both 0   571
+- `20:32:35` netIncomeFromContinuingOperations          both  4403  within 1%  80.3%  within 5%  87.4%  other sign  0.0% | ours 0, theirs a figure     2 | theirs 0, ours a figure     2 | both 0     0
+- `20:32:35` netIncomeFromDiscontinuedOperations        both    91  within 1%  80.2%  within 5%  82.4%  other sign  1.1% | ours 0, theirs a figure    82 | theirs 0, ours a figure    19 | both 0  4215
+- `20:32:35` otherAdjustmentsToNetIncome                both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   134 | theirs 0, ours a figure     0 | both 0  4273
+- `20:32:35` netIncome                                  both  4405  within 1%  94.1%  within 5%  96.3%  other sign  0.0% | ours 0, theirs a figure     1 | theirs 0, ours a figure     0 | both 0     1
+- `20:32:35` netIncomeDeductions                        both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   261 | theirs 0, ours a figure     0 | both 0  4146
+- `20:32:35` bottomLineNetIncome                        both  4403  within 1%  83.0%  within 5%  89.7%  other sign  0.0% | ours 0, theirs a figure     2 | theirs 0, ours a figure     2 | both 0     0
+- `20:32:35` eps                                        both  4205  within 1%  78.1%  within 5%  87.2%  other sign  0.0% | ours 0, theirs a figure   198 | theirs 0, ours a figure     3 | both 0     1
+- `20:32:35` epsDiluted                                 both  4162  within 1%  78.3%  within 5%  86.9%  other sign  0.0% | ours 0, theirs a figure   241 | theirs 0, ours a figure     3 | both 0     1
+- `20:32:35` weightedAverageShsOut                      both  4241  within 1%  89.1%  within 5%  94.3%  other sign  0.0% | ours 0, theirs a figure   164 | theirs 0, ours a figure     2 | both 0     0
+- `20:32:35` weightedAverageShsOutDil                   both  4209  within 1%  87.9%  within 5%  93.8%  other sign  0.0% | ours 0, theirs a figure   196 | theirs 0, ours a figure     2 | both 0     0
+- `20:32:41` **balance-sheet-statement** - 8 paid files read, 5016 paid rows for the sampled companies, 4910 matched to a row of ours; fiscal year and period named alike in 4860 (99.0%)
+- `20:32:41`    newest period held, company by company: {'ours is OLDER': 25, 'the same newest period': 600, 'ours is newer': 81, 'the own bank does not stand in': 2}; older, e.g. A 2026-07-31<2026-10-31, AEE 2026-06-30<2026-09-30, BKE 2026-08-01<2026-10-31, C 2025-12-31<2026-09-30, CAL 2026-08-01<2026-10-31, COO 2026-07-31<2026-10-31, CTRN 2026-08-01<2026-10-31, D 2026-03-31<2026-09-30, DE 2026-08-02<2026-11-01, FR 2026-06-30<2026-09-30, HIW 2026-03-31<2026-09-30, HOV 2026-07-31<2026-10-31, HPP 2026-03-31<2026-09-30, IGC 2025-12-31<2026-03-31
+- `20:32:41` cashAndCashEquivalents                     both  4850  within 1%  90.1%  within 5%  92.7%  other sign  0.0% | ours 0, theirs a figure    40 | theirs 0, ours a figure     4 | both 0    16
+- `20:32:41` shortTermInvestments                       both   991  within 1%  93.4%  within 5%  94.2%  other sign  0.0% | ours 0, theirs a figure   723 | theirs 0, ours a figure    58 | both 0  3138
+- `20:32:41` cashAndShortTermInvestments                both  4853  within 1%  77.0%  within 5%  80.2%  other sign  0.0% | ours 0, theirs a figure    40 | theirs 0, ours a figure     2 | both 0    15
+- `20:32:41` netReceivables                             both  2903  within 1%  58.5%  within 5%  65.2%  other sign  0.0% | ours 0, theirs a figure  1428 | theirs 0, ours a figure    18 | both 0   561
+- `20:32:41` accountsReceivables                        both  2680  within 1%  85.4%  within 5%  88.1%  other sign  0.0% | ours 0, theirs a figure  1465 | theirs 0, ours a figure    12 | both 0   753
+- `20:32:41` otherReceivables                           both   513  within 1%  46.4%  within 5%  47.6%  other sign  0.0% | ours 0, theirs a figure  1417 | theirs 0, ours a figure    86 | both 0  2894
+- `20:32:41` inventory                                  both  2224  within 1%  95.6%  within 5%  96.1%  other sign  0.0% | ours 0, theirs a figure   280 | theirs 0, ours a figure    38 | both 0  2368
+- `20:32:41` prepaids                                   both   804  within 1%  84.7%  within 5%  85.6%  other sign  0.0% | ours 0, theirs a figure   975 | theirs 0, ours a figure   180 | both 0  2951
+- `20:32:41` otherCurrentAssets                         both  3482  within 1%  33.1%  within 5%  35.8%  other sign  0.0% | ours 0, theirs a figure   399 | theirs 0, ours a figure   335 | both 0   694
+- `20:32:41` totalCurrentAssets                         both  3944  within 1%  96.9%  within 5%  98.1%  other sign  0.0% | ours 0, theirs a figure   948 | theirs 0, ours a figure     0 | both 0    18
+- `20:32:41` propertyPlantEquipmentNet                  both  3618  within 1%  23.7%  within 5%  29.7%  other sign  0.0% | ours 0, theirs a figure   795 | theirs 0, ours a figure    27 | both 0   470
+- `20:32:41` goodwill                                   both  2874  within 1%  98.6%  within 5%  99.0%  other sign  0.0% | ours 0, theirs a figure    42 | theirs 0, ours a figure    26 | both 0  1968
+- `20:32:41` intangibleAssets                           both  2952  within 1%  89.0%  within 5%  89.9%  other sign  0.0% | ours 0, theirs a figure   436 | theirs 0, ours a figure    55 | both 0  1467
+- `20:32:41` goodwillAndIntangibleAssets                both  3497  within 1%  83.6%  within 5%  86.0%  other sign  0.0% | ours 0, theirs a figure   239 | theirs 0, ours a figure    28 | both 0  1146
+- `20:32:41` longTermInvestments                        both   582  within 1%  71.0%  within 5%  74.1%  other sign  0.0% | ours 0, theirs a figure  1967 | theirs 0, ours a figure    34 | both 0  2327
+- `20:32:41` taxAssets                                  both  1452  within 1%  97.7%  within 5%  98.2%  other sign  0.0% | ours 0, theirs a figure   142 | theirs 0, ours a figure    56 | both 0  3260
+- `20:32:41` otherNonCurrentAssets                      both  3606  within 1%  11.1%  within 5%  12.9%  other sign  0.0% | ours 0, theirs a figure   922 | theirs 0, ours a figure   253 | both 0   129
+- `20:32:41` totalNonCurrentAssets                      both  3927  within 1%  96.3%  within 5%  97.8%  other sign  0.0% | ours 0, theirs a figure   937 | theirs 0, ours a figure     0 | both 0    46
+- `20:32:41` otherAssets                                both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   208 | theirs 0, ours a figure     0 | both 0  4702
+- `20:32:41` totalAssets                                both  4908  within 1%  98.1%  within 5%  99.0%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     2 | both 0     0
+- `20:32:41` totalPayables                              both  3076  within 1%  57.4%  within 5%  63.4%  other sign  0.0% | ours 0, theirs a figure  1290 | theirs 0, ours a figure    18 | both 0   526
+- `20:32:41` accountPayables                            both  3076  within 1%  96.6%  within 5%  96.8%  other sign  0.0% | ours 0, theirs a figure  1212 | theirs 0, ours a figure    18 | both 0   604
+- `20:32:41` otherPayables                              both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure  1958 | theirs 0, ours a figure     0 | both 0  2952
+- `20:32:41` accruedExpenses                            both  1713  within 1%  37.2%  within 5%  39.6%  other sign  0.0% | ours 0, theirs a figure  1523 | theirs 0, ours a figure   284 | both 0  1390
+- `20:32:41` shortTermDebt                              both  1886  within 1%  67.4%  within 5%  69.7%  other sign  0.0% | ours 0, theirs a figure  1097 | theirs 0, ours a figure    77 | both 0  1850
+- `20:32:41` capitalLeaseObligationsCurrent             both  2215  within 1%  93.0%  within 5%  94.8%  other sign  0.0% | ours 0, theirs a figure    95 | theirs 0, ours a figure   859 | both 0  1741
+- `20:32:41` taxPayables                                both   791  within 1%  80.8%  within 5%  81.8%  other sign  0.0% | ours 0, theirs a figure   274 | theirs 0, ours a figure   547 | both 0  3298
+- `20:32:41` deferredRevenue                            both  1759  within 1%  86.6%  within 5%  88.1%  other sign  0.0% | ours 0, theirs a figure   417 | theirs 0, ours a figure   318 | both 0  2416
+- `20:32:41` otherCurrentLiabilities                    both  2951  within 1%   9.6%  within 5%  12.5%  other sign  0.1% | ours 0, theirs a figure   840 | theirs 0, ours a figure   647 | both 0   472
+- `20:32:41` totalCurrentLiabilities                    both  3930  within 1%  98.0%  within 5%  98.7%  other sign  0.0% | ours 0, theirs a figure   939 | theirs 0, ours a figure     1 | both 0    40
+- `20:32:41` longTermDebt                               both  2692  within 1%  82.5%  within 5%  86.6%  other sign  0.0% | ours 0, theirs a figure   954 | theirs 0, ours a figure    44 | both 0  1220
+- `20:32:41` capitalLeaseObligationsNonCurrent          both  2913  within 1%  92.0%  within 5%  93.5%  other sign  0.0% | ours 0, theirs a figure   451 | theirs 0, ours a figure   289 | both 0  1257
+- `20:32:41` deferredRevenueNonCurrent                  both   734  within 1%  94.7%  within 5%  96.2%  other sign  0.0% | ours 0, theirs a figure   146 | theirs 0, ours a figure   197 | both 0  3833
+- `20:32:41` deferredTaxLiabilitiesNonCurrent           both  1839  within 1%  95.2%  within 5%  95.6%  other sign  0.0% | ours 0, theirs a figure   192 | theirs 0, ours a figure    57 | both 0  2822
+- `20:32:41` otherNonCurrentLiabilities                 both  3182  within 1%  60.5%  within 5%  63.1%  other sign  0.0% | ours 0, theirs a figure   909 | theirs 0, ours a figure   165 | both 0   654
+- `20:32:41` totalNonCurrentLiabilities                 both  3839  within 1%  95.4%  within 5%  97.3%  other sign  0.0% | ours 0, theirs a figure   957 | theirs 0, ours a figure     2 | both 0   112
+- `20:32:41` otherLiabilities                           both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure    60 | theirs 0, ours a figure     0 | both 0  4850
+- `20:32:41` capitalLeaseObligations                    both  3076  within 1%  70.7%  within 5%  72.8%  other sign  0.0% | ours 0, theirs a figure   456 | theirs 0, ours a figure   262 | both 0  1116
+- `20:32:41` totalLiabilities                           both  4903  within 1%  96.1%  within 5%  97.7%  other sign  0.0% | ours 0, theirs a figure     7 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:41` treasuryStock                              both  1751  within 1%  99.0%  within 5%  99.2%  other sign  0.2% | ours 0, theirs a figure    70 | theirs 0, ours a figure    36 | both 0  3053
+- `20:32:41` preferredStock                             both   289  within 1%  96.2%  within 5%  96.2%  other sign  0.0% | ours 0, theirs a figure   301 | theirs 0, ours a figure     9 | both 0  4311
+- `20:32:41` commonStock                                both  3686  within 1%  96.7%  within 5%  97.1%  other sign  0.0% | ours 0, theirs a figure   867 | theirs 0, ours a figure    13 | both 0   344
+- `20:32:41` retainedEarnings                           both  4727  within 1%  98.1%  within 5%  98.8%  other sign  0.0% | ours 0, theirs a figure   115 | theirs 0, ours a figure    20 | both 0    48
+- `20:32:41` additionalPaidInCapital                    both  4221  within 1%  99.1%  within 5%  99.3%  other sign  0.0% | ours 0, theirs a figure    57 | theirs 0, ours a figure    96 | both 0   536
+- `20:32:41` accumulatedOtherComprehensiveIncomeLoss    both  3530  within 1%  96.6%  within 5%  97.1%  other sign  0.1% | ours 0, theirs a figure   161 | theirs 0, ours a figure    28 | both 0  1191
+- `20:32:41` otherTotalStockholdersEquity               both   269  within 1%  52.8%  within 5%  59.1%  other sign  0.4% | ours 0, theirs a figure   159 | theirs 0, ours a figure  1290 | both 0  3192
+- `20:32:41` totalStockholdersEquity                    both  4900  within 1%  92.5%  within 5%  93.7%  other sign  0.0% | ours 0, theirs a figure     7 | theirs 0, ours a figure     3 | both 0     0
+- `20:32:41` totalEquity                                both  4903  within 1%  88.1%  within 5%  91.3%  other sign  0.0% | ours 0, theirs a figure     7 | theirs 0, ours a figure     0 | both 0     0
+- `20:32:41` minorityInterest                           both  1288  within 1%  82.5%  within 5%  83.8%  other sign  0.0% | ours 0, theirs a figure   192 | theirs 0, ours a figure    14 | both 0  3416
+- `20:32:41` totalLiabilitiesAndTotalEquity             both  4909  within 1%  97.9%  within 5%  98.8%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     1 | both 0     0
+- `20:32:41` totalInvestments                           both  1281  within 1%  63.9%  within 5%  67.8%  other sign  0.0% | ours 0, theirs a figure  1846 | theirs 0, ours a figure    40 | both 0  1743
+- `20:32:41` totalDebt                                  both  4142  within 1%  60.2%  within 5%  68.8%  other sign  0.0% | ours 0, theirs a figure   545 | theirs 0, ours a figure    15 | both 0   208
+- `20:32:41` netDebt                                    both  4170  within 1%  56.4%  within 5%  65.8%  other sign  0.0% | ours 0, theirs a figure   730 | theirs 0, ours a figure     0 | both 0    10
+- `20:32:46` **cash-flow-statement** - 8 paid files read, 4976 paid rows for the sampled companies, 4872 matched to a row of ours; fiscal year and period named alike in 4820 (98.9%)
+- `20:32:46`    newest period held, company by company: {'the same newest period': 584, 'ours is OLDER': 19, 'ours is newer': 98, 'the own bank does not stand in': 7}; older, e.g. AEE 2026-06-30<2026-09-30, C 2025-12-31<2026-09-30, D 2026-03-31<2026-09-30, FR 2026-06-30<2026-09-30, HIW 2026-03-31<2026-09-30, HPP 2026-03-31<2026-09-30, IGC 2025-12-31<2026-03-31, KIM 2026-06-30<2026-09-30, MAA 2026-03-31<2026-09-30, MLGO 2023-03-31<2026-06-30, MPT 2026-03-31<2026-09-30, NEE 2026-03-31<2026-09-30, NGVC 2026-06-30<2026-09-30, NWN 2026-06-30<2026-09-30
+- `20:32:46` netIncome                                  both  4854  within 1%  80.6%  within 5%  87.1%  other sign  0.0% | ours 0, theirs a figure     3 | theirs 0, ours a figure    14 | both 0     1
+- `20:32:46` depreciationAndAmortization                both  4364  within 1%  66.9%  within 5%  70.8%  other sign  0.0% | ours 0, theirs a figure   225 | theirs 0, ours a figure    40 | both 0   243
+- `20:32:46` deferredIncomeTax                          both  2119  within 1%  89.3%  within 5%  90.3%  other sign  0.1% | ours 0, theirs a figure   487 | theirs 0, ours a figure   115 | both 0  2151
+- `20:32:46` stockBasedCompensation                     both  3770  within 1%  90.3%  within 5%  91.6%  other sign  0.2% | ours 0, theirs a figure   166 | theirs 0, ours a figure   383 | both 0   553
+- `20:32:46` changeInWorkingCapital                     both  4787  within 1%   4.4%  within 5%  13.3%  other sign  0.1% | ours 0, theirs a figure     5 | theirs 0, ours a figure    79 | both 0     1
+- `20:32:46` accountsReceivables                        both  2568  within 1%  75.8%  within 5%  78.7%  other sign  0.1% | ours 0, theirs a figure  1167 | theirs 0, ours a figure    25 | both 0  1112
+- `20:32:46` inventory                                  both  2023  within 1%  92.2%  within 5%  93.5%  other sign  0.0% | ours 0, theirs a figure   160 | theirs 0, ours a figure    25 | both 0  2664
+- `20:32:46` accountsPayables                           both  2946  within 1%  92.0%  within 5%  92.9%  other sign  0.0% | ours 0, theirs a figure   732 | theirs 0, ours a figure   374 | both 0   820
+- `20:32:46` otherWorkingCapital                        both  4727  within 1%   2.5%  within 5%   7.2%  other sign  0.2% | ours 0, theirs a figure     4 | theirs 0, ours a figure   140 | both 0     1
+- `20:32:46` otherNonCashItems                          both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure  4773 | theirs 0, ours a figure     0 | both 0    99
+- `20:32:46` netCashProvidedByOperatingActivities       both  4864  within 1%  94.2%  within 5%  95.9%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     7 | both 0     1
+- `20:32:46` investmentsInPropertyPlantAndEquipment     both  3677  within 1%  85.5%  within 5%  86.8%  other sign  0.0% | ours 0, theirs a figure   428 | theirs 0, ours a figure    71 | both 0   696
+- `20:32:46` acquisitionsNet                            both   512  within 1%  73.8%  within 5%  77.5%  other sign  0.0% | ours 0, theirs a figure   856 | theirs 0, ours a figure    34 | both 0  3470
+- `20:32:46` purchasesOfInvestments                     both  1237  within 1%  70.1%  within 5%  77.0%  other sign  0.1% | ours 0, theirs a figure   782 | theirs 0, ours a figure    38 | both 0  2815
+- `20:32:46` salesMaturitiesOfInvestments               both  1103  within 1%  61.2%  within 5%  66.8%  other sign  0.0% | ours 0, theirs a figure   935 | theirs 0, ours a figure    37 | both 0  2797
+- `20:32:46` otherInvestingActivities                   both  2946  within 1%  37.7%  within 5%  41.8%  other sign  0.2% | ours 0, theirs a figure    85 | theirs 0, ours a figure   716 | both 0  1125
+- `20:32:46` netCashProvidedByInvestingActivities       both  4518  within 1%  95.6%  within 5%  96.7%  other sign  0.0% | ours 0, theirs a figure    75 | theirs 0, ours a figure     7 | both 0   272
+- `20:32:46` netDebtIssuance                            both  1486  within 1%  45.3%  within 5%  49.7%  other sign  0.1% | ours 0, theirs a figure  2004 | theirs 0, ours a figure    27 | both 0  1355
+- `20:32:46` longTermNetDebtIssuance                    both  1342  within 1%  54.7%  within 5%  59.5%  other sign  0.1% | ours 0, theirs a figure  1878 | theirs 0, ours a figure    42 | both 0  1610
+- `20:32:46` shortTermNetDebtIssuance                   both   317  within 1%  80.1%  within 5%  81.4%  other sign  0.0% | ours 0, theirs a figure   876 | theirs 0, ours a figure    23 | both 0  3656
+- `20:32:46` netStockIssuance                           both  2739  within 1%  67.1%  within 5%  72.5%  other sign  0.0% | ours 0, theirs a figure   975 | theirs 0, ours a figure    69 | both 0  1089
+- `20:32:46` netCommonStockIssuance                     both  2739  within 1%  68.4%  within 5%  73.9%  other sign  0.0% | ours 0, theirs a figure   980 | theirs 0, ours a figure    69 | both 0  1084
+- `20:32:46` commonStockIssuance                        both  1507  within 1%  72.5%  within 5%  75.8%  other sign  0.1% | ours 0, theirs a figure   848 | theirs 0, ours a figure   209 | both 0  2308
+- `20:32:46` commonStockRepurchased                     both  1686  within 1%  88.8%  within 5%  90.7%  other sign  0.0% | ours 0, theirs a figure   507 | theirs 0, ours a figure    39 | both 0  2640
+- `20:32:46` netPreferredStockIssuance                  both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure    79 | theirs 0, ours a figure     0 | both 0  4793
+- `20:32:46` netDividendsPaid                           both  1791  within 1%  90.6%  within 5%  92.5%  other sign  0.1% | ours 0, theirs a figure   336 | theirs 0, ours a figure     5 | both 0  2740
+- `20:32:46` commonDividendsPaid                        both  1763  within 1%  96.9%  within 5%  97.2%  other sign  0.0% | ours 0, theirs a figure   232 | theirs 0, ours a figure    33 | both 0  2844
+- `20:32:46` preferredDividendsPaid                     both     0  within 1%   0.0%  within 5%   0.0%  other sign  0.0% | ours 0, theirs a figure   250 | theirs 0, ours a figure     0 | both 0  4622
+- `20:32:46` otherFinancingActivities                   both  3483  within 1%  20.6%  within 5%  24.7%  other sign  0.1% | ours 0, theirs a figure    71 | theirs 0, ours a figure   933 | both 0   385
+- `20:32:46` netCashProvidedByFinancingActivities       both  4644  within 1%  95.0%  within 5%  96.4%  other sign  0.0% | ours 0, theirs a figure    44 | theirs 0, ours a figure    12 | both 0   172
+- `20:32:46` effectOfForexChangesOnCash                 both  1575  within 1%  88.3%  within 5%  89.3%  other sign  0.0% | ours 0, theirs a figure   889 | theirs 0, ours a figure     1 | both 0  2407
+- `20:32:46` netChangeInCash                            both  4844  within 1%  92.1%  within 5%  94.4%  other sign  0.0% | ours 0, theirs a figure     1 | theirs 0, ours a figure     5 | both 0    22
+- `20:32:46` cashAtEndOfPeriod                          both  4709  within 1%  92.2%  within 5%  95.1%  other sign  0.0% | ours 0, theirs a figure   138 | theirs 0, ours a figure     9 | both 0    16
+- `20:32:46` cashAtBeginningOfPeriod                    both  4718  within 1%  92.4%  within 5%  95.2%  other sign  0.0% | ours 0, theirs a figure   126 | theirs 0, ours a figure    10 | both 0    18
+- `20:32:46` operatingCashFlow                          both  4864  within 1%  94.2%  within 5%  95.9%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     7 | both 0     1
+- `20:32:46` capitalExpenditure                         both  3721  within 1%  83.6%  within 5%  85.2%  other sign  0.0% | ours 0, theirs a figure   537 | theirs 0, ours a figure    27 | both 0   587
+- `20:32:46` freeCashFlow                               both  4862  within 1%  76.5%  within 5%  81.2%  other sign  0.0% | ours 0, theirs a figure     0 | theirs 0, ours a figure     8 | both 0     2
+- `20:32:46` incomeTaxesPaid                            both  1315  within 1%  87.3%  within 5%  88.1%  other sign  1.1% | ours 0, theirs a figure    79 | theirs 0, ours a figure   764 | both 0  2714
+- `20:32:46` interestPaid                               both  1659  within 1%  90.8%  within 5%  91.3%  other sign  0.4% | ours 0, theirs a figure    90 | theirs 0, ours a figure   901 | both 0  2222
 ## 4. which bank line agrees with each paid column most often
 
-- `20:28:33` **income-statement**
-- `20:28:33` revenue                                    paid has a figure in  2510 | revenue 91.1%; costs_and_expenses 0.9%; assets 0.8%
-- `20:28:33` costOfRevenue                              paid has a figure in  2468 | cost_of_revenue 48.4%; research 0.8%; interest_expense 0.7%
-- `20:28:33` grossProfit                                paid has a figure in  2516 | gross_profit 48.4%; revenue 2.0%; current_assets 0.7%
-- `20:28:33` researchAndDevelopmentExpenses             paid has a figure in  1053 | research 87.8%; -operating_cash_flow 0.7%; shares_basic 0.7%
-- `20:28:33` generalAndAdministrativeExpenses           paid has a figure in  1660 | general_admin 47.5%; selling_general_admin 8.1%; operating_expenses 1.3%
-- `20:28:33` sellingAndMarketingExpenses                paid has a figure in   977 | selling_marketing 46.0%; selling_general_admin 1.0%; receivables 0.8%
-- `20:28:33` sellingGeneralAndAdministrativeExpenses    paid has a figure in  2398 | selling_general_admin 33.9%; general_admin 14.9%; operating_expenses 2.3%
-- `20:28:33` otherExpenses                              paid has a figure in  1756 | depreciation 10.8%; -research 1.1%; shares_diluted 1.0%
-- `20:28:33` operatingExpenses                          paid has a figure in  2528 | operating_expenses 23.5%; selling_general_admin 10.6%; general_admin 3.0%
-- `20:28:33` costAndExpenses                            paid has a figure in  2532 | costs_and_expenses 17.7%; operating_expenses 9.2%; revenue 3.1%
-- `20:28:33` netInterestIncome                          paid has a figure in  2418 | -interest_expense 23.9%; -interest_paid 4.3%; interest_income 3.7%
-- `20:28:33` interestIncome                             paid has a figure in  1541 | interest_income 48.9%; -interest_expense 0.6%; other_current_assets 0.6%
-- `20:28:33` interestExpense                            paid has a figure in  2208 | interest_expense 70.6%; interest_paid 10.5%; capex 0.5%
-- `20:28:33` depreciationAndAmortization                paid has a figure in  2496 | depreciation 64.9%; capex 1.2%; shares_diluted 0.6%
-- `20:28:33` ebitda                                     paid has a figure in  2531 | pretax_income 1.8%; net_income 1.4%; operating_cash_flow 1.3%
-- `20:28:33` ebit                                       paid has a figure in  2530 | pretax_income 22.5%; operating_income 13.4%; net_income 7.0%
-- `20:28:33` nonOperatingIncomeExcludingInterest        paid has a figure in  2186 | -interest_income 3.4%; -interest_expense 2.7%; -interest_paid 0.6%
-- `20:28:33` operatingIncome                            paid has a figure in  2529 | operating_income 64.7%; pretax_income 14.6%; net_income 2.7%
-- `20:28:33` totalOtherIncomeExpensesNet                paid has a figure in  2257 | -interest_expense 3.0%; -interest_paid 1.2%; interest_income 0.9%
-- `20:28:33` incomeBeforeTax                            paid has a figure in  2531 | pretax_income 85.8%; net_income 18.6%; operating_income 5.2%
-- `20:28:33` incomeTaxExpense                           paid has a figure in  2274 | income_tax 95.4%; deferred_tax 3.4%; taxes_paid 1.8%
-- `20:28:33` netIncomeFromContinuingOperations          paid has a figure in  2532 | net_income 76.0%; pretax_income 15.9%; income_continuing 11.8%
-- `20:28:33` netIncomeFromDiscontinuedOperations        paid has a figure in   181 | income_discontinued 53.6%; net_income 1.1%; other_noncurrent_assets 1.1%
-- `20:28:33` otherAdjustmentsToNetIncome                paid has a figure in    68 | minority_interest 4.4%; debt_current 1.5%; income_discontinued 1.5%
-- `20:28:33` netIncome                                  paid has a figure in  2532 | net_income 94.0%; pretax_income 13.8%; income_continuing 7.6%
-- `20:28:33` netIncomeDeductions                        paid has a figure in   172 | -short_debt_net 0.6%; operating_expenses 0.6%; minority_interest 0.6%
-- `20:28:33` bottomLineNetIncome                        paid has a figure in  2532 | net_income 81.0%; pretax_income 12.7%; income_continuing 6.5%
-- `20:28:33` eps                                        paid has a figure in  2532 | eps_basic 82.4%; eps_diluted 61.6%; dividends_per_share 0.1%
-- `20:28:33` epsDiluted                                 paid has a figure in  2532 | eps_diluted 81.8%; eps_basic 62.7%; dividends_per_share 0.1%
-- `20:28:33` weightedAverageShsOut                      paid has a figure in  2531 | shares_basic 86.2%; shares_diluted 62.9%; shares_outstanding 38.5%
-- `20:28:33` weightedAverageShsOutDil                   paid has a figure in  2531 | shares_diluted 85.7%; shares_basic 64.4%; shares_outstanding 29.1%
-- `20:28:33` **balance-sheet-statement**
-- `20:28:33` cashAndCashEquivalents                     paid has a figure in  2733 | cash 89.9%; cash_at_end 67.8%; change_in_cash 0.8%
-- `20:28:33` shortTermInvestments                       paid has a figure in   996 | short_term_investments 55.4%; investments_bought 2.0%; -investing_cash_flow 1.1%
-- `20:28:33` cashAndShortTermInvestments                paid has a figure in  2734 | cash 59.1%; cash_at_end 44.1%; equity 1.0%
-- `20:28:33` netReceivables                             paid has a figure in  2497 | receivables 31.9%; other_receivables 1.1%; current_liabilities 0.9%
-- `20:28:33` accountsReceivables                        paid has a figure in  2391 | receivables 52.3%; change_receivables 1.1%; current_liabilities 0.9%
-- `20:28:33` otherReceivables                           paid has a figure in  1216 | other_receivables 11.3%; other_current_assets 0.9%; taxes_paid 0.6%
-- `20:28:33` inventory                                  paid has a figure in  1486 | inventory 83.4%; property_plant_equipment 0.9%; receivables 0.7%
-- `20:28:33` prepaids                                   paid has a figure in  1111 | prepaids 37.7%; other_current_assets 11.8%; debt_current 0.6%
-- `20:28:33` otherCurrentAssets                         paid has a figure in  2224 | other_current_assets 42.2%; prepaids 1.0%; lease_current 0.6%
-- `20:28:33` totalCurrentAssets                         paid has a figure in  2716 | current_assets 77.8%; assets 1.4%; liabilities_and_equity 1.4%
-- `20:28:33` propertyPlantEquipmentNet                  paid has a figure in  2533 | property_plant_equipment 16.8%; noncurrent_assets 7.7%; liabilities 0.7%
-- `20:28:33` goodwill                                   paid has a figure in  1695 | goodwill 97.1%; shares_basic 0.8%; shares_diluted 0.8%
-- `20:28:33` intangibleAssets                           paid has a figure in  1981 | intangibles 77.2%; goodwill 0.6%; -investing_cash_flow 0.5%
-- `20:28:33` goodwillAndIntangibleAssets                paid has a figure in  2127 | intangibles 14.1%; goodwill 7.0%; total_debt 0.7%
-- `20:28:33` longTermInvestments                        paid has a figure in  1464 | long_term_investments 14.7%; assets 0.9%; liabilities_and_equity 0.9%
-- `20:28:33` taxAssets                                  paid has a figure in  1032 | tax_assets 79.4%; deferred_tax_liabilities 2.2%; -deferred_tax 1.6%
-- `20:28:33` otherNonCurrentAssets                      paid has a figure in  2554 | other_noncurrent_assets 31.4%; assets 0.7%; liabilities_and_equity 0.7%
-- `20:28:33` totalNonCurrentAssets                      paid has a figure in  2709 | noncurrent_assets 9.3%; assets 1.5%; liabilities_and_equity 1.4%
-- `20:28:33` otherAssets                                paid has a figure in   106 | assets 17.9%; liabilities_and_equity 17.9%; operating_cash_flow 0.9%
-- `20:28:33` totalAssets                                paid has a figure in  2741 | assets 96.6%; liabilities_and_equity 96.1%; current_assets 1.2%
-- `20:28:33` totalPayables                              paid has a figure in  2500 | payables 33.5%; depreciation 0.6%; receivables 0.6%
-- `20:28:33` accountPayables                            paid has a figure in  2471 | payables 68.9%; shares_diluted 0.6%; property_plant_equipment 0.6%
-- `20:28:33` otherPayables                              paid has a figure in  1328 | tax_payables 35.5%; deferred_revenue 0.9%; taxes_paid 0.6%
-- `20:28:33` accruedExpenses                            paid has a figure in  2042 | accrued_liabilities 11.8%; other_current_liabilities 1.0%; other_current_assets 0.8%
-- `20:28:33` shortTermDebt                              paid has a figure in  1693 | debt_current 32.5%; short_borrowings 9.2%; lease_current 7.3%
-- `20:28:33` capitalLeaseObligationsCurrent             paid has a figure in  1497 | lease_current 70.5%; finance_lease_current 2.3%; stock_compensation 0.7%
-- `20:28:33` taxPayables                                paid has a figure in  1047 | tax_payables 51.3%; income_tax 1.2%; stock_compensation 0.8%
-- `20:28:33` deferredRevenue                            paid has a figure in  1348 | deferred_revenue 66.4%; -other_comprehensive 0.7%; stock_compensation 0.6%
-- `20:28:33` otherCurrentLiabilities                    paid has a figure in  2287 | other_current_liabilities 5.4%; accrued_liabilities 1.9%; current_liabilities 0.6%
-- `20:28:33` totalCurrentLiabilities                    paid has a figure in  2711 | current_liabilities 79.5%; liabilities 3.6%; current_assets 0.7%
-- `20:28:33` longTermDebt                               paid has a figure in  2054 | debt_long 61.5%; total_debt 26.7%; lease_long 2.2%
-- `20:28:33` capitalLeaseObligationsNonCurrent          paid has a figure in  2083 | lease_long 64.2%; finance_lease_long 2.0%; noncurrent_liabilities 1.3%
-- `20:28:33` deferredRevenueNonCurrent                  paid has a figure in   554 | deferred_revenue_long 75.6%; deferred_revenue 1.4%; other_noncurrent_liabilities 0.9%
-- `20:28:33` deferredTaxLiabilitiesNonCurrent           paid has a figure in  1230 | deferred_tax_liabilities 77.6%; deferred_tax 1.0%; interest_paid 0.7%
-- `20:28:33` otherNonCurrentLiabilities                 paid has a figure in  2273 | other_noncurrent_liabilities 24.2%; noncurrent_liabilities 0.7%; liabilities 0.6%
-- `20:28:33` totalNonCurrentLiabilities                 paid has a figure in  2667 | noncurrent_liabilities 14.2%; lease_long 4.9%; liabilities 1.5%
-- `20:28:33` otherLiabilities                           paid has a figure in    46 | liabilities 37.0%; -current_liabilities 2.2%; -liabilities 2.2%
-- `20:28:33` capitalLeaseObligations                    paid has a figure in  2187 | lease_long 15.3%; lease_current 4.0%; stock_compensation 0.7%
-- `20:28:33` totalLiabilities                           paid has a figure in  2740 | liabilities 93.9%; current_liabilities 2.7%; current_assets 0.9%
-- `20:28:33` treasuryStock                              paid has a figure in  1019 | -treasury_stock 97.1%; -buybacks 3.0%; -operating_cash_flow 0.7%
-- `20:28:33` preferredStock                             paid has a figure in   331 | preferred_stock 50.8%; pretax_income 0.9%; cash 0.9%
-- `20:28:33` commonStock                                paid has a figure in  2561 | common_stock 78.6%; shares_outstanding 2.9%; shares_basic 1.8%
-- `20:28:33` retainedEarnings                           paid has a figure in  2704 | retained_earnings 95.6%; equity 1.6%; -paid_in_capital 1.1%
-- `20:28:33` additionalPaidInCapital                    paid has a figure in  2438 | paid_in_capital 97.7%; equity 1.2%; -retained_earnings 1.2%
-- `20:28:33` accumulatedOtherComprehensiveIncomeLoss    paid has a figure in  2092 | other_comprehensive 91.5%; -capex 0.6%; equity_total 0.5%
-- `20:28:33` otherTotalStockholdersEquity               paid has a figure in   235 | paid_in_capital 3.4%; other_comprehensive 3.0%; treasury_stock 1.7%
-- `20:28:33` totalStockholdersEquity                    paid has a figure in  2741 | equity 93.6%; equity_total 24.3%; current_assets 1.2%
-- `20:28:33` totalEquity                                paid has a figure in  2741 | equity 78.1%; equity_total 35.1%; current_assets 1.1%
-- `20:28:33` minorityInterest                           paid has a figure in   837 | minority_interest 73.5%; lease_long 0.7%; -financing_cash_flow 0.6%
-- `20:28:33` totalLiabilitiesAndTotalEquity             paid has a figure in  2741 | assets 96.4%; liabilities_and_equity 95.9%; current_assets 1.3%
-- `20:28:33` totalInvestments                           paid has a figure in  1781 | short_term_investments 14.9%; long_term_investments 3.8%; liabilities 2.9%
-- `20:28:33` totalDebt                                  paid has a figure in  2651 | total_debt 10.2%; debt_long 5.5%; lease_current 1.0%
-- `20:28:33` netDebt                                    paid has a figure in  2737 | -cash 4.1%; total_debt 3.5%; -cash_at_end 3.5%
-- `20:28:33` **cash-flow-statement**
-- `20:28:33` netIncome                                  paid has a figure in  2789 | net_income 81.0%; pretax_income 17.4%; income_continuing 8.4%
-- `20:28:33` depreciationAndAmortization                paid has a figure in  2699 | depreciation 64.0%; capex 1.1%; shares_diluted 0.6%
-- `20:28:33` deferredIncomeTax                          paid has a figure in  1818 | deferred_tax 76.5%; income_tax 3.9%; -tax_assets 1.2%
-- `20:28:33` stockBasedCompensation                     paid has a figure in  2413 | stock_compensation 90.6%; shares_basic 0.4%; depreciation 0.4%
-- `20:28:33` changeInWorkingCapital                     paid has a figure in  2785 | -shares_basic 0.4%; change_payables 0.3%; -change_inventory 0.3%
-- `20:28:33` accountsReceivables                        paid has a figure in  2350 | -change_receivables 52.2%; -receivables 0.9%; -depreciation 0.4%
-- `20:28:33` inventory                                  paid has a figure in  1442 | -change_inventory 85.2%; change_inventory 1.0%; -change_payables 0.7%
-- `20:28:33` accountsPayables                           paid has a figure in  2343 | change_payables 75.8%; taxes_paid 0.3%; interest_paid 0.3%
-- `20:28:33` otherWorkingCapital                        paid has a figure in  2750 | -other_current_assets 0.4%; change_payables 0.3%; -stock_compensation 0.3%
-- `20:28:33` otherNonCashItems                          paid has a figure in  2756 | stock_compensation 0.4%; other_current_assets 0.4%; other_noncurrent_liabilities 0.4%
-- `20:28:33` netCashProvidedByOperatingActivities       paid has a figure in  2792 | operating_cash_flow 95.8%; pretax_income 1.1%; operating_income 1.1%
-- `20:28:33` investmentsInPropertyPlantAndEquipment     paid has a figure in  2487 | -capex 79.8%; investing_cash_flow 15.2%; -depreciation 1.1%
-- `20:28:33` acquisitionsNet                            paid has a figure in  1307 | -acquisitions 35.4%; investing_cash_flow 1.4%; -investments_bought 0.5%
-- `20:28:33` purchasesOfInvestments                     paid has a figure in  1346 | -investments_bought 43.2%; -short_term_investments 2.0%; investing_cash_flow 1.0%
-- `20:28:33` salesMaturitiesOfInvestments               paid has a figure in  1343 | investments_sold 21.1%; investments_matured 5.3%; investments_sales 2.4%
-- `20:28:33` otherInvestingActivities                   paid has a figure in  1964 | investing_cash_flow 3.9%; -financing_cash_flow 0.6%; -investments_bought 0.5%
-- `20:28:33` netCashProvidedByInvestingActivities       paid has a figure in  2719 | investing_cash_flow 95.8%; -capex 11.4%; -financing_cash_flow 0.7%
-- `20:28:33` netDebtIssuance                            paid has a figure in  2273 | -debt_repaid 7.7%; financing_cash_flow 3.8%; -debt_current 1.4%
-- `20:28:33` longTermNetDebtIssuance                    paid has a figure in  2140 | -debt_repaid 9.5%; financing_cash_flow 2.9%; debt_issued 1.6%
-- `20:28:33` shortTermNetDebtIssuance                   paid has a figure in   760 | short_debt_net 24.6%; short_borrowings 2.5%; -debt_repaid 1.8%
-- `20:28:33` netStockIssuance                           paid has a figure in  2427 | -buybacks 26.7%; stock_issued 18.2%; financing_cash_flow 7.4%
-- `20:28:33` netCommonStockIssuance                     paid has a figure in  2408 | -buybacks 28.3%; stock_issued 18.9%; financing_cash_flow 7.4%
-- `20:28:33` commonStockIssuance                        paid has a figure in  1546 | stock_issued 50.1%; financing_cash_flow 9.4%; cash 0.5%
-- `20:28:33` commonStockRepurchased                     paid has a figure in  1475 | -buybacks 72.5%; -treasury_stock 2.4%; financing_cash_flow 1.6%
-- `20:28:33` netPreferredStockIssuance                  paid has a figure in   149 | stock_issued 7.4%; preferred_stock 4.7%; -stock_issued 4.7%
-- `20:28:33` netDividendsPaid                           paid has a figure in  1299 | -dividends_paid 78.5%; financing_cash_flow 1.5%; -shares_basic 1.2%
-- `20:28:33` commonDividendsPaid                        paid has a figure in  1240 | -dividends_paid 86.7%; financing_cash_flow 1.5%; -shares_basic 1.5%
-- `20:28:33` preferredDividendsPaid                     paid has a figure in   176 | -dividends_paid 13.6%; forex_on_cash 0.6%; -income_tax 0.6%
-- `20:28:33` otherFinancingActivities                   paid has a figure in  2353 | financing_cash_flow 2.4%; stock_issued 1.9%; -stock_compensation 0.3%
-- `20:28:33` netCashProvidedByFinancingActivities       paid has a figure in  2779 | financing_cash_flow 96.7%; stock_issued 2.1%; -operating_cash_flow 1.0%
-- `20:28:33` effectOfForexChangesOnCash                 paid has a figure in  1433 | forex_on_cash 59.1%; other_comprehensive 0.8%; -common_stock 0.3%
-- `20:28:33` netChangeInCash                            paid has a figure in  2779 | change_in_cash 92.4%; cash 0.7%; cash_at_end 0.6%
-- `20:28:33` cashAtEndOfPeriod                          paid has a figure in  2786 | cash_at_end 91.5%; cash 69.1%; change_in_cash 0.8%
-- `20:28:33` cashAtBeginningOfPeriod                    paid has a figure in  2771 | cash_at_end 2.6%; cash 2.2%; -financing_cash_flow 0.5%
-- `20:28:33` operatingCashFlow                          paid has a figure in  2792 | operating_cash_flow 95.8%; pretax_income 1.1%; operating_income 1.1%
-- `20:28:33` capitalExpenditure                         paid has a figure in  2539 | -capex 74.2%; investing_cash_flow 16.3%; -depreciation 1.3%
-- `20:28:33` freeCashFlow                               paid has a figure in  2791 | operating_cash_flow 14.9%; -financing_cash_flow 1.7%; net_income 1.2%
-- `20:28:33` incomeTaxesPaid                            paid has a figure in  1543 | taxes_paid 90.8%; income_tax 2.2%; -taxes_paid 0.9%
-- `20:28:33` interestPaid                               paid has a figure in  1616 | interest_paid 94.7%; interest_expense 11.4%; taxes_paid 0.6%
+- `20:32:56` **income-statement**
+- `20:32:56` revenue                                    paid has a figure in  2510 | revenue 91.1%; costs_and_expenses 0.9%; assets 0.8%
+- `20:32:56` costOfRevenue                              paid has a figure in  2468 | cost_of_revenue 48.4%; research 0.8%; interest_expense 0.7%
+- `20:32:56` grossProfit                                paid has a figure in  2516 | gross_profit 48.4%; revenue 2.0%; current_assets 0.7%
+- `20:32:56` researchAndDevelopmentExpenses             paid has a figure in  1053 | research 87.8%; -operating_cash_flow 0.7%; shares_basic 0.7%
+- `20:32:56` generalAndAdministrativeExpenses           paid has a figure in  1660 | general_admin 47.5%; selling_general_admin 8.1%; operating_expenses 1.3%
+- `20:32:56` sellingAndMarketingExpenses                paid has a figure in   977 | selling_marketing 46.0%; selling_general_admin 1.0%; receivables 0.8%
+- `20:32:56` sellingGeneralAndAdministrativeExpenses    paid has a figure in  2398 | selling_general_admin 33.9%; general_admin 14.9%; operating_expenses 2.3%
+- `20:32:56` otherExpenses                              paid has a figure in  1756 | depreciation 10.8%; -research 1.1%; shares_diluted 1.0%
+- `20:32:56` operatingExpenses                          paid has a figure in  2528 | operating_expenses 23.5%; selling_general_admin 10.6%; general_admin 3.0%
+- `20:32:56` costAndExpenses                            paid has a figure in  2532 | costs_and_expenses 17.7%; operating_expenses 9.2%; revenue 3.1%
+- `20:32:56` netInterestIncome                          paid has a figure in  2418 | -interest_expense 23.9%; -interest_paid 4.3%; interest_income 3.7%
+- `20:32:56` interestIncome                             paid has a figure in  1541 | interest_income 48.9%; -interest_expense 0.6%; other_current_assets 0.6%
+- `20:32:56` interestExpense                            paid has a figure in  2208 | interest_expense 70.6%; interest_paid 10.5%; capex 0.5%
+- `20:32:56` depreciationAndAmortization                paid has a figure in  2496 | depreciation 64.9%; capex 1.2%; shares_diluted 0.6%
+- `20:32:56` ebitda                                     paid has a figure in  2531 | pretax_income 1.8%; net_income 1.4%; operating_cash_flow 1.3%
+- `20:32:56` ebit                                       paid has a figure in  2530 | pretax_income 22.5%; operating_income 13.4%; net_income 7.0%
+- `20:32:56` nonOperatingIncomeExcludingInterest        paid has a figure in  2186 | -interest_income 3.4%; -interest_expense 2.7%; -interest_paid 0.6%
+- `20:32:56` operatingIncome                            paid has a figure in  2529 | operating_income 64.7%; pretax_income 14.6%; net_income 2.7%
+- `20:32:56` totalOtherIncomeExpensesNet                paid has a figure in  2257 | -interest_expense 3.0%; -interest_paid 1.2%; interest_income 0.9%
+- `20:32:56` incomeBeforeTax                            paid has a figure in  2531 | pretax_income 85.8%; net_income 18.6%; operating_income 5.2%
+- `20:32:56` incomeTaxExpense                           paid has a figure in  2274 | income_tax 95.4%; deferred_tax 3.4%; taxes_paid 1.8%
+- `20:32:56` netIncomeFromContinuingOperations          paid has a figure in  2532 | net_income 76.0%; pretax_income 15.9%; income_continuing 11.8%
+- `20:32:56` netIncomeFromDiscontinuedOperations        paid has a figure in   181 | income_discontinued 53.6%; net_income 1.1%; other_noncurrent_assets 1.1%
+- `20:32:56` otherAdjustmentsToNetIncome                paid has a figure in    68 | minority_interest 4.4%; debt_current 1.5%; income_discontinued 1.5%
+- `20:32:56` netIncome                                  paid has a figure in  2532 | net_income 94.0%; pretax_income 13.8%; income_continuing 7.6%
+- `20:32:56` netIncomeDeductions                        paid has a figure in   172 | -short_debt_net 0.6%; operating_expenses 0.6%; minority_interest 0.6%
+- `20:32:56` bottomLineNetIncome                        paid has a figure in  2532 | net_income 81.0%; pretax_income 12.7%; income_continuing 6.5%
+- `20:32:56` eps                                        paid has a figure in  2532 | eps_basic 82.4%; eps_diluted 61.6%; dividends_per_share 0.1%
+- `20:32:56` epsDiluted                                 paid has a figure in  2532 | eps_diluted 81.8%; eps_basic 62.7%; dividends_per_share 0.1%
+- `20:32:56` weightedAverageShsOut                      paid has a figure in  2531 | shares_basic 86.2%; shares_diluted 62.9%; shares_outstanding 38.5%
+- `20:32:56` weightedAverageShsOutDil                   paid has a figure in  2531 | shares_diluted 85.7%; shares_basic 64.4%; shares_outstanding 29.1%
+- `20:32:56` **balance-sheet-statement**
+- `20:32:56` cashAndCashEquivalents                     paid has a figure in  2733 | cash 89.9%; cash_at_end 67.8%; change_in_cash 0.8%
+- `20:32:56` shortTermInvestments                       paid has a figure in   996 | short_term_investments 55.4%; investments_bought 2.0%; -investing_cash_flow 1.1%
+- `20:32:56` cashAndShortTermInvestments                paid has a figure in  2734 | cash 59.1%; cash_at_end 44.1%; equity 1.0%
+- `20:32:56` netReceivables                             paid has a figure in  2497 | receivables 31.9%; other_receivables 1.1%; current_liabilities 0.9%
+- `20:32:56` accountsReceivables                        paid has a figure in  2391 | receivables 52.3%; change_receivables 1.1%; current_liabilities 0.9%
+- `20:32:56` otherReceivables                           paid has a figure in  1216 | other_receivables 11.3%; other_current_assets 0.9%; taxes_paid 0.6%
+- `20:32:56` inventory                                  paid has a figure in  1486 | inventory 83.4%; property_plant_equipment 0.9%; receivables 0.7%
+- `20:32:56` prepaids                                   paid has a figure in  1111 | prepaids 37.7%; other_current_assets 11.8%; debt_current 0.6%
+- `20:32:56` otherCurrentAssets                         paid has a figure in  2224 | other_current_assets 42.2%; prepaids 1.0%; lease_current 0.6%
+- `20:32:56` totalCurrentAssets                         paid has a figure in  2716 | current_assets 77.8%; assets 1.4%; liabilities_and_equity 1.4%
+- `20:32:56` propertyPlantEquipmentNet                  paid has a figure in  2533 | property_plant_equipment 16.8%; noncurrent_assets 7.7%; liabilities 0.7%
+- `20:32:56` goodwill                                   paid has a figure in  1695 | goodwill 97.1%; shares_basic 0.8%; shares_diluted 0.8%
+- `20:32:56` intangibleAssets                           paid has a figure in  1981 | intangibles 77.2%; goodwill 0.6%; -investing_cash_flow 0.5%
+- `20:32:56` goodwillAndIntangibleAssets                paid has a figure in  2127 | intangibles 14.1%; goodwill 7.0%; total_debt 0.7%
+- `20:32:56` longTermInvestments                        paid has a figure in  1464 | long_term_investments 14.7%; assets 0.9%; liabilities_and_equity 0.9%
+- `20:32:56` taxAssets                                  paid has a figure in  1032 | tax_assets 79.4%; deferred_tax_liabilities 2.2%; -deferred_tax 1.6%
+- `20:32:56` otherNonCurrentAssets                      paid has a figure in  2554 | other_noncurrent_assets 31.4%; assets 0.7%; liabilities_and_equity 0.7%
+- `20:32:56` totalNonCurrentAssets                      paid has a figure in  2709 | noncurrent_assets 9.3%; assets 1.5%; liabilities_and_equity 1.4%
+- `20:32:56` otherAssets                                paid has a figure in   106 | assets 17.9%; liabilities_and_equity 17.9%; operating_cash_flow 0.9%
+- `20:32:56` totalAssets                                paid has a figure in  2741 | assets 96.6%; liabilities_and_equity 96.1%; current_assets 1.2%
+- `20:32:56` totalPayables                              paid has a figure in  2500 | payables 33.5%; depreciation 0.6%; receivables 0.6%
+- `20:32:56` accountPayables                            paid has a figure in  2471 | payables 68.9%; shares_diluted 0.6%; property_plant_equipment 0.6%
+- `20:32:56` otherPayables                              paid has a figure in  1328 | tax_payables 35.5%; deferred_revenue 0.9%; taxes_paid 0.6%
+- `20:32:56` accruedExpenses                            paid has a figure in  2042 | accrued_liabilities 11.8%; other_current_liabilities 1.0%; other_current_assets 0.8%
+- `20:32:56` shortTermDebt                              paid has a figure in  1693 | debt_current 32.5%; short_borrowings 9.2%; lease_current 7.3%
+- `20:32:56` capitalLeaseObligationsCurrent             paid has a figure in  1497 | lease_current 70.5%; finance_lease_current 2.3%; stock_compensation 0.7%
+- `20:32:56` taxPayables                                paid has a figure in  1047 | tax_payables 51.3%; income_tax 1.2%; stock_compensation 0.8%
+- `20:32:56` deferredRevenue                            paid has a figure in  1348 | deferred_revenue 66.4%; -other_comprehensive 0.7%; stock_compensation 0.6%
+- `20:32:56` otherCurrentLiabilities                    paid has a figure in  2287 | other_current_liabilities 5.4%; accrued_liabilities 1.9%; current_liabilities 0.6%
+- `20:32:56` totalCurrentLiabilities                    paid has a figure in  2711 | current_liabilities 79.5%; liabilities 3.6%; current_assets 0.7%
+- `20:32:56` longTermDebt                               paid has a figure in  2054 | debt_long 61.5%; total_debt 26.7%; lease_long 2.2%
+- `20:32:56` capitalLeaseObligationsNonCurrent          paid has a figure in  2083 | lease_long 64.2%; finance_lease_long 2.0%; noncurrent_liabilities 1.3%
+- `20:32:56` deferredRevenueNonCurrent                  paid has a figure in   554 | deferred_revenue_long 75.6%; deferred_revenue 1.4%; other_noncurrent_liabilities 0.9%
+- `20:32:56` deferredTaxLiabilitiesNonCurrent           paid has a figure in  1230 | deferred_tax_liabilities 77.6%; deferred_tax 1.0%; interest_paid 0.7%
+- `20:32:56` otherNonCurrentLiabilities                 paid has a figure in  2273 | other_noncurrent_liabilities 24.2%; noncurrent_liabilities 0.7%; liabilities 0.6%
+- `20:32:56` totalNonCurrentLiabilities                 paid has a figure in  2667 | noncurrent_liabilities 14.2%; lease_long 4.9%; liabilities 1.5%
+- `20:32:56` otherLiabilities                           paid has a figure in    46 | liabilities 37.0%; -current_liabilities 2.2%; -liabilities 2.2%
+- `20:32:56` capitalLeaseObligations                    paid has a figure in  2187 | lease_long 15.3%; lease_current 4.0%; stock_compensation 0.7%
+- `20:32:56` totalLiabilities                           paid has a figure in  2740 | liabilities 93.9%; current_liabilities 2.7%; current_assets 0.9%
+- `20:32:56` treasuryStock                              paid has a figure in  1019 | -treasury_stock 97.1%; -buybacks 3.0%; -operating_cash_flow 0.7%
+- `20:32:56` preferredStock                             paid has a figure in   331 | preferred_stock 50.8%; pretax_income 0.9%; cash 0.9%
+- `20:32:56` commonStock                                paid has a figure in  2561 | common_stock 78.6%; shares_outstanding 2.9%; shares_basic 1.8%
+- `20:32:56` retainedEarnings                           paid has a figure in  2704 | retained_earnings 95.6%; equity 1.6%; -paid_in_capital 1.1%
+- `20:32:56` additionalPaidInCapital                    paid has a figure in  2438 | paid_in_capital 97.7%; equity 1.2%; -retained_earnings 1.2%
+- `20:32:56` accumulatedOtherComprehensiveIncomeLoss    paid has a figure in  2092 | other_comprehensive 91.5%; -capex 0.6%; equity_total 0.5%
+- `20:32:56` otherTotalStockholdersEquity               paid has a figure in   235 | paid_in_capital 3.4%; other_comprehensive 3.0%; treasury_stock 1.7%
+- `20:32:56` totalStockholdersEquity                    paid has a figure in  2741 | equity 93.6%; equity_total 24.3%; current_assets 1.2%
+- `20:32:56` totalEquity                                paid has a figure in  2741 | equity 78.1%; equity_total 35.1%; current_assets 1.1%
+- `20:32:56` minorityInterest                           paid has a figure in   837 | minority_interest 73.5%; lease_long 0.7%; -financing_cash_flow 0.6%
+- `20:32:56` totalLiabilitiesAndTotalEquity             paid has a figure in  2741 | assets 96.4%; liabilities_and_equity 95.9%; current_assets 1.3%
+- `20:32:56` totalInvestments                           paid has a figure in  1781 | short_term_investments 14.9%; long_term_investments 3.8%; liabilities 2.9%
+- `20:32:56` totalDebt                                  paid has a figure in  2651 | total_debt 10.2%; debt_long 5.5%; lease_current 1.0%
+- `20:32:56` netDebt                                    paid has a figure in  2737 | -cash 4.1%; total_debt 3.5%; -cash_at_end 3.5%
+- `20:32:56` **cash-flow-statement**
+- `20:32:56` netIncome                                  paid has a figure in  2789 | net_income 81.0%; pretax_income 17.4%; income_continuing 8.4%
+- `20:32:56` depreciationAndAmortization                paid has a figure in  2699 | depreciation 64.0%; capex 1.1%; shares_diluted 0.6%
+- `20:32:56` deferredIncomeTax                          paid has a figure in  1818 | deferred_tax 76.5%; income_tax 3.9%; -tax_assets 1.2%
+- `20:32:56` stockBasedCompensation                     paid has a figure in  2413 | stock_compensation 90.6%; shares_basic 0.4%; depreciation 0.4%
+- `20:32:56` changeInWorkingCapital                     paid has a figure in  2785 | -shares_basic 0.4%; change_payables 0.3%; -change_inventory 0.3%
+- `20:32:56` accountsReceivables                        paid has a figure in  2350 | -change_receivables 52.2%; -receivables 0.9%; -depreciation 0.4%
+- `20:32:56` inventory                                  paid has a figure in  1442 | -change_inventory 85.2%; change_inventory 1.0%; -change_payables 0.7%
+- `20:32:56` accountsPayables                           paid has a figure in  2343 | change_payables 75.8%; taxes_paid 0.3%; interest_paid 0.3%
+- `20:32:56` otherWorkingCapital                        paid has a figure in  2750 | -other_current_assets 0.4%; change_payables 0.3%; -stock_compensation 0.3%
+- `20:32:56` otherNonCashItems                          paid has a figure in  2756 | stock_compensation 0.4%; other_current_assets 0.4%; other_noncurrent_liabilities 0.4%
+- `20:32:56` netCashProvidedByOperatingActivities       paid has a figure in  2792 | operating_cash_flow 95.8%; pretax_income 1.1%; operating_income 1.1%
+- `20:32:56` investmentsInPropertyPlantAndEquipment     paid has a figure in  2487 | -capex 79.8%; investing_cash_flow 15.2%; -depreciation 1.1%
+- `20:32:56` acquisitionsNet                            paid has a figure in  1307 | -acquisitions 35.4%; investing_cash_flow 1.4%; -investments_bought 0.5%
+- `20:32:56` purchasesOfInvestments                     paid has a figure in  1346 | -investments_bought 43.2%; -short_term_investments 2.0%; investing_cash_flow 1.0%
+- `20:32:56` salesMaturitiesOfInvestments               paid has a figure in  1343 | investments_sold 21.1%; investments_matured 5.3%; investments_sales 2.4%
+- `20:32:56` otherInvestingActivities                   paid has a figure in  1964 | investing_cash_flow 3.9%; -financing_cash_flow 0.6%; -investments_bought 0.5%
+- `20:32:56` netCashProvidedByInvestingActivities       paid has a figure in  2719 | investing_cash_flow 95.8%; -capex 11.4%; -financing_cash_flow 0.7%
+- `20:32:56` netDebtIssuance                            paid has a figure in  2273 | -debt_repaid 7.7%; financing_cash_flow 3.8%; -debt_current 1.4%
+- `20:32:56` longTermNetDebtIssuance                    paid has a figure in  2140 | -debt_repaid 9.5%; financing_cash_flow 2.9%; debt_issued 1.6%
+- `20:32:56` shortTermNetDebtIssuance                   paid has a figure in   760 | short_debt_net 24.6%; short_borrowings 2.5%; -debt_repaid 1.8%
+- `20:32:56` netStockIssuance                           paid has a figure in  2427 | -buybacks 26.7%; stock_issued 18.2%; financing_cash_flow 7.4%
+- `20:32:56` netCommonStockIssuance                     paid has a figure in  2408 | -buybacks 28.3%; stock_issued 18.9%; financing_cash_flow 7.4%
+- `20:32:56` commonStockIssuance                        paid has a figure in  1546 | stock_issued 50.1%; financing_cash_flow 9.4%; cash 0.5%
+- `20:32:56` commonStockRepurchased                     paid has a figure in  1475 | -buybacks 72.5%; -treasury_stock 2.4%; financing_cash_flow 1.6%
+- `20:32:56` netPreferredStockIssuance                  paid has a figure in   149 | stock_issued 7.4%; preferred_stock 4.7%; -stock_issued 4.7%
+- `20:32:56` netDividendsPaid                           paid has a figure in  1299 | -dividends_paid 78.5%; financing_cash_flow 1.5%; -shares_basic 1.2%
+- `20:32:56` commonDividendsPaid                        paid has a figure in  1240 | -dividends_paid 86.7%; financing_cash_flow 1.5%; -shares_basic 1.5%
+- `20:32:56` preferredDividendsPaid                     paid has a figure in   176 | -dividends_paid 13.6%; forex_on_cash 0.6%; -income_tax 0.6%
+- `20:32:56` otherFinancingActivities                   paid has a figure in  2353 | financing_cash_flow 2.4%; stock_issued 1.9%; -stock_compensation 0.3%
+- `20:32:56` netCashProvidedByFinancingActivities       paid has a figure in  2779 | financing_cash_flow 96.7%; stock_issued 2.1%; -operating_cash_flow 1.0%
+- `20:32:56` effectOfForexChangesOnCash                 paid has a figure in  1433 | forex_on_cash 59.1%; other_comprehensive 0.8%; -common_stock 0.3%
+- `20:32:56` netChangeInCash                            paid has a figure in  2779 | change_in_cash 92.4%; cash 0.7%; cash_at_end 0.6%
+- `20:32:56` cashAtEndOfPeriod                          paid has a figure in  2786 | cash_at_end 91.5%; cash 69.1%; change_in_cash 0.8%
+- `20:32:56` cashAtBeginningOfPeriod                    paid has a figure in  2771 | cash_at_end 2.6%; cash 2.2%; -financing_cash_flow 0.5%
+- `20:32:56` operatingCashFlow                          paid has a figure in  2792 | operating_cash_flow 95.8%; pretax_income 1.1%; operating_income 1.1%
+- `20:32:56` capitalExpenditure                         paid has a figure in  2539 | -capex 74.2%; investing_cash_flow 16.3%; -depreciation 1.3%
+- `20:32:56` freeCashFlow                               paid has a figure in  2791 | operating_cash_flow 14.9%; -financing_cash_flow 1.7%; net_income 1.2%
+- `20:32:56` incomeTaxesPaid                            paid has a figure in  1543 | taxes_paid 90.8%; income_tax 2.2%; -taxes_paid 0.9%
+- `20:32:56` interestPaid                               paid has a figure in  1616 | interest_paid 94.7%; interest_expense 11.4%; taxes_paid 0.6%
 ## 4b. the ways a column could be worked out
 
-- `20:28:34` **operatingIncome** (income-statement; the paid column has a figure in 2529 company-years)
-- `20:28:34`    operating_income                                                 can be worked out in  2042, agrees in  1636 ( 80.1% of those,  64.7% of all) | where our row writes 0:    2, agrees    0
-- `20:28:34`    pretax_income                                                    can be worked out in  2318, agrees in   369 ( 15.9% of those,  14.6% of all) | where our row writes 0:  447, agrees  255
-- `20:28:34`    pretax + interest_expense                                        can be worked out in  2318, agrees in   228 (  9.8% of those,   9.0% of all) | where our row writes 0:  447, agrees   25
-- `20:28:34`    pretax + interest_expense - interest_income                      can be worked out in  2318, agrees in   339 ( 14.6% of those,  13.4% of all) | where our row writes 0:  447, agrees   24
-- `20:28:34`    revenue - costs_and_expenses                                     can be worked out in   684, agrees in   392 ( 57.3% of those,  15.5% of all) | where our row writes 0:   96, agrees   14
-- `20:28:34`    gross_profit - operating_expenses                                can be worked out in   708, agrees in   556 ( 78.5% of those,  22.0% of all) | where our row writes 0:   19, agrees    6
-- `20:28:34` **ebit** (income-statement; the paid column has a figure in 2530 company-years)
-- `20:28:34`    operating_income                                                 can be worked out in  2042, agrees in   340 ( 16.7% of those,  13.4% of all) | where our row writes 0:    2, agrees    0
-- `20:28:34`    pretax_income                                                    can be worked out in  2318, agrees in   568 ( 24.5% of those,  22.5% of all) | where our row writes 0:    2, agrees    0
-- `20:28:34`    pretax + interest_expense                                        can be worked out in  2318, agrees in  1369 ( 59.1% of those,  54.1% of all) | where our row writes 0:    2, agrees    1
-- `20:28:34`    pretax + interest_expense - interest_income                      can be worked out in  2318, agrees in   859 ( 37.1% of those,  34.0% of all) | where our row writes 0:    2, agrees    0
-- `20:28:34`    net_income + income_tax + interest_expense                       can be worked out in  2530, agrees in  1209 ( 47.8% of those,  47.8% of all) | where our row writes 0:   45, agrees   16
-- `20:28:34` **ebitda** (income-statement; the paid column has a figure in 2531 company-years)
-- `20:28:34`    operating_income + depreciation                                  can be worked out in  2041, agrees in   284 ( 13.9% of those,  11.2% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    pretax + depreciation                                            can be worked out in  2320, agrees in   401 ( 17.3% of those,  15.8% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    pretax + interest_expense + depreciation                         can be worked out in  2320, agrees in  1007 ( 43.4% of those,  39.8% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    pretax + interest_expense - interest_income + depreciation       can be worked out in  2320, agrees in   662 ( 28.5% of those,  26.2% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    net_income + income_tax + interest_expense + depreciation        can be worked out in  2531, agrees in   928 ( 36.7% of those,  36.7% of all) | where our row writes 0:   43, agrees   15
-- `20:28:34` **grossProfit** (income-statement; the paid column has a figure in 2516 company-years)
-- `20:28:34`    gross_profit                                                     can be worked out in  1530, agrees in  1217 ( 79.5% of those,  48.4% of all) | where our row writes 0:    2, agrees    0
-- `20:28:34`    revenue                                                          can be worked out in  2516, agrees in    50 (  2.0% of those,   2.0% of all) | where our row writes 0:  988, agrees   44
-- `20:28:34`    revenue - costs_and_expenses                                     can be worked out in   683, agrees in    13 (  1.9% of those,   0.5% of all) | where our row writes 0:  359, agrees    5
-- `20:28:34`    revenue - interest_expense                                       can be worked out in  1922, agrees in    47 (  2.4% of those,   1.9% of all) | where our row writes 0:  817, agrees   44
-- `20:28:34`    operating_income + operating_expenses                            can be worked out in   926, agrees in   612 ( 66.1% of those,  24.3% of all) | where our row writes 0:  240, agrees   39
-- `20:28:34`    operating_income + sga + research                                can be worked out in  1546, agrees in   318 ( 20.6% of those,  12.6% of all) | where our row writes 0:  306, agrees   27
-- `20:28:34` **costOfRevenue** (income-statement; the paid column has a figure in 2468 company-years)
-- `20:28:34`    cost_of_revenue                                                  can be worked out in  1469, agrees in  1194 ( 81.3% of those,  48.4% of all) | where our row writes 0:    5, agrees    0
-- `20:28:34`    costs_and_expenses                                               can be worked out in   676, agrees in    13 (  1.9% of those,   0.5% of all) | where our row writes 0:  356, agrees    5
-- `20:28:34`    costs_and_expenses - operating_expenses                          can be worked out in    50, agrees in     4 (  8.0% of those,   0.2% of all) | where our row writes 0:   25, agrees    0
-- `20:28:34`    costs_and_expenses - sga - research                              can be worked out in   381, agrees in    62 ( 16.3% of those,   2.5% of all) | where our row writes 0:  140, agrees   12
-- `20:28:34`    interest_expense                                                 can be worked out in  1895, agrees in    18 (  0.9% of those,   0.7% of all) | where our row writes 0:  795, agrees   18
-- `20:28:34`    revenue - operating_income - sga - research                      can be worked out in  1507, agrees in   379 ( 25.1% of those,  15.4% of all) | where our row writes 0:  275, agrees   24
-- `20:28:34` **operatingExpenses** (income-statement; the paid column has a figure in 2528 company-years)
-- `20:28:34`    operating_expenses                                               can be worked out in  1014, agrees in   593 ( 58.5% of those,  23.5% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    gross_profit - operating_income                                  can be worked out in  1431, agrees in  1061 ( 74.1% of those,  42.0% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    research + sga                                                   can be worked out in  1661, agrees in   409 ( 24.6% of those,  16.2% of all) | where our row writes 0:  269, agrees   56
-- `20:28:34`    research + sga + depreciation                                    can be worked out in  2502, agrees in   125 (  5.0% of those,   4.9% of all) | where our row writes 0:  759, agrees   30
-- `20:28:34`    costs_and_expenses - cost_of_revenue                             can be worked out in   308, agrees in   118 ( 38.3% of those,   4.7% of all) | where our row writes 0:   26, agrees    1
-- `20:28:34`    costs_and_expenses                                               can be worked out in   680, agrees in    36 (  5.3% of those,   1.4% of all) | where our row writes 0:  355, agrees    3
-- `20:28:34` **costAndExpenses** (income-statement; the paid column has a figure in 2532 company-years)
-- `20:28:34`    costs_and_expenses                                               can be worked out in   684, agrees in   448 ( 65.5% of those,  17.7% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    revenue - operating_income                                       can be worked out in  2042, agrees in  1713 ( 83.9% of those,  67.7% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    cost_of_revenue + operating_expenses                             can be worked out in   682, agrees in   559 ( 82.0% of those,  22.1% of all) | where our row writes 0:   14, agrees    7
-- `20:28:34`    revenue - pretax                                                 can be worked out in  2320, agrees in   736 ( 31.7% of those,  29.1% of all) | where our row writes 0:  356, agrees  185
-- `20:28:34` **sellingGeneralAndAdministrativeExpenses** (income-statement; the paid column has a figure in 2398 company-years)
-- `20:28:34`    selling_general_admin                                            can be worked out in  1054, agrees in   813 ( 77.1% of those,  33.9% of all) | where our row writes 0:    4, agrees    0
-- `20:28:34`    general_admin + selling_marketing                                can be worked out in  1068, agrees in   783 ( 73.3% of those,  32.7% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    general_admin                                                    can be worked out in  1045, agrees in   357 ( 34.2% of those,  14.9% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34` **nonOperatingIncomeExcludingInterest** (income-statement; the paid column has a figure in 2186 company-years)
-- `20:28:34`    pretax - operating - interest_income + interest_expense          can be worked out in  1781, agrees in     2 (  0.1% of those,   0.1% of all) | where our row writes 0:   56, agrees    0
-- `20:28:34`    operating - pretax + interest_income - interest_expense          can be worked out in  1781, agrees in   446 ( 25.0% of those,  20.4% of all) | where our row writes 0:   56, agrees    0
-- `20:28:34`    operating - pretax                                               can be worked out in  1781, agrees in   206 ( 11.6% of those,   9.4% of all) | where our row writes 0:   56, agrees   10
-- `20:28:34`    operating - pretax - interest_expense                            can be worked out in  1781, agrees in   925 ( 51.9% of those,  42.3% of all) | where our row writes 0:   56, agrees   37
-- `20:28:34` **netInterestIncome** (income-statement; the paid column has a figure in 2418 company-years)
-- `20:28:34`    interest_income - interest_expense                               can be worked out in  2017, agrees in  1146 ( 56.8% of those,  47.4% of all) | where our row writes 0:    9, agrees    0
-- `20:28:34`    -interest_expense                                                can be worked out in  1897, agrees in   579 ( 30.5% of those,  23.9% of all) | where our row writes 0:    8, agrees    0
-- `20:28:34`    interest_income                                                  can be worked out in   956, agrees in    89 (  9.3% of those,   3.7% of all) | where our row writes 0:    1, agrees    0
-- `20:28:34` **revenue** (income-statement; the paid column has a figure in 2510 company-years)
-- `20:28:34`    revenue                                                          can be worked out in  2510, agrees in  2286 ( 91.1% of those,  91.1% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    revenue + interest_expense                                       can be worked out in  2510, agrees in  1127 ( 44.9% of those,  44.9% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34` **totalDebt** (balance-sheet-statement; the paid column has a figure in 2651 company-years)
-- `20:28:34`    debt_current + short_borrowings + debt_long                      can be worked out in  1774, agrees in   269 ( 15.2% of those,  10.1% of all) | where our row writes 0:   79, agrees    0
-- `20:28:34`    ... + operating leases                                           can be worked out in  2407, agrees in  1221 ( 50.7% of those,  46.1% of all) | where our row writes 0:  712, agrees  347
-- `20:28:34`    ... + finance leases                                             can be worked out in  1921, agrees in   282 ( 14.7% of those,  10.6% of all) | where our row writes 0:  226, agrees    7
-- `20:28:34`    ... + all leases                                                 can be worked out in  2416, agrees in  1267 ( 52.4% of those,  47.8% of all) | where our row writes 0:  721, agrees  392
-- `20:28:34`    the bank's total_debt                                            can be worked out in  1760, agrees in   271 ( 15.4% of those,  10.2% of all) | where our row writes 0:   65, agrees    0
-- `20:28:34`    debt_long + debt_current                                         can be worked out in  1741, agrees in   226 ( 13.0% of those,   8.5% of all) | where our row writes 0:   76, agrees    0
-- `20:28:34`    debt_long                                                        can be worked out in  1698, agrees in   147 (  8.7% of those,   5.5% of all) | where our row writes 0:   58, agrees    0
-- `20:28:34` **shortTermDebt** (balance-sheet-statement; the paid column has a figure in 1693 company-years)
-- `20:28:34`    debt_current + short_borrowings                                  can be worked out in  1140, agrees in   704 ( 61.8% of those,  41.6% of all) | where our row writes 0:   48, agrees    0
-- `20:28:34`    debt_current                                                     can be worked out in  1004, agrees in   550 ( 54.8% of those,  32.5% of all) | where our row writes 0:   37, agrees    0
-- `20:28:34`    short_borrowings                                                 can be worked out in   422, agrees in   156 ( 37.0% of those,   9.2% of all) | where our row writes 0:   13, agrees    0
-- `20:28:34`    ... + operating lease current                                    can be worked out in  1456, agrees in   317 ( 21.8% of those,  18.7% of all) | where our row writes 0:  364, agrees  120
-- `20:28:34`    ... + both leases current                                        can be worked out in  1460, agrees in   303 ( 20.8% of those,  17.9% of all) | where our row writes 0:  368, agrees  133
-- `20:28:34` **longTermDebt** (balance-sheet-statement; the paid column has a figure in 2054 company-years)
-- `20:28:34`    debt_long                                                        can be worked out in  1609, agrees in  1264 ( 78.6% of those,  61.5% of all) | where our row writes 0:   17, agrees    0
-- `20:28:34`    debt_long + operating lease long                                 can be worked out in  1831, agrees in   370 ( 20.2% of those,  18.0% of all) | where our row writes 0:  239, agrees   37
-- `20:28:34`    debt_long + finance lease long                                   can be worked out in  1685, agrees in  1035 ( 61.4% of those,  50.4% of all) | where our row writes 0:   93, agrees    0
-- `20:28:34`    debt_long + both leases long                                     can be worked out in  1840, agrees in   339 ( 18.4% of those,  16.5% of all) | where our row writes 0:  248, agrees   33
-- `20:28:34` **totalCurrentAssets** (balance-sheet-statement; the paid column has a figure in 2716 company-years)
-- `20:28:34`    current_assets                                                   can be worked out in  2196, agrees in  2114 ( 96.3% of those,  77.8% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    cash + sti + receivables + other_receivables + inventory + prepaids + other_current can be worked out in  2712, agrees in   776 ( 28.6% of those,  28.6% of all) | where our row writes 0:  516, agrees   15
-- `20:28:34`    cash + sti + receivables + inventory                             can be worked out in  2710, agrees in    47 (  1.7% of those,   1.7% of all) | where our row writes 0:  515, agrees   13
-- `20:28:34`    cash + sti                                                       can be worked out in  2703, agrees in    29 (  1.1% of those,   1.1% of all) | where our row writes 0:  515, agrees   13
-- `20:28:34` **cashAndShortTermInvestments** (balance-sheet-statement; the paid column has a figure in 2734 company-years)
-- `20:28:34`    cash + short_term_investments                                    can be worked out in  2723, agrees in  2110 ( 77.5% of those,  77.2% of all) | where our row writes 0:   10, agrees    0
-- `20:28:34`    cash                                                             can be worked out in  2722, agrees in  1615 ( 59.3% of those,  59.1% of all) | where our row writes 0:    9, agrees    0
-- `20:28:34`    cash_at_end                                                      can be worked out in  2676, agrees in  1207 ( 45.1% of those,  44.1% of all) | where our row writes 0:    9, agrees    5
-- `20:28:34`    cash_at_end + short_term_investments                             can be worked out in  2679, agrees in  1623 ( 60.6% of those,  59.4% of all) | where our row writes 0:   10, agrees    5
-- `20:28:34` **cashAndCashEquivalents** (balance-sheet-statement; the paid column has a figure in 2733 company-years)
-- `20:28:34`    cash                                                             can be worked out in  2721, agrees in  2458 ( 90.3% of those,  89.9% of all) | where our row writes 0:    9, agrees    0
-- `20:28:34`    cash_at_end                                                      can be worked out in  2675, agrees in  1854 ( 69.3% of those,  67.8% of all) | where our row writes 0:    9, agrees    5
-- `20:28:34` **totalNonCurrentAssets** (balance-sheet-statement; the paid column has a figure in 2709 company-years)
-- `20:28:34`    noncurrent_assets (filed)                                        can be worked out in   725, agrees in   251 ( 34.6% of those,   9.3% of all) | where our row writes 0:    1, agrees    0
-- `20:28:34`    assets - current_assets                                          can be worked out in  2186, agrees in  2052 ( 93.9% of those,  75.7% of all) | where our row writes 0:    4, agrees    1
-- `20:28:34` **totalNonCurrentLiabilities** (balance-sheet-statement; the paid column has a figure in 2667 company-years)
-- `20:28:34`    noncurrent_liabilities (filed)                                   can be worked out in   419, agrees in   378 ( 90.2% of those,  14.2% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    liabilities - current_liabilities                                can be worked out in  2141, agrees in  1977 ( 92.3% of those,  74.1% of all) | where our row writes 0:    8, agrees    0
-- `20:28:34` **totalEquity** (balance-sheet-statement; the paid column has a figure in 2741 company-years)
-- `20:28:34`    equity_total                                                     can be worked out in  1133, agrees in   962 ( 84.9% of those,  35.1% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    equity + minority_interest                                       can be worked out in  2737, agrees in  2427 ( 88.7% of those,  88.5% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    equity                                                           can be worked out in  2737, agrees in  2140 ( 78.2% of those,  78.1% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34` **netReceivables** (balance-sheet-statement; the paid column has a figure in 2497 company-years)
-- `20:28:34`    receivables + other_receivables                                  can be worked out in  1710, agrees in   886 ( 51.8% of those,  35.5% of all) | where our row writes 0:   12, agrees    0
-- `20:28:34`    receivables                                                      can be worked out in  1563, agrees in   797 ( 51.0% of those,  31.9% of all) | where our row writes 0:    8, agrees    0
-- `20:28:34` **totalPayables** (balance-sheet-statement; the paid column has a figure in 2500 company-years)
-- `20:28:34`    payables                                                         can be worked out in  1815, agrees in   838 ( 46.2% of those,  33.5% of all) | where our row writes 0:    2, agrees    0
-- `20:28:34`    payables + tax_payables                                          can be worked out in  1977, agrees in  1124 ( 56.9% of those,  45.0% of all) | where our row writes 0:  164, agrees    0
-- `20:28:34`    payables + accrued_liabilities                                   can be worked out in  1911, agrees in   346 ( 18.1% of those,  13.8% of all) | where our row writes 0:   98, agrees    0
-- `20:28:34` **capitalExpenditure** (cash-flow-statement; the paid column has a figure in 2539 company-years)
-- `20:28:34`    -capex                                                           can be worked out in  2311, agrees in  1884 ( 81.5% of those,  74.2% of all) | where our row writes 0:    6, agrees    0
-- `20:28:34`    investing_cash_flow                                              can be worked out in  2526, agrees in   413 ( 16.3% of those,  16.3% of all) | where our row writes 0:  222, agrees   28
-- `20:28:34` **commonStockRepurchased** (cash-flow-statement; the paid column has a figure in 1475 company-years)
-- `20:28:34`    -buybacks                                                        can be worked out in  1288, agrees in  1069 ( 83.0% of those,  72.5% of all) | where our row writes 0:   66, agrees    0
-- `20:28:34` **changeInWorkingCapital** (cash-flow-statement; the paid column has a figure in 2785 company-years)
-- `20:28:34`    ocf - net - d&a - sbc - deferred tax                             can be worked out in  2785, agrees in    66 (  2.4% of those,   2.4% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34`    -receivables - inventory + payables                              can be worked out in  2363, agrees in    23 (  1.0% of those,   0.8% of all) | where our row writes 0:    0, agrees    0
-- `20:28:34` **netDebtIssuance** (cash-flow-statement; the paid column has a figure in 2273 company-years)
-- `20:28:34`    debt_issued - debt_repaid + short_debt_net                       can be worked out in  1344, agrees in   494 ( 36.8% of those,  21.7% of all) | where our row writes 0:  173, agrees    0
-- `20:28:34`    debt_issued - debt_repaid                                        can be worked out in  1288, agrees in   369 ( 28.6% of those,  16.2% of all) | where our row writes 0:  166, agrees    0
-- `20:28:34` **netStockIssuance** (cash-flow-statement; the paid column has a figure in 2427 company-years)
-- `20:28:34`    stock_issued - buybacks                                          can be worked out in  2197, agrees in  1131 ( 51.5% of those,  46.6% of all) | where our row writes 0:  172, agrees    0
-- `20:28:34`    -buybacks                                                        can be worked out in  1454, agrees in   649 ( 44.6% of those,  26.7% of all) | where our row writes 0:   82, agrees    0
+- `20:32:57` **operatingIncome** (income-statement; the paid column has a figure in 2529 company-years)
+- `20:32:57`    operating_income                                                 can be worked out in  2042, agrees in  1636 ( 80.1% of those,  64.7% of all) | where our row writes 0:    2, agrees    0
+- `20:32:57`    pretax_income                                                    can be worked out in  2318, agrees in   369 ( 15.9% of those,  14.6% of all) | where our row writes 0:    2, agrees    0
+- `20:32:57`    pretax + interest_expense                                        can be worked out in  2318, agrees in   228 (  9.8% of those,   9.0% of all) | where our row writes 0:    2, agrees    0
+- `20:32:57`    pretax + interest_expense - interest_income                      can be worked out in  2318, agrees in   339 ( 14.6% of those,  13.4% of all) | where our row writes 0:    2, agrees    0
+- `20:32:57`    revenue - costs_and_expenses                                     can be worked out in   684, agrees in   392 ( 57.3% of those,  15.5% of all) | where our row writes 0:    5, agrees    0
+- `20:32:57`    gross_profit - operating_expenses                                can be worked out in   708, agrees in   556 ( 78.5% of those,  22.0% of all) | where our row writes 0:    1, agrees    0
+- `20:32:57` **ebit** (income-statement; the paid column has a figure in 2530 company-years)
+- `20:32:57`    operating_income                                                 can be worked out in  2042, agrees in   340 ( 16.7% of those,  13.4% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    pretax_income                                                    can be worked out in  2318, agrees in   568 ( 24.5% of those,  22.5% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    pretax + interest_expense                                        can be worked out in  2318, agrees in  1369 ( 59.1% of those,  54.1% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    pretax + interest_expense - interest_income                      can be worked out in  2318, agrees in   859 ( 37.1% of those,  34.0% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    net_income + income_tax + interest_expense                       can be worked out in  2530, agrees in  1209 ( 47.8% of those,  47.8% of all) | where our row writes 0:   43, agrees   15
+- `20:32:57` **ebitda** (income-statement; the paid column has a figure in 2531 company-years)
+- `20:32:57`    operating_income + depreciation                                  can be worked out in  2041, agrees in   284 ( 13.9% of those,  11.2% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    pretax + depreciation                                            can be worked out in  2320, agrees in   401 ( 17.3% of those,  15.8% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    pretax + interest_expense + depreciation                         can be worked out in  2320, agrees in  1007 ( 43.4% of those,  39.8% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    pretax + interest_expense - interest_income + depreciation       can be worked out in  2320, agrees in   662 ( 28.5% of those,  26.2% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    net_income + income_tax + interest_expense + depreciation        can be worked out in  2531, agrees in   928 ( 36.7% of those,  36.7% of all) | where our row writes 0:   43, agrees   15
+- `20:32:57` **grossProfit** (income-statement; the paid column has a figure in 2516 company-years)
+- `20:32:57`    gross_profit                                                     can be worked out in  1530, agrees in  1217 ( 79.5% of those,  48.4% of all) | where our row writes 0:    2, agrees    0
+- `20:32:57`    revenue                                                          can be worked out in  2516, agrees in    50 (  2.0% of those,   2.0% of all) | where our row writes 0:  988, agrees   44
+- `20:32:57`    revenue - costs_and_expenses                                     can be worked out in   683, agrees in    13 (  1.9% of those,   0.5% of all) | where our row writes 0:  359, agrees    5
+- `20:32:57`    revenue - interest_expense                                       can be worked out in  1922, agrees in    47 (  2.4% of those,   1.9% of all) | where our row writes 0:  817, agrees   44
+- `20:32:57`    operating_income + operating_expenses                            can be worked out in   926, agrees in   612 ( 66.1% of those,  24.3% of all) | where our row writes 0:  240, agrees   39
+- `20:32:57`    operating_income + sga + research                                can be worked out in  1546, agrees in   318 ( 20.6% of those,  12.6% of all) | where our row writes 0:  306, agrees   27
+- `20:32:57` **costOfRevenue** (income-statement; the paid column has a figure in 2468 company-years)
+- `20:32:57`    cost_of_revenue                                                  can be worked out in  1469, agrees in  1194 ( 81.3% of those,  48.4% of all) | where our row writes 0:    5, agrees    0
+- `20:32:57`    costs_and_expenses                                               can be worked out in   676, agrees in    13 (  1.9% of those,   0.5% of all) | where our row writes 0:  356, agrees    5
+- `20:32:57`    costs_and_expenses - operating_expenses                          can be worked out in    50, agrees in     4 (  8.0% of those,   0.2% of all) | where our row writes 0:   25, agrees    0
+- `20:32:57`    costs_and_expenses - sga - research                              can be worked out in   381, agrees in    62 ( 16.3% of those,   2.5% of all) | where our row writes 0:  140, agrees   12
+- `20:32:57`    interest_expense                                                 can be worked out in  1895, agrees in    18 (  0.9% of those,   0.7% of all) | where our row writes 0:  795, agrees   18
+- `20:32:57`    revenue - operating_income - sga - research                      can be worked out in  1507, agrees in   379 ( 25.1% of those,  15.4% of all) | where our row writes 0:  275, agrees   24
+- `20:32:57` **operatingExpenses** (income-statement; the paid column has a figure in 2528 company-years)
+- `20:32:57`    operating_expenses                                               can be worked out in  1014, agrees in   593 ( 58.5% of those,  23.5% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    gross_profit - operating_income                                  can be worked out in  1431, agrees in  1061 ( 74.1% of those,  42.0% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    research + sga                                                   can be worked out in  1661, agrees in   409 ( 24.6% of those,  16.2% of all) | where our row writes 0:  269, agrees   56
+- `20:32:57`    research + sga + depreciation                                    can be worked out in  2502, agrees in   125 (  5.0% of those,   4.9% of all) | where our row writes 0:  759, agrees   30
+- `20:32:57`    costs_and_expenses - cost_of_revenue                             can be worked out in   308, agrees in   118 ( 38.3% of those,   4.7% of all) | where our row writes 0:   26, agrees    1
+- `20:32:57`    costs_and_expenses                                               can be worked out in   680, agrees in    36 (  5.3% of those,   1.4% of all) | where our row writes 0:  355, agrees    3
+- `20:32:57` **costAndExpenses** (income-statement; the paid column has a figure in 2532 company-years)
+- `20:32:57`    costs_and_expenses                                               can be worked out in   684, agrees in   448 ( 65.5% of those,  17.7% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    revenue - operating_income                                       can be worked out in  2042, agrees in  1713 ( 83.9% of those,  67.7% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    cost_of_revenue + operating_expenses                             can be worked out in   682, agrees in   559 ( 82.0% of those,  22.1% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    revenue - pretax                                                 can be worked out in  2320, agrees in   736 ( 31.7% of those,  29.1% of all) | where our row writes 0:  338, agrees  183
+- `20:32:57` **sellingGeneralAndAdministrativeExpenses** (income-statement; the paid column has a figure in 2398 company-years)
+- `20:32:57`    selling_general_admin                                            can be worked out in  1054, agrees in   813 ( 77.1% of those,  33.9% of all) | where our row writes 0:    4, agrees    0
+- `20:32:57`    general_admin + selling_marketing                                can be worked out in  1068, agrees in   783 ( 73.3% of those,  32.7% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    general_admin                                                    can be worked out in  1045, agrees in   357 ( 34.2% of those,  14.9% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57` **nonOperatingIncomeExcludingInterest** (income-statement; the paid column has a figure in 2186 company-years)
+- `20:32:57`    pretax - operating - interest_income + interest_expense          can be worked out in  1781, agrees in     2 (  0.1% of those,   0.1% of all) | where our row writes 0:    2, agrees    0
+- `20:32:57`    operating - pretax + interest_income - interest_expense          can be worked out in  1781, agrees in   446 ( 25.0% of those,  20.4% of all) | where our row writes 0:    2, agrees    0
+- `20:32:57`    operating - pretax                                               can be worked out in  1781, agrees in   206 ( 11.6% of those,   9.4% of all) | where our row writes 0:    2, agrees    1
+- `20:32:57`    operating - pretax - interest_expense                            can be worked out in  1781, agrees in   925 ( 51.9% of those,  42.3% of all) | where our row writes 0:    2, agrees    0
+- `20:32:57` **netInterestIncome** (income-statement; the paid column has a figure in 2418 company-years)
+- `20:32:57`    interest_income - interest_expense                               can be worked out in  2017, agrees in  1146 ( 56.8% of those,  47.4% of all) | where our row writes 0:    9, agrees    0
+- `20:32:57`    -interest_expense                                                can be worked out in  1897, agrees in   579 ( 30.5% of those,  23.9% of all) | where our row writes 0:    8, agrees    0
+- `20:32:57`    interest_income                                                  can be worked out in   956, agrees in    89 (  9.3% of those,   3.7% of all) | where our row writes 0:    1, agrees    0
+- `20:32:57` **revenue** (income-statement; the paid column has a figure in 2510 company-years)
+- `20:32:57`    revenue                                                          can be worked out in  2510, agrees in  2286 ( 91.1% of those,  91.1% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    revenue + interest_expense                                       can be worked out in  2510, agrees in  1127 ( 44.9% of those,  44.9% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57` **totalDebt** (balance-sheet-statement; the paid column has a figure in 2651 company-years)
+- `20:32:57`    debt_current + short_borrowings + debt_long                      can be worked out in  1774, agrees in   269 ( 15.2% of those,  10.1% of all) | where our row writes 0:    3, agrees    0
+- `20:32:57`    ... + operating leases                                           can be worked out in  2407, agrees in  1221 ( 50.7% of those,  46.1% of all) | where our row writes 0:    6, agrees    0
+- `20:32:57`    ... + finance leases                                             can be worked out in  1921, agrees in   282 ( 14.7% of those,  10.6% of all) | where our row writes 0:    3, agrees    0
+- `20:32:57`    ... + all leases                                                 can be worked out in  2416, agrees in  1267 ( 52.4% of those,  47.8% of all) | where our row writes 0:    6, agrees    0
+- `20:32:57`    the bank's total_debt                                            can be worked out in  1760, agrees in   271 ( 15.4% of those,  10.2% of all) | where our row writes 0:    3, agrees    0
+- `20:32:57`    debt_long + debt_current                                         can be worked out in  1741, agrees in   226 ( 13.0% of those,   8.5% of all) | where our row writes 0:    2, agrees    0
+- `20:32:57`    debt_long                                                        can be worked out in  1698, agrees in   147 (  8.7% of those,   5.5% of all) | where our row writes 0:    2, agrees    0
+- `20:32:57` **shortTermDebt** (balance-sheet-statement; the paid column has a figure in 1693 company-years)
+- `20:32:57`    debt_current + short_borrowings                                  can be worked out in  1140, agrees in   704 ( 61.8% of those,  41.6% of all) | where our row writes 0:   48, agrees    0
+- `20:32:57`    debt_current                                                     can be worked out in  1004, agrees in   550 ( 54.8% of those,  32.5% of all) | where our row writes 0:   37, agrees    0
+- `20:32:57`    short_borrowings                                                 can be worked out in   422, agrees in   156 ( 37.0% of those,   9.2% of all) | where our row writes 0:   13, agrees    0
+- `20:32:57`    ... + operating lease current                                    can be worked out in  1456, agrees in   317 ( 21.8% of those,  18.7% of all) | where our row writes 0:  364, agrees  120
+- `20:32:57`    ... + both leases current                                        can be worked out in  1460, agrees in   303 ( 20.8% of those,  17.9% of all) | where our row writes 0:  368, agrees  133
+- `20:32:57` **longTermDebt** (balance-sheet-statement; the paid column has a figure in 2054 company-years)
+- `20:32:57`    debt_long                                                        can be worked out in  1609, agrees in  1264 ( 78.6% of those,  61.5% of all) | where our row writes 0:   17, agrees    0
+- `20:32:57`    debt_long + operating lease long                                 can be worked out in  1831, agrees in   370 ( 20.2% of those,  18.0% of all) | where our row writes 0:  239, agrees   37
+- `20:32:57`    debt_long + finance lease long                                   can be worked out in  1685, agrees in  1035 ( 61.4% of those,  50.4% of all) | where our row writes 0:   93, agrees    0
+- `20:32:57`    debt_long + both leases long                                     can be worked out in  1840, agrees in   339 ( 18.4% of those,  16.5% of all) | where our row writes 0:  248, agrees   33
+- `20:32:57` **totalCurrentAssets** (balance-sheet-statement; the paid column has a figure in 2716 company-years)
+- `20:32:57`    current_assets                                                   can be worked out in  2196, agrees in  2114 ( 96.3% of those,  77.8% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    cash + sti + receivables + other_receivables + inventory + prepaids + other_current can be worked out in  2712, agrees in   776 ( 28.6% of those,  28.6% of all) | where our row writes 0:  516, agrees   15
+- `20:32:57`    cash + sti + receivables + inventory                             can be worked out in  2710, agrees in    47 (  1.7% of those,   1.7% of all) | where our row writes 0:  515, agrees   13
+- `20:32:57`    cash + sti                                                       can be worked out in  2703, agrees in    29 (  1.1% of those,   1.1% of all) | where our row writes 0:  515, agrees   13
+- `20:32:57` **cashAndShortTermInvestments** (balance-sheet-statement; the paid column has a figure in 2734 company-years)
+- `20:32:57`    cash + short_term_investments                                    can be worked out in  2723, agrees in  2110 ( 77.5% of those,  77.2% of all) | where our row writes 0:   10, agrees    0
+- `20:32:57`    cash                                                             can be worked out in  2722, agrees in  1615 ( 59.3% of those,  59.1% of all) | where our row writes 0:    9, agrees    0
+- `20:32:57`    cash_at_end                                                      can be worked out in  2676, agrees in  1207 ( 45.1% of those,  44.1% of all) | where our row writes 0:    9, agrees    5
+- `20:32:57`    cash_at_end + short_term_investments                             can be worked out in  2679, agrees in  1623 ( 60.6% of those,  59.4% of all) | where our row writes 0:   10, agrees    5
+- `20:32:57` **cashAndCashEquivalents** (balance-sheet-statement; the paid column has a figure in 2733 company-years)
+- `20:32:57`    cash                                                             can be worked out in  2721, agrees in  2458 ( 90.3% of those,  89.9% of all) | where our row writes 0:    9, agrees    0
+- `20:32:57`    cash_at_end                                                      can be worked out in  2675, agrees in  1854 ( 69.3% of those,  67.8% of all) | where our row writes 0:    9, agrees    5
+- `20:32:57` **totalNonCurrentAssets** (balance-sheet-statement; the paid column has a figure in 2709 company-years)
+- `20:32:57`    noncurrent_assets (filed)                                        can be worked out in   725, agrees in   251 ( 34.6% of those,   9.3% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    assets - current_assets                                          can be worked out in  2186, agrees in  2052 ( 93.9% of those,  75.7% of all) | where our row writes 0:    3, agrees    0
+- `20:32:57` **totalNonCurrentLiabilities** (balance-sheet-statement; the paid column has a figure in 2667 company-years)
+- `20:32:57`    noncurrent_liabilities (filed)                                   can be worked out in   419, agrees in   378 ( 90.2% of those,  14.2% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    liabilities - current_liabilities                                can be worked out in  2141, agrees in  1977 ( 92.3% of those,  74.1% of all) | where our row writes 0:    8, agrees    0
+- `20:32:57` **totalEquity** (balance-sheet-statement; the paid column has a figure in 2741 company-years)
+- `20:32:57`    equity_total                                                     can be worked out in  1133, agrees in   962 ( 84.9% of those,  35.1% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    equity + minority_interest                                       can be worked out in  2737, agrees in  2427 ( 88.7% of those,  88.5% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    equity                                                           can be worked out in  2737, agrees in  2140 ( 78.2% of those,  78.1% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57` **netReceivables** (balance-sheet-statement; the paid column has a figure in 2497 company-years)
+- `20:32:57`    receivables + other_receivables                                  can be worked out in  1710, agrees in   886 ( 51.8% of those,  35.5% of all) | where our row writes 0:   12, agrees    0
+- `20:32:57`    receivables                                                      can be worked out in  1563, agrees in   797 ( 51.0% of those,  31.9% of all) | where our row writes 0:    8, agrees    0
+- `20:32:57` **totalPayables** (balance-sheet-statement; the paid column has a figure in 2500 company-years)
+- `20:32:57`    payables                                                         can be worked out in  1815, agrees in   838 ( 46.2% of those,  33.5% of all) | where our row writes 0:    2, agrees    0
+- `20:32:57`    payables + tax_payables                                          can be worked out in  1977, agrees in  1124 ( 56.9% of those,  45.0% of all) | where our row writes 0:  164, agrees    0
+- `20:32:57`    payables + accrued_liabilities                                   can be worked out in  1911, agrees in   346 ( 18.1% of those,  13.8% of all) | where our row writes 0:   98, agrees    0
+- `20:32:57` **capitalExpenditure** (cash-flow-statement; the paid column has a figure in 2539 company-years)
+- `20:32:57`    -capex                                                           can be worked out in  2311, agrees in  1884 ( 81.5% of those,  74.2% of all) | where our row writes 0:    6, agrees    0
+- `20:32:57`    investing_cash_flow                                              can be worked out in  2526, agrees in   413 ( 16.3% of those,  16.3% of all) | where our row writes 0:  222, agrees   28
+- `20:32:57` **commonStockRepurchased** (cash-flow-statement; the paid column has a figure in 1475 company-years)
+- `20:32:57`    -buybacks                                                        can be worked out in  1288, agrees in  1069 ( 83.0% of those,  72.5% of all) | where our row writes 0:   66, agrees    0
+- `20:32:57` **changeInWorkingCapital** (cash-flow-statement; the paid column has a figure in 2785 company-years)
+- `20:32:57`    ocf - net - d&a - sbc - deferred tax                             can be worked out in  2785, agrees in    66 (  2.4% of those,   2.4% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57`    -receivables - inventory + payables                              can be worked out in  2363, agrees in    23 (  1.0% of those,   0.8% of all) | where our row writes 0:    0, agrees    0
+- `20:32:57` **netDebtIssuance** (cash-flow-statement; the paid column has a figure in 2273 company-years)
+- `20:32:57`    debt_issued - debt_repaid + short_debt_net                       can be worked out in  1344, agrees in   494 ( 36.8% of those,  21.7% of all) | where our row writes 0:  173, agrees    0
+- `20:32:57`    debt_issued - debt_repaid                                        can be worked out in  1288, agrees in   369 ( 28.6% of those,  16.2% of all) | where our row writes 0:  166, agrees    0
+- `20:32:57` **netStockIssuance** (cash-flow-statement; the paid column has a figure in 2427 company-years)
+- `20:32:57`    stock_issued - buybacks                                          can be worked out in  2197, agrees in  1131 ( 51.5% of those,  46.6% of all) | where our row writes 0:  172, agrees    0
+- `20:32:57`    -buybacks                                                        can be worked out in  1454, agrees in   649 ( 44.6% of those,  26.7% of all) | where our row writes 0:   82, agrees    0
 ## 5. the door, in this process only
 
-- `20:28:34` ✅ as the bucket stands the switch is off for every engine
-- `20:28:34` income-statement           symbol=AAPL&limit=5                      switch off: 5 rows from the paid bank (92 ms) | switch on: 5 rows from the own bank (105 ms)
-- `20:28:34` ✅ income-statement symbol=AAPL&limit=5: the own bank's rows carry the paid source's columns in its order, and no registration number
-- `20:28:34` income-statement           symbol=AAPL&period=annual&limit=40       switch off: 5 rows from the paid bank (0 ms) | switch on: 20 rows from the own bank (9 ms)
-- `20:28:34` ✅ income-statement symbol=AAPL&period=annual&limit=40: the own bank's rows carry the paid source's columns in its order, and no registration number
-- `20:28:34` balance-sheet-statement    symbol=MSFT&period=quarter&limit=8       switch off: 8 rows from the paid bank (50 ms) | switch on: 8 rows from the own bank (107 ms)
-- `20:28:34` ✅ balance-sheet-statement symbol=MSFT&period=quarter&limit=8: the own bank's rows carry the paid source's columns in its order, and no registration number
-- `20:28:34` cash-flow-statement        symbol=JPM&limit=3                       switch off: 3 rows from the paid bank (58 ms) | switch on: 3 rows from the own bank (39 ms)
-- `20:28:34` ✅ cash-flow-statement symbol=JPM&limit=3: the own bank's rows carry the paid source's columns in its order, and no registration number
-- `20:28:34` income-statement           symbol=NVDA&period=quarter&limit=20      switch off: 20 rows from the paid bank (33 ms) | switch on: 20 rows from the own bank (41 ms)
-- `20:28:34` ✅ income-statement symbol=NVDA&period=quarter&limit=20: the own bank's rows carry the paid source's columns in its order, and no registration number
-- `20:28:35` cash-flow-statement        symbol=COST&period=FY&limit=10           switch off: 5 rows from the paid bank (80 ms) | switch on: 10 rows from the own bank (61 ms)
-- `20:28:35` ✅ cash-flow-statement symbol=COST&period=FY&limit=10: the own bank's rows carry the paid source's columns in its order, and no registration number
-- `20:28:35` income-statement           symbol=BRK.B&limit=4                     switch off: 4 rows from the paid bank (50 ms) | switch on: 4 rows from the own bank (35 ms)
-- `20:28:35` ✅ income-statement symbol=BRK.B&limit=4: the own bank's rows carry the paid source's columns in its order, and no registration number
-- `20:28:35` balance-sheet-statement    symbol=BRK-B&limit=4                     switch off: 4 rows from the paid bank (31 ms) | switch on: 4 rows from the own bank (7 ms)
-- `20:28:35` ✅ balance-sheet-statement symbol=BRK-B&limit=4: the own bank's rows carry the paid source's columns in its order, and no registration number
-- `20:28:35` ✅ a foreign filer (TSM) is not answered by the own bank: 3 rows from the paid bank (53 ms)
-- `20:28:35` ✅ a foreign filer (ASML) is not answered by the own bank: 3 rows from the paid bank (37 ms)
-- `20:28:35` ✅ a foreign filer (NVO) is not answered by the own bank: 3 rows from the paid bank (33 ms)
-- `20:28:35` ✅ a foreign filer (SHEL) is not answered by the own bank: 3 rows from the paid bank (33 ms)
-- `20:28:35` ✅ a foreign filer (TM) is not answered by the own bank: 3 rows from the paid bank (27 ms)
-- `20:28:35` AAPL income-statement, newest year - ours 2026-09-26 (2026) | paid 2026-09-26 (2026)
-- `20:28:35`    revenue 478,834m | 478,834m; grossProfit 233,602m | 233,602m; operatingIncome 158,063m | 158,063m; netIncome 132,175m | 132,175m; epsDiluted 8.98 | 8.98; ebitda 171,486m | 172,660m
-- `20:28:35` AAPL balance-sheet-statement, newest year - ours 2026-09-26 (2026) | paid 2026-09-26 (2026)
-- `20:28:35`    totalAssets 404,548m | 404,548m; totalDebt 80,111m | 80,111m; cashAndCashEquivalents 36,305m | 36,305m; totalStockholdersEquity 112,093m | 112,093m
-- `20:28:35` AAPL cash-flow-statement, newest year - ours 2026-09-26 (2026) | paid 2026-09-26 (2026)
-- `20:28:35`    netIncome 132,175m | 132,175m; operatingCashFlow 145,097m | 145,097m; capitalExpenditure -9,041m | -9,041m; freeCashFlow 136,056m | 136,056m; commonStockRepurchased -86,390m | -86,390m; netDividendsPaid -15,721m | -15,721m
-- `20:28:35` JPM income-statement, newest year - ours 2025-12-31 (2025) | paid 2025-12-31 (2025)
-- `20:28:35`    revenue 182,447m | 279,745m; grossProfit 0.00 | 167,607m; operatingIncome 0.00 | 72,595m; netIncome 57,048m | 57,048m; epsDiluted 20.02 | 20.02; ebitda 179,314m | 81,416m
-- `20:28:35` JPM balance-sheet-statement, newest year - ours 2025-12-31 (2025) | paid 2025-12-31 (2025)
-- `20:28:35`    totalAssets 4,424,900m | 4,424,900m; totalDebt 64,776m | 942,378m; cashAndCashEquivalents 343,338m | 343,338m; totalStockholdersEquity 362,438m | 362,438m
-- `20:28:35` JPM cash-flow-statement, newest year - ours 2025-12-31 (2025) | paid 2025-12-31 (2025)
-- `20:28:35`    netIncome 57,048m | 57,048m; operatingCashFlow -147,782m | -147,782m; capitalExpenditure 0.00 | 0.00; freeCashFlow -147,782m | -147,782m; commonStockRepurchased -31,591m | -34,591m; netDividendsPaid -16,625m | -16,625m
-- `20:28:35` COST income-statement, newest year - ours 2026-08-30 (2026) | paid 2026-08-30 (2026)
-- `20:28:35`    revenue 303,154m | 303,154m; grossProfit 38,875m | 38,875m; operatingIncome 11,685m | 11,685m; netIncome 9,226m | 9,226m; epsDiluted 20.76 | 20.76; ebitda 14,359m | 14,359m
-- `20:28:35` COST balance-sheet-statement, newest year - ours 2026-08-30 (2026) | paid 2026-08-30 (2026)
-- `20:28:35`    totalAssets 89,045m | 89,045m; totalDebt 6,162m | 10,181m; cashAndCashEquivalents 20,207m | 20,207m; totalStockholdersEquity 35,803m | 35,803m
-- `20:28:35` COST cash-flow-statement, newest year - ours 2026-08-30 (2026) | paid 2026-08-30 (2026)
-- `20:28:35`    netIncome 9,226m | 9,226m; operatingCashFlow 15,817m | 15,817m; capitalExpenditure -6,435m | -6,435m; freeCashFlow 9,382m | 9,377m; commonStockRepurchased -848m | -848m; netDividendsPaid -2,458m | -2,458m
-- `20:28:53` 120 companies x 3 statements with the switch on: 339 of 360 answered by the own bank, 48 ms a request
-- `20:28:53` the bank reader's counters: {'s3_gets': 189, 's3_misses': 7, 'table_builds': 20, 'table_evictions': 7, 'table_refetches': 5, 'history_book_hits': 37, 'own_bank_hits': 356, 'own_bank_misses': 26}
-- `20:28:53` ✅ no error inside the own bank's reader
-- `20:28:53` ✅ the bank-first door knows the own bank's answers apart
-- `20:28:53` ✅ the switch file is as it was: absent
+- `20:32:57` ✅ as the bucket stands the switch is off for every engine
+- `20:32:58` income-statement           symbol=AAPL&limit=5                      switch off: 5 rows from the paid bank (181 ms) | switch on: 5 rows from the own bank (275 ms)
+- `20:32:58` ✅ income-statement symbol=AAPL&limit=5: the own bank's rows carry the paid source's columns in its order, and no registration number
+- `20:32:58` income-statement           symbol=AAPL&period=annual&limit=40       switch off: 5 rows from the paid bank (0 ms) | switch on: 20 rows from the own bank (9 ms)
+- `20:32:58` ✅ income-statement symbol=AAPL&period=annual&limit=40: the own bank's rows carry the paid source's columns in its order, and no registration number
+- `20:32:58` balance-sheet-statement    symbol=MSFT&period=quarter&limit=8       switch off: 8 rows from the paid bank (82 ms) | switch on: 8 rows from the own bank (99 ms)
+- `20:32:58` ✅ balance-sheet-statement symbol=MSFT&period=quarter&limit=8: the own bank's rows carry the paid source's columns in its order, and no registration number
+- `20:32:58` cash-flow-statement        symbol=JPM&limit=3                       switch off: 3 rows from the paid bank (91 ms) | switch on: 3 rows from the own bank (88 ms)
+- `20:32:58` ✅ cash-flow-statement symbol=JPM&limit=3: the own bank's rows carry the paid source's columns in its order, and no registration number
+- `20:32:58` income-statement           symbol=NVDA&period=quarter&limit=20      switch off: 20 rows from the paid bank (81 ms) | switch on: 20 rows from the own bank (91 ms)
+- `20:32:58` ✅ income-statement symbol=NVDA&period=quarter&limit=20: the own bank's rows carry the paid source's columns in its order, and no registration number
+- `20:32:58` cash-flow-statement        symbol=COST&period=FY&limit=10           switch off: 5 rows from the paid bank (95 ms) | switch on: 10 rows from the own bank (89 ms)
+- `20:32:58` ✅ cash-flow-statement symbol=COST&period=FY&limit=10: the own bank's rows carry the paid source's columns in its order, and no registration number
+- `20:32:59` income-statement           symbol=BRK.B&limit=4                     switch off: 4 rows from the paid bank (166 ms) | switch on: 4 rows from the own bank (91 ms)
+- `20:32:59` ✅ income-statement symbol=BRK.B&limit=4: the own bank's rows carry the paid source's columns in its order, and no registration number
+- `20:32:59` balance-sheet-statement    symbol=BRK-B&limit=4                     switch off: 4 rows from the paid bank (110 ms) | switch on: 4 rows from the own bank (7 ms)
+- `20:32:59` ✅ balance-sheet-statement symbol=BRK-B&limit=4: the own bank's rows carry the paid source's columns in its order, and no registration number
+- `20:32:59` ✅ a foreign filer (TSM) is not answered by the own bank: 3 rows from the paid bank (74 ms)
+- `20:32:59` ✅ a foreign filer (ASML) is not answered by the own bank: 3 rows from the paid bank (79 ms)
+- `20:32:59` ✅ a foreign filer (NVO) is not answered by the own bank: 3 rows from the paid bank (85 ms)
+- `20:32:59` ✅ a foreign filer (SHEL) is not answered by the own bank: 3 rows from the paid bank (82 ms)
+- `20:32:59` ✅ a foreign filer (TM) is not answered by the own bank: 3 rows from the paid bank (88 ms)
+- `20:32:59` AAPL income-statement, newest year - ours 2026-09-26 (2026) | paid 2026-09-26 (2026)
+- `20:32:59`    revenue 478,834m | 478,834m; grossProfit 233,602m | 233,602m; operatingIncome 158,063m | 158,063m; netIncome 132,175m | 132,175m; epsDiluted 8.98 | 8.98; ebitda 172,660m | 172,660m
+- `20:32:59` AAPL balance-sheet-statement, newest year - ours 2026-09-26 (2026) | paid 2026-09-26 (2026)
+- `20:32:59`    totalAssets 404,548m | 404,548m; totalDebt 94,479m | 80,111m; cashAndCashEquivalents 36,305m | 36,305m; totalStockholdersEquity 112,093m | 112,093m
+- `20:32:59` AAPL cash-flow-statement, newest year - ours 2026-09-26 (2026) | paid 2026-09-26 (2026)
+- `20:32:59`    netIncome 132,175m | 132,175m; operatingCashFlow 145,097m | 145,097m; capitalExpenditure -9,041m | -9,041m; freeCashFlow 136,056m | 136,056m; commonStockRepurchased -86,390m | -86,390m; netDividendsPaid -15,721m | -15,721m
+- `20:33:00` JPM income-statement, newest year - ours 2025-12-31 (2025) | paid 2025-12-31 (2025)
+- `20:33:00`    revenue 182,447m | 279,745m; grossProfit 0.00 | 167,607m; operatingIncome 72,595m | 72,595m; netIncome 57,048m | 57,048m; epsDiluted 20.02 | 20.02; ebitda 179,314m | 81,416m
+- `20:33:00` JPM balance-sheet-statement, newest year - ours 2025-12-31 (2025) | paid 2025-12-31 (2025)
+- `20:33:00`    totalAssets 4,424,900m | 4,424,900m; totalDebt 64,776m | 942,378m; cashAndCashEquivalents 343,338m | 343,338m; totalStockholdersEquity 362,438m | 362,438m
+- `20:33:00` JPM cash-flow-statement, newest year - ours 2025-12-31 (2025) | paid 2025-12-31 (2025)
+- `20:33:00`    netIncome 57,048m | 57,048m; operatingCashFlow -147,782m | -147,782m; capitalExpenditure 0.00 | 0.00; freeCashFlow -147,782m | -147,782m; commonStockRepurchased -31,591m | -34,591m; netDividendsPaid -16,625m | -16,625m
+- `20:33:00` COST income-statement, newest year - ours 2026-08-30 (2026) | paid 2026-08-30 (2026)
+- `20:33:00`    revenue 303,154m | 303,154m; grossProfit 38,875m | 38,875m; operatingIncome 11,685m | 11,685m; netIncome 9,226m | 9,226m; epsDiluted 20.76 | 20.76; ebitda 15,070m | 14,359m
+- `20:33:00` COST balance-sheet-statement, newest year - ours 2026-08-30 (2026) | paid 2026-08-30 (2026)
+- `20:33:00`    totalAssets 89,045m | 89,045m; totalDebt 10,181m | 10,181m; cashAndCashEquivalents 20,207m | 20,207m; totalStockholdersEquity 35,803m | 35,803m
+- `20:33:00` COST cash-flow-statement, newest year - ours 2026-08-30 (2026) | paid 2026-08-30 (2026)
+- `20:33:00`    netIncome 9,226m | 9,226m; operatingCashFlow 15,817m | 15,817m; capitalExpenditure -6,435m | -6,435m; freeCashFlow 9,382m | 9,377m; commonStockRepurchased -848m | -848m; netDividendsPaid -2,458m | -2,458m
+- `20:33:27` 120 companies x 3 statements with the switch on: 339 of 360 answered by the own bank, 76 ms a request
+- `20:33:27` the bank reader's counters: {'s3_gets': 189, 's3_misses': 7, 'table_builds': 20, 'table_evictions': 7, 'table_refetches': 5, 'history_book_hits': 37, 'own_bank_hits': 356, 'own_bank_misses': 26}
+- `20:33:27` ✅ no error inside the own bank's reader
+- `20:33:27` ✅ the bank-first door knows the own bank's answers apart
+- `20:33:27` ✅ the switch file is as it was: absent
 ## Verdict
 
