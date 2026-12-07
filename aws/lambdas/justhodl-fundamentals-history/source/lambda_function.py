@@ -9,7 +9,9 @@ It asks no provider anything.  It reads the warehouse:
   data/xbrl-fundamentals-index.json    which ticker is which filer
   data/warm/fmp-bank/*-statement-bulk/ the paid source's yearly statements, only to score beside them (Sundays)
 and keeps:
-  data/warm/fundamentals-history/t/<TICKER>.json.gz   one company: years and quarters x about forty lines (fh_build.build)
+  data/warm/fundamentals-history/t/<TICKER>.json.gz   one company: years and quarters x up to ninety-four lines (fh_build.build), and
+                                                      `statements`: its income statement, balance sheet and cash flow statement under the
+                                                      field names engines ask the paid source for (aws/shared/sec_statement_rows)
   data/warm/fundamentals-history/panel.json.gz        every company's fiscal years x fourteen lines, for screens
   data/warm/fundamentals-history/_state.json.gz       which documents were read as of when (by ticker)
   data/warm/fundamentals-history/_heartbeat.json      when the bank last ran (what a reader holds its freshness to)
@@ -34,6 +36,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import fh_build as B
+import sec_statement_rows as R              # aws/shared: the three statements in the shape engines ask the paid source for
 
 ENGINE = "justhodl-fundamentals-history"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -48,7 +51,7 @@ RAW_PREFIX = "data/xbrl-raw/"
 PAID = "data/warm/fmp-bank/"
 PAID_BULKS = ("income-statement-bulk", "balance-sheet-statement-bulk", "cash-flow-statement-bulk")
 PAGE = "/fundamentals-history.html"
-BUDGET_S = 740                  # documents are read until this many seconds into the run; the rest wait for the next run
+BUDGET_S = 770                  # documents are read until this many seconds into the run; the rest wait for the next run
 READERS, CHUNK = 4, 16
 MIN_SHARE = 0.8                 # fewer companies than this share of the run before: the index and the table are not written
 BESIDE_WEEKDAY = 6              # the score beside the paid source is worked out on Sundays (its history does not move)
@@ -173,6 +176,8 @@ def run(s3, now, event=None, log=print, clock=time.time):
         if facts is None:
             return key, None
         doc, why = B.build(facts, by_file[key][0], stamp)
+        if doc is not None:
+            doc["statements"] = R.block(doc)                                                   # what engines read through aws/shared/sec_statements
         out = []
         for t in by_file[key]:
             if doc is None:
@@ -248,6 +253,7 @@ def run(s3, now, event=None, log=print, clock=time.time):
         _put(s3, STATE, {"version": B.VERSION, "seen": seen, "rows": rows, "none": none, "beside": score}, cache="no-store")
         _put(s3, HEARTBEAT, {"generated_at": stamp, "engine": ENGINE, "version": B.VERSION, "companies": len(all_rows),
                              "waiting_for_the_next_run": account["left_for_the_next_run"],
+                             "statements": {"schema": R.SCHEMA, "mapping": R.VERSION, "paths": list(R.PATHS)},
                              "tickers": sorted(t for t in rows if len(rows[t]) > 10)},        # the documents built with every statement line: what a reader may ask for
              gz=False, cache="no-store")
         _put(s3, DOCUMENT, {
@@ -256,6 +262,9 @@ def run(s3, now, event=None, log=print, clock=time.time):
                     "each figure as it was first filed (with the day) and as it stands now when a later filing changed it.",
             "source": B.SOURCE, "page": PAGE,
             "files": {"one_company": TICKER % "<TICKER>", "every_company_by_year": PANEL},
+            "statements_for_engines": {"schema": R.SCHEMA, "mapping": R.VERSION, "kept_in": "each company's document, under `statements`",
+                                       "what": "The income statement, balance sheet and cash flow statement by fiscal year and by quarter under the field names engines ask "
+                                               "the paid source for, worked out from the lines above. Read through aws/shared/sec_statements."},
             "companies": len(all_rows), "series_count": sum((r[10] if len(r) > 10 else 0) for r in all_rows),      # one series = one line of one company, by year and by quarter
             "counts": counts, "depth": {"companies_by_years_held": depth_bands(all_rows), "middle_years": depths[len(depths) // 2] if depths else None,
                                         "deepest_years": depths[-1] if depths else None},

@@ -6,7 +6,9 @@ Khalid, 2026-12-07 12:56 CT: "Everything should read the new bank. We are moving
 should rely on our bank and data.html to feed all engines."
 
 Before any engine reads a statement from the own bank (aws/shared/sec_statements through fmp_bank.statements), this
-holds the two side by side on a spread of the market:
+holds the two side by side on a spread of the market.  The statements are made HERE, by the repository's mapping
+(aws/shared/sec_statement_rows) from the documents the bank holds, so a mapping can be judged before the bank is
+rebuilt with it:
 
   1. the bank as it stands: the heartbeat, the companies held in full, the switch file (absent = off)
   2. every column, annual: for the company-years both hold - how often the two agree within 1 and 5 percent, how often
@@ -14,6 +16,8 @@ holds the two side by side on a spread of the market:
   3. the same for the newest year's quarters the paid bank holds
   4. for each paid column, the bank line (or its negative) that agrees with it most often: a mapping that is wrong or
      a line that could fill a column written as 0 shows here
+  4b. for the columns engines read most, each way of working the column out that could be meant: how often it agrees
+     with the paid column, overall and where our row writes 0
   5. the door, in this process only (the switch is pretended; nothing is written): the shapes engines ask - a few
      rows, many rows, quarters, a foreign filer - who answers, how fast, and a US company's figures side by side
 
@@ -112,6 +116,7 @@ def main():
     from ops_report import report
     import fh_build as B
     import sec_statements as S
+    import sec_statement_rows as R
     s3 = boto3.client("s3", region_name="us-east-1", config=Config(max_pool_connections=16, retries={"max_attempts": 4, "mode": "standard"}))
     fails = []
     with report(NAME) as r:
@@ -148,7 +153,8 @@ def main():
         r.log("heartbeat: made %s, version %s, %s companies in the index, %s held in full; waiting for the next run %s" % (
             beat.get("generated_at"), beat.get("version"), beat.get("companies"), format(len(held), ","), beat.get("waiting_for_the_next_run")))
         r.log("the switch file %s: %s" % (S.SWITCH, clean(switch.decode("utf-8", "replace"))[:300] if switch else "absent (off: no engine reads a statement from the own bank)"))
-        if not check(len(held) >= 3000 and tuple(int(x) for x in str(beat.get("version") or "0").split(".")) >= S.MIN_VERSION,
+        r.log("the mapping judged here: sec_statement_rows %s; the bank's own: %s" % (R.VERSION, beat.get("statements")))
+        if not check(len(held) >= 3000 and tuple(int(x) for x in str(beat.get("version") or "0").split(".")) >= (1, 1, 0),
                      "the bank holds %s companies in full at a version the statements can be made from" % format(len(held), ",")):
             r.kv(status="RED", failures=len(fails))
             raise SystemExit(1)
@@ -170,7 +176,7 @@ def main():
             for axis, period in (("y", "annual"), ("q", "quarter")):
                 kept = ours[path].setdefault(axis, {})
                 for t, doc in docs.items():
-                    rows = S.rows_from(doc, path, period, None, t)
+                    rows = R.rows_from(doc, path, period, None, t)
                     if rows is None:
                         if axis == "y":
                             reasons[path] += 1
@@ -204,7 +210,7 @@ def main():
                     if sym not in docs or (row.get("reportedCurrency") or "USD") != "USD":
                         continue
                     day = (row.get("date") or "")[:10]
-                    out[(sym, day)] = {k: number(v) for k, v in row.items() if k in S.COLUMNS[path] and k not in S.LABELS}
+                    out[(sym, day)] = {k: number(v) for k, v in row.items() if k in R.COLUMNS[path] and k not in R.LABELS}
                     labels[(sym, day)] = (str(row.get("fiscalYear") or ""), str(row.get("period") or ""))
             return out, files, labels
 
@@ -248,7 +254,7 @@ def main():
                     if gap < -7:
                         behind.append("%s %s<%s" % (sym, last, day))
                 r.log("   newest period held, company by company: %s%s" % (dict(ahead), ("; older, e.g. " + ", ".join(sorted(behind)[:14])) if behind else ""))
-                for line in score.lines(S.COLUMNS[path][len(S.LABELS):]):
+                for line in score.lines(R.COLUMNS[path][len(R.LABELS):]):
                     r.log(line)
             return mapping
 
@@ -271,7 +277,7 @@ def main():
         r.section("4. which bank line agrees with each paid column most often")
         keys = [i["key"] for i in B.ITEMS] + ["gross_profit", "liabilities", "total_debt"]
         keys = list(dict.fromkeys(keys))
-        columns = {t: {k: S._column(d, k, "y") for k in keys} for t, d in docs.items()}
+        columns = {t: {k: R._column(d, k, "y") for k in keys} for t, d in docs.items()}
         place = {t: {y["end"]: n for n, y in enumerate(d.get("years") or [])} for t, d in docs.items()}
         best = defaultdict(Counter)
         seen = Counter()
@@ -291,15 +297,141 @@ def main():
                         best[(path, f)]["-" + k] += 1
         for path in S.PATHS:
             r.log("**%s**" % path)
-            for f in S.COLUMNS[path][len(S.LABELS):]:
+            for f in R.COLUMNS[path][len(R.LABELS):]:
                 n = seen[(path, f)]
                 top = best[(path, f)].most_common(3)
                 r.log("%-42s paid has a figure in %5d | %s" % (f, n, "; ".join("%s %.1f%%" % (k, 100.0 * c / n) for k, c in top) if n and top else "no bank line agrees"))
+
+        r.section("4b. the ways a column could be worked out")
+
+        def z(v):
+            return 0 if v is None else v
+
+        def plus(first, *more):                       # the first line must be filed; the others count as 0 when not
+            return lambda L: None if L(first.lstrip("-")) is None else sum((-1 if k.startswith("-") else 1) * z(L(k.lstrip("-"))) for k in (first,) + more)
+
+        def any_of(*keys):                            # at least one filed
+            return lambda L: None if all(L(k.lstrip("-")) is None for k in keys) else sum((-1 if k.startswith("-") else 1) * z(L(k.lstrip("-"))) for k in keys)
+
+        FORMULAS = {
+            ("income-statement", "operatingIncome"): [("operating_income", plus("operating_income")), ("pretax_income", plus("pretax_income")),
+                                                       ("pretax + interest_expense", plus("pretax_income", "interest_expense")),
+                                                       ("pretax + interest_expense - interest_income", plus("pretax_income", "interest_expense", "-interest_income")),
+                                                       ("revenue - costs_and_expenses", lambda L: None if L("revenue") is None or L("costs_and_expenses") is None else L("revenue") - L("costs_and_expenses")),
+                                                       ("gross_profit - operating_expenses", lambda L: None if L("gross_profit") is None or L("operating_expenses") is None else L("gross_profit") - L("operating_expenses"))],
+            ("income-statement", "ebit"): [("operating_income", plus("operating_income")), ("pretax_income", plus("pretax_income")), ("pretax + interest_expense", plus("pretax_income", "interest_expense")),
+                                           ("pretax + interest_expense - interest_income", plus("pretax_income", "interest_expense", "-interest_income")),
+                                           ("net_income + income_tax + interest_expense", plus("net_income", "income_tax", "interest_expense"))],
+            ("income-statement", "ebitda"): [("operating_income + depreciation", plus("operating_income", "depreciation")), ("pretax + depreciation", plus("pretax_income", "depreciation")),
+                                             ("pretax + interest_expense + depreciation", plus("pretax_income", "interest_expense", "depreciation")),
+                                             ("pretax + interest_expense - interest_income + depreciation", plus("pretax_income", "interest_expense", "-interest_income", "depreciation")),
+                                             ("net_income + income_tax + interest_expense + depreciation", plus("net_income", "income_tax", "interest_expense", "depreciation"))],
+            ("income-statement", "grossProfit"): [("gross_profit", plus("gross_profit")), ("revenue", plus("revenue")),
+                                                  ("revenue - costs_and_expenses", lambda L: None if L("revenue") is None or L("costs_and_expenses") is None else L("revenue") - L("costs_and_expenses")),
+                                                  ("revenue - interest_expense", lambda L: None if L("revenue") is None or L("interest_expense") is None else L("revenue") - L("interest_expense")),
+                                                  ("operating_income + operating_expenses", lambda L: None if L("operating_income") is None or L("operating_expenses") is None else L("operating_income") + L("operating_expenses")),
+                                                  ("operating_income + sga + research", lambda L: None if L("operating_income") is None or (L("selling_general_admin") is None and L("research") is None) else L("operating_income") + z(L("selling_general_admin")) + z(L("research")))],
+            ("income-statement", "costOfRevenue"): [("cost_of_revenue", plus("cost_of_revenue")), ("costs_and_expenses", plus("costs_and_expenses")),
+                                                    ("costs_and_expenses - operating_expenses", lambda L: None if L("costs_and_expenses") is None or L("operating_expenses") is None else L("costs_and_expenses") - L("operating_expenses")),
+                                                    ("costs_and_expenses - sga - research", lambda L: None if L("costs_and_expenses") is None or (L("selling_general_admin") is None and L("research") is None) else L("costs_and_expenses") - z(L("selling_general_admin")) - z(L("research"))),
+                                                    ("interest_expense", plus("interest_expense")),
+                                                    ("revenue - operating_income - sga - research", lambda L: None if L("revenue") is None or L("operating_income") is None or (L("selling_general_admin") is None and L("research") is None) else L("revenue") - L("operating_income") - z(L("selling_general_admin")) - z(L("research")))],
+            ("income-statement", "operatingExpenses"): [("operating_expenses", plus("operating_expenses")),
+                                                        ("gross_profit - operating_income", lambda L: None if L("gross_profit") is None or L("operating_income") is None else L("gross_profit") - L("operating_income")),
+                                                        ("research + sga", any_of("research", "selling_general_admin")), ("research + sga + depreciation", any_of("research", "selling_general_admin", "depreciation")),
+                                                        ("costs_and_expenses - cost_of_revenue", lambda L: None if L("costs_and_expenses") is None or L("cost_of_revenue") is None else L("costs_and_expenses") - L("cost_of_revenue")),
+                                                        ("costs_and_expenses", plus("costs_and_expenses"))],
+            ("income-statement", "costAndExpenses"): [("costs_and_expenses", plus("costs_and_expenses")),
+                                                      ("revenue - operating_income", lambda L: None if L("revenue") is None or L("operating_income") is None else L("revenue") - L("operating_income")),
+                                                      ("cost_of_revenue + operating_expenses", lambda L: None if L("cost_of_revenue") is None or L("operating_expenses") is None else L("cost_of_revenue") + L("operating_expenses")),
+                                                      ("revenue - pretax", lambda L: None if L("revenue") is None or L("pretax_income") is None else L("revenue") - L("pretax_income"))],
+            ("income-statement", "sellingGeneralAndAdministrativeExpenses"): [("selling_general_admin", plus("selling_general_admin")), ("general_admin + selling_marketing", any_of("general_admin", "selling_marketing")),
+                                                                              ("general_admin", plus("general_admin"))],
+            ("income-statement", "nonOperatingIncomeExcludingInterest"): [("pretax - operating - interest_income + interest_expense", lambda L: None if L("pretax_income") is None or L("operating_income") is None else L("pretax_income") - L("operating_income") - z(L("interest_income")) + z(L("interest_expense"))),
+                                                                         ("operating - pretax + interest_income - interest_expense", lambda L: None if L("pretax_income") is None or L("operating_income") is None else L("operating_income") - L("pretax_income") + z(L("interest_income")) - z(L("interest_expense"))),
+                                                                         ("operating - pretax", lambda L: None if L("pretax_income") is None or L("operating_income") is None else L("operating_income") - L("pretax_income")),
+                                                                         ("operating - pretax - interest_expense", lambda L: None if L("pretax_income") is None or L("operating_income") is None else L("operating_income") - L("pretax_income") - z(L("interest_expense")))],
+            ("income-statement", "netInterestIncome"): [("interest_income - interest_expense", any_of("interest_income", "-interest_expense")), ("-interest_expense", plus("-interest_expense")),
+                                                        ("interest_income", plus("interest_income"))],
+            ("income-statement", "revenue"): [("revenue", plus("revenue")), ("revenue + interest_expense", plus("revenue", "interest_expense"))],
+            ("balance-sheet-statement", "totalDebt"): [("debt_current + short_borrowings + debt_long", any_of("debt_current", "short_borrowings", "debt_long")),
+                                                       ("... + operating leases", any_of("debt_current", "short_borrowings", "debt_long", "lease_current", "lease_long")),
+                                                       ("... + finance leases", any_of("debt_current", "short_borrowings", "debt_long", "finance_lease_current", "finance_lease_long")),
+                                                       ("... + all leases", any_of("debt_current", "short_borrowings", "debt_long", "lease_current", "lease_long", "finance_lease_current", "finance_lease_long")),
+                                                       ("the bank's total_debt", plus("total_debt")), ("debt_long + debt_current", any_of("debt_current", "debt_long")), ("debt_long", plus("debt_long"))],
+            ("balance-sheet-statement", "shortTermDebt"): [("debt_current + short_borrowings", any_of("debt_current", "short_borrowings")), ("debt_current", plus("debt_current")), ("short_borrowings", plus("short_borrowings")),
+                                                           ("... + operating lease current", any_of("debt_current", "short_borrowings", "lease_current")),
+                                                           ("... + both leases current", any_of("debt_current", "short_borrowings", "lease_current", "finance_lease_current"))],
+            ("balance-sheet-statement", "longTermDebt"): [("debt_long", plus("debt_long")), ("debt_long + operating lease long", any_of("debt_long", "lease_long")),
+                                                          ("debt_long + finance lease long", any_of("debt_long", "finance_lease_long")), ("debt_long + both leases long", any_of("debt_long", "lease_long", "finance_lease_long"))],
+            ("balance-sheet-statement", "totalCurrentAssets"): [("current_assets", plus("current_assets")),
+                                                                ("cash + sti + receivables + other_receivables + inventory + prepaids + other_current", any_of("cash", "short_term_investments", "receivables", "other_receivables", "inventory", "prepaids", "other_current_assets")),
+                                                                ("cash + sti + receivables + inventory", any_of("cash", "short_term_investments", "receivables", "inventory")), ("cash + sti", any_of("cash", "short_term_investments"))],
+            ("balance-sheet-statement", "cashAndShortTermInvestments"): [("cash + short_term_investments", any_of("cash", "short_term_investments")), ("cash", plus("cash")), ("cash_at_end", plus("cash_at_end")),
+                                                                         ("cash_at_end + short_term_investments", any_of("cash_at_end", "short_term_investments"))],
+            ("balance-sheet-statement", "cashAndCashEquivalents"): [("cash", plus("cash")), ("cash_at_end", plus("cash_at_end"))],
+            ("balance-sheet-statement", "totalNonCurrentAssets"): [("noncurrent_assets (filed)", plus("noncurrent_assets")),
+                                                                   ("assets - current_assets", lambda L: None if L("assets") is None or L("current_assets") is None else L("assets") - L("current_assets"))],
+            ("balance-sheet-statement", "totalNonCurrentLiabilities"): [("noncurrent_liabilities (filed)", plus("noncurrent_liabilities")),
+                                                                        ("liabilities - current_liabilities", lambda L: None if L("liabilities") is None or L("current_liabilities") is None else L("liabilities") - L("current_liabilities"))],
+            ("balance-sheet-statement", "totalEquity"): [("equity_total", plus("equity_total")), ("equity + minority_interest", plus("equity", "minority_interest")), ("equity", plus("equity"))],
+            ("balance-sheet-statement", "netReceivables"): [("receivables + other_receivables", any_of("receivables", "other_receivables")), ("receivables", plus("receivables"))],
+            ("balance-sheet-statement", "totalPayables"): [("payables", plus("payables")), ("payables + tax_payables", any_of("payables", "tax_payables")), ("payables + accrued_liabilities", any_of("payables", "accrued_liabilities"))],
+            ("cash-flow-statement", "capitalExpenditure"): [("-capex", plus("-capex")), ("investing_cash_flow", plus("investing_cash_flow"))],
+            ("cash-flow-statement", "commonStockRepurchased"): [("-buybacks", plus("-buybacks"))],
+            ("cash-flow-statement", "changeInWorkingCapital"): [("ocf - net - d&a - sbc - deferred tax", lambda L: None if L("operating_cash_flow") is None or L("net_income") is None else L("operating_cash_flow") - L("net_income") - z(L("depreciation")) - z(L("stock_compensation")) - z(L("deferred_tax"))),
+                                                                ("-receivables - inventory + payables", any_of("-change_receivables", "-change_inventory", "change_payables"))],
+            ("cash-flow-statement", "netDebtIssuance"): [("debt_issued - debt_repaid + short_debt_net", any_of("debt_issued", "-debt_repaid", "short_debt_net")), ("debt_issued - debt_repaid", any_of("debt_issued", "-debt_repaid"))],
+            ("cash-flow-statement", "netStockIssuance"): [("stock_issued - buybacks", any_of("stock_issued", "-buybacks")), ("-buybacks", plus("-buybacks"))],
+        }
+        tried = {k: [[0, 0, 0, 0] for _ in v] for k, v in FORMULAS.items()}          # [defined, within 1%, defined where ours writes 0, within 1% there]
+        seen_f = Counter()
+        for (path, sym, day), (got, row) in annual.items():
+            i = place[sym].get(got["date"])
+            if i is None:
+                continue
+            cols = columns[sym]
+
+            def L(key, cols=cols, i=i):
+                col = cols.get(key)
+                return col[i] if col and i < len(col) else None
+            for (fpath, f), ways in FORMULAS.items():
+                if fpath != path or not row.get(f):
+                    continue
+                seen_f[(fpath, f)] += 1
+                zero = not got.get(f)
+                for n, (label, fn) in enumerate(ways):
+                    try:
+                        v = fn(L)
+                    except Exception:  # noqa: BLE001
+                        v = None
+                    if v is None or v is True:
+                        continue
+                    ok = near(v, row[f], 0.01) if v else False
+                    tried[(fpath, f)][n][0] += 1
+                    tried[(fpath, f)][n][1] += 1 if ok else 0
+                    if zero:
+                        tried[(fpath, f)][n][2] += 1
+                        tried[(fpath, f)][n][3] += 1 if ok else 0
+        for (fpath, f), ways in FORMULAS.items():
+            n = seen_f[(fpath, f)]
+            r.log("**%s** (%s; the paid column has a figure in %d company-years)" % (f, fpath, n))
+            for (label, _), (d, ok, d0, ok0) in zip(ways, tried[(fpath, f)]):
+                r.log("   %-64s can be worked out in %5d, agrees in %5d (%5.1f%% of those, %5.1f%% of all) | where our row writes 0: %4d, agrees %4d" % (
+                    label, d, ok, 100.0 * ok / d if d else 0, 100.0 * ok / n if n else 0, d0, ok0))
 
         r.section("5. the door, in this process only")
         import fmp_bank
         import fmp_bankfirst
         real_small = fmp_bank._own_small
+        real_wjson = fmp_bank._wjson
+
+        def with_statements(key):                          # a document from before the bank kept statements: made here, in this process, by the same mapping
+            doc = real_wjson(key)
+            if isinstance(doc, dict) and str(key).startswith(S.ROOT + "t/") and "statements" not in doc:
+                doc = dict(doc, statements=R.block(doc))
+            return doc
+        fmp_bank._wjson = with_statements
 
         def pretend(key):                                  # the switch reads "first" for this process alone: nothing is written anywhere
             return json.dumps({"statements": "first"}).encode() if key == S.SWITCH else real_small(key)
@@ -326,7 +458,7 @@ def main():
                 r.log("%-26s %-40s switch off: %s rows from %s (%.0f ms) | switch on: %s rows from %s (%.0f ms)" % (
                     path, qs, len(off) if off else 0, who_off, ms_off, len(on) if on else 0, who_on, ms_on))
                 if on and who_on == "the own bank":
-                    check(tuple(on[0]) == S.COLUMNS[path] and "cik" not in on[0], "%s %s: the own bank's rows carry the paid source's columns in its order, and no registration number" % (path, qs))
+                    check(tuple(on[0]) == R.COLUMNS[path] and "cik" not in on[0], "%s %s: the own bank's rows carry the paid source's columns in its order, and no registration number" % (path, qs))
             for sym in FOREIGN:
                 on, who_on, ms_on = answers("income-statement", "symbol=%s&limit=3" % sym, True)
                 check(who_on != "the own bank", "a foreign filer (%s) is not answered by the own bank: %s rows from %s (%.0f ms)" % (sym, len(on) if on else 0, who_on, ms_on))
@@ -353,6 +485,7 @@ def main():
             check(callable(getattr(fmp_bankfirst, "_own", None)), "the bank-first door knows the own bank's answers apart")
         finally:
             fmp_bank._own_small = real_small
+            fmp_bank._wjson = real_wjson
             S.forget()
         after = raw(S.SWITCH)
         check(after == switch, "the switch file is as it was: %s" % ("absent" if after is None else "unchanged"))

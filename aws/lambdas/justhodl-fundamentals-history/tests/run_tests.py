@@ -11,7 +11,10 @@ import unittest
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "source"))
+sys.path.insert(0, str(HERE.parents[2] / "shared"))               # aws/shared: the engine's zip carries it
 import fh_build as B  # noqa: E402
+import sec_statement_rows as R  # noqa: E402
+import sec_statements as S  # noqa: E402
 
 FIXTURE = HERE / "fixtures" / "company-facts.json.gz"
 
@@ -530,6 +533,17 @@ class Engine(unittest.TestCase):
         beat = m.read(L.HEARTBEAT)
         self.assertEqual((beat["generated_at"], beat["version"], beat["companies"]), (doc["generated_at"], B.VERSION, 3))
         self.assertEqual(beat["tickers"], sorted(r[0] for r in doc["rows"]))
+        self.assertEqual(beat["statements"], {"schema": R.SCHEMA, "mapping": R.VERSION, "paths": list(R.PATHS)})
+        self.assertEqual(doc["statements_for_engines"]["mapping"], R.VERSION)
+        # every company's document carries the three statements the way engines ask for them, and the fleet's reader reads them
+        for ticker in beat["tickers"]:
+            kept = m.read(L.TICKER % ticker)
+            self.assertEqual((kept["statements"]["schema"], kept["statements"]["mapping"], sorted(kept["statements"]["columns"])), (R.SCHEMA, R.VERSION, sorted(R.PATHS)))
+            for path in R.PATHS:
+                made = R.rows_from(kept, path, "annual", 3, ticker)
+                self.assertEqual(S.rows_from(kept, path, "annual", 3, ticker), made, (ticker, path))
+                self.assertEqual(S.rows_from(kept, path, "quarter", 5, ticker), R.rows_from(kept, path, "quarter", 5, ticker), (ticker, path))
+        self.assertEqual(S.COMPANY, L.TICKER)
         panel = m.read(L.PANEL)
         self.assertEqual(panel["tickers"]["MADE"]["revenue"][-1], 736)
         self.assertEqual(sorted(panel["tickers"]), ["MADE", "TWOA", "TWOB"])

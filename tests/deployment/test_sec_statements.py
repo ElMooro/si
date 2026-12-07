@@ -3,11 +3,13 @@
 The owner, 2026-12-07: "Everything should read the new bank. We are moving away from all paid sources so we should
 rely on our bank and data.html to feed all engines."
 
-aws/shared/sec_statements.py turns a company's document in the fundamentals history bank into the rows the paid source
-serves for /stable/income-statement, /stable/balance-sheet-statement and /stable/cash-flow-statement.
-aws/shared/fmp_bank.statements() asks it first, and aws/shared/fmp_bankfirst answers an engine's own request from it -
-when the switch file says so, the bank has run within two days and the company's document carries the statement.
-Everything else goes on to the paid bank exactly as before.
+aws/shared/sec_statement_rows.py (the mapping - imported by the bank alone) turns a company's document in the
+fundamentals history bank into the rows the paid source serves for /stable/income-statement,
+/stable/balance-sheet-statement and /stable/cash-flow-statement; the bank keeps them inside the document.
+aws/shared/sec_statements.py (the reader - carried by every engine) only reads what the bank kept, so a better mapping
+never needs the fleet redeployed.  aws/shared/fmp_bank.statements() asks the reader first, and aws/shared/fmp_bankfirst
+answers an engine's own request from it - when the switch file says so, the bank has run within two days and the
+company's document carries the statement.  Everything else goes on to the paid bank exactly as before.
 """
 import gzip
 import importlib.util
@@ -29,14 +31,23 @@ for path in (SHARED, BANK / "source"):
 import fh_build as B  # noqa: E402
 import fmp_bank  # noqa: E402
 import fmp_bankfirst  # noqa: E402
+import sec_statement_rows as R  # noqa: E402
 import sec_statements as S  # noqa: E402
 
 FACTS = json.loads(gzip.decompress((BANK / "tests" / "fixtures" / "company-facts.json.gz").read_bytes()))
 STAMP = "2026-12-07T08:10:00+00:00"
-APPLE = B.build(FACTS["AAPL"], "AAPL", STAMP)[0]
-BANKED = B.build(FACTS["JPM"], "JPM", STAMP)[0]
-COSTCO = B.build(FACTS["COST"], "COST", STAMP)[0]
-EVERY = {t: B.build(FACTS[t], t, STAMP)[0] for t in sorted(FACTS)}
+
+
+def banked(ticker):
+    """A company's document as the bank keeps it: its history, and the three statements made from it."""
+    doc = B.build(FACTS[ticker], ticker, STAMP)[0]
+    doc["statements"] = R.block(doc)
+    return doc
+
+
+EVERY = {t: banked(t) for t in sorted(FACTS)}
+APPLE, BANKED, COSTCO = EVERY["AAPL"], EVERY["JPM"], EVERY["COST"]
+BARE = {k: v for k, v in APPLE.items() if k != "statements"}            # a document from before the bank kept statements
 STABLE = "https://financialmodelingprep.com/stable/"
 
 
@@ -49,14 +60,14 @@ def test_the_statements_and_the_bank_name_the_same_places():
     spec = importlib.util.spec_from_file_location("fundamentals_history_engine_for_statements", BANK / "source" / "lambda_function.py")
     engine = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(engine)
-    assert (S.ROOT, S.COMPANY, S.HEARTBEAT, S.SCHEMA) == (engine.ROOT, engine.TICKER, engine.HEARTBEAT, B.SCHEMA)
+    assert (S.ROOT, S.COMPANY, S.HEARTBEAT) == (engine.ROOT, engine.TICKER, engine.HEARTBEAT)
+    assert (R.BANK_SCHEMA, R.SCHEMA) == (B.SCHEMA, S.SCHEMA) and engine.R is not None
     assert fmp_bank.OWN_ROOT == S.ROOT and S.SWITCH.startswith(S.ROOT)
-    assert tuple(int(x) for x in B.VERSION.split(".")) >= S.MIN_VERSION
-    assert S.PATHS == tuple(S.COLUMNS) and set(S.PATHS) <= set(fmp_bank.STATEMENTS)
+    assert R.PATHS == tuple(R.COLUMNS) == S.PATHS and set(R.PATHS) <= set(fmp_bank.STATEMENTS)
     assert S.spell("brk.b") == "BRK-B" and S.spell(" aapl ") == "AAPL"
     read = {key for item in B.ITEMS for key in [item["key"]]}
     named = set()
-    source = (SHARED / "sec_statements.py").read_text(encoding="utf-8")
+    source = (SHARED / "sec_statement_rows.py").read_text(encoding="utf-8")
     for quoted in __import__("re").findall(r'c\("([a-z_0-9]+)", (?:i|before)\)', source):
         named.add(quoted)
     assert named and named <= read | {"gross_profit", "liabilities", "total_debt"}, sorted(named - read)     # every line asked of the bank is one it keeps
@@ -64,33 +75,33 @@ def test_the_statements_and_the_bank_name_the_same_places():
 
 def test_rows_carry_the_paid_sources_columns_in_its_order_and_its_types():
     for ticker, doc in EVERY.items():
-        for path in S.PATHS:
+        for path in R.PATHS:
             for period in ("annual", "quarter"):
-                rows = S.rows_from(doc, path, period, None, ticker)
+                rows = R.rows_from(doc, path, period, None, ticker)
                 if rows is None:
                     continue
                 for row in rows:
-                    assert tuple(row) == S.COLUMNS[path], (ticker, path)
+                    assert tuple(row) == R.COLUMNS[path], (ticker, path)
                     assert "cik" not in row                                              # the bank keeps no registration number
-                    assert all(isinstance(row[k], str) for k in S.LABELS), (ticker, path)
+                    assert all(isinstance(row[k], str) for k in R.LABELS), (ticker, path)
                     assert row["symbol"] == ticker and row["reportedCurrency"] == "USD" and row["fiscalYear"].isdigit()
                     assert row["period"] == ("FY" if period == "annual" else "Q%d" % int(row["period"][1]))
                     assert len(row["date"]) == 10 and row["filingDate"] >= row["date"] and row["acceptedDate"] == row["filingDate"] + " 00:00:00"
-                    for name in S.COLUMNS[path][len(S.LABELS):]:
+                    for name in R.COLUMNS[path][len(R.LABELS):]:
                         assert isinstance(row[name], (int, float)) and not isinstance(row[name], bool), (ticker, path, name, row[name])
                 assert [r["date"] for r in rows] == sorted((r["date"] for r in rows), reverse=True), (ticker, path, period)      # newest first
-    assert S.rows_from(APPLE, "income-statement", "annual", 3, "AAPL")[0]["fiscalYear"] == str(APPLE["years"][-1]["fy"])
-    assert len(S.rows_from(APPLE, "income-statement", "annual", 3)) == 3 and len(S.rows_from(APPLE, "balance-sheet-statement", "quarter", 8)) == 8
-    assert len(S.rows_from(APPLE, "income-statement", "annual", None)) == len(APPLE["years"])       # any depth: all the bank holds
-    assert {r["period"] for r in S.rows_from(APPLE, "cash-flow-statement", "Q2", None)} == {"Q2"}
-    assert S.rows_from(APPLE, "income-statement", "FY", 1)[0]["period"] == "FY"
+    assert R.rows_from(APPLE, "income-statement", "annual", 3, "AAPL")[0]["fiscalYear"] == str(APPLE["years"][-1]["fy"])
+    assert len(R.rows_from(APPLE, "income-statement", "annual", 3)) == 3 and len(R.rows_from(APPLE, "balance-sheet-statement", "quarter", 8)) == 8
+    assert len(R.rows_from(APPLE, "income-statement", "annual", None)) == len(APPLE["years"])       # any depth: all the bank holds
+    assert {r["period"] for r in R.rows_from(APPLE, "cash-flow-statement", "Q2", None)} == {"Q2"}
+    assert R.rows_from(APPLE, "income-statement", "FY", 1)[0]["period"] == "FY"
 
 
 def test_apples_fiscal_2025_reads_as_its_filing_and_as_the_paid_source_signs_it():
     """Held against Apple's 10-K for the year to 27 September 2025 (millions of dollars), the figures the paid source
     serves for the same year, and its signs."""
     m = 10 ** 6
-    income = year(S.rows_from(APPLE, "income-statement", "annual", None, "AAPL"), 2025)
+    income = year(R.rows_from(APPLE, "income-statement", "annual", None, "AAPL"), 2025)
     assert (income["date"], income["filingDate"], income["period"], income["symbol"]) == ("2025-09-27", "2025-10-31", "FY", "AAPL")
     for name, want in (("revenue", 416161), ("costOfRevenue", 220960), ("grossProfit", 195201), ("researchAndDevelopmentExpenses", 34550),
                        ("generalAndAdministrativeExpenses", 8077), ("sellingAndMarketingExpenses", 19524), ("sellingGeneralAndAdministrativeExpenses", 27601),
@@ -99,7 +110,7 @@ def test_apples_fiscal_2025_reads_as_its_filing_and_as_the_paid_source_signs_it(
                        ("netIncomeFromContinuingOperations", 112010), ("bottomLineNetIncome", 112010), ("otherExpenses", 0), ("netIncomeFromDiscontinuedOperations", 0)):
         assert income[name] == want * m, (name, income[name])
     assert (income["eps"], income["epsDiluted"]) == (7.49, 7.46) and round(income["weightedAverageShsOutDil"] / m) == 15005
-    balance = year(S.rows_from(APPLE, "balance-sheet-statement", "annual", None, "AAPL"), 2025)
+    balance = year(R.rows_from(APPLE, "balance-sheet-statement", "annual", None, "AAPL"), 2025)
     for name, want in (("cashAndCashEquivalents", 35934), ("shortTermInvestments", 18763), ("cashAndShortTermInvestments", 54697), ("accountsReceivables", 39777),
                        ("otherReceivables", 33180), ("netReceivables", 72957), ("inventory", 5718), ("otherCurrentAssets", 14585), ("totalCurrentAssets", 147957),
                        ("propertyPlantEquipmentNet", 49834), ("longTermInvestments", 77723), ("taxAssets", 20777), ("totalNonCurrentAssets", 211284), ("totalAssets", 359241),
@@ -115,7 +126,7 @@ def test_apples_fiscal_2025_reads_as_its_filing_and_as_the_paid_source_signs_it(
                                                                        "otherNonCurrentAssets"))
     assert balance["totalNonCurrentLiabilities"] == sum(balance[k] for k in ("longTermDebt", "capitalLeaseObligationsNonCurrent", "deferredRevenueNonCurrent",
                                                                             "deferredTaxLiabilitiesNonCurrent", "otherNonCurrentLiabilities"))
-    flows = year(S.rows_from(APPLE, "cash-flow-statement", "annual", None, "AAPL"), 2025)
+    flows = year(R.rows_from(APPLE, "cash-flow-statement", "annual", None, "AAPL"), 2025)
     for name, want in (("netIncome", 112010), ("depreciationAndAmortization", 11698), ("stockBasedCompensation", 12863), ("inventory", 1400), ("accountsPayables", 902),
                        ("accountsReceivables", -6682),                                           # trade receivables rose: cash out (the paid source adds vendor receivables: -7,029)
                        ("netCashProvidedByOperatingActivities", 111482), ("operatingCashFlow", 111482), ("investmentsInPropertyPlantAndEquipment", -12715),
@@ -134,21 +145,21 @@ def test_apples_fiscal_2025_reads_as_its_filing_and_as_the_paid_source_signs_it(
 
 
 def test_a_lender_and_a_retailer_stand_in_too():
-    jpm = S.rows_from(BANKED, "income-statement", "annual", 2, "JPM")
+    jpm = R.rows_from(BANKED, "income-statement", "annual", 2, "JPM")
     assert jpm and jpm[0]["revenue"] > 10 ** 11 and jpm[0]["netIncome"] > 10 ** 10 and jpm[0]["costOfRevenue"] == 0 and jpm[0]["grossProfit"] == 0      # a bank files no cost of revenue: nothing is made up
-    assert S.rows_from(BANKED, "balance-sheet-statement", "annual", 1)[0]["totalAssets"] > 3 * 10 ** 12
-    assert S.rows_from(BANKED, "cash-flow-statement", "quarter", 4, "JPM")[0]["symbol"] == "JPM"
-    cost = S.rows_from(COSTCO, "income-statement", "annual", 1, "COST")[0]
+    assert R.rows_from(BANKED, "balance-sheet-statement", "annual", 1)[0]["totalAssets"] > 3 * 10 ** 12
+    assert R.rows_from(BANKED, "cash-flow-statement", "quarter", 4, "JPM")[0]["symbol"] == "JPM"
+    cost = R.rows_from(COSTCO, "income-statement", "annual", 1, "COST")[0]
     assert cost["grossProfit"] == cost["revenue"] - cost["costOfRevenue"] and 0.10 < cost["grossProfit"] / cost["revenue"] < 0.16
     for ticker, doc in EVERY.items():
-        assert S.rows_from(doc, "income-statement", "annual", 1, ticker), ticker
-        assert S.rows_from(doc, "balance-sheet-statement", "quarter", 1, ticker), ticker
+        assert R.rows_from(doc, "income-statement", "annual", 1, ticker), ticker
+        assert R.rows_from(doc, "balance-sheet-statement", "quarter", 1, ticker), ticker
 
 
 def test_the_sums_a_reader_relies_on_hold_in_every_row():
     for ticker, doc in EVERY.items():
         for period in ("annual", "quarter"):
-            for row in S.rows_from(doc, "balance-sheet-statement", period, None) or []:
+            for row in R.rows_from(doc, "balance-sheet-statement", period, None) or []:
                 assert row["cashAndShortTermInvestments"] == row["cashAndCashEquivalents"] + row["shortTermInvestments"]
                 assert row["goodwillAndIntangibleAssets"] == row["goodwill"] + row["intangibleAssets"]
                 assert row["netReceivables"] == row["accountsReceivables"] + row["otherReceivables"]
@@ -158,12 +169,12 @@ def test_the_sums_a_reader_relies_on_hold_in_every_row():
                 if row["totalCurrentAssets"] and row["otherCurrentAssets"] >= 0 and not doc_value(doc, "other_current_assets", period, row):
                     assert row["totalCurrentAssets"] == (row["cashAndShortTermInvestments"] + row["netReceivables"] + row["inventory"] + row["prepaids"]
                                                          + row["otherCurrentAssets"]), (ticker, row["date"])           # the parts add up to the total
-            for row in S.rows_from(doc, "cash-flow-statement", period, None) or []:
+            for row in R.rows_from(doc, "cash-flow-statement", period, None) or []:
                 assert row["freeCashFlow"] == row["operatingCashFlow"] + row["capitalExpenditure"], (ticker, row["date"])
                 if period == "annual":                                                   # money out, as the paid source signs it (a quarter made from a
                     assert row["capitalExpenditure"] <= 0 and row["commonStockRepurchased"] <= 0 and row["netDividendsPaid"] <= 0, (ticker, row["date"])     # restated year can cross zero)
                 assert row["capitalExpenditure"] == row["investmentsInPropertyPlantAndEquipment"] and row["operatingCashFlow"] == row["netCashProvidedByOperatingActivities"]
-            for row in S.rows_from(doc, "income-statement", period, None) or []:
+            for row in R.rows_from(doc, "income-statement", period, None) or []:
                 if row["operatingIncome"] and row["incomeBeforeTax"]:
                     assert row["totalOtherIncomeExpensesNet"] == row["incomeBeforeTax"] - row["operatingIncome"]
                 if row["ebit"]:
@@ -174,12 +185,12 @@ def doc_value(doc, key, period, row):
     axis = "y" if period == "annual" else "q"
     places = doc["years" if axis == "y" else "quarters"]
     i = next(n for n, p in enumerate(places) if p["end"] == row["date"])
-    col = S._column(doc, key, axis)
+    col = R._column(doc, key, axis)
     return col[i] if col else None
 
 
 def test_a_year_of_cash_starts_where_the_year_before_ended():
-    rows = S.rows_from(APPLE, "cash-flow-statement", "annual", None)
+    rows = R.rows_from(APPLE, "cash-flow-statement", "annual", None)
     joined = 0
     for newer, older in zip(rows, rows[1:]):
         if newer["cashAtBeginningOfPeriod"] and older["cashAtEndOfPeriod"]:
@@ -189,33 +200,62 @@ def test_a_year_of_cash_starts_where_the_year_before_ended():
 
 
 def test_the_bank_does_not_stand_in_where_it_would_mislead():
-    assert S.rows_from(None, "income-statement") is None and S.rows_from({}, "income-statement") is None
-    assert S.rows_from(APPLE, "ratios") is None and S.rows_from(APPLE, "income-statement-growth") is None        # only the three statements
-    assert S.rows_from(dict(APPLE, schema="something-else"), "income-statement") is None
-    assert S.rows_from(dict(APPLE, version="1.0.0"), "income-statement") is None                                 # built before the bank read every line
-    assert S.rows_from(dict(APPLE, version="words"), "balance-sheet-statement") is None
-    assert S.rows_from(dict(APPLE, years=[]), "income-statement") is None
+    assert R.rows_from(None, "income-statement") is None and R.rows_from({}, "income-statement") is None
+    assert R.rows_from(APPLE, "ratios") is None and R.rows_from(APPLE, "income-statement-growth") is None        # only the three statements
+    assert R.rows_from(dict(APPLE, schema="something-else"), "income-statement") is None
+    assert R.rows_from(dict(APPLE, years=[]), "income-statement") is None
     # the newest year lacks a leading line: the paid bank is asked instead
     items = json.loads(json.dumps(APPLE["items"]))
     items["revenue"]["y"][-1] = None
     if "ya" in items["revenue"]:
         items["revenue"]["ya"][-1] = None
     broken = dict(APPLE, items=items)
-    assert S.rows_from(broken, "income-statement") is None
-    assert S.rows_from(broken, "balance-sheet-statement") is not None and S.rows_from(broken, "cash-flow-statement") is not None
+    assert R.rows_from(broken, "income-statement") is None
+    assert R.rows_from(broken, "balance-sheet-statement") is not None and R.rows_from(broken, "cash-flow-statement") is not None
     # an older year without the leading lines is left out; the rest still stand
-    before = S.rows_from(APPLE, "balance-sheet-statement")
+    before = R.rows_from(APPLE, "balance-sheet-statement")
     gone = APPLE["years"][-6]["fy"]
     assert str(gone) in {r["fiscalYear"] for r in before}
     items = json.loads(json.dumps(APPLE["items"]))
     items["assets"]["y"][-6] = None
-    rows = S.rows_from(dict(APPLE, items=items), "balance-sheet-statement")
+    rows = R.rows_from(dict(APPLE, items=items), "balance-sheet-statement")
     assert len(rows) == len(before) - 1 and str(gone) not in {r["fiscalYear"] for r in rows}
     # too few years with the statement
     thin = json.loads(json.dumps(APPLE["items"]))
     for i in range(len(APPLE["years"]) - 2):
         thin["operating_cash_flow"]["y"][i] = None
-    assert S.rows_from(dict(APPLE, items=thin), "cash-flow-statement") is None
+    assert R.rows_from(dict(APPLE, items=thin), "cash-flow-statement") is None
+
+
+# ------------------------------------------------------------------------------------------------- the reader every engine carries
+def test_the_reader_hands_back_exactly_what_the_bank_kept():
+    for ticker, doc in EVERY.items():
+        for path in R.PATHS:
+            for period, limit in (("annual", None), ("annual", 3), ("FY", 1), ("quarter", None), ("quarter", 8), ("Q2", None), ("q4", 2)):
+                assert S.rows_from(doc, path, period, limit, ticker) == R.rows_from(doc, path, period, limit, ticker), (ticker, path, period, limit)
+    assert tuple(S.rows_from(APPLE, "income-statement", "annual", 1)[0]) == R.COLUMNS["income-statement"]      # the paid source's columns, in its order
+    assert S.rows_from(APPLE, "balance-sheet-statement", "annual", 2, "aapl")[0]["symbol"] == "AAPL"
+    assert S.rows_from(dict(APPLE, ticker="GOOG"), "income-statement", "annual", 1, "GOOGL")[0]["symbol"] == "GOOGL"     # a share class reads its filer's document under its own name
+    kept = APPLE["statements"]
+    assert (kept["schema"], kept["mapping"], sorted(kept["columns"])) == (S.SCHEMA, R.VERSION, sorted(R.PATHS))
+    assert all(isinstance(row, list) and len(row) == len(kept["columns"][p]) for p in R.PATHS for rows in kept[p].values() if rows for row in rows)
+
+
+def test_the_reader_holds_no_mapping_and_guesses_nothing():
+    text = (SHARED / "sec_statements.py").read_text(encoding="utf-8")
+    assert "COLUMNS" not in text and "grossProfit" not in text and "import sec_statement_rows" not in text      # a better mapping never needs the fleet redeployed
+    assert S.rows_from(BARE, "income-statement") is None                                       # built before the bank kept statements
+    assert S.rows_from(None, "income-statement") is None and S.rows_from({}, "income-statement") is None
+    assert S.rows_from(APPLE, "ratios") is None and S.rows_from(APPLE, "income-statement", "quarterly") is None and S.rows_from(APPLE, "income-statement", "ttm") is None
+    assert S.rows_from(dict(APPLE, statements=dict(APPLE["statements"], schema="another")), "income-statement") is None
+    lacking = dict(APPLE["statements"])
+    lacking["income-statement"] = {"annual": None, "quarter": APPLE["statements"]["income-statement"]["quarter"]}     # the bank judged the yearly statement could not be made
+    assert S.rows_from(dict(APPLE, statements=lacking), "income-statement", "annual") is None
+    assert S.rows_from(dict(APPLE, statements=lacking), "income-statement", "quarter", 2) is not None
+    crooked = json.loads(json.dumps(APPLE["statements"]))
+    crooked["cash-flow-statement"]["annual"][3] = crooked["cash-flow-statement"]["annual"][3][:-1]                   # a row shorter than its columns
+    assert S.rows_from(dict(APPLE, statements=crooked), "cash-flow-statement", "annual") is None
+    assert S.rows_from(dict(APPLE, statements=dict(APPLE["statements"], columns={})), "income-statement") is None
 
 
 # ------------------------------------------------------------------------------------------------- the switch and the clock
@@ -438,7 +478,7 @@ def test_a_silent_bank_or_an_old_document_hands_back_to_the_paid_bank():
     for case in ("silent", "old-version", "never-ran"):
         s3, calls = Bucket(), []
         fresh(s3, switch={"statements": "first"}, beat_age_days={"silent": 3.0, "never-ran": None}.get(case, 0.2),
-              docs={"AAPL": dict(APPLE, version="1.0.0")} if case == "old-version" else None)
+              docs={"AAPL": BARE} if case == "old-version" else None)
         paid_bank(s3, datetime.now(timezone.utc).isoformat())
         install(calls)
         try:
@@ -453,7 +493,7 @@ def test_an_own_bank_miss_never_passes_for_the_paid_banks_freshness():
     """The own bank opens a document, cannot stand in, and the paid bank answers: the answer's freshness is the paid
     bank's own (three days old here -> the provider), never the own document's."""
     s3, calls = Bucket(), []
-    fresh(s3, switch={"statements": "first"}, docs={"AAPL": dict(APPLE, version="1.0.0")})
+    fresh(s3, switch={"statements": "first"}, docs={"AAPL": BARE})
     paid_bank(s3, (datetime.now(timezone.utc) - timedelta(days=3)).isoformat())
     install(calls)
     try:
@@ -470,6 +510,19 @@ def test_only_the_bank_its_readers_and_the_door_name_the_banks_folder():
     for path in sorted(SHARED.glob("*.py")):
         if path.name not in allowed:
             assert "data/warm/fundamentals-history" not in path.read_text(encoding="utf-8", errors="replace"), path.name
-    text = (SHARED / "sec_statements.py").read_text(encoding="utf-8")
-    assert "boto3" not in text and "urllib" not in text                                     # no network of its own: the caller's reader
-    assert chr(64) not in text
+    for name in ("sec_statements.py", "sec_statement_rows.py"):
+        text = (SHARED / name).read_text(encoding="utf-8")
+        assert "boto3" not in text and "urllib" not in text, name                           # no network of its own
+        assert chr(64) not in text, name
+
+
+def test_the_mapping_is_imported_by_the_bank_alone():
+    """Engines read what the bank kept; none carries its own way of making a statement, so there is one mapping."""
+    importers = []
+    for path in sorted((ROOT / "aws" / "lambdas").glob("*/source/*.py")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if __import__("re").search(r"^\s*(import sec_statement_rows|from sec_statement_rows)", text, __import__("re").M):
+            importers.append(path.parts[-3])
+    assert sorted(set(importers)) == ["justhodl-fundamentals-history"]
+    for name in ("fmp_bank.py", "fmp_bankfirst.py", "sec_statements.py", "fundamentals_read.py"):
+        assert "sec_statement_rows" not in (SHARED / name).read_text(encoding="utf-8").replace("aws/shared/sec_statement_rows", ""), name

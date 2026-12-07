@@ -27,7 +27,7 @@ bank reads them).  No registration number and no filing number is read or kept: 
 from collections import Counter
 from datetime import date
 
-VERSION = "1.1.0"               # 1.1.0 (2026-12-07): the lines the engines read from the paid statements, so those can be answered from here (ops 7335-)
+VERSION = "1.2.0"               # 1.1.0 (2026-12-07): the lines the engines read from the paid statements, so those can be answered from here (ops 7335-)
 SCHEMA = "fundamentals-history.v1"
 SOURCE = "the company's own 10-K and 10-Q filings with the SEC (the SEC's company-facts data, public domain)"
 DOMESTIC = ("10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT", "10-QT", "10-KT/A", "10-QT/A")
