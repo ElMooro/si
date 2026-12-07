@@ -39,6 +39,15 @@ _MASK = [(re.compile(r"(api_?key=|apikey=|token=|Bearer\s+)[^&\s\"']*", re.I), r
          (re.compile(r"\b[0-9a-fA-F]{24,}\b"), "[hex]"), (re.compile(r"\b\d{12}\b"), "[account]")]
 
 
+_NAMES = re.compile(r"/(ticker|tickers|options|related-companies|contracts|quotes|trades)/[^/\s?]+")
+
+
+def no_names(text):
+    """A stand-in line with every name taken out of its path: the stand-in's own rule lets a name that starts with a digit
+    (6752.T) through, and a report is public while the firm's book is not."""
+    return _NAMES.sub(r"/\1/<name>", str(text))
+
+
 def clean(text):
     text = str(text)
     for pat, rep in _MASK:
@@ -119,7 +128,7 @@ def main():
                 if m:
                     secs.append(float(m.group(1)) / 1000)
             bad = events(BAD, 20)
-            said = [e["message"].strip() for e in events('"massive-standin"', 80)]
+            said = [no_names(e["message"].strip()) for e in events('"massive-standin"', 80)]
             is_off = any("Massive is off: the warehouse answers alone" in x for x in said)
             kinds = sorted({m.group(1) for x in said for m in [re.search(r"Massive is off: nothing held for (\S+) - refused here", x)] if m})
             sent = sorted({m.group(1) for x in said for m in [re.search(r"nothing held for (\S+) - Massive asked", x)] if m})

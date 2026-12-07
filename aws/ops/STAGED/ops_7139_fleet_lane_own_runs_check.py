@@ -25,6 +25,15 @@ _MASK = [(re.compile(r"(api_?key=|apikey=|token=|Bearer\s+)[^&\s\"']*", re.I), r
 BAD = '?"Traceback" ?"Task timed out" ?"Runtime exited" ?"errorMessage" ?"Runtime.ImportModuleError"'
 
 
+_NAMES = re.compile(r"/(ticker|tickers|options|related-companies|contracts|quotes|trades)/[^/\s?]+")
+
+
+def no_names(text):
+    """A stand-in line with every name taken out of its path: the stand-in's own rule lets a name that starts with a digit
+    (6752.T) through, and a report is public while the firm's book is not."""
+    return _NAMES.sub(r"/\1/<name>", str(text))
+
+
 def clean(text):
     text = str(text)
     for pat, rep in _MASK:
@@ -89,7 +98,7 @@ def main():
             if was:
                 failed_before[fn] = len(was)
             if said:
-                spoke[fn] = (len(said), said[-1]["message"].strip()[:160])
+                spoke[fn] = (len(said), no_names(said[-1]["message"].strip())[:160])
         say("%d of %d importers have run since the deploy" % (ran, len(fresh)))
         new_failures = {fn: v for fn, v in failed_now.items() if fn not in failed_before}
         for fn, v in sorted(failed_now.items()):
@@ -108,7 +117,7 @@ def main():
         first, left, refused, off, withheld = [], {}, [], [], {}
         for fn in sorted(spoke):
             try:
-                lines = [e["message"].strip() for e in logs.filter_log_events(logGroupName="/aws/lambda/" + fn, filterPattern='"massive-standin"', startTime=since, limit=60).get("events", [])]
+                lines = [no_names(e["message"].strip()) for e in logs.filter_log_events(logGroupName="/aws/lambda/" + fn, filterPattern='"massive-standin"', startTime=since, limit=60).get("events", [])]
             except Exception:                                # noqa: BLE001
                 continue
             if any("warehouse first: answering" in x for x in lines):
