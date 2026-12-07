@@ -32,6 +32,13 @@ test('figures read as figures: dollars by size, per-share, share counts, signed 
   assert.deepEqual([F.spell(' brk.b '), F.spell('aapl<script>'), F.spell('')], ['BRK-B', 'AAPLSCRIPT', '']);
 });
 
+test('the address names the company the way the research desk does, and a cache-buster is not taken for one', () => {
+  assert.deepEqual([F.wanted('?ticker=msft'), F.wanted('?t=brk.b'), F.wanted('?s=NVDA&x=1'), F.wanted('?x=1&ticker=JPM#top')], ['MSFT', 'BRK-B', 'NVDA', 'JPM']);
+  assert.deepEqual([F.wanted('?t=1796667506379'), F.wanted('?v=20261207'), F.wanted(''), F.wanted(undefined)], ['', '', '', ''], 'ops 7334, first run: ?t=<milliseconds> opened a company called 1796667506379');
+  assert.equal(F.wanted('?t=1796667506379&ticker=COST'), 'COST');
+  assert.equal(F.wanted('?ticker=%3Cscript%3E'), 'SCRIPT');
+});
+
 test('a line reads as it stands now, on today\'s shares, or as it was first filed', () => {
   const i = year(AAPL, 2012);
   assert.equal(F.column(AAPL, 'eps_diluted', 'y', 'first')[i], 44.15, 'what the market was told in October 2012');
@@ -180,7 +187,7 @@ test('every company held is listed deepest first, filtered by ticker or name, an
   assert.deepEqual(F.indexRows(INDEX, 'zzz'), []);
   const html = F.indexHtml(INDEX, '', 3);
   assert.equal((html.match(/data-fh-open=/g) || []).length, 3);
-  assert.match(html, /<a href="\?t=AAPL" data-fh-open="AAPL">AAPL<\/a><\/td><td class="l">Apple Inc\.<\/td><td>20<\/td><td>2007<\/td><td>2026<\/td><td>74<\/td>/);
+  assert.match(html, /<a href="\?ticker=AAPL" data-fh-open="AAPL">AAPL<\/a><\/td><td class="l">Apple Inc\.<\/td><td>20<\/td><td>2007<\/td><td>2026<\/td><td>74<\/td>/);
   assert.match(F.indexHtml(INDEX, 'zzz', 0), /No company held matches that/);
   assert.deepEqual(F.indexTiles(INDEX).map((t) => t.value), ['7', '125', '6', '1,260']);
 });

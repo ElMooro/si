@@ -1,5 +1,5 @@
 /* jh-reskin-skip
- * jh-fundamentals-history.js - the fundamentals history page (fundamentals-history.html?t=AAPL).
+ * jh-fundamentals-history.js - the fundamentals history page (fundamentals-history.html?ticker=AAPL).
  *
  * Two documents, both written by justhodl-fundamentals-history from the SEC company-facts data the warehouse keeps:
  *   data/fundamentals-history.json                       the index: every company held, how deep, the counts
@@ -48,6 +48,12 @@
   function show(v, unit) { return unit === "money" ? money(v) : unit === "per" ? per(v) : unit === "count" ? count(v) : unit === "%+" ? pct(v) : unit === "x" ? times(v) : share(v); }
   function unitOf(row) { return row.unit === "USD/shares" ? "per" : row.unit === "shares" ? "count" : "money"; }
   function spell(t) { return String(t || "").trim().toUpperCase().replace(/[./]/g, "-").replace(/[^A-Z0-9-]/g, ""); }
+  // the company an address asks for: ?ticker=AAPL (as the research desk writes it), or ?t= / ?s=. A long number is a cache-buster some tool added, not a company.
+  function wanted(search) {
+    var m = null, out = "";
+    ["ticker", "t", "s"].forEach(function (k) { if (!out && (m = new RegExp("[?&]" + k + "=([^&#]*)").exec(String(search || "")))) { var v = decodeURIComponent(m[1].replace(/\+/g, " ")); if (!/^\d{6,}$/.test(v)) out = spell(v); } });
+    return out;
+  }
 
   // ---- one cell, one line
   function newest(cell) { return cell ? (cell.length === 4 ? cell[2] : cell[0]) : null; }
@@ -346,7 +352,7 @@
     if (!rows.length) return '<p class="fh-note">No company held matches that.</p>';
     return '<table class="fh-table"><thead><tr><th class="l">Ticker</th><th class="l">Company</th><th>Fiscal years</th><th>From</th><th>To</th><th>Quarters</th><th>Newest period</th><th>Newest filing</th><th>Changed after filing</th><th>Splits</th></tr></thead><tbody>' +
       shown.map(function (r) {
-        return '<tr><td class="l"><a href="?t=' + encodeURIComponent(r[0]) + '" data-fh-open="' + esc(r[0]) + '">' + esc(r[0]) + '</a></td><td class="l">' + esc(r[1]) + "</td><td>" + r[4] + "</td><td>" + r[2] + "</td><td>" + r[3] + "</td><td>" + r[5] +
+        return '<tr><td class="l"><a href="?ticker=' + encodeURIComponent(r[0]) + '" data-fh-open="' + esc(r[0]) + '">' + esc(r[0]) + '</a></td><td class="l">' + esc(r[1]) + "</td><td>" + r[4] + "</td><td>" + r[2] + "</td><td>" + r[3] + "</td><td>" + r[5] +
           "</td><td>" + esc(day(r[6]) || "") + "</td><td>" + esc(day(r[7]) || "") + "</td><td>" + group(r[8]) + "</td><td>" + (r[9] || "") + "</td></tr>";
       }).join("") + "</tbody></table>";
   }
@@ -448,7 +454,7 @@
       if (!t) return Promise.resolve(null);
       $("fh-ticker").value = t;
       $("fh-status").innerHTML = "Reading " + esc(t) + "…";
-      if (push && win.history && win.history.pushState) win.history.pushState(null, "", "?t=" + encodeURIComponent(t));
+      if (push && win.history && win.history.pushState) win.history.pushState(null, "", "?ticker=" + encodeURIComponent(t));
       return get(COMPANY + encodeURIComponent(t) + ".json.gz").then(function (d) {
         if (!d || !d.years || !d.items) throw new Error("not a history");
         D = d; doc.body.setAttribute("data-fh-ticker", t); company(); return d;
@@ -477,7 +483,7 @@
     doc.addEventListener("touchstart", function (ev) { if (ev.touches && ev.touches[0]) hover({ target: ev.target, clientX: ev.touches[0].clientX }); }, { passive: true });
     var again = null;
     win.addEventListener("resize", function () { if (!D) return; win.clearTimeout(again); again = win.setTimeout(charts, 150); });
-    win.addEventListener("popstate", function () { open(new win.URLSearchParams(win.location.search).get("t") || "AAPL", false); });
+    win.addEventListener("popstate", function () { open(wanted(win.location.search) || "AAPL", false); });
     doc.addEventListener("click", function (ev) {
       var el = ev.target && ev.target.closest ? ev.target.closest("[data-fh-axis],[data-fh-basis],[data-fh-statement],[data-fh-open],[data-fh-pick],#fh-statement-open,#fh-changes-open,#fh-tags-open,#fh-index-open") : null;
       if (!el) return;
@@ -500,13 +506,13 @@
     if (form) form.addEventListener("submit", function (ev) { ev.preventDefault(); open($("fh-ticker").value, true); });
     var filter = $("fh-filter");
     if (filter) filter.addEventListener("input", function () { S.filter = filter.value; S.wholeIndex = false; all(); });
-    var first = new win.URLSearchParams(win.location.search).get("t") || "AAPL";
+    var first = wanted(win.location.search) || "AAPL";
     get(INDEX).then(function (i) { I = i; all(); }).catch(function () { $("fh-index").innerHTML = '<p class="fh-note fh-warn">The list of companies could not be read.</p>'; });
     return open(first, false);
   }
 
   return { INDEX: INDEX, COMPANY: COMPANY, INK: INK, CHARTS: CHARTS, STATEMENTS: STATEMENTS, esc: esc, money: money, per: per, count: count, pct: pct, share: share, times: times, millions: millions, day: day,
-    spell: spell, newest: newest, first: first, restated: restated, column: column, label: label, when: when, together: together, chartModel: chartModel, chartSvg: chartSvg, tipText: tipText,
+    spell: spell, wanted: wanted, newest: newest, first: first, restated: restated, column: column, label: label, when: when, together: together, chartModel: chartModel, chartSvg: chartSvg, tipText: tipText,
     tiles: tiles, tilesHtml: tilesHtml, statusHtml: statusHtml, statementRows: statementRows, statementHtml: statementHtml, changes: changes, changesHtml: changesHtml, tagRows: tagRows, tagsHtml: tagsHtml,
     indexRows: indexRows, indexHtml: indexHtml, indexTiles: indexTiles, sourcesHtml: sourcesHtml, splitText: splitText, mount: mount };
 });

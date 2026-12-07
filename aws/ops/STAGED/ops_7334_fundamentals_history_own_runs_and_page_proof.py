@@ -176,7 +176,7 @@ def main():
                     except Exception as exc:  # noqa: BLE001
                         r.log("screenshot %s not taken (%s)" % (name, type(exc).__name__))
 
-                page.goto("%s/fundamentals-history.html?t=%d" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
+                page.goto("%s/fundamentals-history.html?t=%d" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=60000)     # ?t=<milliseconds> on purpose: a cache-buster is not a company
                 seen = look(lambda s: (s.get("tiles") and (s.get("index") or {}).get("rows")) or "No history" in str(s.get("status")))
                 r.log("%s: status %s" % (tag, clean(seen.get("status"))[:260]))
                 check(seen.get("ticker") == "AAPL" and len(seen.get("tiles") or []) >= 7 and want_rev and want_rev in " ".join(seen.get("tiles") or []),
@@ -221,7 +221,7 @@ def main():
                     page.wait_for_timeout(500)
                     page.click('#fh-index [data-fh-open="JPM"]')
                     j = look(lambda s: s.get("ticker") == "JPM", 20)
-                    check(j.get("ticker") == "JPM" and "JPM" in str(j.get("title")) and len(j.get("charts") or []) >= 5 and "t=JPM" in page.url,
+                    check(j.get("ticker") == "JPM" and "JPM" in str(j.get("title")) and len(j.get("charts") or []) >= 5 and "ticker=JPM" in page.url,
                           "desk: a company opens from the list: %s; %s charts (a bank files no capital spending: no free cash flow chart); address ends %s" % (
                               clean(j.get("status"))[:120], len(j.get("charts") or []), page.url.split("/")[-1][:40]))
                     shot("6-fundamentals-a-bank", None)

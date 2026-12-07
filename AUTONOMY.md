@@ -1784,3 +1784,37 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   hand; a change shows at its own 14:07 UTC run.
 - **A version pinned as a string in another lane's test** (`VERSION = "1.9.0"`) fails the deploy gate when the engine
   moves on: accept the versions that leave that lane's pair as it was.
+
+## Traps banked - ops 7331-7334 (fundamentals history from the SEC facts the warehouse keeps, 2026-12-07)
+
+- **The depth was already paid for in storage.** 10.6 GB of company-facts documents sat in `data/xbrl-raw/` while
+  the paid source gave five years. Before buying or fetching history, list what the warehouse holds and how far
+  back it goes.
+- **`fy` and `fp` on a fact describe the FILING, not the fact.** A 10-K for 2023 stamps its 2022 and 2021
+  comparatives `fy 2023, FY`. Periods are told by their dates; the fiscal year's NAME is taken from the filing in
+  which that year is the newest one (the first filing of it), and the usual shift from the calendar year is taken by
+  majority over the company's filings.
+- **A fiscal year is named for the calendar year ten days before it ends,** then shifted the company's own way: a year
+  ending 2 January and the one ending 31 December the same calendar year are different fiscal years.
+- **A fourth quarter is not filed, and cash flow is filed only for the year so far.** Work a quarter out from what
+  had been filed BY THAT DAY (the year first filed less nine months as then known), mark it, and work a weighted
+  share count out by days, not by subtraction.
+- **A restated share count is not a split unless earnings per share moved the other way** (or it was restated in four
+  periods at a usual ratio). One period restated to a seventeenth was a correction. And earnings per share restated
+  alone are restated for other reasons: they may back a split, never make one.
+- **A split falls between two filings, not on a day:** the last filing with the old count and the first with the new.
+  Every figure filed before the second is on the old shares - including the nine months subtracted from a year filed
+  after the split, which must be put on one footing first.
+- **Revenue: the largest tag reporting the year,** not the first in a list - a total is larger than its parts, and
+  companies move between tags (Apple: three in twenty years). Say in the document which tag served which years.
+- **Let the data name the missing tags.** For each line, list the company's own tags that hold a figure for a year
+  where the builder found none (ops 7332, section 4): ten revenue tags came from that list, and pro-forma and cost
+  tags that merely match a pattern were left out by reading it.
+- **The paid source holds some years as first filed and some as restated.** A score against it must take the nearer
+  of the two, and leave out a line it defines differently (it counts leases as debt).
+- **The test fixture is the real thing, cut down:** an op hands back real documents reduced to the tags read, with
+  the filing and registration numbers left behind, and checks the cut-down document builds the same history.
+- **A whole-store pass fit in one run** (5,900 documents, 600 s at 3,008 MB): reading is the cost (10.6 GB), not
+  building (about 0.03 s a company). Size the budget from a timed sample before assuming several runs.
+- **Egress:** a dry run of a whole 10 GB store from the runner would have cost about a dollar of transfer; a spread
+  of every eighteenth document told the same story for a few cents.

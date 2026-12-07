@@ -174,7 +174,7 @@ def brief(doc):
             "revenue_growth_5y_pct": growth(doc, "revenue", 5), "revenue_growth_10y_pct": growth(doc, "revenue", 10),
             "eps_growth_5y_pct": growth(doc, "eps_diluted", 5), "eps_growth_10y_pct": growth(doc, "eps_diluted", 10),
             "restated_cells": d.get("restated"), "cells": d.get("cells"), "splits": len(doc.get("splits") or []),
-            "source": SOURCE, "page": PAGE + "?t=" + str(doc.get("ticker"))}
+            "source": SOURCE, "page": PAGE + "?ticker=" + str(doc.get("ticker"))}
 
 
 def headline(doc):

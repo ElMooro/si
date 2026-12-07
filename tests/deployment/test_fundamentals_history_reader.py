@@ -95,7 +95,7 @@ def test_growth_over_years_and_the_brief():
     assert R.growth(APPLE, "revenue", 40) is None
     b = R.brief(APPLE)
     assert (b["ticker"], b["fiscal_years"], b["first_fiscal_year"], b["newest_fiscal_year"], b["splits"]) == ("AAPL", 20, 2007, 2026, 2)
-    assert b["page"] == "/fundamentals-history.html?t=AAPL" and b["source"] == R.SOURCE
+    assert b["page"] == "/fundamentals-history.html?ticker=AAPL" and b["source"] == R.SOURCE
     assert b["gross_margin_pct"] == 48.79 and b["revenue_growth_10y_pct"] is not None
     assert "AAPL: 20 fiscal years from 2007" in R.headline(APPLE)
     assert R.brief(None) is None and R.headline(None) is None
