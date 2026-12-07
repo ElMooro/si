@@ -24,7 +24,7 @@ F_REPORTED, F_MONTH, F_CODE, F_NAME, F_INDUSTRY = "出表日期", "資料年月"
 F_REVENUE, F_PREV, F_YEAR_AGO, F_YTD, F_YTD_AGO, F_NOTE = "營業收入-當月營收", "營業收入-上月營收", "營業收入-去年當月營收", "累計營業收入-當月累計營收", "累計營業收入-去年累計營收", "備註"
 REQUIRED = (F_MONTH, F_CODE, F_NAME, F_REVENUE, F_YEAR_AGO)
 CODE = re.compile(r"^\d{4,6}[A-Z]?$")
-ROW = ["market", "revenue", "year_ago", "prev_month", "ytd", "ytd_year_ago", "reported"]
+ROW = ["market", "revenue", "year_ago", "prev_month", "ytd", "ytd_year_ago", "table_date"]
 
 
 def url(market, month):
@@ -78,7 +78,8 @@ def whole(text):
 
 
 def read_csv(raw, month):
-    """The companies of one month's file: [{code, name, industry, revenue, year_ago, prev_month, ytd, ytd_year_ago, reported, note}].
+    """The companies of one month's file: [{code, name, industry, revenue, year_ago, prev_month, ytd, ytd_year_ago, table_date, note}]
+    (table_date is the day the exchange produced the table, the same for every row - not the day a company filed).
     [] when the answer is no table (nothing filed yet). ValueError when it is a table of another shape or another month."""
     try:
         text = raw.decode("utf-8-sig")
@@ -114,7 +115,7 @@ def read_csv(raw, month):
         seen.add(code)
         out.append({"code": code, "name": cell(row, F_NAME), "industry": cell(row, F_INDUSTRY), "revenue": revenue, "year_ago": whole(cell(row, F_YEAR_AGO)),
                     "prev_month": whole(cell(row, F_PREV)), "ytd": whole(cell(row, F_YTD)), "ytd_year_ago": whole(cell(row, F_YTD_AGO)),
-                    "reported": roc_day(cell(row, F_REPORTED)), "note": cell(row, F_NOTE)})
+                    "table_date": roc_day(cell(row, F_REPORTED)), "note": cell(row, F_NOTE)})
     if other and not out:
         raise ValueError("the file answers for another month than %s" % month)
     return out
@@ -126,7 +127,7 @@ def signature(rows):
 
 
 def month_rows(market, rows):
-    return {r["code"]: [market, r["revenue"], r["year_ago"], r["prev_month"], r["ytd"], r["ytd_year_ago"], r["reported"]] for r in rows}
+    return {r["code"]: [market, r["revenue"], r["year_ago"], r["prev_month"], r["ytd"], r["ytd_year_ago"], r["table_date"]] for r in rows}
 
 
 def new_panel():

@@ -114,7 +114,7 @@ class Reader(unittest.TestCase):
         rows = P.read_csv(csv_of("sii", "2026-10"), "2026-10")
         self.assertEqual(len(rows), 44)
         tsmc = next(r for r in rows if r["code"] == "2330")
-        self.assertEqual((tsmc["name"], tsmc["industry"], tsmc["revenue"], tsmc["year_ago"], tsmc["reported"]), ("台積電", "半導體業", revenue("2330", "2026-10"), revenue("2330", "2025-10"), "2026-12-06"))
+        self.assertEqual((tsmc["name"], tsmc["industry"], tsmc["revenue"], tsmc["year_ago"], tsmc["table_date"]), ("台積電", "半導體業", revenue("2330", "2026-10"), revenue("2330", "2025-10"), "2026-12-06"))
         self.assertEqual(tsmc["ytd"], tsmc["revenue"] * 3)
         self.assertEqual(P.month_rows("sii", [tsmc])["2330"][:3], ["sii", tsmc["revenue"], tsmc["year_ago"]])
 
@@ -177,6 +177,7 @@ class Bank(unittest.TestCase):
         self.assertAlmostEqual(doc["chain"]["pulse"]["median_yoy"], 50.0, delta=0.05)
         early = doc["in_progress"]
         self.assertEqual((early["month"], early["filed"], early["expected"], early["chain_filed"], [c["code"] for c in early["chain"]]), ("2026-11", 10, 66, 2, ["2330", "5274"]))
+        self.assertEqual((early["chain"][0]["first_seen"], early["chain"][0]["seen_on_or_before"], chain["2382"]["seen_on_or_before"]), ("2026-12-07", True, True))
         self.assertEqual((doc["market"]["months"][-1], doc["market"]["companies"][-1], len(doc["market"]["months"])), ("2026-10", 66, 22))
         inds = {g["industry_zh"]: g for g in doc["industries"]}
         self.assertEqual((inds["水泥工業"]["industry"], inds["水泥工業"]["companies"], inds["水泥工業"]["growing_pct"]), ("Cement", 40, 75.0))
@@ -198,6 +199,7 @@ class Bank(unittest.TestCase):
         self.assertEqual((out["months_changed"], out["filed_so_far"], out["document_changed"]), (["2026-11"], 11, True))
         doc = s3.doc("data/taiwan-revenue.json")
         self.assertEqual([c["code"] for c in doc["in_progress"]["chain"]], ["2382", "2330", "5274"])       # largest first
+        self.assertEqual([(c["first_seen"], c["seen_on_or_before"]) for c in doc["in_progress"]["chain"]], [("2026-12-08", False), ("2026-12-07", True), ("2026-12-07", True)])
         self.assertEqual(s3.doc("data/warm/taiwan-revenue/month/2026-11.json.gz")["rows"]["5274"][0], "otc")
         whole = Publisher(filed={})
         out = L.run(s3, whole, now=datetime(2026, 12, 11, 10, 30, tzinfo=timezone.utc), **QUIET)
@@ -233,6 +235,17 @@ class Bank(unittest.TestCase):
         self.assertIn(("sii", "2025-03"), pub.asked)
         self.assertIn(("otc", "2025-06"), pub.asked)
         self.assertEqual((out["ok"], out["months_still_to_fetch"], out["in_progress"]), (True, 0, "2026-11"))
+
+    def test_a_publisher_turning_requests_away_is_left_alone_until_the_next_run(self):
+        s3 = Bucket()
+        gone = {(mk, m): b"<html>too many requests</html>" for m in P.months("2024-01", "2025-06") for mk in P.MARKETS}
+        pub = Publisher(broken=gone)
+        out = L.run(s3, pub, now=AT, backfill=400, **QUIET)
+        self.assertRegex(out["stopped"], r"turning requests away: \d+ months left")
+        self.assertEqual((len(out["errors"]) >= 4, out["month"], len(pub.asked)), (True, "2026-10", 2 * 17 + 4))        # 17 months answered, then four refusals in a row
+        pub.broken = {}
+        out = L.run(s3, pub, now=AT, backfill=400, **QUIET)
+        self.assertEqual((out["months_still_to_fetch"], out["stopped"], out["errors"]), (0, None, []))
 
     def test_the_first_run_stops_asking_when_its_time_is_up_and_the_next_carries_on(self):
         s3, pub = Bucket(), Publisher()

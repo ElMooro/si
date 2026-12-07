@@ -32,9 +32,10 @@ ORIGINAL = ROOT + "original/%s/%s.csv.gz"            # market, month
 DOCUMENT = "data/taiwan-revenue.json"
 CLIENT = "JustHodl-taiwan-revenue/1.0 (+https://justhodl.ai)"
 MAX_BYTES = 30 * 1024 * 1024
-PAUSE = 0.6
+PAUSE = 1.0
 BACKFILL = 8                                         # older months asked for in an ordinary run
 BUDGET = 780.0                                       # seconds of asking; the function's limit is 900
+TURNED_AWAY = 4                                      # answers in a row that are an error or no table: the publisher has had enough for now
 
 
 def ask(url, timeout=60):
@@ -82,10 +83,13 @@ def run(s3, fetch, now=None, dry=False, backfill=BACKFILL, budget=BUDGET, pause=
     todo = fresh + gaps[::-1][:max(0, int(backfill))]
     panel = get_json(s3, PANEL) or P.new_panel()
     companies = get_json(s3, COMPANIES) or {}
-    docs, changes, changed, errors, asked, written, stopped = {}, {}, [], [], 0, 0, None
+    docs, changes, changed, errors, asked, written, stopped, turned_away = {}, {}, [], [], 0, 0, None, 0
     for m in todo:
         if clock() - started > budget:
             stopped = "out of time with %d months still to ask" % (len(todo) - todo.index(m))
+            break
+        if turned_away >= TURNED_AWAY:
+            stopped = "the publisher is turning requests away: %d months left for the next run" % (len(todo) - todo.index(m))
             break
         monthdoc, touched, originals = None, False, {}
         for market in P.MARKETS:
@@ -101,10 +105,13 @@ def run(s3, fetch, now=None, dry=False, backfill=BACKFILL, budget=BUDGET, pause=
                     held.setdefault(m, {})[market] = dict(was, asked_at=stamp, n=was.get("n", 0))
                 else:
                     errors.append("%s %s: %s: %s" % (m, market, type(e).__name__, str(e)[:120]))
+                    turned_away += 1
                 continue
             if not rows and m not in fresh:
                 errors.append("%s %s: an old month answered without a table (asked again next run)" % (m, market))
+                turned_away += 1
                 continue
+            turned_away = 0
             if was.get("n") and len(rows) < 0.9 * was["n"]:
                 errors.append("%s %s: %d companies where %d are held: refused" % (m, market, len(rows), was["n"]))
                 continue
@@ -124,7 +131,12 @@ def run(s3, fetch, now=None, dry=False, backfill=BACKFILL, budget=BUDGET, pause=
                         info.update(name=r["name"], industry=r["industry"], market=market, last=m)
                     info["first"] = min(info.get("first", m), m)
                     companies[r["code"]] = info
-                entry.update(changed_at=stamp, reported=max((r["reported"] for r in rows if r["reported"]), default=None))
+                if m in fresh:                       # the day the bank first saw each company in a month still being filed
+                    monthdoc.setdefault("seen_since", today)
+                    seen = monthdoc.setdefault("seen", {})
+                    for r in rows:
+                        seen.setdefault(r["code"], today)
+                entry.update(changed_at=stamp, table_date=max((r["table_date"] for r in rows if r["table_date"]), default=None))
                 touched, originals[market] = True, raw
             held.setdefault(m, {})[market] = entry
         if touched:
@@ -141,7 +153,7 @@ def run(s3, fetch, now=None, dry=False, backfill=BACKFILL, budget=BUDGET, pause=
     if changes:
         panel = P.panel_merge(panel, changes)
     counts = {m: sum((v or {}).get("n", 0) for v in mk.values()) for m, mk in held.items()}
-    document = R.build(panel, companies, counts, today, {m: (d or {}).get("rows") or {} for m, d in docs.items()}, stamp, P.VERSION)
+    document = R.build(panel, companies, counts, today, {m: d or {} for m, d in docs.items()}, stamp, P.VERSION)
     doc_sig = hashlib.sha256(pack({k: v for k, v in document.items() if k != "generated_at"})).hexdigest()[:24]
     doc_changed = bool(document.get("ok")) and doc_sig != state.get("document_signature")
     if not dry:

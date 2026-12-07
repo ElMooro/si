@@ -132,7 +132,7 @@ def main():
             m = doc.get("market") or {}
             say("the whole market, %s: %s; the last six months' change on the year: %s" % (doc.get("month"), json.dumps(m.get("now")), list(zip((m.get("months") or [])[-6:], (m.get("yoy") or [])[-6:]))))
             say("month being filed: %s" % json.dumps({k: v for k, v in (doc.get("in_progress") or {}).items() if k != "chain"}, ensure_ascii=False))
-            say("early filers in the chain: %s" % [(c["code"], c["name"], bn(c["revenue"]), c["yoy"], c["reported"]) for c in (doc.get("in_progress") or {}).get("chain") or []][:20])
+            say("early filers in the chain: %s" % [(c["code"], c["name"], bn(c["revenue"]), c["yoy"], c["first_seen"]) for c in (doc.get("in_progress") or {}).get("chain") or []][:20])
             ch = doc.get("chain") or {}
             say("the chain together: %s; pulse %s" % (json.dumps(ch.get("all")), json.dumps(ch.get("pulse"))))
             for g in ch.get("groups") or []:

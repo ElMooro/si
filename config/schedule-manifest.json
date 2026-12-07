@@ -15495,6 +15495,36 @@
      "path": null
     }
    ]
+  },
+  {
+   "expr": "cron(40 14 ? * MON-FRI *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-borrow-bank-daily",
+   "state": "ENABLED",
+   "timezone": "America/New_York",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-borrow-bank",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
+   "expr": "cron(30 10 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-taiwan-revenue-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-taiwan-revenue",
+     "input": "{}",
+     "path": null
+    }
+   ]
   }
  ]
 }

@@ -10,7 +10,7 @@ import tw_chain as C
 
 SERIES_MONTHS = 36
 MARKET_MONTHS = 60
-MOVER_FLOOR = 1_000_000          # NT$1bn a month, in thousands
+MOVER_FLOOR = 1_000_000          # NT$1bn a month now (and a fifth of that a year before), in thousands
 MOVERS = 25
 
 
@@ -67,18 +67,21 @@ def company(code, months, revenue, newest):
     j = max((k for k, v in enumerate(row) if v is not None), default=None)
     if j is None:
         return None
-    rev, filed = row[j], (newest.get(months[j]) or {}).get(code)
+    held = newest.get(months[j]) or {}
+    rev, filed, seen = row[j], (held.get("rows") or {}).get(code), (held.get("seen") or {}).get(code)
     own_year_ago = filed[2] if filed and filed[2] else None
     have = [v for v in row if v is not None]
     three, earlier = matched(revenue, [code], j, 3)["yoy"], matched(revenue, [code], j - 3, 3)["yoy"]
     start = max(0, j - SERIES_MONTHS + 1)
     return {"month": months[j], "revenue": rev, "yoy": pct(rev, own_year_ago if own_year_ago else _at(row, j - 12)), "mom": pct(rev, _at(row, j - 1)), "yoy_3m": three,
             "quickening": round(three - earlier, 2) if three is not None and earlier is not None else None, "record": bool(len(have) >= 24 and rev >= max(have)),
-            "reported": filed[6] if filed else None, "series_from": months[start], "series": row[start:j + 1]}
+            "first_seen": seen, "seen_on_or_before": bool(seen and seen == held.get("seen_since")), "series_from": months[start], "series": row[start:j + 1]}
 
 
 def build(panel, companies, counts, today, newest, stamp, version):
-    """The published document. newest: {month: {code: the month file's row}} for the two newest months."""
+    """The published document. newest: {month: that month's file} for the two newest months (rows, and for a month still
+    being filed the day the bank first saw each company: `first_seen`; `seen_on_or_before` when it was already there the
+    first time the bank looked)."""
     months, revenue = list(panel.get("months") or []), panel.get("revenue") or {}
     done, filing = which_months(counts, today)
     doc = {"schema": "taiwan-revenue.v1", "engine": "justhodl-taiwan-revenue", "version": version, "generated_at": stamp, "unit": "thousand New Taiwan dollars",
@@ -131,7 +134,7 @@ def build(panel, companies, counts, today, newest, stamp, version):
     if filing and filing in months:
         f = months.index(filing)
         before = [counts[m] for m in sorted(counts) if m < filing and counts[m]][-3:]
-        early = [{"code": m["code"], "name": m["name"], "role": m["role"], "revenue": m["revenue"], "yoy": m["yoy"], "reported": m["reported"]} for m in members if m["month"] == filing]
+        early = [{"code": m["code"], "name": m["name"], "role": m["role"], "revenue": m["revenue"], "yoy": m["yoy"], "first_seen": m["first_seen"], "seen_on_or_before": m["seen_on_or_before"]} for m in members if m["month"] == filing]
         doc["in_progress"] = {"month": filing, "filed": counts.get(filing, 0), "expected": max(before) if before else None,
                               "chain_filed": len(early), "chain": sorted(early, key=lambda r: -(r["revenue"] or 0)), "all_filed_so_far": matched(revenue, codes, f)}
     else:
@@ -140,7 +143,7 @@ def build(panel, companies, counts, today, newest, stamp, version):
     for c in codes:
         a, b = _at(revenue[c], i), _at(revenue[c], i - 12)
         y = pct(a, b)
-        if y is not None and a >= MOVER_FLOOR:
+        if y is not None and a >= MOVER_FLOOR and b >= MOVER_FLOOR / 5:           # a year-ago base too small makes the change meaningless
             info = companies.get(c) or {}
             big.append({"code": c, "name_zh": info.get("name"), "industry": C.INDUSTRY_EN.get(info.get("industry"), info.get("industry")), "revenue": a, "yoy": y})
     big.sort(key=lambda r: -r["yoy"])

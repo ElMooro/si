@@ -36,6 +36,14 @@ def ny_day(now):
     return now.astimezone(NEW_YORK).strftime("%Y-%m-%d")
 
 
+def session_day(now):
+    """The trading day a snapshot is filed under: its New York day, or the Friday before when it is taken on a weekend
+    (the file is rewritten around the clock; what it shows on a Sunday is the standing since Friday's close)."""
+    at = now.astimezone(NEW_YORK)
+    back = {5: 1, 6: 2}.get(at.weekday(), 0)
+    return (at - timedelta(days=back)).strftime("%Y-%m-%d")
+
+
 def month_before(month):
     y, m = int(month[:4]), int(month[5:7])
     return "%04d-%02d" % ((y - 1, 12) if m == 1 else (y, m - 1))

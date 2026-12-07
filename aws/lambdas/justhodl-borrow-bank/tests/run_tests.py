@@ -64,8 +64,8 @@ class Bucket:
         return json.loads(gzip.decompress(self.objects[key]))
 
 
-def publisher(files, md5=None):
-    return lambda: (dict(files), {"host": "test", "md5": md5 or {}})
+def publisher(files):
+    return lambda: (dict(files), {"host": "test"})
 
 
 AT = datetime(2026, 12, 7, 19, 40, tzinfo=timezone.utc)          # 14:40 in New York
@@ -102,6 +102,9 @@ class Reader(unittest.TestCase):
 
     def test_the_new_york_day_and_the_files_age(self):
         self.assertEqual(P.ny_day(datetime(2026, 12, 8, 3, 0, tzinfo=timezone.utc)), "2026-12-07")
+        self.assertEqual(P.session_day(datetime(2026, 12, 8, 3, 0, tzinfo=timezone.utc)), "2026-12-07")
+        self.assertEqual(P.session_day(datetime(2026, 12, 7, 4, 7, tzinfo=timezone.utc)), "2026-12-04")       # Sunday night in New York: Friday's standing
+        self.assertEqual(P.session_day(datetime(2026, 12, 5, 18, 0, tzinfo=timezone.utc)), "2026-12-04")      # Saturday
         self.assertEqual(P.file_time(["2026.12.07", "14:25:01"]), "2026-12-07 14:25:01")
         self.assertEqual(P.file_age_hours(["2026.12.07", "14:25:01"], AT), 0.25)
         self.assertIsNone(P.file_age_hours(["soon", "x"], AT))
@@ -138,10 +141,9 @@ class Bank(unittest.TestCase):
     def test_a_run_keeps_the_originals_apart_and_cuts_tables_without_identifiers(self):
         s3 = Bucket()
         files = {"usa.txt": make(market(extra=[row("GMEZ", "32.5000", "4000"), row("BRK B")])), "canada.txt": make([row("RY", "0.5", "100", cur="CAD")])}
-        import hashlib
-        out = L.run(s3, publisher(files, {"usa.txt": hashlib.md5(files["usa.txt"]).hexdigest(), "canada.txt": "0" * 32}), now=AT, log=lambda *_: None)
+        out = L.run(s3, publisher(files), now=AT, log=lambda *_: None)
         self.assertTrue(out["ok"])
-        self.assertEqual((out["day"], out["files"], out["us"]["tickers"], out["checksums_matching"], out["objects_written"]), ("2026-12-07", 2, 8202, "1 of 2", 6))
+        self.assertEqual((out["day"], out["files"], out["us"]["tickers"], out["objects_written"]), ("2026-12-07", 2, 8202, 6))
         keys = sorted(s3.objects)
         self.assertEqual(keys, ["borrow-bank/_state.json.gz", "borrow-bank/original/canada/2026/2026-12-07.txt.gz", "borrow-bank/original/usa/2026/2026-12-07.txt.gz",
                                 "borrow-bank/us/day/2026/2026-12-07.json.gz", "borrow-bank/us/latest.json.gz", "borrow-bank/us/panel/2026-12.json.gz"])
@@ -228,7 +230,7 @@ class Ftp(unittest.TestCase):
         finally:
             L.ftplib.FTP = real
         self.assertEqual(asked, ["ftp2.interactivebrokers.com", "ftp3.interactivebrokers.com", ("shortstock", "")])
-        self.assertEqual((got, meta), ({"japan.txt": b"J", "usa.txt": b"U"}, {"host": "ftp3.interactivebrokers.com", "md5": {"usa.txt": "0123456789abcdef0123456789abcdef"}}))
+        self.assertEqual((got, meta), ({"japan.txt": b"J", "usa.txt": b"U"}, {"host": "ftp3.interactivebrokers.com"}))
 
 
 if __name__ == "__main__":
