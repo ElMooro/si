@@ -14,7 +14,8 @@ Both engines were deployed by the commit before this run. Each is run by hand - 
      out or the publisher turns it away it is run again, at most four runs in all
   E. what was published: data/taiwan-revenue.json, read back and checked against known figures
 
-NEVER re-run as a check (every run of this op runs two engines): ops 7288 (the dry run) and ops 7290 (the own-runs
+APPLIED 2026-12-07 04:41-05:16 UTC (the borrow bank once, the Taiwan bank three times; its last lines stopped on this
+op's own wrong field name, mended since - ops 7290 read the rest). NEVER re-run as a check (every run of this op runs two engines): ops 7288 (the dry run) and ops 7290 (the own-runs
 check) are the re-runnable ones. No key is read; a signed code address is used and never logged.
 """
 from datetime import datetime, timezone
@@ -195,7 +196,7 @@ def main():
             panel = read("data/warm/taiwan-revenue/panel.json.gz")
             row = dict(zip(panel["months"], panel["revenue"]["2330"]))
             check(row.get("2026-10") == 586890319 and row.get("2025-10") == 367473051, "TSMC as the exchange's own feed had it on 2026-12-07: October 2026 NT$586.9bn, October 2025 NT$367.5bn (ops 7287)")
-            r.log("TSMC now: %s NT$%.1fbn, on the year %s%%, three months %s%%, record %s, filed %s" % (tsmc["month"], tsmc["revenue"] / 1e6, tsmc["yoy"], tsmc["yoy_3m"], tsmc["record"], tsmc["reported"]))
+            r.log("TSMC now: %s NT$%.1fbn, on the year %s%%, three months %s%%, record %s, first seen %s" % (tsmc["month"], tsmc["revenue"] / 1e6, tsmc["yoy"], tsmc["yoy_3m"], tsmc["record"], tsmc["first_seen"]))
             r.log("the chain together: %s; pulse %s" % (json.dumps(ch["all"]), json.dumps(ch["pulse"])))
             for g in ch["groups"]:
                 r.log("   %-28s %2d companies, on the year %s%%, three months %s%%, quickening %s" % (g["role"], g["companies"], g["yoy"], g["yoy_3m"], g["quickening"]))
