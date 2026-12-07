@@ -116,7 +116,17 @@ calls revenue; what sits above the operating line). Each such company's own tag 
   after filing with a split-only change counted apart, splits with their evidence and the tags by year, every
   company held with a filter, the SEC credited. 12 page tests on the engine's own documents.
 
-PAGE_PROOF
+**In a browser on the live site (ops 7334, read only, re-runnable).** The first run failed, and rightly: the op
+opened the page with `?t=<milliseconds>`, the cache-buster every proof op uses, and the page took the number for a
+ticker ("No history is held for 1796667506379"). The page now names the company as the research desk does
+(`?ticker=`), still reads `?t=` and `?s=`, and does not take a long number for a company. The second run, 18:31 UTC,
+is green at a desk's and a phone's width: Apple opens by default and the tiles are its document's figures; eight
+charts draw with every end figure inside its drawing; the income statement shows fifteen lines by twenty years with
+45 figures marked as changed later; the hover line of fiscal 2012 says "first filed $44.15 on 31 Oct 2012, changed
+to $6.31 by a filing of 27 Oct 2014 · $1.58 on today's shares"; quarters as first filed draw 74 bars, the worked-out
+ones lighter; a company opens from the list (JPMorgan: no free cash flow chart, since a bank files no capital
+spending); an unknown ticker is answered plainly; nothing is wider than the screen; no script error. Nine
+screenshots were decoded and looked at.
 
 ## What it does not do
 

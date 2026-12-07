@@ -1816,5 +1816,9 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   the filing and registration numbers left behind, and checks the cut-down document builds the same history.
 - **A whole-store pass fit in one run** (5,900 documents, 600 s at 3,008 MB): reading is the cost (10.6 GB), not
   building (about 0.03 s a company). Size the budget from a timed sample before assuming several runs.
+- **`?t=` is taken.** Every proof op opens a page with `?t=<milliseconds>` to get past the cache. A page that reads
+  `?t=` as its subject opened "company 1796667506379" on the live site while passing every local test. A page's
+  subject goes in a named parameter (`?ticker=`), and a long number is never a subject. The local look must use the
+  address the proof op will use.
 - **Egress:** a dry run of a whole 10 GB store from the runner would have cost about a dollar of transfer; a spread
   of every eighteenth document told the same story for a few cents.
