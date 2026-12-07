@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-07T10:50:50.247269+00:00",
+  "observed_at": "2026-12-07T10:51:12.849411+00:00",
   "runs": [
     {
       "id": 47803094386,
@@ -335,10 +335,10 @@
       "id": 47802579783,
       "path": ".github/workflows/pages.yml",
       "head_sha": "dd10c9c6f672b77ba41299e613cb974a782d40ba",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-07T10:41:06Z",
-      "updated_at": "2026-12-07T10:50:35Z",
+      "updated_at": "2026-12-07T10:50:48Z",
       "jobs": [
         {
           "id": 146572182183,
@@ -617,10 +617,10 @@
         {
           "id": 146577471400,
           "name": "deploy",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-07T10:50:35Z",
-          "completed_at": null,
+          "completed_at": "2026-12-07T10:50:47Z",
           "steps": [
             {
               "number": 1,
@@ -649,20 +649,37 @@
             {
               "number": 4,
               "name": "Purge Cloudflare cache on success (ops 4366 \u2014 success path never purged)",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-07T10:50:45Z",
-              "completed_at": null
+              "completed_at": "2026-12-07T10:50:45Z"
             },
             {
               "number": 5,
               "name": "Fail this run when Pages was not deployed",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-12-07T10:50:45Z",
+              "completed_at": "2026-12-07T10:50:45Z"
+            },
+            {
+              "number": 6,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-07T10:50:45Z",
+              "completed_at": "2026-12-07T10:50:45Z"
             }
           ]
+        },
+        {
+          "id": 146577638189,
+          "name": "self-heal",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-07T10:50:48Z",
+          "completed_at": "2026-12-07T10:50:48Z",
+          "steps": []
         }
       ]
     },
