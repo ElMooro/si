@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>China Money and Credit · The People's Bank's Own Monthly Figures · JustHodl.AI</title>
+<meta name="description" content="China's money supply and aggregate financing as the People's Bank of China publishes them each month: broad and narrow money growth, financing outstanding, new financing, the credit impulse and what the financing is made of - history from 2016.">
+<meta name="jh-primary-engine" content="justhodl-china-money">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🏦</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.cm-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.cm-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.cm-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.cm-status b{color:var(--txt)}
+.cm-warn{color:#e07a6a}
+.cm-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+.cm-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.cm-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.cm-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.cm-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.cm-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.cm-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.cm-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.cm-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.cm-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.cm-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.cm-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.cm-legend span,.cm-tip span{display:inline-flex;align-items:center;gap:6px}
+.cm-legend i,.cm-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.cm-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.cm-tip b{color:var(--txt);font-weight:600}
+.cm-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.cm-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.cm-table th,table.cm-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.cm-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.cm-table .l{text-align:left}
+table.cm-table tbody tr:hover{background:var(--panel2)}
+table.cm-table tr.cm-total td{border-top:1px solid var(--line2);color:var(--txt);font-weight:600}
+.cm-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.cm-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.cm-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.cm-btn:hover{border-color:var(--acc);color:var(--acc)}
+.cm-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.cm-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .cm-tv{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="container" id="cm-host" data-jh-axis="1">
+  <header>
+    <h1>🏦 China Money and Credit</h1>
+    <p class="subtitle">What the People's Bank of China publishes each month, read from its own tables: how fast money is growing, how much financing the economy holds and takes on, and whether credit is quickening or slowing. History from 2016.</p>
+    <nav class="crumbs">
+      <a href="/index.html">desk</a>
+      <a href="/macro-leads.html#china-calendar">China calendar</a>
+      <a href="/global-tide.html">global tide</a>
+      <a href="/apac.html">Asia Pacific</a>
+      <a href="/taiwan-revenue.html">Taiwan sales</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="cm-status" id="cm-status" data-jh-chrome="1">Reading the bank's document…</div>
+  </header>
+
+  <section id="s-glance" data-jh-sec="1">
+    <h2>At a glance <span class="sub">the newest month published, against a year before</span></h2>
+    <div class="cm-tiles" id="cm-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-growth" data-jh-sec="2">
+    <h2>Money and financing growth <span class="sub">percent on the year, month by month</span></h2>
+    <div class="cm-two">
+      <div class="cm-chartwrap" data-jh-chrome="1"><h3 class="cm-h4">Money growth</h3><div id="cm-money"></div></div>
+      <div class="cm-chartwrap" data-jh-chrome="1"><h3 class="cm-h4">Financing outstanding</h3><div id="cm-financing"></div></div>
+    </div>
+  </section>
+
+  <section id="s-impulse" data-jh-sec="3">
+    <h2>The credit cycle's turn <span class="sub">the impulse, and twelve months of new financing</span></h2>
+    <div class="cm-two">
+      <div class="cm-chartwrap" data-jh-chrome="1"><h3 class="cm-h4">Credit impulse, percentage points</h3><div id="cm-impulse"></div></div>
+      <div class="cm-chartwrap" data-jh-chrome="1"><h3 class="cm-h4">New financing, twelve months, trillion yuan</h3><div id="cm-flow"></div></div>
+    </div>
+  </section>
+
+  <section id="s-components" data-jh-sec="4">
+    <h2>What the financing is made of <span class="sub">largest balance first · trillion yuan</span></h2>
+    <div class="cm-scroll" id="cm-components" data-jh-chrome="1"></div>
+    <p class="cm-fine">The bank's total also holds a few items it does not itemise, so the rows add up to a little less than the total.</p>
+  </section>
+
+  <section id="s-figures" data-jh-sec="5">
+    <h2>The figures, month by month <span class="sub">newest first</span></h2>
+    <div class="cm-row" data-jh-chrome="1"><span class="cm-count" id="cm-figures-count"></span><button type="button" class="cm-btn" id="cm-figures-open">Open the whole history</button></div>
+    <div class="cm-scroll" id="cm-figures" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-method" data-jh-sec="6">
+    <h2>What this is, and what it is not</h2>
+    <div id="cm-notes" data-jh-chrome="1"></div>
+  </section>
+</div>
+
+<script src="/jh-china-money.js?v=20261207a"></script>
+<script>
+(function(){ if(window.JHChinaMoney) window.JHChinaMoney.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script defer src="/jh-page-ai.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
