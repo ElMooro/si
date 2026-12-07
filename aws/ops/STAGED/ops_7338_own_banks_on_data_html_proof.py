@@ -34,11 +34,18 @@ ADDED_AT = "2026-12-07T19:03:00+00:00"          # ops 7335 wrote the list then: 
 LOOK = """() => { const q = s => [...document.querySelectorAll(s)];
   return { cards: q('#g a.card').map(a => ({ href: a.getAttribute('href'), text: a.innerText.replace(/\\n+/g, ' | ') })),
     totals: q('#tot div').map(e => e.innerText.replace(/\\n+/g, ' ')), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, title: document.title }; }"""
-WIDE = """() => { const w = document.documentElement.clientWidth, out = [];
-  for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (r.width && r.right > w + 1) out.push({ tag: e.tagName.toLowerCase(), id: e.id || '',
-      cls: String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className || '').slice(0, 50), right: Math.round(r.right), width: Math.round(r.width),
-      parent: (e.parentElement && (e.parentElement.id || e.parentElement.className || e.parentElement.tagName) || '').toString().slice(0, 40), text: (e.innerText || '').replace(/\s+/g, ' ').slice(0, 50) }); }
-  out.sort((a, b) => b.right - a.right); return { screen: w, page: document.documentElement.scrollWidth, n: out.length, widest: out.slice(0, 10) }; }"""
+WIDE = """() => { const w = document.documentElement.clientWidth, sw = document.documentElement.scrollWidth, out = [];
+  const cut = e => { const r = e.getBoundingClientRect(); let p = e.parentElement;
+    while (p && p !== document.body && p !== document.documentElement) { if (getComputedStyle(p).overflowX !== 'visible' && p.getBoundingClientRect().right < r.right - 1) return true; p = p.parentElement; }
+    return false; };
+  for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (!r.width || r.right <= w + 1) continue; const cs = getComputedStyle(e);
+    if (cs.position === 'fixed' || cut(e)) continue;
+    out.push({ tag: e.tagName.toLowerCase(), id: e.id || '', cls: String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className || '').slice(0, 50),
+      left: Math.round(r.left), right: Math.round(r.right), width: Math.round(r.width), position: cs.position, display: cs.display,
+      parent: (e.parentElement && (e.parentElement.id || e.parentElement.className || e.parentElement.tagName) || '').toString().slice(0, 40), text: (e.innerText || '').replace(/\\s+/g, ' ').slice(0, 40) }); }
+  out.sort((a, b) => b.right - a.right || b.width - a.width);
+  const outer = out.filter(o => !out.some(p => p !== o && p.left <= o.left && p.right >= o.right && p.width > o.width));
+  return { screen: w, page: sw, n: out.length, widest: outer.slice(0, 8) }; }"""
 PROVIDER = """() => { const t = id => (document.getElementById(id) || {}).innerText || '';
   return { name: t('name'), meta: t('provider-meta'), status: t('status'), count: t('file-count'), files: document.querySelectorAll('#files tr').length,
     first: [...document.querySelectorAll('#files tr')].slice(0, 3).map(r => r.innerText.replace(/\\s+/g, ' ').slice(0, 160)), series: t('series-note'), series_status: t('series-status'),
@@ -162,7 +169,7 @@ def main():
                     if not check((seen.get("wide") or 0) <= 1, "%s: nothing is wider than the screen (%s px over)" % (tag, seen.get("wide"))):
                         try:
                             wide = page.evaluate(WIDE)
-                            r.log("   %s: screen %s px, page %s px, %s elements reach past the edge; the widest: %s" % (tag, wide.get("screen"), wide.get("page"), wide.get("n"),
+                            r.log("   %s: screen %s px, page %s px, %s elements reach past the edge and are cut by nothing; the outermost: %s" % (tag, wide.get("screen"), wide.get("page"), wide.get("n"),
                                                                                                      clean(json.dumps(wide.get("widest"), ensure_ascii=False))[:1500]))
                             mine = [w for w in wide.get("widest") or [] if any(s.split("-")[0] in (w.get("text") or "").lower() for s in ("fundamentals", "taiwan", "korea", "rents", "borrow"))]
                             r.log("   %s: of those, %d carry one of the six banks' names" % (tag, len(mine)))
