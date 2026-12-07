@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 512,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Korea's monthly exports as its trade ministry releases them (data/korea-trade.json): totals, semiconductors and their share, products, regions, memory contract prices. One request a day to the ministry's press board.",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-korea-trade-daily",
+  "cron": "cron(20 3 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Korea trade reading, daily 03:20 UTC (12:20 in Seoul): after the ministry's release of the 1st has been posted"
+ }
+}
