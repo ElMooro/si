@@ -90,7 +90,11 @@ def main():
         doc = read("data/plumbing-gauges.json")
         h = doc["headline"]
         age = (now - datetime.fromisoformat(doc["generated_at"].replace("Z", "+00:00"))).total_seconds() / 3600
-        check(doc["n"] == 13 and not doc.get("left_out") and not doc.get("inputs_missing") and age < 26, "thirteen gauges, written %.1f hours ago (engine %s); counts %s" % (age, doc.get("version"), json.dumps(h["counts"])))
+        # 13 gauges at engine 1.0.0, 23 since 1.1.0 (the ten added 2026-12-06 20:24 UTC): the count is held to the engine that wrote it
+        want = 23 if str(doc.get("version")) >= "1.1.0" else 13
+        check(doc["n"] == want and not doc.get("left_out") and not doc.get("inputs_missing") and age < 26,
+              "%d gauges of %d, written %.1f hours ago (engine %s); left out %s; inputs missing %s; counts %s" % (
+                  doc["n"], want, age, doc.get("version"), len(doc.get("left_out") or []), len(doc.get("inputs_missing") or []), json.dumps(h["counts"])))
         check(not h["late"], "no gauge reads an input older than its publisher's rhythm allows%s" % ("" if not h["late"] else ": late " + ", ".join(h["late"])))
         for g in doc["gauges"]:
             n = g["now"]
