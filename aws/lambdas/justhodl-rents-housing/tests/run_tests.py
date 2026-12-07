@@ -259,7 +259,7 @@ class Reading(unittest.TestCase):
         self.assertEqual((by["realtor"]["credit"], by["realtor"]["link"]), ("Realtor.com® Economic Research", "https://www.realtor.com/research/data/"))
         self.assertEqual((by["zillow"]["credit"], by["zillow"]["series"]), ("Zillow", ["USAUCSFRCONDOSMSAMID"]))
         self.assertEqual(sum(len(s["series"]) for s in doc["sources"] if s["key"] != "bls_research"), len(R.SERIES))
-        self.assertIn("rent +3.0% on the year, bridged (three-month pace +3.0%)", doc["headline"])
+        self.assertIn("rent +3.0% on the year, on a bridged base (three-month pace +3.0%)", doc["headline"])
         text = json.dumps(doc).lower()
         for word in ("score", "signal", "regime", "buy", "sell", "forecast", "advice"):
             self.assertNotIn('"%s' % word, text, word)
@@ -277,8 +277,9 @@ class Reading(unittest.TestCase):
 
     def test_history_is_a_row_a_month_and_a_row_a_quarter(self):
         doc = self.build()
-        self.assertEqual((doc["history"][0]["m"], doc["history"][-1]["m"], len(doc["history"])), ("2000-01", "2026-10", 322))
-        last = doc["history"][-1]
+        self.assertEqual((doc["history"][0]["m"], doc["history"][-1]["m"], len(doc["history"])), ("2000-01", "2026-11", 323))
+        self.assertEqual(set(doc["history"][-1]), {"m", "mort"})           # the weekly rate's current month: nothing else is published yet
+        last = doc["history"][-2]
         self.assertEqual(set(last), {"m", "rent", "oer", "shelter", "cpi", "zillow", "active", "new", "pending", "ask", "rent3", "oer3", "cuts", "dom", "mort", "supply", "b"})
         self.assertNotIn("active", doc["history"][0])                      # listings start in 2016: no figure is made up before
         self.assertEqual(next(r for r in doc["history"] if r["m"] == "2017-07")["active"], 1.0)

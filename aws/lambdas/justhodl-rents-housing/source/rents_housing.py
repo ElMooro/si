@@ -290,7 +290,7 @@ def build(series, research, today, stamp, problems=None, research_note=None):
                   "standing_pct": standing([v for m, v in held["months_supply"].items() if m >= FIRST_MONTH], held["months_supply"][at]), "standing_since": FIRST_MONTH}
 
     # month by month, from 2000: the figures the page draws
-    newest = max(max(m) for key, m in held.items() if SERIES[key][1] == "M")          # the weekly rate's part-month is not a row of its own
+    newest = max(max(m) for m in held.values())          # the weekly mortgage rate carries the rows on to the current month
     history, m = [], FIRST_MONTH
     growth = {key: {k: yoy(held[key], k) for k in held[key] if k >= month_add(FIRST_MONTH, -1)} for key in ("rent", "oer", "shelter", "all_items", "zillow", "fhfa", "case_shiller", "active", "new", "pending", "list_price") if key in held}
     while m <= newest:
@@ -348,6 +348,8 @@ def build(series, research, today, stamp, problems=None, research_note=None):
         "Homes for sale, new listings and pending listings are counts, not seasonally adjusted: read them on the year. Price cuts are the listings whose price was cut in the month as a share of homes for sale; days on the market is the median. Both are ranked among the same month of other years.",
         "Home values: Zillow's index is a smoothed, seasonally adjusted typical value; the housing agency's index covers purchases with conforming mortgages; Case-Shiller is a three-month average published about two months later.",
     ]
+    if "mortgage" in held:
+        notes.append("The mortgage rate is weekly: a month's figure is the average of its weeks, and the current month is its weeks so far, so the last rows may hold nothing else yet.")
     all_bridged = sorted({m for ms in bridged.values() for m in ms})
     if all_bridged:
         notes.append("The bureau published no price index for %s. A change measured from that month stands on the geometric mean of the months either side of it and is marked bridged." % ", ".join(all_bridged))
@@ -375,7 +377,7 @@ def signed(v, digits=1):
 def headline(cpi, listings, values, mortgage):
     rent, oer = cpi["rent"], cpi.get("oer") or {}
     parts = ["US rents, %s: rent %s on the year%s (three-month pace %s), owners' equivalent rent %s" % (
-        rent["month"], signed(rent["yoy_pct"]), ", bridged" if rent.get("bridged") else "", signed(rent["pace_3m_pct"]), signed(oer.get("yoy_pct")))]
+        rent["month"], signed(rent["yoy_pct"]), ", on a bridged base" if rent.get("bridged") else "", signed(rent["pace_3m_pct"]), signed(oer.get("yoy_pct")))]
     active, cuts = (listings or {}).get("active"), (listings or {}).get("price_cuts")
     if active:
         parts.append("homes for sale %s on the year%s" % (signed(active["yoy_pct"]), "" if not cuts else ", %.1f%% with a price cut" % cuts["share_pct"]))
