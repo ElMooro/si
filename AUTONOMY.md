@@ -1604,3 +1604,26 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   19 minutes (5,636 tickers, two S3 reads each, 0.3 s a read from the runner). Sample a spread (240 names) and say so.
 - **A later push does not disturb a running fleet deploy** when its subject carries [skip-deploy]; ops reports and
   staged ops can be pushed while the 70 minutes run.
+
+## Traps banked - ops 7277-7285, the symbol search without Massive and a coin's finished day (2026-12-07)
+
+- **Measure "can it still draw" in the browser, with the provider on and off.** Reading the chart's routes would have
+  taken a day and guessed. A real browser opening 91 names as a search pick opens them (`window.jhGoSymbol`), once as
+  the site is and once with every request to the proxy carrying the rehearsal proof, answered in ten minutes: the
+  same names draw either way - and about 15,000 of the names the search lists open nothing at all.
+- **Success is "the bars changed", not "the label changed".** A failed pick keeps the previous chart on screen
+  ("No bars for X - keeping Y") and one path changes the active symbol without bars. Compare the first and last bar
+  before and after, and read the toast.
+- **A source's settle hour may not exist.** FMP finishes a coin's day about a day after it ends, at no fixed hour:
+  at 22.8 hours the row was final on four days and provisional on three. Do not look for the hour by probing one
+  night; the bucket's kept versions of a file are hundreds of readings at the hours its writers ran (ops 7281).
+- **Put the figure you may have to change where no deploy is needed.** The stand-in's 20 hours was wrong within a
+  day of shipping; the switch object carries the corrected 24 and every engine reads it within twenty minutes.
+- **An op that rewrites a shared object must carry what it does not know.** ops 7278 and 7273 built the switch from
+  scratch and would have dropped the directory's exception and the coin figure; they now copy those keys over.
+- **An engine's manifest entry follows its source text.** Two lines added to an entry module's docstring changed
+  engine-manifest.json; a deploy pushed without regenerating it stops at the gate.
+- **An engine that serves a search must stay in "auto" until the provider ends when its other lanes read the
+  provider's fields.** On "warehouse first" the directory would have lost an identifier comparison today, for nothing.
+- **A first request after a 6 GB function's update takes half a minute** (27 s here, then 0.2 to 0.6 s): do not read
+  it as a failure of the change.
