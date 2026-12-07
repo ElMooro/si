@@ -1627,3 +1627,24 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   provider's fields.** On "warehouse first" the directory would have lost an identifier comparison today, for nothing.
 - **A first request after a 6 GB function's update takes half a minute** (27 s here, then 0.2 to 0.6 s): do not read
   it as a failure of the change.
+
+## Traps banked - ops 7286-7290, two new banks: borrow cost and Taiwan revenue (2026-12-07)
+
+- **A key outside `data/` that does not end .json or .html is closed already.** A bank whose source states no terms for
+  showing its file goes there (`borrow-bank/`), with no change to the bucket policy; prove it by asking as a stranger.
+- **Do not trust a checksum file because it sits beside the data.** All eighteen `.md5` files on the broker's FTP
+  disagreed with the files they are named for. The file's own end line (its row count) is the integrity check.
+- **Learn a stamp's time zone from the clock.** The file said 22:41; read as UTC it was five hours old, read as New York
+  it was twenty minutes old - and the publisher rewrites it every quarter hour.
+- **A "symbol" column can hold an identifier.** Bonds sit in the stock file under their identifier: keep only what has a
+  ticker's shape, or the rule against stored identifiers is broken by the one column that looked safe.
+- **A publisher that has had enough answers 200 with a page.** An empty answer for an OLD month must be an error to ask
+  again, never "nothing was filed"; and after a few in a row, stop. The first fill took three runs, not one.
+- **A table's "date" may be the day the table was made.** 出表日期 is the same on every row: it is not when a company
+  filed. If a filing day matters, record the day the bank first saw the row.
+- **Validate a hand-written list against the source on every run.** The 54 hardware-chain codes are each checked
+  against the name the exchange files them under; a wrong code is left out and reported, never read as another company.
+- **An op's own reporting line can fail an apply.** ops 7289 applied everything and then stopped on a field it had
+  renamed an hour before. After renaming a field, grep the ops that print it; and when an apply op fails late, read
+  what it did before deciding anything - here the re-runnable read (7290) finished the checks.
+- **A test fixture's generated tickers can collide with the hand-written ones** (GME is a three-letter product).
