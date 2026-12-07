@@ -135,8 +135,10 @@ def test_nobody_else_names_the_banks_folder_and_no_engine_reads_it_yet():
         if re.search(r"^\s*(import fundamentals_read|from fundamentals_read)", text, re.M):
             importers.append(engine)
     assert importers == []
+    # 2026-12-07, "Everything should read the new bank": the statements in the paid source's shape (sec_statements) and
+    # the bank reader that asks it first (fmp_bank) name the folder too; tests/deployment/test_sec_statements.py holds them
     for path in sorted(SHARED.glob("*.py")):
-        if path.name != "fundamentals_read.py":
+        if path.name not in ("fundamentals_read.py", "sec_statements.py", "fmp_bank.py"):
             assert "data/warm/fundamentals-history" not in path.read_text(encoding="utf-8", errors="replace"), path.name
 
 

@@ -560,8 +560,67 @@ def history_has(path, symbol, period="annual"):
     return history(path, symbol, kind) is not None
 
 
+OWN_ROOT = "data/warm/fundamentals-history/"       # the system's own bank of SEC filings (justhodl-fundamentals-history)
+_OWN_SMALL = {}
+
+
+def _own_small(key):
+    """The own bank's switch and heartbeat: two tiny objects, read here and not through the paid bank's cache, so its
+    counters and its record of the last answer are untouched.  Bytes or None; remembered for _TTL seconds."""
+    now = time.time()
+    hit = _OWN_SMALL.get(key)
+    if hit and now - hit[0] < _TTL:
+        return hit[1]
+    try:
+        raw = _S3.get_object(Bucket=_BUCKET, Key=key)["Body"].read()
+    except Exception:  # noqa: BLE001
+        raw = None
+    _OWN_SMALL[key] = (now, raw)
+    return raw
+
+
+def own_statements(path, symbol, period="annual", limit=None, years=None):
+    """The three statements from the system's OWN bank first (Khalid, 2026-12-07: "Everything should read the new
+    bank"): rows in the paid source's shape worked out from the company's SEC filings (aws/shared/sec_statements), or
+    None - the switch is off for this function, the bank has not run for two days, the company has no document (a
+    foreign filer, a fund), or the bank lacks the statement's leading lines - and the paid bank answers as before."""
+    saved = (_LAST.get("key"), _LAST.get("meta"))
+    try:
+        import sec_statements
+        kind = str(period or "annual").lower()
+        if path not in sec_statements.PATHS or not symbol or kind not in ("annual", "fy", "quarter", "q1", "q2", "q3", "q4"):
+            return None                              # only the periods the paid source names: anything else is not this bank's to guess
+        if sec_statements.mode(None, _own_small) != "first" or not sec_statements.alive(_own_small):
+            return None
+        rows = sec_statements.rows(path, symbol, period="annual" if kind in ("annual", "fy") else kind, limit=None if years is not None else limit,
+                                   read_json=_wjson, known=sec_statements.tickers(_own_small))
+        if rows and years is not None:
+            ys = {int(y) for y in years}
+            rows = [r for r in rows if str(r.get("fiscalYear") or "").isdigit() and int(r["fiscalYear"]) in ys]
+            rows = rows[:limit] if limit else rows
+        if rows:
+            STATS["own_bank_hits"] = STATS.get("own_bank_hits", 0) + 1
+            return rows                              # the thread's last answer is now the company's own-bank document
+        STATS["own_bank_misses"] = STATS.get("own_bank_misses", 0) + 1
+    except Exception:  # noqa: BLE001
+        STATS["own_bank_errors"] = STATS.get("own_bank_errors", 0) + 1
+    _LAST["key"], _LAST["meta"] = saved              # no answer from the own bank: it must not pass for the paid bank's last answer
+    return None
+
+
+def own_has(path, symbol, period="annual"):
+    """True when the own bank answers this (path, symbol, period): the bank-first shim then takes any limit.  A question,
+    not an answer: the thread's last answer is left as it was."""
+    saved = (_LAST.get("key"), _LAST.get("meta"))
+    try:
+        return bool(own_statements(path, symbol, period=period, limit=1))
+    finally:
+        _LAST["key"], _LAST["meta"] = saved
+
+
 def statements(path, symbol, period="annual", limit=None, years=None):
-    """History rows for one symbol from the dated bulks, newest first (what /stable/<path>?symbol=&period=&limit= gave).
+    """History rows for one symbol, newest first (what /stable/<path>?symbol=&period=&limit= gave): from the system's
+    own bank of SEC filings where it stands in (own_statements), else from the paid bank's dated bulks.
 
     period: 'annual' | 'quarter' (Q1..Q4 merged) | 'Q1'..'Q4'.  years: iterable of fiscal years to scan (default: every
     year the bank holds for that endpoint, newest first).  Returns None when the bank holds nothing for the request.
@@ -569,6 +628,9 @@ def statements(path, symbol, period="annual", limit=None, years=None):
     bulk = STATEMENTS.get(path)
     if not bulk:
         return None
+    own = own_statements(path, symbol, period=period, limit=limit, years=years)
+    if own:
+        return own
     # wave 3 (2026-10-26): the history book answers per symbol in one small read, any depth
     kind = "annual" if period == "annual" else "quarter"
     hdoc = history(path, symbol, kind)

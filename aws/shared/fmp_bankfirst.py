@@ -23,6 +23,8 @@ Freshness guards (a bank must never masquerade as today's print):
     (FAST_MAX_AGE_DAYS 2 against midnight = pulled within ~24 h) - older is live.
   * slow families from the walker (as-reported, segmentation, executives, employees, ESG...): within SLOW_MAX_AGE_DAYS (30).
   * bulk-bank answers (profile-class snapshots, statements): the bank manifest's updated_at within BULK_MAX_AGE_DAYS (2).
+  * the three statements from the system's OWN bank of SEC filings (fmp_bank.own_statements, 2026-12-07): the bank's
+    heartbeat within two days; it answers at any depth, in the paid source's shape, and is counted as `own`.
   * never: quotes, searches, screeners, calendars, snapshots, treasury/market-risk - always live.
 Cost guards (the bank must be cheaper than the provider or it steps aside for the rest of the invocation):
   * MISS_STORM (25) consecutive misses on one dataset -> that dataset goes live for the rest of the process;
@@ -49,7 +51,7 @@ MISS_STORM = 25
 BANK_TIME_CAP_S = float(os.environ.get("FMP_BANKFIRST_TIME_CAP_S") or 90)
 BANK_TIME_SHARE = float(os.environ.get("FMP_BANKFIRST_TIME_SHARE") or 0.35)    # of the control window's wall time (15 min -> up to 315 s)
 STATEMENT_LIMIT_MAX = {"annual": 12, "quarter": 16}
-STATS = {"hits": 0, "misses": 0, "stale": 0, "unshaped": 0, "passthrough": 0, "errors": 0, "bypassed": 0}
+STATS = {"hits": 0, "misses": 0, "stale": 0, "unshaped": 0, "passthrough": 0, "errors": 0, "bypassed": 0, "own": 0}     # own = hits answered by the system's own bank of SEC filings
 _installed = {"done": False, "real": None}
 _ctl = {"bank_time": 0.0, "attempts": 0, "off": None, "miss_run": {}, "off_heads": set(), "since": 0.0, "recent": [], "hits": 0}
 CTL_WINDOW_S = 900.0                   # a warm container serves many invocations: the cost guards reset every 15 minutes
@@ -161,10 +163,13 @@ def _shaped(head, path, q):
         ceiling = STATEMENT_LIMIT_MAX["annual"] if period in ("fy", "annual") else STATEMENT_LIMIT_MAX["quarter"]
         if int(lim) <= ceiling:
             return True
-        # deeper than the year-file scan allows: fine when the history book (wave 3) holds the symbol - one small read
+        # deeper than the year-file scan allows: fine when the system's own bank or the history book (wave 3) holds
+        # the symbol - one small read either way
         try:
             import fmp_bank
-            return bool(q.get("symbol")) and fmp_bank.history_has(head if head in STATEMENT_HEADS else path, q.get("symbol"), period)
+            name = head if head in STATEMENT_HEADS else path
+            kind = "annual" if period in ("fy", "annual") else ("quarter" if period in ("quarter", "quarterly") else period.upper())
+            return bool(q.get("symbol")) and (fmp_bank.own_has(name, q.get("symbol"), kind) or fmp_bank.history_has(name, q.get("symbol"), period))
         except Exception:  # noqa: BLE001
             return False
     return True
@@ -194,6 +199,8 @@ def _fresh_enough(head, rows, q, now=None):
             want -= timedelta(days=1)
         return newest >= want.isoformat()            # the bank must reach the window's end; being newer is fine
     key = fmp_bank._LAST.get("key") or ""
+    if _own(key):
+        return True                                  # the system's own bank: fmp_bank.own_statements has already held it to its heartbeat
     if key.startswith(fmp_bank.ROOT) or key.startswith(getattr(fmp_bank, "HISTORY_ROOT", "data/warm/history-book/")):
         # bulk bank, or the history book inverted from it (wave 3): the bank manifest's updated_at is the clock
         age = _age_days(fmp_bank.as_of())
@@ -203,6 +210,16 @@ def _fresh_enough(head, rows, q, now=None):
     if age is None:
         return False
     return age <= (FAST_MAX_AGE_DAYS if head in FAST_HEADS else SLOW_MAX_AGE_DAYS)
+
+
+def _own(key):
+    """Is a banked object the system's own bank of SEC filings (not the paid bank)?"""
+    try:
+        import fmp_bank
+        root = getattr(fmp_bank, "OWN_ROOT", None)
+        return bool(root) and str(key or "").startswith(root)
+    except Exception:  # noqa: BLE001
+        return False
 
 
 def _bypass(reason):
@@ -256,6 +273,8 @@ def answer(url):
             else:
                 STATS["hits"] += 1
                 _ctl["hits"] += 1
+                if _own(fmp_bank._LAST.get("key")):
+                    STATS["own"] += 1
                 served = json.dumps(win, separators=(",", ":"), default=str).encode("utf-8")
                 if _ctl["hits"] == 1:
                     print_stats("[fmp-bankfirst] first hit:")
@@ -281,13 +300,13 @@ def answer(url):
     return served
 
 
-def _headers(n):
+def _headers(n, source="fmp-bank"):
     """A real http.client.HTTPMessage (email.message.Message): .get / .get_all / .get_content_charset /
     .get_content_type / .items / ['X'] / `in` all behave as they do on a live response."""
     h = HTTPMessage()
     h["Content-Type"] = "application/json; charset=utf-8"
     h["Content-Length"] = str(n)
-    h["X-JH-Source"] = "fmp-bank"
+    h["X-JH-Source"] = source
     return h
 
 
@@ -304,11 +323,11 @@ class _Resp(io.BytesIO):
     chunked = False
     debuglevel = 0
 
-    def __init__(self, body, url):
+    def __init__(self, body, url, source="fmp-bank"):
         super().__init__(body)
         self.url = url
         self.length = len(body)
-        self.headers = _headers(len(body))
+        self.headers = _headers(len(body), source)
         self.msg = self.headers
         self.fp = self
 
@@ -345,7 +364,8 @@ def _urlopen(url, data=None, timeout=None, *args, **kwargs):
         if data is None and "financialmodelingprep.com/stable/" in target:
             body = answer(target)
             if body is not None:
-                return _Resp(body, target)
+                import fmp_bank
+                return _Resp(body, target, "sec-fundamentals" if _own(fmp_bank._LAST.get("key")) else "fmp-bank")
         else:
             STATS["passthrough"] += 1
     except Exception:  # noqa: BLE001
@@ -372,6 +392,6 @@ def uninstall():
 
 
 def print_stats(prefix="[fmp-bankfirst]"):
-    print("%s hits=%d stale=%d misses=%d unshaped=%d passthrough=%d bypassed=%d errors=%d bank_time=%.1fs%s" % (
-        prefix, STATS["hits"], STATS["stale"], STATS["misses"], STATS["unshaped"], STATS["passthrough"], STATS["bypassed"], STATS["errors"],
+    print("%s hits=%d own=%d stale=%d misses=%d unshaped=%d passthrough=%d bypassed=%d errors=%d bank_time=%.1fs%s" % (
+        prefix, STATS["hits"], STATS.get("own", 0), STATS["stale"], STATS["misses"], STATS["unshaped"], STATS["passthrough"], STATS["bypassed"], STATS["errors"],
         _ctl["bank_time"], (" off=%s" % _ctl["off"]) if _ctl["off"] else ""))

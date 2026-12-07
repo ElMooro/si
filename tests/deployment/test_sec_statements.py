@@ -1,0 +1,391 @@
+"""The three statements from the system's own bank of SEC filings, in the paid source's shape (2026-12-07).
+
+The owner, 2026-12-07: "Everything should read the new bank. We are moving away from all paid sources so we should
+rely on our bank and data.html to feed all engines."
+
+aws/shared/sec_statements.py turns a company's document in the fundamentals history bank into the rows the paid source
+serves for /stable/income-statement, /stable/balance-sheet-statement and /stable/cash-flow-statement.
+aws/shared/fmp_bank.statements() asks it first, and aws/shared/fmp_bankfirst answers an engine's own request from it -
+when the switch file says so, the bank has run within two days and the company's document carries the statement.
+Everything else goes on to the paid bank exactly as before.
+"""
+import gzip
+import importlib.util
+import io
+import json
+import os
+import sys
+import time
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SHARED = ROOT / "aws" / "shared"
+BANK = ROOT / "aws" / "lambdas" / "justhodl-fundamentals-history"
+for path in (SHARED, BANK / "source"):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+import fh_build as B  # noqa: E402
+import fmp_bank  # noqa: E402
+import fmp_bankfirst  # noqa: E402
+import sec_statements as S  # noqa: E402
+
+FACTS = json.loads(gzip.decompress((BANK / "tests" / "fixtures" / "company-facts.json.gz").read_bytes()))
+STAMP = "2026-12-07T08:10:00+00:00"
+APPLE = B.build(FACTS["AAPL"], "AAPL", STAMP)[0]
+BANKED = B.build(FACTS["JPM"], "JPM", STAMP)[0]
+COSTCO = B.build(FACTS["COST"], "COST", STAMP)[0]
+EVERY = {t: B.build(FACTS[t], t, STAMP)[0] for t in sorted(FACTS)}
+STABLE = "https://financialmodelingprep.com/stable/"
+
+
+def year(rows, fy):
+    return next(r for r in rows if r["fiscalYear"] == str(fy))
+
+
+# ------------------------------------------------------------------------------------------------- the rows themselves
+def test_the_statements_and_the_bank_name_the_same_places():
+    spec = importlib.util.spec_from_file_location("fundamentals_history_engine_for_statements", BANK / "source" / "lambda_function.py")
+    engine = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(engine)
+    assert (S.ROOT, S.COMPANY, S.HEARTBEAT, S.SCHEMA) == (engine.ROOT, engine.TICKER, engine.HEARTBEAT, B.SCHEMA)
+    assert fmp_bank.OWN_ROOT == S.ROOT and S.SWITCH.startswith(S.ROOT)
+    assert tuple(int(x) for x in B.VERSION.split(".")) >= S.MIN_VERSION
+    assert S.PATHS == tuple(S.COLUMNS) and set(S.PATHS) <= set(fmp_bank.STATEMENTS)
+    assert S.spell("brk.b") == "BRK-B" and S.spell(" aapl ") == "AAPL"
+    read = {key for item in B.ITEMS for key in [item["key"]]}
+    named = set()
+    source = (SHARED / "sec_statements.py").read_text(encoding="utf-8")
+    for quoted in __import__("re").findall(r'c\("([a-z_0-9]+)", (?:i|before)\)', source):
+        named.add(quoted)
+    assert named and named <= read | {"gross_profit", "liabilities", "total_debt"}, sorted(named - read)     # every line asked of the bank is one it keeps
+
+
+def test_rows_carry_the_paid_sources_columns_in_its_order_and_its_types():
+    for ticker, doc in EVERY.items():
+        for path in S.PATHS:
+            for period in ("annual", "quarter"):
+                rows = S.rows_from(doc, path, period, None, ticker)
+                if rows is None:
+                    continue
+                for row in rows:
+                    assert tuple(row) == S.COLUMNS[path], (ticker, path)
+                    assert "cik" not in row                                              # the bank keeps no registration number
+                    assert all(isinstance(row[k], str) for k in S.LABELS), (ticker, path)
+                    assert row["symbol"] == ticker and row["reportedCurrency"] == "USD" and row["fiscalYear"].isdigit()
+                    assert row["period"] == ("FY" if period == "annual" else "Q%d" % int(row["period"][1]))
+                    assert len(row["date"]) == 10 and row["filingDate"] >= row["date"] and row["acceptedDate"] == row["filingDate"] + " 00:00:00"
+                    for name in S.COLUMNS[path][len(S.LABELS):]:
+                        assert isinstance(row[name], (int, float)) and not isinstance(row[name], bool), (ticker, path, name, row[name])
+                assert [r["date"] for r in rows] == sorted((r["date"] for r in rows), reverse=True), (ticker, path, period)      # newest first
+    assert S.rows_from(APPLE, "income-statement", "annual", 3, "AAPL")[0]["fiscalYear"] == str(APPLE["years"][-1]["fy"])
+    assert len(S.rows_from(APPLE, "income-statement", "annual", 3)) == 3 and len(S.rows_from(APPLE, "balance-sheet-statement", "quarter", 8)) == 8
+    assert len(S.rows_from(APPLE, "income-statement", "annual", None)) == len(APPLE["years"])       # any depth: all the bank holds
+    assert {r["period"] for r in S.rows_from(APPLE, "cash-flow-statement", "Q2", None)} == {"Q2"}
+    assert S.rows_from(APPLE, "income-statement", "FY", 1)[0]["period"] == "FY"
+
+
+def test_the_sums_a_reader_relies_on_hold_in_every_row():
+    for ticker, doc in EVERY.items():
+        for period in ("annual", "quarter"):
+            for row in S.rows_from(doc, "balance-sheet-statement", period, None) or []:
+                assert row["cashAndShortTermInvestments"] == row["cashAndCashEquivalents"] + row["shortTermInvestments"]
+                assert row["goodwillAndIntangibleAssets"] == row["goodwill"] + row["intangibleAssets"]
+                assert row["netReceivables"] == row["accountsReceivables"] + row["otherReceivables"]
+                assert row["totalLiabilitiesAndTotalEquity"] in (row["totalAssets"], doc_value(doc, "liabilities_and_equity", period, row))
+                if row["totalDebt"]:
+                    assert row["netDebt"] == row["totalDebt"] - row["cashAndCashEquivalents"]
+            for row in S.rows_from(doc, "cash-flow-statement", period, None) or []:
+                assert row["freeCashFlow"] == row["operatingCashFlow"] + row["capitalExpenditure"], (ticker, row["date"])
+                if period == "annual":                                                   # money out, as the paid source signs it (a quarter made from a
+                    assert row["capitalExpenditure"] <= 0 and row["commonStockRepurchased"] <= 0 and row["netDividendsPaid"] <= 0, (ticker, row["date"])     # restated year can cross zero)
+                assert row["capitalExpenditure"] == row["investmentsInPropertyPlantAndEquipment"] and row["operatingCashFlow"] == row["netCashProvidedByOperatingActivities"]
+            for row in S.rows_from(doc, "income-statement", period, None) or []:
+                if row["operatingIncome"] and row["incomeBeforeTax"]:
+                    assert row["totalOtherIncomeExpensesNet"] == row["incomeBeforeTax"] - row["operatingIncome"]
+                if row["ebit"]:
+                    assert abs(row["ebitda"] - (row["ebit"] + row["depreciationAndAmortization"])) < 1
+
+
+def doc_value(doc, key, period, row):
+    axis = "y" if period == "annual" else "q"
+    places = doc["years" if axis == "y" else "quarters"]
+    i = next(n for n, p in enumerate(places) if p["end"] == row["date"])
+    col = S._column(doc, key, axis)
+    return col[i] if col else None
+
+
+def test_a_year_of_cash_starts_where_the_year_before_ended():
+    rows = S.rows_from(APPLE, "cash-flow-statement", "annual", None)
+    joined = 0
+    for newer, older in zip(rows, rows[1:]):
+        if newer["cashAtBeginningOfPeriod"] and older["cashAtEndOfPeriod"]:
+            assert newer["cashAtBeginningOfPeriod"] == older["cashAtEndOfPeriod"], newer["date"]
+            joined += 1
+    assert joined >= 5
+
+
+def test_the_bank_does_not_stand_in_where_it_would_mislead():
+    assert S.rows_from(None, "income-statement") is None and S.rows_from({}, "income-statement") is None
+    assert S.rows_from(APPLE, "ratios") is None and S.rows_from(APPLE, "income-statement-growth") is None        # only the three statements
+    assert S.rows_from(dict(APPLE, schema="something-else"), "income-statement") is None
+    assert S.rows_from(dict(APPLE, version="1.0.0"), "income-statement") is None                                 # built before the bank read every line
+    assert S.rows_from(dict(APPLE, version="words"), "balance-sheet-statement") is None
+    assert S.rows_from(dict(APPLE, years=[]), "income-statement") is None
+    # the newest year lacks a leading line: the paid bank is asked instead
+    items = json.loads(json.dumps(APPLE["items"]))
+    items["revenue"]["y"][-1] = None
+    if "ya" in items["revenue"]:
+        items["revenue"]["ya"][-1] = None
+    broken = dict(APPLE, items=items)
+    assert S.rows_from(broken, "income-statement") is None
+    assert S.rows_from(broken, "balance-sheet-statement") is not None and S.rows_from(broken, "cash-flow-statement") is not None
+    # an older year without the leading lines is left out; the rest still stand
+    before = S.rows_from(APPLE, "balance-sheet-statement")
+    gone = APPLE["years"][-6]["fy"]
+    assert str(gone) in {r["fiscalYear"] for r in before}
+    items = json.loads(json.dumps(APPLE["items"]))
+    items["assets"]["y"][-6] = None
+    rows = S.rows_from(dict(APPLE, items=items), "balance-sheet-statement")
+    assert len(rows) == len(before) - 1 and str(gone) not in {r["fiscalYear"] for r in rows}
+    # too few years with the statement
+    thin = json.loads(json.dumps(APPLE["items"]))
+    for i in range(len(APPLE["years"]) - 2):
+        thin["operating_cash_flow"]["y"][i] = None
+    assert S.rows_from(dict(APPLE, items=thin), "cash-flow-statement") is None
+
+
+# ------------------------------------------------------------------------------------------------- the switch and the clock
+def reader(objects):
+    asked = []
+
+    def read(key):
+        asked.append(key)
+        return objects.get(key)
+    read.asked = asked
+    return read
+
+
+def test_the_switch_is_off_until_it_is_set_and_names_who_it_covers():
+    S.forget()
+    assert S.mode("justhodl-any", reader({})) == "off"                                    # no switch file
+    S.forget()
+    assert S.mode("justhodl-any", reader({S.SWITCH: b"not json"})) == "off"
+    S.forget()
+    assert S.mode("justhodl-any", reader({S.SWITCH: json.dumps({"statements": "off"}).encode()})) == "off"
+    S.forget()
+    everyone = reader({S.SWITCH: json.dumps({"statements": "first", "except": ["justhodl-left-out"]}).encode()})
+    assert S.mode("justhodl-any", everyone) == "first" and S.mode("justhodl-left-out", everyone) == "off"
+    assert everyone.asked == [S.SWITCH]                                                    # read once, remembered
+    S.forget()
+    few = reader({S.SWITCH: json.dumps({"statements": "first", "only": ["justhodl-first-in"]}).encode()})
+    assert S.mode("justhodl-first-in", few) == "first" and S.mode("justhodl-any", few) == "off"
+    S.forget()
+
+
+def test_the_bank_stands_in_only_while_it_keeps_running():
+    now = time.time()
+    stamp = lambda days: datetime.fromtimestamp(now - days * 86400, timezone.utc).isoformat()      # noqa: E731
+    S.forget()
+    assert S.alive(reader({}), now) is False                                               # never ran
+    S.forget()
+    assert S.alive(reader({S.HEARTBEAT: json.dumps({"generated_at": stamp(0.5)}).encode()}), now) is True
+    S.forget()
+    assert S.alive(reader({S.HEARTBEAT: json.dumps({"generated_at": stamp(2.5)}).encode()}), now) is False
+    S.forget()
+    assert S.alive(reader({S.HEARTBEAT: json.dumps({"generated_at": "yesterday"}).encode()}), now) is False
+    S.forget()
+    held = reader({S.HEARTBEAT: json.dumps({"generated_at": stamp(0.1), "tickers": ["AAPL", "BRK-B"]}).encode()})
+    assert S.tickers(held, now) == frozenset({"AAPL", "BRK-B"}) and S.tickers(held, now) is S.tickers(held, now)
+    S.forget()
+    assert S.tickers(reader({S.HEARTBEAT: json.dumps({"generated_at": stamp(0.1)}).encode()}), now) is None
+    asked = []
+    assert S.rows("income-statement", "TSM", read_json=lambda key: asked.append(key), known=frozenset({"AAPL"})) is None and asked == []       # a stranger costs no read
+    assert S.rows("income-statement", "brk.b", read_json=lambda key: asked.append(key), known=frozenset({"BRK-B"})) is None and asked == [S.COMPANY % "BRK-B"]
+    S.forget()
+
+
+# ------------------------------------------------------------------------------------------------- through the door
+class Bucket:
+    def __init__(self):
+        self.store, self.gets = {}, []
+
+    def get_object(self, Bucket, Key):
+        self.gets.append(Key)
+        if Key not in self.store:
+            raise KeyError(Key)
+        return {"Body": io.BytesIO(self.store[Key]), "Metadata": {}}
+
+
+def paid_bank(s3, updated):
+    """A small paid bank: three fiscal years of a US company and a foreign one, as the bulk year-files hold them."""
+    R = fmp_bank.ROOT
+    s3.store[R + "manifest.json"] = json.dumps({"updated_at": updated, "endpoints_served": ["income-statement-bulk"],
+                                               "dated_keys": ["income-statement-bulk/%d/annual" % y for y in (2023, 2024, 2025)]}).encode()
+    for y in (2023, 2024, 2025):
+        s3.store[R + "income-statement-bulk/%d/annual.csv.gz" % y] = gzip.compress(
+            ("symbol,date,period,revenue\nAAPL,%d-09-27,FY,%d\nFRGN,%d-12-31,FY,%d\n" % (y, y, y, y * 10)).encode())
+
+
+def fresh(s3, switch=None, beat_age_days=0.2, held=("AAPL", "JPM"), docs=None):
+    fmp_bank._S3 = s3
+    fmp_bank._cache.clear()
+    fmp_bank._TABLES.clear()
+    fmp_bank._MISSING.clear()
+    fmp_bank._EVICTED.clear()
+    fmp_bank._OWN_SMALL.clear()
+    for k in list(fmp_bank.STATS):
+        fmp_bank.STATS[k] = 0
+    fmp_bank.reset_last_answer()
+    S.forget()
+    fmp_bankfirst._reset_ctl(time.time())
+    for k in fmp_bankfirst.STATS:
+        fmp_bankfirst.STATS[k] = 0
+    for ticker, doc in (docs or {"AAPL": APPLE, "JPM": BANKED}).items():
+        s3.store[S.COMPANY % ticker] = gzip.compress(json.dumps(doc).encode())
+    if switch is not None:
+        s3.store[S.SWITCH] = json.dumps(switch).encode()
+    if beat_age_days is not None:
+        at = datetime.now(timezone.utc) - timedelta(days=beat_age_days)
+        s3.store[S.HEARTBEAT] = json.dumps({"generated_at": at.isoformat(), "version": B.VERSION, "tickers": list(held)}).encode()
+
+
+def install(calls):
+    def provider(url, data=None, timeout=None, *a, **k):
+        calls.append(url.full_url if isinstance(url, urllib.request.Request) else url)
+        r = io.BytesIO(b'{"live": true}')
+        r.__enter__ = lambda s=r: s
+        r.__exit__ = lambda s=r, *x: None
+        return r
+    fmp_bankfirst.uninstall()
+    urllib.request.urlopen = provider
+    fmp_bankfirst.install()
+
+
+def ask(query):
+    with urllib.request.urlopen(STABLE + query + "&apikey=K") as response:
+        return json.loads(response.read()), (response.headers.get("X-JH-Source") if hasattr(response, "headers") else None)
+
+
+def test_with_the_switch_unset_nothing_changes():
+    s3, calls = Bucket(), []
+    fresh(s3)                                                                               # the documents are there; no switch file
+    paid_bank(s3, datetime.now(timezone.utc).isoformat())
+    install(calls)
+    try:
+        rows, source = ask("income-statement?symbol=AAPL&limit=3")
+        assert [r["revenue"] for r in rows] == [2025, 2024, 2023] and source == "fmp-bank"       # the paid bank's rows, as before
+        assert fmp_bankfirst.STATS["own"] == 0 and S.COMPANY % "AAPL" not in s3.gets            # the own bank was not opened
+        assert ask("income-statement?symbol=AAPL&limit=40")[0] == {"live": True}                # a deep request is still the provider's
+        assert fmp_bank.statements("income-statement", "AAPL", limit=2)[0]["revenue"] == 2025
+    finally:
+        fmp_bankfirst.uninstall()
+
+
+def test_with_the_switch_set_a_us_company_is_answered_from_its_own_filings():
+    s3, calls = Bucket(), []
+    fresh(s3, switch={"statements": "first"})
+    paid_bank(s3, datetime.now(timezone.utc).isoformat())
+    install(calls)
+    try:
+        rows, source = ask("income-statement?symbol=AAPL&limit=3")
+        own = S.rows_from(APPLE, "income-statement", "annual", 3, "AAPL")
+        assert rows == own and source == "sec-fundamentals" and rows[0]["revenue"] > 10 ** 11
+        assert fmp_bankfirst.STATS["own"] == 1 and fmp_bankfirst.STATS["hits"] == 1 and calls == []
+        deep, source = ask("income-statement?symbol=AAPL&limit=40")                              # any depth: the bank holds every year filed
+        assert len(deep) == len(APPLE["years"]) and source == "sec-fundamentals"
+        quarters, _ = ask("balance-sheet-statement?symbol=AAPL&period=quarter&limit=6")
+        assert [r["period"][0] for r in quarters] == ["Q"] * 6 and quarters == S.rows_from(APPLE, "balance-sheet-statement", "quarter", 6, "AAPL")
+        flows, _ = ask("cash-flow-statement?symbol=JPM&period=annual&limit=2")
+        assert flows == S.rows_from(BANKED, "cash-flow-statement", "annual", 2, "JPM")
+        assert s3.gets.count(S.COMPANY % "AAPL") == 1                                           # one small read a company, whatever is asked of it
+        # a request with no limit is still the provider's to size; a foreign filer is still the paid bank's
+        assert ask("income-statement?symbol=AAPL")[0] == {"live": True}
+        gets = len(s3.gets)
+        foreign, source = ask("income-statement?symbol=FRGN&limit=2")
+        assert [r["revenue"] for r in foreign] == [20250, 20240] and source == "fmp-bank"
+        assert S.COMPANY % "FRGN" not in s3.gets[gets:]                                         # not among the companies held: no read of the own bank
+        assert fmp_bankfirst.STATS["own"] == 4
+        # the reader engines call directly
+        assert fmp_bank.statements("income-statement", "AAPL", period="quarter", limit=4) == S.rows_from(APPLE, "income-statement", "quarter", 4, "AAPL")
+        chosen = fmp_bank.statements("income-statement", "AAPL", years=[2024, 2022])
+        assert [r["fiscalYear"] for r in chosen] == ["2024", "2022"]
+        assert fmp_bank.statements("income-statement", "FRGN", limit=1)[0]["revenue"] == 20250
+        assert fmp_bank.own_has("balance-sheet-statement", "AAPL", "quarter") is True and fmp_bank.own_has("income-statement", "FRGN") is False
+        assert fmp_bank.own_statements("income-statement", "AAPL", period="quarterly", limit=2) is None        # not a period the paid source names
+        assert [r["period"] for r in fmp_bank.own_statements("income-statement", "AAPL", period="q3", limit=2)] == ["Q3", "Q3"]
+        assert fmp_bank.own_statements("ratios", "AAPL", limit=2) is None and fmp_bank.own_statements("income-statement", "", limit=2) is None
+        assert fmp_bank.STATS["own_bank_hits"] >= 6 and fmp_bank.STATS.get("own_bank_errors", 0) == 0
+    finally:
+        fmp_bankfirst.uninstall()
+
+
+def test_the_switch_can_cover_a_few_engines_first():
+    was = os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+    try:
+        for name, expected in (("justhodl-first-in", "sec-fundamentals"), ("justhodl-not-yet", "fmp-bank")):
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = name
+            s3, calls = Bucket(), []
+            fresh(s3, switch={"statements": "first", "only": ["justhodl-first-in"]})
+            paid_bank(s3, datetime.now(timezone.utc).isoformat())
+            install(calls)
+            try:
+                assert ask("income-statement?symbol=AAPL&limit=3")[1] == expected, name
+            finally:
+                fmp_bankfirst.uninstall()
+        os.environ["AWS_LAMBDA_FUNCTION_NAME"] = "justhodl-left-out"
+        s3, calls = Bucket(), []
+        fresh(s3, switch={"statements": "first", "except": ["justhodl-left-out"]})
+        paid_bank(s3, datetime.now(timezone.utc).isoformat())
+        install(calls)
+        try:
+            assert ask("income-statement?symbol=AAPL&limit=3")[1] == "fmp-bank"
+        finally:
+            fmp_bankfirst.uninstall()
+    finally:
+        if was is None:
+            os.environ.pop("AWS_LAMBDA_FUNCTION_NAME", None)
+        else:
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = was
+
+
+def test_a_silent_bank_or_an_old_document_hands_back_to_the_paid_bank():
+    for case in ("silent", "old-version", "never-ran"):
+        s3, calls = Bucket(), []
+        fresh(s3, switch={"statements": "first"}, beat_age_days={"silent": 3.0, "never-ran": None}.get(case, 0.2),
+              docs={"AAPL": dict(APPLE, version="1.0.0")} if case == "old-version" else None)
+        paid_bank(s3, datetime.now(timezone.utc).isoformat())
+        install(calls)
+        try:
+            rows, source = ask("income-statement?symbol=AAPL&limit=3")
+            assert [r["revenue"] for r in rows] == [2025, 2024, 2023] and source == "fmp-bank", case
+            assert fmp_bankfirst.STATS["own"] == 0, case
+        finally:
+            fmp_bankfirst.uninstall()
+
+
+def test_an_own_bank_miss_never_passes_for_the_paid_banks_freshness():
+    """The own bank opens a document, cannot stand in, and the paid bank answers: the answer's freshness is the paid
+    bank's own (three days old here -> the provider), never the own document's."""
+    s3, calls = Bucket(), []
+    fresh(s3, switch={"statements": "first"}, docs={"AAPL": dict(APPLE, version="1.0.0")})
+    paid_bank(s3, (datetime.now(timezone.utc) - timedelta(days=3)).isoformat())
+    install(calls)
+    try:
+        assert ask("income-statement?symbol=AAPL&limit=3")[0] == {"live": True}
+        assert fmp_bankfirst.STATS["stale"] == 1 and fmp_bankfirst.STATS["own"] == 0 and len(calls) == 1
+        fmp_bank.reset_last_answer()
+        assert fmp_bank.own_has("income-statement", "AAPL") is False and fmp_bank.last_answer()["key"] is None      # a question leaves no answer behind
+    finally:
+        fmp_bankfirst.uninstall()
+
+
+def test_only_the_bank_its_readers_and_the_door_name_the_banks_folder():
+    allowed = {"fundamentals_read.py", "sec_statements.py", "fmp_bank.py"}
+    for path in sorted(SHARED.glob("*.py")):
+        if path.name not in allowed:
+            assert "data/warm/fundamentals-history" not in path.read_text(encoding="utf-8", errors="replace"), path.name
+    text = (SHARED / "sec_statements.py").read_text(encoding="utf-8")
+    assert "boto3" not in text and "urllib" not in text                                     # no network of its own: the caller's reader
+    assert chr(64) not in text
