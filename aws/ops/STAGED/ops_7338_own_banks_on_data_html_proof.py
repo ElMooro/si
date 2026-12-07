@@ -46,6 +46,17 @@ WIDE = """() => { const w = document.documentElement.clientWidth, sw = document.
   out.sort((a, b) => b.right - a.right || b.width - a.width);
   const outer = out.filter(o => !out.some(p => p !== o && p.left <= o.left && p.right >= o.right && p.width > o.width));
   return { screen: w, page: sw, n: out.length, widest: outer.slice(0, 8) }; }"""
+REACH = """() => { const w = document.documentElement.clientWidth;
+  const reach = e => { const cs = getComputedStyle(e); if (cs.display === 'none') return -1; let m = e.getBoundingClientRect().right;
+    if (cs.overflowX === 'visible') for (const c of e.children) m = Math.max(m, reach(c)); return m; };
+  const say = (e, right) => { const cs = getComputedStyle(e), r = e.getBoundingClientRect(); return { tag: e.tagName.toLowerCase(), id: e.id || '',
+    cls: String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className || '').slice(0, 40), left: Math.round(r.left), own_right: Math.round(r.right), reach: Math.round(right),
+    width: Math.round(r.width), position: cs.position, overflow_x: cs.overflowX, display: cs.display, min_width: cs.minWidth, white_space: cs.whiteSpace }; };
+  const path = []; let node = document.body;
+  for (let depth = 0; depth < 30 && node; depth++) { let best = null, far = -1;
+    for (const c of node.children) { const m = reach(c); if (m > far) { far = m; best = c; } }
+    if (!best || far <= w + 1) break; path.push(say(best, far)); if (getComputedStyle(best).overflowX !== 'visible') break; node = best; }
+  return { screen: w, page: document.documentElement.scrollWidth, body_width: Math.round(document.body.getBoundingClientRect().width), meta: (document.querySelector('meta[name=viewport]') || {}).content || null, path: path }; }"""
 PROVIDER = """() => { const t = id => (document.getElementById(id) || {}).innerText || '';
   return { name: t('name'), meta: t('provider-meta'), status: t('status'), count: t('file-count'), files: document.querySelectorAll('#files tr').length,
     first: [...document.querySelectorAll('#files tr')].slice(0, 3).map(r => r.innerText.replace(/\\s+/g, ' ').slice(0, 160)), series: t('series-note'), series_status: t('series-status'),
@@ -171,6 +182,9 @@ def main():
                             wide = page.evaluate(WIDE)
                             r.log("   %s: screen %s px, page %s px, %s elements reach past the edge and are cut by nothing; the outermost: %s" % (tag, wide.get("screen"), wide.get("page"), wide.get("n"),
                                                                                                      clean(json.dumps(wide.get("widest"), ensure_ascii=False))[:1500]))
+                            far = page.evaluate(REACH)
+                            r.log("   %s: body %s px wide, viewport rule %s; from the body down, the child that reaches furthest right at each level: %s" % (
+                                tag, far.get("body_width"), far.get("meta"), clean(json.dumps(far.get("path"), ensure_ascii=False))[:2600]))
                             mine = [w for w in wide.get("widest") or [] if any(s.split("-")[0] in (w.get("text") or "").lower() for s in ("fundamentals", "taiwan", "korea", "rents", "borrow"))]
                             r.log("   %s: of those, %d carry one of the six banks' names" % (tag, len(mine)))
                         except Exception as exc:  # noqa: BLE001
