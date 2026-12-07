@@ -55,7 +55,7 @@ def fetch(url):
 
 
 def fee_text(v):
-    return "%s%%" % (("%.2f" % v) if v < 10 else ("%.1f" % v))
+    return "%s%%" % (format(int(round(v)), ",") if v >= 1000 else ("%.0f" % v) if v >= 100 else ("%.2f" % v) if v < 10 else ("%.1f" % v))
 
 
 def main():

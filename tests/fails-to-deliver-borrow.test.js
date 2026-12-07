@@ -55,6 +55,8 @@ test('the two columns: a fee in percent a year, bold from 10%, its five-session 
   assert.equal(F.cellHtml(stnd, fee), '<span title="+12.00 points over five sessions" style="font-weight:700">42.5%</span>');
   assert.equal(F.cellHtml(fund, fee), '<span>0.25%</span>');
   assert.equal(F.cellHtml({ bf: 9.994 }, fee), '<span>9.99%</span>');
+  assert.equal(F.cellHtml({ bf: 104.3335 }, fee), '<span style="font-weight:700">104%</span>');
+  assert.equal(F.cellHtml({ bf: 4438.4777 }, fee), '<span style="font-weight:700">4,438%</span>', 'the broker lists four-figure fees for a few names: written whole, with its thousands mark');
   assert.equal(F.cellHtml({}, fee), '–');
   assert.equal(F.cellHtml(stnd, avail), '1,500');
   assert.equal(F.cellHtml(fund, avail), 'over 10m');

@@ -147,3 +147,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+# 2026-12-07: deployed as 2.1.0 with Taiwan's monthly filing dates; dry run ops 7295.

@@ -8,3 +8,4 @@ if __name__ == "__main__":
     if not result.wasSuccessful():raise SystemExit(1)
     import subprocess
     if subprocess.call([sys.executable, str(Path(__file__).resolve().parent / "test_japan_jpx.py")]):raise SystemExit(1)
+# 2026-12-07: deployed as 1.2.0 with Taiwan's company sales beside the flow signal (aws/shared/taiwan_read.py); dry run ops 7295.

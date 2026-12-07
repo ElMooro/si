@@ -388,3 +388,4 @@ from test_borrow import Handler as BorrowHandler, Layer as BorrowLayer  # noqa: 
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)
+# 2026-12-07: deployed as 1.4.0 with the borrow reading on the boards (aws/shared/borrow_read.py); dry run ops 7295.

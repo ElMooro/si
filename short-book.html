@@ -36,7 +36,7 @@ body{background:#060a12;color:var(--text-primary);font-family:Inter,system-ui,sa
 // what the short costs to carry (engine 1.2.0): one broker's indicative borrow fee and shares on offer, beside the lenses
 function borrowLine(b){
   if(!b||b.fee_pct==null)return '';
-  var fee=+b.fee_pct,parts=['borrow '+fee.toFixed(fee<10?2:1)+'% a year'+(b.dear?' (dear)':'')];
+  var fee=+b.fee_pct,parts=['borrow '+(fee>=100?Math.round(fee).toLocaleString('en-US'):fee.toFixed(fee<10?2:1))+'% a year'+(b.dear?' (dear)':'')];
   if(b.more_than_shown)parts.push('over 10m shares on offer');
   else if(b.shares_on_offer!=null)parts.push(Number(b.shares_on_offer).toLocaleString('en-US')+' shares on offer'+(b.scarce?' (scarce)':''));
   if(b.carry_3m_pct!=null)parts.push('costs '+(+b.carry_3m_pct).toFixed(2)+'% over three months');

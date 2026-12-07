@@ -237,7 +237,7 @@
     if (kind === "usd") return fmtUsd(v);
     if (kind === "pct") return isNum(v) ? fmtPct(v, v < 1 ? 3 : 2) : "–";
     if (kind === "dec") return isNum(v) ? v.toFixed(v < 10 ? 2 : 1) : "–";
-    if (kind === "fee") return !isNum(v) ? "–" : '<span' + (isNum(r.bf5) && r.bf5 ? ' title="' + (r.bf5 > 0 ? "+" : "−") + Math.abs(r.bf5).toFixed(2) + ' points over five sessions"' : "") + (v >= 10 ? ' style="font-weight:700"' : "") + ">" + v.toFixed(v < 10 ? 2 : 1) + "%</span>";
+    if (kind === "fee") return !isNum(v) ? "–" : '<span' + (isNum(r.bf5) && r.bf5 ? ' title="' + (r.bf5 > 0 ? "+" : "−") + Math.abs(r.bf5).toFixed(2) + ' points over five sessions"' : "") + (v >= 10 ? ' style="font-weight:700"' : "") + ">" + (v >= 1000 ? group(v) : v >= 100 ? v.toFixed(0) : v.toFixed(v < 10 ? 2 : 1)) + "%</span>";
     if (kind === "avail") return r.bc ? "over 10m" : fmtShares(v);
     if (kind === "chg") return '<span style="color:' + (v > 0 ? INK.up : v < 0 ? INK.dn : INK.dim) + '">' + fmtSigned(v) + "</span>";
     return esc(v);
