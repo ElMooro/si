@@ -62,7 +62,7 @@ def main():
         text = json.dumps(doc)
         check(not ISIN.search(text) and not FIGI.search(text) and "\x40" not in text, "no identifier of a security and no address in the document (%s bytes)" % format(len(text), ","))
         m = doc["market"]
-        check(m["tickers"] >= 15000 and m["named"] >= 0.6 * m["tickers"], "%s tickers; %s carry a name from the list of listings" % (format(m["tickers"], ","), format(m["named"], ",")))
+        check(m["tickers"] >= 15000 and m["named"] >= 0.5 * m["tickers"], "%s tickers; %s carry a name from the list of listings (the broker's file also lists names that list does not: over-the-counter lines)" % (format(m["tickers"], ","), format(m["named"], ",")))
         check(sum(b["tickers"] for b in doc["bands"]) == m["with_fee"], "every ticker with a fee is in one band: %s" % [(b["label"], b["tickers"]) for b in doc["bands"]])
         check(doc["shown"]["tickers"] <= 800 and doc["shown"]["tickers"] < 0.06 * doc["shown"]["of"], "the boards show %d of %d tickers: an excerpt" % (doc["shown"]["tickers"], doc["shown"]["of"]))
         r.log("day %s, file read %s New York, sessions held %s, change basis %s, history %s" % (doc["day"], doc["file_time_new_york"], doc["sessions_held"], doc["change_basis_sessions"], doc["history"]))

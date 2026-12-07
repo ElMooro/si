@@ -38,9 +38,20 @@ function fmpAnswer(u) {
   return [];
 }
 
+// The proxy asks for "the last N days" counted from today, and the answers above are dated 1 December 2026: so the clock
+// is held at the day after for every request. (Left to the real clock, this file stopped the site's pipeline at midnight
+// UTC on 7 December 2026, when a five-day window no longer reached the fixture's bars.)
+const HELD_AT = Date.UTC(2026, 11, 2, 15, 0);
+const RealDate = Date;
+class HeldDate extends RealDate {
+  constructor(...a) { if (a.length) super(...a); else super(HELD_AT); }
+  static now() { return HELD_AT; }
+}
+
 async function ask(route, {massive = 200, env = {}, body, cache} = {}) {
   const calls = [], pending = [], asked = [];
   const original = global.fetch;
+  global.Date = HeldDate;
   global.caches = {default: cache || {match: async () => null, put: async () => {}}};
   global.fetch = async input => {
     const u = new URL(typeof input === 'string' ? input : input.url);
@@ -61,7 +72,7 @@ async function ask(route, {massive = 200, env = {}, body, cache} = {}) {
     const text = await response.text();
     await Promise.all(pending);
     return {status: response.status, doc: JSON.parse(text), text, calls, asked};
-  } finally { global.fetch = original; }
+  } finally { global.Date = RealDate; global.fetch = original; }
 }
 
 test('New York\'s clock, a share class and the interval a request is built from', async () => {

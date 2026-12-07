@@ -15525,6 +15525,21 @@
      "path": null
     }
    ]
+  },
+  {
+   "expr": "cron(50 14 ? * MON-FRI *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-borrow-desk-daily",
+   "state": "ENABLED",
+   "timezone": "America/New_York",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-borrow-desk",
+     "input": "{}",
+     "path": null
+    }
+   ]
   }
  ]
 }
