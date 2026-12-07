@@ -57,7 +57,9 @@ def _item(key, label, statement, kind, unit, tags, **more):
 ITEMS = (
     _item("revenue", "Revenue", "income", "flow", "USD",
           ("RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax",
-           "SalesRevenueGoodsNet", "RevenuesNetOfInterestExpense", "SalesRevenueServicesNet"), largest=True),
+           "SalesRevenueGoodsNet", "RevenuesNetOfInterestExpense", "SalesRevenueServicesNet", "RealEstateRevenueNet", "RegulatedAndUnregulatedOperatingRevenue",
+           "FoodAndBeverageRevenue", "ContractsRevenue", "HealthCareOrganizationRevenue", "RevenueMineralSales", "OperatingLeasesIncomeStatementLeaseRevenue",
+           "ElectricUtilityRevenue", "OilAndGasRevenue", "RevenuesExcludingInterestAndDividends"), largest=True),      # the last ten: ops 7332, companies with profit and no revenue under the usual tags
     _item("cost_of_revenue", "Cost of revenue", "income", "flow", "USD", ("CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold")),
     _item("gross_profit", "Gross profit", "income", "flow", "USD", ("GrossProfit",)),
     _item("research", "Research and development", "income", "flow", "USD",
@@ -71,27 +73,31 @@ ITEMS = (
            "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments")),
     _item("income_tax", "Income tax", "income", "flow", "USD", ("IncomeTaxExpenseBenefit",)),
     _item("net_income", "Net income", "income", "flow", "USD", ("NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic")),
-    _item("eps_basic", "Earnings per share, basic", "income", "per_share", "USD/shares", ("EarningsPerShareBasic", "EarningsPerShareBasicAndDiluted")),
-    _item("eps_diluted", "Earnings per share, diluted", "income", "per_share", "USD/shares", ("EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted")),
+    _item("eps_basic", "Earnings per share, basic", "income", "per_share", "USD/shares",
+          ("EarningsPerShareBasic", "EarningsPerShareBasicAndDiluted", "NetIncomeLossPerOutstandingLimitedPartnershipUnitBasicNetOfTax")),
+    _item("eps_diluted", "Earnings per share, diluted", "income", "per_share", "USD/shares",
+          ("EarningsPerShareDiluted", "EarningsPerShareBasicAndDiluted", "NetIncomeLossNetOfTaxPerOutstandingLimitedPartnershipUnitDiluted")),
     _item("shares_basic", "Weighted shares, basic", "income", "average", "shares",
-          ("WeightedAverageNumberOfSharesOutstandingBasic", "WeightedAverageNumberOfSharesOutstandingBasicAndDiluted")),
+          ("WeightedAverageNumberOfSharesOutstandingBasic", "WeightedAverageNumberOfSharesOutstandingBasicAndDiluted", "WeightedAverageLimitedPartnershipUnitsOutstanding")),
     _item("shares_diluted", "Weighted shares, diluted", "income", "average", "shares",
-          ("WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasicAndDiluted")),
+          ("WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasicAndDiluted", "WeightedAverageLimitedPartnershipUnitsOutstandingDiluted")),
     _item("dividends_per_share", "Dividends declared per share", "income", "per_share", "USD/shares",
           ("CommonStockDividendsPerShareDeclared", "CommonStockDividendsPerShareCashPaid")),
     _item("operating_cash_flow", "Cash from operations", "cash_flow", "flow", "USD",
           ("NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations")),
     _item("capex", "Capital spending", "cash_flow", "flow", "USD",
           ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsToAcquireOtherPropertyPlantAndEquipment",
-           "PaymentsForCapitalImprovements", "PaymentsToAcquireOilAndGasPropertyAndEquipment")),
+           "PaymentsForCapitalImprovements", "PaymentsToAcquireOilAndGasPropertyAndEquipment", "PaymentsToAcquireOilAndGasProperty")),
     _item("depreciation", "Depreciation and amortization", "cash_flow", "flow", "USD",
-          ("DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAmortizationAndOther", "Depreciation")),
+          ("DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAmortizationAndOther", "Depreciation",
+           "DepreciationNonproduction")),
     _item("stock_compensation", "Stock-based compensation", "cash_flow", "flow", "USD", ("ShareBasedCompensation", "AllocatedShareBasedCompensationExpense")),
     _item("dividends_paid", "Dividends paid", "cash_flow", "flow", "USD", ("PaymentsOfDividendsCommonStock", "PaymentsOfDividends")),
     _item("buybacks", "Shares bought back", "cash_flow", "flow", "USD", ("PaymentsForRepurchaseOfCommonStock", "PaymentsForRepurchaseOfEquity")),
     _item("acquisitions", "Acquisitions, net of cash", "cash_flow", "flow", "USD", ("PaymentsToAcquireBusinessesNetOfCashAcquired", "PaymentsToAcquireBusinessesGross")),
     _item("cash", "Cash and equivalents", "balance", "stock", "USD",
-          ("CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "Cash")),
+          ("CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "Cash", "CashAndDueFromBanks",
+           "CashCashEquivalentsAndFederalFundsSold")),
     _item("short_term_investments", "Short-term investments", "balance", "stock", "USD",
           ("ShortTermInvestments", "MarketableSecuritiesCurrent", "AvailableForSaleSecuritiesDebtSecuritiesCurrent")),
     _item("receivables", "Receivables", "balance", "stock", "USD", ("AccountsReceivableNetCurrent",)),
@@ -109,7 +115,8 @@ ITEMS = (
     _item("total_debt", "Total debt", "balance", "stock", "USD", ()),
     _item("liabilities", "Total liabilities", "balance", "stock", "USD", ("Liabilities",)),
     _item("retained_earnings", "Retained earnings", "balance", "stock", "USD", ("RetainedEarningsAccumulatedDeficit",)),
-    _item("equity", "Shareholders' equity", "balance", "stock", "USD", ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest")),
+    _item("equity", "Shareholders' equity", "balance", "stock", "USD",
+          ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", "PartnersCapital", "MembersEquity")),
     _item("shares_outstanding", "Shares outstanding", "balance", "stock", "shares", ("CommonStockSharesOutstanding",)),
 )
 BY_KEY = {i["key"]: i for i in ITEMS}
@@ -435,9 +442,10 @@ def split_events(book, every=False):
 
     Read from the filings themselves: a period's share count filed again later at a multiple of what was first filed
     dates a split between the last filing with the old count and the first with the new one.  It counts as a split
-    only when the count was restated so in two periods or more AND earnings per share moved the other way by the
-    same ratio (a count restated alone is a correction; earnings restated alone are restated for other reasons).
-    A company that tags no earnings per share needs three periods at a usual split's ratio.
+    when the count was restated so in two periods or more AND earnings per share moved the other way by the same
+    ratio - or, where earnings per share cannot back it (a company with pennies of earnings, or none tagged), when
+    the count was restated in four periods or more at a usual split's ratio.  A count restated once is a correction;
+    earnings restated alone are restated for other reasons (ops 7332: 59 of 255 companies with a split).
     every=True also gives what was seen and not taken, each with "taken"."""
     share_cands, eps_cands = [], []
     for name in SHARE_TAGS:
@@ -468,12 +476,11 @@ def split_events(book, every=False):
             if abs(r / ev["ratio"] - 1) <= 0.04 and lo <= ev["by"] and ev["after"] <= hi:
                 ev["backed"] += 1
                 break
-    has_eps = any(book.tag(name, "USD/shares").per for name in EPS_TAGS)
     out = []
     for ev in events:
         middle = sorted(ev["ratios"])[len(ev["ratios"]) // 2]
         ratio, clean = _snap(middle)
-        taken = (len(ev["ratios"]) >= 2 and ev["backed"] >= 1) if has_eps else (clean and len(ev["ratios"]) >= 3)
+        taken = (len(ev["ratios"]) >= 2 and ev["backed"] >= 1) or (clean and len(ev["ratios"]) >= 4)
         if taken or every:
             out.append(dict({"after": ev["after"], "by": ev["by"], "ratio": ratio, "periods": len(ev["ratios"]), "backed_by_eps": ev["backed"]}, **({"taken": taken} if every else {})))
     out.sort(key=lambda e: e["by"])
@@ -848,25 +855,39 @@ INDEX_COLUMNS = ("ticker", "name", "first_fy", "last_fy", "years", "quarters", "
 
 
 def panel_row(doc):
-    """One company's fiscal years for the whole-market table: {"fy", "end", "filed", line: [...]} on the figures as
-    they stand now (shares and per-share figures on today's shares); `filed` = the day each year was first filed."""
+    """One company's fiscal years for the whole-market table: {"fy", "end", "filed", line: [...], "first"} on the
+    figures as they stand now (shares and per-share figures on today's shares); `filed` = the day each year was
+    first filed; "first" holds the value first filed wherever it differs."""
     out = {"fy": [y["fy"] for y in doc["years"]], "end": [y["end"] for y in doc["years"]], "filed": [y["filed"] for y in doc["years"]]}
+    first = {}
     for key in PANEL:
         col = column(doc, key, "y")
         if any(v is not None for v in col):
             out[key] = col
+            was = {str(i): v for i, v in enumerate(column(doc, key, "y", "first")) if v is not None and v != col[i]}
+            if was:
+                first[key] = was
+    if first:
+        out["first"] = first                         # {line: {place: the value first filed}} only where it differs from the value as it stands
     return out
+
+
+def panel_first(row, key):
+    """A line of a panel row as first filed (as filed: on the shares of the day)."""
+    was = (row.get("first") or {}).get(key) or {}
+    return [was.get(str(i), v) for i, v in enumerate(row.get(key) or [])]
 
 
 # ------------------------------------------------------------------------------------------------- beside the paid source
 BESIDE = (("revenue", "revenue"), ("gross_profit", "grossProfit"), ("operating_income", "operatingIncome"), ("net_income", "netIncome"), ("eps_diluted", "epsDiluted"),
-          ("assets", "totalAssets"), ("equity", "totalStockholdersEquity"), ("total_debt", "totalDebt"), ("cash", "cashAndCashEquivalents"),
+          ("assets", "totalAssets"), ("equity", "totalStockholdersEquity"), ("cash", "cashAndCashEquivalents"),
           ("operating_cash_flow", "operatingCashFlow"), ("capex", "capitalExpenditure"))
+# total debt is not held against the paid source: it counts lease obligations as debt, this bank counts the debt lines as filed (ops 7332: 17% within 1%)
 
 
 def beside(row, theirs, slack=7):
-    """One company's years beside the paid source's: [{line: [ours, theirs]}] for each year both hold.
-    row = panel_row(); theirs = {period end: {their field: value}}."""
+    """One company's years beside the paid source's: [{line: [ours as it stands, ours as first filed, theirs]}] for
+    each year both hold.  row = panel_row(); theirs = {period end: {their field: value}}."""
     out = []
     ends = {e: i for i, e in enumerate(row.get("end") or [])}
     for day, fields in theirs.items():
@@ -880,20 +901,26 @@ def beside(row, theirs, slack=7):
             a, b = (row.get(ours) or [None] * (i + 1))[i], _number(fields.get(their))
             if a is None or b is None or b == 0:
                 continue
-            one[ours] = [a, abs(b) if ours == "capex" else b]
+            one[ours] = [a, ((row.get("first") or {}).get(ours) or {}).get(str(i), a), abs(b) if ours == "capex" else b]
         if one:
             out.append(one)
     return out
 
 
 def score(pairs):
-    """{line: {"n", "within_1", "within_5", "within_10", "median"}} from [{line: [ours, theirs]}, ...] (percent apart)."""
-    by = {}
+    """{line: {"n", "within_1", "within_5", "within_10", "median", "as_first_filed"}} from beside()'s rows (percent
+    apart).  The paid source holds some years as first filed and some as later restated, so a year counts by the
+    nearer of ours; as_first_filed = the years within 1% only on the figure first filed."""
+    by, first_only = {}, {}
     for one in pairs:
-        for k, (a, b) in one.items():
-            by.setdefault(k, []).append(abs(a / b - 1) * 100 if b else 0.0)
+        for k, (now, first, b) in one.items():
+            d_now, d_first = abs(now / b - 1) * 100, abs(first / b - 1) * 100
+            by.setdefault(k, []).append(min(d_now, d_first))
+            if d_first <= 1 < d_now:
+                first_only[k] = first_only.get(k, 0) + 1
     out = {}
     for k, d in sorted(by.items()):
         d.sort()
-        out[k] = {"n": len(d), "within_1": sum(1 for x in d if x <= 1), "within_5": sum(1 for x in d if x <= 5), "within_10": sum(1 for x in d if x <= 10), "median": round(d[len(d) // 2], 2)}
+        out[k] = {"n": len(d), "within_1": sum(1 for x in d if x <= 1), "within_5": sum(1 for x in d if x <= 5), "within_10": sum(1 for x in d if x <= 10),
+                  "median": round(d[len(d) // 2], 2), "as_first_filed": first_only.get(k, 0)}
     return out

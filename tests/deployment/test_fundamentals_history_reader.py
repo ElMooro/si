@@ -116,6 +116,10 @@ def test_the_table_of_years_for_screens():
     j = R.year_known(got["AAPL"], "2014-10-26")                                # the day before the 10-K for fiscal 2014
     assert got["AAPL"]["fy"][j] == 2013 and R.panel_growth(got["AAPL"], "revenue", 5, at=j) == round(100 * ((170910000000 / 37491000000) ** 0.2 - 1), 2)
     assert R.panel_growth(got["AAPL"], "revenue", 99) is None
+    place = got["AAPL"]["fy"].index(2012)
+    assert (got["AAPL"]["eps_diluted"][place], R.panel_first(got["AAPL"], "eps_diluted")[place]) == (1.5775, 44.15)     # today's shares; as the market was told
+    assert R.panel_first(got["AAPL"], "revenue")[got["AAPL"]["fy"].index(2009)] == 36537000000                         # before the January 2010 restatement
+    assert R.panel_first(got["JPM"], "no_such_line") == []
     assert R.panel(Bucket(), "b") == {} and R.index(Bucket(), "b") is None
 
 

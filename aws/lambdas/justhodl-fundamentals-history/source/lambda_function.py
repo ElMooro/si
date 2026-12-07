@@ -238,7 +238,8 @@ def run(s3, now, event=None, log=print, clock=time.time):
     if not refused:
         _put(s3, PANEL, {"schema": "fundamentals-history-panel.v1", "engine": ENGINE, "version": B.VERSION, "generated_at": stamp,
                          "what": "Every company's fiscal years: the figures as they stand now (share counts and per-share figures on today's shares); "
-                                 "filed = the day each year was first filed. From companies' own SEC filings.",
+                                 "filed = the day each year was first filed; first = the value first filed, by line and place, only where it differs. "
+                                 "From companies' own SEC filings.",
                          "lines": list(B.PANEL), "tickers": panel})
         _put(s3, STATE, {"version": B.VERSION, "seen": seen, "rows": rows, "none": none, "beside": score}, cache="no-store")
         _put(s3, DOCUMENT, {
@@ -255,6 +256,9 @@ def run(s3, now, event=None, log=print, clock=time.time):
             "notes": ["Only what a company reports in US dollars under US accounting tags in 10-K and 10-Q filings is read: a foreign filer (20-F, 40-F) has no history here.",
                       "A fourth quarter is seldom filed on its own: it is the year less the first nine months, and is marked as worked out.",
                       "A company that changed its SEC registration has only the years filed under the one it has now.",
+                      "A year from before a company first filed with tags is known from the later report that repeats it: its day is that report's.",
+                      "Beside the paid source, a year counts by the nearer of the figure as it stands and the figure first filed (the paid source holds some of each). "
+                      "Total debt is not compared: the paid source counts lease obligations as debt.",
                       "No score and no advice: these are the companies' own figures."],
             "columns": list(B.INDEX_COLUMNS), "rows": all_rows}, gz=False, cache="public, max-age=300")
     log("[fundamentals-history] %s" % json.dumps({"version": B.VERSION, "seconds": summary["seconds"], "run": account, "counts": counts, "refused": refused or None,

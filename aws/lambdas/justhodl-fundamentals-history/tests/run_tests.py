@@ -361,9 +361,24 @@ class Together(unittest.TestCase):
                                             "2024-12-30": {"revenue": 690.0}, "1999-12-31": {"revenue": 1.0}})
         self.assertEqual(len(pairs), 2)
         got = B.score(pairs)
-        self.assertEqual(got["revenue"], {"n": 2, "within_1": 2, "within_5": 2, "within_10": 2, "median": 0.0})
+        self.assertEqual(got["revenue"], {"n": 2, "within_1": 2, "within_5": 2, "within_10": 2, "median": 0.0, "as_first_filed": 0})
         self.assertEqual(got["net_income"]["within_5"], 0)
         self.assertEqual(got["capex"]["within_1"], 1)                          # the paid source writes spending as a negative
+
+    def test_the_paid_source_may_hold_a_year_as_first_filed(self):
+        f = company()
+        s, e = f.bounds(2023)
+        f.add(TAGS["revenue"][0], "USD", s.isoformat(), e.isoformat(), 600.0, "2026-02-14", "10-K", 2025, "FY")      # filed 644 first
+        doc, _ = B.build(f.facts(), "MADE", "s")
+        row = B.panel_row(doc)
+        place = row["fy"].index(2023)
+        self.assertEqual(row["revenue"][place], 600)
+        self.assertEqual(row["first"]["revenue"], {str(place): 644})
+        self.assertEqual(B.panel_first(row, "revenue")[place], 644)
+        self.assertEqual(B.panel_first(row, "revenue")[-1], 736)
+        got = B.score(B.beside(row, {"2023-12-31": {"revenue": 644.0}, "2025-12-31": {"revenue": 736.0}}))
+        self.assertEqual(got["revenue"], {"n": 2, "within_1": 2, "within_5": 2, "within_10": 2, "median": 0.0, "as_first_filed": 1})
+        self.assertNotIn("total_debt", [ours for ours, _ in B.BESIDE])
 
 
 class RealFilers(unittest.TestCase):

@@ -3,7 +3,7 @@ financial statements by fiscal year and by quarter as far back as it has filed t
 was first filed (with the day) and as it stands now.
 
     data/warm/fundamentals-history/t/<TICKER>.json.gz   one company   -> load()
-    data/warm/fundamentals-history/panel.json.gz        every company's fiscal years x fourteen lines -> panel()
+    data/warm/fundamentals-history/panel.json.gz        every company's fiscal years x fourteen lines -> panel(), panel_first()
     data/fundamentals-history.json                      the index (depth of each company, counts) -> index()
 
 An engine that wants a company's history asks here; it never names the bank's keys and never reads the SEC's raw
@@ -195,6 +195,12 @@ def year_known(row, day):
         if filed[i] and filed[i] <= day:
             return i
     return None
+
+
+def panel_first(row, line):
+    """A line of a panel row as first filed (as filed: on the shares of the day, not today's)."""
+    was = (row.get("first") or {}).get(line) or {}
+    return [was.get(str(i), v) for i, v in enumerate(row.get(line) or [])]
 
 
 def panel_growth(row, line, years, at=None):
