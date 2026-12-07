@@ -81,13 +81,54 @@ with links to the bank's pages. Charts are drawn as wide as their boxes (a figur
 phone); the two series colours were checked for colour-blind separation and contrast on this surface and are kept from
 the site's recolouring (`jh-reskin-skip`). 10 page tests on a document made by the engine's own code.
 
-## Not done yet (the repair proper)
+## The repair proper (second pass, same day)
 
-The China liquidity engine itself still says WAIT: it is a hardened research engine (its native functions are held,
-undeclared sources are refused). Next pass: a shared reader, the China liquidity document taking the bank's reading as
-retained context, and the thirteen readers taking money growth and the impulse from the bank.
+**What the readers held before (ops 7313, read only).** Thirteen engines read `data/china-liquidity.json`. Its money
+block has been empty and its verdict WAIT since its two FRED money series stopped answering their reviewed definitions.
+Three faults were live:
+
+- **global tide** showed a year-old figure as today's. Its China leg searched the liquidity document for the first
+  number under a matching name and landed inside the document's kept older calculation: M2 "8.21%" (that is October
+  2025), M1 "1.5%", and the yuan's three-month change (-0.84) shown as the USDCNY rate.
+- **boom stage**'s China pair (CN-broad) had no value leg ("NA, missing leg"): the liquidity engine's reading of the
+  bank's release lands on a regional quarterly table and holds no flow figure.
+- every reader of the verdict (allocator, risk regime, liquidity inflection, cycle clock) read WAIT, and risk gate's
+  China input was empty.
+
+**One reader.** `aws/shared/china_money_read.py` (parse / load / brief / headline / growth / acceleration / source). It
+asks no provider and never raises; a reading older than five days is not used; it tells both ages (when the bank last
+checked, and how many months behind the newest published month is). Only the bank writes the reading; every other
+engine reads it through this file (a deployment test holds both).
+
+**Three engines took it.**
+
+- `justhodl-china-liquidity` 2.1.0: the reading is ONE declared context read in `china_store.py` - read once before the
+  providers are asked, kept whole beside the other originals, named in the plan (`context_reads`), and loaded from its
+  retained copy on replay. The document gains `official_money` (money growth, financing, impulse, the month, the
+  source), every flag False. Nothing else moves: the verdict stays WAIT, `money.m1_yoy_pct` / `m2_yoy_pct` /
+  `credit_impulse` are filled from the engine's own review exactly as before, the native functions and the review never
+  see the reading (a test walks the store's syntax tree for that). The two tests that compare the store with its
+  pinned predecessors byte for byte now take off exactly this layer - after checking it is exactly this layer - and
+  compare everything else whole, the plan included.
+- `justhodl-boom-stage` 1.9.0: when the liquidity document holds no flow figure, CN-broad's value leg is China's new
+  financing over twelve months against the twelve before (the bank's flow table). A flow figure from the release still
+  takes the leg when there is one; a reading whose newest month is more than three months back is shown beside the pair
+  and not used for it. Pinned functions untouched (only the handler and one new function).
+- `justhodl-global-tide` 1.2: the China leg is a function now (`_china_leg`): money growth from the bank, the exchange
+  rate from the liquidity document's reviewed field, the month and the source named; without the reading it shows no
+  money growth rather than the older calculation's. No new figure enters the tide's score. `global-tide.html`'s China
+  card shows the month, financing growth, the impulse and a link to the China money page.
+
+**Left as they are, on purpose.** The verdict (regime) of the China liquidity engine is still WAIT and risk gate's China
+input still empty: switching either on is a call, and that is the owner's to say. For information (ops 7313): on the
+bank's figures the engine's older rule would read NEUTRAL (money growth 1.44 points lower than a year ago, M2 +7.14%,
+interbank rate flat, copper +35% on the year: score +1), and risk gate's input would read M1 +4.37%, adjustment 0 -
+so nothing downstream would move today either way. The research engines (global recession, the invest graph, cycle
+clock, liquidity agent) are not edited; those that carry the whole document now carry the block with it.
 
 ## Ops
 
 7307-7309 probes (read only) · 7310 dry run (read only; asks the bank's site 67 times - not a routine check) ·
-**7311 APPLY ONCE** · 7312 own runs and the page in a browser (read only, re-runnable).
+**7311 APPLY ONCE** · 7312 own runs and the page in a browser (read only, re-runnable) ·
+7313 what the readers held (read only) · 7314 the new code on the real documents before deploy (read only) ·
+7315 each engine's own run and the two pages in a browser (read only, re-runnable).

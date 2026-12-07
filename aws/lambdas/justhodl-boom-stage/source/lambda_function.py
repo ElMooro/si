@@ -30,8 +30,12 @@ try:
     import taiwan_read          # aws/shared, bundled beside this file: the one reader of the Taiwan monthly-sales reading
 except Exception:  # noqa: BLE001 - the stages never wait for it
     taiwan_read = None
+try:
+    import china_money_read     # aws/shared: the one reader of the China money and credit reading
+except Exception:  # noqa: BLE001 - the stages never wait for it
+    china_money_read = None
 
-VERSION = "1.8.0"
+VERSION = "1.9.0"
 BUCKET = "justhodl-dashboard-live"
 KEY = "data/boom-stage.json"
 S3 = boto3.client("s3", region_name="us-east-1")
@@ -234,6 +238,33 @@ def _taiwan_sales(now):
         return {"why": "the Taiwan reading was left out: %s" % type(e).__name__}
 
 
+def _china_financing(now):
+    """China's new financing for the CN-broad pair (2026-12-07): the twelve months to the last published month against
+    the twelve before, from the People's Bank of China's own tables through the shared reader. {} or a reason when
+    there is no reading, or when its newest month is too old (the pair then stands on what it stood on before)."""
+    if china_money_read is None:
+        return {}
+    try:
+        book = china_money_read.parse(_get(china_money_read.DOCUMENT), today=now.date())
+        if not book.get("ok"):
+            return {"why": book.get("why")}
+        brief = china_money_read.brief(book)
+        fin, imp = brief.get("financing") or {}, brief.get("credit_impulse") or {}
+        context = {"month": brief["month"], "months_behind": brief.get("months_behind"),
+                   "new_financing_12m_trn": fin.get("flow_12m_trn"), "new_financing_12m_yoy_pct": fin.get("flow_12m_yoy_pct"),
+                   "new_financing_year_to_date_trn": fin.get("flow_year_to_date_trn"),
+                   "new_financing_year_to_date_change_trn": fin.get("flow_year_to_date_change_trn"),
+                   "financing_outstanding_yoy_pct": fin.get("stock_yoy_pct"), "financing_trend": fin.get("trend"),
+                   "credit_impulse_pp": imp.get("pp"), "m2_yoy_pct": ((brief.get("money") or {}).get("m2") or {}).get("yoy_pct"),
+                   "source": "data/china-money.json (the People's Bank of China's monthly tables)", "page": china_money_read.PAGE}
+        if brief.get("stale"):
+            return {"why": "the newest published month, %s, is %s months back: too old for the pair" % (brief["month"], brief.get("months_behind")),
+                    "context": context}
+        return {"month": brief["month"], "flow_12m_yoy": fin.get("flow_12m_yoy_pct"), "flow_12m_trn": fin.get("flow_12m_trn"), "context": context}
+    except Exception as e:  # noqa: BLE001 - the stages never wait for it
+        return {"why": "the China money reading was left out: %s" % type(e).__name__}
+
+
 def _get(key):
     try:
         return json.loads(S3.get_object(Bucket=BUCKET, Key=key)["Body"].read())
@@ -346,18 +377,28 @@ def lambda_handler(event=None, context=None):
         prior = tsf["flow_trn_cny"] - dv
         if prior:
             v_yoy3 = round(100 * dv / prior, 1)
+    # 2026-12-07: when the liquidity engine's reading of the release holds no flow figure, the value leg is China's new
+    # financing over twelve months against the twelve before, from the People's Bank's own tables (justhodl-china-money).
+    # A flow figure from the release still takes the leg when there is one.
+    cn_fin = _china_financing(now)
+    cn_src, cn_flow, cn_period = "PBoC TSF flow (credit impulse)", tsf.get("flow_trn_cny"), tsf.get("period")
+    if v_yoy3 is None and isinstance(cn_fin.get("flow_12m_yoy"), (int, float)):
+        v_yoy3 = cn_fin["flow_12m_yoy"]
+        cn_src = ("China's new financing over 12 months against the 12 before, " + str(cn_fin["month"])
+                  + " (People's Bank of China tables)")
+        cn_flow, cn_period = cn_fin.get("flow_12m_trn"), cn_fin["month"]
     vp3, vz3, npt3 = vol("China")
     st3, why3 = _stage(v_yoy3, vp3)
     pairs.append({
         "id": "CN-broad", "label": "China · Broad economy (credit vs ports)",
         "stage": st3, "why": why3,
-        "value": {"src": "PBoC TSF flow (credit impulse)",
+        "value": {"src": cn_src,
                   "yoy_pct": v_yoy3,
-                  "flow_trn_cny": tsf.get("flow_trn_cny"),
-                  "period": tsf.get("period")},
+                  "flow_trn_cny": cn_flow,
+                  "period": cn_period},
         "volume": {"src": "portwatch China gateway ports",
                    "vs_baseline_pct": vp3, "z": vz3, "n_ports": npt3},
-        "context": {},
+        "context": {"china_financing": cn_fin.get("context") or {"why": cn_fin.get("why") or "no reading"}},
     })
 
     # UAE - energy re-export (Brent value x Jebel Ali volume)

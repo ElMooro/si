@@ -189,6 +189,7 @@ if __name__ == '__main__':
     import test_measurements
     sys.modules.setdefault('run_tests', sys.modules['__main__'])
     import test_taiwan_sales          # the Taiwan pair's value leg from Taiwan's monthly company sales (engine 1.8.0)
+    import test_china_financing       # the China pair's value leg from the People's Bank's financing tables (engine 1.9.0)
     suite = unittest.TestSuite([unittest.defaultTestLoader.loadTestsFromTestCase(Tests), unittest.defaultTestLoader.loadTestsFromModule(test_measurements),
-                                unittest.defaultTestLoader.loadTestsFromModule(test_taiwan_sales)])
+                                unittest.defaultTestLoader.loadTestsFromModule(test_taiwan_sales), unittest.defaultTestLoader.loadTestsFromModule(test_china_financing)])
     sys.exit(0 if unittest.TextTestRunner(verbosity=2).run(suite).wasSuccessful() else 1)

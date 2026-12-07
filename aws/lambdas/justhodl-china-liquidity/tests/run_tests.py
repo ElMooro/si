@@ -6,7 +6,7 @@ from datetime import date, timedelta
 from io import BytesIO
 from types import ModuleType, SimpleNamespace
 from unittest.mock import patch
-import ast, importlib.util, json, sys, unittest, urllib.parse
+import ast, gzip, importlib.util, json, sys, unittest, urllib.parse
 
 ROOT=Path(__file__).resolve().parents[4];SOURCE=Path(__file__).resolve().parents[1]/'source'
 sys.path.insert(0,str(SOURCE));import china_store as store;import china_measurements as model
@@ -87,7 +87,7 @@ class Tests(unittest.TestCase):
         prior=store.strict(memory.data[store.HEAD]);history=memory.data[store.KEYS[1]]
         current,packet,_=self.execute()
         prior.pop('publication_context');packet.pop('publication_context')
-        self.assertEqual(packet,prior)
+        self.assertEqual(self.peel(packet),prior)
         self.assertEqual(current.data[store.KEYS[1]],history)
 
     @classmethod
@@ -351,8 +351,75 @@ class Tests(unittest.TestCase):
             with patch.object(self.module,'os',SimpleNamespace(environ={})):before=old.run(self.module,at=AT,opener=self.source)
             with patch.object(store,'print',create=True):after,packet,result=self.execute()
         self.assertEqual(before,result)
-        for key in store.KEYS:self.assertEqual(first.data[key],after.data[key],key)
+        for key in store.KEYS[1:]:self.assertEqual(first.data[key],after.data[key],key)
+        # 2026-12-07: the head differs from the pinned store's by the one declared context read and by nothing else
+        old_head,new_head=store.strict(first.data[store.HEAD]),store.strict(after.data[store.HEAD])
+        old_ref,new_ref=old_head['publication_context'].pop('manifest'),new_head['publication_context'].pop('manifest')
+        self.assertEqual(self.peel(new_head),old_head)
+        old_plan,new_plan=(store.strict(store.retained(m,self.module.S3_BUCKET,ref)) for m,ref in ((first,old_ref),(after,new_ref)))
+        self.assertEqual(new_plan.pop('context_reads'),{store.CONTEXT[0]:None})
+        self.assertRegex(new_plan['compiler_sha256'].pop('china_money_read.py'),r'^[a-f0-9]{64}$')
+        self.assertNotEqual(old_plan['projections'].pop(store.HEAD),new_plan['projections'].pop(store.HEAD))
+        self.assertEqual(new_plan,old_plan)
 
+
+    # ---- 2026-12-07: the People's Bank's own money and financing figures as one declared context read ----
+    def peel(self,packet):
+        """The one later layer over the pinned stores, taken off after checking it is exactly that, so that every older
+        field is still compared whole. No reading is in the fixture store: the block says so."""
+        packet=deepcopy(packet);block=packet.pop('official_money')
+        self.assertEqual((block['ok'],block['why'],block['research_status']),(False,'the China money reading was not there','descriptive_official_statistics_context'))
+        self.assertEqual(packet['version'],'2.1.0');packet['version']='2.0.0'
+        self.assertRegex(packet['compiler_sha256'].pop('china_money_read.py'),r'^[a-f0-9]{64}$')
+        return packet
+    def reading(self,made=AT):
+        doc=json.loads(gzip.decompress((ROOT/'tests/fixtures/china-money.json.gz').read_bytes()));doc['generated_at']=made[:19]+'Z';return doc
+    def test_the_official_money_reading_rides_beside_the_measurements_and_is_replayed_from_its_retained_copy(self):
+        doc=self.reading();start=Memory();start.data[store.CONTEXT[0]]=store.encode(doc);m,p,result=self.execute(start)
+        block=p['official_money'];self.assertTrue(result['published']);self.assertTrue(block['ok']);self.assertEqual(block['month'],doc['month'])
+        self.assertEqual(block['money']['m2']['yoy_pct'],doc['money']['m2']['yoy_pct']);self.assertEqual(block['money']['m1']['yoy_pct'],doc['money']['m1']['yoy_pct'])
+        self.assertEqual(block['financing']['stock_yoy_pct'],doc['financing']['stock_yoy_pct']);self.assertEqual(block['headline'],doc['headline'])
+        self.assertIs(block['money_growth_acceleration']['is_credit_impulse'],False);self.assertEqual(block['source']['document'],store.CONTEXT[0])
+        self.assertEqual(block['research_status'],'descriptive_official_statistics_context')
+        for flag in model.FLAGS:self.assertIs(block[flag],False)
+        # it fills nothing of the engine's own: the verdict and the reviewed fields are what they are without it
+        self.assertEqual((p['regime'],p['portfolio_action'],p['version']),('WAIT','WAIT','2.1.0'));self.assertFalse(p['calls_eligible'])
+        self.assertIsNone(p['money']['m1_yoy_pct']);self.assertIsNone(p['money']['m2_yoy_pct']);self.assertIsNone(p['credit_impulse']['value_pp'])
+        bare,q,_=self.execute();q.pop('official_money');q.pop('publication_context');same=deepcopy(p);same.pop('official_money');same.pop('publication_context')
+        self.assertEqual(same,q)
+        # read once, kept whole, named in the plan, never written
+        plan=store.strict(store.retained(m,self.module.S3_BUCKET,p['publication_context']['manifest']))
+        held=plan['context_reads'][store.CONTEXT[0]];self.assertEqual(store.retained(m,self.module.S3_BUCKET,held['original']),store.encode(doc))
+        self.assertEqual(m.reads.count(store.CONTEXT[0]),1);self.assertNotIn(store.CONTEXT[0],m.writes)
+        # the reading moves on after publication: the replay stands on the retained copy, asks nobody and writes nothing
+        later=self.reading();later['money']['m2']['yoy_pct']=99.0;m.data[store.CONTEXT[0]]=store.encode(later)
+        before,writes=len(self.calls),len(m.writes);r=store.replay(self.module,m,self.module.S3_BUCKET,p)
+        self.assertEqual((len(self.calls),len(m.writes),r['provider_requests']),(before,writes,0))
+    def test_without_the_reading_or_with_an_old_foreign_or_broken_one_the_engine_publishes_and_says_why(self):
+        cases=(('absent',None,'not there'),('old',store.encode(self.reading('2026-09-01T00:00:00+00:00')),'not used'),
+               ('foreign',store.encode({'schema':'other'}),'not the China money'),('broken',b'{','could not be read'))
+        for name,raw,why in cases:
+            start=Memory()
+            if raw is not None:start.data[store.CONTEXT[0]]=raw
+            m,p,result=self.execute(start);self.assertTrue(result['published'],name)
+            block=p['official_money'];self.assertFalse(block['ok'],name);self.assertIn(why,block['why'],name);self.assertNotIn('money',block,name)
+            for flag in model.FLAGS:self.assertIs(block[flag],False)
+            self.assertEqual(store.replay(self.module,m,self.module.S3_BUCKET,p)['provider_requests'],0,name)
+    def test_a_reading_that_cannot_be_opened_does_not_stop_the_engine(self):
+        start=Memory();start.data[store.CONTEXT[0]]=store.encode(self.reading());start.denied.add(store.CONTEXT[0])
+        m,p,result=self.execute(start);self.assertTrue(result['published']);self.assertFalse(p['official_money']['ok'])
+        plan=store.strict(store.retained(m,self.module.S3_BUCKET,p['publication_context']['manifest']));self.assertEqual(plan['context_reads'],{store.CONTEXT[0]:None})
+    def test_a_plan_without_its_declared_context_read_is_refused_on_replay(self):
+        m,p,_=self.execute();plan=store.strict(store.retained(m,self.module.S3_BUCKET,p['publication_context']['manifest']))
+        for change in (lambda d:d.pop('context_reads'),lambda d:d['context_reads'].update({'data/other.json':None})):
+            other=deepcopy(plan);change(other);forged=deepcopy(p);forged['publication_context']['manifest']=store.retain(m,self.module.S3_BUCKET,store.encode(other))
+            with self.assertRaisesRegex(store.EvidenceError,'Exact declared context reads required'):store.replay(self.module,m,self.module.S3_BUCKET,forged)
+    def test_the_native_calculation_and_the_review_never_see_the_reading(self):
+        source=(SOURCE/'china_store.py').read_text(encoding='utf-8');tree=ast.parse(source)
+        uses={n.name:sorted({x.id for x in ast.walk(n) if isinstance(x,ast.Name) and x.id in ('beside','china_money_read','CONTEXT')}) for n in tree.body if isinstance(n,(ast.FunctionDef,ast.ClassDef))}
+        self.assertEqual({k:v for k,v in uses.items() if v},{'official_money':['CONTEXT','beside','china_money_read'],'projection':['beside'],
+                                                         'publications':['beside'],'_run':['CONTEXT','beside'],'replay':['CONTEXT','beside']})
+        for name in ('lambda_function.py','china_measurements.py'):self.assertNotIn('china_money_read',(SOURCE/name).read_text(encoding='utf-8'),name)
 
     # ---- 2026-12-03 (ops 7212): one stray link in a release page must not cost the whole publication ----
     def stray(self,req,timeout=None):

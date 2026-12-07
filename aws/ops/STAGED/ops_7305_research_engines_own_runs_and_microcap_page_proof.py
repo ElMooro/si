@@ -163,7 +163,7 @@ def main():
             d = doc("data/boom-stage.json")
             boom_doc = d
             pair = next((p for p in d.get("pairs") or [] if isinstance(p, dict) and p.get("id") == "TW-semis"), None)
-            if d.get("version") != "1.8.0":
+            if d.get("version") not in ("1.8.0", "1.9.0"):    # 1.9.0 (the China pair, same day) carries the Taiwan leg unchanged
                 wait("boom stage has not run since its deploy (version %s, generated %s); its run is 14:07 UTC" % (d.get("version"), str(d.get("generated_at") or d.get("as_of"))[:16]))
             else:
                 value = (pair or {}).get("value") or {}
@@ -278,7 +278,7 @@ def main():
             shots["3-microcap-phone"] = page.screenshot(type="jpeg", quality=68)
             ctx.close()
 
-            if boom_doc is not None and boom_doc.get("version") == "1.8.0":
+            if boom_doc is not None and boom_doc.get("version") in ("1.8.0", "1.9.0"):
                 r.section("4. boom-stage.html: the TW-semis pair's row")
                 ctx = browser.new_context(viewport={"width": 1440, "height": 900}, user_agent=UA)
                 ctx.add_init_script(held)

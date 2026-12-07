@@ -6,6 +6,9 @@ from copy import deepcopy
 from types import SimpleNamespace
 import contextlib,hashlib,json,math,re,time,urllib.request,urllib.error,urllib.parse
 import china_measurements as measurements
+try:import china_money_read  # aws/shared: bundled beside this file in the function
+except ImportError:  # in the repository tree the shared folder sits beside the engines, where compiler_hashes() also finds it
+    import sys;sys.path.append(str(Path(__file__).resolve().parents[3]/'shared'));import china_money_read
 HEAD='data/china-liquidity.json'
 KEYS=(HEAD,'data/china-liquidity-history.json','pboc/afre-flow-cache.json')
 PRIVATE='audit-private/20260909-originals/china-liquidity-research/'
@@ -13,7 +16,11 @@ CONTRACT='china-liquidity-research.v1'
 LIMIT=64*1024*1024
 sha=lambda raw:hashlib.sha256(raw).hexdigest()
 encode=lambda value:json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False,allow_nan=False).encode('utf-8')
-COMPILERS=('lambda_function.py','china_store.py','china_measurements.py','_fred_shim.py')
+COMPILERS=('lambda_function.py','china_store.py','china_measurements.py','_fred_shim.py','china_money_read.py')
+# 2026-12-07: one declared read beside the native calculation - the published reading of China's money and credit from the
+# People's Bank's own tables (justhodl-china-money). It is read once before the providers are asked, kept whole like every
+# other original, named in the plan and loaded from there on replay; the native functions and the review do not see it.
+CONTEXT=('data/china-money.json',)
 class EvidenceError(ValueError):
     pass
 
@@ -301,9 +308,28 @@ def current(row,field='level',nested=None):
     return value.get(nested) if nested and isinstance(value,dict) else value
 
 
-def projection(previous,native,review,at,compilers):
+def context_read(client,bucket,key):
+    """A declared context document, or None when it cannot be read: the engine publishes without it and says so."""
+    try:return get(client,bucket,key)
+    except EvidenceError:return None
+
+
+def official_money(beside,at):
+    """China's money and credit as the People's Bank publishes them, beside this engine's own measurements: read from the
+    retained reading with the reference clock. A description; it qualifies nothing here and fills no field of the review."""
+    row=(beside or {}).get(CONTEXT[0])
+    book=china_money_read.parse(row['raw'],today=measurements.clock(at).date()) if row else {'ok':False,'why':'the China money reading was not there'}
+    out=china_money_read.brief(book)
+    if out.get('ok'):out['headline']=china_money_read.headline(book)
+    out.update(research_status='descriptive_official_statistics_context',
+               note="The People's Bank of China's own monthly money and financing figures, read by another engine. A description beside this engine's measurements: it does not fill money.m1_yoy_pct, money.m2_yoy_pct or credit_impulse, sets no regime, and is no forecast or portfolio instruction.",
+               **measurements.FLAGS)
+    return out
+
+
+def projection(previous,native,review,at,compilers,beside=None):
     out=overlay(previous,native);rows=review['series']
-    out.update(version='2.0.0',schema_version='2.0',contract=CONTRACT,generated_at=at,measurement_review=review,compiler_sha256=compilers,
+    out.update(version='2.1.0',schema_version='2.0',contract=CONTRACT,generated_at=at,measurement_review=review,compiler_sha256=compilers,
                legacy_calculation=deepcopy(native),portfolio_action='WAIT',regime='WAIT',**measurements.FLAGS)
     out['regime_read']='No qualified policy regime or market lead. Separate dated monetary stocks, interest rates and price observations are descriptive research.'
     out['money'].update(m1_yoy_pct=current(rows['MANMM101CNM189S'],'yoy','value'),m2_yoy_pct=current(rows['MYAGM2CNM189N'],'yoy','value'),
@@ -330,6 +356,7 @@ def projection(previous,native,review,at,compilers):
     out['elapsed_s']=None;out['elapsed_status']='Frozen calculation clock; actual acquisition times remain in original manifests.'
     out['quality']={'status':'partial_measurements','current_series':sum(r.get('current_measurement_eligible') is True for r in rows.values()),
                     'total_declared_series':len(rows),'publication_is_not_observation_freshness':True}
+    out['official_money']=official_money(beside,at)
     out['research_limits']='Whole acquired responses, compiler and complete predecessors retained. Legacy PBoC/DBnomics truncation, regex signs/periods, historical vintages, independent evidence, forecasts and sizing remain unqualified.'
     return out
 
@@ -351,9 +378,9 @@ def validate_predecessors(predecessors,at):
         if not isinstance(value,dict) or not isinstance(value.get('reports'),dict):raise EvidenceError('Whole original AFRE cache required')
 
 
-def publications(predecessors,pending,review,at,compilers):
+def publications(predecessors,pending,review,at,compilers,beside=None):
     out={key:overlay(strict(predecessors[key]['raw']) if predecessors[key] else {},strict(raw)) for key,raw in pending.items()}
-    native=strict(pending[HEAD]);out[HEAD]=projection(strict(predecessors[HEAD]['raw']),native,review,at,compilers)
+    native=strict(pending[HEAD]);out[HEAD]=projection(strict(predecessors[HEAD]['raw']),native,review,at,compilers,beside)
     old=strict(predecessors[KEYS[1]]['raw'])['snapshots'];new=out[KEYS[1]]['snapshots']
     if len(new)!=len(old)+1 or new[:-1]!=old or new[-1].get('ts')!=at:raise EvidenceError('Every predecessor history row must be preserved')
     row=new[-1];row.update(regime='WAIT',m2_yoy=out[HEAD]['money']['m2_yoy_pct'],credit_impulse=None,
@@ -372,6 +399,9 @@ def _run(module,event=None,context=None,at=None,opener=None,diagnostic=None):
     validate_predecessors(predecessors,at)
     diagnostic['stage']='retain_predecessors'
     originals={key:{'original':retain(client,bucket,row['raw']),'etag':row['etag']} if row else None for key,row in predecessors.items()}
+    diagnostic['stage']='read_context'
+    beside={key:context_read(client,bucket,key) for key in CONTEXT}
+    held={key:{'original':retain(client,bucket,row['raw']),'etag':row['etag']} if row else None for key,row in beside.items()}
     diagnostic['stage']='validate_configuration'
     monthly_code=module.os.environ.get('NBS_TSF_MONTHLY')
     if monthly_code and (not re.fullmatch(r'[A-Za-z0-9_/-]{1,120}',monthly_code) or '..' in monthly_code):raise EvidenceError('Public NBS dataset code required')
@@ -383,13 +413,13 @@ def _run(module,event=None,context=None,at=None,opener=None,diagnostic=None):
     diagnostic['stage']='identify_compilers'
     compilers=compiler_hashes()
     diagnostic['stage']='project_outputs'
-    output=publications(predecessors,session.pending,session.review,at,compilers)
+    output=publications(predecessors,session.pending,session.review,at,compilers,beside)
     diagnostic['stage']='retain_native_outputs'
     native_refs={key:retain(client,bucket,raw) for key,raw in session.pending.items()}
     diagnostic['stage']='retain_projection_outputs'
     projection_refs={key:retain(client,bucket,encode(value)) for key,value in output.items()}
     diagnostic['stage']='retain_plan'
-    plan={'contract':CONTRACT,'generated_at':at,'predecessors':originals,'compiler_sha256':compilers,'http_attempts':session.http,
+    plan={'contract':CONTRACT,'generated_at':at,'predecessors':originals,'context_reads':held,'compiler_sha256':compilers,'http_attempts':session.http,
           'native_reads':session.reads,'native_return':result,'credential_presence':[bool(c) for c in credentials],
           'monthly_dataset_code':monthly_code,'legacy_fred_reads':session.fred_reads,'notifications_suppressed':session.notifications_suppressed,
           'native_outputs':native_refs,
@@ -449,6 +479,9 @@ def replay(module,client,bucket,packet):
         raise EvidenceError('Exact original compiler and publication required')
     predecessors={key:{'raw':retained(client,bucket,row['original']),'etag':row['etag']} if row else None for key,row in plan['predecessors'].items()}
     validate_predecessors(predecessors,plan['generated_at'])
+    held=plan.get('context_reads')
+    if not isinstance(held,dict) or set(held)!=set(CONTEXT):raise EvidenceError('Exact declared context reads required')
+    beside={key:{'raw':retained(client,bucket,row['original']),'etag':row['etag']} if row else None for key,row in held.items()}
     code=plan.get('monthly_dataset_code')
     if code and (not isinstance(code,str) or not re.fullmatch(r'[A-Za-z0-9_/-]{1,120}',code) or '..' in code):raise EvidenceError('Invalid retained dataset code')
     class Replay:
@@ -478,7 +511,7 @@ def replay(module,client,bucket,packet):
     if session.expected or session.reads!=plan['native_reads'] or session.fred_reads!=plan.get('legacy_fred_reads') or session.notifications_suppressed!=plan.get('notifications_suppressed') or encode(result)!=encode(plan['native_return']) or set(session.pending)!=set(plan['native_outputs']):raise EvidenceError('Complete native execution differs')
     for key,raw in session.pending.items():
         if raw!=retained(client,bucket,plan['native_outputs'][key]):raise EvidenceError('Complete native output differs')
-    output=publications(predecessors,session.pending,session.review,plan['generated_at'],plan['compiler_sha256'])
+    output=publications(predecessors,session.pending,session.review,plan['generated_at'],plan['compiler_sha256'],beside)
     for key,value in output.items():
         if encode(value)!=retained(client,bucket,plan['projections'][key]):raise EvidenceError('Complete original projection differs')
     output[HEAD]['publication_context']=publication_context(ref,len(output))

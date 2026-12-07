@@ -22,6 +22,11 @@ from datetime import datetime, timezone
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
+try:
+    import china_money_read     # aws/shared, bundled beside this file: the one reader of the China money and credit reading
+except Exception:  # noqa: BLE001 - the tide never waits for it
+    china_money_read = None
+
 S3 = boto3.client("s3")
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 FRED_KEY = managed_secret(('FRED_API_KEY', 'FRED_KEY'), ("/justhodl/fred/api-key",))
@@ -95,10 +100,38 @@ def _dig(d, *names):
     return None
 
 
+def _plain(v):
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v else None
+
+
+def _china_leg(cn, book):
+    """The China leg of the tide (2026-12-07). Money growth is the People's Bank of China's own, from the China money
+    reading through the shared reader; the exchange rate is the China liquidity engine's reviewed field. Before this
+    the leg searched the liquidity document for the first number under a matching name and landed on its older
+    calculation: a year-old M2 figure shown as today's, and a three-month change shown as the exchange rate.
+    `cn` is the China liquidity document, `book` the reader's book (or None). No number here enters the tide's score."""
+    brief = china_money_read.brief(book) if (china_money_read is not None and isinstance(book, dict) and book.get("ok")) else {}
+    money, fin, imp = brief.get("money") or {}, brief.get("financing") or {}, brief.get("credit_impulse") or {}
+    reviewed, fx = cn.get("money") or {}, cn.get("currency") or {}
+    return {"injection_score": cn.get("pboc_injection_score") or _dig(cn, "injection_score"),
+            "stance": cn.get("stance_label") or cn.get("stance"),
+            "m2_yoy_pct": (money.get("m2") or {}).get("yoy_pct") if brief else _plain(reviewed.get("m2_yoy_pct")),
+            "m1_yoy_pct": (money.get("m1") or {}).get("yoy_pct") if brief else _plain(reviewed.get("m1_yoy_pct")),
+            "usdcny": _plain(fx.get("usd_cny")),
+            "month": brief.get("month"), "months_behind": brief.get("months_behind"), "stale": brief.get("stale"),
+            "m2_trend": (money.get("m2") or {}).get("trend"),
+            "financing_yoy_pct": fin.get("stock_yoy_pct"), "financing_trend": fin.get("trend"),
+            "credit_impulse_pp": imp.get("pp"),
+            "money_source": ("People's Bank of China monthly tables (data/china-money.json)" if brief
+                             else "China liquidity engine's reviewed fields (data/china-liquidity.json)"),
+            "money_why": None if brief else ((book or {}).get("why") or "no China money reading"),
+            "page": "/china-money.html"}
+
+
 def lambda_handler(event, context):
     t0 = time.time()
     now = datetime.now(timezone.utc)
-    out = {"engine": "global-tide", "version": "1.1", "generated_at": now.isoformat()}
+    out = {"engine": "global-tide", "version": "1.2", "generated_at": now.isoformat()}
     prev = _rd("data/global-tide.json")
 
     # ── 1. FED leg: net liquidity = WALCL − RRP − TGA (USD bn) ──
@@ -149,11 +182,11 @@ def lambda_handler(event, context):
 
     # ── 4. China leg (own brief) ──
     cn = _rd("data/china-liquidity.json")
-    china = {"injection_score": cn.get("pboc_injection_score") or _dig(cn, "injection_score"),
-             "stance": cn.get("stance_label") or cn.get("stance"),
-             "m2_yoy_pct": _dig(cn, "m2_yoy", "m2_growth"),
-             "m1_yoy_pct": _dig(cn, "m1_yoy"),
-             "usdcny": _dig(cn, "usdcny", "cny")}
+    try:
+        china_book = china_money_read.load(S3, BUCKET, today=now.date()) if china_money_read is not None else None
+    except Exception:  # noqa: BLE001 - the tide never waits for it
+        china_book = None
+    china = _china_leg(cn, china_book)
     out["china"] = china
 
     # ── 5. GLI composite: stock where measurable + direction votes everywhere ──

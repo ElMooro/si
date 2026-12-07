@@ -1716,3 +1716,24 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
 - **Draw a chart as wide, in its own units, as its box on the screen** (pass the box's width; redraw on resize): text
   then stays the size it was written at on a desk and on a phone.
 - **A re-run of a dry run that asks a publisher 67 times is not a routine check**: fix the op's text, note it, do not re-run.
+
+## Traps banked - ops 7313-7315, the China repair: readers of a hardened document (2026-12-07)
+- **A search for "the first number under a matching name" will find a kept older calculation.** A hardened document
+  keeps its pre-hardening output inside itself (`legacy_calculation`); global tide's depth search landed there and
+  showed a year-old M2 as today's and a three-month change as an exchange rate. Read a named field of a document,
+  never the first match of a name; when a document gains a nested copy of itself, grep its readers for searches.
+- **Before repairing a source, read what each READER holds today** (one read-only op over the readers' own documents):
+  the faults worth fixing were in two readers, not in the engine the item named.
+- **Do not name a context read `context` inside a Lambda entry function**: the store's `_run(module, event, context,
+  ...)` hands the Lambda's own `context` to a later call. (The Asia store's same-named read is harmless only because
+  nothing after it uses the Lambda's.) A deployment test now holds the China store to it.
+- **A store pinned byte-for-byte to its predecessors takes a new layer by peeling, not by loosening**: the two
+  comparisons take off exactly the declared addition (after asserting it is exactly that), then compare the rest whole,
+  the retained plan included.
+- **A hardened store imported from the repository tree does not see `aws/shared`** (an older op and a deployment test
+  import it with only its own folder on the path): import the shared module with the same fallback the store's
+  `compiler_hashes()` already uses.
+- **A missing leg is repaired in the reader, with the provider's figure still first**: the new source takes the leg only
+  when the old one is empty, a stale month is shown beside the pair and never used for it.
+- **Switching a withheld verdict back on is not part of a data repair.** Show what the older rule would read on the new
+  figures (here NEUTRAL) and ask.
