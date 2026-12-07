@@ -18,6 +18,7 @@ test('figures read as figures: signed percent and points, trillion yuan, months 
   assert.deepEqual([F.pct(7.14, 2), F.pct(-0.6, 1), F.pct(0, 1), F.pct(null)], ['+7.14%', '−0.6%', '0.0%', '–']);
   assert.deepEqual([F.pts(-1.33), F.pts(0.54), F.pts(undefined)], ['−1.33', '+0.54', '–']);
   assert.deepEqual([F.trn(469.16), F.trn(-0.585, 2), F.trn(1.14, 2), F.trn(NaN)], ['¥469.2 trn', '−¥0.58 trn', '¥1.14 trn', '–']);
+  assert.deepEqual([F.trn(-0.001, 2), F.trn(0.004, 2), F.trn(0, 2), F.trn(-0.006, 2)], ['≈ 0', '≈ 0', '¥0.00 trn', '−¥0.01 trn'], 'never a signed zero');
   assert.deepEqual([F.monthName('2026-10'), F.monthName('x')], ['October 2026', '–']);
 });
 

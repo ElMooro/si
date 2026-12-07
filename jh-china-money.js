@@ -32,7 +32,8 @@
   function sign(v) { return !isNum(v) ? "" : v > 0 ? "+" : v < 0 ? "−" : ""; }
   function pct(v, n) { return isNum(v) ? sign(v) + fix(v, n) + "%" : "–"; }
   function pts(v, n) { return isNum(v) ? sign(v) + fix(v, n == null ? 2 : n) : "–"; }
-  function trn(v, n) { return isNum(v) ? (v < 0 ? "−" : "") + "¥" + fix(v, n == null ? 1 : n) + " trn" : "–"; }
+  // a figure too small for the places it is written to is "about nothing", not a signed zero
+  function trn(v, n) { n = n == null ? 1 : n; return !isNum(v) ? "–" : v !== 0 && Math.abs(v) < 0.5 * Math.pow(10, -n) ? "≈ 0" : (v < 0 ? "−" : "") + "¥" + fix(v, n) + " trn"; }
   function monthName(m) { var x = /^(\d{4})-(\d{2})/.exec(String(m || "")); return x ? MONTHS[Number(x[2]) - 1] + " " + x[1] : "–"; }
   function monthShort(m) { var x = /^(\d{4})-(\d{2})/.exec(String(m || "")); return x ? MONTHS[Number(x[2]) - 1].slice(0, 3) + " " + x[1] : "–"; }
   function monthEnd(m) { var x = /^(\d{4})-(\d{2})/.exec(String(m || "")); return x ? MONTHS[Number(x[2]) - 1].slice(0, 3) + " " + x[1].slice(2) : "–"; }
