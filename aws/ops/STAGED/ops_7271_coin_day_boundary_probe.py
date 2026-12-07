@@ -10,7 +10,7 @@ UTC day (the coin 200-day engine prunes its list by that day's dollars traded) m
   2. the same days in Massive's own day files
   3. what the stand-in hands out now for the newest days of ten large coins, beside Massive's own rows
   4. the coin bank's own rows of those days and when it last wrote them
-Nothing is written. No engine is run. FMP is asked four times; its key travels in the address and is never logged.
+Nothing is written. No engine is run. FMP is asked six times; its key travels in the address and is never logged.
 """
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -79,6 +79,19 @@ def main():
             def ask(path):
                 with urllib.request.urlopen(urllib.request.Request("https://financialmodelingprep.com/stable/" + path + "&apikey=" + key, headers={"User-Agent": "JustHodl-ops/1.0"}), timeout=40) as resp:
                     return json.loads(resp.read())
+            # other figures FMP gives for the same coins at this hour: the quote's volume (a rolling day?) and the light rows
+            try:
+                quotes = ask("batch-quote?symbols=BTCUSD,ETHUSD,SOLUSD")
+                r.log("FMP's quotes now: %s" % "; ".join("%s price %s volume $%.2fbn (day low %s high %s, previous close %s, stamp %s)" % (
+                    q.get("symbol"), q.get("price"), (q.get("volume") or 0) / 1e9, q.get("dayLow"), q.get("dayHigh"), q.get("previousClose"),
+                    datetime.fromtimestamp(q["timestamp"], tz=timezone.utc).strftime("%m-%d %H:%M") if isinstance(q.get("timestamp"), (int, float)) else None) for q in quotes if isinstance(q, dict)))
+            except Exception as e:  # noqa: BLE001
+                r.log("FMP's quotes could not be read (%s)" % type(e).__name__)
+            try:
+                light = ask("historical-price-eod/light?symbol=BTCUSD&from=%s&to=%s" % (days[-1], days[0]))
+                r.log("BTCUSD light rows now: %s" % "; ".join("%s price %s vol $%.2fbn" % (x.get("date"), x.get("price"), (x.get("volume") or 0) / 1e9) for x in sorted((x for x in light if isinstance(x, dict)), key=lambda x: x.get("date"))))
+            except Exception as e:  # noqa: BLE001
+                r.log("the light rows could not be read (%s)" % type(e).__name__)
             for sym in ("BTCUSD", "ETHUSD"):
                 daily = ask("historical-price-eod/full?symbol=%s&from=%s&to=%s" % (sym, days[-1], days[0]))
                 rows = sorted((x for x in daily if isinstance(x, dict)), key=lambda x: x.get("date"))
