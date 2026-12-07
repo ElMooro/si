@@ -51,7 +51,7 @@ class TaiwanSales(unittest.TestCase):
         self.assertEqual((ctx['month'], ctx['chip_companies_yoy_pct'], ctx['chip_companies']), ('2026-10', semis['yoy'], semis['companies']))
         self.assertEqual(ctx['hardware_chain_yoy_pct'], doc['chain']['all']['yoy'])
         self.assertNotIn('chain', ctx['being_filed'])
-        self.assertEqual(out['version'], '1.9.0')
+        self.assertEqual(out['version'], '1.10.0')
         self.assertEqual(len(out['pairs']), 20)                                  # the population is as it was
         day = h.decode(mem.data[h.HISTORY])['days'][T.NOW.date().isoformat()]['TW-semis']
         self.assertEqual((day['v'], day['stage']), (tw['value']['yoy_pct'], tw['stage']))    # the head and the history carry the same figure

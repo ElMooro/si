@@ -35,7 +35,7 @@ try:
 except Exception:  # noqa: BLE001 - the stages never wait for it
     china_money_read = None
 
-VERSION = "1.9.0"
+VERSION = "1.10.0"
 BUCKET = "justhodl-dashboard-live"
 KEY = "data/boom-stage.json"
 S3 = boto3.client("s3", region_name="us-east-1")
@@ -265,6 +265,39 @@ def _china_financing(now):
         return {"why": "the China money reading was left out: %s" % type(e).__name__}
 
 
+KOREA_MONTHS_BEHIND = 3    # the OECD's monthly figure reaches FRED two to three months after the month it describes
+
+
+def _korea_exports(asia, now):
+    """Korea's whole-month goods exports for the KR-semis pair (2026-12-07). The pair's value leg is a first-20-days
+    figure that the Asia leads engine picks out of news headlines; most days that search holds nothing and the pair had
+    no stage. When it holds nothing, the leg is Korea's monthly merchandise exports on the year, which the same
+    document already carries (OECD figures served by FRED): all goods, not chips alone, and two to three months old -
+    said in the label. A reason, never a figure, when there is no such month or it is too old for the pair."""
+    try:
+        block = asia.get("korea_exports") if isinstance(asia, dict) else None
+        if not isinstance(block, dict):
+            return {"why": "the Asia leads document carries no Korea monthly exports"}
+        yoy, period = block.get("yoy_pct"), str(block.get("last_period") or "")[:7]
+        if isinstance(yoy, bool) or not isinstance(yoy, (int, float)) or len(period) != 7 or period[4] != "-":
+            return {"why": "Korea's monthly exports carry no figure on the year"}
+        behind = (now.year - int(period[:4])) * 12 + now.month - int(period[5:])
+        level, three = block.get("last_value"), block.get("chg_3m_pct")
+        context = {"month": period, "months_behind": behind, "exports_yoy_pct": round(yoy, 2),
+                   "exports_usd_bn": round(level / 1e9, 2) if isinstance(level, (int, float)) and not isinstance(level, bool) else None,
+                   "three_month_change_pct": round(three, 2) if isinstance(three, (int, float)) and not isinstance(three, bool) else None,
+                   "covers": "all goods exports of the whole month, not chips alone",
+                   "source": "data/asia-leads.json korea_exports (Korea merchandise exports, monthly; OECD figures served by FRED, series %s)"
+                             % (block.get("source_id") or "XTEXVA01KRM667N")}
+        if behind < 0:
+            return {"why": "Korea's newest monthly exports figure is dated %s, a month that has not ended: not taken" % period, "context": context}
+        if behind > KOREA_MONTHS_BEHIND:
+            return {"why": "Korea's newest monthly exports figure, %s, is %s months back: too old for the pair" % (period, behind), "context": context}
+        return {"month": period, "yoy": round(yoy, 1), "context": context}
+    except Exception as e:  # noqa: BLE001 - the stages never wait for it
+        return {"why": "Korea's monthly exports were left out: %s" % type(e).__name__}
+
+
 def _get(key):
     try:
         return json.loads(S3.get_object(Bucket=BUCKET, Key=key)["Body"].read())
@@ -330,6 +363,16 @@ def lambda_handler(event=None, context=None):
     # KR - semiconductors/memory
     kr = ((asia.get("korea_flash_tape") or {}).get("latest") or {})
     v_yoy = kr.get("yoy_pct")
+    kr_src, kr_note = "asia-leads KR 1-20 flash (news-tape)", kr.get("headline", "")[:90]
+    # 2026-12-07: the news tape holds a first-20-days figure only now and then (and none before the 21st of a month),
+    # so the pair stood empty. When the tape has no figure, the value leg is Korea's whole-month goods exports on the
+    # year, already in the same document. A first-20-days figure still takes the leg whenever the tape has one.
+    kr_month = _korea_exports(asia, now)
+    if (isinstance(v_yoy, bool) or not isinstance(v_yoy, (int, float))) and isinstance(kr_month.get("yoy"), (int, float)):
+        v_yoy = kr_month["yoy"]
+        kr_src = ("Korea's goods exports on the year, " + str(kr_month["month"])
+                  + " (whole month, all goods; OECD figures via FRED)")
+        kr_note = "no first-20-days figure on the news tape; the whole-month figure stands in"
     vp, vz, npt = vol("Korea")
     st, why = _stage(v_yoy, vp)
     semis = next((r for r in (ib.get("rows") or ib.get("league") or [])
@@ -337,13 +380,14 @@ def lambda_handler(event=None, context=None):
     pairs.append({
         "id": "KR-semis", "label": "Korea · Semiconductors/Memory",
         "stage": st, "why": why,
-        "value": {"src": "asia-leads KR 1-20 flash (news-tape)",
-                  "yoy_pct": v_yoy, "note": kr.get("headline", "")[:90]},
+        "value": {"src": kr_src,
+                  "yoy_pct": v_yoy, "note": kr_note},
         "volume": {"src": "portwatch Korea gateway ports",
                    "vs_baseline_pct": vp, "z": vz, "n_ports": npt},
         "context": {"industry_boom_score": semis.get("boom_score"),
                     "air_cargo": (air.get("yoy_pct")
-                                  if air.get("ok") else None)},
+                                  if air.get("ok") else None),
+                    "korea_exports": kr_month.get("context") or {"why": kr_month.get("why") or "no reading"}},
     })
 
     # TW value leg (v1.5): orders yoy is still self-building (needs a 12m
