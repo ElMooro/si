@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taiwan Monthly Sales · The Hardware Chain, Month by Month · JustHodl.AI</title>
+<meta name="description" content="Every Taiwan-listed company files last month's revenue by the 10th. The chip and server hardware chain read month by month - TSMC, Hon Hai, Quanta and fifty more - weeks before US companies report, with the whole market, each industry and the month being filed.">
+<meta name="jh-primary-engine" content="justhodl-taiwan-revenue">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🔬</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.tw-dim{color:var(--dim)}
+.tw-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.tw-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.tw-status b{color:var(--txt)}
+.tw-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.tw-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.tw-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.tw-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.tw-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.tw-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 8px}
+.tw-seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.tw-seg button{background:var(--panel);color:var(--mute);border:0;border-right:1px solid var(--line2);padding:5px 10px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.tw-seg button:last-child{border-right:0}
+.tw-seg:empty{display:none}
+.tw-seg button:hover{color:var(--txt)}
+.tw-seg button.on{background:var(--acc);color:#12110C;font-weight:600}
+.tw-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.tw-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-top:10px}
+.tw-chart{display:block;width:100%;height:auto}
+.tw-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.tw-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.tw-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;max-height:720px;overflow-y:auto}
+table.tw-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.tw-table th,table.tw-table td{padding:5px 8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.tw-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel);position:sticky;top:0}
+table.tw-table th[data-sort]{cursor:pointer}
+table.tw-table th[data-sort]:hover,table.tw-table th.on{color:var(--acc)}
+table.tw-table .l{text-align:left}
+table.tw-table td.l span{display:inline-block;max-width:260px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom;color:var(--mute)}
+table.tw-table tbody tr:hover{background:var(--panel2)}
+.tw-link{color:var(--txt);font-weight:600;text-decoration:none;border-bottom:1px dotted var(--line2)}
+.tw-link:hover{color:var(--acc);border-bottom-color:var(--acc)}
+.tw-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.tw-q{background:var(--panel);border:1px solid var(--line2);border-radius:6px;color:var(--txt);padding:6px 9px;font-family:var(--mono);font-size:12px;width:220px}
+.tw-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.tw-rules b{color:var(--txt)}
+.tw-zh{color:var(--dim);font-size:11px;margin-left:6px}
+.tw-flag{display:inline-block;padding:1px 7px;border-radius:5px;font-family:var(--mono);font-size:10px;color:var(--txt);background:var(--panel2);border:1px solid var(--line2)}
+.tw-spark{display:block;width:120px;height:26px}
+.tw-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.tw-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
+.tw-progress{display:block;width:100%;height:14px;margin:8px 0 12px}
+@media(max-width:720px){
+  .container{padding:16px 12px 48px}
+  .tw-tv{font-size:18px}
+  .tw-q{width:100%}
+}
+</style>
+</head>
+<body>
+<div class="container" id="tw-host" data-jh-axis="1">
+  <header>
+    <h1>🔬 Taiwan Monthly Sales</h1>
+    <p class="subtitle">The hardware chain, month by month. Every company listed in Taiwan files last month's revenue by the 10th - the makers of the chips, boards, servers and cooling behind the AI build-out - weeks before their US customers report a quarter.</p>
+    <nav class="crumbs">
+      <a href="/index.html">desk</a>
+      <a href="/bottleneck-boom.html">bottleneck boom</a>
+      <a href="/supply-chain.html">supply chain</a>
+      <a href="/apac.html">Asia Pacific</a>
+      <a href="/boom-stage.html">boom stage</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="tw-status" id="tw-status" data-jh-chrome="1">Reading the bank's document…</div>
+  </header>
+
+  <section id="s-glance" data-jh-sec="1">
+    <h2>At a glance <span class="sub">the last whole month against the same month a year before</span></h2>
+    <div class="tw-tiles" id="tw-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-groups" data-jh-sec="2">
+    <h2>The hardware chain by what it makes <span class="sub">revenue on the year, companies that filed both months</span></h2>
+    <div class="tw-chartwrap" data-jh-chrome="1"><div id="tw-groups"></div><p class="tw-fine">Blue is growth on the year, red a fall. Hover a bar for the three-month figure.</p></div>
+  </section>
+
+  <section id="s-companies" data-jh-sec="3">
+    <h2>The companies <span class="sub">newest month filed · click a heading to sort, again to turn it over</span></h2>
+    <div class="tw-row" data-jh-chrome="1"><span class="tw-seg" id="tw-roles"></span><span class="tw-count" id="tw-count"></span></div>
+    <div class="tw-scroll" id="tw-companies" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-filing" data-jh-sec="4">
+    <h2>The month being filed <span class="sub">who has filed so far</span></h2>
+    <div id="tw-filing" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-market" data-jh-sec="5">
+    <h2>The whole market <span class="sub">every listed and over-the-counter company, on the year</span></h2>
+    <div class="tw-chartwrap" id="tw-market" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-industries" data-jh-sec="6">
+    <h2>Industries <span class="sub">as the exchanges class them</span></h2>
+    <div class="tw-scroll" id="tw-industries" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-movers" data-jh-sec="7">
+    <h2>Largest moves on the year <span class="sub">companies above NT$1bn a month</span></h2>
+    <div class="tw-two" id="tw-movers" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-method" data-jh-sec="8">
+    <h2>What this is, and what it is not</h2>
+    <div id="tw-notes" data-jh-chrome="1"></div>
+  </section>
+</div>
+
+<script src="/jh-taiwan-revenue.js?v=20261207a"></script>
+<script>
+(function(){ if(window.JHTaiwanRevenue) window.JHTaiwanRevenue.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script defer src="/jh-page-ai.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
