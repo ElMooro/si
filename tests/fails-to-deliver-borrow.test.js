@@ -61,8 +61,14 @@ test('the two columns: a fee in percent a year, bold from 10%, its five-session 
   assert.equal(F.cellHtml(stnd, avail), '1,500');
   assert.equal(F.cellHtml(fund, avail), 'over 10m');
   assert.equal(F.cellHtml({}, avail), '–');
-  const html = F.tableHtml(D.boards.largest_usd, {}, D.dates, 15, F.COLUMNS.concat(F.BORROW_COLUMNS));
+  const cols = F.boardColumns().map((c) => c[0]);
+  assert.deepEqual(cols.slice(cols.indexOf('usd'), cols.indexOf('usd') + 3), ['usd', 'bf', 'ba'], 'right after Dollars: the size of the fail, then what it costs to borrow');
+  assert.deepEqual(cols.filter((c) => c !== 'bf' && c !== 'ba'), F.COLUMNS.map((c) => c[0]), 'every other column where it was');
+  const html = F.tableHtml(D.boards.largest_usd, {}, D.dates, 15, F.boardColumns());
   assert.equal((html.match(/<th /g) || []).length, F.COLUMNS.length + 2);
+  assert.ok(html.startsWith('<table class="ftd-table ftd-wide">') && F.tableHtml(D.boards.largest_usd, {}, D.dates, 15).startsWith('<table class="ftd-table">'), 'the wider table is marked so the page can tighten it');
+  const PAGE = fs.readFileSync(path.join(R, 'fails-to-deliver.html'), 'utf8');
+  assert.ok(PAGE.includes('table.ftd-table.ftd-wide td:nth-child(2){max-width:170px}') && PAGE.includes('#ftd-glance{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}'));
   assert.equal((F.tableHtml(D.boards.largest_usd, {}, D.dates, 15).match(/<th /g) || []).length, F.COLUMNS.length, 'without the reading the table is as it was');
 });
 

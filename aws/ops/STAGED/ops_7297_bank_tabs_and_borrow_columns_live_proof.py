@@ -82,7 +82,7 @@ def main():
 
         r.section("1. the site serves the changed files")
         want = {"/jh-chart-engine.js": ["id=btn-brw ", "id=btn-twn "], "/jh-chart-tvrail.js": ['"/borrow-cost.html"', '"/taiwan-revenue.html"'], "/chart.html": ["&bnk=20261207"],
-                "/jh-fails-to-deliver.js": ["CLOSED_BOARD", "Borrow fee", "Failing and dear to borrow"], "/short-book.html": ["borrowLine"], "/catalyst-calendar.html": ["TAIWAN_SALES"]}
+                "/jh-fails-to-deliver.js": ["CLOSED_BOARD", "Borrow fee", "Failing and dear to borrow", "boardColumns"], "/fails-to-deliver.html": ["table.ftd-table.ftd-wide"], "/short-book.html": ["borrowLine"], "/catalyst-calendar.html": ["TAIWAN_SALES"]}
         served = {}
         for _ in range(44):
             served = {}
@@ -211,11 +211,15 @@ def main():
                 mine = [x for x in tiles if x.lower().startswith("dear to borrow")]              # the page writes tile labels and headings in capitals (CSS)
                 check(len(tiles) == 8 and len(mine) == 1 and mine[0].lower().startswith("dear to borrow | %s |" % format(note["dear"], ",")), "eight tiles; the new one: %s" % mine)
                 heads = [h.lower() for h in seen.get("heads") or []]
-                check(heads[-2:] == ["borrow fee", "to borrow"] and len(heads) == 14, "the board's table ends with the two columns: %s" % (seen.get("heads") or [])[-4:])
+                at_usd = heads.index("dollars") if "dollars" in heads else -9
+                check(heads[at_usd + 1:at_usd + 3] == ["borrow fee", "to borrow"] and len(heads) == 14, "the two columns stand right after Dollars: %s" % (seen.get("heads") or [])[at_usd:at_usd + 3])
+                fee_at = at_usd + 1
+                fit = page.evaluate("() => { const b = document.getElementById('ftd-board-body'); return b.scrollWidth - b.clientWidth; }")
+                check(fit <= 1, "at this width the whole table is in view: no sideways scroll inside the board (%s px)" % fit)
                 first_doc = boards["largest_usd"][0]
                 first = seen.get("first") or []
                 want_fee = fee_text(first_doc["bf"]) if first_doc.get("bf") is not None else "–"
-                check(first[:1] == [first_doc["s"]] and first[-2:-1] == [want_fee], "largest in dollars, first row %s: fee on the page %s, in the document %s; to borrow %s" % (first[:1], first[-2:-1], want_fee, first[-1:]))
+                check(first[:1] == [first_doc["s"]] and first[fee_at:fee_at + 1] == [want_fee], "largest in dollars, first row %s: fee on the page %s, in the document %s; to borrow %s" % (first[:1], first[fee_at:fee_at + 1], want_fee, first[fee_at + 1:fee_at + 2]))
                 check(len(seen.get("tabs") or []) == 11 and "Failing and dear to borrow" in (seen.get("tabs") or []), "eleven boards, the new one among them")
                 top(page, "#s-boards")
                 shots["4-desk-boards-with-borrow"] = page.screenshot(type="jpeg", quality=72)
@@ -224,7 +228,7 @@ def main():
                 page.wait_for_timeout(500)
                 now = look(page, DESK)
                 check(now.get("on") == "Failing and dear to borrow" and now.get("rows") == min(15, len(dear)) and (now.get("first") or [None])[0] == dear[0]["s"],
-                      "the new board shows %s rows of %s; first %s at %s" % (now.get("rows"), len(dear), (now.get("first") or [None])[0], (now.get("first") or [None, None])[-2]))
+                      "the new board shows %s rows of %s; first %s at %s" % (now.get("rows"), len(dear), (now.get("first") or [None])[0], (now.get("first") or [None] * 9)[fee_at]))
                 check("Read " in (now.get("note") or "") and "not a quote" in (now.get("note") or ""), "the note under it: %s" % str(now.get("note"))[-260:])
                 page.click("#ftd-board-open")
                 page.wait_for_timeout(700)
@@ -243,8 +247,8 @@ def main():
                     if (whole.get("rows") or 0) > 60:
                         break
                 wf = whole.get("first") or []
-                check((whole.get("rows") or 0) > 60 and wf[:1] == [first_doc["s"]] and wf[-2:-1] == [want_fee],
-                      "a board opened whole from the table (%s rows) keeps the reading of the rows the document gave one: %s %s" % (whole.get("rows"), wf[:1], wf[-2:-1]))
+                check((whole.get("rows") or 0) > 60 and wf[:1] == [first_doc["s"]] and wf[fee_at:fee_at + 1] == [want_fee],
+                      "a board opened whole from the table (%s rows) keeps the reading of the rows the document gave one: %s %s" % (whole.get("rows"), wf[:1], wf[fee_at:fee_at + 1]))
                 top(page, "#s-glance")
                 shots["6-desk-glance"] = page.screenshot(type="jpeg", quality=72)
                 check(not errs, "no script error on the desk%s" % ((": " + "; ".join(errs[:3])) if errs else ""))

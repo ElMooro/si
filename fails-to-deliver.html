@@ -68,6 +68,10 @@ table.ftd-table th[data-sort]:hover,table.ftd-table th.on{color:var(--acc)}
 table.ftd-table .l{text-align:left}
 table.ftd-table td:nth-child(2){max-width:260px;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
 table.ftd-table tbody tr:hover{background:var(--panel2)}
+table.ftd-table.ftd-wide th,table.ftd-table.ftd-wide td{padding:5px 6px}
+table.ftd-table.ftd-wide td:nth-child(2){max-width:170px}
+table.ftd-table.ftd-wide td:nth-child(3){max-width:112px;overflow:hidden;text-overflow:ellipsis}
+#ftd-glance{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
 .ftd-link{background:none;border:0;padding:0;color:var(--txt);font:inherit;font-weight:600;cursor:pointer;border-bottom:1px dotted var(--line2)}
 .ftd-link:hover{color:var(--acc);border-bottom-color:var(--acc)}
 #ftd-board-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}

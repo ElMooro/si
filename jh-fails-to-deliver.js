@@ -58,6 +58,8 @@
     ["bf", "Borrow fee", "fee", "One broker's indicative fee to borrow the shares, percent a year (not a quote)"],
     ["ba", "To borrow", "avail", "Shares that broker shows on offer to borrow; its file stops counting at ten million"]
   ];
+  // the two stand right after Dollars: what the fail is worth, then what it costs to borrow - seen without a sideways scroll
+  function boardColumns() { var out = []; COLUMNS.forEach(function (c) { out.push(c); if (c[0] === "usd") out = out.concat(BORROW_COLUMNS); }); return out; }
   var CLOSED_BOARD = "dear_to_borrow";               // its whole list is in the desk document: the borrow table itself is not published
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -245,7 +247,7 @@
   function tableHtml(rows, state, dates, limit, columns) {
     columns = columns || COLUMNS;
     var shown = limit && rows.length > limit ? rows.slice(0, limit) : rows;
-    var h = '<table class="ftd-table"><thead><tr>' + columns.map(function (c) {
+    var h = '<table class="ftd-table' + (columns.length > COLUMNS.length ? " ftd-wide" : "") + '"><thead><tr>' + columns.map(function (c) {
       var on = state.sort === c[0];
       return '<th data-sort="' + c[0] + '" class="' + (c[2] === "sym" || c[2] === "text" ? "l" : "r") + (on ? " on" : "") + '" title="' + esc(c[3]) + '">' + esc(c[1]) + (on ? (state.dir === "asc" ? " ▲" : " ▼") : "") + "</th>";
     }).join("") + "</tr></thead><tbody>";
@@ -381,7 +383,7 @@
       $("ftd-board-note").textContent = def[2] + (closed ? " " + borrowLine(bw) : "");
       var cut = whole ? rows.length : Math.min(rows.length, S.boardOpen ? rows.length : 15);
       var more = closed && isNum(bw.dear) && bw.dear > rows.length ? " (the first " + fmtInt(rows.length) + " of " + fmtInt(bw.dear) + ")" : "";
-      $("ftd-board-body").innerHTML = rows.length ? tableHtml(rows, S.boardSort || {}, S.desk.dates, cut, borrowOn() ? COLUMNS.concat(BORROW_COLUMNS) : COLUMNS) : '<p class="ftd-fine">Nothing meets this rule on ' + esc(day(S.desk.as_of)) + ".</p>";
+      $("ftd-board-body").innerHTML = rows.length ? tableHtml(rows, S.boardSort || {}, S.desk.dates, cut, borrowOn() ? boardColumns() : COLUMNS) : '<p class="ftd-fine">Nothing meets this rule on ' + esc(day(S.desk.as_of)) + ".</p>";
       $("ftd-board-tools").innerHTML = '<span class="ftd-count">' + (whole ? "The whole list: " + fmtInt(rows.length) + " rows" + more : closed ? "Showing " + cut + " of " + rows.length : "Showing " + cut + " of the first " + rows.length) + "</span>" +
         (whole ? "" : '<button type="button" class="ftd-btn" id="ftd-board-open">Open the whole list</button>') +
         '<button type="button" class="ftd-btn" id="ftd-board-csv">Save as a file</button>';
@@ -491,7 +493,7 @@
     });
   }
 
-  return { mount: mount, KEYS: KEYS, BOARDS: BOARDS, COLUMNS: COLUMNS, CLASSES: CLASSES, CLASS_INK: CLASS_INK, METRICS: METRICS, bucketOf: bucketOf, rowsOf: rowsOf, boardRows: boardRows, BORROW_COLUMNS: BORROW_COLUMNS, CLOSED_BOARD: CLOSED_BOARD, withBorrow: withBorrow, borrowLine: borrowLine, borrowTile: borrowTile, cellHtml: cellHtml, offScale: offScale,
+  return { mount: mount, KEYS: KEYS, BOARDS: BOARDS, COLUMNS: COLUMNS, CLASSES: CLASSES, CLASS_INK: CLASS_INK, METRICS: METRICS, bucketOf: bucketOf, rowsOf: rowsOf, boardRows: boardRows, BORROW_COLUMNS: BORROW_COLUMNS, boardColumns: boardColumns, CLOSED_BOARD: CLOSED_BOARD, withBorrow: withBorrow, borrowLine: borrowLine, borrowTile: borrowTile, cellHtml: cellHtml, offScale: offScale,
            sortRows: sortRows, filterRows: filterRows, csv: csv, seriesOf: seriesOf, symbolStats: symbolStats, stackModel: stackModel, niceMax: niceMax, chartSymbol: chartSymbol,
            fmtUsd: fmtUsd, fmtShares: fmtShares, fmtInt: fmtInt, fmtPct: fmtPct, fmtSigned: fmtSigned, fmtPx: fmtPx, day: day, shortDay: shortDay, tableHtml: tableHtml, barsSvg: barsSvg };
 });
