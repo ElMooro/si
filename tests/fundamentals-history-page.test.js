@@ -57,12 +57,12 @@ test('a line reads as it stands now, on today\'s shares, or as it was first file
 test('the glance tiles are the company\'s newest fiscal year and what the bank counted', () => {
   const t = F.tiles(AAPL);
   assert.deepEqual(t.map((x) => x.id), ['depth', 'newest', 'revenue', 'profit', 'eps', 'fcf', 'restated', 'splits']);
-  assert.deepEqual(t.map((x) => x.value), ['20', 'Fiscal 2026', '$478.8bn', '$132.2bn', '$8.98', '$136.1bn', '5.3%', '2']);
+  assert.deepEqual(t.map((x) => x.value), ['20', 'Fiscal 2026', '$478.8bn', '$132.2bn', '$8.98', '$136.1bn', '4.3%', '2']);
   assert.equal(t[0].sub, 'fiscal 2007 to fiscal 2026 · 74 quarters');
   assert.equal(t[1].sub, 'ended 26 Sep 2026 · filed 3 Nov 2026');
   assert.equal(t[2].sub, '+15.1% on the year before');
   assert.equal(t[3].sub, '27.6% of revenue');
-  assert.equal(t[6].sub, '183 of 3,422 figures were stated differently by a later filing');
+  assert.equal(t[6].sub, '265 of 6,141 figures were stated differently by a later filing');
   assert.equal(t[7].sub, '7 for 1 (2014) · 4 for 1 (2020)');
   const bank = F.tiles(JPM);
   assert.deepEqual(bank.map((x) => x.id), ['depth', 'newest', 'revenue', 'profit', 'eps', 'restated', 'splits'], 'a bank files no capital spending: no free cash flow tile');
@@ -154,14 +154,14 @@ test('the statements list every line read, mark what was changed and what was wo
 
 test('what was changed after filing is listed largest first; a change that is only a share split is counted apart', () => {
   const got = F.changes(AAPL, 'y');
-  assert.equal(got.rows.length, 51);
+  assert.equal(got.rows.length, 87);
   assert.equal(got.bySplit, 22);
-  assert.deepEqual([got.rows[0].key, got.rows[0].period, got.rows[0].first, got.rows[0].now, got.rows[0].pct], ['income_tax', 'Fiscal 2009', 2280000000, 3831000000, 68]);
+  assert.deepEqual([got.rows[0].key, got.rows[0].period, got.rows[0].first, got.rows[0].now, got.rows[0].pct], ['deferred_tax', 'Fiscal 2009', -519000000, 1040000000, -300.4]);
   assert.ok(got.rows.every((r, i) => i === 0 || Math.abs(got.rows[i - 1].pct) >= Math.abs(r.pct)));
   assert.equal(got.rows.filter((r) => r.key === 'eps_diluted' && r.period === 'Fiscal 2012').length, 0, 'fiscal 2012 earnings per share changed only by the splits');
   const html = F.changesHtml(AAPL, 'y', 12);
   assert.equal((html.match(/<tr><td/g) || []).length, 12);
-  assert.equal((F.changesHtml(AAPL, 'y', 0).match(/<tr><td/g) || []).length, 51);
+  assert.equal((F.changesHtml(AAPL, 'y', 0).match(/<tr><td/g) || []).length, 87);
   assert.match(html, /<td class="l">Income tax<\/td><td class="l">Fiscal 2009<\/td><td>\$2\.28bn<\/td><td class="l">27 Oct 2009<\/td><td>\$3\.83bn<\/td><td class="l">25 Jan 2010<\/td><td>\+68\.0%<\/td>/);
   assert.match(F.changesHtml({ years: [], quarters: [], items: {} }, 'y', 12), /No fiscal year figure was stated differently/);
 });
@@ -182,7 +182,7 @@ test('splits are told with their evidence, and a line whose tag changed over the
 });
 
 test('every company held is listed deepest first, filtered by ticker or name, and each one opens', () => {
-  assert.deepEqual(INDEX.columns, ['ticker', 'name', 'first_fy', 'last_fy', 'years', 'quarters', 'last_end', 'last_filed', 'restated_cells', 'splits']);
+  assert.deepEqual(INDEX.columns, ['ticker', 'name', 'first_fy', 'last_fy', 'years', 'quarters', 'last_end', 'last_filed', 'restated_cells', 'splits', 'lines']);
   const all = F.indexRows(INDEX, '');
   assert.equal(all.length, 7);
   assert.equal(all[0][0], 'AAPL', 'twenty fiscal years: the deepest');
@@ -194,7 +194,7 @@ test('every company held is listed deepest first, filtered by ticker or name, an
   assert.equal((html.match(/data-fh-open=/g) || []).length, 3);
   assert.match(html, /<a href="\?ticker=AAPL" data-fh-open="AAPL">AAPL<\/a><\/td><td class="l">Apple Inc\.<\/td><td>20<\/td><td>2007<\/td><td>2026<\/td><td>74<\/td>/);
   assert.match(F.indexHtml(INDEX, 'zzz', 0), /No company held matches that/);
-  assert.deepEqual(F.indexTiles(INDEX).map((t) => t.value), ['7', '125', '6', '1,260']);
+  assert.deepEqual(F.indexTiles(INDEX).map((t) => t.value), ['7', '125', '6', '2,008']);
 });
 
 test('the SEC is credited, the two ways of reading are told, and the score beside the paid source is shown when the bank has one', () => {

@@ -86,6 +86,65 @@ def test_rows_carry_the_paid_sources_columns_in_its_order_and_its_types():
     assert S.rows_from(APPLE, "income-statement", "FY", 1)[0]["period"] == "FY"
 
 
+def test_apples_fiscal_2025_reads_as_its_filing_and_as_the_paid_source_signs_it():
+    """Held against Apple's 10-K for the year to 27 September 2025 (millions of dollars), the figures the paid source
+    serves for the same year, and its signs."""
+    m = 10 ** 6
+    income = year(S.rows_from(APPLE, "income-statement", "annual", None, "AAPL"), 2025)
+    assert (income["date"], income["filingDate"], income["period"], income["symbol"]) == ("2025-09-27", "2025-10-31", "FY", "AAPL")
+    for name, want in (("revenue", 416161), ("costOfRevenue", 220960), ("grossProfit", 195201), ("researchAndDevelopmentExpenses", 34550),
+                       ("generalAndAdministrativeExpenses", 8077), ("sellingAndMarketingExpenses", 19524), ("sellingGeneralAndAdministrativeExpenses", 27601),
+                       ("operatingExpenses", 62151), ("costAndExpenses", 283111), ("operatingIncome", 133050), ("ebit", 133050), ("depreciationAndAmortization", 11698),
+                       ("ebitda", 144748), ("totalOtherIncomeExpensesNet", -321), ("incomeBeforeTax", 132729), ("incomeTaxExpense", 20719), ("netIncome", 112010),
+                       ("netIncomeFromContinuingOperations", 112010), ("bottomLineNetIncome", 112010), ("otherExpenses", 0), ("netIncomeFromDiscontinuedOperations", 0)):
+        assert income[name] == want * m, (name, income[name])
+    assert (income["eps"], income["epsDiluted"]) == (7.49, 7.46) and round(income["weightedAverageShsOutDil"] / m) == 15005
+    balance = year(S.rows_from(APPLE, "balance-sheet-statement", "annual", None, "AAPL"), 2025)
+    for name, want in (("cashAndCashEquivalents", 35934), ("shortTermInvestments", 18763), ("cashAndShortTermInvestments", 54697), ("accountsReceivables", 39777),
+                       ("otherReceivables", 33180), ("netReceivables", 72957), ("inventory", 5718), ("otherCurrentAssets", 14585), ("totalCurrentAssets", 147957),
+                       ("propertyPlantEquipmentNet", 49834), ("longTermInvestments", 77723), ("taxAssets", 20777), ("totalNonCurrentAssets", 211284), ("totalAssets", 359241),
+                       ("accountPayables", 69860), ("shortTermDebt", 20329), ("capitalLeaseObligationsCurrent", 2117), ("deferredRevenue", 9055),
+                       ("totalCurrentLiabilities", 165631), ("longTermDebt", 78328), ("totalNonCurrentLiabilities", 119877), ("totalLiabilities", 285508),
+                       ("retainedEarnings", -14264), ("totalStockholdersEquity", 73733), ("totalEquity", 73733), ("totalLiabilitiesAndTotalEquity", 359241),
+                       ("totalInvestments", 96486), ("totalDebt", 98657), ("netDebt", 62723), ("goodwill", 0), ("minorityInterest", 0)):
+        assert balance[name] == want * m, (name, balance[name])
+    # the parts named add up to each total, the "other" line being what is left of it
+    assert balance["totalCurrentLiabilities"] == sum(balance[k] for k in ("accountPayables", "accruedExpenses", "shortTermDebt", "capitalLeaseObligationsCurrent", "taxPayables",
+                                                                         "deferredRevenue", "otherCurrentLiabilities"))
+    assert balance["totalNonCurrentAssets"] == sum(balance[k] for k in ("propertyPlantEquipmentNet", "goodwill", "intangibleAssets", "longTermInvestments", "taxAssets",
+                                                                       "otherNonCurrentAssets"))
+    assert balance["totalNonCurrentLiabilities"] == sum(balance[k] for k in ("longTermDebt", "capitalLeaseObligationsNonCurrent", "deferredRevenueNonCurrent",
+                                                                            "deferredTaxLiabilitiesNonCurrent", "otherNonCurrentLiabilities"))
+    flows = year(S.rows_from(APPLE, "cash-flow-statement", "annual", None, "AAPL"), 2025)
+    for name, want in (("netIncome", 112010), ("depreciationAndAmortization", 11698), ("stockBasedCompensation", 12863), ("inventory", 1400), ("accountsPayables", 902),
+                       ("accountsReceivables", -6682),                                           # trade receivables rose: cash out (the paid source adds vendor receivables: -7,029)
+                       ("netCashProvidedByOperatingActivities", 111482), ("operatingCashFlow", 111482), ("investmentsInPropertyPlantAndEquipment", -12715),
+                       ("capitalExpenditure", -12715), ("freeCashFlow", 98767), ("purchasesOfInvestments", -24407), ("salesMaturitiesOfInvestments", 53797),
+                       ("otherInvestingActivities", -1480), ("netCashProvidedByInvestingActivities", 15195), ("longTermNetDebtIssuance", -6451),
+                       ("shortTermNetDebtIssuance", -2032), ("netDebtIssuance", -8483), ("commonStockRepurchased", -90711), ("netStockIssuance", -90711),
+                       ("netCommonStockIssuance", -90711), ("commonStockIssuance", 0), ("netDividendsPaid", -15421), ("commonDividendsPaid", -15421),
+                       ("netCashProvidedByFinancingActivities", -120686), ("netChangeInCash", 5991), ("cashAtEndOfPeriod", 35934), ("cashAtBeginningOfPeriod", 29943),
+                       ("incomeTaxesPaid", 43400), ("otherNonCashItems", 0), ("netPreferredStockIssuance", 0)):
+        assert flows[name] == want * m, (name, flows[name])
+    assert flows["netCashProvidedByInvestingActivities"] == sum(flows[k] for k in ("investmentsInPropertyPlantAndEquipment", "acquisitionsNet", "purchasesOfInvestments",
+                                                                                  "salesMaturitiesOfInvestments", "otherInvestingActivities"))
+    assert flows["netCashProvidedByFinancingActivities"] == sum(flows[k] for k in ("netDebtIssuance", "netStockIssuance", "netDividendsPaid", "otherFinancingActivities"))
+    assert flows["changeInWorkingCapital"] == flows["operatingCashFlow"] - flows["netIncome"] - flows["depreciationAndAmortization"] - flows["stockBasedCompensation"] - flows["deferredIncomeTax"]
+    assert flows["otherWorkingCapital"] == flows["changeInWorkingCapital"] - flows["accountsReceivables"] - flows["inventory"] - flows["accountsPayables"]
+
+
+def test_a_lender_and_a_retailer_stand_in_too():
+    jpm = S.rows_from(BANKED, "income-statement", "annual", 2, "JPM")
+    assert jpm and jpm[0]["revenue"] > 10 ** 11 and jpm[0]["netIncome"] > 10 ** 10 and jpm[0]["costOfRevenue"] == 0 and jpm[0]["grossProfit"] == 0      # a bank files no cost of revenue: nothing is made up
+    assert S.rows_from(BANKED, "balance-sheet-statement", "annual", 1)[0]["totalAssets"] > 3 * 10 ** 12
+    assert S.rows_from(BANKED, "cash-flow-statement", "quarter", 4, "JPM")[0]["symbol"] == "JPM"
+    cost = S.rows_from(COSTCO, "income-statement", "annual", 1, "COST")[0]
+    assert cost["grossProfit"] == cost["revenue"] - cost["costOfRevenue"] and 0.10 < cost["grossProfit"] / cost["revenue"] < 0.16
+    for ticker, doc in EVERY.items():
+        assert S.rows_from(doc, "income-statement", "annual", 1, ticker), ticker
+        assert S.rows_from(doc, "balance-sheet-statement", "quarter", 1, ticker), ticker
+
+
 def test_the_sums_a_reader_relies_on_hold_in_every_row():
     for ticker, doc in EVERY.items():
         for period in ("annual", "quarter"):
