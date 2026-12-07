@@ -57,6 +57,14 @@ REACH = """() => { const w = document.documentElement.clientWidth;
     for (const c of node.children) { const m = reach(c); if (m > far) { far = m; best = c; } }
     if (!best || far <= w + 1) break; path.push(say(best, far)); if (getComputedStyle(best).overflowX !== 'visible') break; node = best; }
   return { screen: w, page: document.documentElement.scrollWidth, body_width: Math.round(document.body.getBoundingClientRect().width), meta: (document.querySelector('meta[name=viewport]') || {}).content || null, path: path }; }"""
+BLAME = """() => { const base = document.documentElement.scrollWidth, w = document.documentElement.clientWidth, path = [];
+  const say = (e, without, depth) => { const cs = getComputedStyle(e), r = e.getBoundingClientRect(); return { depth: depth, tag: e.tagName.toLowerCase(), id: e.id || '',
+    cls: String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className || '').slice(0, 50), page_without_it: without, left: Math.round(r.left), right: Math.round(r.right),
+    width: Math.round(r.width), position: cs.position, overflow_x: cs.overflowX, display: cs.display, text: (e.innerText || '').replace(/\\s+/g, ' ').slice(0, 50) }; };
+  const blame = (node, depth) => { for (const c of [...node.children]) { if (['SCRIPT', 'STYLE', 'LINK', 'META'].includes(c.tagName)) continue;
+      const old = c.style.display; c.style.display = 'none'; const sw = document.documentElement.scrollWidth; c.style.display = old;
+      if (sw < base - 1) { path.push(say(c, sw, depth)); if (depth < 9) blame(c, depth + 1); return; } } };
+  blame(document.body, 0); return { screen: w, page: base, path: path }; }"""
 PROVIDER = """() => { const t = id => (document.getElementById(id) || {}).innerText || '';
   return { name: t('name'), meta: t('provider-meta'), status: t('status'), count: t('file-count'), files: document.querySelectorAll('#files tr').length,
     first: [...document.querySelectorAll('#files tr')].slice(0, 3).map(r => r.innerText.replace(/\\s+/g, ' ').slice(0, 160)), series: t('series-note'), series_status: t('series-status'),
@@ -185,6 +193,8 @@ def main():
                             far = page.evaluate(REACH)
                             r.log("   %s: body %s px wide, viewport rule %s; from the body down, the child that reaches furthest right at each level: %s" % (
                                 tag, far.get("body_width"), far.get("meta"), clean(json.dumps(far.get("path"), ensure_ascii=False))[:2600]))
+                            guilty = page.evaluate(BLAME)
+                            r.log("   %s: taking one element away at a time, the page narrows without: %s" % (tag, clean(json.dumps(guilty.get("path"), ensure_ascii=False))[:2600]))
                             mine = [w for w in wide.get("widest") or [] if any(s.split("-")[0] in (w.get("text") or "").lower() for s in ("fundamentals", "taiwan", "korea", "rents", "borrow"))]
                             r.log("   %s: of those, %d carry one of the six banks' names" % (tag, len(mine)))
                         except Exception as exc:  # noqa: BLE001
