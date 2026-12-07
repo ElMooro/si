@@ -1737,3 +1737,22 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   when the old one is empty, a stale month is shown beside the pair and never used for it.
 - **Switching a withheld verdict back on is not part of a data repair.** Show what the older rule would read on the new
   figures (here NEUTRAL) and ask.
+
+## Traps banked - ops 7316-7319, rents and housing: the terms came first (2026-12-07)
+- **Read the data page AND the site's terms of use.** A research page can say "free for public use" while the terms of
+  use forbid every automated means of access: free to show is not free for an engine to fetch. And a publisher can
+  change its mind: Redfin's download hub now says non-commercial only. Read today's page, not last year's memory.
+- **When a named source is closed, look at what the system already holds.** FRED carries Realtor.com's listing series
+  and Zillow's home value index by its own agreements; the series store already had them. A new provider was not needed.
+- **Carry a publisher's credit and link inside the reading**, so every page and engine that shows the figures shows them.
+- **Count the observations against the calendar.** 549 monthly observations over 550 months means a hole (the price
+  index has no October 2025). Decide what a change measured from the hole is, mark it, and say so in the headline.
+- **Check a published change against its own index before using it.** The bureau prints its research rent indexes'
+  4-quarter change as a log change: at 12% it is 0.8 points away from the plain percent change.
+- **An .xlsx is a zip of XML**: `zipfile` + `ElementTree` reads it with no library; cap the unpacked size first.
+- **A weekly series next to monthly ones** ends later: let it carry the rows on to the current month and say the last
+  rows may hold nothing else, rather than showing a tile and a chart that disagree.
+- **End labels for several series go in one margin column, each with its series' dot**: a line that stops early no
+  longer collides with the others' labels.
+- **`git pull --rebase` refuses a dirty tree** (a regenerated engine list is enough): use `--autostash`, and read the
+  push's answer before running an op that needs the pushed code.
