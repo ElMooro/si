@@ -11,9 +11,9 @@ system's own bank of SEC filings when the bank has run within two days and holds
 (a foreign filer, a fund, ratios, estimates, prices) goes on to the paid bank exactly as before.  No file, or "off",
 changes nothing.  No engine is deployed, run or edited by this op; the previous switch file is backed up privately.
 
-Stage 1: five engines that read statements and run on their own schedules in the next day - predictability
-(23:50 UTC), EVA spread (00:45), backlog (11:30), gap metrics (11:49), coffee can (13:00 on weekdays).  Their own
-runs are then read (ops 7341) before the switch is set for everyone (ops 7342).
+Stage 1: five engines that read statements and run on their own schedules within hours of each other - backlog
+(11:30 UTC), gap metrics (11:49), coffee can and the CDS monitor (13:00), investor lenses (13:15).  Their own runs
+are then read (ops 7341) before the switch is set for everyone (ops 7342).
 
 Ways back (run only to undo): ops 7340 (off).  No key is read; a signed code address is used and never logged.
 """
@@ -34,8 +34,8 @@ ACCOUNT = "857687956942"
 BUCKET, PRIVATE = "justhodl-dashboard-live", "justhodl-ops-private-%s" % ACCOUNT
 SWITCH = "data/warm/fundamentals-history/_door.json"
 HEARTBEAT = "data/warm/fundamentals-history/_heartbeat.json"
-WANT = {'statements': 'first', 'only': ['justhodl-predictability', 'justhodl-eva-spread', 'justhodl-backlog', 'justhodl-gap-metrics', 'justhodl-coffee-can']}
-SAMPLE = ['justhodl-predictability', 'justhodl-eva-spread', 'justhodl-backlog', 'justhodl-gap-metrics', 'justhodl-coffee-can']
+WANT = {'statements': 'first', 'only': ['justhodl-backlog', 'justhodl-gap-metrics', 'justhodl-coffee-can', 'justhodl-cds-monitor', 'justhodl-investor-lenses']}
+SAMPLE = ['justhodl-backlog', 'justhodl-gap-metrics', 'justhodl-coffee-can', 'justhodl-cds-monitor', 'justhodl-investor-lenses']
 
 
 def clean(text):

@@ -11,8 +11,9 @@ system's own bank of SEC filings when the bank has run within two days and holds
 (a foreign filer, a fund, ratios, estimates, prices) goes on to the paid bank exactly as before.  No file, or "off",
 changes nothing.  No engine is deployed, run or edited by this op; the previous switch file is backed up privately.
 
-Run ONCE, only after ops 7341 has read stage 1's own runs clean: the file says "first" for every engine.  Each of the
-230 engines that carry the bank reader takes it up at its next run.
+Run ONCE, only after ops 7341 has read stage 1's own runs clean: the file says "first" for every engine but one.  Each
+of the 230 engines that carry the bank reader takes it up at its next run.  The earnings tracker is left on the paid
+source: it lives on the newest quarter the day it is announced, and a filing reaches the SEC days after the announcement.
 
 Ways back (run only to undo): ops 7340 (off); ops 7339 (stage 1 only).  No key is read; a signed code address is used and never logged.
 """
@@ -33,8 +34,8 @@ ACCOUNT = "857687956942"
 BUCKET, PRIVATE = "justhodl-dashboard-live", "justhodl-ops-private-%s" % ACCOUNT
 SWITCH = "data/warm/fundamentals-history/_door.json"
 HEARTBEAT = "data/warm/fundamentals-history/_heartbeat.json"
-WANT = {'statements': 'first'}
-SAMPLE = ['justhodl-predictability', 'justhodl-eva-spread', 'justhodl-backlog', 'justhodl-gf-value', 'justhodl-investor-lenses', 'justhodl-deal-scanner']
+WANT = {'statements': 'first', 'except': ['justhodl-earnings-tracker']}
+SAMPLE = ['justhodl-backlog', 'justhodl-gap-metrics', 'justhodl-coffee-can', 'justhodl-gf-value', 'justhodl-investor-lenses', 'justhodl-deal-scanner']
 
 
 def clean(text):
