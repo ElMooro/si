@@ -103,6 +103,17 @@ def main():
                     continue
                 stamp = lambda s: datetime.strptime(s[:19], "%Y-%m-%d %H:%M:%S")      # noqa: E731
                 by = [(stamp(x["date"]), float(x.get("close") or 0), float(x.get("volume") or 0)) for x in bars]
+                # the day just over (the row before today's): its dollars beside the hourly bars of the same UTC day - a row at
+                # about half of its hours is the provisional one, a row at or above them the final one (12-03..12-05: 0.95 to 1.61)
+                try:
+                    y = rows[-2]
+                    y0 = datetime.strptime(y["date"][:10], "%Y-%m-%d") - timedelta(hours=5)
+                    inside = [b for b in by if y0 <= b[0] < y0 + timedelta(hours=24)]
+                    hsum = sum(b[2] for b in inside)
+                    r.log("    %s %s (the day just over): daily row %.2fbn dollars, close %s; its %d hourly bars add up to %.2fbn -> the row is %.2f of its hours; last hourly close %s" % (
+                        sym, y["date"][:10], (y.get("volume") or 0) / 1e9, y.get("close"), len(inside), hsum / 1e9, ((y.get("volume") or 0) / hsum) if hsum else 0, inside[-1][1] if inside else None))
+                except Exception as e:  # noqa: BLE001
+                    r.log("    the day just over could not be put beside its hours (%s)" % type(e).__name__)
                 for x in rows[1:-1]:
                     d0 = datetime.strptime(x["date"][:10], "%Y-%m-%d")
                     best = []

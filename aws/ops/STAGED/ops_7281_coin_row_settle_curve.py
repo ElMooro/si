@@ -92,6 +92,21 @@ def main():
             say("   %3d to %2d h: %3d readings; share of the final dollars - lowest %.2f, median %.2f, highest %.2f; already the final row (dollars within 3%%, the same close): %d of %d; e.g. %s" % (
                 lo, hi, len(got), share[0], share[len(share) // 2], share[-1], final, len(got),
                 ["%s %s +%.1fh x%.2f" % (x[4], x[5][5:], x[0], x[1]) for x in got[:3]]))
+        r.section("hour by hour, from 18 to 26 hours after the day ended, and by the clock the file was written")
+        for lo in range(18, 26):
+            got = sorted(x for x in readings if lo <= x[0] < lo + 1)
+            if got:
+                final = [x for x in got if 0.97 <= x[1] <= 1.03 and x[2] <= 0.001]
+                rest = sorted(x[1] for x in got if x not in final)
+                say("   +%d h: %d readings, %d the final row; the others carry %s of the final dollars (lowest / median / highest)" % (
+                    lo, len(got), len(final), ("%.2f / %.2f / %.2f" % (rest[0], rest[len(rest) // 2], rest[-1])) if rest else "-"))
+        by_day = {}
+        for x in readings:
+            if 18 <= x[0] < 26 and x[3] == "price bank":
+                by_day.setdefault(x[5], []).append(x)
+        for day in sorted(by_day)[-8:]:
+            got = sorted(by_day[day])
+            say("   day %s: %s" % (day, "; ".join("%s +%.1fh x%.2f%s" % (x[4][:-3], x[0], x[1], "" if x[2] <= 0.001 else " close %.2f%% off" % (100 * x[2])) for x in got[:10])))
         early = sorted((x[0], x[4], x[5]) for x in readings if 0.97 <= x[1] <= 1.03 and x[2] <= 0.001 and x[0] >= 0)
         late = sorted(((x[0], x[4], x[5]) for x in readings if not (0.97 <= x[1] <= 1.03 and x[2] <= 0.001) and x[0] >= 0), reverse=True)
         say("the earliest reading that already was the final row: %s" % (["+%.1f h %s %s" % x for x in early[:5]] or "none"))
