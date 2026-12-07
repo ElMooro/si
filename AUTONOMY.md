@@ -1822,3 +1822,31 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   address the proof op will use.
 - **Egress:** a dry run of a whole 10 GB store from the runner would have cost about a dollar of transfer; a spread
   of every eighteenth document told the same story for a few cents.
+
+## Traps banked - ops 7335-7342 (the own statements door, 2026-12-07)
+
+- **A mapping does not belong in a module the fleet carries.** `aws/shared/*.py` is bundled into every zip: a rule
+  that will be tuned (which filed line is which paid column) placed in a module 230 engines import means 230
+  redeploys a tuning. Put the rule in the BANK (it writes the finished rows) and give the fleet a reader that only
+  slices. `sec_statement_rows.py` (bank only) / `sec_statements.py` (fleet) is the pattern.
+- **Judge a mapping with a read-only op before the bank is rebuilt with it.** ops 7337 applies the repository's mapping
+  to the documents the bank already holds and scores every column beside the paid one; section 4b tries each formula
+  a column could mean. Three runs settled EBIT, total debt, operating income and the non-current totals without one
+  hand run of the engine.
+- **The paid source's columns are conventions, not filings.** EBIT there is profit before tax plus interest expense,
+  not operating profit; total debt counts leases for half the companies; the us-gaap tag `NoncurrentAssets` is a
+  note about where long-lived assets sit, not the balance-sheet subtotal (total assets less current assets is).
+  Never pin a test to "what the paid source says" from a masked report - a 12-digit figure prints as `<account>`.
+- **`fy`-labelled freshness is not the bank's clock.** A company's document is rewritten only when it files, so a
+  reader holds freshness to the bank's `_heartbeat.json`, and "is this company behind?" to the newest period's age.
+- **A question must not leave an answer behind.** `fmp_bank._LAST` is what the door's freshness guard reads: a probe
+  (`own_has`) or a miss in a first rung must put `_LAST` back, or the next rung's answer is judged by the wrong key.
+- **Inside a bank the stand-in never answers** (`fmp_bank.OWN_NEVER_IN`): the banks that file the paid source's
+  statements would otherwise store our rows as the provider's.
+- **GitHub Actions outage, 19:21-19:50 UTC 12-07**: runs sat `queued`, one showed `startup_failure` "workflow file
+  issue" with an unchanged workflow file, pushes produced no runs for minutes. Two runs stayed `queued` for good
+  and can be neither cancelled nor force-cancelled. Dispatch again once new runs start; do not edit the workflow.
+- **run-ops-direct keeps ONE pending run.** Dispatching two ops while one runs cancels the older pending one.
+  Wait for a run to start before dispatching the next.
+- **An ops check that formats a number must format it as the page does** (ops 7293: 4406.9 is "4,407%" on the page;
+  `%d` cut it to 4406 and the check failed on its own arithmetic).
