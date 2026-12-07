@@ -106,7 +106,7 @@ def main():
             check(ok, "%s is served with the change" % path)
 
         r.section("2. what each engine has published since its deploy")
-        micro = None
+        micro, boom_doc = None, None
         try:
             micro = doc("data/microcap-float-squeeze.json")
             ctx = micro.get("borrow_context") or {}
@@ -161,6 +161,7 @@ def main():
             check(False, "the Asia leads document could not be read: %s" % type(e).__name__)
         try:
             d = doc("data/boom-stage.json")
+            boom_doc = d
             pair = next((p for p in d.get("pairs") or [] if isinstance(p, dict) and p.get("id") == "TW-semis"), None)
             if d.get("version") != "1.8.0":
                 wait("boom stage has not run since its deploy (version %s, generated %s); its run is 14:07 UTC" % (d.get("version"), str(d.get("generated_at") or d.get("as_of"))[:16]))
@@ -276,6 +277,29 @@ def main():
             page.wait_for_timeout(400)
             shots["3-microcap-phone"] = page.screenshot(type="jpeg", quality=68)
             ctx.close()
+
+            if boom_doc is not None and boom_doc.get("version") == "1.8.0":
+                r.section("4. boom-stage.html: the TW-semis pair's row")
+                ctx = browser.new_context(viewport={"width": 1440, "height": 900}, user_agent=UA)
+                ctx.add_init_script(held)
+                page = ctx.new_page()
+                errs = []
+                page.on("pageerror", lambda e: errs.append(str(e)[:180]))
+                page.goto("%s/boom-stage.html?t=%d" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
+                row = None
+                for _ in range(40):
+                    page.wait_for_timeout(1000)
+                    row = look(page, "() => { const tr = [...document.querySelectorAll('#boom-pairs tr')].find(t => t.children[0] && t.children[0].innerText.trim() === 'TW-semis'); return tr ? [...tr.children].map(c => c.innerText.trim().slice(0, 200)) : null; }")
+                    if row:
+                        break
+                pair = next((p for p in boom_doc.get("pairs") or [] if isinstance(p, dict) and p.get("id") == "TW-semis"), {})
+                src = str((pair.get("value") or {}).get("src") or "")
+                check(bool(row) and src[:40] in " ".join(row or []), "the page's TW-semis row reads the document's value source: %s" % (row or [])[:7])
+                page.evaluate("() => { const tr = [...document.querySelectorAll('#boom-pairs tr')].find(t => t.children[0] && t.children[0].innerText.trim() === 'TW-semis'); if (tr) tr.scrollIntoView({ block: 'center' }); }")
+                page.wait_for_timeout(400)
+                shots["4-boom-stage-tw-semis"] = page.screenshot(type="jpeg", quality=72)
+                check(not errs, "no script error on boom-stage.html%s" % ((": " + "; ".join(errs[:3])) if errs else ""))
+                ctx.close()
             browser.close()
 
         r.section("Screenshots")
