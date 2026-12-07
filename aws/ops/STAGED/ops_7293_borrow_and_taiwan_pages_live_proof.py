@@ -167,7 +167,7 @@ def main():
             page.wait_for_timeout(300)
             b2 = look(page, BORROW)
             fees = sorted((x[3] for x in boards["scarce"]["rows"]), reverse=True)
-            check(a.get("first") != b2.get("first") and ("%d%%" % fees[0] if fees[0] >= 100 else "%.2f%%" % fees[0]).replace(",", "") in (a.get("first") or "").replace(",", ""),
+            check(a.get("first") != b2.get("first") and ("%d%%" % round(fees[0]) if fees[0] >= 100 else "%.2f%%" % fees[0]).replace(",", "") in (a.get("first") or "").replace(",", ""),
                   "a click on Fee a year sorts the scarce board from the dearest (%s), a second click turns it over" % str(a.get("first"))[:90].replace("\t", " | "))
             page.click("#bc-tabs button:nth-child(1)")
             page.wait_for_timeout(300)
