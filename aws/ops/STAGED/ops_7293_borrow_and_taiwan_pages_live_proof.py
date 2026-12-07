@@ -6,7 +6,8 @@ Khalid, 2026-12-06 23:22 CT: "Give me direct links to view these different data"
   https://justhodl.ai/borrow-cost.html      (data/borrow-desk.json, justhodl-borrow-desk)
   https://justhodl.ai/taiwan-revenue.html   (data/taiwan-revenue.json, justhodl-taiwan-revenue)
 
-1. the site serves both pages and their scripts;
+1. the site serves both pages and their scripts (the deploy stamps each script's address with its own mark, so a
+   page is known by its markup, not by the version written in the repository);
 2. each page is opened at a desk width and at a phone's: what it shows is laid beside the engine's own document read
    from the bucket - the counts, every board and its rows, the tabs, the sort, the filter, the chain's companies;
 3. screenshots of each travel in this report (SHOT blocks), to be looked at.
@@ -80,8 +81,8 @@ def main():
             desk["day"], comma(desk["market"]["tickers"]), {k: len(b["rows"]) for k, b in boards.items()}, tw["month"], len(tw["chain"]["companies"]), (tw.get("in_progress") or {}).get("month")))
 
         r.section("1. the site serves the pages")
-        want = {"/borrow-cost.html": ['id="bc-host"', "jh-borrow-cost.js?v=20261207b", 'data-jh-sec="4"'], "/jh-borrow-cost.js": ["JHBorrowCost", "boardHtml", "historySvg"],
-                "/taiwan-revenue.html": ['id="tw-host"', "jh-taiwan-revenue.js?v=20261207b", 'data-jh-sec="8"', "to the left, in red, a fall"], "/jh-taiwan-revenue.js": ["JHTaiwanRevenue", "groupsSvg", "filingHtml"]}
+        want = {"/borrow-cost.html": ['id="bc-host"', "jh-borrow-cost.js", 'data-jh-sec="4"', "table.bc-table th:nth-child(3)"], "/jh-borrow-cost.js": ["JHBorrowCost", "boardHtml", "historySvg"],
+                "/taiwan-revenue.html": ['id="tw-host"', "jh-taiwan-revenue.js", 'data-jh-sec="8"', "to the left, in red, a fall", "#tw-companies table.tw-table th:nth-child(3)"], "/jh-taiwan-revenue.js": ["JHTaiwanRevenue", "groupsSvg", "filingHtml"]}
         served = {}
         for _ in range(44):
             served = {}
