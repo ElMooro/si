@@ -144,8 +144,13 @@ def main():
                 one = bar.get(key) or {}
                 check(one.get("shown") and name in (one.get("label") or "").lower(), "the button is shown and named: %s (hover: %s)" % (one.get("label"), str(one.get("title"))[:90]))   # the bar writes labels in capitals
             for n, (btn, part) in enumerate((("btn-brw", "borrow-cost"), ("btn-twn", "taiwan-revenue"))):
+                page.mouse.move(800, 3)                              # the bar folds away when the pointer leaves it: bring it back before each click
+                try:
+                    page.wait_for_selector("#jh-ah-top.show", timeout=6000)
+                except Exception:  # noqa: BLE001
+                    pass
                 page.evaluate("(id) => document.getElementById(id).scrollIntoView({ inline: 'center', block: 'nearest' })", btn)
-                page.wait_for_timeout(300)
+                page.wait_for_timeout(400)
                 if n == 0:
                     shots["1-chart-bar"] = page.screenshot(type="jpeg", quality=80, clip={"x": 0, "y": 0, "width": 1600, "height": 260})
                 try:
@@ -203,8 +208,10 @@ def main():
                 ctx, page, errs, seen = open_page("/fails-to-deliver.html", DESK, lambda s: s.get("tiles") and s.get("rows"), 1440, 900)
                 check(not seen.get("gate"), "the page is open (not the landing gate)")
                 tiles = seen.get("tiles") or []
-                check(len(tiles) == 8 and any(x.startswith("Dear to borrow | %s" % format(note["dear"], ",")) for x in tiles), "eight tiles; the new one: %s" % [x for x in tiles if x.startswith("Dear to borrow")])
-                check((seen.get("heads") or [])[-2:] == ["Borrow fee", "To borrow"] and len(seen.get("heads") or []) == 14, "the board's table ends with the two columns: %s" % (seen.get("heads") or [])[-4:])
+                mine = [x for x in tiles if x.lower().startswith("dear to borrow")]              # the page writes tile labels and headings in capitals (CSS)
+                check(len(tiles) == 8 and len(mine) == 1 and mine[0].lower().startswith("dear to borrow | %s |" % format(note["dear"], ",")), "eight tiles; the new one: %s" % mine)
+                heads = [h.lower() for h in seen.get("heads") or []]
+                check(heads[-2:] == ["borrow fee", "to borrow"] and len(heads) == 14, "the board's table ends with the two columns: %s" % (seen.get("heads") or [])[-4:])
                 first_doc = boards["largest_usd"][0]
                 first = seen.get("first") or []
                 want_fee = fee_text(first_doc["bf"]) if first_doc.get("bf") is not None else "–"
