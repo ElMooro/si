@@ -1648,3 +1648,23 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   renamed an hour before. After renaming a field, grep the ops that print it; and when an apply op fails late, read
   what it did before deciding anything - here the re-runnable read (7290) finished the checks.
 - **A test fixture's generated tickers can collide with the hand-written ones** (GME is a three-letter product).
+
+## Traps banked - ops 7291-7293, two pages to view the new banks (2026-12-07)
+
+- **A test that reads the real clock is a fuse.** `tests/worker-massive-standin.test.js` asked for "the last 5 days" against
+  bars dated 1 December; at midnight UTC on the 7th the window left them and the site's pipeline failed three times
+  (02:21, 02:33, 04:33 UTC) before anyone pushed a page. Hold the clock in any test whose code counts back from today.
+  And look at `gh run list --workflow pages.yml` before building a page: a red pipeline blocks every site change.
+- **The deploy recolours.** `scripts/reskin_site.py` turns every saturated cool colour amber and every red a calm red.
+  Write charts in the site's own accent (#f0b429) and red (#e07a6a) so the tests pin what ships, and never name a hue
+  in a caption ("blue is growth" was false on the live page).
+- **The deploy re-stamps script addresses.** A live proof that waits for `?v=20261207b` in the served page waits for ever:
+  know the new page by a piece of its markup or CSS.
+- **`scripts/build_page_data_contracts.py` must run under Python 3.12.** Under 3.13 it stops with "Internal family source
+  review drift" for an engine nobody touched (`ast.dump` differs between versions).
+- **A grid column with a fixed minimum is wider than a phone.** `minmax(420px,1fr)` put the page 42 px past a 390 px
+  screen; `minmax(min(420px,100%),1fr)` does not. The proof's "px over" figure caught it; the screenshot confirmed it.
+- **A new page goes live after its document.** Engine deploy, first light, then the page's commit: the page never
+  shows "could not be read" to its owner.
+- **An unpublished bank needs a published reading to be seen.** A page cannot open a closed folder: a small desk engine
+  cuts an excerpt for it (here 446 of 19,212 names), and the whole table stays where it was.
