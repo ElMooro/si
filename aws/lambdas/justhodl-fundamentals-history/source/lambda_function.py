@@ -12,6 +12,7 @@ and keeps:
   data/warm/fundamentals-history/t/<TICKER>.json.gz   one company: years and quarters x about forty lines (fh_build.build)
   data/warm/fundamentals-history/panel.json.gz        every company's fiscal years x fourteen lines, for screens
   data/warm/fundamentals-history/_state.json.gz       which documents were read as of when (by ticker)
+  data/warm/fundamentals-history/_heartbeat.json      when the bank last ran (what a reader holds its freshness to)
   data/fundamentals-history.json                      the index: every company's depth, the counts, the score
 
 Only a document written since it was last read is read again, the largest first, until the time is up; the rest wait
@@ -40,6 +41,7 @@ ROOT = "data/warm/fundamentals-history/"
 TICKER = ROOT + "t/%s.json.gz"
 PANEL = ROOT + "panel.json.gz"
 STATE = ROOT + "_state.json.gz"
+HEARTBEAT = ROOT + "_heartbeat.json"                             # the bank's clock: a company's own document is rewritten only when it files
 DOCUMENT = "data/fundamentals-history.json"
 INDEX = "data/xbrl-fundamentals-index.json"                     # {"tickers": {ticker: {...}}}: who files, kept by justhodl-xbrl-fundamentals
 RAW_PREFIX = "data/xbrl-raw/"
@@ -218,7 +220,8 @@ def run(s3, now, event=None, log=print, clock=time.time):
 
     all_rows = [rows[t] for t in sorted(rows)]
     counts = {"companies": len(all_rows), "without_a_history": len(none), "fiscal_years": sum(r[4] for r in all_rows), "quarters": sum(r[5] for r in all_rows),
-              "restated_cells": sum(r[8] for r in all_rows), "companies_with_a_split": sum(1 for r in all_rows if r[9]), "waiting_for_the_next_run": account["left_for_the_next_run"]}
+              "restated_cells": sum(r[8] for r in all_rows), "companies_with_a_split": sum(1 for r in all_rows if r[9]), "waiting_for_the_next_run": account["left_for_the_next_run"],
+              "still_built_by_an_older_version": sum(1 for r in all_rows if len(r) <= 10)}
     depths = sorted(r[4] for r in all_rows)
     why_none = {}
     for w in none.values():
@@ -243,12 +246,17 @@ def run(s3, now, event=None, log=print, clock=time.time):
                                  "From companies' own SEC filings.",
                          "lines": list(B.PANEL), "tickers": panel})
         _put(s3, STATE, {"version": B.VERSION, "seen": seen, "rows": rows, "none": none, "beside": score}, cache="no-store")
+        _put(s3, HEARTBEAT, {"generated_at": stamp, "engine": ENGINE, "version": B.VERSION, "companies": len(all_rows),
+                             "waiting_for_the_next_run": account["left_for_the_next_run"],
+                             "tickers": sorted(t for t in rows if len(rows[t]) > 10)},        # the documents built with every statement line: what a reader may ask for
+             gz=False, cache="no-store")
         _put(s3, DOCUMENT, {
             "schema": "fundamentals-history-index.v1", "engine": ENGINE, "version": B.VERSION, "generated_at": stamp, "ok": True,
             "what": "Every US filer's financial statements by fiscal year and by quarter, as far back as it has filed them with the SEC: "
                     "each figure as it was first filed (with the day) and as it stands now when a later filing changed it.",
             "source": B.SOURCE, "page": PAGE,
             "files": {"one_company": TICKER % "<TICKER>", "every_company_by_year": PANEL},
+            "companies": len(all_rows), "series_count": sum((r[10] if len(r) > 10 else 0) for r in all_rows),      # one series = one line of one company, by year and by quarter
             "counts": counts, "depth": {"companies_by_years_held": depth_bands(all_rows), "middle_years": depths[len(depths) // 2] if depths else None,
                                         "deepest_years": depths[-1] if depths else None},
             "without_a_history": why_none,

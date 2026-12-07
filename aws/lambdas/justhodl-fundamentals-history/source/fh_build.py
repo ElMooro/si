@@ -27,7 +27,7 @@ bank reads them).  No registration number and no filing number is read or kept: 
 from collections import Counter
 from datetime import date
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"               # 1.1.0 (2026-12-07): the lines the engines read from the paid statements, so those can be answered from here (ops 7335-)
 SCHEMA = "fundamentals-history.v1"
 SOURCE = "the company's own 10-K and 10-Q filings with the SEC (the SEC's company-facts data, public domain)"
 DOMESTIC = ("10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT", "10-QT", "10-KT/A", "10-QT/A")
@@ -65,13 +65,21 @@ ITEMS = (
     _item("research", "Research and development", "income", "flow", "USD",
           ("ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost", "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost")),
     _item("selling_general_admin", "Selling, general and administrative", "income", "flow", "USD", ("SellingGeneralAndAdministrativeExpense",)),
+    _item("general_admin", "General and administrative", "income", "flow", "USD", ("GeneralAndAdministrativeExpense",)),
+    _item("selling_marketing", "Selling and marketing", "income", "flow", "USD", ("SellingAndMarketingExpense", "SellingExpense")),
+    _item("operating_expenses", "Operating expenses", "income", "flow", "USD", ("OperatingExpenses",)),
+    _item("costs_and_expenses", "Costs and expenses", "income", "flow", "USD", ("CostsAndExpenses",)),
     _item("operating_income", "Operating income", "income", "flow", "USD", ("OperatingIncomeLoss",)),
     _item("interest_expense", "Interest expense", "income", "flow", "USD",
           ("InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestAndDebtExpense", "InterestExpenseOperating")),
+    _item("interest_income", "Interest income", "income", "flow", "USD", ("InvestmentIncomeInterest", "InvestmentIncomeInterestAndDividend", "InterestIncomeOther")),
     _item("pretax_income", "Income before tax", "income", "flow", "USD",
           ("IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
            "IncomeLossFromContinuingOperationsBeforeIncomeTaxesMinorityInterestAndIncomeLossFromEquityMethodInvestments")),
     _item("income_tax", "Income tax", "income", "flow", "USD", ("IncomeTaxExpenseBenefit",)),
+    _item("income_continuing", "Income from continuing operations", "income", "flow", "USD",
+          ("IncomeLossFromContinuingOperations", "IncomeLossFromContinuingOperationsIncludingPortionAttributableToNoncontrollingInterest")),
+    _item("income_discontinued", "Income from discontinued operations", "income", "flow", "USD", ("IncomeLossFromDiscontinuedOperationsNetOfTax",)),
     _item("net_income", "Net income", "income", "flow", "USD", ("NetIncomeLoss", "ProfitLoss", "NetIncomeLossAvailableToCommonStockholdersBasic")),
     _item("eps_basic", "Earnings per share, basic", "income", "per_share", "USD/shares",
           ("EarningsPerShareBasic", "EarningsPerShareBasicAndDiluted", "NetIncomeLossPerOutstandingLimitedPartnershipUnitBasicNetOfTax")),
@@ -91,7 +99,36 @@ ITEMS = (
     _item("depreciation", "Depreciation and amortization", "cash_flow", "flow", "USD",
           ("DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAmortizationAndOther", "Depreciation",
            "DepreciationNonproduction")),
+    _item("deferred_tax", "Deferred income tax", "cash_flow", "flow", "USD", ("DeferredIncomeTaxExpenseBenefit", "DeferredIncomeTaxesAndTaxCredits")),
     _item("stock_compensation", "Stock-based compensation", "cash_flow", "flow", "USD", ("ShareBasedCompensation", "AllocatedShareBasedCompensationExpense")),
+    _item("change_receivables", "Increase in receivables", "cash_flow", "flow", "USD", ("IncreaseDecreaseInAccountsReceivable", "IncreaseDecreaseInAccountsAndNotesReceivable")),
+    _item("change_inventory", "Increase in inventory", "cash_flow", "flow", "USD", ("IncreaseDecreaseInInventories",)),
+    _item("change_payables", "Increase in payables", "cash_flow", "flow", "USD", ("IncreaseDecreaseInAccountsPayable", "IncreaseDecreaseInAccountsPayableAndAccruedLiabilities")),
+    _item("taxes_paid", "Income taxes paid", "cash_flow", "flow", "USD", ("IncomeTaxesPaidNet", "IncomeTaxesPaid")),
+    _item("interest_paid", "Interest paid", "cash_flow", "flow", "USD", ("InterestPaidNet", "InterestPaid")),
+    _item("investments_bought", "Investments bought", "cash_flow", "flow", "USD",
+          ("PaymentsToAcquireInvestments", "PaymentsToAcquireAvailableForSaleSecuritiesDebt", "PaymentsToAcquireMarketableSecurities", "PaymentsToAcquireAvailableForSaleSecurities")),
+    _item("investments_sold", "Investments sold or matured", "cash_flow", "flow", "USD",
+          ("ProceedsFromSaleMaturityAndCollectionsOfInvestments", "ProceedsFromSaleAndMaturityOfMarketableSecurities")),
+    _item("investments_matured", "Investments matured", "cash_flow", "flow", "USD", ("ProceedsFromMaturitiesPrepaymentsAndCallsOfAvailableForSaleSecurities",)),
+    _item("investments_sales", "Investments sold", "cash_flow", "flow", "USD", ("ProceedsFromSaleOfAvailableForSaleSecuritiesDebt", "ProceedsFromSaleOfAvailableForSaleSecurities")),
+    _item("investing_cash_flow", "Cash from investing", "cash_flow", "flow", "USD",
+          ("NetCashProvidedByUsedInInvestingActivities", "NetCashProvidedByUsedInInvestingActivitiesContinuingOperations")),
+    _item("debt_issued", "Debt issued", "cash_flow", "flow", "USD",
+          ("ProceedsFromIssuanceOfLongTermDebt", "ProceedsFromIssuanceOfDebt", "ProceedsFromIssuanceOfSeniorLongTermDebt", "ProceedsFromDebtNetOfIssuanceCosts")),
+    _item("debt_repaid", "Debt repaid", "cash_flow", "flow", "USD", ("RepaymentsOfLongTermDebt", "RepaymentsOfDebt", "RepaymentsOfSeniorDebt")),
+    _item("short_debt_net", "Short-term borrowing, net", "cash_flow", "flow", "USD", ("ProceedsFromRepaymentsOfCommercialPaper", "ProceedsFromRepaymentsOfShortTermDebt")),
+    _item("stock_issued", "Stock issued", "cash_flow", "flow", "USD",
+          ("ProceedsFromIssuanceOfCommonStock", "ProceedsFromStockOptionsExercised", "ProceedsFromIssuanceOfSharesUnderIncentiveAndShareBasedCompensationPlansIncludingStockOptions")),
+    _item("financing_cash_flow", "Cash from financing", "cash_flow", "flow", "USD",
+          ("NetCashProvidedByUsedInFinancingActivities", "NetCashProvidedByUsedInFinancingActivitiesContinuingOperations")),
+    _item("forex_on_cash", "Effect of exchange rates on cash", "cash_flow", "flow", "USD",
+          ("EffectOfExchangeRateOnCashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "EffectOfExchangeRateOnCashAndCashEquivalents")),
+    _item("change_in_cash", "Change in cash", "cash_flow", "flow", "USD",
+          ("CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseIncludingExchangeRateEffect", "CashAndCashEquivalentsPeriodIncreaseDecrease",
+           "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalentsPeriodIncreaseDecreaseExcludingExchangeRateEffect")),
+    _item("cash_at_end", "Cash at the end of the period, with restricted cash", "cash_flow", "stock", "USD",
+          ("CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "CashAndCashEquivalentsAtCarryingValue")),
     _item("dividends_paid", "Dividends paid", "cash_flow", "flow", "USD", ("PaymentsOfDividendsCommonStock", "PaymentsOfDividends")),
     _item("buybacks", "Shares bought back", "cash_flow", "flow", "USD", ("PaymentsForRepurchaseOfCommonStock", "PaymentsForRepurchaseOfEquity")),
     _item("acquisitions", "Acquisitions, net of cash", "cash_flow", "flow", "USD", ("PaymentsToAcquireBusinessesNetOfCashAcquired", "PaymentsToAcquireBusinessesGross")),
@@ -101,22 +138,50 @@ ITEMS = (
     _item("short_term_investments", "Short-term investments", "balance", "stock", "USD",
           ("ShortTermInvestments", "MarketableSecuritiesCurrent", "AvailableForSaleSecuritiesDebtSecuritiesCurrent")),
     _item("receivables", "Receivables", "balance", "stock", "USD", ("AccountsReceivableNetCurrent",)),
+    _item("other_receivables", "Other receivables", "balance", "stock", "USD", ("NontradeReceivablesCurrent", "OtherReceivablesNetCurrent", "OtherReceivables")),
     _item("inventory", "Inventory", "balance", "stock", "USD", ("InventoryNet",)),
+    _item("prepaids", "Prepaid expenses", "balance", "stock", "USD", ("PrepaidExpenseCurrent",)),
+    _item("other_current_assets", "Other current assets", "balance", "stock", "USD", ("OtherAssetsCurrent", "PrepaidExpenseAndOtherAssetsCurrent")),
     _item("current_assets", "Current assets", "balance", "stock", "USD", ("AssetsCurrent",)),
     _item("property_plant_equipment", "Property, plant and equipment, net", "balance", "stock", "USD", ("PropertyPlantAndEquipmentNet",)),
     _item("goodwill", "Goodwill", "balance", "stock", "USD", ("Goodwill",)),
     _item("intangibles", "Other intangible assets", "balance", "stock", "USD", ("IntangibleAssetsNetExcludingGoodwill", "FiniteLivedIntangibleAssetsNet")),
+    _item("long_term_investments", "Long-term investments", "balance", "stock", "USD",
+          ("MarketableSecuritiesNoncurrent", "LongTermInvestments", "AvailableForSaleSecuritiesDebtSecuritiesNoncurrent", "OtherLongTermInvestments")),
+    _item("tax_assets", "Deferred tax assets", "balance", "stock", "USD", ("DeferredIncomeTaxAssetsNet", "DeferredTaxAssetsNetNoncurrent")),
+    _item("other_noncurrent_assets", "Other non-current assets", "balance", "stock", "USD", ("OtherAssetsNoncurrent",)),
+    _item("noncurrent_assets", "Non-current assets", "balance", "stock", "USD", ("AssetsNoncurrent", "NoncurrentAssets")),
     _item("assets", "Total assets", "balance", "stock", "USD", ("Assets",)),
     _item("payables", "Accounts payable", "balance", "stock", "USD", ("AccountsPayableCurrent",)),
+    _item("accrued_liabilities", "Accrued liabilities", "balance", "stock", "USD", ("AccruedLiabilitiesCurrent",)),
+    _item("tax_payables", "Income taxes payable", "balance", "stock", "USD", ("AccruedIncomeTaxesCurrent", "TaxesPayableCurrent")),
+    _item("deferred_revenue", "Deferred revenue", "balance", "stock", "USD", ("ContractWithCustomerLiabilityCurrent", "DeferredRevenueCurrent")),
+    _item("lease_current", "Operating lease liability, current", "balance", "stock", "USD", ("OperatingLeaseLiabilityCurrent",)),
+    _item("finance_lease_current", "Finance lease liability, current", "balance", "stock", "USD", ("FinanceLeaseLiabilityCurrent",)),
+    _item("other_current_liabilities", "Other current liabilities", "balance", "stock", "USD", ("OtherLiabilitiesCurrent",)),
     _item("current_liabilities", "Current liabilities", "balance", "stock", "USD", ("LiabilitiesCurrent",)),
     _item("debt_current", "Debt due within a year", "balance", "stock", "USD", ("LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "DebtCurrent")),
     _item("short_borrowings", "Short-term borrowings", "balance", "stock", "USD", ("ShortTermBorrowings", "CommercialPaper")),
     _item("debt_long", "Long-term debt", "balance", "stock", "USD", ("LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations", "LongTermDebt")),
+    _item("lease_long", "Operating lease liability, non-current", "balance", "stock", "USD", ("OperatingLeaseLiabilityNoncurrent",)),
+    _item("finance_lease_long", "Finance lease liability, non-current", "balance", "stock", "USD", ("FinanceLeaseLiabilityNoncurrent",)),
+    _item("deferred_revenue_long", "Deferred revenue, non-current", "balance", "stock", "USD", ("ContractWithCustomerLiabilityNoncurrent", "DeferredRevenueNoncurrent")),
+    _item("deferred_tax_liabilities", "Deferred tax liabilities", "balance", "stock", "USD", ("DeferredIncomeTaxLiabilitiesNet", "DeferredTaxLiabilitiesNoncurrent")),
+    _item("other_noncurrent_liabilities", "Other non-current liabilities", "balance", "stock", "USD", ("OtherLiabilitiesNoncurrent",)),
+    _item("noncurrent_liabilities", "Non-current liabilities", "balance", "stock", "USD", ("LiabilitiesNoncurrent",)),
     _item("total_debt", "Total debt", "balance", "stock", "USD", ()),
     _item("liabilities", "Total liabilities", "balance", "stock", "USD", ("Liabilities",)),
     _item("retained_earnings", "Retained earnings", "balance", "stock", "USD", ("RetainedEarningsAccumulatedDeficit",)),
+    _item("preferred_stock", "Preferred stock", "balance", "stock", "USD", ("PreferredStockValue",)),
+    _item("common_stock", "Common stock", "balance", "stock", "USD", ("CommonStockValue", "CommonStocksIncludingAdditionalPaidInCapital")),
+    _item("paid_in_capital", "Additional paid-in capital", "balance", "stock", "USD", ("AdditionalPaidInCapital", "AdditionalPaidInCapitalCommonStock")),
+    _item("treasury_stock", "Treasury stock", "balance", "stock", "USD", ("TreasuryStockValue", "TreasuryStockCommonValue")),
+    _item("other_comprehensive", "Accumulated other comprehensive income", "balance", "stock", "USD", ("AccumulatedOtherComprehensiveIncomeLossNetOfTax",)),
     _item("equity", "Shareholders' equity", "balance", "stock", "USD",
           ("StockholdersEquity", "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", "PartnersCapital", "MembersEquity")),
+    _item("minority_interest", "Non-controlling interest", "balance", "stock", "USD", ("MinorityInterest",)),
+    _item("equity_total", "Total equity, with non-controlling interest", "balance", "stock", "USD", ("StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",)),
+    _item("liabilities_and_equity", "Liabilities and equity", "balance", "stock", "USD", ("LiabilitiesAndStockholdersEquity",)),
     _item("shares_outstanding", "Shares outstanding", "balance", "stock", "shares", ("CommonStockSharesOutstanding",)),
 )
 BY_KEY = {i["key"]: i for i in ITEMS}
@@ -846,12 +911,13 @@ def metrics(doc):
 
 
 def index_row(doc):
-    """One company's line in the index: [ticker, name, first fiscal year, last, years, quarters, newest period end, newest filing, cells restated, splits]."""
+    """One company's line in the index: [ticker, name, first fiscal year, last, years, quarters, newest period end, newest filing, cells restated, splits, lines held]."""
     d = doc["depth"]
-    return [doc["ticker"], (doc.get("name") or "")[:48], d["first_fy"], d["last_fy"], d["years"], d["quarters"], d["last_end"], d["last_filed"], d["restated"], len(doc.get("splits") or [])]
+    return [doc["ticker"], (doc.get("name") or "")[:48], d["first_fy"], d["last_fy"], d["years"], d["quarters"], d["last_end"], d["last_filed"], d["restated"], len(doc.get("splits") or []),
+            len(doc.get("items") or {})]
 
 
-INDEX_COLUMNS = ("ticker", "name", "first_fy", "last_fy", "years", "quarters", "last_end", "last_filed", "restated_cells", "splits")
+INDEX_COLUMNS = ("ticker", "name", "first_fy", "last_fy", "years", "quarters", "last_end", "last_filed", "restated_cells", "splits", "lines")
 
 
 def panel_row(doc):
