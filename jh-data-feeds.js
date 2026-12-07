@@ -70,7 +70,8 @@
     else document.body.appendChild(box);
     KEYS.forEach(function (pair) {
       var key = pair[0], label = pair[1];
-      var card = el("div", "padding:12px;border:1px solid #1d2636;border-radius:10px;background:#0a0d12;font:12px Inter,system-ui,sans-serif;color:#a8b3c7");
+      // min-width:0 + overflow-wrap: a reading with no spaces (a document shown as it is) wraps inside its card instead of widening the page
+      var card = el("div", "padding:12px;border:1px solid #1d2636;border-radius:10px;background:#0a0d12;font:12px Inter,system-ui,sans-serif;color:#a8b3c7;min-width:0;overflow-wrap:anywhere");
       card.innerHTML = "<b style=\"color:#e8edf5\">" + label + "</b><div class=\"jh-df-stat\">loading\u2026</div>";
       grid.appendChild(card);
       load(key)
