@@ -132,9 +132,29 @@ def main():
                       and micro.get("all_qualifying") == [], "its research is as it was: no borrow rate, score, call or size on any of %d records (%d carry a reading as context)" % (len(records), len(got)))
                 check("borrow_read.py" in (micro.get("source_files") or {}), "it names the shared reader among the files that made the document")
                 sources = sum(1 for x in records for a in x.get("acquisitions") or [] if isinstance(a, dict) and a.get("original_ref"))
-                r.log("public source files referenced by its records: %d (the broker's table is not one of them: no reference to it exists in the document: %s)" % (
-                    sources, "borrow-bank" not in json.dumps(micro)))
-                check("borrow-bank" not in json.dumps(micro), "the document names no key of the closed table")
+                # 2026-12-07 23:55 UTC: this check first matched the bank ENGINE's name (justhodl-borrow-bank), which the shared reader's source block says on purpose.
+                # A key of the closed table is its folder with a slash; any other mention that is not the engine's name also fails.
+                text = json.dumps(micro)
+                keys = len(re.findall(r"borrow-bank/", text))
+                other = len(re.findall(r"(?<!justhodl-)borrow-bank", text))
+                where = {}
+
+                def walk(node, trail):
+                    if isinstance(node, dict):
+                        for k, v in node.items():
+                            walk(v, trail + [str(k)])
+                    elif isinstance(node, list):
+                        for v in node:
+                            walk(v, trail + ["[]"])
+                    elif isinstance(node, str) and "borrow-bank" in node:
+                        spot = ".".join(t for t in trail if t != "[]")
+                        where[spot] = where.get(spot, 0) + 1
+
+                walk(micro, [])
+                r.log("public source files referenced by its records: %d; the closed table in the document: %d key(s) named, %d mention(s) that are not the bank engine's name; the engine's name stands in these fields: %s" % (
+                    sources, keys, other, clean(json.dumps(dict(sorted(where.items(), key=lambda kv: -kv[1])[:8])))[:500]))
+                check(keys == 0 and other == 0 and all(spot.endswith("source.bank") for spot in where),
+                      "the document names no key of the closed table (the bank engine's name is said only by the reader's source block, %d times)" % sum(where.values()))
         except Exception as e:  # noqa: BLE001
             check(False, "the microcap document could not be read: %s" % type(e).__name__)
         try:
