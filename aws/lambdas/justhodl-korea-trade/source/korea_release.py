@@ -173,6 +173,22 @@ def precise(flat, rows):
     return rows
 
 
+PARTS = ("메모리", "시스템", "차세대", "비메모리")       # a word before 반도체 that makes it a part of the product, not the product
+
+
+def stated(text, name):
+    """A product's exports where a sentence states them outright - '반도체 수출(448.2억 달러, +199.5%)' - as
+    (billions, change), from the lines joined with single spaces; None when no sentence does. A part of the product
+    ('메모리 반도체 (94.7억 달러, ...)') is not the product."""
+    pattern = re.compile(r"%s\s*(?:수출)?\s*\(\s*([\d,]+\.\d+)\s*억\s*달러\s*,\s*([+%s]?)\s*([\d,]+(?:\.\d+)?)\s*%%?\s*\)" % (re.escape(name), SIGNS))
+    for m in pattern.finditer(text):
+        lead = text[max(0, m.start() - 8):m.start()].rstrip()
+        if lead.endswith(PARTS) or (lead and re.match(r"[가-힣A-Za-z]", lead[-1]) and text[m.start() - 1] != " "):
+            continue                                    # '메모리 반도체', or the tail of a longer word such as 자동차부품
+        return round(number(m.group(1)) / 10, 3), round(signed(m.group(2), m.group(3)), 2)
+    return None
+
+
 def listed(flat):
     """Products an older release lists with figures after '증가품목 ... (억 달러, %) :' - [(name, amount, change, to a decimal)]."""
     m = re.search(r"(?:증가품목수출액?·증감률|수출증가품목|증가품목)\(억달러,%%\):((?:[가-힣A-Za-z·]{1,10}[\d,]+(?:\.\d+)?\([+%s]?[\d,]+(?:\.\d+)?\),?)+)" % SIGNS, flat)
@@ -281,19 +297,29 @@ def read(lines, month):
         out["exports_usd_bn"], out["exports_yoy_pct"] = total["usd_bn"], total["yoy_pct"]
     if total and "exports_usd_bn" in out and abs(total["usd_bn"] - out["exports_usd_bn"]) > 0.11:
         raise Shape("the products table's total (%s) is not the month's exports (%s)" % (total["usd_bn"], out["exports_usd_bn"]))
+    text = re.sub(r"\s+", " ", " ".join(lines))
     if not rows:
         for name, amount, change, exact in listed(flat):
             key, english = ENGLISH.get(name, (None, None))
             rows.append({"key": key or name, "name": english or name, "ko": name, "usd_bn": round(amount / 10, 3), "yoy_pct": change, "rounded": not exact})
+        if not rows:                                    # the layout that states each product in a sentence and gives no table
+            seen = set()
+            for name in sorted(ENGLISH, key=len, reverse=True):
+                key, english = ENGLISH[name]
+                got = stated(text, name)
+                if got and key not in seen:
+                    seen.add(key)
+                    rows.append({"key": key, "name": english, "ko": name, "usd_bn": got[0], "yoy_pct": got[1], "rounded": False})
+            rows.sort(key=lambda r: -r["usd_bn"])
         out["items"], out["items_listed_only"] = rows, bool(rows)
     out["year_lines"] = {"exports": year_line(flat, month, "exports"), "chips": year_line(flat, month, "chips")}
     chips = next((r for r in rows if r["key"] == "semiconductors"), None)
     if chips is None or chips.get("rounded"):
-        said = None
-        m = re.search(r"반도체수출은" + SAME + r"{0,220}?([\d,]+\.\d+)억달러\(([+%s]?)([\d,]+(?:\.\d+)?)%%\)를기록" % SIGNS, flat)
+        said = stated(text, "반도체")
+        m = None if said else re.search(r"반도체수출은" + SAME + r"{0,220}?([\d,]+\.\d+)억달러\(([+%s]?)([\d,]+(?:\.\d+)?)%%\)를기록" % SIGNS, flat)
         if m:
             said = (number(m.group(1)) / 10, signed(m.group(2), m.group(3)))
-        else:
+        elif not said:
             m = re.search(r"반도체수출은" + SAME + r"{0,160}?([+%s]?)([\d,]+(?:\.\d+)?)%%(증가|감소)한([\d,]+\.\d+)억달러" % SIGNS, flat)
             if m:
                 said = (number(m.group(4)) / 10, signed(m.group(1), m.group(2)) * (1 if m.group(3) == "증가" else -1))

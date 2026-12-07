@@ -236,6 +236,24 @@ class Release(unittest.TestCase):
         self.assertEqual(aug["year_lines"]["chips"], {"2025-01": (10.1, 8.0), "2025-02": (9.6, -3.0), "2025-03": (13.1, 12.0), "2025-04": (11.7, 17.0),
                                                       "2025-05": (13.8, 21.0), "2025-06": (15.0, 12.0), "2025-07": (14.7, 32.0), "2025-08": (15.1, 27.0)})
 
+    def test_the_layout_that_states_each_product_in_a_sentence_is_read_and_a_part_is_not_the_product(self):
+        may = K.read(LINES["2026-05 hwp sentences"], "2026-05")
+        self.assertEqual((may["exports_usd_bn"], may["exports_yoy_pct"], may["imports_usd_bn"], may["balance_usd_bn"]), (87.75, 53.2, 60.8, 26.95))
+        self.assertEqual(may["chips"], {"usd_bn": 37.16, "yoy_pct": 169.4, "rounded": False, "share_pct": 42.35})
+        self.assertTrue(may["items_listed_only"])
+        self.assertEqual([(r["key"], r["usd_bn"], r["yoy_pct"]) for r in may["items"]][:4], [("semiconductors", 37.16, 169.4), ("autos", 5.83, -5.9), ("computers", 4.18, 290.7), ("machinery", 3.82, -6.3)])
+        self.assertEqual(len({r["key"] for r in may["items"]}), len(may["items"]))           # 자동차 is not read out of 자동차부품, nor twice
+        june = K.read(LINES["2026-06 hwp sentences"], "2026-06")
+        self.assertEqual((june["chips"]["usd_bn"], june["chips"]["yoy_pct"], june["exports_usd_bn"]), (44.82, 199.5, 102.25))
+        by = {r["key"]: r for r in june["items"]}
+        self.assertEqual((by["autos"]["usd_bn"], by["auto_parts"]["usd_bn"], by["auto_parts"]["yoy_pct"]), (6.71, 1.74, -2.4))
+        text = "【총괄】‘25.7월 수출은 전년 동월 대비 5.9% 증가한 608.2억 달러, 수입은 0.7% 증가한 542.1억 달러, 무역수지는 66.1억 달러 흑자를 기록하였다."
+        self.assertIsNone(K.stated("반도체 수출은 메모리 반도체 (94.7 억 달러 , +39.3%) 를 중심으로", "반도체"))
+        self.assertEqual(K.stated("(IT) 반도체 수출(448.2억 달러, +199.5%)은", "반도체"), (44.82, 199.5))
+        self.assertIsNone(K.stated("자동차부품(17.4억 달러, △2.4%) 수출은", "자동차"))
+        part = K.read([text, "반도체 수출은 메모리 반도체 (94.7 억 달러 , +39.3%) 를 중심으로 역대 7 월 중 최대실적인 147.1 억 달러 (+31.6%) 를 기록하였다 ."], "2025-07")
+        self.assertEqual((part["chips"]["usd_bn"], part["chips"]["yoy_pct"]), (14.71, 31.6))
+
     def test_a_total_written_without_brackets_still_pairs_and_a_broken_table_is_refused(self):
         head = ["【총괄】‘26.10월 수출은 전년 동월 대비 93.7% 증가한 1,152.8억 달러, 수입은 36.0% 증가한 727.8억 달러, 무역수지는 425.0억 달러 흑자", "【 10월 20대 주요품목별 수출액(억 달러) 및 증감률(%) 】"]
         ok = K.read(head + ["반도체 자동차 총 수출액", "564 (+259) 65 (+18) 1,153 +94"], "2026-10")
