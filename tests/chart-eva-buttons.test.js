@@ -40,7 +40,7 @@ test('the chart bar has an EVA button and a Cost of capital button, right after 
   const before = [...ledger.peelEvaButtonsEngine(ENGINE, 'jh-chart-engine.js').matchAll(/<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g)].map((m) => m[1]);
   assert.equal(before.length, 44);
   const WORLD_DESKS = ['btn-gcyc', 'btn-grec', 'btn-tic', 'btn-port', 'btn-ptrd', 'btn-data', 'btn-geo', 'btn-bis', 'btn-euro', 'btn-gmac'];      // the ten world-map desks (2026-11-29, evening) stand after Global markets
-  assert.deepEqual(ids.filter((x) => x !== 'btn-eva' && x !== 'btn-coc' && x !== 'btn-cot' && x !== 'btn-gm' && x !== 'btn-instm' && x !== 'btn-ftd' && !WORLD_DESKS.includes(x)), before);     // COT extremes came after (2026-11-28)
+  assert.deepEqual(ids.filter((x) => x !== 'btn-eva' && x !== 'btn-coc' && x !== 'btn-cot' && x !== 'btn-gm' && x !== 'btn-instm' && x !== 'btn-ftd' && x !== 'btn-brw' && x !== 'btn-twn' && !WORLD_DESKS.includes(x)), before);     // COT extremes came after (2026-11-28)
 });
 
 test('each opens its own page in the chart\'s workspace, and the pages exist', () => {

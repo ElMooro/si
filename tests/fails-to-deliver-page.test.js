@@ -28,10 +28,11 @@ test('the whole table reads back as rows, and a board\'s whole list is the engin
   assert.deepEqual([stnd.sh, stnd.px, stnd.usd, stnd.run, stnd.k], [83000, 10, 830000, 24, 'Stock']);
   assert.ok(!('so' in ROWS.find((r) => r.s === 'FUND')), 'a figure the engine did not give is absent, not zero');
   for (const [key] of F.BOARDS) {
+    if (key === F.CLOSED_BOARD) continue;      // 2026-12-07: that board's list comes from the closed borrow table, not from this one (tests/fails-to-deliver-borrow.test.js)
     assert.ok(Array.isArray(FIX.desk.boards[key]), key + ' is a board the engine publishes');
     assert.deepEqual(F.boardRows(key, ROWS, FIX.desk.rules).map((r) => r.s), FIX.desk.boards[key].map((r) => r.s), key);
   }
-  assert.equal(Object.keys(FIX.desk.boards).length, F.BOARDS.length, 'no board of the engine is left off the page');
+  assert.equal(Object.keys(FIX.desk.boards).length, F.BOARDS.length - 1, 'no board of the engine is left off the page');
   assert.deepEqual(F.boardRows('nothing', ROWS), []);
 });
 

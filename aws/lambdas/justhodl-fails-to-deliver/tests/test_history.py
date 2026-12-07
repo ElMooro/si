@@ -155,10 +155,10 @@ class HistoryHandler(unittest.TestCase):
         db = self.bucket()
         out = self.base.engine(db).lambda_handler({}, None)
         self.assertEqual((out["version"], out["market_history"]["ok"], out["market_history"]["first"], out["market_history"]["last"], out["market_history"]["dates"], out["market_history"]["level"]),
-                         ("1.3.0", True, "2004-03-22", "2026-11-13", 5659, "normal"))
+                         ("1.4.0", True, "2004-03-22", "2026-11-13", 5659, "normal"))
         self.assertLess(db.writes.index("data/fails-to-deliver/market-history.json"), db.writes.index("data/fails-to-deliver.json"))
         d = json.loads(db.objects["data/fails-to-deliver/market-history.json"])
-        self.assertEqual((d["engine"], d["version"], d["kept_by"], d["table"], len(d["notes"])), ("justhodl-fails-to-deliver", "1.3.0", "justhodl-sec-ftd-history", "data/warm/sec-ftd-history/joined.json.gz", 8))
+        self.assertEqual((d["engine"], d["version"], d["kept_by"], d["table"], len(d["notes"])), ("justhodl-fails-to-deliver", "1.4.0", "justhodl-sec-ftd-history", "data/warm/sec-ftd-history/joined.json.gz", 8))
         self.assertEqual((d["quality"]["newest_date"], d["quality"]["archives"], d["quality"]["complete"], d["quality"]["half_months_not_listed_by_the_sec"]), ("2026-11-13", 439, True, []))
         self.assertLess(len(db.objects["data/fails-to-deliver/market-history.json"]), 1200000)
         desk = json.loads(db.objects["data/fails-to-deliver.json"])

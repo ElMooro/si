@@ -321,7 +321,7 @@ class Handler(unittest.TestCase):
         self.assertNotIn("so", fund)                                       # a share count of zero is no share count
         self.assertEqual(desk["table"], {"key": "data/fails-to-deliver/table.json", "rows": 5, "cols": list(B.COLS)})
         self.assertIs(desk["calls_eligible"], False)
-        self.assertEqual(len(desk["notes"]), 6)
+        self.assertEqual(len(desk["notes"]), 7)          # the borrow note came with engine 1.4.0
         self.assertEqual((desk["source"]["prices_set_aside"], desk["source"]["prices_set_aside_list"], desk["totals"]["off_scale"]), (0, [], {"usd": [], "shares": []}))
         wh = desk["warehouse"]
         self.assertEqual((wh["share_counts_through"], wh["split_months_read"], wh["counts_taken_back_before_a_split"], wh["missing"]), ("2026-11-20", ["2026-10", "2026-11"], 1, []))
@@ -382,6 +382,9 @@ class Handler(unittest.TestCase):
 sys.path.insert(0, HERE)
 from test_dealers import DealerHandler, DealerHistory, DealerMeasures  # noqa: E402,F401  (the Treasury and primary-dealer layer)
 from test_history import HistoryHandler, HistoryMeasures, HistoryOnTheRealRecord  # noqa: E402,F401  (stocks and funds since 2004)
+if __name__ == "__main__":
+    sys.modules.setdefault("run_tests", sys.modules["__main__"])
+from test_borrow import Handler as BorrowHandler, Layer as BorrowLayer  # noqa: E402,F401  (the borrow reading on the boards, engine 1.4.0)
 
 if __name__ == "__main__":
     unittest.main(verbosity=1)

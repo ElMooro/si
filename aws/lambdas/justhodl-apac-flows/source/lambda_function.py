@@ -559,7 +559,7 @@ def eastmoney_southbound():
 
 def lambda_handler(event=None, context=None):
     now = datetime.now(timezone.utc)
-    doc = {"engine": "justhodl-apac-flows", "version": "1.1.0",
+    doc = {"engine": "justhodl-apac-flows", "version": "1.2.0",
            "generated_at": now.isoformat(timespec="seconds"), "status": "LIVE",
            "thesis": "Taiwan/Korea foreign-flow leadership as an early read on US sectors",
            "sources": {}}
@@ -593,6 +593,18 @@ def lambda_handler(event=None, context=None):
             "note": "Booked orders lead shipments 1-3mo; the fundamental backdrop to the foreign-flow leadership signal."}
     except Exception as e:
         doc["taiwan_fundamentals"] = {"error": str(e)[:80]}
+    # Taiwan COMPANY SALES (2026-12-07): what the hardware chain's companies billed last month, as each filed it
+    # (justhodl-taiwan-revenue's reading, through the shared reader) - the hard figure beside the foreign-flow signal.
+    try:
+        import taiwan_read
+        tw_book = taiwan_read.load(s3, BUCKET)
+        doc["taiwan_company_sales"] = taiwan_read.brief(tw_book)
+        doc["taiwan_company_sales"]["headline"] = taiwan_read.headline(tw_book)
+        doc["sources"]["taiwan_company_sales"] = bool(doc["taiwan_company_sales"].get("ok"))
+    except Exception as e:
+        tw_book = None
+        doc["taiwan_company_sales"] = {"ok": False, "why": str(e)[:80]}
+        doc["sources"]["taiwan_company_sales"] = False
     # Korea per-stock (Naver — KRX blocks AWS) + TRUE market-wide via Naver index
     kr = korea_naver()
     try:
@@ -653,7 +665,12 @@ def lambda_handler(event=None, context=None):
                 verdict = "US extended, Asia foreign selling — caution"
             else:
                 verdict = "both soft"
-        bridges.append({"name": b["name"], "sector": b["sector"],
+        tw_sales = None
+        if tw_book and tw_book.get("ok") and b["tw_codes"]:
+            rows = [c for c in (taiwan_read.company(tw_book, code) for code in b["tw_codes"]) if c]
+            if rows:
+                tw_sales = [{"code": c["code"], "name": c["name"], "month": c["month"], "yoy": c["yoy"], "yoy_3m": c["yoy_3m"], "record": c["record"]} for c in rows]
+        bridges.append({"name": b["name"], "sector": b["sector"], "tw_monthly_sales": tw_sales,
                         "tw_foreign_net_shares": tw_sig, "kr_foreign_net_shares": kr_sig, "hk_southbound_net": hk_sig, "kr_codes": b["kr_codes"],
                         "us_etf": b["us_etf"], "us_names": b["us_names"],
                         "us_etf_ret5d": etf_ret or None, "us_name_ret5d": name_ret or None,

@@ -584,7 +584,7 @@ def gov_contract_events():
     return out
 
 
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 KEPT = {  # the kept documents the calendar draws on, and how old each may be before it is left out
     "econ": ("data/econ-calendar.json", 48),
     "earnings_wide": ("data/finviz-earnings-calendar.json", 96),
@@ -592,6 +592,7 @@ KEPT = {  # the kept documents the calendar draws on, and how old each may be be
     "lockup": ("data/lockup-expiration.json", 96),
     "quarter_end": ("data/rebalance-radar.json", 96),
     "russell": ("data/russell-recon-frontrun.json", 96),
+    "taiwan_sales": ("data/taiwan-revenue.json", 96),
 }
 HOLIDAYS_PREFIX = "data/warm/polygon-bank/market-holidays/"
 
@@ -674,6 +675,7 @@ def build(today=None, now=None):
         "lockup": ("LOCKUP", lambda d: CS.lockup_events(d, today, WINDOW_DAYS)),
         "quarter_end": ("QUARTER_END", lambda d: CS.quarter_end_events(d, today, WINDOW_DAYS)),
         "russell": ("REBALANCE", lambda d: CS.russell_events(d, today, WINDOW_DAYS)),
+        "taiwan_sales": ("TAIWAN_SALES", lambda d: CS.taiwan_sales_events(d, today, WINDOW_DAYS)),
     }
     for name, (label, fn) in wide.items():
         doc, hours, why = docs[name]

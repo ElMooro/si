@@ -34,6 +34,7 @@
     ["rises_usd", "Largest rises", "The largest increases in dollars from the settlement date before."],
     ["new_on_the_list", "New on the list", "Reported on the latest date and not on the date before."],
     ["threshold_like", "Threshold-like", "10,000 shares or more and at least 0.5% of shares outstanding, five settlement days in a row. This desk's arithmetic on Regulation SHO's test, not an exchange's official list."],
+    ["dear_to_borrow", "Failing and dear to borrow", "Balances of 10,000 shares or more whose borrow costs 10% a year or more, dearest first. The fee and the shares on offer are one broker's indicative figures from its public file, read once a day: not a quote, and other lenders differ."],
     ["standing", "Standing 13 days or more", "On the list thirteen or more settlement days in a row, with 10,000 shares or more on the latest date."],
     ["cleared", "Cleared", "On the list the date before and not reported on the latest date."]
   ];
@@ -51,6 +52,13 @@
     ["dov", "Days of volume", "dec", "Balance / average daily volume of the twenty sessions to the date"],
     ["mx", "Peak", "int", "Largest balance in the window"]
   ];
+
+  // beside a board's rows when the desk carries the borrow bank's reading (desk.borrow.ok): shown for the rows on the boards only
+  var BORROW_COLUMNS = [
+    ["bf", "Borrow fee", "fee", "One broker's indicative fee to borrow the shares, percent a year (not a quote)"],
+    ["ba", "To borrow", "avail", "Shares that broker shows on offer to borrow; its file stops counting at ten million"]
+  ];
+  var CLOSED_BOARD = "dear_to_borrow";               // its whole list is in the desk document: the borrow table itself is not published
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function isNum(v) { return typeof v === "number" && isFinite(v); }
@@ -107,6 +115,30 @@
     return [];
   }
 
+  /* the reading a board row carries in the desk document, kept beside the same symbol when a board is opened whole from the table
+     (the table has no borrow column: a symbol on no board shows a dash) */
+  function withBorrow(rows, boards) {
+    var by = {}, k, i, r;
+    for (k in boards || {}) for (i = 0; i < boards[k].length; i++) { r = boards[k][i]; if (r.bf != null || r.ba != null) by[r.s] = r; }
+    return rows.map(function (row) {
+      var b = by[row.s];
+      if (!b) return row;
+      var o = {}, key;
+      for (key in row) o[key] = row[key];
+      o.bf = b.bf; o.ba = b.ba; o.bf5 = b.bf5; if (b.bc) o.bc = b.bc;
+      return o;
+    });
+  }
+  function borrowLine(b) {
+    if (!b || !b.ok) return "";
+    return "Read " + day(b.day) + ": " + fmtInt(b.dear) + " of the " + fmtInt(b.with_a_reading) + " balances of 10,000 shares or more that the broker lists cost 10% a year or more" +
+      (isNum(b.very_dear) ? ", " + fmtInt(b.very_dear) + " of them 50% or more" : "") + (isNum(b.fee_median) ? "; the middle one costs " + b.fee_median.toFixed(2) + "%" : "") + ".";
+  }
+  function borrowTile(b) {
+    if (!b || !b.ok || !isNum(b.dear)) return null;
+    return ["Dear to borrow", fmtInt(b.dear), "of " + fmtInt(b.with_a_reading) + " failing 10,000+ shares cost 10% a year or more to borrow" + (isNum(b.very_dear) ? " · " + fmtInt(b.very_dear) + " cost 50%+" : "")];
+  }
+
   function sortRows(rows, key, dir) {
     var text = key === "s" || key === "n" || key === "k";
     return rows.slice().sort(function (a, b) {
@@ -128,6 +160,7 @@
                 "days_in_a_row", "days_listed_in_window", "last_date_on_list", "peak_shares", "peak_date", "average_20_dates", "shares_outstanding",
                 "pct_of_shares_outstanding", "threshold_like_days", "average_daily_volume", "days_of_volume"];
     var keys = ["s", "n", "k", "sh", "px", "usd", "psh", "chg", "chg_usd", "run", "days", "last", "mx", "mxd", "a20", "so", "pso", "thr", "adv", "dov"];
+    if (rows.some(function (r) { return r.bf != null || r.ba != null; })) { head = head.concat(["borrow_fee_pct_a_year", "shares_on_offer_to_borrow"]); keys = keys.concat(["bf", "ba"]); }
     function cell(v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
     return [head.join(",")].concat(rows.map(function (r) {
       return keys.map(function (k) { var v = r[k]; if ((k === "last" || k === "mxd") && isNum(v) && dates) v = dates[v]; return cell(v); }).join(",");
@@ -204,17 +237,20 @@
     if (kind === "usd") return fmtUsd(v);
     if (kind === "pct") return isNum(v) ? fmtPct(v, v < 1 ? 3 : 2) : "–";
     if (kind === "dec") return isNum(v) ? v.toFixed(v < 10 ? 2 : 1) : "–";
+    if (kind === "fee") return !isNum(v) ? "–" : '<span' + (isNum(r.bf5) && r.bf5 ? ' title="' + (r.bf5 > 0 ? "+" : "−") + Math.abs(r.bf5).toFixed(2) + ' points over five sessions"' : "") + (v >= 10 ? ' style="font-weight:700"' : "") + ">" + v.toFixed(v < 10 ? 2 : 1) + "%</span>";
+    if (kind === "avail") return r.bc ? "over 10m" : fmtShares(v);
     if (kind === "chg") return '<span style="color:' + (v > 0 ? INK.up : v < 0 ? INK.dn : INK.dim) + '">' + fmtSigned(v) + "</span>";
     return esc(v);
   }
-  function tableHtml(rows, state, dates, limit) {
+  function tableHtml(rows, state, dates, limit, columns) {
+    columns = columns || COLUMNS;
     var shown = limit && rows.length > limit ? rows.slice(0, limit) : rows;
-    var h = '<table class="ftd-table"><thead><tr>' + COLUMNS.map(function (c) {
+    var h = '<table class="ftd-table"><thead><tr>' + columns.map(function (c) {
       var on = state.sort === c[0];
       return '<th data-sort="' + c[0] + '" class="' + (c[2] === "sym" || c[2] === "text" ? "l" : "r") + (on ? " on" : "") + '" title="' + esc(c[3]) + '">' + esc(c[1]) + (on ? (state.dir === "asc" ? " ▲" : " ▼") : "") + "</th>";
     }).join("") + "</tr></thead><tbody>";
     h += shown.map(function (r) {
-      return "<tr>" + COLUMNS.map(function (c) { return '<td class="' + (c[2] === "sym" || c[2] === "text" ? "l" : "r") + '">' + cellHtml(r, c, dates) + "</td>"; }).join("") + "</tr>";
+      return "<tr>" + columns.map(function (c) { return '<td class="' + (c[2] === "sym" || c[2] === "text" ? "l" : "r") + '">' + cellHtml(r, c, dates) + "</td>"; }).join("") + "</tr>";
     }).join("");
     return h + "</tbody></table>";
   }
@@ -304,6 +340,8 @@
         ["Standing 13+ days", fmtInt(h.standing), "in a row, 10,000 shares or more"],
         ["Threshold-like", fmtInt(h.threshold_like), "five days at 0.5% of shares out (this desk's arithmetic)" + (h.share_count_set_aside ? " · " + h.share_count_set_aside + " share counts set aside" : "")]
       ];
+      var dearTile = borrowTile(S.desk.borrow);
+      if (dearTile) tiles.push(dearTile);
       $("ftd-glance").innerHTML = tiles.map(function (t) { return '<div class="ftd-tile"><div class="ftd-tl">' + esc(t[0]) + '</div><div class="ftd-tv">' + esc(t[1]) + '</div><div class="ftd-ts">' + esc(t[2]) + "</div></div>"; }).join("");
       var cls = h.by_class || {}, names = CLASSES.filter(function (c) { return cls[c]; });
       $("ftd-classes").innerHTML = names.map(function (c) {
@@ -329,18 +367,22 @@
           " <em>" + fmtInt(d.totals.securities[i]) + " securities</em>";
       });
     }
+    function borrowOn() { return !!(S.desk && S.desk.borrow && S.desk.borrow.ok); }
     function boardList() {
-      var whole = S.boardWhole && S.rows, rows = whole ? boardRows(S.board, S.rows, S.desk.rules) : (S.desk.boards[S.board] || []);
+      var whole = S.boardWhole && S.rows && S.board !== CLOSED_BOARD, rows = whole ? withBorrow(boardRows(S.board, S.rows, S.desk.rules), S.desk.boards) : (S.desk.boards[S.board] || []);
       if (S.boardSort) rows = sortRows(rows, S.boardSort.sort, S.boardSort.dir);
       return rows;
     }
     function drawBoards() {
-      var def = BOARDS.filter(function (b) { return b[0] === S.board; })[0], rows = boardList(), whole = S.boardWhole && S.rows;
-      $("ftd-board-tabs").innerHTML = BOARDS.map(function (b) { return '<button type="button" data-board="' + b[0] + '" class="' + (S.board === b[0] ? "on" : "") + '">' + esc(b[1]) + "</button>"; }).join("");
-      $("ftd-board-note").textContent = def[2];
+      var closed = S.board === CLOSED_BOARD, bw = S.desk.borrow || {}, shownBoards = BOARDS.filter(function (b) { return b[0] !== CLOSED_BOARD || borrowOn(); });
+      if (closed && !borrowOn()) { S.board = BOARDS[0][0]; closed = false; }
+      var def = BOARDS.filter(function (b) { return b[0] === S.board; })[0], rows = boardList(), whole = closed ? !!S.boardOpen : S.boardWhole && S.rows;
+      $("ftd-board-tabs").innerHTML = shownBoards.map(function (b) { return '<button type="button" data-board="' + b[0] + '" class="' + (S.board === b[0] ? "on" : "") + '">' + esc(b[1]) + "</button>"; }).join("");
+      $("ftd-board-note").textContent = def[2] + (closed ? " " + borrowLine(bw) : "");
       var cut = whole ? rows.length : Math.min(rows.length, S.boardOpen ? rows.length : 15);
-      $("ftd-board-body").innerHTML = rows.length ? tableHtml(rows, S.boardSort || {}, S.desk.dates, cut) : '<p class="ftd-fine">Nothing meets this rule on ' + esc(day(S.desk.as_of)) + ".</p>";
-      $("ftd-board-tools").innerHTML = '<span class="ftd-count">' + (whole ? "The whole list: " + fmtInt(rows.length) + " rows" : "Showing " + cut + " of the first " + rows.length) + "</span>" +
+      var more = closed && isNum(bw.dear) && bw.dear > rows.length ? " (the first " + fmtInt(rows.length) + " of " + fmtInt(bw.dear) + ")" : "";
+      $("ftd-board-body").innerHTML = rows.length ? tableHtml(rows, S.boardSort || {}, S.desk.dates, cut, borrowOn() ? COLUMNS.concat(BORROW_COLUMNS) : COLUMNS) : '<p class="ftd-fine">Nothing meets this rule on ' + esc(day(S.desk.as_of)) + ".</p>";
+      $("ftd-board-tools").innerHTML = '<span class="ftd-count">' + (whole ? "The whole list: " + fmtInt(rows.length) + " rows" + more : closed ? "Showing " + cut + " of " + rows.length : "Showing " + cut + " of the first " + rows.length) + "</span>" +
         (whole ? "" : '<button type="button" class="ftd-btn" id="ftd-board-open">Open the whole list</button>') +
         '<button type="button" class="ftd-btn" id="ftd-board-csv">Save as a file</button>';
     }
@@ -420,6 +462,8 @@
         st.dir = st.sort === a ? (st.dir === "desc" ? "asc" : "desc") : (a === "s" || a === "n" || a === "k" ? "asc" : "desc"); st.sort = a;
         return inAll ? drawAll() : drawBoards();
       }
+      if (t.id === "ftd-board-open" && S.board === CLOSED_BOARD) { S.boardOpen = true; return drawBoards(); }
+      if (t.id === "ftd-board-csv" && S.board === CLOSED_BOARD) return download("fails-to-deliver-" + S.board + "-" + S.desk.as_of + ".csv", csv(boardList(), S.desk.dates));
       if (t.id === "ftd-board-open") { S.boardOpen = true; drawBoards(); return loadTable().then(function () { S.boardWhole = true; drawBoards(); drawAll(); }); }
       if (t.id === "ftd-board-csv") return (S.boardWhole ? Promise.resolve() : loadTable().then(function () { S.boardWhole = true; drawBoards(); drawAll(); })).then(function () { download("fails-to-deliver-" + S.board + "-" + S.desk.as_of + ".csv", csv(boardList(), S.desk.dates)); });
       if (t.id === "ftd-all-open") { t.textContent = "Reading the whole table…"; return loadTable().then(function () { S.boardWhole = true; drawAll(); drawBoards(); }); }
@@ -447,7 +491,7 @@
     });
   }
 
-  return { mount: mount, KEYS: KEYS, BOARDS: BOARDS, COLUMNS: COLUMNS, CLASSES: CLASSES, CLASS_INK: CLASS_INK, METRICS: METRICS, bucketOf: bucketOf, rowsOf: rowsOf, boardRows: boardRows, offScale: offScale,
+  return { mount: mount, KEYS: KEYS, BOARDS: BOARDS, COLUMNS: COLUMNS, CLASSES: CLASSES, CLASS_INK: CLASS_INK, METRICS: METRICS, bucketOf: bucketOf, rowsOf: rowsOf, boardRows: boardRows, BORROW_COLUMNS: BORROW_COLUMNS, CLOSED_BOARD: CLOSED_BOARD, withBorrow: withBorrow, borrowLine: borrowLine, borrowTile: borrowTile, cellHtml: cellHtml, offScale: offScale,
            sortRows: sortRows, filterRows: filterRows, csv: csv, seriesOf: seriesOf, symbolStats: symbolStats, stackModel: stackModel, niceMax: niceMax, chartSymbol: chartSymbol,
            fmtUsd: fmtUsd, fmtShares: fmtShares, fmtInt: fmtInt, fmtPct: fmtPct, fmtSigned: fmtSigned, fmtPx: fmtPx, day: day, shortDay: shortDay, tableHtml: tableHtml, barsSvg: barsSvg };
 });

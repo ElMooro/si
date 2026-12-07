@@ -29,7 +29,12 @@ import boto3
 
 from signals_emit import log_signal, yprice
 
-VERSION = "1.1.0"
+try:
+    import borrow_read          # aws/shared, bundled beside this file: the one reader of the closed borrow bank
+except Exception:  # noqa: BLE001 - the book never waits for the borrow table
+    borrow_read = None
+
+VERSION = "1.2.0"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 
 
@@ -94,6 +99,40 @@ def rj(key):
         return json.loads(s3.get_object(Bucket=S3_BUCKET, Key=key)["Body"].read())
     except Exception:
         return {}
+
+
+def borrow_context(rows, client=None):
+    """What each name in the book costs to borrow and how many shares are on offer (2026-12-07), from the borrow bank's
+    table: the carry a short pays, beside the row. The book's membership, scores, confidence and grades do not use it.
+    Returns the document's `borrow_context` block; a row with a reading gains `borrow`."""
+    if borrow_read is None:
+        return {"ok": False, "why": "the reader is not in this build"}
+    try:
+        book = borrow_read.load(client or s3, S3_BUCKET)
+        if not book.get("ok"):
+            return borrow_read.source(book)
+        got = borrow_read.excerpt(book, [r["ticker"] for r in rows])
+        dear, scarce = [], []
+        for r in rows:
+            b = got.get(r["ticker"])
+            if not b:
+                continue
+            r["borrow"] = {"fee_pct": b["fee"], "level": borrow_read.level(b["fee"]), "shares_on_offer": b["available"],
+                           "more_than_shown": b["capped"], "fee_change_5_sessions": b["fee_5d"],
+                           "carry_1m_pct": borrow_read.carry_pct(b["fee"], 30), "carry_3m_pct": borrow_read.carry_pct(b["fee"], 91)}
+            if borrow_read.is_dear(b):
+                r["borrow"]["dear"] = True
+                dear.append(r["ticker"])
+            if borrow_read.is_scarce(b):
+                r["borrow"]["scarce"] = True
+                scarce.append(r["ticker"])
+        note = borrow_read.source(book, shown=len(got))
+        note.update(matched=len(got), of=len(rows), dear=dear, scarce=scarce,
+                    use="context beside each row: what the short costs to carry over one and three months; "
+                        "the book's membership, scores, confidence and grades do not use it")
+        return note
+    except Exception as e:  # noqa: BLE001 - the book publishes without the reading and says so
+        return {"ok": False, "why": "the borrow reading was left out: %s" % type(e).__name__}
 
 
 def add(lens_map, tk, lens, pts):
@@ -225,6 +264,7 @@ def lambda_handler(event, context):
         if _cc:
             _r["census_context"] = _cc
     rows = rows[:20]
+    borrow_note = borrow_context(rows)
 
     tbl = ddb.Table("justhodl-signals")
     logged = 0
@@ -252,6 +292,7 @@ def lambda_handler(event, context):
            "accounting_context": fs["research_context"],
            "capital_structure_context": sf["research_context"],
            "input_eligibility": {"beneish_fail": False, "forensic_flag": False},
+           "borrow_context": borrow_note,
            "book": rows,
            "lens_weights": {"dark_distribution": 25, "forensic_flag": 0,
                             "beneish_fail": 0, "ladder_break_200": 20,

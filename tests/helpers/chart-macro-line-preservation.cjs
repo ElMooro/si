@@ -754,11 +754,48 @@ function peelChartTabsHtml(raw,file){
 // selling is extremely important to me and i want to implement it to the fullest"): one button + click right before 13F on the chart's
 // bar (13F and Leaders stay neighbours), its workspace entry (institutional-money.html) before 13F's, and one cache-bust beside the
 // world desks' in each of chart.html's two script addresses. Peeled before every older peel: the world desks' peel takes this off first.
+// 2026-12-07: two buttons for the two new banks' pages (Khalid: "also add a tab for each on chart.html"): Borrow cost right after Fails
+// to deliver (the short side stands together: Fails to deliver | Borrow cost | Institutional money | 13F | Leaders) and Taiwan sales right
+// after Global macro, the last of the world desks, before Auction; each with its click and its workspace entry (borrow-cost.html,
+// taiwan-revenue.html), and one cache-bust beside Fails to deliver's in each of chart.html's two script addresses. The newest layer: the
+// Fails to deliver peel takes it off first.
+function peelBankTabsEngine(raw,file){
+ const AFTER="e1dbfb39b52e95c9fce37ff9121093a305920a26d6632bbe204daab5b4a7c2e9";
+ const BEFORE="261ed998e2e9589e0a01d22f97a2974161bd0f7d4f27d8cbd348614ea4cfd09c";
+ const LINES=["      \"<button class='wsico wsdesk' id=btn-brw title='Borrow cost · what a short costs today: an indicative borrow fee and the shares on offer for about 19,000 US tickers, the dearest names and the fees on the move'><span class=g>Brw</span><span class=l>Borrow cost</span></button>\"+\n",
+  "    var bbrw=document.getElementById(\"btn-brw\"); if(bbrw) bbrw.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"borrow\"); };\n",
+  "      \"<button class='wsico wsdesk' id=btn-twn title='Taiwan monthly sales · every Taiwan-listed company, month by month: the chip and server hardware chain, weeks before US earnings'><span class=g>TW</span><span class=l>Taiwan sales</span></button>\"+\n",
+  "    var btwn=document.getElementById(\"btn-twn\"); if(btwn) btwn.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"taiwansales\"); };\n"];
+ if(file!=='jh-chart-engine.js'||hash(raw)!==AFTER)return raw;
+ for(const line of LINES){assert.equal(raw.split(line).length,2,'jh-chart-engine.js bank tabs line');raw=raw.replace(line,'');}
+ assert.equal(hash(raw),BEFORE,'jh-chart-engine.js');
+ return raw;
+}
+function peelBankTabsRail(raw,file){
+ const AFTER="9ea9944ceedf8e48419eeed003758fdbc40feed459149c4cbcd9e74bf9018d8b";
+ const BEFORE="b592ba9a92d47efa8b7fe980e73d04c098b3217fa98444898e1175878a52f811";
+ const LINES=["      borrow: [\"Borrow cost · an indicative borrow fee and the shares on offer, the dearest names and the fees on the move\", \"/borrow-cost.html\"],\n",
+  "      taiwansales: [\"Taiwan monthly sales · the chip and server hardware chain, month by month\", \"/taiwan-revenue.html\"],\n"];
+ if(file!=='jh-chart-tvrail.js'||hash(raw)!==AFTER)return raw;
+ for(const line of LINES){assert.equal(raw.split(line).length,2,'jh-chart-tvrail.js bank tabs entry');raw=raw.replace(line,'');}
+ assert.equal(hash(raw),BEFORE,'jh-chart-tvrail.js');
+ return raw;
+}
+function peelBankTabsHtml(raw,file){
+ const AFTER="1470494ff6410a4fe93c82b0c3cb5609c082ead0006d7731be71c166368ebb8d";
+ const BEFORE="aa80b878840313229187ab6c99c7ba17f3b443a90e63eabd9b204e8af0e1c2b2";
+ const PAIRS=[["&im=20261130&ftd=20261203&bnk=20261207&marks=20261119", "&im=20261130&ftd=20261203&marks=20261119"], ["&im=20261130&ftd=20261203&bnk=20261207&us10y=20261021c", "&im=20261130&ftd=20261203&us10y=20261021c"]];
+ if(file!=='chart.html'||hash(raw)!==AFTER)return raw;
+ for(const [from,to] of PAIRS){assert.equal(raw.split(from).length,2,'chart.html bank tabs cache-bust');raw=raw.replace(from,to);}
+ assert.equal(hash(raw),BEFORE,'chart.html');
+ return raw;
+}
 // 2026-12-03: the Fails to deliver button (Khalid: "the fails to deliver should have its own engine and its own tab easily accessible on
 // chart.html"): one button + click right before Institutional money on the chart's bar (ICE BofA | Fails to deliver | Institutional money |
 // 13F | Leaders - 13F and Leaders stay neighbours), its workspace entry before that desk's (fails-to-deliver.html), and one cache-bust
 // beside Institutional money's in each of chart.html's two script addresses. The newest layer: the Institutional money peel takes it off first.
 function peelFtdEngine(raw,file){
+ raw=peelBankTabsEngine(raw,file);
  const AFTER="261ed998e2e9589e0a01d22f97a2974161bd0f7d4f27d8cbd348614ea4cfd09c";
  const BEFORE="55a4c2d07a88570f056ec0d9e28de33909a3da01ca017ff95e19d866b650f7f1";
  const BTN="      \"<button class='wsico wsdesk' id=btn-ftd title='Fails to deliver · shares that failed to be delivered, for every security and settlement date, from the SEC file; opens on the chart symbol'><span class=g>FTD</span><span class=l>Fails to deliver</span></button>\"+\n";
@@ -771,6 +808,7 @@ function peelFtdEngine(raw,file){
  return raw;
 }
 function peelFtdRail(raw,file){
+ raw=peelBankTabsRail(raw,file);
  const AFTER="b592ba9a92d47efa8b7fe980e73d04c098b3217fa98444898e1175878a52f811";
  const BEFORE="01629644db6f450c71bd32ba8a0f84dd4e7389d1362778cb31af3fa38bff8490";
  const LINE="      ftd: [\"Fails to deliver · the SEC balance of failed deliveries, every security and settlement date\", \"/fails-to-deliver.html\"],\n";
@@ -781,6 +819,7 @@ function peelFtdRail(raw,file){
  return raw;
 }
 function peelFtdHtml(raw,file){
+ raw=peelBankTabsHtml(raw,file);
  const AFTER="aa80b878840313229187ab6c99c7ba17f3b443a90e63eabd9b204e8af0e1c2b2";
  const BEFORE="c4e766e69396c943e49f04807f61ddc935dbda5644adfdfcc77fe4f1e9ab665c";
  const PAIRS=[["&wd=20261129&im=20261130&ftd=20261203&marks=20261119", "&wd=20261129&im=20261130&marks=20261119"], ["&wd=20261129&im=20261130&ftd=20261203&us10y=20261021c", "&wd=20261129&im=20261130&us10y=20261021c"]];
@@ -1036,4 +1075,4 @@ function normalize(raw,file){raw=peelHeldByFundsEngine(raw,file);raw=peelHeldByF
 const adaptations=require('../fixtures/chart-macro-line/test-adaptations.json');
 function normalizeLegacyTest(raw,file){const row=adaptations[file];if(!row||hash(raw)!==row.after_sha256)return raw;
  const old=fs.readFileSync(path.join(R,row.before_path),'utf8');assert.equal(hash(old),row.before_sha256,file);return old;}
-module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelFtdEngine,peelFtdRail,peelFtdHtml,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
+module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelBankTabsEngine,peelBankTabsRail,peelBankTabsHtml,peelFtdEngine,peelFtdRail,peelFtdHtml,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};

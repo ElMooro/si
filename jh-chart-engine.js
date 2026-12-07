@@ -5448,6 +5448,7 @@ else if(o.id==="rvol"){
       "<button class='wsico wsdesk' id=btn-bis title='BIS cross-border · international banks’ claims on each country, on a world map'><span class=g>BIS</span><span class=l>Cross-border</span></button>"+
       "<button class='wsico wsdesk' id=btn-euro title='Eurodollar · offshore dollar funding research, with banks’ cross-border claims on a world map'><span class=g>€$</span><span class=l>Eurodollar</span></button>"+
       "<button class='wsico wsdesk' id=btn-gmac title='Global macro · each country’s composite, regime, unemployment, PMI and industrial production, on a world map'><span class=g>Mac</span><span class=l>Global macro</span></button>"+
+      "<button class='wsico wsdesk' id=btn-twn title='Taiwan monthly sales · every Taiwan-listed company, month by month: the chip and server hardware chain, weeks before US earnings'><span class=g>TW</span><span class=l>Taiwan sales</span></button>"+
       "<button class='wsico wsdesk' id=btn-auc title='Treasury Auctions'><span class=g>Auc</span><span class=l>Auction</span></button>"+
       "<button class='wsico wsdesk' id=btn-corm title='Correlation Matrix'><span class=g>▣</span><span class=l>Corr</span></button>"+
       "<button class='wsico wsdesk' id=btn-etf title='ETF Desk'><span class=g>Ⓔ</span><span class=l>ETF</span></button>"+
@@ -5462,6 +5463,7 @@ else if(o.id==="rvol"){
       "<button class='wsico wsdesk' id=btn-soma title='Fed securities held outright · every H.4.1 line on FRED'><span class=g>Fed</span><span class=l>Outright</span></button>"+
       "<button class='wsico wsdesk' id=btn-bofa title='ICE BofA indices · spreads, yields and total return'><span class=g>ICE</span><span class=l>BofA</span></button>"+
       "<button class='wsico wsdesk' id=btn-ftd title='Fails to deliver · shares that failed to be delivered, for every security and settlement date, from the SEC file; opens on the chart symbol'><span class=g>FTD</span><span class=l>Fails to deliver</span></button>"+
+      "<button class='wsico wsdesk' id=btn-brw title='Borrow cost · what a short costs today: an indicative borrow fee and the shares on offer for about 19,000 US tickers, the dearest names and the fees on the move'><span class=g>Brw</span><span class=l>Borrow cost</span></button>"+
       "<button class='wsico wsdesk' id=btn-instm title='Institutional money · every 13F manager, every fund’s flows and holdings, and the funds that hold each stock'><span class=g>I$</span><span class=l>Institutional money</span></button>"+
       "<button class='wsico wsdesk' id=btn-13f title='13F · Institutional holdings'><span class=g>🏦</span><span class=l>13F</span></button>"+
       "<button class='wsico wsdesk' id=btn-ldr title='Leaders · industry leaders vs S&P 500'><span class=g>👑</span><span class=l>Leaders</span></button>"+
@@ -5546,6 +5548,7 @@ else if(o.id==="rvol"){
     var bbis=document.getElementById("btn-bis"); if(bbis) bbis.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("bisxb"); };
     var beuro=document.getElementById("btn-euro"); if(beuro) beuro.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("eurodollar"); };
     var bgmac=document.getElementById("btn-gmac"); if(bgmac) bgmac.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("globalmacro"); };
+    var btwn=document.getElementById("btn-twn"); if(btwn) btwn.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("taiwansales"); };
     var bauc=document.getElementById("btn-auc"); if(bauc) bauc.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("auction"); };
     var bcm=document.getElementById("btn-corm"); if(bcm) bcm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("corr"); };
     var betf=document.getElementById("btn-etf"); if(betf) betf.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("etf"); };
@@ -5560,6 +5563,7 @@ else if(o.id==="rvol"){
     var bsoma=document.getElementById("btn-soma"); if(bsoma) bsoma.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("soma"); };
     var bbofa=document.getElementById("btn-bofa"); if(bbofa) bbofa.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("bofa"); };
     var bftd=document.getElementById("btn-ftd"); if(bftd) bftd.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("ftd"); };
+    var bbrw=document.getElementById("btn-brw"); if(bbrw) bbrw.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("borrow"); };
     var binstm=document.getElementById("btn-instm"); if(binstm) binstm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("instmoney"); };
     var b13f=document.getElementById("btn-13f"); if(b13f) b13f.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("13f"); };
     var bldr=document.getElementById("btn-ldr"); if(bldr) bldr.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("leaders"); };

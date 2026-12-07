@@ -33,6 +33,15 @@ body{background:#060a12;color:var(--text-primary);font-family:Inter,system-ui,sa
 </section>
 <footer class="max-w-[1200px] mx-auto px-4 pb-12 text-xs text-[var(--text-muted)]">Feed: short-book.json · Sources: dark-pool · share-flows · forensic-screen · chart-patterns · accumulation-radar. Graded via justhodl-signals (type: short-book, benchmark = pair ETF). Research only — not investment advice.</footer>
 <script>
+// what the short costs to carry (engine 1.2.0): one broker's indicative borrow fee and shares on offer, beside the lenses
+function borrowLine(b){
+  if(!b||b.fee_pct==null)return '';
+  var fee=+b.fee_pct,parts=['borrow '+fee.toFixed(fee<10?2:1)+'% a year'+(b.dear?' (dear)':'')];
+  if(b.more_than_shown)parts.push('over 10m shares on offer');
+  else if(b.shares_on_offer!=null)parts.push(Number(b.shares_on_offer).toLocaleString('en-US')+' shares on offer'+(b.scarce?' (scarce)':''));
+  if(b.carry_3m_pct!=null)parts.push('costs '+(+b.carry_3m_pct).toFixed(2)+'% over three months');
+  return '<div class="borrow-line" title="One broker\u2019s indicative figures from its public file, read once a day: not a quote" style="font-size:.62rem;color:var(--text-muted);margin-top:4px">'+parts.join(' \u00b7 ')+'</div>';
+}
 fetch('https://justhodl-data-proxy.raafouis.workers.dev/data/short-book.json?ts='+Date.now())
 .then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
 .then(d=>{
@@ -42,7 +51,7 @@ fetch('https://justhodl-data-proxy.raafouis.workers.dev/data/short-book.json?ts=
     <span style="font-weight:800;color:var(--red)">${r.ticker}</span>
     <span>${r.score}</span>
     <span class="hide-m text-[var(--text-secondary)]">${r.pair_etf||'SPY'}${r.sector?'<div style="font-size:.6rem;color:var(--text-muted)">'+r.sector+'</div>':''}</span>
-    <span>${(r.lenses||[]).map(l=>'<span class="lens">'+l.replace('forensic:','')+'</span>').join('')}</span>
+    <span>${(r.lenses||[]).map(l=>'<span class="lens">'+l.replace('forensic:','')+'</span>').join('')}${borrowLine(r.borrow)}</span>
     <span class="hide-m" style="text-align:right;color:var(--text-secondary)">${r.mark!=null?(+r.mark).toFixed(2):'—'}</span>
   </div>`).join('')||'<div class="text-xs text-[var(--text-muted)] py-4">No name clears ≥2 independent bear lenses today.</div>';
 }).catch(e=>{document.getElementById('updated').textContent='load error: '+e.message;});

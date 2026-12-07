@@ -82,6 +82,7 @@
   .type-IPO, .type-LOCKUP { background: rgba(245,158,11,0.14); color: var(--amber); }
   .type-QUARTER_END, .type-OPEX, .type-VIX_EXPIRY { background: rgba(168,85,247,0.12); color: var(--purple); }
   .type-MARKET_HOLIDAY { background: rgba(239,68,68,0.12); color: var(--red); }
+  .type-TAIWAN_SALES { background: rgba(245,158,11,0.14); color: var(--amber); }
   .type-FDA, .type-GOV_CONTRACT { background: rgba(34,197,94,0.14); color: var(--green); }
   .event-title a { color: inherit; text-decoration: underline dotted; }
 
@@ -181,7 +182,7 @@ function applyFilters(events) {
 }
 
 const TYPE_NAMES = { ECON: 'Economic', EARNINGS_ACTUAL: 'Reported', IPO: 'IPO', LOCKUP: 'Lock-up', QUARTER_END: 'Quarter-end',
-  MARKET_HOLIDAY: 'Holiday', OPEX: 'OPEX', VIX_EXPIRY: 'VIX expiry', FDA: 'FDA', GOV_CONTRACT: 'Contracts' };
+  MARKET_HOLIDAY: 'Holiday', OPEX: 'OPEX', VIX_EXPIRY: 'VIX expiry', FDA: 'FDA', GOV_CONTRACT: 'Contracts', TAIWAN_SALES: 'Taiwan sales' };
 function escHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function embedded() { try { return window.top !== window && typeof window.top.jhOpenSymbol === 'function'; } catch (e) { return false; } }
 function titleHtml(e) {

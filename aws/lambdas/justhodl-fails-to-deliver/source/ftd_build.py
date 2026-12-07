@@ -19,7 +19,7 @@ Nothing is imputed: a date with no row for a security is "not reported", never a
 from datetime import date
 import math
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 FIELDS = ("settlement_date", "reported_symbol", "reported_description", "fail_balance_shares", "reported_previous_day_price")
 BOARD = 60                      # rows a board carries; the whole table is its own document
 THRESHOLD_SHARES = 10000        # Regulation SHO's threshold test: 10,000 shares or more ...
@@ -40,6 +40,9 @@ PRICE_NEAR_DATES = 10           # ... each within this many settlement dates, is
 OFF_SCALE = 4.0                 # a date over this many times the value 96% of dates stand at or under is off the chart's scale
 OFF_SCALE_SHARE = 0.04
 OFF_SCALE_MOST = 3              # more dates than this over the bound: the series is simply uneven, nothing is off the scale
+BORROW_DEAR = 10.0             # percent a year: a failing balance whose borrow costs this much or more is on the dear-to-borrow board
+BORROW_VERY_DEAR = 50.0
+BORROW_BOARD = 400             # that board carries its whole list up to this many rows (the borrow table itself is not published)
 
 
 def number(text):
@@ -341,6 +344,44 @@ def boards(rows):
         "standing": top([r for r in on if r["run"] >= STANDING_DAYS and r["sh"] >= THRESHOLD_SHARES], lambda r: (-(r["usd"] or 0), r["s"])),
         "cleared": top([r for r in rows if r["sh"] == 0 and r["psh"] > 0], lambda r: (-r["psh"], r["s"])),
     }
+
+
+def borrow_layer(rows, lists, look):
+    """The boards with a borrow reading beside each row that has one, a board of failing balances that are dear to borrow,
+    and the count behind it. `look(symbol)` gives {"fee", "available", "capped", "fee_5d", ...} or None (borrow_read.look on
+    the bank's table). Rows are copied: the table's rows are left as they were, so the reading is published for the rows on
+    the boards only - never the table. Returns (boards, summary, symbols shown with a reading)."""
+    read = {}
+
+    def reading(symbol):
+        if symbol not in read:
+            got = look(symbol)
+            read[symbol] = got if isinstance(got, dict) and (got.get("fee") is not None or got.get("available") is not None) else None
+        return read[symbol]
+
+    on = [r for r in rows if r["sh"] >= THRESHOLD_SHARES]
+    fees = sorted(b["fee"] for b in (reading(r["s"]) for r in on) if b and b.get("fee") is not None)
+    dear = [r for r in on if (reading(r["s"]) or {}).get("fee") is not None and reading(r["s"])["fee"] >= BORROW_DEAR]
+    dear.sort(key=lambda r: (-reading(r["s"])["fee"], -(r["usd"] or 0), r["s"]))
+    out = dict(lists)
+    out["dear_to_borrow"] = dear[:BORROW_BOARD]
+    shown = set()
+    for name, items in out.items():
+        copies = []
+        for r in items:
+            c, b = dict(r), reading(r["s"])
+            if b:
+                c["bf"], c["ba"], c["bf5"] = b.get("fee"), b.get("available"), b.get("fee_5d")
+                if b.get("capped"):
+                    c["bc"] = 1                      # the publisher's file stops counting at ten million shares: "more than"
+                shown.add(r["s"])
+            copies.append(c)
+        out[name] = copies
+    mid = (fees[(len(fees) - 1) // 2] + fees[len(fees) // 2]) / 2.0 if fees else None
+    summary = {"failing_threshold_shares": len(on), "with_a_reading": len(fees), "fee_median": None if mid is None else round(mid, 3),
+               "dear": len(dear), "very_dear": sum(1 for f in fees if f >= BORROW_VERY_DEAR), "over_100": sum(1 for f in fees if f >= 100.0),
+               "dear_usd": round(sum(r["usd"] or 0 for r in dear), 2), "dear_listed": len(out["dear_to_borrow"]), "tickers_shown": len(shown)}
+    return out, summary, sorted(shown)
 
 
 def headline(tot, rows, n_dates):

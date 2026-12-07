@@ -103,6 +103,34 @@ def test_calendar_rules():
     check(all(date.fromisoformat(e["date"]).weekday() == 2 for e in CS.vix_expiry_events(date(2026, 1, 1), 400)), "always a Wednesday")
 
 
+def taiwan(month="2026-10", filing="2026-11", filed=13):
+    return {"schema": "taiwan-revenue.v1", "ok": True, "month": month,
+            "chain": {"all": {"companies": 54, "yoy": 65.95}, "pulse": {"companies": 54, "growing": 53, "at_record": 27}},
+            "in_progress": {"month": filing, "filed": 254, "expected": 1990, "chain_filed": filed}}
+
+
+def test_taiwan_monthly_sales():
+    # 2026-12-07: the reading's last whole month is October (whole on 10 November); November is being filed, due 10 December
+    ev = CS.taiwan_sales_events(taiwan(), date(2026, 12, 7), 60)
+    check([(e["date"], e["title"]) for e in ev] == [
+        ("2026-11-10", "Taiwan hardware chain: October sales +66.0% on the year"),
+        ("2026-12-10", "Taiwan monthly sales due: November"),
+        ("2027-01-11", "Taiwan monthly sales due: December")], "the month last filed whole, then each deadline in the window: %s" % [(e["date"], e["title"]) for e in ev])
+    check(all(SHAPE <= set(e) and e["type"] == "TAIWAN_SALES" and e["impact"] in CS.IMPACTS and e["url"] == "/taiwan-revenue.html" for e in ev), "the calendar's own fields")
+    check("13 of 54 chain companies have filed so far" in ev[1]["subtitle"] and "filed so far" not in ev[2]["subtitle"], "who has filed is said of the month being filed only")
+    check("53 of 54 chain companies growing, 27 at a record" in ev[0]["subtitle"], "the whole month's breadth")
+    check(date(2027, 1, 10).weekday() == 6 and CS._deadline(2027, 1) == date(2027, 1, 11) and CS._deadline(2026, 12) == date(2026, 12, 10), "a deadline on a weekend moves to the Monday")
+    # the day after the deadline the bank's reading moves on a month; the calendar follows it
+    later = CS.taiwan_sales_events(taiwan("2026-11", "2026-12", 0), date(2026, 12, 11), 60)
+    check([e["date"] for e in later] == ["2026-12-10", "2027-01-11"], "after the month turns (10 February is a day past the window): %s" % [e["date"] for e in later])
+    check(later[0]["title"] == "Taiwan hardware chain: November sales +66.0% on the year", later[0]["title"])
+    check("filed so far" not in later[1]["subtitle"], "nobody has filed December yet: nothing is said")
+    for nothing in (None, {}, {"ok": False, "why": "no month is whole yet"}, {"month": "bad"}, {"month": "2026-10"}):
+        got = CS.taiwan_sales_events(nothing, date(2026, 12, 7), 60)
+        check(all(e["title"].startswith("Taiwan monthly sales due") for e in got), "without a reading there is no figure: %s" % got)
+    check(CS.taiwan_sales_events(taiwan(), date(2026, 12, 7), 60, back_days=10)[0]["date"] == "2026-12-10", "a month that became whole long ago is not listed again")
+
+
 def test_dedupe():
     a = {"date": "2026-12-18", "type": "EARNINGS", "title": "X earnings", "ticker": "X", "source": "one"}
     b = dict(a, source="two")

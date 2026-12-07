@@ -57,6 +57,11 @@ import dealer_fails as D
 import ftd_build as B
 import ftd_history as H
 
+try:
+    import borrow_read as BR          # aws/shared, bundled beside this file: the one reader of the closed borrow bank
+except Exception:  # noqa: BLE001 - the desk never waits for the borrow table
+    BR = None
+
 ENGINE = "justhodl-fails-to-deliver"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SUMMARY = "data/squeeze-fuel.json"
@@ -105,6 +110,7 @@ NOTES = [
     "Dollars are shares at the SEC's own price column: the security's closing price on the day before. A price over ten times, or under a tenth of, the prices reported on both sides of it is a misprint in the file: it is set aside and that balance carries no dollar figure.",
     "A balance is in the shares of its own date, so the share count is taken back before any split executed after that date; where two readings of the count are held the larger is used. A balance above half the count is set aside and no figure is made from it.",
     "The threshold-like list applies Regulation SHO's test (10,000 shares or more and at least 0.5% of shares outstanding, five settlement days in a row) to these balances. It is this desk's arithmetic, not an exchange's official threshold list.",
+    "The borrow fee and the shares on offer beside a board's rows are one broker's indicative figures from its public file of shortable stocks, read once a day. They are not a quote and other lenders differ; they are of the day the file was read, while a balance is of its settlement date a few weeks earlier. They are shown for the rows on the boards only.",
 ]
 
 s3 = boto3.client("s3", config=Config(max_pool_connections=40, retries={"max_attempts": 4, "mode": "standard"}))
@@ -244,6 +250,27 @@ def enrichment(symbols, as_of, missing, dates=()):
     return classes, listed_names, shares, volume, sessions_read, counted
 
 
+def borrow_boards(rows, lists):
+    """The boards with the borrow bank's reading on their rows and the dear-to-borrow board; the desk's `borrow` block.
+    Without the table the boards are as they were and the block says why. The reading is published for the rows on the
+    boards only (borrow_read.excerpt refuses more): the bank's table stays closed."""
+    if BR is None:
+        return dict(lists, dear_to_borrow=[]), {"ok": False, "why": "the reader is not in this build"}
+    try:
+        book = BR.load(s3, S3_BUCKET)
+        if not book.get("ok"):
+            return dict(lists, dear_to_borrow=[]), BR.source(book)
+        out, summary, shown = B.borrow_layer(rows, lists, lambda symbol: BR.look(book, symbol))
+        BR.excerpt(book, shown)                           # more tickers than an excerpt may carry: refused here, nothing published
+        note = BR.source(book, shown=len(shown))
+        note.update(summary, dear_from_pct=B.BORROW_DEAR, very_dear_from_pct=B.BORROW_VERY_DEAR, board_rows=B.BORROW_BOARD,
+                    fields={"bf": "indicative borrow fee, percent a year", "ba": "shares on offer to borrow", "bc": "1 when the file says more than ten million",
+                            "bf5": "change in the fee over five sessions, points"})
+        return out, note
+    except Exception as e:  # noqa: BLE001 - the desk publishes without the reading and says so
+        return dict(lists, dear_to_borrow=[]), {"ok": False, "why": "the borrow reading was left out: %s" % type(e).__name__}
+
+
 def dealer_layer(generated):
     """The Treasury and primary-dealer document, or the reason it could not be built: (document, None) or (None, why)."""
     try:
@@ -364,6 +391,7 @@ def lambda_handler(event=None, context=None):
         "history": {"prefix": FOLDER + "h/", "files": len(buckets), "rule": "two hex digits: the low byte of the 32-bit FNV-1a hash of the symbol", "symbols": len(symbols)},
         "calls_eligible": False, "sizing_eligible": False, "forecast_qualified": False,
     }
+    desk["boards"], desk["borrow"] = borrow_boards(rows, desk["boards"])
     dealers, dealers_why = dealer_layer(generated)
     desk["dealers"] = dealer_summary(dealers, dealers_why)
     dealers_raw = None if dealers is None else _encode(dealers)
@@ -381,13 +409,18 @@ def lambda_handler(event=None, context=None):
               "dealers": {"ok": dealers is not None, "reason": dealers_why, "bytes": None if dealers_raw is None else len(dealers_raw),
                           "as_of": None if dealers is None else dealers["as_of"], "weeks": None if dealers is None else len(dealers["weeks"]),
                           "highest_level": None if dealers is None else dealers["headline"]["highest_level_name"]},
+              "borrow": {k: desk["borrow"].get(k) for k in ("ok", "why", "day", "with_a_reading", "dear", "very_dear", "tickers_shown")},
               "market_history": {"ok": market is not None, "reason": market_why, "bytes": None if market_raw is None else len(market_raw),
                                  "first": None if market is None else market["first"], "last": None if market is None else market["last"],
                                  "dates": None if market is None else len(market["dates"]), "level": None if market is None else market["headline"]["level"]}}
     if dry:
         result.update(history_written=None, seconds=round(time.time() - t0, 1), headline=head,
-                      boards={k: [[r["s"], r["usd"], r["sh"], r["run"]] for r in v[:8]] for k, v in desk["boards"].items()})
-        print(json.dumps({k: v for k, v in result.items() if k not in ("headline", "boards")}))
+                      boards={k: [[r["s"], r["usd"], r["sh"], r["run"]] for r in v[:8]] for k, v in desk["boards"].items()},
+                      borrow_note=desk["borrow"],
+                      borrow_boards={k: [[r["s"], r.get("bf"), r.get("ba"), r.get("bc", 0), r.get("bf5"), r["usd"], r["sh"]] for r in desk["boards"][k][:12]]
+                                     for k in ("dear_to_borrow", "largest_usd", "largest_stocks_usd", "threshold_like")},
+                      borrow_rows_with_a_reading={k: sum(1 for r in v if "bf" in r or "ba" in r) for k, v in desk["boards"].items()})
+        print(json.dumps({k: v for k, v in result.items() if k not in ("headline", "boards", "borrow_note", "borrow_boards", "borrow_rows_with_a_reading")}))
         return result
     try:
         was = (_doc(STATE).get("history") or {})

@@ -172,6 +172,58 @@ def russell_events(doc, today, window_days):
     }]
 
 
+MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December")
+TAIWAN_PAGE = "/taiwan-revenue.html"
+
+
+def _deadline(year, month):
+    """The 10th of a month, moved to the Monday after when it falls on a weekend: by when Taiwan-listed companies file the month before."""
+    d = date(year, month, 10)
+    return d + timedelta(days={5: 2, 6: 1}.get(d.weekday(), 0))
+
+
+def taiwan_sales_events(doc, today, window_days, back_days=45):
+    """Taiwan's monthly company sales (the kept reading data/taiwan-revenue.json): every listed company files the month's
+    revenue by the 10th of the next one - the chip and server hardware chain's figures weeks before a US quarter is
+    reported. One event for each deadline in the window, and one for the month last filed whole."""
+    if not isinstance(doc, dict) or doc.get("ok") is False or not doc.get("month"):
+        return []
+    chain = ((doc.get("chain") or {}).get("all") or {})
+    beat = ((doc.get("chain") or {}).get("pulse") or {})
+    part = doc.get("in_progress") or {}
+    out = []
+    try:
+        y, m = int(str(doc["month"])[:4]), int(str(doc["month"])[5:7])
+    except ValueError:
+        return []
+
+    def after(year, month, k=1):
+        month += k
+        return year + (month - 1) // 12, (month - 1) % 12 + 1
+
+    whole = _deadline(*after(y, m))                       # the day the last whole month became whole
+    yoy = _num(chain.get("yoy"))
+    if today - timedelta(days=back_days) <= whole <= today and yoy is not None:
+        out.append({"date": whole.isoformat(), "time": None, "type": "TAIWAN_SALES",
+                    "title": "Taiwan hardware chain: %s sales %+.1f%% on the year" % (MONTHS[m - 1], yoy),
+                    "subtitle": "%s of %s chain companies growing, %s at a record; TSMC, Hon Hai, Quanta and 51 more, as each filed it" % (
+                        beat.get("growing"), beat.get("companies"), beat.get("at_record")),
+                    "impact": "MEDIUM", "source": "Taiwan monthly sales bank (kept document)", "url": TAIWAN_PAGE, "size_billions": None, "period": doc["month"]})
+    for k in (2, 3, 4):
+        yy, mm = after(y, m, k)
+        due = _deadline(yy, mm)
+        if due < today or due > today + timedelta(days=window_days):
+            continue
+        fy, fm = after(y, m, k - 1)                        # the month being filed by that deadline
+        sub = "Every Taiwan-listed company files its month by the 10th: TSMC, Hon Hai, Quanta and the rest of the chip and server chain"
+        if k == 2 and part.get("month") == "%04d-%02d" % (fy, fm) and part.get("chain_filed"):
+            sub += "; %s of %s chain companies have filed so far" % (part.get("chain_filed"), chain.get("companies") or beat.get("companies"))
+        out.append({"date": due.isoformat(), "time": None, "type": "TAIWAN_SALES", "title": "Taiwan monthly sales due: %s" % MONTHS[fm - 1],
+                    "subtitle": sub, "impact": "MEDIUM", "source": "Taiwan monthly sales bank (kept document)", "url": TAIWAN_PAGE, "size_billions": None,
+                    "period": "%04d-%02d" % (fy, fm)})
+    return out
+
+
 def holiday_events(rows, today, window_days):
     """Exchange closures and early closes. rows: the banked Polygon upcoming-holidays list (one row per exchange)."""
     cutoff = today + timedelta(days=window_days)

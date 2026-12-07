@@ -39,7 +39,12 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 
-VERSION = "1.0.0"
+try:
+    import taiwan_read          # aws/shared, bundled beside this file: the one reader of the Taiwan monthly-sales reading
+except Exception:  # noqa: BLE001 - the stack never waits for it
+    taiwan_read = None
+
+VERSION = "1.1.0"
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/ai-infra-stack.json"
 FMP = managed_secret(('FMP', 'FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
@@ -86,6 +91,48 @@ LAYERS = [
      ["EQIX", "DLR", "IRM"], ["REIT - Specialty"]),
 ]
 
+
+
+# Which groups of Taiwan's hardware chain read on which layer of the stack (2026-12-07). Taiwan-listed companies file their
+# revenue every month, by the 10th of the next one: the layer's fundamentals weeks before a US quarter is reported.
+TAIWAN_ROLES = {
+    "silicon": (["Chip design"], "the same business: Taiwan's chip designers"),
+    "equipment": (["Chip equipment and test"], "the same business: Taiwan's chip equipment and test makers"),
+    "memory": (["Memory"], "the same business: Taiwan's memory makers"),
+    "foundry": (["Foundry", "Packaging and test"], "the same business: Taiwan's foundries and their packaging and test houses"),
+    "networking": (["Networking and connectors"], "the same business: Taiwan's switch and connector makers"),
+    "cooling": (["Power and cooling"], "the same business: Taiwan's power-supply and cooling makers"),
+    "datacenter_buildout": (["Server makers", "Server mechanics"], "what goes into the datacenters: the servers and racks Taiwan's makers ship"),
+}
+
+
+def taiwan_layer(stack, names, client=None):
+    """Taiwan's monthly company sales beside the stack (context: no composite uses it). Each layer with a matching group
+    gains `taiwan_sales`; a name that is itself a Taiwan filer with a US listing (TSM, UMC, ASX) gains its own month in
+    `taiwan_monthly_sales`. Returns the document's `taiwan_chain` block."""
+    if taiwan_read is None:
+        return {"ok": False, "why": "the reader is not in this build"}
+    try:
+        book = taiwan_read.load(client or s3, S3_BUCKET)
+        block = taiwan_read.brief(book)
+        if not block.get("ok"):
+            return block
+        for layer in stack:
+            roles, relation = TAIWAN_ROLES.get(layer.get("layer"), (None, None))
+            reading = taiwan_read.roles(book, roles) if roles else None
+            if reading:
+                layer["taiwan_sales"] = dict(reading, relation=relation)
+        filers = taiwan_read.us_listed(book)
+        for row in names:
+            own = filers.get(row.get("symbol"))
+            if own:
+                row["taiwan_monthly_sales"] = {k: own.get(k) for k in ("month", "revenue_twd_bn", "yoy", "mom", "yoy_3m", "quickening", "record")}
+        block["headline"] = taiwan_read.headline(book)
+        block["layers_with_a_reading"] = [layer["layer"] for layer in stack if "taiwan_sales" in layer]
+        block["use"] = "context beside each layer and each Taiwan filer: composites, heat and picks do not use it"
+        return block
+    except Exception as e:  # noqa: BLE001 - the stack publishes without the reading and says so
+        return {"ok": False, "why": "the Taiwan reading was left out: %s" % type(e).__name__}
 
 
 def _volatility_research_abstention():
@@ -318,6 +365,8 @@ def lambda_handler(event, context):
         })
         all_names.extend(rows)
 
+    taiwan = taiwan_layer(stack, all_names)
+
     # cross-stack top picks — small-cap tilted (composite already includes cap boost)
     top = sorted(all_names, key=lambda x: x["composite"], reverse=True)
     top_small = [x for x in top if x["is_small_cap"]][:15]
@@ -335,6 +384,7 @@ def lambda_handler(event, context):
             "top_picks": top[:20], "top_small_cap_picks": top_small,
         },
         "stack": stack,
+        "taiwan_chain": taiwan,
         "methodology": {
             "membership": "curated canonical seeds per layer (always shown) + universe names in layer "
                           "industries that are signal-backed (flow signal or >15% 1M)",
@@ -345,7 +395,7 @@ def lambda_handler(event, context):
         },
         "sources": ["universe", "FMP price-change+profile", "options-flow", "stealth-accumulation",
                     "short-pressure", "microcap-float-squeeze", "finra-short", "volatility-squeeze",
-                    "pre-pump-signals", "revenue-acceleration", "bottleneck-boom"],
+                    "pre-pump-signals", "revenue-acceleration", "bottleneck-boom", "taiwan-revenue (monthly company sales, context)"],
         "disclaimer": "Curated taxonomy + live overlays. Real data, research only — not advice.",
         "elapsed_s": round(time.time() - t0, 2),
     }
