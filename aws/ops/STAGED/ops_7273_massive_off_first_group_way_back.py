@@ -39,6 +39,9 @@ def main():
                "meaning": "every engine answers its Massive requests from the warehouse first and asks Massive only for what the warehouse does not hold; "
                           "the engines named in except stay in auto (Massive first, the warehouse on a refusal)",
                "except_added": before.get("except_added"), "undid": {"set_by": before.get("set_by"), "set_at": before.get("set_at")}, "to_go_back": {"massive": "auto"}}
+        for carried in ("coin_day_final_after_hours", "coin_day_note"):          # settings of the switch that are not about who asks Massive
+            if carried in before:
+                doc[carried] = before[carried]
         body = json.dumps(doc, indent=1).encode()
         s3.put_object(Bucket=BUCKET, Key=MS.SWITCH_KEY, Body=body, ContentType="application/json", CacheControl="no-store")
         after = json.loads(s3.get_object(Bucket=BUCKET, Key=MS.SWITCH_KEY)["Body"].read())

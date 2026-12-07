@@ -97,6 +97,9 @@ def main():
                           "the engines named in except stay in auto (Massive first, the warehouse on a refusal)",
                "first_group_off_since": before.get("set_at"), "except_added": before.get("except_added"),
                "to_go_back": {"massive": "first", "except": EXCEPT}}
+        for carried in ("coin_day_final_after_hours", "coin_day_note"):          # settings of the switch that are not about who asks Massive
+            if carried in before:
+                doc[carried] = before[carried]
         body = json.dumps(doc, indent=1).encode()
         real_raw, saved = MS._raw, os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
         decided = {}
