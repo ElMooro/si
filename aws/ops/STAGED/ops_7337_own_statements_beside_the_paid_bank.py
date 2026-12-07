@@ -233,6 +233,21 @@ def main():
                     mapping[(path, sym, day)] = (got, row)
                 r.log("**%s** - %d paid files read, %d paid rows for the sampled companies, %d matched to a row of ours; fiscal year and period named alike in %d (%.1f%%)" % (
                     path, files, len(theirs), pairs, label_same, 100.0 * label_same / max(1, pairs)))
+                newest_theirs = {}
+                for (sym, day) in theirs:
+                    newest_theirs[sym] = max(day, newest_theirs.get(sym, ""))
+                ahead = Counter()
+                behind = []
+                for sym, day in newest_theirs.items():
+                    if sym not in by_symbol:
+                        ahead["the own bank does not stand in"] += 1
+                        continue
+                    last = max(by_symbol[sym])
+                    gap = _o(last) - _o(day)
+                    ahead["the same newest period" if abs(gap) <= 7 else "ours is newer" if gap > 0 else "ours is OLDER"] += 1
+                    if gap < -7:
+                        behind.append("%s %s<%s" % (sym, last, day))
+                r.log("   newest period held, company by company: %s%s" % (dict(ahead), ("; older, e.g. " + ", ".join(sorted(behind)[:14])) if behind else ""))
                 for line in score.lines(S.COLUMNS[path][len(S.LABELS):]):
                     r.log(line)
             return mapping
