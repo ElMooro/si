@@ -33,6 +33,8 @@ REGIONS = {
     "CIS": ("cis", "CIS"), "베트남": ("vietnam", "Vietnam"),
 }
 TOTAL = ("총수출액", "총수출", "전체", "합계")
+SAME = r"(?:(?!다\.).)"   # any character that does not end the sentence
+SHARE = (7.0, 75.0)       # semiconductors have been 12 to 52 percent of Korea's exports; a figure outside this band is a part or a slip
 
 
 class Shape(ValueError):
@@ -194,7 +196,7 @@ def year_line(flat, month, what):
 
 
 def regions(lines, month):
-    """Exports by major region: [{key, name, ko, usd_bn, yoy_pct}]; [] when the release has no such table."""
+    """Exports by major region: [{key, name, ko, usd_bn, yoy_pct}]; [] when the release has no such table in this layout."""
     toks = tokens(lines)
     want = str(int(month[5:]))
     for i, tok in enumerate(toks):
@@ -211,7 +213,7 @@ def regions(lines, month):
             names.append(toks[j])
             j += 1
         if j >= len(toks) or not names:
-            raise Shape("the regions table has no row of amounts")
+            continue
         j += 1
         amounts = []
         while j < len(toks) and NUMBER.match(toks[j]) and len(amounts) < len(names):
@@ -225,7 +227,7 @@ def regions(lines, month):
             changes.append(signed(m.group(1), m.group(2)))
             j += 1
         if not (len(names) == len(amounts) == len(changes)):
-            raise Shape("the regions table does not pair up: %d names, %d amounts, %d changes" % (len(names), len(amounts), len(changes)))
+            continue                                    # a table of another layout (an annex): not this one
         out = []
         for name, amount, change in zip(names, amounts, changes):
             if name in TOTAL:
@@ -288,11 +290,11 @@ def read(lines, month):
     chips = next((r for r in rows if r["key"] == "semiconductors"), None)
     if chips is None or chips.get("rounded"):
         said = None
-        m = re.search(r"반도체수출은.{0,220}?([\d,]+\.\d+)억달러\(([+%s]?)([\d,]+(?:\.\d+)?)%%\)를기록" % SIGNS, flat)
+        m = re.search(r"반도체수출은" + SAME + r"{0,220}?([\d,]+\.\d+)억달러\(([+%s]?)([\d,]+(?:\.\d+)?)%%\)를기록" % SIGNS, flat)
         if m:
             said = (number(m.group(1)) / 10, signed(m.group(2), m.group(3)))
         else:
-            m = re.search(r"반도체수출은.{0,160}?([+%s]?)([\d,]+(?:\.\d+)?)%%(증가|감소)한([\d,]+\.\d+)억달러" % SIGNS, flat)
+            m = re.search(r"반도체수출은" + SAME + r"{0,160}?([+%s]?)([\d,]+(?:\.\d+)?)%%(증가|감소)한([\d,]+\.\d+)억달러" % SIGNS, flat)
             if m:
                 said = (number(m.group(4)) / 10, signed(m.group(1), m.group(2)) * (1 if m.group(3) == "증가" else -1))
         if said and (chips is None or (abs(said[0] - chips["usd_bn"]) <= 0.06 and abs(said[1] - chips["yoy_pct"]) <= 0.6)):
@@ -304,8 +306,9 @@ def read(lines, month):
         chips = {"key": "semiconductors", "name": "Semiconductors", "ko": "반도체", "usd_bn": amount, "yoy_pct": change, "rounded": True}
     if chips is None or "exports_usd_bn" not in out:
         raise Shape("no exports total or no semiconductor figure in the release")
-    if not (0 < chips["usd_bn"] < out["exports_usd_bn"]):
-        raise Shape("semiconductor exports outside the month's total")
+    share = 100 * chips["usd_bn"] / out["exports_usd_bn"] if out["exports_usd_bn"] > 0 else 0
+    if not (SHARE[0] <= share <= SHARE[1]):
+        raise Shape("the semiconductor figure found (%s) is %.1f%% of the month's exports: not the product's total" % (chips["usd_bn"], share))
     out["chips"] = {"usd_bn": chips["usd_bn"], "yoy_pct": chips["yoy_pct"], "rounded": chips.get("rounded", False),
                     "share_pct": round(100 * chips["usd_bn"] / out["exports_usd_bn"], 2)}
     return out

@@ -43,8 +43,10 @@ DOCUMENT = "data/korea-trade.json"
 PACE = 1.0
 REFUSALS = 4
 PAGES_FIRST, PAGES_DAILY = 8, 1
-MOST_NEW = 40
+MOST_NEW = 24
 MOST_PAGE, MOST_FILE = 3_000_000, 40_000_000
+DROPPED = ("RemoteDisconnected", "ConnectionReset", "IncompleteRead", "TimeoutError", "timeout")
+AGAIN = 6.0
 TRIES = 4                 # a listed month that could not be read is tried on this many runs, then left until its page changes
 
 
@@ -115,7 +117,10 @@ def read_release(month, article, href, fetch, pause):
         return out, raw, "page"
     except korea_release.Shape as exc:
         why = "page: %s" % exc
-    for name, link in order(hangul_docs.attachments(raw)):
+    files = hangul_docs.attachments(raw)
+    if files and not order(files):
+        why += "; attached only as %s, which this bank does not open" % ", ".join(sorted({(re.search(r"\.(pdf|xlsx|xls|zip|png|jpg)\b", n.lower()) or [0, "a file"])[1] for n, _ in files}))
+    for name, link in order(files):
         pause()
         blob = fetch(urllib.parse.urljoin(BOARD, link), MOST_FILE)
         what = hangul_docs.kind(blob)
@@ -158,9 +163,17 @@ def run(s3, fetch, now, dry=False, log=print, sleep=time.sleep, pages=None, most
         asked += 1
         try:
             raw = fetch(url, most_bytes)
-        except Refused:
-            refusals += 1
-            raise
+        except Refused as first:
+            if not any(word in str(first) for word in DROPPED):
+                refusals += 1
+                raise
+            sleep(AGAIN)                               # a dropped connection is asked once more, after a pause
+            asked += 1
+            try:
+                raw = fetch(url, most_bytes)
+            except Refused:
+                refusals += 1
+                raise
         refusals = 0
         return raw
 
