@@ -9,7 +9,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   var KEY = "data/borrow-desk.json";
-  var HUE = "#5598e7";
+  var HUE = "#f0b429";                 // the site's accent: one series, one hue
   // [column, heading, what it is, text column]
   var HEADS = [
     ["ticker", "Ticker", "open the chart", 1], ["name", "Name", "from the warehouse's list of listings", 1], ["class", "Kind", "", 1],

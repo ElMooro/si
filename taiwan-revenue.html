@@ -64,13 +64,15 @@ table.tw-table tbody tr:hover{background:var(--panel2)}
 .tw-zh{color:var(--dim);font-size:11px;margin-left:6px}
 .tw-flag{display:inline-block;padding:1px 7px;border-radius:5px;font-family:var(--mono);font-size:10px;color:var(--txt);background:var(--panel2);border:1px solid var(--line2)}
 .tw-spark{display:block;width:120px;height:26px}
-.tw-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:14px}
+.tw-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px}
 .tw-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
 .tw-progress{display:block;width:100%;height:14px;margin:8px 0 12px}
 @media(max-width:720px){
   .container{padding:16px 12px 48px}
   .tw-tv{font-size:18px}
   .tw-q{width:100%}
+  .tw-zh{display:none}
+  #tw-companies table.tw-table th:nth-child(3),#tw-companies table.tw-table td:nth-child(3){display:none}
 }
 </style>
 </head>
@@ -97,7 +99,7 @@ table.tw-table tbody tr:hover{background:var(--panel2)}
 
   <section id="s-groups" data-jh-sec="2">
     <h2>The hardware chain by what it makes <span class="sub">revenue on the year, companies that filed both months</span></h2>
-    <div class="tw-chartwrap" data-jh-chrome="1"><div id="tw-groups"></div><p class="tw-fine">Blue is growth on the year, red a fall. Hover a bar for the three-month figure.</p></div>
+    <div class="tw-chartwrap" data-jh-chrome="1"><div id="tw-groups"></div><p class="tw-fine">A bar to the right of the line is growth on the year; to the left, in red, a fall. Hover a bar for the three-month figure.</p></div>
   </section>
 
   <section id="s-companies" data-jh-sec="3">
@@ -132,7 +134,7 @@ table.tw-table tbody tr:hover{background:var(--panel2)}
   </section>
 </div>
 
-<script src="/jh-taiwan-revenue.js?v=20261207a"></script>
+<script src="/jh-taiwan-revenue.js?v=20261207b"></script>
 <script>
 (function(){ if(window.JHTaiwanRevenue) window.JHTaiwanRevenue.mount(window); })();
 </script>

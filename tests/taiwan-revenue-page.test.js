@@ -33,17 +33,17 @@ test('the glance tiles are the engine\'s own figures', () => {
   assert.equal((F.tilesHtml(DOC).match(/class="tw-tile"/g) || []).length, 6);
 });
 
-test('one bar for each part of the chain, blue for growth and red for a fall, its figure beside it', () => {
+test('one bar for each part of the chain, to the right for growth and to the left in red for a fall, its figure beside it', () => {
   const groups = DOC.chain.groups;
   const svg = F.groupsSvg(groups);
   const bars = [...svg.matchAll(/<rect x="[\d.]+" y="\d+" width="([\d.]+)" height="20" rx="4" fill="(#[0-9a-f]{6})"><title>([^<]+)<\/title>/g)];
   assert.equal(bars.length, groups.length);
   assert.deepEqual(groups.map((g) => g.role), DOC.chain.roles, 'in the engine\'s order');
-  assert.ok(bars.every((m) => m[2] === '#5598e7'), 'every group grew in this document');
+  assert.ok(bars.every((m) => m[2] === '#f0b429'), 'every group grew in this document');
   bars.forEach((m, i) => assert.ok(m[3].startsWith(groups[i].role + ': ' + F.pct(groups[i].yoy) + ' on the year'), groups[i].role));
   const mixed = F.groupsSvg([{ role: 'A', yoy: 50, yoy_3m: 40, quickening: 1, companies: 2, revenue: 5e6 }, { role: 'B', yoy: -25, yoy_3m: -20, quickening: -3, companies: 1, revenue: 1e6 }, { role: 'C', yoy: null }]);
   const two = [...mixed.matchAll(/<rect x="([\d.]+)" y="\d+" width="([\d.]+)"[^>]*fill="(#[0-9a-f]{6})"/g)];
-  assert.deepEqual(two.map((m) => m[3]), ['#5598e7', '#d05555']);
+  assert.deepEqual(two.map((m) => m[3]), ['#f0b429', '#e07a6a']);
   assert.ok(Math.abs(+two[0][2] / +two[1][2] - 2) < 0.02, 'lengths are in proportion');
   assert.ok(Math.abs(+two[1][1] + +two[1][2] - +two[0][1]) < 0.2, 'both start at the same zero line');
   assert.match(mixed, />−25\.0% · 1 company · NT\$1\.00bn</);

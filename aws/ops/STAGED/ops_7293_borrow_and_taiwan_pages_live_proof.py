@@ -80,8 +80,8 @@ def main():
             desk["day"], comma(desk["market"]["tickers"]), {k: len(b["rows"]) for k, b in boards.items()}, tw["month"], len(tw["chain"]["companies"]), (tw.get("in_progress") or {}).get("month")))
 
         r.section("1. the site serves the pages")
-        want = {"/borrow-cost.html": ['id="bc-host"', "jh-borrow-cost.js", 'data-jh-sec="4"'], "/jh-borrow-cost.js": ["JHBorrowCost", "boardHtml", "historySvg"],
-                "/taiwan-revenue.html": ['id="tw-host"', "jh-taiwan-revenue.js", 'data-jh-sec="8"'], "/jh-taiwan-revenue.js": ["JHTaiwanRevenue", "groupsSvg", "filingHtml"]}
+        want = {"/borrow-cost.html": ['id="bc-host"', "jh-borrow-cost.js?v=20261207b", 'data-jh-sec="4"'], "/jh-borrow-cost.js": ["JHBorrowCost", "boardHtml", "historySvg"],
+                "/taiwan-revenue.html": ['id="tw-host"', "jh-taiwan-revenue.js?v=20261207b", 'data-jh-sec="8"', "to the left, in red, a fall"], "/jh-taiwan-revenue.js": ["JHTaiwanRevenue", "groupsSvg", "filingHtml"]}
         served = {}
         for _ in range(44):
             served = {}

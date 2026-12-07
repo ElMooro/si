@@ -68,7 +68,7 @@ test('the glance counts are the engine\'s, and every ticker with a fee is in one
   assert.equal(t[2][2], '50.0% of the names with a fee');
   assert.equal((F.tilesHtml(DOC).match(/class="bc-tile"/g) || []).length, 6);
   const svg = F.bandsSvg(DOC.bands);
-  const bars = [...svg.matchAll(/<rect x="130" y="\d+" width="([\d.]+)" height="20" rx="4" fill="#5598e7"><title>([^<]+)<\/title>/g)];
+  const bars = [...svg.matchAll(/<rect x="130" y="\d+" width="([\d.]+)" height="20" rx="4" fill="#f0b429"><title>([^<]+)<\/title>/g)];
   assert.equal(bars.length, DOC.bands.length);
   assert.equal(DOC.bands.reduce((s, b) => s + b.tickers, 0), DOC.market.with_fee);
   const widest = Math.max(...bars.map((m) => +m[1]));

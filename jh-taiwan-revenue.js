@@ -9,7 +9,7 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   var KEY = "data/taiwan-revenue.json";
-  var UP = "#5598e7", DOWN = "#d05555";
+  var UP = "#f0b429", DOWN = "#e07a6a";     // the site's accent for growth, its red for a fall; the figure stands beside every bar
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   // [key, heading, what it is, text column]
   var COMPANY = [
