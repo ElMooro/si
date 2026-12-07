@@ -213,7 +213,8 @@ def run(s3, now, event=None, log=print, clock=time.time):
             event.get("beside") or (not dry and whole and (now.weekday() == BESIDE_WEEKDAY or not score))):
         theirs, years = paid_years(s3, set(panel))
         pairs = [p for t, by_day in theirs.items() for p in B.beside(panel[t], by_day)]
-        score = {"as_of": stamp[:10], "companies": len(theirs), "company_years": len(pairs), "years_of_the_paid_source": years, "lines": B.score(pairs)}
+        if pairs:                                    # nothing of the paid source read: the score kept stands, and the next whole run tries again
+            score = {"as_of": stamp[:10], "companies": len(theirs), "company_years": len(pairs), "years_of_the_paid_source": years, "lines": B.score(pairs)}
 
     all_rows = [rows[t] for t in sorted(rows)]
     counts = {"companies": len(all_rows), "without_a_history": len(none), "fiscal_years": sum(r[4] for r in all_rows), "quarters": sum(r[5] for r in all_rows),
