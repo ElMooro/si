@@ -14,6 +14,8 @@ Two settings are this engine's alone (the fleet's stand-in is not changed by the
     (the answer's label carries the day the list was written); every other engine keeps the 45-day rule
 
 Measured 2026-12-07 (ops 7279, 7280): what the chart draws of these names is the same with Massive on and off.
+Rehearsed on the real warehouse with Massive off (ops 7283): 46,651 names in the five lists, the counts of the
+directory's last own build, read by the engine's own HTTP helper and paging loop; nothing reached Massive.
 To take the door out: config.json's handler back to lambda_function.lambda_handler.
 """
 LISTS_KEPT_DAYS = 3650
