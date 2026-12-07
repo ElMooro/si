@@ -110,6 +110,16 @@ def main():
         try:
             micro = doc("data/microcap-float-squeeze.json")
             ctx = micro.get("borrow_context") or {}
+            # found 2026-12-07 on the page: the price columns read Unavailable. Counted here on every run (not part of this change).
+            outcomes, priced = {}, 0
+            for x in micro.get("request_records") or []:
+                priced += bool((x.get("price_evidence") or {}).get("records"))
+                for a in x.get("acquisitions") or []:
+                    if isinstance(a, dict):
+                        k = "%s: %s%s" % (a.get("endpoint"), a.get("status"), (" (HTTP %s)" % a.get("http_status")) if a.get("http_status") else "")
+                        outcomes[k] = outcomes.get(k, 0) + 1
+            r.log("its price step, as it has been: %d of %d records carry price rows; what its requests met: %s" % (
+                priced, len(micro.get("request_records") or []), clean(json.dumps(dict(sorted(outcomes.items(), key=lambda kv: -kv[1])[:8])))[:600]))
             if micro.get("version") != "1.2.0":
                 wait("microcap float squeeze has not run since its deploy (document of version %s, generated %s); its evening run is about 22:00 UTC" % (micro.get("version"), str(micro.get("generated_at"))[:16]))
             else:

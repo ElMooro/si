@@ -1671,3 +1671,27 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
 
 ## Traps banked - ops 7294-7297, the two banks in the engines and a chart button each (2026-12-07)
 - `aws/shared/borrow_read.py` is the ONE reader of the closed borrow table: an engine publishes the reading for the rows on its own boards only (`excerpt()` refuses more than 800 tickers); only justhodl-borrow-bank and justhodl-borrow-desk name `borrow-bank/` keys (a deployment test holds it). `aws/shared/taiwan_read.py` reads `data/taiwan-revenue.json`; `roles()` sums the whole month's group figures, never companies' newest rows (a company that already filed the next month is on another month). ops 7296 is APPLY ONCE (it runs justhodl-fails-to-deliver): never re-run; ops 7295 and 7297 are the re-runnable ones. Traps: a handler that asks the clock needs its test table dated against today, not a fixed day; the desk page writes tile labels and table headings in capitals (compare without regard to case); the chart's bar folds away when the pointer leaves it - move the pointer to the top before EACH click or the second click times out; fourteen columns ran off the right edge at 1440 px - LOOK at the screenshot of the board the change is about; `tests/test_offline_pages.py` fails in the sandbox on the committed tree too (forbidden subprocess), not a regression; another lane's hardened research engines (asia-leads, boom-stage, squeeze-pretrigger, microcap-float-squeeze) are not edited - build beside.
+
+## Traps banked - ops 7298-7306, the four research engines take the banks; Taiwan export orders repaired (2026-12-07)
+- **An engine whose own `tests/run_tests.py` is held byte for byte by a preservation record cannot take a comment line to
+  select it for a deploy** (microcap-float-squeeze: two records; squeeze-pretrigger: its own). Deploy such engines BY NAME:
+  `gh workflow run deploy-lambdas.yml --ref main -f function="a b c"` (a space-separated list works; the dispatch
+  ignores `[skip-deploy]`). Their new tests go in `tests/deployment/` (run before every engine deploy), not in the engine's file.
+- **A preservation record that pins files other lanes later change turns the engine's gate red and nobody notices**:
+  squeeze-pretrigger could not be deployed from 2026-11-20 to 2026-12-07. Record each later change exactly beside the
+  reviewed ones (`later_edits`, `schedule_changes`); do NOT append to `edits` - the site's own preservation chain
+  (`tests/helpers/squeeze-research-preservation.cjs`) reads `edits` after peeling its newer layers and breaks.
+- **Re-serialise a pinned JSON record only after proving the round trip is byte for byte** (indent, escaping, CRLF: the
+  microcap delta is CRLF with `ensure_ascii=True`). Otherwise patch it textually.
+- **A strict-evidence engine takes a closed source as CONTEXT, never as evidence**: a labelled block with its own flags
+  (`original_retained_under_public_sources: False`), the withheld fields left `None`, nothing captured into the public
+  `sources/` folder, the reader looked up with `globals().get(...)` so the isolated test namespace runs without it.
+- **A hardened engine that keeps every input whole takes the PUBLISHED excerpt of a closed bank** (squeeze-pretrigger
+  reads `data/borrow-desk.json`), never the closed table.
+- **`x >= floor` is False for NaN**: a banding function falls through to its lowest band. Clean a provider's row to
+  finite numbers before banding it.
+- **Taiwan's ministry statistics host refuses cloud addresses (403 from its site shield) under any honest client**; the
+  open-data platform's copy answers but lags by months (2026-07 on 2026-12-07); the national statistics database's
+  export-orders and production tables stop at 2021-07. A repaired feed that is old must SAY it is old (`stale`,
+  `months_behind`, the door) and its readers must carry that along.
+- **The microcap float squeeze engine runs from the evening tick (about 22:00 UTC); its own rule is DISABLED by design.**
