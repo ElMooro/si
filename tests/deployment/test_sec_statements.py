@@ -96,6 +96,9 @@ def test_the_sums_a_reader_relies_on_hold_in_every_row():
                 assert row["totalLiabilitiesAndTotalEquity"] in (row["totalAssets"], doc_value(doc, "liabilities_and_equity", period, row))
                 if row["totalDebt"]:
                     assert row["netDebt"] == row["totalDebt"] - row["cashAndCashEquivalents"]
+                if row["totalCurrentAssets"] and row["otherCurrentAssets"] >= 0 and not doc_value(doc, "other_current_assets", period, row):
+                    assert row["totalCurrentAssets"] == (row["cashAndShortTermInvestments"] + row["netReceivables"] + row["inventory"] + row["prepaids"]
+                                                         + row["otherCurrentAssets"]), (ticker, row["date"])           # the parts add up to the total
             for row in S.rows_from(doc, "cash-flow-statement", period, None) or []:
                 assert row["freeCashFlow"] == row["operatingCashFlow"] + row["capitalExpenditure"], (ticker, row["date"])
                 if period == "annual":                                                   # money out, as the paid source signs it (a quarter made from a

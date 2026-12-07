@@ -125,6 +125,16 @@ def _less(total, *parts):
     return None if total is None else total - sum(_z(p) for p in parts)
 
 
+def _other(total, filed, *parts):
+    """An "other" line the way the paid source writes one: what is left of the total after the parts named beside it,
+    so the parts add up to the total (a company's own "other" line often holds a part named here: its leases, its tax
+    assets).  With no total, or where the named parts overrun it, the company's own "other" line."""
+    left = _less(total, *parts)
+    if left is None or (left < 0 and filed is not None):
+        return filed
+    return left
+
+
 def _income(c, i):
     rev, cost, gp, op = c("revenue", i), c("cost_of_revenue", i), c("gross_profit", i), c("operating_income", i)
     if cost is None and rev is not None and gp is not None:
@@ -161,33 +171,25 @@ def _balance(c, i):
     cash, sti, trade, other_recv = c("cash", i), c("short_term_investments", i), c("receivables", i), c("other_receivables", i)
     receivables = (_z(trade) + _z(other_recv)) if trade is not None or other_recv is not None else None
     inventory, prepaid, current = c("inventory", i), c("prepaids", i), c("current_assets", i)
-    other_current = c("other_current_assets", i)
-    if other_current is None:
-        other_current = _less(current, cash, sti, receivables, inventory, prepaid)
+    other_current = _other(current, c("other_current_assets", i), cash, sti, receivables, inventory, prepaid)
     ppe, goodwill, intangibles, lti, tax_assets, assets = (c("property_plant_equipment", i), c("goodwill", i), c("intangibles", i), c("long_term_investments", i),
                                                            c("tax_assets", i), c("assets", i))
     noncurrent = c("noncurrent_assets", i)
     if noncurrent is None and assets is not None and current is not None:
         noncurrent = assets - current
-    other_noncurrent = c("other_noncurrent_assets", i)
-    if other_noncurrent is None:
-        other_noncurrent = _less(noncurrent, ppe, goodwill, intangibles, lti, tax_assets)
+    other_noncurrent = _other(noncurrent, c("other_noncurrent_assets", i), ppe, goodwill, intangibles, lti, tax_assets)
     payables, accrued = c("payables", i), c("accrued_liabilities", i)
     due, borrowed = c("debt_current", i), c("short_borrowings", i)
     short_debt = (_z(due) + _z(borrowed)) if due is not None or borrowed is not None else None
     lease_now = _z(c("lease_current", i)) + _z(c("finance_lease_current", i))
     lease_later = _z(c("lease_long", i)) + _z(c("finance_lease_long", i))
     tax_due, deferred, current_liabilities = c("tax_payables", i), c("deferred_revenue", i), c("current_liabilities", i)
-    other_current_liabilities = c("other_current_liabilities", i)
-    if other_current_liabilities is None:
-        other_current_liabilities = _less(current_liabilities, payables, accrued, short_debt, lease_now, tax_due, deferred)
+    other_current_liabilities = _other(current_liabilities, c("other_current_liabilities", i), payables, accrued, short_debt, lease_now, tax_due, deferred)
     long_debt, deferred_later, tax_later, liabilities = c("debt_long", i), c("deferred_revenue_long", i), c("deferred_tax_liabilities", i), c("liabilities", i)
     noncurrent_liabilities = c("noncurrent_liabilities", i)
     if noncurrent_liabilities is None and liabilities is not None and current_liabilities is not None:
         noncurrent_liabilities = liabilities - current_liabilities
-    other_noncurrent_liabilities = c("other_noncurrent_liabilities", i)
-    if other_noncurrent_liabilities is None:
-        other_noncurrent_liabilities = _less(noncurrent_liabilities, long_debt, lease_later, deferred_later, tax_later)
+    other_noncurrent_liabilities = _other(noncurrent_liabilities, c("other_noncurrent_liabilities", i), long_debt, lease_later, deferred_later, tax_later)
     equity, minority = c("equity", i), c("minority_interest", i)
     whole = c("equity_total", i)
     if whole is None and equity is not None:
