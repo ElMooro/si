@@ -561,6 +561,10 @@ def history_has(path, symbol, period="annual"):
 
 
 OWN_ROOT = "data/warm/fundamentals-history/"       # the system's own bank of SEC filings (justhodl-fundamentals-history)
+# Inside the banks that file the paid source's own statements, and the banks the own statements are made from, the
+# own bank never answers: a stand-in must never be filed as the provider's bytes, and a bank must not read itself.
+OWN_NEVER_IN = frozenset({"justhodl-fmp-bank", "justhodl-fmp-walker", "justhodl-fmp-ratios", "justhodl-bank-histories", "justhodl-provider-bank", "justhodl-provider-catalog",
+                          "justhodl-provider-coverage", "justhodl-polygon-bank", "justhodl-eia-bank", "justhodl-fundamentals-history", "justhodl-sec-ratios"})
 _OWN_SMALL = {}
 
 
@@ -590,6 +594,8 @@ def own_statements(path, symbol, period="annual", limit=None, years=None):
         kind = str(period or "annual").lower()
         if path not in sec_statements.PATHS or not symbol or kind not in ("annual", "fy", "quarter", "q1", "q2", "q3", "q4"):
             return None                              # only the periods the paid source names: anything else is not this bank's to guess
+        if os.environ.get("AWS_LAMBDA_FUNCTION_NAME", "") in OWN_NEVER_IN:
+            return None
         if sec_statements.mode(None, _own_small) != "first" or not sec_statements.alive(_own_small):
             return None
         rows = sec_statements.rows(path, symbol, period="annual" if kind in ("annual", "fy") else kind, limit=None if years is not None else limit,

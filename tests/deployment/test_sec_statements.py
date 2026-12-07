@@ -412,6 +412,28 @@ def test_the_switch_can_cover_a_few_engines_first():
             os.environ["AWS_LAMBDA_FUNCTION_NAME"] = was
 
 
+def test_inside_a_bank_the_own_statements_never_answer():
+    """A stand-in must never be filed as the provider's own bytes: the banks that keep the paid source's statements,
+    and the banks the own statements are made from, always get the paid bank's rows."""
+    assert {"justhodl-fmp-bank", "justhodl-fmp-walker", "justhodl-bank-histories", "justhodl-fundamentals-history", "justhodl-sec-ratios"} <= fmp_bank.OWN_NEVER_IN
+    assert fmp_bankfirst.NEVER_INSTALL_IN - {"justhodl-nothing"} <= fmp_bank.OWN_NEVER_IN            # wherever the door is never installed, the reader refuses too
+    was = os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
+    try:
+        for name in ("justhodl-bank-histories", "justhodl-fmp-bank"):
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = name
+            s3 = Bucket()
+            fresh(s3, switch={"statements": "first"})
+            paid_bank(s3, datetime.now(timezone.utc).isoformat())
+            assert fmp_bank.own_statements("income-statement", "AAPL", limit=3) is None, name
+            assert [r["revenue"] for r in fmp_bank.statements("income-statement", "AAPL", limit=3)] == [2025, 2024, 2023], name
+            assert S.COMPANY % "AAPL" not in s3.gets and S.SWITCH not in s3.gets, name                      # not even asked
+    finally:
+        if was is None:
+            os.environ.pop("AWS_LAMBDA_FUNCTION_NAME", None)
+        else:
+            os.environ["AWS_LAMBDA_FUNCTION_NAME"] = was
+
+
 def test_a_silent_bank_or_an_old_document_hands_back_to_the_paid_bank():
     for case in ("silent", "old-version", "never-ran"):
         s3, calls = Bucket(), []
