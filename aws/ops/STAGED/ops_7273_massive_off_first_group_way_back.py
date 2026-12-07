@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """ops 7273 - APPLY, THE WAY BACK for ops 7272 (and for a wider off after it): the switch is written as ops 7205 left it -
-warehouse first for the whole fleet, the daily report in auto, NOBODY off. Run only to undo. One small object is
+warehouse first for the whole fleet, the daily report and the symbol directory in auto, NOBODY off. Run only to undo. One small object is
 written; nothing is deleted (the bucket keeps versions); no function is invoked.
 
-    data/warm/polygon-full/_switch.json   {"massive": "first", "except": ["justhodl-daily-report-v3"]}
+    data/warm/polygon-full/_switch.json   {"massive": "first", "except": ["justhodl-daily-report-v3", "justhodl-symdir"]}
 
 (ops 7182 is the wider way back: {"massive": "auto"} - Massive first for everyone.)
 """
@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "aws" / "ops"))
 sys.path.insert(0, str(ROOT / "aws" / "shared"))
 NAME = "ops_7273_massive_off_first_group_way_back"
 BUCKET = "justhodl-dashboard-live"
-EXCEPT = ["justhodl-daily-report-v3"]
+EXCEPT = ["justhodl-daily-report-v3", "justhodl-symdir"]      # the directory stays in auto (ops 7282)
 
 
 def main():
@@ -37,8 +37,8 @@ def main():
             before.get("massive"), before.get("except"), sorted(k for k, v in (before.get("modes") or {}).items() if v == "off"), before.get("set_by"), before.get("set_at")))
         doc = {"massive": "first", "except": EXCEPT, "set_at": now.isoformat(timespec="seconds"), "set_by": NAME,
                "meaning": "every engine answers its Massive requests from the warehouse first and asks Massive only for what the warehouse does not hold; "
-                          "the engine named in except stays in auto (Massive first, the warehouse on a refusal)",
-               "undid": {"set_by": before.get("set_by"), "set_at": before.get("set_at")}, "to_go_back": {"massive": "auto"}}
+                          "the engines named in except stay in auto (Massive first, the warehouse on a refusal)",
+               "except_added": before.get("except_added"), "undid": {"set_by": before.get("set_by"), "set_at": before.get("set_at")}, "to_go_back": {"massive": "auto"}}
         body = json.dumps(doc, indent=1).encode()
         s3.put_object(Bucket=BUCKET, Key=MS.SWITCH_KEY, Body=body, ContentType="application/json", CacheControl="no-store")
         after = json.loads(s3.get_object(Bucket=BUCKET, Key=MS.SWITCH_KEY)["Body"].read())

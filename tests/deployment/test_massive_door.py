@@ -22,7 +22,8 @@ DOORED = ["justhodl-accumulation-radar", "justhodl-ai-chat", "justhodl-daily-rep
 # asked Massive without the stand-in on 2026-12-02 and deliberately NOT given the door:
 #   justhodl-portfolio-snapshot, justhodl-polygon-daily-snapshot   file what comes back as the provider's own bytes
 #   justhodl-katlin            keeps coin bars in a bank of its own under Massive's name (a stand-in bar's volume is not Massive's)
-#   justhodl-symdir            decides which symbols the chart asks Massive for
+#   justhodl-symdir            its own entry module, source/lists_door.py (the OTC list and no age limit on a list of names are
+#                              its settings alone; tests/deployment/test_symdir_lists_door.py)
 #   justhodl-signal-logger     already falls back to FMP
 NOT_DOORED = ["justhodl-portfolio-snapshot", "justhodl-polygon-daily-snapshot", "justhodl-katlin", "justhodl-symdir", "justhodl-signal-logger"]
 

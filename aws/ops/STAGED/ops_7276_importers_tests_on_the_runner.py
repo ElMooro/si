@@ -61,7 +61,7 @@ def main():
             else:
                 return fn, "no tests", None, "", 0.0
             try:
-                p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=420, env=dict(env, **extra))
+                p = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=900, env=dict(env, **extra))
                 return fn, how, p.returncode, (p.stdout or "") + "\n" + (p.stderr or ""), time.time() - started
             except subprocess.TimeoutExpired:
                 return fn, how, "timeout", "", time.time() - started

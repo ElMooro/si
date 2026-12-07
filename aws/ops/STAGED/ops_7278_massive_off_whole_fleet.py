@@ -15,6 +15,9 @@ still open - so anything that goes missing can be seen and put back with one wri
 Apart:
   justhodl-daily-report-v3   stays in auto (Massive first, the warehouse on a refusal): its research archive names its
                              provider, and it turns to the warehouse by itself the day Massive refuses (ops 7187)
+  justhodl-symdir            stays in auto (ops 7282): one of its lanes compares an identifier in Massive's stock list
+                             with its own spine, and the warehouse's list carries none; it reads the warehouse's
+                             lists through its own entry module the day Massive refuses (rehearsed, ops 7283)
   justhodl-risk-regime       stays on warehouse first: it is the one engine still handed option chains by Massive,
                              and options are set aside by Khalid until he decides on a source
 The evidence lanes (the price engine's Polygon rows, the prospective evaluator) are left to Massive by the stand-in
@@ -35,7 +38,7 @@ sys.path.insert(0, str(ROOT / "aws" / "shared"))
 NAME = "ops_7278_massive_off_whole_fleet"
 BUCKET = "justhodl-dashboard-live"
 DEPLOYED_AFTER = datetime(2026, 12, 6, 22, 59, tzinfo=timezone.utc)      # fleet deploy #9 (stand-in 1.8.0)
-EXCEPT = ["justhodl-daily-report-v3"]
+EXCEPT = ["justhodl-daily-report-v3", "justhodl-symdir"]
 FIRST = ["justhodl-risk-regime"]
 SAMPLE = ["justhodl-breadth-thrust", "justhodl-crypto-ma200", "justhodl-corporate-actions", "justhodl-bottom", "justhodl-katlin", "justhodl-market-internals",
           "justhodl-leaders", "justhodl-strength", "justhodl-etf-flows", "justhodl-sector-rotation", "justhodl-tradingview", "justhodl-options-gamma",
@@ -67,8 +70,9 @@ def main():
             r.log("the switch could not be read: %s" % type(e).__name__)
         was_off = sorted(k for k, v in (before.get("modes") or {}).items() if str(v).lower() == "off")
         r.log("the switch before: massive=%s | except %s | off: %s | set_by %s at %s" % (before.get("massive"), before.get("except"), was_off, before.get("set_by"), before.get("set_at")))
-        check(before.get("massive") == "first" and before.get("except") == EXCEPT and len(was_off) == 8 and before.get("set_by") == "ops_7272_massive_off_first_group",
-              "the switch is as ops 7272 left it (first for the fleet, the first group of eight off)")
+        check(before.get("massive") == "first" and sorted(before.get("except") or []) in (sorted(EXCEPT), ["justhodl-daily-report-v3"]) and len(was_off) == 8
+              and before.get("set_by") == "ops_7272_massive_off_first_group",
+              "the switch is as ops 7272 left it (first for the fleet, the first group of eight off; the directory excepted or not yet)")
         try:
             hours = (now - datetime.fromisoformat(str(before.get("set_at")))).total_seconds() / 3600
             check(hours >= 10, "the first group has had %.1f hours with Massive off" % hours)
@@ -76,7 +80,8 @@ def main():
             check(False, "the first group's start could not be read")
 
         late = []
-        for fn in SAMPLE + FIRST + EXCEPT:
+        carriers = SAMPLE + FIRST + [fn for fn in EXCEPT if fn != "justhodl-symdir"]      # the directory's own deploy is not this op's condition
+        for fn in carriers:
             try:
                 cfg = lam.get_function_configuration(FunctionName=fn)
                 at = datetime.strptime(cfg["LastModified"][:19], "%Y-%m-%dT%H:%M:%S").replace(tzinfo=timezone.utc)
@@ -84,13 +89,13 @@ def main():
                     late.append("%s (%s)" % (fn, at.strftime("%m-%d %H:%M")))
             except Exception as e:                  # noqa: BLE001
                 late.append("%s (%s)" % (fn, type(e).__name__))
-        check(not late, "%d sampled engines carry code deployed after the stand-in learned what off must say; not: %s" % (len(SAMPLE + FIRST + EXCEPT) - len(late), late))
+        check(not late, "%d sampled engines carry code deployed after the stand-in learned what off must say; not: %s" % (len(carriers) - len(late), late))
 
         doc = {"massive": "off", "except": EXCEPT, "modes": {fn: "first" for fn in FIRST}, "set_at": now.isoformat(timespec="seconds"), "set_by": NAME,
                "meaning": "every engine answers its Massive requests from the warehouse ALONE (what it does not hold is refused in the engine and logged once); "
                           "the engines named in modes stay on warehouse first (Massive still asked for what the warehouse does not hold); "
-                          "the engine named in except stays in auto (Massive first, the warehouse on a refusal)",
-               "first_group_off_since": before.get("set_at"),
+                          "the engines named in except stay in auto (Massive first, the warehouse on a refusal)",
+               "first_group_off_since": before.get("set_at"), "except_added": before.get("except_added"),
                "to_go_back": {"massive": "first", "except": EXCEPT}}
         body = json.dumps(doc, indent=1).encode()
         real_raw, saved = MS._raw, os.environ.get("AWS_LAMBDA_FUNCTION_NAME")
@@ -110,7 +115,7 @@ def main():
                 os.environ["AWS_LAMBDA_FUNCTION_NAME"] = saved
         r.log("under the new object the stand-in decides: %s" % json.dumps(decided))
         check(all(decided[fn] == "off" for fn in SAMPLE) and all(decided[fn] == "first" for fn in FIRST) and all(decided[fn] == "auto" for fn in EXCEPT),
-              "every sampled engine is off, risk-regime stays first, the daily report stays in auto")
+              "every sampled engine is off, risk-regime stays first, the daily report and the directory stay in auto")
         if fails:
             r.fail("nothing was written")
             return 1
