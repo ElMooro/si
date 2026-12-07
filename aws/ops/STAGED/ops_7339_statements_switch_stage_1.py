@@ -79,8 +79,15 @@ def main():
             except ValueError:
                 age = None
             held = beat.get("tickers") or []
-            check(age is not None and age < 36 and tuple(int(x) for x in str(beat.get("version") or "0").split(".")) >= S.MIN_VERSION and len(held) >= 3000,
-                  "the own bank is alive: made %s (%s hours ago), version %s, %s companies held in full" % (beat.get("generated_at"), None if age is None else round(age, 1), beat.get("version"), format(len(held), ",")))
+            check(age is not None and age < 36 and (beat.get("statements") or {}).get("schema") == S.SCHEMA and len(held) >= 3000,
+                  "the own bank is alive and keeps statements: made %s (%s hours ago), version %s, statements %s, %s companies held in full" % (
+                      beat.get("generated_at"), None if age is None else round(age, 1), beat.get("version"), beat.get("statements"), format(len(held), ",")))
+            import gzip
+            for sym in ("AAPL", "MSFT", "JPM"):
+                body = raw(S.COMPANY % sym)
+                doc = json.loads(gzip.decompress(body) if body and body[:2] == b"\x1f\x8b" else (body or b"{}"))
+                got = {p: len(S.rows_from(doc, p, "annual") or []) for p in S.PATHS}
+                check(all(got.values()), "%s's document carries the three statements as the reader reads them: %s yearly rows" % (sym, got))
             for fn in SAMPLE:
                 try:
                     info = lam.get_function(FunctionName=fn)

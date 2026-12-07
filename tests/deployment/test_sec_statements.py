@@ -34,6 +34,7 @@ import fmp_bankfirst  # noqa: E402
 import sec_statement_rows as R  # noqa: E402
 import sec_statements as S  # noqa: E402
 
+S.TODAY = "2026-12-07"            # the day the fixtures were cut: the reader's "is this company behind?" rule is held to it, not to the clock
 FACTS = json.loads(gzip.decompress((BANK / "tests" / "fixtures" / "company-facts.json.gz").read_bytes()))
 STAMP = "2026-12-07T08:10:00+00:00"
 
@@ -105,8 +106,9 @@ def test_apples_fiscal_2025_reads_as_its_filing_and_as_the_paid_source_signs_it(
     assert (income["date"], income["filingDate"], income["period"], income["symbol"]) == ("2025-09-27", "2025-10-31", "FY", "AAPL")
     for name, want in (("revenue", 416161), ("costOfRevenue", 220960), ("grossProfit", 195201), ("researchAndDevelopmentExpenses", 34550),
                        ("generalAndAdministrativeExpenses", 8077), ("sellingAndMarketingExpenses", 19524), ("sellingGeneralAndAdministrativeExpenses", 27601),
-                       ("operatingExpenses", 62151), ("costAndExpenses", 283111), ("operatingIncome", 133050), ("ebit", 133050), ("depreciationAndAmortization", 11698),
-                       ("ebitda", 144748), ("totalOtherIncomeExpensesNet", -321), ("incomeBeforeTax", 132729), ("incomeTaxExpense", 20719), ("netIncome", 112010),
+                       ("operatingExpenses", 62151), ("costAndExpenses", 283111), ("operatingIncome", 133050), ("depreciationAndAmortization", 11698),
+                       ("ebit", 132729),                                                        # as the paid source writes it: profit before tax plus interest expense
+                       ("ebitda", 144427), ("totalOtherIncomeExpensesNet", -321), ("nonOperatingIncomeExcludingInterest", 321), ("incomeBeforeTax", 132729), ("incomeTaxExpense", 20719), ("netIncome", 112010),
                        ("netIncomeFromContinuingOperations", 112010), ("bottomLineNetIncome", 112010), ("otherExpenses", 0), ("netIncomeFromDiscontinuedOperations", 0)):
         assert income[name] == want * m, (name, income[name])
     assert (income["eps"], income["epsDiluted"]) == (7.49, 7.46) and round(income["weightedAverageShsOutDil"] / m) == 15005
@@ -117,7 +119,9 @@ def test_apples_fiscal_2025_reads_as_its_filing_and_as_the_paid_source_signs_it(
                        ("accountPayables", 69860), ("shortTermDebt", 20329), ("capitalLeaseObligationsCurrent", 2117), ("deferredRevenue", 9055),
                        ("totalCurrentLiabilities", 165631), ("longTermDebt", 78328), ("totalNonCurrentLiabilities", 119877), ("totalLiabilities", 285508),
                        ("retainedEarnings", -14264), ("totalStockholdersEquity", 73733), ("totalEquity", 73733), ("totalLiabilitiesAndTotalEquity", 359241),
-                       ("totalInvestments", 96486), ("totalDebt", 98657), ("netDebt", 62723), ("goodwill", 0), ("minorityInterest", 0)):
+                       ("totalInvestments", 96486), ("capitalLeaseObligations", 13720),
+                       ("totalDebt", 112377), ("netDebt", 76443),                               # what is borrowed (98,657) and what is owed on leases (13,720)
+                       ("goodwill", 0), ("minorityInterest", 0)):
         assert balance[name] == want * m, (name, balance[name])
     # the parts named add up to each total, the "other" line being what is left of it
     assert balance["totalCurrentLiabilities"] == sum(balance[k] for k in ("accountPayables", "accruedExpenses", "shortTermDebt", "capitalLeaseObligationsCurrent", "taxPayables",
@@ -147,6 +151,8 @@ def test_apples_fiscal_2025_reads_as_its_filing_and_as_the_paid_source_signs_it(
 def test_a_lender_and_a_retailer_stand_in_too():
     jpm = R.rows_from(BANKED, "income-statement", "annual", 2, "JPM")
     assert jpm and jpm[0]["revenue"] > 10 ** 11 and jpm[0]["netIncome"] > 10 ** 10 and jpm[0]["costOfRevenue"] == 0 and jpm[0]["grossProfit"] == 0      # a bank files no cost of revenue: nothing is made up
+    assert jpm[0]["operatingIncome"] == jpm[0]["incomeBeforeTax"] > 0 and jpm[0]["totalOtherIncomeExpensesNet"] == 0     # no operating line filed: profit before tax, as the paid source writes it
+    assert jpm[0]["ebit"] == jpm[0]["incomeBeforeTax"] + jpm[0]["interestExpense"] and jpm[0]["nonOperatingIncomeExcludingInterest"] == 0
     assert R.rows_from(BANKED, "balance-sheet-statement", "annual", 1)[0]["totalAssets"] > 3 * 10 ** 12
     assert R.rows_from(BANKED, "cash-flow-statement", "quarter", 4, "JPM")[0]["symbol"] == "JPM"
     cost = R.rows_from(COSTCO, "income-statement", "annual", 1, "COST")[0]
@@ -256,6 +262,27 @@ def test_the_reader_holds_no_mapping_and_guesses_nothing():
     crooked["cash-flow-statement"]["annual"][3] = crooked["cash-flow-statement"]["annual"][3][:-1]                   # a row shorter than its columns
     assert S.rows_from(dict(APPLE, statements=crooked), "cash-flow-statement", "annual") is None
     assert S.rows_from(dict(APPLE, statements=dict(APPLE["statements"], columns={})), "income-statement") is None
+
+
+def test_a_company_that_fell_behind_is_left_to_the_paid_bank():
+    """Apple's newest year ends 26 September 2026 and its newest quarter the same day.  A company filing on time is
+    never more than 465 days past its newest year, nor 200 days past its newest quarter."""
+    assert S.rows_from(APPLE, "income-statement", "annual", 2, "AAPL", today="2026-12-07") is not None
+    assert S.rows_from(APPLE, "income-statement", "annual", 2, "AAPL", today="2028-01-03") is not None        # 464 days
+    assert S.rows_from(APPLE, "income-statement", "annual", 2, "AAPL", today="2028-01-05") is None            # 466 days: behind
+    assert S.rows_from(APPLE, "balance-sheet-statement", "quarter", 4, "AAPL", today="2027-04-13") is not None     # 199 days
+    assert S.rows_from(APPLE, "balance-sheet-statement", "quarter", 4, "AAPL", today="2027-04-15") is None         # 201 days
+    assert S.rows_from(APPLE, "cash-flow-statement", "Q2", 1, "AAPL", today="2027-04-15") is None                  # judged on the newest quarter of all
+    assert S.rows_from(APPLE, "income-statement", "annual", 2, "AAPL", today="words") is None
+    assert S.rows_from(APPLE, "income-statement", "annual", 2, "AAPL") is not None                             # no day given: nothing is judged
+    was = S.TODAY
+    try:
+        S.TODAY = "2028-06-01"
+        assert S.rows("income-statement", "AAPL", limit=2, read_json=lambda key: APPLE) is None
+        S.TODAY = "2026-12-07"
+        assert len(S.rows("income-statement", "AAPL", limit=2, read_json=lambda key: APPLE)) == 2
+    finally:
+        S.TODAY = was
 
 
 # ------------------------------------------------------------------------------------------------- the switch and the clock

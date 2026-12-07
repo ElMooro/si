@@ -111,22 +111,30 @@ def _other(total, filed, *parts):
 
 
 def _income(c, i):
-    rev, cost, gp, op = c("revenue", i), c("cost_of_revenue", i), c("gross_profit", i), c("operating_income", i)
+    rev, cost, gp, filed_op = c("revenue", i), c("cost_of_revenue", i), c("gross_profit", i), c("operating_income", i)
     if cost is None and rev is not None and gp is not None:
         cost = rev - gp
     rd, ga, sm, sga = c("research", i), c("general_admin", i), c("selling_marketing", i), c("selling_general_admin", i)
     if sga is None and (ga is not None or sm is not None):
         sga = _z(ga) + _z(sm)
-    opex = c("operating_expenses", i)
-    if opex is None and gp is not None and op is not None:
-        opex = gp - op
-    other = _less(opex, rd, sga) if opex is not None and (rd is not None or sga is not None) else None
-    costs = c("costs_and_expenses", i)
-    if costs is None and rev is not None and op is not None:
-        costs = rev - op
     interest_in, interest_out, da = c("interest_income", i), c("interest_expense", i), c("depreciation", i)
     pretax, tax, ni = c("pretax_income", i), c("income_tax", i), c("net_income", i)
-    ebit = op if op is not None else (pretax + _z(interest_out) if pretax is not None else None)
+    # Operating profit: the company's own line; else gross profit less its operating expenses; else - a lender, an
+    # insurer, anyone who files no operating line - profit before tax, which is what the paid source writes there.
+    op = filed_op
+    if op is None and gp is not None and c("operating_expenses", i) is not None:
+        op = gp - c("operating_expenses", i)
+    if op is None:
+        op = pretax
+    # Operating expenses and all costs the way the paid source nets them: from the profit lines when both are filed
+    # (a company's own "operating expenses" tag often holds its cost of revenue too), else the company's own line.
+    opex = (gp - filed_op) if gp is not None and filed_op is not None else c("operating_expenses", i)
+    other = _less(opex, rd, sga) if opex is not None and (rd is not None or sga is not None) else None
+    costs = (rev - filed_op) if rev is not None and filed_op is not None else c("costs_and_expenses", i)
+    if costs is None and cost is not None and opex is not None:
+        costs = cost + opex
+    # EBIT as the paid source writes it: profit before tax with interest expense added back (not operating profit)
+    ebit = (pretax + _z(interest_out)) if pretax is not None else filed_op
     ebitda = ebit + _z(da) if ebit is not None else None
     below = pretax - op if pretax is not None and op is not None else None
     continuing = c("income_continuing", i)
@@ -135,7 +143,8 @@ def _income(c, i):
         "sellingAndMarketingExpenses": sm, "sellingGeneralAndAdministrativeExpenses": sga, "otherExpenses": other, "operatingExpenses": opex, "costAndExpenses": costs,
         "netInterestIncome": (_z(interest_in) - _z(interest_out)) if interest_in is not None or interest_out is not None else None,
         "interestIncome": interest_in, "interestExpense": interest_out, "depreciationAndAmortization": da, "ebitda": ebitda, "ebit": ebit,
-        "nonOperatingIncomeExcludingInterest": (below - _z(interest_in) + _z(interest_out)) if below is not None else None,
+        # signed as the paid source signs it: what operating profit loses on the way to profit before tax, interest expense apart
+        "nonOperatingIncomeExcludingInterest": (-below - _z(interest_out)) if below is not None and filed_op is not None else None,
         "operatingIncome": op, "totalOtherIncomeExpensesNet": below, "incomeBeforeTax": pretax, "incomeTaxExpense": tax,
         "netIncomeFromContinuingOperations": continuing if continuing is not None else ni, "netIncomeFromDiscontinuedOperations": c("income_discontinued", i),
         "otherAdjustmentsToNetIncome": 0, "netIncome": ni, "netIncomeDeductions": 0, "bottomLineNetIncome": ni,
@@ -149,9 +158,8 @@ def _balance(c, i):
     other_current = _other(current, c("other_current_assets", i), cash, sti, receivables, inventory, prepaid)
     ppe, goodwill, intangibles, lti, tax_assets, assets = (c("property_plant_equipment", i), c("goodwill", i), c("intangibles", i), c("long_term_investments", i),
                                                            c("tax_assets", i), c("assets", i))
-    noncurrent = c("noncurrent_assets", i)
-    if noncurrent is None and assets is not None and current is not None:
-        noncurrent = assets - current
+    # total assets less current assets (the tag for "non-current assets" is mostly a note about where long-lived assets sit)
+    noncurrent = (assets - current) if assets is not None and current is not None else c("noncurrent_assets", i)
     other_noncurrent = _other(noncurrent, c("other_noncurrent_assets", i), ppe, goodwill, intangibles, lti, tax_assets)
     payables, accrued = c("payables", i), c("accrued_liabilities", i)
     due, borrowed = c("debt_current", i), c("short_borrowings", i)
@@ -161,9 +169,7 @@ def _balance(c, i):
     tax_due, deferred, current_liabilities = c("tax_payables", i), c("deferred_revenue", i), c("current_liabilities", i)
     other_current_liabilities = _other(current_liabilities, c("other_current_liabilities", i), payables, accrued, short_debt, lease_now, tax_due, deferred)
     long_debt, deferred_later, tax_later, liabilities = c("debt_long", i), c("deferred_revenue_long", i), c("deferred_tax_liabilities", i), c("liabilities", i)
-    noncurrent_liabilities = c("noncurrent_liabilities", i)
-    if noncurrent_liabilities is None and liabilities is not None and current_liabilities is not None:
-        noncurrent_liabilities = liabilities - current_liabilities
+    noncurrent_liabilities = (liabilities - current_liabilities) if liabilities is not None and current_liabilities is not None else c("noncurrent_liabilities", i)
     other_noncurrent_liabilities = _other(noncurrent_liabilities, c("other_noncurrent_liabilities", i), long_debt, lease_later, deferred_later, tax_later)
     equity, minority = c("equity", i), c("minority_interest", i)
     whole = c("equity_total", i)
@@ -172,7 +178,9 @@ def _balance(c, i):
     preferred, common, kept, paid_in, aoci, treasury = (c("preferred_stock", i), c("common_stock", i), c("retained_earnings", i), c("paid_in_capital", i),
                                                         c("other_comprehensive", i), c("treasury_stock", i))
     both = c("liabilities_and_equity", i)
-    debt = c("total_debt", i)
+    # Total debt as the paid source most often counts it: what is borrowed, and what is owed on leases
+    borrowed_all = [x for x in (due, borrowed, long_debt) if x is not None]
+    debt = (sum(borrowed_all) + lease_now + lease_later) if borrowed_all or lease_now or lease_later else None
     return {
         "cashAndCashEquivalents": cash, "shortTermInvestments": sti, "cashAndShortTermInvestments": (_z(cash) + _z(sti)) if cash is not None or sti is not None else None,
         "netReceivables": receivables, "accountsReceivables": trade, "otherReceivables": other_recv, "inventory": inventory, "prepaids": prepaid,

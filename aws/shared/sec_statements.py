@@ -16,8 +16,9 @@ redeployed:
     tickers(read)                             -> the companies the bank holds in full (so a stranger costs no read)
 
 None - and the caller goes on to the paid bank as before - when the company has no document (a foreign filer, a fund),
-when its document was built before the bank kept statements, or when the bank judged it could not make that statement
-(its leading lines missing for the newest period).
+when its document was built before the bank kept statements, when the bank judged it could not make that statement
+(its leading lines missing for the newest period), or when the newest period the bank holds is older than a company
+that files on time could be (it stopped filing, or files in a way the bank does not read).
 
 No network of its own: `read(key)` is the caller's reader of one bucket object (bytes or None), `read_json(key)` the
 caller's reader of one decoded document.
@@ -37,6 +38,9 @@ MAX_AGE_DAYS = 2.0                              # the bank runs daily; silent fo
 PATHS = ("income-statement", "balance-sheet-statement", "cash-flow-statement")
 SOURCE = "sec-fundamentals"
 PERIODS = ("annual", "fy", "quarter", "q1", "q2", "q3", "q4")
+MAX_YEAR_AGE_DAYS = 465                         # a yearly report is due within three months of the year's end: a newest year older than this is behind
+MAX_QUARTER_AGE_DAYS = 200                      # a year's last quarter comes with the yearly report, so the newest quarter can be half a year old
+TODAY = None                                    # "YYYY-MM-DD" to fix the day (tests); None = the clock
 
 
 def spell(symbol):
@@ -44,9 +48,17 @@ def spell(symbol):
     return str(symbol or "").strip().upper().replace(".", "-").replace("/", "-")
 
 
-def rows_from(doc, path, period="annual", limit=None, symbol=None):
+def _ordinal(day):
+    try:
+        return datetime(int(day[0:4]), int(day[5:7]), int(day[8:10])).toordinal()
+    except (TypeError, ValueError, IndexError):
+        return None
+
+
+def rows_from(doc, path, period="annual", limit=None, symbol=None, today=None):
     """The rows the bank kept for one statement of one company, as the paid source serves them (a dict a row, newest
-    first) - or None.  period: 'annual' | 'FY' | 'quarter' | 'Q1'..'Q4'."""
+    first) - or None.  period: 'annual' | 'FY' | 'quarter' | 'Q1'..'Q4'.  today ("YYYY-MM-DD"): when given, a
+    statement whose newest period is older than a company filing on time could be is not served."""
     p = str(period or "annual").lower()
     if path not in PATHS or p not in PERIODS or not isinstance(doc, dict):
         return None
@@ -60,9 +72,14 @@ def rows_from(doc, path, period="annual", limit=None, symbol=None):
     if not isinstance(held, list) or not held:
         return None                                  # the bank judged it could not make this statement
     try:
-        at_period, at_symbol = columns.index("period"), columns.index("symbol")
+        at_period, at_symbol, at_date = columns.index("period"), columns.index("symbol"), columns.index("date")
     except ValueError:
         return None
+    if today:
+        yearly = p in ("annual", "fy")
+        newest, now = _ordinal(str(held[0][at_date]) if isinstance(held[0], list) and len(held[0]) > at_date else None), _ordinal(today)
+        if newest is None or now is None or now - newest > (MAX_YEAR_AGE_DAYS if yearly else MAX_QUARTER_AGE_DAYS):
+            return None                              # behind: the paid bank is asked instead
     asked = str(symbol or doc.get("ticker") or "").upper()
     quarter = p.upper() if p in ("q1", "q2", "q3", "q4") else None
     out = []
@@ -155,4 +172,4 @@ def rows(path, symbol, period="annual", limit=None, read_json=None, known=None):
     if known is not None and name not in known:
         return None
     doc = read_json(COMPANY % name)
-    return rows_from(doc, path, period, limit, symbol) if doc else None
+    return rows_from(doc, path, period, limit, symbol, today=TODAY or time.strftime("%Y-%m-%d", time.gmtime())) if doc else None
