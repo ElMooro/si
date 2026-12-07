@@ -106,6 +106,11 @@ test('quarters: a quarter worked out from the year so far is drawn lighter and s
   assert.equal(rev.series[0].values[at], 102466000000);
   assert.match(F.tipText(rev, at), /<b>Fiscal 2025, quarter 4<\/b>.*quarter ended 27 Sep 2025, filed 31 Oct 2025.*\$102\.5bn.*worked out from other filed figures, not filed on its own/);
   assert.doesNotMatch(F.tipText(rev, rev.at.indexOf(quarter(AAPL, 2025, 1))), /worked out/);
+  const fcf = F.chartModel(AAPL, 'fcf', 'q', 'now'), q2 = fcf.at.indexOf(quarter(AAPL, 2025, 2)), q1 = fcf.at.indexOf(quarter(AAPL, 2025, 1));
+  assert.deepEqual([fcf.series[0].worked[q1], fcf.series[0].worked[q2]], [false, true], 'cash flow is filed for the year so far: free cash flow of a later quarter is worked out too');
+  assert.equal(fcf.series[0].values[q2], 23952000000 - 3071000000);
+  assert.ok((F.chartSvg(fcf, 640).match(/class="fh-bar fh-worked"/g) || []).length >= 40);
+  assert.equal(F.chartModel(AAPL, 'fcf', 'y', 'now').series[0].worked.filter(Boolean).length, 0);
   assert.equal(F.tipText(rev, -1), '');
   assert.equal(F.tipText(rev, 999), '');
 });

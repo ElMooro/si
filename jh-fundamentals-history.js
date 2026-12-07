@@ -99,11 +99,16 @@
     balance: { title: "Cash and debt", kind: "lines", unit: "money", made: [["liquid", "Cash and short-term investments"]], lines: [["total_debt", "Total debt"]] },
     returned: { title: "Paid out to shareholders", kind: "lines", unit: "money", lines: [["buybacks", "Shares bought back"], ["dividends_paid", "Dividends paid"]] }
   };
+  var MADE_FROM = { fcf: ["operating_cash_flow", "capex"] };
   function chartModel(doc, id, axis, basis) {
     var spec = CHARTS[id];
     if (!spec || !doc) return null;
     var made = together(doc, axis, basis), n = places(doc, axis).length, series = [];
-    (spec.made || []).forEach(function (m) { series.push({ key: m[0], name: m[1], values: made[m[0]], cells: null, worked: {} }); });
+    (spec.made || []).forEach(function (m) {
+      var worked = {};                      // a figure made from worked-out figures is itself worked out
+      (MADE_FROM[m[0]] || []).forEach(function (k) { (((doc.items || {})[k] || {})[axis + "d"] || []).forEach(function (i) { worked[i] = true; }); });
+      series.push({ key: m[0], name: m[1], values: made[m[0]], cells: null, worked: worked });
+    });
     (spec.lines || []).forEach(function (l) {
       var row = (doc.items || {})[l[0]], worked = {};
       ((row || {})[axis + "d"] || []).forEach(function (i) { worked[i] = true; });
