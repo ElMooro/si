@@ -275,6 +275,8 @@ class Splits(unittest.TestCase):
         doc, _ = B.build(self.split_company().facts(), "MADE", "s")
         self.assertEqual(len(doc["splits"]), 1)
         self.assertEqual(doc["splits"][0]["ratio"], 2.0)
+        self.assertGreaterEqual(doc["splits"][0]["periods"], 2)
+        self.assertGreaterEqual(doc["splits"][0]["backed_by_eps"], 1)
         self.assertLessEqual(doc["splits"][0]["by"], "2024-02-14")
         self.assertGreaterEqual(doc["splits"][0]["after"], "2023-02-14")
 
@@ -300,6 +302,16 @@ class Splits(unittest.TestCase):
         doc, _ = B.build(f.facts(), "MADE", "s")
         self.assertEqual(doc["splits"], [])
         self.assertNotIn("ya", doc["items"]["eps_diluted"])
+
+    def test_a_share_count_restated_alone_is_a_correction_not_a_split(self):
+        f = company()
+        for fy in (2021, 2022):                                   # a later filing states both years' share counts at a seventeenth: earnings per share untouched
+            s, e = f.bounds(fy)
+            f.add(TAGS["shares"][0], "shares", s.isoformat(), e.isoformat(), 100.0 / 17, "2026-02-14", "10-K", 2025, "FY")
+        doc, _ = B.build(f.facts(), "MADE", "s")
+        self.assertEqual(doc["splits"], [])
+        seen = B.split_events(B.Book(f.facts()), every=True)
+        self.assertEqual([(e["periods"], e["backed_by_eps"], e["taken"]) for e in seen], [(2, 0, False)])
 
     def test_clean_ratios(self):
         self.assertEqual(B._snap(3.99), (4.0, True))
@@ -373,6 +385,56 @@ class RealFilers(unittest.TestCase):
             for row in doc["items"].values():
                 self.assertEqual(len(row["y"]), len(doc["years"]))
                 self.assertEqual(len(row["q"]), len(doc["quarters"]))
+
+    def test_apple_twenty_years_two_splits(self):
+        d = self.docs["AAPL"]
+        self.assertEqual([y["fy"] for y in d["years"]], list(range(2007, 2027)))
+        self.assertEqual(cell(d, "revenue", "y", fy=2018), [265595000000, "2019-10-31"])
+        self.assertEqual(cell(d, "revenue", "y", fy=2022), [394328000000, "2022-10-28"])
+        self.assertEqual([(e["ratio"], e["after"], e["by"]) for e in d["splits"]], [(7.0, "2014-04-24", "2014-07-23"), (4.0, "2020-07-31", "2020-10-30")])
+        self.assertEqual(cell(d, "eps_diluted", "y", fy=2012), [44.15, "2012-10-31", 6.31, "2014-10-27"])      # as filed; then on seven-for-one
+        self.assertEqual(B.column(d, "eps_diluted")[5], 1.5775)                                                  # and on today's shares: 6.31 / 4
+        self.assertEqual(B.column(d, "eps_diluted", "y", "first")[5], 44.15)
+        self.assertEqual(B.column(d, "shares_diluted")[5], 6617483000 * 4)
+        self.assertEqual(d["items"]["revenue"]["tags"], [[2007, "SalesRevenueNet"], [2016, "Revenues"], [2017, "RevenueFromContractWithCustomerExcludingAssessedTax"]])
+        self.assertTrue(d["years"][0]["comparative"])                    # 2007 is known from the first 10-K filed with tags, for 2009
+        self.assertEqual(d["years"][0]["filed"], "2009-10-27")
+        self.assertNotIn("comparative", d["years"][-1])
+
+    def test_apple_quarters_filed_and_worked_out(self):
+        d = self.docs["AAPL"]
+        self.assertEqual(cell(d, "revenue", "q", fy=2025, q=1), [124300000000, "2025-01-31"])
+        self.assertEqual(cell(d, "revenue", "q", fy=2025, q=4), [102466000000, "2025-10-31"])                  # the year less nine months
+        where = {(x["fy"], x["q"]): j for j, x in enumerate(d["quarters"])}
+        self.assertIn(where[(2025, 4)], d["items"]["revenue"]["qd"])
+        self.assertNotIn(where[(2025, 1)], d["items"]["revenue"]["qd"])
+        self.assertEqual(cell(d, "operating_cash_flow", "q", fy=2025, q=2), [23952000000, "2025-05-02"])       # six months less three
+        self.assertIn(where[(2025, 2)], d["items"]["operating_cash_flow"]["qd"])
+        self.assertEqual(d["quarters"][-1]["end"], "2026-09-26")
+
+    def test_fiscal_years_that_are_not_calendar_years(self):
+        self.assertEqual((self.docs["NVDA"]["years"][-1]["fy"], self.docs["NVDA"]["years"][-1]["end"]), (2026, "2026-01-25"))      # the company's own name for it
+        self.assertEqual((self.docs["TGT"]["years"][-1]["fy"], self.docs["TGT"]["years"][-1]["end"]), (2025, "2026-01-31"))        # another company, the year before
+        self.assertEqual(cell(self.docs["NVDA"], "revenue", "y", fy=2024)[0], 60922000000)
+        self.assertEqual(cell(self.docs["TGT"], "revenue", "y", fy=2022)[0], 109120000000)
+        self.assertEqual([e["ratio"] for e in self.docs["NVDA"]["splits"]], [4.0, 10.0])
+        deck = [y["fy"] for y in self.docs["DECK"]["years"]]
+        self.assertNotIn(2014, deck)                                     # it moved its year end from December to March: no fiscal 2014
+        self.assertEqual((deck[5], deck[6]), (2013, 2015))
+        self.assertEqual(cell(self.docs["DECK"], "revenue", "y", fy=2024)[0], 4287763000)
+
+    def test_a_sixteen_week_quarter_and_a_bank(self):
+        cost = self.docs["COST"]
+        last = cost["quarters"][-1]
+        self.assertEqual((last["fy"], last["q"], last["start"], last["end"]), (2026, 4, "2026-05-11", "2026-08-30"))
+        self.assertEqual(cell(cost, "revenue", "q", fy=2026, q=4)[0], 95723000000)
+        self.assertEqual(cell(cost, "revenue", "y", fy=2023)[0], 242290000000)
+        jpm = self.docs["JPM"]
+        self.assertEqual(cell(jpm, "net_income", "y", fy=2023)[0], 49552000000)
+        self.assertNotIn("gross_profit", jpm["items"])
+        self.assertEqual(jpm["splits"], [])
+        self.assertEqual(self.docs["CELH"]["splits"][0]["ratio"], 3.0)
+        self.assertEqual(cell(self.docs["CELH"], "eps_diluted", "y", fy=2022), [-2.63, "2023-03-01", -0.88, "2024-02-29"])
 
     def test_no_number_of_a_filer_or_a_filing_is_kept(self):
         import re

@@ -429,13 +429,16 @@ def _snap(r):
     return (1.0 / best, True) if abs((1 / r) / best - 1) <= SNAP else (float("%.4g" % r), False)
 
 
-def split_events(book):
-    """[{"after", "by", "ratio"}] oldest first: a split (ratio new shares for one old; under 1 = a reverse split) that
-    took effect after the filing of `after` and is first seen in the filing of `by`.
+def split_events(book, every=False):
+    """[{"after", "by", "ratio", "periods", "backed_by_eps"}] oldest first: a split (ratio new shares for one old;
+    under 1 = a reverse split) that took effect after the filing of `after` and is first seen in the filing of `by`.
 
     Read from the filings themselves: a period's share count filed again later at a multiple of what was first filed
-    dates a split between the last filing with the old count and the first with the new one.  A restated earnings
-    per share may back a split up but never makes one by itself (earnings are restated for other reasons)."""
+    dates a split between the last filing with the old count and the first with the new one.  It counts as a split
+    only when the count was restated so in two periods or more AND earnings per share moved the other way by the
+    same ratio (a count restated alone is a correction; earnings restated alone are restated for other reasons).
+    A company that tags no earnings per share needs three periods at a usual split's ratio.
+    every=True also gives what was seen and not taken, each with "taken"."""
     share_cands, eps_cands = [], []
     for name in SHARE_TAGS:
         for series in book.tag(name, "shares").per.values():
@@ -454,7 +457,7 @@ def split_events(book):
     events = []
     for lo, hi, r in sorted(share_cands, key=lambda c: c[1]):
         for ev in events:
-            if abs(r / ev["ratio"] - 1) <= 0.02 and lo < ev["by"] and ev["after"] < hi:
+            if abs(r / ev["ratio"] - 1) <= 0.02 and lo <= ev["by"] and ev["after"] <= hi:
                 ev["after"], ev["by"] = max(ev["after"], lo), min(ev["by"], hi)
                 ev["ratios"].append(r)
                 break
@@ -462,15 +465,17 @@ def split_events(book):
             events.append({"after": lo, "by": hi, "ratio": r, "ratios": [r], "backed": 0})
     for lo, hi, r in eps_cands:
         for ev in events:
-            if abs(r / ev["ratio"] - 1) <= 0.04 and lo < ev["by"] and ev["after"] < hi:
+            if abs(r / ev["ratio"] - 1) <= 0.04 and lo <= ev["by"] and ev["after"] <= hi:
                 ev["backed"] += 1
                 break
+    has_eps = any(book.tag(name, "USD/shares").per for name in EPS_TAGS)
     out = []
     for ev in events:
         middle = sorted(ev["ratios"])[len(ev["ratios"]) // 2]
         ratio, clean = _snap(middle)
-        if clean or len(ev["ratios"]) + ev["backed"] >= 2:
-            out.append({"after": ev["after"], "by": ev["by"], "ratio": ratio})
+        taken = (len(ev["ratios"]) >= 2 and ev["backed"] >= 1) if has_eps else (clean and len(ev["ratios"]) >= 3)
+        if taken or every:
+            out.append(dict({"after": ev["after"], "by": ev["by"], "ratio": ratio, "periods": len(ev["ratios"]), "backed_by_eps": ev["backed"]}, **({"taken": taken} if every else {})))
     out.sort(key=lambda e: e["by"])
     return out
 
@@ -571,7 +576,7 @@ def _on_today(series, basis):
 def build(facts, ticker, stamp):
     """(the company's history, None) or (None, why there is none).
 
-    {"schema", "ticker", "name", "years": [{fy, start, end, filed, form}], "quarters": [{fy, q, start, end, filed}],
+    {"schema", "ticker", "name", "years": [{fy, start, end, filed, form, comparative?}], "quarters": [{fy, q, start, end, filed}],
      "items": {line: {"label", "statement", "kind", "unit", "y": [cell or None for each year], "q": [... each quarter],
                       "yd" / "qd": the places worked out rather than filed, "ya" / "qa": on today's shares,
                       "tags": [[the first fiscal year it is used, tag], ...]}},
@@ -659,18 +664,21 @@ def build(facts, ticker, stamp):
             row["qa"] = [(_on_today(series_of[(key, "q", j)], basis) if (key, "q", j) in series_of else None) for j in range(len(quarters))]
         out_items[key] = row
 
-    lead = ("net_income", "revenue", "assets", "operating_cash_flow", "equity")
+    lead, flows_first = ("net_income", "revenue", "assets", "operating_cash_flow", "equity"), ("net_income", "revenue", "operating_cash_flow")
     year_rows, quarter_rows = [], []
     for i, y in enumerate(years):
-        first = [series_of[(k, "y", i)][0] for k in lead if (k, "y", i) in series_of]
-        filed = min(first, key=lambda v: v[0]) if first else None
-        year_rows.append({"fy": y["fy"], "start": y["start"], "end": y["end"], "filed": filed[0] if filed else None, "form": filed[2] if filed else None})
+        first = [series_of[(k, "y", i)][0] for k in flows_first if (k, "y", i) in series_of] or [series_of[(k, "y", i)][0] for k in lead if (k, "y", i) in series_of]
+        filed = min(first, key=lambda v: v[0]) if first else None       # the day the year's results were first filed (a balance-sheet day can show up earlier, as a comparative)
+        row = {"fy": y["fy"], "start": y["start"], "end": y["end"], "filed": filed[0] if filed else None, "form": filed[2] if filed else None}
+        if not y["own"]:
+            row["comparative"] = True                # known only from a later 10-K that repeats it: `filed` is that filing's day, not the year's own
+        year_rows.append(row)
     keep = []
     for j, q in enumerate(quarters):
         flows = any(row["q"][j] is not None for row in out_items.values() if row["kind"] != "stock")
         if not flows and (q["q"] == 4 or not any(row["q"][j] is not None for row in out_items.values())):
             continue                                 # a fourth quarter with nothing but the balance sheet is the year's own balance sheet: no quarter
-        first = [series_of[(k, "q", j)][0][0] for k in lead if (k, "q", j) in series_of]
+        first = [series_of[(k, "q", j)][0][0] for k in flows_first if (k, "q", j) in series_of] or [series_of[(k, "q", j)][0][0] for k in lead if (k, "q", j) in series_of]
         keep.append(j)
         quarter_rows.append({"fy": q["fy"], "q": q["q"], "start": q["start"], "end": q["end"], "filed": min(first) if first else None})
     if len(keep) != len(quarters):
