@@ -35,7 +35,12 @@ try:
 except Exception:  # noqa: BLE001 - the stages never wait for it
     china_money_read = None
 
-VERSION = "1.10.0"
+try:
+    import korea_trade_read     # aws/shared: the one reader of the Korea trade reading
+except Exception:  # noqa: BLE001 - the stages never wait for it
+    korea_trade_read = None
+
+VERSION = "1.11.0"
 BUCKET = "justhodl-dashboard-live"
 KEY = "data/boom-stage.json"
 S3 = boto3.client("s3", region_name="us-east-1")
@@ -265,6 +270,32 @@ def _china_financing(now):
         return {"why": "the China money reading was left out: %s" % type(e).__name__}
 
 
+def _korea_chips(now):
+    """Korea's semiconductor exports for the KR-semis pair (2026-12-07): the month's exports of the product itself on
+    the year, as Korea's trade ministry released them on the 1st of the next month, from the published Korea trade
+    reading through the shared reader. {} or a reason when there is no reading or its newest month is too old (the
+    pair then stands on what it stood on before)."""
+    if korea_trade_read is None:
+        return {}
+    try:
+        book = korea_trade_read.parse(_get(korea_trade_read.DOCUMENT), today=now.date())
+        if not book.get("ok"):
+            return {"why": book.get("why")}
+        chips, total = korea_trade_read.chips(book), korea_trade_read.exports(book)
+        context = {"month": book["month"], "months_behind": book.get("months_behind"), "chips_exports_usd_bn": chips.get("usd_bn"),
+                   "chips_yoy_pct": chips.get("yoy_pct"), "chips_share_pct": chips.get("share_pct"), "chips_share_year_ago_pct": chips.get("share_year_ago_pct"),
+                   "all_exports_usd_bn": total.get("usd_bn"), "all_exports_yoy_pct": total.get("yoy_pct"),
+                   "exports_less_chips_yoy_pct": chips.get("exports_less_chips_yoy_pct"), "memory_prices": korea_trade_read.memory_prices(book),
+                   "source": "data/korea-trade.json (the monthly exports and imports release of Korea's trade ministry)", "page": korea_trade_read.PAGE}
+        if book.get("stale"):
+            return {"why": "the newest released month, %s, is %s months back: too old for the pair" % (book["month"], book.get("months_behind")), "context": context}
+        if not isinstance(chips.get("yoy_pct"), (int, float)):
+            return {"why": "the reading holds no semiconductor figure", "context": context}
+        return {"month": book["month"], "yoy": round(chips["yoy_pct"], 1), "context": context}
+    except Exception as e:  # noqa: BLE001 - the stages never wait for it
+        return {"why": "the Korea trade reading was left out: %s" % type(e).__name__}
+
+
 KOREA_MONTHS_BEHIND = 3    # the OECD's monthly figure reaches FRED two to three months after the month it describes
 
 
@@ -368,7 +399,19 @@ def lambda_handler(event=None, context=None):
     # so the pair stood empty. When the tape has no figure, the value leg is Korea's whole-month goods exports on the
     # year, already in the same document. A first-20-days figure still takes the leg whenever the tape has one.
     kr_month = _korea_exports(asia, now)
-    if (isinstance(v_yoy, bool) or not isinstance(v_yoy, (int, float))) and isinstance(kr_month.get("yoy"), (int, float)):
+    # 2026-12-07, later the same day: the pair is the chip pair, so its value leg is first of all Korea's exports of
+    # semiconductors themselves on the year, which the trade ministry releases on the 1st of each month
+    # (justhodl-korea-trade banks the release). The news tape's first-20-days figure (all goods) and the whole-month
+    # figure follow, in that order, when the bank has no current month.
+    kr_chips = _korea_chips(now)
+    flash = None if isinstance(v_yoy, bool) or not isinstance(v_yoy, (int, float)) else v_yoy
+    if isinstance(kr_chips.get("yoy"), (int, float)):
+        v_yoy = kr_chips["yoy"]
+        kr_src = ("Korea's semiconductor exports on the year, " + str(kr_chips["month"])
+                  + " (trade ministry's monthly release)")
+        kr_note = ("the product's own exports as released; the news tape's first-20-days figure for all goods is %s%%" % flash
+                   if flash is not None else "the product's own exports as released")
+    elif flash is None and isinstance(kr_month.get("yoy"), (int, float)):
         v_yoy = kr_month["yoy"]
         kr_src = ("Korea's goods exports on the year, " + str(kr_month["month"])
                   + " (whole month, all goods; OECD figures via FRED)")
@@ -387,6 +430,7 @@ def lambda_handler(event=None, context=None):
         "context": {"industry_boom_score": semis.get("boom_score"),
                     "air_cargo": (air.get("yoy_pct")
                                   if air.get("ok") else None),
+                    "korea_chips": kr_chips.get("context") or {"why": kr_chips.get("why") or "no reading"},
                     "korea_exports": kr_month.get("context") or {"why": kr_month.get("why") or "no reading"}},
     })
 

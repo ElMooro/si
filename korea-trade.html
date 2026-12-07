@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Korea Trade · Exports, Semiconductors and Their Share, Month by Month · JustHodl.AI</title>
+<meta name="description" content="Korea's monthly exports as its trade ministry releases them: all exports, semiconductor exports and their share of the total, exports by product and by region, and memory contract prices.">
+<meta name="jh-primary-engine" content="justhodl-korea-trade">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🇰🇷</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.kt-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.kt-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.kt-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.kt-status b{color:var(--txt)}
+.kt-warn{color:#e07a6a}
+.kt-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.kt-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.kt-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.kt-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.kt-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.kt-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.kt-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.kt-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.kt-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.kt-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.kt-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.kt-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.kt-legend span,.kt-tip span{display:inline-flex;align-items:center;gap:6px}
+.kt-legend i,.kt-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.kt-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.kt-tip b{color:var(--txt);font-weight:600}
+.kt-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.kt-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.kt-table th,table.kt-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.kt-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.kt-table .l{text-align:left}
+table.kt-table tbody tr:hover{background:var(--panel2)}
+table.kt-table tr.kt-total td{border-top:1px solid var(--line2);color:var(--txt);font-weight:600}
+.kt-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.kt-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.kt-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.kt-btn:hover{border-color:var(--acc);color:var(--acc)}
+.kt-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.kt-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .kt-tv{font-size:18px}
+}
+.kt-meter{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#2B2820,#3A3628);margin:9px 0 4px}
+.kt-meter i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#c98500;box-shadow:0 0 0 2px #12110C}
+.kt-ml{font-size:10.5px;color:var(--dim);line-height:1.4}
+.kt-ids{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.kt-credits{margin-bottom:12px}
+.kt-ko{color:var(--faint);font-size:10.5px}
+.kt-barcell{width:22%;min-width:90px}
+.kt-bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:#c98500;vertical-align:middle}
+table.kt-table tr.kt-missing td{color:var(--faint);font-style:italic}
+details.kt-fine summary{cursor:pointer;color:var(--mute)}
+details.kt-fine ul{margin:6px 0 0;padding-left:18px}
+</style>
+</head>
+<body>
+<div class="container" id="kt-host" data-jh-axis="1">
+  <header>
+    <h1>🇰🇷 Korea Trade</h1>
+    <p class="subtitle">Korea's exports, month by month, as its trade ministry releases them on the 1st: all exports, semiconductors and their share of the total, exports by product and by region, and the memory contract prices the ministry quotes. Korea ships its chips a month before anyone reports earnings, so this is one of the earliest official reads on chip demand.</p>
+    <nav class="crumbs">
+      <a href="/boom-stage.html">boom stage</a>
+      <a href="/taiwan-revenue.html">Taiwan monthly sales</a>
+      <a href="/china-money.html">China money and credit</a>
+      <a href="/global-flow-desk.html">money flow</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="kt-status" id="kt-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-glance" data-jh-sec="1">
+    <h2>At a glance <span class="sub">the newest month released</span></h2>
+    <div class="kt-tiles" id="kt-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-chips" data-jh-sec="2">
+    <h2>Semiconductors against everything else <span class="sub">month by month</span></h2>
+    <div class="kt-two">
+      <div class="kt-chartwrap" data-jh-chrome="1"><h3 class="kt-h4">Exports, billions of dollars</h3><div id="kt-chips"></div></div>
+      <div class="kt-chartwrap" data-jh-chrome="1"><h3 class="kt-h4">On the year</h3><div id="kt-growth"></div></div>
+    </div>
+  </section>
+
+  <section id="s-share" data-jh-sec="3">
+    <h2>How much of Korea's exports is chips, and what memory costs</h2>
+    <div class="kt-two">
+      <div class="kt-chartwrap" data-jh-chrome="1"><h3 class="kt-h4">Semiconductors' share of exports</h3><div id="kt-share"></div></div>
+      <div class="kt-chartwrap" data-jh-chrome="1"><h3 class="kt-h4">Memory contract prices</h3><div id="kt-memory"></div></div>
+    </div>
+  </section>
+
+  <section id="s-items" data-jh-sec="4">
+    <h2>Exports by product <span class="sub">the newest month · largest first</span></h2>
+    <div class="kt-scroll" id="kt-items" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-regions" data-jh-sec="5">
+    <h2>Exports by region <span class="sub">the newest month · largest first</span></h2>
+    <div class="kt-scroll" id="kt-regions" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-figures" data-jh-sec="6">
+    <h2>The figures, month by month <span class="sub">newest first · billions of dollars</span></h2>
+    <div class="kt-row" data-jh-chrome="1"><span class="kt-count" id="kt-figures-count"></span><button type="button" class="kt-btn" id="kt-figures-open">Open the whole history</button></div>
+    <div class="kt-scroll" id="kt-figures" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="7">
+    <h2>Whose figures these are, and what this is not</h2>
+    <div id="kt-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-korea-trade.js?v=20261207a"></script>
+<script>
+  (function () { if (window.JHKoreaTrade) window.JHKoreaTrade.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script defer src="/jh-page-ai.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

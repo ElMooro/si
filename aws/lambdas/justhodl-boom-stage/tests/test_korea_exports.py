@@ -60,7 +60,7 @@ class KoreaExports(unittest.TestCase):
         self.assertEqual((ctx['month'], ctx['months_behind'], ctx['exports_yoy_pct'], ctx['exports_usd_bn'], ctx['three_month_change_pct']), (MONTH, 3, 58.44, 104.42, 18.73))
         self.assertEqual(ctx['covers'], 'all goods exports of the whole month, not chips alone')
         self.assertIn('XTEXVA01KRM667N', ctx['source'])
-        self.assertEqual(out['version'], '1.10.0')
+        self.assertEqual(out['version'], '1.11.0')
         self.assertEqual(len(out['pairs']), 20)                                  # the population is as it was
         day = h.decode(mem.data[h.HISTORY])['days'][T.NOW.date().isoformat()]['KR-semis']
         self.assertEqual((day['v'], day['stage']), (58.4, 'EARLY_PRICE_LED'))    # the head and the history carry the same figure

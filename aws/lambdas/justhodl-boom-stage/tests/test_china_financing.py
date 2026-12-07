@@ -57,7 +57,7 @@ class ChinaFinancing(unittest.TestCase):
         self.assertEqual((ctx['month'], ctx['new_financing_12m_yoy_pct'], ctx['new_financing_12m_trn']), (doc['month'], -7.7, 33.31))
         self.assertEqual((ctx['financing_outstanding_yoy_pct'], ctx['m2_yoy_pct']), (doc['financing']['stock_yoy_pct'], doc['money']['m2']['yoy_pct']))
         self.assertEqual(ctx['page'], '/china-money.html')
-        self.assertEqual(out['version'], '1.10.0')
+        self.assertEqual(out['version'], '1.11.0')
         self.assertEqual(len(out['pairs']), 20)                                  # the population is as it was
         day = h.decode(mem.data[h.HISTORY])['days'][T.NOW.date().isoformat()]['CN-broad']
         self.assertEqual((day['v'], day['stage']), (-7.7, 'CONTRACTION'))        # the head and the history carry the same figure

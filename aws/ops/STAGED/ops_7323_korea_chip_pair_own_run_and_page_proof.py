@@ -90,7 +90,16 @@ def main():
         asia, asia_when = doc("data/asia-leads.json")
         pairs = {p.get("id"): p for p in boom.get("pairs") or [] if isinstance(p, dict)}
         pair = pairs.get("KR-semis") or {}
-        value, new = pair.get("value") or {}, boom.get("version") == "1.10.0"
+        value, new = pair.get("value") or {}, boom.get("version") in ("1.10.0", "1.11.0")
+        try:
+            bank, bank_when = doc("data/korea-trade.json")
+        except Exception as exc:  # noqa: BLE001 - the bank may not have had its first run
+            bank, bank_when = {}, None
+            r.log("the Korea trade reading: not there (%s)" % type(exc).__name__)
+        bank_chips = (bank.get("chips") or {}) if bank.get("ok") else {}
+        if bank_when:
+            r.log("the Korea trade reading (written %s UTC): month %s, %s month(s) behind, stale %s; chips %s on the year" % (
+                bank_when.strftime("%m-%d %H:%M"), bank.get("month"), bank.get("months_behind"), bank.get("stale"), bank_chips.get("yoy_pct")))
         tape = ((asia.get("korea_flash_tape") or {}).get("latest") or {}).get("yoy_pct")
         month = asia.get("korea_exports") or {}
         r.log("Asia leads (written %s UTC): the tape's first-20-days figure %s; whole-month exports %s on the year for %s" % (
@@ -99,10 +108,19 @@ def main():
             wait("boom stage has not run since its deploy (version %s, written %s UTC); its run is 14:07 UTC" % (boom.get("version"), when.strftime("%m-%d %H:%M")))
             r.log("the pair as it stands: stage %s; value %s" % (pair.get("stage"), small(value)))
         else:
-            r.log("written %s UTC, version 1.10.0: KR-semis stage %s (%s); value %s" % (when.strftime("%m-%d %H:%M"), pair.get("stage"), pair.get("why"), small(value)))
+            r.log("written %s UTC, version %s: KR-semis stage %s (%s); value %s" % (when.strftime("%m-%d %H:%M"), boom.get("version"), pair.get("stage"), pair.get("why"), small(value)))
+            official = (pair.get("context") or {}).get("korea_chips") or {}
             beside = (pair.get("context") or {}).get("korea_exports") or {}
             check(isinstance(beside, dict) and (beside.get("month") or beside.get("why")), "the whole-month figure is beside the pair: %s" % small(beside, 600))
-            if isinstance(tape, (int, float)) and not isinstance(tape, bool):
+            if str(value.get("src")).startswith("Korea's semiconductor exports"):
+                check(official.get("month") == bank.get("month") and str(bank.get("month")) in str(value.get("src")) and value.get("yoy_pct") == round(bank_chips.get("yoy_pct"), 1),
+                      "the leg is the trade ministry's semiconductor exports, with its month in the label: %s%% | %s" % (value.get("yoy_pct"), value.get("src")))
+                check(pair.get("stage") not in (None, "NA"), "the pair has a stage: %s (%s); gateway ports %s%% against their baseline" % (
+                    pair.get("stage"), pair.get("why"), (pair.get("volume") or {}).get("vs_baseline_pct")))
+                r.log("    beside it: %s" % small(official, 700))
+            elif boom.get("version") == "1.11.0" and bank_chips and not bank.get("stale") and bank_when and bank_when < when:
+                check(False, "the Korea trade reading was there before the run and the pair did not take it: %s" % small(official, 300))
+            elif isinstance(tape, (int, float)) and not isinstance(tape, bool):
                 check(value.get("src") == TAPE and value.get("yoy_pct") == tape, "the tape holds a first-20-days figure, so it has the leg: %s%%" % value.get("yoy_pct"))
             elif isinstance(value.get("yoy_pct"), (int, float)):
                 check(str(beside.get("month")) in str(value.get("src")) and "whole month, all goods" in str(value.get("src")) and value.get("yoy_pct") == round(beside.get("exports_yoy_pct"), 1),

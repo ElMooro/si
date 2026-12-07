@@ -1756,3 +1756,31 @@ Record: `docs/audit/2026-12-03/engine-triage.md`.
   longer collides with the others' labels.
 - **`git pull --rebase` refuses a dirty tree** (a regenerated engine list is enough): use `--autostash`, and read the
   push's answer before running an op that needs the pushed code.
+
+
+### Traps banked - ops 7321-7329 (the Korea chip pair and the Korea trade bank, 2026-12-07)
+
+- **A pair with ONE source is empty whenever that source is.** Boom stage's Korea chip pair read only a figure a
+  regular expression picks out of news headlines for the current month; it found nothing and nobody knew. Before
+  trusting a row, read where its legs come from and how often that source has held a figure.
+- **Look for the ministry's own release before a key or a news feed.** Korea's trade ministry posts each month's
+  exports by product on the 1st on its press board, licensed for free use with the source named, and answers an
+  honest client. The licence is on the board's page: read it there.
+- **A government release comes in several shapes; read them all the same way.** Some months the article page carries
+  the body, others only a `.hwpx` (a zip of XML) or a binary `.hwp` (a compound file: FAT, mini stream, directory
+  tree, raw-deflate sections, paragraph-text records with eight-unit control characters). All three become "lines by
+  cell" and one reader of figures serves them. Hold the attachment readers against a month whose page has the body.
+- **A part can be taken for the whole.** "Semiconductor exports ... system semiconductors 45.4억 달러 (+59.5%)" gave
+  4.5bn for a 100bn month. Refuse a figure outside the band the product has ever been in, and never let a sentence
+  match cross a sentence end.
+- **A table cell may drop its brackets** ("1,153 +94"): pair a bare number with a signed number too.
+- **A site that answered a hundred requests in half an hour then dropped every connection.** Pace a bank at a request
+  every two seconds, retry a dropped connection once, read a backlog ten a day from a kept list, and stop probing
+  when the site stops answering.
+- **Text handed back in a report is public.** Stripping "title + name" on one line does not strip a document whose
+  title and name sit in separate table cells: cut a release at its press-office block instead, and take a handed-back
+  blob out of the report if it kept more than it should.
+- **Boom stage keeps one record a day** (`boom_history`: "This research date already exists"): it is never run by
+  hand; a change shows at its own 14:07 UTC run.
+- **A version pinned as a string in another lane's test** (`VERSION = "1.9.0"`) fails the deploy gate when the engine
+  moves on: accept the versions that leave that lane's pair as it was.

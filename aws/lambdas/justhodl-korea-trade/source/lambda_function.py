@@ -7,8 +7,9 @@ and Resources on the 1st of each month: exports by product, semiconductors among
 
 A BANK: this is the one function that asks the ministry. Once a day it reads the first page of the press board's
 search for the release title (one request); a month it has not read costs one more request for the release's page
-and, when the page does not carry the body, one or two for the Hangul attachment. One request a second; it stops
-after four refusals in a row. The first run walks further back to fill the record.
+and, when the page does not carry the body, one or two for the Hangul attachment. A request every two seconds; it
+stops after four refusals in a row. The first run walks eight pages of the board to learn which releases there are
+and reads the newest ten; later runs work back through the rest, ten a day, from the list it kept.
 
 Kept: each release as the ministry served it, OUTSIDE the published folder (korea-trade-bank/original/, closed - a
 release's header names the press office's people); the figures read from each month (data/warm/korea-trade/); the
@@ -40,10 +41,10 @@ RELEASES = ROOT + "releases.json.gz"
 STATE = ROOT + "_state.json"
 ORIGINAL = "korea-trade-bank/original/"
 DOCUMENT = "data/korea-trade.json"
-PACE = 1.0
+PACE = 2.0
 REFUSALS = 4
 PAGES_FIRST, PAGES_DAILY = 8, 1
-MOST_NEW = 24
+MOST_NEW = 10             # releases read in one run: the first run takes the newest ten, later runs work back through the rest
 MOST_PAGE, MOST_FILE = 3_000_000, 40_000_000
 DROPPED = ("RemoteDisconnected", "ConnectionReset", "IncompleteRead", "TimeoutError", "timeout")
 AGAIN = 6.0
@@ -177,28 +178,28 @@ def run(s3, fetch, now, dry=False, log=print, sleep=time.sleep, pages=None, most
         refusals = 0
         return raw
 
+    known = dict(held.get("listing") or {})
     listing = {}
-    for index in range(1, (pages or (PAGES_DAILY if releases else PAGES_FIRST)) + 1):
+    for index in range(1, (pages or (PAGES_DAILY if known else PAGES_FIRST)) + 1):
         try:
             rows = rows_of(get(board_url(index), MOST_PAGE))
         except Refused as exc:
             problems.append("the board's page %d did not answer: %s" % (index, exc))
             break
-        new = 0
         for number, title, href in rows:
             month = korea_release.month_of(title)
             if month and month not in listing:
-                listing[month] = {"article": number, "title": title, "href": href}
-                new += 1
+                listing[month] = {"article": number, "title": title}
         if not rows:
             break
         pause()
     if not listing and not problems:
         problems.append("the board lists no monthly release under its usual title")
+    known.update(listing)
 
     read_now = []
-    for month in sorted(listing, reverse=True):
-        entry = listing[month]
+    for month in sorted(known, reverse=True):
+        entry = known[month]
         if month in releases and releases[month].get("article") == entry["article"]:
             continue
         if tried.get(month, {}).get("article") == entry["article"] and tried[month].get("n", 0) >= TRIES:
@@ -207,7 +208,7 @@ def run(s3, fetch, now, dry=False, log=print, sleep=time.sleep, pages=None, most
             break
         pause()
         try:
-            out, original, what = read_release(month, entry["article"], entry["href"], get, pause)
+            out, original, what = read_release(month, entry["article"], "/kor/article/ATCL3f49a5a8c/%s/view" % entry["article"], get, pause)
         except Refused as exc:
             problems.append("%s: the release did not answer: %s" % (month, exc))
             if refusals >= REFUSALS:
@@ -229,8 +230,6 @@ def run(s3, fetch, now, dry=False, log=print, sleep=time.sleep, pages=None, most
     for month, note in tried.items():
         if month not in releases and not any(p.startswith(month + ":") for p in problems):
             problems.append("%s: not read on %d run(s) (%s)" % (month, note.get("n", 0), str(note.get("why"))[:160]))
-    known = dict(held.get("listing") or {})
-    known.update({m: {"article": e["article"], "title": e["title"]} for m, e in listing.items()})
     doc = korea_trade.build(releases, now.date(), stamp, sorted(set(problems)), known)
     doc["asked"] = {"requests_this_run": asked, "months_read_this_run": read_now}
     body = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -240,7 +239,7 @@ def run(s3, fetch, now, dry=False, log=print, sleep=time.sleep, pages=None, most
             key = "%s%s.%s.gz" % (ORIGINAL, month, {"page": "page", "hwpx": "hwpx", "hwp": "hwp"}[what])
             s3.put_object(Bucket=BUCKET, Key=key, Body=gzip.compress(original, 6), ContentType="application/gzip")
             written.append(key)
-        if read_now or not held:
+        if read_now or not held or known != (held.get("listing") or {}):
             s3.put_object(Bucket=BUCKET, Key=RELEASES, Body=gzip.compress(json.dumps({"releases": releases, "listing": known, "written": stamp}, ensure_ascii=False).encode("utf-8"), 6),
                           ContentType="application/json", ContentEncoding="gzip")
             written.append(RELEASES)

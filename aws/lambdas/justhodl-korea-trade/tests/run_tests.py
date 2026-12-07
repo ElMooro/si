@@ -340,6 +340,16 @@ class Run(unittest.TestCase):
         out, doc, releases, logs = self.go(s3, web, now=datetime(2027, 1, 2, 3, 20, tzinfo=timezone.utc))
         self.assertEqual((out["read_this_run"], doc["month"], doc["months_behind"]), (["2026-12"], "2026-12", 1))
 
+    def test_the_record_is_filled_a_few_releases_a_run_from_the_list_the_bank_kept(self):
+        s3, web = Memory(), site()
+        out, doc, releases, logs = self.go(s3, web, most=2)
+        self.assertEqual((out["read_this_run"], doc["months_listed_not_read"]), (["2026-11", "2026-09"], ["2025-05", "2025-08", "2025-11"]))
+        web.asked.clear()
+        out, doc, releases, logs = self.go(s3, web, most=2)                                  # the board's first page only; the older months come from the kept list
+        self.assertEqual(out["read_this_run"], ["2025-11", "2025-08"])
+        self.assertEqual(len([u for u in web.asked if "pageIndex=" in u and "/view" not in u]), 1)
+        self.assertEqual(sorted(json.loads(gzip.decompress(s3.data["data/warm/korea-trade/releases.json.gz"]))["listing"]), ["2025-05", "2025-08", "2025-11", "2026-09", "2026-11"])
+
     def test_a_month_that_cannot_be_read_is_tried_a_few_runs_then_left_and_never_blocks_the_reading(self):
         s3, web = Memory(), site()
         for n in range(1, E.TRIES + 2):
@@ -383,7 +393,7 @@ class Run(unittest.TestCase):
         hosts = set(__import__("re").findall(r"https?://([a-z0-9.-]+)", text))
         self.assertEqual(hosts - {"justhodl.ai"}, {"www.motir.go.kr"})
         self.assertNotIn("Mozilla", text)
-        self.assertEqual((E.PACE, E.REFUSALS, E.ORIGINAL.startswith("data/")), (1.0, 4, False))
+        self.assertEqual((E.PACE, E.REFUSALS, E.MOST_NEW, E.ORIGINAL.startswith("data/")), (2.0, 4, 10, False))
 
 
 if __name__ == "__main__":

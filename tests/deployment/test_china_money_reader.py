@@ -143,7 +143,7 @@ def test_the_china_liquidity_engine_carries_the_reading_as_declared_context_and_
 
 def test_boom_stage_takes_the_china_pairs_missing_value_leg_from_the_bank_and_keeps_a_release_figure_first():
     text = src("justhodl-boom-stage")
-    assert ('VERSION = "1.9.0"' in text or 'VERSION = "1.10.0"' in text) and "china_money_read = None" in text    # 1.10.0 adds the Korea pair's whole-month leg; the China pair is as 1.9.0 left it
+    assert any('VERSION = "%s"' % v in text for v in ("1.9.0", "1.10.0", "1.11.0")) and "china_money_read = None" in text    # 1.10.0 and 1.11.0 change the Korea pair only; the China pair is as 1.9.0 left it
     pair = text.split("# CN - broad economy (credit value vs port volume)")[1].split("pairs.append({")[0]
     assert 'if v_yoy3 is None and isinstance(cn_fin.get("flow_12m_yoy"), (int, float)):' in pair
     assert pair.index("v_yoy3 = round(100 * dv / prior, 1)") < pair.index("cn_fin = _china_financing(now)")
