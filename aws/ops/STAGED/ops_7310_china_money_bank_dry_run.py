@@ -96,7 +96,8 @@ def main():
         check(total and abs(parts - total) <= 0.006 * total, "the components' balances add up to the total: %.2f against %s trillion yuan" % (parts, total))
         f12 = (doc.get("financing") or {}).get("flow_12m_trn")
         parts12 = sum(c["flow_12m_trn"] for c in comp if c.get("flow_12m_trn") is not None)
-        check(f12 and abs(parts12 - f12) <= 0.02 * abs(f12), "the components' twelve-month flows add up to the total's: %.2f against %s trillion yuan" % (parts12, f12))
+        # the table lists the total and "of which" ten components: the total also holds items the bank does not itemise (about 4% of a year's flow on 2026-12-07)
+        check(f12 and 0.90 * f12 <= parts12 <= 1.001 * f12, "the ten itemised components' twelve-month flows are most of the total and never more than it: %.2f of %s trillion yuan" % (parts12, f12))
         yoy, growth = h.get("m2_yoy") or [], h.get("financing_stock_yoy") or []
         sane = [v for v in yoy if v is not None]
         check(sane and 5.0 <= min(sane) and max(sane) <= 15.0, "broad money growth stays in a believable range over the whole history: %s to %s percent" % (min(sane or [0]), max(sane or [0])))
