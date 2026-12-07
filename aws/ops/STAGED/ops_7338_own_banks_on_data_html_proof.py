@@ -82,14 +82,19 @@ def main():
         r.heading("ops 7338 - the own banks on data.html, in a browser (read only)")
         r.section("1. the catalog")
         catalog = doc("data/provider-catalog.json") or {}
-        made = str(catalog.get("generated_at") or catalog.get("updated_at") or "")
+        made = str(catalog.get("generated_at") or catalog.get("updated_at") or catalog.get("as_of") or catalog.get("generated") or "")
         by_slug = {p.get("slug"): p for p in catalog.get("providers") or [] if isinstance(p, dict)}
-        r.log("the catalog was made %s; %d providers; totals %s" % (made, len(by_slug), clean(json.dumps(catalog.get("totals")))[:300]))
-        fresh = False
-        try:
-            fresh = datetime.fromisoformat(made.replace("Z", "+00:00")).replace(tzinfo=timezone.utc) > datetime.fromisoformat(ADDED_AT)
-        except ValueError:
-            pass
+        fresh, written = False, None
+        try:                                             # the day the document was written is the bucket's to say, whatever the document calls its own stamp
+            written = s3.head_object(Bucket=BUCKET, Key="data/provider-catalog.json")["LastModified"]
+            fresh = written > datetime.fromisoformat(ADDED_AT)
+        except Exception:  # noqa: BLE001
+            try:
+                fresh = datetime.fromisoformat(made.replace("Z", "+00:00")).replace(tzinfo=timezone.utc) > datetime.fromisoformat(ADDED_AT)
+            except ValueError:
+                pass
+        r.log("the catalog was written %s (its own stamp: %s); %d providers; totals %s" % (
+            written.strftime("%Y-%m-%d %H:%M UTC") if written else "?", made or "none under the names looked for", len(by_slug), clean(json.dumps(catalog.get("totals")))[:300]))
         if not fresh:
             waiting.append("catalog")
             r.warn("the catalog is from before the six were added (its engine runs at 22:13 UTC): the cards cannot be there yet")
