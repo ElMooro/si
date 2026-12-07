@@ -34,6 +34,11 @@ ADDED_AT = "2026-12-07T19:03:00+00:00"          # ops 7335 wrote the list then: 
 LOOK = """() => { const q = s => [...document.querySelectorAll(s)];
   return { cards: q('#g a.card').map(a => ({ href: a.getAttribute('href'), text: a.innerText.replace(/\\n+/g, ' | ') })),
     totals: q('#tot div').map(e => e.innerText.replace(/\\n+/g, ' ')), wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, title: document.title }; }"""
+WIDE = """() => { const w = document.documentElement.clientWidth, out = [];
+  for (const e of document.querySelectorAll('body *')) { const r = e.getBoundingClientRect(); if (r.width && r.right > w + 1) out.push({ tag: e.tagName.toLowerCase(), id: e.id || '',
+      cls: String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className || '').slice(0, 50), right: Math.round(r.right), width: Math.round(r.width),
+      parent: (e.parentElement && (e.parentElement.id || e.parentElement.className || e.parentElement.tagName) || '').toString().slice(0, 40), text: (e.innerText || '').replace(/\s+/g, ' ').slice(0, 50) }); }
+  out.sort((a, b) => b.right - a.right); return { screen: w, page: document.documentElement.scrollWidth, n: out.length, widest: out.slice(0, 10) }; }"""
 PROVIDER = """() => { const t = id => (document.getElementById(id) || {}).innerText || '';
   return { name: t('name'), meta: t('provider-meta'), status: t('status'), count: t('file-count'), files: document.querySelectorAll('#files tr').length,
     first: [...document.querySelectorAll('#files tr')].slice(0, 3).map(r => r.innerText.replace(/\\s+/g, ' ').slice(0, 160)), series: t('series-note'), series_status: t('series-status'),
@@ -154,11 +159,28 @@ def main():
                     check(len(there) == len(SLUGS), "%s: the six own banks each have a card%s" % (tag, "" if len(there) == len(SLUGS) else "; missing %s" % [s for s in SLUGS if s not in cards]))
                     for s in there:
                         r.log("   %s card: %s" % (s, clean(cards[s])[:200]))
-                    check((seen.get("wide") or 0) <= 1, "%s: nothing is wider than the screen (%s px over)" % (tag, seen.get("wide")))
+                    if not check((seen.get("wide") or 0) <= 1, "%s: nothing is wider than the screen (%s px over)" % (tag, seen.get("wide"))):
+                        try:
+                            wide = page.evaluate(WIDE)
+                            r.log("   %s: screen %s px, page %s px, %s elements reach past the edge; the widest: %s" % (tag, wide.get("screen"), wide.get("page"), wide.get("n"),
+                                                                                                     clean(json.dumps(wide.get("widest"), ensure_ascii=False))[:1500]))
+                            mine = [w for w in wide.get("widest") or [] if any(s.split("-")[0] in (w.get("text") or "").lower() for s in ("fundamentals", "taiwan", "korea", "rents", "borrow"))]
+                            r.log("   %s: of those, %d carry one of the six banks' names" % (tag, len(mine)))
+                        except Exception as exc:  # noqa: BLE001
+                            r.log("   %s: the wide elements could not be listed (%s)" % (tag, type(exc).__name__))
+                    shot("%s-0-data-top" % tag)
                     if "fundamentals-history" in cards:
                         page.evaluate("() => document.querySelector('#g a.card[href$=\"p=fundamentals-history\"]').scrollIntoView({block:'center'})")
                         shot("%s-1-data-the-own-banks" % tag)
-                        page.click('#g a.card[href$="p=fundamentals-history"]')
+                        try:
+                            page.click('#g a.card[href$="p=fundamentals-history"]', timeout=8000)
+                        except Exception as exc:  # noqa: BLE001
+                            where = page.evaluate("() => { const e = document.querySelector('#g a.card[href$=\"p=fundamentals-history\"]'), r = e.getBoundingClientRect(), "
+                                                  "t = document.elementFromPoint(Math.max(1, Math.min(innerWidth - 2, r.left + r.width / 2)), Math.max(1, Math.min(innerHeight - 2, r.top + r.height / 2))); "
+                                                  "return { left: Math.round(r.left), top: Math.round(r.top), width: Math.round(r.width), height: Math.round(r.height), screen: innerWidth + 'x' + innerHeight, "
+                                                  "on_top: t ? (t.tagName + '#' + (t.id || '') + '.' + String(t.className || '').slice(0, 40)) : null, inside: !!(t && e.contains(t)) }; }")
+                            check(False, "%s: a tap on the card did not go through (%s): the card sits at %s" % (tag, type(exc).__name__, clean(json.dumps(where))[:400]))
+                            page.goto("%s/provider.html?p=fundamentals-history&t=%d" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=60000)
                         got = {}
                         for _ in range(30):
                             page.wait_for_timeout(1000)
