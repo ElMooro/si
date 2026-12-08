@@ -71,6 +71,29 @@ SHOW_FIRST = ("depreciationAndAmortization", "capitalExpenditure", "propertyPlan
               "costOfRevenue", "grossProfit", "sellingGeneralAndAdministrativeExpenses", "ebit", "ebitda", "totalDebt", "longTermDebt", "shortTermDebt", "capitalLeaseObligations",
               "changeInWorkingCapital", "accountsReceivables", "inventory", "accountsPayables", "otherWorkingCapital", "otherNonCashItems", "commonStockRepurchased",
               "epsDiluted", "weightedAverageShsOutDil", "freeCashFlow", "netReceivables")
+# column -> the bank line whose listed tags are set against each other: which one is the paid figure when two are filed and differ
+HEAD = {"cf.depreciationAndAmortization": "depreciation", "cf.capitalExpenditure": "capex", "is.interestExpense": "interest_expense", "is.revenue": "revenue",
+        "is.netIncome": "net_income", "bs.accountsReceivables": "receivables", "is.costOfRevenue": "cost_of_revenue", "bs.longTermDebt": "debt_long",
+        "bs.shortTermDebt": "debt_current", "cf.accountsPayables": "change_payables", "cf.commonStockRepurchased": "buybacks", "is.epsDiluted": "eps_diluted",
+        "bs.cashAndCashEquivalents": "cash", "cf.netDividendsPaid": "dividends_paid", "is.incomeBeforeTax": "pretax_income", "bs.totalStockholdersEquity": "equity"}
+# column -> (the tags the base is read from, first one filed; what could be added to it): how often the paid figure is the base alone, and the base with the addition
+ADD = {
+    "cf.depreciationAndAmortization": (("DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet", "Depreciation"),
+                                       (("OperatingLeaseRightOfUseAssetAmortizationExpense",), ("AmortizationOfIntangibleAssets",), ("AmortizationOfDeferredCharges",),
+                                        ("AmortizationOfFinancingCosts",), ("AmortizationOfFinancingCostsAndDiscounts",), ("AmortizationOfDebtDiscountPremium",))),
+    "cf.capitalExpenditure": (("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"),
+                              (("PaymentsToAcquireIntangibleAssets",), ("PaymentsForSoftware",), ("PaymentsToDevelopSoftware",), ("CapitalizedComputerSoftwareAdditions",),
+                               ("PaymentsToAcquireEquipmentOnLease",), ("PaymentsToAcquireOtherProductiveAssets",))),
+    "bs.propertyPlantEquipmentNet": (("PropertyPlantAndEquipmentNet",), (("OperatingLeaseRightOfUseAsset",), ("FinanceLeaseRightOfUseAsset",), ("OperatingLeaseRightOfUseAsset", "FinanceLeaseRightOfUseAsset"))),
+    "cf.commonStockRepurchased": (("PaymentsForRepurchaseOfCommonStock",), (("PaymentsRelatedToTaxWithholdingForShareBasedCompensation",), ("PaymentsForRepurchaseOfPreferredStockAndPreferenceStock",))),
+    "bs.netReceivables": (("AccountsReceivableNetCurrent",), (("IncomeTaxesReceivable",), ("NotesAndLoansReceivableNetCurrent",), ("OtherReceivablesNetCurrent",), ("OtherReceivables",))),
+    "bs.shortTermDebt": (("LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "DebtCurrent"),
+                         (("OperatingLeaseLiabilityCurrent",), ("ShortTermBorrowings",), ("CommercialPaper",), ("FinanceLeaseLiabilityCurrent",))),
+    "bs.longTermDebt": (("LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"), (("OperatingLeaseLiabilityNoncurrent",), ("FinanceLeaseLiabilityNoncurrent",))),
+    "bs.capitalLeaseObligations": (("OperatingLeaseLiabilityNoncurrent",), (("OperatingLeaseLiabilityCurrent",), ("FinanceLeaseLiabilityNoncurrent",), ("OperatingLeaseLiabilityCurrent", "FinanceLeaseLiabilityNoncurrent", "FinanceLeaseLiabilityCurrent"))),
+    "is.sellingGeneralAndAdministrativeExpenses": (("SellingGeneralAndAdministrativeExpense", "GeneralAndAdministrativeExpense"),
+                                                   (("SellingAndMarketingExpense",), ("MarketingAndAdvertisingExpense",), ("AdvertisingExpense",), ("MarketingExpense",))),
+}
 WC_ASSET = re.compile(r"Receivable|Inventor|Prepaid|Assets?$|Assets[A-Z]|DeferredCharges|ContractWithCustomerAsset|OperatingCapital|UnbilledRevenue|FinanceReceivables")
 WC_SKIP = re.compile(r"RestrictedCash|CashAndCashEquivalents|NotesPayable|Debt|Borrow|Deposits$|LoansHeldForSale|TradingSecurities|FederalFundsPurchased")
 
@@ -174,6 +197,10 @@ def main():
         single_all = defaultdict(Counter)                    # ... over every company-year, ours right or not
         combo = defaultdict(Counter)                         # column -> "A + B" that is the paid figure where no single tag is
         unexplained = Counter()
+        head = defaultdict(Counter)                          # column -> (the tag that is the paid figure, a listed tag filed with another value)
+        added = defaultdict(Counter)                         # column -> what the paid figure is: the base, the base with an addition
+        not_in_yet = Counter()
+        thin = []
         rules = defaultdict(Counter)
         examples = defaultdict(list)
         listed_tags = {}
@@ -213,6 +240,12 @@ def main():
                         if rows is None:
                             lacking = [k for k in R.LEAD[path] if not (doc.get("items") or {}).get(k)]
                             not_standing[path]["companies"] += 1
+                            if not lacking and len(thin) < 10:
+                                years = doc.get("years") or []
+                                has = {k: sum(1 for cell in ((doc["items"].get(k) or {}).get("y") or []) if cell and cell[0] is not None) for k in R.LEAD[path]}
+                                thin.append("%s %s: %d fiscal years %s..%s; years with a figure %s; revenue tags %s" % (
+                                    t, CODE[path], len(years), years[0].get("fy") if years else None, years[-1].get("fy") if years else None, has,
+                                    [x[1][:44] for x in ((doc["items"].get("revenue") or {}).get("tags") or [])][:3]))
                             not_standing[path]["no %s line at all" % " / ".join(lacking) if lacking else "the lead lines are there but not in enough years"] += 1
                             continue
                         stands[path] += 1
@@ -250,6 +283,9 @@ def main():
                             if mine is None and path in ours:
                                 near_days = [d for d in ours[path] if abs(B._o(d) - B._o(day)) <= 7]
                                 mine = ours[path][near_days[0]] if near_days else None
+                            if mine is None and path in ours and ours[path] and B._o(day) > B._o(max(ours[path])) + 7:
+                                not_in_yet[path] += 1                  # the paid source has a year the company has not filed yet (it reads the press release)
+                                continue
                             kind = "stock" if path == STOCK_PATH else "flow"
                             values = stocks if kind == "stock" else flows
                             for bare, p in theirs.items():
@@ -286,6 +322,26 @@ def main():
                                             hits.add(("" if (v > 0) == (p > 0) else "-") + name + old)
                                 for h in hits:
                                     single_all[col][h] += 1
+                                if col in HEAD:
+                                    line_tags = B.BY_KEY[HEAD[col]]["tags"]
+                                    winners = [h.lstrip("-").split(" (")[0] for h in hits]
+                                    for w in winners:
+                                        if w in line_tags:
+                                            for other in line_tags:
+                                                if other != w and other not in winners and other in values and values[other][2] == want_unit:
+                                                    head[col][(w, other)] += 1
+                                if col in ADD:
+                                    base_tags, addends = ADD[col]
+                                    base = next((values[b_][0] for b_ in base_tags if b_ in values), None)
+                                    if base:
+                                        for group in addends:
+                                            if all(g_ in values for g_ in group):
+                                                label = " + ".join(group)
+                                                added[col][(label, "rows")] += 1
+                                                if near(abs(base), abs(p), 0.004):
+                                                    added[col][(label, "base alone")] += 1
+                                                if near(abs(base) + sum(abs(values[g_][0]) for g_ in group), abs(p), 0.004):
+                                                    added[col][(label, "base + it")] += 1
                                 if right:
                                     continue
                                 c["missed"] += 1
@@ -433,6 +489,23 @@ def main():
         r.section("3a. the statements that do not stand")
         for path, c in not_standing.items():
             r.log("%s: %s" % (path, dict(c.most_common())))
+        for line in thin:
+            r.log("lead lines not in enough years: %s" % line)
+        r.log("paid rows for a year the company has not filed yet (set aside, not counted as missed): %s" % dict(not_in_yet))
+        r.section("3e. a line's tags against each other: which is the paid figure when two are filed with different values")
+        for col, c in head.items():
+            pairs = []
+            for (w, o), n in c.most_common():
+                back = c.get((o, w), 0)
+                if n >= 3 and n >= back:
+                    pairs.append("%s over %s x%d (the other way x%d)" % (w, o, n, back))
+            if pairs:
+                r.log("%s [%s]: %s" % (col, HEAD[col], "; ".join(pairs[:9])))
+        r.section("3f. additions: where the base tag and another are both filed, what the paid figure is")
+        for col, c in added.items():
+            labels = sorted({k[0] for k in c}, key=lambda k: -c[(k, "rows")])
+            r.log("%s (base = first of %s): %s" % (col, "/".join(x[:38] for x in ADD[col][0]), "; ".join("%s: %d rows, base alone %d, base + it %d" % (
+                k, c[(k, "rows")], c[(k, "base alone")], c[(k, "base + it")]) for k in labels)))
         r.section("3b. sums of tags that are the paid figure where no single tag is")
         for col in order:
             if combo[col]:
