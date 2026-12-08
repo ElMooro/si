@@ -375,6 +375,25 @@ def main():
                                     unexplained[col] += 1
                                     if len(examples[col]) < 4 and not any(e.startswith(t + " ") for e in examples[col]):
                                         examples[col].append("%s %s: paid %s, ours %s" % (t, day[:4], format(round(p / 1e6, 1), ","), "-" if not o else format(round(o / 1e6, 1), ",")))
+                        # per-share figures and share counts: which footing the paid source keeps (as first filed, as last filed, or on today's shares)
+                        inc_row = paid["income-statement"].get((t, day))
+                        place = next((n for n, y in enumerate(doc.get("years") or []) if abs(B._o(y["end"]) - B._o(day)) <= 7), None)
+                        if inc_row and place is not None:
+                            for key, col_ in (("eps_diluted", "epsDiluted"), ("shares_diluted", "weightedAverageShsOutDil")):
+                                row_ = (doc.get("items") or {}).get(key) or {}
+                                cell = (row_.get("y") or [None] * (place + 1))[place]
+                                p_ = inc_row.get(col_)
+                                if not cell or not p_:
+                                    continue
+                                first_, newest_ = cell[0], cell[2] if len(cell) == 4 else cell[0]
+                                today_ = (row_.get("ya") or [None] * (place + 1))[place]
+                                today_ = newest_ if today_ is None else today_
+                                c = rules["%s: years where the first-filed figure and today's-shares figure differ" % col_]
+                                if first_ and today_ and not near(first_, today_, 0.01):
+                                    c["n"] += 1
+                                    for label, value in (("= as first filed", first_), ("= as last filed", newest_), ("= on today's shares", today_)):
+                                        if value and near(value, p_, 0.011):
+                                            c[label] += 1
                         # rules the paid source could follow, tried on its own columns
                         inc, cf = paid["income-statement"].get((t, day)), paid["cash-flow-statement"].get((t, day))
                         if inc:

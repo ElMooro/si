@@ -62,7 +62,8 @@ ITEMS = (
            "SalesRevenueGoodsNet", "RevenuesNetOfInterestExpense", "SalesRevenueServicesNet", "RealEstateRevenueNet", "RegulatedAndUnregulatedOperatingRevenue",
            "FoodAndBeverageRevenue", "ContractsRevenue", "HealthCareOrganizationRevenue", "RevenueMineralSales", "OperatingLeasesIncomeStatementLeaseRevenue",
            "ElectricUtilityRevenue", "OilAndGasRevenue", "RevenuesExcludingInterestAndDividends", "OperatingLeaseLeaseIncome",
-           "RevenueFromCollaborativeArrangementExcludingRevenueFromContractWithCustomer"), largest=True),      # the last ten: ops 7332, companies with profit and no revenue under the usual tags
+           "RevenueFromCollaborativeArrangementExcludingRevenueFromContractWithCustomer", "GrossInvestmentIncomeOperating", "InterestAndDividendIncomeOperating"),
+          largest=True),      # the last ten: ops 7332, companies with profit and no revenue under the usual tags
     _item("cost_of_revenue", "Cost of revenue", "income", "flow", "USD", ("CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold",
                                                                           "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization")),
     _item("gross_profit", "Gross profit", "income", "flow", "USD", ("GrossProfit",)),

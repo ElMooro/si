@@ -201,6 +201,9 @@ def _balance(c, i):
     # Total debt as the paid source most often counts it: what is borrowed (the bank's own total, which knows a tag
     # that already holds the part due within a year), and what is owed on leases
     borrowed_all = c("total_debt", i)
+    # the two debt columns of a company that borrows nothing: the paid source writes its operating leases there
+    short_col = short_debt if short_debt is not None else c("lease_current", i)
+    long_col = long_debt if long_debt is not None else c("lease_long", i)
     debt = (_z(borrowed_all) + lease_whole) if borrowed_all is not None or lease_whole else None
     return {
         "cashAndCashEquivalents": cash, "shortTermInvestments": sti, "cashAndShortTermInvestments": (_z(cash) + _z(sti)) if cash is not None or sti is not None else None,
@@ -208,9 +211,9 @@ def _balance(c, i):
         "otherCurrentAssets": other_current, "totalCurrentAssets": current, "propertyPlantEquipmentNet": ppe, "goodwill": goodwill, "intangibleAssets": intangibles,
         "goodwillAndIntangibleAssets": (_z(goodwill) + _z(intangibles)) if goodwill is not None or intangibles is not None else None,
         "longTermInvestments": lti, "taxAssets": tax_assets, "otherNonCurrentAssets": other_noncurrent, "totalNonCurrentAssets": noncurrent, "otherAssets": 0,
-        "totalAssets": assets, "totalPayables": payables, "accountPayables": payables, "otherPayables": 0, "accruedExpenses": accrued, "shortTermDebt": short_debt,
+        "totalAssets": assets, "totalPayables": payables, "accountPayables": payables, "otherPayables": 0, "accruedExpenses": accrued, "shortTermDebt": short_col,
         "capitalLeaseObligationsCurrent": lease_now, "taxPayables": tax_due, "deferredRevenue": deferred, "otherCurrentLiabilities": other_current_liabilities,
-        "totalCurrentLiabilities": current_liabilities, "longTermDebt": long_debt, "capitalLeaseObligationsNonCurrent": lease_later,
+        "totalCurrentLiabilities": current_liabilities, "longTermDebt": long_col, "capitalLeaseObligationsNonCurrent": lease_later,
         "deferredRevenueNonCurrent": deferred_later, "deferredTaxLiabilitiesNonCurrent": tax_later, "otherNonCurrentLiabilities": other_noncurrent_liabilities,
         "totalNonCurrentLiabilities": noncurrent_liabilities, "otherLiabilities": 0, "capitalLeaseObligations": lease_whole, "totalLiabilities": liabilities,
         "treasuryStock": -treasury if treasury is not None else None, "preferredStock": preferred, "commonStock": common, "retainedEarnings": kept,
