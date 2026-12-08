@@ -168,7 +168,9 @@ def main():
         r.log("paid yearly files read: %s; rows of the sampled companies: %s" % ({p: len(k) for p, k in paid_keys.items()}, {p: len(v) for p, v in paid.items()}))
 
         score = defaultdict(Counter)                         # column -> counts
-        single = defaultdict(Counter)                        # column -> tag (with its sign) that IS the paid figure, where ours is not
+        single = defaultdict(lambda: defaultdict(Counter))   # column -> why ours is not the paid figure -> tag (with its sign) that IS the paid figure
+        why_missed = defaultdict(Counter)                    # column -> why
+        not_standing = defaultdict(Counter)                  # statement -> what its lead lines lack / what the paid rows hold
         single_all = defaultdict(Counter)                    # ... over every company-year, ours right or not
         combo = defaultdict(Counter)                         # column -> "A + B" that is the paid figure where no single tag is
         unexplained = Counter()
@@ -209,6 +211,9 @@ def main():
                     for path in R.PATHS:
                         rows = R.rows_from(doc, path, "annual", None, t)
                         if rows is None:
+                            lacking = [k for k in R.LEAD[path] if not (doc.get("items") or {}).get(k)]
+                            not_standing[path]["companies"] += 1
+                            not_standing[path]["no %s line at all" % " / ".join(lacking) if lacking else "the lead lines are there but not in enough years"] += 1
                             continue
                         stands[path] += 1
                         ours[path] = {row["date"]: row for row in rows}
@@ -252,6 +257,9 @@ def main():
                                 col = CODE[path] + bare                      # a name two statements share (accountsReceivables, netIncome) is two columns
                                 want_unit = "USD/shares" if "eps" in bare.lower() else "shares" if bare.startswith("weightedAverage") else "USD"
                                 c = score[col]
+                                if mine is not None and p and o:
+                                    c["both"] += 1
+                                    c["both_within_1"] += 1 if near(o, p, 0.01) else 0
                                 if not p and not o:
                                     c["both_zero"] += 1
                                     continue
@@ -273,16 +281,22 @@ def main():
                                 for k in (b - 2, b - 1, b, b + 1, b + 2):
                                     for name, v, unit in index_of[kind].get(k, ()):
                                         if unit == want_unit and near(abs(v), abs(p), 0.004):
-                                            hits.add(("" if (v > 0) == (p > 0) else "-") + name)
+                                            newest_value = values[name][0]
+                                            old = "" if near(abs(newest_value), abs(p), 0.004) else " (as first filed; restated since)"
+                                            hits.add(("" if (v > 0) == (p > 0) else "-") + name + old)
                                 for h in hits:
                                     single_all[col][h] += 1
                                 if right:
                                     continue
                                 c["missed"] += 1
+                                cls = "no statement of ours" if mine is None else "ours empty" if not o else "ours differs"
+                                why_missed[col][cls] += 1
+                                if mine is None and bare in ("revenue", "netIncome", "totalAssets", "netCashProvidedByOperatingActivities"):
+                                    not_standing[path]["paid rows with a %s figure" % bare] += 1
                                 if hits:
                                     c["missed_and_a_tag_is_it"] += 1
                                     for h in hits:
-                                        single[col][h] += 1
+                                        single[col][cls][h] += 1
                                     continue
                                 family = FAMILIES.get(bare)
                                 found = False
@@ -399,16 +413,26 @@ def main():
             n = c["theirs"]
             if not n:
                 continue
-            r.log("%-40s paid has a figure %5d | ours within 1%% %5.1f%% (5%%: %5.1f%%) | ours empty %4d | missed %4d: a filed tag is it %4d, a sum is it %4d, unexplained %4d" % (
-                col, n, 100.0 * c["within_1"] / n, 100.0 * c["within_5"] / n, c["ours_zero"], c["missed"], c["missed_and_a_tag_is_it"], c["missed_and_a_sum_is_it"], unexplained[col]))
+            r.log("%-40s paid has a figure %5d | of all those ours within 1%% %5.1f%% | where both have one %5.1f%% of %4d | missed %4d = %s | a filed tag is it %4d, a sum %4d, unexplained %4d" % (
+                col, n, 100.0 * c["within_1"] / n, 100.0 * c["both_within_1"] / max(1, c["both"]), c["both"], c["missed"],
+                ", ".join("%s %d" % kv for kv in why_missed[col].most_common()), c["missed_and_a_tag_is_it"], c["missed_and_a_sum_is_it"], unexplained[col]))
 
         r.section("3. where ours is not the paid figure: the filed tags that are (and the line that already lists each)")
+        def bare_tag(name):
+            return name.lstrip("-").split(" (")[0]
+
         for col in order:
             if score[col]["missed"] < 8 or not single[col]:
                 continue
-            top = single[col].most_common(9)
-            r.log("%s (%d missed): %s" % (col, score[col]["missed"], "; ".join("%s x%d%s" % (
-                name, n, (" [in %s]" % listed_tags[name.lstrip("-")]) if name.lstrip("-") in listed_tags else "") for name, n in top)))
+            r.log("%s: %d missed = %s" % (col, score[col]["missed"], dict(why_missed[col])))
+            for cls in ("ours differs", "ours empty", "no statement of ours"):
+                top = single[col][cls].most_common(8 if cls != "no statement of ours" else 4)
+                if top:
+                    r.log("    %s -> %s" % (cls, "; ".join("%s x%d%s" % (
+                        name, n, (" [in %s]" % listed_tags[bare_tag(name)]) if bare_tag(name) in listed_tags else "") for name, n in top)))
+        r.section("3a. the statements that do not stand")
+        for path, c in not_standing.items():
+            r.log("%s: %s" % (path, dict(c.most_common())))
         r.section("3b. sums of tags that are the paid figure where no single tag is")
         for col in order:
             if combo[col]:
