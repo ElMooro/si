@@ -27,7 +27,8 @@ bank reads them).  No registration number and no filing number is read or kept: 
 from collections import Counter
 from datetime import date
 
-VERSION = "1.2.0"               # 1.1.0 (2026-12-07): the lines the engines read from the paid statements, so those can be answered from here (ops 7335-)
+VERSION = "1.3.0"               # 1.3.0 (2026-12-08): tags and lines found by ops 7343 (which filed tag is the paid figure); 1.2.0: the statements block;
+                                # 1.1.0 (2026-12-07): the lines the engines read from the paid statements, so those can be answered from here (ops 7335-)
 SCHEMA = "fundamentals-history.v1"
 SOURCE = "the company's own 10-K and 10-Q filings with the SEC (the SEC's company-facts data, public domain)"
 DOMESTIC = ("10-K", "10-Q", "10-K/A", "10-Q/A", "10-KT", "10-QT", "10-KT/A", "10-QT/A")
@@ -42,7 +43,8 @@ SPLIT_CEILING = 200.0           # ... and by more than this it is a correction o
 SNAP = 0.015
 FORWARD = (1.2, 1.25, 4 / 3.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 10.0, 12.0, 15.0, 20.0, 25.0, 30.0, 40.0, 50.0, 100.0)
 BANK_REVENUE = ("InterestAndDividendIncomeOperating", "NoninterestIncome")       # a bank's revenue before interest paid
-WHOLE_DEBT = ("LongTermDebt",)                                                   # a tag that already holds the part due within a year
+WHOLE_DEBT = ("LongTermDebt", "NotesPayable", "SecuredDebt", "ConvertibleNotesPayable")    # a tag that already holds the part due within a year
+WHOLE_CURRENT = ("DebtCurrent",)                                                 # ... and one that already holds the short-term borrowings
 EQUITY_WHOLE = ("StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest", "StockholdersEquity")
 SHARE_TAGS = ("WeightedAverageNumberOfDilutedSharesOutstanding", "WeightedAverageNumberOfSharesOutstandingBasic",
               "WeightedAverageNumberOfSharesOutstandingBasicAndDiluted", "CommonStockSharesOutstanding", "CommonStockSharesIssued")
@@ -59,8 +61,10 @@ ITEMS = (
           ("RevenueFromContractWithCustomerExcludingAssessedTax", "Revenues", "SalesRevenueNet", "RevenueFromContractWithCustomerIncludingAssessedTax",
            "SalesRevenueGoodsNet", "RevenuesNetOfInterestExpense", "SalesRevenueServicesNet", "RealEstateRevenueNet", "RegulatedAndUnregulatedOperatingRevenue",
            "FoodAndBeverageRevenue", "ContractsRevenue", "HealthCareOrganizationRevenue", "RevenueMineralSales", "OperatingLeasesIncomeStatementLeaseRevenue",
-           "ElectricUtilityRevenue", "OilAndGasRevenue", "RevenuesExcludingInterestAndDividends"), largest=True),      # the last ten: ops 7332, companies with profit and no revenue under the usual tags
-    _item("cost_of_revenue", "Cost of revenue", "income", "flow", "USD", ("CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold")),
+           "ElectricUtilityRevenue", "OilAndGasRevenue", "RevenuesExcludingInterestAndDividends", "OperatingLeaseLeaseIncome",
+           "RevenueFromCollaborativeArrangementExcludingRevenueFromContractWithCustomer"), largest=True),      # the last ten: ops 7332, companies with profit and no revenue under the usual tags
+    _item("cost_of_revenue", "Cost of revenue", "income", "flow", "USD", ("CostOfRevenue", "CostOfGoodsAndServicesSold", "CostOfGoodsSold",
+                                                                          "CostOfGoodsAndServiceExcludingDepreciationDepletionAndAmortization")),
     _item("gross_profit", "Gross profit", "income", "flow", "USD", ("GrossProfit",)),
     _item("research", "Research and development", "income", "flow", "USD",
           ("ResearchAndDevelopmentExpense", "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost", "ResearchAndDevelopmentExpenseSoftwareExcludingAcquiredInProcessCost")),
@@ -68,10 +72,12 @@ ITEMS = (
     _item("general_admin", "General and administrative", "income", "flow", "USD", ("GeneralAndAdministrativeExpense",)),
     _item("selling_marketing", "Selling and marketing", "income", "flow", "USD", ("SellingAndMarketingExpense", "SellingExpense")),
     _item("operating_expenses", "Operating expenses", "income", "flow", "USD", ("OperatingExpenses",)),
+    _item("noninterest_expense", "Non-interest expense (a lender's running costs)", "income", "flow", "USD", ("NoninterestExpense",)),
     _item("costs_and_expenses", "Costs and expenses", "income", "flow", "USD", ("CostsAndExpenses",)),
     _item("operating_income", "Operating income", "income", "flow", "USD", ("OperatingIncomeLoss",)),
     _item("interest_expense", "Interest expense", "income", "flow", "USD",
-          ("InterestExpense", "InterestExpenseNonoperating", "InterestExpenseDebt", "InterestAndDebtExpense", "InterestExpenseOperating")),
+          ("InterestExpenseNonoperating", "InterestExpense", "InterestAndDebtExpense", "InterestExpenseDebt", "InterestExpenseOperating", "InterestExpenseOther")),
+    _item("interest_net", "Interest, net (income less expense)", "income", "flow", "USD", ("InterestIncomeExpenseNonoperatingNet", "InterestIncomeExpenseNet")),
     _item("interest_income", "Interest income", "income", "flow", "USD", ("InvestmentIncomeInterest", "InvestmentIncomeInterestAndDividend", "InterestIncomeOther")),
     _item("pretax_income", "Income before tax", "income", "flow", "USD",
           ("IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
@@ -95,15 +101,24 @@ ITEMS = (
           ("NetCashProvidedByUsedInOperatingActivities", "NetCashProvidedByUsedInOperatingActivitiesContinuingOperations")),
     _item("capex", "Capital spending", "cash_flow", "flow", "USD",
           ("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets", "PaymentsToAcquireOtherPropertyPlantAndEquipment",
-           "PaymentsForCapitalImprovements", "PaymentsToAcquireOilAndGasPropertyAndEquipment", "PaymentsToAcquireOilAndGasProperty")),
+           "PaymentsForCapitalImprovements", "PaymentsToAcquireOilAndGasPropertyAndEquipment", "PaymentsToAcquireOilAndGasProperty",
+           "PaymentsToExploreAndDevelopOilAndGasProperties", "PaymentsForProceedsFromProductiveAssets", "PaymentsToAcquireRealEstateHeldForInvestment",
+           "PaymentsToDevelopRealEstateAssets", "PaymentsForConstructionInProcess", "PaymentsToAcquireRealEstate")),
+    _item("capex_software", "Software bought", "cash_flow", "flow", "USD", ("PaymentsForSoftware",)),
+    _item("capex_leased_equipment", "Equipment bought to lease out", "cash_flow", "flow", "USD", ("PaymentsToAcquireEquipmentOnLease",)),
+    # the tags that hold depreciation and amortization together; where a company files none of them the line is worked out from the two below
     _item("depreciation", "Depreciation and amortization", "cash_flow", "flow", "USD",
-          ("DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet", "DepreciationAmortizationAndOther", "Depreciation",
-           "DepreciationNonproduction")),
+          ("DepreciationAmortizationAndAccretionNet", "DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndOther")),
+    _item("depreciation_plain", "Depreciation alone", "cash_flow", "flow", "USD", ("Depreciation", "DepreciationNonproduction")),
+    _item("amortization_intangibles", "Amortization of intangible assets", "cash_flow", "flow", "USD", ("AmortizationOfIntangibleAssets", "AdjustmentForAmortization")),
     _item("deferred_tax", "Deferred income tax", "cash_flow", "flow", "USD", ("DeferredIncomeTaxExpenseBenefit", "DeferredIncomeTaxesAndTaxCredits")),
     _item("stock_compensation", "Stock-based compensation", "cash_flow", "flow", "USD", ("ShareBasedCompensation", "AllocatedShareBasedCompensationExpense")),
-    _item("change_receivables", "Increase in receivables", "cash_flow", "flow", "USD", ("IncreaseDecreaseInAccountsReceivable", "IncreaseDecreaseInAccountsAndNotesReceivable")),
-    _item("change_inventory", "Increase in inventory", "cash_flow", "flow", "USD", ("IncreaseDecreaseInInventories",)),
-    _item("change_payables", "Increase in payables", "cash_flow", "flow", "USD", ("IncreaseDecreaseInAccountsPayable", "IncreaseDecreaseInAccountsPayableAndAccruedLiabilities")),
+    _item("change_receivables", "Increase in receivables", "cash_flow", "flow", "USD", ("IncreaseDecreaseInAccountsReceivable", "IncreaseDecreaseInAccountsAndNotesReceivable",
+           "IncreaseDecreaseInReceivables", "IncreaseDecreaseInAccountsAndOtherReceivables", "IncreaseDecreaseInAccountsReceivableAndOtherOperatingAssets",
+           "IncreaseDecreaseInAccruedInterestReceivableNet")),
+    _item("change_inventory", "Increase in inventory", "cash_flow", "flow", "USD", ("IncreaseDecreaseInInventories", "IncreaseDecreaseInRetailRelatedInventories")),
+    _item("change_payables", "Increase in payables", "cash_flow", "flow", "USD", ("IncreaseDecreaseInAccountsPayable", "IncreaseDecreaseInAccountsPayableAndAccruedLiabilities",
+           "IncreaseDecreaseInAccountsPayableTrade", "IncreaseDecreaseInAccountsPayableAndOtherOperatingLiabilities", "IncreaseDecreaseInInterestPayableNet")),
     _item("taxes_paid", "Income taxes paid", "cash_flow", "flow", "USD", ("IncomeTaxesPaidNet", "IncomeTaxesPaid")),
     _item("interest_paid", "Interest paid", "cash_flow", "flow", "USD", ("InterestPaidNet", "InterestPaid")),
     _item("investments_bought", "Investments bought", "cash_flow", "flow", "USD",
@@ -130,20 +145,29 @@ ITEMS = (
     _item("cash_at_end", "Cash at the end of the period, with restricted cash", "cash_flow", "stock", "USD",
           ("CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "CashAndCashEquivalentsAtCarryingValue")),
     _item("dividends_paid", "Dividends paid", "cash_flow", "flow", "USD", ("PaymentsOfDividendsCommonStock", "PaymentsOfDividends")),
-    _item("buybacks", "Shares bought back", "cash_flow", "flow", "USD", ("PaymentsForRepurchaseOfCommonStock", "PaymentsForRepurchaseOfEquity")),
+    _item("buybacks", "Shares bought back", "cash_flow", "flow", "USD",
+          ("PaymentsForRepurchaseOfCommonStock", "PaymentsForRepurchaseOfEquity", "TreasuryStockValueAcquiredCostMethod")),
+    _item("tax_withholding_paid", "Shares withheld to pay employees' tax", "cash_flow", "flow", "USD",
+          ("PaymentsRelatedToTaxWithholdingForShareBasedCompensation", "AdjustmentsRelatedToTaxWithholdingForShareBasedCompensation")),
     _item("acquisitions", "Acquisitions, net of cash", "cash_flow", "flow", "USD", ("PaymentsToAcquireBusinessesNetOfCashAcquired", "PaymentsToAcquireBusinessesGross")),
     _item("cash", "Cash and equivalents", "balance", "stock", "USD",
           ("CashAndCashEquivalentsAtCarryingValue", "CashCashEquivalentsRestrictedCashAndRestrictedCashEquivalents", "Cash", "CashAndDueFromBanks",
            "CashCashEquivalentsAndFederalFundsSold")),
     _item("short_term_investments", "Short-term investments", "balance", "stock", "USD",
           ("ShortTermInvestments", "MarketableSecuritiesCurrent", "AvailableForSaleSecuritiesDebtSecuritiesCurrent")),
-    _item("receivables", "Receivables", "balance", "stock", "USD", ("AccountsReceivableNetCurrent",)),
+    _item("receivables", "Receivables", "balance", "stock", "USD", ("AccountsReceivableNetCurrent", "AccountsReceivableNet")),
+    _item("receivables_all", "Receivables of every kind, where only the total is filed", "balance", "stock", "USD",
+          ("ReceivablesNetCurrent", "AccountsNotesAndLoansReceivableNetCurrent", "AccountsAndOtherReceivablesNetCurrent", "PremiumsAndOtherReceivablesNet", "InterestReceivable")),
     _item("other_receivables", "Other receivables", "balance", "stock", "USD", ("NontradeReceivablesCurrent", "OtherReceivablesNetCurrent", "OtherReceivables")),
     _item("inventory", "Inventory", "balance", "stock", "USD", ("InventoryNet",)),
     _item("prepaids", "Prepaid expenses", "balance", "stock", "USD", ("PrepaidExpenseCurrent",)),
     _item("other_current_assets", "Other current assets", "balance", "stock", "USD", ("OtherAssetsCurrent", "PrepaidExpenseAndOtherAssetsCurrent")),
     _item("current_assets", "Current assets", "balance", "stock", "USD", ("AssetsCurrent",)),
-    _item("property_plant_equipment", "Property, plant and equipment, net", "balance", "stock", "USD", ("PropertyPlantAndEquipmentNet",)),
+    _item("property_plant_equipment", "Property, plant and equipment, net", "balance", "stock", "USD",
+          ("PropertyPlantAndEquipmentNet", "PropertyPlantAndEquipmentAndFinanceLeaseRightOfUseAssetAfterAccumulatedDepreciationAndAmortization",
+           "PublicUtilitiesPropertyPlantAndEquipmentNet")),
+    _item("lease_asset", "Leased assets in use (operating leases)", "balance", "stock", "USD", ("OperatingLeaseRightOfUseAsset",)),
+    _item("finance_lease_asset", "Leased assets in use (finance leases)", "balance", "stock", "USD", ("FinanceLeaseRightOfUseAsset",)),
     _item("goodwill", "Goodwill", "balance", "stock", "USD", ("Goodwill",)),
     _item("intangibles", "Other intangible assets", "balance", "stock", "USD", ("IntangibleAssetsNetExcludingGoodwill", "FiniteLivedIntangibleAssetsNet")),
     _item("long_term_investments", "Long-term investments", "balance", "stock", "USD",
@@ -160,9 +184,16 @@ ITEMS = (
     _item("finance_lease_current", "Finance lease liability, current", "balance", "stock", "USD", ("FinanceLeaseLiabilityCurrent",)),
     _item("other_current_liabilities", "Other current liabilities", "balance", "stock", "USD", ("OtherLiabilitiesCurrent",)),
     _item("current_liabilities", "Current liabilities", "balance", "stock", "USD", ("LiabilitiesCurrent",)),
-    _item("debt_current", "Debt due within a year", "balance", "stock", "USD", ("LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "DebtCurrent")),
-    _item("short_borrowings", "Short-term borrowings", "balance", "stock", "USD", ("ShortTermBorrowings", "CommercialPaper")),
-    _item("debt_long", "Long-term debt", "balance", "stock", "USD", ("LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations", "LongTermDebt")),
+    # DebtCurrent first: where a company files it, it is the whole of what is owed within a year (ops 7343: the paid figure 17 times to 1 against LongTermDebtCurrent)
+    _item("debt_current", "Debt due within a year", "balance", "stock", "USD",
+          ("DebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "LongTermDebtCurrent", "NotesPayableCurrent", "ConvertibleNotesPayableCurrent", "LinesOfCreditCurrent")),
+    _item("short_borrowings", "Short-term borrowings", "balance", "stock", "USD", ("ShortTermBorrowings", "CommercialPaper", "OtherShortTermBorrowings")),
+    _item("debt_short", "Debt and borrowings due within a year", "balance", "stock", "USD", ()),
+    _item("debt_long", "Long-term debt", "balance", "stock", "USD",
+          ("LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations", "LongTermDebt", "LongTermNotesPayable", "ConvertibleDebtNoncurrent",
+           "ConvertibleLongTermNotesPayable", "LongTermLoansPayable", "SecuredLongTermDebt", "LongTermNotesAndLoans", "SeniorLongTermNotes", "NotesPayable", "SecuredDebt",
+           "ConvertibleNotesPayable")),
+    _item("lease_all", "Operating lease liability, where only the total is filed", "balance", "stock", "USD", ("OperatingLeaseLiability",)),
     _item("lease_long", "Operating lease liability, non-current", "balance", "stock", "USD", ("OperatingLeaseLiabilityNoncurrent",)),
     _item("finance_lease_long", "Finance lease liability, non-current", "balance", "stock", "USD", ("FinanceLeaseLiabilityNoncurrent",)),
     _item("deferred_revenue_long", "Deferred revenue, non-current", "balance", "stock", "USD", ("ContractWithCustomerLiabilityNoncurrent", "DeferredRevenueNoncurrent")),
@@ -794,14 +825,18 @@ def _work_out(series_of, items, years, quarters, book):
     """The lines a company does not file but its other lines give: gross profit (revenue less its cost), total
     liabilities (assets less all equity), total debt (long-term, due within a year, short-term borrowings)."""
     whole_equity = [book.tag(t, "USD") for t in EQUITY_WHOLE]
-    debt_tags = (items.get("debt_long") or {}).get("tags") or []
 
-    def debt_tag(fy):
-        now = None
-        for first, tag in debt_tags:
-            if first <= fy:
-                now = tag
-        return now
+    def tag_in_use(key):
+        used = list((items.get(key) or {}).get("tags") or [])
+
+        def at(fy):
+            now = None
+            for first, tag in used:
+                if first <= fy:
+                    now = tag
+            return now
+        return at
+    debt_tag, current_tag = tag_in_use("debt_long"), tag_in_use("debt_current")
     for axis, places in (("y", years), ("q", quarters)):
         for n, p in enumerate(places):
             def have(k):
@@ -817,13 +852,20 @@ def _work_out(series_of, items, years, quarters, book):
                 equity = next((got for got in (_instant(t, p["end"]) for t in whole_equity) if got), None)
                 if equity:
                     put("liabilities", combine([have("assets"), equity], lambda a, b: a - b), "Total liabilities")
-            parts = [have("debt_long")]
-            if debt_tag(p["fy"]) not in WHOLE_DEBT:
-                parts.append(have("debt_current"))
-            parts.append(have("short_borrowings"))
+            if not have("depreciation") and have("depreciation_plain"):
+                parts = [x for x in (have("depreciation_plain"), have("amortization_intangibles")) if x]
+                put("depreciation", combine(parts, lambda *v: sum(v)) if len(parts) > 1 else parts[0], "Depreciation and amortization", "cash_flow")
+            # what is owed within a year: the tag in use may already hold the short-term borrowings
+            soon = [have("debt_current")] + ([] if current_tag(p["fy"]) in WHOLE_CURRENT else [have("short_borrowings")])
+            soon = [x for x in soon if x]
+            if soon:
+                put("debt_short", combine(soon, lambda *v: sum(v)) if len(soon) > 1 else soon[0], "Debt and borrowings due within a year")
+            parts = [have("debt_long")] + ([] if debt_tag(p["fy"]) in WHOLE_DEBT else [have("debt_short")])
+            if debt_tag(p["fy"]) in WHOLE_DEBT:
+                parts.append(have("short_borrowings"))         # a whole long-term tag holds its own part due, not the short-term borrowings
             parts = [x for x in parts if x]
             if parts:
-                put("total_debt", combine(parts, lambda *v: sum(v)), "Total debt")
+                put("total_debt", combine(parts, lambda *v: sum(v)) if len(parts) > 1 else parts[0], "Total debt")
 
 
 # ------------------------------------------------------------------------------------------------- reading a history

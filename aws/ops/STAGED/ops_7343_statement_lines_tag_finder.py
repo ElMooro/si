@@ -78,19 +78,22 @@ HEAD = {"cf.depreciationAndAmortization": "depreciation", "cf.capitalExpenditure
         "bs.cashAndCashEquivalents": "cash", "cf.netDividendsPaid": "dividends_paid", "is.incomeBeforeTax": "pretax_income", "bs.totalStockholdersEquity": "equity"}
 # column -> (the tags the base is read from, first one filed; what could be added to it): how often the paid figure is the base alone, and the base with the addition
 ADD = {
-    "cf.depreciationAndAmortization": (("DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndAccretionNet", "Depreciation"),
+    "cf.depreciationAndAmortization": (("DepreciationAmortizationAndAccretionNet", "DepreciationDepletionAndAmortization", "DepreciationAndAmortization", "DepreciationAmortizationAndOther"),
                                        (("OperatingLeaseRightOfUseAssetAmortizationExpense",), ("AmortizationOfIntangibleAssets",), ("AmortizationOfDeferredCharges",),
                                         ("AmortizationOfFinancingCosts",), ("AmortizationOfFinancingCostsAndDiscounts",), ("AmortizationOfDebtDiscountPremium",))),
     "cf.capitalExpenditure": (("PaymentsToAcquirePropertyPlantAndEquipment", "PaymentsToAcquireProductiveAssets"),
                               (("PaymentsToAcquireIntangibleAssets",), ("PaymentsForSoftware",), ("PaymentsToDevelopSoftware",), ("CapitalizedComputerSoftwareAdditions",),
                                ("PaymentsToAcquireEquipmentOnLease",), ("PaymentsToAcquireOtherProductiveAssets",))),
-    "bs.propertyPlantEquipmentNet": (("PropertyPlantAndEquipmentNet",), (("OperatingLeaseRightOfUseAsset",), ("FinanceLeaseRightOfUseAsset",), ("OperatingLeaseRightOfUseAsset", "FinanceLeaseRightOfUseAsset"))),
+    # a name that starts with "?" must be filed for the row to count but is not added
+    "bs.propertyPlantEquipmentNet": (("PropertyPlantAndEquipmentNet",), (("OperatingLeaseRightOfUseAsset",), ("FinanceLeaseRightOfUseAsset",), ("OperatingLeaseRightOfUseAsset", "FinanceLeaseRightOfUseAsset"),
+                                                                         ("OperatingLeaseRightOfUseAsset", "?FinanceLeaseRightOfUseAsset"))),
     "cf.commonStockRepurchased": (("PaymentsForRepurchaseOfCommonStock",), (("PaymentsRelatedToTaxWithholdingForShareBasedCompensation",), ("PaymentsForRepurchaseOfPreferredStockAndPreferenceStock",))),
     "bs.netReceivables": (("AccountsReceivableNetCurrent",), (("IncomeTaxesReceivable",), ("NotesAndLoansReceivableNetCurrent",), ("OtherReceivablesNetCurrent",), ("OtherReceivables",))),
     "bs.shortTermDebt": (("LongTermDebtCurrent", "LongTermDebtAndCapitalLeaseObligationsCurrent", "DebtCurrent"),
                          (("OperatingLeaseLiabilityCurrent",), ("ShortTermBorrowings",), ("CommercialPaper",), ("FinanceLeaseLiabilityCurrent",))),
     "bs.longTermDebt": (("LongTermDebtNoncurrent", "LongTermDebtAndCapitalLeaseObligations"), (("OperatingLeaseLiabilityNoncurrent",), ("FinanceLeaseLiabilityNoncurrent",))),
-    "bs.capitalLeaseObligations": (("OperatingLeaseLiabilityNoncurrent",), (("OperatingLeaseLiabilityCurrent",), ("FinanceLeaseLiabilityNoncurrent",), ("OperatingLeaseLiabilityCurrent", "FinanceLeaseLiabilityNoncurrent", "FinanceLeaseLiabilityCurrent"))),
+    "bs.capitalLeaseObligations": (("OperatingLeaseLiabilityNoncurrent",), (("OperatingLeaseLiabilityCurrent",), ("FinanceLeaseLiabilityNoncurrent",), ("OperatingLeaseLiabilityCurrent", "FinanceLeaseLiabilityNoncurrent", "FinanceLeaseLiabilityCurrent"),
+                                                                           ("OperatingLeaseLiabilityCurrent", "?FinanceLeaseLiabilityNoncurrent", "?FinanceLeaseLiabilityCurrent"))),
     "is.sellingGeneralAndAdministrativeExpenses": (("SellingGeneralAndAdministrativeExpense", "GeneralAndAdministrativeExpense"),
                                                    (("SellingAndMarketingExpense",), ("MarketingAndAdvertisingExpense",), ("AdvertisingExpense",), ("MarketingExpense",))),
 }
@@ -335,12 +338,12 @@ def main():
                                     base = next((values[b_][0] for b_ in base_tags if b_ in values), None)
                                     if base:
                                         for group in addends:
-                                            if all(g_ in values for g_ in group):
-                                                label = " + ".join(group)
+                                            if all(g_.lstrip("?") in values for g_ in group):
+                                                label = " + ".join(g_ if not g_.startswith("?") else "(with %s filed)" % g_[1:] for g_ in group)
                                                 added[col][(label, "rows")] += 1
                                                 if near(abs(base), abs(p), 0.004):
                                                     added[col][(label, "base alone")] += 1
-                                                if near(abs(base) + sum(abs(values[g_][0]) for g_ in group), abs(p), 0.004):
+                                                if near(abs(base) + sum(abs(values[g_][0]) for g_ in group if not g_.startswith("?")), abs(p), 0.004):
                                                     added[col][(label, "base + it")] += 1
                                 if right:
                                     continue
