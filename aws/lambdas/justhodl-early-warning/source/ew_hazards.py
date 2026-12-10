@@ -150,7 +150,7 @@ def _totals(sheets):
                         t = text_at(k, j)
                         if t and t not in parts:
                             parts.append(t)
-                    labels.append([" ".join(parts) or "col%d" % j, number(r[j])])
+                    labels.append([re.sub(r"\s+", " ", " ".join(parts)).replace("\u00b9", "").strip() or "col%d" % j, number(r[j])])
                 if len(labels) >= 4:
                     return labels
     raise Shape("no national total row in the F-2 table")
@@ -205,7 +205,7 @@ def bankruptcies(get, held, ctx):
     yoy = pct(latest["total"], a.get("total"))
     flags = []
     if yoy is not None and yoy >= 20:
-        flags.append({"level": "warn", "text": "US bankruptcy filings in %s are up %s%% on the year" % (last, yoy)})
+        flags.append({"level": "warn", "text": "US bankruptcy filings in the quarter to %s are up %s%% on the year" % (last, yoy)})
     head = "US bankruptcy filings, quarter to %s: %s total, %s%% on the year" % (last, latest["total"], yoy)
     return ({"headline": head, "as_of": last, "quarters": rows[-24:], "latest_columns": quarters[last]["columns"], "flags": flags, "problems": problems,
              "credit": "Source: Administrative Office of the US Courts, table F-2"}, {"quarters": quarters, "pages": pages})

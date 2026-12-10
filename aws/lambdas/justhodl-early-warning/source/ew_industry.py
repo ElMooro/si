@@ -20,6 +20,10 @@ MONTH_COLS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oc
 ESRI_INDEX = "https://www.esri.cao.go.jp/en/stat/juchu/juchu-e.html"
 ESRI_SECTORS = ["total", "total_ex_ships", "overseas", "government", "private", "private_ex_ships", "core_private_ex_volatile",
                 "manufacturing", "non_manufacturing", "non_manufacturing_ex_ships", "non_manufacturing_ex_volatile", "agencies", "domestic"]
+ESRI_TYPE_NAMES = {"boilers_power_units": "boilers and power units", "heavy_electrical": "heavy electrical machinery",
+                   "electronic_communication": "electronic and communication equipment", "industrial_machinery": "industrial machinery",
+                   "machine_tools": "machine tools", "rolling_stock": "rolling stock", "motor_vehicles": "large motor vehicles",
+                   "aircraft": "aircraft", "ships": "ships", "total": "all machinery"}
 ESRI_TYPES = ["boilers_power_units", "heavy_electrical", "electronic_communication", "industrial_machinery", "machine_tools",
               "rolling_stock", "motor_vehicles", "aircraft", "ships", "total"]
 
@@ -42,7 +46,8 @@ def business_formation(get, held, ctx):
     for r in rows:
         if r.get("sa") != "A" or r.get("geo") != "US" or r.get("series") not in ("BA_BA", "BA_HBA", "BA_WBA"):
             continue
-        sector = (r.get("naics_sector") or "").replace("NAICS", "") or "?"
+        raw = (r.get("naics_sector") or "").strip()
+        sector = raw[5:] if raw.startswith("NAICS") else (raw or "?")
         for i, col in enumerate(MONTH_COLS):
             v = number(r.get(col))
             if v is not None:
@@ -69,7 +74,7 @@ def business_formation(get, held, ctx):
     for e in rising[:5]:
         flags.append({"level": "boom", "text": "%s: likely-employer business applications up %s%% on the year (unusually fast, z %s)" % (e["name"], e["high_propensity_3m_yoy_pct"], e["z"])})
     if (total["high_propensity_3m_yoy_pct"] or 0) <= -10:
-        flags.append({"level": "warn", "text": "Likely-employer business applications are down %s%% on the year across the US" % total["high_propensity_3m_yoy_pct"]})
+        flags.append({"level": "warn", "text": "Likely-employer business applications are down %s%% on the year across the US" % abs(total["high_propensity_3m_yoy_pct"])})
     head = "US likely-employer business applications, %s: %s%% on the year (3 months); fastest: %s" % (
         latest, total["high_propensity_3m_yoy_pct"], ", ".join(["%s %s%%" % (e["name"], e["high_propensity_3m_yoy_pct"]) for e in table if e["sector"] not in ("TOTAL", "NONAICS")][:3]))
     return {"headline": head, "as_of": latest, "sectors": table, "flags": flags,
@@ -136,15 +141,15 @@ def machinery_orders(get, held, ctx):
     if (c.get("3m_yoy_pct") or 0) >= 10:
         flags.append({"level": "boom", "text": "Japan's core machinery orders are up %s%% on the year: a capital-spending upswing about six months out" % c["3m_yoy_pct"]})
     elif c.get("3m_yoy_pct") is not None and c["3m_yoy_pct"] <= -10:
-        flags.append({"level": "warn", "text": "Japan's core machinery orders are down %s%% on the year" % c["3m_yoy_pct"]})
+        flags.append({"level": "warn", "text": "Japan's core machinery orders are down %s%% on the year" % abs(c["3m_yoy_pct"])})
     o = out.get("overseas") or {}
     if (o.get("3m_yoy_pct") or 0) >= 15:
         flags.append({"level": "boom", "text": "Overseas orders for Japanese machinery are up %s%% on the year: the world's capex cycle is turning up" % o["3m_yoy_pct"]})
     elif o.get("3m_yoy_pct") is not None and o["3m_yoy_pct"] <= -15:
-        flags.append({"level": "warn", "text": "Overseas orders for Japanese machinery are down %s%% on the year" % o["3m_yoy_pct"]})
+        flags.append({"level": "warn", "text": "Overseas orders for Japanese machinery are down %s%% on the year" % abs(o["3m_yoy_pct"])})
     for name, e in by_type.items():
         if name != "total" and (e["z"] or 0) >= 2 and (e["3m_yoy_pct"] or 0) >= 20:
-            flags.append({"level": "boom", "text": "Japanese orders for %s are up %s%% on the year (unusually fast)" % (name.replace("_", " "), e["3m_yoy_pct"])})
+            flags.append({"level": "boom", "text": "Japanese orders for %s are up %s%% on the year (unusually fast)" % (ESRI_TYPE_NAMES[name], e["3m_yoy_pct"])})
     head = "Japan machinery orders, %s: core private %s%% on the year (3 months), overseas %s%%" % (last, c.get("3m_yoy_pct"), o.get("3m_yoy_pct"))
     history = {k: {"core": sa[k].get("core_private_ex_volatile"), "overseas": sa[k].get("overseas")} for k in sorted(sa)[-60:]}
     return ({"headline": head, "as_of": last, "series": out, "by_machine_type": by_type, "by_type_month": lk, "history_jpy_mn": history,
@@ -299,9 +304,9 @@ def jodi_oil(get, held, ctx):
              "asian_buyers_imports": matched("imports_kbd", {"CN", "IN", "JP", "KR"})}
     flags = []
     if (world["asian_buyers_imports"]["yoy_pct"] or 0) <= -8:
-        flags.append({"level": "warn", "text": "China, India, Japan and Korea imported %s%% less crude than a year earlier (%s)" % (world["asian_buyers_imports"]["yoy_pct"], last)})
+        flags.append({"level": "warn", "text": "China, India, Japan and Korea imported %s%% less crude than a year earlier (%s)" % (abs(world["asian_buyers_imports"]["yoy_pct"]), last)})
     if (world["exports"]["yoy_pct"] or 0) <= -8:
-        flags.append({"level": "warn", "text": "Crude exports from reporting countries are down %s%% on the year (%s): supply is tightening" % (world["exports"]["yoy_pct"], last)})
+        flags.append({"level": "warn", "text": "Crude exports from reporting countries are down %s%% on the year (%s): supply is tightening" % (abs(world["exports"]["yoy_pct"]), last)})
     head = "JODI crude, %s: reporting producers %s%% on the year, exports %s%%, Asian buyers' imports %s%%" % (
         last, world["production"]["yoy_pct"], world["exports"]["yoy_pct"], world["asian_buyers_imports"]["yoy_pct"])
     trimmed = {a: {f: {m: v for m, v in s.items() if m >= "%d-01" % (now.year - 11)} for f, s in fl.items()} for a, fl in kept.items()}
