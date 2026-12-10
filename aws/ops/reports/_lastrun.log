@@ -1,26 +1,15 @@
-executing-against: 50e298acf507a541196d18adf2a1453ecd7fac5f
-=== Additional permanent safeguards ===
-Created daily-run marker example: ops/safeguards/daily-run-markers/example-2026-10-17.json
-Freeze reinforced on justhodl-miss-calibrator
-Freeze reinforced on justhodl-event-coordinator
-Freeze reinforced on justhodl-katlin
+executing-against: 8a1bf6ac9e46952539210d88aa855c4b1ac083ac
+ops 7352 - the system's Cloudflare token for the outage reading
+── A. where the system keeps a Cloudflare credential (names only) ──
+[23:04:35] found: GitHub Actions secret CLOUDFLARE_API_TOKEN
+── B. does Radar accept it (one request each, status only) ──
+[23:04:55] GitHub Actions secret CLOUDFLARE_API_TOKEN: Radar answered HTTP 200
+[23:04:55] ✅ a Cloudflare credential the system already has can read Radar
+── C. copy it to /justhodl/cloudflare-radar-token ──
+[23:04:55] ✅ /justhodl/cloudflare-radar-token is stored encrypted (copied from: GitHub Actions secret CLOUDFLARE_API_TOKEN; value not shown)
+── D. run the internet-outages reading once ──
+[23:04:57] ✅ the engine ran without an error
+[23:04:57] engine answer: {"waiting": [], "ok": true, "engine": "justhodl-early-warning", "version": "1.1.1", "dry_run": false, "at": "2026-12-10T23:04:56Z", "sections_ok": 1, "sections": 1, "flags": {"alert": 0, "warn": 2, "boom": 4}, "problems": [], "requests": 1, "written": 2, "seconds": 0.8}
+[23:04:57] ✅ public file answers 200: 10 outages in the last 28 days, 1 in the past week, 0 ongoing; credit: Source: Cloudflare Radar (radar.cloudflare.com), CC BY-NC 4.0
 
-=== Safeguards applied ===
-- Daily early-exit marker pattern established.
-- Critical engines remain frozen at concurrency=0.
-- $500 budget + Budget Action remains the hard spend stop.
-- Event loop guard and chain MAX_HOPS=12 are active.
-- data.html protected by versioning.
-System stays fully frozen. These layers prevent recurrence.
-=== Hard daily caps + data.html lock ===
-Hard cap (frozen concurrency=0) on justhodl-daily-report-v3
-Hard cap (frozen concurrency=0) on justhodl-katlin
-Hard cap (frozen concurrency=0) on justhodl-symdir
-Hard cap (frozen concurrency=0) on justhodl-miss-calibrator
-Hard cap (frozen concurrency=0) on justhodl-event-coordinator
-Versioning enabled on justhodl-dashboard-live (protects data.html from permanent deletion)
-data.html is protected by versioning. Permanent deletion is blocked.
-Hard daily caps are enforced via once-daily schedules + concurrency limits.
-
-=== Brakes and lock applied. System remains FROZEN. ===
-No engine can run more than once per day. data.html cannot be permanently deleted.
+→ Report written to aws/ops/reports/latest/ops_7352_cloudflare_radar_token.md
