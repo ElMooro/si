@@ -1,23 +1,94 @@
-# JustHodl AI — Desktop App
+# JustHodl desktop app (Windows)
 
-Native Electron shell for the JustHodl.AI platform. Loads the live site
-(so it's always current) with a native tool sidebar, desktop notifications
-for high-conviction alerts, and an offline fallback.
+The app is a window around justhodl.ai. **chart.html is the home screen**, every chart desk opens inside it,
+and every page and engine on the site is one click or one search away.
 
-## Develop
-```bash
-cd desktop
-npm install
-npm start
+Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/JustHodl-Setup.exe
+(also linked from downloads.html). Installed apps update themselves.
+
+## What it looks like
+
+```
+┌ ≡ JustHodl  ‹ › ⟳ │ Chart │ Bonds ✕ │ Engines ✕ │        [ Search desks, pages, engines  Ctrl K ] ─ □ ✕ ┐
+├───────────────────┬──────────────────────────────────────────────────────────────────────────────────┤
+│ ▣ Chart           │                                                                                  │
+│ ★ Favourites      │                       chart.html  (or the page of the open tab)                  │
+│ ◷ Recent          │                                                                                  │
+│ STOCKS & RESEARCH │       a chart desk picked in the menu opens here, inside the chart,              │
+│ INSTITUTIONS…     │       exactly like the chart's own buttons                                        │
+│ WYCKOFF & SETUPS  │                                                                                  │
+│ …                 │                                                                                  │
+│ All chart desks 78│                                                                                  │
+│ All pages     577 │                                                                                  │
+│ All engines   958 │                                                                                  │
+├───────────────────┴──────────────────────────────────────────────────────────────────────────────────┤
+│ ● Menu live, built 5 min ago   /chart.html                                    Restart to update  v2.0.x │
+└──────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-## Build installers
-```bash
-npm run dist:mac    # .dmg (arm64 + x64)
-npm run dist:win    # .exe (NSIS installer)
-npm run dist:linux  # .AppImage + .deb
+- **Menu (left)**: the sections from `registry.json`, plus Favourites (★ on any item), Recent, and the three
+  libraries. Ctrl+B hides it to icons.
+- **Chart desks** open inside chart.html (the chart's symbol goes with them). Ctrl+click, middle-click or the ↗
+  button opens a desk in its own tab instead; the ≡ menu can make that the default.
+- **Ctrl+K** searches all chart desks, pages, engines, the open tabs and app actions. Enter opens,
+  Ctrl+Enter opens in a new tab, Tab switches filter.
+- **Tabs**: the Chart tab is pinned first. Other tabs come back when the app restarts.
+- **Sign-in** works inside the app (Google via Supabase); the session is kept between restarts.
+- Keys: Ctrl+T/K search · Ctrl+W close tab (or the open chart desk) · Ctrl+Tab next tab · Ctrl+1…9 · Ctrl+R reload
+  · Alt+←/→ back/forward · Ctrl+H chart · Ctrl+B menu · Ctrl +/−/0 zoom (kept per page) · F11 full screen.
+- Links to other sites open in the normal browser. A page that fails to load shows a retry screen and tries again by itself.
+
+## How to add or change things
+
+| You want to… | Do this | Reaches installed apps |
+|---|---|---|
+| Add a new chart desk | Add it to `jhOpenWorkspace`'s `meta` in `jh-chart-tvrail.js` (as today) | By itself, under "More chart desks", ~30 min after the push |
+| Put a desk or page in a menu section | Add `"desk:<key>"` or `"page:/file.html\|Name"` to a section in `desktop/registry.json` | ~30 min after the push, no reinstall |
+| Add, rename or reorder a section | Edit `sections` in `desktop/registry.json` (`id`, `title`, `icon`, `items`) | Same |
+| Make a new page searchable | Nothing: every page in `nav-manifest.json` is searchable | Same |
+| Make a new engine searchable | Nothing: every engine in `engine-manifest.json` is searchable. It opens its page from `data/engine-wiring.json`, else `<name>.html`, else `engine.html?e=…` | Same |
+| Change how the app itself works | Edit code under `desktop/src/` | A new version is built and every app updates itself on its next start |
+
+Icons for sections: `search flow candles gauge bank globe coin cpu star clock grid page engine desk`.
+
+A bad entry (a desk key or page that doesn't exist) fails the "Desktop app menu" workflow and is never published,
+so the app keeps its last good menu.
+
+## How it is built
+
+```
+desktop/
+  registry.json            the menu (the one file to edit for organisation)
+  scripts/build-index.mjs  builds app-index.json: desks from jh-chart-tvrail.js + jh-chart-engine.js,
+                           pages from nav-manifest.json, engines from engine-manifest.json + data/engine-wiring.json
+  src/main/                Electron main process
+    main.js                window, menu/search wiring, keys, IPC
+    tabs.js                one WebContentsView per tab, desks opened inside chart.html, offline/crash screens
+    catalog.js             reads app-index.json (S3, then justhodl.ai, then the saved copy, then the built-in copy)
+    links.js               what stays in the app, what opens in the browser, sign-in hosts, justhodl:// links
+    store.js               settings (window, tabs, favourites, recent, zoom)
+    updater.js             auto-update from S3 (electron-updater, generic feed)
+    config.js              URLs and sizes: change them here only
+  src/preload/             shell.js (app screens only), page.js (gives site pages window.jhDesktop)
+  src/renderer/            shell (top bar, menu, status bar), palette (Ctrl+K), offline screen
+  src/shared/search.js     the search ranking (unit tested)
+  test/                    unit tests (node --test)
+  e2e/app.e2e.mjs          starts the real app and clicks through it, saves screenshots
 ```
 
-CI builds all three automatically on a `desktop-v*` tag and attaches the
-installers to the GitHub Release (see `.github/workflows/build-desktop.yml`).
-The download page at `/download.html` auto-links to the latest release assets.
+- **Electron 45** because the site is built for Chrome and Electron ships the same Chrome everywhere, and its
+  updater can read a plain S3 folder. No server, no new AWS service.
+- Workflows: `.github/workflows/build-desktop.yml` (any change under `desktop/` on main: unit tests, build the
+  Windows installer, test the built app end to end against justhodl.ai, publish to
+  `s3://justhodl-dashboard-live/data/desktop/`) and `.github/workflows/desktop-index.yml` (menu index on every
+  change to its inputs and once a day). Cost: S3 storage of a few installers and downloads; Actions are free.
+- Files on S3 under `data/desktop/`: `JustHodl-Setup.exe` (always the newest), `JustHodl-Setup-<version>.exe`
+  + `.blockmap` (for updates), `latest.yml` (the update feed), `app-index.json` (the menu).
+- Site pages can tell they are in the app: `window.jhDesktop` exists with `notify(title, body)`,
+  `openDesk(key)` and `openPage(path)`.
+- The installer is not code-signed, so the first install shows Windows SmartScreen: More info → Run anyway.
+  Updates after that install silently.
+
+Run it locally (needs Node 22): `cd desktop && npm ci && npm run index && npm start`. Tests: `npm test`,
+`npm run e2e` (add `JH_SITE=http://127.0.0.1:8123` with `python -m http.server 8123` in the repo root to test
+against a local copy of the site).

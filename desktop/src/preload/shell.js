@@ -1,0 +1,38 @@
+'use strict';
+// Bridge for the app's own screens (top bar, sidebar, status bar, search palette). Not loaded into site pages.
+const { contextBridge, ipcRenderer } = require('electron');
+
+const listen = (channel) => (fn) => {
+  const h = (_e, payload) => fn(payload);
+  ipcRenderer.on(channel, h);
+  return () => ipcRenderer.removeListener(channel, h);
+};
+
+contextBridge.exposeInMainWorld('jh', {
+  init: () => ipcRenderer.invoke('app:init'),
+  open: (item, opts) => ipcRenderer.send('nav:open', item, opts || {}),
+  activateTab: (id) => ipcRenderer.send('tab:activate', id),
+  closeTab: (id) => ipcRenderer.send('tab:close', id),
+  moveTab: (id, to) => ipcRenderer.send('tab:move', id, to),
+  tabMenu: (id) => ipcRenderer.send('tab:menu', id),
+  back: () => ipcRenderer.send('nav:back'),
+  forward: () => ipcRenderer.send('nav:forward'),
+  reload: () => ipcRenderer.send('nav:reload'),
+  home: () => ipcRenderer.send('nav:home'),
+  setSidebar: (collapsed) => ipcRenderer.send('ui:sidebar', collapsed),
+  setSection: (id, collapsed) => ipcRenderer.send('ui:section', id, collapsed),
+  toggleFavorite: (id) => ipcRenderer.invoke('fav:toggle', id),
+  setDeskOpens: (v) => ipcRenderer.send('pref:deskOpens', v),
+  openPalette: (mode, q) => ipcRenderer.send('palette:open', mode, q),
+  closePalette: () => ipcRenderer.send('palette:close'),
+  installUpdate: () => ipcRenderer.send('update:install'),
+  checkUpdate: () => ipcRenderer.send('update:check'),
+  refreshIndex: () => ipcRenderer.send('index:refresh'),
+  appMenu: () => ipcRenderer.send('app:menu'),
+  onTabs: listen('tabs'),
+  onIndex: listen('index'),
+  onPrefs: listen('prefs'),
+  onUpdate: listen('update'),
+  onPalette: listen('palette'),
+  onPaletteOpen: listen('palette:open'),
+});

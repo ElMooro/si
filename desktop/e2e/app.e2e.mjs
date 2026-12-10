@@ -1,0 +1,167 @@
+// End-to-end check of the desktop app: starts the real app (dev build or the installed .exe),
+// loads the chart, opens chart desks from the menu and from Ctrl+K search, opens pages and engines,
+// and saves screenshots plus a JSON report in e2e/out/.
+//   JH_APP=path\to\JustHodl AI.exe   test a packaged build (otherwise runs this folder with electron)
+//   JH_SITE=http://127.0.0.1:8123    test against a local copy of the site (otherwise https://justhodl.ai)
+import { _electron as electron } from 'playwright';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const appDir = path.resolve(here, '..');
+const out = path.join(here, 'out');
+fs.mkdirSync(out, { recursive: true });
+const report = { started: new Date().toISOString(), app: process.env.JH_APP || 'dev', site: process.env.JH_SITE || 'https://justhodl.ai', checks: [] };
+let failed = 0;
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+function check(name, ok, detail) {
+  report.checks.push({ name, ok: !!ok, detail });
+  if (!ok) failed++;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail !== undefined ? '  ' + JSON.stringify(detail).slice(0, 300) : ''}`);
+}
+async function until(fn, ms, every = 500) {
+  const end = Date.now() + ms;
+  let last;
+  while (Date.now() < end) {
+    try { last = await fn(); if (last) return last; } catch (e) { last = undefined; }
+    await sleep(every);
+  }
+  return last;
+}
+
+const userData = fs.mkdtempSync(path.join(os.tmpdir(), 'jh-e2e-'));
+const env = { ...process.env, JH_E2E: '1', JH_USER_DATA: userData, JH_NO_UPDATES: '1' };
+const args = [];
+if (process.getuid && process.getuid() === 0) args.push('--no-sandbox');
+const launch = process.env.JH_APP
+  ? { executablePath: process.env.JH_APP, args, env, timeout: 90000 }
+  : { args: [appDir, ...args], env, timeout: 90000 };
+
+const app = await electron.launch(launch);
+const T = (fn, arg) => app.evaluate(({}, [src, a]) => eval(src)(global.jhTest, a), [fn.toString(), arg]);
+const shot = async (name, b64) => { if (b64) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(b64, 'base64')); };
+const windowShot = async (name) => {
+  await shot(name, await T((t) => t.captureWindow()));
+  await shot(name + '-page', await T((t) => { const s = t.tabs(); return t.capture(s.active); }));
+};
+const chartJs = (js) => T((t, src) => t.execInTab('chart', src), js);
+const pageByUrl = async (re) => until(async () => app.windows().find(p => re.test(p.url())), 20000);
+
+try {
+  const shell = await pageByUrl(/shell\.html/);
+  check('app window opened', !!shell);
+  const secs = await until(() => shell.locator('#side-scroll .sec').count(), 20000);
+  check('menu has its sections', secs >= 8, secs);
+  const ix = await T((t) => t.index());
+  check('menu index loaded', ix && ix.counts && ix.counts.desks >= 70, ix);
+  report.index = ix;
+
+  // ---- the chart is the home tab ----
+  const tabs0 = await T((t) => t.tabs());
+  check('chart is the first, pinned tab', tabs0.tabs[0] && tabs0.tabs[0].pinned && /\/chart\.html/.test(tabs0.tabs[0].url), tabs0.tabs[0]);
+  const ready = await until(() => chartJs("typeof window.jhOpenWorkspace === 'function' && !!document.getElementById('ws-overlay') ? 'yes' : ''"), 120000, 1000);
+  check('chart.html loaded and ready', ready === 'yes');
+  await sleep(4000);
+  await windowShot('01-chart-home');
+
+  const ua = await T((t) => t.userAgent());
+  check('sign-in friendly user agent (no Electron)', !/Electron|JustHodl/.test(ua), ua);
+
+  const overlay = () => chartJs("(function(){var o=document.getElementById('ws-overlay');var f=o&&o.querySelector('iframe');return o&&o.classList.contains('on')&&f?f.getAttribute('src')||f.src:''})()");
+  const closeDesk = () => chartJs("(function(){var x=document.getElementById('wsx');if(x)x.click();return 1})()");
+
+  // ---- open a chart desk from the menu (one with a chart button, one without) ----
+  const indexFull = JSON.parse(fs.readFileSync(path.join(appDir, 'build', 'app-index.json'), 'utf8'));
+  const desks = new Map(indexFull.desks.map(d => [d.key, d]));
+  const withButton = ['plumbing', 'research', 'bonds'].map(k => desks.get(k)).find(d => d && d.button) || indexFull.desks.find(d => d.button);
+  const noButton = indexFull.desks.find(d => !d.button);
+  for (const d of [withButton, noButton]) {
+    const sel = `#side-scroll .it[data-id="desk:${d.key}"]`;
+    await shell.locator(sel).first().scrollIntoViewIfNeeded();
+    await shell.locator(sel).first().click();
+    const src = await until(overlay, 30000);
+    const file = d.href.split('?')[0];
+    check(`menu opens chart desk "${d.title}" inside the chart`, !!src && src.includes(file), { src, want: file, via: d.button ? 'chart button' : 'workspace' });
+    await sleep(3500);
+    await windowShot(`02-desk-${d.key}`);
+    await closeDesk();
+    await until(async () => !(await overlay()), 5000);
+  }
+
+  // ---- Ctrl+K search: find a desk and open it ----
+  await shell.locator('#search-btn').click();
+  const pal = await pageByUrl(/palette\.html/);
+  check('search box opens', !!pal && await until(() => T((t) => t.paletteOpen()), 5000));
+  const target = desks.get('liquidity') || indexFull.desks[5];
+  await pal.locator('#q').fill(target.title);
+  await sleep(300);
+  const first = await pal.locator('.row').first().innerText().catch(() => '');
+  check(`search "${target.title}" puts that desk first`, first.includes(target.title), first);
+  await windowShot('03-search');
+  await pal.keyboard.press('Enter');
+  const src2 = await until(overlay, 30000);
+  check('Enter opens the found desk inside the chart', !!src2 && src2.includes(target.href.split('?')[0]), src2);
+  check('search box closes after opening', !(await T((t) => t.paletteOpen())));
+  await closeDesk();
+
+  // ---- search a page, Ctrl+Enter opens it in a new tab ----
+  const page = indexFull.pages.find(p => p.href === '/engines.html') || indexFull.pages[0];
+  await shell.locator('#search-btn').click();
+  await pal.locator('#q').fill(page.title);
+  await sleep(300);
+  await pal.keyboard.press('Control+Enter');
+  const tabs1 = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.length >= 2 ? s : null; }, 15000);
+  const pt = tabs1 && tabs1.tabs.find(t => t.url.includes(page.href));
+  check(`search opens page "${page.title}" in a new tab`, !!pt, tabs1 && tabs1.tabs.map(t => t.url));
+  await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading; }, 30000);
+  await sleep(2500);
+  await windowShot('04-page-tab');
+
+  // ---- engines open their page ----
+  const eng = indexFull.engines.find(e => e.page);
+  if (eng) {
+    await T((t, e) => t.openItem({ type: 'engine', name: e }, {}), eng.name);
+    const okEng = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.find(t => t.url.includes(eng.page.split('?')[0])); }, 15000);
+    check(`engine "${eng.name}" opens its page`, !!okEng, eng.page);
+  }
+  const engDocs = indexFull.engines.find(e => !e.page && e.docs);
+  if (engDocs) {
+    await T((t, e) => t.openItem({ type: 'engine', name: e }, {}), engDocs.name);
+    const okE2 = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.find(t => t.url.includes('/engine.html?e=')); }, 15000);
+    check(`engine "${engDocs.name}" without a page opens the engine viewer`, !!okE2);
+  }
+
+  // ---- every page in the menu loads ----
+  const menuPages = [];
+  for (const s of indexFull.sections) for (const it of s.items) if (it.type === 'page') menuPages.push(it.href);
+  const bad = [];
+  for (const href of menuPages) {
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href.split('?')[0]) ? x : null; }, 30000, 700);
+    if (!st || st.failed || /404|not found/i.test(st.title)) bad.push({ href, title: st && st.title, failed: st && st.failed });
+  }
+  check(`all ${menuPages.length} pages in the menu load`, bad.length === 0, bad);
+
+  // ---- back to the chart with Ctrl+H, menu collapse ----
+  await shell.locator('#home-item').click();
+  const s3 = await T((t) => t.tabs());
+  check('Chart button goes back to the chart', s3.active === 'chart');
+  await shell.locator('#collapse-btn').click();
+  await sleep(400);
+  const b1 = await T((t) => t.pageBounds());
+  check('menu collapses and the chart widens', b1.x <= 60, b1);
+  await windowShot('05-collapsed');
+  await shell.locator('#collapse-btn').click();
+} catch (e) {
+  check('no crash in the test', false, String(e && e.stack || e));
+}
+
+report.finished = new Date().toISOString();
+report.failed = failed;
+fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
+await app.close().catch(() => {});
+console.log(failed ? `${failed} check(s) failed` : 'all checks passed');
+process.exit(failed ? 1 : 0);

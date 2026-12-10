@@ -1,0 +1,48 @@
+name: Desktop app menu
+
+# Rebuilds the desktop app's menu and search index (desktop/scripts/build-index.mjs) and puts it on S3.
+# Installed apps read it every 30 minutes, so new pages, engines and chart desks appear without a reinstall.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/registry.json'
+      - 'desktop/scripts/**'
+      - 'jh-chart-tvrail.js'
+      - 'jh-chart-engine.js'
+      - 'nav-manifest.json'
+      - 'engine-manifest.json'
+      - 'data/engine-wiring.json'
+      - '.github/workflows/desktop-index.yml'
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-index
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  index:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build the index (fails on a broken menu entry)
+        run: node desktop/scripts/build-index.mjs --root . --out app-index.json --check
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Publish
+        run: aws s3 cp app-index.json s3://justhodl-dashboard-live/data/desktop/app-index.json --content-type application/json --cache-control "no-cache, max-age=0" --no-progress
+      - name: Check
+        run: |
+          curl -s https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/app-index.json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const j=JSON.parse(s);console.log(j.schema,j.generated_at,JSON.stringify(j.counts))})"

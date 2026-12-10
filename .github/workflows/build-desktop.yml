@@ -1,63 +1,110 @@
-name: Build Desktop App
+name: Desktop app
 
-# Build downloadable installers (.dmg / .exe / .AppImage) when a desktop
-# version tag is pushed (e.g. desktop-v1.0.0), or manually.
+# Builds the JustHodl Windows app, tests the installed build end to end against justhodl.ai,
+# and publishes it to S3 (data/desktop/). Installed apps update themselves from latest.yml there.
+# Runs when anything under desktop/ changes on main, or by hand.
 on:
   push:
-    tags:
-      - 'desktop-v*'
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/build-desktop.yml'
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish to S3 after the tests pass'
+        type: boolean
+        default: true
+
+concurrency:
+  group: desktop-app
+  cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  build:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
     defaults:
       run:
+        shell: bash
         working-directory: desktop
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      ELECTRON_CACHE: ${{ github.workspace }}/.cache/electron
+      ELECTRON_BUILDER_CACHE: ${{ github.workspace }}/.cache/electron-builder
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-      - name: Install deps
-        run: npm install
-      - name: Build (macOS)
-        if: matrix.os == 'macos-latest'
-        run: npm run dist:mac
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Unit tests
+        run: npm test
+      - name: Set the version (2.0.<run number>)
+        run: npm version "2.0.${{ github.run_number }}" --no-git-tag-version --allow-same-version
+      - name: Build the menu index into the app
+        run: npm run index
+      - name: Build the installer
+        run: npx electron-builder --win --publish never
+      - name: List the build
+        run: ls -la dist && cat dist/latest.yml
+      - name: End-to-end test of the built app against justhodl.ai
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: false
-      - name: Build (Windows)
-        if: matrix.os == 'windows-latest'
-        run: npm run dist:win
-      - name: Build (Linux)
-        if: matrix.os == 'ubuntu-latest'
-        run: npm run dist:linux
-      - name: Upload artifacts
+          JH_APP: ${{ github.workspace }}\desktop\dist\win-unpacked\JustHodl AI.exe
+        run: node e2e/app.e2e.mjs
+      - name: Keep the screenshots and the test report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: justhodl-${{ matrix.os }}
-          path: |
-            desktop/dist/*.dmg
-            desktop/dist/*.zip
-            desktop/dist/*.exe
-            desktop/dist/*.AppImage
-            desktop/dist/*.deb
-          if-no-files-found: ignore
-      - name: Publish to Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
+          name: desktop-e2e
+          path: desktop/e2e/out/
+          retention-days: 14
+      - name: Keep the installer
+        uses: actions/upload-artifact@v4
         with:
-          files: |
-            desktop/dist/*.dmg
+          name: desktop-installer
+          path: |
             desktop/dist/*.exe
-            desktop/dist/*.AppImage
-            desktop/dist/*.deb
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            desktop/dist/*.blockmap
+            desktop/dist/latest.yml
+          retention-days: 14
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Publish to S3 (installer first, update feed last)
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+        run: |
+          set -euo pipefail
+          B=s3://justhodl-dashboard-live/data/desktop
+          V=$(node -p "require('./package.json').version")
+          EXE="JustHodl-Setup-$V.exe"
+          test -f "dist/$EXE"
+          aws s3 cp "dist/$EXE" "$B/$EXE" --content-type application/octet-stream --cache-control "public, max-age=31536000, immutable" --no-progress
+          aws s3 cp "dist/$EXE.blockmap" "$B/$EXE.blockmap" --content-type application/octet-stream --cache-control "public, max-age=31536000, immutable" --no-progress
+          aws s3 cp "dist/$EXE" "$B/JustHodl-Setup.exe" --content-type application/octet-stream --cache-control "no-cache, max-age=0" --content-disposition 'attachment; filename="JustHodl-Setup.exe"' --no-progress
+          aws s3 cp build/app-index.json "$B/app-index.json" --content-type application/json --cache-control "no-cache, max-age=0" --no-progress
+          aws s3 cp dist/latest.yml "$B/latest.yml" --content-type text/yaml --cache-control "no-cache, max-age=0" --no-progress
+          echo "published $V"
+      - name: Check the published links
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+        run: |
+          set -uo pipefail
+          V=$(node -p "require('./package.json').version")
+          for u in \
+            "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/latest.yml" \
+            "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/JustHodl-Setup.exe" \
+            "https://justhodl.ai/data/desktop/JustHodl-Setup.exe" \
+            "https://justhodl.ai/data/desktop/app-index.json"; do
+            echo "$u -> $(curl -s -o /dev/null -r 0-1023 -w '%{http_code} %{content_type} %{size_download}B' "$u")"
+          done
+          curl -s "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/latest.yml" | head -3
+          curl -s "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/latest.yml" | grep -q "version: $V" && echo "update feed is on $V"

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' file: data:">
+<title>Search</title>
+<link rel="stylesheet" href="palette.css">
+</head>
+<body>
+  <div id="backdrop"></div>
+  <div id="box" role="dialog" aria-label="Search everything">
+    <div id="qrow">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>
+      <input id="q" type="text" spellcheck="false" autocomplete="off" placeholder="Search chart desks, pages, engines, open tabs…">
+      <kbd>Esc</kbd>
+    </div>
+    <div id="filters"></div>
+    <div id="list" role="listbox"></div>
+    <div id="foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Ctrl</kbd>+<kbd>Enter</kbd> new tab</span><span><kbd>Tab</kbd> next filter</span><span class="grow"></span><span id="count"></span></div>
+  </div>
+  <script src="icons.js"></script>
+  <script src="../shared/search.js"></script>
+  <script src="palette.js"></script>
+</body>
+</html>

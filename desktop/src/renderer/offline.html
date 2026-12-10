@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Can't load this page</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #10141c; color: #d7dde8; font: 14px/1.5 "Segoe UI", system-ui, sans-serif; }
+  .w { height: 100%; display: grid; place-items: center; }
+  .c { max-width: 460px; text-align: center; padding: 24px; }
+  h1 { font-size: 18px; font-weight: 600; margin: 0 0 8px; }
+  p { color: #9aa4b5; margin: 0 0 18px; }
+  code { color: #6b7588; font-size: 12px; word-break: break-all; }
+  button { font: inherit; font-weight: 600; color: #06120a; background: #22c55e; border: 0; border-radius: 7px; padding: 8px 20px; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="w"><div class="c">
+  <h1 id="h">This page didn't load</h1>
+  <p id="m">Check the internet connection. The app tries again by itself every 20 seconds.</p>
+  <button id="r">Try again</button>
+  <p style="margin-top:18px"><code id="u"></code></p>
+</div></div>
+<script>
+  var q = new URLSearchParams(location.search);
+  var url = q.get('url') || '';
+  var ok = /^https:\/\/([a-z0-9-]+\.)*justhodl\.ai\//i.test(url);
+  document.getElementById('u').textContent = url + (q.get('desc') ? '  (' + q.get('desc') + ')' : '');
+  if (q.get('code') === 'crash') { document.getElementById('h').textContent = 'This page stopped working'; document.getElementById('m').textContent = 'It ran out of memory or crashed. Reload it to start it again.'; }
+  function go() { if (ok) location.replace(url); }
+  document.getElementById('r').onclick = go;
+  if (q.get('code') !== 'crash') setTimeout(go, 20000);
+</script>
+</body>
+</html>

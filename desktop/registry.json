@@ -1,0 +1,98 @@
+{
+  "$comment": [
+    "THE ONE FILE THAT ORGANISES THE DESKTOP APP'S MENU.",
+    "Each section is a group in the left sidebar. Items are strings:",
+    "  \"desk:<key>\"        a chart desk, the key from jhOpenWorkspace in jh-chart-tvrail.js (opens inside chart.html)",
+    "  \"page:/<file>.html\" any page on the site (opens in its own tab)",
+    "  \"page:/<file>.html|Short title\"  the same with the name the menu should show (desks take |Name too)",
+    "A chart desk that is in no section still appears by itself under 'More chart desks', so a new tab on chart.html",
+    "never needs this file. Every page and every engine is also searchable with Ctrl+K without being listed here.",
+    "After a push to main, the menu reaches the installed app within about 30 minutes (no reinstall). See desktop/README.md."
+  ],
+  "home": "/chart.html",
+  "sections": [
+    {
+      "id": "stocks",
+      "title": "Stocks & research",
+      "icon": "search",
+      "items": [
+        "desk:research", "desk:insiders", "desk:value", "desk:eva", "desk:costofcapital",
+        "desk:leaders", "desk:strong", "desk:volatility", "desk:heat", "desk:corr",
+        "desk:earn", "desk:pead", "desk:cf", "desk:splc", "desk:memb",
+        "desk:ma", "desk:spin", "desk:act", "desk:taiwansales",
+        "page:/fundamentals-history.html|Fundamentals history",
+        "page:/share-flows-desk.html|Share flows",
+        "page:/korea-trade.html|Korea trade"
+      ]
+    },
+    {
+      "id": "money",
+      "title": "Institutions & flows",
+      "icon": "flow",
+      "items": [
+        "desk:13f", "desk:instmoney", "desk:etf", "desk:fl|Fund flows", "desk:flows", "desk:mflow|Global money flow",
+        "desk:ftd", "desk:borrow", "desk:dark", "desk:cot"
+      ]
+    },
+    {
+      "id": "setups",
+      "title": "Wyckoff & setups",
+      "icon": "candles",
+      "items": [
+        "desk:sc", "desk:capit", "desk:bc", "desk:spread", "desk:spring", "desk:accum",
+        "desk:bottom", "desk:pump", "desk:dist", "desk:reversal", "desk:breadth", "desk:sniper|Khalid sniper",
+        "page:/bottom.html|Bottom desk",
+        "page:/fortress.html|Fortress coil",
+        "page:/katlin.html|Katlin buy desk"
+      ]
+    },
+    {
+      "id": "options",
+      "title": "Options & volatility",
+      "icon": "gauge",
+      "items": ["desk:optx|Dealer gamma & squeezes", "desk:opt|Options chain", "desk:vix"]
+    },
+    {
+      "id": "rates",
+      "title": "Rates, credit & plumbing",
+      "icon": "bank",
+      "items": [
+        "desk:bonds", "desk:auction", "desk:credit", "desk:heldby", "desk:corpbonds", "desk:cds",
+        "desk:bofa", "desk:repo", "desk:soma", "desk:plumbing", "desk:liquidity", "desk:sov",
+        "desk:eurodollar", "desk:dollar", "desk:canaries"
+      ]
+    },
+    {
+      "id": "global",
+      "title": "Global macro",
+      "icon": "globe",
+      "items": [
+        "desk:macro", "desk:riskmap", "desk:globalmkts", "desk:gcycle", "desk:grecession",
+        "desk:globalmacro", "desk:capinflows", "desk:bisxb", "desk:portcargo", "desk:physicaltrade",
+        "desk:worlddata", "desk:georisk", "desk:wei", "desk:eco", "desk:calendar",
+        "page:/china-money.html|China money and credit"
+      ]
+    },
+    {
+      "id": "crypto",
+      "title": "Crypto",
+      "icon": "coin",
+      "items": ["desk:crypto", "page:/onchain.html|On-chain desk", "page:/crypto/|Crypto intelligence", "page:/crypto-liquidity.html", "page:/crypto-risk.html", "page:/crypto-opportunities.html", "page:/crypto-narratives.html"]
+    },
+    {
+      "id": "system",
+      "title": "Engines & system",
+      "icon": "cpu",
+      "items": [
+        "page:/index.html|Command desk",
+        "page:/engines.html|Engine directory",
+        "page:/engine-data.html|Engine data",
+        "page:/data.html|Data warehouse",
+        "page:/ai.html|AI",
+        "page:/khalid.html|Khalid engine",
+        "desk:alert", "desk:go", "desk:port",
+        "page:/settings.html|Settings"
+      ]
+    }
+  ]
+}

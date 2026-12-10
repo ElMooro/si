@@ -1,89 +1,72 @@
 {
   "name": "justhodl-desktop",
   "productName": "JustHodl AI",
-  "version": "1.0.0",
-  "description": "JustHodl.AI \u2014 institutional-grade financial intelligence terminal",
-  "author": {
-    "name": "JustHodl.AI",
-    "email": "raafouis@gmail.com"
-  },
+  "version": "2.0.0",
+  "description": "JustHodl.AI desktop app: the chart, every chart desk, page and engine in one window",
+  "author": "JustHodl.AI",
   "homepage": "https://justhodl.ai",
-  "main": "main.js",
+  "license": "UNLICENSED",
+  "private": true,
+  "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "dist": "electron-builder --publish never",
-    "dist:mac": "electron-builder --mac --publish never",
-    "dist:win": "electron-builder --win --publish never",
-    "dist:linux": "electron-builder --linux --publish never",
-    "dist:all": "electron-builder -mwl --publish never"
+    "index": "node scripts/build-index.mjs --root .. --out build/app-index.json --check",
+    "test": "node --test \"test/*.test.*\"",
+    "e2e": "node e2e/app.e2e.mjs",
+    "dist:win": "electron-builder --win --publish never"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
   },
   "devDependencies": {
-    "electron": "^31.0.0",
-    "electron-builder": "^24.13.3"
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
+    "playwright": "1.66.0"
   },
   "build": {
     "appId": "ai.justhodl.desktop",
     "productName": "JustHodl AI",
-    "copyright": "Copyright \u00a9 2026 JustHodl.AI",
-    "directories": {
-      "output": "dist",
-      "buildResources": "build"
-    },
+    "copyright": "Copyright © 2026 JustHodl.AI",
+    "directories": { "output": "dist", "buildResources": "build" },
     "files": [
-      "main.js",
-      "preload.js",
-      "renderer/**/*",
-      "build/**/*"
+      "src/**/*",
+      "build/icon.png",
+      "package.json"
     ],
+    "extraResources": [
+      { "from": "build/app-index.json", "to": "app-index.json" }
+    ],
+    "protocols": [
+      { "name": "JustHodl link", "schemes": ["justhodl"] }
+    ],
+    "publish": [
+      { "provider": "generic", "url": "https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop", "channel": "latest" }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [ { "target": "nsis", "arch": ["x64"] } ],
+      "artifactName": "JustHodl-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "JustHodl",
+      "deleteAppDataOnUninstall": false
+    },
     "mac": {
       "category": "public.app-category.finance",
       "icon": "build/icon.png",
-      "target": [
-        "dmg",
-        "zip"
-      ],
+      "target": ["dmg", "zip"],
       "darkModeSupport": true,
       "identity": null
-    },
-    "dmg": {
-      "title": "JustHodl AI ${version}",
-      "backgroundColor": "#0a0e14"
-    },
-    "win": {
-      "icon": "build/icon.ico",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
-        {
-          "target": "portable",
-          "arch": [
-            "x64"
-          ]
-        }
-      ]
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "JustHodl AI"
     },
     "linux": {
       "icon": "build/icon.png",
       "category": "Finance",
-      "target": [
-        "AppImage",
-        "deb"
-      ]
+      "target": ["AppImage"]
     }
   },
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/ElMooro/si.git"
-  }
+  "repository": { "type": "git", "url": "https://github.com/ElMooro/si.git" }
 }

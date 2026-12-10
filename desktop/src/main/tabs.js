@@ -1,0 +1,285 @@
+'use strict';
+// One WebContentsView per tab. Tab 'chart' is chart.html, always first and never closed.
+const { WebContentsView, shell, Menu, clipboard } = require('electron');
+const path = require('path');
+const { classify, toSiteUrl, samePage } = require('./links');
+
+let nextId = 1;
+
+class Tabs {
+  constructor({ win, session, pagePreload, offlineFile, store, homeUrl, getBounds, onState, onKey, log }) {
+    this.win = win;
+    this.session = session;
+    this.pagePreload = pagePreload;
+    this.offlineFile = offlineFile;
+    this.store = store;
+    this.homeUrl = homeUrl;
+    this.getBounds = getBounds;
+    this.onState = onState || (() => {});
+    this.onKey = onKey || (() => false);
+    this.log = log || (() => {});
+    this.tabs = [];
+    this.activeId = null;
+    this._emitT = null;
+  }
+
+  // ---------- create / close / switch ----------
+  create(url, { pinned = false, activate = true, id = null, title = '' } = {}) {
+    const view = new WebContentsView({
+      webPreferences: {
+        session: this.session,
+        preload: this.pagePreload,
+        contextIsolation: true,
+        nodeIntegration: false,
+        sandbox: true,
+        spellcheck: false,
+        backgroundThrottling: true,
+      },
+    });
+    view.setBackgroundColor('#0b0e14');
+    const tab = {
+      id: id || 't' + (nextId++), view, pinned, url: toSiteUrl(url), title: title || 'Loading…',
+      loading: true, failed: false, crashed: false,
+    };
+    this.tabs.push(tab);
+    this.win.contentView.addChildView(view);
+    view.setVisible(false);
+    this._wire(tab);
+    view.webContents.loadURL(tab.url).catch(() => {});
+    if (activate) this.activate(tab.id); else this.emit();
+    return tab;
+  }
+
+  get(id) { return this.tabs.find(t => t.id === id); }
+  get active() { return this.get(this.activeId); }
+  get chart() { return this.tabs.find(t => t.pinned); }
+
+  activate(id) {
+    const tab = this.get(id);
+    if (!tab) return;
+    this.activeId = id;
+    for (const t of this.tabs) t.view.setVisible(t.id === id);
+    this.layout();
+    if (!this.overlayOpen) tab.view.webContents.focus();
+    this.emit();
+  }
+
+  close(id) {
+    const i = this.tabs.findIndex(t => t.id === id);
+    if (i < 0 || this.tabs[i].pinned) return;
+    const [tab] = this.tabs.splice(i, 1);
+    try { this.win.contentView.removeChildView(tab.view); } catch (e) { /* gone */ }
+    try { tab.view.webContents.close(); } catch (e) { /* gone */ }
+    if (this.activeId === id) {
+      const next = this.tabs[Math.min(i, this.tabs.length - 1)] || this.chart;
+      if (next) this.activate(next.id);
+    } else this.emit();
+  }
+
+  cycle(step) {
+    if (!this.tabs.length) return;
+    const i = this.tabs.findIndex(t => t.id === this.activeId);
+    const n = this.tabs[(i + step + this.tabs.length) % this.tabs.length];
+    this.activate(n.id);
+  }
+
+  nth(n) {
+    const t = n === 9 ? this.tabs[this.tabs.length - 1] : this.tabs[n - 1];
+    if (t) this.activate(t.id);
+  }
+
+  move(id, toIndex) {
+    const i = this.tabs.findIndex(t => t.id === id);
+    if (i < 0 || this.tabs[i].pinned) return;
+    const [t] = this.tabs.splice(i, 1);
+    this.tabs.splice(Math.max(1, Math.min(toIndex, this.tabs.length)), 0, t);
+    this.emit();
+  }
+
+  // Open a site page: reuse a tab already showing it, else a new tab.
+  open(url, { newTab = false, background = false } = {}) {
+    const full = toSiteUrl(url);
+    if (!newTab) {
+      const same = this.tabs.find(t => !t.pinned && samePage(t.url, full));
+      if (same) {
+        if (same.url !== full) same.view.webContents.loadURL(full).catch(() => {});
+        this.activate(same.id);
+        return same;
+      }
+    }
+    return this.create(full, { activate: !background });
+  }
+
+  // ---------- chart desks ----------
+  // Opens a chart desk inside chart.html the way the chart's own button does (so the chart's symbol goes with it).
+  async openDeskInChart(desk) {
+    const chart = this.chart;
+    if (!chart) return 'no-chart';
+    this.activate(chart.id);
+    const wc = chart.view.webContents;
+    if (!/\/chart\.html/.test(wc.getURL() || '')) {
+      await wc.loadURL(this.homeUrl).catch(() => {});
+    }
+    const js = `(function(k,b){try{if(b){var e=document.getElementById(b);if(e){e.click();return 'button';}}` +
+      `if(typeof window.jhOpenWorkspace==='function'){window.jhOpenWorkspace(k);return 'workspace';}return 'wait';}` +
+      `catch(x){return 'error:'+(x&&x.message)}})(${JSON.stringify(desk.key)},${JSON.stringify(desk.button || '')})`;
+    const deadline = Date.now() + 60000;
+    while (Date.now() < deadline) {
+      let r = 'wait';
+      try { r = await wc.executeJavaScript(js, true); } catch (e) { r = 'wait'; }
+      if (r !== 'wait') { this.log(`desk ${desk.key} -> ${r}`); return r; }
+      await new Promise(res => setTimeout(res, 400));
+    }
+    // The chart never became ready: fall back to the desk's own page.
+    this.open(desk.href, { newTab: false });
+    return 'page';
+  }
+
+  closeChartDesk() {
+    const chart = this.chart;
+    if (!chart) return;
+    chart.view.webContents.executeJavaScript(
+      "(function(){var o=document.getElementById('ws-overlay');if(o&&o.className==='on'){var x=document.getElementById('wsx');if(x)x.click();return true}return false})()", true
+    ).catch(() => {});
+  }
+
+  // ---------- navigation ----------
+  back() { const t = this.active; if (t && t.view.webContents.navigationHistory.canGoBack()) t.view.webContents.navigationHistory.goBack(); }
+  forward() { const t = this.active; if (t && t.view.webContents.navigationHistory.canGoForward()) t.view.webContents.navigationHistory.goForward(); }
+  reload(hard) {
+    const t = this.active;
+    if (!t) return;
+    if (t.failed || t.crashed) { t.failed = t.crashed = false; t.view.webContents.loadURL(t.url).catch(() => {}); return; }
+    if (hard) t.view.webContents.reloadIgnoringCache(); else t.view.webContents.reload();
+  }
+  home() { const c = this.chart; if (c) { this.activate(c.id); if (!/\/chart\.html/.test(c.view.webContents.getURL())) c.view.webContents.loadURL(this.homeUrl).catch(() => {}); } }
+  zoom(dir) {
+    const t = this.active;
+    if (!t) return;
+    const wc = t.view.webContents;
+    const z = dir === 0 ? 1 : Math.max(0.5, Math.min(2.5, Math.round((wc.getZoomFactor() + dir * 0.1) * 10) / 10));
+    wc.setZoomFactor(z);
+    const zooms = { ...(this.store.get('zoom') || {}) };
+    try { zooms[new URL(t.url).pathname] = z; } catch (e) { /* ignore */ }
+    this.store.set('zoom', zooms);
+    this.emit();
+  }
+  devtools() { const t = this.active; if (t) t.view.webContents.toggleDevTools(); }
+
+  // ---------- layout ----------
+  layout() {
+    const b = this.getBounds();
+    for (const t of this.tabs) t.view.setBounds(b);
+  }
+
+  // ---------- state for the shell ----------
+  state() {
+    return {
+      active: this.activeId,
+      tabs: this.tabs.map(t => {
+        const nh = t.view.webContents.navigationHistory;
+        return {
+          id: t.id, title: t.title, url: t.url, pinned: t.pinned, loading: t.loading,
+          failed: t.failed, crashed: t.crashed,
+          canBack: !!(nh && nh.canGoBack()), canForward: !!(nh && nh.canGoForward()),
+          zoom: Math.round(t.view.webContents.getZoomFactor() * 100),
+        };
+      }),
+    };
+  }
+  emit() {
+    clearTimeout(this._emitT);
+    this._emitT = setTimeout(() => {
+      this.onState(this.state());
+      this.store.set('tabs', this.tabs.filter(t => !t.pinned && !t.failed).map(t => t.url));
+      const i = this.tabs.findIndex(t => t.id === this.activeId);
+      this.store.set('activeTab', Math.max(0, i));
+    }, 30);
+  }
+
+  // ---------- per-view wiring ----------
+  _wire(tab) {
+    const wc = tab.view.webContents;
+    const onNav = (url) => {
+      if (!url || url.startsWith('file:')) return;
+      tab.url = url;
+      try {
+        const z = (this.store.get('zoom') || {})[new URL(url).pathname];
+        if (z) wc.setZoomFactor(z);
+      } catch (e) { /* ignore */ }
+      this.emit();
+    };
+    wc.on('page-title-updated', (e, title) => { tab.title = cleanPageTitle(title); this.emit(); });
+    wc.on('did-start-loading', () => { tab.loading = true; this.emit(); });
+    wc.on('did-stop-loading', () => { tab.loading = false; this.emit(); });
+    wc.on('did-navigate', (e, url) => { if (!url.startsWith('file:')) tab.failed = false; onNav(url); });
+    wc.on('did-navigate-in-page', (e, url, isMain) => { if (isMain) onNav(url); });
+
+    wc.setWindowOpenHandler(({ url, disposition }) => {
+      const kind = classify(url);
+      if (kind === 'app' || kind === 'auth') {
+        const bg = disposition === 'background-tab';
+        setImmediate(() => this.create(url, { activate: !bg }));
+      } else if (kind === 'external') {
+        shell.openExternal(url).catch(() => {});
+      }
+      return { action: 'deny' };
+    });
+    const guard = (e, url, isInPlace, isMainFrame) => {
+      if (isMainFrame === false) return;
+      const kind = classify(url);
+      if (kind === 'external') { e.preventDefault(); shell.openExternal(url).catch(() => {}); }
+      else if (kind === 'blocked') e.preventDefault();
+    };
+    wc.on('will-navigate', (e, url) => guard(e, url, false, true));
+    wc.on('will-redirect', (e, url, isInPlace, isMainFrame) => guard(e, url, isInPlace, isMainFrame));
+
+    wc.on('did-fail-load', (e, code, desc, url, isMainFrame) => {
+      if (!isMainFrame || code === -3 /* aborted */) return;
+      tab.failed = true;
+      tab.title = 'Not connected';
+      wc.loadFile(this.offlineFile, { query: { url: url || tab.url, code: String(code), desc: String(desc || '') } }).catch(() => {});
+      this.emit();
+    });
+    wc.on('render-process-gone', (e, details) => {
+      if (details.reason === 'clean-exit') return;
+      tab.crashed = true;
+      tab.title = 'Page stopped';
+      wc.loadFile(this.offlineFile, { query: { url: tab.url, code: 'crash', desc: details.reason } }).catch(() => {});
+      this.emit();
+    });
+
+    wc.on('before-input-event', (e, input) => { if (this.onKey(input)) e.preventDefault(); });
+
+    wc.on('context-menu', (e, p) => {
+      const items = [];
+      if (p.linkURL) {
+        const k = classify(p.linkURL);
+        if (k === 'app') items.push({ label: 'Open link in new tab', click: () => this.create(p.linkURL, { activate: false }) });
+        items.push({ label: 'Open link in browser', click: () => shell.openExternal(p.linkURL).catch(() => {}) });
+        items.push({ label: 'Copy link', click: () => clipboard.writeText(p.linkURL) });
+        items.push({ type: 'separator' });
+      }
+      if (p.selectionText) items.push({ role: 'copy' }, { type: 'separator' });
+      if (p.isEditable) items.push({ role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { type: 'separator' });
+      items.push(
+        { label: 'Back', enabled: wc.navigationHistory.canGoBack(), click: () => wc.navigationHistory.goBack() },
+        { label: 'Forward', enabled: wc.navigationHistory.canGoForward(), click: () => wc.navigationHistory.goForward() },
+        { label: 'Reload', click: () => wc.reload() },
+        { type: 'separator' },
+        { label: 'Open this page in browser', click: () => shell.openExternal(tab.url).catch(() => {}) },
+        { label: 'Copy page address', click: () => clipboard.writeText(tab.url) },
+      );
+      Menu.buildFromTemplate(items).popup({ window: this.win });
+    });
+  }
+}
+
+function cleanPageTitle(t) {
+  let s = String(t || '').trim();
+  s = s.replace(/^JustHodl(?:\.AI| AI)?\s*[|·—–-]\s*/i, '');
+  s = s.replace(/\s*[|·—–-]\s*JustHodl(?:\.AI| AI)?\s*$/i, '').trim();
+  return s || 'JustHodl';
+}
+
+module.exports = { Tabs, cleanPageTitle };

@@ -1,0 +1,405 @@
+'use strict';
+// JustHodl desktop app — main process.
+// Layout: [sidebar | tabs (WebContentsView per page)] under a top bar, status bar at the bottom.
+// The chart (chart.html) is the first tab and the home of the app; chart desks open inside it.
+const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Notification, nativeTheme, net, dialog, desktopCapturer } = require('electron');
+const path = require('path');
+const fs = require('fs');
+
+const { SITE, LAYOUT } = require('./config');
+const { classify, toSiteUrl, parseDeepLink, cleanUserAgent } = require('./links');
+const { Store } = require('./store');
+const { Catalog } = require('./catalog');
+const { Tabs } = require('./tabs');
+const { startUpdater } = require('./updater');
+
+if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
+
+const ROOT = path.join(__dirname, '..');
+const RENDERER = path.join(ROOT, 'renderer');
+const PRELOAD_SHELL = path.join(ROOT, 'preload', 'shell.js');
+const PRELOAD_PAGE = path.join(ROOT, 'preload', 'page.js');
+const BUNDLED_INDEX = app.isPackaged ? path.join(process.resourcesPath, 'app-index.json') : path.join(ROOT, '..', 'build', 'app-index.json');
+const LOG_FILE = () => path.join(app.getPath('userData'), 'app.log');
+
+function log(...a) {
+  const line = `[${new Date().toISOString()}] ${a.join(' ')}\n`;
+  if (!app.isPackaged || process.env.JH_E2E) process.stdout.write(line);
+  try { fs.appendFileSync(LOG_FILE(), line); } catch (e) { /* ignore */ }
+}
+
+// ---------- single instance + justhodl:// links ----------
+if (!app.requestSingleInstanceLock()) { app.quit(); }
+if (process.defaultApp) {
+  if (process.argv.length >= 2) app.setAsDefaultProtocolClient('justhodl', process.execPath, [path.resolve(process.argv[1])]);
+} else {
+  app.setAsDefaultProtocolClient('justhodl');
+}
+
+let win = null;
+let tabs = null;
+let store = null;
+let catalog = null;
+let updater = null;
+let palette = null;
+let paletteOpen = false;
+let updateStatus = { state: 'off' };
+let pendingLink = null;
+
+function send(channel, payload) {
+  if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
+  if (palette && !palette.webContents.isDestroyed()) palette.webContents.send(channel, payload);
+}
+
+function sidebarWidth() { return store.get('sidebarCollapsed') ? LAYOUT.sidebarCollapsed : LAYOUT.sidebar; }
+
+function pageBounds() {
+  const [w, h] = win.getContentSize();
+  const x = sidebarWidth();
+  return { x, y: LAYOUT.topbar, width: Math.max(100, w - x), height: Math.max(100, h - LAYOUT.topbar - LAYOUT.statusbar) };
+}
+
+function layout() {
+  if (!win || win.isDestroyed()) return;
+  tabs.layout();
+  if (palette && paletteOpen) {
+    const [w, h] = win.getContentSize();
+    palette.setBounds({ x: 0, y: 0, width: w, height: h });
+  }
+}
+
+// ---------- opening things ----------
+function findDesk(key) {
+  const ix = catalog.index;
+  return ix && ix.desks.find(d => d.key === key);
+}
+
+function engineUrl(name) {
+  const ix = catalog.index;
+  const e = ix && ix.engines.find(x => x.name === name);
+  if (e && e.page) return e.page;
+  if (e && e.docs && e.docs.length) return '/engine.html?e=' + encodeURIComponent(e.docs[0].replace(/^data\//, '').replace(/\.json$/, ''));
+  return '/engines.html';
+}
+
+async function openItem(item, opts = {}) {
+  if (!item) return;
+  const newTab = !!opts.newTab;
+  if (item.type === 'desk') {
+    const desk = findDesk(item.key);
+    if (!desk) return;
+    store.pushRecent('desk:' + desk.key);
+    if (newTab || store.get('deskOpens') === 'tab') tabs.open(desk.href, { newTab: false });
+    else await tabs.openDeskInChart(desk);
+  } else if (item.type === 'page') {
+    store.pushRecent('page:' + item.href);
+    tabs.open(item.href, { newTab });
+  } else if (item.type === 'engine') {
+    store.pushRecent('engine:' + item.name);
+    tabs.open(engineUrl(item.name), { newTab });
+  } else if (item.type === 'url') {
+    const kind = classify(toSiteUrl(item.url));
+    if (kind === 'app') tabs.open(item.url, { newTab });
+    else if (kind === 'external') shell.openExternal(item.url).catch(() => {});
+  } else if (item.type === 'home') {
+    tabs.home();
+  }
+  send('prefs', prefs());
+}
+
+function prefs() {
+  return {
+    sidebarCollapsed: store.get('sidebarCollapsed'),
+    collapsedSections: store.get('collapsedSections'),
+    favorites: store.get('favorites'),
+    recent: store.get('recent'),
+    deskOpens: store.get('deskOpens'),
+  };
+}
+
+// ---------- the search palette (a see-through view on top of the pages) ----------
+function ensurePalette() {
+  if (palette) return palette;
+  palette = new WebContentsView({
+    webPreferences: { preload: PRELOAD_SHELL, contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  palette.setBackgroundColor('#00000000');
+  palette.webContents.loadFile(path.join(RENDERER, 'palette.html'));
+  palette.webContents.on('before-input-event', (e, input) => { if (handleKey(input, 'palette')) e.preventDefault(); });
+  return palette;
+}
+
+function openPalette(mode = 'all', query = '') {
+  ensurePalette();
+  const [w, h] = win.getContentSize();
+  win.contentView.addChildView(palette); // (re)adding puts it on top
+  palette.setBounds({ x: 0, y: 0, width: w, height: h });
+  paletteOpen = true;
+  tabs.overlayOpen = true;
+  const show = () => {
+    palette.webContents.send('palette:open', { mode, query, index: catalog.index, prefs: prefs(), tabs: tabs.state() });
+    palette.webContents.focus();
+  };
+  if (palette.webContents.isLoading()) palette.webContents.once('did-finish-load', show); else show();
+  send('palette', { open: true });
+}
+
+function closePalette() {
+  if (!palette || !paletteOpen) return;
+  paletteOpen = false;
+  tabs.overlayOpen = false;
+  try { win.contentView.removeChildView(palette); } catch (e) { /* ignore */ }
+  const t = tabs.active;
+  if (t) t.view.webContents.focus();
+  send('palette', { open: false });
+}
+
+// ---------- keyboard ----------
+function handleKey(input, where) {
+  if (input.type !== 'keyDown') return false;
+  const mod = process.platform === 'darwin' ? input.meta : input.control;
+  const k = String(input.key || '').toLowerCase();
+  if (mod && !input.shift && (k === 'k' || k === 'p' || k === 't')) { paletteOpen && where === 'palette' ? closePalette() : openPalette('all'); return true; }
+  if (mod && input.shift && k === 'e') { openPalette('engines'); return true; }
+  if (mod && input.shift && k === 'd') { openPalette('desks'); return true; }
+  if (where === 'palette') return false;
+  if (mod && k === 'w') { const t = tabs.active; if (t && !t.pinned) tabs.close(t.id); else tabs.closeChartDesk(); return true; }
+  if (mod && k === 'tab') { tabs.cycle(input.shift ? -1 : 1); return true; }
+  if (mod && /^[1-9]$/.test(k)) { tabs.nth(Number(k)); return true; }
+  if ((mod && k === 'r') || k === 'f5') { tabs.reload(input.shift || (mod && k === 'f5')); return true; }
+  if (input.alt && k === 'arrowleft') { tabs.back(); return true; }
+  if (input.alt && k === 'arrowright') { tabs.forward(); return true; }
+  if (mod && k === 'b') { toggleSidebar(); return true; }
+  if (mod && k === 'h') { tabs.home(); return true; }
+  if (mod && (k === '=' || k === '+')) { tabs.zoom(1); return true; }
+  if (mod && k === '-') { tabs.zoom(-1); return true; }
+  if (mod && k === '0') { tabs.zoom(0); return true; }
+  if (k === 'f11') { win.setFullScreen(!win.isFullScreen()); return true; }
+  if (mod && input.shift && k === 'i') { tabs.devtools(); return true; }
+  return false;
+}
+
+function toggleSidebar(force) {
+  const next = typeof force === 'boolean' ? force : !store.get('sidebarCollapsed');
+  store.set('sidebarCollapsed', next);
+  layout();
+  send('prefs', prefs());
+}
+
+// ---------- window ----------
+function createWindow() {
+  const b = store.get('bounds') || {};
+  const isMac = process.platform === 'darwin';
+  win = new BrowserWindow({
+    width: b.width || 1600, height: b.height || 960, x: b.x, y: b.y,
+    minWidth: 1024, minHeight: 640,
+    show: false,
+    title: 'JustHodl',
+    backgroundColor: '#0b0e14',
+    icon: path.join(ROOT, '..', 'build', 'icon.png'),
+    titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
+    titleBarOverlay: isMac ? false : { color: '#0b0e14', symbolColor: '#aab3c2', height: LAYOUT.topbar },
+    webPreferences: { preload: PRELOAD_SHELL, contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  if (!isMac) Menu.setApplicationMenu(null);
+  win.loadFile(path.join(RENDERER, 'shell.html'));
+  win.webContents.on('before-input-event', (e, input) => { if (handleKey(input, 'shell')) e.preventDefault(); });
+  win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  win.webContents.on('will-navigate', (e) => e.preventDefault());
+
+  win.once('ready-to-show', () => {
+    if (store.get('maximized')) win.maximize();
+    win.show();
+  });
+  const saveBounds = () => {
+    if (!win || win.isDestroyed()) return;
+    store.set('maximized', win.isMaximized());
+    if (!win.isMaximized() && !win.isMinimized() && !win.isFullScreen()) store.set('bounds', win.getBounds());
+  };
+  win.on('resize', () => { layout(); saveBounds(); });
+  win.on('move', saveBounds);
+  win.on('enter-full-screen', layout);
+  win.on('leave-full-screen', layout);
+  win.on('close', () => { saveBounds(); store.flush(); });
+  win.on('closed', () => { win = null; });
+}
+
+function startTabs(ses) {
+  const homeUrl = toSiteUrl((catalog.index && catalog.index.home && catalog.index.home.href) || '/chart.html');
+  tabs = new Tabs({
+    win, session: ses, pagePreload: PRELOAD_PAGE, offlineFile: path.join(RENDERER, 'offline.html'),
+    store, homeUrl, getBounds: pageBounds, log,
+    onState: (s) => send('tabs', s),
+    onKey: (input) => handleKey(input, 'page'),
+  });
+  tabs.create(homeUrl, { pinned: true, id: 'chart', title: 'Chart', activate: true });
+  const saved = (store.get('tabs') || []).filter(u => classify(u) === 'app').slice(0, 12);
+  const created = saved.map(u => tabs.create(u, { activate: false }));
+  const ai = store.get('activeTab') || 0;
+  if (ai > 0 && created[ai - 1]) tabs.activate(created[ai - 1].id);
+  layout();
+}
+
+// ---------- IPC ----------
+function fromAppShell(e) {
+  return (win && e.sender === win.webContents) || (palette && e.sender === palette.webContents);
+}
+function fromSitePage(e) {
+  try { return classify(e.senderFrame.url) === 'app'; } catch (x) { return false; }
+}
+
+function wireIpc() {
+  ipcMain.handle('app:init', (e) => {
+    if (!fromAppShell(e)) return null;
+    return {
+      index: catalog.index, indexSource: catalog.source, tabs: tabs.state(), prefs: prefs(),
+      version: app.getVersion(), platform: process.platform, update: updateStatus, layout: LAYOUT, site: SITE,
+    };
+  });
+  ipcMain.on('nav:open', (e, item, opts) => { if (fromAppShell(e)) { closePalette(); openItem(item, opts || {}); } });
+  ipcMain.on('tab:activate', (e, id) => { if (fromAppShell(e)) { closePalette(); tabs.activate(id); } });
+  ipcMain.on('tab:close', (e, id) => { if (fromAppShell(e)) tabs.close(id); });
+  ipcMain.on('tab:move', (e, id, to) => { if (fromAppShell(e)) tabs.move(id, to); });
+  ipcMain.on('tab:menu', (e, id) => {
+    if (!fromAppShell(e)) return;
+    const t = tabs.get(id);
+    if (!t) return;
+    Menu.buildFromTemplate([
+      { label: 'Reload', click: () => t.view.webContents.reload() },
+      { label: 'Duplicate', click: () => tabs.create(t.url) },
+      { label: 'Open in browser', click: () => shell.openExternal(t.url).catch(() => {}) },
+      { type: 'separator' },
+      { label: 'Close tab', enabled: !t.pinned, click: () => tabs.close(t.id) },
+      { label: 'Close other tabs', click: () => tabs.tabs.filter(x => !x.pinned && x.id !== t.id).map(x => x.id).forEach(i => tabs.close(i)) },
+    ]).popup({ window: win });
+  });
+  ipcMain.on('nav:back', (e) => { if (fromAppShell(e)) tabs.back(); });
+  ipcMain.on('nav:forward', (e) => { if (fromAppShell(e)) tabs.forward(); });
+  ipcMain.on('nav:reload', (e) => { if (fromAppShell(e)) tabs.reload(false); });
+  ipcMain.on('nav:home', (e) => { if (fromAppShell(e)) tabs.home(); });
+  ipcMain.on('ui:sidebar', (e, collapsed) => { if (fromAppShell(e)) toggleSidebar(!!collapsed); });
+  ipcMain.on('ui:section', (e, id, collapsed) => {
+    if (!fromAppShell(e)) return;
+    const s = new Set(store.get('collapsedSections') || []);
+    if (collapsed) s.add(id); else s.delete(id);
+    store.set('collapsedSections', [...s]);
+  });
+  ipcMain.handle('fav:toggle', (e, id) => { if (!fromAppShell(e)) return null; store.toggleFavorite(String(id)); send('prefs', prefs()); return prefs(); });
+  ipcMain.on('pref:deskOpens', (e, v) => { if (fromAppShell(e) && (v === 'chart' || v === 'tab')) { store.set('deskOpens', v); send('prefs', prefs()); } });
+  ipcMain.on('palette:open', (e, mode, q) => { if (fromAppShell(e)) openPalette(mode || 'all', q || ''); });
+  ipcMain.on('palette:close', (e) => { if (fromAppShell(e)) closePalette(); });
+  ipcMain.on('update:install', (e) => { if (fromAppShell(e)) updater.install(); });
+  ipcMain.on('update:check', (e) => { if (fromAppShell(e)) updater.check(); });
+  ipcMain.on('index:refresh', (e) => { if (fromAppShell(e)) catalog.refresh(); });
+  ipcMain.on('app:menu', (e) => {
+    if (!fromAppShell(e)) return;
+    Menu.buildFromTemplate([
+      { label: 'Search everything…', accelerator: 'CmdOrCtrl+K', click: () => openPalette('all') },
+      { label: 'All chart desks', click: () => openPalette('desks') },
+      { label: 'All pages', click: () => openPalette('pages') },
+      { label: 'All engines', click: () => openPalette('engines') },
+      { type: 'separator' },
+      { label: 'Chart desks open', submenu: [
+        { label: 'Inside the chart', type: 'radio', checked: store.get('deskOpens') !== 'tab', click: () => { store.set('deskOpens', 'chart'); send('prefs', prefs()); } },
+        { label: 'In their own tab', type: 'radio', checked: store.get('deskOpens') === 'tab', click: () => { store.set('deskOpens', 'tab'); send('prefs', prefs()); } },
+      ] },
+      { label: 'Refresh the menu', click: () => catalog.refresh() },
+      { label: 'Check for app updates', enabled: app.isPackaged, click: () => updater.check() },
+      { type: 'separator' },
+      { label: 'Zoom in', accelerator: 'CmdOrCtrl+=', click: () => tabs.zoom(1) },
+      { label: 'Zoom out', accelerator: 'CmdOrCtrl+-', click: () => tabs.zoom(-1) },
+      { label: 'Actual size', accelerator: 'CmdOrCtrl+0', click: () => tabs.zoom(0) },
+      { label: 'Full screen', accelerator: 'F11', click: () => win.setFullScreen(!win.isFullScreen()) },
+      { type: 'separator' },
+      { label: 'Open justhodl.ai in browser', click: () => shell.openExternal(SITE) },
+      { label: 'Show the app log', click: () => shell.openPath(LOG_FILE()) },
+      { label: `About JustHodl ${app.getVersion()}`, click: () => dialog.showMessageBox(win, { type: 'info', title: 'JustHodl', message: `JustHodl desktop ${app.getVersion()}`, detail: `Electron ${process.versions.electron} · Chrome ${process.versions.chrome}\nMenu: ${catalog.source}, ${catalog.index ? catalog.index.generated_at : 'none'}` }) },
+      { label: 'Quit', accelerator: 'CmdOrCtrl+Q', click: () => app.quit() },
+    ]).popup({ window: win });
+  });
+
+  // From site pages (only pages on justhodl.ai): desktop notifications and opening things in the app.
+  ipcMain.on('page:notify', (e, title, body) => {
+    if (!fromSitePage(e) || !Notification.isSupported()) return;
+    const n = new Notification({ title: String(title || 'JustHodl').slice(0, 120), body: String(body || '').slice(0, 400) });
+    n.on('click', () => { if (win) { win.show(); win.focus(); } });
+    n.show();
+  });
+  ipcMain.on('page:open', (e, what) => {
+    if (!fromSitePage(e) || !what) return;
+    if (what.desk) openItem({ type: 'desk', key: String(what.desk) }, { newTab: !!what.newTab });
+    else if (what.path) openItem({ type: 'page', href: String(what.path) }, { newTab: !!what.newTab });
+  });
+}
+
+function handleDeepLink(link) {
+  const d = parseDeepLink(link);
+  if (!d) return;
+  if (!tabs) { pendingLink = link; return; }
+  if (d.type === 'desk') openItem({ type: 'desk', key: d.key });
+  else openItem({ type: 'url', url: d.url });
+  if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+}
+
+app.on('second-instance', (e, argv) => {
+  const link = argv.find(a => String(a).startsWith('justhodl://'));
+  if (link) handleDeepLink(link);
+  else if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+});
+app.on('open-url', (e, url) => { e.preventDefault(); handleDeepLink(url); });
+
+app.whenReady().then(() => {
+  nativeTheme.themeSource = 'dark';
+  app.userAgentFallback = cleanUserAgent(app.userAgentFallback);
+  store = new Store(app.getPath('userData'));
+  const ses = session.fromPartition('persist:justhodl');
+  ses.setUserAgent(cleanUserAgent(ses.getUserAgent()));
+  ses.setPermissionRequestHandler((wc, permission, cb, details) => {
+    const ok = classify(details.requestingUrl || wc.getURL()) === 'app' && ['notifications', 'clipboard-sanitized-write', 'clipboard-read', 'fullscreen'].includes(permission);
+    cb(ok);
+  });
+
+  catalog = new Catalog({
+    cacheDir: app.getPath('userData'), bundledFile: BUNDLED_INDEX, log,
+    fetchImpl: (url, init) => net.fetch(url, init),
+    onChange: (ix, source) => { log(`menu index ${source} ${ix.generated_at}`); send('index', { index: ix, source }); },
+  });
+  catalog.loadLocal();
+
+  createWindow();
+  startTabs(ses);
+  wireIpc();
+  catalog.start();
+  updater = startUpdater({ log, onStatus: (s) => { updateStatus = { ...updateStatus, ...s }; send('update', updateStatus); } });
+
+  const link = pendingLink || process.argv.find(a => String(a).startsWith('justhodl://'));
+  if (link) handleDeepLink(link);
+
+  if (process.env.JH_E2E === '1') {
+    global.jhTest = {
+      tabs: () => tabs.state(),
+      tabUrl: (id) => { const t = tabs.get(id); return t && t.view.webContents.getURL(); },
+      execInTab: (id, js) => { const t = tabs.get(id); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
+      capture: async (id) => { const t = tabs.get(id); if (!t) return null; const img = await t.view.webContents.capturePage(); return img.toPNG().toString('base64'); },
+      captureWindow: async () => {
+        // The whole window as the user sees it (frame, menu, the page and the search box on top).
+        const [w, h] = win.getSize();
+        const id = win.getMediaSourceId();
+        const srcs = await desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: w, height: h } });
+        const src = srcs.find(x => x.id === id) || srcs.find(x => /JustHodl/.test(x.name));
+        if (src && !src.thumbnail.isEmpty()) return src.thumbnail.toPNG().toString('base64');
+        const img = await win.webContents.capturePage();
+        return img.toPNG().toString('base64');
+      },
+      capturePalette: async () => { if (!palette) return null; const img = await palette.webContents.capturePage(); return img.toPNG().toString('base64'); },
+      paletteOpen: () => paletteOpen,
+      openItem: (item, opts) => openItem(item, opts),
+      index: () => ({ source: catalog.source, generated_at: catalog.index && catalog.index.generated_at, counts: catalog.index && catalog.index.counts }),
+      userAgent: () => ses.getUserAgent(),
+      pageBounds: () => pageBounds(),
+    };
+  }
+});
+
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); });
