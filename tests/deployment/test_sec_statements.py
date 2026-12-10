@@ -210,11 +210,13 @@ def test_the_bank_does_not_stand_in_where_it_would_mislead():
     assert R.rows_from(APPLE, "ratios") is None and R.rows_from(APPLE, "income-statement-growth") is None        # only the three statements
     assert R.rows_from(dict(APPLE, schema="something-else"), "income-statement") is None
     assert R.rows_from(dict(APPLE, years=[]), "income-statement") is None
-    # the newest year lacks a leading line: the paid bank is asked instead
+    # the newest year lacks a leading line: the paid bank is asked instead (mapping 1.1.0 leads the income statement
+    # with net income alone - commit 25b706f2 - so that is the line taken away here)
     items = json.loads(json.dumps(APPLE["items"]))
-    items["revenue"]["y"][-1] = None
-    if "ya" in items["revenue"]:
-        items["revenue"]["ya"][-1] = None
+    for lead in R.LEAD["income-statement"]:
+        items[lead]["y"][-1] = None
+        if "ya" in items[lead]:
+            items[lead]["ya"][-1] = None
     broken = dict(APPLE, items=items)
     assert R.rows_from(broken, "income-statement") is None
     assert R.rows_from(broken, "balance-sheet-statement") is not None and R.rows_from(broken, "cash-flow-statement") is not None

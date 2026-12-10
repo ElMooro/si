@@ -5,7 +5,7 @@ major product and by region; the memory contract prices the ministry quotes; and
 month's own release where there is one, and of the year's month-by-month line of a later release where there is not
 (those figures are whole numbers of 억 달러, and are marked). No score, no advice: what was published, with its source.
 """
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 SCHEMA = "korea-trade.v1"
 STALE_MONTHS = 2          # a month's release comes out on the 1st of the next month: one month behind is current
 STEADY_PP = 2.0

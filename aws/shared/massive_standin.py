@@ -764,12 +764,13 @@ def _range_keys(field):
     return {field, field + ".gte", field + ".gt", field + ".lte", field + ".lt"}
 
 
-def _newest_close(ticker):
-    """(close, its day) of a stock from the forming-bar file, else from the newest whole-market file; (None, None) when neither has it."""
+def _newest_close(ticker, now=None):
+    """(close, its day) of a stock from the forming-bar file, else from the newest whole-market file; (None, None) when neither has it.
+    Counted from the request's own time, as every other door here is, not the wall clock."""
     bar = _forming(ticker)
     if bar and bar[4]:
         return float(bar[4]), bar[0]
-    before, day = _session_before((datetime.now(timezone.utc).date() + timedelta(days=1)).isoformat())
+    before, day = _session_before(((now or datetime.now(timezone.utc)).date() + timedelta(days=1)).isoformat())
     row = before.get(ticker)
     return (float(row[3]), day) if row and row[3] else (None, None)
 
@@ -808,7 +809,7 @@ def _details(ticker, q, now):
         # newest one at 03:25 UTC).  A banked figure is days old, so it is worked again; a fund has none and gets none.
         note["market_cap"] = "as banked"
         shares = res.get("weighted_shares_outstanding") or res.get("share_class_shares_outstanding")
-        close, day = _newest_close(ticker) if res.get("market") == "stocks" else (None, None)
+        close, day = _newest_close(ticker, now) if res.get("market") == "stocks" else (None, None)
         if shares and close:
             res["market_cap"] = round(float(shares) * close, 2)
             note["market_cap"] = "shares outstanding as banked x the close of %s" % day

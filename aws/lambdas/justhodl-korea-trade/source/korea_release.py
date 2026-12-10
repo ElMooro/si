@@ -10,6 +10,7 @@ A figure is only taken from where the release states it; a table whose cells do 
 """
 import re
 
+READER = "2"              # the reader's edition: a month the bank gave up on is tried again when this changes
 TITLE = re.compile(r"(\d{4})\s*년.*?(\d{1,2})\s*월.*수출입\s*동향")
 OTHER = ("정보통신", "ICT", "소재", "부품", "중소", "전망", "점검", "농수산", "방산")
 MINUS = "△▵▽−–-"
@@ -76,20 +77,55 @@ def tokens(lines):
     return text.split()
 
 
+LEAD = r"(?:전년(?:동월|동기|같은월)?(?:\([^()]{0,24}\))?(?:대비|비))?"    # 'compared with the same month a year earlier', in any of its wordings
+
+
+def _amount(text):
+    return number(text), "." in text
+
+
 def totals(flat, month):
-    """Exports, imports and the balance of the month from the release's opening sentence."""
-    out = {}
-    m = re.search(r"수출은전년동월대비([\d.]+)%(증가|감소)한([\d,.]+)억달러", flat)
-    if m:
-        out["exports_usd_bn"] = round(number(m.group(3)) / 10, 3)
-        out["exports_yoy_pct"] = round(number(m.group(1)) * (1 if m.group(2) == "증가" else -1), 2)
-    m = re.search(r"수입은(?:전년동월대비)?([\d.]+)%(증가|감소)한([\d,.]+)억달러", flat)
-    if m:
-        out["imports_usd_bn"] = round(number(m.group(3)) / 10, 3)
-        out["imports_yoy_pct"] = round(number(m.group(1)) * (1 if m.group(2) == "증가" else -1), 2)
-    m = re.search(r"무역수지는([\d,.]+)억달러(흑자|적자)", flat)
-    if m:
-        out["balance_usd_bn"] = round(number(m.group(1)) / 10 * (1 if m.group(2) == "흑자" else -1), 3)
+    """Exports, imports and the balance of the month, from the sentences that state them. Each figure is taken only
+    where it is the month's own: right after the month ('12월 수출은 ...'), or in the clause that follows the month's
+    exports ('..., 수입은 ...'), so the year's totals of an annual release are never taken for the month's. Of the
+    places that state a figure, one to a decimal is taken over one in whole numbers."""
+    want, out = int(month[5:]), {}
+
+    def month_before(pos):
+        m = re.search(r"(\d{1,2})월$", flat[max(0, pos - 4):pos])
+        return bool(m) and int(m.group(1)) == want
+
+    def best(found):
+        exact = [f for f in found if f[2]]
+        return (exact or found or [None])[0]
+
+    exports, ends = [], []
+    for m in re.finditer(r"(\d{1,2})월수출은" + LEAD + r"([+%s]?)([\d.]+)%%(증가|감소)한(?:역대\d위)?([\d,]+(?:\.\d+)?)억달러" % SIGNS, flat):
+        if int(m.group(1)) != want:
+            continue
+        amount, exact = _amount(m.group(5))
+        exports.append((amount, float(m.group(3)) * (1 if m.group(4) == "증가" else -1), exact))
+        ends.append(m.end())
+    got = best(exports)
+    if got:
+        out["exports_usd_bn"], out["exports_yoy_pct"] = round(got[0] / 10, 3), round(got[1], 2)
+    imports, after = [], []
+    for m in re.finditer(r"수입은" + LEAD + r"([+%s]?)([\d.]+)%%(증가|감소)한([\d,]+(?:\.\d+)?)억달러" % SIGNS, flat):
+        if month_before(m.start()) or any(0 <= m.start() - e <= 2 for e in ends):
+            amount, exact = _amount(m.group(4))
+            imports.append((amount, float(m.group(2)) * (1 if m.group(3) == "증가" else -1), exact))
+            after.append(m.end())
+    got = best(imports)
+    if got:
+        out["imports_usd_bn"], out["imports_yoy_pct"] = round(got[0] / 10, 3), round(got[1], 2)
+    balance = []
+    for m in re.finditer(r"무역수지는(?:전년(?:동월|동기|같은월)?대비[+%s]?[\d,.]+억달러(?:증가|감소|개선|악화)[한된])?([+%s]?)([\d,]+(?:\.\d+)?)억달러(흑자|적자)" % (SIGNS, SIGNS), flat):
+        if month_before(m.start()) or any(0 <= m.start() - e <= 2 for e in after):
+            amount, exact = _amount(m.group(2))
+            balance.append((amount * (1 if m.group(3) == "흑자" else -1), None, exact))
+    got = best(balance)
+    if got:
+        out["balance_usd_bn"] = round(got[0] / 10, 3)
     return out
 
 
@@ -211,6 +247,52 @@ def year_line(flat, month, what):
     return out if out and max(out) == month else {}
 
 
+SIGNED = re.compile(r"^\(?([+%s]?)([\d,]+(?:\.\d+)?)\)?$" % SIGNS)
+
+
+def columns(lines, month, what):
+    """A table of the older layouts, one cell a line, by columns: '구분' and the names, '수출액' and an amount for each,
+    '증감률' and a change for each, sometimes a row of ranks; the products in two such blocks. `what` is '품목'
+    (products) or '지역' (regions). The month's own table only: a heading that names another month, or a year, is
+    passed over. -> ([(name, amount, change, to a decimal)], total or None); ([], None) when there is none."""
+    want = int(month[5:])
+    cells = [re.sub(r"\s+", "", x) for x in lines]
+    for i, cell in enumerate(cells):
+        m = re.match(r"^【?(?:(\d{1,2})월)?\d+대주요%s별수출액" % what, cell)
+        if not m or (m.group(1) and int(m.group(1)) != want):
+            continue
+        rows, total, j = [], None, i + 1
+        while True:
+            k = next((k for k in range(j, min(j + 14, len(cells))) if cells[k] == "구분"), None)
+            if k is None or any(len(cells[x]) > 8 for x in range(j, k)):
+                break
+            names, j = [], k + 1
+            while j < len(cells) and cells[j] != "수출액" and len(names) < 14:
+                names.append(cells[j])
+                j += 1
+            if j >= len(cells) or not names or any(len(n) > 10 or not re.search(r"[가-힣A-Za-z]", n) for n in names):
+                break
+            amounts = lines[j + 1:j + 1 + len(names)]
+            j += 1 + len(names)
+            if len(amounts) != len(names) or not all(NUMBER.match(a.strip()) for a in amounts) or j >= len(cells) or cells[j] != "증감률":
+                break
+            changes = [SIGNED.match(c) for c in cells[j + 1:j + 1 + len(names)]]
+            j += 1 + len(names)
+            if len(changes) != len(names) or not all(changes):
+                break
+            for name, amount, change in zip(names, amounts, changes):
+                row = (name, number(amount.strip()), signed(change.group(1), change.group(2)), "." in amount)
+                if name in TOTAL:
+                    total = row
+                else:
+                    rows.append(row)
+            if total:
+                break
+        if rows and total:
+            return rows, total
+    return [], None
+
+
 def regions(lines, month):
     """Exports by major region: [{key, name, ko, usd_bn, yoy_pct}]; [] when the release has no such table in this layout."""
     toks = tokens(lines)
@@ -291,8 +373,20 @@ def read(lines, month):
     out = {"month": month}
     out.update(totals(flat, month))
     rows, total = items(lines, month)
+    if not rows:                                        # the older layouts: the month's products table by columns
+        found, last = columns(lines, month, "품목")
+        for name, amount, change, exact in found:
+            key, english = ENGLISH.get(name, (None, None))
+            rows.append({"key": key or name, "name": english or name, "ko": name, "usd_bn": round(amount / 10, 3), "yoy_pct": change, "rounded": not exact})
+        total = {"usd_bn": round(last[1] / 10, 3), "yoy_pct": last[2]} if last else None
     rows = precise(flat, rows)
-    out["items"], out["regions"], out["memory"] = rows, regions(lines, month), memory(flat, month)
+    places = regions(lines, month)
+    if not places:
+        found, _ = columns(lines, month, "지역")
+        for name, amount, change, exact in found:
+            key, english = REGIONS.get(name, (None, None))
+            places.append({"key": key or name, "name": english or name, "ko": name, "usd_bn": round(amount / 10, 3), "yoy_pct": change})
+    out["items"], out["regions"], out["memory"] = rows, places, memory(flat, month)
     if total and "exports_usd_bn" not in out:
         out["exports_usd_bn"], out["exports_yoy_pct"] = total["usd_bn"], total["yoy_pct"]
     if total and "exports_usd_bn" in out and abs(total["usd_bn"] - out["exports_usd_bn"]) > 0.11:

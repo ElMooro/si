@@ -48,7 +48,7 @@ MOST_NEW = 10             # releases read in one run: the first run takes the ne
 MOST_PAGE, MOST_FILE = 3_000_000, 40_000_000
 DROPPED = ("RemoteDisconnected", "ConnectionReset", "IncompleteRead", "TimeoutError", "timeout")
 AGAIN = 6.0
-TRIES = 4                 # a listed month that could not be read is tried on this many runs, then left until its page changes
+TRIES = 4                 # a listed month that could not be read is tried on this many runs, then left until its page or the reader changes
 
 
 class Refused(RuntimeError):
@@ -137,6 +137,12 @@ def read_release(month, article, href, fetch, pause):
     raise korea_release.Shape(why or "nothing readable")
 
 
+def same_try(note, entry):
+    """Whether a month's earlier tries were of this same release by this same reader: a mended reader, or a release the
+    ministry replaced, starts the count again (a note kept before the reader had an edition is of edition 1)."""
+    return isinstance(note, dict) and note.get("article") == entry["article"] and str(note.get("reader", "1")) == korea_release.READER
+
+
 def get_json(s3, key):
     try:
         raw = s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
@@ -202,7 +208,7 @@ def run(s3, fetch, now, dry=False, log=print, sleep=time.sleep, pages=None, most
         entry = known[month]
         if month in releases and releases[month].get("article") == entry["article"]:
             continue
-        if tried.get(month, {}).get("article") == entry["article"] and tried[month].get("n", 0) >= TRIES:
+        if same_try(tried.get(month), entry) and tried[month].get("n", 0) >= TRIES:
             continue
         if len(read_now) >= most or refusals >= REFUSALS:
             break
@@ -216,8 +222,8 @@ def run(s3, fetch, now, dry=False, log=print, sleep=time.sleep, pages=None, most
                 break
             continue
         except korea_release.Shape as exc:
-            n = tried.get(month, {}).get("n", 0) + 1 if tried.get(month, {}).get("article") == entry["article"] else 1
-            tried[month] = {"article": entry["article"], "n": n, "why": str(exc)[:300], "at": stamp}
+            n = tried[month].get("n", 0) + 1 if same_try(tried.get(month), entry) else 1
+            tried[month] = {"article": entry["article"], "reader": korea_release.READER, "n": n, "why": str(exc)[:300], "at": stamp}
             problems.append("%s: not read (%s)" % (month, str(exc)[:200]))
             continue
         out.update(article=entry["article"], title=entry["title"], read_at=stamp)

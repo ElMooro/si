@@ -3,7 +3,7 @@
 The owner, 2026-12-07: "Korea chip pair: on the same boom-stage table, this pair has no sales reading and no stage. I
 have not looked into why. Do this". The release fixtures are the bodies of real monthly releases of Korea's Ministry
 of Trade, Industry and Resources as ops 7326 read them on 2026-12-07 (a page, a .hwpx and a .hwp of the new layout;
-two pages of the older one). The compound-file and .hwpx containers are built here, byte by byte, around those lines.
+two pages of the older one) and ops 7344 on 2026-12-10 (four attachments of the layout whose tables run by columns). The compound-file and .hwpx containers are built here, byte by byte, around those lines.
 """
 from datetime import datetime, timezone
 from pathlib import Path
@@ -254,6 +254,29 @@ class Release(unittest.TestCase):
         part = K.read([text, "반도체 수출은 메모리 반도체 (94.7 억 달러 , +39.3%) 를 중심으로 역대 7 월 중 최대실적인 147.1 억 달러 (+31.6%) 를 기록하였다 ."], "2025-07")
         self.assertEqual((part["chips"]["usd_bn"], part["chips"]["yoy_pct"]), (14.71, 31.6))
 
+    def test_the_layouts_whose_tables_run_by_columns_are_read_and_an_annual_release_gives_the_month(self):
+        dec = K.read(LINES["2025-12 hwp older"], "2025-12")                                     # 2025's annual release: the year's figures come first
+        self.assertEqual((dec["exports_usd_bn"], dec["exports_yoy_pct"], dec["imports_usd_bn"], dec["imports_yoy_pct"], dec["balance_usd_bn"]), (69.57, 13.4, 57.4, 4.6, 12.18))
+        self.assertEqual(dec["chips"], {"usd_bn": 20.77, "yoy_pct": 43.2, "rounded": False, "share_pct": 29.85})
+        self.assertEqual((len(dec["items"]), len(dec["regions"])), (15, 9))
+        prev = K.read(LINES["2024-12 hwp older"], "2024-12")
+        self.assertEqual((prev["exports_usd_bn"], prev["balance_usd_bn"], prev["chips"]["usd_bn"], prev["chips"]["yoy_pct"]), (61.38, 6.49, 14.51, 31.5))
+        may = K.read(LINES["2025-05 hwpx older"], "2025-05")                                    # △ before a percent, + before a balance
+        self.assertEqual((may["exports_usd_bn"], may["exports_yoy_pct"], may["imports_usd_bn"], may["imports_yoy_pct"], may["balance_usd_bn"]), (57.27, -1.3, 50.33, -5.3, 6.94))
+        self.assertEqual((may["chips"]["usd_bn"], may["chips"]["yoy_pct"]), (13.79, 21.2))       # the 2025-08 release's year line: 138 (+21)
+        by = {r["key"]: r for r in may["items"]}
+        self.assertEqual((by["petroleum"]["usd_bn"], by["petroleum"]["yoy_pct"], by["batteries"]["usd_bn"]), (3.58, -20.9, 0.52))
+        self.assertEqual([(r["key"], r["usd_bn"], r["yoy_pct"]) for r in may["regions"]][:2], [("us", 10.05, -8.1), ("china", 10.42, -8.4)])
+        jul = K.read(LINES["2023-07 hwpx older"], "2023-07")                                    # names written with spaces ('철 강', '중 국')
+        self.assertEqual((jul["exports_usd_bn"], jul["chips"]["usd_bn"], jul["chips"]["yoy_pct"], jul["imports_usd_bn"], jul["balance_usd_bn"]), (50.33, 7.44, -33.6, 48.71, 1.63))
+        self.assertEqual(([r["key"] for r in jul["regions"]], {r["key"] for r in jul["items"]} >= {"steel", "textiles", "ships", "appliances", "auto_parts"}),
+                         (["china", "asean", "us", "eu", "latin_america", "middle_east"], True))
+        head = ["【총괄】’23.7월 수출은 전년 대비 16.5% 감소한 503.3억 달러, 수입은 25.4% 감소한 487.1억 달러, 무역수지는 16.3억 달러 흑자를 기록하였다."]
+        table = ["구 분", "반도체", "전 체", "수출액", "74.4", "503.3", "증감률", "△33.6", "△16.5"]
+        self.assertEqual(K.columns(head + ["【 6월 15대 주요 품목별 수출액(억달러) 및 증감률(%) 】"] + table, "2023-07", "품목"), ([], None))    # another month's table
+        self.assertEqual(K.columns(head + ["【 7월 15대 주요 품목별 수출액(억달러) 및 증감률(%) 】"] + table[:-1], "2023-07", "품목"), ([], None))  # a change missing
+        self.assertEqual(K.totals(K.squeeze(["’24년 수입은 1.6% 감소한 6,320억 달러, 무역수지는 +518억 달러 흑자"]), "2024-12"), {})                # the year's, not the month's
+
     def test_a_total_written_without_brackets_still_pairs_and_a_broken_table_is_refused(self):
         head = ["【총괄】‘26.10월 수출은 전년 동월 대비 93.7% 증가한 1,152.8억 달러, 수입은 36.0% 증가한 727.8억 달러, 무역수지는 425.0억 달러 흑자", "【 10월 20대 주요품목별 수출액(억 달러) 및 증감률(%) 】"]
         ok = K.read(head + ["반도체 자동차 총 수출액", "564 (+259) 65 (+18) 1,153 +94"], "2026-10")
@@ -377,6 +400,25 @@ class Run(unittest.TestCase):
             self.assertEqual(tried["n"], min(n, E.TRIES))
             self.assertEqual(any("/170581/view" in u for u in web.asked), n <= E.TRIES)
             self.assertTrue(doc["ok"] and any(p.startswith("2025-05: not read") for p in doc["problems"]))
+
+    def test_a_month_left_by_an_earlier_reader_is_tried_again_by_a_mended_one(self):
+        s3, web = Memory(), site()
+        for _ in range(E.TRIES):
+            self.go(s3, web, pages=3)
+        state = json.loads(s3.data["data/warm/korea-trade/_state.json"])
+        self.assertEqual((state["tried"]["2025-05"]["n"], state["tried"]["2025-05"]["reader"]), (E.TRIES, K.READER))
+        state["tried"]["2025-05"].pop("reader")                                                  # a note kept before the reader had an edition
+        s3.data["data/warm/korea-trade/_state.json"] = json.dumps(state).encode("utf-8")
+        web.asked.clear()
+        self.go(s3, web, pages=3)
+        self.assertTrue(any("/170581/view" in u for u in web.asked))                             # edition 1 gave up; edition 2 tries again
+        self.assertEqual(json.loads(s3.data["data/warm/korea-trade/_state.json"])["tried"]["2025-05"]["n"], 1)
+        web.asked.clear()
+        for _ in range(E.TRIES):
+            self.go(s3, web, pages=3)
+        web.asked.clear()
+        self.go(s3, web, pages=3)
+        self.assertFalse(any("/170581/view" in u for u in web.asked))                            # and gives up again after its own tries
 
     def test_a_dropped_connection_is_asked_once_more_and_four_refusals_stop_the_run(self):
         s3, web = Memory(), site()
