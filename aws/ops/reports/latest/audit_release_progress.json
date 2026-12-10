@@ -1,6 +1,171 @@
 {
-  "observed_at": "2026-12-10T22:57:13.499064+00:00",
+  "observed_at": "2026-12-10T23:05:40.167272+00:00",
   "runs": [
+    {
+      "id": 48668187846,
+      "path": ".github/workflows/run-ops.yml",
+      "head_sha": "8a1bf6ac9e46952539210d88aa855c4b1ac083ac",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-10T23:00:54Z",
+      "updated_at": "2026-12-10T23:05:04Z",
+      "jobs": [
+        {
+          "id": 149586858618,
+          "name": "Execute ops script",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-10T23:00:59Z",
+          "completed_at": "2026-12-10T23:05:03Z",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:01:00Z",
+              "completed_at": "2026-12-10T23:01:01Z"
+            },
+            {
+              "number": 2,
+              "name": "Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:01:01Z",
+              "completed_at": "2026-12-10T23:01:23Z"
+            },
+            {
+              "number": 3,
+              "name": "Set up Python",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:01:23Z",
+              "completed_at": "2026-12-10T23:01:23Z"
+            },
+            {
+              "number": 4,
+              "name": "Install dependencies",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:01:23Z",
+              "completed_at": "2026-12-10T23:01:28Z"
+            },
+            {
+              "number": 5,
+              "name": "Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:01:28Z",
+              "completed_at": "2026-12-10T23:01:29Z"
+            },
+            {
+              "number": 6,
+              "name": "Sync to freshest main (kill stale-checkout race)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:01:29Z",
+              "completed_at": "2026-12-10T23:01:30Z"
+            },
+            {
+              "number": 7,
+              "name": "Determine script(s) to run (ops queue)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:01:30Z",
+              "completed_at": "2026-12-10T23:01:30Z"
+            },
+            {
+              "number": 8,
+              "name": "Refresh engine manifest (fleet self-knowledge)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:01:30Z",
+              "completed_at": "2026-12-10T23:04:33Z"
+            },
+            {
+              "number": 9,
+              "name": "Preserve long verification connections on the ephemeral runner",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:04:33Z",
+              "completed_at": "2026-12-10T23:04:33Z"
+            },
+            {
+              "number": 10,
+              "name": "Run script(s)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:04:33Z",
+              "completed_at": "2026-12-10T23:04:57Z"
+            },
+            {
+              "number": 11,
+              "name": "Regenerate STATE.md snapshot",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:04:57Z",
+              "completed_at": "2026-12-10T23:04:57Z"
+            },
+            {
+              "number": 12,
+              "name": "Preserve reviewed audit receipts before commit",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:04:57Z",
+              "completed_at": "2026-12-10T23:04:57Z"
+            },
+            {
+              "number": 13,
+              "name": "Commit any new/changed reports or imports",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:04:57Z",
+              "completed_at": "2026-12-10T23:05:01Z"
+            },
+            {
+              "number": 14,
+              "name": "Summary",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:05:01Z",
+              "completed_at": "2026-12-10T23:05:01Z"
+            },
+            {
+              "number": 26,
+              "name": "Post Configure AWS credentials",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:05:01Z",
+              "completed_at": "2026-12-10T23:05:01Z"
+            },
+            {
+              "number": 27,
+              "name": "Post Set up Python",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:05:01Z",
+              "completed_at": "2026-12-10T23:05:01Z"
+            },
+            {
+              "number": 28,
+              "name": "Post Checkout",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:05:01Z",
+              "completed_at": "2026-12-10T23:05:01Z"
+            },
+            {
+              "number": 29,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-10T23:05:01Z",
+              "completed_at": "2026-12-10T23:05:01Z"
+            }
+          ]
+        }
+      ]
+    },
     {
       "id": 48665984598,
       "path": ".github/workflows/deploy-lambdas.yml",
