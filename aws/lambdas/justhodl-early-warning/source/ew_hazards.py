@@ -5,7 +5,7 @@ import json
 import re
 import urllib.parse
 
-from ew_common import Shape, number, pct, shift_quarter, workbook
+from ew_common import Shape, Waiting, number, pct, shift_quarter, workbook
 
 USGS = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_week.geojson"
 GDACS = "https://www.gdacs.org/gdacsapi/api/events/geteventlist/SEARCH?fromdate=%s&todate=%s&alertlevel=red;orange"
@@ -209,3 +209,62 @@ def bankruptcies(get, held, ctx):
     head = "US bankruptcy filings, quarter to %s: %s total, %s%% on the year" % (last, latest["total"], yoy)
     return ({"headline": head, "as_of": last, "quarters": rows[-24:], "latest_columns": quarters[last]["columns"], "flags": flags, "problems": problems,
              "credit": "Source: Administrative Office of the US Courts, table F-2"}, {"quarters": quarters, "pages": pages})
+
+
+RADAR = "https://api.cloudflare.com/client/v4/radar/"
+RADAR_TOKEN = "/justhodl/cloudflare-radar-token"
+# Countries whose internet going dark touches markets: chips, oil, shipping lanes, finance hubs.
+RADAR_WATCH = {"TW": "Taiwan", "KR": "South Korea", "JP": "Japan", "CN": "China", "HK": "Hong Kong", "SG": "Singapore",
+               "IN": "India", "AE": "UAE", "SA": "Saudi Arabia", "IR": "Iran", "IQ": "Iraq", "QA": "Qatar", "EG": "Egypt",
+               "YE": "Yemen", "RU": "Russia", "UA": "Ukraine", "IL": "Israel", "TR": "Turkey", "NL": "Netherlands",
+               "DE": "Germany", "GB": "United Kingdom", "US": "United States", "MX": "Mexico", "PA": "Panama",
+               "CL": "Chile", "PE": "Peru", "VE": "Venezuela", "NG": "Nigeria", "MY": "Malaysia", "ID": "Indonesia"}
+
+
+def internet_outages(get, held, ctx):
+    """Cloudflare Radar: internet outages of the past week by country and cause (cable cuts, power, shutdowns).
+
+    Switched off until the owner stores his own free Radar token in SSM at /justhodl/cloudflare-radar-token; the day
+    it exists, the next scheduled run reads it with no other change. The token is never logged or written anywhere.
+    """
+    token = (ctx.get("secret") or (lambda name: ""))(RADAR_TOKEN)
+    if not token:
+        raise Waiting("waiting for the Cloudflare Radar token at %s" % RADAR_TOKEN)
+    auth = {"Authorization": "Bearer " + token}
+    raw = json.loads(get(RADAR + "annotations/outages?dateRange=28d&limit=200&format=json", 4_000_000, headers=auth))
+    if raw.get("success") is False or not isinstance((raw.get("result") or {}).get("annotations"), list):
+        raise Shape("Radar's outage list is not in the expected layout")
+    now = ctx["now"]
+    week = (now - timedelta(days=7)).strftime("%Y-%m-%dT%H:%M:%S")
+    rows = []
+    for a in raw["result"]["annotations"]:
+        o = a.get("outage") or {}
+        places = [d.get("name") or d.get("code") for d in (a.get("locationsDetails") or [])] or list(a.get("locations") or [])
+        rows.append({"start": (a.get("startDate") or "")[:19], "end": (a.get("endDate") or "")[:19] or None,
+                     "countries": list(a.get("locations") or []), "places": places, "scope": a.get("scope"),
+                     "cause": (o.get("outageCause") or "").replace("_", " ").lower() or None,
+                     "type": (o.get("outageType") or "").lower() or None, "networks": len(a.get("asns") or []),
+                     "description": (a.get("description") or "")[:300]})
+    rows.sort(key=lambda r: r["start"], reverse=True)
+    recent = [r for r in rows if r["start"] >= week]
+    ongoing = [r for r in rows if not r["end"]]
+    watched = [r for r in recent + [x for x in ongoing if x not in recent] if any(c in RADAR_WATCH for c in r["countries"])]
+    causes = {}
+    for r in recent:
+        causes[r["cause"] or "unknown"] = causes.get(r["cause"] or "unknown", 0) + 1
+    flags = []
+    for r in watched[:6]:
+        where = ", ".join(RADAR_WATCH.get(c, c) for c in r["countries"] if c in RADAR_WATCH)
+        level = "warn" if (r["type"] == "nationwide" or r["cause"] in ("cable cut", "government directed", "military action")) else None
+        if level:
+            flags.append({"level": level, "text": "Internet outage in %s (%s%s), from %s%s" % (
+                where, r["type"] or "scope unknown", ", " + r["cause"] if r["cause"] else "", r["start"][:10], "" if r["end"] else ", still going")})
+    cables = [r for r in recent if r["cause"] == "cable cut"]
+    if len(cables) >= 2:
+        flags.append({"level": "warn", "text": "%d internet outages from cable cuts in a week: watch undersea cable routes" % len(cables)})
+    head = "%d internet outages recorded in the past week (%d still going); %d in watched countries" % (len(recent), len(ongoing), len(watched))
+    if causes:
+        head += "; causes: " + ", ".join("%s %d" % kv for kv in sorted(causes.items(), key=lambda kv: -kv[1])[:3])
+    return {"headline": head, "as_of": now.strftime("%Y-%m-%d"), "past_week": len(recent), "ongoing": len(ongoing),
+            "causes_past_week": causes, "watched_countries": watched[:20], "outages_28_days": rows[:60], "flags": flags,
+            "credit": "Source: Cloudflare Radar (radar.cloudflare.com), CC BY-NC 4.0"}, {}

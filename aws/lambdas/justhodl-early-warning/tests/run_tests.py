@@ -308,6 +308,46 @@ class Hazards(unittest.TestCase):
         self.assertEqual(labels[2], ["Business Filings Chapter 11", 2100.0])
 
 
+class Outages(unittest.TestCase):
+    RADAR = {"success": True, "result": {"annotations": [
+        {"startDate": "2026-12-08T10:00:00Z", "endDate": None, "locations": ["TW"], "locationsDetails": [{"code": "TW", "name": "Taiwan"}],
+         "asns": [1, 2], "scope": "Taiwan", "description": "Undersea cable damage", "outage": {"outageCause": "CABLE_CUT", "outageType": "NATIONWIDE"}},
+        {"startDate": "2026-12-06T01:00:00Z", "endDate": "2026-12-06T05:00:00Z", "locations": ["FR"], "asns": [],
+         "outage": {"outageCause": "POWER_OUTAGE", "outageType": "REGIONAL"}},
+        {"startDate": "2026-11-20T01:00:00Z", "endDate": "2026-11-21T05:00:00Z", "locations": ["IR"], "asns": [],
+         "outage": {"outageCause": "GOVERNMENT_DIRECTED", "outageType": "NATIONWIDE"}}]}}
+
+    def test_without_the_owners_token_the_reading_waits_and_asks_nothing(self):
+        asked = []
+        with self.assertRaises(C.Waiting):
+            H.internet_outages(lambda *a, **k: asked.append(a), {}, {"now": NOW, "secret": lambda name: ""})
+        with self.assertRaises(C.Waiting):
+            H.internet_outages(lambda *a, **k: asked.append(a), {}, {"now": NOW})
+        self.assertEqual(asked, [])
+
+    def test_with_the_token_it_reads_the_past_week_and_flags_watched_countries(self):
+        seen = []
+        def get(url, most=0, headers=None):
+            seen.append((url, headers))
+            return json.dumps(self.RADAR).encode()
+        doc, _ = H.internet_outages(get, {}, {"now": NOW, "secret": lambda name: "tok" if name == "/justhodl/cloudflare-radar-token" else ""})
+        self.assertEqual(seen[0][1], {"Authorization": "Bearer tok"})
+        self.assertTrue(seen[0][0].startswith("https://api.cloudflare.com/client/v4/radar/annotations/outages?"))
+        self.assertEqual((doc["past_week"], doc["ongoing"]), (2, 1))
+        self.assertEqual([r["countries"] for r in doc["watched_countries"]], [["TW"]])
+        self.assertIn("Taiwan", doc["flags"][0]["text"])
+        self.assertNotIn("tok", json.dumps(doc))
+        self.assertIn("CC BY-NC", doc["credit"])
+
+    def test_a_waiting_reading_is_not_a_problem_and_writes_nothing(self):
+        s3 = Memory()
+        out, overview = E.run(s3, lambda url, most=0, headers=None: b"", NOW, only=["internet-outages"], log=lambda *a: None,
+                              clock=lambda: 0, sleep=lambda s: None, secret_reader=lambda name: "")
+        self.assertEqual((out["waiting"], out["problems"], out["requests"]), (["internet-outages"], [], 0))
+        self.assertNotIn("data/early-warning/internet-outages.json", s3.puts)
+        self.assertIn("waiting", overview["sections"]["internet-outages"])
+
+
 class Run(unittest.TestCase):
     def web(self, fail=()):
         def fetch(url, most=0):
@@ -353,7 +393,7 @@ class Run(unittest.TestCase):
             hosts |= set(re.findall(r"https?://([a-z0-9.-]+)", text))
         self.assertEqual(hosts - {"justhodl.ai"}, {"justhodl-data-proxy.raafouis.workers.dev", "api.fdic.gov", "stats.bis.org", "www.safe.gov.cn",
                                                      "www.census.gov", "www.esri.cao.go.jp", "www.jodidata.org", "earthquake.usgs.gov", "www.gdacs.org",
-                                                     "www.cisa.gov", "www.uscourts.gov"})
+                                                     "www.cisa.gov", "www.uscourts.gov", "api.cloudflare.com"})
         self.assertIn('CLIENT = "JustHodl-research/1.0 (+https://justhodl.ai)"', (HERE.parent / "source" / "lambda_function.py").read_text(encoding="utf-8"))
         for _, _, public, warm in E.SECTIONS:
             self.assertTrue(public.startswith("data/early-warning/"))

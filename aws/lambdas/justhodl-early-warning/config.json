@@ -4,7 +4,7 @@
  "timeout": 900,
  "handler": "lambda_function.lambda_handler",
  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
- "description": "Free early warnings (data/early-warning.json): FHLB borrowing and bank failures, BIS dollar credit, China FX flows, COFER, business applications, Japan machinery orders, Form D, JODI oil, bankruptcies, quakes, disasters, CISA KEV.",
+ "description": "Free early warnings (data/early-warning.json): FHLB and bank failures, BIS dollar credit, China FX, COFER, business applications, Japan machinery orders, Form D, JODI oil, bankruptcies, quakes, disasters, CISA KEV, Cloudflare outages (owner token).",
  "env": {
   "S3_BUCKET": "justhodl-dashboard-live"
  },

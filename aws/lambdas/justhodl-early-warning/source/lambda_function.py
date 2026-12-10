@@ -10,7 +10,8 @@ reading in place and the others run on. Publishers' terms were read first (ops 7
 bankruptcies come from the US Courts' own tables; WSTS needs written permission and is not asked; JMTBA has no
 published terms and is not asked. The sources: the system's series store (Fed Z.1 FHLB advances), FDIC, US Census,
 BIS, SAFE, Japan's Cabinet Office, US Courts, USGS, GDACS (one request, inside its robots window), CISA, JODI, and the
-system's own IMF and SEC banks for COFER and Form D. About 15 requests a day, one to two seconds apart per publisher.
+system's own IMF and SEC banks for COFER and Form D. 1.1.0: Cloudflare Radar internet outages, switched on by the
+owner's own token in SSM (/justhodl/cloudflare-radar-token); until it exists that section waits quietly. About 15 requests a day, one to two seconds apart per publisher.
 
 Writes data/early-warning.json (every section's headline and flags), data/early-warning/<section>.json, and what a
 section must remember in data/warm/early-warning/<section>.json.gz. A file is written only when it changed.
@@ -28,9 +29,9 @@ import urllib.request
 import ew_hazards
 import ew_industry
 import ew_money
-from ew_common import Refused, Shape
+from ew_common import Refused, Shape, Waiting
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 RESOLVER = os.environ.get("JH_RESOLVER", "https://justhodl-data-proxy.raafouis.workers.dev")
 CLIENT = "JustHodl-research/1.0 (+https://justhodl.ai)"
@@ -52,12 +53,19 @@ SECTIONS = [
     ("earthquakes", ew_hazards.earthquakes, "data/early-warning/earthquakes.json", None),
     ("disasters", ew_hazards.disasters, "data/early-warning/disasters.json", "data/warm/early-warning/disasters.json.gz"),
     ("cyber", ew_hazards.exploited_vulnerabilities, "data/early-warning/cyber.json", None),
+    ("internet-outages", ew_hazards.internet_outages, "data/early-warning/internet-outages.json", None),
 ]
 LEVELS = {"alert": 0, "warn": 1, "boom": 2}
 
 
-def ask(url, most=8_000_000):
-    req = urllib.request.Request(url, headers={"User-Agent": CLIENT, "Accept": "*/*"})
+def secret(name):
+    """A key the owner stored in SSM himself; "" while it does not exist. Never logged."""
+    from managed_secret import managed_secret
+    return managed_secret((), (name,))
+
+
+def ask(url, most=8_000_000, headers=None):
+    req = urllib.request.Request(url, headers=dict({"User-Agent": CLIENT, "Accept": "*/*"}, **(headers or {})))
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
             if resp.status != 200:
@@ -84,7 +92,7 @@ def fingerprint(doc):
                                      ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
-def run(s3, fetch, now, dry=False, only=None, log=print, clock=time.monotonic, sleep=time.sleep):
+def run(s3, fetch, now, dry=False, only=None, log=print, clock=time.monotonic, sleep=time.sleep, secret_reader=None):
     started = clock()
     stamp = now.strftime("%Y-%m-%dT%H:%M:%SZ")
     state = get_json(s3, STATE) or {}
@@ -92,19 +100,19 @@ def run(s3, fetch, now, dry=False, only=None, log=print, clock=time.monotonic, s
     asked = [0]
     last_at = [None]
 
-    def get(url, most=8_000_000):
+    def get(url, most=8_000_000, headers=None):
         if last_at[0] is not None:
             wait = PACE - (clock() - last_at[0])
             if wait > 0:
                 sleep(wait)
         asked[0] += 1
         try:
-            return fetch(url, most)
+            return fetch(url, most, headers=headers) if headers else fetch(url, most)
         finally:
             last_at[0] = clock()
 
     ctx = {"now": now, "stamp": stamp, "s3": s3, "bucket": BUCKET, "resolver": RESOLVER, "pause": lambda: None,
-           "late": lambda: clock() - started > BUDGET}
+           "late": lambda: clock() - started > BUDGET, "secret": secret_reader}
     sections, problems, written = {}, [], []
     for name, reader, public, warm in SECTIONS:
         if only and name not in only:
@@ -114,6 +122,10 @@ def run(s3, fetch, now, dry=False, only=None, log=print, clock=time.monotonic, s
         try:
             doc, keep = reader(get, held, ctx)
             doc = dict(doc, section=name, generated_at=stamp, ok=True, engine="justhodl-early-warning", version=VERSION)
+        except Waiting as exc:
+            log("[early-warning] %s switched off: %s" % (name, exc))
+            sections[name] = {"ok": False, "waiting": str(exc)[:300], "headline": None, "as_of": None, "flags": []}
+            continue
         except (Refused, Shape) as exc:
             problems.append("%s: %s" % (name, exc))
             log("[early-warning] %s not read: %s" % (name, exc))
@@ -149,7 +161,6 @@ def run(s3, fetch, now, dry=False, only=None, log=print, clock=time.monotonic, s
                 "files": {n: p for n, _, p, _ in SECTIONS},
                 "not_built": {"wsts": "World chip sales: WSTS's terms need its written permission",
                               "jmtba": "Japan machine-tool orders: JMTBA publishes no terms for automated use",
-                              "cloudflare-radar": "Internet outages: needs a free Cloudflare account token",
                               "bdc-non-accruals": "BDC non-accrual loans: the SEC files carry no common tag for them yet",
                               "8k-history": "8-K event history: the system's 8-K feed has not updated since 2026-10-16"}}
     if only:
@@ -167,7 +178,7 @@ def run(s3, fetch, now, dry=False, only=None, log=print, clock=time.monotonic, s
         s3.put_object(Bucket=BUCKET, Key=STATE, Body=json.dumps({"at": stamp, "version": VERSION, "marks": marks, "requests": asked[0],
                                                               "problems": problems, "seconds": round(clock() - started, 1)}).encode("utf-8"),
                       ContentType="application/json")
-    out = {"ok": overview["ok"], "engine": "justhodl-early-warning", "version": VERSION, "dry_run": bool(dry), "at": stamp,
+    out = {"waiting": sorted(n for n, s in sections.items() if s.get("waiting")), "ok": overview["ok"], "engine": "justhodl-early-warning", "version": VERSION, "dry_run": bool(dry), "at": stamp,
            "sections_ok": sum(1 for s in sections.values() if s["ok"]), "sections": len(sections), "flags": overview["counts"],
            "problems": problems, "requests": asked[0], "written": len(written), "seconds": round(clock() - started, 1)}
     log("[early-warning] " + json.dumps(out, ensure_ascii=False))
@@ -178,5 +189,5 @@ def lambda_handler(event=None, context=None):
     import boto3
     event = event if isinstance(event, dict) else {}
     s3 = boto3.client("s3", region_name="us-east-1")
-    out, _ = run(s3, ask, datetime.now(timezone.utc), dry=bool(event.get("dry_run")), only=event.get("only"))
+    out, _ = run(s3, ask, datetime.now(timezone.utc), dry=bool(event.get("dry_run")), only=event.get("only"), secret_reader=secret)
     return out

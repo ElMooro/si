@@ -60,7 +60,9 @@ def main():
         for name, sec in sorted(secs.items()):
             r.log("   %s %s: %s (as of %s)" % ("ok " if sec.get("ok") else "NOT", name, clean(sec.get("headline") or sec.get("problem"))[:300], sec.get("as_of")))
         check((secs.get("disasters") or {}).get("ok") is True, "the GDACS disasters reading worked inside its visiting hours")
-        check(sum(1 for s in secs.values() if s.get("ok")) == 12, "all 12 readings are ok")
+        waiting = sorted(n for n, s in secs.items() if s.get("waiting"))
+        r.log("switched off until a key exists: %s" % (waiting or "none"))
+        check(sum(1 for s in secs.values() if s.get("ok")) == len(secs) - len(waiting), "every reading that is switched on is ok (%d of %d)" % (len(secs) - len(waiting), len(secs)))
         check(stranger("data/early-warning/disasters.json") == 200, "a stranger can read data/early-warning/disasters.json: 200")
         for f in (doc.get("flags") or [])[:20]:
             r.log("   flag %s [%s] %s" % (f.get("level"), f.get("section"), clean(f.get("text"))[:240]))
@@ -79,7 +81,7 @@ def main():
         if fails:
             r.fail("%d check(s) failed" % len(fails))
             sys.exit(1)
-        r.ok("the early-warning engine's own run read all twelve sources")
+        r.ok("the early-warning engine's own run read every source that is switched on")
 
 
 if __name__ == "__main__":

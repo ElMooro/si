@@ -18,6 +18,10 @@ class Shape(RuntimeError):
     """A publisher answered, but not in the layout the reader knows."""
 
 
+class Waiting(RuntimeError):
+    """A reading that is switched off until something it needs exists (a key the owner stores himself)."""
+
+
 def number(text):
     """A float from a cell or a CSV field; None for blanks, NA, x, '-' and the like."""
     if text is None:
