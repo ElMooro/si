@@ -113,17 +113,27 @@ jobs:
           "$RUNNER_TEMP/prev.exe" /S
           sleep 20
           EXE=$(find "$(cygpath -u "$LOCALAPPDATA")/Programs" -name "JustHodl AI.exe" | head -1)
-          echo "installed: $EXE"
-          powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$EXE")').VersionInfo.ProductVersion"
-          JH_APP="$(cygpath -w "$EXE")" JH_EXPECT="$V" node e2e/update.e2e.mjs; rc=$?
-          for i in $(seq 1 24); do
+          ver() { powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$EXE")').VersionInfo.ProductVersion" | tr -d '\r'; }
+          echo "installed $(ver) at $EXE"
+          # start it as a user would; it should find $V on S3 and download it in the background
+          JH_USER_DATA="$RUNNER_TEMP/upd-profile" "$EXE" >/dev/null 2>&1 &
+          PENDING="$(cygpath -u "$LOCALAPPDATA")/justhodl-desktop-updater/pending"
+          for i in $(seq 1 60); do
             sleep 5
-            NOW=$(powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$EXE")').VersionInfo.ProductVersion" | tr -d '\r')
+            ls "$PENDING" 2>/dev/null | grep -q "$V" && break
+          done
+          ls -la "$PENDING" 2>/dev/null || echo "nothing downloaded"
+          grep -iE "update|version" "$RUNNER_TEMP/upd-profile/app.log" 2>/dev/null | tail -8 || true
+          # close it normally; the update installs on quit
+          taskkill //IM "JustHodl AI.exe" >/dev/null 2>&1 || true
+          for i in $(seq 1 36); do
+            sleep 5
+            NOW=$(ver)
             [ "$NOW" = "$V" ] && break
           done
           echo "installed app is now $NOW (want $V)"
           taskkill //IM "JustHodl AI.exe" //F >/dev/null 2>&1 || true
-          [ $rc -eq 0 ] && [ "$NOW" = "$V" ]
+          [ "$NOW" = "$V" ]
       - name: Check the published links
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
         run: |
