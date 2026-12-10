@@ -113,7 +113,7 @@ jobs:
           "$RUNNER_TEMP/prev.exe" /S
           sleep 20
           EXE=$(find "$(cygpath -u "$LOCALAPPDATA")/Programs" -name "JustHodl AI.exe" | head -1)
-          ver() { powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$EXE")').VersionInfo.ProductVersion" | tr -d '\r'; }
+          ver() { powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$EXE")').VersionInfo.ProductVersion" | tr -d '\r' | sed 's/\.0$//'; }
           echo "installed $(ver) at $EXE"
           # start it as a user would; it should find $V on S3 and download it in the background
           JH_USER_DATA="$RUNNER_TEMP/upd-profile" "$EXE" >/dev/null 2>&1 &
