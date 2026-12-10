@@ -11,7 +11,8 @@ bankruptcies come from the US Courts' own tables; WSTS needs written permission 
 published terms and is not asked. The sources: the system's series store (Fed Z.1 FHLB advances), FDIC, US Census,
 BIS, SAFE, Japan's Cabinet Office, US Courts, USGS, GDACS (one request, inside its robots window), CISA, JODI, and the
 system's own IMF and SEC banks for COFER and Form D. 1.1.0: Cloudflare Radar internet outages, switched on by the
-owner's own token in SSM (/justhodl/cloudflare-radar-token); until it exists that section waits quietly. About 15 requests a day, one to two seconds apart per publisher.
+owner's own token in SSM (/justhodl/cloudflare-radar-token); until it exists that section waits quietly.
+1.1.1: every section and every flag in the overview carries its source's credit, so a page that shows one shows the credit. About 15 requests a day, one to two seconds apart per publisher.
 
 Writes data/early-warning.json (every section's headline and flags), data/early-warning/<section>.json, and what a
 section must remember in data/warm/early-warning/<section>.json.gz. A file is written only when it changed.
@@ -31,7 +32,7 @@ import ew_industry
 import ew_money
 from ew_common import Refused, Shape, Waiting
 
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 RESOLVER = os.environ.get("JH_RESOLVER", "https://justhodl-data-proxy.raafouis.workers.dev")
 CLIENT = "JustHodl-research/1.0 (+https://justhodl.ai)"
@@ -131,16 +132,17 @@ def run(s3, fetch, now, dry=False, only=None, log=print, clock=time.monotonic, s
             log("[early-warning] %s not read: %s" % (name, exc))
             old = get_json(s3, public) or {}
             sections[name] = {"ok": False, "problem": str(exc)[:300], "headline": old.get("headline"), "as_of": old.get("as_of"),
-                              "flags": old.get("flags") or [], "kept_from": old.get("generated_at")}
+                              "flags": old.get("flags") or [], "credit": old.get("credit"), "kept_from": old.get("generated_at")}
             continue
         except Exception as exc:  # noqa: BLE001 - one section's bug must not stop the others
             problems.append("%s: %s %s" % (name, type(exc).__name__, str(exc)[:200]))
             log("[early-warning] %s failed: %s" % (name, traceback.format_exc()[-1500:]))
             old = get_json(s3, public) or {}
             sections[name] = {"ok": False, "problem": "%s: %s" % (type(exc).__name__, str(exc)[:200]), "headline": old.get("headline"),
-                              "as_of": old.get("as_of"), "flags": old.get("flags") or [], "kept_from": old.get("generated_at")}
+                              "as_of": old.get("as_of"), "flags": old.get("flags") or [], "credit": old.get("credit"), "kept_from": old.get("generated_at")}
             continue
-        sections[name] = {"ok": True, "headline": doc.get("headline"), "as_of": doc.get("as_of"), "flags": doc.get("flags") or [],
+        sections[name] = {"ok": True, "headline": doc.get("headline"), "as_of": doc.get("as_of"), "credit": doc.get("credit"),
+                          "flags": [dict(f, credit=doc.get("credit")) for f in doc.get("flags") or []],
                           "requests": asked[0] - before}
         mark = fingerprint(doc)
         if not dry and s3 is not None:

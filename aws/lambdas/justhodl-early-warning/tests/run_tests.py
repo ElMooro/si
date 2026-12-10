@@ -347,6 +347,14 @@ class Outages(unittest.TestCase):
         self.assertNotIn("data/early-warning/internet-outages.json", s3.puts)
         self.assertIn("waiting", overview["sections"]["internet-outages"])
 
+    def test_the_overview_carries_each_sources_credit_with_its_flags(self):
+        radar = json.dumps(Outages.RADAR).encode()
+        out, overview = E.run(Memory(), lambda url, most=0, headers=None: radar, NOW, only=["internet-outages"], log=lambda *a: None,
+                              clock=lambda: 0, sleep=lambda s: None, secret_reader=lambda name: "tok")
+        sec = overview["sections"]["internet-outages"]
+        self.assertIn("Cloudflare Radar", sec["credit"])
+        self.assertTrue(overview["flags"] and all("Cloudflare Radar" in f["credit"] for f in overview["flags"]))
+
 
 class Run(unittest.TestCase):
     def web(self, fail=()):

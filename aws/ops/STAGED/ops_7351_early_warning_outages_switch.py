@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""ops 7351 - READ ONLY: the internet-outages reading of justhodl-early-warning 1.1.0 is wired to the owner's token.
+"""ops 7351 - READ ONLY: the internet-outages reading of justhodl-early-warning 1.1.1 is wired to the owner's token.
 
 Khalid, 2026-12-10 21:29 UTC: "Lets work on these next" (world chip sales and internet outages). The outage reading
 uses his own free Cloudflare Radar token, which he stores himself in SSM at /justhodl/cloudflare-radar-token. This op:
-  A. confirms the deployed code is the repository's 1.1.0, byte for byte
+  A. confirms the deployed code is the repository's 1.1.1, byte for byte
   B. confirms the engine's role may read that parameter (a policy simulation; no value is read)
   C. says whether the parameter exists yet (its name only; the value is never read or logged)
   D. only while it does NOT exist: a dry run of that one reading, which must wait quietly, ask nothing and write nothing
@@ -55,7 +55,7 @@ def main():
             p = ROOT / "aws/lambdas" / FN / "source" / n
             return (p if p.exists() else ROOT / "aws/shared" / n).read_bytes()
         same = all(n in z.namelist() and z.read(n) == repo(n) for n in FILES)
-        check(same and b'VERSION = "1.1.0"' in z.read("lambda_function.py"), "the deployed code is the repository's 1.1.0, byte for byte (%s)" % ", ".join(FILES))
+        check(same and b'VERSION = "1.1.1"' in z.read("lambda_function.py"), "the deployed code is the repository's 1.1.1, byte for byte (%s)" % ", ".join(FILES))
 
         r.section("B. the engine's role may read the parameter")
         arn = "arn:aws:ssm:us-east-1:%s:parameter%s" % (ACCOUNT, PARAM)
