@@ -80,6 +80,11 @@ jobs:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
+      - name: Keep the version installed apps have now (for the update test)
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+        run: |
+          curl -sf -o "$RUNNER_TEMP/prev.exe" https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/JustHodl-Setup.exe || rm -f "$RUNNER_TEMP/prev.exe"
+          curl -s https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/latest.yml | head -1 || true
       - name: Publish to S3 (installer first, update feed last)
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
         run: |
@@ -94,6 +99,31 @@ jobs:
           aws s3 cp build/app-index.json "$B/app-index.json" --content-type application/json --cache-control "no-cache, max-age=0" --no-progress
           aws s3 cp dist/latest.yml "$B/latest.yml" --content-type text/yaml --cache-control "no-cache, max-age=0" --no-progress
           echo "published $V"
+      - name: Publish the test screenshots (data/desktop/e2e/)
+        if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+        run: |
+          [ -d e2e/out ] || exit 0
+          aws s3 sync e2e/out s3://justhodl-dashboard-live/data/desktop/e2e/ --delete --cache-control "no-cache, max-age=0" --no-progress || true
+      - name: Prove an installed app updates itself to this version
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+        run: |
+          set -uo pipefail
+          V=$(node -p "require('./package.json').version")
+          if [ ! -f "$RUNNER_TEMP/prev.exe" ]; then echo "no earlier version on S3, nothing to update from"; exit 0; fi
+          "$RUNNER_TEMP/prev.exe" /S
+          sleep 20
+          EXE=$(find "$(cygpath -u "$LOCALAPPDATA")/Programs" -name "JustHodl AI.exe" | head -1)
+          echo "installed: $EXE"
+          powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$EXE")').VersionInfo.ProductVersion"
+          JH_APP="$(cygpath -w "$EXE")" JH_EXPECT="$V" node e2e/update.e2e.mjs; rc=$?
+          for i in $(seq 1 24); do
+            sleep 5
+            NOW=$(powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$EXE")').VersionInfo.ProductVersion" | tr -d '\r')
+            [ "$NOW" = "$V" ] && break
+          done
+          echo "installed app is now $NOW (want $V)"
+          taskkill //IM "JustHodl AI.exe" //F >/dev/null 2>&1 || true
+          [ $rc -eq 0 ] && [ "$NOW" = "$V" ]
       - name: Check the published links
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
         run: |

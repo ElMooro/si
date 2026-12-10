@@ -393,6 +393,8 @@ app.whenReady().then(() => {
       },
       capturePalette: async () => { if (!palette) return null; const img = await palette.webContents.capturePage(); return img.toPNG().toString('base64'); },
       paletteOpen: () => paletteOpen,
+      update: () => ({ ...updateStatus, version: app.getVersion() }),
+      installUpdate: () => updater.install(),
       openItem: (item, opts) => openItem(item, opts),
       index: () => ({ source: catalog.source, generated_at: catalog.index && catalog.index.generated_at, counts: catalog.index && catalog.index.counts }),
       userAgent: () => ses.getUserAgent(),
