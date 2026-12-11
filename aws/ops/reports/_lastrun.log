@@ -1,16 +1,12 @@
-executing-against: 44f7e389b1de1c5fd8421a1066d6f60ac27ec884
-7437 - SEC filing engines: one catch-up run after the feed-size fix
-── justhodl-sec-10kq ──
-[16:14:48] deployed 2026-12-11T16:10:03.000+0000 (code sha 0x8/P1ccjt5a)
-[16:15:11] invoke status 200 error=None returned {"statusCode": 200, "body": "{\"calls_eligible\":false,\"contract\":\"sec-atom-research.v1\",\"filings\":288,\"ok\":true,\"requested_feeds\":4}"}
-[16:15:12] data/10kq-filings.json before 2026-11-16 05:08:14+00:00, now 2026-12-11 16:15:12+00:00; generated_at 2026-12-11T16:15:09.134013+00:00
-[16:15:12] stats {"fetch_duration_s": 19.201, "total": 288, "total_10k": 31, "total_10k_amended": 3, "total_10q": 250, "total_10q_amended": 4}
-[16:15:12] ✅ justhodl-sec-10kq published again
-── justhodl-sec-8k ──
-[16:15:12] deployed 2026-12-11T16:10:30.000+0000 (code sha GeGDXG5/yuh4)
-[16:15:17] invoke status 200 error=None returned {"statusCode": 200, "body": "{\"calls_eligible\":false,\"contract\":\"sec-atom-research.v1\",\"filings\":94,\"ok\":true,\"requested_feeds\":1}"}
-[16:15:17] data/8k-filings.json before 2026-10-16 22:33:47+00:00, now 2026-12-11 16:15:18+00:00; generated_at 2026-12-11T16:15:14.985489+00:00
-[16:15:17] stats {"fetch_duration_s": 1.167, "high_impact_filings": 45, "last_24h": 94, "red_flag_filings": 6, "total_filings": 94}
-[16:15:17] ✅ justhodl-sec-8k published again
+executing-against: 5e2443d1b4b3ab889cabb7d54a2dbc9366bebcbc
+7438 - estimate revisions: one catch-up run on the FMP calendar
+── justhodl-estimate-revisions ──
+[16:33:33] deployed 2026-12-11T16:29:29.000+0000 (code sha LMdZQcefEtO8)
+[16:34:05] invoke status 200 error=None returned {"statusCode": 200, "body": "{\"measurement_contract\": \"estimate-observations.v1\", \"n_tracked\": 465, \"n_estimate_observations\": 1673, \"archive\": {\"key\": \"data/estimate-revisions/history/a3e9627c9bbca365b3e8e740bb39797219f698fe0b8279ef59d4c4dba393a005.json\", \"sha256\": \"a3e9627c9bbca365b3e8e740bb39797219f698fe0b8279ef59d4c4dba393a005\", \"bytes\": 5481167}}"}
+[16:34:05] data/estimate-revisions.json before 2026-10-10 12:01:03+00:00, now 2026-12-11 16:34:05+00:00; generated_at 2026-12-11T16:34:04.281256+00:00
+[16:34:05] version 3.5.0 tracked 465 requested 280 enriched 280 observations 1673 lineage Whole single FMP earnings-calendar response, admitted by declared universe membership and cap bucket; event date is not estimate target period
+[16:34:05] calendar received 4000, excluded 3535, admitted 465
+[16:34:05] comparisons with a prior: 0 of 1673
+[16:34:05] ✅ justhodl-estimate-revisions published again
 
-→ Report written to aws/ops/reports/latest/ops_7437_sec_filing_engines_catch_up.md
+→ Report written to aws/ops/reports/latest/ops_7438_estimate_revisions_catch_up.md
