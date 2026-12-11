@@ -857,6 +857,10 @@ def fleet_adjust(legs):
         "the 7-layer offshore-USD transmission board [nmq5x1e4kdcoz]", a))
     cl, a = _feed("data/china-liquidity.json")
     v = ((cl or {}).get("money") or {}).get("m1_yoy_pct")
+    if v is None:   # the engine's own field stays empty by design; the PBoC's own M1 rides beside it (china-money bank)
+        _pboc = (cl or {}).get("official_money") or {}
+        if not _pboc.get("stale"):
+            v = ((_pboc.get("money") or {}).get("m1") or {}).get("yoy_pct")
     adj = (-0.3 if (isinstance(v, (int, float)) and v < 0) else
            (0.2 if (isinstance(v, (int, float)) and v > 8) else 0.0))
     out["carry"].append(_fi("china_m1_yoy_pct", "china-liquidity", v, adj,
