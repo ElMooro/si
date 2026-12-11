@@ -1,0 +1,273 @@
+'use strict';
+// The app's live readings from the site's engines: the market strip in the status bar, the Watch list
+// (early warning, risk regime, smart money, global cycle), "what changed" with a Windows toast when a
+// reading moves to a new band, and reminders before high-impact releases from the catalyst calendar.
+// The functions at the top are pure (unit tested); Watcher does the fetching on a timer.
+
+const TAPE_DOC = 'data/market-tape.json';
+const CALENDAR_DOC = 'data/catalyst-calendar.json';
+const WATCH_DOCS = {
+  canary: 'data/canary-warroom.json',
+  regime: 'data/regime-map.json',
+  smart: 'data/smart-money-footprints.json',
+  cycle: 'data/global-business-cycle.json',
+};
+
+const READINGS = [
+  { id: 'canary', title: 'Early warning', href: '/canaries.html', tip: 'Canary war room: the master early warning level, 0 to 100' },
+  { id: 'regime', title: 'Risk regime', href: '/regime-map.html', tip: 'Risk map: what risk assets and the stores of value are doing together' },
+  { id: 'smart', title: 'Smart money', href: '/smart-money-footprints.html', tip: 'Smart money footprints: share of stocks being bought and sold by informed money' },
+  { id: 'cycle', title: 'Global cycle', href: '/global-cycle.html', tip: 'OECD leading indicators: the world index (100 = long-term trend) and how many countries are expanding' },
+];
+const READING_IDS = READINGS.map(r => r.id);
+
+const num = (v) => (typeof v === 'number' && isFinite(v) ? v : (typeof v === 'string' && v.trim() !== '' && isFinite(+v) ? +v : null));
+const str = (v) => (typeof v === 'string' && v.trim() ? v.trim() : '');
+const fmt = (v, d = 1) => (v == null ? '' : v.toFixed(d));
+
+function canaryTone(band) {
+  const b = band.toUpperCase();
+  if (/CALM|NORMAL|LOW/.test(b)) return 'good';
+  if (/WARNING|CRITICAL|CRISIS|SEVERE|HIGH|ALERT/.test(b)) return 'bad';
+  if (/WATCH|ELEVATED/.test(b)) return 'warn';
+  return '';
+}
+function regimeTone(label) {
+  const l = label.toUpperCase();
+  if (/RISK-OFF|SELL-OFF|LIQUIDATION|FLIGHT/.test(l)) return 'bad';
+  if (/RISK-ON|EVERYTHING UP/.test(l)) return 'good';
+  if (/MIXED|BIFURCATED|NARROW|ROTATION/.test(l)) return 'warn';
+  return '';
+}
+
+// One reading per engine document; a document that is missing or unreadable gives no reading.
+function readingFrom(id, doc) {
+  const meta = READINGS.find(r => r.id === id);
+  if (!meta || !doc || typeof doc !== 'object') return null;
+  const base = { id, title: meta.title, href: meta.href, tip: meta.tip };
+  if (id === 'canary') {
+    const m = doc.master || {};
+    const band = str(m.band), lvl = num(m.early_warning_0_100);
+    if (!band && lvl == null) return null;
+    return { ...base, value: [band, lvl == null ? '' : fmt(lvl, 0) + '/100'].filter(Boolean).join(' '), state: band || null, tone: canaryTone(band),
+      detail: str(m.headline), asOf: str(doc.generated_at || doc.as_of || doc.generated) };
+  }
+  if (id === 'regime') {
+    const r = doc.regime || {};
+    const label = str(r.label);
+    if (!label || label === 'NOT READ') return null;
+    return { ...base, value: label.charAt(0) + label.slice(1).toLowerCase(), state: label, tone: regimeTone(label),
+      detail: str(r.summary), asOf: str(doc.generated_at || doc.as_of || doc.generated) };
+  }
+  if (id === 'smart') {
+    const f = ((doc.market || {}).footprints) || {};
+    const b = num(f.buying_share_pct), s = num(f.selling_share_pct);
+    if (b == null || s == null) return null;
+    const gap = b - s;
+    const side = gap > 3 ? 'Buying' : gap < -3 ? 'Selling' : 'Mixed';
+    const t = ((doc.market || {}).tape) || {};
+    const acc = num(t.accumulation_share_pct), dist = num(t.distribution_share_pct);
+    return { ...base, value: `${side}: ${fmt(b, 0)}% bought, ${fmt(s, 0)}% sold`, state: side, tone: side === 'Buying' ? 'good' : side === 'Selling' ? 'bad' : 'warn',
+      detail: acc != null && dist != null ? `Whole market tape: ${fmt(acc, 0)}% of stocks under accumulation, ${fmt(dist, 0)}% under distribution.` : '',
+      asOf: str(doc.as_of || doc.generated_at) };
+  }
+  if (id === 'cycle') {
+    // The page keeps the engine's inherited portfolio advice out of view, so the app shows only the readings.
+    const g = doc.global_composite_latest || {};
+    const cli = num(g.cli), breadth = num(g.expansion_breadth_pct);
+    if (cli == null) return null;
+    const side = cli >= 100 ? 'Above trend' : 'Below trend';
+    const most = breadth == null ? '' : breadth >= 50 ? 'most countries expanding' : 'most countries not expanding';
+    return { ...base, value: ['World ' + fmt(cli, 1), breadth == null ? '' : fmt(breadth, 0) + '% expanding'].filter(Boolean).join(' · '),
+      state: [side, most].filter(Boolean).join(', '), tone: cli >= 100 ? 'good' : 'warn',
+      detail: `World leading index ${fmt(cli, 2)} (100 = long-term trend)${str(g.period) ? ', latest month ' + str(g.period) : ''}.`,
+      asOf: str(doc.generated_at || doc.as_of || doc.generated) };
+  }
+  return null;
+}
+
+function readings(docs) {
+  return READING_IDS.map(id => readingFrom(id, docs && docs[id])).filter(Boolean);
+}
+
+// Readings whose band or label moved since the last look. A reading seen for the first time is not a change.
+function changes(prevStates, list) {
+  const out = [];
+  for (const r of list) {
+    const was = prevStates && prevStates[r.id];
+    if (r.state && was && was !== r.state) out.push({ id: r.id, title: r.title, href: r.href, from: was, to: r.state, value: r.value });
+  }
+  return out;
+}
+function statesOf(list, prev) {
+  const s = { ...(prev || {}) };
+  for (const r of list) if (r.state) s[r.id] = r.state;
+  return s;
+}
+
+// What chart.html charts for a tape item: index symbols as they are, the rest through names chart.html already
+// knows (its own aliases: BTCUSD, GOLD, US10Y, VIX). Anything else (the broad dollar, CPI) is not chartable.
+const CHART_BY_SYMBOL = { BTCUSD: 'BTCUSD', GCUSD: 'GOLD', CLUSD: 'USOIL' };
+const CHART_BY_LABEL = { US10Y: 'US10Y', VIX: 'VIX', SPX: '^GSPC', COMP: '^IXIC', DXY: 'DXY', GOLD: 'GOLD', BTC: 'BTCUSD' };
+function chartSymbol(sym, label) {
+  if (/^\^[A-Z]{2,6}$/.test(sym)) return sym;
+  if (CHART_BY_SYMBOL[sym]) return CHART_BY_SYMBOL[sym];
+  return CHART_BY_LABEL[String(label || '').toUpperCase()] || '';
+}
+
+// The market strip: the site's own market tape, in its order.
+function tapeItems(doc) {
+  const items = (doc && Array.isArray(doc.items)) ? doc.items : [];
+  const out = [];
+  for (const it of items) {
+    if (!it || typeof it !== 'object') continue;
+    const value = num(it.value);
+    const label = str(it.label) || str(it.definition) || str(it.provider_symbol);
+    if (!label || value == null) continue;
+    const sym = str(it.provider_symbol).toUpperCase();
+    const chart = chartSymbol(sym, label);
+    out.push({ label, value, display: str(it.display), chg: num(it.chg_pct), unit: str(it.unit), symbol: sym, chart,
+      source: str(it.source), observed: str(it.observed_at || it.observation_date), definition: str(it.definition) });
+  }
+  return out;
+}
+
+// ---------- the catalyst calendar ----------
+function eventTime(e) {
+  if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(String(e.date || ''))) return null;
+  const t = /^(\d{1,2}):(\d{2})/.exec(String(e.time || ''));
+  if (!t || (t[1] === '00' && t[2] === '00')) return null;   // the economic calendar writes 00:00 for a day with no time
+  const ms = Date.parse(`${e.date}T${t[1].padStart(2, '0')}:${t[2]}:00Z`);
+  return isFinite(ms) ? ms : null;
+}
+function eventDay(e) {
+  const ms = Date.parse(`${e && e.date}T00:00:00Z`);
+  return isFinite(ms) ? ms : null;
+}
+const US = /^(US|USA|U\.S\.|UNITED STATES)$/i;
+function isUS(e) { return e.type === 'FOMC' || US.test(String(e.country || '')) || /^US\b/.test(String(e.subtitle || '')); }
+function eventId(e) { return [e.date, e.time || '', e.type, e.country || '', e.title].join('|'); }
+
+// High-impact releases and central bank decisions in the next `days` days, soonest first.
+// scope: 'us' = US releases and the Fed, 'all' = every country the calendar lists.
+function upcoming(doc, now, { days = 7, scope = 'us', limit = 12 } = {}) {
+  const events = (doc && Array.isArray(doc.events)) ? doc.events : [];
+  const end = now + days * 86400000;
+  const today = Date.parse(new Date(now).toISOString().slice(0, 10) + 'T00:00:00Z');
+  const out = [];
+  for (const e of events) {
+    if (!e || !(e.type === 'ECON' || e.type === 'FOMC')) continue;
+    if (String(e.impact || '').toUpperCase() !== 'HIGH' && e.type !== 'FOMC') continue;
+    if (scope !== 'all' && !isUS(e)) continue;
+    const at = eventTime(e);
+    const day = eventDay(e);
+    if (at != null ? (at < now - 30 * 60000 || at > end) : (day == null || day < today || day > end)) continue;
+    out.push({ id: eventId(e), at, date: e.date, title: str(e.title), subtitle: str(e.subtitle), type: e.type, country: str(e.country) || (e.type === 'FOMC' ? 'US' : '') });
+  }
+  out.sort((a, b) => ((a.at != null ? a.at : eventDay(a) + 86399000) - (b.at != null ? b.at : eventDay(b) + 86399000)) || a.title.localeCompare(b.title));
+  return out.slice(0, limit);
+}
+
+// Releases that start within `leadMin` minutes and have not been reminded yet.
+function due(list, now, reminded, leadMin = 15) {
+  const seen = new Set(reminded || []);
+  return list.filter(e => e.at != null && !seen.has(e.id) && e.at - now <= leadMin * 60000 && e.at - now > -2 * 60000);
+}
+
+// ---------- the runner ----------
+class Watcher {
+  constructor({ fetchDoc, store, notify, onWatch, onTape, log, now }) {
+    this.fetchDoc = fetchDoc;           // (path) => Promise<object|null>
+    this.store = store;
+    this.notify = notify || (() => {});  // ({ title, body, href }) => void
+    this.onWatch = onWatch || (() => {});
+    this.onTape = onTape || (() => {});
+    this.log = log || (() => {});
+    this.now = now || (() => Date.now());
+    this.tape = { items: [], at: null, generated: '' };
+    this.watch = { readings: [], log: this.store.get('watchLog') || [], upcoming: [], at: null, calendarAt: '' };
+    this.calendar = null;
+    this.timers = [];
+  }
+  state() {
+    return { ...this.watch, notify: this.store.get('watchNotify') || {}, remindScope: this.store.get('remindScope') || 'us' };
+  }
+  async refreshTape() {
+    const doc = await this.fetchDoc(TAPE_DOC);
+    if (!doc) return false;
+    this.tape = { items: tapeItems(doc), at: new Date(this.now()).toISOString(), generated: str(doc.generated_at || doc.generated) };
+    this.onTape(this.tape);
+    return true;
+  }
+  async refreshWatch() {
+    const docs = {};
+    await Promise.all(READING_IDS.map(async id => { docs[id] = await this.fetchDoc(WATCH_DOCS[id]); }));
+    const list = readings(docs);
+    if (!list.length) return false;
+    const prev = this.store.get('watchState') || {};
+    const moved = changes(prev, list);
+    this.store.set('watchState', statesOf(list, prev));
+    if (moved.length) {
+      const stamp = new Date(this.now()).toISOString();
+      const logList = [...moved.map(m => ({ ...m, at: stamp })), ...(this.store.get('watchLog') || [])].slice(0, 40);
+      this.store.set('watchLog', logList);
+      const on = this.store.get('watchNotify') || {};
+      for (const m of moved) {
+        if (on[m.id] === false) continue;
+        this.notify({ title: `${m.title}: ${m.to}`, body: `Was ${m.from}. Now ${m.value}.`, href: m.href });
+      }
+      this.log(`watch changed: ${moved.map(m => `${m.id} ${m.from} -> ${m.to}`).join(', ')}`);
+    }
+    this.watch.readings = list;
+    this.watch.log = this.store.get('watchLog') || [];
+    this.watch.at = new Date(this.now()).toISOString();
+    this.onWatch(this.state());
+    return true;
+  }
+  async refreshCalendar() {
+    const doc = await this.fetchDoc(CALENDAR_DOC);
+    if (doc) { this.calendar = doc; this.watch.calendarAt = str(doc.as_of || doc.generated_at); }
+    this.recomputeUpcoming();
+    return !!doc;
+  }
+  recomputeUpcoming() {
+    const scope = this.store.get('remindScope') || 'us';
+    this.watch.upcoming = this.calendar ? upcoming(this.calendar, this.now(), { scope: scope === 'off' ? 'us' : scope }) : [];
+    this.onWatch(this.state());
+  }
+  checkReminders() {
+    const scope = this.store.get('remindScope') || 'us';
+    if (scope === 'off' || !this.calendar) return [];
+    const list = upcoming(this.calendar, this.now(), { scope, days: 1, limit: 50 });
+    const fire = due(list, this.now(), this.store.get('reminded'));
+    if (!fire.length) return [];
+    const keep = (this.store.get('reminded') || []).slice(-200);
+    this.store.set('reminded', [...keep, ...fire.map(e => e.id)]);
+    for (const e of fire) {
+      const mins = Math.max(0, Math.round((e.at - this.now()) / 60000));
+      this.notify({ title: `${e.title} ${mins > 0 ? 'in ' + mins + ' min' : 'now'}`, body: [e.country && e.country !== 'US' ? e.country : '', e.subtitle].filter(Boolean).join(' · ') || 'High-impact release', href: '/catalyst-calendar.html' });
+    }
+    return fire;
+  }
+  setNotify(id, on) {
+    if (!READING_IDS.includes(id)) return;
+    this.store.set('watchNotify', { ...(this.store.get('watchNotify') || {}), [id]: !!on });
+    this.onWatch(this.state());
+  }
+  setRemindScope(v) {
+    if (!['us', 'all', 'off'].includes(v)) return;
+    this.store.set('remindScope', v);
+    this.recomputeUpcoming();
+  }
+  start({ tapeMs = 5 * 60000, watchMs = 15 * 60000, calendarMs = 60 * 60000, tickMs = 60000 } = {}) {
+    const run = (fn) => { Promise.resolve().then(fn).catch(e => this.log('watch ' + (e && e.message))); };
+    run(() => this.refreshTape()); run(() => this.refreshWatch()); run(() => this.refreshCalendar());
+    this.timers.push(setInterval(() => run(() => this.refreshTape()), tapeMs));
+    this.timers.push(setInterval(() => run(() => this.refreshWatch()), watchMs));
+    this.timers.push(setInterval(() => run(() => this.refreshCalendar()), calendarMs));
+    this.timers.push(setInterval(() => { try { this.checkReminders(); this.recomputeUpcoming(); } catch (e) { this.log('reminders ' + (e && e.message)); } }, tickMs));
+  }
+  stop() { this.timers.forEach(clearInterval); this.timers = []; }
+}
+
+module.exports = { READINGS, READING_IDS, WATCH_DOCS, TAPE_DOC, CALENDAR_DOC, readingFrom, readings, changes, statesOf, tapeItems, eventTime, upcoming, due, isUS, Watcher };

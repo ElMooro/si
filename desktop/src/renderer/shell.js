@@ -1,7 +1,7 @@
 'use strict';
 /* global jh, JHIcon */
 // The app's frame: top bar with tabs, the menu on the left (built from the menu index), status bar.
-const S = { index: null, source: '', tabs: { tabs: [], active: null }, prefs: {}, update: { state: 'off' }, version: '', site: '' };
+const S = { index: null, source: '', tabs: { tabs: [], active: null }, prefs: {}, update: { state: 'off' }, version: '', site: '', watch: null, tape: null, wsAsk: false };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const X_ICON = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -47,7 +47,7 @@ function itemHtml(it, opts = {}) {
 
 function sectionHtml(id, title, icon, items, opts = {}) {
   if (!items.length && !opts.keepEmpty) return '';
-  const closed = (S.prefs.collapsedSections || []).includes(id);
+  const closed = !opts.open && (S.prefs.collapsedSections || []).includes(id);
   return `<div class="sec ${closed ? 'closed' : ''}" data-sec="${esc(id)}">` +
     `<button class="sec-h" title="${esc(title)}">${JHIcon(icon)}<span>${esc(title)}</span><span class="n">${opts.count != null ? opts.count : items.length}</span>${CHEV}</button>` +
     `<div class="sec-b">${opts.top || ''}${items.map(x => itemHtml(x, opts)).join('')}${opts.bottom || ''}</div></div>`;
@@ -87,14 +87,60 @@ function openPicker(row) {
   if (r.bottom > box.bottom) $('#side-scroll').scrollTop += r.bottom - box.bottom + 8;
 }
 
+// ---------- Watch: live readings from the engines, what changed, coming up, workspaces ----------
+function clock(ms, withDay = true) {
+  const d = new Date(ms);
+  return d.toLocaleString([], withDay ? { weekday: 'short', hour: 'numeric', minute: '2-digit' } : { hour: 'numeric', minute: '2-digit' });
+}
+function dayOnly(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+}
+function watchSectionHtml() {
+  const w = S.watch;
+  if (!w || !w.readings || !w.readings.length) return '';
+  const rows = w.readings.map(r => `<button class="wr tone-${esc(r.tone || 'none')}" data-href="${esc(r.href)}" title="${esc([r.tip, r.detail, r.asOf ? 'Engine output ' + ago(r.asOf) : ''].filter(Boolean).join('\n'))}">` +
+    `<i></i><span class="wt">${esc(r.title)}</span><span class="wv">${esc(r.value)}</span></button>`).join('');
+  const recent = (w.log || []).slice(0, 3).map(c => `<button class="wc" data-href="${esc(c.href)}" title="${esc(c.title + ': ' + c.from + ' to ' + c.to + ', ' + new Date(c.at).toLocaleString())}">` +
+    `<span>${esc(c.title)}</span> ${esc(c.from)} → <b>${esc(c.to)}</b><em>${esc(ago(c.at))}</em></button>`).join('');
+  const changed = recent ? `<div class="wsub">What changed</div>${recent}` : '<div class="wsub quiet">No changes since the app started watching.</div>';
+  const foot = `<div class="wfoot"><button data-wact="alerts" title="Choose which changes show a Windows toast, and release reminders">Alerts</button><button data-wact="refresh" title="Read the engines again now">Refresh</button>${w.at ? `<em title="${esc(new Date(w.at).toLocaleString())}">read ${esc(ago(w.at))}</em>` : ''}</div>`;
+  return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: w.readings.length, top: rows + changed + foot });
+}
+function upcomingSectionHtml() {
+  const w = S.watch;
+  const list = (w && w.upcoming) || [];
+  if (!list.length) return '';
+  const scope = (w && w.remindScope) || 'us';
+  const rows = list.slice(0, 8).map(e => {
+    const when = e.at != null ? clock(e.at) : dayOnly(e.date);
+    const soon = e.at != null && e.at - Date.now() < 3600000 && e.at > Date.now() - 1800000;
+    return `<button class="ev${soon ? ' soon' : ''}" data-href="/catalyst-calendar.html" title="${esc([e.title, e.subtitle, e.at != null ? new Date(e.at).toLocaleString() : 'time not listed'].filter(Boolean).join('\n'))}">` +
+      `<span class="et">${esc(when)}</span><span class="en">${esc(e.title)}</span>${e.country && e.country !== 'US' ? `<span class="ec">${esc(e.country)}</span>` : ''}</button>`;
+  }).join('');
+  const note = scope === 'off' ? 'Reminders are off.' : `A toast 15 minutes before each ${scope === 'us' ? 'US release and Fed decision' : 'release'} with a time.`;
+  return sectionHtml('_upcoming', 'Coming up', 'clock', [], { keepEmpty: true, count: list.length, top: rows + `<div class="wsub quiet">${esc(note)}</div>` });
+}
+function workspacesSectionHtml() {
+  const list = S.prefs.workspaces || [];
+  const ask = S.wsAsk ? `<form class="wsask"><input id="ws-name" maxlength="40" placeholder="Name, e.g. Morning macro" autocomplete="off"><button type="submit">Save</button></form>` : '';
+  const rows = list.map(w => `<div class="wsr" data-ws="${esc(w.name)}" role="button" tabindex="0" title="${esc(w.name)}: the chart and ${w.tabs} other tab${w.tabs === 1 ? '' : 's'}${w.saved ? '\nSaved ' + new Date(w.saved).toLocaleString() : ''}\nClick to open it. Your current tabs close.">` +
+    `${JHIcon('layout4')}<span class="lb">${esc(w.name)}</span><span class="n">${w.tabs + 1}</span><button class="wsx" title="Delete this workspace">${X_ICON}</button></div>`).join('');
+  const save = `<button class="wsave" data-wact="ws-save" title="Save the tabs open now under a name">+ Save the open tabs</button>`;
+  return sectionHtml('_ws', 'Workspaces', 'layout2', [], { keepEmpty: true, open: S.wsAsk, count: list.length, top: rows + ask + (S.wsAsk ? '' : save) });
+}
+
 function renderSidebar() {
   const ix = S.index;
   const el = $('#side-scroll');
   if (!ix) { el.innerHTML = '<div style="padding:12px;color:var(--tx3)">Menu not loaded yet.</div>'; return; }
   let h = `<button class="home-item" id="home-item" title="${esc(ix.home.title || 'Chart')} (Ctrl+H)">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`;
+  h += watchSectionHtml();
   h += favSectionHtml();
   const rec = (S.prefs.recent || []).map(itemFromId).filter(Boolean).slice(0, 6);
   h += sectionHtml('_recent', 'Recent', 'clock', rec);
+  h += upcomingSectionHtml();
+  h += workspacesSectionHtml();
   for (const s of ix.sections) h += sectionHtml(s.id, s.title, s.icon || 'grid', s.items);
   const c = ix.counts || {};
   h += `<div class="lib">` +
@@ -103,9 +149,13 @@ function renderSidebar() {
     `<button class="it" data-lib="engines" title="Every engine">${JHIcon('engine')}<span class="lb">All engines</span><span class="n">${c.engines || ix.engines.length}</span></button>` +
     `</div>`;
   const keep = el.scrollTop;
+  const typed = document.getElementById('ws-name');
+  const typedVal = typed ? typed.value : '';
   el.innerHTML = h;
+  if (typedVal && document.getElementById('ws-name')) document.getElementById('ws-name').value = typedVal;
   el.scrollTop = keep;
   markActive();
+  if (S.wsAsk) { const i = document.getElementById('ws-name'); if (i) i.focus(); }
 }
 
 function activeTab() { return S.tabs.tabs.find(t => t.id === S.tabs.active); }
@@ -178,6 +228,21 @@ function renderStatus() {
   $('#st-update').innerHTML = uh;
 }
 
+function fmtNum(v) {
+  const a = Math.abs(v);
+  return v.toLocaleString([], { maximumFractionDigits: a >= 1000 ? 2 : a >= 10 ? 2 : 3, minimumFractionDigits: a >= 1000 ? 2 : 0 });
+}
+function renderTape() {
+  const el = $('#st-tape');
+  const items = (S.tape && S.tape.items) || [];
+  if (!items.length) { el.innerHTML = ''; return; }
+  el.innerHTML = items.map(it => {
+    const chg = it.chg == null ? '' : `<i class="${it.chg > 0 ? 'up' : it.chg < 0 ? 'dn' : ''}">${it.chg > 0 ? '+' : ''}${it.chg.toFixed(2)}%</i>`;
+    const tip = [it.definition || it.label, it.source ? 'Source: ' + it.source : '', it.observed ? 'As of ' + new Date(it.observed).toLocaleString() : '', it.chart ? 'Click to chart ' + it.chart + ' in a new tab' : ''].filter(Boolean).join('\n');
+    return `<button class="tp${it.chart ? ' go' : ''}"${it.chart ? ` data-chart="${esc(it.chart)}"` : ''} title="${esc(tip)}"><span>${esc(it.label)}</span><b>${esc(it.display || fmtNum(it.value))}</b>${chg}</button>`;
+  }).join('');
+}
+
 function applyPrefs() {
   document.body.classList.toggle('side-collapsed', !!S.prefs.sidebarCollapsed);
 }
@@ -190,6 +255,21 @@ document.addEventListener('click', (e) => {
     if (tgt.closest('.x')) { jh.closeTab(tab.dataset.tab); return; }
     jh.activateTab(tab.dataset.tab); return;
   }
+  const tp = tgt.closest('.tp[data-chart]');
+  if (tp) { if (e.ctrlKey || e.metaKey) jh.showChart(tp.dataset.chart); else jh.newChart(tp.dataset.chart); return; }
+  const wa = tgt.closest('[data-wact]');
+  if (wa) {
+    const a = wa.dataset.wact;
+    if (a === 'alerts') jh.alertsMenu();
+    else if (a === 'refresh') jh.refreshWatch();
+    else if (a === 'ws-save') { S.wsAsk = true; renderSidebar(); }
+    return;
+  }
+  const wsr = tgt.closest('.wsr');
+  if (wsr) { if (tgt.closest('.wsx')) jh.removeWorkspace(wsr.dataset.ws); else jh.openWorkspace(wsr.dataset.ws); return; }
+  const wh = tgt.closest('.wr[data-href], .wc[data-href], .ev[data-href]');
+  if (wh) { jh.open({ type: 'page', href: wh.dataset.href }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
+  if (tgt.closest('.wsask')) return;
   const fp = tgt.closest('#fav-picker');
   if (fp) {
     const c = tgt.closest('[data-fcolor]');
@@ -246,7 +326,16 @@ document.addEventListener('contextmenu', (e) => {
   const it = e.target.closest('.it[data-id]');
   if (it) { e.preventDefault(); openPicker(it); }
 });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closePicker(); });
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { closePicker(); if (S.wsAsk) { S.wsAsk = false; renderSidebar(); } }
+});
+document.addEventListener('submit', (e) => {
+  if (!e.target.closest('.wsask')) return;
+  e.preventDefault();
+  const v = ($('#ws-name').value || '').trim();
+  S.wsAsk = false;
+  if (v) jh.saveWorkspace(v); else renderSidebar();
+});
 // drag tabs to reorder
 let dragId = null;
 document.addEventListener('wheel', (e) => {
@@ -293,18 +382,21 @@ document.addEventListener('drop', (e) => {
   jh.moveTab(dragId, to);
   dragId = null;
 });
-setInterval(renderStatus, 60000);
+setInterval(() => { renderStatus(); if (S.watch) renderSidebar(); }, 60000);
 
 (async function boot() {
   const s = await jh.init();
   if (!s) return;
-  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site });
+  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape });
   document.body.classList.toggle('mac', s.platform === 'darwin');
   $('#layout-1').innerHTML = JHIcon('layout1'); $('#layout-2').innerHTML = JHIcon('layout2'); $('#layout-4').innerHTML = JHIcon('layout4'); $('#chart-menu').innerHTML = JHIcon('tools');
-  applyPrefs(); renderSidebar(); renderTabs(); renderStatus();
+  applyPrefs(); renderSidebar(); renderTabs(); renderStatus(); renderTape();
   jh.onTabs((t) => { S.tabs = t; renderTabs(); });
   jh.onIndex((x) => { S.index = x.index; S.source = x.source; renderSidebar(); renderStatus(); });
-  jh.onPrefs((p) => { const favChanged = JSON.stringify([p.favorites, p.favColors, p.favFilter, p.recent]) !== JSON.stringify([S.prefs.favorites, S.prefs.favColors, S.prefs.favFilter, S.prefs.recent]); S.prefs = p; applyPrefs(); if (favChanged) renderSidebar(); });
+  jh.onPrefs((p) => { const favChanged = JSON.stringify([p.favorites, p.favColors, p.favFilter, p.recent, p.workspaces]) !== JSON.stringify([S.prefs.favorites, S.prefs.favColors, S.prefs.favFilter, S.prefs.recent, S.prefs.workspaces]); S.prefs = p; applyPrefs(); if (favChanged) renderSidebar(); });
+  jh.onWatch((w) => { S.watch = w; renderSidebar(); });
+  jh.onTape((t) => { S.tape = t; renderTape(); });
+  jh.onWsAsk(() => { S.wsAsk = true; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_ws')) { jh.setSection('_ws', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_ws'); } renderSidebar(); const f = document.querySelector('.wsask'); if (f) f.scrollIntoView({ block: 'nearest' }); });
   jh.onUpdate((u) => { S.update = u; renderStatus(); });
   $('#stage-hint').textContent = '';
 })();

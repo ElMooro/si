@@ -32,6 +32,9 @@ const ACTIONS = [
   ['Show or hide the menu', 'sidebar collapse toggle', () => jh.setSidebar(!P.prefs.sidebarCollapsed)],
   ['Chart desks open inside the chart', 'setting desk open mode overlay', () => jh.setDeskOpens('chart')],
   ['Chart desks open in their own tab', 'setting desk open mode tab', () => jh.setDeskOpens('tab')],
+  ['Save the open tabs as a workspace', 'workspace save tabs layout set session', () => jh.askWorkspace()],
+  ['Alerts and reminders', 'alerts toast notification reminder release calendar watch settings', () => jh.alertsMenu()],
+  ['Read the live readings again', 'watch refresh early warning regime smart money cycle market strip', () => jh.refreshWatch()],
   ['Refresh the menu', 'reload index update menu', () => jh.refreshIndex()],
   ['Check for app updates', 'update version', () => jh.checkUpdate()],
   ['Reload this page', 'refresh reload', () => jh.reload()],
@@ -56,6 +59,10 @@ function build(index, tabs) {
   }
   for (const t of (tabs && tabs.tabs) || []) {
     out.push({ kind: 'tab', id: 'tab:' + t.id, title: t.pinned ? 'Chart' : t.title, subtitle: t.url, keywords: 'tab open', tabId: t.id });
+  }
+  for (const w of (P.prefs && P.prefs.workspaces) || []) {
+    out.push({ kind: 'action', id: 'ws:' + w.name, title: `Open workspace: ${w.name}`, subtitle: `The chart and ${w.tabs} other tab${w.tabs === 1 ? '' : 's'}. Your current tabs close.`,
+      keywords: 'workspace open restore ' + w.name, run: () => jh.openWorkspace(w.name) });
   }
   ACTIONS.forEach(([title, kw, run], i) => out.push({ kind: 'action', id: 'action:' + i, title, keywords: kw, run }));
   return out;

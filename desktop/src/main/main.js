@@ -6,14 +6,17 @@ const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Noti
 const path = require('path');
 const fs = require('fs');
 
-const { SITE, LAYOUT } = require('./config');
+const { SITE, LAYOUT, dataUrls } = require('./config');
 const { classify, toSiteUrl, parseDeepLink, cleanUserAgent, cleanSymbol } = require('./links');
 const { Store } = require('./store');
 const { Catalog } = require('./catalog');
 const { Tabs } = require('./tabs');
 const { startUpdater } = require('./updater');
+const { Watcher } = require('./watch');
+const WS = require('./workspaces');
 
 if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
+if (process.platform === 'win32') app.setAppUserModelId('ai.justhodl.desktop');   // Windows toasts carry the app's name
 
 const ROOT = path.join(__dirname, '..');
 const RENDERER = path.join(ROOT, 'renderer');
@@ -45,6 +48,8 @@ let palette = null;
 let paletteOpen = false;
 let updateStatus = { state: 'off' };
 let pendingLink = null;
+let watcher = null;
+const shownToasts = [];   // e2e only: what the app showed as Windows toasts
 
 function send(channel, payload) {
   if (win && !win.isDestroyed()) win.webContents.send(channel, payload);
@@ -116,6 +121,7 @@ function prefs() {
     favFilter: store.get('favFilter'),
     recent: store.get('recent'),
     deskOpens: store.get('deskOpens'),
+    workspaces: (store.get('workspaces') || []).map(w => ({ name: w.name, tabs: w.urls.length, saved: w.saved })),
   };
 }
 
@@ -165,6 +171,76 @@ function toggleOnTop() {
   store.set('alwaysOnTop', next);
   return next;
 }
+// ---------- live readings, toasts and workspaces ----------
+async function fetchDoc(p) {
+  for (const url of dataUrls(p)) {
+    try {
+      const r = await net.fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) { log(`data ${url} -> ${r.status}`); continue; }
+      return await r.json();
+    } catch (e) { log(`data ${url} -> ${e && e.message}`); }
+  }
+  return null;
+}
+function toast({ title, body, href }) {
+  if (process.env.JH_E2E === '1') shownToasts.push({ title, body, href, at: new Date().toISOString() });
+  if (!Notification.isSupported()) return;
+  const n = new Notification({ title: String(title || 'JustHodl').slice(0, 120), body: String(body || '').slice(0, 400) });
+  n.on('click', () => {
+    if (!win) return;
+    if (win.isMinimized()) win.restore();
+    win.show(); win.focus();
+    if (href) openItem({ type: 'page', href });
+  });
+  n.show();
+}
+function saveWorkspace(name) {
+  const ws = WS.fromTabs(name || WS.nextName(store.get('workspaces')), tabs.state(), classify);
+  if (!ws) return null;
+  store.set('workspaces', WS.save(store.get('workspaces'), ws));
+  send('prefs', prefs());
+  return ws.name;
+}
+function openWorkspace(name) {
+  const ws = WS.find(store.get('workspaces'), name);
+  if (!ws) return false;
+  for (const t of tabs.state().tabs) if (!t.pinned) tabs.close(t.id);
+  const main = tabs.chart;
+  if (main && ws.chart && toSiteUrl(ws.chart) !== main.view.webContents.getURL()) main.view.webContents.loadURL(toSiteUrl(ws.chart)).catch(() => {});
+  const made = ws.urls.map(u => tabs.create(u, { activate: false }));
+  const pick = made[ws.active] || null;
+  tabs.activate(pick ? pick.id : 'chart');
+  store.set('workspaces', WS.save(store.get('workspaces'), ws));   // most recently used on top
+  send('prefs', prefs());
+  return true;
+}
+function removeWorkspace(name) {
+  store.set('workspaces', WS.remove(store.get('workspaces'), name));
+  send('prefs', prefs());
+}
+function workspaceMenu() {
+  const list = store.get('workspaces') || [];
+  return [
+    { label: 'Save the open tabs as a workspace…', click: () => send('ws:ask', {}) },
+    { type: 'separator' },
+    ...(list.length ? list.map(w => ({ label: `${w.name}  (${w.urls.length + 1} tabs)`, click: () => openWorkspace(w.name) })) : [{ label: 'No saved workspaces yet', enabled: false }]),
+    ...(list.length ? [{ type: 'separator' }, { label: 'Delete a workspace', submenu: list.map(w => ({ label: w.name, click: () => removeWorkspace(w.name) })) }] : []),
+  ];
+}
+function alertsMenu() {
+  const st = watcher ? watcher.state() : { notify: {}, remindScope: 'us' };
+  const { READINGS } = require('./watch');
+  return [
+    { label: 'Toast when a reading changes', enabled: false },
+    ...READINGS.map(r => ({ label: r.title, type: 'checkbox', checked: st.notify[r.id] !== false, click: (mi) => watcher && watcher.setNotify(r.id, mi.checked) })),
+    { type: 'separator' },
+    { label: 'Reminder 15 minutes before high-impact releases', enabled: false },
+    { label: 'US releases and the Fed', type: 'radio', checked: st.remindScope === 'us', click: () => watcher && watcher.setRemindScope('us') },
+    { label: 'Every country in the calendar', type: 'radio', checked: st.remindScope === 'all', click: () => watcher && watcher.setRemindScope('all') },
+    { label: 'No reminders', type: 'radio', checked: st.remindScope === 'off', click: () => watcher && watcher.setRemindScope('off') },
+  ];
+}
+
 function chartMenu() {
   return [
     { label: 'New chart tab', accelerator: 'CmdOrCtrl+T', click: () => newChartTab() },
@@ -323,8 +399,15 @@ function wireIpc() {
     return {
       index: catalog.index, indexSource: catalog.source, tabs: tabs.state(), prefs: prefs(),
       version: app.getVersion(), platform: process.platform, update: updateStatus, layout: LAYOUT, site: SITE,
+      watch: watcher ? watcher.state() : null, tape: watcher ? watcher.tape : null,
     };
   });
+  ipcMain.on('watch:refresh', (e) => { if (fromAppShell(e) && watcher) { watcher.refreshWatch().catch(() => {}); watcher.refreshTape().catch(() => {}); watcher.refreshCalendar().catch(() => {}); } });
+  ipcMain.on('watch:alerts', (e) => { if (fromAppShell(e)) Menu.buildFromTemplate(alertsMenu()).popup({ window: win }); });
+  ipcMain.on('ws:save', (e, name) => { if (fromAppShell(e)) saveWorkspace(WS.cleanName(name)); });
+  ipcMain.on('ws:open', (e, name) => { if (fromAppShell(e)) { closePalette(); openWorkspace(String(name || '')); } });
+  ipcMain.on('ws:remove', (e, name) => { if (fromAppShell(e)) removeWorkspace(String(name || '')); });
+  ipcMain.on('ws:ask', (e) => { if (fromAppShell(e)) { closePalette(); send('ws:ask', {}); } });
   ipcMain.on('nav:open', (e, item, opts) => { if (fromAppShell(e)) { closePalette(); openItem(item, opts || {}); } });
   ipcMain.on('tab:activate', (e, id) => { if (fromAppShell(e)) { closePalette(); tabs.activate(id); } });
   ipcMain.on('tab:close', (e, id) => { if (fromAppShell(e)) tabs.close(id); });
@@ -387,6 +470,8 @@ function wireIpc() {
       { label: 'All engines', click: () => openPalette('engines') },
       { type: 'separator' },
       { label: 'Chart', submenu: chartMenu() },
+      { label: 'Workspaces', submenu: workspaceMenu() },
+      { label: 'Alerts and reminders', submenu: alertsMenu() },
       { label: 'Keep the window on top', type: 'checkbox', checked: win.isAlwaysOnTop(), click: () => toggleOnTop() },
       { type: 'separator' },
       { label: 'Chart desks open', submenu: [
@@ -444,6 +529,7 @@ app.whenReady().then(() => {
   nativeTheme.themeSource = 'dark';
   app.userAgentFallback = cleanUserAgent(app.userAgentFallback);
   store = new Store(app.getPath('userData'));
+  store.data.workspaces = WS.valid(store.get('workspaces'), classify);
   const ses = session.fromPartition('persist:justhodl');
   ses.setUserAgent(cleanUserAgent(ses.getUserAgent()));
   ses.setPermissionRequestHandler((wc, permission, cb, details) => {
@@ -463,6 +549,8 @@ app.whenReady().then(() => {
   wireIpc();
   catalog.start();
   updater = startUpdater({ log, onStatus: (s) => { updateStatus = { ...updateStatus, ...s }; send('update', updateStatus); } });
+  watcher = new Watcher({ fetchDoc, store, notify: toast, log, onWatch: (w) => send('watch', w), onTape: (t) => send('tape', t) });
+  watcher.start();
 
   const link = pendingLink || process.argv.find(a => String(a).startsWith('justhodl://'));
   if (link) handleDeepLink(link);
@@ -496,9 +584,17 @@ app.whenReady().then(() => {
       chartStudy: (id, on) => chartStudy(id, on),
       snapshot: () => snapshot(),
       prefs: () => prefs(),
+      watch: () => watcher.state(),
+      tape: () => watcher.tape,
+      toasts: () => shownToasts.slice(),
+      // Pretends the last look saw other bands, then looks again: the real readings now count as changes.
+      watchAgainFrom: async (states) => { store.set('watchState', states); await watcher.refreshWatch(); return watcher.state(); },
+      saveWorkspace: (n) => saveWorkspace(n),
+      openWorkspace: (n) => openWorkspace(n),
+      removeWorkspace: (n) => removeWorkspace(n),
     };
   }
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); });
+app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); });

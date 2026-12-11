@@ -208,6 +208,47 @@ try {
     check('favourite colours and order are saved', saved.favorites[0] === ids[1] && saved.favColors[ids[1]] === 'red', { favorites: saved.favorites, favColors: saved.favColors });
   }
 
+  // ---- live readings: Watch, what changed with a toast, coming up, the market strip, saved workspaces ----
+  {
+    const w = await until(async () => { const x = await T((t) => t.watch()); return x && x.readings && x.readings.length >= 3 ? x : null; }, 45000, 1000);
+    report.watch = w && w.readings.map(r => `${r.title}: ${r.value}`);
+    check('Watch shows the live readings from the engines', !!w && w.readings.length >= 3, report.watch);
+    const rows = await shell.evaluate(() => [...document.querySelectorAll('.sec[data-sec="_watch"] .wr')].map(e => e.dataset.href));
+    check('each Watch reading is in the menu and opens its page', rows.length >= 3 && rows.includes('/canaries.html'), rows);
+    const tape = await until(async () => { const x = await T((t) => t.tape()); return x && x.items && x.items.length >= 4 ? x : null; }, 30000, 1000);
+    report.tape = tape && tape.items.map(i => `${i.label} ${i.display || i.value} ${i.chg == null ? '' : i.chg.toFixed(2) + '%'}`);
+    check('the market strip shows the market tape in the status bar', !!tape && (await shell.locator('#st-tape .tp').count()) >= 4, report.tape);
+    const first = shell.locator('#st-tape .tp.go').first();
+    const sym = await first.getAttribute('data-chart').catch(() => '');
+    if (sym) {
+      await first.click();
+      const ct2 = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.find(t => t.symbol === sym.toUpperCase()); }, 15000, 500);
+      check(`clicking ${sym} on the market strip opens its chart in a new tab`, !!ct2, sym);
+    }
+    const up = (w && w.upcoming) || [];
+    report.upcoming = up.map(e => `${e.date} ${e.at ? new Date(e.at).toISOString().slice(11, 16) + ' UTC' : ''} ${e.title}`);
+    check('Coming up lists the next high-impact releases from the catalyst calendar', up.length >= 1 && (await shell.locator('.sec[data-sec="_upcoming"] .ev').count()) >= 1, report.upcoming);
+    const ids = (w && w.readings || []).map(r => r.id);
+    const before = Object.fromEntries(ids.slice(0, 2).map(id => [id, 'TEST-PREVIOUS']));
+    const w2 = await T((t, st) => t.watchAgainFrom(st), before);
+    const toasts = await T((t) => t.toasts());
+    check('a reading that moved shows in What changed and as a Windows toast', w2.log.length >= 2 && toasts.length >= 2 && /Was TEST-PREVIOUS/.test(toasts[0].body), toasts.slice(0, 2));
+    await sleep(500);
+    await windowShot('09-watch');
+    const nTabs = (await T((t) => t.tabs())).tabs.length;
+    await T((t) => t.saveWorkspace('E2E workspace'));
+    const wsRow = shell.locator('.wsr[data-ws="E2E workspace"]');
+    check('the open tabs save as a named workspace in the menu', (await wsRow.count()) === 1);
+    await T((t) => t.openItem({ type: 'page', href: '/engines.html' }, { newTab: true }));
+    await sleep(800);
+    await wsRow.scrollIntoViewIfNeeded(); await wsRow.click();
+    const back = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.length === nTabs ? s : null; }, 15000, 500);
+    check('opening the workspace brings back exactly those tabs', !!back, back && back.tabs.map(t => t.url));
+    await T((t) => t.removeWorkspace('E2E workspace'));
+    await sleep(300);
+    check('a workspace can be deleted', (await shell.locator('.wsr[data-ws="E2E workspace"]').count()) === 0);
+  }
+
   // ---- back to the chart with Ctrl+H, menu collapse ----
   await shell.locator('#home-item').click();
   const s3 = await T((t) => t.tabs());

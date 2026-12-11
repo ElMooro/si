@@ -1,0 +1,185 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert');
+const os = require('os'), fs = require('fs'), path = require('path');
+const W = require('../src/main/watch');
+const WS = require('../src/main/workspaces');
+const { classify } = require('../src/main/links');
+const { Store } = require('../src/main/store');
+
+// Shapes as the engines write them (read from S3 by ops 7496 on Dec 11, values from that read).
+const canary = { generated_at: '2026-12-11T22:00:00Z', master: { early_warning_0_100: 20.3, band: 'WATCH', headline: 'Early warning is on watch.' }, barometer: { score: 45.1, band: 'ELEVATED' } };
+const regime = { generated_at: '2026-12-11T21:00:00Z', regime: { label: 'BROAD RISK-OFF', summary: 'Risk assets are falling broadly.' } };
+const smart = { as_of: '2026-12-11', market: { footprints: { buying_share_pct: 28.0, selling_share_pct: 21.9 }, tape: { accumulation_share_pct: 20.6, distribution_share_pct: 53.6 } } };
+const cycle = { global_composite_latest: { cli: 98.69, expansion_breadth_pct: 46.6, global_z: -0.132, period: '2026-12' }, portfolio_action: 'WAIT' };
+
+test('four readings, one per engine, each opening its page', () => {
+  const r = W.readings({ canary, regime, smart, cycle });
+  assert.deepStrictEqual(r.map(x => x.id), ['canary', 'regime', 'smart', 'cycle']);
+  assert.deepStrictEqual(r.map(x => x.href), ['/canaries.html', '/regime-map.html', '/smart-money-footprints.html', '/global-cycle.html']);
+  assert.strictEqual(r[0].value, 'WATCH 20/100');
+  assert.strictEqual(r[0].state, 'WATCH');
+  assert.strictEqual(r[0].tone, 'warn');
+  assert.strictEqual(r[1].value, 'Broad risk-off');
+  assert.strictEqual(r[1].tone, 'bad');
+  assert.strictEqual(r[2].value, 'Buying: 28% bought, 22% sold');
+  assert.strictEqual(r[2].state, 'Buying');
+  assert.match(r[2].detail, /54% under distribution/);
+  assert.strictEqual(r[3].value, 'World 98.7 · 47% expanding');
+  assert.strictEqual(r[3].state, 'Below trend, most countries not expanding');
+});
+
+test('the global cycle reading never shows the engine\'s inherited portfolio advice', () => {
+  const r = W.readingFrom('cycle', cycle);
+  assert.ok(!JSON.stringify(r).includes('WAIT'));
+});
+
+test('a missing or unreadable document gives no reading, and nothing is made up', () => {
+  assert.deepStrictEqual(W.readings({ canary: null, regime: { regime: { label: 'NOT READ' } }, smart: { market: {} }, cycle: {} }), []);
+  assert.strictEqual(W.readingFrom('canary', { master: {} }), null);
+});
+
+test('smart money within three points either way reads as mixed', () => {
+  const r = W.readingFrom('smart', { market: { footprints: { buying_share_pct: 25, selling_share_pct: 27 } } });
+  assert.strictEqual(r.state, 'Mixed');
+  assert.strictEqual(r.tone, 'warn');
+});
+
+test('a change is a band or label that moved; a first look is not a change', () => {
+  const list = W.readings({ canary, regime });
+  assert.deepStrictEqual(W.changes({}, list), []);
+  const moved = W.changes({ canary: 'CALM', regime: 'BROAD RISK-OFF' }, list);
+  assert.deepStrictEqual(moved.map(m => [m.id, m.from, m.to]), [['canary', 'CALM', 'WATCH']]);
+  assert.deepStrictEqual(W.statesOf(list, { smart: 'Mixed' }), { smart: 'Mixed', canary: 'WATCH', regime: 'BROAD RISK-OFF' });
+});
+
+test('market strip items keep the tape\'s order; only market symbols are chartable', () => {
+  const items = W.tapeItems({ items: [
+    { value: 7065.91, chg_pct: 0.27446, provider_symbol: '^GSPC', source: 'FMP', definition: 'S&P 500' },
+    { value: 2.9, chg_pct: null, provider_symbol: 'CPIAUCSL', source: 'FRED', label: 'US CPI SA YoY', display: '2.9%' },
+    { value: null, provider_symbol: '^VIX', definition: 'VIX' },
+  ] });
+  assert.strictEqual(items.length, 2);
+  assert.deepStrictEqual([items[0].label, items[0].chart, items[0].chg], ['S&P 500', '^GSPC', 0.27446]);
+  assert.deepStrictEqual([items[1].label, items[1].chart, items[1].display], ['US CPI SA YoY', '', '2.9%']);
+});
+
+const cal = { events: [
+  { date: '2026-12-12', time: '13:30', type: 'ECON', title: 'Retail Sales MoM', impact: 'HIGH', country: 'US', subtitle: 'US · consensus 0.4%' },
+  { date: '2026-12-12', time: '10:00', type: 'ECON', title: 'GDP Growth Rate', impact: 'HIGH', country: 'Euro Area' },
+  { date: '2026-12-12', time: '15:00', type: 'ECON', title: 'Wholesale Inventories', impact: 'LOW', country: 'US' },
+  { date: '2026-12-16', time: '19:00', type: 'FOMC', title: 'FOMC decision', impact: 'HIGH' },
+  { date: '2026-12-13', time: null, type: 'ECON', title: 'Budget Statement', impact: 'HIGH', country: 'US' },
+  { date: '2026-12-30', time: '13:30', type: 'ECON', title: 'Too far', impact: 'HIGH', country: 'US' },
+  { date: '2026-12-12', time: '12:30', type: 'EARNINGS', title: 'XYZ reports', impact: 'HIGH', ticker: 'XYZ' },
+] };
+const NOW = Date.parse('2026-12-12T13:00:00Z');
+
+test('calendar times are UTC, and 00:00 means the day has no time', () => {
+  assert.strictEqual(W.eventTime(cal.events[0]), Date.parse('2026-12-12T13:30:00Z'));
+  assert.strictEqual(W.eventTime(cal.events[4]), null);
+  assert.strictEqual(W.eventTime({ date: '2026-12-14', time: '00:00', title: 'G20 Meeting' }), null);
+});
+
+test('tape items chart through names chart.html knows; the broad dollar and CPI do not chart', () => {
+  const items = W.tapeItems({ items: [
+    { label: 'BTC', value: 46742.69, provider_symbol: 'BTCUSD', source: 'FMP' },
+    { label: 'GOLD', value: 3751, provider_symbol: 'GCUSD', source: 'FMP' },
+    { label: 'US10Y', value: 4.93, source: 'FRED', display: '4.93%' },
+    { label: 'VIX', value: 26.23, source: 'FRED' },
+    { label: 'USD BROAD', value: 124.59, source: 'FRED' },
+    { label: 'US CPI SA YoY', value: 3.73 },
+  ] });
+  assert.deepStrictEqual(items.map(i => i.chart), ['BTCUSD', 'GOLD', 'US10Y', 'VIX', '', '']);
+});
+
+test('coming up: high-impact US releases and the Fed within a week, soonest first', () => {
+  const up = W.upcoming(cal, NOW);
+  assert.deepStrictEqual(up.map(e => e.title), ['Retail Sales MoM', 'Budget Statement', 'FOMC decision']);
+  assert.strictEqual(up[2].country, 'US');
+  const all = W.upcoming(cal, Date.parse('2026-12-12T09:00:00Z'), { scope: 'all' });
+  assert.deepStrictEqual(all.map(e => e.title), ['GDP Growth Rate', 'Retail Sales MoM', 'Budget Statement', 'FOMC decision']);
+});
+
+test('a reminder fires 15 minutes ahead, once', () => {
+  const up = W.upcoming(cal, NOW);
+  assert.deepStrictEqual(W.due(up, NOW, []), []);                       // 30 minutes out
+  const at = Date.parse('2026-12-12T13:16:00Z');
+  const fire = W.due(up, at, []);
+  assert.deepStrictEqual(fire.map(e => e.title), ['Retail Sales MoM']);
+  assert.deepStrictEqual(W.due(up, at, fire.map(e => e.id)), []);
+  assert.deepStrictEqual(W.due(up, Date.parse('2026-12-12T13:40:00Z'), []), []);   // long past: no late toast
+});
+
+function tmpStore() { return new Store(fs.mkdtempSync(path.join(os.tmpdir(), 'jh-watch-'))); }
+
+test('the watcher toasts a moved band, logs it, and respects a reading turned off', async () => {
+  const store = tmpStore();
+  const docs = { 'data/canary-warroom.json': canary, 'data/regime-map.json': regime, 'data/smart-money-footprints.json': smart, 'data/global-business-cycle.json': cycle };
+  const shown = [];
+  const w = new W.Watcher({ fetchDoc: async (p) => docs[p] || null, store, notify: (n) => shown.push(n), now: () => NOW });
+  await w.refreshWatch();
+  assert.strictEqual(shown.length, 0);
+  assert.strictEqual(w.state().readings.length, 4);
+  docs['data/canary-warroom.json'] = { master: { band: 'WARNING', early_warning_0_100: 61 } };
+  docs['data/regime-map.json'] = { regime: { label: 'RISK-ON' } };
+  w.setNotify('regime', false);
+  await w.refreshWatch();
+  assert.deepStrictEqual(shown.map(n => n.title), ['Early warning: WARNING']);
+  assert.strictEqual(shown[0].href, '/canaries.html');
+  assert.deepStrictEqual(w.state().log.map(c => c.id), ['canary', 'regime']);
+  assert.strictEqual(store.get('watchState').canary, 'WARNING');
+});
+
+test('the watcher reminds once before a release and stays quiet when reminders are off', async () => {
+  const store = tmpStore();
+  let now = Date.parse('2026-12-12T13:17:00Z');
+  const shown = [];
+  const w = new W.Watcher({ fetchDoc: async (p) => (p === W.CALENDAR_DOC ? cal : null), store, notify: (n) => shown.push(n), now: () => now });
+  await w.refreshCalendar();
+  w.checkReminders(); w.checkReminders();
+  assert.deepStrictEqual(shown.map(n => n.title), ['Retail Sales MoM in 13 min']);
+  assert.strictEqual(shown[0].href, '/catalyst-calendar.html');
+  w.setRemindScope('off');
+  now = Date.parse('2026-12-16T18:50:00Z');
+  w.checkReminders();
+  assert.strictEqual(shown.length, 1);
+});
+
+test('the market strip refreshes from the tape document', async () => {
+  const store = tmpStore();
+  let got = null;
+  const w = new W.Watcher({ fetchDoc: async () => ({ generated_at: 'x', items: [{ value: 1, chg_pct: -1, provider_symbol: '^VIX', definition: 'VIX' }] }), store, onTape: (t) => { got = t; } });
+  assert.ok(await w.refreshTape());
+  assert.strictEqual(got.items[0].chart, '^VIX');
+});
+
+// ---------- saved workspaces ----------
+const tabsState = { active: 't3', tabs: [
+  { id: 'chart', pinned: true, url: 'https://justhodl.ai/chart.html#s=SPY' },
+  { id: 't2', url: 'https://justhodl.ai/canaries.html' },
+  { id: 't3', url: 'https://justhodl.ai/chart.html#s=NVDA' },
+  { id: 't4', url: 'https://example.com/x' },
+  { id: 't5', url: 'https://justhodl.ai/broken.html', failed: true },
+] };
+
+test('a workspace keeps the main chart, the app tabs and which one was in view', () => {
+  const ws = WS.fromTabs('  Morning   macro ', tabsState, classify, Date.parse('2026-12-11T23:00:00Z'));
+  assert.deepStrictEqual(ws, { name: 'Morning macro', chart: 'https://justhodl.ai/chart.html#s=SPY', urls: ['https://justhodl.ai/canaries.html', 'https://justhodl.ai/chart.html#s=NVDA'], active: 1, saved: '2026-12-11T23:00:00.000Z' });
+  assert.strictEqual(WS.fromTabs('   ', tabsState, classify), null);
+});
+
+test('saving under the same name replaces it; delete and find ignore case', () => {
+  let list = WS.save([], WS.fromTabs('A', tabsState, classify));
+  list = WS.save(list, WS.fromTabs('B', tabsState, classify));
+  list = WS.save(list, { ...WS.fromTabs('a', tabsState, classify), urls: [] });
+  assert.deepStrictEqual(list.map(w => [w.name, w.urls.length]), [['a', 0], ['B', 2]]);
+  assert.strictEqual(WS.find(list, 'b').name, 'B');
+  assert.deepStrictEqual(WS.remove(list, 'A').map(w => w.name), ['B']);
+  assert.strictEqual(WS.nextName([{ name: 'Workspace 1', urls: [] }]), 'Workspace 2');
+});
+
+test('saved workspaces drop anything that is not an app address', () => {
+  const v = WS.valid([{ name: 'x', chart: 'https://evil.example/chart.html', urls: ['https://justhodl.ai/a.html', 'javascript:alert(1)', 5] }, { name: '', urls: [] }, null], classify);
+  assert.deepStrictEqual(v, [{ name: 'x', chart: '', urls: ['https://justhodl.ai/a.html'] }]);
+});

@@ -12,8 +12,13 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
 ┌ ≡ JustHodl  ‹ › ⟳ │ Chart │ Bonds ✕ │ Engines ✕ │        [ Search desks, pages, engines  Ctrl K ] ─ □ ✕ ┐
 ├───────────────────┬──────────────────────────────────────────────────────────────────────────────────┤
 │ ▣ Chart           │                                                                                  │
-│ ★ Favourites      │                       chart.html  (or the page of the open tab)                  │
+│ WATCH             │                                                                                  │
+│ ● Early warning   │                       chart.html  (or the page of the open tab)                  │
+│ ● Risk regime  …  │                                                                                  │
+│ ★ Favourites      │                                                                                  │
 │ ◷ Recent          │                                                                                  │
+│ COMING UP         │                                                                                  │
+│ WORKSPACES        │                                                                                  │
 │ STOCKS & RESEARCH │       a chart desk picked in the menu opens here, inside the chart,              │
 │ INSTITUTIONS…     │       exactly like the chart's own buttons                                        │
 │ WYCKOFF & SETUPS  │                                                                                  │
@@ -22,7 +27,7 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
 │ All pages     577 │                                                                                  │
 │ All engines   958 │                                                                                  │
 ├───────────────────┴──────────────────────────────────────────────────────────────────────────────────┤
-│ ● Menu live, built 5 min ago   /chart.html                                    Restart to update  v2.0.x │
+│ ● Menu live  /chart.html  SPX 7,065.9 +0.27%  COMP 23,588 +1.09%  BTC …         Restart to update  v2.0.x │
 └──────────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -37,6 +42,17 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
   another chart in its own tab; each chart tab shows its ticker and interval. The 1 / 2 / 4 buttons beside the tabs
   (Alt+1/2/4) split the chart in view. The chart menu (also in the app menu under Chart) turns on the early
   reversal radar, the reversal score pane and volume. A middle-click on a watchlist row opens that symbol in a new chart tab.
+- **Watch** (top of the menu): live readings from the engines, read every 15 minutes: the canary early warning,
+  the risk regime, smart money buying against selling, and the global leading index. Each opens its page. What
+  changed lists the last moves, and a Windows toast shows when a reading moves to a new band or label (Alerts
+  picks which). Readings come straight from the engine documents; nothing is filled in when one is missing.
+- **Market strip** in the status bar: the site's market tape (S&P 500, Nasdaq, bitcoin, gold, the 10-year, VIX, the
+  dollar, CPI), refreshed every 5 minutes. Click an item to chart it in a new tab (Ctrl+click: on the chart in view).
+- **Coming up**: the next high-impact releases and Fed decisions from the catalyst calendar, in your own clock, with
+  a toast 15 minutes before each one that has a time (US releases and the Fed by default; every country or off in
+  the ≡ menu under Alerts and reminders).
+- **Workspaces**: "Save the open tabs" keeps the chart and every open tab under a name; clicking it brings that
+  set back (the tabs open now close). Also in the ≡ menu and in Ctrl+K.
 - **Heatmaps** has its own section in the menu: every heatmap and world map on the site.
 - **Chart picture**: Ctrl+Shift+S copies the page in view to the clipboard and saves it in Pictures\JustHodl.
   "Keep the window on top" is in the app menu.
@@ -74,7 +90,9 @@ desktop/
     tabs.js                one WebContentsView per tab, desks opened inside chart.html, offline/crash screens
     catalog.js             reads app-index.json (S3, then justhodl.ai, then the saved copy, then the built-in copy)
     links.js               what stays in the app, what opens in the browser, sign-in hosts, justhodl:// links
-    store.js               settings (window, tabs, favourites, recent, zoom)
+    store.js               settings (window, tabs, favourites, recent, zoom, workspaces, alerts)
+    watch.js               market strip, Watch readings, what changed + toasts, release reminders (pure parts unit tested)
+    workspaces.js          saved sets of tabs
     updater.js             auto-update from S3 (electron-updater, generic feed)
     config.js              URLs and sizes: change them here only
   src/preload/             shell.js (app screens only), page.js (gives site pages window.jhDesktop)
