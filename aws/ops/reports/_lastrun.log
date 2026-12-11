@@ -1,53 +1,42 @@
-executing-against: 05f6775b8ad8e6871bbbc5410c9bec16f8a4f7e3
-7405 - what the site serves for the made-up-numbers pages
-[04:48:48] https://justhodl.ai/sentiment.html -> 200 len=77970 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': '1BA8:7D2AF:2053F7:23748C:6B1B7F72', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000139-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:48]     markers: {'SEARCH FEAR INDEX': True, 'data/google-trends.json': True, 'ohmu2l54': False, 'CRYPTO TRENDS': False, '/agent/trends': True}
-[04:48:48] https://justhodl.ai/sentiment.html?nocache=7405 -> 200 len=77970 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': '1BA8:7D2AF:2053F7:23748C:6B1B7F72', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000040-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:48]     markers: {'SEARCH FEAR INDEX': True, 'data/google-trends.json': True, 'ohmu2l54': False, 'CRYPTO TRENDS': False, '/agent/trends': True}
-[04:48:48] https://www.justhodl.ai/sentiment.html -> 200 len=77970 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': '1BA8:7D2AF:2053F7:23748C:6B1B7F72', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000156-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:48]     markers: {'SEARCH FEAR INDEX': True, 'data/google-trends.json': True, 'ohmu2l54': False, 'CRYPTO TRENDS': False, '/agent/trends': True}
-[04:48:48] https://www.justhodl.ai/sentiment.html?nocache=7405 -> 200 len=77970 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': '1BA8:7D2AF:2053F7:23748C:6B1B7F72', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000181-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:48]     markers: {'SEARCH FEAR INDEX': True, 'data/google-trends.json': True, 'ohmu2l54': False, 'CRYPTO TRENDS': False, '/agent/trends': True}
-[04:48:48] https://elmooro.github.io/si/sentiment.html -> 200 len=77970 {'Server': 'cloudflare', 'Last-Modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'X-GitHub-Request-Id': '1E7E:132ECF:E0197:FFB84:6B1B80B0', 'Age': '0', 'X-Served-By': 'cache-iad-kiad7000099-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:48]     markers: {'SEARCH FEAR INDEX': True, 'data/google-trends.json': True, 'ohmu2l54': False, 'CRYPTO TRENDS': False, '/agent/trends': True}
-[04:48:48] https://elmooro.github.io/si/sentiment.html?nocache=7405 -> 200 len=77970 {'Server': 'cloudflare', 'Last-Modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'X-GitHub-Request-Id': '1E7E:132ECF:E0197:FFB84:6B1B80B0', 'Age': '0', 'X-Served-By': 'cache-iad-kiad7000064-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:48]     markers: {'SEARCH FEAR INDEX': True, 'data/google-trends.json': True, 'ohmu2l54': False, 'CRYPTO TRENDS': False, '/agent/trends': True}
-[04:48:48] https://justhodl.ai/ofr.html -> 200 len=90037 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': 'B17A:36EB24:DC289:F910A:6B1B7F7F', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000117-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:48]     markers: {'No model feeds this section': True, 'generateMockHistoricalData': False, 'jhNoModel': True}
-[04:48:48] https://justhodl.ai/ofr.html?nocache=7405 -> 200 len=90037 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': 'B17A:36EB24:DC289:F910A:6B1B7F7F', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000151-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:48]     markers: {'No model feeds this section': True, 'generateMockHistoricalData': False, 'jhNoModel': True}
-[04:48:49] https://www.justhodl.ai/ofr.html -> 200 len=90037 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': 'B17A:36EB24:DC289:F910A:6B1B7F7F', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000085-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:49]     markers: {'No model feeds this section': True, 'generateMockHistoricalData': False, 'jhNoModel': True}
-[04:48:49] https://www.justhodl.ai/ofr.html?nocache=7405 -> 200 len=90037 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': 'B17A:36EB24:DC289:F910A:6B1B7F7F', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000118-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:49]     markers: {'No model feeds this section': True, 'generateMockHistoricalData': False, 'jhNoModel': True}
-[04:48:49] https://elmooro.github.io/si/ofr.html -> 200 len=90037 {'Server': 'cloudflare', 'Last-Modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'X-GitHub-Request-Id': 'D69E:35341E:FF7CC:11F270:6B1B80B1', 'Age': '0', 'X-Served-By': 'cache-iad-kiad7000122-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:49]     markers: {'No model feeds this section': True, 'generateMockHistoricalData': False, 'jhNoModel': True}
-[04:48:49] https://elmooro.github.io/si/ofr.html?nocache=7405 -> 200 len=90037 {'Server': 'cloudflare', 'Last-Modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'X-GitHub-Request-Id': 'D69E:35341E:FF7CC:11F270:6B1B80B1', 'Age': '0', 'X-Served-By': 'cache-iad-kiad7000179-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:49]     markers: {'No model feeds this section': True, 'generateMockHistoricalData': False, 'jhNoModel': True}
-[04:48:49] https://justhodl.ai/treasury-auctions.html -> 200 len=91994 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': '6710:239D36:E0889:FD8E9:6B1B7F8C', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000151-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:49]     markers: {'ops 7401': True, 'fillMissingInstruments': True}
-[04:48:49] https://justhodl.ai/treasury-auctions.html?nocache=7405 -> 200 len=91994 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': '6710:239D36:E0889:FD8E9:6B1B7F8C', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000118-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:49]     markers: {'ops 7401': True, 'fillMissingInstruments': True}
-[04:48:49] https://www.justhodl.ai/treasury-auctions.html -> 200 len=91994 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': '6710:239D36:E0889:FD8E9:6B1B7F8C', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000118-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:49]     markers: {'ops 7401': True, 'fillMissingInstruments': True}
-[04:48:49] https://www.justhodl.ai/treasury-auctions.html?nocache=7405 -> 200 len=91994 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': '6710:239D36:E0889:FD8E9:6B1B7F8C', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000151-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:49]     markers: {'ops 7401': True, 'fillMissingInstruments': True}
-[04:48:50] https://elmooro.github.io/si/treasury-auctions.html -> 200 len=91994 {'Server': 'cloudflare', 'Last-Modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'X-GitHub-Request-Id': '44A4:379C0A:1FD65D:231B49:6B1B80B1', 'Age': '0', 'X-Served-By': 'cache-iad-kiad7000179-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:50]     markers: {'ops 7401': True, 'fillMissingInstruments': True}
-[04:48:50] https://elmooro.github.io/si/treasury-auctions.html?nocache=7405 -> 200 len=91994 {'Server': 'cloudflare', 'Last-Modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'X-GitHub-Request-Id': '44A4:379C0A:1FD65D:231B49:6B1B80B1', 'Age': '0', 'X-Served-By': 'cache-iad-kiad7000053-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:50]     markers: {'ops 7401': True, 'fillMissingInstruments': True}
-[04:48:50] https://justhodl.ai/archive/macroeconomic-platform.html -> 200 len=122719 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': '9CD0:137280:2146DC:246C76:6B1B7F97', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000151-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:50]     markers: {'No model feeds this section': True, 'generateRandomWalk': False, '/series?id=fred:': False}
-[04:48:50] https://justhodl.ai/archive/macroeconomic-platform.html?nocache=7405 -> 200 len=122719 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': '9CD0:137280:2146DC:246C76:6B1B7F97', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000024-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:50]     markers: {'No model feeds this section': True, 'generateRandomWalk': False, '/series?id=fred:': False}
-[04:48:50] https://www.justhodl.ai/archive/macroeconomic-platform.html -> 200 len=122719 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': '9CD0:137280:2146DC:246C76:6B1B7F97', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000156-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:50]     markers: {'No model feeds this section': True, 'generateRandomWalk': False, '/series?id=fred:': False}
-[04:48:50] https://www.justhodl.ai/archive/macroeconomic-platform.html?nocache=7405 -> 200 len=122719 {'Server': 'cloudflare', 'last-modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'x-github-request-id': '9CD0:137280:2146DC:246C76:6B1B7F97', 'Age': '0', 'x-served-by': 'cache-iad-kiad7000151-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:50]     markers: {'No model feeds this section': True, 'generateRandomWalk': False, '/series?id=fred:': False}
-[04:48:50] https://elmooro.github.io/si/archive/macroeconomic-platform.html -> 200 len=122719 {'Server': 'cloudflare', 'Last-Modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'X-GitHub-Request-Id': '7604:2647B9:DED60:FE6F1:6B1B80B0', 'Age': '0', 'X-Served-By': 'cache-iad-kiad7000122-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:50]     markers: {'No model feeds this section': True, 'generateRandomWalk': False, '/series?id=fred:': False}
-[04:48:50] https://elmooro.github.io/si/archive/macroeconomic-platform.html?nocache=7405 -> 200 len=122719 {'Server': 'cloudflare', 'Last-Modified': 'Fri, 11 Dec 2026 04:33:58 GMT', 'Cache-Control': 'max-age=600', 'X-GitHub-Request-Id': '7604:2647B9:DED60:FE6F1:6B1B80B0', 'Age': '0', 'X-Served-By': 'cache-iad-kiad7000179-IAD', 'cf-cache-status': 'DYNAMIC'}
-[04:48:50]     markers: {'No model feeds this section': True, 'generateRandomWalk': False, '/series?id=fred:': False}
-[04:48:50] ✅ read only
+executing-against: c952111468adee1a92d8dce6be5cac987a8ed5b4
+7404 - made-up numbers: live pages in a browser
+[05:02:07] pip install playwright rc=0 
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
 
-→ Report written to aws/ops/reports/latest/ops_7405_made_up_numbers_served_pages.md
+[05:02:08] data/google-trends.json: version=2.0.0 generated=2026-12-11T04:15:25.225714+00:00 fear=40.7 trending=10 loaded=6
+── sentiment.html ──
+[05:02:26] ✅ sentiment.html loads (HTTP 200)
+[05:02:38] fear cell='40.7' trending cell='10' indices text='INDEX\tCURRENT\tWEEK AGO\tCHANGE\tREGIME\tTERMS\nCrypto fear\t23.3\t59.7\t-36.3 pts\tTRANQUIL\t3 of 3\nEmployment stress\t64.7\t60.3\t+4.3 pts\tELEVATED\t3 of 3\nRecession fear\t35.7\t36.3\t-0.7 pts\tWATCHING\t3 of 3\nMelt-up attention\t39.3\t49.3\t-10.0 pts\tWATCHING\t3 of 3\nFed attention\t18.3\t11.0\t+7.3 pts\tTRANQUIL\t3 of 3\nAI hype\t26.0\t26.7\t-0.7 pts\tTRANQUIL\t3 of 3'
+[05:02:38] ✅ search fear index on the page (40.7) matches the Google Trends doc (40.7)
+[05:02:38] ✅ trending count on the page (10) matches the doc (10)
+[05:02:38] ✅ index rows render
+[05:02:38] ✅ the page no longer calls google-trends-agent
+[05:02:38] Math.random calls: 0 []
+[05:02:38] ✅ sentiment.html draws no random numbers in its own scripts
+[05:02:38] page errors: []
+[05:02:38] screenshot s3://justhodl-ops-private-857687956942/ops/7404-made-up-numbers/sentiment.html.png (199340 bytes)
+── ofr.html ──
+[05:02:39] ✅ ofr.html loads (HTTP 200)
+[05:02:51] ✗ the model/signal sections say plainly that nothing feeds them
+[05:02:51] Math.random calls: 0 []
+[05:02:51] ofr.html random calls (expected: chart colour only): []
+[05:02:51] page errors: ["No DOM element with id 'mainChart' exists on the page."]
+[05:02:52] screenshot s3://justhodl-ops-private-857687956942/ops/7404-made-up-numbers/ofr.html.png (252167 bytes)
+── treasury-auctions.html ──
+[05:02:53] ✅ treasury-auctions.html loads (HTTP 200)
+[05:03:05] Math.random calls: 0 []
+[05:03:05] ✅ treasury-auctions.html draws no random numbers in its own scripts
+[05:03:05] page errors: []
+[05:03:06] screenshot s3://justhodl-ops-private-857687956942/ops/7404-made-up-numbers/treasury-auctions.html.png (134573 bytes)
+── archive/macroeconomic-platform.html ──
+[05:03:06] ✅ archive/macroeconomic-platform.html loads (HTTP 200)
+[05:03:18] ✗ the model/signal sections say plainly that nothing feeds them
+[05:03:18] Math.random calls: 0 []
+[05:03:18] ✅ archive/macroeconomic-platform.html draws no random numbers in its own scripts
+[05:03:18] page errors: []
+[05:03:19] screenshot s3://justhodl-ops-private-857687956942/ops/7404-made-up-numbers/archive_macroeconomic-platform.html.png (244182 bytes)
+[05:03:19] ✗ 2 check(s) failed
+
+→ Report written to aws/ops/reports/latest/ops_7404_made_up_numbers_browser_check.md
+❌ OPS-FAIL: aws/ops/STAGED/ops_7404_made_up_numbers_browser_check.py
