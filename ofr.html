@@ -856,35 +856,6 @@
             }
         }
 
-        // Generate mock historical data for demonstration
-        function generateMockHistoricalData() {
-            const now = new Date();
-            const days = 365;
-            
-            currentData.historicalData = {};
-            
-            currentData.allIndicators.forEach(indicator => {
-                const data = [];
-                let baseValue = indicator.current_value?.value || Math.random() * 100;
-                
-                for (let i = days; i >= 0; i--) {
-                    const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
-                    const volatility = 0.02; // 2% daily volatility
-                    const change = (Math.random() - 0.5) * 2 * volatility;
-                    baseValue *= (1 + change);
-                    
-                    data.push({
-                        date: date.toISOString().split('T')[0],
-                        value: baseValue
-                    });
-                }
-                
-                currentData.historicalData[indicator.symbol] = data;
-            });
-            
-            updateHistoricalCharts();
-        }
-
         // Update historical charts for all tabs
         function updateHistoricalCharts() {
             updateCategoryHistoricalChart('financial-stress', 'financialStressChart', 'Financial Stress');
@@ -1000,123 +971,22 @@
             }
         }
 
-        // Update ML predictions
-        function updateMLPredictions() {
-            const grid = document.getElementById('mlGrid');
-            if (!grid) return;
-            
-            grid.innerHTML = '';
-            
-            // Generate ML prediction cards
-            const predictions = [
-                {
-                    name: 'Liquidity Crisis Risk',
-                    prediction: Math.random() * 100,
-                    confidence: 85 + Math.random() * 15,
-                    timeframe: '30 days'
-                },
-                {
-                    name: 'Market Volatility Spike',
-                    prediction: Math.random() * 100,
-                    confidence: 75 + Math.random() * 20,
-                    timeframe: '7 days'
-                },
-                {
-                    name: 'Credit Default Risk',
-                    prediction: Math.random() * 100,
-                    confidence: 80 + Math.random() * 15,
-                    timeframe: '90 days'
-                },
-                {
-                    name: 'Systemic Risk Index',
-                    prediction: Math.random() * 100,
-                    confidence: 90 + Math.random() * 10,
-                    timeframe: '14 days'
-                }
-            ];
-            
-            predictions.forEach(pred => {
-                const card = document.createElement('div');
-                card.className = 'data-card prediction-card';
-                
-                const riskLevel = pred.prediction > 70 ? 'negative' : pred.prediction > 40 ? 'neutral' : 'positive';
-                
-                card.innerHTML = `
-                    <div class="data-card-header">
-                        <div class="data-title">${pred.name}</div>
-                        <div class="data-source">🤖 AI</div>
-                    </div>
-                    <div class="data-value ${riskLevel}">
-                        ${pred.prediction.toFixed(1)}%
-                    </div>
-                    <div class="data-change">
-                        <span>Confidence: ${pred.confidence.toFixed(1)}%</span>
-                        <span>Timeframe: ${pred.timeframe}</span>
-                    </div>
-                `;
-                
-                grid.appendChild(card);
-            });
+        // 2026-12-11 (ops 7401, made-up numbers fix): the ML prediction and trading-signal panels were filled with
+        // Math.random() values. No real model feeds them, so they now say so instead of showing invented numbers.
+        function jhNoModel(id, isChart) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.innerHTML = '<div style="padding:18px;color:#9ca3af;font:14px Inter,system-ui,sans-serif;line-height:1.5' + (isChart ? ';text-align:center' : '') + '">No model feeds this section, so nothing is shown. Earlier versions filled it with random numbers; those were removed on Dec 11, 2026.</div>';
         }
 
+        // Update ML predictions
+        function updateMLPredictions() { jhNoModel('mlGrid', false); }
+
         // Update trading signals
-        function updateTradingSignals() {
-            const grid = document.getElementById('tradingGrid');
-            if (!grid) return;
-            
-            grid.innerHTML = '';
-            
-            // Generate trading signal cards based on OFR data
-            const signals = [
-                {
-                    name: 'Risk-Off Signal',
-                    signal: Math.random() > 0.5 ? 'BUY' : 'SELL',
-                    strength: Math.random() * 100,
-                    asset: 'Treasury Bonds'
-                },
-                {
-                    name: 'Banking Sector Alert',
-                    signal: Math.random() > 0.6 ? 'SELL' : 'HOLD',
-                    strength: Math.random() * 100,
-                    asset: 'Financial ETFs'
-                },
-                {
-                    name: 'Liquidity Play',
-                    signal: Math.random() > 0.4 ? 'BUY' : 'SELL',
-                    strength: Math.random() * 100,
-                    asset: 'Money Market'
-                },
-                {
-                    name: 'Volatility Trade',
-                    signal: Math.random() > 0.5 ? 'BUY' : 'SELL',
-                    strength: Math.random() * 100,
-                    asset: 'VIX Options'
-                }
-            ];
-            
-            signals.forEach(signal => {
-                const card = document.createElement('div');
-                card.className = 'data-card signal-card';
-                
-                const signalClass = signal.signal === 'BUY' ? 'positive' : signal.signal === 'SELL' ? 'negative' : 'neutral';
-                
-                card.innerHTML = `
-                    <div class="data-card-header">
-                        <div class="data-title">${signal.name}</div>
-                        <div class="data-source">📡 Signal</div>
-                    </div>
-                    <div class="data-value ${signalClass}">
-                        ${signal.signal}
-                    </div>
-                    <div class="data-change">
-                        <span>Strength: ${signal.strength.toFixed(1)}%</span>
-                        <span>Asset: ${signal.asset}</span>
-                    </div>
-                `;
-                
-                grid.appendChild(card);
-            });
-        }
+        function updateTradingSignals() { jhNoModel('tradingGrid', false); }
+        document.addEventListener('DOMContentLoaded', function () {
+            jhNoModel('mlGrid', false); jhNoModel('tradingGrid', false); jhNoModel('mlChart', true); jhNoModel('tradingChart', true);
+        });
 
         // Update crisis chart
         function updateCrisisChart() {
@@ -1181,130 +1051,10 @@
         }
 
         // Update ML chart
-        function updateMLChart() {
-            const chartDiv = document.getElementById('mlChart');
-            if (!chartDiv) return;
-            
-            // Generate ML prediction time series
-            const dates = [];
-            const predictions = [];
-            const confidence = [];
-            
-            for (let i = 30; i >= 0; i--) {
-                const date = new Date();
-                date.setDate(date.getDate() - i);
-                dates.push(date.toISOString().split('T')[0]);
-                predictions.push(Math.random() * 100);
-                confidence.push(80 + Math.random() * 20);
-            }
-            
-            const traces = [
-                {
-                    x: dates,
-                    y: predictions,
-                    type: 'scatter',
-                    mode: 'lines+markers',
-                    name: 'Risk Prediction',
-                    line: { color: '#00ff88', width: 3 }
-                },
-                {
-                    x: dates,
-                    y: confidence,
-                    type: 'scatter',
-                    mode: 'lines',
-                    name: 'Confidence Level',
-                    line: { color: '#00ccff', width: 2 }
-                }
-            ];
-            
-            const layout = {
-                title: 'AI Risk Predictions & Confidence',
-                paper_bgcolor: 'rgba(0, 0, 0, 0)',
-                plot_bgcolor: 'rgba(0, 0, 0, 0.3)',
-                font: { color: '#fff' },
-                xaxis: {
-                    gridcolor: 'rgba(255, 255, 255, 0.1)',
-                    tickfont: { color: '#888' }
-                },
-                yaxis: {
-                    title: 'Percentage',
-                    gridcolor: 'rgba(255, 255, 255, 0.1)',
-                    tickfont: { color: '#888' }
-                },
-                legend: { font: { color: '#fff' } }
-            };
-            
-            Plotly.newPlot('mlChart', traces, layout, {responsive: true});
-        }
+        function updateMLChart() { jhNoModel('mlChart', true); }
 
         // Update trading chart
-        function updateTradingChart() {
-            const chartDiv = document.getElementById('tradingChart');
-            if (!chartDiv) return;
-            
-            // Generate trading signals over time
-            const dates = [];
-            const buySignals = [];
-            const sellSignals = [];
-            const holdSignals = [];
-            
-            for (let i = 30; i >= 0; i--) {
-                const date = new Date();
-                date.setDate(date.getDate() - i);
-                dates.push(date.toISOString().split('T')[0]);
-                
-                const signal = Math.random();
-                buySignals.push(signal > 0.6 ? Math.random() * 100 : null);
-                sellSignals.push(signal < 0.3 ? Math.random() * 100 : null);
-                holdSignals.push(signal >= 0.3 && signal <= 0.6 ? Math.random() * 50 + 25 : null);
-            }
-            
-            const traces = [
-                {
-                    x: dates,
-                    y: buySignals,
-                    type: 'scatter',
-                    mode: 'markers',
-                    name: 'BUY Signals',
-                    marker: { color: '#00ff88', size: 10, symbol: 'triangle-up' }
-                },
-                {
-                    x: dates,
-                    y: sellSignals,
-                    type: 'scatter',
-                    mode: 'markers',
-                    name: 'SELL Signals',
-                    marker: { color: '#ff4444', size: 10, symbol: 'triangle-down' }
-                },
-                {
-                    x: dates,
-                    y: holdSignals,
-                    type: 'scatter',
-                    mode: 'markers',
-                    name: 'HOLD Signals',
-                    marker: { color: '#ffaa00', size: 8, symbol: 'circle' }
-                }
-            ];
-            
-            const layout = {
-                title: 'OFR-Based Trading Signals',
-                paper_bgcolor: 'rgba(0, 0, 0, 0)',
-                plot_bgcolor: 'rgba(0, 0, 0, 0.3)',
-                font: { color: '#fff' },
-                xaxis: {
-                    gridcolor: 'rgba(255, 255, 255, 0.1)',
-                    tickfont: { color: '#888' }
-                },
-                yaxis: {
-                    title: 'Signal Strength',
-                    gridcolor: 'rgba(255, 255, 255, 0.1)',
-                    tickfont: { color: '#888' }
-                },
-                legend: { font: { color: '#fff' } }
-            };
-            
-            Plotly.newPlot('tradingChart', traces, layout, {responsive: true});
-        }
+        function updateTradingChart() { jhNoModel('tradingChart', true); }
         
         // Update key metrics display
         function updateKeyMetrics() {

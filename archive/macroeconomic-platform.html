@@ -1542,12 +1542,12 @@
             metricsGrid.innerHTML = '';
             
             const metricConfigs = [
-                { key: 'VIXCLS', display: 'VIX', suffix: '', defaultValue: 16.57 },
-                { key: 'SP500', display: 'S&P 500', suffix: '', defaultValue: 6389.45 },
-                { key: 'DTWEXBGS', display: 'DXY', suffix: '', defaultValue: 121.61 },
-                { key: 'DGS10', display: '10Y Treasury', suffix: '%', defaultValue: 4.23 },
-                { key: 'WALCL', display: 'Fed Balance', suffix: '', isTrillions: true, defaultValue: 6640000 },
-                { key: 'TEDRATE', display: 'TED Spread', suffix: '%', defaultValue: 0.09 }
+                { key: 'VIXCLS', display: 'VIX', suffix: '' },
+                { key: 'SP500', display: 'S&P 500', suffix: '' },
+                { key: 'DTWEXBGS', display: 'DXY', suffix: '' },
+                { key: 'DGS10', display: '10Y Treasury', suffix: '%' },
+                { key: 'WALCL', display: 'Fed Balance', suffix: '', isTrillions: true },
+                { key: 'TEDRATE', display: 'TED Spread', suffix: '%' }
             ];
             
             // Add custom metrics
@@ -1561,14 +1561,14 @@
             });
             
             metricConfigs.forEach(config => {
-                const data = indicators[config.key] || { value: config.defaultValue, change: Math.random() * 4 - 2 };
+                const data = indicators[config.key] || { value: null, change: null };  // 2026-12-11: no invented fallback values
                 const card = document.createElement('div');
                 card.className = 'metric-card';
                 card.dataset.key = config.key;
                 card.dataset.value = data.value;
                 
                 // Check for spikes (>5% change)
-                const changePercent = data.change || 0;
+                const changePercent = (typeof data.change === 'number') ? data.change : null;
                 if (Math.abs(changePercent) > 5) {
                     card.classList.add(changePercent > 0 ? 'spike-alert-good' : 'spike-alert-bad');
                 }
@@ -1577,7 +1577,7 @@
                 const displayName = currentData.customNames[config.key] || config.display;
                 
                 // Format value
-                let formattedValue = data.value;
+                let formattedValue = (data.value == null) ? '—' : data.value;
                 if (config.isTrillions && data.value) {
                     formattedValue = `$${(data.value / 1000000).toFixed(2)}T`;
                 } else if (data.value) {
@@ -1600,8 +1600,8 @@
                         ${formattedValue}
                     </div>
                     <div class="metric-change ${changePercent >= 0 ? 'positive' : 'negative'}">
-                        <span>${changePercent >= 0 ? '▲' : '▼'}</span> 
-                        ${Math.abs(changePercent).toFixed(2)}%
+                        <span>${changePercent == null ? '' : (changePercent >= 0 ? '▲' : '▼')}</span> 
+                        ${changePercent == null ? '—' : Math.abs(changePercent).toFixed(2) + '%'}
                     </div>
                     <div class="metric-interpretation">
                         ${interpretation}
@@ -1652,31 +1652,26 @@
         }
         
         // NEW: Load historical data for a specific metric
+        // 2026-12-11 (ops 7401, made-up numbers fix): this used to invent 10 years of history (random walk + sine).
+        // It now reads the real stored FRED history from the JustHodl data proxy and returns nothing when there is none.
         async function loadHistoricalDataForMetric(key) {
-            // In production, this would fetch full FRED data
-            // For now, simulate with extended data
-            const days = 3650; // 10 years of data
-            const dates = [];
-            const values = [];
-            const baseValue = currentData.overview.indicators?.[key]?.value || 100;
-            
-            for (let i = days; i >= 0; i--) {
-                const date = new Date();
-                date.setDate(date.getDate() - i);
-                dates.push(date.toISOString().split('T')[0]);
-                
-                // Simulate realistic price movement
-                const randomWalk = (Math.random() - 0.5) * 2;
-                const trendComponent = Math.sin(i / 365 * Math.PI) * 10;
-                const value = baseValue * (1 + (randomWalk + trendComponent) / 100);
-                values.push(value);
+            try {
+                const r = await fetch('https://justhodl-data-proxy.raafouis.workers.dev/series?id=' + encodeURIComponent('fred:' + key));
+                const d = await r.json();
+                const obs = ((d && d.obs) || []).filter(o => o && o[1] != null && isFinite(o[1])).slice(-3650);
+                return { dates: obs.map(o => String(o[0]).slice(0, 10)), values: obs.map(o => Number(o[1])) };
+            } catch (e) {
+                console.warn('No stored history for', key, e);
+                return { dates: [], values: [] };
             }
-            
-            return { dates, values };
         }
         
         // NEW: Calculate change metrics
         function calculateChangeMetrics(data) {
+            if (!data.values.length) {
+                ['yoyChange', 'qoqChange', 'momChange', 'wowChange'].forEach(id => { const el = document.getElementById(id); if (el) { el.textContent = '—'; el.className = 'change-value'; } });
+                return;
+            }
             const current = data.values[data.values.length - 1];
             const yearAgo = data.values[data.values.length - 365] || current;
             const quarterAgo = data.values[data.values.length - 90] || current;
@@ -2208,55 +2203,26 @@
             }
         }
         
-        // Load ML Predictions (keeping original with minor enhancements)
+        // 2026-12-11 (ops 7401, made-up numbers fix): predictions and trading signals here were typed-in constants
+        // (VIX 16.57 -> 16.80, S&P 6389 -> 6396, "BUY SPY"...). No model feeds them, so the page now says so.
+        function jhNoModelNote(id, cols) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            const msg = 'No model feeds this section, so nothing is shown. The fixed predictions and signals that used to sit here were removed on Dec 11, 2026.';
+            el.innerHTML = cols ? '<tr><td colspan="' + cols + '" style="color:#9ca3af;padding:14px">' + msg + '</td></tr>'
+                                : '<div style="color:#9ca3af;padding:14px;line-height:1.5">' + msg + '</div>';
+        }
+
         async function loadPredictions() {
-            const predictions = {
-                VIX: {
-                    current: 16.57,
-                    predicted_1d: 16.80,
-                    predicted_5d: 17.60,
-                    confidence: 0.75,
-                    trend: 'STABLE'
-                },
-                SP500: {
-                    current: 6389.45,
-                    predicted_1d: 6396.67,
-                    predicted_5d: 6427.33,
-                    confidence: 0.68,
-                    trend: 'BULLISH'
-                },
-                RISK_LEVEL: {
-                    current: 'LOW',
-                    predicted_1d: 'LOW',
-                    confidence: 0.82
-                }
-            };
-            
-            currentData.predictions = predictions;
-            updatePredictionsDisplay(predictions);
+            currentData.predictions = null;
+            ['vixPrediction1d', 'sp500Prediction1d', 'trendPrediction'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = '—'; });
+            jhNoModelNote('predictionsTable', 6);
         }
         
-        // Load Trading Signals (keeping original)
         async function loadTradingSignals() {
-            const signals = [
-                {
-                    asset: 'SPY',
-                    signal: 'BUY',
-                    reason: 'VIX below 17 - Low volatility environment',
-                    strength: 'STRONG',
-                    timestamp: new Date().toISOString()
-                },
-                {
-                    asset: 'TLT',
-                    signal: 'HOLD',
-                    reason: 'Fed balance sheet stable',
-                    strength: 'MEDIUM',
-                    timestamp: new Date().toISOString()
-                }
-            ];
-            
-            currentData.signals = signals;
-            updateSignalsDisplay(signals);
+            currentData.signals = [];
+            jhNoModelNote('tradingSignals', 0);
+            jhNoModelNote('signalsTable', 5);
         }
         
         // Update risk level indicator (keeping original)
@@ -2286,8 +2252,8 @@
                 card.dataset.key = key;
                 card.dataset.value = data.value;
                 
-                // Calculate percentage change (simulated for now)
-                const changePercent = data.change || (Math.random() * 6 - 3);
+                // Percentage change only when the feed gives one (2026-12-11: random fallback removed)
+                const changePercent = (typeof data.change === 'number') ? data.change : null;
                 
                 // Check for spikes
                 if (Math.abs(changePercent) > 5) {
@@ -2326,8 +2292,8 @@
                         ${formattedValue}
                     </div>
                     <div class="data-change ${changePercent >= 0 ? 'positive' : 'negative'}">
-                        <span>${changePercent >= 0 ? '▲' : '▼'}</span> 
-                        ${Math.abs(changePercent).toFixed(2)}%
+                        <span>${changePercent == null ? '' : (changePercent >= 0 ? '▲' : '▼')}</span> 
+                        ${changePercent == null ? '—' : Math.abs(changePercent).toFixed(2) + '%'}
                     </div>
                     <div class="metric-interpretation">
                         ${interpretation}
@@ -2411,8 +2377,8 @@
                 card.dataset.key = key;
                 card.dataset.value = data.value;
                 
-                // Calculate percentage change (simulated for now)
-                const changePercent = data.change || (Math.random() * 6 - 3);
+                // Percentage change only when the feed gives one (2026-12-11: random fallback removed)
+                const changePercent = (typeof data.change === 'number') ? data.change : null;
                 
                 // Check for spikes
                 if (Math.abs(changePercent) > 5) {
@@ -2462,8 +2428,8 @@
                         ${formattedValue}
                     </div>
                     <div class="data-change ${changePercent >= 0 ? 'positive' : 'negative'}">
-                        <span>${changePercent >= 0 ? '▲' : '▼'}</span> 
-                        ${Math.abs(changePercent).toFixed(2)}%
+                        <span>${changePercent == null ? '' : (changePercent >= 0 ? '▲' : '▼')}</span> 
+                        ${changePercent == null ? '—' : Math.abs(changePercent).toFixed(2) + '%'}
                     </div>
                     <div class="metric-interpretation">
                         ${interpretation}
@@ -2508,16 +2474,18 @@
         function updateMainChart(indicators) {
             const traces = [];
             
-            if (indicators.VIXCLS) {
-                traces.push({
-                    x: generateDateRange(30),
-                    y: generateRandomWalk(indicators.VIXCLS.value, 0.5, 30),
+            // 2026-12-11: real VIX closes (stored FRED history), not a random walk around today's value
+            loadHistoricalDataForMetric('VIXCLS').then(h => {
+                if (!h.values.length) return;
+                Plotly.addTraces('mainChart', [{
+                    x: h.dates.slice(-30),
+                    y: h.values.slice(-30),
                     type: 'scatter',
                     mode: 'lines',
                     name: 'VIX',
                     line: { color: '#00ff88', width: 2 }
-                });
-            }
+                }]);
+            });
             
             Plotly.newPlot('mainChart', traces, {
                 title: 'Market Overview - Real-Time Data',
@@ -2545,22 +2513,22 @@
                 container.appendChild(chartDiv);
             }
             
-            const balance = data.analysis?.balance_sheet_size || 6640843;
-            
-            const trace = {
-                x: generateDateRange(90),
-                y: generateRandomWalk(balance/1000000, 0.01, 90),
-                type: 'scatter',
-                mode: 'lines',
-                name: 'Fed Balance Sheet ($T)',
-                line: { color: '#00ccff', width: 2 }
-            };
-            
-            Plotly.newPlot('fedChart', [trace], {
-                title: 'Federal Reserve Balance Sheet Trend',
-                paper_bgcolor: 'rgba(0, 0, 0, 0)',
-                plot_bgcolor: 'rgba(0, 0, 0, 0.3)',
-                font: { color: '#fff' }
+            // 2026-12-11: real weekly Fed balance sheet (FRED WALCL, $ millions), not a random walk
+            loadHistoricalDataForMetric('WALCL').then(h => {
+                const trace = {
+                    x: h.dates.slice(-26),
+                    y: h.values.slice(-26).map(v => v / 1000000),
+                    type: 'scatter',
+                    mode: 'lines',
+                    name: 'Fed Balance Sheet ($T)',
+                    line: { color: '#00ccff', width: 2 }
+                };
+                Plotly.newPlot('fedChart', h.values.length ? [trace] : [], {
+                    title: h.values.length ? 'Federal Reserve Balance Sheet Trend' : 'Federal Reserve Balance Sheet: no stored history',
+                    paper_bgcolor: 'rgba(0, 0, 0, 0)',
+                    plot_bgcolor: 'rgba(0, 0, 0, 0.3)',
+                    font: { color: '#fff' }
+                });
             });
         }
         
@@ -2574,14 +2542,19 @@
                 container.appendChild(chartDiv);
             }
             
-            const riskScore = data.risk_assessment?.risk_score || 0;
-            
+            // 2026-12-11: bars come from the live feed only; the fixed numbers that used to stand in are gone
+            const ind = (currentData.overview && currentData.overview.indicators) || {};
+            const bars = [['VIX', 'VIXCLS'], ['TED Spread', 'TEDRATE'], ['Term Spread', 'T10Y2Y'], ['Credit Spread', 'BAMLH0A0HYM2']]
+                .filter(([, k]) => ind[k] && typeof ind[k].value === 'number')
+                .map(([label, k]) => [label, ind[k].value]);
+            const riskScore = data.risk_assessment?.risk_score;
+            if (typeof riskScore === 'number') bars.push(['Risk Score', riskScore]);
             const trace = {
-                x: ['VIX', 'TED Spread', 'Term Spread', 'Credit Spread', 'Risk Score'],
-                y: [16.57, 0.09, 2.1, 3.5, riskScore],
+                x: bars.map(b => b[0]),
+                y: bars.map(b => b[1]),
                 type: 'bar',
                 marker: {
-                    color: ['#00ff88', '#00ff88', '#ffaa00', '#ffaa00', riskScore > 5 ? '#ff4444' : '#00ff88']
+                    color: bars.map(b => (b[0] === 'Risk Score' && b[1] > 5) ? '#ff4444' : '#00ff88')
                 }
             };
             
@@ -2798,18 +2771,6 @@
             }
             
             return dates;
-        }
-        
-        function generateRandomWalk(startValue, volatility, days) {
-            const values = [startValue];
-            
-            for (let i = 1; i < days; i++) {
-                const change = (Math.random() - 0.5) * volatility * 2;
-                const newValue = values[i - 1] * (1 + change / 100);
-                values.push(parseFloat(newValue.toFixed(2)));
-            }
-            
-            return values;
         }
         
         // Initialize on page load

@@ -42,7 +42,7 @@ const AGENT_LAMBDAS = {
   'bea':             'https://hnqqkbf7y6avoda5v4rexwk3440ibbru.lambda-url.us-east-1.on.aws/',
   'manufacturing':   'https://atjkdhikbinborcc2pujbs3jxm0iugqe.lambda-url.us-east-1.on.aws/',
   'banking':         'https://iru4ado3aki625pnswcpycrniq0ctjba.lambda-url.us-east-1.on.aws/',
-  'trends':          'https://ohmu2l54tpbgm6jk7e5s6q3jpe0cqvij.lambda-url.us-east-1.on.aws/',
+  // 'trends' removed 2026-12-11 (ops 7401): google-trends-agent made up every value. Real Google Trends: /data/google-trends.json
   'sentiment':       'https://rtfrjcj43osvg4u4vza5bhf4pm0udfmo.lambda-url.us-east-1.on.aws/',
   'secretary':       'https://nqzbtg3pnxhcyj4rdlmft2vu4y0xxfvk.lambda-url.us-east-1.on.aws/',
   'chart-data':      'https://zsgb72zf4ayw6ajw7phbyq6wzq0haobh.lambda-url.us-east-1.on.aws/',

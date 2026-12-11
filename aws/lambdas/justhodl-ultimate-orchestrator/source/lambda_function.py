@@ -24,7 +24,7 @@ AGENTS = {
     "bls-labor": {"url": "https://sc7wgo5xmcfgekvdwz7puk55f40ovfzg.lambda-url.us-east-1.on.aws/", "method": "POST", "timeout": 8},
     "volatility-monitor": {"url": "https://w4bvakowhpbkvy3mqkzp66xfaa0kpfqi.lambda-url.us-east-1.on.aws/", "method": "POST", "timeout": 8},
     "bond-indices": {"url": "https://s57bexwijusq7jukyxishguffe0nukpw.lambda-url.us-east-1.on.aws/", "method": "POST", "timeout": 8},
-    "google-trends": {"url": "https://ohmu2l54tpbgm6jk7e5s6q3jpe0cqvij.lambda-url.us-east-1.on.aws/", "method": "POST", "timeout": 8},
+    # "google-trends" removed 2026-12-11 (ops 7401): google-trends-agent made up every value; real Google Trends is data/google-trends.json
     "news-sentiment": {"url": "https://kcm6voksx75rzhyxkblfagcbeq0fxdyb.lambda-url.us-east-1.on.aws/", "method": "POST", "timeout": 8},
     "manufacturing": {"url": "https://atjkdhikbinborcc2pujbs3jxm0iugqe.lambda-url.us-east-1.on.aws/", "method": "POST", "timeout": 8},
     "bea-economic": {"url": "https://hnqqkbf7y6avoda5v4rexwk3440ibbru.lambda-url.us-east-1.on.aws/", "method": "POST", "timeout": 8},

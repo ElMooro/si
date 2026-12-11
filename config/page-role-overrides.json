@@ -469,7 +469,7 @@
     },
     "sentiment.html": {
       "role": "ENGINE_PAGE",
-      "reason": "Explicitly named two producers and two API routes; shared AI/liquidity scripts are supporting context. sentiment/data.json is source-bound but root data/data.json must not be fabricated.",
+      "reason": "Names two producers: news sentiment via the Worker /agent/sentiment route and real Google Trends via data/google-trends.json (justhodl-google-trends). 2026-12-11 (ops 7401): the /agent/trends route to google-trends-agent, which made up every value, was removed. Shared AI/liquidity scripts are supporting context.",
       "evidence": [
         {
           "file": "sentiment.html",
@@ -479,39 +479,28 @@
         {
           "file": "sentiment.html",
           "line": 173,
-          "supports": "Two Worker API routes"
+          "supports": "Worker sentiment route and the google-trends document"
         },
         {
           "file": "cloudflare/workers/justhodl-ai-proxy/src/index.js",
-          "line": 44,
-          "supports": "Trends route"
-        },
-        {
-          "file": "cloudflare/workers/justhodl-ai-proxy/src/index.js",
-          "line": 45,
+          "line": 46,
           "supports": "Sentiment route"
+        },
+        {
+          "file": "aws/lambdas/justhodl-google-trends/source/lambda_function.py",
+          "line": 46,
+          "supports": "Writes data/google-trends.json"
         }
       ],
       "primary_engines": [
         "justhodl-news-sentiment",
-        "google-trends-agent"
+        "justhodl-google-trends"
       ],
       "api_responses": [
         {
           "engine": "justhodl-news-sentiment",
           "origin": "https://api.justhodl.ai",
           "pathname": "/agent/sentiment",
-          "methods": [
-            "GET"
-          ],
-          "query": {},
-          "owner_authenticated": false,
-          "source_identity": "reviewed source association; live deployed identity unverified"
-        },
-        {
-          "engine": "google-trends-agent",
-          "origin": "https://api.justhodl.ai",
-          "pathname": "/agent/trends",
           "methods": [
             "GET"
           ],
