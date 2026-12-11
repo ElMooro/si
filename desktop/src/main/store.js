@@ -2,13 +2,16 @@
 // Small JSON settings file in the user's app-data folder (window size, tabs, favourites, ...).
 const fs = require('fs');
 const path = require('path');
+const F = require('../shared/favs');
 
 const DEFAULTS = {
   bounds: { width: 1600, height: 960 },
   maximized: true,
   sidebarCollapsed: false,
   collapsedSections: [],
-  favorites: [],          // item ids: 'desk:plumbing', 'page:/x.html', 'engine:name'
+  favorites: [],          // item ids in his order: 'desk:plumbing', 'page:/x.html', 'engine:name'
+  favColors: {},          // item id -> 'red' | 'orange' | 'yellow' | 'green' | 'blue'
+  favFilter: '',          // '' = all favourites, or one colour
   recent: [],             // item ids, newest first
   tabs: [],               // urls of the page tabs open when the app closed (chart tab is always first)
   activeTab: 0,
@@ -24,6 +27,9 @@ class Store {
       const raw = JSON.parse(fs.readFileSync(this.file, 'utf8'));
       if (raw && typeof raw === 'object') this.data = { ...DEFAULTS, ...raw };
     } catch (e) { /* first run */ }
+    const c = F.clean(this.data.favorites, this.data.favColors);   // older settings had favourites without colours
+    this.data.favorites = c.favorites; this.data.favColors = c.colors;
+    if (this.data.favFilter && this.data.favFilter !== 'none' && !F.isColor(this.data.favFilter)) this.data.favFilter = '';
     this._t = null;
   }
   get(k) { return this.data[k]; }
@@ -46,9 +52,20 @@ class Store {
   }
   toggleFavorite(id) {
     const f = this.data.favorites || [];
-    this.set('favorites', f.includes(id) ? f.filter(x => x !== id) : [...f, id]);
-    return this.data.favorites.includes(id);
+    if (f.includes(id)) return this.removeFavorite(id), false;
+    this.set('favorites', [...f, id]);
+    return true;
   }
+  _favs(r) { this.data.favorites = r.favorites; this.data.favColors = r.colors; this.save(); }
+  setFavoriteColor(id, color) { this._favs(F.setColor(this.data.favorites, this.data.favColors, id, color)); }
+  removeFavorite(id) { this._favs(F.remove(this.data.favorites, this.data.favColors, id)); }
+  // how: -1 / +1 = one step up or down inside its colour; { target, after } = drop next to another favourite
+  moveFavorite(id, how) {
+    const f = this.data.favorites, c = this.data.favColors;
+    const next = typeof how === 'number' ? F.step(f, c, id, how) : how && typeof how.target === 'string' ? F.place(f, c, id, how.target, !!how.after) : f;
+    this.set('favorites', next);
+  }
+  setFavoriteFilter(v) { this.set('favFilter', v === 'none' || F.isColor(v) ? v : ''); }
 }
 
 module.exports = { Store, DEFAULTS };

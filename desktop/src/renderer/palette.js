@@ -83,7 +83,7 @@ function run() {
   if (!q.trim()) {
     if (P.mode === 'all') {
       const byId = new Map(P.all.map(x => [x.id, x]));
-      const fav = (P.prefs.favorites || []).map(id => byId.get(id)).filter(Boolean);
+      const fav = JHFavs.sorted(P.prefs.favorites || [], P.prefs.favColors || {}).map(id => byId.get(id)).filter(Boolean);
       const rec = (P.prefs.recent || []).map(id => byId.get(id)).filter(Boolean).filter(x => !fav.includes(x)).slice(0, 8);
       const desks = P.all.filter(x => x.kind === 'desk').slice(0, 12);
       groups = [['Favourites', fav], ['Recent', rec], ['Chart desks', desks], ['Actions', P.all.filter(x => x.kind === 'action')]];

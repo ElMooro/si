@@ -184,6 +184,30 @@ try {
     await T((t, id) => t.execInTab(id, "window.jhSetMode && window.jhSetMode('price'); window.jhToggleIndicator && window.jhToggleIndicator('erev', false); 'ok'"), ct.id);
   }
 
+  // ---- favourites with colour tags: red on top, one colour at a time, his own order ----
+  {
+    const favOrder = () => shell.evaluate(() => [...document.querySelectorAll('.sec[data-sec="_fav"] .it[data-id]')].map(e => e.dataset.id + '|' + e.dataset.fav));
+    const ids = await shell.evaluate(() => [...document.querySelectorAll('.sec:not([data-sec="_fav"]):not([data-sec="_recent"]) .it[data-id]')].slice(0, 4).map(e => e.dataset.id));
+    for (const [c, i] of [['blue', 0], ['red', 1], ['yellow', 2], ['red', 3]]) {
+      const row = shell.locator(`.sec:not([data-sec="_fav"]) .it[data-id="${ids[i]}"]`).first();
+      await row.hover(); await row.locator('.a-fav').click();
+      await shell.locator(`#fav-picker [data-fcolor="${c}"]`).click();
+      await sleep(300);
+    }
+    const o1 = await favOrder();
+    check('colour-tagged favourites sort red, then yellow, then blue, newest red on top', JSON.stringify(o1) === JSON.stringify([ids[3] + '|red', ids[1] + '|red', ids[2] + '|yellow', ids[0] + '|blue']), o1);
+    const r = shell.locator(`.sec[data-sec="_fav"] .it[data-id="${ids[3]}"]`); await r.hover(); await r.locator('.a-down').click(); await sleep(300);
+    const o2 = await favOrder();
+    check('a favourite moves down inside its colour', o2[0] === ids[1] + '|red' && o2[1] === ids[3] + '|red', o2);
+    await shell.locator('[data-ffilter="red"]').click(); await sleep(300);
+    const o3 = await favOrder();
+    check('the red button shows only red favourites', o3.length === 2 && o3.every(x => x.endsWith('|red')), o3);
+    await windowShot('08-favourites');
+    await shell.locator('[data-ffilter="red"]').click(); await sleep(300);
+    const saved = await T((t) => t.prefs());
+    check('favourite colours and order are saved', saved.favorites[0] === ids[1] && saved.favColors[ids[1]] === 'red', { favorites: saved.favorites, favColors: saved.favColors });
+  }
+
   // ---- back to the chart with Ctrl+H, menu collapse ----
   await shell.locator('#home-item').click();
   const s3 = await T((t) => t.tabs());

@@ -112,6 +112,8 @@ function prefs() {
     sidebarCollapsed: store.get('sidebarCollapsed'),
     collapsedSections: store.get('collapsedSections'),
     favorites: store.get('favorites'),
+    favColors: store.get('favColors'),
+    favFilter: store.get('favFilter'),
     recent: store.get('recent'),
     deskOpens: store.get('deskOpens'),
   };
@@ -352,6 +354,15 @@ function wireIpc() {
     store.set('collapsedSections', [...s]);
   });
   ipcMain.handle('fav:toggle', (e, id) => { if (!fromAppShell(e)) return null; store.toggleFavorite(String(id)); send('prefs', prefs()); return prefs(); });
+  ipcMain.handle('fav:color', (e, id, color) => { if (!fromAppShell(e) || typeof id !== 'string') return null; store.setFavoriteColor(id, String(color || '')); send('prefs', prefs()); return prefs(); });
+  ipcMain.handle('fav:remove', (e, id) => { if (!fromAppShell(e) || typeof id !== 'string') return null; store.removeFavorite(id); send('prefs', prefs()); return prefs(); });
+  ipcMain.handle('fav:move', (e, id, how) => {
+    if (!fromAppShell(e) || typeof id !== 'string') return null;
+    const h = how === -1 || how === 1 ? how : how && typeof how.target === 'string' ? { target: how.target, after: !!how.after } : null;
+    if (h !== null) store.moveFavorite(id, h);
+    send('prefs', prefs()); return prefs();
+  });
+  ipcMain.handle('fav:filter', (e, v) => { if (!fromAppShell(e)) return null; store.setFavoriteFilter(String(v || '')); send('prefs', prefs()); return prefs(); });
   ipcMain.on('pref:deskOpens', (e, v) => { if (fromAppShell(e) && (v === 'chart' || v === 'tab')) { store.set('deskOpens', v); send('prefs', prefs()); } });
   ipcMain.on('palette:open', (e, mode, q) => { if (fromAppShell(e)) openPalette(mode || 'all', q || ''); });
   ipcMain.on('palette:close', (e) => { if (fromAppShell(e)) closePalette(); });
@@ -484,6 +495,7 @@ app.whenReady().then(() => {
       chartLayout: (n) => chartLayout(n),
       chartStudy: (id, on) => chartStudy(id, on),
       snapshot: () => snapshot(),
+      prefs: () => prefs(),
     };
   }
 });

@@ -161,8 +161,30 @@
     (o.lines || []).forEach(function (l) { g += '<line class="jgl-th ' + (l.cls || '') + '" x1="' + L + '" x2="' + (w - R) + '" y1="' + Y(l.y).toFixed(1) + '" y2="' + Y(l.y).toFixed(1) + '"/><text class="jgl-thl" x="' + (L + 6) + '" y="' + (Y(l.y) - 4).toFixed(1) + '">' + esc(l.label) + '</text>'; });
     (o.series || []).forEach(function (se, si) { var d = ''; se.y.forEach(function (v, k) { if (fin(v)) d += (d ? 'L' : 'M') + X(k).toFixed(1) + ' ' + Y(v).toFixed(1); }); g += '<path class="jgl-ln s' + si + (se.cls ? ' ' + se.cls : '') + '" d="' + d + '"/>'; if (!se.cls) s = se; });
     if (s) { for (i = s.y.length - 1; i >= 0; i--) if (fin(s.y[i])) { g += '<circle class="jgl-pt" cx="' + X(i).toFixed(1) + '" cy="' + Y(s.y[i]).toFixed(1) + '" r="4"/>'; break; } }
-    charts[id] = { x: o.x, series: (o.series || []).filter(function (se) { return !se.quiet; }), bars: o.bars || null, barName: o.barName, fmt: fmt, L: L, R: R, w: w, n: n };
+    charts[id] = { x: o.x, series: (o.series || []).filter(function (se) { return !se.quiet; }), bars: o.bars || null, barName: o.barName, fmt: fmt, L: L, R: R, w: w, n: n, o: o };
     return '<div class="jgl-chart" data-chart="' + id + '"><div class="jgl-read" aria-live="polite">' + esc(o.hint || 'Move over the chart to read a day.') + '</div><svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(o.label || '') + '">' + g + '<line class="jgl-cross" y1="' + T + '" y2="' + (h - B) + '" x1="-9" x2="-9"/></svg></div>';
+  }
+  /* Value / % change / YoY % switch on each chart (jh-chart-modes.js draws the switch and does the maths; this redraws).
+     Log-scale charts (their own ticks) keep their scale and get no switch. */
+  function views(host) {
+    if (typeof document === 'undefined') return;
+    [].forEach.call(host.querySelectorAll('.jgl-chart[data-chart]'), function (box) {
+      var c = charts[box.getAttribute('data-chart')], o = c && c.o;
+      if (!o || o.ticks || !o.x || o.x.length < 6) return;
+      var ser = (o.series || []).map(function (se) { return se.y; }).concat(o.bars ? [o.bars] : []);
+      if (!ser.length) return;
+      (window.__jhcmQ = window.__jhcmQ || []).push([box, { x: o.x, series: ser, draw: function (ys, m, f) {
+        var o2 = {}, k;
+        for (k in o) if (Object.prototype.hasOwnProperty.call(o, k)) o2[k] = o[k];
+        o2.series = (o.series || []).map(function (se, i) { var s2 = {}, j; for (j in se) if (Object.prototype.hasOwnProperty.call(se, j)) s2[j] = se[j]; s2.y = ys[i]; return s2; });
+        if (o.bars) o2.bars = ys[ys.length - 1];
+        if (m !== 'v') { o2.lines = []; o2.min = null; o2.max = null; o2.barBase = 0; o2.fmt = f.pct; o2.hint = o.hint === ' ' ? ' ' : (m === 'yoy' ? 'Change from the same date a year earlier.' : 'Change from the point before.'); }
+        var t = document.createElement('div'); t.innerHTML = chart(o2);
+        var nb = t.firstChild;
+        if (nb && nb.getAttribute && nb.getAttribute('data-chart')) { box.setAttribute('data-chart', nb.getAttribute('data-chart')); box.innerHTML = nb.innerHTML; }
+        else box.innerHTML = t.innerHTML;
+      } }]);
+    });
   }
   function readout(id, k) { var c = charts[id]; if (!c) return ''; var parts = [nice(c.x[k]) + ', ' + String(c.x[k]).slice(0, 4)]; if (c.bars && fin(c.bars[k])) parts.push((c.barName || 'value') + ' ' + c.fmt(c.bars[k])); c.series.forEach(function (s) { if (fin(s.y[k])) parts.push(s.name + ' ' + c.fmt(s.y[k])); }); return parts.join(DOT); }
   function gauge(v, label, sub) {
@@ -339,6 +361,7 @@
     Promise.all(A.docs.map(function (u, i) { return win.fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u.split('/').pop() + ' answered ' + r.status); return r.json(); }).catch(function (e) { if (A.optional && i >= A.optional) return null; throw e; }); })).then(function (docs) {
       var M = A.model(docs, new Date().toISOString());
       host.querySelector('[data-body]').innerHTML = A.draw(M);
+      views(host);
       host.querySelector('[data-st]').textContent = 'drawn from this page\u2019s own documents' + (M.asOf ? DOT + 'written ' + stamp(M.asOf) : '');
       host.__jgl = M;
       if (A.wire) A.wire(host, M);
