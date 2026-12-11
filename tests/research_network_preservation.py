@@ -14,8 +14,6 @@ def preceding_source(path, text=None):
     if not path.is_absolute(): path = ROOT / path
     relative = path.relative_to(ROOT).as_posix()
     text = path.read_text(encoding='utf-8') if text is None else text
-    from sentiment_google_trends_preservation import preceding_source as before_trends
-    text = before_trends(path, text)
     from massive_door_preservation import preceding_source as before_door
     text = before_door(path, text)
     from risk_composite_preservation import preceding_source as before_risk
