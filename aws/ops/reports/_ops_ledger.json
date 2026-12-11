@@ -5895,6 +5895,13 @@
    "sha256": "f5f7238726a46c4211d72e0e19f8332c8ab18bb5c1f7174db99fa231024fd8fe",
    "status": "success"
   },
+  "aws/ops/pending/ops_7441_industry_desk_failures_why.py": {
+   "commit": "dac446dd81ff9633cdea025b1ea93c1295a3c66e",
+   "recorded_at": "2026-12-11T17:05:06Z",
+   "run_id": "48831689706",
+   "sha256": "08e414fa420713d66d7091a7e9cf92dd15e86e69a28a312e69d5c8a13a38fc0e",
+   "status": "success"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
