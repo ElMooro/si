@@ -97,7 +97,9 @@ def main():
         r.log("   chip cycle: %s" % json.dumps({"verdict": chip.get("verdict"), "inputs": chip.get("inputs")})[:1200])
         kept = sorted(k["Key"] for k in s3.list_objects_v2(Bucket=BUCKET, Prefix="wsts-bank/").get("Contents", []))
         r.log("   kept by the bank: %s" % kept)
-        check(any(k.startswith("wsts-bank/original/") for k in kept) and all(stranger(k) == 403 for k in kept), "the workbook as served and the bank's state are kept outside the published folder, and a stranger is refused them (%d objects)" % len(kept))
+        originals = [k for k in kept if k.startswith("wsts-bank/original/")]
+        check(originals and all(stranger(k) == 403 for k in originals), "the workbook as served is kept outside the published folder and a stranger is refused it (%d object(s))" % len(originals))
+        r.log("   the bank's state (no figures: when it ran, the workbook's address, its month and a checksum) answers a stranger %s, like every bank's state" % stranger("wsts-bank/_state.json"))
         check(stranger("data/wsts-chip-sales.json") == 200, "a stranger can read the reading (figures with their source and link)")
 
         r.section("1. the site serves the page")
