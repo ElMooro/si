@@ -69,7 +69,7 @@
     h += tile("Footprints selling · $1B+", pct(f.selling_share_pct, 0), (bv["STRONG SELLING"] || 0) + " strong, " + (bv.SELLING || 0) + " selling; mean score " + sgn(f.mean_score, 1), "dn");
     h += tile("Tape accumulation", pct(tp.accumulation_share_pct, 0), "of " + (tp.stocks || "—") + " stocks; " + pct(tp.distribution_share_pct, 0) + " under distribution", num(tp.accumulation_share_pct) > num(tp.distribution_share_pct) ? "up" : "dn");
     h += tile("13F managers, net", signedUsd(i13.net_usd), (i13.managers || "—") + " managers, quarter to " + esc(i13.period || "—") + ": bought " + usd(i13.bought_usd) + ", sold " + usd(i13.sold_usd), num(i13.net_usd) >= 0 ? "up" : "dn");
-    h += tile("Mutual funds (N-PORT), net", signedUsd(fn.net), (fn.funds || "—") + " funds, " + esc(fn.period || "") + "; fund flow " + signedUsd(fn.flow), num(fn.net) >= 0 ? "up" : "dn");
+    h += tile("Mutual funds (N-PORT), net", signedUsd(fn.net), (fn.funds || "—") + " funds, reports to " + esc(fn.period && typeof fn.period === "object" ? (fn.period.newest_report || "") : (fn.period || "")) + "; money into the funds " + signedUsd(fn.flow), num(fn.net) >= 0 ? "up" : "dn");
     h += tile("ETF creations, 5 days", signedUsd(ef.w5), "20 days " + signedUsd(ef.w20) + "; " + (ef.in5 || 0) + " funds in, " + (ef.out5 || 0) + " out", num(ef.w5) >= 0 ? "up" : "dn");
     h += tile("Insider buys, " + (ins.window_days || 45) + " days", pct(ins.buy_share_pct, 0), (ins.buys || 0) + " buys (" + usd(ins.bought) + ") vs " + (ins.sells || 0) + " sells (" + usd(ins.sold) + ")");
     h += tile("Dark pool share", pct(dp.ats_pct_of_volume), "week " + esc(dp.week || "—") + "; off exchange " + pct(dp.off_exchange_pct_of_volume) + " · shown, not scored");
@@ -194,7 +194,7 @@
     if (br && br.fee != null) side.push("<li><b>Borrow</b>: fee " + pct(br.fee, 2) + (br.available != null ? ", " + Number(br.available).toLocaleString() + " shares on offer" : "") + ". <a href=\"/borrow-cost.html\">Borrow cost</a></li>");
     var ftd = x.ftd;
     if (ftd && ftd.usd) side.push("<li><b>Fails to deliver</b>: " + usd(ftd.usd) + (ftd.date ? " on " + esc(ftd.date) : "") + ". <a href=\"/fails-to-deliver.html\">Fails to deliver</a></li>");
-    (x.congress || []).slice(0, 6).forEach(function (c) { side.push("<li><b>Congress</b>: " + esc(c.filer || "") + " " + esc(c.type || "") + " " + esc(c.amount || "") + " on " + esc(c.tx_date || "") + "</li>"); });
+    (x.congress || []).slice(0, 6).forEach(function (c) { side.push("<li><b>Congress</b>: " + esc(c.who || c.filer || "a senator") + ", " + esc(c.type || "") + " " + esc(c.amount || "") + (c.date || c.tx_date ? " on " + esc(c.date || c.tx_date) : "") + "</li>"); });
     if (side.length) h += '<h3 class="fp-part">Shown, not scored</h3><ul class="fp-list">' + side.join("") + "</ul>";
     h += '<p class="fp-note">As of ' + esc(x.as_of || "") + ". Each footprint has its own clock: the tape and ETF flows are daily, insiders and 5% holders cover 45 days, 13F and fund holdings are the last reported quarter.</p></div>";
     return h;

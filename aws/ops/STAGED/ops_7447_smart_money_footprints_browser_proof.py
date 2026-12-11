@@ -29,9 +29,9 @@ sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_7447_smart_money_footprints_browser_proof"
 BUCKET = "justhodl-dashboard-live"
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
-LOOK = """() => { const t = id => { const e = document.getElementById(id); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }, n = sel => document.querySelectorAll(sel).length;
+LOOK = """() => { const cot = [...document.querySelectorAll('#fp-market table tbody tr')].map(r => r.innerText.replace(/\\s+/g, ' ').trim()); const t = id => { const e = document.getElementById(id); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }, n = sel => document.querySelectorAll(sel).length;
   return { asof: t('fp-asof'), tiles: [...document.querySelectorAll('#fp-market .fp-tile')].map(e => e.innerText.replace(/\\s+/g, ' ').trim()),
-    cot: n('#fp-market table tbody tr'), hist: n('#fp-history polyline'), histNote: t('fp-history'),
+    cot: n('#fp-market table tbody tr'), cot0: cot[0] || null, hist: n('#fp-history polyline'), histNote: t('fp-history'),
     tabs: [...document.querySelectorAll('#fp-boards .fp-tab')].map(b => b.innerText.replace(/\\s+/g, ' ').trim() + (b.classList.contains('on') ? ' (on)' : '')),
     boardRows: n('#fp-boards tbody tr'), board0: ((document.querySelector('#fp-boards tbody tr') || {}).innerText || '').replace(/\\s+/g, ' ').trim(),
     sectors: n('#fp-sectors tbody tr'), sector0: ((document.querySelector('#fp-sectors tbody tr') || {}).innerText || '').replace(/\\s+/g, ' ').trim(),
@@ -77,9 +77,9 @@ def main():
         page_ok = False
         for _ in range(40):
             try:
-                html, js = fetch(BASE + "/smart-money-footprints.html?t=%d" % (time.time() * 1000)), fetch(BASE + "/jh-smart-money-footprints.js?v=20261211b&t=%d" % (time.time() * 1000))
+                html, js = fetch(BASE + "/smart-money-footprints.html?t=%d" % (time.time() * 1000)), fetch(BASE + "/jh-smart-money-footprints.js?v=20261211d&t=%d" % (time.time() * 1000))
                 eng = fetch(BASE + "/jh-chart-engine.js?t=%d" % (time.time() * 1000))
-                if 'id="fp-find"' in html and "JHSmartMoneyFootprints" in js and "btn-smfp" in eng:
+                if 'id="fp-find"' in html and "v=20261211d" in html and "c.who" in js and "btn-smfp" in eng:
                     page_ok = True
                     break
             except Exception:  # noqa: BLE001
@@ -133,6 +133,7 @@ def main():
             want = "%.0f%%" % m["footprints"]["buying_share_pct"]
             check(len(x.get("tiles") or []) == 9 and want in (x.get("tiles") or [""])[0], "nine market tiles; the first shows the engine's buying share %s" % want)
             check(x.get("cot") == len(m.get("cot") or []), "index futures positioning: %s rows, the engine has %s" % (x.get("cot"), len(m.get("cot") or [])))
+            check("object Object" not in " ".join(x.get("tiles") or []) and "p\u2014" not in (x.get("cot0") or "") and "percentile" in (x.get("cot0") or ""), "every tile and futures row reads in words: %s" % x.get("cot0"))
             r.log("history: %s lines; %s" % (x.get("hist"), (x.get("histNote") or "")[:200]))
             check(x.get("boardRows") == len(doc["boards"]["buying"]) and x["board0"].startswith(doc["boards"]["buying"][0]["t"]),
                   "the Buying board: %s rows, first %s" % (x.get("boardRows"), x.get("board0")[:160]))
