@@ -64,6 +64,18 @@ class MarketModelTests(unittest.TestCase):
             s=stock();mutate(s)
             with self.assertRaises(ValueError):equity(s,NOW)
 
+    def test_session_stamped_at_two_utc_is_the_same_session_2026_12_11(self):
+        # Massive's /v2/aggs day bars arrive at 02:00 UTC of the session date from the 2026-12-07 session.
+        s=stock()
+        for r in s['response']['results']:
+            day=datetime.fromtimestamp(r['t']/1000,timezone.utc).astimezone(ET).date()
+            r['t']=int(datetime(day.year,day.month,day.day,2,tzinfo=timezone.utc).timestamp()*1000)
+        moved=equity(s,NOW);base=equity(stock(),NOW)
+        for key in ('date','period_start','observed_at','history','changes','price'):
+            self.assertEqual(moved[key],base[key],key)
+        s['response']['results'][0]['t']+=60000
+        with self.assertRaises(ValueError):equity(s,NOW)
+
     def test_no_false_baseline_no_missing_volume_zero_and_expiration(self):
         s=stock();s['response']['results']=s['response']['results'][:3];s['response']['resultsCount']=3
         s['response']['results'][0].pop('v');out=equity(s,NOW)

@@ -90,6 +90,20 @@ def comparison(rows, target, current, tolerance=7):
             'baseline_lookback_limit_days': tolerance, 'baseline_source_row': base['source_row'] if base else None}
 
 
+def session_day(stamp):
+    """The session a daily aggregate names, or None when the stamp is not a daily bar's. Polygon (Massive) stamped a
+    day bar at New York's midnight of its session; from the 2026-12-07 session the same /v2/aggs bars arrive at
+    02:00 UTC on the session date (21:00 or 22:00 New York the evening before), which the midnight-only check
+    refused, so every equity in the daily report and every sector replay failed from 2026-12-07 (2026-12-11).
+    The bar is still placed at its session's New York midnight downstream; any other stamp stays refused."""
+    if not (stamp.hour or stamp.minute or stamp.second or stamp.microsecond):
+        return stamp.date()
+    utc = stamp.astimezone(timezone.utc)
+    if utc.hour == 2 and not (utc.minute or utc.second or utc.microsecond):
+        return utc.date()
+    return None
+
+
 def equity(source, generated_at):
     provider = (source.get('evidence') or {}).get('provider')
     if provider not in EQUITY_PROVIDERS:
@@ -120,9 +134,10 @@ def equity(source, generated_at):
         if int(t) != t:
             raise ValueError('noninteger aggregate timestamp')
         stamp = datetime.fromtimestamp(t/1000, timezone.utc).astimezone(ET)
-        day = stamp.date()
-        if stamp.hour or stamp.minute or stamp.second or stamp.microsecond or day in seen or not start <= day <= end:
+        day = session_day(stamp)
+        if day is None or day in seen or not start <= day <= end:
             raise ValueError('duplicate, non-daily or out-of-range aggregate')
+        stamp = datetime.combine(day, datetime.min.time(), ET)
         seen.add(day)
         row = {k: number(raw[k], positive=True) for k in ('o', 'h', 'l', 'c')}
         if not row['l'] <= min(row['o'], row['c']) <= max(row['o'], row['c']) <= row['h']:
