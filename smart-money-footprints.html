@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smart money footprints · JustHodl.AI</title>
-<meta name="description" content="Who is buying, selling and accumulating each stock: the tape, 13F managers, mutual funds, ETF creations, insiders, 5% holders, chart campaign marks, short interest and buybacks, combined into one daily footprint per stock and for the whole market.">
+<meta name="description" content="Who is buying, selling and accumulating every stock, ETF and asset (gold, silver, metals, oil, farm goods, Treasuries, currencies, bitcoin): the tape, 13F managers, mutual funds, ETF inflows and outflows, futures positioning, insiders, 5% holders, short interest, buybacks and leverage, combined into one daily footprint.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>👣</text></svg>">
 <style>
 :root{
@@ -83,7 +83,7 @@ h3.fp-part{font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;text-tr
 <div class="container">
   <header>
     <h1>Smart money footprints</h1>
-    <p class="subtitle">Who is buying, selling and accumulating each stock. Nine footprints, each read from free public data, are combined into one daily score from -100 to +100: the daily tape's accumulation and distribution, 13F managers, mutual funds (N-PORT), ETF creations, insiders (Form 4), 5% holders (13D/G), the chart's accumulation and distribution marks, short interest and buybacks. Dark pools, fails to deliver, the borrow fee and Congress trades are shown beside each stock but never scored, because none of them says who bought or sold.</p>
+    <p class="subtitle">Who is buying, selling and accumulating every stock, every ETF and every asset: gold, silver and the other metals, oil and gas, farm goods, stock indexes, Treasuries and credit, currencies, bitcoin and ether, volatility and real estate. For an asset the footprints are the big money's futures positioning (CFTC), the money into and out of its ETFs, the tape of those ETFs, 13F managers and, for crypto, coins moved onto or off exchanges. Leveraged bets and borrowed money have their own panel. For a stock, nine footprints, each read from free public data, are combined into one daily score from -100 to +100: the daily tape's accumulation and distribution, 13F managers, mutual funds (N-PORT), ETF creations, insiders (Form 4), 5% holders (13D/G), the chart's accumulation and distribution marks, short interest and buybacks. Dark pools, fails to deliver, the borrow fee and Congress trades are shown beside each stock but never scored, because none of them says who bought or sold.</p>
     <nav class="crumbs">
       <a href="/institutional-money.html">Institutional money</a>
       <a href="/13f.html">13F book</a>
@@ -96,15 +96,24 @@ h3.fp-part{font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;text-tr
   </header>
 
   <form id="fp-find" data-jh-chrome="1" autocomplete="off">
-    <label for="fp-ticker">A stock</label>
-    <input id="fp-ticker" name="t" type="search" placeholder="NVDA" aria-label="Ticker of a stock" maxlength="12">
+    <label for="fp-ticker">A stock or ETF</label>
+    <input id="fp-ticker" name="t" type="search" placeholder="NVDA, GLD, IBIT" aria-label="Ticker of a stock or ETF" maxlength="12">
     <button type="submit">Open</button>
     <button type="button" id="fp-from-chart" hidden></button>
   </form>
   <p class="fp-asof" id="fp-asof">Reading the footprints…</p>
   <section id="fp-stock" data-jh-chrome="1"></section>
 
-  <h2>The whole market <span class="sub">companies worth $1B or more; each panel keeps its own date</span></h2>
+  <h2>Every asset <span class="sub">metals, energy, farm goods, indexes, bonds, currencies, crypto, volatility, real estate</span></h2>
+  <section id="fp-assets" data-jh-chrome="1"><p class="fp-none">Reading…</p></section>
+
+  <h2>ETF inflows and outflows <span class="sub">money into and out of every US ETF, from creations and redemptions</span></h2>
+  <section id="fp-flows" data-jh-chrome="1"><p class="fp-none">Reading…</p></section>
+
+  <h2>Leverage <span class="sub">margin debt, hedge funds in futures, leveraged ETF bets, crypto leverage</span></h2>
+  <section id="fp-leverage" data-jh-chrome="1"><p class="fp-none">Reading…</p></section>
+
+  <h2>The whole stock market <span class="sub">companies worth $1B or more; each panel keeps its own date</span></h2>
   <section id="fp-market" data-jh-chrome="1"><p class="fp-none">Reading…</p></section>
   <section id="fp-history" data-jh-chrome="1"></section>
 
@@ -117,11 +126,14 @@ h3.fp-part{font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;text-tr
   <h2>Every stock <span class="sub">sort by any column</span></h2>
   <section id="fp-all" data-jh-chrome="1"><p class="fp-none">Reading…</p></section>
 
+  <h2>Every ETF <span class="sub">sort by any column; click a ticker for its footprints</span></h2>
+  <section id="fp-etfs" data-jh-chrome="1"><p class="fp-none">Reading…</p></section>
+
   <h2>How it is built</h2>
   <section id="fp-about" data-jh-chrome="1"></section>
 </div>
 
-<script src="/jh-smart-money-footprints.js?v=20261211d"></script>
+<script src="/jh-smart-money-footprints.js?v=20261211e"></script>
 <script>
 (function(){ if(window.JHSmartMoneyFootprints) window.JHSmartMoneyFootprints.mount(); })();
 </script>
