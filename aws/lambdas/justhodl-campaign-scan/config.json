@@ -4,7 +4,7 @@
   "timeout": 900,
   "handler": "lambda_function.lambda_handler",
   "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "Every listed stock and plain ETF the chart's Accumulation, Bottom and Distribution icons would mark: the chart's own climax, cycle-low, end-of-accumulation and distribution scans over the Polygon EOD bank, into data/campaign-scan.json; reads S3 only.",
+  "description": "Every stock and plain ETF the chart's Accumulation, Bottom and Distribution icons would mark, and each one's tape accumulation/distribution read, from the Polygon EOD bank into data/campaign-scan.json and data/campaign-scan/tape.json; S3 only.",
   "env": {
     "S3_BUCKET": "justhodl-dashboard-live",
     "OUT_KEY": "data/campaign-scan.json",
@@ -14,7 +14,8 @@
     "BOTTOM_SESSIONS": "126",
     "ACCUM_SESSIONS": "63",
     "DIST_SESSIONS": "63",
-    "THREADS": "16"
+    "THREADS": "16",
+    "TAPE_KEY": "data/campaign-scan/tape.json"
   },
   "eventbridge_scheduler": {
     "schedule_name": "justhodl-campaign-scan-daily",

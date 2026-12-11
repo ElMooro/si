@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1536,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Smart money footprints: every stock's 13F, N-PORT, Form 4, 13D/G, ETF creation, tape accumulation, campaign mark, short interest and buyback reads side by side, scored -100..+100, into data/smart-money-footprints*.json; reads S3 only.",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-smart-money-footprints-daily",
+  "cron": "cron(50 22 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Smart money footprints, daily 22:50 UTC: after the ownership feed (21:37), the COT desk (22:10) and the morning campaign scan's tape table."
+ }
+}

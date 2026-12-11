@@ -41,6 +41,7 @@ BOOK = []
 sys.modules["bank_enrich"] = SimpleNamespace(rows=lambda fields=None, where=None, limit=None: [dict(r) for r in BOOK])
 
 import chart_scans as S          # noqa: E402
+import leaders_tape as T         # noqa: E402
 import lambda_function as LF     # noqa: E402
 
 BARS = json.load(open(os.path.join(ROOT, "tests", "fixtures", "campaign-scan-bars.json")))["bars"]
@@ -312,9 +313,17 @@ def test_handler_publishes_and_changes_follow():
         n0 = len(BEGUN)
         res = LF.lambda_handler({"trigger": "first-light"}, SimpleNamespace(get_remaining_time_in_millis=lambda: 600000))
         doc = json.loads(s3.store[LF.OUT_KEY])
-        ok("handler writes the feed once and passes the trigger cap", res["statusCode"] == 200 and s3.puts == [LF.OUT_KEY] and len(BEGUN) == n0 + 1 and doc["trigger"] == {"kind": "first-light"}
+        ok("handler writes the feed once and passes the trigger cap", res["statusCode"] == 200 and s3.puts == [LF.OUT_KEY, LF.TAPE_KEY] and len(BEGUN) == n0 + 1 and doc["trigger"] == {"kind": "first-light"}
            and res["bottom"] == doc["counts"]["bottom"]["n"] and res["scanned"] == 6)
+        tape = json.loads(s3.store[LF.TAPE_KEY])
+        at = {c: i for i, c in enumerate(tape["columns"])}
+        scored = [r for r in tape["rows"] if r[at["score"]] is not None]
+        ok("the tape table carries every scanned symbol, scored -100..+100 with the leaders' grade", len(tape["rows"]) == res["scanned"] and scored
+           and all(-100 <= r[at["score"]] <= 100 and r[at["grade"]] == T.ad_grade(r[at["score"]]) for r in scored) and tape["as_of"] == doc["as_of"], json.dumps(tape["rows"][:2]))
+        ok("the feed counts the tape bands and points at the table", doc["tape"]["key"] == LF.TAPE_KEY and sum(b["n"] for b in doc["tape"]["bands"].values()) == doc["tape"]["stocks"]
+           and "_tape_doc" not in doc)
         again = LF.build(s3, datetime(2026, 11, 19, 9, 0, tzinfo=timezone.utc), log=lambda m: None)
+        again.pop("_tape_doc", None)
         ok("the same session keeps the change record", again["changes"] == doc["changes"])
         prev = json.loads(s3.store[LF.OUT_KEY])
         prev["as_of"] = "2026-11-17"

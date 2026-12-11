@@ -42,11 +42,13 @@ import polygon_bankfirst    # aws/shared: the Polygon EOD bank's layout (ROOT, M
 import chart_scans as S     # the chart's own scans, ported; parity is a test
 import leaders_tape as T    # the leaders engine's pure tape module, byte-identical copy: own_history, rebase, separation_cut
 
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 CONTRACT = "campaign-scan.v1"
 ENGINE = "justhodl-campaign-scan"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = os.environ.get("OUT_KEY", "data/campaign-scan.json")
+TAPE_KEY = os.environ.get("TAPE_KEY", "data/campaign-scan/tape.json")   # every scanned symbol's tape accumulation / distribution read (1.1.0)
+TAPE_COLS = ["t", "kind", "sector", "mcap", "score", "grade", "label", "cmf21", "cmf63", "ud50", "obv63", "acc_days", "dist_days", "delta_21", "px", "date"]
 BOTTOM_KEY = "data/bottom.json"
 BANK_SPLITS_ROOT = "data/warm/polygon-bank/splits/"
 MIN_DV = float(os.environ.get("MIN_DOLLAR_VOL", "250000"))       # 20-session average dollar volume a name must trade to be scanned
@@ -414,8 +416,9 @@ def rows_of(meta, bars, harvest=None, jump=None):
     return out
 
 
-def one_ticker(s3, meta, recorded, harvest, bank_last_ord, listings, first_bar, on_refused=None):
-    """(status, rows, note): read, repair and scan one symbol."""
+def one_ticker(s3, meta, recorded, harvest, bank_last_ord, listings, first_bar, on_refused=None, on_tape=None):
+    """(status, rows, note): read, repair and scan one symbol. on_tape(ticker, read) takes the leaders engine's tape
+    accumulation / distribution read (leaders_tape.ad_block) of the same repaired bars, for every scanned symbol."""
     raw = read_bars(s3, meta["ticker"])
     if not raw:
         return "unbanked", {}, None
@@ -433,8 +436,56 @@ def one_ticker(s3, meta, recorded, harvest, bank_last_ord, listings, first_bar, 
         return "stale", {}, bars[-1]["date"]
     if len(bars) < MIN_SESSIONS:
         return "short", {}, len(bars)
+    if on_tape:
+        on_tape(meta["ticker"], dict(T.ad_block(bars), px=bars[-1]["c"], date=bars[-1]["date"]))
     return "scanned", rows_of(meta, bars, harvest, flagged_jump(T.jumps_of(bars, ev))), len(bars)
 
+
+
+# ---------------------------------------------------------------------------------------------------------- tape (1.1.0)
+TAPE_BANDS = (("strong_accumulation", 60.0, None), ("accumulation", 20.0, 60.0), ("neutral", -20.0, 20.0), ("distribution", -60.0, -20.0), ("strong_distribution", None, -60.0))
+
+
+def tape_band(score):
+    for name, lo, hi in TAPE_BANDS:
+        if (lo is None or score >= lo) and (hi is None or score < hi):
+            return name
+    return None
+
+
+def tape_summary(tape, universe, as_of):
+    """How many scanned stocks (common stocks only) the tape reads as accumulated or distributed, and the market value in each band."""
+    bands = {name: {"n": 0, "mcap": 0.0} for name, _, _ in TAPE_BANDS}
+    n = 0
+    for t, r in tape.items():
+        m = universe.get(t) or {}
+        if m.get("kind") != "stock" or r.get("score") is None:
+            continue
+        n += 1
+        b = bands[tape_band(r["score"])]
+        b["n"] += 1
+        b["mcap"] += m.get("mcap") or 0.0
+    for b in bands.values():
+        b["mcap"] = round(b["mcap"])
+    acc = bands["strong_accumulation"]["n"] + bands["accumulation"]["n"]
+    dist = bands["strong_distribution"]["n"] + bands["distribution"]["n"]
+    return {"key": TAPE_KEY, "as_of": as_of, "stocks": n, "bands": bands, "accumulation_share_pct": _r(100.0 * acc / n, 1) if n else None,
+            "distribution_share_pct": _r(100.0 * dist / n, 1) if n else None,
+            "rule": "The leaders engine's tape read (leaders_tape.ad_read): Chaikin money flow over 21 and 63 sessions, up / down volume over 50, "
+                    "on-balance volume over 63 and accumulation minus distribution sessions over 25, -100..+100; +20 and +60 mark accumulation "
+                    "and strong accumulation, -20 and -60 distribution."}
+
+
+def tape_doc(tape, universe, as_of, now):
+    rows = []
+    for t in sorted(tape):
+        r, m = tape[t], universe.get(t) or {}
+        rows.append([t, m.get("kind"), m.get("sector"), m.get("mcap"), r.get("score"), r.get("grade"), r.get("label"), r.get("cmf21"), r.get("cmf63"),
+                     r.get("ud50"), r.get("obv63"), r.get("acc_days"), r.get("dist_days"), r.get("delta_21"), r.get("px"), r.get("date")])
+    return {"engine": ENGINE, "version": VERSION, "contract": "campaign-scan-tape.v1", "generated_at": now.isoformat(timespec="seconds"), "as_of": as_of,
+            "note": "Every symbol the campaign scan read, with the leaders engine's tape accumulation / distribution read of the same split-repaired "
+                    "bars. score -100..+100 (grade A >= +60, B >= +20, D <= -20, E <= -60, else C); delta_21 is the score now minus 21 sessions ago.",
+            "columns": TAPE_COLS, "rows": rows}
 
 # --------------------------------------------------------------------------------------------------------------- build
 def summarize(rows, key):
@@ -507,13 +558,13 @@ def build(s3, now, log=print, remaining_s=600.0):
 
     status, boards, notes = {}, {b: [] for b in BOARDS}, {"stale": [], "short": 0, "unbanked": 0, "unreadable": 0}
     scanned_by_kind, scanned_by_sector, sessions_read = {"stock": 0, "etf": 0}, {}, []
-    split_refused = {}
+    split_refused, tape = {}, {}
 
     def work(t):
         if time.time() > deadline:
             return t, "timeout", {}, None
         try:
-            st, rows, note = one_ticker(s3, universe[t], recorded.get(t), harvest.get(t), order, listings, first_bar, split_refused.__setitem__)
+            st, rows, note = one_ticker(s3, universe[t], recorded.get(t), harvest.get(t), order, listings, first_bar, split_refused.__setitem__, tape.__setitem__)
             return t, st, rows, note
         except Exception as exc:  # noqa: BLE001
             return t, "error", {}, "%s: %s" % (type(exc).__name__, str(exc)[:100])
@@ -573,6 +624,8 @@ def build(s3, now, log=print, remaining_s=600.0):
         "n_errors": len(errors), "errors": errors[:40],
     }
     out["changes"] = changes_since(prev, boards, bank_last)
+    out["tape"] = tape_summary(tape, universe, bank_last)
+    out["_tape_doc"] = tape_doc(tape, universe, bank_last, now)
     out["run_seconds"] = round(time.time() - started, 1)
     log("campaign-scan: %d scanned of %d eligible (%s) in %.1fs" % (n_scanned, len(universe), json.dumps(status), out["run_seconds"]))
     return out
@@ -589,7 +642,9 @@ def lambda_handler(event, context):
     out = build(s3, now, remaining_s=remaining)
     trig = event.get("trigger") if isinstance(event, dict) else None
     out["trigger"] = {"kind": trig or "scheduled"}
+    tape_table = out.pop("_tape_doc")
     n = put_json(s3, OUT_KEY, out)
+    put_json(s3, TAPE_KEY, tape_table)
     c = out["counts"]
     print("campaign-scan %s: accumulation %d, bottom %d, distribution %d of %d scanned; %d bytes, %.1fs, errors %d" % (
         out["as_of"], c["accumulation"]["n"], c["bottom"]["n"], c["distribution"]["n"], out["universe"]["scanned"], n, out["run_seconds"], out["n_errors"]))
