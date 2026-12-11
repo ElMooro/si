@@ -100,13 +100,22 @@ def main():
         wins = Counter()
         for i in items:
             cw = i.get("check_windows", {}).get("L") or []
-            wins[tuple(sorted(int(list(x.values())[0]) for x in cw))] += 1
+            wins[tuple(sorted(str(list(x.values())[0]) for x in cw))] += 1
         r.log("window sets %s" % dict(wins.most_common(15)))
         types = Counter(v(i, "signal_type") for i in items)
         r.log("signal types %d; top %s" % (len(types), types.most_common(25)))
         # samples
-        for want in ("pending", "complete"):
-            smp = [i for i in items if v(i, "status") == want][:2]
+        groups = {"pending": [i for i in items if v(i, "status") == "pending"][:2],
+                  "complete": [i for i in items if v(i, "status") == "complete"][:1],
+                  "no_status": [i for i in items if v(i, "status") is None][:2],
+                  "ma_ticker": [i for i in items if v(i, "measure_against") == "ticker"][:1],
+                  "ma_tvb": [i for i in items if v(i, "measure_against") == "ticker_vs_benchmark"][:1],
+                  "btc": [i for i in items if v(i, "measure_against") == "BTC-USD"][:1],
+                  "bench_true": [i for i in items if (i.get("benchmark") or {}).get("BOOL") is True][:1],
+                  "graded": [i for i in items if v(i, "status") == "graded"][:1]}
+        r.log("no_status signal types %s" % Counter(v(i, "signal_type") for i in items if v(i, "status") is None).most_common(15))
+        r.log("measure_against=ticker types %s" % Counter(v(i, "signal_type") for i in items if v(i, "measure_against") in ("ticker", "ticker_vs_benchmark", "basket_vs_benchmark")).most_common(15))
+        for want, smp in groups.items():
             for i in smp:
                 full = ddb.get_item(TableName="justhodl-signals", Key={"signal_id": i["signal_id"]})["Item"]
                 txt = json.dumps(full, default=str)
