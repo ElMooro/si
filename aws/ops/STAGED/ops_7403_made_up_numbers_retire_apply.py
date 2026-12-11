@@ -7,7 +7,8 @@ import importlib.util
 import sys
 
 HERE = Path(__file__).resolve().parent
-_spec = importlib.util.spec_from_file_location("ops7402", HERE / "ops_7402_made_up_numbers_retire_dry_run.py")
+_src = next(p for p in (HERE / "ops_7402_made_up_numbers_retire_dry_run.py", HERE.parent / "ran" / "ops_7402_made_up_numbers_retire_dry_run.py") if p.exists())
+_spec = importlib.util.spec_from_file_location("ops7402", _src)
 _m = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_m)
 
