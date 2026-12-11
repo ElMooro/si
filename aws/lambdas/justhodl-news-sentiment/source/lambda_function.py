@@ -136,13 +136,15 @@ def lambda_handler(event, context):
 
     score_started = time.time()
     all_scores = {}
+    names = {s["symbol"]: s.get("name") or "" for s in stocks}
     for sym, hl in headlines_by_sym.items():
-        scored = score_headlines(hl)
+        scored = score_headlines(hl, names.get(sym, ""), sym)
         if scored:
             all_scores[sym] = {
                 "sentimentScore": scored["score"],
                 "sentimentSignal": scored["signal"],
                 "sentimentReason": scored["reason"],
+                "lawFirmNotices": scored["law_firm_notices"],
             }
     headlines_total = sum(len(hl) for hl in headlines_by_sym.values())
     print(f"  scored {len(all_scores)} stocks, {headlines_total} headlines "
@@ -158,6 +160,7 @@ def lambda_handler(event, context):
             "sentimentScore": scored["sentimentScore"] if scored else 0.0,
             "sentimentSignal": scored["sentimentSignal"] if scored else "neutral",
             "sentimentReason": scored["sentimentReason"] if scored else "",
+            "lawFirmNotices": scored["lawFirmNotices"] if scored else 0,
             "headlines": headlines_by_sym.get(sym, []),
             "hasNews": bool(headlines_by_sym.get(sym)),
         })

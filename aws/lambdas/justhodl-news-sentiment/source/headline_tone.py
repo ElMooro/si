@@ -26,6 +26,9 @@ Method (finance-headline-lexicon v1)
   Headlines with no tone words count as 0, so one loud headline among many
   quiet ones gives a small score.
 * Signal: bullish at score >= 0.15, bearish at score <= -0.15, else neutral.
+* Words from the company's own name are ignored ("Expand Energy" is not
+  "expand"), and law-firm press releases that solicit investors for a class
+  action count once per stock, since the same suit is often posted many times.
 """
 from __future__ import annotations
 
@@ -96,6 +99,11 @@ write-down restatement resign resigns resigned ousted turmoil
 NEGATIONS = frozenset({"not", "no", "never", "without", "fails", "failed",
                        "fail", "didn't", "doesn't", "isn't", "won't", "can't"})
 
+_SOLICITATION = re.compile(
+    r"(investors? who (lost|purchased|bought|acquired)|encourages? .{0,60}investors|alerts? investors|reminds? investors|"
+    r"notifies .{0,40}investors|investor alert|shareholder alert|lead plaintiff|seek (a )?leadership role|"
+    r"secure counsel|important deadline|law firm|attorneys?|class action (lawsuit )?(filed|deadline|reminder))",
+    re.IGNORECASE)
 _DATE_PREFIX = re.compile(r"^\[\d{4}-\d{2}-\d{2}\]\s*")
 _TOKEN = re.compile(r"[a-z0-9][a-z0-9'\-]*")
 
@@ -104,7 +112,13 @@ def _negated(tokens: list[str], index: int) -> bool:
     return any(t in NEGATIONS for t in tokens[max(0, index - 3):index])
 
 
-def headline_tone(headline: str) -> dict:
+def is_solicitation(headline: str) -> bool:
+    """A law-firm press release asking investors to join a suit."""
+    text = _DATE_PREFIX.sub("", headline or "")
+    return bool(_SOLICITATION.search(text))
+
+
+def headline_tone(headline: str, ignore: frozenset = frozenset()) -> dict:
     """Score one headline. Returns {tone, positive, negative} with the
     matched terms, so the reason shown to readers names real words."""
     text = _DATE_PREFIX.sub("", headline or "").lower()
@@ -129,6 +143,8 @@ def headline_tone(headline: str) -> dict:
 
     tokens = _TOKEN.findall(text)
     for i, token in enumerate(tokens):
+        if token in ignore:
+            continue
         if token in POSITIVE_WORDS:
             sign = 1
         elif token in NEGATIVE_WORDS:
@@ -157,11 +173,19 @@ def _top(words: list[str], limit: int = 3) -> str:
     return ", ".join(seen[:limit])
 
 
-def score_headlines(headlines: list[str]) -> dict | None:
+def score_headlines(headlines: list[str], name: str = "", symbol: str = "") -> dict | None:
     """Score one stock from its headlines. Returns None with no headlines."""
     if not headlines:
         return None
-    tones = [headline_tone(h) for h in headlines]
+    ignore = frozenset(_TOKEN.findall(f"{name} {symbol}".lower()))
+    kept, solicitations = [], 0
+    for h in headlines:
+        if is_solicitation(h):
+            solicitations += 1
+            if solicitations > 1:
+                continue
+        kept.append(h)
+    tones = [headline_tone(h, ignore) for h in kept]
     score = sum(t["tone"] for t in tones) / len(tones)
     score = max(-1.0, min(1.0, score))
     n_pos = sum(1 for t in tones if t["tone"] > 0)
@@ -178,6 +202,8 @@ def score_headlines(headlines: list[str]) -> dict | None:
     parts = [f"{n_pos} of {len(tones)} headlines positive"
              + (f" ({_top(pos_words)})" if pos_words else ""),
              f"{n_neg} negative" + (f" ({_top(neg_words)})" if neg_words else "")]
+    if solicitations > 1:
+        parts.append(f"{solicitations} law-firm notices counted once")
     return {
         "score": round(score, 3),
         "signal": signal,
@@ -185,4 +211,5 @@ def score_headlines(headlines: list[str]) -> dict | None:
         "headlines_positive": n_pos,
         "headlines_negative": n_neg,
         "headlines_scored": len(tones),
+        "law_firm_notices": solicitations,
     }

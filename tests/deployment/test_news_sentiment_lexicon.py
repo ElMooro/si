@@ -48,6 +48,16 @@ def test_score_headlines_shape_and_bounds():
     assert -1 <= scored["score"] <= 1
     assert "beats estimates" in scored["reason"]
     assert scored["headlines_scored"] == 3
+    named = tone.score_headlines(["Expand Energy to present at conference"], "Expand Energy Corporation", "EXE")
+    assert named["score"] == 0 and named["signal"] == "neutral"
+    suits = tone.score_headlines([
+        "ROSEN Encourages Acme Corp Investors to Secure Counsel Before Important Deadline in Securities Class Action",
+        "Kaplan Fox Alerts Investors to a Deadline for a Securities Fraud Class Action Lawsuit Against Acme",
+        "Law firm reminds investors of Acme class action deadline",
+        "Acme to present at conference",
+    ], "Acme Corp", "ACME")
+    assert suits["law_firm_notices"] == 3 and suits["headlines_scored"] == 2
+    assert tone.is_solicitation("Okta shares gain as investors cheer results") is False
     bearish = tone.score_headlines(["Acme misses estimates", "Acme cuts guidance"])
     assert bearish["signal"] == "bearish" and bearish["score"] == -1.0
 
