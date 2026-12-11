@@ -208,10 +208,28 @@ def calendar_projection(a):
 # The universe document is identified by key, generated_at and the SHA-256 of its whole bytes, and only the members
 # that appear in this response are retained, so the projection replays from the publication alone.
 
-def fmp_calendar_capture(raw,received_at,start_date,end_date,universe_raw,universe_key='data/universe.json'):
-    """Retain one complete original FMP response plus the identity of the universe that admits its events."""
-    response=strict(raw)
-    if not isinstance(response,list):raise ValueError('FMP calendar response must be a list')
+FMP_ROW_CAP=4000   # FMP answers at most this many rows per request and keeps the LATEST dates, so windows stay short
+FMP_WINDOW_DAYS=7
+
+
+def fmp_calendar_windows(start,end):
+    """Consecutive inclusive windows of FMP_WINDOW_DAYS covering start..end."""
+    from datetime import timedelta
+    out=[];cursor=start
+    while cursor<=end:
+        stop=min(end,cursor+timedelta(days=FMP_WINDOW_DAYS-1));out.append((cursor.isoformat(),stop.isoformat()));cursor=stop+timedelta(days=1)
+    return out
+
+
+def fmp_calendar_capture(pages,received_at,start_date,end_date,universe_raw,universe_key='data/universe.json'):
+    """Retain every complete original FMP response (one per window) plus the identity of the universe that admits its events.
+    pages: [(window_start, window_end, raw_bytes)] covering start_date..end_date in order."""
+    if isinstance(pages,(bytes,bytearray)):pages=[(start_date,end_date,bytes(pages))]
+    response=[]
+    for _,_,raw in pages:
+        parsed=strict(raw)
+        if not isinstance(parsed,list):raise ValueError('FMP calendar response must be a list')
+        response.extend(parsed)
     uni=strict(universe_raw)
     stocks=uni.get('stocks') if isinstance(uni,dict) else None
     if not isinstance(stocks,list) or not stocks:raise ValueError('Complete universe document required')
@@ -221,12 +239,32 @@ def fmp_calendar_capture(raw,received_at,start_date,end_date,universe_raw,univer
         if isinstance(stock,dict) and stock.get('symbol') in wanted:
             members.setdefault(stock['symbol'],[]).append({'cap_bucket':stock.get('cap_bucket'),'market_cap':number(stock.get('market_cap')),'name':stock.get('name')})
     a={'contract':FMP_CALENDAR_CONTRACT,'status':'received','received_at':received_at,'endpoint':FMP_CALENDAR_ENDPOINT,
-       'start_date':start_date,'end_date':end_date,'admitted_cap_buckets':list(ADMITTED_CAP_BUCKETS),
+       'start_date':start_date,'end_date':end_date,'admitted_cap_buckets':list(ADMITTED_CAP_BUCKETS),'row_cap_per_request':FMP_ROW_CAP,
        'universe':{'key':universe_key,'generated_at':uni.get('generated_at'),'sha256':hashlib.sha256(universe_raw).hexdigest(),
                    'bytes':len(universe_raw),'n_stocks':len(stocks),'members_in_response':members},
-       'original_base64':base64.b64encode(raw).decode(),'original_bytes':len(raw),'original_sha256':hashlib.sha256(raw).hexdigest()}
+       'windows':[{'start_date':ws,'end_date':we,'original_base64':base64.b64encode(raw).decode(),'original_bytes':len(raw),
+                   'original_sha256':hashlib.sha256(raw).hexdigest()} for ws,we,raw in pages]}
     fmp_calendar_projection(a)
     return a
+
+
+def _fmp_window_rows(a):
+    """[(window, rows)] after verifying every window's whole bytes and that windows tile start..end in order."""
+    windows=a.get('windows')
+    if not isinstance(windows,list) or not windows:raise ValueError('Calendar windows required')
+    out=[];expected=day(a.get('start_date'))
+    for w in windows:
+        if not isinstance(w,dict):raise ValueError('Calendar window malformed')
+        ws,we=day(w.get('start_date')),day(w.get('end_date'))
+        if ws is None or we is None or we<ws or ws!=expected:raise ValueError('Calendar windows must tile the requested range')
+        raw=base64.b64decode(w['original_base64'],validate=True)
+        if type(w.get('original_bytes')) is not int or len(raw)!=w['original_bytes'] or len(raw)>8*1024*1024 or hashlib.sha256(raw).hexdigest()!=w.get('original_sha256'):
+            raise ValueError('Whole original calendar bytes differ')
+        p=strict(raw)
+        if not isinstance(p,list):raise ValueError('Complete bounded calendar response required')
+        out.append((w,p));expected=we+__import__('datetime').timedelta(days=1)
+    if expected-__import__('datetime').timedelta(days=1)!=day(a.get('end_date')):raise ValueError('Calendar windows must tile the requested range')
+    return out
 
 
 def fmp_calendar_original(a):
@@ -235,23 +273,23 @@ def fmp_calendar_original(a):
     if a.get('endpoint')!=FMP_CALENDAR_ENDPOINT or a.get('admitted_cap_buckets')!=list(ADMITTED_CAP_BUCKETS):
         raise ValueError('Calendar request scope differs')
     start,end=day(a.get('start_date')),day(a.get('end_date'))
-    if start is None or end is None or end<start or (end-start).days>90 or clock(a.get('received_at')) is None:
+    if start is None or end is None or end<start or (end-start).days>120 or clock(a.get('received_at')) is None:
         raise ValueError('Calendar dates and receipt clock required')
     u=a.get('universe')
     if not isinstance(u,dict) or not isinstance(u.get('sha256'),str) or not isinstance(u.get('members_in_response'),dict):
         raise ValueError('Universe identity required')
-    raw=base64.b64decode(a['original_base64'],validate=True)
-    if type(a.get('original_bytes')) is not int or len(raw)!=a['original_bytes'] or len(raw)>8*1024*1024 or hashlib.sha256(raw).hexdigest()!=a.get('original_sha256'):
-        raise ValueError('Whole original calendar bytes differ')
-    p=strict(raw)
-    if not isinstance(p,list):raise ValueError('Complete bounded calendar response required')
-    return p
+    return [row for _,rows in _fmp_window_rows(a) for row in rows]
 
 
 def fmp_calendar_projection(a):
-    p=fmp_calendar_original(a);rows=[];excluded=[];start,end=day(a['start_date']),day(a['end_date'])
-    members=a['universe']['members_in_response'];admitted=set(a['admitted_cap_buckets'])
-    for index,value in enumerate(p):
+    fmp_calendar_original(a);rows=[];excluded=[];start,end=day(a['start_date']),day(a['end_date'])
+    members=a['universe']['members_in_response'];admitted=set(a['admitted_cap_buckets']);cap=a.get('row_cap_per_request')
+    located=[];truncated=[]
+    for w,page in _fmp_window_rows(a):
+        if type(cap) is int and len(page)>=cap:truncated.append({'start_date':w['start_date'],'end_date':w['end_date'],'rows':len(page)})
+        located.extend((value,day(w['start_date']),day(w['end_date'])) for value in page)
+    p=[value for value,_,_ in located]
+    for index,(value,ws,we) in enumerate(located):
         row=value if isinstance(value,dict) else {};symbol=row.get('symbol');stamp=day(row.get('date'));reasons=[]
         entries=members.get(symbol) if isinstance(symbol,str) else None
         if not isinstance(value,dict):reasons.append('malformed_record')
@@ -260,7 +298,7 @@ def fmp_calendar_projection(a):
         elif len(entries)!=1:reasons.append('ambiguous_universe_membership')
         elif entries[0].get('cap_bucket') not in admitted:reasons.append('below_admitted_cap_bucket')
         if stamp is None:reasons.append('event_date_unreported_or_invalid')
-        elif not start<=stamp<=end:reasons.append('outside_requested_event_window')
+        elif not (start<=stamp<=end and ws<=stamp<=we):reasons.append('outside_requested_event_window')
         if reasons:
             excluded.append({'source_index':index,'reasons':reasons});continue
         member=entries[0]
@@ -271,6 +309,7 @@ def fmp_calendar_projection(a):
             'market_cap':member.get('market_cap'),'fiscal_period':None,'fiscal_year':None,'reported_currency':None,
             'reported_eps_method':None,'provider_last_updated':row.get('lastUpdated')})
     return {'rows':rows,'excluded':excluded,'received_occurrences':len(p),
-        'pagination_status':'single_request_no_pagination_reported',
+        'pagination_status':'windows_at_row_cap_may_be_incomplete' if truncated else 'every_window_below_row_cap',
+        'windows_requested':len(a['windows']),'windows_at_row_cap':truncated,
         'provider_universe_complete':False,'additional_requests':0,'market_session_qualified':False,
         'importance_definition':'FMP reports no event importance; admission is membership of the declared universe in a declared cap bucket, not forecast confidence or investment rank'}

@@ -288,7 +288,7 @@ def _legacy_lambda_handler(event=None, context=None):
 import hashlib
 from pathlib import Path
 import urllib.parse
-from estimate_observations import CONTRACT, strict, number, day, clock, envelope, dossier, calendar_capture, calendar_projection, fmp_calendar_capture, FMP_CALENDAR_ENDPOINT
+from estimate_observations import CONTRACT, strict, number, day, clock, envelope, dossier, calendar_capture, calendar_projection, fmp_calendar_capture, fmp_calendar_windows, FMP_CALENDAR_ENDPOINT
 from benzinga import _key as _calendar_key
 # Bank rung (2026-10-26; Khalid: the reviewed-contract engines each as a separate reviewed change).  The SAME FMP URL is
 # first asked of the warehouse bank (aws/shared/bank_originals -> fmp_bankfirst.answer: FMP's own shape, only when the
@@ -387,7 +387,7 @@ def _estimate_fetch(symbol):
 
 
 def _estimate_calendar_fetch():
-    """One FMP earnings-calendar request over the horizon (the Benzinga calendar behind Massive answers 403 since the
+    """FMP earnings-calendar requests over the horizon, one per 7-day window (the Benzinga calendar behind Massive answers 403 since the
     plan ended); events are admitted by the declared universe document, whose whole bytes are identified."""
     from datetime import timedelta
     if not FMP_KEY:return {'status':'credential_unavailable'}
@@ -399,15 +399,19 @@ def _estimate_calendar_fetch():
         if len(universe_raw)>64*1024*1024 or obj.get('ContentLength')!=len(universe_raw):raise ValueError('Whole universe document required')
     except Exception as exc:
         return {'status':'universe_unavailable','error_type':type(exc).__name__}
-    url=FMP_CALENDAR_ENDPOINT+'?'+urllib.parse.urlencode({'from':today.isoformat(),'to':end.isoformat()})
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self,req,fp,code,msg,headers,newurl):return None
     try:
-        request=urllib.request.Request(url,headers={'User-Agent':'jh-rev/1','apikey':FMP_KEY})
-        with urllib.request.build_opener(NoRedirect()).open(request,timeout=15) as response:raw=response.read(8*1024*1024+1)
-        if len(raw)>8*1024*1024:raise ValueError('Complete calendar response exceeds acquisition bound')
-        if FMP_KEY.encode() in raw:raise ValueError('Credential echo')
-        return fmp_calendar_capture(raw,datetime.now(timezone.utc).isoformat(),today.isoformat(),end.isoformat(),universe_raw,UNIVERSE_KEY)
+        # FMP keeps only the latest dates when a response reaches its row cap, so the horizon is read in short windows.
+        pages=[]
+        for window_start,window_end in fmp_calendar_windows(today,end):
+            url=FMP_CALENDAR_ENDPOINT+'?'+urllib.parse.urlencode({'from':window_start,'to':window_end})
+            request=urllib.request.Request(url,headers={'User-Agent':'jh-rev/1','apikey':FMP_KEY})
+            with urllib.request.build_opener(NoRedirect()).open(request,timeout=15) as response:raw=response.read(8*1024*1024+1)
+            if len(raw)>8*1024*1024:raise ValueError('Complete calendar response exceeds acquisition bound')
+            if FMP_KEY.encode() in raw:raise ValueError('Credential echo')
+            pages.append((window_start,window_end,raw))
+        return fmp_calendar_capture(pages,datetime.now(timezone.utc).isoformat(),today.isoformat(),end.isoformat(),universe_raw,UNIVERSE_KEY)
     except Exception as exc:
         code=getattr(exc,'code',None)
         return {'status':'rate_limited' if code==429 else 'authorization_unavailable' if code in (401,403) else 'unavailable',
@@ -489,7 +493,7 @@ def lambda_handler(event=None,context=None):
         records.append(record)
     selected_indices={index for index,_ in selected}
     prior_ref=_estimate_archive(previous_raw) if previous_raw is not None else None
-    out={'engine':'justhodl-estimate-revisions','version':'3.5.0','measurement_contract':CONTRACT,'source_files':_estimate_source_identity(),
+    out={'engine':'justhodl-estimate-revisions','version':'3.5.1','measurement_contract':CONTRACT,'source_files':_estimate_source_identity(),
          'generated_at':datetime.now(timezone.utc).isoformat(),'acquisition_started_at':checked.isoformat(),'checked_as_of':today,'status':'RESEARCH_ONLY',
          'estimate_transport':{'credential_location':'header','follow_redirects':False,'automatic_retries':False,'timeout_seconds':12,'max_response_bytes':1024*1024},
          'bank_rung':{'module':'bank_originals','module_identity':_estimate_bank_rung_identity(),
@@ -498,7 +502,7 @@ def lambda_handler(event=None,context=None):
          'calendar_rows':calendar,'calendar_original_http_retained':True,'calendar_acquisition':calendar_acquisition,
          'calendar_evidence':{k:v for k,v in calendar_evidence.items() if k!='rows'},
          'calendar_transport':{'credential_location':'header','follow_redirects':False,'automatic_retries':False,'timeout_seconds':15,'max_response_bytes':8*1024*1024},
-         'calendar_lineage':('Whole single FMP earnings-calendar response, admitted by declared universe membership and cap bucket; event date is not estimate target period'
+         'calendar_lineage':('Whole FMP earnings-calendar responses, one per 7-day window, admitted by declared universe membership and cap bucket; event date is not estimate target period'
                              if calendar_acquisition.get('endpoint')==FMP_CALENDAR_ENDPOINT else
                              'Whole single Benzinga response, explicit occurrence filtering and literal reported clocks; event date is not estimate target period'),
          'request_records':records,'not_selected_calendar_indices':[i for i in range(len(calendar)) if i not in selected_indices],
