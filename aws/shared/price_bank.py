@@ -1,4 +1,4 @@
-"""Dated daily closes from JustHodl's own price banks, as identified marks that can be re-verified.
+"""Dated daily closes from JustHodl's own price banks, as identified marks that can be re-verified (grading loop v5).
 
 Equities and ETFs: data/warm/polygon-full/eod/<T>.json.gz - Polygon's grouped-daily sessions transposed per ticker
 (justhodl-polygon-eod). Each row is the session Polygon published, adjusted for the splits Polygon knew when the

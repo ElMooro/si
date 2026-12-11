@@ -10,6 +10,9 @@ not depend on how often or when the job runs and nothing is waited on one signal
 since expired from the table are carried forward unchanged. Then, for signals still open in the table, newly decided
 windows are written back to the record and to justhodl-outcomes for the engines that read those (existing outcome rows
 are never overwritten), and each open signal keeps its entry close (entry_mark) once it is known.
+
+Replaces the v4 checker (live re-pricing of each open signal, ~30 KB); the shared modules price_bank and grade_ledger
+now hold the pricing and grading, so this handler is smaller by design.
 """
 import json
 import time
