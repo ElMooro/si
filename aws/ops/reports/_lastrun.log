@@ -1,14 +1,13 @@
-executing-against: 28d8ecb4d6870744800c51926454eb78d82aab93
-7439 - estimate revisions: 7-day calendar windows
-── justhodl-estimate-revisions ──
-[16:46:10] deployed 2026-12-11T16:43:28.000+0000 (code sha JesbzQuvXggb)
-[16:46:44] invoke status 200 error=None returned {"statusCode": 200, "body": "{\"measurement_contract\": \"estimate-observations.v1\", \"n_tracked\": 1467, \"n_estimate_observations\": 1671, \"archive\": {\"key\": \"data/estimate-revisions/history/6b0a9f18922f3836411613081f08e217a11776cb206659c0bd42f745f5d889b1.json\", \"sha256\": \"6b0a9f18922f3836411613081f08e217a11776cb206659c0bd42f745f5d889b1\", \"bytes\": 9893026}}"}
-[16:46:45] data/estimate-revisions.json before 2026-12-11 16:34:05+00:00, now 2026-12-11 16:46:45+00:00; generated_at 2026-12-11T16:46:43.452898+00:00
-[16:46:45] version 3.5.1 tracked 1467 requested 280 enriched 280 observations 1671 lineage Whole FMP earnings-calendar responses, one per 7-day window, admitted by declared universe membership and cap bucket; event date is not estimate target period
-[16:46:45] admitted dates 2026-12-14 to 2027-02-24; windows 11; at row cap []
-[16:46:45] first requested: [('ORCL', '2026-12-14'), ('ABVX', '2026-12-14'), ('HEI', '2026-12-15'), ('NDSN', '2026-12-15'), ('WOR', '2026-12-15'), ('JBL', '2026-12-16'), ('LEN', '2026-12-16'), ('TTC', '2026-12-16')]
-[16:46:45] calendar received 15628, excluded 14161, admitted 1467
-[16:46:45] comparisons with a prior: 0 of 1671
-[16:46:45] ✅ justhodl-estimate-revisions published again
+executing-against: 23761c29d96dbca64c64ec39e22b87d160874d05
+7440 - the daily report asks the warehouse first, 2026-12-11T16:58:18+00:00 (APPLY)
+[16:58:19] the switch before: massive=off except=['justhodl-daily-report-v3', 'justhodl-symdir'] modes={'justhodl-risk-regime': 'first'} set_by=ops_7278_massive_off_whole_fleet
+[16:58:19] backup: data/backups/switch-20261211/_switch.before-7440.json
+[16:58:19] ✅ the switch read back: massive=off, modes={'justhodl-risk-regime': 'first', 'justhodl-daily-report-v3': 'first'}, except=['justhodl-daily-report-v3', 'justhodl-symdir']
+── one run of the daily report ──
+[16:59:58] invoke 94s status=200 error=None payload={"statusCode": 200, "body": "{\"published\": true, \"generated_at\": \"2026-12-11T16:59:44.407685+00:00\", \"quality\": {\"status\": \"degraded\", \"fresh_series\": 316, \"expected_series\": 400, \"source_packet_age_seconds\": 4661.446008, \"basis\": \"observation and source acquisition age, not wrapper age\", \"macro_status\": \"degraded\", \"auxiliary_status\": \"partially_verified\"}, \"decision\": {\"verb\": \"WAIT\", \"meaning\": \"abstain\", \"reason\": \"Prospective model validation and account-specific portfolio constraints are not established by these macro observations.\", \"directio
+[16:59:58] report generated_at=2026-12-11T16:59:44.407685+00:00 status=None
+[16:59:58] quality: {"calls_eligible": false, "crypto_compiled": 25, "equities_compiled": 197, "fresh_observations": 222, "sizing_eligible": false, "source_originals_required": true, "status": "degraded"}
+[16:59:58] errors: 1 {'INVALID_SOURCE_RESPONSE': 1}
+[16:59:58] ✅ equities compiled: 197 of 198
 
-→ Report written to aws/ops/reports/latest/ops_7439_estimate_revisions_catch_up.md
+→ Report written to aws/ops/reports/latest/ops_7440_daily_report_warehouse_first.md
