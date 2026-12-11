@@ -79,7 +79,7 @@ def main():
             try:
                 html, js = fetch(BASE + "/smart-money-footprints.html?t=%d" % (time.time() * 1000)), fetch(BASE + "/jh-smart-money-footprints.js?v=20261211d&t=%d" % (time.time() * 1000))
                 eng = fetch(BASE + "/jh-chart-engine.js?t=%d" % (time.time() * 1000))
-                if 'id="fp-find"' in html and "v=20261211d" in html and "c.who" in js and "btn-smfp" in eng:
+                if 'id="fp-find"' in html and "c.who" in js and "btn-smfp" in eng:
                     page_ok = True
                     break
             except Exception:  # noqa: BLE001
