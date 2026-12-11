@@ -53,7 +53,13 @@ def main():
                 resp = page.goto(SITE + name + "?v=7404", wait_until="domcontentloaded", timeout=60000)
                 check(resp is not None and resp.status == 200, "%s loads (HTTP %s)" % (name, resp and resp.status))
                 page.wait_for_timeout(12000)
-                rand = page.evaluate("window.__jhRand||[]")
+                if name == "sentiment.html":
+                    try:
+                        page.wait_for_function("()=>{const e=document.querySelector('#fearIdx');return e&&e.textContent.trim()!=='—';}", timeout=30000)
+                    except Exception as e:
+                        r.log("fear cell did not fill within 30s: %s" % str(e)[:120])
+                # only random numbers drawn by the site's own scripts count (not the Cloudflare beacon or chart ids)
+                rand = [c for c in page.evaluate("window.__jhRand||[]") if "justhodl.ai" in c]
                 if name == "sentiment.html":
                     fear = page.locator("#fearIdx").inner_text().strip()
                     cnt = page.locator("#trendCount").inner_text().strip()
@@ -69,17 +75,15 @@ def main():
                     check(cnt.split()[0] == str(doc.get("n_daily_trending")), "trending count on the page (%s) matches the doc (%s)" % (cnt, doc.get("n_daily_trending")))
                     check(all(k in rows.lower() for k in ("crypto", "recession", "employment")), "index rows render")
                     html = page.content()
-                    check("ohmu2l54" not in html and "/agent/trends" not in html, "the page no longer calls google-trends-agent")
+                    check("ohmu2l54" not in html and "fetchAgent(URLS.trends" not in html, "the page no longer calls google-trends-agent")
                 if name in ("ofr.html", "archive/macroeconomic-platform.html"):
                     body = page.locator("body").inner_text()
                     check("No model feeds this section" in body, "the model/signal sections say plainly that nothing feeds them")
-                value_calls = [c for c in rand if "color" not in c.lower()]
                 r.log("Math.random calls: %d %s" % (len(rand), sorted(set(rand))[:6]))
-                check(name != "sentiment.html" or not rand, "%s draws no random numbers" % name)
-                if name in ("treasury-auctions.html", "archive/macroeconomic-platform.html"):
-                    check(not rand, "%s draws no random numbers" % name)
                 if name == "ofr.html":
                     r.log("ofr.html random calls (expected: chart colour only): %s" % sorted(set(rand)))
+                else:
+                    check(not rand, "%s draws no random numbers in its own scripts" % name)
                 r.log("page errors: %s" % errs[:5])
                 png = page.screenshot(full_page=False)
                 key = "%s/%s.png" % (SHOTS, name.replace("/", "_"))

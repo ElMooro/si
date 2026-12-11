@@ -277,26 +277,26 @@ async function fetchTrends(){
 }
 
 async function load(){
-  const [news, trends] = await Promise.allSettled([
-    fetchAgent(URLS.sentiment),
-    fetchTrends(),
-  ]);
-
-  let allOk = true;
-
-  if(news.status === 'fulfilled'){
-    const n = news.value;
+  // Each source renders as soon as it answers: the news agent can take a while, Google Trends is a static file.
+  let newsOk = null, trendsOk = null;
+  const pill = () => {
+    if(newsOk === null || trendsOk === null) return;
+    const ok = newsOk && trendsOk;
+    document.getElementById('statusPill').textContent = ok ? 'LIVE' : 'PARTIAL';
+    document.getElementById('statusPill').className = ok ? 'status-pill green' : 'status-pill red';
+  };
+  const news = fetchAgent(URLS.sentiment).then(n => {
     document.getElementById('newsCount').textContent = fmtNum(n.count, 0);
     document.getElementById('newsSub').textContent = n.from_cache ? 'from cache' : 'fresh scan';
     document.getElementById('cacheAge').textContent = n.age_hours != null ? n.age_hours.toFixed(1) : '—';
-  }else{
+    newsOk = true;
+  }, () => {
     document.getElementById('newsCount').textContent = '—';
     document.getElementById('newsSub').textContent = 'agent offline';
-    allOk = false;
-  }
-
-  if(trends.status === 'fulfilled'){
-    const t = trends.value || {};
+    newsOk = false;
+  }).then(pill);
+  const trends = fetchTrends().then(t => {
+    t = t || {};
     const fear = t.market_fear_index;
     document.getElementById('fearIdx').textContent = fear == null ? '—' : fmtNum(fear, 1);
     document.getElementById('fearSub').textContent = (t.composite_regime || 'no reading').replace(/_/g,' ') + (t.generated_at ? ' · ' + ageText(t.generated_at) : '');
@@ -304,15 +304,13 @@ async function load(){
     document.getElementById('idxSub').textContent = 'Google Trends · ' + (t.n_indices_loaded != null ? t.n_indices_loaded + ' of ' + (t.n_indices || 6) + ' indices loaded · ' : '') + 'last complete day vs a week earlier · 0-100, 100 = busiest day in 90 days';
     renderIndices(t);
     renderTrending(t);
-    if(!t.n_indices_loaded) allOk = false;
-  }else{
-    document.getElementById('indexBody').innerHTML = `<div class="err">⚠ Google Trends: ${escHtml(trends.reason.message)}</div>`;
-    document.getElementById('trendingBody').innerHTML = `<div class="err">⚠ Google Trends: ${escHtml(trends.reason.message)}</div>`;
-    allOk = false;
-  }
-
-  document.getElementById('statusPill').textContent = allOk ? 'LIVE' : 'PARTIAL';
-  document.getElementById('statusPill').className = allOk ? 'status-pill green' : 'status-pill red';
+    trendsOk = !!t.n_indices_loaded;
+  }, e => {
+    document.getElementById('indexBody').innerHTML = `<div class="err">⚠ Google Trends: ${escHtml(e.message)}</div>`;
+    document.getElementById('trendingBody').innerHTML = `<div class="err">⚠ Google Trends: ${escHtml(e.message)}</div>`;
+    trendsOk = false;
+  }).then(pill);
+  await Promise.allSettled([news, trends]);
 }
 
 

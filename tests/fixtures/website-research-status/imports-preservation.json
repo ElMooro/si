@@ -154,8 +154,8 @@
       "page": "sentiment.html",
       "predecessor": "tests/fixtures/website-research-status/pre513-imports/sentiment.html.txt",
       "previous_sha256": "403e302586eed47fd811938cbcdf48aa936accf9468387469df3b1254d76db35",
-      "sha256": "328dc00618a1c29610743f1e092b875e8de308a9d663a451f00f8a99b8506394",
-      "bytes": 19998,
+      "sha256": "a703bfe9ef19adbf0f60aeb49a46de06e0803c0b8509b8bf6f18e65364363c60",
+      "bytes": 20182,
       "additional_replacements": [
         [
           "    <div class=\"sub\">503-article news sentiment cache · Google search trends · crypto + finance behavioral signals · auto-refresh 5min</div>\n",
@@ -212,6 +212,22 @@
         [
           "    document.getElementById('cryptoBody').innerHTML = `<div class=\"err\">⚠ Trends: ${escHtml(trends.reason.message)}</div>`;\n    document.getElementById('financeBody').innerHTML = `<div class=\"err\">⚠ Trends: ${escHtml(trends.reason.message)}</div>`;\n",
           "    document.getElementById('indexBody').innerHTML = `<div class=\"err\">⚠ Google Trends: ${escHtml(trends.reason.message)}</div>`;\n    document.getElementById('trendingBody').innerHTML = `<div class=\"err\">⚠ Google Trends: ${escHtml(trends.reason.message)}</div>`;\n"
+        ],
+        [
+          "  const [news, trends] = await Promise.allSettled([\n    fetchAgent(URLS.sentiment),\n    fetchTrends(),\n  ]);\n\n  let allOk = true;\n\n  if(news.status === 'fulfilled'){\n    const n = news.value;\n",
+          "  // Each source renders as soon as it answers: the news agent can take a while, Google Trends is a static file.\n  let newsOk = null, trendsOk = null;\n  const pill = () => {\n    if(newsOk === null || trendsOk === null) return;\n    const ok = newsOk && trendsOk;\n    document.getElementById('statusPill').textContent = ok ? 'LIVE' : 'PARTIAL';\n    document.getElementById('statusPill').className = ok ? 'status-pill green' : 'status-pill red';\n  };\n  const news = fetchAgent(URLS.sentiment).then(n => {\n"
+        ],
+        [
+          "    document.getElementById('cacheAge').textContent = n.age_hours != null ? n.age_hours.toFixed(1) : '—';\n  }else{\n    document.getElementById('newsCount').textContent = '—';\n",
+          "    document.getElementById('cacheAge').textContent = n.age_hours != null ? n.age_hours.toFixed(1) : '—';\n    newsOk = true;\n  }, () => {\n    document.getElementById('newsCount').textContent = '—';\n"
+        ],
+        [
+          "    allOk = false;\n  }\n\n  if(trends.status === 'fulfilled'){\n    const t = trends.value || {};\n",
+          "    newsOk = false;\n  }).then(pill);\n  const trends = fetchTrends().then(t => {\n    t = t || {};\n"
+        ],
+        [
+          "    if(!t.n_indices_loaded) allOk = false;\n  }else{\n    document.getElementById('indexBody').innerHTML = `<div class=\"err\">⚠ Google Trends: ${escHtml(trends.reason.message)}</div>`;\n    document.getElementById('trendingBody').innerHTML = `<div class=\"err\">⚠ Google Trends: ${escHtml(trends.reason.message)}</div>`;\n    allOk = false;\n  }\n\n  document.getElementById('statusPill').textContent = allOk ? 'LIVE' : 'PARTIAL';\n  document.getElementById('statusPill').className = allOk ? 'status-pill green' : 'status-pill red';\n",
+          "    trendsOk = !!t.n_indices_loaded;\n  }, e => {\n    document.getElementById('indexBody').innerHTML = `<div class=\"err\">⚠ Google Trends: ${escHtml(e.message)}</div>`;\n    document.getElementById('trendingBody').innerHTML = `<div class=\"err\">⚠ Google Trends: ${escHtml(e.message)}</div>`;\n    trendsOk = false;\n  }).then(pill);\n  await Promise.allSettled([news, trends]);\n"
         ]
       ],
       "reviewed_change": "2026-12-11 ops 7401: Google Trends cells now read real data/google-trends.json (justhodl-google-trends); google-trends-agent random values removed"
