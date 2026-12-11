@@ -79,6 +79,12 @@ try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the war
 except Exception:  # noqa: BLE001 - the shim never blocks the engine
     pass
 from public_brain_projection import public_notes_block as project_notes_block
+try:  # the Massive stand-in (aws/shared/polygon_bankfirst -> massive_standin): Massive was cancelled 2026-12-11; with the
+    # fleet's switch off, its requests are answered from the warehouse in Massive's own envelope
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 
 import json
 import math

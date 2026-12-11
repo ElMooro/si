@@ -4,6 +4,12 @@ from datetime import datetime,timezone,timedelta
 from decimal import Decimal
 from _sentry_lite import track_errors
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
+try:  # the Massive stand-in (aws/shared/polygon_bankfirst -> massive_standin): Massive was cancelled 2026-12-11; with the
+    # fleet's switch off, its requests are answered from the warehouse in Massive's own envelope
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 
 
 # Phase 2 KA rebrand — recursive khalid_* → ka_* alias helper.

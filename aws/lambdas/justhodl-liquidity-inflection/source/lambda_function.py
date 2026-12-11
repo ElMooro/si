@@ -11,6 +11,12 @@ from statistics import mean, stdev
 from decimal import Decimal
 import boto3
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
+try:  # the Massive stand-in (aws/shared/polygon_bankfirst -> massive_standin): Massive was cancelled 2026-12-11; with the
+    # fleet's switch off, its requests are answered from the warehouse in Massive's own envelope
+    from polygon_bankfirst import install as _polygon_bankfirst_install
+    _polygon_bankfirst_install()
+except Exception:  # noqa: BLE001 - the shim never blocks the engine
+    pass
 
 S3 = boto3.client("s3", region_name="us-east-1")
 DDB = None  # Legacy strategy path has no event route or account access.
