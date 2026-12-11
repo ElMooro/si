@@ -20,7 +20,7 @@ body.side-collapsed #brand { width: auto; }
 body.side-collapsed #brand span { display: none; }
 #brand img { width: 20px; height: 20px; border-radius: 5px; }
 .nav-btns { display: flex; gap: 2px; }
-#tabs { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 2px; height: 100%; padding-top: 7px; overflow: hidden; }
+#tabs { flex: 1 1 auto; min-width: 0; display: flex; align-items: flex-end; gap: 2px; height: 100%; padding-top: 7px; overflow: hidden; }
 .tab { position: relative; display: flex; align-items: center; gap: 7px; height: 36px; min-width: 44px; max-width: 220px; flex: 0 1 200px; padding: 0 8px 0 11px; border-radius: 8px 8px 0 0; color: var(--tx2); cursor: default; border: 1px solid transparent; border-bottom: 0; }
 .tab:hover { background: var(--bg2); color: var(--tx); }
 .tab.on { background: var(--bg2); color: var(--tx); border-color: var(--line); }
@@ -42,12 +42,15 @@ body.side-collapsed #brand span { display: none; }
 #chart-btns { display: flex; align-items: center; gap: 1px; margin-left: 6px; padding-left: 6px; border-left: 1px solid var(--line); }
 #chart-btns .tb-btn { width: 28px; height: 28px; }
 #chart-btns svg { width: 17px; height: 17px; }
-#search-btn { display: flex; align-items: center; gap: 8px; height: 30px; width: 300px; padding: 0 8px 0 10px; border-radius: 7px; background: var(--bg2); border: 1px solid var(--line); color: var(--tx3); margin-left: 6px; }
+#search-btn { display: flex; align-items: center; gap: 8px; height: 30px; flex: 0 50 300px; min-width: 150px; padding: 0 8px 0 10px; border-radius: 7px; background: var(--bg2); border: 1px solid var(--line); color: var(--tx3); margin-left: 6px; }
 #search-btn:hover { border-color: var(--line2); color: var(--tx2); }
 #search-btn span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #winctl-space { width: 140px; height: 100%; flex: none; }
 body.mac #winctl-space { width: 8px; }
 body.mac #topbar { padding-left: 78px; }
+/* 2026-12-11: on a smaller window the chart tabs keep their room. The search box and the brand give way first, so a new tab and its + stay in view. */
+@media (max-width: 1280px) { #search-btn kbd { display: none; } #brand { width: auto; } #brand span { display: none; } }
+@media (max-width: 980px) { #search-btn { flex-basis: 38px; min-width: 38px; } #search-btn span { display: none; } }
 
 /* ---------- sidebar ---------- */
 #sidebar { position: fixed; left: 0; top: var(--top); bottom: var(--status); width: var(--side); display: flex; flex-direction: column; background: var(--bg); border-right: 1px solid var(--line); }

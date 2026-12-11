@@ -1,9 +1,29 @@
 {
- "$comment": "2026-12-11 desktop round 2 (Khalid: right axis to the edge, chart types in change modes, volume there too, early trend reversal radar): each pair is [now, before]; the ledger replaces them in order to give back the files as the bank tabs left them.",
+ "$comment": "2026-12-11 desktop round 2 (Khalid: right axis to the edge, chart types in change modes, volume there too, early trend reversal radar): each pair is [now, before]; the ledger replaces them in order to give back the files as the bank tabs left them. The first pairs (added later the same day) take off the change-view high/low fix.",
  "jh-chart-engine.js": {
-  "after": "1c8450084011a08904b2615c808ff205cddd58b4c3f6b036265aa3e1fb5a4fd7",
+  "after": "c0b14962e2e4c8df3e8848940367b97db5eddae19512a5f4447f01b60d1872a3",
   "before": "e1dbfb39b52e95c9fce37ff9121093a305920a26d6632bbe204daab5b4a7c2e9",
   "pairs": [
+   [
+    "    var vd=visibleSlice(lastBars);\n    if(typeof mode!==\"undefined\"&&mode!==\"price\"){\n      /* 2026-12-11: in a change view the right axis is the change, not the price. High/low come from the plotted change values\n         and the price-based volume profile (POC, VAH, VAL) stays off, so no price label sits on a % axis. */\n      lastVP={poc:null,vah:null,val:null};\n      var cvc=document.getElementById(\"vp\"); if(cvc){ cvc.width=cvc.height=0; }\n      addPriceLine(null,null,null,\"POC\"); addPriceLine(null,null,null,\"VAH\"); addPriceLine(null,null,null,\"VAL\");\n      addPriceLine(null,null,null,\"H\"); addPriceLine(null,null,null,\"L\");\n      if(hiLo && vd.length && typeof lastChgBars!==\"undefined\" && lastChgBars.length){\n        var t0=vd[0].time, t1=vd[vd.length-1].time, cHi=-1e99, cLo=1e99, j2;\n        for(j2=0;j2<lastChgBars.length;j2++){ var cq=lastChgBars[j2]; if(cq.time<t0||cq.time>t1) continue; if(cq.high>cHi) cHi=cq.high; if(cq.low<cLo) cLo=cq.low; }\n        if(cHi>-1e98){ addPriceLine(cHi, UP, \"H \"+rightPriceFormatter(cHi), \"H\"); addPriceLine(cLo, DN, \"L \"+rightPriceFormatter(cLo), \"L\"); }\n      }\n      return;\n    }\n",
+    "    var vd=visibleSlice(lastBars);\n"
+   ],
+   [
+    "  }\n  var lastChgBars=[];\n",
+    "  }\n"
+   ],
+   [
+    "  function paintChangeSeries(d, pct){\n    lastChgBars=[];\n",
+    "  function paintChangeSeries(d, pct){\n"
+   ],
+   [
+    "      if(k===\"heikin\") cb=heikin(cb);\n      lastChgBars=cb;\n",
+    "      if(k===\"heikin\") cb=heikin(cb);\n"
+   ],
+   [
+    "    try{ s.createPriceLine({price:0,color:\"rgba(128,128,128,.55)\",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}\n    if(!lastChgBars.length) lastChgBars=pct.filter(function(q){ return isFinite(q.value); }).map(function(q){ return {time:q.time,high:q.value,low:q.value}; });\n",
+    "    try{ s.createPriceLine({price:0,color:\"rgba(128,128,128,.55)\",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}\n"
+   ],
    [
     "    {id:\"buyb\",n:\"Buybacks\",c:\"#2962ff\",on:0,k:\"buyb\",cat:\"Events\"},\n    {id:\"erev\",n:\"Early reversal radar\",c:\"#f0b429\",on:0,k:\"erev\",cat:\"Reversal\"}\n",
     "    {id:\"buyb\",n:\"Buybacks\",c:\"#2962ff\",on:0,k:\"buyb\",cat:\"Events\"}\n"
@@ -67,9 +87,13 @@
   ]
  },
  "chart.html": {
-  "after": "e41357f72ce4b0f546148dac2fc961f763999666655e96aa536ac3c3df6b04c3",
+  "after": "5bed42a39cbe0c11178ab416dbf373b89b00977c54899a6db320e30457c9f306",
   "before": "1470494ff6410a4fe93c82b0c3cb5609c082ead0006d7731be71c166368ebb8d",
   "pairs": [
+   [
+    "<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&us10y=20261021c&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n",
+    "<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211&us10y=20261021c&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n"
+   ],
    [
     "<script src=\"/jh-chart-reversal.js?v=20261211-r1\"></script><!-- early trend reversal radar (2026-12-11) -->\n<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211&us10y=20261021c&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n",
     "<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&us10y=20261021c&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n"

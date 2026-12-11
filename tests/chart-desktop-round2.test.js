@@ -29,7 +29,7 @@ test('chart.html loads the reversal radar before the engine and re-fetches the e
   const r = HTML.indexOf('<script src="/jh-chart-reversal.js?v=20261211-r1"></script>'), e = HTML.indexOf('<script src="/jh-chart-engine.js?');
   assert.ok(r > 0 && e > r, 'radar first, so the engine finds window.JHReversal');
   assert.equal(HTML.split('/jh-chart-reversal.js?').length, 2);
-  assert.match(HTML, /\/jh-chart-engine\.js\?v=20261002ac-shelves[^"]*&bnk=20261207&dsk=20261211&us10y=20261021c/);
+  assert.match(HTML, /\/jh-chart-engine\.js\?v=20261002ac-shelves[^"]*&bnk=20261207&dsk=20261211b?&us10y=20261021c/);
   assert.ok(HTML.includes('/jh-tv-watchlist.js?v=20261005-wl3&dsk=20261211"'));
 });
 
@@ -84,4 +84,13 @@ test('the watchlist has TradingView columns, an up/down line, and opens a symbol
   assert.ok(WL.includes('data-m="newtab"') && WL.includes('"auxclick"'));
   assert.ok(WL.includes('class="wl-sum"') && WL.includes('function paintSum()'));
   assert.ok(WL.includes('vavg: avgVol(b.slice(-21, -1))'), 'relative volume is today against the 20 bars before it');
+});
+
+test('change views keep price labels off the change axis: high/low come from the change values, no price volume profile', () => {
+  const i = ENGINE.indexOf('function refreshHiLoVP(){');
+  const body = ENGINE.slice(i, ENGINE.indexOf('function dedupeTape', i));
+  assert.match(body, /typeof mode!=="undefined"&&mode!=="price"/);
+  assert.match(body, /rightPriceFormatter\(cHi\)/);
+  assert.ok(body.indexOf('addPriceLine(null,null,null,"VAL")') < body.indexOf('drawVP(vd)'));
+  assert.match(ENGINE, /lastChgBars=cb;/);
 });

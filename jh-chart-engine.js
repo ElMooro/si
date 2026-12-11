@@ -2402,6 +2402,20 @@
     if(observationId(active))return;
     if(!lastBars||!lastBars.length||!mainSeries) return;
     var vd=visibleSlice(lastBars);
+    if(typeof mode!=="undefined"&&mode!=="price"){
+      /* 2026-12-11: in a change view the right axis is the change, not the price. High/low come from the plotted change values
+         and the price-based volume profile (POC, VAH, VAL) stays off, so no price label sits on a % axis. */
+      lastVP={poc:null,vah:null,val:null};
+      var cvc=document.getElementById("vp"); if(cvc){ cvc.width=cvc.height=0; }
+      addPriceLine(null,null,null,"POC"); addPriceLine(null,null,null,"VAH"); addPriceLine(null,null,null,"VAL");
+      addPriceLine(null,null,null,"H"); addPriceLine(null,null,null,"L");
+      if(hiLo && vd.length && typeof lastChgBars!=="undefined" && lastChgBars.length){
+        var t0=vd[0].time, t1=vd[vd.length-1].time, cHi=-1e99, cLo=1e99, j2;
+        for(j2=0;j2<lastChgBars.length;j2++){ var cq=lastChgBars[j2]; if(cq.time<t0||cq.time>t1) continue; if(cq.high>cHi) cHi=cq.high; if(cq.low<cLo) cLo=cq.low; }
+        if(cHi>-1e98){ addPriceLine(cHi, UP, "H "+rightPriceFormatter(cHi), "H"); addPriceLine(cLo, DN, "L "+rightPriceFormatter(cLo), "L"); }
+      }
+      return;
+    }
     if(hiLo && vd.length){
       var visHi=-1e99, visLo=1e99, i2;
       for(i2=0;i2<vd.length;i2++){
@@ -2589,7 +2603,9 @@
     }
     return out;
   }
+  var lastChgBars=[];
   function paintChangeSeries(d, pct){
+    lastChgBars=[];
     var chgFmt={type:"custom",formatter:rightPriceFormatter,minMove:0.0001}, p=pal(), s, k=kind;
     var candleKinds={candles:1,hollow:1,bars:1,heikin:1,volcandle:1,hlc:1};
     var lineKinds={line:1,step:1,points:1,kagi:1,renko:1,linebreak:1,pnf:1,range:1};
@@ -2597,6 +2613,7 @@
     if(candleKinds[k]){
       var cb=changeBars(d,pct);
       if(k==="heikin") cb=heikin(cb);
+      lastChgBars=cb;
       if(k==="bars"||k==="hlc") s=chart.addBarSeries({upColor:UP,downColor:DN,thinBars:false,openVisible:k!=="hlc",lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceLineStyle:2,priceFormat:chgFmt});
       else s=chart.addCandlestickSeries({upColor:k==="hollow"?p.bg:UP,downColor:DN,borderVisible:true,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceLineStyle:2,priceFormat:chgFmt});
       s.setData(cb);
@@ -2611,6 +2628,7 @@
       s.setData(pct.map(function(q){ return {time:q.time,value:q.value,color:q.value>=0?UP:DN}; }));
     }
     try{ s.createPriceLine({price:0,color:"rgba(128,128,128,.55)",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}
+    if(!lastChgBars.length) lastChgBars=pct.filter(function(q){ return isFinite(q.value); }).map(function(q){ return {time:q.time,high:q.value,low:q.value}; });
     try{ window.jhChangeKind=k; }catch(eW){}
     return s;
   }
