@@ -3151,6 +3151,30 @@
       if(!h){ h=chart.addHistogramSeries({ priceFormat:{type:"custom",formatter:rightPriceFormatter,minMove:0.0001} }); h.setData((pct||[]).map(function(p){ return {time:p.time,value:p.value,color:p.value>=0?UP:DN}; })); }
       series.push(h); mainSeries=h;
       if(typeof paintChangeExtras==="function") paintChangeExtras(d, h, volShow, pct);
+      /* 2026-12-11: compare symbols follow the change mode too (Khalid: percent and yearly percent change on every chart). Each one is
+         changed against its own base, the same way as the main series. Absolute-change modes leave them out: a dollar change of two
+         different prices on one axis says nothing. */
+      if(mode!=="chg"&&mode!=="yoyd"){
+        for(var cj=0;cj<compare.length;cj++){
+          try{
+            if(chartId(compare[cj])===chartId(active) || bare(compare[cj])===bare(active)) continue;
+            var cbx=await klines(compare[cj], tf, true);
+            if(!current())return;
+            if(!cbx || cbx.length<2) continue;
+            var cpx=mode==="vsspy" ? await vsSpy(cbx,current) : computeChange(cbx, mode);
+            if(!current())return;
+            if(!cpx || !cpx.length) continue;
+            var lsx=chart.addLineSeries({
+              color:COLORS[(cj+1)%COLORS.length], lineWidth:1.5, lastValueVisible:true, priceLineVisible:false,
+              title:displayTicker(compare[cj]), crosshairMarkerVisible:true, crosshairMarkerRadius:3,
+              priceFormat:{type:"custom",formatter:rightPriceFormatter,minMove:0.0001}
+            });
+            lsx.setData(cpx.filter(function(q){ return q&&isFinite(q.value); }).map(function(q){ return {time:q.time, value:q.value}; }));
+            series.push(lsx);
+          }catch(e){}
+          if(!current())return;
+        }
+      }
     }
     if(!current()) return;
     if(preserveView && saved && saved.from!=null && saved.to!=null && saved.to>saved.from+1){

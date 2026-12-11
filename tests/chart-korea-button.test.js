@@ -11,8 +11,9 @@ const crypto = require('node:crypto');
 const R = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const ENGINE = read('jh-chart-engine.js'), RAIL = read('jh-chart-tvrail.js'), HTML = read('chart.html');
 const ledger = require('./helpers/chart-macro-line-preservation.cjs');
+// Read through the newer layer (2026-12-11 compare symbols in the change views): this file pins the chart as the Korea button left it.
+const ENGINE = ledger.peelCompareChange(read('jh-chart-engine.js'), 'jh-chart-engine.js'), RAIL = read('jh-chart-tvrail.js'), HTML = read('chart.html');
 const LAYER = require('./fixtures/chart-korea/pairs.json');
 
 test('the chart bar has a Korea chips button right after World chips, once, and it opens the Korea page', () => {
