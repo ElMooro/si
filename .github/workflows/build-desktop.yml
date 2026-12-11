@@ -9,6 +9,10 @@ on:
     paths:
       - 'desktop/**'
       - '.github/workflows/build-desktop.yml'
+  # Once a day, a new version is built when the site changed in the last day but the app did not,
+  # so the download and the installed apps always carry the newest built-in menu and version.
+  schedule:
+    - cron: '17 9 * * *'
   workflow_dispatch:
     inputs:
       publish:
@@ -24,7 +28,25 @@ permissions:
   contents: read
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.g.outputs.build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: g
+        name: Build only when something changed (the daily run)
+        run: |
+          if [ "${{ github.event_name }}" != "schedule" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          N=$(git log --since="25 hours ago" --format=%H -- ':(glob)*.html' ':(glob)*.js' ':(glob)*.css' ':(glob)*/**/*.html' ':(glob)*/**/*.js' ':(glob)*/**/*.css' ':(exclude)aws/**' ':(exclude)tests/**' ':(exclude)scripts/**' ':(exclude)desktop/**' | wc -l)
+          D=$(git log --since="25 hours ago" --format=%H -- desktop | wc -l)
+          echo "site commits in the last day: $N, app commits: $D"
+          if [ "$N" -gt 0 ] && [ "$D" -eq 0 ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
   windows:
+    needs: gate
+    if: needs.gate.outputs.build == 'true'
     runs-on: windows-latest
     timeout-minutes: 45
     defaults:
@@ -75,18 +97,18 @@ jobs:
             desktop/dist/latest.yml
           retention-days: 14
       - uses: aws-actions/configure-aws-credentials@v4
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ secrets.AWS_REGION }}
       - name: Keep the version installed apps have now (for the update test)
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
         run: |
           curl -sf -o "$RUNNER_TEMP/prev.exe" https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/JustHodl-Setup.exe || rm -f "$RUNNER_TEMP/prev.exe"
           curl -s https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/latest.yml | head -1 || true
       - name: Publish to S3 (installer first, update feed last)
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
         run: |
           set -euo pipefail
           B=s3://justhodl-dashboard-live/data/desktop
@@ -100,12 +122,37 @@ jobs:
           aws s3 cp dist/latest.yml "$B/latest.yml" --content-type text/yaml --cache-control "no-cache, max-age=0" --no-progress
           echo "published $V"
       - name: Publish the test screenshots (data/desktop/e2e/)
-        if: always() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+        if: always() && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
         run: |
           [ -d e2e/out ] || exit 0
           aws s3 sync e2e/out s3://justhodl-dashboard-live/data/desktop/e2e/ --delete --cache-control "no-cache, max-age=0" --no-progress || true
+      - name: Prove a newer download installs over an older install in place
+        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
+        run: |
+          set -uo pipefail
+          V=$(node -p "require('./package.json').version")
+          if [ ! -f "$RUNNER_TEMP/prev.exe" ]; then echo "no earlier version on S3, nothing to install over"; exit 0; fi
+          PROGS="$(cygpath -u "$LOCALAPPDATA")/Programs"
+          ver() { powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$1")').VersionInfo.ProductVersion" | tr -d '\r' | sed 's/\.0$//'; }
+          "$RUNNER_TEMP/prev.exe" /S
+          sleep 20
+          EXE=$(find "$PROGS" -name "JustHodl AI.exe" | head -1)
+          echo "older install: $(ver "$EXE") at $EXE"
+          DATA="$(cygpath -u "$APPDATA")/JustHodl AI"; mkdir -p "$DATA"; echo keep > "$DATA/upgrade-check.txt"
+          "dist/JustHodl-Setup-$V.exe" /S
+          NOW=""
+          for i in $(seq 1 36); do sleep 5; NOW=$(ver "$EXE"); [ "$NOW" = "$V" ] && break; done
+          N=$(find "$PROGS" -name "JustHodl AI.exe" | wc -l)
+          echo "after installing the new download: $NOW at $EXE, $N copy(ies) installed"
+          OK=1; [ "$NOW" = "$V" ] || OK=0; [ "$N" = 1 ] || OK=0
+          if test -f "$DATA/upgrade-check.txt"; then echo "settings and sign-in folder kept"; else echo "settings folder was removed"; OK=0; fi
+          rm -f "$DATA/upgrade-check.txt"
+          UN=$(find "$PROGS" -name "Uninstall JustHodl AI.exe" | head -1)
+          [ -n "$UN" ] && "$UN" /S
+          sleep 15
+          [ "$OK" = 1 ]
       - name: Prove an installed app updates itself to this version
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
         run: |
           set -uo pipefail
           V=$(node -p "require('./package.json').version")
@@ -135,7 +182,7 @@ jobs:
           taskkill //IM "JustHodl AI.exe" //F >/dev/null 2>&1 || true
           [ "$NOW" = "$V" ]
       - name: Check the published links
-        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.publish)
+        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
         run: |
           set -uo pipefail
           V=$(node -p "require('./package.json').version")

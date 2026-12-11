@@ -81,14 +81,29 @@ function tabLabel(t) {
   if (t.symbol) return `<span class="t"><span class="sym">${esc(t.symbol)}</span>${t.tf ? `<span class="tf">${esc(t.tf)}</span>` : ''}</span>`;
   return `<span class="t">${esc(t.pinned ? 'Chart' : (t.title || pathOf(t.url)))}</span>`;
 }
+// 2026-12-11: the tabs sit in their own strip that scrolls sideways (mouse wheel too) once they no longer fit, like a browser.
+// The + stays in view outside it, and the tab you are on is always scrolled into view.
+function showActiveTab() {
+  const list = document.querySelector('#tabs .tablist');
+  const on = list && list.querySelector('.tab.on');
+  if (!on) return;
+  const a = on.offsetLeft - list.offsetLeft, b = a + on.offsetWidth;
+  if (a < list.scrollLeft) list.scrollLeft = a;
+  else if (b > list.scrollLeft + list.clientWidth) list.scrollLeft = b - list.clientWidth;
+}
+window.addEventListener('resize', showActiveTab);
 function renderTabs() {
   const el = $('#tabs');
-  el.innerHTML = S.tabs.tabs.map(t => {
+  const prev = el.querySelector('.tablist');
+  const keep = prev ? prev.scrollLeft : 0;
+  el.innerHTML = '<div class="tablist">' + S.tabs.tabs.map(t => {
     const lead = t.loading ? '<span class="spin"></span>' : (t.pinned || t.symbol != null ? JHIcon('chart') : '');
     const tip = t.symbol ? `${t.symbol} chart${t.tf ? ' · ' + t.tf : ''}` : (t.title || '');
     return `<div class="tab ${t.id === S.tabs.active ? 'on' : ''} ${t.pinned ? 'pinned' : ''} ${t.failed || t.crashed ? 'failed' : ''}" data-tab="${esc(t.id)}" title="${esc(tip + '\n' + t.url)}" draggable="${t.pinned ? 'false' : 'true'}">` +
       `${lead}${tabLabel(t)}${t.pinned ? '' : `<button class="x" title="Close (Ctrl+W)">${X_ICON}</button>`}</div>`;
-  }).join('') + `<button class="newtab" id="newtab" title="New chart tab (Ctrl+T)">${JHIcon('plus')}</button>`;
+  }).join('') + `</div><button class="newtab" id="newtab" title="New chart tab (Ctrl+T)">${JHIcon('plus')}</button>`;
+  el.querySelector('.tablist').scrollLeft = keep;
+  showActiveTab();
   const t = activeTab();
   $('#back').disabled = !(t && t.canBack);
   $('#fwd').disabled = !(t && t.canForward);
@@ -178,6 +193,12 @@ document.addEventListener('contextmenu', (e) => {
 });
 // drag tabs to reorder
 let dragId = null;
+document.addEventListener('wheel', (e) => {
+  const list = e.target.closest && e.target.closest('#tabs .tablist');
+  if (!list || list.scrollWidth <= list.clientWidth) return;
+  list.scrollLeft += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  e.preventDefault();
+}, { passive: false });
 document.addEventListener('dragstart', (e) => { const t = e.target.closest && e.target.closest('.tab'); if (t) { dragId = t.dataset.tab; e.dataTransfer.effectAllowed = 'move'; } });
 document.addEventListener('dragover', (e) => { if (dragId && e.target.closest('.tab')) e.preventDefault(); });
 document.addEventListener('drop', (e) => {

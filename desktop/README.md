@@ -55,6 +55,7 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
 | Make a new page searchable | Nothing: every page in `nav-manifest.json` is searchable | Same |
 | Make a new engine searchable | Nothing: every engine in `engine-manifest.json` is searchable. It opens its page from `data/engine-wiring.json`, else `<name>.html`, else `engine.html?e=…` | Same |
 | Change how the app itself works | Edit code under `desktop/src/` | A new version is built and every app updates itself on its next start |
+| Change a site page or chart (`chart.html`, any page) | Nothing: the app shows justhodl.ai live | At once (reopen the tab). Once a day, a new app version is also built when the site changed, so the download is never behind |
 
 Icons for sections: `search flow candles gauge bank globe coin cpu star clock grid page engine desk`.
 
@@ -95,6 +96,12 @@ desktop/
   `openDesk(key)` and `openPage(path)`.
 - The installer is not code-signed, so the first install shows Windows SmartScreen: More info → Run anyway.
   Updates after that install silently.
+- How versions reach people: every push under `desktop/` builds, tests and publishes version `2.0.<run>`; a daily
+  run (09:17 UTC) builds one more when only the site changed. Installed apps look for a new version 8 s after start
+  and every 30 minutes, download it in the background, show "Restart to update", and install it on quit.
+  Running a newer download over an older install upgrades it in place and keeps settings and sign-in; the
+  workflow proves both (install-over and self-update) on Windows before it counts a version as shipped.
+  downloads.html shows the newest version, read from the same `latest.yml` the apps check.
 
 Run it locally (needs Node 22): `cd desktop && npm ci && npm run index && npm start`. Tests: `npm test`,
 `npm run e2e` (add `JH_SITE=http://127.0.0.1:8123` with `python -m http.server 8123` in the repo root to test

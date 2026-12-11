@@ -26,6 +26,6 @@ const AUTH_HOSTS = [
 const LAYOUT = { topbar: 44, statusbar: 26, sidebar: 264, sidebarCollapsed: 56 };
 
 const INDEX_REFRESH_MS = 30 * 60 * 1000;
-const UPDATE_CHECK_MS = 3 * 60 * 60 * 1000;
+const UPDATE_CHECK_MS = 30 * 60 * 1000; // installed apps look for a new version every 30 minutes (and 8 s after start)
 
 module.exports = { SITE, S3_BASE, INDEX_URLS, APP_HOSTS, AUTH_HOSTS, LAYOUT, INDEX_REFRESH_MS, UPDATE_CHECK_MS };

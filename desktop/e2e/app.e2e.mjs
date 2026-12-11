@@ -151,10 +151,13 @@ try {
   check('a new chart tab opens for NVDA, labelled with its ticker', !!ct && ct.id !== 'chart' && /chart\.html#s=NVDA/.test(ct.url), ct);
   const strip = await until(() => shell.evaluate(() => {
     const box = document.getElementById('tabs').getBoundingClientRect();
-    const tabs = [...document.querySelectorAll('#tabs .tab, #tabs .newtab')].map(e => { const b = e.getBoundingClientRect(); return { t: (e.textContent || '').trim() || '+', in: b.width > 30 && b.left >= box.left - 0.5 && b.right <= box.right + 0.5 }; });
-    return tabs.some(x => /NVDA/.test(x.t)) ? tabs : null;
+    const list = document.querySelector('#tabs .tablist'); const lb = list ? list.getBoundingClientRect() : box;
+    const seen = (e, b2) => { const b = e.getBoundingClientRect(); return b.width > 20 && b.left >= b2.left - 0.5 && b.right <= b2.right + 0.5; };
+    const nv = [...document.querySelectorAll('#tabs .tab')].find(e => /NVDA/.test(e.textContent || ''));
+    const plus = document.querySelector('#tabs .newtab');
+    return nv ? { tabs: document.querySelectorAll('#tabs .tab').length, nvda: seen(nv, lb) && nv.classList.contains('on'), plus: !!plus && seen(plus, box) } : null;
   }), 15000, 500);
-  check('the tab strip shows the NVDA tab and the + button, in view', !!strip && strip.every(x => x.in) && strip.some(x => x.t === '+'), strip);
+  check('the tab strip shows the NVDA tab and the + button, in view', !!strip && strip.nvda && strip.plus, strip);
   if (ct) {
     const ok = await until(() => T((t, id) => t.execInTab(id, "typeof window.jhSetLayout==='function' && typeof window.jhToggleIndicator==='function' ? 'yes' : ''"), ct.id), 90000, 1000);
     check('the NVDA chart tab is a full chart', ok === 'yes');
