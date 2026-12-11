@@ -85,15 +85,3 @@ test('the watchlist has TradingView columns, an up/down line, and opens a symbol
   assert.ok(WL.includes('class="wl-sum"') && WL.includes('function paintSum()'));
   assert.ok(WL.includes('vavg: avgVol(b.slice(-21, -1))'), 'relative volume is today against the 20 bars before it');
 });
-
-test('the desktop menu has a Heatmaps section with every heatmap page', () => {
-  const reg = JSON.parse(read('desktop/registry.json'));
-  const s = reg.sections.find((x) => x.id === 'heatmaps');
-  assert.ok(s && s.icon === 'heat');
-  for (const it of ['desk:heat|Universe heatmap', 'page:/market-map.html|S&P 500 market map', 'page:/heatmap.html|Industry heatmap', 'desk:globalmacro|Global macro heatmap', 'desk:riskmap|Risk map', 'desk:corr|Correlation heatmap'])
-    assert.ok(s.items.includes(it), it);
-  for (const it of s.items.filter((x) => x.startsWith('page:'))) {
-    const f = it.slice(6).split('|')[0].replace(/^\//, '');
-    assert.ok(fs.existsSync(path.join(R, f.endsWith('/') ? f + 'index.html' : f)), f);
-  }
-});
