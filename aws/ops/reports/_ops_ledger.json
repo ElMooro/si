@@ -5902,6 +5902,13 @@
    "sha256": "08e414fa420713d66d7091a7e9cf92dd15e86e69a28a312e69d5c8a13a38fc0e",
    "status": "success"
   },
+  "aws/ops/pending/ops_7442_data_census_catch_up.py": {
+   "commit": "0643a291f6edfe1aaed8432d72b7bd33baa46e7d",
+   "recorded_at": "2026-12-11T17:19:53Z",
+   "run_id": "48834057071",
+   "sha256": "53545cbe6e73b304aa5df1f6d79f5ea9918994dcd6b37e7331c5b2829a562bee",
+   "status": "success"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
