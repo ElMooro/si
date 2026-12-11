@@ -1,0 +1,259 @@
+# 7449 - smart money for every asset, second look (read-only)
+
+**Status:** success  
+**Duration:** 1.9s  
+**Finished:** 2026-12-11T20:27:46+00:00  
+
+## Log
+## ETF classes
+
+- `20:27:44` Equity / Size and Style: 1532 funds, aum 6758.6B, w20 86.85B
+- `20:27:44` Equity / Broad Equity: 498 funds, aum 3358.9B, w20 46.86B
+- `20:27:44` Equity / Strategy: 1665 funds, aum 1268.0B, w20 16.61B
+- `20:27:44` Equity / Sector: 488 funds, aum 1109.0B, w20 -4.74B
+- `20:27:44` Fixed Income / Broad Debt: 324 funds, aum 1042.1B, w20 8.91B
+- `20:27:44` Fixed Income / U.S. Government: 204 funds, aum 839.3B, w20 17.48B
+- `20:27:44` Fixed Income / Corporate: 289 funds, aum 558.4B, w20 2.82B
+- `20:27:44` Fixed Income / Municipals: 180 funds, aum 263.2B, w20 2.51B
+- `20:27:44` Commodities / Precious Metals: 41 funds, aum 262.3B, w20 -1.24B
+- `20:27:44` Real Estate / Sector: 44 funds, aum 90.2B, w20 1.62B
+- `20:27:44` Currency / Alternative Currency: 129 funds, aum 70.1B, w20 -6.34B
+- `20:27:44` Multi Asset / Asset Allocation: 112 funds, aum 35.2B, w20 1.22B
+- `20:27:44` Fixed Income / Sovereign: 17 funds, aum 32.2B, w20 -1.78B
+- `20:27:44` Multi Asset / Strategy: 103 funds, aum 29.0B, w20 -0.04B
+- `20:27:44` Fixed Income / Strategy: 35 funds, aum 27.0B, w20 0.81B
+- `20:27:44` Commodities / Broad Commodities: 22 funds, aum 23.3B, w20 -1.05B
+- `20:27:44` Multi Asset / Absolute Returns: 40 funds, aum 17.4B, w20 0.16B
+- `20:27:44` Fixed Income / Broad Market: 32 funds, aum 13.3B, w20 0.31B
+- `20:27:44` Commodities / Energy: 17 funds, aum 5.4B, w20 -0.84B
+- `20:27:44` None / None: 147 funds, aum 4.3B, w20 -0.01B
+- `20:27:44` Multi Asset / Sector: 11 funds, aum 1.8B, w20 0.00B
+- `20:27:44` Commodities / Agriculture: 10 funds, aum 1.7B, w20 -0.05B
+- `20:27:44` Equity / Asset Allocation: 6 funds, aum 1.7B, w20 0.25B
+- `20:27:44` Currency / Strategy: 19 funds, aum 1.5B, w20 -0.07B
+- `20:27:44` Currency / Basket: 4 funds, aum 1.0B, w20 0.11B
+- `20:27:44` Commodities / Industrial Metals: 7 funds, aum 0.8B, w20 -0.09B
+- `20:27:44` Commodities / Absolute Returns: 2 funds, aum 0.6B, w20 0.03B
+- `20:27:44` Currency / Swiss Franc: 1 funds, aum 0.4B, w20 0.09B
+- `20:27:44` Currency / Japanese Yen: 3 funds, aum 0.4B, w20 -0.04B
+- `20:27:44` Currency / Euro: 3 funds, aum 0.4B, w20 -0.01B
+- `20:27:44` Commodities / Strategy: 6 funds, aum 0.2B, w20 0.00B
+- `20:27:44` Fixed Income / Sector: 2 funds, aum 0.2B, w20 -0.00B
+- `20:27:44` Multi Asset / Long/Short: 1 funds, aum 0.1B, w20 0.00B
+- `20:27:44` Multi Asset / Broad Market: 3 funds, aum 0.1B, w20 0.00B
+- `20:27:44` Commodities / Sector: 1 funds, aum 0.1B, w20 0.01B
+- `20:27:44` Currency / Pound Sterling: 1 funds, aum 0.1B, w20 0.00B
+- `20:27:44` Currency / Australian Dollar: 1 funds, aum 0.1B, w20 -0.00B
+- `20:27:44` Currency / Canadian Dollar: 1 funds, aum 0.1B, w20 -0.00B
+- `20:27:44` Equity / Broad Market: 1 funds, aum 0.1B, w20 0.00B
+- `20:27:44` Multi Asset / Global Macro: 1 funds, aum 0.1B, w20 0.00B
+- `20:27:44` Fixed Income / Spreads: 1 funds, aum 0.0B, w20 0.00B
+- `20:27:44` Multi Asset / Size and Style: 1 funds, aum 0.0B, w20 -0.00B
+- `20:27:44` Multi Asset / Alternative Currency: 2 funds, aum 0.0B, w20 0.00B
+## focus values in Commodities, Currency, Fixed Income and crypto-like funds
+
+- `20:27:44` Fixed Income | Broad Debt | Investment Grade: 149 funds, aum 798.2B; BND,AGG,BNDX,BSV,JPST,FBND
+- `20:27:44` Fixed Income | U.S. Government | Treasury: 140 funds, aum 584.2B; SGOV,BIL,TLT,IEF,GOVT,SHY
+- `20:27:44` Fixed Income | Corporate | Investment Grade: 144 funds, aum 358.8B; VCIT,VCSH,LQD,IGSB,IGIB,USIG
+- `20:27:44` Commodities | Precious Metals | Gold: 27 funds, aum 231.1B; GLD,IAU,GLDM,IAUM,SGOL,OUNZ
+- `20:27:44` Fixed Income | Municipals | Broad Municipals: 55 funds, aum 181.9B; VTEB,MUB,SUB,CGMU,CMF,VTES
+- `20:27:44` Fixed Income | Corporate | High Yield: 103 funds, aum 116.3B; USHY,HYG,SPHY,SHYG,JNK,SJNK
+- `20:27:44` Fixed Income | Broad Debt | Broad Debt: 17 funds, aum 100.6B; IUSB,BOND,CGCP,CGCB,CGMS,SMTH
+- `20:27:44` Fixed Income | Broad Debt | Strategy: 45 funds, aum 95.1B; JCPB,PYLD,BINC,JPIE,GSY,VNLA
+- `20:27:44` Fixed Income | U.S. Government | Broad Market: 5 funds, aum 91.6B; VGIT,VGSH,VGLT,MGOV,VGVT
+- `20:27:44` Real Estate | Sector | Real Estate: 44 funds, aum 90.2B; VNQ,SCHH,XLRE,REET,IYR,USRT
+- `20:27:44` Fixed Income | U.S. Government | TIPS: 42 funds, aum 82.8B; VTIP,SCHP,STIP,TIP,TDTT,TIPX
+- `20:27:44` Fixed Income | U.S. Government | Agency MBS: 14 funds, aum 80.0B; MBB,VMBS,SPMB,LMBS,SMBS,JMBS
+- `20:27:44` Currency | Alternative Currency | Cryptocurrency: 129 funds, aum 70.1B; IBIT,FBTC,GBTC,ETHA,BTC,BITB
+- `20:27:44` Fixed Income | Municipals | Investment Grade: 102 funds, aum 63.0B; JMUB,JMST,VTEC,SCMB,VCRM,VTEI
+- `20:27:44` Fixed Income | Corporate | Broad Market: 20 funds, aum 58.0B; JAAA,PAAA,EVLN,JBBB,KORP,ICLO
+- `20:27:44` Commodities | Precious Metals | Silver: 8 funds, aum 26.7B; SLV,SIVR,AGQ,KSLV,ZSL,SLVI
+- `20:27:44` Fixed Income | Sovereign | Broad Sovereign: 14 funds, aum 25.9B; EMB,EMLC,EBND,BWX,PCY,IGOV
+- `20:27:44` Multi Asset | Strategy | Asset Allocation: 66 funds, aum 24.6B; CGBL,IALT,UCBG,SFTX,ELM,RAA
+- `20:27:44` Fixed Income | Broad Debt | Broad Market: 60 funds, aum 24.2B; FLXR,UCON,XAGG,SYSB,JFLX,HFSI
+- `20:27:44` Commodities | Broad Commodities | Broad Commodities: 22 funds, aum 23.3B; PDBC,HGER,BCI,FTGC,DBC,CERY
+- `20:27:44` Fixed Income | Strategy | Treasury: 14 funds, aum 20.5B; BOXX,CSHI,TLTW,BUCK,SBAR,JUCY
+- `20:27:44` Multi Asset | Asset Allocation | Target Outcome: 75 funds, aum 18.7B; JPIB,FPEI,NTSX,FLSP,COMT,PCEF
+- `20:27:44` Fixed Income | Broad Debt | Asset-Backed: 28 funds, aum 15.3B; JPLD,JSI,PMBS,CARY,SECU,EVMO
+- `20:27:44` Fixed Income | Municipals | High Yield: 17 funds, aum 14.5B; HYD,HYMB,HIMU,SHYM,FTMH,SHYD
+- `20:27:44` Fixed Income | Corporate | Loans: 11 funds, aum 14.3B; BKLN,SRLN,TFLR,FLBL,LONZ,CLOZ
+- `20:27:44` Multi Asset | Asset Allocation | Target Risk: 16 funds, aum 13.8B; AOR,AOA,AOM,DRSK,AOK,HNDL
+- `20:27:44` Fixed Income | Corporate | Convertibles: 6 funds, aum 10.3B; ICVT,CWB,FCVT,ACVT,MCVT,CVRT
+- `20:27:44` Fixed Income | Broad Market | Broad Debt: 21 funds, aum 9.4B; GGOV,MFSB,CPLB,APLU,VGMS,JIII
+- `20:27:44` Fixed Income | Broad Debt | High Yield: 20 funds, aum 7.7B; PHYL,LEND,SYFI,THYF,FISR,FDHY
+- `20:27:44` Multi Asset | Absolute Returns | Long/Short: 9 funds, aum 7.2B; DBMF,CTA,IMF,WTMF,AHLT,JPFP
+- `20:27:44` Fixed Income | Sovereign | Investment Grade: 2 funds, aum 6.0B; VWOB,CBON
+- `20:27:44` Multi Asset | Absolute Returns | Global Macro: 17 funds, aum 5.6B; RAAX,RLY,QAI,RPAR,LALT,TRTY
+- `20:27:44` None | None | None: 147 funds, aum 4.3B; ILCB,BBHL,BBHM,ISCB,BWEM,HFA
+- `20:27:44` Commodities | Energy | Crude Oil: 8 funds, aum 4.0B; USO,SCO,BNO,UCO,DBO,OILK
+- `20:27:44` Fixed Income | Strategy | Theme: 9 funds, aum 3.9B; UBND,EUSB,BGRN,OACP,GRNB,VETZ
+- `20:27:44` Fixed Income | Broad Market | Strategy: 2 funds, aum 2.6B; FLDR,NUAG
+- `20:27:44` Multi Asset | Absolute Returns | Asset Allocation: 5 funds, aum 2.4B; INCM,QALT,RSBA,DRAI,FARX
+- `20:27:44` Commodities | Precious Metals | Broad Precious Metals: 2 funds, aum 2.3B; GLTR,DBP
+- `20:27:44` Multi Asset | Strategy | Long/Short: 3 funds, aum 1.8B; ALLW,QTAC,EMPB
+- `20:27:44` Commodities | Precious Metals | Platinum: 2 funds, aum 1.7B; PPLT,PLTM
+- `20:27:44` Fixed Income | Municipals | Broad Debt: 1 funds, aum 1.6B; TAFI
+- `20:27:44` Multi Asset | Absolute Returns | Volatility: 8 funds, aum 1.4B; SVIX,VXX,SVXY,UVXY,VIXY,UVIX
+- `20:27:44` Commodities | Agriculture | Broad Agriculture: 4 funds, aum 1.3B; DBA,PDBA,TILL,TAGS
+- `20:27:44` Fixed Income | Strategy | Broad Debt: 4 funds, aum 1.3B; APCB,BNDI,RMHY,BOXA
+- `20:27:44` Currency | Strategy | Cryptocurrency: 18 funds, aum 1.3B; BTCI,BHYP,GLNK,YBTC,NEHI,YETH
+- `20:27:44` Fixed Income | Municipals | Broad Market: 2 funds, aum 1.3B; TAXF,MUST
+- `20:27:44` Fixed Income | Broad Market | Investment Grade: 8 funds, aum 1.1B; TCPB,AFIX,TABD,GCPB,DANA,CRXP
+- `20:27:44` Multi Asset | Asset Allocation | Absolute Returns: 8 funds, aum 1.1B; RSST,FFUT,TOAK,HBDC,RSIT,SDMF
+- `20:27:44` Currency | Basket | Developed Markets Basket: 3 funds, aum 1.0B; UUP,USDU,UDN
+- `20:27:44` Multi Asset | Strategy | Theme: 10 funds, aum 1.0B; VOLT,MOOD,HEFT,BPRO,HECO,KMEM
+- `20:27:44` Multi Asset | Asset Allocation | Asset Allocation: 6 funds, aum 1.0B; GDE,TACK,RSBT,SEPQ,FCUS,TUG
+- `20:27:44` Commodities | Energy | Natural Gas: 4 funds, aum 0.9B; UNG,BOIL,KOLD,UNL
+- `20:27:44` Fixed Income | Municipals | Build America Bonds: 1 funds, aum 0.9B; BAB
+- `20:27:44` Multi Asset | Strategy | Alpha-Seeking: 4 funds, aum 0.8B; TOAO,TSPX,DYTA,NMBL
+- `20:27:44` Multi Asset | Absolute Returns | Broad Commodities: 1 funds, aum 0.8B; CMDT
+- `20:27:44` Fixed Income | U.S. Government | Agencies: 1 funds, aum 0.7B; AGZ
+- `20:27:44` Multi Asset | Asset Allocation | Global Macro: 6 funds, aum 0.7B; MDAA,HFGM,IRTR,GMAC,BAMA,BAMO
+- `20:27:44` Fixed Income | Strategy | Investment Grade: 4 funds, aum 0.7B; LQDW,LQTI,CPAG,SHRD
+- `20:27:44` Multi Asset | Sector | Energy: 2 funds, aum 0.6B; TNGY,TPZ
+- `20:27:44` Commodities | Absolute Returns | Long/Short: 2 funds, aum 0.6B; FMF,FAAR
+- `20:27:44` Multi Asset | Sector | Materials: 2 funds, aum 0.6B; SLVR,WDIG
+- `20:27:44` Fixed Income | Broad Debt | Unconstrained: 1 funds, aum 0.5B; NFLT
+- `20:27:44` Commodities | Industrial Metals | Copper: 3 funds, aum 0.5B; CPER,CPXR,UCOP
+- `20:27:44` Commodities | Precious Metals | Palladium: 1 funds, aum 0.5B; PALL
+- `20:27:44` Fixed Income | Corporate | Asset-Backed: 2 funds, aum 0.5B; CMBS,CAAA
+- `20:27:44` Multi Asset | Sector | Financials: 2 funds, aum 0.4B; PRFD,GPZ
+- `20:27:44` Currency | Swiss Franc | Swiss Franc: 1 funds, aum 0.4B; FXF
+- `20:27:44` Currency | Japanese Yen | Japanese Yen: 3 funds, aum 0.4B; FXY,YCS,YCL
+- `20:27:44` Fixed Income | Sovereign | Inflation-Protected: 1 funds, aum 0.4B; WIP
+- `20:27:44` Multi Asset | Strategy | Global Macro: 4 funds, aum 0.4B; PPI,EDGH,MFUT,GMOD
+- `20:27:44` Currency | Euro | Europe: 3 funds, aum 0.4B; FXE,EUO,ULE
+- `20:27:44` Commodities | Energy | Broad Energy: 3 funds, aum 0.3B; KRBN,KCCA,DBE
+- `20:27:44` Multi Asset | Strategy | Broad Market: 9 funds, aum 0.3B; TYLD,NDOW,JFLI,CEFZ,BAMY,THMR
+- `20:27:44` Fixed Income | Broad Debt | Financials: 1 funds, aum 0.3B; CVSB
+- `20:27:44` Fixed Income | Strategy | Broad Municipals: 1 funds, aum 0.3B; APMU
+- `20:27:44` Fixed Income | Broad Market | High Yield: 1 funds, aum 0.2B; AINP
+- `20:27:44` Commodities | Industrial Metals | Broad Industrials: 1 funds, aum 0.2B; DBB
+- `20:27:44` Commodities | Agriculture | Wheat: 2 funds, aum 0.2B; WEAT,WXET
+- `20:27:44` Fixed Income | Strategy | Broad Market: 1 funds, aum 0.2B; HYBI
+- `20:27:44` Multi Asset | Strategy | Absolute Returns: 5 funds, aum 0.2B; HECA,BITC,NGHT,DBAR,THCR
+- `20:27:44` Fixed Income | Strategy | High Yield: 2 funds, aum 0.2B; HYGW,HYTI
+- `20:27:44` Currency | Strategy | Long/Short: 1 funds, aum 0.2B; FOXY
+- `20:27:44` Fixed Income | Sector | Multisector: 1 funds, aum 0.2B; KNRG
+- `20:27:44` Fixed Income | Corporate | Broad Corporate: 1 funds, aum 0.1B; UCRD
+- `20:27:44` Commodities | Strategy | Broad Commodities: 3 funds, aum 0.1B; CCOM,DCMT,CMCI
+- `20:27:44` Commodities | Energy | Gasoline: 1 funds, aum 0.1B; UGA
+- `20:27:44` Commodities | Agriculture | Corn: 2 funds, aum 0.1B; CORN,CXRN
+- `20:27:44` Multi Asset | Long/Short | Absolute Returns: 1 funds, aum 0.1B; ARB
+- `20:27:44` Commodities | Sector | Energy: 1 funds, aum 0.1B; BWET
+- `20:27:44` Currency | Pound Sterling | Pound Sterling: 1 funds, aum 0.1B; FXB
+- `20:27:44` Multi Asset | Sector | Real Estate: 2 funds, aum 0.1B; FREI,DPRE
+- `20:27:44` Currency | Australian Dollar | Australian Dollar: 1 funds, aum 0.1B; FXA
+- `20:27:44` Fixed Income | Corporate | Preferred Securities: 1 funds, aum 0.1B; FPFD
+- `20:27:44` Multi Asset | Sector | Health Care: 3 funds, aum 0.1B; SURI,MHIP,MHIG
+- `20:27:44` Multi Asset | Broad Market | Asset Allocation: 2 funds, aum 0.1B; CGMI,CGBI
+- `20:27:44` Currency | Canadian Dollar | Canadian Dollar: 1 funds, aum 0.1B; FXC
+- `20:27:44` Commodities | Strategy | Long/Short: 2 funds, aum 0.1B; HXC,HFMF
+- `20:27:44` Multi Asset | Global Macro | Absolute Returns: 1 funds, aum 0.1B; UPAR
+- `20:27:44` Fixed Income | Broad Debt | Treasury: 1 funds, aum 0.1B; BBSB
+- `20:27:44` Multi Asset | Asset Allocation | Broad Market: 1 funds, aum 0.0B; XFLX
+- `20:27:44` Multi Asset | Broad Market | Strategy: 1 funds, aum 0.0B; LCO
+- `20:27:44` Fixed Income | Municipals | Strategy: 1 funds, aum 0.0B; OVM
+- `20:27:44` Commodities | Agriculture | Sugar: 1 funds, aum 0.0B; CANE
+- `20:27:44` Fixed Income | Municipals | VRDO: 1 funds, aum 0.0B; PVI
+- `20:27:44` Commodities | Agriculture | Soybeans: 1 funds, aum 0.0B; SOYB
+- `20:27:44` Commodities | Industrial Metals | Theme: 1 funds, aum 0.0B; ISTM
+- `20:27:44` Fixed Income | Spreads | Strategy: 1 funds, aum 0.0B; RINF
+- `20:27:44` Multi Asset | Size and Style | Large Cap: 1 funds, aum 0.0B; CANQ
+- `20:27:44` Currency | Basket | Emerging Markets Basket: 1 funds, aum 0.0B; CEW
+- `20:27:44` Fixed Income | Corporate | Strategy: 1 funds, aum 0.0B; MILK
+- `20:27:44` Multi Asset | Alternative Currency | Cryptocurrency: 2 funds, aum 0.0B; MAXI,BNAV
+- `20:27:44` Multi Asset | Strategy | Small Cap: 1 funds, aum 0.0B; SCAP
+- `20:27:44` Fixed Income | U.S. Government | STRIPS: 1 funds, aum 0.0B; DWWN
+- `20:27:44` Fixed Income | Sector | Financials: 1 funds, aum 0.0B; HYFY
+- `20:27:44` Fixed Income | Broad Debt | Asset Allocation: 1 funds, aum 0.0B; FIXP
+- `20:27:44` Multi Asset | Strategy | Large Cap: 1 funds, aum 0.0B; FBEQ
+- `20:27:44` Commodities | Precious Metals | Energy: 1 funds, aum 0.0B; UX
+- `20:27:44` Commodities | Energy | Carbon: 1 funds, aum 0.0B; CTWO
+- `20:27:44` Fixed Income | U.S. Government | Strategy: 1 funds, aum 0.0B; LFDR
+- `20:27:44` Commodities | Industrial Metals | Platinum: 1 funds, aum 0.0B; UPLT
+- `20:27:44` Commodities | Strategy | Theme: 1 funds, aum 0.0B; MWHS
+- `20:27:44` Commodities | Industrial Metals | Palladium: 1 funds, aum 0.0B; UPAL
+- `20:27:44` Fixed Income | Broad Debt | Theme: 1 funds, aum 0.0B; NTCR
+## leveraged funds (largest 60)
+
+- `20:27:44` 902 leveraged funds
+- `20:27:44` TQQQ | ProShares UltraPro QQQ | Equity | Size and Style | Large Cap | aum 26.83B w5 56954010 w20 1879759395
+- `20:27:44` SOXL | Direxion Daily Semiconductors Bull 3X ETF | Equity | Sector | Information Technology | aum 14.70B w5 301283900 w20 1769752350
+- `20:27:44` QLD | ProShares Ultra QQQ | Equity | Size and Style | Large Cap | aum 10.94B w5 -6263315 w20 424450860
+- `20:27:44` SSO | ProShares Ultra S&P500 | Equity | Size and Style | Large Cap | aum 5.94B w5 -88526210 w20 -201929175
+- `20:27:44` SPXL | Direxion Daily S&P 500 Bull 3X ETF | Equity | Size and Style | Large Cap | aum 5.77B w5 9326750 w20 148424750
+- `20:27:44` UPRO | ProShares UltraPro S&P 500 | Equity | Size and Style | Large Cap | aum 4.17B w5 -54651520 w20 6506965
+- `20:27:44` TECL | Direxion Daily Technology Bull 3X ETF | Equity | Sector | Information Technology | aum 3.66B w5 339998500 w20 369757750
+- `20:27:44` TSLL | Direxion Daily TSLA Bull 2X ETF | Equity | Strategy | Single Stock | aum 2.59B w5 186752850 w20 -63795125
+- `20:27:44` PFFA | Virtus InfraCap U.S. Preferred Stock ETF | Equity | Strategy | Preferred Stock | aum 2.05B w5 -11391850 w20 -56603550
+- `20:27:44` FAS | Direxion Daily Financial Bull 3X ETF | Equity | Sector | Financials | aum 1.84B w5 0 w20 -117033300
+- `20:27:44` TMF | Direxion Daily 20+ Year Treasury Bull 3X ETF | Fixed Income | U.S. Government | Treasury | aum 1.76B w5 4296300 w20 -132310900
+- `20:27:44` NVDL | GraniteShares 2x Long NVDA Daily ETF | Equity | Strategy | Single Stock | aum 1.67B w5 304560733 w20 973486341
+- `20:27:44` FNGU | MicroSectors FANG+ 3X Leveraged ETN | Equity | Strategy | Theme | aum 1.62B w5 0 w20 0
+- `20:27:44` MUU | Direxion Daily MU Bull 2X ETF | Equity | Strategy | Single Stock | aum 1.62B w5 79407525 w20 51170700
+- `20:27:44` BULZ | MicroSectors FANG & Innovation 3x Leveraged ETN | Equity | Strategy | Theme | aum 1.57B w5 0 w20 0
+- `20:27:44` SQQQ | ProShares UltraPro Short QQQ | Equity | Size and Style | Large Cap | aum 1.53B w5 -185521105 w20 -424911580
+- `20:27:44` USD | ProShares Ultra Semiconductors | Equity | Sector | Information Technology | aum 1.21B w5 31066810 w20 79778104
+- `20:27:44` SOXS | Direxion Daily Semiconductors Bear 3X ETF | Equity | Sector | Information Technology | aum 1.17B w5 -229158500 w20 -1087335850
+- `20:27:44` SH | ProShares Short S&P 500 | Equity | Size and Style | Large Cap | aum 1.11B w5 124629600 w20 101723430
+- `20:27:44` GDXU | MicroSectors Gold Miners 3x Leveraged ETN | Equity | Sector | Materials | aum 1.08B w5 0 w20 119643849
+- `20:27:44` TNA | Direxion Daily Small Cap Bull 3X ETF | Equity | Size and Style | Small Cap | aum 1.05B w5 7397550 w20 -66042450
+- `20:27:44` GGLL | Direxion Daily GOOGL Bull 2X ETF | Equity | Strategy | Single Stock | aum 1.02B w5 52873625 w20 54843250
+- `20:27:44` NUGT | Direxion Daily Gold Miners Index Bull 2x ETF | Equity | Sector | Materials | aum 0.89B w5 -5582500 w20 3121000
+- `20:27:44` KORU | Direxion Daily MSCI South Korea Bull 3X ETF | Equity | Strategy | Developed Markets | aum 0.89B w5 -42791750 w20 -149038300
+- `20:27:44` ROM | ProShares Ultra Technology | Equity | Sector | Information Technology | aum 0.81B w5 412858 w20 -1804049
+- `20:27:44` AGQ | ProShares Ultra Silver | Commodities | Precious Metals | Silver | aum 0.75B w5 16188457 w20 88575176
+- `20:27:44` SCO | ProShares UltraShort Bloomberg Crude Oil | Commodities | Energy | Crude Oil | aum 0.74B w5 -39212248 w20 -197935492
+- `20:27:44` UYG | ProShares Ultra Financials | Equity | Sector | Financials | aum 0.70B w5 -9199045 w20 -11440022
+- `20:27:44` UDOW | ProShares UltraPro Dow30 | Equity | Size and Style | Large Cap | aum 0.68B w5 1994240 w20 -33216070
+- `20:27:44` PSQ | ProShares Short QQQ | Equity | Size and Style | Large Cap | aum 0.63B w5 2378995 w20 -50785370
+- `20:27:44` LABU | Direxion Daily S&P Biotech Bull 3X ETF | Equity | Sector | Health Care | aum 0.58B w5 -27052600 w20 -39167200
+- `20:27:44` FNGO | MicroSectors FANG+ Index 2X Leveraged ETN | Equity | Strategy | Theme | aum 0.58B w5 0 w20 0
+- `20:27:44` AMDL | GraniteShares 2x Long AMD Daily ETF | Equity | Strategy | Single Stock | aum 0.57B w5 21087484 w20 47215748
+- `20:27:44` UGL | ProShares Ultra Gold | Commodities | Precious Metals | Gold | aum 0.56B w5 -7250342 w20 3803936
+- `20:27:44` SNXX | Tradr 2X Long SNDK Daily ETF | Equity | Strategy | Single Stock | aum 0.52B w5 -17580730 w20 61638363
+- `20:27:44` BITX | 2x Bitcoin Strategy ETF | Currency | Alternative Currency | Cryptocurrency | aum 0.51B w5 112460400 w20 99818800
+- `20:27:44` NAIL | Direxion Daily Homebuilders & Supplies Bull 3X ETF | Equity | Sector | Consumer Discretionary | aum 0.46B w5 -3345100 w20 -33718850
+- `20:27:44` YINN | Direxion Daily FTSE China Bull 3X ETF | Equity | Strategy | Emerging Markets | aum 0.45B w5 -1853100 w20 -17833450
+- `20:27:44` DDM | ProShares Ultra Dow30 | Equity | Size and Style | Large Cap | aum 0.44B w5 -190955 w20 -15018690
+- `20:27:44` ETHU | 2x Ether ETF | Currency | Alternative Currency | Cryptocurrency | aum 0.43B w5 40818000 w20 88926300
+- `20:27:44` SPXU | ProShares UltraPro Short S&P 500 | Equity | Size and Style | Large Cap | aum 0.41B w5 40872065 w20 -73333875
+- `20:27:44` JNUG | Direxion Daily Junior Gold Miners Index Bull 2X ETF | Equity | Sector | Materials | aum 0.39B w5 -193000 w20 24839800
+- `20:27:44` SPYU | MAX S&P 500 4x Leveraged ETN | Equity | Size and Style | Large Cap | aum 0.39B w5 0 w20 0
+- `20:27:44` SDS | ProShares UltraShort S&P500 | Equity | Size and Style | Large Cap | aum 0.38B w5 -13591705 w20 -85773525
+- `20:27:44` UCO | ProShares Ultra Bloomberg Crude Oil | Commodities | Energy | Crude Oil | aum 0.37B w5 -4919611 w20 -13958924
+- `20:27:44` TSMX | Direxion Daily TSM Bull 2X ETF | Equity | Strategy | Single Stock | aum 0.36B w5 31131700 w20 39087150
+- `20:27:44` SVIX | -1x Short VIX Futures ETF | Multi Asset | Absolute Returns | Volatility | aum 0.35B w5 -114709700 w20 73785100
+- `20:27:44` SPCH | Leverage Shares 2x Long SpaceX Daily ETF | Equity | Strategy | Single Stock | aum 0.35B w5 2638100 w20 -63186150
+- `20:27:44` PLTU | Direxion Daily PLTR Bull 2X ETF | Equity | Strategy | Single Stock | aum 0.34B w5 9777075 w20 26715250
+- `20:27:44` METU | Direxion Daily META Bull 2X ETF | Equity | Strategy | Single Stock | aum 0.34B w5 -6833050 w20 -2232650
+- `20:27:44` AMZU | Direxion Daily AMZN Bull 2X ETF | Equity | Strategy | Single Stock | aum 0.30B w5 42846350 w20 24013775
+- `20:27:44` SPDN | Direxion Daily S&P 500 Bear 1X ETF | Equity | Size and Style | Large Cap | aum 0.29B w5 -3732800 w20 -11967400
+- `20:27:44` RAM | Roundhill T-REX 2X Long DRAM Daily Target ETF | Equity | Strategy | Single Stock | aum 0.28B w5 11399348 w20 10262531
+- `20:27:44` BOIL | ProShares Ultra Bloomberg Natural Gas | Commodities | Energy | Natural Gas | aum 0.28B w5 -55160980 w20 -146263631
+- `20:27:44` DFEN | Direxion Daily Aerospace & Defense Bull 3X ETF | Equity | Sector | Industrials | aum 0.28B w5 -2597650 w20 -32736450
+- `20:27:44` NVDU | Direxion Daily NVDA Bull 2X ETF | Equity | Strategy | Single Stock | aum 0.27B w5 24063525 w20 153358550
+- `20:27:44` QID | ProShares UltraShort QQQ | Equity | Size and Style | Large Cap | aum 0.27B w5 10704775 w20 4510568
+- `20:27:44` SPXS | Direxion Daily S&P 500 Bear 3X ETF | Equity | Size and Style | Large Cap | aum 0.27B w5 9349100 w20 -70904200
+- `20:27:44` MSFU | Direxion Daily MSFT Bull 2X ETF | Equity | Strategy | Single Stock | aum 0.25B w5 33817625 w20 -963100
+- `20:27:44` SVXY | ProShares Short VIX Short-Term Futures ETF | Multi Asset | Absolute Returns | Volatility | aum 0.25B w5 0 w20 61815966
+## the factor book's ETFs
+
+- `20:27:46` identity cols: ['security_type', 'is_common', 'is_debt_or_structured', 'is_adr', 'is_shell', 'is_warrant_unit', 'is_preferred', 'is_fund', 'is_otc', 'is_etf', 'exchange', 'industry', 'sector', 'name', 'symbol', 'mcap', 'short_interest', 'short_pct_float', 'dollar_vol_20d']
+- `20:27:46` 27174 rows, 5826 ETFs, 5741 ETFs with short interest
+- `20:27:46`    {"security_type": null, "is_common": false, "is_debt_or_structured": false, "is_adr": false, "is_shell": false, "is_warrant_unit": false, "is_preferred": false, "is_fund": false, "is_otc": false, "is_etf": true, "exchange": "AMEX", "industry": "Asset Management", "sector": "Financial Services", "name": "SPDR Gold Shares", "symbol": "GLD", "mcap": 122540980755.0, "short_interest": 16181127.0, "shor
+- `20:27:46`    {"security_type": null, "is_common": false, "is_debt_or_structured": false, "is_adr": false, "is_shell": false, "is_warrant_unit": false, "is_preferred": false, "is_fund": false, "is_otc": false, "is_etf": true, "exchange": "NASDAQ", "industry": "Asset Management - Cryptocurrency", "sector": "Financial Services", "name": "iShares Bitcoin Trust ETF", "symbol": "IBIT", "mcap": 33428265918.0, "short_
+- `20:27:46`    {"security_type": null, "is_common": false, "is_debt_or_structured": false, "is_adr": false, "is_shell": false, "is_warrant_unit": false, "is_preferred": false, "is_fund": false, "is_otc": false, "is_etf": true, "exchange": "AMEX", "industry": "Asset Management", "sector": "Financial Services", "name": "iShares Silver Trust", "symbol": "SLV", "mcap": 21668567458.0, "short_interest": 33264079.0, "s
+- `20:27:46`    {"security_type": null, "is_common": false, "is_debt_or_structured": false, "is_adr": false, "is_shell": false, "is_warrant_unit": false, "is_preferred": false, "is_fund": false, "is_otc": false, "is_etf": true, "exchange": "AMEX", "industry": "Asset Management", "sector": "Financial Services", "name": "State Street SPDR S&P 500 ETF", "symbol": "SPY", "mcap": 745033002956.0, "short_interest": 1060
+- `20:27:46`    {"security_type": null, "is_common": false, "is_debt_or_structured": false, "is_adr": false, "is_shell": false, "is_warrant_unit": false, "is_preferred": false, "is_fund": false, "is_otc": false, "is_etf": true, "exchange": "NASDAQ", "industry": "Asset Management - Bonds", "sector": "Financial Services", "name": "iShares 20+ Year Treasury Bond ETF", "symbol": "TLT", "mcap": 50227502498.0, "short_i
+- `20:27:46`    {"security_type": null, "is_common": false, "is_debt_or_structured": false, "is_adr": false, "is_shell": false, "is_warrant_unit": false, "is_preferred": false, "is_fund": false, "is_otc": false, "is_etf": true, "exchange": "AMEX", "industry": "Asset Management", "sector": "Financial Services", "name": "United States Oil Fund, LP", "symbol": "USO", "mcap": 16236902046.0, "short_interest": 10839362
+## leverage monitor, crypto positioning
+
+- `20:27:46` data/leverage-monitor.json: {"version": "2.0.0", "cycle_score": 53.4, "phase": "COOLING", "delta_vs_prior": -4.4, "n_layers_live": 3, "layers": {"retail_finra": {"latest_b": 1360.7, "latest_month": "2026-11", "yoy_pct": 12.1, "m6_pct": -3.9, "yoy_z": null, "pct_of_market_cap": 2.03, "months_n": 19, "status": "NORMAL", "source": "live+stored", "provisional": true, "note": "FINRA monthly debit balances in customers' securities margin accounts", "history": [{"date": "2025-05-01", "value": 921.0}, {"date": "2025-06-01", "value": 1008.0}, {"date": "2025-07-01", "value": 1022.5}, {"date": "2025-08-01", "value": 1059.7}, {"date": "2025-09-01", "value": 1126.5}, {"date": "2025-10-01", "value": 1183.7}, {"date": "2025-11-01", "value": 1214.3}, {"date": "2025-12-01", "value": 1225.6}, {"date": "2026-01-01", "value": 1279.0}, {"date": "2026-02-01", "value": 1253.2}, {"date": "2026-03-01", "value": 1220.9}, {"date": "2026-04-01", "value": 1304.3}, {"date": "2026-05-01", "value": 1415.6}, {"date": "2026-06-01", "value": 1502.1}, {"date": "2026-07-01", "value": 1417.2}, {"date": "2026-08-01", "value": 1453.8}, {"date": "2026-09-01", "value": 1480.1}, {"date": "2026-10-01", "value": 1448.4}, {"date": "2026-11-01", "value": 1360.7}]}, "system_nfci": {"latest": -0.03, "z": 0.11, "chg_4w": -0.104, "date": "2026-12-04", "status": "NEUTRAL", "note": "Chicago Fed NFCI Leverage subindex; NEGATIVE = looser = leverage building"}, "hedge_funds_ofr": {"status": "UNAVAILABLE", "note": "OFR HF monitor exposes charts, no stable pub
+- `20:27:46` data/leverage-monitor.json: lic JSON found; layer excluded from composite (weight renormalized)"}, "spec_etf": {"status": "UNAVAILABLE"}, "crypto": {"status": "OK", "assets_n": 9, "funding_z_med": -0.23, "funding_z_max": 1.14, "okx_perp_oi_usd_b": 4.3, "note": "per-asset OKX perp rows from crypto-funding: median/max funding z (crowding) + summed OI (OKX scope)"}}, "method": "Composite of clamped z-scores, weights renormalized over live layers (retail .30 / NFCI .25 / HF .15 / lev-ETF .15 / crypto .15); phase = level x momentum quadrant + FINRA forced-deleveraging override"}
+- `20:27:46` data/crypto-basis.json: {"record": null, "as_of": null, "venue": null, "locked_carry": false, "health": {"schema_version": "1.0", "source_artifact": "data/crypto-funding.json", "status": "INVALID", "usable": false, "generated_at": null, "observed_at": null, "age_hours": null, "observation_age_hours": null, "fields": {"instId": null, "current_funding_rate": null, "funding_interval_hours": null, "interval_source": null, "funding_rate_units": null}, "units": {"current_funding_rate": "fraction per venue interval", "funding_interval_hours": "hours", "oi_usd": "USD"}, "errors": ["generation timestamp unavailable", "observation timestamp unavailable", "required field missing/empty: instId", "required field missing/empty: current_funding_rate", "required field missing/empty: funding_interval_hours", "required field missing/empty: interval_source", "required field missing/empty: funding_rate_units", "Funding interval, instrument, rate or OI contract invalid"]}, "usable": false, "annualized_from_observed_interval_pct": null, "interval_status": "UNKNOWN_OR_INVALID", "units": {"rate": "fraction per stated venue interval", "annualized": "simple percent per year"}, "market_composite": null, "cross_venue_comparison": true, "quote_alignment": "separately collected venue snapshots; executable quote alignment unverified", "history_periods": null, "crowding_review": false, "crowding_status": "UNAVAILABLE", "current_funding_time": null, "next_funding_time": null, "venue_observed_at": null}
+- `20:27:46` data/crypto-cot.json: {"generated_at": "2026-12-10T21:59:48Z", "version": "1.1", "btc": {"report_date": "2026-12-01", "open_interest": 16424, "asset_mgr": {"net": 963, "long": 3745, "short": 2782, "pct_oi_long": 22.8, "pct_oi_short": 16.9, "net_pctile_3y": 1, "wk_change": -242, "extreme": "3Y LOW", "read": "net LONG"}, "lev_funds": {"net": -868, "long": 5211, "short": 6079, "pct_oi_long": 31.7, "pct_oi_short": 37.0, "net_pctile_3y": 100, "wk_change": 73, "extreme": "3Y HIGH", "read": "net SHORT"}, "dealers": {"net": 1192}, "divergence": "Asset managers net LONG while leveraged funds net SHORT \u2014 the ETF-era cash-and-carry footprint (institutions accumulating, hedge funds harvesting basis)."}, "eth": {"report_date": "2026-12-01", "open_interest": 21721, "asset_mgr": {"net": -1905, "long": 1859, "short": 3764, "pct_oi_long": 8.6, "pct_oi_short": 17.3, "net_pctile_3y": 9, "wk_change": -29, "extreme": "3Y LOW", "read": "net SHORT"}, "lev_funds": {"net": -1252, "long": 5455, "short": 6707, "pct_oi_long": 25.1, "pct_oi_short": 30.9, "net_pctile_3y": 85, "wk_change": 124, "extreme": null, "read": "net SHORT"}, "dealers": {"net": 5633}, "divergence": null}, "interpretation": "Asset managers net LONG while leveraged funds net SHORT \u2014 the ETF-era cash-and-carry footprint (institutions accumulating, hedge funds harvesting basis).", "history_n": 24, "duration_s": 4.3, "sources": ["CFTC TFF, read from the warehouse's CFTC bank \u2014 CME Bitcoin 133741 / Ether 146021"]}
+- `20:27:46` data/crypto-exchange-flows.json: {"netflow_today": -20503.0, "cum_7d": 13871.4, "cum_30d": 17487.4, "cum_30d_pctile": 78, "regime": "DISTRIBUTION", "trend": "RISING (more inflow)", "flow_in_today": 35943.0, "flow_out_today": 56446.1, "price": 50439.6, "event_study": {"fwd30d": {"outflow_mean": 1.2, "inflow_mean": 6.2, "edge_outflow_minus_inflow_pp": -5.0, "n_outflow": 550, "n_inflow": 249}, "fwd90d": {"outflow_mean": 5.9, "inflow_mean": 16.9, "edge_outflow_minus_inflow_pp": -11.0, "n_outflow": 502, "n_inflow": 249}, "hypothesis": "net OUTFLOW (accumulation) > net INFLOW (distribution) on forward price", "verdict": "INVERTED", "standing": "DIAGNOSTIC", "n_days": 1439}}
+- `20:27:46` data/stablecoin-flow.json: {"total_usd": 279173892055, "n_stablecoins": 54, "delta_24h_usd": 18142246, "delta_7d_usd": 1218760148, "delta_30d_usd": -6893001154, "delta_24h_pct": 0.006, "delta_7d_pct": 0.437, "delta_30d_pct": -2.469, "top_chains": [{"chain": "Ethereum", "circulating_usd": 128880588698}, {"chain": "Tron", "circulating_usd": 92085107872}, {"chain": "BSC", "circulating_usd": 13831097889}, {"chain": "Solana", "circulating_usd": 12753077852}, {"chain": "Hyperliquid L1", "circulating_usd": 5671455505}, {"chain": "Base", "circulating_usd": 4645618818}, {"chain": "Arbitrum", "circulating_usd": 3651969341}, {"chain": "Polygon", "circulating_usd": 3198747015}, {"chain": "Arc", "circulating_usd": 1935182891}, {"chain": "X Layer", "circulating_usd": 1392104187}]}
+- `20:27:46` ✅ second look finished
