@@ -43,7 +43,7 @@ SERIES = {
     "sofr75": "SOFR75",        # SOFR 75th percentile
     "iorb": "IORB",            # Interest on Reserve Balances, %, daily
     "effr": "EFFR",            # Effective Fed Funds Rate, %, daily
-    "tga": "WTREGEN",          # Treasury General Account, $B, weekly
+    "tga": "WTREGEN",          # Treasury General Account, $M as FRED serves it (H.4.1), weekly; read in $B below
 }
 
 
@@ -196,7 +196,9 @@ def lambda_handler(event=None, context=None):
             stress.append(("reserves_share", share_stress, 0.08))
 
 
-    tga = data["tga"]
+    # FRED serves WTREGEN in millions (962,700 = $962.7B on 2026-12-02).  Before 2026-12-11 the change was compared
+    # with +-100 as if it were billions, so any $0.1B move read as a TGA surge or drain (ops 7381/7384).
+    tga = [(d, v / 1000.0) for d, v in data["tga"]]
     tga_note = "TGA data unavailable"; tga_stress = 50
     if len(tga) >= 5:
         tga_chg = tga[0][1] - tga[4][1]  # ~4wk change, $B

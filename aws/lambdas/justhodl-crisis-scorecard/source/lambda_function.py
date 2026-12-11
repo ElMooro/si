@@ -133,19 +133,20 @@ def study(grid, replays, spx, today_o):
     eligible = {c: tuple(n for n in names if n in results and results[n]["current"]) for c, names in CHANNELS.items()}
     weights, picks = T.choose(results, eligible)
     score = T.blend(grid, results, weights, picks)
-    score_alarm = [None if x is None else x >= T.ALARM_AT for x in score]
-    score_ev = T.evaluate(grid, score, score_alarm, falls)
+    lines = [T.line_record(grid, score, falls, at) for at in T.LINES]
+    chosen = T.choose_line(lines)
+    score_ev = chosen["_ev"]
     loo = {}
     for group, keys in T.SCORED_GROUPS.items():
         w2, p2 = T.choose(results, eligible, exclude=group)
         s2 = T.blend(grid, results, w2, p2)
-        e2 = T.evaluate(grid, s2, [None if x is None else x >= T.ALARM_AT for x in s2], falls)
+        e2 = T.evaluate(grid, s2, [None if x is None else x >= chosen["at"] for x in s2], falls)
         rows = [e2["own_line"]["per_event"].get(k, {}) for k in keys]
         loo[group] = {"weights": w2, "picks": {c: p[0] for c, p in p2.items()},
                       "hit": any(r.get("hit") for r in rows),
                       "lead_days": max((r["lead_days"] for r in rows if r.get("hit") and r.get("lead_days") is not None), default=None),
                       "peak": max((r["peak"] for r in rows if r.get("peak") is not None), default=None)}
-    return results, weights, picks, score, score_ev, loo
+    return results, weights, picks, score, score_ev, loo, chosen["at"], [{k: v for k, v in r.items() if k != "_ev"} for r in lines]
 
 
 def summary(name, ev, label, engine=None, replay=None, note=None):
@@ -161,7 +162,7 @@ def build(S, ofr, ciss, spx, canary_months, now=None):
     today = now.date().toordinal()
     grid = fridays(START, today)
     replays = replay_all(grid, S, ofr, ciss, spx, canary_months)
-    results, weights, picks, score, score_ev, loo = study(grid, replays, spx, today)
+    results, weights, picks, score, score_ev, loo, alarm_at, lines = study(grid, replays, spx, today)
     engines = [summary(n, results[n], ENGINES[n][1], ENGINES[n][0], ENGINES[n][2], replays[n]["note"])
                for n in ENGINES if n in results]
     bench = [summary(n, results[n], BENCH[n]) for n in BENCH if n in results]
@@ -186,7 +187,7 @@ def build(S, ofr, ciss, spx, canary_months, now=None):
             "note": "A record of what each reading did around past stress, not a forecast."}
     out_score = {"engine": "justhodl-crisis-scorecard", "version": VERSION, "generated_at": gen,
                  "score": now_score, "band": T.band(now_score), "as_of": iso(grid[i_now]) if i_now is not None else None,
-                 "alarm_at": T.ALARM_AT, "bands": [{"from": c, "band": b} for c, b in sorted(T.BANDS)],
+                 "alarm_at": alarm_at, "alarm_lines": lines, "bands": [{"from": c, "band": b} for c, b in sorted(T.BANDS)],
                  "parts": parts, "weights": weights,
                  "record": {k: score_ev[k] for k in ("auc_episode", "auc_early", "auc_all_weeks", "start")},
                  "own_line": score_ev["own_line"], "leave_one_out": loo,
@@ -194,8 +195,9 @@ def build(S, ofr, ciss, spx, canary_months, now=None):
                             "the reading with the best record is kept: skill = (2 x AUC against the scored episodes + AUC against S&P 500 falls "
                             "from near a high) / 3, kept only above 0.6 and only if it covers at least five of the seven episodes and is still "
                             "published.  Each kept reading enters as its percentile among its own last ten years of Fridays; channel weights are proportional "
-                            "to skill minus 0.5, no channel above 35%.  Alarm at 85.  Leave-one-out: each episode judged with weights chosen "
-                            "without it."),
+                            "to skill minus 0.5, no channel above 35%.  The alarm line is the one of 70/75/80/85/90 that flags the most "
+                            "episode groups with at most one false alarm in two years and at most a fifth of weeks in alarm.  Leave-one-out: "
+                            "each episode judged with weights chosen without it."),
                  "history_key": HIST, "scorecard_key": CARD,
                  "note": "A record-weighted reading of stress today, not a forecast, a probability or advice."}
     hist = {"engine": "justhodl-crisis-scorecard", "version": VERSION, "generated_at": gen, "weeks": [iso(t) for t in grid],

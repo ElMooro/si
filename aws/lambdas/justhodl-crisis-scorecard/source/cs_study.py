@@ -214,8 +214,26 @@ def blend(grid, results, weights, picks, min_weight=0.5):
     return vals
 
 
-BANDS = ((93, "CRISIS"), (85, "STRESSED"), (70, "ELEVATED"), (50, "WATCH"), (0, "CALM"))
-ALARM_AT = 85
+BANDS = ((90, "CRISIS"), (80, "STRESSED"), (70, "ELEVATED"), (50, "WATCH"), (0, "CALM"))
+ALARM_AT = 80                       # the default; the build chooses among LINES by the rule in choose_line
+LINES = (70, 75, 80, 85, 90)
+
+
+def line_record(grid, score, falls, at):
+    ev = evaluate(grid, score, [None if x is None else x >= at for x in score], falls)
+    o = ev["own_line"]
+    return {"at": at, "episodes_hit": o["episodes_hit"], "episodes_covered": o["episodes_covered"],
+            "hit_names": o["hit_names"], "median_lead_days": o["median_lead_days"],
+            "false_alarms_per_year": o["false_alarms_per_year"], "time_in_alarm_pct": o["time_in_alarm_pct"], "_ev": ev}
+
+
+def choose_line(records):
+    """The line that flags the most episode groups while crying wolf at most once in two years and sitting in alarm at
+    most a fifth of the weeks; ties go to the higher (quieter) line."""
+    ok = [r for r in records if (r["false_alarms_per_year"] or 0) <= 0.5 and (r["time_in_alarm_pct"] or 0) <= 20]
+    if not ok:
+        return max(records, key=lambda r: r["at"])
+    return max(ok, key=lambda r: (r["episodes_hit"], r["at"]))
 
 
 def band(x):
