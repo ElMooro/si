@@ -26,12 +26,15 @@ import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 
 import boto3
 from botocore.config import Config
 
+_ET = ZoneInfo("America/New_York")
+
 ENGINE = "justhodl-polygon-eod"
-VERSION = "1.0.0"
+VERSION = "1.0.1"   # 1.0.1 (2026-12-11): a ticker file's first/last are New York dates
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 IN_ROOT = "data/warm/polygon-full/grouped/"
 IN_STATE = "data/warm/polygon-full/_state/state.json"
@@ -143,7 +146,7 @@ def write_ticker(ticker, rows, batch_sessions):
     if not new and old:
         return 0, False
     ordered = [have[t] for t in sorted(have)]
-    date_of = lambda ms: datetime.fromtimestamp(ms / 1000, tz=timezone.utc).strftime("%Y-%m-%d")  # noqa: E731
+    date_of = lambda ms: datetime.fromtimestamp(ms / 1000, tz=_ET).strftime("%Y-%m-%d")  # noqa: E731  (New York date: the feed stamps 16:00 or 20:00 ET, 2026-12-11)
     doc = {"ticker": ticker, "adjusted": True, "source": "polygon grouped-daily (justhodl-polygon-full), transposed by %s v%s" % (ENGINE, VERSION),
            "fields": FIELDS, "rows": ordered, "n": len(ordered), "first": date_of(ordered[0][0]), "last": date_of(ordered[-1][0]),
            "updated_at": _now().isoformat(timespec="seconds"), "sessions_folded_last": len(batch_sessions)}

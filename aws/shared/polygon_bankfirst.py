@@ -37,7 +37,13 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 from http.client import HTTPMessage
 
-VERSION = "2.0.0"                   # 2.0.0 (2026-12-01): install() also installs massive_standin
+try:
+    from zoneinfo import ZoneInfo
+    _ET = ZoneInfo("America/New_York")
+except Exception:  # noqa: BLE001
+    _ET = None
+
+VERSION = "2.0.1"                   # 2.0.1 (2026-12-11): a bar's date is its New York date; 2.0.0 (2026-12-01): install() also installs massive_standin
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/polygon-full/eod/"
 MANIFEST = ROOT + "manifest.json"
@@ -121,7 +127,13 @@ def _date_arg(v):
 
 
 def _row_date(t_ms):
-    return datetime.fromtimestamp(t_ms / 1000.0, tz=timezone.utc).date()
+    """The US session a banked bar belongs to: its New York date. The grouped-daily feed stamped bars at 16:00 ET up
+    to the 2026-12-04 session and at 20:00 ET from 2026-12-07 (01:00 UTC the next day), so a UTC date put every newer
+    bar on the following day: the bank looked one day ahead of its own manifest and every complete-session answer
+    missed (2.0.1, 2026-12-11). Same answer as before for every 16:00 ET bar."""
+    if _ET is not None:
+        return datetime.fromtimestamp(t_ms / 1000.0, tz=_ET).date()
+    return (datetime.fromtimestamp(t_ms / 1000.0, tz=timezone.utc) - timedelta(hours=4)).date()   # midnight..20:00 ET in either season
 
 
 def _envelope(ticker, rows, adjusted=True, with_ticker=False):

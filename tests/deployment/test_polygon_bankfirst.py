@@ -173,3 +173,17 @@ if __name__ == "__main__":
     test_polygon_bankfirst_session_window_and_never_inside_the_banks()
     test_polygon_bankfirst_bars_and_closes_read_the_bank_directly()
     print("ok polygon_bankfirst")
+
+
+def test_row_date_is_the_new_york_session_for_either_stamp_2026_12_11():
+    """The grouped-daily feed stamped bars at 16:00 ET up to 2026-12-04 and at 20:00 ET from 2026-12-07; a UTC
+    date put the newer bars a day ahead of the bank's manifest, so the chart engines refused every run."""
+    import importlib
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "aws" / "shared"))
+    pb = importlib.import_module("polygon_bankfirst")
+    assert pb._row_date(1796418000000).isoformat() == "2026-12-04"     # 2026-12-04 21:00 UTC = 16:00 EST
+    assert pb._row_date(1796691600000).isoformat() == "2026-12-07"     # 2026-12-08 01:00 UTC = 20:00 EST
+    assert pb._row_date(1796950800000).isoformat() == "2026-12-10"
+    assert pb._row_date(1782950400000).isoformat() == "2026-07-01"     # 2026-07-02 00:00 UTC = 20:00 EDT
