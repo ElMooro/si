@@ -114,10 +114,16 @@ def main():
                 return x
 
             def snap(page, name, sel=None, quality=60):
-                if sel:
-                    page.evaluate("(s) => { const e = document.querySelector(s); if (e) e.scrollIntoView({ block: 'start' }); }", sel)
-                    page.wait_for_timeout(500)
-                shots[name] = page.screenshot(type="jpeg", quality=quality)
+                for attempt in range(4):              # a page that reloads itself once (the site's own refresh) gets another try
+                    try:
+                        if sel:
+                            page.evaluate("(s) => { const e = document.querySelector(s); if (e) e.scrollIntoView({ block: 'start' }); }", sel)
+                            page.wait_for_timeout(500)
+                        shots[name] = page.screenshot(type="jpeg", quality=quality)
+                        return
+                    except Exception as e:  # noqa: BLE001
+                        r.log("   (picture %s, try %d: %s; the page navigated to %s)" % (name, attempt + 1, str(e)[:90], page.url[:90]))
+                        page.wait_for_timeout(2500)
 
             drawn = lambda x: x.get("charts") and all(c and c.get("lines") for c in x["charts"].values())
             for n, (key, P) in enumerate(PAGES.items(), start=2):
