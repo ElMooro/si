@@ -267,11 +267,23 @@ def ledger_outcomes():
         raise RuntimeError("grade ledger missing or unreadable; refusing to publish a scorecard")
     LEDGER_META.update({k: doc.get(k) for k in ("generated_at", "calendar_last_session", "signals_scanned", "contract")})
     LEDGER_META["n_rows"] = len(rows)
+    if LEDGER_PRELOAD:
+        # read every graded instrument's bank series up front, in parallel, instead of one by one inside verification
+        syms = set()
+        for r in rows:
+            if r[grade_ledger.IDX["status"]] == "graded" and r[grade_ledger.IDX["kind"]] != "crypto":
+                syms.add(r[grade_ledger.IDX["symbol"]])
+                if r[grade_ledger.IDX["bench"]]:
+                    syms.add(r[grade_ledger.IDX["bench"]])
+        t0 = time.time()
+        LEDGER_PRELOAD[0](sorted(s for s in syms if s))
+        print(f"[signal-scorecard] preloaded {len(syms)} bank series in {time.time() - t0:.1f}s")
     for r in rows:
         yield grade_ledger.materialize(r)
 
 
 LEDGER_META = {}
+LEDGER_PRELOAD = []
 
 
 def scan_outcomes():
@@ -337,9 +349,10 @@ def lambda_handler(event, context):
     event = event or {}
     print(f"[signal-scorecard] starting {datetime.now(timezone.utc).isoformat()}")
 
+    price_evidence = PriceEvidenceVerifier(s3, S3_BUCKET)
+    LEDGER_PRELOAD[:] = [price_evidence.preload_bank] if hasattr(price_evidence, "preload_bank") else []
     outcomes = ledger_outcomes()
     scanned = 0
-    price_evidence = PriceEvidenceVerifier(s3, S3_BUCKET)
 
     # Benchmark returns come from paired recorded marks, never a history lookup
     # joined to logged_at / processing-time checked_at.

@@ -92,6 +92,13 @@ class PriceEvidenceVerifier:
         self.stats={'objects_read':0,'marks_verified':0,'marks_rejected':0,'archive_errors':0}
         self.bank=None
 
+    def preload_bank(self, equities):
+        """Read the house price-bank series for these symbols in parallel before marks are verified."""
+        import price_bank
+        if self.bank is None:
+            self.bank=price_bank.Bank(self.client,self.bucket)
+        self.bank.preload(equities)
+
     def __call__(self, mark):
         if isinstance(mark,dict) and mark.get('evidence_parser') in BANK_PARSERS:
             # Closes read from the house price banks (price_bank): re-derive the mark from the bank rows and the

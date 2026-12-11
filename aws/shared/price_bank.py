@@ -1,4 +1,4 @@
-"""Dated daily closes from JustHodl's own price banks, as identified marks that can be re-verified (grading loop v5).
+"""Dated daily closes from JustHodl's own price banks, as identified marks that can be re-verified (grading loop v5.1).
 
 Equities and ETFs: data/warm/polygon-full/eod/<T>.json.gz - Polygon's grouped-daily sessions transposed per ticker
 (justhodl-polygon-eod). Each row is the session Polygon published, adjusted for the splits Polygon knew when the
@@ -106,6 +106,11 @@ class Series:
     def index(self, t_ms):
         i = bisect_left(self.t, t_ms)
         return i if i < len(self.t) and self.t[i] == t_ms else None
+
+    def session_index(self, day):
+        """Index of the bar for the session `day` (YYYY-MM-DD), whatever hour the bank stamped it at."""
+        i = bisect_left(self.t, et_midnight_ms(day))
+        return i if i < len(self.t) and session_of(self.t[i], self.kind) == str(day)[:10] else None
 
     @property
     def last_t(self):
@@ -407,7 +412,7 @@ def verify_mark(bank, mark):
         if i is None or not _close(series.c[i], raw):
             return ["price_bank_row_missing_or_changed"]
         basis = str(mark.get("adjustment_basis_session") or "")
-        j = series.index(et_midnight_ms(basis)) if len(basis) == 10 else None
+        j = series.session_index(basis) if len(basis) == 10 else None
         if j is None or j < i:
             return ["price_bank_basis_session_invalid"]
         if j == i:

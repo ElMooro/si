@@ -60,7 +60,9 @@ DAYS = sessions("2026-01-05", "2026-04-30")
 
 
 def put_equity(s3, sym, closes, days=DAYS):
-    rows = [[PB.et_midnight_ms(d), c, c, c, c, 1000, c, 10] for d, c in zip(days, closes) if c is not None]
+    # the live bank stamps a session's bar at its close (16:00 ET) or 20:00 ET, never at midnight
+    rows = [[PB.et_midnight_ms(d) + (16 if k % 2 else 20) * 3_600_000, c, c, c, c, 1000, c, 10]
+            for k, (d, c) in enumerate(zip(days, closes)) if c is not None]
     s3.put_object("b", PB.EOD_ROOT + sym + ".json.gz",
                   gzip.compress(json.dumps({"ticker": sym, "adjusted": True, "fields": ["t", "o", "h", "l", "c", "v", "vw", "n"],
                                             "rows": rows}).encode()))
