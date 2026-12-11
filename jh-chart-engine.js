@@ -5579,6 +5579,7 @@ else if(o.id==="rvol"){
       "<button class='wsico wsdesk' id=btn-euro title='Eurodollar · offshore dollar funding research, with banks’ cross-border claims on a world map'><span class=g>€$</span><span class=l>Eurodollar</span></button>"+
       "<button class='wsico wsdesk' id=btn-gmac title='Global macro · each country’s composite, regime, unemployment, PMI and industrial production, on a world map'><span class=g>Mac</span><span class=l>Global macro</span></button>"+
       "<button class='wsico wsdesk' id=btn-twn title='Taiwan monthly sales · every Taiwan-listed company, month by month: the chip and server hardware chain, weeks before US earnings'><span class=g>TW</span><span class=l>Taiwan sales</span></button>"+
+      "<button class='wsico wsdesk' id=btn-wsts title='World chip sales · worldwide semiconductor sales by region, month by month since 1986, and the chip cycle (source: WSTS)'><span class=g>WS</span><span class=l>World chips</span></button>"+
       "<button class='wsico wsdesk' id=btn-auc title='Treasury Auctions'><span class=g>Auc</span><span class=l>Auction</span></button>"+
       "<button class='wsico wsdesk' id=btn-corm title='Correlation Matrix'><span class=g>▣</span><span class=l>Corr</span></button>"+
       "<button class='wsico wsdesk' id=btn-etf title='ETF Desk'><span class=g>Ⓔ</span><span class=l>ETF</span></button>"+
@@ -5680,6 +5681,7 @@ else if(o.id==="rvol"){
     var beuro=document.getElementById("btn-euro"); if(beuro) beuro.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("eurodollar"); };
     var bgmac=document.getElementById("btn-gmac"); if(bgmac) bgmac.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("globalmacro"); };
     var btwn=document.getElementById("btn-twn"); if(btwn) btwn.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("taiwansales"); };
+    var bwsts=document.getElementById("btn-wsts"); if(bwsts) bwsts.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("wstschips"); };
     var bauc=document.getElementById("btn-auc"); if(bauc) bauc.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("auction"); };
     var bcm=document.getElementById("btn-corm"); if(bcm) bcm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("corr"); };
     var betf=document.getElementById("btn-etf"); if(betf) betf.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("etf"); };

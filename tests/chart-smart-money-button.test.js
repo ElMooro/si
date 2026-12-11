@@ -11,8 +11,9 @@ const crypto = require('node:crypto');
 const R = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const ENGINE = read('jh-chart-engine.js'), RAIL = read('jh-chart-tvrail.js'), HTML = read('chart.html');
 const ledger = require('./helpers/chart-macro-line-preservation.cjs');
+// Read through the newer layer (2026-12-11 WSTS world chips): this file pins the chart as the smart money button left it.
+const ENGINE = ledger.peelWsts(read('jh-chart-engine.js'), 'jh-chart-engine.js'), RAIL = ledger.peelWsts(read('jh-chart-tvrail.js'), 'jh-chart-tvrail.js'), HTML = ledger.peelWsts(read('chart.html'), 'chart.html');
 const LAYER = require('./fixtures/chart-smart-money/pairs.json');
 
 test('the chart bar has a Smart money button right after Institutional money, once', () => {

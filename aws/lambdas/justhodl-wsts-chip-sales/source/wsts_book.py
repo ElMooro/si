@@ -331,12 +331,16 @@ def chip_cycle(wsts_cycle, korea=None, taiwan=None):
         verdict = "expanding and gathering pace"
     elif growing == n and down > up:
         verdict = "expanding, but losing pace"
+    elif growing == n and up and up == down:
+        verdict = "expanding; the reads split on whether it is speeding up or slowing"
     elif growing == n:
         verdict = "expanding at a steady pace"
     elif growing == 0 and up > down:
         verdict = "contracting, but the decline is easing"
     elif growing == 0 and down > up:
         verdict = "contracting, and the decline is deepening"
+    elif growing == 0 and up and up == down:
+        verdict = "contracting; the reads split on whether the decline is easing or deepening"
     elif growing == 0:
         verdict = "contracting"
     else:

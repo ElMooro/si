@@ -48,7 +48,7 @@ ANSWER_SYS = (
   "advice. Sources are SLIMMED (long lists truncated) — never declare a #1 or "
   "ranking unless the source field is explicitly a ranked list like "
   "underlooked_top; if data looks truncated, say so.")
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 
 
 def claude(system, user, models, max_tokens=1100):
@@ -126,6 +126,7 @@ def fetch_slim(key):
 
 def catalog():
     from private_artifact import public_source_allowed
+    import no_online_ai  # documents whose providers forbid online AI are never offered to the router
     lines = [f"{k} — {desc}" for k, desc in EXTRA_SOURCES]
     try:
         man = json.loads(S3.get_object(Bucket=BUCKET,
@@ -139,7 +140,7 @@ def catalog():
     seen, out = set(), []
     for l_ in lines:
         k = l_.split(" — ")[0]
-        if k not in seen and public_source_allowed(k):
+        if k not in seen and public_source_allowed(k) and no_online_ai.allowed(k):
             seen.add(k)
             out.append(l_)
     return out

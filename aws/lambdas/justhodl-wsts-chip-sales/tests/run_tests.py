@@ -203,6 +203,10 @@ class Reading(unittest.TestCase):
         cc = doc["chip_cycle"]
         self.assertEqual([i["id"] for i in cc["inputs"]], ["wsts", "korea", "taiwan"])
         self.assertEqual(cc["agreement"]["growing"], 3)
+        self.assertEqual(cc["verdict"], "expanding and gathering pace")             # all three growing; Korea and the excerpt's WSTS quickening, Taiwan steady
+        split = W.chip_cycle({"ok": True, "month": "m", "growth_3mma_yoy_pct": 5.0, "direction": "quickening", "stage": "s"},
+                             {"month": "m", "yoy_pct": 3.0, "trend": None}, {"month": "m", "yoy_3m": 9.0, "trend": "slowing"})
+        self.assertEqual(split["verdict"], "expanding; the reads split on whether it is speeding up or slowing")
         self.assertTrue(cc["verdict"].startswith("expanding"))
         alone = W.build(self.book, NOW.date(), "s")["chip_cycle"]
         self.assertEqual(len(alone["inputs"]), 1)               # without the other banks WSTS still reads on its own

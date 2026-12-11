@@ -98,7 +98,7 @@ def test_only_the_bank_writes_the_reading_and_engines_go_through_the_reader():
         if re.search(r"(?m)^\s*import korea_trade_read\b", text):
             readers.append(engine)
     assert sorted(set(keepers)) == ["justhodl-korea-trade"]                                  # the bank's own folders are the bank's
-    assert sorted(set(readers)) == ["justhodl-boom-stage"]
+    assert sorted(set(readers)) == ["justhodl-boom-stage", "justhodl-wsts-chip-sales"]           # the WSTS bank (2026-12-11) reads Korea chips into its chip cycle reading
     assert set(namers) <= {"justhodl-korea-trade"} | set(readers)                            # a reader may name the document in its source label; it reads it through the reader
     boom = src("justhodl-boom-stage")
     assert boom.count("data/korea-trade.json") == 1 and '"source": "data/korea-trade.json (' in boom
