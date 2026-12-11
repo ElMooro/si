@@ -12,7 +12,7 @@ windows are written back to the record and to justhodl-outcomes for the engines 
 are never overwritten), and each open signal keeps its entry close (entry_mark) once it is known.
 
 Replaces the v4 checker (live re-pricing of each open signal, ~30 KB); the shared modules price_bank and grade_ledger
-now hold the pricing and grading, so this handler is smaller by design.
+now hold the pricing and grading, so this handler is smaller by design. Schedule unchanged (21:29 UTC daily).
 """
 import json
 import time

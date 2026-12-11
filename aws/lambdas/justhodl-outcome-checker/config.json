@@ -11,8 +11,8 @@
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
   "schedule": {
     "rule_name": "justhodl-outcome-checker-4h",
-    "cron": "cron(40 3 * * ? *)",
-    "description": "Grading loop v5: daily after the 03:10 UTC price-bank fold; rebuilds the grade ledger from dated bank closes (also live: justhodl-outcome-checker-daily)"
+    "cron": "cron(29 21 * * ? *)",
+    "description": "codified from live (ops 3380); also live: justhodl-outcome-checker-daily"
   },
   "description": "Grades every tracked signal from dated, split-adjusted bank closes into data/signal-grades/ledger.json.gz; writes newly decided windows to open signals and justhodl-outcomes"
 }
