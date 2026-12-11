@@ -128,18 +128,23 @@ jobs:
           aws s3 sync e2e/out s3://justhodl-dashboard-live/data/desktop/e2e/ --delete --cache-control "no-cache, max-age=0" --no-progress || true
       - name: Prove a newer download installs over an older install in place
         if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
+        timeout-minutes: 10
         run: |
           set -uo pipefail
           V=$(node -p "require('./package.json').version")
           if [ ! -f "$RUNNER_TEMP/prev.exe" ]; then echo "no earlier version on S3, nothing to install over"; exit 0; fi
           PROGS="$(cygpath -u "$LOCALAPPDATA")/Programs"
           ver() { powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$1")').VersionInfo.ProductVersion" | tr -d '\r' | sed 's/\.0$//'; }
-          "$RUNNER_TEMP/prev.exe" /S
+          timeout 240 "$RUNNER_TEMP/prev.exe" /S || echo "older installer exit $?"
           sleep 20
           EXE=$(find "$PROGS" -name "JustHodl AI.exe" | head -1)
           echo "older install: $(ver "$EXE") at $EXE"
           DATA="$(cygpath -u "$APPDATA")/JustHodl AI"; mkdir -p "$DATA"; echo keep > "$DATA/upgrade-check.txt"
-          "dist/JustHodl-Setup-$V.exe" /S
+          # a person closes the app before running the new download (the installer asks them to if they did not)
+          tasklist //FI "IMAGENAME eq JustHodl AI.exe" 2>/dev/null | grep -i justhodl || echo "app not running"
+          taskkill //IM "JustHodl AI.exe" //F >/dev/null 2>&1 || true
+          sleep 3
+          timeout 240 "dist/JustHodl-Setup-$V.exe" /S || echo "new installer exit $?"
           NOW=""
           for i in $(seq 1 36); do sleep 5; NOW=$(ver "$EXE"); [ "$NOW" = "$V" ] && break; done
           N=$(find "$PROGS" -name "JustHodl AI.exe" | wc -l)
@@ -148,7 +153,8 @@ jobs:
           if test -f "$DATA/upgrade-check.txt"; then echo "settings and sign-in folder kept"; else echo "settings folder was removed"; OK=0; fi
           rm -f "$DATA/upgrade-check.txt"
           UN=$(find "$PROGS" -name "Uninstall JustHodl AI.exe" | head -1)
-          [ -n "$UN" ] && "$UN" /S
+          taskkill //IM "JustHodl AI.exe" //F >/dev/null 2>&1 || true
+          [ -n "$UN" ] && { timeout 120 "$UN" /S || echo "uninstaller exit $?"; }
           sleep 15
           [ "$OK" = 1 ]
       - name: Prove an installed app updates itself to this version
