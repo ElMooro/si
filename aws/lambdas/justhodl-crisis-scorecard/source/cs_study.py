@@ -1,5 +1,5 @@
 """The event study: dated stress episodes, how each engine's weekly reading behaved around them, and one crisis score
-weighted by what the record shows.  Pure; no AWS, no network.
+built from the channels with the best record.  Pure; no AWS, no network.
 
 Scored episodes are the seven the audit named; five more are kept for context and for counting false alarms (an
 alarm near any of the twelve is not false).  For each engine and each scored episode:
@@ -201,20 +201,31 @@ def auc_without(ev, key):
     return ev.get("_auc_wo", {}).get(key, ev.get("auc_episode"))
 
 
-def blend(grid, results, weights, picks, min_weight=0.5):
+TOP = 3          # the score is the mean of the three highest channel percentiles each week (v1.1.0)
+
+
+def blend(grid, results, weights, picks, min_weight=0.5, top=TOP):
+    """Each week, the mean of the `top` highest percentiles among the kept channels (all of them if top is None:
+    the weighted mean of v1.0.0).  Stress that shows strongly in three channels counts; a quiet channel elsewhere
+    (the euro area during a US sell-off) no longer drags the score down.  Weights decide only which channels are
+    kept and are published as each channel's share of the record."""
     vals = []
     for i in range(len(grid)):
-        num = den = 0.0
+        pairs = []
         for cid, w in weights.items():
             p = results[picks[cid][0]]["pct"][i]
             if p is not None:
-                num += w * p
-                den += w
-        vals.append(round(num / den, 2) if den >= min_weight else None)
+                pairs.append((w, p))
+        if not pairs or sum(w for w, _ in pairs) < min_weight:
+            vals.append(None)
+        elif top is None:
+            vals.append(round(sum(w * p for w, p in pairs) / sum(w for w, _ in pairs), 2))
+        else:
+            best = sorted((p for _, p in pairs), reverse=True)[:top]
+            vals.append(round(sum(best) / len(best), 2))
     return vals
 
 
-BANDS = ((90, "CRISIS"), (80, "STRESSED"), (70, "ELEVATED"), (50, "WATCH"), (0, "CALM"))
 ALARM_AT = 80                       # the default; the build chooses among LINES by the rule in choose_line
 LINES = (70, 75, 80, 85, 90)
 
@@ -236,10 +247,15 @@ def choose_line(records):
     return max(ok, key=lambda r: (r["episodes_hit"], r["at"]))
 
 
-def band(x):
+def bands(at=ALARM_AT):
+    """Bands tied to the alarm line, so STRESSED always means the alarm is on."""
+    return ((min(97, at + 10), "CRISIS"), (at, "STRESSED"), (at - 10, "ELEVATED"), (at - 25, "WATCH"), (0, "CALM"))
+
+
+def band(x, at=ALARM_AT):
     if x is None:
         return None
-    return next(name for cut, name in BANDS if x >= cut)
+    return next(name for cut, name in bands(at) if x >= cut)
 
 
 def auc_by_leaving_out(grid, values):

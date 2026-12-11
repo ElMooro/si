@@ -1,15 +1,16 @@
 """justhodl-crisis-scorecard - every crisis and dollar-shortage engine tested against the stress episodes since 2008,
-and one crisis score weighted by that record.
+and one crisis score built from the readings with the best record.
 
 Each engine's own formula is replayed week by week on history (cs_replay), the official stress indexes are read beside
 them (OFR, St. Louis, Chicago and Kansas City Fed, ECB CISS), and the event study (cs_study) records for every one:
 episodes caught, lead time, false alarms per year and the area under the curve against the episodes and against
-S&P 500 falls.  The crisis score takes, in each channel, the reading with the best record and weights the channels by
-how far that record stands above chance.
+S&P 500 falls.  The crisis score takes, in each channel, the reading with the best record and, each week, averages the
+three highest of those channel percentiles (1.1.0; 1.0.0 took a record-weighted mean of all six, which missed the late
+2018 sell-off when that episode was held out).
 
 Outputs (daily, after the CISS warehouse and the FRED copies have refreshed):
   data/crisis-scorecard.json          the record of every engine and index, the episodes, the method
-  data/crisis-score.json              today's crisis score, its parts and weights, the leave-one-out check
+  data/crisis-score.json              today's crisis score, its parts, the leave-one-out check
   data/crisis-scorecard-history.json  weekly readings of every engine replayed and of the crisis score since 2000
 Real data only.  A record of what happened, not a forecast or advice.
 """
@@ -23,7 +24,7 @@ import cs_replay as R
 import cs_study as T
 from cs_series import fridays, iso, ordinal
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 CARD, SCORE, HIST = "data/crisis-scorecard.json", "data/crisis-score.json", "data/crisis-scorecard-history.json"
 START = date(2000, 1, 7).toordinal()
@@ -172,9 +173,15 @@ def build(S, ofr, ciss, spx, canary_months, now=None):
         name = picks[cid][0]
         ev = results[name]
         parts.append({"channel": cid, "reading": name, "label": ENGINES.get(name, (None, BENCH.get(name)))[1],
-                      "weight": w, "skill": round(picks[cid][1], 3), "auc_episode": ev["auc_episode"], "auc_early": ev["auc_early"],
+                      "record_share": w, "skill": round(picks[cid][1], 3), "auc_episode": ev["auc_episode"], "auc_early": ev["auc_early"],
                       "value": ev["latest"]["value"], "pct": ev["pct"][i_now] if i_now is not None else None,
                       "as_of": ev["latest"]["week"]})
+    top = sorted((p["pct"] for p in parts if p["pct"] is not None), reverse=True)[:T.TOP]
+    for p in parts:
+        p["counts_today"] = p["pct"] is not None and p["pct"] in top
+        if p["counts_today"]:
+            top.remove(p["pct"])
+    parts.sort(key=lambda p: -(p["pct"] if p["pct"] is not None else -1))
     now_score = score[i_now] if i_now is not None else None
     gen = now.isoformat()
     card = {"engine": "justhodl-crisis-scorecard", "version": VERSION, "generated_at": gen,
@@ -186,20 +193,22 @@ def build(S, ofr, ciss, spx, canary_months, now=None):
                        "vintage": "today's vintage of every series; revisions (the Chicago Fed's NFCI above all) are not undone"},
             "note": "A record of what each reading did around past stress, not a forecast."}
     out_score = {"engine": "justhodl-crisis-scorecard", "version": VERSION, "generated_at": gen,
-                 "score": now_score, "band": T.band(now_score), "as_of": iso(grid[i_now]) if i_now is not None else None,
-                 "alarm_at": alarm_at, "alarm_lines": lines, "bands": [{"from": c, "band": b} for c, b in sorted(T.BANDS)],
-                 "parts": parts, "weights": weights,
+                 "score": now_score, "band": T.band(now_score, alarm_at), "as_of": iso(grid[i_now]) if i_now is not None else None,
+                 "alarm_at": alarm_at, "alarm_lines": lines, "bands": [{"from": c, "band": b} for c, b in sorted(T.bands(alarm_at))], "combine": "mean of the %d highest channel percentiles" % T.TOP,
+                 "parts": parts, "record_share": weights,
                  "record": {k: score_ev[k] for k in ("auc_episode", "auc_early", "auc_all_weeks", "start")},
                  "own_line": score_ev["own_line"], "leave_one_out": loo,
                  "method": ("In each of six channels (official conditions, credit, volatility, funding and dollar, euro area, early warning) "
                             "the reading with the best record is kept: skill = (2 x AUC against the scored episodes + AUC against S&P 500 falls "
                             "from near a high) / 3, kept only above 0.6 and only if it covers at least five of the seven episodes and is still "
-                            "published.  Each kept reading enters as its percentile among its own last ten years of Fridays; channel weights are proportional "
-                            "to skill minus 0.5, no channel above 35%.  The alarm line is the one of 70/75/80/85/90 that flags the most "
+                            "published.  Each kept reading enters as its percentile among its own last ten years of Fridays, and the score each week is "
+                            "the mean of the three highest of those channel percentiles (record share = skill minus 0.5, no channel above 35%, "
+                            "is published for reference only).  Bands follow the alarm line: STRESSED from the line, CRISIS from ten above, "
+                            "ELEVATED from ten below, WATCH from twenty-five below.  The alarm line is the one of 70/75/80/85/90 that flags the most "
                             "episode groups with at most one false alarm in two years and at most a fifth of weeks in alarm.  Leave-one-out: "
-                            "each episode judged with weights chosen without it."),
+                            "each episode judged with channel picks chosen without it."),
                  "history_key": HIST, "scorecard_key": CARD,
-                 "note": "A record-weighted reading of stress today, not a forecast, a probability or advice."}
+                 "note": "A record-based reading of stress today, not a forecast, a probability or advice."}
     hist = {"engine": "justhodl-crisis-scorecard", "version": VERSION, "generated_at": gen, "weeks": [iso(t) for t in grid],
             "crisis_score": score,
             "readings": {n: [None if v is None else round(v, 4) for v in replays[n]["values"]] for n in results}}
@@ -242,7 +251,7 @@ def lambda_handler(event, context):
     card["duration_s"] = score["duration_s"] = round(time.time() - t0, 1)
     if not (event or {}).get("dry_run"):
         publish(client, card, score, hist)
-    print("[crisis-scorecard] %s score=%s %s weights=%s errors=%s in %.0fs" % (VERSION, score["score"], score["band"], score["weights"], errors, time.time() - t0))
-    return {"ok": True, "version": VERSION, "score": score["score"], "band": score["band"], "weights": score["weights"],
+    print("[crisis-scorecard] %s score=%s %s weights=%s errors=%s in %.0fs" % (VERSION, score["score"], score["band"], score["record_share"], errors, time.time() - t0))
+    return {"ok": True, "version": VERSION, "score": score["score"], "band": score["band"], "record_share": score["record_share"],
             "engines": len(card["engines"]), "benchmarks": len(card["benchmarks"]), "errors": errors,
             "published": not (event or {}).get("dry_run")}

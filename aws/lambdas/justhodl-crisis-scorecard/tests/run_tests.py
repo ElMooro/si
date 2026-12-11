@@ -126,8 +126,21 @@ class StudyTests(unittest.TestCase):
         self.assertEqual(len(score), len(self.grid))
         self.assertEqual(T.band(95), "CRISIS")
         self.assertEqual(T.band(10), "CALM")
+        self.assertEqual(T.band(84, 85), "ELEVATED")
+        self.assertEqual(T.band(85, 85), "STRESSED")
+        self.assertEqual(T.band(95, 85), "CRISIS")
+        self.assertEqual(T.band(59, 85), "CALM")
         w2, _ = T.choose(res, {"one": ("a",)}, exclude="March 2020")
         self.assertEqual(list(w2), ["one"])
+
+    def test_score_is_mean_of_top_three_channels(self):
+        res = {n: {"pct": [p]} for n, p in (("a", 95.0), ("b", 90.0), ("c", 80.0), ("d", 20.0), ("e", 10.0), ("f", 5.0))}
+        w = {c: 1 / 6.0 for c in "abcdef"}
+        picks = {c: (c, 0.7) for c in "abcdef"}
+        self.assertEqual(T.blend([0], res, w, picks), [88.33])
+        self.assertEqual(T.blend([0], res, w, picks, top=None), [50.0])
+        res2 = {n: {"pct": [p]} for n, p in (("a", 95.0), ("b", None), ("c", None), ("d", None), ("e", None), ("f", None))}
+        self.assertEqual(T.blend([0], res2, w, picks), [None])
 
     def test_a_short_record_cannot_be_picked(self):
         s = daily("x", 0.0, 10.0, start="2019-01-01")
@@ -198,8 +211,8 @@ class BuildTests(unittest.TestCase):
             self.assertIn(need, ids)
         self.assertTrue(card["benchmarks"])
         self.assertIsNotNone(score["score"])
-        self.assertIn(score["band"], [b for _, b in T.BANDS])
-        self.assertAlmostEqual(sum(score["weights"].values()), 1.0, places=3)
+        self.assertIn(score["band"], [b for _, b in T.bands(score["alarm_at"])])
+        self.assertAlmostEqual(sum(score["record_share"].values()), 1.0, places=3)
         self.assertEqual(set(score["leave_one_out"]), set(T.SCORED_GROUPS))
         self.assertEqual(len(hist["weeks"]), len(hist["crisis_score"]))
         for e in card["engines"]:
