@@ -27,7 +27,7 @@ import time
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_7421_openbb_key_probe"
-FLAGGED = "AKIA4PMRPTXHEXISCQWI"
+FLAGGED = "AKIA...SCQWI"  # masked 2026-12-11 after the key was deleted (ops 7423); secret scan blocks full key ids
 USER = "OPENBB"
 NOW = datetime.now(timezone.utc)
 SINCE_90 = NOW - timedelta(days=89)

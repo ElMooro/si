@@ -9,7 +9,7 @@
 ## A. IAM
 
 - `04:27:34` user OPENBB created 2025-05-22 22:08 password last used -
-- `04:27:34`    key AKIA4PMRPTXHEXISCQWI status Active created 2025-06-01 02:02 last used 2026-12-11 02:43 service awsfraudgithubkeyclutchprod region us-east-1
+- `04:27:34`    key AKIA...SCQWI status Active created 2025-06-01 02:02 last used 2026-12-11 02:43 service awsfraudgithubkeyclutchprod region us-east-1
 - `04:27:34`    key ...GCWU status Active created 2025-05-22 22:10 last used 2026-02-20 19:42 service lambda region us-east-1
 - `04:27:34`    attached policies ['AmazonAPIGatewayAdministrator', 'AmazonEC2ContainerRegistryFullAccess', 'AmazonEC2ReadOnlyAccess', 'IAMFullAccess', 'SecretsManagerReadWrite', 'AWSLambdaExecute', 'AmazonECS_FullAccess', 'AmazonAPIGatewayInvokeFullAccess', 'AmazonS3FullAccess', 'AWSLambda_FullAccess', 'AWSCompromisedKeyQuarantineV4']
 - `04:27:35`    inline policies ['CloudFrontAccess', 'OpenBB-CloudWatch-Access', 'OpenBB-DynamoDB-Full-Access', 'OpenBB-ELB-ACM-Access', 'OpenSearchAccess', 'OpenSearchFullAccess']
@@ -19,7 +19,7 @@
 - `04:27:35` account summary {'Policies': 35, 'Users': 3, 'AccountMFAEnabled': 1, 'AccessKeysPerUserQuota': 2, 'Groups': 4, 'Roles': 106, 'AccountAccessKeysPresent': 1}
 - `04:27:35` user fred-api-access created 2025-05-07 console-used - keys []
 - `04:27:35` user github-actions-justhodl created 2026-04-22 console-used - keys ['...X75Q Active made 2026-04-22 used 2026-12-11 04:23 s3']
-- `04:27:35` user OPENBB created 2025-05-22 console-used - keys ['AKIA4PMRPTXHEXISCQWI Active made 2025-06-01 used 2026-12-11 02:43 awsfraudgithubkeyclutchprod', '...GCWU Active made 2025-05-22 used 2026-02-20 19:42 lambda']
+- `04:27:35` user OPENBB created 2025-05-22 console-used - keys ['AKIA...SCQWI Active made 2025-06-01 used 2026-12-11 02:43 awsfraudgithubkeyclutchprod', '...GCWU Active made 2025-05-22 used 2026-02-20 19:42 lambda']
 - `04:27:35` roles created since 11-01: [('justhodl-etf-global-role', '2026-11-30 21:59')]
 - `04:27:35` customer policies created/changed since 11-01: []
 ## B. CloudTrail: what the flagged key and the OPENBB user did (90 days, every region)

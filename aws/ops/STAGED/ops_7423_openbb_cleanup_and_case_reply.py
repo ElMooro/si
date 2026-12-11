@@ -6,7 +6,7 @@ February and two stopped servers from May 2025, which I can remove too.":
   "Yes remove both of them and send aws the response and do all the steps necessary to resolve this manner"
 
 Steps (each read back):
-  1. delete the flagged access key AKIA4PMRPTXHEXISCQWI of IAM user OPENBB (already Inactive since ops 7422)
+  1. delete the flagged access key AKIA...SCQWI of IAM user OPENBB (already Inactive since ops 7422)
   2. delete the OPENBB user's other access key (unused since 2026-02-20)
   3. terminate the two STOPPED us-east-1 instances named "web server" and "OpenBB Server" (launched May 2025),
      recording what they were first (type, AMI, volumes, key pair, Elastic IPs)
@@ -21,14 +21,14 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_7423_openbb_cleanup_and_case_reply"
-FLAGGED = "AKIA4PMRPTXHEXISCQWI"
+FLAGGED = "AKIA...SCQWI"  # masked 2026-12-11 after the key was deleted (ops 7423); secret scan blocks full key ids
 USER = "OPENBB"
 SERVER_NAMES = {"web server", "OpenBB Server"}
 CASE_DISPLAY_ID = "179695706500222"
 
 BODY = """Hello,
 
-I have made the exposed access key AKIA4PMRPTXHEXISCQWI for IAM user OPENBB inactive. None of my systems use that user, so no replacement key was needed.
+I have made the exposed access key AKIA...SCQWI for IAM user OPENBB inactive. None of my systems use that user, so no replacement key was needed.
 
 I reviewed the account's IAM users, roles and policies and found no users, access keys, login profiles, roles or policies that I didn't create. I checked every region for EC2 instances, spot requests, fleets, launch templates and Lambda functions and found nothing unexpected. My charges this month look normal, about $5 to $10 a day, all in us-east-1. MFA is enabled on the root user.
 

@@ -12,13 +12,13 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_7424_aws_case_reply"
-FLAGGED = "AKIA4PMRPTXHEXISCQWI"
+FLAGGED = "AKIA...SCQWI"  # masked 2026-12-11 after the key was deleted (ops 7423); secret scan blocks full key ids
 USER = "OPENBB"
 CASE_DISPLAY_ID = "179695706500222"
 
 BODY = """Hello,
 
-I have made the exposed access key AKIA4PMRPTXHEXISCQWI for IAM user OPENBB inactive. None of my systems use that user, so no replacement key was needed.
+I have made the exposed access key AKIA...SCQWI for IAM user OPENBB inactive. None of my systems use that user, so no replacement key was needed.
 
 I reviewed the account's IAM users, roles and policies and found no users, access keys, login profiles, roles or policies that I didn't create. I checked every region for EC2 instances, spot requests, fleets, launch templates and Lambda functions and found nothing unexpected. My charges this month look normal, about $5 to $10 a day, all in us-east-1. MFA is enabled on the root user.
 

@@ -7,8 +7,8 @@
 ## Log
 ## 1-2. OPENBB access keys
 
-- `04:48:44` before: [('AKIA4PMRPTXHEXISCQWI', 'Inactive'), ('...GCWU', 'Active')]
-- `04:48:44` deleted AKIA4PMRPTXHEXISCQWI
+- `04:48:44` before: [('AKIA...SCQWI', 'Inactive'), ('...GCWU', 'Active')]
+- `04:48:44` deleted AKIA...SCQWI
 - `04:48:44` ...GCWU last used 2026-02-20 19:42:00+00:00 lambda
 - `04:48:44` deleted ...GCWU
 - `04:48:44` after (read back): 0 keys on OPENBB

@@ -13,7 +13,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_7422_openbb_key_deactivate"
-FLAGGED = "AKIA4PMRPTXHEXISCQWI"
+FLAGGED = "AKIA...SCQWI"  # masked 2026-12-11 after the key was deleted (ops 7423); secret scan blocks full key ids
 USER = "OPENBB"
 
 
