@@ -11,6 +11,12 @@ fee, fails to deliver, Congress and the companies' own buybacks. Nothing put the
 nothing said whether the footprints agree. This engine does: one row per stock with one leg per footprint
 (fp_build.py), a footprint -100..+100, boards of the stocks the footprints buy and sell, and a market-wide panel.
 
+Khalid 2026-12-11 (1.1.0): "You should expand it to include etfs, gold, silver, metal, crypto, etfs inflows and
+outflows , leverage and every asset". fp_assets.py scores every ETF (tape, creations and redemptions, 13F and N-PORT
+holders, short interest), every asset market (CFTC positioning, its ETFs' flows and tape, 13F in its ETFs, crypto
+exchange flows), ETF inflow and outflow boards, and a leverage panel (margin debt, hedge funds in futures, leveraged
+ETF bets, crypto leverage). Writes .../assets.json and .../etfs.json; ETFs get .../t/<TICKER>.json too.
+
 Reads S3 only. Writes data/smart-money-footprints.json (panel and boards), .../stocks.json (every stock, columnar),
 .../t/<TICKER>.json (one stock's legs and reasons) and .../history.json (the panel, a row a day). Logs the strongest
 footprints as graded signals (smart_money_footprint, 5 / 21 / 63 days) so their record builds in the signal ledger.
@@ -32,9 +38,10 @@ import borrow_read          # aws/shared: the one reader of the borrow bank
 import chain_guard          # the fleet-wide trigger cap: every engine start is admitted, counted and stamped
 from signals_emit import log_signal
 
+import fp_assets as A
 import fp_build as B
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 ENGINE = "justhodl-smart-money-footprints"
 CONTRACT = "smart-money-footprints.v1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -42,6 +49,10 @@ OUT = "data/smart-money-footprints"
 OUT_KEY = OUT + ".json"
 STOCKS_KEY = OUT + "/stocks.json"
 HISTORY_KEY = OUT + "/history.json"
+ASSETS_KEY = OUT + "/assets.json"
+ETFS_KEY = OUT + "/etfs.json"
+SIGNAL_TYPE_ASSET = "smart_money_asset"
+HISTORY_MARKETS = ("gold", "silver", "copper", "crude", "natgas", "bitcoin", "ether", "sp500", "nasdaq", "ust_10y", "ust_30y", "hy_credit", "dollar")
 THREADS = 32
 MIN_STOCKS = 1500                  # fewer scored stocks than this is a broken read, not a market
 BOARD_ROWS = 60
@@ -71,6 +82,14 @@ SOURCES = {
     "cot": ("data/cot-desk.json", "CFTC positioning of asset managers and hedge funds", "justhodl-cot-extremes-scanner", 14),
     "ftd": ("data/fails-to-deliver.json", "SEC fails to deliver", "justhodl-fails-to-deliver", 40),
     "congress": ("data/congress-direct.json", "Senate trades (official eFD)", "justhodl-congress-direct", 7),
+    "etf_funds": ("data/etf-universe/funds.json", "Every US ETF: assets, daily creations and redemptions, class and focus", "justhodl-etf-universe", 4),
+    "cx": ("data/crypto-exchange-flows.json", "Bitcoin and ether moved onto and off exchanges (Coin Metrics)", "justhodl-crypto-exchange-flows", 4),
+    "ccot": ("data/crypto-cot.json", "CME bitcoin and ether futures: asset managers and hedge funds", "justhodl-crypto-cot", 14),
+    "cbasis": ("data/crypto-basis.json", "Bitcoin and ether futures basis and funding (Deribit)", "justhodl-crypto-basis", 4),
+    "copts": ("data/crypto-options.json", "Bitcoin and ether options positioning (Deribit)", "justhodl-crypto-options", 4),
+    "stable": ("data/stablecoin-flow.json", "Stablecoins issued and redeemed", "stablecoin-flow", 4),
+    "lev": ("data/leverage-monitor.json", "Margin debt (FINRA), leverage conditions (Chicago Fed) and the leverage cycle", "justhodl-margin-lending", 40),
+    "funding": ("data/crypto-funding.json", "Crypto perpetual funding (OKX), shown only with its age", "justhodl-crypto-funding", 100000),
 }
 COT_MARKETS = ("ES", "NQ", "RTY", "YM")
 COT_GROUPS = (("am", "Asset managers"), ("lf", "Hedge funds"), ("dl", "Dealers"))
@@ -88,6 +107,10 @@ DEFINITIONS = {
             "DIST -0.8 below its bar, less when price has moved against the mark. ETF: 20-session creations / market value (full at 1%). Short: minus the change in shares "
             "short (full at 30%), damped under 2% of the float. Buyback: minus the year's change in the share count (full at 4%).",
     "shown_not_scored": "Dark-pool share of volume, fails to deliver, the borrow fee, days to cover and Congress trades are shown beside a stock and never scored: none of them says who bought or sold.",
+    "etf_score": "Every ETF: " + ", ".join("%s %d%%" % (A.ETF_LABELS[k], round(100 * w)) for k, w in A.ETF_WEIGHTS.items()) + ". At least %d legs. Creations and redemptions: 60%% the last 20 sessions as a share of the fund (full at 5%%), 40%% the last 5 (full at 2%%)." % A.ETF_MIN_LEGS,
+    "market_score": "Every asset market (gold, silver, oil, Treasuries, the dollar, bitcoin...): " + ", ".join("%s %d%%" % (A.MKT_LABELS[k], round(100 * w)) for k, w in A.MKT_WEIGHTS.items()) +
+                    ". At least %d legs. Futures positioning: the change in managed money's net position (commodities), or asset managers' 60%% and hedge funds' 40%% (financial futures), as a share of open interest, 65%% over 4 weeks (full at 5%%) and 35%% over 13 (full at 10%%). ETF flows: its unleveraged ETFs' money in or out, 60%% over 20 sessions (full at 3%% of their assets), 40%% over 5 (full at 1%%). Exchange: coins onto exchanges over 30 days as a percentile (heavy inflow is selling)." % A.MKT_MIN_LEGS,
+    "leveraged": "Leveraged and inverse ETFs are shown as leveraged bets, bull against bear, and kept out of every market's flows and tape.",
     "dates": "Each leg has its own clock: the tape and the ETF flows are daily, insiders and 13D/G are 45 days, 13F and N-PORT are the last reported quarter, short interest is twice a month.",
 }
 LIMITATIONS = [
@@ -95,6 +118,9 @@ LIMITATIONS = [
     "Weights are set by judgement, not fitted. The strongest footprints are logged as graded signals so their record can show whether they work.",
     "Form 4 sales include planned and tax sales; they are weighed at a quarter of a purchase.",
     "No free source reports block trades with a side; the dark-pool weeks show where volume printed, not who bought.",
+    "Futures positioning is the CFTC's Tuesday snapshot, published the Friday after.",
+    "Crypto exchange flows read heavy inflow as selling; the engine that makes them found that, over its history, the read was inverted on forward prices. It carries one leg of bitcoin and ether only.",
+    "An ETF's creations follow investors' orders through dealers, not only big money; they are the closest free daily record of who is putting money into an asset.",
 ]
 
 
@@ -323,11 +349,17 @@ def market_panel(docs, rows):
     }
 
 
-def history_row(as_of, panel):
+def history_row(as_of, panel, assets=None):
     fp, tape, ins, etf, dp = panel["footprints"], panel.get("tape") or {}, panel["insiders"], panel["etf_flows"], panel.get("dark_pool") or {}
-    return {"date": as_of, "buying_pct": fp["buying_share_pct"], "selling_pct": fp["selling_share_pct"], "mean": fp["mean_score"],
+    extra = {}
+    if assets:
+        ms = {m["id"]: m.get("score") for m in assets.get("markets") or []}
+        extra = {"m_" + k: ms.get(k) for k in HISTORY_MARKETS}
+        extra["etf_buy_pct"] = (assets.get("etf_summary") or {}).get("buying_share_pct")
+        extra["etf_sell_pct"] = (assets.get("etf_summary") or {}).get("selling_share_pct")
+    return dict(extra, **{"date": as_of, "buying_pct": fp["buying_share_pct"], "selling_pct": fp["selling_share_pct"], "mean": fp["mean_score"],
             "tape_acc_pct": tape.get("accumulation_share_pct"), "tape_dist_pct": tape.get("distribution_share_pct"),
-            "insider_buy_pct": ins.get("buy_share_pct"), "etf_w5": etf.get("w5"), "dark_pct": dp.get("ats_pct_of_volume")}
+            "insider_buy_pct": ins.get("buy_share_pct"), "etf_w5": etf.get("w5"), "dark_pct": dp.get("ats_pct_of_volume")})
 
 
 def pick_signals(rows, as_of):
@@ -345,6 +377,19 @@ def log_signals(picks, as_of, table=None):
                       rationale="Smart money footprint %+.0f (%s) from %d footprints, %d buying, %d selling; bank close %s" % (r["score"], r["verdict"], r["n_legs"], r["n_buy"], r["n_sell"], as_of),
                       benchmark="SPY", signal_value=str(r["score"]),
                       metadata={"engine": ENGINE, "score": r["score"], "legs": r["n_legs"], "as_of": as_of}):
+            n += 1
+    return n
+
+
+def log_asset_signals(picks, as_of, table=None):
+    table = table or boto3.resource("dynamodb", region_name="us-east-1").Table("justhodl-signals")
+    n = 0
+    for direction, m, t, px in picks:
+        if log_signal(table, SIGNAL_TYPE_ASSET, t, direction, [5, 21, 63], float(px), confidence=0.55,
+                      rationale="%s smart money footprint %+.0f (%s) from %d footprints (%s buying, %s selling), logged on %s; close %s" % (
+                          m["name"], m["score"], m["verdict"], m["n_legs"], ", ".join(m["buying"]) or "none", ", ".join(m["selling"]) or "none", t, as_of),
+                      benchmark="SPY", signal_value=str(m["score"]),
+                      metadata={"engine": ENGINE, "market": m["id"], "score": m["score"], "legs": m["n_legs"], "as_of": as_of}):
             n += 1
     return n
 
@@ -386,25 +431,38 @@ def build(s3, now, log=print):
            "market": panel, "sectors": sector_view(rows), "boards": boards,
            "files": {"stocks": STOCKS_KEY, "stock": OUT + "/t/<TICKER>.json", "history": HISTORY_KEY}}
     stocks = dict(B.columnar(sorted(rows, key=lambda r: -(r.get("mcap") or 0)), STOCK_COLS), engine=ENGINE, generated_at=doc["generated_at"], as_of=as_of)
+    assets, etf_table, etf_detail = A.build_assets({"tape": docs["tape"], "inst13f": docs["inst13f"], "nport": docs["funds"], "etf_funds": docs["etf_funds"],
+                                                     "cot": docs["cot"], "cx": docs["cx"], "ccot": docs["ccot"], "cbasis": docs["cbasis"], "copts": docs["copts"],
+                                                     "stable": docs["stable"], "lev": docs["lev"], "funding": docs["funding"]}, book, now)
+    stock_set = {r["t"] for r in rows}
+    etf_detail = [(r, d) for r, d in etf_detail if r["t"] not in stock_set]
+    assets.update(engine=ENGINE, version=VERSION, contract=CONTRACT, generated_at=doc["generated_at"], as_of=as_of, files={"etfs": ETFS_KEY, "etf": OUT + "/t/<TICKER>.json"})
+    etf_table.update(engine=ENGINE, generated_at=doc["generated_at"], as_of=as_of)
+    doc["assets"] = {"classes": assets["classes"], "etf_summary": assets["etf_summary"], "leverage_cycle": assets["leverage"]["cycle"],
+                     "markets": [{k: m.get(k) for k in ("id", "name", "cls", "score", "verdict", "n_legs", "buying", "selling")} for m in assets["markets"]]}
+    doc["files"].update(assets=ASSETS_KEY, etfs=ETFS_KEY)
     doc["run_seconds"] = round(time.time() - started, 1)
-    log("footprints %s: %d stocks scored, %.1fs" % (as_of, len(rows), doc["run_seconds"]))
-    return doc, stocks, rows_detail
+    log("footprints %s: %d stocks, %d ETFs, %d asset markets scored, %.1fs" % (as_of, len(rows), len(etf_detail), sum(1 for m in assets["markets"] if m["score"] is not None), doc["run_seconds"]))
+    return doc, stocks, rows_detail + etf_detail, {"assets": assets, "etfs": etf_table, "asset_picks": A.pick_asset_signals(assets["markets"], B.table(docs["tape"]))}
 
 
-def publish(s3, doc, stocks, rows_detail, now):
+def publish(s3, doc, stocks, rows_detail, now, extra=None):
     n = put_json(s3, OUT_KEY, doc)
     put_json(s3, STOCKS_KEY, stocks)
+    if extra:
+        put_json(s3, ASSETS_KEY, extra["assets"])
+        put_json(s3, ETFS_KEY, extra["etfs"])
 
     def one(item):
         r, d = item
-        put_json(s3, "%s/t/%s.json" % (OUT, r["t"]), dict(d, t=r["t"], n=r["n"], sec=r["sec"], ind=r["ind"], mcap=r["mcap"], score=r["score"], verdict=r["verdict"],
+        put_json(s3, "%s/t/%s.json" % (OUT, r["t"]), dict(d, t=r["t"], n=r["n"], sec=r.get("sec"), ind=r.get("ind"), mcap=r.get("mcap") or r.get("aum"), score=r["score"], verdict=r["verdict"],
                                                       prev_score=r.get("prev_score"), as_of=doc["as_of"], generated_at=doc["generated_at"], engine=ENGINE), cache="max-age=600")
         return 1
     with ThreadPoolExecutor(max_workers=THREADS) as pool:
         written = sum(pool.map(one, rows_detail))
     hist, _ = optional(s3, HISTORY_KEY)
     hrows = [h for h in ((hist or {}).get("rows") or []) if h.get("date") != doc["as_of"]]
-    hrows.append(history_row(doc["as_of"], doc["market"]))
+    hrows.append(history_row(doc["as_of"], doc["market"], doc.get("assets")))
     hrows = sorted(hrows, key=lambda h: h["date"] or "")[-HISTORY_KEEP:]
     put_json(s3, HISTORY_KEY, {"engine": ENGINE, "generated_at": doc["generated_at"], "rows": hrows})
     return n, written
@@ -415,19 +473,28 @@ def lambda_handler(event, context):
     now = datetime.now(timezone.utc)
     event = event if isinstance(event, dict) else {}
     s3 = _s3()
-    doc, stocks, rows_detail = build(s3, now)
+    doc, stocks, rows_detail, extra = build(s3, now)
     doc["trigger"] = {"kind": event.get("trigger") or "scheduled"}
-    picks = pick_signals([r for r, _ in rows_detail], doc["as_of"])
+    stock_rows = [r for r, d in rows_detail if d.get("kind") != "etf"]
+    picks = pick_signals(stock_rows, doc["as_of"])
+    asset_picks = extra["asset_picks"]
     if event.get("dry_run"):
-        return {"statusCode": 200, "dry_run": True, "as_of": doc["as_of"], "stocks": len(rows_detail), "market": doc["market"]["footprints"],
+        return {"statusCode": 200, "dry_run": True, "as_of": doc["as_of"], "stocks": len(stock_rows), "etf_files": len(rows_detail) - len(stock_rows), "market": doc["market"]["footprints"],
                 "sources": [(s["name"], s["used"], s["age_days"], s["why_not"]) for s in doc["sources"]], "signals_would_log": len(picks),
                 "top_buying": [(b["t"], b["score"], b["n_legs"]) for b in doc["boards"]["buying"][:10]],
-                "top_selling": [(b["t"], b["score"], b["n_legs"]) for b in doc["boards"]["selling"][:10]], "run_seconds": doc["run_seconds"]}
+                "top_selling": [(b["t"], b["score"], b["n_legs"]) for b in doc["boards"]["selling"][:10]], "run_seconds": doc["run_seconds"],
+                "etfs": doc["assets"]["etf_summary"], "classes": doc["assets"]["classes"], "asset_signals_would_log": [(d, m["id"], t) for d, m, t, _ in asset_picks],
+                "markets": [(m["id"], m["score"], m["n_legs"], sorted(m["legs"]), m["etfs_n"], (m.get("cot") or {}).get("t")) for m in extra["assets"]["markets"]],
+                "leverage": {k: extra["assets"]["leverage"].get(k) for k in ("cycle", "margin_debt", "treasury_shorts_usd", "stale")}}
     tape_age = next((s["age_days"] for s in doc["sources"] if s["name"] == "tape"), None)
-    logged = log_signals(picks, doc["as_of"]) if tape_age is not None and tape_age <= 1.5 and not event.get("no_signals") else 0
+    fresh = tape_age is not None and tape_age <= 1.5 and not event.get("no_signals")
+    logged = log_signals(picks, doc["as_of"]) if fresh else 0
+    logged_assets = log_asset_signals(asset_picks, doc["as_of"]) if fresh else 0
     doc["signals"] = {"type": SIGNAL_TYPE, "logged": logged, "picked": len(picks), "windows": [5, 21, 63],
-                      "rule": "Companies worth $1B or more with at least %d footprints, scoring +-%d or beyond with no footprint against, the %d strongest each side a day, at the bank close." % (SIGNAL_LEGS, SIGNAL_SCORE, SIGNAL_MAX)}
-    n, written = publish(s3, doc, stocks, rows_detail, now)
+                      "rule": "Companies worth $1B or more with at least %d footprints, scoring +-%d or beyond with no footprint against, the %d strongest each side a day, at the bank close." % (SIGNAL_LEGS, SIGNAL_SCORE, SIGNAL_MAX),
+                      "assets": {"type": SIGNAL_TYPE_ASSET, "logged": logged_assets, "picked": len(asset_picks),
+                                 "rule": "Asset markets with at least 3 footprints scoring +-40 or beyond with none against, logged on their largest unleveraged ETF."}}
+    n, written = publish(s3, doc, stocks, rows_detail, now, extra)
     print("smart-money-footprints %s: %d stocks, %d buying / %d selling over $1B, %d signals, %d bytes, %d stock files" % (
-        doc["as_of"], len(rows_detail), len(doc["boards"]["buying"]), len(doc["boards"]["selling"]), logged, n, written))
-    return {"statusCode": 200, "key": OUT_KEY, "as_of": doc["as_of"], "stocks": len(rows_detail), "signals": logged, "bytes": n, "stock_files": written}
+        doc["as_of"], len(stock_rows), len(doc["boards"]["buying"]), len(doc["boards"]["selling"]), logged, n, written))
+    return {"statusCode": 200, "key": OUT_KEY, "as_of": doc["as_of"], "stocks": len(stock_rows), "etfs": len(rows_detail) - len(stock_rows), "signals": logged, "asset_signals": logged_assets, "bytes": n, "stock_files": written}

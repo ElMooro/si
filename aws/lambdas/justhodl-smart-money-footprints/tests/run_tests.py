@@ -27,6 +27,7 @@ BORROW = {"ok": True, "rows": {}}
 sys.modules["bank_enrich"] = SimpleNamespace(rows=lambda fields=None, where=None, limit=None: [dict(r) for r in BOOK])
 sys.modules["borrow_read"] = SimpleNamespace(load=lambda s3: BORROW, look=lambda book, t: ({"fee": book["rows"][t][0]} if t in book.get("rows", {}) else None))
 
+import fp_assets as A            # noqa: E402
 import fp_build as B             # noqa: E402
 import lambda_function as LF     # noqa: E402
 
@@ -145,13 +146,118 @@ def world(n=40, tape_age=0.3, funds_age=60):
     s3.put("data/fund-owners/stocks.json", dict(B.columnar([{"t": "S00", "net": 1e9, "val_b": 1e10, "funds": 10, "funds_b": 10}], ["t", "net", "val_b", "funds", "funds_b"]), generated_at=iso(funds_age)))
     s3.put("data/dark-pool-weekly.json", {"generated_at": iso(1), "as_of": {"T1": "2026-11-16"}, "totals_columns": ["week", "ats_pct_of_volume"], "totals": [["2026-11-16", 12.5]]})
     s3.put("data/cot-desk.json", {"generated_at": iso(1), "markets": [{"t": "NQ", "name": "Nasdaq", "date": "2026-12-01", "g": {"am": {"net": 5, "d1": 1}}}, {"t": "ES", "name": "S&P", "g": {"lf": {"net": -3}}}, {"t": "CL", "g": {}}]})
+    put_assets(s3)
     s3.put("data/congress-direct.json", {"generated_at": iso(), "senate": {"transactions": [{"ticker": "S00", "filer": "A Senator", "tx_date": "11/05/2026", "type": "Purchase", "amount": "$1,001 - $15,000"}]}})
     return s3
 
 
+FUND_COLS = ["t", "name", "issuer", "cls", "cat", "focus", "region", "lev", "active", "aum", "nav", "shares", "as_of", "w1", "w5", "w20", "w60", "p5", "p20"]
+ETF_FUNDS = [
+    ["GLD", "SPDR Gold Shares", "SSGA", "Commodities", "Precious Metals", "Gold", "US", False, False, 100e9, 1, 1, "2026-12-10", 1e8, 1e9, 4e9, 6e9, 1.0, 4.0],
+    ["IAU", "iShares Gold Trust", "iShares", "Commodities", "Precious Metals", "Gold", "US", False, False, 50e9, 1, 1, "2026-12-10", 0, 3e8, 1e9, 1e9, 0.6, 2.0],
+    ["SLV", "iShares Silver Trust", "iShares", "Commodities", "Precious Metals", "Silver", "US", False, False, 20e9, 1, 1, "2026-12-10", 0, -4e8, -1.2e9, -1e9, -2.0, -6.0],
+    ["AGQ", "ProShares Ultra Silver", "ProShares", "Commodities", "Precious Metals", "Silver", "US", True, False, 1e9, 1, 1, "2026-12-10", 0, 5e7, 2e8, 2e8, 5.0, 20.0],
+    ["ZSL", "ProShares UltraShort Silver", "ProShares", "Commodities", "Precious Metals", "Silver", "US", True, False, 1e8, 1, 1, "2026-12-10", 0, -1e6, -5e6, -5e6, -1.0, -5.0],
+    ["IBIT", "iShares Bitcoin Trust ETF", "iShares", "Currency", "Alternative Currency", "Cryptocurrency", "US", False, False, 60e9, 1, 1, "2026-12-10", 0, -1e9, -3e9, -2e9, -1.7, -5.0],
+    ["TLT", "iShares 20+ Year Treasury Bond ETF", "iShares", "Fixed Income", "U.S. Government", "Treasury", "US", False, False, 50e9, 1, 1, "2026-12-10", 0, 5e8, 2e9, 2e9, 1.0, 4.0],
+]
+N_ETF_FILES = len(ETF_FUNDS)
+
+
+def put_assets(s3):
+    s3.put("data/etf-universe/funds.json", {"generated_at": iso(), "columns": FUND_COLS, "rows": ETF_FUNDS})
+    tape = json.loads(s3.store["data/campaign-scan/tape.json"])
+    for t, sc in (("GLD", 60.0), ("IAU", 40.0), ("SLV", -70.0), ("IBIT", -80.0), ("TLT", 30.0), ("AGQ", 10.0), ("ZSL", -10.0)):
+        tape["rows"].append([t, "etf", "Financial Services", 1e10, sc, "A", "x", 0.1, 0.1, 1.0, 0.1, 5, 1, 5.0, 100.0, "2026-12-11"])
+    s3.put("data/campaign-scan/tape.json", tape)
+    inst = json.loads(s3.store["data/institutions/stocks.json"])
+    inst["rows"] += [["GLD", 1500, 1400, 2e9, 80e9], ["SLV", 600, 640, -1e9, 15e9], ["IBIT", 900, 800, 3e9, 50e9]]
+    s3.put("data/institutions/stocks.json", inst)
+    for t, si, prev in (("GLD", 9e6, 10e6), ("SLV", 40e6, 30e6), ("IBIT", 50e6, 40e6), ("TLT", 50e6, 50e6)):
+        BOOK.append({"symbol": t, "name": t, "is_common": False, "is_etf": True, "is_fund": False, "mcap": 1e10, "dollar_vol_20d": 1e9,
+                     "short_interest": si, "prev_short_interest": prev, "short_pct_float": 3.0})
+    cot = json.loads(s3.store["data/cot-desk.json"])
+    cot["markets"] += [{"t": "GC", "name": "Gold", "cls": "metals", "date": "2026-12-01", "oi": 500000,
+                        "g": {"mm": {"net": 150000, "d4_pct": 4.0, "d13_pct": 8.0, "p": {"3y": 70}}, "pm": {"net": -200000}, "sw": {"net": -50000}}},
+                       {"t": "SI", "name": "Silver", "cls": "metals", "date": "2026-12-01", "g": {"mm": {"net": 10000, "d4_pct": -6.0, "d13_pct": -12.0, "p": {"3y": 20}}}},
+                       {"t": "BTC", "name": "Bitcoin", "cls": "crypto", "date": "2026-12-01", "g": {"am": {"net": 900, "d4_pct": -2.0, "d13_pct": -4.0}, "lf": {"net": -800, "d4_pct": 1.0, "d13_pct": 2.0}}},
+                       {"t": "ZN", "name": "10y", "cls": "ust", "date": "2026-12-01", "g": {"am": {"net": 900000, "d4_pct": 1.0}, "lf": {"net": -1000000, "d4_pct": -1.0, "usd": -9e10, "p": {"3y": 5}}}}]
+    s3.put("data/cot-desk.json", cot)
+    s3.put("data/crypto-exchange-flows.json", {"generated_at": iso(), "btc": {"cum_30d": 17487.4, "cum_30d_pctile": 78, "regime": "DISTRIBUTION"}})
+    s3.put("data/crypto-cot.json", {"generated_at": iso(1), "btc": {"report_date": "2026-12-01", "asset_mgr": {"net": 963, "net_pctile_3y": 1, "extreme": "3Y LOW"}, "lev_funds": {"net": -868}}})
+    s3.put("data/crypto-basis.json", {"generated_at": iso(), "btc": {"funding_annualized_pct": "-5.82", "basis_30d_ann_pct": "1.01", "regime": "FLAT"}})
+    s3.put("data/crypto-options.json", {"generated_at": iso(), "btc": {"positioning": "BEARISH", "rr_30d": -17.2}})
+    s3.put("data/stablecoin-flow.json", {"as_of": iso(), "state": "CONTRACTING", "aggregate": {"total_usd": 279e9, "delta_30d_usd": -6.9e9, "delta_30d_pct": -2.47}})
+    s3.put("data/leverage-monitor.json", {"generated_at": iso(), "cycle_score": 53.4, "phase": "COOLING", "delta_vs_prior": -4.4,
+                                          "layers": {"retail_finra": {"latest_b": 1360.7, "latest_month": "2026-11", "yoy_pct": 12.1, "history": [{"date": "2026-11-01", "value": 1360.7}]},
+                                                     "system_nfci": {"latest": -0.03, "date": "2026-12-04"}}})
+    s3.put("data/crypto-funding.json", {"generated_at": "2026-09-09T04:43:44+00:00"})
+
+
+def test_asset_legs_by_hand():
+    s, why = A.leg_flows({"p20": 2.5, "p5": 1.0, "w20": 5e8, "w5": 1e8})
+    ok("ETF flows: 60% of 2.5%/5% plus 40% of 1%/2% is half", abs(s - 0.5) < 1e-9 and "money in" in why, why)
+    ok("ETF flows: none is no leg", A.leg_flows({}) is None and A.leg_flows(None) is None)
+    s, why = A.leg_positioning({"t": "GC", "date": "2026-12-01", "g": {"mm": {"net": 150000, "d4_pct": 5.0, "d13_pct": 10.0, "p": {"3y": 70}}}})
+    ok("COT commodity: managed money +5% of open interest in 4 weeks and +10% in 13 is full buying", abs(s - 1.0) < 1e-9 and "managed money long 150,000" in why, why)
+    s, why = A.leg_positioning({"t": "ES", "g": {"am": {"net": 1, "d4_pct": 5.0, "d13_pct": 10.0}, "lf": {"net": -1, "d4_pct": -5.0, "d13_pct": -10.0}}})
+    ok("COT financial: asset managers 60%, hedge funds 40%", abs(s - 0.2) < 1e-9 and "asset managers" in why and "hedge funds" in why, why)
+    s, why = A.leg_market_flows({"aum": 100e9, "w20": 3e9, "w5": 1e9})
+    ok("market flows: 3% in 20 sessions and 1% in 5 is full buying", abs(s - 1.0) < 1e-9 and "+3.00%" in why, why)
+    ok("market flows: no assets is no leg", A.leg_market_flows({"aum": 0, "w20": 1, "w5": 1}) is None)
+    s, why = A.leg_exchange({"cum_30d": 17487.4, "cum_30d_pctile": 90, "regime": "DISTRIBUTION"})
+    ok("exchange: coins piling onto exchanges (90th percentile) is full selling", abs(s + 1.0) < 1e-9 and "onto" in why, why)
+    ok("bear names", A.is_bear("ProShares UltraShort Silver") and A.is_bear("Direxion Daily S&P 500 Bear 3X") and A.is_bear("ProShares Short S&P500")
+       and A.is_bear("-1x Short VIX Futures ETF") and not A.is_bear("iShares Short Treasury Bond ETF".replace("Short ", "")) and not A.is_bear("SPDR Gold Shares"))
+    plain, bull, bear = A.select_funds([{"t": "AGQ", "name": "ProShares Ultra Silver", "cls": "Commodities", "cat": "Precious Metals", "focus": "Silver", "lev": True},
+                                        {"t": "ZSL", "name": "ProShares UltraShort Silver", "cls": "Commodities", "cat": "Precious Metals", "focus": "Silver", "lev": True},
+                                        {"t": "SLV", "name": "iShares Silver Trust", "cls": "Commodities", "cat": "Precious Metals", "focus": "Silver"},
+                                        {"t": "GLD", "name": "SPDR Gold", "cls": "Commodities", "cat": "Precious Metals", "focus": "Gold"}], ("Commodities", "Precious Metals", "Silver"), None, None)
+    ok("silver's funds: plain, leveraged bull, leveraged bear", [f["t"] for f in plain] == ["SLV"] and [f["t"] for f in bull] == ["AGQ"] and [f["t"] for f in bear] == ["ZSL"])
+    ok("weights", abs(sum(A.ETF_WEIGHTS.values()) - 1.0) < 1e-9 and set(A.ETF_WEIGHTS) == set(A.ETF_LABELS) and set(A.MKT_WEIGHTS) == set(A.MKT_LABELS)
+       and len({m[0] for m in A.MARKETS}) == len(A.MARKETS) and all(m[2] in dict(A.CLASSES) for m in A.MARKETS))
+
+
+def test_build_every_asset():
+    s3 = world()
+    doc, stocks, detail, extra = LF.build(s3, NOW, log=lambda m: None)
+    assets = extra["assets"]
+    ms = {m["id"]: m for m in assets["markets"]}
+    g, sv, b = ms["gold"], ms["silver"], ms["bitcoin"]
+    ok("gold: futures, flows, tape and 13F all buy", g["score"] > 40 and set(g["legs"]) == {"positioning", "flows", "tape", "inst13f"} and g["verdict"] == "STRONG BUYING"
+       and [e["t"] for e in g["etfs"]] == ["GLD", "IAU"] and g["cot"]["groups"]["mm"]["net"] == 150000, json.dumps(g)[:500])
+    ok("silver sells, its leveraged funds are shown apart and not scored", sv["score"] < -40 and [e["t"] for e in sv["etfs"]] == ["SLV"]
+       and sv["leveraged"]["bull_funds"] == ["AGQ"] and sv["leveraged"]["bear_funds"] == ["ZSL"] and sv["leveraged"]["bull_w20"] == 2e8, json.dumps(sv)[:500])
+    ok("bitcoin reads exchange flows and CME positioning", "exchange" in b["legs"] and "positioning" in b["legs"] and b["score"] < 0, json.dumps(b["legs"]))
+    ok("a market with no data is listed, not scored", ms["cocoa"]["score"] is None and ms["cocoa"]["n_legs"] == 0)
+    et = B.table(extra["etfs"])
+    ok("every ETF has a footprint row with its flows", set(et) >= {"GLD", "SLV", "IBIT", "TLT", "AGQ", "ZSL"} and et["GLD"]["score"] > 0 and et["SLV"]["score"] < 0
+       and et["ZSL"]["bear"] is True and et["AGQ"]["lev"] is True and et["GLD"]["si_chg"] == -10.0 and et["GLD"]["w20"] == 4e9, json.dumps(et["GLD"]))
+    ok("ETF details carry their kind and legs, and stocks keep theirs", any(r["t"] == "GLD" and d["kind"] == "etf" and "flows" in d["legs"] for r, d in detail)
+       and sum(1 for r, d in detail if d.get("kind") == "etf") == N_ETF_FILES)
+    fl = assets["flows"]
+    ok("flow boards: top inflows and outflows, leveraged apart", fl["boards"]["in_20d"][0]["t"] == "GLD" and fl["boards"]["out_20d"][0]["t"] == "IBIT"
+       and all(not r.get("lev") for r in fl["boards"]["in_20d"]) and fl["boards"]["lev_in_20d"][0]["t"] == "AGQ"
+       and {c["cls"] for c in fl["by_class"]} == {"Commodities", "Currency", "Fixed Income"}, json.dumps(fl["by_class"]))
+    lv = assets["leverage"]
+    ok("leverage: margin debt, cycle, hedge funds in Treasuries, crypto, stale funding flagged", lv["margin_debt"]["latest_b"] == 1360.7 and lv["cycle"]["phase"] == "COOLING"
+       and lv["treasury_shorts_usd"] == 9e10 and lv["crypto"]["btc"]["funding_annual_pct"] == -5.82 and lv["crypto"]["btc"]["cme_asset_managers"]["extreme"] == "3Y LOW"
+       and lv["stale"] and lv["stale"][0]["age_days"] > 90 and lv["stablecoins"]["state"] == "CONTRACTING"
+       and {x["cls"] for x in lv["leveraged_etfs"]} == {"Commodities"}, json.dumps(lv)[:600])
+    cls = {c["id"]: c for c in assets["classes"]}
+    ok("classes", cls["metals"]["scored"] >= 2 and cls["metals"]["top"] == "Gold" and cls["metals"]["bottom"] == "Silver")
+    ok("the main document carries the asset summary", doc["assets"]["etf_summary"]["etfs"] == len(et) and doc["files"]["assets"] == LF.ASSETS_KEY
+       and any(m["id"] == "gold" for m in doc["assets"]["markets"]))
+    picks = extra["asset_picks"]
+    ok("asset signals on the largest plain ETF, none against", ("UP", "gold", "GLD") in [(d, m["id"], t) for d, m, t, _ in picks]
+       and all(not (d == "UP" and m["selling"]) for d, m, t, _ in picks))
+    row = LF.history_row("2026-12-11", doc["market"], doc["assets"])
+    ok("history keeps gold, silver and bitcoin", row["m_gold"] == g["score"] and row["m_bitcoin"] == b["score"] and "etf_buy_pct" in row)
+
+
 def test_build_scores_and_boards():
     s3 = world()
-    doc, stocks, detail = LF.build(s3, NOW, log=lambda m: None)
+    doc, stocks, detail, extra = LF.build(s3, NOW, log=lambda m: None)
     rows = {r[0]: dict(zip(stocks["columns"], r)) for r in stocks["rows"]}
     ok("every common stock scored, the fund left out", set(rows) == {"S%02d" % i for i in range(40)} and "FUND" not in rows)
     ok("buyers score up, sellers down", rows["S00"]["score"] > 40 and rows["S01"]["score"] < -40 and rows["S00"]["verdict"] == "STRONG BUYING", json.dumps(rows["S00"]))
@@ -214,11 +320,13 @@ def test_handler_publishes_and_logs():
         res = LF.lambda_handler({"trigger": "first-light"}, None)
         LF.log_signals = orig
         ok("handler writes the panel, the table, every stock and the history", s3.puts[:2] == [LF.OUT_KEY, LF.STOCKS_KEY] and s3.puts[-1] == LF.HISTORY_KEY
-           and res["stock_files"] == 40 and "data/smart-money-footprints/t/S00.json" in s3.store)
-        ups = [x for x in LOGGED if x[2] == "UP"]
-        downs = [x for x in LOGGED if x[2] == "DOWN"]
-        ok("signals: the strongest of $1B or more, at most 15 a side, at the bank close", ups and downs and len(ups) <= 15 and all(x[0] == LF.SIGNAL_TYPE and x[3] == (5, 21, 63) for x in LOGGED)
-           and all(int(x[1][1:]) < 30 for x in LOGGED) and res["signals"] == len(LOGGED), json.dumps(LOGGED[:3]))
+           and res["stock_files"] == 40 + N_ETF_FILES and "data/smart-money-footprints/t/S00.json" in s3.store and "data/smart-money-footprints/t/GLD.json" in s3.store
+           and LF.ASSETS_KEY in s3.puts and LF.ETFS_KEY in s3.puts)
+        ups = [x for x in LOGGED if x[2] == "UP" and x[0] == LF.SIGNAL_TYPE]
+        downs = [x for x in LOGGED if x[2] == "DOWN" and x[0] == LF.SIGNAL_TYPE]
+        ok("signals: the strongest of $1B or more, at most 15 a side, at the bank close", ups and downs and len(ups) <= 15 and all(x[0] in (LF.SIGNAL_TYPE, LF.SIGNAL_TYPE_ASSET) and x[3] == (5, 21, 63) for x in LOGGED)
+           and ("smart_money_asset", "GLD", "UP") in [x[:3] for x in LOGGED] and res["asset_signals"] >= 1
+           and all(int(x[1][1:]) < 30 for x in LOGGED if x[0] == LF.SIGNAL_TYPE) and res["signals"] == len([x for x in LOGGED if x[0] == LF.SIGNAL_TYPE]), json.dumps(LOGGED[:3]))
         doc = json.loads(s3.store[LF.OUT_KEY])
         hist = json.loads(s3.store[LF.HISTORY_KEY])
         ok("the trigger and the history row", doc["trigger"] == {"kind": "first-light"} and hist["rows"][-1]["date"] == "2026-12-11" and len(BEGUN) >= 2)
@@ -235,7 +343,7 @@ def test_contract_text():
     cfg = json.load(open(os.path.join(HERE, "..", "config.json")))
     ok("config", len(cfg["description"]) <= 256 and cfg["eventbridge_scheduler"]["schedule_name"] == "justhodl-smart-money-footprints-daily"
        and cfg["eventbridge_scheduler"]["cron"].startswith("cron(") and cfg["handler"] == "lambda_function.lambda_handler")
-    src = open(os.path.join(SRC, "lambda_function.py")).read() + open(os.path.join(SRC, "fp_build.py")).read()
+    src = "".join(open(os.path.join(SRC, f)).read() for f in ("lambda_function.py", "fp_build.py", "fp_assets.py"))
     ok("reads S3 only: no provider call, no invoke, no event", all(x not in src for x in ("urllib", "requests", "lambda_client", ".invoke(", "put_events", "http://", "https://")))
     ok("no paid AI", all(x not in src.lower() for x in ("anthropic", "openai", "bedrock")))
 

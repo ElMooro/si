@@ -4,7 +4,7 @@
  "timeout": 600,
  "handler": "lambda_function.lambda_handler",
  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
- "description": "Smart money footprints: every stock's 13F, N-PORT, Form 4, 13D/G, ETF creation, tape accumulation, campaign mark, short interest and buyback reads side by side, scored -100..+100, into data/smart-money-footprints*.json; reads S3 only.",
+ "description": "Smart money footprints for every stock, ETF and asset market (metals, energy, farm, indexes, bonds, FX, crypto): 13F, N-PORT, Form 4, 13D/G, ETF flows, COT, tape, short interest, leverage; scored -100..+100; reads S3 only.",
  "env": {
   "S3_BUCKET": "justhodl-dashboard-live"
  },
