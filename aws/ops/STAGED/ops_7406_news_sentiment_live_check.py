@@ -31,8 +31,11 @@ STAMP = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
 BACKUP = "backups/news-sentiment-v3-2026-12-11/%s/" % STAMP
 
 
-def fetch(url, timeout=60):
-    req = urllib.request.Request(url, headers={"User-Agent": "JustHodl-ops/7406"})
+def fetch(url, timeout=60, origin=None):
+    headers = {"User-Agent": "JustHodl-ops/7406"}
+    if origin:
+        headers["Origin"] = origin
+    req = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         return resp.status, resp.read()
 
@@ -80,13 +83,14 @@ def main():
         for attempt in range(30):
             fn = lam.get_function(FunctionName=FN)
             _, pkg = fetch(fn["Code"]["Location"], 120)
-            names = zipfile.ZipFile(io.BytesIO(pkg)).namelist()
-            if "headline_tone.py" in names:
+            zf = zipfile.ZipFile(io.BytesIO(pkg))
+            names = zf.namelist()
+            if "headline_tone.py" in names and b"is_solicitation" in zf.read("headline_tone.py"):
                 break
             r.log("  attempt %d: headline_tone.py not deployed yet (last_modified %s); waiting 20s" % (
                 attempt + 1, fn["Configuration"].get("LastModified")))
             time.sleep(20)
-        if not check("headline_tone.py" in names, "deployed package holds headline_tone.py (last_modified %s, sha %s)" % (
+        if not check("headline_tone.py" in names and b"is_solicitation" in zipfile.ZipFile(io.BytesIO(pkg)).read("headline_tone.py"), "deployed package holds headline_tone.py (last_modified %s, sha %s)" % (
                 fn["Configuration"].get("LastModified"), fn["Configuration"].get("CodeSha256"))):
             return 1
         src = zipfile.ZipFile(io.BytesIO(pkg)).read("lambda_function.py").decode()
@@ -121,22 +125,24 @@ def main():
         nonzero = [x for x in rows if x.get("hasNews") and x.get("sentimentScore")]
         check(len(nonzero) > 0, "stocks with a non-zero score: %d" % len(nonzero))
         check(all(-1 <= (x.get("sentimentScore") or 0) <= 1 for x in rows), "all scores within -1..1")
+        r.log("law-firm notices seen: %d, in %d stocks" % (
+            sum(x.get("lawFirmNotices") or 0 for x in rows), sum(1 for x in rows if x.get("lawFirmNotices"))))
         for sig in ("bullish", "bearish"):
             picks = sorted([x for x in rows if x.get("sentimentSignal") == sig],
-                           key=lambda x: x.get("sentimentScore") or 0, reverse=(sig == "bullish"))[:4]
-            for x in picks:
+                           key=lambda x: x.get("sentimentScore") or 0, reverse=(sig == "bullish"))[:6]
+            for x in picks[:6]:
                 r.log("   %s %-6s %+.3f  %s | %s" % (sig, x["symbol"], x["sentimentScore"], x.get("sentimentReason"),
                                                     (x.get("headlines") or [""])[0][:140]))
 
         r.section("E. Page route")
         try:
-            status, raw = fetch("https://api.justhodl.ai/agent/sentiment", 120)
+            status, raw = fetch("https://api.justhodl.ai/agent/sentiment", 120, origin="https://justhodl.ai")
             r.log("api.justhodl.ai/agent/sentiment -> %s %s" % (status, raw[:400].decode("utf-8", "replace")))
             check(status == 200, "page route answers 200")
         except Exception as exc:  # noqa: BLE001
             check(False, "page route error: %s" % exc)
 
-        r.kv("result", "clean" if not fails else "%d failed" % len(fails))
+        r.log("result: %s" % ("clean" if not fails else "%d failed" % len(fails)))
     return 1 if fails else 0
 
 
