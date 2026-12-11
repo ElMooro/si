@@ -764,8 +764,21 @@ function peelChartTabsHtml(raw,file){
 // change-mode price labels, every chart type drawn in the change modes with the volume pane under them, the early reversal radar and
 // its score pane, three window hooks for the desktop app; chart.html loads jh-chart-reversal.js and re-fetches the engine (&dsk) and the
 // watchlist. The exact replacements live in tests/fixtures/chart-desktop-round2/pairs.json. The newest layer: the bank tabs peel takes it off first.
+// 2026-12-11 smart money footprints (Khalid: "add whatever necessary to smart money foot prints"): a Smart money button after
+// Institutional money with its click, its workspace entry (smart-money-footprints.html) and an &smfp cache-bust in each of chart.html's
+// two script addresses. The exact replacements live in tests/fixtures/chart-smart-money/pairs.json. The newest layer: taken off first,
+// before desktop round 2 (engine, chart.html) and before the bank tabs (the rail).
+const smartMoney=require('../fixtures/chart-smart-money/pairs.json');
+function peelSmartMoney(raw,file){
+ const row=smartMoney[file];
+ if(!row||hash(raw)!==row.after)return raw;
+ for(const [from,to] of row.pairs){assert.equal(raw.split(from).length,2,file+' smart money edit');raw=raw.replace(from,to);}
+ assert.equal(hash(raw),row.before,file);
+ return raw;
+}
 const deskRound2=require('../fixtures/chart-desktop-round2/pairs.json');
 function peelDesk(raw,file){
+ raw=peelSmartMoney(raw,file);
  const row=deskRound2[file];
  if(!row||hash(raw)!==row.after)return raw;
  for(const [from,to] of row.pairs){assert.equal(raw.split(from).length,2,file+' desktop round 2 edit');raw=raw.replace(from,to);}
@@ -788,6 +801,7 @@ function peelBankTabsEngine(raw,file){
  return raw;
 }
 function peelBankTabsRail(raw,file){
+ raw=peelSmartMoney(raw,file);
  const AFTER="9ea9944ceedf8e48419eeed003758fdbc40feed459149c4cbcd9e74bf9018d8b";
  const BEFORE="b592ba9a92d47efa8b7fe980e73d04c098b3217fa98444898e1175878a52f811";
  const LINES=["      borrow: [\"Borrow cost · an indicative borrow fee and the shares on offer, the dearest names and the fees on the move\", \"/borrow-cost.html\"],\n",
@@ -1092,4 +1106,4 @@ function normalize(raw,file){raw=peelHeldByFundsEngine(raw,file);raw=peelHeldByF
 const adaptations=require('../fixtures/chart-macro-line/test-adaptations.json');
 function normalizeLegacyTest(raw,file){const row=adaptations[file];if(!row||hash(raw)!==row.after_sha256)return raw;
  const old=fs.readFileSync(path.join(R,row.before_path),'utf8');assert.equal(hash(old),row.before_sha256,file);return old;}
-module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelDeskEngine,peelDeskHtml,peelBankTabsEngine,peelBankTabsRail,peelBankTabsHtml,peelFtdEngine,peelFtdRail,peelFtdHtml,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
+module.exports={normalize,peelSmartMoney,normalizeLegacyTest,transition,adaptations,peelDeskEngine,peelDeskHtml,peelBankTabsEngine,peelBankTabsRail,peelBankTabsHtml,peelFtdEngine,peelFtdRail,peelFtdHtml,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};

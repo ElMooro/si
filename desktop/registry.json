@@ -48,7 +48,7 @@
       "title": "Institutions & flows",
       "icon": "flow",
       "items": [
-        "desk:13f", "desk:instmoney", "desk:etf", "desk:fl|Fund flows", "desk:flows", "desk:mflow|Global money flow",
+        "desk:smfp|Smart money footprints", "desk:13f", "desk:instmoney", "desk:etf", "desk:fl|Fund flows", "desk:flows", "desk:mflow|Global money flow",
         "desk:ftd", "desk:borrow", "desk:dark", "desk:cot"
       ]
     },

@@ -29,7 +29,7 @@ test('chart.html loads the reversal radar before the engine and re-fetches the e
   const r = HTML.indexOf('<script src="/jh-chart-reversal.js?v=20261211-r1"></script>'), e = HTML.indexOf('<script src="/jh-chart-engine.js?');
   assert.ok(r > 0 && e > r, 'radar first, so the engine finds window.JHReversal');
   assert.equal(HTML.split('/jh-chart-reversal.js?').length, 2);
-  assert.match(HTML, /\/jh-chart-engine\.js\?v=20261002ac-shelves[^"]*&bnk=20261207&dsk=20261211b?&us10y=20261021c/);
+  assert.match(HTML, /\/jh-chart-engine\.js\?v=20261002ac-shelves[^"]*&bnk=20261207&dsk=20261211b?(?:&smfp=20261211)?&us10y=20261021c/);
   assert.ok(HTML.includes('/jh-tv-watchlist.js?v=20261005-wl3&dsk=20261211"'));
 });
 
@@ -65,8 +65,9 @@ test('every chart type draws in the change views, with the volume pane under it,
 
 test('the ledger takes this layer off first: what stood before it is the chart as the bank tabs left it, byte for byte', () => {
   const row = require('./fixtures/chart-desktop-round2/pairs.json');
-  assert.equal(sha(ENGINE), row['jh-chart-engine.js'].after);
-  assert.equal(sha(HTML), row['chart.html'].after);
+  // 2026-12-11: the smart money button came after this layer and is taken off first
+  assert.equal(sha(ledger.peelSmartMoney(ENGINE, 'jh-chart-engine.js')), row['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelSmartMoney(HTML, 'chart.html')), row['chart.html'].after);
   const e0 = ledger.peelDeskEngine(ENGINE, 'jh-chart-engine.js'), h0 = ledger.peelDeskHtml(HTML, 'chart.html');
   assert.equal(sha(e0), 'e1dbfb39b52e95c9fce37ff9121093a305920a26d6632bbe204daab5b4a7c2e9');
   assert.equal(sha(h0), '1470494ff6410a4fe93c82b0c3cb5609c082ead0006d7731be71c166368ebb8d');

@@ -237,6 +237,7 @@
       ftd: ["Fails to deliver · the SEC balance of failed deliveries, every security and settlement date", "/fails-to-deliver.html"],
       borrow: ["Borrow cost · an indicative borrow fee and the shares on offer, the dearest names and the fees on the move", "/borrow-cost.html"],
       instmoney: ["Institutional money · every 13F manager, ETF flows and holdings", "/institutional-money.html"],
+      smfp: ["Smart money footprints · who is buying, selling and accumulating each stock", "/smart-money-footprints.html"],
       "13f": ["13F · Institutional book", "/13f.html"],
       leaders: ["Leaders · industry leaders vs S&P 500", "/leaders.html"],
       volatility: ["Volatility · most and least volatile stocks, price spread", "/stock-volatility.html"],

@@ -5595,6 +5595,7 @@ else if(o.id==="rvol"){
       "<button class='wsico wsdesk' id=btn-ftd title='Fails to deliver · shares that failed to be delivered, for every security and settlement date, from the SEC file; opens on the chart symbol'><span class=g>FTD</span><span class=l>Fails to deliver</span></button>"+
       "<button class='wsico wsdesk' id=btn-brw title='Borrow cost · what a short costs today: an indicative borrow fee and the shares on offer for about 19,000 US tickers, the dearest names and the fees on the move'><span class=g>Brw</span><span class=l>Borrow cost</span></button>"+
       "<button class='wsico wsdesk' id=btn-instm title='Institutional money · every 13F manager, every fund’s flows and holdings, and the funds that hold each stock'><span class=g>I$</span><span class=l>Institutional money</span></button>"+
+      "<button class='wsico wsdesk' id=btn-smfp title='Smart money footprints · who is buying, selling and accumulating each stock: tape, 13F, funds, ETFs, insiders, 5% holders, chart marks, shorts and buybacks in one daily score; opens on the chart symbol'><span class=g>SM</span><span class=l>Smart money</span></button>"+
       "<button class='wsico wsdesk' id=btn-13f title='13F · Institutional holdings'><span class=g>🏦</span><span class=l>13F</span></button>"+
       "<button class='wsico wsdesk' id=btn-ldr title='Leaders · industry leaders vs S&P 500'><span class=g>👑</span><span class=l>Leaders</span></button>"+
       "<button class='wsico wsdesk' id=btn-svol title='Volatility · most and least volatile stocks, price spread'><span class=g>σ</span><span class=l>Volatility</span></button>"+
@@ -5695,6 +5696,7 @@ else if(o.id==="rvol"){
     var bftd=document.getElementById("btn-ftd"); if(bftd) bftd.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("ftd"); };
     var bbrw=document.getElementById("btn-brw"); if(bbrw) bbrw.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("borrow"); };
     var binstm=document.getElementById("btn-instm"); if(binstm) binstm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("instmoney"); };
+    var bsmfp=document.getElementById("btn-smfp"); if(bsmfp) bsmfp.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("smfp"); };
     var b13f=document.getElementById("btn-13f"); if(b13f) b13f.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("13f"); };
     var bldr=document.getElementById("btn-ldr"); if(bldr) bldr.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("leaders"); };
     var bsvol=document.getElementById("btn-svol"); if(bsvol) bsvol.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("volatility"); };

@@ -1,0 +1,41 @@
+{
+ "$comment": "2026-12-11 smart money footprints (Khalid: \"add whatever necessary to smart money foot prints\"): a Smart money button right after Institutional money with its click, its workspace entry (smart-money-footprints.html) right after institutional money's, and one cache-bust (&smfp) at the end of each of chart.html's two script addresses. Each pair is [now, before]. The newest layer: every older peel takes it off first.",
+ "jh-chart-engine.js": {
+  "after": "af4065fae7d3084684c3177acdf5ac53c839acaee144987e83bdbdd0d9af9f0d",
+  "before": "c0b14962e2e4c8df3e8848940367b97db5eddae19512a5f4447f01b60d1872a3",
+  "pairs": [
+   [
+    "      \"<button class='wsico wsdesk' id=btn-instm title='Institutional money · every 13F manager, every fund’s flows and holdings, and the funds that hold each stock'><span class=g>I$</span><span class=l>Institutional money</span></button>\"+\n      \"<button class='wsico wsdesk' id=btn-smfp title='Smart money footprints · who is buying, selling and accumulating each stock: tape, 13F, funds, ETFs, insiders, 5% holders, chart marks, shorts and buybacks in one daily score; opens on the chart symbol'><span class=g>SM</span><span class=l>Smart money</span></button>\"+\n",
+    "      \"<button class='wsico wsdesk' id=btn-instm title='Institutional money · every 13F manager, every fund’s flows and holdings, and the funds that hold each stock'><span class=g>I$</span><span class=l>Institutional money</span></button>\"+\n"
+   ],
+   [
+    "    var binstm=document.getElementById(\"btn-instm\"); if(binstm) binstm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"instmoney\"); };\n    var bsmfp=document.getElementById(\"btn-smfp\"); if(bsmfp) bsmfp.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"smfp\"); };\n",
+    "    var binstm=document.getElementById(\"btn-instm\"); if(binstm) binstm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace(\"instmoney\"); };\n"
+   ]
+  ]
+ },
+ "jh-chart-tvrail.js": {
+  "after": "f33ef4adf47c6905faf3e18698dc46dc8803ae56f284bb45b531694cd31af8ea",
+  "before": "9ea9944ceedf8e48419eeed003758fdbc40feed459149c4cbcd9e74bf9018d8b",
+  "pairs": [
+   [
+    "      instmoney: [\"Institutional money · every 13F manager, ETF flows and holdings\", \"/institutional-money.html\"],\n      smfp: [\"Smart money footprints · who is buying, selling and accumulating each stock\", \"/smart-money-footprints.html\"],\n",
+    "      instmoney: [\"Institutional money · every 13F manager, ETF flows and holdings\", \"/institutional-money.html\"],\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "1fcf825a88fde67d571fd36386646ee4f198bfddfdbddbae4fc5967857913105",
+  "before": "5bed42a39cbe0c11178ab416dbf373b89b00977c54899a6db320e30457c9f306",
+  "pairs": [
+   [
+    "&bnk=20261207&smfp=20261211&marks=20261119",
+    "&bnk=20261207&marks=20261119"
+   ],
+   [
+    "&dsk=20261211b&smfp=20261211&us10y=20261021c",
+    "&dsk=20261211b&us10y=20261021c"
+   ]
+  ]
+ }
+}

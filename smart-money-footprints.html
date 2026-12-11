@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Smart money footprints · JustHodl.AI</title>
+<meta name="description" content="Who is buying, selling and accumulating each stock: the tape, 13F managers, mutual funds, ETF creations, insiders, 5% holders, chart campaign marks, short interest and buybacks, combined into one daily footprint per stock and for the whole market.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>👣</text></svg>">
+<style>
+:root{
+  --bg:#0a0e14;--panel:#0f131a;--panel2:#11161f;--line:#1c2433;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e6eaf2;--mute:#a8b3c7;--dim:#6f7b91;--cyan:#00d4ff;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1320px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:14px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--cyan)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:30px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--cyan);border-bottom-color:var(--cyan)}
+a{color:var(--cyan)}
+h3{font-size:13px;font-weight:600;color:var(--txt);margin:0 0 8px}
+h3 .fp-sub{font-weight:400}
+.up{color:#3ddc97}.dn{color:#ff6b6b}
+#fp-find{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 14px}
+#fp-find label{font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--dim)}
+#fp-ticker{font:inherit;font-size:15px;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 12px;width:min(300px,100%);text-transform:uppercase}
+#fp-ticker:focus{outline:none;border-color:var(--cyan)}
+#fp-find button{font:inherit;font-size:13px;font-weight:600;color:var(--bg);background:var(--cyan);border:0;border-radius:8px;padding:10px 16px;cursor:pointer}
+#fp-find #fp-from-chart{color:var(--txt);background:var(--panel2);border:1px solid var(--line);font-weight:500}
+#fp-find #fp-from-chart[hidden]{display:none}
+.fp-asof{color:var(--mute);font-size:12.5px;margin:0 0 12px}
+.fp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 14px}
+.fp-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.fp-lbl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.fp-big{font-size:22px;font-weight:650;margin:3px 0 2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.fp-sub{font-size:11.5px;color:var(--mute)}
+.fp-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px;min-width:0}
+.fp-tabs{display:flex;flex-wrap:wrap;gap:4px;border-bottom:1px solid var(--line);margin:0 0 10px}
+.fp-tab{font:inherit;font-size:12.5px;color:var(--mute);background:none;border:0;border-bottom:2px solid transparent;padding:8px 10px;cursor:pointer}
+.fp-tab.on{color:var(--txt);border-bottom-color:var(--cyan)}.fp-tab:hover{color:var(--txt)}
+.fp-n{font-size:11px;color:var(--dim)}
+.fp-key{color:var(--mute);font-size:11.5px;margin:0 0 8px}
+.fp-key .k{display:inline-block;width:14px;height:3px;margin:0 5px 3px 12px;vertical-align:middle}
+.fp-key .k.up{background:#3ddc97}.fp-key .k.dn{background:#ff6b6b}.fp-key .k.up2{background:#7fb8ff}.fp-key .k.dn2{background:#ffb35c}
+.fp-scroll{overflow-x:auto;max-width:100%}.fp-scroll.tall{max-height:72vh;overflow-y:auto}
+.fp-t{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.fp-t th{position:sticky;top:0;background:var(--panel);font-family:var(--mono);font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--dim);font-weight:500;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.fp-t th button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-transform:inherit;letter-spacing:inherit}
+.fp-t th button:hover{color:var(--txt)}
+.fp-t th.l,.fp-t td.l{text-align:left}.fp-t th.r,.fp-t td.r{text-align:right}
+.fp-t td{padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+.fp-t td.wrap{white-space:normal;max-width:520px}
+.fp-t tbody tr:hover{background:var(--panel2)}
+.fp-link{font:inherit;color:var(--cyan);background:none;border:0;padding:0;cursor:pointer;font-weight:600}
+.fp-link:hover{text-decoration:underline}
+.fp-none{color:var(--dim)}
+.fp-note{color:var(--dim);font-size:11.5px;margin:8px 0}
+.fp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.fp-tools input{font:inherit;font-size:13px;color:var(--txt);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 10px;width:min(340px,100%)}
+.fp-count{font-size:11.5px;color:var(--dim)}
+.fp-btn{font:inherit;font-size:12px;color:var(--mute);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer;margin-top:8px}
+.fp-bar{position:relative;display:inline-block;width:160px;height:10px;background:var(--panel2);border-radius:3px;vertical-align:middle}
+.fp-bar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--dim)}
+.fp-bar i{position:absolute;top:0;bottom:0;border-radius:3px}.fp-bar i.up{background:#3ddc97}.fp-bar i.dn{background:#ff6b6b}
+h2.fp-sheet{font-size:20px;letter-spacing:.5px;color:var(--txt);text-transform:none;justify-content:flex-start;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:0}
+h2.fp-sheet .fp-sub{font-size:13px}
+h3.fp-part{font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--cyan);margin:16px 0 8px}
+.fp-chartlink{font-family:var(--mono);font-size:10.5px;letter-spacing:1px;text-transform:uppercase}
+.fp-list{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px}.fp-list li{margin:0 0 4px}
+.fp-svg{display:block;width:100%;height:auto;max-width:860px}
+.fp-svg .grid{stroke:var(--line)}.fp-svg .ax{fill:var(--dim);font-size:10px;font-family:var(--mono)}
+.fp-svg .l-up{stroke:#3ddc97;stroke-width:2}.fp-svg .l-dn{stroke:#ff6b6b;stroke-width:2}.fp-svg .l-up2{stroke:#7fb8ff;stroke-width:1.5}.fp-svg .l-dn2{stroke:#ffb35c;stroke-width:1.5}
+.fp-text p{margin:0 0 8px;color:var(--mute);font-size:12.5px;max-width:1080px}
+@media (max-width:640px){.container{padding:16px 12px 48px}.fp-big{font-size:19px}.fp-t{font-size:12px}}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Smart money footprints</h1>
+    <p class="subtitle">Who is buying, selling and accumulating each stock. Nine footprints, each read from free public data, are combined into one daily score from -100 to +100: the daily tape's accumulation and distribution, 13F managers, mutual funds (N-PORT), ETF creations, insiders (Form 4), 5% holders (13D/G), the chart's accumulation and distribution marks, short interest and buybacks. Dark pools, fails to deliver, the borrow fee and Congress trades are shown beside each stock but never scored, because none of them says who bought or sold.</p>
+    <nav class="crumbs">
+      <a href="/institutional-money.html">Institutional money</a>
+      <a href="/13f.html">13F book</a>
+      <a href="/insider-clusters.html">Insiders</a>
+      <a href="/dark-pool.html">Dark pool</a>
+      <a href="/borrow-cost.html">Borrow cost</a>
+      <a href="/wyckoff-desk.html?tab=accum">Accumulation</a>
+      <a href="/chart.html">Chart</a>
+    </nav>
+  </header>
+
+  <form id="fp-find" data-jh-chrome="1" autocomplete="off">
+    <label for="fp-ticker">A stock</label>
+    <input id="fp-ticker" name="t" type="search" placeholder="NVDA" aria-label="Ticker of a stock" maxlength="12">
+    <button type="submit">Open</button>
+    <button type="button" id="fp-from-chart" hidden></button>
+  </form>
+  <p class="fp-asof" id="fp-asof">Reading the footprints…</p>
+  <section id="fp-stock" data-jh-chrome="1"></section>
+
+  <h2>The whole market <span class="sub">companies worth $1B or more; each panel keeps its own date</span></h2>
+  <section id="fp-market" data-jh-chrome="1"><p class="fp-none">Reading…</p></section>
+  <section id="fp-history" data-jh-chrome="1"></section>
+
+  <h2>Boards <span class="sub">click a ticker for its footprints</span></h2>
+  <section id="fp-boards" data-jh-chrome="1"><p class="fp-none">Reading…</p></section>
+
+  <h2>Sectors <span class="sub">companies worth $1B or more</span></h2>
+  <section id="fp-sectors" data-jh-chrome="1"></section>
+
+  <h2>Every stock <span class="sub">sort by any column</span></h2>
+  <section id="fp-all" data-jh-chrome="1"><p class="fp-none">Reading…</p></section>
+
+  <h2>How it is built</h2>
+  <section id="fp-about" data-jh-chrome="1"></section>
+</div>
+
+<script src="/jh-smart-money-footprints.js?v=20261211a"></script>
+<script>
+(function(){ if(window.JHSmartMoneyFootprints) window.JHSmartMoneyFootprints.mount(); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script defer src="/jh-page-ai.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
