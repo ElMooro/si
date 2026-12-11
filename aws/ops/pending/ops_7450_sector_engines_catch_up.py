@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 7445 - run sector rotation, then sector tilt, once each after the warehouse price-record fix (commit c8b58e56).
+"""ops 7450 - run sector rotation, then sector tilt, once each after the warehouse price-record fix (commit c8b58e56).
 
 Today's scheduled sector rotation run (18:38 UTC) failed: the store let in only data/evidence/polygon/ price
 records, and the daily report now takes stock prices from the warehouse first. Sector tilt replays rotation's run,
@@ -14,7 +14,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
-NAME = "ops_7445_sector_engines_catch_up"
+NAME = "ops_7450_sector_engines_catch_up"
 BUCKET = "justhodl-dashboard-live"
 ENGINES = [("justhodl-sector-rotation", "data/sector-rotation.json"),
            ("justhodl-sector-tilt", "data/sector-tilt.json")]
@@ -33,7 +33,7 @@ def main():
         return 1
     now = datetime.now(timezone.utc)
     with report(NAME) as r:
-        r.heading("7445 - sector rotation and sector tilt catch-up, %s" % now.isoformat(timespec="seconds"))
+        r.heading("7450 - sector rotation and sector tilt catch-up, %s" % now.isoformat(timespec="seconds"))
         for fn, key in ENGINES:
             r.section(fn)
             t0 = time.time()
