@@ -1,33 +1,11 @@
-executing-against: 8e5f0e916b78ba9baa0da6b1bbcbc79f62f85864
-7444 - sector rotation run check (read-only), 2026-12-11T18:45:21+00:00
+executing-against: 4f2190455d72eed3debb421b35b189dc1e4b9cab
+7450 - sector rotation and sector tilt catch-up, 2026-12-11T19:01:43+00:00
 ── justhodl-sector-rotation ──
-[18:45:21] settings: timeout 300s, memory 1024 MB, last modified 2026-12-11T15:25:59.000+0000, state Successful
-[18:45:22] output data/sector-rotation.json: 2026-12-07T18:38+00:00 (4.0 days old), 3432244 bytes
-[18:45:22] output data/report.json: 2026-12-11T16:59+00:00 (0.1 days old), 10532480 bytes
-[18:45:24] runs started in 30 hours: 9
-[18:45:24]   12-10 13:31 REPORT Duration: 227.30 ms	Billed Duration: 228 ms	Memory Size: 1024 MB	Max Memory Used: 245 MB	
-XRAY TraceId: 1-6b1aa97e-1c88a6cf32981d4f01fd242e	SegmentId: 645c80d7ef9186b8	Sampled: true
-[18:45:24]   12-10 18:38 REPORT Duration: 5922.14 ms	Billed Duration: 6436 ms	Memory Size: 1024 MB	Max Memory Used: 244 MB	Init Duration: 512.97 ms	
-XRAY TraceId: 1-6b1af198-1253b56c77b89cb95be947aa	SegmentId: 597631bf9cf76b2f	Sampled: true
-[18:45:24]   12-10 18:39 REPORT Duration: 274.31 ms	Billed Duration: 275 ms	Memory Size: 1024 MB	Max Memory Used: 244 MB	
-XRAY TraceId: 1-6b1af198-1253b56c77b89cb95be947aa	SegmentId: d0d4d57653f46875	Sampled: true
-[18:45:24]   12-11 13:31 REPORT Duration: 5334.32 ms	Billed Duration: 5649 ms	Memory Size: 1024 MB	Max Memory Used: 242 MB	Init Duration: 314.57 ms	
-XRAY TraceId: 1-6b1bfafe-215f1c0778e0d4dd7655941b	SegmentId: 8700e84251ca7ccd	Sampled: true
-[18:45:24]   12-11 13:32 REPORT Duration: 243.29 ms	Billed Duration: 244 ms	Memory Size: 1024 MB	Max Memory Used: 242 MB	
-XRAY TraceId: 1-6b1bfafe-215f1c0778e0d4dd7655941b	SegmentId: caab685efc32464a	Sampled: true
-[18:45:24]   12-11 15:04 REPORT Duration: 5767.75 ms	Billed Duration: 6153 ms	Memory Size: 1024 MB	Max Memory Used: 242 MB	Init Duration: 385.09 ms	
-XRAY TraceId: 1-6b1c1109-78162d834d5e8dbe520d2e8b	SegmentId: 00d45f6a0f2e1d62	Sampled: true
-[18:45:24]   12-11 18:38 REPORT Duration: 5892.32 ms	Billed Duration: 6301 ms	Memory Size: 1024 MB	Max Memory Used: 273 MB	Init Duration: 408.27 ms	
-XRAY TraceId: 1-6b1c4318-1e5abbb7369c96d10fc2cba8	SegmentId: 5a6f88caa19e01ab	Sampled: true
-[18:45:24]   12-11 18:39 REPORT Duration: 276.57 ms	Billed Duration: 277 ms	Memory Size: 1024 MB	Max Memory Used: 273 MB	
-XRAY TraceId: 1-6b1c4318-1e5abbb7369c96d10fc2cba8	SegmentId: eae2930c0aeef1fd	Sampled: true
-[18:45:24]   12-10 13:30 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
-[18:45:24]   12-10 13:31 [ERROR] RuntimeError: Native sector publication failed; inspect reviewed request evidence
-Traceback (most recent call last):
-  File "/var/task/lambda_function.py", line 31, in lambda_handler
-    result=run(client,bucket,event.get('request_id',execution_id),execution_id)
-  File "/var/task/sector_research_store.py", line 202, in run
-    raise RuntimeError('Native sector publication failed; inspect r
-[18:45:24] ✅ read-only probe finished
+[19:01:59] invoke 16s status=200 error=None payload={"statusCode": 200, "body": "{\"contract\": \"sector-public-request.v1\", \"request_id\": \"b240be1d-570c-4b76-a115-839111aef137\", \"execution_id\": \"b240be1d-570c-4b76-a115-839111aef137\", \"started_at\": \"2026-12-11T19:01:44.138151+00:00\", \"status\": \"complete\", \"phase\": \"complete\", \"completed_at\": \"2026-12-11T19:01:59.220794+00:00\", \"published\": true, \"generated_at\": \"2026-12-11T19:01:48.041681+00:00\", \"quality\": {\"status\": \"complete_sources\", \"declared_sources\": 28, \"replayed_sources\": 28, \"within_age_ceiling\": 28, \"core_reference_coverage\": 11, \"calendar_completeness_verified\": false, \"historical_first_availability_verified\": false, \"independent_investment_votes\": 0}, \"replay\": {\"manifest_key\": \"data/sector-research/runs/a85b8f9d86fb4cdaaddfa43a4e259f3806d86487201bc8ddbed06a455b0b97da.json\", \"output_sha256\": \"b9f56adc6af047ab7ce794df
+[19:01:59] ⚠ read data/sector-rotation.json failed: TypeError
+── justhodl-sector-tilt ──
+[19:02:13] invoke 13s status=200 error=None payload={"statusCode": 200, "body": "{\"contract\": \"sector-tilt-request.v1\", \"request_id\": \"ae1e87cb-aa77-4fc8-bfd5-d14a8f70d0c6\", \"execution_id\": \"ae1e87cb-aa77-4fc8-bfd5-d14a8f70d0c6\", \"started_at\": \"2026-12-11T19:02:00.852081+00:00\", \"status\": \"complete\", \"phase\": \"complete\", \"completed_at\": \"2026-12-11T19:02:13.363610+00:00\", \"published\": true, \"generated_at\": \"2026-12-11T19:02:01.752249+00:00\", \"quality\": {\"status\": \"source_within_age_ceiling\", \"independent_investment_votes\": 0, \"portfolio_positions_supplied\": false, \"forecast_validation_established\": false}, \"replay\": {\"manifest_key\": \"data/sector-tilt-research/runs/b9ac434439d5e43952ac7555f918d5d96c557c673d01178e2b958f945249b373.json\", \"output_sha256\": \"fd8b64766a0974e3273fb82f6909728c2ac0240cf8ae90b7bfc59daf3c196411\"}, \"private_account_reads\": 0, \"provider_requests\": 0, \"paid_ai
+[19:02:13] ⚠ read data/sector-tilt.json failed: TypeError
+[19:02:13] ✅ catch-up finished
 
-→ Report written to aws/ops/reports/latest/ops_7444_sector_rotation_run_check.md
+→ Report written to aws/ops/reports/latest/ops_7450_sector_engines_catch_up.md
