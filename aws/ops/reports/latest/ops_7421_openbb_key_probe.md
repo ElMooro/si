@@ -1,0 +1,858 @@
+# ops 7421 - flagged OPENBB access key: read-only investigation
+
+**Status:** failure  
+**Duration:** 435.7s  
+**Finished:** 2026-12-11T04:34:50+00:00  
+
+## Log
+- `04:27:34` enabled regions (17): ['ap-northeast-1', 'ap-northeast-2', 'ap-northeast-3', 'ap-south-1', 'ap-southeast-1', 'ap-southeast-2', 'ca-central-1', 'eu-central-1', 'eu-north-1', 'eu-west-1', 'eu-west-2', 'eu-west-3', 'sa-east-1', 'us-east-1', 'us-east-2', 'us-west-1', 'us-west-2']
+## A. IAM
+
+- `04:27:34` user OPENBB created 2025-05-22 22:08 password last used -
+- `04:27:34`    key AKIA4PMRPTXHEXISCQWI status Active created 2025-06-01 02:02 last used 2026-12-11 02:43 service awsfraudgithubkeyclutchprod region us-east-1
+- `04:27:34`    key ...GCWU status Active created 2025-05-22 22:10 last used 2026-02-20 19:42 service lambda region us-east-1
+- `04:27:34`    attached policies ['AmazonAPIGatewayAdministrator', 'AmazonEC2ContainerRegistryFullAccess', 'AmazonEC2ReadOnlyAccess', 'IAMFullAccess', 'SecretsManagerReadWrite', 'AWSLambdaExecute', 'AmazonECS_FullAccess', 'AmazonAPIGatewayInvokeFullAccess', 'AmazonS3FullAccess', 'AWSLambda_FullAccess', 'AWSCompromisedKeyQuarantineV4']
+- `04:27:35`    inline policies ['CloudFrontAccess', 'OpenBB-CloudWatch-Access', 'OpenBB-DynamoDB-Full-Access', 'OpenBB-ELB-ACM-Access', 'OpenSearchAccess', 'OpenSearchFullAccess']
+- `04:27:35`    groups []
+- `04:27:35`    console password: none
+- `04:27:35`    MFA devices 0
+- `04:27:35` account summary {'Policies': 35, 'Users': 3, 'AccountMFAEnabled': 1, 'AccessKeysPerUserQuota': 2, 'Groups': 4, 'Roles': 106, 'AccountAccessKeysPresent': 1}
+- `04:27:35` user fred-api-access created 2025-05-07 console-used - keys []
+- `04:27:35` user github-actions-justhodl created 2026-04-22 console-used - keys ['...X75Q Active made 2026-04-22 used 2026-12-11 04:23 s3']
+- `04:27:35` user OPENBB created 2025-05-22 console-used - keys ['AKIA4PMRPTXHEXISCQWI Active made 2025-06-01 used 2026-12-11 02:43 awsfraudgithubkeyclutchprod', '...GCWU Active made 2025-05-22 used 2026-02-20 19:42 lambda']
+- `04:27:35` roles created since 11-01: [('justhodl-etf-global-role', '2026-11-30 21:59')]
+- `04:27:35` customer policies created/changed since 11-01: []
+## B. CloudTrail: what the flagged key and the OPENBB user did (90 days, every region)
+
+- `04:27:35` ⚠ describe_trails failed AccessDeniedException
+- `04:27:36` ✗ ap-northeast-1 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:36` ✗ ap-northeast-2 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:37` ✗ ap-northeast-3 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:37` ✗ ap-south-1 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:38` ✗ ap-southeast-1 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:39` ✗ ap-southeast-2 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:39` ✗ ca-central-1 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:39` ✗ eu-central-1 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:39` ✗ eu-north-1 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:40` ✗ eu-west-1 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:40` ✗ eu-west-2 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:40` ✗ eu-west-3 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:41` ✗ sa-east-1 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:41` ✗ us-east-1 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:41` ✗ us-east-2 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:41` ✗ us-west-1 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:41` ✗ us-west-2 lookup failed AccessDeniedException: An error occurred (AccessDeniedException) when calling the LookupEvents operation: User: arn:aws:iam::857687956942:user/github-actions-justhodl is not authorize
+- `04:27:41` flagged key, all regions: 0 events, first -, last -
+- `04:27:41` OPENBB user name, all regions: 0 events, first -, last -
+- `04:27:41` flagged key since 12-01: 0 events, first -, last -
+- `04:27:41` non-read calls by the key or user (newest 60):
+## C. CloudTrail since 12-01: creations an intruder would make (every region)
+
+- `04:27:42` ⚠ ap-northeast-1 CreateUser failed AccessDeniedException
+- `04:27:42` ⚠ ap-northeast-1 CreateAccessKey failed AccessDeniedException
+- `04:27:43` ⚠ ap-northeast-1 CreateLoginProfile failed AccessDeniedException
+- `04:27:43` ⚠ ap-northeast-1 UpdateLoginProfile failed AccessDeniedException
+- `04:27:44` ⚠ ap-northeast-1 AttachUserPolicy failed AccessDeniedException
+- `04:27:44` ⚠ ap-northeast-1 PutUserPolicy failed AccessDeniedException
+- `04:27:45` ⚠ ap-northeast-1 AddUserToGroup failed AccessDeniedException
+- `04:27:45` ⚠ ap-northeast-1 CreateRole failed AccessDeniedException
+- `04:27:46` ⚠ ap-northeast-1 AttachRolePolicy failed AccessDeniedException
+- `04:27:46` ⚠ ap-northeast-1 PutRolePolicy failed AccessDeniedException
+- `04:27:47` ⚠ ap-northeast-1 CreatePolicy failed AccessDeniedException
+- `04:27:47` ⚠ ap-northeast-1 CreatePolicyVersion failed AccessDeniedException
+- `04:27:47` ⚠ ap-northeast-1 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:27:48` ⚠ ap-northeast-1 RunInstances failed AccessDeniedException
+- `04:27:48` ⚠ ap-northeast-1 RequestSpotInstances failed AccessDeniedException
+- `04:27:49` ⚠ ap-northeast-1 RequestSpotFleet failed AccessDeniedException
+- `04:27:49` ⚠ ap-northeast-1 CreateFleet failed AccessDeniedException
+- `04:27:50` ⚠ ap-northeast-1 CreateLaunchTemplate failed AccessDeniedException
+- `04:27:50` ⚠ ap-northeast-1 ImportKeyPair failed AccessDeniedException
+- `04:27:51` ⚠ ap-northeast-1 CreateKeyPair failed AccessDeniedException
+- `04:27:51` ⚠ ap-northeast-1 CreateFunction20150331 failed AccessDeniedException
+- `04:27:52` ⚠ ap-northeast-1 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:27:52` ⚠ ap-northeast-1 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:27:53` ⚠ ap-northeast-1 GetFederationToken failed AccessDeniedException
+- `04:27:53` ⚠ ap-northeast-1 GetSessionToken failed AccessDeniedException
+- `04:27:53` ⚠ ap-northeast-1 ConsoleLogin failed AccessDeniedException
+- `04:27:54` ⚠ ap-northeast-1 CreateEmailIdentity failed AccessDeniedException
+- `04:27:54` ⚠ ap-northeast-1 VerifyEmailIdentity failed AccessDeniedException
+- `04:27:55` ⚠ ap-northeast-1 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:27:55` ⚠ ap-northeast-1 PutAccountSendingAttributes failed AccessDeniedException
+- `04:27:56` ⚠ ap-northeast-1 CreateDeployment failed AccessDeniedException
+- `04:27:56` ⚠ ap-northeast-1 CreateCluster failed AccessDeniedException
+- `04:27:57` ⚠ ap-northeast-1 CreateNotebookInstance failed AccessDeniedException
+- `04:27:57` ⚠ ap-northeast-1 CreateTrainingJob failed AccessDeniedException
+- `04:27:58` ⚠ ap-northeast-1 CreateEndpoint failed AccessDeniedException
+- `04:27:58` ⚠ ap-northeast-1 DeleteTrail failed AccessDeniedException
+- `04:27:59` ⚠ ap-northeast-1 StopLogging failed AccessDeniedException
+- `04:27:59` ⚠ ap-northeast-1 CreateInstances failed AccessDeniedException
+- `04:27:59` ⚠ ap-northeast-1 CreateContainerService failed AccessDeniedException
+- `04:28:00` ⚠ ap-northeast-1 CreateService failed AccessDeniedException
+- `04:28:00` ⚠ ap-northeast-1 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:28:01` ⚠ ap-northeast-1 CreateSecurityGroup failed AccessDeniedException
+- `04:28:01` ⚠ ap-northeast-1 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:28:02` ⚠ ap-northeast-1 CreateBucket failed AccessDeniedException
+- `04:28:02` ⚠ ap-northeast-1 PutBucketPolicy failed AccessDeniedException
+- `04:28:03` ⚠ ap-northeast-2 CreateUser failed AccessDeniedException
+- `04:28:03` ⚠ ap-northeast-2 CreateAccessKey failed AccessDeniedException
+- `04:28:04` ⚠ ap-northeast-2 CreateLoginProfile failed AccessDeniedException
+- `04:28:04` ⚠ ap-northeast-2 UpdateLoginProfile failed AccessDeniedException
+- `04:28:05` ⚠ ap-northeast-2 AttachUserPolicy failed AccessDeniedException
+- `04:28:06` ⚠ ap-northeast-2 PutUserPolicy failed AccessDeniedException
+- `04:28:06` ⚠ ap-northeast-2 AddUserToGroup failed AccessDeniedException
+- `04:28:07` ⚠ ap-northeast-2 CreateRole failed AccessDeniedException
+- `04:28:07` ⚠ ap-northeast-2 AttachRolePolicy failed AccessDeniedException
+- `04:28:08` ⚠ ap-northeast-2 PutRolePolicy failed AccessDeniedException
+- `04:28:08` ⚠ ap-northeast-2 CreatePolicy failed AccessDeniedException
+- `04:28:09` ⚠ ap-northeast-2 CreatePolicyVersion failed AccessDeniedException
+- `04:28:09` ⚠ ap-northeast-2 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:28:10` ⚠ ap-northeast-2 RunInstances failed AccessDeniedException
+- `04:28:11` ⚠ ap-northeast-2 RequestSpotInstances failed AccessDeniedException
+- `04:28:11` ⚠ ap-northeast-2 RequestSpotFleet failed AccessDeniedException
+- `04:28:12` ⚠ ap-northeast-2 CreateFleet failed AccessDeniedException
+- `04:28:12` ⚠ ap-northeast-2 CreateLaunchTemplate failed AccessDeniedException
+- `04:28:13` ⚠ ap-northeast-2 ImportKeyPair failed AccessDeniedException
+- `04:28:13` ⚠ ap-northeast-2 CreateKeyPair failed AccessDeniedException
+- `04:28:14` ⚠ ap-northeast-2 CreateFunction20150331 failed AccessDeniedException
+- `04:28:14` ⚠ ap-northeast-2 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:28:15` ⚠ ap-northeast-2 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:28:16` ⚠ ap-northeast-2 GetFederationToken failed AccessDeniedException
+- `04:28:16` ⚠ ap-northeast-2 GetSessionToken failed AccessDeniedException
+- `04:28:17` ⚠ ap-northeast-2 ConsoleLogin failed AccessDeniedException
+- `04:28:17` ⚠ ap-northeast-2 CreateEmailIdentity failed AccessDeniedException
+- `04:28:18` ⚠ ap-northeast-2 VerifyEmailIdentity failed AccessDeniedException
+- `04:28:18` ⚠ ap-northeast-2 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:28:19` ⚠ ap-northeast-2 PutAccountSendingAttributes failed AccessDeniedException
+- `04:28:19` ⚠ ap-northeast-2 CreateDeployment failed AccessDeniedException
+- `04:28:20` ⚠ ap-northeast-2 CreateCluster failed AccessDeniedException
+- `04:28:21` ⚠ ap-northeast-2 CreateNotebookInstance failed AccessDeniedException
+- `04:28:21` ⚠ ap-northeast-2 CreateTrainingJob failed AccessDeniedException
+- `04:28:22` ⚠ ap-northeast-2 CreateEndpoint failed AccessDeniedException
+- `04:28:22` ⚠ ap-northeast-2 DeleteTrail failed AccessDeniedException
+- `04:28:23` ⚠ ap-northeast-2 StopLogging failed AccessDeniedException
+- `04:28:23` ⚠ ap-northeast-2 CreateInstances failed AccessDeniedException
+- `04:28:24` ⚠ ap-northeast-2 CreateContainerService failed AccessDeniedException
+- `04:28:24` ⚠ ap-northeast-2 CreateService failed AccessDeniedException
+- `04:28:25` ⚠ ap-northeast-2 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:28:26` ⚠ ap-northeast-2 CreateSecurityGroup failed AccessDeniedException
+- `04:28:26` ⚠ ap-northeast-2 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:28:27` ⚠ ap-northeast-2 CreateBucket failed AccessDeniedException
+- `04:28:27` ⚠ ap-northeast-2 PutBucketPolicy failed AccessDeniedException
+- `04:28:28` ⚠ ap-northeast-3 CreateUser failed AccessDeniedException
+- `04:28:28` ⚠ ap-northeast-3 CreateAccessKey failed AccessDeniedException
+- `04:28:29` ⚠ ap-northeast-3 CreateLoginProfile failed AccessDeniedException
+- `04:28:29` ⚠ ap-northeast-3 UpdateLoginProfile failed AccessDeniedException
+- `04:28:30` ⚠ ap-northeast-3 AttachUserPolicy failed AccessDeniedException
+- `04:28:30` ⚠ ap-northeast-3 PutUserPolicy failed AccessDeniedException
+- `04:28:31` ⚠ ap-northeast-3 AddUserToGroup failed AccessDeniedException
+- `04:28:31` ⚠ ap-northeast-3 CreateRole failed AccessDeniedException
+- `04:28:32` ⚠ ap-northeast-3 AttachRolePolicy failed AccessDeniedException
+- `04:28:32` ⚠ ap-northeast-3 PutRolePolicy failed AccessDeniedException
+- `04:28:33` ⚠ ap-northeast-3 CreatePolicy failed AccessDeniedException
+- `04:28:33` ⚠ ap-northeast-3 CreatePolicyVersion failed AccessDeniedException
+- `04:28:34` ⚠ ap-northeast-3 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:28:34` ⚠ ap-northeast-3 RunInstances failed AccessDeniedException
+- `04:28:35` ⚠ ap-northeast-3 RequestSpotInstances failed AccessDeniedException
+- `04:28:35` ⚠ ap-northeast-3 RequestSpotFleet failed AccessDeniedException
+- `04:28:36` ⚠ ap-northeast-3 CreateFleet failed AccessDeniedException
+- `04:28:36` ⚠ ap-northeast-3 CreateLaunchTemplate failed AccessDeniedException
+- `04:28:37` ⚠ ap-northeast-3 ImportKeyPair failed AccessDeniedException
+- `04:28:37` ⚠ ap-northeast-3 CreateKeyPair failed AccessDeniedException
+- `04:28:38` ⚠ ap-northeast-3 CreateFunction20150331 failed AccessDeniedException
+- `04:28:38` ⚠ ap-northeast-3 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:28:39` ⚠ ap-northeast-3 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:28:39` ⚠ ap-northeast-3 GetFederationToken failed AccessDeniedException
+- `04:28:39` ⚠ ap-northeast-3 GetSessionToken failed AccessDeniedException
+- `04:28:40` ⚠ ap-northeast-3 ConsoleLogin failed AccessDeniedException
+- `04:28:40` ⚠ ap-northeast-3 CreateEmailIdentity failed AccessDeniedException
+- `04:28:41` ⚠ ap-northeast-3 VerifyEmailIdentity failed AccessDeniedException
+- `04:28:41` ⚠ ap-northeast-3 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:28:42` ⚠ ap-northeast-3 PutAccountSendingAttributes failed AccessDeniedException
+- `04:28:42` ⚠ ap-northeast-3 CreateDeployment failed AccessDeniedException
+- `04:28:43` ⚠ ap-northeast-3 CreateCluster failed AccessDeniedException
+- `04:28:43` ⚠ ap-northeast-3 CreateNotebookInstance failed AccessDeniedException
+- `04:28:44` ⚠ ap-northeast-3 CreateTrainingJob failed AccessDeniedException
+- `04:28:44` ⚠ ap-northeast-3 CreateEndpoint failed AccessDeniedException
+- `04:28:45` ⚠ ap-northeast-3 DeleteTrail failed AccessDeniedException
+- `04:28:45` ⚠ ap-northeast-3 StopLogging failed AccessDeniedException
+- `04:28:46` ⚠ ap-northeast-3 CreateInstances failed AccessDeniedException
+- `04:28:46` ⚠ ap-northeast-3 CreateContainerService failed AccessDeniedException
+- `04:28:47` ⚠ ap-northeast-3 CreateService failed AccessDeniedException
+- `04:28:47` ⚠ ap-northeast-3 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:28:48` ⚠ ap-northeast-3 CreateSecurityGroup failed AccessDeniedException
+- `04:28:48` ⚠ ap-northeast-3 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:28:49` ⚠ ap-northeast-3 CreateBucket failed AccessDeniedException
+- `04:28:49` ⚠ ap-northeast-3 PutBucketPolicy failed AccessDeniedException
+- `04:28:50` ⚠ ap-south-1 CreateUser failed AccessDeniedException
+- `04:28:50` ⚠ ap-south-1 CreateAccessKey failed AccessDeniedException
+- `04:28:51` ⚠ ap-south-1 CreateLoginProfile failed AccessDeniedException
+- `04:28:52` ⚠ ap-south-1 UpdateLoginProfile failed AccessDeniedException
+- `04:28:52` ⚠ ap-south-1 AttachUserPolicy failed AccessDeniedException
+- `04:28:53` ⚠ ap-south-1 PutUserPolicy failed AccessDeniedException
+- `04:28:54` ⚠ ap-south-1 AddUserToGroup failed AccessDeniedException
+- `04:28:54` ⚠ ap-south-1 CreateRole failed AccessDeniedException
+- `04:28:55` ⚠ ap-south-1 AttachRolePolicy failed AccessDeniedException
+- `04:28:55` ⚠ ap-south-1 PutRolePolicy failed AccessDeniedException
+- `04:28:56` ⚠ ap-south-1 CreatePolicy failed AccessDeniedException
+- `04:28:57` ⚠ ap-south-1 CreatePolicyVersion failed AccessDeniedException
+- `04:28:57` ⚠ ap-south-1 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:28:58` ⚠ ap-south-1 RunInstances failed AccessDeniedException
+- `04:28:58` ⚠ ap-south-1 RequestSpotInstances failed AccessDeniedException
+- `04:28:59` ⚠ ap-south-1 RequestSpotFleet failed AccessDeniedException
+- `04:29:00` ⚠ ap-south-1 CreateFleet failed AccessDeniedException
+- `04:29:00` ⚠ ap-south-1 CreateLaunchTemplate failed AccessDeniedException
+- `04:29:01` ⚠ ap-south-1 ImportKeyPair failed AccessDeniedException
+- `04:29:02` ⚠ ap-south-1 CreateKeyPair failed AccessDeniedException
+- `04:29:02` ⚠ ap-south-1 CreateFunction20150331 failed AccessDeniedException
+- `04:29:03` ⚠ ap-south-1 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:29:03` ⚠ ap-south-1 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:29:04` ⚠ ap-south-1 GetFederationToken failed AccessDeniedException
+- `04:29:05` ⚠ ap-south-1 GetSessionToken failed AccessDeniedException
+- `04:29:05` ⚠ ap-south-1 ConsoleLogin failed AccessDeniedException
+- `04:29:06` ⚠ ap-south-1 CreateEmailIdentity failed AccessDeniedException
+- `04:29:06` ⚠ ap-south-1 VerifyEmailIdentity failed AccessDeniedException
+- `04:29:07` ⚠ ap-south-1 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:29:08` ⚠ ap-south-1 PutAccountSendingAttributes failed AccessDeniedException
+- `04:29:08` ⚠ ap-south-1 CreateDeployment failed AccessDeniedException
+- `04:29:09` ⚠ ap-south-1 CreateCluster failed AccessDeniedException
+- `04:29:10` ⚠ ap-south-1 CreateNotebookInstance failed AccessDeniedException
+- `04:29:10` ⚠ ap-south-1 CreateTrainingJob failed AccessDeniedException
+- `04:29:11` ⚠ ap-south-1 CreateEndpoint failed AccessDeniedException
+- `04:29:11` ⚠ ap-south-1 DeleteTrail failed AccessDeniedException
+- `04:29:12` ⚠ ap-south-1 StopLogging failed AccessDeniedException
+- `04:29:12` ⚠ ap-south-1 CreateInstances failed AccessDeniedException
+- `04:29:13` ⚠ ap-south-1 CreateContainerService failed AccessDeniedException
+- `04:29:14` ⚠ ap-south-1 CreateService failed AccessDeniedException
+- `04:29:14` ⚠ ap-south-1 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:29:15` ⚠ ap-south-1 CreateSecurityGroup failed AccessDeniedException
+- `04:29:15` ⚠ ap-south-1 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:29:16` ⚠ ap-south-1 CreateBucket failed AccessDeniedException
+- `04:29:17` ⚠ ap-south-1 PutBucketPolicy failed AccessDeniedException
+- `04:29:17` ⚠ ap-southeast-1 CreateUser failed AccessDeniedException
+- `04:29:18` ⚠ ap-southeast-1 CreateAccessKey failed AccessDeniedException
+- `04:29:19` ⚠ ap-southeast-1 CreateLoginProfile failed AccessDeniedException
+- `04:29:19` ⚠ ap-southeast-1 UpdateLoginProfile failed AccessDeniedException
+- `04:29:20` ⚠ ap-southeast-1 AttachUserPolicy failed AccessDeniedException
+- `04:29:21` ⚠ ap-southeast-1 PutUserPolicy failed AccessDeniedException
+- `04:29:21` ⚠ ap-southeast-1 AddUserToGroup failed AccessDeniedException
+- `04:29:22` ⚠ ap-southeast-1 CreateRole failed AccessDeniedException
+- `04:29:23` ⚠ ap-southeast-1 AttachRolePolicy failed AccessDeniedException
+- `04:29:23` ⚠ ap-southeast-1 PutRolePolicy failed AccessDeniedException
+- `04:29:24` ⚠ ap-southeast-1 CreatePolicy failed AccessDeniedException
+- `04:29:25` ⚠ ap-southeast-1 CreatePolicyVersion failed AccessDeniedException
+- `04:29:25` ⚠ ap-southeast-1 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:29:26` ⚠ ap-southeast-1 RunInstances failed AccessDeniedException
+- `04:29:27` ⚠ ap-southeast-1 RequestSpotInstances failed AccessDeniedException
+- `04:29:27` ⚠ ap-southeast-1 RequestSpotFleet failed AccessDeniedException
+- `04:29:28` ⚠ ap-southeast-1 CreateFleet failed AccessDeniedException
+- `04:29:29` ⚠ ap-southeast-1 CreateLaunchTemplate failed AccessDeniedException
+- `04:29:29` ⚠ ap-southeast-1 ImportKeyPair failed AccessDeniedException
+- `04:29:30` ⚠ ap-southeast-1 CreateKeyPair failed AccessDeniedException
+- `04:29:31` ⚠ ap-southeast-1 CreateFunction20150331 failed AccessDeniedException
+- `04:29:31` ⚠ ap-southeast-1 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:29:32` ⚠ ap-southeast-1 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:29:33` ⚠ ap-southeast-1 GetFederationToken failed AccessDeniedException
+- `04:29:34` ⚠ ap-southeast-1 GetSessionToken failed AccessDeniedException
+- `04:29:34` ⚠ ap-southeast-1 ConsoleLogin failed AccessDeniedException
+- `04:29:35` ⚠ ap-southeast-1 CreateEmailIdentity failed AccessDeniedException
+- `04:29:36` ⚠ ap-southeast-1 VerifyEmailIdentity failed AccessDeniedException
+- `04:29:36` ⚠ ap-southeast-1 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:29:37` ⚠ ap-southeast-1 PutAccountSendingAttributes failed AccessDeniedException
+- `04:29:38` ⚠ ap-southeast-1 CreateDeployment failed AccessDeniedException
+- `04:29:38` ⚠ ap-southeast-1 CreateCluster failed AccessDeniedException
+- `04:29:39` ⚠ ap-southeast-1 CreateNotebookInstance failed AccessDeniedException
+- `04:29:40` ⚠ ap-southeast-1 CreateTrainingJob failed AccessDeniedException
+- `04:29:40` ⚠ ap-southeast-1 CreateEndpoint failed AccessDeniedException
+- `04:29:41` ⚠ ap-southeast-1 DeleteTrail failed AccessDeniedException
+- `04:29:42` ⚠ ap-southeast-1 StopLogging failed AccessDeniedException
+- `04:29:42` ⚠ ap-southeast-1 CreateInstances failed AccessDeniedException
+- `04:29:43` ⚠ ap-southeast-1 CreateContainerService failed AccessDeniedException
+- `04:29:44` ⚠ ap-southeast-1 CreateService failed AccessDeniedException
+- `04:29:44` ⚠ ap-southeast-1 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:29:45` ⚠ ap-southeast-1 CreateSecurityGroup failed AccessDeniedException
+- `04:29:46` ⚠ ap-southeast-1 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:29:46` ⚠ ap-southeast-1 CreateBucket failed AccessDeniedException
+- `04:29:47` ⚠ ap-southeast-1 PutBucketPolicy failed AccessDeniedException
+- `04:29:48` ⚠ ap-southeast-2 CreateUser failed AccessDeniedException
+- `04:29:48` ⚠ ap-southeast-2 CreateAccessKey failed AccessDeniedException
+- `04:29:49` ⚠ ap-southeast-2 CreateLoginProfile failed AccessDeniedException
+- `04:29:50` ⚠ ap-southeast-2 UpdateLoginProfile failed AccessDeniedException
+- `04:29:50` ⚠ ap-southeast-2 AttachUserPolicy failed AccessDeniedException
+- `04:29:51` ⚠ ap-southeast-2 PutUserPolicy failed AccessDeniedException
+- `04:29:52` ⚠ ap-southeast-2 AddUserToGroup failed AccessDeniedException
+- `04:29:52` ⚠ ap-southeast-2 CreateRole failed AccessDeniedException
+- `04:29:53` ⚠ ap-southeast-2 AttachRolePolicy failed AccessDeniedException
+- `04:29:54` ⚠ ap-southeast-2 PutRolePolicy failed AccessDeniedException
+- `04:29:54` ⚠ ap-southeast-2 CreatePolicy failed AccessDeniedException
+- `04:29:55` ⚠ ap-southeast-2 CreatePolicyVersion failed AccessDeniedException
+- `04:29:56` ⚠ ap-southeast-2 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:29:57` ⚠ ap-southeast-2 RunInstances failed AccessDeniedException
+- `04:29:57` ⚠ ap-southeast-2 RequestSpotInstances failed AccessDeniedException
+- `04:29:58` ⚠ ap-southeast-2 RequestSpotFleet failed AccessDeniedException
+- `04:29:59` ⚠ ap-southeast-2 CreateFleet failed AccessDeniedException
+- `04:29:59` ⚠ ap-southeast-2 CreateLaunchTemplate failed AccessDeniedException
+- `04:30:00` ⚠ ap-southeast-2 ImportKeyPair failed AccessDeniedException
+- `04:30:01` ⚠ ap-southeast-2 CreateKeyPair failed AccessDeniedException
+- `04:30:01` ⚠ ap-southeast-2 CreateFunction20150331 failed AccessDeniedException
+- `04:30:02` ⚠ ap-southeast-2 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:30:03` ⚠ ap-southeast-2 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:30:03` ⚠ ap-southeast-2 GetFederationToken failed AccessDeniedException
+- `04:30:04` ⚠ ap-southeast-2 GetSessionToken failed AccessDeniedException
+- `04:30:05` ⚠ ap-southeast-2 ConsoleLogin failed AccessDeniedException
+- `04:30:05` ⚠ ap-southeast-2 CreateEmailIdentity failed AccessDeniedException
+- `04:30:06` ⚠ ap-southeast-2 VerifyEmailIdentity failed AccessDeniedException
+- `04:30:07` ⚠ ap-southeast-2 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:30:07` ⚠ ap-southeast-2 PutAccountSendingAttributes failed AccessDeniedException
+- `04:30:08` ⚠ ap-southeast-2 CreateDeployment failed AccessDeniedException
+- `04:30:09` ⚠ ap-southeast-2 CreateCluster failed AccessDeniedException
+- `04:30:09` ⚠ ap-southeast-2 CreateNotebookInstance failed AccessDeniedException
+- `04:30:10` ⚠ ap-southeast-2 CreateTrainingJob failed AccessDeniedException
+- `04:30:11` ⚠ ap-southeast-2 CreateEndpoint failed AccessDeniedException
+- `04:30:11` ⚠ ap-southeast-2 DeleteTrail failed AccessDeniedException
+- `04:30:12` ⚠ ap-southeast-2 StopLogging failed AccessDeniedException
+- `04:30:13` ⚠ ap-southeast-2 CreateInstances failed AccessDeniedException
+- `04:30:13` ⚠ ap-southeast-2 CreateContainerService failed AccessDeniedException
+- `04:30:14` ⚠ ap-southeast-2 CreateService failed AccessDeniedException
+- `04:30:15` ⚠ ap-southeast-2 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:30:15` ⚠ ap-southeast-2 CreateSecurityGroup failed AccessDeniedException
+- `04:30:16` ⚠ ap-southeast-2 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:30:17` ⚠ ap-southeast-2 CreateBucket failed AccessDeniedException
+- `04:30:17` ⚠ ap-southeast-2 PutBucketPolicy failed AccessDeniedException
+- `04:30:17` ⚠ ca-central-1 CreateUser failed AccessDeniedException
+- `04:30:17` ⚠ ca-central-1 CreateAccessKey failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 CreateLoginProfile failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 UpdateLoginProfile failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 AttachUserPolicy failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 PutUserPolicy failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 AddUserToGroup failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 CreateRole failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 AttachRolePolicy failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 PutRolePolicy failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 CreatePolicy failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 CreatePolicyVersion failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 RunInstances failed AccessDeniedException
+- `04:30:18` ⚠ ca-central-1 RequestSpotInstances failed AccessDeniedException
+- `04:30:20` ⚠ ca-central-1 RequestSpotFleet failed AccessDeniedException
+- `04:30:20` ⚠ ca-central-1 CreateFleet failed AccessDeniedException
+- `04:30:21` ⚠ ca-central-1 CreateLaunchTemplate failed AccessDeniedException
+- `04:30:21` ⚠ ca-central-1 ImportKeyPair failed AccessDeniedException
+- `04:30:21` ⚠ ca-central-1 CreateKeyPair failed AccessDeniedException
+- `04:30:21` ⚠ ca-central-1 CreateFunction20150331 failed AccessDeniedException
+- `04:30:22` ⚠ ca-central-1 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:30:23` ⚠ ca-central-1 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:30:23` ⚠ ca-central-1 GetFederationToken failed AccessDeniedException
+- `04:30:23` ⚠ ca-central-1 GetSessionToken failed AccessDeniedException
+- `04:30:23` ⚠ ca-central-1 ConsoleLogin failed AccessDeniedException
+- `04:30:24` ⚠ ca-central-1 CreateEmailIdentity failed AccessDeniedException
+- `04:30:24` ⚠ ca-central-1 VerifyEmailIdentity failed AccessDeniedException
+- `04:30:25` ⚠ ca-central-1 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:30:25` ⚠ ca-central-1 PutAccountSendingAttributes failed AccessDeniedException
+- `04:30:26` ⚠ ca-central-1 CreateDeployment failed AccessDeniedException
+- `04:30:27` ⚠ ca-central-1 CreateCluster failed AccessDeniedException
+- `04:30:28` ⚠ ca-central-1 CreateNotebookInstance failed AccessDeniedException
+- `04:30:29` ⚠ ca-central-1 CreateTrainingJob failed AccessDeniedException
+- `04:30:34` ⚠ ca-central-1 CreateEndpoint failed AccessDeniedException
+- `04:30:38` ⚠ ca-central-1 DeleteTrail failed AccessDeniedException
+- `04:30:39` ⚠ ca-central-1 StopLogging failed AccessDeniedException
+- `04:30:40` ⚠ ca-central-1 CreateInstances failed AccessDeniedException
+- `04:30:41` ⚠ ca-central-1 CreateContainerService failed AccessDeniedException
+- `04:30:41` ⚠ ca-central-1 CreateService failed AccessDeniedException
+- `04:30:42` ⚠ ca-central-1 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:30:45` ⚠ ca-central-1 CreateSecurityGroup failed AccessDeniedException
+- `04:30:46` ⚠ ca-central-1 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:30:47` ⚠ ca-central-1 CreateBucket failed AccessDeniedException
+- `04:30:47` ⚠ ca-central-1 PutBucketPolicy failed AccessDeniedException
+- `04:30:48` ⚠ eu-central-1 CreateUser failed AccessDeniedException
+- `04:30:48` ⚠ eu-central-1 CreateAccessKey failed AccessDeniedException
+- `04:30:48` ⚠ eu-central-1 CreateLoginProfile failed AccessDeniedException
+- `04:30:49` ⚠ eu-central-1 UpdateLoginProfile failed AccessDeniedException
+- `04:30:49` ⚠ eu-central-1 AttachUserPolicy failed AccessDeniedException
+- `04:30:49` ⚠ eu-central-1 PutUserPolicy failed AccessDeniedException
+- `04:30:50` ⚠ eu-central-1 AddUserToGroup failed AccessDeniedException
+- `04:30:50` ⚠ eu-central-1 CreateRole failed AccessDeniedException
+- `04:30:50` ⚠ eu-central-1 AttachRolePolicy failed AccessDeniedException
+- `04:30:50` ⚠ eu-central-1 PutRolePolicy failed AccessDeniedException
+- `04:30:51` ⚠ eu-central-1 CreatePolicy failed AccessDeniedException
+- `04:30:51` ⚠ eu-central-1 CreatePolicyVersion failed AccessDeniedException
+- `04:30:51` ⚠ eu-central-1 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:30:52` ⚠ eu-central-1 RunInstances failed AccessDeniedException
+- `04:30:52` ⚠ eu-central-1 RequestSpotInstances failed AccessDeniedException
+- `04:30:52` ⚠ eu-central-1 RequestSpotFleet failed AccessDeniedException
+- `04:30:53` ⚠ eu-central-1 CreateFleet failed AccessDeniedException
+- `04:30:53` ⚠ eu-central-1 CreateLaunchTemplate failed AccessDeniedException
+- `04:30:53` ⚠ eu-central-1 ImportKeyPair failed AccessDeniedException
+- `04:30:53` ⚠ eu-central-1 CreateKeyPair failed AccessDeniedException
+- `04:30:54` ⚠ eu-central-1 CreateFunction20150331 failed AccessDeniedException
+- `04:30:54` ⚠ eu-central-1 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:30:54` ⚠ eu-central-1 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:30:55` ⚠ eu-central-1 GetFederationToken failed AccessDeniedException
+- `04:30:55` ⚠ eu-central-1 GetSessionToken failed AccessDeniedException
+- `04:30:55` ⚠ eu-central-1 ConsoleLogin failed AccessDeniedException
+- `04:30:55` ⚠ eu-central-1 CreateEmailIdentity failed AccessDeniedException
+- `04:30:56` ⚠ eu-central-1 VerifyEmailIdentity failed AccessDeniedException
+- `04:30:56` ⚠ eu-central-1 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:30:56` ⚠ eu-central-1 PutAccountSendingAttributes failed AccessDeniedException
+- `04:30:57` ⚠ eu-central-1 CreateDeployment failed AccessDeniedException
+- `04:30:58` ⚠ eu-central-1 CreateCluster failed AccessDeniedException
+- `04:30:58` ⚠ eu-central-1 CreateNotebookInstance failed AccessDeniedException
+- `04:30:59` ⚠ eu-central-1 CreateTrainingJob failed AccessDeniedException
+- `04:30:59` ⚠ eu-central-1 CreateEndpoint failed AccessDeniedException
+- `04:30:59` ⚠ eu-central-1 DeleteTrail failed AccessDeniedException
+- `04:30:59` ⚠ eu-central-1 StopLogging failed AccessDeniedException
+- `04:31:00` ⚠ eu-central-1 CreateInstances failed AccessDeniedException
+- `04:31:00` ⚠ eu-central-1 CreateContainerService failed AccessDeniedException
+- `04:31:00` ⚠ eu-central-1 CreateService failed AccessDeniedException
+- `04:31:01` ⚠ eu-central-1 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:31:03` ⚠ eu-central-1 CreateSecurityGroup failed AccessDeniedException
+- `04:31:03` ⚠ eu-central-1 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:31:04` ⚠ eu-central-1 CreateBucket failed AccessDeniedException
+- `04:31:04` ⚠ eu-central-1 PutBucketPolicy failed AccessDeniedException
+- `04:31:04` ⚠ eu-north-1 CreateUser failed AccessDeniedException
+- `04:31:05` ⚠ eu-north-1 CreateAccessKey failed AccessDeniedException
+- `04:31:05` ⚠ eu-north-1 CreateLoginProfile failed AccessDeniedException
+- `04:31:06` ⚠ eu-north-1 UpdateLoginProfile failed AccessDeniedException
+- `04:31:06` ⚠ eu-north-1 AttachUserPolicy failed AccessDeniedException
+- `04:31:06` ⚠ eu-north-1 PutUserPolicy failed AccessDeniedException
+- `04:31:07` ⚠ eu-north-1 AddUserToGroup failed AccessDeniedException
+- `04:31:07` ⚠ eu-north-1 CreateRole failed AccessDeniedException
+- `04:31:07` ⚠ eu-north-1 AttachRolePolicy failed AccessDeniedException
+- `04:31:08` ⚠ eu-north-1 PutRolePolicy failed AccessDeniedException
+- `04:31:08` ⚠ eu-north-1 CreatePolicy failed AccessDeniedException
+- `04:31:09` ⚠ eu-north-1 CreatePolicyVersion failed AccessDeniedException
+- `04:31:09` ⚠ eu-north-1 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:31:09` ⚠ eu-north-1 RunInstances failed AccessDeniedException
+- `04:31:10` ⚠ eu-north-1 RequestSpotInstances failed AccessDeniedException
+- `04:31:10` ⚠ eu-north-1 RequestSpotFleet failed AccessDeniedException
+- `04:31:10` ⚠ eu-north-1 CreateFleet failed AccessDeniedException
+- `04:31:11` ⚠ eu-north-1 CreateLaunchTemplate failed AccessDeniedException
+- `04:31:11` ⚠ eu-north-1 ImportKeyPair failed AccessDeniedException
+- `04:31:11` ⚠ eu-north-1 CreateKeyPair failed AccessDeniedException
+- `04:31:12` ⚠ eu-north-1 CreateFunction20150331 failed AccessDeniedException
+- `04:31:12` ⚠ eu-north-1 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:31:12` ⚠ eu-north-1 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:31:13` ⚠ eu-north-1 GetFederationToken failed AccessDeniedException
+- `04:31:13` ⚠ eu-north-1 GetSessionToken failed AccessDeniedException
+- `04:31:13` ⚠ eu-north-1 ConsoleLogin failed AccessDeniedException
+- `04:31:14` ⚠ eu-north-1 CreateEmailIdentity failed AccessDeniedException
+- `04:31:14` ⚠ eu-north-1 VerifyEmailIdentity failed AccessDeniedException
+- `04:31:15` ⚠ eu-north-1 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:31:15` ⚠ eu-north-1 PutAccountSendingAttributes failed AccessDeniedException
+- `04:31:15` ⚠ eu-north-1 CreateDeployment failed AccessDeniedException
+- `04:31:16` ⚠ eu-north-1 CreateCluster failed AccessDeniedException
+- `04:31:16` ⚠ eu-north-1 CreateNotebookInstance failed AccessDeniedException
+- `04:31:16` ⚠ eu-north-1 CreateTrainingJob failed AccessDeniedException
+- `04:31:17` ⚠ eu-north-1 CreateEndpoint failed AccessDeniedException
+- `04:31:17` ⚠ eu-north-1 DeleteTrail failed AccessDeniedException
+- `04:31:17` ⚠ eu-north-1 StopLogging failed AccessDeniedException
+- `04:31:18` ⚠ eu-north-1 CreateInstances failed AccessDeniedException
+- `04:31:18` ⚠ eu-north-1 CreateContainerService failed AccessDeniedException
+- `04:31:18` ⚠ eu-north-1 CreateService failed AccessDeniedException
+- `04:31:19` ⚠ eu-north-1 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:31:19` ⚠ eu-north-1 CreateSecurityGroup failed AccessDeniedException
+- `04:31:19` ⚠ eu-north-1 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:31:20` ⚠ eu-north-1 CreateBucket failed AccessDeniedException
+- `04:31:20` ⚠ eu-north-1 PutBucketPolicy failed AccessDeniedException
+- `04:31:20` ⚠ eu-west-1 CreateUser failed AccessDeniedException
+- `04:31:21` ⚠ eu-west-1 CreateAccessKey failed AccessDeniedException
+- `04:31:21` ⚠ eu-west-1 CreateLoginProfile failed AccessDeniedException
+- `04:31:21` ⚠ eu-west-1 UpdateLoginProfile failed AccessDeniedException
+- `04:31:21` ⚠ eu-west-1 AttachUserPolicy failed AccessDeniedException
+- `04:31:22` ⚠ eu-west-1 PutUserPolicy failed AccessDeniedException
+- `04:31:22` ⚠ eu-west-1 AddUserToGroup failed AccessDeniedException
+- `04:31:22` ⚠ eu-west-1 CreateRole failed AccessDeniedException
+- `04:31:22` ⚠ eu-west-1 AttachRolePolicy failed AccessDeniedException
+- `04:31:22` ⚠ eu-west-1 PutRolePolicy failed AccessDeniedException
+- `04:31:23` ⚠ eu-west-1 CreatePolicy failed AccessDeniedException
+- `04:31:23` ⚠ eu-west-1 CreatePolicyVersion failed AccessDeniedException
+- `04:31:23` ⚠ eu-west-1 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:31:23` ⚠ eu-west-1 RunInstances failed AccessDeniedException
+- `04:31:24` ⚠ eu-west-1 RequestSpotInstances failed AccessDeniedException
+- `04:31:24` ⚠ eu-west-1 RequestSpotFleet failed AccessDeniedException
+- `04:31:24` ⚠ eu-west-1 CreateFleet failed AccessDeniedException
+- `04:31:24` ⚠ eu-west-1 CreateLaunchTemplate failed AccessDeniedException
+- `04:31:24` ⚠ eu-west-1 ImportKeyPair failed AccessDeniedException
+- `04:31:25` ⚠ eu-west-1 CreateKeyPair failed AccessDeniedException
+- `04:31:25` ⚠ eu-west-1 CreateFunction20150331 failed AccessDeniedException
+- `04:31:25` ⚠ eu-west-1 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:31:25` ⚠ eu-west-1 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:31:26` ⚠ eu-west-1 GetFederationToken failed AccessDeniedException
+- `04:31:26` ⚠ eu-west-1 GetSessionToken failed AccessDeniedException
+- `04:31:26` ⚠ eu-west-1 ConsoleLogin failed AccessDeniedException
+- `04:31:27` ⚠ eu-west-1 CreateEmailIdentity failed AccessDeniedException
+- `04:31:27` ⚠ eu-west-1 VerifyEmailIdentity failed AccessDeniedException
+- `04:31:28` ⚠ eu-west-1 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:31:28` ⚠ eu-west-1 PutAccountSendingAttributes failed AccessDeniedException
+- `04:31:28` ⚠ eu-west-1 CreateDeployment failed AccessDeniedException
+- `04:31:29` ⚠ eu-west-1 CreateCluster failed AccessDeniedException
+- `04:31:29` ⚠ eu-west-1 CreateNotebookInstance failed AccessDeniedException
+- `04:31:31` ⚠ eu-west-1 CreateTrainingJob failed AccessDeniedException
+- `04:31:31` ⚠ eu-west-1 CreateEndpoint failed AccessDeniedException
+- `04:31:32` ⚠ eu-west-1 DeleteTrail failed AccessDeniedException
+- `04:31:34` ⚠ eu-west-1 StopLogging failed AccessDeniedException
+- `04:31:35` ⚠ eu-west-1 CreateInstances failed AccessDeniedException
+- `04:31:36` ⚠ eu-west-1 CreateContainerService failed AccessDeniedException
+- `04:31:37` ⚠ eu-west-1 CreateService failed AccessDeniedException
+- `04:31:38` ⚠ eu-west-1 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:31:39` ⚠ eu-west-1 CreateSecurityGroup failed AccessDeniedException
+- `04:31:39` ⚠ eu-west-1 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:31:40` ⚠ eu-west-1 CreateBucket failed AccessDeniedException
+- `04:31:40` ⚠ eu-west-1 PutBucketPolicy failed AccessDeniedException
+- `04:31:41` ⚠ eu-west-2 CreateUser failed AccessDeniedException
+- `04:31:41` ⚠ eu-west-2 CreateAccessKey failed AccessDeniedException
+- `04:31:41` ⚠ eu-west-2 CreateLoginProfile failed AccessDeniedException
+- `04:31:41` ⚠ eu-west-2 UpdateLoginProfile failed AccessDeniedException
+- `04:31:42` ⚠ eu-west-2 AttachUserPolicy failed AccessDeniedException
+- `04:31:42` ⚠ eu-west-2 PutUserPolicy failed AccessDeniedException
+- `04:31:42` ⚠ eu-west-2 AddUserToGroup failed AccessDeniedException
+- `04:31:42` ⚠ eu-west-2 CreateRole failed AccessDeniedException
+- `04:31:43` ⚠ eu-west-2 AttachRolePolicy failed AccessDeniedException
+- `04:31:43` ⚠ eu-west-2 PutRolePolicy failed AccessDeniedException
+- `04:31:43` ⚠ eu-west-2 CreatePolicy failed AccessDeniedException
+- `04:31:43` ⚠ eu-west-2 CreatePolicyVersion failed AccessDeniedException
+- `04:31:44` ⚠ eu-west-2 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:31:44` ⚠ eu-west-2 RunInstances failed AccessDeniedException
+- `04:31:44` ⚠ eu-west-2 RequestSpotInstances failed AccessDeniedException
+- `04:31:44` ⚠ eu-west-2 RequestSpotFleet failed AccessDeniedException
+- `04:31:45` ⚠ eu-west-2 CreateFleet failed AccessDeniedException
+- `04:31:45` ⚠ eu-west-2 CreateLaunchTemplate failed AccessDeniedException
+- `04:31:45` ⚠ eu-west-2 ImportKeyPair failed AccessDeniedException
+- `04:31:45` ⚠ eu-west-2 CreateKeyPair failed AccessDeniedException
+- `04:31:46` ⚠ eu-west-2 CreateFunction20150331 failed AccessDeniedException
+- `04:31:46` ⚠ eu-west-2 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:31:46` ⚠ eu-west-2 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:31:46` ⚠ eu-west-2 GetFederationToken failed AccessDeniedException
+- `04:31:47` ⚠ eu-west-2 GetSessionToken failed AccessDeniedException
+- `04:31:47` ⚠ eu-west-2 ConsoleLogin failed AccessDeniedException
+- `04:31:47` ⚠ eu-west-2 CreateEmailIdentity failed AccessDeniedException
+- `04:31:48` ⚠ eu-west-2 VerifyEmailIdentity failed AccessDeniedException
+- `04:31:48` ⚠ eu-west-2 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:31:48` ⚠ eu-west-2 PutAccountSendingAttributes failed AccessDeniedException
+- `04:31:48` ⚠ eu-west-2 CreateDeployment failed AccessDeniedException
+- `04:31:50` ⚠ eu-west-2 CreateCluster failed AccessDeniedException
+- `04:31:50` ⚠ eu-west-2 CreateNotebookInstance failed AccessDeniedException
+- `04:31:50` ⚠ eu-west-2 CreateTrainingJob failed AccessDeniedException
+- `04:31:50` ⚠ eu-west-2 CreateEndpoint failed AccessDeniedException
+- `04:31:51` ⚠ eu-west-2 DeleteTrail failed AccessDeniedException
+- `04:31:51` ⚠ eu-west-2 StopLogging failed AccessDeniedException
+- `04:31:51` ⚠ eu-west-2 CreateInstances failed AccessDeniedException
+- `04:31:51` ⚠ eu-west-2 CreateContainerService failed AccessDeniedException
+- `04:31:52` ⚠ eu-west-2 CreateService failed AccessDeniedException
+- `04:32:05` ⚠ eu-west-2 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:32:07` ⚠ eu-west-2 CreateSecurityGroup failed AccessDeniedException
+- `04:32:08` ⚠ eu-west-2 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:32:09` ⚠ eu-west-2 CreateBucket failed AccessDeniedException
+- `04:32:11` ⚠ eu-west-2 PutBucketPolicy failed AccessDeniedException
+- `04:32:11` ⚠ eu-west-3 CreateUser failed AccessDeniedException
+- `04:32:11` ⚠ eu-west-3 CreateAccessKey failed AccessDeniedException
+- `04:32:12` ⚠ eu-west-3 CreateLoginProfile failed AccessDeniedException
+- `04:32:12` ⚠ eu-west-3 UpdateLoginProfile failed AccessDeniedException
+- `04:32:12` ⚠ eu-west-3 AttachUserPolicy failed AccessDeniedException
+- `04:32:13` ⚠ eu-west-3 PutUserPolicy failed AccessDeniedException
+- `04:32:13` ⚠ eu-west-3 AddUserToGroup failed AccessDeniedException
+- `04:32:13` ⚠ eu-west-3 CreateRole failed AccessDeniedException
+- `04:32:13` ⚠ eu-west-3 AttachRolePolicy failed AccessDeniedException
+- `04:32:14` ⚠ eu-west-3 PutRolePolicy failed AccessDeniedException
+- `04:32:14` ⚠ eu-west-3 CreatePolicy failed AccessDeniedException
+- `04:32:14` ⚠ eu-west-3 CreatePolicyVersion failed AccessDeniedException
+- `04:32:15` ⚠ eu-west-3 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:32:15` ⚠ eu-west-3 RunInstances failed AccessDeniedException
+- `04:32:15` ⚠ eu-west-3 RequestSpotInstances failed AccessDeniedException
+- `04:32:15` ⚠ eu-west-3 RequestSpotFleet failed AccessDeniedException
+- `04:32:16` ⚠ eu-west-3 CreateFleet failed AccessDeniedException
+- `04:32:16` ⚠ eu-west-3 CreateLaunchTemplate failed AccessDeniedException
+- `04:32:16` ⚠ eu-west-3 ImportKeyPair failed AccessDeniedException
+- `04:32:16` ⚠ eu-west-3 CreateKeyPair failed AccessDeniedException
+- `04:32:17` ⚠ eu-west-3 CreateFunction20150331 failed AccessDeniedException
+- `04:32:17` ⚠ eu-west-3 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:32:17` ⚠ eu-west-3 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:32:18` ⚠ eu-west-3 GetFederationToken failed AccessDeniedException
+- `04:32:18` ⚠ eu-west-3 GetSessionToken failed AccessDeniedException
+- `04:32:18` ⚠ eu-west-3 ConsoleLogin failed AccessDeniedException
+- `04:32:18` ⚠ eu-west-3 CreateEmailIdentity failed AccessDeniedException
+- `04:32:19` ⚠ eu-west-3 VerifyEmailIdentity failed AccessDeniedException
+- `04:32:19` ⚠ eu-west-3 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:32:19` ⚠ eu-west-3 PutAccountSendingAttributes failed AccessDeniedException
+- `04:32:19` ⚠ eu-west-3 CreateDeployment failed AccessDeniedException
+- `04:32:20` ⚠ eu-west-3 CreateCluster failed AccessDeniedException
+- `04:32:25` ⚠ eu-west-3 CreateNotebookInstance failed AccessDeniedException
+- `04:32:25` ⚠ eu-west-3 CreateTrainingJob failed AccessDeniedException
+- `04:32:26` ⚠ eu-west-3 CreateEndpoint failed AccessDeniedException
+- `04:32:26` ⚠ eu-west-3 DeleteTrail failed AccessDeniedException
+- `04:32:26` ⚠ eu-west-3 StopLogging failed AccessDeniedException
+- `04:32:28` ⚠ eu-west-3 CreateInstances failed AccessDeniedException
+- `04:32:28` ⚠ eu-west-3 CreateContainerService failed AccessDeniedException
+- `04:32:28` ⚠ eu-west-3 CreateService failed AccessDeniedException
+- `04:32:28` ⚠ eu-west-3 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:32:29` ⚠ eu-west-3 CreateSecurityGroup failed AccessDeniedException
+- `04:32:29` ⚠ eu-west-3 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:32:29` ⚠ eu-west-3 CreateBucket failed AccessDeniedException
+- `04:32:29` ⚠ eu-west-3 PutBucketPolicy failed AccessDeniedException
+- `04:32:30` ⚠ sa-east-1 CreateUser failed AccessDeniedException
+- `04:32:30` ⚠ sa-east-1 CreateAccessKey failed AccessDeniedException
+- `04:32:31` ⚠ sa-east-1 CreateLoginProfile failed AccessDeniedException
+- `04:32:31` ⚠ sa-east-1 UpdateLoginProfile failed AccessDeniedException
+- `04:32:31` ⚠ sa-east-1 AttachUserPolicy failed AccessDeniedException
+- `04:32:32` ⚠ sa-east-1 PutUserPolicy failed AccessDeniedException
+- `04:32:32` ⚠ sa-east-1 AddUserToGroup failed AccessDeniedException
+- `04:32:32` ⚠ sa-east-1 CreateRole failed AccessDeniedException
+- `04:32:33` ⚠ sa-east-1 AttachRolePolicy failed AccessDeniedException
+- `04:32:33` ⚠ sa-east-1 PutRolePolicy failed AccessDeniedException
+- `04:32:34` ⚠ sa-east-1 CreatePolicy failed AccessDeniedException
+- `04:32:34` ⚠ sa-east-1 CreatePolicyVersion failed AccessDeniedException
+- `04:32:34` ⚠ sa-east-1 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:32:35` ⚠ sa-east-1 RunInstances failed AccessDeniedException
+- `04:32:35` ⚠ sa-east-1 RequestSpotInstances failed AccessDeniedException
+- `04:32:35` ⚠ sa-east-1 RequestSpotFleet failed AccessDeniedException
+- `04:32:36` ⚠ sa-east-1 CreateFleet failed AccessDeniedException
+- `04:32:36` ⚠ sa-east-1 CreateLaunchTemplate failed AccessDeniedException
+- `04:32:36` ⚠ sa-east-1 ImportKeyPair failed AccessDeniedException
+- `04:32:37` ⚠ sa-east-1 CreateKeyPair failed AccessDeniedException
+- `04:32:37` ⚠ sa-east-1 CreateFunction20150331 failed AccessDeniedException
+- `04:32:37` ⚠ sa-east-1 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:32:38` ⚠ sa-east-1 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:32:38` ⚠ sa-east-1 GetFederationToken failed AccessDeniedException
+- `04:32:39` ⚠ sa-east-1 GetSessionToken failed AccessDeniedException
+- `04:32:39` ⚠ sa-east-1 ConsoleLogin failed AccessDeniedException
+- `04:32:39` ⚠ sa-east-1 CreateEmailIdentity failed AccessDeniedException
+- `04:32:40` ⚠ sa-east-1 VerifyEmailIdentity failed AccessDeniedException
+- `04:32:40` ⚠ sa-east-1 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:32:40` ⚠ sa-east-1 PutAccountSendingAttributes failed AccessDeniedException
+- `04:32:41` ⚠ sa-east-1 CreateDeployment failed AccessDeniedException
+- `04:32:41` ⚠ sa-east-1 CreateCluster failed AccessDeniedException
+- `04:32:41` ⚠ sa-east-1 CreateNotebookInstance failed AccessDeniedException
+- `04:32:42` ⚠ sa-east-1 CreateTrainingJob failed AccessDeniedException
+- `04:32:42` ⚠ sa-east-1 CreateEndpoint failed AccessDeniedException
+- `04:32:42` ⚠ sa-east-1 DeleteTrail failed AccessDeniedException
+- `04:32:43` ⚠ sa-east-1 StopLogging failed AccessDeniedException
+- `04:32:43` ⚠ sa-east-1 CreateInstances failed AccessDeniedException
+- `04:32:44` ⚠ sa-east-1 CreateContainerService failed AccessDeniedException
+- `04:32:44` ⚠ sa-east-1 CreateService failed AccessDeniedException
+- `04:32:44` ⚠ sa-east-1 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:32:45` ⚠ sa-east-1 CreateSecurityGroup failed AccessDeniedException
+- `04:32:45` ⚠ sa-east-1 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:32:45` ⚠ sa-east-1 CreateBucket failed AccessDeniedException
+- `04:32:46` ⚠ sa-east-1 PutBucketPolicy failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 CreateUser failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 CreateAccessKey failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 CreateLoginProfile failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 UpdateLoginProfile failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 AttachUserPolicy failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 PutUserPolicy failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 AddUserToGroup failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 CreateRole failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 AttachRolePolicy failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 PutRolePolicy failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 CreatePolicy failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 CreatePolicyVersion failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 RunInstances failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 RequestSpotInstances failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 RequestSpotFleet failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 CreateFleet failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 CreateLaunchTemplate failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 ImportKeyPair failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 CreateKeyPair failed AccessDeniedException
+- `04:32:46` ⚠ us-east-1 CreateFunction20150331 failed AccessDeniedException
+- `04:32:47` ⚠ us-east-1 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:32:47` ⚠ us-east-1 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:32:48` ⚠ us-east-1 GetFederationToken failed AccessDeniedException
+- `04:32:48` ⚠ us-east-1 GetSessionToken failed AccessDeniedException
+- `04:32:49` ⚠ us-east-1 ConsoleLogin failed AccessDeniedException
+- `04:32:49` ⚠ us-east-1 CreateEmailIdentity failed AccessDeniedException
+- `04:32:50` ⚠ us-east-1 VerifyEmailIdentity failed AccessDeniedException
+- `04:32:51` ⚠ us-east-1 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:32:51` ⚠ us-east-1 PutAccountSendingAttributes failed AccessDeniedException
+- `04:32:55` ⚠ us-east-1 CreateDeployment failed AccessDeniedException
+- `04:33:00` ⚠ us-east-1 CreateCluster failed AccessDeniedException
+- `04:33:01` ⚠ us-east-1 CreateNotebookInstance failed AccessDeniedException
+- `04:33:01` ⚠ us-east-1 CreateTrainingJob failed AccessDeniedException
+- `04:33:02` ⚠ us-east-1 CreateEndpoint failed AccessDeniedException
+- `04:33:02` ⚠ us-east-1 DeleteTrail failed AccessDeniedException
+- `04:33:02` ⚠ us-east-1 StopLogging failed AccessDeniedException
+- `04:33:03` ⚠ us-east-1 CreateInstances failed AccessDeniedException
+- `04:33:04` ⚠ us-east-1 CreateContainerService failed AccessDeniedException
+- `04:33:04` ⚠ us-east-1 CreateService failed AccessDeniedException
+- `04:33:06` ⚠ us-east-1 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:33:07` ⚠ us-east-1 CreateSecurityGroup failed AccessDeniedException
+- `04:33:08` ⚠ us-east-1 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:33:08` ⚠ us-east-1 CreateBucket failed AccessDeniedException
+- `04:33:08` ⚠ us-east-1 PutBucketPolicy failed AccessDeniedException
+- `04:33:08` ⚠ us-east-2 CreateUser failed AccessDeniedException
+- `04:33:08` ⚠ us-east-2 CreateAccessKey failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 CreateLoginProfile failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 UpdateLoginProfile failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 AttachUserPolicy failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 PutUserPolicy failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 AddUserToGroup failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 CreateRole failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 AttachRolePolicy failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 PutRolePolicy failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 CreatePolicy failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 CreatePolicyVersion failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 RunInstances failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 RequestSpotInstances failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 RequestSpotFleet failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 CreateFleet failed AccessDeniedException
+- `04:33:09` ⚠ us-east-2 CreateLaunchTemplate failed AccessDeniedException
+- `04:33:10` ⚠ us-east-2 ImportKeyPair failed AccessDeniedException
+- `04:33:10` ⚠ us-east-2 CreateKeyPair failed AccessDeniedException
+- `04:33:10` ⚠ us-east-2 CreateFunction20150331 failed AccessDeniedException
+- `04:33:11` ⚠ us-east-2 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:33:14` ⚠ us-east-2 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:33:14` ⚠ us-east-2 GetFederationToken failed AccessDeniedException
+- `04:33:16` ⚠ us-east-2 GetSessionToken failed AccessDeniedException
+- `04:33:16` ⚠ us-east-2 ConsoleLogin failed AccessDeniedException
+- `04:33:18` ⚠ us-east-2 CreateEmailIdentity failed AccessDeniedException
+- `04:33:18` ⚠ us-east-2 VerifyEmailIdentity failed AccessDeniedException
+- `04:33:19` ⚠ us-east-2 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:33:20` ⚠ us-east-2 PutAccountSendingAttributes failed AccessDeniedException
+- `04:33:21` ⚠ us-east-2 CreateDeployment failed AccessDeniedException
+- `04:33:21` ⚠ us-east-2 CreateCluster failed AccessDeniedException
+- `04:33:22` ⚠ us-east-2 CreateNotebookInstance failed AccessDeniedException
+- `04:33:23` ⚠ us-east-2 CreateTrainingJob failed AccessDeniedException
+- `04:33:23` ⚠ us-east-2 CreateEndpoint failed AccessDeniedException
+- `04:33:24` ⚠ us-east-2 DeleteTrail failed AccessDeniedException
+- `04:33:24` ⚠ us-east-2 StopLogging failed AccessDeniedException
+- `04:33:25` ⚠ us-east-2 CreateInstances failed AccessDeniedException
+- `04:33:26` ⚠ us-east-2 CreateContainerService failed AccessDeniedException
+- `04:33:26` ⚠ us-east-2 CreateService failed AccessDeniedException
+- `04:33:27` ⚠ us-east-2 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:33:27` ⚠ us-east-2 CreateSecurityGroup failed AccessDeniedException
+- `04:33:28` ⚠ us-east-2 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:33:28` ⚠ us-east-2 CreateBucket failed AccessDeniedException
+- `04:33:28` ⚠ us-east-2 PutBucketPolicy failed AccessDeniedException
+- `04:33:28` ⚠ us-west-1 CreateUser failed AccessDeniedException
+- `04:33:29` ⚠ us-west-1 CreateAccessKey failed AccessDeniedException
+- `04:33:29` ⚠ us-west-1 CreateLoginProfile failed AccessDeniedException
+- `04:33:29` ⚠ us-west-1 UpdateLoginProfile failed AccessDeniedException
+- `04:33:29` ⚠ us-west-1 AttachUserPolicy failed AccessDeniedException
+- `04:33:30` ⚠ us-west-1 PutUserPolicy failed AccessDeniedException
+- `04:33:30` ⚠ us-west-1 AddUserToGroup failed AccessDeniedException
+- `04:33:30` ⚠ us-west-1 CreateRole failed AccessDeniedException
+- `04:33:30` ⚠ us-west-1 AttachRolePolicy failed AccessDeniedException
+- `04:33:30` ⚠ us-west-1 PutRolePolicy failed AccessDeniedException
+- `04:33:31` ⚠ us-west-1 CreatePolicy failed AccessDeniedException
+- `04:33:31` ⚠ us-west-1 CreatePolicyVersion failed AccessDeniedException
+- `04:33:31` ⚠ us-west-1 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:33:31` ⚠ us-west-1 RunInstances failed AccessDeniedException
+- `04:33:31` ⚠ us-west-1 RequestSpotInstances failed AccessDeniedException
+- `04:33:32` ⚠ us-west-1 RequestSpotFleet failed AccessDeniedException
+- `04:33:32` ⚠ us-west-1 CreateFleet failed AccessDeniedException
+- `04:33:32` ⚠ us-west-1 CreateLaunchTemplate failed AccessDeniedException
+- `04:33:32` ⚠ us-west-1 ImportKeyPair failed AccessDeniedException
+- `04:33:32` ⚠ us-west-1 CreateKeyPair failed AccessDeniedException
+- `04:33:33` ⚠ us-west-1 CreateFunction20150331 failed AccessDeniedException
+- `04:33:33` ⚠ us-west-1 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:33:33` ⚠ us-west-1 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:33:33` ⚠ us-west-1 GetFederationToken failed AccessDeniedException
+- `04:33:35` ⚠ us-west-1 GetSessionToken failed AccessDeniedException
+- `04:33:36` ⚠ us-west-1 ConsoleLogin failed AccessDeniedException
+- `04:33:37` ⚠ us-west-1 CreateEmailIdentity failed AccessDeniedException
+- `04:33:37` ⚠ us-west-1 VerifyEmailIdentity failed AccessDeniedException
+- `04:33:38` ⚠ us-west-1 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:33:38` ⚠ us-west-1 PutAccountSendingAttributes failed AccessDeniedException
+- `04:33:38` ⚠ us-west-1 CreateDeployment failed AccessDeniedException
+- `04:33:38` ⚠ us-west-1 CreateCluster failed AccessDeniedException
+- `04:33:39` ⚠ us-west-1 CreateNotebookInstance failed AccessDeniedException
+- `04:33:39` ⚠ us-west-1 CreateTrainingJob failed AccessDeniedException
+- `04:33:39` ⚠ us-west-1 CreateEndpoint failed AccessDeniedException
+- `04:33:39` ⚠ us-west-1 DeleteTrail failed AccessDeniedException
+- `04:33:40` ⚠ us-west-1 StopLogging failed AccessDeniedException
+- `04:33:40` ⚠ us-west-1 CreateInstances failed AccessDeniedException
+- `04:33:41` ⚠ us-west-1 CreateContainerService failed AccessDeniedException
+- `04:33:42` ⚠ us-west-1 CreateService failed AccessDeniedException
+- `04:33:44` ⚠ us-west-1 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:33:45` ⚠ us-west-1 CreateSecurityGroup failed AccessDeniedException
+- `04:33:46` ⚠ us-west-1 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:33:46` ⚠ us-west-1 CreateBucket failed AccessDeniedException
+- `04:33:47` ⚠ us-west-1 PutBucketPolicy failed AccessDeniedException
+- `04:33:47` ⚠ us-west-2 CreateUser failed AccessDeniedException
+- `04:33:47` ⚠ us-west-2 CreateAccessKey failed AccessDeniedException
+- `04:33:48` ⚠ us-west-2 CreateLoginProfile failed AccessDeniedException
+- `04:33:48` ⚠ us-west-2 UpdateLoginProfile failed AccessDeniedException
+- `04:33:48` ⚠ us-west-2 AttachUserPolicy failed AccessDeniedException
+- `04:33:48` ⚠ us-west-2 PutUserPolicy failed AccessDeniedException
+- `04:33:48` ⚠ us-west-2 AddUserToGroup failed AccessDeniedException
+- `04:33:49` ⚠ us-west-2 CreateRole failed AccessDeniedException
+- `04:33:49` ⚠ us-west-2 AttachRolePolicy failed AccessDeniedException
+- `04:33:49` ⚠ us-west-2 PutRolePolicy failed AccessDeniedException
+- `04:33:49` ⚠ us-west-2 CreatePolicy failed AccessDeniedException
+- `04:33:49` ⚠ us-west-2 CreatePolicyVersion failed AccessDeniedException
+- `04:33:50` ⚠ us-west-2 UpdateAssumeRolePolicy failed AccessDeniedException
+- `04:33:50` ⚠ us-west-2 RunInstances failed AccessDeniedException
+- `04:33:50` ⚠ us-west-2 RequestSpotInstances failed AccessDeniedException
+- `04:33:50` ⚠ us-west-2 RequestSpotFleet failed AccessDeniedException
+- `04:33:51` ⚠ us-west-2 CreateFleet failed AccessDeniedException
+- `04:33:51` ⚠ us-west-2 CreateLaunchTemplate failed AccessDeniedException
+- `04:33:51` ⚠ us-west-2 ImportKeyPair failed AccessDeniedException
+- `04:33:51` ⚠ us-west-2 CreateKeyPair failed AccessDeniedException
+- `04:33:51` ⚠ us-west-2 CreateFunction20150331 failed AccessDeniedException
+- `04:33:52` ⚠ us-west-2 UpdateFunctionCode20150331v2 failed AccessDeniedException
+- `04:33:52` ⚠ us-west-2 CreateFunctionUrlConfig failed AccessDeniedException
+- `04:33:53` ⚠ us-west-2 GetFederationToken failed AccessDeniedException
+- `04:33:53` ⚠ us-west-2 GetSessionToken failed AccessDeniedException
+- `04:33:54` ⚠ us-west-2 ConsoleLogin failed AccessDeniedException
+- `04:33:56` ⚠ us-west-2 CreateEmailIdentity failed AccessDeniedException
+- `04:33:56` ⚠ us-west-2 VerifyEmailIdentity failed AccessDeniedException
+- `04:33:57` ⚠ us-west-2 UpdateAccountSendingEnabled failed AccessDeniedException
+- `04:33:57` ⚠ us-west-2 PutAccountSendingAttributes failed AccessDeniedException
+- `04:33:57` ⚠ us-west-2 CreateDeployment failed AccessDeniedException
+- `04:33:58` ⚠ us-west-2 CreateCluster failed AccessDeniedException
+- `04:33:58` ⚠ us-west-2 CreateNotebookInstance failed AccessDeniedException
+- `04:33:58` ⚠ us-west-2 CreateTrainingJob failed AccessDeniedException
+- `04:33:58` ⚠ us-west-2 CreateEndpoint failed AccessDeniedException
+- `04:33:58` ⚠ us-west-2 DeleteTrail failed AccessDeniedException
+- `04:33:59` ⚠ us-west-2 StopLogging failed AccessDeniedException
+- `04:33:59` ⚠ us-west-2 CreateInstances failed AccessDeniedException
+- `04:33:59` ⚠ us-west-2 CreateContainerService failed AccessDeniedException
+- `04:33:59` ⚠ us-west-2 CreateService failed AccessDeniedException
+- `04:33:59` ⚠ us-west-2 PurchaseReservedInstancesOffering failed AccessDeniedException
+- `04:34:00` ⚠ us-west-2 CreateSecurityGroup failed AccessDeniedException
+- `04:34:04` ⚠ us-west-2 AuthorizeSecurityGroupIngress failed AccessDeniedException
+- `04:34:05` ⚠ us-west-2 CreateBucket failed AccessDeniedException
+- `04:34:05` ⚠ us-west-2 PutBucketPolicy failed AccessDeniedException
+- `04:34:05` counts by (event, who): []
+- `04:34:05` not by the ops runner (newest 80):
+## D. Inventory in every enabled region
+
+- `04:34:45` us-east-1: instances [('i-0a38d50ce030fed84', 't2.micro', 'stopped', '2025-05-08 13:33', ['web server']), ('i-0236308c6be77cee8', 't2.micro', 'stopped', '2025-05-22 16:37', ['OpenBB Server'])] | key pairs [('openbb-key', '2025-05-22 16:37'), ('ec2-mongodb-access', '2025-05-08 13:33')] | functions 957, changed since 12-08: 9 (non-justhodl: [])
+## E. Cost Explorer
+
+- `04:34:49` SERVICE 2026-11-27 total $7.26 top [('Amazon Simple Storage Service', 4.35), ('AWS Lambda', 2.06), ('AmazonCloudWatch', 0.41), ('AWS Secrets Manager', 0.12), ('Amazon EC2 Container Registry (ECR)', 0.09), ('AWS Cost Explorer', 0.08), ('Amazon DynamoDB', 0.08)]
+- `04:34:49` SERVICE 2026-11-28 total $6.94 top [('Amazon Simple Storage Service', 4.29), ('AWS Lambda', 1.81), ('AmazonCloudWatch', 0.41), ('AWS Secrets Manager', 0.12), ('Amazon EC2 Container Registry (ECR)', 0.09), ('Amazon DynamoDB', 0.08), ('AWS Cost Explorer', 0.07)]
+- `04:34:49` SERVICE 2026-11-29 total $7.06 top [('Amazon Simple Storage Service', 4.29), ('AWS Lambda', 1.92), ('AmazonCloudWatch', 0.41), ('AWS Secrets Manager', 0.12), ('Amazon EC2 Container Registry (ECR)', 0.09), ('AWS Cost Explorer', 0.08), ('Amazon DynamoDB', 0.08)]
+- `04:34:49` SERVICE 2026-11-30 total $10.01 top [('Amazon Simple Storage Service', 7.05), ('AWS Lambda', 2.09), ('AmazonCloudWatch', 0.42), ('AWS Secrets Manager', 0.12), ('Amazon DynamoDB', 0.09), ('Amazon EC2 Container Registry (ECR)', 0.09), ('AWS Cost Explorer', 0.08)]
+- `04:34:49` SERVICE 2026-12-01 total $8.92 top [('Amazon Simple Storage Service', 4.16), ('AWS Business Support+', 2.46), ('Amazon Route 53', 1.5), ('AmazonCloudWatch', 0.29), ('Amazon DynamoDB', 0.13), ('AWS Secrets Manager', 0.12), ('Amazon EC2 Container Registry (ECR)', 0.09), ('AWS Cost Explorer', 0.08)]
+- `04:34:49` SERVICE 2026-12-02 total $5.30 top [('Amazon Simple Storage Service', 4.5), ('AmazonCloudWatch', 0.33), ('AWS Secrets Manager', 0.12), ('Amazon DynamoDB', 0.09), ('Amazon EC2 Container Registry (ECR)', 0.09), ('AWS Cost Explorer', 0.08)]
+- `04:34:49` SERVICE 2026-12-03 total $5.22 top [('Amazon Simple Storage Service', 4.36), ('AmazonCloudWatch', 0.34), ('AWS Secrets Manager', 0.12), ('Amazon DynamoDB', 0.09), ('Amazon EC2 Container Registry (ECR)', 0.09), ('AWS Cost Explorer', 0.08), ('AWS Lambda', 0.07)]
+- `04:34:49` SERVICE 2026-12-04 total $6.19 top [('Amazon Simple Storage Service', 3.81), ('AWS Lambda', 1.61), ('AmazonCloudWatch', 0.33), ('AWS Secrets Manager', 0.12), ('Amazon DynamoDB', 0.09), ('Amazon EC2 Container Registry (ECR)', 0.09), ('AWS Cost Explorer', 0.07)]
+- `04:34:49` SERVICE 2026-12-05 total $5.84 top [('Amazon Simple Storage Service', 3.6), ('AWS Lambda', 1.46), ('AmazonCloudWatch', 0.33), ('AWS Secrets Manager', 0.12), ('Amazon DynamoDB', 0.09), ('Amazon EC2 Container Registry (ECR)', 0.09), ('AWS Cost Explorer', 0.08)]
+- `04:34:49` SERVICE 2026-12-06 total $5.71 top [('Amazon Simple Storage Service', 3.43), ('AWS Lambda', 1.51), ('AmazonCloudWatch', 0.33), ('AWS Secrets Manager', 0.12), ('Amazon DynamoDB', 0.09), ('Amazon EC2 Container Registry (ECR)', 0.09), ('AWS Cost Explorer', 0.07)]
+- `04:34:49` SERVICE 2026-12-07 total $7.11 top [('Amazon Simple Storage Service', 3.73), ('AWS Lambda', 2.59), ('AmazonCloudWatch', 0.33), ('AWS Secrets Manager', 0.12), ('AWS Cost Explorer', 0.09), ('Amazon DynamoDB', 0.09), ('Amazon EC2 Container Registry (ECR)', 0.09)]
+- `04:34:49` SERVICE 2026-12-08 total $7.22 top [('Amazon Simple Storage Service', 4.24), ('AWS Lambda', 2.2), ('AmazonCloudWatch', 0.33), ('AWS Secrets Manager', 0.12), ('Amazon DynamoDB', 0.09), ('Amazon EC2 Container Registry (ECR)', 0.09), ('AWS Cost Explorer', 0.08)]
+- `04:34:49` SERVICE 2026-12-09 total $7.46 top [('Amazon Simple Storage Service', 4.83), ('AWS Lambda', 1.86), ('AmazonCloudWatch', 0.33), ('AWS Secrets Manager', 0.12), ('Amazon DynamoDB', 0.09), ('Amazon EC2 Container Registry (ECR)', 0.09), ('AWS Cost Explorer', 0.07)]
+- `04:34:49` SERVICE 2026-12-10 total $2.43 top [('Amazon Simple Storage Service', 1.39), ('AWS Lambda', 0.64), ('AmazonCloudWatch', 0.2), ('AWS Cost Explorer', 0.05), ('AWS Secrets Manager', 0.05)]
+- `04:34:49` SERVICE 2026-12-11 total $0.00 top []
+- `04:34:50` REGION 2026-11-27 total $7.27 top [('us-east-1', 7.23)]
+- `04:34:50` REGION 2026-11-28 total $6.95 top [('us-east-1', 6.91)]
+- `04:34:50` REGION 2026-11-29 total $7.07 top [('us-east-1', 7.03)]
+- `04:34:50` REGION 2026-11-30 total $10.02 top [('us-east-1', 9.98)]
+- `04:34:50` REGION 2026-12-01 total $8.91 top [('us-east-1', 4.91), ('NoRegion', 2.46), ('global', 1.5)]
+- `04:34:50` REGION 2026-12-02 total $5.29 top [('us-east-1', 5.25)]
+- `04:34:50` REGION 2026-12-03 total $5.22 top [('us-east-1', 5.18)]
+- `04:34:50` REGION 2026-12-04 total $6.19 top [('us-east-1', 6.15)]
+- `04:34:50` REGION 2026-12-05 total $5.84 top [('us-east-1', 5.8)]
+- `04:34:50` REGION 2026-12-06 total $5.71 top [('us-east-1', 5.67)]
+- `04:34:50` REGION 2026-12-07 total $7.11 top [('us-east-1', 7.07)]
+- `04:34:50` REGION 2026-12-08 total $7.23 top [('us-east-1', 7.19)]
+- `04:34:50` REGION 2026-12-09 total $7.46 top [('us-east-1', 7.42)]
+- `04:34:50` REGION 2026-12-10 total $2.43 top [('us-east-1', 2.41)]
+- `04:34:50` REGION 2026-12-11 total $0.00 top []
+- `04:34:50` month to date $61.34
+## F. AWS Health and GuardDuty
+
+- `04:34:50` ⚠ health read failed ClientError: An error occurred (SubscriptionRequiredException) when calling the DescribeEvents operation: 
+- `04:34:50` ⚠ guardduty read failed AccessDeniedException
+- `04:34:50` ✗ 17 reads failed
