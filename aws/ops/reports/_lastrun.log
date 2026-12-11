@@ -1,53 +1,16 @@
-executing-against: 807ed91bdcf31668e1a3e483967f2bcd07d27ac5
-7436 - SEC filing engines: what each feed request got back (read-only)
+executing-against: 44f7e389b1de1c5fd8421a1066d6f60ac27ec884
+7437 - SEC filing engines: one catch-up run after the feed-size fix
 ── justhodl-sec-10kq ──
-[15:43:21] data/10kq-filings.json last written 2026-11-16 05:08:14+00:00
-SEC Atom publication refused: ValueError
-[15:43:31] handler returned {'statusCode': 503, 'body': '{"ok": false, "error": "Filing publication failed; retained evidence available for diagnosis."}'}
-[15:43:31] feed 10-K: status=http_response http=400 headers={"Content-Encoding": null, "Content-Length": null, "Content-Type": "text/html; charset=utf-8", "Date": "Fri, 11 Dec 2026 15:43:26 GMT", "ETag": null, "Last-Modified": null, "Retry-After": null}
-[15:43:31]   body (96 bytes) starts: Invalid count, Received: 200,Count must be one of: 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 500.
-[15:43:31]   parser error ParseError: syntax error: line 1, column 0
-[15:43:31] feed 10-Q: status=http_response http=400 headers={"Content-Encoding": null, "Content-Length": null, "Content-Type": "text/html; charset=utf-8", "Date": "Fri, 11 Dec 2026 15:43:30 GMT", "ETag": null, "Last-Modified": null, "Retry-After": null}
-[15:43:31]   body (96 bytes) starts: Invalid count, Received: 200,Count must be one of: 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 500.
-[15:43:31]   parser error ParseError: syntax error: line 1, column 0
-[15:43:31] feed 10-K/A: status=http_response http=400 headers={"Content-Encoding": null, "Content-Length": null, "Content-Type": "text/html; charset=utf-8", "Date": "Fri, 11 Dec 2026 15:43:30 GMT", "ETag": null, "Last-Modified": null, "Retry-After": null}
-[15:43:31]   body (96 bytes) starts: Invalid count, Received: 200,Count must be one of: 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 500.
-[15:43:31]   parser error ParseError: syntax error: line 1, column 0
-[15:43:31] feed 10-Q/A: status=http_response http=400 headers={"Content-Encoding": null, "Content-Length": null, "Content-Type": "text/html; charset=utf-8", "Date": "Fri, 11 Dec 2026 15:43:31 GMT", "ETag": null, "Last-Modified": null, "Retry-After": null}
-[15:43:31]   body (96 bytes) starts: Invalid count, Received: 200,Count must be one of: 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 500.
-[15:43:31]   parser error ParseError: syntax error: line 1, column 0
-[15:43:31] FINDING: ValueError: No successfully parsed current feed; preserve last publication
-[15:43:31] traceback:
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/pending/ops_7436_sec_feed_attempts.py", line 56, in wrapped
-    return original_run(*a, **kw)
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/shared/sec_atom_store.py", line 172, in run
-    output = model.build(inputs, read)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/shared/sec_atom_model.py", line 203, in build
-    raise ValueError('No successfully parsed current feed; preserve last publication')
-ValueError: No successfully parsed current feed; preserve last publication
-
+[16:14:48] deployed 2026-12-11T16:10:03.000+0000 (code sha 0x8/P1ccjt5a)
+[16:15:11] invoke status 200 error=None returned {"statusCode": 200, "body": "{\"calls_eligible\":false,\"contract\":\"sec-atom-research.v1\",\"filings\":288,\"ok\":true,\"requested_feeds\":4}"}
+[16:15:12] data/10kq-filings.json before 2026-11-16 05:08:14+00:00, now 2026-12-11 16:15:12+00:00; generated_at 2026-12-11T16:15:09.134013+00:00
+[16:15:12] stats {"fetch_duration_s": 19.201, "total": 288, "total_10k": 31, "total_10k_amended": 3, "total_10q": 250, "total_10q_amended": 4}
+[16:15:12] ✅ justhodl-sec-10kq published again
 ── justhodl-sec-8k ──
-[15:43:31] data/8k-filings.json last written 2026-10-16 22:33:47+00:00
-SEC Atom publication refused: ValueError
-[15:43:33] handler returned {'statusCode': 503, 'body': '{"ok": false, "error": "Filing publication failed; retained evidence available for diagnosis."}'}
-[15:43:33] feed 8-K: status=http_response http=400 headers={"Content-Encoding": null, "Content-Length": null, "Content-Type": "text/html; charset=utf-8", "Date": "Fri, 11 Dec 2026 15:43:33 GMT", "ETag": null, "Last-Modified": null, "Retry-After": null}
-[15:43:33]   body (96 bytes) starts: Invalid count, Received: 200,Count must be one of: 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 500.
-[15:43:33]   parser error ParseError: syntax error: line 1, column 0
-[15:43:33] FINDING: ValueError: No successfully parsed current feed; preserve last publication
-[15:43:33] traceback:
-Traceback (most recent call last):
-  File "/home/runner/work/si/si/aws/ops/pending/ops_7436_sec_feed_attempts.py", line 56, in wrapped
-    return original_run(*a, **kw)
-           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/shared/sec_atom_store.py", line 172, in run
-    output = model.build(inputs, read)
-             ^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/si/si/aws/shared/sec_atom_model.py", line 203, in build
-    raise ValueError('No successfully parsed current feed; preserve last publication')
-ValueError: No successfully parsed current feed; preserve last publication
+[16:15:12] deployed 2026-12-11T16:10:30.000+0000 (code sha GeGDXG5/yuh4)
+[16:15:17] invoke status 200 error=None returned {"statusCode": 200, "body": "{\"calls_eligible\":false,\"contract\":\"sec-atom-research.v1\",\"filings\":94,\"ok\":true,\"requested_feeds\":1}"}
+[16:15:17] data/8k-filings.json before 2026-10-16 22:33:47+00:00, now 2026-12-11 16:15:18+00:00; generated_at 2026-12-11T16:15:14.985489+00:00
+[16:15:17] stats {"fetch_duration_s": 1.167, "high_impact_filings": 45, "last_24h": 94, "red_flag_filings": 6, "total_filings": 94}
+[16:15:17] ✅ justhodl-sec-8k published again
 
-
-→ Report written to aws/ops/reports/latest/ops_7436_sec_feed_attempts.md
+→ Report written to aws/ops/reports/latest/ops_7437_sec_filing_engines_catch_up.md
