@@ -5909,6 +5909,13 @@
    "sha256": "53545cbe6e73b304aa5df1f6d79f5ea9918994dcd6b37e7331c5b2829a562bee",
    "status": "success"
   },
+  "aws/ops/pending/ops_7443_china_money_readers_check.py": {
+   "commit": "9714b5e5c1ea2a4aa3e5a6c1b3e6d9a893dd931c",
+   "recorded_at": "2026-12-11T17:36:26Z",
+   "run_id": "48837437382",
+   "sha256": "9129b9d35e8f321f604bee6dd5298eebd6910d7a0d4ec7a72fb32cae50a03316",
+   "status": "success"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
