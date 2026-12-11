@@ -5881,6 +5881,13 @@
    "sha256": "42c54c72e080d8077d797985b3d2e4317b701fd39f725cdfbe220cc293dcf9c4",
    "status": "success"
   },
+  "aws/ops/pending/ops_7439_estimate_revisions_windows_check.py": {
+   "commit": "28d8ecb4d6870744800c51926454eb78d82aab93",
+   "recorded_at": "2026-12-11T16:46:45Z",
+   "run_id": "48828248759",
+   "sha256": "14f46335c6b3f610eb1e81d6f64ebb3e5f06e7d8b9059c30eb25bfeb99a3c8c2",
+   "status": "success"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
