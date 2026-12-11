@@ -1,8 +1,8 @@
 # ops 7472 - every-asset smart money footprints on the live site, in a real browser (read only)
 
 **Status:** failure  
-**Duration:** 37.8s  
-**Finished:** 2026-12-11T21:20:58+00:00  
+**Duration:** 28.3s  
+**Finished:** 2026-12-11T21:27:22+00:00  
 
 ## Data
 
@@ -11,77 +11,77 @@
 | 2026-12-10 | 2 | 7 |
 
 ## Log
-- `21:20:20` assets.json: as of 2026-12-10; 57 markets, 10 classes; ETF summary {"etfs": 4228, "over_250m": 1811, "by_verdict": {"STRONG BUYING": 324, "BUYING": 412, "MIXED": 589, "SELLING": 327, "STRONG SELLING": 159}, "buying_share_pct": 40.6, "selling_share_pct": 27.1, "w5": 40656524406.0, "w20": 163680054096.0, "aum": 15818665732070.0, "flows_as_of": "2026-12-11"}
+- `21:26:54` assets.json: as of 2026-12-10; 57 markets, 10 classes; ETF summary {"etfs": 4228, "over_250m": 1811, "by_verdict": {"STRONG BUYING": 324, "BUYING": 412, "MIXED": 589, "SELLING": 327, "STRONG SELLING": 159}, "buying_share_pct": 40.6, "selling_share_pct": 27.1, "w5": 40656524406.0, "w20": 163680054096.0, "aum": 15818665732070.0, "flows_as_of": "2026-12-11"}
 ## 1. the site serves the page
 
-- `21:20:21` ✅ the site serves the page with its asset, flow, leverage and ETF sections, and the new script
-- `21:20:21` installing playwright
+- `21:26:54` ✅ the site serves the page with its asset, flow, leverage and ETF sections, and the new script
+- `21:26:54` installing playwright
 ## 2. the page
 
-- `21:20:45` date line: Bank close 2026-12-10 · made 2026-12-11 21:18 UTC · 4097 stocks, 4228 ETFs and 50 asset markets scored
-- `21:20:45` ✅ the date line counts ETFs and asset markets: Bank close 2026-12-10 · made 2026-12-11 21:18 UTC · 4097 stocks, 4228 ETFs and 50 asset markets scored
-- `21:20:45`    class tile: GOLD, SILVER AND METALS -44 9 of 9 markets scored; 0 buying, 7 selling; strongest Gold miners, weakest Copper
-- `21:20:45`    class tile: ENERGY -13 3 of 4 markets scored; 1 buying, 2 selling; strongest Gasoline, weakest Crude oil
-- `21:20:45`    class tile: FARM GOODS -48 5 of 10 markets scored; 0 buying, 4 selling; strongest Soybeans, weakest Corn
-- `21:20:45`    class tile: BROAD COMMODITIES -17 1 of 1 markets scored; 0 buying, 1 selling; strongest Broad commodities
-- `21:20:45`    class tile: CRYPTO -41 5 of 5 markets scored; 0 buying, 5 selling; strongest Ether, weakest XRP
-- `21:20:45`    class tile: STOCK INDEXES +4 7 of 7 markets scored; 2 buying, 0 selling; strongest Nasdaq 100, weakest Emerging markets
-- `21:20:45`    class tile: BONDS AND RATES +14 11 of 11 markets scored; 6 buying, 3 selling; strongest Treasury bills and cash, weakest Emerging market bonds
-- `21:20:45`    class tile: CURRENCIES -14 7 of 8 markets scored; 1 buying, 4 selling; strongest US dollar, weakest Australian dollar
-- `21:20:45`    class tile: VOLATILITY +47 1 of 1 markets scored; 1 buying, 0 selling; strongest Volatility (VIX)
-- `21:20:45`    class tile: REAL ESTATE +27 1 of 1 markets scored; 1 buying, 0 selling; strongest Real estate (REITs)
-- `21:20:45` ✅ one tile per asset class: 10 on the page, 10 in the engine's file
-- `21:20:45` ✅ the Every asset table: 57 rows, the engine has 57 markets
-- `21:20:45`    Gold -7 MIXED -17 -2 -72 +96 — +$368M -$948M +$8.4M / -$23.8M GLD IAU GLDM
-- `21:20:45` ✅ Gold reads -7 on the page: Gold -7 MIXED -17 -2 -72 +96 — +$368M -$948M +$8.4M / -$23.8M GLD IAU GLDM
-- `21:20:45`    Silver -60 STRONG SELLING -94 -50 -88 +39 — -$171M -$299M +$88.6M / -$15.2M SLV SIVR KSLV
-- `21:20:45` ✅ Silver reads -60 on the page: Silver -60 STRONG SELLING -94 -50 -88 +39 — -$171M -$299M +$88.6M / -$15.2M SLV SIVR KSLV
-- `21:20:45`    Copper -88 STRONG SELLING -90 -87 -78 -100 — -$3.3M -$57.5M -$1.2M / $0 CPER
-- `21:20:45`    Crude oil -53 STRONG SELLING -21 -100 -4 -100 — -$102M -$386M -$14.0M / -$198M USO BNO DBO
-- `21:20:45`    Bitcoin -41 STRONG SELLING -20 -89 -81 +100 -70 -$420M -$5.3B +$74.4M / -$126M IBIT FBTC GBTC
-- `21:20:45` ✅ Bitcoin reads -41 on the page: Bitcoin -41 STRONG SELLING -20 -89 -81 +100 -70 -$420M -$5.3B +$74.4M / -$126M IBIT FBTC GBTC
-- `21:20:45`    S&P 500 -10 MIXED +11 +11 -49 -51 — -$7.7B +$30.7B -$45.8M / -$140M VOO IVV SPY
-- `21:20:45`    Long Treasuries (30-year) +26 BUYING -23 +41 +35 +100 — -$328M +$2.6B -$135M / -$32.0M TLT SPTL EDV
-- `21:20:45`    US dollar +30 BUYING -8 +100 +70 -73 — +$49.3M +$117M — UUP USDU
-- `21:20:45` ✅ every market row reads in words and numbers
-- `21:20:46` ✅ the Metals tab keeps the 9 metal markets: ['Gold', 'Silver', 'Platinum', 'Palladium', 'Precious', 'Copper', 'Industrial', 'Gold', 'Silver']
-- `21:20:47` ✅ a click on Gold opens its detail: 3 tables; Gold -7 MIXED FOOTPRINT	WEIGHT	READ	SCORE	WHAT IT SAW Futures positioning (CFTC)	35%	 	-17	managed money long 92,294 contracts net, +0.4% of open interest in 4 weeks, 3-year percentile 35 (week of 2026-12-01) ETF inflows and outflows	30%	 	-2	its ETFs took -$948.3M over 20 sessions (-0.41% of $230.2
-- `21:20:47`    Gold -7 MIXED | FOOTPRINT	WEIGHT	READ	SCORE	WHAT IT SAW | Futures positioning (CFTC)	35%	 | 	-17	managed money long 92,294 contracts net, +0.4% of open interest in 4 weeks, 3-year percentile 35 (week of 2026-12-01) | ETF inflows and outflows	30%	 | 	-2	its ETFs took -$948.3M over 20 sessions (-0.41% of $230.2B), +$367.5M over 5 | Tape accumulation of its ETFs	20%	 | 	-72	tape read -72 across 14 of its ETFs by size (0 under accumulation, 13 under distribution) | 13F managers in its ETFs	15%	 | 	+96	13F managers net bought $5.2B of 16 of its ETFs over the quarter (+4.8% of their holding) | FUTURES POSITIONING, GC GOLD, WEEK OF 2026-12-01 | WHO	NET CONTRACTS	WEEK	4 WEEKS	4 WEEKS, % OF OPEN INTEREST	3-YEAR PERCENTILE	NET, DOLLARS | Managed money	+92294	-9117	-11320	+0.4	35	+$33.5B | Producers and users	-545	+6576	+8367	+2.1	100	-$198M | Swap dealers	-171045	+2634	+24945	+0.2	24	-$62.0B | Small traders	+20352	-3099	-5002	-0.5	44	+$7.4B |  | Price 3801.8; 1 week +3.3%, 4 weeks -5.0% (long liquidation). |  | ITS UNLEVERAGED ETFS (17), LARGEST FIRST | ETF	NAME	ASSETS	MONEY, 5 DAYS	20 DAYS	20 DAYS, % OF FUND	TAPE | GLD	SPDR Gold Shares	$124B	+$204M	-$682M	-0.55	-65 | IAU	iShares Gold Trust	$55.4B	+$8.2M	-$68.2M	-0.12	-82 | GLDM	SPDR Go
-- `21:20:48`    flow tile: MONEY INTO ETFS, 5 DAYS +$40.7B every unleveraged US ETF; 20 days +$164B; assets $15.82T; flows to 2026-12-11
-- `21:20:48`    flow tile: ETF FOOTPRINTS BUYING · $250M+ 41% 1811 unleveraged ETFs; 27% selling
-- `21:20:48`    flow tile: EQUITY ETFS, 20 DAYS +$143B 5 days +$31.7B; +1.15% of $12.37T in 3397 funds
-- `21:20:48`    flow tile: FIXED INCOME ETFS, 20 DAYS +$27.3B 5 days +$8.1B; +1.15% of $2.37T in 942 funds
-- `21:20:48`    flow tile: COMMODITIES ETFS, 20 DAYS -$3.0B 5 days +$93.9M; -1.02% of $291B in 84 funds
-- `21:20:48`    flow tile: REAL ESTATE ETFS, 20 DAYS +$1.6B 5 days +$511M; +1.80% of $90.0B in 37 funds
-- `21:20:48`    flow tile: MULTI ASSET ETFS, 20 DAYS +$1.6B 5 days +$863M; +1.90% of $82.2B in 262 funds
-- `21:20:48`    flow tile: CURRENCY ETFS, 20 DAYS -$6.4B 5 days -$639M; -8.91% of $72.1B in 131 funds
-- `21:20:52`    flow boards (page rows, engine rows, first): [('in_5d', 67, 0, 'VOO Vanguard S&P 500 ETF Equity Large Cap $1.07T +$17.2B +$5'), ('out_5d', 67, 0, 'SPY SPDR S&P 500 ETF Trust Equity Large Cap $742B -$10.9B -$'), ('in_20d', 67, 0, 'VOO Vanguard S&P 500 ETF Equity Large Cap $1.07T +$17.2B +$5'), ('out_20d', 67, 0, 'IVV iShares Core S&P 500 ETF Equity Large Cap $803B -$8.9B -'), ('in_20d_pct', 67, 0, 'NUDG Nuveen Dividend Growth - ETF Class Equity Large & Mid C'), ('out_20d_pct', 67, 0, 'ALAI Alger AI Enablers & Adopters ETF Equity Theme $534M -$1'), ('lev_in_20d', 57, 0, 'TQQQ leveraged ProShares UltraPro QQQ Equity Large Cap $26.8'), ('lev_out_20d', 57, 0, 'SOXS bear Direxion Daily Semiconductors Bear 3X ETF Equity I')]
-- `21:20:52` ✗ each ETF flow board draws its rows
-- `21:20:52` ✅ flows by kind of ETF: 42 rows
-- `21:20:52`    leverage tile: LEVERAGE CYCLE 53.4 cooling; -4.4 on the previous reading; 3 layers live
-- `21:20:52`    leverage tile: MARGIN DEBT (FINRA) $1,361B 2026-11: +12.1% on the year, -3.9% in 6 months; 2.03% of the market's value
-- `21:20:52`    leverage tile: LEVERAGE CONDITIONS (CHICAGO FED) -0.03 below zero is looser, leverage building; 4 weeks -0.10; 2026-12-04
-- `21:20:52`    leverage tile: HEDGE FUNDS SHORT TREASURY FUTURES $801B net short dollars across 2-year to ultra-bond futures; the size of the basis trade, which runs on borrowed money
-- `21:20:52`    leverage tile: STABLECOINS, 30 DAYS -$6.9B -2.47% of $279B; contracting
-- `21:20:52`    leverage tile: BITCOIN FUTURES CARRY (DERIBIT) +1.01% 30-day basis a year; perpetual funding -5.82% a year; options bearish
-- `21:20:52` ✗ the leverage tiles show the cycle and margin debt $1360.7B
-- `21:20:52` ✅ margin debt by month is drawn (1 line)
-- `21:20:52`    leverage cards: ['Margin debt by month, $ billions FINRA debit balances in margin accounts', 'Hedge funds in futures (CFTC "leveraged funds") their net position, the change, and where it stands in 3 years', 'Leveraged and inverse ETFs: bull bets against bear bets', 'Crypto leverage CME futures (CFTC), Deribit carry and options']; notes: ['Asset managers net LONG while leveraged funds net SHORT — the ETF-era cash-and-carry footprint (institutions accumulating, hedge funds harvesting basis).', 'Not used: Crypto perpetual funding (OKX) is 94 days old.']
-- `21:20:52` ✅ hedge funds in futures, leveraged ETFs and crypto leverage are drawn
-- `21:20:53` ✅ every ETF: 200 rows drawn; 4228 of 4228 ETFs, largest first; first VOO Vanguard S&P 500 ETF Equity Large Cap $1.07T +28 BUYING 4 -62 +89 +41 +100 +$17.2B +$51.3B +4.78 +$10.1B —
-- `21:20:53`    sorted by 20-day money: first VOO Vanguard S&P 500 ETF Equity Large Cap $1.07T +28 BUYING 4 -62 +89 +41 +100 +$17.2B +$51.3B +4.78 +$10.1B —
-- `21:20:54` ✅ the filter keeps Gold ETFs: 85 of 4228 ETFs, largest first; first GPIQ Goldman Sachs Nasdaq 100 Core Premium Income ETF Equity BuyWrite $6.7B +43 STRONG BUYING 3 -53 +100 +100 +$162M +$482M +7.23 +$342M —
-- `21:20:55` ✅ nothing off the side (0 px), no sign-in gate
-- `21:20:55` ✅ no script error on the page
+- `21:27:10` date line: Bank close 2026-12-10 · made 2026-12-11 21:18 UTC · 4097 stocks, 4228 ETFs and 50 asset markets scored
+- `21:27:10` ✅ the date line counts ETFs and asset markets: Bank close 2026-12-10 · made 2026-12-11 21:18 UTC · 4097 stocks, 4228 ETFs and 50 asset markets scored
+- `21:27:10`    class tile: GOLD, SILVER AND METALS -44 9 of 9 markets scored; 0 buying, 7 selling; strongest Gold miners, weakest Copper
+- `21:27:10`    class tile: ENERGY -13 3 of 4 markets scored; 1 buying, 2 selling; strongest Gasoline, weakest Crude oil
+- `21:27:10`    class tile: FARM GOODS -48 5 of 10 markets scored; 0 buying, 4 selling; strongest Soybeans, weakest Corn
+- `21:27:10`    class tile: BROAD COMMODITIES -17 1 of 1 markets scored; 0 buying, 1 selling; strongest Broad commodities
+- `21:27:10`    class tile: CRYPTO -41 5 of 5 markets scored; 0 buying, 5 selling; strongest Ether, weakest XRP
+- `21:27:10`    class tile: STOCK INDEXES +4 7 of 7 markets scored; 2 buying, 0 selling; strongest Nasdaq 100, weakest Emerging markets
+- `21:27:10`    class tile: BONDS AND RATES +14 11 of 11 markets scored; 6 buying, 3 selling; strongest Treasury bills and cash, weakest Emerging market bonds
+- `21:27:10`    class tile: CURRENCIES -14 7 of 8 markets scored; 1 buying, 4 selling; strongest US dollar, weakest Australian dollar
+- `21:27:10`    class tile: VOLATILITY +47 1 of 1 markets scored; 1 buying, 0 selling; strongest Volatility (VIX)
+- `21:27:10`    class tile: REAL ESTATE +27 1 of 1 markets scored; 1 buying, 0 selling; strongest Real estate (REITs)
+- `21:27:10` ✅ one tile per asset class: 10 on the page, 10 in the engine's file
+- `21:27:10` ✅ the Every asset table: 57 rows, the engine has 57 markets
+- `21:27:10`    Gold -7 MIXED -17 -2 -72 +96 — +$368M -$948M +$8.4M / -$23.8M GLD IAU GLDM
+- `21:27:10` ✅ Gold reads -7 on the page: Gold -7 MIXED -17 -2 -72 +96 — +$368M -$948M +$8.4M / -$23.8M GLD IAU GLDM
+- `21:27:10`    Silver -60 STRONG SELLING -94 -50 -88 +39 — -$171M -$299M +$88.6M / -$15.2M SLV SIVR KSLV
+- `21:27:10` ✅ Silver reads -60 on the page: Silver -60 STRONG SELLING -94 -50 -88 +39 — -$171M -$299M +$88.6M / -$15.2M SLV SIVR KSLV
+- `21:27:10`    Copper -88 STRONG SELLING -90 -87 -78 -100 — -$3.3M -$57.5M -$1.2M / $0 CPER
+- `21:27:10`    Crude oil -53 STRONG SELLING -21 -100 -4 -100 — -$102M -$386M -$14.0M / -$198M USO BNO DBO
+- `21:27:10`    Bitcoin -41 STRONG SELLING -20 -89 -81 +100 -70 -$420M -$5.3B +$74.4M / -$126M IBIT FBTC GBTC
+- `21:27:10` ✅ Bitcoin reads -41 on the page: Bitcoin -41 STRONG SELLING -20 -89 -81 +100 -70 -$420M -$5.3B +$74.4M / -$126M IBIT FBTC GBTC
+- `21:27:10`    S&P 500 -10 MIXED +11 +11 -49 -51 — -$7.7B +$30.7B -$45.8M / -$140M VOO IVV SPY
+- `21:27:10`    Long Treasuries (30-year) +26 BUYING -23 +41 +35 +100 — -$328M +$2.6B -$135M / -$32.0M TLT SPTL EDV
+- `21:27:10`    US dollar +30 BUYING -8 +100 +70 -73 — +$49.3M +$117M — UUP USDU
+- `21:27:10` ✅ every market row reads in words and numbers
+- `21:27:11` ✅ the Metals tab keeps the 9 metal markets: ['Gold', 'Silver', 'Platinum', 'Palladium', 'Precious', 'Copper', 'Industrial', 'Gold', 'Silver']
+- `21:27:11` ✅ a click on Gold opens its detail: 3 tables; Gold -7 MIXED FOOTPRINT	WEIGHT	READ	SCORE	WHAT IT SAW Futures positioning (CFTC)	35%	 	-17	managed money long 92,294 contracts net, +0.4% of open interest in 4 weeks, 3-year percentile 35 (week of 2026-12-01) ETF inflows and outflows	30%	 	-2	its ETFs took -$948.3M over 20 sessions (-0.41% of $230.2
+- `21:27:11`    Gold -7 MIXED | FOOTPRINT	WEIGHT	READ	SCORE	WHAT IT SAW | Futures positioning (CFTC)	35%	 | 	-17	managed money long 92,294 contracts net, +0.4% of open interest in 4 weeks, 3-year percentile 35 (week of 2026-12-01) | ETF inflows and outflows	30%	 | 	-2	its ETFs took -$948.3M over 20 sessions (-0.41% of $230.2B), +$367.5M over 5 | Tape accumulation of its ETFs	20%	 | 	-72	tape read -72 across 14 of its ETFs by size (0 under accumulation, 13 under distribution) | 13F managers in its ETFs	15%	 | 	+96	13F managers net bought $5.2B of 16 of its ETFs over the quarter (+4.8% of their holding) | FUTURES POSITIONING, GC GOLD, WEEK OF 2026-12-01 | WHO	NET CONTRACTS	WEEK	4 WEEKS	4 WEEKS, % OF OPEN INTEREST	3-YEAR PERCENTILE	NET, DOLLARS | Managed money	+92294	-9117	-11320	+0.4	35	+$33.5B | Producers and users	-545	+6576	+8367	+2.1	100	-$198M | Swap dealers	-171045	+2634	+24945	+0.2	24	-$62.0B | Small traders	+20352	-3099	-5002	-0.5	44	+$7.4B |  | Price 3801.8; 1 week +3.3%, 4 weeks -5.0% (long liquidation). |  | ITS UNLEVERAGED ETFS (17), LARGEST FIRST | ETF	NAME	ASSETS	MONEY, 5 DAYS	20 DAYS	20 DAYS, % OF FUND	TAPE | GLD	SPDR Gold Shares	$124B	+$204M	-$682M	-0.55	-65 | IAU	iShares Gold Trust	$55.4B	+$8.2M	-$68.2M	-0.12	-82 | GLDM	SPDR Go
+- `21:27:12`    flow tile: MONEY INTO ETFS, 5 DAYS +$40.7B every unleveraged US ETF; 20 days +$164B; assets $15.82T; flows to 2026-12-11
+- `21:27:12`    flow tile: ETF FOOTPRINTS BUYING · $250M+ 41% 1811 unleveraged ETFs; 27% selling
+- `21:27:12`    flow tile: EQUITY ETFS, 20 DAYS +$143B 5 days +$31.7B; +1.15% of $12.37T in 3397 funds
+- `21:27:12`    flow tile: FIXED INCOME ETFS, 20 DAYS +$27.3B 5 days +$8.1B; +1.15% of $2.37T in 942 funds
+- `21:27:12`    flow tile: COMMODITIES ETFS, 20 DAYS -$3.0B 5 days +$93.9M; -1.02% of $291B in 84 funds
+- `21:27:12`    flow tile: REAL ESTATE ETFS, 20 DAYS +$1.6B 5 days +$511M; +1.80% of $90.0B in 37 funds
+- `21:27:12`    flow tile: MULTI ASSET ETFS, 20 DAYS +$1.6B 5 days +$863M; +1.90% of $82.2B in 262 funds
+- `21:27:12`    flow tile: CURRENCY ETFS, 20 DAYS -$6.4B 5 days -$639M; -8.91% of $72.1B in 131 funds
+- `21:27:16`    flow boards (page rows, engine rows, first): [('in_5d', 67, 0, 'VOO Vanguard S&P 500 ETF Equity Large Cap $1.07T +$17.2B +$5'), ('out_5d', 67, 0, 'SPY SPDR S&P 500 ETF Trust Equity Large Cap $742B -$10.9B -$'), ('in_20d', 67, 0, 'VOO Vanguard S&P 500 ETF Equity Large Cap $1.07T +$17.2B +$5'), ('out_20d', 67, 0, 'IVV iShares Core S&P 500 ETF Equity Large Cap $803B -$8.9B -'), ('in_20d_pct', 67, 0, 'NUDG Nuveen Dividend Growth - ETF Class Equity Large & Mid C'), ('out_20d_pct', 67, 0, 'ALAI Alger AI Enablers & Adopters ETF Equity Theme $534M -$1'), ('lev_in_20d', 57, 0, 'TQQQ leveraged ProShares UltraPro QQQ Equity Large Cap $26.8'), ('lev_out_20d', 57, 0, 'SOXS bear Direxion Daily Semiconductors Bear 3X ETF Equity I')]
+- `21:27:16` ✗ each ETF flow board draws its rows
+- `21:27:16` ✅ flows by kind of ETF: 42 rows
+- `21:27:17`    leverage tile: LEVERAGE CYCLE 53.4 cooling; -4.4 on the previous reading; 3 layers live
+- `21:27:17`    leverage tile: MARGIN DEBT (FINRA) $1,361B 2026-11: +12.1% on the year, -3.9% in 6 months; 2.03% of the market's value
+- `21:27:17`    leverage tile: LEVERAGE CONDITIONS (CHICAGO FED) -0.03 below zero is looser, leverage building; 4 weeks -0.10; 2026-12-04
+- `21:27:17`    leverage tile: HEDGE FUNDS SHORT TREASURY FUTURES $801B net short dollars across 2-year to ultra-bond futures; the size of the basis trade, which runs on borrowed money
+- `21:27:17`    leverage tile: STABLECOINS, 30 DAYS -$6.9B -2.47% of $279B; contracting
+- `21:27:17`    leverage tile: BITCOIN FUTURES CARRY (DERIBIT) +1.01% 30-day basis a year; perpetual funding -5.82% a year; options bearish
+- `21:27:17` ✗ the leverage tiles show the cycle and margin debt $1360.7B
+- `21:27:17` ✅ margin debt by month is drawn (1 line)
+- `21:27:17`    leverage cards: ['Margin debt by month, $ billions FINRA debit balances in margin accounts', 'Hedge funds in futures (CFTC "leveraged funds") their net position, the change, and where it stands in 3 years', 'Leveraged and inverse ETFs: bull bets against bear bets', 'Crypto leverage CME futures (CFTC), Deribit carry and options']; notes: ['Asset managers net LONG while leveraged funds net SHORT — the ETF-era cash-and-carry footprint (institutions accumulating, hedge funds harvesting basis).', 'Not used: Crypto perpetual funding (OKX) is 94 days old.']
+- `21:27:17` ✅ hedge funds in futures, leveraged ETFs and crypto leverage are drawn
+- `21:27:17` ✅ every ETF: 200 rows drawn; 4228 of 4228 ETFs, largest first; first VOO Vanguard S&P 500 ETF Equity Large Cap $1.07T +28 BUYING 4 -62 +89 +41 +100 +$17.2B +$51.3B +4.78 +$10.1B —
+- `21:27:18`    sorted by 20-day money: first VOO Vanguard S&P 500 ETF Equity Large Cap $1.07T +28 BUYING 4 -62 +89 +41 +100 +$17.2B +$51.3B +4.78 +$10.1B —
+- `21:27:19` ✅ the filter keeps Gold ETFs: 85 of 4228 ETFs, largest first; first GPIQ Goldman Sachs Nasdaq 100 Core Premium Income ETF Equity BuyWrite $6.7B +43 STRONG BUYING 3 -53 +100 +100 +$162M +$482M +7.23 +$342M —
+- `21:27:19` ✅ nothing off the side (0 px), no sign-in gate
+- `21:27:19` ✅ no script error on the page
 ## 3. ?t=GLD
 
-- `21:20:55` ✅ ?t=GLD opens GLD with the Creations and redemptions footprint: -14.7 MIXED; 4 legs
-- `21:20:55`    GLD SPDR Gold Shares · ETF · Commodities / Precious Metals / Gold · $124B OPEN ON THE CHART WHO HOLDS IT SMART MONEY FOOTPRINT -15 MIXED FOOTPRINTS BUYING 1 13F managers FOOTPRINTS SELLING 1 Tape accumulation FOOTPRINT WEIGHT READ, -100 TO +100 SCORE WHAT IT SAW Creations and redemptions 35% -3 money out: $682.2M over 20 sessions (-0.55% of the fund), +$204.3M over 5 Tape accumulation 30% -65 tape read -65 (strong distribution), -44 in 21 sessions 13F managers 15% +48 13F managers: 3104 hold it (+37), net bought $1.8B (+3.5% of the stake) Mutual funds (N-PORT) 5% +20 Funds: 27 hold it (-4), net bought $48.3M (+15.1% of the stake) Tape 2026-12-10: -65 STRONG DISTRIBUTION (grade E); money flow 21 days -23.1, 63 days -9.3; up/down volume 50 days 0.74; 6 accumulation and 4 distribution days; change in 21 days -44. Money into or out of the fund (creations and redemptions), to 2026-12-10: 1 day -$660K, 5 days +$204M (+0.16%), 20 days -$682M (-0.55%), 60 days -$2.0B; -1 for 419 days. Assets $124B; SSgA. SHOWN, NOT SCORED Short interest : 16,181,127 shares; — of the float; — days to cover. As of 2026-12-10. Each footprint has its own clock: the tape and ETF flows are daily, insiders and 5%
-- `21:20:56` ✅ no script error after ?t=GLD
+- `21:27:20` ✅ ?t=GLD opens GLD with the Creations and redemptions footprint: -14.7 MIXED; 4 legs
+- `21:27:20`    GLD SPDR Gold Shares · ETF · Commodities / Precious Metals / Gold · $124B OPEN ON THE CHART WHO HOLDS IT SMART MONEY FOOTPRINT -15 MIXED FOOTPRINTS BUYING 1 13F managers FOOTPRINTS SELLING 1 Tape accumulation FOOTPRINT WEIGHT READ, -100 TO +100 SCORE WHAT IT SAW Creations and redemptions 35% -3 money out: $682.2M over 20 sessions (-0.55% of the fund), +$204.3M over 5 Tape accumulation 30% -65 tape read -65 (strong distribution), -44 in 21 sessions 13F managers 15% +48 13F managers: 3104 hold it (+37), net bought $1.8B (+3.5% of the stake) Mutual funds (N-PORT) 5% +20 Funds: 27 hold it (-4), net bought $48.3M (+15.1% of the stake) Tape 2026-12-10: -65 STRONG DISTRIBUTION (grade E); money flow 21 days -23.1, 63 days -9.3; up/down volume 50 days 0.74; 6 accumulation and 4 distribution days; change in 21 days -44. Money into or out of the fund (creations and redemptions), to 2026-12-10: 1 day -$660K, 5 days +$204M (+0.16%), 20 days -$682M (-0.55%), 60 days -$2.0B; -1 for 419 days. Assets $124B; SSgA. SHOWN, NOT SCORED Short interest : 16,181,127 shares; — of the float; — days to cover. As of 2026-12-10. Each footprint has its own clock: the tape and ETF flows are daily, insiders and 5%
+- `21:27:20` ✅ no script error after ?t=GLD
 ## 4. a phone's width
 
-- `21:20:57` ✅ on a phone nothing runs off the side (0 px); tables scroll inside their own box
-- `21:20:58` ✅ no script error on the phone
+- `21:27:21` ✅ on a phone nothing runs off the side (0 px); tables scroll inside their own box
+- `21:27:22` ✅ no script error on the phone
 <!-- SHOT 1-every-asset 91935 bytes
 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
