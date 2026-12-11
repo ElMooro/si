@@ -161,9 +161,12 @@ class Tests(unittest.TestCase):
         fn=next(n for n in ast.parse(source.read_bytes()).body if isinstance(n,ast.FunctionDef) and n.name=='load_feed')
         class Denied:
             def get_object(self,**kw):raise AssertionError('Excluded source must not be read or vote')
-        ns={'S3':Denied(),'BUCKET':'fixture','json':json,'MOMENTUM_SOURCE':MOMENTUM_SOURCE}
+        from compound_numeric import unavailable
+        ns={'S3':Denied(),'BUCKET':'fixture','json':json,'MOMENTUM_SOURCE':MOMENTUM_SOURCE,'unavailable':unavailable}
         exec(compile(ast.Module(body=[fn],type_ignores=[]),'<isolated compound boundary>','exec'),ns)
         for key in (m.HEAD,MOMENTUM_SOURCE,'data/volatility-squeeze.json'):
-            self.assertEqual(ns['load_feed'](key,'summary.top_25_overall','subject_ticker'),[])
+            rows=ns['load_feed'](key,'summary.top_25_overall','subject_ticker')
+            self.assertEqual(list(rows),[])
+            self.assertEqual(rows.evidence['status'],'excluded');self.assertEqual(rows.evidence['usable_count'],0)
 
 if __name__=='__main__':unittest.main(verbosity=2)
