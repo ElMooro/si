@@ -4,6 +4,7 @@
  "switched_off": [
   "ecb-auto-updater",
   "ecb-data-daily-updater",
+  "google-trends-agent",
   "justhodl-catalyst-clusters",
   "justhodl-causality-scanner",
   "justhodl-cq-feed",
@@ -113,5 +114,16 @@
   "record": "docs/audit/2026-12-03/engine-triage.md",
   "kept": "the function, data/share-flows.json (recorded 2026-09-25), every recorded artifact under data/capital-structure-research/ and the page share-flows.html stay; nothing is deleted",
   "way_back": "set justhodl-share-flows-daily ENABLED in config/schedule-manifest.json (repository and bucket copy) and live, take the name off switched_off, and enable the workflow capital-structure-source-refresh.yml again"
+ },
+ "switched_off_2026_12_11_made_up_numbers": {
+  "reason": "Khalid, 2026-12-11: \"Fix the next three\" (engine audit item 3: google-trends-agent random data on the sentiment page). His rule: real data only, no fake or demo values.",
+  "engines": {
+   "google-trends-agent": "made up every search-interest value with random numbers; the sentiment page and the orchestrator read it. Replaced by justhodl-google-trends v2.0.0 (real Google Trends, data/google-trends.json). Held at reserved concurrency 0 by the governor (ops 7403)",
+   "ecb-data-daily-updater": "switched off 2026-10-20; it also filled missing ECB values with random numbers, so it is now held by the governor too (ops 7403)",
+   "ofrapi": "switched off and held since 2026-10-20; its OFR stress series was a random walk (ops 7402 checked the hold)"
+  },
+  "record": "aws/ops/reports/latest/ops_7401_made_up_numbers_probe.md, ops_7402_made_up_numbers_retire_dry_run.md, ops_7403_made_up_numbers_retire_apply.md",
+  "kept": "code stays under aws/lambdas/; settings and deployment packages backed up under s3://justhodl-ops-private-857687956942/backups/retire-made-up-numbers-2026-12-11/20261211T043850Z/; nothing deleted",
+  "way_back": "invoke justhodl-spend-governor with {\"action\":\"release_cap\",\"function\":F,\"confirm\":F,\"reason\":...} and take the name off switched_off; for google-trends-agent also restore its orchestrator and Worker routes (removed in commit 5d1033b2)"
  }
 }

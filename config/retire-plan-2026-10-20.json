@@ -19,7 +19,8 @@
   "ecb-data-daily-updater": {
    "triggers": [],
    "tick": "daily-06utc",
-   "hold": false
+   "hold": true,
+   "held": "2026-12-11 (ops 7403): it fills missing values with random numbers"
   },
   "justhodl-catalyst-clusters": {
    "triggers": [
@@ -298,6 +299,13 @@
    ],
    "tick": null,
    "hold": false
+  },
+  "google-trends-agent": {
+   "triggers": [],
+   "tick": null,
+   "hold": true,
+   "added": "2026-12-11",
+   "why": "Khalid, 2026-12-11: \"Fix the next three\". It made up every value with random numbers; replaced by justhodl-google-trends (ops 7401-7403)."
   }
  },
  "delete": {
@@ -500,6 +508,12 @@
   "reason": "Khalid, 2026-12-03 10:38 CT: \"1 - rebuild share flows\"",
   "switch_off": {
    "justhodl-share-flows": "Rebuilt as justhodl-share-flows-desk on the SEC filings the warehouse keeps (the owner's word: \"rebuild share flows\"). This publisher can publish only what the capital-structure source refresh hands it, and that sweep (11,305 FMP requests) has been latched failed since 2026-10-08 and is now switched off; the function has failed every run since"
+  }
+ },
+ "added_2026_12_11_made_up_numbers": {
+  "reason": "Khalid, 2026-12-11: \"Fix the next three\" (audit item 3: engines that make up numbers)",
+  "switch_off": {
+   "google-trends-agent": "made up every search-interest value; replaced by justhodl-google-trends"
   }
  }
 }
