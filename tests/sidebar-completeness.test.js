@@ -28,10 +28,11 @@ test('whole sidebar renders Materials Orders, filters and opens/closes without a
  s.elements.get('sb_q').listeners.input({target:{value:''}});assert.equal((all.innerHTML.match(/<a /g)||[]).length,count);
  vm.runInNewContext(s.source,s.scope);assert.equal(s.elements.size,6);
 });
-test('ticker extension is retained once and unrelated pages make no dynamic script request',()=>{
- assert.deepEqual(mount().scripts,[]);
- const s=mount('ticker.html');assert.deepEqual(s.scripts,['/jh-ticker-desks.js']);
- vm.runInNewContext(s.source,s.scope);assert.deepEqual(s.scripts,['/jh-ticker-desks.js']);
+test('ticker extension is retained once; every page asks once for the engine data list (2026-12-11)',()=>{
+ const E='/jh-engine-pages.js?v=20261211a';
+ assert.deepEqual(mount().scripts,[E]);
+ const s=mount('ticker.html');assert.deepEqual(s.scripts,['/jh-ticker-desks.js',E]);
+ vm.runInNewContext(s.source,s.scope);assert.deepEqual(s.scripts,['/jh-ticker-desks.js',E]);
 });
 test('the complete rejected sidebar marker is retained as a runtime regression',()=>{
  const raw=fs.readFileSync(path.join(__dirname,'fixtures/rejected-sidebar-placeholder.js.txt'));

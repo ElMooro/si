@@ -29,4 +29,5 @@ async function loadData(){
  }catch(error){if(version!==requestVersion)return;RESPONSE=null;el('status').textContent='Investment engine unavailable: '+error.message;el('asof').textContent='As of unavailable';el('count').textContent='';el('rows').innerHTML='<tr><td colspan="6">No verified engine response is available.</td></tr>';el('context').textContent='';el('full').textContent='';el('method').textContent='Method unavailable';}
 }
 el('filter').addEventListener('input',renderRows);el('refresh').addEventListener('click',loadData);loadData();
-</script></body></html>
+</script><script src="/jh-engine-pages.js?v=20261211a" defer></script>
+</body></html>

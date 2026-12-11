@@ -195,7 +195,7 @@ test('the desk pages mount the sheet without touching what they already paint', 
   const wy = read('wyckoff-desk.html'), cap = read('capitulation-desk.html');
   assert.match(wy, /<div class="tabs" id="tabs"><\/div>\n  <div id="jh-tearsheet" data-jh-chrome data-jts="wyckoff" data-jts-flush><\/div>/);
   const scripts = [...wy.matchAll(/<script src="([^"?]+)[^"]*"( defer)?><\/script>/g)].map((x) => x[1] + (x[2] || ''));
-  assert.deepEqual(scripts, ['/capital-view.js', '/jh-wyckoff-scan.js', '/jh-tearsheet.js defer'], 'the scan script is in place before the desk paints; the kit waits for the document');
+  assert.deepEqual(scripts, ['/capital-view.js', '/jh-wyckoff-scan.js', '/jh-tearsheet.js defer', '/jh-engine-pages.js defer'], 'the scan script is in place before the desk paints; the kit waits for the document');
   const own = [...wy.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(own.length, 1, 'the desk keeps one inline script: the one the permission test runs against its baseline');
   assert.equal((own[0][1].match(/\bhook\(\);/g) || []).length, 2, 'after a painted board and after an empty one');

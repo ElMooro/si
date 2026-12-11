@@ -1,0 +1,39 @@
+'use strict';
+// 2026-12-11 (Khalid: "check all data generated be engine is viewable and available in engine feont page"):
+// jh-engine-pages.js lists, for every engine page, the documents its engines write; jh-engine-data.js draws them.
+const test = require('node:test'), assert = require('node:assert'), fs = require('fs'), path = require('path'), vm = require('vm');
+const R = path.join(__dirname, '..'), SRC = fs.readFileSync(path.join(R, 'jh-engine-pages.js'), 'utf8');
+function run(pathname, extra) {
+  const added = [], w = Object.assign({ location: { pathname } }, extra || {});
+  const d = { readyState: 'complete', addEventListener() {}, querySelector: () => null,
+    createElement: () => ({}), head: { appendChild: (s) => added.push(s) } };
+  vm.runInNewContext(SRC, { window: w, document: d });
+  return { w, added };
+}
+test('the map is ASCII and every row is [document, engine, hidden, fields, KB]', () => {
+  assert.equal([...SRC].findIndex((c) => c.charCodeAt(0) > 127), -1);
+  const M = JSON.parse(SRC.match(/var M = (\{.*\});\n/)[1]);
+  assert.ok(Object.keys(M).length > 300);
+  for (const [route, rows] of Object.entries(M)) {
+    assert.match(route, /^[a-z0-9_\/.-]+\.html$/);
+    for (const r of rows) {
+      assert.equal(r.length, 5); assert.equal(typeof r[0], 'string'); assert.match(r[1], /^[a-z0-9-]+$/);
+      assert.ok(r[2] >= 0 && r[2] <= r[3] && r[4] >= 0, route + ' ' + r[0]);
+    }
+  }
+  // left to their own builders: the Khalid pages (his 2026-09-04 directive), the chart, the home page and the engine browsers
+  for (const r of ['khalid.html', 'khalidrisk.html', 'index.html', 'chart.html', 'workspace.html', 'engines.html']) assert.ok(!M[r], r);
+  // pages that already mount the engine-data kit by hand keep their own section
+  for (const r of ['why.html', 'insiders.html', 'plumbing.html']) assert.ok(!M[r], r);
+});
+test('a listed page loads the kit once; an unlisted page does nothing', () => {
+  const a = run('/yield-curve.html');
+  assert.ok(Array.isArray(a.w.__jhEnginePages) && a.w.__jhEnginePages.length > 0);
+  assert.equal(a.added.length, 1); assert.match(a.added[0].src, /^\/jh-engine-data\.js\?v=/);
+  const b = run('/no-such-page.html');
+  assert.equal(b.w.__jhEnginePages, undefined); assert.equal(b.added.length, 0);
+  const c = run('/crypto/');
+  assert.ok(c.w.__jhEnginePages, 'a folder page resolves to its index.html');
+  let called = 0; const e = run('/yield-curve.html', { JHEngineData: { auto: () => called++ } });
+  assert.equal(called, 1); assert.equal(e.added.length, 0);
+});

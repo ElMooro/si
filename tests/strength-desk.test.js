@@ -364,7 +364,7 @@ test('strong.html: the two market-wide sections come first, every section the de
     'today-h', 'today-meta', 'today-sub', 'today-kpis', 'today-bars', 'today-key', 'carried-h', 'carried-mode', 'carried', 'carried-note', 'today-group', 'today-groups',
     'names-meta', 'names-kind', 'names-scope', 'names-out', 'names-rank', 'names-show', 'names-view', 'names-sector', 'names-q', 'names-reset', 'names-csv', 'names-tbl', 'names-more', 'names-aside']) assert.ok(html.includes(`id="${id}"`), id);
   const scripts = [...html.matchAll(/<script src="([^"?]+)/g)].map(m => m[1]);
-  assert.deepEqual(scripts, ['/private-artifacts.js', '/jh-nav-drawer.js', '/jh-desk-core.js', '/jh-strong-engine.js', '/jh-strong-today.js', '/jh-tearsheet.js']);
+  assert.deepEqual(scripts, ['/private-artifacts.js', '/jh-nav-drawer.js', '/jh-desk-core.js', '/jh-strong-engine.js', '/jh-strong-today.js', '/jh-tearsheet.js', '/jh-engine-pages.js']);
   assert.doesNotMatch(html, /#26ffaf|#ff5577|rgba\(38,255,175/, 'colours come from the theme tokens');
   assert.match(html, /<a href="\/leaders\.html">Leaders<\/a>/);
   assert.match(html, /STRENGTH vs S/);

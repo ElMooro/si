@@ -186,5 +186,6 @@ h+='</div><div style="text-align:center;padding:12px;font-size:9px;color:var(--t
 function updateStatus(){var c=(CONFIG.metrics||[]).filter(function(m){return m.enabled!==false}).length;var extra='';if(analysisUsable()&&AI.risk_regime)extra+=' | '+AI.risk_regime.stance;if(analysisUsable()&&AI.crypto_outlook)extra+=' | BTC: '+AI.crypto_outlook.btc_regime;document.getElementById('statusLeft').textContent='KA v2.0 | '+(snapshotState(DATA)==='CURRENT'?(DATA.status||'CURRENT'):snapshotState(DATA))+' | '+c+' metrics | Risk: '+(snapshotState(DATA)==='CURRENT'?(DATA.risk_index??'--'):'--')+extra;document.getElementById('statusRight').textContent=DATA.generated?new Date(DATA.generated).toLocaleString():''}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeAddModal()});loadAll();setInterval(loadAll,300000);setInterval(expireDisplayedSnapshot,30000);
 </script>
+<script src="/jh-engine-pages.js?v=20261211a" defer></script>
 </body>
 </html>

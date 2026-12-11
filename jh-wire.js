@@ -120,3 +120,14 @@
     });
   });
 })();
+(function(){
+  /* 2026-12-11 (Khalid: "check all data generated be engine is viewable and available in engine feont page"): every
+     engine page gets an "Engine data" section listing each document its engines write (jh-engine-pages.js decides
+     whether this page is one; jh-engine-data.js draws it). */
+  if(window.__jhEnginePagesHook)return;
+  window.__jhEnginePagesHook=true;
+  var s=document.createElement("script");
+  s.src="/jh-engine-pages.js?v=20261211a";
+  s.defer=true;
+  document.head.appendChild(s);
+})();
