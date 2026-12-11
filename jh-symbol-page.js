@@ -94,6 +94,7 @@
           '<text x="4" y="' + (H - 4) + '" fill="#787b86" font-size="11">' + new Date(b[0].time * 1000).toISOString().slice(0, 10) + '</text><text x="' + (W - 130) + '" y="' + (H - 4) + '" fill="#787b86" font-size="11">' + new Date(b[b.length - 1].time * 1000).toISOString().slice(0, 10) + "</text>" +
           '<line data-k="cx" x1="0" x2="0" y1="0" y2="' + (H - 20) + '" stroke="#787b86" stroke-dasharray="3 3" visibility="hidden"/></svg>' +
           '<div class="mu" style="font-size:12px;margin-top:2px">' + r + " change " + sp(chg) + "</div>";
+        try { if (b.length >= 6) (window.__jhcmQ = window.__jhcmQ || []).push([box, { x: b.map(function (x) { return x.time; }), series: [b.map(function (x) { return +x.close; })], names: [T], colors: [col], label: T + " price" }]); } catch (e) {}
         var svg = box.querySelector("svg"), tip = host.querySelector(".sp-tip"), cx = svg.querySelector('[data-k="cx"]');
         svg.onmousemove = function (ev) {
           var rc = svg.getBoundingClientRect(), fx = (ev.clientX - rc.left) / rc.width * W, i = Math.max(0, Math.min(b.length - 1, Math.round(fx / (W - 60) * (b.length - 1))));
@@ -401,6 +402,7 @@
     body.innerHTML = "<h2>Fund flows <span>as of " + esc(fh.asof || d[d.length - 1]) + " · " + esc(fh.source || "") + " · history from " + esc(fh.from || fh.d[0]) + '</span></h2><div class="sp-grid">' + P.map(function (x) { return "<div><small>" + x[0] + "</small><b>" + (x[1] == null ? "—" : sg(x[1], (x[1] > 0 ? "+" : "") + big(x[1]))) + "</b></div>"; }).join("") + "</div>" +
       '<div class="sp-chart"><div class="mu" style="font-size:12px;margin:2px 4px 4px">Daily net creations/redemptions (bars) and cumulative flow over the last ' + n + ' sessions (line)</div><svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="ETF flows"><line x1="0" x2="' + W + '" y1="' + H / 2 + '" y2="' + H / 2 + '" stroke="#363a45"/>' + bz + '<path d="' + line + '" fill="none" stroke="#2962ff" stroke-width="1.6"/></svg></div>' +
       '<div class="sp-tw"><table><tr><th>Date</th><th>Net flow</th></tr>' + fh.d.slice(-30).reverse().map(function (x, i) { var v = fh.f[fh.f.length - 1 - i]; return "<tr><td>" + esc(x) + "</td><td>" + (ok(v) ? sg(+v, (v > 0 ? "+" : "") + big(+v)) : "—") + "</td></tr>"; }).join("") + "</table></div>";
+    try { var fc = body.querySelector(".sp-chart"); if (fc && n >= 6) (window.__jhcmQ = window.__jhcmQ || []).push([fc, { x: d, series: [f.map(function (v) { return ok(v) ? +v : null; }), cum], names: ["Daily flow", "Cumulative"], colors: ["#089981", "#2962ff"], label: T + " fund flows" }]); } catch (e) {}
   }
 
   function dividends() {

@@ -122,7 +122,9 @@ fetch("https://justhodl.ai/data/trend-reversal.json",{cache:"no-store"}).then(r=
   sv+=`<circle cx="${X(ds.length-1)}" cy="${Y(last.bottom_pct||0)}" r="3.4" fill="var(--buy)"/><text x="${X(ds.length-1)+6}" y="${Y(last.bottom_pct||0)+3}" fill="var(--buy)" font-size="10">▼${last.bottom_pct}%</text>`;
   ds.forEach((x,i)=>{sv+=`<rect x="${(X(i)-4).toFixed(1)}" y="${pt}" width="8" height="${Hh-pt-pb}" fill="transparent"><title>${x.d} · tops ${(x.breadth||{}).top_pct}% · bottoms ${(x.breadth||{}).bottom_pct}%</title></rect>`;
    if(i===0||i===ds.length-1||i%Math.ceil(ds.length/6)===0)sv+=`<text x="${X(i)}" y="${Hh-6}" fill="var(--tx2)" font-size="9" text-anchor="middle">${x.d.slice(5)}</text>`;});
-  svg.innerHTML=sv;}).catch(()=>{});})();
+  svg.innerHTML=sv;
+  try{const bv=k=>ds.map(x=>{const v=(x.breadth||{})[k];return typeof v==="number"?v:null});(window.__jhcmQ=window.__jhcmQ||[]).push([svg.parentElement,{x:ds.map(x=>x.d),series:[bv("top_pct"),bv("bottom_pct")],names:["Tops","Bottoms"],colors:["#ff6b6b","#3fd08c"],label:"Reversal breadth",svg:svg}]);}catch(e){}
+ }).catch(()=>{});})();
  document.getElementById("secgrid").innerHTML=(d.sectors||[]).map(s0=>`<div class="sect" data-sec="${esc(s0.sector)}">
    <div class="nm">${esc(s0.sector)}</div><div class="vs">n=${s0.n} · avg ${s0.avg_score}</div>
    <div class="bb"><div style="width:${s0.top_pct}%;background:var(--avd)" title="top ${s0.top_pct}%"></div><div style="flex:1"></div><div style="width:${s0.bottom_pct}%;background:var(--buy)" title="bottom ${s0.bottom_pct}%"></div></div>

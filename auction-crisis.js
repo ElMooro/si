@@ -335,6 +335,7 @@ function renderCompositeChart() {
   }
 
   $('composite-chart').innerHTML = svg;
+  try { const cc = $('composite-chart'); if (cc && cc.parentNode) (window.__jhcmQ = window.__jhcmQ || []).push([cc.parentNode, { svg: cc, x: series.map(r => r?.date), series: [series.map(r => scoreValue(r?.composite))], names: ['Composite'], colors: ['#00d4ff'], label: 'Composite score' }]); } catch (e) {}
 }
 
 function referenceCatalog() {

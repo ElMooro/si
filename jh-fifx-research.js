@@ -125,6 +125,7 @@
         table(['Observation / window','Estimate','Prior-only z-score','Midrank percentile','Missing rows / max gap','Baseline'],part.map(r=>[esc((r.start_date?r.start_date+' → ':'')+r.date),esc(display(r.estimate)),esc(display(r.baseline?.z_score)),esc(display(r.baseline?.midrank_percentile)),esc(r.change_count?(r.missing_rows_inside_window+' / '+r.max_interval_days+' days'):'Reported index level'),esc(r.baseline?.status)]));
       el('pagination').textContent=(rows.length?offset+1:0)+'–'+Math.min(offset+50,rows.length)+' of '+rows.length+' retained rows';el('newer').disabled=offset===0;el('older').disabled=offset+50>=rows.length;
       el('chart').innerHTML=chart(rows,original,readable(original?whole.specification.source_unit:whole.specification.measurement_unit));
+      try{const ys=rows.map(r=>{const y=original?(typeof r.value==='string'&&r.value.trim()!==''&&r.value!=='.'&&Number.isFinite(Number(r.value))?Number(r.value):null):r.estimate?.value;return number(y)?y:null;});(root.__jhcmQ=root.__jhcmQ||[]).push([el('chart'),{x:rows.map(r=>r.date),series:[ys],names:[sid],colors:['#22d3ee'],label:LABELS[sid]||sid}]);}catch(e){}
     }
     function render(){
       if(!packet)return;const sid=el('series').value,row=packet.series[sid],available=fresh(packet,sid),current=available?row.current:null;

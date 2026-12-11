@@ -409,6 +409,11 @@
     $("hist-key").innerHTML = mode === "spread" ? '<span><i class="k-line"></i>median one-session spread of all listed stocks</span>' :
       '<span><i class="k-line"></i>median stock</span><span><i class="k-band"></i>the middle half of all stocks (25th to 75th percentile)</span>';
     chartState = g;
+    try {
+      if (g.pts.length >= 6) (w.__jhcmQ = w.__jhcmQ || []).push([host, { x: g.pts.map(function (h) { return h.date; }),
+        series: [g.pts.map(g.val)].concat(g.band ? [g.pts.map(function (h) { return isNum(h.p25) ? h.p25 : null; }), g.pts.map(function (h) { return isNum(h.p75) ? h.p75 : null; })] : []),
+        names: [mode === "spread" ? "Median day spread" : "Median stock"].concat(g.band ? ["25th pct", "75th pct"] : []), label: mode === "spread" ? "Median day spread" : "Median 21-session volatility" }]);
+    } catch (e) {}
     var svg = host.querySelector("svg"), tip = $("hist-tip");
     function show(i) {
       i = Math.max(0, Math.min(g.pts.length - 1, i));

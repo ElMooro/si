@@ -217,6 +217,10 @@
       Object.keys(CHARTS).forEach(function (id) {
         var el = $("rh-" + id);
         if (el) el.innerHTML = (lineSvg(D, id, wide(el)) || '<p class="rh-note">Not in this reading.</p>') + '<p class="rh-fine">' + esc(CHARTS[id].note) + "</p>";
+        try {
+          var cd = el && chartData(D, id);
+          if (cd && el.querySelector("svg")) (win.__jhcmQ = win.__jhcmQ || []).push([el, { svg: el.querySelector("svg.rh-chart") || undefined, x: cd.keys, series: cd.series.map(function (s) { return s.values; }), names: cd.series.map(function (s) { return s.name; }), colors: cd.series.map(function (s) { return s.ink; }), label: CHARTS[id].title }]);
+        } catch (e) {}
       });
     }
     function draw() {

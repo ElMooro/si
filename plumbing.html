@@ -447,6 +447,7 @@ function openChart(id){
   const pol = h.polarity===1?'higher = more stress':h.polarity===-1?'lower = more stress':'';
   document.getElementById('chartHead').innerHTML=`<div style="font-size:15px;font-weight:600">${h.label||id} <span style="color:var(--text-dim);font-size:12px">· ${id} · ${h.layer}</span></div><div style="font-family:ui-monospace,monospace;font-size:11px;color:var(--text-dim);margin:3px 0 8px">${pts.length} mo · ${pts[0][0]} → ${pts[pts.length-1][0]}${pol?' · '+pol:''}${h.interp?' · '+h.interp:''}</div>`;
   document.getElementById('chartWrap').innerHTML=svg;
+  try{if(pts.length>=6)(window.__jhcmQ=window.__jhcmQ||[]).push([document.getElementById('chartWrap'),{x:pts.map(p=>p[0]),series:[pts.map(p=>p[1])],names:[''],colors:['#facc15'],label:h.label||id,svg:document.getElementById('bigSvg')}]);}catch(e){}
   document.getElementById('chartFoot').innerHTML=`<div style="font-family:ui-monospace,monospace;font-size:10px;color:var(--text-muted);margin-top:8px">Red bands = historical crises (Asian/LTCM, dot-com, GFC, euro debt, China/oil, COVID, rate shock, SVB). Move your mouse over the chart to read the exact date &amp; value. Monthly sampling; series shown from its earliest available date.</div>`;
   document.getElementById('chartModal').style.display='flex';
   const svgEl=document.getElementById('bigSvg'), ov=document.getElementById('chOv');

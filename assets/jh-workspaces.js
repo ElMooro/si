@@ -2619,6 +2619,17 @@ class MacroData {
     }
   }
 
+  /* hand the big chart's level series to the chart-view switch (Value / % chg / YoY %, /jh-chart-modes.js) */
+  static handFocusChart(box, ctx) {
+    try {
+      const h = ctx.hist, svg = box.querySelector('svg');
+      if (!h || !h.t || h.t.length < 6 || !svg) return;
+      const x = Array.from(h.t, d => this.isoOf(d)), y = Array.from(h.v, v => Number.isFinite(v) ? v : null);
+      (window.__jhcmQ = window.__jhcmQ || []).push([box, { x, series: [y], svg, names: [ctx.item.symbol || ''], label: ctx.item.title || ctx.item.symbol || '' }]);
+      if (!window.JHChartModes && !document.querySelector('script[src*="jh-chart-modes.js"]')) { const s = document.createElement('script'); s.src = '/jh-chart-modes.js?v=20261211'; s.defer = true; document.head.appendChild(s); }
+    } catch (e) {}
+  }
+
   /* the big chart of the full-screen view: as the card behind it is drawn, with the same two buttons where the desk offers them */
   static paintFocusChart() {
     const ctx = this.focusCtx, box = document.getElementById('macro-focus-chartbox');
@@ -2628,6 +2639,7 @@ class MacroData {
     box.innerHTML = scale
       ? this.historySvg(st.y, ctx.turns, { w: 1200, h: 520, units: '%', big: true, spx: ctx.spx, yoy: scale })
       : this.historySvg(ctx.hist, ctx.turns, { w: 1200, h: 520, units: ctx.item.units, big: true, spx: ctx.spx, ended: this.endedBefore(ctx.metric) });
+    this.handFocusChart(box, ctx);
     const bar = document.getElementById('macro-focus-view');
     if (!bar || !st) return;
     box.dataset.view = scale ? 'yoy' : 'level';

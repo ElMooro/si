@@ -529,6 +529,15 @@
   function wdKey(src, id) { return WD + src + "/" + String(id).replace(/[^A-Za-z0-9._-]/g, function (c) { var h = c.charCodeAt(0).toString(16); return "~" + (h.length < 2 ? "0" + h : h); }) + ".json"; }
   function quant(sorted, p) { if (!sorted.length) return null; var i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return sorted[lo] + (sorted[hi] - sorted[lo]) * (i - lo); }
   function yearOf(p) { return +String(p).slice(0, 4); }
+  /* hand the drawn line to the chart-view switch (Value / % chg / YoY %) once the sheet is in the page */
+  var wdSeq = 0;
+  function wdHand(key, periods, vals) {
+    try {
+      if (typeof document === "undefined" || typeof setTimeout !== "function" || periods.length < 6) return;
+      var x = periods.map(function (p) { var s = String(p), m = /^(\d{4})-?M(\d{2})$/.exec(s); return m ? m[1] + "-" + m[2] : s; }), y = vals.map(function (v) { return isNum(v) ? v : null; });
+      setTimeout(function () { try { var box = document.querySelector("div[data-jhcm-k='" + key + "']"), W = typeof window !== "undefined" ? window : null; if (W && box && box.querySelector("svg")) (W.__jhcmQ = W.__jhcmQ || []).push([box, { x: x, series: [y], colors: ["#F0B429"] }]); } catch (e) {} }, 0);
+    } catch (e) {}
+  }
   /* one line over every period a figure exists for; a gap stays a gap; projections are drawn dashed */
   function wdLine(periods, vals, from, fig) {
     var W = 1000, H = 190, L = 64, R = 10, T = 12, B = 22, pts = [], lo = Infinity, hi = -Infinity, i, n = periods.length, d = "", dp = "", open = false, x, y;
@@ -543,11 +552,12 @@
       if (from != null && i > from) dp += (dp ? "L" : "M" + X(from).toFixed(1) + " " + Y(vals[from]).toFixed(1) + "L") + x + " " + y;
       else { d += (open ? "L" : "M") + x + " " + y; open = true; }
     }
-    return "<svg viewBox='0 0 " + W + " " + H + "' class='jwd-line' role='img' aria-label='History' style='width:100%;height:auto;display:block;margin:8px 0 2px'>" +
+    var key = "wd" + (++wdSeq); wdHand(key, periods, vals);
+    return "<div data-jhcm-k='" + key + "'><svg viewBox='0 0 " + W + " " + H + "' class='jwd-line' role='img' aria-label='History' style='width:100%;height:auto;display:block;margin:8px 0 2px'>" +
       (lo < 0 && hi > 0 ? "<line x1='" + L + "' x2='" + (W - R) + "' y1='" + Y(0).toFixed(1) + "' y2='" + Y(0).toFixed(1) + "' stroke='#3A3628' stroke-width='1'/>" : "") +
       "<path d='" + d + "' fill='none' stroke='#F0B429' stroke-width='2' stroke-linejoin='round'/>" + (dp ? "<path d='" + dp + "' fill='none' stroke='#F0B429' stroke-width='2' stroke-dasharray='4 4' stroke-linejoin='round'/>" : "") +
       "<text x='" + (L - 8) + "' y='" + (T + 4) + "' font-size='11' fill='#8d8672' text-anchor='end'>" + esc(fig(hi)) + "</text><text x='" + (L - 8) + "' y='" + (H - B + 3) + "' font-size='11' fill='#8d8672' text-anchor='end'>" + esc(fig(lo)) + "</text>" +
-      "<text x='" + X(pts[0]).toFixed(1) + "' y='" + (H - 5) + "' font-size='11' fill='#8d8672'>" + esc(periods[pts[0]]) + "</text><text x='" + X(pts[pts.length - 1]).toFixed(1) + "' y='" + (H - 5) + "' font-size='11' fill='#8d8672' text-anchor='end'>" + esc(periods[pts[pts.length - 1]]) + "</text></svg>";
+      "<text x='" + X(pts[0]).toFixed(1) + "' y='" + (H - 5) + "' font-size='11' fill='#8d8672'>" + esc(periods[pts[0]]) + "</text><text x='" + X(pts[pts.length - 1]).toFixed(1) + "' y='" + (H - 5) + "' font-size='11' fill='#8d8672' text-anchor='end'>" + esc(periods[pts[pts.length - 1]]) + "</text></svg></div>";
   }
   function worldModel(doc, ctx) {
     if (!doc || !doc.periods || !doc.periods.length || !doc.rows) return null;

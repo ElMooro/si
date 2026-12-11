@@ -662,7 +662,8 @@
       days.forEach(function (dd, i) { if (dd >= from) idx.push(i); });
       var built = timePanels(idx.map(function (i) { return days[i]; }), [{ title: "Billions of dollars; above zero is a bet on the dollar", h: 230, zero: true, fmt: function (v) { return fmtNum(v, 0, true); },
         series: [{ name: "Large speculators", color: C.s1, values: idx.map(function (i) { return bet.spec[i]; }), forceKey: true }, { name: "Hedge funds", color: C.s2, values: idx.map(function (i) { return bet.fast[i]; }) }] }], { w: widthOf(1.7 / 2.7), aria: "The bet on the dollar through time" });
-      timeGeoms["cd-dollar-chart"] = { geom: built.geom, dates: idx.map(function (i) { return bet.dates[i]; }), read: function (k) { return "Large speculators " + fmtNum(bet.spec[idx[k]], 1, true) + "bn · hedge funds " + fmtNum(bet.fast[idx[k]], 1, true) + "bn"; } };
+      timeGeoms["cd-dollar-chart"] = { geom: built.geom, dates: idx.map(function (i) { return bet.dates[i]; }), read: function (k) { return "Large speculators " + fmtNum(bet.spec[idx[k]], 1, true) + "bn · hedge funds " + fmtNum(bet.fast[idx[k]], 1, true) + "bn"; },
+        modes: { x: idx.map(function (i) { return bet.dates[i]; }), series: [idx.map(function (i) { return bet.spec[i]; }), idx.map(function (i) { return bet.fast[i]; })], names: ["Large speculators", "Hedge funds"], colors: [C.s1, C.s2], label: "Bet on the dollar, $bn" } };
       s += '<div class="cd-bar2">' + chips("dspan", [["1y", "1Y"], ["3y", "3Y"], ["5y", "5Y"], ["10y", "10Y"], ["all", "All"]], st.dspan) + '<span class="cd-read" id="cd-dollar-read"></span></div>';
       s += '<div class="cd-two wide"><div class="cd-card pad" id="cd-dollar-chart">' + built.svg + "</div><div class=\"cd-card pad\">";
       if (now) {
@@ -854,7 +855,9 @@
       if (fg.tl) panels.push({ title: lbl[focus] + ": number of traders", h: 90, zero: true, fmt: function (v) { return String(Math.round(v)); }, series: [{ name: "Long", color: fc, values: cut(fg.tl), forceKey: true, width: 1.6 }, { name: "Short", color: fc, values: cut(fg.ts), dash: "4 3", width: 1.6 }] });
       if (blk.conc && blk.conc.l4.some(num)) panels.push({ title: "Four largest traders, net, % of open interest", h: 90, zero: true, fmt: function (v) { return fmtNum(v, 0); }, series: [{ name: "Long", color: C.high, values: cut(blk.conc.l4), forceKey: true, width: 1.6 }, { name: "Short", color: C.low, values: cut(blk.conc.s4), width: 1.6 }] });
       var W = Math.max(300, Math.floor(el.clientWidth || 1100) - 62), built = timePanels(idx.map(function (i) { return days[i]; }), panels, { w: W, aria: m.name + " through time" });
-      timeGeoms["cd-sheet-chart"] = { geom: built.geom, dates: idx.map(function (i) { return blk.dates[i]; }), panels: panels, read: function (k) {
+      var mx = panels[0].fmt === fmtPrice ? [panels[0].series[0].values] : [], mn = mx.length ? [sheet.px.label] : [], mc = mx.length ? [C.ink] : [];
+      timeGeoms["cd-sheet-chart"] = { geom: built.geom, dates: idx.map(function (i) { return blk.dates[i]; }), panels: panels,
+        modes: { x: idx.map(function (i) { return blk.dates[i]; }), series: mx.concat([cut(blk.oi)]), names: mn.concat(["Open interest"]), colors: mc.concat([C.s1]), label: m.name }, read: function (k) {
         return panels.map(function (p) { return p.series.map(function (sr) { return (p.series.length > 1 || sr.forceKey ? sr.name + " " : p.title.split(",")[0].split(":")[0] + " ") + (p.fmt || fmtInt)(sr.values[k]); }).join(" / "); }).slice(0, 4).join(" · ");
       } };
       var s = '<div class="cd-bar2"><span class="cd-ctl-l">Groups</span>' + chips("set", [["legacy", "Legacy (since " + sheet.legacy.dates[0].slice(0, 4) + ")"]].concat(sheet.detail ? [["detail", (sheet.detail.report === "tff" ? "Financial" : "Disaggregated") + " (since " + sheet.detail.dates[0].slice(0, 4) + ")"]] : []), setName) +
@@ -931,6 +934,7 @@
         var box = $(id), tg = timeGeoms[id];
         if (!box || box.getAttribute("data-bound")) return;
         box.setAttribute("data-bound", "1");
+        try { if (tg.modes && root) (root.__jhcmQ = root.__jhcmQ || []).push([box, tg.modes]); } catch (e) {}
         var svg = box.querySelector("svg"), cross = box.querySelector(".cd-cross"), readEl = $(id.replace("-chart", "-read"));
         function move(ev) {
           var rect = svg.getBoundingClientRect(), g = tg.geom, vx = (ev.clientX - rect.left) / rect.width * (g.padL + g.plotW + 12), day = g.x0 + (vx - g.padL) / g.plotW * (g.x1 - g.x0);

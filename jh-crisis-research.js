@@ -43,12 +43,19 @@
   html+='<section><h2>Methodology and related research</h2><details><summary>Definitions, source families and limits</summary><ul>'+Object.values(p.methodology||{}).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul><ul>'+Object.entries((p.dependency_graph||{}).source_families||{}).map(([name,ids])=>'<li>'+esc(name.replaceAll('_',' '))+': '+esc(ids.join(', '))+'</li>').join('')+'</ul></details><details><summary>Existing engine context ('+Object.keys(p.context||{}).length+' sources)</summary><p>Metadata and links preserve the earlier inputs. Their scores do not vote here; complete prior responses are retained for audit.</p><ul>'+Object.entries(p.context||{}).map(([name,c])=>'<li>'+link(c.source||'data/'+name+'.json',name)+' · '+esc(c.source_generated_at||'Unavailable')+' · '+esc(c.declared_quality||c.verification||'Unavailable')+'</li>').join('')+'</ul></details><p><a href="/crisis.html">Crisis plumbing</a> · <a href="/capitulation.html">Capitulation</a> · <a href="/china-liquidity.html">China liquidity</a> · <a href="/bank-stress.html">Bank funding</a> · <a href="/leading-markets.html">Leading markets</a> · <a href="/ciss.html">ECB research</a></p></section>';
   return html;
  }
+ function handOver(target,p,options){
+  try{if(!valid(p))return;const fig=target.querySelector('#crisis-history figure');if(!fig||!fig.querySelector('svg'))return;const all={...p.measurements};if(p.ciss)all.ECB_CISS=p.ciss;
+   const sid=Object.hasOwn(all,options.series)?options.series:Object.hasOwn(all,'SOFR')?'SOFR':Object.keys(all)[0],r=all[sid]||{},win=[63,252,2000].includes(Number(options.window))?Number(options.window):63;
+   const data=(Array.isArray(r.history)?r.history:[]).slice(-win).filter(x=>/^\d{4}-\d{2}-\d{2}$/.test(x.date||''));if(data.length<6)return;
+   (window.__jhcmQ=window.__jhcmQ||[]).push([fig,{x:data.map(x=>x.date),series:[data.map(x=>number(x.value_decimal))],names:[sid==='ECB_CISS'?'ECB CISS':sid],label:r.label||sid}]);
+  }catch(e){}
+ }
  let generation=0,ageTimer;
  async function start(){
   const target=document.getElementById('crisis-research');if(!target)return;const serial=++generation;clearTimeout(ageTimer);
   const ctl=new AbortController(),timeout=setTimeout(()=>ctl.abort(),30000);target.innerHTML='<p class="loading">Loading original-source Crisis research…</p>';
   try{const response=await fetch('/data/crisis-composite.json',{cache:'no-store',signal:ctl.signal});if(!response.ok)throw new Error('HTTP '+response.status);const packet=await response.json();if(serial!==generation)return;
-   const options={series:'SOFR',window:63};const draw=()=>{if(serial===generation)target.innerHTML=render(packet,options);};draw();
+   const options={series:'SOFR',window:63};const draw=()=>{if(serial===generation){target.innerHTML=render(packet,options);handOver(target,packet,options);}};draw();
    target.onchange=event=>{const id=event.target.id;if(!['crisis-series','crisis-window'].includes(id))return;options[id==='crisis-series'?'series':'window']=event.target.value;draw();document.getElementById(id)?.focus();};
    target.onclick=event=>{if(event.target.closest('[data-crisis-refresh]'))start();};
    const expire=Date.parse(packet.generated_at)+8*3600000-Date.now();if(Number.isFinite(expire)&&expire>=0)ageTimer=setTimeout(draw,Math.min(expire+1000,8*3600000));

@@ -13,6 +13,8 @@
    $('detail').innerHTML=api.detail(packet,selected,at,pinned);$('evidence').innerHTML=view.evidence;$('gaps').innerHTML=view.gaps;
    $('fails').innerHTML=api.fails(packet,at,pinned);$('vintages').innerHTML=api.vintages(packet);$('retention').innerHTML=api.retention(packet);
    $('permanent').href+='&item='+encodeURIComponent(selected);$('chart').innerHTML=history?api.chart(history,range):'<p>Select a measurement to inspect its retained history.</p>';
+   try{if(history&&history.frequency!=='quote'&&$('chart').querySelector('svg')){const di=history.columns.indexOf('date'),vi=history.columns.indexOf('value_decimal');let cr=history.rows.map(r=>({date:r[di],v:r[vi]===null?null:Number(r[vi])}));if(range)cr=cr.slice(-range);
+    if(di>=0&&vi>=0&&cr.length>=6)(window.__jhcmQ=window.__jhcmQ||[]).push([$('chart'),{x:cr.map(r=>String(r.date).slice(0,10)),series:[cr.map(r=>Number.isFinite(r.v)?r.v:null)],names:[String(history.id)],colors:['#d5b372'],label:history.id+' · '+history.unit}]);}}catch(e){}
    const hist=api.history(history,page);page=hist.page;$('history').innerHTML=hist.html;$('page-count').textContent=`${hist.count} reported dates · page ${page+1} of ${hist.pages}`;$('prev').disabled=page===0;$('next').disabled=page+1>=hist.pages;
   }
   async function select(value,focus=true){

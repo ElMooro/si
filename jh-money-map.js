@@ -600,7 +600,11 @@
     var g = st.gs, list = sortFunds(members(funds, doc, g.kind, g.id), g.sort, g.dir);
     return '<h2 style="margin:12px 0 6px">' + int(list.length) + " funds \u00b7 click a column to sort it, again to turn it round</h2>" + '<div style="max-height:52vh;overflow:auto">' + tableHtml(list, SHEET_COLS, 0, list.length, g.sort, g.dir) + "</div>";
   }
-  function bind(svg, series, kind) { if (svg) svg.__series = { dates: series.dates, values: series.values, kind: kind || "flow" }; }
+  function bind(svg, series, kind, label) {
+    if (!svg) return;
+    svg.__series = { dates: series.dates, values: series.values, kind: kind || "flow" };
+    try { (root.__jhcmQ = root.__jhcmQ || []).push([svg.parentNode, { svg: svg, x: series.dates, series: [series.values], names: [kind === "assets" ? "Assets" : "Flow"], colors: [pal().up], label: label || svg.getAttribute("aria-label") || "" }]); } catch (e) {}
+  }
   function groupSheet(kind, id) {
     var k = KIND[kind], g = ((doc.groups || {})[kind] || []).filter(function (x) { return x.id === id; })[0];
     if (!g) return;
@@ -638,8 +642,8 @@
       if (!own) { box.innerHTML = '<div class="mm-empty">Its own days are not in the published history.</div>'; return; }
       var notes = Object.keys(own.x || {}).sort().map(function (d) { return "<li><b>" + esc(d) + "</b> " + esc(own.x[d]) + "</li>"; }).join("");
       var flows = { dates: sh.dates, values: own.f.map(function (v) { return v || 0; }) }, assets = { dates: sh.dates, values: own.a.map(function (v) { return v || 0; }) };
-      box.innerHTML = '<h2 style="margin:12px 0 4px">Its flow, a day at a time</h2>' + chartSvg(flows, pal(), { h: 190, label: t + " daily flow" })
-        + '<h2 style="margin:12px 0 4px">Its assets (shares \u00d7 NAV)</h2>' + chartSvg(assets, pal(), { h: 150, cumulative: true, label: t + " assets" })
+      box.innerHTML = '<h2 style="margin:12px 0 4px">Its flow, a day at a time</h2>' + '<div>' + chartSvg(flows, pal(), { h: 190, label: t + " daily flow" }) + "</div>"
+        + '<h2 style="margin:12px 0 4px">Its assets (shares \u00d7 NAV)</h2><div>' + chartSvg(assets, pal(), { h: 150, cumulative: true, label: t + " assets" }) + "</div>"
         + (notes ? '<h2 style="margin:12px 0 4px">Days with a note</h2><ul class="mm-list">' + notes + "</ul>" : "");
       var svgs = box.querySelectorAll("svg");
       bind(svgs[0], flows); bind(svgs[1], assets, "assets");

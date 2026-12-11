@@ -362,6 +362,7 @@
       doc.getElementById("fp-assets").innerHTML = assetsView(a);
       doc.getElementById("fp-flows").innerHTML = flowsView(a) || '<p class="fp-none">The ETF flows are not readable right now.</p>';
       doc.getElementById("fp-leverage").innerHTML = leverageView(a) || '<p class="fp-none">The leverage panel is not readable right now.</p>';
+      try { var mh = ((((a || {}).leverage || {}).margin_debt || {}).history) || [], ms = doc.querySelector('#fp-leverage svg[aria-label="Margin debt by month"]'); if (ms && mh.length) (win.__jhcmQ = win.__jhcmQ || []).push([ms.parentNode, { svg: ms, x: mh.map(function (x) { return x.date; }), series: [mh.map(function (x) { return num(x.b); })], names: ["Margin debt $B"], label: "Margin debt (FINRA)" }]); } catch (e) {}
     });
   }
   function drawEtfs(keepFocus) {
@@ -468,7 +469,10 @@
       doc.getElementById("fp-sectors").innerHTML = sectors(d);
       doc.getElementById("fp-about").innerHTML = sourcesNote(d);
     });
-    get(HIST).then(function (hd) { doc.getElementById("fp-history").innerHTML = history(hd); });
+    get(HIST).then(function (hd) {
+      doc.getElementById("fp-history").innerHTML = history(hd);
+      try { var hr = ((hd || {}).rows || []).filter(function (r) { return r.date; }), hs = doc.querySelector("#fp-history svg"); if (hs) (win.__jhcmQ = win.__jhcmQ || []).push([hs.parentNode, { svg: hs, x: hr.map(function (r) { return r.date; }), series: ["buying_pct", "selling_pct", "tape_acc_pct", "tape_dist_pct"].map(function (k) { return hr.map(function (r) { return num(r[k]); }); }), names: ["Buying", "Selling", "Tape acc", "Tape dist"], label: "Footprint shares" }]); } catch (e) {}
+    });
     drawAssets();
     drawEtfs();
     drawAll();

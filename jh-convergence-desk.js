@@ -72,6 +72,7 @@
     const line=document.createElementNS(ns,'polyline');line.setAttribute('points',rows.map(r=>X(r)+','+Y(r)).join(' '));line.setAttribute('stroke','#e0bd69');line.setAttribute('fill','none');line.setAttribute('stroke-width','2');svg.append(line);
     for(const r of rows){const dot=document.createElementNS(ns,'circle');dot.setAttribute('cx',X(r));dot.setAttribute('cy',Y(r));dot.setAttribute('r','4');dot.setAttribute('fill','#e0bd69');const title=document.createElementNS(ns,'title');title.textContent=r.date+' · '+r.max;dot.append(title);svg.append(dot);}container.append(svg);
     const wrap=el('div',undefined,'convergence-history-scroll');wrap.tabIndex=0;wrap.setAttribute('aria-label','Daily score values');const table=el('table');table.append(el('caption','Eligible retained daily cohorts — base scores'));const head=el('thead'),tr=el('tr');for(const t of ['Date','Highest base score','Names']){const th=el('th',t);th.scope='col';tr.append(th);}head.append(tr);table.append(head);const body=el('tbody');for(const r of rows){const tr=el('tr');for(const v of [r.date,r.max,r.count])tr.append(el('td',v));body.append(tr);}table.append(body);wrap.append(table);container.append(wrap);
+    try{(root.__jhcmQ=root.__jhcmQ||[]).push([container,{svg:svg,x:rows.map(r=>r.time),series:[rows.map(r=>r.max)],names:['Highest base score'],colors:['#e0bd69'],label:'Highest base score'}]);}catch(e){}
   }
   async function start(){
     if(!document.getElementById('convergence-desk'))return;

@@ -10,7 +10,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhChartModes) return;
-  window.__jhChartModes = { version: "1.0.0", charts: [] };
+  window.__jhChartModes = { version: "1.1.0", charts: [] };
   var W = window, D = document, REG = W.__jhChartModes;
   var path = (location.pathname || "").toLowerCase();
   if (/(^|\/)chart\.html$/.test(path) || W.__jhNoChartModes) return;
@@ -65,7 +65,8 @@
   }
 
   // ---------- the maths ----------
-  var KEPT = 0;   // points that got a value in the last redraw
+  var KEPT = 0;   // most points one series kept in the last redraw
+  var MIN_KEPT = 6;   // fewer than this (e.g. YoY on a one-year window) reads as a dot, not a line: show the values
   function num(v) { return v === null || v === undefined || v === "" ? NaN : +v; }
   // values aligned to times -> transformed values aligned the same way (null where there's no base)
   function changed(times, vals, mode) {
@@ -73,7 +74,8 @@
     for (i = 0; i < vals.length; i++) { var v = num(vals[i]); if (times[i] !== null && isFinite(v)) pts.push({ time: times[i], value: v, i: i }); }
     pts.sort(function (a, b) { return a.time - b.time; });
     T.change(pts, mode).forEach(function (p) { byT[p.time] = p; });
-    pts.forEach(function (p) { var c = byT[p.time]; if (c) { out[p.i] = c.value; KEPT++; } });
+    var k = 0; pts.forEach(function (p) { var c = byT[p.time]; if (c) { out[p.i] = c.value; k++; } });
+    if (k > KEPT) KEPT = k;
     return out;
   }
   function bases(times, closes, mode) {   // index -> base close (for OHLC series)
@@ -81,7 +83,8 @@
     for (i = 0; i < closes.length; i++) { var v = num(closes[i]); if (times[i] !== null && isFinite(v)) { pts.push({ time: times[i], value: v }); at[times[i]] = v; } }
     pts.sort(function (a, b) { return a.time - b.time; });
     T.change(pts, mode).forEach(function (p) { byT[p.time] = at[p.base_time]; });
-    for (i = 0; i < closes.length; i++) if (times[i] !== null && byT[times[i]] !== undefined) { out[i] = byT[times[i]]; KEPT++; }
+    var k = 0; for (i = 0; i < closes.length; i++) if (times[i] !== null && byT[times[i]] !== undefined) { out[i] = byT[times[i]]; k++; }
+    if (k > KEPT) KEPT = k;
     return out;
   }
   function pct(v, b) { return isFinite(v) && isFinite(b) && b !== 0 ? (v - b) / Math.abs(b) * 100 : null; }
@@ -126,7 +129,7 @@
       try {
         KEPT = 0;
         var note = self.api.apply(m) || "";
-        if (m !== "v" && KEPT === 0) {   // e.g. YoY on a chart with less than a year of history: show the values again
+        if (m !== "v" && KEPT < MIN_KEPT) {   // e.g. YoY on a chart with less than a year of history: show the values again
           self.api.apply("v"); self.mode = "v";
           self.note = m === "yoy" ? "Under a year of history" : "Not enough points";
           self.paint(); var me = self; clearTimeout(self._nt); self._nt = setTimeout(function () { me.note = ""; me.paint(); }, 4000);
@@ -405,10 +408,74 @@
           return nv;
         });
         el.__jhcmDrawing = true;
-        try { sp.draw(ys, m, { pct: fmtPct, axis: axisPct }); } finally { el.__jhcmDrawing = false; }
+        try {
+          if (typeof sp.draw === "function") sp.draw(ys, m, { pct: fmtPct, axis: axisPct });
+          else ownDraw(el, sp, times, ys, m);
+        } finally { el.__jhcmDrawing = false; }
         return m !== "v" && dropped ? dropped + " left out" : "";
       }
     };
+  }
+  // A renderer that hands over only { x, series } (no draw) keeps its own chart for Value; for % chg and YoY % the
+  // page's chart (the first svg in the element, or spec.svg) is set aside and this standard line chart takes its
+  // place, at the same size, until Value is chosen again. The page's own chart and its handlers stay untouched.
+  var PAL = ["#22d3ee", "#f59e0b", "#a78bfa", "#34d399", "#f472b6", "#60a5fa", "#f87171"];
+  function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function iso(t) { return new Date(t * 1000).toISOString().slice(0, 10); }
+  function ownDraw(el, sp, times, ys, m) {
+    var tgt = sp.svg && sp.svg.isConnected ? sp.svg : null, old = el.querySelector(":scope > .jhcm-own");
+    if (!tgt) { var c = el.querySelectorAll("svg"); for (var k = 0; k < c.length; k++) if (!c[k].closest(".jhcm-own") && !c[k].closest(".jhcm")) { tgt = c[k]; break; } }
+    if (old) old.remove();
+    if (m === "v") { if (tgt && tgt.__jhcmHid) { tgt.style.display = tgt.__jhcmHid === "-" ? "" : tgt.__jhcmHid; tgt.__jhcmHid = null; } return; }
+    if (!tgt) return;
+    var vb = tgt.viewBox && tgt.viewBox.baseVal, Wd = vb && vb.width ? vb.width : (tgt.clientWidth || 800), Ht = vb && vb.height ? vb.height : (tgt.clientHeight || 240);
+    var shownH = tgt.getBoundingClientRect().height || Ht;
+    if (!tgt.__jhcmHid) tgt.__jhcmHid = tgt.style.display || "-";
+    var names = sp.names || [], cols = sp.colors || [], small = Ht < 140;
+    var fs = Math.max(9, Math.min(13, Wd / 90)), pl = fs * 4.6, pr = fs * 1.2, pt = small ? fs * 1.6 : fs * 2.2, pb = fs * 2.1;
+    var lo = Infinity, hi = -Infinity, t0 = Infinity, t1 = -Infinity, i, j;
+    ys.forEach(function (y) { y.forEach(function (v, i) { if (v !== null && isFinite(v) && times[i] !== null) { lo = Math.min(lo, v); hi = Math.max(hi, v); t0 = Math.min(t0, times[i]); t1 = Math.max(t1, times[i]); } }); });
+    if (!isFinite(lo)) return;
+    lo = Math.min(lo, 0); hi = Math.max(hi, 0); if (hi === lo) { hi += 1; lo -= 1; }
+    var nt = small ? 2 : 4, raw = (hi - lo) / nt, mag = Math.pow(10, Math.floor(Math.log10(raw))), stp = [1, 2, 2.5, 5, 10].map(function (f) { return f * mag; }).filter(function (f) { return f >= raw; })[0];
+    lo = Math.floor(lo / stp) * stp; hi = Math.ceil(hi / stp) * stp; nt = Math.round((hi - lo) / stp);
+    if (t1 === t0) t1 = t0 + 86400;
+    var pw = Wd - pl - pr, ph = Ht - pt - pb;
+    var X = function (t) { return pl + (t - t0) / (t1 - t0) * pw; }, Y = function (v) { return pt + ph - (v - lo) / (hi - lo) * ph; };
+    var g = [], tx = 'font-size="' + fs.toFixed(1) + '" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#8b98a9"';
+    for (i = 0; i <= nt; i++) { var v = lo + stp * i, yy = Y(v).toFixed(1); g.push('<line x1="' + pl + '" x2="' + (Wd - pr) + '" y1="' + yy + '" y2="' + yy + '" stroke="rgba(148,163,184,.10)"/><text x="' + (pl - 5) + '" y="' + yy + '" ' + tx + ' text-anchor="end" dominant-baseline="middle">' + axisPct(v) + "</text>"); }
+    var y0 = new Date(t0 * 1000).getUTCFullYear(), y1 = new Date(t1 * 1000).getUTCFullYear(), span = y1 - y0, step = span > 40 ? 10 : span > 16 ? 5 : span > 7 ? 2 : 1;
+    if (span >= 1) { for (var yr = y0 + 1; yr <= y1; yr++) { if (yr % step) continue; var xx = X(Date.UTC(yr, 0, 1) / 1000); if (xx < pl + 8 || xx > Wd - pr - 8) continue; g.push('<line x1="' + xx.toFixed(1) + '" x2="' + xx.toFixed(1) + '" y1="' + pt + '" y2="' + (pt + ph) + '" stroke="rgba(148,163,184,.07)"/><text x="' + xx.toFixed(1) + '" y="' + (Ht - fs * 0.6).toFixed(1) + '" ' + tx + ' text-anchor="middle">' + yr + "</text>"); } }
+    else { g.push('<text x="' + pl + '" y="' + (Ht - fs * 0.6).toFixed(1) + '" ' + tx + '>' + iso(t0) + '</text><text x="' + (Wd - pr) + '" y="' + (Ht - fs * 0.6).toFixed(1) + '" ' + tx + ' text-anchor="end">' + iso(t1) + "</text>"); }
+    g.push('<line x1="' + pl + '" x2="' + (Wd - pr) + '" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="rgba(148,163,184,.45)" stroke-dasharray="3,3"/>');
+    var order = times.map(function (t, i) { return i; }).filter(function (i) { return times[i] !== null; }).sort(function (a, b) { return times[a] - times[b]; });
+    var lastTxt = [];
+    ys.forEach(function (y, si) {
+      var d = "", pen = false, col = cols[si] || PAL[si % PAL.length], last = null;
+      order.forEach(function (i) { var v = y[i]; if (v === null || !isFinite(v)) { pen = false; return; } d += (pen ? "L" : "M") + X(times[i]).toFixed(1) + " " + Y(v).toFixed(1); pen = true; last = i; });
+      if (!d) return;
+      g.push('<path d="' + d + '" fill="none" stroke="' + col + '" stroke-width="' + (small ? 1.3 : 1.7) + '" stroke-linejoin="round"/>');
+      g.push('<circle cx="' + X(times[last]).toFixed(1) + '" cy="' + Y(y[last]).toFixed(1) + '" r="' + (small ? 2.2 : 3) + '" fill="' + col + '"/>');
+      lastTxt.push('<tspan fill="' + col + '">' + esc((names[si] ? names[si] + " " : "") + fmtPct(y[last])) + "</tspan>");
+    });
+    var label = (m === "yoy" ? "YoY %" : "% chg") + (sp.label ? " · " + sp.label : "");
+    g.push('<text x="' + pl + '" y="' + (fs * 1.2).toFixed(1) + '" ' + tx + '>' + esc(label) + "  " + lastTxt.join("  ") + "</text>");
+    g.push('<line class="jhcm-cx" y1="' + pt + '" y2="' + (pt + ph) + '" stroke="rgba(226,232,240,.35)" style="display:none"/><rect class="jhcm-ov" x="' + pl + '" y="' + pt + '" width="' + pw + '" height="' + ph + '" fill="transparent"/>');
+    var box = D.createElement("div");
+    box.className = "jhcm-own"; box.style.cssText = "position:relative;width:100%";
+    box.innerHTML = '<svg viewBox="0 0 ' + Wd + " " + Ht + '" width="100%" preserveAspectRatio="none" style="display:block;width:100%;height:' + Math.round(shownH) + 'px">' + g.join("") + '</svg><div class="jhcm-tip" style="position:absolute;display:none;pointer-events:none;background:rgba(9,13,20,.92);border:1px solid rgba(148,163,184,.35);border-radius:5px;padding:4px 7px;font:11px ui-monospace,Menlo,Consolas,monospace;color:#e6edf6;white-space:nowrap;z-index:7"></div>';
+    tgt.parentNode.insertBefore(box, tgt.nextSibling);
+    tgt.style.display = "none";
+    var svg = box.firstChild, ov = svg.querySelector(".jhcm-ov"), cx = svg.querySelector(".jhcm-cx"), tip = box.lastChild;
+    ov.addEventListener("mousemove", function (ev) {
+      var r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) / r.width * Wd, t = t0 + (sx - pl) / pw * (t1 - t0), best = -1, bd = Infinity;
+      order.forEach(function (i) { var dd = Math.abs(times[i] - t); if (dd < bd) { bd = dd; best = i; } });
+      if (best < 0) return;
+      var px = X(times[best]); cx.setAttribute("x1", px); cx.setAttribute("x2", px); cx.style.display = "";
+      tip.innerHTML = "<b>" + iso(times[best]) + "</b> " + ys.map(function (y, si) { return '<span style="color:' + (cols[si] || PAL[si % PAL.length]) + '">' + esc(names[si] ? names[si] + " " : "") + fmtPct(y[best]) + "</span>"; }).join(" ");
+      tip.style.display = "block"; tip.style.left = Math.min(r.width - tip.offsetWidth - 4, Math.max(0, px / Wd * r.width + 10)) + "px"; tip.style.top = (fs * 1.6 / Ht * r.height) + "px";
+    });
+    ov.addEventListener("mouseleave", function () { cx.style.display = "none"; tip.style.display = "none"; });
   }
   function takeSpecs() {
     var q = W.__jhcmQ;
@@ -416,7 +483,7 @@
     W.__jhcmQ = [];
     q.forEach(function (it) {
       var el = it && it[0], sp = it && it[1];
-      if (!el || !sp || !Array.isArray(sp.x) || !Array.isArray(sp.series) || typeof sp.draw !== "function" || el.__jhcmDrawing) return;
+      if (!el || !sp || !Array.isArray(sp.x) || !Array.isArray(sp.series) || el.__jhcmDrawing) return;
       if (!timesOf(sp.x)) return;
       el.__jhcmSpec = sp;
       if (!el.__jhcm) el.__jhcm = new Entry("site", el, specAdapter(el));

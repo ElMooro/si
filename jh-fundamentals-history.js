@@ -415,6 +415,10 @@
         if (!host) return;
         models[id] = chartModel(D, id, S.axis, S.basis);
         host.innerHTML = chartSvg(models[id], wide(host));
+        try {
+          var mo = models[id], pl = places(D, S.axis);
+          if (mo && mo.at.length >= 6) (win.__jhcmQ = win.__jhcmQ || []).push([host, { x: mo.at.map(function (i) { var p = pl[i] || {}; return S.axis === "q" ? p.fy + "-Q" + p.q : String(p.fy); }), series: mo.series.map(function (sr) { return sr.values; }), names: mo.series.map(function (sr) { return sr.name; }), colors: mo.series.map(function (sr) { return sr.ink; }), label: mo.title }]);
+        } catch (e) {}
         host.parentNode.style.display = models[id] ? "" : "none";
       });
     }

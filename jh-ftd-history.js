@@ -242,7 +242,11 @@
     svg.push('<line class="dlf-cross" x1="0" y1="' + T + '" x2="0" y2="' + (stripTop + stripH) + '" stroke="' + INK.txt + '" stroke-width="1" opacity="0"/>');
     svg.push('<rect class="ftd-hit fh-hit" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + (stripTop + stripH - T) + '" fill="transparent"/>');
     svg.push("</svg>");
-    return { svg: svg.join(""), geo: { W: W, L: L, pw: pw, i0: i0, i1: i1 }, axis: ax, labels: placed.map(function (l) { return l.id; }), unit: unit, measured: !!lv, off: off ? off.at.length : 0 };
+    var ms = [], mn = [], mc = [];
+    if (show !== "avg") { ms.push(dates.slice(i0, i1 + 1).map(function (_, k) { return isNum(daily[i0 + k]) ? daily[i0 + k] : null; })); mn.push(m.name); mc.push(LINE); }
+    if (show !== "day") { ms.push(dates.slice(i0, i1 + 1).map(function (_, k) { return isNum(level[i0 + k]) ? level[i0 + k] : null; })); mn.push("Month's level"); mc.push(show === "both" ? INK.txt : LINE); }
+    return { svg: svg.join(""), geo: { W: W, L: L, pw: pw, i0: i0, i1: i1 }, axis: ax, labels: placed.map(function (l) { return l.id; }), unit: unit, measured: !!lv, off: off ? off.at.length : 0,
+      modes: { x: dates.slice(i0, i1 + 1), series: ms, names: mn, colors: mc, label: "SEC fails to deliver" } };
   }
   /* the stretch a date falls in, if any */
   function episodeAt(doc, iso) {
@@ -399,6 +403,7 @@
       var out = longChart(S.doc, S), el = $("fh-long"), m = meta(S.doc, S.series);
       if (!el) return;
       el.innerHTML = out.svg; S.geo = out.geo;
+      try { if (out.modes.x.length >= 6) (win.__jhcmQ = win.__jhcmQ || []).push([el, out.modes]); } catch (e) {}
       buttons($("fh-series"), "fhseries", seriesItems(false), S.series);
       buttons($("fh-range"), "fhrange", RANGES, S.zoom ? "" : S.range);
       buttons($("fh-scale"), "fhscale", SCALES, S.log ? "log" : "even");

@@ -12,7 +12,9 @@
   $('selection').innerHTML=ids.map(id=>`<option value="${api.esc(id)}">${api.esc(packet.measurements[id].name)}</option>`).join('');$('selection').value=selected;$('history-kind').value=view;
   function link(){const href='/official-pulse.html?run='+run+'&series='+selected+'&view='+view;$('permanent').href=href;return href;}
   function overview(){const value=api.summary(packet,Date.now(),pinned);$('state').textContent=(pinned?'Pinned research · ':'Current publication · ')+value.state+'. Descriptive evidence; no Calls or allocation authority.';$('cards').innerHTML=value.cards;}
-  function records(){if(!doc)return;const value=api.history(doc,page);$('history').innerHTML=value.html;$('page-count').textContent=value.count+' weekly records · page '+(page+1)+' of '+Math.max(1,value.pages);$('prev').disabled=page===0;$('next').disabled=page+1>=value.pages;$('chart').innerHTML=api.chart(doc,Number($('range').value),$('chart').clientWidth);}
+  function records(){if(!doc)return;const value=api.history(doc,page);$('history').innerHTML=value.html;$('page-count').textContent=value.count+' weekly records · page '+(page+1)+' of '+Math.max(1,value.pages);$('prev').disabled=page===0;$('next').disabled=page+1>=value.pages;$('chart').innerHTML=api.chart(doc,Number($('range').value),$('chart').clientWidth);
+   try{if(doc.contract==='official-native-history.v1'&&$('chart').querySelector('svg')){const range=Number($('range').value),rows=range?doc.rows.slice(-range):doc.rows;
+    if(rows.length>=6)(window.__jhcmQ=window.__jhcmQ||[]).push([$('chart'),{x:rows.map(r=>r.date),series:[rows.map(r=>r.analysis_eligible&&api.num(r.value_decimal)!==null?Number(r.value_decimal)/1000:null)],names:[String(selected)],label:selected+' · USD bn'}]);}}catch(e){}}
   function reconcileName(){return selected.startsWith('custody')?'custody':'reverse_repo';}
   function invalidate(){scenario=null;$('scenario-result').textContent='Enter or recalculate every assumption.';$('download-scenario').disabled=true;}
   async function select(){const current=++ticket;selected=$('selection').value;view=$('history-kind').value;

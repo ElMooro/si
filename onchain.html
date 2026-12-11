@@ -104,7 +104,8 @@ function ME(k){MK=k;const m=M[k];document.getElementById("mt").textContent=m.lab
  document.getElementById("mhist").innerHTML=(m.hist_read?`<div class="hist" style="margin-top:12px">${m.hist_read}</div>`:"")+(m.ai_context?`<div class="ai">🤖 ${m.ai_context}</div>`:"");
  document.getElementById("modal").classList.add("on")}
 function MM(mode){MODE=mode;document.getElementById("tgP").className=mode==="pct"?"on":"";document.getElementById("tgR").className=mode==="raw"?"on":"";
- if(MK)document.getElementById("mch").innerHTML=draw(MK,1120,470,true,mode)+legend(MK,pick(MK))}
+ if(MK){document.getElementById("mch").innerHTML=draw(MK,1120,470,true,mode)+legend(MK,pick(MK));
+  try{const P2=pick(MK);if(P2.main&&BTC){const bm={};BTC.d.forEach((dd,i)=>{bm[dd]=BTC.v[i]});(window.__jhcmQ=window.__jhcmQ||[]).push([document.getElementById("mch"),{x:P2.main.d,series:[P2.main.v,P2.main.d.map(dd=>dd in bm?bm[dd]:null)],names:["metric","BTC"],colors:[P2.tw?"#a78bfa":"#3fd0ff","#f7931a"],label:M[MK].label}])}}catch(e){}}}
 function MC(){document.getElementById("modal").classList.remove("on")}
 document.addEventListener("keydown",e=>{if(e.key==="Escape")MC()});
 function F(q){q=(q||"").toLowerCase();document.querySelectorAll(".c[data-k]").forEach(el=>{el.style.display=!q||el.dataset.k.includes(q)?"":"none"})}

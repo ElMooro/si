@@ -57,14 +57,21 @@
    '<details><summary>Source failures ('+Object.keys(p.source_failures||{}).length+')</summary><ul>'+Object.entries(p.source_failures||{}).map(([k,v])=>'<li>'+esc(k)+': '+esc(v)+'</li>').join('')+'</ul></details>';
   return html;
  }
+ function handOver(target,p,options){
+  try{if(!target||!p||options.view==='qualification')return;const basis=options.basis==='price'?'price':'adjusted',horizon=['21','63','all'].includes(options.horizon)?options.horizon:'63',field=basis==='price'?'close':'adjusted_close';
+   const rows=Object.values(p.instruments||{});target.querySelectorAll('.measure-grid article').forEach(a=>{const h=a.querySelector('h3'),fig=a.querySelector('figure');if(!h||!fig||!fig.querySelector('svg'))return;const r=rows.find(x=>x&&x.symbol===h.textContent);if(!r)return;
+    const data=(r.history||[]).slice(horizon==='all'?-2000:-Number(horizon)-1).filter(x=>x&&typeof x.date==='string');if(data.length<6)return;
+    (window.__jhcmQ=window.__jhcmQ||[]).push([fig,{x:data.map(x=>x.date),series:[data.map(x=>val(x[field]))],label:r.symbol+(basis==='price'?' price':' adjusted close')}]);});
+  }catch(e){}
+ }
  async function start(){
   const target=document.getElementById('global-stress-research');if(!target)return;
   const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),25000),view=target.dataset.view||'research';
   async function load(key){const r=await fetch('/data/'+key+'.json',{cache:'no-store',signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
   try{const p=await load('global-stress');let status=null;if(view==='qualification')status=await load(target.dataset.status==='horizons'?'gsi-horizons':'gsi-calibration');
-   const options={basis:'adjusted',horizon:'63',view,status};target.innerHTML=render(p,options);
+   const options={basis:'adjusted',horizon:'63',view,status};target.innerHTML=render(p,options);handOver(target,p,options);
    target.addEventListener('change',event=>{if(!['global-basis','global-window'].includes(event.target.id))return;
-    const id=event.target.id;options[id==='global-basis'?'basis':'horizon']=event.target.value;target.innerHTML=render(p,options);document.getElementById(id).focus();});
+    const id=event.target.id;options[id==='global-basis'?'basis':'horizon']=event.target.value;target.innerHTML=render(p,options);handOver(target,p,options);document.getElementById(id).focus();});
   }catch(_){target.innerHTML='<section class="notice" role="alert"><h2>Global Stress research temporarily unavailable</h2><p>The public source contract could not be loaded. No score or portfolio advice is shown.</p><button id="global-retry" type="button">Retry</button></section>';document.getElementById('global-retry').addEventListener('click',start);}
   finally{clearTimeout(timer);}
  }

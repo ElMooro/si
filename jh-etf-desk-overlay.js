@@ -917,6 +917,7 @@
       if (pts.length > win) pts = pts.slice(-win);
       return { pts: pts, loaded: loaded, n: symbols.length };
     }
+    var breadthModes = null;
     function breadthSvg(win) {
       var g = breadthGroups();
       var lines = g.lines.map(function (ln) { return [ln[0], cohortLine(ln[1], win), ln[2]]; });
@@ -939,8 +940,10 @@
       }
       function yOf(pv) { return y1 - (Math.max(0, Math.min(100, pv)) / 100) * (y1 - y0); }
       var legend = [];
+      breadthModes = { x: axis, series: [], names: [], colors: [], label: "% under the 250-day" };
       lines.forEach(function (ln) {
         var pts = ln[1].pts.filter(function (pt) { return axis.indexOf(pt[0]) >= 0; });
+        if (pts.length >= 2) { var pm = {}; pts.forEach(function (pt) { pm[pt[0]] = pt[1]; }); breadthModes.series.push(axis.map(function (dd) { return dd in pm ? pm[dd] : null; })); breadthModes.names.push(ln[0]); breadthModes.colors.push(ln[2]); }
         if (pts.length < 2) { legend.push(ln[0] + " " + ln[1].loaded + "/" + ln[1].n); return; }
         var d = "";
         pts.forEach(function (pt, idx) { d += (idx ? "L" : "M") + xOf(pt[0]).toFixed(1) + " " + yOf(pt[1]).toFixed(1) + " "; });
@@ -1422,6 +1425,7 @@
       html += "</div>";
       if (!extra.uni) html += "<div class=note>Loading the universe so stocks and the wider ETF book can join this board…</div>";
       body.innerHTML = html;
+      try { var bx = body.querySelector(".breadth"); if (bx && breadthModes && breadthModes.x.length >= 6 && breadthModes.series.length) (window.__jhcmQ = window.__jhcmQ || []).push([bx, breadthModes]); } catch (e) {}
     }
     function spreadBoards(book) {
       var rows = book.filter(function (r) { return r.spread != null; }).slice().sort(function (a, b) { return a.spread - b.spread; });

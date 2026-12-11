@@ -74,13 +74,29 @@
       '<section><h2>Method and portfolio use</h2><p>Historical ranks describe current-vintage observations. They do not establish future returns, crisis probabilities or profitable trading rules. Options pagination can complete while IV timing remains unverified.</p><p>A qualified decision model still needs point-in-time inputs, costs, out-of-sample validation and a defined risk budget. Until then, use the scenario tool to state your own shocks and inspect consequences; Risk Regime supplies no suggested position size.</p>'+
       '<details><summary>Source failures ('+Object.keys(packet.source_failures || {}).length+')</summary><ul>'+Object.entries(packet.source_failures || {}).map(([name,reason]) => '<li>'+esc(name)+': '+esc(reason)+'</li>').join('')+'</ul></details></section>';
   }
+  function handOver(target, packet) {
+    try {
+      if (typeof window === 'undefined' || !packet || packet.contract !== 'risk-regime-research.v1') return;
+      const figs = target.querySelectorAll('figure'), fx = packet.fx_measurement || {};
+      const items = ['VIXCLS','VXVCLS','BAMLH0A0HYM2'].map(k => (packet.measurements || {})[k]).filter(Boolean).map(r => ({rows: r.history, unit: unit(r.unit), name: r.series_id}));
+      items.push({rows: fx.history, unit: unit(fx.unit), name: 'AUD/JPY'});
+      let i = 0;
+      items.forEach(it => {
+        if (!history(it.rows, it.unit).startsWith('<figure')) return;
+        const fig = figs[i++], data = it.rows.slice(-252);
+        if (fig && data.length >= 6) (window.__jhcmQ = window.__jhcmQ || []).push([fig, {x: data.map(r => r.date), series: [data.map(r => number(r.value))], names: [String(it.name)], label: it.name+' · '+it.unit}]);
+      });
+    } catch (_) {}
+  }
   async function start() {
     const target = document.getElementById('risk-research'); if (!target) return;
     const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 20000);
     try {
       const response = await fetch('/data/risk-regime.json', {cache:'no-store', signal:controller.signal});
       if (!response.ok) throw new Error('HTTP '+response.status);
-      target.innerHTML = render(await response.json());
+      const packet = await response.json();
+      target.innerHTML = render(packet);
+      handOver(target, packet);
     } catch (_) { target.innerHTML = '<section class="notice" role="alert"><h2>Research temporarily unavailable</h2><p>The public packet could not be loaded. No score or position advice is shown.</p><button type="button" id="risk-retry">Retry</button></section>'; document.getElementById('risk-retry').addEventListener('click',start); }
     finally { clearTimeout(timer); }
   }

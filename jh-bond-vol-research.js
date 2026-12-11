@@ -116,7 +116,9 @@
       el('history').innerHTML=original?table(['Original row','Observation','Source value (%)','Realtime interval'],part.map(r=>[r.original_row,esc(r.date),esc(r.value),esc(r.realtime_start+' → '+r.realtime_end)])):
         table(['Window dates','Dispersion (bp / step)','Annualized (bp)','Calendar days','Missing rows / max gap'],part.map(r=>[esc(r.start_date+' → '+r.end_date),esc(display(r.step_dispersion_bp)),esc(display(r.annualized_assuming_252_steps_bp)),r.elapsed_calendar_days,esc(r.missing_rows_inside_window+' / '+r.max_interval_days+'d')]));
       el('pagination').textContent=(rows.length?offset+1:0)+'–'+Math.min(offset+50,rows.length)+' of '+rows.length+' retained '+(original?'original rows':'rolling windows');el('older').disabled=offset+50>=rows.length;el('newer').disabled=offset===0;
-      el('history-chart').innerHTML=chart(rows.slice().reverse().map(r=>({x:day(r.date||r.end_date),label:r.date||r.end_date,y:original?(exact(r.value)?Number(r.value):null):r.step_dispersion_bp.value})),sid+' full '+mode+' history',original?'percent':'bp / step');
+      const pts=rows.slice().reverse().map(r=>({x:day(r.date||r.end_date),label:r.date||r.end_date,y:original?(exact(r.value)?Number(r.value):null):r.step_dispersion_bp.value}));
+      el('history-chart').innerHTML=chart(pts,sid+' full '+mode+' history',original?'percent':'bp / step');
+      try{if(typeof window!=='undefined'&&pts.length>=6)(window.__jhcmQ=window.__jhcmQ||[]).push([el('history-chart'),{x:pts.map(p=>p.label),series:[pts.map(p=>number(p.y)?p.y:null)],names:[sid],label:sid+' '+(original?'(percent)':'dispersion (bp / step)')}]);}catch(_){}
     }
     function render(){
       if(!packet)return;const state=view(packet),selected=state.rows.find(r=>r.sid===el('series').value),r=selected.row,c=selected.eligible?r.current:null,d=selected.eligible?r.current_distribution:null,m=packet.move;

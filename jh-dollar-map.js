@@ -880,6 +880,17 @@
         };
         svg.addEventListener("mousemove", move);
         svg.addEventListener("mouseleave", function () { cross.setAttribute("visibility", "hidden"); out.textContent = ""; });
+        /* Hand the chart to the Value / % chg / YoY % switch: the lines on one union of dates. A line drawn as a move
+           from its first day (unit %) goes over as an index of 100 at that day, so its % change is the currency's own. */
+        try {
+          var seen = {}, xs = [];
+          lines.forEach(function (ln) { ln.d.forEach(function (d) { if (!seen[d]) { seen[d] = 1; xs.push(d); } }); });
+          xs.sort();
+          if (xs.length >= 6) (win.__jhcmQ = win.__jhcmQ || []).push([box, { svg: svg, x: xs, series: lines.map(function (ln) {
+            var m = {}; ln.d.forEach(function (d, k) { if (isNum(ln.v[k])) m[d] = unit === "%" ? 100 + ln.v[k] : ln.v[k]; });
+            return xs.map(function (d) { return d in m ? m[d] : null; });
+          }), names: lines.map(function (ln) { return ln.n; }), colors: lines.map(function (ln) { return ln.c; }) }]);
+        } catch (e) {}
       });
     }
     function cut(hist, range) {

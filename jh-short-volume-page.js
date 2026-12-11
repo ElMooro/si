@@ -44,6 +44,7 @@
       const x=55+(Date.parse(date)-start)/(end-start)*640,y=180-Number(o.short_volume_pct)*1.5;segment.push(x+','+y);
       const dot=shape('circle',{cx:x,cy:y,r:2.7,fill:'#67dbe6'}),title=document.createElementNS(ns,'title');title.textContent=date+' · '+o.short_volume_pct+'%';dot.append(title);
     });flush();shape('text',{x:55,y:210,fill:'#b8c6d9','font-size':14},state.packet.dates[0]);shape('text',{x:695,y:210,'text-anchor':'end',fill:'#b8c6d9','font-size':14},state.packet.dates[60]);host.append(svg);
+    try{const dates=state.packet.dates;(window.__jhcmQ=window.__jhcmQ||[]).push([host,{x:dates.slice(),series:[dates.map((_,i)=>{const v=api.observation(state,selected,i).short_volume_pct;return v===null||v===undefined?null:Number(v);})],colors:['#67dbe6'],label:selected.row.symbol+' short volume %'}]);}catch(e){}
   }
   function renderRecord(){
     const row=selected.row;dateIndex=60;page=0;

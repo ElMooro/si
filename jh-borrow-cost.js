@@ -172,6 +172,13 @@
       var svg = historySvg(S.desk.history, S.series);
       $("bc-history").innerHTML = svg || '<p class="bc-fine">The bank holds ' + fmtInt((S.desk.history || []).length) + " session" + ((S.desk.history || []).length === 1 ? "" : "s") +
         " (from " + esc(day(S.desk.history_from)) + "). The line draws from the second.</p>";
+      try {
+        if (svg) {
+          var hp = (S.desk.history || []).filter(function (h) { return isNum(h[S.series]); }), nm = S.series;
+          SERIES.forEach(function (s) { if (s[0] === S.series) nm = s[1]; });
+          (win.__jhcmQ = win.__jhcmQ || []).push([$("bc-history"), { x: hp.map(function (h) { return String(h.day).slice(0, 10); }), series: [hp.map(function (h) { return h[S.series]; })], names: [nm], colors: [HUE], label: nm }]);
+        }
+      } catch (e) {}
     }
     function drawBoard() {
       $("bc-tabs").innerHTML = (S.desk.boards || []).map(function (b) { return '<button type="button" data-board="' + esc(b.key) + '"' + (S.board === b.key ? ' class="on"' : "") + ">" + esc(b.title) + " · " + b.rows.length + "</button>"; }).join("");

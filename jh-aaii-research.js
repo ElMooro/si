@@ -55,8 +55,9 @@
   host.innerHTML='<p role="status">Loading and verifying survey observations…</p>';
   try{
    const p=await verifyPacket((await load(CURRENT,root.fetch.bind(root),controller.signal)).doc,root.fetch.bind(root),controller.signal);if(controller.signal.aborted)return;
-   host.innerHTML=render(p);host.querySelector('#aaii-history').innerHTML=history(p,'bull_bear_spread_pp');
-   host.querySelector('#aaii-metric').onchange=e=>{host.querySelector('#aaii-history').innerHTML=history(p,e.target.value);};
+   const hand=key=>{try{const box=host.querySelector('#aaii-history'),all=p.history||[],t0=all.length?Date.parse(all[0].week_ending+'T00:00:00Z'):0,rows=all.filter(r=>Date.parse(r.week_ending+'T00:00:00Z')-t0<54*7*86400000);if(box&&box.querySelector('svg'))(root.__jhcmQ=root.__jhcmQ||[]).push([box,{x:rows.map(r=>r.week_ending),series:[rows.map(r=>finite(r[key])?r[key]:null)],names:[labels[key]],label:'AAII '+labels[key]}]);}catch(e){}};
+   host.innerHTML=render(p);host.querySelector('#aaii-history').innerHTML=history(p,'bull_bear_spread_pp');hand('bull_bear_spread_pp');
+   host.querySelector('#aaii-metric').onchange=e=>{host.querySelector('#aaii-history').innerHTML=history(p,e.target.value);hand(e.target.value);};
    host.querySelector('[data-aaii-refresh]').onclick=mount;
   }catch(e){if(e.name!=='AbortError'){host.innerHTML='<section class="notice" role="alert"><h2>Verified survey unavailable</h2><p>The current packet or retained output could not be verified.</p><button type="button" id="aaii-retry">Retry</button></section>';host.querySelector('#aaii-retry').onclick=mount;}}
  }

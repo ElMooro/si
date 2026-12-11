@@ -12,7 +12,9 @@
    $('board').innerHTML=view.board;$('evidence').innerHTML=view.evidence;$('state').textContent=view.state;$('asof').textContent=view.asof;
    $('board-count').textContent=`${view.count} instruments · page ${boardPage+1} of ${view.pages}`;$('board-prev').disabled=boardPage===0;$('board-next').disabled=boardPage+1>=view.pages;
    $('detail').innerHTML=api.detail(packet,selected,at,pinned);$('permanent').href='/carry.html?run='+id+'&item='+encodeURIComponent(selected);
-   $('chart').innerHTML=api.chart(history,range);const h=api.history(history,page);page=h.page;$('history').innerHTML=h.html;
+   $('chart').innerHTML=api.chart(history,range);
+   try{if(history&&history.kind!=='splits'&&history.kind!=='distributions'&&history.frequency!=='event'&&$('chart').querySelector('svg')){let cr=history.rows.map(r=>({date:r.date,v:r.value_decimal}));if(range)cr=cr.slice(-range);
+    if(cr.length>=6)(window.__jhcmQ=window.__jhcmQ||[]).push([$('chart'),{x:cr.map(r=>r.date),series:[cr.map(r=>r.v===null||r.v===undefined||r.v===''||!Number.isFinite(Number(r.v))?null:Number(r.v))],names:[String(history.id)],colors:['#d5b372'],label:history.id+' · '+history.unit}]);}}catch(e){}const h=api.history(history,page);page=h.page;$('history').innerHTML=h.html;
    $('page-count').textContent=`${h.count} retained records · page ${page+1} of ${h.pages}`;$('prev').disabled=page===0;$('next').disabled=page+1>=h.pages;
   }
   async function select(value,focus=true,keepKind=false){

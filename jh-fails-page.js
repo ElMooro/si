@@ -9,7 +9,9 @@
    const at=Date.now(),pinned=Boolean(requested),view=api.overview(packet,at,pinned),list=api.history(selected,page),range=Number($('range').value);page=list.page;
    const signature=JSON.stringify({view,scope:selected.scope_id,current:api.current(selected,at,pinned),range,page});if(signature===last)return;last=signature;
    $('hero').innerHTML=view.hero;$('asof').textContent=view.asof;$('scopes').innerHTML=view.scopes;$('evidence').innerHTML=view.evidence;
-   $('detail').innerHTML=api.detail(packet,selected,at,pinned,range);$('definitions').innerHTML=api.definitions(packet);
+   $('detail').innerHTML=api.detail(packet,selected,at,pinned,range);
+   try{const sv=$('detail').querySelector('svg.history-chart'),cr=range?selected.history.slice(-range):selected.history,nv=v=>v==null||!Number.isFinite(Number(v))?null:Number(v);
+    if(sv&&cr.length>=6)(window.__jhcmQ=window.__jhcmQ||[]).push([$('detail'),{svg:sv,x:cr.map(r=>r.date),series:[cr.map(r=>nv(r.ftd_usd_mn)),cr.map(r=>nv(r.ftr_usd_mn))],names:['FTD','FTR'],colors:['#d9ad65','#61afd3'],label:selected.label+' · USD mn'}]);}catch(e){}$('definitions').innerHTML=api.definitions(packet);
    $('history').innerHTML=list.html;$('page-count').textContent=`${selected.label} · ${list.count} reported dates · page ${page+1} of ${list.pages}`;
    $('prev').disabled=page===0;$('next').disabled=page+1>=list.pages;
   }

@@ -46,11 +46,21 @@
       '<section><h2>Shared inputs and related research</h2><p>'+esc(p.dependency_note)+'</p><details><summary>'+Object.keys(p.context||{}).length+' linked engines; no score votes</summary><div class="table-wrap"><table><thead><tr><th>Engine</th><th>Compiled</th><th>Declared quality</th></tr></thead><tbody>'+Object.entries(p.context||{}).map(([k,r])=>'<tr><td>'+link(r.source,k)+'</td><td>'+esc(r.source_generated_at||'Unavailable')+'</td><td>'+esc(r.declared_quality)+'</td></tr>').join('')+'</tbody></table></div><p>Linked packet metadata does not verify that engine’s original sources.</p></details></section>'+
       '<section><h2>Qualification before portfolio use</h2><p>The former blended score, full-sample return atlas and fixed-confidence QQQ signals are unqualified. Current-vintage data, correlated overlays and a historical percentile cannot establish an out-of-sample edge.</p><p>Promotion requires point-in-time vintages, a predeclared target, sequential held-out results, costs, uncertainty, regime coverage and an independently reviewed scorecard. No JSI-driven portfolio scaling or automated transition alert is authorized.</p><p>'+link('data/jsi-calibration.json','Qualification status')+' · <a href="/risk-gate.html">Risk Gate</a> · <a href="/report.html">Research report</a></p><details><summary>Source failures ('+Object.keys(p.source_failures||{}).length+')</summary><ul>'+Object.entries(p.source_failures||{}).map(([k,v])=>'<li>'+esc(k)+': '+esc(v)+'</li>').join('')+'</ul></details></section>';
   }
+  function handOver(target,p,years){
+    try{if(typeof window==='undefined'||!p||p.contract!=='stress-research.v1')return;if(!['2','5','10','all'].includes(years))years='2';
+      const figs=target.querySelectorAll('figure'),groups=['Published financial-condition indices','Market prices and spreads','Central-bank balance sheet and funding','Market benchmark'];let i=0;
+      groups.forEach(g=>Object.values(p.measurements||{}).filter(r=>r.group===g).forEach(r=>{
+        if(!chart(r.history,units(r.unit),years).startsWith('<figure'))return;const fig=figs[i++];if(!fig)return;
+        const rows=r.history,end=Date.parse(rows.at(-1).date),cutoff=years==='all'?-Infinity:end-Number(years)*365.25*86400000,data=rows.filter(v=>Date.parse(v.date)>=cutoff);
+        if(data.length>=6)(window.__jhcmQ=window.__jhcmQ||[]).push([fig,{x:data.map(v=>v.date),series:[data.map(v=>numeric(v.value)?v.value:null)],names:[String(r.series_id)],label:r.series_id+' · '+units(r.unit)}]);
+      }));
+    }catch(_){}
+  }
   async function start(){
     const target=document.getElementById('stress-research');if(!target)return;
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),25000);
     try{const response=await fetch('/data/jsi.json',{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);const p=await response.json();
-      target.innerHTML=render(p);target.addEventListener('change',event=>{if(event.target.id==='stress-window'){target.innerHTML=render(p,event.target.value);document.getElementById('stress-window').focus();}});
+      target.innerHTML=render(p);handOver(target,p,'2');target.addEventListener('change',event=>{if(event.target.id==='stress-window'){target.innerHTML=render(p,event.target.value);handOver(target,p,event.target.value);document.getElementById('stress-window').focus();}});
     }catch(_){target.innerHTML='<section class="notice" role="alert"><h2>Stress research temporarily unavailable</h2><p>The public packet could not be loaded. No score or portfolio advice is shown.</p><button id="stress-retry" type="button">Retry</button></section>';document.getElementById('stress-retry').addEventListener('click',start);}
     finally{clearTimeout(timer);}
   }

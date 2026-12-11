@@ -217,6 +217,12 @@
       var el = $("cm-impulse");
       el.innerHTML = (impulseSvg(D.history, wide(el)) || '<p class="cm-note">No impulse yet: it needs two years of flows and a balance two years back.</p>') +
         '<p class="cm-fine">' + esc((D.credit_impulse || {}).definition || "") + ". In percentage points; a description of the credit cycle's turn, not a forecast.</p>";
+      try {
+        ["money", "financing", "flow", "impulse"].forEach(function (id) {
+          var box = $("cm-" + id), cd = box && box.querySelector("svg") ? chartData(D.history, id) : null;
+          if (cd) (win.__jhcmQ = win.__jhcmQ || []).push([box, { x: cd.months, series: cd.series.map(function (s) { return s.values; }), names: cd.series.map(function (s) { return s.name; }), colors: cd.series.map(function (s) { return s.ink; }), label: id === "impulse" ? "Credit impulse" : CHARTS[id].title }]);
+        });
+      } catch (e) {}
     }
     function draw() {
       $("cm-status").innerHTML = statusHtml(D);

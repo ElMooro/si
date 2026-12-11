@@ -63,8 +63,9 @@
   host.innerHTML='<p class="loading" role="status">Loading and verifying native breadth…</p>';
   try{
    const p=await verifyPacket((await load(CURRENT,root.fetch.bind(root),controller.signal)).doc,root.fetch.bind(root),controller.signal);if(controller.signal.aborted)return;
-   host.innerHTML=render(p);host.querySelector('#breadth-history').innerHTML=history(p,'PCT_ABOVE_200DMA');host.querySelector('#breadth-constituents').innerHTML=constituents(p);host.querySelector('#breadth-sources').innerHTML=sources(p);
-   host.querySelector('#breadth-metric').onchange=e=>{host.querySelector('#breadth-history').innerHTML=history(p,e.target.value);};
+   const hand=key=>{try{const box=host.querySelector('#breadth-history'),days=p.calendar.requested_sessions||[];if(box&&box.querySelector('svg'))(root.__jhcmQ=root.__jhcmQ||[]).push([box,{x:days,series:[days.map(d=>{const v=p.series[key]?.[d];return finite(v)?v:null;})],names:[labels[key]],label:labels[key]}]);}catch(e){}};
+   host.innerHTML=render(p);host.querySelector('#breadth-history').innerHTML=history(p,'PCT_ABOVE_200DMA');hand('PCT_ABOVE_200DMA');host.querySelector('#breadth-constituents').innerHTML=constituents(p);host.querySelector('#breadth-sources').innerHTML=sources(p);
+   host.querySelector('#breadth-metric').onchange=e=>{host.querySelector('#breadth-history').innerHTML=history(p,e.target.value);hand(e.target.value);};
    host.querySelector('#breadth-search').oninput=e=>{host.querySelector('#breadth-constituents').innerHTML=constituents(p,e.target.value);};
    host.onclick=e=>{const target=e.target.closest('button');if(!target)return;if(target.hasAttribute('data-breadth-refresh'))mount();if(target.hasAttribute('data-breadth-page'))host.querySelector('#breadth-constituents').innerHTML=constituents(p,host.querySelector('#breadth-search').value,Number(target.dataset.breadthPage));};
   }catch(e){if(e.name!=='AbortError')host.innerHTML='<section class="notice" role="alert"><h2>Verified breadth unavailable</h2><p>The current packet or retained output could not be verified. No cached breadth score is substituted.</p><button type="button" id="breadth-retry">Retry</button></section>';const b=host.querySelector('#breadth-retry');if(b)b.onclick=mount;}

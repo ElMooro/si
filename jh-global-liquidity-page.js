@@ -9,6 +9,8 @@
   if(pointer&&(pointer.generated_at!==packet.generated_at||pointer.replay.output_sha256!==packet.replay.output_sha256))throw Error('Current pointer differs from its immutable snapshot');
   const view=api.render(packet,Date.now(),Boolean(requested));
   for(const name of ['summary','components','series','chart','evidence'])$(name).innerHTML=view[name];
+  try{const cr=Object.entries(packet.calendar_research?.history||{}).sort(([a],[b])=>a.localeCompare(b)),val=v=>v!==null&&v!==undefined&&v!==''&&typeof v!=='boolean'&&Number.isFinite(Number(v))?Number(v):null;
+   if(cr.length>=6&&$('chart').querySelector('svg'))(window.__jhcmQ=window.__jhcmQ||[]).push([$('chart'),{x:cr.map(([d])=>d),series:[cr.map(([,p])=>val(p&&p.total_usd_millions_decimal))],names:['Three-bank total'],colors:['#60c6de'],label:'Three-bank balance sheets · USD mn'}]);}catch(e){}
   for(const name of ['status','stamp','history'])$(name).textContent=view[name];
   $('methodology').textContent=packet.methodology;$('reason').textContent=packet.decision.reason;
   $('dates').innerHTML=view.options;const refresh=()=>{$('sample').innerHTML=api.inspect(packet,$('dates').value);};

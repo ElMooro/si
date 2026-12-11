@@ -516,6 +516,11 @@
       svg.addEventListener("mousemove", at);
       touch(svg, at);
       svg.addEventListener("mouseleave", function () { cross.setAttribute("visibility", "hidden"); read.innerHTML = readOne(g, g.dates.length - 1); });
+      try {
+        var cutv = function (a) { var o = []; for (var j = r[0]; j <= r[1]; j++) o.push(a && isNum(a[j]) ? a[j] : null); return o; };
+        if (r[1] - r[0] >= 5) (win.__jhcmQ = win.__jhcmQ || []).push([frame, { svg: svg, x: g.dates.slice(r[0], r[1] + 1), series: [cutv(g.values)].concat(g.level ? [cutv(g.level)] : []),
+          names: [g.short || g.name].concat(g.level ? ["smoothed"] : []), colors: [g.level ? LINE : INK.txt].concat(g.level ? [INK.txt] : []), label: g.short || g.name }]);
+      } catch (e) {}
     }
     /* every card: the reading under the pointer */
     function wireCards() {

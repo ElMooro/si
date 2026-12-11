@@ -156,6 +156,8 @@
       <p class="links">${link(r.evidence.key,'Original ECB CSV (.gz)')} ${link(packet.replay.manifest_key,'Run and compiler receipt')}</p>
       <button id="ciss-verify-original" class="action">Verify and inspect the original row</button><pre id="ciss-original" aria-live="polite"></pre>
       <details><summary>Exact source definition and quality fields</summary><pre>${esc(JSON.stringify({metadata:r.source_metadata,quality:r.quality,annual_comparison:r.annual_comparison,evidence:r.evidence},null,2))}</pre></details>`;
+    try{const body=$('ciss-detail-body'),sv=body&&body.querySelector('svg.history-chart'),cp=(r.chart_points||[]).filter(p=>Array.isArray(p)&&typeof p[0]==='string');
+      if(typeof window!=='undefined'&&sv&&cp.length>=6)(window.__jhcmQ=window.__jhcmQ||[]).push([body,{svg:sv,x:cp.map(p=>p[0]),series:[cp.map(p=>finite(p[1])?p[1]:null)],names:[r.country],label:r.country+' · '+(names[r.category]||r.category)}]);}catch(_){}
     $('ciss-verify-original').addEventListener('click',async event=>{
       const button=event.currentTarget,display=$('ciss-original');button.disabled=true;display.textContent='Checking the original CSV bytes and selected row…';
       try{const result=await verifiedRow(r);if(selected===key)display.textContent='VERIFIED original bytes and selected row\n'+JSON.stringify(result,null,2);}

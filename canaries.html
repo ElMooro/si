@@ -296,6 +296,7 @@ function render(d){
           <path d="${path(EQ)}" stroke="#5b8dd6" stroke-width="1.6" fill="none" opacity=".8"/>
           <path d="${path(EWs)}" stroke="${GOLD}" stroke-width="2.2" fill="none"/>${yrs}</svg>
         <div class="ff muted" style="font-size:10px;margin-top:4px">${rp.note||''}</div></div>`;
+      try{const rw=document.getElementById('replayWrap').firstElementChild;(window.__jhcmQ=window.__jhcmQ||[]).push([rw,{x:M,series:[EWs,EQ],names:['Earned','Equal'],colors:[GOLD,'#5b8dd6'],label:'Barometer replay',svg:rw.querySelector('svg')}]);}catch(e){}
     }).catch(()=>{});
   };
   if(PM.score!=null||PC.score!=null)renderBaro();

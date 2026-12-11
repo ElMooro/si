@@ -13,6 +13,12 @@
   if((day-observed)/86400000>limits[row.frequency])return 'stale_observation';
   return row.available&&row.latest_value_decimal!=null&&Number.isFinite(Number(row.latest_value_decimal))?'fresh':'unavailable';
  }
+ let handSeq=0;
+ function handOver(key,points){
+  try{if(typeof document==='undefined'||typeof setTimeout!=='function'||points.length<6)return;const x=points.map(r=>r.date),y=points.map(r=>Number.isFinite(r.value)?r.value:null);
+   setTimeout(()=>{try{const box=document.querySelector('div[data-jhcm-k="'+key+'"]');if(box&&box.querySelector('svg'))(root.__jhcmQ=root.__jhcmQ||[]).push([box,{x,series:[y],colors:['#67d8c0']}]);}catch(e){}},0);
+  }catch(e){}
+ }
  function chart(rows){
   const points=(rows||[]).filter(r=>Number.isFinite(Date.parse(r.date))).slice().reverse();
   const values=points.filter(r=>Number.isFinite(r.value)),dates=points.map(r=>Date.parse(r.date));
@@ -20,7 +26,8 @@
   const start=Math.min(...dates),end=Math.max(...dates),min=Math.min(...values.map(r=>r.value)),max=Math.max(...values.map(r=>r.value));
   let d='',open=false;
   for(const row of points){if(!Number.isFinite(row.value)){open=false;continue;}const x=10+580*(Date.parse(row.date)-start)/(end-start||1),y=max===min?60:110-100*(row.value-min)/(max-min);d+=(open?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)+' ';open=true;}
-  return `<svg viewBox="0 0 600 120" role="img" aria-label="Dated original observations; missing rows break the line" style="width:100%;max-height:160px"><path d="${d}" fill="none" stroke="#67d8c0" stroke-width="2"/></svg><p class="muted">Embedded history ${esc(points[0].date)} to ${esc(points.at(-1).date)} · range ${esc(min)} to ${esc(max)} in native units. Date-spaced; missing values are gaps.</p>`;
+  const key='lce'+(++handSeq);handOver(key,points);
+  return `<div data-jhcm-k="${key}"><svg viewBox="0 0 600 120" role="img" aria-label="Dated original observations; missing rows break the line" style="width:100%;max-height:160px"><path d="${d}" fill="none" stroke="#67d8c0" stroke-width="2"/></svg></div><p class="muted">Embedded history ${esc(points[0].date)} to ${esc(points.at(-1).date)} · range ${esc(min)} to ${esc(max)} in native units. Date-spaced; missing values are gaps.</p>`;
  }
  function rowHTML(row,packet,horizon,now){
   const state=status(row,packet,now),fresh=state==='fresh',change=fresh?row.calendar_comparisons?.[horizon]:null;

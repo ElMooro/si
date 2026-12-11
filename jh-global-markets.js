@@ -420,7 +420,7 @@
         h += "<path d='" + p + "' fill='none' stroke='" + ln.color + "' stroke-width='2'" + (ln.dash ? " stroke-dasharray='5 4'" : "") + " stroke-linejoin='round'/>";
       });
       h += "<line class='gm-cross' x1='0' x2='0' y1='" + T + "' y2='" + (H - B) + "' stroke='" + INK.dim + "' stroke-width='1' visibility='hidden'/><rect class='gm-hit' x='" + L + "' y='" + T + "' width='" + (W - L - R) + "' height='" + (H - T - B) + "' fill='transparent'/></svg>";
-      return "<div class='gm-chartbox' data-lines='" + esc(JSON.stringify(lines.map(function (ln) { return { n: ln.name, c: ln.color, d: ln.d, v: ln.v }; }))) + "' data-x0='" + t0 + "' data-x1='" + t1 + "' data-l='" + L + "' data-r='" + R + "' data-w='" + W + "' data-unit='" + esc(o.unit || "") + "'>" + h +
+      return "<div class='gm-chartbox' data-lines='" + esc(JSON.stringify(lines.map(function (ln) { return { n: ln.name, c: ln.color, d: ln.d, v: ln.v, rb: ln.rb }; }))) + "' data-x0='" + t0 + "' data-x1='" + t1 + "' data-l='" + L + "' data-r='" + R + "' data-w='" + W + "' data-unit='" + esc(o.unit || "") + "'>" + h +
         "<div class='gm-read'>" + lines.map(function (ln) { return "<span><i style='background:" + ln.color + "'></i>" + esc(ln.name) + "</span>"; }).join("") + "<em></em></div></div>";
     }
     function since(d, v, days) {
@@ -495,7 +495,7 @@
       var small = [];
       if (cd.bond && cd.bond.d.length > 1) { var b = since(cd.bond.d, cd.bond.v, S.range); small.push(["10-year yield, percent", [{ name: "10-year yield", color: pal.dn, d: b.d, v: b.v }], function (v) { return v.toFixed(2); }, cd.bond.src]); }
       if (cd.cds && cd.cds.d.length > 1) { var k = since(cd.cds.d, cd.cds.v, S.range); small.push(["Sovereign CDS, basis points", [{ name: "5-year CDS", color: pal.dn, d: k.d, v: k.v }], function (v) { return v.toFixed(0); }, cd.cds.src]); }
-      if (cd.fx && cd.fx.d.length > 1) { var f = since(cd.fx.d, cd.fx.v, S.range); small.push([c.ccy + " against the dollar, percent change", [{ name: c.ccy + " in dollars", color: INK.local, d: f.d, v: rebased(f.d, f.v).v }], function (v) { return (v > 0 ? "+" : "") + v.toFixed(1) + "%"; }, cd.fx.pair]); }
+      if (cd.fx && cd.fx.d.length > 1) { var f = since(cd.fx.d, cd.fx.v, S.range); small.push([c.ccy + " against the dollar, percent change", [{ name: c.ccy + " in dollars", color: INK.local, d: f.d, v: rebased(f.d, f.v).v, rb: 1 }], function (v) { return (v > 0 ? "+" : "") + v.toFixed(1) + "%"; }, cd.fx.pair]); }
       var ci = cd.ciss && (cd.ciss.sov || cd.ciss.sys);
       if (ci && ci.spark && ci.spark.length > 1) {
         var d0 = Date.parse(ci.spark_from), d1 = Date.parse(ci.date), dd = ci.spark.map(function (_, i) { return new Date(d0 + (d1 - d0) * i / (ci.spark.length - 1)).toISOString().slice(0, 10); });
@@ -546,6 +546,17 @@
         };
         svg.addEventListener("mousemove", move);
         svg.addEventListener("mouseleave", function () { cross.setAttribute("visibility", "hidden"); out.textContent = ""; });
+        /* Hand the chart to the Value / % chg / YoY % switch: the lines on one union of dates. A line drawn as a move
+           from its first day (unit %) goes over as an index of 100 at that day, so its % change is the market's own. */
+        try {
+          var seen = {}, xs = [];
+          lines.forEach(function (ln) { ln.d.forEach(function (d) { if (!seen[d]) { seen[d] = 1; xs.push(d); } }); });
+          xs.sort();
+          if (xs.length >= 6) (win.__jhcmQ = win.__jhcmQ || []).push([box, { svg: svg, x: xs, series: lines.map(function (ln) {
+            var m = {}; ln.d.forEach(function (d, k) { if (isNum(ln.v[k])) m[d] = unit === "%" || ln.rb ? 100 + ln.v[k] : ln.v[k]; });
+            return xs.map(function (d) { return d in m ? m[d] : null; });
+          }), names: lines.map(function (ln) { return ln.n; }), colors: lines.map(function (ln) { return ln.c; }) }]);
+        } catch (e) {}
       });
     }
     function open(iso, scroll) {

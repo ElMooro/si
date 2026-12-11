@@ -250,7 +250,8 @@
     svg.push('<line class="dlf-cross" x1="0" y1="' + T + '" x2="0" y2="' + (stripTop + stripH) + '" stroke="' + INK.txt + '" stroke-width="1" opacity="0"/>');
     svg.push('<rect class="ftd-hit dlf-hit" x="' + L + '" y="' + T + '" width="' + pw + '" height="' + (stripTop + stripH - T) + '" fill="transparent"/>');
     svg.push("</svg>");
-    return { svg: svg.join(""), geo: { W: W, L: L, pw: pw, i0: i0, i1: i1 }, axis: ax, labels: placed.map(function (l) { return l.id; }), series: series.map(function (s) { return s.key; }) };
+    return { svg: svg.join(""), geo: { W: W, L: L, pw: pw, i0: i0, i1: i1 }, axis: ax, labels: placed.map(function (l) { return l.id; }), series: series.map(function (s) { return s.key; }),
+      modes: { x: weeks.slice(i0, i1 + 1), series: series.map(function (s) { return s.values.slice(i0, i1 + 1); }), names: series.map(function (s) { return s.name; }), colors: series.map(function (s) { return s.ink; }), label: "Fails, $mn" } };
   }
   /* what the line under the chart says of one week */
   function readWeek(doc, cls, i) {
@@ -492,6 +493,7 @@
     function drawLong() {
       var c = longChart(D, S), names = {}; classesOf(D).forEach(function (x) { names[x[0]] = x[1]; });
       $("dlf-long").innerHTML = c.svg;
+      try { if (c.modes.x.length >= 6) (win.__jhcmQ = win.__jhcmQ || []).push([$("dlf-long"), c.modes]); } catch (e) {}
       seg("dlf-class", classesOf(D), S.cls, "cls");
       seg("dlf-side", [["both", "Both sides"], ["deliver", "To deliver"], ["receive", "To receive"]], S.sides.length > 1 ? "both" : S.sides[0], "side");
       seg("dlf-range", RANGES.concat(/\.\./.test(S.range) ? [[S.range, shortDay(S.range.slice(0, 10)) + " " + S.range.slice(0, 4) + " – " + shortDay(S.range.slice(12)) + " " + S.range.slice(12, 16)]] : []), S.range, "range");
@@ -532,6 +534,7 @@
       var c = dailyChart(D.daily), host = $("dlf-daily"), sec = $("s-dl-daily");
       if (!c) { if (sec) { sec.setAttribute("data-dl-empty", "1"); sec.hidden = true; } return; }
       host.innerHTML = c.svg;
+      try { if (D.daily.dates.length >= 6) (win.__jhcmQ = win.__jhcmQ || []).push([host, { x: D.daily.dates, series: [c.values, c.avg], names: ["Daily", "20-day average"], colors: ["#3987e5", INK.txt], label: "Daily Treasury fails, $mn" }]); } catch (e) {}
       var dates = D.daily.dates, text = function (i) { return "<b>" + day(dates[i]) + "</b> <span>" + fmtBn(c.values[i]) + " failed that day</span>" + (isNum(c.avg[i]) ? " <span>20-day average " + fmtBn(c.avg[i]) + "</span>" : ""); };
       hover("dlf-daily", "dlf-daily-read", c.geo, text, text(dates.length - 1));
     }

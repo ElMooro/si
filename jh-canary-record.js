@@ -295,6 +295,10 @@
           D.getElementById("cr-read").innerHTML = readout(m);
         };
         svg.addEventListener("mousemove", move); svg.addEventListener("touchmove", move, { passive: true });
+        try {
+          var iso = function (d) { d = String(d); return d.slice(0, 4) + "-" + d.slice(4, 6) + "-" + d.slice(6, 8); };
+          (win.__jhcmQ = win.__jhcmQ || []).push([svg.parentNode, { svg: svg, x: months.map(function (m) { return iso(m.day); }), series: [months.map(function (m) { return m.per_mechanism; })], names: ["Level"], colors: [C.gold], label: "Barometer level" }]);
+        } catch (e) {}
       }
     }
     host.addEventListener("click", function (ev) {

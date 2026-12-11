@@ -449,7 +449,7 @@
   <div class="head"><h3>🚨 Crisis &amp; market-top fingerprints — today vs 2007-2023</h3><span class="right" id="crisis-meta"></span></div>
   <div class="body">
     <div class="desk-stats" id="crisis-stats" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div>
-    <svg class="desk-chart" id="crisis-chart" viewBox="0 0 720 210" preserveAspectRatio="none" role="img" aria-label="Monthly mean cohort z-score of coupon auctions since 2003 with crisis and market-top windows shaded" style="height:210px"></svg>
+    <div id="crisis-chart-wrap"><svg class="desk-chart" id="crisis-chart" viewBox="0 0 720 210" preserveAspectRatio="none" role="img" aria-label="Monthly mean cohort z-score of coupon auctions since 2003 with crisis and market-top windows shaded" style="height:210px"></svg></div>
     <div style="overflow-x:auto;margin-top:10px"><table class="cmap"><thead><tr><th>Window</th><th class="r" title="root-mean-square distance from the current window across the scaled axes; smaller = more alike">Distance to now</th><th class="r">Auctions</th><th class="r">Bid-to-cover</th><th class="r">Indirect</th><th class="r">Dealers</th><th class="r" title="accepted ÷ tendered by primary dealers">Dealer fill</th><th class="r" title="mean of high accepted minus median accepted yield">Stop−median</th><th class="r" title="worst single auction in the window">Worst</th><th class="r" title="share of auctions scoring below −0.4 (D/F territory)">Weak share</th><th class="r" title="mean cohort z of bid-to-cover at the time">BTC z</th><th class="r">Indirect z</th><th class="r">Dealer z</th></tr></thead><tbody id="crisis-body"></tbody></table></div>
     <div class="desk-ai" id="crisis-read" style="margin-top:12px"></div>
     <details class="op-plain" style="margin-top:10px"><summary>How to read this and what it cannot tell you</summary><ul id="crisis-caveats"></ul></details>
@@ -800,6 +800,7 @@
       svg.innerHTML = `${bands}${ticks}${line("mean_z_btc", "#6b7a92", 1)}${line("mean_score", "#06b6d4", 1.6)}${years}
         <text x="${padL}" y="11" font-size="10" fill="#6b7a92">3-month mean of monthly coupon-auction averages · <tspan fill="#06b6d4">cohort score</tspan> · <tspan fill="#9aa7bd">bid-to-cover z (from 2003)</tspan> · shaded: crisis red · top amber · bottom green · rates purple</text>
         <circle cx="${x(n - 1).toFixed(1)}" cy="${y(last.mean_score != null ? last.mean_score : last.mean_z_btc).toFixed(1)}" r="3" fill="#06b6d4"><title>${esc(last.month)}: 3-month score ${last.mean_score == null ? "—" : last.mean_score.toFixed(2)} (month ${last.raw_score == null ? "—" : last.raw_score.toFixed(2)}), BTC z ${last.mean_z_btc == null ? "—" : last.mean_z_btc.toFixed(2)}, ${last.n} auctions this month</title></circle>`;
+      try { (window.__jhcmQ = window.__jhcmQ || []).push([$("crisis-chart-wrap"), { x: T.map(p => p.month), series: [T.map(p => p.mean_score), T.map(p => p.mean_z_btc)], names: ["Cohort score", "BTC z"], colors: ["#06b6d4", "#6b7a92"], label: "Auction cohort score (3-mo)", svg: svg }]); } catch (e) {}
     }
     // computed read
     const covid = eps.find(e => e.id === "covid_2020") || {}, tops = eps.filter(e => e.kind === "market_top" && e.mean_z_btc != null);

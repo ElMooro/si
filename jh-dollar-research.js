@@ -90,11 +90,19 @@
   function comparisonsView(p,sid){const row=selected(p,sid);return A.table(['Calendar horizon','Baseline target','Actual baseline','Actual current','Level difference','Relative change %','USD strength %'],
     ['week','month','quarter','year'].map(label=>{const c=row.comparisons[label];return c?[label,c.target_date,c.baseline?.date??'Unavailable',c.current?.date??'Unavailable',formatted(c.difference.exact_value),formatted(c.relative_percent.exact_value),FX[sid]?formatted(c.dollar_strength.relative_percent.exact_value):'Not applicable']:[label,'Unavailable','Unavailable','Unavailable','Unavailable','Unavailable','Unavailable'];}),
     'Level differences use '+(row.unit==='Percent'?'percentage points':row.unit)+'. Relative changes are percentages; USD strength uses foreign units per USD. Display rounded to six decimal places; full precision is in the evidence export.');}
+  let handSeq=0;
+  function handOver(key,dates,values,label){
+    try{if(typeof document==='undefined'||typeof setTimeout!=='function'||dates.length<6)return;
+      setTimeout(()=>{try{const svg=document.querySelector('svg[data-jhcm-k="'+key+'"]');if(!svg||!svg.parentElement)return;
+        (root.__jhcmQ=root.__jhcmQ||[]).push([svg.parentElement,{x:dates,series:[values],svg,colors:['#8dd6ed'],label:String(label||'')}]);}catch(e){}},0);
+    }catch(e){}
+  }
   function chart(p,sid){const r=selected(p,sid),points=r.history,numeric=points.filter(p=>p.value!==null);if(numeric.length<2)return '<p>Too few reported values for a chart.</p>';
     const width=980,height=240,pad=40,min=Math.min(...numeric.map(p=>p.value)),max=Math.max(...numeric.map(p=>p.value)),span=max-min||1;
     const first=Date.parse(points[0].date),last=Date.parse(points.at(-1).date),x=p=>pad+(width-2*pad)*(Date.parse(p.date)-first)/(last-first||1),y=p=>height-pad-(height-2*pad)*(p.value-min)/span;
     let path='',open=false;for(const point of points){if(point.value===null){open=false;continue;}path+=(open?'L':'M')+x(point).toFixed(2)+','+y(point).toFixed(2)+' ';open=true;}
-    return '<svg class="dr-chart" role="img" aria-label="'+A.esc(r.label+'; '+r.unit+'; current source vintage')+'" viewBox="0 0 '+width+' '+height+'"><path d="'+path+'" fill="none" stroke="#8dd6ed" stroke-width="2"/><text x="6" y="20">'+A.esc(max.toLocaleString('en-US',{maximumFractionDigits:5}))+'</text><text x="6" y="'+(height-18)+'">'+A.esc(min.toLocaleString('en-US',{maximumFractionDigits:5}))+'</text><text x="40" y="'+(height-2)+'">'+points[0].date+'</text><text x="'+(width-130)+'" y="'+(height-2)+'">'+points.at(-1).date+'</text></svg><p>'+A.esc(r.unit)+' · '+points.length+' returned dated rows; missing values break the line. Chart is the current retained vintage, not point-in-time investment history.</p>';}
+    const key='dr'+(++handSeq);handOver(key,points.map(p=>p.date),points.map(p=>p.value),r.label);
+    return '<svg class="dr-chart" data-jhcm-k="'+key+'" role="img" aria-label="'+A.esc(r.label+'; '+r.unit+'; current source vintage')+'" viewBox="0 0 '+width+' '+height+'"><path d="'+path+'" fill="none" stroke="#8dd6ed" stroke-width="2"/><text x="6" y="20">'+A.esc(max.toLocaleString('en-US',{maximumFractionDigits:5}))+'</text><text x="6" y="'+(height-18)+'">'+A.esc(min.toLocaleString('en-US',{maximumFractionDigits:5}))+'</text><text x="40" y="'+(height-2)+'">'+points[0].date+'</text><text x="'+(width-130)+'" y="'+(height-2)+'">'+points.at(-1).date+'</text></svg><p>'+A.esc(r.unit)+' · '+points.length+' returned dated rows; missing values break the line. Chart is the current retained vintage, not point-in-time investment history.</p>';}
   const api={CONTRACT,CURRENT,PREFIX,SERIES,FX,typed,load,verifyPacket,recordedRun,selected,evidence,recordedUrl,review,scenario,comparisonsView,chart,exact,formatted};
   root.JHDollarResearch=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

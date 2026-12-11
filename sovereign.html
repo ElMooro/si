@@ -73,6 +73,17 @@ const pctl=(v,tail)=>isN(v)?v.toFixed(0)+'%ile'+tail:'percentile not available';
 const CR_FIN=[['2008-09','2009-06','GFC'],['2020-02','2020-11','COVID'],['2022-01','2022-10','rate shock']];
 const CR_FAILS=[['2016-02','2016-04','settle crunch'],['2019-09','2019-10','repo spike'],['2020-02','2020-11','COVID'],['2022-01','2022-10','rate shock'],['2023-03','2023-05','SVB']];
 
+let JHCM_N=0;
+function jhcmHand(series,names,colors,label){
+  // hand the drawn chart to the chart-view switch (Value / % chg / YoY %) once the svg is in the page
+  const k='s'+(++JHCM_N);
+  try{const base=series.reduce((a,b)=>b.length>a.length?b:a,[]);const x=base.map(p=>p[0]);
+    const ys=series.map(pts=>{const m={};pts.forEach(p=>{m[p[0]]=p[1]});return x.map(d=>d in m?m[d]:null)});
+    const go=t=>{try{const s=document.querySelector('svg[data-jhcmk="'+k+'"]');if(s){if(s.parentElement)(window.__jhcmQ=window.__jhcmQ||[]).push([s.parentElement,{x:x,series:ys,names:names,colors:colors,label:label,svg:s}]);}else if(t<4)setTimeout(()=>go(t+1),400);}catch(e){}};
+    if(x.length>=6)setTimeout(()=>go(0),0);}catch(e){}
+  return k;
+}
+const jhcmCol=c=>({'var(--gold)':'#eab308','var(--red)':'#ef4444','var(--amberw)':'#facc15','var(--amber)':'#f59e0b','var(--blue)':'#3b82f6','var(--cyan)':'#22d3ee','var(--green)':'#22c55e'})[c]||c;
 function bigChart(pts,opt){
   opt=opt||{};const col=opt.col||'var(--gold)';const fmtv=opt.fmt||(v=>v.toFixed(1));
   if(!pts||pts.length<2)return '<div style="color:var(--fg3);padding:30px">No history available.</div>';
@@ -89,8 +100,8 @@ function bigChart(pts,opt){
   let sh='';(opt.crises||[]).forEach(([a,b,lab])=>{let ia=pts.findIndex(p=>p[0]>=a);if(ia<0)return;let ib=pts.findIndex(p=>p[0]>=b);if(ib<0)ib=n-1;const xa=x(ia),xb=x(ib),bw=Math.max(3,xb-xa);sh+=`<rect x="${xa.toFixed(1)}" y="${PT}" width="${bw.toFixed(1)}" height="${h}" fill="rgba(239,68,68,0.12)"/><text x="${(xa+bw/2).toFixed(1)}" y="${PT-5}" fill="#f87171" font-size="10" font-weight="700" text-anchor="middle">${lab}</text>`;});
   let gl='';for(let k=0;k<=5;k++){const v=mn+rg*k/5,py=y(v);gl+=`<line x1="${PL}" y1="${py.toFixed(1)}" x2="${PL+w}" y2="${py.toFixed(1)}" stroke="#171717"/><text x="${PL-8}" y="${(py+4).toFixed(1)}" fill="#8a8a8a" font-size="12" text-anchor="end">${fmtv(v)}</text>`;}
   let zl='';if(mn<0&&mx>0){const py=y(0);zl=`<line x1="${PL}" y1="${py}" x2="${PL+w}" y2="${py}" stroke="#3a3a3a" stroke-dasharray="4,3"/>`;}
-  const lv=pts[n-1][1];
-  return `<svg width="100%" viewBox="0 0 ${W} ${H}" style="display:block;width:100%"><rect x="${PL}" y="${PT}" width="${w}" height="${h}" fill="#0b0b0b"/>${sh}${gl}${zl}${ticks}<polygon points="${area}" fill="${col}" fill-opacity="0.09"/><polyline points="${line}" fill="none" stroke="${col}" stroke-width="1.9"/><circle cx="${x(n-1).toFixed(1)}" cy="${y(lv).toFixed(1)}" r="4.5" fill="${col}"/><text x="${(x(n-1)-8).toFixed(1)}" y="${(y(lv)-9).toFixed(1)}" fill="${col}" font-size="14" font-weight="700" text-anchor="end">${fmtv(lv)}</text></svg>`;
+  const lv=pts[n-1][1];const jk=jhcmHand([pts],[opt.name||''],[jhcmCol(col)],opt.label||'');
+  return `<svg data-jhcmk="${jk}" width="100%" viewBox="0 0 ${W} ${H}" style="display:block;width:100%"><rect x="${PL}" y="${PT}" width="${w}" height="${h}" fill="#0b0b0b"/>${sh}${gl}${zl}${ticks}<polygon points="${area}" fill="${col}" fill-opacity="0.09"/><polyline points="${line}" fill="none" stroke="${col}" stroke-width="1.9"/><circle cx="${x(n-1).toFixed(1)}" cy="${y(lv).toFixed(1)}" r="4.5" fill="${col}"/><text x="${(x(n-1)-8).toFixed(1)}" y="${(y(lv)-9).toFixed(1)}" fill="${col}" font-size="14" font-weight="700" text-anchor="end">${fmtv(lv)}</text></svg>`;
 }
 function multiChart(list,opt){
   opt=opt||{};const fmtv=opt.fmt||(v=>v.toFixed(1));
@@ -107,7 +118,8 @@ function multiChart(list,opt){
   let zl='';if(mn<0&&mx>0){const py=y(0);zl=`<line x1="${PL}" y1="${py}" x2="${PL+w}" y2="${py}" stroke="#3a3a3a" stroke-dasharray="4,3"/>`;}
   let lines='',leg='';
   list.forEach(s=>{const d=s.pts.map(p=>{const i=idx[p[0]];return i==null?null:`${x(i).toFixed(1)},${y(p[1]).toFixed(1)}`;}).filter(Boolean).join(' ');lines+=`<polyline points="${d}" fill="none" stroke="${s.col}" stroke-width="2"/>`;const last=s.pts[s.pts.length-1];leg+=`<span style="color:${s.col};margin-right:16px;font-family:var(--mono);font-size:11.5px">\u25cf ${esc(s.name)} ${fmtv(last[1])}</span>`;});
-  return `<div style="margin:2px 0 6px">${leg}</div><svg width="100%" viewBox="0 0 ${W} ${H}" style="display:block;width:100%"><rect x="${PL}" y="${PT}" width="${w}" height="${h}" fill="#0b0b0b"/>${gl}${zl}${ticks}${lines}</svg>`;
+  const jk=jhcmHand(list.map(s=>s.pts),list.map(s=>s.name),list.map(s=>s.col),opt.label||'');
+  return `<div style="margin:2px 0 6px">${leg}</div><svg data-jhcmk="${jk}" width="100%" viewBox="0 0 ${W} ${H}" style="display:block;width:100%"><rect x="${PL}" y="${PT}" width="${w}" height="${h}" fill="#0b0b0b"/>${gl}${zl}${ticks}${lines}</svg>`;
 }
 function barsH(items){
   if(!items||!items.length)return '';const mx=Math.max(...items.map(i=>i.holdings_bn));

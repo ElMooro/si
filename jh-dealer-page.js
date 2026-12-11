@@ -10,7 +10,8 @@
    const at=Date.now(),pinned=Boolean(requested),view=api.overview(packet,at,pinned),hist=api.history(packet,selected,page),range=Number($('range').value);page=hist.page;
    const signature=JSON.stringify({view,selected,page,range,current:api.current(api.selected(packet,selected).quality,at,pinned)});if(signature===last)return;last=signature;
    $('hero').innerHTML=view.hero;$('asof').textContent=view.asof;$('coverage').innerHTML=view.coverage;$('review').innerHTML=view.review;
-   $('detail').innerHTML=api.detail(packet,selected,at,pinned,range);$('history').innerHTML=hist.html;$('evidence').innerHTML=view.evidence;
+   $('detail').innerHTML=api.detail(packet,selected,at,pinned,range);
+   try{const sr=api.selected(packet,selected),cr=range?sr.rows.slice(-range):sr.rows,sv=$('detail').querySelector('svg.history-chart');if(sv&&cr.length>=6)(window.__jhcmQ=window.__jhcmQ||[]).push([$('detail'),{svg:sv,x:cr.map(r=>r.date),series:[cr.map(r=>r.value==null?null:r.value)],names:[sr.label],colors:['#79b9bf'],label:sr.label+' · '+sr.display_unit}]);}catch(e){}$('history').innerHTML=hist.html;$('evidence').innerHTML=view.evidence;
    $('reconciliations').innerHTML=api.reconciliations(packet,at,pinned);$('permanent').href+='&item='+encodeURIComponent(selected);
    $('page-count').textContent=`${hist.count} reported dates · page ${page+1} of ${hist.pages}`;$('prev').disabled=page===0;$('next').disabled=page+1>=hist.pages;
   }

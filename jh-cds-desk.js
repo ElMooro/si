@@ -387,6 +387,7 @@ function renderLong(h){
  const hline=map&&fin(map.mapped_baa10y_bp)&&map.usable?{value:map.mapped_baa10y_bp,label:`CDX IG ${map.cdx_ig_bp}bp ≈ ${map.mapped_baa10y_bp}bp here`}:null;
  tag.textContent=`${s.name} · ${s.source} · last ${s.last.date}`;
  box.innerHTML=lineChart(s.points,{h:250,markers,hline,color:'var(--info)',label:s.name});
+ try{const pts=(s.points||[]).filter(p=>Array.isArray(p));if(pts.length>=6)(window.__jhcmQ=window.__jhcmQ||[]).push([box,{x:pts.map(p=>p[0]),series:[pts.map(p=>fin(p[1])?p[1]:null)],label:s.name}]);}catch(e){}
  const gfc=(s.peaks||[]).find(p=>p.episode.startsWith('GFC'));
  const isIndex=/^index/.test(unit)||CDS.longKey==='ebp'||s.last.value<=0;
  let read=`<b>${esc(s.name)}</b> is <b>${s.last.value}</b> ${esc(unit)} (${s.last.date}) — the <b>${pct(s.pct_rank_since_2006)} percentile</b> of every week since 2006${gfc?(isIndex?`, ${(s.last.value-gfc.value).toFixed(2)} below its 2008 peak (${gfc.value} on ${gfc.date})`:`, ${(100*s.last.value/gfc.value).toFixed(0)}% of its 2008 peak (${gfc.value} on ${gfc.date})`):''}.`;

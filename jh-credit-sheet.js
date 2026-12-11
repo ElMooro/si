@@ -369,7 +369,20 @@
     var tableHtml = '<details class="cb-figures"><summary data-jh-title="The month-ends as figures">The ' + rows.length + ' month-ends as figures</summary><div class="cb-scroll" tabindex="0" role="region" aria-label="Spread at each month-end"><table class="cb-table" data-jh-nosort><thead><tr>' +
       '<th class="l">Month-end</th><th class="r">Spread, bp</th><th class="r">Middle of its book, bp</th></tr></thead><tbody>' + rows.map(function (p) {
         return '<tr><td class="l">' + esc(day(p.d)) + (p.now ? ' <span class="cb-dim">today\'s holdings</span>' : "") + '</td><td class="r">' + esc(bp(p.v)) + '</td><td class="r">' + esc(bp(p.b)) + "</td></tr>"; }).join("") + "</tbody></table></div></details>";
-    return '<div class="cb-chartbox" data-series="' + esc(JSON.stringify(pts.map(function (p) { return [p.d, p.v, p.b]; }))) + '">' + legend + svg + "</div>" + tableHtml;
+    var ser = JSON.stringify(pts.map(function (p) { return [p.d, p.v, p.b]; }));
+    /* Hand the drawn chart to the Value / % chg / YoY % switch (jh-chart-modes.js) once the board has put it in the page. */
+    try {
+      if (root.setTimeout && pts.length >= 6) root.setTimeout(function () {
+        try {
+          var dd = root.document, els = dd ? dd.querySelectorAll(".cb-chartbox[data-series]") : [];
+          for (var k = 0; k < els.length; k++) if (els[k].getAttribute("data-series") === ser) {
+            (root.__jhcmQ = root.__jhcmQ || []).push([els[k], { x: pts.map(function (p) { return p.d; }), series: [pts.map(function (p) { return p.v; })].concat(lastB ? [pts.map(function (p) { return p.b; })] : []),
+              names: [r.ticker || B.shortName(r.name)].concat(lastB ? ["Book middle"] : []), colors: [SERIES.co].concat(lastB ? [SERIES.book] : []), svg: els[k].querySelector("svg.cb-chart"), label: "Spread, bp" }]);
+          }
+        } catch (e) {}
+      }, 0);
+    } catch (e) {}
+    return '<div class="cb-chartbox" data-series="' + esc(ser) + '">' + legend + svg + "</div>" + tableHtml;
   }
 
   // ------------------------------------------------------------------------------------------------ what the stock did next

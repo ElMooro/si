@@ -108,7 +108,9 @@
       el('history').innerHTML=table(['Observation date','Original row','Original date cell','Source value (%)','Cell type'],part.map(r=>[esc(r.observation_date),r.original_row,esc(r.cells[0]),esc(r.cells[row.column]??'Missing'),r.cell_types[row.column]]));
       el('pagination').textContent=(offset+1)+'–'+Math.min(offset+50,rows.length)+' of '+rows.length+' original rows';
       el('older').disabled=offset+50>=rows.length;el('newer').disabled=offset===0;
-      el('history-chart').innerHTML=chart(rows.slice().reverse().map(r=>({x:day(r.observation_date),y:r.cell_types[row.column]===2?r.cells[row.column]:null,label:r.observation_date})),row.sid+' complete acquired vintage history');
+      const pts=rows.slice().reverse().map(r=>({x:day(r.observation_date),y:r.cell_types[row.column]===2?r.cells[row.column]:null,label:r.observation_date}));
+      el('history-chart').innerHTML=chart(pts,row.sid+' complete acquired vintage history');
+      try{if(typeof window!=='undefined'&&pts.length>=6)(window.__jhcmQ=window.__jhcmQ||[]).push([el('history-chart'),{x:pts.map(p=>p.label),series:[pts.map(p=>number(p.y)?p.y:null)],names:[row.sid],label:row.sid+' (percent)'}]);}catch(_){}
     }
     function render(){
       if(!packet)return;

@@ -253,6 +253,13 @@
       var w = Math.max(320, box.clientWidth || 900), out = chartSvg(lines, w, 320);
       box.innerHTML = out.svg + '<div class="cc-tip" hidden></div>';
       box._x = out.x;
+      try {
+        var ts = [], seen = {};
+        lines.forEach(function (s) { s.pts.forEach(function (p) { if (!seen[p[0]]) { seen[p[0]] = 1; ts.push(p[0]); } }); });
+        ts.sort(function (a, b) { return a - b; });
+        if (ts.length >= 6) (win.__jhcmQ = win.__jhcmQ || []).push([box, { x: ts, series: lines.map(function (s) { var m = {}; s.pts.forEach(function (p) { m[p[0]] = p[1] * 100; }); return ts.map(function (t) { return t in m ? m[t] : null; }); }),
+          names: lines.map(function (s) { return s.label; }), colors: lines.map(function (s) { return s.color; }), label: "Implied equity risk premium, %" }]);
+      } catch (e) {}
       put("cc-legend", legendHtml(all, st.off));
       put("cc-off", offHtml(all));
       put("cc-views", ["monthly", "annual"].map(function (v) { return '<button type="button" class="cc-chip' + (st.view === v ? " on" : "") + '" data-cc-view="' + v + '" aria-pressed="' + (st.view === v) + '">' + (v === "monthly" ? "Each month since " + month((P.monthly || {}).from) : "Each year end since " + ((P.annual || {}).from || "1960")) + "</button>"; }).join(""));

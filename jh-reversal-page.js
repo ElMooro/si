@@ -12,6 +12,8 @@
    $('rows').innerHTML=list.html;$('page-count').textContent=`${list.count} matching entries · page ${page+1} of ${list.pages}`;
    $('prev').disabled=page===0;$('next').disabled=page+1>=list.pages;
    $('detail').innerHTML=api.detail(selected,at,Boolean(requested));
+   try{const sv=$('detail').querySelector('svg.history-chart'),m=selected&&selected.original_provider_verified&&selected.measurement,hr=m&&Array.isArray(m.history)?[...m.history].reverse():[];
+    if(sv&&hr.length>=6)(window.__jhcmQ=window.__jhcmQ||[]).push([$('detail'),{svg:sv,x:hr.map(r=>r.date),series:[hr.map(r=>typeof r.value==='number'&&Number.isFinite(r.value)?r.value:null)],names:[String(selected.symbol)],colors:['#58c8a6'],label:selected.symbol+' · '+m.unit}]);}catch(e){}
   }
   $('search').addEventListener('input',()=>{page=0;render();});$('scope').addEventListener('change',()=>{page=0;render();});
   $('prev').addEventListener('click',()=>{page--;render();});$('next').addEventListener('click',()=>{page++;render();});
