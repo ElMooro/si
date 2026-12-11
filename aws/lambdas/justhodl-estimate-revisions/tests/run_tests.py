@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import ast,base64,hashlib,json,sys,time,tempfile,unittest,urllib.request,urllib.error,urllib.parse
 ROOT=Path(__file__).resolve().parents[4];SRC=ROOT/'aws/lambdas/justhodl-estimate-revisions/source';sys.path.insert(0,str(SRC));sys.path.insert(1,str(ROOT/'aws/shared'))
-from estimate_observations import CONTRACT,number,strict,day,clock,envelope,original,projection,compare,dossier,calendar_capture,calendar_original,calendar_projection
+from estimate_observations import CONTRACT,number,strict,day,clock,envelope,original,projection,compare,dossier,calendar_capture,calendar_original,calendar_projection,fmp_calendar_capture,FMP_CALENDAR_ENDPOINT
 import bank_originals as real_bank_originals
 NOW=datetime.now(timezone.utc).date().isoformat()
 
@@ -32,6 +32,11 @@ def rows(eps=2,target='2030-12-31',currency='USD'):
 
 def acquisition(values=None,stamp=None):
     return envelope(json.dumps(rows() if values is None else values).encode(),stamp or NOW+'T01:00:00Z')
+
+
+UNIVERSE=json.dumps({'generated_at':'2026-12-10T18:06:26+00:00','stocks':[
+    {'symbol':'TEST','name':'Test Co','cap_bucket':'large','market_cap':5e10},{'symbol':'BIGR','name':'Bigger Co','cap_bucket':'mega','market_cap':9e11},
+    {'symbol':'TINY','name':'Tiny Co','cap_bucket':'micro','market_cap':1e8}]}).encode()
 
 
 class Error(Exception):
@@ -61,6 +66,7 @@ def native(memory=None,**extra):
     scope={'S3':memory or Memory(),'BUCKET':'fixture','OUT_KEY':'data/estimate-revisions.json','FMP_KEY':'fixture-secret-only',
            'HORIZON_DAYS':75,'MIN_IMPORTANCE':2,'FMP_SEED_CAP':280,'CONTRACT':CONTRACT,'strict':strict,'number':number,'day':day,'clock':clock,'envelope':envelope,'dossier':dossier,
            'calendar_capture':calendar_capture,'calendar_projection':calendar_projection,'_calendar_key':lambda:'calendar-fixture-secret',
+           'fmp_calendar_capture':fmp_calendar_capture,'FMP_CALENDAR_ENDPOINT':FMP_CALENDAR_ENDPOINT,'UNIVERSE_KEY':'data/universe.json',
            'datetime':datetime,'timezone':timezone,'ThreadPoolExecutor':ThreadPoolExecutor,'hashlib':hashlib,'json':json,'time':time,'urllib':urllib,
            'bank_originals':bank_rung(None),
            'fetch_calendar':lambda **kw:[{'ticker':'TEST','date':NOW,'importance':2,'fiscal_period':'Q1'}],**extra}
@@ -197,7 +203,7 @@ class Tests(unittest.TestCase):
             calls.append(symbol);return {'status':'authorization_unavailable','http_status':403} if len(calls)==1 else acquisition()
         ns['_estimate_fetch']=acquire;ns['lambda_handler']();p=strict(ns['S3'].data['data/estimate-revisions.json'])
         self.assertEqual(len(calls),10);self.assertEqual(p['source_files'],ns['_estimate_source_identity']());self.assertEqual(len(p['source_files']),4)
-        self.assertEqual(p['version'],'3.4.0');self.assertFalse(p['estimate_transport']['follow_redirects'])
+        self.assertEqual(p['version'],'3.5.0');self.assertFalse(p['estimate_transport']['follow_redirects'])
         self.assertEqual(p['estimate_transport'],{'credential_location':'header','follow_redirects':False,'automatic_retries':False,'timeout_seconds':12,'max_response_bytes':1024*1024})
         self.assertEqual(p['bank_rung']['module'],'bank_originals');self.assertFalse(p['bank_rung']['network_attempted'])
         self.assertEqual((p['bank_rung']['n_bank_originals'],p['bank_rung']['n_live_originals'],p['bank_rung']['n_vintage_refused']),(0,9,0))
@@ -378,22 +384,41 @@ class Tests(unittest.TestCase):
                     json.dumps({**valid,'next_url':False}).encode(),json.dumps({**valid,'results':valid['results']*1001}).encode(),b'\xff']:
             with self.assertRaises((ValueError,UnicodeError)):calendar_capture(raw,NOW+'T12:00:00Z',NOW,NOW,2)
 
-    def test_calendar_actual_transport_is_single_bounded_header_request_and_never_follows_next(self):
-        ns=native();body=json.dumps({'status':'OK','results':[{'ticker':'TEST','date':NOW,'importance':2}],
-             'next_url':'https://outside.invalid/never-request'}).encode();calls=[]
+    def test_calendar_actual_transport_is_single_bounded_fmp_header_request_admitted_by_universe(self):
+        memory=Memory();memory.data['data/universe.json']=UNIVERSE;ns=native(memory)
+        body=json.dumps([{'symbol':'TEST','date':NOW,'epsEstimated':1.5,'revenueEstimated':9,'lastUpdated':NOW,'unknown':'whole'},
+                         {'symbol':'TINY','date':NOW},{'symbol':'NOPE','date':NOW},{'symbol':'TEST','date':'1999-01-01'},None]).encode();calls=[]
         def factory(*handlers):
             self.assertIsNone(handlers[0].redirect_request(None,None,302,'',{},'https://outside.invalid/'))
             def open(req,timeout):calls.append((req,timeout));return BytesIO(body)
             return SimpleNamespace(open=open)
         with patch.object(urllib.request,'build_opener',factory):a=ns['_actual_calendar_fetch']()
         self.assertEqual(len(calls),1);req,timeout=calls[0];self.assertEqual(timeout,15)
-        url=urllib.parse.urlsplit(req.full_url);self.assertEqual(url.netloc,'api.polygon.io');self.assertEqual(url.path,'/benzinga/v1/earnings')
-        query=urllib.parse.parse_qs(url.query);self.assertEqual(query['sort'],['date.asc']);self.assertEqual(query['limit'],['1000']);self.assertNotIn('apiKey',query)
-        self.assertEqual(req.get_header('Authorization'),'Bearer calendar-fixture-secret');self.assertEqual(calendar_projection(a)['pagination_status'],'next_page_unrequested')
+        url=urllib.parse.urlsplit(req.full_url);self.assertEqual(url.netloc,'financialmodelingprep.com');self.assertEqual(url.path,'/stable/earnings-calendar')
+        query=urllib.parse.parse_qs(url.query);self.assertEqual(query['from'],[NOW]);self.assertNotIn('apikey',query)
+        self.assertEqual(req.get_header('Apikey'),'fixture-secret-only')
+        self.assertEqual(a['universe']['sha256'],hashlib.sha256(UNIVERSE).hexdigest());self.assertEqual(set(a['universe']['members_in_response']),{'TEST','TINY'})
+        p=calendar_projection(a);self.assertEqual([r['ticker'] for r in p['rows']],['TEST']);self.assertEqual(p['rows'][0]['estimated_eps'],1.5)
+        self.assertEqual(p['rows'][0]['cap_bucket'],'large');self.assertIsNone(p['rows'][0]['importance'])
+        reasons={e['source_index']:e['reasons'] for e in p['excluded']}
+        self.assertEqual(reasons[1],['below_admitted_cap_bucket']);self.assertEqual(reasons[2],['not_in_declared_universe'])
+        self.assertEqual(reasons[3],['outside_requested_event_window']);self.assertIn('malformed_record',reasons[4])
+        self.assertEqual(calendar_original(a),json.loads(body))
+        tampered=dict(a,admitted_cap_buckets=['nano'])
+        with self.assertRaises(ValueError):calendar_projection(tampered)
 
-    def test_calendar_errors_echoes_oversize_and_missing_key_cannot_publish_or_retry(self):
-        ns=native();ns['_calendar_key']=lambda:'abc'
-        for body in [b'{"status":"OK","results":[],"echo":"abc"}',b'x'*(8*1024*1024+1)]:
+    def test_fmp_calendar_writer_ranks_by_date_then_cap_and_names_its_lineage(self):
+        memory=Memory();memory.data['data/universe.json']=UNIVERSE;ns=native(memory)
+        body=json.dumps([{'symbol':'TEST','date':NOW},{'symbol':'BIGR','date':NOW}]).encode()
+        ns['_estimate_calendar_fetch']=lambda:fmp_calendar_capture(body,datetime.now(timezone.utc).isoformat(),NOW,(date.fromisoformat(NOW)+timedelta(days=75)).isoformat(),UNIVERSE)
+        ns['_estimate_fetch']=lambda symbol:acquisition()
+        ns['lambda_handler']();p=strict(memory.data['data/estimate-revisions.json'])
+        self.assertEqual(p['version'],'3.5.0');self.assertIn('FMP earnings-calendar',p['calendar_lineage'])
+        self.assertEqual([r['ticker'] for r in p['request_records']],['BIGR','TEST']);self.assertEqual(p['n_tracked'],2)
+
+    def test_calendar_errors_echoes_oversize_missing_universe_and_missing_key_cannot_publish_or_retry(self):
+        memory=Memory();memory.data['data/universe.json']=UNIVERSE;ns=native(memory);ns['FMP_KEY']='abc'
+        for body in [b'[{"symbol":"TEST","date":"2030-01-01","echo":"abc"}]',b'x'*(8*1024*1024+1),b'{"not":"a list"}']:
             with patch.object(urllib.request,'build_opener',return_value=SimpleNamespace(open=lambda *a,**k:BytesIO(body))) as mock:
                 result=ns['_actual_calendar_fetch']();self.assertEqual(mock.call_count,1)
             self.assertEqual(result['status'],'unavailable');self.assertNotIn('original_base64',result);self.assertNotIn('abc',json.dumps(result))
@@ -401,11 +426,14 @@ class Tests(unittest.TestCase):
             err=urllib.error.HTTPError('https://bad/?abc',code,'secret abc',{},None)
             with patch.object(urllib.request,'build_opener',return_value=SimpleNamespace(open=lambda *a,**k:(_ for _ in ()).throw(err))):result=ns['_actual_calendar_fetch']()
             self.assertEqual(result['http_status'],code);self.assertNotIn('abc',json.dumps(result))
-            memory=Memory();before=dict(memory.data);writer=native(memory);writer['_estimate_calendar_fetch']=lambda:result
+            target=Memory();before=dict(target.data);writer=native(target);writer['_estimate_calendar_fetch']=lambda:result
             writer['_estimate_fetch']=lambda s:self.fail('No estimate call after failed calendar')
             with self.assertRaises(ValueError):writer['lambda_handler']()
-            self.assertEqual(memory.data,before);self.assertEqual(memory.writes,[])
-        ns['_calendar_key']=lambda:''
+            self.assertEqual(target.data,before);self.assertEqual(target.writes,[])
+        bare=native(Memory())
+        with patch.object(urllib.request,'build_opener',side_effect=AssertionError('No request without universe')):
+            self.assertEqual(bare['_actual_calendar_fetch']()['status'],'universe_unavailable')
+        ns['FMP_KEY']=''
         with patch.object(urllib.request,'build_opener',side_effect=AssertionError('No request without key')):
             self.assertEqual(ns['_actual_calendar_fetch']()['status'],'credential_unavailable')
 

@@ -1,4 +1,4 @@
-"""justhodl-estimate-revisions — pre-earnings estimate momentum (FMP depth + Benzinga freshness).
+"""justhodl-estimate-revisions — pre-earnings estimate momentum (FMP depth + FMP forward calendar; Benzinga until 3.4.0).
 
 FUSION:
   - FMP analyst-estimates  -> immediate forward-EPS growth slope, analyst coverage,
@@ -32,6 +32,7 @@ S3 = boto3.client("s3", region_name="us-east-1")
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/estimate-revisions.json"
 STATE_KEY = "estimate-revisions/state.json"
+UNIVERSE_KEY = "data/universe.json"
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
 
 HORIZON_DAYS = 75
@@ -287,7 +288,7 @@ def _legacy_lambda_handler(event=None, context=None):
 import hashlib
 from pathlib import Path
 import urllib.parse
-from estimate_observations import CONTRACT, strict, number, day, clock, envelope, dossier, calendar_capture, calendar_projection
+from estimate_observations import CONTRACT, strict, number, day, clock, envelope, dossier, calendar_capture, calendar_projection, fmp_calendar_capture, FMP_CALENDAR_ENDPOINT
 from benzinga import _key as _calendar_key
 # Bank rung (2026-10-26; Khalid: the reviewed-contract engines each as a separate reviewed change).  The SAME FMP URL is
 # first asked of the warehouse bank (aws/shared/bank_originals -> fmp_bankfirst.answer: FMP's own shape, only when the
@@ -386,20 +387,27 @@ def _estimate_fetch(symbol):
 
 
 def _estimate_calendar_fetch():
+    """One FMP earnings-calendar request over the horizon (the Benzinga calendar behind Massive answers 403 since the
+    plan ended); events are admitted by the declared universe document, whose whole bytes are identified."""
     from datetime import timedelta
-    key=_calendar_key()
-    if not key:return {'status':'credential_unavailable'}
+    if not FMP_KEY:return {'status':'credential_unavailable'}
     today=datetime.now(timezone.utc).date();end=today+timedelta(days=HORIZON_DAYS)
-    params={'date.gte':today.isoformat(),'date.lte':end.isoformat(),'sort':'date.asc','limit':'1000'}
-    url='https://api.polygon.io/benzinga/v1/earnings?'+urllib.parse.urlencode(params)
+    try:
+        obj=S3.get_object(Bucket=BUCKET,Key=UNIVERSE_KEY)
+        try:universe_raw=obj['Body'].read(64*1024*1024+1)
+        finally:obj['Body'].close()
+        if len(universe_raw)>64*1024*1024 or obj.get('ContentLength')!=len(universe_raw):raise ValueError('Whole universe document required')
+    except Exception as exc:
+        return {'status':'universe_unavailable','error_type':type(exc).__name__}
+    url=FMP_CALENDAR_ENDPOINT+'?'+urllib.parse.urlencode({'from':today.isoformat(),'to':end.isoformat()})
     class NoRedirect(urllib.request.HTTPRedirectHandler):
         def redirect_request(self,req,fp,code,msg,headers,newurl):return None
     try:
-        request=urllib.request.Request(url,headers={'User-Agent':'justhodl-benzinga/1.0','Authorization':'Bearer '+key})
+        request=urllib.request.Request(url,headers={'User-Agent':'jh-rev/1','apikey':FMP_KEY})
         with urllib.request.build_opener(NoRedirect()).open(request,timeout=15) as response:raw=response.read(8*1024*1024+1)
         if len(raw)>8*1024*1024:raise ValueError('Complete calendar response exceeds acquisition bound')
-        if key.encode() in raw:raise ValueError('Credential echo')
-        return calendar_capture(raw,datetime.now(timezone.utc).isoformat(),today.isoformat(),end.isoformat(),MIN_IMPORTANCE)
+        if FMP_KEY.encode() in raw:raise ValueError('Credential echo')
+        return fmp_calendar_capture(raw,datetime.now(timezone.utc).isoformat(),today.isoformat(),end.isoformat(),universe_raw,UNIVERSE_KEY)
     except Exception as exc:
         code=getattr(exc,'code',None)
         return {'status':'rate_limited' if code==429 else 'authorization_unavailable' if code in (401,403) else 'unavailable',
@@ -440,8 +448,8 @@ def lambda_handler(event=None,context=None):
     calendar_acquisition=_estimate_calendar_fetch();calendar_evidence=calendar_projection(calendar_acquisition);calendar=calendar_evidence['rows']
     if not isinstance(calendar,list) or not calendar:raise ValueError('No complete received calendar; preserve previous output')
     def priority(pair):
-        _,row=pair;row=row if isinstance(row,dict) else {};target=day(row.get('date'));importance=number(row.get('importance'))
-        return ((target-checked.date()).days if target else 999,-(importance if importance is not None else 0))
+        _,row=pair;row=row if isinstance(row,dict) else {};target=day(row.get('date'));importance=number(row.get('importance'));cap=number(row.get('market_cap'))
+        return ((target-checked.date()).days if target else 999,-(importance if importance is not None else 0),-(cap if cap is not None else 0))
     selected=sorted(enumerate(calendar),key=priority)[:FMP_SEED_CAP]
     prior_by_symbol={}
     if previous and previous.get('measurement_contract')==CONTRACT:
@@ -481,7 +489,7 @@ def lambda_handler(event=None,context=None):
         records.append(record)
     selected_indices={index for index,_ in selected}
     prior_ref=_estimate_archive(previous_raw) if previous_raw is not None else None
-    out={'engine':'justhodl-estimate-revisions','version':'3.4.0','measurement_contract':CONTRACT,'source_files':_estimate_source_identity(),
+    out={'engine':'justhodl-estimate-revisions','version':'3.5.0','measurement_contract':CONTRACT,'source_files':_estimate_source_identity(),
          'generated_at':datetime.now(timezone.utc).isoformat(),'acquisition_started_at':checked.isoformat(),'checked_as_of':today,'status':'RESEARCH_ONLY',
          'estimate_transport':{'credential_location':'header','follow_redirects':False,'automatic_retries':False,'timeout_seconds':12,'max_response_bytes':1024*1024},
          'bank_rung':{'module':'bank_originals','module_identity':_estimate_bank_rung_identity(),
@@ -490,7 +498,9 @@ def lambda_handler(event=None,context=None):
          'calendar_rows':calendar,'calendar_original_http_retained':True,'calendar_acquisition':calendar_acquisition,
          'calendar_evidence':{k:v for k,v in calendar_evidence.items() if k!='rows'},
          'calendar_transport':{'credential_location':'header','follow_redirects':False,'automatic_retries':False,'timeout_seconds':15,'max_response_bytes':8*1024*1024},
-         'calendar_lineage':'Whole single Benzinga response, explicit occurrence filtering and literal reported clocks; event date is not estimate target period',
+         'calendar_lineage':('Whole single FMP earnings-calendar response, admitted by declared universe membership and cap bucket; event date is not estimate target period'
+                             if calendar_acquisition.get('endpoint')==FMP_CALENDAR_ENDPOINT else
+                             'Whole single Benzinga response, explicit occurrence filtering and literal reported clocks; event date is not estimate target period'),
          'request_records':records,'not_selected_calendar_indices':[i for i in range(len(calendar)) if i not in selected_indices],
          'horizon_days':HORIZON_DAYS,'min_importance':MIN_IMPORTANCE,'request_limit':FMP_SEED_CAP,'n_tracked':len(calendar),
          'n_requested_occurrences':len(records),'n_fmp_enriched':sum(a.get('status')=='received' for a in acquisitions),
@@ -506,6 +516,7 @@ def lambda_handler(event=None,context=None):
                     'Provider analyst estimates update weekly according to documentation; fetching daily does not make them daily observations.',
                     'Only one calendar response is requested. Every returned occurrence is retained; continuation pages, provider universe completeness and first-release availability remain unverified.',
                     'Reported calendar clocks are not market-session labels. Provider importance is subjective event importance, not forecast confidence.',
+                    'From 3.5.0 the forward calendar is FMP\'s earnings calendar: FMP reports no event importance or session clock, so events are admitted by membership of data/universe.json in the mid, large or mega cap bucket and ranked by date, then market cap.',
                     'A warehouse-bank original (transport warehouse_bank) is the bank\'s copy of the provider response at the bank\'s pull time (bank.pulled_at), received by this engine at received_at; it is not a first release and is admitted only when newer than the previous retained original.'],
          'elapsed_s':round(time.monotonic()-started,2)}
     raw=json.dumps(out,ensure_ascii=False,separators=(',',':'),allow_nan=False).encode('utf-8')

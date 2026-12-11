@@ -8,6 +8,9 @@ from decimal import Decimal
 
 CONTRACT='estimate-observations.v1'
 CALENDAR_CONTRACT='estimate-calendar-source.v1'
+FMP_CALENDAR_CONTRACT='estimate-calendar-source.fmp.v1'
+FMP_CALENDAR_ENDPOINT='https://financialmodelingprep.com/stable/earnings-calendar'
+ADMITTED_CAP_BUCKETS=('mid','large','mega')
 FIELDS=('epsAvg','epsLow','epsHigh','revenueAvg','revenueLow','revenueHigh','numAnalystsEps','numAnalystsRevenue')
 
 
@@ -154,6 +157,7 @@ def calendar_capture(raw,received_at,start_date,end_date,min_importance):
 
 
 def calendar_original(a):
+    if isinstance(a,dict) and a.get('contract')==FMP_CALENDAR_CONTRACT:return fmp_calendar_original(a)
     if not isinstance(a,dict) or a.get('contract')!=CALENDAR_CONTRACT or a.get('status')!='received':
         raise ValueError('Original received calendar required')
     if a.get('endpoint')!='https://api.polygon.io/benzinga/v1/earnings' or type(a.get('requested_limit')) is not int or a['requested_limit']!=1000 or a.get('sort')!='date.asc':
@@ -174,6 +178,7 @@ def calendar_original(a):
 
 
 def calendar_projection(a):
+    if isinstance(a,dict) and a.get('contract')==FMP_CALENDAR_CONTRACT:return fmp_calendar_projection(a)
     p=calendar_original(a);rows=[];excluded=[];start,end=day(a['start_date']),day(a['end_date'])
     for index,value in enumerate(p['results']):
         row=value if isinstance(value,dict) else {};imp=row.get('importance');stamp=day(row.get('date'));reasons=[]
@@ -194,3 +199,78 @@ def calendar_projection(a):
         'pagination_status':'next_page_unrequested' if p.get('next_url') else 'no_next_page_reported',
         'provider_universe_complete':False,'additional_requests':0,'market_session_qualified':False,
         'importance_definition':'Provider subjective event importance; not forecast confidence or investment rank'}
+
+
+# FMP forward calendar (2026-12-11, audit item 7). The Benzinga calendar behind Massive is gone (HTTP 403 since the
+# plan ended), so the engine stood still from 2026-10-10. FMP's earnings calendar, which the fleet already pays for, is the
+# replacement. FMP has no event-importance field, so the admission rule is declared instead of borrowed: a reported
+# event is admitted when its symbol is in the fleet universe document (data/universe.json) in a declared cap bucket.
+# The universe document is identified by key, generated_at and the SHA-256 of its whole bytes, and only the members
+# that appear in this response are retained, so the projection replays from the publication alone.
+
+def fmp_calendar_capture(raw,received_at,start_date,end_date,universe_raw,universe_key='data/universe.json'):
+    """Retain one complete original FMP response plus the identity of the universe that admits its events."""
+    response=strict(raw)
+    if not isinstance(response,list):raise ValueError('FMP calendar response must be a list')
+    uni=strict(universe_raw)
+    stocks=uni.get('stocks') if isinstance(uni,dict) else None
+    if not isinstance(stocks,list) or not stocks:raise ValueError('Complete universe document required')
+    wanted={row.get('symbol') for row in response if isinstance(row,dict) and isinstance(row.get('symbol'),str)}
+    members={}
+    for stock in stocks:
+        if isinstance(stock,dict) and stock.get('symbol') in wanted:
+            members.setdefault(stock['symbol'],[]).append({'cap_bucket':stock.get('cap_bucket'),'market_cap':number(stock.get('market_cap')),'name':stock.get('name')})
+    a={'contract':FMP_CALENDAR_CONTRACT,'status':'received','received_at':received_at,'endpoint':FMP_CALENDAR_ENDPOINT,
+       'start_date':start_date,'end_date':end_date,'admitted_cap_buckets':list(ADMITTED_CAP_BUCKETS),
+       'universe':{'key':universe_key,'generated_at':uni.get('generated_at'),'sha256':hashlib.sha256(universe_raw).hexdigest(),
+                   'bytes':len(universe_raw),'n_stocks':len(stocks),'members_in_response':members},
+       'original_base64':base64.b64encode(raw).decode(),'original_bytes':len(raw),'original_sha256':hashlib.sha256(raw).hexdigest()}
+    fmp_calendar_projection(a)
+    return a
+
+
+def fmp_calendar_original(a):
+    if not isinstance(a,dict) or a.get('contract')!=FMP_CALENDAR_CONTRACT or a.get('status')!='received':
+        raise ValueError('Original received calendar required')
+    if a.get('endpoint')!=FMP_CALENDAR_ENDPOINT or a.get('admitted_cap_buckets')!=list(ADMITTED_CAP_BUCKETS):
+        raise ValueError('Calendar request scope differs')
+    start,end=day(a.get('start_date')),day(a.get('end_date'))
+    if start is None or end is None or end<start or (end-start).days>90 or clock(a.get('received_at')) is None:
+        raise ValueError('Calendar dates and receipt clock required')
+    u=a.get('universe')
+    if not isinstance(u,dict) or not isinstance(u.get('sha256'),str) or not isinstance(u.get('members_in_response'),dict):
+        raise ValueError('Universe identity required')
+    raw=base64.b64decode(a['original_base64'],validate=True)
+    if type(a.get('original_bytes')) is not int or len(raw)!=a['original_bytes'] or len(raw)>8*1024*1024 or hashlib.sha256(raw).hexdigest()!=a.get('original_sha256'):
+        raise ValueError('Whole original calendar bytes differ')
+    p=strict(raw)
+    if not isinstance(p,list):raise ValueError('Complete bounded calendar response required')
+    return p
+
+
+def fmp_calendar_projection(a):
+    p=fmp_calendar_original(a);rows=[];excluded=[];start,end=day(a['start_date']),day(a['end_date'])
+    members=a['universe']['members_in_response'];admitted=set(a['admitted_cap_buckets'])
+    for index,value in enumerate(p):
+        row=value if isinstance(value,dict) else {};symbol=row.get('symbol');stamp=day(row.get('date'));reasons=[]
+        entries=members.get(symbol) if isinstance(symbol,str) else None
+        if not isinstance(value,dict):reasons.append('malformed_record')
+        if not isinstance(symbol,str) or not symbol:reasons.append('symbol_unreported')
+        elif not entries:reasons.append('not_in_declared_universe')
+        elif len(entries)!=1:reasons.append('ambiguous_universe_membership')
+        elif entries[0].get('cap_bucket') not in admitted:reasons.append('below_admitted_cap_bucket')
+        if stamp is None:reasons.append('event_date_unreported_or_invalid')
+        elif not start<=stamp<=end:reasons.append('outside_requested_event_window')
+        if reasons:
+            excluded.append({'source_index':index,'reasons':reasons});continue
+        member=entries[0]
+        rows.append({'source_index':index,'ticker':symbol,'company':member.get('name'),
+            'date':row.get('date'),'session':'—','time':None,'session_status':'not_reported_by_provider',
+            'date_status':None,'estimated_eps':row.get('epsEstimated'),'previous_eps':None,
+            'estimated_revenue':row.get('revenueEstimated'),'importance':None,'cap_bucket':member.get('cap_bucket'),
+            'market_cap':member.get('market_cap'),'fiscal_period':None,'fiscal_year':None,'reported_currency':None,
+            'reported_eps_method':None,'provider_last_updated':row.get('lastUpdated')})
+    return {'rows':rows,'excluded':excluded,'received_occurrences':len(p),
+        'pagination_status':'single_request_no_pagination_reported',
+        'provider_universe_complete':False,'additional_requests':0,'market_session_qualified':False,
+        'importance_definition':'FMP reports no event importance; admission is membership of the declared universe in a declared cap bucket, not forecast confidence or investment rank'}
