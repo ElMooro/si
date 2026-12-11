@@ -10,7 +10,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhChartModes) return;
-  window.__jhChartModes = { version: "1.1.0", charts: [] };
+  window.__jhChartModes = { version: "1.1.1", charts: [] };
   var W = window, D = document, REG = W.__jhChartModes;
   var path = (location.pathname || "").toLowerCase();
   if (/(^|\/)chart\.html$/.test(path) || W.__jhNoChartModes) return;
@@ -330,15 +330,28 @@
     if (t && typeof t === "object" && isFinite(t.year)) return Date.UTC(t.year, t.month - 1, t.day) / 1000;
     return null;
   }
+  // The library's namespace can be frozen (its module build), so wrapped namespaces are tracked
+  // here, never marked on the object, and a frozen one is swapped for a copy whose createChart is ours.
+  var LW_DONE = typeof WeakSet === "function" ? new WeakSet() : null, LW_LIST = [];
+  function lwSeen(o) { return LW_DONE ? LW_DONE.has(o) : LW_LIST.indexOf(o) >= 0; }
+  function lwMark(o) { if (LW_DONE) LW_DONE.add(o); else LW_LIST.push(o); }
   function wrapLW(LW) {
-    if (!LW || LW.__jhcm || typeof LW.createChart !== "function") return;
-    LW.__jhcm = true;
+    if (!LW || (typeof LW !== "object" && typeof LW !== "function") || lwSeen(LW) || typeof LW.createChart !== "function") return;
+    lwMark(LW);
     var make = LW.createChart;
-    LW.createChart = function (container) {
+    function created(container) {
       var chart = make.apply(this, arguments), el = typeof container === "string" ? D.getElementById(container) : container;
       try { hookLW(chart, el); } catch (e) {}
       return chart;
-    };
+    }
+    try { LW.createChart = created; } catch (e) {}
+    if (LW.createChart === created) return;
+    var copy = {};
+    for (var k in LW) { try { copy[k] = LW[k]; } catch (e) {} }
+    Object.getOwnPropertyNames(LW).forEach(function (k) { if (!(k in copy)) { try { copy[k] = LW[k]; } catch (e) {} } });
+    copy.createChart = created;
+    lwMark(copy);
+    try { W.LightweightCharts = copy; } catch (e) {}
   }
   function hookLW(chart, el) {
     var series = [], entry = null;

@@ -288,6 +288,7 @@ body.jh-ws-page .new-wl-modal { position: fixed; }
   }});
 </script>
 <script src="/jh-nav-drawer.js" defer></script>
+<script src="/jh-chart-modes.js?v=20261211" defer></script>
 </body>
 </html>
 '''
