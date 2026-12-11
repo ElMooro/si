@@ -203,6 +203,13 @@
     return out.join("");
   }
 
+  // under every chart, like the world chip sales page: who published the figures, and where
+  function creditHtml(doc) {
+    var p = (doc && doc.publisher) || {}, name = String(p.name || "Korea's Ministry of Trade, Industry and Resources").replace(/\s*\([^)]*\)/, "");
+    return '<p class="kt-credit">Source: ' + esc(name) + ", monthly exports and imports releases" + (doc && doc.month ? ", through " + esc(monthName(doc.month)) : "") +
+      (LINK.test(p.link || "") ? ' · <a href="' + esc(p.link) + '" rel="noopener" target="_blank">the ministry\'s press board</a>' : "") + "</p>";
+  }
+
   function mount(win) {
     var doc = win.document, $ = function (id) { return doc.getElementById(id); }, D = null, shown = 18;
     function get(path) {
@@ -219,7 +226,7 @@
     function charts() {
       Object.keys(CHARTS).forEach(function (id) {
         var el = $("kt-" + id);
-        if (el) el.innerHTML = (lineSvg(D, id, wide(el)) || '<p class="kt-note">Not in this reading.</p>') + '<p class="kt-fine">' + esc(CHARTS[id].note) + "</p>";
+        if (el) el.innerHTML = (lineSvg(D, id, wide(el)) || '<p class="kt-note">Not in this reading.</p>') + '<p class="kt-fine">' + esc(CHARTS[id].note) + "</p>" + creditHtml(D);
       });
     }
     function draw() {
@@ -258,5 +265,5 @@
   }
 
   return { KEY: KEY, INK: INK, CHARTS: CHARTS, months: months, chartData: chartData, tiles: tiles, tilesHtml: tilesHtml, meterHtml: meterHtml, statusHtml: statusHtml, lineSvg: lineSvg, tipText: tipText,
-    partsHtml: partsHtml, figuresHtml: figuresHtml, sourcesHtml: sourcesHtml, mount: mount, pct: pct, share: share, bn: bn, usd: usd, monthName: monthName };
+    partsHtml: partsHtml, figuresHtml: figuresHtml, sourcesHtml: sourcesHtml, creditHtml: creditHtml, mount: mount, pct: pct, share: share, bn: bn, usd: usd, monthName: monthName };
 });

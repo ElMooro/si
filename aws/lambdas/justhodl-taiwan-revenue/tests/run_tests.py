@@ -179,6 +179,17 @@ class Bank(unittest.TestCase):
         self.assertEqual((early["month"], early["filed"], early["expected"], early["chain_filed"], [c["code"] for c in early["chain"]]), ("2026-11", 10, 66, 2, ["2330", "5274"]))
         self.assertEqual((early["chain"][0]["first_seen"], early["chain"][0]["seen_on_or_before"], chain["2382"]["seen_on_or_before"]), ("2026-12-07", True, True))
         self.assertEqual((doc["market"]["months"][-1], doc["market"]["companies"][-1], len(doc["market"]["months"])), ("2026-10", 66, 22))
+        hist = doc["history"]
+        self.assertEqual((hist["from"], hist["months"][-1], len(hist["months"])), ("2025-01", "2026-10", 22))
+        self.assertEqual(sorted(hist["groups"]), ["chain", "computers", "market", "semiconductors"])
+        for key, g in hist["groups"].items():
+            self.assertEqual({len(v) for v in g.values()}, {22}, key)
+            self.assertEqual(g["yoy_3m"][:2], [None, None], key)
+        self.assertEqual(hist["groups"]["market"]["revenue"][-1], doc["market"]["revenue"][-1])
+        self.assertEqual(hist["groups"]["market"]["yoy"][-1], doc["market"]["yoy"][-1])
+        self.assertAlmostEqual(hist["groups"]["semiconductors"]["yoy"][-1], [g for g in doc["industries"] if g["industry_zh"] == "半導體業"][0]["yoy"], delta=0.001)
+        self.assertAlmostEqual(hist["groups"]["chain"]["yoy_3m"][-1], doc["chain"]["all"]["yoy_3m"], delta=0.001)
+        self.assertEqual(hist["groups"]["computers"]["companies"][-1], [g for g in doc["industries"] if g["industry_zh"] == "電腦及週邊設備業"][0]["companies"])
         inds = {g["industry_zh"]: g for g in doc["industries"]}
         self.assertEqual((inds["水泥工業"]["industry"], inds["水泥工業"]["companies"], inds["水泥工業"]["growing_pct"]), ("Cement", 40, 75.0))
         self.assertEqual(doc["industries"][0]["industry"], "Other electronics")

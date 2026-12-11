@@ -274,6 +274,7 @@
       globalmacro: ["Global macro · composite, regime, unemployment, PMI and industrial production by country", "/global-macro.html"],
       taiwansales: ["Taiwan monthly sales · the chip and server hardware chain, month by month", "/taiwan-revenue.html"],
       wstschips: ["World chip sales · worldwide semiconductor sales by region and the chip cycle (source: WSTS)", "/wsts-chip-sales.html"],
+      koreatrade: ["Korea chip exports · Korea's exports and semiconductor exports, month by month (source: Korea's trade ministry)", "/korea-trade.html"],
       vix: ["VIX curve", "/vix-curve.html"],
       dark: ["Dark pool / ATS", "/dark-pool.html"],
       earn: ["Earnings", "/earnings.html"],

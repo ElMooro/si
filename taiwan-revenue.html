@@ -67,6 +67,8 @@ table.tw-table tbody tr:hover{background:var(--panel2)}
 .tw-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:14px}
 .tw-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 6px}
 .tw-progress{display:block;width:100%;height:14px;margin:8px 0 12px}
+.tw-open{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.tw-open:hover{border-color:var(--acc);color:var(--acc)}
 @media(max-width:720px){
   .container{padding:16px 12px 48px}
   .tw-tv{font-size:18px}
@@ -97,44 +99,57 @@ table.tw-table tbody tr:hover{background:var(--panel2)}
     <div class="tw-tiles" id="tw-tiles" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-groups" data-jh-sec="2">
+  <section id="s-charts" data-jh-sec="2">
+    <h2>Month by month <span class="sub">every month since 2014 · move over a chart, or touch it, for one month's figures</span></h2>
+    <div id="tw-spans" data-jh-chrome="1"></div>
+    <div class="mc-grid">
+      <div class="mc-wrap" data-jh-chrome="1"><h3 class="mc-h">Taiwan's monthly sales</h3><div id="tw-sales"></div></div>
+      <div class="mc-wrap" data-jh-chrome="1"><h3 class="mc-h">The cycle: growth on the year</h3><div id="tw-cycle"></div></div>
+      <div class="mc-wrap" data-jh-chrome="1"><h3 class="mc-h">Chips, computers and the chain</h3><div id="tw-mix"></div></div>
+      <div class="mc-wrap" data-jh-chrome="1"><h3 class="mc-h">How many companies are growing</h3><div id="tw-breadth"></div></div>
+    </div>
+  </section>
+
+  <section id="s-groups" data-jh-sec="3">
     <h2>The hardware chain by what it makes <span class="sub">revenue on the year, companies that filed both months</span></h2>
     <div class="tw-chartwrap" data-jh-chrome="1"><div id="tw-groups"></div><p class="tw-fine">A bar to the right of the line is growth on the year; to the left, in red, a fall. Hover a bar for the three-month figure.</p></div>
   </section>
 
-  <section id="s-companies" data-jh-sec="3">
+  <section id="s-companies" data-jh-sec="4">
     <h2>The companies <span class="sub">newest month filed · click a heading to sort, again to turn it over</span></h2>
     <div class="tw-row" data-jh-chrome="1"><span class="tw-seg" id="tw-roles"></span><span class="tw-count" id="tw-count"></span></div>
     <div class="tw-scroll" id="tw-companies" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-filing" data-jh-sec="4">
+  <section id="s-filing" data-jh-sec="5">
     <h2>The month being filed <span class="sub">who has filed so far</span></h2>
     <div id="tw-filing" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-market" data-jh-sec="5">
-    <h2>The whole market <span class="sub">every listed and over-the-counter company, on the year</span></h2>
-    <div class="tw-chartwrap" id="tw-market" data-jh-chrome="1"></div>
+  <section id="s-market" data-jh-sec="6">
+    <h2>Every month <span class="sub">the whole market, the two industries and the chain, newest first</span></h2>
+    <div class="tw-row" data-jh-chrome="1"><span class="tw-count" id="tw-figures-count"></span><button type="button" class="tw-open" id="tw-figures-open">Open the whole history</button></div>
+    <div class="tw-scroll" id="tw-figures" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-industries" data-jh-sec="6">
+  <section id="s-industries" data-jh-sec="7">
     <h2>Industries <span class="sub">as the exchanges class them</span></h2>
     <div class="tw-scroll" id="tw-industries" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-movers" data-jh-sec="7">
+  <section id="s-movers" data-jh-sec="8">
     <h2>Largest moves on the year <span class="sub">companies above NT$1bn a month</span></h2>
     <div class="tw-two" id="tw-movers" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-method" data-jh-sec="8">
+  <section id="s-method" data-jh-sec="9">
     <h2>What this is, and what it is not</h2>
     <div id="tw-notes" data-jh-chrome="1"></div>
   </section>
 </div>
 
-<script src="/jh-taiwan-revenue.js?v=20261207b"></script>
+<script src="/jh-month-charts.js?v=20261211a"></script>
+<script src="/jh-taiwan-revenue.js?v=20261211a"></script>
 <script>
 (function(){ if(window.JHTaiwanRevenue) window.JHTaiwanRevenue.mount(window); })();
 </script>

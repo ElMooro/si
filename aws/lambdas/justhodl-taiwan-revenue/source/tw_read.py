@@ -10,6 +10,7 @@ import tw_chain as C
 
 SERIES_MONTHS = 36
 MARKET_MONTHS = 60
+HISTORY_GROUPS = (("semiconductors", "半導體業"), ("computers", "電腦及週邊設備業"))   # the two industries the history follows, by the exchanges' own names
 MOVER_FLOOR = 1_000_000          # NT$1bn a month now (and a fifth of that a year before), in thousands
 MOVERS = 25
 
@@ -76,6 +77,25 @@ def company(code, months, revenue, newest):
     return {"month": months[j], "revenue": rev, "yoy": pct(rev, own_year_ago if own_year_ago else _at(row, j - 12)), "mom": pct(rev, _at(row, j - 1)), "yoy_3m": three,
             "quickening": round(three - earlier, 2) if three is not None and earlier is not None else None, "record": bool(len(have) >= 24 and rev >= max(have)),
             "first_seen": seen, "seen_on_or_before": bool(seen and seen == held.get("seen_since")), "series_from": months[start], "series": row[start:j + 1]}
+
+
+def history(revenue, months, i, codes, by_industry, chain_codes):
+    """Every month the bank can compare with a year before, up to the newest whole month: for the whole market, the
+    semiconductor industry, the computer industry and the hardware chain, the month's revenue of the companies that
+    filed it and the same month a year before, its change on the year, and the last three months on the same three a
+    year before, and the share of its companies above a year before. The chain is its companies as they are today,
+    carried back."""
+    first = 12
+    if i < first:
+        return None
+    groups = [("market", codes)] + [(key, by_industry.get(zh) or []) for key, zh in HISTORY_GROUPS] + [("chain", chain_codes)]
+    out = {"months": months[first:i + 1], "from": months[first], "groups": {}}
+    for key, members in groups:
+        one = [matched(revenue, members, k) for k in range(first, i + 1)]
+        three = [matched(revenue, members, k, 3)["yoy"] if k >= first + 2 else None for k in range(first, i + 1)]
+        out["groups"][key] = {"companies": [r["companies"] for r in one], "revenue": [r["revenue"] for r in one], "yoy": [r["yoy"] for r in one], "yoy_3m": three,
+                              "growing_pct": [r["growing_pct"] for r in one]}
+    return out
 
 
 def build(panel, companies, counts, today, newest, stamp, version):
@@ -148,6 +168,7 @@ def build(panel, companies, counts, today, newest, stamp, version):
             big.append({"code": c, "name_zh": info.get("name"), "industry": C.INDUSTRY_EN.get(info.get("industry"), info.get("industry")), "revenue": a, "yoy": y})
     big.sort(key=lambda r: -r["yoy"])
     doc["movers"] = {"floor": MOVER_FLOOR, "companies": len(big), "up": big[:MOVERS], "down": big[::-1][:MOVERS]}
+    doc["history"] = history(revenue, months, i, codes, by_industry, chain_codes)
     doc["checks"] = {"name_differs": differs, "not_in_the_files": absent}
     doc["ok"] = True
     return doc

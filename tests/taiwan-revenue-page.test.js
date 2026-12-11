@@ -84,13 +84,35 @@ test('the month being filed says how far it is, who of the chain has filed, and 
   assert.match(F.filingHtml(Object.assign({}, DOC, { in_progress: null })), /No month is being filed: October 2026 is whole/);
 });
 
-test('the market line has a point for every month and names the last; industries and movers are the engine\'s lists', () => {
-  const svg = F.marketSvg(DOC.market);
-  const dots = [...svg.matchAll(/<circle [^>]*><title>([^<]+)<\/title>/g)].map((m) => m[1]);
-  assert.equal(dots.length, DOC.market.months.length);
-  assert.ok(dots[dots.length - 1].startsWith('October 2026: ' + F.pct(DOC.market.yoy[DOC.market.yoy.length - 1]) + ' on the year; '));
-  assert.equal((svg.match(/<polyline /g) || []).length, 1);
-  assert.equal(F.marketSvg({ months: ['2026-10'], yoy: [3] }), '');
+test('the month-by-month charts are the engine\'s history, drawn like the world chip sales page; industries and movers are the engine\'s lists', () => {
+  const rows = F.historyRows(DOC), h = DOC.history;
+  assert.equal(rows.length, h.months.length);
+  assert.deepEqual([rows[0].m, rows[rows.length - 1].m], [h.from, DOC.month]);
+  const last = rows[rows.length - 1];
+  assert.equal(last.market, h.groups.market.revenue[h.months.length - 1] / 1e6);
+  assert.equal(last.market_yoy, DOC.market.yoy[DOC.market.yoy.length - 1]);
+  assert.equal(last.chain_yoy_3m, DOC.chain.all.yoy_3m);
+  assert.ok(Math.abs(last.market_3mma - (h.groups.market.revenue.slice(-3).reduce((a, b) => a + b, 0) / 3e6)) < 1e-9);
+  assert.equal(rows[0].market_3mma, null, 'no three-month average before three months');
+  for (const id of ['sales', 'cycle', 'mix', 'breadth']) {
+    const html = F.chartHtml(DOC, id, 'all', 900);
+    assert.match(html, new RegExp('<svg class="mc-chart"[^>]*data-mc-chart="' + id + '"'), id);
+    assert.equal((html.match(/<polyline /g) || []).length, F.CHARTS[id].series.length, id + ': a line for each series');
+    assert.match(html, /<p class="mc-credit">Source: Taiwan Stock Exchange and Taipei Exchange[^<]*\(Open Government Data License, version 1\.0 \(Taiwan\)\)<\/p>/, id + ': the source under the chart');
+    assert.match(html, /data-mc-tip="/);
+  }
+  assert.match(F.chartHtml(DOC, 'breadth', 'all', 900), /class="mc-ref"/, 'the half-way line');
+  const fake = rows.map((r, i) => Object.assign({}, r, { market_yoy_3m: i < 3 ? -2 : 4 }));
+  assert.deepEqual(F.downturns(fake), [{ start: rows[0].m, end: rows[2].m }]);
+  assert.deepEqual(F.spanList(DOC).map((s) => s[0]), ['5', '10', 'all']);
+  assert.equal(F.spanList(DOC)[2][1], 'Since ' + h.from.slice(0, 4));
+  const table = F.figuresHtml(DOC, 3);
+  assert.equal((table.match(/<tr><td class="l">/g) || []).length, 3);
+  assert.match(table, new RegExp('<td class="l">' + F.monthName(DOC.month) + '</td><td>' + F.nt(last.market).replace('$', '\\$') + '</td>'));
+  const older = Object.assign({}, DOC); delete older.history;
+  assert.equal(F.historyRows(older).length, DOC.market.months.length, 'an older document still draws its five years of the market');
+  assert.match(F.chartHtml(older, 'sales', 'all', 900), /data-mc-chart="sales"/);
+  assert.deepEqual([F.nt(6794.8), F.nt(587.4), F.nt(null)], ['NT$6.79tn', 'NT$587bn', '–']);
   const ind = F.industriesHtml(DOC.industries, {});
   assert.equal((ind.match(/<tr><td class="l"><b title="/g) || []).length, DOC.industries.length);
   assert.match(ind, /<b title="水泥工業">Cement<\/b><\/td><td>40<\/td>/);
@@ -116,7 +138,8 @@ test('the page has a place for everything the script draws, numbered, and reads 
   const ids = [...SRC.matchAll(/\$\("(tw-[a-z-]+)"\)/g)].map((m) => m[1]);
   assert.ok(ids.length >= 10);
   for (const id of new Set(ids)) assert.ok(PAGE.includes('id="' + id + '"'), id + ' is on the page');
-  assert.deepEqual([...PAGE.matchAll(/<section id="(s-[a-z]+)" data-jh-sec="(\d)"/g)].map((m) => m[2]), ['1', '2', '3', '4', '5', '6', '7', '8']);
+  assert.deepEqual([...PAGE.matchAll(/<section id="(s-[a-z]+)" data-jh-sec="(\d)"/g)].map((m) => m[2]), ['1', '2', '3', '4', '5', '6', '7', '8', '9']);
+  assert.ok(PAGE.indexOf('/jh-month-charts.js?v=') > 0 && PAGE.indexOf('/jh-month-charts.js?v=') < PAGE.indexOf('/jh-taiwan-revenue.js?v='), 'the chart kit loads first');
   assert.match(PAGE, /<meta name="jh-primary-engine" content="justhodl-taiwan-revenue">/);
   assert.match(PAGE, /<script src="\/jh-taiwan-revenue\.js\?v=\d{8}[a-z]"><\/script>/);
   assert.equal(F.KEY, 'data/taiwan-revenue.json');

@@ -2,11 +2,12 @@
    Reads data/taiwan-revenue.json (justhodl-taiwan-revenue): every Taiwan-listed company's monthly revenue as filed, read
    for the whole market, each industry, and the chip and server hardware chain. Revenue is in thousands of New Taiwan
    dollars in the document and shown here in billions. Every function that turns the document into markup is pure, so
-   the page's tests run them on a document made by the engine's own code. */
+   the page's tests run them on a document made by the engine's own code.
+   The month-by-month charts are drawn by jh-month-charts.js, the way the world chip sales page draws its own. */
 (function (root, factory) {
-  if (typeof module === "object" && module.exports) module.exports = factory();
-  else root.JHTaiwanRevenue = factory();
-})(typeof self !== "undefined" ? self : this, function () {
+  if (typeof module === "object" && module.exports) module.exports = factory(require("./jh-month-charts.js"));
+  else root.JHTaiwanRevenue = factory(root.JHMonthCharts);
+})(typeof self !== "undefined" ? self : this, function (MC) {
   "use strict";
   var KEY = "data/taiwan-revenue.json";
   var UP = "#f0b429", DOWN = "#e07a6a";     // the site's accent for growth, its red for a fall; the figure stands beside every bar
@@ -123,30 +124,92 @@
       (rows || '<tr><td class="l" colspan="6">None of the chain has filed yet.</td></tr>') + "</tbody></table></div>";
   }
 
-  function marketSvg(market) {
-    var months = (market || {}).months || [], ys = (market || {}).yoy || [], pts_ = [];
-    months.forEach(function (m, i) { if (isNum(ys[i])) pts_.push([m, ys[i], ((market.growing_pct || [])[i]), ((market.companies || [])[i])]); });
-    if (pts_.length < 2) return "";
-    var w = 1000, h = 250, l = 56, r = 20, t = 14, b = 28, lo = 0, hi = 0;
-    pts_.forEach(function (p) { lo = Math.min(lo, p[1]); hi = Math.max(hi, p[1]); });
-    var pad = ((hi - lo) || 1) * 0.1; lo -= pad; hi += pad;
-    function X(i) { return l + (w - l - r) * i / (pts_.length - 1); }
-    function Y(v) { return t + (h - t - b) * (1 - (v - lo) / (hi - lo)); }
-    var out = ['<svg class="tw-chart" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="Revenue of every listed company on the year, month by month">'];
-    [lo + pad, 0, hi - pad].forEach(function (v, k) {
-      if (k !== 1 && Math.abs(Y(v) - Y(0)) < 14) return;
-      out.push('<line x1="' + l + '" x2="' + (w - r) + '" y1="' + Y(v).toFixed(1) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + (k === 1 ? "#3A3628" : "#2B2820") + '" stroke-width="1"/>');
-      out.push('<text class="tw-ax" x="' + (l - 8) + '" y="' + (Y(v) + 4).toFixed(1) + '" text-anchor="end">' + esc(pct(v)) + "</text>");
+  // ------------------------------------------------------------------------------------------- month by month
+  // Every month since the bank can compare with a year before (doc.history, from 2014): the whole market, the
+  // semiconductor and computer industries as the exchanges class them, and the hardware chain. Revenue is shown in
+  // NT$ billions; the three-month average is of the month's revenue of the companies that filed it and the year before.
+  var GROUPS = [["market", "Whole market"], ["semiconductors", "Semiconductors"], ["computers", "Computers and servers"], ["chain", "Hardware chain"]];
+  function avg3(list, k) {
+    var a = list[k], b = list[k - 1], c = list[k - 2];
+    return isNum(a) && isNum(b) && isNum(c) ? (a + b + c) / 3 : null;
+  }
+  function historyRows(doc) {
+    var h = (doc || {}).history, out = [];
+    if (h && h.months && h.groups) {
+      var bnOf = {};
+      GROUPS.forEach(function (g) { bnOf[g[0]] = ((h.groups[g[0]] || {}).revenue || []).map(function (v) { return isNum(v) ? v / 1e6 : null; }); });
+      h.months.forEach(function (m, k) {
+        var r = { m: m };
+        GROUPS.forEach(function (g) {
+          var src = h.groups[g[0]] || {};
+          r[g[0]] = bnOf[g[0]][k]; r[g[0] + "_3mma"] = avg3(bnOf[g[0]], k);
+          r[g[0] + "_yoy"] = isNum((src.yoy || [])[k]) ? src.yoy[k] : null;
+          r[g[0] + "_yoy_3m"] = isNum((src.yoy_3m || [])[k]) ? src.yoy_3m[k] : null;
+          r[g[0] + "_growing"] = isNum((src.growing_pct || [])[k]) ? src.growing_pct[k] : null;
+          r[g[0] + "_companies"] = isNum((src.companies || [])[k]) ? src.companies[k] : null;
+        });
+        out.push(r);
+      });
+      return out;
+    }
+    var mk = (doc || {}).market || {}, rev = (mk.revenue || []).map(function (v) { return isNum(v) ? v / 1e6 : null; });   // an older document: the market alone, five years
+    (mk.months || []).forEach(function (m, k) {
+      out.push({ m: m, market: rev[k], market_3mma: avg3(rev, k), market_yoy: isNum((mk.yoy || [])[k]) ? mk.yoy[k] : null, market_growing: isNum((mk.growing_pct || [])[k]) ? mk.growing_pct[k] : null,
+        market_companies: isNum((mk.companies || [])[k]) ? mk.companies[k] : null });
     });
-    pts_.forEach(function (p, i) { if (/-01$/.test(p[0])) out.push('<text class="tw-ax" x="' + X(i).toFixed(1) + '" y="' + (h - 8) + '" text-anchor="middle">' + p[0].slice(0, 4) + "</text>"); });
-    out.push('<polyline fill="none" stroke="' + UP + '" stroke-width="2" stroke-linejoin="round" points="' + pts_.map(function (p, i) { return X(i).toFixed(1) + "," + Y(p[1]).toFixed(1); }).join(" ") + '"/>');
-    pts_.forEach(function (p, i) {
-      out.push('<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(p[1]).toFixed(1) + '" r="4" fill="' + UP + '" stroke="#12110C" stroke-width="2"><title>' +
-        esc(monthName(p[0]) + ": " + pct(p[1]) + " on the year" + (isNum(p[2]) ? "; " + p[2].toFixed(0) + "% of " + fmtInt(p[3]) + " companies above a year ago" : "")) + "</title></circle>");
+    return out;
+  }
+  function nt(v, digits) {
+    if (!isNum(v)) return "–";
+    var neg = v < 0 ? "−" : "", a = Math.abs(v);
+    return a >= 1000 ? neg + "NT$" + (a / 1000).toFixed(digits == null ? 2 : Math.max(2, digits)) + "tn" : neg + "NT$" + fmtInt(a) + "bn";
+  }
+  function ntAxis(v) { var a = Math.abs(v); return a >= 1000 ? "NT$" + (a / 1000).toFixed(a % 1000 ? 1 : 0) + "tn" : "NT$" + fmtInt(a) + "bn"; }
+  var CHARTS = {
+    sales: { title: "Taiwan's monthly sales", unit: "nt", value: nt, axis: ntAxis, digits: 2, zero: true, thin: true, series: [["market", "Each month"], ["market_3mma", "Three-month average"]],
+      note: "Revenue of every listed and over-the-counter company that filed the month and the same month a year before, in New Taiwan dollars." },
+    cycle: { title: "The cycle: growth on the year", unit: "%", digits: 1, zero: true, bands: true,
+      series: [["market_yoy_3m", "Whole market"], ["semiconductors_yoy_3m", "Semiconductors"], ["computers_yoy_3m", "Computers and servers"], ["chain_yoy_3m", "Hardware chain"]],
+      note: "The last three months on the same three a year before. Shaded stretches are downturns: months when the whole market's three months were below a year before." },
+    mix: { title: "Chips, computers and the chain", unit: "nt", value: nt, axis: ntAxis, digits: 2, zero: true,
+      series: [["chain_3mma", "Hardware chain"], ["computers_3mma", "Computers and servers"], ["semiconductors_3mma", "Semiconductors"]],
+      note: "Three-month averages of monthly revenue. Semiconductors and computers are the exchanges' own industries; the hardware chain is the companies this page follows below, as they are today, carried back. A company can be in the chain and in an industry." },
+    breadth: { title: "How many companies are growing", unit: "pc", digits: 1, zero: false, ref: 50, series: [["market_growing", "Every company"], ["chain_growing", "Hardware chain"]],
+      note: "Share of companies whose month was above the same month a year before. Above the dotted line, more than half are growing." }
+  };
+  function downturns(rows) {
+    var out = [], run = null;
+    rows.forEach(function (r) {
+      var down = isNum(r.market_yoy_3m) && r.market_yoy_3m < 0;
+      if (down) { if (!run) run = { start: r.m, end: r.m }; else run.end = r.m; }
+      else if (run) { out.push(run); run = null; }
     });
-    var last = pts_[pts_.length - 1];
-    out.push('<text class="tw-val" x="' + (w - r) + '" y="' + (Y(last[1]) - 10).toFixed(1) + '" text-anchor="end">' + esc(monthShort(last[0]) + " " + pct(last[1])) + "</text>");
-    return out.join("") + "</svg>";
+    if (run) out.push(run);
+    return out;
+  }
+  function credit(doc) {
+    var src = (doc || {}).source || {};
+    return '<p class="mc-credit">Source: ' + esc(src.name || "Taiwan Stock Exchange and Taipei Exchange, Market Observation Post System") + (src.licence ? " (" + esc(src.licence) + ")" : "") + "</p>";
+  }
+  function chartHtml(doc, id, span, width) {
+    var rows = historyRows(doc), spec = CHARTS[id];
+    var svg = MC ? MC.lineSvg(id, rows, spec, span, width, spec.bands ? downturns(rows) : null) : "";
+    return (svg || '<p class="mc-note">Not in this reading.</p>') + '<p class="mc-fine">' + esc(spec.note) + "</p>" + credit(doc);
+  }
+  function spanList(doc) {
+    var rows = historyRows(doc), first = rows.length ? rows[0].m.slice(0, 4) : "";
+    return [["5", "5 years"], ["10", "10 years"], ["all", first ? "Since " + first : "All"]];
+  }
+  function figuresHtml(doc, most) {
+    var rows = historyRows(doc).slice().reverse(), shown = rows.slice(0, most || rows.length);
+    if (!rows.length) return '<p class="tw-note">No month is in this reading.</p>';
+    return '<table class="tw-table"><thead><tr><th class="l">Month</th><th>Whole market</th><th>On the year</th><th>Three months</th><th>Growing</th><th>Semiconductors</th><th>On the year</th>' +
+      "<th>Computers and servers</th><th>On the year</th><th>Hardware chain</th><th>On the year</th></tr></thead><tbody>" +
+      shown.map(function (r) {
+        return '<tr><td class="l">' + esc(monthName(r.m)) + "</td><td>" + esc(nt(r.market)) + "</td><td>" + esc(pct(r.market_yoy)) + "</td><td>" + esc(pct(r.market_yoy_3m)) + "</td><td>" +
+          esc(isNum(r.market_growing) ? r.market_growing.toFixed(0) + "%" : "–") + "</td><td>" + esc(nt(r.semiconductors)) + "</td><td>" + esc(pct(r.semiconductors_yoy)) + "</td><td>" +
+          esc(nt(r.computers)) + "</td><td>" + esc(pct(r.computers_yoy)) + "</td><td>" + esc(nt(r.chain)) + "</td><td>" + esc(pct(r.chain_yoy)) + "</td></tr>";
+      }).join("") + "</tbody></table>";
   }
 
   function industriesHtml(rows, state) {
@@ -194,7 +257,13 @@
 
   function mount(win) {
     var doc = win.document, $ = function (id) { return doc.getElementById(id); };
-    var S = { d: null, role: "All", sort: null, dir: "desc", isort: null, idir: "desc" };
+    var S = { d: null, role: "All", sort: null, dir: "desc", isort: null, idir: "desc", span: "10", shown: 24 };
+    if (MC) {
+      MC.style(doc);
+      MC.wire(win, function (id) { return S.d ? MC.chartData(historyRows(S.d), CHARTS[id], S.span) : null; }, function (span) { S.span = span; if (S.d) charts(); });
+    }
+    var again = null;
+    win.addEventListener("resize", function () { if (!S.d) return; win.clearTimeout(again); again = win.setTimeout(charts, 150); });
     function get(path) {
       return win.fetch("/" + path + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
         .catch(function () { return win.fetch("https://justhodl.ai/" + path + "?t=" + Date.now()).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); }); });
@@ -207,20 +276,33 @@
       $("tw-companies").innerHTML = companiesHtml(rows, S);
     }
     function drawIndustries() { $("tw-industries").innerHTML = industriesHtml(sortRows(S.d.industries || [], S.isort, S.idir), { sort: S.isort, dir: S.idir }); }
+    function wide(el) { return Math.floor(el.clientWidth || 640); }
+    function charts() {
+      Object.keys(CHARTS).forEach(function (id) { var el = $("tw-" + id); if (el) el.innerHTML = chartHtml(S.d, id, S.span, wide(el)); });
+    }
+    function figures() {
+      var n = historyRows(S.d).length;
+      $("tw-figures").innerHTML = figuresHtml(S.d, S.shown) + credit(S.d);
+      $("tw-figures-count").textContent = Math.min(S.shown, n) + " of " + n + " months";
+      $("tw-figures-open").hidden = S.shown >= n;
+    }
     function draw() {
       $("tw-status").innerHTML = statusHtml(S.d);
       $("tw-tiles").innerHTML = tilesHtml(S.d);
       $("tw-groups").innerHTML = groupsSvg((S.d.chain || {}).groups);
       drawCompanies();
       $("tw-filing").innerHTML = filingHtml(S.d);
-      $("tw-market").innerHTML = marketSvg(S.d.market) + '<p class="tw-fine">Revenue of every company that filed both months, against the same month a year before. Hover a point for the month.</p>';
+      charts();
+      $("tw-spans").innerHTML = MC ? MC.spansHtml(spanList(S.d), S.span) : "";
+      figures();
       drawIndustries();
       $("tw-movers").innerHTML = moversHtml(S.d.movers);
       $("tw-notes").innerHTML = notesHtml(S.d);
     }
     doc.addEventListener("click", function (ev) {
-      var t = ev.target.closest ? ev.target.closest("[data-role],[data-sort],[data-isort],[data-chart]") : null;
+      var t = ev.target.closest ? ev.target.closest("[data-role],[data-sort],[data-isort],[data-chart],#tw-figures-open") : null;
       if (!t || !S.d) return;
+      if (t.id === "tw-figures-open") { S.shown = 100000; figures(); return; }
       if (t.hasAttribute("data-chart")) {
         try { if (win.top && win.top !== win && typeof win.top.jhOpenSymbol === "function") { ev.preventDefault(); win.top.jhOpenSymbol(t.getAttribute("data-chart")); } } catch (e) {}
         return;
@@ -243,6 +325,7 @@
   }
 
   return { KEY: KEY, COMPANY: COMPANY, INDUSTRY: INDUSTRY, esc: esc, fmtInt: fmtInt, bn: bn, pct: pct, pts: pts, monthName: monthName, monthShort: monthShort, day: day, sortRows: sortRows, tiles: tiles,
-    tilesHtml: tilesHtml, groupsSvg: groupsSvg, spark: spark, companyRows: companyRows, companiesHtml: companiesHtml, filingHtml: filingHtml, marketSvg: marketSvg, industriesHtml: industriesHtml,
+    tilesHtml: tilesHtml, groupsSvg: groupsSvg, spark: spark, companyRows: companyRows, companiesHtml: companiesHtml, filingHtml: filingHtml, industriesHtml: industriesHtml,
+    CHARTS: CHARTS, GROUPS: GROUPS, historyRows: historyRows, downturns: downturns, chartHtml: chartHtml, spanList: spanList, figuresHtml: figuresHtml, credit: credit, nt: nt,
     moversHtml: moversHtml, statusHtml: statusHtml, notesHtml: notesHtml, mount: mount };
 });

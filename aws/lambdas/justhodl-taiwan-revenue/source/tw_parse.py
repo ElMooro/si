@@ -15,7 +15,7 @@ import io
 import json
 import re
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 FIRST = "2013-01"                         # the first month the CSV download answers for (ops 7287)
 MARKETS = ("sii", "otc")
 MARKET_NAMES = {"sii": "Taiwan Stock Exchange", "otc": "Taipei Exchange"}

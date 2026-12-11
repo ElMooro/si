@@ -134,6 +134,14 @@ test('the ministry is credited with its licence and its links, and nothing else 
   assert.ok(!/href=/.test(safe) && !/<img/.test(safe), 'a link that is not the ministry\'s is not drawn; text is escaped');
 });
 
+test('every chart carries the ministry as its source, with a link to its press board, like the world chip sales page', () => {
+  const c = F.creditHtml(DOC);
+  assert.match(c, /^<p class="kt-credit">Source: Ministry of Trade, Industry and Resources, Republic of Korea, monthly exports and imports releases, through November 2026 · <a href="https:\/\/www\.motir\.go\.kr\/kor\/article\/ATCL3f49a5a8c"/);
+  const odd = copy(); odd.publisher.link = 'https://example.com/x';
+  assert.ok(!/href=/.test(F.creditHtml(odd)), 'only the ministry\'s own link is drawn');
+  assert.match(F.creditHtml({}), /Source: Korea&#39;s Ministry of Trade, Industry and Resources, monthly exports/);
+});
+
 test('the page has its sections, its hosts and the script, and the script keeps the data colours to itself', () => {
   for (const id of ['kt-status', 'kt-tiles', 'kt-chips', 'kt-growth', 'kt-share', 'kt-memory', 'kt-items', 'kt-regions', 'kt-figures', 'kt-figures-count', 'kt-figures-open', 'kt-sources']) {
     assert.ok(PAGE.includes('id="' + id + '"'), id);
