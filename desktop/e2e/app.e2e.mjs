@@ -145,6 +145,36 @@ try {
   }
   check(`all ${menuPages.length} pages in the menu load`, bad.length === 0, bad);
 
+  // ---- chart tabs: a second ticker in its own tab, layouts, the reversal radar, volume in a change view ----
+  await T((t) => t.newChartTab('NVDA'));
+  const ct = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.symbol === 'NVDA'); return x && !x.loading ? x : null; }, 30000, 700);
+  check('a new chart tab opens for NVDA, labelled with its ticker', !!ct && ct.id !== 'chart' && /chart\.html#s=NVDA/.test(ct.url), ct);
+  if (ct) {
+    const ok = await until(() => T((t, id) => t.execInTab(id, "typeof window.jhSetLayout==='function' && typeof window.jhToggleIndicator==='function' ? 'yes' : ''"), ct.id), 90000, 1000);
+    check('the NVDA chart tab is a full chart', ok === 'yes');
+    const sym = await until(() => T((t, id) => t.execInTab(id, "String(window.jhActive||'')"), ct.id), 30000, 700);
+    check('the NVDA tab charts NVDA', /NVDA/.test(sym || ''), sym);
+    await sleep(3000);
+    const lay = await T((t) => t.chartLayout(2));
+    const st = await T((t, id) => t.execInTab(id, "document.getElementById('stage').className"), ct.id);
+    check('two charts side by side in the tab', lay === 'ok' && /split2/.test(st || ''), { lay, st });
+    await T((t) => t.chartLayout(1));
+    const rv = await T((t) => t.chartStudy('erev', true));
+    const on = await T((t, id) => t.execInTab(id, "window.jhIndicatorOn('erev') ? 'on' : 'off'"), ct.id);
+    check('early reversal radar turns on from the menu', rv === 'on' && on === 'on', { rv, on });
+    const summ = await until(() => T((t, id) => t.execInTab(id, "String(window.jhReversalSummary&&window.jhReversalSummary()||'')"), ct.id), 20000, 700);
+    report.reversal = summ;
+    check('the radar reports where the chart stands now', /Now:/.test(summ || ''), summ);
+    await sleep(1500);
+    await windowShot('06-chart-tab-reversal');
+    await T((t, id) => t.execInTab(id, "window.jhSetMode && window.jhSetMode('yoyd'); 'ok'"), ct.id);
+    await sleep(4000);
+    const vol = await T((t, id) => t.execInTab(id, "window.volOn ? 'on' : 'off'"), ct.id);
+    check('volume stays on in the change-from-a-year-ago view', vol === 'on', vol);
+    await windowShot('07-change-view-volume');
+    await T((t, id) => t.execInTab(id, "window.jhSetMode && window.jhSetMode('price'); window.jhToggleIndicator && window.jhToggleIndicator('erev', false); 'ok'"), ct.id);
+  }
+
   // ---- back to the chart with Ctrl+H, menu collapse ----
   await shell.locator('#home-item').click();
   const s3 = await T((t) => t.tabs());

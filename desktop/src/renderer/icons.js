@@ -20,6 +20,12 @@
     more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
     newtab: '<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
     tab: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    layout1: '<rect x="4" y="5" width="16" height="14" rx="1.5"/>',
+    layout2: '<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M12 5v14"/>',
+    layout4: '<rect x="4" y="5" width="16" height="14" rx="1.5"/><path d="M12 5v14M4 12h16"/>',
+    heat: '<rect x="4" y="4" width="5" height="5"/><rect x="10" y="4" width="5" height="5"/><rect x="16" y="4" width="4" height="5"/><rect x="4" y="10" width="5" height="5"/><rect x="10" y="10" width="5" height="5"/><rect x="16" y="10" width="4" height="5"/><rect x="4" y="16" width="5" height="4"/><rect x="10" y="16" width="5" height="4"/><rect x="16" y="16" width="4" height="4"/>',
+    tools: '<path d="M4 20l6-6M14 4a5 5 0 0 0 5 7l-3-3 2-2 3 3a5 5 0 0 0-7-5zM9 9l6 6"/>',
   };
   root.JHIcon = (name, cls) => `<svg class="ic ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true">${P[name] || P.page}</svg>`;
 })(typeof self !== 'undefined' ? self : this);

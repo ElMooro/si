@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { classify, toSiteUrl, samePage, parseDeepLink, cleanUserAgent } = require('../src/main/links');
+const { classify, toSiteUrl, samePage, parseDeepLink, cleanUserAgent, chartState, cleanSymbol, looksLikeTicker, chartUrl } = require('../src/main/links');
 
 test('site pages stay in the app, other sites go to the browser', () => {
   assert.equal(classify('https://justhodl.ai/chart.html'), 'app');
@@ -41,4 +41,26 @@ test('user agent loses Electron and the app name', () => {
   const out = cleanUserAgent(ua);
   assert.ok(!/Electron/.test(out) && !/JustHodl/.test(out), out);
   assert.ok(/Chrome\/140/.test(out) && /Safari\/537\.36$/.test(out), out);
+});
+
+test('chart tabs: a chart URL carries its ticker and interval, and back', () => {
+  assert.deepEqual(chartState('https://justhodl.ai/chart.html#s=NVDA&tf=1h'), { symbol: 'NVDA', tf: '1h' });
+  assert.deepEqual(chartState('https://justhodl.ai/chart.html?s=brk.b'), { symbol: 'BRK.B', tf: '' });
+  assert.deepEqual(chartState('https://justhodl.ai/chart.html'), { symbol: '', tf: '' });
+  assert.equal(chartState('https://justhodl.ai/bonds.html#s=NVDA'), null);
+  assert.equal(chartUrl('nvda', '1D'), 'https://justhodl.ai/chart.html#s=NVDA&tf=1D');
+  assert.equal(chartUrl('', ''), 'https://justhodl.ai/chart.html');
+  assert.deepEqual(chartState(chartUrl('BTC-USD', '4h')), { symbol: 'BTC-USD', tf: '4h' });
+});
+
+test('only ticker-shaped text becomes a chart', () => {
+  for (const t of ['NVDA', 'brk.b', 'BTC-USD', 'ES=F', '^VIX', 'NASDAQ:AAPL', 'FRED:DGS10']) assert.ok(looksLikeTicker(t), t);
+  for (const t of ['bond desk', 'liquidity plumbing', '', 'a b']) assert.ok(!looksLikeTicker(t), t);
+  assert.equal(cleanSymbol(' nvda '), 'NVDA');
+  assert.equal(cleanSymbol('<script>'), '');
+  assert.equal(cleanSymbol('javascript:alert(1)'), '');
+});
+
+test('justhodl://chart/NVDA opens a chart tab', () => {
+  assert.deepEqual(parseDeepLink('justhodl://chart/NVDA'), { type: 'chart', symbol: 'NVDA' });
 });

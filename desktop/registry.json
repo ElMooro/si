@@ -26,6 +26,24 @@
       ]
     },
     {
+      "id": "heatmaps",
+      "title": "Heatmaps",
+      "icon": "heat",
+      "items": [
+        "desk:heat|Universe heatmap",
+        "page:/market-map.html|S&P 500 market map",
+        "page:/heatmap.html|Industry heatmap",
+        "desk:globalmacro|Global macro heatmap",
+        "desk:riskmap|Risk map",
+        "desk:corr|Correlation heatmap",
+        "page:/cross-asset.html|Cross-asset heatmap",
+        "page:/signal-orthogonality.html|Signal correlation heatmap",
+        "desk:gcycle|Business cycle world map",
+        "desk:worlddata|World data map",
+        "page:/crypto/|Crypto heatmap"
+      ]
+    },
+    {
       "id": "money",
       "title": "Institutions & flows",
       "icon": "flow",

@@ -76,14 +76,19 @@ function markActive() {
   document.querySelectorAll('#side-scroll .it[data-id]').forEach(b => b.classList.toggle('on', !!p && b.dataset.id === 'page:' + p));
 }
 
+// A chart tab reads like TradingView's: the ticker, then the interval (the main chart keeps its chart icon).
+function tabLabel(t) {
+  if (t.symbol) return `<span class="t"><span class="sym">${esc(t.symbol)}</span>${t.tf ? `<span class="tf">${esc(t.tf)}</span>` : ''}</span>`;
+  return `<span class="t">${esc(t.pinned ? 'Chart' : (t.title || pathOf(t.url)))}</span>`;
+}
 function renderTabs() {
   const el = $('#tabs');
   el.innerHTML = S.tabs.tabs.map(t => {
-    const lead = t.loading ? '<span class="spin"></span>' : (t.pinned ? JHIcon('chart') : '');
-    const title = t.pinned ? 'Chart' : (t.title || pathOf(t.url));
-    return `<div class="tab ${t.id === S.tabs.active ? 'on' : ''} ${t.pinned ? 'pinned' : ''} ${t.failed || t.crashed ? 'failed' : ''}" data-tab="${esc(t.id)}" title="${esc((t.title || '') + '\n' + t.url)}" draggable="${t.pinned ? 'false' : 'true'}">` +
-      `${lead}<span class="t">${esc(title)}</span>${t.pinned ? '' : `<button class="x" title="Close (Ctrl+W)">${X_ICON}</button>`}</div>`;
-  }).join('');
+    const lead = t.loading ? '<span class="spin"></span>' : (t.pinned || t.symbol != null ? JHIcon('chart') : '');
+    const tip = t.symbol ? `${t.symbol} chart${t.tf ? ' · ' + t.tf : ''}` : (t.title || '');
+    return `<div class="tab ${t.id === S.tabs.active ? 'on' : ''} ${t.pinned ? 'pinned' : ''} ${t.failed || t.crashed ? 'failed' : ''}" data-tab="${esc(t.id)}" title="${esc(tip + '\n' + t.url)}" draggable="${t.pinned ? 'false' : 'true'}">` +
+      `${lead}${tabLabel(t)}${t.pinned ? '' : `<button class="x" title="Close (Ctrl+W)">${X_ICON}</button>`}</div>`;
+  }).join('') + `<button class="newtab" id="newtab" title="New chart tab (Ctrl+T)">${JHIcon('plus')}</button>`;
   const t = activeTab();
   $('#back').disabled = !(t && t.canBack);
   $('#fwd').disabled = !(t && t.canForward);
@@ -146,6 +151,10 @@ document.addEventListener('click', (e) => {
     jh.setSection(sec.dataset.sec, closed);
     return;
   }
+  if (tgt.closest('#newtab')) { jh.newChart(); return; }
+  const lay = tgt.closest('[data-layout]');
+  if (lay) { jh.chartLayout(Number(lay.dataset.layout)); return; }
+  if (tgt.closest('#chart-menu')) { jh.chartMenu(); return; }
   if (tgt.closest('#home-item')) { jh.home(); return; }
   if (tgt.closest('#search-btn')) { jh.openPalette('all', ''); return; }
   if (tgt.closest('#back')) { jh.back(); return; }
@@ -186,6 +195,7 @@ setInterval(renderStatus, 60000);
   if (!s) return;
   Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site });
   document.body.classList.toggle('mac', s.platform === 'darwin');
+  $('#layout-1').innerHTML = JHIcon('layout1'); $('#layout-2').innerHTML = JHIcon('layout2'); $('#layout-4').innerHTML = JHIcon('layout4'); $('#chart-menu').innerHTML = JHIcon('tools');
   applyPrefs(); renderSidebar(); renderTabs(); renderStatus();
   jh.onTabs((t) => { S.tabs = t; renderTabs(); });
   jh.onIndex((x) => { S.index = x.index; S.source = x.source; renderSidebar(); renderStatus(); });

@@ -6,11 +6,29 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MODES = [['all', 'All'], ['desks', 'Chart desks'], ['pages', 'Pages'], ['engines', 'Engines'], ['tabs', 'Open tabs'], ['actions', 'Actions']];
 const KIND_OF_MODE = { desks: 'desk', pages: 'page', engines: 'engine', tabs: 'tab', actions: 'action' };
-const KIND_LABEL = { desk: 'Chart desk', page: 'Page', engine: 'Engine', tab: 'Tab', action: 'Action' };
-const KIND_ICON = { desk: 'desk', page: 'page', engine: 'engine', tab: 'tab', action: 'action' };
+const KIND_LABEL = { desk: 'Chart desk', page: 'Page', engine: 'Engine', tab: 'Tab', action: 'Action', chart: 'Chart' };
+const KIND_ICON = { desk: 'desk', page: 'page', engine: 'engine', tab: 'tab', action: 'action', chart: 'chart' };
+// Typing a ticker offers it as a chart: in a new tab (TradingView's chart tabs) or on the chart in view.
+function tickerOf(q) {
+  const t = String(q || '').trim();
+  if (!(/^\^?[A-Za-z]{1,5}([.\-=][A-Za-z0-9]{1,4})?!?$/.test(t) || /^[A-Za-z_]{2,12}:[A-Za-z0-9_.\-=!^]{1,24}$/.test(t))) return '';
+  return t.toUpperCase();
+}
+function chartRows(q) {
+  const sym = tickerOf(q);
+  if (!sym) return [];
+  return [
+    { kind: 'chart', id: 'chart:new:' + sym, title: `${sym} in a new chart tab`, subtitle: 'Each tab keeps its own ticker. Ctrl+T opens one any time.', chart: sym, how: 'new' },
+    { kind: 'chart', id: 'chart:show:' + sym, title: `${sym} on the chart in view`, subtitle: 'Switches the ticker of the chart you are looking at', chart: sym, how: 'show' },
+  ];
+}
 
 const ACTIONS = [
   ['Go to the chart', 'home chart main', () => jh.home()],
+  ['New chart tab', 'new chart tab ticker symbol ctrl t', () => jh.newChart()],
+  ['One chart', 'layout single chart', () => jh.chartLayout(1)],
+  ['Two charts side by side', 'layout split two charts multi', () => jh.chartLayout(2)],
+  ['Four charts', 'layout grid four charts multi', () => jh.chartLayout(4)],
   ['Show or hide the menu', 'sidebar collapse toggle', () => jh.setSidebar(!P.prefs.sidebarCollapsed)],
   ['Chart desks open inside the chart', 'setting desk open mode overlay', () => jh.setDeskOpens('chart')],
   ['Chart desks open in their own tab', 'setting desk open mode tab', () => jh.setDeskOpens('tab')],
@@ -74,7 +92,10 @@ function run() {
       groups = [[MODES.find(m => m[0] === P.mode)[1], sorted.slice(0, 400)]];
     }
   } else {
-    groups = [['', JHSearch.search(items, q, 80)]];
+    const found = JHSearch.search(items, q, 80), charts = P.mode === 'all' ? chartRows(q) : [];
+    // a ticker typed in capitals, or one that matches nothing else, goes first; otherwise it follows the three best matches
+    const first = charts.length && (q.trim() === q.trim().toUpperCase() || !found.length);
+    groups = charts.length ? (first ? [['Chart', charts], ['', found]] : [['', found.slice(0, 3)], ['Chart', charts], ['', found.slice(3)]]) : [['', found]];
   }
   P.results = [];
   let h = '';
@@ -116,6 +137,7 @@ function choose(i, newTab) {
   if (!x) return;
   if (x.kind === 'action') { jh.closePalette(); x.run(); return; }
   if (x.kind === 'tab') { jh.activateTab(x.tabId); return; }
+  if (x.kind === 'chart') { if (x.how === 'show' && !newTab) jh.showChart(x.chart); else jh.newChart(x.chart); return; }
   jh.open(x.item, { newTab: !!newTab });
 }
 

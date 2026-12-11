@@ -1,6 +1,6 @@
 'use strict';
 // Loaded into justhodl.ai pages inside the app. Lets a page know it runs in the desktop app,
-// show a desktop notification, or open a page/desk in the app. Nothing else is exposed.
+// show a desktop notification, or open a page/desk or a new chart tab in the app. Nothing else is exposed.
 const { contextBridge, ipcRenderer } = require('electron');
 
 function onSite() {
@@ -16,5 +16,6 @@ if (onSite()) {
     notify: (title, body) => ipcRenderer.send('page:notify', String(title || ''), String(body || '')),
     openDesk: (key, newTab) => ipcRenderer.send('page:open', { desk: String(key), newTab: !!newTab }),
     openPage: (path, newTab) => ipcRenderer.send('page:open', { path: String(path), newTab: !!newTab }),
+    openChart: (symbol, background) => ipcRenderer.send('page:open', { chart: String(symbol || ''), background: !!background }),
   });
 }

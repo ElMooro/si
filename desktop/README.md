@@ -33,8 +33,15 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
 - **Ctrl+K** searches all chart desks, pages, engines, the open tabs and app actions. Enter opens,
   Ctrl+Enter opens in a new tab, Tab switches filter.
 - **Tabs**: the Chart tab is pinned first. Other tabs come back when the app restarts.
+- **Chart tabs** (like TradingView): the + after the tabs, Ctrl+T, or typing a ticker in search (NVDA, Enter) opens
+  another chart in its own tab; each chart tab shows its ticker and interval. The 1 / 2 / 4 buttons beside the tabs
+  (Alt+1/2/4) split the chart in view. The chart menu (also in the app menu under Chart) turns on the early
+  reversal radar, the reversal score pane and volume. A middle-click on a watchlist row opens that symbol in a new chart tab.
+- **Heatmaps** has its own section in the menu: every heatmap and world map on the site.
+- **Chart picture**: Ctrl+Shift+S copies the page in view to the clipboard and saves it in Pictures\JustHodl.
+  "Keep the window on top" is in the app menu.
 - **Sign-in** works inside the app (Google via Supabase); the session is kept between restarts.
-- Keys: Ctrl+T/K search · Ctrl+W close tab (or the open chart desk) · Ctrl+Tab next tab · Ctrl+1…9 · Ctrl+R reload
+- Keys: Ctrl+K/P search · Ctrl+T new chart tab · Alt+1/2/4 chart layout · Ctrl+Shift+S chart picture · Ctrl+W close tab (or the open chart desk) · Ctrl+Tab next tab · Ctrl+1…9 · Ctrl+R reload
   · Alt+←/→ back/forward · Ctrl+H chart · Ctrl+B menu · Ctrl +/−/0 zoom (kept per page) · F11 full screen.
 - Links to other sites open in the normal browser. A page that fails to load shows a retry screen and tries again by itself.
 

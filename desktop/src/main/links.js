@@ -35,6 +35,35 @@ function samePage(a, b) {
   } catch (e) { return false; }
 }
 
+// A chart tab's symbol and interval, read from chart.html's address (#s=NVDA&tf=1D). null when it is not the chart.
+function chartState(url) {
+  let u;
+  try { u = new URL(url); } catch (e) { return null; }
+  if (!/\/chart\.html$/.test(u.pathname)) return null;
+  const h = new URLSearchParams(String(u.hash || '').replace(/^#/, ''));
+  const q = u.searchParams;
+  const sym = cleanSymbol(h.get('s') || q.get('s') || '');
+  const tf = String(h.get('tf') || q.get('tf') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 6);
+  return { symbol: sym, tf };
+}
+
+// What a user may type as a ticker or chart id: NVDA, BRK.B, BTC-USD, ES=F, NASDAQ:AAPL, ^VIX, FRED:DGS10.
+function cleanSymbol(s) {
+  const t = String(s || '').trim().toUpperCase();
+  return /^[A-Z0-9^][A-Z0-9_.:=!^\-/]{0,31}$/.test(t) ? t : '';
+}
+function looksLikeTicker(q) {
+  const t = String(q || '').trim();
+  return /^\^?[A-Za-z]{1,5}([.\-=][A-Za-z0-9]{1,4})?!?$/.test(t) || /^[A-Za-z_]{2,12}:[A-Za-z0-9_.\-=!^]{1,24}$/.test(t);
+}
+function chartUrl(symbol, tf) {
+  const s = cleanSymbol(symbol);
+  const parts = [];
+  if (s) parts.push('s=' + encodeURIComponent(s));
+  if (tf) parts.push('tf=' + encodeURIComponent(String(tf).replace(/[^A-Za-z0-9]/g, '')));
+  return toSiteUrl('/chart.html' + (parts.length ? '#' + parts.join('&') : ''));
+}
+
 // justhodl://open/plumbing.html  ->  https://justhodl.ai/plumbing.html ; justhodl://desk/plumbing -> {desk}
 function parseDeepLink(link) {
   let u;
@@ -43,6 +72,7 @@ function parseDeepLink(link) {
   const kind = u.hostname;
   const rest = decodeURIComponent(u.pathname.replace(/^\/+/, ''));
   if (kind === 'desk' && /^[A-Za-z0-9_]+$/.test(rest)) return { type: 'desk', key: rest };
+  if (kind === 'chart' && cleanSymbol(rest)) return { type: 'chart', symbol: cleanSymbol(rest) };
   if (kind === 'open' && /^[A-Za-z0-9_\-./]+$/.test(rest) && !rest.includes('..')) return { type: 'page', url: toSiteUrl('/' + rest) + (u.search || '') + (u.hash || '') };
   return null;
 }
@@ -52,4 +82,4 @@ function cleanUserAgent(ua) {
   return String(ua || '').replace(/\s+Electron\/\S+/g, '').replace(/\s+(?:justhodl-desktop|JustHodl(?:\s|%20)?AI)\/\S+/gi, '').replace(/\s{2,}/g, ' ').trim();
 }
 
-module.exports = { classify, toSiteUrl, samePage, parseDeepLink, cleanUserAgent, hostMatches };
+module.exports = { classify, toSiteUrl, samePage, parseDeepLink, cleanUserAgent, hostMatches, chartState, cleanSymbol, looksLikeTicker, chartUrl };

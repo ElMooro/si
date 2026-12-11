@@ -2,7 +2,7 @@
 // One WebContentsView per tab. Tab 'chart' is chart.html, always first and never closed.
 const { WebContentsView, shell, Menu, clipboard } = require('electron');
 const path = require('path');
-const { classify, toSiteUrl, samePage } = require('./links');
+const { classify, toSiteUrl, samePage, chartState, chartUrl } = require('./links');
 
 let nextId = 1;
 
@@ -39,7 +39,7 @@ class Tabs {
     view.setBackgroundColor('#0b0e14');
     const tab = {
       id: id || 't' + (nextId++), view, pinned, url: toSiteUrl(url), title: title || 'Loading…',
-      loading: true, failed: false, crashed: false,
+      loading: true, failed: false, crashed: false, chart: chartState(toSiteUrl(url)),
     };
     this.tabs.push(tab);
     this.win.contentView.addChildView(view);
@@ -108,6 +108,25 @@ class Tabs {
       }
     }
     return this.create(full, { activate: !background });
+  }
+
+  // ---------- chart tabs (one ticker per tab, like TradingView) ----------
+  // A new tab with chart.html on that symbol. Each chart tab keeps its own symbol and interval in its address.
+  openChart(symbol, { tf = '', activate = true } = {}) {
+    return this.create(chartUrl(symbol, tf), { activate });
+  }
+  // The symbol on the chart the user is looking at (the active tab when it is a chart, else the main chart).
+  currentChart() {
+    const a = this.active;
+    if (a && a.chart) return a;
+    return this.chart;
+  }
+  // Runs a small script in the active chart tab (layouts, studies). Returns the script's answer.
+  async inChart(js) {
+    const t = this.currentChart();
+    if (!t) return null;
+    if (t.id !== this.activeId) this.activate(t.id);
+    try { return await t.view.webContents.executeJavaScript(js, true); } catch (e) { return null; }
   }
 
   // ---------- chart desks ----------
@@ -180,6 +199,7 @@ class Tabs {
         const nh = t.view.webContents.navigationHistory;
         return {
           id: t.id, title: t.title, url: t.url, pinned: t.pinned, loading: t.loading,
+          symbol: t.chart ? t.chart.symbol || '' : null, tf: t.chart ? t.chart.tf || '' : null,
           failed: t.failed, crashed: t.crashed,
           canBack: !!(nh && nh.canGoBack()), canForward: !!(nh && nh.canGoForward()),
           zoom: Math.round(t.view.webContents.getZoomFactor() * 100),
@@ -203,6 +223,7 @@ class Tabs {
     const onNav = (url) => {
       if (!url || url.startsWith('file:')) return;
       tab.url = url;
+      tab.chart = chartState(url);
       try {
         const z = (this.store.get('zoom') || {})[new URL(url).pathname];
         if (z) wc.setZoomFactor(z);

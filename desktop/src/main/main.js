@@ -2,12 +2,12 @@
 // JustHodl desktop app — main process.
 // Layout: [sidebar | tabs (WebContentsView per page)] under a top bar, status bar at the bottom.
 // The chart (chart.html) is the first tab and the home of the app; chart desks open inside it.
-const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Notification, nativeTheme, net, dialog, desktopCapturer } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Notification, nativeTheme, net, dialog, desktopCapturer, clipboard } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
 const { SITE, LAYOUT } = require('./config');
-const { classify, toSiteUrl, parseDeepLink, cleanUserAgent } = require('./links');
+const { classify, toSiteUrl, parseDeepLink, cleanUserAgent, cleanSymbol } = require('./links');
 const { Store } = require('./store');
 const { Catalog } = require('./catalog');
 const { Tabs } = require('./tabs');
@@ -117,6 +117,69 @@ function prefs() {
   };
 }
 
+// ---------- chart tabs, layouts and snapshots ----------
+function newChartTab(symbol) {
+  const cur = tabs.currentChart();
+  const sym = cleanSymbol(symbol) || (cur && cur.chart && cur.chart.symbol) || '';
+  const tf = cur && cur.chart ? cur.chart.tf : '';
+  tabs.openChart(sym, { tf });
+}
+// 1, 2 or 4 charts in the active chart tab (chart.html's own multi-chart layouts).
+function chartLayout(n) {
+  n = [1, 2, 4].includes(Number(n)) ? Number(n) : 1;
+  return tabs.inChart(`(function(){if(typeof window.jhSetLayout!=='function')return 'wait';window.jhSetLayout(${n});return 'ok'})()`);
+}
+// Turns one of the chart's studies on or off (ids from the chart's own indicator list).
+function chartStudy(id, on) {
+  const ids = { erev: 1, erevs: 1 };
+  if (!ids[id]) return null;
+  return tabs.inChart(`(function(){if(typeof window.jhToggleIndicator!=='function')return 'wait';var on=${on === undefined ? '!window.jhIndicatorOn(' + JSON.stringify(id) + ')' : (on ? 'true' : 'false')};window.jhToggleIndicator(${JSON.stringify(id)},on);return on?'on':'off'})()`);
+}
+function chartVolume() {
+  return tabs.inChart(`(function(){if(typeof window.jhSetVol!=='function')return 'wait';window.jhSetVol(!window.volOn);return window.volOn?'on':'off'})()`);
+}
+// A picture of the page in the active tab: copied to the clipboard and saved in Pictures\JustHodl.
+async function snapshot() {
+  const t = tabs.active;
+  if (!t) return null;
+  const img = await t.view.webContents.capturePage();
+  if (img.isEmpty()) return null;
+  clipboard.writeImage(img);
+  const dir = path.join(app.getPath('pictures'), 'JustHodl');
+  const sym = t.chart && t.chart.symbol ? t.chart.symbol.replace(/[^A-Z0-9.=_-]/gi, '_') + '-' : '';
+  const stamp = new Date().toISOString().replace(/[:T]/g, '-').slice(0, 19);
+  const file = path.join(dir, `${sym}${stamp}.png`);
+  try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(file, img.toPNG()); } catch (e) { log('snapshot save failed', e.message); return { clipboard: true, file: null }; }
+  if (Notification.isSupported()) {
+    const n = new Notification({ title: 'Chart picture saved', body: `Copied to the clipboard and saved as ${path.basename(file)} in Pictures\\JustHodl.` });
+    n.on('click', () => shell.showItemInFolder(file));
+    n.show();
+  }
+  return { clipboard: true, file };
+}
+function toggleOnTop() {
+  const next = !win.isAlwaysOnTop();
+  win.setAlwaysOnTop(next);
+  store.set('alwaysOnTop', next);
+  return next;
+}
+function chartMenu() {
+  return [
+    { label: 'New chart tab', accelerator: 'CmdOrCtrl+T', click: () => newChartTab() },
+    { label: 'Layout', submenu: [
+      { label: 'One chart', accelerator: 'Alt+1', click: () => chartLayout(1) },
+      { label: 'Two charts side by side', accelerator: 'Alt+2', click: () => chartLayout(2) },
+      { label: 'Four charts', accelerator: 'Alt+4', click: () => chartLayout(4) },
+    ] },
+    { type: 'separator' },
+    { label: 'Early reversal radar on the chart', click: () => chartStudy('erev') },
+    { label: 'Reversal score pane', click: () => chartStudy('erevs') },
+    { label: 'Volume on or off', click: () => chartVolume() },
+    { type: 'separator' },
+    { label: 'Picture of this page', accelerator: 'CmdOrCtrl+Shift+S', click: () => snapshot() },
+  ];
+}
+
 // ---------- the search palette (a see-through view on top of the pages) ----------
 function ensurePalette() {
   if (palette) return palette;
@@ -159,7 +222,10 @@ function handleKey(input, where) {
   if (input.type !== 'keyDown') return false;
   const mod = process.platform === 'darwin' ? input.meta : input.control;
   const k = String(input.key || '').toLowerCase();
-  if (mod && !input.shift && (k === 'k' || k === 'p' || k === 't')) { paletteOpen && where === 'palette' ? closePalette() : openPalette('all'); return true; }
+  if (mod && !input.shift && (k === 'k' || k === 'p')) { paletteOpen && where === 'palette' ? closePalette() : openPalette('all'); return true; }
+  if (mod && !input.shift && k === 't') { if (where === 'palette') closePalette(); newChartTab(); return true; }
+  if (mod && input.shift && k === 's') { snapshot(); return true; }
+  if (input.alt && !mod && (k === '1' || k === '2' || k === '4')) { chartLayout(Number(k)); return true; }
   if (mod && input.shift && k === 'e') { openPalette('engines'); return true; }
   if (mod && input.shift && k === 'd') { openPalette('desks'); return true; }
   if (where === 'palette') return false;
@@ -209,6 +275,7 @@ function createWindow() {
 
   win.once('ready-to-show', () => {
     if (store.get('maximized')) win.maximize();
+    if (store.get('alwaysOnTop')) win.setAlwaysOnTop(true);
     win.show();
   });
   const saveBounds = () => {
@@ -291,6 +358,15 @@ function wireIpc() {
   ipcMain.on('update:install', (e) => { if (fromAppShell(e)) updater.install(); });
   ipcMain.on('update:check', (e) => { if (fromAppShell(e)) updater.check(); });
   ipcMain.on('index:refresh', (e) => { if (fromAppShell(e)) catalog.refresh(); });
+  ipcMain.on('chart:new', (e, symbol) => { if (fromAppShell(e)) { closePalette(); newChartTab(symbol); } });
+  ipcMain.on('chart:show', (e, symbol) => {
+    if (!fromAppShell(e)) return;
+    closePalette();
+    const sym = cleanSymbol(symbol);
+    if (sym) tabs.inChart(`(function(){if(typeof window.jhGoSymbol==='function'){window.jhGoSymbol(${JSON.stringify(sym)});return 'ok'}return 'wait'})()`);
+  });
+  ipcMain.on('chart:layout', (e, n) => { if (fromAppShell(e)) chartLayout(n); });
+  ipcMain.on('chart:menu', (e) => { if (fromAppShell(e)) Menu.buildFromTemplate(chartMenu()).popup({ window: win }); });
   ipcMain.on('app:menu', (e) => {
     if (!fromAppShell(e)) return;
     Menu.buildFromTemplate([
@@ -298,6 +374,9 @@ function wireIpc() {
       { label: 'All chart desks', click: () => openPalette('desks') },
       { label: 'All pages', click: () => openPalette('pages') },
       { label: 'All engines', click: () => openPalette('engines') },
+      { type: 'separator' },
+      { label: 'Chart', submenu: chartMenu() },
+      { label: 'Keep the window on top', type: 'checkbox', checked: win.isAlwaysOnTop(), click: () => toggleOnTop() },
       { type: 'separator' },
       { label: 'Chart desks open', submenu: [
         { label: 'Inside the chart', type: 'radio', checked: store.get('deskOpens') !== 'tab', click: () => { store.set('deskOpens', 'chart'); send('prefs', prefs()); } },
@@ -329,6 +408,7 @@ function wireIpc() {
     if (!fromSitePage(e) || !what) return;
     if (what.desk) openItem({ type: 'desk', key: String(what.desk) }, { newTab: !!what.newTab });
     else if (what.path) openItem({ type: 'page', href: String(what.path) }, { newTab: !!what.newTab });
+    else if (what.chart && cleanSymbol(what.chart)) tabs.openChart(cleanSymbol(what.chart), { activate: what.background !== true });
   });
 }
 
@@ -337,6 +417,7 @@ function handleDeepLink(link) {
   if (!d) return;
   if (!tabs) { pendingLink = link; return; }
   if (d.type === 'desk') openItem({ type: 'desk', key: d.key });
+  else if (d.type === 'chart') tabs.openChart(d.symbol);
   else openItem({ type: 'url', url: d.url });
   if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
 }
@@ -399,6 +480,10 @@ app.whenReady().then(() => {
       index: () => ({ source: catalog.source, generated_at: catalog.index && catalog.index.generated_at, counts: catalog.index && catalog.index.counts }),
       userAgent: () => ses.getUserAgent(),
       pageBounds: () => pageBounds(),
+      newChartTab: (sym) => newChartTab(sym),
+      chartLayout: (n) => chartLayout(n),
+      chartStudy: (id, on) => chartStudy(id, on),
+      snapshot: () => snapshot(),
     };
   }
 });
