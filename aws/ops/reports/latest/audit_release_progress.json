@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-11T17:20:45.494469+00:00",
+  "observed_at": "2026-12-11T17:23:44.354675+00:00",
   "runs": [
     {
       "id": 48834057071,
@@ -170,10 +170,10 @@
       "id": 48833125898,
       "path": ".github/workflows/pages.yml",
       "head_sha": "14ecd6a3cdc9d6e6c8e89764b514308120ef2dcd",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-11T17:09:47Z",
-      "updated_at": "2026-12-11T17:16:58Z",
+      "updated_at": "2026-12-11T17:23:09Z",
       "jobs": [
         {
           "id": 150152600142,
@@ -452,10 +452,10 @@
         {
           "id": 150157313849,
           "name": "deploy",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-11T17:16:58Z",
-          "completed_at": null,
+          "completed_at": "2026-12-11T17:23:08Z",
           "steps": [
             {
               "number": 1,
@@ -468,36 +468,53 @@
             {
               "number": 2,
               "name": "Run actions/deploy-pages@v4",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-11T17:16:59Z",
-              "completed_at": null
+              "completed_at": "2026-12-11T17:23:06Z"
             },
             {
               "number": 3,
               "name": "Report deploy outcome",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-11T17:23:06Z",
+              "completed_at": "2026-12-11T17:23:06Z"
             },
             {
               "number": 4,
               "name": "Purge Cloudflare cache on success (ops 4366 \u2014 success path never purged)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-11T17:23:06Z",
+              "completed_at": "2026-12-11T17:23:06Z"
             },
             {
               "number": 5,
               "name": "Fail this run when Pages was not deployed",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-12-11T17:23:06Z",
+              "completed_at": "2026-12-11T17:23:06Z"
+            },
+            {
+              "number": 6,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-11T17:23:06Z",
+              "completed_at": "2026-12-11T17:23:06Z"
             }
           ]
+        },
+        {
+          "id": 150161521734,
+          "name": "self-heal",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-11T17:23:09Z",
+          "completed_at": "2026-12-11T17:23:09Z",
+          "steps": []
         }
       ]
     },
