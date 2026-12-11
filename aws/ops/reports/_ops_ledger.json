@@ -22,6 +22,13 @@
    "sha256": "49748f21a2c7492ee6d433da82e2f2fd828f9c843f6589c4286433e547274c8e",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_7403_made_up_numbers_retire_apply.py": {
+   "commit": "375196d3ede476f6ed469605fa8dd10e74abdd84",
+   "recorded_at": "2026-12-11T04:19:31Z",
+   "run_id": "48711977506",
+   "sha256": "753a852b0ed45570829cc3e99371fa59300cf3bb884d855b31ef42a230fd4882",
+   "status": "failure"
+  },
   "aws/ops/pending/1006_diagnose.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
