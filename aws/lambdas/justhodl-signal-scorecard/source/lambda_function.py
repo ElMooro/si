@@ -30,6 +30,7 @@ from boto3.dynamodb.conditions import Attr
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
 from outcome_integrity import assess_outcome, finite
 from outcome_price_evidence import PriceEvidenceVerifier, CONTRACT as PRICE_EVIDENCE_CONTRACT
+import grade_ledger
 
 S3_BUCKET = "justhodl-dashboard-live"
 S3_KEY = "data/signal-scorecard.json"
@@ -257,6 +258,22 @@ def status_for(lb, n_scored, ub=None):
     return "ACTIVE"
 
 
+def ledger_outcomes():
+    """Every window of the grade ledger (data/signal-grades/ledger.json.gz), rebuilt daily by the outcome checker from
+    dated bank closes. Graded rows come back as outcome rows with re-verifiable marks; refused rows carry their reason.
+    A missing ledger is an error, never an empty scorecard."""
+    doc, rows = grade_ledger.load(s3, S3_BUCKET)
+    if not rows:
+        raise RuntimeError("grade ledger missing or unreadable; refusing to publish a scorecard")
+    LEDGER_META.update({k: doc.get(k) for k in ("generated_at", "calendar_last_session", "signals_scanned", "contract")})
+    LEDGER_META["n_rows"] = len(rows)
+    for r in rows:
+        yield grade_ledger.materialize(r)
+
+
+LEDGER_META = {}
+
+
 def scan_outcomes():
     """Stream the entire table without materializing it or truncating at 100k."""
     table = ddb.Table(OUTCOMES_TABLE)
@@ -320,7 +337,7 @@ def lambda_handler(event, context):
     event = event or {}
     print(f"[signal-scorecard] starting {datetime.now(timezone.utc).isoformat()}")
 
-    outcomes = scan_outcomes()
+    outcomes = ledger_outcomes()
     scanned = 0
     price_evidence = PriceEvidenceVerifier(s3, S3_BUCKET)
 
@@ -342,6 +359,12 @@ def lambda_handler(event, context):
         pd = predicted_dir(o)
         if not pd:
             g["n_neutral"] += 1
+            continue
+        if o.get("grade_status") == "unscoreable":
+            # refused by the grader (no bank history, ambiguous split, no direction ...): counted, never a miss
+            g["n_quarantined"] += 1
+            reason = "ungraded_" + str(o.get("grade_reason"))
+            g['quarantine_reasons'][reason] = g['quarantine_reasons'].get(reason, 0) + 1
             continue
 
         assessment = assess_outcome(o, evidence_verifier=price_evidence)
@@ -529,6 +552,7 @@ def lambda_handler(event, context):
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "elapsed_s": round(time.time() - t0, 1),
         "n_outcomes_scanned": scanned,
+        "outcome_source": {"ledger": grade_ledger.LEDGER_KEY, **LEDGER_META},
         "n_outcomes_scored": sum(r["n_scored"] for r in scorecard),
         "n_outcomes_neutral": sum(r["n_neutral"] for r in scorecard),
         "n_outcomes_legacy": sum(r["n_legacy"] for r in scorecard),

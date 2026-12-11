@@ -1,638 +1,293 @@
 """
-justhodl-outcome-checker
-Runs weekly. For every pending signal in DynamoDB whose check window
-has elapsed, fetches the actual market price and scores the prediction.
+justhodl-outcome-checker  (grading loop v5, 2026-12-11)
+
+Grades every tracked signal from dated closes in the house price banks, never a live quote:
+  entry = the first close printed after the signal was logged, exit = the first close at or after logged_at + N days,
+  split-adjusted onto one share basis (price_bank), SPY measured over the same sessions for alpha.
+
+Each run rebuilds the whole grade ledger (data/signal-grades/ledger.json.gz) from the signals table, so the result does
+not depend on how often or when the job runs and nothing is waited on one signal at a time. Rows of signals that have
+since expired from the table are carried forward unchanged. Then, for signals still open in the table, newly decided
+windows are written back to the record and to justhodl-outcomes for the engines that read those (existing outcome rows
+are never overwritten), and each open signal keeps its entry close (entry_mark) once it is known.
 """
-
-try:  # bank-first Polygon (aws/shared/polygon_bankfirst): /v2/aggs daily bars answered from the warehouse when complete, else live
-    from polygon_bankfirst import install as _polygon_bankfirst_install
-    _polygon_bankfirst_install()
-except Exception:  # noqa: BLE001 - the shim never blocks the engine
-    pass
-
-try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
-    from fmp_bankfirst import install as _fmp_bankfirst_install
-    _fmp_bankfirst_install()
-except Exception:  # noqa: BLE001 - the shim never blocks the engine
-    pass
-
-import gzip
-import math
 import json
-import re
-import boto3
 import time
-import urllib.request
-import urllib.error
-from datetime import datetime, timezone, timedelta
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from decimal import Decimal
-from boto3.dynamodb.conditions import Attr
-from _sentry_lite import track_errors
-from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
-from instrument_identity import resolve_instrument
+
+import boto3
+from botocore.config import Config
+
+try:
+    from _sentry_lite import track_errors
+except Exception:  # noqa: BLE001
+    def track_errors(fn):
+        return fn
+
+import price_bank as PB
+import grade_ledger as GL
 from outcome_integrity import CONTRACT as OUTCOME_CONTRACT
 
-
-dynamodb = boto3.resource("dynamodb", region_name="us-east-1")
-ssm      = boto3.client("ssm",       region_name="us-east-1")
-s3       = boto3.client("s3",        region_name="us-east-1")
-
-SIGNALS_TABLE  = "justhodl-signals"
+REGION = "us-east-1"
+SIGNALS_TABLE = "justhodl-signals"
 OUTCOMES_TABLE = "justhodl-outcomes"
-S3_BUCKET      = "justhodl-dashboard-live"
+S3_BUCKET = "justhodl-dashboard-live"
+SCAN_SEGMENTS = 8
+WRITE_THREADS = 16
+OPEN = ("pending", "partial")
+_cfg = Config(retries={"max_attempts": 8, "mode": "adaptive"}, max_pool_connections=64)
+dynamodb = boto3.resource("dynamodb", region_name=REGION, config=_cfg)
+ddb = boto3.client("dynamodb", region_name=REGION, config=_cfg)
+s3 = boto3.client("s3", region_name=REGION, config=_cfg)
 
-POLYGON_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
-FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
-
-
-def float_to_decimal(obj):
-    if isinstance(obj, float):
-        return Decimal(str(round(obj, 6)))
-    if isinstance(obj, dict):
-        return {k: float_to_decimal(v) for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [float_to_decimal(v) for v in obj]
-    return obj
+PROJECTION = ["signal_id", "signal_type", "status", "measure_against", "ticker", "predicted_direction", "direction",
+              "benchmark", "logged_at", "logged_epoch", "ts_iso", "check_windows", "horizon_days", "prediction_origin",
+              "source", "outcomes", "regime_at_log", "entry_mark"]
 
 
-# ─── Price fetchers (v2 — endpoints that actually work on our plan) ─────
-# Replaced 2026-04-24: old /v2/last/trade needs paid Polygon ($29/mo),
-# old /v3/quote-short was retired by FMP Aug 2025. All outcomes were
-# silently failing with HTTP 403 before this fix.
-
-def get_current_price_polygon(ticker):
-    """Get latest (previous day close) price from Polygon — free tier."""
-    url = f"https://api.polygon.io/v2/aggs/ticker/{ticker}/prev?adjusted=true&apiKey={POLYGON_KEY}"
-    try:
-        with urllib.request.urlopen(url, timeout=10) as r:
-            data = json.loads(r.read().decode())
-            results = data.get("results") or []
-            if results and isinstance(results, list):
-                return float(results[0].get("c") or 0)
-    except urllib.error.HTTPError as e:
-        print(f"[PRICE] Polygon HTTP {e.code} for {ticker}")
-    except Exception as e:
-        print(f"[PRICE] Polygon error for {ticker}: {e}")
-    return None
+def _plain(v):
+    if isinstance(v, Decimal):
+        return int(v) if v == v.to_integral_value() else float(v)
+    if isinstance(v, dict):
+        return {k: _plain(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple, set)):
+        return [_plain(x) for x in v]
+    return v
 
 
-def get_current_price_fmp(ticker):
-    """Get current price from FMP /stable/quote — modern premium endpoint."""
-    url = f"https://financialmodelingprep.com/stable/quote?symbol={ticker}&apikey={FMP_KEY}"
-    try:
-        with urllib.request.urlopen(url, timeout=10) as r:
-            data = json.loads(r.read().decode())
-            if data and isinstance(data, list) and len(data) > 0:
-                price = data[0].get("price")
-                if price is not None:
-                    return float(price)
-    except urllib.error.HTTPError as e:
-        print(f"[PRICE] FMP HTTP {e.code} for {ticker}")
-    except Exception as e:
-        print(f"[PRICE] FMP error for {ticker}: {e}")
-    return None
+def _dec(v):
+    if isinstance(v, float):
+        return Decimal(repr(v)) if v == v and v not in (float("inf"), float("-inf")) else None
+    if isinstance(v, dict):
+        return {k: _dec(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [_dec(x) for x in v]
+    return v
 
 
-def get_coingecko_price(ticker):
-    """Crypto fallback via CoinGecko (free, no key needed)."""
-    coingecko_map = {
-        "BTC-USD": "bitcoin",
-        "BTC":     "bitcoin",
-        "ETH-USD": "ethereum",
-        "ETH":     "ethereum",
-        "SOL-USD": "solana",
-        "SOL":     "solana",
-    }
-    cg_id = coingecko_map.get(ticker.upper())
-    if not cg_id:
-        return None
-    url = f"https://api.coingecko.com/api/v3/simple/price?ids={cg_id}&vs_currencies=usd"
-    try:
-        with urllib.request.urlopen(url, timeout=10) as r:
-            data = json.loads(r.read().decode())
-            return float(data.get(cg_id, {}).get("usd") or 0)
-    except Exception as e:
-        print(f"[PRICE] CoinGecko error for {ticker}: {e}")
-    return None
+def scan_signals():
+    """Every signal record, projected to what grading needs, normalized. Parallel segments, no truncation."""
+    names = {"#a%d" % i: n for i, n in enumerate(PROJECTION)}
+    names["#md"], names["#rg"] = "metadata", "regime"
+    proj = ",".join("#a%d" % i for i in range(len(PROJECTION))) + ",#md.#rg"
+    table = dynamodb.Table(SIGNALS_TABLE)
+
+    def segment(seg):
+        out, kw = [], {"ProjectionExpression": proj, "ExpressionAttributeNames": names, "Segment": seg,
+                       "TotalSegments": SCAN_SEGMENTS}
+        while True:
+            resp = table.scan(**kw)
+            for item in resp.get("Items", []):
+                out.append(GL.normalize(_plain(item)))
+            if not resp.get("LastEvaluatedKey"):
+                return out
+            kw["ExclusiveStartKey"] = resp["LastEvaluatedKey"]
+
+    with ThreadPoolExecutor(max_workers=SCAN_SEGMENTS) as pool:
+        parts = list(pool.map(segment, range(SCAN_SEGMENTS)))
+    return [s for part in parts for s in part]
 
 
-_hist_cache = {}
+def _outcome_for_record(row, now_iso):
+    """Slim result stored on the signal record (no marks; the full lineage is on the outcome row and the ledger)."""
+    g = lambda f: row[GL.IDX[f]]  # noqa: E731
+    if g("status") != "graded":
+        return {"correct": None, "status": "UNSCOREABLE", "reason": g("reason"), "checked_at": now_iso, "source": GL.CONTRACT}
+    out = {"correct": g("correct"), "graded_at_session": PB.session_of(g("exit_t"), g("kind")),
+           "entry_session": PB.session_of(g("entry_t"), g("kind")), "exit_rule": g("exit_rule"),
+           "price_at_signal": g("entry_raw") * (g("entry_factor") or 1.0), "price_at_check": g("exit_raw"),
+           "checked_at": now_iso, "source": GL.CONTRACT}
+    ret = g("return_pct")
+    out["actual_direction"] = "UP" if ret > GL.NEUTRAL_BAND_PCT else "DOWN" if ret < -GL.NEUTRAL_BAND_PCT else "NEUTRAL"
+    if g("direction") in ("OUTPERFORM", "UNDERPERFORM"):
+        out["excess_return"] = g("excess_pct")
+        out["asset_return_pct"] = ret
+    else:
+        out["return_pct"] = ret
+        if g("excess_pct") is not None:
+            out["alpha_vs_spy_pct"] = g("excess_pct")
+    return out
 
 
-BARS_ROOT = "data/warm/polygon-full/grouped/"
-_mark_cache = {}
-MAX_PENDING_ATTEMPTS = 12   # pending windows retried across runs; after this many misses the window is UNSCOREABLE (explicit, never a zero grade)
+def _outcome_item(row, sig, now, now_iso):
+    g = lambda f: row[GL.IDX[f]]  # noqa: E731
+    m = GL.materialize(row)
+    oc = m["outcome"]
+    oc.update(_outcome_for_record(row, now_iso))
+    if g("status") == "graded":
+        oc["sizing_eligible"] = False
+        if g("direction") in ("OUTPERFORM", "UNDERPERFORM"):
+            oc["asset_price"] = oc["marks"]["asset"]["price"]
+            oc["benchmark_price"] = oc["marks"]["benchmark"]["price"]
+    item = {"outcome_id": "%s_%s" % (g("signal_id"), g("window_key")), "signal_id": g("signal_id"),
+            "signal_type": g("signal_type"), "window_key": g("window_key"), "correct": g("correct"),
+            "predicted_dir": g("direction"), "prediction_origin": g("prediction_origin") or "unverified_legacy",
+            "outcome": oc, "logged_at": g("logged_at"), "regime_at_log": g("regime"), "checked_at": now_iso,
+            "grade_source": GL.CONTRACT, "ttl": int(now.timestamp()) + 365 * 86400}
+    if g("status") != "graded":
+        item["status"] = "UNSCOREABLE"
+    return _dec(item)
 
 
-def get_mark_at(ticker, date_iso, instrument=None):
-    """audit 2026-09-08 INST-12: a MARK with provenance -- {price, as_of, provider} or None.
-    Source order: the house bar warehouse (adjusted daily grouped bars, the same basis Katlin/fortress
-    use) for the session ON or BEFORE date_iso (up to 7 calendar days back), then the Yahoo daily chart.
-    The same function prices asset and benchmark so both marks share a session and adjustment basis."""
-    identity = resolve_instrument(instrument.get('symbol'), instrument.get('asset_class')) if isinstance(instrument, dict) else resolve_instrument(ticker)
-    if instrument and (not identity or identity['instrument_id'] != instrument.get('instrument_id')):
-        return None
-    if not identity:
-        return None  # ambiguous BTC/ETH/SOL aliases cannot choose a price market
-    ticker = identity['symbol']
-    key = (identity['instrument_id'], date_iso)
-    if key in _mark_cache:
-        return _mark_cache[key]
-    mark = None
-    try:
-        d0 = datetime.fromisoformat(date_iso[:10]).date()
-        sym = ticker.replace("-USD", "USD") if ticker.endswith("-USD") else ticker
-        for back in range(0, 8):
-            d = (d0 - timedelta(days=back)).isoformat()
-            for k in ("%s%s/%s.json.gz" % (BARS_ROOT, d[:4], d), "%s%s/%s.json.gz" % (BARS_ROOT, d[:4], d.replace("-", ""))):
-                try:
-                    body = s3.get_object(Bucket=S3_BUCKET, Key=k)["Body"].read()
-                except Exception:
-                    continue
-                try:
-                    j = json.loads(gzip.decompress(body))
-                except Exception:
-                    j = json.loads(body)
-                for r in j.get("results") or []:
-                    if r.get("T") in (ticker, sym) and r.get("c") and math.isfinite(float(r["c"])) and float(r["c"]) > 0:
-                        mark = {"price": float(r["c"]), "as_of": d, "provider": "s3:polygon-grouped adjusted daily close", "adjustment_basis": "split_adjusted_price", "requested": date_iso[:10], "source_key": k}
-                        break
-                if mark or j.get("results") is not None:
-                    break
-            if mark:
-                break
-    except Exception as e:
-        print(f"[MARK-AT] warehouse {ticker}@{date_iso}: {str(e)[:60]}")
-    if mark is None:
-        mark = get_mark_at_yahoo(ticker, date_iso)
-    if mark:
-        mark.update(instrument_id=identity['instrument_id'], currency=identity['currency'], symbol=identity['symbol'])
-    _mark_cache[key] = mark
-    return mark
-
-
-def get_price_at(ticker, date_iso):
-    m = get_mark_at(ticker, date_iso)
-    return m["price"] if m else None
-
-
-def get_price_at_yahoo(ticker, date_iso):
-    mark = get_mark_at_yahoo(ticker, date_iso)
-    return mark["price"] if mark else None
-
-
-def get_mark_at_yahoo(ticker, date_iso):
-    """checker-v3 (ops 3411): close ON/BEFORE date_iso via Yahoo daily chart.
-    Elapsed windows are graded at their own date, not at check-time."""
-    key = (ticker, date_iso)
-    if key in _hist_cache:
-        return _hist_cache[key]
-    try:
-        u = (f"https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
-             "?range=2y&interval=1d")
-        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"})
-        with urllib.request.urlopen(req, timeout=12) as r:
-            j = json.loads(r.read())
-        res = j["chart"]["result"][0]
-        ts = res.get("timestamp") or []
-        adjusted = (res.get("indicators", {}).get("adjclose") or [{}])[0].get("adjclose")
-        cl = adjusted or res["indicators"]["quote"][0]["close"]
-        basis = "total_return_adjusted" if adjusted else "UNVERIFIED"
-        best = None
-        for i, t in enumerate(ts):
-            d = datetime.fromtimestamp(t, tz=timezone.utc).date().isoformat()
-            if d <= date_iso and cl[i] is not None and math.isfinite(float(cl[i])) and float(cl[i]) > 0:
-                best = {"price": float(cl[i]), "as_of": d, "observed_at": datetime.fromtimestamp(t, tz=timezone.utc).isoformat(),
-                        "provider": "yahoo:daily chart", "adjustment_basis": basis, "requested": date_iso[:10]}
-            elif d > date_iso:
-                break
-        _hist_cache[key] = best
-        return best
-    except Exception as e:
-        print(f"[PRICE-AT] {ticker}@{date_iso}: {str(e)[:60]}")
-        _hist_cache[key] = None
-        return None
-
-
-def get_price(ticker):
-    """
-    Get current price with fallback chain.
-      1. Crypto → CoinGecko first (most reliable, free)
-      2. Stocks/ETFs → FMP /stable first (real-time on our tier)
-      3. Polygon /prev as fallback (free tier, previous close)
-      4. S3 report.json as last resort
-    """
-    if not ticker:
-        return None
-
-    # Crypto path: CoinGecko first
-    if ticker.upper() in ("BTC-USD", "ETH-USD", "SOL-USD", "BTC", "ETH", "SOL"):
-        price = get_coingecko_price(ticker)
-        if price:
-            return price
-        # Fall back to Polygon crypto endpoint
-        polygon_crypto_map = {
-            "BTC-USD": "X:BTCUSD", "BTC": "X:BTCUSD",
-            "ETH-USD": "X:ETHUSD", "ETH": "X:ETHUSD",
-        }
-        polygon_ticker = polygon_crypto_map.get(ticker.upper(), ticker)
-        price = get_current_price_polygon(polygon_ticker)
-        if price:
-            return price
-
-    # Stocks/ETFs: FMP first (real-time), then Polygon /prev
-    price = get_current_price_fmp(ticker)
-    if price:
-        return price
-
-    price = get_current_price_polygon(ticker)
-    if price:
-        return price
-
-    # Last resort: S3 report.json (note: schema is nested under stocks[ticker].price)
-    try:
-        obj = s3.get_object(Bucket=S3_BUCKET, Key="data/report.json")
-        report = json.loads(obj["Body"].read().decode())
-        # Try direct stocks map
-        stocks = report.get("stocks") or {}
-        if ticker in stocks and isinstance(stocks[ticker], dict):
-            price = stocks[ticker].get("price")
-            if price is not None:
-                return float(price)
-        # Legacy fallback keys
-        legacy_map = {
-            "SPY":     report.get("sp500"),
-            "BTC-USD": report.get("btcPrice"),
-            "ETH-USD": report.get("ethPrice"),
-            "GLD":     report.get("goldPrice"),
-            "USO":     report.get("oilPrice"),
-        }
-        price = legacy_map.get(ticker)
-        if price:
-            return float(price)
-    except Exception:
-        pass
-
-    return None
-
-
-def get_benchmark_price(benchmark="SPY"):
-    """Get benchmark price for relative comparisons."""
-    return get_price(benchmark)
-
-
-# ─── Outcome scoring ───────────────────────────────────────────────────────
-def score_directional(predicted_direction, baseline_price, current_price, threshold_pct=0.5):
-    """
-    Score a directional prediction.
-    Returns: (correct: bool, actual_direction: str, return_pct: float)
-    """
-    if not baseline_price or not current_price or baseline_price == 0:
-        return None, "UNKNOWN", 0.0
-
-    return_pct = ((current_price - baseline_price) / baseline_price) * 100
-
-    if   return_pct >  threshold_pct: actual = "UP"
-    elif return_pct < -threshold_pct: actual = "DOWN"
-    else:                             actual = "NEUTRAL"
-
-    if predicted_direction == "UP"      and actual == "UP":      correct = True
-    elif predicted_direction == "DOWN"  and actual == "DOWN":    correct = True
-    elif predicted_direction == "NEUTRAL" and actual == "NEUTRAL": correct = True
-    else:                                                         correct = False
-
-    return correct, actual, return_pct
-
-
-def score_relative(predicted_direction, ticker, benchmark,
-                   baseline_price, current_price,
-                   baseline_benchmark, current_benchmark):
-    """
-    Score a relative prediction (outperform/underperform benchmark).
-    Returns: (correct: bool, excess_return: float)
-    """
-    if not all([baseline_price, current_price, baseline_benchmark, current_benchmark]):
-        return None, 0.0
-    if baseline_price == 0 or baseline_benchmark == 0:
-        return None, 0.0
-
-    asset_return     = ((current_price - baseline_price) / baseline_price) * 100
-    benchmark_return = ((current_benchmark - baseline_benchmark) / baseline_benchmark) * 100
-    excess_return    = asset_return - benchmark_return
-
-    if   predicted_direction == "OUTPERFORM":   correct = excess_return > 0
-    elif predicted_direction == "UNDERPERFORM": correct = excess_return < 0
-    else:                                       correct = abs(excess_return) < 1.0
-
-    return correct, excess_return
-
-
-# ─── Main outcome checker ──────────────────────────────────────────────────
-def check_pending_signals(budget_s=None):
-    """Scan DynamoDB for signals whose check windows have elapsed and score them."""
-    table   = dynamodb.Table(SIGNALS_TABLE)
-    now     = datetime.now(timezone.utc)
+def write_back(open_work, now, budget_end):
+    """open_work: [(sig, new_rows, entry_mark)] for open signals. Returns counters. Idempotent; stops at budget_end."""
     now_iso = now.isoformat()
+    otable = dynamodb.Table(OUTCOMES_TABLE)
+    stable = dynamodb.Table(SIGNALS_TABLE)
+    stats = {"outcome_rows_written": 0, "outcome_rows_already_present": 0, "signals_updated": 0, "entry_marks_saved": 0,
+             "graded_windows": 0, "unscoreable_windows": 0, "errors": 0, "deferred": 0}
 
-    # Scan for pending/partial signals
-    results = table.scan(
-        FilterExpression=Attr("status").is_in(["pending", "partial"])
-    )
-    signals = results.get("Items", [])
-
-    # Handle DynamoDB pagination
-    while "LastEvaluatedKey" in results:
-        results = table.scan(
-            FilterExpression=Attr("status").is_in(["pending", "partial"]),
-            ExclusiveStartKey=results["LastEvaluatedKey"]
-        )
-        signals += results.get("Items", [])
-
-    print(f"[CHECKER] Found {len(signals)} pending signals")
-
-    outcomes_table   = dynamodb.Table(OUTCOMES_TABLE)
-    processed_count  = 0
-    price_cache      = {}  # cache prices to avoid repeated API calls
-
-    # 2026-10-08: every run hit the 300 s hard timeout (42/42 errors in 7 days) because the pending
-    # list is walked with no time budget and each price lookup can spend 10 s on a 404. Stop early and
-    # say so; the next scheduled run picks up the remaining pending signals from DynamoDB.
-    t_start = time.time()
-    deferred = 0
-    for signal in signals:
-        if budget_s is not None and time.time() - t_start > budget_s:
-            deferred += 1
-            continue
-        signal_id   = signal["signal_id"]
-        signal_type = signal["signal_type"]
-        ticker      = signal.get("measure_against") or signal.get("ticker")
-        benchmark   = signal.get("benchmark", "SPY")
-        pred_dir    = signal.get("predicted_direction", "NEUTRAL")
-        baseline    = float(signal.get("baseline_price") or 0)
-        check_ts    = signal.get("check_timestamps", {})
-        # ─── ops 3379: normalize legacy schema-v2 emissions (fleet-wide) ───
-        # ~40 direct emitters wrote check_windows WITHOUT check_timestamps
-        # (this loop then no-oped → pending forever) and/or a LITERAL string
-        # in measure_against ("ticker", "ticker_vs_benchmark", …) which we
-        # then tried to PRICE. Synthesize timestamps from logged_at+window,
-        # and recover the real symbol from signal_id "type#TICKER#date".
-        if (not check_ts) and signal.get("check_windows"):
-            try:
-                _base = datetime.fromisoformat(
-                    str(signal.get("logged_at")).replace("Z", "+00:00"))
-                check_ts = {}
-                for _w in signal["check_windows"]:
-                    _d = int(str(_w).replace("day_", ""))
-                    check_ts[f"day_{_d}"] = (_base + timedelta(days=_d)).isoformat()
-            except Exception:
-                check_ts = {}
-        _LIT = {"ticker", "ticker_vs_benchmark", "ticker_vs_acwx", "ticker_vs_btc",
-                "ticker_vs_spy", "basket_vs_benchmark", "benchmark_forward_return"}
-        if (not ticker) or ticker in _LIT:
-            _parts = str(signal_id).split("#")
-            _cand = _parts[1] if len(_parts) >= 2 else None
-            if _cand and re.fullmatch(r"[A-Z0-9.\-\^=]{1,10}", _cand):
-                ticker = _cand
-            elif ticker in _LIT:
-                ticker = None
-        existing_outcomes = dict(signal.get("outcomes", {}))
-        pred_type   = "relative" if pred_dir in ("OUTPERFORM", "UNDERPERFORM") else "directional"
-
-        # Skip signals with no baseline_price — can't be scored.
-        # Mark them as 'unscoreable' so they don't clog future scans.
-        # (Patched 2026-04-25 by ops/112: pre-Week-1-fix signals never had
-        # baseline_price captured; keeping them in pending status caused
-        # 4,307 null-correct outcome records.)
-        if baseline <= 0 and not existing_outcomes:
-            try:
-                table.update_item(
-                    Key={"signal_id": signal_id},
-                    UpdateExpression="SET #s = :s, last_checked = :t",
-                    ExpressionAttributeValues={
-                        ":s": "unscoreable",
-                        ":t": now_iso,
-                    },
-                    ExpressionAttributeNames={"#s": "status"},
-                )
-                print(f"[CHECKER] {signal_type} [{signal_id[:8]}] → UNSCOREABLE (no baseline_price)")
-            except Exception as e:
-                print(f"[CHECKER] failed to mark {signal_id[:8]} unscoreable: {e}")
-            continue
-
-        outcomes_updated = False
-
-        for window_key, check_time_iso in check_ts.items():
-            # Skip already evaluated windows (_pending is bookkeeping, not a grade)
-            if window_key in existing_outcomes and window_key != "_pending":
-                continue
-
-            # Check if this window has elapsed
-            if check_time_iso > now_iso:
-                continue
-
-            # audit 2026-09-08 INST-12 (checker-v4): EVERY elapsed window is graded at ITS OWN
-            # session close (never a live quote), so the grade does not depend on when the job
-            # runs; asset and benchmark marks come from the same function (shared session +
-            # adjustment basis) and carry provenance; a missing mark leaves the window PENDING
-            # with a retry policy -- it is never finalised as a zero excess return.
-            try:
-                deadline = datetime.fromisoformat(check_time_iso.replace("Z", "+00:00")).astimezone(timezone.utc)
-            except (ValueError, TypeError):
-                continue
-            _as_of = deadline.date().isoformat()
-            # Final daily bars are not available during the target session. A delayed run
-            # grades the same completed session, never an intraday or previous-day substitute.
-            if now < datetime.fromisoformat(_as_of).replace(tzinfo=timezone.utc) + timedelta(days=1):
-                continue
-            pend = existing_outcomes.setdefault("_pending", {})
-            previous = pend.get(window_key) or {}
-            if previous.get("last_try"):
+    def one(work):
+        sig, rows, entry_mark = work
+        if time.time() > budget_end:
+            return "deferred", None
+        local = {"w": 0, "p": 0, "g": 0, "u": 0, "e": 0, "m": 0}
+        try:
+            for r in rows:
                 try:
-                    retry_at = datetime.fromisoformat(previous["last_try"].replace("Z", "+00:00")) + timedelta(hours=6)
-                    if now < retry_at:
-                        continue
-                except (ValueError, TypeError):
-                    pass
-            _pk = (ticker, _as_of)
-            if _pk not in price_cache:
-                price_cache[_pk] = get_mark_at(ticker, _as_of, instrument=signal['instrument']) if signal.get('instrument') else get_mark_at(ticker, _as_of)
-                time.sleep(0.2)
-            asset_mark = price_cache[_pk]
-            bm_mark = None
-            if pred_type == "relative":
-                _bk = (benchmark, _as_of)
-                if _bk not in price_cache:
-                    price_cache[_bk] = get_mark_at(benchmark, _as_of)
-                    time.sleep(0.2)
-                bm_mark = price_cache.get(_bk)
-            missing = [n for n, m in (("asset", asset_mark), ("benchmark", bm_mark if pred_type == "relative" else asset_mark)) if not m]
-            if not missing:
-                basis = asset_mark.get("adjustment_basis")
-                if not basis or basis == "UNVERIFIED":
-                    missing.append("verified asset adjustment basis")
-                if bm_mark and (asset_mark["as_of"] != bm_mark["as_of"] or basis != bm_mark.get("adjustment_basis")):
-                    missing.append("aligned asset/benchmark session and adjustment basis")
-                asset_basis = signal.get("baseline_price_basis") or (signal.get("baseline_mark") or {}).get("adjustment_basis")
-                benchmark_basis = signal.get("baseline_benchmark_price_basis") or (signal.get("baseline_benchmark_mark") or {}).get("adjustment_basis")
-                if asset_basis != basis or (pred_type == "relative" and benchmark_basis != basis):
-                    missing.append("baseline adjustment provenance compatible with endpoint marks")
-            if missing:
-                prev = pend.get(window_key) or {}
-                attempts = int(prev.get("attempts") or 0) + 1
-                pend[window_key] = {"attempts": attempts, "last_try": now_iso, "reason": "no %s mark for %s" % ("/".join(missing), _as_of), "next_retry_after_h": 6}
-                outcomes_updated = True
-                if attempts >= MAX_PENDING_ATTEMPTS:
-                    existing_outcomes[window_key] = {"correct": None, "status": "UNSCOREABLE", "reason": pend[window_key]["reason"], "attempts": attempts, "checked_at": now_iso}
-                    outcomes_table.put_item(Item=float_to_decimal({"outcome_id": f"{signal_id}_{window_key}", "signal_id": signal_id, "signal_type": signal_type, "window_key": window_key,
-                                                                    "correct": None, "predicted_dir": pred_dir, "status": "UNSCOREABLE", "outcome": existing_outcomes[window_key], "logged_at": signal.get("logged_at"),
-                                                                    "checked_at": now_iso, "ttl": int((now.timestamp()) + 365 * 86400)}))
-                    pend.pop(window_key, None)
-                    print(f"[CHECKER v4] {ticker} {window_key} UNSCOREABLE after {attempts} attempts")
+                    otable.put_item(Item=_outcome_item(r, sig, now, now_iso), ConditionExpression="attribute_not_exists(outcome_id)")
+                    local["w"] += 1
+                except ddb.exceptions.ConditionalCheckFailedException:
+                    local["p"] += 1
+                local["g" if r[GL.IDX["status"]] == "graded" else "u"] += 1
+            names, values, sets = {}, {":t": now_iso}, ["last_checked = :t"]
+            if rows:
+                names["#s"] = "status"
+                decided = set(sig["decided_windows"]) | {r[GL.IDX["window_key"]] for r in rows}
+                values[":s"] = "complete" if {"day_%d" % n for n in sig["windows"]} <= decided else "partial"
+                sets.append("#s = :s")
+                new = {r[GL.IDX["window_key"]]: _outcome_for_record(r, now_iso) for r in rows}
+                if sig["has_outcomes_attr"]:
+                    for i, (wk, val) in enumerate(sorted(new.items())):
+                        names["#w%d" % i] = wk
+                        values[":o%d" % i] = _dec(val)
+                        sets.append("outcomes.#w%d = :o%d" % (i, i))
                 else:
-                    print(f"[CHECKER v4] {ticker} {window_key} pending ({attempts}/{MAX_PENDING_ATTEMPTS}): {pend[window_key]['reason']}")
+                    values[":o"] = _dec(new)
+                    sets.append("outcomes = :o")
+            if entry_mark is not None and not sig["has_entry_mark"]:
+                values[":em"] = _dec(entry_mark)
+                sets.append("entry_mark = if_not_exists(entry_mark, :em)")
+                local["m"] += 1
+            if len(sets) > 1:
+                kw = {"Key": {"signal_id": sig["signal_id"]}, "UpdateExpression": "SET " + ", ".join(sets),
+                      "ExpressionAttributeValues": values, "ConditionExpression": "attribute_exists(signal_id)"}
+                if names:
+                    kw["ExpressionAttributeNames"] = names
+                stable.update_item(**kw)
+        except Exception as e:  # noqa: BLE001
+            print("[CHECKER] write failed for %s: %s" % (sig["signal_id"][:60], str(e)[:200]))
+            local["e"] += 1
+        return "ok", local
+
+    with ThreadPoolExecutor(max_workers=WRITE_THREADS) as pool:
+        for state, local in pool.map(one, open_work):
+            if state == "deferred":
+                stats["deferred"] += 1
                 continue
-            pend.pop(window_key, None)
-            current_price = asset_mark["price"]
-            print(f"[CHECKER v4] {ticker} {window_key} graded at session {asset_mark['as_of']} via {asset_mark['provider']}")
+            stats["outcome_rows_written"] += local["w"]
+            stats["outcome_rows_already_present"] += local["p"]
+            stats["graded_windows"] += local["g"]
+            stats["unscoreable_windows"] += local["u"]
+            stats["entry_marks_saved"] += local["m"]
+            stats["errors"] += local["e"]
+            stats["signals_updated"] += 1
+    return stats
 
-            # Score the prediction
-            if pred_type == "relative":
-                baseline_bm  = float(signal.get("baseline_benchmark_price") or 0)
-                current_bm   = bm_mark["price"]
-                correct, excess = score_relative(
-                    pred_dir, ticker, benchmark,
-                    baseline, current_price,
-                    baseline_bm, current_bm
-                )
-                if correct is None:
-                    # a zero baseline is a data defect, not a graded outcome
-                    pend[window_key] = {"attempts": MAX_PENDING_ATTEMPTS, "last_try": now_iso, "reason": "baseline price or baseline benchmark is zero/missing on the signal record"}
-                    existing_outcomes[window_key] = {"correct": None, "status": "UNSCOREABLE", "reason": pend[window_key]["reason"], "checked_at": now_iso}
-                    outcomes_updated = True
-                    pend.pop(window_key, None)
-                    continue
-                outcome = {
-                    "correct":        correct,
-                    "excess_return":  float(excess),
-                    "asset_price":    float(current_price),
-                    "benchmark_price": float(current_bm),
-                    "marks":          {"asset": asset_mark, "benchmark": bm_mark},
-                    "graded_at_session": asset_mark["as_of"],
-                    "checked_at":     now_iso,
-                }
-            else:
-                correct, actual_dir, return_pct = score_directional(
-                    pred_dir, baseline, current_price
-                )
-                outcome = {
-                    "correct":           correct,
-                    "actual_direction":  actual_dir,
-                    "return_pct":        float(return_pct),
-                    "price_at_signal":   float(baseline),
-                    "price_at_check":    float(current_price),
-                    "marks":             {"asset": asset_mark},
-                    "graded_at_session": asset_mark["as_of"],
-                    "checked_at":        now_iso,
-                }
 
-            # Carry source entry evidence into the outcome instead of discarding
-            # it at the signal/outcome table boundary. Missing evidence stays null.
-            outcome['lineage_contract'] = OUTCOME_CONTRACT
-            outcome['entry_marks'] = {'asset': signal.get('baseline_mark'), 'benchmark': signal.get('baseline_benchmark_mark')}
-            outcome['sizing_eligible'] = False
+def run(budget_s=840.0, write=True, now=None):
+    t0 = time.time()
+    now = now or datetime.now(timezone.utc)
+    signals = scan_signals()
+    t_scan = time.time() - t0
+    print("[CHECKER] scanned %d signals in %.1fs" % (len(signals), t_scan))
 
-            # REGIME_BRIDGE_V1 (ops 3442): regime AT LOG TIME rides on every
-            # outcome so scorecard.by_regime / engine-trust conditioning is fed.
-            try:
-                _mr = (signal.get("metadata") or {}).get("regime") or {}
-                _lbl = (_mr.get("label")
-                        or (f"J{_mr.get('jsi_decile')}|{_mr.get('gssi_band')}"
-                            if _mr.get("jsi_decile") is not None
-                            or _mr.get("gssi_band") else None))
-                outcome["regime_at_log"] = str(_lbl)[:32] if _lbl else "UNKNOWN"
-            except Exception:
-                outcome["regime_at_log"] = "UNKNOWN"
-            existing_outcomes[window_key] = outcome
-            outcomes_updated = True
-            print(f"[CHECKER] {signal_type} [{window_key}] → "
-                  f"{'✅ CORRECT' if correct else '❌ WRONG'} "
-                  f"(predicted {pred_dir}, got {outcome.get('actual_direction', '')} "
-                  f"{outcome.get('return_pct', outcome.get('excess_return', '')):.2f}%)")
-
-            # Also write to outcomes table for easy aggregation
-            outcomes_table.put_item(Item=float_to_decimal({
-                "outcome_id":    f"{signal_id}_{window_key}",
-                "signal_id":     signal_id,
-                "signal_type":   signal_type,
-                "signal_value":  signal.get("signal_value"),
-                "window_key":    window_key,
-                "correct":       correct,
-                "predicted_dir": pred_dir,
-                "prediction_origin": signal.get('prediction_origin') or 'unverified_legacy',
-                "instrument": signal.get('instrument'),
-                "outcome":       outcome,
-                "logged_at":     signal.get("logged_at"),
-                "regime_at_log": outcome.get("regime_at_log") or signal.get("regime_at_log") or "UNKNOWN",  # REGIME_BRIDGE_V1b
-                "checked_at":    now_iso,
-                "ttl":           int((now.timestamp()) + 365 * 86400),
-            }))
-
-        if not outcomes_updated:
+    bank = PB.Bank(s3, S3_BUCKET, now)
+    eq, cr = {"SPY"}, set()
+    for s in signals:
+        if s["reason"] or not s["symbol"]:
             continue
-
-        # Determine new status ("_pending" is bookkeeping, not a graded window)
-        all_windows = set(check_ts.keys())
-        done_windows = set(k for k in existing_outcomes.keys() if not k.startswith("_"))
-        if done_windows >= all_windows:
-            new_status = "complete"
-        elif done_windows:
-            new_status = "partial"
+        if s["kind"] == "crypto":
+            cr.add(s["symbol"])
+            if s["bench"]:
+                cr.add(s["bench"])
         else:
-            new_status = "pending"
+            eq.add(s["symbol"])
+            if s["bench"]:
+                eq.add(s["bench"])
+    bank.preload(eq, cr)
+    t_bank = time.time() - t0 - t_scan
+    print("[CHECKER] bank: %d equity, %d crypto symbols in %.1fs %s" % (len(eq), len(cr), t_bank, bank.stats))
+    if bank.calendar() is None or not len(bank.calendar()):
+        raise RuntimeError("SPY calendar unavailable from the price bank; refusing to grade")
 
-        # Update signal record
-        table.update_item(
-            Key={"signal_id": signal_id},
-            UpdateExpression="SET outcomes = :o, #s = :s, last_checked = :t",
-            ExpressionAttributeValues={
-                ":o": float_to_decimal(existing_outcomes),
-                ":s": new_status,
-                ":t": now_iso,
-            },
-            ExpressionAttributeNames={"#s": "status"}
-        )
-        processed_count += 1
+    rows, open_work, seen = [], [], set()
+    n_waiting = 0
+    for s in signals:
+        seen.add(s["signal_id"])
+        try:
+            srows, entry_mark = GL.grade(s, bank, now)
+        except Exception as e:  # noqa: BLE001 - one bad record never stops the ledger
+            print("[CHECKER] grade failed for %s: %s" % (s["signal_id"][:60], e))
+            srows, entry_mark = [], None
+        rows.extend(srows)
+        n_waiting += max(0, len(s["windows"]) - len(srows))
+        if s["status"] in OPEN:
+            new = [r for r in srows if r[GL.IDX["window_key"]] not in s["decided_windows"]]
+            if new or (entry_mark is not None and not s["has_entry_mark"]):
+                open_work.append((s, new, entry_mark))
+    t_grade = time.time() - t0 - t_scan - t_bank
 
-    print(f"[CHECKER] Processed {processed_count} signals")
-    if deferred:
-        print(f"[CHECKER] time budget {budget_s}s reached: processed={processed_count} deferred={deferred} (next run continues)")
-    return processed_count
+    prev_doc, prev_rows = GL.load(s3, S3_BUCKET)
+    carried = [r for r in prev_rows if r[GL.IDX["signal_id"]] not in seen]
+    rows.extend(carried)
+    rows.sort(key=lambda r: r[0])
+    summary = GL.summarize(rows, now)
+    summary.update({"signals_scanned": len(signals), "windows_waiting_for_a_close": n_waiting,
+                    "rows_carried_from_expired_signals": len(carried), "bank_stats": bank.stats,
+                    "open_signals_to_update": len(open_work),
+                    "timings_s": {"scan": round(t_scan, 1), "bank": round(t_bank, 1), "grade": round(t_grade, 1)}})
+    header = {"generated_at": now.isoformat(), "calendar_last_session": PB.session_of(bank.calendar().last_t),
+              "signals_scanned": len(signals), "outcome_lineage_contract": OUTCOME_CONTRACT}
+    body = GL.encode(header, rows)
+    del prev_rows
+    if write:
+        s3.put_object(Bucket=S3_BUCKET, Key=GL.LEDGER_KEY, Body=body, ContentType="application/json", ContentEncoding="gzip",
+                      CacheControl="no-cache")
+        s3.put_object(Bucket=S3_BUCKET, Key=GL.HISTORY_ROOT + now.date().isoformat() + ".json.gz", Body=body,
+                      ContentType="application/json", ContentEncoding="gzip")
+        writes = write_back(open_work, now, t0 + budget_s)
+    else:
+        writes = {"dry_run": True, "would_update_signals": len(open_work),
+                  "would_write_windows": sum(len(w[1]) for w in open_work)}
+    summary["write_back"] = writes
+    summary["ledger_bytes"] = len(body)
+    summary["timings_s"]["total"] = round(time.time() - t0, 1)
+    if write:
+        s3.put_object(Bucket=S3_BUCKET, Key=GL.SUMMARY_KEY, Body=json.dumps(summary, default=str).encode(),
+                      ContentType="application/json", CacheControl="no-cache")
+    print("[CHECKER] %s" % json.dumps({k: summary[k] for k in ("rows", "by_status", "write_back", "timings_s")}, default=str))
+    return summary
 
 
 @track_errors
 def lambda_handler(event, context):
-    if (event or {}).get('validation_only'):
-        return {'ok': resolve_instrument('BTC') is None,
-                'validation_only': True, 'lineage_contract': OUTCOME_CONTRACT, 'ledger_writes': 0}
-    remaining = context.get_remaining_time_in_millis() / 1000.0 if context and hasattr(context, 'get_remaining_time_in_millis') else 840.0
-    processed = check_pending_signals(budget_s=max(30.0, remaining - 45.0))
-    
-    # Emit outcome.resolved event so calibrator can run immediately
-    # rather than waiting for its scheduled cron. Best-effort — never blocks.
-    if processed > 0:
-        try:
+    event = event or {}
+    if event.get("validation_only"):
+        return {"ok": True, "validation_only": True, "lineage_contract": OUTCOME_CONTRACT, "ledger_contract": GL.CONTRACT,
+                "ledger_writes": 0}
+    remaining = context.get_remaining_time_in_millis() / 1000.0 if context and hasattr(context, "get_remaining_time_in_millis") else 840.0
+    summary = run(budget_s=max(30.0, remaining - 60.0), write=not event.get("dry_run"))
+    resolved = (summary.get("write_back") or {}).get("graded_windows", 0)
+    if resolved and not event.get("dry_run"):
+        try:  # best-effort: the calibrator and alpha-calibrator re-run on fresh grades
             from system_events import publish, EVT_OUTCOME_RESOLVED
-            publish(EVT_OUTCOME_RESOLVED, {
-                "n_resolved": processed,
-                "as_of":      datetime.now(timezone.utc).isoformat(),
-            }, source_engine="outcome-checker")
-        except Exception as e:
-            print(f"[CHECKER] event publish failed: {e}")
-    
-    return {
-        "statusCode": 200,
-        "body": json.dumps({
-            "processed": processed,
-            "timestamp": datetime.now(timezone.utc).isoformat()
-        })
-    }
+            publish(EVT_OUTCOME_RESOLVED, {"n_resolved": resolved, "as_of": datetime.now(timezone.utc).isoformat()},
+                    source_engine="outcome-checker")
+        except Exception as e:  # noqa: BLE001
+            print("[CHECKER] event publish failed: %s" % e)
+    return {"statusCode": 200, "body": json.dumps({"rows": summary["rows"], "by_status": summary["by_status"],
+                                                   "write_back": summary["write_back"], "timings_s": summary["timings_s"]},
+                                                  default=str)}

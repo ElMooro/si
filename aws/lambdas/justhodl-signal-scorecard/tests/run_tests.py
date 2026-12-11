@@ -45,6 +45,9 @@ def load(rows=None, allow_fixture_evidence=False):
     spec = importlib.util.spec_from_file_location('scorecard_test', HERE.parent/'source/lambda_function.py')
     module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
     module.maybe_telegram = lambda *_: (_ for _ in ()).throw(AssertionError('unexpected message'))
+    if rows is not None:
+        # handler fixtures feed outcome rows directly; the ledger reader is tested on its own below
+        module.ledger_outcomes = lambda: iter(rows)
     if allow_fixture_evidence:
         # Statistical/lineage unit fixtures isolate the independent byte parser.
         # The real parser is tested separately against retained original bytes.
@@ -144,6 +147,27 @@ def test_handler_rejects_hash_only_marks_without_a_real_archive():
     assert doc['n_outcomes_scored']==0 and doc['n_outcomes_quarantined']==1
     assert doc['integrity']['price_archive_verification_required'] is True
     assert doc['integrity']['price_evidence_checks']['marks_verified']==0
+
+
+def test_scorecard_reads_the_grade_ledger_and_counts_refused_windows_without_calling_them_misses():
+    import gzip
+    import grade_ledger as GL
+    mod,s3=load()
+    try:
+        list(mod.ledger_outcomes()); raise AssertionError('a missing ledger must not publish an empty scorecard')
+    except (RuntimeError, KeyError):
+        pass
+    sig=GL.normalize({'signal_id':'eng#ZZZ#1','signal_type':'eng','measure_against':'ZZZ','predicted_direction':'UP',
+                      'logged_at':'2026-09-01T12:00:00+00:00','check_windows':['7']})
+    row=GL._row(sig,7,status='unscoreable',reason='no_price_history',graded_at='2026-10-01')
+    s3.objects[GL.LEDGER_KEY]=GL.encode({'generated_at':'2026-10-01'},[row])
+    out=list(mod.ledger_outcomes())
+    assert out[0]['grade_status']=='unscoreable' and mod.LEDGER_META['n_rows']==1
+    mod.ledger_outcomes=lambda: iter(out)
+    result=mod.lambda_handler({'suppress_alerts':True},None)
+    card=json.loads(s3.objects['data/signal-scorecard.json'])
+    eng=[r for r in card['scorecard'] if r['signal_type']=='eng'][0]
+    assert eng['n_scored']==0 and eng['n_quarantined']==1 and eng['quarantine_reasons']=={'ungraded_no_price_history':1}, eng
 
 
 if __name__=='__main__':

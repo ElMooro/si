@@ -19,6 +19,7 @@ from evidence_store import CONTRACT as SOURCE_CONTRACT, public_source_url
 from instrument_identity import resolve_instrument
 
 CONTRACT = 'provider-price-replay.v1'
+BANK_PARSERS = frozenset(('jh-price-bank-close.v1', 'jh-crypto-bank-close.v1'))  # price_bank.EQUITY_PARSER / CRYPTO_PARSER
 EASTERN = ZoneInfo('America/New_York')
 
 
@@ -89,8 +90,19 @@ class PriceEvidenceVerifier:
         self.client,self.bucket,self.cache_size=client,bucket,max(1,min(128,int(cache_size)))
         self.cache=OrderedDict()
         self.stats={'objects_read':0,'marks_verified':0,'marks_rejected':0,'archive_errors':0}
+        self.bank=None
 
     def __call__(self, mark):
+        if isinstance(mark,dict) and mark.get('evidence_parser') in BANK_PARSERS:
+            # Closes read from the house price banks (price_bank): re-derive the mark from the bank rows and the
+            # recorded split reference; any change to either since grading rejects the mark.
+            if self.bank is None:
+                import price_bank
+                self.bank=price_bank.Bank(self.client,self.bucket)
+            import price_bank
+            errors=price_bank.verify_mark(self.bank,mark)
+            self.stats['marks_rejected' if errors else 'marks_verified']+=1
+            return errors
         receipt=mark.get('evidence') if isinstance(mark,dict) else None
         errors=[]
         try:

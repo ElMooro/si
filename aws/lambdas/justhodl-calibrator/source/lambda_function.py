@@ -231,6 +231,9 @@ def compute_khalid_component_weights(accuracy_by_type):
     }
 
 
+LEDGER_INPUT = {}
+
+
 def run_calibration():
     """Full calibration run — the brain of the learning system."""
     now = datetime.now(timezone.utc)
@@ -240,11 +243,19 @@ def run_calibration():
     # records from pre-baseline-fix era — see step 163, 2026-04-25). Also
     # explicitly exclude is_legacy=true tagged records as defense in depth
     # (they\'ll auto-purge via TTL ~30 days from tagging).
-    all_outcomes = scan_all(
-        OUTCOMES_TABLE,
-        (Attr("correct").eq(True) | Attr("correct").eq(False)) &
-        Attr("is_legacy").ne(True)
-    )
+    # 2026-12-11 grading loop v5: weights are built from the grade ledger the outcome checker rebuilds every day from
+    # dated bank closes (data/signal-grades/ledger.json.gz): explicit directional calls with a graded, split-adjusted
+    # result only. The old outcome rows (live-quote prices, retry-exhausted windows) stay in their table, untouched,
+    # but no longer feed the weights. A missing ledger stops the run rather than rebuilding weights from nothing.
+    import grade_ledger
+    ledger_doc, ledger_rows = grade_ledger.load(s3, S3_BUCKET)
+    if not ledger_rows:
+        raise RuntimeError("grade ledger missing or unreadable; weights left as they are")
+    all_outcomes = list(grade_ledger.calibration_rows(ledger_rows))
+    LEDGER_INPUT.update({"ledger": grade_ledger.LEDGER_KEY, "generated_at": ledger_doc.get("generated_at"),
+                         "calendar_last_session": ledger_doc.get("calendar_last_session"),
+                         "ledger_rows": len(ledger_rows), "clean_directional_grades": len(all_outcomes)})
+    del ledger_rows
     all_outcomes = [decimal_to_float(o) for o in all_outcomes]
     denied = [o for o in all_outcomes if __import__("plumbing_authority").legacy_signal(o.get("signal_type"))]
     all_outcomes = [o for o in all_outcomes if not __import__("plumbing_authority").legacy_signal(o.get("signal_type"))]
@@ -333,6 +344,7 @@ def run_calibration():
     report = {
         "generated_at":           now.isoformat(),
         "total_outcomes":         len(all_outcomes),
+        "input":                  dict(LEDGER_INPUT),
         "qualification_exclusions": {"crisis_plumbing_outcomes":len(denied),
             "reason":"Historical records retained in the outcome ledger; legacy crisis buckets cannot receive forecast weights."},
         "signal_types_tracked":   len(by_type),
