@@ -32,7 +32,7 @@ def sha(raw):
 
 def feed_url(form):
     if form not in ALLOWED_FORMS: raise ValueError('Unreviewed SEC form')
-    return 'https://www.sec.gov/cgi-bin/browse-edgar?' + urlencode({'action': 'getcurrent', 'type': form, 'output': 'atom', 'count': 200})
+    return 'https://www.sec.gov/cgi-bin/browse-edgar?' + urlencode({'action': 'getcurrent', 'type': form, 'output': 'atom', 'count': 100})
 
 
 def strict(raw):
