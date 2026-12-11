@@ -1,0 +1,2605 @@
+# ops 7353 - engine audit census (read-only)
+
+**Status:** success  
+**Duration:** 51.6s  
+**Finished:** 2026-12-11T01:37:27+00:00  
+
+## Log
+- `01:36:36` directory 955 functions (generated 2026-12-10T05:40:59), manifest 958 engines, freshness rows 1645 (generated 2026-12-10T07:59:52)
+- `01:36:36` freshness status counts: {'FRESH': 1081, 'MISSING': 34, 'SOURCE_STALE': 257, 'UNKNOWN': 273}
+## engines (ENG|name|sched_on|sched_off|exprs|mem_mb|timeout_s|code_date|runs7|errors7|throttles7|gb_s7|n_docs)
+
+- `01:37:10` ENG|MLPredictor|0|0||1024|30|2026-10-08|7|0|0|0|0
+- `01:37:10` ENG|alphavantage-market-agent|1|0|cron(45 11 * * ? *)|256|60|2026-10-08|120|0|0|61|0
+- `01:37:10` ENG|alphavantage-technical-analysis|0|0||512|30|2026-10-08|14|0|0|1|0
+- `01:37:10` ENG|bea-economic-agent|1|0|cron(15 14 * * ? *)|256|60|2026-10-08|81|0|0|20|1
+- `01:37:10` ENG|benzinga-news-agent|1|0|cron(48 4 * * ? *)|512|300|2026-12-07|26|0|0|22|0
+- `01:37:10` ENG|bls-employment-api-v2|0|0||512|900|2026-10-08|7|0|0|15|0
+- `01:37:10` ENG|bls-labor-agent|1|0|cron(0 14 * * ? *)|512|180|2026-07-12|67|1|0|323|2
+- `01:37:10` ENG|bond-indices-agent|0|0||512|300|2026-10-08|70|0|4|414|0
+- `01:37:10` ENG|census-economic-agent|1|0|cron(30 14 * * ? *)|512|300|2026-10-08|67|0|0|171|1
+- `01:37:10` ENG|cftc-futures-positioning-agent|1|0|cron(57 21 * * ? *)|512|120|2026-12-06|55|0|10|84|1
+- `01:37:10` ENG|chatgpt-agent-api|0|0||512|30|2026-05-31|60|0|0|0|0
+- `01:37:10` ENG|coinmarketcap-agent|0|0||512|300|2026-10-08|14|0|0|7|0
+- `01:37:10` ENG|daily-liquidity-report|0|0||512|300|2026-09-09|7|0|0|49|0
+- `01:37:10` ENG|dollar-strength-agent|0|0||512|300|2026-10-08|62|0|14|542|0
+- `01:37:10` ENG|ecb|0|0||512|300|2026-10-08|0|0|0|0|0
+- `01:37:10` ENG|ecb-auto-updater|0|1||512|300|2026-10-08|0|0|0|0|1
+- `01:37:10` ENG|ecb-data-daily-updater|0|0||256|60|2026-10-08|0|0|0|0|1
+- `01:37:10` ENG|eia-energy-agent|1|0|cron(40 11 * * ? *)|512|120|2026-10-25|7|0|0|33|1
+- `01:37:10` ENG|enhanced-repo-agent|1|0|cron(56 7 * * ? *)|512|60|2026-10-08|81|0|0|47|0
+- `01:37:10` ENG|fedliquidityapi|0|0||256|120|2026-09-09|90|0|12|220|0
+- `01:37:10` ENG|fmp-fundamentals-agent|0|0||512|120|2026-09-15|275|0|0|120|1
+- `01:37:10` ENG|fmp-stock-picks-agent|1|1|rate(1 day)|512|900|2026-09-09|7|0|0|149|0
+- `01:37:10` ENG|fred-ice-bofa-api|0|0||1024|60|2026-10-08|121|0|0|0|0
+- `01:37:10` ENG|global-liquidity-agent-v2|0|0||1024|300|2026-05-22|60|0|0|0|0
+- `01:37:10` ENG|google-trends-agent|0|0||1024|30|2026-05-22|74|0|0|30|0
+- `01:37:10` ENG|justhodl-13f-book|1|0|cron(37 16 * * ? *)|2048|300|2026-12-07|21|0|0|922|4
+- `01:37:10` ENG|justhodl-13f-clone-alpha|1|0|cron(30 8 ? * MON *)|2048|880|2026-12-07|2|0|0|16|3
+- `01:37:10` ENG|justhodl-13f-harvest|1|0|cron(23 9 * * ? *)|1536|900|2026-11-30|7|0|0|244|2
+- `01:37:10` ENG|justhodl-13f-positions|2|1|cron(21 16 * * ? *);cron(40 15 * * ? *)|1024|600|2026-12-07|14|0|0|2903|8
+- `01:37:10` ENG|justhodl-13f-price-divergence|1|1|cron(20 21 ? * MON-FRI *)|1024|540|2026-12-07|5|0|0|2|1
+- `01:37:10` ENG|justhodl-52wk-quality-breakout|1|0|cron(2 22 * * ? *)|1024|600|2026-12-07|7|0|0|53|1
+- `01:37:10` ENG|justhodl-a2a-bus|0|0||512|240|2026-11-03|86|0|0|176|8
+- `01:37:10` ENG|justhodl-aaii-sentiment|1|1|rate(1 day)|512|180|2026-09-20|7|0|0|22|1
+- `01:37:10` ENG|justhodl-ab-test|0|0||512|300|2026-10-01|7|0|0|17|1
+- `01:37:10` ENG|justhodl-accum-composite|1|1|cron(30 21 * * ? *)|1024|300|2026-09-25|7|0|0|8|1
+- `01:37:10` ENG|justhodl-accumulation-radar|1|0|cron(50 21 ? * MON-FRI *)|1536|900|2026-12-06|5|0|0|34|2
+- `01:37:10` ENG|justhodl-actions-index|1|0|cron(40 3 * * ? *)|2048|600|2026-12-03|7|0|0|299|3
+- `01:37:10` ENG|justhodl-activist-13d|0|0||512|300|2026-12-07|0|0|0|0|1
+- `01:37:10` ENG|justhodl-activist-filings-scanner|0|0||1024|600|2026-09-28|7|0|0|163|2
+- `01:37:10` ENG|justhodl-activity-nowcast|1|1|cron(30 12 * * ? *)|256|90|2026-09-21|7|0|0|72|1
+- `01:37:10` ENG|justhodl-ai|5|0|cron(37 6 * * ? *);cron(5 9 ? * MON *);cron(31 9 ? * MON *);cron(45 5 * * ? *);cron(7 7 * * ? *)|3008|900|2026-10-16|23|0|0|1619|11
+- `01:37:10` ENG|justhodl-ai-brief|1|0|cron(5 20 * * ? *)|1536|300|2026-09-29|7|0|0|884|3
+- `01:37:10` ENG|justhodl-ai-brief-router|6|0|cron(46 21 * * ? *);cron(0 9 * * ? *);cron(30 10 * * ? *);cron(30 14 * * ? *);cron(0 12 * * ? *);cron(20 19 * * ? *)|1024|240|2026-10-01|42|0|0|194|15
+- `01:37:10` ENG|justhodl-ai-chat|0|0||512|60|2026-12-06|0|0|0|0|0
+- `01:37:10` ENG|justhodl-ai-infra-stack|1|0|cron(45 13 * * ? *)|512|300|2026-12-07|7|0|0|31|1
+- `01:37:10` ENG|justhodl-ai-rerating-radar|1|0|cron(36 14 * * ? *)|512|300|2026-12-07|7|0|0|141|1
+- `01:37:10` ENG|justhodl-ai-website-synthesis|1|0|cron(25 5 * * ? *)|512|180|2026-10-01|7|0|0|21|0
+- `01:37:10` ENG|justhodl-air-cargo|1|0|cron(40 10 * * ? *)|1024|180|2026-09-27|7|0|0|80|2
+- `01:37:10` ENG|justhodl-alert-backtester|1|0|cron(0 12 * * ? *)|1024|600|2026-12-06|7|0|0|162|1
+- `01:37:10` ENG|justhodl-alert-router|0|0||256|120|2026-10-01|0|0|0|0|2
+- `01:37:10` ENG|justhodl-alert-sentinel|1|0|cron(11 15 * * ? *)|512|180|2026-09-20|7|0|0|14|2
+- `01:37:10` ENG|justhodl-allocator|0|0||256|60|2026-10-02|7|0|0|13|1
+- `01:37:10` ENG|justhodl-alpha-alerts|1|0|cron(20 20 * * ? *)|256|120|2026-09-09|7|0|0|1|1
+- `01:37:10` ENG|justhodl-alpha-calibrator|1|0|cron(0 9 ? * SUN *)|1024|600|2026-12-06|1|0|0|2|3
+- `01:37:10` ENG|justhodl-alpha-compass|1|0|cron(52 23 * * ? *)|512|240|2026-12-07|7|0|0|10|4
+- `01:37:10` ENG|justhodl-alpha-confluence|1|1|cron(12 20 * * ? *)|512|120|2026-09-21|7|0|0|4|3
+- `01:37:10` ENG|justhodl-alpha-council|1|0|cron(55 23 * * ? *)|512|300|2026-10-07|7|0|0|309|1
+- `01:37:10` ENG|justhodl-alpha-daily-brief|1|1|cron(26 12 * * ? *)|512|120|2026-09-19|7|0|0|5|2
+- `01:37:10` ENG|justhodl-alpha-decay|1|1|cron(45 13 * * ? *)|256|120|2026-10-01|7|0|0|3|2
+- `01:37:10` ENG|justhodl-alpha-research|1|0|cron(30 21 * * ? *)|1024|600|2026-12-07|7|0|0|23|3
+- `01:37:10` ENG|justhodl-alpha-score|1|0|cron(7 15 * * ? *)|1024|120|2026-09-21|7|0|0|14|1
+- `01:37:10` ENG|justhodl-altseason|1|0|cron(55 13 * * ? *)|1024|900|2026-10-01|7|0|0|262|2
+- `01:37:10` ENG|justhodl-analyst-actions|1|0|cron(45 13 * * ? *)|512|120|2026-07-15|7|0|0|1|1
+- `01:37:10` ENG|justhodl-analyst-consensus|1|0|cron(45 11 ? * MON-FRI *)|1024|600|2026-12-07|5|0|0|19|1
+- `01:37:10` ENG|justhodl-analytics-snapshot|1|0|cron(0 9 * * ? *)|1024|600|2026-10-26|7|0|0|120|8
+- `01:37:10` ENG|justhodl-anomaly-detector|1|0|cron(33 8 * * ? *)|1024|300|2026-12-06|7|0|0|43|2
+- `01:37:10` ENG|justhodl-apac-flows|1|0|cron(30 9 * * ? *)|512|300|2026-12-07|7|0|0|142|2
+- `01:37:10` ENG|justhodl-apac-leadlag|1|0|cron(15 10 * * ? *)|512|600|2026-12-07|7|0|0|664|2
+- `01:37:10` ENG|justhodl-apex-fusion|1|0|cron(21 12 * * ? *)|512|120|2026-10-01|7|0|0|27|1
+- `01:37:10` ENG|justhodl-ark-holdings|1|0|cron(0 6 * * ? *)|512|180|2026-11-18|7|0|0|6|3
+- `01:37:10` ENG|justhodl-asia-leads|1|0|cron(1 14 * * ? *)|512|300|2026-12-07|7|0|0|124|4
+- `01:37:10` ENG|justhodl-asia-trade-full|1|0|rate(24 hours)|1024|780|2026-08-26|7|0|0|716|5
+- `01:37:10` ENG|justhodl-ask|0|0||512|60|2026-10-01|0|0|0|0|0
+- `01:37:10` ENG|justhodl-ask-desk|0|0||512|180|2026-10-01|0|0|0|0|0
+- `01:37:10` ENG|justhodl-asset-compass|1|0|cron(50 22 * * ? *)|1024|300|2026-12-07|7|0|0|403|2
+- `01:37:10` ENG|justhodl-asset-discovery|1|0|cron(30 6 1 * ? *)|256|180|2026-10-01|3|0|0|0|1
+- `01:37:10` ENG|justhodl-asymmetric-hunter|0|0||1024|600|2026-12-07|7|0|0|19|1
+- `01:37:10` ENG|justhodl-asymmetric-scorer|0|0||256|60|2026-09-20|0|0|0|0|2
+- `01:37:10` ENG|justhodl-attention-confluence|1|0|cron(1 17 * * ? *)|512|120|2026-09-25|7|0|0|14|1
+- `01:37:10` ENG|justhodl-attention-signals|1|0|cron(45 14 * * ? *)|512|300|2026-06-19|7|0|0|354|1
+- `01:37:10` ENG|justhodl-auction-crisis-ai|1|0|cron(10 11 * * ? *)|512|120|2026-10-01|7|0|0|1|2
+- `01:37:10` ENG|justhodl-auction-crisis-detector|1|1|cron(50 19 * * ? *)|1024|240|2026-10-08|7|0|0|125|1
+- `01:37:10` ENG|justhodl-auction-desk|1|3|cron(30 14 ? * MON-FRI *)|1024|300|2026-10-08|5|0|0|290|7
+- `01:37:10` ENG|justhodl-auction-grader|1|0|cron(15 16 ? * MON-FRI *)|256|60|2026-10-08|5|0|0|6|1
+- `01:37:10` ENG|justhodl-auction-interpreter|0|0||1024|180|2026-10-01|7|0|0|5|1
+- `01:37:10` ENG|justhodl-auction-tail|1|0|cron(20 16 ? * MON-FRI *)|256|180|2026-10-02|5|0|0|0|1
+- `01:37:10` ENG|justhodl-audit-loop|1|0|cron(0 13 * * ? *)|512|240|2026-11-03|7|0|0|117|4
+- `01:37:10` ENG|justhodl-backend-agent|1|0|cron(20 9 * * ? *)|512|180|2026-11-03|7|0|0|165|9
+- `01:37:10` ENG|justhodl-backfill-orchestrator|1|0|cron(44 6 * * ? *)|1024|300|2026-09-18|7|0|0|14|2
+- `01:37:10` ENG|justhodl-backlog|1|0|cron(30 11 * * ? *)|1024|600|2026-12-07|7|0|0|218|2
+- `01:37:10` ENG|justhodl-backlog-miner|1|0|rate(24 hours)|512|300|2026-08-13|7|0|0|155|1
+- `01:37:10` ENG|justhodl-backtest-engine|1|0|cron(30 22 * * ? *)|512|120|2026-12-06|8|0|0|88|2
+- `01:37:10` ENG|justhodl-backtest-harness|1|1|cron(1 22 * * ? *)|512|600|2026-12-07|7|0|0|988|3
+- `01:37:10` ENG|justhodl-bagger-engine|1|0|cron(0 12 ? * SUN *)|1024|720|2026-12-07|1|0|0|346|1
+- `01:37:10` ENG|justhodl-bank-factors|1|0|cron(50 2 * * ? *)|3008|900|2026-12-07|7|0|0|8770|4
+- `01:37:10` ENG|justhodl-bank-histories|1|0|cron(5 3 * * ? *)|3008|900|2026-12-07|7|0|0|11828|2
+- `01:37:10` ENG|justhodl-bank-stress|1|0|cron(0 15 ? * MON-FRI *)|256|120|2026-09-09|5|0|0|18|2
+- `01:37:10` ENG|justhodl-base-rates|1|0|cron(30 14 ? * SAT *)|768|300|2026-08-17|1|0|0|8|2
+- `01:37:10` ENG|justhodl-basket-var|1|0|cron(10 14 * * ? *)|256|120|2026-06-09|7|0|0|10|1
+- `01:37:10` ENG|justhodl-beaters-grader|1|0|cron(0 15 ? * SAT *)|512|120|2026-08-17|1|0|0|0|2
+- `01:37:10` ENG|justhodl-behavior-mirror|1|2|cron(11 14 * * ? *)|1024|600|2026-09-11|7|0|0|43|2
+- `01:37:10` ENG|justhodl-beneish|1|1|cron(29 14 * * ? *)|1024|600|2026-12-07|7|0|0|3221|1
+- `01:37:10` ENG|justhodl-benzinga-earnings|1|0|cron(20 11 * * ? *)|512|300|2026-09-15|7|0|0|3|2
+- `01:37:10` ENG|justhodl-best-ideas|1|1|cron(45 14 * * ? *)|320|120|2026-10-01|7|0|0|22|1
+- `01:37:10` ENG|justhodl-best-setups|1|0|cron(42 23 * * ? *)|512|120|2026-12-03|7|0|0|65|1
+- `01:37:10` ENG|justhodl-beta-laggard|1|1|cron(30 13 * * ? *)|512|300|2026-12-07|7|0|0|27|1
+- `01:37:10` ENG|justhodl-biotech-catalysts|0|0||512|900|2026-10-02|0|0|0|0|1
+- `01:37:10` ENG|justhodl-bis-crossborder|1|0|cron(31 10 ? * MON *)|512|300|2026-08-01|1|0|0|1|1
+- `01:37:10` ENG|justhodl-bis-gleif|1|0|cron(59 7 * * ? *)|2048|600|2026-09-18|7|0|0|392|2
+- `01:37:10` ENG|justhodl-bis-xru|1|0|cron(37 21 * * ? *)|512|120|2026-11-29|7|0|0|29|2
+- `01:37:10` ENG|justhodl-blackswan-watch|1|0|cron(10 2 * * ? *)|512|300|2026-10-20|7|0|0|478|3
+- `01:37:10` ENG|justhodl-bloomberg-v8|0|1||2048|300|2026-12-06|7|0|0|270|1
+- `01:37:10` ENG|justhodl-bls-full|1|0|rate(24 hours)|1024|850|2026-11-03|7|0|0|3|2
+- `01:37:10` ENG|justhodl-boe-full|1|0|rate(24 hours)|1024|780|2026-08-25|7|0|0|523|2
+- `01:37:10` ENG|justhodl-boj-detail|1|0|cron(20 11 * * ? *)|256|90|2026-09-20|7|0|0|5|1
+- `01:37:10` ENG|justhodl-boj-full|2|0|cron(31 6 * * ? *);rate(24 hours)|1536|780|2026-11-03|168|0|0|612|2
+- `01:37:10` ENG|justhodl-bond-desk|1|0|cron(55 15 ? * MON-FRI *)|256|180|2026-12-07|5|0|0|29|3
+- `01:37:10` ENG|justhodl-bond-regime-detector|0|0||256|60|2026-09-09|7|0|0|1|2
+- `01:37:10` ENG|justhodl-bond-trace|1|1|cron(31 23 ? * MON-FRI *)|256|120|2026-12-06|5|0|0|3|3
+- `01:37:10` ENG|justhodl-bond-vol|1|0|cron(15 14 * * ? *)|1024|180|2026-09-26|7|0|0|536|1
+- `01:37:10` ENG|justhodl-bond-warroom|1|4|cron(35 14 ? * MON-FRI *)|1024|240|2026-09-20|5|0|0|421|3
+- `01:37:10` ENG|justhodl-boom-radar|1|0|cron(25 15 * * ? *)|512|120|2026-09-21|7|0|0|5|1
+- `01:37:10` ENG|justhodl-boom-stage|1|0|cron(7 14 * * ? *)|512|300|2026-12-07|7|0|0|36|2
+- `01:37:10` ENG|justhodl-borrow-bank|1|0|cron(40 14 ? * MON-FRI *)|512|300|2026-12-07|5|0|0|18|2
+- `01:37:10` ENG|justhodl-borrow-desk|1|0|cron(50 14 ? * MON-FRI *)|512|120|2026-12-07|5|0|0|6|1
+- `01:37:10` ENG|justhodl-bottleneck-boom|1|0|cron(31 13 * * ? *)|512|300|2026-12-07|7|0|0|181|1
+- `01:37:10` ENG|justhodl-bottleneck-research|0|0||1024|600|2026-12-07|7|0|0|56|4
+- `01:37:10` ENG|justhodl-bottom|1|0|cron(45 3 ? * TUE-SAT *)|8192|900|2026-12-06|5|0|0|6734|2
+- `01:37:10` ENG|justhodl-bottom-signals|1|0|cron(25 3 * * ? *)|512|300|2026-10-20|7|0|0|542|3
+- `01:37:10` ENG|justhodl-brain-compiler|1|0|cron(0 6 1 * ? *)|1024|300|2026-09-11|3|0|0|20|1
+- `01:37:10` ENG|justhodl-brain-sync|1|0|cron(0 9 1 * ? *)|512|120|2026-10-01|0|0|0|0|3
+- `01:37:10` ENG|justhodl-breadth-divergence|1|0|cron(2 22 * * ? *)|512|240|2026-12-07|7|0|0|11|1
+- `01:37:10` ENG|justhodl-breadth-thrust|1|1|cron(47 21 * * ? *)|512|300|2026-12-07|7|0|0|8|2
+- `01:37:10` ENG|justhodl-brief-compiler|7|0|cron(40 1 * * ? *);cron(50 1 * * ? *);cron(25 18 * * ? *);cron(43 15 * * ? *);cron(20 22 * * ? *);cron(10 17 * * ? *);cr|512|120|2026-10-01|47|0|0|43|1
+- `01:37:10` ENG|justhodl-buyback-engine|1|0|cron(40 13 * * ? *)|512|600|2026-12-07|7|0|0|548|1
+- `01:37:10` ENG|justhodl-buyback-scanner|1|1|cron(0 12 ? * MON *)|1024|300|2026-12-07|1|0|0|1|1
+- `01:37:10` ENG|justhodl-buyback-yield-ranking|1|1|cron(2 14 * * ? *)|1024|540|2026-12-07|7|0|0|75|1
+- `01:37:10` ENG|justhodl-buzz-velocity|1|0|cron(1 22 * * ? *)|512|900|2026-12-07|7|0|0|976|1
+- `01:37:10` ENG|justhodl-calibration-fleet|1|0|cron(10 9 * * ? *)|512|240|2026-09-26|7|0|0|9|2
+- `01:37:10` ENG|justhodl-calibration-snapshot|0|0||512|120|2026-09-09|0|0|0|0|1
+- `01:37:10` ENG|justhodl-calibration-snapshotter|1|0|cron(0 4 ? * SUN *)|512|120|2026-09-20|1|0|0|1|3
+- `01:37:10` ENG|justhodl-calibrator|1|0|cron(5 22 * * ? *)|2048|900|2026-11-03|7|0|0|529|2
+- `01:37:10` ENG|justhodl-calls-backtest|0|0||512|180|2026-12-06|7|0|0|1|2
+- `01:37:10` ENG|justhodl-calls-research-audit|1|0|cron(31 21 * * ? *)|1536|300|2026-09-29|7|0|0|540|1
+- `01:37:10` ENG|justhodl-campaign-scan|1|0|cron(2 4 * * ? *)|2048|900|2026-12-06|13|9|0|1699|1
+- `01:37:10` ENG|justhodl-canary-grid|1|0|cron(30 15 * * ? *)|512|600|2026-11-27|7|0|0|319|1
+- `01:37:10` ENG|justhodl-canary-macro|1|0|cron(13 3 * * ? *)|1536|600|2026-09-18|7|0|0|364|3
+- `01:37:10` ENG|justhodl-canary-warroom|1|0|cron(50 20 * * ? *)|512|120|2026-11-27|7|0|0|22|2
+- `01:37:10` ENG|justhodl-cannibals|1|0|cron(55 21 ? * * *)|256|180|2026-10-02|7|0|0|4|1
+- `01:37:10` ENG|justhodl-capex-pulse|1|0|cron(40 20 ? * MON-FRI *)|768|280|2026-12-07|5|0|0|99|2
+- `01:37:10` ENG|justhodl-capital-flow|1|0|cron(30 16 * * ? *)|1024|300|2026-12-07|7|0|0|261|2
+- `01:37:10` ENG|justhodl-capital-flow-radar|1|1|cron(30 22 * * ? *)|2048|300|2026-09-21|7|0|0|933|2
+- `01:37:10` ENG|justhodl-capital-inflows|1|2|cron(20 23 * * ? *)|1536|300|2026-09-29|7|0|0|360|2
+- `01:37:10` ENG|justhodl-capital-inflows-countries|1|0|cron(41 23 * * ? *)|1024|180|2026-11-29|7|0|0|2|1
+- `01:37:10` ENG|justhodl-capital-return|1|0|cron(45 13 * * ? *)|256|120|2026-09-09|7|0|0|1|1
+- `01:37:10` ENG|justhodl-capitulation|1|0|cron(52 15 * * ? *)|256|60|2026-09-29|7|0|0|75|2
+- `01:37:10` ENG|justhodl-carry-surface|1|1|cron(16 13 * * ? *)|1024|600|2026-12-07|7|0|0|2312|3
+- `01:37:10` ENG|justhodl-cascade-recalibrator|1|0|cron(0 23 * * ? *)|512|60|2026-09-09|7|0|0|1|2
+- `01:37:10` ENG|justhodl-cascade-validator|1|0|cron(30 22 * * ? *)|1024|600|2026-12-07|7|0|0|21|1
+- `01:37:10` ENG|justhodl-catalyst|1|0|rate(24 hours)|768|300|2026-09-19|7|0|0|11|1
+- `01:37:10` ENG|justhodl-catalyst-calendar|1|0|cron(0 12 * * ? *)|512|120|2026-12-07|7|0|0|9|1
+- `01:37:10` ENG|justhodl-catalyst-chain|1|0|cron(16 22 * * ? *)|512|90|2026-08-17|7|0|0|10|1
+- `01:37:10` ENG|justhodl-catalyst-classifier|1|0|cron(0 14 * * ? *)|768|300|2026-09-28|7|0|0|12|1
+- `01:37:10` ENG|justhodl-catalyst-clusters|0|1||512|180|2026-09-28|0|0|0|0|1
+- `01:37:10` ENG|justhodl-catalyst-skew-premove|1|1|cron(30 0 * * ? *)|256|60|2026-09-09|7|0|0|3|1
+- `01:37:10` ENG|justhodl-causality-scanner|0|3||2048|600|2026-09-09|0|0|0|0|1
+- `01:37:10` ENG|justhodl-cb-injection|1|0|cron(0 13 * * ? *)|256|240|2026-09-29|7|0|0|66|1
+- `01:37:10` ENG|justhodl-cb-stance|1|0|cron(0 7 ? * * *)|1024|300|2026-10-01|7|0|0|3|1
+- `01:37:10` ENG|justhodl-cboe-options-chain|1|0|cron(5 16 * * ? *)|1024|300|2026-09-30|7|0|0|6|2
+- `01:37:10` ENG|justhodl-cds-desk|1|0|cron(0 4 ? * TUE-SAT *)|2048|900|2026-11-25|5|0|0|891|6
+- `01:37:10` ENG|justhodl-cds-monitor|1|0|cron(0 13 * * ? *)|512|300|2026-12-07|7|0|0|56|1
+- `01:37:10` ENG|justhodl-cds-proxy|1|0|cron(46 21 ? * MON-FRI *)|256|120|2026-09-09|5|0|0|6|1
+- `01:37:10` ENG|justhodl-cef-discount|1|0|cron(31 22 * * ? *)|512|240|2026-12-07|7|0|0|82|1
+- `01:37:10` ENG|justhodl-census-us|2|1|cron(11 7 * * ? *);cron(10 5 * * ? *)|1024|850|2026-11-03|50|0|0|3284|3
+- `01:37:10` ENG|justhodl-cftc-deep-view|1|1|cron(12 22 * * ? *)|1024|300|2026-11-29|7|0|0|2|2
+- `01:37:10` ENG|justhodl-cftc-full-datasets|1|0|cron(40 21 * * ? *)|1024|900|2026-11-29|7|0|0|614|3
+- `01:37:10` ENG|justhodl-chain-resumer|2|0|cron(0 13 ? * MON-FRI *);cron(36 6 * * ? *)|256|120|2026-09-09|7|0|0|3|2
+- `01:37:10` ENG|justhodl-chart-data|0|0||512|60|2026-12-06|38|0|0|9|0
+- `01:37:10` ENG|justhodl-chart-patterns|1|0|cron(30 23 * * ? *)|1024|600|2026-12-07|7|0|0|161|1
+- `01:37:10` ENG|justhodl-chart-vision|1|0|cron(0 16 ? * MON-FRI *)|1024|600|2026-12-07|5|0|0|6|1
+- `01:37:10` ENG|justhodl-china-liquidity|1|0|cron(30 14 ? * MON-FRI *)|256|120|2026-12-07|5|0|0|105|3
+- `01:37:10` ENG|justhodl-china-money|1|0|cron(10 11 * * ? *)|512|600|2026-12-07|5|0|0|102|3
+- `01:37:10` ENG|justhodl-chokepoint|1|1|cron(30 15 * * ? *)|1536|900|2026-12-07|7|0|0|290|3
+- `01:37:10` ENG|justhodl-ciss-ai|1|0|cron(40 7 * * ? *)|512|180|2026-09-19|7|0|0|15|1
+- `01:37:10` ENG|justhodl-ciss-stress|1|0|cron(10 7 * * ? *)|1024|900|2026-11-22|7|0|0|2973|7
+- `01:37:10` ENG|justhodl-coffee-can|1|0|cron(0 13 ? * MON-FRI *)|512|300|2026-12-07|5|0|0|1|2
+- `01:37:10` ENG|justhodl-coinbase-premium|1|1|cron(57 10 * * ? *)|128|30|2026-08-01|7|0|0|1|2
+- `01:37:10` ENG|justhodl-comeback-screener|1|0|cron(45 20 * * ? *)|1024|840|2026-09-25|7|0|0|17|1
+- `01:37:10` ENG|justhodl-commodity-curves|1|0|cron(48 21 ? * MON-FRI *)|512|120|2026-12-07|5|0|0|6|1
+- `01:37:10` ENG|justhodl-compound-aggregator|1|0|cron(15 21 ? * MON-FRI *)|512|120|2026-10-02|5|0|0|15|5
+- `01:37:10` ENG|justhodl-concentration-liquidity|1|1|cron(0 14 * * ? *)|512|300|2026-12-07|7|0|0|36|1
+- `01:37:10` ENG|justhodl-confluence-meta|1|0|cron(35 14 * * ? *)|768|300|2026-06-10|7|0|0|74|1
+- `01:37:10` ENG|justhodl-congress-alpha|1|0|cron(45 15 ? * * *)|512|240|2026-10-02|7|0|0|38|2
+- `01:37:10` ENG|justhodl-congress-direct|1|0|cron(30 15 ? * * *)|512|240|2026-07-18|7|0|0|30|1
+- `01:37:10` ENG|justhodl-consensus-bottom|1|1|cron(25 21 ? * MON-FRI *)|256|60|2026-09-09|5|0|0|1|1
+- `01:37:10` ENG|justhodl-construction-housing|1|0|cron(1 11 ? * * *)|256|120|2026-09-28|7|0|0|27|1
+- `01:37:10` ENG|justhodl-consumer-pulse|1|0|cron(40 12 * * ? *)|256|90|2026-09-09|7|0|0|6|1
+- `01:37:10` ENG|justhodl-contract-gate|1|0|cron(0 13 * * ? *)|1024|600|2026-10-22|7|0|0|700|2
+- `01:37:10` ENG|justhodl-convergence-radar|1|0|cron(44 9 * * ? *)|512|180|2026-09-28|7|0|0|24|3
+- `01:37:10` ENG|justhodl-convexity-scorer|1|1|cron(50 14 ? * MON-FRI *)|1024|600|2026-12-07|5|0|0|38|1
+- `01:37:10` ENG|justhodl-conviction-engine|1|0|cron(47 23 * * ? *)|256|120|2026-10-01|7|0|0|9|1
+- `01:37:10` ENG|justhodl-corp-bonds|1|0|cron(15 20 ? * MON-FRI *)|1024|600|2026-11-26|5|0|0|329|1
+- `01:37:10` ENG|justhodl-corporate-actions|1|1|cron(30 6 ? * * *)|256|900|2026-12-06|7|0|0|1470|2
+- `01:37:10` ENG|justhodl-correlation-break-trade-router|1|0|cron(50 22 * * ? *)|256|30|2026-09-21|7|0|0|2|1
+- `01:37:10` ENG|justhodl-correlation-breaks|0|0||1024|240|2026-09-09|7|0|0|153|1
+- `01:37:10` ENG|justhodl-correlation-surface|0|0||1024|600|2026-12-06|7|0|0|12|1
+- `01:37:10` ENG|justhodl-cost-anomaly|1|0|cron(0 9 * * ? *)|512|300|2026-10-01|7|0|0|132|1
+- `01:37:10` ENG|justhodl-cot-extremes-scanner|1|0|cron(10 22 * * ? *)|2048|420|2026-12-01|7|0|0|489|3
+- `01:37:10` ENG|justhodl-cot-feed|1|0|cron(4 22 * * ? *)|512|300|2026-11-29|7|0|0|29|1
+- `01:37:10` ENG|justhodl-cot-tracker|1|1|cron(6 22 * * ? *)|512|300|2026-11-29|7|0|0|7|1
+- `01:37:10` ENG|justhodl-coverage-gap-report|1|0|cron(45 6 * * ? *)|1024|120|2026-10-01|7|0|0|23|1
+- `01:37:10` ENG|justhodl-cq-feed|0|1||1024|900|2026-09-22|0|0|0|0|2
+- `01:37:10` ENG|justhodl-credit-before-equity|1|0|cron(35 22 * * ? *)|3008|900|2026-11-27|9|3|0|479|7
+- `01:37:10` ENG|justhodl-credit-composite|1|0|cron(49 21 ? * * *)|256|180|2026-10-02|7|0|0|4|1
+- `01:37:10` ENG|justhodl-credit-equity-divergence|1|0|cron(0 21 * * ? *)|512|180|2026-12-07|7|0|0|5|1
+- `01:37:10` ENG|justhodl-credit-stress|1|1|cron(0 20 ? * MON-FRI *)|512|300|2026-09-28|5|0|0|143|2
+- `01:37:10` ENG|justhodl-crisis-canaries|1|0|cron(32 13 * * ? *)|512|300|2026-12-06|7|0|0|74|2
+- `01:37:10` ENG|justhodl-crisis-composite|1|0|cron(47 15 * * ? *)|512|60|2026-09-20|7|0|0|87|3
+- `01:37:10` ENG|justhodl-crisis-knowledge-base|1|0|cron(6 23 ? * MON-FRI *)|256|60|2026-09-20|5|0|0|3|1
+- `01:37:10` ENG|justhodl-crisis-plumbing|1|0|cron(42 15 * * ? *)|768|240|2026-11-03|7|0|0|133|1
+- `01:37:10` ENG|justhodl-cro-digest|1|0|cron(15 12 * * ? *)|256|60|2026-09-09|7|0|0|5|2
+- `01:37:10` ENG|justhodl-cro-escalation|1|0|cron(0 20 * * ? *)|256|60|2026-12-07|7|0|0|6|1
+- `01:37:10` ENG|justhodl-cross-asset-confirm|1|0|cron(32 13 * * ? *)|512|300|2026-09-26|7|0|0|7|1
+- `01:37:10` ENG|justhodl-cross-asset-flow-state|1|0|cron(29 3 * * ? *)|256|60|2026-09-25|7|0|0|25|1
+- `01:37:10` ENG|justhodl-cross-asset-regime|1|0|cron(35 20 ? * MON-FRI *)|512|180|2026-12-07|5|0|0|5|2
+- `01:37:10` ENG|justhodl-cross-asset-rv|1|1|cron(45 22 ? * MON-FRI *)|256|120|2026-12-07|5|0|0|5|2
+- `01:37:10` ENG|justhodl-crypto-basis|1|1|cron(25 2 * * ? *)|256|90|2026-09-09|7|0|0|2|2
+- `01:37:10` ENG|justhodl-crypto-confluence|1|1|cron(20 23 * * ? *)|512|180|2026-09-21|7|0|0|5|1
+- `01:37:10` ENG|justhodl-crypto-cot|1|0|cron(59 21 * * ? *)|256|60|2026-11-29|7|0|0|8|2
+- `01:37:10` ENG|justhodl-crypto-cycle-risk|1|0|cron(12 16 * * ? *)|256|60|2026-10-02|7|0|0|14|2
+- `01:37:10` ENG|justhodl-crypto-dvol|1|0|cron(15 1 * * ? *)|256|120|2026-06-28|7|0|0|5|1
+- `01:37:10` ENG|justhodl-crypto-emergence|1|0|cron(0 23 * * ? *)|512|180|2026-12-06|8|0|0|9|1
+- `01:37:10` ENG|justhodl-crypto-enricher|1|0|rate(1 day)|256|120|2026-12-03|7|0|0|31|1
+- `01:37:10` ENG|justhodl-crypto-etf-arb|1|0|cron(0 21 ? * MON-FRI *)|256|60|2026-12-07|5|0|0|8|1
+- `01:37:10` ENG|justhodl-crypto-etf-flows|1|1|cron(50 21 * * ? *)|256|150|2026-12-06|7|0|0|4|2
+- `01:37:10` ENG|justhodl-crypto-exchange-flows|1|1|cron(55 21 * * ? *)|256|120|2026-08-01|7|0|0|3|2
+- `01:37:10` ENG|justhodl-crypto-funding|0|2||512|60|2026-09-09|0|0|0|0|1
+- `01:37:10` ENG|justhodl-crypto-gex|1|0|cron(37 5 * * ? *)|512|120|2026-06-28|7|0|0|4|1
+- `01:37:10` ENG|justhodl-crypto-intel|0|1||1024|180|2026-10-02|23|0|27|159|2
+- `01:37:10` ENG|justhodl-crypto-liquidity|1|0|cron(0 22 * * ? *)|512|300|2026-07-13|7|0|0|42|1
+- `01:37:10` ENG|justhodl-crypto-ma200|1|0|cron(45 0 * * ? *)|1024|900|2026-12-06|7|0|0|5|2
+- `01:37:10` ENG|justhodl-crypto-miners|1|1|cron(30 12 * * ? *)|256|120|2026-07-03|7|0|0|4|2
+- `01:37:10` ENG|justhodl-crypto-narratives|1|1|cron(0 3 * * ? *)|256|120|2026-09-09|7|0|0|1|1
+- `01:37:10` ENG|justhodl-crypto-opportunities|1|1|cron(42 15 * * ? *)|512|240|2026-09-09|7|0|0|295|1
+- `01:37:10` ENG|justhodl-crypto-options|1|0|cron(25 8 * * ? *)|256|120|2026-06-28|7|0|0|2|2
+- `01:37:10` ENG|justhodl-crypto-options-surface|1|0|cron(20 1 * * ? *)|256|120|2026-06-28|7|0|0|2|2
+- `01:37:10` ENG|justhodl-crypto-scorecard|1|0|cron(15 1 * * ? *)|512|300|2026-06-25|7|0|0|24|2
+- `01:37:10` ENG|justhodl-crypto-stablecoin-peg|1|0|cron(45 1 * * ? *)|128|30|2026-06-28|6|0|0|1|1
+- `01:37:10` ENG|justhodl-cryptoquant|0|1||1024|900|2026-10-25|0|0|0|0|7
+- `01:37:10` ENG|justhodl-cta-trend-exhaust|1|1|cron(10 14 * * ? *)|512|240|2026-12-07|7|0|0|13|1
+- `01:37:10` ENG|justhodl-cusip-map-rebuild|1|0|cron(30 3 * * ? *)|1536|600|2026-08-06|7|0|0|6|2
+- `01:37:10` ENG|justhodl-cycle-clock|1|0|cron(30 23 * * ? *)|512|300|2026-12-06|11|3|0|173|2
+- `01:37:10` ENG|justhodl-cycle-features|1|0|cron(30 10 * * ? *)|3008|600|2026-09-27|7|0|0|1057|2
+- `01:37:10` ENG|justhodl-cyclical-bagger|1|1|cron(0 15 * * ? *)|1024|300|2026-12-07|7|0|0|121|1
+- `01:37:10` ENG|justhodl-daily-macro-report|0|0||512|300|2026-06-02|0|0|0|0|0
+- `01:37:10` ENG|justhodl-daily-report-v3|2|1|rate(1 day);cron(31 15 * * ? *)|768|900|2026-12-06|14|0|0|2989|4
+- `01:37:10` ENG|justhodl-damodaran|1|0|cron(17 23 * * ? *)|512|600|2026-11-28|7|0|0|53|5
+- `01:37:10` ENG|justhodl-dark-pool|0|2||1024|300|2026-09-25|0|0|0|0|1
+- `01:37:10` ENG|justhodl-dark-pool-weekly|1|0|cron(17 3 * * ? *)|3008|900|2026-11-30|7|0|0|780|3
+- `01:37:10` ENG|justhodl-data-census|1|0|cron(45 12 * * ? *)|3008|900|2026-07-28|17|15|0|44338|2
+- `01:37:10` ENG|justhodl-data-collector|0|0||128|15|2026-10-08|7|0|0|0|0
+- `01:37:10` ENG|justhodl-deal-scanner|1|0|cron(5 22 * * ? *)|1024|900|2026-12-07|7|0|0|82|3
+- `01:37:10` ENG|justhodl-dealer-gex|1|1|cron(35 20 ? * MON-FRI *)|2048|600|2026-12-06|6|0|0|645|2
+- `01:37:10` ENG|justhodl-debate-engine|1|1|cron(21 12 * * ? *)|1024|600|2026-10-01|7|0|0|13|1
+- `01:37:10` ENG|justhodl-deep-value-overlap|1|0|cron(0 17 * * ? *)|512|120|2026-09-25|7|0|0|15|1
+- `01:37:10` ENG|justhodl-deep-value-screener|0|0||1024|300|2026-12-07|7|0|0|118|1
+- `01:37:10` ENG|justhodl-dep-graph|0|0||1024|600|2026-09-09|7|0|0|162|1
+- `01:37:10` ENG|justhodl-desk-allocator|1|0|cron(30 0 * * ? *)|256|90|2026-09-26|7|0|0|4|2
+- `01:37:10` ENG|justhodl-desk-returns|1|0|cron(30 23 ? * MON-FRI *)|256|120|2026-12-07|5|0|0|10|1
+- `01:37:10` ENG|justhodl-devils-advocate|1|0|cron(18 20 * * ? *)|256|90|2026-10-01|7|0|0|5|2
+- `01:37:10` ENG|justhodl-dex-scanner|1|1|cron(0 13 ? * MON-FRI *)|256|120|2026-09-09|5|0|0|0|0
+- `01:37:10` ENG|justhodl-digest-trends-ai|1|0|cron(0 13 ? * MON-FRI *)|512|90|2026-10-01|5|0|0|2|2
+- `01:37:10` ENG|justhodl-dislocation-ai|1|0|cron(15 15 * * ? *)|512|600|2026-12-07|7|0|0|35|1
+- `01:37:10` ENG|justhodl-dislocation-detector|1|0|cron(30 14 * * ? *)|1024|300|2026-12-07|7|0|0|162|1
+- `01:37:10` ENG|justhodl-distribution-composite|1|1|cron(0 22 * * ? *)|1024|300|2026-10-02|7|0|0|7|1
+- `01:37:10` ENG|justhodl-divcut-warning|1|1|cron(14 14 * * ? *)|1024|540|2026-12-07|7|0|0|65|1
+- `01:37:10` ENG|justhodl-divergence-engine-v2|1|0|cron(1 17 * * ? *)|512|300|2026-12-07|7|0|0|31|1
+- `01:37:10` ENG|justhodl-divergence-interpreter|1|0|cron(30 13 * * ? *)|256|90|2026-10-01|7|0|0|2|2
+- `01:37:10` ENG|justhodl-divergence-scanner|0|0||256|60|2026-09-09|7|0|0|5|2
+- `01:37:10` ENG|justhodl-dividend-growth|1|0|cron(45 13 * * ? *)|512|300|2026-12-07|7|0|0|77|1
+- `01:37:10` ENG|justhodl-dix|1|0|cron(0 22 ? * MON-FRI *)|512|60|2026-09-09|5|0|0|4|2
+- `01:37:10` ENG|justhodl-dol-full|1|0|rate(24 hours)|512|780|2026-08-24|7|0|0|93|2
+- `01:37:10` ENG|justhodl-dollar-desk|1|0|cron(52 23 * * ? *)|1024|300|2026-11-29|7|0|0|585|3
+- `01:37:10` ENG|justhodl-dollar-radar|1|0|cron(15 19 * * ? *)|256|180|2026-09-21|7|0|0|81|1
+- `01:37:10` ENG|justhodl-domain-barometers|1|0|cron(20 12 * * ? *)|1536|600|2026-09-20|7|0|0|42|1
+- `01:37:10` ENG|justhodl-dr-snapshot|1|1|cron(0 6 * * ? *)|1024|900|2026-09-09|7|0|0|633|1
+- `01:37:10` ENG|justhodl-dxy-equity-divergence|1|0|cron(0 21 * * ? *)|512|240|2026-12-07|7|0|0|7|1
+- `01:37:10` ENG|justhodl-dxy-predict|1|0|cron(40 3 * * ? *)|512|300|2026-10-20|7|0|0|195|3
+- `01:37:10` ENG|justhodl-early-movers|1|0|cron(46 19 * * ? *)|512|60|2026-06-02|7|0|0|1|1
+- `01:37:10` ENG|justhodl-earnings|0|0||512|300|2026-12-07|0|0|0|0|2
+- `01:37:10` ENG|justhodl-earnings-blackout|1|0|cron(31 11 * * ? *)|256|120|2026-12-07|7|0|0|8|2
+- `01:37:10` ENG|justhodl-earnings-cascade|1|0|cron(15 14 * * ? *)|256|60|2026-09-09|7|0|0|2|1
+- `01:37:10` ENG|justhodl-earnings-confluence|1|0|cron(30 22 ? * MON-FRI *)|512|180|2026-10-07|5|0|0|7|1
+- `01:37:10` ENG|justhodl-earnings-iv-crush|1|1|cron(2 22 * * ? *)|1024|600|2026-12-07|7|0|0|56|1
+- `01:37:10` ENG|justhodl-earnings-nlp|1|0|cron(5 14 ? * MON-FRI *)|1024|600|2026-12-07|5|0|0|9|1
+- `01:37:10` ENG|justhodl-earnings-pead|0|0||1024|600|2026-12-07|7|0|0|52|1
+- `01:37:10` ENG|justhodl-earnings-quality|1|1|cron(18 14 * * ? *)|1536|720|2026-12-07|7|0|0|553|1
+- `01:37:10` ENG|justhodl-earnings-sentiment|1|1|cron(0 10 * * ? *)|1024|900|2026-12-07|7|0|0|112|2
+- `01:37:10` ENG|justhodl-earnings-tone-velocity|1|0|cron(30 14 * * ? *)|512|90|2026-09-09|7|0|0|1|1
+- `01:37:10` ENG|justhodl-earnings-tracker|1|0|cron(31 11 * * ? *)|512|600|2026-12-07|7|0|0|151|1
+- `01:37:10` ENG|justhodl-earnings-transcripts|0|0||512|900|2026-10-02|0|0|0|0|1
+- `01:37:10` ENG|justhodl-earnings-whisper|0|0||1536|180|2026-10-26|7|0|0|17|1
+- `01:37:10` ENG|justhodl-eba-risk-dashboard|1|0|cron(40 3 * * ? *)|1024|600|2026-10-09|7|0|0|148|0
+- `01:37:10` ENG|justhodl-ecb-deep|1|0|cron(38 4 * * ? *)|4096|900|2026-11-03|7|0|0|2324|2
+- `01:37:10` ENG|justhodl-ecb-derived|1|0|cron(30 15 * * ? *)|512|300|2026-10-08|7|0|0|471|2
+- `01:37:10` ENG|justhodl-ecb-detail|1|0|cron(1 11 * * ? *)|256|90|2026-09-20|7|0|0|50|1
+- `01:37:10` ENG|justhodl-ecb-history|1|0|cron(0 6 ? * MON-FRI *)|512|600|2026-09-17|5|0|0|229|2
+- `01:37:10` ENG|justhodl-econ-calendar|1|0|cron(3 11 * * ? *)|256|60|2026-12-07|7|0|0|1|1
+- `01:37:10` ENG|justhodl-edgar-authority|1|0|cron(0 13 * * ? *)|1024|600|2026-12-07|7|0|0|123|1
+- `01:37:10` ENG|justhodl-edgar-full-index|1|0|cron(35 5 * * ? *)|2048|300|2026-09-18|7|0|0|80|1
+- `01:37:10` ENG|justhodl-edgar-insiders|0|0||512|120|2026-06-02|6599|0|0|1207|0
+- `01:37:10` ENG|justhodl-edge-discovery|1|0|cron(3 11 ? * SUN *)|1024|600|2026-12-06|1|0|0|1|2
+- `01:37:10` ENG|justhodl-edge-engine|1|0|cron(47 21 * * ? *)|512|120|2026-12-06|487|0|0|363|1
+- `01:37:10` ENG|justhodl-eia-bank|1|0|cron(31 21 * * ? *)|1024|900|2026-10-25|91|0|0|69452|3
+- `01:37:10` ENG|justhodl-email-reports-v2|0|0||512|300|2026-09-09|7|0|0|303|0
+- `01:37:10` ENG|justhodl-engine-conflicts|1|0|cron(39 19 * * ? *)|256|60|2026-09-20|7|0|0|5|1
+- `01:37:10` ENG|justhodl-engine-contribution|1|2|cron(5 14 * * ? *)|1024|600|2026-09-09|7|0|0|396|1
+- `01:37:10` ENG|justhodl-engine-fusion|1|0|cron(15 2 * * ? *)|384|90|2026-10-07|7|0|0|18|1
+- `01:37:10` ENG|justhodl-engine-leaderboard|1|0|cron(40 23 * * ? *)|512|300|2026-08-03|7|0|0|310|1
+- `01:37:10` ENG|justhodl-engine-registry|1|0|cron(40 5 * * ? *)|512|300|2026-12-03|7|0|0|93|1
+- `01:37:10` ENG|justhodl-engine-robustness|0|2||1024|600|2026-09-09|0|0|0|0|1
+- `01:37:10` ENG|justhodl-engine-signal-map|1|0|cron(0 9 * * ? *)|512|300|2026-07-02|7|0|0|23|1
+- `01:37:10` ENG|justhodl-engine-trust|1|0|cron(30 12 * * ? *)|256|120|2026-09-21|7|0|0|1|1
+- `01:37:10` ENG|justhodl-episode-compass|1|0|cron(10 13 * * ? *)|512|300|2026-10-01|7|0|0|18|1
+- `01:37:10` ENG|justhodl-episode-reference|1|0|cron(0 10 ? * * *)|512|120|2026-09-09|7|0|0|169|1
+- `01:37:10` ENG|justhodl-eps-revision-velocity|0|0||1024|300|2026-12-07|7|0|0|20|1
+- `01:37:10` ENG|justhodl-epu|1|0|cron(10 2 * * ? *)|1024|600|2026-10-09|7|0|0|18|0
+- `01:37:10` ENG|justhodl-equity-confluence|1|0|cron(30 0 * * ? *)|512|120|2026-09-25|7|0|0|12|1
+- `01:37:10` ENG|justhodl-equity-ftd|1|0|cron(10 15 ? * MON,THU *)|512|600|2026-12-07|2|0|0|9|1
+- `01:37:10` ENG|justhodl-equity-prewarm|1|0|cron(0 8 * * ? *)|512|900|2026-11-03|7|0|0|142|1
+- `01:37:10` ENG|justhodl-equity-research|0|0||1024|300|2026-12-07|465|0|504|1458|1
+- `01:37:10` ENG|justhodl-esi|1|0|cron(30 12 ? * MON-FRI *)|256|60|2026-09-09|5|0|0|1|2
+- `01:37:10` ENG|justhodl-esma-ratings|1|0|cron(30 3 * * ? *)|1024|600|2026-11-25|11|5|0|1163|0
+- `01:37:10` ENG|justhodl-estimate-revisions|1|2|cron(1 12 * * ? *)|512|120|2026-12-07|42|42|0|13|2
+- `01:37:10` ENG|justhodl-etf-assets|1|0|cron(52 11 * * ? *)|2048|900|2026-12-07|7|0|0|6667|3
+- `01:37:10` ENG|justhodl-etf-bank|1|0|cron(40 11 * * ? *)|2048|900|2026-12-07|7|0|0|5459|2
+- `01:37:10` ENG|justhodl-etf-census|1|0|cron(30 6 2,16 * ? *)|1024|900|2026-12-07|0|0|0|0|2
+- `01:37:10` ENG|justhodl-etf-constituents|1|0|cron(45 22 * * ? *)|3072|840|2026-10-01|7|0|0|5592|4
+- `01:37:10` ENG|justhodl-etf-flows|1|0|cron(35 11 * * ? *)|512|300|2026-12-06|7|0|0|33|1
+- `01:37:10` ENG|justhodl-etf-fund-flows|1|0|cron(0 22 * * ? *)|2048|300|2026-09-21|7|0|0|1418|8
+- `01:37:10` ENG|justhodl-etf-global|0|0||1024|600|2026-11-30|1|0|0|1|0
+- `01:37:10` ENG|justhodl-etf-global-desk|1|0|cron(5 23 * * ? *)|4096|900|2026-10-01|7|0|0|5800|9
+- `01:37:10` ENG|justhodl-etf-issuer-holdings|1|1|cron(0 4 * * ? *)|512|600|2026-10-01|7|0|0|568|2
+- `01:37:10` ENG|justhodl-etf-issuers|1|0|cron(26 11 * * ? *)|1536|900|2026-12-07|7|0|0|2463|2
+- `01:37:10` ENG|justhodl-etf-true-flows|1|0|cron(45 15 * * ? *)|1536|900|2026-12-07|7|0|0|5012|4
+- `01:37:10` ENG|justhodl-etf-universe|1|0|cron(12 12 * * ? *)|3008|900|2026-12-07|7|0|0|3493|4
+- `01:37:10` ENG|justhodl-euro-fragmentation|1|0|cron(5 13 * * ? *)|256|150|2026-09-19|7|0|0|45|1
+- `01:37:10` ENG|justhodl-eurodollar-plumbing|1|0|cron(2 12 * * ? *)|512|300|2026-12-07|7|0|0|159|2
+- `01:37:10` ENG|justhodl-eurodollar-stress|1|0|cron(48 21 * * ? *)|512|120|2026-09-20|7|0|0|27|1
+- `01:37:10` ENG|justhodl-eurostat-history|0|0||512|240|2026-08-02|0|0|0|0|1
+- `01:37:10` ENG|justhodl-eurostat-oecd|1|0|cron(41 6 * * ? *)|1536|600|2026-09-18|7|0|0|298|1
+- `01:37:10` ENG|justhodl-eva-spread|1|0|cron(45 0 * * ? *)|1024|600|2026-12-07|7|0|0|101|1
+- `01:37:10` ENG|justhodl-event-coordinator|0|0||256|60|2026-11-03|0|0|0|0|0
+- `01:37:10` ENG|justhodl-event-flow-monitor|1|0|cron(0 5 * * ? *)|1024|300|2026-10-26|7|0|0|20|1
+- `01:37:10` ENG|justhodl-event-study|1|0|cron(32 22 ? * MON-FRI *)|1024|600|2026-09-09|5|0|0|8|1
+- `01:37:10` ENG|justhodl-exchange-bars|1|0|cron(20 0 * * ? *)|512|600|2026-12-03|7|0|0|355|2
+- `01:37:10` ENG|justhodl-exchange-flows|1|0|cron(10 15 * * ? *)|512|180|2026-09-09|7|0|0|3|1
+- `01:37:10` ENG|justhodl-executive-intel|1|0|cron(15 11 * * ? *)|1024|300|2026-06-03|7|0|0|800|1
+- `01:37:10` ENG|justhodl-fabrication-weekly|1|0|cron(30 6 ? * MON *)|1024|120|2026-09-18|1|0|0|1|1
+- `01:37:10` ENG|justhodl-factor-decomposition|1|2|cron(0 6 ? * SUN *)|1024|600|2026-12-07|1|0|0|16|2
+- `01:37:10` ENG|justhodl-factor-regime|1|0|cron(28 21 * * ? *)|512|180|2026-12-06|7|0|0|19|1
+- `01:37:10` ENG|justhodl-factor-returns|1|0|cron(50 21 ? * MON-FRI *)|768|240|2026-07-02|5|0|0|15|2
+- `01:37:10` ENG|justhodl-factor-risk|1|0|cron(30 2 * * ? *)|512|900|2026-12-06|7|0|0|24|2
+- `01:37:10` ENG|justhodl-factory-grader|0|0||256|45|2026-09-14|0|0|0|0|0
+- `01:37:10` ENG|justhodl-failed-pattern-reversal|1|0|cron(31 22 * * ? *)|1024|600|2026-12-07|7|0|0|36|1
+- `01:37:10` ENG|justhodl-fails-to-deliver|1|0|cron(10 14 * * ? *)|1536|300|2026-12-07|9|0|0|257|5
+- `01:37:10` ENG|justhodl-failure-library|1|0|cron(0 15 ? * MON-FRI *)|1024|600|2026-12-07|5|0|0|23|1
+- `01:37:10` ENG|justhodl-families-feed|1|0|cron(15 11 * * ? *)|256|120|2026-07-31|7|0|0|74|1
+- `01:37:10` ENG|justhodl-fao-food-price-index|1|0|cron(30 2 * * ? *)|1024|600|2026-10-09|7|0|0|11|0
+- `01:37:10` ENG|justhodl-fast-filings|1|0|cron(0 12 * * ? *)|512|240|2026-06-19|7|0|0|249|1
+- `01:37:10` ENG|justhodl-fdic-bankfind|1|0|cron(10 3 * * ? *)|1024|600|2026-10-09|7|0|0|627|0
+- `01:37:10` ENG|justhodl-fed-collateral|1|0|cron(31 13 * * ? *)|256|180|2026-06-17|7|0|0|2|1
+- `01:37:10` ENG|justhodl-fed-nlp|1|0|cron(28 4 * * ? *)|512|600|2026-10-01|7|0|0|2|1
+- `01:37:10` ENG|justhodl-fed-pivot-factor-router|1|0|cron(45 19 * * ? *)|256|30|2026-09-09|7|0|0|1|1
+- `01:37:10` ENG|justhodl-fed-speak|0|0||256|120|2026-10-01|7|0|0|1|2
+- `01:37:10` ENG|justhodl-fedwatch-rate-probability|1|2|cron(0 23 * * ? *)|512|180|2026-09-20|7|0|0|39|1
+- `01:37:10` ENG|justhodl-feed-catalog|0|2||2048|840|2026-09-09|0|0|0|0|1
+- `01:37:10` ENG|justhodl-feed-heartbeat|1|0|cron(15 1 * * ? *)|256|120|2026-10-02|7|0|0|14|1
+- `01:37:10` ENG|justhodl-feed-registry|1|0|cron(30 7 ? * * *)|1024|600|2026-09-02|7|0|0|6|1
+- `01:37:10` ENG|justhodl-feedback|0|0||256|30|2026-09-09|0|0|0|0|1
+- `01:37:10` ENG|justhodl-fhfa-hpi|1|0|cron(40 2 * * ? *)|2048|600|2026-10-09|7|0|0|121|0
+- `01:37:10` ENG|justhodl-fi-census|1|0|cron(0 7 2,16 * ? *)|768|900|2026-12-07|0|0|0|0|2
+- `01:37:10` ENG|justhodl-fiat-peg-monitor|1|0|cron(39 8 * * ? *)|256|60|2026-12-06|7|0|0|7|1
+- `01:37:10` ENG|justhodl-fifx-vol-migration|1|0|cron(51 21 ? * MON-FRI *)|2048|900|2026-10-02|5|0|0|4312|2
+- `01:37:10` ENG|justhodl-financial-secretary|1|1|cron(45 12 * * ? *)|1024|300|2026-12-07|7|0|0|54|2
+- `01:37:10` ENG|justhodl-finnhub-signals|1|0|cron(0 12 * * ? *)|256|300|2026-06-19|7|0|0|345|1
+- `01:37:10` ENG|justhodl-finra-full|2|0|rate(24 hours);rate(7 days)|1024|780|2026-11-03|8|0|0|11|2
+- `01:37:10` ENG|justhodl-finra-short|1|0|cron(0 1 ? * TUE-SAT *)|1024|300|2026-09-25|5|0|0|835|1
+- `01:37:10` ENG|justhodl-finviz-groups|1|0|cron(15 22 * * ? *)|256|120|2026-07-01|7|0|0|44|1
+- `01:37:10` ENG|justhodl-finviz-news|1|0|cron(0 11 * * ? *)|256|60|2026-07-01|7|0|0|6|1
+- `01:37:10` ENG|justhodl-finviz-signals|1|1|cron(0 21 * * ? *)|512|300|2026-07-02|7|0|0|532|1
+- `01:37:10` ENG|justhodl-finviz-universe|1|0|cron(0 22 * * ? *)|512|180|2026-07-16|7|0|0|30|7
+- `01:37:10` ENG|justhodl-firm-book|1|0|cron(0 1 * * ? *)|320|120|2026-10-07|7|0|0|2|1
+- `01:37:10` ENG|justhodl-firm-risk-board|1|0|cron(0 4 * * ? *)|256|60|2026-09-09|7|0|0|2|2
+- `01:37:10` ENG|justhodl-firm-stress|1|0|cron(0 3 * * ? *)|256|60|2026-09-09|7|0|0|1|1
+- `01:37:10` ENG|justhodl-fiscaldata-full|2|0|rate(7 days);rate(24 hours)|1024|850|2026-11-03|8|0|0|1965|2
+- `01:37:10` ENG|justhodl-fleet-error-monitor|1|2|rate(24 hours)|512|180|2026-11-20|7|0|0|165|2
+- `01:37:10` ENG|justhodl-fleet-freshness-monitor|1|4|cron(57 7 * * ? *)|512|600|2026-12-03|7|0|0|533|4
+- `01:37:10` ENG|justhodl-fleet-integrity|1|1|cron(0 5 * * ? *)|1024|900|2026-10-22|7|0|0|489|4
+- `01:37:10` ENG|justhodl-fleet-monitor|1|3|rate(24 hours)|1024|900|2026-12-07|7|0|0|499|2
+- `01:37:10` ENG|justhodl-floor-audit|1|0|cron(35 21 ? * MON-FRI *)|1024|600|2026-12-06|5|0|0|532|2
+- `01:37:10` ENG|justhodl-flow-anomaly-detector|1|0|cron(0 23 * * ? *)|512|120|2026-09-21|7|0|0|6|2
+- `01:37:10` ENG|justhodl-flow-confluence|1|1|cron(36 14 * * ? *)|512|120|2026-10-01|7|0|0|16|1
+- `01:37:10` ENG|justhodl-flow-lookthrough|1|0|cron(15 23 * * ? *)|3072|840|2026-10-01|7|0|0|8009|3
+- `01:37:10` ENG|justhodl-flows-ai-analysis|1|0|cron(11 23 * * ? *)|1024|300|2026-10-01|7|0|0|0|1
+- `01:37:10` ENG|justhodl-fmp-bank|1|0|cron(13 23 * * ? *)|2048|900|2026-10-26|7|0|0|10225|3
+- `01:37:10` ENG|justhodl-fmp-ratios|1|0|cron(38 22 * * ? *)|1024|900|2026-12-07|7|0|0|3921|1
+- `01:37:10` ENG|justhodl-fmp-walker|2|0|cron(40 22 * * ? *);cron(27 23 * * ? *)|2048|900|2026-12-07|14|0|0|19116|0
+- `01:37:10` ENG|justhodl-fomc-reaction|1|0|cron(46 21 * * ? *)|512|300|2026-12-07|7|0|0|38|2
+- `01:37:10` ENG|justhodl-forced-selling-bounce|1|1|cron(56 23 ? * MON-FRI *)|256|60|2026-09-20|5|0|0|1|1
+- `01:37:10` ENG|justhodl-foreign-flows|1|0|cron(30 21 * * ? *)|2048|600|2026-09-19|7|0|0|822|3
+- `01:37:10` ENG|justhodl-forensic-screen|1|0|cron(26 17 * * ? *)|1024|840|2026-09-25|15|9|0|384|1
+- `01:37:10` ENG|justhodl-fortress|2|0|cron(0 9 ? * SUN *);cron(30 3 ? * TUE-SAT *)|8192|900|2026-09-25|6|0|0|5009|2
+- `01:37:10` ENG|justhodl-forward-orders|1|1|cron(1 11 * * ? *)|1024|900|2026-12-07|7|0|0|507|1
+- `01:37:10` ENG|justhodl-forward-returns|1|0|cron(0 3 ? * SUN *)|1024|300|2026-12-07|1|0|0|14|1
+- `01:37:10` ENG|justhodl-fragile-states-index|1|0|cron(50 2 ? * MON *)|1024|600|2026-10-09|1|0|0|10|0
+- `01:37:10` ENG|justhodl-frbddp-full|1|0|rate(24 hours)|1536|780|2026-08-26|7|0|0|201|2
+- `01:37:10` ENG|justhodl-fred-catalog|2|0|cron(4 19 * * ? *);cron(4 19 * * ? *)|2048|850|2026-11-03|14|0|18|47|6
+- `01:37:10` ENG|justhodl-fred-proxy|0|0||256|30|2026-09-09|41|0|0|14|0
+- `01:37:10` ENG|justhodl-fred-tag-crawler|1|0|cron(50 6 * * ? *)|1024|300|2026-09-18|7|0|0|56|2
+- `01:37:10` ENG|justhodl-freight-pulse|1|0|cron(2 14 * * ? *)|512|300|2026-10-25|8|1|0|41|1
+- `01:37:10` ENG|justhodl-fund-owners|1|0|cron(52 23 * * ? *)|4096|900|2026-12-07|7|0|0|12|4
+- `01:37:10` ENG|justhodl-fundamental-census|1|0|cron(0 6 1,15 * ? *)|1536|900|2026-11-03|0|0|0|0|4
+- `01:37:10` ENG|justhodl-fundamental-graphs|1|0|cron(25 9 * * ? *)|512|120|2026-12-07|256|0|0|831|2
+- `01:37:10` ENG|justhodl-fundamentals-engine|1|0|cron(1 13 ? * MON-FRI *)|1024|600|2026-12-07|5|0|0|11|1
+- `01:37:10` ENG|justhodl-fundamentals-history|1|0|cron(10 8 * * ? *)|3008|900|2026-12-07|5|0|0|6329|4
+- `01:37:10` ENG|justhodl-funding-plumbing|1|0|cron(15 13 * * ? *)|256|60|2026-09-09|7|0|0|6|2
+- `01:37:10` ENG|justhodl-future-intelligence|1|0|cron(40 16 * * ? *)|256|120|2026-11-03|7|0|0|1|1
+- `01:37:10` ENG|justhodl-fx-decomposition|1|0|cron(0 22 * * ? *)|512|120|2026-09-09|7|0|0|114|1
+- `01:37:10` ENG|justhodl-fx-intelligence|1|1|cron(31 13 * * ? *)|256|120|2026-10-07|7|0|0|15|1
+- `01:37:10` ENG|justhodl-gap-fill-confirm|1|1|cron(22 14 * * ? *)|1024|600|2026-12-07|7|0|0|23|1
+- `01:37:10` ENG|justhodl-gap-metrics|1|1|rate(24 hours)|256|240|2026-12-07|7|0|0|35|14
+- `01:37:10` ENG|justhodl-gdelt-buzz|1|0|cron(45 12 * * ? *)|256|540|2026-08-01|7|0|0|305|1
+- `01:37:10` ENG|justhodl-gdelt-full|1|0|cron(7 1 * * ? *)|1024|850|2026-11-03|7|0|0|87|3
+- `01:37:10` ENG|justhodl-gdelt-sentiment|1|0|cron(43 3 * * ? *)|1024|300|2026-09-09|7|0|0|5|1
+- `01:37:10` ENG|justhodl-geopolitical-risk|1|0|cron(30 11 * * ? *)|1024|600|2026-09-27|7|0|0|173|2
+- `01:37:10` ENG|justhodl-gf-value|1|0|cron(2 22 * * ? *)|1536|900|2026-12-07|7|0|0|415|1
+- `01:37:10` ENG|justhodl-global-business-cycle|1|0|cron(1 12 * * ? *)|1536|900|2026-09-27|7|0|0|560|3
+- `01:37:10` ENG|justhodl-global-expansion|1|0|cron(31 4 * * ? *)|2048|900|2026-09-18|7|0|0|183|4
+- `01:37:10` ENG|justhodl-global-flow-desk|1|0|cron(37 23 ? * MON-FRI *)|3008|900|2026-11-26|5|0|0|2202|3
+- `01:37:10` ENG|justhodl-global-flows|1|0|cron(0 10 * * ? *)|512|300|2026-08-18|7|0|0|19|2
+- `01:37:10` ENG|justhodl-global-liquidity|1|0|cron(0 14 ? * MON-FRI *)|512|300|2026-09-19|5|0|0|29|2
+- `01:37:10` ENG|justhodl-global-macro|1|0|cron(15 22 ? * MON-FRI *)|512|240|2026-12-07|5|0|0|30|1
+- `01:37:10` ENG|justhodl-global-markets|1|0|cron(46 23 ? * * *)|1024|300|2026-11-29|7|0|0|287|3
+- `01:37:10` ENG|justhodl-global-recession|1|0|cron(40 12 * * ? *)|512|300|2026-09-27|7|0|0|33|1
+- `01:37:10` ENG|justhodl-global-sovereign|1|0|cron(15 18 * * ? *)|512|300|2026-09-26|7|0|0|275|2
+- `01:37:10` ENG|justhodl-global-stress|1|0|cron(35 19 * * ? *)|512|240|2026-09-20|7|0|0|90|3
+- `01:37:10` ENG|justhodl-global-tide|1|0|cron(30 11 * * ? *)|512|180|2026-12-07|7|0|0|25|1
+- `01:37:10` ENG|justhodl-gold-equity-rotation|1|1|cron(45 22 * * ? *)|512|180|2026-09-25|7|0|0|46|1
+- `01:37:10` ENG|justhodl-google-trends|1|0|cron(0 8 ? * * *)|512|300|2026-05-31|7|0|0|39|1
+- `01:37:10` ENG|justhodl-gov-sources|1|0|cron(1 12 * * ? *)|512|300|2026-08-24|7|0|0|144|1
+- `01:37:10` ENG|justhodl-grid-queue|1|1|cron(50 12 * * ? *)|1024|600|2026-08-10|7|0|0|180|2
+- `01:37:10` ENG|justhodl-gsi-calibrator|1|0|cron(0 9 ? * SUN *)|512|180|2026-09-20|1|0|0|0|1
+- `01:37:10` ENG|justhodl-gsi-horizons|1|0|cron(30 9 ? * SUN *)|512|240|2026-09-20|1|0|0|0|1
+- `01:37:10` ENG|justhodl-guardrail-notify|0|0||256|30|2026-09-09|12|0|0|7|1
+- `01:37:10` ENG|justhodl-health-monitor|0|0||256|300|2026-09-09|7|0|0|40|2
+- `01:37:10` ENG|justhodl-hedge-planner|1|0|cron(0 5 * * ? *)|256|60|2026-12-07|7|0|0|3|3
+- `01:37:10` ENG|justhodl-hedge-pnl|1|0|cron(30 5 * * ? *)|256|60|2026-12-07|7|0|0|2|2
+- `01:37:10` ENG|justhodl-hiring-velocity|1|0|cron(30 12 ? * SUN *)|1024|600|2026-12-07|1|0|0|108|1
+- `01:37:10` ENG|justhodl-hist-banker|0|1||2048|900|2026-11-03|0|0|0|0|1
+- `01:37:10` ENG|justhodl-historical-analogs|1|0|cron(35 22 ? * MON-FRI *)|1024|300|2026-12-06|5|0|0|212|1
+- `01:37:10` ENG|justhodl-history-api|0|0||256|15|2026-09-11|0|0|0|0|0
+- `01:37:10` ENG|justhodl-history-snapshotter|1|0|cron(5 13 * * ? *)|512|300|2026-09-24|7|0|0|61|2
+- `01:37:10` ENG|justhodl-hkma-monitor|1|0|cron(0 9 * * ? *)|512|300|2026-12-07|7|0|0|109|1
+- `01:37:10` ENG|justhodl-hot-money|1|1|cron(50 9 * * ? *)|256|300|2026-09-19|7|0|0|89|4
+- `01:37:10` ENG|justhodl-hot-stocks-digest|1|1|cron(54 12 * * ? *)|512|300|2026-10-01|7|0|0|2|1
+- `01:37:10` ENG|justhodl-house-ptr-extract|1|0|cron(10 19 * * ? *)|768|240|2026-08-02|7|0|0|2|1
+- `01:37:10` ENG|justhodl-hyperliquid-perps|1|0|cron(10 3 * * ? *)|256|60|2026-06-28|7|0|0|1|2
+- `01:37:10` ENG|justhodl-ici-flows|0|1||256|120|2026-09-30|0|0|0|0|1
+- `01:37:10` ENG|justhodl-ignition|1|0|cron(30 10 * * ? *)|1024|600|2026-12-07|7|0|0|102|1
+- `01:37:10` ENG|justhodl-imf-full|1|1|rate(7 days)|1024|850|2026-11-03|1|0|0|1|2
+- `01:37:10` ENG|justhodl-impact-graph|1|1|cron(10 5 * * ? *)|1536|780|2026-12-07|7|0|0|200|4
+- `01:37:10` ENG|justhodl-implied-prob|1|0|cron(25 22 ? * MON-FRI *)|512|240|2026-12-06|485|0|0|2655|1
+- `01:37:10` ENG|justhodl-import-canary|1|0|cron(1 14 * * ? *)|1024|900|2026-08-16|7|0|0|801|2
+- `01:37:10` ENG|justhodl-import-sentinel|1|0|cron(52 20 * * ? *)|1024|600|2026-11-03|7|0|0|21|2
+- `01:37:10` ENG|justhodl-index-inclusion|1|0|cron(1 13 ? * MON *)|512|600|2026-12-07|1|0|0|1|1
+- `01:37:10` ENG|justhodl-index-recon|1|0|cron(10 14 * * ? *)|512|300|2026-12-07|7|0|0|102|1
+- `01:37:10` ENG|justhodl-indicator-bus|1|0|cron(1 14 * * ? *)|512|120|2026-09-18|7|0|0|6|1
+- `01:37:10` ENG|justhodl-industry-boom|1|0|cron(6 12 * * ? *)|1024|180|2026-09-25|7|0|0|19|2
+- `01:37:10` ENG|justhodl-industry-case|0|0||512|300|2026-10-01|0|0|0|0|1
+- `01:37:10` ENG|justhodl-industry-rotation|1|0|cron(42 23 * * ? *)|1024|700|2026-12-06|7|0|0|1671|1
+- `01:37:10` ENG|justhodl-insider-aggregate|1|0|cron(30 22 ? * MON-FRI *)|512|300|2026-12-07|5|0|0|105|2
+- `01:37:10` ENG|justhodl-insider-buyback-confluence|1|1|cron(0 23 * * ? *)|768|300|2026-12-07|7|0|0|47|1
+- `01:37:10` ENG|justhodl-insider-buys-enriched|1|1|cron(0 10 * * ? *)|256|60|2026-09-09|7|0|0|3|1
+- `01:37:10` ENG|justhodl-insider-cluster-scanner|1|0|cron(50 13 * * ? *)|1536|900|2026-12-07|7|0|0|65|1
+- `01:37:10` ENG|justhodl-insider-industry-cluster|1|1|cron(20 14 * * ? *)|512|300|2026-07-22|7|0|0|2|2
+- `01:37:10` ENG|justhodl-insider-radar|1|0|cron(40 14 * * ? *)|1024|300|2026-12-07|7|0|0|72|1
+- `01:37:10` ENG|justhodl-insider-sell-cluster|1|0|cron(30 23 * * ? *)|768|300|2026-12-07|7|0|0|19|1
+- `01:37:10` ENG|justhodl-insider-trades|1|0|cron(10 21 * * ? *)|512|300|2026-11-26|7|0|0|119|3
+- `01:37:10` ENG|justhodl-institutional-footprint|1|0|cron(10 23 ? * MON-FRI *)|768|240|2026-10-01|5|0|0|10|2
+- `01:37:10` ENG|justhodl-institutions|1|0|cron(22 23 * * ? *)|6144|900|2026-12-07|7|0|0|9657|4
+- `01:37:10` ENG|justhodl-intelligence|1|1|rate(1 day)|256|120|2026-09-19|7|0|0|10|1
+- `01:37:10` ENG|justhodl-interpretation-grader|1|0|cron(0 15 * * ? *)|512|300|2026-12-06|7|0|0|2|2
+- `01:37:10` ENG|justhodl-intraday-pulse|2|0|cron(6 14 ? * MON-FRI *);cron(21 12 * * ? *)|512|50|2026-12-06|492|0|0|173|4
+- `01:37:10` ENG|justhodl-inventory-drawdown|1|1|cron(30 23 ? * TUE *)|512|180|2026-12-07|1|0|0|9|1
+- `01:37:10` ENG|justhodl-inverse-harvester|1|0|cron(10 22 ? * * *)|256|180|2026-10-02|7|0|0|13|0
+- `01:37:10` ENG|justhodl-invest|1|0|cron(0 15 * * ? *)|512|300|2026-09-25|7|0|0|30|2
+- `01:37:10` ENG|justhodl-investor-agents|0|0||512|120|2026-12-07|0|0|0|0|0
+- `01:37:10` ENG|justhodl-investor-lenses|1|0|cron(15 13 * * ? *)|256|60|2026-12-07|7|0|0|25|0
+- `01:37:10` ENG|justhodl-ipo-pipeline|1|0|cron(31 22 * * ? *)|1024|600|2026-12-07|7|0|0|16|1
+- `01:37:10` ENG|justhodl-jh-fusion|1|0|cron(20 5 * * ? *)|1024|300|2026-11-03|7|0|0|15|2
+- `01:37:10` ENG|justhodl-jhsignal-bridge|1|0|cron(28 3 * * ? *)|1024|300|2026-11-03|7|0|0|108|3
+- `01:37:10` ENG|justhodl-journal-grader|1|0|cron(0 14 * * ? *)|256|120|2026-12-07|7|0|0|2|1
+- `01:37:10` ENG|justhodl-jsi-calibrator|1|0|cron(30 9 ? * SUN *)|512|300|2026-09-20|1|0|0|0|1
+- `01:37:10` ENG|justhodl-ka-metrics|1|0|cron(46 13 * * ? *)|512|300|2026-12-06|7|0|0|253|3
+- `01:37:10` ENG|justhodl-katlin|3|1|cron(10 4 ? * TUE-SAT *);cron(30 9 ? * SUN *);cron(51 23 * * ? *)|8192|900|2026-12-06|14|0|0|11086|3
+- `01:37:10` ENG|justhodl-kb-matcher|1|0|cron(13 12 * * ? *)|512|300|2026-09-20|7|0|0|7|1
+- `01:37:10` ENG|justhodl-khalid|1|0|cron(25 3 * * ? *)|1024|180|2026-10-07|7|0|0|89|3
+- `01:37:10` ENG|justhodl-khalid-adaptive|1|0|cron(20 14 ? * * *)|256|60|2026-09-18|7|0|0|3|2
+- `01:37:10` ENG|justhodl-khalid-metrics|0|1||512|300|2026-12-06|7|0|0|306|3
+- `01:37:10` ENG|justhodl-khalid-risk|1|0|cron(20 9 * * ? *)|512|120|2026-10-07|7|0|0|23|1
+- `01:37:10` ENG|justhodl-kill-switch|0|1||256|120|2026-09-09|0|0|0|0|1
+- `01:37:10` ENG|justhodl-korea-trade|1|0|cron(20 3 * * ? *)|512|900|2026-12-07|4|0|0|705|3
+- `01:37:10` ENG|justhodl-labor-leading|1|0|rate(1 day)|512|180|2026-09-09|7|0|0|17|1
+- `01:37:10` ENG|justhodl-lambda-inventory|1|0|cron(0 6 * * ? *)|1024|300|2026-08-05|7|0|0|1387|3
+- `01:37:10` ENG|justhodl-leaders|1|0|cron(50 3 * * ? *)|2048|300|2026-12-07|7|0|0|377|1
+- `01:37:10` ENG|justhodl-leading-markets|1|0|cron(30 22 ? * MON-FRI *)|256|180|2026-12-07|5|0|0|15|2
+- `01:37:10` ENG|justhodl-leadlag-graph|1|0|cron(1 13 * * ? *)|512|300|2026-12-07|7|0|0|36|1
+- `01:37:10` ENG|justhodl-liq-indicators|1|0|cron(7 5 * * ? *)|512|300|2026-10-20|7|0|0|93|3
+- `01:37:10` ENG|justhodl-liquidity-agent|1|0|cron(30 12 * * ? *)|512|300|2026-09-29|7|0|0|209|1
+- `01:37:10` ENG|justhodl-liquidity-capacity|1|0|cron(0 2 * * ? *)|320|150|2026-12-07|7|0|0|3|1
+- `01:37:10` ENG|justhodl-liquidity-credit-engine|1|0|cron(22 18 * * ? *)|512|480|2026-11-03|7|0|0|85|1
+- `01:37:10` ENG|justhodl-liquidity-flow|1|1|rate(1 day)|256|120|2026-09-29|7|0|0|69|1
+- `01:37:10` ENG|justhodl-liquidity-inflection|1|0|cron(8 12 * * ? *)|1536|600|2026-09-19|7|0|0|1078|3
+- `01:37:10` ENG|justhodl-liquidity-profile|1|0|cron(3 22 ? * FRI *)|1024|600|2026-12-06|1|0|0|21|1
+- `01:37:10` ENG|justhodl-liquidity-pulse|1|0|cron(3 16 * * ? *)|512|300|2026-09-26|7|0|0|47|1
+- `01:37:10` ENG|justhodl-liquidity-reversal|1|0|cron(25 4 * * ? *)|512|300|2026-10-20|7|0|0|268|2
+- `01:37:10` ENG|justhodl-live-pulse|1|0|cron(30 21 ? * MON-FRI *)|512|60|2026-12-07|5|0|0|3|2
+- `01:37:10` ENG|justhodl-llm-cost-dashboard|1|0|cron(5 5 * * ? *)|256|120|2026-08-06|7|0|0|1|1
+- `01:37:10` ENG|justhodl-llm-health|1|0|cron(43 4 * * ? *)|256|60|2026-10-01|7|0|0|3|1
+- `01:37:10` ENG|justhodl-lobbying-intel|1|0|cron(0 16 * * ? *)|1024|180|2026-11-03|7|0|0|16|2
+- `01:37:10` ENG|justhodl-lockup-expiration|1|0|cron(3 22 * * ? *)|512|180|2026-12-07|7|0|0|4|1
+- `01:37:10` ENG|justhodl-ma-reversion|1|0|cron(55 12 * * ? *)|1024|600|2026-12-06|7|0|0|163|1
+- `01:37:10` ENG|justhodl-ma-target-predictor|1|0|cron(8 14 ? * SUN *)|512|300|2026-12-07|1|0|0|30|1
+- `01:37:10` ENG|justhodl-ma-tracker|1|1|rate(24 hours)|512|60|2026-12-07|7|0|0|8|1
+- `01:37:10` ENG|justhodl-ma200-reclaim|1|0|cron(30 21 ? * MON-FRI *)|1536|900|2026-12-06|5|0|0|13|2
+- `01:37:10` ENG|justhodl-macro-attribution|1|0|cron(4 14 * * ? *)|512|600|2026-07-29|7|0|0|4|2
+- `01:37:10` ENG|justhodl-macro-calendar|1|1|cron(2 11 * * ? *)|512|300|2026-12-07|7|0|0|5|1
+- `01:37:10` ENG|justhodl-macro-confluence|1|0|cron(53 22 * * ? *)|512|120|2026-09-21|7|0|0|1|1
+- `01:37:10` ENG|justhodl-macro-leads|1|0|cron(20 12 * * ? *)|256|150|2026-12-07|7|0|0|61|1
+- `01:37:10` ENG|justhodl-macro-nowcast|1|0|cron(43 18 * * ? *)|512|300|2026-09-21|11|3|0|36|1
+- `01:37:10` ENG|justhodl-macro-predict|1|0|cron(55 3 * * ? *)|512|300|2026-10-20|7|0|0|18|3
+- `01:37:10` ENG|justhodl-macro-regime|1|0|cron(15 22 * * ? *)|1024|300|2026-12-06|7|0|0|24|1
+- `01:37:10` ENG|justhodl-macro-surprise|1|0|cron(49 21 * * ? *)|512|300|2026-09-09|7|0|0|6|1
+- `01:37:10` ENG|justhodl-magic-formula|1|0|cron(45 22 * * ? *)|1536|900|2026-12-07|7|0|0|594|1
+- `01:37:10` ENG|justhodl-magnitude-distributions|1|0|cron(30 7 * * ? *)|1024|600|2026-05-31|7|0|0|616|1
+- `01:37:10` ENG|justhodl-margin-lending|1|0|cron(0 16 ? * MON-FRI *)|256|180|2026-09-09|5|0|0|47|4
+- `01:37:10` ENG|justhodl-market-extremes|1|0|cron(11 23 * * ? *)|256|60|2026-09-29|7|0|0|51|2
+- `01:37:10` ENG|justhodl-market-internals|1|0|cron(40 12 ? * TUE-SAT *)|3008|900|2026-12-06|5|0|0|3338|2
+- `01:37:10` ENG|justhodl-market-interpreter|0|0||1024|180|2026-09-21|7|0|0|497|8
+- `01:37:10` ENG|justhodl-market-machine|1|0|rate(24 hours)|512|300|2026-09-19|7|0|0|14|2
+- `01:37:10` ENG|justhodl-market-map|1|0|cron(25 14 * * ? *)|1024|900|2026-12-07|487|0|0|2572|4
+- `01:37:10` ENG|justhodl-market-tape|1|0|cron(51 21 * * ? *)|256|120|2026-12-07|7|0|0|5|1
+- `01:37:10` ENG|justhodl-massive-signals|1|0|cron(0 22 * * ? *)|512|120|2026-09-21|7|0|0|48|1
+- `01:37:10` ENG|justhodl-master-allocator|1|0|cron(53 21 * * ? *)|512|180|2026-09-26|7|0|0|23|1
+- `01:37:10` ENG|justhodl-master-ranker|1|0|cron(40 16 ? * MON-FRI *)|1536|900|2026-11-03|5|0|0|71|1
+- `01:37:10` ENG|justhodl-mean-reversion|1|0|cron(30 13 ? * MON-FRI *)|1024|600|2026-12-07|5|0|0|24|1
+- `01:37:10` ENG|justhodl-merger-arb|1|0|cron(40 21 * * ? *)|1024|300|2026-12-07|7|0|0|372|1
+- `01:37:10` ENG|justhodl-merger-arb-risk|1|0|cron(30 3 * * ? *)|256|60|2026-09-09|7|0|0|1|1
+- `01:37:10` ENG|justhodl-meta-improver|1|1|cron(0 22 ? * SUN *)|1024|600|2026-10-01|1|0|0|0|1
+- `01:37:10` ENG|justhodl-meta-labeler|1|0|cron(50 21 * * ? *)|512|300|2026-10-01|7|0|0|0|1
+- `01:37:10` ENG|justhodl-metals-miners|1|0|cron(10 14 * * ? *)|512|300|2026-12-07|7|0|0|12|1
+- `01:37:10` ENG|justhodl-methodology-scout|1|0|rate(7 days)|512|300|2026-08-04|1|0|0|1|3
+- `01:37:10` ENG|justhodl-microcap-float-squeeze|0|1||2048|600|2026-12-07|7|0|0|597|1
+- `01:37:10` ENG|justhodl-miss-calibrator|1|0|cron(15 9 ? * MON *)|512|300|2026-11-03|0|0|0|0|1
+- `01:37:10` ENG|justhodl-miss-detector|1|0|cron(0 1 * * ? *)|1024|600|2026-12-06|7|0|0|23|1
+- `01:37:10` ENG|justhodl-ml-predictions|0|0||512|120|2026-09-09|7|0|0|1|1
+- `01:37:10` ENG|justhodl-momentum-breakout|0|0||1024|300|2026-12-07|7|0|0|137|1
+- `01:37:10` ENG|justhodl-momentum-leaders|1|0|cron(49 9 * * ? *)|1024|300|2026-12-07|7|0|0|65|1
+- `01:37:10` ENG|justhodl-momentum-scanner|0|0||2048|600|2026-12-06|7|0|0|252|1
+- `01:37:10` ENG|justhodl-money-flow-state|1|1|cron(30 23 * * ? *)|1024|300|2026-12-06|7|0|0|89|1
+- `01:37:10` ENG|justhodl-morning-brief-tg|0|0||256|60|2026-09-21|7|0|0|7|1
+- `01:37:10` ENG|justhodl-morning-intelligence|1|0|rate(1 day)|1536|300|2026-10-08|7|0|0|191|3
+- `01:37:10` ENG|justhodl-move-index|1|0|cron(20 13 * * ? *)|128|40|2026-06-09|7|0|0|3|1
+- `01:37:10` ENG|justhodl-multi-tf-convergence|1|0|cron(0 0 * * ? *)|1024|600|2026-12-07|7|0|0|45|1
+- `01:37:10` ENG|justhodl-my-brief|1|0|cron(21 14 * * ? *)|256|90|2026-10-01|7|0|0|5|2
+- `01:37:10` ENG|justhodl-naaim|1|0|cron(30 17 ? * THU,FRI *)|256|90|2026-07-02|2|0|0|0|1
+- `01:37:10` ENG|justhodl-narrative-density-tracker|0|0||512|600|2026-12-06|7|0|0|82|1
+- `01:37:10` ENG|justhodl-narrative-vs-tape|1|0|cron(35 14 * * ? *)|256|60|2026-09-20|7|0|0|1|1
+- `01:37:10` ENG|justhodl-ndx-spx-spread|1|0|cron(45 21 * * ? *)|512|180|2026-12-07|7|0|0|9|1
+- `01:37:10` ENG|justhodl-near-miss-monitor|1|0|cron(30 22 * * ? *)|512|120|2026-09-20|7|0|0|6|1
+- `01:37:10` ENG|justhodl-news-sentiment|1|0|rate(1 day)|512|600|2026-12-07|21|0|0|224|1
+- `01:37:10` ENG|justhodl-news-velocity|1|0|cron(0 5 ? * * *)|512|900|2026-09-09|7|0|0|2392|1
+- `01:37:10` ENG|justhodl-news-wire|1|1|cron(2 11 * * ? *)|512|300|2026-12-07|7|0|0|3|2
+- `01:37:10` ENG|justhodl-nobrainer-rationale|0|0||512|780|2026-10-01|7|0|0|7|1
+- `01:37:10` ENG|justhodl-nobrainer-tracker|0|0||512|300|2026-12-06|7|0|0|6|1
+- `01:37:10` ENG|justhodl-notes-intel|1|0|cron(10 12 * * ? *)|1024|600|2026-10-01|7|0|0|22|4
+- `01:37:10` ENG|justhodl-nowcast-desk|1|0|cron(35 14 * * ? *)|256|120|2026-07-04|7|0|0|8|1
+- `01:37:10` ENG|justhodl-nyfed-cmdi|1|0|cron(20 3 * * ? *)|1024|600|2026-10-09|7|0|0|11|0
+- `01:37:10` ENG|justhodl-nyfed-dealer-survey|1|0|rate(7 days)|512|180|2026-09-09|1|0|0|1|1
+- `01:37:10` ENG|justhodl-nyfed-full-history|1|2|cron(25 5 * * ? *)|1024|300|2026-09-18|7|0|0|15|1
+- `01:37:10` ENG|justhodl-nyfed-hhdc|1|0|cron(0 3 * * ? *)|1024|600|2026-10-09|7|0|0|54|0
+- `01:37:10` ENG|justhodl-nyfed-markets-full|1|3|rate(24 hours)|1024|600|2026-09-18|7|0|0|84|3
+- `01:37:10` ENG|justhodl-nyfed-pd|1|0|cron(36 21 ? * THU,FRI *)|512|420|2026-11-22|2|0|0|22|5
+- `01:37:10` ENG|justhodl-nyfed-repo-deep|1|1|cron(22 5 * * ? *)|1536|600|2026-09-18|7|0|0|189|9
+- `01:37:10` ENG|justhodl-oecd-cli|1|0|cron(36 15 * * ? *)|768|300|2026-09-09|7|0|0|2|1
+- `01:37:10` ENG|justhodl-official-pulse|1|0|cron(3 14 * * ? *)|1024|600|2026-09-19|7|0|0|276|3
+- `01:37:10` ENG|justhodl-ofr-stfm|1|1|rate(24 hours)|1024|600|2026-12-06|8|0|0|233|2
+- `01:37:10` ENG|justhodl-onchain-ratios|1|1|cron(31 15 * * ? *)|768|300|2026-11-26|7|0|0|19|1
+- `01:37:10` ENG|justhodl-opex-calendar|1|1|cron(1 11 * * ? *)|512|90|2026-12-07|487|0|0|175|1
+- `01:37:10` ENG|justhodl-opportunities-research|1|0|cron(30 14 * * ? *)|1024|600|2026-12-07|7|0|0|31|1
+- `01:37:10` ENG|justhodl-opportunity-calibrator|1|1|cron(20 14 * * ? *)|256|240|2026-09-09|7|0|0|72|1
+- `01:37:10` ENG|justhodl-opportunity-engine|1|0|cron(3 14 * * ? *)|1024|600|2026-12-07|7|0|0|397|2
+- `01:37:10` ENG|justhodl-opportunity-screener|1|0|cron(0 14 * * ? *)|256|120|2026-09-28|7|0|0|7|1
+- `01:37:10` ENG|justhodl-options-analytics|1|1|cron(0 13 ? * TUE-SAT *)|1024|300|2026-12-06|485|0|0|8015|2
+- `01:37:10` ENG|justhodl-options-confluence|1|1|cron(20 15 * * ? *)|512|120|2026-10-02|7|0|0|15|1
+- `01:37:10` ENG|justhodl-options-flow|1|3|cron(33 15 * * ? *)|1024|300|2026-12-06|33|0|0|298|1
+- `01:37:10` ENG|justhodl-options-flow-scanner|0|0||2048|600|2026-09-28|7|0|0|2882|1
+- `01:37:10` ENG|justhodl-options-gamma|1|1|cron(30 20 ? * MON-FRI *)|1024|300|2026-12-06|485|0|0|447|1
+- `01:37:10` ENG|justhodl-outcome-checker|1|1|cron(29 21 * * ? *)|1024|900|2026-12-07|21|21|0|18900|0
+- `01:37:10` ENG|justhodl-ownership-feed|1|0|cron(37 21 * * ? *)|1536|300|2026-12-07|7|0|0|266|4
+- `01:37:10` ENG|justhodl-page-ai|1|1|cron(10 5 * * ? *)|512|300|2026-10-01|7|0|0|87|3
+- `01:37:10` ENG|justhodl-page-ai-commentary|1|0|cron(0 14 ? * MON-FRI *)|512|300|2026-11-03|5|0|0|22|0
+- `01:37:10` ENG|justhodl-pair-trades|1|0|cron(20 10 * * ? *)|1024|300|2026-12-07|7|0|0|3|1
+- `01:37:10` ENG|justhodl-pairs-arb|1|0|cron(31 23 * * ? *)|512|300|2026-12-07|7|0|0|72|1
+- `01:37:10` ENG|justhodl-pairs-scanner|1|0|cron(42 14 * * ? *)|256|60|2026-12-06|7|0|0|39|1
+- `01:37:10` ENG|justhodl-paper-book|1|0|cron(30 21 * * ? *)|512|180|2026-12-06|7|0|0|9|1
+- `01:37:10` ENG|justhodl-patent-velocity|1|0|cron(0 17 * * ? *)|512|780|2026-11-03|7|0|0|2268|1
+- `01:37:10` ENG|justhodl-pead-detector|0|0||2048|600|2026-12-07|7|0|0|224|1
+- `01:37:10` ENG|justhodl-peer-comparison|1|0|cron(1 13 * * ? *)|1024|900|2026-12-07|7|0|0|461|1
+- `01:37:10` ENG|justhodl-peru-copper|1|0|cron(3 2 * * ? *)|128|60|2026-07-05|7|0|0|2|1
+- `01:37:10` ENG|justhodl-phase-detector|1|0|cron(42 23 * * ? *)|2048|900|2026-12-06|7|0|0|354|1
+- `01:37:10` ENG|justhodl-physical-econ|1|0|rate(24 hours)|512|300|2026-09-19|7|0|0|15|2
+- `01:37:10` ENG|justhodl-pjm-grid|1|0|rate(24 hours)|1024|300|2026-08-11|7|0|0|104|2
+- `01:37:10` ENG|justhodl-playbook-engine|1|0|cron(0 7 ? * MON *)|1024|300|2026-12-06|1|0|0|3|2
+- `01:37:10` ENG|justhodl-plumbing-aggregator|1|0|cron(21 14 * * ? *)|1024|300|2026-11-26|7|0|0|375|2
+- `01:37:10` ENG|justhodl-plumbing-composite|1|0|cron(45 10 * * ? *)|512|180|2026-08-17|7|0|0|5|2
+- `01:37:10` ENG|justhodl-plumbing-gauges|1|0|cron(50 13 * * ? *)|512|300|2026-12-06|6|0|0|217|1
+- `01:37:10` ENG|justhodl-plumbing-panel|1|0|cron(30 8 * * ? *)|1536|600|2026-09-18|7|0|0|97|3
+- `01:37:10` ENG|justhodl-plumbing-sources|1|0|cron(25 13 * * ? *)|512|180|2026-12-06|5|0|0|9|1
+- `01:37:10` ENG|justhodl-pm-decision|1|0|cron(0 14 ? * MON-FRI *)|256|60|2026-09-25|5|0|0|4|2
+- `01:37:10` ENG|justhodl-pnl-attribution|1|0|cron(0 3 * * ? *)|256|120|2026-12-06|7|0|0|2|2
+- `01:37:10` ENG|justhodl-pnl-tracker|1|0|cron(30 21 ? * MON-FRI *)|512|60|2026-09-09|5|0|0|4|2
+- `01:37:10` ENG|justhodl-political-ai-investigation|1|0|cron(30 11 * * ? *)|512|300|2026-10-01|7|0|0|5|1
+- `01:37:10` ENG|justhodl-political-intel|1|0|cron(2 11 * * ? *)|512|180|2026-12-07|7|0|0|4|1
+- `01:37:10` ENG|justhodl-political-stocks|1|0|cron(0 14 * * ? *)|512|300|2026-11-03|7|0|0|2|3
+- `01:37:10` ENG|justhodl-political-trades|1|0|cron(45 13 ? * MON-FRI *)|256|120|2026-12-07|5|0|0|3|1
+- `01:37:10` ENG|justhodl-polygon-bank|1|0|cron(41 22 * * ? *)|1536|900|2026-11-26|91|0|0|97017|0
+- `01:37:10` ENG|justhodl-polygon-daily-snapshot|1|0|cron(30 21 * * ? *)|1024|180|2026-09-30|7|0|0|13|1
+- `01:37:10` ENG|justhodl-polygon-eod|1|0|cron(10 3 * * ? *)|3008|900|2026-10-25|7|0|0|2773|2
+- `01:37:10` ENG|justhodl-polygon-full|1|0|rate(24 hours)|1024|780|2026-11-03|7|0|0|13|2
+- `01:37:10` ENG|justhodl-polygon-futures-curves|1|1|cron(20 13 * * ? *)|512|900|2026-10-22|7|0|0|2008|2
+- `01:37:10` ENG|justhodl-polygon-fx-regime|1|0|cron(10 13 * * ? *)|512|60|2026-12-06|487|0|0|2859|2
+- `01:37:10` ENG|justhodl-polygon-options-flow|1|0|cron(15 19 ? * MON-FRI *)|4096|900|2026-12-06|5|0|0|3400|2
+- `01:37:10` ENG|justhodl-polygon-today|0|0||512|60|2026-12-01|480|0|0|409|2
+- `01:37:10` ENG|justhodl-port-cargo|1|1|cron(40 12 * * ? *)|1536|780|2026-09-27|13|7|0|1115|2
+- `01:37:10` ENG|justhodl-portfolio-admin|0|0||256|30|2026-11-03|0|0|0|0|0
+- `01:37:10` ENG|justhodl-portfolio-analytics|1|0|cron(0 4 * * ? *)|1024|300|2026-12-07|7|0|0|7|1
+- `01:37:10` ENG|justhodl-portfolio-catalysts|1|0|cron(0 23 * * ? *)|512|120|2026-09-11|7|0|0|30|2
+- `01:37:10` ENG|justhodl-portfolio-risk|1|1|cron(43 23 * * ? *)|1024|300|2026-12-06|7|0|0|11|2
+- `01:37:10` ENG|justhodl-portfolio-sizer|1|1|cron(45 19 * * ? *)|512|180|2026-12-06|7|0|0|3|2
+- `01:37:10` ENG|justhodl-portfolio-snapshot|1|1|cron(40 21 * * ? *)|512|180|2026-12-06|28|28|0|2|1
+- `01:37:10` ENG|justhodl-portwatch|1|0|cron(20 11 * * ? *)|1024|600|2026-09-27|7|0|0|201|2
+- `01:37:10` ENG|justhodl-position-monitor|0|0||256|60|2026-09-09|7|0|0|2|1
+- `01:37:10` ENG|justhodl-position-sizer|1|0|cron(9 6 * * ? *)|256|60|2026-09-29|7|0|0|1|1
+- `01:37:10` ENG|justhodl-position-sizer-v2|0|0||256|60|2026-09-18|7|0|0|1|1
+- `01:37:10` ENG|justhodl-positioning-analog|0|1||768|240|2026-12-07|0|0|0|0|1
+- `01:37:10` ENG|justhodl-post-earnings-mean-rev|1|0|cron(0 0 * * ? *)|1024|540|2026-12-07|7|0|0|60|1
+- `01:37:10` ENG|justhodl-powell-pivot|1|0|cron(0 20 ? * MON-FRI *)|256|60|2026-09-09|5|0|0|0|1
+- `01:37:10` ENG|justhodl-ppi-acceleration|1|0|cron(15 15 * * ? *)|1024|600|2026-09-09|7|0|0|323|1
+- `01:37:10` ENG|justhodl-pre-pump-detector|0|0||1024|300|2026-12-07|7|0|0|191|1
+- `01:37:10` ENG|justhodl-precatalyst-vol-expansion|1|0|cron(30 21 * * ? *)|1024|540|2026-12-07|7|0|0|17|1
+- `01:37:10` ENG|justhodl-predictability|1|0|cron(50 23 * * ? *)|1024|600|2026-12-07|7|0|0|587|1
+- `01:37:10` ENG|justhodl-prediction-markets|0|0||512|900|2026-10-02|0|0|0|0|1
+- `01:37:10` ENG|justhodl-prediction-snapshotter|1|0|cron(0 21 ? * MON-FRI *)|512|60|2026-09-21|5|0|0|4|1
+- `01:37:10` ENG|justhodl-premortem-engine|1|1|cron(50 14 ? * MON-FRI *)|1024|600|2026-10-01|5|0|0|72|2
+- `01:37:10` ENG|justhodl-prepump-alerts-router|1|0|cron(19 14 * * ? *)|512|60|2026-09-21|7|0|0|10|1
+- `01:37:10` ENG|justhodl-prepump-summary|1|0|cron(12 2 * * ? *)|256|60|2026-10-01|7|0|0|6|3
+- `01:37:10` ENG|justhodl-price-redundancy|1|1|cron(0 13 ? * MON-FRI *)|768|300|2026-12-06|5|0|0|15|2
+- `01:37:10` ENG|justhodl-prospective-evaluator|1|0|cron(45 6 * * ? *)|512|300|2026-12-06|7|0|0|35|2
+- `01:37:10` ENG|justhodl-proven-alpha|1|0|cron(40 22 * * ? *)|512|600|2026-07-19|7|0|0|390|1
+- `01:37:10` ENG|justhodl-proven-portfolio|1|0|cron(1 22 ? * * *)|512|300|2026-09-20|7|0|0|6|2
+- `01:37:10` ENG|justhodl-provenance-rollup|1|0|cron(45 5 * * ? *)|1024|180|2026-08-07|7|0|0|2|1
+- `01:37:10` ENG|justhodl-provider-bank|1|0|cron(53 21 * * ? *)|1024|900|2026-10-25|7|0|0|1287|0
+- `01:37:10` ENG|justhodl-provider-catalog|1|0|cron(13 22 * * ? *)|1024|900|2026-10-09|7|0|0|3028|4
+- `01:37:10` ENG|justhodl-provider-coverage|1|0|cron(47 6 * * ? *)|512|120|2026-10-25|7|0|0|3|1
+- `01:37:10` ENG|justhodl-provider-window-sentinel|1|0|cron(3 14 ? * SUN *)|512|600|2026-09-02|1|0|0|43|2
+- `01:37:10` ENG|justhodl-public-archive-index|1|0|cron(58 7 * * ? *)|512|180|2026-09-11|7|0|0|48|23
+- `01:37:10` ENG|justhodl-pump-earnings-nlp|1|0|cron(0 3 * * ? *)|768|180|2026-12-07|7|0|0|3|1
+- `01:37:10` ENG|justhodl-pump-mechanics|1|0|cron(15 13 * * ? *)|768|240|2026-12-07|7|0|0|14|1
+- `01:37:10` ENG|justhodl-pump-positioning|1|0|cron(10 15 * * ? *)|768|300|2026-12-07|7|0|0|15|1
+- `01:37:10` ENG|justhodl-pump-radar-brief|1|0|cron(30 13 * * ? *)|768|300|2026-10-01|7|0|0|16|1
+- `01:37:10` ENG|justhodl-push-api|0|0||256|30|2026-09-09|0|0|0|0|0
+- `01:37:10` ENG|justhodl-put-call-extreme|1|0|cron(52 21 * * ? *)|512|180|2026-09-20|7|0|0|11|1
+- `01:37:10` ENG|justhodl-quality-on-sale|1|0|cron(0 15 * * ? *)|512|120|2026-12-07|7|0|0|8|1
+- `01:37:10` ENG|justhodl-quantum-desk|1|0|cron(55 23 * * ? *)|512|120|2026-09-26|7|0|0|23|2
+- `01:37:10` ENG|justhodl-radar-backtest|1|0|cron(0 6 * * ? *)|512|300|2026-12-07|7|0|0|38|1
+- `01:37:10` ENG|justhodl-rating-change-cluster|1|0|cron(32 23 * * ? *)|512|300|2026-12-07|7|0|0|12|1
+- `01:37:10` ENG|justhodl-readthrough|1|0|cron(11 22 ? * MON-FRI *)|1024|600|2026-12-07|5|0|0|40|3
+- `01:37:10` ENG|justhodl-real-economy-collector|1|0|rate(24 hours)|1024|300|2026-09-09|7|0|0|299|14
+- `01:37:10` ENG|justhodl-rebalance-radar|1|0|cron(35 22 * * ? *)|512|300|2026-12-07|7|0|0|10|2
+- `01:37:10` ENG|justhodl-redflag-alerter|1|0|cron(30 12 * * ? *)|256|60|2026-09-09|7|0|0|2|1
+- `01:37:10` ENG|justhodl-reference-shelf|1|0|cron(20 4 * * ? *)|2048|900|2026-12-02|7|0|0|860|3
+- `01:37:10` ENG|justhodl-refining-stress|1|0|cron(20 13 * * ? *)|512|300|2026-12-07|7|0|0|8|1
+- `01:37:10` ENG|justhodl-regime-anomaly|1|0|rate(1 day)|1024|240|2026-09-09|7|0|0|103|1
+- `01:37:10` ENG|justhodl-regime-composite|0|0||512|300|2026-09-25|7|0|0|25|2
+- `01:37:10` ENG|justhodl-regime-conditional-router|1|0|cron(58 21 * * ? *)|512|60|2026-09-26|7|0|0|8|1
+- `01:37:10` ENG|justhodl-regime-conditional-trust|1|0|cron(0 12 * * ? *)|1024|600|2026-12-06|7|0|0|194|1
+- `01:37:10` ENG|justhodl-regime-engine|1|0|cron(5 13 * * ? *)|512|300|2026-09-08|7|0|0|16|1
+- `01:37:10` ENG|justhodl-regime-map|1|0|cron(0 21 * * ? *)|1024|300|2026-11-24|7|0|0|85|2
+- `01:37:10` ENG|justhodl-regime-playbook|1|0|cron(30 14 * * ? *)|256|60|2026-06-06|7|0|0|1|2
+- `01:37:10` ENG|justhodl-regsho|0|0||512|900|2026-10-02|0|0|0|0|1
+- `01:37:10` ENG|justhodl-reit-nav-discount|1|1|cron(26 14 * * ? *)|1024|540|2026-12-07|7|0|0|24|1
+- `01:37:10` ENG|justhodl-rents-housing|1|0|cron(40 16 * * ? *)|512|300|2026-12-07|5|0|0|77|3
+- `01:37:10` ENG|justhodl-repo|1|1|cron(10 6 * * ? *)|1536|900|2026-11-22|7|0|0|3198|18
+- `01:37:10` ENG|justhodl-repo-lending|1|0|cron(0 16 ? * MON-FRI *)|256|90|2026-09-25|5|0|0|27|1
+- `01:37:10` ENG|justhodl-repo-market|1|0|cron(52 21 * * ? *)|256|240|2026-11-21|7|0|0|19|2
+- `01:37:10` ENG|justhodl-repo-monitor|1|1|cron(10 6 * * ? *)|512|300|2026-09-09|7|0|0|280|1
+- `01:37:10` ENG|justhodl-reports-builder|0|0||512|180|2026-09-09|7|0|0|107|1
+- `01:37:10` ENG|justhodl-research-backtest|0|2||2048|900|2026-10-25|0|0|0|0|1
+- `01:37:10` ENG|justhodl-research-critique|0|0||512|180|2026-10-01|137|0|0|13|0
+- `01:37:10` ENG|justhodl-research-papers|1|0|cron(5 15 * * ? *)|512|600|2026-12-07|7|0|0|4|2
+- `01:37:10` ENG|justhodl-resilience|1|0|cron(37 23 ? * MON-FRI *)|2048|600|2026-12-06|5|0|0|286|1
+- `01:37:10` ENG|justhodl-retail-attention|0|0||512|900|2026-10-02|0|0|0|0|1
+- `01:37:10` ENG|justhodl-retail-sentiment|1|0|cron(10 19 * * ? *)|512|180|2026-12-07|7|0|0|52|4
+- `01:37:10` ENG|justhodl-revenue-acceleration|0|0||1024|600|2026-12-07|7|0|0|11|1
+- `01:37:10` ENG|justhodl-reversal-radar|1|0|cron(30 18 ? * * *)|256|60|2026-09-20|7|0|0|3|2
+- `01:37:10` ENG|justhodl-risk|1|0|cron(40 4 * * ? *)|1536|600|2026-10-09|7|0|0|282|0
+- `01:37:10` ENG|justhodl-risk-gate|1|1|cron(9 12 * * ? *)|1024|600|2026-09-25|7|0|0|180|1
+- `01:37:10` ENG|justhodl-risk-monitor|1|0|cron(30 1 * * ? *)|256|60|2026-09-09|7|0|0|1|1
+- `01:37:10` ENG|justhodl-risk-radar|1|0|cron(30 14 * * ? *)|320|120|2026-09-25|7|0|0|7|1
+- `01:37:10` ENG|justhodl-risk-ratios|1|0|cron(53 21 * * ? *)|256|180|2026-12-06|7|0|0|7|1
+- `01:37:10` ENG|justhodl-risk-regime|1|2|cron(8 22 * * ? *)|512|240|2026-12-06|487|0|0|2862|2
+- `01:37:10` ENG|justhodl-risk-sizer|0|0||256|60|2026-09-11|7|0|0|5|2
+- `01:37:10` ENG|justhodl-rotation-chain|1|0|cron(0 20 * * ? *)|512|300|2026-12-07|7|0|0|135|1
+- `01:37:10` ENG|justhodl-rotation-dashboard|1|0|cron(13 22 * * ? *)|1024|900|2026-12-06|7|0|0|32|2
+- `01:37:10` ENG|justhodl-rotation-radar|1|1|cron(45 13 * * ? *)|512|180|2026-12-06|7|0|0|136|1
+- `01:37:10` ENG|justhodl-russell-recon-frontrun|1|1|cron(30 12 * * ? *)|1024|240|2026-12-07|7|0|0|5|1
+- `01:37:10` ENG|justhodl-rv-iv-scanner|1|1|cron(31 14 * * ? *)|512|120|2026-12-07|7|0|0|15|1
+- `01:37:10` ENG|justhodl-scarcity-radar|1|0|cron(45 22 ? * MON-FRI *)|512|180|2026-09-27|5|0|0|6|1
+- `01:37:10` ENG|justhodl-schedule-liveness|1|0|cron(30 13 * * ? *)|512|600|2026-09-09|7|0|0|73|1
+- `01:37:10` ENG|justhodl-schedule-reconciler|1|0|cron(30 7 * * ? *)|512|300|2026-09-13|7|0|0|63|1
+- `01:37:10` ENG|justhodl-scheduler|20|0|cron(53 17 * * ? *);cron(55 14 * * ? *);cron(6 18 * * ? *);cron(24 21 * * ? *);cron(0 6 * * ? *);cron(0 7 * * ? *);cron(|512|300|2026-09-09|600|0|0|190|0
+- `01:37:10` ENG|justhodl-screen-builder|1|0|cron(8 14 * * ? *)|1024|300|2026-09-09|7|0|0|8|1
+- `01:37:10` ENG|justhodl-screener-alerts|0|0||256|120|2026-09-09|12|0|0|7|1
+- `01:37:10` ENG|justhodl-sdmx-walker|4|0|cron(40 13 * * ? *);rate(24 hours);cron(15 3 ? * SUN *);cron(53 10 * * ? *)|10240|880|2026-10-02|57|0|0|1670|2
+- `01:37:10` ENG|justhodl-search-attention|1|0|cron(0 15 * * ? *)|512|900|2026-08-01|7|0|0|31|2
+- `01:37:10` ENG|justhodl-seasonality|1|0|cron(0 11 ? * MON *)|1024|600|2026-12-06|1|0|0|4|1
+- `01:37:10` ENG|justhodl-sec-10kq|1|0|cron(7 5 * * ? *)|768|300|2026-09-27|7|0|0|36|1
+- `01:37:10` ENG|justhodl-sec-13f|1|0|cron(31 3 * * ? *)|768|300|2026-11-03|7|0|0|6|1
+- `01:37:10` ENG|justhodl-sec-8k|0|1||768|300|2026-09-27|0|0|0|0|1
+- `01:37:10` ENG|justhodl-sec-8k-enrich|1|1|cron(10 12 * * ? *)|512|600|2026-10-02|7|0|0|56|3
+- `01:37:10` ENG|justhodl-sec-bulk|1|2|cron(0 9 ? * MON *)|2048|900|2026-08-11|1|0|0|67|1
+- `01:37:10` ENG|justhodl-sec-datasets|1|0|cron(47 22 * * ? *)|3008|900|2026-11-27|7|0|0|4223|3
+- `01:37:10` ENG|justhodl-sec-filing-diff|1|0|cron(1 12 * * ? *)|1024|600|2026-10-01|7|0|0|111|2
+- `01:37:10` ENG|justhodl-sec-filings-intel|1|0|cron(7 21 * * ? *)|256|600|2026-11-03|7|0|0|37|1
+- `01:37:10` ENG|justhodl-sec-ftd-history|1|0|cron(40 13 * * ? *)|1024|900|2026-12-06|5|0|0|14|2
+- `01:37:10` ENG|justhodl-sec-midas|1|0|rate(24 hours)|2048|900|2026-11-03|7|0|0|296|2
+- `01:37:10` ENG|justhodl-sec-ratios|1|0|cron(10 7 * * ? *)|3008|900|2026-12-02|7|0|0|2523|4
+- `01:37:10` ENG|justhodl-sector-capital-fusion|1|1|cron(37 23 ? * MON-FRI *)|2048|300|2026-12-06|5|0|0|552|1
+- `01:37:10` ENG|justhodl-sector-earnings-diffusion|0|0||1024|300|2026-12-07|7|0|0|42|2
+- `01:37:10` ENG|justhodl-sector-emergence|1|1|cron(5 22 * * ? *)|512|180|2026-12-06|7|0|0|30|1
+- `01:37:10` ENG|justhodl-sector-flow-state|1|1|cron(15 21 ? * MON-FRI *)|2048|300|2026-12-06|5|0|0|586|1
+- `01:37:10` ENG|justhodl-sector-heatmap|1|0|cron(18 19 * * ? *)|512|180|2026-12-07|7|0|0|32|1
+- `01:37:10` ENG|justhodl-sector-rotation|1|2|cron(38 18 * * ? *)|1024|300|2026-12-06|12|4|0|82|1
+- `01:37:10` ENG|justhodl-sector-tilt|0|1||1024|300|2026-12-06|7|0|0|117|1
+- `01:37:10` ENG|justhodl-self-critique|1|0|cron(20 22 * * ? *)|1024|120|2026-08-06|7|0|0|4|1
+- `01:37:10` ENG|justhodl-self-improvement|1|0|cron(30 12 ? * MON-FRI *)|1024|180|2026-12-07|5|0|0|28|1
+- `01:37:10` ENG|justhodl-sellside-views|1|0|cron(4 14 ? * MON,WED,FRI *)|256|60|2026-12-07|3|0|0|0|1
+- `01:37:10` ENG|justhodl-sentiment-surveys|0|0||512|300|2026-10-02|0|0|0|0|1
+- `01:37:10` ENG|justhodl-sequence-alpha-detector|1|0|cron(30 14 * * ? *)|512|60|2026-09-09|7|0|0|4|1
+- `01:37:10` ENG|justhodl-series-extractor|4|0|cron(55 3 * * ? *);cron(55 3 * * ? *);cron(55 3 * * ? *);cron(55 3 * * ? *)|10240|900|2026-10-02|28|0|50|273|0
+- `01:37:10` ENG|justhodl-settlement-fails|1|0|cron(30 21 * * ? *)|256|180|2026-09-29|7|0|0|34|2
+- `01:37:10` ENG|justhodl-setups-push|1|0|cron(45 12 * * ? *)|256|120|2026-09-09|7|0|0|8|0
+- `01:37:10` ENG|justhodl-shadow-lab|1|0|cron(30 21 ? * MON-FRI *)|512|600|2026-12-07|5|0|0|35|1
+- `01:37:10` ENG|justhodl-share-flows|0|1||4096|900|2026-09-26|0|0|0|0|1
+- `01:37:10` ENG|justhodl-share-flows-desk|1|0|cron(20 8 * * ? *)|3008|900|2026-12-03|7|0|0|4823|2
+- `01:37:10` ENG|justhodl-short-book|1|0|cron(56 21 ? * * *)|512|240|2026-12-07|7|0|0|11|1
+- `01:37:10` ENG|justhodl-short-interest|1|2|cron(15 7 ? * * *)|1024|600|2026-10-26|8|0|0|1447|1
+- `01:37:10` ENG|justhodl-short-pressure|1|0|cron(30 12 ? * MON-FRI *)|512|300|2026-09-25|5|0|0|6|1
+- `01:37:10` ENG|justhodl-signal-backtest|1|0|cron(1 16 * * ? *)|512|420|2026-12-07|7|0|0|132|2
+- `01:37:10` ENG|justhodl-signal-board|1|0|cron(15 2 * * ? *)|1024|600|2026-11-03|7|0|0|288|1
+- `01:37:10` ENG|justhodl-signal-fabric|1|1|cron(10 0 * * ? *)|512|300|2026-12-03|7|0|0|47|3
+- `01:37:10` ENG|justhodl-signal-genealogy|1|0|cron(40 6 * * ? *)|2048|600|2026-10-26|42|42|0|22686|2
+- `01:37:10` ENG|justhodl-signal-halflife|1|0|cron(0 6 ? * MON *)|1024|600|2026-09-09|1|0|0|29|2
+- `01:37:10` ENG|justhodl-signal-harvester|2|0|cron(52 9 * * ? *);cron(15 23 * * ? *)|1024|900|2026-12-07|14|0|0|1965|3
+- `01:37:10` ENG|justhodl-signal-logger|1|0|cron(7 22 * * ? *)|256|120|2026-10-02|7|0|0|26|1
+- `01:37:10` ENG|justhodl-signal-optimizer|1|0|cron(50 23 * * ? *)|512|300|2026-08-04|7|0|0|308|1
+- `01:37:10` ENG|justhodl-signal-orthogonality|1|0|cron(45 9 ? * SUN *)|512|180|2026-09-20|1|0|0|0|1
+- `01:37:10` ENG|justhodl-signal-portfolio|0|0||512|600|2026-12-06|7|0|0|8|2
+- `01:37:10` ENG|justhodl-signal-registry-ingest|0|0||256|60|2026-09-09|0|0|0|0|0
+- `01:37:10` ENG|justhodl-signal-scorecard|1|0|cron(30 10 * * ? *)|1536|600|2026-12-07|7|0|0|462|4
+- `01:37:10` ENG|justhodl-singapore-nodx|1|0|cron(20 4 * * ? *)|128|60|2026-07-05|7|0|0|2|1
+- `01:37:10` ENG|justhodl-sizing-engine|1|0|cron(35 14 * * ? *)|1024|900|2026-12-06|7|0|0|348|1
+- `01:37:10` ENG|justhodl-skew-tail-hedging|1|1|cron(31 22 * * ? *)|512|180|2026-12-07|7|0|0|25|1
+- `01:37:10` ENG|justhodl-smart-beta|1|0|cron(15 0 * * ? *)|1024|600|2026-12-07|7|0|0|49|1
+- `01:37:10` ENG|justhodl-smart-money-13f|1|0|cron(3 11 ? * MON *)|256|180|2026-06-19|1|0|0|0|1
+- `01:37:10` ENG|justhodl-smart-money-cluster|1|0|cron(55 16 * * ? *)|1024|300|2026-12-07|14|0|0|111|1
+- `01:37:10` ENG|justhodl-smart-money-holdings|1|1|cron(31 14 * * ? *)|1024|600|2026-12-07|7|0|0|13|1
+- `01:37:10` ENG|justhodl-smart-money-tracker|1|1|cron(0 14 * * ? *)|512|120|2026-12-07|7|0|0|10|1
+- `01:37:10` ENG|justhodl-smart-wake|1|0|cron(10 11 * * ? *)|256|90|2026-09-09|7|0|0|2|1
+- `01:37:10` ENG|justhodl-snb-detail|1|0|cron(40 11 * * ? *)|256|90|2026-09-20|7|0|0|7|1
+- `01:37:10` ENG|justhodl-source-map|1|0|cron(20 12 * * ? *)|512|120|2026-09-11|7|0|0|2|1
+- `01:37:10` ENG|justhodl-sovereign-fiscal|1|1|cron(10 7 * * ? *)|512|240|2026-09-09|7|0|0|69|2
+- `01:37:10` ENG|justhodl-sovereign-stress|1|0|cron(8 12 ? * * *)|1024|600|2026-09-20|7|0|0|583|3
+- `01:37:10` ENG|justhodl-sp500|1|0|cron(3 22 ? * MON-FRI *)|1024|300|2026-08-17|5|0|0|9|2
+- `01:37:10` ENG|justhodl-spac-floor-warrant|1|1|cron(30 14 * * ? *)|512|180|2026-12-07|7|0|0|17|1
+- `01:37:10` ENG|justhodl-spend-governor|1|0|cron(7 * * * ? *)|512|900|2026-11-03|174|0|0|1106|1
+- `01:37:10` ENG|justhodl-spend-governor-canary|0|0||128|5|2026-10-16|0|0|0|0|0
+- `01:37:10` ENG|justhodl-spinoff-desk|1|0|cron(20 13 * * ? *)|1024|300|2026-12-07|7|0|0|47|1
+- `01:37:10` ENG|justhodl-spx-beaters|1|0|cron(36 14 ? * SAT *)|1536|900|2026-12-06|1|0|0|6|3
+- `01:37:10` ENG|justhodl-spx-history|1|0|cron(10 8 ? * SUN *)|512|600|2026-12-07|1|0|0|1|1
+- `01:37:10` ENG|justhodl-spx-ma|1|0|cron(56 21 ? * MON-FRI *)|1024|900|2026-12-07|5|0|0|14|2
+- `01:37:10` ENG|justhodl-squeeze-fuel|1|1|cron(40 21 ? * MON-FRI *)|1024|300|2026-09-25|5|0|0|822|1
+- `01:37:10` ENG|justhodl-squeeze-pretrigger|1|0|cron(32 23 * * ? *)|768|540|2026-12-07|7|0|0|12|1
+- `01:37:10` ENG|justhodl-src-mirror|1|0|rate(24 hours)|1024|900|2026-08-24|7|0|0|1403|6
+- `01:37:10` ENG|justhodl-stablecoin-flow|1|1|cron(0 14 * * ? *)|512|90|2026-11-12|7|0|0|3|2
+- `01:37:10` ENG|justhodl-stakes-harvest|1|0|cron(41 10 * * ? *)|1024|900|2026-11-30|7|0|0|67|2
+- `01:37:10` ENG|justhodl-starmine|1|0|cron(33 23 * * ? *)|1536|900|2026-12-07|7|0|0|1131|1
+- `01:37:10` ENG|justhodl-stealth-accumulation|1|0|cron(0 23 * * ? *)|256|60|2026-10-02|7|0|0|3|1
+- `01:37:10` ENG|justhodl-stealth-flow|1|0|cron(35 21 ? * * *)|256|180|2026-10-02|7|0|0|1|1
+- `01:37:10` ENG|justhodl-stock-ai-research|0|0||512|90|2026-12-07|0|0|0|0|0
+- `01:37:10` ENG|justhodl-stock-analyzer|0|0||512|120|2026-12-07|0|0|0|0|0
+- `01:37:10` ENG|justhodl-stock-buying|1|0|rate(24 hours)|512|300|2026-12-07|7|0|0|131|1
+- `01:37:10` ENG|justhodl-stock-screener|1|0|cron(51 9 * * ? *)|1280|900|2026-12-07|13|0|3|4008|3
+- `01:37:10` ENG|justhodl-stock-valuations|1|0|cron(50 14 * * ? *)|1536|600|2026-12-07|7|0|0|167|2
+- `01:37:10` ENG|justhodl-stock-volatility|1|0|cron(6 4 * * ? *)|2048|900|2026-12-07|13|9|0|1096|1
+- `01:37:10` ENG|justhodl-stock-xray|1|0|cron(35 0 ? * MON-FRI *)|1024|280|2026-09-25|5|0|0|31|1
+- `01:37:10` ENG|justhodl-stocktwits|1|0|cron(15 12 * * ? *)|256|240|2026-06-19|7|0|0|47|1
+- `01:37:10` ENG|justhodl-strategist|1|0|cron(0 14 ? * MON-FRI *)|3008|600|2026-10-08|5|0|0|197|1
+- `01:37:10` ENG|justhodl-strategy-portfolio|1|0|cron(20 12 ? * SUN *)|1024|600|2026-12-07|1|0|0|21|1
+- `01:37:10` ENG|justhodl-streaming-fanout|1|0|cron(16 20 ? * MON-FRI *)|512|300|2026-11-03|5|0|0|7|9
+- `01:37:10` ENG|justhodl-strength|1|0|cron(40 3 * * ? *)|2048|900|2026-12-07|7|0|0|1336|2
+- `01:37:10` ENG|justhodl-stress-index|1|0|cron(5 15 * * ? *)|512|300|2026-10-02|7|0|0|78|3
+- `01:37:10` ENG|justhodl-stress-loadings|1|0|cron(17 14 * * ? *)|1024|300|2026-12-07|7|0|0|32|1
+- `01:37:10` ENG|justhodl-stress-scenarios|1|0|cron(42 15 ? * * *)|256|60|2026-09-20|7|0|0|9|1
+- `01:37:10` ENG|justhodl-stress-simulator|0|0||512|30|2026-09-21|24|0|0|4|0
+- `01:37:10` ENG|justhodl-structural-pre-signals|1|0|cron(20 11 * * ? *)|512|120|2026-12-07|7|0|0|15|1
+- `01:37:10` ENG|justhodl-student-rsi|1|1|cron(0 13 ? * MON-FRI *)|512|120|2026-11-03|0|0|0|0|0
+- `01:37:10` ENG|justhodl-subscribe|0|0||128|10|2026-07-06|0|0|0|0|0
+- `01:37:10` ENG|justhodl-supabase-keepalive|1|0|cron(6 8 * * ? *)|128|30|2026-09-08|7|0|0|1|1
+- `01:37:10` ENG|justhodl-supply-chain-graph|1|1|cron(6 22 ? * * *)|512|300|2026-12-07|7|0|0|34|2
+- `01:37:10` ENG|justhodl-supply-chain-linkage|1|0|cron(1 15 * * ? *)|1024|600|2026-12-07|7|0|0|253|1
+- `01:37:10` ENG|justhodl-supply-inflection-scanner|0|0||1024|300|2026-12-07|7|0|0|58|1
+- `01:37:10` ENG|justhodl-switzerland|1|0|cron(30 6 * * ? *)|512|180|2026-09-09|7|0|0|21|1
+- `01:37:10` ENG|justhodl-symbol-dictionary|1|1|cron(0 5 ? * SUN *)|2048|900|2026-12-07|1|0|0|340|1
+- `01:37:10` ENG|justhodl-symbol-feed|1|0|cron(30 11 * * ? *)|512|300|2026-10-08|7|0|0|880|1
+- `01:37:10` ENG|justhodl-symbol-resolver|1|0|cron(6 14 * * ? *)|512|600|2026-07-29|7|0|0|97|2
+- `01:37:10` ENG|justhodl-symbology-master|1|0|cron(15 5 * * ? *)|1024|120|2026-10-25|7|0|0|257|2
+- `01:37:10` ENG|justhodl-symdir|7|0|cron(33 23 ? * MON-FRI *);cron(40 5 * * ? *);cron(11 14 ? * MON-FRI *);cron(31 23 * * ? *);cron(12 14 ? * MON-FRI *);cro|6144|900|2026-12-07|22095|0|3|179090|9
+- `01:37:10` ENG|justhodl-sympathetic-momentum|1|0|cron(33 23 * * ? *)|1024|540|2026-12-07|7|0|0|80|1
+- `01:37:10` ENG|justhodl-synthetic-monitor|0|0||512|60|2026-09-09|7|0|0|7|2
+- `01:37:10` ENG|justhodl-system-signal-logger|1|0|cron(26 12 * * ? *)|512|300|2026-12-07|7|0|0|10|0
+- `01:37:10` ENG|justhodl-systemic-stress|1|0|cron(8 12 * * ? *)|256|150|2026-09-09|13|9|0|437|1
+- `01:37:10` ENG|justhodl-tail-hedge|1|0|cron(30 4 * * ? *)|256|60|2026-09-20|7|0|0|2|2
+- `01:37:10` ENG|justhodl-tail-risk|1|1|cron(35 21 * * ? *)|512|180|2026-12-07|487|0|0|1000|2
+- `01:37:10` ENG|justhodl-taiwan-moea|1|0|cron(3 6 * * ? *)|256|120|2026-12-07|8|0|0|25|1
+- `01:37:10` ENG|justhodl-taiwan-revenue|1|0|cron(30 10 * * ? *)|1024|900|2026-12-07|7|0|0|2038|4
+- `01:37:10` ENG|justhodl-talent-migration|1|0|cron(5 13 * * ? *)|512|150|2026-12-07|7|0|0|21|1
+- `01:37:10` ENG|justhodl-tape-reader|0|0||512|240|2026-12-07|7|0|0|29|1
+- `01:37:10` ENG|justhodl-tape-truth|0|0||512|300|2026-12-07|0|0|0|0|3
+- `01:37:10` ENG|justhodl-tax-plan|1|1|cron(45 11 ? * * *)|512|30|2026-09-09|25|0|0|3|1
+- `01:37:10` ENG|justhodl-te-feed|1|0|rate(24 hours)|512|300|2026-08-01|7|0|0|3|1
+- `01:37:10` ENG|justhodl-te-fred-mirror|1|0|cron(44 8 * * ? *)|768|580|2026-08-15|7|0|0|607|3
+- `01:37:10` ENG|justhodl-technical-overlays|1|0|cron(10 21 * * ? *)|256|90|2026-12-07|7|0|0|14|0
+- `01:37:10` ENG|justhodl-telegram-bot|1|0|cron(44 11 * * ? *)|256|90|2026-10-02|7|0|0|9|1
+- `01:37:10` ENG|justhodl-tenor-signal-interpreter|0|0||512|120|2026-10-08|0|0|0|0|1
+- `01:37:10` ENG|justhodl-term-premium|1|0|cron(45 13 ? * MON-FRI *)|1024|300|2026-09-30|5|0|0|359|1
+- `01:37:10` ENG|justhodl-theme-cascade|1|0|cron(35 18 * * ? *)|512|60|2026-10-01|7|0|0|13|1
+- `01:37:10` ENG|justhodl-theme-cascade-backtest|1|0|cron(53 22 * * ? *)|256|30|2026-10-01|7|0|0|8|1
+- `01:37:10` ENG|justhodl-theme-classifier|1|0|cron(1 15 * * ? *)|512|180|2026-12-07|7|0|0|18|2
+- `01:37:10` ENG|justhodl-theme-detector|0|0||1024|300|2026-12-07|7|0|0|278|1
+- `01:37:10` ENG|justhodl-theme-rotation|1|1|cron(30 13 * * ? *)|512|240|2026-12-07|7|0|0|15|1
+- `01:37:10` ENG|justhodl-theme-rotation-engine|0|0||1024|900|2026-12-07|7|0|0|125|2
+- `01:37:10` ENG|justhodl-theme-second-wave|1|0|cron(5 14 * * ? *)|512|300|2026-12-07|7|0|0|38|1
+- `01:37:10` ENG|justhodl-theme-tier-classifier|0|0||1024|600|2026-12-07|7|0|0|17|1
+- `01:37:10` ENG|justhodl-thesis-engine|1|1|cron(45 22 ? * TUE-SAT *)|3008|900|2026-12-07|5|0|0|11460|2
+- `01:37:10` ENG|justhodl-tic-flows|1|1|cron(45 21 * * ? *)|512|300|2026-09-19|7|0|0|37|2
+- `01:37:10` ENG|justhodl-tic-full|1|0|rate(24 hours)|1536|780|2026-08-26|7|0|0|1597|2
+- `01:37:10` ENG|justhodl-ticker-360|1|1|cron(20 18 * * ? *)|1024|600|2026-10-07|7|0|0|446|2
+- `01:37:10` ENG|justhodl-ticker-deep-research|1|0|cron(49 9 * * ? *)|512|180|2026-10-01|7|0|0|1|1
+- `01:37:10` ENG|justhodl-ticker-trends|1|0|cron(0 21 * * ? *)|256|600|2026-12-07|7|0|0|162|1
+- `01:37:10` ENG|justhodl-ticket-ai-rationale|1|0|cron(5 15 * * ? *)|512|180|2026-10-01|7|0|0|0|1
+- `01:37:10` ENG|justhodl-tiingo-news|1|0|cron(45 20 ? * MON-FRI *)|512|600|2026-08-04|5|0|0|21|1
+- `01:37:10` ENG|justhodl-top-signals|1|0|cron(10 3 * * ? *)|512|300|2026-10-20|7|0|0|661|3
+- `01:37:10` ENG|justhodl-track-record|1|0|cron(0 13 * * ? *)|512|180|2026-09-09|7|0|0|30|1
+- `01:37:10` ENG|justhodl-trade-evaluator|1|1|cron(0 23 * * ? *)|1024|600|2026-12-07|7|0|0|41|1
+- `01:37:10` ENG|justhodl-trade-journal|0|0||256|60|2026-12-07|0|0|0|0|2
+- `01:37:10` ENG|justhodl-trade-logger|1|1|cron(50 20 * * ? *)|512|240|2026-12-07|7|0|0|9|0
+- `01:37:10` ENG|justhodl-trade-map|1|0|cron(10 13 * * ? *)|512|120|2026-11-29|7|0|0|10|1
+- `01:37:10` ENG|justhodl-trade-nowcast|1|0|cron(4 14 * * ? *)|512|180|2026-09-27|7|0|0|50|1
+- `01:37:10` ENG|justhodl-trade-ticket-monitor|1|0|cron(10 20 ? * MON-FRI *)|512|60|2026-12-07|485|0|0|22|2
+- `01:37:10` ENG|justhodl-trade-tickets|1|0|cron(25 19 ? * MON-FRI *)|512|180|2026-12-07|5|0|0|5|1
+- `01:37:10` ENG|justhodl-tradingview|3|0|cron(7 22 * * ? *);cron(57 20 * * ? *);cron(55 11 * * ? *)|2048|900|2026-12-07|21|0|0|10318|1
+- `01:37:10` ENG|justhodl-transcript-indexer|0|1||3008|900|2026-09-09|0|0|0|0|1
+- `01:37:10` ENG|justhodl-transcript-query|1|0|cron(15 7 ? * MON *)|1024|30|2026-09-09|1|0|0|0|0
+- `01:37:10` ENG|justhodl-treasury-fiscal-full|1|0|cron(55 5 * * ? *)|1024|300|2026-09-18|7|0|0|115|1
+- `01:37:10` ENG|justhodl-treasury-noise|1|1|cron(30 13 ? * TUE-SAT *)|512|180|2026-09-09|5|0|0|62|2
+- `01:37:10` ENG|justhodl-treasury-rehypo|1|0|cron(32 23 ? * MON-FRI *)|512|180|2026-09-19|5|0|0|11|3
+- `01:37:10` ENG|justhodl-trend-engine|1|0|cron(50 23 * * ? *)|256|120|2026-12-07|7|0|0|15|1
+- `01:37:10` ENG|justhodl-trend-reversal|1|0|cron(50 20 ? * MON-FRI *)|512|240|2026-12-07|35|0|0|375|3
+- `01:37:10` ENG|justhodl-tv-bars|3|1|cron(58 23 * * ? *);cron(30 2 * * ? *);cron(52 22 ? * MON-FRI *)|1024|600|2026-12-07|3036|0|0|1836|4
+- `01:37:10` ENG|justhodl-tv-notes-crawler|1|0|cron(0 6 * * ? *)|1024|900|2026-07-13|7|0|0|183|2
+- `01:37:10` ENG|justhodl-tv-notes-ingest|0|0||1024|300|2026-09-26|0|0|0|0|6
+- `01:37:10` ENG|justhodl-tv-watchlist-tracker|1|1|cron(30 6 * * ? *)|512|240|2026-12-07|7|0|0|122|2
+- `01:37:10` ENG|justhodl-tv-workbench|1|0|cron(55 12 * * ? *)|1024|300|2026-09-11|7|0|0|11|1
+- `01:37:10` ENG|justhodl-ultimate-orchestrator|0|0||1024|30|2026-10-08|60|0|19|485|0
+- `01:37:10` ENG|justhodl-universe-builder|0|0||512|420|2026-12-07|7|0|0|17|1
+- `01:37:10` ENG|justhodl-universe-discovery|1|0|cron(10 12 * * ? *)|512|120|2026-12-07|7|0|0|6|2
+- `01:37:10` ENG|justhodl-upside-radar|1|0|cron(35 13 * * ? *)|1024|900|2026-12-07|7|0|0|42|2
+- `01:37:10` ENG|justhodl-upside-thesis|1|0|cron(46 7 * * ? *)|512|600|2026-10-01|7|0|0|19|1
+- `01:37:10` ENG|justhodl-us-cycle|1|0|cron(20 12 * * ? *)|768|600|2026-12-07|7|0|0|16|1
+- `01:37:10` ENG|justhodl-us-eod|1|0|cron(44 2 * * ? *)|1024|300|2026-11-30|7|0|0|45|2
+- `01:37:10` ENG|justhodl-us10y-sentinel|1|0|cron(20 20 * * ? *)|512|300|2026-09-26|7|0|0|49|1
+- `01:37:10` ENG|justhodl-usaspending|0|0||512|900|2026-10-02|0|0|0|0|1
+- `01:37:10` ENG|justhodl-usd-funding|1|0|cron(20 22 ? * MON-FRI *)|1024|420|2026-08-20|5|0|0|146|1
+- `01:37:10` ENG|justhodl-usgov-direct|1|0|cron(1 14 * * ? *)|1024|600|2026-09-18|7|0|0|178|20
+- `01:37:10` ENG|justhodl-uspto-patents|0|0||512|900|2026-10-02|0|0|0|0|1
+- `01:37:10` ENG|justhodl-valuations-agent|1|0|cron(35 1 * * ? *)|512|120|2026-12-07|7|0|0|30|1
+- `01:37:10` ENG|justhodl-velocity-acceleration|1|0|cron(30 18 * * ? *)|1024|300|2026-10-01|7|0|0|58|2
+- `01:37:10` ENG|justhodl-vintage-fred|1|0|cron(2 13 * * ? *)|1536|900|2026-09-19|7|0|0|1626|1
+- `01:37:10` ENG|justhodl-vix-backwardation-trigger|1|1|cron(15 13 * * ? *)|256|60|2026-12-07|8|0|0|4|1
+- `01:37:10` ENG|justhodl-vix-curve|1|1|cron(1 23 ? * MON-FRI *)|512|120|2026-09-09|5|0|0|4|2
+- `01:37:10` ENG|justhodl-vix9d-vix-inversion|1|0|cron(31 21 * * ? *)|512|180|2026-12-07|7|0|0|6|1
+- `01:37:10` ENG|justhodl-vol-radar|1|0|cron(0 18 * * ? *)|256|60|2026-09-28|7|0|0|2|2
+- `01:37:10` ENG|justhodl-vol-regime|0|0||512|240|2026-12-07|7|0|0|29|2
+- `01:37:10` ENG|justhodl-vol-surface|1|1|cron(30 13 * * ? *)|256|300|2026-09-20|8|0|0|65|2
+- `01:37:10` ENG|justhodl-vol-target-unwind|1|0|cron(25 13 * * ? *)|512|90|2026-12-07|7|0|0|15|1
+- `01:37:10` ENG|justhodl-volatility-squeeze-hunter|0|0||1024|600|2026-12-07|7|0|0|20|1
+- `01:37:10` ENG|justhodl-vrp|1|0|cron(6 23 * * ? *)|256|60|2026-12-07|7|0|0|53|2
+- `01:37:10` ENG|justhodl-vvix-vov-regime|1|0|cron(3 22 * * ? *)|512|180|2026-12-07|7|0|0|6|1
+- `01:37:10` ENG|justhodl-warm-bridge|1|0|cron(6 14 * * ? *)|1024|300|2026-09-18|7|0|0|36|5
+- `01:37:10` ENG|justhodl-warroom-weights|1|0|cron(10 7 1 * ? *)|1024|900|2026-12-07|0|0|0|0|3
+- `01:37:10` ENG|justhodl-watchlist|0|0||256|30|2026-09-11|0|0|0|0|1
+- `01:37:10` ENG|justhodl-watchlist-debate|0|0||512|900|2026-12-07|7|0|0|4|1
+- `01:37:10` ENG|justhodl-wave-signal-logger|1|0|cron(23 12 * * ? *)|512|300|2026-12-07|7|0|0|21|0
+- `01:37:10` ENG|justhodl-wealth-plan|0|0||1024|60|2026-09-09|11|0|0|86|1
+- `01:37:10` ENG|justhodl-weekly-ai-review|1|0|cron(16 14 ? * SUN *)|768|180|2026-10-01|1|0|0|2|1
+- `01:37:10` ENG|justhodl-whales|1|0|cron(10 13 ? * MON *)|1024|600|2026-12-07|1|0|0|9|1
+- `01:37:10` ENG|justhodl-whats-changed|0|0||512|300|2026-09-25|7|0|0|27|2
+- `01:37:10` ENG|justhodl-wl-engines|1|0|cron(30 22 ? * TUE-SAT *)|3008|900|2026-12-07|5|0|0|9909|3
+- `01:37:10` ENG|justhodl-wl-fusion|1|1|cron(48 22 * * ? *)|512|240|2026-09-21|7|0|0|5|1
+- `01:37:10` ENG|justhodl-wl-series-api|0|0||2048|60|2026-07-13|1|0|0|0|0
+- `01:37:10` ENG|justhodl-world-data|1|0|cron(40 4 * * ? *)|3008|900|2026-11-29|7|0|0|14|3
+- `01:37:10` ENG|justhodl-world-uncertainty-index|1|0|cron(20 2 ? * MON,THU *)|1024|600|2026-10-09|2|0|0|41|0
+- `01:37:10` ENG|justhodl-worldbank-full|2|0|cron(0 1 1 * ? *);cron(20 3 * * ? *)|1024|850|2026-11-03|7|0|0|6|4
+- `01:37:10` ENG|justhodl-worldbank-wgi|1|0|cron(5 3 ? * MON *)|1024|600|2026-10-09|1|0|0|50|0
+- `01:37:10` ENG|justhodl-xbrl-fundamentals|1|1|cron(0 6 ? * SUN *)|2048|900|2026-10-02|1|0|0|1682|2
+- `01:37:10` ENG|justhodl-yen-carry|1|0|cron(2 12 * * ? *)|512|420|2026-09-19|7|0|0|109|2
+- `01:37:10` ENG|justhodl-yield-curve|1|0|cron(52 13 * * ? *)|512|600|2026-09-26|7|0|0|135|1
+- `01:37:10` ENG|macro-financial-intelligence|1|0|rate(1 day)|512|900|2026-11-02|67|0|0|8|1
+- `01:37:10` ENG|manufacturing-global-agent|1|0|cron(30 18 ? * MON-FRI *)|512|180|2026-09-17|52|0|8|248|1
+- `01:37:10` ENG|nasdaq-datalink-agent|0|0||512|120|2026-09-09|15|0|0|31|0
+- `01:37:10` ENG|news-sentiment-agent|0|0||512|30|2026-10-08|60|0|0|0|0
+- `01:37:10` ENG|ofrapi|0|0||512|120|2026-10-08|0|0|0|0|1
+- `01:37:10` ENG|openbb-system2-api|0|0||1024|30|2026-10-08|8|0|0|5|0
+- `01:37:10` ENG|openbb-websocket-broadcast|0|0||512|60|2026-09-21|55|0|0|12|0
+- `01:37:10` ENG|openbb-websocket-handler|0|0||256|30|2026-09-09|295|0|0|3|0
+- `01:37:10` ENG|permanent-market-intelligence|0|0||512|60|2026-10-08|7|0|0|32|0
+- `01:37:10` ENG|scrapeMacroData|0|0||3008|900|2026-08-01|7|0|0|0|0
+- `01:37:10` ENG|securities-banking-agent|0|0||512|300|2026-10-08|59|0|15|526|0
+- `01:37:10` ENG|treasury-api|1|0|cron(0 10 ? * MON,THU *)|512|60|2026-11-02|83|0|0|3|1
+- `01:37:10` ENG|treasury-auto-updater|0|0||128|3|2026-11-03|0|0|0|0|0
+- `01:37:10` ENG|volatility-monitor-agent|0|0||512|300|2026-10-08|47|0|13|369|0
+- `01:37:10` ENG|xccy-basis-agent|0|0||512|300|2026-10-08|66|0|8|280|0
+## newest error per failing public engine (ERR|name|class|first line)
+
+- `01:37:10` ERR|bls-labor-agent|none-found|
+- `01:37:10` ERR|justhodl-campaign-scan|none-found|
+- `01:37:10` ERR|justhodl-credit-before-equity|none-found|
+- `01:37:10` ERR|justhodl-cycle-clock|none-found|
+- `01:37:10` ERR|justhodl-data-census|none-found|
+- `01:37:11` ERR|justhodl-esma-ratings|none-found|
+- `01:37:11` ERR|justhodl-estimate-revisions|none-found|
+- `01:37:11` ERR|justhodl-forensic-screen|none-found|
+- `01:37:11` ERR|justhodl-freight-pulse|none-found|
+- `01:37:11` ERR|justhodl-macro-nowcast|none-found|
+- `01:37:11` ERR|justhodl-outcome-checker|none-found|
+- `01:37:11` ERR|justhodl-port-cargo|none-found|
+- `01:37:11` ERR|justhodl-sector-rotation|none-found|
+- `01:37:11` ERR|justhodl-signal-genealogy|none-found|
+- `01:37:11` ERR|justhodl-stock-volatility|none-found|
+- `01:37:11` ERR|justhodl-systemic-stress|none-found|
+- `01:37:11` failing engines (7 d): 16 public, 1 private (counts only)
+## documents (DOC|engine|key|age_h|bytes|monitor|fields|table|rows|empty_share|status|flags)
+
+- `01:37:12` DOC|bea-economic-agent|data/bea-economic.json|0.9|971|FRESH|10||0|||
+- `01:37:12` DOC|bls-labor-agent|data/bls-employment.json|0.9|463838|FRESH|10|national{}|58|0.03||
+- `01:37:12` DOC|bls-labor-agent|data/bls-labor.json|0.9|3648|FRESH|10|labor_market{}|9|0.00||
+- `01:37:12` DOC|census-economic-agent|data/census-economic.json|0.9|1682|FRESH|8|retail{}|7|0.00||
+- `01:37:12` DOC|cftc-futures-positioning-agent|data/cftc-all-cache.json|3.7|89454|FRESH|6|data{}|29|0.00||
+- `01:37:12` DOC|ecb-auto-updater|ecb_data.json|ABSENT|||MISSING|||||
+- `01:37:12` DOC|ecb-data-daily-updater|ecb_data.json|ABSENT|||MISSING|||||
+- `01:37:12` DOC|eia-energy-agent|data/eia-energy.json|13.9|41415|FRESH|14|inventories_production{}|8|0.00||
+- `01:37:12` DOC|fmp-fundamentals-agent|data/fmp-market-snapshot-last-good.json|1.9|34579|FRESH|19|movers.gainers|50|0.00|READY|
+- `01:37:12` DOC|justhodl-13f-book|data/13f-book.json|9.0|2438757|FRESH|20|book.review.unclassified_etfs|150|0.14||
+- `01:37:12` DOC|justhodl-13f-book|data/13f-etf-classes-learned.json|129.2|483657|SOURCE_STALE|10|by_ticker{}|3033|0.30||
+- `01:37:12` DOC|justhodl-13f-book|data/13f-security-master.json|129.9|3493808|SOURCE_STALE|9|by_cusip{}|9951|0.00||
+- `01:37:12` DOC|justhodl-13f-book|data/13f-tickers.json|9.0|1150154|FRESH|11||0|||
+- `01:37:12` DOC|justhodl-13f-clone-alpha|13f/clone-holdings-cache.json|89.1|56970|UNKNOWN|18|BERKSHIRE._hist|13|0.00||
+- `01:37:12` DOC|justhodl-13f-clone-alpha|13f/clone-price-cache.json|89.1|8037477|UNKNOWN||||||
+- `01:37:12` DOC|justhodl-13f-clone-alpha|data/13f-clone-alpha.json|89.1|26925|FRESH|10|managers{}|18|0.00|COMPLETE|
+- `01:37:12` DOC|justhodl-13f-harvest|data/warm/13f-harvest/_state/state.json.gz|16.2|79728|None|7||0|||
+- `01:37:12` DOC|justhodl-13f-harvest|data/warm/13f-harvest/manifest.json|16.2|1519|FRESH|23|by_quarter{}|8|0.00||
+- `01:37:12` DOC|justhodl-13f-positions|data/13f-by-ticker.json|9.9|57109|FRESH|33|by_fund{}|18|0.07||
+- `01:37:12` DOC|justhodl-13f-positions|data/13f-cusip-map.json|1970.5|1667330|UNKNOWN|9543|_adj{}|502|0.00||
+- `01:37:12` DOC|justhodl-13f-positions|data/13f-desk.json|9.9|57163|FRESH|36|by_fund{}|18|0.07||
+- `01:37:12` DOC|justhodl-13f-positions|data/13f-flows-by-ticker.json|9.9|57126|FRESH|34|by_fund{}|18|0.07||
+- `01:37:12` DOC|justhodl-13f-positions|data/13f-positions.json|9.9|57177|FRESH|37|by_fund{}|18|0.07||
+- `01:37:12` DOC|justhodl-13f-positions|data/13f-price-anchors.json|1970.5|663539|UNKNOWN|8379||0|||
+- `01:37:12` DOC|justhodl-13f-positions|data/13f-state/first-seen.json|1970.5|432683|UNKNOWN|4|names{}|7871|0.00||
+- `01:37:12` DOC|justhodl-13f-positions|data/holdings-research.json|9.9|20955|FRESH|24|funds{}|18|0.06||
+- `01:37:12` DOC|justhodl-13f-price-divergence|data/13f-price-divergence.json|4.3|1481|FRESH|18||0||INSUFFICIENT_DATA|
+- `01:37:12` DOC|justhodl-52wk-quality-breakout|data/52wk-quality-breakout.json|3.6|5583|FRESH|12|picks|4|0.00|QUALITY_BREAKOUT_ACTIVE|
+- `01:37:12` DOC|justhodl-a2a-bus|data/a2a/cli-sessions.json|3054.3|205|UNKNOWN|1||0|||
+- `01:37:12` DOC|justhodl-a2a-bus|data/a2a/decisions.json|3074.9|460|UNKNOWN|1|decisions|2|0.17||
+- `01:37:12` DOC|justhodl-a2a-bus|data/a2a/patches.json|3070.6|962|UNKNOWN|1|patches|3|0.00||
+- `01:37:12` DOC|justhodl-a2a-bus|data/a2a/registry.json|3011.3|1787|UNKNOWN|1|providers{}|6|0.00||
+- `01:37:12` DOC|justhodl-a2a-bus|data/a2a/stalled.json|3009.7|20102|UNKNOWN|1|stalled|100|0.00||
+- `01:37:12` DOC|justhodl-a2a-bus|data/a2a/tasks.json|3011.2|69267|UNKNOWN|2|tasks{}|80|0.01||
+- `01:37:12` DOC|justhodl-a2a-bus|data/a2a/threads/0805201645.json|3030.2|79559|UNKNOWN|7|turns|48|0.27|stalled|
+- `01:37:12` DOC|justhodl-a2a-bus|data/audit/approvals.json|3042.3|2958|SOURCE_STALE|4|decided|4|0.00||
+- `01:37:12` DOC|justhodl-aaii-sentiment|data/aaii-sentiment.json|8.9|16038|FRESH|29|history|22|0.00||
+- `01:37:12` DOC|justhodl-ab-test|data/ab-test-results.json|9.6|665|FRESH|7||0|||
+- `01:37:12` DOC|justhodl-accum-composite|data/accum-composite.json|4.1|4132|FRESH|17|weights{}|5|0.00|INSUFFICIENT_DATA|
+- `01:37:12` DOC|justhodl-accumulation-radar|data/_cycle/pv.json|3.8|4840034|None|4|tickers{}|494|0.00||
+- `01:37:12` DOC|justhodl-accumulation-radar|data/accumulation-radar.json|3.8|125873|FRESH|29|etf_phases{}|35|0.24||
+- `01:37:12` DOC|justhodl-actions-index|data/warm/massive-standin/_index/actions-manifest.json|21.9|1043|FRESH|8||0|||
+- `01:37:12` DOC|justhodl-actions-index|data/warm/massive-standin/_index/actions-state.json.gz|21.9|383561|None|4||0|||
+- `01:37:12` DOC|justhodl-actions-index|data/warm/massive-standin/splits-recent/latest.json.gz|21.9|9539|None|5|results|1218|0.00||
+- `01:37:12` DOC|justhodl-activist-13d|data/activist-13d.json|2931.6|3958|SOURCE_STALE|19|trigger_conditions|4|0.00|QUIET|
+- `01:37:12` DOC|justhodl-activist-filings-scanner|data/activist-filings-state.json|1790.6|70|SOURCE_STALE|2||0|||
+- `01:37:13` DOC|justhodl-activist-filings-scanner|data/activist-filings.json|14.6|3769321|FRESH|34|mapping_population.records|10338|0.00|RESEARCH_ONLY|
+- `01:37:13` DOC|justhodl-activist-radar|data/activist-radar.json|ABSENT|||MISSING|||||
+- `01:37:13` DOC|justhodl-activity-nowcast|data/activity-nowcast.json|13.1|2564795|FRESH|24|weekly_context.trail|156|0.33||
+- `01:37:13` DOC|justhodl-ai|ai/catalog.json|ABSENT|||MISSING|||||
+- `01:37:13` DOC|justhodl-ai|ai/control.json|ABSENT|||MISSING|||||
+- `01:37:13` DOC|justhodl-ai|ai/cost/mtd-sagemaker.json|ABSENT|||MISSING|||||
+- `01:37:13` DOC|justhodl-ai|ai/datasets/brain/latest.json|ABSENT|||MISSING|||||
+- `01:37:13` DOC|justhodl-ai|ai/market-read/anthropic-health.json|ABSENT|||MISSING|||||
+- `01:37:13` DOC|justhodl-ai|ai/policy.json|ABSENT|||MISSING|||||
+- `01:37:13` DOC|justhodl-ai|ai/pricing.json|ABSENT|||MISSING|||||
+- `01:37:13` DOC|justhodl-ai|ai/read-model/latest.json|ABSENT|||MISSING|||||
+- `01:37:13` DOC|justhodl-ai|data/ai.json|18.5|13656|FRESH|24|inventory_summary{}|8|0.31||
+- `01:37:13` DOC|justhodl-ai|data/ai/control.json|18.5|159|FRESH|3||0|||
+- `01:37:13` DOC|justhodl-ai|factory/gearb/champion.json|ABSENT|||MISSING|||||
+- `01:37:13` DOC|justhodl-ai-brief|data/ai-brief-public.json|5.5|515194|FRESH|20|original_source_line.liquidity_flow.cale|180|0.00||key:error
+- `01:37:13` DOC|justhodl-ai-brief|data/ai-brief.json|5.5|574652|None|21|original_source_line.liquidity_flow.cale|180|0.00||key:error
+- `01:37:13` DOC|justhodl-ai-brief|data/decisive-call-history.json|5.5|701181|FRESH|9|snapshots|585|0.26||
+- `01:37:13` DOC|justhodl-ai-brief-router|data/_alerts/digest-latest.json|3.8|1621|None|14||0|||
+- `01:37:13` DOC|justhodl-ai-brief-router|data/_alerts/digests-index.json|3.8|43364|None|7|entries|120|0.31||
+- `01:37:13` DOC|justhodl-ai-brief-router|data/_alerts/frontrun-sniffer-alert-state.json|3036.2|1060|None|10|last_convergence_det.contributing_signal|3|0.00||
+- `01:37:13` DOC|justhodl-ai-brief-router|data/_alerts/macro-frontrun-sniffer-alert-state.json|3048.2|328|None|10||0|||
+- `01:37:13` DOC|justhodl-ai-brief-router|data/_alerts/targets-index.json|3.8|680|None|9|equity_targets|1|0.00||
+- `01:37:13` DOC|justhodl-ai-brief-router|data/_alerts/uptime-state.json|6.3|2124|None|4|briefs_status{}|7|0.00||
+- `01:37:13` DOC|justhodl-ai-brief-router|data/_alerts/uptime-status.json|6.3|1911|None|9|briefs|7|0.00||key:stale
+- `01:37:13` DOC|justhodl-ai-brief-router|data/_skill/calibration-config.json|6.3|76743|None|8|history|100|0.00||
+- `01:37:13` DOC|justhodl-ai-brief-router|data/_skill/frontrun-skill-index.json|6.3|675|None|11||0|||
+- `01:37:13` DOC|justhodl-ai-brief-router|data/_skill/opportunity-rankings.json|6.3|327|None|7||0|||
+- `01:37:13` DOC|justhodl-ai-brief-router|data/frontrun-sniffer-history.json|3036.2|53640|SOURCE_STALE|5|snapshots|59|0.04||
+- `01:37:13` DOC|justhodl-ai-brief-router|data/frontrun-sniffer.json|2232.3|566|SOURCE_STALE|10||0||deterministic|
+- `01:37:13` DOC|justhodl-ai-brief-router|data/macro-frontrun-sniffer-history.json|3048.2|64411|SOURCE_STALE|5|snapshots|63|0.00||
+- `01:37:13` DOC|justhodl-ai-brief-router|data/macro-frontrun-sniffer.json|2232.3|634|SOURCE_STALE|10||0||deterministic|
+- `01:37:13` DOC|justhodl-ai-brief-router|data/portfolio-manager-brief.json|2226.3|769|None|10||0||deterministic|
+- `01:37:13` DOC|justhodl-ai-infra-stack|data/ai-infra-stack.json|11.9|72688|FRESH|11|taiwan_chain.being_filed.chain|48|0.00||
+- `01:37:13` DOC|justhodl-ai-rerating-radar|data/ai-rerating-radar.json|11.0|560300|FRESH|11|all_ranked|400|0.12||
+- `01:37:13` DOC|justhodl-air-cargo|air/hkia-cargo-levels.json|14.9|10177|FRESH|9||0|||
+- `01:37:13` DOC|justhodl-air-cargo|data/air-cargo.json|14.9|293096|FRESH|29|measurement_review.monthly_observations|346|0.08||
+- `01:37:13` DOC|justhodl-alert-backtester|data/alert-backtests.json|13.6|7525|FRESH|9|rules|11|0.02||
+- `01:37:13` DOC|justhodl-alert-router|alerts-state.json|2217.0|4441|UNKNOWN|76||0|||
+- `01:37:13` DOC|justhodl-alert-router|data/alert-history.json|2217.0|45710|UNKNOWN|4|alerts|100|0.00||
+- `01:37:13` DOC|justhodl-alert-sentinel|data/_alerts/last.json|5.9|49598|None|3|buffer|400|0.00||
+- `01:37:13` DOC|justhodl-alert-sentinel|data/alert-sentinel.json|10.4|5862|FRESH|13||0|||
+- `01:37:13` DOC|justhodl-allocator|data/allocator.json|7.5|6181|FRESH|13|rule_results{}|17|0.00||
+- `01:37:13` DOC|justhodl-alpha-alerts|signals/alert-history.json|5.3|678|UNKNOWN|14||0|||
+- `01:37:13` DOC|justhodl-alpha-calibrator|data/calibration-history.json|112.6|49621|FRESH|2|history|52|0.00||
+- `01:37:13` DOC|justhodl-alpha-calibrator|data/calibration-latest.json|112.6|8954|FRESH|15|factor_attribution.coefficients{}|9|0.00||
+- `01:37:13` DOC|justhodl-alpha-calibrator|screener/alpha-weights.json|112.6|495|UNKNOWN|6||0|||
+- `01:37:13` DOC|justhodl-alpha-compass|data/_telegram-chat.json|ABSENT|||None|||||
+- `01:37:13` DOC|justhodl-alpha-compass|data/alpha-compass-history.json|1986.8|48685|UNKNOWN|2|entries|377|0.00||
+- `01:37:13` DOC|justhodl-alpha-compass|data/alpha-compass.json|1.7|96093|FRESH|28|source_feeds{}|12|0.09||
+- `01:37:13` DOC|justhodl-alpha-confluence|signals/confluence-prev.json|5.4|36146|UNKNOWN|2|stocks_snapshot|500|0.00||
+- `01:37:13` DOC|justhodl-alpha-confluence|signals/confluence.json|5.4|4627|FRESH|13|diffs.upgrades|14|0.00||
+- `01:37:13` DOC|justhodl-alpha-confluence|signals/regime-picks.json|5.4|522|FRESH|18||0|||
+- `01:37:13` DOC|justhodl-alpha-council|data/alpha-council.json|1.7|149530|FRESH|14|research_network.source_contexts{}|87|0.27||
+- `01:37:13` DOC|justhodl-alpha-daily-brief|data/alpha-brief.json|13.2|3343|FRESH|21||0|||
+- `01:37:13` DOC|justhodl-alpha-decay|data/alpha-decay-history.json|11.9|4026341|FRESH|2|snapshots|160|0.00||
+- `01:37:13` DOC|justhodl-alpha-decay|data/alpha-decay.json|11.9|1328|FRESH|15||0|||
+- `01:37:13` DOC|justhodl-alpha-research|data/alpha-prev-state.json|4.1|120|UNKNOWN|3||0|||
+- `01:37:13` DOC|justhodl-alpha-research|data/alpha-scoreboard-research.json|4.1|16016|FRESH|15|by_ticker.KMT.financials|5|0.00||
+- `01:37:13` DOC|justhodl-alpha-research|data/alpha-track-record.json|4.1|312|FRESH|6||0|||
+- `01:37:13` DOC|justhodl-alpha-score|screener/alpha-score.json|10.5|232224|FRESH|14|stocks|500|0.07||key:fallback
+- `01:37:13` DOC|justhodl-altseason|data/_altseason/global-history.json|11.7|25122|None|1|rows|175|0.00||
+- `01:37:13` DOC|justhodl-altseason|data/altseason.json|11.7|72001|FRESH|22|votes|13|0.00||
+- `01:37:13` DOC|justhodl-analyst-actions|data/analyst-actions.json|11.9|62655|FRESH|17|upgrades|40|0.19||
+- `01:37:13` DOC|justhodl-analyst-consensus|data/analyst-consensus.json|13.9|359436|FRESH|14|all_tickers{}|308|0.03||
+- `01:37:13` DOC|justhodl-analytics-snapshot|analytics/_state/edgar_insiders.json.gz|16.6|370465|None|5|rows{}|5194|0.00||
+- `01:37:13` DOC|justhodl-analytics-snapshot|analytics/_state/equity_research.json.gz|16.6|4443114|None|5|rows{}|20320|0.00||
+- `01:37:13` DOC|justhodl-analytics-snapshot|analytics/_state/research_critique.json.gz|16.6|17212|None|5|rows{}|76|0.00||
+- `01:37:13` DOC|justhodl-analytics-snapshot|analytics/edgar_insiders_flat.json|16.6|2993372|FRESH|10|rows|5194|0.23||
+- `01:37:13` DOC|justhodl-analytics-snapshot|analytics/equity_research_flat.json|16.6|31294311|UNKNOWN||||||
+- `01:37:13` DOC|justhodl-analytics-snapshot|analytics/etf_flows_flat.json|16.6|191|FRESH|8||0|||
+- `01:37:13` DOC|justhodl-analytics-snapshot|analytics/manifest.json|16.6|3331|UNKNOWN|9|tables|4|0.00||
+- `01:37:13` DOC|justhodl-analytics-snapshot|analytics/research_critique_flat.json|16.6|67779|FRESH|10|rows|76|0.22||
+- `01:37:13` DOC|justhodl-anomaly-detector|signals/anomalies.json|17.1|23450|FRESH|19|metrics{}|40|0.06||
+- `01:37:13` DOC|justhodl-anomaly-detector|signals/anomaly-alert-history.json|17.1|385|UNKNOWN|6||0|||
+- `01:37:13` DOC|justhodl-apac-flows|data/apac-flows.json|16.1|42480|FRESH|17|taiwan_company_sales.being_filed.chain|48|0.00|LIVE|
+- `01:37:13` DOC|justhodl-apac-flows|data/history/apac-flows.json|16.1|72309|UNKNOWN|3|days{}|152|0.00||
+- `01:37:13` DOC|justhodl-apac-leadlag|data/apac-leadlag-series.json|15.3|15130|FRESH|3|us_close{}|6|0.00||
+- `01:37:13` DOC|justhodl-apac-leadlag|data/apac-leadlag.json|15.3|4247|FRESH|11|pairs|7|0.00|LIVE|
+- `01:37:13` DOC|justhodl-apex-fusion|data/apex-fusion.json|13.2|10241|FRESH|31|sources|9|0.06|research_only|
+- `01:37:13` DOC|justhodl-ark-holdings|data/ark-holdings-base.json|19.6|33613|FRESH|3|holdings_by_fund.ARKW|38|0.00||
+- `01:37:13` DOC|justhodl-ark-holdings|data/ark-holdings-prev.json|19.6|33605|FRESH|3|holdings_by_fund.ARKW|38|0.00||
+- `01:37:13` DOC|justhodl-ark-holdings|data/ark-holdings.json|19.6|54517|FRESH|19|holdings_by_fund.ARKW|38|0.00||
+- `01:37:13` DOC|justhodl-asia-leads|asia/kr-flash-tape.json|11.6|51|UNKNOWN|2||0|||
+- `01:37:13` DOC|justhodl-asia-leads|asia/tw-orders-levels.json|11.6|111|UNKNOWN|1||0|||
+- `01:37:13` DOC|justhodl-asia-leads|data/asia-leads.json|11.6|334882|FRESH|27|taiwan_company_sales.being_filed.chain|48|0.00||
+- `01:37:13` DOC|justhodl-asia-leads|kcs/flash-cache.json|ABSENT|||MISSING|||||
+- `01:37:13` DOC|justhodl-asia-trade-full|data/warm/asia-trade/_state/state.json|9.6|57897|FRESH|7|hk.res{}|187|0.00||
+- `01:37:13` DOC|justhodl-asia-trade-full|data/warm/asia-trade/kr/403Y001__exports-imports.json.gz|ABSENT|||None|||||
+- `01:37:13` DOC|justhodl-asia-trade-full|data/warm/asia-trade/kr/901Y009__industrial-production.json.gz|ABSENT|||None|||||
+- `01:37:13` DOC|justhodl-asia-trade-full|data/warm/asia-trade/kr/901Y011__manufacturing-shipments.json.gz|ABSENT|||None|||||
+- `01:37:13` DOC|justhodl-asia-trade-full|data/warm/asia-trade/manifest.json|9.6|494|FRESH|10||0|||
+- `01:37:13` DOC|justhodl-asset-compass|data/asset-compass.json|2.8|85012|FRESH|23|horizons{}|42|0.05|PROVISIONAL|
+- `01:37:13` DOC|justhodl-asset-compass|data/compass-forecast-ledger.json|2.8|5264|UNKNOWN|3|entries|6|0.00||
+- `01:37:13` DOC|justhodl-asset-discovery|data/asset-discovery.json|12.1|938|FRESH|13||0||PROVISIONAL|
+- `01:37:13` DOC|justhodl-asymmetric-hunter|data/nobrainers.json|14.6|178245|FRESH|10|all_scored|159|0.08||
+- `01:37:13` DOC|justhodl-asymmetric-scorer|data/asymmetric-scorer.json|3076.0|25863|SOURCE_STALE|9|top_setups|30|0.03||
+- `01:37:13` DOC|justhodl-asymmetric-scorer|opportunities/asymmetric-equity.json|3076.0|25863|SOURCE_STALE|9|top_setups|30|0.03||
+- `01:37:13` DOC|justhodl-attention-confluence|data/attention-confluence.json|8.6|442948|FRESH|15|tickers{}|450|0.13||
+- `01:37:13` DOC|justhodl-attention-signals|data/attention-signals.json|10.8|32807|FRESH|15|tickers|42|0.05||
+- `01:37:13` DOC|justhodl-auction-crisis-ai|data/auction-crisis-ai.json|14.4|203|FRESH|5||0||error|has_error,key:error,status:error
+- `01:37:13` DOC|justhodl-auction-crisis-ai|data/auction-crisis-alert-state.json|3035.4|295|UNKNOWN|5||0|||
+- `01:37:14` DOC|justhodl-auction-crisis-detector|data/auction-crisis.json|5.8|2542119|FRESH|47|issuance_anomaly.ledger.rows|418|0.00||
+- `01:37:14` DOC|justhodl-auction-desk|data/auction-desk-view.json|6.1|722|FRESH|10||0|||
+- `01:37:14` DOC|justhodl-auction-desk|data/auction-desk.json|6.1|25079018|UNKNOWN||||||
+- `01:37:14` DOC|justhodl-auction-desk|data/warm/treasury-auctions/assets.json.gz|6.1|1290962|None|4|series.SPY.input_observations|8525|0.00||
+- `01:37:14` DOC|justhodl-auction-desk|data/warm/treasury-auctions/buybacks.json|6.1|1117525|FRESH|7|superseded_operations{}|244|0.00||
+- `01:37:14` DOC|justhodl-auction-desk|data/warm/treasury-auctions/composite-history.json|6.1|8215238|UNKNOWN||||||
+- `01:37:14` DOC|justhodl-auction-desk|data/warm/treasury-auctions/history-full.json.gz|6.1|1613165|None|9|rows{}|8551|0.00||
+- `01:37:14` DOC|justhodl-auction-desk|data/warm/treasury-auctions/history.json.gz|6.1|168362|None|4|records{}|1370|0.09||
+- `01:37:14` DOC|justhodl-auction-grader|data/auction-grades.json|9.4|24300|FRESH|26|graded_auctions|10|0.48||
+- `01:37:14` DOC|justhodl-auction-interpreter|data/auction-decisive-call.json|6.3|610|FRESH|10||0||deterministic|
+- `01:37:14` DOC|justhodl-auction-tail|data/auction-tail.json|9.3|344|FRESH|8||0|||
+- `01:37:14` DOC|justhodl-audit-loop|data/audit/cursor.json|12.6|119|UNKNOWN|6||0|||
+- `01:37:14` DOC|justhodl-audit-loop|data/audit/findings.json|12.6|887158|FRESH|2|findings{}|2166|0.00||
+- `01:37:14` DOC|justhodl-audit-loop|data/audit/handoff.json|12.6|4786|FRESH|7|top_open|10|0.00||
+- `01:37:14` DOC|justhodl-audit-loop|data/audit/inventory.json|3076.4|38284|SOURCE_STALE|5||0|||
+- `01:37:14` DOC|justhodl-backend-agent|data/a2a/inbox/claude-audit.json|16.3|83|SOURCE_STALE|3||0|||
+- `01:37:14` DOC|justhodl-backend-agent|data/a2a/inbox/claude.json|16.3|77|SOURCE_STALE|3||0|||
+- `01:37:14` DOC|justhodl-backend-agent|data/a2a/nudge-ledger.json|16.3|5594|UNKNOWN|74||0|||
+- `01:37:14` DOC|justhodl-backend-agent|data/backend-agent/bus-health.json|16.3|4906|UNKNOWN|6|findings|40|0.00||
+- `01:37:14` DOC|justhodl-backend-agent|data/backend-agent/escalations.json|16.3|55043|UNKNOWN|1|queue|97|0.00||
+- `01:37:14` DOC|justhodl-backend-agent|data/backend-agent/heartbeat.json|16.3|443|UNKNOWN|9||0|||
+- `01:37:14` DOC|justhodl-backend-agent|data/backend-agent/log.json|16.3|1215|UNKNOWN|1|actions|5|0.00||
+- `01:37:14` DOC|justhodl-backend-agent|data/backend-agent/state.json|16.3|116|UNKNOWN|5||0|||
+- `01:37:14` DOC|justhodl-backend-agent|data/backend-agent/sweep-cursor.json|16.3|639|FRESH|4||0|||
+- `01:37:14` DOC|justhodl-backfill-orchestrator|data/audit/treasury-fiscal-backfill-v2.json|1989.3|3826|SOURCE_STALE|4|tasks{}|6|0.00||
+- `01:37:14` DOC|justhodl-backfill-orchestrator|data/warm/treasury/latest-summary.json|19.7|169378|FRESH|7|datasets.rates_of_exchange.measurements|170|0.00||
+- `01:37:14` DOC|justhodl-backlog|data/backlog-coverage-cache.json|14.1|28794|UNKNOWN|2||0|||
+- `01:37:14` DOC|justhodl-backlog|data/backlog.json|14.1|19300486|UNKNOWN||||||
+- `01:37:14` DOC|justhodl-backlog-miner|data/backlog-mined.json|23.1|8730|FRESH|8|by_ticker{}|128|0.00||
+- `01:37:14` DOC|justhodl-backtest-engine|backtest/results.json|3.1|189027|FRESH|21|by_signal|363|0.00||
+- `01:37:14` DOC|justhodl-backtest-engine|backtest/summary.json|3.1|19065|FRESH|14|top_5_contributors|5|0.00||
+- `01:37:14` DOC|justhodl-backtest-harness|data/_backtest/graded.json.gz|3.5|8145|None|449|[]|449|0.00||
+- `01:37:14` DOC|justhodl-backtest-harness|data/_backtest/state.json|3.5|2467608|None|1|pxc{}|400|0.00||
+- `01:37:14` DOC|justhodl-backtest-harness|data/backtest-harness.json|3.5|4622|FRESH|15|rules|8|0.22||
+- `01:37:14` DOC|justhodl-bagger-engine|data/bagger-engine.json|109.5|408748|FRESH|13|top_100|100|0.00||
+- `01:37:14` DOC|justhodl-bank-factors|data/warm/factor-book/_state/state.json|22.6|1422306|FRESH|5||0|||
+- `01:37:14` DOC|justhodl-bank-factors|data/warm/factor-book/manifest.json|22.6|20570|FRESH|31|sources{}|22|0.00||
+- `01:37:14` DOC|justhodl-bank-factors|data/warm/factor-book/matrix/core.json.gz|22.6|10601053|None||||||
+- `01:37:14` DOC|justhodl-bank-factors|data/warm/factor-book/universe.json.gz|22.6|1226546|None|5|symbols{}|27173|0.05||
+- `01:37:14` DOC|justhodl-bank-histories|data/warm/history-book/_state/state.json|22.3|10870|FRESH|5|blocks{}|19|0.05||
+- `01:37:14` DOC|justhodl-bank-histories|data/warm/history-book/manifest.json|22.3|11575|FRESH|19|blocks{}|19|0.05||
+- `01:37:14` DOC|justhodl-bank-stress|data/bank-stress-history.json|10.6|21451|FRESH|2|snapshots|143|0.02||
+- `01:37:14` DOC|justhodl-bank-stress|data/bank-stress.json|10.6|1590|FRESH|15|components|4|0.00||
+- `01:37:14` DOC|justhodl-base-rates|base-rates/history.json|131.1|1509|UNKNOWN|1|rows|16|0.00||
+- `01:37:14` DOC|justhodl-base-rates|data/base-rates.json|131.1|279421|FRESH|14|current_assignments{}|5096|0.01|LIVE|
+- `01:37:14` DOC|justhodl-basket-var|data/basket-var.json|11.4|924|FRESH|20||0|||
+- `01:37:14` DOC|justhodl-beaters-grader|data/beaters-learned-weights.json|130.6|1928|FRESH|11|buckets{}|14|0.00|LIVE|
+- `01:37:14` DOC|justhodl-beaters-grader|spx-beaters/listings-history.json|130.6|178161|UNKNOWN|2|weeks{}|17|0.00||
+- `01:37:14` DOC|justhodl-behavior-mirror|data/behavior-mirror.json|11.4|823|None|10||0|||
+- `01:37:14` DOC|justhodl-behavior-mirror|data/history/behavior-mirror-history.json|11.4|7251|None|1|snapshots|52|0.25||
+- `01:37:14` DOC|justhodl-beneish|data/beneish.json|11.0|359933|FRESH|23|all_tickers|2724|0.00||
+- `01:37:14` DOC|justhodl-benzinga-earnings|data/benzinga-earnings-calendar.json|14.3|774227|FRESH|8|upcoming|3281|0.01|EXPIRED|
+- `01:37:14` DOC|justhodl-benzinga-earnings|data/benzinga-earnings.json|14.3|2299517|FRESH|12|tickers{}|5071|0.14|EXPIRED|
+- `01:37:14` DOC|justhodl-best-ideas|data/best-ideas.json|10.9|157074|FRESH|19|stack|80|0.27||
+- `01:37:14` DOC|justhodl-best-setups|data/best-setups.json|1.9|9446089|FRESH||||||
+- `01:37:14` DOC|justhodl-beta-laggard|data/beta-laggards.json|12.1|42625|FRESH|13|top_candidates|21|0.00||
+- `01:37:14` DOC|justhodl-biotech-catalysts|data/biotech-catalysts.json|ABSENT|||MISSING|||||
+- `01:37:14` DOC|justhodl-bis-crossborder|data/bis-crossborder.json|87.1|2822|FRESH|11|by_counterparty|19|0.00||
+- `01:37:14` DOC|justhodl-bis-gleif|data/warm/bis-gleif-summary.json|17.6|821|FRESH|4||0|||
+- `01:37:14` DOC|justhodl-bis-gleif|data/warm/bis/catalog.json.gz|17.6|841|None|5|dataflows|29|0.00||
+- `01:37:14` DOC|justhodl-bis-xru|data/warm/bis/xru/latest-summary.json|4.0|459|UNKNOWN|13||0|||
+- `01:37:14` DOC|justhodl-bis-xru|data/warm/bis/xru/monthly.json.gz|4.0|403177|None|9|areas{}|192|0.00||
+- `01:37:14` DOC|justhodl-blackswan-watch|data/blackswan-watch.json|23.4|135899|FRESH|12|rows|500|0.01||
+- `01:37:14` DOC|justhodl-blackswan-watch|data/warm/blackswan/stoxx_V2TX.json|23.4|16867|UNKNOWN|3|series|400|0.00||
+- `01:37:14` DOC|justhodl-blackswan-watch|data/warm/blackswan/vn_VNINDEX.json|ABSENT|||MISSING|||||
+- `01:37:14` DOC|justhodl-bloomberg-v8|data/bloomberg-report.json|8.6|2566517|UNKNOWN|20|stocks.SPY.history|380|0.00||
+- `01:37:14` DOC|justhodl-bls-full|data/warm/bls-full/_state/state.json|23.1|193782|FRESH|11|have{}|1659|0.00||
+- `01:37:14` DOC|justhodl-bls-full|data/warm/bls-full/manifest.json|23.1|378|FRESH|11||0|||
+- `01:37:14` DOC|justhodl-boe-full|data/warm/boe-full/_state/state.json|23.1|9647|FRESH|7|iadb{}|36|0.00||
+- `01:37:14` DOC|justhodl-boe-full|data/warm/boe-full/manifest.json|23.1|384|FRESH|9||0|||
+- `01:37:14` DOC|justhodl-boj-detail|data/boj-detail.json|14.3|19850|FRESH|19||0|||
+- `01:37:14` DOC|justhodl-boj-full|data/warm/boj-full/_state/state.json|19.0|2909257|FRESH|7|api.dbs{}|22|0.00||
+- `01:37:14` DOC|justhodl-boj-full|data/warm/boj-full/manifest.json|19.0|450|FRESH|14||0|||
+- `01:37:14` DOC|justhodl-bond-desk|data/bond-desk.json|9.7|118462|FRESH|24|chart_ccc_bb|156|0.00||
+- `01:37:14` DOC|justhodl-bond-desk|data/history/bond-crisis-analogs.json|585.7|1181|UNKNOWN|4|crises|10|0.25||
+- `01:37:14` DOC|justhodl-bond-desk|data/history/bond-desk.json|9.7|7679|UNKNOWN|112||0|||
+- `01:37:14` DOC|justhodl-bond-regime-detector|regime/current.json|7.5|1438|FRESH|14|signals|7|0.00||
+- `01:37:14` DOC|justhodl-bond-regime-detector|regime/history.json|7.5|71025|FRESH|3|snapshots|403|0.00||
+- `01:37:14` DOC|justhodl-bond-trace|data/bond-trace.json|2.1|2263|FRESH|20||0|||
+- `01:37:14` DOC|justhodl-bond-trace|data/finra-aggregate-history-v1.json|2.1|9972|UNKNOWN|3|corporate|30|0.00||
+- `01:37:14` DOC|justhodl-bond-trace|data/trace-bond-prints.json|2.1|60215|FRESH|13|source_snapshots.treasury.source_rows|88|0.10||
+- `01:37:14` DOC|justhodl-bond-vol|data/bond-vol.json|11.3|82876|FRESH|30|source_watermarks{}|11|0.09||
+- `01:37:15` DOC|justhodl-bond-warroom|data/bond-warroom.json|6.0|5802987|FRESH|17|panels.europe|17|0.01||
+- `01:37:15` DOC|justhodl-bond-warroom|data/warm/bond-warroom/tv-bank.json.gz|6.0|8766|None|3|bank{}|28|0.00||
+- `01:37:15` DOC|justhodl-bond-warroom|data/warm/official-yields/_state.json|6.0|3484|UNKNOWN|5|catalog|33|0.00||
+- `01:37:15` DOC|justhodl-boom-radar|data/boom-radar.json|10.2|3445|FRESH|17|boom_candidates|7|0.00||
+- `01:37:15` DOC|justhodl-boom-stage|boom/boom-stage-history.json|11.5|147474|UNKNOWN|1|days{}|126|0.00||
+- `01:37:15` DOC|justhodl-boom-stage|data/boom-stage.json|11.5|120835|FRESH|19|pairs|20|0.13||
+- `01:37:15` DOC|justhodl-borrow-bank|borrow-bank/_state.json.gz|5.9|548|None|8||0|||
+- `01:37:15` DOC|justhodl-borrow-bank|borrow-bank/us/latest.json.gz|5.9|250521|None|11||0|||
+- `01:37:15` DOC|justhodl-borrow-desk|data/borrow-desk.json|5.8|73883|FRESH|21|bands|7|0.07||
+- `01:37:15` DOC|justhodl-bottleneck-boom|data/bottleneck-boom.json|12.1|52034|FRESH|37|ranks|40|0.02||
+- `01:37:15` DOC|justhodl-bottleneck-research|data/bottleneck-boom-research.json|12.1|114754|FRESH|13|by_ticker{}|30|0.07||
+- `01:37:15` DOC|justhodl-bottleneck-research|data/bottleneck-pressure-history.json|12.1|9349|UNKNOWN|1|by_date{}|60|0.00||
+- `01:37:15` DOC|justhodl-bottleneck-research|data/bottleneck-prev-state.json|12.1|758|UNKNOWN|3||0|||
+- `01:37:15` DOC|justhodl-bottleneck-research|data/bottleneck-track-record.json|12.1|473|FRESH|7||0|||
+- `01:37:15` DOC|justhodl-bottom|data/bottom.json|21.8|2277187|FRESH|24|board_all|392|0.05||
+- `01:37:15` DOC|justhodl-bottom|data/capitulation-desk.json|21.8|388707|FRESH|23|boards.stocks|500|0.05||
+- `01:37:15` DOC|justhodl-bottom-signals|data/bottom-signals.json|22.1|376630|FRESH|14|rows|1063|0.13||
+- `01:37:15` DOC|justhodl-bottom-signals|data/warm/blackswan/stoxx_V2TX.json|23.4|16867|UNKNOWN|3|series|400|0.00||
+- `01:37:15` DOC|justhodl-bottom-signals|data/warm/blackswan/vn_VNINDEX.json|ABSENT|||MISSING|||||
+- `01:37:15` DOC|justhodl-brain-compiler|data/brain-compiler.json|12.1|126528|FRESH|8|claims|388|0.14||
+- `01:37:15` DOC|justhodl-brain-sync|data/brain-constitution.json|232.6|665|None|17||0|||
+- `01:37:15` DOC|justhodl-brain-sync|data/brain-history.json|232.6|17196|None|4|history|9|0.07||
+- `01:37:15` DOC|justhodl-brain-sync|data/brain.json|232.6|6597017|None||||||
+- `01:37:15` DOC|justhodl-breadth-divergence|data/breadth-divergence.json|3.6|2522|FRESH|14|wl_research.divergences|1|0.00|NEUTRAL|
+- `01:37:15` DOC|justhodl-breadth-thrust|data/breadth-history.json|3.8|34653|FRESH|3|history|130|0.00||
+- `01:37:15` DOC|justhodl-breadth-thrust|data/breadth-thrust.json|3.8|9678|FRESH|28|trigger_history|5|0.00|ARMED|
+- `01:37:15` DOC|justhodl-brief-compiler|data/jh-internals.json|3.3|5085|FRESH|9|warehouse.fred{}|6|0.00||
+- `01:37:15` DOC|justhodl-buyback-engine|data/buyback-engine.json|11.9|5589955|FRESH|39|provider_sources.attempts|719|0.10||key:sample
+- `01:37:15` DOC|justhodl-buyback-scanner|data/buyback-scanner.json|85.6|4488|FRESH|23|trigger_conditions|4|0.00|VERY_QUIET|
+- `01:37:15` DOC|justhodl-buyback-yield-ranking|data/buyback-yield-ranking.json|11.6|420438|FRESH|22|all_ranked|286|0.06|BUYBACK_RICH|
+- `01:37:15` DOC|justhodl-buzz-velocity|data/buzz-velocity.json|3.5|124734|FRESH|11|all_results|170|0.12||
+- `01:37:15` DOC|justhodl-calibration-fleet|data/calibration-fleet-history.json|16.4|23306|UNKNOWN|1|snapshots|199|0.33||
+- `01:37:15` DOC|justhodl-calibration-fleet|data/calibration-fleet.json|16.4|4161|FRESH|11|engines|10|0.34||
+- `01:37:15` DOC|justhodl-calibration-snapshot|data/calibration-snapshot.json|3076.0|155484|SOURCE_STALE|9|signals|386|0.49||
+- `01:37:15` DOC|justhodl-calibration-snapshotter|calibration/history-index.json|117.6|10211|FRESH|6|snapshots|29|0.00||
+- `01:37:15` DOC|justhodl-calibration-snapshotter|calibration/index.json|117.6|4212|FRESH|4|versions|12|0.00||
+- `01:37:15` DOC|justhodl-calibration-snapshotter|calibration/model-latest.json|117.6|22254|FRESH|23|accuracy_meta{}|51|0.00||
+- `01:37:15` DOC|justhodl-calibrator|calibration/latest.json|3.5|756936|FRESH|14|accuracy_by_type{}|482|0.00||
+- `01:37:15` DOC|justhodl-calibrator|calibration/weights.json|3.5|41564|FRESH|3|accuracy_by_type{}|481|0.00||
+- `01:37:15` DOC|justhodl-calls-backtest|backtest/calls-results.json|14.6|1429|FRESH|15||0||no_eligible_calls|
+- `01:37:15` DOC|justhodl-calls-backtest|data/calls-replay.json|14.6|1429|FRESH|15||0||no_eligible_calls|
+- `01:37:15` DOC|justhodl-calls-research-audit|data/calls-research-audit.json|4.1|4326|FRESH|23||0||reproduced|
+- `01:37:15` DOC|justhodl-campaign-scan|data/campaign-scan.json|93.5|2443350|SOURCE_STALE|19|boards.bottom|3781|0.00||
+- `01:37:15` DOC|justhodl-canary-grid|data/canary-grid.json|10.1|30483|FRESH|15|signals|65|0.00||
+- `01:37:15` DOC|justhodl-canary-macro|data/canary-macro.json|22.4|179544|FRESH|83|flags.input_evidence.<tok>|4|0.00||
+- `01:37:15` DOC|justhodl-canary-macro|data/warm/canary-macro-summary.json|22.4|1664|FRESH|15||0|||
+- `01:37:15` DOC|justhodl-canary-macro|data/warm/fred-canary/bls-labor.json.gz|22.4|13485|None|4|Results.series|11|0.00|REQUEST_SUCCEEDED|
+- `01:37:15` DOC|justhodl-canary-warroom|data/canary-warroom.json|4.8|185451|FRESH|14|all_canaries|259|0.00||
+- `01:37:15` DOC|justhodl-canary-warroom|data/warroom-history.json|4.8|85752|UNKNOWN|149|[]|149|0.00||
+- `01:37:15` DOC|justhodl-cannibals|data/cannibals.json|3.7|1615|FRESH|10||0|||
+- `01:37:15` DOC|justhodl-capex-pulse|data/capex-pulse.json|4.9|4413741|FRESH|26|rows|158|0.31||
+- `01:37:15` DOC|justhodl-capex-pulse|data/history/capex-pulse.json|4.9|12154|UNKNOWN|114||0|||
+- `01:37:15` DOC|justhodl-capital-flow|data/capital-flow-history.json|1977.1|90581|SOURCE_STALE|2|entries|66|0.00||
+- `01:37:15` DOC|justhodl-capital-flow|data/capital-flow.json|9.1|357427|FRESH|37|fund_issuance.funds{}|128|0.10||
+- `01:37:15` DOC|justhodl-capital-flow-radar|data/capital-flow-radar.json|3.1|3732125|FRESH|25|funds{}|300|0.05||
+- `01:37:15` DOC|justhodl-capital-inflows|data/capital-inflows.json|2.3|113099|FRESH|40|history_12mo_rolling_b|501|0.00||
+- `01:37:15` DOC|justhodl-capital-inflows-countries|data/capital-inflows-countries.json|269.9|338450|SOURCE_STALE|18|countries|81|0.00|These are the Treasury's|
+- `01:37:15` DOC|justhodl-capital-return|data/capital-return.json|11.9|54149|FRESH|11|cannibals|60|0.06||
+- `01:37:15` DOC|justhodl-capitulation|data/capitulation-history.json|1953.8|18305|SOURCE_STALE|2|snapshots|192|0.00||
+- `01:37:15` DOC|justhodl-capitulation|data/capitulation.json|9.7|90909|FRESH|42|measurements|61|0.01||
+- `01:37:15` DOC|justhodl-carry-surface|data/carry-surface.json|12.2|1545828|FRESH|38|all_assets|160|0.26||has_error,key:error
+- `01:37:15` DOC|justhodl-carry-surface|data/carry-surface/alert-history.json|4545.4|49|None|1||0|||
+- `01:37:15` DOC|justhodl-cascade-recalibrator|data/cascade-recalibration-audit.json|2.6|824|FRESH|12||0|||
+- `01:37:15` DOC|justhodl-cascade-recalibrator|data/theme-cascade-calibrated.json|2.6|421|FRESH|11||0|||
+- `01:37:15` DOC|justhodl-cascade-validator|data/cascade-validation-log.json|3.1|21089|FRESH|9|all_results|31|0.00||
+- `01:37:15` DOC|justhodl-catalyst|data/catalyst.json|23.1|108641|FRESH|8|by_ticker{}|380|0.00||
+- `01:37:15` DOC|justhodl-catalyst-calendar|data/catalyst-calendar.json|13.6|111045|FRESH|16|events|215|0.25||
+- `01:37:15` DOC|justhodl-catalyst-chain|data/catalyst-chain.json|3.3|36860|FRESH|11|chains|60|0.02|LIVE|
+- `01:37:15` DOC|justhodl-catalyst-classifier|data/catalysts.json|11.6|6456|FRESH|26|source_outcomes{}|7|0.12|research_only|
+- `01:37:15` DOC|justhodl-catalyst-clusters|data/catalyst-clusters.json|1787.4|144|SOURCE_STALE|4||0||error|has_error,key:error,status:error
+- `01:37:15` DOC|justhodl-catalyst-skew-premove|data/catalyst-skew-premove.json|1.1|2301|FRESH|20|trigger_conditions|3|0.00|INSUFFICIENT_DATA|
+- `01:37:15` DOC|justhodl-causality-scanner|data/causality-discoveries.json|1211.1|247|SOURCE_STALE|8||0||no_action|
+- `01:37:15` DOC|justhodl-cb-injection|data/cb-injection.json|12.6|237789|FRESH|34|measurements{}|13|0.00||has_error,key:error
+- `01:37:15` DOC|justhodl-cb-stance|data/cb-stance.json|18.6|1870|FRESH|9|fed.recent_statements|1|0.00||
+- `01:37:15` DOC|justhodl-cboe-options-chain|data/cboe-options-chain-history.json|9.5|23315|UNKNOWN|1|snapshots|66|0.00||
+- `01:37:15` DOC|justhodl-cboe-options-chain|data/cboe-options-chain.json|9.5|469|FRESH|6||0|||
+- `01:37:15` DOC|justhodl-cds-desk|data/cds-desk-history.json|21.6|2882373|FRESH|5|names{}|702|0.01||
+- `01:37:15` DOC|justhodl-cds-desk|data/cds-desk-tape.json|21.6|1240874|FRESH|12||0|||
+- `01:37:15` DOC|justhodl-cds-desk|data/cds-desk.json|21.6|1451242|FRESH|29|groups.us_corp.quiet|247|0.00||
+- `01:37:16` DOC|justhodl-cds-desk|data/warm/cds/bank.json.gz|21.6|3052500|None|7|entity_map{}|5481|0.00||
+- `01:37:16` DOC|justhodl-cds-desk|data/warm/ecb-sup/_last-check.json|21.6|38|UNKNOWN|1||0|||
+- `01:37:16` DOC|justhodl-cds-desk|data/warm/ecb-sup/state.json|21.6|899|FRESH|12|source_files|1|0.00|COMPLETE-maintaining|
+- `01:37:16` DOC|justhodl-cds-monitor|data/cds-monitor.json|12.6|15260|FRESH|16|single_name_cds.corporates|14|0.00||
+- `01:37:16` DOC|justhodl-cds-proxy|data/cds-proxy.json|3.8|1615|FRESH|11|sovereigns{}|6|0.00||
+- `01:37:16` DOC|justhodl-cef-discount|data/cef-discount.json|3.1|1202|FRESH|13||0||QUIET|
+- `01:37:16` DOC|justhodl-census-us|data/_state/census-econ-dispatch.json|20.4|191|None|4||0|||
+- `01:37:16` DOC|justhodl-census-us|data/warm/census-us/_state/state.json|18.3|36103|FRESH|17|datasets{}|58|0.08||
+- `01:37:16` DOC|justhodl-census-us|data/warm/census-us/catalog.json.gz|42.4|1935|None|5|datasets|51|0.00||
+- `01:37:16` DOC|justhodl-cftc-deep-view|data/cftc-deep-view.json|3.4|12079|FRESH|15|all_contract_analyses|29|0.00|NORMAL_POSITIONING|
+- `01:37:16` DOC|justhodl-cftc-deep-view|data/cot-extremes.json|3.4|201|FRESH|8||0||NORMAL_POSITIONING|
+- `01:37:16` DOC|justhodl-cftc-full-datasets|data/warm/cftc/history/manifest.json|3.9|65208|FRESH|11|reports{}|6|0.10||
+- `01:37:16` DOC|justhodl-cftc-full-datasets|data/warm/cftc/history/markets.json|147.9|322263|SOURCE_STALE|6|indexed{}|6|0.00||
+- `01:37:16` DOC|justhodl-cftc-full-datasets|data/warm/cftc/latest-summary.json|3.9|1466|FRESH|3|history.held{}|6|0.00||
+- `01:37:16` DOC|justhodl-chain-resumer|data/_state/chain-resumer/last-run.json|19.0|121|None|6||0|||
+- `01:37:16` DOC|justhodl-chain-resumer|data/_state/chain-resumer/log.json|19.0|11426|None|47|[]|47|0.00||
+- `01:37:16` DOC|justhodl-chart-patterns|data/chart-patterns.json|2.1|587148|FRESH|18|cross_down_200dma|30|0.00||
+- `01:37:16` DOC|justhodl-chart-vision|data/chart-vision.json|9.6|1392|FRESH|11|results|10|0.00||
+- `01:37:16` DOC|justhodl-china-liquidity|data/china-liquidity-history.json|11.1|32071|FRESH|3|snapshots|197|0.02||
+- `01:37:16` DOC|justhodl-china-liquidity|data/china-liquidity.json|11.1|4030405|FRESH|30|measurement_review.series{}|11|0.04||
+- `01:37:16` DOC|justhodl-china-liquidity|pboc/afre-flow-cache.json|11.1|226|UNKNOWN|1||0|||
+- `01:37:16` DOC|justhodl-china-money|data/china-money.json|14.4|13798|FRESH|21|components|10|0.00||
+- `01:37:16` DOC|justhodl-china-money|data/warm/china-money/_state.json.gz|14.4|2865|None|8|years{}|11|0.00||
+- `01:37:16` DOC|justhodl-china-money|data/warm/china-money/panel.json.gz|87.6|20609|None|8|flow{}|12|0.00||
+- `01:37:16` DOC|justhodl-chokepoint|chokepoint/fundamentals-ledger.json|10.1|549943|FRESH|3|rows{}|747|0.03||
+- `01:37:16` DOC|justhodl-chokepoint|data/_cache/chokepoint-irreplaceability.json|3874.1|7164|None|62||0|||
+- `01:37:16` DOC|justhodl-chokepoint|data/chokepoint.json|10.1|2201802|FRESH|24|capture_gap.all_rows|513|0.17|PROVISIONAL|key:sample
+- `01:37:16` DOC|justhodl-ciss-ai|data/ciss-ai.json|17.9|7528|FRESH|19|claims|7|0.00||
+- `01:37:16` DOC|justhodl-ciss-stress|data/ciss-dollar-shortage.json|18.3|1022144|FRESH|22|episodes|22|0.00||
+- `01:37:16` DOC|justhodl-ciss-stress|data/ciss-research/sovereign/dollar-state.json|18.3|1877014|FRESH|3|fred{}|18|0.00||
+- `01:37:16` DOC|justhodl-ciss-stress|data/ciss-research/sovereign/world-state.json|18.3|511546|FRESH|5|reported{}|45|0.08||
+- `01:37:16` DOC|justhodl-ciss-stress|data/ciss-sovereign-history.json|18.3|2336791|FRESH|7|series{}|266|0.00||
+- `01:37:16` DOC|justhodl-ciss-stress|data/ciss-sovereign-world.json|18.3|775050|FRESH|20|measures{}|141|0.04||
+- `01:37:16` DOC|justhodl-ciss-stress|data/ciss-sovereign.json|18.3|820923|FRESH|25|measures{}|266|0.10||
+- `01:37:16` DOC|justhodl-ciss-stress|data/ciss-stress.json|18.4|4622284|FRESH|26|catalog{}|88|0.00||
+- `01:37:16` DOC|justhodl-coffee-can|data/coffee-can-holdings.json|12.6|66|FRESH|2||0|||
+- `01:37:16` DOC|justhodl-coffee-can|data/coffee-can.json|12.6|1000|FRESH|12||0|||
+- `01:37:16` DOC|justhodl-coinbase-premium|data/coinbase-premium-history.json|14.7|119390|UNKNOWN|1|series|2000|0.00||
+- `01:37:16` DOC|justhodl-coinbase-premium|data/coinbase-premium.json|14.7|599|FRESH|10||0|||
+- `01:37:16` DOC|justhodl-comeback-screener|data/comeback-screener.json|4.8|43785|FRESH|12|boards.early_turn|25|0.11||
+- `01:37:16` DOC|justhodl-commodity-curves|data/commodity-curves.json|3.8|6570|FRESH|16|etf_metrics|10|0.00||
+- `01:37:16` DOC|justhodl-compound-aggregator|data/compound-firstseen.json|4.3|30986|UNKNOWN|985||0|||
+- `01:37:16` DOC|justhodl-compound-aggregator|data/compound-history.json|52.3|80477|UNKNOWN|1|days|59|0.00||
+- `01:37:16` DOC|justhodl-compound-aggregator|data/compound-signals-state.json|4.3|1601|UNKNOWN|4||0|||
+- `01:37:16` DOC|justhodl-compound-aggregator|data/compound-signals.json|4.3|1942794|FRESH|23|overlay_evidence.reversal.occurrences|654|0.00||
+- `01:37:16` DOC|justhodl-compound-aggregator|data/prime-convergence.json|4.3|1447|FRESH|10|holdings_exclusions.sources|1|0.12||
+- `01:37:16` DOC|justhodl-concentration-liquidity|data/concentration-liquidity.json|11.6|63368|FRESH|10|positions|242|0.09||
+- `01:37:16` DOC|justhodl-confluence-meta|data/confluence-meta.json|11.0|2624|FRESH|13|confluence_curves_net{}|5|0.00||
+- `01:37:16` DOC|justhodl-congress-alpha|data/congress-alpha.json|9.8|856|FRESH|11|plans|3|0.00||
+- `01:37:16` DOC|justhodl-congress-alpha|data/congress-filer-skill.json|9.8|1595|FRESH|4|filers|11|0.02||
+- `01:37:16` DOC|justhodl-congress-direct|data/congress-direct.json|10.1|39172|FRESH|7|house.filings|100|0.00||
+- `01:37:16` DOC|justhodl-consensus-bottom|data/consensus-bottom.json|4.2|1892|FRESH|15||0||NO_CONSENSUS_BOTTOM|
+- `01:37:16` DOC|justhodl-construction-housing|data/construction-housing.json|14.6|6209|FRESH|13|series|24|0.01||
+- `01:37:16` DOC|justhodl-consumer-pulse|data/consumer-pulse.json|12.9|4731|FRESH|22|components|8|0.00||
+- `01:37:16` DOC|justhodl-contract-gate|config/engine-contracts.json|1519.4|896336|SOURCE_STALE|16|contracts{}|1131|0.13||
+- `01:37:16` DOC|justhodl-contract-gate|data/contract-violations.json|12.6|46206|FRESH|22|violations|329|0.00||
+- `01:37:16` DOC|justhodl-convergence-radar|data/_alerts/convergence-radar-alerted.json|4372.6|44|None|1||0|||
+- `01:37:16` DOC|justhodl-convergence-radar|data/_alerts/convergence-radar-state.json|15.9|10633|None|4|momentum_preboundary.tickers{}|100|0.00||
+- `01:37:16` DOC|justhodl-convergence-radar|data/convergence-radar.json|15.9|87237|FRESH|11|tickers|54|0.06||
+- `01:37:16` DOC|justhodl-convexity-scorer|data/convexity-scores.json|10.8|30110|FRESH|9|scores|80|0.08||
+- `01:37:16` DOC|justhodl-conviction-engine|data/conviction.json|1.8|11731|FRESH|18|setups|6|0.11||
+- `01:37:16` DOC|justhodl-corp-bonds|data/corp-bonds.json|5.3|9105506|FRESH||||||
+- `01:37:16` DOC|justhodl-corporate-actions|data/corporate-actions-index.json|18.9|1161279|FRESH|5|tickers{}|5814|0.04||
+- `01:37:16` DOC|justhodl-corporate-actions|data/corporate-actions/_state.json|18.9|66|FRESH|2||0|||
+- `01:37:16` DOC|justhodl-correlation-break-trade-router|data/correlation-break-trades.json|2.8|3710|FRESH|18|evidence{}|6|0.00||
+- `01:37:16` DOC|justhodl-correlation-breaks|data/correlation-breaks.json|3.6|24014|FRESH|25|frobenius_history|214|0.00||
+- `01:37:16` DOC|justhodl-correlation-surface|data/correlation-surface.json|10.6|39941|FRESH|18|all_pairs|91|0.00||
+- `01:37:16` DOC|justhodl-cost-anomaly|data/cost-anomaly.json|16.6|5289|FRESH|8|aws_spend.top_services|10|0.00||
+- `01:37:16` DOC|justhodl-cot-extremes-scanner|cot/extremes/current.json|3.4|2049479|FRESH|23|histories.ES.history|263|0.00||
+- `01:37:16` DOC|justhodl-cot-extremes-scanner|data/cot-desk.json|3.4|1684814|FRESH|24|markets|383|0.14||
+- `01:37:16` DOC|justhodl-cot-extremes-scanner|data/cot-desk/state.json|3.4|12406|UNKNOWN|2||0|||
+- `01:37:16` DOC|justhodl-cot-feed|data/cot-feed.json|3.5|32860|FRESH|9|prices{}|256|0.00||
+- `01:37:16` DOC|justhodl-cot-tracker|screener/cot-latest.json|3.5|195841|FRESH|8|contracts|61|0.02||
+- `01:37:16` DOC|justhodl-coverage-gap-report|data/audit/coverage-gap.json|18.9|8787|FRESH|10|metrics|6|0.12||
+- `01:37:16` DOC|justhodl-cq-feed|data/cq-catalog.json|182.7|5701|UNKNOWN|5|catalog{}|22|0.28||
+- `01:37:16` DOC|justhodl-cq-feed|data/cq-feed.json|182.7|17139|SOURCE_STALE|8|errors|166|0.00||has_error,key:error
+- `01:37:16` DOC|justhodl-credit-before-equity|credit/cbe-track.json|368.3|74|SOURCE_STALE|2||0|||
+- `01:37:16` DOC|justhodl-credit-before-equity|credit/credit-before-equity-history.json|3.0|138854|FRESH|2|obs.F{}|111|0.00||
+- `01:37:16` DOC|justhodl-credit-before-equity|data/credit-before-equity-bonds.json|3.0|2662257|FRESH|6||0|||
+- `01:37:16` DOC|justhodl-credit-before-equity|data/credit-before-equity-evidence.json|195.0|22464|SOURCE_STALE|24|readings|27|0.00||
+- `01:37:16` DOC|justhodl-credit-before-equity|data/credit-before-equity-funds.json|3.0|6371973|FRESH||||||
+- `01:37:16` DOC|justhodl-credit-before-equity|data/credit-before-equity-history.json|195.0|1629289|SOURCE_STALE|6||0|||
+- `01:37:17` DOC|justhodl-credit-before-equity|data/credit-before-equity.json|3.0|3218970|FRESH|36|names|1116|0.00||
+- `01:37:17` DOC|justhodl-credit-composite|data/credit-composite.json|3.8|55259|FRESH|15|lenses{}|5|0.15||
+- `01:37:17` DOC|justhodl-credit-equity-divergence|data/credit-equity-divergence.json|4.6|1858|FRESH|13|trade_tickets|3|0.00|CREDIT_BULL_RICH|
+- `01:37:17` DOC|justhodl-credit-stress|data/credit-stress-history.json|1995.4|57213|SOURCE_STALE|6||0|||
+- `01:37:17` DOC|justhodl-credit-stress|data/credit-stress.json|5.6|171541|FRESH|40|source_evidence|56|0.00||
+- `01:37:17` DOC|justhodl-crisis-canaries|data/_canaries/history.json|12.1|17377|None|1|rows|176|0.02||
+- `01:37:17` DOC|justhodl-crisis-canaries|data/crisis-canaries.json|12.1|12538|FRESH|19|canaries{}|41|0.07||
+- `01:37:17` DOC|justhodl-crisis-composite|data/crisis-composite-history.json|9.8|539|FRESH|9||0|||
+- `01:37:17` DOC|justhodl-crisis-composite|data/crisis-composite.json|9.8|6027262|FRESH|32|ciss.history|12252|0.00||
+- `01:37:17` DOC|justhodl-crisis-composite|data/defcon.json|9.8|6027262|FRESH|32|ciss.history|12252|0.00||
+- `01:37:17` DOC|justhodl-crisis-knowledge-base|data/crisis-knowledge-base.json|2.5|16439|None|8|patterns|13|0.00||
+- `01:37:17` DOC|justhodl-crisis-plumbing|data/crisis-plumbing.json|9.9|364901|FRESH|31|dependency_graph.roots{}|62|0.00||key:unavailable
+- `01:37:17` DOC|justhodl-cro-digest|data/cro-digest-history.json|13.4|35377|FRESH|4|snapshots|180|0.00||
+- `01:37:17` DOC|justhodl-cro-digest|data/cro-digest.json|13.4|1777|FRESH|25||0|||
+- `01:37:17` DOC|justhodl-cro-escalation|data/cro-escalation.json|5.6|3756|FRESH|28|tape{}|6|0.00||
+- `01:37:17` DOC|justhodl-cross-asset-confirm|data/cross-asset-confirm.json|12.1|2065|FRESH|10||0|||
+- `01:37:17` DOC|justhodl-cross-asset-flow-state|data/cross-asset-flow-state.json|22.1|76151|FRESH|34|dependency_graph.roots|48|0.00||
+- `01:37:17` DOC|justhodl-cross-asset-regime|data/cross-asset-regime-state.json|5.0|357|FRESH|2||0|||
+- `01:37:17` DOC|justhodl-cross-asset-regime|data/cross-asset-regime.json|5.0|5521|FRESH|14|asset_universe|8|0.00||
+- `01:37:17` DOC|justhodl-cross-asset-rv|data/cross-asset-rv-history.json|2.9|29489|FRESH|2|snapshots|269|0.00||
+- `01:37:17` DOC|justhodl-cross-asset-rv|data/cross-asset-rv.json|2.9|4094|FRESH|13|relationships|6|0.00||
+- `01:37:17` DOC|justhodl-crypto-basis|data/crypto-basis-history.json|23.2|18427|FRESH|2|series|160|0.00||
+- `01:37:17` DOC|justhodl-crypto-basis|data/crypto-basis.json|23.2|12968|FRESH|11|btc.curve|10|0.09||
+- `01:37:17` DOC|justhodl-crypto-confluence|data/crypto-confluence.json|2.3|6684|FRESH|17|confluence_book|14|0.00||
+- `01:37:17` DOC|justhodl-crypto-cot|data/crypto-cot-history.json|3.6|2592|FRESH|2|series|24|0.00||
+- `01:37:17` DOC|justhodl-crypto-cot|data/crypto-cot.json|3.6|1468|FRESH|8||0|||
+- `01:37:17` DOC|justhodl-crypto-cycle-risk|data/crypto-cycle-risk-prev.json|9.4|44|UNKNOWN|2||0|||
+- `01:37:17` DOC|justhodl-crypto-cycle-risk|data/crypto-cycle-risk.json|9.4|20585|FRESH|23|factors{}|10|0.13||
+- `01:37:17` DOC|justhodl-crypto-dvol|data/crypto-dvol.json|0.4|1439|FRESH|15||0|||
+- `01:37:17` DOC|justhodl-crypto-emergence|data/crypto-emergence.json|12.1|4180|SOURCE_STALE|25|coins|6|0.06||
+- `01:37:17` DOC|justhodl-crypto-enricher|data/report.json|8.9|7368546|FRESH||||||
+- `01:37:17` DOC|justhodl-crypto-etf-arb|data/crypto-etf-arb.json|4.6|33285|FRESH|23|etfs|15|0.00|ARB_RICH|
+- `01:37:17` DOC|justhodl-crypto-etf-flows|data/crypto-etf-flows-history.json|3.8|18660|UNKNOWN|1|series|159|0.00||
+- `01:37:17` DOC|justhodl-crypto-etf-flows|data/crypto-etf-flows.json|3.8|331|FRESH|10||0|||
+- `01:37:17` DOC|justhodl-crypto-exchange-flows|data/crypto-exchange-flows-history.json|3.7|22920|FRESH|3|series|159|0.00||
+- `01:37:17` DOC|justhodl-crypto-exchange-flows|data/crypto-exchange-flows.json|3.7|1816|FRESH|11||0|||
+- `01:37:17` DOC|justhodl-crypto-funding|data/crypto-funding.json|2228.9|5480|SOURCE_STALE|12|by_coin{}|9|0.00||
+- `01:37:17` DOC|justhodl-crypto-gex|data/crypto-gex.json|20.0|1018|FRESH|7||0|||
+- `01:37:17` DOC|justhodl-crypto-intel|crypto-intel.json|0.3|6794721|FRESH||||||
+- `01:37:17` DOC|justhodl-crypto-intel|data/crypto-intel-history.json|0.3|1341857|UNKNOWN|2|points|2880|0.00||
+- `01:37:17` DOC|justhodl-crypto-liquidity|data/crypto-liquidity.json|3.6|59968|FRESH|22||0|||
+- `01:37:17` DOC|justhodl-crypto-ma200|data/_ma200/crypto-closes.json|0.9|67353|None|2||0|||
+- `01:37:17` DOC|justhodl-crypto-ma200|data/crypto-ma200.json|0.9|2091|FRESH|17|retest_failed|4|0.00||
+- `01:37:17` DOC|justhodl-crypto-miners|data/crypto-miners-history.json|13.1|18107|FRESH|2|series|156|0.00||
+- `01:37:17` DOC|justhodl-crypto-miners|data/crypto-miners.json|13.1|1535|FRESH|10||0|||
+- `01:37:17` DOC|justhodl-crypto-narratives|data/crypto-narratives.json|22.6|3816|FRESH|12|hot|12|0.00||
+- `01:37:17` DOC|justhodl-crypto-opportunities|data/crypto-opportunities.json|9.9|11296|FRESH|23|top_volume_surge|7|0.00|NORMAL|
+- `01:37:17` DOC|justhodl-crypto-options|data/crypto-options-history.json|17.2|20316|UNKNOWN|160|[]|160|0.00||
+- `01:37:17` DOC|justhodl-crypto-options|data/crypto-options.json|17.2|2120|FRESH|10||0|||
+- `01:37:17` DOC|justhodl-crypto-options-surface|data/crypto-options-surface-history.json|0.3|21582|FRESH|2|series|161|0.00||
+- `01:37:17` DOC|justhodl-crypto-options-surface|data/crypto-options-surface.json|0.3|4417|FRESH|10|btc.expiries|12|0.00||
+- `01:37:17` DOC|justhodl-crypto-scorecard|data/crypto-engine-trust.json|0.4|148|FRESH|2||0|||
+- `01:37:17` DOC|justhodl-crypto-scorecard|data/crypto-scorecard.json|0.4|957|FRESH|12||0|||
+- `01:37:17` DOC|justhodl-crypto-stablecoin-peg|data/crypto-stablecoin-peg.json|23.9|517|FRESH|9||0||MINOR DRIFT|
+- `01:37:17` DOC|justhodl-cryptoquant|data/config/cryptoquant-spec.json|388.5|157292|UNKNOWN|9|metrics|410|0.00||
+- `01:37:17` DOC|justhodl-cryptoquant|data/cryptoquant-onchain.json|388.5|200387|SOURCE_STALE|22|errors|239|0.00|EOD|has_error,key:error,key:stale
+- `01:37:17` DOC|justhodl-cryptoquant|data/cryptoquant-series.json|388.5|2320584|SOURCE_STALE|4|series{}|171|0.00||
+- `01:37:17` DOC|justhodl-cryptoquant|data/history/alt-px-cm.json|388.5|643366|UNKNOWN|6||0|||
+- `01:37:17` DOC|justhodl-cryptoquant|data/history/btc-price-cm.json|196.5|177401|UNKNOWN|2||0|||
+- `01:37:17` DOC|justhodl-cryptoquant|data/history/cryptoquant.json|388.5|3987259|UNKNOWN|344||0|||key:estimated
+- `01:37:17` DOC|justhodl-cryptoquant|data/history/eth-price-cm.json|196.5|122432|UNKNOWN|2||0|||
+- `01:37:17` DOC|justhodl-cta-trend-exhaust|data/cta-trend-exhaust.json|11.4|1433|FRESH|13||0||NEUTRAL|
+- `01:37:17` DOC|justhodl-cusip-map-rebuild|data/13f-cusip-map-v2.json|22.1|894107|UNKNOWN|14144||0|||
+- `01:37:17` DOC|justhodl-cusip-map-rebuild|data/_state/cusip-rebuild.json|22.1|202469|None|6||0||COMPLETE|
+- `01:37:17` DOC|justhodl-cycle-clock|data/cycle-clock-history.json|1946.1|17746|UNKNOWN|86|[]|86|0.00||
+- `01:37:17` DOC|justhodl-cycle-clock|data/cycle-clock.json|2.1|537194|FRESH|33|net_liquidity_proxy.series|104|0.15||key:proxy
+- `01:37:17` DOC|justhodl-cycle-features|data/cycle/features-manifest.json|15.1|24754|FRESH|17|coverage{}|34|0.00||
+- `01:37:17` DOC|justhodl-cycle-features|data/cycle/features.json.gz|15.1|441452|None|19|countries{}|34|0.00||
+- `01:37:17` DOC|justhodl-cyclical-bagger|data/cyclical-bagger.json|10.6|69285|FRESH|17|all_ranked|60|0.10|PROVISIONAL|
+- `01:37:17` DOC|justhodl-daily-report-v3|data/ath.json|2001.0|18333|UNKNOWN|194||0|||
+- `01:37:17` DOC|justhodl-daily-report-v3|data/fred-cache.json|2001.0|1028194|UNKNOWN|207|RTWEXBGS|120|0.00||
+- `01:37:17` DOC|justhodl-daily-report-v3|data/report-measurements.json|10.0|5365058|FRESH|14|catalog{}|400|0.00||has_error,key:error
+- `01:37:17` DOC|justhodl-daily-report-v3|data/report.json|8.9|7368546|FRESH||||||
+- `01:37:17` DOC|justhodl-damodaran|damodaran/derived/company-industry-us.json.gz|296.5|24922|None|18|sectors{}|94|0.00||
+- `01:37:17` DOC|justhodl-damodaran|data/country-risk-premiums.json|296.5|15825|SOURCE_STALE|17|cols|9|0.00||
+- `01:37:17` DOC|justhodl-damodaran|data/equity-risk-premium.json|242.3|78928|SOURCE_STALE|12|returns.cols|37|0.00||
+- `01:37:17` DOC|justhodl-damodaran|data/industry-benchmarks.json|296.5|213012|SOURCE_STALE|12|tables|233|0.00||
+- `01:37:17` DOC|justhodl-damodaran|data/warm/damodaran/manifest.json|2.3|118854|UNKNOWN|10|files{}|253|0.14||
+- `01:37:17` DOC|justhodl-dark-pool|data/dark-pool.json|1323.9|1454842|SOURCE_STALE|31|symbols|14090|0.01||
+- `01:37:17` DOC|justhodl-dark-pool-weekly|data/dark-pool-weekly.json|22.3|179211|FRESH|18|boards.largest|60|0.00||
+- `01:37:17` DOC|justhodl-dark-pool-weekly|data/dark-pool-weekly/stocks.json|70.3|2406567|SOURCE_STALE|5||0|||
+- `01:37:17` DOC|justhodl-dark-pool-weekly|data/warm/dark-pool-weekly/_state/state.json.gz|22.3|212706|None|5||0|||
+- `01:37:17` DOC|justhodl-data-census|data-census/paths-ledger.json|36.6|191|FRESH|5||0|||
+- `01:37:17` DOC|justhodl-data-census|data/data-census.json|36.6|1031|FRESH|15||0|||
+- `01:37:17` DOC|justhodl-deal-scanner|data/deal-history.json|3.5|114833|FRESH|4|entries{}|452|0.17||
+- `01:37:17` DOC|justhodl-deal-scanner|data/deal-scanner.json|3.5|71541|FRESH|18|by_sector{}|11|0.12||
+- `01:37:17` DOC|justhodl-deal-scanner|sec/company-tickers.json|171.5|149439|UNKNOWN|2||0|||
+- `01:37:17` DOC|justhodl-dealer-gex|data/dealer-gex.json|77.0|2111|SOURCE_STALE|23||0||<tok>|
+- `01:37:17` DOC|justhodl-dealer-gex|data/option-population-research.json|77.0|48699|SOURCE_STALE|25|underlyings{}|10|0.00||
+- `01:37:17` DOC|justhodl-debate-engine|data/debate.json|13.3|4095|FRESH|10|debates|3|0.30||
+- `01:37:17` DOC|justhodl-deep-value-overlap|data/deep-value-overlap.json|8.6|41202|FRESH|11|board|63|0.18||
+- `01:37:17` DOC|justhodl-deep-value-screener|data/deep-value.json|14.6|354444|FRESH|7|all_qualifying|343|0.00||
+- `01:37:17` DOC|justhodl-dep-graph|data/dependency-graph.json|3.6|225902|FRESH|11|lambda_io{}|916|0.51||
+- `01:37:17` DOC|justhodl-desk-allocator|data/desk-allocator-history.json|1.1|222209|FRESH|3|snapshots|200|0.00||
+- `01:37:17` DOC|justhodl-desk-allocator|data/desk-allocator.json|1.1|9845|FRESH|13|desks|7|0.00||
+- `01:37:17` DOC|justhodl-desk-returns|data/desk-returns.json|2.1|63673|FRESH|13|desks.best-ideas.returns|112|0.00||
+- `01:37:17` DOC|justhodl-devils-advocate|data/devils-advocate-public.json|5.3|228|FRESH|7||0|||
+- `01:37:17` DOC|justhodl-devils-advocate|data/devils-advocate.json|5.3|245|None|8||0|||
+- `01:37:17` DOC|justhodl-digest-trends-ai|data/digest-trends-ai.json|12.6|1451|FRESH|4||0|||
+- `01:37:17` DOC|justhodl-digest-trends-ai|data/digest-trends-history.json|12.6|23301|FRESH|2|series|114|0.00||
+- `01:37:17` DOC|justhodl-dislocation-ai|data/dislocation-ai.json|10.3|158571|FRESH|9|by_ticker{}|82|0.09||
+- `01:37:17` DOC|justhodl-dislocation-detector|data/dislocations.json|11.1|241174|FRESH|9|top_dislocations|120|0.23||
+- `01:37:17` DOC|justhodl-distribution-composite|data/distribution-composite.json|3.6|2715|FRESH|15|weights{}|5|0.00|OK|
+- `01:37:17` DOC|justhodl-divcut-warning|data/divcut-warning.json|11.4|39184|FRESH|12|warnings|30|0.24|NORMAL|
+- `01:37:17` DOC|justhodl-divergence-engine-v2|data/divergence-v2.json|8.6|85799|FRESH|14|all_relationships|71|0.00||key:error
+- `01:37:17` DOC|justhodl-divergence-interpreter|data/divergence-interpreted-state.json|3033.1|116|SOURCE_STALE|5||0|||
+- `01:37:17` DOC|justhodl-divergence-interpreter|data/divergence-interpreted.json|12.1|1110|FRESH|15||0||<tok>|
+- `01:37:17` DOC|justhodl-divergence-scanner|divergence/current.json|14.6|3188|FRESH|5|relationships|12|0.00||
+- `01:37:17` DOC|justhodl-divergence-scanner|divergence/history.json|14.6|27676|FRESH|3|snapshots|82|0.06||
+- `01:37:17` DOC|justhodl-dividend-growth|data/dividend-growth.json|11.9|258883|UNKNOWN|19|compounders|149|0.01||
+- `01:37:17` DOC|justhodl-dix|data/dix-history.json|3.6|132802|FRESH|8||0|||
+- `01:37:17` DOC|justhodl-dix|data/dix.json|3.6|2715|FRESH|20|backtest_forward_ret.forward_5d{}|5|0.00||
+- `01:37:17` DOC|justhodl-dol-full|data/warm/dol-full/_state/state.json|23.1|11769|FRESH|8|have{}|70|0.00||
+- `01:37:17` DOC|justhodl-dol-full|data/warm/dol-full/manifest.json|23.1|306|FRESH|9||0|||
+- `01:37:17` DOC|justhodl-dollar-desk|data/dollar-desk.json|1.7|483922|FRESH|28|countries|184|0.00||
+- `01:37:17` DOC|justhodl-dollar-desk|data/dollar-desk/fred-state.json|1.7|216994|FRESH|3|fred{}|94|0.00||
+- `01:37:17` DOC|justhodl-dollar-desk|data/dollar-desk/state.json|1.7|9636|FRESH|3||0|||
+- `01:37:17` DOC|justhodl-dollar-radar|data/dollar-radar.json|6.3|1043622|FRESH|31|series.BAMLH0A0HYM2.history|286|0.02||
+- `01:37:17` DOC|justhodl-domain-barometers|data/domain-barometers.json|13.3|6267965|FRESH|17|symbols|11640|0.06||
+- `01:37:17` DOC|justhodl-dr-snapshot|data/dr-snapshot-latest.json|19.6|914|FRESH|6|sections{}|5|0.00||
+- `01:37:17` DOC|justhodl-dxy-equity-divergence|data/dxy-equity-divergence.json|4.6|2326|FRESH|13|trade_tickets|4|0.00|DOLLAR_STRESS_RICH|
+- `01:37:17` DOC|justhodl-dxy-predict|data/dxy-predict.json|21.9|148844|FRESH|14|rows|408|0.12||
+- `01:37:17` DOC|justhodl-dxy-predict|data/warm/blackswan/stoxx_V2TX.json|23.4|16867|UNKNOWN|3|series|400|0.00||
+- `01:37:17` DOC|justhodl-dxy-predict|data/warm/blackswan/vn_VNINDEX.json|ABSENT|||MISSING|||||
+- `01:37:17` DOC|justhodl-early-movers|data/early-movers.json|5.8|1484|FRESH|8|top_early_movers|3|0.06||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning.json|2.5|5363|None|11|sections{}|13|0.18||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/bank-funding.json|4.3|5887|None|11|failures.by_year{}|32|0.00||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/bankruptcies.json|4.3|2018|None|12|quarters|8|0.00||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/business-formation.json|4.3|28721|None|10|sectors|21|0.00||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/china-fx.json|4.3|3266|None|15|months|13|0.03||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/cyber.json|4.3|2939|None|18|newest|15|0.00||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/disasters.json|ABSENT|||None|||||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/earthquakes.json|4.3|699|None|11|notable|2|0.20||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/global-liquidity.json|4.3|16924|None|10|series{}|18|0.07||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/internet-outages.json|2.5|3648|None|14|outages_28_days|10|0.22||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/machinery-orders.json|4.3|6086|None|13|history_jpy_mn{}|60|0.00||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/oil-flows.json|4.3|4791|None|12|countries{}|17|0.00||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/private-raises.json|4.3|5630|None|13|industries|32|0.00||
+- `01:37:17` DOC|justhodl-early-warning|data/early-warning/reserves.json|4.3|2187|None|13|shares{}|9|0.00||
+- `01:37:17` DOC|justhodl-early-warning|data/warm/early-warning/_state.json|2.5|1198|None|6||0|||
+- `01:37:17` DOC|justhodl-early-warning|data/warm/early-warning/bankruptcies.json.gz|4.3|759|None|2|quarters{}|8|0.00||
+- `01:37:17` DOC|justhodl-early-warning|data/warm/early-warning/china-fx.json.gz|4.3|786|None|2|months{}|13|0.00||
+- `01:37:17` DOC|justhodl-early-warning|data/warm/early-warning/disasters.json.gz|ABSENT|||None|||||
+- `01:37:17` DOC|justhodl-early-warning|data/warm/early-warning/machinery-orders.json.gz|4.3|42763|None|3|sa{}|258|0.00||
+- `01:37:17` DOC|justhodl-early-warning|data/warm/early-warning/oil-flows.json.gz|4.3|70314|None|2|kept{}|84|0.00||
+- `01:37:17` DOC|justhodl-early-warning|data/warm/early-warning/private-raises.json.gz|4.3|8674|None|1|quarters{}|30|0.00||
+- `01:37:17` DOC|justhodl-earnings|data/earnings.json|2760.1|89114|SOURCE_STALE|12|beat_league|250|0.16|LIVE|
+- `01:37:17` DOC|justhodl-earnings|data/earnings/history.json|2760.1|939|UNKNOWN|1|runs|2|0.00||
+- `01:37:17` DOC|justhodl-earnings-blackout|data/earnings-blackout.json|14.1|7590|FRESH|10|history|133|0.00||
+- `01:37:17` DOC|justhodl-earnings-blackout|data/history/blackout.json|14.1|2353|UNKNOWN|133||0|||
+- `01:37:17` DOC|justhodl-earnings-cascade|data/earnings-cascade.json|11.4|21924|FRESH|17|<tok>|7|0.11|TITAN_MARKET|
+- `01:37:17` DOC|justhodl-earnings-confluence|data/earnings-confluence.json|3.1|31291|FRESH|16|research_network.source_contexts{}|18|0.28||
+- `01:37:17` DOC|justhodl-earnings-iv-crush|data/earnings-iv-crush.json|3.6|8933|FRESH|22|top_cheap|4|0.12|QUIET|
+- `01:37:17` DOC|justhodl-earnings-nlp|data/earnings-nlp.json|11.5|3162|FRESH|14|by_ticker{}|30|0.02||
+- `01:37:17` DOC|justhodl-earnings-pead|data/earnings-pead.json|17.6|7559293|UNKNOWN||||||
+- `01:37:17` DOC|justhodl-earnings-quality|data/earnings-quality.json|11.3|10305927|FRESH||||||
+- `01:37:17` DOC|justhodl-earnings-sentiment|screener/earnings-sentiment-state.json|15.6|16740|UNKNOWN|2||0|||
+- `01:37:17` DOC|justhodl-earnings-sentiment|screener/earnings-sentiment.json|15.6|1008504|FRESH|6|transcripts|800|0.00||
+- `01:37:17` DOC|justhodl-earnings-tone-velocity|data/earnings-tone-velocity.json|11.1|733|FRESH|12||0|||
+- `01:37:17` DOC|justhodl-earnings-tracker|data/earnings-tracker.json|14.1|16648|FRESH|14|recent_results_30d|36|0.00||
+- `01:37:17` DOC|justhodl-earnings-transcripts|data/earnings-transcripts.json|ABSENT|||MISSING|||||
+- `01:37:17` DOC|justhodl-earnings-whisper|data/earnings-whisper.json|17.6|9455|FRESH|11|top_setups|7|0.08||
+- `01:37:17` DOC|justhodl-ecb-deep|data/_state/ecb-deep.json|20.9|106275|None|12|flows{}|58|0.00|refresh|
+- `01:37:17` DOC|justhodl-ecb-deep|data/warm/ecb/coverage.json|20.9|12811|FRESH|10|deep_flows{}|58|0.24||
+- `01:37:17` DOC|justhodl-ecb-derived|data/ecb-derived.json|10.1|226871|FRESH|24|charts{}|28|0.05||
+- `01:37:17` DOC|justhodl-ecb-derived|data/ecb-hist/esi.json|10.1|4012|None|9||0|||
+- `01:37:17` DOC|justhodl-ecb-detail|data/ecb-detail.json|14.6|18683|FRESH|15||0|||
+- `01:37:17` DOC|justhodl-ecb-history|data/ecb-hist/_manifest.json|19.5|78073|None|9|series|93|0.12||has_error,key:error
+- `01:37:17` DOC|justhodl-ecb-history|data/ecb-hist/real_m1_growth.json|19.5|8526|None|27||0|||key:stale
+- `01:37:17` DOC|justhodl-econ-calendar|data/econ-calendar.json|14.5|86296|FRESH|17|this_week|91|0.35||
+- `01:37:17` DOC|justhodl-edgar-authority|data/edgar-authority.json|12.6|10122|FRESH||||||
+- `01:37:17` DOC|justhodl-edgar-full-index|data/warm/edgar-filings/latest-summary.json|20.0|664|FRESH|8||0|||
+- `01:37:17` DOC|justhodl-edge-discovery|data/edge-discovery-graduated.json|110.6|67|FRESH|2||0|||
+- `01:37:17` DOC|justhodl-edge-discovery|data/edge-discovery.json|110.6|6715|FRESH|17|top_candidates|20|0.00||
+- `01:37:18` DOC|justhodl-edge-engine|edge-data.json|3.7|1941|FRESH|14|calibration.contributions|5|0.00||
+- `01:37:18` DOC|justhodl-eia-bank|data/warm/eia-bank/_state/state.json|3.4|96822|FRESH|15|leaves{}|232|0.10||
+- `01:37:18` DOC|justhodl-eia-bank|data/warm/eia-bank/catalog.json|3.4|32482|FRESH|6|leaf_state{}|232|0.00||
+- `01:37:18` DOC|justhodl-eia-bank|data/warm/eia-bank/manifest.json|3.4|7135|FRESH|22|run.steps|3|0.00||
+- `01:37:18` DOC|justhodl-engine-conflicts|data/engine-conflicts.json|6.0|1458|FRESH|8||0|||
+- `01:37:18` DOC|justhodl-engine-contribution|data/engine-contributions.json|11.5|247572|FRESH|16|engines|548|0.00||
+- `01:37:18` DOC|justhodl-engine-fusion|data/engine-fusion.json|23.4|33248|FRESH|16|research_network.source_contexts{}|15|0.24|NO_ACTIVE_EVIDENCE|
+- `01:37:18` DOC|justhodl-engine-leaderboard|data/engine-leaderboard.json|1.9|55312|FRESH|13|board|302|0.00||
+- `01:37:18` DOC|justhodl-engine-registry|data/engine-registry.json|19.9|621511|FRESH|10|engines{}|955|0.17||
+- `01:37:18` DOC|justhodl-engine-robustness|data/engine-robustness.json|ABSENT|||MISSING|||||
+- `01:37:18` DOC|justhodl-engine-signal-map|data/engine-signal-map.json|16.6|12716|FRESH|10|unknown_signal_types|60|0.00||
+- `01:37:18` DOC|justhodl-engine-trust|data/engine-trust.json|13.1|354113|FRESH|17|engines|551|0.23||
+- `01:37:18` DOC|justhodl-episode-compass|data/episode-compass.json|12.4|13626|FRESH|11|today_vector{}|14|0.00||
+- `01:37:18` DOC|justhodl-episode-reference|data/episode-reference.json|15.6|114351|FRESH|8|indicators{}|16|0.05||
+- `01:37:18` DOC|justhodl-eps-revision-velocity|data/eps-revision-velocity.json|14.6|7715532|FRESH||||||
+- `01:37:18` DOC|justhodl-equity-confluence|data/equity-confluence.json|1.1|49305|FRESH|20|xray_map{}|500|0.00|PROVISIONAL|
+- `01:37:18` DOC|justhodl-equity-ftd|data/equity-ftd.json|250.4|23361|SOURCE_STALE|17|top_dollars|30|0.03||
+- `01:37:18` DOC|justhodl-equity-prewarm|equity-prewarm/runs/latest.json|17.6|27224|UNKNOWN|9|results|53|0.40||
+- `01:37:18` DOC|justhodl-equity-research|equity-research/shared/constituents.json|17.6|4676|UNKNOWN|4||0|||
+- `01:37:18` DOC|justhodl-esi|data/esi-history.json|13.1|16567|FRESH|2|snapshots|180|0.21||
+- `01:37:18` DOC|justhodl-esi|data/esi.json|13.1|1800|FRESH|15|top_recent_beats|4|0.00||
+- `01:37:18` DOC|justhodl-estimate-revisions|data/estimate-revisions.json|1477.6|4668982|SOURCE_STALE|44|calendar_rows|724|0.06|RESEARCH_ONLY|
+- `01:37:18` DOC|justhodl-estimate-revisions|estimate-revisions/state.json|1789.6|196878|SOURCE_STALE|2|keys{}|508|0.00||
+- `01:37:18` DOC|justhodl-etf-assets|data/warm/etf-assets/info.json.gz|13.6|447601|None|3|funds{}|7478|0.07||
+- `01:37:18` DOC|justhodl-etf-assets|data/warm/etf-assets/ledger.json.gz|13.6|693936|None|4|funds{}|6420|0.00||
+- `01:37:18` DOC|justhodl-etf-assets|data/warm/etf-assets/manifest.json|13.6|1415|FRESH|20||0|||
+- `01:37:18` DOC|justhodl-etf-bank|data/warm/etf-bank/_state/state.json.gz|13.8|5273|None|7||0|||
+- `01:37:18` DOC|justhodl-etf-bank|data/warm/etf-bank/manifest.json|13.8|3011|FRESH|13|sources{}|6|0.03||
+- `01:37:18` DOC|justhodl-etf-census|data/etf-census-matrix.json|211.1|65015|FRESH|9||0|||
+- `01:37:18` DOC|justhodl-etf-census|data/etf-census.json|211.1|3081|FRESH|7|pairs|8|0.00||
+- `01:37:18` DOC|justhodl-etf-constituents|data/etf-holdings-research.json|26.7|1120653|FRESH|28|funds{}|300|0.09||
+- `01:37:18` DOC|justhodl-etf-constituents|etf-flows/constituent-pressure.json|26.7|829|FRESH|16||0|||
+- `01:37:18` DOC|justhodl-etf-constituents|etf-flows/stock-exposure-lookup.json|26.7|829|FRESH|16||0|||
+- `01:37:18` DOC|justhodl-etf-flows|data/etf-flows.json|14.0|93955|FRESH|17|by_etf{}|69|0.00||
+- `01:37:18` DOC|justhodl-etf-fund-flows|data/provider-fund-flow-research.json|3.6|3769884|FRESH|30|funds{}|300|0.05||
+- `01:37:18` DOC|justhodl-etf-fund-flows|etf-flows/composite.json|3.6|33923|FRESH|21|inventory{}|300|0.18|<tok>|
+- `01:37:18` DOC|justhodl-etf-fund-flows|etf-flows/daily.json|3.6|33917|FRESH|21|inventory{}|300|0.18|<tok>|
+- `01:37:18` DOC|justhodl-etf-fund-flows|etf-flows/event-study.json|3.6|33927|FRESH|21|inventory{}|300|0.18|<tok>|
+- `01:37:18` DOC|justhodl-etf-fund-flows|etf-flows/measurements.json|3.6|33931|FRESH|21|inventory{}|300|0.18|<tok>|
+- `01:37:18` DOC|justhodl-etf-fund-flows|etf-flows/per-ticker-context.json|3.6|33941|FRESH|21|inventory{}|300|0.18|<tok>|
+- `01:37:18` DOC|justhodl-etf-fund-flows|etf-flows/rotation.json|3.6|33922|FRESH|21|inventory{}|300|0.18|<tok>|
+- `01:37:18` DOC|justhodl-etf-global-desk|data/etf-derived.json|2.5|1937|FRESH|20||0||<tok>|
+- `01:37:18` DOC|justhodl-etf-global-desk|data/etf-desk-research.json|2.5|3544758|FRESH|28|legacy_contexts{}|126|0.00||
+- `01:37:18` DOC|justhodl-etf-global-desk|data/etf-desk.json|2.5|1932|FRESH|20||0||<tok>|
+- `01:37:18` DOC|justhodl-etf-global-desk|data/etf-flow-hist/_index.json|1947.3|7596|SOURCE_STALE|5|by_etf{}|116|0.00||
+- `01:37:18` DOC|justhodl-etf-global-desk|data/etf-global-desk-meta.json|2.5|1953|FRESH|20||0||<tok>|
+- `01:37:18` DOC|justhodl-etf-global-desk|data/etf-global.json|2.5|1932|FRESH|20||0||<tok>|
+- `01:37:18` DOC|justhodl-etf-global-desk|data/etf-holdings-complete.json|2.5|1958|FRESH|20||0||<tok>|
+- `01:37:18` DOC|justhodl-etf-global-desk|data/etf-holdings-index.json|2.5|1953|FRESH|20||0||<tok>|
+- `01:37:18` DOC|justhodl-etf-issuer-holdings|data/_state/ishares-product-map.json|93.6|8417|None|3||0|||
+- `01:37:18` DOC|justhodl-etf-issuer-holdings|data/etf-issuer-holdings.json|21.6|2771|FRESH|7||0|||
+- `01:37:18` DOC|justhodl-etf-issuers|data/warm/etf-issuers/_state/state.json.gz|14.1|43934|None|3|have{}|1276|0.00||
+- `01:37:18` DOC|justhodl-etf-issuers|data/warm/etf-issuers/manifest.json|14.1|3766|FRESH|10|sources{}|10|0.10||
+- `01:37:18` DOC|justhodl-etf-true-flows|data/etf-shares-history.json|1977.9|265056|UNKNOWN|1|days|66|0.00||
+- `01:37:18` DOC|justhodl-etf-true-flows|data/etf-shares-snapshots/latest.json|1977.9|7997|UNKNOWN|4||0|||
+- `01:37:18` DOC|justhodl-etf-true-flows|data/etf-true-flows.json|9.7|1114378|FRESH|43|by_etf{}|128|0.19||
+- `01:37:18` DOC|justhodl-etf-universe|data/etf-universe.json|13.4|432434|FRESH|13|by.focus|60|0.01||
+- `01:37:18` DOC|justhodl-etf-universe|data/etf-universe/funds.json|13.4|1450873|FRESH|5||0|||
+- `01:37:18` DOC|justhodl-etf-universe|data/etf-universe/stocks.json|13.4|982642|FRESH|5||0|||
+- `01:37:18` DOC|justhodl-etf-universe|data/warm/etf-universe/_state/state.json.gz|13.4|237646|None|5||0|||
+- `01:37:18` DOC|justhodl-euro-fragmentation|data/euro-fragmentation.json|12.5|11630091|FRESH||||||
+- `01:37:18` DOC|justhodl-eurodollar-plumbing|data/eurodollar-plumbing.json|13.6|254842|FRESH|38|measurements{}|54|0.08|UNQUALIFIED|
+- `01:37:18` DOC|justhodl-eurodollar-stress|data/eurodollar-stress.json|3.8|56243|FRESH|37|measurements{}|9|0.07||
+- `01:37:18` DOC|justhodl-eurostat-history|data/ecb-confidence.json|3126.1|1302|SOURCE_STALE|4|confidence|6|0.00||
+- `01:37:18` DOC|justhodl-eurostat-oecd|data/warm/eurostat-oecd-summary.json|18.9|360|FRESH|3||0|||
+- `01:37:18` DOC|justhodl-eva-spread|data/eva-spread.json|0.9|146936|FRESH|27|market.betas.replaced|111|0.03||
+- `01:37:18` DOC|justhodl-event-flow-monitor|data/event-flow-health.json|20.6|794|FRESH|15||0|||key:error
+- `01:37:18` DOC|justhodl-event-study|data/event-study.json|3.1|10467|FRESH|10|studies{}|8|0.11||
+- `01:37:18` DOC|justhodl-exchange-bars|data/warm/exchange-bars/manifest.json|1.2|44853|FRESH|9|symbols{}|366|0.00||
+- `01:37:18` DOC|justhodl-exchange-bars|data/warm/massive-standin/_index/coin-volume-scale.json.gz|1.2|3287|None|5|coins{}|305|0.00||
+- `01:37:18` DOC|justhodl-exchange-flows|data/exchange-flows.json|10.4|11501|FRESH|5|btc.history_90d|90|0.00||
+- `01:37:18` DOC|justhodl-executive-intel|data/executive-intel.json|14.3|52713|FRESH|11|all_transactions|200|0.03||
+- `01:37:18` DOC|justhodl-fabrication-weekly|data/audit/fabrication-weekly.json|91.1|12963|FRESH|14|history|18|0.00||
+- `01:37:18` DOC|justhodl-factor-decomposition|data/factor-data-cache.json|115.6|109556|UNKNOWN|2|factors{}|759|0.00||
+- `01:37:18` DOC|justhodl-factor-decomposition|data/factor-decomposition.json|115.6|34058|FRESH|12|results|47|0.00||
+- `01:37:18` DOC|justhodl-factor-regime|data/factor-regime.json|4.1|3360|FRESH|11|pairs|11|0.00||
+- `01:37:18` DOC|justhodl-factor-returns|data/factor-returns.json|3.8|26912|FRESH|10|chart.MOMENTUM|113|0.00||
+- `01:37:18` DOC|justhodl-factor-returns|data/history/factor-returns.json|3.8|10408|UNKNOWN|113||0|||
+- `01:37:18` DOC|justhodl-factor-risk|data/factor-loadings-cache.json|23.1|333052|FRESH|3|loadings{}|951|0.00||
+- `01:37:18` DOC|justhodl-factor-risk|data/factor-risk.json|23.1|414727|FRESH|14|proposed_book_model.loadings{}|953|0.08||
+- `01:37:18` DOC|justhodl-failed-pattern-reversal|data/failed-pattern-reversal.json|3.1|3030|FRESH|21|trigger_conditions|3|0.00|QUIET|
+- `01:37:18` DOC|justhodl-fails-to-deliver|data/fails-to-deliver.json|11.4|312394|FRESH|21|boards.dear_to_borrow|400|0.04||
+- `01:37:18` DOC|justhodl-fails-to-deliver|data/fails-to-deliver/_state.json|11.4|18647|SOURCE_STALE|7||0|||
+- `01:37:18` DOC|justhodl-fails-to-deliver|data/fails-to-deliver/dealers.json|11.4|619666|FRESH|26|alarms|285|0.01||
+- `01:37:18` DOC|justhodl-fails-to-deliver|data/fails-to-deliver/market-history.json|11.4|959160|FRESH|31|alarms|77|0.00||
+- `01:37:18` DOC|justhodl-fails-to-deliver|data/fails-to-deliver/table.json|11.4|1965443|FRESH|7||0|||
+- `01:37:18` DOC|justhodl-failure-library|data/pre-disaster-watchlist.json|10.6|3494|FRESH|12|watchlist|2|0.00||
+- `01:37:18` DOC|justhodl-families-feed|data/families.json|14.3|104521|FRESH|5|families{}|26|0.00||
+- `01:37:18` DOC|justhodl-fast-filings|data/fast-filings.json|13.6|2347|FRESH|14|form4_clusters|8|0.00||
+- `01:37:18` DOC|justhodl-fed-collateral|data/fed-collateral.json|12.1|6290|FRESH|6|ambs.recent_ops|20|0.05||
+- `01:37:18` DOC|justhodl-fed-nlp|data/fed-nlp.json|21.1|44603|FRESH|9|documents|40|0.00||
+- `01:37:18` DOC|justhodl-fed-pivot-factor-router|data/fed-pivot-factor-trades.json|5.9|2733|FRESH|17|all_recipes{}|6|0.38||
+- `01:37:18` DOC|justhodl-fed-speak|data/fed-speak-state.json|14.6|20071|UNKNOWN|3|by_link{}|26|0.11||
+- `01:37:18` DOC|justhodl-fed-speak|data/fed-speak.json|14.6|461|FRESH|12||0|||
+- `01:37:18` DOC|justhodl-fedwatch-rate-probability|data/fedwatch.json|2.6|100320|FRESH|28|calendar.meetings|56|0.10||
+- `01:37:18` DOC|justhodl-feed-catalog|data/feed-catalog.json|546.6|20011493|SOURCE_STALE||||||
+- `01:37:18` DOC|justhodl-feed-heartbeat|data/feed-heartbeat.json|0.3|1003250|FRESH|27|feeds.xbrl-fundamentals.inventory|6053|0.00||key:stale
+- `01:37:18` DOC|justhodl-feed-registry|data/feed-registry.json|18.1|168692|FRESH|8|feeds|1242|0.00||key:stale
+- `01:37:18` DOC|justhodl-feedback|data/feedback-summary.json|5292.8|466|SOURCE_STALE|4|recent|1|0.14||
+- `01:37:18` DOC|justhodl-fi-census|data/fi-census-matrix.json|210.6|9411|FRESH|8||0|||
+- `01:37:18` DOC|justhodl-fi-census|data/fi-census.json|210.6|4102|FRESH|10|credit.corporate{}|6|0.00||
+- `01:37:18` DOC|justhodl-fiat-peg-monitor|data/fiat-peg-monitor.json|17.0|1808|FRESH|10|pegs|6|0.08||
+- `01:37:18` DOC|justhodl-fifx-vol-migration|data/fifx-vol-history.json|3.6|104463|FRESH|30|acquisition.sources{}|18|0.00||
+- `01:37:18` DOC|justhodl-fifx-vol-migration|data/fifx-vol.json|3.6|104463|FRESH|30|acquisition.sources{}|18|0.00||
+- `01:37:18` DOC|justhodl-financial-secretary|data/fred-cache-secretary.json|12.9|8923|UNKNOWN||||||
+- `01:37:18` DOC|justhodl-financial-secretary|data/secretary-latest.json|12.9|280013|UNKNOWN||||||
+- `01:37:18` DOC|justhodl-finnhub-signals|data/finnhub-signals.json|13.5|23961|FRESH|10|all|58|0.06||
+- `01:37:18` DOC|justhodl-finra-full|data/warm/finra-full/_state/state.json|23.1|4059|FRESH|12|universe{}|9|0.00||
+- `01:37:18` DOC|justhodl-finra-full|data/warm/finra-full/manifest.json|23.1|433|FRESH|11||0|||
+- `01:37:18` DOC|justhodl-finra-short|data/finra-short.json|0.6|535874|FRESH|33|symbols|13649|0.00||
+- `01:37:18` DOC|justhodl-finviz-groups|data/finviz-groups.json|3.3|63449|FRESH|7|industries|144|0.00||
+- `01:37:18` DOC|justhodl-finviz-news|data/finviz-news.json|14.6|83519|FRESH|9|news|100|0.00||
+- `01:37:18` DOC|justhodl-finviz-signals|data/finviz-signals.json|4.6|2623361|FRESH|11|signals.momentum_month|200|0.00||
+- `01:37:18` DOC|justhodl-finviz-universe|data/finviz-earnings-calendar.json|3.6|9676|FRESH|5|calendar|9|0.00||
+- `01:37:18` DOC|justhodl-finviz-universe|data/finviz-earnings-surprise.json|3.6|12295|FRESH|4|top_beats|30|0.13||
+- `01:37:18` DOC|justhodl-finviz-universe|data/finviz-etf-flows.json|3.6|1307|FRESH|8|sector_breadth|11|0.00||
+- `01:37:18` DOC|justhodl-finviz-universe|data/finviz-heatmap.json|3.6|7380|FRESH|3|sectors|11|0.00||
+- `01:37:18` DOC|justhodl-finviz-universe|data/finviz-index-membership.json|3.6|17225|FRESH|3||0|||
+- `01:37:18` DOC|justhodl-finviz-universe|data/finviz-short.json|3.6|587223|FRESH|3|by_ticker{}|5353|0.00||
+- `01:37:18` DOC|justhodl-finviz-universe|data/finviz-universe.json|3.6|9259764|FRESH||||||
+- `01:37:18` DOC|justhodl-firm-book|data/firm-book.json|0.6|61129|FRESH|15|equity_book|226|0.00||
+- `01:37:18` DOC|justhodl-firm-risk-board|data/firm-risk-board-history.json|21.6|54217|FRESH|4|snapshots|180|0.00||
+- `01:37:18` DOC|justhodl-firm-risk-board|data/firm-risk-board.json|21.6|654581|FRESH|30|factor_model_detail.risk_contributors|221|0.00||
+- `01:37:18` DOC|justhodl-firm-stress|data/firm-stress.json|22.6|56558|FRESH|13|scenarios|15|0.00||
+- `01:37:18` DOC|justhodl-fiscaldata-full|data/warm/fiscaldata-full/_state/state.json|23.1|10712|FRESH|12|have{}|33|0.00||
+- `01:37:18` DOC|justhodl-fiscaldata-full|data/warm/fiscaldata-full/manifest.json|23.1|432|FRESH|12||0|||
+- `01:37:18` DOC|justhodl-fleet-error-monitor|data/_fleet-monitor-alert-history.json|23.1|77543|None|1066||0|||key:demo,key:proxy,key:synthetic
+- `01:37:18` DOC|justhodl-fleet-error-monitor|data/_fleet-monitor.json|23.1|1247|None|18|alerts|3|0.00||
+- `01:37:18` DOC|justhodl-fleet-freshness-monitor|data/_freshness-alert-history.json|17.6|122723|None|1736||0|||key:demo,key:error,key:proxy,key:stale,key:synthetic
+- `01:37:18` DOC|justhodl-fleet-freshness-monitor|data/_freshness-manifest.json|17.7|6139|None|32|retired{}|5|0.00||
+- `01:37:18` DOC|justhodl-fleet-freshness-monitor|data/_freshness-monitor.json|17.6|1105436|None|33|results|1645|0.00|DEGRADED|key:stale,status:degraded
+- `01:37:18` DOC|justhodl-fleet-freshness-monitor|data/_freshness-seen-keys.json|17.6|93424|None|1377||0|||key:proxy,key:synthetic
+- `01:37:18` DOC|justhodl-fleet-integrity|data/_state/d1-classification-cache.json|3044.6|194838|None|1102|PLCSTvcJ7wM0QXNhQTve.detail.sites|2|0.00||
+- `01:37:18` DOC|justhodl-fleet-integrity|data/_state/d1-scan-cursor.json|3044.6|87|None|4||0|||
+- `01:37:18` DOC|justhodl-fleet-integrity|data/_state/fleet-integrity-baseline.json|3154.9|2187|None|2||0|||
+- `01:37:18` DOC|justhodl-fleet-integrity|data/fleet-integrity.json|20.6|17570|FRESH|16|rows|81|0.00||
+- `01:37:18` DOC|justhodl-fleet-monitor|_health/fleet.json|23.1|10032|FRESH|11|data_outputs.red|40|0.00||
+- `01:37:18` DOC|justhodl-fleet-monitor|_health/fleet_last_alert.json|23.1|109|UNKNOWN|2||0|||
+- `01:37:18` DOC|justhodl-floor-audit|data/floor-audit.json|4.0|711791|FRESH|25|screen|400|0.10||
+- `01:37:18` DOC|justhodl-floor-audit|data/floor-audit/config.json|2710.9|1438|UNKNOWN|8|watchlist{}|15|0.00||
+- `01:37:18` DOC|justhodl-flow-anomaly-detector|flow-anomalies/alerts.json|2.6|66|FRESH|2||0|||
+- `01:37:18` DOC|justhodl-flow-anomaly-detector|flow-anomalies/daily.json|2.6|171|FRESH|7||0|||
+- `01:37:18` DOC|justhodl-flow-confluence|data/flow-confluence.json|11.0|147577|FRESH|18|ticker_map{}|636|0.22||
+- `01:37:18` DOC|justhodl-flow-lookthrough|data/flow-lookthrough.json|2.2|990202|FRESH|36|funds{}|300|0.09||
+- `01:37:18` DOC|justhodl-flow-lookthrough|data/impact/etf-holdings-index.json|1946.4|7214|SOURCE_STALE|3|etfs{}|73|0.00||
+- `01:37:18` DOC|justhodl-flows-ai-analysis|etf-flows/ai-analysis.json|3.6|33928|FRESH|21|inventory{}|300|0.18|<tok>|
+- `01:37:18` DOC|justhodl-fmp-bank|data/warm/fmp-bank/_state/state.json|2.2|159945|FRESH|14|dated_done{}|216|0.00||
+- `01:37:18` DOC|justhodl-fmp-bank|data/warm/fmp-bank/catalog.json|2.2|9265|FRESH|6|endpoints{}|30|0.00||
+- `01:37:18` DOC|justhodl-fmp-bank|data/warm/fmp-bank/manifest.json|2.2|8854|FRESH|21|run.steps|3|0.00||
+- `01:37:19` DOC|justhodl-fmp-ratios|data/fmp-ratios.json|2.8|2577922|FRESH|12|tickers{}|699|0.13||has_error,key:error
+- `01:37:19` DOC|justhodl-fomc-reaction|data/fomc-calibration.json|2092.0|14063|UNKNOWN|7|fomc_days_used|24|0.00||
+- `01:37:19` DOC|justhodl-fomc-reaction|data/fomc-reaction.json|3.8|709354|FRESH|33|summaries|64|0.19||
+- `01:37:19` DOC|justhodl-forced-selling-bounce|data/forced-selling-bounce.json|1.7|2817|FRESH|18|condition_details{}|5|0.70|QUIET|
+- `01:37:19` DOC|justhodl-foreign-flows|data/foreign-flows.json|4.1|3253978|FRESH|38|groups{}|156|0.10|RESEARCH|has_error,key:error
+- `01:37:19` DOC|justhodl-foreign-flows|foreign-flows/releases.json|2044.1|323|UNKNOWN|1|rows|2|0.00||
+- `01:37:19` DOC|justhodl-forensic-screen|data/forensic-screen.json|8.1|2398236|FRESH|45|sources{}|3000|0.00||
+- `01:37:19` DOC|justhodl-fortress|data/fortress-backtest.json|112.5|28850|SOURCE_STALE|30|per_date|29|0.00|backtest|
+- `01:37:19` DOC|justhodl-fortress|data/fortress.json|22.1|9299810|FRESH||||||
+- `01:37:19` DOC|justhodl-forward-orders|data/forward-orders.json|14.6|115993|FRESH|10|all_results|49|0.00||
+- `01:37:19` DOC|justhodl-forward-returns|data/forward-returns.json|118.6|30800|FRESH|13|assets{}|17|0.09||
+- `01:37:19` DOC|justhodl-frbddp-full|data/warm/frbddp-full/_state/state.json|23.1|3913|FRESH|5|rels{}|25|0.00||
+- `01:37:19` DOC|justhodl-frbddp-full|data/warm/frbddp-full/manifest.json|23.1|405|FRESH|8||0|||
+- `01:37:19` DOC|justhodl-fred-catalog|data/_state/fred-categories.json|2953.5|300818|None|7|cats{}|4169|0.00|COMPLETE|has_error,key:error
+- `01:37:19` DOC|justhodl-fred-catalog|data/_state/fred-queue.json.gz|6.5|2114003|None|6||0|||
+- `01:37:19` DOC|justhodl-fred-catalog|data/_state/fred-scoped-import.json|6.5|66528|None|29||0||COMPLETE_WITH_LEAKS|has_error,key:error,key:stale
+- `01:37:19` DOC|justhodl-fred-catalog|data/_state/fred-series-meta.json|6.5|169831|None|6|buffer|322|0.00||has_error,key:error
+- `01:37:19` DOC|justhodl-fred-catalog|data/providers/fred-scoped/manifest.json|6.5|962|FRESH|22||0||COMPLETE_WITH_LEAKS|key:stale
+- `01:37:19` DOC|justhodl-fred-catalog|data/providers/fred/catalog-manifest.json|6.5|336|FRESH|8||0|||
+- `01:37:19` DOC|justhodl-fred-tag-crawler|data/warm/fred-catalog-summary.json|18.8|208|FRESH|5||0|||
+- `01:37:19` DOC|justhodl-fred-tag-crawler|data/warm/fred-catalog.json.gz|18.8|186406|None|5|series|5000|0.00||
+- `01:37:19` DOC|justhodl-freight-pulse|data/freight-pulse.json|11.6|111734|FRESH|28|measurement_review.cass_index_ratio.obse|142|0.18|ACCELERATING|
+- `01:37:19` DOC|justhodl-fund-owners|data/fund-owners.json|241.7|353780|SOURCE_STALE|21|registrants.in|100|0.00||
+- `01:37:19` DOC|justhodl-fund-owners|data/fund-owners/funds.json|241.7|2820614|SOURCE_STALE|5||0|||
+- `01:37:19` DOC|justhodl-fund-owners|data/fund-owners/stocks.json|241.7|1386106|SOURCE_STALE|5||0|||
+- `01:37:19` DOC|justhodl-fund-owners|data/warm/fund-owners/_state/state.json.gz|241.7|108420|None|5||0|||
+- `01:37:19` DOC|justhodl-fundamental-census|data/_state/fundamental-census-cursor.json|235.0|107|None|5||0|||
+- `01:37:19` DOC|justhodl-fundamental-census|data/fundamental-census-history.json|234.9|946|UNKNOWN|1|rows|13|0.00||
+- `01:37:19` DOC|justhodl-fundamental-census|data/fundamental-census-matrix.json|234.9|1136998|FRESH|11||0|||
+- `01:37:19` DOC|justhodl-fundamental-census|data/fundamental-census.json|234.9|78249|FRESH|13|careful|60|0.05||
+- `01:37:19` DOC|justhodl-fundamental-graphs|data/fundgraph/sector-medians.json|16.2|1415|FRESH|8||0|||
+- `01:37:19` DOC|justhodl-fundamental-graphs|data/fundgraph/symdir2.json|88.2|422437|SOURCE_STALE|3||0|||
+- `01:37:19` DOC|justhodl-fundamentals-engine|data/fundamentals.json|12.6|11624|FRESH|11|companies|25|0.18||
+- `01:37:19` DOC|justhodl-fundamentals-history|data/fundamentals-history.json|17.4|366233|FRESH|21|lines|94|0.00||
+- `01:37:19` DOC|justhodl-fundamentals-history|data/warm/fundamentals-history/_heartbeat.json|17.4|28215|None|7||0|||
+- `01:37:19` DOC|justhodl-fundamentals-history|data/warm/fundamentals-history/_state.json.gz|17.4|146742|None|5|beside.lines{}|10|0.00||
+- `01:37:19` DOC|justhodl-fundamentals-history|data/warm/fundamentals-history/panel.json.gz|17.4|2871282|None|7|tickers{}|4214|0.00||
+- `01:37:19` DOC|justhodl-funding-plumbing|data/funding-plumbing-prev.json|12.3|50|UNKNOWN|3||0|||
+- `01:37:19` DOC|justhodl-funding-plumbing|data/funding-plumbing.json|12.3|2931|FRESH|14|signals{}|9|0.00||
+- `01:37:19` DOC|justhodl-future-intelligence|data/future-intelligence.json|8.9|118068|FRESH|11|all_results|228|0.22||
+- `01:37:19` DOC|justhodl-fx-decomposition|data/fx-decomposition.json|3.6|5457|FRESH|11|dxy_decomposition.20d.components|6|0.00||
+- `01:37:19` DOC|justhodl-fx-intelligence|data/fx-intelligence.json|12.1|32200|FRESH|11|research_network.source_contexts{}|18|0.23||
+- `01:37:19` DOC|justhodl-gap-fill-confirm|data/gap-fill-confirm.json|11.2|2229|FRESH|14|top_setups|1|0.00|QUIET|
+- `01:37:19` DOC|justhodl-gap-metrics|data/baltic-dry.json|23.1|406|FRESH|11||0||OK|
+- `01:37:19` DOC|justhodl-gap-metrics|data/bill-share.json|23.1|518|FRESH|13||0||OK|
+- `01:37:19` DOC|justhodl-gap-metrics|data/em-carry.json|23.1|538|FRESH|11||0||OK|
+- `01:37:19` DOC|justhodl-gap-metrics|data/gap-est-snapshots.json|23.1|42113|UNKNOWN|45||0|||
+- `01:37:19` DOC|justhodl-gap-metrics|data/gap-metrics.json|23.1|6425|FRESH|7|modules{}|12|0.02||
+- `01:37:19` DOC|justhodl-gap-metrics|data/global-m2.json|23.1|1201|FRESH|14||0||OK|
+- `01:37:19` DOC|justhodl-gap-metrics|data/implied-corr.json|23.1|293|FRESH|7||0||DEGRADED|status:degraded
+- `01:37:19` DOC|justhodl-gap-metrics|data/miner-margin.json|23.1|1098|FRESH|11|miners{}|8|0.00|OK|
+- `01:37:19` DOC|justhodl-gap-metrics|data/muni-ratio.json|23.1|460|FRESH|11||0||OK|
+- `01:37:19` DOC|justhodl-gap-metrics|data/ofr-fsi.json|23.1|6409|FRESH|12||0||OK|
+- `01:37:19` DOC|justhodl-gap-metrics|data/revision-breadth.json|23.1|796|FRESH|14||0||OK|
+- `01:37:19` DOC|justhodl-gap-metrics|data/sifma-issuance.json|23.1|199|FRESH|6||0||DEGRADED|status:degraded
+- `01:37:19` DOC|justhodl-gap-metrics|data/sloos.json|23.1|838|FRESH|11||0||OK|
+- `01:37:19` DOC|justhodl-gap-metrics|data/stock-bond-corr.json|23.1|6436|FRESH|12||0||OK|
+- `01:37:19` DOC|justhodl-gdelt-buzz|data/gdelt-buzz.json|12.8|635|FRESH|10||0|||
+- `01:37:19` DOC|justhodl-gdelt-full|data/warm/gdelt-full/_state/state.json|0.5|1755|FRESH|18||0|||key:sample
+- `01:37:19` DOC|justhodl-gdelt-full|data/warm/gdelt-full/_state/v1-queue.json.gz|2589.4|12332|None|3||0|||
+- `01:37:19` DOC|justhodl-gdelt-full|data/warm/gdelt-full/manifest.json|0.5|487|FRESH|14||0|||
+- `01:37:19` DOC|justhodl-gdelt-sentiment|data/gdelt-news.json|21.9|6861|FRESH|6|headlines_by_tone.most_negative|8|0.00||
+- `01:37:19` DOC|justhodl-geopolitical-risk|data/geopolitical-risk.json|14.1|8542401|FRESH||||||
+- `01:37:20` DOC|justhodl-geopolitical-risk|geo/geopolitical-risk-history.json|14.1|6054224|UNKNOWN|4|days{}|68|0.00||
+- `01:37:20` DOC|justhodl-gf-value|data/gf-value.json|3.6|474885|FRESH|19|all_tickers|474|0.05||
+- `01:37:20` DOC|justhodl-global-business-cycle|data/global-business-cycle-composite-history.json|13.6|1906327|FRESH|23|by_country.AUS.history|276|0.01||key:sample
+- `01:37:20` DOC|justhodl-global-business-cycle|data/global-business-cycle-history.json|13.6|1276907|FRESH|29|aggregate|1093|0.00||
+- `01:37:20` DOC|justhodl-global-business-cycle|data/global-business-cycle.json|13.6|252843|FRESH|32|by_country{}|34|0.11||key:sample
+- `01:37:20` DOC|justhodl-global-expansion|data/warm/banxico/core-series.json.gz|21.1|132346|None|4|payload.bmx.series|3|0.00||
+- `01:37:20` DOC|justhodl-global-expansion|data/warm/global-expansion-summary.json|21.1|2275|FRESH|12||0|||
+- `01:37:20` DOC|justhodl-global-expansion|data/warm/nasa-power/midwest-daily.json.gz|21.1|10252|None|4||0|||
+- `01:37:20` DOC|justhodl-global-expansion|data/warm/statcan/cube-catalog.json.gz|21.1|502639|None|4|payload|8276|0.06||
+- `01:37:20` DOC|justhodl-global-flow-desk|data/global-flow-desk.json|2.0|463628|FRESH|38|funds{}|128|0.10||
+- `01:37:20` DOC|justhodl-global-flow-desk|data/history/global-flow-desk.json|1994.8|4487|UNKNOWN|57||0|||
+- `01:37:20` DOC|justhodl-global-flows|data/global-flows.json|15.6|3607|FRESH|10||0||LIVE|
+- `01:37:20` DOC|justhodl-global-flows|data/providers/mof/weekly-securities.json|15.6|187832|UNKNOWN|2|rows{}|1144|0.00||
+- `01:37:20` DOC|justhodl-global-liquidity|data/global-liquidity-history.json|11.6|755978|FRESH|10|calendar_research.history{}|261|0.17||
+- `01:37:20` DOC|justhodl-global-liquidity|data/global-liquidity.json|11.6|879146|FRESH|39|calendar_research.history{}|261|0.17||key:proxy
+- `01:37:20` DOC|justhodl-global-macro|data/global-macro.json|3.4|9046|FRESH|11|countries|15|0.00||
+- `01:37:20` DOC|justhodl-global-markets|data/global-markets-desk.json|1.8|511384|FRESH|20|countries|67|0.00||
+- `01:37:20` DOC|justhodl-global-markets|data/global-markets.json|1.8|26026|FRESH|15|by_sym{}|15|0.00||
+- `01:37:20` DOC|justhodl-global-markets|data/global-markets/state.json|1.8|3829|FRESH|4||0|||
+- `01:37:20` DOC|justhodl-global-recession|data/global-recession.json|12.9|58463|FRESH|29|countries|34|0.10||
+- `01:37:20` DOC|justhodl-global-sovereign|data/global-sovereign-history.json|7.3|13983|UNKNOWN|142|[]|142|0.00||
+- `01:37:20` DOC|justhodl-global-sovereign|data/global-sovereign.json|7.3|36078|FRESH|34|eurodollar_hub_history|142|0.00||has_error,key:error
+- `01:37:20` DOC|justhodl-global-stress|data/global-stress-history.json|6.0|589|FRESH|9||0|||
+- `01:37:20` DOC|justhodl-global-stress|data/global-stress.json|6.0|2805187|FRESH|51|measurements.T10Y2Y.history|9638|0.03||
+- `01:37:20` DOC|justhodl-global-stress|data/gsi-dim-history.json|1962.0|78030|UNKNOWN|1|snapshots|403|0.00||
+- `01:37:20` DOC|justhodl-global-tide|data/global-tide.json|14.1|1766|FRESH|18||0|||
+- `01:37:20` DOC|justhodl-gold-equity-rotation|data/gold-equity-rotation.json|2.9|2916989|FRESH|31|instruments.GDX.history|619|0.00||
+- `01:37:20` DOC|justhodl-google-trends|data/google-trends.json|17.6|983|FRESH|15|indices{}|6|0.00||
+- `01:37:20` DOC|justhodl-gov-sources|data/gov-sources.json|13.6|23113|FRESH|9|agencies|13|0.05||key:degraded
+- `01:37:20` DOC|justhodl-grid-queue|data/grid-queue-history.json|12.8|20019|UNKNOWN|1|snapshots|230|0.00||
+- `01:37:20` DOC|justhodl-grid-queue|data/grid-queue.json|12.8|34255|FRESH|16|industrial_load.states|62|0.00||
+- `01:37:20` DOC|justhodl-gsi-calibrator|data/gsi-calibration.json|112.6|1410|FRESH|19||0||unqualified|
+- `01:37:20` DOC|justhodl-gsi-horizons|data/gsi-horizons.json|112.1|1410|FRESH|19||0||unqualified|
+- `01:37:20` DOC|justhodl-guardrail-notify|data/ops/guardrails/latest.json|17.6|1144|UNKNOWN|5||0|||
+- `01:37:20` DOC|justhodl-health-monitor|_health/dashboard.json|8.6|37504|FRESH|7|components|89|0.00||
+- `01:37:20` DOC|justhodl-health-monitor|_health/last_alerted.json|8.6|11944|FRESH|3|components{}|89|0.00||
+- `01:37:20` DOC|justhodl-hedge-planner|data/hedge-book.json|20.6|158|FRESH|6||0|||
+- `01:37:20` DOC|justhodl-hedge-planner|data/hedge-planner-history.json|20.6|36741|FRESH|4|snapshots|180|0.00||
+- `01:37:20` DOC|justhodl-hedge-planner|data/hedge-planner.json|20.6|29999|FRESH|30|pre_trade_checks|2|0.00||
+- `01:37:20` DOC|justhodl-hedge-pnl|data/hedge-pnl-history.json|20.1|44582|FRESH|4|snapshots|180|0.11||
+- `01:37:20` DOC|justhodl-hedge-pnl|data/hedge-pnl.json|20.1|42476|FRESH|23|daily|90|0.04|WARMING|
+- `01:37:20` DOC|justhodl-hiring-velocity|data/hiring-velocity.json|109.1|35415714|UNKNOWN||||||
+- `01:37:20` DOC|justhodl-hist-banker|data/_state/hist-banker.json|1556.9|42975|None|4||0|||
+- `01:37:20` DOC|justhodl-historical-analogs|data/historical-analogs.json|3.0|6119|FRESH|14|analogs|15|0.00||
+- `01:37:20` DOC|justhodl-history-snapshotter|data/history-index.json|1425.6|30665|SOURCE_STALE|6|feeds|22|0.00||
+- `01:37:20` DOC|justhodl-history-snapshotter|data/history-snapshotter-status.json|12.5|943|UNKNOWN|8|write_log|10|0.00||
+- `01:37:20` DOC|justhodl-hkma-monitor|data/hkma.json|16.6|16478|FRESH|18|metrics|5|0.12||
+- `01:37:20` DOC|justhodl-hot-money|data/hot-money-research/ledger.json|15.8|259863|FRESH|5|boards.tpex{}|135|0.50||
+- `01:37:20` DOC|justhodl-hot-money|data/hot-money.json|15.7|725958|FRESH|25|countries.taiwan.history|135|0.08|PARTIAL|key:error,status:partial
+- `01:37:20` DOC|justhodl-hot-money|data/providers/tpex/insti-foreign.json|15.7|5729|FRESH|10||0|||
+- `01:37:20` DOC|justhodl-hot-money|data/providers/twse/bfi82u-foreign.json|15.7|5911|FRESH|10||0|||
+- `01:37:20` DOC|justhodl-hot-stocks-digest|data/hot-stocks-digest.json|12.7|5152|FRESH|12|hot_stocks|12|0.58||
+- `01:37:20` DOC|justhodl-house-ptr-extract|data/house-ptr-trades.json|6.4|389746|FRESH|6|trades|1141|0.13||
+- `01:37:20` DOC|justhodl-hyperliquid-perps|data/hyperliquid-perps-history.json|22.4|237105|UNKNOWN|1|series|2000|0.00||
+- `01:37:20` DOC|justhodl-hyperliquid-perps|data/hyperliquid-perps.json|22.4|1755|FRESH|17|top_oi|10|0.00||key:proxy
+- `01:37:20` DOC|justhodl-ici-flows|data/ici-flows.json|460.5|32177|SOURCE_STALE|26|sources.combined_flows.observations|45|0.00||
+- `01:37:20` DOC|justhodl-ignition|data/ignition.json|15.1|59725|FRESH|18|ranks|40|0.03||
+- `01:37:20` DOC|justhodl-imf-full|data/warm/imf-full/_state/state.json|86.2|47082|FRESH|11|have{}|233|0.00||
+- `01:37:20` DOC|justhodl-imf-full|data/warm/imf-full/manifest.json|86.2|462|FRESH|13||0|||
+- `01:37:20` DOC|justhodl-impact-graph|data/impact/betas.json|20.4|11060|FRESH|8|betas.freight_composite_z{}|17|0.00|LIVE|
+- `01:37:20` DOC|justhodl-impact-graph|data/impact/convergence.json|20.4|4328|FRESH|5|flow_convergence.rows|15|0.00||
+- `01:37:20` DOC|justhodl-impact-graph|data/impact/exposure-graph.json|20.4|1003551|FRESH|12|tickers{}|12000|0.00||key:proxy
+- `01:37:20` DOC|justhodl-impact-graph|data/impact/factor-history.json|20.4|35268|FRESH|4|days|114|0.00||
+- `01:37:20` DOC|justhodl-implied-prob|data/implied-prob.json|3.2|132479|FRESH|34|measurements{}|18|0.00||
+- `01:37:20` DOC|justhodl-import-canary|data/import-canary-history.json|11.6|81199|FRESH|2|lines{}|33|0.00||
+- `01:37:20` DOC|justhodl-import-canary|data/import-canary.json|11.6|32080|FRESH|14|lines|26|0.00||
+- `01:37:20` DOC|justhodl-import-sentinel|data/_state/fred-scoped-import.json|6.5|66528|None|29||0||COMPLETE_WITH_LEAKS|has_error,key:error,key:stale
+- `01:37:20` DOC|justhodl-import-sentinel|data/import-health.json|4.7|1927|FRESH|12|pipelines|10|0.12||
+- `01:37:20` DOC|justhodl-index-inclusion|data/index-inclusion.json|84.6|5543|FRESH|12|watch_list|25|0.00||
+- `01:37:20` DOC|justhodl-index-recon|data/index-recon.json|11.4|107702|FRESH|20|russell_2000_additions|40|0.00||key:demo
+- `01:37:20` DOC|justhodl-indicator-bus|data/indicator-bus.json|11.6|2159137|FRESH|10|indicators{}|18088|0.01||
+- `01:37:20` DOC|justhodl-industry-boom|data/industry-boom-history.json|13.5|200601|UNKNOWN|1|days{}|60|0.00||
+- `01:37:20` DOC|justhodl-industry-boom|data/industry-boom.json|13.5|50707|FRESH|14|league|110|0.00||
+- `01:37:20` DOC|justhodl-industry-case|data/industry-case.json|2757.7|345721|SOURCE_STALE|10|cases{}|5239|0.02|LIVE|
+- `01:37:20` DOC|justhodl-industry-rotation|data/industry-rotation.json|1.8|195707|FRESH|28|ma_events|80|0.00||
+- `01:37:20` DOC|justhodl-insider-aggregate|data/insider-aggregate-history.json|1995.1|28509|SOURCE_STALE|2|snapshots|155|0.00||
+- `01:37:20` DOC|justhodl-insider-aggregate|data/insider-aggregate.json|3.1|84096|FRESH|32|lineage.sources|40|0.00||
+- `01:37:20` DOC|justhodl-insider-buyback-confluence|data/insider-buyback-confluence.json|2.6|2311|FRESH|16||0||QUIET|
+- `01:37:20` DOC|justhodl-insider-buys-enriched|data/insider-buys-enriched.json|15.6|141254|FRESH|13|top_setups|30|0.00|FRESH_HIGH_CONVICTION|
+- `01:37:20` DOC|justhodl-insider-cluster-scanner|data/insider-clusters.json|11.8|1263575|FRESH|15|all_ticker_buys|650|0.08||
+- `01:37:20` DOC|justhodl-insider-industry-cluster|data/insider-industry-cluster-history.json|11.3|29194|FRESH|2|obs{}|63|0.00||
+- `01:37:20` DOC|justhodl-insider-industry-cluster|data/insider-industry-cluster.json|11.3|28396|FRESH|12|industries|53|0.02||
+- `01:37:20` DOC|justhodl-insider-radar|data/insider-radar.json|10.9|35561|FRESH|20|finviz_buys|60|0.00||
+- `01:37:20` DOC|justhodl-insider-sell-cluster|data/insider-sell-cluster.json|2.1|184488|FRESH|19|all_clusters|91|0.00|RED_FLAG_RICH|
+- `01:37:20` DOC|justhodl-insider-trades|data/_insider/backfill-cursor.json|4.4|8296|None|2|done{}|113|0.00||
+- `01:37:20` DOC|justhodl-insider-trades|data/insider-trades-full.json|4.4|1783448|FRESH|3|transactions|3807|0.00||
+- `01:37:20` DOC|justhodl-insider-trades|data/insider-trades.json|4.4|2068206|FRESH|16|sell_transactions|3001|0.00||
+- `01:37:20` DOC|justhodl-institutional-footprint|data/history/institutional-footprint.json|2.4|8092|UNKNOWN|112||0|||
+- `01:37:20` DOC|justhodl-institutional-footprint|data/institutional-footprint.json|2.4|12292|FRESH|22|history|60|0.33||
+- `01:37:20` DOC|justhodl-institutions|data/institutions.json|2.1|517805|FRESH|23|industries|155|0.00||
+- `01:37:20` DOC|justhodl-institutions|data/institutions/managers.json|2.1|1530278|FRESH|7||0|||
+- `01:37:20` DOC|justhodl-institutions|data/institutions/stocks.json|2.1|3021880|FRESH|6||0|||
+- `01:37:20` DOC|justhodl-institutions|data/warm/institutions/_state/state.json.gz|2.1|276215|None|7|history{}|15|0.00||
+- `01:37:20` DOC|justhodl-intelligence|intelligence-report.json|8.9|1275388|FRESH|35|metrics_table|400|0.07||
+- `01:37:20` DOC|justhodl-interpretation-grader|data/interpretation-ledger.json|10.6|11475|FRESH|3|graded{}|33|0.16||
+- `01:37:20` DOC|justhodl-interpretation-grader|data/interpretation-scorecard.json|10.6|1140|FRESH|10|recent|1|0.00|WARMING|
+- `01:37:20` DOC|justhodl-intraday-pulse|data/_alerts/last.json|5.9|49598|None|3|buffer|400|0.00||
+- `01:37:20` DOC|justhodl-intraday-pulse|data/_intraday/armed.json|11.5|2071|None|3|levels{}|43|0.02||
+- `01:37:20` DOC|justhodl-intraday-pulse|data/_intraday/state.json|5.7|966|None|3|events|5|0.00||
+- `01:37:20` DOC|justhodl-intraday-pulse|data/intraday-pulse.json|3.7|1828|FRESH|9|top_movers|20|0.00||
+- `01:37:20` DOC|justhodl-inventory-drawdown|data/inventory-drawdown.json|50.1|7066410|FRESH||||||
+- `01:37:20` DOC|justhodl-invest|data/invest.json|10.6|6106|FRESH|11|leading_indicators|7|0.00||
+- `01:37:20` DOC|justhodl-invest|data/invest/leg-history.json|10.6|58096|FRESH|2|days|111|0.00||
+- `01:37:20` DOC|justhodl-ipo-calendar|data/ipo-calendar.json|ABSENT|||MISSING|||||
+- `01:37:20` DOC|justhodl-ipo-pipeline|data/ipo-pipeline.json|3.1|5491|FRESH|11|upcoming|13|0.56||
+- `01:37:20` DOC|justhodl-jh-fusion|data/jh-fusion.json|20.3|254048|FRESH|19|entities.market:US_EQUITY.history|60|0.00||
+- `01:37:20` DOC|justhodl-jh-fusion|data/jh-fusion/shadow.json|20.3|5682|FRESH|12|rows|14|0.10||
+- `01:37:20` DOC|justhodl-jhsignal-bridge|data/jhsignal/bridge-run.json|22.1|6768|FRESH|18|engines|22|0.15|run|
+- `01:37:20` DOC|justhodl-jhsignal-bridge|data/jhsignal/state/latest.json|22.1|2126836|FRESH|12|adapters|22|0.21||
+- `01:37:20` DOC|justhodl-jhsignal-bridge|data/jhsignal/state/registry.json|22.1|24620|FRESH|5|registry.engines|22|0.00||
+- `01:37:20` DOC|justhodl-journal-grader|data/journal-graded.json|11.6|165|None|6||0|||
+- `01:37:20` DOC|justhodl-jsi-calibrator|data/jsi-calibration.json|112.1|1552|FRESH|17||0||research_only|
+- `01:37:20` DOC|justhodl-ka-metrics|data/ka-analysis.json|11.8|384|UNKNOWN|10||0||UNAVAILABLE|has_error,key:error,status:unavailable
+- `01:37:20` DOC|justhodl-ka-metrics|data/ka-config.json|3589.6|18770|UNKNOWN|3|metrics|84|0.00||
+- `01:37:20` DOC|justhodl-ka-metrics|data/ka-metrics.json|11.8|12766|FRESH|14|metrics{}|84|0.09|READY|
+- `01:37:20` DOC|justhodl-katlin|data/katlin-backtest.json|112.0|36842|SOURCE_STALE|20|per_date|31|0.02|backtest|
+- `01:37:21` DOC|justhodl-katlin|data/katlin.json|1.8|2316343|FRESH|36|watch|400|0.07||
+- `01:37:21` DOC|justhodl-katlin|data/warm/katlin/splits.json|21.4|30244|UNKNOWN|5|splits|374|0.00||
+- `01:37:21` DOC|justhodl-kb-matcher|data/kb-match.json|13.4|41515|FRESH|11|today_state{}|6|0.06||
+- `01:37:21` DOC|justhodl-khalid|data/history/khalid.json|22.2|199035|FRESH|4|points|720|0.00||
+- `01:37:21` DOC|justhodl-khalid|data/khalid-candidates.json|22.2|23112386|UNKNOWN||||||
+- `01:37:21` DOC|justhodl-khalid|data/khalid.json|22.2|21348863|UNKNOWN||||||
+- `01:37:21` DOC|justhodl-khalid-adaptive|data/khalid-adaptive-history.json|1994.3|28714|SOURCE_STALE|2|snapshots|168|0.00||
+- `01:37:21` DOC|justhodl-khalid-adaptive|data/khalid-adaptive.json|11.3|2671|FRESH|18||0||unvalidated|
+- `01:37:21` DOC|justhodl-khalid-metrics|data/khalid-analysis.json|14.3|392|UNKNOWN|10||0||UNAVAILABLE|has_error,key:error,status:unavailable
+- `01:37:21` DOC|justhodl-khalid-metrics|data/khalid-config.json|3589.6|18770|UNKNOWN|3|metrics|84|0.00||
+- `01:37:21` DOC|justhodl-khalid-metrics|data/khalid-metrics.json|14.3|12659|FRESH|13|metrics{}|84|0.09|READY|
+- `01:37:21` DOC|justhodl-khalid-risk|data/khalid-risk.json|16.3|56201|FRESH|27|research_network.source_contexts{}|21|0.24|DATA_HOLD|
+- `01:37:21` DOC|justhodl-kill-switch|data/kill-switch-state.json|ABSENT|||MISSING|||||
+- `01:37:21` DOC|justhodl-korea-trade|data/korea-trade.json|22.2|12834|FRESH|26|history|21|0.00||
+- `01:37:21` DOC|justhodl-korea-trade|data/warm/korea-trade/_state.json|22.2|5379|UNKNOWN|8|tried{}|23|0.00||
+- `01:37:21` DOC|justhodl-korea-trade|data/warm/korea-trade/releases.json.gz|70.2|4507|None|3|listing{}|39|0.00||
+- `01:37:21` DOC|justhodl-labor-leading|data/labor-leading.json|8.9|528|FRESH|7||0|||
+- `01:37:21` DOC|justhodl-lambda-inventory|data/audit/lambda-config-issues.json|19.5|60455|FRESH|4|issues|765|0.00||
+- `01:37:21` DOC|justhodl-lambda-inventory|data/audit/lambda-health.json|19.5|11702|FRESH|6|dead_functions|43|0.00||
+- `01:37:21` DOC|justhodl-lambda-inventory|data/audit/lambda-inventory.json|19.5|427093|FRESH|5|functions{}|955|0.17||
+- `01:37:21` DOC|justhodl-leaders|data/leaders.json|21.8|3103126|FRESH|29|rows|666|0.10||
+- `01:37:21` DOC|justhodl-leading-markets|data/leading-markets-history.json|3.1|39816|FRESH|2|snapshots|202|0.02||
+- `01:37:21` DOC|justhodl-leading-markets|data/leading-markets.json|3.1|9417|FRESH|21|markets|22|0.00||
+- `01:37:21` DOC|justhodl-leadlag-graph|data/lead-lag-graph.json|12.6|13382|FRESH|18|nodes|82|0.00||
+- `01:37:21` DOC|justhodl-liq-indicators|data/liq-indicators.json|20.5|90036|FRESH|14|rows|202|0.12||
+- `01:37:21` DOC|justhodl-liq-indicators|data/warm/blackswan/stoxx_V2TX.json|23.4|16867|UNKNOWN|3|series|400|0.00||
+- `01:37:21` DOC|justhodl-liq-indicators|data/warm/blackswan/vn_VNINDEX.json|ABSENT|||MISSING|||||
+- `01:37:21` DOC|justhodl-liquidity-agent|liquidity-data.json|13.1|589699|FRESH|25|series{}|73|0.11||
+- `01:37:21` DOC|justhodl-liquidity-capacity|data/liquidity-capacity.json|23.6|232074|FRESH|21|positions|221|0.03||
+- `01:37:21` DOC|justhodl-liquidity-credit-engine|data/liquidity-credit-engine.json|7.2|5378736|FRESH|25|series.BAMLC0A0CM.history|60|0.00|MEASUREMENTS_AVAILABLE|
+- `01:37:21` DOC|justhodl-liquidity-flow|data/liquidity-flow.json|8.9|987885|FRESH|35|series.RRPONTSYD.history|4000|0.00||
+- `01:37:21` DOC|justhodl-liquidity-inflection|data/composite-snapshots.json|2006.3|48740|UNKNOWN|5|snapshots|81|0.00||
+- `01:37:21` DOC|justhodl-liquidity-inflection|data/liquidity-inflection-decisive-call.json|6.3|627|FRESH|10||0||deterministic|
+- `01:37:21` DOC|justhodl-liquidity-inflection|data/liquidity-inflection.json|13.4|2013847|FRESH|74|calendar_research.components{}|558|0.00||
+- `01:37:21` DOC|justhodl-liquidity-profile|data/liquidity-profile.json|147.5|245506|FRESH|9|all_tickers{}|230|0.12||
+- `01:37:21` DOC|justhodl-liquidity-pulse|data/liquidity-pulse.json|9.5|1912562|FRESH|25|series.WRESBAL.history|2240|0.00||
+- `01:37:21` DOC|justhodl-liquidity-reversal|data/liquidity-reversal.json|21.2|3715244|FRESH|31|rows|1090|0.39||
+- `01:37:21` DOC|justhodl-live-pulse|data/live-pulse-history.json|4.1|16364|UNKNOWN|2|snapshots|96|0.24||
+- `01:37:21` DOC|justhodl-live-pulse|data/live-pulse.json|4.1|6426|FRESH|12|history_trail|32|0.29||
+- `01:37:21` DOC|justhodl-llm-cost-dashboard|data/llm-cost.json|20.5|2532|FRESH|11|per_day|14|0.00|on_demand|
+- `01:37:21` DOC|justhodl-llm-health|data/llm-health.json|20.9|921|FRESH|10|providers|2|0.00|HEALTHY|key:degraded
+- `01:37:21` DOC|justhodl-lobbying-intel|data/lobbying-intel.json|9.6|533768|FRESH|19|all_tickers|200|0.08|STALE_CACHE — Quiver API|key:stale,status:stale
+- `01:37:21` DOC|justhodl-lobbying-intel|data/quiver-lobbying-cache.json|4377.6|12120530|None||||||
+- `01:37:21` DOC|justhodl-lockup-expiration|data/lockup-expiration.json|3.6|2928|FRESH|24|trigger_conditions|4|0.00|QUIET|
+- `01:37:21` DOC|justhodl-ma-reversion|data/ma-reversion.json|12.7|24582|FRESH|13|stretch_scan.stocks|30|0.00||
+- `01:37:21` DOC|justhodl-ma-target-predictor|data/ma-target-predictor.json|107.5|62025|FRESH|17|all_evaluated|50|0.00|QUIET|
+- `01:37:21` DOC|justhodl-ma-tracker|screener/ma-latest.json|23.1|167374|FRESH|5|deals|435|0.07||
+- `01:37:21` DOC|justhodl-ma200-reclaim|data/_ma200/closes.json|4.1|1944096|None|2||0|||
+- `01:37:21` DOC|justhodl-ma200-reclaim|data/ma200-reclaim.json|4.1|35697|FRESH|16|fresh_breakdowns_below|57|0.00||
+- `01:37:21` DOC|justhodl-macro-attribution|data/macro-attribution.json|11.5|124882|FRESH|14|attribution{}|713|0.03||key:sample
+- `01:37:21` DOC|justhodl-macro-attribution|macro-attribution/ledger.json|11.5|191893|FRESH|4|resolved{}|713|0.03||
+- `01:37:21` DOC|justhodl-macro-calendar|data/macro-calendar.json|14.6|12724|FRESH|12|all_events|29|0.19||
+- `01:37:21` DOC|justhodl-macro-confluence|data/macro-confluence.json|2.7|6963|FRESH|9|board|11|0.09||
+- `01:37:21` DOC|justhodl-macro-leads|data/macro-leads.json|13.3|2666345|FRESH|21|measurement_review.gpr.source_dates|1523|0.00||
+- `01:37:21` DOC|justhodl-macro-nowcast|data/macro-nowcast.json|6.9|2615111|FRESH|28|price_outcomes.overlapping_pairs.12|1111|0.00||
+- `01:37:21` DOC|justhodl-macro-predict|data/macro-predict.json|21.7|30020|FRESH|14|rows|65|0.14||
+- `01:37:21` DOC|justhodl-macro-predict|data/warm/blackswan/stoxx_V2TX.json|23.4|16867|UNKNOWN|3|series|400|0.00||
+- `01:37:21` DOC|justhodl-macro-predict|data/warm/blackswan/vn_VNINDEX.json|ABSENT|||MISSING|||||
+- `01:37:21` DOC|justhodl-macro-regime|macro/regime.json|3.3|14038|FRESH|10|asset_metrics|29|0.06||
+- `01:37:21` DOC|justhodl-macro-surprise|data/macro-surprise.json|3.8|11277|FRESH|17|by_indicator{}|23|0.00||
+- `01:37:21` DOC|justhodl-magic-formula|data/magic-formula.json|2.8|652378|FRESH|19|all_eligible|1099|0.00||
+- `01:37:21` DOC|justhodl-magnitude-distributions|data/magnitude-distributions.json|18.1|132765|FRESH|7|stacks|478|0.00||
+- `01:37:21` DOC|justhodl-margin-lending|data/history/finra-margin.json|9.6|395|UNKNOWN|18||0|||
+- `01:37:21` DOC|justhodl-margin-lending|data/history/lev-etf-tilt.json|2025.6|1564|UNKNOWN|56||0|||
+- `01:37:21` DOC|justhodl-margin-lending|data/leverage-monitor.json|9.6|3190|FRESH|9|leverage_monitor.layers{}|5|0.04||key:proxy
+- `01:37:21` DOC|justhodl-margin-lending|data/margin-lending.json|9.6|3190|FRESH|9|leverage_monitor.layers{}|5|0.04||key:proxy
+- `01:37:21` DOC|justhodl-market-extremes|data/market-extremes-history.json|1970.6|20108|SOURCE_STALE|4|snapshots|124|0.04||
+- `01:37:21` DOC|justhodl-market-extremes|data/market-extremes.json|2.4|41247|FRESH|42|measurements|21|0.01||
+- `01:37:22` DOC|justhodl-market-internals|data/market-internals-state.json.gz|1956.9|4435276|None|4||0|||
+- `01:37:22` DOC|justhodl-market-internals|data/market-internals.json|12.9|1553281|FRESH|26|current_constituents|6390|0.04|RESEARCH_ONLY|
+- `01:37:22` DOC|justhodl-market-interpreter|data/interpretations/_summary.json|8.6|381|FRESH|5|contexts|7|0.00||
+- `01:37:22` DOC|justhodl-market-interpreter|data/interpretations/credit-spreads.json|8.6|3070|FRESH|13|asset_reads|7|0.00||
+- `01:37:22` DOC|justhodl-market-interpreter|data/interpretations/dollar.json|8.6|2752|FRESH|13|asset_reads|6|0.00||
+- `01:37:22` DOC|justhodl-market-interpreter|data/interpretations/eurodollar.json|8.6|3475|FRESH|13|asset_reads|6|0.00||
+- `01:37:22` DOC|justhodl-market-interpreter|data/interpretations/real-rates.json|8.6|3381|FRESH|13|asset_reads|6|0.00||
+- `01:37:22` DOC|justhodl-market-interpreter|data/interpretations/systemic-stress.json|8.6|3124|FRESH|13|asset_reads|6|0.00||
+- `01:37:22` DOC|justhodl-market-interpreter|data/interpretations/vix-curve.json|8.6|2871|FRESH|13|asset_reads|7|0.00||
+- `01:37:22` DOC|justhodl-market-interpreter|data/interpretations/yield-curve.json|8.6|3325|FRESH|13|asset_reads|6|0.00||
+- `01:37:22` DOC|justhodl-market-machine|data/market-machine-history.json|23.1|43656|UNKNOWN|1|points|400|0.00||
+- `01:37:22` DOC|justhodl-market-machine|data/market-machine.json|23.1|2789|FRESH|10|pillars.rates.contributors|5|0.00||
+- `01:37:22` DOC|justhodl-market-map|data/_map/state.json|3.7|24577|None|5||0|||
+- `01:37:22` DOC|justhodl-market-map|data/market-map.json|3.7|91389|FRESH|14|tiles|498|0.00||
+- `01:37:22` DOC|justhodl-market-map|data/sector-groups.json|3.7|5431|FRESH|8|industries|12|0.00||
+- `01:37:22` DOC|justhodl-market-map|data/themes.json|3.7|8764|FRESH|6|themes|8|0.03||
+- `01:37:22` DOC|justhodl-market-tape|data/market-tape.json|3.8|9485|FRESH|10|items|7|0.07||
+- `01:37:22` DOC|justhodl-massive-signals|data/massive-research.json|3.6|383466|FRESH|31|instrument_identities{}|397|0.00||
+- `01:37:22` DOC|justhodl-master-allocator|data/master-allocation.json|3.7|9832|FRESH|28|unqualified_projecti.best_asset.ranked|13|0.00||
+- `01:37:22` DOC|justhodl-master-ranker|data/master-ranker.json|3.9|988447|FRESH|24|unranked_tickers|869|0.20||key:stale
+- `01:37:22` DOC|justhodl-mean-reversion|screener/mean-reversion.json|12.1|67744|FRESH|10|stocks|500|0.22||
+- `01:37:22` DOC|justhodl-merger-arb|data/merger-arb.json|3.9|51383|FRESH|10|unverified|27|0.06||
+- `01:37:22` DOC|justhodl-merger-arb-risk|data/merger-arb-risk.json|22.1|12475|FRESH|16|positions|17|0.06||
+- `01:37:22` DOC|justhodl-meta-improver|data/meta-improver-state.json|99.6|1242|UNKNOWN|3||0|||
+- `01:37:22` DOC|justhodl-meta-labeler|data/meta-labeler.json|3.8|1562|FRESH|22||0||unavailable|status:unavailable
+- `01:37:22` DOC|justhodl-metals-miners|screener/metals-miners.json|11.4|45380|FRESH|11|top_catch_up|8|0.10||
+- `01:37:22` DOC|justhodl-methodology-scout|data/methodology-gaps.json|71.6|8334|FRESH|4|gaps|60|0.00||
+- `01:37:22` DOC|justhodl-methodology-scout|data/methodology-kb.json|71.6|12475|FRESH|10|indicators|69|0.00||
+- `01:37:22` DOC|justhodl-methodology-scout|data/source-intel.json|71.6|5381|FRESH|6|all|19|0.09||
+- `01:37:22` DOC|justhodl-microcap-float-squeeze|data/microcap-float-squeeze.json|3.6|9581181|FRESH||||||
+- `01:37:22` DOC|justhodl-miss-calibrator|data/miss-calibrator-proposals.json|1325.9|6304|SOURCE_STALE|12|universe_candidates|50|0.00||
+- `01:37:22` DOC|justhodl-miss-detector|data/miss-summary.json|96.6|882|SOURCE_STALE|6||0|||
+- `01:37:22` DOC|justhodl-ml-predictions|predictions.json|5552.7|14351|SOURCE_STALE|14|sector_rotation.sectors|14|0.00||
+- `01:37:22` DOC|justhodl-momentum-breakout|data/momentum-breakout.json|14.3|2428539|FRESH|34|universe_membership.occurrences|4968|0.00|RESEARCH_ONLY|
+- `01:37:22` DOC|justhodl-momentum-leaders|data/momentum-leaders.json|15.8|2195910|FRESH|39|benchmark.observations.selected_rows|202|0.22|RESEARCH_ONLY|
+- `01:37:22` DOC|justhodl-momentum-scanner|data/momentum-scanner.json|14.6|80874|FRESH|6|rankings.composite_top_50|50|0.00||
+- `01:37:22` DOC|justhodl-money-flow-state|data/money-flow-state.json|2.1|5427724|FRESH|30|stocks|4962|0.09||
+- `01:37:22` DOC|justhodl-morning-brief-tg|data/morning-brief-latest.json|14.3|2649|FRESH|5||0|||
+- `01:37:22` DOC|justhodl-morning-intelligence|learning/improvement_log.json|3301.6|2267|UNKNOWN|15|[]|15|0.00||
+- `01:37:22` DOC|justhodl-morning-intelligence|learning/morning_run_log.json|8.9|637|UNKNOWN|8||0|||
+- `01:37:22` DOC|justhodl-morning-intelligence|learning/prompt_templates.json|5506.6|877|UNKNOWN|5||0|||
+- `01:37:22` DOC|justhodl-move-index|data/move-index.json|12.3|8272|FRESH|17|history|260|0.00||
+- `01:37:22` DOC|justhodl-multi-tf-convergence|data/multi-tf-convergence.json|1.6|1204|FRESH|13||0||QUIET|
+- `01:37:22` DOC|justhodl-my-brief|data/my-brief-public.json|11.3|207|FRESH|6||0|||
+- `01:37:22` DOC|justhodl-my-brief|data/my-brief.json|11.3|249|None|6||0|||
+- `01:37:22` DOC|justhodl-naaim|data/naaim.json|8.1|19052|FRESH|15|history|520|0.00|NEUTRAL|
+- `01:37:22` DOC|justhodl-narrative-density-tracker|data/narrative-density.json|14.6|60147|FRESH|7|all_themes|53|0.12||
+- `01:37:22` DOC|justhodl-narrative-vs-tape|data/narrative-vs-tape.json|11.0|5159|FRESH|9|quiet_accumulation|15|0.00||
+- `01:37:22` DOC|justhodl-ndx-spx-spread|data/ndx-spx-spread.json|3.9|1397|FRESH|13||0||NEUTRAL|
+- `01:37:22` DOC|justhodl-near-miss-monitor|data/near-misses-by-signal.json|3.1|1072|FRESH|6|diagnostics|6|0.00||
+- `01:37:22` DOC|justhodl-news-sentiment|sentiment/data.json|2.2|424134|FRESH|12|sentiment|500|0.15||
+- `01:37:22` DOC|justhodl-news-velocity|data/news-velocity.json|20.4|6147|FRESH|17|by_ticker{}|15|0.00||
+- `01:37:22` DOC|justhodl-news-wire|data/news-wire-state.json|14.6|165473|UNKNOWN|2|scored_headlines|200|0.20||
+- `01:37:22` DOC|justhodl-news-wire|data/news-wire.json|14.6|21249|FRESH|8|recent_30|30|0.25||
+- `01:37:22` DOC|justhodl-nobrainer-rationale|data/nobrainers-rationale.json|14.3|7696|FRESH|15|theses|5|0.09||
+- `01:37:22` DOC|justhodl-nobrainer-tracker|portfolio/nobrainer-tracker-state.json|8.6|22841|UNKNOWN|4|last_logged{}|105|0.00||
+- `01:37:22` DOC|justhodl-notes-intel|data/notes-index-public.json|13.4|172384|FRESH|8|index{}|538|0.12||
+- `01:37:22` DOC|justhodl-notes-intel|data/notes-index.json|13.4|367741|None|8|index{}|538|0.10||
+- `01:37:22` DOC|justhodl-notes-intel|data/notes-themes-public.json|13.4|4314|FRESH|5|themes{}|9|0.00||
+- `01:37:22` DOC|justhodl-notes-intel|data/notes-themes.json|13.4|16083|None|4|themes{}|9|0.00||
+- `01:37:22` DOC|justhodl-nowcast-desk|data/nowcast-desk.json|11.0|10523|FRESH|8|gdp_nowcast.history|36|0.00||
+- `01:37:22` DOC|justhodl-nyfed-dealer-survey|data/dealer-survey.json|56.9|776|SOURCE_STALE|6|history|1|0.25||
+- `01:37:22` DOC|justhodl-nyfed-full-history|data/warm/nyfed/latest-summary.json|20.2|716|FRESH|2|rates{}|5|0.00||
+- `01:37:22` DOC|justhodl-nyfed-markets-full|data/warm/nyfed-markets/hist-state.json|23.1|2247|UNKNOWN|2|families{}|11|0.00||
+- `01:37:22` DOC|justhodl-nyfed-markets-full|data/warm/nyfed-markets/latest-summary.json|23.1|1551|FRESH|4|hist{}|11|0.00||
+- `01:37:22` DOC|justhodl-nyfed-markets-full|data/warm/nyfed-markets/pd-state.json|23.1|61387|FRESH|16||0||COMPLETE-maintaining|
+- `01:37:22` DOC|justhodl-nyfed-pd|data/config/nyfed-pd-spec.json|2023.1|3789|UNKNOWN|5|pos.corp|10|0.03||
+- `01:37:22` DOC|justhodl-nyfed-pd|data/history/nyfed-pd-corp.json|1982.2|90583|SOURCE_STALE|6|buckets{}|5|0.00||
+- `01:37:22` DOC|justhodl-nyfed-pd|data/history/nyfed-pd.json|1982.1|89007|UNKNOWN|12||0|||
+- `01:37:22` DOC|justhodl-nyfed-pd|data/nyfed-primary-dealer.json|4.0|2964745|FRESH|40|native_series{}|70|0.11||
+- `01:37:22` DOC|justhodl-nyfed-repo-deep|data/warm/nyfed-markets/ambs-history.json.gz|20.2|63373|None|8|rows|2882|0.27||
+- `01:37:22` DOC|justhodl-nyfed-repo-deep|data/warm/nyfed-markets/fxs-history.json.gz|20.2|25893|None|8|rows|1626|0.09||
+- `01:37:22` DOC|justhodl-nyfed-repo-deep|data/warm/nyfed-markets/repo-deep-summary.json|20.2|1074|FRESH|9||0|||
+- `01:37:22` DOC|justhodl-nyfed-repo-deep|data/warm/nyfed-markets/rp-repo-history.json.gz|19.4|45207|None|2|rows|1876|0.06||
+- `01:37:22` DOC|justhodl-nyfed-repo-deep|data/warm/nyfed-markets/rp-reverserepo-history.json.gz|20.2|153886|None|6|operations|3270|0.05||
+- `01:37:22` DOC|justhodl-nyfed-repo-deep|data/warm/nyfed-markets/seclending-history.json.gz|20.2|191989|None|8|rows|9433|0.08||
+- `01:37:22` DOC|justhodl-nyfed-repo-deep|data/warm/nyfed-markets/soma-summary-history.json.gz|20.2|42076|None|8|rows|1222|0.15||
+- `01:37:22` DOC|justhodl-nyfed-repo-deep|data/warm/nyfed-markets/tsy-history.json.gz|20.2|44262|None|8|rows|1915|0.06||
+- `01:37:22` DOC|justhodl-nyfed-repo-deep|data/warm/ofr/dataset-repo.json.gz|20.2|2251584|None|5|payload.timeseries{}|164|0.00||
+- `01:37:22` DOC|justhodl-oecd-cli|data/oecd-cli.json|10.0|22832|FRESH|15|by_country.NAFTA.history_24m|24|0.00||
+- `01:37:22` DOC|justhodl-official-pulse|data/official-pulse.json|11.5|65342|FRESH|34|measurements{}|8|0.08|MONITOR_ONLY|
+- `01:37:22` DOC|justhodl-official-pulse|data/providers/h41/WLRRAFOIAL.json|2008.6|26728|UNKNOWN|2||0|||
+- `01:37:22` DOC|justhodl-ofr-stfm|data/warm/ofr-hfm/state.json|23.1|83950|FRESH|11||0||COMPLETE-maintaining|
+- `01:37:22` DOC|justhodl-ofr-stfm|data/warm/ofr/state.json|23.1|59718|FRESH|9|refresh.datasets{}|5|0.00|COMPLETE-maintaining|
+- `01:37:22` DOC|justhodl-onchain-ratios|data/onchain-ratios.json|10.1|37706|FRESH|8|eth.cryptoquant{}|17|0.08||
+- `01:37:22` DOC|justhodl-opex-calendar|data/opex-calendar.json|3.7|7002|FRESH|22|historical_backtest.sample_recent_post|10|0.00|NORMAL|key:proxy
+- `01:37:22` DOC|justhodl-opportunities-research|data/opportunities-research.json|11.1|123275|FRESH|12|by_ticker{}|40|0.04||
+- `01:37:22` DOC|justhodl-opportunity-calibrator|data/opportunity-calibration.json|11.3|1401|FRESH|19||0||calibrated|
+- `01:37:22` DOC|justhodl-opportunity-engine|data/estimate-revisions-latest.json|11.5|9368|UNKNOWN|2||0|||
+- `01:37:22` DOC|justhodl-opportunity-engine|data/opportunities.json|11.5|3648187|FRESH|18|all|1236|0.07||
+- `01:37:22` DOC|justhodl-opportunity-screener|screener/opportunity-screener.json|11.6|151916|FRESH|17|boom_candidates|120|0.03||
+- `01:37:22` DOC|justhodl-options-analytics|data/options-analytics-iv-history.json|3.7|214771|UNKNOWN|155||0|||
+- `01:37:22` DOC|justhodl-options-analytics|data/options-analytics.json|3.7|2473|FRESH|17||0|||
+- `01:37:22` DOC|justhodl-options-bank|options-bank/cboe/_state/state.json.gz|ABSENT|||None|||||
+- `01:37:22` DOC|justhodl-options-bank|options-bank/cboe/manifest.json.gz|ABSENT|||None|||||
+- `01:37:22` DOC|justhodl-options-confluence|data/options-confluence.json|10.3|2708|FRESH|15||0|||
+- `01:37:22` DOC|justhodl-options-flow|flow-data.json|2.2|14780|FRESH|5|data.fund_flows.etf_flows|22|0.06||
+- `01:37:22` DOC|justhodl-options-flow-scanner|data/options-flow-scanner.json|3.6|15881451|UNKNOWN||||||
+- `01:37:22` DOC|justhodl-options-gamma|data/options-gamma.json|3.7|432|FRESH|11||0|||
+- `01:37:22` DOC|justhodl-ownership-feed|data/ownership-feed.json|4.0|428719|FRESH|14|boards.new_activist|100|0.25||
+- `01:37:22` DOC|justhodl-ownership-feed|data/ownership-feed/feed.json|4.0|2096226|FRESH|7||0|||
+- `01:37:22` DOC|justhodl-ownership-feed|data/ownership-feed/stocks.json|4.0|307930|FRESH|5||0|||
+- `01:37:22` DOC|justhodl-ownership-feed|data/warm/ownership-feed/_state/state.json.gz|4.0|63886|None|4||0|||
+- `01:37:22` DOC|justhodl-page-ai|data/_cache/page-ai-cursor.json|1793.4|56|None|2||0|||
+- `01:37:22` DOC|justhodl-page-ai|data/_cache/page-ai-explain.json|1793.4|137131|None|332||0|||has_error,key:error
+- `01:37:22` DOC|justhodl-page-ai|data/_cache/page-ai-research-cursor.json|20.4|2912|None|4|results|42|0.00||
+- `01:37:22` DOC|justhodl-pair-trades|data/pair-trades.json|15.3|630|FRESH|7||0|||
+- `01:37:22` DOC|justhodl-pairs-arb|data/pairs-arb.json|2.1|37225|UNKNOWN|16|pairs|42|0.00||
+- `01:37:22` DOC|justhodl-pairs-scanner|data/pairs-scanner.json|10.9|28924|FRESH|7|pairs|37|0.09||
+- `01:37:22` DOC|justhodl-paper-book|data/paper-book.json|4.1|36946|FRESH||||||
+- `01:37:22` DOC|justhodl-patent-velocity|data/patent-velocity.json|8.4|33400|FRESH|16|all_results|59|0.20||
+- `01:37:23` DOC|justhodl-pead-detector|data/pead-signals.json|17.6|2962042|FRESH|10|all_qualifying|2070|0.00||
+- `01:37:23` DOC|justhodl-peer-comparison|data/peer-comparison.json|12.6|3461|FRESH|10|metric_definitions{}|21|0.00||
+- `01:37:23` DOC|justhodl-peru-copper|data/peru-copper.json|23.6|2629|FRESH|8|copper_production.history|60|0.00||
+- `01:37:23` DOC|justhodl-phase-detector|data/phase-detector.json|1.9|278204|FRESH|12|phases_all{}|684|0.43||
+- `01:37:23` DOC|justhodl-physical-econ|data/physical-economy-history.json|23.1|61212|UNKNOWN|1|points|400|0.00||
+- `01:37:23` DOC|justhodl-physical-econ|data/physical-economy.json|23.1|11962|FRESH|14|legs|35|0.00||
+- `01:37:23` DOC|justhodl-pjm-grid|data/pjm-grid-history.json|23.1|30976|UNKNOWN|1|points|400|0.00||
+- `01:37:23` DOC|justhodl-pjm-grid|data/pjm-grid.json|23.1|1341|FRESH|11||0|||
+- `01:37:23` DOC|justhodl-playbook-engine|data/playbook-rules-public.json|90.6|29165|FRESH|7|rules|250|0.20||
+- `01:37:23` DOC|justhodl-playbook-engine|data/playbook-rules.json|90.6|87235|None|7|rules|250|0.20||
+- `01:37:23` DOC|justhodl-plumbing-aggregator|data/plumbing-history.json|11.2|279990|FRESH|3|indicators{}|38|0.00||
+- `01:37:23` DOC|justhodl-plumbing-aggregator|data/plumbing-stress.json|11.2|218311|FRESH|14|raw_indicators{}|58|0.41||
+- `01:37:23` DOC|justhodl-plumbing-composite|data/plumbing-composite.json|14.8|2388|FRESH|14|legs{}|6|0.25|LIVE|
+- `01:37:23` DOC|justhodl-plumbing-composite|plumbing-composite/history.json|14.8|19163|UNKNOWN|1|rows|103|0.00||
+- `01:37:23` DOC|justhodl-plumbing-gauges|data/plumbing-gauges.json|11.7|2428891|FRESH|18|gauges|23|0.00||
+- `01:37:23` DOC|justhodl-plumbing-panel|data/warm/ofr/dataset-mmf.json.gz|17.1|56496|None|5|payload.timeseries{}|42|0.00||
+- `01:37:23` DOC|justhodl-plumbing-panel|data/warm/ofr/dataset-nypd.json.gz|17.1|468045|None|5|payload.timeseries{}|194|0.00||
+- `01:37:23` DOC|justhodl-plumbing-panel|data/warm/plumbing-panel-summary.json|17.1|556|FRESH|5||0|||
+- `01:37:23` DOC|justhodl-plumbing-sources|data/warm/plumbing-sources/_state.json|12.2|630|FRESH|4||0|||
+- `01:37:23` DOC|justhodl-pm-decision|data/pm-decision-history.json|11.6|21173|None|2|snapshots|180|0.00||
+- `01:37:23` DOC|justhodl-pm-decision|data/pm-decision.json|11.6|3969|None|18|research_candidates.add|2|0.00||
+- `01:37:23` DOC|justhodl-pnl-attribution|data/pnl-attribution.json|22.6|18414|FRESH|19|equity_curve|112|0.00||
+- `01:37:23` DOC|justhodl-pnl-attribution|data/pnl-ledger.json|22.6|50196|FRESH|4|rows|112|0.00||
+- `01:37:23` DOC|justhodl-pnl-tracker|data/pnl-stats.json|4.1|132|UNKNOWN|7||0|||
+- `01:37:23` DOC|justhodl-pnl-tracker|data/simulated-portfolio.json|4.1|16928|FRESH|7|open_positions|56|0.06||
+- `01:37:23` DOC|justhodl-political-ai-investigation|data/political-ai-investigation.json|14.1|78346|FRESH|6|by_ticker{}|68|0.00||
+- `01:37:23` DOC|justhodl-political-intel|data/political-intel.json|14.6|219713|FRESH|13|by_ticker{}|200|0.07||
+- `01:37:23` DOC|justhodl-political-stocks|data/congress-party-map.json|83.6|69784|FRESH|6|name_map{}|1252|0.00||
+- `01:37:23` DOC|justhodl-political-stocks|data/political-stocks.json|11.6|31219|FRESH|13|congress.all_tickers|32|0.05|LIVE_OFFICIAL|
+- `01:37:23` DOC|justhodl-political-stocks|data/quiver-congress-cache.json|4043.6|398714|SOURCE_STALE|5|trades|1000|0.06||
+- `01:37:23` DOC|justhodl-political-trades|data/political-trades.json|11.9|51648|FRESH|13|trades_recent_50|50|0.00||
+- `01:37:23` DOC|justhodl-polygon-daily-snapshot|data/warm/us-equities-daily/latest-summary.json|4.1|555|FRESH|7|sample|3|0.00||key:sample
+- `01:37:23` DOC|justhodl-polygon-eod|data/warm/polygon-full/eod/_state/state.json|22.4|167943|FRESH|9|last_run.steps|2|0.00||
+- `01:37:23` DOC|justhodl-polygon-eod|data/warm/polygon-full/eod/manifest.json|22.4|1580|FRESH|20|last_run.steps|2|0.00||
+- `01:37:23` DOC|justhodl-polygon-full|data/warm/polygon-full/_state/state.json|23.1|1297|FRESH|16||0|||
+- `01:37:23` DOC|justhodl-polygon-full|data/warm/polygon-full/manifest.json|23.1|1447|FRESH|15||0|||
+- `01:37:23` DOC|justhodl-polygon-futures-curves|data/futures-research.json|12.1|1044656|FRESH|20|datasets{}|42|0.00||
+- `01:37:23` DOC|justhodl-polygon-futures-curves|data/polygon-futures-curves.json|12.1|3358|FRESH|21||0||<tok>|
+- `01:37:23` DOC|justhodl-polygon-fx-regime|data/fx-quote-research.json|3.7|166945|FRESH|22|pairs{}|19|0.05||
+- `01:37:23` DOC|justhodl-polygon-fx-regime|data/polygon-fx-regime.json|3.7|2226|FRESH|21||0||<tok>|
+- `01:37:23` DOC|justhodl-polygon-options-flow|data/option-flow-research.json|6.4|53455|FRESH|22|chains{}|44|0.22||
+- `01:37:23` DOC|justhodl-polygon-options-flow|data/polygon-options-flow.json|6.4|1492|FRESH|24||0||<tok>|
+- `01:37:23` DOC|justhodl-polygon-today|data/warm/polygon-full/today-manifest.json|3.7|762|FRESH|15||0|||key:sample
+- `01:37:23` DOC|justhodl-polygon-today|data/warm/polygon-full/today.json.gz|3.7|311158|None|11||0|||
+- `01:37:23` DOC|justhodl-port-cargo|data/port-cargo.json|12.9|15119951|FRESH||||||
+- `01:37:23` DOC|justhodl-port-cargo|data/warm/portwatch/layer-choice.json|2907.1|234|UNKNOWN|5||0|||
+- `01:37:23` DOC|justhodl-portfolio-analytics|data/portfolio-analytics.json|21.6|40698|FRESH|9|correlations.clusters|1|0.33||
+- `01:37:23` DOC|justhodl-portfolio-catalysts|portfolio/catalyst-alert-history.json|2.6|2|None|0||0|||
+- `01:37:23` DOC|justhodl-portfolio-catalysts|portfolio/catalysts.json|2.6|31485|None|9|macro_catalysts|166|0.12||
+- `01:37:23` DOC|justhodl-portfolio-risk|portfolio/risk-alert-history.json|5090.7|49|None||||||
+- `01:37:23` DOC|justhodl-portfolio-risk|portfolio/risk.json|1.9|44311|None||||||
+- `01:37:23` DOC|justhodl-portfolio-sizer|portfolio/sizing-alert-history.json|1999.8|2|None||||||
+- `01:37:23` DOC|justhodl-portfolio-sizer|portfolio/sizing.json|5.9|1474|None||||||
+- `01:37:23` DOC|justhodl-portfolio-snapshot|portfolio/snapshot.json|1322.9|641201|None||||||
+- `01:37:23` DOC|justhodl-portwatch|data/portwatch.json|14.3|9217036|FRESH||||||
+- `01:37:23` DOC|justhodl-portwatch|data/warm/portwatch/history/daily-rows.json.gz|14.3|2866131|None|4|ports{}|43430|0.00||
+- `01:37:23` DOC|justhodl-position-monitor|portfolio/position-monitor-state.json|10.7|557|UNKNOWN|4||0|||
+- `01:37:23` DOC|justhodl-position-sizer|data/position-sizing.json|1730.1|2734|SOURCE_STALE||||||
+- `01:37:23` DOC|justhodl-position-sizer-v2|portfolio/sizer-v2.json|14.6|774|FRESH||||||
+- `01:37:23` DOC|justhodl-positioning-analog|data/positioning-analog.json|1106.9|1983|SOURCE_STALE|15|analogs|6|0.03|MIXED REGIME|
+- `01:37:23` DOC|justhodl-post-earnings-mean-rev|data/post-earnings-mean-rev.json|1.6|4823|FRESH|20|top_setups|1|0.00|QUIET|
+- `01:37:23` DOC|justhodl-powell-pivot|data/powell-pivot.json|5.6|1018|FRESH|17||0|||
+- `01:37:23` DOC|justhodl-ppi-acceleration|data/ppi-acceleration.json|10.3|57636|FRESH|18|lines|169|0.00||key:degraded,key:error
+- `01:37:23` DOC|justhodl-pre-pump-detector|data/pre-pump-signals.json|14.3|682000|FRESH|11|all_qualifying|596|0.00||
+- `01:37:23` DOC|justhodl-precatalyst-vol-expansion|data/precatalyst-vol-expansion.json|4.1|1234|FRESH|12||0||QUIET|
+- `01:37:23` DOC|justhodl-predictability|data/predictability.json|1.7|25501|FRESH|22|all_tickers|50|0.09||
+- `01:37:23` DOC|justhodl-prediction-markets|data/prediction-markets.json|ABSENT|||MISSING|||||
+- `01:37:23` DOC|justhodl-prediction-snapshotter|data/predictions-snapshots/latest.json|4.6|21863|FRESH|8|predictions|89|0.00||
+- `01:37:23` DOC|justhodl-premortem-engine|data/history/kill-theses-history.json|10.8|11543|UNKNOWN|1|snapshots|90|0.25||
+- `01:37:23` DOC|justhodl-premortem-engine|data/kill-theses.json|10.8|1844|FRESH|10|theses|15|0.33||
+- `01:37:23` DOC|justhodl-prepump-alerts-router|data/_alerts/prepump-router-state.json|11.3|484|None|6|last_send_results|1|0.00||
+- `01:37:23` DOC|justhodl-prepump-summary|data/pump-radar-summary.json|23.4|6542|FRESH|30|sources|5|0.04|research_only|
+- `01:37:23` DOC|justhodl-prepump-summary|data/pump-radar-summary.json.gz|23.4|1982|None|30|sources|5|0.04|research_only|
+- `01:37:23` DOC|justhodl-prepump-summary|data/pump-radar-summary.plain.json|23.4|6542|FRESH|30|sources|5|0.04|research_only|
+- `01:37:23` DOC|justhodl-price-redundancy|data/price-redundancy.json|12.6|14160|FRESH|4|tickers{}|23|0.00||
+- `01:37:23` DOC|justhodl-price-redundancy|data/quote-health.json|12.6|2587|FRESH|3||0|||
+- `01:37:23` DOC|justhodl-prospective-evaluator|data/prospective-outcomes.json|18.9|21302|FRESH|20|results|32|0.00||key:error
+- `01:37:23` DOC|justhodl-prospective-evaluator|data/research-forecasts/evaluator-state.json|18.9|372|FRESH|3||0|||
+- `01:37:23` DOC|justhodl-proven-alpha|data/proven-alpha.json|2.9|289090|FRESH|7|families|569|0.08||
+- `01:37:23` DOC|justhodl-proven-portfolio|data/proven-portfolio-history.json|3.6|309545|UNKNOWN|1|rows|140|0.00||
+- `01:37:23` DOC|justhodl-proven-portfolio|data/proven-portfolio.json|3.6|1778|FRESH|16|input_hygiene.feeds{}|8|0.23|WAITING|
+- `01:37:23` DOC|justhodl-provenance-rollup|data/audit/data-source-rollup.json|19.8|14214|FRESH|8|by_page{}|179|0.00||
+- `01:37:23` DOC|justhodl-provider-catalog|data/audit/provider-join-debug.json|3.4|471|UNKNOWN|6||0|||key:sample
+- `01:37:23` DOC|justhodl-provider-catalog|data/audit/provider-join-lastgood.json|3.4|71783|UNKNOWN|37||0|||
+- `01:37:23` DOC|justhodl-provider-catalog|data/provider-catalog.json|3.3|49278|FRESH|8|providers|110|0.35||
+- `01:37:23` DOC|justhodl-provider-catalog|data/search/provider-shards.json|3.3|24355|FRESH|7|shards|110|0.00||
+- `01:37:23` DOC|justhodl-provider-coverage|data/provider-coverage.json|18.8|57017|FRESH|10|providers.fmp.skipped|12|0.00||
+- `01:37:23` DOC|justhodl-provider-window-sentinel|data/provider-window-sentinel.json|107.5|40825|FRESH|8|series{}|146|0.16|LIVE|
+- `01:37:23` DOC|justhodl-provider-window-sentinel|provider-window-sentinel/events.json|ABSENT|||MISSING|||||
+- `01:37:23` DOC|justhodl-public-archive-index|data/archive-indexes/catalog.json|17.6|4604|FRESH|6|indexes|22|0.17||
+- `01:37:23` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-activity-nowcast.json|17.6|30337|FRESH|16|snapshots|123|0.00|INDEX_AVAILABLE|
+- `01:37:23` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-auction-crisis-ai.json|17.6|47989|FRESH|16|snapshots|195|0.00|INDEX_AVAILABLE|
+- `01:37:23` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-catalyst-classifier.json|17.6|6612|FRESH|16|snapshots|25|0.00|INDEX_AVAILABLE|
+- `01:37:23` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-cb-injection.json|17.6|48075|FRESH|16|snapshots|199|0.00|INDEX_AVAILABLE|
+- `01:37:23` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-consumer-pulse.json|17.6|47295|FRESH|16|snapshots|195|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-convergence-radar.json|17.6|1617701|FRESH|16|snapshots|6574|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-conviction-engine.json|17.6|45809|FRESH|16|snapshots|192|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-correlation-breaks.json|17.6|44317|FRESH|16|snapshots|181|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-crisis-plumbing.json|17.6|33014|FRESH|16|snapshots|136|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-dark-pool.json|17.6|2354|FRESH|16|snapshots|7|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-freight-pulse.json|17.6|27354|FRESH|16|snapshots|113|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-grid-queue.json|17.6|27708|FRESH|16|snapshots|116|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-momentum-leaders.json|17.6|693409|FRESH|16|snapshots|2839|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-pair-trades.json|17.6|690375|FRESH|16|snapshots|2886|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-pump-earnings-nlp.json|17.6|8288|FRESH|16|snapshots|31|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-pump-mechanics.json|17.6|699550|FRESH|16|snapshots|2888|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-pump-positioning.json|17.6|695361|FRESH|16|snapshots|2847|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-signal-fabric.json|17.6|29452|FRESH|16|snapshots|122|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-stock-screener.json|17.6|6915|FRESH|16|snapshots|27|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-theme-cascade.json|17.6|24170|FRESH|16|snapshots|99|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-ticker-deep-research.json|17.6|151828|FRESH|16|snapshots|622|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-public-archive-index|data/archive-indexes/justhodl-velocity-acceleration.json|17.6|678492|FRESH|16|snapshots|2733|0.00|INDEX_AVAILABLE|
+- `01:37:24` DOC|justhodl-pump-earnings-nlp|data/pump-earnings-nlp.json|22.6|199|FRESH|5||0||error|has_error,key:error,status:error
+- `01:37:24` DOC|justhodl-pump-mechanics|data/pump-mechanics.json|12.3|3378|FRESH|9|candidates|1|0.00||
+- `01:37:24` DOC|justhodl-pump-positioning|data/pump-positioning.json|10.4|33562|FRESH|29|source_inputs|6|0.00|research_only|
+- `01:37:24` DOC|justhodl-pump-radar-brief|data/pump-radar-brief.json|12.1|14771|FRESH|31|sources|13|0.09|research_only|
+- `01:37:24` DOC|justhodl-put-call-extreme|data/put-call-extreme.json|3.7|4530|FRESH|17|signals|7|0.00|NEUTRAL|
+- `01:37:24` DOC|justhodl-quality-on-sale|data/quality-on-sale.json|10.6|7752|FRESH|17|book_screen.candidates|5|0.02||
+- `01:37:24` DOC|justhodl-quantum-desk|data/quantum-desk-history.json|1.7|70376|UNKNOWN|1|rows|169|0.00||
+- `01:37:24` DOC|justhodl-quantum-desk|data/quantum-desk.json|1.7|30082|FRESH|21|data_health.detail{}|32|0.00||
+- `01:37:24` DOC|justhodl-radar-backtest|data/radar-backtest.json|19.6|8109|FRESH|16|best_signals|15|0.12||
+- `01:37:24` DOC|justhodl-rating-change-cluster|data/rating-change-cluster.json|2.1|22212|FRESH|13|sell_picks|8|0.01|CLUSTER_SELL_RICH|
+- `01:37:24` DOC|justhodl-readthrough|data/readthrough-state.json|27.4|302|UNKNOWN|1||0|||
+- `01:37:24` DOC|justhodl-readthrough|data/readthrough.json|3.4|104607|FRESH|26|beneficiaries|25|0.03|DEGRADED|key:degraded,status:degraded
+- `01:37:24` DOC|justhodl-readthrough|readthrough/consensus-snapshots.json|3.4|83710|UNKNOWN|1591||0|||
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/_summary.json|23.1|882|FRESH|7||0|||
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/aar_rail.json|23.1|2840|UNKNOWN|8|series|60|0.00|OK|
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/acc_cab.json|23.1|185|UNKNOWN|6||0||DEGRADED|status:degraded
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/aisi_steel.json|23.1|254|UNKNOWN|7||0||OK|
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/chokepoints.json|23.1|3074|UNKNOWN|9|series|67|0.00|OK|
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/copper.json|23.1|3273|UNKNOWN|8|series|60|0.00|OK|
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/destatis_toll.json|23.1|208|UNKNOWN|6||0||DEGRADED|status:degraded
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/dts_customs.json|23.1|11363|UNKNOWN|8|series|278|0.00|OK|
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/dts_withheld.json|23.1|11818|UNKNOWN|8|series|278|0.00|OK|
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/fbx.json|23.1|202|UNKNOWN|7||0||OK|
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/indeed_postings.json|23.1|24561|UNKNOWN|8|series|600|0.00|OK|
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/noaa_degree_days.json|23.1|13321|UNKNOWN|9|series|341|0.00|OK|
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/tsa.json|23.1|2846|UNKNOWN|8|series|60|0.00|OK|
+- `01:37:24` DOC|justhodl-real-economy-collector|data/warm/real-economy/wti_term.json|23.1|5017|UNKNOWN|9|series|120|0.00|OK|
+- `01:37:24` DOC|justhodl-rebalance-radar|data/history/rebalance-eventstudy.json|267.0|6610|UNKNOWN|3|assets.SPY.table|11|0.00||
+- `01:37:24` DOC|justhodl-rebalance-radar|data/rebalance-radar.json|3.0|8171|FRESH|9|qtd_proxies{}|10|0.00||
+- `01:37:24` DOC|justhodl-redflag-alerter|data/redflag-alerts.json|13.1|245|FRESH|4||0|||
+- `01:37:24` DOC|justhodl-reference-shelf|data/warm/massive-standin/_index/reference-manifest.json|21.3|1515|FRESH|9||0|||
+- `01:37:24` DOC|justhodl-reference-shelf|data/warm/massive-standin/_index/reference-state.json.gz|21.3|381285|None|7|shares{}|9339|0.12||
+- `01:37:24` DOC|justhodl-reference-shelf|data/warm/massive-standin/tickers-stocks-active/latest.json.gz|21.3|292331|None|5|results|13275|0.00|OK|
+- `01:37:24` DOC|justhodl-refining-stress|data/refining-stress.json|12.3|2852|UNKNOWN|9|metrics|8|0.06||
+- `01:37:24` DOC|justhodl-regime-anomaly|data/regime-anomaly.json|14.9|3442|FRESH|8||0|||
+- `01:37:24` DOC|justhodl-regime-composite|data/regime-composite-history.json|8.6|97097|UNKNOWN|1|snapshots|168|0.00||
+- `01:37:24` DOC|justhodl-regime-composite|data/regime-composite.json|8.6|28625|FRESH|25|modules|19|0.12||
+- `01:37:24` DOC|justhodl-regime-conditional-router|data/regime-conditional-router.json|3.6|20439|FRESH|21|evidence_map{}|8|0.36||
+- `01:37:24` DOC|justhodl-regime-conditional-trust|data/regime-conditional-trust.json|13.6|108017|FRESH|14|engines{}|341|0.00||
+- `01:37:24` DOC|justhodl-regime-engine|data/regime.json|12.5|13505|FRESH|12|playbook{}|5|0.00||
+- `01:37:24` DOC|justhodl-regime-map|data/regime-map-prev.json|4.6|27303|FRESH|5|tiles{}|293|0.00||
+- `01:37:24` DOC|justhodl-regime-map|data/regime-map.json|4.6|226153|FRESH|28|map.tiles|293|0.00||
+- `01:37:24` DOC|justhodl-regime-playbook|data/regime-playbook-history.json|11.1|21948|UNKNOWN|1|points|182|0.00||
+- `01:37:24` DOC|justhodl-regime-playbook|data/regime-playbook.json|11.1|660|FRESH|10|current_playbook|1|0.00||
+- `01:37:24` DOC|justhodl-regsho|data/regsho-threshold.json|ABSENT|||MISSING|||||
+- `01:37:24` DOC|justhodl-reit-nav-discount|data/reit-nav-discount.json|11.2|27253|FRESH|12|picks|25|0.10|DEEP_DISCOUNT_RICH|
+- `01:37:24` DOC|justhodl-rents-housing|data/rents-housing.json|8.9|74452|FRESH|20|history|324|0.00||
+- `01:37:24` DOC|justhodl-rents-housing|data/warm/rents-housing/_state.json.gz|8.9|418|None|7||0|||
+- `01:37:24` DOC|justhodl-rents-housing|data/warm/rents-housing/bls-research.json.gz|8.9|2953|None|5|all_tenant|104|0.01||
+- `01:37:24` DOC|justhodl-repo|data/repo.json|19.3|6366793|FRESH||||||
+- `01:37:24` DOC|justhodl-repo|data/warm/dtcc-fails/agency.json|19.4|13924|UNKNOWN|5|observations|329|0.00||
+- `01:37:24` DOC|justhodl-repo|data/warm/dtcc-fails/treasury.json|19.4|15031|UNKNOWN|5|observations|329|0.00||
+- `01:37:24` DOC|justhodl-repo|data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXAFEGS.json|19.4|536203|UNKNOWN|6|observations|5456|0.00||
+- `01:37:24` DOC|justhodl-repo|data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXB.json|451.4|642413|UNKNOWN|5|observations|6520|0.00||
+- `01:37:24` DOC|justhodl-repo|data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXBGS.json|19.4|536260|UNKNOWN|6|observations|5456|0.00||
+- `01:37:24` DOC|justhodl-repo|data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXEMEGS.json|19.4|536507|UNKNOWN|6|observations|5456|0.00||
+- `01:37:24` DOC|justhodl-repo|data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXM.json|451.4|1202307|UNKNOWN|5|observations|12261|0.00||
+- `01:37:24` DOC|justhodl-repo|data/warm/fred-scoped/Dollar_TradeWeighted/RTWEXBGS.json|163.4|24902|UNKNOWN|6|observations|251|0.00||
+- `01:37:24` DOC|justhodl-repo|data/warm/fred-scoped/Dollar_TradeWeighted/TWEXAFEGSMTH.json|163.4|61183|UNKNOWN|6|observations|645|0.00||
+- `01:37:24` DOC|justhodl-repo|data/warm/fred-scoped/Dollar_TradeWeighted/TWEXBGSMTH.json|163.4|61184|UNKNOWN|6|observations|645|0.00||
+- `01:37:24` DOC|justhodl-repo|data/warm/fred-scoped/Dollar_TradeWeighted/TWEXEMEGSMTH.json|163.4|61195|UNKNOWN|6|observations|645|0.00||
+- `01:37:24` DOC|justhodl-repo|data/warm/nyfed-markets/rates/bgcr.json.gz|19.4|21555|None|3|rows|2169|0.11||
+- `01:37:24` DOC|justhodl-repo|data/warm/nyfed-markets/rates/sofr.json.gz|19.4|23438|None|3|rows|2169|0.11||
+- `01:37:24` DOC|justhodl-repo|data/warm/nyfed-markets/rates/tgcr.json.gz|19.4|21205|None|3|rows|2169|0.11||
+- `01:37:24` DOC|justhodl-repo|data/warm/nyfed-markets/rp-repo-history.json.gz|19.4|45207|None|2|rows|1876|0.06||
+- `01:37:24` DOC|justhodl-repo|data/warm/official-yields/de-10y-bbk.json|6.0|261040|UNKNOWN|6|observations|7450|0.00||
+- `01:37:24` DOC|justhodl-repo|data/warm/official-yields/ea-aaa-10y-ecb.json|6.0|273519|UNKNOWN|6|observations|5692|0.00||
+- `01:37:24` DOC|justhodl-repo-lending|data/repo-lending.json|9.6|1959|FRESH|9||0|||
+- `01:37:24` DOC|justhodl-repo-market|data/repo-market-history.json|3.7|14535|UNKNOWN|108|[]|108|0.00||
+- `01:37:24` DOC|justhodl-repo-market|data/repo-market.json|3.7|23264|FRESH|22|components|9|0.00||
+- `01:37:24` DOC|justhodl-repo-monitor|repo-data.json|19.4|65982|FRESH|6|intelligence.metrics_table|15|0.00||
+- `01:37:24` DOC|justhodl-reports-builder|reports/scorecard.json|8.6|119590|UNKNOWN|7|signal_scorecard|318|0.37||
+- `01:37:24` DOC|justhodl-research-backtest|analytics/backtest_results.json|1429.2|17338258|SOURCE_STALE||||||
+- `01:37:24` DOC|justhodl-research-papers|data/_research/state.json|10.5|29509|None|2|index|60|0.00||
+- `01:37:24` DOC|justhodl-research-papers|data/research-papers.json|10.5|28039|FRESH|9|papers|60|0.00||
+- `01:37:24` DOC|justhodl-resilience|data/resilience.json|2.0|160193|FRESH|16|all_resilient|60|0.09||
+- `01:37:24` DOC|justhodl-retail-attention|data/retail-attention.json|ABSENT|||MISSING|||||
+- `01:37:24` DOC|justhodl-retail-sentiment|data/retail-alert-state.json|1950.4|7548|UNKNOWN|1||0|||
+- `01:37:24` DOC|justhodl-retail-sentiment|data/retail-alerts.json|1950.4|4809|SOURCE_STALE|2|alerts|33|0.03||
+- `01:37:24` DOC|justhodl-retail-sentiment|data/retail-attention-history.json|1950.4|177903|SOURCE_STALE|2|by_ticker.SPY|30|0.00||
+- `01:37:24` DOC|justhodl-retail-sentiment|data/retail-sentiment.json|6.4|267805|FRESH|42|communities.all-stocks.rows|194|0.00||
+- `01:37:24` DOC|justhodl-revenue-acceleration|data/revenue-acceleration.json|14.3|3923099|FRESH|31|universe_membership.occurrences|4968|0.16|RESEARCH_ONLY|
+- `01:37:24` DOC|justhodl-reversal-radar|data/reversal-radar-history.json|7.1|16533|FRESH|2|snapshots|168|0.00||
+- `01:37:24` DOC|justhodl-reversal-radar|data/reversal-radar.json|7.1|671|FRESH|12||0||NORMAL|
+- `01:37:24` DOC|justhodl-risk-gate|data/risk-gate.json|13.5|424421|FRESH|34|series.BAMLC0A0CM.history|60|0.00||
+- `01:37:24` DOC|justhodl-risk-monitor|data/risk-monitor.json|0.1|5567|FRESH|23|limits|9|0.00||
+- `01:37:24` DOC|justhodl-risk-radar|data/risk-radar.json|11.1|40300|FRESH|21|stack|21|0.00||
+- `01:37:24` DOC|justhodl-risk-ratios|data/risk-ratios.json|3.7|122664|FRESH|18||0|||
+- `01:37:24` DOC|justhodl-risk-regime|data/risk-regime-state.json|1972.3|110|SOURCE_STALE|3||0|||
+- `01:37:24` DOC|justhodl-risk-regime|data/risk-regime.json|3.5|148099|FRESH|37|measurements.BAMLH0A0HYM2.history|579|0.00||
+- `01:37:24` DOC|justhodl-risk-sizer|data/risk-sizer.json|14.6|55387|None||||||
+- `01:37:24` DOC|justhodl-risk-sizer|risk/recommendations.json|14.6|55387|None||||||
+- `01:37:24` DOC|justhodl-rotation-chain|data/rotation-chains.json|5.6|9531|FRESH|10|top_next_up|13|0.00||
+- `01:37:24` DOC|justhodl-rotation-dashboard|data/rotation-dashboard-history.json|3.4|76803|UNKNOWN|2|runs|141|0.00||
+- `01:37:24` DOC|justhodl-rotation-dashboard|data/rotation-dashboard.json|3.4|54887|FRESH|16|assets|37|0.07||key:degraded
+- `01:37:24` DOC|justhodl-rotation-radar|data/rotation-radar.json|11.8|8207|FRESH|11|crypto.event_study.events|7|0.00||
+- `01:37:24` DOC|justhodl-russell-recon-frontrun|data/russell-recon-frontrun.json|13.1|30313|FRESH|23|migrations.adds_r3000|25|0.09||
+- `01:37:24` DOC|justhodl-rv-iv-scanner|data/rv-iv-scanner.json|11.1|8086|FRESH|20|trigger_conditions|5|0.00|VRP_CHEAP|
+- `01:37:24` DOC|justhodl-scarcity-radar|data/scarcity-radar.json|2.8|461076|FRESH|30|donor_occurrences|309|0.23|RESEARCH_ONLY|
+- `01:37:24` DOC|justhodl-schedule-liveness|data/schedule-liveness.json|12.1|21674|FRESH|15|no_feed|159|0.00||key:sample,key:stale
+- `01:37:24` DOC|justhodl-schedule-reconciler|data/schedule-drift.json|18.1|1121|FRESH|13|drifts|5|0.00|enforce-duplicates|
+- `01:37:24` DOC|justhodl-screen-builder|data/screen-universe.json|11.5|359603|UNKNOWN|6|universe|2409|0.00||
+- `01:37:24` DOC|justhodl-screener-alerts|screener/alert-state.json|15.7|2645|UNKNOWN|2||0|||
+- `01:37:24` DOC|justhodl-sdmx-walker|data/warm/oecd/flow-triplets.json.gz|2926.5|14694|None|2||0|||
+- `01:37:24` DOC|justhodl-sdmx-walker|data/warm/sdmx-walker-summary.json|11.9|185|FRESH|3||0|||
+- `01:37:24` DOC|justhodl-search-attention|data/search-attention-titlemap.json|10.6|93322|UNKNOWN|4684||0|||
+- `01:37:24` DOC|justhodl-search-attention|data/search-attention.json|10.6|47538|FRESH|11|by_ticker{}|449|0.07||
+- `01:37:24` DOC|justhodl-seasonality|data/seasonality.json|86.6|24671|FRESH|7|per_symbol{}|15|0.00||
+- `01:37:24` DOC|justhodl-sec-10kq|data/10kq-filings.json|596.5|6573546|SOURCE_STALE||||||
+- `01:37:24` DOC|justhodl-sec-13f|data/institutional-positions.json|22.1|17229|FRESH|7|by_fund{}|18|0.00||
+- `01:37:24` DOC|justhodl-sec-8k|data/8k-filings.json|1323.0|5500804|SOURCE_STALE|27|filing_versions|856|0.06||
+- `01:37:24` DOC|justhodl-sec-8k-enrich|data/8k-by-ticker.json|13.4|355528|FRESH|3|by_ticker.SATA|5|0.13||
+- `01:37:24` DOC|justhodl-sec-8k-enrich|data/8k-filings-enriched.json|13.4|1158797|FRESH|8|filings|300|0.11||
+- `01:37:24` DOC|justhodl-sec-8k-enrich|data/sec-cik-ticker-map.json|13.4|149386|SOURCE_STALE|3||0|||
+- `01:37:24` DOC|justhodl-sec-bulk|data/_state/sec-bulk.json|88.6|2272|None|3|history|10|0.00||
+- `01:37:24` DOC|justhodl-sec-datasets|data/sec-fund-holdings.json|2.8|56474|FRESH|11|summary.classes|20|0.00||
+- `01:37:24` DOC|justhodl-sec-datasets|data/sec-money-funds.json|2.8|66339|FRESH|9|history|53|0.00||
+- `01:37:24` DOC|justhodl-sec-datasets|data/warm/sec-datasets/manifest.json|2.8|206959|FRESH|9|runs|15|0.15||
+- `01:37:24` DOC|justhodl-sec-filing-diff|data/sec-filing-diff.json|13.6|7508|FRESH|14|per_ticker_results|20|0.05|STATIC|
+- `01:37:24` DOC|justhodl-sec-filing-diff|sec-filings-cache/company-tickers.json|4861.6|792782|UNKNOWN|10371||0|||
+- `01:37:25` DOC|justhodl-sec-filings-intel|data/sec-filings-intel.json|4.5|3408432|FRESH|27|search_matches|967|0.18||
+- `01:37:25` DOC|justhodl-sec-ftd-history|data/warm/sec-ftd-history/_state.json|11.9|176178|FRESH|12|files{}|439|0.08||
+- `01:37:25` DOC|justhodl-sec-ftd-history|data/warm/sec-ftd-history/joined.json.gz|11.9|191031|None|19|sources|1|0.00||
+- `01:37:25` DOC|justhodl-sec-midas|data/_state/sec-midas.json|23.1|8348|None|7|have{}|51|0.00||
+- `01:37:25` DOC|justhodl-sec-midas|data/warm/sec-midas/manifest.json|23.1|830|FRESH|6||0|||
+- `01:37:25` DOC|justhodl-sec-ratios|data/warm/sec-ratios/_state.json.gz|18.4|247194|None|4|beside{}|956|0.00||
+- `01:37:25` DOC|justhodl-sec-ratios|data/warm/sec-ratios/fundamentals.json.gz|18.4|835292|None|3|tickers{}|4207|0.00||
+- `01:37:25` DOC|justhodl-sec-ratios|data/warm/sec-ratios/latest.json.gz|18.4|593037|None|7|tickers{}|4179|0.00||
+- `01:37:25` DOC|justhodl-sec-ratios|data/warm/sec-ratios/manifest.json|18.4|4691|FRESH|12|beside_fmp.score{}|27|0.00||
+- `01:37:25` DOC|justhodl-sector-capital-fusion|data/sector-capital-fusion.json|2.0|348654|FRESH|30|context_inventory|27|0.01||
+- `01:37:25` DOC|justhodl-sector-earnings-diffusion|data/sector-earnings-diffusion-state.json|14.1|1140|FRESH|2|sectors|11|0.00||
+- `01:37:25` DOC|justhodl-sector-earnings-diffusion|data/sector-earnings-diffusion.json|14.1|68289|FRESH|8|all_industries|65|0.00||
+- `01:37:25` DOC|justhodl-sector-emergence|data/sector-emergence.json|3.5|7617|FRESH|12|sectors|11|0.00||
+- `01:37:25` DOC|justhodl-sector-flow-state|data/sector-flow-state.json|4.3|348139|FRESH|26|context_inventory|27|0.01||
+- `01:37:25` DOC|justhodl-sector-heatmap|data/sector-heatmap.json|6.3|203690|FRESH|11|sectors.Technology.tickers|90|0.16||
+- `01:37:25` DOC|justhodl-sector-rotation|data/sector-rotation.json|79.0|3432244|SOURCE_STALE|25|observations.DBC.history|274|0.00||key:sample
+- `01:37:25` DOC|justhodl-sector-tilt|data/sector-tilt.json|7.5|167493|FRESH|23|scenario_data.return_rows|63|0.00||
+- `01:37:25` DOC|justhodl-self-critique|data/llm/self-critique/latest.json|3.3|1691|FRESH|6|vs_yesterday{}|6|0.00||
+- `01:37:25` DOC|justhodl-self-improvement|data/cascade-calibration.json|13.1|4837|FRESH|7|history|30|0.67||
+- `01:37:25` DOC|justhodl-sellside-views|data/sellside-views.json|35.5|1716|FRESH|12|all_firm_targets{}|15|0.00||
+- `01:37:25` DOC|justhodl-sentiment-surveys|data/sentiment-surveys.json|ABSENT|||MISSING|||||
+- `01:37:25` DOC|justhodl-sequence-alpha-detector|data/sequence-alpha.json|11.1|55908|FRESH|17|all_sequences|50|0.22||
+- `01:37:25` DOC|justhodl-settlement-fails|data/settlement-fails.json|4.1|3131858|FRESH|31|headline.history|714|0.00||
+- `01:37:25` DOC|justhodl-shadow-lab|data/shadow-lab.json|4.1|6155|FRESH|10|rows|40|0.07||
+- `01:37:25` DOC|justhodl-share-flows|data/share-flows.json|1811.9|7595375|SOURCE_STALE||||||
+- `01:37:25` DOC|justhodl-share-flows-desk|data/share-flows-desk.json|17.2|367111|FRESH|15|boards.top_buybacks|60|0.22||
+- `01:37:25` DOC|justhodl-share-flows-desk|data/share-flows-desk/table.json|17.2|1128567|FRESH|6||0|||
+- `01:37:25` DOC|justhodl-short-book|data/short-book.json|3.7|3651|FRESH|15||0|||
+- `01:37:25` DOC|justhodl-short-interest|data/short-interest.json|13.2|5010329|FRESH|35|symbols|23862|0.00||
+- `01:37:25` DOC|justhodl-short-pressure|data/short-pressure.json|13.1|535204|FRESH|33|symbols|13628|0.00||
+- `01:37:25` DOC|justhodl-signal-backtest|data/factor-ic.json|9.6|1620|FRESH|11|factor_ic{}|8|0.00||
+- `01:37:25` DOC|justhodl-signal-backtest|data/signal-backtest.json|9.6|27609|FRESH|18|by_verdict_stocks.OPPORTUNITY.leaders|20|0.00||
+- `01:37:25` DOC|justhodl-signal-board|data/signal-board.json|23.3|147712|FRESH|28|engines|99|0.22||
+- `01:37:25` DOC|justhodl-signal-fabric|data/fabric-events.json|1.4|775|FRESH|18||0|||
+- `01:37:25` DOC|justhodl-signal-fabric|data/feature-bus.json|1.4|8456048|FRESH||||||
+- `01:37:25` DOC|justhodl-signal-fabric|data/signal-fabric.json|1.4|9082344|FRESH||||||
+- `01:37:25` DOC|justhodl-signal-genealogy|data/signal-genealogy-research/cache/current.json|ABSENT|||MISSING|||||
+- `01:37:25` DOC|justhodl-signal-genealogy|data/signal-genealogy-research/current.json|1044.0|79311|SOURCE_STALE|15|comparisons|146|0.18||
+- `01:37:25` DOC|justhodl-signal-halflife|data/history/signal-halflife-history.json|91.6|5975|UNKNOWN|1|snapshots|38|0.00||
+- `01:37:25` DOC|justhodl-signal-halflife|data/signal-halflife.json|91.6|348392|UNKNOWN|7|engines{}|424|0.13||
+- `01:37:25` DOC|justhodl-signal-harvester|data/_harvest/last-run.json|2.3|1139|None|16|prospective_research.coverage.source_rea|2|0.00||
+- `01:37:25` DOC|justhodl-signal-harvester|data/_harvest/seen.json|2.3|297312|None|5876||0|||
+- `01:37:25` DOC|justhodl-signal-harvester|data/prospective-research.json|2.3|29908|FRESH|19|record_previews|50|0.00|COLLECTING|
+- `01:37:25` DOC|justhodl-signal-logger|learning/last_log_run.json|3.5|80|UNKNOWN|3||0|||
+- `01:37:25` DOC|justhodl-signal-optimizer|data/learned-weights.json|1.7|43663|FRESH|11|by_engine_regime{}|419|0.00||
+- `01:37:25` DOC|justhodl-signal-orthogonality|data/signal-orthogonality.json|111.9|2335|FRESH|18|per_engine|2|0.12||
+- `01:37:25` DOC|justhodl-signal-portfolio|portfolio/signal-portfolio-history.json|3.6|38954|UNKNOWN|1|daily_snapshots|182|0.00||
+- `01:37:25` DOC|justhodl-signal-portfolio|portfolio/signal-portfolio-state.json|3.6|142767|FRESH|14|all_closed_positions|200|0.00||
+- `01:37:25` DOC|justhodl-signal-scorecard|data/_state/signal-alpha-map.json|ABSENT|||None|||||
+- `01:37:25` DOC|justhodl-signal-scorecard|data/_state/signal-enforcement-map.json|15.1|15767|None|3||0|||
+- `01:37:25` DOC|justhodl-signal-scorecard|data/engine-alpha.json|15.1|203|FRESH|8||0|||
+- `01:37:25` DOC|justhodl-signal-scorecard|data/signal-scorecard.json|15.1|837755|FRESH|26|scorecard|551|0.38||
+- `01:37:25` DOC|justhodl-singapore-nodx|data/singapore-nodx.json|21.3|7197|FRESH|9|nodx_total.history|60|0.00||
+- `01:37:25` DOC|justhodl-sizing-engine|data/sizing.json|11.0|1585435|FRESH|17|engine_table|439|0.00||
+- `01:37:25` DOC|justhodl-skew-tail-hedging|data/skew-tail-hedging.json|3.1|1400|FRESH|13||0||NORMAL|
+- `01:37:25` DOC|justhodl-smart-beta|data/smart-beta.json|1.4|108597|FRESH|26|all_tickers|50|0.00||
+- `01:37:25` DOC|justhodl-smart-money-13f|data/smart-money-13f.json|86.6|4839|FRESH|12|<tok>|4|0.00||
+- `01:37:25` DOC|justhodl-smart-money-cluster|data/smart-money-clusters.json|9.6|26480|FRESH|24|funds{}|18|0.06||
+- `01:37:25` DOC|justhodl-smart-money-holdings|screener/smart-money-holdings.json|11.1|204752|FRESH|13|holdings{}|587|0.00||
+- `01:37:25` DOC|justhodl-smart-money-tracker|screener/smart-money.json|11.6|32131|FRESH|10|filers|35|0.00||
+- `01:37:25` DOC|justhodl-smart-wake|data/smart-wake.json|14.4|866|FRESH|12||0||AWAKE|
+- `01:37:25` DOC|justhodl-snb-detail|data/snb-detail.json|13.9|19853|FRESH|19||0|||
+- `01:37:25` DOC|justhodl-source-map|data/source-map.json|13.3|120510|FRESH|28|cleaned_sources{}|1230|0.00||
+- `01:37:25` DOC|justhodl-sovereign-fiscal|data/sovereign-fiscal.json|18.4|97845|FRESH|7|tic.ranking|25|0.00||
+- `01:37:25` DOC|justhodl-sovereign-fiscal|data/treasury-auctions.json|1332.4|916|UNKNOWN|6|upcoming|5|0.00||
+- `01:37:25` DOC|justhodl-sovereign-stress|data/sovereign-gssi.json|13.5|104693|FRESH|16|series_weekly|1735|0.00||
+- `01:37:25` DOC|justhodl-sovereign-stress|data/sovereign-stress-history.json|13.5|74225|UNKNOWN|1|rows|140|0.00||
+- `01:37:25` DOC|justhodl-sovereign-stress|data/sovereign-stress.json|13.5|85615|FRESH|37|deltas{}|16|0.00||has_error,key:error
+- `01:37:25` DOC|justhodl-sp500|data/sp500-history.json|3.5|9665|UNKNOWN|81||0|||
+- `01:37:25` DOC|justhodl-sp500|data/sp500.json|3.5|122404|FRESH|19|sectors{}|11|0.00||
+- `01:37:25` DOC|justhodl-spac-floor-warrant|data/spac-floor-warrant.json|11.1|1352|FRESH|12||0||QUIET|
+- `01:37:25` DOC|justhodl-spend-governor|spend-governor/state.json|ABSENT|||MISSING|||||
+- `01:37:25` DOC|justhodl-spinoff-desk|data/spinoff-desk.json|12.3|29888|FRESH|9|pending_registrations|15|0.12||
+- `01:37:25` DOC|justhodl-spx-beaters|data/spx-beaters.json|131.0|47893|FRESH|24|buckets.large|15|0.05||
+- `01:37:25` DOC|justhodl-spx-beaters|spx-beaters/ai-cache.json|ABSENT|||MISSING|||||
+- `01:37:25` DOC|justhodl-spx-beaters|spx-beaters/weekly-closes.json|131.0|2222750|UNKNOWN|2||0|||
+- `01:37:25` DOC|justhodl-spx-history|data/spx-history-deep.json|113.4|115825|UNKNOWN|9||0|||
+- `01:37:25` DOC|justhodl-spx-ma|data/spx-ma.json|3.7|1813|FRESH|9||0|||
+- `01:37:25` DOC|justhodl-spx-ma|spx-ma/member-closes.json|3.7|799696|UNKNOWN|2||0|||
+- `01:37:25` DOC|justhodl-squeeze-fuel|data/squeeze-fuel.json|3.9|6465281|FRESH||||||
+- `01:37:25` DOC|justhodl-squeeze-pretrigger|data/squeeze-pretrigger.json|2.1|31162|FRESH|43|replay.source_files{}|5|0.00|UNQUALIFIED|
+- `01:37:25` DOC|justhodl-src-mirror|data/_state/src-mirror.json|23.1|555|None|4||0|||
+- `01:37:25` DOC|justhodl-src-mirror|data/warm/_audit/refresh-orphans.json|23.1|366|FRESH|4||0|||
+- `01:37:25` DOC|justhodl-src-mirror|data/warm/nyfed-research/_last-check.json|23.1|321|UNKNOWN|9||0|||
+- `01:37:25` DOC|justhodl-src-mirror|data/warm/nyfed-research/_manifest.json|2792.1|119256|UNKNOWN|2|files{}|429|0.00||
+- `01:37:25` DOC|justhodl-src-mirror|data/warm/ofr-bsrm/_last-check.json|23.1|209|UNKNOWN|3||0|||
+- `01:37:25` DOC|justhodl-src-mirror|data/warm/ofr-site/_last-check.json|23.1|88|UNKNOWN|4||0|||
+- `01:37:25` DOC|justhodl-stablecoin-flow|data/stablecoin-flow.json|11.6|40570|FRESH|22|top_stablecoins_by_mcap|15|0.00|CONTRACTING|
+- `01:37:25` DOC|justhodl-stablecoin-flow|data/stablecoin-supply-history.json|11.6|355496|FRESH|9|series|3299|0.50||
+- `01:37:25` DOC|justhodl-stakes-harvest|data/warm/stakes-harvest/_state/state.json.gz|14.9|59981|None|5|months{}|6|0.00||
+- `01:37:25` DOC|justhodl-stakes-harvest|data/warm/stakes-harvest/manifest.json|14.9|1329|FRESH|16|months{}|6|0.00||
+- `01:37:25` DOC|justhodl-starmine|data/starmine.json|2.0|40578|FRESH|23|top_25_conviction|25|0.00||
+- `01:37:25` DOC|justhodl-stealth-accumulation|data/stealth-accumulation.json|2.6|6425|FRESH|27|top_options_flow_only|8|0.00|INSUFFICIENT_DATA|
+- `01:37:25` DOC|justhodl-stealth-flow|data/stealth-flow.json|4.0|524|FRESH|16||0||research_only|
+- `01:37:25` DOC|justhodl-stock-buying|data/stock-buying.json|23.1|598429|FRESH|25|top|300|0.09||key:sample
+- `01:37:26` DOC|justhodl-stock-screener|screener/data.json|15.7|3152565|FRESH|6|stocks|500|0.09||
+- `01:37:26` DOC|justhodl-stock-screener|screener/history.json|15.7|569909|FRESH|6|by_symbol{}|505|0.07||
+- `01:37:26` DOC|justhodl-stock-screener|screener/just-crossed.json|15.7|30369|FRESH|5|events|113|0.06||
+- `01:37:26` DOC|justhodl-stock-valuations|data/_value/state.json|10.8|1166109|None|15|sp{}|516|0.00||
+- `01:37:26` DOC|justhodl-stock-valuations|data/stock-valuations.json|10.8|708467|FRESH|23|sp_table|500|0.07||
+- `01:37:26` DOC|justhodl-stock-volatility|data/stock-volatility.json|93.5|2776758|SOURCE_STALE|25|history|252|0.00||
+- `01:37:26` DOC|justhodl-stock-xray|data/stock-xray.json|1.0|1573116|FRESH|8|cards{}|3361|0.02||
+- `01:37:26` DOC|justhodl-stocktwits|data/stocktwits.json|13.3|4362|FRESH|10|sentiment{}|34|0.00||
+- `01:37:26` DOC|justhodl-strategist|data/strategist.json|11.6|10673|FRESH|19|loudest_engines|55|0.00||
+- `01:37:26` DOC|justhodl-strategy-portfolio|data/strategy-portfolio.json|109.3|183|FRESH|5||0|||
+- `01:37:26` DOC|justhodl-streaming-fanout|data/_streaming/crisis_composite_last.json|5.3|281|None|7||0|||
+- `01:37:26` DOC|justhodl-streaming-fanout|data/_streaming/dollar_radar_last.json|5.3|276|None|7||0|||
+- `01:37:26` DOC|justhodl-streaming-fanout|data/_streaming/global_stress_last.json|5.3|314|None|7||0|||
+- `01:37:26` DOC|justhodl-streaming-fanout|data/_streaming/live_pulse_last.json|5.3|344|None|6||0|||
+- `01:37:26` DOC|justhodl-streaming-fanout|data/_streaming/master_alloc_last.json|5.3|905|None|7||0|||
+- `01:37:26` DOC|justhodl-streaming-fanout|data/_streaming/signal_board_last.json|5.3|913|None|7||0|||
+- `01:37:26` DOC|justhodl-streaming-fanout|data/_streaming/vol_radar_last.json|5.3|261|None|7||0|||
+- `01:37:26` DOC|justhodl-streaming-fanout|data/streaming-config.json|5.3|1450|FRESH|5|engines|7|0.00||
+- `01:37:26` DOC|justhodl-streaming-fanout|data/streaming-fanout.json|5.3|2761|FRESH|9|actions|7|0.28||
+- `01:37:26` DOC|justhodl-strength|data/strength-wide.json|21.9|2135544|FRESH|20|universe.splits_refused.sample|40|0.00||
+- `01:37:26` DOC|justhodl-strength|data/strength.json|21.9|4502087|FRESH|25|rows|856|0.08||
+- `01:37:26` DOC|justhodl-stress-index|data/jsi-history.json|10.5|562|FRESH|9||0|||
+- `01:37:26` DOC|justhodl-stress-index|data/jsi-overlay-history.json|1964.0|42565|SOURCE_STALE|2|snapshots|68|0.00||
+- `01:37:26` DOC|justhodl-stress-index|data/jsi.json|10.5|3495028|FRESH|34|measurements.T10Y2Y.history|9638|0.03||key:error
+- `01:37:26` DOC|justhodl-stress-loadings|data/stress-factor-loadings.json|11.3|3068|FRESH|12|betas{}|10|0.00||key:proxy
+- `01:37:26` DOC|justhodl-stress-scenarios|data/stress-scenarios.json|9.9|22445|FRESH|9|asset_impact.all|30|0.00||
+- `01:37:26` DOC|justhodl-structural-pre-signals|data/structural-pre-signals.json|14.3|19674|FRESH|12|buildout.items|29|0.03||
+- `01:37:26` DOC|justhodl-supabase-keepalive|data/_health/supabase-keepalive.json|17.3|324|None|10||0|||
+- `01:37:26` DOC|justhodl-supply-chain-graph|data/polygon-related-graph.json|27.5|11414|FRESH|5||0|||
+- `01:37:26` DOC|justhodl-supply-chain-graph|data/supply-chain-graph.json|3.5|72634|FRESH|18|edges|303|0.00||
+- `01:37:26` DOC|justhodl-supply-chain-linkage|data/supply-chain-linkage.json|10.6|25745|FRESH|12|entries|49|0.17||
+- `01:37:26` DOC|justhodl-supply-inflection-scanner|data/supply-inflection.json|18.6|123007|FRESH|9|by_theme{}|39|0.00||
+- `01:37:26` DOC|justhodl-switzerland|data/switzerland.json|19.1|66670|FRESH|7|series|10|0.00||
+- `01:37:26` DOC|justhodl-symbol-dictionary|data/symbol-dictionary.json|116.6|1819151|FRESH|12|dictionary{}|10745|0.00||
+- `01:37:26` DOC|justhodl-symbol-feed|data/symbol-feed.json|14.0|429821|FRESH|8|prices{}|8950|0.00||
+- `01:37:26` DOC|justhodl-symbol-resolver|data/symbol-aliases.json|11.5|319961|FRESH|21|detail{}|957|0.00||
+- `01:37:26` DOC|justhodl-symbol-resolver|symbol-resolver/ledger.json|11.5|338752|FRESH|4|verified{}|957|0.00||
+- `01:37:26` DOC|justhodl-symbology-master|data/symbology/bond-cusips.json|ABSENT|||MISSING|||||
+- `01:37:26` DOC|justhodl-symbology-master|data/symbology/master.json|20.3|22872907|UNKNOWN||||||
+- `01:37:26` DOC|justhodl-symdir|data/symdir/_state/fredfresh.json|2.0|124|FRESH|4||0|||
+- `01:37:26` DOC|justhodl-symdir|data/symdir/_state/fredupdates.json|11.2|220|FRESH|9||0|||key:error
+- `01:37:26` DOC|justhodl-symdir|data/symdir/fred-titles.json|4.9|518491|UNKNOWN|2316||0|||
+- `01:37:26` DOC|justhodl-symdir|data/symdir/fred-untitled.json|19.9|68961|FRESH|3||0|||
+- `01:37:26` DOC|justhodl-symdir|data/symdir/instruments.json.gz|19.9|621399|None|4||0|||
+- `01:37:26` DOC|justhodl-symdir|data/symdir/manifest.json|19.9|9605|UNKNOWN|18|providers{}|113|0.00||
+- `01:37:26` DOC|justhodl-symdir|data/symdir/wb-countries.json|19.9|24604|UNKNOWN|296|[]|296|0.00||
+- `01:37:26` DOC|justhodl-symdir|data/symdir/wb-indicators.json.gz|ABSENT|||None|||||
+- `01:37:26` DOC|justhodl-symdir|data/warm/treasury-par/curve.json.gz|2.0|181680|None|9|rows{}|9242|0.31||has_error,key:error
+- `01:37:26` DOC|justhodl-sympathetic-momentum|data/sympathetic-momentum.json|2.1|5550|FRESH|14|top_setups|4|0.00|ACTIVE|
+- `01:37:26` DOC|justhodl-synthetic-monitor|data/synthetic-monitor-prev.json|8.6|190|UNKNOWN|3||0|||
+- `01:37:26` DOC|justhodl-synthetic-monitor|data/synthetic-monitor.json|8.6|6525|FRESH|10|pages|26|0.00||
+- `01:37:26` DOC|justhodl-systemic-stress|data/systemic-stress.json|37.5|6489|FRESH|12|sovereign_stress.countries{}|11|0.00||
+- `01:37:26` DOC|justhodl-tail-hedge|data/tail-hedge-history.json|21.1|66140|FRESH|4|snapshots|180|0.00||
+- `01:37:26` DOC|justhodl-tail-hedge|data/tail-hedge.json|21.1|30426|FRESH|30|feed_health{}|6|0.00|OK|
+- `01:37:26` DOC|justhodl-tail-risk|data/tail-risk-history.json|1948.0|23756|UNKNOWN|3|IWM|83|0.00||
+- `01:37:26` DOC|justhodl-tail-risk|data/tail-risk.json|3.7|8176|FRESH|26|indices|3|0.69||
+- `01:37:26` DOC|justhodl-taiwan-moea|data/taiwan-moea.json|19.5|8320|FRESH|11|export_orders.history|60|0.00||key:stale
+- `01:37:26` DOC|justhodl-taiwan-revenue|data/taiwan-revenue.json|15.1|56331|FRESH|16|chain.companies|54|0.06||
+- `01:37:26` DOC|justhodl-taiwan-revenue|data/warm/taiwan-revenue/_state.json.gz|15.1|7820|None|5|months{}|167|0.00||
+- `01:37:26` DOC|justhodl-taiwan-revenue|data/warm/taiwan-revenue/companies.json.gz|15.1|25394|None|1990||0|||
+- `01:37:26` DOC|justhodl-taiwan-revenue|data/warm/taiwan-revenue/panel.json.gz|15.1|959526|None|4||0|||
+- `01:37:26` DOC|justhodl-tape-reader|data/tape-reader.json|3.6|21619|FRESH|13|top_loud_tape|30|0.00||
+- `01:37:26` DOC|justhodl-tape-truth|data/providers/finra/shortvol.json|2758.8|390|UNKNOWN|1|rows{}|12|0.00||
+- `01:37:26` DOC|justhodl-tape-truth|data/providers/tape/cvd-daily.json|2758.8|1844|UNKNOWN|2|rows{}|12|0.00||
+- `01:37:26` DOC|justhodl-tape-truth|data/tape-truth.json|2758.8|9696|SOURCE_STALE|8|symbols{}|12|0.15|LIVE|
+- `01:37:26` DOC|justhodl-tax-plan|data/tax-plan-snapshot.json|13.9|20524|FRESH|16|<tok>|17|0.00||
+- `01:37:26` DOC|justhodl-te-feed|data/te-feed.json|23.1|878866|FRESH|8|prices{}|8936|0.01||
+- `01:37:26` DOC|justhodl-te-fred-mirror|data/te-mirror-status.json|16.8|135|UNKNOWN|8||0||converging|
+- `01:37:26` DOC|justhodl-te-fred-mirror|data/warm/te-mirror/_index.json|16.8|18753|FRESH|4|symbols{}|157|0.00||
+- `01:37:26` DOC|justhodl-te-fred-mirror|data/warm/te-mirror/_state.json|16.8|13133|FRESH|7||0||converging|
+- `01:37:26` DOC|justhodl-telegram-bot|telegram/alert_state.json|13.9|164|UNKNOWN||||||
+- `01:37:26` DOC|justhodl-tenor-signal-interpreter|data/auction-tenor-signals.json|1997.1|104279|SOURCE_STALE|26|measurements.bill_participation.evidence|7|0.00||
+- `01:37:26` DOC|justhodl-term-premium|data/term-premium.json|11.8|320903|FRESH|25|series{}|60|0.00||
+- `01:37:26` DOC|justhodl-theme-cascade|data/theme-cascade.json|7.0|67143|FRESH|39|reported_theme_roste.membership_occurren|259|0.00|research_only|
+- `01:37:26` DOC|justhodl-theme-cascade-backtest|data/theme-cascade-backtest.json|2.7|120464|FRESH|37|reported_theme_roste.membership_occurren|259|0.00|research_only|
+- `01:37:26` DOC|justhodl-theme-classifier|data/_cache/ticker-profiles.json|1789.6|21763|None|2|profiles{}|158|0.00||
+- `01:37:26` DOC|justhodl-theme-classifier|data/momentum-themes.json|10.6|64296|FRESH|34|selection.occurrences|55|0.00|research_only|
+- `01:37:26` DOC|justhodl-theme-detector|data/themes-detected.json|19.6|56831|FRESH|8|themes|79|0.00||
+- `01:37:26` DOC|justhodl-theme-rotation|data/theme-rotation.json|12.1|30511|FRESH|13|summary.top_picks|40|0.00||
+- `01:37:26` DOC|justhodl-theme-rotation-engine|data/theme-momentum.json|14.1|98556|FRESH|10|all_themes|114|0.00||
+- `01:37:26` DOC|justhodl-theme-rotation-engine|data/theme-rotation-state.json|14.1|6317|FRESH|2|rs_ranked|114|0.00||
+- `01:37:26` DOC|justhodl-theme-second-wave|data/theme-second-wave.json|11.5|84129|FRESH|11|hot_themes|10|0.08||
+- `01:37:26` DOC|justhodl-theme-tier-classifier|data/theme-tiers.json|17.6|135213|FRESH|10|summary.<tok>|30|0.00||
+- `01:37:26` DOC|justhodl-thesis-engine|data/thesis-engine.json|2.6|251373|FRESH|19|theses|209|0.03|LIVE|
+- `01:37:26` DOC|justhodl-thesis-engine|data/thesis-state-v2.json.gz|2.7|14004365|None||||||
+- `01:37:26` DOC|justhodl-tic-flows|data/tic-flows.json|3.9|43572|FRESH|31|source_histories{}|25|0.00||
+- `01:37:26` DOC|justhodl-tic-full|data/warm/tic-full/_state/state.json|23.1|2513|FRESH|5|files{}|12|0.00||
+- `01:37:26` DOC|justhodl-tic-full|data/warm/tic-full/manifest.json|23.1|411|FRESH|8||0|||
+- `01:37:26` DOC|justhodl-ticker-360|data/research-network.json|7.2|3497843|FRESH|23|entity_states{}|5343|0.00||
+- `01:37:26` DOC|justhodl-ticker-360|data/ticker-360.json|7.3|70711531|UNKNOWN||||||
+- `01:37:26` DOC|justhodl-ticker-deep-research|data/ticker-research-bundle.json|15.8|199|FRESH|5||0||error|has_error,key:error,status:error
+- `01:37:26` DOC|justhodl-ticker-trends|data/ticker-trends.json|4.6|34100|FRESH|13|all_results|71|0.00||has_error,key:error
+- `01:37:26` DOC|justhodl-ticket-ai-rationale|data/trade-tickets-ai-rationale.json|1765.5|18137|SOURCE_STALE||||||
+- `01:37:26` DOC|justhodl-tiingo-news|data/tiingo-news.json|4.8|22661|FRESH|9|by_ticker{}|120|0.07||
+- `01:37:26` DOC|justhodl-top-signals|data/top-signals.json|22.4|389275|FRESH|14|rows|1100|0.13||
+- `01:37:26` DOC|justhodl-top-signals|data/warm/blackswan/stoxx_V2TX.json|23.4|16867|UNKNOWN|3|series|400|0.00||
+- `01:37:26` DOC|justhodl-top-signals|data/warm/blackswan/vn_VNINDEX.json|ABSENT|||MISSING|||||
+- `01:37:26` DOC|justhodl-track-record|data/track-record.json|12.6|1349|FRESH|11|by_tier|4|0.00||
+- `01:37:26` DOC|justhodl-trade-evaluator|data/trade-journal.json|2.6|177570|FRESH|9|ledger|200|0.11||
+- `01:37:26` DOC|justhodl-trade-journal|data/user-trades-stats.json|5218.2|90|None||||||
+- `01:37:26` DOC|justhodl-trade-journal|data/user-trades.json|5218.2|79|None||||||
+- `01:37:26` DOC|justhodl-trade-map|data/trade-map.json|12.4|256074|FRESH|14|cargo.countries|180|0.00||
+- `01:37:26` DOC|justhodl-trade-nowcast|data/trade-nowcast.json|11.5|3762958|FRESH|21|measurement_review.cpb.calendar|321|0.00|UNQUALIFIED|
+- `01:37:26` DOC|justhodl-trade-ticket-monitor|data/_alerts/trade-monitor-state.json|1763.3|172|None||||||
+- `01:37:26` DOC|justhodl-trade-ticket-monitor|data/trade-monitor-snapshots.json|1763.3|140|SOURCE_STALE||||||
+- `01:37:26` DOC|justhodl-trade-tickets|data/trade-tickets.json|6.2|1208|FRESH||||||
+- `01:37:26` DOC|justhodl-tradingview|data/tradingview.json|3.5|8843887|FRESH||||||
+- `01:37:26` DOC|justhodl-transcript-indexer|data/transcripts-index.json|ABSENT|||MISSING|||||
+- `01:37:26` DOC|justhodl-treasury-fiscal-full|data/warm/treasury/latest-summary.json|19.7|169378|FRESH|7|datasets.rates_of_exchange.measurements|170|0.00||
+- `01:37:26` DOC|justhodl-treasury-noise|data/treasury-noise-history.json|36.1|12275|UNKNOWN|109|[]|109|0.00||
+- `01:37:26` DOC|justhodl-treasury-noise|data/treasury-noise.json|12.1|126|FRESH|4||0|||has_error,key:error
+- `01:37:26` DOC|justhodl-treasury-rehypo|data/treasury-rehypo-history.json|2.1|9993|UNKNOWN|2|rows|60|0.01||
+- `01:37:26` DOC|justhodl-treasury-rehypo|data/treasury-rehypo-long.json|2.1|7513|FRESH|10|weekly|99|0.00||
+- `01:37:26` DOC|justhodl-treasury-rehypo|data/treasury-rehypo.json|2.1|379497|FRESH|19|treasury_fails.history|714|0.00||
+- `01:37:26` DOC|justhodl-trend-engine|data/trend-engine.json|1.8|13535|FRESH|13|positions|21|0.01||
+- `01:37:26` DOC|justhodl-trend-reversal|data/_tmp/trend-reversal-partial.json|ABSENT|||None|||||
+- `01:37:26` DOC|justhodl-trend-reversal|data/trend-reversal-history.json|4.7|162941|UNKNOWN|2|days|88|0.00||
+- `01:37:26` DOC|justhodl-trend-reversal|data/trend-reversal.json|4.7|630049|FRESH|16|rows|654|0.00||
+- `01:37:26` DOC|justhodl-tv-bars|data/tv-bars-status.json|2821.5|727|UNKNOWN|7||0||converging|
+- `01:37:26` DOC|justhodl-tv-bars|data/warm/tv-bars/_index.json|2821.5|74|SOURCE_STALE|3||0|||
+- `01:37:26` DOC|justhodl-tv-bars|data/warm/tv-bars/_state.json|2821.5|6051|SOURCE_STALE|6||0||converging|
+- `01:37:26` DOC|justhodl-tv-bars|data/warm/tv-bars/universe/_index.json|1.6|718083|FRESH|6|failures{}|5365|0.00||
+- `01:37:26` DOC|justhodl-tv-notes-crawler|data/tradingview-notes.json|19.6|3607690|None|4|notes|3522|0.00||
+- `01:37:26` DOC|justhodl-tv-notes-crawler|data/tv-crawler-status.json|19.6|336|FRESH|11||0|||
+- `01:37:26` DOC|justhodl-tv-notes-ingest|data/tradingview-notes.json|19.6|3607690|None|4|notes|3522|0.00||
+- `01:37:26` DOC|justhodl-tv-notes-ingest|data/tv-descriptions.json|ABSENT|||MISSING|||||
+- `01:37:26` DOC|justhodl-tv-notes-ingest|data/tv-sources.json|2581.3|219438|None|4|sources{}|1653|0.00||
+- `01:37:26` DOC|justhodl-tv-notes-ingest|data/tv-watchlists.json|2597.9|503551|SOURCE_STALE|4|lists|492|0.18||
+- `01:37:26` DOC|justhodl-tv-notes-ingest|data/warm/archived-fred/_index.json|2830.5|2218|SOURCE_STALE|3|series{}|22|0.01||
+- `01:37:26` DOC|justhodl-tv-notes-ingest|data/warm/tv-bars/_index.json|2821.5|74|SOURCE_STALE|3||0|||
+- `01:37:26` DOC|justhodl-tv-watchlist-tracker|data/tv-watchlist-state.json|19.1|147706|FRESH|2|prices{}|154|0.00||
+- `01:37:26` DOC|justhodl-tv-watchlist-tracker|data/tv-watchlist-tracker.json|19.1|6526|FRESH|9|lists|23|0.00|LIVE|
+- `01:37:26` DOC|justhodl-tv-workbench|data/tv-workbench.json|12.7|2952549|FRESH|11|symbols{}|10745|0.24||
+- `01:37:26` DOC|justhodl-universe-builder|data/universe.json|7.5|1361044|FRESH|9|stocks|4962|0.00||
+- `01:37:26` DOC|justhodl-universe-discovery|data/universe-discovery.json|13.4|13324|FRESH|11|new_registrants.items|28|0.01||
+- `01:37:26` DOC|justhodl-universe-discovery|state/universe-discovery-snapshot.json|13.4|6426|UNKNOWN|2||0|||
+- `01:37:27` DOC|justhodl-upside-radar|data/_upside/state.json.gz|12.0|3069081|None|6||0|||
+- `01:37:27` DOC|justhodl-upside-radar|data/upside-radar.json|12.0|14681|FRESH|9|scans.rs_leaders|20|0.00||
+- `01:37:27` DOC|justhodl-upside-thesis|data/upside-theses.json|17.8|386501|FRESH|12|theses{}|279|0.28||
+- `01:37:27` DOC|justhodl-us-cycle|data/us-cycle.json|13.3|27254|FRESH|11|pillars{}|11|0.00||
+- `01:37:27` DOC|justhodl-us-eod|data/warm/us-eod/_state/state.json.gz|22.9|2008|None|2|sessions{}|11|0.00||
+- `01:37:27` DOC|justhodl-us-eod|data/warm/us-eod/manifest.json|22.9|1785|FRESH|12|sessions{}|11|0.00||
+- `01:37:27` DOC|justhodl-us10y-sentinel|data/us10y-sentinel.json|5.3|25062|FRESH|48|history_260d|260|0.00||
+- `01:37:27` DOC|justhodl-usaspending|data/usaspending-contracts.json|ABSENT|||MISSING|||||
+- `01:37:27` DOC|justhodl-usd-funding|data/usd-funding.json|3.3|10301|UNKNOWN|13|commercial_paper.rates{}|13|0.00|GREEN|
+- `01:37:27` DOC|justhodl-usgov-direct|data/_state/bea-walk.json|11.6|5225|None|4||0||COMPLETE|
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bea/catalog.json|11.6|381|UNKNOWN|2||0|||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bea/nipa-t10101.json.gz|11.6|47129|None|4|rows|7950|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bea/parameter-map.json|11.6|651|FRESH|2||0|||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/CES0500000003.json.gz|11.6|2434|None|11|data|249|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/CUSR0000SA0.json.gz|11.6|3198|None|11|data|323|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/CUUR0000SA0.json.gz|11.6|3204|None|11|data|323|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/CUUR0000SA0L1E.json.gz|11.6|3217|None|11|data|323|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/JTS000000000000000HIL.json.gz|11.6|2764|None|11|data|311|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/JTS000000000000000JOL.json.gz|11.6|2863|None|11|data|311|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/JTS000000000000000QUL.json.gz|11.6|2779|None|11|data|311|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/LNS11300000.json.gz|11.6|2496|None|11|data|323|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/LNS12300000.json.gz|11.6|2540|None|11|data|323|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/LNS14000000.json.gz|11.6|2550|None|11|data|323|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/PRS85006092.json.gz|11.6|1388|None|11|data|107|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/PRS85006112.json.gz|11.6|1410|None|11|data|107|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/WPSFD4.json.gz|11.6|2200|None|11|data|204|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/WPUFD4.json.gz|11.6|2202|None|11|data|204|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/bls/WPUFD49104.json.gz|11.6|2166|None|11|data|199|0.00||
+- `01:37:27` DOC|justhodl-usgov-direct|data/warm/usgov/latest-summary.json|11.6|3256|FRESH|5|bls.results{}|15|0.04||
+- `01:37:27` DOC|justhodl-uspto-patents|data/uspto-patents.json|ABSENT|||MISSING|||||
+- `01:37:27` DOC|justhodl-valuations-agent|valuations-data.json|0.0|106040|FRESH|35|measurements{}|19|0.08||
+- `01:37:27` DOC|justhodl-velocity-acceleration|data/_state/velocity-acceleration-pending.json|1775.1|75079|None|3|pending{}|87|0.08||
+- `01:37:27` DOC|justhodl-velocity-acceleration|data/velocity-acceleration.json|7.1|1298168|FRESH|47|acquisitions|55|0.00|research_only|
+- `01:37:27` DOC|justhodl-vintage-fred|data/vintage/_index.json|12.5|26890|None|15|detail{}|26|0.00||
+- `01:37:27` DOC|justhodl-vix-backwardation-trigger|data/vix-backwardation-trigger.json|12.4|4690|FRESH|18|historical_episodes|15|0.00|WARM|
+- `01:37:27` DOC|justhodl-vix-curve|data/vix-curve-history.json|2.6|160661|FRESH|7||0|||
+- `01:37:27` DOC|justhodl-vix-curve|data/vix-curve.json|2.6|1482|FRESH|20||0|||
+- `01:37:27` DOC|justhodl-vix9d-vix-inversion|data/vix9d-vix-inversion.json|4.1|1520|FRESH|13|trade_tickets|1|0.00|PARTIAL_INVERSION|status:partial
+- `01:37:27` DOC|justhodl-vol-radar|data/vol-radar-history.json|7.6|33992|FRESH|4|snapshots|201|0.00||
+- `01:37:27` DOC|justhodl-vol-radar|data/vol-radar.json|7.6|3080|FRESH|19|spike_canaries|4|0.00||
+- `01:37:27` DOC|justhodl-vol-regime|data/vol-regime-private.json|8.6|2741|None|13|tickers|8|0.00||
+- `01:37:27` DOC|justhodl-vol-regime|data/vol-regime.json|8.6|3697|FRESH|14|tickers|8|0.00||
+- `01:37:27` DOC|justhodl-vol-surface|data/vol-surface-history.json|1956.1|39740|UNKNOWN|1|snapshots|162|0.01||
+- `01:37:27` DOC|justhodl-vol-surface|data/vol-surface.json|12.1|74958|FRESH|39|source_evidence|30|0.00||
+- `01:37:27` DOC|justhodl-vol-target-unwind|data/vol-target-unwind.json|12.2|10764|FRESH|22|historical_episodes_up|13|0.03|PANIC|
+- `01:37:27` DOC|justhodl-volatility-squeeze-hunter|data/volatility-squeeze.json|14.1|2826119|FRESH|32|universe_membership.occurrences|4968|0.00|RESEARCH_ONLY|
+- `01:37:27` DOC|justhodl-vrp|data/vrp-history.json|1971.1|24727|SOURCE_STALE|4|snapshots|124|0.00||
+- `01:37:27` DOC|justhodl-vrp|data/vrp.json|2.5|182026|FRESH|35|expost_research.rows|252|0.00||
+- `01:37:27` DOC|justhodl-vvix-vov-regime|data/vvix-vov-regime.json|3.5|1239|FRESH|14||0||VEGA_ACTIVE|
+- `01:37:27` DOC|justhodl-warm-bridge|data/bea-gdp.json|11.5|2180|FRESH|8||0|||
+- `01:37:27` DOC|justhodl-warm-bridge|data/bls-macro.json|11.5|13358|FRESH|12||0|||
+- `01:37:27` DOC|justhodl-warm-bridge|data/ofr-funding.json|11.5|5651|FRESH|16||0|||
+- `01:37:27` DOC|justhodl-warm-bridge|data/soma-holdings.json|11.5|20138|FRESH|19||0|||
+- `01:37:27` DOC|justhodl-warm-bridge|data/treasury-fiscal.json|11.5|298552|FRESH|13|rates_of_exchange.measurements|170|0.00||
+- `01:37:27` DOC|justhodl-warroom-weights|data/canary-record.json|234.4|422382|FRESH|17|barometer.months|653|0.34||
+- `01:37:27` DOC|justhodl-warroom-weights|data/warroom-replay.json|234.4|9077|UNKNOWN|5||0|||
+- `01:37:27` DOC|justhodl-warroom-weights|data/warroom-weights.json|234.4|9788|FRESH|9|mechanisms{}|12|0.00||
+- `01:37:27` DOC|justhodl-watchlist|data/user-watchlist.json|5218.2|603|None|6|history|2|0.00||
+- `01:37:27` DOC|justhodl-watchlist-debate|investor-debate/_index.json|3579.5|1307|SOURCE_STALE|6|summary{}|9|0.00||
+- `01:37:27` DOC|justhodl-wealth-plan|data/wealth-plan-snapshot.json|2219.9|176|UNKNOWN|5||0||<tok>|status:unavailable
+- `01:37:27` DOC|justhodl-weekly-ai-review|data/weekly-review-latest.json|107.3|2196|FRESH|6|context_summary.cal_history|7|0.37||
+- `01:37:27` DOC|justhodl-whales|data/whales.json|84.4|735486|FRESH|18|stocks{}|1500|0.14||
+- `01:37:27` DOC|justhodl-whats-changed|data/snapshots-index.json|8.6|719243|FRESH|8|snapshots|2271|0.00||
+- `01:37:27` DOC|justhodl-whats-changed|data/whats-changed.json|8.6|4144|FRESH|10|files_processed|14|0.00||
+- `01:37:27` DOC|justhodl-wl-engines|data/thesis-state-v2.json.gz|2.7|14004365|None||||||
+- `01:37:27` DOC|justhodl-wl-engines|data/wl-engines.json|2.9|326590|FRESH|15|engines|492|0.03||
+- `01:37:27` DOC|justhodl-wl-engines|data/wl-predictions.json|2.9|16368|FRESH|5|predictions|49|0.01||
+- `01:37:27` DOC|justhodl-wl-fusion|data/wl-fusion.json|2.8|9817|FRESH|9|themes{}|10|0.26||
+- `01:37:27` DOC|justhodl-world-data|data/world-data/_state/converted.json.gz|212.9|923944|None|6|wb{}|29468|0.00||
+- `01:37:27` DOC|justhodl-world-data|data/world-data/index.json|212.9|5169|SOURCE_STALE|11|featured|5|0.00||
+- `01:37:27` DOC|justhodl-world-data|data/world-data/list.json|212.9|443343|SOURCE_STALE|4||0|||
+- `01:37:27` DOC|justhodl-worldbank-full|data/warm/worldbank-full/_state/inflight.json|1060.6|62|UNKNOWN|3||0|||
+- `01:37:27` DOC|justhodl-worldbank-full|data/warm/worldbank-full/_state/state.json|22.3|620585|FRESH|11|have{}|29468|0.00||
+- `01:37:27` DOC|justhodl-worldbank-full|data/warm/worldbank-full/catalog.json.gz|2616.3|301485|None|3|indicators|29544|0.00||
+- `01:37:27` DOC|justhodl-worldbank-full|data/warm/worldbank-full/manifest.json|22.3|512|FRESH|13||0|||
+- `01:37:27` DOC|justhodl-xbrl-fundamentals|data/xbrl-fundamentals-index.json|115.4|812492|FRESH|4|tickers{}|6052|0.00||
+- `01:37:27` DOC|justhodl-xbrl-fundamentals|data/xbrl-fundamentals/_state.json|115.4|221573|UNKNOWN|6051||0|||
+- `01:37:27` DOC|justhodl-yen-carry|data/yen-carry.json|13.6|55392|FRESH|36|measurements{}|7|0.00||
+- `01:37:27` DOC|justhodl-yield-curve|data/yield-curve.json|11.7|225119|FRESH|28|series{}|23|0.04||
+- `01:37:27` DOC|macro-financial-intelligence|latest_brief.json|ABSENT|||MISSING|||||
+- `01:37:27` DOC|manufacturing-global-agent|data/manufacturing.json|0.9|7838|FRESH|17|orders_inventories{}|5|0.07||
+- `01:37:27` DOC|ofrapi|scraped_data/ofr/latest.json|ABSENT|||MISSING|||||
+- `01:37:27` DOC|treasury-api|treasury_historical_comprehensive.json|ABSENT|||MISSING|||||
+- `01:37:27` ✅ census complete: 955 engines, 1617 documents
