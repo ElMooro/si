@@ -77,8 +77,14 @@ def main():
                     html = page.content()
                     check("ohmu2l54" not in html and "fetchAgent(URLS.trends" not in html, "the page no longer calls google-trends-agent")
                 if name in ("ofr.html", "archive/macroeconomic-platform.html"):
-                    body = page.locator("body").inner_text()
-                    check("No model feeds this section" in body, "the model/signal sections say plainly that nothing feeds them")
+                    # the model and signal sections sit in tabs that are hidden until clicked, so read their text content
+                    ids = ["mlGrid", "tradingGrid"] if name == "ofr.html" else ["predictionsTable", "signalsTable"]
+                    texts = page.evaluate("(ids)=>ids.map(i=>{const e=document.getElementById(i);return e?e.textContent:''})", ids)
+                    r.log("model sections: %s" % [t.strip()[:160] for t in texts])
+                    check(texts and all("No model feeds this section" in t for t in texts), "the model/signal sections say plainly that nothing feeds them")
+                    if name != "ofr.html":
+                        vals = page.evaluate("()=>['vixPrediction1d','sp500Prediction1d','trendPrediction'].map(i=>(document.getElementById(i)||{}).textContent)")
+                        check(all(v == "—" for v in vals), "the prediction boxes show no typed-in values (%s)" % vals)
                 r.log("Math.random calls: %d %s" % (len(rand), sorted(set(rand))[:6]))
                 if name == "ofr.html":
                     r.log("ofr.html random calls (expected: chart colour only): %s" % sorted(set(rand)))
