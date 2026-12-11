@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 
 import boto3
 
-MARKER = "data-census v2.3 ops3999 fleet-fallback"
+MARKER = "data-census v2.4 published-level listing"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/data-census.json"
 LEDGER_KEY = "data-census/paths-ledger.json"
@@ -149,9 +149,13 @@ def lambda_handler(event, context):
                                   "pages": it.get("pages") or it.get("consumers")}
 
     # ── list + walk every artifact ───────────────────────────────────────
+    # v2.4 (2026-12-11): the published documents are the ones directly under data/ (an engine's hot file is
+    # data/<slug>.json). Listing the whole prefix meant walking ~2.76 million banked, cached and evidence files
+    # (warm/, evidence/, series-cache/, archive/ ...) before reading a single value: every run spent its clock on
+    # the listing and published an empty catalog. Delimiter="/" lists the published level only (about 1,300 keys).
     keys, tok = [], None
     while True:
-        kw = dict(Bucket=BUCKET, Prefix="data/", MaxKeys=1000)
+        kw = dict(Bucket=BUCKET, Prefix="data/", Delimiter="/", MaxKeys=1000)
         if tok:
             kw["ContinuationToken"] = tok
         r = s3.list_objects_v2(**kw)
