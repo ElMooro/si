@@ -69,8 +69,8 @@ test('actual tape page shows dated measurements and clears all sections when rel
  await vm.runInContext('loadTape()',e.ctx);assert.match(e.elements.sub.textContent,/unavailable/);for(const id of ['idxgex','verdicts','cvd','gex','finra'])assert.equal(e.elements[id].innerHTML,'');
 });
 test('industry page keeps unrelated industry/narrative output while its tape row rejects a legacy projection',async()=>{
- const e=await page('industry-case.html',fixture.industry);assert.match(e.elements.qa.innerHTML,/2026-01-06/);assert.match(e.elements.qa.innerHTML,/SPY Inc/);assert.match(e.elements.ai.innerHTML,/mock narrative/);
- const d=structuredClone(fixture.industry);d.cases.SPY.tape={call:'GENUINE_UP',conviction:99};const l=await page('industry-case.html',d);
+ const e=await page('docs/retired-pages/industry-case.html',fixture.industry);assert.match(e.elements.qa.innerHTML,/2026-01-06/);assert.match(e.elements.qa.innerHTML,/SPY Inc/);assert.match(e.elements.ai.innerHTML,/mock narrative/);
+ const d=structuredClone(fixture.industry);d.cases.SPY.tape={call:'GENUINE_UP',conviction:99};const l=await page('docs/retired-pages/industry-case.html',d);
  assert.match(l.elements.qa.innerHTML,/Tape observations unavailable/);assert.doesNotMatch(l.elements.qa.innerHTML,/GENUINE_UP|conviction 99/);assert.match(l.elements.ai.innerHTML,/mock narrative/);
 });
 test('both why modules render actual projections and follow the original ticker bus, including switches during loading',async()=>{
@@ -84,7 +84,7 @@ test('why retains industry context but never renders old calls from either route
  const e=await whyContext(f);assert.match(e.elements.tt_strip.textContent,/unavailable/);assert.match(e.elements.ic_body.innerHTML,/Tape observations unavailable/);assert.match(e.elements.ic_body.innerHTML,/Industry share/);assert.doesNotMatch(e.elements.ic_body.innerHTML,/GENUINE_UP/);
 });
 test('all three pages load the same narrow display contract and scope why edits to the two modules',()=>{
- for(const p of ['tape-truth.html','industry-case.html','why.html'])assert.match(fs.readFileSync(path.join(root,p),'utf8'),/src="\/jh-tape-truth\.js"/);
+ for(const p of ['tape-truth.html','docs/retired-pages/industry-case.html','why.html'])assert.match(fs.readFileSync(path.join(root,p),'utf8'),/src="\/jh-tape-truth\.js"/);
  const hash=s=>require('node:crypto').createHash('sha256').update(s).digest('hex');
  // 2026-11-26: four Vitals tiles read the fields the research document carries (market value, P/B, FCF yield, shareholder yield were blank)
  const VITALS=[["    +tile('MKT CAP',fm$(sf.market_cap!=null?sf.market_cap:(v.market_cap!=null?v.market_cap:((d&&d.company&&d.company.market_cap!=null)?d.company.market_cap:((d&&d.classification)||{}).market_cap))),'')\n", "    +tile('MKT CAP',fm$(sf.market_cap!=null?sf.market_cap:v.market_cap),'')\n"], ["    +tile('P/B',n9(v.pb!=null?v.pb:v.pb_ttm,2),'')\n", "    +tile('P/B',n9(v.pb,2),'')\n"], ["    +tile('FCF YIELD',sf.fcf_yield_pct!=null?n9(sf.fcf_yield_pct)+'%':(v.fcf_yield_pct!=null?n9(v.fcf_yield_pct)+'%':'—'),'')\n", "    +tile('FCF YIELD',sf.fcf_yield_pct!=null?n9(sf.fcf_yield_pct)+'%':'—','')\n"], ["    +tile('SHRHLDR YLD',sf.total_shareholder_yield_pct!=null?n9(sf.total_shareholder_yield_pct)+'%':(((d&&d.capital_allocation)||{}).shareholder_yield_pct!=null?n9(d.capital_allocation.shareholder_yield_pct)+'%':'—'),'net buyback + div')\n", "    +tile('SHRHLDR YLD',sf.total_shareholder_yield_pct!=null?n9(sf.total_shareholder_yield_pct)+'%':'—','net buyback + div')\n"]];

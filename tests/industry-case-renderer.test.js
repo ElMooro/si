@@ -2,7 +2,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const {execFileSync}=require('node:child_process');
 const root=path.join(__dirname,'..');
 const captured=require('./fixtures/industry-case-public-20260818.json').packet;
-const html=fs.readFileSync(path.join(root,'industry-case.html'),'utf8');
+const html=fs.readFileSync(path.join(root,'docs/retired-pages/industry-case.html'),'utf8');
 const scripts=[...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m=>!m[1].includes('src=')).map(m=>m[2]);
 const memberTickers=html=>[...html.matchAll(/href="industry-case\.html\?t=([^"]+)"/g)].map(m=>m[1]);
 async function render(packet=captured,search='?t=NVDA'){
