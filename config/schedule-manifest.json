@@ -15555,6 +15555,21 @@
      "path": null
     }
    ]
+  },
+  {
+   "expr": "cron(40 21 ? * MON-FRI *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-options-bank-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-options-bank",
+     "input": "{}",
+     "path": null
+    }
+   ]
   }
  ]
 }

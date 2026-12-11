@@ -1,5 +1,9 @@
 """ob_build - the pure half of justhodl-options-bank: a provider's delayed option chain -> the bank's own document.
 
+Two providers' answers are read: Cboe's delayed chain (one JSON a chain; the shape chain() reads) and Alpaca's option
+snapshots with its contract list (alpaca_payload() turns them into that same shape first, so one builder and one set
+of checks serve both).
+
 No network, no AWS, no clock of its own: every function is handed what it works on.
 
 One document a chain:
@@ -13,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 import math
 import re
 
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 SCHEMA = "options-bank-chain.v1"
 # o = the contract's OCC symbol; bs / as = bid and ask size; lt = last trade time as the provider wrote it; pc = the
 # contract's close of the session before
@@ -71,15 +75,36 @@ def occ(symbol):
     return {"root": root, "expiry": expiry, "kind": "call" if cp == "C" else "put", "strike": int(strike) / 1000.0}
 
 
-def session_of(now):
-    """The US session a capture belongs to: the New York day once that day's options have stopped trading (16:15),
-    else the weekday before.  New York's clock is told from the US daylight-saving rule, no zone file needed."""
+def new_york(now):
+    """A UTC time -> New York's wall clock (naive).  Told from the US daylight-saving rule, no zone file needed."""
     year = now.year
     march = datetime(year, 3, 8, 7, tzinfo=timezone.utc)
     march += timedelta(days=(6 - march.weekday()) % 7)                  # second Sunday of March, 07:00 UTC
     november = datetime(year, 11, 1, 6, tzinfo=timezone.utc)
     november += timedelta(days=(6 - november.weekday()) % 7)            # first Sunday of November, 06:00 UTC
-    local = now - timedelta(hours=4 if march <= now < november else 5)
+    return (now - timedelta(hours=4 if march <= now < november else 5)).replace(tzinfo=None)
+
+
+def utc(text):
+    """An RFC 3339 time as a provider writes it ('2026-12-01T20:59:58.123456789Z', or with an offset) -> aware UTC, or None."""
+    t = str(text or "").strip()
+    m = re.match(r"^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?(Z|[+-]\d{2}:\d{2})$", t)
+    if not m:
+        return None
+    try:
+        at = datetime.fromisoformat(m.group(1)).replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+    if m.group(2) != "Z":
+        sign = 1 if m.group(2)[0] == "+" else -1
+        at -= sign * timedelta(hours=int(m.group(2)[1:3]), minutes=int(m.group(2)[4:6]))
+    return at
+
+
+def session_of(now):
+    """The US session a capture belongs to: the New York day once that day's options have stopped trading (16:15),
+    else the weekday before."""
+    local = new_york(now)
     day = local.date()
     if local.hour * 60 + local.minute < 16 * 60 + 15:
         day -= timedelta(days=1)
@@ -88,7 +113,63 @@ def session_of(now):
     return day.isoformat()
 
 
-def chain(symbol, payload, captured_at, session):
+def ny_day(text):
+    """A provider's RFC 3339 time -> its New York date (ISO), or None."""
+    at = utc(text)
+    return new_york(at).date().isoformat() if at else None
+
+
+def alpaca_payload(symbol, snapshots, contracts, stock, session, captured_at):
+    """Alpaca's answers for one underlying -> the shape chain() reads (Cboe's).
+
+    snapshots  {OCC: {latestQuote, latestTrade, dailyBar, prevDailyBar, impliedVolatility, greeks}}  (option snapshots)
+    contracts  [{symbol, open_interest, ...}]                                                          (contract list)
+    stock      {latestTrade, dailyBar, prevDailyBar} of the underlying, or None                       (stock snapshot)
+    A day's figures (volume, open, high, low) are taken only from a daily bar of the session itself; a contract that did
+    not trade that day has none.  Nothing is computed or filled."""
+    oi = {}
+    for c in contracts or []:
+        if isinstance(c, dict) and c.get("symbol"):
+            oi[str(c["symbol"]).replace(" ", "")] = num(c.get("open_interest"))
+    options = []
+    for name in sorted(set(oi) | set(snapshots or {})):
+        snap = (snapshots or {}).get(name) or {}
+        q, t, g = snap.get("latestQuote") or {}, snap.get("latestTrade") or {}, snap.get("greeks") or {}
+        bar, prev = snap.get("dailyBar") or {}, snap.get("prevDailyBar") or {}
+        today = bar if bar and ny_day(bar.get("t")) == session else {}
+        traded_at = utc(t.get("t"))
+        row = {"option": name, "bid": q.get("bp"), "bid_size": q.get("bs"), "ask": q.get("ap"), "ask_size": q.get("as"),
+               "iv": snap.get("impliedVolatility"), "open_interest": oi.get(name),
+               "delta": g.get("delta"), "gamma": g.get("gamma"), "theta": g.get("theta"), "vega": g.get("vega"), "rho": g.get("rho"),
+               "volume": today.get("v"), "open": today.get("o"), "high": today.get("h"), "low": today.get("l"),
+               "last_trade_price": t.get("p"),
+               "last_trade_time": new_york(traded_at).isoformat(timespec="seconds") if traded_at else None,
+               "prev_day_close": prev.get("c") if today else bar.get("c")}
+        options.append(row)
+    stock = stock or {}
+    sbar, sprev, strade = stock.get("dailyBar") or {}, stock.get("prevDailyBar") or {}, stock.get("latestTrade") or {}
+    on_session = bool(sbar) and ny_day(sbar.get("t")) == session
+    traded_at = utc(strade.get("t"))
+    data = {"options": options,
+            "current_price": sbar.get("c") if on_session else strade.get("p"),
+            "prev_day_close": sprev.get("c") if on_session else sbar.get("c"),
+            "open": sbar.get("o") if on_session else None, "high": sbar.get("h") if on_session else None,
+            "low": sbar.get("l") if on_session else None, "close": sbar.get("c") if on_session else None,
+            "last_trade_time": new_york(traded_at).isoformat(timespec="seconds") if traded_at else None, "symbol": symbol}
+    # the underlying's volume and IV30 are left out: the free stock feed counts one exchange's volume only, and Alpaca
+    # quotes no index volatility
+    return {"timestamp": captured_at, "symbol": symbol, "data": data}
+
+
+def idle(doc):
+    """The reason the first chain says there was no session, or None: not one of its contracts traded that day."""
+    i = {f: n for n, f in enumerate(doc["fields"])}
+    if any(str(r[i["lt"]] or "")[:10] == doc["session"] for r in doc["rows"]):
+        return None
+    return "not one of %d contracts of %s traded on %s: no session" % (len(doc["rows"]), doc["symbol"], doc["session"])
+
+
+def chain(symbol, payload, captured_at, session, source="cboe-delayed"):
     """The provider's answer for one underlying -> the bank's document.  ValueError says why it is not a chain."""
     if not SYMBOL.match(str(symbol or "")):
         raise ValueError("not an underlying's symbol")
@@ -118,7 +199,7 @@ def chain(symbol, payload, captured_at, session):
         rows.append(row)
     rows.sort(key=lambda r: r[0])
     doc = {
-        "schema": SCHEMA, "symbol": symbol, "source": "cboe-delayed", "session": session, "captured_at": captured_at,
+        "schema": SCHEMA, "symbol": symbol, "source": source, "session": session, "captured_at": captured_at,
         "provider_timestamp": str(payload.get("timestamp") or "")[:40] or None,
         "underlying": {k: num(data.get(src)) for k, src in UNDERLYING.items()},
         "fields": list(FIELDS), "rows": rows,

@@ -42,6 +42,9 @@ import option_snapshot_capture as CAP   # noqa: E402
 
 L.s3 = FAKE
 R._S3 = FAKE
+KEYS = lambda: ("KEY-ID-NEVER-PRINTED", "SECRET-NEVER-PRINTED")     # noqa: E731
+L.keys = KEYS
+READ_CHAIN = L.read_chain
 
 
 def contract(symbol, expiry, kind, strike, **kw):
@@ -154,7 +157,7 @@ class World:
     def __init__(self, now, chains):
         self.now, self.chains, self.asked = now, chains, []
 
-    def read(self, symbol):
+    def read(self, symbol, *rest):
         self.asked.append(symbol)
         got = self.chains.get(symbol)
         if got is None:
@@ -257,7 +260,7 @@ def test_the_reader_answers_a_chain_request_in_massives_envelope():
     banked()
     d = ask("https://api.polygon.io/v3/snapshot/options/SPY?limit=250&apiKey=KEY-NEVER-PRINTED")
     assert d["status"] == "OK" and len(d["results"]) == 160 and "next_url" not in d and d["request_id"].startswith("bank-cboe-")
-    assert d["stand_in"] == {"source": "cboe-delayed", "session": "2026-12-01", "captured_at": NOW.isoformat(timespec="seconds"), "bank": "justhodl-options-bank"}
+    assert d["stand_in"] == {"source": "alpaca-indicative", "session": "2026-12-01", "captured_at": NOW.isoformat(timespec="seconds"), "bank": "justhodl-options-bank"}
     r = d["results"][0]
     assert r["details"] == {"contract_type": "call", "exercise_style": "american", "expiration_date": "2026-12-18", "shares_per_contract": 100,
                             "strike_price": 600, "ticker": "O:SPY261218C00600000"}
@@ -336,6 +339,116 @@ def test_it_asks_one_provider_prints_once_a_run_and_starts_no_engine():
     for word in ("urllib", "boto3", "socket", "http"):
         assert word not in pure, "the builder is pure: " + word
     assert "\x40" not in src and "\x40" not in pure
+
+
+def snap(bid=1.0, ask=1.2, last=1.1, traded="2026-12-01T20:59:58.123456789Z", day="2026-12-01T05:00:00Z", vol=7, iv=0.21):
+    s = {"latestQuote": {"bp": bid, "bs": 10, "ap": ask, "as": 12, "t": "2026-12-01T21:14:59Z"},
+         "latestTrade": {"p": last, "s": 1, "t": traded},
+         "prevDailyBar": {"o": 1.0, "h": 1.1, "l": 0.9, "c": 1.04, "v": 3, "t": "2026-11-30T05:00:00Z"},
+         "impliedVolatility": iv, "greeks": {"delta": 0.52, "gamma": 0.011, "theta": -0.021, "vega": 0.12, "rho": 0.031}}
+    if day:
+        s["dailyBar"] = {"o": 1.01, "h": 1.3, "l": 0.95, "c": last, "v": vol, "t": day}
+    return s
+
+
+STOCK = {"latestTrade": {"p": 681.2, "t": "2026-12-01T21:39:00Z"}, "dailyBar": {"o": 679, "h": 683, "l": 676, "c": 680.5, "v": 900000, "t": "2026-12-01T05:00:00Z"},
+         "prevDailyBar": {"c": 678.0, "t": "2026-11-30T05:00:00Z"}}
+
+
+def test_alpacas_snapshots_and_contract_list_become_the_same_chain():
+    snaps, contracts = {}, []
+    for k in range(15):
+        for kind in "CP":
+            name = "SPY261218%s%08d" % (kind, (600 + 5 * k) * 1000)
+            snaps[name] = snap()
+            contracts.append({"symbol": name, "open_interest": "250", "open_interest_date": "2026-11-30"})
+    snaps["SPY261218C00700000"] = snap(day="2026-11-27T05:00:00Z", traded="2026-11-27T18:00:00Z")      # did not trade on the session
+    contracts.append({"symbol": "SPY270115C00900000", "open_interest": "3"})                           # listed, never quoted
+    payload = B.alpaca_payload("SPY", snaps, contracts, STOCK, "2026-12-01", "2026-12-01T21:40:00+00:00")
+    doc = B.chain("SPY", payload, "2026-12-01T21:40:00+00:00", "2026-12-01", "alpaca-indicative")
+    assert doc["source"] == "alpaca-indicative" and doc["counts"]["contracts"] == 32 and B.check(doc) is None and B.idle(doc) is None
+    assert doc["underlying"]["price"] == 680.5 and doc["underlying"]["prev_close"] == 678.0 and doc["underlying"]["volume"] is None and doc["underlying"]["iv30"] is None
+    i = {f: n for n, f in enumerate(doc["fields"])}
+    row = {r[0]: r for r in doc["rows"]}
+    r = row["SPY261218C00600000"]
+    assert [r[i[f]] for f in ("bid", "bs", "ask", "as", "iv", "oi", "vol", "delta", "rho", "theo", "open", "high", "low", "last", "pc")] == \
+        [1.0, 10, 1.2, 12, 0.21, 250, 7, 0.52, 0.031, None, 1.01, 1.3, 0.95, 1.1, 1.04]
+    assert r[i["lt"]] == "2026-12-01T15:59:58", "the trade's time in New York, as the reader reads it"
+    old = row["SPY261218C00700000"]
+    assert old[i["vol"]] is None and old[i["open"]] is None and old[i["pc"]] == 1.1 and old[i["oi"]] is None
+    never = row["SPY270115C00900000"]
+    assert never[i["oi"]] == 3 and never[i["bid"]] is None and never[i["last"]] is None
+    quiet = B.alpaca_payload("SPY", {n: snap(day="2026-11-30T05:00:00Z", traded="2026-11-30T20:00:00Z") for n in snaps}, contracts, STOCK, "2026-12-01", "x")
+    qdoc = B.chain("SPY", quiet, "x", "2026-12-01", "alpaca-indicative")
+    assert "no session" in B.idle(qdoc) and qdoc["counts"]["traded"] == 0
+
+
+def test_provider_times_are_read_as_utc_and_told_in_new_york():
+    assert B.utc("2026-12-01T20:59:58.123456789Z") == datetime(2026, 12, 1, 20, 59, 58, tzinfo=timezone.utc)
+    assert B.utc("2026-07-01T16:00:00-04:00") == datetime(2026, 7, 1, 20, 0, tzinfo=timezone.utc)
+    for bad in (None, "", "2026-12-01", "2026-12-01T20:59:58", "yesterday"):
+        assert B.utc(bad) is None, bad
+    assert B.ny_day("2026-12-01T05:00:00Z") == "2026-12-01" and B.ny_day("2026-07-01T04:00:00Z") == "2026-07-01"
+    assert B.new_york(datetime(2026, 7, 1, 20, 0, tzinfo=timezone.utc)) == datetime(2026, 7, 1, 16, 0)
+
+
+def test_without_keys_it_asks_nothing_and_writes_nothing():
+    w = World(NOW, {"SPY": payload("SPY")}).use()
+    L.keys = lambda: None
+    try:
+        FAKE.puts.clear()
+        out = L.lambda_handler({}, None)
+        assert "waiting_for_keys" in out and w.asked == [] and FAKE.puts == [] and "/justhodl/alpaca/api-key-id" in out["waiting_for_keys"]
+    finally:
+        L.keys = KEYS
+        L.datetime = datetime
+
+
+def test_one_chain_is_read_page_by_page_from_the_host_the_keys_answer_on():
+    import urllib.error as UE
+    calls = []
+    names = ["SPY261218C%08d" % ((600 + k) * 1000) for k in range(30)]
+
+    class Resp(io.BytesIO):
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+    def fake(req, timeout=None):
+        url = req.full_url
+        calls.append(url)
+        assert req.headers.get("Apca-api-key-id") == "KEY-ID-NEVER-PRINTED"
+        q = urllib.parse.parse_qs(urllib.parse.urlsplit(url).query)
+        if url.startswith("https://paper-api.alpaca.markets/"):
+            raise UE.HTTPError(url, 401, "unauthorized", {}, None)
+        if "/v2/options/contracts" in url:
+            assert q["expiration_date_lte"] == ["2029-12-05"] and q["status"] == ["active"]
+            return Resp(json.dumps({"option_contracts": [{"symbol": n, "open_interest": "40"} for n in names], "next_page_token": None}).encode())
+        if "/options/snapshots/SPY" in url:
+            first = "page_token" not in q
+            part = names[:20] if first else names[20:]
+            return Resp(json.dumps({"snapshots": {n: snap() for n in part}, "next_page_token": "P2" if first else None}).encode())
+        if "/v2/stocks/snapshots" in url:
+            return Resp(json.dumps({"SPY": STOCK}).encode())
+        raise AssertionError(url)
+
+    real, gap = L.urllib.request.urlopen, L.GAP_S
+    L.urllib.request.urlopen, L.GAP_S = fake, 0
+    L._trading.clear()
+    try:
+        payload, why, n = READ_CHAIN("SPY", "2026-12-01", KEYS(), "2026-12-01T21:40:00+00:00")
+        assert why is None, why
+        assert n == 30 and len(payload["data"]["options"]) == 30 and payload["data"]["current_price"] == 680.5
+        assert L._trading == ["https://api.alpaca.markets"] and sum("snapshots/SPY" in c for c in calls) == 2
+        calls.clear()
+        READ_CHAIN("SPY", "2026-12-01", KEYS(), "x")
+        assert not [c for c in calls if "paper-api" in c], "the host that answered is remembered"
+        assert not [c for c in calls if "KEY-ID" in c or "SECRET" in c], "keys travel in headers, never in an address"
+    finally:
+        L.urllib.request.urlopen, L.GAP_S = real, gap
+        L._trading.clear()
 
 
 if __name__ == "__main__":

@@ -4,8 +4,15 @@
   "timeout": 900,
   "handler": "lambda_function.lambda_handler",
   "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "NOT IN SERVICE: no permitted source yet (Cboe refuses an honest client; its terms keep the data to personal use). Would keep every option chain our engines read once a day; engines would read the bank, none a provider.",
+  "description": "Every option chain our engines read, kept once a day after the US close from Alpaca's free option snapshots (keys in SSM; waits, writing nothing, until they are stored). Engines read the bank, none a provider.",
   "env": {
     "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-options-bank-daily",
+    "cron": "cron(40 21 ? * MON-FRI *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Option chains from Alpaca after the US options close (16:15 New York), weekdays 21:40 UTC"
   }
 }
