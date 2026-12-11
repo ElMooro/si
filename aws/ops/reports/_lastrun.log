@@ -1,15 +1,243 @@
-executing-against: 8a1bf6ac9e46952539210d88aa855c4b1ac083ac
-ops 7352 - the system's Cloudflare token for the outage reading
-── A. where the system keeps a Cloudflare credential (names only) ──
-[23:04:35] found: GitHub Actions secret CLOUDFLARE_API_TOKEN
-── B. does Radar accept it (one request each, status only) ──
-[23:04:55] GitHub Actions secret CLOUDFLARE_API_TOKEN: Radar answered HTTP 200
-[23:04:55] ✅ a Cloudflare credential the system already has can read Radar
-── C. copy it to /justhodl/cloudflare-radar-token ──
-[23:04:55] ✅ /justhodl/cloudflare-radar-token is stored encrypted (copied from: GitHub Actions secret CLOUDFLARE_API_TOKEN; value not shown)
-── D. run the internet-outages reading once ──
-[23:04:57] ✅ the engine ran without an error
-[23:04:57] engine answer: {"waiting": [], "ok": true, "engine": "justhodl-early-warning", "version": "1.1.1", "dry_run": false, "at": "2026-12-10T23:04:56Z", "sections_ok": 1, "sections": 1, "flags": {"alert": 0, "warn": 2, "boom": 4}, "problems": [], "requests": 1, "written": 2, "seconds": 0.8}
-[23:04:57] ✅ public file answers 200: 10 outages in the last 28 days, 1 in the past week, 0 ongoing; credit: Source: Cloudflare Radar (radar.cloudflare.com), CC BY-NC 4.0
+executing-against: a0eab2106fef0610de7fec350778b1c4c8eb3655
+ops 7401 - made-up numbers probe (read-only)
+── A. Google Trends routes from the runner ──
+[03:48:59] RSS trending: 200 21409 bytes 0.2s
+[03:48:59]    items=10 titles=['andy borregales', 'rockstar games', 'kristen bell', 'armored core prisoners vigil', 'cleveland cavaliers vs miami heat'] traffic=['1000+', '500+', '500+', '2000+', '5000+']
+[03:48:59]    tags=['ht:approx_traffic', 'ht:news_item', 'ht:news_item_picture', 'ht:news_item_source', 'ht:news_item_title', 'ht:news_item_url', 'ht:picture', 'ht:picture_source']
+[03:49:00] dailytrends: 404 134 bytes 0.4s head=<!doctype html><meta charset="utf-8"><meta name=viewport content="width=device-width, initial-scale=1"><title>404</title
+[03:49:00] [no cookie] explore recession: 429 0.1s body=<html lang="en" dir=ltr><meta charset=utf-8><meta name=viewport content="initial-scale=1, minimum-sc
+[03:49:03] [no cookie] explore bitcoin: 200 0.2s | multiline 200 0.2s n=92 first=Sep 11, 2026 last=[('Dec 9, 2026', [42]), ('Dec 10, 2026', [35]), ('Dec 11, 2026', [29])]
+[03:49:07] [no cookie] explore layoffs: 200 0.2s | multiline 200 0.2s n=92 first=Sep 11, 2026 last=[('Dec 9, 2026', [41]), ('Dec 10, 2026', [35]), ('Dec 11, 2026', [28])]
+[03:49:10] [session cookie] home: 200 cookies=['NID']
+[03:49:10] [session cookie] explore recession: 200 0.1s | multiline 200 0.3s n=92 first=Sep 11, 2026 last=[('Dec 9, 2026', [55]), ('Dec 10, 2026', [50]), ('Dec 11, 2026', [44])]
+[03:49:14] [session cookie] explore bitcoin: 200 0.2s | multiline 200 0.1s n=92 first=Sep 11, 2026 last=[('Dec 9, 2026', [42]), ('Dec 10, 2026', [35]), ('Dec 11, 2026', [29])]
+[03:49:17] [session cookie] explore layoffs: 200 0.2s | multiline 200 0.1s n=92 first=Sep 11, 2026 last=[('Dec 9, 2026', [41]), ('Dec 10, 2026', [35]), ('Dec 11, 2026', [28])]
+── C. google-trends-agent ──
+[03:49:21] runtime=python3.11 timeout=30 mem=1024 modified=2026-05-22T10:55:29 state=Active env_keys=[]
+[03:49:21] function URL https://ohmu2l54tpbgm6jk7e5s6q3jpe0cqvij.lambda-url.us-east-1.on.aws/ auth=NONE
+[03:49:21] reserved concurrency 2
+[03:49:21] policy FunctionURLAllowPublicAccess "*" src={"StringEquals": {"lambda:FunctionUrlAuthType": "NONE"}}
+[03:49:21] no EventBridge rule
+[03:49:21] no Scheduler schedule (targets listed by ARN only)
+[03:49:21] event source mappings 0
+[03:49:22] invocations 14d [('11-27', 7), ('11-28', 8), ('11-29', 26), ('11-30', 37), ('12-01', 23), ('12-02', 4), ('12-03', 7), ('12-04', 7), ('12-05', 7), ('12-06', 6), ('12-07', 26), ('12-08', 6), ('12-09', 11), ('12-10', 11)]
+[03:49:22] stream $LATEST]b6e97064b89c4243b2a366c46dcb89bd (4 events)
+[03:49:22]    12-11 00:44 INIT_START Runtime Version: python:3.11.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:e061a78b42d4f50c6969f205954ec1958cb4efab14e0eab80e67a0d548481a51
+[03:49:22]    12-11 00:44 REPORT RequestId: 40eee607-4a8e-434b-a31d-3459ec86d0dd	Duration: 470.29 ms	Billed Duration: 618 ms	Memory Size: 1024 MB	Max Memory Used: 46 MB	Init Duration: 146.82 ms	 XRAY TraceId: 1-6b1b4773-4bf132dd0e22ce44141598b6	SegmentId: 
+[03:49:22] stream $LATEST]8678f26075eb4ea89b0921077e2128bf (4 events)
+[03:49:22]    12-10 23:23 INIT_START Runtime Version: python:3.11.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:e061a78b42d4f50c6969f205954ec1958cb4efab14e0eab80e67a0d548481a51
+[03:49:22]    12-10 23:23 REPORT RequestId: 14098642-2849-4649-a6ce-3d8accd39424	Duration: 362.04 ms	Billed Duration: 496 ms	Memory Size: 1024 MB	Max Memory Used: 46 MB	Init Duration: 133.11 ms	 XRAY TraceId: 1-6b1b348c-3eeeb6c45a2d80cc235c0b02	SegmentId: 
+── C. justhodl-google-trends ──
+[03:49:22] runtime=python3.12 timeout=300 mem=512 modified=2026-05-31T13:26:55 state=Active env_keys=[]
+[03:49:23] no function URL
+[03:49:23] reserved concurrency None
+[03:49:23] policy EventBridge- {"Service": "events.amazonaws.com"} src={"ArnLike": {"AWS:SourceArn": "arn:aws:events:us-east-1:857687956942:rule/"}}
+[03:49:23] no EventBridge rule
+[03:49:23] schedule default/google-trends-sched ENABLED
+[03:49:23] event source mappings 0
+[03:49:23] invocations 14d [('11-27', 1), ('11-28', 1), ('11-29', 1), ('11-30', 1), ('12-01', 1), ('12-02', 1), ('12-03', 1), ('12-04', 1), ('12-05', 1), ('12-06', 1), ('12-07', 1), ('12-08', 1), ('12-09', 1), ('12-10', 1)]
+[03:49:23] stream $LATEST]e0c83f9b239e49ed88b9291d2597a805 (33 events)
+[03:49:23]    12-10 08:00 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+[03:49:23]    12-10 08:00 === google-trends v1.0.0 · 2026-12-10T08:00:03.113870+00:00 ===
+[03:49:23]    12-10 08:00 fetching daily trending searches...
+[03:49:23]    12-10 08:00 daily trends err: HTTP Error 404: Not Found
+[03:49:23]    12-10 08:00 ✓ daily trending: 0 items
+[03:49:23]    12-10 08:00 fetching index: crypto_fear (3 terms)
+[03:49:23]    12-10 08:00 bitcoin crash rate-limited (429)
+[03:49:23]    12-10 08:00 crypto crash rate-limited (429)
+[03:49:23]    12-10 08:00 cryptocurrency scam rate-limited (429)
+[03:49:23]    12-10 08:00 fetching index: employment_stress (3 terms)
+[03:49:23]    12-10 08:00 layoffs rate-limited (429)
+[03:49:23]    12-10 08:00 unemployment rate-limited (429)
+[03:49:23]    12-10 08:00 looking for a job rate-limited (429)
+[03:49:23]    12-10 08:00 fetching index: recession_fear (3 terms)
+[03:49:23]    12-10 08:00 recession rate-limited (429)
+[03:49:23]    12-10 08:00 financial crisis rate-limited (429)
+[03:49:23]    12-10 08:00 stock market crash rate-limited (429)
+[03:49:23]    12-10 08:00 fetching index: melt_up_attention (3 terms)
+[03:49:23]    12-10 08:00 buy stocks rate-limited (429)
+[03:49:23]    12-10 08:00 all time high rate-limited (429)
+[03:49:23]    12-10 08:00 trending stocks rate-limited (429)
+[03:49:23]    12-10 08:00 fetching index: fed_attention (3 terms)
+[03:49:23]    12-10 08:00 fed rate hike rate-limited (429)
+[03:49:23]    12-10 08:00 fomc meeting rate-limited (429)
+[03:49:23]    12-10 08:00 powell speech rate-limited (429)
+[03:49:23]    12-10 08:00 fetching index: ai_hype (3 terms)
+[03:49:23]    12-10 08:00 ai stocks rate-limited (429)
+[03:49:23]    12-10 08:00 nvidia stock rate-limited (429)
+[03:49:23]    12-10 08:00 openai rate-limited (429)
+[03:49:23]    12-10 08:00 ✓ data/google-trends.json written
+[03:49:23]    12-10 08:00 REPORT RequestId: 806b1a5c-00d4-4cba-ac2f-455929d3cc52	Duration: 11261.28 ms	Billed Duration: 11809 ms	Memory Size: 512 MB	Max Memory Used: 98 MB	Init Duration: 547.40 ms	 XRAY TraceId: 1-6b1a5c02-1a0fe5196a43f0e813bb187e	SegmentI
+[03:49:24] stream $LATEST]70381bc6d0a840ec9e0aeb67be316f1b (33 events)
+[03:49:24]    12-09 08:00 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+[03:49:24]    12-09 08:00 === google-trends v1.0.0 · 2026-12-09T08:00:02.807884+00:00 ===
+[03:49:24]    12-09 08:00 fetching daily trending searches...
+[03:49:24]    12-09 08:00 daily trends err: HTTP Error 404: Not Found
+[03:49:24]    12-09 08:00 ✓ daily trending: 0 items
+[03:49:24]    12-09 08:00 fetching index: crypto_fear (3 terms)
+[03:49:24]    12-09 08:00 bitcoin crash rate-limited (429)
+[03:49:24]    12-09 08:00 crypto crash rate-limited (429)
+[03:49:24]    12-09 08:00 cryptocurrency scam rate-limited (429)
+[03:49:24]    12-09 08:00 fetching index: employment_stress (3 terms)
+[03:49:24]    12-09 08:00 layoffs rate-limited (429)
+[03:49:24]    12-09 08:00 unemployment rate-limited (429)
+[03:49:24]    12-09 08:00 looking for a job rate-limited (429)
+[03:49:24]    12-09 08:00 fetching index: recession_fear (3 terms)
+[03:49:24]    12-09 08:00 recession rate-limited (429)
+[03:49:24]    12-09 08:00 financial crisis rate-limited (429)
+[03:49:24]    12-09 08:00 stock market crash rate-limited (429)
+[03:49:24]    12-09 08:00 fetching index: melt_up_attention (3 terms)
+[03:49:24]    12-09 08:00 buy stocks rate-limited (429)
+[03:49:24]    12-09 08:00 all time high rate-limited (429)
+[03:49:24]    12-09 08:00 trending stocks rate-limited (429)
+[03:49:24]    12-09 08:00 fetching index: fed_attention (3 terms)
+[03:49:24]    12-09 08:00 fed rate hike rate-limited (429)
+[03:49:24]    12-09 08:00 fomc meeting rate-limited (429)
+[03:49:24]    12-09 08:00 powell speech rate-limited (429)
+[03:49:24]    12-09 08:00 fetching index: ai_hype (3 terms)
+[03:49:24]    12-09 08:00 ai stocks rate-limited (429)
+[03:49:24]    12-09 08:00 nvidia stock rate-limited (429)
+[03:49:24]    12-09 08:00 openai rate-limited (429)
+[03:49:24]    12-09 08:00 ✓ data/google-trends.json written
+[03:49:24]    12-09 08:00 REPORT RequestId: 806b190a-80d4-4cba-ac2f-455929d3cc52	Duration: 11493.20 ms	Billed Duration: 12018 ms	Memory Size: 512 MB	Max Memory Used: 98 MB	Init Duration: 524.75 ms	 XRAY TraceId: 1-6b190a82-27fde7a323c08acb61a030a7	SegmentI
+── C. ecb-data-daily-updater ──
+[03:49:24] runtime=python3.12 timeout=60 mem=256 modified=2026-10-08T16:18:48 state=Active env_keys=[]
+[03:49:24] no function URL
+[03:49:24] reserved concurrency None
+[03:49:24] policy cloudwatch-daily-ecb-update {"Service": "events.amazonaws.com"} src={"ArnLike": {"AWS:SourceArn": "arn:aws:events:us-east-1:857687956942:rule/ecb-daily-update-rule"}}
+[03:49:24] no EventBridge rule
+[03:49:24] no Scheduler schedule (targets listed by ARN only)
+[03:49:24] event source mappings 0
+[03:49:25] invocations 14d []
+[03:49:25] stream $LATEST]ef1d045d65974d9c93ca5d04b9ff68ce (0 events)
+[03:49:25] stream $LATEST]346e1e4cc1754781902fc2e275de0389 (0 events)
+── C. ofrapi ──
+[03:49:25] runtime=python3.12 timeout=120 mem=512 modified=2026-10-08T16:19:48 state=Active env_keys=['S3_BUCKET']
+[03:49:26] no function URL
+[03:49:26] reserved concurrency 0
+[03:49:26] policy ofr-daily-event {"Service": "events.amazonaws.com"} src={"ArnLike": {"AWS:SourceArn": "arn:aws:events:us-east-1:857687956942:rule/ofr-daily-collection"}}
+[03:49:26] policy ofr-weekly-event {"Service": "events.amazonaws.com"} src={"ArnLike": {"AWS:SourceArn": "arn:aws:events:us-east-1:857687956942:rule/ofr-weekly-report"}}
+[03:49:26] policy ofr-daily-event-v2 {"Service": "events.amazonaws.com"} src={"ArnLike": {"AWS:SourceArn": "arn:aws:events:us-east-1:857687956942:rule/ofr-daily-collection"}}
+[03:49:26] policy ofr-weekly-event-v2 {"Service": "events.amazonaws.com"} src={"ArnLike": {"AWS:SourceArn": "arn:aws:events:us-east-1:857687956942:rule/ofr-weekly-report"}}
+[03:49:26] policy apigateway-ofr-root {"Service": "apigateway.amazonaws.com"} src={"ArnLike": {"AWS:SourceArn": "arn:aws:execute-api:us-east-1:857687956942:6nl5fzfus7/*/*"}}
+[03:49:26] policy apigateway-ofr-proxy {"Service": "apigateway.amazonaws.com"} src={"ArnLike": {"AWS:SourceArn": "arn:aws:execute-api:us-east-1:857687956942:6nl5fzfus7/*/*/*"}}
+[03:49:26] no EventBridge rule
+[03:49:26] no Scheduler schedule (targets listed by ARN only)
+[03:49:26] event source mappings 0
+[03:49:26] invocations 14d []
+[03:49:27] stream $LATEST]4150f6f839d842a2837a0984317da7f7 (0 events)
+[03:49:27] stream $LATEST]021de508916f44d187ac56eb34c53e26 (0 events)
+── C. justhodl-ultimate-orchestrator ──
+[03:49:27] runtime=python3.12 timeout=30 mem=1024 modified=2026-10-08T16:19:19 state=Active env_keys=['FRED_API_KEY']
+[03:49:27] function URL https://6kxsmitl3uzekqfzjki7mprzku0ruzin.lambda-url.us-east-1.on.aws/ auth=NONE
+[03:49:27] reserved concurrency 2
+[03:49:27] policy FunctionURLAllowPublicAccess "*" src={"StringEquals": {"lambda:FunctionUrlAuthType": "NONE"}}
+[03:49:27] no EventBridge rule
+[03:49:27] no Scheduler schedule (targets listed by ARN only)
+[03:49:28] event source mappings 0
+[03:49:28] invocations 14d [('11-27', 5), ('11-28', 6), ('11-29', 24), ('11-30', 35), ('12-01', 21), ('12-02', 4), ('12-03', 5), ('12-04', 5), ('12-05', 5), ('12-06', 4), ('12-07', 24), ('12-08', 4), ('12-09', 9), ('12-10', 9)]
+[03:49:28] stream $LATEST]695007c40a7a404abf016f4e55a4d5db (4 events)
+[03:49:28]    12-11 00:44 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:528a1f62ceab48183d548f944f99fe9d473db6131852b6f56d94482c6f07c61d
+[03:49:28]    12-11 00:44 REPORT RequestId: 3cece0d7-e698-427e-9978-89af30469926	Duration: 8147.42 ms	Billed Duration: 8311 ms	Memory Size: 1024 MB	Max Memory Used: 62 MB	Init Duration: 162.84 ms	 XRAY TraceId: 1-6b1b4773-33dae9ee5f4ff16a7abe938c	SegmentId
+[03:49:28] stream $LATEST]9302aaf8bfbf4519b54a385040db78da (4 events)
+[03:49:28]    12-10 22:25 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:528a1f62ceab48183d548f944f99fe9d473db6131852b6f56d94482c6f07c61d
+[03:49:28]    12-10 22:26 REPORT RequestId: c025f995-d589-4d3d-aaa5-054f6e892246	Duration: 8065.85 ms	Billed Duration: 8230 ms	Memory Size: 1024 MB	Max Memory Used: 60 MB	Init Duration: 163.96 ms	 XRAY TraceId: 1-6b1b26f7-20fb50f6285131a328679421	SegmentId
+── C. justhodl-news-sentiment ──
+[03:49:29] runtime=python3.11 timeout=600 mem=512 modified=2026-12-07T21:57:43 state=Active env_keys=['ANTHROPIC_API_KEY', 'ANTHROPIC_KEY', 'FMP_KEY', 'FRED_API_KEY']
+[03:49:29] function URL https://rtfrjcj43osvg4u4vza5bhf4pm0udfmo.lambda-url.us-east-1.on.aws/ auth=NONE
+[03:49:29] reserved concurrency 2
+[03:49:29] policy FunctionURLPublic "*" src={"StringEquals": {"lambda:FunctionUrlAuthType": "NONE"}}
+[03:49:29] policy EventBridgeSentimentDaily {"Service": "events.amazonaws.com"} src={"ArnLike": {"AWS:SourceArn": "arn:aws:events:us-east-1:857687956942:rule/justhodl-sentiment-daily"}}
+[03:49:29] policy ops4371-justhodl-sentiment-daily {"Service": "events.amazonaws.com"} src={"ArnLike": {"AWS:SourceArn": "arn:aws:events:us-east-1:857687956942:rule/justhodl-sentiment-daily"}}
+[03:49:29] rule justhodl-sentiment-daily rate(1 day) ENABLED
+[03:49:29] no Scheduler schedule (targets listed by ARN only)
+[03:49:29] event source mappings 0
+[03:49:29] invocations 14d [('11-27', 3), ('11-28', 3), ('11-29', 3), ('11-30', 3), ('12-01', 3), ('12-02', 1), ('12-03', 3), ('12-04', 3), ('12-05', 3), ('12-06', 3), ('12-07', 3), ('12-08', 3), ('12-09', 3), ('12-10', 3)]
+[03:49:30] stream $LATEST]fb6a23ca89d24c91b945dfbdb997536e (60 events)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 scored 0 in 0.1s
+[03:49:30]    12-10 23:24 === DONE · B:0 Bear:0 N:500 · 38.1s ===
+[03:49:30]    12-10 23:24 wrote 424.3 KB
+[03:49:30]    12-10 23:24 REPORT RequestId: 1d84caeb-f633-492d-be2a-3b90faab3cbf	Duration: 38328.41 ms	Billed Duration: 38874 ms	Memory Size: 512 MB	Max Memory Used: 128 MB	Init Duration: 544.60 ms	 XRAY TraceId: 1-6b1b348c-1cf4cb4c34bb380567b774bb	Segment
+[03:49:30] stream $LATEST]6e6df3c6544c40bd885e0c2c74279de2 (60 events)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 claude err: Expecting value: line 1 column 1 (char 0)
+[03:49:30]    12-10 23:24 scored 0 in 0.0s
+[03:49:30]    12-10 23:24 === DONE · B:0 Bear:0 N:500 · 30.8s ===
+[03:49:30]    12-10 23:24 wrote 424.3 KB
+[03:49:30]    12-10 23:24 REPORT RequestId: 454e51ce-c669-430b-a683-17c2fffac47f	Duration: 30966.99 ms	Billed Duration: 31409 ms	Memory Size: 512 MB	Max Memory Used: 127 MB	Init Duration: 441.82 ms	 XRAY TraceId: 1-6b1b348c-00c46c115c8501f6026bd970	Segment
+── D. outputs ──
+[03:49:30] justhodl-dashboard-live/data/google-trends.json 983 bytes modified 2026-12-10T08:00:15
+[03:49:30] openbb-lambda-data/ecb_data.json 1039510 bytes modified 2026-10-12T06:00:39
+[03:49:30] justhodl-dashboard-live/scraped_data/ofr/latest.json ClientError
+[03:49:31] ofrapi bucket macro-data-lake latest.json 20858888 bytes modified 2026-05-28T14:00:45
+[03:49:31] ✅ probe done
 
-→ Report written to aws/ops/reports/latest/ops_7352_cloudflare_radar_token.md
+→ Report written to aws/ops/reports/latest/ops_7401_made_up_numbers_probe.md
