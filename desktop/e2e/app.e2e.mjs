@@ -162,7 +162,7 @@ try {
     const rv = await T((t) => t.chartStudy('erev', true));
     const on = await T((t, id) => t.execInTab(id, "window.jhIndicatorOn('erev') ? 'on' : 'off'"), ct.id);
     check('early reversal radar turns on from the menu', rv === 'on' && on === 'on', { rv, on });
-    const summ = await until(() => T((t, id) => t.execInTab(id, "String(window.jhReversalSummary&&window.jhReversalSummary()||'')"), ct.id), 20000, 700);
+    const summ = await until(() => T((t, id) => t.execInTab(id, "(function(){var r=window.jhReversalSummary&&window.jhReversalSummary();return r&&r.text?String(r.text):''})()"), ct.id), 20000, 700);
     report.reversal = summ;
     check('the radar reports where the chart stands now', /Now:/.test(summ || ''), summ);
     await sleep(1500);
