@@ -135,7 +135,7 @@ def main():
         out = json.loads(resp["Payload"].read() or b"{}")
         r.log("%s ran %.0f s; status %s; function error %s" % (FN, time.time() - t0, resp.get("StatusCode"), resp.get("FunctionError")))
         r.log("its answer: %s" % clean(json.dumps({k: out.get(k) for k in ("ok", "version", "month", "requests", "downloaded_workbook", "problems", "written", "headline", "stage", "chip_cycle")}, ensure_ascii=False))[:1200])
-        if check(not resp.get("FunctionError") and out.get("ok") is True and out.get("version") == "1.0.0" and out.get("written") == 2,
+        if check(not resp.get("FunctionError") and out.get("ok") is True and out.get("version") == "1.0.0" and out.get("written") == 3,          # the workbook as served, the reading, the state
                  "the bank read WSTS's workbook in one run (%s request(s)): %s" % (out.get("requests"), out.get("headline"))):
             doc = unpacked(OUT)
             src = doc.get("source") or {}
