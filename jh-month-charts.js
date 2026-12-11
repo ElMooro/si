@@ -77,7 +77,7 @@
     if (!cd) return "";
     var all = [].concat.apply([], cd.series.map(function (s) { return s.values; })), sc = scale(all, spec.zero, spec.ref);
     if (!sc) return "";
-    var w = Math.max(300, Math.min(1100, Math.round(width || 640))), narrow = w < 480, h = narrow ? 230 : 260, l = 62, r = 132, t = 14, b = 28, n = cd.keys.length, lo = sc[0], hi = sc[1];
+    var w = Math.max(300, Math.min(1100, Math.round(width || 640))), narrow = w < 480, h = narrow ? 230 : 260, l = narrow ? 50 : 62, r = narrow ? 78 : 132, t = 14, b = 28, n = cd.keys.length, lo = sc[0], hi = sc[1];
     function X(i) { return l + (w - l - r) * (n > 1 ? i / (n - 1) : 0.5); }
     function Y(v) { return t + (h - t - b) * (1 - (v - lo) / (hi - lo)); }
     var perMonth = (w - l - r) / Math.max(1, n - 1), years = perMonth >= 46 ? 0 : perMonth >= 8 ? 1 : perMonth >= 3 ? 2 : perMonth >= 1.2 ? 5 : 10;
@@ -123,7 +123,7 @@
       var y = Math.max(Y(e[2]) + 4, lastY + 14), dot = cd.series.length > 1; lastY = y;
       out.push('<circle class="mc-dot" cx="' + X(e[1]).toFixed(1) + '" cy="' + Y(e[2]).toFixed(1) + '" r="4" fill="' + cd.series[e[0]].ink + '" stroke="' + SURFACE + '" stroke-width="2"/>');
       if (dot) out.push('<circle class="mc-key" cx="' + (w - r + 12) + '" cy="' + (y - 4).toFixed(1) + '" r="3" fill="' + cd.series[e[0]].ink + '"/>');
-      out.push('<text class="mc-val" x="' + (w - r + (dot ? 20 : 9)) + '" y="' + y.toFixed(1) + '">' + esc(value(spec, e[2], spec.endDigits == null ? 1 : spec.endDigits) + " " + monthShort(cd.keys[e[1]])) + "</text>");
+      out.push('<text class="mc-val" x="' + (w - r + (dot ? 20 : 9)) + '" y="' + y.toFixed(1) + '">' + esc(value(spec, e[2], spec.endDigits == null ? 1 : spec.endDigits) + (narrow ? "" : " " + monthShort(cd.keys[e[1]]))) + "</text>");
     });
     out.push('<line class="mc-cross" x1="0" x2="0" y1="' + t + '" y2="' + (h - b) + '" stroke="#8a836f" stroke-width="1" visibility="hidden"/>');
     var legend = cd.series.length > 1 ? '<div class="mc-legend">' + cd.series.map(function (s) { return '<span><i style="background:' + s.ink + '"></i>' + esc(s.name) + "</span>"; }).join("") + "</div>" : "";

@@ -59,6 +59,8 @@ test('four charts, each with its note and the model named as its source', () => 
   assert.match(G.CHARTS.world.note, /100 is each economy's own long-run norm/);
   assert.match(G.chartHtml(DOC, [], 'world', 'all', 800), /Not in this reading/);
   assert.deepEqual(G.spanList(L).map((s) => s[1]), ['5 years', '10 years', 'Since 2004']);
+  assert.match(G.chartHtml(DOC, L, 'world', 'all', 800), /class="mc-val"[^>]*>98\.1 Jun 06</, 'on a desk the end label names its month');
+  assert.match(G.chartHtml(DOC, L, 'world', 'all', 330), /class="mc-val"[^>]*>98\.1</, 'on a phone it leaves the month to the figures under the chart');
 });
 
 test('every month in a table, newest first, and a line that says what the reading holds', () => {
