@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 512,
+ "timeout": 300,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "WSTS's public monthly worldwide chip sales by region (data/wsts-chip-sales.json) and the chip cycle reading. WSTS named and linked; never sent to an online AI service (WSTS terms). One request a day to wsts.org.",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-wsts-chip-sales-daily",
+  "cron": "cron(10 6 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "WSTS chip sales reading, daily 06:10 UTC: after the Korea (03:20) and Taiwan readings it compares with; downloads WSTS's workbook only when a new month is posted"
+ }
+}
