@@ -53,6 +53,7 @@ import time
 import os
 
 import boto3
+from botocore.config import Config
 
 import bank_enrich          # aws/shared: the whole-market factor book - S3 only
 import cbe_core as C
@@ -107,7 +108,9 @@ ORDER = {"CREDIT_LEADS_DOWN": 0, "CREDIT_LEADS_UP": 1, "NONE": 2, "INSUFFICIENT_
 
 # ----------------------------------------------------------------------------------------------------------------- s3
 def _s3():
-    return boto3.client("s3", REGION)
+    # One connection per worker thread (THREADS reads run at once); botocore's default pool of 10 overflowed and
+    # dropped connections on busy runs (audit 2026-12-11, item 12).
+    return boto3.client("s3", REGION, config=Config(max_pool_connections=THREADS + 8, retries={"max_attempts": 4, "mode": "standard"}))
 
 
 def missing(exc):
