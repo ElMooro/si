@@ -154,8 +154,67 @@
       "page": "sentiment.html",
       "predecessor": "tests/fixtures/website-research-status/pre513-imports/sentiment.html.txt",
       "previous_sha256": "403e302586eed47fd811938cbcdf48aa936accf9468387469df3b1254d76db35",
-      "sha256": "520ad2bbe4dd9bfef9f6b3c07fac296f63b51a1cfb64ff9a16b8e52cebdcce99",
-      "bytes": 17757
+      "sha256": "328dc00618a1c29610743f1e092b875e8de308a9d663a451f00f8a99b8506394",
+      "bytes": 19998,
+      "additional_replacements": [
+        [
+          "    <div class=\"sub\">503-article news sentiment cache · Google search trends · crypto + finance behavioral signals · auto-refresh 5min</div>\n",
+          "    <div class=\"sub\">News sentiment cache · real Google Trends search attention (justhodl-google-trends, daily) · auto-refresh 5min</div>\n"
+        ],
+        [
+          "    <div class=\"strip-cell\"><div class=\"label\">CRYPTO TRENDS</div><div class=\"value\" id=\"cryptoTrend\">—</div><div class=\"sub\">searches</div></div>\n    <div class=\"strip-cell\"><div class=\"label\">FINANCE TRENDS</div><div class=\"value\" id=\"finTrend\">—</div><div class=\"sub\">searches</div></div>\n",
+          "    <div class=\"strip-cell\"><div class=\"label\">SEARCH FEAR INDEX</div><div class=\"value\" id=\"fearIdx\">—</div><div class=\"sub\" id=\"fearSub\">Google Trends</div></div>\n    <div class=\"strip-cell\"><div class=\"label\">TRENDING NOW</div><div class=\"value\" id=\"trendCount\">—</div><div class=\"sub\" id=\"trendSub\">US searches</div></div>\n"
+        ],
+        [
+          "        <div><div class=\"card-title\">CRYPTO SEARCH TRENDS</div><div class=\"card-subtitle\">Google Trends · 24h average vs current · spike detection</div></div>\n",
+          "        <div><div class=\"card-title\">SEARCH ATTENTION INDICES</div><div class=\"card-subtitle\" id=\"idxSub\">Google Trends · last complete day vs a week earlier · 0-100, 100 = busiest day in 90 days</div></div>\n"
+        ],
+        [
+          "      <div id=\"cryptoBody\"><div class=\"skel\"></div><div class=\"skel\"></div></div>\n",
+          "      <div id=\"indexBody\"><div class=\"skel\"></div><div class=\"skel\"></div></div>\n"
+        ],
+        [
+          "        <div><div class=\"card-title\">FINANCE SEARCH TRENDS</div><div class=\"card-subtitle\">Stock market · investing · economic concerns</div></div>\n",
+          "        <div><div class=\"card-title\">TRENDING SEARCHES · US</div><div class=\"card-subtitle\">Google Trends trending-searches feed · approximate search volume · top story</div></div>\n"
+        ],
+        [
+          "      <div id=\"financeBody\"><div class=\"skel\"></div><div class=\"skel\"></div></div>\n",
+          "      <div id=\"trendingBody\"><div class=\"skel\"></div><div class=\"skel\"></div></div>\n"
+        ],
+        [
+          "  <div style=\"margin-top:8px;color:var(--fg-4)\">Powered by justhodl-news-sentiment + google-trends-agent</div>\n",
+          "  <div style=\"margin-top:8px;color:var(--fg-4)\">Powered by justhodl-news-sentiment + justhodl-google-trends · search data from Google Trends</div>\n"
+        ],
+        [
+          "const URLS = {\"sentiment\": \"https://api.justhodl.ai/agent/sentiment\", \"trends\": \"https://api.justhodl.ai/agent/trends\"};\n",
+          "const URLS = {\"sentiment\": \"https://api.justhodl.ai/agent/sentiment\", \"trends\": \"/data/google-trends.json\"};\n"
+        ],
+        [
+          "function renderTrendsTable(targetId, dict){\n  const target = document.getElementById(targetId);\n  if(!dict || Object.keys(dict).length === 0){\n    target.innerHTML = '<div class=\"empty-state\">No trend data</div>';\n    return;\n  }\n  // Sort by abs(change_pct) desc to show movers first\n  const entries = Object.entries(dict).sort((a,b) => Math.abs(b[1].change_pct||0) - Math.abs(a[1].change_pct||0));\n  let html = `<table class=\"tbl\"><thead><tr>\n    <th>SEARCH TERM</th><th class=\"r\">CURRENT</th><th class=\"r\">24H AVG</th><th class=\"r\">CHANGE</th><th>TREND</th>\n  </tr></thead><tbody>`;\n  for(const [term, v] of entries){\n",
+          "const IDX_NAMES = {crypto_fear:'Crypto fear', employment_stress:'Employment stress', recession_fear:'Recession fear',\n  melt_up_attention:'Melt-up attention', fed_attention:'Fed attention', ai_hype:'AI hype'};\nfunction regimeCls(r){return ({SPIKE:'strong',ELEVATED:'elevated',WATCHING:'spike',TRANQUIL:'weak'})[r]||''}\nfunction ageText(iso){if(!iso)return'';const h=(Date.now()-Date.parse(iso))/36e5;if(!isFinite(h))return'';return h<1?Math.round(h*60)+' min ago':h<48?h.toFixed(1)+' h ago':(h/24).toFixed(1)+' days ago'}\n\nfunction renderIndices(t){\n  const target = document.getElementById('indexBody');\n  const idx = t.indices || {};\n  const rows = Object.entries(idx);\n  if(!rows.length){ target.innerHTML = '<div class=\"empty-state\">No index data in the last Google Trends run</div>'; return; }\n  let html = `<table class=\"tbl\"><thead><tr><th>INDEX</th><th class=\"r\">CURRENT</th><th class=\"r\">WEEK AGO</th><th class=\"r\">CHANGE</th><th>REGIME</th><th>TERMS</th></tr></thead><tbody>`;\n  for(const [k, v] of rows){\n"
+        ],
+        [
+          "    html += `<tr>\n      <td class=\"metric-name\">${escHtml(term)}</td>\n      <td class=\"r\">${fmtNum(v.current, 0)}</td>\n      <td class=\"r\">${fmtNum(v['24h_avg'], 0)}</td>\n      <td class=\"r ${chgClass(v.change_pct)}\">${fmtSigned(v.change_pct)}</td>\n      <td><span class=\"signal-badge ${signalCls(v.trend)}\">${escHtml(v.trend||'—')}</span></td>\n    </tr>`;\n",
+          "    const loaded = v.current != null;\n    const terms = (v.terms || []).join(', ');\n    const d = v.delta_pp;\n    html += `<tr><td class=\"metric-name\">${escHtml(IDX_NAMES[k] || k.replace(/_/g,' '))}</td>\n      <td class=\"r\">${loaded ? fmtNum(v.current,1) : '—'}</td>\n      <td class=\"r\">${loaded ? fmtNum(v.prior_7d,1) : '—'}</td>\n      <td class=\"r ${chgClass(d)}\">${d == null ? '—' : (d >= 0 ? '+' : '') + Number(d).toFixed(1) + ' pts'}</td>\n      <td>${loaded ? `<span class=\"signal-badge ${regimeCls(v.regime)}\">${escHtml(v.regime)}</span>` : '<span class=\"signal-badge\">NO DATA</span>'}</td>\n      <td style=\"color:var(--fg-3)\" title=\"${escHtml(terms)}\">${escHtml(loaded ? (v.n_terms_loaded + ' of ' + (v.terms||[]).length) : 'Google returned nothing')}</td></tr>`;\n"
+        ],
+        [
+          "\nasync function load(){\n",
+          "\nfunction renderTrending(t){\n  const target = document.getElementById('trendingBody');\n  const items = t.daily_trending_us || [];\n  if(!items.length){ target.innerHTML = '<div class=\"empty-state\">No trending searches in the last Google Trends run</div>'; return; }\n  let html = `<table class=\"tbl\"><thead><tr><th>SEARCH</th><th class=\"r\">SEARCHES</th><th>TOP STORY</th></tr></thead><tbody>`;\n  for(const it of items.slice(0, 20)){\n    const n = (it.news || [])[0];\n    const story = n ? `${escHtml(n.title)}${n.source ? ' <span style=\"color:var(--fg-3)\">· ' + escHtml(n.source) + '</span>' : ''}` : '—';\n    html += `<tr><td class=\"metric-name\">${escHtml(it.title)}</td><td class=\"r\">${escHtml(it.traffic_estimate || '—')}</td><td>${story}</td></tr>`;\n  }\n  html += '</tbody></table>';\n  target.innerHTML = html;\n}\n\nasync function fetchTrends(){\n  const r = await fetch(URLS.trends + '?ts=' + Date.now(), {cache:'no-store'});\n  if(!r.ok) throw new Error('HTTP ' + r.status + ' google-trends.json');\n  return r.json();\n}\n\nasync function load(){\n"
+        ],
+        [
+          "    fetchAgent(URLS.trends),\n",
+          "    fetchTrends(),\n"
+        ],
+        [
+          "    const t = trends.value;\n    const data = t.data || {};\n    const crypto = data.crypto_searches || {};\n    const finance = data.finance_searches || data.investing_searches || data.financial_searches || {};\n    const cryptoCount = Object.keys(crypto).length;\n    const finCount = Object.keys(finance).length;\n    document.getElementById('cryptoTrend').textContent = cryptoCount;\n    document.getElementById('finTrend').textContent = finCount;\n    renderTrendsTable('cryptoBody', crypto);\n    renderTrendsTable('financeBody', finance);\n",
+          "    const t = trends.value || {};\n    const fear = t.market_fear_index;\n    document.getElementById('fearIdx').textContent = fear == null ? '—' : fmtNum(fear, 1);\n    document.getElementById('fearSub').textContent = (t.composite_regime || 'no reading').replace(/_/g,' ') + (t.generated_at ? ' · ' + ageText(t.generated_at) : '');\n    document.getElementById('trendCount').textContent = t.n_daily_trending != null ? t.n_daily_trending : '—';\n    document.getElementById('idxSub').textContent = 'Google Trends · ' + (t.n_indices_loaded != null ? t.n_indices_loaded + ' of ' + (t.n_indices || 6) + ' indices loaded · ' : '') + 'last complete day vs a week earlier · 0-100, 100 = busiest day in 90 days';\n    renderIndices(t);\n    renderTrending(t);\n    if(!t.n_indices_loaded) allOk = false;\n"
+        ],
+        [
+          "    document.getElementById('cryptoBody').innerHTML = `<div class=\"err\">⚠ Trends: ${escHtml(trends.reason.message)}</div>`;\n    document.getElementById('financeBody').innerHTML = `<div class=\"err\">⚠ Trends: ${escHtml(trends.reason.message)}</div>`;\n",
+          "    document.getElementById('indexBody').innerHTML = `<div class=\"err\">⚠ Google Trends: ${escHtml(trends.reason.message)}</div>`;\n    document.getElementById('trendingBody').innerHTML = `<div class=\"err\">⚠ Google Trends: ${escHtml(trends.reason.message)}</div>`;\n"
+        ]
+      ],
+      "reviewed_change": "2026-12-11 ops 7401: Google Trends cells now read real data/google-trends.json (justhodl-google-trends); google-trends-agent random values removed"
     }
   ],
   "discovered_by": "Exact live acceptance of source a030aa17c: legacy ?t imports are not rewritten by stamp_assets.py. Native Lambda remains on a030aa17c.",
