@@ -188,9 +188,9 @@ def put_assets(s3):
     s3.put("data/crypto-basis.json", {"generated_at": iso(), "btc": {"funding_annualized_pct": "-5.82", "basis_30d_ann_pct": "1.01", "regime": "FLAT"}})
     s3.put("data/crypto-options.json", {"generated_at": iso(), "btc": {"positioning": "BEARISH", "rr_30d": -17.2}})
     s3.put("data/stablecoin-flow.json", {"as_of": iso(), "state": "CONTRACTING", "aggregate": {"total_usd": 279e9, "delta_30d_usd": -6.9e9, "delta_30d_pct": -2.47}})
-    s3.put("data/leverage-monitor.json", {"generated_at": iso(), "cycle_score": 53.4, "phase": "COOLING", "delta_vs_prior": -4.4,
+    s3.put("data/leverage-monitor.json", {"generated_at": iso(), "leverage_monitor": {"cycle_score": 53.4, "phase": "COOLING", "delta_vs_prior": -4.4,
                                           "layers": {"retail_finra": {"latest_b": 1360.7, "latest_month": "2026-11", "yoy_pct": 12.1, "history": [{"date": "2026-11-01", "value": 1360.7}]},
-                                                     "system_nfci": {"latest": -0.03, "date": "2026-12-04"}}})
+                                                     "system_nfci": {"latest": -0.03, "date": "2026-12-04"}}}})
     s3.put("data/crypto-funding.json", {"generated_at": "2026-09-09T04:43:44+00:00"})
 
 
@@ -264,6 +264,7 @@ def test_build_scores_and_boards():
     used = {s["name"]: s for s in doc["sources"]}
     ok("a stale source is listed and left out", used["funds"]["used"] is False and "older than 45 days" in used["funds"]["why_not"] and rows["S00"]["s_funds"] is None)
     ok("a missing source is listed with its error", used["ftd"]["used"] is False and used["ftd"]["why_not"] == "NoSuchKey")
+    ok("stale crypto funding is listed as not used", used["funding"]["used"] is False and "older than 7 days" in used["funding"]["why_not"])
     ok("campaign marks reach their stocks", rows["S00"]["s_marks"] == 0.8 and rows["S01"]["s_marks"] == -0.8 and rows["S00"]["marks"] == "ACCUM:ABOVE")
     ok("short interest change is shown", rows["S00"]["si_chg"] == -20.0 and rows["S01"]["si_chg"] == 20.0)
     ok("Congress is shown, never scored", rows["S00"]["cong"] == 1 and "congress" not in B.WEIGHTS)

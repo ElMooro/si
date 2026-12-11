@@ -195,7 +195,7 @@
     rows.forEach(function (m) {
       var f = m.flows || {}, lv = m.leveraged || {};
       h += '<tr><td class="l"><button type="button" class="fp-link" data-fp-mkt="' + esc(m.id) + '">' + esc(m.name) + "</button></td>" +
-        '<td class="r ' + tone(m.score) + '"><b>' + (m.score == null ? "—" : sgn(m.score)) + '</b></td><td class="l ' + vclass(m.verdict) + '">' + esc(m.verdict || (m.n_legs ? "too few footprints" : "no data")) + "</td>" +
+        '<td class="r ' + tone(m.score) + '"><b>' + (m.score == null ? "—" : sgn(m.score)) + '</b></td><td class="l ' + vclass(m.verdict) + '">' + esc(m.verdict || (m.n_legs === 1 && (m.legs || {}).positioning ? "futures only, not scored" : m.n_legs ? "too few footprints" : "no data")) + "</td>" +
         MKT_LEGS.map(function (l) { return legCell(m, l[0]); }).join("") +
         '<td class="r ' + (num(f.w5) > 0 ? "up" : num(f.w5) < 0 ? "dn" : "") + '">' + (m.etfs_n ? signedUsd(f.w5) : "—") + '</td><td class="r ' + (num(f.w20) > 0 ? "up" : num(f.w20) < 0 ? "dn" : "") + '">' + (m.etfs_n ? signedUsd(f.w20) : "—") +
         '</td><td class="r">' + (lv.bull_n || lv.bear_n ? signedUsd(lv.bull_w20) + " / " + signedUsd(lv.bear_w20) : "—") + '</td><td class="l">' + (m.etfs || []).slice(0, 3).map(function (e) { return tlink(e.t); }).join(" ") + "</td></tr>";

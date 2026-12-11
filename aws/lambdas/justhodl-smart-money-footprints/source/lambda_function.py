@@ -89,7 +89,7 @@ SOURCES = {
     "copts": ("data/crypto-options.json", "Bitcoin and ether options positioning (Deribit)", "justhodl-crypto-options", 4),
     "stable": ("data/stablecoin-flow.json", "Stablecoins issued and redeemed", "stablecoin-flow", 4),
     "lev": ("data/leverage-monitor.json", "Margin debt (FINRA), leverage conditions (Chicago Fed) and the leverage cycle", "justhodl-margin-lending", 40),
-    "funding": ("data/crypto-funding.json", "Crypto perpetual funding (OKX), shown only with its age", "justhodl-crypto-funding", 100000),
+    "funding": ("data/crypto-funding.json", "Crypto perpetual funding (OKX), shown only with its age", "justhodl-crypto-funding", 7),
 }
 COT_MARKETS = ("ES", "NQ", "RTY", "YM")
 COT_GROUPS = (("am", "Asset managers"), ("lf", "Hedge funds"), ("dl", "Dealers"))
@@ -433,7 +433,8 @@ def build(s3, now, log=print):
     stocks = dict(B.columnar(sorted(rows, key=lambda r: -(r.get("mcap") or 0)), STOCK_COLS), engine=ENGINE, generated_at=doc["generated_at"], as_of=as_of)
     assets, etf_table, etf_detail = A.build_assets({"tape": docs["tape"], "inst13f": docs["inst13f"], "nport": docs["funds"], "etf_funds": docs["etf_funds"],
                                                      "cot": docs["cot"], "cx": docs["cx"], "ccot": docs["ccot"], "cbasis": docs["cbasis"], "copts": docs["copts"],
-                                                     "stable": docs["stable"], "lev": docs["lev"], "funding": docs["funding"]}, book, now)
+                                                     "stable": docs["stable"], "lev": docs["lev"],
+                                                     "funding": {"generated_at": next((x["made"] for x in sources if x["name"] == "funding"), None)}}, book, now)
     stock_set = {r["t"] for r in rows}
     etf_detail = [(r, d) for r, d in etf_detail if r["t"] not in stock_set]
     assets.update(engine=ENGINE, version=VERSION, contract=CONTRACT, generated_at=doc["generated_at"], as_of=as_of, files={"etfs": ETFS_KEY, "etf": OUT + "/t/<TICKER>.json"})

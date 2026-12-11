@@ -503,6 +503,7 @@ def leverage_panel(lev, cot_by_t, ccot, cbasis, copts, stable, funding, bets, no
     """Where borrowed money and leveraged bets stand: margin debt, financial conditions, hedge funds in futures,
     leveraged and inverse ETF money, crypto leverage."""
     lev = lev or {}
+    lev = lev.get("leverage_monitor") if isinstance(lev.get("leverage_monitor"), dict) else lev
     layers = lev.get("layers") or {}
     rf, nf = layers.get("retail_finra") or {}, layers.get("system_nfci") or {}
     hist = [h for h in (rf.get("history") or []) if isinstance(h, dict)][-24:]
