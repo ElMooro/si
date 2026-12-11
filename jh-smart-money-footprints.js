@@ -77,9 +77,9 @@
     h += "</div>";
     var cot = m.cot || [];
     if (cot.length) {
-      h += '<div class="fp-card"><h3>Index futures positioning (CFTC, weekly) <span class="fp-sub">net contracts, change on the week, and percentile of 3 years</span></h3><div class="fp-scroll"><table class="fp-t"><thead><tr><th class="l">Market</th><th class="l">Report</th><th class="r">Asset managers</th><th class="r">Hedge funds</th><th class="r">Dealers</th></tr></thead><tbody>';
+      h += '<div class="fp-card"><h3>Index futures positioning (CFTC, weekly) <span class="fp-sub">net contracts, the change on the week, and where the net stands in 3 years</span></h3><div class="fp-scroll"><table class="fp-t"><thead><tr><th class="l">Market</th><th class="l">Report</th><th class="r">Asset managers</th><th class="r">Hedge funds</th><th class="r">Dealers</th></tr></thead><tbody>';
       cot.forEach(function (c) {
-        function cell(g) { return g ? '<span class="' + (num(g.d1) > 0 ? "up" : num(g.d1) < 0 ? "dn" : "") + '">' + sgn(g.net) + "</span> <span class=\"fp-sub\">(" + sgn(g.d1) + ", p" + (num(g.p) === null ? "—" : Math.round(num(g.p) <= 1 ? num(g.p) * 100 : num(g.p))) + ")</span>" : "—"; }
+        function cell(g) { return g ? '<span class="' + (num(g.d1) > 0 ? "up" : num(g.d1) < 0 ? "dn" : "") + '">' + sgn(g.net) + "</span> <span class=\"fp-sub\">(" + sgn(g.d1) + ", 3-year percentile " + (g.p && num(g.p["3y"]) !== null ? Math.round(num(g.p["3y"])) : "—") + ")</span>" : "—"; }
         h += '<tr><td class="l">' + esc(c.t) + ' <span class="fp-sub">' + esc(c.name || "") + '</span></td><td class="l">' + esc(c.date || "") + '</td><td class="r">' + cell(c.am) + '</td><td class="r">' + cell(c.lf) + '</td><td class="r">' + cell(c.dl) + "</td></tr>";
       });
       h += "</tbody></table></div></div>";
