@@ -172,6 +172,17 @@ class SectorStoreTests(unittest.TestCase):
         self.assertEqual(client.objects[store.CURRENT],old)
 
 
+    def test_both_stores_read_warehouse_and_polygon_price_records_and_nothing_else(self):
+        # From the 2026-12-07 session the daily report takes stock prices from the warehouse first;
+        # its price records live under data/evidence/warehouse/ and both sector stores must read them.
+        import sector_research_store as rotation,sector_tilt_store as tilt
+        h='a'*64
+        for store in (rotation,tilt):
+            for provider in ('polygon','warehouse'):
+                self.assertTrue(store.allowed('data/evidence/%s/%s/%s.bin.gz'%(provider,h,h)),provider)
+            for key in ('data/evidence/yahoo/%s/%s.bin.gz'%(h,h),'data/evidence/warehouse/%s.bin.gz'%h,'data/evidence/fred/%s/%s.bin.gz'%(h,h)):
+                self.assertFalse(store.allowed(key),key)
+
 class SectorTiltTests(unittest.TestCase):
     def test_tilt_selected_copy_cannot_mutate_verified_rotation_input(self):
         import sector_tilt_model as tilt

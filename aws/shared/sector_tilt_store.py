@@ -36,7 +36,7 @@ def artifact(key):
 
 def allowed(key):
     return isinstance(key,str) and (key in SOURCES or artifact(key) or sector_store.allowed(key) or bool(re.fullmatch(
-        r'data/(?:daily-research/(?:runs|inputs|compilers)/[a-f0-9]{64}\.(?:json|py)|evidence/polygon/[a-f0-9]{64}/[a-f0-9]{64}\.bin\.gz)',key)))
+        r'data/(?:daily-research/(?:runs|inputs|compilers)/[a-f0-9]{64}\.(?:json|py)|evidence/(?:polygon|warehouse)/[a-f0-9]{64}/[a-f0-9]{64}\.bin\.gz)',key)))
 
 
 def reader(client,bucket):
