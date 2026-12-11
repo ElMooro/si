@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 7472 - read only, re-runnable: the every-asset smart money footprints on the live site, in a real browser.
+"""ops 7480 - read only, re-runnable: the every-asset smart money footprints on the live site, in a real browser.
 
 Khalid, 2026-12-11 20:22 UTC: "You should expand it to include etfs, gold, silver, metal, crypto, etfs inflows and
 outflows , leverage and every asset".
@@ -27,7 +27,7 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
-NAME = "ops_7472_smart_money_assets_browser_proof"
+NAME = "ops_7480_smart_money_assets_browser_proof"
 BUCKET = "justhodl-dashboard-live"
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 LOOK = """() => { const t = id => { const e = document.getElementById(id); return e ? e.innerText.replace(/\\s+/g, ' ').trim() : null; }, n = sel => document.querySelectorAll(sel).length,
@@ -35,7 +35,7 @@ LOOK = """() => { const t = id => { const e = document.getElementById(id); retur
   return { asof: t('fp-asof'), clsTiles: rows('#fp-assets .fp-tiles .fp-tile'), clsTabs: rows('#fp-assets .fp-tab'),
     mktRows: rows('#fp-assets > .fp-scroll > table > tbody > tr').filter(r => r.length < 600), card: (document.querySelector('#fp-assets .fp-card') || {}).innerText || '',
     cardTables: n('#fp-assets .fp-card table'), flowTiles: rows('#fp-flows .fp-tiles .fp-tile'), flowTabs: rows('#fp-flows .fp-tab'),
-    flowRows: n('#fp-flows > .fp-scroll > table > tbody > tr'), flow0: (rows('#fp-flows > .fp-scroll > table > tbody > tr')[0] || ''), cats: n('#fp-flows .fp-scroll.tall tbody tr'),
+    flowRows: n('#fp-flows > .fp-scroll:not(.tall) > table > tbody > tr'), flow0: (rows('#fp-flows > .fp-scroll:not(.tall) > table > tbody > tr')[0] || ''), cats: n('#fp-flows .fp-scroll.tall tbody tr'),
     levTiles: rows('#fp-leverage .fp-tiles .fp-tile'), levLine: n('#fp-leverage svg polyline'), levCards: rows('#fp-leverage .fp-card h3'), levNotes: rows('#fp-leverage .fp-note'),
     etfRows: n('#fp-etfs tbody tr'), etfCount: ((document.querySelector('#fp-etfs .fp-count') || {}).innerText || ''), etf0: (rows('#fp-etfs tbody tr')[0] || ''),
     stock: ((document.querySelector('#fp-stock h2') || {}).innerText || '').replace(/\\s+/g, ' ').trim(), stockText: (t('fp-stock') || '').slice(0, 1200), legRows: n('#fp-stock tbody tr'),
@@ -76,7 +76,7 @@ def main():
                 fails.append(text)
             return ok
 
-        r.heading("ops 7472 - every-asset smart money footprints on the live site, in a real browser (read only)")
+        r.heading("ops 7480 - every-asset smart money footprints on the live site, in a real browser (read only)")
         a = json.loads(s3.get_object(Bucket=BUCKET, Key="data/smart-money-footprints/assets.json")["Body"].read())
         mk = {m["id"]: m for m in a["markets"]}
         r.log("assets.json: as of %s; %d markets, %d classes; ETF summary %s" % (a.get("as_of"), len(mk), len(a.get("classes") or []), json.dumps(a.get("etf_summary"))))
@@ -164,7 +164,7 @@ def main():
 
             for t in x.get("flowTiles") or []:
                 r.log("   flow tile: %s" % t)
-            seen, boards = [], a.get("etf_boards") or (a.get("flows") or {}).get("boards") or {}
+            seen, boards = [], (a.get("flows") or {}).get("boards") or {}
             for key in ("in_5d", "out_5d", "in_20d", "out_20d", "in_20d_pct", "out_20d_pct", "lev_in_20d", "lev_out_20d"):
                 click(page, '[data-fp-flow="%s"]' % key)
                 y = look(page)
@@ -178,8 +178,8 @@ def main():
                 r.log("   leverage tile: %s" % t)
             lv = a.get("leverage") or {}
             md = (lv.get("margin_debt") or {}).get("latest_b")
-            tiles = " ".join(x.get("levTiles") or [])
-            check(md is not None and ("$%s" % "{:,.0f}".format(md)) in tiles and "Leverage cycle" in tiles and "— " not in (x.get("levTiles") or [""])[0][:40],
+            tiles = " ".join(x.get("levTiles") or []).lower()
+            check(md is not None and ("$%s" % "{:,.0f}".format(md)) in tiles and "leverage cycle" in tiles and "%.1f" % ((lv.get("cycle") or {}).get("score") or 0) in tiles,
                   "the leverage tiles show the cycle and margin debt $%sB" % md)
             check(x.get("levLine", 0) >= 1, "margin debt by month is drawn (%s line)" % x.get("levLine"))
             r.log("   leverage cards: %s; notes: %s" % (x.get("levCards"), x.get("levNotes")))

@@ -12,7 +12,7 @@ outflows , leverage and every asset".
      document's assets block
   E. the bucket's engine list is refreshed when only this engine's entry changed (previous copy backed up)
 
-NEVER re-run as a check: the browser proof (ops 7472) is the read-only check.
+NEVER re-run as a check: the browser proof (ops 7480) is the read-only check.
 """
 from datetime import datetime, timezone
 from pathlib import Path
