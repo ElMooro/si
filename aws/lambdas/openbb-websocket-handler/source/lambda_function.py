@@ -43,6 +43,10 @@ ALLOWED_CHANNELS = {
     "narrative",             # data/narrative-density.json
     "alerts",                # any redflag-alerter / alert-router push
     "system",                # health, deployments, system-level events
+    # justhodl-streaming-fanout channels (live.html subscribes to these; they
+    # were rejected here until 2026-12-11, so live.html never got a push)
+    "crisis", "dollar_radar", "global_stress", "live_pulse",
+    "master_alloc", "signal_board", "vol_radar",
 }
 
 

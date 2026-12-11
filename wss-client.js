@@ -33,7 +33,9 @@
 
   const RECONNECT_BACKOFF_MS = [1000, 2000, 4000, 8000, 16000, 30000];
   const MAX_FAILURES = 5;
-  const PING_INTERVAL_MS = 60000;
+  // API Gateway drops a connection after 10 idle minutes; one ping every
+  // 5 minutes keeps it open at a fifth of the old cost (was 60 s).
+  const PING_INTERVAL_MS = 300000;
 
   // Sentinel kept here for the deploy-time injector to detect "patched":
   // marker:__WS_API_ID__-replaced
@@ -131,6 +133,7 @@
     if (!subscribers.has(channel)) subscribers.set(channel, new Set());
     subscribers.get(channel).add(callback);
     if (connected) send({ action: "subscribe", channels: [channel] });
+    else if (!socket && shouldConnect()) connect();
   }
 
   function unsubscribe(channel, callback) {
@@ -220,9 +223,9 @@
     injectPill();
   }
 
-  // Auto-connect on load (if on the right host)
-  if (shouldConnect()) {
-    if (document.readyState === "complete") connect();
-    else window.addEventListener("load", connect);
-  }
+  // No auto-connect (2026-12-11). Pages loaded this file and opened a socket
+  // on every visit without listening to any channel, so every open tab paid
+  // a connect, a disconnect and a ping a minute for nothing (openbb-websocket-
+  // handler held by the spend governor at 1,242 runs an hour). The socket now
+  // opens on the first subscribe() call only.
 })();

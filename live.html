@@ -127,7 +127,7 @@ a:hover{text-decoration:underline}
 const URL_BASE='https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/';
 const CONFIG_KEY='data/streaming-config.json';
 const RECONNECT_BACKOFF=[2000,4000,8000,15000,30000];
-const PING_MS=25000;
+const PING_MS=300000; // API Gateway idles out at 10 min; was 25 s (144 handler runs an hour per open tab)
 const POLL_FALLBACK_MS=30000;
 const TAPE_MAX=200;
 
@@ -290,6 +290,11 @@ function connect(){
 }
 
 function scheduleReconnect(){
+  if(reconnectIx>=RECONNECT_BACKOFF.length){ // stop after 5 failed tries in a row; the S3 poll carries on
+    setStatus('dead','stream off, polling S3');
+    pollFallback();
+    return;
+  }
   const wait=RECONNECT_BACKOFF[Math.min(reconnectIx,RECONNECT_BACKOFF.length-1)];
   reconnectIx++;
   setStatus('warn','reconnecting in '+(wait/1000)+'s');
