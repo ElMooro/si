@@ -203,9 +203,11 @@ def score_headlines(headlines: list[str], name: str = "", symbol: str = "") -> d
     ignore = frozenset(_TOKEN.findall(f"{name} {symbol}".lower()))
     kept, solicitations = [], 0
     for h in headlines:
+        low = h.lower()
+        from_firm = any(firm in low for firm in LAW_FIRMS)
+        if (is_solicitation(h) or from_firm) and (name or symbol) and not names_stock(h, name, symbol):
+            continue
         if is_solicitation(h):
-            if (name or symbol) and not names_stock(h, name, symbol):
-                continue
             solicitations += 1
             if solicitations > 1:
                 continue
