@@ -1,36 +1,33 @@
 # ops 7513 - release the websocket handler's anomaly hold and record its run rate
 
 **Status:** success  
-**Duration:** 2.7s  
-**Finished:** 2026-12-11T22:51:17+00:00  
+**Duration:** 0.4s  
+**Finished:** 2026-12-11T23:07:26+00:00  
 
 ## Log
 ## A. governor hold
 
-- `22:51:15` reserved concurrency before: 0
-- `22:51:17` release_anomaly: {"released": [["openbb-websocket-handler", "restored"]]}
-- `22:51:17` ✅ reserved concurrency after: None
+- `23:07:26` reserved concurrency before: None
+- `23:07:26` not held, nothing to release
 ## B. run rate
 
-- `22:51:17` 5 min to 20:06: 2
-- `22:51:17` 5 min to 20:36: 78
-- `22:51:17` 5 min to 20:41: 236
-- `22:51:17` 5 min to 20:46: 234
-- `22:51:17` 5 min to 20:51: 205
-- `22:51:17` 5 min to 20:56: 211
-- `22:51:17` 5 min to 21:01: 180
-- `22:51:17` 5 min to 21:06: 159
-- `22:51:17` 5 min to 21:11: 182
-- `22:51:17` 5 min to 21:16: 135
-- `22:51:17` 5 min to 21:21: 137
-- `22:51:17` 5 min to 21:26: 135
-- `22:51:17` 5 min to 21:31: 168
-- `22:51:17` 5 min to 21:36: 152
-- `22:51:17` 5 min to 21:41: 142
-- `22:51:17` 5 min to 21:56: 2
-- `22:51:17` hour from 12-11 12:51: 3
-- `22:51:17` hour from 12-11 16:51: 15
-- `22:51:17` hour from 12-11 18:51: 107
-- `22:51:17` hour from 12-11 19:51: 755
-- `22:51:17` hour from 12-11 20:51: 1601
-- `22:51:17` hour from 12-11 21:51: 2
+- `23:07:26` 5 min to 20:37: 133
+- `23:07:26` 5 min to 20:42: 235
+- `23:07:26` 5 min to 20:47: 220
+- `23:07:26` 5 min to 20:52: 208
+- `23:07:26` 5 min to 20:57: 215
+- `23:07:26` 5 min to 21:02: 161
+- `23:07:26` 5 min to 21:07: 164
+- `23:07:26` 5 min to 21:12: 176
+- `23:07:26` 5 min to 21:17: 135
+- `23:07:26` 5 min to 21:22: 140
+- `23:07:26` 5 min to 21:27: 126
+- `23:07:26` 5 min to 21:32: 182
+- `23:07:26` 5 min to 21:37: 146
+- `23:07:26` 5 min to 21:42: 113
+- `23:07:26` 5 min to 21:57: 2
+- `23:07:26` hour from 12-11 13:07: 3
+- `23:07:26` hour from 12-11 17:07: 15
+- `23:07:26` hour from 12-11 19:07: 109
+- `23:07:26` hour from 12-11 20:07: 1336
+- `23:07:26` hour from 12-11 21:07: 1020
