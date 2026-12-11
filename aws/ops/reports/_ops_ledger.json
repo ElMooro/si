@@ -44,11 +44,11 @@
    "status": "success"
   },
   "aws/ops/STAGED/ops_7406_news_sentiment_live_check.py": {
-   "commit": "c6d45fca3a520e570ce8485e90f539c95ac1231b",
-   "recorded_at": "2026-12-11T06:03:38Z",
-   "run_id": "48724617427",
-   "sha256": "d63745c73f99b9aa119879445eba01b476f83d8fcfa4c17a50d0596de123a53c",
-   "status": "failure"
+   "commit": "fc1a8df888c61f7bb1d1c0acec9475e2807d756f",
+   "recorded_at": "2026-12-11T06:20:07Z",
+   "run_id": "48726414395",
+   "sha256": "6e2d8b03320303dcdfebeba3e71ac44fb44e5fc14c888bdf908a2fb7c7de407e",
+   "status": "success"
   },
   "aws/ops/pending/1006_diagnose.py": {
    "commit": null,
