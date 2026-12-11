@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 7430 - read-only browser check of the engine-data section (Khalid, 2026-12-11: "check all data generated be
+"""ops 7431 - read-only browser check of the engine-data section (Khalid, 2026-12-11: "check all data generated be
 engine is viewable and available in engine feont page bcs a lot of it isnt").
 Opens a sample of live pages in headless Chrome and checks that each one listed in jh-engine-pages.js gains an
 "Engine data" section with one entry per document, that the first document opens and shows its values, and that no
@@ -17,26 +17,41 @@ from ops_report import report
 
 SITE = "https://justhodl.ai/"
 PRIVATE = "justhodl-ops-private-857687956942"
-SHOTS = "ops/7430-engine-data"
+SHOTS = "ops/7431-engine-data"
 PAGES = ["signals.html", "agent/", "crypto/", "katlin.html", "bonds.html", "auctions.html", "sentiment.html",
          "yield-curve.html", "leaders.html", "strong.html", "wyckoff-desk.html", "alpha-council.html",
          "10kq-filings.html", "yen-carry.html"]
+
+
+def poll(page, js, arg=None, timeout=45.0):
+    """Playwright's wait_for_function is refused by the site's content policy (7430), so poll with evaluate."""
+    import time
+    end = time.time() + timeout
+    while True:
+        try:
+            if page.evaluate(js, arg):
+                return True
+        except Exception:
+            pass
+        if time.time() > end:
+            return False
+        page.wait_for_timeout(500)
 
 
 def main():
     import boto3
     s3 = boto3.client("s3", region_name="us-east-1")
     fails = []
-    with report("ops_7430_engine_data_browser_check") as r:
+    with report("ops_7431_engine_data_browser_check") as r:
         def check(ok, text):
             (r.ok if ok else r.fail)(str(text)[:1200])
             if not ok:
                 fails.append(text)
-        r.heading("7430 - engine data on every engine page: live pages in a browser")
+        r.heading("7431 - engine data on every engine page: live pages in a browser")
         p = subprocess.run([sys.executable, "-m", "pip", "install", "-q", "playwright==1.49.1"], capture_output=True, text=True)
         r.log("pip install playwright rc=%s %s" % (p.returncode, (p.stderr or "")[-300:]))
         from playwright.sync_api import sync_playwright
-        src = urllib.request.urlopen(urllib.request.Request(SITE + "jh-engine-pages.js?v=7430", headers={"User-Agent": "JustHodl-Ops/1.0", "Cache-Control": "no-cache"}), timeout=30).read().decode()
+        src = urllib.request.urlopen(urllib.request.Request(SITE + "jh-engine-pages.js?v=7431", headers={"User-Agent": "JustHodl-Ops/1.0", "Cache-Control": "no-cache"}), timeout=30).read().decode()
         M = json.loads(re.search(r"var M = (\{.*\});\n", src).group(1))
         check(len(M) > 300, "live jh-engine-pages.js lists %d pages" % len(M))
         with sync_playwright() as pw:
@@ -54,12 +69,10 @@ def main():
                 errs = []
                 page.on("pageerror", lambda e: errs.append(str(e)[:240]))
                 try:
-                    resp = page.goto(SITE + name + "?v=7430", wait_until="domcontentloaded", timeout=60000)
+                    resp = page.goto(SITE + name + "?v=7431", wait_until="domcontentloaded", timeout=60000)
                     check(resp is not None and resp.status == 200, "%s loads (HTTP %s)" % (name, resp and resp.status))
-                    try:
-                        page.wait_for_function("(n)=>document.querySelectorAll('[data-jed=\"auto\"] .jed-doc').length>=n", arg=want, timeout=45000)
-                    except Exception as e:
-                        r.log("section wait: %s" % str(e)[:160])
+                    if not poll(page, "(n)=>document.querySelectorAll('[data-jed=\"auto\"] .jed-doc').length>=n", want):
+                        r.log("section did not reach %d documents in 45 s" % want)
                     got = page.evaluate("()=>{const h=document.querySelector('[data-jed=\"auto\"]');return h?{docs:h.querySelectorAll('.jed-doc').length,head:(h.querySelector('.jed-h')||h).textContent.trim().slice(0,240),sheet:!!h.closest('.jed-modal'),jump:!!document.querySelector('.jed-jump')}:null}")
                     r.log("section: %s" % got)
                     check(got is not None and got["docs"] == want, "%s: Engine data section has %s of %d documents" % (name, got and got["docs"], want))
@@ -67,10 +80,8 @@ def main():
                         if got["sheet"]:
                             page.click(".jed-jump")
                         page.evaluate("()=>{const d=document.querySelector('[data-jed=\"auto\"] .jed-doc');d.scrollIntoView();d.querySelector('summary').click();}")
-                        try:
-                            page.wait_for_function("()=>{const d=document.querySelector('[data-jed=\"auto\"] .jed-doc');return d&&d.open&&d.querySelectorAll('.jed-blk,.jed-cell,.jed-kv,.jed-msg a').length>0}", timeout=45000)
-                        except Exception as e:
-                            r.log("open wait: %s" % str(e)[:160])
+                        if not poll(page, "()=>{const d=document.querySelector('[data-jed=\"auto\"] .jed-doc');return d&&d.open&&d.querySelectorAll('.jed-blk,.jed-cell,.jed-kv,.jed-msg a').length>0}", None, 60):
+                            r.log("first document did not finish loading in 60 s")
                         first = page.evaluate("()=>{const d=document.querySelector('[data-jed=\"auto\"] .jed-doc');return {open:d.open,summary:d.querySelector('summary').textContent.trim().slice(0,200),blocks:d.querySelectorAll('.jed-blk').length,cells:d.querySelectorAll('.jed-cell,.jed-kv > *').length,msg:(d.querySelector('.jed-msg')||{}).textContent||''}}")
                         r.log("first document: %s" % first)
                         check(first["open"] and (first["blocks"] > 0 or first["cells"] > 0 or "too large" in first["msg"]),
