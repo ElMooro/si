@@ -4,20 +4,21 @@ weighted by what the record shows.  Pure; no AWS, no network.
 Scored episodes are the seven the audit named; five more are kept for context and for counting false alarms (an
 alarm near any of the twelve is not false).  For each engine and each scored episode:
   hit        an alarm in the 90 days before the event day or the 30 days after it
-  lead_days  the event day minus the first week of the alarm spell that produced the hit (negative: after the day)
-  peak_pct   the reading's highest percentile of its own history inside that window
+  lead_days  the event day minus the first alarm Friday inside that window (at most 90; negative: after the day);
+             an alarm already on for months is "stuck", which time in alarm and false alarms show
+  peak_pct   the reading's highest percentile of its own last ten years inside that window
 False alarms are alarm spells (alarms after at least four quiet weeks) that start more than a year before or more
 than 60 days after every one of the twelve event days, per year of record.  Two areas under the curve:
   auc_episode  weekly reading against "inside a scored episode's window" (0.5 is chance)
   auc_early    weekly reading against "the S&P 500 closes 10% or more below this Friday's close within 126
                sessions", counted only on Fridays when the index stood within 5% of its one-year high (the canary
                record's rule, so a fall already under way does not count as foresight)
-Every reading is judged twice: by the engine's own alarm line, and by a common line (its own expanding percentile
-at or above 90), so engines on different scales compare fairly.
+Every reading is judged twice: by the engine's own alarm line, and by a common line (its percentile among its own
+last ten years of Fridays at or above 90), so engines on different scales compare fairly.
 """
 from datetime import date
 
-from cs_series import auc, expanding_pct, iso, ordinal
+from cs_series import auc, iso, ordinal, rolling_pct
 
 EPISODES = (
     ("gfc_2008", "2008-09-15", "Lehman Brothers fails (global financial crisis)", ("credit", "funding", "dollar", "equity")),
@@ -73,7 +74,7 @@ def forward_falls(grid, spx, sessions=126, depth=0.10, near_high=0.05):
 
 
 def evaluate(grid, values, alarm, falls):
-    pct = expanding_pct(values)
+    pct = rolling_pct(values)
     common = [None if p is None else p >= 90 for p in pct]
     first = next((i for i, v in enumerate(values) if v is not None), None)
     covered = [i for i, v in enumerate(values) if v is not None]
@@ -93,10 +94,7 @@ def evaluate(grid, values, alarm, falls):
             hit_i = next((i for i in idx if flags[i]), None)
             lead = None
             if hit_i is not None:
-                for a, b in sp:
-                    if a <= hit_i <= b:
-                        lead = day - grid[max(a, next(i for i, t in enumerate(grid) if t >= day - FA_BEFORE))]
-                        break
+                lead = day - grid[hit_i]          # first alarm Friday inside the window, so at most 90 days
             peaks = [pct[i] for i in idx if pct[i] is not None]
             per[key] = {"covered": True, "hit": hit_i is not None, "lead_days": lead,
                         "peak_pct": round(max(peaks), 1) if peaks else None,
@@ -141,23 +139,22 @@ def _r(x):
 
 
 def verdict(ev):
-    """Plain verdict from the engine's own alarm line (the common percentile line where the reading has none)."""
+    """Plain verdict from the engine's own alarm line (the common percentile line where the reading has none):
+    how many of the seven episodes it flagged, how early, how often it cried wolf, how much of the time it sat in
+    alarm.  The areas under the curve are reported beside it, not folded in."""
     own = ev.get("own_line")
     c = own or ev["common_line"]
     fa_limit = 0.5 if own else 1.0          # a percentile line sits at or above 90 a tenth of the time by design
     cov, hit = c["episodes_covered"], c["episodes_hit"]
     if cov < 3:
         return "too short a record"
-    a = ev.get("auc_episode") or 0.0
-    lead = c["median_lead_days"] or 0
-    fa = c["false_alarms_per_year"] or 0
-    if hit / cov >= 0.7 and lead >= 14 and fa <= fa_limit and a >= 0.7:
-        return "leads"
-    if hit / cov >= 0.6 and a >= 0.65:
-        if fa > fa_limit:
-            return "catches stress, with false alarms"
-        return "catches stress as it happens" if lead < 14 else "catches stress early"
-    if a < 0.55:
+    rate, lead = hit / cov, c["median_lead_days"] or 0
+    noisy = (c["false_alarms_per_year"] or 0) > fa_limit or (c["time_in_alarm_pct"] or 0) > 25
+    if rate >= 0.7 and not noisy:
+        return "leads" if lead >= 14 else "catches stress as it happens"
+    if rate >= 0.6:
+        return "catches stress, but alarms too often"
+    if (ev.get("auc_episode") or 0.5) < 0.55:
         return "no edge"
     return "misses too often"
 

@@ -5,7 +5,7 @@ day t only from its own date plus the series' publication lag, so a week's readi
 yet public that day.  The lag is a rule of thumb per rhythm (daily 1 day, weekly 7 days, monthly 45 days, quarterly
 120 days from the period's first day), the same rhythm lags the canary record uses; the values are today's vintage.
 """
-from bisect import bisect_left, bisect_right
+from bisect import bisect_left, bisect_right, insort
 from datetime import date, timedelta
 import math
 
@@ -136,6 +136,25 @@ def auc(scores, labels):
         rank_sum += r * sum(1 for k in range(i, j + 1) if pairs[k][1])
         i = j + 1
     return (rank_sum - pos * (pos + 1) / 2.0) / (pos * neg)
+
+
+def rolling_pct(values, window=520, min_n=104):
+    """Each value's percentile (at or below) among its own last `window` readings, itself included (about ten years
+    of Fridays), so a reading is judged against the decade it lives in rather than against 2008 for ever after.
+    None until min_n readings exist."""
+    out, seen, order = [], [], []
+    for v in values:
+        if v is None:
+            out.append(None)
+            continue
+        insort(seen, v)
+        order.append(v)
+        if len(order) > window:
+            old = order[len(order) - window - 1]
+            del seen[bisect_left(seen, old)]
+        k = bisect_right(seen, v)
+        out.append(100.0 * k / len(seen) if len(seen) >= min_n else None)
+    return out
 
 
 def expanding_pct(values, min_n=104):

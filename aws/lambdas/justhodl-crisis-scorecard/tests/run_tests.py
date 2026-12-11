@@ -17,7 +17,7 @@ import cs_inputs as I  # noqa: E402
 import cs_replay as R  # noqa: E402
 import cs_study as T  # noqa: E402
 import lambda_function as E  # noqa: E402
-from cs_series import Series, auc, expanding_pct, fridays, iso, ordinal, pct_le, pct_mid  # noqa: E402
+from cs_series import Series, auc, expanding_pct, rolling_pct, fridays, iso, ordinal, pct_le, pct_mid  # noqa: E402
 
 DAYS = [ordinal(d) for _, d, *_ in T.EPISODES]
 
@@ -59,6 +59,9 @@ class SeriesTests(unittest.TestCase):
         p = expanding_pct([1, 2, 3, None, 4], min_n=2)
         self.assertEqual(p, [None, 100.0, 100.0, None, 100.0])
         self.assertEqual(expanding_pct([4, 3, 2, 1], min_n=1), [100.0, 50.0, 100.0 / 3, 25.0])
+        # a ten-year window forgets: 9 is the top of its last three readings even after a 10 left the window
+        self.assertEqual(rolling_pct([10, 1, 2, 9], window=3, min_n=1), [100.0, 50.0, 200.0 / 3, 100.0])
+        self.assertEqual(rolling_pct([1, None, 1], window=2, min_n=2), [None, None, 100.0])
 
     def test_inputs_parse(self):
         csv = b"Date,OFR FSI,Credit,Funding,Volatility\n2020-03-16,10.1,2,3,4\n2020-03-17,9.5,2,3,.\n"

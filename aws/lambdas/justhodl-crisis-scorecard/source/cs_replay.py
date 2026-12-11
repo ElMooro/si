@@ -422,7 +422,8 @@ def funding_plumbing(grid, S, fixed=False):
 
 
 # --------------------------------------------------------------------------------------------------- bank-stress
-def bank_stress(grid, S):
+RES_PER_GDP_UNIT = 1e3     # WRESBAL in millions over GDP in billions; checked against the served values by ops 7384
+def bank_stress(grid, S, reserves=True):
     """justhodl-bank-stress: discount-window credit (/150bn), BTFP (/150bn), swap lines (/200bn) and reserves to GDP
     ((14 - %)/6), weights 0.30/0.15/0.20/0.35 renormalised.  Alarm: an emergency draw (discount window >= 15bn or
     up 10bn in four weeks, or swap lines >= 10bn) or a score >= 70 (SCARCE)."""
@@ -446,8 +447,8 @@ def bank_stress(grid, S):
             comps.append((clamp(btfp / 1e3 / 150 * 100), 0.15))
         if sw is not None:
             comps.append((clamp(sw / 1e3 / 200 * 100), 0.20))
-        if res is not None and gdp:
-            comps.append((clamp((14 - res / 1e3 / gdp * 100) / 6 * 100), 0.35))
+        if reserves and res is not None and gdp:
+            comps.append((clamp((14 - res / RES_PER_GDP_UNIT / gdp * 100) / 6 * 100), 0.35))
         if not comps:
             vals.append(None)
             alarm.append(None)
@@ -458,7 +459,8 @@ def bank_stress(grid, S):
         vals.append(round(x, 2))
         emerg.append(bool(e))
         alarm.append(bool(e) or x >= 70)
-    return dict(_out(vals, alarm, "all four components; GDP counted 120 days after its quarter starts"), emergency=emerg)
+    note = "all four components" if reserves else "emergency lending only (discount window, BTFP, swap lines); reserve level left out"
+    return dict(_out(vals, alarm, note + "; GDP counted 120 days after its quarter starts"), emergency=emerg)
 
 
 # ------------------------------------------------------------------------------------- crisis-composite (part)

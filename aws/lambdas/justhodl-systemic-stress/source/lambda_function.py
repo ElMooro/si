@@ -34,6 +34,7 @@ import io
 import json
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timedelta, timezone
 
 import boto3
@@ -101,6 +102,53 @@ def ciss_series(key, last_n=2900):
             continue
     out.sort(key=lambda x: x[0], reverse=True)
     return out
+
+
+WAREHOUSE_KEY = "data/ciss-sovereign-history.json"   # justhodl-ciss-stress keeps every CISS series, weekly
+WAREHOUSE_WEEKS = 600                                  # about the same ~11 years the 2900 daily readings span
+
+
+def series_keys():
+    keys = [("CISS", cc, f"D.{cc}.Z0Z.4F.EC.SS_CIN.IDX") for cc in CISS_COUNTRIES]
+    keys += [("SovCISS", cc, f"D.{cc}.Z0Z.4F.EC.SOV_CIN.IDX") for cc in SOV_COUNTRIES]
+    return keys
+
+
+def fetch_all(deadline, fetch=None, workers=6):
+    """All 19 ECB series at once (six at a time), stopping at the deadline.
+
+    The run used to ask for them one after another; on slow ECB days the 19 requests passed the 150-second limit
+    and the whole run, and its two automatic retries, failed with nothing published (Dec 3, 4, 7 and 10, 2026).
+    Returns {(family, cc): newest-first observations} and {(family, cc): reason it is missing}."""
+    fetch = fetch or ciss_series
+    got, missing = {}, {}
+    pool = ThreadPoolExecutor(max_workers=workers)
+    futs = {pool.submit(fetch, key): (fam, cc) for fam, cc, key in series_keys()}
+    done, pending = wait(futs, timeout=max(1.0, deadline - time.monotonic()))
+    for f in done:
+        fam, cc = futs[f]
+        try:
+            obs = f.result()
+            if obs:
+                got[(fam, cc)] = obs
+            else:
+                missing[(fam, cc)] = "empty"
+        except Exception as e:  # noqa: BLE001
+            missing[(fam, cc)] = str(e)[:60]
+    for f in pending:
+        missing[futs[f]] = "no answer before the deadline"
+        f.cancel()
+    pool.shutdown(wait=False, cancel_futures=True)
+    return got, missing
+
+
+def warehouse_obs(doc, fam, cc):
+    """Newest-first weekly closes of one series from the CISS warehouse, or []."""
+    sid = ("EA_CISS" if cc == "U2" else f"CISS_{cc}") if fam == "CISS" else f"SOV_{cc}"
+    ser = ((doc or {}).get("series") or {}).get(sid) or {}
+    pts = [(d, float(v)) for d, v in zip(ser.get("d") or [], ser.get("v") or []) if v is not None]
+    pts.sort(key=lambda x: x[0], reverse=True)
+    return pts[:WAREHOUSE_WEEKS]
 
 
 # ───────────────────────── helpers ─────────────────────────
@@ -201,33 +249,24 @@ def lambda_handler(event, context):
     now = datetime.now(timezone.utc)
     errors = []
 
-    # ── 1. CISS — systemic financial stress ──
-    ciss = {}
-    for cc in CISS_COUNTRIES:
-        try:
-            obs = ciss_series(f"D.{cc}.Z0Z.4F.EC.SS_CIN.IDX")
-            b = block(obs)
-            if b:
-                b["name"] = NAME.get(cc, cc)
-                ciss[cc] = b
-            else:
-                errors.append(f"CISS/{cc}: empty")
-        except Exception as e:
-            errors.append(f"CISS/{cc}: {str(e)[:60]}")
-
-    # ── 2. SovCISS — sovereign bond-market stress ──
-    sov = {}
-    for cc in SOV_COUNTRIES:
-        try:
-            obs = ciss_series(f"D.{cc}.Z0Z.4F.EC.SOV_CIN.IDX")
-            b = block(obs)
-            if b:
-                b["name"] = NAME.get(cc, cc)
-                sov[cc] = b
-            else:
-                errors.append(f"SovCISS/{cc}: empty")
-        except Exception as e:
-            errors.append(f"SovCISS/{cc}: {str(e)[:60]}")
+    # ── 1-2. CISS and SovCISS: the ECB first, all at once; the warehouse's weekly copy for any it misses ──
+    left = context.get_remaining_time_in_millis() / 1000.0 if context else 150.0
+    got, missing = fetch_all(time.monotonic() + max(20.0, min(120.0, left - 60.0)))
+    warehouse = read_existing(WAREHOUSE_KEY) if missing else None
+    ciss, sov, from_warehouse = {}, {}, []
+    for fam, cc, _ in series_keys():
+        obs, src = got.get((fam, cc)), "ecb_daily"
+        if not obs:
+            obs, src = warehouse_obs(warehouse, fam, cc), "warehouse_weekly"
+        b = block(obs)
+        if not b:
+            errors.append(f"{fam}/{cc}: {missing.get((fam, cc), 'empty')}")
+            continue
+        b["name"] = NAME.get(cc, cc)
+        b["source"] = src
+        if src == "warehouse_weekly":
+            from_warehouse.append(f"{fam}/{cc}")
+        (ciss if fam == "CISS" else sov)[cc] = b
 
     # ── 3. SYSTEMIC STRESS read ──
     ea = ciss.get("U2") or {}
@@ -391,6 +430,7 @@ def lambda_handler(event, context):
         "sources": ["ECB Data Portal — CISS / SovCISS "
                     "(Composite Indicators of Systemic & Sovereign Stress)"],
         "errors": errors,
+        "from_warehouse": from_warehouse,
     }
 
     s3.put_object(Bucket=S3_BUCKET, Key=OUT_KEY,
@@ -398,7 +438,8 @@ def lambda_handler(event, context):
                   ContentType="application/json", CacheControl="max-age=300")
     print(f"[systemic-stress] composite {composite}/100 ({comp_regime}) | "
           f"euro CISS pct {ea_pct} | frag {frag_score} ({frag_label}) | "
-          f"ciss={len(ciss)} sov={len(sov)} errors={len(errors)}")
+          f"ciss={len(ciss)} sov={len(sov)} errors={len(errors)} "
+          f"from_warehouse={len(from_warehouse)} in {time.time() - t0:.0f}s")
     return {"statusCode": 200,
             "body": json.dumps({"ok": out["ok"], "composite": composite,
                                 "regime": comp_regime,

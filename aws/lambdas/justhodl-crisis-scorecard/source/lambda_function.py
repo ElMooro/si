@@ -30,6 +30,7 @@ START = date(2000, 1, 7).toordinal()
 
 ENGINES = {   # name -> (engine function, label, how much of it is replayed)
     "systemic_stress": ("justhodl-systemic-stress", "Systemic and sovereign stress (ECB CISS)", "most"),
+    "systemic_stress_frag_pct": ("justhodl-systemic-stress", "Systemic stress, fragmentation read as its own percentile", "most"),
     "eurodollar_stress": ("justhodl-eurodollar-stress", "Eurodollar stress", "most"),
     "credit_stress": ("justhodl-credit-stress", "Credit stress regime", "all"),
     "jsi_spine": ("justhodl-stress-index", "JustHodl Stress Index spine (point in time)", "spine"),
@@ -39,6 +40,7 @@ ENGINES = {   # name -> (engine function, label, how much of it is replayed)
     "funding_plumbing": ("justhodl-funding-plumbing", "Funding plumbing (as coded)", "all"),
     "funding_plumbing_fixed": ("justhodl-funding-plumbing", "Funding plumbing (TGA read in billions)", "all"),
     "bank_stress": ("justhodl-bank-stress", "Bank stress", "all"),
+    "bank_stress_emergency": ("justhodl-bank-stress", "Bank stress, emergency lending only", "all"),
     "crisis_composite": ("justhodl-crisis-composite", "Crisis composite (2 of 14 inputs)", "part"),
     "canary_warroom": ("justhodl-canary-warroom", "Canary war room record", "record"),
 }
@@ -57,9 +59,9 @@ CHANNELS = {
     "official conditions": ("ofr_fsi", "stlfsi4", "nfci", "anfci", "kcfsi", "jsi_spine"),
     "credit": ("credit_stress", "hy_oas", "ofr_credit", "crisis_composite"),
     "volatility": ("vix", "global_stress", "ofr_volatility"),
-    "funding and dollar": ("eurodollar_stress", "funding_plumbing", "funding_plumbing_fixed", "bank_stress", "usd_funding",
+    "funding and dollar": ("eurodollar_stress", "funding_plumbing", "funding_plumbing_fixed", "bank_stress", "bank_stress_emergency", "usd_funding",
                            "ofr_funding", "cp_bill", "swap_lines", "dollar_13w"),
-    "euro area": ("systemic_stress", "ea_ciss"),
+    "euro area": ("systemic_stress", "systemic_stress_frag_pct", "ea_ciss"),
     "early warning": ("canary_warroom",),
 }
 
@@ -67,6 +69,7 @@ CHANNELS = {
 def replay_all(grid, S, ofr, ciss, spx, canary_months):
     out = {}
     out["systemic_stress"] = R.systemic_stress(grid, ciss)
+    out["systemic_stress_frag_pct"] = R.systemic_stress(grid, ciss, frag_mode="pct")
     out["eurodollar_stress"] = R.eurodollar_stress(grid, S)
     out["credit_stress"] = R.credit_stress(grid, S)
     out["jsi_spine"] = R.jsi_spine(grid, S, weights=JSI_WEIGHTS)
@@ -76,6 +79,7 @@ def replay_all(grid, S, ofr, ciss, spx, canary_months):
     out["funding_plumbing"] = R.funding_plumbing(grid, S)
     out["funding_plumbing_fixed"] = R.funding_plumbing(grid, S, fixed=True)
     out["bank_stress"] = R.bank_stress(grid, S)
+    out["bank_stress_emergency"] = R.bank_stress(grid, S, reserves=False)
     out["crisis_composite"] = R.crisis_composite(grid, out["credit_stress"], ciss)
     out["canary_warroom"] = R.canary_record(grid, canary_months)
     lv = R.level
@@ -189,7 +193,7 @@ def build(S, ofr, ciss, spx, canary_months, now=None):
                  "method": ("In each of six channels (official conditions, credit, volatility, funding and dollar, euro area, early warning) "
                             "the reading with the best record is kept: skill = (2 x AUC against the scored episodes + AUC against S&P 500 falls "
                             "from near a high) / 3, kept only above 0.6 and only if it covers at least five of the seven episodes and is still "
-                            "published.  Each kept reading enters as its percentile of its own history to date; channel weights are proportional "
+                            "published.  Each kept reading enters as its percentile among its own last ten years of Fridays; channel weights are proportional "
                             "to skill minus 0.5, no channel above 35%.  Alarm at 85.  Leave-one-out: each episode judged with weights chosen "
                             "without it."),
                  "history_key": HIST, "scorecard_key": CARD,
