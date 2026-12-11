@@ -1,0 +1,83 @@
+{
+ "$comment": "2026-12-11 desktop round 2 (Khalid: right axis to the edge, chart types in change modes, volume there too, early trend reversal radar): each pair is [now, before]; the ledger replaces them in order to give back the files as the bank tabs left them.",
+ "jh-chart-engine.js": {
+  "after": "1c8450084011a08904b2615c808ff205cddd58b4c3f6b036265aa3e1fb5a4fd7",
+  "before": "e1dbfb39b52e95c9fce37ff9121093a305920a26d6632bbe204daab5b4a7c2e9",
+  "pairs": [
+   [
+    "    {id:\"buyb\",n:\"Buybacks\",c:\"#2962ff\",on:0,k:\"buyb\",cat:\"Events\"},\n    {id:\"erev\",n:\"Early reversal radar\",c:\"#f0b429\",on:0,k:\"erev\",cat:\"Reversal\"}\n",
+    "    {id:\"buyb\",n:\"Buybacks\",c:\"#2962ff\",on:0,k:\"buyb\",cat:\"Events\"}\n"
+   ],
+   [
+    "    {id:\"erevs\",n:\"Reversal score\",on:0,cat:\"Reversal\",ob:3,c:\"#f0b429\"},\n",
+    ""
+   ],
+   [
+    "    if(diffMode){ var ap=Math.abs(p); return (p>0?\"+\":\"\")+(ap>=1000?fmt(p):ap>=1?p.toFixed(2):ap>=0.01?p.toFixed(4):String(+p.toPrecision(4))); } /* 2026-12-11: short axis labels keep the price axis narrow (was 8 significant digits) */\n",
+    "    if(diffMode) return (p>0?\"+\":\"\")+(Math.abs(p)>=1000?fmt(p):String(+p.toPrecision(8)));\n"
+   ],
+   [
+    "  /* 2026-12-11: early trend reversal radar (jh-chart-reversal.js): eight early-warning signals scored per bar on the chart's own bars. */\n  var revCache={bars:null,res:null};\n  function reversalScan(d){\n    var R=window.JHReversal; if(!R||!d||d.length<30) return null;\n    if(revCache.bars===d&&revCache.res) return revCache.res;\n    var res=R.scan(d,{threshold:3}); res.stats=R.stats(res,10); revCache={bars:d,res:res};\n    try{ window.jhReversalLast={symbol:active,tf:tf,latest:res.latest,events:res.events.slice(-12),stats:res.stats}; }catch(eW){}\n    return res;\n  }\n  function pctTxt(x){ return x==null?\"n/a\":(x>=0?\"+\":\"\")+x.toFixed(2)+\"%\"; }\n  function reversalSummary(res){\n    var R=window.JHReversal, st=res.stats, l=res.latest, out=[];\n    if(l) out.push(\"Now: bottoming \"+l.bull+\"/8\"+(l.up.length?\" (\"+R.label(l.up,1).join(\", \")+\")\":\"\")+\" · topping \"+l.bear+\"/8\"+(l.dn.length?\" (\"+R.label(l.dn,-1).join(\", \")+\")\":\"\"));\n    if(st){\n      out.push(\"On this chart, \"+st.horizon+\" bars after a bottoming mark: \"+st.bull.good+\" of \"+st.bull.n+\" were higher, average \"+pctTxt(st.bull.avg));\n      out.push(st.horizon+\" bars after a topping mark: \"+st.bear.good+\" of \"+st.bear.n+\" were lower, average \"+pctTxt(st.bear.avg));\n      out.push(\"All bars: average \"+pctTxt(st.all_avg)+\" over \"+st.horizon+\" bars\");\n    }\n    out.push(\"Signals: RSI divergence, MACD turn, change of character, volume climax, spring or upthrust, Bollinger re-entry, setup 9, 21 EMA reclaim. A mark needs 3 within 3 bars.\");\n    return out.join(\"\\n\");\n  }\n  function reversalMarks(d){\n    var res=reversalScan(d), R=window.JHReversal; if(!res) return [];\n    var short={div:\"DIV\",macd:\"MACD\",choch:\"CHoCH\",climax:\"CLX\",spring:\"SPR\",bb:\"BB\",td9:\"9\",ema:\"EMA\"};\n    return res.events.slice(-40).map(function(e){\n      return {time:e.time, position:e.dir>0?\"belowBar\":\"aboveBar\", color:e.dir>0?UP:DN, shape:e.dir>0?\"arrowUp\":\"arrowDown\", size:1+(e.strength>=4?0.5:0),\n        text:(e.dir>0?\"REV▲\":\"REV▼\")+e.strength+\" \"+e.signals.map(function(k){return e.dir<0&&k===\"spring\"?\"UT\":(short[k]||k);}).join(\" \")};\n    });\n  }\n",
+    ""
+   ],
+   [
+    "  function changeBars(d, pts){\n    /* Each change point carries its base (the comparison close). The bar's open/high/low are measured against that same base. */\n    var byT={},i,out=[],diff=mode===\"chg\"||mode===\"yoyd\";\n    for(i=0;i<d.length;i++) byT[d[i].time]=d[i];\n    for(i=0;i<pts.length;i++){\n      var q=pts[i],b=byT[q.time]; if(!b||!isFinite(q.value)) continue;\n      var c=b.close,base;\n      if(q.base_time!=null&&byT[q.base_time]) base=byT[q.base_time].close;\n      else if(diff) base=c-q.value;\n      else base=c/(1+q.value/100);\n      if(!isFinite(base)||(!diff&&!(base!==0))) continue;\n      var f=diff?function(x){return x-base;}:function(x){return (x/base-1)*100*(base<0?-1:1);};\n      var o=isFinite(b.open)?f(b.open):q.value,h=isFinite(b.high)?f(b.high):q.value,l=isFinite(b.low)?f(b.low):q.value;\n      out.push({time:q.time,open:o,high:Math.max(o,h,q.value),low:Math.min(o,l,q.value),close:q.value});\n    }\n    return out;\n  }\n  function paintChangeSeries(d, pct){\n    var chgFmt={type:\"custom\",formatter:rightPriceFormatter,minMove:0.0001}, p=pal(), s, k=kind;\n    var candleKinds={candles:1,hollow:1,bars:1,heikin:1,volcandle:1,hlc:1};\n    var lineKinds={line:1,step:1,points:1,kagi:1,renko:1,linebreak:1,pnf:1,range:1};\n    if(mode===\"vsspy\"&&candleKinds[k]) k=\"line\"; /* relative strength has no honest intrabar open/high/low */\n    if(candleKinds[k]){\n      var cb=changeBars(d,pct);\n      if(k===\"heikin\") cb=heikin(cb);\n      if(k===\"bars\"||k===\"hlc\") s=chart.addBarSeries({upColor:UP,downColor:DN,thinBars:false,openVisible:k!==\"hlc\",lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceLineStyle:2,priceFormat:chgFmt});\n      else s=chart.addCandlestickSeries({upColor:k===\"hollow\"?p.bg:UP,downColor:DN,borderVisible:true,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceLineStyle:2,priceFormat:chgFmt});\n      s.setData(cb);\n    } else if(k===\"area\"||k===\"baseline\"){\n      s=chart.addBaselineSeries({ baseValue:{type:\"price\",price:0}, topLineColor:UP, bottomLineColor:DN, topFillColor1:\"rgba(8,153,129,0.28)\", topFillColor2:\"rgba(8,153,129,0.04)\", bottomFillColor1:\"rgba(242,54,69,0.04)\", bottomFillColor2:\"rgba(242,54,69,0.28)\", lineWidth:2, lastValueVisible:true, priceLineVisible:true, priceLineWidth:1, priceLineStyle:2, priceFormat:chgFmt });\n      s.setData(pct.map(function(q){ return {time:q.time,value:q.value}; }));\n    } else if(lineKinds[k]){\n      s=chart.addLineSeries({ color:ACC, lineWidth:2, lineType:k===\"step\"?1:0, lineVisible:k!==\"points\", pointMarkersVisible:k===\"points\"||pct.length<=60, pointMarkersRadius:k===\"points\"?2.5:2, lastValueVisible:true, priceLineVisible:true, priceLineWidth:1, priceLineStyle:2, crosshairMarkerVisible:true, crosshairMarkerRadius:3.5, priceFormat:chgFmt });\n      s.setData(pct.map(function(q){ return {time:q.time,value:q.value}; }));\n    } else {\n      s=chart.addHistogramSeries({ priceFormat:chgFmt, lastValueVisible:true, priceLineVisible:false });\n      s.setData(pct.map(function(q){ return {time:q.time,value:q.value,color:q.value>=0?UP:DN}; }));\n    }\n    try{ s.createPriceLine({price:0,color:\"rgba(128,128,128,.55)\",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}\n    try{ window.jhChangeKind=k; }catch(eW){}\n    return s;\n  }\n  function paintChangeExtras(d, s, volShow, pct){\n    /* 2026-12-11: change modes keep the volume pane and the reversal marks the price view has (Khalid: \"make sure the volume ... is also there\"). */\n    if(volShow){\n      var v=chart.addHistogramSeries({ priceFormat:{type:\"volume\"}, priceScaleId:\"vol\", lastValueVisible:false, priceLineVisible:false, title:\"Volume\" });\n      volSeries=v; series.push(v);\n      try{ chart.priceScale(\"vol\").applyOptions({ scaleMargins:{ top:0.78, bottom:0 } }); }catch(eVs){}\n      v.setData(d.map(function(b,ix){\n        if(reportedVolume(b.volume)===null) return {time:b.time};\n        var upBar=ix? b.close>=d[ix-1].close : b.close>=b.open;\n        return {time:b.time,value:b.volume,color:upBar?\"rgba(8,153,129,.45)\":\"rgba(242,54,69,.45)\"};\n      }));\n    }\n    if(s&&s.setMarkers&&INDS.some(function(i){ return i.id===\"erev\"&&i.on&&!i.hide; })){\n      try{ var has={}; (pct||[]).forEach(function(q){ has[q.time]=1; }); var mk=reversalMarks(d).filter(function(m){ return has[m.time]; }); if(mk.length) s.setMarkers(mk); }catch(eRm){}\n    }\n  }\n",
+    ""
+   ],
+   [
+    "          if(INDS.some(function(i){ return i.id===\"erev\"&&i.on&&!i.hide; })) mk=mk.concat(reversalMarks(d));\n",
+    ""
+   ],
+   [
+    "        if(ind.k===\"struct\"||ind.k===\"rsidiv\"||ind.k===\"erev\"||ind.k===\"earn\"||ind.k===\"news\"||ind.k===\"dvd\"||ind.k===\"split\"||ind.k===\"sess\"||ind.k===\"pats\"||ind.k===\"sdmd\"||ind.k===\"sr\"||ind.k===\"fvg\"||ind.k===\"eqh\"||ind.k===\"gsess\"||ind.k===\"sep\"||ind.k===\"ins\"||ind.k===\"buyb\"||ind.k===\"sweep\"||ind.k===\"oblock\"||ind.k===\"hvn\"){ /* markers / overlay drawn separately */ }\n",
+    "        if(ind.k===\"struct\"||ind.k===\"rsidiv\"||ind.k===\"earn\"||ind.k===\"news\"||ind.k===\"dvd\"||ind.k===\"split\"||ind.k===\"sess\"||ind.k===\"pats\"||ind.k===\"sdmd\"||ind.k===\"sr\"||ind.k===\"fvg\"||ind.k===\"eqh\"||ind.k===\"gsess\"||ind.k===\"sep\"||ind.k===\"ins\"||ind.k===\"buyb\"||ind.k===\"sweep\"||ind.k===\"oblock\"||ind.k===\"hvn\"){ /* markers / overlay drawn separately */ }\n"
+   ],
+   [
+    "      /* 2026-12-11: change modes (YoY, change from a year ago, % change, change, YTD, from high/low, vs SPX) honour the chart type.\n         Before, every type drew the same columns. Candles and bars move each bar's open, high and low by the same base as its close\n         (the bar's own comparison point), so a candle shows how far the change ran inside the period. Nothing is filled where no base exists. */\n      var h=typeof paintChangeSeries===\"function\"?paintChangeSeries(d, pct||[]):null;\n      if(!h){ h=chart.addHistogramSeries({ priceFormat:{type:\"custom\",formatter:rightPriceFormatter,minMove:0.0001} }); h.setData((pct||[]).map(function(p){ return {time:p.time,value:p.value,color:p.value>=0?UP:DN}; })); }\n",
+    "      var chgFmt={type:\"custom\",formatter:rightPriceFormatter,minMove:0.0001};\n      var h=chart.addHistogramSeries({ priceFormat:chgFmt });\n      h.setData((pct||[]).map(function(p){ return {time:p.time,value:p.value,color:p.value>=0?UP:DN}; }));\n"
+   ],
+   [
+    "      if(typeof paintChangeExtras===\"function\") paintChangeExtras(d, h, volShow, pct);\n",
+    ""
+   ],
+   [
+    "      else if(o.id===\"erevs\"){\n        var rv=reversalScan(d), thrR=o.ob!=null?o.ob:3;\n        if(rv){\n          var hU=c.addHistogramSeries({lastValueVisible:false,priceLineVisible:false,title:\"Bottoming\",priceFormat:{type:\"custom\",minMove:1,formatter:function(v){return String(Math.round(Math.abs(v)));}}});\n          hU.setData(rv.score.map(function(p){ return {time:p.time,value:p.bull,color:p.bull>=thrR?UP:\"rgba(8,153,129,.38)\"}; }));\n          var hD=c.addHistogramSeries({lastValueVisible:false,priceLineVisible:false,title:\"Topping\",priceFormat:{type:\"custom\",minMove:1,formatter:function(v){return String(Math.round(Math.abs(v)));}}});\n          hD.setData(rv.score.map(function(p){ return {time:p.time,value:-p.bear,color:p.bear>=thrR?DN:\"rgba(242,54,69,.38)\"}; }));\n          oscSeries.push(hU,hD); railPts=rv.score.map(function(p){return {time:p.time,value:p.bull-p.bear};});\n          bands(-thrR,thrR);\n          var lr=rv.latest, veR=head.querySelector(\".osc-v\");\n          if(veR&&lr) veR.textContent=lr.bull>=lr.bear?(\"Bottoming \"+lr.bull+\"/8\"):(\"Topping \"+lr.bear+\"/8\");\n          try{ head.title=reversalSummary(rv); }catch(eT){}\n        }\n      }\n",
+    ""
+   ],
+   [
+    "  /* 2026-12-11: the empty space after the last bar is about 24px (TradingView-like), not a fixed 8 to 12 bars,\n     so the newest bar sits next to the price axis at every zoom. */\n  function rightPadBars(barPx){ barPx=+barPx||7; return Math.max(1, Math.min(10, Math.round(24/Math.max(0.5,barPx)))); }\n",
+    ""
+   ],
+   [
+    "    var barPx=7, rightPad=rightPadBars(barPx);\n",
+    "    var barPx=7, rightPad=12;\n"
+   ],
+   [
+    "    var padY=rightPadBars(plotWidthPx()/Math.max(8,n-from));\n    try{ chart.timeScale().applyOptions({ rightOffset:padY, lockVisibleTimeRangeOnResize:true }); }catch(e){}\n    try{ chart.timeScale().setVisibleLogicalRange({ from:from, to:(n-1)+padY }); }\n",
+    "    try{ chart.timeScale().applyOptions({ rightOffset:8, lockVisibleTimeRangeOnResize:true }); }catch(e){}\n    try{ chart.timeScale().setVisibleLogicalRange({ from:from, to:(n-1)+8 }); }\n"
+   ],
+   [
+    "    var nA=(lastBars||[]).length||1;\n    try{ chart.timeScale().applyOptions({ rightOffset:rightPadBars(plotWidthPx()/nA), lockVisibleTimeRangeOnResize:true }); }catch(e){}\n",
+    "    try{ chart.timeScale().applyOptions({ lockVisibleTimeRangeOnResize:true }); }catch(e){}\n"
+   ],
+   [
+    "  /* 2026-12-11: indicators and panes can be switched from outside the page (the desktop app's Chart tools menu). */\n  window.jhToggleIndicator=function(id,on){\n    var it=INDS.filter(function(i){return i.id===id;})[0]||OSC.filter(function(o){return o.id===id;})[0];\n    if(!it) return null;\n    it.on=on==null?!it.on:!!on; it.hide=false;\n    if(lastBars.length) paint(lastBars);\n    try{ saveLay(); }catch(e){}\n    return !!it.on;\n  };\n  window.jhIndicatorOn=function(id){ var it=INDS.filter(function(i){return i.id===id;})[0]||OSC.filter(function(o){return o.id===id;})[0]; return !!(it&&it.on); };\n  window.jhReversalSummary=function(){ var r=reversalScan(lastBars); return r?{text:reversalSummary(r),latest:r.latest,stats:r.stats,events:r.events.slice(-12)}:null; };\n",
+    ""
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "e41357f72ce4b0f546148dac2fc961f763999666655e96aa536ac3c3df6b04c3",
+  "before": "1470494ff6410a4fe93c82b0c3cb5609c082ead0006d7731be71c166368ebb8d",
+  "pairs": [
+   [
+    "<script src=\"/jh-chart-reversal.js?v=20261211-r1\"></script><!-- early trend reversal radar (2026-12-11) -->\n<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211&us10y=20261021c&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n",
+    "<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&us10y=20261021c&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n"
+   ],
+   [
+    "<script src=\"/jh-tv-watchlist.js?v=20261005-wl3&dsk=20261211\"></script>\n",
+    "<script src=\"/jh-tv-watchlist.js?v=20261005-wl3\"></script>\n"
+   ]
+  ]
+ }
+}

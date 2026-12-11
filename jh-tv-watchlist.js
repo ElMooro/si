@@ -30,7 +30,8 @@
   var COLS = [
     ["last", "Last", true], ["chg", "Chg", true], ["chgp", "Chg%", true],
     ["m1", "1M%", false], ["m3", "3M%", false], ["y1", "1Y%", false], ["date", "Date", false], ["spark", "Spark", false],
-    ["ma", "MAs", false], ["ins", "Insiders", false], ["flow", "Ind 1W", false], ["er", "Earnings", false]
+    ["ma", "MAs", false], ["ins", "Insiders", false], ["flow", "Ind 1W", false], ["er", "Earnings", false],
+    ["vol", "Vol", true], ["rvol", "Rel vol", false], ["rng", "Range", false], ["ext", "Ext hrs", false]
   ];
 
   // ------------------------------------------------------------------ helpers
@@ -87,6 +88,7 @@
     try { D = JSON.parse(root.localStorage.getItem(storeKey()) || "null"); } catch (e) { D = null; }
     if (!D || D.v !== 1 || typeof D.lists !== "object") D = blank();
     var b = blank(); Object.keys(b).forEach(function (k) { if (D[k] === undefined) D[k] = b[k]; });
+    if (D.cols && D.cols.vol === undefined) D.cols.vol = true;   // 2026-12-11: volume column joins the defaults, like TradingView's
     return D;
   }
   var saveT = 0;
@@ -309,8 +311,11 @@
       chg: P ? L.close - P.close : null, chg_pct: P && P.close ? (L.close / P.close - 1) * 100 : null,
       mom_pct: back(30), qoq_pct: back(91), yoy_pct: back(365), last_date: day(L.time), prev_date: P ? day(P.time) : null,
       first: day(b[0].time), n: b.length, freq: gap < 1.6 ? "D" : gap < 8 ? "W" : gap < 40 ? "M" : gap < 120 ? "Q" : "A",
-      spark: b.slice(-40).map(function (x) { return +x.close; }), source: "chart bars" };
+      spark: b.slice(-40).map(function (x) { return +x.close; }), source: "chart bars",
+      day: { o: +L.open, h: +L.high, l: +L.low, v: barVol(L) }, vavg: avgVol(b.slice(-21, -1)) };
   }
+  function barVol(x) { var v = x && (x.volume != null ? x.volume : x.v); return v != null && isFinite(+v) && +v > 0 ? +v : null; }
+  function avgVol(arr) { var t = 0, n = 0; arr.forEach(function (x) { var v = barVol(x); if (v) { t += v; n++; } }); return n >= 5 ? t / n : null; }
 
   // ------------------------------------------------------------------ insights under the symbol (flows, fund changes, valuation)
   var INS = {};
@@ -847,14 +852,18 @@
       "#jhwl-dlg .ft button.sec{background:none;border:1px solid #434651;color:inherit}",
       "#jhwl-dlg .sw{width:12px;height:12px;border-radius:3px;flex:0 0 12px}",
       "#jhwl-toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#2a2e39;color:#fff;padding:8px 14px;border-radius:4px;font:13px sans-serif;z-index:10060;box-shadow:0 4px 18px rgba(0,0,0,.4);display:none}",
-      "#jhwl-toast.on{display:block}"
+      "#jhwl-toast.on{display:block}",
+      "#jhwl .wl-sum{display:flex;align-items:center;gap:8px;padding:3px 10px 4px;font-size:11px;color:var(--mut);border-bottom:1px solid var(--bd);font-variant-numeric:tabular-nums}#jhwl .wl-sum .up,#jhwl .wl-sum em.up{color:#089981}#jhwl .wl-sum .dn,#jhwl .wl-sum em.dn{color:#f23645}#jhwl .wl-sum em{font-style:normal}",
+      "#jhwl .wl-c.hot{color:#ff9800;font-weight:600}",
+      "#jhwl{container-type:inline-size}@container (max-width:360px){#jhwl.wl-many .wl-logo{display:none!important}}",
+      "#jhwl .wl-rng{display:flex;align-items:center}#jhwl .wl-rng i{position:relative;display:block;width:100%;height:4px;border-radius:2px;background:linear-gradient(90deg,#f2364566,#78788055,#08998166)}#jhwl .wl-rng b{position:absolute;top:-3px;width:2px;height:10px;margin-left:-1px;border-radius:1px;background:var(--fg)}"
     ].join("\n");
     doc.head.appendChild(st);
   }
   function colsOn() { return COLS.filter(function (c) { return D.cols[c[0]]; }); }
   function gridTpl() {
-    var w = { last: "minmax(54px,1fr)", chg: "minmax(44px,.8fr)", chgp: "minmax(52px,.8fr)", m1: "minmax(48px,.7fr)", m3: "minmax(48px,.7fr)", y1: "minmax(48px,.7fr)", date: "minmax(62px,.8fr)", spark: "56px", ma: "minmax(40px,.6fr)", ins: "minmax(52px,.8fr)", flow: "minmax(50px,.7fr)", er: "minmax(46px,.7fr)" };
-    return "minmax(84px,1.6fr) " + colsOn().map(function (c) { return w[c[0]]; }).join(" ");
+    var w = { last: "minmax(54px,1fr)", chg: "minmax(44px,.8fr)", chgp: "minmax(52px,.8fr)", m1: "minmax(48px,.7fr)", m3: "minmax(48px,.7fr)", y1: "minmax(48px,.7fr)", date: "minmax(62px,.8fr)", spark: "56px", ma: "minmax(40px,.6fr)", ins: "minmax(52px,.8fr)", flow: "minmax(50px,.7fr)", er: "minmax(46px,.7fr)", vol: "minmax(46px,.7fr)", rvol: "minmax(40px,.6fr)", rng: "minmax(56px,.8fr)", ext: "minmax(50px,.7fr)" };
+    return (colsOn().length > 3 ? "minmax(58px,1.1fr) " : "minmax(84px,1.6fr) ") + colsOn().map(function (c) { return w[c[0]]; }).join(" ");
   }
 
   function mount() {
@@ -872,6 +881,7 @@
       '<button type="button" class="wl-ib" data-a="settings" title="Columns & view settings" aria-label="Watchlist settings">⋯</button></div>' +
       '<div class="wl-exp" role="tablist" aria-label="Favourite watchlists"></div>' +
       '<div class="wl-cols" role="row"></div>' +
+      '<div class="wl-sum" aria-label="Up and down count for this list"></div>' +
       '<div class="wl-body" tabindex="0" role="listbox" aria-label="Watchlist symbols" aria-multiselectable="true"></div>' +
       '<div class="wl-split" title="Drag to resize details"></div>' +
       '<div class="wl-det"></div>';
@@ -1035,6 +1045,10 @@
     if (c === "sym") return disp(id).toUpperCase();
     if (SCAN_COLS[c]) return scanSort(id, c);
     var q = Q[id]; if (!q || !q.ok) return null;
+    if (c === "vol") return q.day && q.day.v || null;
+    if (c === "rvol") return relVol(q);
+    if (c === "rng") return dayPos(q);
+    if (c === "ext") return q.ext ? q.ext.pct : null;
     return { last: q.last, chg: q.chg, chgp: q.chg_pct, m1: q.mom_pct, m3: q.qoq_pct, y1: q.yoy_pct, date: q.last_date }[c];
   }
   function cells(id) {
@@ -1051,6 +1065,10 @@
       else if (k === "y1") { v = pct(q.yoy_pct); cl = sgn(q.yoy_pct); }
       else if (k === "date") v = esc(q.last_date || "");
       else if (k === "spark") return '<span class="wl-c" data-k="spark">' + spark(q.spark, 52, 16) + "</span>";
+      else if (k === "vol") { var dv = q.day && q.day.v; v = dv ? volS(dv) : "—"; if (!dv) cl = "na"; }
+      else if (k === "rvol") { var rv = relVol(q); v = rv == null ? "—" : rv.toFixed(rv >= 10 ? 0 : 1) + "×"; cl = rv == null ? "na" : rv >= 1.5 ? "hot" : ""; }
+      else if (k === "rng") return rangeCell(q);
+      else if (k === "ext") { if (q.ext) { v = pct(q.ext.pct); cl = sgn(q.ext.pct); return '<span class="wl-c ' + cl + '" data-k="ext" title="' + esc(q.ext.kind + " " + fmt(q.ext.px)) + '">' + v + "</span>"; } v = ""; }
       return '<span class="wl-c ' + cl + '" data-k="' + k + '">' + v + "</span>";
     }).join("");
   }
@@ -1060,6 +1078,31 @@
     var pts = arr.map(function (v, i) { return (i * (w / (arr.length - 1))).toFixed(1) + "," + (h - ((v - lo) / r) * (h - 2) - 1).toFixed(1); }).join(" ");
     var col = arr[arr.length - 1] >= arr[0] ? "#089981" : "#f23645";
     return '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + " " + h + '" aria-hidden="true"><polyline fill="none" stroke="' + col + '" stroke-width="1.3" points="' + pts + '"/></svg>';
+  }
+  function volS(v) { var a = Math.abs(v); return a >= 1e9 ? (v / 1e9).toFixed(2) + "B" : a >= 1e6 ? (v / 1e6).toFixed(a >= 1e8 ? 0 : 1) + "M" : a >= 1e3 ? (v / 1e3).toFixed(0) + "K" : String(Math.round(v)); }
+  function relVol(q) { var v = q && q.day && q.day.v; return v && q.vavg ? v / q.vavg : null; }
+  function dayPos(q) { var d = q && q.day; if (!d || !(d.h > d.l) || !(q.last > 0)) return null; return Math.max(0, Math.min(1, (q.last - d.l) / (d.h - d.l))); }
+  function rangeCell(q) {
+    var p = dayPos(q); if (p == null) return '<span class="wl-c na" data-k="rng">—</span>';
+    return '<span class="wl-c wl-rng" data-k="rng" title="Day range ' + esc(fmt(q.day.l)) + " – " + esc(fmt(q.day.h)) + '"><i><b style="left:' + (p * 100).toFixed(1) + '%"></b></i></span>';
+  }
+  // Open a symbol in a chart of its own: a new tab in the desktop app, a new browser tab on the site.
+  function openNewChart(id) {
+    var t = chartTarget(id) || id;
+    if (root.jhDesktop && typeof root.jhDesktop.openChart === "function") { root.jhDesktop.openChart(t, false); return; }
+    root.open("/chart.html#s=" + encodeURIComponent(t), "_blank", "noopener");
+  }
+  // Breadth line under the headers: how many rows are up and down, and the average change.
+  function paintSum() {
+    var el = panel && panel.querySelector(".wl-sum"); if (!el) return;
+    var up = 0, dn = 0, t = 0, n = 0;
+    view.forEach(function (r) { if (r.sec) return; var q = Q[r.id]; if (!q || !q.ok || q.chg_pct == null || !isFinite(q.chg_pct)) return; n++; t += q.chg_pct; if (q.chg_pct > 0) up++; else if (q.chg_pct < 0) dn++; });
+    if (!n) { el.innerHTML = ""; el.style.display = "none"; return; }
+    var avg = t / n;
+    el.style.display = "";
+    el.innerHTML = '<span class="up">▲ ' + up + '</span><span class="dn">▼ ' + dn + "</span>" + (n - up - dn ? "<span>= " + (n - up - dn) + "</span>" : "") +
+      '<i style="flex:1;display:flex;height:4px;border-radius:2px;overflow:hidden;background:var(--bd)"><b style="width:' + (up / n * 100).toFixed(1) + '%;background:#089981"></b><b style="width:' + (dn / n * 100).toFixed(1) + '%;background:#f23645;margin-left:auto"></b></i>' +
+      '<span title="Average change of the ' + n + ' symbols with a quote">avg <em class="' + sgn(avg) + '">' + pct(avg) + "</em></span>";
   }
   var EDIT_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
   // "D" like TradingView's delayed-data mark: a market symbol whose newest daily bar is older than the last weekday session
@@ -1104,11 +1147,13 @@
     var sc = D.sort.col, dir = D.sort.dir;
     function h(k, lab) { return '<span data-sort="' + k + '" class="' + (sc === k && dir ? "s" : "") + '">' + lab + (sc === k && dir ? (dir > 0 ? " ▲" : " ▼") : "") + "</span>"; }
     hdr.style.gridTemplateColumns = gridTpl();
+    panel.classList.toggle("wl-many", colsOn().length > 3);
     hdr.innerHTML = h("sym", "Symbol") + colsOn().map(function (c) { return h(c[0], c[1]); }).join("");
     buildView();
     if (!L || !view.length) {
       body.innerHTML = '<div class="wl-empty">' + (L && L.flag ? "No symbols flagged " + esc(L.flag) + ". Click the flag square next to any symbol." : "This list is empty.") + '<br><button type="button" data-a="add">+ Add symbol</button></div>';
     } else body.innerHTML = view.map(rowHtml).join("");
+    paintSum();
     observe();
     renderDetails();
   }
@@ -1126,6 +1171,7 @@
       });
       if (sameId(id, detId())) renderDetails();
     });
+    clearTimeout(paintSum._t); paintSum._t = setTimeout(paintSum, 150);
     if (D.sort.col && D.sort.dir && D.sort.col !== "sym") { clearTimeout(paintQuotes._t); paintQuotes._t = setTimeout(render, 400); }
   }
   function cssEsc(s) { return root.CSS && CSS.escape ? CSS.escape(s) : String(s).replace(/["\\]/g, "\\$&"); }
@@ -1402,7 +1448,7 @@
     }
     if (!sel[r.idx]) { sel = {}; sel[r.idx] = true; anchor = r.idx; render(); }
     var idxs = selectedIdx(), n = idxs.length, others = D.order.filter(function (id) { return id !== D.active; });
-    var html = '<button data-m="chart">Open chart<kbd>↵</kbd></button><button data-m="compare">Add to compare</button>' +
+    var html = '<button data-m="chart">Open chart<kbd>↵</kbd></button><button data-m="newtab">Open in a new chart tab<kbd>Mid-click</kbd></button><button data-m="compare">Add to compare</button>' +
       '<button data-m="edit">Rename & colour tag…<kbd>F2</kbd></button>' + (infoTarget(r.id) ? '<button data-m="info">Symbol overview ↗</button>' : "") + '<button data-m="note">Add note…</button>' +
       '<div class="lab">Flag</div><div class="flags">' + FLAGS.map(function (f) { return '<i data-m="flag" data-c="' + f[0] + '" class="' + (D.flags[r.id] === f[0] ? "on" : "") + '" style="background:' + f[1] + '" title="' + f[0] + '"></i>'; }).join("") + '</div><button data-m="unflag">Remove flag</button><hr>' +
       (cur().flag ? "" : '<button data-m="secabove">Add section above</button><button data-m="top">Move to top</button><button data-m="bottom">Move to bottom</button>') +
@@ -1412,6 +1458,7 @@
     menu(x, y, html, function (m, b) {
       var L = cur(), ids = idxs.map(function (i) { return L.items[i]; });
       if (m === "chart") goChart(r.id);
+      else if (m === "newtab") ids.slice(0, 8).forEach(openNewChart);
       else if (m === "edit") editSym(r.id);
       else if (m === "info") openInfo(r.id);
       else if (m === "note") { activeSym = r.id; D.details = true; renderDetails(); var nh = det && det.querySelector(".wl-notes"); if (nh) { nh.innerHTML = notesCard(r.id, "new"); nh.scrollIntoView({ block: "nearest" }); var ta = nh.querySelector("textarea"); if (ta) ta.focus(); } }
@@ -1550,6 +1597,12 @@
       goChart(r.id);
       body.focus({ preventScroll: true });
     });
+    panel.addEventListener("auxclick", function (e) {
+      if (e.button !== 1) return;
+      var row = rowFromEvent(e); if (!row || e.target.closest("[data-a]")) return; var r = view[+row.getAttribute("data-vi")];
+      if (r && !r.sec) { e.preventDefault(); openNewChart(r.id); }
+    });
+    panel.addEventListener("mousedown", function (e) { if (e.button === 1 && rowFromEvent(e)) e.preventDefault(); });
     panel.addEventListener("dblclick", function (e) {
       var row = rowFromEvent(e); if (!row) return; var r = view[+row.getAttribute("data-vi")];
       if (r && r.sec) { var n = root.prompt("Rename section", r.title); if (n) { cur().items[r.idx] = "###" + n.trim().toUpperCase(); save(); render(); } }

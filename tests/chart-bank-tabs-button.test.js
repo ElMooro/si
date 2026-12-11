@@ -12,8 +12,9 @@ const crypto = require('node:crypto');
 const R = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const ENGINE = read('jh-chart-engine.js'), RAIL = read('jh-chart-tvrail.js'), HTML = read('chart.html');
 const ledger = require('./helpers/chart-macro-line-preservation.cjs');
+// Read through the newer layers (2026-12-11 desktop round 2): this file pins the chart as the bank tabs left it.
+const ENGINE = ledger.peelDeskEngine(read('jh-chart-engine.js'), 'jh-chart-engine.js'), RAIL = read('jh-chart-tvrail.js'), HTML = ledger.peelDeskHtml(read('chart.html'), 'chart.html');
 const idsOf = (src) => [...src.matchAll(/<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g)].map((m) => m[1]);
 const NEW = ['btn-brw', 'btn-twn'];
 

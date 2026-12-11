@@ -145,7 +145,8 @@
     {id:"gsess",n:"Asia / London / NY",c:"#2962ff",on:0,k:"gsess",cat:"Session"},
     {id:"sep",n:"Session separators",c:"#787b86",on:0,k:"sep",cat:"Session"},
     {id:"ins",n:"Insider clusters",c:"#089981",on:0,k:"ins",cat:"Events"},
-    {id:"buyb",n:"Buybacks",c:"#2962ff",on:0,k:"buyb",cat:"Events"}
+    {id:"buyb",n:"Buybacks",c:"#2962ff",on:0,k:"buyb",cat:"Events"},
+    {id:"erev",n:"Early reversal radar",c:"#f0b429",on:0,k:"erev",cat:"Reversal"}
   ];
   var OSC = [
     {id:"rsi",n:"RSI 14",on:0,cat:"Momentum",p:14,ob:70,os:30,c:"#f0b429"},
@@ -209,6 +210,7 @@
     {id:"gseas",n:"Seasonality vs avg",on:0,cat:"Stats",c:"#26c6da"},
     {id:"ratio",n:"Ratio vs SPY",on:0,cat:"Stats",c:"#2962ff"},
     {id:"adrpct",n:"ADR used %",on:0,cat:"Volatility",p:20,ob:100,os:50,c:"#089981"},
+    {id:"erevs",n:"Reversal score",on:0,cat:"Reversal",ob:3,c:"#f0b429"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -287,7 +289,7 @@
     if(observationId(active)&&(mode==="price"||mode==="vsspy"))return String(p);
     p=Number(p);
     if(!isFinite(p)) return "";
-    if(diffMode) return (p>0?"+":"")+(Math.abs(p)>=1000?fmt(p):String(+p.toPrecision(8)));
+    if(diffMode){ var ap=Math.abs(p); return (p>0?"+":"")+(ap>=1000?fmt(p):ap>=1?p.toFixed(2):ap>=0.01?p.toFixed(4):String(+p.toPrecision(4))); } /* 2026-12-11: short axis labels keep the price axis narrow (was 8 significant digits) */
     if(mode!=="price" || comparingOn() || scaleMode===2) return (p>=0?"+":"")+p.toFixed(2)+"%";
     return fmt(p);
   }
@@ -1478,6 +1480,35 @@
     }
     return mk.slice(-36);
   }
+  /* 2026-12-11: early trend reversal radar (jh-chart-reversal.js): eight early-warning signals scored per bar on the chart's own bars. */
+  var revCache={bars:null,res:null};
+  function reversalScan(d){
+    var R=window.JHReversal; if(!R||!d||d.length<30) return null;
+    if(revCache.bars===d&&revCache.res) return revCache.res;
+    var res=R.scan(d,{threshold:3}); res.stats=R.stats(res,10); revCache={bars:d,res:res};
+    try{ window.jhReversalLast={symbol:active,tf:tf,latest:res.latest,events:res.events.slice(-12),stats:res.stats}; }catch(eW){}
+    return res;
+  }
+  function pctTxt(x){ return x==null?"n/a":(x>=0?"+":"")+x.toFixed(2)+"%"; }
+  function reversalSummary(res){
+    var R=window.JHReversal, st=res.stats, l=res.latest, out=[];
+    if(l) out.push("Now: bottoming "+l.bull+"/8"+(l.up.length?" ("+R.label(l.up,1).join(", ")+")":"")+" · topping "+l.bear+"/8"+(l.dn.length?" ("+R.label(l.dn,-1).join(", ")+")":""));
+    if(st){
+      out.push("On this chart, "+st.horizon+" bars after a bottoming mark: "+st.bull.good+" of "+st.bull.n+" were higher, average "+pctTxt(st.bull.avg));
+      out.push(st.horizon+" bars after a topping mark: "+st.bear.good+" of "+st.bear.n+" were lower, average "+pctTxt(st.bear.avg));
+      out.push("All bars: average "+pctTxt(st.all_avg)+" over "+st.horizon+" bars");
+    }
+    out.push("Signals: RSI divergence, MACD turn, change of character, volume climax, spring or upthrust, Bollinger re-entry, setup 9, 21 EMA reclaim. A mark needs 3 within 3 bars.");
+    return out.join("\n");
+  }
+  function reversalMarks(d){
+    var res=reversalScan(d), R=window.JHReversal; if(!res) return [];
+    var short={div:"DIV",macd:"MACD",choch:"CHoCH",climax:"CLX",spring:"SPR",bb:"BB",td9:"9",ema:"EMA"};
+    return res.events.slice(-40).map(function(e){
+      return {time:e.time, position:e.dir>0?"belowBar":"aboveBar", color:e.dir>0?UP:DN, shape:e.dir>0?"arrowUp":"arrowDown", size:1+(e.strength>=4?0.5:0),
+        text:(e.dir>0?"REV▲":"REV▼")+e.strength+" "+e.signals.map(function(k){return e.dir<0&&k==="spring"?"UT":(short[k]||k);}).join(" ")};
+    });
+  }
   function rsiDivMarks(d, n){
     n=n||14;
     var r=rsi(d,n), rm={}, i;
@@ -2541,6 +2572,64 @@
     if(preserveView&&saved)chart.timeScale().setVisibleLogicalRange(saved);else { try{ applyView(); }catch(e){ chart.timeScale().fitContent(); } }
     if(window.JHStockDeskController)window.JHStockDeskController.refresh();
   }
+  function changeBars(d, pts){
+    /* Each change point carries its base (the comparison close). The bar's open/high/low are measured against that same base. */
+    var byT={},i,out=[],diff=mode==="chg"||mode==="yoyd";
+    for(i=0;i<d.length;i++) byT[d[i].time]=d[i];
+    for(i=0;i<pts.length;i++){
+      var q=pts[i],b=byT[q.time]; if(!b||!isFinite(q.value)) continue;
+      var c=b.close,base;
+      if(q.base_time!=null&&byT[q.base_time]) base=byT[q.base_time].close;
+      else if(diff) base=c-q.value;
+      else base=c/(1+q.value/100);
+      if(!isFinite(base)||(!diff&&!(base!==0))) continue;
+      var f=diff?function(x){return x-base;}:function(x){return (x/base-1)*100*(base<0?-1:1);};
+      var o=isFinite(b.open)?f(b.open):q.value,h=isFinite(b.high)?f(b.high):q.value,l=isFinite(b.low)?f(b.low):q.value;
+      out.push({time:q.time,open:o,high:Math.max(o,h,q.value),low:Math.min(o,l,q.value),close:q.value});
+    }
+    return out;
+  }
+  function paintChangeSeries(d, pct){
+    var chgFmt={type:"custom",formatter:rightPriceFormatter,minMove:0.0001}, p=pal(), s, k=kind;
+    var candleKinds={candles:1,hollow:1,bars:1,heikin:1,volcandle:1,hlc:1};
+    var lineKinds={line:1,step:1,points:1,kagi:1,renko:1,linebreak:1,pnf:1,range:1};
+    if(mode==="vsspy"&&candleKinds[k]) k="line"; /* relative strength has no honest intrabar open/high/low */
+    if(candleKinds[k]){
+      var cb=changeBars(d,pct);
+      if(k==="heikin") cb=heikin(cb);
+      if(k==="bars"||k==="hlc") s=chart.addBarSeries({upColor:UP,downColor:DN,thinBars:false,openVisible:k!=="hlc",lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceLineStyle:2,priceFormat:chgFmt});
+      else s=chart.addCandlestickSeries({upColor:k==="hollow"?p.bg:UP,downColor:DN,borderVisible:true,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceLineStyle:2,priceFormat:chgFmt});
+      s.setData(cb);
+    } else if(k==="area"||k==="baseline"){
+      s=chart.addBaselineSeries({ baseValue:{type:"price",price:0}, topLineColor:UP, bottomLineColor:DN, topFillColor1:"rgba(8,153,129,0.28)", topFillColor2:"rgba(8,153,129,0.04)", bottomFillColor1:"rgba(242,54,69,0.04)", bottomFillColor2:"rgba(242,54,69,0.28)", lineWidth:2, lastValueVisible:true, priceLineVisible:true, priceLineWidth:1, priceLineStyle:2, priceFormat:chgFmt });
+      s.setData(pct.map(function(q){ return {time:q.time,value:q.value}; }));
+    } else if(lineKinds[k]){
+      s=chart.addLineSeries({ color:ACC, lineWidth:2, lineType:k==="step"?1:0, lineVisible:k!=="points", pointMarkersVisible:k==="points"||pct.length<=60, pointMarkersRadius:k==="points"?2.5:2, lastValueVisible:true, priceLineVisible:true, priceLineWidth:1, priceLineStyle:2, crosshairMarkerVisible:true, crosshairMarkerRadius:3.5, priceFormat:chgFmt });
+      s.setData(pct.map(function(q){ return {time:q.time,value:q.value}; }));
+    } else {
+      s=chart.addHistogramSeries({ priceFormat:chgFmt, lastValueVisible:true, priceLineVisible:false });
+      s.setData(pct.map(function(q){ return {time:q.time,value:q.value,color:q.value>=0?UP:DN}; }));
+    }
+    try{ s.createPriceLine({price:0,color:"rgba(128,128,128,.55)",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}
+    try{ window.jhChangeKind=k; }catch(eW){}
+    return s;
+  }
+  function paintChangeExtras(d, s, volShow, pct){
+    /* 2026-12-11: change modes keep the volume pane and the reversal marks the price view has (Khalid: "make sure the volume ... is also there"). */
+    if(volShow){
+      var v=chart.addHistogramSeries({ priceFormat:{type:"volume"}, priceScaleId:"vol", lastValueVisible:false, priceLineVisible:false, title:"Volume" });
+      volSeries=v; series.push(v);
+      try{ chart.priceScale("vol").applyOptions({ scaleMargins:{ top:0.78, bottom:0 } }); }catch(eVs){}
+      v.setData(d.map(function(b,ix){
+        if(reportedVolume(b.volume)===null) return {time:b.time};
+        var upBar=ix? b.close>=d[ix-1].close : b.close>=b.open;
+        return {time:b.time,value:b.volume,color:upBar?"rgba(8,153,129,.45)":"rgba(242,54,69,.45)"};
+      }));
+    }
+    if(s&&s.setMarkers&&INDS.some(function(i){ return i.id==="erev"&&i.on&&!i.hide; })){
+      try{ var has={}; (pct||[]).forEach(function(q){ has[q.time]=1; }); var mk=reversalMarks(d).filter(function(m){ return has[m.time]; }); if(mk.length) s.setMarkers(mk); }catch(eRm){}
+    }
+  }
   async function paint(d){
     var seq=++paintSeq,paintSymbol=active,paintTf=tf,paintLoad=loadGen;
     function current(){return seq===paintSeq&&paintSymbol===active&&paintTf===tf&&paintLoad===loadGen;}
@@ -2657,6 +2746,7 @@
           }
           if(INDS.some(function(i){ return i.id==="struct"&&i.on&&!i.hide; })) mk=mk.concat(structureMarks(display));
           if(INDS.some(function(i){ return i.id==="rsidiv"&&i.on&&!i.hide; })) mk=mk.concat(rsiDivMarks(display, 14), macdDivMarks(display));
+          if(INDS.some(function(i){ return i.id==="erev"&&i.on&&!i.hide; })) mk=mk.concat(reversalMarks(d));
           if(INDS.some(function(i){ return i.id==="earn"&&i.on&&!i.hide; })){
             legendFirst(); try{ await loadCalendar(); }catch(e3){}
               if(!current())return;
@@ -2893,7 +2983,7 @@
         if(ind.k==="demark"){ var dp=demarkPivots(d); if(dp && !ind.hide){ addPriceLine(dp.pp.value,"#546e7a","P"); addPriceLine(dp.r1.value,DN,"R1"); addPriceLine(dp.s1.value,UP,"S1"); } }
         if(ind.k==="fibauto"){ var fa=fibAuto(d, ind.p||252); if(fa && fa.length && !ind.hide){ var fc=["#f23645","#ff6d00","#f0b429","#787b86","#26c6da","#2962ff","#089981"]; fa.forEach(function(lv,ix){ addPriceLine(lv.value, (ix===4&&ind.c)?ind.c:(fc[ix]||"#787b86"), (lv.p*100).toFixed(1)+"%"); }); } }
         if(ind.k==="livermore"||ind.k==="wyckoff"||ind.k==="accum"||ind.k==="distrib"||ind.k==="vsa"||ind.k==="tape"){ /* markers applied on the candle series */ }
-        if(ind.k==="struct"||ind.k==="rsidiv"||ind.k==="earn"||ind.k==="news"||ind.k==="dvd"||ind.k==="split"||ind.k==="sess"||ind.k==="pats"||ind.k==="sdmd"||ind.k==="sr"||ind.k==="fvg"||ind.k==="eqh"||ind.k==="gsess"||ind.k==="sep"||ind.k==="ins"||ind.k==="buyb"||ind.k==="sweep"||ind.k==="oblock"||ind.k==="hvn"){ /* markers / overlay drawn separately */ }
+        if(ind.k==="struct"||ind.k==="rsidiv"||ind.k==="erev"||ind.k==="earn"||ind.k==="news"||ind.k==="dvd"||ind.k==="split"||ind.k==="sess"||ind.k==="pats"||ind.k==="sdmd"||ind.k==="sr"||ind.k==="fvg"||ind.k==="eqh"||ind.k==="gsess"||ind.k==="sep"||ind.k==="ins"||ind.k==="buyb"||ind.k==="sweep"||ind.k==="oblock"||ind.k==="hvn"){ /* markers / overlay drawn separately */ }
         if(ind.k==="keylv"){
           var kl=keyLevels(d);
           if(kl && kl.day) overlayMap[ind.id]=[{time:d[d.length-1].time,value:kl.day.c}];
@@ -3036,10 +3126,13 @@
     } else {
       var pct= mode==="vsspy" ? await vsSpy(d,current) : computeChange(d, mode);
       if(!current())return;
-      var chgFmt={type:"custom",formatter:rightPriceFormatter,minMove:0.0001};
-      var h=chart.addHistogramSeries({ priceFormat:chgFmt });
-      h.setData((pct||[]).map(function(p){ return {time:p.time,value:p.value,color:p.value>=0?UP:DN}; }));
+      /* 2026-12-11: change modes (YoY, change from a year ago, % change, change, YTD, from high/low, vs SPX) honour the chart type.
+         Before, every type drew the same columns. Candles and bars move each bar's open, high and low by the same base as its close
+         (the bar's own comparison point), so a candle shows how far the change ran inside the period. Nothing is filled where no base exists. */
+      var h=typeof paintChangeSeries==="function"?paintChangeSeries(d, pct||[]):null;
+      if(!h){ h=chart.addHistogramSeries({ priceFormat:{type:"custom",formatter:rightPriceFormatter,minMove:0.0001} }); h.setData((pct||[]).map(function(p){ return {time:p.time,value:p.value,color:p.value>=0?UP:DN}; })); }
       series.push(h); mainSeries=h;
+      if(typeof paintChangeExtras==="function") paintChangeExtras(d, h, volShow, pct);
     }
     if(!current()) return;
     if(preserveView && saved && saved.from!=null && saved.to!=null && saved.to>saved.from+1){
@@ -3717,6 +3810,20 @@ else if(o.id==="rvol"){
       else if(o.id==="ulcer") addO(ulcer(d, o.p||14), "#c62828");
       else if(o.id==="natr") addO(natr(d, o.p||14), "#6a6d78");
       else if(o.id==="ac"){ var acs=accel(d); var hac=c.addHistogramSeries({lastValueVisible:false,priceLineVisible:false}); hac.setData(acs.map(function(p,i){ var prev=i?acs[i-1].value:p.value; return {time:p.time,value:p.value,color:p.value>=0?(p.value>=prev?"#089981":"#26a69a"):(p.value>=prev?"#ef9a9a":"#f23645")}; })); oscSeries.push(hac); if(acs.length){ var veAc=head.querySelector(".osc-v"); var lastAc=acs[acs.length-1].value; if(veAc&&lastAc!=null) veAc.textContent=fmt(lastAc); } }
+      else if(o.id==="erevs"){
+        var rv=reversalScan(d), thrR=o.ob!=null?o.ob:3;
+        if(rv){
+          var hU=c.addHistogramSeries({lastValueVisible:false,priceLineVisible:false,title:"Bottoming",priceFormat:{type:"custom",minMove:1,formatter:function(v){return String(Math.round(Math.abs(v)));}}});
+          hU.setData(rv.score.map(function(p){ return {time:p.time,value:p.bull,color:p.bull>=thrR?UP:"rgba(8,153,129,.38)"}; }));
+          var hD=c.addHistogramSeries({lastValueVisible:false,priceLineVisible:false,title:"Topping",priceFormat:{type:"custom",minMove:1,formatter:function(v){return String(Math.round(Math.abs(v)));}}});
+          hD.setData(rv.score.map(function(p){ return {time:p.time,value:-p.bear,color:p.bear>=thrR?DN:"rgba(242,54,69,.38)"}; }));
+          oscSeries.push(hU,hD); railPts=rv.score.map(function(p){return {time:p.time,value:p.bull-p.bear};});
+          bands(-thrR,thrR);
+          var lr=rv.latest, veR=head.querySelector(".osc-v");
+          if(veR&&lr) veR.textContent=lr.bull>=lr.bear?("Bottoming "+lr.bull+"/8"):("Topping "+lr.bear+"/8");
+          try{ head.title=reversalSummary(rv); }catch(eT){}
+        }
+      }
       else if(o.id==="bop"){ addO(bop(d), "#3949ab"); try{ var zB=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lastValueVisible:false,priceLineVisible:false}); zB.setData((d||[]).map(function(b){return {time:b.time,value:0};})); oscSeries.push(zB); }catch(e){} }
       else if(o.id==="dem"){ addO(demarker(d, o.p||14), "#e91e63"); bands(o.os!=null?o.os:30, o.ob!=null?o.ob:70); }
       else if(o.id==="ddown"){
@@ -4079,6 +4186,9 @@ else if(o.id==="rvol"){
   /* screen-fit-20261112 */
   var viewMode="screen";
   var scaleBeforeAll=null;
+  /* 2026-12-11: the empty space after the last bar is about 24px (TradingView-like), not a fixed 8 to 12 bars,
+     so the newest bar sits next to the price axis at every zoom. */
+  function rightPadBars(barPx){ barPx=+barPx||7; return Math.max(1, Math.min(10, Math.round(24/Math.max(0.5,barPx)))); }
   function plotWidthPx(){
     var w=(host&&host.clientWidth)||640;
     var axis=76;
@@ -4118,7 +4228,7 @@ else if(o.id==="rvol"){
     target=target||chart;
     var bars=lastBars||[];
     var n=bars.length;
-    var barPx=7, rightPad=12;
+    var barPx=7, rightPad=rightPadBars(barPx);
     var slots=Math.max(rightPad+24, Math.floor(plotWidthPx()/barPx));
     var count=Math.min(n, Math.max(24, slots-rightPad));
     try{ target.timeScale().applyOptions({ barSpacing:barPx, rightOffset:rightPad, lockVisibleTimeRangeOnResize:false }); }catch(e){}
@@ -4137,12 +4247,14 @@ else if(o.id==="rvol"){
       for(i=0;i<n;i++){ ts=barTimeSec(bars[i]); if(ts!=null && ts>=cut){ from=i; break; } }
     } else from=Math.max(0, n-Math.round(years*252));
     if(n-from<8) from=Math.max(0, n-8);
-    try{ chart.timeScale().applyOptions({ rightOffset:8, lockVisibleTimeRangeOnResize:true }); }catch(e){}
-    try{ chart.timeScale().setVisibleLogicalRange({ from:from, to:(n-1)+8 }); }
+    var padY=rightPadBars(plotWidthPx()/Math.max(8,n-from));
+    try{ chart.timeScale().applyOptions({ rightOffset:padY, lockVisibleTimeRangeOnResize:true }); }catch(e){}
+    try{ chart.timeScale().setVisibleLogicalRange({ from:from, to:(n-1)+padY }); }
     catch(e2){ try{ chart.timeScale().fitContent(); }catch(e3){} }
   }
   function applyAllHistory(){
-    try{ chart.timeScale().applyOptions({ lockVisibleTimeRangeOnResize:true }); }catch(e){}
+    var nA=(lastBars||[]).length||1;
+    try{ chart.timeScale().applyOptions({ rightOffset:rightPadBars(plotWidthPx()/nA), lockVisibleTimeRangeOnResize:true }); }catch(e){}
     try{ chart.timeScale().fitContent(); }catch(e2){}
   }
   function applyView(){
@@ -7750,6 +7862,17 @@ else if(o.id==="rvol"){
   if(typeof window.jhWatchlistOpen!=="function") window.jhWatchlistOpen=function(s){goSymbol(s);};
   window.jhQx={tickSize:tickSize,tickFromBars:tickFromBars,tickPrec:tickPrec,roundTick:roundTick,roundBar:roundBar,roundBars:roundBars,pxFormat:pxFormat,hollowPaint:hollowPaint,volCandlePaint:volCandlePaint,rvolAt:rvolAt,crossedAlert:crossedAlert,retCal:retCal,barsFitTf:barsFitTf,escHtml:escHtml,medianGap:medianGap,expectedGap:expectedGap,safeHref:safeHref,retsByTime:retsByTime,alignedRets:alignedRets,isCryptoTape:isCryptoTape};
   window.jhFmtXs=fmtXs;
+  /* 2026-12-11: indicators and panes can be switched from outside the page (the desktop app's Chart tools menu). */
+  window.jhToggleIndicator=function(id,on){
+    var it=INDS.filter(function(i){return i.id===id;})[0]||OSC.filter(function(o){return o.id===id;})[0];
+    if(!it) return null;
+    it.on=on==null?!it.on:!!on; it.hide=false;
+    if(lastBars.length) paint(lastBars);
+    try{ saveLay(); }catch(e){}
+    return !!it.on;
+  };
+  window.jhIndicatorOn=function(id){ var it=INDS.filter(function(i){return i.id===id;})[0]||OSC.filter(function(o){return o.id===id;})[0]; return !!(it&&it.on); };
+  window.jhReversalSummary=function(){ var r=reversalScan(lastBars); return r?{text:reversalSummary(r),latest:r.latest,stats:r.stats,events:r.events.slice(-12)}:null; };
   window.jhSetKind=function(k){ if(!k) return; kind=k; renderTf(); if(lastBars.length) paint(lastBars); saveLay(); };
   window.jhSetMode=function(m){ if(!CHG.some(function(t){return t[0]===m;})) return false; mode=m; renderTf(); if(lastBars.length) paint(lastBars); return true; };
   window.jhGetView=function(){ return {symbol:active,tf:tf,kind:kind,mode:mode,scale:scaleMode}; };

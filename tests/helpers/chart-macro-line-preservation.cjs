@@ -759,7 +759,23 @@ function peelChartTabsHtml(raw,file){
 // after Global macro, the last of the world desks, before Auction; each with its click and its workspace entry (borrow-cost.html,
 // taiwan-revenue.html), and one cache-bust beside Fails to deliver's in each of chart.html's two script addresses. The newest layer: the
 // Fails to deliver peel takes it off first.
+// 2026-12-11: the desktop app, round 2 (Khalid: "push the right axis to the edge", line and bars that "dont change smoothly" in % change and
+// change, "add anything that would detect early trend reversal", and the volume "should preload on chart"): the right gap sized in bars,
+// change-mode price labels, every chart type drawn in the change modes with the volume pane under them, the early reversal radar and
+// its score pane, three window hooks for the desktop app; chart.html loads jh-chart-reversal.js and re-fetches the engine (&dsk) and the
+// watchlist. The exact replacements live in tests/fixtures/chart-desktop-round2/pairs.json. The newest layer: the bank tabs peel takes it off first.
+const deskRound2=require('../fixtures/chart-desktop-round2/pairs.json');
+function peelDesk(raw,file){
+ const row=deskRound2[file];
+ if(!row||hash(raw)!==row.after)return raw;
+ for(const [from,to] of row.pairs){assert.equal(raw.split(from).length,2,file+' desktop round 2 edit');raw=raw.replace(from,to);}
+ assert.equal(hash(raw),row.before,file);
+ return raw;
+}
+function peelDeskEngine(raw,file){return file==='jh-chart-engine.js'?peelDesk(raw,file):raw;}
+function peelDeskHtml(raw,file){return file==='chart.html'?peelDesk(raw,file):raw;}
 function peelBankTabsEngine(raw,file){
+ raw=peelDeskEngine(raw,file);
  const AFTER="e1dbfb39b52e95c9fce37ff9121093a305920a26d6632bbe204daab5b4a7c2e9";
  const BEFORE="261ed998e2e9589e0a01d22f97a2974161bd0f7d4f27d8cbd348614ea4cfd09c";
  const LINES=["      \"<button class='wsico wsdesk' id=btn-brw title='Borrow cost · what a short costs today: an indicative borrow fee and the shares on offer for about 19,000 US tickers, the dearest names and the fees on the move'><span class=g>Brw</span><span class=l>Borrow cost</span></button>\"+\n",
@@ -782,6 +798,7 @@ function peelBankTabsRail(raw,file){
  return raw;
 }
 function peelBankTabsHtml(raw,file){
+ raw=peelDeskHtml(raw,file);
  const AFTER="1470494ff6410a4fe93c82b0c3cb5609c082ead0006d7731be71c166368ebb8d";
  const BEFORE="aa80b878840313229187ab6c99c7ba17f3b443a90e63eabd9b204e8af0e1c2b2";
  const PAIRS=[["&im=20261130&ftd=20261203&bnk=20261207&marks=20261119", "&im=20261130&ftd=20261203&marks=20261119"], ["&im=20261130&ftd=20261203&bnk=20261207&us10y=20261021c", "&im=20261130&ftd=20261203&us10y=20261021c"]];
@@ -1075,4 +1092,4 @@ function normalize(raw,file){raw=peelHeldByFundsEngine(raw,file);raw=peelHeldByF
 const adaptations=require('../fixtures/chart-macro-line/test-adaptations.json');
 function normalizeLegacyTest(raw,file){const row=adaptations[file];if(!row||hash(raw)!==row.after_sha256)return raw;
  const old=fs.readFileSync(path.join(R,row.before_path),'utf8');assert.equal(hash(old),row.before_sha256,file);return old;}
-module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelBankTabsEngine,peelBankTabsRail,peelBankTabsHtml,peelFtdEngine,peelFtdRail,peelFtdHtml,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
+module.exports={normalize,normalizeLegacyTest,transition,adaptations,peelDeskEngine,peelDeskHtml,peelBankTabsEngine,peelBankTabsRail,peelBankTabsHtml,peelFtdEngine,peelFtdRail,peelFtdHtml,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
