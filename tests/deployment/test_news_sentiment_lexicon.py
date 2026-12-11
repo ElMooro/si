@@ -57,6 +57,11 @@ def test_score_headlines_shape_and_bounds():
         "Acme to present at conference",
     ], "Acme Corp", "ACME")
     assert suits["law_firm_notices"] == 3 and suits["headlines_scored"] == 2
+    other = tone.score_headlines([
+        "Kaplan Fox & Kilsheimer LLP is Investigating Once Upon a Farm, PBC (OFRM) for Possible Securities Law Violations",
+        "Fox ratings climb",
+    ], "Fox Corporation", "FOX")
+    assert other["law_firm_notices"] == 0 and other["signal"] == "bullish"
     assert tone.is_solicitation("Okta shares gain as investors cheer results") is False
     bearish = tone.score_headlines(["Acme misses estimates", "Acme cuts guidance"])
     assert bearish["signal"] == "bearish" and bearish["score"] == -1.0

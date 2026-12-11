@@ -29,6 +29,9 @@ Method (finance-headline-lexicon v1)
 * Words from the company's own name are ignored ("Expand Energy" is not
   "expand"), and law-firm press releases that solicit investors for a class
   action count once per stock, since the same suit is often posted many times.
+  A notice that does not name the stock (the feed sometimes files a firm's
+  notice about another company under a ticker that shares a word with the
+  firm's name, such as "Kaplan Fox" under FOX) is left out.
 """
 from __future__ import annotations
 
@@ -102,7 +105,7 @@ NEGATIONS = frozenset({"not", "no", "never", "without", "fails", "failed",
 _SOLICITATION = re.compile(
     r"(investors? who (lost|purchased|bought|acquired)|encourages? .{0,60}investors|alerts? investors|reminds? investors|"
     r"notifies .{0,40}investors|investor alert|shareholder alert|lead plaintiff|seek (a )?leadership role|"
-    r"secure counsel|important deadline|law firm|attorneys?|class action (lawsuit )?(filed|deadline|reminder))",
+    r"secure counsel|important deadline|law firm|attorneys?|securities law violations|on behalf of (investors|shareholders)|class action (lawsuit )?(filed|deadline|reminder))",
     re.IGNORECASE)
 _DATE_PREFIX = re.compile(r"^\[\d{4}-\d{2}-\d{2}\]\s*")
 _TOKEN = re.compile(r"[a-z0-9][a-z0-9'\-]*")
@@ -116,6 +119,26 @@ def is_solicitation(headline: str) -> bool:
     """A law-firm press release asking investors to join a suit."""
     text = _DATE_PREFIX.sub("", headline or "")
     return bool(_SOLICITATION.search(text))
+
+
+LAW_FIRMS = ("kaplan fox", "rosen law", "pomerantz", "bragar eagel", "levi & korsinsky",
+             "faruqi", "glancy prongay", "robbins geller", "bronstein", "gross law",
+             "schall law", "rosen, ", "sbs law", "johnson fistel", "hagens berman",
+             "bernstein liebhard", "portnoy law", "kessler topaz", "frank r. cruz")
+_GENERIC_NAME = frozenset({"inc", "corp", "corporation", "co", "company", "the", "group",
+                           "holdings", "ltd", "plc", "class", "a", "b", "c", "and", "&"})
+
+
+def names_stock(headline: str, name: str, symbol: str) -> bool:
+    """Does the headline name this stock, once law-firm names are removed?"""
+    text = _DATE_PREFIX.sub("", headline or "").lower()
+    for firm in LAW_FIRMS:
+        text = text.replace(firm, " ")
+    tokens = set(_TOKEN.findall(text))
+    if symbol and symbol.lower() in tokens:
+        return True
+    words = [w for w in _TOKEN.findall((name or "").lower()) if w not in _GENERIC_NAME]
+    return bool(words) and words[0] in tokens
 
 
 def headline_tone(headline: str, ignore: frozenset = frozenset()) -> dict:
@@ -181,10 +204,16 @@ def score_headlines(headlines: list[str], name: str = "", symbol: str = "") -> d
     kept, solicitations = [], 0
     for h in headlines:
         if is_solicitation(h):
+            if (name or symbol) and not names_stock(h, name, symbol):
+                continue
             solicitations += 1
             if solicitations > 1:
                 continue
         kept.append(h)
+    if not kept:
+        return {"score": 0.0, "signal": "neutral",
+                "reason": "no headline about this stock", "headlines_positive": 0,
+                "headlines_negative": 0, "headlines_scored": 0, "law_firm_notices": 0}
     tones = [headline_tone(h, ignore) for h in kept]
     score = sum(t["tone"] for t in tones) / len(tones)
     score = max(-1.0, min(1.0, score))
