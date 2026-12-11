@@ -2,35 +2,278 @@
 
 **Status:** success  
 **Duration:** 0.0s  
-**Finished:** 2026-12-11T03:30:32+00:00  
+**Finished:** 2026-12-11T03:32:09+00:00  
 
 ## Log
-- `03:30:32` top-level keys: ['alpha', 'avg_graded_wilson_lb', 'data_quality_flags', 'deprecated_signals', 'elapsed_s', 'generated_at', 'integrity', 'interpretation', 'method', 'n_deprecated', 'n_insufficient', 'n_outcomes_legacy', 'n_outcomes_neutral', 'n_outcomes_quarantined', 'n_outcomes_scanned', 'n_outcomes_scored', 'n_outcomes_unresolved', 'n_promoted', 'n_signals_graded', 'n_signals_tracked', 'outcome_source', 'promoted_signals', 'schema_version', 'scorecard', 'ssm_ok', 'ssm_writes', 'thresholds']
-- `03:30:32` generated_at=2026-12-11T03:28:29.992180+00:00 rows=462
-- `03:30:32` row keys: ['alpha_descriptive_status', 'alpha_eligibility_reason', 'alpha_hit_rate', 'alpha_mean_excess_pct', 'alpha_n', 'alpha_p_value', 'alpha_status', 'alpha_t_stat', 'alpha_validation_scope', 'avg_return_pct', 'by_regime', 'by_window', 'descriptive_status', 'edge_vs_coinflip_pct', 'grade', 'hit_rate', 'hits', 'info_ratio', 'n_legacy', 'n_neutral', 'n_quarantined', 'n_scored', 'n_total', 'n_unresolved', 'net_alpha_mean_excess_pct', 'net_alpha_t_stat', 'net_info_ratio', 'performance_multiplier', 'promotion_eligible', 'quarantine_reasons', 'signal_type', 'sizing_eligible', 'status', 'stored_flag_agreement', 'validation_scope', 'wilson_lb', 'wilson_ub']
-- `03:30:32` alpha verdicts: {'INSUFFICIENT': 462}
-- `03:30:32` status counts: {'INSUFFICIENT': 61, 'ACTIVE': 401}
+- `03:32:09` top-level keys: ['alpha', 'avg_graded_wilson_lb', 'data_quality_flags', 'deprecated_signals', 'elapsed_s', 'generated_at', 'integrity', 'interpretation', 'method', 'n_deprecated', 'n_insufficient', 'n_outcomes_legacy', 'n_outcomes_neutral', 'n_outcomes_quarantined', 'n_outcomes_scanned', 'n_outcomes_scored', 'n_outcomes_unresolved', 'n_promoted', 'n_signals_graded', 'n_signals_tracked', 'outcome_source', 'promoted_signals', 'schema_version', 'scorecard', 'ssm_ok', 'ssm_writes', 'thresholds']
+- `03:32:09` generated_at=2026-12-11T03:28:29.992180+00:00 rows=462
+- `03:32:09` row keys: ['alpha_descriptive_status', 'alpha_eligibility_reason', 'alpha_hit_rate', 'alpha_mean_excess_pct', 'alpha_n', 'alpha_p_value', 'alpha_status', 'alpha_t_stat', 'alpha_validation_scope', 'avg_return_pct', 'by_regime', 'by_window', 'descriptive_status', 'edge_vs_coinflip_pct', 'grade', 'hit_rate', 'hits', 'info_ratio', 'n_legacy', 'n_neutral', 'n_quarantined', 'n_scored', 'n_total', 'n_unresolved', 'net_alpha_mean_excess_pct', 'net_alpha_t_stat', 'net_info_ratio', 'performance_multiplier', 'promotion_eligible', 'quarantine_reasons', 'signal_type', 'sizing_eligible', 'status', 'stored_flag_agreement', 'validation_scope', 'wilson_lb', 'wilson_ub']
+- `03:32:09` alpha verdicts: {'ALPHA_PROVEN': 68, 'NO_ALPHA': 134, 'ALPHA_NEGATIVE': 175, 'INSUFFICIENT': 85}
+- `03:32:09` status counts: {'ACTIVE': 401, 'INSUFFICIENT': 61}
 ## ALPHA_PROVEN
 
+- `03:32:09` attention_distribution | n=4195 | hit=0.667 | LB=0.653 | alpha=4.857% t=24.3 | avg ret=-5.06
+- `03:32:09` attention_crowded | n=3027 | hit=0.637 | LB=0.62 | alpha=4.659% t=18.51 | avg ret=-4.66
+- `03:32:09` bottleneck_boom | n=2920 | hit=0.564 | LB=0.546 | alpha=1.707% t=7.69 | avg ret=2.02
+- `03:32:09` cycle_top | n=1789 | hit=0.649 | LB=0.627 | alpha=3.017% t=12.84 | avg ret=-3.12
+- `03:32:09` smart_money | n=1461 | hit=0.661 | LB=0.636 | alpha=11.022% t=23.32 | avg ret=9.67
+- `03:32:09` squeeze_risk | n=1091 | hit=0.632 | LB=0.603 | alpha=2.601% t=7.46 | avg ret=3.18
+- `03:32:09` earnings_confluence | n=1076 | hit=0.504 | LB=0.474 | alpha=0.956% t=3.27 | avg ret=1.36
+- `03:32:09` dist_composite | n=922 | hit=0.606 | LB=0.574 | alpha=1.751% t=4.37 | avg ret=-2.76
+- `03:32:09` eng:fundamentals | n=921 | hit=0.593 | LB=0.561 | alpha=1.343% t=4.67 | avg ret=2.41
+- `03:32:09` crisis_dfii10_vs_gld | n=867 | hit=0.757 | LB=0.727 | alpha=4.577% t=22.82 | avg ret=-3.59
+- `03:32:09` eng:flow-confluence | n=845 | hit=0.594 | LB=0.561 | alpha=1.585% t=5.16 | avg ret=2.67
+- `03:32:09` eng:theme-rotation | n=845 | hit=0.535 | LB=0.501 | alpha=1.173% t=3.15 | avg ret=2.4
+- `03:32:09` eng:secretary-latest | n=771 | hit=0.516 | LB=0.481 | alpha=1.519% t=4.04 | avg ret=2.26
+- `03:32:09` eng:convexity-scores | n=768 | hit=0.564 | LB=0.528 | alpha=1.022% t=3.31 | avg ret=2.01
+- `03:32:09` eng:deep-value-overlap | n=767 | hit=0.609 | LB=0.574 | alpha=1.961% t=6.3 | avg ret=2.79
+- `03:32:09` eng:short-interest | n=758 | hit=0.598 | LB=0.562 | alpha=1.736% t=5.84 | avg ret=2.76
+- `03:32:09` eng:scarcity-radar | n=734 | hit=0.593 | LB=0.557 | alpha=1.134% t=3.12 | avg ret=2.2
+- `03:32:09` eng:opportunities | n=708 | hit=0.597 | LB=0.561 | alpha=1.536% t=4.61 | avg ret=2.48
+- `03:32:09` eng:beta-laggards | n=707 | hit=0.638 | LB=0.602 | alpha=2.183% t=5.31 | avg ret=3.2
+- `03:32:09` eng:best-ideas | n=666 | hit=0.623 | LB=0.586 | alpha=1.844% t=5.57 | avg ret=2.73
+- `03:32:09` eng:chart-vision | n=657 | hit=0.589 | LB=0.551 | alpha=1.34% t=4.13 | avg ret=2.29
+- `03:32:09` eng:intraday-pulse | n=639 | hit=0.626 | LB=0.588 | alpha=3.057% t=7.03 | avg ret=4.11
+- `03:32:09` eng:kill-theses | n=636 | hit=0.604 | LB=0.565 | alpha=1.386% t=4.36 | avg ret=2.28
+- `03:32:09` eng:analyst-consensus | n=555 | hit=0.647 | LB=0.606 | alpha=1.888% t=5.73 | avg ret=2.81
+- `03:32:09` eng:bottleneck-boom | n=546 | hit=0.612 | LB=0.57 | alpha=1.68% t=3.89 | avg ret=2.68
+- `03:32:09` eng:smart-money-clusters | n=516 | hit=0.595 | LB=0.552 | alpha=1.748% t=3.84 | avg ret=2.6
+- `03:32:09` eng:stealth-accumulation | n=516 | hit=0.595 | LB=0.552 | alpha=1.748% t=3.84 | avg ret=2.6
+- `03:32:09` eng:commodity-curves | n=515 | hit=0.614 | LB=0.571 | alpha=1.027% t=3.94 | avg ret=1.8
+- `03:32:09` eng:sec-filing-diff | n=483 | hit=0.642 | LB=0.598 | alpha=1.598% t=4.3 | avg ret=2.39
+- `03:32:09` eng:capital-return | n=465 | hit=0.677 | LB=0.634 | alpha=3.849% t=9.6 | avg ret=4.73
+- `03:32:09` jh_fusion | n=465 | hit=0.551 | LB=0.505 | alpha=1.397% t=3.92 | avg ret=-0.84
+- `03:32:09` eng:buyback-yield-ranking | n=459 | hit=0.671 | LB=0.627 | alpha=2.444% t=6.04 | avg ret=3.42
+- `03:32:09` eng:ark-holdings | n=456 | hit=0.533 | LB=0.487 | alpha=1.724% t=2.62 | avg ret=2.55
+- `03:32:09` eng:magic-formula | n=447 | hit=0.577 | LB=0.531 | alpha=1.86% t=4.05 | avg ret=2.7
+- `03:32:09` eng:stock-valuations | n=447 | hit=0.53 | LB=0.484 | alpha=1.77% t=3.94 | avg ret=2.54
+- `03:32:09` eng:inventory-drawdown | n=444 | hit=0.646 | LB=0.601 | alpha=2.013% t=4.28 | avg ret=3.08
+- `03:32:09` eng:earnings-quality | n=438 | hit=0.584 | LB=0.538 | alpha=1.156% t=3.2 | avg ret=2.11
+- `03:32:09` eng:position-sizing | n=435 | hit=0.579 | LB=0.532 | alpha=1.431% t=3.1 | avg ret=1.98
+- `03:32:09` eng:patent-velocity | n=433 | hit=0.543 | LB=0.496 | alpha=1.705% t=3.47 | avg ret=2.5
+- `03:32:09` eng:supply-chain-linkage | n=432 | hit=0.593 | LB=0.546 | alpha=1.44% t=4.03 | avg ret=2.23
+- `03:32:09` eng:eva-spread | n=432 | hit=0.602 | LB=0.555 | alpha=1.378% t=3.94 | avg ret=2.2
+- `03:32:09` eng:factor-decomposition | n=432 | hit=0.597 | LB=0.55 | alpha=1.304% t=3.65 | avg ret=2.13
+- `03:32:09` eng:short-book | n=336 | hit=0.61 | LB=0.557 | alpha=1.775% t=2.81 | avg ret=3.23
+- `03:32:09` eng:merger-arb-risk | n=283 | hit=0.611 | LB=0.553 | alpha=1.793% t=4.53 | avg ret=1.74
+- `03:32:09` etf_distribution_rally | n=282 | hit=0.557 | LB=0.498 | alpha=1.7% t=3.48 | avg ret=-1.69
+- `03:32:09` eng:dealer-gex | n=279 | hit=0.591 | LB=0.533 | alpha=1.498% t=2.82 | avg ret=2.37
+- `03:32:09` eng:13f-positions | n=267 | hit=0.644 | LB=0.585 | alpha=2.896% t=6.81 | avg ret=3.23
+- `03:32:09` deep_value | n=255 | hit=0.91 | LB=0.868 | alpha=21.041% t=14.98 | avg ret=21.01
+- `03:32:09` eng:smart-money-names | n=252 | hit=0.627 | LB=0.566 | alpha=1.69% t=4.08 | avg ret=1.95
+- `03:32:09` hp_score | n=247 | hit=0.551 | LB=0.488 | alpha=3.778% t=4.87 | avg ret=3.58
+- `03:32:09` eng:carry-surface | n=226 | hit=0.655 | LB=0.591 | alpha=1.987% t=3.91 | avg ret=2.88
+- `03:32:09` eng:rating-change-cluster | n=184 | hit=0.63 | LB=0.559 | alpha=3.494% t=4.2 | avg ret=4.62
+- `03:32:09` eng:dollar-decisive-call | n=162 | hit=0.525 | LB=0.448 | alpha=1.429% t=3.07 | avg ret=1.88
+- `03:32:09` nobrainer_XLE | n=130 | hit=0.592 | LB=0.506 | alpha=8.332% t=5.74 | avg ret=8.8
+- `03:32:09` eng:floor-audit | n=120 | hit=0.5 | LB=0.412 | alpha=15.386% t=2.14 | avg ret=16.06
+- `03:32:09` eng:auction-decisive-call | n=108 | hit=0.491 | LB=0.398 | alpha=1.716% t=2.89 | avg ret=2.17
+- `03:32:09` eng:liquidity-decisive-call | n=108 | hit=0.491 | LB=0.398 | alpha=1.716% t=2.89 | avg ret=2.17
+- `03:32:09` eng:conviction-decisive-call | n=108 | hit=0.491 | LB=0.398 | alpha=1.716% t=2.89 | avg ret=2.17
+- `03:32:09` eng:compass-decisive-call | n=108 | hit=0.491 | LB=0.398 | alpha=1.716% t=2.89 | avg ret=2.17
+- `03:32:09` eng:retail-edges-decisive-call | n=108 | hit=0.5 | LB=0.407 | alpha=1.683% t=2.83 | avg ret=2.19
+- `03:32:09` eng:yield-curve-decisive-call | n=96 | hit=0.594 | LB=0.494 | alpha=2.622% t=4.06 | avg ret=2.98
+- `03:32:09` eng:vix-curve-decisive-call | n=96 | hit=0.594 | LB=0.494 | alpha=2.622% t=4.06 | avg ret=2.98
+- `03:32:09` nobrainer_ROBO | n=82 | hit=0.707 | LB=0.601 | alpha=5.037% t=3.79 | avg ret=5.57
+- `03:32:09` nobrainer_BOTZ | n=74 | hit=0.73 | LB=0.619 | alpha=4.359% t=3.97 | avg ret=5.25
+- `03:32:09` eng:quality-on-sale | n=54 | hit=0.759 | LB=0.631 | alpha=4.552% t=3.91 | avg ret=5.33
+- `03:32:09` eng:stablecoin-flow | n=54 | hit=0.537 | LB=0.406 | alpha=41.768% t=3.13 | avg ret=42.68
+- `03:32:09` eng:user-watchlist | n=54 | hit=0.704 | LB=0.572 | alpha=1.657% t=3.2 | avg ret=2.48
+- `03:32:09` eng:13f-desk | n=24 | hit=0.833 | LB=0.641 | alpha=3.405% t=2.89 | avg ret=4.8
 ## ALPHA_NEGATIVE
 
+- `03:32:09` compound | n=9157 | hit=0.477 | LB=0.466 | alpha=-2.261% t=-10.87 | avg ret=-1.48
+- `03:32:09` eps_velocity | n=7875 | hit=0.458 | LB=0.447 | alpha=-2.759% t=-8.34 | avg ret=-0.43
+- `03:32:09` best-setup-stack | n=6708 | hit=0.455 | LB=0.443 | alpha=-0.736% t=-4.92 | avg ret=-1.16
+- `03:32:09` alpha_scoreboard | n=5654 | hit=0.452 | LB=0.439 | alpha=-1.994% t=-12.34 | avg ret=-1.72
+- `03:32:09` attention_igniting | n=4926 | hit=0.393 | LB=0.379 | alpha=-4.456% t=-19.53 | avg ret=-4.69
+- `03:32:09` ma200_retest | n=4169 | hit=0.462 | LB=0.446 | alpha=-0.894% t=-6.55 | avg ret=-1.03
+- `03:32:09` correlation_break | n=3817 | hit=0.39 | LB=0.375 | alpha=-0.968% t=-14.89 | avg ret=-0.37
+- `03:32:09` ignition | n=3605 | hit=0.375 | LB=0.36 | alpha=-4.234% t=-20.24 | avg ret=-4.34
+- `03:32:09` apex_fusion | n=3452 | hit=0.488 | LB=0.471 | alpha=-0.149% t=-1.15 | avg ret=0.23
+- `03:32:09` etf_rotation | n=3434 | hit=0.51 | LB=0.493 | alpha=-0.143% t=-1.78 | avg ret=-0.62
+- `03:32:09` buyback_net_shrinker | n=3180 | hit=0.379 | LB=0.363 | alpha=-2.11% t=-8.97 | avg ret=-1.98
+- `03:32:09` eng:finviz-news | n=2715 | hit=0.504 | LB=0.485 | alpha=-1.099% t=-5.84 | avg ret=-0.11
+- `03:32:09` eng:stocktwits | n=2353 | hit=0.448 | LB=0.428 | alpha=-2.305% t=-8.36 | avg ret=-1.28
+- `03:32:09` eng:finviz-signals | n=2220 | hit=0.551 | LB=0.53 | alpha=-1.374% t=-6.22 | avg ret=-1.26
+- `03:32:09` insider_cluster | n=2108 | hit=0.421 | LB=0.4 | alpha=-7.944% t=-11.22 | avg ret=-7.04
+- `03:32:09` eng:narrative-vs-tape | n=2004 | hit=0.519 | LB=0.497 | alpha=-0.104% t=-0.52 | avg ret=0.83
+- `03:32:09` eng:insider-radar | n=1890 | hit=0.456 | LB=0.434 | alpha=-1.961% t=-5.99 | avg ret=-0.99
+- `03:32:09` congress-buy | n=1841 | hit=0.445 | LB=0.422 | alpha=-0.158% t=-0.72 | avg ret=-0.66
+- `03:32:09` eng:early-movers | n=1715 | hit=0.506 | LB=0.482 | alpha=-0.602% t=-2.6 | avg ret=0.27
+- `03:32:09` cycle_bottom | n=1622 | hit=0.431 | LB=0.407 | alpha=-2.576% t=-3.77 | avg ret=-2.78
+- `03:32:09` eng:finra-short | n=1607 | hit=0.519 | LB=0.495 | alpha=-0.144% t=-0.72 | avg ret=1.0
+- `03:32:09` retail_momentum | n=1537 | hit=0.39 | LB=0.366 | alpha=-5.207% t=-11.8 | avg ret=-4.71
+- `03:32:09` cannibals | n=1383 | hit=0.469 | LB=0.442 | alpha=-1.163% t=-3.82 | avg ret=-1.04
+- `03:32:09` short-book | n=1377 | hit=0.481 | LB=0.454 | alpha=-0.443% t=-1.27 | avg ret=0.67
+- `03:32:09` eng:earnings-tracker | n=1333 | hit=0.493 | LB=0.466 | alpha=-0.254% t=-0.89 | avg ret=0.82
+- `03:32:09` eng:retail-alerts | n=1326 | hit=0.479 | LB=0.452 | alpha=-1.137% t=-3.06 | avg ret=-0.02
+- `03:32:09` eng:options-analytics | n=1299 | hit=0.466 | LB=0.439 | alpha=-0.58% t=-1.96 | avg ret=-0.43
+- `03:32:09` eng:resilience | n=1281 | hit=0.47 | LB=0.443 | alpha=-0.571% t=-2.63 | avg ret=-0.34
+- `03:32:09` eng:index-recon | n=1248 | hit=0.454 | LB=0.427 | alpha=-2.087% t=-4.94 | avg ret=-2.17
+- `03:32:09` eng:talent-migration | n=1212 | hit=0.488 | LB=0.46 | alpha=-1.446% t=-3.61 | avg ret=-0.45
+- `03:32:09` shadow-atr-squeeze | n=1201 | hit=0.483 | LB=0.455 | alpha=-0.925% t=-2.79 | avg ret=-1.17
+- `03:32:09` eng:liquidity-capacity | n=1179 | hit=0.461 | LB=0.433 | alpha=-1.517% t=-2.64 | avg ret=-0.92
+- `03:32:09` divergence_extreme | n=1163 | hit=0.417 | LB=0.389 | alpha=-1.255% t=-9.37 | avg ret=-0.91
+- `03:32:09` eng:flow-lookthrough | n=1154 | hit=0.441 | LB=0.413 | alpha=-1.706% t=-6.88 | avg ret=-0.63
+- `03:32:09` eng:ipo-pipeline | n=1143 | hit=0.528 | LB=0.499 | alpha=-3.527% t=-6.83 | avg ret=-2.52
+- `03:32:09` eng:apex-fusion | n=1125 | hit=0.479 | LB=0.45 | alpha=-1.186% t=-4.19 | avg ret=-0.18
+- `03:32:09` eng:pump-mechanics | n=1113 | hit=0.508 | LB=0.478 | alpha=-0.411% t=-1.46 | avg ret=0.6
+- `03:32:09` eng:microcap-float-squeeze | n=1078 | hit=0.514 | LB=0.484 | alpha=-0.685% t=-1.72 | avg ret=0.49
+- `03:32:09` eng:theme-cascade-backtest | n=1019 | hit=0.457 | LB=0.427 | alpha=-2.257% t=-7.68 | avg ret=-1.09
+- `03:32:09` eng:momentum-breakout | n=978 | hit=0.444 | LB=0.413 | alpha=-2.253% t=-8.32 | avg ret=-1.07
+- `03:32:09` ma_cross | n=963 | hit=0.41 | LB=0.38 | alpha=-1.153% t=-3.04 | avg ret=-2.86
+- `03:32:09` eng:polygon-options-flow | n=939 | hit=0.527 | LB=0.495 | alpha=-0.38% t=-1.48 | avg ret=0.64
+- `03:32:09` eng:trade-journal | n=929 | hit=0.48 | LB=0.448 | alpha=-0.867% t=-3.08 | avg ret=0.17
+- `03:32:09` eng:deal-scanner | n=898 | hit=0.405 | LB=0.374 | alpha=-2.872% t=-3.94 | avg ret=-2.18
+- `03:32:09` eng:momentum-leaders | n=879 | hit=0.405 | LB=0.373 | alpha=-3.487% t=-9.64 | avg ret=-2.47
+- `03:32:09` momentum_gld | n=872 | hit=0.428 | LB=0.395 | alpha=-0.405% t=-5.19 | avg ret=-0.54
+- `03:32:09` eng:buzz-velocity | n=870 | hit=0.528 | LB=0.494 | alpha=-0.588% t=-2.13 | avg ret=0.41
+- `03:32:09` crisis_dfii10_vs_spy | n=867 | hit=0.348 | LB=0.317 | alpha=0.0% t=0.0 | avg ret=0.99
+- `03:32:09` eng:strategist | n=861 | hit=0.56 | LB=0.526 | alpha=-0.384% t=-1.24 | avg ret=0.67
+- `03:32:09` eng:lead-lag-graph | n=857 | hit=0.403 | LB=0.37 | alpha=-4.073% t=-9.07 | avg ret=-3.23
+- `03:32:09` eng:master-ranker | n=840 | hit=0.5 | LB=0.466 | alpha=-0.997% t=-2.69 | avg ret=0.04
+- `03:32:09` eng:upside-radar | n=830 | hit=0.433 | LB=0.399 | alpha=-3.818% t=-9.35 | avg ret=-2.76
+- `03:32:09` eng:pre-pump-signals | n=822 | hit=0.418 | LB=0.385 | alpha=-2.99% t=-11.05 | avg ret=-2.04
+- `03:32:09` macro_frontrun_sniffer_setup | n=821 | hit=0.379 | LB=0.346 | alpha=-1.116% t=-8.91 | avg ret=-1.27
+- `03:32:09` eng:retail-sentiment | n=816 | hit=0.488 | LB=0.454 | alpha=-1.02% t=-2.57 | avg ret=-0.15
+- `03:32:09` eng:etf-true-flows | n=816 | hit=0.517 | LB=0.483 | alpha=-0.296% t=-2.7 | avg ret=0.59
+- `03:32:09` eng:chokepoint | n=783 | hit=0.545 | LB=0.51 | alpha=-1.018% t=-2.89 | avg ret=-0.06
+- `03:32:09` eng:finnhub-signals | n=778 | hit=0.328 | LB=0.296 | alpha=-5.831% t=-13.02 | avg ret=-5.04
+- `03:32:09` eng:insider-trades | n=766 | hit=0.43 | LB=0.395 | alpha=-1.958% t=-4.81 | avg ret=-1.81
+- `03:32:09` eng:capital-flow | n=765 | hit=0.443 | LB=0.408 | alpha=-1.224% t=-3.67 | avg ret=-0.6
+- `03:32:09` eng:volatility-squeeze | n=741 | hit=0.509 | LB=0.473 | alpha=-1.256% t=-4.91 | avg ret=-0.02
+- `03:32:09` eng:alpha-council | n=740 | hit=0.427 | LB=0.392 | alpha=-1.122% t=-4.06 | avg ret=-2.03
+- `03:32:09` eng:ai-rerating-radar | n=737 | hit=0.354 | LB=0.32 | alpha=-4.702% t=-10.89 | avg ret=-3.81
+- `03:32:09` eng:ma-reversion | n=729 | hit=0.454 | LB=0.418 | alpha=-1.242% t=-3.82 | avg ret=-0.07
+- `03:32:09` eng:estimate-revisions | n=721 | hit=0.442 | LB=0.407 | alpha=-2.014% t=-4.4 | avg ret=-1.35
+- `03:32:09` eng:velocity-acceleration | n=713 | hit=0.44 | LB=0.404 | alpha=-2.094% t=-7.24 | avg ret=-0.71
+- `03:32:09` eng:search-attention | n=711 | hit=0.373 | LB=0.338 | alpha=-3.803% t=-7.89 | avg ret=-3.1
+- `03:32:09` eng:institutional-footprint | n=705 | hit=0.495 | LB=0.458 | alpha=-0.584% t=-2.01 | avg ret=0.42
+- `03:32:09` eng:earnings-pead | n=702 | hit=0.46 | LB=0.424 | alpha=-1.323% t=-3.64 | avg ret=-0.26
+- `03:32:09` eng:ai-infra-stack | n=702 | hit=0.266 | LB=0.235 | alpha=-9.548% t=-14.75 | avg ret=-8.67
+- `03:32:09` eng:supply-chain-graph | n=701 | hit=0.459 | LB=0.423 | alpha=-0.64% t=-1.34 | avg ret=0.01
+- `03:32:09` eng:political-trades | n=698 | hit=0.521 | LB=0.484 | alpha=-0.366% t=-1.18 | avg ret=0.54
+- `03:32:09` eng:deep-value | n=696 | hit=0.592 | LB=0.555 | alpha=-0.103% t=-0.46 | avg ret=0.93
+- `03:32:09` eng:attention-signals | n=687 | hit=0.364 | LB=0.329 | alpha=-4.868% t=-9.54 | avg ret=-3.95
+- `03:32:09` hot_money_inflow | n=679 | hit=0.564 | LB=0.527 | alpha=-1.347% t=-7.0 | avg ret=0.63
+- `03:32:09` eng:theme-cascade | n=671 | hit=0.504 | LB=0.466 | alpha=-1.698% t=-5.46 | avg ret=-0.28
+- `03:32:09` eng:compound-signals | n=663 | hit=0.498 | LB=0.46 | alpha=-1.139% t=-2.71 | avg ret=-0.25
+- `03:32:09` eng:future-intelligence | n=650 | hit=0.498 | LB=0.46 | alpha=-0.382% t=-1.1 | avg ret=0.49
+- `03:32:09` eng:ticker-trends | n=646 | hit=0.494 | LB=0.455 | alpha=-0.72% t=-1.56 | avg ret=0.16
+- `03:32:09` eng:squeeze-fuel | n=645 | hit=0.416 | LB=0.378 | alpha=-3.245% t=-6.65 | avg ret=-2.27
+- `03:32:09` eng:accumulation-radar | n=642 | hit=0.383 | LB=0.346 | alpha=-4.679% t=-10.6 | avg ret=-3.67
+- `03:32:09` deal-win | n=632 | hit=0.293 | LB=0.259 | alpha=-8.273% t=-9.44 | avg ret=-9.01
+- `03:32:09` eng:rotation-chains | n=628 | hit=0.455 | LB=0.417 | alpha=-1.322% t=-3.15 | avg ret=-0.35
+- `03:32:09` frontrun_sniffer_setup | n=621 | hit=0.406 | LB=0.368 | alpha=-2.046% t=-7.19 | avg ret=0.63
+- `03:32:09` sustained_target_equity | n=603 | hit=0.481 | LB=0.441 | alpha=-1.0% t=-4.96 | avg ret=-0.9
+- `03:32:09` etf_flow_extreme | n=600 | hit=0.493 | LB=0.453 | alpha=-0.186% t=-0.79 | avg ret=-0.56
+- `03:32:09` eng:theme-cascade-calibrated | n=591 | hit=0.506 | LB=0.466 | alpha=-1.92% t=-5.69 | avg ret=-0.53
+- `03:32:09` eng:ignition | n=588 | hit=0.471 | LB=0.431 | alpha=-1.393% t=-3.24 | avg ret=-0.46
+- `03:32:09` eng:insider-trades-full | n=576 | hit=0.405 | LB=0.365 | alpha=-1.572% t=-3.62 | avg ret=-1.55
+- `03:32:09` eng:backlog | n=564 | hit=0.48 | LB=0.44 | alpha=-0.562% t=-1.36 | avg ret=0.53
+- `03:32:09` eng:finviz-etf-flows | n=547 | hit=0.452 | LB=0.41 | alpha=-1.157% t=-3.56 | avg ret=-0.39
+- `03:32:09` eng:sector-rotation | n=544 | hit=0.553 | LB=0.511 | alpha=-0.351% t=-2.38 | avg ret=0.61
+- `03:32:09` eng:starmine | n=516 | hit=0.498 | LB=0.455 | alpha=-0.776% t=-2.05 | avg ret=0.22
+- `03:32:09` eng:credit-before-equity | n=495 | hit=0.485 | LB=0.441 | alpha=-0.868% t=-2.71 | avg ret=0.35
+- `03:32:09` eng:pump-radar-summary.plain | n=489 | hit=0.454 | LB=0.41 | alpha=-1.261% t=-3.49 | avg ret=-0.25
+- `03:32:09` eng:paper-book | n=480 | hit=0.485 | LB=0.441 | alpha=-0.892% t=-6.2 | avg ret=-0.16
+- `03:32:09` eng:allocator | n=476 | hit=0.46 | LB=0.416 | alpha=-0.729% t=-5.59 | avg ret=0.13
+- `03:32:09` eng:hiring-velocity | n=471 | hit=0.493 | LB=0.448 | alpha=-1.443% t=-2.51 | avg ret=-0.64
+- `03:32:09` eng:miss-calibrator-proposals | n=465 | hit=0.288 | LB=0.249 | alpha=-13.828% t=-7.7 | avg ret=-13.09
+- `03:32:09` eng:cascade-validation-log | n=461 | hit=0.471 | LB=0.426 | alpha=-1.993% t=-4.26 | avg ret=-0.93
+- `03:32:09` eng:forward-orders | n=456 | hit=0.461 | LB=0.415 | alpha=-0.646% t=-1.66 | avg ret=0.24
+- `03:32:09` eng:sector-tilt | n=454 | hit=0.526 | LB=0.48 | alpha=-0.468% t=-2.88 | avg ret=0.36
+- `03:32:09` eng:dividend-growth | n=448 | hit=0.569 | LB=0.523 | alpha=-0.193% t=-0.87 | avg ret=0.65
+- `03:32:09` eng:radar-backtest | n=447 | hit=0.367 | LB=0.324 | alpha=-4.889% t=-7.15 | avg ret=-3.71
+- `03:32:09` eng:insider-aggregate | n=446 | hit=0.424 | LB=0.379 | alpha=-1.644% t=-2.96 | avg ret=-1.09
+- `03:32:09` eng:trend-reversal | n=445 | hit=0.4 | LB=0.356 | alpha=-0.718% t=-1.84 | avg ret=-0.6
+- `03:32:09` cot_extreme | n=442 | hit=0.439 | LB=0.393 | alpha=-0.193% t=-0.79 | avg ret=-0.51
+- `03:32:09` eng:lobbying-intel | n=442 | hit=0.466 | LB=0.42 | alpha=-2.809% t=-3.9 | avg ret=-1.98
+- `03:32:09` eng:revenue-acceleration | n=441 | hit=0.562 | LB=0.516 | alpha=-0.285% t=-0.86 | avg ret=0.56
+- `03:32:09` eng:index-inclusion | n=438 | hit=0.42 | LB=0.375 | alpha=-2.661% t=-4.97 | avg ret=-1.84
+- `03:32:09` eng:market-map | n=435 | hit=0.432 | LB=0.386 | alpha=-2.919% t=-5.05 | avg ret=-2.07
+- `03:32:09` eng:simulated-portfolio | n=432 | hit=0.495 | LB=0.448 | alpha=-0.679% t=-1.36 | avg ret=0.13
+- `03:32:09` eng:correlation-surface | n=432 | hit=0.331 | LB=0.288 | alpha=-1.233% t=-12.69 | avg ret=-0.41
+- `03:32:09` eng:boom-radar | n=384 | hit=0.479 | LB=0.43 | alpha=-0.978% t=-1.74 | avg ret=0.23
+- `03:32:09` eng:cyclical-bagger | n=381 | hit=0.546 | LB=0.496 | alpha=-1.113% t=-2.4 | avg ret=-0.24
+- `03:32:09` crisis_broad_dollar_vs_eem | n=345 | hit=0.383 | LB=0.333 | alpha=-0.077% t=-0.44 | avg ret=1.66
+- `03:32:09` eng:etf-flows | n=344 | hit=0.436 | LB=0.385 | alpha=-1.067% t=-5.25 | avg ret=-0.38
+- `03:32:09` corr_break_composite_vs_vxx | n=342 | hit=0.202 | LB=0.163 | alpha=-3.728% t=-12.29 | avg ret=-3.53
+- `03:32:09` eng:supply-inflection | n=339 | hit=0.493 | LB=0.44 | alpha=-1.291% t=-3.0 | avg ret=-0.32
+- `03:32:09` nobrainer_SOXX | n=337 | hit=0.383 | LB=0.332 | alpha=-7.528% t=-8.91 | avg ret=-6.69
+- `03:32:09` eng:whales | n=336 | hit=0.429 | LB=0.377 | alpha=-1.948% t=-3.84 | avg ret=-0.88
+- `03:32:09` eng:asset-compass | n=331 | hit=0.245 | LB=0.201 | alpha=-2.228% t=-13.87 | avg ret=-1.07
+- `03:32:09` supply_bottleneck_early | n=322 | hit=0.307 | LB=0.26 | alpha=-7.436% t=-7.69 | avg ret=-9.24
+- `03:32:09` eng:congress-alpha | n=288 | hit=0.528 | LB=0.47 | alpha=-1.323% t=-2.66 | avg ret=-0.15
+- `03:32:09` nobrainer_SMH | n=285 | hit=0.319 | LB=0.268 | alpha=-9.44% t=-8.05 | avg ret=-8.72
+- `03:32:09` eng:rotation-dashboard | n=282 | hit=0.539 | LB=0.481 | alpha=-0.946% t=-4.93 | avg ret=0.17
+- `03:32:09` ps_value_momentum | n=274 | hit=0.507 | LB=0.448 | alpha=-1.04% t=-1.72 | avg ret=-1.26
+- `03:32:09` eng:rv-iv-scanner | n=270 | hit=0.507 | LB=0.448 | alpha=-0.92% t=-1.99 | avg ret=-0.11
+- `03:32:09` eng:insider-clusters-names | n=270 | hit=0.433 | LB=0.376 | alpha=-3.433% t=-4.87 | avg ret=-3.01
+- `03:32:09` eng:earnings-iv-crush | n=249 | hit=0.49 | LB=0.428 | alpha=-1.755% t=-3.15 | avg ret=-0.36
+- `03:32:09` eng:debate | n=249 | hit=0.482 | LB=0.421 | alpha=-2.047% t=-3.3 | avg ret=-1.04
+- `03:32:09` eng:smart-money-13f | n=247 | hit=0.389 | LB=0.33 | alpha=-2.743% t=-3.12 | avg ret=-1.82
+- `03:32:09` ma_reversion | n=241 | hit=0.515 | LB=0.452 | alpha=-0.75% t=-1.51 | avg ret=-1.21
+- `03:32:09` eng:meta-labeler | n=240 | hit=0.388 | LB=0.328 | alpha=-0.517% t=-1.26 | avg ret=-0.09
+- `03:32:09` eng:insider-buys-enriched | n=228 | hit=0.491 | LB=0.427 | alpha=-1.108% t=-1.44 | avg ret=0.05
+- `03:32:09` eng:eps-velocity-names | n=225 | hit=0.413 | LB=0.351 | alpha=-2.889% t=-3.25 | avg ret=-2.46
+- `03:32:09` eng:trade-tickets | n=224 | hit=0.504 | LB=0.439 | alpha=-1.711% t=-2.61 | avg ret=-0.3
+- `03:32:09` eng:momentum-names | n=219 | hit=0.251 | LB=0.198 | alpha=-8.525% t=-9.95 | avg ret=-8.2
+- `03:32:09` eng:bonds-decisive-call | n=189 | hit=0.196 | LB=0.145 | alpha=-1.167% t=-6.74 | avg ret=-0.72
+- `03:32:09` eng:sec-filings-intel | n=179 | hit=0.285 | LB=0.224 | alpha=-9.38% t=-7.51 | avg ret=-8.56
+- `03:32:09` nobrainer_AIQ | n=164 | hit=0.329 | LB=0.262 | alpha=-5.727% t=-4.28 | avg ret=-6.13
+- `03:32:09` eng:tail-risk | n=162 | hit=0.494 | LB=0.418 | alpha=-0.666% t=-4.97 | avg ret=0.14
+- `03:32:09` momentum_tlt | n=154 | hit=0.468 | LB=0.39 | alpha=-0.386% t=-2.53 | avg ret=-0.26
+- `03:32:09` eng:stock-buying | n=150 | hit=0.36 | LB=0.288 | alpha=-1.223% t=-2.24 | avg ret=-1.15
+- `03:32:09` eng:fortress | n=149 | hit=0.221 | LB=0.162 | alpha=-4.166% t=-7.33 | avg ret=-3.85
+- `03:32:09` nobrainer_OIH | n=139 | hit=0.187 | LB=0.131 | alpha=-14.32% t=-9.94 | avg ret=-14.21
+- `03:32:09` eng:lce-decisive-call | n=135 | hit=0.274 | LB=0.206 | alpha=-0.391% t=-1.28 | avg ret=0.06
+- `03:32:09` eng:fundamentals-decisive-call | n=135 | hit=0.333 | LB=0.259 | alpha=-0.974% t=-3.1 | avg ret=-0.52
+- `03:32:09` nobrainer_SLX | n=134 | hit=0.418 | LB=0.338 | alpha=-2.295% t=-2.44 | avg ret=-1.16
+- `03:32:09` eng:consumer-pulse-decisive-call | n=133 | hit=0.444 | LB=0.362 | alpha=-0.216% t=-0.76 | avg ret=0.21
+- `03:32:09` eng:pump-radar-summary | n=123 | hit=0.374 | LB=0.294 | alpha=-1.234% t=-1.65 | avg ret=-1.17
+- `03:32:09` eng:valuations-decisive-call | n=120 | hit=0.4 | LB=0.317 | alpha=-0.541% t=-1.41 | avg ret=-0.18
+- `03:32:09` ir_rrg_improving_to_leading | n=116 | hit=0.509 | LB=0.419 | alpha=-1.149% t=-1.99 | avg ret=-2.05
+- `03:32:09` eng:tradingview-notes | n=115 | hit=0.339 | LB=0.259 | alpha=-2.824% t=-2.29 | avg ret=-1.9
+- `03:32:09` eng:post-earnings-mean-rev | n=112 | hit=0.491 | LB=0.4 | alpha=-1.974% t=-3.84 | avg ret=-2.51
+- `03:32:09` eng:katlin | n=105 | hit=0.267 | LB=0.191 | alpha=-6.741% t=-7.37 | avg ret=-5.74
+- `03:32:09` eng:khalid-candidates | n=89 | hit=0.292 | LB=0.208 | alpha=-7.941% t=-4.46 | avg ret=-7.01
+- `03:32:09` eng:khalid | n=89 | hit=0.292 | LB=0.208 | alpha=-7.941% t=-4.46 | avg ret=-7.01
+- `03:32:09` nobrainer_PICK | n=84 | hit=0.381 | LB=0.284 | alpha=-2.899% t=-2.66 | avg ret=-2.11
+- `03:32:09` eng:desk-consensus | n=81 | hit=0.259 | LB=0.176 | alpha=-5.73% t=-4.25 | avg ret=-5.12
+- `03:32:09` eng:cftc-deep-view | n=75 | hit=0.467 | LB=0.358 | alpha=-0.71% t=-1.19 | avg ret=-0.65
+- `03:32:09` insider_cluster_decline | n=73 | hit=0.205 | LB=0.129 | alpha=-10.724% t=-5.03 | avg ret=-10.97
+- `03:32:09` eng:playbook-rules | n=72 | hit=0.514 | LB=0.401 | alpha=-5.222% t=-3.6 | avg ret=-4.3
+- `03:32:09` eng:theme-momentum | n=72 | hit=0.319 | LB=0.223 | alpha=-2.453% t=-4.76 | avg ret=-1.37
+- `03:32:09` inv:eng:finnhub-signals | n=57 | hit=0.474 | LB=0.35 | alpha=-2.515% t=-1.72 | avg ret=-3.51
+- `03:32:09` nobrainer_AMLP | n=51 | hit=0.333 | LB=0.22 | alpha=-4.515% t=-4.38 | avg ret=-2.99
+- `03:32:09` nobrainer_IYT | n=48 | hit=0.417 | LB=0.288 | alpha=-4.953% t=-3.04 | avg ret=-2.22
+- `03:32:09` nobrainer_SIL | n=45 | hit=0.022 | LB=0.004 | alpha=-23.3% t=-15.7 | avg ret=-22.29
+- `03:32:09` eng:reit-nav-discount | n=42 | hit=0.214 | LB=0.117 | alpha=-2.745% t=-7.07 | avg ret=-1.86
+- `03:32:09` nobrainer_REMX | n=38 | hit=0.053 | LB=0.015 | alpha=-26.866% t=-8.54 | avg ret=-24.66
+- `03:32:09` eng:bottom | n=36 | hit=0.028 | LB=0.005 | alpha=-10.373% t=-7.71 | avg ret=-9.02
+- `03:32:09` eng:credit-equity-divergence | n=33 | hit=0.485 | LB=0.325 | alpha=-0.37% t=-1.02 | avg ret=-0.19
+- `03:32:09` nobrainer_LIT | n=28 | hit=0.393 | LB=0.236 | alpha=-15.253% t=-2.71 | avg ret=-13.45
+- `03:32:09` eng:finviz-inst-flow | n=23 | hit=0.174 | LB=0.07 | alpha=-11.152% t=-4.66 | avg ret=-9.65
+- `03:32:09` eng:equity-tape-brief | n=23 | hit=0.174 | LB=0.07 | alpha=-11.152% t=-4.66 | avg ret=-9.65
 ## Unresolved (zero move) by type
 
-- `03:30:32` eng:finviz-signals unresolved=42 scored=2220
-- `03:30:32` eng:ipo-pipeline unresolved=32 scored=1143
-- `03:30:32` etf_rotation unresolved=26 scored=3434
-- `03:30:32` correlation_break unresolved=19 scored=3817
-- `03:30:32` eng:edgar-authority unresolved=16 scored=509
-- `03:30:32` eng:liquidity-capacity unresolved=16 scored=1179
-- `03:30:32` eng:insider-clusters unresolved=15 scored=792
-- `03:30:32` eng:insider-radar unresolved=14 scored=1890
-- `03:30:32` eng:tape-reader unresolved=13 scored=1532
-- `03:30:32` eng:talent-migration unresolved=11 scored=1212
-- `03:30:32` best-setup-stack unresolved=11 scored=6708
-- `03:30:32` eng:index-recon unresolved=10 scored=1248
+- `03:32:09` eng:finviz-signals unresolved=42 scored=2220
+- `03:32:09` eng:ipo-pipeline unresolved=32 scored=1143
+- `03:32:09` etf_rotation unresolved=26 scored=3434
+- `03:32:09` correlation_break unresolved=19 scored=3817
+- `03:32:09` eng:edgar-authority unresolved=16 scored=509
+- `03:32:09` eng:liquidity-capacity unresolved=16 scored=1179
+- `03:32:09` eng:insider-clusters unresolved=15 scored=792
+- `03:32:09` eng:insider-radar unresolved=14 scored=1890
+- `03:32:09` eng:tape-reader unresolved=13 scored=1532
+- `03:32:09` eng:talent-migration unresolved=11 scored=1212
+- `03:32:09` best-setup-stack unresolved=11 scored=6708
+- `03:32:09` eng:index-recon unresolved=10 scored=1248
 ## Sample row
 
-- `03:30:32` ```
+- `03:32:09` ```
 {"signal_type": "attention_distribution", "n_total": 4200, "n_scored": 4195, "n_neutral": 0, "n_legacy": 0, "n_unresolved": 0, "n_quarantined": 5, "quarantine_reasons": {"ungraded_split_basis_ambiguous": 5}, "hits": 2800, "hit_rate": 0.667, "wilson_lb": 0.653, "wilson_ub": 0.682, "edge_vs_coinflip_pct": 15.3, "avg_return_pct": -5.06, "stored_flag_agreement": 1.0, "grade": "A", "status": "ACTIVE", "descriptive_status": "PROMOTED", "validation_scope": "DESCRIPTIVE_VERIFIED_MARKS", "alpha_validation_scope": "NOT_OUT_OF_SAMPLE", "sizing_eligible": false, "promotion_eligible": false, "performance_multiplier": 1.0, "alpha_status": "INSUFFICIENT", "alpha_n": 4195, "alpha_mean_excess_pct": 4.857, "alpha_t_stat": 24.3, "info_ratio": 0.375, "alpha_hit_rate": 0.667, "alpha_p_value": 0.0, "net_alpha_mean_excess_pct": 4.557, "net_alpha_t_stat": 22.8, "net_info_ratio": 0.352, "by_window": {"day_10": {"n": 1500, "hit_rate": 0.629, "wilson_lb": 0.605}, "day_20": {"n": 1399, "hit_rate": 0.688, "wilson_lb": 0.664}, "day_30": {"n": 1296, "hit_rate": 0.689, "wilson_lb": 0.663}}, "by_regime": {"NEUTRAL": {"n": 1980, "hit_rate": 0.614, "wilson_lb": 0.592, "avg_return_pct": -1.59, "alpha_mean_excess_pct": 2.46}, "UNKNOWN": {"n": 1615, "hit_rate": 0.746, "wilson_lb": 0.724, "avg_return_pct": -10.47, "alpha_mean_excess_pct": 8.82}, "BULL": {"n": 480, "hit_rate": 0.65, "wilson_lb": 0.606, "avg_return_pct": -2.72, "alpha_mean_excess_pct": 2.51}, "BEAR": {"n": 120, "hit_rate": 0.567, "wilson_lb": 0.477, "avg_return_pct": 1.26, "alpha_mean_excess_pct": 0.39}}, "alpha_descriptive_status": "ALPHA_PROVEN", "alpha_eligibility_reason": "Independent effective sample and prospective validation protocol not established"}
 ```
-- `03:30:32` ✅ read only
+- `03:32:09` ✅ read only
