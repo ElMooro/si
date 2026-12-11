@@ -149,6 +149,12 @@ try {
   await T((t) => t.newChartTab('NVDA'));
   const ct = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.symbol === 'NVDA'); return x && !x.loading ? x : null; }, 30000, 700);
   check('a new chart tab opens for NVDA, labelled with its ticker', !!ct && ct.id !== 'chart' && /chart\.html#s=NVDA/.test(ct.url), ct);
+  const strip = await until(() => shell.evaluate(() => {
+    const box = document.getElementById('tabs').getBoundingClientRect();
+    const tabs = [...document.querySelectorAll('#tabs .tab, #tabs .newtab')].map(e => { const b = e.getBoundingClientRect(); return { t: (e.textContent || '').trim() || '+', in: b.width > 30 && b.left >= box.left - 0.5 && b.right <= box.right + 0.5 }; });
+    return tabs.some(x => /NVDA/.test(x.t)) ? tabs : null;
+  }), 15000, 500);
+  check('the tab strip shows the NVDA tab and the + button, in view', !!strip && strip.every(x => x.in) && strip.some(x => x.t === '+'), strip);
   if (ct) {
     const ok = await until(() => T((t, id) => t.execInTab(id, "typeof window.jhSetLayout==='function' && typeof window.jhToggleIndicator==='function' ? 'yes' : ''"), ct.id), 90000, 1000);
     check('the NVDA chart tab is a full chart', ok === 'yes');
