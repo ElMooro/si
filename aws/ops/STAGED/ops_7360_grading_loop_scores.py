@@ -26,8 +26,8 @@ def main():
         if rows:
             r.log("row keys: %s" % sorted(rows[0].keys()))
         def av(x):
-            a = x.get("alpha") or {}
-            return a if isinstance(a, dict) else {}
+            return {"verdict": x.get("alpha_descriptive_status"), "mean_excess_pct": x.get("alpha_mean_excess_pct"),
+                    "t_stat": x.get("alpha_t_stat"), "net": x.get("net_alpha_mean_excess_pct")}
         verdicts = {}
         for x in rows:
             v = av(x).get("verdict") or av(x).get("status") or x.get("alpha_status") or "?"
