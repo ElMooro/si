@@ -319,6 +319,24 @@ try {
     await T((t) => t.newChartTab('FRED:DGS10'));
     const gone = await until(async () => /DGS10/.test(await T((t) => t.briefFor())) && !(await T((t) => t.brief())), 15000);
     check('a chart the engines have no read on has no section', !!gone && (await shell.locator('.bhead').count()) === 0);
+
+    // ---- Smart money boards: the engine's daily lists in the menu; a row opens its chart ----
+    const bd = await until(async () => { const b = await T((t) => t.boards()); return b && b.boards && b.boards.length === 5 && b.boards.some(x => x.rows.length) ? b : null; }, 30000, 1000);
+    report.boards = bd && { asOf: bd.asOf, breadth: bd.breadth, boards: bd.boards.map(x => `${x.id} ${x.total}: ${x.rows.slice(0, 3).map(r => (r.t || r.name) + ' ' + r.value).join(', ')}`) };
+    check('the smart money boards load from the live engine', !!bd && !!bd.asOf && /stocks buying/.test(bd.breadth), report.boards);
+    await sleep(500);
+    await shell.locator('.sbt[data-sboard="buying"]').click();
+    await sleep(400);
+    const firstBuy = bd && (bd.boards.find(x => x.id === 'buying').rows[0] || {}).t;
+    check('the Buying list shows in the menu', (await shell.locator('.sb[data-chart]').count()) > 0 && (await shell.locator('.sb .st').first().textContent()) === firstBuy && (await T((t) => t.prefs())).smBoard === 'buying', firstBuy);
+    await shell.locator('.sec[data-sec="_boards"]').scrollIntoViewIfNeeded();
+    await windowShot('13-smart-money');
+    await shell.locator('.sb[data-chart]').first().click();
+    const opened = await until(async () => (await T((t) => t.briefFor())) === firstBuy, 20000);
+    check('a stock on the list opens its chart, and This stock follows it', !!opened, firstBuy);
+    await shell.locator('.sbt[data-sboard="assets"]').click();
+    await sleep(300);
+    check('the Assets list reads every asset class', (await shell.locator('.sb[data-href*="fp-assets"]').count()) > 0);
   }
 
   // ---- back to the chart with Ctrl+H, menu collapse ----

@@ -168,6 +168,25 @@ function briefSectionHtml() {
   const foot = `<div class="wfoot"><button data-wact="brief-alert" title="Set a price alert for ${esc(b.symbol)}">Price alert</button><button data-wact="brief-refresh" title="Read the engines again for ${esc(b.symbol)}">Refresh</button></div>`;
   return sectionHtml('_brief', title, 'engine', [], { keepEmpty: true, count: (b.rows || []).length, top: head + rows + empty + foot });
 }
+// Smart money boards: the engine's daily lists. A stock row opens its chart; Ctrl+click opens the engine's page on it.
+function boardsSectionHtml() {
+  const B = S.boards;
+  if (!B || !B.boards || !B.boards.length) return '';
+  const pick = B.boards.find(b => b.id === S.prefs.smBoard) || B.boards.find(b => b.rows.length) || B.boards[0];
+  const tabs = `<div class="sbtabs">${B.boards.map(b => `<button class="sbt${b === pick ? ' on' : ''}" data-sboard="${esc(b.id)}" title="${esc(b.title + ' (' + b.total + ')')}">${esc(b.label)}<b>${b.total}</b></button>`).join('')}</div>`;
+  const rows = pick.rows.map(r => {
+    const tip = r.t ? [r.t + (r.name ? ' · ' + r.name : ''), r.verdict ? r.verdict + ', score ' + r.value : 'score ' + r.value, r.sub, 'Click to open its chart. Ctrl+click for the full read.'].filter(Boolean).join('\n')
+      : [r.name + ': mean score ' + r.value, r.sub, 'Click for every asset.'].join('\n');
+    const attrs = r.t ? `data-chart="${esc(r.t)}" data-href="${esc(B.href + '?t=' + encodeURIComponent(r.t))}"` : `data-href="${esc(B.href + '#fp-assets')}"`;
+    return `<button class="sb tone-${esc(r.tone || 'none')}" ${attrs} title="${esc(tip)}"><i></i><span class="st">${esc(r.t || r.name)}</span>` +
+      `<span class="sn">${esc(r.t ? r.name : '')}</span><span class="sv">${esc(r.value)}</span>${r.sub ? `<span class="ss">${esc(r.sub)}</span>` : ''}</button>`;
+  }).join('');
+  const empty = rows ? '' : `<div class="wsub quiet">${pick.id === 'turned' ? 'No stock turned to buying or selling on the engine\'s last run.' : 'The engine left this list empty today.'}</div>`;
+  const more = pick.total > pick.rows.length ? `<button class="sbmore" data-href="${esc(B.href)}" title="Open the full lists">${pick.total - pick.rows.length} more on the page</button>` : '';
+  const head = B.breadth ? `<div class="wsub quiet" title="${esc('Engine day ' + B.asOf)}">${esc(B.breadth)}</div>` : '';
+  const foot = `<div class="wfoot"><button data-wact="boards-refresh" title="Read the engine again">Refresh</button>${B.asOf ? `<em title="${esc('Made ' + (B.generatedAt ? new Date(B.generatedAt).toLocaleString() : ''))}">engine day ${esc(B.asOf)}</em>` : ''}</div>`;
+  return sectionHtml('_boards', 'Smart money', 'flow', [], { keepEmpty: true, count: pick.total, top: head + tabs + rows + empty + more + foot });
+}
 function workspacesSectionHtml() {
   const list = S.prefs.workspaces || [];
   const ask = S.wsAsk ? `<form class="wsask"><input id="ws-name" maxlength="40" placeholder="Name, e.g. Morning macro" autocomplete="off"><button type="submit">Save</button></form>` : '';
@@ -185,6 +204,7 @@ function renderSidebar() {
   h += watchSectionHtml();
   h += alertsSectionHtml();
   h += briefSectionHtml();
+  h += boardsSectionHtml();
   h += favSectionHtml();
   const rec = (S.prefs.recent || []).map(itemFromId).filter(Boolean).slice(0, 6);
   h += sectionHtml('_recent', 'Recent', 'clock', rec);
@@ -322,6 +342,7 @@ document.addEventListener('click', (e) => {
     else if (a === 'pa-clear') jh.clearAlerts();
     else if (a === 'pa-check') jh.checkAlerts();
     else if (a === 'brief-refresh') jh.refreshBrief();
+    else if (a === 'boards-refresh') jh.refreshBoards();
     return;
   }
   const pa = tgt.closest('.pa[data-pa]');
@@ -329,9 +350,13 @@ document.addEventListener('click', (e) => {
   if (tgt.closest('.paask')) return;
   const wsr = tgt.closest('.wsr');
   if (wsr) { if (tgt.closest('.wsx')) jh.removeWorkspace(wsr.dataset.ws); else jh.openWorkspace(wsr.dataset.ws); return; }
+  const sbt = tgt.closest('.sbt[data-sboard]');
+  if (sbt) { S.prefs.smBoard = sbt.dataset.sboard; jh.setBoard(sbt.dataset.sboard); renderSidebar(); return; }
+  const sb = tgt.closest('.sb[data-chart]');
+  if (sb && !(e.ctrlKey || e.metaKey)) { jh.newChart(sb.dataset.chart); return; }
   const bc = tgt.closest('.wr.br[data-chart]');
   if (bc && !(e.ctrlKey || e.metaKey)) { jh.newChart(bc.dataset.chart); return; }
-  const wh = tgt.closest('.wr[data-href], .wc[data-href], .ev[data-href]');
+  const wh = tgt.closest('.wr[data-href], .wc[data-href], .ev[data-href], .sb[data-href], .sbmore[data-href]');
   if (wh) { jh.open({ type: 'page', href: wh.dataset.href }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   if (tgt.closest('.wsask')) return;
   const fp = tgt.closest('#fav-picker');
@@ -459,7 +484,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
 (async function boot() {
   const s = await jh.init();
   if (!s) return;
-  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts, brief: s.brief });
+  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts, brief: s.brief, boards: s.boards });
   document.body.classList.toggle('mac', s.platform === 'darwin');
   $('#layout-1').innerHTML = JHIcon('layout1'); $('#layout-2').innerHTML = JHIcon('layout2'); $('#layout-4').innerHTML = JHIcon('layout4'); $('#chart-menu').innerHTML = JHIcon('tools');
   applyPrefs(); renderSidebar(); renderTabs(); renderStatus(); renderTape();
@@ -469,6 +494,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
   jh.onWatch((w) => { S.watch = w; renderSidebar(); });
   jh.onTape((t) => { S.tape = t; renderTape(); });
   jh.onAlerts((a) => { S.alerts = a; renderSidebar(); });
+  jh.onBoards((b) => { S.boards = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onBrief((b) => { S.brief = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onPaAsk((q) => { S.paAsk = q || {}; S.wsAsk = false; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_alerts')) { jh.setSection('_alerts', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_alerts'); } renderSidebar(); const f = document.querySelector('.paask'); if (f) f.scrollIntoView({ block: 'nearest' }); });
   jh.onWsAsk(() => { S.wsAsk = true; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_ws')) { jh.setSection('_ws', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_ws'); } renderSidebar(); const f = document.querySelector('.wsask'); if (f) f.scrollIntoView({ block: 'nearest' }); });

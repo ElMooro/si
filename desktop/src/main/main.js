@@ -16,6 +16,7 @@ const { Watcher } = require('./watch');
 const WS = require('./workspaces');
 const { PriceAlerts, CHART_KEY } = require('./alerts');
 const { SymbolBrief } = require('./brief');
+const { SmartBoards } = require('./boards');
 
 if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
 if (process.platform === 'win32') app.setAppUserModelId('ai.justhodl.desktop');   // Windows toasts carry the app's name
@@ -53,6 +54,7 @@ let pendingLink = null;
 let watcher = null;
 let priceAlerts = null;
 let symbolBrief = null;
+let smartBoards = null;
 let briefFor = '';
 const shownToasts = [];   // e2e only: what the app showed as Windows toasts
 
@@ -126,6 +128,7 @@ function prefs() {
     favFilter: store.get('favFilter'),
     recent: store.get('recent'),
     deskOpens: store.get('deskOpens'),
+    smBoard: store.get('smBoard'),
     workspaces: (store.get('workspaces') || []).map(w => ({ name: w.name, tabs: w.urls.length, saved: w.saved })),
   };
 }
@@ -298,6 +301,8 @@ function alertsMenu() {
     { label: 'US releases and the Fed', type: 'radio', checked: st.remindScope === 'us', click: () => watcher && watcher.setRemindScope('us') },
     { label: 'Every country in the calendar', type: 'radio', checked: st.remindScope === 'all', click: () => watcher && watcher.setRemindScope('all') },
     { label: 'No reminders', type: 'radio', checked: st.remindScope === 'off', click: () => watcher && watcher.setRemindScope('off') },
+    { type: 'separator' },
+    { label: 'Smart money turns to buying or selling on a stock you chart or have an alert on', type: 'checkbox', checked: store.get('smTurnToasts') !== false, click: (mi) => store.set('smTurnToasts', mi.checked) },
     { type: 'separator' },
     { label: 'Price alerts (checked every minute, in the background)', enabled: false },
     { label: 'New price alert…', click: () => askAlert() },
@@ -473,6 +478,7 @@ function wireIpc() {
       watch: watcher ? watcher.state() : null, tape: watcher ? watcher.tape : null,
       alerts: priceAlerts ? priceAlerts.state() : null,
       brief: symbolBrief ? symbolBrief.state() : null,
+      boards: smartBoards ? smartBoards.state() : null,
     };
   });
   ipcMain.on('watch:refresh', (e) => { if (fromAppShell(e) && watcher) { watcher.refreshWatch().catch(() => {}); watcher.refreshTape().catch(() => {}); watcher.refreshCalendar().catch(() => {}); } });
@@ -482,6 +488,8 @@ function wireIpc() {
   ipcMain.on('pa:clear', (e) => { if (fromAppShell(e) && priceAlerts) priceAlerts.clearHit().catch(() => {}); });
   ipcMain.on('pa:check', (e) => { if (fromAppShell(e) && priceAlerts) priceAlerts.check().catch(() => {}); });
   ipcMain.on('pa:ask', (e, sym) => { if (fromAppShell(e)) askAlert(typeof sym === 'string' ? sym : ''); });
+  ipcMain.on('boards:refresh', (e) => { if (fromAppShell(e) && smartBoards) smartBoards.refresh().catch(() => {}); });
+  ipcMain.on('pref:smBoard', (e, v) => { if (fromAppShell(e) && /^[a-z]{1,12}$/.test(String(v || ''))) { store.set('smBoard', String(v)); send('prefs', prefs()); } });
   ipcMain.on('brief:refresh', (e) => { if (fromAppShell(e) && symbolBrief) symbolBrief.refresh().catch(() => {}); });
   ipcMain.on('ws:save', (e, name) => { if (fromAppShell(e)) saveWorkspace(WS.cleanName(name)); });
   ipcMain.on('ws:open', (e, name) => { if (fromAppShell(e)) { closePalette(); openWorkspace(String(name || '')); } });
@@ -634,6 +642,9 @@ app.whenReady().then(() => {
   priceAlerts.start();
   symbolBrief = new SymbolBrief({ fetchDoc, calendar: () => watcher && watcher.calendar, log, onChange: (b) => send('brief', b) });
   followChartSymbol();
+  smartBoards = new SmartBoards({ fetchDoc, store, notify: toast, log, onChange: (b) => send('boards', b),
+    symbols: () => chartSymbols().concat(priceAlerts ? priceAlerts.list().map(a => a.sym) : []) });
+  smartBoards.start();
 
   const link = pendingLink || process.argv.find(a => String(a).startsWith('justhodl://'));
   if (link) handleDeepLink(link);
@@ -683,9 +694,11 @@ app.whenReady().then(() => {
       brief: () => symbolBrief.state(),
       briefFor: () => briefFor,
       showBrief: (sym) => symbolBrief.show(sym),
+      boards: () => smartBoards.state(),
+      refreshBoards: () => smartBoards.refresh(),
     };
   }
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); });
+app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); });

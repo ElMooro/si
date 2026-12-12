@@ -55,6 +55,11 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
   XAUUSD, EURUSD, US10Y): smart money for that asset, CFTC futures positioning, ETF inflows and outflows and its
   biggest ETFs (click opens that ETF's chart). It follows the active chart tab; a page opened from it keeps it.
   Code: src/main/brief.js (symbol mapping and row builders unit tested).
+- **Smart money** (under This stock): the smart money footprints engine's daily lists. Turned (stocks that just
+  turned to buying or selling), Buying and Selling (several kinds of smart money agree), Insiders, and Assets (every
+  asset class). A stock opens its chart, Ctrl+click opens the engine's page on it. A Windows toast says when a stock
+  on an open chart or with a price alert turns to buying or selling (switch in the Alerts menu).
+  Code: src/main/boards.js (unit tested).
 - **Price alerts** (under Watch): the app checks prices itself every minute, in the background, for every symbol,
   whether or not its chart is open, and shows a Windows toast when a price reaches its level; clicking the toast
   opens that chart. "+ New" (or Ctrl+K "New price alert") takes a symbol, rises above / falls below / crosses, and
@@ -111,6 +116,7 @@ desktop/
     watch.js               market strip, Watch readings, what changed + toasts, release reminders (pure parts unit tested)
     workspaces.js          saved sets of tabs
     brief.js               "This stock / fund / market": engine reads for the chart's symbol (unit tested)
+    boards.js              "Smart money": the engine's daily lists and turn toasts (unit tested)
     alerts.js              background price alerts: price sources, the chart's saved alerts, hits + toasts (pure parts unit tested)
     updater.js             auto-update from S3 (electron-updater, generic feed)
     config.js              URLs and sizes: change them here only

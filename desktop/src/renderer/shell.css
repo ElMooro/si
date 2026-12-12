@@ -141,7 +141,7 @@ body.side-collapsed #stage { left: var(--side-c); }
 #fav-picker .fp-none.on, #fav-picker .fp-none:hover { border-color: #fff; color: var(--tx); }
 #fav-picker .fp-rm { display: block; margin-top: 8px; font-size: 11.5px; color: var(--tx3); }
 #fav-picker .fp-rm:hover { color: var(--bad, #f87171); }
-body.side-collapsed .fchips, body.side-collapsed #fav-picker { display: none; }
+body.side-collapsed .fchips, body.side-collapsed #fav-picker, body.side-collapsed .sbtabs { display: none; }
 
 /* ---------- Watch, Coming up, Workspaces (live readings from the engines) ---------- */
 .wr { display: grid; grid-template-columns: 10px 1fr; grid-template-rows: auto auto; column-gap: 9px; width: 100%; padding: 5px 8px 5px 12px; border-radius: 6px; text-align: left; }
@@ -191,6 +191,28 @@ body.side-collapsed .fchips, body.side-collapsed #fav-picker { display: none; }
 .wr.br { grid-template-rows: auto auto auto; }
 .wr.br i { grid-row: 1 / 4; }
 .wr .bs { grid-column: 2; font-size: 11px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Smart money boards ---------- */
+.sbtabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 8px 6px 12px; }
+.sbt { display: inline-flex; align-items: center; gap: 4px; height: 22px; padding: 0 7px; border-radius: 11px; border: 1px solid var(--line); color: var(--tx2); font-size: 11px; }
+.sbt b { font-weight: 500; color: var(--tx3); }
+.sbt:hover { border-color: var(--line2); color: var(--tx); }
+.sbt.on { border-color: var(--acc); background: var(--bg3); color: var(--tx); }
+.sbt.on b { color: var(--tx); }
+.sb { display: grid; grid-template-columns: 10px auto 1fr auto; grid-template-rows: auto auto; column-gap: 7px; align-items: center; width: 100%; padding: 3px 8px 3px 12px; border-radius: 6px; text-align: left; }
+.sb:hover { background: var(--bg2); }
+.sb i { grid-row: 1 / 3; width: 8px; height: 8px; border-radius: 50%; background: var(--tx3); }
+.sb.tone-good i { background: var(--acc); }
+.sb.tone-warn i { background: var(--warn); }
+.sb.tone-bad i { background: var(--bad); }
+.sb .st { color: var(--tx); font-weight: 600; font-size: 12.5px; white-space: nowrap; }
+.sb .sn { min-width: 0; font-size: 11.5px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sb .sv { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--tx2); }
+.sb.tone-good .sv { color: #86efac; }
+.sb.tone-bad .sv { color: #fca5a5; }
+.sb .ss { grid-column: 2 / 5; font-size: 11px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sbmore { width: 100%; text-align: left; padding: 3px 12px 3px 29px; font-size: 11.5px; color: var(--tx3); border-radius: 6px; }
+.sbmore:hover { color: var(--tx); background: var(--bg2); }
 
 /* ---------- Price alerts ---------- */
 .pa { cursor: pointer; display: grid; grid-template-columns: 10px 1fr 20px; grid-template-rows: auto auto; column-gap: 9px; align-items: center; width: 100%; padding: 4px 6px 4px 12px; border-radius: 6px; }
