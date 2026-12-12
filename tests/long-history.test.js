@@ -102,3 +102,14 @@ test('the chart draws from 1996 with recession bands, a log scale for the S&P 50
     if (key === 'btc') assert.ok(p.first >= '2014-09');
   }
 });
+
+test('the trend turns engine reads exactly the series the long view draws (aws/lambdas/justhodl-trend-turns/source/series.json)', () => {
+  const cat = JSON.parse(fs.readFileSync(path.join(__dirname, '../aws/lambdas/justhodl-trend-turns/source/series.json'), 'utf8')).series;
+  const byKey = Object.fromEntries(cat.map(s => [s.key, s]));
+  assert.deepEqual(Object.keys(byKey).sort(), Object.keys(L.SERIES).sort());
+  for (const [k, s] of Object.entries(L.SERIES)) {
+    for (const f of ['id', 'name', 'how', 'unit', 'bad']) assert.equal(byKey[k][f], s[f], k + '.' + f + ' differs; rerun the copy from jh-long-history.js');
+    const themes = Object.entries(L.THEMES).filter(([, ks]) => ks.includes(k)).map(([t]) => t);
+    assert.deepEqual(byKey[k].themes, themes, k + ' themes differ');
+  }
+});

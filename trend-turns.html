@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trend Turns · Every Measure's Change From a Year Earlier, Since 1996 · JustHodl.AI</title>
+<meta name="description" content="Every trend turn across 141 official measures of the economy and markets: where the change from a year earlier crossed zero and held, the ones still waiting, the ones losing steam, and the share of the economy improving month by month since 1996, tested against the S&amp;P 500. Updated daily.">
+<meta name="jh-primary-engine" content="justhodl-trend-turns">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🔄</text></svg>">
+<style>
+
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.ws-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.ws-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.ws-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.ws-status b{color:var(--txt)}
+.ws-warn{color:#e07a6a}
+.ws-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.ws-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.ws-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.ws-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.ws-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.ws-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.ws-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.ws-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.ws-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.ws-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.ws-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.ws-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.ws-legend span,.ws-tip span{display:inline-flex;align-items:center;gap:6px}
+.ws-legend i,.ws-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.ws-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.ws-tip b{color:var(--txt);font-weight:600}
+.ws-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.ws-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.ws-table th,table.ws-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ws-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.ws-table .l{text-align:left}
+table.ws-table tbody tr:hover{background:var(--panel2)}
+table.ws-table tr.ws-total td{border-top:1px solid var(--line2);color:var(--txt);font-weight:600}
+.ws-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.ws-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.ws-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.ws-btn:hover{border-color:var(--acc);color:var(--acc)}
+.ws-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.ws-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .ws-tv{font-size:18px}
+}
+.ws-meter{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#2B2820,#3A3628);margin:9px 0 4px}
+.ws-meter i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#c98500;box-shadow:0 0 0 2px #12110C}
+.ws-ml{font-size:10.5px;color:var(--dim);line-height:1.4}
+.ws-ids{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.ws-credits{margin-bottom:12px}
+.ws-ko{color:var(--faint);font-size:10.5px}
+.ws-barcell{width:22%;min-width:90px}
+.ws-bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:#c98500;vertical-align:middle}
+table.ws-table tr.ws-missing td{color:var(--faint);font-style:italic}
+details.ws-fine summary{cursor:pointer;color:var(--mute)}
+details.ws-fine ul{margin:6px 0 0;padding-left:18px}
+.ws-credit{color:var(--dim);font-size:11px;margin:6px 0 0;font-family:var(--mono)}
+.ws-credit a{color:var(--mute)}
+.ws-verdict{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:12px 14px;margin:0 0 10px}
+.ws-vv{font-family:var(--mono);font-size:19px;font-weight:600;margin:3px 0;color:var(--txt)}
+table.ws-table tr.ws-down td{color:#d9a48f}
+.ws-spans{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.ws-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.ws-chartwrap.ws-wide{grid-column:1/-1}
+.tt-good{color:#5cc8a8}.tt-bad{color:#e07a6a}.tt-up{color:#8fb3e8}.tt-down{color:#d9a14a}.tt-dim{color:var(--dim)}.tt-of{font-size:12px;color:var(--dim)}
+.tt-chip{display:inline-block;font-size:10px;padding:1px 6px;border-radius:9px;border:1px solid currentColor;margin-right:4px;font-family:var(--mono)}
+.tt-chip.tt-good{color:#5cc8a8}.tt-chip.tt-bad{color:#e07a6a}.tt-chip.tt-up{color:#8fb3e8}.tt-chip.tt-down{color:#d9a14a}
+.tt-name{background:none;border:0;color:var(--txt);font:inherit;padding:0;cursor:pointer;text-align:left}
+.tt-name:hover{color:var(--acc);text-decoration:underline}
+.tt-wait{color:var(--dim);font-size:10.5px;font-style:italic}
+table.ws-table tr.tt-pin td{background:var(--panel2);border-bottom:1px solid var(--line2)}
+table.ws-table tr.tt-group td{color:var(--acc);background:var(--panel);font-size:10.5px;letter-spacing:1px;text-transform:uppercase}
+table.ws-table tr.tt-stale td{color:var(--faint)}
+table.ws-table tr.tt-sub td{color:var(--mute)}
+td.tt-why{white-space:normal;min-width:220px;max-width:380px;color:var(--mute);font-size:11px}
+.tt-spark{display:block}
+.tt-chart{display:block;width:100%;height:auto}
+.tt-ax{fill:#8a836f;font-family:var(--mono);font-size:11px;paint-order:stroke;stroke:#14130f;stroke-width:3px}
+.tt-val{fill:#e8e2d4;font-family:var(--mono);font-size:12px;font-weight:600}
+#tt-long:not([hidden]){margin-top:14px}
+#tt-tiles{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+</style>
+</head>
+<body data-jh-no-long-history="1">
+<div class="container" id="tt-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Trend turns</h1>
+    <p class="subtitle">Every measure the engine pages chart since 1996, side by side: where its change from a year earlier crossed zero and held for three months (a trend turn), the ones that crossed lately and are still waiting, and the ones moving back toward zero. Above them, the share of the economy improving each month since 1996, which has leaned the right way on the S&amp;P 500's next year in both halves of the record. Green is good news, red bad news; for yields, currencies and oil, blue is up and gold is down. The S&amp;P 500 sits on top.</p>
+    <nav class="crumbs">
+      <a href="/manufacturing.html">manufacturing</a>
+      <a href="/industry-cycle.html">strong vs weak industries</a>
+      <a href="/unemployment.html">unemployment</a>
+      <a href="/global-cycle.html">global cycle</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ws-status" id="tt-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-glance" data-jh-sec="1">
+    <h2>At a glance <span class="sub">the S&amp;P 500 first</span></h2>
+    <div class="ws-tiles" id="tt-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-breadth" data-jh-sec="2">
+    <h2>How much of the economy is improving <span class="sub">share of measures whose year change got better over three months · three-month average · shaded: US recessions</span></h2>
+    <div class="ws-spans" data-jh-chrome="1"><span role="group" aria-label="How much history the charts show" class="ws-spans"><button type="button" class="ws-btn" data-tt-span="1996-01" aria-pressed="true">Since 1996</button><button type="button" class="ws-btn" data-tt-span="2006-01" aria-pressed="false">20 years</button><button type="button" class="ws-btn" data-tt-span="2016-01" aria-pressed="false">10 years</button><button type="button" class="ws-btn" data-tt-span="2021-01" aria-pressed="false">5 years</button></span><button type="button" class="ws-btn" data-tt-mkt="1" aria-pressed="false">Show markets</button></div>
+    <div class="ws-chartwrap" data-jh-chrome="1"><div id="tt-breadth"></div><div class="ws-tip" id="tt-tip"></div></div>
+    <p class="ws-fine">Rises in unemployment, claims, spreads, inflation and stress count as getting worse. Yields, currencies and oil count as neither and are left out. The thin line is each month; the thick line is the three-month average. Dashed lines mark 35% (weak) and 65% (strong).</p>
+  </section>
+
+  <section id="s-turns" data-jh-sec="3">
+    <h2>Turns to good and bad news <span class="sub">measures whose year change crossed zero and held, summed over six months</span></h2>
+    <div class="ws-chartwrap" data-jh-chrome="1"><div id="tt-turns"></div></div>
+  </section>
+
+  <section id="s-recent" data-jh-sec="4">
+    <h2>Every recent turn <span class="sub">newest first · a click opens the measure since 1996</span></h2>
+    <div class="ws-spans" data-jh-chrome="1" role="group" aria-label="How far back"><button type="button" class="ws-btn" data-tt-recent="3" aria-pressed="false">3 months</button><button type="button" class="ws-btn" data-tt-recent="6" aria-pressed="true">6 months</button><button type="button" class="ws-btn" data-tt-recent="12" aria-pressed="false">12 months</button></div>
+    <div class="ws-scroll" id="tt-recent" data-jh-chrome="1"></div>
+    <div id="tt-long" hidden></div>
+  </section>
+
+  <section id="s-steam" data-jh-sec="5">
+    <h2>Losing steam and gaining <span class="sub">the next turns may come from these</span></h2>
+    <div class="ws-two">
+      <div><h3 class="ws-h4">Losing steam: on one side of zero, moving back for three months or more</h3><div class="ws-scroll" id="tt-losing" data-jh-chrome="1"></div></div>
+      <div><h3 class="ws-h4">Gaining: on the bad side but improving for three months or more</h3><div class="ws-scroll" id="tt-gaining" data-jh-chrome="1"></div></div>
+    </div>
+  </section>
+
+  <section id="s-board" data-jh-sec="6">
+    <h2>Every measure <span class="sub">by theme · S&amp;P 500 first</span></h2>
+    <div class="ws-spans" data-jh-chrome="1" role="group" aria-label="Which measures"><button type="button" class="ws-btn" data-tt-board="all" aria-pressed="true">All</button><button type="button" class="ws-btn" data-tt-board="economy" aria-pressed="false">Economy</button><button type="button" class="ws-btn" data-tt-board="markets" aria-pressed="false">Markets</button><button type="button" class="ws-btn" data-tt-board="waiting" aria-pressed="false">Waiting</button><button type="button" class="ws-btn" data-tt-board="losing_steam" aria-pressed="false">Losing steam</button><button type="button" class="ws-btn" data-tt-board="gaining" aria-pressed="false">Gaining</button></div>
+    <div class="ws-scroll" id="tt-board" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-test" data-jh-sec="7">
+    <h2>Does the share improving say anything about stocks? <span class="sub">checked on 1996 to 2009 and again on 2010 to 2025</span></h2>
+    <div id="tt-test" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="8">
+    <h2>Whose figures these are</h2>
+    <div id="tt-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-long-history.js?v=20261212c"></script>
+<script src="/jh-trend-turns.js?v=20261212a"></script>
+<script>
+  (function () { if (window.JHTrendTurns) window.JHTrendTurns.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

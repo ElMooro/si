@@ -1,0 +1,1732 @@
+{
+ "version": "1.0.1",
+ "note": "Copied from jh-long-history.js SERIES and THEMES; tests/long-history.test.js checks they match.",
+ "series": [
+  {
+   "key": "spx",
+   "id": "YF:^GSPC",
+   "name": "S&P 500",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "note": "Month-end close.",
+   "themes": [
+    "stocks",
+    "tech",
+    "growth",
+    "industry",
+    "labor",
+    "inflation",
+    "ppi",
+    "housing",
+    "consumer",
+    "rates",
+    "curve",
+    "credit",
+    "stress",
+    "liquidity",
+    "funding",
+    "banks",
+    "dollar",
+    "commodities",
+    "metals",
+    "energy",
+    "crypto",
+    "trade",
+    "freight",
+    "fiscal",
+    "recession",
+    "world",
+    "europe",
+    "asia",
+    "sectors",
+    "earnings",
+    "bonds",
+    "uncertainty"
+   ]
+  },
+  {
+   "key": "ndx",
+   "id": "FRED:NASDAQCOM",
+   "name": "Nasdaq Composite",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "note": "Month average of daily closes.",
+   "themes": [
+    "stocks",
+    "tech",
+    "crypto",
+    "earnings"
+   ]
+  },
+  {
+   "key": "rut",
+   "id": "YF:^RUT",
+   "name": "Russell 2000 (small companies)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": [
+    "stocks"
+   ]
+  },
+  {
+   "key": "sox",
+   "id": "YF:^SOX",
+   "name": "Philadelphia semiconductor index",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": [
+    "tech"
+   ]
+  },
+  {
+   "key": "vix",
+   "id": "FRED:VIXCLS",
+   "name": "VIX (expected S&P 500 swings)",
+   "how": "pts",
+   "kind": "line",
+   "unit": "lvl",
+   "bad": "up",
+   "themes": [
+    "stocks",
+    "stress",
+    "uncertainty"
+   ]
+  },
+  {
+   "key": "dji",
+   "id": "YF:^DJI",
+   "name": "Dow Jones Industrial Average",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": []
+  },
+  {
+   "key": "indpro",
+   "id": "FRED:INDPRO",
+   "name": "Industrial production",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "note": "Index, 2017 = 100.",
+   "themes": [
+    "growth",
+    "industry",
+    "freight"
+   ]
+  },
+  {
+   "key": "ipman",
+   "id": "FRED:IPMAN",
+   "name": "Manufacturing output",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "themes": [
+    "industry"
+   ]
+  },
+  {
+   "key": "tcu",
+   "id": "FRED:TCU",
+   "name": "Capacity in use, all industry",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "themes": [
+    "industry"
+   ]
+  },
+  {
+   "key": "cfnai",
+   "id": "FRED:CFNAI",
+   "name": "Chicago Fed national activity index",
+   "how": "pts",
+   "kind": "zero",
+   "unit": "lvl",
+   "note": "Above zero means growth above trend.",
+   "themes": [
+    "growth"
+   ]
+  },
+  {
+   "key": "gdp",
+   "id": "FRED:GDPC1",
+   "name": "Real GDP",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$B",
+   "note": "Quarterly, inflation-adjusted.",
+   "themes": [
+    "growth",
+    "earnings"
+   ]
+  },
+  {
+   "key": "retail",
+   "id": "FRED:RSAFS",
+   "name": "Retail sales",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$M",
+   "note": "Starts 1992.",
+   "themes": [
+    "growth",
+    "consumer"
+   ]
+  },
+  {
+   "key": "durable",
+   "id": "FRED:DGORDER",
+   "name": "Durable goods orders",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$M",
+   "themes": []
+  },
+  {
+   "key": "coreorders",
+   "id": "FRED:NEWORDER",
+   "name": "Core capital goods orders",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$M",
+   "note": "Nondefense, excluding aircraft: business spending plans.",
+   "themes": [
+    "growth"
+   ]
+  },
+  {
+   "key": "mfgorders",
+   "id": "FRED:AMTMNO",
+   "name": "Manufacturers' new orders",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$M",
+   "themes": [
+    "industry"
+   ]
+  },
+  {
+   "key": "backlog",
+   "id": "FRED:AMTMUO",
+   "name": "Unfilled orders (backlog)",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$M",
+   "themes": [
+    "industry"
+   ]
+  },
+  {
+   "key": "invsales",
+   "id": "FRED:ISRATIO",
+   "name": "Business inventories to sales",
+   "how": "pts",
+   "kind": "line",
+   "unit": "x",
+   "bad": "up",
+   "themes": [
+    "industry"
+   ]
+  },
+  {
+   "key": "semis",
+   "id": "FRED:IPG3344S",
+   "name": "Semiconductor production",
+   "how": "pct",
+   "kind": "log",
+   "unit": "idx",
+   "themes": [
+    "tech"
+   ]
+  },
+  {
+   "key": "profits",
+   "id": "FRED:CP",
+   "name": "Corporate profits after tax",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$B",
+   "note": "Quarterly.",
+   "themes": [
+    "earnings"
+   ]
+  },
+  {
+   "key": "unrate",
+   "id": "FRED:UNRATE",
+   "name": "Unemployment rate",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "up",
+   "themes": [
+    "labor",
+    "recession"
+   ]
+  },
+  {
+   "key": "payems",
+   "id": "FRED:PAYEMS",
+   "name": "Payroll jobs",
+   "how": "pct",
+   "kind": "line",
+   "unit": "k",
+   "themes": [
+    "labor"
+   ]
+  },
+  {
+   "key": "claims",
+   "id": "FRED:ICSA",
+   "name": "Initial jobless claims",
+   "how": "pct",
+   "kind": "line",
+   "unit": "n",
+   "bad": "up",
+   "note": "Weekly, averaged to months.",
+   "themes": [
+    "labor",
+    "recession"
+   ]
+  },
+  {
+   "key": "ccsa",
+   "id": "FRED:CCSA",
+   "name": "Continuing jobless claims",
+   "how": "pct",
+   "kind": "line",
+   "unit": "n",
+   "bad": "up",
+   "themes": [
+    "labor"
+   ]
+  },
+  {
+   "key": "openings",
+   "id": "FRED:JTSJOL",
+   "name": "Job openings",
+   "how": "pct",
+   "kind": "line",
+   "unit": "k",
+   "note": "Starts December 2000.",
+   "themes": [
+    "labor"
+   ]
+  },
+  {
+   "key": "sahm",
+   "id": "FRED:SAHMREALTIME",
+   "name": "Sahm rule recession gauge",
+   "how": "pts",
+   "kind": "line",
+   "unit": "pts",
+   "bad": "up",
+   "note": "0.5 or more has marked every recession since 1970.",
+   "themes": [
+    "labor",
+    "recession"
+   ]
+  },
+  {
+   "key": "wages",
+   "id": "FRED:AHETPI",
+   "name": "Hourly pay, production workers",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$",
+   "themes": [
+    "labor"
+   ]
+  },
+  {
+   "key": "mfgjobs",
+   "id": "FRED:MANEMP",
+   "name": "Manufacturing jobs",
+   "how": "pct",
+   "kind": "line",
+   "unit": "k",
+   "themes": [
+    "industry"
+   ]
+  },
+  {
+   "key": "temps",
+   "id": "FRED:TEMPHELPS",
+   "name": "Temporary help jobs",
+   "how": "pct",
+   "kind": "line",
+   "unit": "k",
+   "note": "Often turns before total payrolls.",
+   "themes": [
+    "labor"
+   ]
+  },
+  {
+   "key": "cpi",
+   "id": "FRED:CPIAUCSL",
+   "name": "Consumer prices (CPI)",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "bad": "up",
+   "themes": [
+    "inflation",
+    "ppi"
+   ]
+  },
+  {
+   "key": "corecpi",
+   "id": "FRED:CPILFESL",
+   "name": "Core consumer prices",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "bad": "up",
+   "themes": [
+    "inflation"
+   ]
+  },
+  {
+   "key": "corepce",
+   "id": "FRED:PCEPILFE",
+   "name": "Core PCE prices (the Fed's gauge)",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "bad": "up",
+   "themes": [
+    "inflation"
+   ]
+  },
+  {
+   "key": "ppi",
+   "id": "FRED:PPIACO",
+   "name": "Producer prices, all commodities",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "bad": "up",
+   "themes": [
+    "inflation",
+    "ppi"
+   ]
+  },
+  {
+   "key": "ppifg",
+   "id": "FRED:WPSFD4131",
+   "name": "Producer prices, finished goods",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "bad": "up",
+   "themes": [
+    "ppi"
+   ]
+  },
+  {
+   "key": "mich",
+   "id": "FRED:MICH",
+   "name": "Expected inflation, next year (Michigan)",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "up",
+   "themes": [
+    "inflation"
+   ]
+  },
+  {
+   "key": "shelter",
+   "id": "FRED:CUSR0000SAH1",
+   "name": "Shelter prices",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "bad": "up",
+   "themes": [
+    "inflation"
+   ]
+  },
+  {
+   "key": "starts",
+   "id": "FRED:HOUST",
+   "name": "Housing starts",
+   "how": "pct",
+   "kind": "line",
+   "unit": "k",
+   "themes": [
+    "housing"
+   ]
+  },
+  {
+   "key": "permits",
+   "id": "FRED:PERMIT",
+   "name": "Building permits",
+   "how": "pct",
+   "kind": "line",
+   "unit": "k",
+   "themes": [
+    "housing"
+   ]
+  },
+  {
+   "key": "caseshiller",
+   "id": "FRED:CSUSHPINSA",
+   "name": "Home prices (Case-Shiller national)",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "themes": [
+    "housing"
+   ]
+  },
+  {
+   "key": "newhomes",
+   "id": "FRED:HSN1F",
+   "name": "New home sales",
+   "how": "pct",
+   "kind": "line",
+   "unit": "k",
+   "themes": [
+    "housing"
+   ]
+  },
+  {
+   "key": "mortgage",
+   "id": "FRED:MORTGAGE30US",
+   "name": "30-year mortgage rate",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "up",
+   "themes": [
+    "housing"
+   ]
+  },
+  {
+   "key": "sentiment",
+   "id": "FRED:UMCSENT",
+   "name": "Consumer sentiment (Michigan)",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "themes": [
+    "consumer"
+   ]
+  },
+  {
+   "key": "pce",
+   "id": "FRED:PCE",
+   "name": "Consumer spending",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$B",
+   "themes": [
+    "consumer"
+   ]
+  },
+  {
+   "key": "credit",
+   "id": "FRED:TOTALSL",
+   "name": "Consumer credit",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$M",
+   "themes": [
+    "consumer"
+   ]
+  },
+  {
+   "key": "ccdelinq",
+   "id": "FRED:DRCCLACBS",
+   "name": "Credit card delinquency rate",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "up",
+   "note": "Quarterly, banks.",
+   "themes": [
+    "consumer"
+   ]
+  },
+  {
+   "key": "saving",
+   "id": "FRED:PSAVERT",
+   "name": "Personal saving rate",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "none",
+   "themes": [
+    "consumer"
+   ]
+  },
+  {
+   "key": "dgs10",
+   "id": "FRED:DGS10",
+   "name": "10-year Treasury yield",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "none",
+   "themes": [
+    "rates",
+    "curve",
+    "fiscal",
+    "bonds"
+   ]
+  },
+  {
+   "key": "dgs2",
+   "id": "FRED:DGS2",
+   "name": "2-year Treasury yield",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "none",
+   "themes": [
+    "rates",
+    "curve"
+   ]
+  },
+  {
+   "key": "dgs30",
+   "id": "FRED:DGS30",
+   "name": "30-year Treasury yield",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "note": "Not issued from 2002 to 2006.",
+   "bad": "none",
+   "themes": [
+    "bonds"
+   ]
+  },
+  {
+   "key": "t10y2y",
+   "id": "FRED:T10Y2Y",
+   "name": "Yield curve: 10-year minus 2-year",
+   "how": "pts",
+   "kind": "zero",
+   "unit": "pp",
+   "note": "Below zero (inverted) has come before every recession since 1976.",
+   "bad": "none",
+   "themes": [
+    "rates",
+    "curve"
+   ]
+  },
+  {
+   "key": "t10y3m",
+   "id": "FRED:T10Y3M",
+   "name": "Yield curve: 10-year minus 3-month",
+   "how": "pts",
+   "kind": "zero",
+   "unit": "pp",
+   "bad": "none",
+   "themes": [
+    "rates",
+    "curve",
+    "stress",
+    "recession"
+   ]
+  },
+  {
+   "key": "dff",
+   "id": "FRED:DFF",
+   "name": "Fed funds rate",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "none",
+   "themes": [
+    "rates",
+    "funding"
+   ]
+  },
+  {
+   "key": "tbill",
+   "id": "FRED:TB3MS",
+   "name": "3-month Treasury bill",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "none",
+   "themes": [
+    "funding"
+   ]
+  },
+  {
+   "key": "real10",
+   "id": "FRED:DFII10",
+   "name": "10-year real yield (TIPS)",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "note": "Starts 2003.",
+   "bad": "none",
+   "themes": [
+    "rates"
+   ]
+  },
+  {
+   "key": "termprem",
+   "id": "FRED:THREEFYTP10",
+   "name": "10-year term premium (Kim-Wright)",
+   "how": "pts",
+   "kind": "zero",
+   "unit": "pp",
+   "bad": "none",
+   "themes": [
+    "rates",
+    "curve"
+   ]
+  },
+  {
+   "key": "breakeven",
+   "id": "FRED:T10YIE",
+   "name": "10-year breakeven inflation",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "note": "Starts 2003.",
+   "bad": "none",
+   "themes": [
+    "inflation"
+   ]
+  },
+  {
+   "key": "hy",
+   "id": "FRED:BAMLH0A0HYM2",
+   "name": "High-yield bond spread",
+   "how": "pts",
+   "kind": "line",
+   "unit": "pp",
+   "bad": "up",
+   "note": "ICE BofA, over Treasuries. Starts December 1996.",
+   "themes": [
+    "credit",
+    "stress",
+    "bonds"
+   ]
+  },
+  {
+   "key": "ig",
+   "id": "FRED:BAMLC0A0CM",
+   "name": "Investment-grade bond spread",
+   "how": "pts",
+   "kind": "line",
+   "unit": "pp",
+   "bad": "up",
+   "note": "ICE BofA. Starts December 1996.",
+   "themes": [
+    "credit"
+   ]
+  },
+  {
+   "key": "ccc",
+   "id": "FRED:BAMLH0A3HYC",
+   "name": "CCC-rated bond spread",
+   "how": "pts",
+   "kind": "line",
+   "unit": "pp",
+   "bad": "up",
+   "note": "Weakest borrowers. Starts December 1996.",
+   "themes": [
+    "credit"
+   ]
+  },
+  {
+   "key": "baa",
+   "id": "FRED:BAA10Y",
+   "name": "Baa corporate yield over 10-year",
+   "how": "pts",
+   "kind": "line",
+   "unit": "pp",
+   "bad": "up",
+   "themes": [
+    "credit"
+   ]
+  },
+  {
+   "key": "emspread",
+   "id": "FRED:BAMLEMCBPIOAS",
+   "name": "Emerging market corporate spread",
+   "how": "pts",
+   "kind": "line",
+   "unit": "pp",
+   "bad": "up",
+   "note": "Starts 1998.",
+   "themes": []
+  },
+  {
+   "key": "nfci",
+   "id": "FRED:NFCI",
+   "name": "Chicago Fed financial conditions",
+   "how": "pts",
+   "kind": "zero",
+   "unit": "lvl",
+   "bad": "up",
+   "note": "Above zero means tighter than average.",
+   "themes": [
+    "credit",
+    "stress",
+    "liquidity"
+   ]
+  },
+  {
+   "key": "stlfsi",
+   "id": "FRED:STLFSI4",
+   "name": "St. Louis Fed financial stress",
+   "how": "pts",
+   "kind": "zero",
+   "unit": "lvl",
+   "bad": "up",
+   "themes": [
+    "stress",
+    "funding",
+    "uncertainty"
+   ]
+  },
+  {
+   "key": "lending",
+   "id": "FRED:DRTSCILM",
+   "name": "Banks tightening business loans",
+   "how": "pts",
+   "kind": "zero",
+   "unit": "%",
+   "bad": "up",
+   "note": "Net share of banks, quarterly survey.",
+   "themes": [
+    "credit",
+    "banks"
+   ]
+  },
+  {
+   "key": "walcl",
+   "id": "FRED:WALCL",
+   "name": "Fed balance sheet",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$M",
+   "note": "Starts December 2002.",
+   "themes": [
+    "liquidity"
+   ]
+  },
+  {
+   "key": "m2",
+   "id": "FRED:M2SL",
+   "name": "M2 money supply",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$B",
+   "themes": [
+    "liquidity",
+    "banks",
+    "crypto"
+   ]
+  },
+  {
+   "key": "tga",
+   "id": "FRED:WTREGEN",
+   "name": "Treasury cash at the Fed (TGA)",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$M",
+   "bad": "up",
+   "themes": [
+    "liquidity"
+   ]
+  },
+  {
+   "key": "reserves",
+   "id": "FRED:TOTRESNS",
+   "name": "Bank reserves",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$B",
+   "themes": [
+    "liquidity",
+    "funding"
+   ]
+  },
+  {
+   "key": "base",
+   "id": "FRED:BOGMBASE",
+   "name": "Monetary base",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$M",
+   "themes": []
+  },
+  {
+   "key": "rrp",
+   "id": "FRED:RRPONTSYD",
+   "name": "Fed overnight reverse repo",
+   "how": "pts",
+   "kind": "line",
+   "unit": "$B",
+   "note": "Starts 2003.",
+   "bad": "none",
+   "themes": [
+    "liquidity",
+    "funding"
+   ]
+  },
+  {
+   "key": "loans",
+   "id": "FRED:TOTLL",
+   "name": "Bank loans and leases",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$B",
+   "themes": [
+    "banks"
+   ]
+  },
+  {
+   "key": "busloans",
+   "id": "FRED:BUSLOANS",
+   "name": "Business loans",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$B",
+   "themes": [
+    "banks"
+   ]
+  },
+  {
+   "key": "deposits",
+   "id": "FRED:DPSACBW027SBOG",
+   "name": "Bank deposits",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$B",
+   "themes": [
+    "banks"
+   ]
+  },
+  {
+   "key": "dxy",
+   "id": "YF:DX-Y.NYB",
+   "name": "US dollar index (DXY)",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "bad": "none",
+   "themes": [
+    "dollar",
+    "trade"
+   ]
+  },
+  {
+   "key": "broad",
+   "id": "FRED:DTWEXBGS",
+   "name": "Broad trade-weighted dollar",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "note": "Starts 2006.",
+   "bad": "none",
+   "themes": [
+    "dollar"
+   ]
+  },
+  {
+   "key": "eur",
+   "id": "FRED:DEXUSEU",
+   "name": "Euro in dollars",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$",
+   "note": "Starts 1999 with the euro.",
+   "bad": "none",
+   "themes": [
+    "dollar",
+    "europe"
+   ]
+  },
+  {
+   "key": "jpy",
+   "id": "FRED:DEXJPUS",
+   "name": "Yen per dollar",
+   "how": "pct",
+   "kind": "line",
+   "unit": "¥",
+   "bad": "none",
+   "themes": [
+    "dollar"
+   ]
+  },
+  {
+   "key": "cny",
+   "id": "FRED:DEXCHUS",
+   "name": "Yuan per dollar",
+   "how": "pct",
+   "kind": "line",
+   "unit": "¥",
+   "bad": "none",
+   "themes": [
+    "dollar"
+   ]
+  },
+  {
+   "key": "gbp",
+   "id": "FRED:DEXUSUK",
+   "name": "Pound in dollars",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$",
+   "bad": "none",
+   "themes": []
+  },
+  {
+   "key": "krw",
+   "id": "FRED:DEXKOUS",
+   "name": "Won per dollar",
+   "how": "pct",
+   "kind": "line",
+   "unit": "₩",
+   "bad": "none",
+   "themes": [
+    "asia"
+   ]
+  },
+  {
+   "key": "twd",
+   "id": "FRED:DEXTAUS",
+   "name": "Taiwan dollars per US dollar",
+   "how": "pct",
+   "kind": "line",
+   "unit": "NT$",
+   "bad": "none",
+   "themes": [
+    "asia"
+   ]
+  },
+  {
+   "key": "oil",
+   "id": "FRED:DCOILWTICO",
+   "name": "Crude oil (WTI)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "bad": "none",
+   "themes": [
+    "ppi",
+    "commodities",
+    "energy"
+   ]
+  },
+  {
+   "key": "brent",
+   "id": "FRED:DCOILBRENTEU",
+   "name": "Crude oil (Brent)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "bad": "none",
+   "themes": [
+    "energy"
+   ]
+  },
+  {
+   "key": "natgas",
+   "id": "FRED:DHHNGSP",
+   "name": "Natural gas (Henry Hub)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "note": "Starts 1997.",
+   "bad": "none",
+   "themes": [
+    "commodities",
+    "energy"
+   ]
+  },
+  {
+   "key": "gasoline",
+   "id": "FRED:GASREGW",
+   "name": "Gasoline, regular, US average",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$",
+   "bad": "up",
+   "themes": [
+    "energy"
+   ]
+  },
+  {
+   "key": "copper",
+   "id": "FRED:PCOPPUSDM",
+   "name": "Copper price",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$/t",
+   "themes": [
+    "ppi",
+    "commodities",
+    "metals"
+   ]
+  },
+  {
+   "key": "aluminum",
+   "id": "FRED:PALUMUSDM",
+   "name": "Aluminum price",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$/t",
+   "themes": [
+    "metals"
+   ]
+  },
+  {
+   "key": "metals",
+   "id": "FRED:PMETAINDEXM",
+   "name": "Base metals price index (IMF)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "idx",
+   "themes": [
+    "commodities",
+    "metals"
+   ]
+  },
+  {
+   "key": "ironore",
+   "id": "FRED:PIORECRUSDM",
+   "name": "Iron ore price",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$/t",
+   "themes": [
+    "metals"
+   ]
+  },
+  {
+   "key": "wheat",
+   "id": "FRED:PWHEAMTUSDM",
+   "name": "Wheat price",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$/t",
+   "themes": []
+  },
+  {
+   "key": "gold",
+   "id": "YF:GC=F",
+   "name": "Gold",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "note": "Futures, starts 2000.",
+   "themes": [
+    "dollar",
+    "commodities",
+    "metals"
+   ]
+  },
+  {
+   "key": "silver",
+   "id": "YF:SI=F",
+   "name": "Silver",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "note": "Futures, starts 2000.",
+   "themes": [
+    "commodities",
+    "metals"
+   ]
+  },
+  {
+   "key": "btc",
+   "id": "YF:BTC-USD",
+   "name": "Bitcoin",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "note": "Starts September 2014.",
+   "themes": [
+    "crypto"
+   ]
+  },
+  {
+   "key": "eth",
+   "id": "YF:ETH-USD",
+   "name": "Ether",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "note": "Starts November 2017.",
+   "themes": [
+    "crypto"
+   ]
+  },
+  {
+   "key": "tradebal",
+   "id": "FRED:BOPGSTB",
+   "name": "Trade balance, goods and services",
+   "how": "pts",
+   "kind": "zero",
+   "unit": "$M",
+   "note": "Starts 1992.",
+   "bad": "none",
+   "themes": [
+    "trade"
+   ]
+  },
+  {
+   "key": "imports",
+   "id": "FRED:IMPGS",
+   "name": "Imports",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$B",
+   "note": "Quarterly.",
+   "bad": "none",
+   "themes": [
+    "trade"
+   ]
+  },
+  {
+   "key": "exports",
+   "id": "FRED:EXPGS",
+   "name": "Exports",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$B",
+   "note": "Quarterly.",
+   "themes": [
+    "trade"
+   ]
+  },
+  {
+   "key": "rail",
+   "id": "FRED:RAILFRTCARLOADSD11",
+   "name": "Rail freight carloads",
+   "how": "pct",
+   "kind": "line",
+   "unit": "n",
+   "note": "Starts 2000.",
+   "themes": [
+    "freight"
+   ]
+  },
+  {
+   "key": "freight",
+   "id": "FRED:TSIFRGHT",
+   "name": "Freight transportation index",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "note": "Starts 2000.",
+   "themes": [
+    "freight"
+   ]
+  },
+  {
+   "key": "cass",
+   "id": "FRED:FRGSHPUSM649NCIS",
+   "name": "Cass freight shipments",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "note": "Starts 1999.",
+   "themes": [
+    "freight"
+   ]
+  },
+  {
+   "key": "truck",
+   "id": "FRED:TRUCKD11",
+   "name": "Truck tonnage",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "note": "Starts 2000.",
+   "themes": [
+    "freight"
+   ]
+  },
+  {
+   "key": "chinaimports",
+   "id": "FRED:IMPCH",
+   "name": "US imports from China",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$M",
+   "bad": "none",
+   "themes": [
+    "trade"
+   ]
+  },
+  {
+   "key": "debt",
+   "id": "FRED:GFDEBTN",
+   "name": "Federal debt",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$M",
+   "note": "Quarterly.",
+   "themes": [
+    "fiscal"
+   ]
+  },
+  {
+   "key": "deficit",
+   "id": "FRED:MTSDS133FMS",
+   "name": "Monthly federal surplus or deficit",
+   "how": "pts",
+   "kind": "zero",
+   "unit": "$M",
+   "bad": "none",
+   "themes": [
+    "fiscal"
+   ]
+  },
+  {
+   "key": "foreignust",
+   "id": "FRED:FDHBFIN",
+   "name": "Treasuries held by foreigners",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$B",
+   "note": "Quarterly.",
+   "themes": [
+    "fiscal"
+   ]
+  },
+  {
+   "key": "interest",
+   "id": "FRED:A091RC1Q027SBEA",
+   "name": "Federal interest payments",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$B",
+   "bad": "up",
+   "note": "Quarterly, yearly rate.",
+   "themes": [
+    "fiscal"
+   ]
+  },
+  {
+   "key": "recprob",
+   "id": "FRED:RECPROUSM156N",
+   "name": "Recession probability (smoothed)",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "up",
+   "note": "Chauvet-Piger model.",
+   "themes": [
+    "recession"
+   ]
+  },
+  {
+   "key": "cliUS",
+   "id": "FRED:USALOLITONOSTSAM",
+   "name": "OECD leading indicator, US",
+   "how": "pts",
+   "kind": "line",
+   "unit": "idx",
+   "note": "100 is trend; turns ahead of activity.",
+   "themes": [
+    "recession",
+    "world"
+   ]
+  },
+  {
+   "key": "cliCN",
+   "id": "FRED:CHNLOLITONOSTSAM",
+   "name": "OECD leading indicator, China",
+   "how": "pts",
+   "kind": "line",
+   "unit": "idx",
+   "themes": [
+    "world"
+   ]
+  },
+  {
+   "key": "cliJP",
+   "id": "FRED:JPNLOLITONOSTSAM",
+   "name": "OECD leading indicator, Japan",
+   "how": "pts",
+   "kind": "line",
+   "unit": "idx",
+   "themes": [
+    "asia"
+   ]
+  },
+  {
+   "key": "cliKR",
+   "id": "FRED:KORLOLITONOSTSAM",
+   "name": "OECD leading indicator, Korea",
+   "how": "pts",
+   "kind": "line",
+   "unit": "idx",
+   "themes": [
+    "asia"
+   ]
+  },
+  {
+   "key": "epu",
+   "id": "FRED:USEPUINDXD",
+   "name": "Economic policy uncertainty, US",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "bad": "up",
+   "themes": [
+    "uncertainty"
+   ]
+  },
+  {
+   "key": "gepu",
+   "id": "FRED:GEPUCURRENT",
+   "name": "Global policy uncertainty",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "bad": "up",
+   "note": "Starts 1997.",
+   "themes": [
+    "uncertainty"
+   ]
+  },
+  {
+   "key": "ecbrate",
+   "id": "FRED:ECBDFR",
+   "name": "ECB deposit rate",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "note": "Starts 1999.",
+   "bad": "none",
+   "themes": [
+    "europe"
+   ]
+  },
+  {
+   "key": "hicp",
+   "id": "FRED:CP0000EZ19M086NEST",
+   "name": "Euro area consumer prices (HICP)",
+   "how": "pct",
+   "kind": "line",
+   "unit": "idx",
+   "bad": "up",
+   "themes": [
+    "europe"
+   ]
+  },
+  {
+   "key": "eaunemp",
+   "id": "FRED:LRHUTTTTEZM156S",
+   "name": "Euro area unemployment rate",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "up",
+   "themes": [
+    "europe"
+   ]
+  },
+  {
+   "key": "bund",
+   "id": "FRED:IRLTLT01DEM156N",
+   "name": "German 10-year yield",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "none",
+   "themes": [
+    "europe",
+    "bonds"
+   ]
+  },
+  {
+   "key": "btp",
+   "id": "FRED:IRLTLT01ITM156N",
+   "name": "Italian 10-year yield",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "none",
+   "themes": [
+    "europe"
+   ]
+  },
+  {
+   "key": "gilt",
+   "id": "FRED:IRLTLT01GBM156N",
+   "name": "UK 10-year yield",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "none",
+   "themes": [
+    "bonds"
+   ]
+  },
+  {
+   "key": "jgb",
+   "id": "FRED:IRLTLT01JPM156N",
+   "name": "Japan 10-year yield",
+   "how": "pts",
+   "kind": "line",
+   "unit": "%",
+   "bad": "none",
+   "themes": [
+    "bonds"
+   ]
+  },
+  {
+   "key": "dax",
+   "id": "YF:^GDAXI",
+   "name": "DAX (Germany)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": [
+    "europe"
+   ]
+  },
+  {
+   "key": "stoxx",
+   "id": "YF:^STOXX50E",
+   "name": "Euro Stoxx 50",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": [
+    "world",
+    "europe"
+   ]
+  },
+  {
+   "key": "ftse",
+   "id": "YF:^FTSE",
+   "name": "FTSE 100 (UK)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": []
+  },
+  {
+   "key": "nikkei",
+   "id": "YF:^N225",
+   "name": "Nikkei 225 (Japan)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": [
+    "world",
+    "asia"
+   ]
+  },
+  {
+   "key": "hsi",
+   "id": "YF:^HSI",
+   "name": "Hang Seng (Hong Kong)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": [
+    "world",
+    "asia"
+   ]
+  },
+  {
+   "key": "shanghai",
+   "id": "YF:000001.SS",
+   "name": "Shanghai Composite",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": [
+    "world",
+    "asia"
+   ]
+  },
+  {
+   "key": "kospi",
+   "id": "YF:^KS11",
+   "name": "KOSPI (Korea)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": [
+    "asia"
+   ]
+  },
+  {
+   "key": "taiex",
+   "id": "YF:^TWII",
+   "name": "TAIEX (Taiwan)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": [
+    "asia"
+   ]
+  },
+  {
+   "key": "bovespa",
+   "id": "YF:^BVSP",
+   "name": "Bovespa (Brazil)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": []
+  },
+  {
+   "key": "tsx",
+   "id": "YF:^GSPTSE",
+   "name": "TSX (Canada)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "pts",
+   "themes": []
+  },
+  {
+   "key": "eem",
+   "id": "YF:EEM",
+   "name": "Emerging markets fund (EEM)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "note": "Starts 2003.",
+   "themes": [
+    "world"
+   ]
+  },
+  {
+   "key": "xlk",
+   "id": "YF:XLK",
+   "name": "Technology (XLK)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "themes": [
+    "sectors"
+   ]
+  },
+  {
+   "key": "xlf",
+   "id": "YF:XLF",
+   "name": "Financials (XLF)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "themes": [
+    "sectors"
+   ]
+  },
+  {
+   "key": "xle",
+   "id": "YF:XLE",
+   "name": "Energy (XLE)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "themes": [
+    "sectors"
+   ]
+  },
+  {
+   "key": "xli",
+   "id": "YF:XLI",
+   "name": "Industrials (XLI)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "themes": [
+    "sectors"
+   ]
+  },
+  {
+   "key": "xlv",
+   "id": "YF:XLV",
+   "name": "Health care (XLV)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "themes": [
+    "sectors"
+   ]
+  },
+  {
+   "key": "xly",
+   "id": "YF:XLY",
+   "name": "Consumer discretionary (XLY)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "themes": [
+    "sectors"
+   ]
+  },
+  {
+   "key": "xlp",
+   "id": "YF:XLP",
+   "name": "Consumer staples (XLP)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "themes": [
+    "sectors"
+   ]
+  },
+  {
+   "key": "xlu",
+   "id": "YF:XLU",
+   "name": "Utilities (XLU)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "themes": [
+    "sectors"
+   ]
+  },
+  {
+   "key": "xlb",
+   "id": "YF:XLB",
+   "name": "Materials (XLB)",
+   "how": "pct",
+   "kind": "log",
+   "unit": "$",
+   "themes": [
+    "sectors"
+   ]
+  },
+  {
+   "key": "tlt",
+   "id": "YF:TLT",
+   "name": "Long Treasury bonds fund (TLT)",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$",
+   "note": "Starts 2002.",
+   "themes": [
+    "bonds"
+   ]
+  },
+  {
+   "key": "hyg",
+   "id": "YF:HYG",
+   "name": "High-yield bond fund (HYG)",
+   "how": "pct",
+   "kind": "line",
+   "unit": "$",
+   "note": "Starts 2007.",
+   "themes": []
+  }
+ ]
+}
