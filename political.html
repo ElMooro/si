@@ -205,7 +205,9 @@ document.addEventListener('DOMContentLoaded',function(){
     if(!d.stale_cache) return;
     var b=document.createElement('div');
     b.style.cssText='position:sticky;top:0;z-index:99;background:#7c2d12;color:#fed7aa;padding:10px 16px;font:600 13px Inter,system-ui;border-bottom:1px solid #9a3412';
-    b.innerHTML='⚠️ <b>Political data is running on a stale cache</b> — '+(d.source_status||'Quiver API key expired')+'. Renew the Quiver key (SSM /justhodl/quiver-api-key) and the desk self-heals at the next 16:00 UTC run.';
+    /* ops 7542 audit: only the lobbying feed still depends on Quiver; Congress trades come from the official Senate eFD + House Clerk feed */
+    var age=d.cache_age_h?Math.round(d.cache_age_h/24)+' days old':'old';
+    b.innerHTML='⚠️ <b>The lobbying panel is running on a stale cache</b> ('+age+'; its Quiver key expired). Congress trades on this page are live from the official Senate and House filings.';
     document.body.insertBefore(b,document.body.firstChild);
   }).catch(function(){});
 });</script>
