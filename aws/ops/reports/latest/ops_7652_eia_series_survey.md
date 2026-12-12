@@ -1,0 +1,241 @@
+# ops 7652 - EIA bank survey (read only)
+
+**Status:** success  
+**Duration:** 6.0s  
+**Finished:** 2026-12-12T22:36:10+00:00  
+
+## Log
+- `22:36:04` leaves 232
+- `22:36:10` /aeo/2014 f=annual rows=11173950 pages=32 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4975 periods0=1 
+- `22:36:10` /aeo/2014-er f=annual rows=720900 pages=145 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4975 periods0=1 
+- `22:36:10` /aeo/2015 f=annual rows=2429910 pages=486 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4998 periods0=1 
+- `22:36:10` /aeo/2016 f=annual rows=7045542 pages=36 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4998 periods0=1 
+- `22:36:10` /aeo/2017 f=annual rows=4521600 pages=374 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4998 periods0=1 
+- `22:36:10` /aeo/2018 f=annual rows=15055880 pages=30 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4998 periods0=1 
+- `22:36:10` /aeo/2019 f=annual rows=3499280 pages=509 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4998 periods0=1 
+- `22:36:10` /aeo/2020 f=annual rows=9896992 pages=39 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4999 periods0=1 
+- `22:36:10` /aeo/2021 f=annual rows=4038959 pages=426 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4997 periods0=1 
+- `22:36:10` /aeo/2022 f=annual rows=5154600 pages=88 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4895 periods0=1 
+- `22:36:10` /aeo/2023 f=annual rows=6697025 pages=36 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4433 periods0=1 
+- `22:36:10` /aeo/2025 f=annual rows=4617275 pages=257 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4968 periods0=1 
+- `22:36:10` /aeo/2026 f=annual rows=3926494 pages=493 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=4968 periods0=1 
+- `22:36:10` /co2-emissions/co2-emissions-aggregates f=annual rows=66144 pages=14 keycols=['fuelId', 'sectorId', 'stateId', 'value-units'] distinct0=1248 periods0=5 
+- `22:36:10` /co2-emissions/co2-emissions-and-carbon-coefficients f=annual rows=71604 pages=15 keycols=['carbon-coefficient-units', 'emissions-units', 'fuelId', 'sectorId', 'seriesId', 'stateId'] distinct0=1836 periods0=3 
+- `22:36:10` /coal/aggregate-production f=annual rows=9783 pages=2 keycols=['average-employees-units', 'coalRankId', 'labor-hours-units', 'mineTypeId', 'number-of-mines-units', 'production-units', 'productivity-units', 'stateRegionId'] distinct0=407 periods0=13 
+- `22:36:10` /coal/consumption-and-quality f=annual rows=7839 pages=2 keycols=['ash-content-units', 'consumption-units', 'heat-content-units', 'location', 'price-units', 'receipts-units', 'sector', 'stocks-units', 'sulfur-content-units'] distinct0=346 periods0=17 
+- `22:36:10` /coal/exports-imports-quantity-price f=annual rows=28571 pages=6 keycols=['coalRankId', 'countryId', 'customsDistrictId', 'exportImportType', 'price-units', 'quantity-units'] distinct0=1790 periods0=6 
+- `22:36:10` /coal/market-sales-price f=annual rows=3878 pages=1 keycols=['marketTypeId', 'price-units', 'sales-units', 'stateRegionId'] distinct0=170 periods0=25 
+- `22:36:10` /coal/mine-production f=annual rows=38319 pages=8 keycols=['average-employees-units', 'censusRegionId', 'coalRankId', 'labor-hours-units', 'mineCountyId', 'mineMSHAId', 'mineStatusId', 'mineTypeId', 'mississippiRegionId', 'production-units', 'regionId', 'stateId', 'supplyRegionId'] distinct0=3146 periods0=3 
+- `22:36:10` /coal/price-by-rank f=annual rows=3593 pages=1 keycols=['coalRankId', 'price-units', 'stateRegionId'] distinct0=160 periods0=25 
+- `22:36:10` /coal/reserves-capacity f=annual rows=3861 pages=1 keycols=['mineTypeId', 'producer-distributor-stocks-units', 'productive-capacity-units', 'recoverable-reserves-units', 'stateId'] distinct0=164 periods0=25 
+- `22:36:10` /coal/shipments/by-mine-by-plant f=annual rows=69067 pages=14 keycols=['ash-content-units', 'coalSupplier', 'coalType', 'heat-content-units', 'mineMSHAId', 'mineStateId', 'plantId', 'plantStateId', 'price-units', 'quantity-units', 'sulfur-content-units'] distinct0=4182 periods0=2 
+- `22:36:10` /coal/shipments/mine-aggregates f=annual rows=13424 pages=3 keycols=['ash-content-units', 'coalRankId', 'heat-content-units', 'mineMSHAId', 'mineStateId', 'price-units', 'quantity-units', 'sulfur-content-units'] distinct0=2164 periods0=5 
+- `22:36:10` /coal/shipments/mine-state-aggregates f=annual rows=2575 pages=1 keycols=['ash-content-units', 'coalRankId', 'heat-content-units', 'mineStateId', 'price-units', 'quantity-units', 'sulfur-content-units'] distinct0=196 periods0=18 
+- `22:36:10` /coal/shipments/plant-aggregates f=annual rows=21856 pages=5 keycols=['ash-content-units', 'heat-content-units', 'location', 'plant', 'price-units', 'quantity-units', 'rank', 'sulfur-content-units'] distinct0=2501 periods0=3 
+- `22:36:10` /coal/shipments/plant-state-aggregates f=annual rows=2932 pages=1 keycols=['ash-content-units', 'coalRankId', 'heat-content-units', 'plantStateId', 'price-units', 'quantity-units', 'sulfur-content-units'] distinct0=216 periods0=18 
+- `22:36:10` /coal/shipments/receipts f=annual rows=57066 pages=12 keycols=['ash-content-units', 'coalRankId', 'coalSupplier', 'contractType', 'heat-content-units', 'mineBasinId', 'mineCountyId', 'mineMSHAId', 'mineStateId', 'mineTypeId', 'plantId', 'plantStateId', 'price-units', 'quantity-units', 'sulfur-content-units', 'transportationMode'] distinct0=4804 periods0=2 
+- `22:36:10` /crude-oil-imports f=monthly rows=563357 pages=110 keycols=['destinationId', 'destinationType', 'gradeId', 'originId', 'originType', 'quantity-units'] distinct0=3668 periods0=2 
+- `22:36:10` /densified-biomass/capacity-by-region f=monthly rows=500 pages=1 keycols=['capacity-units', 'number-of-facilities-units', 'number-of-fte-employees-units', 'region'] distinct0=4 periods0=125 
+- `22:36:10` /densified-biomass/characteristics-by-region f=monthly rows=801 pages=1 keycols=['average-ash-units', 'average-heat-units', 'average-moisture-units', 'fuelTypeId', 'region'] distinct0=9 periods0=124 
+- `22:36:10` /densified-biomass/export-sales-and-price f=monthly rows=113 pages=1 keycols=['average-price-units', 'quantity-units'] distinct0=1 periods0=113 
+- `22:36:10` /densified-biomass/feedstocks-and-cost f=monthly rows=496 pages=1 keycols=['cost-units', 'fuelTypeId', 'quantity-units'] distinct0=4 periods0=124 
+- `22:36:10` /densified-biomass/inventories-by-region f=monthly rows=1088 pages=1 keycols=['fuelTypeId', 'region'] distinct0=12 periods0=125 
+- `22:36:10` /densified-biomass/production-by-region f=monthly rows=1500 pages=1 keycols=['fuelTypeId', 'production-units', 'region'] distinct0=12 periods0=125 
+- `22:36:10` /densified-biomass/sales-and-price-by-region f=monthly rows=500 pages=1 keycols=['average-price-units', 'quantity-units', 'region'] distinct0=4 periods0=125 
+- `22:36:10` /densified-biomass/wood-pellet-plants f=annual rows=1479 pages=1 keycols=['capacity-units', 'region', 'respondent', 'stateId', 'status'] distinct0=161 periods0=11 
+- `22:36:10` /electricity/electric-power-operational-data f=monthly rows=4807166 pages=372 keycols=['ash-content-units', 'consumption-for-eg-btu-units', 'consumption-for-eg-units', 'consumption-uto-btu-units', 'consumption-uto-units', 'cost-per-btu-units', 'cost-units', 'fueltypeid', 'generation-units', 'heat-content-units', 'location', 'receipts-btu-units', 'receipts-units', 'sectorid', 'stocks-units'] distinct0=5000 periods0=1 
+- `22:36:10` /electricity/facility-fuel f=monthly rows=9150269 pages=424 keycols=['average-heat-content-units', 'consumption-for-eg-btu-units', 'consumption-for-eg-units', 'fuel2002', 'fuelType', 'generation-units', 'gross-generation-units', 'plantCode', 'primeMover', 'state', 'total-consumption-btu-units', 'total-consumption-units'] distinct0=5000 periods0=1 
+- `22:36:10` /electricity/operating-generator-capacity f=monthly rows=4896801 pages=405 keycols=['balancing_authority_code', 'energy-source-desc', 'energy_source_code', 'entityid', 'generatorid', 'nameplate-capacity-mw-units', 'net-summer-capacity-mw-units', 'net-winter-capacity-mw-units', 'planned-derate-summer-cap-mw-units', 'planned-uprate-summer-cap-mw-units', 'plantid', 'prime_mover_code', 'sector', 'stateid', 'status', 'technology'] distinct0=5000 periods0=1 
+- `22:36:10` /electricity/retail-sales f=monthly rows=114948 pages=23 keycols=['customers-units', 'price-units', 'revenue-units', 'sales-units', 'sectorid', 'stateid'] distinct0=372 periods0=14 
+- `22:36:10` /electricity/rto/daily-fuel-type-data f=daily rows=5859634 pages=583 keycols=['fueltype', 'respondent', 'timezone', 'value-units'] distinct0=1945 periods0=3 
+- `22:36:10` /electricity/rto/daily-interchange-data f=daily rows=4846627 pages=578 keycols=['fromba', 'timezone', 'toba', 'value-units'] distinct0=1757 periods0=3 
+- `22:36:10` /electricity/rto/daily-region-data f=daily rows=4112185 pages=580 keycols=['respondent', 'timezone', 'type', 'value-units'] distinct0=1470 periods0=4 
+- `22:36:10` /electricity/rto/daily-region-sub-ba-data f=daily rows=1172353 pages=233 keycols=['parent', 'subba', 'timezone', 'value-units'] distinct0=370 periods0=14 
+- `22:36:10` /electricity/rto/fuel-type-data f=hourly rows=28355856 pages=557 keycols=['fueltype', 'respondent', 'value-units'] distinct0=387 periods0=13 
+- `22:36:10` /electricity/rto/interchange-data f=hourly rows=23577859 pages=553 keycols=['fromba', 'toba', 'value-units'] distinct0=349 periods0=15 
+- `22:36:10` /electricity/rto/region-data f=hourly rows=19938025 pages=558 keycols=['respondent', 'type', 'value-units'] distinct0=295 periods0=18 
+- `22:36:10` /electricity/rto/region-sub-ba-data f=hourly rows=5709485 pages=583 keycols=['parent', 'subba', 'value-units'] distinct0=74 periods0=68 
+- `22:36:10` /electricity/state-electricity-profiles/capability f=annual rows=59085 pages=12 keycols=['capability-units', 'energysourceid', 'producertypeid', 'stateId'] distinct0=1094 periods0=5 
+- `22:36:10` /electricity/state-electricity-profiles/emissions-by-state-by-fuel f=annual rows=9069 pages=2 keycols=['co2-rate-lbs-mwh-units', 'co2-thousand-metric-tons-units', 'fuelid', 'nox-rate-lbs-mwh-units', 'nox-short-tons-units', 'so2-rate-lbs-mwh-units', 'so2-short-tons-units', 'stateid'] distinct0=256 periods0=20 
+- `22:36:10` /electricity/state-electricity-profiles/energy-efficiency f=annual rows=5190 pages=2 keycols=['all-other-costs-units', 'customer-incentive-units', 'energy-savings-units', 'potential-peak-savings-units', 'sector', 'state', 'timePeriod'] distinct0=520 periods0=13 
+- `22:36:10` /electricity/state-electricity-profiles/meters f=annual rows=8840 pages=2 keycols=['meters-units', 'sector', 'state', 'technology'] distinct0=1040 periods0=10 
+- `22:36:10` /electricity/state-electricity-profiles/net-metering f=annual rows=8840 pages=2 keycols=['capacity-units', 'customers-units', 'sector', 'state', 'technology'] distinct0=1040 periods0=10 
+- `22:36:10` /electricity/state-electricity-profiles/source-disposition f=annual rows=1872 pages=1 keycols=['combined-heat-and-pwr-comm-units', 'combined-heat-and-pwr-elect-units', 'combined-heat-and-pwr-indust-units', 'direct-use-units', 'elect-pwr-sector-gen-subtotal-units', 'electric-utilities-units', 'energy-only-providers-units', 'estimated-losses-units', 'facility-direct-units', 'full-service-providers-units', 'independent-power-producers-units', 'indust-and-comm-gen-subtotal-units', 'state'] distinct0=52 periods0=36 
+- `22:36:10` /electricity/state-electricity-profiles/summary f=annual rows=910 pages=1 keycols=['average-retail-price-rank-units', 'average-retail-price-units', 'capacity-elec-utilities-units', 'capacity-elect-utilities-rank-units', 'capacity-ipp-rank-units', 'capacity-ipp-units', 'carbon-dioxide-lbs-units', 'carbon-dioxide-rank-lbs-units', 'carbon-dioxide-rank-units', 'carbon-dioxide-units', 'direct-use-rank-units', 'direct-use-units', 'stateID'] distinct0=52 periods0=18 
+- `22:36:10` /ieo/2017 f=annual rows=119433 pages=24 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=2909 periods0=2 
+- `22:36:10` /ieo/2019 f=annual rows=160457 pages=33 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=3829 periods0=2 
+- `22:36:10` /ieo/2021 f=annual rows=398110 pages=80 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=5000 periods0=1 
+- `22:36:10` /ieo/2023 f=annual rows=770505 pages=155 keycols=['history', 'regionId', 'scenario', 'seriesId', 'tableId'] distinct0=5000 periods0=1 
+- `22:36:10` /international f=monthly rows=695361 pages=139 keycols=['activityId', 'countryRegionId', 'countryRegionTypeId', 'dataFlagId', 'productId'] distinct0=199 periods0=94 
+- `22:36:10` /natural-gas/cons/acct f=annual rows=9651 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=269 periods0=19 
+- `22:36:10` /natural-gas/cons/heat f=monthly rows=8592 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=52 periods0=97 
+- `22:36:10` /natural-gas/cons/num f=annual rows=19119 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=409 periods0=32 
+- `22:36:10` /natural-gas/cons/pns f=annual rows=8480 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=260 periods0=20 
+- `22:36:10` /natural-gas/cons/sum f=monthly rows=107486 pages=22 keycols=['duoarea', 'process', 'product', 'series'] distinct0=105 periods0=235 
+- `22:36:10` /natural-gas/enr/adng f=annual rows=19529 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=408 periods0=14 
+- `22:36:10` /natural-gas/enr/coalbed f=annual rows=5976 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=560 periods0=11 
+- `22:36:10` /natural-gas/enr/cplc f=annual rows=7024 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=572 periods0=10 
+- `22:36:10` /natural-gas/enr/deep f=annual rows=320 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=20 periods0=16 
+- `22:36:10` /natural-gas/enr/drill f=monthly rows=3828 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=6 periods0=638 
+- `22:36:10` /natural-gas/enr/dry f=annual rows=20216 pages=5 keycols=['duoarea', 'process', 'product', 'series'] distinct0=408 periods0=56 
+- `22:36:10` /natural-gas/enr/lc f=annual rows=9210 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=552 periods0=10 
+- `22:36:10` /natural-gas/enr/nang f=annual rows=19559 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=408 periods0=14 
+- `22:36:10` /natural-gas/enr/ngl f=annual rows=11397 pages=3 keycols=['duoarea', 'process', 'product', 'series'] distinct0=400 periods0=15 
+- `22:36:10` /natural-gas/enr/ngpl f=annual rows=1973 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=50 periods0=43 
+- `22:36:10` /natural-gas/enr/nprod f=annual rows=6679 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=270 periods0=20 
+- `22:36:10` /natural-gas/enr/seis f=monthly rows=1807 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=13 periods0=139 
+- `22:36:10` /natural-gas/enr/shalegas f=annual rows=5247 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=485 periods0=13 
+- `22:36:10` /natural-gas/enr/sum f=annual rows=9936 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=253 periods0=23 
+- `22:36:10` /natural-gas/enr/wals f=annual rows=19486 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=408 periods0=14 
+- `22:36:10` /natural-gas/enr/wellcost f=annual rows=480 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=10 periods0=48 
+- `22:36:10` /natural-gas/enr/welldep f=annual rows=720 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=12 periods0=60 
+- `22:36:10` /natural-gas/enr/wellend f=monthly rows=6240 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=13 periods0=385 
+- `22:36:10` /natural-gas/enr/wellfoot f=annual rows=720 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=12 periods0=60 
+- `22:36:10` /natural-gas/move/expc f=monthly rows=24009 pages=5 keycols=['duoarea', 'process', 'product', 'series'] distinct0=42 periods0=473 
+- `22:36:10` /natural-gas/move/impc f=monthly rows=16073 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=34 periods0=393 
+- `22:36:10` /natural-gas/move/ist f=annual rows=39581 pages=8 keycols=['duoarea', 'process', 'product', 'series'] distinct0=909 periods0=63 
+- `22:36:10` /natural-gas/move/poe1 f=monthly rows=25705 pages=6 keycols=['duoarea', 'process', 'product', 'series'] distinct0=36 periods0=411 
+- `22:36:10` /natural-gas/move/poe2 f=monthly rows=45537 pages=9 keycols=['duoarea', 'process', 'product', 'series'] distinct0=108 periods0=462 
+- `22:36:10` /natural-gas/move/state f=monthly rows=2196 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=4 periods0=645 
+- `22:36:10` /natural-gas/pri/fut f=weekly rows=7874 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=5 periods0=1106 
+- `22:36:10` /natural-gas/pri/rescom f=monthly rows=9060 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=20 periods0=250 
+- `22:36:10` /natural-gas/pri/sum f=monthly rows=160752 pages=32 keycols=['duoarea', 'process', 'product', 'series'] distinct0=211 periods0=212 
+- `22:36:10` /natural-gas/prod/coalbed f=annual rows=758 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=47 periods0=31 
+- `22:36:10` /natural-gas/prod/deep f=annual rows=320 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=20 periods0=16 
+- `22:36:10` /natural-gas/prod/lc f=annual rows=1948 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=48 periods0=43 
+- `22:36:10` /natural-gas/prod/ngpl f=annual rows=1964 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=49 periods0=43 
+- `22:36:10` /natural-gas/prod/off f=monthly rows=1071 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=3 periods0=357 
+- `22:36:10` /natural-gas/prod/oilwells f=annual rows=340 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=35 periods0=10 
+- `22:36:10` /natural-gas/prod/pp f=monthly rows=7884 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=27 periods0=209 
+- `22:36:10` /natural-gas/prod/shalegas f=annual rows=519 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=42 periods0=15 
+- `22:36:10` /natural-gas/prod/ss f=monthly rows=561 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=1 periods0=561 
+- `22:36:10` /natural-gas/prod/sum f=monthly rows=151717 pages=31 keycols=['duoarea', 'process', 'product', 'series'] distinct0=205 periods0=233 
+- `22:36:10` /natural-gas/prod/wells f=annual rows=1084 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=36 periods0=32 
+- `22:36:10` /natural-gas/prod/whv f=monthly rows=16310 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=36 periods0=335 
+- `22:36:10` /natural-gas/stor/cap f=monthly rows=24234 pages=5 keycols=['duoarea', 'process', 'product', 'series'] distinct0=68 periods0=283 
+- `22:36:10` /natural-gas/stor/lng f=annual rows=4734 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=123 periods0=54 
+- `22:36:10` /natural-gas/stor/sum f=monthly rows=123002 pages=25 keycols=['duoarea', 'process', 'product', 'series'] distinct0=224 periods0=221 
+- `22:36:10` /natural-gas/stor/type f=monthly rows=8586 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=18 periods0=278 
+- `22:36:10` /natural-gas/stor/wkly f=weekly rows=7072 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=8 periods0=625 
+- `22:36:10` /natural-gas/sum/lsum f=monthly rows=446203 pages=89 keycols=['duoarea', 'process', 'product', 'series'] distinct0=295 periods0=196 
+- `22:36:10` /natural-gas/sum/snd f=monthly rows=36608 pages=8 keycols=['duoarea', 'process', 'product', 'series'] distinct0=60 periods0=282 
+- `22:36:10` /natural-gas/sum/sndm f=monthly rows=5133 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=9 periods0=627 
+- `22:36:10` /nuclear-outages/facility-nuclear-outages f=daily rows=718552 pages=88 keycols=['capacity-units', 'facility', 'outage-units', 'percentOutage-units'] distinct0=66 periods0=76 
+- `22:36:10` /nuclear-outages/generator-nuclear-outages f=daily rows=718552 pages=144 keycols=['capacity-units', 'facility', 'generator', 'outage-units', 'percentOutage-units'] distinct0=104 periods0=49 
+- `22:36:10` /nuclear-outages/us-nuclear-outages f=daily rows=7284 pages=2 keycols=['capacity-units', 'outage-units', 'percentOutage-units'] distinct0=1 periods0=5000 
+- `22:36:10` /petroleum/cons/821dst f=annual rows=28860 pages=6 keycols=['duoarea', 'process', 'product', 'series'] distinct0=780 periods0=7 
+- `22:36:10` /petroleum/cons/821dsta f=annual rows=28860 pages=6 keycols=['duoarea', 'process', 'product', 'series'] distinct0=780 periods0=7 
+- `22:36:10` /petroleum/cons/821ker f=annual rows=13320 pages=3 keycols=['duoarea', 'process', 'product', 'series'] distinct0=360 periods0=14 
+- `22:36:10` /petroleum/cons/821kera f=annual rows=13320 pages=3 keycols=['duoarea', 'process', 'product', 'series'] distinct0=360 periods0=14 
+- `22:36:10` /petroleum/cons/821rsd f=annual rows=17760 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=480 periods0=11 
+- `22:36:10` /petroleum/cons/821rsda f=annual rows=17760 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=480 periods0=11 
+- `22:36:10` /petroleum/cons/821use f=annual rows=101940 pages=21 keycols=['duoarea', 'process', 'product', 'series'] distinct0=2640 periods0=2 
+- `22:36:10` /petroleum/cons/821usea f=annual rows=101940 pages=21 keycols=['duoarea', 'process', 'product', 'series'] distinct0=2640 periods0=2 
+- `22:36:10` /petroleum/cons/prim f=monthly rows=803340 pages=161 keycols=['duoarea', 'process', 'product', 'series'] distinct0=1020 periods0=5 
+- `22:36:10` /petroleum/cons/psup f=monthly rows=270706 pages=54 keycols=['duoarea', 'process', 'product', 'series'] distinct0=314 periods0=546 
+- `22:36:10` /petroleum/cons/refmg f=monthly rows=911327 pages=183 keycols=['duoarea', 'process', 'product', 'series'] distinct0=363 periods0=14 
+- `22:36:10` /petroleum/cons/refoth f=monthly rows=515328 pages=104 keycols=['duoarea', 'process', 'product', 'series'] distinct0=330 periods0=16 
+- `22:36:10` /petroleum/cons/refres f=monthly rows=33912 pages=7 keycols=['duoarea', 'process', 'product', 'series'] distinct0=72 periods0=70 
+- `22:36:10` /petroleum/cons/wpsup f=weekly rows=11728 pages=3 keycols=['duoarea', 'process', 'product', 'series'] distinct0=7 periods0=922 
+- `22:36:10` /petroleum/crd/api f=monthly rows=10560 pages=3 keycols=['duoarea', 'process', 'product', 'series'] distinct0=96 periods0=53 
+- `22:36:10` /petroleum/crd/cplc f=annual rows=7024 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=572 periods0=10 
+- `22:36:10` /petroleum/crd/crpdn f=monthly rows=47208 pages=10 keycols=['duoarea', 'process', 'product', 'series'] distinct0=82 periods0=773 
+- `22:36:10` /petroleum/crd/drill f=monthly rows=3828 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=6 periods0=638 
+- `22:36:10` /petroleum/crd/gom f=annual rows=320 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=20 periods0=16 
+- `22:36:10` /petroleum/crd/nprod f=annual rows=6679 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=270 periods0=20 
+- `22:36:10` /petroleum/crd/pres f=annual rows=20614 pages=5 keycols=['duoarea', 'process', 'product', 'series'] distinct0=416 periods0=91 
+- `22:36:10` /petroleum/crd/seis f=monthly rows=1807 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=13 periods0=139 
+- `22:36:10` /petroleum/crd/wellcost f=annual rows=480 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=10 periods0=48 
+- `22:36:10` /petroleum/crd/welldep f=annual rows=720 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=12 periods0=60 
+- `22:36:10` /petroleum/crd/wellend f=monthly rows=6240 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=13 periods0=385 
+- `22:36:10` /petroleum/crd/wellfoot f=annual rows=720 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=12 periods0=60 
+- `22:36:10` /petroleum/move/exp f=monthly rows=195082 pages=39 keycols=['duoarea', 'process', 'product', 'series'] distinct0=196 periods0=735 
+- `22:36:10` /petroleum/move/expc f=monthly rows=815258 pages=163 keycols=['duoarea', 'process', 'product', 'series'] distinct0=35 periods0=745 
+- `22:36:10` /petroleum/move/expcp f=monthly rows=981280 pages=196 keycols=['duoarea', 'process', 'product', 'series'] distinct0=140 periods0=46 
+- `22:36:10` /petroleum/move/imc1 f=monthly rows=5753 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=11 periods0=534 
+- `22:36:10` /petroleum/move/imc2 f=monthly rows=3039 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=14 periods0=525 
+- `22:36:10` /petroleum/move/imc3 f=monthly rows=3578 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=7 periods0=525 
+- `22:36:10` /petroleum/move/imp f=monthly rows=234194 pages=47 keycols=['duoarea', 'process', 'product', 'series'] distinct0=200 periods0=735 
+- `22:36:10` /petroleum/move/imp2 f=monthly rows=19019 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=45 periods0=166 
+- `22:36:10` /petroleum/move/impcp f=monthly rows=904008 pages=181 keycols=['duoarea', 'process', 'product', 'series'] distinct0=174 periods0=38 
+- `22:36:10` /petroleum/move/impcus f=monthly rows=424933 pages=85 keycols=['duoarea', 'process', 'product', 'series'] distinct0=74 periods0=657 
+- `22:36:10` /petroleum/move/ipct f=monthly rows=3660 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=7 periods0=525 
+- `22:36:10` /petroleum/move/land1 f=monthly rows=6634 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=12 periods0=449 
+- `22:36:10` /petroleum/move/land2 f=monthly rows=5672 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=22 periods0=429 
+- `22:36:10` /petroleum/move/land3 f=monthly rows=3660 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=7 periods0=525 
+- `22:36:10` /petroleum/move/neti f=monthly rows=467354 pages=94 keycols=['duoarea', 'process', 'product', 'series'] distinct0=344 periods0=884 
+- `22:36:10` /petroleum/move/netr f=monthly rows=265073 pages=53 keycols=['duoarea', 'process', 'product', 'series'] distinct0=287 periods0=63 
+- `22:36:10` /petroleum/move/pipe f=monthly rows=97629 pages=20 keycols=['duoarea', 'process', 'product', 'series'] distinct0=104 periods0=49 
+- `22:36:10` /petroleum/move/ptb f=monthly rows=159886 pages=32 keycols=['duoarea', 'process', 'product', 'series'] distinct0=188 periods0=27 
+- `22:36:10` /petroleum/move/rail f=monthly rows=20640 pages=5 keycols=['duoarea', 'process', 'product', 'series'] distinct0=122 periods0=53 
+- `22:36:10` /petroleum/move/railNA f=monthly rows=62587 pages=13 keycols=['duoarea', 'process', 'product', 'series'] distinct0=322 periods0=18 
+- `22:36:10` /petroleum/move/res f=monthly rows=58990 pages=12 keycols=['duoarea', 'process', 'product', 'series'] distinct0=209 periods0=716 
+- `22:36:10` /petroleum/move/tb f=monthly rows=101090 pages=21 keycols=['duoarea', 'process', 'product', 'series'] distinct0=224 periods0=23 
+- `22:36:10` /petroleum/move/wimpc f=weekly rows=16541 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=20 periods0=286 
+- `22:36:10` /petroleum/move/wkly f=weekly rows=228643 pages=46 keycols=['duoarea', 'process', 'product', 'series'] distinct0=19 periods0=526 
+- `22:36:10` /petroleum/pnp/bioplfuel f=annual rows=36 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=9 periods0=4 
+- `22:36:10` /petroleum/pnp/cap1 f=annual rows=65350 pages=14 keycols=['duoarea', 'process', 'product', 'series'] distinct0=1074 periods0=7 
+- `22:36:10` /petroleum/pnp/capbio f=monthly rows=207 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=3 periods0=69 
+- `22:36:10` /petroleum/pnp/capchg f=annual rows=46183 pages=10 keycols=['duoarea', 'process', 'product', 'series'] distinct0=661 periods0=11 
+- `22:36:10` /petroleum/pnp/capfuel f=annual rows=3144 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=78 periods0=41 
+- `22:36:10` /petroleum/pnp/capprod f=annual rows=18427 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=330 periods0=17 
+- `22:36:10` /petroleum/pnp/caprec f=annual rows=4517 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=108 periods0=45 
+- `22:36:10` /petroleum/pnp/capshell f=annual rows=6144 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=168 periods0=33 
+- `22:36:10` /petroleum/pnp/capwork f=annual rows=6162 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=168 periods0=33 
+- `22:36:10` /petroleum/pnp/crq f=monthly rows=16032 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=32 periods0=157 
+- `22:36:10` /petroleum/pnp/dwns f=monthly rows=24073 pages=5 keycols=['duoarea', 'process', 'product', 'series'] distinct0=47 periods0=115 
+- `22:36:10` /petroleum/pnp/feedbiofuel f=monthly rows=1806 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=26 periods0=71 
+- `22:36:10` /petroleum/pnp/feedng f=annual rows=108 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=6 periods0=18 
+- `22:36:10` /petroleum/pnp/gp f=monthly rows=114856 pages=23 keycols=['duoarea', 'process', 'product', 'series'] distinct0=96 periods0=148 
+- `22:36:10` /petroleum/pnp/inpt f=monthly rows=320330 pages=64 keycols=['duoarea', 'process', 'product', 'series'] distinct0=215 periods0=262 
+- `22:36:10` /petroleum/pnp/inpt2 f=monthly rows=215938 pages=43 keycols=['duoarea', 'process', 'product', 'series'] distinct0=631 periods0=232 
+- `22:36:10` /petroleum/pnp/inpt3 f=monthly rows=141762 pages=29 keycols=['duoarea', 'process', 'product', 'series'] distinct0=262 periods0=24 
+- `22:36:10` /petroleum/pnp/oxy f=monthly rows=7774 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=28 periods0=211 
+- `22:36:10` /petroleum/pnp/pct f=monthly rows=93066 pages=19 keycols=['duoarea', 'process', 'product', 'series'] distinct0=218 periods0=25 
+- `22:36:10` /petroleum/pnp/refp f=monthly rows=542367 pages=109 keycols=['duoarea', 'process', 'product', 'series'] distinct0=236 periods0=550 
+- `22:36:10` /petroleum/pnp/refp2 f=monthly rows=368609 pages=74 keycols=['duoarea', 'process', 'product', 'series'] distinct0=117 periods0=51 
+- `22:36:10` /petroleum/pnp/refp3 f=monthly rows=109811 pages=22 keycols=['duoarea', 'process', 'product', 'series'] distinct0=194 periods0=32 
+- `22:36:10` /petroleum/pnp/unc f=monthly rows=36804 pages=8 keycols=['duoarea', 'process', 'product', 'series'] distinct0=80 periods0=63 
+- `22:36:10` /petroleum/pnp/wiup f=weekly rows=73970 pages=15 keycols=['duoarea', 'process', 'product', 'series'] distinct0=14 periods0=763 
+- `22:36:10` /petroleum/pnp/wprodb f=weekly rows=17240 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=20 periods0=250 
+- `22:36:10` /petroleum/pnp/wprode f=weekly rows=5172 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=6 periods0=834 
+- `22:36:10` /petroleum/pnp/wprodr f=weekly rows=18102 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=21 periods0=239 
+- `22:36:10` /petroleum/pnp/wprodrb f=weekly rows=164722 pages=33 keycols=['duoarea', 'process', 'product', 'series'] distinct0=20 periods0=535 
+- `22:36:10` /petroleum/pri/allmg f=monthly rows=1772083 pages=355 keycols=['duoarea', 'process', 'product', 'series'] distinct0=540 periods0=10 
+- `22:36:10` /petroleum/pri/dfp1 f=monthly rows=20646 pages=5 keycols=['duoarea', 'process', 'product', 'series'] distinct0=35 periods0=184 
+- `22:36:10` /petroleum/pri/dfp2 f=monthly rows=3303 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=9 periods0=591 
+- `22:36:10` /petroleum/pri/dfp3 f=monthly rows=2376 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=6 periods0=396 
+- `22:36:10` /petroleum/pri/dist f=monthly rows=218286 pages=44 keycols=['duoarea', 'process', 'product', 'series'] distinct0=231 periods0=22 
+- `22:36:10` /petroleum/pri/fut f=weekly rows=26842 pages=6 keycols=['duoarea', 'process', 'product', 'series'] distinct0=16 periods0=765 
+- `22:36:10` /petroleum/pri/gnd f=weekly rows=437517 pages=88 keycols=['duoarea', 'process', 'product', 'series'] distinct0=114 periods0=239 
+- `22:36:10` /petroleum/pri/imc1 f=monthly rows=5753 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=11 periods0=534 
+- `22:36:10` /petroleum/pri/imc2 f=monthly rows=3039 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=14 periods0=525 
+- `22:36:10` /petroleum/pri/imc3 f=monthly rows=3578 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=7 periods0=525 
+- `22:36:10` /petroleum/pri/ipct f=monthly rows=3660 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=7 periods0=525 
+- `22:36:10` /petroleum/pri/land1 f=monthly rows=6634 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=12 periods0=449 
+- `22:36:10` /petroleum/pri/land2 f=monthly rows=5672 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=22 periods0=429 
+- `22:36:10` /petroleum/pri/land3 f=monthly rows=3660 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=7 periods0=525 
+- `22:36:10` /petroleum/pri/prop f=monthly rows=24597 pages=5 keycols=['duoarea', 'process', 'product', 'series'] distinct0=72 periods0=70 
+- `22:36:10` /petroleum/pri/rac2 f=monthly rows=5997 pages=2 keycols=['duoarea', 'process', 'product', 'series'] distinct0=18 periods0=312 
+- `22:36:10` /petroleum/pri/refmg f=monthly rows=334284 pages=67 keycols=['duoarea', 'process', 'product', 'series'] distinct0=543 periods0=10 
+- `22:36:10` /petroleum/pri/refmg2 f=monthly rows=21480 pages=5 keycols=['duoarea', 'process', 'product', 'series'] distinct0=72 periods0=70 
+- `22:36:10` /petroleum/pri/refoth f=monthly rows=351962 pages=71 keycols=['duoarea', 'process', 'product', 'series'] distinct0=283 periods0=108 
+- `22:36:10` /petroleum/pri/resid f=monthly rows=169560 pages=34 keycols=['duoarea', 'process', 'product', 'series'] distinct0=360 periods0=14 
+- `22:36:10` /petroleum/pri/spt f=weekly rows=19204 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=8 periods0=780 
+- `22:36:10` /petroleum/pri/wfr f=weekly rows=73515 pages=15 keycols=['duoarea', 'process', 'product', 'series'] distinct0=60 periods0=92 
+- `22:36:10` /petroleum/stoc/cu f=monthly rows=3567 pages=1 keycols=['duoarea', 'process', 'product', 'series'] distinct0=7 periods0=549 
+- `22:36:10` /petroleum/stoc/gp f=monthly rows=68401 pages=14 keycols=['duoarea', 'process', 'product', 'series'] distinct0=180 periods0=29 
+- `22:36:10` /petroleum/stoc/ref f=monthly rows=302955 pages=61 keycols=['duoarea', 'process', 'product', 'series'] distinct0=613 periods0=146 
+- `22:36:10` /petroleum/stoc/st f=monthly rows=197815 pages=40 keycols=['duoarea', 'process', 'product', 'series'] distinct0=404 periods0=14 
+- `22:36:10` /petroleum/stoc/ts f=monthly rows=29114 pages=6 keycols=['duoarea', 'process', 'product', 'series'] distinct0=27 periods0=661 
+- `22:36:10` /petroleum/stoc/typ f=monthly rows=513728 pages=103 keycols=['duoarea', 'process', 'product', 'series'] distinct0=18 periods0=695 
+- `22:36:10` /petroleum/stoc/wstk f=weekly rows=272131 pages=55 keycols=['duoarea', 'process', 'product', 'series'] distinct0=43 periods0=417 
+- `22:36:10` /petroleum/sum/b100 f=monthly rows=10636 pages=3 keycols=['duoarea', 'process', 'product', 'series'] distinct0=104 periods0=79 
+- `22:36:10` /petroleum/sum/crdsnd f=monthly rows=15758 pages=4 keycols=['duoarea', 'process', 'product', 'series'] distinct0=19 periods0=793 
+- `22:36:10` /petroleum/sum/mkt f=monthly rows=854067 pages=171 keycols=['duoarea', 'process', 'product', 'series'] distinct0=1071 periods0=95 
+- `22:36:10` /petroleum/sum/snd f=monthly rows=1551514 pages=310 keycols=['duoarea', 'process', 'product', 'series'] distinct0=33 periods0=359 
+- `22:36:10` /petroleum/sum/sndw f=weekly rows=783524 pages=157 keycols=['duoarea', 'process', 'product', 'series'] distinct0=24 periods0=217 
+- `22:36:10` /seds f=annual rows=2574644 pages=515 keycols=['seriesId', 'stateId'] distinct0=5000 periods0=1 
+- `22:36:10` /steo f=monthly rows=532266 pages=107 keycols=['seriesId'] distinct0=761 periods0=197 
+- `22:36:10` /total-energy f=monthly rows=567954 pages=114 keycols=['msn'] distinct0=741 periods0=7 
+- `22:36:10` ✅ survey written to data/library/_work/eia-survey.json
