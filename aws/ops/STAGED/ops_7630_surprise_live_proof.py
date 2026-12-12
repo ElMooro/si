@@ -178,7 +178,7 @@ def main():
                 y = look(page)
                 seen.append((sel, y.get("chart"), y.get("title"), y.get("yieldPane")))
             r.log("buttons: %s" % seen)
-            check(all(s[1] == 1 for s in seen) and "China" in seen[0][2] and not seen[0][3] and seen[-1][3], "economy buttons and spans redraw; only the US carries the yield pane")
+            check(all(s[1] == 1 for s in seen) and "CHINA" in (seen[0][2] or "").upper() and not seen[0][3] and seen[-1][3], "economy buttons and spans redraw; only the US carries the yield pane")
             page.click('[data-si-movers="world"]')
             page.click('[data-si-kind="inflation"]')
             page.select_option('#si-f-country', 'US')
