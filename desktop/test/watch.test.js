@@ -243,3 +243,16 @@ test('new turns toast once, after a silent first look, and respect the switch', 
   await w.refreshWatch();
   assert.strictEqual(shown.length, 2);
 });
+
+test('the data surprises reading bands the US surprise index', () => {
+  const doc = { generated: '2026-12-12T21:20:00+00:00', head: { us_growth: 31.4, us_growth_4w: 12, world_growth: -4.2, us_inflation: -25 } };
+  const r = W.readingFrom('surprise', doc);
+  assert.strictEqual(r.value, 'US +31 beating · world -4');
+  assert.strictEqual(r.state, 'Beating');
+  assert.strictEqual(r.tone, 'good');
+  assert.strictEqual(r.href, '/economic-surprise.html');
+  assert.match(r.detail, /4 weeks ago \+12/);
+  assert.match(r.detail, /cooler than expected/);
+  assert.strictEqual(W.readingFrom('surprise', { head: { us_growth: -5 } }).state, 'In line');
+  assert.strictEqual(W.readingFrom('surprise', { head: {} }), null);
+});

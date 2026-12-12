@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Economic Surprise Index · Is the Data Beating Expectations? By Country, Since 2015 · JustHodl.AI</title>
+<meta name="description" content="Economic surprise indices for the United States, the world and every major economy: every release's actual figure against the economists' consensus, scaled, weighted and averaged over 90 days, growth and inflation, weekly since 2015, with the 10-year yield and what it has meant for the S&amp;P 500. Updated daily.">
+<meta name="jh-primary-engine" content="justhodl-surprise-index">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🎯</text></svg>">
+<style>
+
+
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.ws-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.ws-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.ws-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.ws-status b{color:var(--txt)}
+.ws-warn{color:#e07a6a}
+.ws-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.ws-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.ws-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.ws-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.ws-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.ws-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.ws-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.ws-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.ws-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.ws-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.ws-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.ws-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.ws-legend span,.ws-tip span{display:inline-flex;align-items:center;gap:6px}
+.ws-legend i,.ws-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.ws-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.ws-tip b{color:var(--txt);font-weight:600}
+.ws-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.ws-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.ws-table th,table.ws-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ws-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.ws-table .l{text-align:left}
+table.ws-table tbody tr:hover{background:var(--panel2)}
+table.ws-table tr.ws-total td{border-top:1px solid var(--line2);color:var(--txt);font-weight:600}
+.ws-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.ws-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.ws-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.ws-btn:hover{border-color:var(--acc);color:var(--acc)}
+.ws-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.ws-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .ws-tv{font-size:18px}
+}
+.ws-meter{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#2B2820,#3A3628);margin:9px 0 4px}
+.ws-meter i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#c98500;box-shadow:0 0 0 2px #12110C}
+.ws-ml{font-size:10.5px;color:var(--dim);line-height:1.4}
+.ws-ids{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.ws-credits{margin-bottom:12px}
+.ws-ko{color:var(--faint);font-size:10.5px}
+.ws-barcell{width:22%;min-width:90px}
+.ws-bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:#c98500;vertical-align:middle}
+table.ws-table tr.ws-missing td{color:var(--faint);font-style:italic}
+details.ws-fine summary{cursor:pointer;color:var(--mute)}
+details.ws-fine ul{margin:6px 0 0;padding-left:18px}
+.ws-credit{color:var(--dim);font-size:11px;margin:6px 0 0;font-family:var(--mono)}
+.ws-credit a{color:var(--mute)}
+.ws-verdict{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:12px 14px;margin:0 0 10px}
+.ws-vv{font-family:var(--mono);font-size:19px;font-weight:600;margin:3px 0;color:var(--txt)}
+table.ws-table tr.ws-down td{color:#d9a48f}
+.ws-spans{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.ws-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.ws-chartwrap.ws-wide{grid-column:1/-1}
+.si-good{color:#5cc8a8}.si-bad{color:#e07a6a}.si-mid{color:#e8e2d4}.si-hot{color:#d9a14a}.si-cool{color:#8fb3e8}.si-dim{color:var(--dim)}.si-of{font-size:12px;color:var(--dim);font-weight:400}
+.si-chip{display:inline-block;font-size:10px;padding:1px 6px;border-radius:9px;border:1px solid currentColor;font-family:var(--mono)}
+.si-chip.si-mid{color:var(--mute)}
+.si-name{background:none;border:0;color:var(--txt);font:inherit;padding:0;cursor:pointer;text-align:left}
+.si-name:hover{color:var(--acc);text-decoration:underline}
+table.ws-table tr.si-pin td{background:var(--panel2);border-bottom:1px solid var(--line2)}
+.si-chart{display:block;width:100%;height:auto}
+.si-ax{fill:#8a836f;font-family:var(--mono);font-size:11px;paint-order:stroke;stroke:#12110C;stroke-width:3px}
+.si-val{fill:#e8e2d4;font-family:var(--mono);font-size:12px;font-weight:600;paint-order:stroke;stroke:#12110C;stroke-width:3px}
+.si-val-i{fill:#d9a14a}
+.si-spark{display:block}
+.si-z{display:inline-block;min-width:34px}
+.si-zbar{display:inline-block;width:46px;height:6px;background:#2B2820;border-radius:3px;vertical-align:middle;margin-left:6px;overflow:hidden}
+.si-zbar i{display:block;height:100%;background:currentColor;opacity:.75}
+td.si-ev{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+.si-axis{position:relative;display:block;height:10px;background:linear-gradient(90deg,transparent calc(50% - 1px),#6a6455 calc(50% - 1px),#6a6455 calc(50% + 1px),transparent calc(50% + 1px))}
+.si-fbar{position:absolute;top:1px;height:8px;border-radius:2px;opacity:.85}
+.si-barcell{width:34%;min-width:140px}
+#si-tiles{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.si-tile-main{grid-column:span 2}
+@media (max-width:640px){.si-tile-main{grid-column:auto}}
+select.ws-btn{appearance:auto}
+</style>
+</head>
+<body>
+<div class="container" id="si-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Economic surprise index</h1>
+    <p class="subtitle">Is the economy coming in better or worse than economists expected? Every release where the calendar has both the actual figure and the consensus counts: the surprise is scaled by how big that release's surprises usually are, signed so that a stronger economy counts as positive, weighted by importance and averaged over the last 90 days. Above +20 the data has been beating expectations, below −20 missing them. Inflation releases have their own line. The United States sits on top, then the world.</p>
+    <nav class="crumbs">
+      <a href="/econ-calendar.html">economic calendar</a>
+      <a href="/trend-turns.html">trend turns</a>
+      <a href="/manufacturing.html">manufacturing</a>
+      <a href="/unemployment.html">unemployment</a>
+      <a href="/global-cycle.html">global cycle</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ws-status" id="si-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-glance" data-jh-sec="1">
+    <h2>At a glance <span class="sub">the United States first</span></h2>
+    <div class="ws-tiles" id="si-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-line" data-jh-sec="2">
+    <h2><span id="si-chart-title">Growth surprise</span> <span class="sub">weekly since mid 2015 · above +20 beating, below −20 missing</span></h2>
+    <div class="ws-spans" data-jh-chrome="1" id="si-picks" role="group" aria-label="Which economy"></div>
+    <div class="ws-spans" data-jh-chrome="1"><span role="group" aria-label="How much history" class="ws-spans"><button type="button" class="ws-btn" data-si-span="0000" aria-pressed="true">Since 2015</button><button type="button" class="ws-btn" data-si-span="2021-12-01" aria-pressed="false">5 years</button><button type="button" class="ws-btn" data-si-span="2024-12-01" aria-pressed="false">2 years</button><button type="button" class="ws-btn" data-si-span="2025-12-01" aria-pressed="false">1 year</button></span><button type="button" class="ws-btn" data-si-infl="1" aria-pressed="true">Inflation line</button></div>
+    <div class="ws-chartwrap" data-jh-chrome="1"><div class="ws-legend"><span><i style="background:#e8e2d4"></i>growth surprise</span><span><i style="background:#d9a14a"></i>inflation surprise (above zero: prices hotter than expected)</span><span><i style="background:#8fb3e8"></i>US only: 10-year yield, 13-week change</span></div><div id="si-chart"></div><div class="ws-tip" id="si-tip"></div></div>
+  </section>
+
+  <section id="s-board" data-jh-sec="3">
+    <h2>Every economy <span class="sub">the United States and the world first, then the strongest surprises · a click draws its line</span></h2>
+    <div class="ws-scroll" id="si-board" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-parts" data-jh-sec="4">
+    <h2>Which parts of the US economy are surprising <span class="sub">the same index, one family of releases at a time</span></h2>
+    <div class="ws-scroll" id="si-families" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-movers" data-jh-sec="5">
+    <h2>Biggest beats and misses <span class="sub">growth releases, last 30 days, weighted by importance</span></h2>
+    <div class="ws-spans" data-jh-chrome="1" role="group" aria-label="Where"><button type="button" class="ws-btn" data-si-movers="us" aria-pressed="true">United States</button><button type="button" class="ws-btn" data-si-movers="world" aria-pressed="false">Every economy</button></div>
+    <div id="si-movers" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-recent" data-jh-sec="6">
+    <h2>Every release of the last three weeks <span class="sub">actual against consensus · surprise in usual sizes of that release's surprises</span></h2>
+    <div class="ws-row" data-jh-chrome="1"><select class="ws-btn" id="si-f-country" aria-label="Economy"></select><span role="group" aria-label="Kind" class="ws-spans" style="margin:0"><button type="button" class="ws-btn" data-si-kind="all" aria-pressed="true">All</button><button type="button" class="ws-btn" data-si-kind="growth" aria-pressed="false">Growth</button><button type="button" class="ws-btn" data-si-kind="inflation" aria-pressed="false">Prices</button></span><button type="button" class="ws-btn" data-si-high="1" aria-pressed="false">High impact only</button><span class="ws-count" id="si-recent-count"></span></div>
+    <div class="ws-scroll" id="si-recent" data-jh-chrome="1"></div>
+    <p class="ws-fine">A surprise of +1.0 means the figure beat the consensus by about as much as that release usually misses or beats it; capped at 3. For unemployment and jobless claims a figure lower than expected counts as a beat. "New" marks a figure with too few earlier releases to judge.</p>
+  </section>
+
+  <section id="s-test" data-jh-sec="7">
+    <h2>What the US line has meant <span class="sub">for stocks, for its own next move, and for the 10-year yield</span></h2>
+    <div id="si-test" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="8">
+    <h2>Whose figures these are</h2>
+    <div id="si-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-surprise.js?v=20261212a"></script>
+<script>
+  (function () { if (window.JHSurprise) window.JHSurprise.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

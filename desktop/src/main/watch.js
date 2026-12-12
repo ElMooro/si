@@ -14,6 +14,7 @@ const WATCH_DOCS = {
   cycle: 'data/global-business-cycle.json',
   brain: 'data/brain-check.json',
   turns: 'data/trend-turns.json',
+  surprise: 'data/surprise-index.json',
 };
 
 const READINGS = [
@@ -23,6 +24,7 @@ const READINGS = [
   { id: 'cycle', title: 'Global cycle', href: '/global-cycle.html', tip: 'OECD leading indicators: the world index (100 = long-term trend) and how many countries are expanding' },
   { id: 'brain', title: 'Brain rules', href: '/brain-check.html', tip: 'Brain check: ideas from the brain notes that held up on history since 1996 and are switched on now' },
   { id: 'turns', title: 'Trend turns', href: '/trend-turns.html', tip: 'Trend turns: share of the economy whose change from a year earlier is improving, and measures that just turned' },
+  { id: 'surprise', title: 'Data surprises', href: '/economic-surprise.html', tip: 'Economic surprise index: are US releases beating or missing the economists\' consensus (90 days, above +20 beating, below -20 missing)' },
 ];
 const READING_IDS = READINGS.map(r => r.id);
 
@@ -110,6 +112,19 @@ function readingFrom(id, doc) {
       tone: band === 'Strong' ? 'good' : band === 'Weak' ? 'bad' : 'warn',
       detail: [`${band} band${str(h.month) ? ', latest full month ' + str(h.month) : ''}.`,
         held.length ? 'Latest turns: ' + held.map(t => `${str(t.name)} ${t.dir === 'up' ? 'up' : 'down'} (${t.tone === 'good' ? 'good news' : t.tone === 'bad' ? 'bad news' : 'mixed'})`).join(' · ') : ''].filter(Boolean).join(' '),
+      asOf: str(doc.generated) };
+  }
+  if (id === 'surprise') {
+    const h = doc.head || {};
+    const us = num(h.us_growth);
+    if (us == null) return null;
+    const band = us >= 20 ? 'Beating' : us <= -20 ? 'Missing' : 'In line';
+    const sig = (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(0);
+    const w = num(h.world_growth), inf = num(h.us_inflation), was = num(h.us_growth_4w);
+    return { ...base, value: `US ${sig(us)} ${band.toLowerCase()}${w == null ? '' : ` · world ${sig(w)}`}`, state: band,
+      tone: band === 'Beating' ? 'good' : band === 'Missing' ? 'bad' : '',
+      detail: [`US releases against consensus: ${sig(us)}${was == null ? '' : ` (4 weeks ago ${sig(was)})`}.`,
+        inf == null ? '' : `US inflation surprise ${sig(inf)}${inf >= 20 ? ', prices hotter than expected' : inf <= -20 ? ', prices cooler than expected' : ''}.`].filter(Boolean).join(' '),
       asOf: str(doc.generated) };
   }
   return null;

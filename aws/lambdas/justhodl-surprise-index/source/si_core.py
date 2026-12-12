@@ -50,6 +50,13 @@ COUNTRY_NAMES = {
     "CH": "Switzerland", "SE": "Sweden", "NO": "Norway", "KR": "South Korea", "IN": "India", "BR": "Brazil",
     "MX": "Mexico", "ZA": "South Africa", "TR": "Turkey", "ID": "Indonesia", "SG": "Singapore", "HK": "Hong Kong",
     "TW": "Taiwan", "PL": "Poland", "RU": "Russia", "NL": "Netherlands", "IE": "Ireland", "DK": "Denmark",
+    "AM": "Armenia", "AR": "Argentina", "AT": "Austria", "BE": "Belgium", "BG": "Bulgaria", "CL": "Chile", "CO": "Colombia",
+    "CY": "Cyprus", "CZ": "Czech Republic", "EE": "Estonia", "FI": "Finland", "GE": "Georgia", "GR": "Greece",
+    "HR": "Croatia", "HU": "Hungary", "IL": "Israel", "IS": "Iceland", "LT": "Lithuania", "LV": "Latvia",
+    "MY": "Malaysia", "PH": "Philippines", "PT": "Portugal", "RO": "Romania", "RS": "Serbia", "SA": "Saudi Arabia",
+    "SI": "Slovenia", "SK": "Slovakia", "TH": "Thailand", "VN": "Vietnam", "PE": "Peru", "EG": "Egypt", "NG": "Nigeria",
+    "KE": "Kenya", "PK": "Pakistan", "AE": "United Arab Emirates", "QA": "Qatar", "KW": "Kuwait", "LU": "Luxembourg",
+    "MT": "Malta", "UA": "Ukraine", "KZ": "Kazakhstan", "MA": "Morocco", "BD": "Bangladesh", "LK": "Sri Lanka",
 }
 # Weights for the world line, roughly each economy's share of world output (only the economies read are used).
 WORLD_W = {"US": 25, "CN": 18, "EU": 15, "JP": 5, "IN": 4, "UK": 3, "CA": 2, "KR": 2, "BR": 2, "AU": 2, "MX": 1.5,
@@ -291,10 +298,11 @@ def test_us(line, spx, ten):
                         "up_share": round(100 * sum(1 for x in r if x > 0) / len(r)) if r else None})
     c_spx = corr(vals, fwd_spx)
     c_rev = corr(vals, chg_line)
-    c_ten = corr(back_line, chg_ten)
+    c_ten = corr(vals, chg_ten)
+    c_ten_chg = corr(back_line, chg_ten)
     return {"spx_next_13w": {"corr": c_spx[0], "weeks": c_spx[1], "buckets": buckets},
             "mean_reversion": {"corr": c_rev[0], "weeks": c_rev[1]},
-            "ten_year_same_13w": {"corr": c_ten[0], "weeks": c_ten[1]}}
+            "ten_year_same_13w": {"corr": c_ten[0], "weeks": c_ten[1], "corr_change": c_ten_chg[0]}}
 
 
 def mean_abs(xs):
