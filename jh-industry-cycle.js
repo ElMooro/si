@@ -106,7 +106,7 @@
   function rowHtml(r, kind, pin) {
     var n = r.now || {};
     var head = '<tr class="' + (pin ? "ic-pin" : "") + '" data-ic-key="' + esc(r.key) + '"><td>' + (pin ? "" : esc(r.rank)) + '</td><td class="l"><button type="button" class="ic-name" data-ic-pick="' + esc(r.key) + '">' +
-      (pin ? "<b>" + esc(r.name) + "</b>" : esc(r.name)) + "</button>" + ((r.notes || []).length ? ' <span class="ic-note" title="' + esc(r.notes.join(" · ")) + '">ⓘ</span>' : "") + "</td>" +
+      (pin ? "<b>" + esc(r.name) + "</b>" : esc(r.name)) + "</button>" + ((r.notes || []).length ? ' <span class="ic-note" title="' + esc(r.notes.join(" · ")) + '">i</span>' : "") + "</td>" +
       '<td class="' + tone(r.forward_score) + '"><b>' + num(r.forward_score, 1) + "</b> " + arrow(r.forward_score, r.forward_score_3m_ago) + "</td>" +
       '<td class="' + tone(r.strength_score) + '">' + num(r.strength_score, 1) + " " + arrow(r.strength_score, r.strength_score_3m_ago) + "</td>" +
       '<td class="l ' + stageTone(r.stage) + '">' + esc(r.stage || "–") + "</td>";
