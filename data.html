@@ -50,17 +50,22 @@ fetch('/data/import-health.json?t='+Date.now()).then(r=>r.ok?r.json():null).then
  el.innerHTML='<span style="color:'+(C[h.overall]||'#e8e8e8')+';font-weight:800">IMPORT '+h.overall+'</span>'+why+fr+'<div style="margin-top:6px">'+chips+'</div>';
 }).catch(function(){});
 Promise.all([
- fetch('/data/theme-eurostat.json?t='+Date.now()).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
- fetch('/data/theme-gdelt.json?t='+Date.now()).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
- fetch('/data/desk-rollup.json?t='+Date.now()).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
+ fetch('/data/provider-catalog.json?t='+Date.now()).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;}),
+ fetch('/data/import-health.json?t='+Date.now()).then(function(r){return r.ok?r.json():null;}).catch(function(){return null;})
 ]).then(function(x){
- var eu=x[0]||{}, gd=x[1]||{}, d=x[2]||{};
- var alerts=((d.import_health_alerts)||[]).map(function(p){return (p.name||'?')+':'+(p.status||'');}).join(' · ')||'none';
+ // Theme rollups come from the live provider catalog and import health (the old theme-*.json and desk-rollup.json
+ // files were written once on Sep 11 and never refreshed).
+ var prov={};((x[0]&&x[0].providers)||[]).forEach(function(p){if(p&&p.slug)prov[p.slug]=p;});
+ var eu=prov.eurostat||{}, gd=prov.gdelt||{}, h=x[1]||{};
+ var mb=function(v){return v!=null?Math.round(v).toLocaleString():'—';};
+ var alerts=((h.pipelines)||[]).filter(function(p){return p&&p.status&&['OK','COMPLETE','RUNNING'].indexOf(String(p.status))<0;})
+  .map(function(p){return (p.name||'?')+':'+p.status;}).join(' · ')||'none';
  document.getElementById('roll').innerHTML=
-  '<b style="color:#8fd0ff">THEMES</b> · Eurostat '+(eu.series_count?eu.series_count.toLocaleString()+' series / ':'')+(eu.mb||'—')+' MB · GDELT '+(gd.datasets?gd.datasets.toLocaleString()+' files / ':'')+(gd.mb||'—')+' MB'
-  +'<div style="margin-top:6px;color:#e0b552">desk alerts: '+alerts+'</div>'
-  +'<div style="margin-top:4px;color:#5d7285">'+(d.how_to_read_command_desk_flags||'command-desk RED/AMBER = section flags + freshness, not one bug')+'</div>';
-}).catch(function(){document.getElementById('roll').textContent='theme rollups not written yet — ops 5403';});
+  '<b style="color:#8fd0ff">THEMES</b> · Eurostat '+(eu.series_count?eu.series_count.toLocaleString()+' series / ':'')+mb(eu.total_mb)+' MB'+(eu.freshest_h!=null?' (freshest '+eu.freshest_h+'h)':'')
+  +' · GDELT '+(gd.datasets?gd.datasets.toLocaleString()+' files / ':'')+mb(gd.total_mb)+' MB'+(gd.freshest_h!=null?' (freshest '+gd.freshest_h+'h)':'')
+  +'<div style="margin-top:6px;color:#e0b552">import alerts now: '+alerts+'</div>'
+  +'<div style="margin-top:4px;color:#5d7285">command-desk RED/AMBER = section flags + freshness, not one bug</div>';
+}).catch(function(){document.getElementById('roll').textContent='theme rollups unavailable';});
 function paint(d,c){
  var t=d.totals||{};var tot=document.getElementById('tot');
  tot.innerHTML=
@@ -71,8 +76,8 @@ function paint(d,c){
  var cc=(c&&c.counts)||null;
  if(cc){
   tot.innerHTML +=
-   '<div><b>'+String(cc.orphan||0)+'</b><span>ORPHAN</span></div>'+
-   '<div><b>'+String(cc.cancel_or_dead||0)+'</b><span>CANCEL</span></div>';
+   '<div><b>'+String(cc.orphan||0)+'</b><span>ORPHAN · REVIEW '+String(c.generated_at||'').slice(0,10)+'</span></div>'+
+   '<div><b>'+String(cc.cancel_or_dead||0)+'</b><span>CANCEL · REVIEW '+String(c.generated_at||'').slice(0,10)+'</span></div>';
  }
  var cmap={};
  try{(c&&c.providers||[]).forEach(function(x){if(x&&x.slug)cmap[x.slug]=x;});}catch(e0){}
