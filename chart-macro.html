@@ -492,8 +492,8 @@
         </div>
         <div class="sidebar-content" id="presetList">
           <button class="preset-btn starter" onclick='loadPreset(0)'>
-            SPY vs Khalid Index
-            <span class="desc">Composite vs benchmark since 2020</span>
+            SPY vs High-Yield Spread
+            <span class="desc">Stocks vs credit stress since 2020</span>
           </button>
           <button class="preset-btn starter" onclick='loadPreset(1)'>
             Yield Curve Regime
@@ -788,7 +788,7 @@ const STATIC_CATALOG = {
   "labor": {"label": "Labor Market", "series": [["UNRATE", "Unemployment Rate", "FRED"], ["ICSA", "Initial Jobless Claims", "FRED"], ["PAYEMS", "Total Nonfarm Payrolls", "FRED"], ["UEMP27OV", "Unemployed 27+ Weeks", "FRED"], ["LNS13025699", "Job Losers Not on Layoff", "FRED"], ["TEMPHELPS", "Temp Help Services Employment", "FRED"], ["USPBS", "Professional/Business Services", "FRED"], ["JTSJOL", "Job Openings (JOLTS)", "FRED"], ["JTSQUR", "Quits Rate", "FRED"]]},
   "inflation": {"label": "Inflation", "series": [["CPIAUCSL", "CPI All Items", "FRED"], ["CPILFESL", "Core CPI", "FRED"], ["PCE", "PCE", "FRED"], ["PCEPILFE", "Core PCE", "FRED"], ["T5YIE", "5-Year Breakeven Inflation", "FRED"], ["T10YIE", "10-Year Breakeven Inflation", "FRED"]]},
   "macro": {"label": "Macro / Activity", "series": [["GDP", "Real GDP", "FRED"], ["INDPRO", "Industrial Production", "FRED"], ["MCUMFN", "Manufacturing Capacity Utilization", "FRED"], ["HOUST", "Housing Starts", "FRED"], ["MORTGAGE30US", "30-Year Mortgage Rate", "FRED"], ["RSAFS", "Retail Sales", "FRED"], ["BOGZ1FL663067003Q", "Broker-Dealer Margin Loans", "FRED"]]},
-  "internal": {"label": "JustHodl Composites", "series": [["khalid_index", "Khalid Index (Composite)", "Internal"], ["macro_nowcast", "Macro Nowcast Score", "Internal"], ["eurodollar_stress", "Eurodollar Stress Composite", "Internal"], ["plumbing_stress", "Plumbing & Stress Composite", "Internal"], ["auction_crisis", "Treasury Auction Crisis Score", "Internal"]]},
+  "internal": {"label": "JustHodl Composites", "series": [["macro_nowcast", "Macro Nowcast Score", "Internal"], ["eurodollar_stress", "Eurodollar Stress Composite", "Internal"], ["plumbing_stress", "Plumbing & Stress Composite", "Internal"], ["auction_crisis", "Treasury Auction Crisis Score", "Internal"]]},
   "recession": {"label": "Recession Indicator", "series": [["USREC", "NBER Recession Indicator", "FRED"]]}
 };
 
@@ -815,9 +815,9 @@ const STATE = {
 };
 
 const PRESETS = [
-  { name: 'SPY vs Khalid Index', series: [
+  { name: 'SPY vs High-Yield Spread', series: [
     { id: 'SPY', kind: 'stock', axis: 'left' },
-    { id: 'khalid_index', kind: 'internal', axis: 'right' },
+    { id: 'BAMLH0A0HYM2', kind: 'fred', axis: 'right' },
   ]},
   { name: 'Yield Curve Regime', series: [
     { id: 'T10Y2Y', kind: 'fred', axis: 'left' },
