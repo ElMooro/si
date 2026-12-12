@@ -16,6 +16,7 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
 │ ● Early warning   │                       chart.html  (or the page of the open tab)                  │
 │ ● Risk regime  …  │                                                                                  │
 │ PRICE ALERTS      │                                                                                  │
+│ THIS STOCK  NVDA  │                                                                                  │
 │ ★ Favourites      │                                                                                  │
 │ ◷ Recent          │                                                                                  │
 │ COMING UP         │                                                                                  │
@@ -47,6 +48,11 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
   the risk regime, smart money buying against selling, and the global leading index. Each opens its page. What
   changed lists the last moves, and a Windows toast shows when a reading moves to a new band or label (Alerts
   picks which). Readings come straight from the engine documents; nothing is filled in when one is missing.
+- **This stock** (under Price alerts): what the engines say about the stock on the chart in view, read from their
+  per-ticker documents (smart money footprints, tape, 13F managers, mutual funds, short interest and borrow fee,
+  Congress trades) and the catalyst calendar's earnings date. It follows the active chart tab; a page opened from it
+  keeps it. Each row opens the page with the full read for that stock. Crypto, indices and futures have no row.
+  Code: src/main/brief.js (pure row builders unit tested).
 - **Price alerts** (under Watch): the app checks prices itself every minute, in the background, for every symbol,
   whether or not its chart is open, and shows a Windows toast when a price reaches its level; clicking the toast
   opens that chart. "+ New" (or Ctrl+K "New price alert") takes a symbol, rises above / falls below / crosses, and
@@ -102,6 +108,7 @@ desktop/
     store.js               settings (window, tabs, favourites, recent, zoom, workspaces, alerts)
     watch.js               market strip, Watch readings, what changed + toasts, release reminders (pure parts unit tested)
     workspaces.js          saved sets of tabs
+    brief.js               "This stock": engine reads for the chart's symbol (rows unit tested)
     alerts.js              background price alerts: price sources, the chart's saved alerts, hits + toasts (pure parts unit tested)
     updater.js             auto-update from S3 (electron-updater, generic feed)
     config.js              URLs and sizes: change them here only

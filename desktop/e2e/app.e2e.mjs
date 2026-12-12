@@ -282,6 +282,26 @@ try {
     for (const a of (await T((t) => t.priceAlerts())).alerts) await T((t, id) => t.removePriceAlert(id), a.id);
   }
 
+  // ---- This stock: the engines' read on the symbol of the chart in view (live per-ticker documents) ----
+  {
+    await T((t) => t.newChartTab('NVDA'));
+    const br = await until(async () => { const b = await T((t) => t.brief()); return b && b.symbol === 'NVDA' && b.rows.length ? b : null; }, 30000, 1000);
+    report.brief = br && br.rows.map(r => `${r.title}: ${r.value || r.date}`);
+    check('a chart tab on NVDA shows what the engines say about NVDA', !!br && br.rows.some(r => r.id === 'smart') && br.rows.some(r => r.id === 'inst'), report.brief);
+    await sleep(500);
+    const rows = await shell.locator('.sec[data-sec="_brief"] .wr.br').count();
+    check('the stock\'s readings show in the menu', rows >= 3 && (await shell.locator('.bhead b').textContent()) === 'NVDA', rows);
+    await shell.locator('.sec[data-sec="_brief"]').scrollIntoViewIfNeeded();
+    await windowShot('11-this-stock');
+    await shell.locator('.wr.br[data-brief="inst"]').click();
+    const instTab = await until(async () => (await T((t) => t.tabs())).tabs.find(t => /institutional-money\.html\?t=NVDA/.test(t.url)), 15000);
+    check('a reading opens its page on that stock', !!instTab, instTab && instTab.url);
+    check('the brief stays on NVDA while that page is open', (await T((t) => t.briefFor())) === 'NVDA');
+    await T((t) => t.newChartTab('BTCUSDT'));
+    const gone = await until(async () => (await T((t) => t.briefFor())) === 'BTCUSDT' && !(await T((t) => t.brief())), 15000);
+    check('a crypto chart has no stock readings, so the section goes away', !!gone && (await shell.locator('.bhead').count()) === 0);
+  }
+
   // ---- back to the chart with Ctrl+H, menu collapse ----
   await shell.locator('#home-item').click();
   const s3 = await T((t) => t.tabs());

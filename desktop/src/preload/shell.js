@@ -50,6 +50,8 @@ contextBridge.exposeInMainWorld('jh', {
   askAlert: () => ipcRenderer.send('pa:ask'),
   onAlerts: listen('alerts'),
   onPaAsk: listen('pa:ask'),
+  refreshBrief: () => ipcRenderer.send('brief:refresh'),
+  onBrief: listen('brief'),
   onWatch: listen('watch'),
   onTape: listen('tape'),
   onWsAsk: listen('ws:ask'),

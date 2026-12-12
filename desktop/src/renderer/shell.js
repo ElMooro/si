@@ -151,6 +151,22 @@ function alertsSectionHtml() {
   const foot = q ? '' : `<div class="wfoot"><button data-wact="pa-new" title="Get a Windows toast when a price reaches a level">+ New</button>${list.some(a => a.fired) ? '<button data-wact="pa-clear" title="Remove the alerts that were hit">Clear hit</button>' : ''}<button data-wact="pa-check" title="Check the prices now${st.at ? '. Last checked ' + esc(ago(st.at)) : ''}. The app checks every minute.">Check</button></div>`;
   return sectionHtml('_alerts', 'Price alerts', 'bell', [], { keepEmpty: true, open: !!q, count: open, top: rows + empty + form + foot });
 }
+// This stock: what the engines say about the symbol on the chart in view. Each row opens the page with the full read.
+function briefSectionHtml() {
+  const b = S.brief;
+  if (!b || !b.symbol) return '';
+  const rows = (b.rows || []).map(r => {
+    let value = r.value;
+    if (r.id === 'earnings') value = `${r.reported ? 'Reported ' : ''}${dayOnly(r.date)}${r.session ? ', ' + r.session : ''}`;
+    const tip = [r.title + ': ' + value, r.sub, r.tip, r.asOf ? 'As of ' + r.asOf : '', 'Click to open the full read.'].filter(Boolean).join('\n');
+    return `<button class="wr br tone-${esc(r.tone || 'none')}" data-brief="${esc(r.id)}" data-href="${esc(r.href)}" title="${esc(tip)}">` +
+      `<i></i><span class="wt">${esc(r.title)}</span><span class="wv">${esc(value)}</span>${r.sub ? `<span class="bs">${esc(r.sub)}</span>` : ''}</button>`;
+  }).join('');
+  const head = `<div class="bhead" title="${esc([b.name, b.sector].filter(Boolean).join(' · '))}"><b>${esc(b.symbol)}</b>${b.name ? `<span>${esc(b.name)}</span>` : ''}</div>`;
+  const empty = rows ? '' : `<div class="wsub quiet">The engines have no read on ${esc(b.symbol)} yet.</div>`;
+  const foot = `<div class="wfoot"><button data-wact="pa-new" title="Set a price alert for ${esc(b.symbol)}">Price alert</button><button data-wact="brief-refresh" title="Read the engines again for ${esc(b.symbol)}">Refresh</button></div>`;
+  return sectionHtml('_brief', 'This stock', 'engine', [], { keepEmpty: true, count: (b.rows || []).length, top: head + rows + empty + foot });
+}
 function workspacesSectionHtml() {
   const list = S.prefs.workspaces || [];
   const ask = S.wsAsk ? `<form class="wsask"><input id="ws-name" maxlength="40" placeholder="Name, e.g. Morning macro" autocomplete="off"><button type="submit">Save</button></form>` : '';
@@ -167,6 +183,7 @@ function renderSidebar() {
   let h = `<button class="home-item" id="home-item" title="${esc(ix.home.title || 'Chart')} (Ctrl+H)">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`;
   h += watchSectionHtml();
   h += alertsSectionHtml();
+  h += briefSectionHtml();
   h += favSectionHtml();
   const rec = (S.prefs.recent || []).map(itemFromId).filter(Boolean).slice(0, 6);
   h += sectionHtml('_recent', 'Recent', 'clock', rec);
@@ -302,6 +319,7 @@ document.addEventListener('click', (e) => {
     else if (a === 'pa-new') jh.askAlert();
     else if (a === 'pa-clear') jh.clearAlerts();
     else if (a === 'pa-check') jh.checkAlerts();
+    else if (a === 'brief-refresh') jh.refreshBrief();
     return;
   }
   const pa = tgt.closest('.pa[data-pa]');
@@ -437,7 +455,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
 (async function boot() {
   const s = await jh.init();
   if (!s) return;
-  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts });
+  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts, brief: s.brief });
   document.body.classList.toggle('mac', s.platform === 'darwin');
   $('#layout-1').innerHTML = JHIcon('layout1'); $('#layout-2').innerHTML = JHIcon('layout2'); $('#layout-4').innerHTML = JHIcon('layout4'); $('#chart-menu').innerHTML = JHIcon('tools');
   applyPrefs(); renderSidebar(); renderTabs(); renderStatus(); renderTape();
@@ -447,6 +465,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
   jh.onWatch((w) => { S.watch = w; renderSidebar(); });
   jh.onTape((t) => { S.tape = t; renderTape(); });
   jh.onAlerts((a) => { S.alerts = a; renderSidebar(); });
+  jh.onBrief((b) => { S.brief = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onPaAsk((q) => { S.paAsk = q || {}; S.wsAsk = false; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_alerts')) { jh.setSection('_alerts', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_alerts'); } renderSidebar(); const f = document.querySelector('.paask'); if (f) f.scrollIntoView({ block: 'nearest' }); });
   jh.onWsAsk(() => { S.wsAsk = true; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_ws')) { jh.setSection('_ws', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_ws'); } renderSidebar(); const f = document.querySelector('.wsask'); if (f) f.scrollIntoView({ block: 'nearest' }); });
   jh.onUpdate((u) => { S.update = u; renderStatus(); });

@@ -15,6 +15,7 @@ const { startUpdater } = require('./updater');
 const { Watcher } = require('./watch');
 const WS = require('./workspaces');
 const { PriceAlerts, CHART_KEY } = require('./alerts');
+const { SymbolBrief } = require('./brief');
 
 if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
 if (process.platform === 'win32') app.setAppUserModelId('ai.justhodl.desktop');   // Windows toasts carry the app's name
@@ -51,6 +52,8 @@ let updateStatus = { state: 'off' };
 let pendingLink = null;
 let watcher = null;
 let priceAlerts = null;
+let symbolBrief = null;
+let briefFor = '';
 const shownToasts = [];   // e2e only: what the app showed as Windows toasts
 
 function send(channel, payload) {
@@ -239,6 +242,17 @@ function currentSymbol() {
   if (t.chart && t.chart.symbol) return cleanSymbol(t.chart.symbol);
   const m = /[#&?]s=([^&]+)/.exec(t.view.webContents.getURL() || '');
   return m ? cleanSymbol(decodeURIComponent(m[1])) : '';
+}
+// "This stock": the engines' read on the symbol of the chart in view, refreshed when that symbol changes.
+function followChartSymbol() {
+  if (!symbolBrief || !tabs) return;
+  // A page opened from the brief (or any other page) keeps the brief of the last chart looked at.
+  const a = tabs.active;
+  if (briefFor && a && !a.chart) return;
+  const sym = currentSymbol();
+  if (sym === briefFor) return;
+  briefFor = sym;
+  symbolBrief.show(sym).catch((e) => log(`brief ${sym} -> ${e && e.message}`));
 }
 function saveWorkspace(name) {
   const ws = WS.fromTabs(name || WS.nextName(store.get('workspaces')), tabs.state(), classify);
@@ -431,7 +445,7 @@ function startTabs(ses) {
   tabs = new Tabs({
     win, session: ses, pagePreload: PRELOAD_PAGE, offlineFile: path.join(RENDERER, 'offline.html'),
     store, homeUrl, getBounds: pageBounds, log,
-    onState: (s) => send('tabs', s),
+    onState: (s) => { send('tabs', s); followChartSymbol(); },
     onKey: (input) => handleKey(input, 'page'),
   });
   tabs.create(homeUrl, { pinned: true, id: 'chart', title: 'Chart', activate: true });
@@ -458,6 +472,7 @@ function wireIpc() {
       version: app.getVersion(), platform: process.platform, update: updateStatus, layout: LAYOUT, site: SITE,
       watch: watcher ? watcher.state() : null, tape: watcher ? watcher.tape : null,
       alerts: priceAlerts ? priceAlerts.state() : null,
+      brief: symbolBrief ? symbolBrief.state() : null,
     };
   });
   ipcMain.on('watch:refresh', (e) => { if (fromAppShell(e) && watcher) { watcher.refreshWatch().catch(() => {}); watcher.refreshTape().catch(() => {}); watcher.refreshCalendar().catch(() => {}); } });
@@ -467,6 +482,7 @@ function wireIpc() {
   ipcMain.on('pa:clear', (e) => { if (fromAppShell(e) && priceAlerts) priceAlerts.clearHit().catch(() => {}); });
   ipcMain.on('pa:check', (e) => { if (fromAppShell(e) && priceAlerts) priceAlerts.check().catch(() => {}); });
   ipcMain.on('pa:ask', (e) => { if (fromAppShell(e)) askAlert(); });
+  ipcMain.on('brief:refresh', (e) => { if (fromAppShell(e) && symbolBrief) symbolBrief.refresh().catch(() => {}); });
   ipcMain.on('ws:save', (e, name) => { if (fromAppShell(e)) saveWorkspace(WS.cleanName(name)); });
   ipcMain.on('ws:open', (e, name) => { if (fromAppShell(e)) { closePalette(); openWorkspace(String(name || '')); } });
   ipcMain.on('ws:remove', (e, name) => { if (fromAppShell(e)) removeWorkspace(String(name || '')); });
@@ -612,10 +628,12 @@ app.whenReady().then(() => {
   wireIpc();
   catalog.start();
   updater = startUpdater({ log, onStatus: (s) => { updateStatus = { ...updateStatus, ...s }; send('update', updateStatus); } });
-  watcher = new Watcher({ fetchDoc, store, notify: toast, log, onWatch: (w) => send('watch', w), onTape: (t) => send('tape', t) });
+  watcher = new Watcher({ fetchDoc, store, notify: toast, log, onWatch: (w) => { send('watch', w); if (symbolBrief) symbolBrief.rebuild(); }, onTape: (t) => send('tape', t) });
   watcher.start();
   priceAlerts = new PriceAlerts({ store, fetchJson, proxy: PROXY, readChart: readChartAlerts, writeChart: writeChartAlerts, liveSymbols: chartSymbols, notify: (n) => toast({ ...n, chart: n.href && /^\/chart\.html#s=/.test(n.href) ? decodeURIComponent(n.href.split('#s=')[1]) : '' }), log, onChange: (st) => send('alerts', st) });
   priceAlerts.start();
+  symbolBrief = new SymbolBrief({ fetchDoc, calendar: () => watcher && watcher.calendar, log, onChange: (b) => send('brief', b) });
+  followChartSymbol();
 
   const link = pendingLink || process.argv.find(a => String(a).startsWith('justhodl://'));
   if (link) handleDeepLink(link);
@@ -662,6 +680,9 @@ app.whenReady().then(() => {
       removePriceAlert: (id) => priceAlerts.remove(id),
       checkPriceAlerts: () => priceAlerts.check(),
       chartAlerts: () => readChartAlerts(),
+      brief: () => symbolBrief.state(),
+      briefFor: () => briefFor,
+      showBrief: (sym) => symbolBrief.show(sym),
     };
   }
 });
