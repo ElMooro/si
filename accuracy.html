@@ -143,48 +143,48 @@ footer a{color:var(--t2)}
 <main>
   <header class="hero">
     <h1>Accuracy</h1>
-    <p class="lede">How every signal in JustHodl is performing right now — hit rates, weights, and rolling accuracy from real scored outcomes. The system grades itself.</p>
+    <p class="lede">How every signal in JustHodl has performed: hit rates and returns from real scored outcomes, each checked against recorded entry and exit prices, and excess return over the S&amp;P 500. The system grades itself every day.</p>
     <div class="meta">
-      <span><b>Source</b> data/calibration-snapshot.json</span>
-      <span><b>Refresh</b> every 30 min</span>
+      <span><b>Source</b> data/signal-scorecard.json (signal scorecard engine)</span>
+      <span><b>Refresh</b> daily</span>
       <span id="meta-updated"><b>Updated</b> —</span>
     </div>
   </header>
 
   <div class="grid grid-4" id="kpis">
     <div class="card"><h3>Signal types tracked</h3><div class="v" id="kpi-types">—</div><div class="vsub" id="kpi-types-sub">across all sources</div></div>
-    <div class="card"><h3>Outcomes scored (60d)</h3><div class="v" id="kpi-outcomes">—</div><div class="vsub" id="kpi-outcomes-sub">non-legacy</div></div>
-    <div class="card"><h3>Weighted accuracy 60d</h3><div class="v lg" id="kpi-acc">—</div><div class="vsub" id="kpi-acc-sub">weight × hit rate</div></div>
-    <div class="card"><h3>Rated signals</h3><div class="v" id="kpi-rated">—</div><div class="vsub" id="kpi-rated-sub">≥5 outcomes in 60d</div></div>
+    <div class="card"><h3>Outcomes scored</h3><div class="v" id="kpi-outcomes">—</div><div class="vsub" id="kpi-outcomes-sub">verified entry and exit prices</div></div>
+    <div class="card"><h3>Hit rate, all graded signals</h3><div class="v lg" id="kpi-acc">—</div><div class="vsub" id="kpi-acc-sub">hits ÷ scored outcomes</div></div>
+    <div class="card"><h3>Graded signals</h3><div class="v" id="kpi-rated">—</div><div class="vsub" id="kpi-rated-sub">≥15 scored outcomes</div></div>
   </div>
 
   <div class="grid grid-2">
     <div class="card">
-      <h3>📈 Top Performers (60d)</h3>
+      <h3>📈 Top performers</h3>
       <div id="top-perfs"><div class="empty">Loading…</div></div>
     </div>
     <div class="card">
-      <h3>📉 Worst Performers (60d)</h3>
+      <h3>📉 Worst performers</h3>
       <div id="worst-perfs"><div class="empty">Loading…</div></div>
     </div>
   </div>
 
   <div class="section" style="margin-top:32px">
     <h2>All signals</h2>
-    <p class="sub">Every signal type the system tracks, sorted by current model weight. The weight is what the calibrator (Loop 1) believes about each signal's reliability.</p>
+    <p class="sub">Every signal type the system tracks, best grade first. "Likely at least" is the lower edge of the 95% range for the hit rate (Wilson), so a small sample cannot look better than it is.</p>
     <div class="tbl-wrap">
-      <div class="tbl-head"><h3>Signal-by-signal calibration</h3><p>Click column headers to sort.</p></div>
+      <div class="tbl-head"><h3>Signal by signal</h3><p>Click column headers to sort.</p></div>
       <table id="all-signals">
         <thead>
           <tr>
             <th>Signal type</th>
-            <th class="num">Weight</th>
-            <th class="num">Acc 7d</th>
-            <th class="num">Acc 30d</th>
-            <th class="num">Acc 60d</th>
-            <th class="num">N (60d)</th>
-            <th class="num">Avg ret 60d</th>
-            <th>Latest</th>
+            <th>Grade</th>
+            <th class="num">Hit rate</th>
+            <th class="num">Likely at least</th>
+            <th class="num">Scored</th>
+            <th class="num">Avg return</th>
+            <th class="num">Excess vs S&amp;P 500 (net)</th>
+            <th>Status</th>
           </tr>
         </thead>
         <tbody><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
@@ -193,65 +193,80 @@ footer a{color:var(--t2)}
   </div>
 
   <div class="section">
-    <h2>📊 Paper portfolio (Loop 2)</h2>
-    <p class="sub">Hypothetical $100k portfolio that takes every signal flagged by the system. Tracks what would happen if you actually traded the signals.</p>
+    <h2>📊 Excess return over the S&amp;P 500</h2>
+    <p class="sub">For each signal, the average return of its picks minus the S&amp;P 500 (SPY) over the same window, after a 0.3% round-trip cost. Signals with the most scored picks are listed; overlapping windows are not independent, so this describes the record and is not yet proof out of sample.</p>
     <div id="portfolio-block" class="card"><div class="empty">Loading…</div></div>
-  </div>
-
-  <div class="section">
-    <h2>🆎 A/B Test (Loop 3)</h2>
-    <p class="sub">Challenger model variants ranked against the current production calibrator. Best-of-3 daily.</p>
-    <div id="ab-block" class="card"><div class="empty">Loading…</div></div>
   </div>
 
 </main>
 
 <footer>
-  Calibration loop powered by 1300+ scored outcomes across 47 signal types.
-  Updates every 30 min. Source <a href="https://justhodl.ai/data/calibration-snapshot.json">data/calibration-snapshot.json</a>.
+  <span id="foot-n">Scored outcomes across every signal type.</span>
+  Updates daily. Source <a href="https://justhodl.ai/data/signal-scorecard.json">data/signal-scorecard.json</a>.
 </footer>
 
 <script>
 const BUCKET = "https://justhodl.ai";
 
+/* ops 7542 audit: data/calibration-snapshot.json stopped on 2026-08-04 (its engine was deleted). The live grades come from the
+   signal scorecard engine (data/signal-scorecard.json, daily). */
+let SORT = { k: "grade", dir: 1 };
+const GRADE_ORDER = { A: 0, B: 1, C: 2, D: 3, F: 4 };
+let LAST = null;
+
 async function load(){
-  let snap = null;
+  let sc = null;
   try{
-    const r = await fetch(`${BUCKET}/data/calibration-snapshot.json?t=${Date.now()}`);
-    if(r.ok) snap = await r.json();
+    const r = await fetch(`${BUCKET}/data/signal-scorecard.json?t=${Date.now()}`);
+    if(r.ok) sc = await r.json();
   }catch(e){console.error(e)}
 
-  if(!snap){
-    document.querySelectorAll(".empty").forEach(el=>el.textContent="Could not load calibration data.");
+  if(!sc || !Array.isArray(sc.scorecard)){
+    document.querySelectorAll(".empty").forEach(el=>el.textContent="Could not load the signal scorecard.");
     return;
   }
-
-  // Meta
-  const upd = snap.generated_at ? new Date(snap.generated_at) : null;
+  LAST = sc;
+  const upd = sc.generated_at ? new Date(sc.generated_at) : null;
   if(upd) document.getElementById("meta-updated").innerHTML = `<b>Updated</b> ${upd.toLocaleString()}`;
 
-  // KPIs
-  const s = snap.summary || {};
-  document.getElementById("kpi-types").textContent = s.n_signal_types_tracked ?? "—";
-  document.getElementById("kpi-outcomes").textContent = (s.n_outcomes_60d ?? 0).toLocaleString();
-  const acc = s.weighted_avg_accuracy_60d;
-  if(acc != null){
-    document.getElementById("kpi-acc").innerHTML = `${(acc*100).toFixed(1)}<span style="font-size:18px;color:var(--t3)">%</span>`;
-  }
-  document.getElementById("kpi-rated").textContent = s.n_signal_types_with_rolling_data ?? "—";
+  const minN = (sc.thresholds || {}).min_sample || 15;
+  const rows = sc.scorecard.map(x => ({
+    signal_type: x.signal_type, grade: x.grade && x.grade !== "—" ? x.grade : null, hit: x.hit_rate, lb: x.wilson_lb,
+    n: x.n_scored || 0, ret: x.avg_return_pct, ex: x.net_alpha_mean_excess_pct, status: x.status, hits: x.hits || 0,
+  }));
+  const graded = rows.filter(r => r.n >= minN && r.hit != null);
+  const nScored = graded.reduce((a, r) => a + r.n, 0), nHits = graded.reduce((a, r) => a + r.hits, 0);
 
-  // Top + Worst performers
-  document.getElementById("top-perfs").innerHTML = renderPerfList(snap.top_accuracy || [], "good");
-  document.getElementById("worst-perfs").innerHTML = renderPerfList(snap.worst_accuracy || [], "bad");
+  document.getElementById("kpi-types").textContent = num(sc.n_signals_tracked);
+  document.getElementById("kpi-outcomes").textContent = num(sc.n_outcomes_scored);
+  document.getElementById("kpi-acc").innerHTML = nScored ? `${(nHits / nScored * 100).toFixed(1)}<span style="font-size:18px;color:var(--t3)">%</span>` : "—";
+  document.getElementById("kpi-rated").textContent = num(sc.n_signals_graded);
+  document.getElementById("kpi-rated-sub").textContent = `≥${minN} scored outcomes`;
+  document.getElementById("foot-n").textContent = `${num(sc.n_outcomes_scored)} scored outcomes across ${num(sc.n_signals_tracked)} signal types.`;
 
-  // All signals
-  document.querySelector("#all-signals tbody").innerHTML = renderAllSignals(snap.signals || []);
+  const byLb = graded.slice().sort((a, b) => (b.lb ?? -1) - (a.lb ?? -1) || b.n - a.n);
+  document.getElementById("top-perfs").innerHTML = renderPerfList(byLb.slice(0, 8));
+  document.getElementById("worst-perfs").innerHTML = renderPerfList(byLb.slice().reverse().slice(0, 8));
+  drawAll(rows);
+  document.getElementById("portfolio-block").innerHTML = renderAlpha((sc.alpha || {}).leaderboard || [], (sc.alpha || {}).round_trip_cost_pct);
+}
 
-  // Portfolio
-  document.getElementById("portfolio-block").innerHTML = renderPortfolio(snap.paper_portfolio);
-
-  // A/B
-  document.getElementById("ab-block").innerHTML = renderAb(snap.ab_test);
+function drawAll(rows){
+  const k = SORT.k, d = SORT.dir;
+  const val = r => k === "grade" ? (r.grade == null ? 9 : GRADE_ORDER[r.grade]) : r[k];
+  const sorted = rows.slice().sort((a, b) => {
+    const x = val(a), y = val(b);
+    const nx = x == null, ny = y == null;
+    if(nx && ny) return 0; if(nx) return 1; if(ny) return -1;
+    if(typeof x === "string") return d * x.localeCompare(y);
+    return d * (x - y) || ((b.lb ?? -1) - (a.lb ?? -1));
+  });
+  document.querySelector("#all-signals tbody").innerHTML = renderAllSignals(sorted);
+  const keys = ["signal_type", "grade", "hit", "lb", "n", "ret", "ex", "status"];
+  document.querySelectorAll("#all-signals thead th").forEach((th, i) => {
+    th.style.cursor = "pointer";
+    th.onclick = () => { const nk = keys[i]; SORT = { k: nk, dir: SORT.k === nk ? -SORT.dir : (nk === "grade" || nk === "signal_type" || nk === "status" ? 1 : -1) }; drawAll(rows); };
+  });
 }
 
 function pct(v, sign){
@@ -274,115 +289,67 @@ function bar(v, kind){
   return `<div class="bar-bg"><div class="bar ${kind||""}" style="width:${pct}%"></div></div><span style="font-size:12px;color:var(--t2)">${pct.toFixed(1)}%</span>`;
 }
 
-function renderPerfList(list, mood){
-  if(!list.length) return `<div class="empty">No rated signals yet.</div>`;
+function renderPerfList(list){
+  if(!list.length) return `<div class="empty">No graded signals yet.</div>`;
   return `<table style="margin-top:6px"><thead><tr>
-    <th>Signal</th><th class="num">Acc 60d</th><th class="num">N</th><th class="num">Ret</th></tr></thead>
+    <th>Signal</th><th>Grade</th><th class="num">Hit rate</th><th class="num">Likely at least</th><th class="num">N</th><th class="num">Avg ret</th></tr></thead>
     <tbody>` +
-    list.slice(0,8).map(s=>{
-      const acc = s.rolling?.accuracy_60d;
-      const n = s.rolling?.n_60d;
-      const ret = s.rolling?.avg_return_60d;
-      const cls = acc>=.55 ? "up" : acc<=.4 ? "down" : "flat";
+    list.map(s=>{
+      const cls = s.hit>=.55 ? "up" : s.hit<=.45 ? "down" : "flat";
       return `<tr>
         <td class="tname">${s.signal_type}</td>
-        <td class="num ${cls}">${pct(acc)}</td>
-        <td class="num">${num(n)}</td>
-        <td class="num ${ret>0?"up":ret<0?"down":""}">${pctRet(ret, true)}</td>
+        <td>${s.grade||"—"}</td>
+        <td class="num ${cls}">${pct(s.hit)}</td>
+        <td class="num">${pct(s.lb)}</td>
+        <td class="num">${num(s.n)}</td>
+        <td class="num ${s.ret>0?"up":s.ret<0?"down":""}">${pctRet(s.ret, true)}</td>
       </tr>`;
     }).join("") + `</tbody></table>`;
 }
 
-function renderAllSignals(signals){
-  if(!signals.length) return `<tr><td colspan="8" class="empty">No signals.</td></tr>`;
-  return signals.map(s=>{
-    const acc60 = s.rolling?.accuracy_60d;
-    const acc30 = s.rolling?.accuracy_30d;
-    const acc7 = s.rolling?.accuracy_7d;
-    const n60 = s.rolling?.n_60d;
-    const ret60 = s.rolling?.avg_return_60d;
-    const w = s.weight;
-    const cls = acc60>=.6 ? "row-good" : acc60!=null && acc60<.4 ? "row-bad" : "row-okay";
-    const wkind = w>=.7 ? "green" : w<.4 ? "red" : "yellow";
-    const accColor = a => a==null ? "" : a>=.55 ? "up" : a<=.4 ? "down" : "flat";
-    const latest = s.latest || {};
-    const latestStr = latest.signal_value ? `<span class="tag cyan">${latest.signal_value}</span>` : "—";
+function renderAllSignals(rows){
+  if(!rows.length) return `<tr><td colspan="8" class="empty">No signals.</td></tr>`;
+  const accColor = a => a==null ? "" : a>=.55 ? "up" : a<=.45 ? "down" : "flat";
+  return rows.map(s=>{
+    const cls = s.grade==="A"||s.grade==="B" ? "row-good" : s.grade==="F" ? "row-bad" : "row-okay";
+    const tag = s.status==="ACTIVE" ? `<span class="tag cyan">graded</span>` : `<span class="tag">too few outcomes</span>`;
     return `<tr class="${cls}">
       <td class="tname">${s.signal_type}</td>
-      <td class="num">${w!=null ? bar(w, wkind) : "—"}</td>
-      <td class="num ${accColor(acc7)}">${pct(acc7)}</td>
-      <td class="num ${accColor(acc30)}">${pct(acc30)}</td>
-      <td class="num ${accColor(acc60)}"><b>${pct(acc60)}</b></td>
-      <td class="num">${num(n60)}</td>
-      <td class="num ${ret60>0?"up":ret60<0?"down":""}">${pctRet(ret60, true)}</td>
-      <td>${latestStr}</td>
+      <td>${s.grade||"—"}</td>
+      <td class="num ${accColor(s.hit)}"><b>${pct(s.hit)}</b></td>
+      <td class="num">${pct(s.lb)}</td>
+      <td class="num">${num(s.n)}</td>
+      <td class="num ${s.ret>0?"up":s.ret<0?"down":""}">${pctRet(s.ret, true)}</td>
+      <td class="num ${s.ex>0?"up":s.ex<0?"down":""}">${pctRet(s.ex, true)}</td>
+      <td>${tag}</td>
     </tr>`;
   }).join("");
 }
 
-function renderPortfolio(p){
-  if(!p) return `<div class="empty">No paper portfolio data yet.</div>`;
-  const nav = p.current_nav;
-  const init = p.initial_nav;
-  const chg = p.current_nav_pct_chg;
-  const pnl = p.unrealized_pnl_dollars;
-  const pos = p.open_positions || [];
-  const cls = chg>0 ? "up" : chg<0 ? "down" : "flat";
-  return `
-    <div class="grid grid-4" style="margin-bottom:14px">
-      <div><h3 style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1px">NAV</h3>
-        <div style="font-size:24px;font-family:var(--mono);color:var(--t1)">$${num(nav?.toFixed?nav.toFixed(0):nav)}</div></div>
-      <div><h3 style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1px">Initial</h3>
-        <div style="font-size:24px;font-family:var(--mono);color:var(--t2)">$${num(init?.toFixed?init.toFixed(0):init)}</div></div>
-      <div><h3 style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1px">P&L %</h3>
-        <div class="${cls}" style="font-size:24px;font-family:var(--mono)">${pctRet(chg, true)}</div></div>
-      <div><h3 style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:1px">P&L $</h3>
-        <div class="${cls}" style="font-size:24px;font-family:var(--mono)">${pnl!=null ? "$"+num(pnl.toFixed?pnl.toFixed(0):pnl) : "—"}</div></div>
-    </div>
-    <div>
-      <p style="color:var(--t3);font-size:12px;margin-bottom:8px">Open positions: <b>${pos.length}</b> · Tracking since ${p.first_seen||"—"}</p>
-      ${pos.length ? `<table>
-        <thead><tr><th>Asset</th><th>Signal</th><th class="num">Entry</th><th class="num">Now</th><th class="num">Ret</th></tr></thead>
-        <tbody>${pos.slice(0,15).map(x=>`
-          <tr>
-            <td class="tname">${x.asset||"—"}</td>
-            <td>${x.signal_type||"—"}</td>
-            <td class="num">${x.entry_price?'$'+num(x.entry_price):"—"}</td>
-            <td class="num">${x.current_price?'$'+num(x.current_price):"—"}</td>
-            <td class="num ${(x.return_pct||0)>0?"up":(x.return_pct||0)<0?"down":""}">${pctRet(x.return_pct, true)}</td>
-          </tr>`).join("")}</tbody></table>` : ""}
-    </div>`;
-}
-
-function renderAb(ab){
-  if(!ab) return `<div class="empty">No A/B test data yet.</div>`;
-  const lb = ab.leaderboard || [];
-  const winner = ab.winner;
-  const tracked = ab.n_variants_tracked || 0;
-  if(!tracked && !lb.length) {
-    return `<div class="empty">A/B test running but no variants scored yet (challengers awaiting first scoring cycle). Updates daily 16 UTC.</div>`;
-  }
-  return `
-    <p style="color:var(--t3);font-size:12px;margin-bottom:8px">Variants tracked: <b>${tracked}</b> · Current winner: <b style="color:var(--cyan)">${winner||"—"}</b></p>
-    ${lb.length ? `<table>
-      <thead><tr><th>Variant</th><th class="num">N</th><th class="num">Hit rate</th><th class="num">Avg ret</th></tr></thead>
-      <tbody>${lb.map(v=>`
-        <tr>
-          <td class="tname">${v.variant||v.name||"—"}</td>
-          <td class="num">${num(v.n)}</td>
-          <td class="num">${pct(v.hit_rate)}</td>
-          <td class="num ${(v.avg_return||0)>0?"up":(v.avg_return||0)<0?"down":""}">${pctRet(v.avg_return, true)}</td>
-        </tr>`).join("")}</tbody></table>` : ""}`;
+function renderAlpha(lb, cost){
+  if(!lb.length) return `<div class="empty">No signal has enough scored picks for a comparison with the S&amp;P 500 yet.</div>`;
+  const rows = lb.slice().sort((a, b) => (b.net_excess_pct ?? -1e9) - (a.net_excess_pct ?? -1e9));
+  return `<p style="color:var(--t3);font-size:12px;margin-bottom:8px">Benchmark: S&amp;P 500 (SPY) · round-trip cost ${cost!=null?cost+"%":"—"} · best first</p>
+    <table><thead><tr><th>Signal</th><th class="num">Excess vs S&amp;P 500, net</th><th class="num">Before cost</th><th class="num">Beat the S&amp;P 500</th><th class="num">t-stat</th><th class="num">Picks</th></tr></thead>
+    <tbody>${rows.map(v=>`
+      <tr>
+        <td class="tname">${v.signal_type}</td>
+        <td class="num ${(v.net_excess_pct||0)>0?"up":(v.net_excess_pct||0)<0?"down":""}"><b>${pctRet(v.net_excess_pct, true)}</b></td>
+        <td class="num">${pctRet(v.gross_excess_pct, true)}</td>
+        <td class="num">${pct(v.alpha_hit_rate)}</td>
+        <td class="num">${v.net_t_stat!=null?(+v.net_t_stat).toFixed(1):"—"}</td>
+        <td class="num">${num(v.n)}</td>
+      </tr>`).join("")}</tbody></table>`;
 }
 
 load();
-setInterval(load, 5 * 60 * 1000);
+setInterval(load, 30 * 60 * 1000);
 </script>
 
 <div style="max-width:1180px;margin:0 auto;padding:0 20px 26px"><h2 style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#00d4ff;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid #1c2433">Historical Context — vs Crises, Tops &amp; Bottoms</h2><div id="jhk-hist"><div style="text-align:center;padding:24px;color:#6f7b91;font-family:monospace;font-size:12px">BENCHMARKING vs HISTORY…</div></div></div>
 <script src="/interp-kit.js"></script>
 <script>document.addEventListener("DOMContentLoaded",function(){if(window.JHKit)JHKit.mountHistContext("jhk-hist",['VIXCLS','T10Y2Y','BAMLH0A0HYM2']);});</script>
-  <script src="/jh-enhance.js" data-feed="data/calibration-snapshot.json" data-bars="top_accuracy:signal_type:overall_accuracy" data-title="Top signal accuracy (%)" data-sub="forward-tested hit rate by signal" ></script>
+  <script src="/jh-enhance.js" data-feed="data/signal-scorecard.json" data-bars="scorecard:signal_type:wilson_lb" data-title="Signal hit rate, likely at least (%)" data-sub="lower edge of the 95% range, scored outcomes" ></script>
   <script src="/jh-page-ai.js" defer></script>
 <script src="/jh-nav-drawer.js" defer></script>
 <script src="/sidebar.js" defer></script>
