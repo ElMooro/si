@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Strong vs weak US industries (data/industry-cycle.json): Census M3 orders/backlog, G.17 capacity use, BLS payrolls, hours, JOLTS layoffs, PPI, Census trade; boom or bust score tested 1996-2025; signal industry_cycle",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-industry-cycle-daily",
+  "cron": "cron(20 16 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Strong vs weak industries, daily 16:20 UTC: after the 8:30 and 10:00 ET releases (payrolls, PPI, M3, G.17 at 9:15 ET) and the census-us bank refresh"
+ }
+}
