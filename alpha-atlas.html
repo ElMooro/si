@@ -37,26 +37,36 @@ a{color:var(--acc)}
 <script src="/jh-enhance.js" defer></script><script src="/jh-page-ai.js" defer></script><script src="/jh-nav-drawer.js" defer></script>
 <script>
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-fetch("https://justhodl.ai/data/alpha-atlas.json?t="+Math.floor(Date.now()/6e5))
-.then(r=>r.json()).then(d=>{
+/* ops 7542 audit: the atlas inventory was built once (ops 4281, 2026-08-02) and nothing refreshes it. Each card now shows
+   the document's live age from the daily data census (data/data-census.json); the August "top signal" values are hidden
+   once the inventory is more than two days old, so nothing old reads as current. */
+const CENSUS=fetch("https://justhodl.ai/data/data-census.json?t="+Math.floor(Date.now()/6e5)).then(r=>r.ok?r.json():null).catch(()=>null);
+Promise.all([fetch("https://justhodl.ai/data/alpha-atlas.json?t="+Math.floor(Date.now()/6e5)).then(r=>r.json()),CENSUS])
+.then(([d,cz])=>{
+  const live={};((cz&&cz.artifacts)||[]).forEach(a=>{live[a.key]=a;});
+  const atlasAgeH=d.generated_at?(Date.now()-Date.parse(d.generated_at))/36e5:0, oldAtlas=atlasAgeH>48;
+  const fmtAge=h=>h==null?"—":h<48?h.toFixed(1)+"h":Math.round(h/24)+" days";
   const t=d.totals||{};
   document.getElementById("hero").innerHTML=`
     <div class="card"><div class="k">Opportunity engines</div><div class="v">${t.opportunity_engines??"—"}</div></div>
     <div class="card"><div class="k">Mechanism families</div><div class="v">${t.families??"—"}</div></div>
     <div class="card"><div class="k">Artifacts scanned</div><div class="v">${t.scanned??"—"} / ${t.live_artifacts??"—"}</div></div>
     <div class="card"><div class="k">Dormant targets</div><div class="v">${t.dormant_targets??"—"}</div></div>
-    <div class="card"><div class="k">Scanned at</div><div class="v" style="font-size:15px;font-family:'IBM Plex Mono',monospace">${esc((d.generated_at||"").slice(0,16))}Z</div></div>`;
+    <div class="card"><div class="k">Inventory built</div><div class="v" style="font-size:15px;font-family:'IBM Plex Mono',monospace">${esc((d.generated_at||"").slice(0,16))}Z</div></div>
+    <div class="card"><div class="k">Live ages from</div><div class="v" style="font-size:15px;font-family:'IBM Plex Mono',monospace">${cz?esc(String(cz.generated_at||"").slice(0,16))+"Z":"census unavailable"}</div></div>`+
+    (oldAtlas?`<div class="card" style="grid-column:1/-1"><div class="k">Note</div><div style="font-size:13px">This inventory was built on ${esc((d.generated_at||"").slice(0,10))} and is not rebuilt. Each card's age and status come from today's <a href="/data-census.html">data census</a>; its August top signal is hidden.</div></div>`:"");
   const fams=document.getElementById("fams");
   (d.families||[]).forEach(f=>{
     const sec=document.createElement("div");
     sec.innerHTML=`<h2>${esc(f.family)} <span style="color:var(--tx2);font-size:14px">· ${f.n} engines</span></h2>`;
     const g=document.createElement("div");g.className="grid";
     (f.engines||[]).forEach(e=>{
-      const top=Object.entries(e.top_now||{}).map(([k,v])=>`${k==="name"?"":k+" "}${esc(v)}`).join(" · ");
-      const hot=e.age_h<=26;
+      const lv=live[e.artifact], ageH=lv?lv.age_h:(oldAtlas?null:e.age_h);
+      const top=oldAtlas?(lv?(lv.stale?"stale":"fresh"):"not in today's census"):Object.entries(e.top_now||{}).map(([k,v])=>`${k==="name"?"":k+" "}${esc(v)}`).join(" · ");
+      const hot=ageH!=null&&ageH<=26;
       g.innerHTML+=`<div class="eng"><div class="nm">${esc(e.artifact.replace("data/","").replace(".json",""))}</div>
-        <div class="meta">${e.n_signals} signals · ${e.age_h}h old${e.writers&&e.writers.length?` · ${esc(e.writers[0].replace("justhodl-",""))}`:""}</div>
-        <span class="pill ${hot?"p-hot":"p-old"}" title="live top signal">${top||"—"}</span></div>`;
+        <div class="meta">${e.n_signals} signals · ${fmtAge(ageH)} old${e.writers&&e.writers.length?` · ${esc(e.writers[0].replace("justhodl-",""))}`:""}</div>
+        <span class="pill ${hot?"p-hot":"p-old"}" title="${oldAtlas?"status today from the data census":"live top signal"}">${top||"—"}</span></div>`;
     });
     sec.appendChild(g);fams.appendChild(sec);
   });

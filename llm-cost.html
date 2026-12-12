@@ -155,7 +155,9 @@ function render(d){
     for(var i=0;i<urls.length;i++){try{var r=await fetch(urls[i]+'?cb='+Date.now());if(r.ok){d=await r.json();break;}}catch(e){}}
     if(!d){document.getElementById('burnaudit').innerHTML='<div class="err">audit feed not available yet</div>';return;}
     var eng=(d.engines||[]).slice(0,25), tot=Number(d.est_total_daily_cost_uncapped||0);
-    document.getElementById('burnhead').innerHTML='Worst-case if <b>all</b> engines ran uncapped in normal mode: <b class="'+(tot>=15?'neg':'pos')+'">$'+tot.toFixed(2)+'/day</b> vs <b>$15</b> hard cap · '+(d.engines||[]).length+' engines · <span class="mute">updated '+new Date(d.generated_at).toLocaleString()+'</span>';
+    /* ops 7542 audit: this burn audit was a one-off (2026-07-04) with no engine refreshing it; say its date so it is not read as today's */
+    var ageD=d.generated_at?Math.floor((Date.now()-Date.parse(d.generated_at))/864e5):null, oneOff=ageD!=null&&ageD>7?'<div class="mute" style="margin-bottom:6px">One-off audit taken '+String(d.generated_at).slice(0,10)+' ('+ageD+' days ago), not refreshed since; the live spend above is current.</div>':'';
+    document.getElementById('burnhead').innerHTML=oneOff+'Worst-case if <b>all</b> engines ran uncapped in normal mode: <b class="'+(tot>=15?'neg':'pos')+'">$'+tot.toFixed(2)+'/day</b> vs <b>$15</b> hard cap · '+(d.engines||[]).length+' engines · <span class="mute">updated '+new Date(d.generated_at).toLocaleString()+'</span>';
     function pill(f){var neg=/SONNET|OPUS|BIG_TOKENS|HIGH_FREQ/.test(f),warn=/LOOP|RETRY|ONDEMAND/.test(f);return '<span class="pill" style="color:var(--'+(neg?'neg':warn?'gold':'text-mute')+')">'+f.replace(/_/g,' ').toLowerCase()+'</span>';}
     document.getElementById('burnaudit').innerHTML='<table><tr><th>#</th><th>Engine</th><th>Est $/day</th><th>inv/24h</th><th>Model</th><th>Cap</th><th>Risk flags</th></tr>'+
       eng.map(function(e){var cap=e.capped?('<span class="pos">'+e.capped+'/day</span>'):'<span class="mute">—</span>';
