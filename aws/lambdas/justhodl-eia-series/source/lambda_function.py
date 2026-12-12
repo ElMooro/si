@@ -1,5 +1,5 @@
 """
-justhodl-eia-series v1.0.0 -- every banked EIA v2 series, named and chartable one by one.
+justhodl-eia-series v1.1.0 -- every banked EIA v2 series, named and chartable one by one.
 
 Why (Khalid, 2026-12-12: "All the data from every provider should be categorized under its own provider ... where I can
 easily find it, view it and open it on chart" and "Continue and don't stop until you have finished every single
@@ -20,6 +20,9 @@ Rules
     every series cut short); hourly grid routes are left as files (the daily grid routes carry the same series).
   * a route is rebuilt only when its banked pages changed (page count + newest page ETag).
   * big routes are built in passes (shard index mod passes) so memory stays bounded; passes resume across runs.
+  * one run at a time: a run holds a lease in the state file and a second run (schedule retry, hand run) stops at once.
+  * the codes map is rewritten once at the end of a run from every built route's list (route order decides the owner
+    of a code two routes carry), so overlapping or cut-short runs can never leave a code pointing nowhere.
 Schedule: EventBridge Scheduler justhodl-eia-series-daily cron(15 23 * * ? *) UTC, after the eia-bank run (21:31).
 """
 from __future__ import annotations
@@ -33,12 +36,14 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import boto3
+
+import chain_guard  # bounded self-continuation (aws/shared)
 from botocore.config import Config
 
 import eia_core as C
 
 ENGINE = "justhodl-eia-series"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BANK = "data/warm/eia-bank/"
 OUT = "data/library/eia/"
@@ -205,12 +210,18 @@ def write_pass(route, acc, n, k, p):
 def lambda_handler(event=None, context=None):
     event = event or {}
     _t0[0] = time.time()
+    chain_guard.begin(event, context)
     only = set(event.get("routes") or [])
     force = bool(event.get("force"))
     leaves = jget(BANK + "_catalog/leaves.json.gz") or {}
     cat = jget(BANK + "catalog.json") or {}
     lstate = cat.get("leaf_state") or {}
     state = jget(STATE) or {"routes": {}}
+    lease = float(state.get("lease_until") or 0)
+    if lease > time.time() and not event.get("ignore_lease"):
+        return {"engine": ENGINE, "version": VERSION, "skipped": "another run holds the lease until %s" % datetime.fromtimestamp(lease, timezone.utc).isoformat()}
+    state["lease_until"] = time.time() + 960
+    jput(STATE, state)
     rs = state.setdefault("routes", {})
     codes_cache = {}
 
@@ -243,7 +254,7 @@ def lambda_handler(event=None, context=None):
         if not stb.get("complete"):
             cur.update(status="downloading", reason="EIA download %s of %s rows" % (stb.get("offset"), stb.get("total")))
             continue
-        if left() < 120:
+        if left() < 160:
             skipped.append(route)
             continue
         keys = page_keys(route, f)
@@ -265,7 +276,7 @@ def lambda_handler(event=None, context=None):
         for p in range(k):
             if p in done:
                 continue
-            if left() < 150:
+            if left() < 180:
                 break
             t1 = time.time()
             acc, multi, kcols, nf = build_pass(route, f, fields, keys, n, k, p, codes, None)
@@ -292,7 +303,6 @@ def lambda_handler(event=None, context=None):
             m = codes_for(b)
             for code in cs:
                 m.setdefault(code, route)
-            jput(OUT + "codes/%s.json.gz" % b, m, gz=True)
         cid, cname = C.category(route)
         cur.update(status="built", sig=sig, built_at=_now().isoformat(), series=len(rows), name=meta.get("name"), freq=f, category=cid, category_name=cname,
                    granular=route.strip("/") in GRANULAR, reason=None)
@@ -310,16 +320,32 @@ def lambda_handler(event=None, context=None):
     jput(OUT + "leaves.json", {"engine": ENGINE, "version": VERSION, "updated_at": _now().isoformat(), "routes": table,
                               "series": sum(v["series"] or 0 for v in table.values()), "routes_built": sum(1 for v in table.values() if v["status"] == "built"),
                               "routes_total": len(leaves), "rule": "every series of every fully downloaded EIA v2 route; hourly grid routes stay files (daily routes list the same series)"})
-    if built or event.get("search"):
-        idx = []
-        for route, v in table.items():
-            if v["status"] != "built" or v["granular"]:
-                continue
-            lst = jget(OUT + "list/" + C.safe(route.strip("/")) + ".json.gz") or {}
-            for r in lst.get("rows") or []:
-                idx.append([r[0], r[1], r[3], r[4], r[5], r[6], r[7], v["category"]])
+    if built or event.get("search") or event.get("codes"):
+        idx, cmap = [], {}
+        lists = {}
+        done_routes = [r for r in order if table.get(r, {}).get("status") == "built"]
+        with ThreadPoolExecutor(24) as ex:
+            for route, lst in zip(done_routes, ex.map(lambda r: jget(OUT + "list/" + C.safe(r.strip("/")) + ".json.gz") or {}, done_routes)):
+                lists[route] = lst.get("rows") or []
+        for route in done_routes:
+            v = table[route]
+            for r in lists[route]:
+                if not C.route_of(r[0]):
+                    cmap.setdefault(C.code_bucket(r[0].split(":", 1)[1]), {}).setdefault(r[0].split(":", 1)[1].upper(), route)
+                if not v["granular"]:
+                    idx.append([r[0], r[1], r[3], r[4], r[5], r[6], r[7], v["category"]])
+        with ThreadPoolExecutor(24) as ex:
+            list(ex.map(lambda b: jput(OUT + "codes/%s.json.gz" % b, cmap[b], gz=True), sorted(cmap)))
         jput(OUT + "search.json.gz", {"updated_at": _now().isoformat(), "rows": idx}, gz=True)
     state["updated_at"] = _now().isoformat()
+    state["lease_until"] = 0
     jput(STATE, state)
-    return {"engine": ENGINE, "version": VERSION, "built": built, "pending": skipped, "routes_built": sum(1 for v in table.values() if v["status"] == "built"),
+    chained = None
+    if skipped and not event.get("no_chain") and not only:
+        # big routes left: keep going in a fresh run (lease already released); chain_guard parks past its hop cap
+        try:
+            chained = chain_guard.chain_invoke({"continued": True}, context=context)
+        except Exception as e:  # noqa: BLE001
+            chained = {"error": str(e)[:120]}
+    return {"chained": chained, "engine": ENGINE, "version": VERSION, "built": built, "pending": skipped, "routes_built": sum(1 for v in table.values() if v["status"] == "built"),
             "series": sum(v["series"] or 0 for v in table.values()), "left_s": round(left())}

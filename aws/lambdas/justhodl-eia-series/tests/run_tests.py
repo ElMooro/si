@@ -20,6 +20,12 @@ except ImportError:                                  # offline: stand-ins, the t
     _bcc = types.ModuleType("botocore.config")
     _bcc.Config = lambda *a, **k: None
     sys.modules.update({"boto3": _b, "botocore": _bc, "botocore.config": _bcc})
+import types as _types  # noqa: E402
+CHAINS = []
+_cg = _types.ModuleType("chain_guard")               # stand-in for aws/shared/chain_guard.py: records continuations
+_cg.begin = lambda event, context=None: None
+_cg.chain_invoke = lambda payload, event=None, context=None, **k: CHAINS.append(payload) or {"chained": True}
+sys.modules["chain_guard"] = _cg
 
 
 class FakeS3:
@@ -161,6 +167,44 @@ class Engine(unittest.TestCase):
         L, fs, out = self.run_engine()
         out2 = L.lambda_handler({})
         self.assertEqual(out2["built"], [])
+
+    def test_lease_and_codes_repair(self):
+        import time as _t
+        L, fs, out = self.run_engine()
+        st = fs.j("data/warm/eia-series/_state.json")
+        self.assertEqual(st["lease_until"], 0)
+        st["lease_until"] = _t.time() + 600
+        fs.o["data/warm/eia-series/_state.json"] = json.dumps(st).encode()
+        self.assertIn("skipped", L.lambda_handler({}))
+        st["lease_until"] = 0
+        fs.o["data/warm/eia-series/_state.json"] = json.dumps(st).encode()
+        for k in [k for k in fs.o if k.startswith("data/library/eia/codes/")]:
+            fs.o[k] = gz({})
+        L.lambda_handler({"codes": True})
+        self.resolve(fs)
+
+    def test_continues_when_time_runs_short(self):
+        import importlib
+        import lambda_function as L
+        L = importlib.reload(L)
+        fs = FakeS3()
+        bank(fs)
+        L.s3 = fs
+        real = L.left
+        L.left = lambda: 170.0                        # past the route guard, short of a pass: every route waits
+        del CHAINS[:]
+        out = L.lambda_handler({})
+        self.assertTrue(out["pending"])
+        self.assertEqual(CHAINS, [{"continued": True}])
+        self.assertEqual(fs.j("data/warm/eia-series/_state.json")["lease_until"], 0)
+        del CHAINS[:]
+        L.lambda_handler({"no_chain": True})
+        self.assertEqual(CHAINS, [])
+        L.left = real
+        out = L.lambda_handler({"continued": True})
+        self.assertEqual(out["pending"], [])
+        self.assertEqual(CHAINS, [])
+        self.check(fs, out)
 
     def resolve(self, fs):
         if str(SYM) not in sys.path:
