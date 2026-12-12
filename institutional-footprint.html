@@ -88,7 +88,7 @@ function tenorChart(cb,title){
   <line x1="0" y1="${zero}" x2="${W}" y2="${zero}" stroke="#ffffff22"/>${bars}</svg>`;
 }
 (async()=>{
- let d,AN;try{const[r1,r2]=await Promise.allSettled([fetch('data/institutional-footprint.json',{cache:'no-store'}),fetch('data/positioning-analog.json',{cache:'no-store'})]);
+ let d,AN;try{const[r1,r2]=await Promise.allSettled([fetch('data/institutional-footprint.json',{cache:'no-store'}),fetch('data/historical-analogs.json',{cache:'no-store'})]);
   if(r1.status==='fulfilled')d=await r1.value.json();
   if(r2.status==='fulfilled')AN=await r2.value.json()}catch(e){}
  const app=document.getElementById('app');
@@ -151,15 +151,18 @@ function tenorChart(cb,title){
    ${(K.double_confirmed_buys||[]).length?`<h3 style="margin-top:12px">★ DOUBLE-CONFIRMED (13F ∩ DARK)</h3>${K.double_confirmed_buys.map(t=>`<span class="tag vi">${t}</span>`).join('')}`:''}
    <h3 style="margin-top:12px">WHOLESALER CONCENTRATION (real names)</h3>
    ${wholes.length?wholes.map(w=>`<div class="kv"><span class="tk" onclick="location='/dossier.html?t=${w.ticker}'">${w.ticker}</span><span style="color:var(--fg3);font-size:10px">${esc(w.top_firm)}</span><b class="a">${w.top_pct}%</b></div>`).join(''):'<div class="comp">no concentrated names above filters</div>'}</div>
-  ${AN&&AN.analogs?`<div class="c wide"><h3>🔮 CRISIS ANALOGS & FORWARD MAP <small style="color:var(--fg3)">· ${AN.panel_weeks}w panel since ${(AN.method.match(/since (\d{4}-\d{2}-\d{2})/)||[])[1]||'1997'} · ${AN.dims} dims</small></h3>
-   <div class="lab" style="color:${AN.verdict.includes('CRISIS')?'var(--rd)':AN.verdict.includes('TOP')?'var(--am)':'var(--cy)'};margin-bottom:8px">${esc(AN.verdict)} — condition-space match, not a price forecast</div>
-   <table><tr><th>ANALOG WEEK</th><th>EPISODE</th><th class="num">SIMILARITY</th><th class="num">SPX +1M</th><th class="num">SPX +3M</th></tr>
-   ${AN.analogs.map(a=>`<tr><td>${a.date}</td><td style="color:${a.label==='unlabeled regime'?'var(--fg3)':'var(--am)'}">${esc(a.label)}</td>
-     <td class="num cy">${a.similarity}</td>
-     <td class="num" style="color:${col(a.spx_fwd_1m_pct)}">${fin(a.spx_fwd_1m_pct)?(a.spx_fwd_1m_pct>0?'+':'')+a.spx_fwd_1m_pct+'%':'—'}</td>
-     <td class="num" style="color:${col(a.spx_fwd_3m_pct)}">${fin(a.spx_fwd_3m_pct)?(a.spx_fwd_3m_pct>0?'+':'')+a.spx_fwd_3m_pct+'%':'—'}</td></tr>`).join('')}</table>
-   <div class="comp">forward map: median +1m <b style="color:${col(AN.forward_stats.median_fwd_1m_pct)}">${F(AN.forward_stats.median_fwd_1m_pct)}%</b> · median +3m <b style="color:${col(AN.forward_stats.median_fwd_3m_pct)}">${F(AN.forward_stats.median_fwd_3m_pct)}%</b> · up 3m <b class="cy">${F(AN.forward_stats.hit_rate_up_3m)}%</b> of analogs · today z: ${Object.entries(AN.vector_today_z).map(([k,v])=>k+' '+(v>0?'+':'')+v).join(' · ')}</div>
-   <div class="dossier" style="margin:10px 0 0;padding:12px 14px"><h3>🧠 HISTORIAN OUTLOOK</h3>${esc(AN.ai_outlook)}<div class="dsrc">source: ${AN.ai_outlook_src==='llm'?'LLM synthesis':'deterministic synthesis'} · daily 22:40 UTC</div></div></div>`:''}
+  ${AN&&AN.analogs?(()=>{const fd=AN.forward_distribution||{},m1=(fd['21d']||{}),m3=(fd['63d']||{}),u=AN.unprecedentedness||{},z=(AN.today||{}).z_scores||{};
+   /* ops 7542 audit: positioning-analog was retired on 2026-10-25; these analogs come from justhodl-historical-analogs (daily) */
+   return `<div class="c wide"><h3>🔮 HISTORICAL ANALOGS & FORWARD MAP <small style="color:var(--fg3)">· ${AN.n_historical_dates_evaluated||'—'} past days compared · ${(AN.feature_order||[]).length} measures · as of ${esc((AN.today||{}).date||'')}</small></h3>
+   <div class="lab" style="color:${AN.directional_call==='BEARISH'?'var(--rd)':AN.directional_call==='BULLISH'?'var(--gr, var(--cy))':'var(--cy)'};margin-bottom:8px">${esc(AN.directional_call||'')} — ${esc(AN.directional_description||'')} · today is ${esc(u.regime||'')} (${F(u.pctile_vs_history)} percentile of history); condition match, not a price forecast</div>
+   <table><tr><th>ANALOG DAY</th><th class="num">SIMILARITY</th><th class="num">S&amp;P 500 +1M</th><th class="num">S&amp;P 500 +3M</th><th class="num">S&amp;P 500 +6M</th></tr>
+   ${AN.analogs.map(a=>`<tr><td>${a.date}</td>
+     <td class="num cy">${fin(a.similarity)?(a.similarity*100).toFixed(1):'—'}</td>
+     <td class="num" style="color:${col(a.forward_21d_pct)}">${fin(a.forward_21d_pct)?(a.forward_21d_pct>0?'+':'')+a.forward_21d_pct+'%':'—'}</td>
+     <td class="num" style="color:${col(a.forward_63d_pct)}">${fin(a.forward_63d_pct)?(a.forward_63d_pct>0?'+':'')+a.forward_63d_pct+'%':'—'}</td>
+     <td class="num" style="color:${col(a.forward_126d_pct)}">${fin(a.forward_126d_pct)?(a.forward_126d_pct>0?'+':'')+a.forward_126d_pct+'%':'—'}</td></tr>`).join('')}</table>
+   <div class="comp">forward map: median +1m <b style="color:${col(m1.median_pct)}">${F(m1.median_pct)}%</b> · median +3m <b style="color:${col(m3.median_pct)}">${F(m3.median_pct)}%</b> · up 3m <b class="cy">${F(m3.hit_rate_pct)}%</b> of analogs · today z: ${Object.entries(z).map(([k,v])=>k+' '+(v>0?'+':'')+v).join(' · ')}</div>
+   <div class="dsrc" style="margin-top:6px">source: data/historical-analogs.json · ${esc(AN.methodology||'')} · updated ${esc(String(AN.generated_at||'').slice(0,16).replace('T',' '))} UTC</div></div>`})():''}
   <div class="c wide"><h3>CONVICTION MOVES</h3>
    <table><tr><th>TICKER</th><th>SIGNAL</th><th>SECTOR</th><th>STAGE</th><th class="num">13F $</th></tr>
    ${CV.map(x=>`<tr><td class="tk" onclick="location='/dossier.html?t=${x.ticker}'">${x.ticker}</td>
