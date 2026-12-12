@@ -125,6 +125,7 @@
     try { root.localStorage.setItem(storeKey(), JSON.stringify(D)); } catch (e) {}
     applying = false; QT = {}; render();
     try { root.dispatchEvent(new CustomEvent("jh-tvwl-changed")); } catch (e) {}
+    setTimeout(function () { topUpTV(); }, 0);
   }
   function onAccount(u) {
     var uid = u && u.id ? u.id : null;
@@ -288,16 +289,26 @@
     DB[id] = { t: Date.now(), p: p };
     return p;
   }
+  /* 2026-12-12 (Khalid: "Make sure you have all my watchlists imported and all the data inside them work properly. They might be named differently
+     or under a different ticker"; ops 7641-7643): a row's price now also tries the route the chart itself opens for the id (jhWatchlistRoute:
+     worldbank:, imf:, FRED:, cboeindex:, the Yahoo form of a foreign listing ...); about 2,900 of his rows had a chart route but stayed blank.
+     The bare symbol is tried only where it names the same instrument (TVC:DXY, BOATS:PKW, BMV:VWO): ECONOMICS:SOFI, INDEX:ASHR, FTSE:SMX and
+     EURONEXT:AIR used to show SoFi, the ASHR fund, a US small cap and AAR Corp. Futures fall back to the front-month =F form only for a front
+     month (1!) on a US futures exchange, so ZN2! no longer shows ZN1!'s price. */
+  var BARE_OK = /^(TVC|BOATS|CFI|BMV|BIVA|CAPITALCOM|BINANCE|BINANCEUS|COINBASE|BITSTAMP|KRAKEN|BYBIT|GEMINI|BITFINEX|OKX|KUCOIN|CRYPTO)$/;
+  var US_FUT = /^(CME|CME_MINI|CBOT|CBOT_MINI|NYMEX|NYMEX_MINI|COMEX|COMEX_MINI|ICEUS)$/;
   function barCands(id, m) {
     if (m) return [m.id];
     var out = [];
     function add(x) { if (x && out.indexOf(x) < 0) out.push(x); }
     if (RT[id]) add(RT[id]);
     if (isExprId(id)) { add(id); return out; }
-    var t = chartTarget(id), bare = id.indexOf(":") > 0 ? id.split(":").pop() : id;
+    var t = chartTarget(id), cut = id.indexOf(":"), ns = cut > 0 ? id.slice(0, cut).toUpperCase() : "", bare = cut > 0 ? id.slice(cut + 1) : id, rt = "";
     if (t !== id) add(t);
-    add(id); add(bare);
-    if (/\d*!$/.test(bare)) add(bare.replace(/\d*!$/, "") + "=F");
+    else if (ns && typeof root.jhWatchlistRoute === "function") { try { rt = root.jhWatchlistRoute(id) || ""; } catch (e) { rt = ""; } add(rt); }
+    add(id);
+    if (BARE_OK.test(ns)) add(bare);
+    if (US_FUT.test(ns) && /^[A-Z0-9]{1,4}1!$/.test(bare)) add(bare.replace(/1!$/, "") + "=F");
     return out;
   }
   function fromBars(id, bars) {
@@ -457,6 +468,51 @@
       if (!D.active) D.active = D.order[0];
       D.seeded = true; save();
     });
+  }
+
+  /* 2026-12-12 (Khalid: "Make sure you have all my watchlists imported"; ops 7641): seed() runs once, so a newer
+     TradingView capture never reached lists that were already set up. topUpTV() brings it in: the first time it
+     runs it only notes the capture's date; when a newer capture arrives it adds the symbols that are new to each
+     TradingView list (not ones he removed here, kept in D.tvDrop) and lists that are new on TradingView (not ones he
+     deleted here). Colour lists keep becoming colour flags. Nothing is ever removed. */
+  var tvP = null;
+  function tvFile() {
+    if (!tvP) tvP = getJSON("/data/tv-watchlists.json").catch(function () { return getJSON(PROXY + "/data/tv-watchlists.json"); }).catch(function () { tvP = null; return null; });
+    return tvP;
+  }
+  function topUpTV() {
+    if (!D.seeded) return Promise.resolve();
+    return tvFile().then(function (tv) {
+      if (!tv || !Array.isArray(tv.lists) || !D.seeded) return;
+      var at = String(tv.generated_at || "");
+      if (!at) return;
+      if (!D.tvAt) { D.tvAt = at; save(); return; }
+      if (at <= D.tvAt) return;
+      var drop = D.tvDrop || {}, gone = D.tvGone || {}, added = 0, made = 0;
+      tv.lists.forEach(function (l) {
+        if (!l || !Array.isArray(l.symbols)) return;
+        if (l.color && (FLAG_HEX[l.color] || l.name === "Red list")) {
+          l.symbols.forEach(function (s) { if (!D.flags[s] && !(drop.flag && drop.flag.indexOf(s) >= 0)) { D.flags[s] = FLAG_HEX[l.color] ? l.color : "red"; added++; } });
+          return;
+        }
+        var id = "tv" + l.id, L = D.lists[id];
+        if (!L) { if (!gone[id]) { addList(l.name || String(l.id), l.symbols, { origin: "tradingview", id: id }); if (D.lists[id]) made++; } return; }
+        var have = {}; L.items.forEach(function (x) { have[x] = 1; });
+        var dl = drop[id] || [];
+        l.symbols.forEach(function (s) { if (!have[s] && dl.indexOf(s) < 0) { L.items.push(s); have[s] = 1; added++; } });
+      });
+      D.tvAt = at; save(); render();
+      if (added || made) toast("TradingView update: " + added + " new symbols" + (made ? ", " + made + " new lists" : ""));
+    });
+  }
+  function noteTvDrop(L, items) {
+    if (!L || !items.length) return;
+    var key = L.flag ? "flag" : (L.origin === "tradingview" ? L.id : "");
+    if (!key) return;
+    D.tvDrop = D.tvDrop || {};
+    var a = D.tvDrop[key] = D.tvDrop[key] || [];
+    items.forEach(function (s) { if (a.indexOf(s) < 0) a.push(s); });
+    if (a.length > 3000) D.tvDrop[key] = a.slice(-3000);
   }
 
   // ------------------------------------------------------------------ quotes
@@ -1284,6 +1340,7 @@
   function selectedIdx() { return Object.keys(sel).map(Number).filter(function (i) { return sel[i]; }).sort(function (a, b) { return a - b; }); }
   function removeIdx(idxs) {
     var L = cur(); if (!L || !idxs.length) return;
+    noteTvDrop(L, idxs.map(function (i) { return L.items[i]; }));
     if (L.flag) { idxs.forEach(function (i) { delete D.flags[L.items[i]]; }); }
     else { var set = {}; idxs.forEach(function (i) { set[i] = 1; }); L.items = L.items.filter(function (_, i) { return !set[i]; }); }
     sel = {}; save(); render();
@@ -1400,6 +1457,7 @@
   function deleteList(id) {
     var L = D.lists[id]; if (!L) return;
     if (!root.confirm('Delete the list "' + L.name + '"? This cannot be undone.')) return;
+    if (L.origin === "tradingview") { D.tvGone = D.tvGone || {}; D.tvGone[id] = 1; }
     delete D.lists[id]; D.order = D.order.filter(function (x) { return x !== id; }); D.recent = D.recent.filter(function (x) { return x !== id; });
     if (!D.order.length) addList("Watchlist", []);
     if (D.active === id) D.active = D.recent[0] && (D.lists[D.recent[0]] || /^flag:/.test(D.recent[0])) ? D.recent[0] : D.order[0];
@@ -1743,7 +1801,7 @@
     (function tryMount() {
       if (!mount()) { if (++tries < 120) setTimeout(tryMount, 250); return; }
       render();
-      seed().then(function () { render(); });
+      seed().then(function () { render(); return topUpTV(); });
     })();
     railHook(); trackActive(); keys();
     (function hookAcct(n) {

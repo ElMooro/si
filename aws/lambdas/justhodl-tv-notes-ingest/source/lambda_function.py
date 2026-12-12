@@ -247,8 +247,10 @@ def _save_watchlists(watchlists):
     for l in watchlists[:1200]:
         if not isinstance(l, dict):
             continue
-        syms = [str(x)[:40] for x in (l.get("symbols") or [])
-                if isinstance(x, str)][:500]
+        # 2026-12-12 (ops 7641): six of his lists sat at exactly 500 rows - the old cap cut them.
+        # TradingView lists can hold more, and spreads run past 40 characters.
+        syms = [str(x)[:160] for x in (l.get("symbols") or [])
+                if isinstance(x, str)][:2000]
         name = str(l.get("name") or "").strip()[:120]
         if name and syms:
             clean.append({"id": str(l.get("id") or name)[:80],
