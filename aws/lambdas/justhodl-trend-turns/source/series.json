@@ -325,7 +325,7 @@
    "name": "Sahm rule recession gauge",
    "how": "pts",
    "kind": "line",
-   "unit": "pts",
+   "unit": "pp",
    "bad": "up",
    "note": "0.5 or more has marked every recession since 1970.",
    "themes": [

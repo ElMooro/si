@@ -147,6 +147,8 @@ def main():
                 if y.get("long") and y.get("longDrawn") >= y.get("long"):
                     break
                 page.wait_for_timeout(600)
+            styled = page.evaluate("() => !!document.getElementById('jlh-css') && getComputedStyle(document.querySelector('#tt-long .jlh-card')).borderRadius !== '0px'")
+            check(styled, "the opened long view carries its own styles")
             check(y.get("long", 0) >= 2 and y.get("longDrawn", 0) >= 2, "a click on %s opens its long view next to the S&P 500 (%s cards, %s drawn)" % (nm, y.get("long"), y.get("longDrawn")))
             shots["3-long-view"] = page.screenshot(type="jpeg", quality=60)
             page.evaluate("() => document.getElementById('tt-board').scrollIntoView({ block: 'start' })")
@@ -186,6 +188,16 @@ def main():
                     break
                 page.wait_for_timeout(700)
             check(link, "the long view on the manufacturing page links to the trend turns page")
+            spx = ""
+            for _ in range(40):
+                try:
+                    spx = page.evaluate("() => { const r = document.querySelector('.jlh-sum tbody tr'); return r ? r.innerText : ''; }") or ""
+                except Exception:  # noqa: BLE001
+                    spx = ""
+                if spx.startswith("S&P 500") and re.search(r"\d", spx):
+                    break
+                page.wait_for_timeout(700)
+            check(spx.startswith("S&P 500") and " pts" not in spx.split("\t")[1 if "\t" in spx else 0][:20], "the S&P 500 level reads as an index, not in points of a rate: %s" % spx.replace("\t", " | ")[:200])
             ctx.close()
             browser.close()
         for k, img in shots.items():

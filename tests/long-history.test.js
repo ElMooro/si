@@ -84,6 +84,8 @@ test('levels read in plain units', () => {
   assert.equal(L.levelText(L.SERIES.gdp, 24000), '$24.0T');
   assert.equal(L.levelText(L.SERIES.dgs10, 4.123), '4.12%');
   assert.equal(L.levelText(L.SERIES.t10y2y, -0.5), '−0.50 pts');
+  assert.ok(!/pts/.test(L.levelText(L.SERIES.spx, 7066.17)), 'an index level reads as a number, not in points of a rate');
+  assert.equal(L.levelText(L.SERIES.sahm, 0.43), '0.43 pts');
   assert.equal(L.changeText(L.SERIES.indpro, -4.04), '−4.0%');
 });
 

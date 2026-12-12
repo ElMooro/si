@@ -25,7 +25,7 @@
   else { root.JHLongHistory = api; api.boot(root); }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var VERSION = '1.0.2';
+  var VERSION = '1.0.3';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var FROM = '1996-01';
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -60,7 +60,7 @@
     claims: { id: 'FRED:ICSA', name: 'Initial jobless claims', how: 'pct', kind: 'line', unit: 'n', bad: 'up', note: 'Weekly, averaged to months.' },
     ccsa: { id: 'FRED:CCSA', name: 'Continuing jobless claims', how: 'pct', kind: 'line', unit: 'n', bad: 'up' },
     openings: { id: 'FRED:JTSJOL', name: 'Job openings', how: 'pct', kind: 'line', unit: 'k', note: 'Starts December 2000.' },
-    sahm: { id: 'FRED:SAHMREALTIME', name: 'Sahm rule recession gauge', how: 'pts', kind: 'line', unit: 'pts', bad: 'up', note: '0.5 or more has marked every recession since 1970.' },
+    sahm: { id: 'FRED:SAHMREALTIME', name: 'Sahm rule recession gauge', how: 'pts', kind: 'line', unit: 'pp', bad: 'up', note: '0.5 or more has marked every recession since 1970.' },
     wages: { id: 'FRED:AHETPI', name: 'Hourly pay, production workers', how: 'pct', kind: 'line', unit: '$' },
     mfgjobs: { id: 'FRED:MANEMP', name: 'Manufacturing jobs', how: 'pct', kind: 'line', unit: 'k' },
     temps: { id: 'FRED:TEMPHELPS', name: 'Temporary help jobs', how: 'pct', kind: 'line', unit: 'k', note: 'Often turns before total payrolls.' },
@@ -390,7 +390,7 @@
     if (!isNum(v)) return '\u2013';
     var u = spec.unit, s = (v < 0 ? '\u2212' : ''), a = Math.abs(v);
     if (u === '%') return s + a.toFixed(2) + '%';
-    if (u === 'pp' || u === 'pts') return s + a.toFixed(2) + ' pts';
+    if (u === 'pp') return s + a.toFixed(2) + ' pts';
     if (u === '$') return s + '$' + big(a);
     if (u === '$M') return s + '$' + big(a * 1e6);
     if (u === '$B') return s + '$' + big(a * 1e9);
@@ -402,7 +402,7 @@
     if (!isNum(v)) return '–';
     var d = digits == null ? (Math.abs(v) >= 100 ? 0 : 1) : digits;
     if (spec.how === 'pct') return sgn(v) + Math.abs(v).toFixed(d) + '%';
-    if (spec.unit === '%' || spec.unit === 'pp' || spec.unit === 'pts') return sgn(v) + Math.abs(v).toFixed(2) + ' pts';
+    if (spec.unit === '%' || spec.unit === 'pp') return sgn(v) + Math.abs(v).toFixed(2) + ' pts';
     if (spec.unit === '$M' || spec.unit === '$B' || spec.unit === 'k' || spec.unit === 'n') return sgn(v) + levelText(spec, Math.abs(v));
     return sgn(v) + Math.abs(v).toFixed(Math.abs(v) >= 10 ? 1 : 2);
   }
@@ -595,11 +595,15 @@
   }
 
   /* ---- the section --------------------------------------------------------------------------------------------- */
+  function ensureCss(doc) {
+    if (!doc.getElementById('jlh-css')) { var st = doc.createElement('style'); st.id = 'jlh-css'; st.textContent = CSS; doc.head.appendChild(st); }
+  }
   function mount(win, host, specs) {
     var doc = win.document, state = { span: 'since', view: 'both', items: [], rec: null };
+    ensureCss(doc);
     host.className = 'jlh'; host.id = host.id || 'jh-long-history';
     host.innerHTML = '<div class="jlh-h"><h2>The long view</h2><span>' + specs.length + ' measures · since 1996 · year change underneath</span></div>'
-      + '<p class="jlh-lede">The official series behind this page\'s engines, month by month since January 1996 (or the month a source starts). Under each line, the change from a year earlier: bars above zero mean higher than a year ago. A triangle marks a month where the year change crossed zero and stayed across for at least three more months, which is often where a trend turned. Green means good news for growth and markets and red bad news; blue (up) and gold (down) mark measures such as yields and currencies where a rise is neither good nor bad by itself. Grey bands are US recessions. Every recent turn across all the measures, and how much of the economy is improving, is on the <a href="/trend-turns.html">trend turns</a> page.</p>'
+      + '<p class="jlh-lede">The official series behind this page\'s engines, month by month since January 1996 (or the month a source starts). Under each line, the change from a year earlier: bars above zero mean higher than a year ago. A triangle marks a month where the year change crossed zero and stayed across for at least three more months, which is often where a trend turned. Green means good news for growth and markets and red bad news; blue (up) and gold (down) mark measures such as yields and currencies where a rise is neither good nor bad by itself. Grey bands are US recessions.' + (pageName(win) === 'trend-turns.html' ? '' : ' Every recent turn across all the measures, and how much of the economy is improving, is on the <a href="/trend-turns.html">trend turns</a> page.') + '</p>'
       + '<div class="jlh-bar"><span>Span</span><button data-span="since" aria-pressed="true">Since 1996</button><button data-span="20">20 years</button><button data-span="10">10 years</button><button data-span="5">5 years</button><button data-span="all">Everything</button>'
       + '<span>Show</span><button data-view="both" aria-pressed="true">Level and year change</button><button data-view="yc">Year change</button><button data-view="lvl">Level</button></div>'
       + '<div class="jlh-sumw"><table class="jlh-sum"><thead><tr><th>Measure</th><th class="n">Latest</th><th class="n">Year change</th><th>Last three months</th><th>Crossed zero</th></tr></thead><tbody></tbody></table></div>'
@@ -705,7 +709,7 @@
     function go() {
       var doc = win.document, page = pageName(win), specs = specsFor(page);
       if (!specs.length || doc.querySelector('.jlh') || (doc.body && doc.body.hasAttribute('data-jh-no-long-history'))) return;
-      if (!doc.getElementById('jlh-css')) { var st = doc.createElement('style'); st.id = 'jlh-css'; st.textContent = CSS; doc.head.appendChild(st); }
+      ensureCss(doc);
       var host = doc.createElement('section'), jed = doc.querySelector('[data-jed]'), shut = false;
       try { var cb = win.getComputedStyle(doc.body), ch = win.getComputedStyle(doc.documentElement); shut = [cb, ch].some(function (c) { return c.overflowY === 'hidden' || c.overflow === 'hidden'; }); } catch (e) { shut = false; }
       if (shut) {
