@@ -268,7 +268,6 @@ def td_legacy(r):
              ("indirectBidderTendered", ("indirectBiddersCompetitiveParRecognized",)),
              ("competitiveAccepted", ("subtotalCompetitiveParAwardedInsideOfOfferingAmount",)),
              ("competitiveTendered", ("subtotalCompetitiveParRecognizedInsideOfOfferingAmount",)),
-             ("noncompetitiveAccepted", ("subtotalNoncompetitiveParAwardedInsideOfOfferingAmount",)),
              ("somaAccepted", ("somaNoncompetitiveParAwarded",)),
              ("highInvestmentRate", ("investmentRate",)), ("highDiscountRate", ("highRate",)),
              ("averageMedianYield", ("medianYield",)), ("averageMedianDiscountRate", ("medianRate",)),
@@ -283,6 +282,13 @@ def td_legacy(r):
                 if out.get(new) not in (None, ""):
                     out[old] = out[new]
                     break
+    if out.get("noncompetitiveAccepted") in (None, "") and out.get("subtotalNoncompetitiveParAwardedInsideOfOfferingAmount") not in (None, ""):
+        # the old figure left out FIMA's noncompetitive awards (checked against FiscalData, ops 7589)
+        try:
+            out["noncompetitiveAccepted"] = str(float(out["subtotalNoncompetitiveParAwardedInsideOfOfferingAmount"])
+                                                - float(out.get("fimaNoncompetitiveParAwarded") or 0))
+        except (TypeError, ValueError):
+            pass
     return out
 
 

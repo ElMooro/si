@@ -38,12 +38,12 @@ class Fed(unittest.TestCase):
         td = [{"cusip": "912797WP8", "competitiveAuctionCloseDate": "2026-12-10T00:00:00", "issueDate": "2026-12-15T00:00:00",
                "securityType": "Bill", "securityTerm": "4-Week", "grandTotalParAwarded": "109863635400",
                "primaryDealersCompetitiveParAwarded": "30000000000", "directBiddersCompetitiveParAwarded": "1762440000",
-               "indirectBiddersCompetitiveParAwarded": "65440555800", "subtotalNoncompetitiveParAwardedInsideOfOfferingAmount": "3241524000",
+               "indirectBiddersCompetitiveParAwarded": "65440555800", "subtotalNoncompetitiveParAwardedInsideOfOfferingAmount": "3241524000", "fimaNoncompetitiveParAwarded": "1900000000",
                "somaNoncompetitiveParAwarded": "9863635400", "inflationProtected": "No", "floatingRate": "No"}]
         a = E.auction_rows(E.td_rows(td))
         self.assertEqual(len(a), 1)
         self.assertEqual((a[0]["auction_date"], a[0]["total"], a[0]["indirect"], a[0]["soma"], a[0]["noncomp"]),
-                         ("2026-12-10", 109863635400, 65440555800, 9863635400, 3241524000))
+                         ("2026-12-10", 109863635400, 65440555800, 9863635400, 1341524000))
         self.assertFalse(a[0]["tips"])
 
     def test_weekly_parts_add_up(self):
