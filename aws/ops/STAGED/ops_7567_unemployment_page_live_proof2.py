@@ -133,7 +133,7 @@ def main():
                 js = fetch(BASE + (m.group(1) if m else "/jh-unemployment.js") + ("&" if m and "?" in m.group(1) else "?") + "t=%d" % (time.time() * 1000))
                 geo = fetch(BASE + "/assets/us-states.json?t=%d" % (time.time() * 1000))
                 eng = fetch(BASE + "/jh-chart-engine.js?t=%d" % (time.time() * 1000))
-                if 'id="ue-host"' in html and "JHUnemployment" in js and '"viewBox"' in geo and "btn-unemp" in eng:
+                if 'id="ue-host"' in html and "jh-unemployment.js?v=20261212b" in html and "ws-scroll\"><table" in js and "JHUnemployment" in js and '"viewBox"' in geo and "btn-unemp" in eng:
                     page_ok = True
                     break
             except Exception:  # noqa: BLE001
