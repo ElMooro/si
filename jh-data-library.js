@@ -17,12 +17,12 @@
   else root.JHDataLibrary = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var VERSION = '1.0.1';
+  var VERSION = '1.0.2';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var LIB = 'data/library/';
   var C = { line: '#F0B429', up: '#5cc8a8', down: '#e07a6a', grid: '#2B2820', dim: '#8a836f', txt: '#e8e2d4' };
   // FRED may show only the last ten years of the S&P 500 (its licence); the quick view draws the index's own history
-  var LONG_ALT = { 'fred:SP500': ['YF:^GSPC', 'FRED keeps only the last ten years of the S&P 500 under its licence, so this view draws the index history from Yahoo Finance.'] };
+  var LONG_ALT = { 'fred:SP500': ['^GSPC', 'FRED keeps only the last ten years of the S&P 500 under its licence, so this view draws the index history from Yahoo Finance.'] };
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   function isNum(v) { return typeof v === 'number' && isFinite(v); }
@@ -175,7 +175,7 @@
       var count = r[2] === 'd' ? (isNum(r[7]) ? n0(r[7]) + ' series' : 'dataset') : (isNum(r[7]) ? n0(r[7]) + ' obs' : '');
       var acts = r[2] === 'x' ? '<span class="dl-fine">kept as a file</span>' : r[2] === 'd'
         ? '<a class="dl-btn dl-pri" href="' + esc(libHref({ p: S.p || provOf(r[0]), ds: r[0] })) + '">Open</a>'
-        : (r[2] === 's' ? '<button class="dl-btn" data-view="' + i + '">View</button>' : '') + '<a class="dl-btn dl-pri" href="' + esc(chartHref(r)) + '" target="_blank" rel="noopener">Chart</a>';
+        : (r[2] === 's' || r[2] === 'i' ? '<button class="dl-btn" data-view="' + i + '">View</button>' : '') + '<a class="dl-btn dl-pri" href="' + esc(chartHref(r)) + '" target="_blank" rel="noopener">Chart</a>';
       return '<tr><td class="l"><div class="dl-t">' + esc(r[1]) + '</div><div class="dl-id">' + esc(r[0]) + '</div></td>' +
         '<td class="dl-h">' + esc(r[4] || '') + '</td><td class="dl-h dl-u">' + esc(r[3] || '') + '</td><td class="dl-h">' + esc(range) + '</td>' +
         '<td class="dl-h">' + esc(count) + '</td><td class="dl-acts">' + acts + '</td></tr>' +
@@ -186,6 +186,15 @@
       if (!list.length) return status(emptyText || 'Nothing here yet.');
       return '<div class="dl-scroll"><table class="dl-table"><thead><tr><th class="l">Series</th><th class="dl-h">Freq</th><th class="dl-h dl-u">Unit</th><th class="dl-h">From – to</th><th class="dl-h">Size</th><th></th></tr></thead><tbody>' +
         list.map(rowHTML).join('') + '</tbody></table></div>';
+    }
+    // stocks, funds and the S&P 500 index: month-end closes from the proxy's Yahoo route (as the long view does)
+    function loadSeries(r, alt) {
+      var sym = alt ? alt[0] : (r[2] === 'i' && String(r[0]).indexOf(':') < 0 ? String(r[0]).replace('.', '-') : null);
+      if (!sym) return fetchJSON(PROXY + '/series?id=' + encodeURIComponent(r[0]));
+      return fetchJSON(PROXY + '/yf-ohlc?symbol=' + encodeURIComponent(sym) + '&range=max&interval=1mo&nowarehouse=1').then(function (d) {
+        var obs = ((d && d.bars) || []).map(function (b) { return [new Date((b.time || 0) * 1000).toISOString().slice(0, 10), b.close]; });
+        return { id: r[0], name: r[1], unit: 'price', obs: obs, error: d && d.error };
+      });
     }
     function wireViews(host, list) {
       host.querySelectorAll('[data-view]').forEach(function (b) {
@@ -200,7 +209,7 @@
           }).join('') + '<a class="dl-chip" href="' + esc(chartHref(r)) + '" target="_blank" rel="noopener">Open on chart</a></div><div class="dl-plot">' + status('Loading ' + esc(r[1]) + '…') + '</div>';
           var plot = box.querySelector('.dl-plot');
           var alt = LONG_ALT[r[0]];
-          fetchJSON(PROXY + '/series?id=' + encodeURIComponent(alt ? alt[0] : r[0])).then(function (d) {
+          loadSeries(r, alt).then(function (d) {
             if (!d || !(d.obs || []).length) { plot.innerHTML = status('The source sent no readings for this series just now' + (d && d.error ? ' (' + esc(String(d.error).slice(0, 120)) + ')' : '') + '. Open on chart tries every route.', true); return; }
             var firstYear = +String(d.obs[0][0]).slice(0, 4), span = firstYear <= 1996 ? '1996' : 'all';
             function pick(sp) {
