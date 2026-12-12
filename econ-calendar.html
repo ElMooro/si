@@ -49,6 +49,14 @@ tr:hover td{background:var(--panel2)}
 .loading{text-align:center;padding:48px;color:var(--dim);font-family:var(--mono);font-size:12px;letter-spacing:1.5px}
 .note{color:var(--dim);font-size:11px;margin-top:14px;line-height:1.6}
 .timestamp{font-family:var(--mono);font-size:10px;color:var(--dim);text-align:right;margin-top:12px}
+.chl{font-family:var(--mono);font-size:10px;color:var(--cyan);text-decoration:none;border:1px solid #00d4ff44;border-radius:4px;padding:1px 6px;white-space:nowrap}
+.chl:hover{background:#00d4ff22}
+tr.go{cursor:pointer}
+.fbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.fbar button{font-family:var(--mono);font-size:10px;letter-spacing:.5px;text-transform:uppercase;background:var(--panel);color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:4px 9px;cursor:pointer}
+.fbar button.on{color:var(--bg);background:var(--cyan);border-color:var(--cyan)}
+.sbar{display:inline-block;vertical-align:middle;width:46px;height:5px;background:var(--line);border-radius:3px;margin-left:6px;position:relative;overflow:hidden}
+.sbar i{position:absolute;top:0;bottom:0}
 .warn{background:#ff7a1818;border:1px solid var(--orange);border-radius:8px;padding:12px 14px;font-family:var(--mono);font-size:11.5px;color:var(--orange);margin-bottom:14px}
 </style>
 </head>
@@ -66,8 +74,25 @@ tr:hover td{background:var(--panel2)}
   </header>
   <div id="root"><div class="loading">LOADING CALENDAR&hellip;</div></div>
 </div>
+<script src="/jh-calchart.js?v=1"></script>
 <script>
 const S3="https://justhodl.ai/data/";
+/* 2026-12-12 (Khalid: "if i click on anything in there it shoild automatically pull up at the chart"): every release has a
+   Chart link (jh-calchart.js picks the series: CPI -> FRED:CPIAUCSL, a BoE decision -> the pound, a Japan release -> EWJ...)
+   and a click anywhere on its row opens it. Inside the chart page's rail it opens in the chart itself. */
+function chartOf(e){return window.JHCalChart?JHCalChart.chartFor({event:e.event,country:e.country,type:"ECON"}):null;}
+function embedded(){try{return window.top!==window&&typeof window.top.jhOpenSymbol==="function";}catch(x){return false;}}
+function openChart(sym){if(embedded()){window.top.jhOpenSymbol(sym);return;}location.href="/chart.html#s="+encodeURIComponent(sym);}
+function chartCell(e){const c=chartOf(e);return '<td>'+(c?'<a class="chl" href="/chart.html#s='+encodeURIComponent(c.s)+'" data-sym="'+esc(c.s)+'" title="Chart '+esc(c.what)+'">chart &#8599;</a>':'')+'</td>';}
+function rowAttr(e){const c=chartOf(e);return c?' class="go" data-sym="'+esc(c.s)+'" title="Click to chart '+esc(c.what)+'"':'';}
+document.addEventListener("click",ev=>{
+  const a=ev.target.closest("[data-sym]");if(!a||ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.button)return;
+  ev.preventDefault();openChart(a.dataset.sym);
+});
+const FILT={who:"all"};
+function keep(e){return FILT.who==="all"||(FILT.who==="us"&&/^(US|United States)$/i.test(e.country))||(FILT.who==="high"&&(e.impact==="HIGH"||e.tier1));}
+document.addEventListener("click",ev=>{const b=ev.target.closest(".fbar button");if(!b)return;FILT.who=b.dataset.who;draw();});
+let DOC=null,draw=()=>{};
 const esc=s=>String(s==null?"":s).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]));
 const FAMCOL={INFLATION:"var(--orange)",LABOR:"var(--cyan)",GROWTH:"var(--green)",HOUSING:"var(--purple)",SENTIMENT:"var(--yellow)",OTHER:"var(--dim)"};
 
@@ -82,7 +107,11 @@ function dlabel(iso){
   }catch(e){return esc(iso);}
 }
 
-fetch(S3+"econ-calendar.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=>{
+fetch(S3+"econ-calendar.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=>{DOC=d;draw=()=>render(DOC);draw();}).catch(e=>{
+  document.getElementById("root").innerHTML='<div class="loading">CALENDAR UNAVAILABLE &mdash; '+esc(e.message||e)+'</div>';
+});
+function render(d){
+  {
   if(!d){document.getElementById("root").innerHTML='<div class="loading">CALENDAR UNAVAILABLE</div>';return;}
   let h="";
 
@@ -99,7 +128,8 @@ fetch(S3+"econ-calendar.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=
        '<div class="cd">'+when+' &middot; '+dlabel(nm.date)+
        (nm.time_utc?(" &middot; "+esc(nm.time_utc)+" UTC"):"")+
        (nm.consensus!=null?(" &middot; consensus "+esc(nm.consensus)):"")+
-       (nm.previous!=null?(" &middot; prior "+esc(nm.previous)):"")+'</div>';
+       (nm.previous!=null?(" &middot; prior "+esc(nm.previous)):"")+'</div>'+
+       (chartOf(nm)?'<div style="margin-top:8px"><a class="chl" href="/chart.html#s='+encodeURIComponent(chartOf(nm).s)+'" data-sym="'+esc(chartOf(nm).s)+'">chart '+esc(chartOf(nm).what)+' &#8599;</a></div>':'');
   }else{
     h+='<div class="ptag">Economic calendar</div><div class="nm">Schedule loaded</div>';
   }
@@ -129,40 +159,44 @@ fetch(S3+"econ-calendar.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=
   }
 
   // upcoming
-  const up=d.upcoming||[];
+  h+='<div class="fbar">'+[["all","All countries"],["us","US only"],["high","High impact"]].map(x=>'<button data-who="'+x[0]+'"'+(FILT.who===x[0]?' class="on"':'')+'>'+x[1]+'</button>').join("")+'</div>';
+  const up=(d.upcoming||[]).filter(keep);
   if(up.length){
     h+='<div class="sechead">Upcoming Releases &mdash; consensus &amp; prior</div>';
     h+='<table><tr><th class="l">Date</th><th class="l">Time</th><th class="l">Release</th>'+
-       '<th>Consensus</th><th>Prior</th></tr>';
+       '<th>Consensus</th><th>Prior</th><th>Chart</th></tr>';
     up.forEach(e=>{
-      h+='<tr><td class="l">'+dlabel(e.date)+'</td>'+
+      h+='<tr'+rowAttr(e)+'><td class="l">'+dlabel(e.date)+'</td>'+
         '<td class="l cty">'+(e.time_utc?esc(e.time_utc):"&mdash;")+'</td>'+
         '<td class="l"><span class="cty">'+esc(e.country)+'</span> '+
           '<span class="'+(e.tier1?"t1":"evt")+'">'+esc(e.event)+'</span>'+
           '<span class="tag imp-'+esc(e.impact)+'">'+esc(e.impact)+'</span>'+
           (e.tier1?'<span class="tag" style="background:#00d4ff22;color:var(--cyan)">TIER-1</span>':'')+'</td>'+
         '<td>'+val(e.raw_estimate,e.consensus)+'</td>'+
-        '<td style="color:var(--dim)">'+val(e.raw_previous,e.previous)+'</td></tr>';
+        '<td style="color:var(--dim)">'+val(e.raw_previous,e.previous)+'</td>'+chartCell(e)+'</tr>';
     });
     h+='</table>';
   }
 
   // recent
-  const rc=d.recent||[];
+  const rc=(d.recent||[]).filter(keep);
+  const big=Math.max(1,...rc.map(e=>Math.abs(+e.surprise||0)));
   if(rc.length){
     h+='<div class="sechead">Recent Prints &mdash; actual vs consensus <small style="color:var(--dim);text-transform:none;letter-spacing:0;font-size:10px">&mdash; colour = hotter / cooler than consensus, not good / bad</small></div>';
     h+='<table><tr><th class="l">Date</th><th class="l">Release</th>'+
-       '<th>Actual</th><th>Consensus</th><th>Prior</th><th>Surprise</th></tr>';
+       '<th>Actual</th><th>Consensus</th><th>Prior</th><th>Surprise</th><th>Chart</th></tr>';
     rc.forEach(e=>{
       const ac=e.vs_consensus==="ABOVE"?"var(--green)":e.vs_consensus==="BELOW"?"var(--red)":"var(--mute)";
-      h+='<tr><td class="l">'+dlabel(e.date)+'</td>'+
+      const sw=e.surprise!=null?Math.round(Math.min(1,Math.abs(e.surprise)/big)*50):0;
+      const sb=e.surprise!=null?'<span class="sbar" title="Surprise against the largest on this list"><i style="background:'+ac+';'+(e.surprise>=0?'left:50%':'right:50%')+';width:'+sw+'%"></i></span>':'';
+      h+='<tr'+rowAttr(e)+'><td class="l">'+dlabel(e.date)+'</td>'+
         '<td class="l"><span class="cty">'+esc(e.country)+'</span> '+
           '<span class="'+(e.tier1?"t1":"evt")+'">'+esc(e.event)+'</span></td>'+
         '<td style="color:'+ac+';font-weight:700">'+val(e.raw_actual,e.actual)+'</td>'+
         '<td>'+val(e.raw_estimate,e.consensus)+'</td>'+
         '<td style="color:var(--dim)">'+val(e.raw_previous,e.previous)+'</td>'+
         '<td style="color:'+ac+'">'+(e.surprise!=null?((e.surprise>=0?"+":"")+e.surprise):"&mdash;")+
-          (e.vs_consensus?(' '+e.vs_consensus):"")+'</td></tr>';
+          (e.vs_consensus?(' '+e.vs_consensus):"")+sb+'</td>'+chartCell(e)+'</tr>';
     });
     h+='</table>';
   }
@@ -171,9 +205,8 @@ fetch(S3+"econ-calendar.json?t="+Date.now()).then(r=>r.ok?r.json():null).then(d=
   h+='<div class="timestamp">updated '+esc((d.generated_at||"").slice(0,16).replace("T"," "))+' UTC</div>';
 
   document.getElementById("root").innerHTML=h;
-}).catch(e=>{
-  document.getElementById("root").innerHTML='<div class="loading">CALENDAR UNAVAILABLE &mdash; '+esc(e.message||e)+'</div>';
-});
+  }
+}
 </script>
 
 <div style="max-width:1180px;margin:0 auto;padding:0 20px 26px"><h2 style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#00d4ff;margin:26px 0 10px;padding-bottom:6px;border-bottom:1px solid #1c2433">Historical Context — vs Crises, Tops &amp; Bottoms</h2><div id="jhk-hist"><div style="text-align:center;padding:24px;color:#6f7b91;font-family:monospace;font-size:12px">BENCHMARKING vs HISTORY…</div></div></div>

@@ -409,6 +409,19 @@ try {
     const spxTab = await until(async () => { const s = await T((t) => t.tabs()); const a = s.tabs.find(x => x.id === s.active); return a && /SPX/i.test(a.url + ' ' + a.title) ? a : null; }, 20000);
     check('clicking the S&P 500 opens its chart', !!spxTab, spxTab && spxTab.url);
 
+    // ---- Coming up: every release opens its chart (CPI -> FRED:CPIAUCSL, the Fed -> fed funds, a ticker -> the stock) ----
+    const upw = await T((t) => t.watch());
+    const charted = ((upw && upw.upcoming) || []).filter(e => e.chart);
+    report.upcomingCharts = ((upw && upw.upcoming) || []).map(e => `${e.title} -> ${e.chart || 'none'}`);
+    check('each Coming up release knows what to chart', charted.length >= 1 && charted.length === ((upw && upw.upcoming) || []).length, report.upcomingCharts);
+    const evBtn = shell.locator('.sec[data-sec="_upcoming"] .ev[data-chart]').first();
+    if (await evBtn.count()) {
+      const want = await evBtn.getAttribute('data-chart');
+      await sideClick(evBtn);
+      const evTab = await until(async () => { const s = await T((t) => t.tabs()); const a = s.tabs.find(x => x.id === s.active); return a && decodeURIComponent(a.url).includes('s=' + want) ? a : null; }, 20000);
+      check('clicking a Coming up release opens it on the chart', !!evTab, { want, url: evTab && evTab.url });
+    }
+
     // ---- Colour tags in search: tagging a page puts it in Favourites with that colour ----
     const favBefore = (await T((t) => t.prefs())).favorites || [];
     await T((t) => t.openPalette('sectors'));

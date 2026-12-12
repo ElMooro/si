@@ -327,3 +327,8 @@ button.srb { cursor: pointer; } button.srb:hover { background: var(--bg2); color
 .srbar i.stack b.ret { background: var(--acc2); } .srbar i.stack b.ats { background: #a78bfa; }
 body.side-collapsed .sr { display: none; }
 .src.c3 { grid-template-columns: repeat(3, 1fr); }
+/* Coming up: consensus and prior under the name; an arrow when a click charts it */
+.ev .en em { display: block; font-style: normal; font-size: 10.5px; color: var(--tx3); overflow: hidden; text-overflow: ellipsis; }
+.ev .ech { flex: none; font-size: 10px; color: var(--tx3); opacity: 0; }
+.ev:hover .ech { opacity: 1; color: var(--acc2); }
+.ev[data-chart]:hover .en { color: var(--tx); }

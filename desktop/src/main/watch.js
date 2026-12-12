@@ -6,6 +6,7 @@
 
 const TAPE_DOC = 'data/market-tape.json';
 const CALENDAR_DOC = 'data/catalyst-calendar.json';
+const { chartFor } = require('../shared/calchart');
 const WATCH_DOCS = {
   canary: 'data/canary-warroom.json',
   regime: 'data/regime-map.json',
@@ -162,7 +163,8 @@ function upcoming(doc, now, { days = 7, scope = 'us', limit = 12 } = {}) {
     const at = eventTime(e);
     const day = eventDay(e);
     if (at != null ? (at < now - 30 * 60000 || at > end) : (day == null || day < today || day > end)) continue;
-    out.push({ id: eventId(e), at, date: e.date, title: str(e.title), subtitle: str(e.subtitle), type: e.type, country: str(e.country) || (e.type === 'FOMC' ? 'US' : '') });
+    const ch = chartFor(e);
+    out.push({ id: eventId(e), at, date: e.date, title: str(e.title), subtitle: str(e.subtitle), type: e.type, country: str(e.country) || (e.type === 'FOMC' ? 'US' : ''), chart: ch ? ch.s : '', chartWhat: ch ? ch.what : '' });
   }
   out.sort((a, b) => ((a.at != null ? a.at : eventDay(a) + 86399000) - (b.at != null ? b.at : eventDay(b) + 86399000)) || a.title.localeCompare(b.title));
   return out.slice(0, limit);

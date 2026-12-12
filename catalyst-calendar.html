@@ -157,6 +157,7 @@
     <div id="calendarHost"><div class="loader">Loading catalyst calendar…</div></div>
   </div>
 
+<script src="/jh-calchart.js?v=1"></script>
 <script>
 const FEED_URL = 'https://justhodl.ai/data/catalyst-calendar.json';
 let DATA = null;
@@ -185,10 +186,15 @@ const TYPE_NAMES = { ECON: 'Economic', EARNINGS_ACTUAL: 'Reported', IPO: 'IPO', 
   MARKET_HOLIDAY: 'Holiday', OPEX: 'OPEX', VIX_EXPIRY: 'VIX expiry', FDA: 'FDA', GOV_CONTRACT: 'Contracts', TAIWAN_SALES: 'Taiwan sales' };
 function escHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function embedded() { try { return window.top !== window && typeof window.top.jhOpenSymbol === 'function'; } catch (e) { return false; } }
+/* 2026-12-12: every item opens a chart, not only the ones with a ticker: a release its official series, the Fed the fed funds
+   rate, an expiry the S&P 500, a release abroad its currency or country fund (jh-calchart.js, shared with the desktop app). */
 function titleHtml(e) {
   const t = escHtml(e.title);
-  if (!e.ticker || !/^[A-Z][A-Z0-9.\-]{0,9}$/.test(e.ticker)) return t;
-  return `<a href="/chart.html?symbol=${encodeURIComponent(e.ticker)}" data-sym="${escHtml(e.ticker)}"${embedded() ? '' : ' target="_blank" rel="noopener"'}>${t}</a>`;
+  let sym = e.ticker && /^[A-Z][A-Z0-9.\-]{0,9}$/.test(e.ticker) ? e.ticker : '';
+  let what = sym;
+  if (!sym && window.JHCalChart) { const c = JHCalChart.chartFor(e); if (c) { sym = c.s; what = c.what; } }
+  if (!sym) return t;
+  return `<a href="/chart.html?symbol=${encodeURIComponent(sym)}" data-sym="${escHtml(sym)}" title="Chart ${escHtml(what)}"${embedded() ? '' : ' target="_blank" rel="noopener"'}>${t}</a>`;
 }
 /* An event's hour is kept in UTC; it is shown in New York time, and says so when that is the day before. */
 function etTime(e) {

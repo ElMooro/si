@@ -160,6 +160,11 @@ function watchSectionHtml() {
   const foot = `<div class="wfoot"><button data-wact="alerts" title="Choose which changes show a Windows toast, and release reminders">Alerts</button><button data-wact="refresh" title="Read the engines again now">Refresh</button>${w.at ? `<em title="${esc(new Date(w.at).toLocaleString())}">read ${esc(ago(w.at))}</em>` : ''}</div>`;
   return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: w.readings.length, top: mk + rows + changed + foot });
 }
+// "US · consensus 0% · previous 0.2%" -> "cons 0% · prev 0.2%"
+function consPrev(sub) {
+  const c = /consensus ([^·]+)/i.exec(sub || ''), p = /previous ([^·]+)/i.exec(sub || '');
+  return [c ? 'cons ' + c[1].trim() : '', p ? 'prev ' + p[1].trim() : ''].filter(Boolean).join(' · ');
+}
 function upcomingSectionHtml() {
   const w = S.watch;
   const list = (w && w.upcoming) || [];
@@ -168,11 +173,14 @@ function upcomingSectionHtml() {
   const rows = list.slice(0, 8).map(e => {
     const when = e.at != null ? clock(e.at) : dayOnly(e.date);
     const soon = e.at != null && e.at - Date.now() < 3600000 && e.at > Date.now() - 1800000;
-    return `<button class="ev${soon ? ' soon' : ''}" data-href="/catalyst-calendar.html" title="${esc([e.title, e.subtitle, e.at != null ? new Date(e.at).toLocaleString() : 'time not listed'].filter(Boolean).join('\n'))}">` +
-      `<span class="et">${esc(when)}</span><span class="en">${esc(e.title)}</span>${e.country && e.country !== 'US' ? `<span class="ec">${esc(e.country)}</span>` : ''}</button>`;
+    const cp = consPrev(e.subtitle);
+    const tip = [e.title, e.subtitle, e.at != null ? new Date(e.at).toLocaleString() : 'time not listed', e.chart ? `Click to chart ${e.chartWhat || e.chart}.` : 'Click for the calendar.'].filter(Boolean).join('\n');
+    return `<button class="ev${soon ? ' soon' : ''}${cp ? ' two' : ''}" ${e.chart ? `data-chart="${esc(e.chart)}"` : 'data-href="/econ-calendar.html"'} title="${esc(tip)}">` +
+      `<span class="et">${esc(when)}</span><span class="en">${esc(e.title)}${cp ? `<em>${esc(cp)}</em>` : ''}</span>${e.country && e.country !== 'US' ? `<span class="ec">${esc(e.country)}</span>` : ''}${e.chart ? '<span class="ech" aria-hidden="true">↗</span>' : ''}</button>`;
   }).join('');
-  const note = scope === 'off' ? 'Reminders are off.' : `A toast 15 minutes before each ${scope === 'us' ? 'US release and Fed decision' : 'release'} with a time.`;
-  return sectionHtml('_upcoming', 'Coming up', 'clock', [], { keepEmpty: true, count: list.length, top: rows + `<div class="wsub quiet">${esc(note)}</div>` });
+  const note = (scope === 'off' ? 'Reminders are off.' : `A toast 15 minutes before each ${scope === 'us' ? 'US release and Fed decision' : 'release'} with a time.`) + ' Click one to chart it.';
+  const links = '<div class="wfoot"><button data-href="/econ-calendar.html" class="evl">Economic calendar</button><button data-href="/catalyst-calendar.html" class="evl">All catalysts</button></div>';
+  return sectionHtml('_upcoming', 'Coming up', 'clock', [], { keepEmpty: true, count: list.length, top: rows + `<div class="wsub quiet">${esc(note)}</div>` + links });
 }
 // Price alerts: checked by the app every minute in the background, including the alerts saved in chart.html.
 function pxText(v) {
@@ -542,7 +550,7 @@ document.addEventListener('click', (e) => {
   if (wsr) { if (tgt.closest('.wsx')) jh.removeWorkspace(wsr.dataset.ws); else jh.openWorkspace(wsr.dataset.ws); return; }
   const sbt = tgt.closest('.sbt[data-sboard]');
   if (sbt) { S.prefs.smBoard = sbt.dataset.sboard; jh.setBoard(sbt.dataset.sboard); renderSidebar(); return; }
-  const mkh = tgt.closest('.mkh[data-chart], .srb[data-chart]');
+  const mkh = tgt.closest('.mkh[data-chart], .srb[data-chart], .ev[data-chart]');
   if (mkh) { jh.newChart(mkh.dataset.chart); return; }
   const srb = tgt.closest('.srb[data-href]');
   if (srb) { jh.open({ type: 'page', href: srb.dataset.href }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
@@ -554,7 +562,7 @@ document.addEventListener('click', (e) => {
   if (sb && !(e.ctrlKey || e.metaKey)) { jh.newChart(sb.dataset.chart); return; }
   const bc = tgt.closest('.wr.br[data-chart]');
   if (bc && !(e.ctrlKey || e.metaKey)) { jh.newChart(bc.dataset.chart); return; }
-  const wh = tgt.closest('.wr[data-href], .wc[data-href], .ev[data-href], .sb[data-href], .sbmore[data-href]');
+  const wh = tgt.closest('.wr[data-href], .wc[data-href], .ev[data-href], .evl[data-href], .sb[data-href], .sbmore[data-href]');
   if (wh) { jh.open({ type: 'page', href: wh.dataset.href }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   if (tgt.closest('.wsask')) return;
   const fp = tgt.closest('#fav-picker');

@@ -105,7 +105,11 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
   dollar, CPI), refreshed every 5 minutes. Click an item to chart it in a new tab (Ctrl+click: on the chart in view).
 - **Coming up**: the next high-impact releases and Fed decisions from the catalyst calendar, in your own clock, with
   a toast 15 minutes before each one that has a time (US releases and the Fed by default; every country or off in
-  the ≡ menu under Alerts and reminders).
+  the ≡ menu under Alerts and reminders). Each row shows consensus and prior, and a click opens it on the chart: a US
+  release its official FRED series (CPI, payrolls, claims, retail sales...), the Fed the fed funds rate, an expiry the
+  S&P 500, a release abroad its currency (rate decisions) or country fund, an earnings date the stock. The map is
+  src/shared/calchart.js, the same file as the site's /jh-calchart.js (a test keeps them equal), which also makes every
+  row of econ-calendar.html and catalyst-calendar.html open a chart.
 - **Workspaces**: "Save the open tabs" keeps the chart and up to 12 open tabs under a name; clicking it brings that
   set back (the tabs open now close). Also in the ≡ menu and in Ctrl+K.
 - **Heatmaps** has its own section in the menu: every heatmap and world map on the site.
@@ -153,6 +157,7 @@ desktop/
     symbols.js             every stock and fund the engines cover, for search by name (unit tested)
     sectors.js             "Sectors": sector funds against the S&P 500 by span (unit tested)
     stockread.js           more on the stock or fund: price, patterns, industry fund, valuation, shares (unit tested)
+    (shared/calchart.js)   calendar item -> chart symbol, copy of /jh-calchart.js
     markets.js             top of Watch: S&P 500, 10-year, dollar, fear and greed (unit tested)
     alerts.js              background price alerts: price sources, the chart's saved alerts, hits + toasts (pure parts unit tested)
     updater.js             auto-update from S3 (electron-updater, generic feed)
