@@ -6,7 +6,7 @@ const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Noti
 const path = require('path');
 const fs = require('fs');
 
-const { SITE, LAYOUT, dataUrls } = require('./config');
+const { SITE, LAYOUT, dataUrls, PROXY } = require('./config');
 const { classify, toSiteUrl, parseDeepLink, cleanUserAgent, cleanSymbol } = require('./links');
 const { Store } = require('./store');
 const { Catalog } = require('./catalog');
@@ -14,6 +14,7 @@ const { Tabs } = require('./tabs');
 const { startUpdater } = require('./updater');
 const { Watcher } = require('./watch');
 const WS = require('./workspaces');
+const { PriceAlerts, CHART_KEY } = require('./alerts');
 
 if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
 if (process.platform === 'win32') app.setAppUserModelId('ai.justhodl.desktop');   // Windows toasts carry the app's name
@@ -49,6 +50,7 @@ let paletteOpen = false;
 let updateStatus = { state: 'off' };
 let pendingLink = null;
 let watcher = null;
+let priceAlerts = null;
 const shownToasts = [];   // e2e only: what the app showed as Windows toasts
 
 function send(channel, payload) {
@@ -182,17 +184,61 @@ async function fetchDoc(p) {
   }
   return null;
 }
-function toast({ title, body, href }) {
-  if (process.env.JH_E2E === '1') shownToasts.push({ title, body, href, at: new Date().toISOString() });
+function toast({ title, body, href, chart }) {
+  if (process.env.JH_E2E === '1') shownToasts.push({ title, body, href, chart, at: new Date().toISOString() });
   if (!Notification.isSupported()) return;
   const n = new Notification({ title: String(title || 'JustHodl').slice(0, 120), body: String(body || '').slice(0, 400) });
   n.on('click', () => {
     if (!win) return;
     if (win.isMinimized()) win.restore();
     win.show(); win.focus();
-    if (href) openItem({ type: 'page', href });
+    if (chart) newChartTab(chart);
+    else if (href) openItem({ type: 'page', href });
   });
   n.show();
+}
+async function fetchJson(url) {
+  try {
+    const r = await net.fetch(url, { cache: 'no-store' });
+    if (!r.ok) { log(`price ${url.split('?')[0]} -> ${r.status}`); return null; }
+    return await r.json();
+  } catch (e) { log(`price ${url.split('?')[0]} -> ${e && e.message}`); return null; }
+}
+// chart.html keeps its alerts in the site's local storage. The app reads them from a loaded chart page.
+function chartPage() {
+  const list = tabs ? [tabs.chart, ...tabs.tabs.filter(t => t.chart && !t.pinned)] : [];
+  return list.find(t => t && !t.view.webContents.isLoading() && /\/chart\.html/.test(t.view.webContents.getURL() || '') && classify(t.view.webContents.getURL()) === 'app') || null;
+}
+async function readChartAlerts() {
+  const t = chartPage();
+  if (!t) return null;
+  try {
+    const raw = await t.view.webContents.executeJavaScript(`(function(){try{return localStorage.getItem(${JSON.stringify(CHART_KEY)})}catch(e){return undefined}})()`, true);
+    if (raw === undefined) return null;
+    if (!raw) return [];
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? arr : null;
+  } catch (e) { return null; }
+}
+async function writeChartAlerts(fn) {
+  const t = chartPage();
+  const arr = await readChartAlerts();
+  if (!t || !arr) return;
+  const next = fn(arr);
+  await t.view.webContents.executeJavaScript(`(function(){try{localStorage.setItem(${JSON.stringify(CHART_KEY)},${JSON.stringify(JSON.stringify(next))});return true}catch(e){return false}})()`, true);
+}
+// The symbols the open chart pages are showing (each page watches its own symbol's alerts).
+function chartSymbols() {
+  if (!tabs) return [];
+  return [tabs.chart, ...tabs.tabs].filter(t => t && t.chart && t.chart.symbol && !t.view.webContents.isLoading()).map(t => cleanSymbol(t.chart.symbol)).filter(Boolean);
+}
+// The symbol on the chart in view, for the "new alert" form.
+function currentSymbol() {
+  const t = tabs && tabs.currentChart();
+  if (!t) return '';
+  if (t.chart && t.chart.symbol) return cleanSymbol(t.chart.symbol);
+  const m = /[#&?]s=([^&]+)/.exec(t.view.webContents.getURL() || '');
+  return m ? cleanSymbol(decodeURIComponent(m[1])) : '';
 }
 function saveWorkspace(name) {
   const ws = WS.fromTabs(name || WS.nextName(store.get('workspaces')), tabs.state(), classify);
@@ -238,7 +284,18 @@ function alertsMenu() {
     { label: 'US releases and the Fed', type: 'radio', checked: st.remindScope === 'us', click: () => watcher && watcher.setRemindScope('us') },
     { label: 'Every country in the calendar', type: 'radio', checked: st.remindScope === 'all', click: () => watcher && watcher.setRemindScope('all') },
     { label: 'No reminders', type: 'radio', checked: st.remindScope === 'off', click: () => watcher && watcher.setRemindScope('off') },
+    { type: 'separator' },
+    { label: 'Price alerts (checked every minute, in the background)', enabled: false },
+    { label: 'New price alert…', click: () => askAlert() },
+    { label: 'Check prices now', click: () => priceAlerts && priceAlerts.check().catch(() => {}) },
+    { label: 'Clear the alerts that were hit', enabled: !!(priceAlerts && priceAlerts.list().some(a => a.fired)), click: () => priceAlerts && priceAlerts.clearHit() },
   ];
+}
+function askAlert() {
+  closePalette();
+  const sym = currentSymbol();
+  const p = priceAlerts && sym && priceAlerts.prices[sym];
+  send('pa:ask', { sym, px: p ? p.px : null });
 }
 
 function chartMenu() {
@@ -400,10 +457,16 @@ function wireIpc() {
       index: catalog.index, indexSource: catalog.source, tabs: tabs.state(), prefs: prefs(),
       version: app.getVersion(), platform: process.platform, update: updateStatus, layout: LAYOUT, site: SITE,
       watch: watcher ? watcher.state() : null, tape: watcher ? watcher.tape : null,
+      alerts: priceAlerts ? priceAlerts.state() : null,
     };
   });
   ipcMain.on('watch:refresh', (e) => { if (fromAppShell(e) && watcher) { watcher.refreshWatch().catch(() => {}); watcher.refreshTape().catch(() => {}); watcher.refreshCalendar().catch(() => {}); } });
   ipcMain.on('watch:alerts', (e) => { if (fromAppShell(e)) Menu.buildFromTemplate(alertsMenu()).popup({ window: win }); });
+  ipcMain.on('pa:add', (e, a) => { if (fromAppShell(e) && priceAlerts && a && typeof a === 'object') priceAlerts.add({ sym: String(a.sym || ''), price: a.price, dir: String(a.dir || '') }); });
+  ipcMain.on('pa:remove', (e, id) => { if (fromAppShell(e) && priceAlerts) priceAlerts.remove(String(id || '')).catch(() => {}); });
+  ipcMain.on('pa:clear', (e) => { if (fromAppShell(e) && priceAlerts) priceAlerts.clearHit().catch(() => {}); });
+  ipcMain.on('pa:check', (e) => { if (fromAppShell(e) && priceAlerts) priceAlerts.check().catch(() => {}); });
+  ipcMain.on('pa:ask', (e) => { if (fromAppShell(e)) askAlert(); });
   ipcMain.on('ws:save', (e, name) => { if (fromAppShell(e)) saveWorkspace(WS.cleanName(name)); });
   ipcMain.on('ws:open', (e, name) => { if (fromAppShell(e)) { closePalette(); openWorkspace(String(name || '')); } });
   ipcMain.on('ws:remove', (e, name) => { if (fromAppShell(e)) removeWorkspace(String(name || '')); });
@@ -551,6 +614,8 @@ app.whenReady().then(() => {
   updater = startUpdater({ log, onStatus: (s) => { updateStatus = { ...updateStatus, ...s }; send('update', updateStatus); } });
   watcher = new Watcher({ fetchDoc, store, notify: toast, log, onWatch: (w) => send('watch', w), onTape: (t) => send('tape', t) });
   watcher.start();
+  priceAlerts = new PriceAlerts({ store, fetchJson, proxy: PROXY, readChart: readChartAlerts, writeChart: writeChartAlerts, liveSymbols: chartSymbols, notify: (n) => toast({ ...n, chart: n.href && /^\/chart\.html#s=/.test(n.href) ? decodeURIComponent(n.href.split('#s=')[1]) : '' }), log, onChange: (st) => send('alerts', st) });
+  priceAlerts.start();
 
   const link = pendingLink || process.argv.find(a => String(a).startsWith('justhodl://'));
   if (link) handleDeepLink(link);
@@ -592,9 +657,14 @@ app.whenReady().then(() => {
       saveWorkspace: (n) => saveWorkspace(n),
       openWorkspace: (n) => openWorkspace(n),
       removeWorkspace: (n) => removeWorkspace(n),
+      priceAlerts: () => priceAlerts.state(),
+      addPriceAlert: (a) => priceAlerts.add(a),
+      removePriceAlert: (id) => priceAlerts.remove(id),
+      checkPriceAlerts: () => priceAlerts.check(),
+      chartAlerts: () => readChartAlerts(),
     };
   }
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); });
+app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); });

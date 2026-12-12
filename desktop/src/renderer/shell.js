@@ -1,7 +1,7 @@
 'use strict';
 /* global jh, JHIcon */
 // The app's frame: top bar with tabs, the menu on the left (built from the menu index), status bar.
-const S = { index: null, source: '', tabs: { tabs: [], active: null }, prefs: {}, update: { state: 'off' }, version: '', site: '', watch: null, tape: null, wsAsk: false };
+const S = { index: null, source: '', tabs: { tabs: [], active: null }, prefs: {}, update: { state: 'off' }, version: '', site: '', watch: null, tape: null, wsAsk: false, alerts: null, paAsk: null };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const X_ICON = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -121,6 +121,36 @@ function upcomingSectionHtml() {
   const note = scope === 'off' ? 'Reminders are off.' : `A toast 15 minutes before each ${scope === 'us' ? 'US release and Fed decision' : 'release'} with a time.`;
   return sectionHtml('_upcoming', 'Coming up', 'clock', [], { keepEmpty: true, count: list.length, top: rows + `<div class="wsub quiet">${esc(note)}</div>` });
 }
+// Price alerts: checked by the app every minute in the background, including the alerts saved in chart.html.
+function pxText(v) {
+  if (v == null || !isFinite(v)) return '';
+  const a = Math.abs(v), d = a >= 1 ? 2 : a >= 0.01 ? 4 : 6;
+  return v.toLocaleString([], { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+function alertsSectionHtml() {
+  const st = S.alerts || { alerts: [] };
+  const list = (st.alerts || []).slice().sort((a, b) => (a.fired - b.fired) || ((b.firedAt || 0) - (a.firedAt || 0)) || (Math.abs(a.away == null ? 1e9 : a.away) - Math.abs(b.away == null ? 1e9 : b.away)));
+  const open = list.filter(a => !a.fired).length;
+  const rows = list.map(a => {
+    let sub;
+    if (a.fired) sub = `hit ${pxText(a.firedPx)}${a.firedAt ? ' · ' + clock(a.firedAt) : ''}${a.firedBy === 'chart' ? ' · on the chart' : ''}`;
+    else if (!a.watchable) sub = 'no live price for this symbol';
+    else if (a.px != null) sub = `now ${pxText(a.px)}${a.away != null ? ' · ' + Math.abs(a.away).toFixed(a.away && Math.abs(a.away) < 10 ? 1 : 0) + '% away' : ''}`;
+    else sub = 'waiting for the first price';
+    const tone = a.fired ? 'hit' : !a.watchable ? 'none' : a.away != null && Math.abs(a.away) < 1 ? 'near' : 'open';
+    const tip = [a.text, sub, a.from === 'chart' ? 'Saved on the chart.' : 'Made in the app.', 'Click to open its chart.'].join('\n');
+    return `<div class="pa tone-${tone}" data-pa="${esc(a.id)}" data-sym="${esc(a.sym)}" role="button" tabindex="0" title="${esc(tip)}">` +
+      `<i></i><span class="pt">${esc(a.fired ? '✓ ' + a.text : a.text)}</span><span class="ps">${a.from === 'chart' ? '<em>chart</em>' : ''}${esc(sub)}</span>` +
+      `<button class="pax" title="Delete this alert">${X_ICON}</button></div>`;
+  }).join('');
+  const q = S.paAsk;
+  const form = q ? `<form class="paask"><input id="pa-sym" maxlength="32" placeholder="Symbol" autocomplete="off" value="${esc(q.sym || '')}">` +
+    `<select id="pa-dir" title="When to tell you"><option value="">crosses</option><option value="above">rises above</option><option value="below">falls below</option></select>` +
+    `<input id="pa-px" inputmode="decimal" placeholder="Price" autocomplete="off" value="${q.px != null ? esc(String(+q.px.toPrecision(6))) : ''}"><button type="submit">Add</button></form>` : '';
+  const empty = !list.length && !q ? '<div class="wsub quiet">No alerts yet. Alerts you set on the chart show here too.</div>' : '';
+  const foot = q ? '' : `<div class="wfoot"><button data-wact="pa-new" title="Get a Windows toast when a price reaches a level">+ New</button>${list.some(a => a.fired) ? '<button data-wact="pa-clear" title="Remove the alerts that were hit">Clear hit</button>' : ''}<button data-wact="pa-check" title="Check the prices now${st.at ? '. Last checked ' + esc(ago(st.at)) : ''}. The app checks every minute.">Check</button></div>`;
+  return sectionHtml('_alerts', 'Price alerts', 'bell', [], { keepEmpty: true, open: !!q, count: open, top: rows + empty + form + foot });
+}
 function workspacesSectionHtml() {
   const list = S.prefs.workspaces || [];
   const ask = S.wsAsk ? `<form class="wsask"><input id="ws-name" maxlength="40" placeholder="Name, e.g. Morning macro" autocomplete="off"><button type="submit">Save</button></form>` : '';
@@ -136,6 +166,7 @@ function renderSidebar() {
   if (!ix) { el.innerHTML = '<div style="padding:12px;color:var(--tx3)">Menu not loaded yet.</div>'; return; }
   let h = `<button class="home-item" id="home-item" title="${esc(ix.home.title || 'Chart')} (Ctrl+H)">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`;
   h += watchSectionHtml();
+  h += alertsSectionHtml();
   h += favSectionHtml();
   const rec = (S.prefs.recent || []).map(itemFromId).filter(Boolean).slice(0, 6);
   h += sectionHtml('_recent', 'Recent', 'clock', rec);
@@ -151,11 +182,16 @@ function renderSidebar() {
   const keep = el.scrollTop;
   const typed = document.getElementById('ws-name');
   const typedVal = typed ? typed.value : '';
+  const keepPa = ['pa-sym', 'pa-dir', 'pa-px'].map(i => { const x = document.getElementById(i); return x ? x.value : null; });
+  const paFocus = document.activeElement && /^pa-/.test(document.activeElement.id || '') ? document.activeElement.id : '';
   el.innerHTML = h;
   if (typedVal && document.getElementById('ws-name')) document.getElementById('ws-name').value = typedVal;
+  ['pa-sym', 'pa-dir', 'pa-px'].forEach((i, k) => { const x = document.getElementById(i); if (x && keepPa[k] != null) x.value = keepPa[k]; });
+  if (paFocus && document.getElementById(paFocus)) document.getElementById(paFocus).focus();
   el.scrollTop = keep;
   markActive();
   if (S.wsAsk) { const i = document.getElementById('ws-name'); if (i) i.focus(); }
+  else if (S.paAsk && !paFocus) { const i = document.getElementById(S.paAsk.sym ? 'pa-px' : 'pa-sym'); if (i) i.focus(); }
 }
 
 function activeTab() { return S.tabs.tabs.find(t => t.id === S.tabs.active); }
@@ -263,8 +299,14 @@ document.addEventListener('click', (e) => {
     if (a === 'alerts') jh.alertsMenu();
     else if (a === 'refresh') jh.refreshWatch();
     else if (a === 'ws-save') { S.wsAsk = true; renderSidebar(); }
+    else if (a === 'pa-new') jh.askAlert();
+    else if (a === 'pa-clear') jh.clearAlerts();
+    else if (a === 'pa-check') jh.checkAlerts();
     return;
   }
+  const pa = tgt.closest('.pa[data-pa]');
+  if (pa) { if (tgt.closest('.pax')) jh.removeAlert(pa.dataset.pa); else jh.newChart(pa.dataset.sym); return; }
+  if (tgt.closest('.paask')) return;
   const wsr = tgt.closest('.wsr');
   if (wsr) { if (tgt.closest('.wsx')) jh.removeWorkspace(wsr.dataset.ws); else jh.openWorkspace(wsr.dataset.ws); return; }
   const wh = tgt.closest('.wr[data-href], .wc[data-href], .ev[data-href]');
@@ -327,9 +369,17 @@ document.addEventListener('contextmenu', (e) => {
   if (it) { e.preventDefault(); openPicker(it); }
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closePicker(); if (S.wsAsk) { S.wsAsk = false; renderSidebar(); } }
+  if (e.key === 'Escape') { closePicker(); if (S.wsAsk || S.paAsk) { S.wsAsk = false; S.paAsk = null; renderSidebar(); } }
 });
 document.addEventListener('submit', (e) => {
+  if (e.target.closest('.paask')) {
+    e.preventDefault();
+    const sym = ($('#pa-sym').value || '').trim().toUpperCase(), price = parseFloat(String($('#pa-px').value || '').replace(/[, ]/g, ''));
+    if (!sym || !(price > 0)) { const bad = !sym ? $('#pa-sym') : $('#pa-px'); bad.classList.add('bad'); bad.focus(); return; }
+    jh.addAlert({ sym, price, dir: $('#pa-dir').value });
+    S.paAsk = null; renderSidebar();
+    return;
+  }
   if (!e.target.closest('.wsask')) return;
   e.preventDefault();
   const v = ($('#ws-name').value || '').trim();
@@ -382,12 +432,12 @@ document.addEventListener('drop', (e) => {
   jh.moveTab(dragId, to);
   dragId = null;
 });
-setInterval(() => { renderStatus(); if (S.watch) renderSidebar(); }, 60000);
+setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.querySelector('.paask, .wsask')) renderSidebar(); }, 60000);
 
 (async function boot() {
   const s = await jh.init();
   if (!s) return;
-  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape });
+  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts });
   document.body.classList.toggle('mac', s.platform === 'darwin');
   $('#layout-1').innerHTML = JHIcon('layout1'); $('#layout-2').innerHTML = JHIcon('layout2'); $('#layout-4').innerHTML = JHIcon('layout4'); $('#chart-menu').innerHTML = JHIcon('tools');
   applyPrefs(); renderSidebar(); renderTabs(); renderStatus(); renderTape();
@@ -396,6 +446,8 @@ setInterval(() => { renderStatus(); if (S.watch) renderSidebar(); }, 60000);
   jh.onPrefs((p) => { const favChanged = JSON.stringify([p.favorites, p.favColors, p.favFilter, p.recent, p.workspaces]) !== JSON.stringify([S.prefs.favorites, S.prefs.favColors, S.prefs.favFilter, S.prefs.recent, S.prefs.workspaces]); S.prefs = p; applyPrefs(); if (favChanged) renderSidebar(); });
   jh.onWatch((w) => { S.watch = w; renderSidebar(); });
   jh.onTape((t) => { S.tape = t; renderTape(); });
+  jh.onAlerts((a) => { S.alerts = a; renderSidebar(); });
+  jh.onPaAsk((q) => { S.paAsk = q || {}; S.wsAsk = false; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_alerts')) { jh.setSection('_alerts', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_alerts'); } renderSidebar(); const f = document.querySelector('.paask'); if (f) f.scrollIntoView({ block: 'nearest' }); });
   jh.onWsAsk(() => { S.wsAsk = true; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_ws')) { jh.setSection('_ws', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_ws'); } renderSidebar(); const f = document.querySelector('.wsask'); if (f) f.scrollIntoView({ block: 'nearest' }); });
   jh.onUpdate((u) => { S.update = u; renderStatus(); });
   $('#stage-hint').textContent = '';

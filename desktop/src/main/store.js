@@ -17,7 +17,7 @@ const DEFAULTS = {
   activeTab: 0,
   deskOpens: 'chart',     // 'chart' = a desk opens inside chart.html, 'tab' = in its own tab
   zoom: {},               // pathname -> zoom factor
-  workspaces: [],         // saved sets of tabs: { name, chart, urls, active, saved }
+  workspaces: [], priceAlerts: [],         // saved sets of tabs: { name, chart, urls, active, saved }
   watchState: {},         // reading id -> band or label at the last look (to spot changes)
   watchLog: [],           // what changed, newest first
   watchNotify: {},        // reading id -> false when its toast is turned off

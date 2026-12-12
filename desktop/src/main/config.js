@@ -13,6 +13,10 @@ const INDEX_URLS = [`${S3_BASE}/app-index.json`, `${SITE}/data/desktop/app-index
 const S3_ROOT = 'https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com';
 const dataUrls = (p) => (TEST_SITE ? [`${SITE}/${p}`] : [`${S3_ROOT}/${p}`, `${SITE}/${p}`]);
 
+// The site's data proxy: live quotes and daily bars for background price alerts. Tests may point it at a local stand-in.
+const TEST_PROXY = process.env.JH_E2E === '1' && /^http:\/\/127\.0\.0\.1:\d+$/.test(process.env.JH_PROXY || '') ? process.env.JH_PROXY : null;
+const PROXY = TEST_PROXY || 'https://justhodl-data-proxy.raafouis.workers.dev';
+
 // Hosts that stay inside the app. Everything else opens in the default browser.
 const APP_HOSTS = [
   'justhodl.ai', '.justhodl.ai',
@@ -31,4 +35,4 @@ const LAYOUT = { topbar: 44, statusbar: 26, sidebar: 264, sidebarCollapsed: 56 }
 const INDEX_REFRESH_MS = 30 * 60 * 1000;
 const UPDATE_CHECK_MS = 30 * 60 * 1000; // installed apps look for a new version every 30 minutes (and 8 s after start)
 
-module.exports = { SITE, S3_BASE, INDEX_URLS, dataUrls, APP_HOSTS, AUTH_HOSTS, LAYOUT, INDEX_REFRESH_MS, UPDATE_CHECK_MS };
+module.exports = { SITE, S3_BASE, INDEX_URLS, dataUrls, PROXY, APP_HOSTS, AUTH_HOSTS, LAYOUT, INDEX_REFRESH_MS, UPDATE_CHECK_MS };

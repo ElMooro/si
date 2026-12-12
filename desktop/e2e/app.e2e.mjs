@@ -250,6 +250,38 @@ try {
     check('a workspace can be deleted', (await shell.locator('.wsr[data-ws="E2E workspace"]').count()) === 0);
   }
 
+  // ---- price alerts in the background: made in the menu, read from the chart, real prices from the proxy ----
+  {
+    await shell.locator('[data-wact="pa-new"]').scrollIntoViewIfNeeded();
+    await shell.locator('[data-wact="pa-new"]').click();
+    await shell.locator('.paask #pa-sym').waitFor({ timeout: 5000 });
+    await shell.locator('#pa-sym').fill('MSFT');
+    await shell.locator('#pa-dir').selectOption('above');
+    await shell.locator('#pa-px').fill('1');
+    await shell.locator('.paask button[type="submit"]').click();
+    const hit = await until(async () => (await T((t) => t.toasts())).find(x => /^MSFT rose above 1\.00/.test(x.title)), 30000, 1000);
+    check('a price alert made in the menu reads the live MSFT quote and toasts when the level is reached', !!hit, hit);
+    await T((t) => t.addPriceAlert({ sym: 'BTCUSDT', price: 100000000, dir: 'below' }));
+    const hitB = await until(async () => (await T((t) => t.toasts())).find(x => /^BTCUSDT fell below/.test(x.title)), 30000, 1000);
+    check('a crypto alert reads its price from the daily bars and toasts', !!hitB, hitB);
+    await T((t) => t.addPriceAlert({ sym: 'NVDA', price: 100000, dir: 'above' }));
+    const far = await until(async () => { const st = await T((t) => t.priceAlerts()); const a = st.alerts.find(x => x.sym === 'NVDA' && !x.fired); return a && a.px > 0 ? a : null; }, 30000, 1000);
+    report.priceAlert = far && `${far.text}: now ${far.px}, ${far.away && far.away.toFixed(1)}% away`;
+    check('an alert not yet reached shows the live price and how far away it is', !!far && far.away > 0, report.priceAlert);
+    // an alert saved in chart.html (its Alert button) comes into the app's list
+    const added = await T((t) => t.execInTab('chart', "(function(){var k='jh-chart-alerts';var a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')||[]}catch(e){}a.push({id:'e2e-chart',sym:'AAPL',price:99999,created:Date.now(),fired:false});localStorage.setItem(k,JSON.stringify(a));return a.length})()"));
+    await T((t) => t.checkPriceAlerts());
+    const fromChart = (await T((t) => t.priceAlerts())).alerts.find(a => a.id === 'c-e2e-chart');
+    check('an alert saved on the chart shows in the app\'s price alerts', !!added && !!fromChart && fromChart.from === 'chart', fromChart);
+    await sleep(400);
+    check('the price alerts show in the menu', (await shell.locator('.sec[data-sec="_alerts"] .pa').count()) >= 4);
+    await windowShot('10-price-alerts');
+    await T((t) => t.removePriceAlert('c-e2e-chart'));
+    const left = await T((t) => t.chartAlerts());
+    check('deleting the chart\'s alert in the app deletes it on the chart too', Array.isArray(left) && !left.some(a => a.id === 'e2e-chart'), left);
+    for (const a of (await T((t) => t.priceAlerts())).alerts) await T((t, id) => t.removePriceAlert(id), a.id);
+  }
+
   // ---- back to the chart with Ctrl+H, menu collapse ----
   await shell.locator('#home-item').click();
   const s3 = await T((t) => t.tabs());

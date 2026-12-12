@@ -15,6 +15,7 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
 │ WATCH             │                                                                                  │
 │ ● Early warning   │                       chart.html  (or the page of the open tab)                  │
 │ ● Risk regime  …  │                                                                                  │
+│ PRICE ALERTS      │                                                                                  │
 │ ★ Favourites      │                                                                                  │
 │ ◷ Recent          │                                                                                  │
 │ COMING UP         │                                                                                  │
@@ -46,6 +47,14 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
   the risk regime, smart money buying against selling, and the global leading index. Each opens its page. What
   changed lists the last moves, and a Windows toast shows when a reading moves to a new band or label (Alerts
   picks which). Readings come straight from the engine documents; nothing is filled in when one is missing.
+- **Price alerts** (under Watch): the app checks prices itself every minute, in the background, for every symbol,
+  whether or not its chart is open, and shows a Windows toast when a price reaches its level; clicking the toast
+  opens that chart. "+ New" (or Ctrl+K "New price alert") takes a symbol, rises above / falls below / crosses, and
+  a price. Alerts saved on chart.html (its Alert button, right-click "Alert at") show here too and are checked the
+  same way; deleting one here deletes it on the chart. A chart page that is showing the alert's symbol toasts it
+  itself, so there is no double toast. Prices come from the site's data proxy: the live quote for US stocks and
+  funds, the latest daily bar for indices, futures, currencies and crypto. Economic series have no live price and
+  say so.
 - **Market strip** in the status bar: the site's market tape (S&P 500, Nasdaq, bitcoin, gold, the 10-year, VIX, the
   dollar, CPI), refreshed every 5 minutes. Click an item to chart it in a new tab (Ctrl+click: on the chart in view).
 - **Coming up**: the next high-impact releases and Fed decisions from the catalyst calendar, in your own clock, with
@@ -93,6 +102,7 @@ desktop/
     store.js               settings (window, tabs, favourites, recent, zoom, workspaces, alerts)
     watch.js               market strip, Watch readings, what changed + toasts, release reminders (pure parts unit tested)
     workspaces.js          saved sets of tabs
+    alerts.js              background price alerts: price sources, the chart's saved alerts, hits + toasts (pure parts unit tested)
     updater.js             auto-update from S3 (electron-updater, generic feed)
     config.js              URLs and sizes: change them here only
   src/preload/             shell.js (app screens only), page.js (gives site pages window.jhDesktop)
