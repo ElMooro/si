@@ -65,11 +65,11 @@
    "status": "success"
   },
   "aws/ops/STAGED/ops_7514_favorites_read.py": {
-   "commit": "9340b89935ea4033780cecffab9312cbe6c928bf",
-   "recorded_at": "2026-12-12T02:54:49Z",
-   "run_id": "48921677138",
-   "sha256": "cd9d5b6d6cf5d05defd729497dd2d423f3b12ff1f0413ed57c1879b6b884a462",
-   "status": "failure"
+   "commit": "417fe9111f3af6de4562dfa0861978b401091deb",
+   "recorded_at": "2026-12-12T03:00:10Z",
+   "run_id": "48922158704",
+   "sha256": "ff0442ec07be55f43355b65cffa40581a42b55a7c7ede1bd896b80a82424794c",
+   "status": "success"
   },
   "aws/ops/pending/1006_diagnose.py": {
    "commit": null,
