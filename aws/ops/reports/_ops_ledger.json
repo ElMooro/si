@@ -78,6 +78,13 @@
    "sha256": "c75a89092bed822c8c0cb77e9f1e3500b3b86d57be60bc448edb8c96dc1ecb8f",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_7545_leaders_first_live_proof.py": {
+   "commit": "2d61a0546f4e12c43f55b9da7585a6cacc25ebb0",
+   "recorded_at": "2026-12-12T04:45:27Z",
+   "run_id": "48928072591",
+   "sha256": "8f3a0b477c61d71cb64e29547b0b8b540036214382230ca7f31f09ed4a7e2ff8",
+   "status": "success"
+  },
   "aws/ops/STAGED/ops_7546_favorite_engines_diagnosis.py": {
    "commit": "a5db5275fa9d03bab487da244dfdd3481ff5a767",
    "recorded_at": "2026-12-12T03:41:55Z",

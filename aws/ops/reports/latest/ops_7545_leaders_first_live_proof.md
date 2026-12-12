@@ -1,0 +1,587 @@
+# ops 7545 - S&P 500 first, leaders largest first, on the live site (read only)
+
+**Status:** failure  
+**Duration:** 2710.2s  
+**Finished:** 2026-12-12T04:45:27+00:00  
+
+## Data
+
+| failed_checks | pages | status | tables_of_stocks | tables_touched |
+|---|---|---|---|---|
+| 13 | 158 |  | 152 | 170 |
+|  |  | RED |  |  |
+
+## Log
+## 1. the site serves the script and the index
+
+- `04:00:18` index as of 2026-12-11: 685 leaders, 4991 market values, S&P 500 {"d": 0.25, "w": -3.13, "m": -7.18, "q": -7.31, "h": -4.92, "y": 2.58}
+- `04:00:18` ✅ the site serves jh-leaders-first.js 1.0.0, the hook in jh-engine-pages.js and data/stock-order.json
+- `04:00:18` installing playwright
+## 2. every favourite page
+
+- `04:00:39` ✅ /13f.html: no new script error ([])
+- `04:00:39` ✅ /13f.html table 0 (15 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 12, 0], first ['INTC', 'VMRK', 'SCI', 'CRWV', 'MEDP', 'OSCR']) in order
+- `04:00:39` ✅ /13f.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:00:39` ✅ /13f.html table 2 (15 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 11, 4, 0], first ['MSFT', 'GOOGL', 'NVDA', 'TSM', 'TSLA', 'V']) in order
+- `04:00:39` ✅ /13f.html table 2: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 4 (15 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 12, 2, 1], first ['AMZN', 'META', 'SKHY', 'SKHY', 'SKHY', 'V']) in order
+- `04:00:39` ✅ /13f.html table 4: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 5 (15 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [3, 6, 0, 6], first ['S&P 500', 'S&P 500', 'S&P 500', 'MSFT', 'SPCX', 'META']) in order
+- `04:00:39` ✅ /13f.html table 5: the S&P 500 row is first
+- `04:00:39` ✅ /13f.html table 5: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 6 (15 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [3, 8, 0, 4], first ['S&P 500', 'S&P 500', 'S&P 500', 'MSFT', 'MSFT', 'NVDA']) in order
+- `04:00:39` ✅ /13f.html table 6: the S&P 500 row is first
+- `04:00:39` ✅ /13f.html table 6: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 7 (15 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [2, 6, 5, 2], first ['S&P 500', 'S&P 500', 'HD', 'LIN', 'APP', 'STX']) in order
+- `04:00:39` ✅ /13f.html table 7: the S&P 500 row is first
+- `04:00:39` ✅ /13f.html table 7: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 8 (10 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [2, 6, 0, 2], first ['S&P 500', 'S&P 500', 'AAPL', 'GOOGL', 'META', 'KO']) in order
+- `04:00:39` ✅ /13f.html table 8: the S&P 500 row is first
+- `04:00:39` ✅ /13f.html table 8: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 12 (15 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 12, 0], first ['SKHY', 'BIRK', 'UEC', 'ALGM', 'JMKE', 'OTF']) in order
+- `04:00:39` ✅ /13f.html table 12: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 14 (10 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 9, 1, 0], first ['GOOGL', 'NVDA', 'AMZN', 'META', 'TSM', 'AVGO']) in order
+- `04:00:39` ✅ /13f.html table 14: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 15 (10 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 9, 0, 1], first ['AAPL', 'MSFT', 'GOOGL', 'NVDA', 'AMZN', 'KO']) in order
+- `04:00:39` ✅ /13f.html table 15: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 16 (10 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 7, 2], first ['SKHY', 'JMKE', 'MFP', 'KLRA', 'MQ', 'LIME']) in order
+- `04:00:39` ✅ /13f.html table 16: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 18 (10 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 6, 0], first ['META', 'TSM', 'MU', 'INTC', 'XEL', 'CRWV']) in order
+- `04:00:39` ✅ /13f.html table 18: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 19 (10 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 6, 0], first ['AMZN', 'AVGO', 'ISRG', 'STX', 'SNOW', 'HPE']) in order
+- `04:00:39` ✅ /13f.html table 19: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 20 (50 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 6, 34, 10], first ['XOM', 'YPF', 'TEVA', 'FWONK', 'FWONA', 'NXT']) in order
+- `04:00:39` ✅ /13f.html table 20: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 22 (11 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 10, 0, 1], first ['AAPL', 'GOOGL', 'GOOG', 'KO', 'CVX', 'BAC']) in order
+- `04:00:39` ✅ /13f.html table 22: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 24 (4 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 0, 0], first ['DAL', 'LEN', 'LEN.B', 'M']) in order
+- `04:00:39` ✅ /13f.html table 24: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 25 (6 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 5, 1, 0], first ['BAC', 'COF', 'NUE', 'KR', 'DVA', 'VRSN']) in order
+- `04:00:39` ✅ /13f.html table 25: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:39` ✅ /13f.html table 26 (10 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 10, 0, 0], first ['AAPL', 'GOOGL', 'GOOG', 'KO', 'CVX', 'BAC']) in order
+- `04:00:39` ✅ /13f.html table 26: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:57` ✅ /accumulation.html: no new script error ([])
+- `04:00:57` ✅ /accumulation.html table 0 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 7, 2], first ['CLF', 'FPS', 'GLXY', 'CSQR', 'ADIG', 'RMIX']) in order
+- `04:00:57` ✅ /accumulation.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:00:57` ✅ /accumulation.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:01:14` ✅ /accuracy.html: no new script error ([])
+- `04:01:32` ✅ /ai-rerating.html: no new script error ([])
+- `04:01:32` ✅ /ai-rerating.html table 0 (25 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 10, 15, 0], first ['MU', 'BA', 'SNDK', 'TFC', 'TTWO', 'EME']) in order
+- `04:01:32` ✅ /ai-rerating.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:01:32` ✅ /ai-rerating.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:01:48` ✅ /ai.html: no new script error ([])
+- `04:01:48` ✅ /ai.html table 1 (11 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 10], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:01:48` ✅ /ai.html table 1: the S&P 500 row is first
+- `04:02:05` ✅ /alpha-compass.html: no new script error ([])
+- `04:02:22` ✅ /alpha-council.html: no new script error ([])
+- `04:02:40` ✅ /alpha-scoreboard.html: no new script error ([])
+- `04:02:40` ✅ /alpha-scoreboard.html table 0 (5 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 4, 0], first ['MP', 'RELY', 'KMT', 'VISN', 'PICS']) in order
+- `04:02:40` ✅ /alpha-scoreboard.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:02:40` ✅ /alpha-scoreboard.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:02:56` ✅ /altseason.html: no new script error ([])
+- `04:03:13` ✅ /analogs.html: no new script error ([])
+- `04:03:31` ✅ /analyst-actions.html: no new script error ([])
+- `04:03:31` ✅ /analyst-actions.html table 1 (20 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 10, 5, 5], first ['BHP', 'RIO', 'ABNB', 'ABNB', 'GWW', 'GWW']) in order
+- `04:03:31` ✅ /analyst-actions.html table 1: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:03:31` ✅ /analyst-actions.html table 1: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:03:31` ✅ /analyst-actions.html table 2 (20 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 8, 9, 3], first ['UBER', 'ITW', 'TGT', 'NE', 'BIRK', 'BIRK']) in order
+- `04:03:31` ✅ /analyst-actions.html table 2: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:03:31` ✅ /analyst-actions.html table 3 (20 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 5, 15, 0], first ['ORCL', 'ORCL', 'ORCL', 'ORCL', 'ORCL', 'BMO']) in order
+- `04:03:31` ✅ /analyst-actions.html table 3: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:03:48` ✅ /apac.html: no new script error ([])
+- `04:04:04` ✅ /apex.html: no new script error ([])
+- `04:04:22` ✅ /asset-compass.html: no new script error ([])
+- `04:04:22` ✅ /asset-compass.html table 0 (31 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 30], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:04:22` ✅ /asset-compass.html table 0: the S&P 500 row is first
+- `04:04:22` ✅ /asset-compass.html table 1 (31 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 1, 29], first ['S&P 500', 'CASH', 'IEF', 'TLT', 'TIP', 'HYG']) in order
+- `04:04:22` ✅ /asset-compass.html table 1: the S&P 500 row is first
+- `04:04:22` ✗ /asset-compass.html table 1: the bar reads None
+- `04:04:22` ✅ /asset-compass.html table 1: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': False})
+- `04:04:40` ✅ /attention.html: no new script error ([])
+- `04:04:40` ✅ /attention.html table 0 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 4, 1], first ['TFC', 'BRO', 'BG', 'IREN', 'IESC', 'KLIC']) in order
+- `04:04:40` ✅ /attention.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:04:40` ✅ /attention.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:04:57` ✅ /auction-crisis.html: no new script error ([])
+- `04:05:14` ✅ /auctions.html: no new script error ([])
+- `04:05:14` ✅ /auctions.html table 0 (7 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 7, 0, 0], first ['C', 'C', 'D', 'A', 'A', 'F']) in order
+- `04:05:14` ✅ /auctions.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:05:14` ✅ /auctions.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:05:14` ✅ /auctions.html table 6 (15 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 0, 12], first ['B', 'D', 'CF', '?', '?', '?']) in order
+- `04:05:14` ✅ /auctions.html table 6: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:05:32` ✅ /backlog.html: no new script error ([])
+- `04:05:32` ✅ /backlog.html table 0 (100 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 37, 52, 11], first ['MSFT', 'MSFT', 'MSFT', 'GOOGL', 'GOOGL', 'GOOGL']) in order
+- `04:05:32` ✅ /backlog.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:05:32` ✅ /backlog.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:05:49` ✅ /baggers.html: no new script error ([])
+- `04:06:06` ✅ /blackswan-watch.html: no new script error ([])
+- `04:06:22` ✅ /bls.html: no new script error ([])
+- `04:06:40` ✅ /bonds.html: no new script error ([])
+- `04:06:40` ✅ /bonds.html table 3 (2 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 0, 0], first ['ICE', 'ICE']) in order
+- `04:06:40` ✅ /bonds.html table 3: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:06:40` ✅ /bonds.html table 3: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': False})
+- `04:06:40` ✅ /bonds.html table 10 (3 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 0, 0], first ['ICE', 'ICE', 'ICE']) in order
+- `04:06:40` ✅ /bonds.html table 10: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:06:40` ✅ /bonds.html table 20 (6 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 5], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:06:40` ✅ /bonds.html table 20: the S&P 500 row is first
+- `04:06:57` ✅ /boom-stage.html: no new script error ([])
+- `04:07:15` ✅ /bottleneck-boom.html: no new script error ([])
+- `04:07:15` ✅ /bottleneck-boom.html table 0 (40 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 8, 9, 23], first ['MU', 'AMD', 'ANET', 'VRT', 'COHR', 'F']) in order
+- `04:07:15` ✅ /bottleneck-boom.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:07:15` ✅ /bottleneck-boom.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:07:32` ✅ /bottleneck.html: no new script error ([])
+- `04:07:32` ✅ /bottleneck.html table 0 (40 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 8, 9, 23], first ['MU', 'AMD', 'ANET', 'VRT', 'COHR', 'F']) in order
+- `04:07:32` ✅ /bottleneck.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:07:32` ✅ /bottleneck.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:07:50` ✅ /brain-compiler.html: no new script error ([])
+- `04:07:50` ✅ /brain-compiler.html table 0 (200 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 71, 129], first ['GAP', 'GAP', 'GAP', 'GAP', 'GAP', 'GAP']) in order
+- `04:07:50` ✅ /brain-compiler.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:07:50` ✅ /brain-compiler.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': False})
+- `04:08:08` ✅ /buybacks.html: no new script error ([])
+- `04:08:08` ✅ /buybacks.html table 0 (175 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 11, 158, 6], first ['BRK.A', 'BX', 'BA', 'ETN', 'COHR', 'EME']) in order
+- `04:08:08` ✅ /buybacks.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:08:08` ✅ /buybacks.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:08:25` ✅ /calls.html: no new script error ([])
+- `04:08:43` ✅ /capital-flow-radar.html: no new script error ([])
+- `04:08:43` ✗ /capital-flow-radar.html table 0 (46 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 1, 3, 41], first ['S&P 500', '?', '?', '?', '?', 'ENERGY']): row 13 (GOLD) comes after CRYPTO
+- `04:08:43` ✅ /capital-flow-radar.html table 0: the S&P 500 row is first
+- `04:08:43` ✗ /capital-flow-radar.html table 0: the bar reads None
+- `04:08:43` ✅ /capital-flow-radar.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': False})
+- `04:08:43` ✅ /capital-flow-radar.html table 1 (300 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 299], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:08:43` ✅ /capital-flow-radar.html table 1: the S&P 500 row is first
+- `04:08:43` ✅ /capital-flow-radar.html table 2 (56 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 16, 3, 36], first ['S&P 500', 'AAPL', 'MSFT', 'GOOGL', 'NVDA', 'AMZN']) in order
+- `04:08:43` ✅ /capital-flow-radar.html table 2: the S&P 500 row is first
+- `04:08:43` ✅ /capital-flow-radar.html table 2: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:08:59` ✅ /capital-flow.html: no new script error ([])
+- `04:08:59` ✅ /capital-flow.html table 2 (128 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 127], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:08:59` ✅ /capital-flow.html table 2: the S&P 500 row is first
+- `04:09:16` ✅ /capital-inflows.html: no new script error ([])
+- `04:09:34` ✅ /capture-gap.html: no new script error ([])
+- `04:09:34` ✅ /capture-gap.html table 0 (7 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 5, 1], first ['AVY', 'FE', 'PPL', 'EVRG', 'OGE', 'TXNM']) in order
+- `04:09:34` ✅ /capture-gap.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:09:34` ✅ /capture-gap.html table 2 (5 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 4, 1], first ['ALAB', 'STN', 'RMBS', 'AIP', 'TICKER']) in order
+- `04:09:34` ✅ /capture-gap.html table 2: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 3 (51 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 44, 5], first ['TSM', 'NLY', 'BMY', 'ADBE', 'OTIS', 'FE']) in order
+- `04:09:34` ✅ /capture-gap.html table 3: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 5 (5 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 1, 2], first ['AFL', 'MET', 'ABX', '?', 'ABXL']) in order
+- `04:09:34` ✅ /capture-gap.html table 5: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 6 (17 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 14, 1], first ['NEE', 'AEP', 'EXC', 'ED', 'PCG', 'AEE']) in order
+- `04:09:34` ✅ /capture-gap.html table 6: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 7 (8 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 1, 4], first ['AIG', 'HIG', 'ACGL', 'AEG', '?', 'AEFC']) in order
+- `04:09:34` ✅ /capture-gap.html table 7: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 8 (5 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 3, 1], first ['AMX', 'ECHO', 'GSAT', 'AD', '?']) in order
+- `04:09:34` ✅ /capture-gap.html table 8: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 9 (7 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 3, 1], first ['DAL', 'UAL', 'AAL', 'ALK', 'ALGT', 'AERO']) in order
+- `04:09:34` ✅ /capture-gap.html table 9: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 10 (18 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 5, 12, 1], first ['PWR', 'FER', 'FIX', 'EME', 'APG', 'ACM']) in order
+- `04:09:34` ✅ /capture-gap.html table 10: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 11 (67 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 6, 57, 4], first ['NVDA', 'TSM', 'AVGO', 'MU', 'AMD', 'INTC']) in order
+- `04:09:34` ✅ /capture-gap.html table 11: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 13 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 7, 1], first ['ABT', 'GEHC', 'DXCM', 'ALGN', 'BIO', 'AHCO']) in order
+- `04:09:34` ✅ /capture-gap.html table 13: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 14 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 5, 1], first ['LLY', 'ABBV', 'MRK', 'AMGN', 'PFE', 'BMY']) in order
+- `04:09:34` ✅ /capture-gap.html table 14: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 15 (10 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 2, 6, 1], first ['S&P 500', 'JCI', 'AMRZ', 'CSL', 'MAS', 'OC']) in order
+- `04:09:34` ✅ /capture-gap.html table 15: the S&P 500 row is first
+- `04:09:34` ✅ /capture-gap.html table 15: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 17 (17 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 5, 9, 3], first ['ETN', 'VRT', 'AME', 'BE', 'HUBB', 'NVT']) in order
+- `04:09:34` ✅ /capture-gap.html table 17: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 18 (8 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 5, 2], first ['ACN', 'FIS', 'APLD', 'CIFR', 'GDS', 'ALIT']) in order
+- `04:09:34` ✅ /capture-gap.html table 18: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 19 (14 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 4, 6], first ['PGR', 'TRV', 'ALL', 'WRB', 'CINF', 'AIZ']) in order
+- `04:09:34` ✅ /capture-gap.html table 19: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 20 (6 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 2, 1], first ['SLB', 'BKR', 'HAL', 'AESI', 'ACDC', '?']) in order
+- `04:09:34` ✅ /capture-gap.html table 20: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 21 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 4, 2], first ['ADM', 'TSN', 'BG', 'ANDE', 'AGRO', 'AFRI']) in order
+- `04:09:34` ✅ /capture-gap.html table 21: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 22 (7 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 2, 1], first ['PKG', 'AMCR', 'BALL', 'AVY', 'CCK', 'AMBP']) in order
+- `04:09:34` ✅ /capture-gap.html table 22: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 23 (20 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 7, 0, 13], first ['AGNC', 'AGNC', 'AGNC', 'AGNC', 'AGNC', 'AGNC']) in order
+- `04:09:34` ✅ /capture-gap.html table 23: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 24 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 5, 1], first ['AMZN', 'AZO', 'EBAY', 'CPNG', 'CASY', 'ULTA']) in order
+- `04:09:34` ✅ /capture-gap.html table 24: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 25 (15 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 5, 9, 1], first ['LIN', 'SHW', 'ECL', 'APD', 'PPG', 'RPM']) in order
+- `04:09:34` ✅ /capture-gap.html table 25: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 26 (24 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 19, 1], first ['GEV', 'PH', 'TT', 'ITW', 'HON', 'CMI']) in order
+- `04:09:34` ✅ /capture-gap.html table 26: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 27 (5 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 1, 1], first ['CAT', 'DE', 'OSK', 'AGCO', '?']) in order
+- `04:09:34` ✅ /capture-gap.html table 27: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 28 (13 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 9, 1], first ['USB', 'PNC', 'TFC', 'FITB', 'MTB', 'HBAN']) in order
+- `04:09:34` ✅ /capture-gap.html table 28: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 30 (25 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 22, 2], first ['MRNA', 'INCY', 'ALNY', 'NBIX', 'BMRN', 'ABVX']) in order
+- `04:09:34` ✅ /capture-gap.html table 30: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 31 (5 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 0, 2], first ['MCK', 'COR', 'CAH', '?', 'AHG']) in order
+- `04:09:34` ✅ /capture-gap.html table 31: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 32 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 5, 2], first ['VTRS', 'ALKS', 'AMRX', 'ANIP', 'AMPH', 'ALVO']) in order
+- `04:09:34` ✅ /capture-gap.html table 32: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 33 (14 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 5, 7, 2], first ['GPC', 'MGA', 'ALSN', 'BWA', 'ALV', 'APTV']) in order
+- `04:09:34` ✅ /capture-gap.html table 33: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 34 (18 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 12, 2], first ['MSFT', 'PANW', 'ORCL', 'CRWD', 'NET', 'SNPS']) in order
+- `04:09:34` ✅ /capture-gap.html table 34: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 35 (20 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 6, 12, 2], first ['CSCO', 'MSI', 'LITE', 'UI', 'NOK', 'CIEN']) in order
+- `04:09:34` ✅ /capture-gap.html table 35: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 36 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 7, 2], first ['APO', 'AMP', 'RJF', 'AMG', 'AAMI', 'AB']) in order
+- `04:09:34` ✅ /capture-gap.html table 36: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 37 (10 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 8, 1], first ['GIS', 'HRL', 'DAR', 'SFD', 'LW', 'PPC']) in order
+- `04:09:34` ✅ /capture-gap.html table 37: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 38 (24 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 20, 1], first ['CRM', 'UBER', 'ADP', 'CDNS', 'ADBE', 'NOW']) in order
+- `04:09:34` ✅ /capture-gap.html table 38: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 39 (8 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 3, 1], first ['V', 'MA', 'COF', 'PYPL', 'AFRM', 'ALLY']) in order
+- `04:09:34` ✅ /capture-gap.html table 39: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 40 (4 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 2, 1], first ['VICI', 'AAT', 'AHRT', '?']) in order
+- `04:09:34` ✅ /capture-gap.html table 40: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 41 (22 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 16, 2], first ['GE', 'RTX', 'LMT', 'BA', 'GD', 'HWM']) in order
+- `04:09:34` ✅ /capture-gap.html table 41: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 42 (12 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 9, 1], first ['EOG', 'FANG', 'DVN', 'EQT', 'EXE', 'PR']) in order
+- `04:09:34` ✅ /capture-gap.html table 42: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 43 (13 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 8, 1], first ['APH', 'GLW', 'COHR', 'KEYS', 'FLEX', 'CLS']) in order
+- `04:09:34` ✅ /capture-gap.html table 43: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 44 (5 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 1, 1], first ['CBRE', 'JLL', 'COMP', 'AGNT', '?']) in order
+- `04:09:34` ✅ /capture-gap.html table 44: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 46 (10 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 5, 1], first ['NFLX', 'DIS', 'LYV', 'FWONA', 'WMG', 'TKO']) in order
+- `04:09:34` ✅ /capture-gap.html table 46: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 47 (6 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 4, 1], first ['AEM', 'AU', 'CDE', 'AGI', 'AAUC', '?']) in order
+- `04:09:34` ✅ /capture-gap.html table 47: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 48 (10 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 6, 1], first ['MS', 'GS', 'SCHW', 'HUT', 'RIOT', 'WULF']) in order
+- `04:09:34` ✅ /capture-gap.html table 48: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 49 (4 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 2, 1], first ['CPRT', 'ABM', 'ACTG', '?']) in order
+- `04:09:34` ✅ /capture-gap.html table 49: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 50 (6 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 4, 1], first ['THC', 'ACHC', 'ADUS', 'AGL', 'AMN', '?']) in order
+- `04:09:34` ✅ /capture-gap.html table 50: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 51 (4 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 1, 1], first ['OMC', 'TTD', 'ADV', '?']) in order
+- `04:09:34` ✅ /capture-gap.html table 51: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 54 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 6, 2], first ['AVY', 'RMBS', 'SSD', 'IESC', 'NVEC', 'MX']) in order
+- `04:09:34` ✅ /capture-gap.html table 54: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 55 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 6, 2], first ['AVY', 'RMBS', 'SSD', 'IESC', 'NVEC', 'MX']) in order
+- `04:09:34` ✅ /capture-gap.html table 55: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 56 (41 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 35, 4], first ['ALKS', 'TTD', 'RMBS', 'CRUS', 'SIMO', 'EXTR']) in order
+- `04:09:34` ✅ /capture-gap.html table 56: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:34` ✅ /capture-gap.html table 58 (508 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 130, 337, 40], first ['S&P 500', 'MSFT', 'NVDA', 'AMZN', 'TSM', 'AVGO']) in order
+- `04:09:34` ✅ /capture-gap.html table 58: the S&P 500 row is first
+- `04:09:34` ✅ /capture-gap.html table 58: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:52` ✅ /carry.html: no new script error ([])
+- `04:09:52` ✅ /carry.html table 0 (25 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 18, 3, 4], first ['AAPL', 'AMZN', 'AVGO', 'BRK.B', 'ABBV', 'COST']) in order
+- `04:09:52` ✅ /carry.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:09:52` ✅ /carry.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:10:09` ✅ /cb-injection.html: no new script error ([])
+- `04:10:26` ✅ /ciss.html: no new script error ([])
+- `04:10:43` ✅ /comeback.html: no new script error ([])
+- `04:10:43` ✅ /comeback.html table 0 (13 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 9, 4], first ['BRBR', 'YDES', 'GIBO', 'ANVS', 'FEAM', 'ZYBT']) in order
+- `04:10:43` ✅ /comeback.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:10:43` ✅ /comeback.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:10:43` ✅ /comeback.html table 1 (26 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 23, 3], first ['AVEX', 'LYEL', 'VRXA', 'ADCT', 'JLHL', 'FLNA']) in order
+- `04:10:43` ✅ /comeback.html table 1: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:10:43` ✅ /comeback.html table 2 (17 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 13, 4], first ['OPTX', 'BNAI', 'STFS', 'MF', 'REED', 'SVRN']) in order
+- `04:10:43` ✅ /comeback.html table 2: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:11:01` ✅ /compass.html: no new script error ([])
+- `04:11:01` ✗ /compass.html table 0 (31 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 1, 29], first ['S&P 500', 'BTC', 'INDA', 'FXI', 'EEM', 'ETH']): row 17 (CASH) comes after TLT
+- `04:11:01` ✅ /compass.html table 0: the S&P 500 row is first
+- `04:11:01` ✗ /compass.html table 0: the bar reads None
+- `04:11:01` ✅ /compass.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': False})
+- `04:11:01` ✅ /compass.html table 1 (17 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 16], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:11:01` ✅ /compass.html table 1: the S&P 500 row is first
+- `04:11:19` ✅ /consolidation.html: no new script error ([])
+- `04:11:19` ✅ /consolidation.html table 0 (120 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 8, 108], first ['EOG', 'H', 'ADT', 'HNI', 'BP', 'PTC']) in order
+- `04:11:19` ✅ /consolidation.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:11:19` ✅ /consolidation.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:11:36` ✅ /construction-housing.html: no new script error ([])
+- `04:11:52` ✅ /consumer-pulse.html: no new script error ([])
+- `04:12:10` ✅ /correlation.html: no new script error ([])
+- `04:12:10` ✗ /correlation.html table 0 (9 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 2, 6], first ['S&P 500', 'NASDAQ', 'VIX', '?', '?', 'HY']): row 5 (HY) comes after S&P 500
+- `04:12:10` ✅ /correlation.html table 0: the S&P 500 row is first
+- `04:12:10` ✗ /correlation.html table 0: the bar reads None
+- `04:12:10` ✅ /correlation.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': False})
+- `04:12:28` ✅ /credit-before-equity.html: no new script error ([])
+- `04:12:28` ✅ /credit-before-equity.html table 6 (100 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 81, 19], first ['HY', 'HY', 'HY', 'HY', 'HY', 'HY']) in order
+- `04:12:28` ✅ /credit-before-equity.html table 6: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:12:28` ✅ /credit-before-equity.html table 6: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:12:28` ✅ /credit-before-equity.html table 7 (40 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 9, 14, 17], first ['ORCL', 'TGT', 'CI', 'TRP', 'D', 'KHC']) in order
+- `04:12:28` ✅ /credit-before-equity.html table 7: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:12:28` ✅ /credit-before-equity.html table 8 (25 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 11, 14], first ['UBS', 'APA', 'W', 'SEI', 'CORZ', 'CORZ']) in order
+- `04:12:28` ✅ /credit-before-equity.html table 8: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:12:28` ✅ /credit-before-equity.html table 10 (25 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 7, 17, 1], first ['SPCX', 'BIP', 'ADT', 'NE', 'ESNT', 'LPX']) in order
+- `04:12:28` ✅ /credit-before-equity.html table 10: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:12:28` ✅ /credit-before-equity.html table 11 (20 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 6, 13, 1], first ['SPCX', 'BIP', 'ADT', 'NE', 'LPX', 'GEO']) in order
+- `04:12:28` ✅ /credit-before-equity.html table 11: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:12:28` ✅ /credit-before-equity.html table 27 (25 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 11, 12], first ['ORCL', 'RIG', 'CRWV', 'STLA', 'LUMN', 'KBH']) in order
+- `04:12:28` ✅ /credit-before-equity.html table 27: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:12:28` ✅ /credit-before-equity.html table 28 (25 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 8, 6, 11], first ['APH', 'DHR', 'AMT', 'USB', 'NKE', 'TFC']) in order
+- `04:12:28` ✅ /credit-before-equity.html table 28: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:12:28` ✅ /credit-before-equity.html table 29 (25 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 6, 19, 0], first ['BKR', 'USFD', 'ALSN', 'WYNN', 'CWEN', 'HHH']) in order
+- `04:12:28` ✅ /credit-before-equity.html table 29: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:12:45` ✅ /crisis.html: no new script error ([])
+- `04:13:01` ✅ /dark-pool.html: no new script error ([])
+- `04:13:18` ✅ /data.html: no new script error ([])
+- `04:13:36` ✅ /deal-scanner.html: no new script error ([])
+- `04:13:36` ✅ /deal-scanner.html table 0 (2 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 2, 0], first ['MOBX', 'GP']) in order
+- `04:13:36` ✅ /deal-scanner.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:13:36` ✅ /deal-scanner.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:13:54` ✅ /deep-value.html: no new script error ([])
+- `04:13:54` ✅ /deep-value.html table 0 (25 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 25, 0], first ['CNC', 'OSCR', 'PPLI', 'WBTN', 'TK', 'PLAB']) in order
+- `04:13:54` ✅ /deep-value.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:13:54` ✅ /deep-value.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:14:11` ✅ /digest-trends.html: no new script error ([])
+- `04:14:11` ✅ /digest-trends.html table 0 (56 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 33, 23, 0], first ['AAPL', 'MSFT', 'META', 'AVGO', 'MU', 'AMD']) in order
+- `04:14:11` ✅ /digest-trends.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:14:11` ✅ /digest-trends.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:14:28` ✅ /divergence-v2.html: no new script error ([])
+- `04:14:46` ✅ /earnings-whisper.html: no new script error ([])
+- `04:14:46` ✅ /earnings-whisper.html table 0 (5 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 5, 0, 0], first ['MU', 'COST', 'ORCL', 'ACN', 'NKE']) in order
+- `04:14:46` ✅ /earnings-whisper.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:14:46` ✅ /earnings-whisper.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:15:04` ✅ /earnings.html: no new script error ([])
+- `04:15:04` ✅ /earnings.html table 0 (101 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 55, 46], first ['BSP', 'ASND', 'FIGR', 'ARX', 'GDS', 'MGTX']) in order
+- `04:15:04` ✅ /earnings.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:15:04` ✅ /earnings.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:15:04` ✅ /earnings.html table 1 (16 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 12, 4], first ['NUAI', 'HSDT', 'SWMR', 'GNSS', 'KULR', 'SRTS']) in order
+- `04:15:04` ✅ /earnings.html table 1: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:15:22` ✅ /ecb.html: no new script error ([])
+- `04:15:22` ✅ /ecb.html table 0 (12 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 6, 4], first ['DE', 'BE', 'ES', 'IT', 'LU', 'FR']) in order
+- `04:15:22` ✅ /ecb.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:15:22` ✅ /ecb.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:15:40` ✅ /edge-discovery.html: no new script error ([])
+- `04:15:40` ✅ /edge-discovery.html table 0 (21 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 20, 1], first ['L', 'L', 'L', 'L', 'S', 'S']) in order
+- `04:15:40` ✅ /edge-discovery.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:15:40` ✅ /edge-discovery.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:15:56` ✅ /engine-leaderboard.html: no new script error ([])
+- `04:16:21` ✅ /engines.html: no new script error ([])
+- `04:16:38` ✅ /episode-compass.html: no new script error ([])
+- `04:16:57` ✅ /estimate-revisions.html: no new script error ([])
+- `04:16:57` ✅ /estimate-revisions.html table 0 (1671 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 790, 881, 0], first ['MSFT', 'MSFT', 'MSFT', 'MSFT', 'MSFT', 'MSFT']) in order
+- `04:16:57` ✅ /estimate-revisions.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:16:57` ✅ /estimate-revisions.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:16:57` ✅ /estimate-revisions.html table 1 (1467 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 553, 907, 7], first ['AAPL', 'MSFT', 'GOOGL', 'NVDA', 'AMZN', 'SPCX']) in order
+- `04:16:57` ✅ /estimate-revisions.html table 1: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:17:13` ✅ /factor-regime.html: no new script error ([])
+- `04:17:31` ✅ /finviz-signals.html: no new script error ([])
+- `04:17:31` ✅ /finviz-signals.html table 0 (40 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 11, 28, 1], first ['IBM', 'HDB', 'CMG', 'RBLX', 'YUM', 'VIK']) in order
+- `04:17:31` ✅ /finviz-signals.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:17:31` ✅ /finviz-signals.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:17:31` ✅ /finviz-signals.html table 1 (40 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 36, 4], first ['MSTR', 'SMCI', 'BMNR', 'IBRX', 'MXL', 'MUR']) in order
+- `04:17:31` ✅ /finviz-signals.html table 1: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:17:31` ✅ /finviz-signals.html table 2 (40 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 8, 21, 11], first ['LYV', 'YUM', 'AWK', 'WTRG', 'MSGK', 'CPA']) in order
+- `04:17:31` ✅ /finviz-signals.html table 2: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:17:49` ✅ /floor.html: no new script error ([])
+- `04:17:49` ✅ /floor.html table 0 (165 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 10, 134, 21], first ['TSLA', 'RTX', 'CAT', 'APH', 'BA', 'ETN']) in order
+- `04:17:49` ✅ /floor.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:17:49` ✅ /floor.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:17:49` ✅ /floor.html table 1 (250 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 219, 29], first ['GS', 'HHH', 'CNC', 'SYF', 'KEY', 'EQH']) in order
+- `04:17:49` ✅ /floor.html table 1: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:18:07` ✅ /flow-lookthrough.html: no new script error ([])
+- `04:18:07` ✅ /flow-lookthrough.html table 0 (30 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 22, 8, 0], first ['AAPL', 'AAPL', 'ABBV', 'ABBV', 'ABT', 'ABT']) in order
+- `04:18:07` ✅ /flow-lookthrough.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:18:07` ✅ /flow-lookthrough.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:18:25` ✅ /flows.html: no new script error ([])
+- `04:18:25` ✅ /flows.html table 0 (300 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 299], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:18:25` ✅ /flows.html table 0: the S&P 500 row is first
+- `04:18:25` ✅ /flows.html table 1 (46 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 45], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:18:25` ✅ /flows.html table 1: the S&P 500 row is first
+- `04:18:25` ✅ /flows.html table 2 (56 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 16, 3, 36], first ['S&P 500', 'AAPL', 'MSFT', 'GOOGL', 'NVDA', 'AMZN']) in order
+- `04:18:25` ✅ /flows.html table 2: the S&P 500 row is first
+- `04:18:25` ✅ /flows.html table 2: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:18:25` ✅ /flows.html table 2: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': False})
+- `04:18:41` ✅ /foreign-flows.html: no new script error ([])
+- `04:18:59` ✅ /freight-pulse.html: no new script error ([])
+- `04:18:59` ✅ /freight-pulse.html table 2 (20 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 16, 4], first ['CPB', 'CPB', 'CPB', 'CPB', 'CPB', 'CPB']) in order
+- `04:18:59` ✅ /freight-pulse.html table 2: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:18:59` ✅ /freight-pulse.html table 2: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:19:17` ✅ /fundamental-census.html: no new script error ([])
+- `04:19:17` ✅ /fundamental-census.html table 0 (101 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 53, 47, 1], first ['JPM', 'ABBV', 'MRK', 'BAC', 'WFC', 'AXP']) in order
+- `04:19:17` ✅ /fundamental-census.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:19:17` ✅ /fundamental-census.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:19:35` ✅ /global-cycle.html: no new script error ([])
+- `04:19:35` ✅ /global-cycle.html table 2 (12 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 10, 2, 0], first ['M', 'M', 'M', 'M', 'M', 'M']) in order
+- `04:19:35` ✅ /global-cycle.html table 2: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:19:35` ✅ /global-cycle.html table 2: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:19:51` ✅ /global-flows.html: no new script error ([])
+- `04:20:08` ✅ /global-recession.html: no new script error ([])
+- `04:20:25` ✅ /global-sovereign.html: no new script error ([])
+- `04:20:41` ✅ /grid-queue.html: no new script error ([])
+- `04:20:58` ✅ /groups.html: no new script error ([])
+- `04:21:15` ✅ /hot-money.html: no new script error ([])
+- `04:21:31` ✅ /import-canary.html: no new script error ([])
+- `04:21:48` ✅ /industry-rotation.html: no new script error ([])
+- `04:22:05` ✅ /inflection.html: no new script error ([])
+- `04:22:05` ✅ /inflection.html table 3 (18 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 17], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:22:05` ✅ /inflection.html table 3: the S&P 500 row is first
+- `04:22:21` ✅ /institutional-footprint.html: no new script error ([])
+- `04:22:39` ✅ /inventory-drawdown.html: no new script error ([])
+- `04:22:39` ✅ /inventory-drawdown.html table 1 (130 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 51, 73, 6], first ['AAPL', 'MSFT', 'GOOGL', 'GOOG', 'NVDA', 'AMZN']) in order
+- `04:22:39` ✅ /inventory-drawdown.html table 1: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:22:39` ✅ /inventory-drawdown.html table 1: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:22:56` ✅ /lce.html: no new script error ([])
+- `04:23:13` ✅ /liquidity-reversal.html: no new script error ([])
+- `04:23:31` ✅ /liquidity.html: no new script error ([])
+- `04:23:31` ✅ /liquidity.html table 9 (15 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 12, 0, 3], first ['ICE', 'ICE', 'ICE', 'ICE', 'ICE', 'ICE']) in order
+- `04:23:31` ✅ /liquidity.html table 9: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:23:31` ✅ /liquidity.html table 9: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': False})
+- `04:23:31` ✅ /liquidity.html table 16 (73 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 72], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:23:31` ✅ /liquidity.html table 16: the S&P 500 row is first
+- `04:23:47` ✅ /llm-cost.html: no new script error ([])
+- `04:24:05` ✅ /ma-crosses.html: no new script error ([])
+- `04:24:05` ✅ /ma-crosses.html table 0 (128 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 42, 84, 2], first ['TSLA', 'WMT', 'HD', 'NVS', 'RTX', 'IBM']) in order
+- `04:24:05` ✅ /ma-crosses.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:24:05` ✅ /ma-crosses.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:24:22` ✅ /macro-predict.html: no new script error ([])
+- `04:24:38` ✅ /market-extremes.html: no new script error ([])
+- `04:24:56` ✅ /market-map.html: no new script error ([])
+- `04:24:56` ✅ /market-map.html table 0 (15 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 10, 5, 0], first ['ACN', 'MCK', 'COR', 'CAH', 'HUM', 'KR']) in order
+- `04:24:56` ✅ /market-map.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:24:56` ✅ /market-map.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:25:14` ✅ /master-board.html: no new script error ([])
+- `04:25:30` ✅ /metals-miners.html: no new script error ([])
+- `04:25:47` ✅ /narrative.html: no new script error ([])
+- `04:26:03` ✅ /nowcast-desk.html: no new script error ([])
+- `04:26:21` ✅ /ofr.html: no new script error ([])
+- `04:26:39` ✅ /orderbook.html: no new script error ([])
+- `04:26:39` ✅ /orderbook.html table 0 (169 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 51, 86, 32], first ['AAPL', 'MSFT', 'NVDA', 'AMZN', 'META', 'TSLA']) in order
+- `04:26:39` ✅ /orderbook.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:26:39` ✅ /orderbook.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:26:55` ✅ /pairs.html: no new script error ([])
+- `04:27:12` ✅ /panels.html: no new script error ([])
+- `04:27:12` ✅ /panels.html table 0 (492 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [2, 0, 0, 490], first ['S&P 500', 'S&P 500', '?', '?', '?', '?']) in order
+- `04:27:12` ✅ /panels.html table 0: the S&P 500 row is first
+- `04:27:30` ✅ /phases.html: no new script error ([])
+- `04:27:30` ✅ /phases.html table 0 (250 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 137, 60, 53], first ['AAPL', 'GOOGL', 'GOOG', 'NVDA', 'AMZN', 'AVGO']) in order
+- `04:27:30` ✅ /phases.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:27:30` ✅ /phases.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:27:46` ✅ /physical-economy.html: no new script error ([])
+- `04:28:03` ✅ /physical-trade.html: no new script error ([])
+- `04:28:21` ✅ /plumbing.html: no new script error ([])
+- `04:28:21` ✅ /plumbing.html table 15 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 1, 6], first ['ICE', 'ICE', 'CBOE', '?', '?', '?']) in order
+- `04:28:21` ✅ /plumbing.html table 15: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:28:21` ✅ /plumbing.html table 15: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:28:39` ✅ /political.html: no new script error ([])
+- `04:28:39` ✅ /political.html table 0 (26 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 4, 0, 22], first ['NVDA', 'FWONK', 'SIRI', 'SIRI', 'TICKER', '?']) in order
+- `04:28:39` ✅ /political.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:28:39` ✅ /political.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:28:39` ✅ /political.html table 1 (32 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 21, 7, 4], first ['AAPL', 'MSFT', 'GOOGL', 'NVDA', 'ABBV', 'HD']) in order
+- `04:28:39` ✅ /political.html table 1: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:28:55` ✅ /portwatch.html: no new script error ([])
+- `04:29:12` ✅ /ppi-acceleration.html: no new script error ([])
+- `04:29:29` ✅ /primary-dealers.html: no new script error ([])
+- `04:29:46` ✅ /regime-map.html: no new script error ([])
+- `04:29:46` ✅ /regime-map.html table 3 (40 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 39], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:29:46` ✅ /regime-map.html table 3: the S&P 500 row is first
+- `04:29:46` ✗ /regime-map.html table 4 (293 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [2, 4, 13, 274], first ['S&P 500', 'S&P 500', 'JUP', 'QNT', 'VIX', 'ZR']): row 3 (QNT) comes after JUP
+- `04:29:46` ✅ /regime-map.html table 4: the S&P 500 row is first
+- `04:29:46` ✗ /regime-map.html table 4: the bar reads None
+- `04:29:46` ✅ /regime-map.html table 4: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': False})
+- `04:30:04` ✅ /resilience.html: no new script error ([])
+- `04:30:04` ✅ /resilience.html table 0 (6 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 2, 3, 1], first ['SPCX', 'LULU', 'CLX', 'HRL', 'CRI', 'TICKER']) in order
+- `04:30:04` ✅ /resilience.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:30:04` ✅ /resilience.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:30:04` ✅ /resilience.html table 1 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 7, 1], first ['SGI', 'HWC', 'IRT', 'FHB', 'HBT', 'CBAN']) in order
+- `04:30:04` ✅ /resilience.html table 1: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:30:04` ✅ /resilience.html table 2 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 5, 3, 1], first ['CSCO', 'CRWD', 'DELL', 'CRH', 'GIS', 'LRCX']) in order
+- `04:30:04` ✅ /resilience.html table 2: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:30:04` ✅ /resilience.html table 4 (6 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 5, 0, 1], first ['AVGO', 'MU', 'DAL', 'UAL', 'LUV', 'SYMBOL']) in order
+- `04:30:04` ✅ /resilience.html table 4: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:30:04` ✅ /resilience.html table 5 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 7, 1], first ['VYLR', 'HONA', 'MBGL', 'OCTV', 'VSNT', 'MSGR']) in order
+- `04:30:04` ✅ /resilience.html table 5: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:30:04` ✅ /resilience.html table 6 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 0, 6, 3], first ['ENTG', 'LI', 'BHC', 'GPCR', 'VNDA', 'QUIK']) in order
+- `04:30:04` ✅ /resilience.html table 6: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:30:04` ✅ /resilience.html table 7 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 8, 0, 1], first ['AAPL', 'MSFT', 'GOOGL', 'NVDA', 'AMZN', 'META']) in order
+- `04:30:04` ✅ /resilience.html table 7: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:30:04` ✅ /resilience.html table 11 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 1, 7, 1], first ['RDDT', 'NET', 'IONQ', 'S', 'AVAV', 'RGTI']) in order
+- `04:30:04` ✅ /resilience.html table 11: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:30:21` ✅ /risk-regime.html: no new script error ([])
+- `04:30:38` ✅ /sector-tilt.html: no new script error ([])
+- `04:30:38` ✅ /sector-tilt.html table 2 (12 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 11], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:30:38` ✅ /sector-tilt.html table 2: the S&P 500 row is first
+- `04:30:54` ✅ /sectors.html: no new script error ([])
+- `04:30:54` ✅ /sectors.html table 3 (28 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 27], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:30:54` ✅ /sectors.html table 3: the S&P 500 row is first
+- `04:30:54` ✅ /sectors.html table 5 (12 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 11], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:30:54` ✅ /sectors.html table 5: the S&P 500 row is first
+- `04:30:54` ✅ /sectors.html table 6 (12 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 11], first ['S&P 500', '?', '?', '?', '?', '?']) in order
+- `04:30:54` ✅ /sectors.html table 6: the S&P 500 row is first
+- `04:31:11` ✅ /signal-board.html: no new script error ([])
+- `04:31:28` ✅ /sovereign-stress.html: no new script error ([])
+- `04:31:46` ✅ /supply-chain.html: no new script error ([])
+- `04:31:46` ✅ /supply-chain.html table 0 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 3, 1, 5], first ['M', 'M', 'M', 'UNIT', '?', '?']) in order
+- `04:31:46` ✅ /supply-chain.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:31:46` ✅ /supply-chain.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:32:02` ✅ /tail-risk.html: no new script error ([])
+- `04:32:02` ✅ /tail-risk.html table 0 (3 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 2], first ['S&P 500', '?', '?']) in order
+- `04:32:02` ✅ /tail-risk.html table 0: the S&P 500 row is first
+- `04:32:20` ✅ /term-premium.html: no new script error ([])
+- `04:32:20` ✅ /term-premium.html table 1 (60 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 60, 0, 0], first ['D', 'D', 'D', 'D', 'D', 'D']) in order
+- `04:32:20` ✅ /term-premium.html table 1: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:32:20` ✅ /term-premium.html table 1: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': False})
+- `04:32:37` ✅ /themes.html: no new script error ([])
+- `04:32:54` ✅ /tradingview.html: no new script error ([])
+- `04:32:54` ✗ /tradingview.html table 1 (200 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 6, 5, 188], first ['S&P 500', 'DXY', '?', '?', 'US10Y', 'MOVE']): row 5 (MOVE) comes after US10Y
+- `04:32:54` ✅ /tradingview.html table 1: the S&P 500 row is first
+- `04:32:54` ✗ /tradingview.html table 1: the bar reads None
+- `04:32:54` ✅ /tradingview.html table 1: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': False})
+- `04:33:11` ✅ /upside-radar.html: no new script error ([])
+- `04:33:29` ✅ /whales.html: no new script error ([])
+- `04:33:29` ✅ /whales.html table 0 (120 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 71, 23, 25], first ['S&P 500', 'AAPL', 'MSFT', 'GOOGL', 'GOOG', 'NVDA']) in order
+- `04:33:29` ✅ /whales.html table 0: the S&P 500 row is first
+- `04:33:29` ✅ /whales.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:33:29` ✅ /whales.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:33:47` ✅ /why.html: no new script error ([])
+- `04:33:47` ✅ /why.html table 0 (9 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 8, 0, 1], first ['MSFT', 'SPCX', 'AVGO', 'TSLA', 'LLY', 'JPM']) in order
+- `04:33:47` ✅ /why.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:33:47` ✅ /why.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:33:47` ✅ /why.html table 2 (6 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 5, 0, 1], first ['MSFT', 'GOOGL', 'JPM', 'XOM', 'MA', 'TICKER']) in order
+- `04:33:47` ✅ /why.html table 2: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:34:04` ✅ /yield-curve.html: no new script error ([])
+- `04:34:21` ✅ /alpha-atlas.html: no new script error ([])
+- `04:34:37` ✅ /ath.html: no new script error ([])
+- `04:34:54` ✅ /best-ideas.html: no new script error ([])
+- `04:35:10` ✅ /boj-detail.html: no new script error ([])
+- `04:35:27` ✅ /boom-board.html: no new script error ([])
+- `04:35:43` ✅ /boom-radar.html: no new script error ([])
+- `04:36:00` ✅ /brain.html: no new script error ([])
+- `04:36:17` ✅ /capital-return.html: no new script error ([])
+- `04:36:33` ✅ /catch-up.html: no new script error ([])
+- `04:36:51` ✅ /chart-macro.html: no new script error ([])
+- `04:37:08` ✅ /chart-pro.html: no new script error ([])
+- `04:37:25` ✅ /compounders.html: no new script error ([])
+- `04:37:41` ✅ /conviction.html: no new script error ([])
+- `04:37:58` ✅ /deep-value-overlap.html: no new script error ([])
+- `04:38:15` ✅ /directory.html: no new script error ([])
+- `04:38:31` ✅ /ecb-history.html: no new script error ([])
+- `04:38:48` ✅ /edge.html: no new script error ([])
+- `04:39:05` ✅ /equity-chokepoint.html: no new script error ([])
+- `04:39:21` ✅ /equity-confluence.html: no new script error ([])
+- `04:39:38` ✅ /equity-cyclical-bagger.html: no new script error ([])
+- `04:39:54` ✅ /eu-dump-radar.html: no new script error ([])
+- `04:39:54` ✅ /eu-dump-radar.html table 0 (2 rows, S&P 500 at 0, groups S&P/leaders/others/unknown [1, 0, 0, 1], first ['S&P 500', '?']) in order
+- `04:39:54` ✅ /eu-dump-radar.html table 0: the S&P 500 row is first
+- `04:40:11` ✅ /euro-fragmentation.html: no new script error ([])
+- `04:40:27` ✅ /factor-returns.html: no new script error ([])
+- `04:40:44` ✅ /flow-confluence.html: no new script error ([])
+- `04:41:01` ✅ /forensic.html: no new script error ([])
+- `04:41:17` ✅ /funding-plumbing.html: no new script error ([])
+- `04:41:34` ✅ /ma200-radar.html: no new script error ([])
+- `04:41:50` ✗ /macro-economic-data.html: the script did not load
+- `04:42:07` ✅ /market-leaders.html: no new script error ([])
+- `04:42:24` ✅ /market-machine.html: no new script error ([])
+- `04:42:41` ✅ /momentum.html: no new script error ([])
+- `04:42:41` ✅ /momentum.html table 0 (50 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 35, 15, 0], first ['LLY', 'V', 'MA', 'ABBV', 'COST', 'PG']) in order
+- `04:42:41` ✅ /momentum.html table 0: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:42:41` ✅ /momentum.html table 0: the page's own order keeps every row and Leaders first comes back ({'same_rows': True, 'back': True, 'changed': True})
+- `04:42:41` ✅ /momentum.html table 1 (20 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 14, 6, 0], first ['MU', 'AMD', 'PANW', 'CRWD', 'DELL', 'STX']) in order
+- `04:42:41` ✅ /momentum.html table 1: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:42:41` ✅ /momentum.html table 2 (20 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 8, 12, 0], first ['CSCO', 'PANW', 'IBM', 'APP', 'STX', 'WDC']) in order
+- `04:42:41` ✅ /momentum.html table 2: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:42:41` ✅ /momentum.html table 3 (20 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 14, 6, 0], first ['COST', 'PG', 'DIS', 'MCK', 'REGN', 'MAR']) in order
+- `04:42:41` ✅ /momentum.html table 3: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:42:41` ✅ /momentum.html table 4 (14 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 11, 3, 0], first ['V', 'MA', 'PG', 'DIS', 'WELL', 'CME']) in order
+- `04:42:41` ✅ /momentum.html table 4: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:42:41` ✅ /momentum.html table 5 (50 rows, S&P 500 at -1, groups S&P/leaders/others/unknown [0, 31, 19, 0], first ['GOOGL', 'GOOG', 'NVDA', 'BAC', 'ORCL', 'MS']) in order
+- `04:42:41` ✅ /momentum.html table 5: the bar reads S&P 500 (SPY) 705.29 · day +0.25% · week −3.13% · month −7.18% · quarter −7.31% · year +2.58% · 2026-12-11
+- `04:42:58` ✅ /nobrainers.html: no new script error ([])
+- `04:43:15` ✅ /options-confluence.html: no new script error ([])
+- `04:43:31` ✅ /repo.html: no new script error ([])
+- `04:43:48` ✅ /share-flows.html: no new script error ([])
+- `04:44:04` ✅ /smart-money.html: no new script error ([])
+- `04:44:21` ✅ /snb-detail.html: no new script error ([])
+- `04:44:37` ✅ /strategist.html: no new script error ([])
+- `04:44:54` ✅ /treasury-noise.html: no new script error ([])
+- `04:45:11` ✗ /universe-heatmap.html: the script did not load
+- `04:45:27` ✅ /why-cross-signal.html: no new script error ([])
