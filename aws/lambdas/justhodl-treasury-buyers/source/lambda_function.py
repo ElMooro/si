@@ -36,7 +36,7 @@ import urllib.error
 import urllib.request
 
 ENGINE = "justhodl-treasury-buyers"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/treasury-buyers.json"
 GCF_BANK = "data/treasury-buyers/gcf-bank.json"
@@ -191,6 +191,43 @@ def operations(bank_rows, live_rows):
     return out
 
 
+def td_legacy(r):
+    """Same mapping as the auction desk's td_legacy. TreasuryDirect renamed its result fields in late 2026 (auctionDate -> competitiveAuctionCloseDate,
+    totalAccepted -> grandTotalParAwarded, ...). Fill the old names from the new ones where the old are empty,
+    so rows of either shape read the same. Investor-class accepted/tendered amounts stay competitive-only,
+    as in Treasury's results release."""
+    if not isinstance(r, dict):
+        return r
+    out = dict(r)
+    pairs = (("auctionDate", ("competitiveAuctionCloseDate",)),
+             ("totalAccepted", ("grandTotalParAwarded",)), ("totalTendered", ("grandTotalParRecognized",)),
+             ("primaryDealerAccepted", ("primaryDealersCompetitiveParAwarded",)),
+             ("directBidderAccepted", ("directBiddersCompetitiveParAwarded",)),
+             ("indirectBidderAccepted", ("indirectBiddersCompetitiveParAwarded",)),
+             ("primaryDealerTendered", ("primaryDealersCompetitiveParRecognized",)),
+             ("directBidderTendered", ("directBiddersCompetitiveParRecognized",)),
+             ("indirectBidderTendered", ("indirectBiddersCompetitiveParRecognized",)),
+             ("competitiveAccepted", ("subtotalCompetitiveParAwardedInsideOfOfferingAmount",)),
+             ("competitiveTendered", ("subtotalCompetitiveParRecognizedInsideOfOfferingAmount",)),
+             ("noncompetitiveAccepted", ("subtotalNoncompetitiveParAwardedInsideOfOfferingAmount",)),
+             ("somaAccepted", ("somaNoncompetitiveParAwarded",)),
+             ("highInvestmentRate", ("investmentRate",)), ("highDiscountRate", ("highRate",)),
+             ("averageMedianYield", ("medianYield",)), ("averageMedianDiscountRate", ("medianRate",)),
+             ("averageMedianDiscountMargin", ("medianDiscountMargin",)), ("lowDiscountRate", ("lowRate",)),
+             ("allocationPercentage", ("allottedAtHighYieldPercentage", "allottedAtHighRatePercentage",
+                                       "allottedAtHighDiscountMarginPercentage")),
+             ("tips", ("inflationProtected", "inflationIndexSecurity")),
+             ("inflationIndexSecurity", ("inflationProtected",)),
+             ("pdfFilenameCompetitiveResults", ("treasuryAuctionResultsPressReleaseFileName",)))
+    for old, news in pairs:
+        if out.get(old) in (None, ""):
+            for new in news:
+                if out.get(new) not in (None, ""):
+                    out[old] = out[new]
+                    break
+    return out
+
+
 def td_rows(items):
     """TreasuryDirect's auctioned-securities answer in FiscalData's field names (camelCase to snake_case), results only."""
     import re as _re
@@ -198,7 +235,7 @@ def td_rows(items):
     for x in items or []:
         if not isinstance(x, dict):
             continue
-        r = {_re.sub(r"(?<!^)(?=[A-Z])", "_", k).lower(): v for k, v in x.items()}
+        r = {_re.sub(r"(?<!^)(?=[A-Z])", "_", k).lower(): v for k, v in td_legacy(x).items()}
         r["noncomp_accepted"] = r.get("noncompetitive_accepted")
         if num(r.get("total_accepted")) and to_date(r.get("auction_date")):
             r["auction_date"] = str(r["auction_date"])[:10]

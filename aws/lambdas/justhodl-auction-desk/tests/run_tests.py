@@ -23,7 +23,7 @@ env = dict(auction_buybacks=auction_buybacks,auction_interpretation=auction_inte
            timedelta=timedelta, timezone=timezone, instrument_fields=instrument_fields,
            comparable_cohort=comparable_cohort, nominal_par_eligible=nominal_par_eligible,
            _PAR_DATES={}, TERM_TENOR={'10-Year': '10Y', '9-Year 10-Month': '10Y'})
-functions = {'_f', '_d', '_first', '_now', '_iso', 'norm_td', 'norm_fd', 'par_prev_close', 'shares', 'z',
+functions = {'_f', '_d', '_first', '_now', '_iso', 'td_legacy', 'norm_td', 'norm_fd', 'par_prev_close', 'shares', 'z',
              'analyze_bank', 'analyze_auction', 'explain_auction', 'fmt_bn', 'auction_verdict',
              'implication_for_auction', 'analyze_buyback', 'day_verdict', 'ai_note'}
 functions.update({'day_class','build_reactions','_dist','predict_today','chart_cohorts','fwd_returns'})
@@ -167,6 +167,25 @@ def test_legacy_bank_rows_publish_explicit_unknown_identity_and_no_grade():
     assert result['btc']==old['btc'] and result['high_yield']==old['high_yield']
     assert env['chart_cohorts']([result])=={}
 
+
+
+def test_treasurydirect_renamed_fields_read_like_the_old_ones():
+    # live row shape from TreasuryDirect, Dec 10 2026 (4-week bill), trimmed
+    new = {'cusip': '912797WP8', 'securityType': 'Bill', 'securityTerm': '4-Week', 'originalSecurityTerm': '17-Week',
+           'inflationProtected': 'No', 'floatingRate': 'No', 'reopening': 'Yes',
+           'competitiveAuctionCloseDate': '2026-12-10T00:00:00', 'issueDate': '2026-12-15T00:00:00',
+           'highRate': '4.105', 'investmentRate': '4.175', 'medianRate': '4.070', 'lowRate': '4.000',
+           'bidToCoverRatio': '2.92', 'grandTotalParAwarded': '109863635400', 'grandTotalParRecognized': '301828376600',
+           'indirectBiddersCompetitiveParAwarded': '65440555800', 'directBiddersCompetitiveParAwarded': '1762440000',
+           'primaryDealersCompetitiveParAwarded': '30000000000', 'somaNoncompetitiveParAwarded': '9863635400',
+           'offeringAmount': '100000000000', 'allottedAtHighRatePercentage': '67.44'}
+    a = env['norm_td'](new)
+    assert a['auction_date'] == '2026-12-10' and a['issue_date'] == '2026-12-15'
+    assert a['total_accepted'] == 109863635400 and a['indirect'] == 65440555800 and a['soma'] == 9863635400
+    assert a['high_yield'] == 4.175 and a['high_discount_rate'] == 4.105 and a['median_discount_rate'] == 4.07
+    assert a['allocation_pct'] == 67.44 and a['tips'] is False
+    # the old shape still reads the same
+    assert row()['auction_date'] == '2026-09-17' and row()['total_accepted'] == 1000
 
 if __name__ == '__main__':
     tests = [fn for name, fn in sorted(globals().items()) if name.startswith('test_') and callable(fn)]

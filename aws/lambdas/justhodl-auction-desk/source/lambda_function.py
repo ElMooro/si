@@ -62,7 +62,7 @@ try:
 except Exception:  # pragma: no cover
     crisis_scoring = None
 
-VERSION = "1.6.0"
+VERSION = "1.6.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/auction-desk.json"
 HIST_KEY = "data/warm/treasury-auctions/history.json.gz"
@@ -250,8 +250,45 @@ def _first(*values):
 
 
 # ─────────────────────────── ingestion ───────────────────────────────
+def td_legacy(r):
+    """TreasuryDirect renamed its result fields in late 2026 (auctionDate -> competitiveAuctionCloseDate,
+    totalAccepted -> grandTotalParAwarded, ...). Fill the old names from the new ones where the old are empty,
+    so rows of either shape read the same. Investor-class accepted/tendered amounts stay competitive-only,
+    as in Treasury's results release."""
+    if not isinstance(r, dict):
+        return r
+    out = dict(r)
+    pairs = (("auctionDate", ("competitiveAuctionCloseDate",)),
+             ("totalAccepted", ("grandTotalParAwarded",)), ("totalTendered", ("grandTotalParRecognized",)),
+             ("primaryDealerAccepted", ("primaryDealersCompetitiveParAwarded",)),
+             ("directBidderAccepted", ("directBiddersCompetitiveParAwarded",)),
+             ("indirectBidderAccepted", ("indirectBiddersCompetitiveParAwarded",)),
+             ("primaryDealerTendered", ("primaryDealersCompetitiveParRecognized",)),
+             ("directBidderTendered", ("directBiddersCompetitiveParRecognized",)),
+             ("indirectBidderTendered", ("indirectBiddersCompetitiveParRecognized",)),
+             ("competitiveAccepted", ("subtotalCompetitiveParAwardedInsideOfOfferingAmount",)),
+             ("competitiveTendered", ("subtotalCompetitiveParRecognizedInsideOfOfferingAmount",)),
+             ("noncompetitiveAccepted", ("subtotalNoncompetitiveParAwardedInsideOfOfferingAmount",)),
+             ("somaAccepted", ("somaNoncompetitiveParAwarded",)),
+             ("highInvestmentRate", ("investmentRate",)), ("highDiscountRate", ("highRate",)),
+             ("averageMedianYield", ("medianYield",)), ("averageMedianDiscountRate", ("medianRate",)),
+             ("averageMedianDiscountMargin", ("medianDiscountMargin",)), ("lowDiscountRate", ("lowRate",)),
+             ("allocationPercentage", ("allottedAtHighYieldPercentage", "allottedAtHighRatePercentage",
+                                       "allottedAtHighDiscountMarginPercentage")),
+             ("tips", ("inflationProtected", "inflationIndexSecurity")),
+             ("pdfFilenameCompetitiveResults", ("treasuryAuctionResultsPressReleaseFileName",)))
+    for old, news in pairs:
+        if out.get(old) in (None, ""):
+            for new in news:
+                if out.get(new) not in (None, ""):
+                    out[old] = out[new]
+                    break
+    return out
+
+
 def norm_td(r):
     """TreasuryDirect auctioned/announced row -> canonical record."""
+    r = td_legacy(r)
     ttype = str(r.get("securityType") or "")
     term = str(r.get("securityTerm") or "")
     hy = _f(r.get("highYield"))
