@@ -178,7 +178,10 @@ def main():
             page.goto("%s/manufacturing.html?nocache=%d" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
             link = False
             for _ in range(40):
-                link = page.evaluate("() => !!document.querySelector('.jlh-lede a[href=\"/trend-turns.html\"]')")
+                try:
+                    link = page.evaluate("() => { const h = document.querySelector('.jlh'); if (h) h.scrollIntoView({ block: 'start' }); return !!document.querySelector('.jlh-lede a[href=\"/trend-turns.html\"]'); }")
+                except Exception:  # noqa: BLE001  (the page may swap its address once while loading)
+                    link = False
                 if link:
                     break
                 page.wait_for_timeout(700)
