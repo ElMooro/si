@@ -4,13 +4,15 @@
   "runtime": "python3.12",
   "handler": "lambda_function.lambda_handler",
   "memory": 1024,
-  "timeout": 180,
-  "architectures": ["x86_64"],
+  "timeout": 900,
+  "architectures": [
+    "x86_64"
+  ],
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "Congressional lobbying disclosures: client spending spikes, peer issue clusters, new entrants and bill tracking (H.R.XXXX/S.XXXX). S3 cache with Quiver fallback. Emits lobbying.crowd_signal.",
+  "description": "Congressional lobbying from the official LDA filings (lda.gov): company spend spikes vs own quarters, new issue areas, new entrants, bills, issue clusters. Emits lobbying.crowd_signal.",
   "schedule": {
     "rule_name": "lobbying-intel-daily",
     "cron": "cron(0 16 * * ? *)",
-    "description": "Lobbying intel — daily 16 UTC (lobbying disclosures publish slowly so daily is plenty)"
+    "description": "Lobbying intel \u2014 daily 16 UTC (lobbying disclosures publish slowly so daily is plenty)"
   }
 }

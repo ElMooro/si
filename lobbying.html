@@ -89,7 +89,7 @@ function accelTag(r){if(r==null)return "";if(r>=5)return `<span class="accel-tag
 
 function renderHero(d){
   document.getElementById("hero").innerHTML=`
-    <div class="stat"><div class="lab">Records ingested</div><div class="v">${(d.n_records_total||0).toLocaleString()}</div><div class="n">live Quiver feed</div></div>
+    <div class="stat"><div class="lab">Records ingested</div><div class="v">${(d.n_records_total||0).toLocaleString()}</div><div class="n">${esc((d.windows&&d.windows.recent_quarter)||"")} official LDA reports</div></div>
     <div class="stat"><div class="lab">Companies tracked</div><div class="v">${d.n_tickers||0}</div><div class="n">with ticker mapping</div></div>
     <div class="stat"><div class="lab">⚡ Spike alerts</div><div class="v" style="color:var(--orange)">${d.n_spike_alerts||0}</div><div class="n">≥2x baseline + ≥$50k</div></div>
     <div class="stat"><div class="lab">🎯 Issue clusters</div><div class="v" style="color:var(--purple)">${d.n_clusters||0}</div><div class="n">3+ peers same issue</div></div>
@@ -171,7 +171,7 @@ async function load(){
   const d=await fetchJson("lobbying-intel.json");
   if(!d){document.getElementById("hero").innerHTML='<div class="loading" style="color:var(--orange)">Engine not yet run — first scheduled invocation will populate.</div>';return}
   renderHero(d);renderClusters(d);renderPanels(d);renderTable(d);
-  document.getElementById("ts").innerHTML=`generated ${esc(d.generated_at||"?")} · ${esc(d.method||"?")} · source=${esc(d.lobbying_source||"?")}`;
+  document.getElementById("ts").innerHTML=`generated ${esc(d.generated_at||"?")} · ${esc(d.method||"?")} · source=${d.data_source&&String(d.data_source).indexOf("https://lda.gov/")===0?`<a href="https://lda.gov/" target="_blank" rel="noopener">${esc(d.lobbying_source||"lda.gov")}</a>`:esc(d.lobbying_source||"?")}${d.windows&&d.windows.recent_quarter?` · ${esc(d.windows.recent_quarter)} against ${esc((d.windows.baseline_quarters||[]).join(", "))}`:""}${d.attribution?`<br>${esc(d.attribution)} Retrieved ${esc((d.retrieved_at||"").slice(0,10))}.`:""}`;
 }
 load();
 </script>  <script src="/jh-page-ai.js" defer></script>

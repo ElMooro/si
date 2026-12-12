@@ -1,0 +1,39 @@
+# Load quarters of official lobbying filings (lda.gov, Lobbying Disclosure Act) into the justhodl-lobbying-intel bank.
+# One job per quarter; the anonymous API allows 15 requests a minute, so a quarter takes about 80 minutes. Each job
+# saves its place every 40 pages, so a rerun continues. The daily engine run keeps the bank current after this.
+name: Lobbying backfill
+on:
+  workflow_dispatch:
+    inputs:
+      quarters:
+        description: 'JSON list of quarters, e.g. ["2026-Q3","2026-Q2"]'
+        required: true
+        default: '["2025-Q3","2025-Q4","2026-Q1","2026-Q2","2026-Q3"]'
+permissions:
+  contents: read
+concurrency:
+  group: lobbying-backfill
+  cancel-in-progress: false
+jobs:
+  quarter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        quarter: ${{ fromJson(github.event.inputs.quarters) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q boto3
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Load ${{ matrix.quarter }}
+        run: python3 scripts/lobbying_backfill.py --quarter "${{ matrix.quarter }}" --max-minutes 320
