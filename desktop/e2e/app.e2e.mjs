@@ -300,6 +300,15 @@ try {
     check('the stock\'s readings show in the menu', rows >= 3 && (await shell.locator('.bhead b').textContent()) === 'NVDA', rows);
     await shell.locator('.sec[data-sec="_brief"]').scrollIntoViewIfNeeded();
     await windowShot('11-this-stock');
+    // price, industry fund, valuation, share count and retail flow for the stock (live bars and documents)
+    const sr = await until(async () => { const r = await T((t) => t.stockRead()); return r && r.symbol === 'NVDA' && r.price ? r : null; }, 30000, 1000);
+    report.stockRead = sr && { trend: sr.price.trend && sr.price.trend.label, cross: sr.price.cross, patterns: (sr.price.patterns || []).map(x => x.name), vol: sr.price.vol, candles: sr.price.candles, industry: sr.industry && [sr.industry.t, sr.industry.trend && sr.industry.trend.label, sr.industry.smart], fundamentals: sr.fundamentals, issuance: sr.issuance && sr.issuance.read, offExchange: sr.offExchange };
+    check('NVDA shows its trend, 200-day, volatility and candles from live bars', !!sr && !!sr.price.trend && !!sr.price.vol && !!sr.price.candles, report.stockRead);
+    check('NVDA shows its industry fund (SMH) and its P/E or P/S', !!sr && !!sr.industry && sr.industry.t === 'SMH' && !!sr.fundamentals && (sr.fundamentals.pe != null || sr.fundamentals.ps != null), report.stockRead);
+    await sleep(500);
+    check('the stock read shows in the menu', (await shell.locator('.sr .srh').count()) >= 3, await shell.locator('.sr .srh').count());
+    await shell.locator('.sr').scrollIntoViewIfNeeded();
+    await windowShot('18-this-stock-read');
     await shell.locator('[data-wact="brief-alert"]').click();
     await shell.locator('.paask #pa-sym').waitFor({ timeout: 5000 });
     check('the stock\'s Price alert button starts an alert on NVDA', (await shell.locator('#pa-sym').inputValue()) === 'NVDA', await shell.locator('#pa-sym').inputValue());

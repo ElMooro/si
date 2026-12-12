@@ -60,6 +60,7 @@ contextBridge.exposeInMainWorld('jh', {
   onSectors: listen('sectors'),
   refreshMarkets: () => ipcRenderer.send('markets:refresh'),
   onMarkets: listen('markets'),
+  onStockRead: listen('stockread'),
   onWatch: listen('watch'),
   onTape: listen('tape'),
   onWsAsk: listen('ws:ask'),

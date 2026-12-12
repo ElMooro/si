@@ -104,6 +104,12 @@ function congressRow(d, t) {
     href: `/smart-money-footprints.html?t=${encodeURIComponent(t)}`,
   };
 }
+// "5 entered, 2 exited": new and closed positions this quarter.
+function moves(n, c) {
+  const a = num(n), b = num(c);
+  if (!a && !b) return '';
+  return [a ? `${count(a)} entered` : '', b ? `${count(b)} exited` : ''].filter(Boolean).join(', ');
+}
 function instRow(d, t) {
   const s = d && d.summary;
   if (!s || num(s.holders) == null) return null;
@@ -112,7 +118,7 @@ function instRow(d, t) {
   return {
     id: 'inst', title: `13F managers${quarterOf(d.period) ? ', ' + quarterOf(d.period) : ''}`, tone: net == null ? '' : net > 0 ? 'good' : 'bad',
     value: `${count(s.holders)} hold it${chg != null ? ' (' + signed(chg) + ')' : ''}`,
-    sub: [flowWords(net), num(s.pct_out) != null ? `${s.pct_out.toFixed(0)}% of shares` : ''].filter(Boolean).join(' · '),
+    sub: [flowWords(net), moves(s.new, s.closed), num(s.pct_out) != null ? `${s.pct_out.toFixed(0)}% of shares` : ''].filter(Boolean).join(' · '),
     tip: `New ${count(s.new)}, closed ${count(s.closed)}, added ${count(s.added)}, cut ${count(s.cut)}`,
     href: `/institutional-money.html?t=${encodeURIComponent(t)}`, asOf: str(d.period),
   };
@@ -126,7 +132,7 @@ function fundsRow(d, t) {
   return {
     id: 'funds', title: `Mutual funds${rep ? ', ' + quarterOf(rep) : ''}`, tone: net == null ? '' : net > 0 ? 'good' : 'bad',
     value: `${count(s.funds)} funds${chg != null ? ' (' + signed(chg) + ')' : ''}`,
-    sub: [flowWords(net), num(s.out) != null ? `${s.out.toFixed(0)}% of shares` : ''].filter(Boolean).join(' · '),
+    sub: [flowWords(net), moves(s.new, s.closed), num(s.out) != null ? `${s.out.toFixed(0)}% of shares` : ''].filter(Boolean).join(' · '),
     tip: `New ${count(s.new)}, closed ${count(s.closed)}, added ${count(s.add)}, cut ${count(s.cut)} (funds' N-PORT reports)`,
     href: `/institutional-money.html?t=${encodeURIComponent(t)}`, asOf: rep,
   };

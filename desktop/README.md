@@ -71,6 +71,15 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
 - **Headlines** (in This stock / This fund): up to three of the news engine's latest headlines tagged with the
   ticker (data/finviz-news.json, read a few times a day). A headline opens in your browser. Code: headlinesFor in
   src/main/brief.js (unit tested).
+- **More on the stock or fund** (in This stock / This fund): price and trend (Bullish, Bearish or Sideways), its
+  change over a day to a year and against the S&P 500, where it sits on its 52-week range with the 50- and 200-day
+  marked, the last golden or death cross, double top or bottom and head and shoulders (normal or inverse) over the
+  last 150 days, volatility against its own year, whether green or red candles were bigger over 20 days, and early
+  turn signs. For a stock also: its industry fund (SMH for chips, IGV for software and so on, else the sector SPDR)
+  with that fund's trend and smart money; P/E, P/S, P/FCF, revenue and EPS growth and margin from its SEC filings
+  (fundamentals history); share count, buybacks, stock issued, stock pay and insider trades (share flows desk); and
+  FINRA's off-exchange share with dark pools split out (mostly retail; FINRA gives no buy or sell side). Code:
+  src/main/stockread.js (unit tested on real NVDA figures).
 - **Markets at the top of Watch**: the S&P 500 with its trend (Bullish, Bearish or Sideways from the 50- and
   200-day averages), its change over a day, week, month, quarter and year, and early turn signs (RSI, RSI
   divergence, MACD turn, a first close across the 20-day, testing the 200-day, a 50/200 cross that is near, the
@@ -143,6 +152,7 @@ desktop/
     boards.js              "Smart money": the engine's daily lists and turn toasts (unit tested)
     symbols.js             every stock and fund the engines cover, for search by name (unit tested)
     sectors.js             "Sectors": sector funds against the S&P 500 by span (unit tested)
+    stockread.js           more on the stock or fund: price, patterns, industry fund, valuation, shares (unit tested)
     markets.js             top of Watch: S&P 500, 10-year, dollar, fear and greed (unit tested)
     alerts.js              background price alerts: price sources, the chart's saved alerts, hits + toasts (pure parts unit tested)
     updater.js             auto-update from S3 (electron-updater, generic feed)

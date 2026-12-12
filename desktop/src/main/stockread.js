@@ -1,0 +1,289 @@
+'use strict';
+// "Price, industry and fundamentals" for the stock or fund on the chart, shown in This stock / This fund under the
+// engines' rows (which stay as they are, in brief.js). Every figure comes from free data the site already has:
+//   - daily bars from the data proxy (the same bars chart.html draws): trend, the 50/200-day averages and their
+//     crosses, double tops and bottoms, head and shoulders, volatility, candle strength, early turn signs, and
+//     returns against the S&P 500 (SPY);
+//   - the industry fund: the ETF that tracks the stock's industry (or its SPDR sector fund), with its own bars and
+//     the smart money engine's read on it;
+//   - the company's own SEC filings (data/warm/fundamentals-history/t/<T>.json.gz): P/E, P/S, P/FCF, revenue and
+//     earnings growth, margins;
+//   - the share flows desk (data/share-flows-desk/table.json): share count change, buybacks, stock issued, stock
+//     pay, dividends, insider buying and selling;
+//   - the smart money engine's FINRA read: how much of the volume fills off the exchanges (retail orders and dark
+//     pools). FINRA does not say whether that volume was buying or selling, so neither does the app.
+// A part without data is left out; nothing is estimated or filled in. The functions above the class are pure.
+
+const T = require('../shared/technicals');
+const { briefSymbol, assetKey } = require('./brief');
+
+const CACHE_MS = 15 * 60 * 1000;
+const FLOWS_MS = 6 * 60 * 60 * 1000;
+const FLOWS_DOC = 'data/share-flows-desk/table.json';
+const FH_DOC = (t) => `data/warm/fundamentals-history/t/${t}.json.gz`;
+const SMART_DOC = (t) => `data/smart-money-footprints/t/${t}.json`;
+const BENCH = 'SPY';
+
+// The SPDR sector fund for each sector, and a fund that follows the industry more closely where a widely
+// traded one exists. Names as the smart money engine spells the sectors and industries.
+const SECTOR_ETF = {
+  'Technology': 'XLK', 'Communication Services': 'XLC', 'Healthcare': 'XLV', 'Consumer Cyclical': 'XLY',
+  'Industrials': 'XLI', 'Financial Services': 'XLF', 'Energy': 'XLE', 'Consumer Defensive': 'XLP',
+  'Utilities': 'XLU', 'Basic Materials': 'XLB', 'Real Estate': 'XLRE',
+};
+const INDUSTRY_ETF = {
+  'Semiconductors': ['SMH', 'semiconductors'],
+  'Software - Infrastructure': ['IGV', 'software'], 'Software - Application': ['IGV', 'software'], 'Software - Services': ['IGV', 'software'],
+  'Internet Content & Information': ['FDN', 'internet'],
+  'Biotechnology': ['XBI', 'biotech'],
+  'Banks - Regional': ['KRE', 'regional banks'], 'Banks - Diversified': ['KBE', 'banks'],
+  'Aerospace & Defense': ['ITA', 'aerospace and defense'],
+  'Oil & Gas Exploration & Production': ['XOP', 'oil and gas producers'],
+  'Oil & Gas Equipment & Services': ['OIH', 'oil services'], 'Oil & Gas Drilling': ['OIH', 'oil services'],
+  'Oil & Gas Midstream': ['AMLP', 'pipelines'],
+  'Gold': ['GDX', 'gold miners'], 'Other Precious Metals': ['GDX', 'gold miners'], 'Silver': ['SIL', 'silver miners'],
+  'Copper': ['COPX', 'copper miners'], 'Steel': ['SLX', 'steel'], 'Aluminum': ['XME', 'metals and mining'], 'Industrial Materials': ['XME', 'metals and mining'], 'Coal': ['XME', 'metals and mining'],
+  'Uranium': ['URA', 'uranium'], 'Solar': ['TAN', 'solar'],
+  'Medical - Devices': ['IHI', 'medical devices'], 'Medical - Instruments & Supplies': ['IHI', 'medical devices'],
+  'Medical - Healthcare Plans': ['IHF', 'health care providers'], 'Medical - Care Facilities': ['IHF', 'health care providers'],
+  'Drug Manufacturers - General': ['XPH', 'pharmaceuticals'], 'Drug Manufacturers - Specialty & Generic': ['XPH', 'pharmaceuticals'], 'Medical - Pharmaceuticals': ['XPH', 'pharmaceuticals'],
+  'Specialty Retail': ['XRT', 'retail'], 'Apparel - Retail': ['XRT', 'retail'], 'Discount Stores': ['XRT', 'retail'], 'Department Stores': ['XRT', 'retail'],
+  'Home Improvement': ['XRT', 'retail'], 'Grocery Stores': ['XRT', 'retail'], 'Auto - Dealerships': ['XRT', 'retail'],
+  'Residential Construction': ['ITB', 'homebuilders'],
+  'Airlines, Airports & Air Services': ['JETS', 'airlines'],
+  'Insurance - Diversified': ['KIE', 'insurance'], 'Insurance - Property & Casualty': ['KIE', 'insurance'], 'Insurance - Life': ['KIE', 'insurance'],
+  'Insurance - Brokers': ['KIE', 'insurance'], 'Insurance - Reinsurance': ['KIE', 'insurance'], 'Insurance - Specialty': ['KIE', 'insurance'],
+  'Asset Management': ['KCE', 'capital markets'], 'Financial - Capital Markets': ['KCE', 'capital markets'], 'Investment - Banking & Investment Services': ['KCE', 'capital markets'],
+  'Financial - Data & Stock Exchanges': ['KCE', 'capital markets'],
+  'Railroads': ['IYT', 'transports'], 'Trucking': ['IYT', 'transports'], 'Integrated Freight & Logistics': ['IYT', 'transports'],
+  'Telecommunications Services': ['IYZ', 'telecom'],
+  'REIT - Mortgage': ['REM', 'mortgage REITs'],
+  'Engineering & Construction': ['PAVE', 'infrastructure'], 'Construction Materials': ['PAVE', 'infrastructure'],
+  'Agricultural Inputs': ['MOO', 'agribusiness'],
+};
+
+const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
+const str = (v) => (typeof v === 'string' && v.trim() ? v.trim() : '');
+const round = (v, d = 1) => (v == null ? null : Math.round(v * Math.pow(10, d)) / Math.pow(10, d));
+
+function industryFund(sec, ind, self) {
+  const hit = INDUSTRY_ETF[str(ind)];
+  if (hit && hit[0] !== self) return { t: hit[0], what: hit[1], level: 'industry', industry: str(ind), sector: str(sec) };
+  const s = SECTOR_ETF[str(sec)];
+  if (s && s !== self) return { t: s, what: str(sec).toLowerCase() + ' sector', level: 'sector', industry: str(ind), sector: str(sec) };
+  return null;
+}
+
+// Return over n calendar days, in percent.
+function retOver(bars, days) {
+  if (!bars || bars.length < 2) return null;
+  const last = bars[bars.length - 1], cut = last.t - days * 86400000;
+  for (let i = bars.length - 1; i >= 0; i--) if (bars[i].t <= cut) return (last.c / bars[i].c - 1) * 100;
+  return null;
+}
+// Against the benchmark: the stock's return minus the S&P 500's, in percentage points.
+function relative(bars, bench) {
+  const out = {};
+  for (const [k, d] of [['m', 30], ['q', 91], ['y', 365]]) {
+    const a = retOver(bars, d), b = retOver(bench, d);
+    out[k] = a == null || b == null ? null : round(a - b, 1);
+  }
+  return out;
+}
+
+function priceRead(bars, bench) {
+  if (!bars || bars.length < 30) return null;
+  const last = bars[bars.length - 1], year = bars.slice(-252);
+  const hi = Math.max(...year.map(b => b.h)), lo = Math.min(...year.map(b => b.l));
+  const xs = T.closes(bars);
+  return {
+    last: last.c, asOf: T.isoDay(last.t),
+    chg: T.periodChanges(bars, 'pct'),
+    vsSpx: bench && bench.length ? relative(bars, bench) : null,
+    range: { hi: round(hi, 2), lo: round(lo, 2), ma50: round(T.smaAt(xs, 50), 2), ma200: round(T.smaAt(xs, 200), 2) },
+    trend: T.trend(bars), cross: T.lastCross(bars), signs: T.reversalSigns(bars),
+    patterns: T.patterns(bars), vol: T.volatility(bars), candles: T.candles(bars, 20),
+  };
+}
+
+function industryRead(fund, bars, bench, smart) {
+  if (!fund) return null;
+  const p = bars && bars.length >= 30 ? bars : null;
+  const v = smart && str(smart.verdict);
+  if (!p && !v) return { ...fund, missing: true };
+  return {
+    ...fund,
+    name: smart && str(smart.n) || '',
+    last: p ? p[p.length - 1].c : null, asOf: p ? T.isoDay(p[p.length - 1].t) : '',
+    chg: p ? T.periodChanges(p, 'pct') : null,
+    vsSpx: p && bench && bench.length ? relative(p, bench) : null,
+    trend: p ? T.trend(p) : null,
+    smart: v ? { verdict: v, score: num(smart.score), flow20: smart.fund && num(smart.fund.w20) } : null,
+  };
+}
+
+// A filed cell: [value, filed] or [first, filed, newest, day]: the newest value.
+function cellVal(c) { return Array.isArray(c) ? num(c.length >= 4 ? c[2] : c[0]) : num(c); }
+function lastN(arr, n) {
+  const out = [];
+  for (let i = arr.length - 1; i >= 0 && out.length < n; i--) out.unshift(arr[i]);
+  return out;
+}
+function sumLast(arr, n, from) {
+  const end = from == null ? arr.length : from;
+  if (end < n) return null;
+  let s = 0;
+  for (let i = end - n; i < end; i++) { if (arr[i] == null) return null; s += arr[i]; }
+  return s;
+}
+
+function fundamentalsRead(fh, flow, price) {
+  if (!fh || !fh.items || !Array.isArray(fh.quarters) || !fh.quarters.length) return null;
+  const it = fh.items, nq = fh.quarters.length;
+  const q = (k) => { const x = it[k]; if (!x || !Array.isArray(x.q)) return []; return x.q.map(cellVal); };
+  const qa = (k) => { const x = it[k]; return x && Array.isArray(x.qa) && x.qa.length === nq ? x.qa.map(num) : q(k); };
+  const rev = q('revenue'), eps = qa('eps_diluted'), ocf = q('operating_cash_flow'), capex = q('capex'), ni = q('net_income');
+  // the last quarter with revenue filed
+  let end = nq; while (end > 0 && rev[end - 1] == null) end--;
+  if (end < 4) return null;
+  const qtr = fh.quarters[end - 1];
+  const revTtm = sumLast(rev, 4, end), revTtmBefore = sumLast(rev, 4, end - 4);
+  const epsTtm = sumLast(eps, 4, end);
+  const fcf = (ocf.length === nq && capex.length === nq) ? (() => { let s = 0; for (let i = end - 4; i < end; i++) { if (ocf[i] == null) return null; s += ocf[i] - Math.abs(capex[i] || 0); } return s; })() : null;
+  const shares = flow && num(flow.shares_outstanding);
+  const px = num(price) != null ? price : flow && num(flow.price);
+  const mcap = px != null && shares ? px * shares : flow && num(flow.market_cap);
+  const yoy = (arr) => (end >= 5 && arr[end - 1] != null && arr[end - 5] != null && arr[end - 5] > 0 ? round((arr[end - 1] / arr[end - 5] - 1) * 100, 1) : null);
+  const m = (fh.metrics && fh.metrics.q) || {};
+  const mAt = (k) => (Array.isArray(m[k]) && m[k].length === nq ? num(m[k][end - 1]) : null);
+  return {
+    quarter: qtr ? `${qtr.fy} Q${qtr.q}` : '', quarterEnd: qtr ? str(qtr.end) : '', filed: qtr ? str(qtr.filed) : '',
+    price: px, mcap,
+    pe: epsTtm != null && epsTtm > 0 && px != null ? round(px / epsTtm, 1) : null, epsTtm: round(epsTtm, 2), loss: epsTtm != null && epsTtm <= 0,
+    ps: mcap && revTtm ? round(mcap / revTtm, 1) : null,
+    pfcf: mcap && fcf != null && fcf > 0 ? round(mcap / fcf, 1) : null,
+    revTtm, revQYoy: yoy(rev), revTtmYoy: revTtm && revTtmBefore ? round((revTtm / revTtmBefore - 1) * 100, 1) : null,
+    epsQYoy: (end >= 5 && eps[end - 1] != null && eps[end - 5] != null && eps[end - 5] > 0) ? round((eps[end - 1] / eps[end - 5] - 1) * 100, 1) : null,
+    niTtm: sumLast(ni, 4, end),
+    gross: mAt('gross_margin_pct'), operating: mAt('operating_margin_pct'), net: mAt('net_margin_pct'),
+  };
+}
+
+function flowsIndex(doc) {
+  const map = new Map();
+  if (!doc || !Array.isArray(doc.cols) || !Array.isArray(doc.rows)) return map;
+  const c = doc.cols;
+  for (const r of doc.rows) {
+    if (!Array.isArray(r)) continue;
+    const o = {}; c.forEach((k, i) => { o[k] = r[i]; });
+    if (str(o.ticker)) map.set(o.ticker.toUpperCase(), o);
+  }
+  return map;
+}
+
+function issuanceRead(f, priceDay) {
+  if (!f) return null;
+  const read = str(f.read);
+  return {
+    read, shYoy: num(f.sh_yoy_pct), shQoq: num(f.sh_qoq_pct), sh3y: num(f.sh_3y_cagr_pct), dilYoy: num(f.sh_dil_yoy_pct),
+    buyback: num(f.buyback_ttm_usd), issued: num(f.issuance_ttm_usd), sbc: num(f.sbc_ttm_usd), div: num(f.div_ttm_usd),
+    divYield: num(f.div_yield_pct), buybackYield: num(f.buyback_net_yield_pct), totalYield: num(f.total_shareholder_yield_pct),
+    insiderBuy: num(f.insider_buy_usd), insiderBuyers: num(f.insider_n_buyers), insiderSell: num(f.insider_sell_usd), insiderSellers: num(f.insider_n_sellers),
+    through: str(f.through), filed: str(f.filed), priceDay: str(priceDay), suspect: !!f.data_suspect,
+  };
+}
+
+function offExchangeRead(smart) {
+  const d = smart && smart.dark_pool;
+  if (!d || num(d.off_pct) == null) return null;
+  const off = num(d.off_pct), ats = num(d.ats_pct);
+  return { week: str(d.wk), off: round(off, 1), ats: round(ats, 1), retail: ats != null ? round(off - ats, 1) : null, atsChg: round(num(d.ats_pct_chg), 2), ats4w: round(num(d.ats_pct_4w), 1) };
+}
+
+function build(t, kind, parts) {
+  const smart = parts.smart || null;
+  const sec = smart && str(smart.sec), ind = smart && str(smart.ind);
+  const fund = kind === 'stock' ? industryFund(sec, ind, t) : null;
+  return {
+    symbol: t, kind,
+    price: priceRead(parts.bars, parts.bench),
+    industry: industryRead(fund, parts.fundBars, parts.bench, parts.fundSmart),
+    fundamentals: kind === 'stock' ? fundamentalsRead(parts.fh, parts.flow, parts.bars && parts.bars.length ? parts.bars[parts.bars.length - 1].c : null) : null,
+    issuance: kind === 'stock' ? issuanceRead(parts.flow, parts.flowsDay) : null,
+    offExchange: offExchangeRead(smart),
+  };
+}
+
+class StockRead {
+  constructor({ fetchDoc, fetchJson, proxy, onChange, log, now }) {
+    this.fetchDoc = fetchDoc;
+    this.fetchJson = fetchJson;
+    this.proxy = proxy;
+    this.onChange = onChange || (() => {});
+    this.log = log || (() => {});
+    this.now = now || (() => Date.now());
+    this.bars = new Map();     // sym -> { at, bars }
+    this.docs = new Map();     // path -> { at, doc }
+    this.flows = null;         // { at, map, day }
+    this.current = null;
+    this.want = '';
+  }
+  state() { return this.current; }
+  async barsFor(sym) {
+    const hit = this.bars.get(sym);
+    if (hit && this.now() - hit.at < CACHE_MS) return hit.bars;
+    const doc = await this.fetchJson(`${this.proxy}/yf-ohlc?symbol=${encodeURIComponent(sym)}&range=2y&interval=1d`);
+    const bars = T.barsOf(doc);
+    if (bars.length || !hit) this.bars.set(sym, { at: this.now(), bars });
+    if (this.bars.size > 40) this.bars.delete(this.bars.keys().next().value);
+    return (this.bars.get(sym) || {}).bars || [];
+  }
+  async doc(p) {
+    const hit = this.docs.get(p);
+    if (hit && this.now() - hit.at < CACHE_MS) return hit.doc;
+    const doc = await this.fetchDoc(p);
+    this.docs.set(p, { at: this.now(), doc });
+    if (this.docs.size > 80) this.docs.delete(this.docs.keys().next().value);
+    return doc;
+  }
+  async flowsMap() {
+    if (this.flows && this.now() - this.flows.at < FLOWS_MS) return this.flows;
+    const doc = await this.fetchDoc(FLOWS_DOC);
+    if (doc || !this.flows) this.flows = { at: this.now(), map: flowsIndex(doc), day: doc && str(doc.price_day) };
+    return this.flows;
+  }
+  // The chart's symbol: plain stock and fund tickers only (a market such as gold or bitcoin has its own read).
+  async show(sym) {
+    const raw = String(sym || '').trim().toUpperCase();
+    const t = assetKey(raw) ? '' : briefSymbol(raw);
+    const want = t;
+    this.want = want;
+    if (!t) { if (this.current) { this.current = null; this.onChange(null); } return null; }
+    const [bars, bench, smart] = await Promise.all([this.barsFor(t), this.barsFor(BENCH), this.doc(SMART_DOC(t))]);
+    if (this.want !== want) return null;
+    const kind = smart && smart.kind === 'etf' ? 'fund' : 'stock';
+    const parts = { bars, bench: t === BENCH ? bars : bench, smart };
+    if (kind === 'stock') {
+      const fund = industryFund(smart && smart.sec, smart && smart.ind, t);
+      const [fh, flows, fundBars, fundSmart] = await Promise.all([
+        this.doc(FH_DOC(t)), this.flowsMap(),
+        fund ? this.barsFor(fund.t) : null, fund ? this.doc(SMART_DOC(fund.t)) : null,
+      ]);
+      Object.assign(parts, { fh, flow: flows.map.get(t) || null, flowsDay: flows.day, fundBars, fundSmart });
+    }
+    if (this.want !== want) return null;
+    const next = build(t, kind, parts);
+    if (!next.price && !next.industry && !next.fundamentals && !next.issuance && !next.offExchange) { this.current = { symbol: t, kind, empty: true }; this.onChange(this.current); return this.current; }
+    this.current = next;
+    this.onChange(next);
+    return next;
+  }
+  refresh() {
+    if (!this.want) return Promise.resolve(null);
+    const t = this.want;
+    this.bars.clear(); this.docs.clear(); this.flows = null;
+    return this.show(t);
+  }
+}
+
+module.exports = { StockRead, build, priceRead, industryRead, industryFund, fundamentalsRead, issuanceRead, offExchangeRead, flowsIndex, relative, cellVal, INDUSTRY_ETF, SECTOR_ETF, FLOWS_DOC, FH_DOC };

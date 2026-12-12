@@ -6,6 +6,7 @@ const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Noti
 const path = require('path');
 const fs = require('fs');
 
+const zlib = require('zlib');
 const { SITE, LAYOUT, dataUrls, PROXY } = require('./config');
 const { classify, toSiteUrl, parseDeepLink, cleanUserAgent, cleanSymbol } = require('./links');
 const { Store } = require('./store');
@@ -19,6 +20,7 @@ const { SymbolBrief } = require('./brief');
 const { SmartBoards } = require('./boards');
 const { SectorBoard } = require('./sectors');
 const { MarketPulse } = require('./markets');
+const { StockRead } = require('./stockread');
 const { SymbolIndex } = require('./symbols');
 
 if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
@@ -57,6 +59,7 @@ let pendingLink = null;
 let watcher = null;
 let priceAlerts = null;
 let symbolBrief = null;
+let stockRead = null;
 let smartBoards = null;
 let sectorBoard = null;
 let marketPulse = null;
@@ -192,7 +195,10 @@ async function fetchDoc(p) {
     try {
       const r = await net.fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' });
       if (!r.ok) { log(`data ${url} -> ${r.status}`); continue; }
-      return await r.json();
+      // S3 sends .json.gz with Content-Encoding gzip and fetch unpacks it; other hosts may send the raw gzip bytes.
+      let buf = Buffer.from(await r.arrayBuffer());
+      if (buf[0] === 0x1f && buf[1] === 0x8b) buf = zlib.gunzipSync(buf);
+      return JSON.parse(buf.toString('utf8'));
     } catch (e) { log(`data ${url} -> ${e && e.message}`); }
   }
   return null;
@@ -263,6 +269,7 @@ function followChartSymbol() {
   if (sym === briefFor) return;
   briefFor = sym;
   symbolBrief.show(sym).catch((e) => log(`brief ${sym} -> ${e && e.message}`));
+  if (stockRead) stockRead.show(sym).catch((e) => log(`stock read ${sym} -> ${e && e.message}`));
 }
 function saveWorkspace(name) {
   const ws = WS.fromTabs(name || WS.nextName(store.get('workspaces')), tabs.state(), classify);
@@ -485,6 +492,7 @@ function wireIpc() {
       watch: watcher ? watcher.state() : null, tape: watcher ? watcher.tape : null,
       alerts: priceAlerts ? priceAlerts.state() : null,
       brief: symbolBrief ? symbolBrief.state() : null,
+      stockRead: stockRead ? stockRead.state() : null,
       boards: smartBoards ? smartBoards.state() : null,
       sectors: sectorBoard ? sectorBoard.state() : null,
       markets: marketPulse ? marketPulse.state() : null,
@@ -503,7 +511,7 @@ function wireIpc() {
   ipcMain.on('sectors:refresh', (e) => { if (fromAppShell(e) && sectorBoard) sectorBoard.refresh().catch(() => {}); });
   ipcMain.on('pref:sectorSpan', (e, v) => { if (fromAppShell(e) && /^(1|5|21|63|126)$/.test(String(v || ''))) { store.set('sectorSpan', String(v)); send('prefs', prefs()); } });
   ipcMain.on('pref:smBoard', (e, v) => { if (fromAppShell(e) && /^[a-z]{1,12}$/.test(String(v || ''))) { store.set('smBoard', String(v)); send('prefs', prefs()); } });
-  ipcMain.on('brief:refresh', (e) => { if (fromAppShell(e) && symbolBrief) symbolBrief.refresh().catch(() => {}); });
+  ipcMain.on('brief:refresh', (e) => { if (fromAppShell(e) && symbolBrief) { symbolBrief.refresh().catch(() => {}); if (stockRead) stockRead.refresh().catch(() => {}); } });
   ipcMain.on('ws:save', (e, name) => { if (fromAppShell(e)) saveWorkspace(WS.cleanName(name)); });
   ipcMain.on('ws:open', (e, name) => { if (fromAppShell(e)) { closePalette(); openWorkspace(String(name || '')); } });
   ipcMain.on('ws:remove', (e, name) => { if (fromAppShell(e)) removeWorkspace(String(name || '')); });
@@ -654,6 +662,7 @@ app.whenReady().then(() => {
   priceAlerts = new PriceAlerts({ store, fetchJson, proxy: PROXY, readChart: readChartAlerts, writeChart: writeChartAlerts, liveSymbols: chartSymbols, notify: (n) => toast({ ...n, chart: n.href && /^\/chart\.html#s=/.test(n.href) ? decodeURIComponent(n.href.split('#s=')[1]) : '' }), log, onChange: (st) => send('alerts', st) });
   priceAlerts.start();
   symbolBrief = new SymbolBrief({ fetchDoc, calendar: () => watcher && watcher.calendar, log, onChange: (b) => send('brief', b) });
+  stockRead = new StockRead({ fetchDoc, fetchJson, proxy: PROXY, log, onChange: (x) => send('stockread', x) });
   followChartSymbol();
   smartBoards = new SmartBoards({ fetchDoc, store, notify: toast, log, onChange: (b) => send('boards', b),
     symbols: () => chartSymbols().concat(priceAlerts ? priceAlerts.list().map(a => a.sym) : []) });
@@ -712,7 +721,9 @@ app.whenReady().then(() => {
       chartAlerts: () => readChartAlerts(),
       brief: () => symbolBrief.state(),
       briefFor: () => briefFor,
-      showBrief: (sym) => symbolBrief.show(sym),
+      showBrief: (sym) => { stockRead.show(sym).catch(() => {}); return symbolBrief.show(sym); },
+      stockRead: () => stockRead.state(),
+      showStockRead: (sym) => stockRead.show(sym),
       boards: () => smartBoards.state(),
       refreshBoards: () => smartBoards.refresh(),
       sectors: () => sectorBoard.state(),

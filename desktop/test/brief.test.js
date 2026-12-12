@@ -47,7 +47,7 @@ test('every engine row reads what its document says', () => {
   assert.strictEqual(row('tape').value, 'Strong distribution, grade E');
   assert.strictEqual(row('inst').title, '13F managers, Q3 2026');
   assert.strictEqual(row('inst').value, '6,055 hold it (+27)');
-  assert.strictEqual(row('inst').sub, 'net bought $15.1B · 68% of shares');
+  assert.strictEqual(row('inst').sub, 'net bought $15.1B · 184 entered, 111 exited · 68% of shares');
   assert.strictEqual(row('inst').href, '/institutional-money.html?t=NVDA');
   assert.strictEqual(row('funds').value, '2,345 funds (+124)');
   assert.strictEqual(row('short').value, '1.3% of float · 1.0 days to cover');

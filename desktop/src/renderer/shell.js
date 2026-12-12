@@ -105,9 +105,10 @@ function chgGrid(chg, bp) {
     return `<span class="mkc"><em>${label}</em><b class="${v == null ? '' : v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${esc(txt)}</b></span>`;
   }).join('')}</div>`;
 }
-function mkRow(name, x, valueText, bp, sub) {
+function mkRow(name, x, valueText, bp, sub, words) {
   if (!x) return '';
-  const tr = x.trend;
+  // For a yield or the dollar, "Bullish" reads oddly: say Rising or Falling.
+  const tr = x.trend && words ? { ...x.trend, label: words[x.trend.label] || x.trend.label } : x.trend;
   const tip = [`${name}: ${valueText} (close ${x.asOf})`, tr ? `${tr.label} trend: ${tr.why}.` : '', bp ? 'Changes in basis points of yield.' : '', 'Click to open its chart.'].filter(Boolean).join('\n');
   return `<button class="mkh" data-chart="${esc(x.chart)}" title="${esc(tip)}"><b>${esc(name)}</b><span class="mkv">${esc(valueText)}</span>${tr ? `<span class="mkt tone-${esc(tr.tone)}">${esc(tr.label)}</span>` : ''}</button>` +
     chgGrid(x.chg, bp) + (sub || '');
@@ -129,6 +130,7 @@ function fgGaugeHtml(fg) {
   const tip = 'Fear and greed, worked out in the app from five market inputs. Each input is ranked against its own last year (0 lowest, 100 highest) and the five are averaged. 0 to 25 extreme fear, 25 to 45 fear, 45 to 55 neutral, 55 to 75 greed, 75 to 100 extreme greed. Closes to ' + fg.date + '.';
   return `<div class="fg" title="${esc(tip)}"><div class="fgtop">${svg}<div class="fgv"><b class="tone-${tone}">${v}</b><span>${esc(fg.label)}</span><em>${was}</em></div></div>${parts}</div>`;
 }
+const UPDOWN = { Bullish: 'Rising', Bearish: 'Falling' };
 function marketsHtml() {
   const M = S.markets;
   if (!M || (!M.spx && !M.us10y && !M.dxy)) return '';
@@ -140,8 +142,8 @@ function marketsHtml() {
     const sub = (signs || cr) ? `<div class="mksh">Early turn signs</div>${signs}${cr}` : '';
     h += mkRow('S&P 500', x, x.last.toLocaleString([], { maximumFractionDigits: 1, minimumFractionDigits: 1 }), false, sub);
   }
-  if (M.us10y) h += mkRow('US 10-year', M.us10y, M.us10y.last.toFixed(2) + '%', true);
-  if (M.dxy) h += mkRow('Dollar index', M.dxy, M.dxy.last.toFixed(2), false);
+  if (M.us10y) h += mkRow('US 10-year', M.us10y, M.us10y.last.toFixed(2) + '%', true, '', UPDOWN);
+  if (M.dxy) h += mkRow('Dollar index', M.dxy, M.dxy.last.toFixed(2), false, '', UPDOWN);
   h += fgGaugeHtml(M.fg);
   return h + '</div>';
 }
@@ -208,6 +210,107 @@ function newsAge(d) {
   const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
   return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
 }
+// Price, industry and fundamentals for the stock or fund on the chart (src/main/stockread.js).
+function usd(v) {
+  if (v == null) return '–';
+  const a = Math.abs(v), sg = v < 0 ? '−' : '';
+  if (a >= 1e12) return `${sg}$${(a / 1e12).toFixed(2)}T`;
+  if (a >= 1e9) return `${sg}$${(a / 1e9).toFixed(1)}B`;
+  if (a >= 1e6) return `${sg}$${(a / 1e6).toFixed(0)}M`;
+  return `${sg}$${Math.round(a).toLocaleString()}`;
+}
+const pct1 = (v, plus) => (v == null ? '–' : `${plus && v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(Math.abs(v) >= 100 ? 0 : 1)}%`);
+const ptsTxt = (v) => (v == null ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toFixed(1)} pts`);
+const toneOf = (v, good, bad) => (v == null ? '' : v >= good ? 'up' : v <= bad ? 'dn' : '');
+function cellsHtml(cells, cols) {
+  return `<div class="src${cols === 3 ? ' c3' : ''}">${cells.filter(Boolean).map(([k, v, cls, tip]) => `<span class="srcc" title="${esc(tip || '')}"><em>${esc(k)}</em><b class="${cls || ''}">${esc(v)}</b></span>`).join('')}</div>`;
+}
+function rangeHtml(p) {
+  const r = p.range;
+  if (!r || r.hi == null || r.lo == null || r.hi <= r.lo) return '';
+  const at = (v) => Math.max(0, Math.min(100, (v - r.lo) / (r.hi - r.lo) * 100));
+  const mark = (v, cls, label) => (v == null ? '' : `<i class="${cls}" style="left:${at(v).toFixed(1)}%" title="${esc(label)}"></i>`);
+  const tip = `52-week range ${r.lo} to ${r.hi}. Last ${p.last}` + (r.ma50 != null ? `, 50-day ${r.ma50}` : '') + (r.ma200 != null ? `, 200-day ${r.ma200}` : '') + '.';
+  return `<div class="srr" title="${esc(tip)}"><span>${esc(String(r.lo))}</span><div class="srrt">${mark(r.ma200, 'm200', '200-day ' + r.ma200)}${mark(r.ma50, 'm50', '50-day ' + r.ma50)}${mark(p.last, 'px', 'Last ' + p.last)}</div><span>${esc(String(r.hi))}</span></div>` +
+    `<div class="srleg"><i class="px"></i>price <i class="m50"></i>50-day <i class="m200"></i>200-day, on its 52-week range</div>`;
+}
+function stockReadHtml(b) {
+  const R = S.stockRead;
+  if (!R || R.symbol !== b.symbol || R.empty) return '';
+  let h = '';
+  const p = R.price;
+  if (p) {
+    const tr = p.trend;
+    h += `<div class="srh"><span>Price and trend</span>${tr ? `<span class="mkt tone-${esc(tr.tone)}" title="${esc(tr.label + ' trend: ' + tr.why + '.')}">${esc(tr.label)}</span>` : ''}</div>`;
+    h += chgGrid(p.chg, false);
+    if (p.vsSpx && (p.vsSpx.m != null || p.vsSpx.y != null)) h += `<div class="srl" title="Its return minus the S&P 500's (SPY) over the same days">Against the S&P 500: month ${ptsTxt(p.vsSpx.m)}, quarter ${ptsTxt(p.vsSpx.q)}, year ${ptsTxt(p.vsSpx.y)}</div>`;
+    h += rangeHtml(p);
+    if (tr) h += `<div class="srl"><b class="${tr.vs200 >= 0 ? 'up' : 'dn'}">${tr.vs200 >= 0 ? 'Above' : 'Below'} the 200-day by ${pct1(Math.abs(tr.vs200))}</b>, which is ${tr.rising200 ? 'rising' : 'falling'}; the 50-day is ${tr.ma50 > tr.ma200 ? 'above' : 'below'} it</div>`;
+    else if (p.range && p.range.ma200 == null) h += '<div class="srl quiet">Not enough history yet for a 200-day average.</div>';
+    if (p.cross) h += `<div class="srl"><b class="${p.cross.kind === 'golden' ? 'up' : 'dn'}">${p.cross.kind === 'golden' ? 'Golden cross' : 'Death cross'}</b> ${p.cross.date ? `on ${esc(p.cross.date)} (${p.cross.barsAgo} trading days ago)` : '(the 50-day has been ' + (p.cross.kind === 'golden' ? 'above' : 'below') + ' the 200-day for all the bars read)'}</div>`;
+    const pats = (p.patterns || []).map(x => `<div class="mks tone-${esc(x.tone)}" title="${esc(x.name + ': ' + x.text + '. ' + (x.state === 'confirmed' ? 'Price has broken the neckline.' : 'Price has not broken the neckline yet.'))}">${esc(x.name)}, ${esc(x.state)} (neckline ${esc(String(x.level))})</div>`).join('');
+    h += `<div class="mksh">Chart patterns, last 150 days</div>` + (pats || '<div class="srl quiet">No double top or bottom, or head and shoulders.</div>');
+    if (p.vol) h += `<div class="srbar" title="${esc('20-day volatility, annualised: ' + p.vol.vol20 + '%. Higher than ' + p.vol.pctOfYear + '% of the last year\'s readings. Average daily range (ATR 14): ' + p.vol.atrPct + '% of price.')}"><span>Volatility ${p.vol.vol20}% a year, ${esc(p.vol.label)}</span><i><b class="${p.vol.pctOfYear >= 80 ? 'neg' : p.vol.pctOfYear <= 20 ? 'pos' : 'mid'}" style="width:${p.vol.pctOfYear}%"></b></i></div>`;
+    const k = p.candles;
+    if (k) {
+      const tot = (k.sumGreen || 0) + (k.sumRed || 0), g = tot ? k.sumGreen / tot * 100 : 50;
+      const word = k.winner === 'green' ? 'green candles are stronger' : k.winner === 'red' ? 'red candles are stronger' : 'green and red are even';
+      h += `<div class="srbar" title="${esc(`Last ${k.bars} days: ${k.green} green and ${k.red} red candles. Average body ${k.avgGreen}% green, ${k.avgRed}% red; all bodies added up ${k.sumGreen}% green against ${k.sumRed}% red. Stronger means more than 15% larger in total.`)}"><span>Last ${k.bars} days: ${k.green} green, ${k.red} red; ${word}</span><i class="split"><b class="pos" style="width:${g.toFixed(0)}%"></b></i></div>`;
+    }
+    const signs = (p.signs || []).slice(0, 5).map(g => `<div class="mks tone-${esc(g.tone || 'none')}">${esc(g.text)}</div>`).join('');
+    if (signs) h += `<div class="mksh">Early turn signs</div>${signs}`;
+  }
+  const I = R.industry;
+  if (I && !I.missing) {
+    const tr = I.trend;
+    const tip = [`${I.t}${I.name ? ' · ' + I.name : ''}: the fund that follows ${I.level === 'industry' ? 'the ' + I.industry + ' industry' : 'the ' + I.sector + ' sector'}.`, tr ? `${tr.label} trend: ${tr.why}.` : '', I.smart ? `Smart money on the fund: ${I.smart.verdict.toLowerCase()}${I.smart.score != null ? ', score ' + I.smart.score : ''}.` : '', 'Click to open its chart.'].filter(Boolean).join('\n');
+    h += `<button class="srh srb" data-chart="${esc(I.t)}" title="${esc(tip)}"><span>${esc(I.t)} · ${esc(I.what)}</span>${tr ? `<span class="mkt tone-${esc(tr.tone)}">${esc(tr.label)}</span>` : ''}</button>`;
+    if (I.chg) h += chgGrid(I.chg, false);
+    const bits = [];
+    if (I.vsSpx) bits.push(`Against the S&P 500: month ${ptsTxt(I.vsSpx.m)}, year ${ptsTxt(I.vsSpx.y)}`);
+    if (I.smart) bits.push(`smart money ${I.smart.verdict.toLowerCase()}${I.smart.flow20 != null ? ', ' + (I.smart.flow20 >= 0 ? 'creations ' : 'redemptions ') + usd(Math.abs(I.smart.flow20)) + ' over 20 days' : ''}`);
+    if (bits.length) h += `<div class="srl">${esc(bits.join('; '))}</div>`;
+  }
+  const F = R.fundamentals;
+  if (F) {
+    const tip = `From the company's own SEC filings, last four quarters to ${F.quarterEnd} (filed ${F.filed}). Price ${F.price}. Click for every year and quarter.`;
+    h += `<button class="srh srb" data-href="/fundamentals-history.html?t=${esc(b.symbol)}" title="${esc(tip)}"><span>Valuation and growth</span><em>${esc(F.quarter)}</em></button>`;
+    h += cellsHtml([
+      ['P/E', F.pe != null ? F.pe.toFixed(1) : F.loss ? 'loss' : '–', '', 'Price over the last four quarters of diluted earnings per share' + (F.epsTtm != null ? ' ($' + F.epsTtm + ')' : '')],
+      ['P/S', F.ps != null ? F.ps.toFixed(1) : '–', '', 'Market value over the last four quarters of revenue (' + usd(F.revTtm) + ')'],
+      ['P/FCF', F.pfcf != null ? F.pfcf.toFixed(1) : '–', '', 'Market value over the last four quarters of free cash flow'],
+      ['Value', usd(F.mcap), '', 'Price times shares outstanding'],
+      ['Rev qtr', pct1(F.revQYoy, true), toneOf(F.revQYoy, 5, 0), 'Latest quarter against the same quarter a year before'],
+      ['Rev 12m', pct1(F.revTtmYoy, true), toneOf(F.revTtmYoy, 5, 0), 'Last four quarters of revenue against the four before'],
+      ['EPS qtr', pct1(F.epsQYoy, true), toneOf(F.epsQYoy, 5, 0), 'Latest quarter\'s diluted EPS against the same quarter a year before'],
+      ['Margin', pct1(F.net), toneOf(F.net, 15, 0), `Net margin, latest quarter. Gross ${pct1(F.gross)}, operating ${pct1(F.operating)}.`],
+    ]);
+  }
+  const Q = R.issuance;
+  if (Q) {
+    const tone = /SHRINK|BUYBACK/i.test(Q.read) ? 'good' : /DILUT|ISSU/i.test(Q.read) ? 'bad' : 'warn';
+    const tip = `Share count and cash returned, from SEC filings through ${Q.through} (filed ${Q.filed}). Yields at the ${Q.priceDay} price. Click for the share flows desk.` + (Q.suspect ? ' The desk flags this company\'s figures as suspect.' : '');
+    h += `<button class="srh srb" data-href="/share-flows-desk.html?t=${esc(b.symbol)}" title="${esc(tip)}"><span>Share count</span>${Q.read ? `<span class="mkt tone-${tone}">${esc(sentenceCase(Q.read))}</span>` : ''}</button>`;
+    h += cellsHtml([
+      ['Shares 1y', pct1(Q.shYoy, true), Q.shYoy == null ? '' : Q.shYoy < -0.5 ? 'up' : Q.shYoy > 0.5 ? 'dn' : '', `Share count change over a year (3-year yearly rate ${pct1(Q.sh3y, true)})`],
+      ['Buybacks', usd(Q.buyback), '', 'Last twelve months'],
+      ['Issued', usd(Q.issued), '', 'Stock sold by the company, last twelve months'],
+      ['Stock pay', usd(Q.sbc), '', 'Stock-based pay, last twelve months'],
+      ['Dividend', pct1(Q.divYield), '', 'Dividend yield: ' + usd(Q.div) + ' paid in twelve months'],
+      ['Holder yld', pct1(Q.totalYield), '', 'Dividends plus net buybacks, as a share of market value'],
+    ], 3);
+    const ins = [Q.insiderBuy ? `insiders bought ${usd(Q.insiderBuy)}${Q.insiderBuyers ? ' (' + Q.insiderBuyers + ')' : ''}` : '', Q.insiderSell ? `sold ${usd(Q.insiderSell)}${Q.insiderSellers ? ' (' + Q.insiderSellers + ')' : ''}` : ''].filter(Boolean).join(', ');
+    if (ins) h += `<div class="srl" title="Open-market insider trades (SEC Form 4) counted by the share flows desk">${esc(ins.charAt(0).toUpperCase() + ins.slice(1))}</div>`;
+  }
+  const O = R.offExchange;
+  if (O) {
+    const tip = `FINRA's weekly figures for the week of ${O.week}: ${O.off}% of the volume traded away from the exchanges. Dark pools (ATS) took ${O.ats}% (4-week average ${O.ats4w}%), so about ${O.retail}% filled with off-exchange market makers, where most retail orders go. FINRA does not say whether this volume was buying or selling.`;
+    h += `<div class="srh" title="${esc(tip)}"><span>Retail flow</span><em>week of ${esc(O.week)}</em></div>`;
+    h += `<div class="srbar" title="${esc(tip)}"><span>${O.retail != null ? `${O.retail}% filled off-exchange outside dark pools (mostly retail); dark pools ${O.ats}%${O.atsChg != null ? ' (' + (O.atsChg >= 0 ? '+' : '−') + Math.abs(O.atsChg) + ' pts)' : ''}` : `${O.off}% of volume off-exchange`}</span><i class="stack"><b class="ret" style="width:${O.retail != null ? O.retail : 0}%"></b><b class="ats" style="width:${O.ats || 0}%"></b></i></div>`;
+  }
+  return h ? `<div class="sr">${h}</div>` : '';
+}
+function sentenceCase(s) { s = String(s || '').replace(/_/g, ' ').toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
 function briefSectionHtml() {
   const b = S.brief;
   if (!b || !b.symbol) return '';
@@ -224,7 +327,8 @@ function briefSectionHtml() {
   const empty = rows || news ? '' : `<div class="wsub quiet">The engines have no read on ${esc(b.symbol)} yet.</div>`;
   const title = b.kind === 'fund' ? 'This fund' : b.kind === 'market' ? 'This market' : 'This stock';
   const foot = `<div class="wfoot"><button data-wact="brief-alert" title="Set a price alert for ${esc(b.symbol)}">Price alert</button><button data-wact="brief-refresh" title="Read the engines again for ${esc(b.symbol)}">Refresh</button></div>`;
-  return sectionHtml('_brief', title, 'engine', [], { keepEmpty: true, count: (b.rows || []).length, top: head + rows + newsBlock + empty + foot });
+  const sr = stockReadHtml(b);
+  return sectionHtml('_brief', title, 'engine', [], { keepEmpty: true, count: (b.rows || []).length, top: head + rows + sr + newsBlock + (sr ? '' : empty) + foot });
 }
 // Smart money boards: the engine's daily lists. A stock row opens its chart; Ctrl+click opens the engine's page on it.
 function boardsSectionHtml() {
@@ -438,8 +542,10 @@ document.addEventListener('click', (e) => {
   if (wsr) { if (tgt.closest('.wsx')) jh.removeWorkspace(wsr.dataset.ws); else jh.openWorkspace(wsr.dataset.ws); return; }
   const sbt = tgt.closest('.sbt[data-sboard]');
   if (sbt) { S.prefs.smBoard = sbt.dataset.sboard; jh.setBoard(sbt.dataset.sboard); renderSidebar(); return; }
-  const mkh = tgt.closest('.mkh[data-chart]');
+  const mkh = tgt.closest('.mkh[data-chart], .srb[data-chart]');
   if (mkh) { jh.newChart(mkh.dataset.chart); return; }
+  const srb = tgt.closest('.srb[data-href]');
+  if (srb) { jh.open({ type: 'page', href: srb.dataset.href }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   const bn = tgt.closest('.bn[data-url]');
   if (bn) { jh.open({ type: 'url', url: bn.dataset.url }); return; }
   const ssp = tgt.closest('.sbt[data-sspan]');
@@ -576,7 +682,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
 (async function boot() {
   const s = await jh.init();
   if (!s) return;
-  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts, brief: s.brief, boards: s.boards, sectors: s.sectors, markets: s.markets });
+  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts, brief: s.brief, boards: s.boards, sectors: s.sectors, markets: s.markets, stockRead: s.stockRead });
   document.body.classList.toggle('mac', s.platform === 'darwin');
   $('#layout-1').innerHTML = JHIcon('layout1'); $('#layout-2').innerHTML = JHIcon('layout2'); $('#layout-4').innerHTML = JHIcon('layout4'); $('#chart-menu').innerHTML = JHIcon('tools');
   applyPrefs(); renderSidebar(); renderTabs(); renderStatus(); renderTape();
@@ -587,6 +693,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
   jh.onTape((t) => { S.tape = t; renderTape(); });
   jh.onAlerts((a) => { S.alerts = a; renderSidebar(); });
   jh.onBoards((b) => { S.boards = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
+  jh.onStockRead((x) => { S.stockRead = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onMarkets((x) => { S.markets = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onSectors((x) => { S.sectors = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onBrief((b) => { S.brief = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
