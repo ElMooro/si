@@ -24,9 +24,10 @@ def period_end(period):
     return date.fromisoformat(period)
 
 
-def parse_csv(text,flow_key,declared_unit=None,scale0=False):
+def parse_csv(text,flow_key,declared_unit=None,scale0=False,extra_statuses=''):
     """declared_unit fills an empty UNIT column (ECB HICP/INW/EST/MNA csv leave it blank); scale0 ignores a
-    UNIT_MULT the publisher sets on a growth rate (MNA marks its % growth with UNIT_MULT=1)."""
+    UNIT_MULT the publisher sets on a growth rate (MNA marks its % growth with UNIT_MULT=1). extra_statuses admits observation status codes a series legitimately carries (F = forecast
+    for the survey of forecasters; B = break, D = definition differs for HICP history before 2018)."""
     rows={};units=set();multipliers=set();frequencies=set();statuses=set();skipped=0
     for row in csv.DictReader(io.StringIO(text.lstrip('\ufeff'))):
         period=row.get('TIME_PERIOD','').strip();raw=row.get('OBS_VALUE','').strip()
@@ -35,7 +36,7 @@ def parse_csv(text,flow_key,declared_unit=None,scale0=False):
         except ValueError:continue
         if not math.isfinite(value):raise ValueError('nonfinite observation')
         status=row.get('OBS_STATUS','').strip();statuses.add(status)
-        if status not in ('','A','E','P'):
+        if status not in ('','A','E','P') and status not in extra_statuses:
             skipped+=1;continue
         unit=row.get('UNIT','').strip() or (declared_unit or '');mult=row.get('UNIT_MULT','').strip() or ('0' if declared_unit else '');freq=row.get('FREQ','').strip()
         if scale0:mult='0'

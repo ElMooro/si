@@ -114,5 +114,10 @@ class Measurements(unittest.TestCase):
         self.assertEqual(rows['euribor_ois_bp'],[['2026-11',30.0]])
         self.assertAlmostEqual(rows['yc_1y1y'][0][1],4.0098,places=3)
 
+    def test_extra_statuses_only_where_declared(self):
+        text='TIME_PERIOD,OBS_VALUE,FREQ,UNIT,UNIT_MULT,OBS_STATUS\n2026-Q4,2.02,Q,PCPA,0,F\n2026-Q3,2.0,Q,PCPA,0,A\n'
+        self.assertEqual(len(parse_csv(text,'SPF/x','PCPA',False,'F')[0]),2)
+        self.assertEqual(len(parse_csv(text,'SPF/x')[0]),1)
+
 
 if __name__=='__main__':unittest.main()

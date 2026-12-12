@@ -377,7 +377,11 @@ function drawChart(){
   if(!window.LightweightCharts){host.innerHTML='<div class="loading">loading chart…</div>';if((drawChart._t=(drawChart._t||0)+1)<25){setTimeout(drawChart,200);return;}host.innerHTML='<div class="loading">chart lib blocked — hard refresh.</div>';return;}
   drawChart._t=0;
   CHART=LightweightCharts.createChart(host,{autoSize:true,layout:{background:{color:'#0c1018'},textColor:'#a8b3c7',fontFamily:"'IBM Plex Mono',monospace"},grid:{vertLines:{color:'#1c2433'},horzLines:{color:'#1c2433'}},rightPriceScale:{borderColor:'#1c2433'},timeScale:{borderColor:'#1c2433'}});
-  let pts=FULL.points.map(p=>({time:p[0],value:p[1]}));
+  // Monthly/quarterly ECB periods ("2026-11", "2026-Q3") are not chart dates; same mapping as ecb-history.html.
+  const normTime=t=>{t=String(t);if(/^\d{4}$/.test(t))return t+'-01-01';if(/^\d{4}-\d{2}$/.test(t))return t+'-01';
+    const q=t.match(/^(\d{4})-Q([1-4])$/);if(q)return q[1]+'-'+String((+q[2]-1)*3+1).padStart(2,'0')+'-01';return t.slice(0,10);};
+  const seen=new Set();
+  let pts=FULL.points.map(p=>({time:normTime(p[0]),value:p[1]})).filter(p=>p.value!=null&&!seen.has(p.time)&&seen.add(p.time)).sort((x,y)=>x.time<y.time?-1:1);
   if(RANGE!=='MAX'){const yrs={'1Y':1,'5Y':5,'10Y':10}[RANGE];const cut=new Date();cut.setFullYear(cut.getFullYear()-yrs);const cs=cut.toISOString().slice(0,10);pts=pts.filter(p=>p.time>=cs);}
   const line=CHART.addAreaSeries({lineColor:'#4572a7',topColor:'rgba(69,114,167,0.28)',bottomColor:'rgba(69,114,167,0.02)',lineWidth:2});
   line.setData(pts);

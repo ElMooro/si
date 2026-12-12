@@ -36,7 +36,7 @@ _ctx = ssl.create_default_context()
 # (flow/series_key, id, human label) — the high-signal liquidity/stress series
 SERIES = [
     ("ILM/W.U2.C.T000000.Z5.Z01", "total_assets", "Eurosystem total assets (EUR bn, stock)"),
-    ("HICP/M.U2.N.000000.4D0.ANR", "hicp_headline", "Euro-area HICP annual inflation (%)"),
+    ("HICP/M.U2.N.000000.4D0.ANR", "hicp_headline", "Euro-area HICP annual inflation (%)", {"statuses": "BD"}),
     ("ILM/W.U2.C.A030000.U2.Z06", "ilm_usd_claims", "Claims on EA residents in foreign currency (EUR bn, stock)"),
     ("ILM/W.U2.C.A020000.U4.Z06", "fx_claims_nonea", "Claims on non-EA residents in foreign currency (EUR bn, stock)"),
     ("ILM/W.U2.C.L060000.U4.EUR", "ilm_eur_to_nonres", "EUR liabilities to non-residents (EUR bn, stock)"),
@@ -98,13 +98,13 @@ SERIES = [
     ("EXR/D.CNY.EUR.SP00.A", "eurcny", "EUR/CNY reference rate"),
     ("EXR/D.JPY.EUR.SP00.A", "eurjpy", "EUR/JPY reference rate"),
     # ── Inflation detail (new HICP flow; the ICP flow stopped at 2025-12) ──
-    ("HICP/M.U2.N.XEF000.4D0.ANR", "hicp_core", "Euro-area core HICP, excluding energy, food, alcohol and tobacco (% y/y)"),
-    ("HICP/M.U2.N.SERV00.4D0.ANR", "hicp_services", "Euro-area HICP services (% y/y)"),
-    ("HICP/M.U2.N.NRGY00.4D0.ANR", "hicp_energy", "Euro-area HICP energy (% y/y)"),
-    ("HICP/M.U2.N.FOOD00.4D0.ANR", "hicp_food", "Euro-area HICP food, alcohol and tobacco (% y/y)"),
-    ("HICP/M.U2.N.IGXE00.4D0.ANR", "hicp_goods_ex_energy", "Euro-area HICP non-energy industrial goods (% y/y)"),
-    ("HICP/M.U2.N.XEFUN0.4D0.ANR", "hicp_ex_energy_unprocessed_food", "Euro-area HICP excluding energy and unprocessed food (% y/y)"),
-    ("HICP/M.U2.N.ADMIN0.4D0.ANR", "hicp_administered", "Euro-area HICP administered prices (% y/y)"),
+    ("HICP/M.U2.N.XEF000.4D0.ANR", "hicp_core", "Euro-area core HICP, excluding energy, food, alcohol and tobacco (% y/y)", {"statuses": "BD"}),
+    ("HICP/M.U2.N.SERV00.4D0.ANR", "hicp_services", "Euro-area HICP services (% y/y)", {"statuses": "BD"}),
+    ("HICP/M.U2.N.NRGY00.4D0.ANR", "hicp_energy", "Euro-area HICP energy (% y/y)", {"statuses": "BD"}),
+    ("HICP/M.U2.N.FOOD00.4D0.ANR", "hicp_food", "Euro-area HICP food, alcohol and tobacco (% y/y)", {"statuses": "BD"}),
+    ("HICP/M.U2.N.IGXE00.4D0.ANR", "hicp_goods_ex_energy", "Euro-area HICP non-energy industrial goods (% y/y)", {"statuses": "BD"}),
+    ("HICP/M.U2.N.XEFUN0.4D0.ANR", "hicp_ex_energy_unprocessed_food", "Euro-area HICP excluding energy and unprocessed food (% y/y)", {"statuses": "BD"}),
+    ("HICP/M.U2.N.ADMIN0.4D0.ANR", "hicp_administered", "Euro-area HICP administered prices (% y/y)", {"statuses": "BD"}),
     ("INW/M.U2.N.INWR.000000.4F0.GY.IX", "wages_negotiated", "Euro-area negotiated wages (% y/y, ECB indicator)", {"unit": "PCCH"}),
     # ── Rates, money and credit that used to sit in frozen archive files (live official series now) ──
     ("FM/D.U2.EUR.4F.KR.DFR.LEV", "dfr", "ECB deposit facility rate (%)"),
@@ -117,7 +117,7 @@ SERIES = [
     ("YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_1Y", "yc_1y", "Euro-area AAA curve — 1-year spot rate (%)"),
     ("YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y", "yc_2y", "Euro-area AAA curve — 2-year spot rate (%)"),
     ("YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y", "yc_10y", "Euro-area AAA curve — 10-year spot rate (%)"),
-    ("SPF/Q.U2.HICP.POINT.LT.Q.AVG", "spf_longterm", "ECB Survey of Professional Forecasters — longer-term inflation expectation (%)", {"unit": "PCPA"}),
+    ("SPF/Q.U2.HICP.POINT.LT.Q.AVG", "spf_longterm", "ECB Survey of Professional Forecasters — longer-term inflation expectation (%)", {"unit": "PCPA", "statuses": "F"}),
     ("ILM/D.U2.C.EXLIQ.U2.EUR", "excess_liquidity", "Excess liquidity in the euro banking system (EUR bn, daily)"),
     ("ILM/W.U2.C.T000000.Z5.Z01", "balance_sheet", "Eurosystem balance sheet, total assets (EUR bn, weekly)"),
     ("ILM/W.U2.C.L020200.U2.EUR", "deposit_facility_use", "Banks' money parked at the ECB deposit facility (EUR bn, stock)"),
@@ -220,7 +220,7 @@ def fetch_points(entry):
                                'source':'Eurostat %s (%s)' % (table,query),'source_unit_multipliers':[0]},url
             text=fetch_csv(key)
             if not text:raise ValueError('provider_unavailable')
-            points,metadata=parse_csv(text,key,opts.get('unit'),opts.get('scale0',False))
+            points,metadata=parse_csv(text,key,opts.get('unit'),opts.get('scale0',False),opts.get('statuses',''))
             return points,metadata,key
         except Exception as exc:
             last=exc
