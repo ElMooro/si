@@ -158,14 +158,15 @@ function briefSectionHtml() {
   const rows = (b.rows || []).map(r => {
     let value = r.value;
     if (r.id === 'earnings') value = `${r.reported ? 'Reported ' : ''}${dayOnly(r.date)}${r.session ? ', ' + r.session : ''}`;
-    const tip = [r.title + ': ' + value, r.sub, r.tip, r.asOf ? 'As of ' + r.asOf : '', 'Click to open the full read.'].filter(Boolean).join('\n');
-    return `<button class="wr br tone-${esc(r.tone || 'none')}" data-brief="${esc(r.id)}" data-href="${esc(r.href)}" title="${esc(tip)}">` +
+    const tip = [r.title + ': ' + value, r.sub, r.tip, r.asOf ? 'As of ' + r.asOf : '', r.chart ? '' : 'Click to open the full read.'].filter(Boolean).join('\n');
+    return `<button class="wr br tone-${esc(r.tone || 'none')}" data-brief="${esc(r.id)}" data-href="${esc(r.href)}"${r.chart ? ` data-chart="${esc(r.chart)}"` : ''} title="${esc(tip + (r.chart ? '\nCtrl+click for the page; click opens ' + r.chart + "'s chart." : ''))}">` +
       `<i></i><span class="wt">${esc(r.title)}</span><span class="wv">${esc(value)}</span>${r.sub ? `<span class="bs">${esc(r.sub)}</span>` : ''}</button>`;
   }).join('');
   const head = `<div class="bhead" title="${esc([b.name, b.sector].filter(Boolean).join(' · '))}"><b>${esc(b.symbol)}</b>${b.name ? `<span>${esc(b.name)}</span>` : ''}</div>`;
   const empty = rows ? '' : `<div class="wsub quiet">The engines have no read on ${esc(b.symbol)} yet.</div>`;
+  const title = b.kind === 'fund' ? 'This fund' : b.kind === 'market' ? 'This market' : 'This stock';
   const foot = `<div class="wfoot"><button data-wact="brief-alert" title="Set a price alert for ${esc(b.symbol)}">Price alert</button><button data-wact="brief-refresh" title="Read the engines again for ${esc(b.symbol)}">Refresh</button></div>`;
-  return sectionHtml('_brief', 'This stock', 'engine', [], { keepEmpty: true, count: (b.rows || []).length, top: head + rows + empty + foot });
+  return sectionHtml('_brief', title, 'engine', [], { keepEmpty: true, count: (b.rows || []).length, top: head + rows + empty + foot });
 }
 function workspacesSectionHtml() {
   const list = S.prefs.workspaces || [];
@@ -328,6 +329,8 @@ document.addEventListener('click', (e) => {
   if (tgt.closest('.paask')) return;
   const wsr = tgt.closest('.wsr');
   if (wsr) { if (tgt.closest('.wsx')) jh.removeWorkspace(wsr.dataset.ws); else jh.openWorkspace(wsr.dataset.ws); return; }
+  const bc = tgt.closest('.wr.br[data-chart]');
+  if (bc && !(e.ctrlKey || e.metaKey)) { jh.newChart(bc.dataset.chart); return; }
   const wh = tgt.closest('.wr[data-href], .wc[data-href], .ev[data-href]');
   if (wh) { jh.open({ type: 'page', href: wh.dataset.href }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   if (tgt.closest('.wsask')) return;

@@ -282,7 +282,7 @@ try {
     for (const a of (await T((t) => t.priceAlerts())).alerts) await T((t, id) => t.removePriceAlert(id), a.id);
   }
 
-  // ---- This stock: the engines' read on the symbol of the chart in view (live per-ticker documents) ----
+  // ---- This stock / fund / market: the engines' read on the symbol of the chart in view (live documents) ----
   {
     await T((t) => t.newChartTab('NVDA'));
     const br = await until(async () => { const b = await T((t) => t.brief()); return b && b.symbol === 'NVDA' && b.rows.length ? b : null; }, 30000, 1000);
@@ -302,9 +302,23 @@ try {
     const instTab = await until(async () => (await T((t) => t.tabs())).tabs.find(t => /institutional-money\.html\?t=NVDA/.test(t.url)), 15000);
     check('a reading opens its page on that stock', !!instTab, instTab && instTab.url);
     check('the brief stays on NVDA while that page is open', (await T((t) => t.briefFor())) === 'NVDA');
+    // a crypto chart reads its whole market: smart money, futures positioning, ETF flows
     await T((t) => t.newChartTab('BTCUSDT'));
-    const gone = await until(async () => (await T((t) => t.briefFor())) === 'BTCUSDT' && !(await T((t) => t.brief())), 15000);
-    check('a crypto chart has no stock readings, so the section goes away', !!gone && (await shell.locator('.bhead').count()) === 0);
+    const mk = await until(async () => { const b = await T((t) => t.brief()); return b && b.kind === 'market' && b.symbol === 'BTCUSDT' ? b : null; }, 30000, 1000);
+    report.briefMarket = mk && mk.rows.map(r => `${r.title}: ${r.value}`);
+    check('a crypto chart shows what the engines say about the Bitcoin market', !!mk && mk.name === 'Bitcoin' && mk.rows.some(r => r.id === 'positioning') && mk.rows.some(r => r.id === 'flows'), report.briefMarket);
+    await sleep(500);
+    check('the menu calls it This market', /This market/i.test(await shell.locator('.sec[data-sec="_brief"] .sec-h').textContent()));
+    await windowShot('12-this-market');
+    // a fund: money in and out and the market it belongs to
+    await T((t) => t.newChartTab('GLD'));
+    const fd = await until(async () => { const b = await T((t) => t.brief()); return b && b.kind === 'fund' && b.symbol === 'GLD' ? b : null; }, 30000, 1000);
+    report.briefFund = fd && fd.rows.map(r => `${r.title}: ${r.value}`);
+    check('a fund chart shows its money in and out and its market', !!fd && fd.rows.some(r => r.id === 'flows') && fd.rows.some(r => r.id === 'market' && /Gold/.test(r.value)), report.briefFund);
+    // a series the engines don't read has no section
+    await T((t) => t.newChartTab('FRED:DGS10'));
+    const gone = await until(async () => /DGS10/.test(await T((t) => t.briefFor())) && !(await T((t) => t.brief())), 15000);
+    check('a chart the engines have no read on has no section', !!gone && (await shell.locator('.bhead').count()) === 0);
   }
 
   // ---- back to the chart with Ctrl+H, menu collapse ----

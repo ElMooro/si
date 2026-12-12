@@ -105,8 +105,92 @@ test('the brief fetches once per symbol, follows the newest symbol and rebuilds 
   const r = sb.rebuild();
   assert.strictEqual(r.rows.find(x => x.id === 'earnings').date, '2026-12-17');
   assert.strictEqual(shown[shown.length - 1], r);
-  // A symbol with no engine documents (crypto, an index) clears the brief.
+  // A symbol the engines don't read (and with no market list) clears the brief.
   await sb.show('BTCUSDT');
   assert.strictEqual(sb.state(), null);
   assert.strictEqual(shown[shown.length - 1], null);
+});
+
+// Shapes copied from data/smart-money-footprints/assets.json and t/<ETF>.json.
+const ASSETS = {
+  as_of: '2026-12-10',
+  leg_labels: { market: { positioning: 'Futures positioning (CFTC)', flows: 'ETF inflows and outflows', tape: 'Tape accumulation of its ETFs', inst13f: '13F managers in its ETFs' } },
+  markets: [
+    { id: 'gold', name: 'Gold', cls: 'metals', score: -5.1, verdict: 'MIXED', buying: ['inst13f'], selling: ['tape'], legs: { tape: { s: -0.7, why: 'tape read -72' } },
+      cot: { t: 'GC', name: 'Gold', date: '2026-12-08', groups: { mm: { label: 'Managed money', net: 98851, pct: 28.04, d4: -13490, p3y: 44.2 }, sw: { label: 'Swap dealers', net: -181784, pct: -51.57, d4: 24857, p3y: 12.8 } }, price: { regime_4w: 'long liquidation' } },
+      flows: { aum: 230.2e9, w5: 367.5e6, w20: -948.3e6, w60: 1e9 }, etfs_n: 17, etfs: [{ t: 'GLD', name: 'SPDR Gold Shares', w20: -682e6, tape: -64.8 }, { t: 'IAU', name: 'iShares Gold Trust', w20: -68e6 }] },
+    { id: 'bitcoin', name: 'Bitcoin', cls: 'crypto', score: -14.6, verdict: 'MIXED', buying: [], selling: [], legs: {},
+      cot: { t: 'BTC', name: 'Bitcoin', date: '2026-12-08', groups: { am: { label: 'Asset managers', net: 1937, pct: 10.21, p3y: 1.9 }, lf: { label: 'Hedge funds', net: -2688, pct: -14.17, p3y: 97.4 } }, price: {} },
+      flows: { aum: 57e9, w5: -420e6, w20: -5.3e9 }, etfs: [] },
+    { id: 'sp500', name: 'S&P 500', cls: 'stocks', score: -9.9, verdict: 'MIXED', cot: { t: 'ES', groups: {} }, flows: { aum: 1e12, w20: 30.7e9 }, etfs: [{ t: 'VOO' }, { t: 'SPY' }] },
+  ],
+};
+const SPY = { kind: 'etf', t: 'SPY', n: 'SPDR S&P 500 ETF Trust', score: -55.9, verdict: 'STRONG SELLING', buying: [], selling: ['flows'],
+  legs: { flows: { s: -0.36, why: 'money out: $4.2B over 20 sessions', label: 'Creations and redemptions' } },
+  fund: { cat: 'Size and Style', aum: 741.8e9, w5: -10.9e9, w20: -4.18e9, fee: 0.09, as_of: '2026-12-10' }, leveraged: false, inverse: false };
+
+test('chart symbols that stand for a market point to it, plain tickers do not', () => {
+  const at = (s) => { const k = B.assetKey(s); const m = B.findMarket(ASSETS, k); return m && m.id; };
+  assert.strictEqual(at('BTCUSDT'), 'bitcoin');
+  assert.strictEqual(at('BINANCE:BTCUSDT'), 'bitcoin');
+  assert.strictEqual(at('BTC-USD'), 'bitcoin');
+  assert.strictEqual(at('GC=F'), 'gold');
+  assert.strictEqual(at('MGC1!'), 'gold');
+  assert.strictEqual(at('XAUUSD'), 'gold');
+  assert.strictEqual(at('^GSPC'), 'sp500');
+  assert.strictEqual(at('MES1!'), 'sp500');
+  for (const s of ['BTC', 'ES', 'NVDA', 'SPY', 'GLD', '']) assert.strictEqual(B.assetKey(s), null, s);
+  assert.strictEqual(B.findMarket(ASSETS, { root: 'ZZ' }), null);
+});
+
+test('a market brief: smart money, futures positioning, ETF flows and its funds', () => {
+  const b = B.buildMarketBrief('GC=F', B.findMarket(ASSETS, { root: 'GC' }), ASSETS);
+  assert.strictEqual(b.kind, 'market');
+  assert.strictEqual(b.name, 'Gold');
+  assert.strictEqual(b.sector, 'Metals');
+  const row = (id) => b.rows.find(r => r.id === id);
+  assert.strictEqual(row('smart').value, 'Mixed, score -5');
+  assert.strictEqual(row('smart').sub, 'buying: 13F managers in its ETFs · selling: Tape accumulation of its ETFs');
+  assert.strictEqual(row('positioning').value, 'Managed money long 28% of open interest');
+  assert.strictEqual(row('positioning').sub, '3-year percentile 44 · 4 weeks: long liquidation');
+  assert.match(row('positioning').tip, /Swap dealers: net -181,784 contracts/);
+  assert.strictEqual(row('flows').value, 'money out $948M over 20 days');
+  assert.strictEqual(row('flows').sub, '5 days +$368M · $230.2B in its ETFs');
+  assert.strictEqual(row('etfs').value, 'GLD, IAU');
+  assert.strictEqual(row('etfs').chart, 'GLD');
+  const btc = B.buildMarketBrief('BTCUSDT', B.findMarket(ASSETS, { id: 'bitcoin' }), ASSETS);
+  const pos = btc.rows.find(r => r.id === 'positioning');
+  assert.strictEqual(pos.value, 'Asset managers long 10% of open interest');
+  assert.match(pos.sub, /^hedge funds short 14% of open interest/);
+  assert.ok(!btc.rows.some(r => r.id === 'etfs'), 'no funds listed, no row');
+});
+
+test('a fund brief: money in and out and the market it belongs to', () => {
+  const b = B.buildBrief('SPY', { smart: SPY, inst: INST, funds: null, assets: ASSETS }, CAL, NOW);
+  assert.strictEqual(b.kind, 'fund');
+  assert.strictEqual(b.sector, 'Size and Style');
+  assert.deepStrictEqual(b.rows.map(r => r.id), ['smart', 'flows', 'market', 'inst']);
+  const row = (id) => b.rows.find(r => r.id === id);
+  assert.strictEqual(row('smart').value, 'Strong selling, score -56');
+  assert.strictEqual(row('flows').value, 'money out $4.2B over 20 days');
+  assert.strictEqual(row('flows').sub, '5 days -$10.9B · $741.8B fund · fee 0.09%');
+  assert.strictEqual(row('market').value, 'S&P 500: Mixed, score -10');
+  assert.strictEqual(row('market').sub, 'its ETFs: money in $30.7B over 20 days');
+  assert.ok(!b.rows.some(r => r.id === 'earnings' || r.id === 'congress'));
+});
+
+test('a market symbol reads the market list once and shows its market', async () => {
+  const asked = [];
+  const sb = new B.SymbolBrief({ fetchDoc: async (p) => { asked.push(p); return p === B.ASSETS_DOC ? ASSETS : (p.endsWith('/SPY.json') && p.includes('smart-money') ? SPY : null); }, now: () => NOW });
+  const b = await sb.show('BINANCE:BTCUSDT');
+  assert.strictEqual(b.symbol, 'BTCUSDT');
+  assert.strictEqual(b.name, 'Bitcoin');
+  await sb.show('GC=F');
+  assert.strictEqual(sb.state().name, 'Gold');
+  assert.strictEqual(asked.filter(p => p === B.ASSETS_DOC).length, 1, 'the market list is cached');
+  const f = await sb.show('SPY');
+  assert.strictEqual(f.kind, 'fund');
+  assert.ok(f.rows.some(r => r.id === 'market'));
+  assert.strictEqual(await sb.show('PL=F'), null, 'a market the engines do not cover clears the brief');
+  assert.strictEqual(sb.state(), null);
 });

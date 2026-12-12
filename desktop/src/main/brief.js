@@ -1,5 +1,5 @@
 'use strict';
-// "This stock": what the site's engines say about the symbol on the chart in view, in the app's menu.
+// "This stock / fund / market": what the site's engines say about the symbol on the chart in view, in the app's menu.
 // It reads the engines' per-ticker documents (smart money footprints, 13F managers, mutual funds) and the
 // catalyst calendar's earnings dates. Each row opens the page that shows the full read. A row whose
 // engine has no document for the symbol is left out; nothing is filled in.
@@ -10,7 +10,9 @@ const DOCS = {
   inst: (t) => `data/institutions/t/${t}.json`,
   funds: (t) => `data/fund-owners/t/${t}.json`,
 };
+const ASSETS_DOC = 'data/smart-money-footprints/assets.json';
 const CACHE_MS = 15 * 60 * 1000;
+const SMFP = '/smart-money-footprints.html';
 
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : (typeof v === 'string' && v.trim() !== '' && isFinite(+v) ? +v : null));
 const str = (v) => (typeof v === 'string' && v.trim() ? v.trim() : '');
@@ -148,12 +150,148 @@ function earningsRow(cal, t, now) {
   return null;
 }
 
+// ---------- funds (ETFs): money in and out, the market they belong to ----------
+function signedMoney(v) { return v == null ? '' : (v >= 0 ? '+' : '') + money(v); }
+function flowValue(w20) {
+  if (w20 == null) return '';
+  return w20 >= 0 ? `money in ${money(w20)} over 20 days` : `money out ${money(-w20)} over 20 days`;
+}
+function fundFlowRow(d, t) {
+  const f = d && d.fund;
+  if (!f || num(f.w20) == null) return null;
+  const fee = num(f.fee);
+  return {
+    id: 'flows', title: 'Creations and redemptions', tone: f.w20 > 0 ? 'good' : f.w20 < 0 ? 'bad' : '',
+    value: flowValue(f.w20),
+    sub: [num(f.w5) != null ? `5 days ${signedMoney(f.w5)}` : '', num(f.aum) ? `${money(f.aum)} fund` : '', fee != null ? `fee ${fee.toFixed(2)}%` : ''].filter(Boolean).join(' · '),
+    tip: [num(f.w60) != null ? `60 days ${signedMoney(f.w60)}` : '', num(f.p20) != null ? `20 days = ${f.p20 > 0 ? '+' : ''}${f.p20.toFixed(2)}% of the fund` : '', str(f.issuer), str(f.cat), str(f.focus)].filter(Boolean).join('\n'),
+    href: `${SMFP}?t=${encodeURIComponent(t)}`, asOf: str(f.as_of),
+  };
+}
+function marketOfEtf(assets, t) {
+  const list = assets && Array.isArray(assets.markets) ? assets.markets : [];
+  return list.find(m => Array.isArray(m.etfs) && m.etfs.some(e => e && str(e.t).toUpperCase() === t)) || null;
+}
+function memberRow(m) {
+  if (!m || !str(m.verdict)) return null;
+  return {
+    id: 'market', title: 'Its market', tone: verdictTone(m.verdict),
+    value: `${str(m.name)}: ${sentence(m.verdict)}${num(m.score) != null ? `, score ${m.score > 0 ? '+' : ''}${m.score.toFixed(0)}` : ''}`,
+    sub: m.flows && num(m.flows.w20) != null && num(m.flows.aum) ? `its ETFs: ${flowValue(m.flows.w20)}` : '',
+    tip: legWhy(m), href: `${SMFP}#fp-assets`,
+  };
+}
+
+// ---------- markets (crypto, metals, energy, farm goods, indices, bonds, currencies, VIX) ----------
+// Chart symbols that stand for a whole market rather than one company or fund.
+const ALIAS = {
+  SPX: 'sp500', '^GSPC': 'sp500', GSPC: 'sp500', US500: 'sp500', SPX500: 'sp500', '^SPX': 'sp500',
+  NDX: 'nasdaq', '^NDX': 'nasdaq', NAS100: 'nasdaq', US100: 'nasdaq', '^IXIC': 'nasdaq', IXIC: 'nasdaq', COMP: 'nasdaq',
+  RUT: 'russell', '^RUT': 'russell', US2000: 'russell',
+  DJI: 'dow', '^DJI': 'dow', US30: 'dow', DJIA: 'dow',
+  DXY: 'dollar', 'DX-Y.NYB': 'dollar', '^DXY': 'dollar', USDX: 'dollar',
+  VIX: 'vix', '^VIX': 'vix',
+  GOLD: 'gold', XAUUSD: 'gold', SILVER: 'silver', XAGUSD: 'silver', XPTUSD: 'platinum', PLATINUM: 'platinum', XPDUSD: 'palladium', PALLADIUM: 'palladium',
+  COPPER: 'copper', XCUUSD: 'copper', USOIL: 'crude', WTI: 'crude', XTIUSD: 'crude', UKOIL: 'crude', BRENT: 'crude', XBRUSD: 'crude', NATGAS: 'natgas', NGAS: 'natgas', XNGUSD: 'natgas',
+  EURUSD: 'euro', USDJPY: 'yen', JPYUSD: 'yen', GBPUSD: 'pound', USDCHF: 'franc', AUDUSD: 'aussie', USDCAD: 'loonie', USDMXN: 'peso',
+  US10Y: 'ust_10y', '^TNX': 'ust_10y', TNX: 'ust_10y', US02Y: 'ust_2y', US2Y: 'ust_2y', US30Y: 'ust_30y', '^TYX': 'ust_30y', TYX: 'ust_30y',
+};
+const CRYPTO = { BTC: 'bitcoin', XBT: 'bitcoin', ETH: 'ether', SOL: 'solana', XRP: 'xrp' };
+// Micro and mini contracts track the same market as the big one.
+const ROOT_ALIAS = { MES: 'ES', MNQ: 'NQ', M2K: 'RTY', MYM: 'YM', MGC: 'GC', SIL: 'SI', QM: 'CL', MCL: 'CL', BZ: 'CL', QG: 'NG', MBT: 'BTC', MET: 'ETH', VXM: 'VX', '6EM': '6E' };
+// What a chart symbol points to, before the market list is read: { id } or { root }.
+function assetKey(sym) {
+  const s = String(sym || '').trim().toUpperCase().replace(/^[A-Z_]+:/, '').replace(/\.P$/, '');
+  if (!s) return null;
+  if (ALIAS[s]) return { id: ALIAS[s] };
+  // A coin needs its quote currency (BTC alone is also a fund's ticker): BTCUSDT, BTC-USD, BTC/USD, ETHUSD.P
+  const c = /^(BTC|XBT|ETH|SOL|XRP)[-/]?(USDT|USDC|USD|BUSD|FDUSD|EUR|PERP)$/.exec(s);
+  if (c) return { id: CRYPTO[c[1]] };
+  const f = /^([A-Z0-9]{1,3}?)(=F|[12]!)$/.exec(s);
+  if (f) return { root: ROOT_ALIAS[f[1]] || f[1] };
+  return null;
+}
+function findMarket(assets, key) {
+  const list = assets && Array.isArray(assets.markets) ? assets.markets : [];
+  if (!key) return null;
+  if (key.id) return list.find(m => m.id === key.id) || null;
+  return list.find(m => m.cot && str(m.cot.t).toUpperCase() === key.root) || null;
+}
+function verdictTone(v) { const u = String(v || '').toUpperCase(); return /BUY|ACCUM/.test(u) ? 'good' : /SELL|DISTRIB/.test(u) ? 'bad' : 'warn'; }
+function legWhy(m) { return Object.values(m && m.legs || {}).map(l => l && str(l.why)).filter(Boolean).join('\n'); }
+function marketSmartRow(m, labels) {
+  if (!m || !str(m.verdict)) return null;
+  const name = (k) => (labels && labels[k]) || k;
+  const buying = Array.isArray(m.buying) ? m.buying.map(name) : [], selling = Array.isArray(m.selling) ? m.selling.map(name) : [];
+  return {
+    id: 'smart', title: 'Smart money', tone: verdictTone(m.verdict),
+    value: [sentence(m.verdict), num(m.score) != null ? `score ${m.score > 0 ? '+' : ''}${m.score.toFixed(0)}` : ''].filter(Boolean).join(', '),
+    sub: [buying.length ? `buying: ${buying.join(', ')}` : '', selling.length ? `selling: ${selling.join(', ')}` : ''].filter(Boolean).join(' · '),
+    tip: legWhy(m), href: `${SMFP}#fp-assets`,
+  };
+}
+function sideText(g) {
+  const pct = num(g.pct);
+  if (pct == null) return '';
+  return `${pct >= 0 ? 'long' : 'short'} ${Math.abs(pct).toFixed(0)}% of open interest`;
+}
+function positioningRow(m) {
+  const c = m && m.cot, g = c && c.groups;
+  if (!g) return null;
+  // Commodity reports: managed money (hedge funds and CTAs). Financial reports: asset managers, then hedge funds.
+  const main = g.mm || g.am, second = g.mm ? null : g.lf;
+  if (!main || num(main.pct) == null) return null;
+  const p3 = num(main.p3y);
+  const regime = c.price && str(c.price.regime_4w);
+  return {
+    id: 'positioning', title: `Futures positioning, ${str(c.name) || str(c.t)}`, tone: '',
+    value: `${str(main.label)} ${sideText(main)}`,
+    sub: [second && num(second.pct) != null ? `${str(second.label).toLowerCase()} ${sideText(second)}` : '', p3 != null ? `3-year percentile ${p3.toFixed(0)}` : '', regime ? `4 weeks: ${regime}` : ''].filter(Boolean).join(' · '),
+    tip: Object.values(g).map(x => x && `${str(x.label)}: net ${count(x.net)} contracts (${num(x.pct) != null ? x.pct.toFixed(1) + '%' : '?'} of open interest), 4 weeks ${signed(x.d4)}${num(x.p3y) != null ? ', 3-year percentile ' + x.p3y.toFixed(0) : ''}`).filter(Boolean).join('\n') + `\nCFTC report for the week of ${str(c.date)}`,
+    href: '/cftc.html', asOf: str(c.date),
+  };
+}
+function marketFlowRow(m) {
+  const f = m && m.flows;
+  if (!f || !num(f.aum) || num(f.w20) == null) return null;
+  return {
+    id: 'flows', title: 'ETF inflows and outflows', tone: f.w20 > 0 ? 'good' : f.w20 < 0 ? 'bad' : '',
+    value: flowValue(f.w20),
+    sub: [num(f.w5) != null ? `5 days ${signedMoney(f.w5)}` : '', `${money(f.aum)} in its ETFs`].filter(Boolean).join(' · '),
+    tip: num(f.w60) != null ? `60 days ${signedMoney(f.w60)}` : '', href: `${SMFP}#fp-flows`,
+  };
+}
+function etfListRow(m) {
+  const list = m && Array.isArray(m.etfs) ? m.etfs.filter(e => e && str(e.t)) : [];
+  if (!list.length) return null;
+  return {
+    id: 'etfs', title: 'Its biggest ETFs', tone: '',
+    value: list.slice(0, 4).map(e => e.t).join(', '),
+    sub: `${num(m.etfs_n) || list.length} funds tracked`,
+    tip: list.slice(0, 8).map(e => `${e.t}  ${str(e.name)}: ${num(e.w20) != null ? '20 days ' + signedMoney(e.w20) : ''}${num(e.tape) != null ? ', tape ' + e.tape.toFixed(0) : ''}`).join('\n'),
+    href: `${SMFP}?t=${encodeURIComponent(list[0].t)}`, chart: list[0].t,
+  };
+}
+const CLASS_NAME = { metals: 'Metals', energy: 'Energy', farm: 'Farm goods', commodities: 'Commodities', crypto: 'Crypto', stocks: 'Stock index', bonds: 'Bonds', currencies: 'Currency', volatility: 'Volatility', real_estate: 'Real estate' };
+function buildMarketBrief(sym, m, assets) {
+  const labels = assets && assets.leg_labels && assets.leg_labels.market;
+  const rows = [marketSmartRow(m, labels), positioningRow(m), marketFlowRow(m), etfListRow(m)].filter(Boolean);
+  return { symbol: sym, kind: 'market', name: str(m.name), sector: CLASS_NAME[m.cls] || sentence(str(m.cls)), rows, asOf: str(assets && assets.as_of) };
+}
+
 function buildBrief(t, docs, cal, now) {
-  const rows = [smartRow(docs.smart, t), tapeRow(docs.smart, t), instRow(docs.inst, t), fundsRow(docs.funds, t), shortRow(docs.smart, t), congressRow(docs.smart, t), earningsRow(cal, t, now)].filter(Boolean);
+  const isEtf = !!(docs.smart && docs.smart.kind === 'etf');
+  const rows = isEtf
+    ? [smartRow(docs.smart, t), fundFlowRow(docs.smart, t), memberRow(marketOfEtf(docs.assets, t)), tapeRow(docs.smart, t), instRow(docs.inst, t), fundsRow(docs.funds, t), shortRow(docs.smart, t)]
+    : [smartRow(docs.smart, t), tapeRow(docs.smart, t), instRow(docs.inst, t), fundsRow(docs.funds, t), shortRow(docs.smart, t), congressRow(docs.smart, t), earningsRow(cal, t, now)];
   const src = docs.smart || docs.inst || docs.funds || {};
   const name = str(src.n || src.name) || (docs.funds && docs.funds.summary && str(docs.funds.summary.n)) || '';
-  const sector = str(src.ind || src.industry || src.sec || src.sector);
-  return { symbol: t, name, sector, rows };
+  let sector = str(src.ind || src.industry || src.sec || src.sector);
+  if (isEtf) {
+    const f = docs.smart.fund || {};
+    sector = [str(f.cat) || 'Fund', docs.smart.leveraged ? 'leveraged' : '', docs.smart.inverse ? 'inverse' : ''].filter(Boolean).join(', ');
+  }
+  return { symbol: t, kind: isEtf ? 'fund' : 'stock', name, sector, rows: rows.filter(Boolean) };
 }
 
 class SymbolBrief {
@@ -164,26 +302,43 @@ class SymbolBrief {
     this.log = log || (() => {});
     this.now = now || (() => Date.now());
     this.cache = new Map();   // t -> { at, docs }
+    this.assets = null;       // { at, doc } the market list, shared by every symbol
     this.current = null;      // the brief shown
     this.want = '';
   }
   state() { return this.current; }
+  async marketList(force) {
+    if (!force && this.assets && this.now() - this.assets.at < CACHE_MS) return this.assets.doc;
+    const doc = await this.fetchDoc(ASSETS_DOC);
+    if (doc || !this.assets) this.assets = { at: this.now(), doc };
+    return this.assets.doc;
+  }
+  set(b) { this.current = b; this.onChange(b); return b; }
   async show(sym) {
-    const t = briefSymbol(sym);
-    this.want = t;
-    if (!t) { if (this.current) { this.current = null; this.onChange(null); } return null; }
+    const raw = String(sym || '').trim().toUpperCase();
+    const key = assetKey(raw);
+    const t = key ? '' : briefSymbol(raw);
+    const want = key ? 'm:' + raw : t;
+    this.want = want;
+    if (!want) { if (this.current) this.set(null); return null; }
+    if (key) {
+      const assets = await this.marketList();
+      if (this.want !== want) return null;
+      const m = findMarket(assets, key);
+      if (!m) { if (this.current) this.set(null); return null; }
+      return this.set(buildMarketBrief(raw.replace(/^[A-Z_]+:/, ''), m, assets));
+    }
     let hit = this.cache.get(t);
     if (!hit || this.now() - hit.at > CACHE_MS) {
       const docs = {};
       await Promise.all(Object.keys(DOCS).map(async k => { docs[k] = await this.fetchDoc(DOCS[k](t)); }));
+      if (docs.smart && docs.smart.kind === 'etf') docs.assets = await this.marketList();
       hit = { at: this.now(), docs };
       this.cache.set(t, hit);
       if (this.cache.size > 60) this.cache.delete(this.cache.keys().next().value);
     }
     if (this.want !== t) return null;   // the user moved on while this was loading
-    this.current = buildBrief(t, hit.docs, this.calendar(), this.now());
-    this.onChange(this.current);
-    return this.current;
+    return this.set(buildBrief(t, hit.docs, this.calendar(), this.now()));
   }
   // The calendar arrives on its own clock: rebuild the brief shown when it changes (no new fetch).
   rebuild() {
@@ -191,11 +346,15 @@ class SymbolBrief {
     if (!hit || !this.current || this.current.symbol !== this.want) return null;
     const next = buildBrief(this.want, hit.docs, this.calendar(), this.now());
     if (JSON.stringify(next) === JSON.stringify(this.current)) return this.current;
-    this.current = next;
-    this.onChange(next);
-    return next;
+    return this.set(next);
   }
-  refresh() { if (this.want) { this.cache.delete(this.want); return this.show(this.want); } return Promise.resolve(null); }
+  refresh() {
+    if (!this.want) return Promise.resolve(null);
+    const sym = this.want.startsWith('m:') ? this.want.slice(2) : this.want;
+    this.cache.delete(this.want);
+    this.assets = null;
+    return this.show(sym);
+  }
 }
 
-module.exports = { SymbolBrief, briefSymbol, buildBrief, smartRow, tapeRow, instRow, fundsRow, shortRow, congressRow, earningsRow, money, quarterOf, DOCS };
+module.exports = { SymbolBrief, briefSymbol, assetKey, findMarket, buildBrief, buildMarketBrief, smartRow, tapeRow, instRow, fundsRow, shortRow, congressRow, earningsRow, fundFlowRow, memberRow, marketOfEtf, positioningRow, marketFlowRow, etfListRow, money, quarterOf, DOCS, ASSETS_DOC };
