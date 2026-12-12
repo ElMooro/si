@@ -24,7 +24,9 @@ def period_end(period):
     return date.fromisoformat(period)
 
 
-def parse_csv(text,flow_key):
+def parse_csv(text,flow_key,declared_unit=None,scale0=False):
+    """declared_unit fills an empty UNIT column (ECB HICP/INW/EST/MNA csv leave it blank); scale0 ignores a
+    UNIT_MULT the publisher sets on a growth rate (MNA marks its % growth with UNIT_MULT=1)."""
     rows={};units=set();multipliers=set();frequencies=set();statuses=set();skipped=0
     for row in csv.DictReader(io.StringIO(text.lstrip('\ufeff'))):
         period=row.get('TIME_PERIOD','').strip();raw=row.get('OBS_VALUE','').strip()
@@ -35,7 +37,8 @@ def parse_csv(text,flow_key):
         status=row.get('OBS_STATUS','').strip();statuses.add(status)
         if status not in ('','A','E','P'):
             skipped+=1;continue
-        unit=row.get('UNIT','').strip();mult=row.get('UNIT_MULT','').strip();freq=row.get('FREQ','').strip()
+        unit=row.get('UNIT','').strip() or (declared_unit or '');mult=row.get('UNIT_MULT','').strip() or ('0' if declared_unit else '');freq=row.get('FREQ','').strip()
+        if scale0:mult='0'
         if not unit or not mult or freq not in FREQUENCIES:raise ValueError('unit scale or frequency missing')
         multiplier=int(mult)
         if not -9<=multiplier<=12:raise ValueError('unsupported scale')
@@ -54,7 +57,8 @@ def parse_csv(text,flow_key):
         'unit':'EUR_bn' if flow_key.startswith('ILM/') else next(iter(units)),
         'source_unit':next(iter(units)),'source_unit_multipliers':sorted(multipliers),
         'frequency':FREQUENCIES[next(iter(frequencies))],
-        'conversion':'OBS_VALUE * 10^(UNIT_MULT-9)' if flow_key.startswith('ILM/') else 'OBS_VALUE * 10^UNIT_MULT',
+        'conversion':'OBS_VALUE * 10^(UNIT_MULT-9)' if flow_key.startswith('ILM/') else 'OBS_VALUE (publisher scale ignored for a growth rate)' if scale0 else 'OBS_VALUE * 10^UNIT_MULT',
+        'unit_declared_by_engine':bool(declared_unit),
         'observation_statuses':sorted(statuses),'excluded_status_rows':skipped}
 
 
@@ -74,7 +78,7 @@ def summarize(sid,label,points,metadata,source,today=None):
     sample=vals[-260:];sd=statistics.pstdev(sample) if len(sample)>=26 else 0
     live=q['status']=='fresh'
     return {'id':sid,'label':label,'methodology_version':METHOD,'flow_key':source,
-            'source_url':'https://data.ecb.europa.eu/data/datasets/'+source.split('/')[0]+'/'+source.replace('/','.',1) if source.startswith(('ILM/','CISS/','EXR/','STS/','LFSI/','MNA/','BSI/','MIR/','ICP/')) else source,
+            'source_url':'https://data.ecb.europa.eu/data/datasets/'+source.split('/')[0]+'/'+source.replace('/','.',1) if source.startswith(('ILM/','CISS/','EXR/','STS/','STBS/','LFSI/','MNA/','BSI/','MIR/','ICP/','HICP/','INW/','FM/','EST/','YC/','IRS/','SPF/')) else source,
             'generated_at':datetime.now(timezone.utc).isoformat(),'freq':metadata['frequency'],
             'unit':metadata['unit'],'source_metadata':metadata,'quality':q,
             'latest':round(vals[-1],5) if live else None,'last_observed_value':round(vals[-1],5),

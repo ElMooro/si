@@ -73,5 +73,46 @@ class Measurements(unittest.TestCase):
         self.assertEqual(rows['old_assets']['quality']['status'],'unvalidated')
         self.assertEqual(manifest['quality']['status'],'partial')
 
+    def test_declared_unit_and_growth_scale(self):
+        text='TIME_PERIOD,OBS_VALUE,FREQ,UNIT,UNIT_MULT,OBS_STATUS\n2026-Q3,1.286,Q,,1,A\n'
+        pts,meta=parse_csv(text,'MNA/Q.Y.I10.test','PCCH',True)
+        self.assertEqual(pts,[['2026-Q3',1.286]]);self.assertEqual(meta['unit'],'PCCH');self.assertTrue(meta['unit_declared_by_engine'])
+        with self.assertRaises(ValueError):parse_csv(text,'MNA/Q.Y.I10.test')
+
+    def _engine(self,writes):
+        import json
+        fake=types.SimpleNamespace(
+            put_object=lambda **kw:writes.update({kw['Key']:json.loads(kw['Body'])}),
+            get_paginator=lambda *a:types.SimpleNamespace(paginate=lambda **kw:[{'Contents':[]}]),
+            get_object=lambda **kw:None)
+        with patch.dict(sys.modules,{'boto3':types.SimpleNamespace(client=lambda *a,**kw:fake)}):
+            spec=importlib.util.spec_from_file_location('ecb_handler_test2',SOURCE/'lambda_function.py')
+            e=importlib.util.module_from_spec(spec);spec.loader.exec_module(e)
+        return e
+
+    def test_candidate_falls_back_to_eurostat_and_spreads_are_derived(self):
+        writes={};e=self._engine(writes)
+        csv_de=HEADER+'2026-10,3.2,M,PC,0,A,\n2026-11,3.3,M,PC,0,A,\n'
+        csv_it=HEADER+'2026-10,4.4,M,PC,0,A,\n2026-11,4.5,M,PC,0,A,\n'
+        texts={'IRS/de':csv_de,'IRS/it':csv_it}
+        series=[(['STBS/missing','eurostat:sts_trtu_m?geo=EA21'],'retail_turnover','Retail',{'unit':'index_2021_100'}),
+                ('IRS/de','lt10y_de','DE'),('IRS/it','lt10y_it','IT')]
+        with patch.object(e,'SERIES',series),patch.object(e,'EUROSTAT_CONF',[]),patch.object(e,'SPREADS',{'it_de_10y_bp':('lt10y_it','Italy')}),\
+             patch.object(e,'CAPTURE',{'lt10y_de','lt10y_it'}),patch.object(e,'fetch_csv',side_effect=lambda k:texts.get(k)),\
+             patch.object(e,'fetch_eurostat_url',return_value=[['2026-09',103.9],['2026-10',104.3]]):
+            e.lambda_handler()
+        rows={r['id']:r for r in writes['data/ecb-hist/_manifest.json']['series']}
+        self.assertIn('eurostat',rows['retail_turnover']['source_url'])
+        self.assertEqual(writes['data/ecb-hist/it_de_10y_bp.json']['points'],[['2026-10',120.0],['2026-11',120.0]])
+        self.assertEqual(rows['it_de_10y_bp']['unit'],'basis_points')
+
+    def test_euribor_ois_uses_monthly_average_of_compounded_estr(self):
+        e=self._engine({})
+        out=e.derived_series({'euribor_3m':[['2026-11',2.8]],'estr_3m_compounded':[['2026-11-02',2.4],['2026-11-03',2.6]],
+                              'yc_1y':[['2026-12-10',2.0]],'yc_2y':[['2026-12-10',3.0]]})
+        rows={r[0]:r[2] for r in out}
+        self.assertEqual(rows['euribor_ois_bp'],[['2026-11',30.0]])
+        self.assertAlmostEqual(rows['yc_1y1y'][0][1],4.0098,places=3)
+
 
 if __name__=='__main__':unittest.main()
