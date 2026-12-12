@@ -1,0 +1,25 @@
+{
+ "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
+  "note": "2026-12-12: the symbol directory serves eia:<id> (EIA series library) and lib:<provider>/<id> (files-only providers) from data/library/: two imports, two provider names, two /search branches, two cache times and one RESOLVERS.update line. Nothing else changed.",
+  "after_sha256": "cc22187bffad71097a078f1901c828de9d03424b45d9fe79638104931baec880",
+  "before_sha256": "75b2e476db1634b4a410e47931d300cc386967f9c12771f69fa1d4018b0d4a53",
+  "edits": [
+   {
+    "before": "import regional_fed\nfrom directory_resident import load as resident_load, evidence as resident_evidence\n",
+    "after": "import regional_fed\nimport eia_series\nimport provider_series\nfrom directory_resident import load as resident_load, evidence as resident_evidence\n"
+   },
+   {
+    "before": "PROV_NAME = {\"ustpar\": \"US Treasury\", \"official-yields\": \"Official yields\", \"fred\": \"FRED\", \"ecb\": \"ECB\", \"eurostat\": \"Eurostat\", \"oecd\": \"OECD\", \"bis\": \"BIS\", \"imf\": \"IMF\", \"boj\": \"BoJ\",\n",
+    "after": "PROV_NAME = {\"lib\": \"Data library\", \"eia\": \"EIA\", \"ustpar\": \"US Treasury\", \"official-yields\": \"Official yields\", \"fred\": \"FRED\", \"ecb\": \"ECB\", \"eurostat\": \"Eurostat\", \"oecd\": \"OECD\", \"bis\": \"BIS\", \"imf\": \"IMF\", \"boj\": \"BoJ\",\n"
+   },
+   {
+    "before": "        return dict(bis_reviewed_series.directory(q or \"\", max(1, min(int(limit), 200))), q=q)\n    if prov == \"cftc\" or (not prov and re.match(r\"^(?:COT[23]?|cftc):\", str(q or \"\"), re.I)):\n",
+    "after": "        return dict(bis_reviewed_series.directory(q or \"\", max(1, min(int(limit), 200))), q=q)\n    if prov == \"lib\" or (not prov and str(q or \"\").lower().startswith(\"lib:\")) or (prov and prov in provider_series.providers(s3, BUCKET)):\n        found = provider_series.directory(q or \"\", max(1, min(int(limit), 200)), s3, BUCKET, None if prov in (None, \"lib\") else prov)\n        if kind and kind != \"series\":\n            found.update(rows=[], total=0)\n        return found\n    if prov == \"eia\" or (not prov and str(q or \"\").lower().startswith(\"eia:\")):\n        found = eia_series.directory(q or \"\", max(1, min(int(limit), 200)), s3, BUCKET)\n        if kind and kind != \"series\":\n            found.update(rows=[], total=0)\n        return found\n    if prov == \"cftc\" or (not prov and re.match(r\"^(?:COT[23]?|cftc):\", str(q or \"\"), re.I)):\n"
+   },
+   {
+    "before": "             \"worldbank\": 86400, \"treasury\": 6 * 3600, \"boe\": 86400, \"census\": 86400, \"bls\": 86400}\n",
+    "after": "             \"worldbank\": 86400, \"treasury\": 6 * 3600, \"boe\": 86400, \"census\": 86400, \"bls\": 86400, \"eia\": 6 * 3600, \"lib\": 6 * 3600}\n# Library-built series (EIA shards, files-only providers) resolve from data/library/; registered beside the native adapters, not among them.\nRESOLVERS.update({\"eia\": lambda s, r, d: eia_series.fetch(s, s3, BUCKET, _result), \"lib\": lambda s, r, d: provider_series.fetch(s, s3, BUCKET, _result)})\n"
+   }
+  ]
+ }
+}

@@ -182,7 +182,9 @@ test('a phone: a wide table scrolls inside its own box, and the seven sections k
   const ids = [...page.matchAll(/<section id="([^"]+)">/g)].map((m) => m[1]);
   assert.deepEqual(ids, ['s-glance', 's-map', 's-sheet', 'gm-board', 's-regions', 's-table', 's-method']);
   const reg = JSON.parse(read('config/section-registry.json')).pages['global-markets'];
-  assert.deepEqual(reg.sections.map((s) => [s.n, s.key]), ids.map((id, i) => [String(i + 1), id]), 'the registry numbers them in reading order');
+  // The nightly section crawl appends blocks drawn under the page's own sections (the long view, engine data); the page's seven keep 1 to 7.
+  assert.deepEqual(reg.sections.slice(0, ids.length).map((s) => [s.n, s.key]), ids.map((id, i) => [String(i + 1), id]), 'the registry numbers them in reading order');
+  assert.deepEqual(reg.sections.slice(ids.length).map((s) => s.n), reg.sections.slice(ids.length).map((s, i) => String(ids.length + i + 1)), 'appended blocks come after the seven, in order');
 });
 
 test('against the Bund is worked out from the two yields, never read from a field of that name', () => {

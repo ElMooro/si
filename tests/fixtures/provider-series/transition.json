@@ -1,29 +1,29 @@
 {
- "purpose": "2026-12-12: justhodl-symdir serves series of files-only providers from the data library (data/library/x/, ids lib:<provider>/<id>): provider_series import, provider name, /search branch, resolver and cache time. Nothing else in the module changed.",
+ "purpose": "2026-12-12: justhodl-symdir serves series of files-only providers from the data library (data/library/x/, ids lib:<provider>/<id>): provider_series import, provider name, /search branch, resolver and cache time. The eia and lib resolvers are registered with RESOLVERS.update beside the native adapters. Nothing else in the module changed.",
  "changes": {
   "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
    "before_sha256": "711f7b8f63b6ee8e702ee832984ade9d0ecc16a01e32829c863a7edc9e7f18c8",
-   "after_sha256": "57453f9958bca71b8a85fb42a18ea9f72ba0944aaa2b576b5ec3425aab80d8dc",
+   "after_sha256": "cc22187bffad71097a078f1901c828de9d03424b45d9fe79638104931baec880",
    "replacements": [
     {
-     "before": "import eia_series\n",
-     "after": "import eia_series\nimport provider_series\n"
+     "before": "import eia_series\nfrom directory_resident import load as resident_load, evidence as resident_evidence\n",
+     "after": "import eia_series\nimport provider_series\nfrom directory_resident import load as resident_load, evidence as resident_evidence\n"
     },
     {
-     "before": "PROV_NAME = {\"eia\": \"EIA\", ",
-     "after": "PROV_NAME = {\"lib\": \"Data library\", \"eia\": \"EIA\", "
+     "before": "PROV_NAME = {\"eia\": \"EIA\", \"ustpar\": \"US Treasury\", \"official-yields\": \"Official yields\", \"fred\": \"FRED\", \"ecb\": \"ECB\", \"eurostat\": \"Eurostat\", \"oecd\": \"OECD\", \"bis\": \"BIS\", \"imf\": \"IMF\", \"boj\": \"BoJ\",\n",
+     "after": "PROV_NAME = {\"lib\": \"Data library\", \"eia\": \"EIA\", \"ustpar\": \"US Treasury\", \"official-yields\": \"Official yields\", \"fred\": \"FRED\", \"ecb\": \"ECB\", \"eurostat\": \"Eurostat\", \"oecd\": \"OECD\", \"bis\": \"BIS\", \"imf\": \"IMF\", \"boj\": \"BoJ\",\n"
     },
     {
-     "before": "    if prov == \"eia\" or (not prov and str(q or \"\").lower().startswith(\"eia:\")):",
-     "after": "    if prov == \"lib\" or (not prov and str(q or \"\").lower().startswith(\"lib:\")) or (prov and prov in provider_series.providers(s3, BUCKET)):\n        found = provider_series.directory(q or \"\", max(1, min(int(limit), 200)), s3, BUCKET, None if prov in (None, \"lib\") else prov)\n        if kind and kind != \"series\":\n            found.update(rows=[], total=0)\n        return found\n    if prov == \"eia\" or (not prov and str(q or \"\").lower().startswith(\"eia:\")):"
+     "before": "        return dict(bis_reviewed_series.directory(q or \"\", max(1, min(int(limit), 200))), q=q)\n    if prov == \"eia\" or (not prov and str(q or \"\").lower().startswith(\"eia:\")):\n",
+     "after": "        return dict(bis_reviewed_series.directory(q or \"\", max(1, min(int(limit), 200))), q=q)\n    if prov == \"lib\" or (not prov and str(q or \"\").lower().startswith(\"lib:\")) or (prov and prov in provider_series.providers(s3, BUCKET)):\n        found = provider_series.directory(q or \"\", max(1, min(int(limit), 200)), s3, BUCKET, None if prov in (None, \"lib\") else prov)\n        if kind and kind != \"series\":\n            found.update(rows=[], total=0)\n        return found\n    if prov == \"eia\" or (not prov and str(q or \"\").lower().startswith(\"eia:\")):\n"
     },
     {
-     "before": "             \"eia\": lambda s, r, d: eia_series.fetch(s, s3, BUCKET, _result)}",
-     "after": "             \"eia\": lambda s, r, d: eia_series.fetch(s, s3, BUCKET, _result), \"lib\": lambda s, r, d: provider_series.fetch(s, s3, BUCKET, _result)}"
+     "before": "             \"boj\": r_boj, \"statcan\": r_statcan, \"worldbank\": r_worldbank, \"treasury\": r_treasury, \"boe\": r_boe, \"census\": r_census, \"bls\": r_bls,\n             \"eia\": lambda s, r, d: eia_series.fetch(s, s3, BUCKET, _result)}\n",
+     "after": "             \"boj\": r_boj, \"statcan\": r_statcan, \"worldbank\": r_worldbank, \"treasury\": r_treasury, \"boe\": r_boe, \"census\": r_census, \"bls\": r_bls}\n"
     },
     {
-     "before": "\"census\": 86400, \"bls\": 86400, \"eia\": 6 * 3600}",
-     "after": "\"census\": 86400, \"bls\": 86400, \"eia\": 6 * 3600, \"lib\": 6 * 3600}"
+     "before": "             \"worldbank\": 86400, \"treasury\": 6 * 3600, \"boe\": 86400, \"census\": 86400, \"bls\": 86400, \"eia\": 6 * 3600}\n",
+     "after": "             \"worldbank\": 86400, \"treasury\": 6 * 3600, \"boe\": 86400, \"census\": 86400, \"bls\": 86400, \"eia\": 6 * 3600, \"lib\": 6 * 3600}\n# Library-built series (EIA shards, files-only providers) resolve from data/library/; registered beside the native adapters, not among them.\nRESOLVERS.update({\"eia\": lambda s, r, d: eia_series.fetch(s, s3, BUCKET, _result), \"lib\": lambda s, r, d: provider_series.fetch(s, s3, BUCKET, _result)})\n"
     }
    ]
   }

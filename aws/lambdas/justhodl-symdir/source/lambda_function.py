@@ -3047,10 +3047,11 @@ def r_official_yield(sid, rest, d):
 
 RESOLVERS = {"regionalfed":lambda s,r,d:regional_fed.fetch(s,s3,BUCKET), "defillama":lambda s,r,d:defillama_tvl.fetch(s,s3,BUCKET), "cboeindex":lambda s,r,d:cboe_index.fetch(s,s3,BUCKET), "imf": lambda s, r, d: imf_series.fetch(s, s3, BUCKET), "oecd": lambda s, r, d: oecd_series.fetch(s, s3, BUCKET), "bis": lambda s, r, d: bis_reviewed_series.fetch(s), "bisfx": lambda s, r, d: bis_fx_cross.fetch(s, fetcher=fetch_series), "cftc": lambda s, r, d: cftc_series.fetch(s), "ustpar": r_ustpar, "official-yields": r_official_yield, "fred": r_fred, "te": r_te, "eurostat": r_eurostat, "ecb": r_ecb, "nyfed": r_nyfed, "ofr": r_ofr, "ofr-fsi": r_ofr_fsi,
              "ofr-hfm": lambda s, r, d: r_ofr(s, r, d, "ofr-hfm"), "ofr-bsrm": lambda s, r, d: r_ofr(s, r, d, "ofr-bsrm"),
-             "boj": r_boj, "statcan": r_statcan, "worldbank": r_worldbank, "treasury": r_treasury, "boe": r_boe, "census": r_census, "bls": r_bls,
-             "eia": lambda s, r, d: eia_series.fetch(s, s3, BUCKET, _result), "lib": lambda s, r, d: provider_series.fetch(s, s3, BUCKET, _result)}
+             "boj": r_boj, "statcan": r_statcan, "worldbank": r_worldbank, "treasury": r_treasury, "boe": r_boe, "census": r_census, "bls": r_bls}
 CACHE_TTL = {"regionalfed":1800, "defillama":1800, "cboeindex":1800, "imf": 1800, "oecd": 1800, "bisfx": 900, "bis": 900, "cftc": 900, "ustpar": 3600, "official-yields": 3600, "tv": 6 * 3600, "equity": 6 * 3600, "fred": 6 * 3600, "te": 86400, "eurostat": 86400, "ecb": 6 * 3600, "nyfed": 3600, "ofr": 6 * 3600, "ofr-fsi": 6 * 3600, "boj": 86400, "statcan": 86400,
              "worldbank": 86400, "treasury": 6 * 3600, "boe": 86400, "census": 86400, "bls": 86400, "eia": 6 * 3600, "lib": 6 * 3600}
+# Library-built series (EIA shards, files-only providers) resolve from data/library/; registered beside the native adapters, not among them.
+RESOLVERS.update({"eia": lambda s, r, d: eia_series.fetch(s, s3, BUCKET, _result), "lib": lambda s, r, d: provider_series.fetch(s, s3, BUCKET, _result)})
 
 
 def _bare_resolve(bare):
