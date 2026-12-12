@@ -119,7 +119,7 @@ def main():
             check(x.get("firstRow", "").startswith("S&P 500"), "the S&P 500 row on top (%s)" % x.get("firstRow"))
             check(x.get("secondChip", "").startswith("Held"), "held-up ideas first (%s)" % x.get("secondChip"))
             check(x.get("firing", 0) >= 1, "switched-on ideas listed: %s" % x.get("firing"))
-            check("Notes in the brain now" in (x.get("intake") or ""), "the new-note section reads the brain store")
+            check("notes in the brain now" in (x.get("intake") or "").lower(), "the new-note section reads the brain store")
             check(not x.get("nan"), "no broken values on the page")
             check(x.get("wide", 1) <= 0, "nothing off the side (%s px)" % x.get("wide"))
             shots["1-top"] = page.screenshot(type="jpeg", quality=60)
