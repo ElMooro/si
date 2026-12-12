@@ -217,6 +217,9 @@ function renderSidebar() {
     `<button class="it" data-lib="pages" title="Every page on justhodl.ai">${JHIcon('page')}<span class="lb">All pages</span><span class="n">${c.pages || ix.pages.length}</span></button>` +
     `<button class="it" data-lib="engines" title="Every engine">${JHIcon('engine')}<span class="lb">All engines</span><span class="n">${c.engines || ix.engines.length}</span></button>` +
     `</div>`;
+  // Same menu as last time: leave the DOM alone, so a click in flight still lands.
+  if (h === S.sideHtml && el.childElementCount) { markActive(); return; }
+  S.sideHtml = h;
   const keep = el.scrollTop;
   const typed = document.getElementById('ws-name');
   const typedVal = typed ? typed.value : '';

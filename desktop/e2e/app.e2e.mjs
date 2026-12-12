@@ -73,6 +73,14 @@ try {
   const overlay = () => chartJs("(function(){var o=document.getElementById('ws-overlay');var f=o&&o.querySelector('iframe');return o&&o.classList.contains('on')&&f?f.getAttribute('src')||f.src:''})()");
   const closeDesk = () => chartJs("(function(){var x=document.getElementById('wsx');if(x)x.click();return 1})()");
 
+  // The menu redraws when live data lands; retry a click whose row was swapped out mid-way.
+  async function sideClick(loc) {
+    for (let i = 0; ; i++) {
+      try { await loc.waitFor({ state: 'attached', timeout: 10000 }); await loc.scrollIntoViewIfNeeded({ timeout: 5000 }); await loc.click({ timeout: 5000 }); return; }
+      catch (e) { if (i >= 4) throw e; await sleep(400); }
+    }
+  }
+
   // ---- open a chart desk from the menu (one with a chart button, one without) ----
   const indexFull = JSON.parse(fs.readFileSync(path.join(appDir, 'build', 'app-index.json'), 'utf8'));
   const desks = new Map(indexFull.desks.map(d => [d.key, d]));
@@ -80,8 +88,7 @@ try {
   const noButton = indexFull.desks.find(d => !d.button);
   for (const d of [withButton, noButton]) {
     const sel = `#side-scroll .it[data-id="desk:${d.key}"]`;
-    await shell.locator(sel).first().scrollIntoViewIfNeeded();
-    await shell.locator(sel).first().click();
+    await sideClick(shell.locator(sel).first());
     const src = await until(overlay, 30000);
     const file = d.href.split('?')[0];
     check(`menu opens chart desk "${d.title}" inside the chart`, !!src && src.includes(file), { src, want: file, via: d.button ? 'chart button' : 'workspace' });
@@ -242,7 +249,7 @@ try {
     check('the open tabs save as a named workspace in the menu', (await wsRow.count()) === 1);
     await T((t) => t.openItem({ type: 'page', href: '/engines.html' }, { newTab: true }));
     await sleep(800);
-    await wsRow.scrollIntoViewIfNeeded(); await wsRow.click();
+    await sideClick(wsRow);
     const back = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.length === nTabs ? s : null; }, 15000, 500);
     check('opening the workspace brings back exactly those tabs', !!back, back && back.tabs.map(t => t.url));
     await T((t) => t.removeWorkspace('E2E workspace'));
