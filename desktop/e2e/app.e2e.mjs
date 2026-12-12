@@ -150,6 +150,15 @@ try {
     const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href.split('?')[0]) ? x : null; }, 30000, 700);
     if (!st || st.failed || /404|not found/i.test(st.title)) bad.push({ href, title: st && st.title, failed: st && st.failed });
   }
+  // A page added in the same push as its menu entry may still be on its way to the site: wait for it (up to 8 minutes), then open it once more.
+  for (const b of bad.slice()) {
+    if (!/not found/i.test(b.title || '')) continue;
+    const live = await until(async () => { try { const r = await fetch(report.site + b.href.split('?')[0] + '?t=' + Date.now(), { cache: 'no-store' }); return r.ok; } catch (e) { return false; } }, 480000, 15000);
+    if (!live) continue;
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), b.href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(b.href.split('?')[0]) && !/not found/i.test(x.title) ? x : null; }, 60000, 1000);
+    if (st && !st.failed) bad.splice(bad.indexOf(b), 1);
+  }
   check(`all ${menuPages.length} pages in the menu load`, bad.length === 0, bad);
 
   // ---- chart tabs: a second ticker in its own tab, layouts, the reversal radar, volume in a change view ----
@@ -345,7 +354,7 @@ try {
     await sleep(400);
     const firstBuy = bd && (bd.boards.find(x => x.id === 'buying').rows[0] || {}).t;
     check('the Buying list shows in the menu', (await shell.locator('.sb[data-chart]').count()) > 0 && (await shell.locator('.sb .st').first().textContent()) === firstBuy && (await T((t) => t.prefs())).smBoard === 'buying', firstBuy);
-    await shell.locator('.sec[data-sec="_boards"]').scrollIntoViewIfNeeded();
+    for (let i = 0; i < 4; i++) { try { await shell.locator('.sec[data-sec="_boards"]').scrollIntoViewIfNeeded({ timeout: 5000 }); break; } catch (e) { await sleep(500); } }   // the menu may redraw under it
     await windowShot('13-smart-money');
     await shell.locator('.sb[data-chart]').first().click();
     const opened = await until(async () => (await T((t) => t.briefFor())) === firstBuy, 20000);
