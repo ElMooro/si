@@ -106,7 +106,7 @@ table.ws-table tr.ue-stale td{color:var(--faint)}
 .ue-st.sel{stroke:#F0B429;stroke-width:2.2}
 .ue-stl{fill:#f4efe2;font-family:var(--mono);font-size:9.5px;pointer-events:none;paint-order:stroke;stroke:#0C0B09;stroke-width:2.4px}
 .ue-focus{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr));gap:14px}
-.ue-card table.ws-table{margin-bottom:8px}
+.ue-card{min-width:0}.ue-card .ws-scroll{margin-bottom:8px}.ue-fchart{min-width:0}
 .ue-sheetchart{margin-top:8px}
 </style>
 </head>
@@ -190,7 +190,7 @@ table.ws-table tr.ue-stale td{color:var(--faint)}
 </div>
 <script src="/jh-month-charts.js?v=20261212a"></script>
 <script src="/jh-world-map.js?v=20261129d"></script>
-<script src="/jh-unemployment.js?v=20261212a"></script>
+<script src="/jh-unemployment.js?v=20261212b"></script>
 <script>
   (function () { if (window.JHUnemployment) window.JHUnemployment.mount(window); })();
 </script>

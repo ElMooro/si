@@ -304,12 +304,12 @@
       var r = f.row || {};
       return '<div class="ws-chartwrap ue-card" data-ue-focus="' + esc(f.iso) + '"><h3 class="ws-h4">' + esc(f.name) + ' <span class="ic-dim">' + rate(r.value) + " · " + esc(period(r.period)) + (r.rank ? " · rank #" + r.rank : "") + "</span></h3>" +
         '<p class="ws-note">' + esc(f.note || "") + "</p>" +
-        '<table class="ws-table"><thead><tr><th class="l">Measure</th><th>Latest</th><th>Period</th><th>On the year</th><th>10-year range</th></tr></thead><tbody>' +
+        '<div class="ws-scroll"><table class="ws-table"><thead><tr><th class="l">Measure</th><th>Latest</th><th>Period</th><th>On the year</th><th>10-year range</th></tr></thead><tbody>' +
         (f.measures || []).map(function (m) {
           var good = /participation|adequately/i.test(m.name) ? "up" : "down", th = /thousands/i.test(m.name), f = th ? count : function (v) { return rate(v); };
           return '<tr><td class="l">' + esc(m.name) + "</td><td><b>" + f(m.value) + "</b></td><td>" + esc(period(m.period)) + '</td><td class="' + moveTone(th ? m.chg_12m / 50 : m.chg_12m, good) + '">' + (th ? (isNum(m.chg_12m) ? (m.chg_12m > 0 ? "+" : m.chg_12m < 0 ? "−" : "") + count(Math.abs(m.chg_12m)) : "–") : pts(m.chg_12m)) + "</td><td>" + f(m.low_10y) + " to " + f(m.high_10y) + "</td></tr>";
         }).join("") + (f.national ? '<tr class="ic-sub"><td class="l">National, yearly (' + esc(f.national.src === "imf" ? "IMF" : "World Bank") + ")</td><td>" + rate(f.national.value) + "</td><td>" + esc(f.national.year) + "</td><td></td><td></td></tr>" : "") +
-        '</tbody></table><div class="ue-fchart" id="ue-fchart-' + esc(f.iso) + '"></div><p class="ws-credit">Source: <a href="' + esc(f.link) + '" target="_blank" rel="noopener">' + esc(f.source) + "</a></p></div>";
+        '</tbody></table></div><div class="ue-fchart" id="ue-fchart-' + esc(f.iso) + '"></div><p class="ws-credit">Source: <a href="' + esc(f.link) + '" target="_blank" rel="noopener">' + esc(f.source) + "</a></p></div>";
     }).join("") + "</div>";
   }
   function focusRows(WH, iso) {
