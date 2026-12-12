@@ -4,7 +4,7 @@
  "timeout": 600,
  "handler": "lambda_function.lambda_handler",
  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
- "description": "Manufacturing, capacity use and industrial output (data/manufacturing.json): Fed G.17 output and capacity by group, Census orders, NY/Philly/Dallas/Richmond Fed surveys, hours, freight, metals and steel, OECD world output; forward cycle score with its test; signal manufacturing_cycle",
+ "description": "Manufacturing (data/manufacturing.json): industrial output and capacity use by group, factory orders, regional Fed surveys, factory jobs, freight, metals and AISI steel, OECD world output, tested cycle-ahead score",
  "env": {
   "S3_BUCKET": "justhodl-dashboard-live"
  },
