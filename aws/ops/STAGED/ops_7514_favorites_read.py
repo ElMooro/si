@@ -13,12 +13,21 @@ import os
 import sys
 from datetime import datetime, timezone
 
-import requests
+import urllib.parse
+import urllib.request
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_7514_favorites_read"
 NS = "43a046649f05407dac2b9e50a489e2e9"  # wrangler.toml binding USER_DATA
+
+
+def get(url, h, params=None):
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    req = urllib.request.Request(url, headers=h)
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        return resp.read().decode("utf-8", "replace")
 
 
 def main():
@@ -37,7 +46,7 @@ def main():
             p = {"prefix": "u:", "limit": 1000}
             if cursor:
                 p["cursor"] = cursor
-            j = requests.get(base + "/keys", headers=h, params=p, timeout=30).json()
+            j = json.loads(get(base + "/keys", h, p))
             if not j.get("success"):
                 r.log("list failed: %s" % str(j.get("errors"))[:300])
                 return
@@ -47,9 +56,9 @@ def main():
                 break
         r.kv(signed_in_blobs=len(keys))
         for i, k in enumerate(keys, 1):
-            resp = requests.get(base + "/values/" + requests.utils.quote(k, safe=""), headers=h, timeout=30)
+            text = get(base + "/values/" + urllib.parse.quote(k, safe=""), h)
             try:
-                b = json.loads(resp.text)
+                b = json.loads(text)
             except Exception:  # noqa: BLE001
                 r.log("blob %d: not JSON" % i)
                 continue
