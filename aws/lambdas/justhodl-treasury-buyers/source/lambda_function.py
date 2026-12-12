@@ -13,7 +13,7 @@ Free official sources only:
     dealers, direct bidders, indirect bidders), plus the Fed's add-ons at auction (SOMA rolling maturing holdings
     into new issues);
   - Treasury's investor class allotments (investment funds, foreign buyers, pension funds, banks, dealers, the Fed,
-    individuals), when the workbook can be read;
+    individuals) for every auction since October 2009, read from Treasury's two monthly workbooks;
   - DTCC's GCF Repo Index (the overnight general collateral rate and volume for Treasury and mortgage collateral),
     banked here day by day because DTCC's file covers only about a year, compared with the New York Fed's TGCR and
     SOFR.
@@ -68,11 +68,11 @@ def num(v):
 
 
 def rnd(v, n=2):
-    return None if v is None else round(v, n)
+    return None if v is None else round(v, n) + 0.0
 
 
 def bn(v, n=2):
-    return None if v is None else round(v / BN, n)
+    return None if v is None else round(v / BN, n) + 0.0
 
 
 def to_date(s):
@@ -191,7 +191,12 @@ def operations(bank_rows, live_rows):
 
 def auction_rows(bank):
     """FiscalData auction rows from the auction desk's bank, in whatever wrapper it is kept."""
-    rows = bank if isinstance(bank, list) else find_list(bank, "auction_date")
+    if isinstance(bank, dict) and isinstance(bank.get("rows"), dict):
+        rows = list(bank["rows"].values())   # the auction desk keeps FiscalData rows keyed by record
+    elif isinstance(bank, dict) and isinstance(bank.get("rows"), list):
+        rows = bank["rows"]
+    else:
+        rows = bank if isinstance(bank, list) else find_list(bank, "auction_date")
     out = []
     for r in rows or []:
         if not isinstance(r, dict):
@@ -444,6 +449,87 @@ def investor_class_links(html):
     return sorted(set(re.findall(r'href=["\']?([^"\'\s>]+\.(?:xls|xlsx))', html or "", re.I)))
 
 
+IC_CLASSES = (("fed", "Federal Reserve (SOMA)"), ("banks", "Banks"), ("individuals", "Individuals"),
+              ("dealers", "Dealers and brokers"), ("pension_insurance", "Pension funds and insurers"),
+              ("investment_funds", "Investment funds"), ("foreign", "Foreign and international"), ("other", "Other"))
+IC_KEYS = [k for k, _ in IC_CLASSES]
+
+
+def current_ic_links(links):
+    """The two workbooks that run from October 2009 to today (Treasury renames them each month: <Month>-<d>-<yyyy>-IC-...)."""
+    out = {}
+    for l in links:
+        name = l.rsplit("/", 1)[-1]
+        for kind, tag in (("bills", "IC-Bills"), ("coupons", "IC-Coupons")):
+            if tag.lower() in name.lower() and not re.search(r"(19|20)\d\d-Sep|Aug-2001|Jan-2000", name) and kind not in out:
+                out[kind] = l if l.startswith("http") else "https://home.treasury.gov" + l
+    return out
+
+
+def ic_rows(book, kind):
+    """Each auction's allotment by investor class (billions) from one workbook (old Excel format, read with xlrd)."""
+    import xlrd
+    sh = xlrd.open_workbook(file_contents=book).sheet_by_index(0)
+    out = []
+    for i in range(sh.nrows):
+        r = sh.row_values(i)
+        if len(r) < 14 or not isinstance(r[0], float) or not isinstance(r[5], float) or r[5] <= 0:
+            continue
+        row = {"issue": (date(1899, 12, 30) + timedelta(days=int(r[0]))).isoformat(), "term": str(r[1]).strip(),
+               "kind": kind, "cusip": str(r[3]).strip(), "total": r[5]}
+        for j, k in enumerate(IC_KEYS, 6):
+            row[k] = r[j] if isinstance(r[j], float) else 0.0
+        out.append(row)
+    return out
+
+
+def _shares(rows, ex_fed=False):
+    tot = {k: sum(r[k] for r in rows) for k in IC_KEYS}
+    base = sum(r["total"] for r in rows) - (tot["fed"] if ex_fed else 0)
+    if base <= 0:
+        return None
+    return {k: {"bn": round(tot[k], 1), "share_pct": round(100 * tot[k] / base, 1)} for k in IC_KEYS if not (ex_fed and k == "fed")}
+
+
+def ic_summary(rows, today, first="2009-10"):
+    """Who bought Treasury auctions over the last year (and the year before), by bills, notes and bonds, and all;
+    the month-by-month shares since October 2009 and the newest auctions."""
+    if not rows:
+        return {"available": False}
+    rows = sorted(rows, key=lambda r: (r["issue"], r["kind"], r["term"]))
+    y1, y2 = (today - timedelta(days=365)).isoformat(), (today - timedelta(days=730)).isoformat()
+    win = {}
+    for name, keep in (("all", lambda r: True), ("bills", lambda r: r["kind"] == "bills"), ("coupons", lambda r: r["kind"] == "coupons")):
+        last = [r for r in rows if keep(r) and r["issue"] > y1]
+        prior = [r for r in rows if keep(r) and y2 < r["issue"] <= y1]
+        win[name] = {"auctions": len(last), "issued_bn": round(sum(r["total"] for r in last), 1),
+                     "last_year": _shares(last), "prior_year": _shares(prior), "last_year_ex_fed": _shares(last, True)}
+    hist = {}
+    for name, keep in (("all", lambda r: True), ("coupons", lambda r: r["kind"] == "coupons")):
+        by = {}
+        for r in rows:
+            if keep(r) and r["issue"][:7] >= first:
+                by.setdefault(r["issue"][:7], []).append(r)
+        hist[name] = []
+        for m in sorted(by):
+            sh = _shares(by[m])
+            if sh:
+                rec = {"m": m, "issued": round(sum(r["total"] for r in by[m]), 1)}
+                rec.update({k: sh[k]["share_pct"] for k in IC_KEYS})
+                hist[name].append(rec)
+    recent = []
+    for r in reversed([x for x in rows if x["kind"] == "coupons"][-16:]):
+        rec = {"issue": r["issue"], "term": r["term"], "total_bn": round(r["total"], 2)}
+        rec.update({k: round(100 * r[k] / r["total"], 1) for k in IC_KEYS})
+        recent.append(rec)
+    return {"available": True, "as_of": rows[-1]["issue"], "auctions": len(rows), "first_issue": rows[0]["issue"],
+            "classes": [{"key": k, "name": n} for k, n in IC_CLASSES], "windows": win, "history": hist,
+            "recent_coupons": recent,
+            "note": "Treasury's allotments by investor class, issue by issue, in billions. Investment funds include mutual "
+                    "funds, money market funds and hedge funds; foreign and international includes foreign central banks; "
+                    "the Federal Reserve's amount is its add-on for maturing holdings, on top of the amount sold to the public."}
+
+
 # ---------------------------------------------------------------- build
 def headline(weekly, ops):
     if not weekly:
@@ -492,11 +578,16 @@ def build(src, now, log=print):
                    "maturity_from": o["maturity_from"], "maturity_to": o["maturity_to"], "id": o["id"]}
                   for o in reversed(ops[-30:])]
     buyers = auction_buyers(auctions, today)
+    if src.get("ic_rows"):
+        investor_class = ic_summary(src["ic_rows"], today)
+        investor_class["files"] = src.get("ic_files") or []
+    else:
+        investor_class = src.get("investor_class") or {"available": False,
+                                                       "note": "Treasury's investor class workbooks were not read on this run."}
     doc = {"engine": ENGINE, "version": VERSION, "generated_at": now.isoformat(),
            "fed": fed, "fed_weekly": list(reversed(weekly)), "fed_operations": recent_ops,
            "auction_buyers_last_year": buyers, "recent_auctions": recent_auctions(auctions),
-           "investor_class": src.get("investor_class") or {"available": False,
-                                                            "note": "Treasury's investor class workbook was not read on this run."},
+           "investor_class": investor_class,
            "repo": repo, "repo_days": list(reversed(gcf_rows[-30:])),
            "history": monthly_history(weeks, ops, auctions, gcf_rows),
            "auction_share_history": auction_share_history(auctions),
@@ -561,9 +652,22 @@ def fetch_all(s3, log=print):
     except Exception as e:  # noqa: BLE001
         missing.append("DTCC GCF Repo Index: %s" % e)
     src["gcf"] = sorted(days.values(), key=lambda r: r["date"])
-    ic = read_bank(s3, IC_BANK, log)
-    if ic:
-        src["investor_class"] = ic
+    try:
+        links = current_ic_links(investor_class_links(http(IC_PAGE, ua=BROWSER_UA).decode("utf-8", "replace")))
+        rows = []
+        for kind in ("bills", "coupons"):
+            if kind not in links:
+                raise RuntimeError("no %s workbook link on Treasury's page" % kind)
+            got = ic_rows(http(links[kind], timeout=90, ua=BROWSER_UA), kind)
+            log("[investor class] %s: %d auctions" % (kind, len(got)))
+            rows += got
+        src["ic_rows"] = rows
+        src["ic_files"] = [links[k].rsplit("/", 1)[-1] for k in ("bills", "coupons")]
+    except Exception as e:  # noqa: BLE001
+        missing.append("Treasury investor class workbooks: %s" % e)
+        ic = read_bank(s3, IC_BANK, log)
+        if ic:
+            src["investor_class"] = ic
     src["missing"] = missing
     return src
 
@@ -578,6 +682,9 @@ def run(s3, now=None, dry=False, log=print, src=None):
         return doc
     body = json.dumps(doc, separators=(",", ":"), allow_nan=False).encode("utf-8")
     s3.put_object(Bucket=BUCKET, Key=DOCUMENT, Body=body, ContentType="application/json", CacheControl="public, max-age=300")
+    if src.get("ic_rows") and doc["investor_class"].get("available"):
+        s3.put_object(Bucket=BUCKET, Key=IC_BANK, ContentType="application/json",
+                      Body=json.dumps(doc["investor_class"], separators=(",", ":")).encode("utf-8"))
     if src.get("gcf"):
         s3.put_object(Bucket=BUCKET, Key=GCF_BANK, ContentType="application/json",
                       Body=json.dumps({"engine": ENGINE, "updated": now.isoformat(), "days": src["gcf"]},
