@@ -109,6 +109,16 @@ def build(cache):
         if p['page_role'] != 'ENGINE_PAGE' or not p['primary_producers'] or route in SKIP_ROUTES or not (ROOT / route).exists():
             continue
         routes.append((route, p['primary_producers']))
+    # documents a page reads that the contracts do not list among its engines' outputs (config/engine-pages-extra.json)
+    extra_cfg = ROOT / 'config/engine-pages-extra.json'
+    extra = json.loads(extra_cfg.read_text())['pages'] if extra_cfg.exists() else {}
+    for route in sorted(extra):
+        if route not in {r for r, _ in routes} and route not in SKIP_ROUTES and (ROOT / route).exists():
+            routes.append((route, []))
+    for route, rows_ in extra.items():
+        for k, e in rows_:
+            outputs.setdefault('extra:' + route + ':' + e, []).append(k)
+    routes = [(r, list(es) + sorted(x for x in outputs if x.startswith('extra:' + r + ':'))) for r, es in routes]
     keys = sorted({k for _, es in routes for e in es for k in outputs.get(e, [])})
     with ThreadPoolExecutor(24) as ex:
         info = dict(zip(keys, ex.map(lambda k: read(k, cache), keys)))
@@ -127,7 +137,7 @@ def build(cache):
                 base = k.split('/')[-1]
                 used = k in code or base in code
                 hidden = [f for f in d['fields'] if f not in toks] if used else list(d['fields'])
-                rows.append([k, e, len(hidden), len(d['fields']), d['kb']])
+                rows.append([k, e.split(':', 2)[2] if e.startswith('extra:') else e, len(hidden), len(d['fields']), d['kb']])
                 report.append({'page': route, 'engine': e, 'doc': k, 'read_by_page': used, 'fields': len(d['fields']), 'hidden': len(hidden), 'hidden_names': hidden[:400], 'kb': d['kb']})
         if rows:
             seen, uniq = set(), []
