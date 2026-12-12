@@ -5,5 +5,12 @@
   "Runtime": "python3.12",
   "Timeout": 600,
   "MemorySize": 1024,
-  "Schedule": "cron(30 12 ? * MON-FRI *)"
+  "Schedule": "cron(30 12 ? * MON-FRI *)",
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-earnings-weekdays",
+    "cron": "cron(30 12 ? * MON-FRI *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Earnings desk, weekdays 12:30 UTC (created by ops 7561 after the classic rule was lost in August)."
+  }
 }
