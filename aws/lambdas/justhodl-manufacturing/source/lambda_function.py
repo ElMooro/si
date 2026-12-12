@@ -263,9 +263,9 @@ def richmond_from_rows(rows):
     return {f: v for f, v in out.items() if v}
 
 
-AISI_RE = re.compile(r"week ending ([A-Z][a-z]+ \d{1,2}, ?\d{4}),? domestic raw steel production was ([\d,]+) net tons,? "
+AISI_RE = re.compile(r"week ending (?:on )?([A-Z][a-z]+ \d{1,2}, ?\d{4}),? domestic raw steel production was ([\d,]+) net tons,? "
                      r"(?:while|and) the capability utilization rate was ([\d.]+) ?(?:percent|%)", re.I)
-AISI_YAGO = re.compile(r"Production was ([\d,]+) net tons in the week ending ([A-Z][a-z]+ \d{1,2}, ?\d{4}),? (?:while|and) the "
+AISI_YAGO = re.compile(r"Production was ([\d,]+) net tons in the week ending (?:on )?([A-Z][a-z]+ \d{1,2}, ?\d{4}),? (?:while|and) the "
                        r"capability utilization then was ([\d.]+) ?(?:percent|%)", re.I)
 
 

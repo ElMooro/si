@@ -22,6 +22,18 @@ DOC = E.build(FX, NOW)
 
 
 class Fed(unittest.TestCase):
+    def test_treasurydirect_rows_read_like_fiscaldata(self):
+        td = [{"cusip": "912797TA5", "auctionDate": "2026-12-09T00:00:00", "issueDate": "2026-12-11T00:00:00", "securityType": "Bill",
+               "securityTerm": "17-Week", "totalAccepted": "68000000000", "primaryDealerAccepted": "15000000000",
+               "directBidderAccepted": "4000000000", "indirectBidderAccepted": "46000000000", "noncompetitiveAccepted": "3000000000",
+               "somaAccepted": "1200000000", "inflationIndexSecurity": "No", "floatingRate": "No"},
+              {"cusip": "912797XX0", "auctionDate": "2026-12-15T00:00:00", "totalAccepted": ""}]
+        a = E.auction_rows(E.td_rows(td))
+        self.assertEqual(len(a), 1, "an announced auction with no results is left out")
+        self.assertEqual((a[0]["auction_date"], a[0]["issue_date"], a[0]["type"], a[0]["term"]), ("2026-12-09", "2026-12-11", "Bill", "17-Week"))
+        self.assertEqual((a[0]["total"], a[0]["indirect"], a[0]["noncomp"], a[0]["soma"]), (68e9, 46e9, 3e9, 1.2e9))
+        self.assertEqual(E.sec_class(a[0]), "Bills")
+
     def test_weekly_parts_add_up(self):
         for w in DOC["fed_weekly"][:20]:
             parts = (w["bought_in_operations_bn"] - w["sold_bn"] + w["auction_addons_bn"] + w["inflation_comp_change_bn"]

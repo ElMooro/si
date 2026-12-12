@@ -105,8 +105,9 @@ def main():
                 age = (datetime.now(timezone.utc) - datetime.fromisoformat(prev.replace("Z", "+00:00"))).total_seconds() / 60
             except Exception:  # noqa: BLE001
                 age = 1e9
-            if age < 90:
-                r.log("the reading was built %.0f minutes ago (%s): not run again" % (age, prev[:19]))
+            code_at = str(cfg.get("LastModified") or "")[:19].replace("T", " ")
+            if age < 90 and prev[:19].replace("T", " ") > code_at:
+                r.log("the reading was built %.0f minutes ago (%s), after the code (%s): not run again" % (age, prev[:19], code_at))
             else:
                 t0 = time.time()
                 resp = lam.invoke(FunctionName=fn, InvocationType="RequestResponse", Payload=b"{}", LogType="Tail")

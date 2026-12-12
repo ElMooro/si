@@ -48,6 +48,7 @@ IC_BANK = "data/treasury-buyers/investor-class-bank.json"
 NYFED = "https://markets.newyorkfed.org/api"
 GCF_CSV = "https://cms-prod.dtcc.com/data/gcfindex.csv"
 IC_PAGE = "https://home.treasury.gov/data/investor-class-auction-allotments"
+TD_AUCTIONS = "https://www.treasurydirect.gov/TA_WS/securities/auctioned"
 FD_AUCTIONS = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query"
 UA = "JustHodl-research/1.0 (+https://justhodl.ai)"
 BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
@@ -187,6 +188,22 @@ def operations(bank_rows, live_rows):
                     "accepted": amt, "submitted": num(r.get("totalParAmtSubmitted")),
                     "maturity_from": r.get("maturityRangeStart"), "maturity_to": r.get("maturityRangeEnd")})
     out.sort(key=lambda x: (x["settle"], x["id"]))
+    return out
+
+
+def td_rows(items):
+    """TreasuryDirect's auctioned-securities answer in FiscalData's field names (camelCase to snake_case), results only."""
+    import re as _re
+    out = []
+    for x in items or []:
+        if not isinstance(x, dict):
+            continue
+        r = {_re.sub(r"(?<!^)(?=[A-Z])", "_", k).lower(): v for k, v in x.items()}
+        r["noncomp_accepted"] = r.get("noncompetitive_accepted")
+        if num(r.get("total_accepted")) and to_date(r.get("auction_date")):
+            r["auction_date"] = str(r["auction_date"])[:10]
+            r["issue_date"] = str(r.get("issue_date") or "")[:10]
+            out.append(r)
     return out
 
 
@@ -662,9 +679,17 @@ def fetch_all(s3, log=print):
                 break
             page += 1
         src["auctions_recent"] = recent
-        log("[fiscaldata] %d auctions with results since %s" % (len(recent), start))
+        log("[fiscaldata] %d auctions with results since %s, newest %s" % (len(recent), start, max([str(r.get("auction_date")) for r in recent] or ["none"])))
     except Exception as e:  # noqa: BLE001
         missing.append("FiscalData auctions (newest): %s" % e)
+    # and with TreasuryDirect's own results, published the afternoon of each auction (FiscalData can lag by weeks)
+    try:
+        days = max(14, min(400, (date.today() - to_date(start)).days + 5))
+        td = td_rows(json.loads(http(TD_AUCTIONS + "?format=json&days=%d" % days, ua=BROWSER_UA)))
+        src["auctions_recent"] = (src.get("auctions_recent") or []) + td
+        log("[treasurydirect] %d auctions with results in the last %d days, newest %s" % (len(td), days, max([r["auction_date"] for r in td] or ["none"])))
+    except Exception as e:  # noqa: BLE001
+        missing.append("TreasuryDirect auctions (newest): %s" % str(e)[:200])
     src["tgcr"] = read_bank(s3, TGCR_BANK, log) or {}
     src["sofr"] = read_bank(s3, SOFR_BANK, log) or {}
     banked = read_bank(s3, GCF_BANK, log) or {}

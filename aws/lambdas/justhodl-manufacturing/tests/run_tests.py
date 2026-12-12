@@ -57,6 +57,13 @@ class Readers(unittest.TestCase):
         w = E.parse_aisi(h)
         self.assertEqual([x["week"] for x in w if x["current"]], ["2026-12-05"])
         self.assertEqual(w[0]["tons"], 1927000)
+        # the live page (2026-12-12): "In the week ending on December 5, 2026 , domestic raw steel production was ..."
+        live = ('In the week ending on December 5, 2026 , domestic raw steel production was 1,927,000 net tons, while the '
+                'capability utilization rate was 83.5 percent. Production was 1,728,000 net tons in the week ending on '
+                'December 5, 2025 , while the capability utilization then was 75.4 percent.')
+        w = E.parse_aisi(live)
+        self.assertEqual([x["week"] for x in w if x["current"]], ["2026-12-05"])
+        self.assertEqual(sorted(x["week"] for x in w), ["2025-12-05", "2026-12-05"])
 
     def test_aisi(self):
         w = E.parse_aisi(FX["aisi_html"])
