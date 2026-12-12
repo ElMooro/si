@@ -11,6 +11,7 @@ const DOCS = {
   funds: (t) => `data/fund-owners/t/${t}.json`,
 };
 const ASSETS_DOC = 'data/smart-money-footprints/assets.json';
+const NEWS_DOC = 'data/finviz-news.json';
 const CACHE_MS = 15 * 60 * 1000;
 const SMFP = '/smart-money-footprints.html';
 
@@ -148,6 +149,23 @@ function earningsRow(cal, t, now) {
   const past = mine.filter(e => e.date < today || e.type === 'EARNINGS_ACTUAL').sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   if (past) return { id: 'earnings', title: 'Earnings', tone: '', date: past.date, value: '', reported: true, sub: str(past.subtitle), tip: str(past.title), href: '/catalyst-calendar.html' };
   return null;
+}
+
+// Headlines the news engine (Finviz's news and blog lists, read a few times a day) tagged with this ticker.
+// Newest first, at most three; a link that isn't https is left out.
+function headlinesFor(doc, t, max = 3) {
+  if (!doc || !t) return [];
+  const all = [].concat(Array.isArray(doc.news) ? doc.news : [], Array.isArray(doc.blogs) ? doc.blogs : []);
+  const seen = new Set(), out = [];
+  for (const x of all) {
+    if (!x || typeof x !== 'object') continue;
+    const tags = str(x.ticker).toUpperCase().split(',').map(s => s.trim().replace('.', '-'));
+    const title = str(x.title), url = str(x.url);
+    if (!tags.includes(t) || !title || !/^https:\/\/[^\s]+$/i.test(url) || seen.has(title.toLowerCase())) continue;
+    seen.add(title.toLowerCase());
+    out.push({ title, source: str(x.source), date: str(x.date), url });
+  }
+  return out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0)).slice(0, max);
 }
 
 // ---------- funds (ETFs): money in and out, the market they belong to ----------
@@ -291,7 +309,7 @@ function buildBrief(t, docs, cal, now) {
     const f = docs.smart.fund || {};
     sector = [str(f.cat) || 'Fund', docs.smart.leveraged ? 'leveraged' : '', docs.smart.inverse ? 'inverse' : ''].filter(Boolean).join(', ');
   }
-  return { symbol: t, kind: isEtf ? 'fund' : 'stock', name, sector, rows: rows.filter(Boolean) };
+  return { symbol: t, kind: isEtf ? 'fund' : 'stock', name, sector, rows: rows.filter(Boolean), news: headlinesFor(docs.news, t) };
 }
 
 class SymbolBrief {
@@ -303,6 +321,7 @@ class SymbolBrief {
     this.now = now || (() => Date.now());
     this.cache = new Map();   // t -> { at, docs }
     this.assets = null;       // { at, doc } the market list, shared by every symbol
+    this.newsDoc = null;      // { at, doc } the news engine's lists, shared by every symbol
     this.current = null;      // the brief shown
     this.want = '';
   }
@@ -312,6 +331,12 @@ class SymbolBrief {
     const doc = await this.fetchDoc(ASSETS_DOC);
     if (doc || !this.assets) this.assets = { at: this.now(), doc };
     return this.assets.doc;
+  }
+  async newsList(force) {
+    if (!force && this.newsDoc && this.now() - this.newsDoc.at < CACHE_MS) return this.newsDoc.doc;
+    const doc = await this.fetchDoc(NEWS_DOC);
+    if (doc || !this.newsDoc) this.newsDoc = { at: this.now(), doc };
+    return this.newsDoc.doc;
   }
   set(b) { this.current = b; this.onChange(b); return b; }
   async show(sym) {
@@ -333,6 +358,7 @@ class SymbolBrief {
       const docs = {};
       await Promise.all(Object.keys(DOCS).map(async k => { docs[k] = await this.fetchDoc(DOCS[k](t)); }));
       if (docs.smart && docs.smart.kind === 'etf') docs.assets = await this.marketList();
+      docs.news = await this.newsList();
       hit = { at: this.now(), docs };
       this.cache.set(t, hit);
       if (this.cache.size > 60) this.cache.delete(this.cache.keys().next().value);
@@ -353,8 +379,9 @@ class SymbolBrief {
     const sym = this.want.startsWith('m:') ? this.want.slice(2) : this.want;
     this.cache.delete(this.want);
     this.assets = null;
+    this.newsDoc = null;
     return this.show(sym);
   }
 }
 
-module.exports = { SymbolBrief, briefSymbol, assetKey, findMarket, buildBrief, buildMarketBrief, smartRow, tapeRow, instRow, fundsRow, shortRow, congressRow, earningsRow, fundFlowRow, memberRow, marketOfEtf, positioningRow, marketFlowRow, etfListRow, money, quarterOf, DOCS, ASSETS_DOC };
+module.exports = { SymbolBrief, briefSymbol, assetKey, findMarket, buildBrief, buildMarketBrief, smartRow, tapeRow, instRow, fundsRow, shortRow, congressRow, earningsRow, fundFlowRow, memberRow, marketOfEtf, positioningRow, marketFlowRow, etfListRow, money, quarterOf, headlinesFor, DOCS, ASSETS_DOC, NEWS_DOC };

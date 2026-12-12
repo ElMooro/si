@@ -365,6 +365,26 @@ try {
     await T((t, i) => t.choosePalette(i), rowsNow.findIndex(x => /^NVDA · /.test(x.t)));
     const nvTab = await until(async () => (await T((t) => t.briefFor())) === 'NVDA' && !(await T((t) => t.paletteOpen())), 20000);
     check('choosing it opens its chart in a new tab', !!nvTab);
+
+    // ---- Headlines for the stock on the chart, from the news engine ----
+    const nvB = await until(async () => { const b = await T((t) => t.brief()); return b && b.symbol === 'NVDA' && Array.isArray(b.news) ? b : null; }, 20000, 1000);
+    report.headlines = nvB && nvB.news.map(n => `${n.title} | ${n.source} | ${n.date}`);
+    check('This stock lists the news engine\'s latest headlines for it (https links, three at most)', !!nvB && nvB.news.length <= 3 && nvB.news.every(n => /^https:\/\//.test(n.url)) && (await shell.locator('.bn[data-url]').count()) === nvB.news.length, report.headlines);
+
+    // ---- Sectors: the 11 sector funds against the S&P 500, best first; a row opens its chart ----
+    const sc = await until(async () => { const x = await T((t) => t.sectors()); return x && x.rows && x.rows.length >= 9 ? x : null; }, 30000, 1000);
+    report.sectors = sc && { asOf: sc.asOf, month: sc.rows.map(r => `${r.t} ${r.ex['21']}`) };
+    check('the sector scoreboard loads from the live engine', !!sc && !!sc.asOf && sc.rows.some(r => r.ex['21'] != null), report.sectors);
+    await sideClick(shell.locator('.sbt[data-sspan="63"]'));
+    await sleep(400);
+    const vals = (await shell.locator('.sb.sx .sv').allTextContents()).filter(Boolean).map(v => parseFloat(v.replace('−', '-').replace('±', '')));
+    check('picking 3M ranks the sectors best to worst over three months', vals.length >= 9 && vals.every((v, i) => i === 0 || vals[i - 1] >= v) && (await T((t) => t.prefs())).sectorSpan === '63', vals);
+    await shell.locator('.sec[data-sec="_sectors"]').scrollIntoViewIfNeeded();
+    await windowShot('15-sectors');
+    const topSector = await shell.locator('.sb.sx .st').first().textContent();
+    await sideClick(shell.locator('.sb.sx').first());
+    const secTab = await until(async () => (await T((t) => t.briefFor())) === topSector, 20000);
+    check('a sector row opens that fund\'s chart', !!secTab, topSector);
   }
 
   // ---- back to the chart with Ctrl+H, menu collapse ----

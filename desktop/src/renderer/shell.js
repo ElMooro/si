@@ -152,6 +152,11 @@ function alertsSectionHtml() {
   return sectionHtml('_alerts', 'Price alerts', 'bell', [], { keepEmpty: true, open: !!q, count: open, top: rows + empty + form + foot });
 }
 // This stock: what the engines say about the symbol on the chart in view. Each row opens the page with the full read.
+// '2026-12-11 05:50:26' (US Eastern, as the news engine writes it) -> 'Dec 11'
+function newsAge(d) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '';
+}
 function briefSectionHtml() {
   const b = S.brief;
   if (!b || !b.symbol) return '';
@@ -163,10 +168,12 @@ function briefSectionHtml() {
       `<i></i><span class="wt">${esc(r.title)}</span><span class="wv">${esc(value)}</span>${r.sub ? `<span class="bs">${esc(r.sub)}</span>` : ''}</button>`;
   }).join('');
   const head = `<div class="bhead" title="${esc([b.name, b.sector].filter(Boolean).join(' · '))}"><b>${esc(b.symbol)}</b>${b.name ? `<span>${esc(b.name)}</span>` : ''}</div>`;
-  const empty = rows ? '' : `<div class="wsub quiet">The engines have no read on ${esc(b.symbol)} yet.</div>`;
+  const news = (b.news || []).map(n => `<button class="bn" data-url="${esc(n.url)}" title="${esc(n.title + '\n' + [n.source, n.date].filter(Boolean).join(' · ') + '\nOpens in your browser.')}"><span class="bnt">${esc(n.title)}</span><span class="bns">${esc([n.source, newsAge(n.date)].filter(Boolean).join(' · '))}</span></button>`).join('');
+  const newsBlock = news ? `<div class="bnh">Headlines</div>${news}` : '';
+  const empty = rows || news ? '' : `<div class="wsub quiet">The engines have no read on ${esc(b.symbol)} yet.</div>`;
   const title = b.kind === 'fund' ? 'This fund' : b.kind === 'market' ? 'This market' : 'This stock';
   const foot = `<div class="wfoot"><button data-wact="brief-alert" title="Set a price alert for ${esc(b.symbol)}">Price alert</button><button data-wact="brief-refresh" title="Read the engines again for ${esc(b.symbol)}">Refresh</button></div>`;
-  return sectionHtml('_brief', title, 'engine', [], { keepEmpty: true, count: (b.rows || []).length, top: head + rows + empty + foot });
+  return sectionHtml('_brief', title, 'engine', [], { keepEmpty: true, count: (b.rows || []).length, top: head + rows + newsBlock + empty + foot });
 }
 // Smart money boards: the engine's daily lists. A stock row opens its chart; Ctrl+click opens the engine's page on it.
 function boardsSectionHtml() {
@@ -187,6 +194,29 @@ function boardsSectionHtml() {
   const foot = `<div class="wfoot"><button data-wact="boards-refresh" title="Read the engine again">Refresh</button>${B.asOf ? `<em title="${esc('Made ' + (B.generatedAt ? new Date(B.generatedAt).toLocaleString() : ''))}">engine day ${esc(B.asOf)}</em>` : ''}</div>`;
   return sectionHtml('_boards', 'Smart money', 'flow', [], { keepEmpty: true, count: pick.total, top: head + tabs + rows + empty + more + foot });
 }
+// Sectors: each SPDR sector fund against the S&P 500 over the span picked; click opens its chart.
+const pts = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(1);
+function sectorsSectionHtml() {
+  const X = S.sectors;
+  if (!X || !X.rows || !X.rows.length) return '';
+  const span = (X.spans.find(p => p.id === S.prefs.sectorSpan) || X.spans.find(p => p.id === '21') || X.spans[0]);
+  const tabs = `<div class="sbtabs">${X.spans.map(p => `<button class="sbt${p === span ? ' on' : ''}" data-sspan="${esc(p.id)}" title="${esc('Against the S&P 500 over ' + p.words)}">${esc(p.label)}</button>`).join('')}</div>`;
+  const has = X.rows.filter(r => r.ex[span.id] != null).sort((a, b) => b.ex[span.id] - a.ex[span.id]);
+  const list = has.concat(X.rows.filter(r => r.ex[span.id] == null));
+  const top = Math.max(0.5, ...has.map(r => Math.abs(r.ex[span.id])));
+  const rows = list.map(r => {
+    const v = r.ex[span.id];
+    const tone = v == null ? 'none' : v >= 0 ? 'good' : 'bad';
+    const w = v == null ? 0 : Math.round(Math.abs(v) / top * 50);
+    const inner = span.id === '21' && r.inner ? `${r.inner.t} ${pts(r.inner.ex)} pts vs ${r.t} this month` : '';
+    const tip = [`${r.t} · ${r.name}`, v == null ? `No reading for ${span.words}.` : `${pts(v)} percentage points against SPY over ${span.words}`, inner, r.close != null ? `Last close ${r.close}` : '', 'Click to open its chart. Ctrl+click for the sector research page.'].filter(Boolean).join('\n');
+    return `<button class="sb sx tone-${tone}" data-chart="${esc(r.t)}" data-href="${esc(X.href)}" title="${esc(tip)}"><i></i><span class="st">${esc(r.t)}</span><span class="sn">${esc(r.name)}</span>` +
+      `<span class="sv">${v == null ? '' : esc(pts(v))}</span><span class="sxbar"><b class="${v != null && v < 0 ? 'neg' : 'pos'}" style="width:${w}%"></b></span></button>`;
+  }).join('');
+  const head = `<div class="wsub quiet">Against the S&amp;P 500, in percentage points</div>`;
+  const foot = `<div class="wfoot"><button data-wact="sectors-refresh" title="Read the engine again">Refresh</button>${X.asOf ? `<em title="${esc('Closes through ' + X.asOf)}">closes to ${esc(X.asOf)}</em>` : ''}</div>`;
+  return sectionHtml('_sectors', 'Sectors', 'heat', [], { keepEmpty: true, count: has.length, top: head + tabs + rows + foot });
+}
 function workspacesSectionHtml() {
   const list = S.prefs.workspaces || [];
   const ask = S.wsAsk ? `<form class="wsask"><input id="ws-name" maxlength="40" placeholder="Name, e.g. Morning macro" autocomplete="off"><button type="submit">Save</button></form>` : '';
@@ -205,6 +235,7 @@ function renderSidebar() {
   h += alertsSectionHtml();
   h += briefSectionHtml();
   h += boardsSectionHtml();
+  h += sectorsSectionHtml();
   h += favSectionHtml();
   const rec = (S.prefs.recent || []).map(itemFromId).filter(Boolean).slice(0, 6);
   h += sectionHtml('_recent', 'Recent', 'clock', rec);
@@ -346,6 +377,7 @@ document.addEventListener('click', (e) => {
     else if (a === 'pa-check') jh.checkAlerts();
     else if (a === 'brief-refresh') jh.refreshBrief();
     else if (a === 'boards-refresh') jh.refreshBoards();
+    else if (a === 'sectors-refresh') jh.refreshSectors();
     return;
   }
   const pa = tgt.closest('.pa[data-pa]');
@@ -355,6 +387,10 @@ document.addEventListener('click', (e) => {
   if (wsr) { if (tgt.closest('.wsx')) jh.removeWorkspace(wsr.dataset.ws); else jh.openWorkspace(wsr.dataset.ws); return; }
   const sbt = tgt.closest('.sbt[data-sboard]');
   if (sbt) { S.prefs.smBoard = sbt.dataset.sboard; jh.setBoard(sbt.dataset.sboard); renderSidebar(); return; }
+  const bn = tgt.closest('.bn[data-url]');
+  if (bn) { jh.open({ type: 'url', url: bn.dataset.url }); return; }
+  const ssp = tgt.closest('.sbt[data-sspan]');
+  if (ssp) { S.prefs.sectorSpan = ssp.dataset.sspan; jh.setSectorSpan(ssp.dataset.sspan); renderSidebar(); return; }
   const sb = tgt.closest('.sb[data-chart]');
   if (sb && !(e.ctrlKey || e.metaKey)) { jh.newChart(sb.dataset.chart); return; }
   const bc = tgt.closest('.wr.br[data-chart]');
@@ -487,7 +523,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
 (async function boot() {
   const s = await jh.init();
   if (!s) return;
-  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts, brief: s.brief, boards: s.boards });
+  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts, brief: s.brief, boards: s.boards, sectors: s.sectors });
   document.body.classList.toggle('mac', s.platform === 'darwin');
   $('#layout-1').innerHTML = JHIcon('layout1'); $('#layout-2').innerHTML = JHIcon('layout2'); $('#layout-4').innerHTML = JHIcon('layout4'); $('#chart-menu').innerHTML = JHIcon('tools');
   applyPrefs(); renderSidebar(); renderTabs(); renderStatus(); renderTape();
@@ -498,6 +534,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
   jh.onTape((t) => { S.tape = t; renderTape(); });
   jh.onAlerts((a) => { S.alerts = a; renderSidebar(); });
   jh.onBoards((b) => { S.boards = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
+  jh.onSectors((x) => { S.sectors = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onBrief((b) => { S.brief = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onPaAsk((q) => { S.paAsk = q || {}; S.wsAsk = false; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_alerts')) { jh.setSection('_alerts', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_alerts'); } renderSidebar(); const f = document.querySelector('.paask'); if (f) f.scrollIntoView({ block: 'nearest' }); });
   jh.onWsAsk(() => { S.wsAsk = true; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_ws')) { jh.setSection('_ws', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_ws'); } renderSidebar(); const f = document.querySelector('.wsask'); if (f) f.scrollIntoView({ block: 'nearest' }); });

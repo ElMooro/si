@@ -17,6 +17,7 @@ const WS = require('./workspaces');
 const { PriceAlerts, CHART_KEY } = require('./alerts');
 const { SymbolBrief } = require('./brief');
 const { SmartBoards } = require('./boards');
+const { SectorBoard } = require('./sectors');
 const { SymbolIndex } = require('./symbols');
 
 if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
@@ -56,6 +57,7 @@ let watcher = null;
 let priceAlerts = null;
 let symbolBrief = null;
 let smartBoards = null;
+let sectorBoard = null;
 let symbolIndex = null;
 let briefFor = '';
 const shownToasts = [];   // e2e only: what the app showed as Windows toasts
@@ -131,6 +133,7 @@ function prefs() {
     recent: store.get('recent'),
     deskOpens: store.get('deskOpens'),
     smBoard: store.get('smBoard'),
+    sectorSpan: store.get('sectorSpan') || '21',
     workspaces: (store.get('workspaces') || []).map(w => ({ name: w.name, tabs: w.urls.length, saved: w.saved })),
   };
 }
@@ -481,6 +484,7 @@ function wireIpc() {
       alerts: priceAlerts ? priceAlerts.state() : null,
       brief: symbolBrief ? symbolBrief.state() : null,
       boards: smartBoards ? smartBoards.state() : null,
+      sectors: sectorBoard ? sectorBoard.state() : null,
     };
   });
   ipcMain.on('watch:refresh', (e) => { if (fromAppShell(e) && watcher) { watcher.refreshWatch().catch(() => {}); watcher.refreshTape().catch(() => {}); watcher.refreshCalendar().catch(() => {}); } });
@@ -492,6 +496,8 @@ function wireIpc() {
   ipcMain.on('pa:ask', (e, sym) => { if (fromAppShell(e)) askAlert(typeof sym === 'string' ? sym : ''); });
   ipcMain.handle('symbols:list', (e, have) => (fromAppShell(e) && symbolIndex ? symbolIndex.payload(typeof have === 'number' ? have : 0) : null));
   ipcMain.on('boards:refresh', (e) => { if (fromAppShell(e) && smartBoards) smartBoards.refresh().catch(() => {}); });
+  ipcMain.on('sectors:refresh', (e) => { if (fromAppShell(e) && sectorBoard) sectorBoard.refresh().catch(() => {}); });
+  ipcMain.on('pref:sectorSpan', (e, v) => { if (fromAppShell(e) && /^(1|5|21|63|126)$/.test(String(v || ''))) { store.set('sectorSpan', String(v)); send('prefs', prefs()); } });
   ipcMain.on('pref:smBoard', (e, v) => { if (fromAppShell(e) && /^[a-z]{1,12}$/.test(String(v || ''))) { store.set('smBoard', String(v)); send('prefs', prefs()); } });
   ipcMain.on('brief:refresh', (e) => { if (fromAppShell(e) && symbolBrief) symbolBrief.refresh().catch(() => {}); });
   ipcMain.on('ws:save', (e, name) => { if (fromAppShell(e)) saveWorkspace(WS.cleanName(name)); });
@@ -648,6 +654,8 @@ app.whenReady().then(() => {
   smartBoards = new SmartBoards({ fetchDoc, store, notify: toast, log, onChange: (b) => send('boards', b),
     symbols: () => chartSymbols().concat(priceAlerts ? priceAlerts.list().map(a => a.sym) : []) });
   smartBoards.start();
+  sectorBoard = new SectorBoard({ fetchDoc, log, onChange: (x) => send('sectors', x) });
+  sectorBoard.start();
   symbolIndex = new SymbolIndex({ fetchDoc, log });
   symbolIndex.start();
 
@@ -701,6 +709,8 @@ app.whenReady().then(() => {
       showBrief: (sym) => symbolBrief.show(sym),
       boards: () => smartBoards.state(),
       refreshBoards: () => smartBoards.refresh(),
+      sectors: () => sectorBoard.state(),
+      refreshSectors: () => sectorBoard.refresh(),
       symbols: () => symbolIndex.state(),
       openPalette: (q) => openPalette('all', q || ''),
       paletteRows: () => palette && palette.webContents.executeJavaScript('[...document.querySelectorAll(".row")].slice(0, 12).map(r => ({ t: r.querySelector(".t").textContent, s: (r.querySelector(".s") || {}).textContent || "", k: r.querySelector(".badge").textContent }))'),
@@ -710,4 +720,4 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); if (symbolIndex) symbolIndex.stop(); });
+app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); if (sectorBoard) sectorBoard.stop(); if (symbolIndex) symbolIndex.stop(); });

@@ -64,6 +64,13 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
   asset class). A stock opens its chart, Ctrl+click opens the engine's page on it. A Windows toast says when a stock
   on an open chart or with a price alert turns to buying or selling (switch in the Alerts menu).
   Code: src/main/boards.js (unit tested).
+- **Sectors** (under Smart money): the 11 SPDR sector funds against the S&P 500 (SPY) over 1D, 1W, 1M, 3M or 6M,
+  in percentage points, best first, from the sector research engine (data/sector-rotation.json). A row opens that
+  fund's chart; Ctrl+click opens Sector Research. On 1M the tooltip adds the engine's inner check (SMH vs XLK,
+  KRE vs XLF, XBI vs XLV). Code: src/main/sectors.js (unit tested).
+- **Headlines** (in This stock / This fund): up to three of the news engine's latest headlines tagged with the
+  ticker (data/finviz-news.json, read a few times a day). A headline opens in your browser. Code: headlinesFor in
+  src/main/brief.js (unit tested).
 - **Price alerts** (under Watch): the app checks prices itself every minute, in the background, for every symbol,
   whether or not its chart is open, and shows a Windows toast when a price reaches its level; clicking the toast
   opens that chart. "+ New" (or Ctrl+K "New price alert") takes a symbol, rises above / falls below / crosses, and
@@ -122,6 +129,7 @@ desktop/
     brief.js               "This stock / fund / market": engine reads for the chart's symbol (unit tested)
     boards.js              "Smart money": the engine's daily lists and turn toasts (unit tested)
     symbols.js             every stock and fund the engines cover, for search by name (unit tested)
+    sectors.js             "Sectors": sector funds against the S&P 500 by span (unit tested)
     alerts.js              background price alerts: price sources, the chart's saved alerts, hits + toasts (pure parts unit tested)
     updater.js             auto-update from S3 (electron-updater, generic feed)
     config.js              URLs and sizes: change them here only

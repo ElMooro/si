@@ -93,9 +93,10 @@ test('the brief fetches once per symbol, follows the newest symbol and rebuilds 
   const sb = new B.SymbolBrief({ fetchDoc: async (p) => { asked.push(p); await new Promise(r => setTimeout(r, 5)); return docs[p] || null; }, calendar: () => cal, onChange: (b) => shown.push(b), now: () => NOW });
   const b = await sb.show('NVDA');
   assert.strictEqual(b.rows.length, 6);
-  assert.strictEqual(asked.length, 3);
+  assert.deepStrictEqual(asked.filter(p => p !== B.NEWS_DOC).length, 3);
+  assert.strictEqual(asked.filter(p => p === B.NEWS_DOC).length, 1, 'news list read once');
   await sb.show('NVDA');
-  assert.strictEqual(asked.length, 3, 'cached');
+  assert.strictEqual(asked.length, 4, 'cached');
   // The user moves on before the first symbol has loaded: only the newest one is shown.
   const p1 = sb.show('AAPL'), p2 = sb.show('MU');
   assert.strictEqual(await p1, null);
@@ -193,4 +194,24 @@ test('a market symbol reads the market list once and shows its market', async ()
   assert.ok(f.rows.some(r => r.id === 'market'));
   assert.strictEqual(await sb.show('PL=F'), null, 'a market the engines do not cover clears the brief');
   assert.strictEqual(sb.state(), null);
+});
+
+test('headlines: only this ticker, https links, newest first, three at most', () => {
+  const { headlinesFor } = require('../src/main/brief');
+  const doc = {
+    news: [
+      { title: 'Old NVDA story', source: 'A', date: '2026-12-10 08:00:00', url: 'https://example.com/1', ticker: 'NVDA' },
+      { title: 'Chip stocks slide', source: 'B', date: '2026-12-11 06:00:00', url: 'https://example.com/2', ticker: 'AMD,NVDA' },
+      { title: 'Not https', source: 'C', date: '2026-12-11 07:00:00', url: 'http://example.com/3', ticker: 'NVDA' },
+      { title: 'Apple only', source: 'D', date: '2026-12-11 07:00:00', url: 'https://example.com/4', ticker: 'AAPL' },
+    ],
+    blogs: [
+      { title: 'chip stocks slide', source: 'E', date: '2026-12-11 09:00:00', url: 'https://example.com/5', ticker: 'NVDA' },
+      { title: 'Newest', source: 'F', date: '2026-12-11 10:00:00', url: 'https://example.com/6', ticker: 'NVDA' },
+      { title: 'BRK note', source: 'G', date: '2026-12-11 10:00:00', url: 'https://example.com/7', ticker: 'BRK.B' },
+    ],
+  };
+  assert.deepStrictEqual(headlinesFor(doc, 'NVDA').map(h => h.title), ['Newest', 'Chip stocks slide', 'Old NVDA story']);
+  assert.deepStrictEqual(headlinesFor(doc, 'BRK-B').map(h => h.source), ['G']);
+  assert.deepStrictEqual(headlinesFor(null, 'NVDA'), []);
 });
