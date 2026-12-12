@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Unemployment worldwide + by US state (data/unemployment.json): FRED/BLS 60 US measures, 51 states, claims; Eurostat, OECD, ILO, Hong Kong C&SD, Peru BCRP, World Bank/IMF yearly; signal unemployment_turn",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-unemployment-daily",
+  "cron": "cron(40 16 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Unemployment worldwide and by state, daily 16:40 UTC: after the 8:30 ET US releases (jobs report, state rates, weekly claims) and the morning Eurostat and OECD releases"
+ }
+}

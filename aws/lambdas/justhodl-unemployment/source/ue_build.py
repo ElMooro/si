@@ -41,8 +41,10 @@ def sahm_gap(pts):
     last = max(m)
 
     def avg3(i):
+        # one missing month in a window (October 2025 was never published in the US) averages the other two
         vals = [m.get(i - k) for k in range(3)]
-        return None if any(v is None for v in vals) else sum(vals) / 3.0
+        vals = [v for v in vals if v is not None]
+        return None if len(vals) < 2 else sum(vals) / float(len(vals))
     now = avg3(last)
     prior = [avg3(last - k) for k in range(1, 13)]
     prior = [v for v in prior if v is not None]
@@ -62,6 +64,10 @@ def stats(pts):
     if f == "M":
         i = mi(period)
         prev, yago = d.get(ms(i - 1)), d.get(ms(i - 12))
+        if yago is None and d.get(ms(i - 13)) is not None and d.get(ms(i - 11)) is not None:
+            # the year-ago month was never published (US October 2025): compare with the two months either side
+            yago = (d[ms(i - 13)] + d[ms(i - 11)]) / 2.0
+            out["yago_note"] = "%s was never published; compared with the average of the months either side" % ms(i - 12)
         out["chg_1"] = rnd(v - prev, 2) if prev is not None else None
         out["chg_12m"] = rnd(v - yago, 2) if yago is not None else None
         tail = [d[ms(j)] for j in range(i - 119, i + 1) if ms(j) in d]
@@ -116,25 +122,37 @@ def trend_word(st, good="down"):
     return "Steady"
 
 
+STALE_MONTHS = 24     # a reading older than this is shown on the map with its date but left out of the rankings
+
+
+def age_of(period, now_month):
+    f = freq_of(period)
+    if f == "M":
+        return now_month - mi(period)
+    if f == "Q":
+        y, q = int(period[:4]), int(period[-1])
+        return now_month - (y * 12 + q * 3 - 1)
+    return now_month - (int(period) * 12 + 11)
+
+
 def pick_country(iso, cands, now_month):
-    """The freshest monthly source wins; a quarterly or yearly source is used only when no monthly one is within
-    6 months. cands: [(source key, label, pts)] in preference order."""
+    """Which source stands for a country. A fresh source (monthly within 6 months, quarterly within 9, yearly within
+    24) always beats a stale one; among fresh sources monthly beats quarterly beats yearly, then the newest; with no
+    fresh source the newest reading wins whatever its frequency. cands: [(source key, label, pts)] in preference
+    order."""
+    limit = {"M": 6, "Q": 9, "A": 24}
     best = None
     for order, (src, label, pts) in enumerate(cands):
         if not pts:
             continue
         p = pts[-1][0]
         f = freq_of(p)
-        if f == "M":
-            age = now_month - mi(p)
-        elif f == "Q":
-            y, q = int(p[:4]), int(p[-1])
-            age = now_month - (y * 12 + q * 3 - 1)
-        else:
-            age = now_month - (int(p) * 12 + 11)
-        key = (age > 6, {"M": 0, "Q": 1, "A": 2}[f], age, order)
+        age = age_of(p, now_month)
+        fresh = age <= limit[f]
+        key = (0, {"M": 0, "Q": 1, "A": 2}[f], age, order) if fresh else (1, age, {"M": 0, "Q": 1, "A": 2}[f], order)
         if best is None or key < best[0]:
             best = (key, src, label, pts, age)
     if best is None:
         return None
-    return {"src": best[1], "label": best[2], "pts": best[3], "age_months": best[4]}
+    return {"src": best[1], "label": best[2], "pts": best[3], "age_months": best[4],
+            "stale": best[4] > STALE_MONTHS}

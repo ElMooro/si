@@ -78,8 +78,15 @@ def fetch_all(s3=None, log=print):
                         "hong_kong": hk_miss, "peru": pe_miss}}
 
 
+_ISO_NAMES = None
+
+
 def _names(src):
-    out = {}
+    global _ISO_NAMES
+    if _ISO_NAMES is None:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "iso3_names.json"), encoding="utf-8") as f:
+            _ISO_NAMES = json.load(f)
+    out = dict(_ISO_NAMES)
     for k in ("wb", "imf", "wb_youth"):
         out.update((src.get("meta") or {}).get(k, {}).get("names") or {})
     out.update(NAMES)
@@ -88,6 +95,10 @@ def _names(src):
 
 def _since(pts, start):
     return [[p, v] for p, v in pts if str(p) >= start]
+
+
+def _r2(pts):
+    return [[p, None if v is None else round(v, 2)] for p, v in pts]
 
 
 def build_us(src, now):
@@ -208,21 +219,23 @@ def build_world(src, now):
                 annual = {"src": s, "year": src[s][iso][-1][0], "value": B.rnd(src[s][iso][-1][1], 2)}
                 break
         row = {"iso": iso, "name": names.get(iso, iso), "src": pick["src"], "source": pick["label"],
-               "age_months": pick["age_months"], **st, "trend": B.trend_word(st) if st["freq"] == "M" else
+               "age_months": pick["age_months"], "stale": pick["stale"], **st, "trend": B.trend_word(st) if st["freq"] == "M" else
                ("Rising" if (st.get("chg_12m") or 0) >= 0.3 else "Falling" if (st.get("chg_12m") or 0) <= -0.3 else "Steady"),
                "youth": youth_for(src, iso, st["freq"]), "annual": annual,
                "aggregate": iso in C.AGGREGATES, "focus": iso in C.FOCUS, "fund": C.FUNDS.get(iso)}
         rows.append(row)
         start = HISTORY_FROM if st["freq"] in ("M", "Q") else "1991"
-        h = {"freq": st["freq"], "src": pick["src"], "rate": _since(pick["pts"], start)}
+        h = {"freq": st["freq"], "src": pick["src"], "rate": _r2(_since(pick["pts"], start))}
         hist[iso] = h
-    # leaders first: United States on top, then the aggregates, then every country with the lowest rate first
+    # leaders first: United States on top, then the aggregates, then every country with the lowest rate first;
+    # readings older than two years go last, unranked
     def key(r):
-        return (0 if r["iso"] == "USA" else 1 if r["aggregate"] else 2, r["value"] if r["value"] is not None else 99)
+        return (0 if r["iso"] == "USA" else 1 if r["aggregate"] else 3 if r["stale"] else 2,
+                r["value"] if r["value"] is not None else 99)
     rows.sort(key=key)
     rank = 0
     for r in rows:
-        if not r["aggregate"] and r["iso"] != "USA":
+        if not r["aggregate"] and r["iso"] != "USA" and not r["stale"]:
             rank += 1
             r["rank"] = rank
     return rows, hist
@@ -345,8 +358,9 @@ def build(src, now, log=print, market=None):
                "the ILO (the same Statistics Korea survey).",
                "Peru's monthly survey covers Lima Metropolitana only; the national rate is quarterly or yearly."],
            "missing": src.get("missing", {})}
-    us_hist = {"us": {sid: _since(src["fred_m"].get(sid) or [], US_HISTORY_FROM) for sid, *_ in C.US
-                      if src["fred_m"].get(sid)},
+    long_groups = ("Headline", "Recession gauges")
+    us_hist = {"us": {sid: _r2(_since(src["fred_m"].get(sid) or [], US_HISTORY_FROM if group in long_groups
+                                      else HISTORY_FROM)) for sid, _n, group, *_ in C.US if src["fred_m"].get(sid)},
                "us_weekly": {sid: [[d, v] for d, v in (src["fred_w"].get(sid) or []) if d >= "2019-01-01"]
                              for sid, *_ in C.US_WEEKLY if src["fred_w"].get(sid)},
                "recessions": [p for p, v in (src["fred_m"].get(C.RECESSIONS) or []) if v >= 1],
@@ -364,7 +378,7 @@ def build(src, now, log=print, market=None):
         if y:
             pts = _youth_pts(src, r["iso"], y["src"])
             if pts:
-                wh["youth"][r["iso"]] = {"src": y["src"], "ages": y["ages"], "rate": _since(pts, HISTORY_FROM)}
+                wh["youth"][r["iso"]] = {"src": y["src"], "ages": y["ages"], "rate": _r2(_since(pts, HISTORY_FROM))}
     wh["focus"]["HKG"] = {k: _since(v, HISTORY_FROM) for k, v in src["hk"].items()}
     wh["focus"]["PER"] = {c: _since(src["peru"][c], HISTORY_FROM) for c, _, _ in C.PERU if src["peru"].get(c)}
     wh["names"] = {r["iso"]: r["name"] for r in world}
