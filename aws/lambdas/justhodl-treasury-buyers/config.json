@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 300,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Who buys Treasuries (data/treasury-buyers.json): Fed weekly Treasury buying from the NY Fed (SOMA holdings by type, bill and coupon purchases, auction add-ons), auction buyers by class, DTCC GCF overnight repo",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-treasury-buyers-daily",
+  "cron": "cron(25 22 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Who buys Treasuries, daily 22:25 UTC: after the NY Fed's purchase results and Thursday SOMA update, the auction desk refresh (19:30) and DTCC's end-of-day GCF index"
+ }
+}
