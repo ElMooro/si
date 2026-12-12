@@ -1,0 +1,40 @@
+# Publish the reviewed TradingView symbol resolver (ops 7542 audit). chart-pro.html (jh-chart-suggest.js) and
+# jh-warehouse-routing.js read /data/tv-symbol-resolver.json, which is served from S3; the file lives in the repo
+# (the copy justhodl-symdir validates and packages) but was missing from S3, so every load answered 403 and
+# prefixed TradingView tokens such as FRED:DGS10 could not resolve. This mirrors the packaged copy on change.
+name: Publish symbol resolver
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'aws/lambdas/justhodl-symdir/source/tv-symbol-resolver.json'
+      - 'data/tv-symbol-resolver.json'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: publish-symbol-resolver
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Validate with the engine's own checker, then mirror
+        run: |
+          set -euo pipefail
+          src=aws/lambdas/justhodl-symdir/source/tv-symbol-resolver.json
+          cmp "$src" data/tv-symbol-resolver.json || { echo "::error::the two resolver copies differ"; exit 1; }
+          (cd aws/lambdas/justhodl-symdir/source && python3 -c "import reviewed_symbol_config as r; r.reviewed_resolver(); print(r.evidence())")
+          aws s3 cp "$src" s3://justhodl-dashboard-live/data/tv-symbol-resolver.json --content-type application/json --cache-control max-age=300 --only-show-errors
+          curl -fsS -o /dev/null -w "public copy: %{http_code}\n" https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/tv-symbol-resolver.json
