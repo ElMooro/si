@@ -199,3 +199,47 @@ test('the brain rules reading counts only ideas that held up and are switched on
   assert.strictEqual(none.value, 'None switched on');
   assert.strictEqual(W.readingFrom('brain', {}), null);
 });
+
+// Shape as justhodl-trend-turns 1.0.0 writes it (dry-run document of Dec 12, values trimmed).
+const turnsDoc = (extra) => ({ generated: '2026-12-12T17:15:00+00:00', head: { month: '2026-10', econ: 64.8, markets: 21.6 },
+  recent_turns: [
+    { key: 'epu', name: 'Economic policy uncertainty, US', m: '2026-12', dir: 'up', tone: 'bad', held: false },
+    { key: 'payems', name: 'Payrolls', m: '2026-10', dir: 'up', tone: 'good', held: true },
+    { key: 'hy', name: 'High-yield spread', m: '2026-09', dir: 'up', tone: 'bad', held: true },
+    ...(extra || [])] });
+
+test('the trend turns reading bands the economy and lists turns that held', () => {
+  const r = W.readingFrom('turns', turnsDoc());
+  assert.strictEqual(r.value, 'Economy 65% improving · markets 22%');
+  assert.strictEqual(r.state, 'Middling');
+  assert.strictEqual(r.tone, 'warn');
+  assert.strictEqual(r.href, '/trend-turns.html');
+  assert.match(r.detail, /Payrolls up \(good news\) · High-yield spread up \(bad news\)/);
+  assert.doesNotMatch(r.detail, /policy uncertainty/);
+  assert.strictEqual(W.readingFrom('turns', { head: { econ: 70 } }).state, 'Strong');
+  assert.strictEqual(W.readingFrom('turns', { head: { econ: 30 } }).tone, 'bad');
+  assert.strictEqual(W.readingFrom('turns', { head: {} }), null);
+});
+
+test('new turns toast once, after a silent first look, and respect the switch', async () => {
+  const store = tmpStore();
+  let doc = turnsDoc();
+  const shown = [];
+  const w = new W.Watcher({ fetchDoc: async (p) => (p === 'data/trend-turns.json' ? doc : null), store, notify: (n) => shown.push(n), now: () => NOW });
+  await w.refreshWatch();
+  assert.strictEqual(shown.length, 0);
+  doc = turnsDoc([{ key: 'indpro', name: 'Industrial production', m: '2026-11', dir: 'down', tone: 'bad', held: true }]);
+  await w.refreshWatch();
+  assert.deepStrictEqual(shown.map(n => n.title), ['Trend turn: Industrial production down (bad news)']);
+  assert.strictEqual(shown[0].href, '/trend-turns.html');
+  assert.strictEqual(w.state().log[0].title, 'Industrial production');
+  await w.refreshWatch();
+  assert.strictEqual(shown.length, 1);
+  doc = turnsDoc([{ key: 'a', name: 'A', m: '2026-11', dir: 'up', tone: 'good', held: true }, { key: 'b', name: 'B', m: '2026-11', dir: 'down', tone: 'bad', held: true }]);
+  await w.refreshWatch();
+  assert.strictEqual(shown[1].title, '2 measures turned: 1 good, 1 bad');
+  w.setNotify('turns', false);
+  doc = turnsDoc([{ key: 'c', name: 'C', m: '2026-11', dir: 'up', tone: 'good', held: true }]);
+  await w.refreshWatch();
+  assert.strictEqual(shown.length, 2);
+});

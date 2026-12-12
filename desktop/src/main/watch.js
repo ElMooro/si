@@ -13,6 +13,7 @@ const WATCH_DOCS = {
   smart: 'data/smart-money-footprints.json',
   cycle: 'data/global-business-cycle.json',
   brain: 'data/brain-check.json',
+  turns: 'data/trend-turns.json',
 };
 
 const READINGS = [
@@ -21,6 +22,7 @@ const READINGS = [
   { id: 'smart', title: 'Smart money', href: '/smart-money-footprints.html', tip: 'Smart money footprints: share of stocks being bought and sold by informed money' },
   { id: 'cycle', title: 'Global cycle', href: '/global-cycle.html', tip: 'OECD leading indicators: the world index (100 = long-term trend) and how many countries are expanding' },
   { id: 'brain', title: 'Brain rules', href: '/brain-check.html', tip: 'Brain check: ideas from the brain notes that held up on history since 1996 and are switched on now' },
+  { id: 'turns', title: 'Trend turns', href: '/trend-turns.html', tip: 'Trend turns: share of the economy whose change from a year earlier is improving, and measures that just turned' },
 ];
 const READING_IDS = READINGS.map(r => r.id);
 
@@ -96,7 +98,43 @@ function readingFrom(id, doc) {
       detail: on.length ? on.map(r => str(r.idea)).join(' · ') : 'No idea that held up on history is switched on.',
       asOf: str(doc.generated) };
   }
+  if (id === 'turns') {
+    // The economy's share improving sets the band; a toast also fires for each new turn that has held (newTurns).
+    const h = doc.head || {};
+    const econ = num(h.econ);
+    if (econ == null) return null;
+    const mk = num(h.markets);
+    const band = econ >= 65 ? 'Strong' : econ < 35 ? 'Weak' : 'Middling';
+    const held = turnsHeld(doc).slice(0, 4);
+    return { ...base, value: `Economy ${fmt(econ, 0)}% improving${mk == null ? '' : ` · markets ${fmt(mk, 0)}%`}`, state: band,
+      tone: band === 'Strong' ? 'good' : band === 'Weak' ? 'bad' : 'warn',
+      detail: [`${band} band${str(h.month) ? ', latest full month ' + str(h.month) : ''}.`,
+        held.length ? 'Latest turns: ' + held.map(t => `${str(t.name)} ${t.dir === 'up' ? 'up' : 'down'} (${t.tone === 'good' ? 'good news' : t.tone === 'bad' ? 'bad news' : 'mixed'})`).join(' · ') : ''].filter(Boolean).join(' '),
+      asOf: str(doc.generated) };
+  }
   return null;
+}
+
+// Turns that have held for at least a month, newest first.
+function turnsHeld(doc) {
+  const list = Array.isArray(doc && doc.recent_turns) ? doc.recent_turns : [];
+  return list.filter(t => t && t.held && str(t.key) && str(t.m));
+}
+// Held turns not seen before. The first look only remembers what is there, so the app never opens with a burst.
+function newTurns(doc, seen) {
+  const all = turnsHeld(doc).map(t => ({ ...t, id: `${str(t.key)}|${str(t.m)}|${t.dir}` }));
+  if (!Array.isArray(seen)) return { fresh: [], seen: all.map(t => t.id) };
+  const known = new Set(seen);
+  const fresh = all.filter(t => !known.has(t.id));
+  return { fresh, seen: [...new Set([...all.map(t => t.id), ...seen])].slice(0, 400) };
+}
+function turnsToast(fresh) {
+  if (!fresh.length) return null;
+  const word = (t) => `${str(t.name)} ${t.dir === 'up' ? 'up' : 'down'}${t.tone === 'good' ? ' (good news)' : t.tone === 'bad' ? ' (bad news)' : ''}`;
+  const good = fresh.filter(t => t.tone === 'good').length, bad = fresh.filter(t => t.tone === 'bad').length;
+  return { title: fresh.length === 1 ? `Trend turn: ${word(fresh[0])}` : `${fresh.length} measures turned: ${good} good, ${bad} bad`,
+    body: fresh.length === 1 ? 'Its change from a year earlier has turned and held a month.' : fresh.slice(0, 4).map(word).join(' · ') + (fresh.length > 4 ? ` · and ${fresh.length - 4} more` : ''),
+    href: '/trend-turns.html' };
 }
 
 function readings(docs) {
@@ -232,11 +270,24 @@ class Watcher {
       }
       this.log(`watch changed: ${moved.map(m => `${m.id} ${m.from} -> ${m.to}`).join(', ')}`);
     }
+    if (docs.turns) this.checkTurns(docs.turns);
     this.watch.readings = list;
     this.watch.log = this.store.get('watchLog') || [];
     this.watch.at = new Date(this.now()).toISOString();
     this.onWatch(this.state());
     return true;
+  }
+  checkTurns(doc) {
+    const r = newTurns(doc, this.store.get('turnsSeen'));
+    this.store.set('turnsSeen', r.seen);
+    const n = turnsToast(r.fresh);
+    if (!n) return [];
+    const stamp = new Date(this.now()).toISOString();
+    const entries = r.fresh.slice(0, 6).map(t => ({ id: 'turns', title: str(t.name), href: '/trend-turns.html', from: t.dir === 'up' ? 'falling' : 'rising', to: t.dir === 'up' ? 'rising' : 'falling', value: '', at: stamp }));
+    this.store.set('watchLog', [...entries, ...(this.store.get('watchLog') || [])].slice(0, 40));
+    if ((this.store.get('watchNotify') || {}).turns !== false) this.notify(n);
+    this.log(`trend turns: ${r.fresh.map(t => t.id).join(', ')}`);
+    return r.fresh;
   }
   async refreshCalendar() {
     const doc = await this.fetchDoc(CALENDAR_DOC);
@@ -284,4 +335,4 @@ class Watcher {
   stop() { this.timers.forEach(clearInterval); this.timers = []; }
 }
 
-module.exports = { READINGS, READING_IDS, WATCH_DOCS, TAPE_DOC, CALENDAR_DOC, readingFrom, readings, changes, statesOf, tapeItems, eventTime, upcoming, due, isUS, Watcher };
+module.exports = { READINGS, READING_IDS, WATCH_DOCS, TAPE_DOC, CALENDAR_DOC, readingFrom, readings, turnsHeld, newTurns, turnsToast, changes, statesOf, tapeItems, eventTime, upcoming, due, isUS, Watcher };
