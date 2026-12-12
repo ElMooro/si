@@ -1,0 +1,326 @@
+# ops 7542 - engines and pages behind his favourites (read only)
+
+**Status:** success  
+**Duration:** 1765.5s  
+**Finished:** 2026-12-12T03:34:52+00:00  
+
+## Data
+
+| documents | engines | erring | held | missing | not_fresh | not_run_72h |
+|---|---|---|---|---|---|---|
+| 506 | 274 | 4 | 0 | 0 | 123 | 19 |
+
+## Log
+- `03:05:27` freshness monitor: DEGRADED, generated 2026-12-11T07:59:54.606167+00:00, 561 stale of 1665
+## documents (506)
+
+## engines (274)
+
+- `03:09:36` NOT FRESH boom/boom-stage-history.json: {"engine": "justhodl-boom-stage", "age_h": 13.0, "bytes": 148616, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/13f-cusip-map.json: {"engine": "justhodl-13f-positions", "age_h": 1996.0, "bytes": 1667330, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/13f-etf-classes-learned.json: {"engine": "justhodl-13f-book", "age_h": 10.7, "bytes": 483655, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 135.58}
+- `03:09:36` NOT FRESH data/13f-price-anchors.json: {"engine": "justhodl-13f-positions", "age_h": 1996.0, "bytes": 663539, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/13f-security-master.json: {"engine": "justhodl-13f-book", "age_h": 155.3, "bytes": 3493808, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 136.21}
+- `03:09:36` NOT FRESH data/13f-state/first-seen.json: {"engine": "justhodl-13f-positions", "age_h": 1996.0, "bytes": 432683, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/8k-filings.json: {"engine": "justhodl-sec-8k", "age_h": 10.8, "bytes": 2878814, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 1329.4}
+- `03:09:36` NOT FRESH data/alpha-atlas.json: {"engine": null, "age_h": 3149.9, "bytes": 52729, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 3132.55}
+- `03:09:36` NOT FRESH data/alpha-compass-history.json: {"engine": "justhodl-alpha-compass", "age_h": 2012.3, "bytes": 48685, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/alpha-prev-state.json: {"engine": "justhodl-alpha-research", "age_h": 5.6, "bytes": 135, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/alpha-research/migration-brief.json: {"engine": "justhodl-alpha-daily-brief", "age_h": 2009.5, "bytes": 348, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/alpha-research/migration-compass.json: {"engine": "justhodl-alpha-compass", "age_h": 2009.5, "bytes": 365, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/asymmetric-scorer.json: {"engine": "justhodl-asymmetric-scorer", "age_h": 3101.5, "bytes": 25863, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 3082.35}
+- `03:09:36` NOT FRESH data/ath.json: {"engine": "justhodl-daily-report-v3", "age_h": 2026.5, "bytes": 18333, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/auction-crisis-alert-state.json: {"engine": "justhodl-auction-crisis-ai", "age_h": 3060.9, "bytes": 295, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/auction-desk.json: {"engine": "justhodl-auction-desk", "age_h": 7.6, "bytes": 25079770, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0, "fm_source_age_h": 12.44, "fm_note": "Large object: head-only timestamp check; complete JSON validity was not verified."}
+- `03:09:36` NOT FRESH data/audit/provider-join-debug.json: {"engine": "justhodl-provider-catalog", "age_h": 4.9, "bytes": 471, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/audit/provider-join-lastgood.json: {"engine": "justhodl-provider-catalog", "age_h": 4.9, "bytes": 71783, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/backlog-coverage-cache.json: {"engine": "justhodl-backlog", "age_h": 15.6, "bytes": 28794, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/backlog.json: {"engine": "justhodl-backlog", "age_h": 15.6, "bytes": 19296472, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0, "fm_source_age_h": 20.44, "fm_note": "Large object: head-only timestamp check; complete JSON validity was not verified."}
+- `03:09:36` NOT FRESH data/bottleneck-pressure-history.json: {"engine": "justhodl-bottleneck-research", "age_h": 13.5, "bytes": 9349, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/bottleneck-prev-state.json: {"engine": "justhodl-bottleneck-research", "age_h": 13.5, "bytes": 758, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/calibration-snapshot.json: {"engine": "justhodl-calibration-snapshot", "age_h": 3101.5, "bytes": 155484, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 3082.36}
+- `03:09:36` NOT FRESH data/capital-flow-history.json: {"engine": "justhodl-capital-flow", "age_h": 2002.6, "bytes": 90581, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 1983.45}
+- `03:09:36` NOT FRESH data/carry-research/migration.json: {"engine": "justhodl-carry-surface", "age_h": 2004.2, "bytes": 366, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/compass-forecast-ledger.json: {"engine": "justhodl-asset-compass", "age_h": 4.2, "bytes": 5264, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/composite-snapshots.json: {"engine": "justhodl-liquidity-inflection", "age_h": 2031.8, "bytes": 48740, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/compound-firstseen.json: {"engine": "justhodl-compound-aggregator", "age_h": 5.8, "bytes": 30986, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/compound-history.json: {"engine": "justhodl-compound-aggregator", "age_h": 5.8, "bytes": 80891, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/compound-signals-state.json: {"engine": "justhodl-compound-aggregator", "age_h": 5.8, "bytes": 1601, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/config-backtest-url.json: {"engine": null, "age_h": 3485.1, "bytes": 79, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/config/nyfed-pd-spec.json: {"engine": "justhodl-nyfed-pd", "age_h": 2048.6, "bytes": 3789, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/credit-before-equity-evidence.json: {"engine": "justhodl-credit-before-equity", "age_h": 220.4, "bytes": 22464, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 201.37}
+- `03:09:36` NOT FRESH data/credit-before-equity-history.json: {"engine": "justhodl-credit-before-equity", "age_h": 220.4, "bytes": 1629289, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 201.37}
+- `03:09:36` NOT FRESH data/crypto-cycle-risk-prev.json: {"engine": "justhodl-crypto-cycle-risk", "age_h": 10.9, "bytes": 44, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/crypto-etf-flows-history.json: {"engine": "justhodl-crypto-etf-flows", "age_h": 5.3, "bytes": 18756, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/cryptoquant-series.json: {"engine": "justhodl-cryptoquant", "age_h": 414.0, "bytes": 2320584, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 394.88}
+- `03:09:36` NOT FRESH data/dark-pool.json: {"engine": "justhodl-dark-pool", "age_h": 1349.4, "bytes": 1454842, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 1330.29}
+- `03:09:36` NOT FRESH data/dealer-gex.json: {"engine": "justhodl-dealer-gex", "age_h": 102.5, "bytes": 2111, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 83.37}
+- `03:09:36` NOT FRESH data/dealer-research/migration.json: {"engine": "justhodl-nyfed-pd", "age_h": 2006.8, "bytes": 767, "fm_status": "UNKNOWN", "fm_max_age_h": 96.2}
+- `03:09:36` NOT FRESH data/desk-rollup.json: {"engine": null, "age_h": 2191.9, "bytes": 3570, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 2172.76}
+- `03:09:36` NOT FRESH data/earnings.json: {"engine": "justhodl-earnings", "age_h": 2785.6, "bytes": 89114, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 2766.49}
+- `03:09:36` NOT FRESH data/earnings/history.json: {"engine": "justhodl-earnings", "age_h": 2785.6, "bytes": 939, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/estimate-revisions-latest.json: {"engine": "justhodl-opportunity-engine", "age_h": 13.0, "bytes": 13399, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/estimate-revisions.json: {"engine": "justhodl-estimate-revisions", "age_h": 10.3, "bytes": 9893026, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 1483.95}
+- `03:09:36` NOT FRESH data/etf-desk-research/migration.json: {"engine": "justhodl-etf-global-desk", "age_h": 1960.2, "bytes": 219, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/etf-holdings-research/migration.json: {"engine": "justhodl-flow-lookthrough", "age_h": 1962.6, "bytes": 227, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/fails-research/migration.json: {"engine": "justhodl-settlement-fails", "age_h": 2007.7, "bytes": 246, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 2002.49}
+- `03:09:36` NOT FRESH data/finra-aggregate-history-v1.json: {"engine": "justhodl-bond-trace", "age_h": 3.6, "bytes": 10156, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/floor-audit/config.json: {"engine": "justhodl-floor-audit", "age_h": 2736.3, "bytes": 1438, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/foreign-research/migration.json: {"engine": "justhodl-foreign-flows", "age_h": 2001.4, "bytes": 367, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/fred-cache.json: {"engine": "justhodl-daily-report-v3", "age_h": 2026.4, "bytes": 1028194, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/fundamental-census-history.json: {"engine": "justhodl-fundamental-census", "age_h": 260.4, "bytes": 946, "fm_status": "UNKNOWN", "fm_max_age_h": 233.54}
+- `03:09:36` NOT FRESH data/funding-plumbing-prev.json: {"engine": "justhodl-funding-plumbing", "age_h": 13.8, "bytes": 50, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/gap-est-snapshots.json: {"engine": "justhodl-gap-metrics", "age_h": 0.6, "bytes": 42127, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/global-sovereign-history.json: {"engine": "justhodl-global-sovereign", "age_h": 8.8, "bytes": 14082, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/global-sovereign-longhistory.json: {"engine": null, "age_h": 3560.8, "bytes": 49923, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 3542.08}
+- `03:09:36` NOT FRESH data/grid-queue-history.json: {"engine": "justhodl-grid-queue", "age_h": 14.3, "bytes": 20106, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/hiring-velocity.json: {"engine": "justhodl-hiring-velocity", "age_h": 134.6, "bytes": 35415714, "fm_status": "UNKNOWN", "fm_max_age_h": 121.97, "fm_source_age_h": 115.43, "fm_note": "Large object: head-only timestamp check; complete JSON validity was not verified."}
+- `03:09:36` NOT FRESH data/history/apac-flows.json: {"engine": "justhodl-apac-flows", "age_h": 17.6, "bytes": 72935, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/history/capex-pulse.json: {"engine": "justhodl-capex-pulse", "age_h": 6.4, "bytes": 12291, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/history/factor-returns.json: {"engine": "justhodl-factor-returns", "age_h": 5.3, "bytes": 10502, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/history/institutional-footprint.json: {"engine": "justhodl-institutional-footprint", "age_h": 3.9, "bytes": 8162, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/history/nyfed-pd-corp.json: {"engine": "justhodl-nyfed-pd", "age_h": 2007.6, "bytes": 90583, "fm_status": "SOURCE_STALE", "fm_max_age_h": 96.76, "fm_source_age_h": 1988.54}
+- `03:09:36` NOT FRESH data/history/nyfed-pd.json: {"engine": "justhodl-nyfed-pd", "age_h": 2007.6, "bytes": 89007, "fm_status": "UNKNOWN", "fm_max_age_h": 96.74}
+- `03:09:36` NOT FRESH data/impact/etf-holdings-index.json: {"engine": "justhodl-flow-lookthrough", "age_h": 1971.8, "bytes": 7214, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 1952.73}
+- `03:09:36` NOT FRESH data/industry-boom-history.json: {"engine": "justhodl-industry-boom", "age_h": 15.0, "bytes": 200601, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/industry-case.json: {"engine": "justhodl-industry-case", "age_h": 2783.2, "bytes": 345721, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 2764.04}
+- `03:09:36` NOT FRESH data/insider-aggregate-history.json: {"engine": "justhodl-insider-aggregate", "age_h": 2020.6, "bytes": 28509, "fm_status": "SOURCE_STALE", "fm_max_age_h": 58.0, "fm_source_age_h": 2001.47}
+- `03:09:36` NOT FRESH data/llm-cost-audit.json: {"engine": null, "age_h": 3849.9, "bytes": 17920, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 3830.81}
+- `03:09:36` NOT FRESH data/market-extremes-history.json: {"engine": "justhodl-market-extremes", "age_h": 1996.1, "bytes": 20108, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 1976.97}
+- `03:09:36` NOT FRESH data/market-machine-history.json: {"engine": "justhodl-market-machine", "age_h": 0.6, "bytes": 43656, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/news-wire-state.json: {"engine": "justhodl-news-wire", "age_h": 16.1, "bytes": 164969, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/ofr-stfm.json: {"engine": null, "age_h": 3087.6, "bytes": 30309, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 3068.47}
+- `03:09:36` NOT FRESH data/option-population-research.json: {"engine": "justhodl-dealer-gex", "age_h": 102.5, "bytes": 48699, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 83.39}
+- `03:09:36` NOT FRESH data/pairs-arb.json: {"engine": "justhodl-pairs-arb", "age_h": 3.6, "bytes": 38958, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/physical-economy-history.json: {"engine": "justhodl-physical-econ", "age_h": 0.6, "bytes": 61212, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/pnl-stats.json: {"engine": "justhodl-pnl-tracker", "age_h": 5.6, "bytes": 132, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/positioning-analog.json: {"engine": "justhodl-positioning-analog", "age_h": 1132.4, "bytes": 1983, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 1113.3}
+- `03:09:36` NOT FRESH data/provider-consumption.json: {"engine": null, "age_h": 2192.5, "bytes": 34198, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 2173.36}
+- `03:09:36` NOT FRESH data/provider-flow-research/migration.json: {"engine": "justhodl-capital-flow-radar", "age_h": 1964.1, "bytes": 228, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/providers/mof/weekly-securities.json: {"engine": "justhodl-global-flows", "age_h": 41.1, "bytes": 187832, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/quiver-congress-cache.json: {"engine": "justhodl-political-stocks", "age_h": 4069.1, "bytes": 398714, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 4049.97}
+- `03:09:36` NOT FRESH data/refining-stress.json: {"engine": "justhodl-refining-stress", "age_h": 13.7, "bytes": 2851, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/repo-market-history.json: {"engine": "justhodl-repo-market", "age_h": 5.2, "bytes": 14670, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/retail-attention-history.json: {"engine": "justhodl-retail-sentiment", "age_h": 1975.9, "bytes": 177903, "fm_status": "SOURCE_STALE", "fm_max_age_h": 25.99, "fm_source_age_h": 1956.8}
+- `03:09:36` NOT FRESH data/reversal-research/migration.json: {"engine": "justhodl-liquidity-reversal", "age_h": 2008.4, "bytes": 444, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/risk-regime-state.json: {"engine": "justhodl-risk-regime", "age_h": 1997.8, "bytes": 110, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 1978.72}
+- `03:09:36` NOT FRESH data/search-attention-titlemap.json: {"engine": "justhodl-search-attention", "age_h": 12.1, "bytes": 93355, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/sector-rotation.json: {"engine": "justhodl-sector-rotation", "age_h": 8.1, "bytes": 3410089, "fm_status": "SOURCE_STALE", "fm_max_age_h": 25.99, "fm_source_age_h": 85.34}
+- `03:09:36` NOT FRESH data/share-flows.json: {"engine": "justhodl-share-flows", "age_h": 1837.4, "bytes": 7595375, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 1834.1}
+- `03:09:36` NOT FRESH data/sovereign-stress-history.json: {"engine": "justhodl-sovereign-stress", "age_h": 14.9, "bytes": 74759, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/tail-risk-history.json: {"engine": "justhodl-tail-risk", "age_h": 1973.5, "bytes": 23756, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/tape-truth.json: {"engine": "justhodl-tape-truth", "age_h": 2784.3, "bytes": 9696, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 2765.16}
+- `03:09:36` NOT FRESH data/theme-eurostat.json: {"engine": null, "age_h": 2191.9, "bytes": 475, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 2172.77}
+- `03:09:36` NOT FRESH data/theme-gdelt.json: {"engine": null, "age_h": 2191.9, "bytes": 545, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 2172.77}
+- `03:09:36` NOT FRESH data/tic-research/migration.json: {"engine": "justhodl-capital-inflows", "age_h": 2002.6, "bytes": 364, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/trade-monitor-snapshots.json: {"engine": "justhodl-trade-ticket-monitor", "age_h": 1788.7, "bytes": 140, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 1769.64}
+- `03:09:36` NOT FRESH data/trade-tickets-ai-rationale.json: {"engine": "justhodl-ticket-ai-rationale", "age_h": 1791.0, "bytes": 18137, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 1771.9}
+- `03:09:36` NOT FRESH data/treasury-noise-history.json: {"engine": "justhodl-treasury-noise", "age_h": 61.6, "bytes": 12275, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/tv-watchlists.json: {"engine": "justhodl-tv-notes-ingest", "age_h": 2623.4, "bytes": 503551, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 2604.31}
+- `03:09:36` NOT FRESH data/warm/archived-fred/_index.json: {"engine": "justhodl-tv-notes-ingest", "age_h": 2856.0, "bytes": 2218, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 2836.87}
+- `03:09:36` NOT FRESH data/warm/blackswan/stoxx_V2TX.json: {"engine": "justhodl-blackswan-watch", "age_h": 0.9, "bytes": 16866, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/dtcc-fails/agency.json: {"engine": "justhodl-repo", "age_h": 20.9, "bytes": 13966, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/dtcc-fails/treasury.json: {"engine": "justhodl-repo", "age_h": 20.9, "bytes": 15076, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXAFEGS.json: {"engine": "justhodl-repo", "age_h": 20.9, "bytes": 536203, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXB.json: {"engine": "justhodl-repo", "age_h": 476.9, "bytes": 642413, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXBGS.json: {"engine": "justhodl-repo", "age_h": 20.9, "bytes": 536260, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXEMEGS.json: {"engine": "justhodl-repo", "age_h": 20.9, "bytes": 536507, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/fred-scoped/Dollar_TradeWeighted/DTWEXM.json: {"engine": "justhodl-repo", "age_h": 476.9, "bytes": 1202307, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/fred-scoped/Dollar_TradeWeighted/RTWEXBGS.json: {"engine": "justhodl-repo", "age_h": 188.9, "bytes": 24902, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/fred-scoped/Dollar_TradeWeighted/TWEXAFEGSMTH.json: {"engine": "justhodl-repo", "age_h": 188.9, "bytes": 61183, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/fred-scoped/Dollar_TradeWeighted/TWEXBGSMTH.json: {"engine": "justhodl-repo", "age_h": 188.9, "bytes": 61184, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/fred-scoped/Dollar_TradeWeighted/TWEXEMEGSMTH.json: {"engine": "justhodl-repo", "age_h": 188.9, "bytes": 61195, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/official-yields/de-10y-bbk.json: {"engine": "justhodl-repo", "age_h": 7.5, "bytes": 261075, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/official-yields/ea-aaa-10y-ecb.json: {"engine": "justhodl-repo", "age_h": 7.5, "bytes": 273562, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/treasury-auctions/composite-history.json: {"engine": "justhodl-auction-desk", "age_h": 7.6, "bytes": 8215238, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH data/warm/tv-bars/_index.json: {"engine": "justhodl-tv-notes-ingest", "age_h": 2847.0, "bytes": 74, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 2827.91}
+- `03:09:36` NOT FRESH estimate-revisions/state.json: {"engine": "justhodl-estimate-revisions", "age_h": 1815.1, "bytes": 196878, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 1795.98}
+- `03:09:36` NOT FRESH foreign-flows/releases.json: {"engine": "justhodl-foreign-flows", "age_h": 2069.5, "bytes": 323, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH opportunities/asymmetric-equity.json: {"engine": "justhodl-asymmetric-scorer", "age_h": 3101.5, "bytes": 25863, "fm_status": "SOURCE_STALE", "fm_max_age_h": 26.0, "fm_source_age_h": 3082.38}
+- `03:09:36` NOT FRESH pboc/afre-flow-cache.json: {"engine": "justhodl-china-liquidity", "age_h": 12.6, "bytes": 226, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` NOT FRESH sec/company-tickers.json: {"engine": "justhodl-deal-scanner", "age_h": 5.0, "bytes": 149369, "fm_status": "UNKNOWN", "fm_max_age_h": 26.0}
+- `03:09:36` ERRORS bls-labor-agent: {"state": "Active", "modified": "2026-07-12T02:39:22", "reserved": 2, "invocations": 26, "errors": 1}
+- `03:09:36` ERRORS justhodl-estimate-revisions: {"state": "Active", "modified": "2026-12-11T16:43:28", "reserved": null, "invocations": 20, "errors": 18}
+- `03:09:36` ERRORS justhodl-sector-rotation: {"state": "Active", "modified": "2026-12-11T18:57:15", "reserved": null, "invocations": 12, "errors": 6}
+- `03:09:36` ERRORS justhodl-sector-tilt: {"state": "Active", "modified": "2026-12-11T18:57:44", "reserved": null, "invocations": 5, "errors": 1}
+- `03:09:36` NOT RUN IN 72 H justhodl-asymmetric-scorer: {"state": "Active", "modified": "2026-09-20T14:18:56", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-bagger-engine: {"state": "Active", "modified": "2026-12-07T21:01:47", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-brain-sync: {"state": "Active", "modified": "2026-10-01T20:47:25", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-calibration-snapshot: {"state": "Active", "modified": "2026-09-09T03:35:28", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-cryptoquant: {"state": "Active", "modified": "2026-10-25T15:42:53", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-dark-pool: {"state": "Active", "modified": "2026-09-25T03:22:08", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-earnings: {"state": "Active", "modified": "2026-12-07T21:22:04", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-edge-discovery: {"state": "Active", "modified": "2026-12-11T14:12:50", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-forward-returns: {"state": "Active", "modified": "2026-12-07T21:36:30", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-fundamental-census: {"state": "Active", "modified": "2026-11-03T05:52:13", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-hiring-velocity: {"state": "Active", "modified": "2026-12-07T21:41:04", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-industry-case: {"state": "Active", "modified": "2026-10-01T20:58:50", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-inventory-drawdown: {"state": "Active", "modified": "2026-12-07T21:46:16", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-playbook-engine: {"state": "Active", "modified": "2026-12-11T14:29:41", "reserved": 2, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-positioning-analog: {"state": "Active", "modified": "2026-12-07T22:04:12", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-share-flows: {"state": "Active", "modified": "2026-09-26T01:13:40", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-tape-truth: {"state": "Active", "modified": "2026-12-11T14:47:06", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-tv-notes-ingest: {"state": "Active", "modified": "2026-09-26T17:23:01", "reserved": 2, "invocations": 0, "errors": 0}
+- `03:09:36` NOT RUN IN 72 H justhodl-whales: {"state": "Active", "modified": "2026-12-07T22:36:25", "reserved": null, "invocations": 0, "errors": 0}
+- `03:09:36` installing playwright
+## pages (158)
+
+- `03:09:55` /13f.html http 200, 33 tables, errors 0, failed 0, bad {}
+- `03:10:05` /accumulation.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:10:15` /accuracy.html http 200, 4 tables, errors 0, failed 0, bad {}
+- `03:10:24` /ai-rerating.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:10:34` /ai.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:10:43` /alpha-atlas.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:10:53` /alpha-compass.html http 200, 12 tables, errors 0, failed 0, bad {}
+- `03:11:02` /alpha-council.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:11:12` /alpha-scoreboard.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:11:21` /altseason.html http 200, 3 tables, errors 0, failed 0, bad {}
+- `03:11:31` /analogs.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:11:40` /analyst-actions.html http 200, 3 tables, errors 0, failed 0, bad {}
+- `03:11:49` /apac.html http 200, 7 tables, errors 0, failed 0, bad {}
+- `03:11:59` /apex.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:12:08` /asset-compass.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:12:18` /ath.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:12:27` /attention.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:12:37` /auction-crisis.html http 200, 13 tables, errors 0, failed 0, bad {}
+- `03:12:46` /auctions.html http 200, 6 tables, errors 0, failed 0, bad {}
+- `03:12:56` /backlog.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:13:05` /baggers.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:13:15` /best-ideas.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:13:24` /blackswan-watch.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:13:34` /bls.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:13:43` /boj-detail.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:13:53` /bonds.html http 200, 25 tables, errors 0, failed 0, bad {}
+- `03:14:02` /boom-board.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:14:11` /boom-radar.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:14:21` /boom-stage.html http 200, 3 tables, errors 0, failed 0, bad {}
+- `03:14:31` /bottleneck-boom.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:14:40` /bottleneck.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:14:50` /brain-compiler.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:14:59` /brain.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:15:09` /buybacks.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:15:18` /calls.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:15:28` /capital-flow-radar.html http 200, 5 tables, errors 0, failed 0, bad {}
+- `03:15:37` /capital-flow.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:15:47` /capital-inflows.html http 200, 8 tables, errors 0, failed 0, bad {}
+- `03:15:56` /capital-return.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:16:06` /capture-gap.html http 200, 11 tables, errors 0, failed 0, bad {}
+- `03:16:15` /carry.html http 200, 3 tables, errors 0, failed 0, bad {}
+- `03:16:25` /catch-up.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:16:34` /cb-injection.html http 200, 3 tables, errors 0, failed 0, bad {}
+- `03:16:44` /chart-macro.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:16:53` /chart-pro.html http 200, 0 tables, errors 0, failed 2, bad {}
+- `03:17:03` /ciss.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:17:12` /comeback.html http 200, 3 tables, errors 0, failed 0, bad {}
+- `03:17:22` /compass.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:17:31` /compounders.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:17:41` /consolidation.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:17:50` /construction-housing.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:18:00` /consumer-pulse.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:18:09` /conviction.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:18:18` /correlation.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:18:28` /credit-before-equity.html http 200, 30 tables, errors 0, failed 0, bad {}
+- `03:18:38` /crisis.html http 200, 10 tables, errors 0, failed 0, bad {}
+- `03:18:47` /dark-pool.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:18:56` /data.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:19:06` /deal-scanner.html http 200, 4 tables, errors 0, failed 0, bad {}
+- `03:19:15` /deep-value-overlap.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:19:25` /deep-value.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:19:34` /digest-trends.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:19:44` /directory.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:19:53` /divergence-v2.html http 200, 11 tables, errors 0, failed 0, bad {}
+- `03:20:03` /earnings-whisper.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:20:12` /earnings.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:20:22` /ecb-history.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:20:31` /ecb.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:20:41` /edge-discovery.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:20:50` /edge.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:21:00` /engine-leaderboard.html http 200, 3 tables, errors 0, failed 0, bad {}
+- `03:21:18` /engines.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:21:27` /episode-compass.html http 200, 4 tables, errors 0, failed 0, bad {}
+- `03:21:36` /equity-chokepoint.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:21:46` /equity-confluence.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:21:55` /equity-cyclical-bagger.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:22:05` /estimate-revisions.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:22:14` /eu-dump-radar.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:22:24` /euro-fragmentation.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:22:33` /factor-regime.html http 200, 3 tables, errors 0, failed 0, bad {}
+- `03:22:43` /factor-returns.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:22:52` /finviz-signals.html http 200, 4 tables, errors 0, failed 0, bad {}
+- `03:23:01` /floor.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:23:11` /flow-confluence.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:23:20` /flow-lookthrough.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:23:30` /flows.html http 200, 5 tables, errors 0, failed 0, bad {}
+- `03:23:39` /foreign-flows.html http 200, 9 tables, errors 0, failed 0, bad {}
+- `03:23:49` /forensic.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:23:58` /freight-pulse.html http 200, 4 tables, errors 0, failed 0, bad {}
+- `03:24:08` /fundamental-census.html http 200, 3 tables, errors 0, failed 0, bad {}
+- `03:24:17` /funding-plumbing.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:24:27` /global-cycle.html http 200, 3 tables, errors 0, failed 0, bad {}
+- `03:24:36` /global-flows.html http 200, 4 tables, errors 0, failed 0, bad {}
+- `03:24:46` /global-recession.html http 200, 4 tables, errors 0, failed 0, bad {}
+- `03:24:55` /global-sovereign.html http 200, 3 tables, errors 0, failed 0, bad {}
+- `03:25:05` /grid-queue.html http 200, 4 tables, errors 0, failed 0, bad {}
+- `03:25:14` /groups.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:25:23` /hot-money.html http 200, 141 tables, errors 0, failed 0, bad {}
+- `03:25:33` /import-canary.html http 200, 4 tables, errors 0, failed 0, bad {}
+- `03:25:42` /industry-rotation.html http 200, 5 tables, errors 0, failed 0, bad {}
+- `03:25:52` /inflection.html http 200, 4 tables, errors 0, failed 0, bad {}
+- `03:26:01` /institutional-footprint.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:26:11` /inventory-drawdown.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:26:20` /lce.html http 200, 6 tables, errors 0, failed 0, bad {}
+- `03:26:30` /liquidity-reversal.html http 200, 4 tables, errors 0, failed 0, bad {}
+- `03:26:39` /liquidity.html http 200, 26 tables, errors 0, failed 0, bad {}
+- `03:26:49` /llm-cost.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:26:58` /ma-crosses.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:27:08` /ma200-radar.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:27:17` /macro-economic-data.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:27:26` /macro-predict.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:27:36` /market-extremes.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:27:45` /market-leaders.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:27:55` /market-machine.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:28:04` /market-map.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:28:14` /master-board.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:28:23` /metals-miners.html http 200, 2 tables, errors 0, failed 0, bad {}
+- `03:28:33` /momentum.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:28:42` /narrative.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:28:51` /nobrainers.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:29:01` /nowcast-desk.html http 200, 1 tables, errors 0, failed 0, bad {}
+- `03:29:11` /ofr.html http 200, 2 tables, errors 1, failed 0, bad {}
+- `03:29:20` /options-confluence.html http 200, 0 tables, errors 0, failed 1, bad {}
+- `03:29:30` /orderbook.html http 200, 1 tables, errors 0, failed 1, bad {}
+- `03:29:39` /pairs.html http 200, 1 tables, errors 0, failed 1, bad {}
+- `03:29:49` /panels.html http 200, 1 tables, errors 0, failed 1, bad {}
+- `03:29:58` /phases.html http 200, 1 tables, errors 0, failed 1, bad {}
+- `03:30:07` /physical-economy.html http 200, 1 tables, errors 0, failed 1, bad {}
+- `03:30:17` /physical-trade.html http 200, 3 tables, errors 0, failed 1, bad {}
+- `03:30:26` /plumbing.html http 200, 16 tables, errors 0, failed 1, bad {}
+- `03:30:36` /political.html http 200, 2 tables, errors 0, failed 1, bad {}
+- `03:30:45` /portwatch.html http 200, 3 tables, errors 0, failed 1, bad {}
+- `03:30:55` /ppi-acceleration.html http 200, 1 tables, errors 0, failed 1, bad {}
+- `03:31:04` /primary-dealers.html http 200, 4 tables, errors 0, failed 1, bad {}
+- `03:31:14` /regime-map.html http 200, 5 tables, errors 0, failed 1, bad {}
+- `03:31:23` /repo.html http 200, 0 tables, errors 0, failed 1, bad {}
+- `03:31:33` /resilience.html http 200, 12 tables, errors 0, failed 1, bad {}
+- `03:31:42` /risk-regime.html http 200, 4 tables, errors 0, failed 1, bad {}
+- `03:31:52` /sector-tilt.html http 200, 3 tables, errors 0, failed 1, bad {}
+- `03:32:01` /sectors.html http 200, 8 tables, errors 0, failed 1, bad {}
+- `03:32:11` /share-flows.html http 200, 0 tables, errors 0, failed 1, bad {}
+- `03:32:20` /signal-board.html http 200, 1 tables, errors 0, failed 1, bad {}
+- `03:32:30` /smart-money.html http 200, 0 tables, errors 0, failed 1, bad {}
+- `03:32:39` /snb-detail.html http 200, 0 tables, errors 0, failed 1, bad {}
+- `03:32:49` /sovereign-stress.html http 200, 2 tables, errors 0, failed 1, bad {}
+- `03:32:58` /strategist.html http 200, 0 tables, errors 0, failed 1, bad {}
+- `03:33:08` /supply-chain.html http 200, 1 tables, errors 0, failed 1, bad {}
+- `03:33:17` /tail-risk.html http 200, 1 tables, errors 0, failed 1, bad {}
+- `03:33:27` /term-premium.html http 200, 2 tables, errors 0, failed 1, bad {}
+- `03:33:36` /themes.html http 200, 3 tables, errors 0, failed 1, bad {}
+- `03:33:45` /tradingview.html http 200, 2 tables, errors 0, failed 1, bad {}
+- `03:33:55` /treasury-noise.html http 200, 0 tables, errors 0, failed 1, bad {}
+- `03:34:04` /universe-heatmap.html http 200, 0 tables, errors 0, failed 0, bad {}
+- `03:34:14` /upside-radar.html http 200, 1 tables, errors 0, failed 1, bad {}
+- `03:34:23` /whales.html http 200, 1 tables, errors 0, failed 1, bad {}
+- `03:34:33` /why-cross-signal.html http 200, 0 tables, errors 0, failed 1, bad {}
+- `03:34:42` /why.html http 200, 5 tables, errors 0, failed 1, bad {}
+- `03:34:52` /yield-curve.html http 200, 1 tables, errors 0, failed 1, bad {}
+- `03:34:52` JSON twin: ops_7542_favorites_engine_audit.json (337516 bytes)
