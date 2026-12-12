@@ -58,5 +58,36 @@
     return out.slice(0, limit || 60).map(r => r.item);
   }
 
-  return { norm: norm, scoreItem: scoreItem, search: search };
+  // Stocks and funds by ticker or name. list entries: [ticker, name, kind, group, size, verdict, score].
+  // A typed ticker comes first, then tickers that start with it, then names whose every word matches;
+  // among equals the bigger company or fund wins. Loose letter-by-letter matches are left out on purpose:
+  // with 8,000 names they would bury the one meant.
+  function searchSymbols(list, query, limit) {
+    const q = norm(query), words = q.split(' ').filter(Boolean);
+    if (!words.length || !Array.isArray(list)) return [];
+    const tq = q.replace(/\s+/g, '').toUpperCase();
+    const out = [];
+    for (const e of list) {
+      const t = e[0];
+      let sc = 0;
+      if (t === tq || t.replace('-', '.') === tq) sc = 1000;
+      else if (words.length === 1 && tq.length >= 1 && t.startsWith(tq)) sc = 300 - (t.length - tq.length) * 10;
+      else {
+        const name = norm(e[1]);
+        let tot = 0;
+        for (const w of words) {
+          const v = scoreWord(name, w);
+          if (v < 45) { tot = 0; break; }
+          tot += v;
+        }
+        if (tot) sc = 100 + tot / words.length;
+      }
+      if (!sc) continue;
+      out.push([sc + (e[4] > 0 ? Math.log10(e[4]) * 2 : 0), e]);
+    }
+    out.sort((a, b) => b[0] - a[0]);
+    return out.slice(0, limit || 8).map(r => r[1]);
+  }
+
+  return { norm: norm, scoreItem: scoreItem, search: search, searchSymbols: searchSymbols };
 }));

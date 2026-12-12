@@ -64,4 +64,5 @@ contextBridge.exposeInMainWorld('jh', {
   onUpdate: listen('update'),
   onPalette: listen('palette'),
   onPaletteOpen: listen('palette:open'),
+  symbols: (have) => ipcRenderer.invoke('symbols:list', have || 0),
 });

@@ -337,6 +337,27 @@ try {
     await shell.locator('.sbt[data-sboard="assets"]').click();
     await sleep(300);
     check('the Assets list reads every asset class', (await shell.locator('.sb[data-href*="fp-assets"]').count()) > 0);
+
+    // ---- Ctrl+K finds stocks and funds by name: "nvidia" -> NVDA, "gold miners" -> GDX ----
+    const sx = await until(async () => { const x = await T((t) => t.symbols()); return x && x.count > 3000 ? x : null; }, 30000, 1000);
+    check('the search box knows every stock and fund the engines cover', !!sx, sx);
+    await T((t) => t.openPalette('nvidia'));
+    const palS = await pageByUrl(/palette\.html/);
+    const nv = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^NVDA · NVIDIA/.test(x.t)) ? r : null; }, 10000, 500);
+    report.searchNvidia = nv && nv.slice(0, 6).map(x => `${x.t} [${x.k}] ${x.s}`);
+    check('typing a company name finds its ticker, with the smart money read', !!nv && /smart money/.test(nv.find(x => /^NVDA/.test(x.t)).s), report.searchNvidia);
+    await windowShot('14-search-by-name');
+    await palS.locator('#q').fill('gold miners');
+    await sleep(400);
+    const gm = await T((t) => t.paletteRows());
+    report.searchGold = gm && gm.slice(0, 6).map(x => `${x.t} [${x.k}]`);
+    check('typing what a fund holds finds the fund', !!gm && gm.some(x => /^GDX · /.test(x.t) && x.k === 'Fund'), report.searchGold);
+    await palS.locator('#q').fill('nvidia');
+    await sleep(400);
+    const rowsNow = await T((t) => t.paletteRows());
+    await T((t, i) => t.choosePalette(i), rowsNow.findIndex(x => /^NVDA · /.test(x.t)));
+    const nvTab = await until(async () => (await T((t) => t.briefFor())) === 'NVDA' && !(await T((t) => t.paletteOpen())), 20000);
+    check('choosing it opens its chart in a new tab', !!nvTab);
   }
 
   // ---- back to the chart with Ctrl+H, menu collapse ----

@@ -1,24 +1,46 @@
 'use strict';
 /* global jh, JHIcon, JHSearch */
 // Ctrl+K search over every chart desk, page, engine, open tab and app action.
-const P = { mode: 'all', all: [], results: [], sel: 0, prefs: {}, tabs: { tabs: [] } };
+const P = { mode: 'all', all: [], results: [], sel: 0, prefs: {}, tabs: { tabs: [] }, syms: [], symVer: 0, symMap: new Map() };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MODES = [['all', 'All'], ['desks', 'Chart desks'], ['pages', 'Pages'], ['engines', 'Engines'], ['tabs', 'Open tabs'], ['actions', 'Actions']];
+const MODES = [['all', 'All'], ['symbols', 'Stocks & funds'], ['desks', 'Chart desks'], ['pages', 'Pages'], ['engines', 'Engines'], ['tabs', 'Open tabs'], ['actions', 'Actions']];
 const KIND_OF_MODE = { desks: 'desk', pages: 'page', engines: 'engine', tabs: 'tab', actions: 'action' };
-const KIND_LABEL = { desk: 'Chart desk', page: 'Page', engine: 'Engine', tab: 'Tab', action: 'Action', chart: 'Chart' };
-const KIND_ICON = { desk: 'desk', page: 'page', engine: 'engine', tab: 'tab', action: 'action', chart: 'chart' };
+const KIND_LABEL = { desk: 'Chart desk', page: 'Page', engine: 'Engine', tab: 'Tab', action: 'Action', chart: 'Chart', sym: 'Stock' };
+const KIND_ICON = { desk: 'desk', page: 'page', engine: 'engine', tab: 'tab', action: 'action', chart: 'chart', sym: 'chart' };
 // Typing a ticker offers it as a chart: in a new tab (TradingView's chart tabs) or on the chart in view.
 function tickerOf(q) {
   const t = String(q || '').trim();
   if (!(/^\^?[A-Za-z]{1,5}([.\-=][A-Za-z0-9]{1,4})?!?$/.test(t) || /^[A-Za-z_]{2,12}:[A-Za-z0-9_.\-=!^]{1,24}$/.test(t))) return '';
   return t.toUpperCase();
 }
+// Every stock and fund the engines cover (from the app's main process), for search by name: "nvidia", "gold miners".
+// Entries: [ticker, name, kind, group, size, verdict, score].
+function sizeText(v) {
+  if (!(v > 0)) return '';
+  return v >= 1e12 ? `$${(v / 1e12).toFixed(1)}T` : v >= 1e9 ? `$${(v / 1e9).toFixed(v >= 1e10 ? 0 : 1)}B` : v >= 1e6 ? `$${(v / 1e6).toFixed(0)}M` : '';
+}
+function symInfo(e) {
+  const v = e[5] ? e[5].charAt(0) + e[5].slice(1).toLowerCase() : '';
+  return [e[3], sizeText(e[4]) ? sizeText(e[4]) + (e[2] === 'f' ? ' in assets' : '') : '', v ? `smart money: ${v}${e[6] != null ? ', score ' + (e[6] > 0 ? '+' : '') + e[6] : ''}` : ''].filter(Boolean).join(' · ');
+}
+function symRow(e) {
+  return { kind: 'sym', id: 'sym:' + e[0], title: `${e[0]} · ${e[1]}`, subtitle: symInfo(e), chart: e[0], badge: e[2] === 'f' ? 'Fund' : 'Stock' };
+}
+function loadSymbols() {
+  if (!jh.symbols) return;
+  jh.symbols(P.symVer).then((r) => {
+    if (!r || r.same || !Array.isArray(r.list) || !r.list.length) return;
+    P.syms = r.list; P.symVer = r.version; P.symMap = new Map(r.list.map(e => [e[0], e]));
+    renderFilters(); run();
+  }).catch(() => {});
+}
 function chartRows(q) {
   const sym = tickerOf(q);
   if (!sym) return [];
+  const known = P.symMap.get(sym) || P.symMap.get(sym.replace('.', '-'));
   return [
-    { kind: 'chart', id: 'chart:new:' + sym, title: `${sym} in a new chart tab`, subtitle: 'Each tab keeps its own ticker. Ctrl+T opens one any time.', chart: sym, how: 'new' },
+    { kind: 'chart', id: 'chart:new:' + sym, title: `${sym} in a new chart tab`, subtitle: known ? `${known[1]} · ${symInfo(known)}` : 'Each tab keeps its own ticker. Ctrl+T opens one any time.', chart: sym, how: 'new' },
     { kind: 'chart', id: 'chart:show:' + sym, title: `${sym} on the chart in view`, subtitle: 'Switches the ticker of the chart you are looking at', chart: sym, how: 'show' },
   ];
 }
@@ -82,6 +104,7 @@ function highlight(text, q) {
 
 function pool() {
   const k = KIND_OF_MODE[P.mode];
+  if (P.mode === 'symbols') return [];
   return k ? P.all.filter(x => x.kind === k) : P.all.filter(x => x.kind !== 'tab' || P.tabs.tabs.length > 1);
 }
 
@@ -89,7 +112,10 @@ function run() {
   const q = $('#q').value;
   const items = pool();
   let groups;
-  if (!q.trim()) {
+  if (P.mode === 'symbols') {
+    const list = q.trim() ? JHSearch.searchSymbols(P.syms, q, 200) : P.syms.slice(0, 200);
+    groups = [[q.trim() ? '' : 'Biggest first', list.map(symRow)]];
+  } else if (!q.trim()) {
     if (P.mode === 'all') {
       const byId = new Map(P.all.map(x => [x.id, x]));
       const fav = JHFavs.sorted(P.prefs.favorites || [], P.prefs.favColors || {}).map(id => byId.get(id)).filter(Boolean);
@@ -101,10 +127,19 @@ function run() {
       groups = [[MODES.find(m => m[0] === P.mode)[1], sorted.slice(0, 400)]];
     }
   } else {
-    const found = JHSearch.search(items, q, 80), charts = P.mode === 'all' ? chartRows(q) : [];
-    // a ticker typed in capitals, or one that matches nothing else, goes first; otherwise it follows the three best matches
-    const first = charts.length && (q.trim() === q.trim().toUpperCase() || !found.length);
-    groups = charts.length ? (first ? [['Chart', charts], ['', found]] : [['', found.slice(0, 3)], ['Chart', charts], ['', found.slice(3)]]) : [['', found]];
+    const found = JHSearch.search(items, q, 80), caps = q.trim() === q.trim().toUpperCase();
+    let charts = P.mode === 'all' ? chartRows(q) : [];
+    const typed = charts.length ? charts[0].chart : '';
+    const syms = P.mode === 'all' ? JHSearch.searchSymbols(P.syms, q, 6).filter(e => e[0] !== typed).slice(0, 5).map(symRow) : [];
+    // "apple" is a company, not the ticker APPLE: a word in small letters that no table lists as a ticker but that
+    // names a stock or fund is not offered as a chart symbol
+    if (charts.length && !caps && syms.length && !P.symMap.has(typed) && !P.symMap.has(typed.replace('.', '-'))) charts = [];
+    // a ticker typed in capitals, a name the menu only matches loosely, or nothing else matching: tickers go first;
+    // otherwise they follow the three best matches
+    const weak = !found.length || JHSearch.scoreItem(found[0], q) < 50;
+    const first = (charts.length || syms.length) && (caps || weak);
+    const tick = [['Chart', charts], ['Stocks and funds', syms]];
+    groups = first ? [...tick, ['', found]] : [['', found.slice(0, 3)], ...tick, ['', found.slice(3)]];
   }
   P.results = [];
   let h = '';
@@ -116,11 +151,11 @@ function run() {
       P.results.push(x);
       const k = x.kind === 'desk' && x.glyph ? `<span>${esc(x.glyph)}</span>` : JHIcon(KIND_ICON[x.kind]);
       h += `<div class="row ${x.kind}" data-i="${i}" role="option"><span class="k">${k}</span><span class="txt"><div class="t">${highlight(x.title, q)}</div>` +
-        (x.subtitle ? `<div class="s">${highlight(x.subtitle, q)}</div>` : '') + `</span><span class="badge">${KIND_LABEL[x.kind]}</span></div>`;
+        (x.subtitle ? `<div class="s">${highlight(x.subtitle, q)}</div>` : '') + `</span><span class="badge">${esc(x.badge || KIND_LABEL[x.kind])}</span></div>`;
     }
   }
   $('#list').innerHTML = h || `<div class="empty">Nothing matches “${esc(q)}”. Try fewer letters, or another filter.</div>`;
-  const total = items.length;
+  const total = P.mode === 'symbols' ? P.syms.length : items.length;
   $('#count').textContent = q.trim() ? `${P.results.length} of ${total}` : `${total} ${P.mode === 'all' ? 'items' : ''}`.trim();
   P.sel = 0;
   paintSel();
@@ -136,7 +171,7 @@ function renderFilters() {
   const counts = {};
   for (const x of P.all) counts[x.kind] = (counts[x.kind] || 0) + 1;
   $('#filters').innerHTML = MODES.map(([m, label]) => {
-    const n = m === 'all' ? '' : `<span class="n">${counts[KIND_OF_MODE[m]] || 0}</span>`;
+    const n = m === 'all' ? '' : `<span class="n">${m === 'symbols' ? P.syms.length : counts[KIND_OF_MODE[m]] || 0}</span>`;
     return `<button data-m="${m}" class="${m === P.mode ? 'on' : ''}">${label}${n}</button>`;
   }).join('');
 }
@@ -146,6 +181,7 @@ function choose(i, newTab) {
   if (!x) return;
   if (x.kind === 'action') { jh.closePalette(); x.run(); return; }
   if (x.kind === 'tab') { jh.activateTab(x.tabId); return; }
+  if (x.kind === 'sym') { if (newTab) jh.showChart(x.chart); else jh.newChart(x.chart); return; }
   if (x.kind === 'chart') { if (x.how === 'show' && !newTab) jh.showChart(x.chart); else jh.newChart(x.chart); return; }
   jh.open(x.item, { newTab: !!newTab });
 }
@@ -181,6 +217,7 @@ jh.onPaletteOpen((o) => {
   P.tabs = o.tabs || { tabs: [] };
   P.all = build(o.index, P.tabs);
   P.mode = o.mode || 'all';
+  loadSymbols();
   $('#q').value = o.query || '';
   renderFilters();
   run();
