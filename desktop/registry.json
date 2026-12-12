@@ -104,7 +104,7 @@
         "page:/index.html|Command desk",
         "page:/engines.html|Engine directory",
         "page:/engine-data.html|Engine data",
-        "page:/data.html|Data warehouse",
+        "page:/library.html|Data library (every provider)", "page:/data.html|Data warehouse",
         "page:/ai.html|AI",
         "page:/khalid.html|Khalid engine",
         "desk:alert", "desk:go", "desk:port",

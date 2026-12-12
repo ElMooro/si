@@ -19,7 +19,7 @@ a.card:hover{border-color:#2f4a6a}
 .fr{font-size:10px;margin-top:6px}
 .roll{margin:0 0 18px;padding:12px 14px;background:#0d141c;border:1px solid #1c2733;border-radius:10px;font-size:11px;color:#9db4c6}
 </style></head><body><div class="wrap">
-<h1>DATA</h1><div class="sub">Every provider · catalog + consumption + theme rollups. Briefs and paid feeds mount below the title.</div>
+<h1>DATA</h1><div class="sub">Every provider · catalog + consumption + theme rollups. Briefs and paid feeds mount below the title. <a href="/library.html" style="color:#F0B429">Data library: every series by provider</a></div>
 <section data-jwm-desk="worlddata" data-jh-chrome="1" aria-label="World Bank and IMF data on a world map" style="margin:0 0 18px"></section>
 <div id="ih" style="display:none;margin:10px 0 14px;padding:10px 14px;background:#0d141c;border:1px solid #1c2733;border-radius:10px;font:12px ui-monospace,Menlo,monospace"></div>
 <div id="roll" class="roll">theme rollups loading…</div>
@@ -83,7 +83,7 @@ function paint(d,c){
  try{(c&&c.providers||[]).forEach(function(x){if(x&&x.slug)cmap[x.slug]=x;});}catch(e0){}
  var g=document.getElementById('g');g.innerHTML='';
  (d.providers||[]).forEach(function(p){
-  var a=document.createElement('a');a.className='card';a.href='/provider.html?p='+p.slug;
+  var a=document.createElement('a');a.className='card';a.href='/library.html?p='+p.slug;
   var fh=p.freshest_h,fc=fh==null?'#5d7285':(fh<=26?'#5fbf7f':'#e05252');
   var cv=cmap[p.slug];
   a.innerHTML='<div class="nm">'+p.name+'</div><div class="api">'+p.api+'</div>'+
