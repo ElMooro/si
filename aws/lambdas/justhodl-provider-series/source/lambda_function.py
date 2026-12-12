@@ -32,10 +32,11 @@ import boto3
 from botocore.config import Config
 
 import adapters as A
+import chain_guard  # bounded self-continuation (aws/shared)
 import ps_core as P
 
 ENGINE = "justhodl-provider-series"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 STATE = "data/warm/provider-series/_state.json"
 BUDGET_S = int(os.environ.get("PROVIDER_SERIES_BUDGET_S", "800") or 800)
@@ -109,45 +110,58 @@ def jput(key, obj, gz=False, public_cache=300):
 
 
 def write_provider(slug, built):
-    """Write shards + list for one provider; returns (rows, shards, categories)."""
-    series = built.get("series") or []
-    seen, uniq = set(), []
-    for s in series:
-        if s["id"] in seen or not s.get("obs"):
+    """Write shards + list for one provider; returns (rows, shards, categories).  Series may come from a generator: each is
+    turned into its JSON text at once, so a provider with millions of points (the Fed's Z.1) never holds them as objects."""
+    seen, frags, rows, total = set(), [], [], 0
+    for s in built.get("series") or []:
+        o = s.get("obs")
+        if not o or s["id"] in seen:
             continue
         seen.add(s["id"])
-        uniq.append(s)
-    n = P.shards_for(sum(len(s["obs"]) for s in uniq))
-    shards = [dict() for _ in range(n)]
-    rows = []
-    for s in uniq:
         sid = P.make_id(slug, s["id"])
-        o = s["obs"]
-        shards[P.shard_of(sid, n)][sid] = {"n": s.get("name"), "u": s.get("unit"), "f": s.get("freq"), "o": o}
+        frags.append((sid, json.dumps(sid, ensure_ascii=False) + ":" + json.dumps({"n": s.get("name"), "u": s.get("unit"), "f": s.get("freq"), "o": o},
+                                                                               separators=(",", ":"), ensure_ascii=False, default=str)))
+        total += len(o)
         rows.append([sid, s.get("name") or s["id"], "s", s.get("unit"), s.get("freq"), o[0][0], o[-1][0], len(o), s.get("cat") or "all", s.get("cat_name") or "All series"])
     for e in built.get("ext") or []:
         if e.get("id") and e["id"] not in seen:
             seen.add(e["id"])
             rows.append([e["id"], e.get("name") or e["id"], "s", e.get("unit"), e.get("freq"), e.get("first"), e.get("last"), e.get("n"),
                          e.get("cat") or "all", e.get("cat_name") or "All series"])
-    if uniq:
+    n = P.shards_for(total) if frags else 0
+    if frags:
+        parts = [[] for _ in range(n)]
+        for sid, text in frags:
+            parts[P.shard_of(sid, n)].append(text)
+        del frags
+
+        def put(i):
+            body = gzip.compress(("{" + ",".join(parts[i]) + "}").encode("utf-8"), 6)
+            s3.put_object(Bucket=BUCKET, Key=P.ROOT + "%s/s/%d.json.gz" % (slug, i), Body=body, ContentType="application/json",
+                          ContentEncoding="gzip", CacheControl="max-age=3600")
         with ThreadPoolExecutor(16) as ex:
-            list(ex.map(lambda i: jput(P.ROOT + "%s/s/%d.json.gz" % (slug, i), shards[i], gz=True, public_cache=3600), range(n)))
+            list(ex.map(put, range(n)))
     jput(P.ROOT + "%s/list.json.gz" % slug, {"provider": slug, "rows": rows}, gz=True)
     cats = {}
     for r in rows:
         c = cats.setdefault(r[8], [r[9], 0])
         c[1] += 1
-    return rows, (n if uniq else 0), [{"id": k, "name": v[0], "n": v[1]} for k, v in cats.items()]
+    return rows, n, [{"id": k, "name": v[0], "n": v[1]} for k, v in cats.items()]
 
 
 def lambda_handler(event=None, context=None):
     event = event or {}
     _t0[0] = time.time()
+    chain_guard.begin(event, context)
     only = set(event.get("providers") or [])
     force = bool(event.get("force"))
     ctx = Ctx()
     state = ctx.get_json(STATE) or {"providers": {}}
+    lease = float(state.get("lease_until") or 0)
+    if lease > time.time() and not event.get("ignore_lease"):
+        return {"engine": ENGINE, "version": VERSION, "skipped": "another run holds the lease until %s" % datetime.fromtimestamp(lease, timezone.utc).isoformat()}
+    state["lease_until"] = time.time() + 960
+    jput(STATE, state)
     ps = state.setdefault("providers", {})
     built, failed, skipped = [], {}, []
     for slug in sorted(A.ADAPTERS):
@@ -155,7 +169,7 @@ def lambda_handler(event=None, context=None):
             continue
         ad = A.ADAPTERS[slug]
         cur = ps.setdefault(slug, {})
-        if left() < 90:
+        if left() < ad.get("need", 90):
             skipped.append(slug)
             continue
         try:
@@ -196,7 +210,15 @@ def lambda_handler(event=None, context=None):
                 idx.append([r[0], r[1], r[3], r[4], r[5], r[6], r[7], r[8], slug])
         jput(P.ROOT + "search.json.gz", {"updated_at": _now().isoformat(), "rows": idx}, gz=True)
     state["updated_at"] = _now().isoformat()
+    state["lease_until"] = 0
     jput(STATE, state)
-    return {"engine": ENGINE, "version": VERSION, "built": built, "failed": failed, "pending": skipped,
+    chained = None
+    if skipped and not event.get("no_chain"):
+        # providers left for lack of time: carry on in a fresh run (force is not passed on, so each provider is built once)
+        try:
+            chained = chain_guard.chain_invoke({"continued": True, **({"providers": sorted(only)} if only else {})}, context=context)
+        except Exception as e:  # noqa: BLE001
+            chained = {"error": str(e)[:120]}
+    return {"chained": chained, "engine": ENGINE, "version": VERSION, "built": built, "failed": failed, "pending": skipped,
             "providers_built": sum(1 for v in table.values() if v.get("status") == "built"),
             "series": sum(v.get("series") or 0 for v in table.values() if v.get("status") == "built"), "left_s": round(left())}

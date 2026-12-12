@@ -20,6 +20,12 @@ except ImportError:                                  # offline: stand-ins, the t
     _bcc = types.ModuleType("botocore.config")
     _bcc.Config = lambda *a, **k: None
     sys.modules.update({"boto3": _b, "botocore": _bc, "botocore.config": _bcc})
+import types as _types  # noqa: E402
+CHAINS = []
+_cg = _types.ModuleType("chain_guard")               # stand-in for aws/shared/chain_guard.py: records continuations
+_cg.begin = lambda event, context=None: None
+_cg.chain_invoke = lambda payload, event=None, context=None, **k: CHAINS.append(payload) or {"chained": True}
+sys.modules["chain_guard"] = _cg
 
 
 class FakeS3:
@@ -40,7 +46,7 @@ class FakeS3:
 
     def list_objects_v2(self, Bucket, Prefix, **kw):
         ks = sorted(k for k in self.o if k.startswith(Prefix))
-        return {"Contents": [{"Key": k, "ETag": '"%d"' % len(self.o[k])} for k in ks], "IsTruncated": False}
+        return {"Contents": [{"Key": k, "ETag": '"%d"' % len(self.o[k]), "Size": len(self.o[k])} for k in ks], "IsTruncated": False}
 
     def head_object(self, Bucket, Key):
         if Key not in self.o:
@@ -163,6 +169,84 @@ class T(unittest.TestCase):
         import adapters as A
         for slug, ad in A.ADAPTERS.items():
             self.assertTrue(ad.get("name") and callable(ad["sig"]) and callable(ad["build"]), slug)
+
+    def test_files_providers(self):
+        import io as _io
+        import zipfile
+        fs = FakeS3()
+        rows = [{"SeriesCode": "A191RL", "LineNumber": "1", "LineDescription": "Gross domestic product", "TimePeriod": t, "METRIC_NAME": "Fisher Quantity Index",
+                 "CL_UNIT": "Percent change, annual rate", "UNIT_MULT": "0", "DataValue": v} for t, v in (("2025Q4", "1.9"), ("2026Q1", "2.1"), ("2026Q2", "1,003.5"))]
+        fs.o["data/warm/usgov/bea/tables/NIPA/T10101.json.gz"] = gz({"table": "T10101", "rows": rows})
+        xml = ('<?xml version="1.0"?><m:MessageGroup xmlns:m="m" xmlns:kf="kf" xmlns:frb="frb" xmlns:common="c"><m:Header><m:Name>H.15 Selected Interest Rates</m:Name></m:Header>'
+               '<kf:DataSet><kf:Series SERIES_NAME="RIFSPFF_N.B" UNIT="Percent:_Per_Year" UNIT_MULT="1" FREQ="9"><frb:Annotations><common:Annotation>'
+               '<common:AnnotationType>Long Description</common:AnnotationType><common:AnnotationText>Federal funds effective rate</common:AnnotationText></common:Annotation></frb:Annotations>'
+               '<frb:Obs TIME_PERIOD="2026-12-08" OBS_VALUE="3.64"/><frb:Obs TIME_PERIOD="2026-12-09" OBS_VALUE="3.63"/><frb:Obs TIME_PERIOD="2026-12-10" OBS_VALUE="ND"/>'
+               '<frb:Obs TIME_PERIOD="2026-12-11" OBS_VALUE="3.62"/></kf:Series></kf:DataSet></m:MessageGroup>')
+        b = _io.BytesIO()
+        with zipfile.ZipFile(b, "w") as z:
+            z.writestr("H15_data.xml", xml)
+        fs.o["data/warm/frbddp-full/H15.zip"] = b.getvalue()
+        fs.o["data/warm/tic-full/mfhhis01.txt"] = ("\tMAJOR FOREIGN HOLDERS\r\n\tDec\tNov\tOct\tSep\tAug\tJul\r\nCountry\t2025\t2025\t2025\t2025\t2025\t2025\r\n\t---\t---\t---\r\n"
+                                                   "Japan\t1185.5\t1202.7\t1200\t1\t2\t3\r\n\"China, Mainland\"\t684.4\t683.9\t687.7\t1\t2\t3\r\nGrand Total\t9000\t9001\t9002\t1\t2\t3\r\n").encode()
+        fs.o["data/warm/dol-full/src/ar539.csv"] = ('"st","rptdate","c1","c2","c3","c8"\n"TX","2026-11-21",1,2026-11-14,100,900\n'
+                                                    '"TX","2026-11-28",1,2026-11-21,110,910\n"TX","2026-12-05",1,2026-11-28,120,920\n').encode()
+        fs.o["data/warm/banxico/core-series.json.gz"] = gz({"payload": {"bmx": {"series": [{"idSerie": "SF43718", "titulo": "Tipo de  cambio FIX", "datos": [
+            {"fecha": "10/12/2026", "dato": "17.90"}, {"fecha": "11/12/2026", "dato": "17.95"}, {"fecha": "12/12/2026", "dato": "N/E"}, {"fecha": "13/12/2026", "dato": "18.00"}]}]}}})
+        fs.o["data/cds-desk-history.json"] = json.dumps({"names": {"REPUBLIC OF TURKEY": {"points": [["2026-12-01", 250.0], ["2026-12-02", 251.0], ["2026-12-03", 249.5]]}},
+                                                         "long": {"series": {"ECB_X": [["2026-12-01", 1]]}}}).encode()
+        fs.o["data/cryptoquant-series.json"] = json.dumps({"series": {"btc_exchange_netflow": {"d": ["2026-12-01", "2026-12-02", "2026-12-03"], "v": [1.5, -2.0, 3.0]}}}).encode()
+        E = engine(fs)
+        import adapters as A
+        sys.modules.pop("adapters", None)
+        import adapters as A2
+        for slug in ("bea", "fed-board", "tic", "dol", "banxico", "dtcc", "cryptoquant"):
+            A.ADAPTERS[slug] = A2.ADAPTERS[slug]
+        out = E.lambda_handler({"providers": ["bea", "fed-board", "tic", "dol", "banxico", "dtcc", "cryptoquant"]})
+        self.assertEqual(sorted(out["built"]), ["banxico", "bea", "cryptoquant", "dol", "dtcc", "fed-board", "tic"], out)
+
+        def rows(slug):
+            return {r[0]: r for r in fs.j("data/library/x/%s/list.json.gz" % slug)["rows"]}
+        bea = rows("bea")["lib:bea/T10101.A191RL.L1.Q"]
+        self.assertEqual(bea[1], "Gross domestic product · Table 1.1.1")
+        self.assertEqual(bea[5:8], ["2025-10-01", "2026-04-01", 3])
+        fed = rows("fed-board")["lib:fed-board/RIFSPFF_N.B"]
+        self.assertEqual(fed[1], "Federal funds effective rate")
+        self.assertEqual(fed[3], "Percent Per Year")
+        self.assertEqual(fed[7], 3)
+        tic = rows("tic")
+        self.assertIn("lib:tic/holders.Japan", tic)
+        self.assertIn("lib:tic/holders.China-Mainland", tic)
+        self.assertEqual(tic["lib:tic/holders.Japan"][5:8], ["2025-07-01", "2025-12-01", 6])
+        dol = rows("dol")
+        self.assertEqual(dol["lib:dol/ar539.TX.ic"][5:8], ["2026-11-21", "2026-12-05", 3])
+        self.assertEqual(dol["lib:dol/ar539.TX.cw"][5:8], ["2026-11-14", "2026-11-28", 3])       # continued weeks dated to the week they cover
+        bmx = rows("banxico")["lib:banxico/SF43718"]
+        self.assertEqual((bmx[1], bmx[3], bmx[5], bmx[6], bmx[7]), ("Tipo de cambio FIX", "Pesos per US dollar", "2026-12-10", "2026-12-13", 3))
+        self.assertEqual(list(rows("dtcc")), ["lib:dtcc/cds.REPUBLIC-OF-TURKEY"])                 # other providers' series in the same file are left out
+        cq = list(rows("cryptoquant").values())[0]
+        self.assertEqual(cq[1], "Bitcoin exchange netflow")
+        sys.path.append(str(SYM))
+        sys.modules.pop("provider_series", None)
+        import provider_series as R
+
+        def result(sid, prov, obs, name=None, unit=None, freq=None, source=None, extra=None):
+            return {"id": sid, "provider": prov, "obs": obs, "name": name}
+        self.assertEqual(R.fetch("lib:fed-board/RIFSPFF_N.B", fs, "b", result)["obs"][-1], ["2026-12-11", 3.62])
+        self.assertEqual(R.fetch("lib:bea/T10101.A191RL.L1.Q", fs, "b", result)["obs"][-1], ["2026-04-01", 1003.5])
+
+    def test_continues_when_time_runs_short(self):
+        fs = FakeS3()
+        files(fs)
+        E = engine(fs)
+        del CHAINS[:]
+        E.left = lambda: 10
+        out = E.lambda_handler({})
+        self.assertTrue(out["pending"], out)
+        self.assertEqual(CHAINS, [{"continued": True}])
+        self.assertEqual(json.loads(fs.o["data/warm/provider-series/_state.json"]).get("lease_until"), 0)
+        del CHAINS[:]
+        E.lambda_handler({"no_chain": True})
+        self.assertEqual(CHAINS, [])
 
 
 if __name__ == "__main__":

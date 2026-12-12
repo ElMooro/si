@@ -102,3 +102,377 @@ def te_mirror():
 ADAPTERS = {slug: packet_adapter(slug) for slug in PACKET}
 ADAPTERS["official-yields"] = official_yields()
 ADAPTERS["te-mirror"] = te_mirror()
+
+
+# ------------------------------------------------------------------ readers for single providers (v1.1.0)
+import csv as _csv  # noqa: E402
+import io as _io  # noqa: E402
+import re as _re  # noqa: E402
+import zipfile as _zip  # noqa: E402
+
+import walk as W  # noqa: E402
+
+
+def _gunzip(raw):
+    import gzip
+    if raw and raw[:2] == b"\x1f\x8b":
+        return gzip.decompress(raw)
+    return raw
+
+
+def _keys_sig(ctx, prefixes, suffixes=None):
+    out = []
+    for p in prefixes:
+        for k, size, etag in ctx.list_keys(p):
+            if not suffixes or k.lower().endswith(suffixes):
+                out.append("%s:%s" % (k.rsplit("/", 1)[-1], etag[:8]))
+    import hashlib
+    return "%d:%s" % (len(out), hashlib.sha1("|".join(sorted(out)).encode()).hexdigest()[:16])
+
+
+BEA_UNIT_MULT = {"3": "thousands", "6": "millions", "9": "billions"}
+
+
+def bea_table_name(t):
+    m = _re.fullmatch(r"T(\d)(\d{2})(\d{2})([A-Z]?)", t)
+    if not m:
+        return t
+    a, b, c, s = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)
+    return "Table %s.%d%s%s" % (a, b, (".%d" % c) if c else "", s)
+
+
+def bea():
+    prefix = "data/warm/usgov/bea/tables/"
+
+    def sig(ctx):
+        return _keys_sig(ctx, [prefix], (".json.gz", ".json"))
+
+    def build(ctx):
+        keys = [k for k, size, _ in ctx.list_keys(prefix) if k.endswith((".json.gz", ".json"))]
+
+        def series():
+            for i in range(0, len(keys), 24):
+                docs = ctx.get_many(keys[i:i + 24])
+                for key in keys[i:i + 24]:
+                    d = docs.get(key) or {}
+                    rows = d.get("rows") or []
+                    if not rows:
+                        continue
+                    dataset = key[len(prefix):].split("/")[0]
+                    table = d.get("table") or key.rsplit("/", 1)[-1].split(".")[0]
+                    acc, meta, names = {}, {}, {}
+                    for r in rows:
+                        tp = str(r.get("TimePeriod") or "")
+                        f = "Q" if "Q" in tp else "M" if "M" in tp else "A"
+                        k = (r.get("SeriesCode"), r.get("LineNumber"), f)
+                        acc.setdefault(k, []).append([tp, r.get("DataValue")])
+                        if k not in meta:
+                            unit = r.get("CL_UNIT") or ""
+                            mult = BEA_UNIT_MULT.get(str(r.get("UNIT_MULT") or ""))
+                            if unit == "Level" and r.get("METRIC_NAME"):
+                                unit = r["METRIC_NAME"] + ((", " + mult) if mult else "")
+                            elif r.get("METRIC_NAME") and r["METRIC_NAME"] not in unit:
+                                unit = "%s (%s)" % (unit, r["METRIC_NAME"])
+                            meta[k] = (r.get("LineDescription") or r.get("SeriesCode"), unit)
+                            names.setdefault((meta[k][0], f), []).append(k)
+                    tname = bea_table_name(table)
+                    for k, obs in acc.items():
+                        code, line, f = k
+                        nm, unit = meta[k]
+                        if len(names.get((nm, f)) or []) > 1:
+                            nm = "%s (line %s)" % (nm, line)
+                        yield {"id": "%s.%s.L%s.%s" % (table, code, line, f), "name": "%s · %s" % (nm, tname), "unit": unit, "freq": f,
+                               "cat": P.slug("%s-%s" % (dataset, table)), "cat_name": "%s %s" % (dataset, tname), "obs": P.clean_obs(obs)}
+        return {"series": series(), "note": "Every line of every BEA table the platform stores (NIPA and the others), quarterly, monthly and yearly as BEA publishes them."}
+    return {"name": "BEA national accounts tables", "sig": sig, "build": build}
+
+
+FED_MULT = {"1000": "thousands", "1000000": "millions", "1000000000": "billions"}
+FED_PREFIXES = ("data/warm/frbddp-full/", "data/warm/usgov/fed-ddp/", "data/warm/usgov/ddp/")
+
+
+def fed_board():
+    def sig(ctx):
+        return _keys_sig(ctx, FED_PREFIXES, (".zip",))
+
+    def build(ctx):
+        import xml.etree.ElementTree as ET
+        pick = {}
+        for p in FED_PREFIXES:
+            for k, size, etag in ctx.list_keys(p):
+                if k.lower().endswith(".zip"):
+                    stem = k.rsplit("/", 1)[-1][:-4].upper()
+                    pick.setdefault(stem, k)                  # the full package lane first
+        releases = sorted(pick)
+
+        def series():
+            seen = set()
+            for rel in releases:
+                raw = ctx.get_bytes(pick[rel])
+                if not raw:
+                    continue
+                try:
+                    z = _zip.ZipFile(_io.BytesIO(raw))
+                except Exception:  # noqa: BLE001
+                    continue
+                for member in [n for n in z.namelist() if n.lower().endswith("_data.xml")]:
+                    title = rel
+                    for ev, el in ET.iterparse(z.open(member), events=("end",)):
+                        tag = el.tag.rsplit("}", 1)[-1]
+                        if tag == "Name" and title == rel and el.text and "message" in el.tag:
+                            title = el.text.strip()
+                        if tag != "Series":
+                            continue
+                        sid = el.get("SERIES_NAME")
+                        desc = {}
+                        for a in el.iter():
+                            if a.tag.endswith("Annotation"):
+                                t = [x.text for x in a if x.tag.endswith("AnnotationType")]
+                                v = [x.text for x in a if x.tag.endswith("AnnotationText")]
+                                if t and v:
+                                    desc[(t[0] or "").strip()] = (v[0] or "").strip()
+                        obs = [[o.get("TIME_PERIOD"), o.get("OBS_VALUE")] for o in el if o.tag.endswith("Obs")]
+                        unit = (el.get("UNIT") or "").replace(":_", " ").replace("_", " ")
+                        mult = el.get("UNIT_MULT")
+                        el.clear()
+                        if not sid or sid in seen:
+                            continue
+                        seen.add(sid)
+                        obs = [o for o in P.clean_obs(obs) if W.valid(o[0])]
+                        if len(obs) < 2:
+                            continue
+                        if mult and mult not in ("1", "0"):
+                            unit = "%s (%s)" % (unit, FED_MULT.get(mult, "x" + mult))
+                        yield {"id": sid, "name": desc.get("Long Description") or desc.get("Short Description") or sid,
+                               "unit": unit or None, "freq": W.freq_of(obs), "cat": P.slug(rel), "cat_name": title if title != rel else rel, "obs": obs}
+        return {"series": series(), "note": "Every series in the Federal Reserve Board's release packages the platform stores (H.15 rates, H.10 dollar, H.8 banks, H.4.1 balance sheet, G.19 credit, Z.1 financial accounts, commercial paper and the rest)."}
+    return {"name": "Federal Reserve Board releases", "sig": sig, "build": build}
+
+
+TIC_MONTHS = {m: i + 1 for i, m in enumerate(("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"))}
+
+
+def tic_holders(text):
+    """Treasury's mfhhis01.txt (major foreign holders, 12-month blocks) -> {country: [[date, value]]}."""
+    out, dates = {}, None
+    months = None
+    for line in text.splitlines():
+        cells = [c.strip().strip('"') for c in next(_csv.reader([line], delimiter="\t"))] if line.strip() else []
+        if not cells:
+            continue
+        low = [c.lower()[:3] for c in cells]
+        if sum(1 for c in low if c in TIC_MONTHS) >= 6:
+            months = [(j, TIC_MONTHS[c]) for j, c in enumerate(low) if c in TIC_MONTHS]
+            dates = None
+            continue
+        if months and sum(1 for c in cells if _re.fullmatch(r"\d{4}", c)) >= 6:
+            dates = {j: "%s-%02d-01" % (cells[j], m) for j, m in months if j < len(cells) and _re.fullmatch(r"\d{4}", cells[j])}
+            continue
+        if dates and cells[0] and not cells[0].startswith("-"):
+            vals = {j: P.num(cells[j]) for j in dates if j < len(cells)}
+            if sum(1 for v in vals.values() if v is not None) >= 3:
+                lab = _re.sub(r"\s+\d+/$", "", cells[0]).strip()
+                for j, v in vals.items():
+                    if v is not None:
+                        out.setdefault(lab, []).append([dates[j], v])
+    return out
+
+
+def tic():
+    key = "data/warm/tic-full/mfhhis01.txt"
+
+    def sig(ctx):
+        return ctx.head(key)
+
+    def build(ctx):
+        raw = ctx.get_bytes(key)
+        text = (raw or b"").decode("latin-1")
+        out = []
+        for lab, obs in tic_holders(text).items():
+            o = P.clean_obs(obs)
+            if len(o) >= 3:
+                out.append({"id": "holders." + W.make_local([lab]), "name": "%s: holdings of US Treasury securities" % lab, "unit": "Billions of dollars",
+                            "freq": "M", "cat": "major-foreign-holders", "cat_name": "Major foreign holders of Treasury securities", "obs": o})
+        return {"series": out, "note": "Treasury International Capital: major foreign holders of US Treasury securities, every country Treasury lists, month by month."}
+    return {"name": "US Treasury TIC", "sig": sig, "build": build}
+
+
+# ETA 539 (weekly claims), columns as the Department of Labor's data map names them
+DOL_539 = {"c3": ("ic", "Initial claims, state programs", "Claims"), "c4": ("fic", "Initial claims, federal employees (UCFE)", "Claims"),
+           "c5": ("xic", "Initial claims, former service members (UCX)", "Claims"), "c8": ("cw", "Continued weeks claimed, state programs", "Weeks claimed"),
+           "c9": ("fcw", "Continued weeks claimed, federal employees (UCFE)", "Weeks claimed"), "c10": ("xcw", "Continued weeks claimed, former service members (UCX)", "Weeks claimed"),
+           "c18": ("ce", "Covered employment", "Persons"), "c19": ("iur", "Insured unemployment rate", "Percent"),
+           "c20": ("iur13", "Insured unemployment rate, 13-week average", "Percent")}
+STATES = {"AK": "Alaska", "AL": "Alabama", "AR": "Arkansas", "AZ": "Arizona", "CA": "California", "CO": "Colorado", "CT": "Connecticut", "DC": "District of Columbia",
+          "DE": "Delaware", "FL": "Florida", "GA": "Georgia", "HI": "Hawaii", "IA": "Iowa", "ID": "Idaho", "IL": "Illinois", "IN": "Indiana", "KS": "Kansas", "KY": "Kentucky",
+          "LA": "Louisiana", "MA": "Massachusetts", "MD": "Maryland", "ME": "Maine", "MI": "Michigan", "MN": "Minnesota", "MO": "Missouri", "MS": "Mississippi", "MT": "Montana",
+          "NC": "North Carolina", "ND": "North Dakota", "NE": "Nebraska", "NH": "New Hampshire", "NJ": "New Jersey", "NM": "New Mexico", "NV": "Nevada", "NY": "New York",
+          "OH": "Ohio", "OK": "Oklahoma", "OR": "Oregon", "PA": "Pennsylvania", "PR": "Puerto Rico", "RI": "Rhode Island", "SC": "South Carolina", "SD": "South Dakota",
+          "TN": "Tennessee", "TX": "Texas", "UT": "Utah", "VA": "Virginia", "VI": "Virgin Islands", "VT": "Vermont", "WA": "Washington", "WI": "Wisconsin", "WV": "West Virginia", "WY": "Wyoming"}
+
+
+def dol():
+    key = "data/warm/dol-full/src/ar539.csv"
+
+    def sig(ctx):
+        return ctx.head(key)
+
+    def build(ctx):
+        raw = _gunzip(ctx.get_bytes(key) or b"")
+        rd = _csv.DictReader(_io.StringIO(raw.decode("latin-1")))
+        acc = {}
+        for r in rd:
+            st, d = (r.get("st") or "").strip(), (r.get("rptdate") or "").strip()
+            if not st or not W.as_date(d):
+                continue
+            ref = (r.get("c2") or "").strip()                 # continued weeks are counted for the week before the report week
+            for c, (code, _, _) in DOL_539.items():
+                v = P.num(r.get(c))
+                if v is not None:
+                    day = ref if code in ("cw", "fcw", "xcw") and W.as_date(ref) else d
+                    acc.setdefault((st, c), []).append([day, v])
+        out = []
+        for (st, c), obs in acc.items():
+            code, label, unit = DOL_539[c]
+            o = P.clean_obs(obs)
+            if len(o) >= 3:
+                out.append({"id": "ar539.%s.%s" % (st, code), "name": "%s: %s (weekly, not seasonally adjusted)" % (STATES.get(st, st), label), "unit": unit,
+                            "freq": "W", "cat": "weekly-claims-" + code, "cat_name": "Weekly claims by state · " + label, "obs": o})
+        return {"series": out, "note": "Unemployment insurance weekly claims by state from the Labor Department's ETA 539 report, since 1986 (not seasonally adjusted)."}
+    return {"name": "US Labor Department unemployment insurance", "sig": sig, "build": build}
+
+
+BMX_UNITS = {"SF43718": "Pesos per US dollar", "SF61745": "Percent", "SP68257": "Pesos per UDI"}
+
+
+def banxico():
+    key = "data/warm/banxico/core-series.json.gz"
+
+    def sig(ctx):
+        return ctx.head(key)
+
+    def build(ctx):
+        j = ctx.get_json(key) or {}
+        out = []
+        for s in (((j.get("payload") or {}).get("bmx") or {}).get("series") or []):
+            obs = []
+            for x in s.get("datos") or []:
+                m = _re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{4})", str(x.get("fecha") or ""))
+                if m:
+                    obs.append(["%s-%02d-%02d" % (m.group(3), int(m.group(2)), int(m.group(1))), x.get("dato")])
+            o = [p for p in P.clean_obs(obs) if W.valid(p[0])]
+            if len(o) >= 3:
+                out.append({"id": s.get("idSerie"), "name": _re.sub(r"\s+", " ", s.get("titulo") or s.get("idSerie")).strip(), "unit": BMX_UNITS.get(s.get("idSerie")),
+                            "freq": W.freq_of(o), "cat": "sie", "cat_name": "Banxico SIE", "obs": o})
+        return {"series": out, "note": "Banco de México's own series kept by the platform (peso fix rate, target rate, UDIS)."}
+    return {"name": "Banco de México", "sig": sig, "build": build}
+
+
+def taiwan_revenue():
+    pkey, ckey, hot = "data/warm/taiwan-revenue/panel.json.gz", "data/warm/taiwan-revenue/companies.json.gz", "data/taiwan-revenue.json"
+
+    def sig(ctx):
+        return "%s|%s" % (ctx.head(pkey), ctx.head(hot))
+
+    def build(ctx):
+        p = ctx.get_json(pkey) or {}
+        comp = ctx.get_json(ckey) or {}
+        months = [W.as_date(m) for m in p.get("months") or []]
+        out = []
+        for code, vals in (p.get("revenue") or {}).items():
+            obs = [[d, v] for d, v in zip(months, vals or []) if d and v is not None]
+            o = P.clean_obs(obs)
+            if len(o) < 3:
+                continue
+            c = comp.get(code) or {}
+            ind = c.get("industry") or "other"
+            out.append({"id": "company." + code, "name": "%s %s monthly revenue" % (code, c.get("name") or ""), "unit": "Thousand New Taiwan dollars",
+                        "freq": "M", "cat": "companies-" + P.slug(ind) if P.slug(ind) != "other" else "companies-" + W.make_local([ind]).lower()[:40],
+                        "cat_name": "Companies · %s" % ind, "obs": o})
+        f = W.walk(ctx.get_json(hot) or {}, ("Taiwan market",))
+        out += W.to_series(f, cat_depth=2, skip_parts=0)
+        return {"series": out, "note": "Monthly revenue of every company listed in Taiwan (TWSE and TPEx), as each company filed it, plus the market totals."}
+    return {"name": "Taiwan monthly company revenue", "sig": sig, "build": build}
+
+
+def dtcc():
+    key = "data/cds-desk-history.json"
+
+    def sig(ctx):
+        return ctx.head(key)
+
+    def build(ctx):
+        j = ctx.get_json(key) or {}
+        out = []
+        for name, v in (j.get("names") or {}).items():
+            o = P.clean_obs(v.get("points") or [])
+            if len(o) >= 3:
+                out.append({"id": "cds." + W.make_local([name]), "name": "%s 5-year CDS spread" % (v.get("raw") or name), "unit": "Basis points",
+                            "freq": "D", "cat": "cds-names", "cat_name": "Credit default swap spreads by name", "obs": o})
+        return {"series": out, "note": "Credit default swap spreads read from DTCC's public trade reports, one series per reference name (days with trades)."}
+    return {"name": "DTCC credit default swaps", "sig": sig, "build": build}
+
+
+def files_adapter(name, files=(), prefixes=(), note="", units=None, drop=(), suffixes=(".json", ".json.gz", ".csv", ".csv.gz", ".zip", ".txt")):
+    """Any provider whose stored files are JSON or CSV: every series found inside, named by where it sits."""
+    def keys_of(ctx):
+        ks = [(k, lab) for k, lab in files]
+        for p in prefixes:
+            for k, size, _ in ctx.list_keys(p):
+                if k.lower().endswith(suffixes) and not k.rsplit("/", 1)[-1].startswith("_") and size < 60_000_000:
+                    ks.append((k, None))
+        return ks
+
+    def sig(ctx):
+        hs = [str(ctx.head(k)) for k, _ in files]
+        return "%s|%s" % ("|".join(hs), _keys_sig(ctx, prefixes, suffixes) if prefixes else "")
+
+    def build(ctx):
+        out = []
+        for k, lab in keys_of(ctx):
+            raw = _gunzip(ctx.get_bytes(k))
+            if not raw:
+                continue
+            label = lab or _re.sub(r"(__[0-9a-f-]{20,})?\.(json|csv|zip|txt)(\.gz)?$", "", k.rsplit("/", 1)[-1], flags=_re.I).replace("-", " ")
+            f = W.bytes_series(raw, (label,), W.Found(drop=drop))
+            out += W.to_series(f, cat_depth=2 if lab else 1, units=units)
+        return {"series": out, "note": note}
+    return {"name": name, "sig": sig, "build": build}
+
+
+ADAPTERS["bea"] = dict(bea(), need=240)
+ADAPTERS["fed-board"] = dict(fed_board(), need=480)
+ADAPTERS["tic"] = tic()
+ADAPTERS["dol"] = dict(dol(), need=180)
+ADAPTERS["banxico"] = banxico()
+ADAPTERS["taiwan-revenue"] = taiwan_revenue()
+ADAPTERS["dtcc"] = dtcc()
+ADAPTERS["cryptoquant"] = files_adapter("CryptoQuant", files=[("data/cryptoquant-series.json", "On-chain"), ("data/crypto-exchange-flows-history.json", "Exchange flows")],
+                                        note="CryptoQuant on-chain and exchange-flow series the platform keeps.")
+ADAPTERS["coinbase"] = files_adapter("Coinbase", files=[("data/coinbase-premium-history.json", "Coinbase premium")],
+                                     units={"btc": "Percent", "eth": "Percent"}, note="Coinbase price premium over other exchanges (percent, last reading each day).")
+ADAPTERS["korea-trade"] = files_adapter("Korea trade", files=[("data/korea-trade.json", "Monthly release"), ("data/warm/korea-trade/releases.json.gz", "Every release")],
+                                        units={"usd": "Billions of US dollars", "_bn": "Billions of US dollars", "yoy": "Percent change on a year earlier"},
+                                        note="Korea's monthly exports and imports release (Ministry of Trade, Industry and Resources): totals, items and regions.")
+ADAPTERS["peru-copper"] = files_adapter("Peru copper", files=[("data/peru-copper.json", "Copper production")], units={"copper": "Fine metric tons"},
+                                        note="Peru's copper production from the central bank (BCRP), monthly.")
+ADAPTERS["taiwan-moea"] = files_adapter("Taiwan economics ministry", files=[("data/taiwan-moea.json", "MOEA")],
+                                        note="Taiwan export orders and semiconductor production and inventory (Ministry of Economic Affairs).")
+ADAPTERS["ici-flows"] = files_adapter("ICI fund flows", files=[("data/ici-fund-flows.json", "Fund flows")], units={"": "Millions of dollars"},
+                                      note="Investment Company Institute weekly fund flows and money market fund assets.")
+ADAPTERS["rents-housing"] = files_adapter("Rents and housing", files=[("data/rents-housing.json", "Rents and housing"), ("data/warm/rents-housing/bls-research.json.gz", "BLS rent research")],
+                                          note="US rents and housing: price index rents, new-tenant rent research index, vacancy, home prices and listings.")
+ADAPTERS["china-money"] = files_adapter("China money and credit", files=[("data/china-money.json", "Summary"), ("data/warm/china-money/panel.json.gz", "PBoC tables")],
+                                        note="The People's Bank of China's money supply and total social financing tables, month by month.")
+ADAPTERS["nasa"] = files_adapter("NASA POWER weather", prefixes=["data/warm/nasa-power/"], drop=(-999.0,),
+                                 units={"t2m": "Degrees Celsius", "prectot": "Millimetres a day"}, note="NASA POWER daily weather at the platform's farm-belt points (temperature, rain).")
+ADAPTERS["hk-data"] = files_adapter("Hong Kong statistics", prefixes=["data/warm/asia-trade/hk/"], suffixes=(".json.gz", ".csv.gz", ".json", ".csv"),
+                                    note="Hong Kong government open data the platform keeps (trade and Census and Statistics tables).")
+ADAPTERS["cl-datos"] = files_adapter("Chile open data", prefixes=["data/warm/asia-trade/cl/"], suffixes=(".csv.gz", ".csv"),
+                                     note="Chile's open data tables the platform keeps (mining and trade by country, yearly).")
+ADAPTERS["chicagofed"] = files_adapter("Chicago Fed", files=[("data/warm/fred-canary/nfci.csv.gz", "National financial conditions")],
+                                       note="Chicago Fed National Financial Conditions Index and its parts, weekly since 1971.")
+ADAPTERS["atlantafed"] = files_adapter("Atlanta Fed", files=[("data/warm/fred-canary/atlanta-gdpnow.csv.gz", "GDPNow")], units={"gdpnow": "Percent, annual rate"},
+                                       note="Atlanta Fed GDPNow estimate of real GDP growth for each quarter.")
+ADAPTERS["clevelandfed"] = files_adapter("Cleveland Fed", files=[("data/warm/fred-canary/cleveland-model.csv.gz", "Yield curve model")],
+                                         note="The yield-curve recession model inputs the platform keeps (recession probability, 10-year less 3-month spread).")
