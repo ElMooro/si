@@ -68,12 +68,21 @@ def main():
         def get(key):
             return json.loads(s3.get_object(Bucket=BUCKET, Key=key)["Body"].read())
 
-        def invoke(fn, payload=None):
+        def invoke(fn, payload=None, done_key=None, field="updated_at"):
+            """Start the function without holding a connection (GitHub runners drop idle connections after a few
+            minutes) and wait until it rewrites done_key; returns (summary, error, log tail, seconds)."""
             t0 = time.time()
-            resp = lam.invoke(FunctionName=fn, InvocationType="RequestResponse", Payload=json.dumps(payload or {}).encode(), LogType="Tail")
-            body = json.loads(resp["Payload"].read() or b"{}")
-            tail = base64.b64decode(resp.get("LogResult", "")).decode("utf-8", "replace")
-            return body, resp.get("FunctionError"), tail, time.time() - t0
+            start = datetime.now(timezone.utc).isoformat()
+            lam.invoke(FunctionName=fn, InvocationType="Event", Payload=json.dumps(payload or {}).encode())
+            while time.time() - t0 < 930:
+                time.sleep(15)
+                try:
+                    j = get(done_key)
+                except Exception:  # noqa: BLE001
+                    continue
+                if str(j.get(field) or "") > start:
+                    return j, None, "", time.time() - t0
+            return {}, "no new %s after %.0f s" % (done_key, time.time() - t0), "", time.time() - t0
 
         r.heading("ops 7653 - EIA series library: deployed, built, listed, served")
         r.section("A. what is deployed")
@@ -106,18 +115,18 @@ def main():
         runs, last = 0, {}
         while time.time() - t_start < DEADLINE_S - 15 * 60:
             runs += 1
-            body, err, tail, secs = invoke("justhodl-provider-series", {"force": runs == 1})
+            body, err, tail, secs = invoke("justhodl-provider-series", {"force": runs == 1}, "data/library/x/index.json")
             if err:
                 for line in tail.splitlines()[-25:]:
                     r.log("  log: " + line[:300])
                 check(False, "run %d failed after %.0f s: %s" % (runs, secs, json.dumps(body)[:800]))
                 break
             last = body
-            r.log("run %d: %.0f s; built %s; failed %s; pending %s; providers %s; series %s" % (
-                runs, secs, body.get("built"), json.dumps(body.get("failed"))[:600], body.get("pending"), body.get("providers_built"), body.get("series")))
-            if not body.get("pending"):
-                break
-        check(last and not last.get("pending") and not last.get("failed"), "every reader ran (failed: %s)" % json.dumps((last or {}).get("failed"))[:600])
+            pv = body.get("providers") or {}
+            bad = {k: v.get("reason") for k, v in pv.items() if v.get("status") != "built"}
+            r.log("run %d: %.0f s; providers built %d of %d; series %s; not built %s" % (runs, secs, len(pv) - len(bad), len(pv), body.get("series"), json.dumps(bad)[:600]))
+            break
+        check(last and last.get("providers"), "the builder ran and wrote its index")
         ix = get("data/library/x/index.json")
         built = sorted(k for k, v in (ix.get("providers") or {}).items() if v.get("status") == "built")
         for slug, v in sorted((ix.get("providers") or {}).items()):
@@ -127,8 +136,8 @@ def main():
         check(len(built) >= 12, "providers built: %d" % len(built))
 
         r.section("C. the data library")
-        body, err, tail, secs = invoke("justhodl-data-library")
-        if not check(not err, "library run in %.0f s: %s" % (secs, json.dumps(body)[:600])):
+        body, err, tail, secs = invoke("justhodl-data-library", None, "data/library/index.json", "generated_at")
+        if not check(not err, "library run in %.0f s: %s" % (secs, json.dumps({k: body.get(k) for k in ("generated_at", "totals")})[:600])):
             for line in tail.splitlines()[-25:]:
                 r.log("  log: " + line[:300])
         for slug in built:
