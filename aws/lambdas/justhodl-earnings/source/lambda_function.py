@@ -21,7 +21,7 @@ from datetime import datetime, timezone, timedelta
 
 import boto3
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 REGION = "us-east-1"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/earnings.json"
@@ -132,13 +132,33 @@ def load_universe():
     return out
 
 
+FMP_ROW_CAP = 4000
+WINDOW_STEP_D = 7
+
+
+def calendar_windows(start, end):
+    """Consecutive inclusive date windows of WINDOW_STEP_D days covering start..end, as ISO strings."""
+    out, cur = [], start
+    while cur <= end:
+        stop = min(end, cur + timedelta(days=WINDOW_STEP_D - 1))
+        out.append((cur.isoformat(), stop.isoformat()))
+        cur = stop + timedelta(days=1)
+    return out
+
+
 def fetch_reporters(key, today):
-    d0 = (today - timedelta(days=WINDOW_D)).isoformat()
-    d1 = (today + timedelta(days=1)).isoformat()
-    cal = http_json("%s/earnings-calendar?from=%s&to=%s"
-                    "&apikey=%s" % (S, d0, d1, key))
+    # FMP answers at most 4,000 rows per request and keeps the latest dates, so one 35-day request silently lost the
+    # first ten days (ops 7549: 4,000 rows, 2026-11-17..12-11 of 11-06..12-11).  Ask in 7-day windows instead.
+    cal = []
+    for a, b in calendar_windows(today - timedelta(days=WINDOW_D), today + timedelta(days=1)):
+        part = http_json("%s/earnings-calendar?from=%s&to=%s"
+                         "&apikey=%s" % (S, a, b, key))
+        if isinstance(part, list):
+            if len(part) >= FMP_ROW_CAP:
+                print("[earnings] window %s..%s hit the %d-row cap" % (a, b, FMP_ROW_CAP))
+            cal.extend(part)
     best = {}
-    for r in cal if isinstance(cal, list) else []:
+    for r in cal:
         sym = str(r.get("symbol") or "")
         if not sym or "." in sym or len(sym) > 6:
             continue
