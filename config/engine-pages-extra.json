@@ -1,103 +1,91 @@
 {
- "_about": "Documents a favourite page reads (ops 7542 audit) that config/page-data-contracts.json does not list among its engines' outputs; scripts/build_engine_pages.py adds them to the page's Engine data section. Khalid 2026-12-12: make sure all the data from the engine is displayed on the page. Engine 'one-off-snapshot' means an ops run wrote the file once and no engine refreshes it.",
- "pages": {
-  "data.html": [
-   [
-    "data/theme-gdelt.json",
-    "one-off-snapshot"
-   ],
-   [
-    "data/theme-eurostat.json",
-    "one-off-snapshot"
-   ],
-   [
-    "data/provider-consumption.json",
-    "one-off-snapshot"
-   ],
-   [
-    "data/desk-rollup.json",
-    "one-off-snapshot"
-   ]
-  ],
-  "ecb.html": [
-   [
-    "data/ecb-hist/m1_growth.json",
-    "justhodl-ecb-history"
-   ],
-   [
-    "data/ecb-hist/gdp_yoy.json",
-    "justhodl-ecb-history"
-   ],
-   [
-    "data/ecb-hist/retail_turnover.json",
-    "justhodl-ecb-history"
-   ],
-   [
-    "data/ecb-hist/indprod_core.json",
-    "justhodl-ecb-history"
-   ],
-   [
-    "data/ecb-hist/unemployment_ea.json",
-    "justhodl-ecb-history"
-   ]
-  ],
-  "foreign-flows.html": [
-   [
-    "data/tic-flows.json",
-    "justhodl-tic-flows"
-   ]
-  ],
-  "forensic.html": [
-   [
-    "data/pre-disaster-watchlist.json",
-    "justhodl-failure-library"
-   ],
-   [
-    "data/sec-filing-diff.json",
-    "justhodl-sec-filing-diff"
-   ]
-  ],
-  "global-cycle.html": [
-   [
-    "data/global-business-cycle.json",
-    "justhodl-global-business-cycle"
-   ],
-   [
-    "data/global-business-cycle-composite-history.json",
-    "justhodl-global-business-cycle"
-   ],
-   [
-    "data/global-business-cycle-history.json",
-    "justhodl-global-business-cycle"
-   ]
-  ],
-  "global-sovereign.html": [
-   [
-    "data/global-sovereign-longhistory.json",
-    "one-off-snapshot"
-   ]
-  ],
-  "llm-cost.html": [
-   [
-    "data/llm-cost-audit.json",
-    "one-off-snapshot"
-   ]
-  ],
-  "ofr.html": [
-   [
-    "data/ofr-stfm.json",
-    "justhodl-ofr-stfm"
-   ],
-   [
-    "data/history/ofr-stfm-charts.json",
-    "justhodl-ofr-stfm"
-   ]
-  ],
-  "alpha-atlas.html": [
-   [
-    "data/alpha-atlas.json",
-    "one-off-snapshot"
-   ]
-  ]
- }
+  "_about": "Documents a favourite page reads (ops 7542 audit) that config/page-data-contracts.json does not list among its engines' outputs; scripts/build_engine_pages.py adds them to the page's Engine data section. Khalid 2026-12-12: make sure all the data from the engine is displayed on the page. Engine 'one-off-snapshot' means an ops run wrote the file once and no engine refreshes it.",
+  "pages": {
+    "data.html": [
+      [
+        "data/provider-consumption.json",
+        "one-off-snapshot"
+      ]
+    ],
+    "ecb.html": [
+      [
+        "data/ecb-hist/m1_growth.json",
+        "justhodl-ecb-history"
+      ],
+      [
+        "data/ecb-hist/gdp_yoy.json",
+        "justhodl-ecb-history"
+      ],
+      [
+        "data/ecb-hist/retail_turnover.json",
+        "justhodl-ecb-history"
+      ],
+      [
+        "data/ecb-hist/indprod_core.json",
+        "justhodl-ecb-history"
+      ],
+      [
+        "data/ecb-hist/unemployment_ea.json",
+        "justhodl-ecb-history"
+      ]
+    ],
+    "foreign-flows.html": [
+      [
+        "data/tic-flows.json",
+        "justhodl-tic-flows"
+      ]
+    ],
+    "forensic.html": [
+      [
+        "data/pre-disaster-watchlist.json",
+        "justhodl-failure-library"
+      ],
+      [
+        "data/sec-filing-diff.json",
+        "justhodl-sec-filing-diff"
+      ]
+    ],
+    "global-cycle.html": [
+      [
+        "data/global-business-cycle.json",
+        "justhodl-global-business-cycle"
+      ],
+      [
+        "data/global-business-cycle-composite-history.json",
+        "justhodl-global-business-cycle"
+      ],
+      [
+        "data/global-business-cycle-history.json",
+        "justhodl-global-business-cycle"
+      ]
+    ],
+    "global-sovereign.html": [
+      [
+        "data/global-sovereign-longhistory.json",
+        "one-off-snapshot"
+      ]
+    ],
+    "llm-cost.html": [
+      [
+        "data/llm-cost-audit.json",
+        "one-off-snapshot"
+      ]
+    ],
+    "ofr.html": [
+      [
+        "data/ofr-stfm.json",
+        "justhodl-ofr-stfm"
+      ],
+      [
+        "data/history/ofr-stfm-charts.json",
+        "justhodl-ofr-stfm"
+      ]
+    ],
+    "alpha-atlas.html": [
+      [
+        "data/alpha-atlas.json",
+        "one-off-snapshot"
+      ]
+    ]
+  }
 }
