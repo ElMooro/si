@@ -117,6 +117,15 @@ class Build(unittest.TestCase):
         json.dumps(self.hist)
         json.dumps(self.wh)
 
+    def test_kosovo_one_row(self):
+        src = dict(self.src)
+        src["ilo_q"] = dict(src["ilo_q"], KOS=[["2024-Q3", 11.0], ["2024-Q4", 10.9]])
+        src["imf"] = dict(src["imf"], XKX=[["2022", 12.6], ["2023", 10.88]])
+        world, _ = E.build_world(src, NOW)
+        kos = [r for r in world if r["name"] == "Kosovo"]
+        self.assertEqual(len(kos), 1)
+        self.assertEqual(kos[0]["iso"], "XKX")
+
     def test_signals_need_prices(self):
         self.assertEqual(E.signal_calls(self.doc), [])
 

@@ -148,7 +148,7 @@ def main():
         h = (doc.get("headline") or {}).get("us") or {}
         check(bool(h.get("rate")), "US headline: %s" % json.dumps({k: h.get(k) for k in ("rate", "trend", "sahm_realtime", "openings_per_unemployed")})[:700])
         r.log("US measures: %d in %d groups" % (len((doc.get("us") or {}).get("measures") or []), len((doc.get("us") or {}).get("groups") or [])))
-        r.log("europe rows: %d; sources: %s" % (len(doc.get("europe") or []), list((doc.get("sources") or {}).keys())))
+        r.log("europe rows: %d; sources: %s" % (len(doc.get("europe") or []), [s.get("key") for s in (doc.get("sources") or [])]))
         r.log("missing: %s" % json.dumps(doc.get("missing"))[:900])
         r.log("history: %d US series, %d states, %d recession months; world history: %d countries, %d youth" % (
             len(hist.get("us") or {}), len(hist.get("states") or {}), len(hist.get("recessions") or []),

@@ -45,7 +45,8 @@ NAMES = {"HKG": "Hong Kong", "KOR": "South Korea", "TWN": "Taiwan", "EA": "Euro 
          "PRI": "Puerto Rico", "MAC": "Macao", "IRN": "Iran", "VNM": "Vietnam", "EGY": "Egypt", "SVK": "Slovakia",
          "CZE": "Czechia", "KGZ": "Kyrgyzstan", "LAO": "Laos", "SYR": "Syria", "YEM": "Yemen", "VEN": "Venezuela",
          "CHN": "China", "PER": "Peru", "CHL": "Chile", "BHS": "Bahamas", "GMB": "Gambia", "COD": "DR Congo",
-         "COG": "Congo", "KOS": "Kosovo", "PSE": "Palestine"}
+         "COG": "Congo", "KOS": "Kosovo", "XKX": "Kosovo", "PSE": "Palestine",
+         "CHI": "Channel Islands"}
 SRC_LABEL = {"fred": "BLS through FRED", "eurostat": "Eurostat", "oecd": "OECD", "ilo_m": "ILO (monthly)",
              "ilo_q": "ILO (quarterly)", "hk": "Hong Kong C&SD", "bcrp": "BCRP (Lima Metropolitana)",
              "imf": "IMF WEO (yearly)", "wb": "World Bank, modelled ILO (yearly)"}
@@ -202,7 +203,26 @@ def youth_for(src, iso, freq):
     return None
 
 
+# the ILO writes Kosovo as KOS; the map, the IMF and the World Bank write XKX. One country, one row.
+ALIASES = {"KOS": "XKX"}
+
+
+def _alias(src):
+    out = dict(src)
+    for k, v in src.items():
+        if isinstance(v, dict) and any(a in v for a in ALIASES):
+            v = dict(v)
+            for a, b in ALIASES.items():
+                if a in v:
+                    old = v.pop(a)
+                    if b not in v or (old and v[b] and str(old[-1][0]) > str(v[b][-1][0])):
+                        v[b] = old
+            out[k] = v
+    return out
+
+
 def build_world(src, now):
+    src = _alias(src)
     names = _names(src)
     now_m = now.year * 12 + now.month - 1
     isos = set(src["wb"]) | set(src["imf"]) | set(src["ilo_m"]) | set(src["ilo_q"]) | {"USA", "HKG", "PER"}
@@ -278,8 +298,8 @@ def build_focus(src, world):
             ms.append({"key": "ilo_m", "name": "ILO monthly (national survey%s)" % (", 3 month average" if iso == "CHL" else ""), **im})
         if ms:
             out.append({"iso": iso, "name": name, "source": C.SOURCES["oecd"][0], "link": C.SOURCES["oecd"][1],
-                        "note": "Chile's INE publishes three month moving averages; Korea's Statistics Korea figures "
-                                "reach the OECD each month." if iso == "CHL" else
+                        "note": "Chile's INE survey of moving three month periods (the month shown is the last of "
+                                "the three), through the OECD and the ILO." if iso == "CHL" else
                                 "Statistics Korea's monthly survey, through the OECD and the ILO.",
                         "measures": ms, "row": by.get(iso)})
     order = {k: i for i, k in enumerate(C.FOCUS)}
@@ -338,9 +358,11 @@ def build(src, now, log=print, market=None):
                            "measure is shown for every monthly country and state as a gauge, not a forecast.",
                "trend": "Rising fast: Sahm-style gap 0.50 or more. Rising: up 0.3 points or more on the year, or "
                         "gap 0.30 or more. Falling: down 0.3 points or more on the year. Otherwise steady.",
-               "map_source": "Each country uses its freshest monthly source (its own statistics office for Hong "
-                             "Kong and Peru, Eurostat for Europe, the OECD, then the ILO); a quarterly or yearly "
-                             "source is used only when no monthly one is within six months, and is labelled.",
+               "map_source": "Each country uses a fresh source, monthly before quarterly before yearly (its own "
+                             "statistics office for Hong Kong and Peru, Eurostat for Europe, the OECD, the ILO, then "
+                             "the IMF and World Bank yearly figures). Fresh means monthly within 6 months, quarterly "
+                             "within 9, yearly within 24. A country with nothing that fresh shows its newest reading "
+                             "with its date, and is left out of the rankings.",
                "signal": "unemployment_turn: a country fund is graded UNDERPERFORM (against SPY) when its "
                          "monthly unemployment's Sahm-style gap reaches 0.50, OUTPERFORM when unemployment is down "
                          "0.5 points or more on the year with no rise building (gap under 0.20). The S&P 500 itself "

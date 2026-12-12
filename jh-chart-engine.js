@@ -5606,6 +5606,7 @@ else if(o.id==="rvol"){
       "<button class='wsico wsdesk' id=btn-wsts title='World chip sales · worldwide semiconductor sales by region, month by month since 1986, and the chip cycle (source: WSTS)'><span class=g>WS</span><span class=l>World chips</span></button>"+
       "<button class='wsico wsdesk' id=btn-kor title='Korea chip exports · Korea’s exports and its semiconductor exports, month by month, from the trade ministry’s releases'><span class=g>KR</span><span class=l>Korea chips</span></button>"+
       "<button class='wsico wsdesk' id=btn-indc title='Strong vs weak industries · every US industry ranked by a boom or bust score from orders, backlog, capacity use, payrolls, layoffs, prices and trade'><span class=g>IN</span><span class=l>Industries</span></button>"+
+      "<button class='wsico wsdesk' id=btn-unemp title='Unemployment worldwide · every country on a map, every US state with weekly claims, every FRED unemployment measure, Eurostat, Hong Kong, Chile, Peru and Korea'><span class=g>UE</span><span class=l>Unemployment</span></button>"+
       "<button class='wsico wsdesk' id=btn-auc title='Treasury Auctions'><span class=g>Auc</span><span class=l>Auction</span></button>"+
       "<button class='wsico wsdesk' id=btn-corm title='Correlation Matrix'><span class=g>▣</span><span class=l>Corr</span></button>"+
       "<button class='wsico wsdesk' id=btn-etf title='ETF Desk'><span class=g>Ⓔ</span><span class=l>ETF</span></button>"+
@@ -5710,6 +5711,7 @@ else if(o.id==="rvol"){
     var bwsts=document.getElementById("btn-wsts"); if(bwsts) bwsts.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("wstschips"); };
     var bkor=document.getElementById("btn-kor"); if(bkor) bkor.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("koreatrade"); };
     var bindc=document.getElementById("btn-indc"); if(bindc) bindc.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("industrycycle"); };
+    var bunemp=document.getElementById("btn-unemp"); if(bunemp) bunemp.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("unemployment"); };
     var bauc=document.getElementById("btn-auc"); if(bauc) bauc.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("auction"); };
     var bcm=document.getElementById("btn-corm"); if(bcm) bcm.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("corr"); };
     var betf=document.getElementById("btn-etf"); if(betf) betf.onclick=function(){ if(window.jhOpenWorkspace) window.jhOpenWorkspace("etf"); };

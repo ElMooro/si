@@ -84,7 +84,7 @@
       "title": "Global macro",
       "icon": "globe",
       "items": [
-        "desk:macro", "desk:riskmap", "desk:globalmkts", "desk:gcycle", "desk:grecession",
+        "desk:macro", "desk:riskmap", "desk:globalmkts", "desk:gcycle", "desk:grecession", "desk:unemployment|Unemployment worldwide",
         "desk:globalmacro", "desk:capinflows", "desk:bisxb", "desk:portcargo", "desk:physicaltrade",
         "desk:worlddata", "desk:georisk", "desk:wei", "desk:eco", "desk:calendar",
         "page:/china-money.html|China money and credit"

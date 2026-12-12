@@ -13,7 +13,9 @@ const R = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 const ledger = require('./helpers/chart-macro-line-preservation.cjs');
-const ENGINE = read('jh-chart-engine.js'), RAIL = read('jh-chart-tvrail.js'), HTML = read('chart.html');
+// Read through the newer layer (2026-12-12 Unemployment button): this file pins the chart as the Industries button left it.
+const U = (f) => ledger.peelUnemployment(read(f), f);
+const ENGINE = U('jh-chart-engine.js'), RAIL = U('jh-chart-tvrail.js'), HTML = U('chart.html');
 const LAYER = require('./fixtures/chart-industry-cycle/pairs.json');
 
 test('the chart bar has an Industries button right after Korea chips, once, and it opens the industries page', () => {
