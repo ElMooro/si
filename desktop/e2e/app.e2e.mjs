@@ -293,6 +293,11 @@ try {
     check('the stock\'s readings show in the menu', rows >= 3 && (await shell.locator('.bhead b').textContent()) === 'NVDA', rows);
     await shell.locator('.sec[data-sec="_brief"]').scrollIntoViewIfNeeded();
     await windowShot('11-this-stock');
+    await shell.locator('[data-wact="brief-alert"]').click();
+    await shell.locator('.paask #pa-sym').waitFor({ timeout: 5000 });
+    check('the stock\'s Price alert button starts an alert on NVDA', (await shell.locator('#pa-sym').inputValue()) === 'NVDA', await shell.locator('#pa-sym').inputValue());
+    await shell.locator('#pa-sym').press('Escape');
+    await sleep(300);
     await shell.locator('.wr.br[data-brief="inst"]').click();
     const instTab = await until(async () => (await T((t) => t.tabs())).tabs.find(t => /institutional-money\.html\?t=NVDA/.test(t.url)), 15000);
     check('a reading opens its page on that stock', !!instTab, instTab && instTab.url);

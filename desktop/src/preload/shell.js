@@ -47,7 +47,7 @@ contextBridge.exposeInMainWorld('jh', {
   removeAlert: (id) => ipcRenderer.send('pa:remove', id),
   clearAlerts: () => ipcRenderer.send('pa:clear'),
   checkAlerts: () => ipcRenderer.send('pa:check'),
-  askAlert: () => ipcRenderer.send('pa:ask'),
+  askAlert: (sym) => ipcRenderer.send('pa:ask', sym || ''),
   onAlerts: listen('alerts'),
   onPaAsk: listen('pa:ask'),
   refreshBrief: () => ipcRenderer.send('brief:refresh'),

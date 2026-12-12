@@ -305,9 +305,9 @@ function alertsMenu() {
     { label: 'Clear the alerts that were hit', enabled: !!(priceAlerts && priceAlerts.list().some(a => a.fired)), click: () => priceAlerts && priceAlerts.clearHit() },
   ];
 }
-function askAlert() {
+function askAlert(forSym) {
   closePalette();
-  const sym = currentSymbol();
+  const sym = (forSym && cleanSymbol(forSym)) || currentSymbol();
   const p = priceAlerts && sym && priceAlerts.prices[sym];
   send('pa:ask', { sym, px: p ? p.px : null });
 }
@@ -481,7 +481,7 @@ function wireIpc() {
   ipcMain.on('pa:remove', (e, id) => { if (fromAppShell(e) && priceAlerts) priceAlerts.remove(String(id || '')).catch(() => {}); });
   ipcMain.on('pa:clear', (e) => { if (fromAppShell(e) && priceAlerts) priceAlerts.clearHit().catch(() => {}); });
   ipcMain.on('pa:check', (e) => { if (fromAppShell(e) && priceAlerts) priceAlerts.check().catch(() => {}); });
-  ipcMain.on('pa:ask', (e) => { if (fromAppShell(e)) askAlert(); });
+  ipcMain.on('pa:ask', (e, sym) => { if (fromAppShell(e)) askAlert(typeof sym === 'string' ? sym : ''); });
   ipcMain.on('brief:refresh', (e) => { if (fromAppShell(e) && symbolBrief) symbolBrief.refresh().catch(() => {}); });
   ipcMain.on('ws:save', (e, name) => { if (fromAppShell(e)) saveWorkspace(WS.cleanName(name)); });
   ipcMain.on('ws:open', (e, name) => { if (fromAppShell(e)) { closePalette(); openWorkspace(String(name || '')); } });

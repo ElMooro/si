@@ -164,7 +164,7 @@ function briefSectionHtml() {
   }).join('');
   const head = `<div class="bhead" title="${esc([b.name, b.sector].filter(Boolean).join(' · '))}"><b>${esc(b.symbol)}</b>${b.name ? `<span>${esc(b.name)}</span>` : ''}</div>`;
   const empty = rows ? '' : `<div class="wsub quiet">The engines have no read on ${esc(b.symbol)} yet.</div>`;
-  const foot = `<div class="wfoot"><button data-wact="pa-new" title="Set a price alert for ${esc(b.symbol)}">Price alert</button><button data-wact="brief-refresh" title="Read the engines again for ${esc(b.symbol)}">Refresh</button></div>`;
+  const foot = `<div class="wfoot"><button data-wact="brief-alert" title="Set a price alert for ${esc(b.symbol)}">Price alert</button><button data-wact="brief-refresh" title="Read the engines again for ${esc(b.symbol)}">Refresh</button></div>`;
   return sectionHtml('_brief', 'This stock', 'engine', [], { keepEmpty: true, count: (b.rows || []).length, top: head + rows + empty + foot });
 }
 function workspacesSectionHtml() {
@@ -317,6 +317,7 @@ document.addEventListener('click', (e) => {
     else if (a === 'refresh') jh.refreshWatch();
     else if (a === 'ws-save') { S.wsAsk = true; renderSidebar(); }
     else if (a === 'pa-new') jh.askAlert();
+    else if (a === 'brief-alert') jh.askAlert(S.brief && S.brief.symbol);
     else if (a === 'pa-clear') jh.clearAlerts();
     else if (a === 'pa-check') jh.checkAlerts();
     else if (a === 'brief-refresh') jh.refreshBrief();
