@@ -17,7 +17,7 @@
   else root.JHDataLibrary = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var LIB = 'data/library/';
   var C = { line: '#F0B429', up: '#5cc8a8', down: '#e07a6a', grid: '#2B2820', dim: '#8a836f', txt: '#e8e2d4' };
@@ -40,7 +40,7 @@
     if (h < 48) return 'updated ' + Math.round(h) + ' h ago';
     return 'updated ' + Math.round(h / 24) + ' days ago';
   }
-  var LOCAL_SEARCH = ['eia'];
+  var LOCAL_SEARCH = ['eia', 'lib'];
   function chartHref(row) { return row[2] === 'i' ? '/chart.html?symbol=' + encodeURIComponent(row[0]) : '/chart.html?s=' + encodeURIComponent(row[0]); }
   function libHref(q) {
     var parts = [];

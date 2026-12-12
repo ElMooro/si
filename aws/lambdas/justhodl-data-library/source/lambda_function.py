@@ -40,7 +40,7 @@ import urllib.request
 import lib_core as L
 
 ENGINE = "justhodl-data-library"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 PREFIX = "data/library/"
 STATE = PREFIX + "_state.json"
@@ -245,6 +245,27 @@ def built_eia(s3, log):
     return rows, order
 
 
+def built_x(s3, log, docs):
+    """Series of files-only providers written by justhodl-provider-series (data/library/x/): {provider: rows}.  Rows that
+    point at another provider's series (a kept FRED copy) take that series' title from the directory."""
+    ix = get_json(s3, "data/library/x/index.json") or {}
+    slugs = sorted(k for k, v in (ix.get("providers") or {}).items() if v.get("status") == "built")
+    if not slugs:
+        return {}
+    with ThreadPoolExecutor(16) as ex:
+        lists = dict(zip(slugs, ex.map(lambda k: (get_json(s3, "data/library/x/%s/list.json.gz" % k) or {}).get("rows") or [], slugs)))
+    titles = {}
+    for d in docs:
+        if d[L.D_KIND] == "series" and ":" in d[L.D_ID]:
+            titles[d[L.D_ID].lower()] = d[L.D_TITLE]
+    for rows in lists.values():
+        for r in rows:
+            if not r[0].startswith("lib:") and r[1] == r[0].split(":", 1)[1] and titles.get(r[0].lower()):
+                r[1] = titles[r[0].lower()]
+    log("provider series: %s" % ", ".join("%s %d" % (k, len(v)) for k, v in lists.items()))
+    return {k: v for k, v in lists.items() if v}
+
+
 def compact(obj):
     return json.dumps(obj, separators=(",", ":"), ensure_ascii=False, default=str).encode("utf-8")
 
@@ -267,6 +288,9 @@ def run(event=None, now=None, dry=False, inputs=None, log=print):
         if eia:
             reviewed["eia"], eia_pri = eia
             rcounts["eia"] = {"rows": len(reviewed["eia"]), "total": len(reviewed["eia"])}
+        for slug, rows in built_x(s3, log, docs).items():
+            reviewed[slug] = rows
+            rcounts[slug] = {"rows": len(rows), "total": len(rows)}
     else:
         docs, dmeta = inputs["docs"], inputs.get("dmeta", {})
         catalog, tier0, nm = inputs["catalog"], inputs["tier0"], inputs.get("names") or {}

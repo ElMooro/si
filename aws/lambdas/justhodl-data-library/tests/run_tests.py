@@ -80,6 +80,23 @@ class Library(unittest.TestCase):
         imf = FILES["data/library/p/imf.json"]
         self.assertTrue(any(c["id"] == "flow-ls" for c in imf["categories"]))
 
+    def test_built_x_rows_and_fred_titles(self):
+        store = {"data/library/x/index.json": {"providers": {"fhfa-hpi": {"status": "built"}, "te-mirror": {"status": "built"}, "gone": {"status": "error"}}},
+                 "data/library/x/fhfa-hpi/list.json.gz": {"rows": [["lib:fhfa-hpi/US_SA", "US HPI", "s", "index", "monthly", "1991-01-31", "2026-09-30", 429, "national", "National"]]},
+                 "data/library/x/te-mirror/list.json.gz": {"rows": [["fred:DGS10", "DGS10", "s", None, None, None, None, None, "fred-copies", "Kept copies of FRED series"]]}}
+        old = E.get_json
+        E.get_json = lambda s3, key: store.get(key)
+        try:
+            docs = [["fred:DGS10", "fred", "10-Year Treasury Constant Maturity Rate", "series"] + [None] * 8]
+            got = E.built_x(None, lambda *a: None, docs)
+        finally:
+            E.get_json = old
+        self.assertEqual(sorted(got), ["fhfa-hpi", "te-mirror"])
+        self.assertEqual(got["te-mirror"][0][1], "10-Year Treasury Constant Maturity Rate")
+        idx, prov = L.build([], {"providers": []}, {}, got, {})
+        self.assertEqual(prov["fhfa-hpi"]["head"]["level"], "series")
+        self.assertEqual(prov["fhfa-hpi"]["head"]["categories"][0]["name"], "National")
+
     def test_eia_rows_categories_and_pins(self):
         leaves = {"/petroleum/pri/spt": {"rank": 0, "category": "petroleum/pri", "category_name": "Petroleum · prices"},
                   "/aeo/2026": {"rank": 29, "category": "aeo/2026", "category_name": "Annual Energy Outlook 2026"}}

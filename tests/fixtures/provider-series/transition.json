@@ -1,0 +1,31 @@
+{
+ "purpose": "2026-12-12: justhodl-symdir serves series of files-only providers from the data library (data/library/x/, ids lib:<provider>/<id>): provider_series import, provider name, /search branch, resolver and cache time. Nothing else in the module changed.",
+ "changes": {
+  "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
+   "before_sha256": "711f7b8f63b6ee8e702ee832984ade9d0ecc16a01e32829c863a7edc9e7f18c8",
+   "after_sha256": "57453f9958bca71b8a85fb42a18ea9f72ba0944aaa2b576b5ec3425aab80d8dc",
+   "replacements": [
+    {
+     "before": "import eia_series\n",
+     "after": "import eia_series\nimport provider_series\n"
+    },
+    {
+     "before": "PROV_NAME = {\"eia\": \"EIA\", ",
+     "after": "PROV_NAME = {\"lib\": \"Data library\", \"eia\": \"EIA\", "
+    },
+    {
+     "before": "    if prov == \"eia\" or (not prov and str(q or \"\").lower().startswith(\"eia:\")):",
+     "after": "    if prov == \"lib\" or (not prov and str(q or \"\").lower().startswith(\"lib:\")) or (prov and prov in provider_series.providers(s3, BUCKET)):\n        found = provider_series.directory(q or \"\", max(1, min(int(limit), 200)), s3, BUCKET, None if prov in (None, \"lib\") else prov)\n        if kind and kind != \"series\":\n            found.update(rows=[], total=0)\n        return found\n    if prov == \"eia\" or (not prov and str(q or \"\").lower().startswith(\"eia:\")):"
+    },
+    {
+     "before": "             \"eia\": lambda s, r, d: eia_series.fetch(s, s3, BUCKET, _result)}",
+     "after": "             \"eia\": lambda s, r, d: eia_series.fetch(s, s3, BUCKET, _result), \"lib\": lambda s, r, d: provider_series.fetch(s, s3, BUCKET, _result)}"
+    },
+    {
+     "before": "\"census\": 86400, \"bls\": 86400, \"eia\": 6 * 3600}",
+     "after": "\"census\": 86400, \"bls\": 86400, \"eia\": 6 * 3600, \"lib\": 6 * 3600}"
+    }
+   ]
+  }
+ }
+}
