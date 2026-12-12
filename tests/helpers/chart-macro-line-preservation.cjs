@@ -777,8 +777,20 @@ function peelChartTabsHtml(raw,file){
 const koreaLayer=require('../fixtures/chart-korea/pairs.json');
 // 2026-12-11: compare symbols follow the change views (Khalid: percent and yearly percent change on every chart). The newest layer:
 // tests/fixtures/chart-compare-change/pairs.json, peeled before Korea.
+// 2026-12-12 strong vs weak industries (Khalid: "build an engine for Strong ve weak industries ..."): an Industries button after Korea
+// chips with its click, its workspace entry (industry-cycle.html) and an &indc cache-bust in chart.html's two script addresses. The newest
+// layer: tests/fixtures/chart-industry-cycle/pairs.json, peeled before the compare change.
+const industryCycleLayer=require('../fixtures/chart-industry-cycle/pairs.json');
+function peelIndustryCycle(raw,file){
+ const row=industryCycleLayer[file];
+ if(!row||hash(raw)!==row.after)return raw;
+ for(const [from,to] of row.pairs){assert.equal(raw.split(from).length,2,file+' industry cycle edit');raw=raw.replace(from,to);}
+ assert.equal(hash(raw),row.before,file);
+ return raw;
+}
 const compareChange=require('../fixtures/chart-compare-change/pairs.json');
 function peelCompareChange(raw,file){
+ raw=peelIndustryCycle(raw,file);
  const row=compareChange[file];
  if(!row||hash(raw)!==row.after)return raw;
  for(const [from,to] of row.pairs){assert.equal(raw.split(from).length,2,file+' compare change edit');raw=raw.replace(from,to);}
@@ -1141,4 +1153,4 @@ function normalize(raw,file){raw=peelHeldByFundsEngine(raw,file);raw=peelHeldByF
 const adaptations=require('../fixtures/chart-macro-line/test-adaptations.json');
 function normalizeLegacyTest(raw,file){const row=adaptations[file];if(!row||hash(raw)!==row.after_sha256)return raw;
  const old=fs.readFileSync(path.join(R,row.before_path),'utf8');assert.equal(hash(old),row.before_sha256,file);return old;}
-module.exports={normalize,peelCompareChange,peelKorea,peelWsts,peelSmartMoney,normalizeLegacyTest,transition,adaptations,peelDeskEngine,peelDeskHtml,peelBankTabsEngine,peelBankTabsRail,peelBankTabsHtml,peelFtdEngine,peelFtdRail,peelFtdHtml,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
+module.exports={normalize,peelIndustryCycle,peelCompareChange,peelKorea,peelWsts,peelSmartMoney,normalizeLegacyTest,transition,adaptations,peelDeskEngine,peelDeskHtml,peelBankTabsEngine,peelBankTabsRail,peelBankTabsHtml,peelFtdEngine,peelFtdRail,peelFtdHtml,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};

@@ -275,6 +275,7 @@
       taiwansales: ["Taiwan monthly sales · the chip and server hardware chain, month by month", "/taiwan-revenue.html"],
       wstschips: ["World chip sales · worldwide semiconductor sales by region and the chip cycle (source: WSTS)", "/wsts-chip-sales.html"],
       koreatrade: ["Korea chip exports · Korea's exports and semiconductor exports, month by month (source: Korea's trade ministry)", "/korea-trade.html"],
+      industrycycle: ["Strong vs weak industries · which US industries are about to boom or bust (sources: Census, Federal Reserve, BLS)", "/industry-cycle.html"],
       vix: ["VIX curve", "/vix-curve.html"],
       dark: ["Dark pool / ATS", "/dark-pool.html"],
       earn: ["Earnings", "/earnings.html"],

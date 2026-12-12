@@ -11,7 +11,8 @@ const crypto = require('node:crypto');
 
 const R = path.join(__dirname, '..');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
-const ENGINE = fs.readFileSync(path.join(R, 'jh-chart-engine.js'), 'utf8');
+// Read through the newer layer (2026-12-12 Industries button).
+const ENGINE = require('./helpers/chart-macro-line-preservation.cjs').peelIndustryCycle(fs.readFileSync(path.join(R, 'jh-chart-engine.js'), 'utf8'), 'jh-chart-engine.js');
 const ledger = require('./helpers/chart-macro-line-preservation.cjs');
 const LAYER = require('./fixtures/chart-compare-change/pairs.json');
 const K = require('./fixtures/chart-korea/pairs.json');

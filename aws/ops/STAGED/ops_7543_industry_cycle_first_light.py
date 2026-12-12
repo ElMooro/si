@@ -83,16 +83,24 @@ def main():
             check(False, "schedule %s not found: %s" % (SCHEDULE, e))
 
         r.section("B. one run by hand")
-        t0 = time.time()
-        resp = lam.invoke(FunctionName=FN, InvocationType="RequestResponse", Payload=b"{}", LogType="Tail")
-        body = json.loads(resp["Payload"].read() or b"{}")
-        r.log("ran in %.0f s" % (time.time() - t0))
-        if resp.get("FunctionError"):
-            import base64
-            tail = base64.b64decode(resp.get("LogResult", "")).decode("utf-8", "replace")[-2500:]
-            check(False, "the run failed: %s | %s" % (json.dumps(body)[:600], tail))
-            raise SystemExit(1)
-        r.kv("answer", json.dumps(body))
+        try:
+            prev = unpacked(OUT).get("generated_at") or ""
+            age = (datetime.now(timezone.utc) - datetime.fromisoformat(prev.replace("Z", "+00:00"))).total_seconds() / 60
+        except Exception:  # noqa: BLE001
+            age = 1e9
+        if age < 90:
+            r.log("the reading was built %.0f minutes ago (%s): not run again" % (age, prev[:19]))
+        else:
+            t0 = time.time()
+            resp = lam.invoke(FunctionName=FN, InvocationType="RequestResponse", Payload=b"{}", LogType="Tail")
+            body = json.loads(resp["Payload"].read() or b"{}")
+            r.log("ran in %.0f s" % (time.time() - t0))
+            if resp.get("FunctionError"):
+                import base64
+                tail = base64.b64decode(resp.get("LogResult", "")).decode("utf-8", "replace")[-2500:]
+                check(False, "the run failed: %s | %s" % (json.dumps(body)[:600], tail))
+                raise SystemExit(1)
+            r.log("answer: %s" % json.dumps(body))
 
         r.section("C. the published reading")
         doc = unpacked(OUT)
@@ -109,16 +117,16 @@ def main():
             for x in rows[:4] + rows[-4:]:
                 mk = x.get("market") or {}
                 r.log("  %-34s fwd %5s  now %5s  %-15s %s  fund %s vs SPY 3m %s" % (x.get("name"), x.get("forward_score"), x.get("strength_score"), x.get("stage"),
-                      x.get("forward_month"), x.get("etf"), mk.get("vs_spy_3m")))
+                      x.get("forward_month"), x.get("etf"), mk.get("r3m_vs_spy")))
         check(bool(doc.get("data_month")), "data month %s, built %s" % (doc.get("data_month"), doc.get("generated_at")))
         t = doc.get("test") or {}
         ch = [v for v in t.get("variants") or [] if v.get("chosen")]
-        r.kv("test (chosen)", json.dumps(ch[0] if ch else None)[:900])
+        r.log("test (chosen): %s" % json.dumps(ch[0] if ch else None)[:900])
         check(bool(t), "the back test is carried with the reading")
-        r.kv("history", "%d industries" % len(hist.get("series") or {}))
+        r.log("history: %s" % "%d industries" % len(hist.get("series") or {}))
         spy = (doc.get("bench") or [{}])[0]
-        r.kv("S&P 500 row", json.dumps(spy)[:600])
-        r.kv("headline", json.dumps(doc.get("headline"))[:900])
+        r.log("S&P 500 row: %s" % json.dumps(spy)[:600])
+        r.log("headline: %s" % json.dumps(doc.get("headline"))[:900])
         r.log("checked %s" % datetime.now(timezone.utc).isoformat()[:19])
     if fails:
         sys.exit(1)
