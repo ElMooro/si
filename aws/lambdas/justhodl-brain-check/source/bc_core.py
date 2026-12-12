@@ -205,14 +205,6 @@ def build_targets(d):
 
 
 # ---- the rules -------------------------------------------------------------------------------------------------
-def _gt(x):
-    return lambda v: v > x
-
-
-def _lt(x):
-    return lambda v: v < x
-
-
 def _need(d, *keys):
     return all(d.get(k) for k in keys)
 
@@ -244,11 +236,11 @@ def m_first_cut(d):
         if not is_num(prev):
             continue
         out[m] = 0.0
-        if v <= prev - 0.20:
+        if v <= prev - 0.15:
             cuts = [ff.get(add_months(m, -j)) - ff.get(add_months(m, -j - 1))
                     for j in range(1, 19) if is_num(ff.get(add_months(m, -j))) and is_num(ff.get(add_months(m, -j - 1)))]
             hiked = is_num(ff.get(add_months(m, -18))) and prev - ff.get(add_months(m, -18)) > 0.20
-            if cuts and min(cuts) > -0.20 and hiked:
+            if cuts and min(cuts) > -0.15 and hiked:
                 out[m] = 1.0
     return out
 
@@ -296,148 +288,152 @@ def m_oil_band(d):
 
 
 RULES = [
-    # key, theme, idea (our words), needs, measure(d), fire(v), target, claimed direction (+1 better, -1 worse), lag,
+    # key, theme, idea (our words), needs, measure(d), trigger (op, x), target, claimed direction (+1 better, -1 worse), lag,
     # extra: unit of measure, threshold shown on the chart, window (months the rule stays on after an onset)
     dict(key="dollar_surge", theme="Dollar", stated=13,
          idea="A broad dollar more than 5% above a year earlier comes before weaker US stocks",
-         needs=("broad",), measure=m_dollar_yoy, fire=_gt(5), target="spx_12m", dir=-1, lag=0, unit="% y/y", line=5),
+         needs=("broad",), measure=m_dollar_yoy, op=">", x=5, target="spx_12m", dir=-1, lag=0, unit="% y/y", line=5),
     dict(key="dollar_surge_em", theme="Dollar", stated=13,
          idea="A broad dollar more than 5% above a year earlier hits emerging market stocks",
-         needs=("broad", "eem"), measure=m_dollar_yoy, fire=_gt(5), target="eem_12m", dir=-1, lag=0, unit="% y/y", line=5),
+         needs=("broad", "eem"), measure=m_dollar_yoy, op=">", x=5, target="eem_12m", dir=-1, lag=0, unit="% y/y", line=5),
     dict(key="dollar_oil_em", theme="Dollar", stated=4,
          idea="A rising dollar together with oil up more than 20% in a year is the worst mix for emerging markets",
-         needs=("broad", "oil", "eem"), measure=m_dollar_oil, fire=_gt(0.5), target="eem_12m", dir=-1, lag=0, unit="on/off"),
+         needs=("broad", "oil", "eem"), measure=m_dollar_oil, op=">", x=0.5, target="eem_12m", dir=-1, lag=0, unit="on/off"),
     dict(key="rate_gap_dollar", theme="Dollar", stated=6,
          idea="When US short rates rise against euro area short rates, the dollar rises next",
          needs=("tb3", "ea3m", "broad"), measure=lambda d: chg(comb(d["tb3"], d["ea3m"], lambda a, b: a - b), 6),
-         fire=_gt(0.5), target="dollar_6m", dir=+1, lag=1, unit="pts, 6m change", line=0.5),
+         op=">", x=0.5, target="dollar_6m", dir=+1, lag=1, unit="pts, 6m change", line=0.5),
     dict(key="milkshake", theme="Dollar", stated=4,
          idea="US 10-year yields rising against German yields pull money into US stocks over emerging markets",
          needs=("dgs10", "bund", "eem"), measure=lambda d: chg(comb(d["dgs10"], d["bund"], lambda a, b: a - b), 6),
-         fire=_gt(0.5), target="spx_vs_eem_6m", dir=+1, lag=1, unit="pts, 6m change", line=0.5),
+         op=">", x=0.5, target="spx_vs_eem_6m", dir=+1, lag=1, unit="pts, 6m change", line=0.5),
     dict(key="yen_surge", theme="Dollar", stated=7,
          idea="A yen jump of more than 4% in a month unwinds carry trades and hits stocks",
-         needs=("jpy",), measure=lambda d: pct(d["jpy"], 1), fire=_lt(-4), target="spx_3m", dir=-1, lag=0,
+         needs=("jpy",), measure=lambda d: pct(d["jpy"], 1), op="<", x=-4, target="spx_3m", dir=-1, lag=0,
          unit="% m/m (USD/JPY)", line=-4),
     dict(key="hy_widen", theme="Credit", stated=11,
          idea="High-yield spreads widening by more than 1 point in three months come before stock market falls",
-         needs=("hy",), measure=lambda d: chg(d["hy"], 3), fire=_gt(1.0), target="spx_dd12", dir=-1, lag=0,
+         needs=("hy",), measure=lambda d: chg(d["hy"], 3), op=">", x=1.0, target="spx_dd12", dir=-1, lag=0,
          unit="pts, 3m change", line=1.0),
     dict(key="baa_widen", theme="Credit", stated=11,
          idea="Corporate (Baa) spreads widening by more than 0.5 point in three months come before stock market falls",
-         needs=("baa",), measure=lambda d: chg(d["baa"], 3), fire=_gt(0.5), target="spx_dd12", dir=-1, lag=0,
+         needs=("baa",), measure=lambda d: chg(d["baa"], 3), op=">", x=0.5, target="spx_dd12", dir=-1, lag=0,
          unit="pts, 3m change", line=0.5),
     dict(key="credit_first", theme="Credit", stated=9,
          idea="Credit cracks first: high-yield spreads rise above their 6-month average while stocks still sit near "
               "their high",
-         needs=("hy", "spx"), measure=m_credit_first, fire=_gt(0.5), target="spx_dd12", dir=-1, lag=0,
+         needs=("hy", "spx"), measure=m_credit_first, op=">", x=0.5, target="spx_dd12", dir=-1, lag=0,
          unit="pts above 6m average", line=0.5),
     dict(key="bills_below_ff", theme="Plumbing", stated=6,
          idea="Treasury bill yields falling well below a steady fed funds rate signal a scramble for collateral",
-         needs=("tb3", "dff"), measure=m_bills_vs_ff, fire=_lt(-0.40), target="spx_6m", dir=-1, lag=0,
+         needs=("tb3", "dff"), measure=m_bills_vs_ff, op="<", x=-0.40, target="spx_6m", dir=-1, lag=0,
          unit="pts (3m bill minus fed funds)", line=-0.40),
     dict(key="sofr_spike", theme="Plumbing", stated=5,
          idea="SOFR jumping above the fed funds rate (as in September 2019) signals funding stress",
-         needs=("sofr_max", "effr"), measure=m_sofr_effr, fire=_gt(0.10), target="spx_3m", dir=-1, lag=0,
+         needs=("sofr_max", "effr"), measure=m_sofr_effr, op=">", x=0.10, target="spx_3m", dir=-1, lag=0,
          unit="pts (monthly high of SOFR minus EFFR)", line=0.10),
     dict(key="reserves_fall", theme="Liquidity", stated=8,
          idea="Bank reserves falling more than 10% in a year means less liquidity and more risk for stocks",
-         needs=("reserves",), measure=lambda d: pct(d["reserves"], 12), fire=_lt(-10), target="spx_12m", dir=-1, lag=0,
+         needs=("reserves",), measure=lambda d: pct(d["reserves"], 12), op="<", x=-10, target="spx_12m", dir=-1, lag=0,
          unit="% y/y", line=-10),
     dict(key="fed_bs_shrink", theme="Liquidity", stated=10,
          idea="A Fed balance sheet smaller than a year earlier is a headwind for stocks",
-         needs=("walcl",), measure=lambda d: pct(d["walcl"], 12), fire=_lt(0), target="spx_12m", dir=-1, lag=0,
+         needs=("walcl",), measure=lambda d: pct(d["walcl"], 12), op="<", x=0, target="spx_12m", dir=-1, lag=0,
          unit="% y/y", line=0),
     dict(key="fed_bs_shrink_btc", theme="Liquidity", stated=10,
          idea="A Fed balance sheet smaller than a year earlier is a headwind for bitcoin",
-         needs=("walcl", "btc"), measure=lambda d: pct(d["walcl"], 12), fire=_lt(0), target="btc_12m", dir=-1, lag=0,
+         needs=("walcl", "btc"), measure=lambda d: pct(d["walcl"], 12), op="<", x=0, target="btc_12m", dir=-1, lag=0,
          unit="% y/y", line=0),
     dict(key="net_liquidity_up", theme="Liquidity", stated=10,
          idea="Net liquidity (Fed balance sheet minus the Treasury account minus reverse repo) rising over three "
               "months lifts stocks",
-         needs=("walcl", "tga"), measure=m_net_liq, fire=_gt(0), target="spx_3m", dir=+1, lag=0, unit="% 3m change", line=0),
+         needs=("walcl", "tga"), measure=m_net_liq, op=">", x=0, target="spx_3m", dir=+1, lag=0, unit="% 3m change", line=0),
     dict(key="margin_surge", theme="Liquidity", stated=4,
          idea="Margin debt up more than 40% in a year comes before a stock market unwind",
-         needs=("margin",), measure=lambda d: pct(d["margin"], 12), fire=_gt(40), target="spx_12m", dir=-1, lag=3,
+         needs=("margin",), measure=lambda d: pct(d["margin"], 12), op=">", x=40, target="spx_12m", dir=-1, lag=3,
          unit="% y/y (broker-dealer margin loans)", line=40),
     dict(key="curve_inverted", theme="Rates", stated=8,
          idea="An inverted yield curve (10-year below 3-month) comes before a recession",
-         needs=("t10y3m", "usrec"), measure=lambda d: d["t10y3m"], fire=_lt(0), target="rec18", dir=+1, lag=0,
+         needs=("t10y3m", "usrec"), measure=lambda d: d["t10y3m"], op="<", x=0, target="rec18", dir=+1, lag=0,
          unit="pts", line=0),
     dict(key="curve_inverted_stocks", theme="Rates", stated=5,
          idea="Stocks keep rising for a while after the curve first inverts",
-         needs=("t10y3m",), measure=lambda d: d["t10y3m"], fire=_lt(0), target="spx_12m", dir=+1, lag=0,
+         needs=("t10y3m",), measure=lambda d: d["t10y3m"], op="<", x=0, target="spx_12m", dir=+1, lag=0,
          unit="pts", line=0, window=6),
     dict(key="resteepen", theme="Rates", stated=4,
          idea="The curve turning positive again after an inversion means the recession is close",
-         needs=("t10y3m", "usrec"), measure=m_resteepen, fire=_gt(0.5), target="rec12", dir=+1, lag=0, unit="on/off",
+         needs=("t10y3m", "usrec"), measure=m_resteepen, op=">", x=0.5, target="rec12", dir=+1, lag=0, unit="on/off",
          window=6),
     dict(key="first_cut", theme="Rates", stated=6,
          idea="The Fed's first cut after a hiking cycle is a bad time to own stocks",
-         needs=("dff", "spx"), measure=m_first_cut, fire=_gt(0.5), target="spx_dd12", dir=-1, lag=0, unit="on/off",
+         needs=("dff", "spx"), measure=m_first_cut, op=">", x=0.5, target="spx_dd12", dir=-1, lag=0, unit="on/off",
          window=3),
     dict(key="fed_hiking_em", theme="Rates", stated=13,
          idea="Fed hikes of more than 1.5 points in a year drain dollar liquidity and hit emerging markets",
-         needs=("dff", "eem"), measure=lambda d: chg(d["dff"], 12), fire=_gt(1.5), target="eem_12m", dir=-1, lag=0,
+         needs=("dff", "eem"), measure=lambda d: chg(d["dff"], 12), op=">", x=1.5, target="eem_12m", dir=-1, lag=0,
          unit="pts, 12m change", line=1.5),
     dict(key="yields_plunge", theme="Rates", stated=5,
          idea="A sharp fall in Treasury yields (10-year down more than 1 point in three months) marks a crisis",
-         needs=("dgs10", "usrec"), measure=lambda d: chg(d["dgs10"], 3), fire=_lt(-1.0), target="rec12", dir=+1, lag=0,
+         needs=("dgs10", "usrec"), measure=lambda d: chg(d["dgs10"], 3), op="<", x=-1.0, target="rec12", dir=+1, lag=0,
          unit="pts, 3m change", line=-1.0),
     dict(key="yield_spike", theme="Rates", stated=9,
          idea="A fast jump in the 10-year yield (up more than 0.75 point in three months) forces selling across markets",
-         needs=("dgs10",), measure=lambda d: chg(d["dgs10"], 3), fire=_gt(0.75), target="spx_3m", dir=-1, lag=0,
+         needs=("dgs10",), measure=lambda d: chg(d["dgs10"], 3), op=">", x=0.75, target="spx_3m", dir=-1, lag=0,
          unit="pts, 3m change", line=0.75),
     dict(key="btp_bund", theme="Rates", stated=4,
          idea="Italian yields widening over German yields by more than 0.5 point in three months weigh on the euro",
          needs=("btp", "bund", "eur"), measure=lambda d: chg(comb(d["btp"], d["bund"], lambda a, b: a - b), 3),
-         fire=_gt(0.5), target="eur_3m", dir=-1, lag=1, unit="pts, 3m change", line=0.5),
+         op=">", x=0.5, target="eur_3m", dir=-1, lag=1, unit="pts, 3m change", line=0.5),
     dict(key="sahm", theme="Jobs", stated=10,
          idea="A jump in unemployment (half a point above its low of the past year) warns of a violent market fall",
-         needs=("unrate", "spx"), measure=m_sahm, fire=lambda v: v >= 0.5, target="spx_dd12", dir=-1, lag=1,
+         needs=("unrate", "spx"), measure=m_sahm, op=">=", x=0.5, target="spx_dd12", dir=-1, lag=1,
          unit="pts above the 12m low", line=0.5),
     dict(key="orders_to_jobs", theme="Jobs", stated=8,
          idea="Falling factory orders come first, then layoffs and higher unemployment",
-         needs=("neworder", "unrate"), measure=lambda d: pct(d["neworder"], 12), fire=_lt(0), target="unrate_12m",
+         needs=("neworder", "unrate"), measure=lambda d: pct(d["neworder"], 12), op="<", x=0, target="unrate_12m",
          dir=+1, lag=2, unit="% y/y (core capital goods orders)", line=0),
     dict(key="breadth_narrow", theme="Breadth", stated=5,
          idea="Big stocks pulling away from the equal-weight index (more than 4% in six months) is a late-cycle warning",
-         needs=("spy", "rsp"), measure=lambda d: pct(ratio(d["spy"], d["rsp"]), 6), fire=_gt(4), target="spx_12m",
+         needs=("spy", "rsp"), measure=lambda d: pct(ratio(d["spy"], d["rsp"]), 6), op=">", x=4, target="spx_12m",
          dir=-1, lag=0, unit="% 6m change, SPY/RSP", line=4),
     dict(key="utilities_lead", theme="Breadth", stated=4,
          idea="Utilities beating the S&P 500 by more than 8% in six months is a bearish sign",
-         needs=("xlu", "spy"), measure=lambda d: pct(ratio(d["xlu"], d["spy"]), 6), fire=_gt(8), target="spx_12m",
+         needs=("xlu", "spy"), measure=lambda d: pct(ratio(d["xlu"], d["spy"]), 6), op=">", x=8, target="spx_12m",
          dir=-1, lag=0, unit="% 6m change, XLU/SPY", line=8),
     dict(key="banks_lag", theme="Breadth", stated=5,
          idea="Regional banks lagging the S&P 500 by more than 8% in three months come before broader weakness",
-         needs=("kre", "spy"), measure=lambda d: pct(ratio(d["kre"], d["spy"]), 3), fire=_lt(-8), target="spx_6m",
+         needs=("kre", "spy"), measure=lambda d: pct(ratio(d["kre"], d["spy"]), 3), op="<", x=-8, target="spx_6m",
          dir=-1, lag=0, unit="% 3m change, KRE/SPY", line=-8),
     dict(key="hang_seng", theme="Global", stated=4,
          idea="A Hang Seng more than 20% below a year earlier signals tight dollar liquidity for everyone",
-         needs=("hsi",), measure=lambda d: pct(d["hsi"], 12), fire=_lt(-20), target="spx_6m", dir=-1, lag=0,
+         needs=("hsi",), measure=lambda d: pct(d["hsi"], 12), op="<", x=-20, target="spx_6m", dir=-1, lag=0,
          unit="% y/y", line=-20),
     dict(key="vix_high", theme="Volatility", stated=8,
          idea="VIX above 30 is a warning sign for stocks",
-         needs=("vix",), measure=lambda d: d["vix"], fire=_gt(30), target="spx_dd12", dir=-1, lag=0, unit="level", line=30),
+         needs=("vix",), measure=lambda d: d["vix"], op=">", x=30, target="spx_dd12", dir=-1, lag=0, unit="level", line=30),
     dict(key="gold_spike", theme="Commodities", stated=5,
          idea="Gold up 50% or more in a year signals trouble ahead",
-         needs=("gold",), measure=lambda d: pct(d["gold"], 12), fire=lambda v: v >= 50, target="spx_12m", dir=-1,
+         needs=("gold",), measure=lambda d: pct(d["gold"], 12), op=">=", x=50, target="spx_12m", dir=-1,
          lag=0, unit="% y/y", line=50),
     dict(key="oil_spike", theme="Commodities", stated=6,
          idea="Oil up more than 50% in a year comes before recessions",
-         needs=("oil", "usrec"), measure=lambda d: pct(d["oil"], 12), fire=_gt(50), target="rec12", dir=+1, lag=0,
+         needs=("oil", "usrec"), measure=lambda d: pct(d["oil"], 12), op=">", x=50, target="rec12", dir=+1, lag=0,
          unit="% y/y", line=50),
     dict(key="oil_spike_stocks", theme="Commodities", stated=6,
          idea="Oil up more than 50% in a year hurts stocks",
-         needs=("oil",), measure=lambda d: pct(d["oil"], 12), fire=_gt(50), target="spx_12m", dir=-1, lag=0,
+         needs=("oil",), measure=lambda d: pct(d["oil"], 12), op=">", x=50, target="spx_12m", dir=-1, lag=0,
          unit="% y/y", line=50),
     dict(key="oil_sweet_spot", theme="Commodities", stated=3,
          idea="Oil between $40 and $70 is the sweet spot for stocks",
-         needs=("oil",), measure=m_oil_band, fire=_gt(0.5), target="spx_12m", dir=+1, lag=0, unit="on/off"),
+         needs=("oil",), measure=m_oil_band, op=">", x=0.5, target="spx_12m", dir=+1, lag=0, unit="on/off"),
     dict(key="halving", theme="Crypto", stated=5,
          idea="Bitcoin rises in the year after each halving",
-         needs=("btc",), measure=m_halving, fire=_gt(0.5), target="btc_12m", dir=+1, lag=0, unit="on/off", gap=1),
+         needs=("btc",), measure=m_halving, op=">", x=0.5, target="btc_12m", dir=+1, lag=0, unit="on/off", gap=1),
 ]
+
+
+def make_fire(op, x):
+    return {">": lambda v: v > x, "<": lambda v: v < x, ">=": lambda v: v >= x, "<=": lambda v: v <= x}[op]
 
 
 def fired_months(measure, fire, lag=0, window=0, gap=GAP):
@@ -488,17 +484,7 @@ def judge(st, d, thr):
     return "agrees" if e >= thr else "weak" if e > 0 else "against"
 
 
-def evaluate(rule, d, targets, last_month):
-    if not _need(d, *rule["needs"]):
-        return {"verdict": "no_data"}
-    tgt = targets.get(rule["target"])
-    if not tgt:
-        return {"verdict": "no_data"}
-    meas = rule["measure"](d)
-    meas = {m: v for m, v in meas.items() if is_num(v)}
-    if not meas:
-        return {"verdict": "no_data"}
-    on, onsets = fired_months(meas, rule["fire"], rule.get("lag", 0), rule.get("window", 0), rule.get("gap", GAP))
+def verdict_of(on, onsets, tgt, rule, last_month):
     thr = TARGETS[rule["target"]]["thr"]
     full_end = min(last_month, HALVES[1][1])
     halves = []
@@ -513,22 +499,44 @@ def evaluate(rule, d, targets, last_month):
     if ev_total < 4:
         verdict = "too_few"
     elif calls == ["agrees", "agrees"]:
-        verdict = "held"
+        verdict = "held" if min(h["events"] for h in halves) >= 3 else "held_thin"
     elif "thin" in calls or "n/a" in calls:
         verdict = "held_thin" if full["call"] == "agrees" else "partly" if full["call"] == "weak" else "failed"
-    elif "agrees" in calls and "against" not in calls:
-        verdict = "partly"
     elif "agrees" in calls:
         verdict = "partly"
     else:
         verdict = "failed"
+    return verdict, halves, full
+
+
+def evaluate(rule, d, targets, last_month):
+    if not _need(d, *rule["needs"]):
+        return {"verdict": "no_data"}
+    tgt = targets.get(rule["target"])
+    if not tgt:
+        return {"verdict": "no_data"}
+    meas = rule["measure"](d)
+    meas = {m: v for m, v in meas.items() if is_num(v)}
+    if not meas:
+        return {"verdict": "no_data"}
+    lag, win, gap = rule.get("lag", 0), rule.get("window", 0), rule.get("gap", GAP)
+    on, onsets = fired_months(meas, make_fire(rule["op"], rule["x"]), lag, win, gap)
+    verdict, halves, full = verdict_of(on, onsets, tgt, rule, last_month)
+    # the same test with the trigger a quarter looser and a quarter tighter (numeric triggers away from zero only)
+    robust = None
+    if rule.get("unit") != "on/off" and rule["x"] != 0:
+        checks = []
+        for k in (0.75, 1.25):
+            o2, s2 = fired_months(meas, make_fire(rule["op"], rule["x"] * k), lag, win, gap)
+            checks.append({"x": round(rule["x"] * k, 4), "verdict": verdict_of(o2, s2, tgt, rule, last_month)[0]})
+        robust = {"checks": checks, "same": all(c["verdict"] in ("held", "held_thin") for c in checks)
+                  if verdict in ("held", "held_thin") else None}
     ks = sorted(meas)
-    first = ks[0]
     now_m = max(on) if on else None
-    return {"verdict": verdict, "halves": halves, "full": full, "first": first,
+    return {"verdict": verdict, "halves": halves, "full": full, "first": ks[0], "robust": robust,
             "measure_month": ks[-1], "measure_now": meas[ks[-1]], "on_now": bool(on.get(now_m)) if now_m else None,
-            "on_month": now_m, "onsets": onsets[-12:], "events_total": ev_total,
-            "chart": [[m, meas[m], 1 if on.get(add_months(m, rule.get("lag", 0))) else 0] for m in ks if m >= START]}
+            "on_month": now_m, "onsets": onsets[-12:], "events_total": full["events"],
+            "chart": [[m, meas[m], 1 if on.get(add_months(m, lag)) else 0] for m in ks if m >= START]}
 
 
 VERDICT_ORDER = {"held": 0, "held_thin": 1, "partly": 2, "failed": 3, "too_few": 4, "no_data": 5}

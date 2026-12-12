@@ -12,6 +12,7 @@ const WATCH_DOCS = {
   regime: 'data/regime-map.json',
   smart: 'data/smart-money-footprints.json',
   cycle: 'data/global-business-cycle.json',
+  brain: 'data/brain-check.json',
 };
 
 const READINGS = [
@@ -19,6 +20,7 @@ const READINGS = [
   { id: 'regime', title: 'Risk regime', href: '/regime-map.html', tip: 'Risk map: what risk assets and the stores of value are doing together' },
   { id: 'smart', title: 'Smart money', href: '/smart-money-footprints.html', tip: 'Smart money footprints: share of stocks being bought and sold by informed money' },
   { id: 'cycle', title: 'Global cycle', href: '/global-cycle.html', tip: 'OECD leading indicators: the world index (100 = long-term trend) and how many countries are expanding' },
+  { id: 'brain', title: 'Brain rules', href: '/brain-check.html', tip: 'Brain check: ideas from the brain notes that held up on history since 1996 and are switched on now' },
 ];
 const READING_IDS = READINGS.map(r => r.id);
 
@@ -83,6 +85,16 @@ function readingFrom(id, doc) {
       state: [side, most].filter(Boolean).join(', '), tone: cli >= 100 ? 'good' : 'warn',
       detail: `World leading index ${fmt(cli, 2)} (100 = long-term trend)${str(g.period) ? ', latest month ' + str(g.period) : ''}.`,
       asOf: str(doc.generated_at || doc.as_of || doc.generated) };
+  }
+  if (id === 'brain') {
+    // Only ideas that held up on history count here; a toast fires when the set switched on changes.
+    if (!Array.isArray(doc.rules)) return null;
+    const on = doc.rules.filter(r => r && r.on_now && (r.verdict === 'held' || r.verdict === 'held_thin'));
+    const warn = on.filter(r => num(r.dir) != null && r.dir < 0);
+    return { ...base, value: on.length ? `${on.length} switched on${warn.length ? `, ${warn.length} warning` : ''}` : 'None switched on',
+      state: on.map(r => str(r.key)).sort().join(',') || 'none', tone: warn.length ? 'bad' : on.length ? 'good' : '',
+      detail: on.length ? on.map(r => str(r.idea)).join(' · ') : 'No idea that held up on history is switched on.',
+      asOf: str(doc.generated) };
   }
   return null;
 }

@@ -153,7 +153,7 @@ def build(data, now, missing=None, log=print):
                        on_now=res["on_now"], on_month=res["on_month"], onsets=res["onsets"],
                        events=res["events_total"], full=slim_stats(res["full"]),
                        halves=[slim_stats(h) for h in res["halves"]],
-                       strength=rnd(C.strength(res, r), 2),
+                       strength=rnd(C.strength(res, r), 2), robust=res.get("robust"), trigger=[r["op"], r["x"]],
                        chart=[[m, rnd(v, 3), f] for m, v, f in res["chart"]])
         rules.append(row)
     rules.sort(key=lambda x: (C.VERDICT_ORDER.get(x["verdict"], 9), -(x.get("strength") or 0)))

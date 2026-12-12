@@ -183,3 +183,19 @@ test('saved workspaces drop anything that is not an app address', () => {
   const v = WS.valid([{ name: 'x', chart: 'https://evil.example/chart.html', urls: ['https://justhodl.ai/a.html', 'javascript:alert(1)', 5] }, { name: '', urls: [] }, null], classify);
   assert.deepStrictEqual(v, [{ name: 'x', chart: '', urls: ['https://justhodl.ai/a.html'] }]);
 });
+
+test('the brain rules reading counts only ideas that held up and are switched on', () => {
+  const doc = { generated: '2026-12-12T17:30:00+00:00', rules: [
+    { key: 'credit_first', idea: 'Credit cracks first', verdict: 'held', on_now: true, dir: -1 },
+    { key: 'dollar_oil_em', idea: 'Dollar and oil', verdict: 'held_thin', on_now: true, dir: -1 },
+    { key: 'sofr_spike', idea: 'SOFR spike', verdict: 'too_few', on_now: true, dir: -1 },
+    { key: 'oil_spike_stocks', idea: 'Oil spike', verdict: 'held', on_now: false, dir: -1 }] };
+  const r = W.readingFrom('brain', doc);
+  assert.strictEqual(r.value, '2 switched on, 2 warning');
+  assert.strictEqual(r.state, 'credit_first,dollar_oil_em');
+  assert.strictEqual(r.tone, 'bad');
+  assert.strictEqual(r.href, '/brain-check.html');
+  const none = W.readingFrom('brain', { rules: [{ key: 'x', verdict: 'failed', on_now: true, dir: -1 }] });
+  assert.strictEqual(none.value, 'None switched on');
+  assert.strictEqual(W.readingFrom('brain', {}), null);
+});
