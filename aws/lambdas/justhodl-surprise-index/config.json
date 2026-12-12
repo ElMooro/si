@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Economic surprise indices (data/surprise-index.json): actual against consensus for every release, by country, growth and inflation, weekly since mid 2015, Citigroup style",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-surprise-index-daily",
+  "cron": "cron(20 21 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Economic surprise indices, daily 21:20 UTC: after the US day's releases"
+ }
+}
