@@ -100,46 +100,31 @@ def bls(ids, key, first_year, last_year, log=print):
     return out, missing
 
 
-def census_m3(cats, key, start="1992-01", log=print):
-    """Census EITS M3, seasonally adjusted: new orders (NO), unfilled orders (UO), shipments (VS), inventories (TI)."""
+M3_BANK_KEY = "data/warm/census-us/m3/full.json.gz"  # banked daily by justhodl-census-us (the M3 API refuses month ranges)
+
+
+def m3_from_bank(rows, cats, log=print):
+    """Census M3, seasonally adjusted, from the warehouse bank: new orders (NO), unfilled orders (UO), shipments (VS),
+    inventories (TI). rows is the banked table, header first."""
     out, missing = {}, []
-    for cat in cats:
-        q = {"get": "cell_value,data_type_code,category_code,seasonally_adj", "for": "us:*", "time": "from " + start,
-             "category_code": cat, "seasonally_adj": "yes"}
-        if key:
-            q["key"] = key
-        url = "https://api.census.gov/data/timeseries/eits/m3?" + urllib.parse.urlencode(q)
+    if not rows:
+        return out, [("bank", "empty")]
+    head = rows[0]
+    iv, it, idt, ic, isa = (head.index("cell_value"), head.index("time"), head.index("data_type_code"),
+                            head.index("category_code"), head.index("seasonally_adj"))
+    want = set(cats)
+    for r in rows[1:]:
+        if r[isa] != "yes" or r[ic] not in want or r[idt] not in ("NO", "UO", "VS", "TI"):
+            continue
         try:
-            rows = _get(url, timeout=60)
-            head = rows[0]
-            iv, it, idt = head.index("cell_value"), head.index("time"), head.index("data_type_code")
-            n = 0
-            for r in rows[1:]:
-                dt = r[idt]
-                if dt in ("NO", "UO", "VS", "TI"):
-                    try:
-                        out.setdefault("%s:%s" % (cat, dt), {})[r[it][:7]] = float(r[iv])
-                        n += 1
-                    except ValueError:
-                        pass
-            if not n:
-                missing.append((cat, "empty"))
-        except Exception as e:  # noqa: BLE001
-            missing.append((cat, str(e)[:60]))
-        time.sleep(0.4)
+            out.setdefault("%s:%s" % (r[ic], r[idt]), {})[r[it][:7]] = float(r[iv])
+        except (ValueError, TypeError):
+            pass
+    got = set(k.split(":")[0] for k in out)
+    missing = [(c, "not in bank") for c in cats if c not in got]
     out = {k: sorted(v.items()) for k, v in out.items()}
-    log("[census m3] %d series from %d categories" % (len(out), len(cats)))
+    log("[census m3] %d series from %d categories (bank)" % (len(out), len(cats)))
     return out, missing
-
-
-def census_m3_labels(key, log=print):
-    try:
-        d = _get("https://api.census.gov/data/timeseries/eits/m3/variables/category_code.json", timeout=40)
-        vals = ((d.get("values") or {}).get("item")) or {}
-        return dict(vals)
-    except Exception as e:  # noqa: BLE001
-        log("[census m3] labels refused: %s" % e)
-        return {}
 
 
 def census_trade(codes, key, start="2013-01", log=print):

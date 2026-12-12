@@ -1,15 +1,15 @@
 """ic_catalog - the industries the strong vs weak industries engine reads, and the public series behind each.
 
 Every series is free and official: Census M3 (orders, backlog, shipments, inventories), the Federal Reserve's G.17
-(output and capacity use), BLS payrolls and hours (CES, read through FRED), BLS JOLTS (openings, layoffs), BLS PPI
+(output and capacity use), BLS payrolls and hours (CES, from BLS), BLS JOLTS (openings, layoffs), BLS PPI
 (prices, through FRED) and Census international trade by NAICS (exports, imports). A series that a source stops
 answering is reported as missing; nothing is filled in.
 """
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 
 # Manufacturing industries (NAICS). m3 = Census M3 category; ip / cu = G.17 output and capacity use on FRED;
-# emp / hrs = CES all employees and production-worker weekly hours on FRED; ppi = producer prices on FRED;
+# emp / hrs = CES all employees and production-worker weekly hours, asked of BLS; ppi = producer prices on FRED;
 # naics = Census trade code; jolts = BLS JOLTS industry for layoffs and openings; etf = a market proxy if one exists.
 MANUFACTURING = [
     # key, name, m3, ip, cu, emp, hrs, ppi, naics, jolts, etf, durable
@@ -46,7 +46,7 @@ M3_EXTRA = {
 }
 
 # Total manufacturing, the bench every industry is measured against.
-BENCH = ("all_manufacturing", "All manufacturing", "MTM", "IPGMFS", "MCUMFN", "MANEMP", "AWHMAN", "PCUOMFGOMFG", "31-33", "300000")
+BENCH = ("all_manufacturing", "All manufacturing", "MTM", "IPMAN", "MCUMFN", "MANEMP", "AWHMAN", "PCUOMFGOMFG", "31-33", "300000")
 
 # Industries outside manufacturing: no M3 orders, so output, capacity, jobs, hours, openings, layoffs and prices.
 OTHER = [
@@ -54,7 +54,7 @@ OTHER = [
     ("oil_gas", "Oil and gas extraction", "IPG211S", "CAPUTLG211S", "CES1021100001", None, "PCU211211", "110099", None, "XOP"),
     ("mining", "Mining except oil and gas", "IPG212S", "CAPUTLG212S", "CES1021200001", None, "PCU212212", "110099", None, "XME"),
     ("oil_services", "Oil and gas drilling and services", "IPG213S", "CAPUTLG213S", "CES1021300001", None, "PCU213111213111", "110099", None, "OIH"),
-    ("utilities", "Electric and gas utilities", "IPG2211A2S", "CAPUTLG2211A2S", "CES4422000001", None, None, "480099", None, "XLU"),
+    ("utilities", "Electric and gas utilities", "IPUTIL", "CAPUTLG2211A2S", "CES4422000001", None, None, "480099", None, "XLU"),
     ("construction", "Construction", None, None, "CES2000000001", "CES2000000007", None, "230000", "TTLCONS", "XHB"),
     ("trucking", "Trucking", None, None, "CES4348400001", "CES4348400007", "PCU484484", "480099", "TRUCKD11", "IYT"),
     ("wholesale", "Wholesale trade", None, None, "CES4142000001", "CES4142000007", None, "420000", None, None),
@@ -84,21 +84,38 @@ def jolts_id(industry, element, rate=True):
     return "JTS%s%s%s%s%s%s" % (industry, "00", "00000", "00", element, "R" if rate else "L")
 
 
-def fred_series():
-    """Every FRED series the engine asks for, each once."""
+def _uniq(seq):
+    seen, out = set(), []
+    for s in seq:
+        if s and s not in seen:
+            seen.add(s)
+            out.append(s)
+    return out
+
+
+def _all_ids():
     out = []
     for row in MANUFACTURING:
-        out += [s for s in row[3:8] if s]
-    out += [s for s in BENCH[3:8] if s]
+        out += list(row[3:8])
+    out += list(BENCH[3:8])
     for row in OTHER:
-        out += [s for s in (row[2], row[3], row[4], row[5], row[6], row[8]) if s]
+        out += [row[2], row[3], row[4], row[5], row[6], row[8]]
     out += [t[2] for t in TIDE]
-    seen, uniq = set(), []
-    for s in out:
-        if s not in seen:
-            seen.add(s)
-            uniq.append(s)
-    return uniq
+    return _uniq(out)
+
+
+def is_ces(sid):
+    return bool(sid) and sid.startswith("CES") and len(sid) == 13
+
+
+def fred_series():
+    """Every FRED series the engine asks for, each once (payrolls and hours go to BLS)."""
+    return [s for s in _all_ids() if not is_ces(s)]
+
+
+def ces_series():
+    """Every BLS CES series (payrolls and weekly hours), each once."""
+    return [s for s in _all_ids() if is_ces(s)]
 
 
 def jolts_series():
