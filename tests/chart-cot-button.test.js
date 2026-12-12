@@ -17,7 +17,7 @@ const ENGINE = read('jh-chart-engine.js'), RAIL = read('jh-chart-tvrail.js'), HT
 const ledger = require('./helpers/chart-macro-line-preservation.cjs');
 const allIds = (src) => [...src.matchAll(/<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g)].map((m) => m[1]);
 const WORLD_DESKS = ['btn-gcyc', 'btn-grec', 'btn-tic', 'btn-port', 'btn-ptrd', 'btn-data', 'btn-geo', 'btn-bis', 'btn-euro', 'btn-gmac'];      // the ten world-map desks came after Global markets (2026-11-29, evening)
-const idsOf = (src) => allIds(src).filter((x) => x !== 'btn-gm' && x !== 'btn-instm' && x !== 'btn-ftd' && x !== 'btn-brw' && x !== 'btn-twn' && x !== 'btn-smfp' && x !== 'btn-wsts' && x !== 'btn-kor' && x !== 'btn-indc' && x !== 'btn-unemp' && !WORLD_DESKS.includes(x));      // Borrow cost and Taiwan sales came 2026-12-07; Fails to deliver came 2026-12-03, before Institutional money (2026-11-30, before 13F);      // Global markets came after COT (2026-11-29); what was there keeps its order
+const idsOf = (src) => allIds(src).filter((x) => x !== 'btn-gm' && x !== 'btn-instm' && x !== 'btn-ftd' && x !== 'btn-brw' && x !== 'btn-twn' && x !== 'btn-smfp' && x !== 'btn-wsts' && x !== 'btn-kor' && x !== 'btn-indc' && x !== 'btn-unemp' && x !== 'btn-mfg' && !WORLD_DESKS.includes(x));      // Borrow cost and Taiwan sales came 2026-12-07; Fails to deliver came 2026-12-03, before Institutional money (2026-11-30, before 13F);      // Global markets came after COT (2026-11-29); what was there keeps its order
 
 test('the chart bar has a COT button right after Risk Map, once, and every other button is where it was', () => {
   const ids = idsOf(ENGINE);

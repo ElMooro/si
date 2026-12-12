@@ -277,6 +277,7 @@
       koreatrade: ["Korea chip exports · Korea's exports and semiconductor exports, month by month (source: Korea's trade ministry)", "/korea-trade.html"],
       industrycycle: ["Strong vs weak industries · which US industries are about to boom or bust (sources: Census, Federal Reserve, BLS)", "/industry-cycle.html"],
       unemployment: ["Unemployment worldwide · every country on a map, every US state, FRED and Eurostat measures (sources: BLS, Labor Department, Eurostat, OECD, ILO and national offices)", "/unemployment.html"],
+      manufacturing: ["Manufacturing · industrial output, capacity use, orders, the regional Fed surveys, metals and steel (sources: Federal Reserve, Census, BLS, regional Feds, IMF, AISI, OECD)", "/manufacturing.html"],
       vix: ["VIX curve", "/vix-curve.html"],
       dark: ["Dark pool / ATS", "/dark-pool.html"],
       earn: ["Earnings", "/earnings.html"],

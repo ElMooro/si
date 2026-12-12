@@ -48,6 +48,7 @@ IC_BANK = "data/treasury-buyers/investor-class-bank.json"
 NYFED = "https://markets.newyorkfed.org/api"
 GCF_CSV = "https://cms-prod.dtcc.com/data/gcfindex.csv"
 IC_PAGE = "https://home.treasury.gov/data/investor-class-auction-allotments"
+FD_AUCTIONS = "https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/od/auctions_query"
 UA = "JustHodl-research/1.0 (+https://justhodl.ai)"
 BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36"
 HISTORY_FROM = "2008-01"
@@ -353,20 +354,25 @@ def auction_buyers(auctions, today, days=365):
 
 
 def auction_share_history(auctions, first=HISTORY_FROM):
-    """Month by month share of notes and bonds (coupon auctions) taken by indirect bidders, dealers and direct bidders."""
+    """Month by month share of notes and bonds (coupon auctions) taken by indirect bidders, dealers and direct bidders.
+    Shares use only auctions whose bidder split is published; months without one carry no shares."""
     g = {}
     for a in auctions:
         m = a["auction_date"][:7]
         if m < first or sec_class(a) not in ("Notes", "Bonds") or not a["total"]:
             continue
-        x = g.setdefault(m, [0.0, 0.0, 0.0, 0.0, 0.0])
+        x = g.setdefault(m, [0.0, 0.0, 0.0, 0.0, 0.0, 0.0])
         x[0] += a["total"]
-        x[1] += a["pd"] or 0.0
-        x[2] += a["direct"] or 0.0
-        x[3] += a["indirect"] or 0.0
         x[4] += a["soma"] or 0.0
-    return [{"m": m, "indirect_pct": rnd(x[3] / x[0] * 100, 1), "dealers_pct": rnd(x[1] / x[0] * 100, 1),
-             "direct_pct": rnd(x[2] / x[0] * 100, 1), "coupon_sold_bn": bn(x[0], 1), "coupon_fed_addon_bn": bn(x[4], 1)}
+        if a["pd"] or a["indirect"]:
+            x[5] += a["total"]
+            x[1] += a["pd"] or 0.0
+            x[2] += a["direct"] or 0.0
+            x[3] += a["indirect"] or 0.0
+    return [{"m": m, "indirect_pct": rnd(x[3] / x[5] * 100, 1) if x[5] else None,
+             "dealers_pct": rnd(x[1] / x[5] * 100, 1) if x[5] else None,
+             "direct_pct": rnd(x[2] / x[5] * 100, 1) if x[5] else None,
+             "coupon_sold_bn": bn(x[0], 1), "coupon_fed_addon_bn": bn(x[4], 1)}
             for m, x in sorted(g.items())]
 
 
@@ -549,6 +555,11 @@ def build(src, now, log=print):
     weeks = soma_weeks(src.get("soma"))
     ops = operations(src.get("tsy_bank"), src.get("tsy_live"))
     auctions = auction_rows(src.get("auctions"))
+    if src.get("auctions_recent"):
+        merged = {(a["cusip"], a["auction_date"]): a for a in auctions}
+        for a in auction_rows(src["auctions_recent"]):
+            merged[(a["cusip"], a["auction_date"])] = a
+        auctions = sorted(merged.values(), key=lambda x: x["auction_date"])
     gcf_rows, repo = repo_section(src.get("gcf") or [], rate_map(src.get("tgcr")), rate_map(src.get("sofr")))
     weekly_all = fed_weekly(weeks, ops, auctions, n=0)
     weekly = weekly_all[-26:]
@@ -594,7 +605,7 @@ def build(src, now, log=print):
            "freshness": {"soma_week": last["week"] if last else None, "newest_operation": ops[-1]["date"] if ops else None,
                          "newest_auction": auctions[-1]["auction_date"] if auctions else None,
                          "gcf_day": repo.get("date"), "operations_banked": len(ops), "auctions_banked": len(auctions),
-                         "soma_weeks": len(weeks)},
+                         "auctions_topped_up": len(src.get("auctions_recent") or []), "soma_weeks": len(weeks)},
            "how_to_read": [
                "The Fed's weekly change in Treasury holdings = what it bought in its own operations + what it added at "
                "auctions (rolling maturing holdings into new issues) + TIPS inflation compensation - securities that "
@@ -639,6 +650,21 @@ def fetch_all(s3, log=print):
     src["auctions"] = read_bank(s3, AUCTION_BANK, log) or []
     if not src["auctions"]:
         missing.append("auction bank (justhodl-auction-desk) unreadable")
+    # top up with FiscalData's newest results: the desk's bank can lag
+    have = auction_rows(src["auctions"])
+    start = (to_date(have[-1]["auction_date"]) - timedelta(days=10)).isoformat() if have else (date.today() - timedelta(days=400)).isoformat()
+    try:
+        recent, page = [], 1
+        while page <= 10:
+            body = json.loads(http(FD_AUCTIONS + "?filter=auction_date:gte:%s&sort=-auction_date&page%%5Bsize%%5D=500&page%%5Bnumber%%5D=%d" % (start, page)))
+            recent += [r for r in body.get("data") or [] if num(r.get("total_accepted"))]
+            if page >= int(((body.get("meta") or {}).get("total-pages")) or 1):
+                break
+            page += 1
+        src["auctions_recent"] = recent
+        log("[fiscaldata] %d auctions with results since %s" % (len(recent), start))
+    except Exception as e:  # noqa: BLE001
+        missing.append("FiscalData auctions (newest): %s" % e)
     src["tgcr"] = read_bank(s3, TGCR_BANK, log) or {}
     src["sofr"] = read_bank(s3, SOFR_BANK, log) or {}
     banked = read_bank(s3, GCF_BANK, log) or {}

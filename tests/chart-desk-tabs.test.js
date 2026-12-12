@@ -36,13 +36,13 @@ test('each of the twelve buttons is on the bar once, under the name Khalid gave 
   const BESIDE_VALUE = ['btn-eva', 'btn-coc'];
   assert.deepEqual(every.slice(every.indexOf('btn-val'), every.indexOf('btn-val') + 4), ['btn-val', 'btn-eva', 'btn-coc', 'btn-cbond']);
   const WORLD_DESKS = ['btn-gcyc', 'btn-grec', 'btn-tic', 'btn-port', 'btn-ptrd', 'btn-data', 'btn-geo', 'btn-bis', 'btn-euro', 'btn-gmac'];      // the ten world-map desks (2026-11-29, evening) stand after Global markets, far from these
-  const ids = every.filter((x) => !BESIDE_VALUE.includes(x) && x !== 'btn-cot' && x !== 'btn-gm' && x !== 'btn-instm' && x !== 'btn-ftd' && x !== 'btn-brw' && x !== 'btn-twn' && x !== 'btn-smfp' && x !== 'btn-wsts' && x !== 'btn-kor' && x !== 'btn-indc' && x !== 'btn-unemp' && !WORLD_DESKS.includes(x));      // COT (2026-11-28) and Global markets (2026-11-29) stand after Risk Map, far from these
+  const ids = every.filter((x) => !BESIDE_VALUE.includes(x) && x !== 'btn-cot' && x !== 'btn-gm' && x !== 'btn-instm' && x !== 'btn-ftd' && x !== 'btn-brw' && x !== 'btn-twn' && x !== 'btn-smfp' && x !== 'btn-wsts' && x !== 'btn-kor' && x !== 'btn-indc' && x !== 'btn-unemp' && x !== 'btn-mfg' && !WORLD_DESKS.includes(x));      // COT (2026-11-28) and Global markets (2026-11-29) stand after Risk Map, far from these
   const at = ids.indexOf('btn-rsch');
   assert.equal(ids[at - 1], 'btn-snip');
   assert.deepEqual(ids.slice(at, at + 12), TABS.map((t) => t[0]));
   assert.equal(ids[at + 12], 'btn-alrt');
   assert.equal(ids.length, 44);          // 43 with the twelve; the Held by funds button of 2026-11-27 makes 44 (beside Credit, far from these)
-  assert.equal(every.length, 67);        // Unemployment (2026-12-12, after Industries) makes 67; Industries (2026-12-12, after Korea chips) makes 66; Korea chips (2026-12-11, after World chips) makes 65; World chips (2026-12-11, after Taiwan sales) makes 64; Smart money (2026-12-11, after Institutional money) makes 63; Borrow cost and Taiwan sales (2026-12-07) make 62;        // the two beside Value make 46, COT 47, Global markets 48, the ten world-map desks 58, Institutional money (2026-11-30, before 13F) 59, Fails to deliver (2026-12-03, before it) 60
+  assert.equal(every.length, 68);        // Manufacturing (2026-12-12, after Unemployment) makes 68; Unemployment (2026-12-12, after Industries) makes 67; Industries (2026-12-12, after Korea chips) makes 66; Korea chips (2026-12-11, after World chips) makes 65; World chips (2026-12-11, after Taiwan sales) makes 64; Smart money (2026-12-11, after Institutional money) makes 63; Borrow cost and Taiwan sales (2026-12-07) make 62;        // the two beside Value make 46, COT 47, Global markets 48, the ten world-map desks 58, Institutional money (2026-11-30, before 13F) 59, Fails to deliver (2026-12-03, before it) 60
   for (const [id, , , glyph, label] of TABS) {
     const m = new RegExp("<button class='wsico wsdesk' id=" + id + " title='([^']+)'><span class=g>([^<]+)</span><span class=l>([^<]+)</span></button>").exec(ENGINE);
     assert.ok(m, id);

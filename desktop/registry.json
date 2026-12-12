@@ -75,7 +75,7 @@
       "icon": "bank",
       "items": [
         "desk:bonds", "desk:auction", "desk:credit", "desk:heldby", "desk:corpbonds", "desk:cds",
-        "desk:bofa", "desk:repo", "desk:soma", "desk:plumbing", "desk:liquidity", "desk:sov",
+        "desk:bofa", "desk:repo", "desk:soma", "page:/treasury-buyers.html|Treasury buyers", "desk:plumbing", "desk:liquidity", "desk:sov",
         "desk:eurodollar", "desk:dollar", "desk:canaries"
       ]
     },
@@ -84,7 +84,7 @@
       "title": "Global macro",
       "icon": "globe",
       "items": [
-        "desk:macro", "desk:riskmap", "desk:globalmkts", "desk:gcycle", "desk:grecession", "desk:unemployment|Unemployment worldwide",
+        "desk:macro", "desk:riskmap", "desk:globalmkts", "desk:gcycle", "desk:grecession", "desk:unemployment|Unemployment worldwide", "desk:manufacturing|Manufacturing",
         "desk:globalmacro", "desk:capinflows", "desk:bisxb", "desk:portcargo", "desk:physicaltrade",
         "desk:worlddata", "desk:georisk", "desk:wei", "desk:eco", "desk:calendar",
         "page:/china-money.html|China money and credit"

@@ -130,7 +130,7 @@
       }).join("") + "</tbody></table>";
   }
   function metalsHtml(D) {
-    var out = [simpleHtml(D.metals)];
+    var out = [];
     var s = D.steel_week;
     if (s) {
       out.push('<h3 class="ws-h4 ic-gap">Weekly raw steel output (American Iron and Steel Institute)</h3><p class="ws-note">Week to ' + esc(s.week) + ": " + num(s.tons / 1e6, 3) + " million net tons, " +
@@ -243,6 +243,7 @@
       $("mf-surveys").innerHTML = surveysHtml(D);
       $("mf-jobs").innerHTML = simpleHtml(D.jobs);
       $("mf-freight").innerHTML = simpleHtml(D.freight);
+      $("mf-metals-table").innerHTML = simpleHtml(D.metals);
       $("mf-metals").innerHTML = metalsHtml(D);
       $("mf-world").innerHTML = worldHtml(D);
       var sel = $("mf-pick-area");

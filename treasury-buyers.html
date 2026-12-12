@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Treasury Buyers · Fed Weekly Treasury Purchases, Auction Buyers, Investor Classes and Overnight GCF Repo · JustHodl.AI</title>
+<meta name="description" content="Who is buying US Treasuries: the Federal Reserve's holdings week by week split into its own purchases, its add-ons at auctions and what matured; every Fed Treasury operation; who took the auctions over the last year; Treasury's investor class allotments since 2009; and the overnight GCF repo rate against TGCR. Updated daily.">
+<meta name="jh-primary-engine" content="justhodl-treasury-buyers">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🏛</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.ws-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.ws-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.ws-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.ws-status b{color:var(--txt)}
+.ws-warn{color:#e07a6a}
+.ws-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.ws-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.ws-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.ws-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.ws-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.ws-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.ws-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.ws-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.ws-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.ws-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.ws-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.ws-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.ws-legend span,.ws-tip span{display:inline-flex;align-items:center;gap:6px}
+.ws-legend i,.ws-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.ws-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.ws-tip b{color:var(--txt);font-weight:600}
+.ws-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.ws-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.ws-table th,table.ws-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ws-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.ws-table .l{text-align:left}
+table.ws-table tbody tr:hover{background:var(--panel2)}
+table.ws-table tr.ws-total td{border-top:1px solid var(--line2);color:var(--txt);font-weight:600}
+.ws-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.ws-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.ws-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.ws-btn:hover{border-color:var(--acc);color:var(--acc)}
+.ws-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.ws-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .ws-tv{font-size:18px}
+}
+.ws-meter{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#2B2820,#3A3628);margin:9px 0 4px}
+.ws-meter i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#c98500;box-shadow:0 0 0 2px #12110C}
+.ws-ml{font-size:10.5px;color:var(--dim);line-height:1.4}
+.ws-ids{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.ws-credits{margin-bottom:12px}
+.ws-ko{color:var(--faint);font-size:10.5px}
+.ws-barcell{width:22%;min-width:90px}
+.ws-bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:#c98500;vertical-align:middle}
+table.ws-table tr.ws-missing td{color:var(--faint);font-style:italic}
+details.ws-fine summary{cursor:pointer;color:var(--mute)}
+details.ws-fine ul{margin:6px 0 0;padding-left:18px}
+.ws-credit{color:var(--dim);font-size:11px;margin:6px 0 0;font-family:var(--mono)}
+.ws-credit a{color:var(--mute)}
+.ws-verdict{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:12px 14px;margin:0 0 10px}
+.ws-vv{font-family:var(--mono);font-size:19px;font-weight:600;margin:3px 0;color:var(--txt)}
+table.ws-table tr.ws-down td{color:#d9a48f}
+.ws-spans{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.ws-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.ws-chartwrap.ws-wide{grid-column:1/-1}
+.ic-up{color:#5cc8a8}.ic-down{color:#e07a6a}.ic-lean-up{color:#a9d6b8}.ic-lean-down{color:#e6b3a0}
+.ic-dim{color:var(--dim)}.ic-of{font-size:13px;color:var(--dim)}
+.ic-chg{font-size:10px;margin-left:3px}
+.ic-name{background:none;border:0;color:var(--txt);font:inherit;padding:0;cursor:pointer;text-align:left}
+.ic-name:hover{color:var(--acc);text-decoration:underline}
+.ic-note{display:inline-block;width:13px;height:13px;line-height:12px;border:1px solid var(--dim);border-radius:50%;color:var(--dim);font-size:9px;font-style:italic;text-align:center;cursor:help;vertical-align:1px}
+table.ws-table tr.ic-pin td{background:var(--panel2);border-bottom:1px solid var(--line2)}
+table.ws-table tr.ic-sub td{color:var(--mute);background:var(--panel)}
+td.ic-why{white-space:normal;min-width:260px;max-width:420px;color:var(--mute);font-size:11px}
+td.ic-heat{text-align:center;color:var(--txt)}
+.ic-gap{margin-top:18px}
+.ic-pickrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.ic-pickrow select{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font-family:var(--mono);font-size:11.5px;max-width:100%}
+
+table.ws-table tr.ue-stale td{color:var(--faint)}
+table.ws-table tr.ue-stale td{color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="container" id="tb-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Treasury Buyers</h1>
+    <p class="subtitle">Who is buying US Treasuries. The Federal Reserve's holdings every Wednesday, with each week's change split into what it bought in its own operations, what it added at auctions by rolling maturing securities, and what matured without being replaced; every Fed Treasury purchase; who took the auctions over the last year; Treasury's own allotments by investor class (investment funds, foreign buyers, dealers, pension funds, banks, individuals, the Fed) for every auction since 2009; and the overnight GCF repo rate dealers pay to finance Treasuries, against the New York Fed's TGCR. Totals first in every table.</p>
+    <nav class="crumbs">
+      <a href="/auctions.html">auctions</a>
+      <a href="/repo.html">repo market</a>
+      <a href="/securities-held-outright.html">Fed securities held outright</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ws-status" id="tb-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-glance" data-jh-sec="1">
+    <h2>At a glance</h2>
+    <div class="ws-tiles" id="tb-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-weekly" data-jh-sec="2">
+    <h2>The Fed, week by week <span class="sub">change in Treasury holdings = bought in operations + added at auctions + TIPS inflation − matured, newest first</span></h2>
+    <div class="ws-scroll" id="tb-weekly" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-ops" data-jh-sec="3">
+    <h2>Every Fed Treasury operation <span class="sub">New York Fed, newest first</span></h2>
+    <div class="ws-scroll" id="tb-ops" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-auctions" data-jh-sec="4">
+    <h2>Who took the auctions <span class="sub">last 12 months, share of the amount sold to the public · FiscalData</span></h2>
+    <div class="ws-scroll" id="tb-buyers" data-jh-chrome="1"></div>
+    <h3 class="ws-h4 ic-gap">Newest auctions</h3>
+    <div class="ws-scroll" id="tb-recent" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-ic" data-jh-sec="5">
+    <h2>Investor classes <span class="sub">Treasury's allotments by type of buyer, last 12 months against the year before</span></h2>
+    <div id="tb-ic" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-repo" data-jh-sec="6">
+    <h2>Overnight repo <span class="sub">DTCC GCF Repo Index against the New York Fed's TGCR and SOFR, newest first</span></h2>
+    <div id="tb-repo" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-charts" data-jh-sec="7">
+    <h2>Month by month</h2>
+    <div class="ic-pickrow" data-jh-chrome="1"><span class="mc-spans" role="group" aria-label="How much history the charts show"><button type="button" class="mc-btn" data-mc-span="5" aria-pressed="false">5 years</button><button type="button" class="mc-btn" data-mc-span="10" aria-pressed="true">10 years</button><button type="button" class="mc-btn" data-mc-span="all" aria-pressed="false">All</button></span></div>
+    <div class="ws-two">
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Fed Treasury holdings</h3><div id="tb-chart-hold"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Fed buying by month</h3><div id="tb-chart-buy"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Who takes note and bond auctions</h3><div id="tb-chart-auc"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Notes and bonds by investor class</h3><div id="tb-chart-ic"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Overnight GCF repo rates</h3><div id="tb-chart-gcf"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">GCF gap to TGCR</h3><div id="tb-chart-gap"></div></div>
+    </div>
+  </section>
+
+  <section id="s-read" data-jh-sec="8">
+    <h2>How to read it, and whose figures these are</h2>
+    <div id="tb-read" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-month-charts.js?v=20261212a"></script>
+<script src="/jh-treasury-buyers.js?v=20261212a"></script>
+<script>
+  (function () { if (window.JHTreasuryBuyers) window.JHTreasuryBuyers.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

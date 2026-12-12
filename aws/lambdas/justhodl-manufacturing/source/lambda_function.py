@@ -63,7 +63,7 @@ FORWARD_PARTS = {"regional": ("Regional Fed survey average (activity)", 1.0),
                  "capital_orders_3m": ("Capital goods orders, 3-month growth", 1.0),
                  "inv_ship_6m": ("Inventories to shipments, 6-month change (falling is good)", -1.0),
                  "hours_6m": ("Factory weekly hours, 6-month change", 1.0)}
-STRENGTH_PARTS = {"ip_yoy": ("Manufacturing output on the year", 1.0),
+STRENGTH_PARTS = {"ip_yoy": ("Manufacturing output on the year (3-month average)", 1.0),
                   "cu_6m": ("Capacity use, 6-month change", 1.0),
                   "jobs_3m": ("Factory payrolls, 3-month growth", 1.0),
                   "regional": ("Regional Fed survey average (activity)", 1.0)}
@@ -263,15 +263,17 @@ def richmond_from_rows(rows):
     return {f: v for f, v in out.items() if v}
 
 
-AISI_RE = re.compile(r"week ending ([A-Z][a-z]+ \d{1,2}, \d{4}), domestic raw steel production was ([\d,]+) net tons,? "
-                     r"while the capability utilization rate was ([\d.]+) percent", re.I)
-AISI_YAGO = re.compile(r"Production was ([\d,]+) net tons in the week ending ([A-Z][a-z]+ \d{1,2}, \d{4}),? while the "
-                       r"capability utilization then was ([\d.]+) percent", re.I)
+AISI_RE = re.compile(r"week ending ([A-Z][a-z]+ \d{1,2}, ?\d{4}),? domestic raw steel production was ([\d,]+) net tons,? "
+                     r"(?:while|and) the capability utilization rate was ([\d.]+) ?(?:percent|%)", re.I)
+AISI_YAGO = re.compile(r"Production was ([\d,]+) net tons in the week ending ([A-Z][a-z]+ \d{1,2}, ?\d{4}),? (?:while|and) the "
+                       r"capability utilization then was ([\d.]+) ?(?:percent|%)", re.I)
 
 
 def parse_aisi(html):
     text = re.sub(r"<[^>]+>", " ", html or "")
-    text = re.sub(r"\s+", " ", text.replace("&#8217;", "'").replace("&nbsp;", " "))
+    text = text.replace("&#8217;", "'").replace("&nbsp;", " ").replace("&#160;", " ").replace("\xa0", " ")
+    text = re.sub(r"\s+", " ", text)
+    text = re.sub(r" ([,.])", r"\1", text)
     out = []
     for rx in (AISI_RE, AISI_YAGO):
         for m in rx.finditer(text):
@@ -283,8 +285,15 @@ def parse_aisi(html):
                 day = datetime.strptime(d, "%B %d, %Y").date().isoformat()
             except ValueError:
                 continue
-            out.append({"week": day, "tons": int(tons.replace(",", "")), "utilization": float(util)})
+            out.append({"week": day, "tons": int(tons.replace(",", "")), "utilization": float(util), "current": rx is AISI_RE})
     return out
+
+
+def aisi_snippet(html):
+    """The page's own sentence about raw steel output, for the log when the reading cannot be parsed."""
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html or ""))
+    i = text.lower().find("raw steel production")
+    return text[max(0, i - 120):i + 260] if i >= 0 else "no 'raw steel production' sentence on the page"
 
 
 def kei_from_csv(text):
@@ -578,7 +587,7 @@ def build(src, now, log=print, market=None):
     surveys.sort(key=lambda r: -(((r.get("activity") or {}).get("avg_3m")) or -999))
     aisi = sorted(src.get("aisi") or [], key=lambda w: w["week"])
     steel_week = None
-    if aisi:
+    if aisi and (now.date() - date.fromisoformat(aisi[-1]["week"])).days <= 21:
         last = aisi[-1]
         yago = [a for a in aisi if abs((date.fromisoformat(a["week"]) - date.fromisoformat(last["week"])).days + 364) <= 3]
         steel_week = {**last, "weeks_banked": len(aisi),
@@ -722,7 +731,13 @@ def fetch_all(s3, log=print):
         pass
     weeks = {w["week"]: w for w in bank.get("weeks", [])}
     try:
-        for w in parse_aisi(http(C.AISI_URL, ua=BROWSER_UA, accept="text/html").decode("utf-8", "replace")):
+        page = http(C.AISI_URL, ua=BROWSER_UA, accept="text/html").decode("utf-8", "replace")
+        got = parse_aisi(page)
+        if not any(w["current"] for w in got):
+            missing.append("AISI weekly steel: this week's sentence was not found on the page")
+            log("[aisi] %s" % aisi_snippet(page))
+        for w in got:
+            w = {k: v for k, v in w.items() if k != "current"}
             weeks[w["week"]] = w
     except Exception as e:  # noqa: BLE001
         missing.append("AISI weekly steel: %s" % str(e)[:60])

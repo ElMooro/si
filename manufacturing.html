@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Manufacturing · Industrial Output, Capacity Use, Orders and the Factory Cycle Ahead · JustHodl.AI</title>
+<meta name="description" content="US industrial output and capacity use by group (Federal Reserve G.17), factory orders and backlog (Census M3), the New York, Philadelphia, Dallas and Richmond Fed surveys, factory jobs, freight, metal prices and weekly steel output, factory output in 30 countries, and a tested score for the factory cycle ahead. Updated daily.">
+<meta name="jh-primary-engine" content="justhodl-manufacturing">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🏭</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.ws-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.ws-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.ws-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.ws-status b{color:var(--txt)}
+.ws-warn{color:#e07a6a}
+.ws-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.ws-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.ws-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.ws-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.ws-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.ws-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.ws-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.ws-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.ws-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.ws-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.ws-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.ws-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.ws-legend span,.ws-tip span{display:inline-flex;align-items:center;gap:6px}
+.ws-legend i,.ws-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.ws-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.ws-tip b{color:var(--txt);font-weight:600}
+.ws-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.ws-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.ws-table th,table.ws-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ws-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.ws-table .l{text-align:left}
+table.ws-table tbody tr:hover{background:var(--panel2)}
+table.ws-table tr.ws-total td{border-top:1px solid var(--line2);color:var(--txt);font-weight:600}
+.ws-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.ws-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.ws-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.ws-btn:hover{border-color:var(--acc);color:var(--acc)}
+.ws-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.ws-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .ws-tv{font-size:18px}
+}
+.ws-meter{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#2B2820,#3A3628);margin:9px 0 4px}
+.ws-meter i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#c98500;box-shadow:0 0 0 2px #12110C}
+.ws-ml{font-size:10.5px;color:var(--dim);line-height:1.4}
+.ws-ids{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.ws-credits{margin-bottom:12px}
+.ws-ko{color:var(--faint);font-size:10.5px}
+.ws-barcell{width:22%;min-width:90px}
+.ws-bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:#c98500;vertical-align:middle}
+table.ws-table tr.ws-missing td{color:var(--faint);font-style:italic}
+details.ws-fine summary{cursor:pointer;color:var(--mute)}
+details.ws-fine ul{margin:6px 0 0;padding-left:18px}
+.ws-credit{color:var(--dim);font-size:11px;margin:6px 0 0;font-family:var(--mono)}
+.ws-credit a{color:var(--mute)}
+.ws-verdict{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:12px 14px;margin:0 0 10px}
+.ws-vv{font-family:var(--mono);font-size:19px;font-weight:600;margin:3px 0;color:var(--txt)}
+table.ws-table tr.ws-down td{color:#d9a48f}
+.ws-spans{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.ws-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.ws-chartwrap.ws-wide{grid-column:1/-1}
+.ic-up{color:#5cc8a8}.ic-down{color:#e07a6a}.ic-lean-up{color:#a9d6b8}.ic-lean-down{color:#e6b3a0}
+.ic-dim{color:var(--dim)}.ic-of{font-size:13px;color:var(--dim)}
+.ic-chg{font-size:10px;margin-left:3px}
+.ic-name{background:none;border:0;color:var(--txt);font:inherit;padding:0;cursor:pointer;text-align:left}
+.ic-name:hover{color:var(--acc);text-decoration:underline}
+.ic-note{display:inline-block;width:13px;height:13px;line-height:12px;border:1px solid var(--dim);border-radius:50%;color:var(--dim);font-size:9px;font-style:italic;text-align:center;cursor:help;vertical-align:1px}
+table.ws-table tr.ic-pin td{background:var(--panel2);border-bottom:1px solid var(--line2)}
+table.ws-table tr.ic-sub td{color:var(--mute);background:var(--panel)}
+td.ic-why{white-space:normal;min-width:260px;max-width:420px;color:var(--mute);font-size:11px}
+td.ic-heat{text-align:center;color:var(--txt)}
+.ic-gap{margin-top:18px}
+.ic-pickrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.ic-pickrow select{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font-family:var(--mono);font-size:11.5px;max-width:100%}
+
+table.ws-table tr.ue-stale td{color:var(--faint)}
+table.ws-table tr.ue-stale td{color:var(--faint)}
+</style>
+</head>
+<body>
+<div class="container" id="mf-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Manufacturing</h1>
+    <p class="subtitle">How hard American factories are running and where they are heading: output and capacity use by group from the Federal Reserve, orders, shipments, backlog and inventories from Census, the four regional Fed factory surveys, factory jobs and hours, freight, metal prices and weekly steel output, and factory output in 30 other countries. A cycle-ahead score built from parts fixed in advance is tested on years it never saw. The S&amp;P 500 and the industrials fund sit on top; which industries are strong or weak, one by one, is on the industries page.</p>
+    <nav class="crumbs">
+      <a href="/industry-cycle.html">strong vs weak industries</a>
+      <a href="/unemployment.html">unemployment</a>
+      <a href="/global-cycle.html">global cycle</a>
+      <a href="/wsts-chip-sales.html">world chip sales</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ws-status" id="mf-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-glance" data-jh-sec="1">
+    <h2>At a glance <span class="sub">the S&amp;P 500 and industrials first, then the factory cycle</span></h2>
+    <div class="ws-tiles" id="mf-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-cycle" data-jh-sec="2">
+    <h2>The cycle ahead and strength now <span class="sub">each part against its own past · 50 is normal</span></h2>
+    <div class="ws-two">
+      <div><h3 class="ws-h4">Cycle ahead (next 12 months)</h3><div class="ws-scroll" id="mf-forward" data-jh-chrome="1"></div></div>
+      <div><h3 class="ws-h4">Strength now</h3><div class="ws-scroll" id="mf-strength" data-jh-chrome="1"></div></div>
+    </div>
+  </section>
+
+  <section id="s-output" data-jh-sec="3">
+    <h2>Industrial output <span class="sub">Federal Reserve G.17 · totals first, then fastest growth on the year</span></h2>
+    <div class="ws-scroll" id="mf-output" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-capacity" data-jh-sec="4">
+    <h2>Capacity use <span class="sub">share of capacity in use · totals first, then furthest above the long-run average</span></h2>
+    <div class="ws-scroll" id="mf-capacity" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-orders" data-jh-sec="5">
+    <h2>Orders, shipments, backlog and inventories <span class="sub">Census M3, millions of dollars a month, seasonally adjusted</span></h2>
+    <div class="ws-scroll" id="mf-orders" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-surveys" data-jh-sec="6">
+    <h2>Regional Fed factory surveys <span class="sub">New York, Philadelphia, Dallas and Richmond · strongest first</span></h2>
+    <div class="ws-scroll" id="mf-surveys" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-jobs" data-jh-sec="7">
+    <h2>Factory jobs and freight <span class="sub">BLS payrolls and hours · Cass and rail freight</span></h2>
+    <div class="ws-two">
+      <div class="ws-scroll" id="mf-jobs" data-jh-chrome="1"></div>
+      <div class="ws-scroll" id="mf-freight" data-jh-chrome="1"></div>
+    </div>
+  </section>
+
+  <section id="s-metals" data-jh-sec="8">
+    <h2>Metals demand and steel <span class="sub">IMF metal prices, producer prices, metals orders and output, weekly raw steel · and whether metals predict booms and busts</span></h2>
+    <div class="ws-scroll" id="mf-metals-table" data-jh-chrome="1"></div>
+    <div id="mf-metals" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-world" data-jh-sec="9">
+    <h2>Factory output around the world <span class="sub">OECD · United States first, then fastest growth</span></h2>
+    <div class="ws-scroll" id="mf-world" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-charts" data-jh-sec="10">
+    <h2>Month by month <span class="sub">shaded: US recessions</span></h2>
+    <div class="ic-pickrow" data-jh-chrome="1"><span class="mc-spans" role="group" aria-label="How much history the charts show"><button type="button" class="mc-btn" data-mc-span="5" aria-pressed="false">5 years</button><button type="button" class="mc-btn" data-mc-span="10" aria-pressed="true">10 years</button><button type="button" class="mc-btn" data-mc-span="all" aria-pressed="false">All</button></span></div>
+    <div class="ws-two">
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Factory output on the year</h3><div id="mf-chart-out"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Capacity use</h3><div id="mf-chart-cu"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Cycle ahead and strength now (50 line)</h3><div id="mf-chart-score"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Orders on the year</h3><div id="mf-chart-orders"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Regional Fed surveys</h3><div id="mf-chart-reg"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Metals and factory output on the year</h3><div id="mf-chart-metals"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Factory payrolls</h3><div id="mf-chart-jobs"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Factory weekly hours</h3><div id="mf-chart-hours"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><div class="ic-pickrow"><label class="ws-count" for="mf-pick-area">Country</label><select id="mf-pick-area"></select></div><h3 class="ws-h4" id="mf-chart-world-title">Factory output on the year</h3><div id="mf-chart-world"></div></div>
+    </div>
+  </section>
+
+  <section id="s-test" data-jh-sec="11">
+    <h2>Does the score work? <span class="sub">fixed in advance, checked on years it never saw</span></h2>
+    <div id="mf-test" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="12">
+    <h2>Whose figures these are</h2>
+    <div id="mf-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-month-charts.js?v=20261212a"></script>
+<script src="/jh-manufacturing.js?v=20261212a"></script>
+<script>
+  (function () { if (window.JHManufacturing) window.JHManufacturing.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
