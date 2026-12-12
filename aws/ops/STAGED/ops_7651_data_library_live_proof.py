@@ -178,6 +178,20 @@ def main():
                 check((x.get("rows") or (q == "?p=gdelt" and "stored files" in x.get("status", ""))) and not x.get("nan"), "%s draws" % q)
                 page.close()
             check(not errs, "no script error%s" % ((": " + "; ".join(errs[:3])) if errs else ""))
+            links = []
+            for desk, slug in (("/ecb.html", "ecb"), ("/fred.html", "fred"), ("/boj-detail.html", "boj")):
+                page = ctx.new_page()
+                page.goto("%s%s?nocache=%d" % (BASE, desk, time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
+                href = None
+                for _ in range(30):
+                    href = page.evaluate("() => { const a = document.getElementById('jh-library-link'); return a ? a.getAttribute('href') : null; }")
+                    if href:
+                        break
+                    page.wait_for_timeout(500)
+                links.append((desk, href))
+                page.close()
+            r.log("desk links: %s" % links)
+            check(all(h == "/library.html?p=" + s_ for (d, h), (_, s_) in zip(links, (("", "ecb"), ("", "fred"), ("", "boj")))), "the ECB, FRED and Bank of Japan desks link to their full listing")
             ctx.close()
 
             r.section("3. a phone's width")

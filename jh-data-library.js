@@ -17,10 +17,12 @@
   else root.JHDataLibrary = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var LIB = 'data/library/';
   var C = { line: '#F0B429', up: '#5cc8a8', down: '#e07a6a', grid: '#2B2820', dim: '#8a836f', txt: '#e8e2d4' };
+  // FRED may show only the last ten years of the S&P 500 (its licence); the quick view draws the index's own history
+  var LONG_ALT = { 'fred:SP500': ['YF:^GSPC', 'FRED keeps only the last ten years of the S&P 500 under its licence, so this view draws the index history from Yahoo Finance.'] };
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   function isNum(v) { return typeof v === 'number' && isFinite(v); }
@@ -197,12 +199,14 @@
             return '<button class="dl-chip" data-span="' + c[0] + '">' + c[1] + '</button>';
           }).join('') + '<a class="dl-chip" href="' + esc(chartHref(r)) + '" target="_blank" rel="noopener">Open on chart</a></div><div class="dl-plot">' + status('Loading ' + esc(r[1]) + '…') + '</div>';
           var plot = box.querySelector('.dl-plot');
-          fetchJSON(PROXY + '/series?id=' + encodeURIComponent(r[0])).then(function (d) {
+          var alt = LONG_ALT[r[0]];
+          fetchJSON(PROXY + '/series?id=' + encodeURIComponent(alt ? alt[0] : r[0])).then(function (d) {
             if (!d || !(d.obs || []).length) { plot.innerHTML = status('The source sent no readings for this series just now' + (d && d.error ? ' (' + esc(String(d.error).slice(0, 120)) + ')' : '') + '. Open on chart tries every route.', true); return; }
             var firstYear = +String(d.obs[0][0]).slice(0, 4), span = firstYear <= 1996 ? '1996' : 'all';
             function pick(sp) {
               box.querySelectorAll('[data-span]').forEach(function (c) { c.classList.toggle('on', c.getAttribute('data-span') === sp); });
               drawChart(plot, d, sp);
+              if (alt) plot.insertAdjacentHTML('beforeend', '<div class="dl-fine">' + esc(alt[1]) + '</div>');
             }
             box.querySelectorAll('[data-span]').forEach(function (c) { c.addEventListener('click', function () { pick(c.getAttribute('data-span')); }); });
             pick(span);
