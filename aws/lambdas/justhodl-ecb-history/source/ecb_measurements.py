@@ -63,9 +63,22 @@ def parse_csv(text,flow_key,declared_unit=None,scale0=False,extra_statuses=''):
         'observation_statuses':sorted(statuses),'excluded_status_rows':skipped}
 
 
-def quality(period,freq,today=None):
+def period_start(period):
+    if '-Q' in period:
+        y,q=map(int,period.split('-Q'))
+        if not 1<=q<=4:raise ValueError('invalid quarter')
+        return date(y,q*3-2,1)
+    if len(period)==7:
+        y,m=map(int,period.split('-'));return date(y,m,1)
+    if len(period)==4:return date(int(period),1,1)
+    return period_end(period)
+
+
+def quality(period,freq,today=None,survey_round=False):
+    """survey_round: the period names the survey round (SPF 2026-Q4 is asked in October), so age runs
+    from the round's first day and a round inside the current quarter is current, not a future date."""
     today=today or datetime.now(timezone.utc).date()
-    try:age=(today-period_end(period)).days
+    try:age=(today-(period_start(period) if survey_round else period_end(period))).days
     except (ValueError,TypeError):return {'status':'invalid','reason':'invalid_period','observation_date':period}
     status='invalid' if age<0 else 'stale' if age>SLA[freq] else 'fresh'
     return {'status':status,'age_days':age,'max_age_days':SLA[freq],'observation_date':period,'period_end':period_end(period).isoformat()}
@@ -74,7 +87,7 @@ def quality(period,freq,today=None):
 def summarize(sid,label,points,metadata,source,today=None):
     points=sorted(points)
     if not points or any(not math.isfinite(v) for _,v in points):raise ValueError('invalid history')
-    vals=[v for _,v in points];q=quality(points[-1][0],metadata['frequency'],today)
+    vals=[v for _,v in points];q=quality(points[-1][0],metadata['frequency'],today,bool(metadata.get('period_is_survey_round')))
     # Historical distribution is descriptive, includes revisions and changing composition.
     sample=vals[-260:];sd=statistics.pstdev(sample) if len(sample)>=26 else 0
     live=q['status']=='fresh'

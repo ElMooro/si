@@ -120,4 +120,11 @@ class Measurements(unittest.TestCase):
         self.assertEqual(len(parse_csv(text,'SPF/x')[0]),1)
 
 
+class SurveyRound(unittest.TestCase):
+    def test_current_survey_round_is_fresh_not_future(self):
+        self.assertEqual(quality('2026-Q4','quarterly',date(2026,12,12))['status'],'invalid')
+        self.assertEqual(quality('2026-Q4','quarterly',date(2026,12,12),True)['status'],'fresh')
+        self.assertEqual(quality('2025-Q4','quarterly',date(2026,12,12),True)['status'],'stale')
+
+
 if __name__=='__main__':unittest.main()

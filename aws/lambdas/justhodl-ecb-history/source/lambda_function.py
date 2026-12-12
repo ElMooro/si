@@ -117,7 +117,7 @@ SERIES = [
     ("YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_1Y", "yc_1y", "Euro-area AAA curve — 1-year spot rate (%)"),
     ("YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_2Y", "yc_2y", "Euro-area AAA curve — 2-year spot rate (%)"),
     ("YC/B.U2.EUR.4F.G_N_A.SV_C_YM.SR_10Y", "yc_10y", "Euro-area AAA curve — 10-year spot rate (%)"),
-    ("SPF/Q.U2.HICP.POINT.LT.Q.AVG", "spf_longterm", "ECB Survey of Professional Forecasters — longer-term inflation expectation (%)", {"unit": "PCPA", "statuses": "F"}),
+    ("SPF/Q.U2.HICP.POINT.LT.Q.AVG", "spf_longterm", "ECB Survey of Professional Forecasters — longer-term inflation expectation (%)", {"unit": "PCPA", "statuses": "F", "survey_round": True}),
     ("ILM/D.U2.C.EXLIQ.U2.EUR", "excess_liquidity", "Excess liquidity in the euro banking system (EUR bn, daily)"),
     ("ILM/W.U2.C.T000000.Z5.Z01", "balance_sheet", "Eurosystem balance sheet, total assets (EUR bn, weekly)"),
     ("ILM/W.U2.C.L020200.U2.EUR", "deposit_facility_use", "Banks' money parked at the ECB deposit facility (EUR bn, stock)"),
@@ -221,6 +221,7 @@ def fetch_points(entry):
             text=fetch_csv(key)
             if not text:raise ValueError('provider_unavailable')
             points,metadata=parse_csv(text,key,opts.get('unit'),opts.get('scale0',False),opts.get('statuses',''))
+            if opts.get('survey_round'):metadata['period_is_survey_round']=True
             return points,metadata,key
         except Exception as exc:
             last=exc

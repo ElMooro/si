@@ -10,7 +10,7 @@
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.__jhChartModes) return;
-  window.__jhChartModes = { version: "1.1.1", charts: [] };
+  window.__jhChartModes = { version: "1.1.2", charts: [] };
   var W = window, D = document, REG = W.__jhChartModes;
   var path = (location.pathname || "").toLowerCase();
   if (/(^|\/)chart\.html$/.test(path) || W.__jhNoChartModes) return;
@@ -98,7 +98,11 @@
     ".jhcm button.on{color:#06110a;background:#22c55e}.jhcm .jhcm-n{padding:4px 6px;color:#fbbf24;display:none}.jhcm.act .jhcm-n,.jhcm .jhcm-n.show{display:block}";
   function style() { if (!D.getElementById("jhcm-css")) { var st = D.createElement("style"); st.id = "jhcm-css"; st.textContent = css; (D.head || D.documentElement).appendChild(st); } }
 
-  function Entry(kind, el, api) { this.kind = kind; this.el = el; this.api = api; this.mode = "v"; this.ui = null; this.note = ""; REG.charts.push(this); }
+  function Entry(kind, el, api) {
+    // A page that rebuilds a chart in the same box (a pop-up opened again) gets one switch, not one per open.
+    REG.charts = REG.charts.filter(function (c) { if (c.el === el && c.kind === kind) { if (c.ui) c.ui.remove(); c.ui = null; return false; } return true; });
+    this.kind = kind; this.el = el; this.api = api; this.mode = "v"; this.ui = null; this.note = ""; REG.charts.push(this);
+  }
   Entry.prototype.place = function () {
     var el = this.el, host = el.parentElement;
     if (!host || !el.isConnected) { if (this.ui) this.ui.remove(); this.ui = null; return; }

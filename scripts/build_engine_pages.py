@@ -26,6 +26,10 @@ MAX_READ = 64 * 1024 * 1024
 # pages that are themselves data browsers or apps the section does not belong on
 # khalid.html / khalidrisk.html: his directive of 2026-09-04 leaves the Khalid engine and page to another builder
 SKIP_ROUTES = {'khalid.html', 'khalidrisk.html', 'index.html', 'chart.html', 'chart-pro.html', 'workspace.html', 'engines-data.html', 'engine-data.html', 'engine.html', 'engines.html'}
+# documents the contracts still list but no engine writes any more: frozen caches of retired providers
+# (Quiver lobbying replaced by lda.gov in justhodl-lobbying-intel 2.0.0 on 2026-12-12; Quiver congress replaced by
+# justhodl-congress-direct, ops 4268). Both last changed in June 2026 and would show months-old values as engine data.
+RETIRED_DOCS = {'data/quiver-lobbying-cache.json', 'data/quiver-congress-cache.json'}
 IDENT = re.compile(r'[A-Za-z_$][A-Za-z0-9_$]*')
 FIELD = re.compile(r'^[a-z][A-Za-z0-9_]*$')
 SRC = re.compile(r'''(?:import\s[^;]*?from\s*|import\(\s*|src\s*=\s*)["']([^"']+\.js[^"']*)["']''')
@@ -103,7 +107,7 @@ def read(key, cache):
 def build(cache):
     contracts = json.loads((ROOT / 'config/page-data-contracts.json').read_text())
     outputs = {e: [o['key'] for o in d['outputs'] if o['access'] == 'public' and re.search(r'\.json(\.gz)?$', o['key'])
-                   and '{' not in o['key'] and '*' not in o['key']] for e, d in contracts['engines'].items()}
+                   and '{' not in o['key'] and '*' not in o['key'] and o['key'] not in RETIRED_DOCS] for e, d in contracts['engines'].items()}
     routes = []
     for route, p in sorted(contracts['pages'].items()):
         if p['page_role'] != 'ENGINE_PAGE' or not p['primary_producers'] or route in SKIP_ROUTES or not (ROOT / route).exists():
