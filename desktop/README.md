@@ -51,7 +51,7 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
 - **Coming up**: the next high-impact releases and Fed decisions from the catalyst calendar, in your own clock, with
   a toast 15 minutes before each one that has a time (US releases and the Fed by default; every country or off in
   the ≡ menu under Alerts and reminders).
-- **Workspaces**: "Save the open tabs" keeps the chart and every open tab under a name; clicking it brings that
+- **Workspaces**: "Save the open tabs" keeps the chart and up to 12 open tabs under a name; clicking it brings that
   set back (the tabs open now close). Also in the ≡ menu and in Ctrl+K.
 - **Heatmaps** has its own section in the menu: every heatmap and world map on the site.
 - **Chart picture**: Ctrl+Shift+S copies the page in view to the clipboard and saves it in Pictures\JustHodl.

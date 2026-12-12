@@ -235,8 +235,9 @@ try {
     check('a reading that moved shows in What changed and as a Windows toast', w2.log.length >= 2 && toasts.length >= 2 && /Was TEST-PREVIOUS/.test(toasts[0].body), toasts.slice(0, 2));
     await sleep(500);
     await windowShot('09-watch');
-    const nTabs = (await T((t) => t.tabs())).tabs.length;
     await T((t) => t.saveWorkspace('E2E workspace'));
+    const savedWs = (await T((t) => t.prefs())).workspaces.find(x => x.name === 'E2E workspace');
+    const nTabs = savedWs ? savedWs.tabs + 1 : -1;   // the chart plus up to 12 other tabs
     const wsRow = shell.locator('.wsr[data-ws="E2E workspace"]');
     check('the open tabs save as a named workspace in the menu', (await wsRow.count()) === 1);
     await T((t) => t.openItem({ type: 'page', href: '/engines.html' }, { newTab: true }));
