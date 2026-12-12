@@ -33,3 +33,11 @@ kbd { font: 11px/1 "Segoe UI", system-ui, sans-serif; color: var(--tx3); border:
 #foot { display: flex; gap: 14px; align-items: center; padding: 7px 12px; border-top: 1px solid var(--line); color: var(--tx3); font-size: 11.5px; }
 #foot .grow { flex: 1; }
 .row.chart .k, .row.sym .k { color: #22c55e; }
+
+/* colour tags: faint until the row is selected or hovered, the chosen colour always shows */
+.row .tags { display: flex; gap: 4px; flex: none; opacity: 0; transition: opacity .12s; }
+.row.sel .tags, .row:hover .tags, .row .tags.fav { opacity: 1; }
+.row .tags.fav:not(:hover) .tag:not(.on) { opacity: .25; }
+.row .tag { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid var(--c); background: transparent; padding: 0; cursor: pointer; }
+.row .tag:hover { background: color-mix(in srgb, var(--c) 45%, transparent); }
+.row .tag.on { background: var(--c); box-shadow: 0 0 0 2px var(--bg2), 0 0 0 3px var(--c); }

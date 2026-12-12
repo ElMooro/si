@@ -108,7 +108,27 @@ function pool() {
   return k ? P.all.filter(x => x.kind === k) : P.all.filter(x => x.kind !== 'tab' || P.tabs.tabs.length > 1);
 }
 
-function run() {
+// Colour tags on desks, pages and engines: picking a colour also puts the row in Favourites.
+const TAGGABLE = { desk: 1, page: 1, engine: 1 };
+function tagsHtml(x) {
+  if (!TAGGABLE[x.kind]) return '';
+  const cur = JHFavs.colorOf(P.prefs.favColors || {}, x.id), fav = (P.prefs.favorites || []).includes(x.id);
+  return `<span class="tags${fav ? ' fav' : ''}" title="Colour tag. Picking one adds it to Favourites. Alt+1 to Alt+5 tag the selected row, Alt+0 clears.">` +
+    JHFavs.COLORS.map((c, n) => `<button class="tag${cur === c.key ? ' on' : ''}" data-tag="${c.key}" style="--c:${c.hex}" title="${esc(c.name + (c.hint ? ', ' + c.hint.toLowerCase() : '') + (cur === c.key ? '. Click again to clear the colour.' : '. Adds it to Favourites.'))} (Alt+${n + 1})"></button>`).join('') + '</span>';
+}
+async function tagRow(i, color) {
+  const x = P.results[i];
+  if (!x || !TAGGABLE[x.kind]) return;
+  const cur = JHFavs.colorOf(P.prefs.favColors || {}, x.id);
+  const next = color && color !== cur ? color : '';
+  const p = await jh.setFavoriteColor(x.id, next);
+  if (p) P.prefs = p;
+  const top = $('#list').scrollTop;
+  run(x.id);
+  $('#list').scrollTop = top;
+}
+
+function run(keepId) {
   const q = $('#q').value;
   const items = pool();
   let groups;
@@ -151,13 +171,14 @@ function run() {
       P.results.push(x);
       const k = x.kind === 'desk' && x.glyph ? `<span>${esc(x.glyph)}</span>` : JHIcon(KIND_ICON[x.kind]);
       h += `<div class="row ${x.kind}" data-i="${i}" role="option"><span class="k">${k}</span><span class="txt"><div class="t">${highlight(x.title, q)}</div>` +
-        (x.subtitle ? `<div class="s">${highlight(x.subtitle, q)}</div>` : '') + `</span><span class="badge">${esc(x.badge || KIND_LABEL[x.kind])}</span></div>`;
+        (x.subtitle ? `<div class="s">${highlight(x.subtitle, q)}</div>` : '') + `</span>${tagsHtml(x)}<span class="badge">${esc(x.badge || KIND_LABEL[x.kind])}</span></div>`;
     }
   }
   $('#list').innerHTML = h || `<div class="empty">Nothing matches “${esc(q)}”. Try fewer letters, or another filter.</div>`;
   const total = P.mode === 'symbols' ? P.syms.length : items.length;
   $('#count').textContent = q.trim() ? `${P.results.length} of ${total}` : `${total} ${P.mode === 'all' ? 'items' : ''}`.trim();
-  P.sel = 0;
+  const keep = keepId ? P.results.findIndex(x => x.id === keepId) : -1;
+  P.sel = keep >= 0 ? keep : 0;
   paintSel();
 }
 
@@ -195,6 +216,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowUp') { e.preventDefault(); P.sel = Math.max(P.sel - 1, 0); paintSel(); return; }
   if (e.key === 'PageDown') { e.preventDefault(); P.sel = Math.min(P.sel + 10, P.results.length - 1); paintSel(); return; }
   if (e.key === 'PageUp') { e.preventDefault(); P.sel = Math.max(P.sel - 10, 0); paintSel(); return; }
+  if (e.altKey && /^[0-5]$/.test(e.key)) { e.preventDefault(); tagRow(P.sel, e.key === '0' ? '' : JHFavs.KEYS[Number(e.key) - 1]); return; }
   if (e.key === 'Enter') { e.preventDefault(); choose(P.sel, e.ctrlKey || e.metaKey || e.shiftKey); return; }
   if (e.key === 'Tab') {
     e.preventDefault();
@@ -207,10 +229,12 @@ document.addEventListener('click', (e) => {
   if (e.target.id === 'backdrop') { jh.closePalette(); return; }
   const f = e.target.closest('#filters button');
   if (f) { setMode(f.dataset.m); return; }
+  const tg = e.target.closest('.tag[data-tag]');
+  if (tg) { const rr = tg.closest('.row'); if (rr) tagRow(Number(rr.dataset.i), tg.dataset.tag); return; }
   const r = e.target.closest('.row');
   if (r) choose(Number(r.dataset.i), e.ctrlKey || e.metaKey || e.shiftKey);
 });
-document.addEventListener('auxclick', (e) => { const r = e.target.closest('.row'); if (r && e.button === 1) choose(Number(r.dataset.i), true); });
+document.addEventListener('auxclick', (e) => { if (e.target.closest('.tag')) return; const r = e.target.closest('.row'); if (r && e.button === 1) choose(Number(r.dataset.i), true); });
 
 jh.onPaletteOpen((o) => {
   P.prefs = o.prefs || {};

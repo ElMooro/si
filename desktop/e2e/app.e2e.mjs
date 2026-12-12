@@ -385,6 +385,32 @@ try {
     await sideClick(shell.locator('.sb.sx').first());
     const secTab = await until(async () => (await T((t) => t.briefFor())) === topSector, 20000);
     check('a sector row opens that fund\'s chart', !!secTab, topSector);
+
+    // ---- Top of Watch: S&P 500 trend and returns with early turn signs, the 10-year, the dollar, fear and greed ----
+    const mkt = await until(async () => { const x = await T((t) => t.markets()); return x && x.spx && x.spx.chg && x.spx.chg.d != null && x.us10y && x.dxy ? x : null; }, 45000, 1500);
+    report.markets = mkt && { spx: [mkt.spx.last, mkt.spx.asOf, mkt.spx.chg, mkt.spx.trend && mkt.spx.trend.label, (mkt.spx.signs || []).map(g => g.text)], us10y: [mkt.us10y.last, mkt.us10y.chg], dxy: [mkt.dxy.last, mkt.dxy.chg], fg: mkt.fg && [mkt.fg.value, mkt.fg.label, mkt.fg.weekAgo, mkt.fg.monthAgo, mkt.fg.parts.map(p => p.id + ' ' + p.score)] };
+    check('Watch reads the S&P 500, the 10-year and the dollar over a day, week, month, quarter and year', !!mkt && ['d', 'w', 'm', 'q', 'y'].every(k => mkt.spx.chg[k] != null && mkt.us10y.chg[k] != null && mkt.dxy.chg[k] != null) && mkt.us10y.last > 0 && mkt.us10y.last < 20, report.markets);
+    check('the S&P 500 has a trend read (Bullish, Bearish or Sideways)', !!mkt && mkt.spx.trend && /^(Bullish|Bearish|Sideways)$/.test(mkt.spx.trend.label), mkt && mkt.spx.trend);
+    check('fear and greed reads 0 to 100 from at least three inputs', !!mkt && mkt.fg && mkt.fg.value >= 0 && mkt.fg.value <= 100 && mkt.fg.parts.filter(p => p.score != null).length >= 3, mkt && mkt.fg);
+    await sleep(600);
+    check('Watch shows the three markets and the gauge at its top', (await shell.locator('.mk .mkh[data-chart]').count()) === 3 && (await shell.locator('.mk .fg .fgsvg').count()) === 1);
+    await shell.locator('.sec[data-sec="_watch"]').scrollIntoViewIfNeeded();
+    await windowShot('16-watch-markets');
+    await sideClick(shell.locator('.mkh[data-chart="SPX"]'));
+    const spxTab = await until(async () => { const s = await T((t) => t.tabs()); const a = s.tabs.find(x => x.id === s.active); return a && /SPX/i.test(a.url + ' ' + a.title) ? a : null; }, 20000);
+    check('clicking the S&P 500 opens its chart', !!spxTab, spxTab && spxTab.url);
+
+    // ---- Colour tags in search: tagging a page puts it in Favourites with that colour ----
+    const favBefore = (await T((t) => t.prefs())).favorites || [];
+    await T((t) => t.openPalette('sectors'));
+    const palT = await pageByUrl(/palette\.html/);
+    const tagBtn = await until(async () => { const l = palT.locator('.row.page .tag[data-tag="green"], .row.desk .tag[data-tag="green"]'); return (await l.count()) ? l.first() : null; }, 10000);
+    if (tagBtn) { await tagBtn.hover(); await tagBtn.click(); }
+    const tagged = await until(async () => { const p = await T((t) => t.prefs()); const id = (p.favorites || []).find(x => !favBefore.includes(x)); return id && (p.favColors || {})[id] === 'green' ? id : null; }, 10000);
+    check('a green tag from search adds the page to Favourites in green', !!tagged, tagged);
+    check('the tag shows as chosen on the row', (await palT.locator('.tag.on[data-tag="green"]').count()) >= 1);
+    await windowShot('17-search-colour-tag');
+    await palT.keyboard.press('Escape');
   }
 
   // ---- back to the chart with Ctrl+H, menu collapse ----

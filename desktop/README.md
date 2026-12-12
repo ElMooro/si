@@ -71,6 +71,19 @@ Download: https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/deskto
 - **Headlines** (in This stock / This fund): up to three of the news engine's latest headlines tagged with the
   ticker (data/finviz-news.json, read a few times a day). A headline opens in your browser. Code: headlinesFor in
   src/main/brief.js (unit tested).
+- **Markets at the top of Watch**: the S&P 500 with its trend (Bullish, Bearish or Sideways from the 50- and
+  200-day averages), its change over a day, week, month, quarter and year, and early turn signs (RSI, RSI
+  divergence, MACD turn, a first close across the 20-day, testing the 200-day, a 50/200 cross that is near, the
+  drop from the 52-week high, the last golden or death cross); then the US 10-year (in basis points) and the dollar
+  index over the same spans. Each row opens its chart. Daily bars come from the data proxy, refreshed every 15
+  minutes. Code: src/main/markets.js, maths in src/shared/technicals.js (unit tested).
+- **Fear and greed gauge** (in Watch): five market inputs, each ranked against its own last year and averaged:
+  S&P 500 momentum against its 125-day average, its 14-day RSI, VIX against its 50-day average, stocks against
+  Treasuries (SPY vs TLT, 20 days) and junk bonds against Treasuries (HYG vs IEF, 20 days). Shows the reading a
+  week and a month ago. Worked out in the app from free price data; no reading when fewer than three inputs have data.
+- **Colour tags in search**: every chart desk, page and engine row in Ctrl+K has the five colour dots. Picking one
+  adds it to Favourites in that colour (click it again to clear the colour). Alt+1 to Alt+5 tag the selected row,
+  Alt+0 clears.
 - **Price alerts** (under Watch): the app checks prices itself every minute, in the background, for every symbol,
   whether or not its chart is open, and shows a Windows toast when a price reaches its level; clicking the toast
   opens that chart. "+ New" (or Ctrl+K "New price alert") takes a symbol, rises above / falls below / crosses, and
@@ -130,12 +143,14 @@ desktop/
     boards.js              "Smart money": the engine's daily lists and turn toasts (unit tested)
     symbols.js             every stock and fund the engines cover, for search by name (unit tested)
     sectors.js             "Sectors": sector funds against the S&P 500 by span (unit tested)
+    markets.js             top of Watch: S&P 500, 10-year, dollar, fear and greed (unit tested)
     alerts.js              background price alerts: price sources, the chart's saved alerts, hits + toasts (pure parts unit tested)
     updater.js             auto-update from S3 (electron-updater, generic feed)
     config.js              URLs and sizes: change them here only
   src/preload/             shell.js (app screens only), page.js (gives site pages window.jhDesktop)
   src/renderer/            shell (top bar, menu, status bar), palette (Ctrl+K), offline screen
   src/shared/search.js     the search ranking (unit tested)
+  src/shared/technicals.js trend, crosses, turn signs, volatility, candles, patterns, fear and greed (unit tested)
   test/                    unit tests (node --test)
   e2e/app.e2e.mjs          starts the real app and clicks through it, saves screenshots
 ```

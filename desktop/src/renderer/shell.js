@@ -96,16 +96,67 @@ function dayOnly(iso) {
   const d = new Date(iso + 'T12:00:00');
   return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
 }
+// Top of Watch: S&P 500 trend, returns and early turn signs; US 10-year and the dollar; fear and greed.
+const SPAN_KEYS = [['d', 'Day'], ['w', 'Week'], ['m', 'Month'], ['q', 'Qtr'], ['y', 'Year']];
+function chgGrid(chg, bp) {
+  return `<div class="mkg">${SPAN_KEYS.map(([k, label]) => {
+    const v = chg ? chg[k] : null;
+    const txt = v == null ? '–' : bp ? `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v)} bp` : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toFixed(Math.abs(v) >= 10 ? 1 : 2)}%`;
+    return `<span class="mkc"><em>${label}</em><b class="${v == null ? '' : v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${esc(txt)}</b></span>`;
+  }).join('')}</div>`;
+}
+function mkRow(name, x, valueText, bp, sub) {
+  if (!x) return '';
+  const tr = x.trend;
+  const tip = [`${name}: ${valueText} (close ${x.asOf})`, tr ? `${tr.label} trend: ${tr.why}.` : '', bp ? 'Changes in basis points of yield.' : '', 'Click to open its chart.'].filter(Boolean).join('\n');
+  return `<button class="mkh" data-chart="${esc(x.chart)}" title="${esc(tip)}"><b>${esc(name)}</b><span class="mkv">${esc(valueText)}</span>${tr ? `<span class="mkt tone-${esc(tr.tone)}">${esc(tr.label)}</span>` : ''}</button>` +
+    chgGrid(x.chg, bp) + (sub || '');
+}
+function fgGaugeHtml(fg) {
+  if (!fg) return '';
+  const v = Math.max(0, Math.min(100, fg.value));
+  const arc = (a0, a1, cls) => {
+    const p = (a) => { const r = Math.PI * (1 - a / 100); return [60 + 48 * Math.cos(r), 56 - 48 * Math.sin(r)]; };
+    const [x0, y0] = p(a0), [x1, y1] = p(a1);
+    return `<path class="${cls}" d="M${x0.toFixed(1)} ${y0.toFixed(1)} A48 48 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}"/>`;
+  };
+  const ang = Math.PI * (1 - v / 100), nx = 60 + 40 * Math.cos(ang), ny = 56 - 40 * Math.sin(ang);
+  const tone = v < 45 ? 'bad' : v <= 55 ? 'warn' : 'good';
+  const svg = `<svg class="fgsvg" viewBox="0 0 120 64" aria-hidden="true">${arc(0, 24.5, 'b1')}${arc(25.5, 44.5, 'b2')}${arc(45.5, 54.5, 'b3')}${arc(55.5, 74.5, 'b4')}${arc(75.5, 100, 'b5')}` +
+    `<line x1="60" y1="56" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" class="ndl"/><circle cx="60" cy="56" r="3.5" class="ndc"/></svg>`;
+  const parts = (fg.parts || []).map(p => `<div class="fgp" title="${esc(p.label + (p.score == null ? ': not enough data' : ': ' + p.score + ' of 100 against its last year'))}"><span>${esc(p.short || p.label)}</span><i><b class="${p.score == null ? '' : p.score < 45 ? 'neg' : p.score <= 55 ? 'mid' : 'pos'}" style="width:${p.score == null ? 0 : p.score}%"></b></i></div>`).join('');
+  const was = [fg.weekAgo != null ? `week ago ${fg.weekAgo}` : '', fg.monthAgo != null ? `month ago ${fg.monthAgo}` : ''].filter(Boolean).join('<br>');
+  const tip = 'Fear and greed, worked out in the app from five market inputs. Each input is ranked against its own last year (0 lowest, 100 highest) and the five are averaged. 0 to 25 extreme fear, 25 to 45 fear, 45 to 55 neutral, 55 to 75 greed, 75 to 100 extreme greed. Closes to ' + fg.date + '.';
+  return `<div class="fg" title="${esc(tip)}"><div class="fgtop">${svg}<div class="fgv"><b class="tone-${tone}">${v}</b><span>${esc(fg.label)}</span><em>${was}</em></div></div>${parts}</div>`;
+}
+function marketsHtml() {
+  const M = S.markets;
+  if (!M || (!M.spx && !M.us10y && !M.dxy)) return '';
+  let h = '<div class="mk">';
+  if (M.spx) {
+    const x = M.spx;
+    const cr = x.cross && x.cross.date ? `<div class="mks tone-${x.cross.kind === 'golden' ? 'good' : 'bad'}">${x.cross.kind === 'golden' ? 'Golden' : 'Death'} cross ${esc(x.cross.date)} (${x.cross.barsAgo} trading days ago)</div>` : '';
+    const signs = (x.signs || []).slice(0, 5).map(g => `<div class="mks tone-${esc(g.tone || 'none')}">${esc(g.text)}</div>`).join('');
+    const sub = (signs || cr) ? `<div class="mksh">Early turn signs</div>${signs}${cr}` : '';
+    h += mkRow('S&P 500', x, x.last.toLocaleString([], { maximumFractionDigits: 1, minimumFractionDigits: 1 }), false, sub);
+  }
+  if (M.us10y) h += mkRow('US 10-year', M.us10y, M.us10y.last.toFixed(2) + '%', true);
+  if (M.dxy) h += mkRow('Dollar index', M.dxy, M.dxy.last.toFixed(2), false);
+  h += fgGaugeHtml(M.fg);
+  return h + '</div>';
+}
 function watchSectionHtml() {
   const w = S.watch;
-  if (!w || !w.readings || !w.readings.length) return '';
+  const mk = marketsHtml();
+  if ((!w || !w.readings || !w.readings.length) && !mk) return '';
+  if (!w || !w.readings) return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: 0, top: mk });
   const rows = w.readings.map(r => `<button class="wr tone-${esc(r.tone || 'none')}" data-href="${esc(r.href)}" title="${esc([r.tip, r.detail, r.asOf ? 'Engine output ' + ago(r.asOf) : ''].filter(Boolean).join('\n'))}">` +
     `<i></i><span class="wt">${esc(r.title)}</span><span class="wv">${esc(r.value)}</span></button>`).join('');
   const recent = (w.log || []).slice(0, 3).map(c => `<button class="wc" data-href="${esc(c.href)}" title="${esc(c.title + ': ' + c.from + ' to ' + c.to + ', ' + new Date(c.at).toLocaleString())}">` +
     `<span>${esc(c.title)}</span> ${esc(c.from)} → <b>${esc(c.to)}</b><em>${esc(ago(c.at))}</em></button>`).join('');
   const changed = recent ? `<div class="wsub">What changed</div>${recent}` : '<div class="wsub quiet">No changes since the app started watching.</div>';
   const foot = `<div class="wfoot"><button data-wact="alerts" title="Choose which changes show a Windows toast, and release reminders">Alerts</button><button data-wact="refresh" title="Read the engines again now">Refresh</button>${w.at ? `<em title="${esc(new Date(w.at).toLocaleString())}">read ${esc(ago(w.at))}</em>` : ''}</div>`;
-  return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: w.readings.length, top: rows + changed + foot });
+  return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: w.readings.length, top: mk + rows + changed + foot });
 }
 function upcomingSectionHtml() {
   const w = S.watch;
@@ -369,7 +420,7 @@ document.addEventListener('click', (e) => {
   if (wa) {
     const a = wa.dataset.wact;
     if (a === 'alerts') jh.alertsMenu();
-    else if (a === 'refresh') jh.refreshWatch();
+    else if (a === 'refresh') { jh.refreshWatch(); jh.refreshMarkets(); }
     else if (a === 'ws-save') { S.wsAsk = true; renderSidebar(); }
     else if (a === 'pa-new') jh.askAlert();
     else if (a === 'brief-alert') jh.askAlert(S.brief && S.brief.symbol);
@@ -387,6 +438,8 @@ document.addEventListener('click', (e) => {
   if (wsr) { if (tgt.closest('.wsx')) jh.removeWorkspace(wsr.dataset.ws); else jh.openWorkspace(wsr.dataset.ws); return; }
   const sbt = tgt.closest('.sbt[data-sboard]');
   if (sbt) { S.prefs.smBoard = sbt.dataset.sboard; jh.setBoard(sbt.dataset.sboard); renderSidebar(); return; }
+  const mkh = tgt.closest('.mkh[data-chart]');
+  if (mkh) { jh.newChart(mkh.dataset.chart); return; }
   const bn = tgt.closest('.bn[data-url]');
   if (bn) { jh.open({ type: 'url', url: bn.dataset.url }); return; }
   const ssp = tgt.closest('.sbt[data-sspan]');
@@ -523,7 +576,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
 (async function boot() {
   const s = await jh.init();
   if (!s) return;
-  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts, brief: s.brief, boards: s.boards, sectors: s.sectors });
+  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts, brief: s.brief, boards: s.boards, sectors: s.sectors, markets: s.markets });
   document.body.classList.toggle('mac', s.platform === 'darwin');
   $('#layout-1').innerHTML = JHIcon('layout1'); $('#layout-2').innerHTML = JHIcon('layout2'); $('#layout-4').innerHTML = JHIcon('layout4'); $('#chart-menu').innerHTML = JHIcon('tools');
   applyPrefs(); renderSidebar(); renderTabs(); renderStatus(); renderTape();
@@ -534,6 +587,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
   jh.onTape((t) => { S.tape = t; renderTape(); });
   jh.onAlerts((a) => { S.alerts = a; renderSidebar(); });
   jh.onBoards((b) => { S.boards = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
+  jh.onMarkets((x) => { S.markets = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onSectors((x) => { S.sectors = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onBrief((b) => { S.brief = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onPaAsk((q) => { S.paAsk = q || {}; S.wsAsk = false; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_alerts')) { jh.setSection('_alerts', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_alerts'); } renderSidebar(); const f = document.querySelector('.paask'); if (f) f.scrollIntoView({ block: 'nearest' }); });

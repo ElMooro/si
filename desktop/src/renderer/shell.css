@@ -258,3 +258,40 @@ body.side-collapsed .bn, body.side-collapsed .bnh, body.side-collapsed .sxbar { 
 .tp i { font-style: normal; font-variant-numeric: tabular-nums; }
 .tp i.up { color: var(--acc); }
 .tp i.dn { color: var(--bad); }
+
+/* Top of Watch: markets and fear and greed */
+.mk { padding: 2px 0 6px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.mkh { display: flex; align-items: baseline; gap: 8px; width: 100%; padding: 4px 8px 1px 12px; border-radius: 6px; text-align: left; }
+.mkh:hover { background: var(--bg2); }
+.mkh b { font-size: 12.5px; color: var(--tx); font-weight: 600; }
+.mkh .mkv { font-size: 12.5px; font-variant-numeric: tabular-nums; color: var(--tx2); }
+.mkt { margin-left: auto; font-size: 10.5px; padding: 1px 6px; border-radius: 9px; border: 1px solid var(--line); color: var(--tx2); }
+.mkt.tone-good { color: #86efac; border-color: rgba(34,197,94,.45); }
+.mkt.tone-bad { color: #fca5a5; border-color: rgba(239,68,68,.45); }
+.mkt.tone-warn { color: #fde68a; border-color: rgba(234,179,8,.45); }
+.mkg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding: 1px 8px 4px 12px; }
+.mkc { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+.mkc em { font-style: normal; font-size: 9.5px; color: var(--tx3); text-transform: uppercase; letter-spacing: .03em; }
+.mkc b { font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; color: var(--tx2); white-space: nowrap; }
+.mkc b.up { color: #86efac; } .mkc b.dn { color: #fca5a5; }
+.mksh { padding: 2px 8px 1px 12px; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: var(--tx3); }
+.mks { position: relative; padding: 1px 8px 1px 24px; font-size: 11px; color: var(--tx2); line-height: 1.35; }
+.mks::before { content: ''; position: absolute; left: 13px; top: 6px; width: 6px; height: 6px; border-radius: 50%; background: var(--tx3); }
+.mks.tone-good::before { background: var(--acc); } .mks.tone-bad::before { background: var(--bad); } .mks.tone-warn::before { background: var(--warn); }
+.fg { padding: 6px 8px 2px 12px; }
+.fgtop { display: flex; align-items: center; gap: 10px; }
+.fgsvg { width: 110px; height: 60px; flex: none; }
+.fgsvg path { fill: none; stroke-width: 9; }
+.fgsvg .b1 { stroke: #ef4444; } .fgsvg .b2 { stroke: #f97316; } .fgsvg .b3 { stroke: #eab308; } .fgsvg .b4 { stroke: #84cc16; } .fgsvg .b5 { stroke: #22c55e; }
+.fgsvg .ndl { stroke: var(--tx); stroke-width: 2.5; stroke-linecap: round; } .fgsvg .ndc { fill: var(--tx); }
+.fgv { display: flex; flex-direction: column; min-width: 0; }
+.fgv b { font-size: 22px; font-weight: 600; line-height: 1; color: var(--tx); }
+.fgv b.tone-good { color: #86efac; } .fgv b.tone-bad { color: #fca5a5; } .fgv b.tone-warn { color: #fde68a; }
+.fgv span { font-size: 12px; color: var(--tx); }
+.fgv em { font-style: normal; font-size: 10.5px; color: var(--tx3); }
+.fgp { display: grid; grid-template-columns: 1fr 64px; gap: 6px; align-items: center; font-size: 10.5px; color: var(--tx3); padding: 1px 0; }
+.fgp span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fgp i { height: 4px; background: var(--bg3); border-radius: 2px; position: relative; }
+.fgp i b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--tx3); }
+.fgp i b.pos { background: var(--acc); } .fgp i b.neg { background: var(--bad); } .fgp i b.mid { background: var(--warn); }
+body.side-collapsed .mk { display: none; }
