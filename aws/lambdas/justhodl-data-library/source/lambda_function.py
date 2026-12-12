@@ -40,7 +40,7 @@ import urllib.request
 import lib_core as L
 
 ENGINE = "justhodl-data-library"
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 PREFIX = "data/library/"
 STATE = PREFIX + "_state.json"
@@ -222,6 +222,29 @@ def reviewed_rows(log, deadline):
     return out, counts
 
 
+def built_eia(s3, log):
+    """EIA series written by justhodl-eia-series (data/library/eia/): rows with categories, and the category order."""
+    lv = get_json(s3, "data/library/eia/leaves.json") or {}
+    routes = {r: t for r, t in (lv.get("routes") or {}).items() if t.get("status") == "built"}
+    if not routes:
+        return None
+
+    def one(route):
+        safe = "".join(c if (c.isalnum() or c in "._=-") else "_" for c in route.strip("/"))
+        j = get_json(s3, "data/library/eia/list/%s.json.gz" % safe) or {}
+        return route, j.get("rows") or []
+    with ThreadPoolExecutor(16) as ex:
+        lists = dict(ex.map(one, sorted(routes)))
+    rows = L.eia_rows(routes, lists)
+    order = []
+    for route in sorted(routes, key=lambda r: (routes[r].get("rank", 99), r)):
+        cid = L.slugify(routes[route].get("category") or route)
+        if cid not in order:
+            order.append(cid)
+    log("eia: %d routes, %d series" % (len(routes), len(rows)))
+    return rows, order
+
+
 def compact(obj):
     return json.dumps(obj, separators=(",", ":"), ensure_ascii=False, default=str).encode("utf-8")
 
@@ -240,6 +263,10 @@ def run(event=None, now=None, dry=False, inputs=None, log=print):
         nm, names_changed = names(s3, now, log)
         reviewed, rcounts = reviewed_rows(log, t0 + 420)
         stock_order = get_json(s3, "data/stock-order.json") or {}
+        eia = built_eia(s3, log)
+        if eia:
+            reviewed["eia"], eia_pri = eia
+            rcounts["eia"] = {"rows": len(reviewed["eia"]), "total": len(reviewed["eia"])}
     else:
         docs, dmeta = inputs["docs"], inputs.get("dmeta", {})
         catalog, tier0, nm = inputs["catalog"], inputs["tier0"], inputs.get("names") or {}
@@ -249,7 +276,8 @@ def run(event=None, now=None, dry=False, inputs=None, log=print):
         if d[L.D_PROV] == "census" and d[L.D_KIND] == "dataset" and not d[L.D_ID].startswith("provider:"):
             ds_names["census"][d[L.D_ID].split(":", 1)[1]] = d[L.D_TITLE]
     tier0_totals = {p: sum((v.get("series") or 0) for v in tier0.get(p, {}).values()) for p in tier0}
-    ctx = {"tier0": tier0, "tier0_totals": tier0_totals, "ecb_names": nm.get("ecb") or {},
+    ctx = {"priority": {"eia": eia_pri} if inputs is None and "eia" in reviewed else (inputs or {}).get("priority") or {},
+           "tier0": tier0, "tier0_totals": tier0_totals, "ecb_names": nm.get("ecb") or {},
            "eurostat_toc": nm.get("eurostat_toc") or {}, "ds_names": ds_names}
     index, providers = L.build(docs, catalog, ctx, reviewed, stock_order)
     stamp = now.isoformat(timespec="seconds")

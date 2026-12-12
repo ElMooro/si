@@ -357,6 +357,28 @@ def order_instruments(rows, stock_order):
     return rows
 
 
+PINS = {"eia": ["eia:RWTC", "eia:RBRTE", "eia:RNGWHHD", "eia:EMM_EPMR_PTE_NUS_DPG", "eia:EMD_EPD2D_PTE_NUS_DPG", "eia:WCESTUS1",
+                "eia:WCSSTUS1", "eia:NW2_EPG0_SWO_R48_BCF", "eia:WCRFPUS2", "eia:WRPUPUS2", "eia:WGTSTUS1", "eia:WDISTUS1",
+                "eia:STEO.BREPUUS", "eia:STEO.WTIPUUS", "eia:MER.TETCBUS"]}
+
+
+def eia_rows(leaves, lists):
+    """Rows for the EIA provider from justhodl-eia-series: leaves = data/library/eia/leaves.json routes table,
+    lists = {route: [[id, name, 's', unit, freq, first, last, n], ...]}.  Category in positions 8 and 9; categories
+    ordered by EIA's own most-used parts (rank), series still published listed before discontinued ones."""
+    out = []
+    for route in sorted(lists, key=lambda r: ((leaves.get(r) or {}).get("rank", 99), r)):
+        t = leaves.get(route) or {}
+        cid, cname = slugify(t.get("category") or route), t.get("category_name") or route
+        rows = lists[route] or []
+        newest = max((r[6] or "" for r in rows), default="")
+        cut = str(int(newest[:4]) - 2) if newest[:4].isdigit() else ""
+        rows = sorted(rows, key=lambda r: ((r[6] or "") < cut, r[1] or "", r[0]))
+        for r in rows:
+            out.append(list(r[:8]) + [cid, cname])
+    return out
+
+
 def build(docs, catalog, ctx, reviewed=None, stock_order=None):
     """Every provider: header, categories with counts, featured rows, and the shard rows.
 
@@ -431,7 +453,7 @@ def build(docs, catalog, ctx, reviewed=None, stock_order=None):
         for cid, rows in P["cats"].items():
             cats.append({"id": cid, "name": P["names"].get(cid, cid), "n": len(rows), "pages": -(-len(rows) // SHARD)})
         # categories: the provider's headline parts first (PRIORITY), then largest first, "other"/"copies" last
-        pri = {c: i for i, c in enumerate(PRIORITY.get(slug, []))}
+        pri = {c: i for i, c in enumerate((ctx.get("priority") or {}).get(slug) or PRIORITY.get(slug, []))}
         cats.sort(key=lambda k: (k["id"] in ("other", "copies") or k["id"].startswith("other"),
                                  pri.get(k["id"], len(pri)), -k["n"], k["name"]))
         allrows = [r for cid in P["cats"] for r in P["cats"][cid][:FEATURED]]
@@ -440,6 +462,9 @@ def build(docs, catalog, ctx, reviewed=None, stock_order=None):
         if slug == "instrument":
             sp = [SPY_ROW]
         featured.extend(sp)
+        if slug in PINS:
+            byid = {r[0]: r for cid in P["cats"] for r in P["cats"][cid]}
+            featured.extend(byid[i] for i in PINS[slug] if i in byid)
         seen = {r[0] for r in featured}
         # round-robin over categories so the first view shows each part of the provider (stocks: leaders, largest first)
         lists = [P["cats"][k["id"]] for k in cats]

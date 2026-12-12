@@ -80,6 +80,22 @@ class Library(unittest.TestCase):
         imf = FILES["data/library/p/imf.json"]
         self.assertTrue(any(c["id"] == "flow-ls" for c in imf["categories"]))
 
+    def test_eia_rows_categories_and_pins(self):
+        leaves = {"/petroleum/pri/spt": {"rank": 0, "category": "petroleum/pri", "category_name": "Petroleum · prices"},
+                  "/aeo/2026": {"rank": 29, "category": "aeo/2026", "category_name": "Annual Energy Outlook 2026"}}
+        lists = {"/aeo/2026": [["eia:aeo/2026:x", "Projection", "s", None, "A", "2024-01-01", "2050-01-01", 27]],
+                 "/petroleum/pri/spt": [["eia:OLD", "A discontinued price", "s", "$/BBL", "W", "1990-01-01", "2001-01-01", 5],
+                                        ["eia:RWTC", "WTI spot", "s", "$/BBL", "W", "1986-01-03", "2026-10-16", 2000]]}
+        rows = L.eia_rows(leaves, lists)
+        self.assertEqual([r[0] for r in rows], ["eia:RWTC", "eia:OLD", "eia:aeo/2026:x"])
+        self.assertEqual(rows[0][8:], ["petroleum-pri", "Petroleum · prices"])
+        index, providers = L.build([], {"providers": []}, {"priority": {"eia": ["petroleum-pri", "aeo-2026"]}}, {"eia": rows}, {})
+        head = providers["eia"]["head"]
+        self.assertEqual(head["level"], "series")
+        self.assertEqual(head["series"], 3)
+        self.assertEqual([c["id"] for c in head["categories"]], ["petroleum-pri", "aeo-2026"])
+        self.assertEqual(head["featured"][0][0], "eia:RWTC")
+
     def test_shard_size(self):
         self.assertTrue(all(len(doc["rows"]) <= L.SHARD for k, doc in FILES.items() if k.count("/") == 5))
         docs = L.shard_docs("x", "c", [[str(i)] for i in range(2500)])

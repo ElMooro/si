@@ -17,7 +17,7 @@
   else root.JHDataLibrary = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var VERSION = '1.0.2';
+  var VERSION = '1.1.0';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var LIB = 'data/library/';
   var C = { line: '#F0B429', up: '#5cc8a8', down: '#e07a6a', grid: '#2B2820', dim: '#8a836f', txt: '#e8e2d4' };
@@ -40,6 +40,7 @@
     if (h < 48) return 'updated ' + Math.round(h) + ' h ago';
     return 'updated ' + Math.round(h / 24) + ' days ago';
   }
+  var LOCAL_SEARCH = ['eia'];
   function chartHref(row) { return row[2] === 'i' ? '/chart.html?symbol=' + encodeURIComponent(row[0]) : '/chart.html?s=' + encodeURIComponent(row[0]); }
   function libHref(q) {
     var parts = [];
@@ -266,7 +267,13 @@
       if (!q || q.length < 2) { host.innerHTML = ''; return; }
       host.innerHTML = status('Searching…');
       var url = PROXY + '/symsearch?q=' + encodeURIComponent(q) + '&limit=60' + (prov ? '&provider=' + encodeURIComponent(prov) : '');
-      fetchJSON(url).then(function (j) {
+      // providers whose series are served from the library's own builds (EIA) answer a provider search of their own;
+      // the all-provider search adds their best matches after the directory's
+      var extra = prov ? Promise.resolve({ rows: [] }) : Promise.all(LOCAL_SEARCH.map(function (p) {
+        return fetchJSON(PROXY + '/symsearch?q=' + encodeURIComponent(q) + '&limit=12&provider=' + p).catch(function () { return { rows: [] }; });
+      })).then(function (all) { return { rows: [].concat.apply([], all.map(function (a) { return a.rows || []; })) }; });
+      Promise.all([fetchJSON(url), extra]).then(function (both) {
+        var j = { rows: (both[0].rows || both[0].results || []).concat(both[1].rows || []) };
         var list = (j.rows || j.results || []).map(function (r) {
           var kind = r.kind === 'dataset' ? 'd' : r.chartable === false ? 'x' : (r.kind === 'instrument' || r.kind === 'stock' || r.kind === 'etf') ? 'i' : 's';
           var id = r.id || r.symbol;
