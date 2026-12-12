@@ -261,10 +261,33 @@ footer{margin-top:60px;padding:28px 24px;color:var(--t3);font-size:12px;text-ali
 const BUCKET = "https://justhodl.ai";
 let _data = null;
 
+/* ops 7542 audit: momentum-scanner 1.0 nests its lists under "rankings" and "by_sector" with "ticker" keys, while this page
+   read the older flat fields, so every table showed "No data." Map the current document onto the fields the page draws. */
+function normalizeMomentum(d){
+  if(!d || !d.rankings) return d;
+  const R = d.rankings, S = d.summary || {};
+  const row = x => Object.assign({}, x, {
+    symbol: x.symbol || x.ticker,
+    pct_from_52w_high: x.pct_from_52w_high != null ? x.pct_from_52w_high : x.pct_below_252d_high,
+    high_252w: x.high_252w != null ? x.high_252w : (x.last_close != null && x.pct_below_252d_high != null ? x.last_close / (1 + x.pct_below_252d_high / 100) : null),
+    vol_60d_annualized: x.vol_60d_annualized != null ? x.vol_60d_annualized : x.vol_60d,
+  });
+  const L = k => (R[k] || []).map(row);
+  const sectors = Object.entries(d.by_sector || {}).map(([sector, v]) => ({
+    sector, n_stocks: v.n, avg_composite: v.avg_composite, top_stock: ((v.top_5 || [])[0] || {}).ticker || "",
+  })).sort((a, b) => (b.avg_composite || 0) - (a.avg_composite || 0));
+  return Object.assign({}, d, {
+    universe_size: S.n_universe, n_with_data: S.n_with_data,
+    top_50_composite: L("composite_top_50"), top_20_mom_12_1: L("mom_12_1_top_20"), top_20_acceleration: L("accelerating_top_20"),
+    top_20_vol_adj: L("vol_adjusted_top_20"), top_20_at_52w_high: L("near_52w_high_top_20"), bottom_50_composite: L("bottom_50_composite"),
+    sector_breakdown: sectors,
+  });
+}
+
 async function load(){
   try{
     const r = await fetch(`${BUCKET}/data/momentum-scanner.json?t=${Date.now()}`);
-    if(r.ok) _data = await r.json();
+    if(r.ok) _data = normalizeMomentum(await r.json());
   }catch(e){console.error(e)}
 
   if(!_data){
