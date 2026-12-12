@@ -71,7 +71,7 @@ def main():
                 page_html = fetch(BASE + "/library.html?t=%d" % (time.time() * 1000))
                 mod = fetch(BASE + "/jh-data-library.js?t=%d" % (time.time() * 1000))
                 ix = json.loads(fetch(BASE + "/data/library/index.json?t=%d" % (time.time() * 1000)))
-                if "JHDataLibrary.mount" in page_html and "yearChange" in mod and ix.get("providers"):
+                if "JHDataLibrary.mount" in page_html and "loadSeries" in mod and ix.get("providers"):
                     ok = True
                     break
             except Exception:  # noqa: BLE001
