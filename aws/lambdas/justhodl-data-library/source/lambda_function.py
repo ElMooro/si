@@ -40,7 +40,7 @@ import urllib.request
 import lib_core as L
 
 ENGINE = "justhodl-data-library"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 PREFIX = "data/library/"
 STATE = PREFIX + "_state.json"
@@ -72,7 +72,8 @@ class _Safe(pickle.Unpickler):
 
 def _s3():
     import boto3
-    return boto3.client("s3", region_name="us-east-1")
+    from botocore.config import Config
+    return boto3.client("s3", region_name="us-east-1", config=Config(max_pool_connections=32))
 
 
 def get_bytes(s3, key):

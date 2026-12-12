@@ -488,6 +488,14 @@ def shard_docs(slug, cat_id, rows):
                  "rows": rows[p * SHARD:(p + 1) * SHARD]}) for p in range(pages)]
 
 
+IMF_FLOWS = {"MFS_IR": "Interest rates (monetary and financial statistics)", "LS": "Labour statistics",
+             "PI": "Production indexes", "PPI": "Producer prices", "CPI": "Consumer prices", "IFS": "International financial statistics",
+             "BOP": "Balance of payments", "DOT": "Direction of trade", "GFS": "Government finance", "FSI": "Financial soundness",
+             "MFS": "Monetary and financial statistics", "ER": "Exchange rates", "COFER": "Currency composition of reserves",
+             "WEO": "World Economic Outlook", "IRFCL": "Reserves and foreign currency liquidity", "ITG": "Trade in goods",
+             "PCPS": "Commodity prices", "MFS_MA": "Monetary aggregates", "MFS_CBS": "Central bank survey"}
+
+
 def reviewed_row(prov, r):
     """A row from the data proxy's reviewed series directories, with its category in positions 8 and 9."""
     rid = r.get("id")
@@ -498,7 +506,7 @@ def reviewed_row(prov, r):
     first, last = r.get("first"), r.get("last") or r.get("reference_last")
     if prov == "imf":
         flow = rid.split(":")[1] if rid.count(":") >= 2 else "other"
-        cid, cname = slugify("flow " + flow), "IMF %s" % flow
+        cid, cname = slugify("flow " + flow), IMF_FLOWS.get(flow.upper(), "IMF %s" % flow)
     elif prov == "census":
         ds = rid.split(":")[1] if rid.count(":") >= 2 else "other"
         cid, cname = slugify(ds), (title.split(" · ")[0] if " · " in title else ds)
