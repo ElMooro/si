@@ -25,7 +25,7 @@
   else { root.JHLongHistory = api; api.boot(root); }
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var FROM = '1996-01';
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -390,7 +390,7 @@
     if (!isNum(v)) return '\u2013';
     var u = spec.unit, s = (v < 0 ? '\u2212' : ''), a = Math.abs(v);
     if (u === '%') return s + a.toFixed(2) + '%';
-    if (u === 'pp') return s + a.toFixed(2) + ' pts';
+    if (u === 'pp' || u === 'pts') return s + a.toFixed(2) + ' pts';
     if (u === '$') return s + '$' + big(a);
     if (u === '$M') return s + '$' + big(a * 1e6);
     if (u === '$B') return s + '$' + big(a * 1e9);
@@ -402,7 +402,7 @@
     if (!isNum(v)) return '–';
     var d = digits == null ? (Math.abs(v) >= 100 ? 0 : 1) : digits;
     if (spec.how === 'pct') return sgn(v) + Math.abs(v).toFixed(d) + '%';
-    if (spec.unit === '%' || spec.unit === 'pp') return sgn(v) + Math.abs(v).toFixed(2) + ' pts';
+    if (spec.unit === '%' || spec.unit === 'pp' || spec.unit === 'pts') return sgn(v) + Math.abs(v).toFixed(2) + ' pts';
     if (spec.unit === '$M' || spec.unit === '$B' || spec.unit === 'k' || spec.unit === 'n') return sgn(v) + levelText(spec, Math.abs(v));
     return sgn(v) + Math.abs(v).toFixed(Math.abs(v) >= 10 ? 1 : 2);
   }
@@ -557,7 +557,7 @@
     + '.jlh *{box-sizing:border-box}.jlh-h{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;border-top:2px solid var(--ja);padding-top:12px;margin-bottom:4px}.jlh-h h2{font-size:17px;margin:0;font-weight:700;color:var(--ji);letter-spacing:0}.jlh-h span{color:var(--jd);font-size:12px}'
     + '.jlh-lede{color:var(--jd);font-size:12px;max-width:860px;margin:0 0 10px}.jlh-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px}.jlh-bar span{color:var(--jd);font-size:11.5px;margin:0 4px 0 8px}'
     + '.jlh button{font:inherit;font-size:12px;color:var(--ji);background:var(--jp2);border:1px solid var(--jl);border-radius:6px;padding:4px 10px;margin:0;width:auto;height:auto;min-height:0;line-height:1.3;cursor:pointer;text-transform:none;letter-spacing:0;box-shadow:none}.jlh button:hover{border-color:var(--ja)}.jlh button[aria-pressed=true]{border-color:var(--ja);color:var(--ja)}'
-    + '.jlh-sum{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:12.5px}.jlh-sum th{color:var(--jd);font-weight:500;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:5px 8px;border-bottom:1px solid var(--jl)}.jlh-sum td{padding:6px 8px;border-bottom:1px solid var(--jl);white-space:nowrap}.jlh-sum td.n{font-family:var(--jm);text-align:right}.jlh-sum th.n{text-align:right}.jlh-sum tr{cursor:pointer}.jlh-sum tr:hover td{background:var(--jp2)}.jlh-sum td:first-child{white-space:normal}'
+    + '.jlh-sumw{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 0 14px}.jlh-sum{width:100%;border-collapse:collapse;margin:0;font-size:12.5px}.jlh-sum th{color:var(--jd);font-weight:500;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.04em;padding:5px 8px;border-bottom:1px solid var(--jl)}.jlh-sum td{padding:6px 8px;border-bottom:1px solid var(--jl);white-space:nowrap}.jlh-sum td.n{font-family:var(--jm);text-align:right}.jlh-sum th.n{text-align:right}.jlh-sum tr{cursor:pointer}.jlh-sum tr:hover td{background:var(--jp2)}.jlh-sum td:first-child{white-space:normal}'
     + '.jlh .g{color:#2fa39a;fill:#2fa39a}.jlh .r{color:#d95926;fill:#d95926}.jlh .u{color:#3987e5;fill:#3987e5}.jlh .d{color:#c98500;fill:#c98500}.jlh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:12px}@media(max-width:620px){.jlh-grid{grid-template-columns:1fr}}'
     + '.jlh-card{border:1px solid var(--jl);border-radius:8px;background:var(--jp);padding:10px 12px 6px;min-width:0;position:relative}.jlh-card h3{font-size:13.5px;margin:0;font-weight:700;color:var(--ji);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.jlh-card h3 i{font-style:normal;color:var(--jd);font-weight:400;font-size:11px;font-family:var(--jm)}'
     + '.jlh-read{font-size:12px;color:var(--ji);margin:3px 0 4px}.jlh-note{font-size:11px;color:var(--jd);margin:0 0 4px}.jlh-ax{fill:var(--jd);font:10px var(--jm)}.jlh-end{fill:var(--ji);font:600 10.5px var(--jm)}.jlh-tip{position:absolute;pointer-events:none;background:var(--jb);border:1px solid var(--jl);border-radius:6px;padding:5px 8px;font:11px var(--jm);color:var(--ji);white-space:nowrap;display:none;z-index:3}'
@@ -602,7 +602,7 @@
       + '<p class="jlh-lede">The official series behind this page\'s engines, month by month since January 1996 (or the month a source starts). Under each line, the change from a year earlier: bars above zero mean higher than a year ago. A triangle marks a month where the year change crossed zero and stayed across for at least three more months, which is often where a trend turned. Green means good news for growth and markets and red bad news; blue (up) and gold (down) mark measures such as yields and currencies where a rise is neither good nor bad by itself. Grey bands are US recessions.</p>'
       + '<div class="jlh-bar"><span>Span</span><button data-span="since" aria-pressed="true">Since 1996</button><button data-span="20">20 years</button><button data-span="10">10 years</button><button data-span="5">5 years</button><button data-span="all">Everything</button>'
       + '<span>Show</span><button data-view="both" aria-pressed="true">Level and year change</button><button data-view="yc">Year change</button><button data-view="lvl">Level</button></div>'
-      + '<table class="jlh-sum"><thead><tr><th>Measure</th><th class="n">Latest</th><th class="n">Year change</th><th>Last three months</th><th>Crossed zero</th></tr></thead><tbody></tbody></table>'
+      + '<div class="jlh-sumw"><table class="jlh-sum"><thead><tr><th>Measure</th><th class="n">Latest</th><th class="n">Year change</th><th>Last three months</th><th>Crossed zero</th></tr></thead><tbody></tbody></table></div>'
       + '<div class="jlh-grid"></div><p class="jlh-src">Sources: FRED (St. Louis Fed) for official US and OECD series, ICE BofA for bond spreads, Cboe for the VIX, Yahoo Finance month-end closes for indexes and funds. Recessions: NBER via FRED.</p>';
     var grid = host.querySelector('.jlh-grid'), tbody = host.querySelector('tbody');
     specs.forEach(function (sp) {
