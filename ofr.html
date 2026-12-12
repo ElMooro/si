@@ -747,6 +747,7 @@
         
         // Test OFR API connections
         async function testAPIConnections() {
+            if (!OFR_CONFIG.API.baseUrl) return; /* legacy OFR API retired (ops 3438): no calls to a blank address (ops 7547) */
             const ofrStatus = document.getElementById('ofrApiStatus');
             const lambdaStatus = document.getElementById('lambdaStatus');
             const s3Status = document.getElementById('s3Status');
@@ -796,6 +797,7 @@
         
         // Load all OFR data with accurate values
         async function loadOFRData() {
+            if (!OFR_CONFIG.API.baseUrl) return; /* legacy OFR API retired (ops 3438): no calls to a blank address (ops 7547) */
             try {
                 console.log('Loading OFR data...');
                 
@@ -836,6 +838,7 @@
 
         // Load historical data for all indicators
         async function loadHistoricalData() {
+            if (!OFR_CONFIG.API.baseUrl) return; /* legacy OFR API retired (ops 3438): no calls to a blank address (ops 7547) */
             try {
                 console.log('Loading historical data...');
                 
@@ -1323,6 +1326,7 @@
                 font: { color: '#fff' }
             };
             
+            if (!document.getElementById('mainChart')) return; /* the retired overview tab no longer holds it (ops 7547) */
             Plotly.newPlot('mainChart', [], chartConfig, {responsive: true});
         }
         
@@ -1387,6 +1391,7 @@
         
         // Start auto-refresh
         function startAutoRefresh() {
+            if (!OFR_CONFIG.API.baseUrl) return; /* legacy OFR API retired (ops 3438): no calls to a blank address (ops 7547) */
             autoRefreshInterval = setInterval(() => {
                 console.log('🔄 Auto-refreshing OFR data...');
                 testAPIConnections();

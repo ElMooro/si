@@ -34,13 +34,18 @@ try:
 except Exception:
     snapshot = None
 
-from ofr_refresh import DATASETS, HF_DATASETS, record, refresh
+from ofr_refresh import DATASETS, HF_DATASETS, observations, record, refresh
+import ofr_page
 
 BASE = "https://data.financialresearch.gov/v1"
 HF_BASE = "https://data.financialresearch.gov/hf/v1"
 STATE_KEY = "data/warm/ofr/state.json"
 HF_STATE_KEY = "data/warm/ofr-hfm/state.json"
 SERIES_PREFIX = "data/warm/ofr/series/"
+FEED_KEY = "data/ofr-stfm.json"
+SHARD_KEY = "data/history/ofr-stfm-charts.json"
+FSI_KEY = "data/ofr-fsi.json"
+FSI_URL = "https://www.financialresearch.gov/financial-stress-index/data/fsi.csv"
 HF_SERIES_PREFIX = "data/warm/ofr-hfm/series/"
 TRANCHE = int(os.environ.get("TRANCHE", "30"))
 SEED = ["REPO-TRI_AR_OO-P", "REPO-TRI_TV_OO-P", "REPO-DVP_AR_OO-P",
@@ -89,6 +94,47 @@ def dry_run(now):
     print(json.dumps({"dry_run": True, "would_write": stfm["written"], "unchanged": stfm["unchanged"],
                       "hf_would_write": hf["written"]}))
     return {"statusCode": 200, "body": json.dumps(res)}
+
+
+def _banked_rows(m):
+    """The observations of one banked short-term-funding series, as written by the refresh."""
+    raw = s3.get_object(Bucket=BUCKET, Key="%s%s.json.gz" % (SERIES_PREFIX, m))["Body"].read()
+    doc = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+    body = (doc.get("payload") or {}).get(m) if isinstance(doc, dict) else None
+    return observations(body or doc.get(m) or {})
+
+
+def publish_page(catalog, now):
+    """ofr.html's feed and chart shard, rebuilt from the bank (ofr_page).  -> a short record for the run result."""
+    from concurrent.futures import ThreadPoolExecutor
+    ids = [m for m in catalog if m.startswith(("REPO-", "MMF-", "NYPD-PD_AFt"))]
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        got = dict(zip(ids, pool.map(lambda m: _safe(_banked_rows, m), ids)))
+    try:
+        fsi_text = _fetch(FSI_URL).decode("utf-8", "replace")
+    except Exception as e:  # noqa: BLE001
+        print("[ofr] fsi.csv failed: %s" % str(e)[:120])
+        fsi_text = None
+    feed, shard = ofr_page.build(catalog, lambda m: got.get(m), fsi_text, now)
+    if not feed.get("repo"):
+        raise RuntimeError("no repo series read from the bank; the old feed stays")
+    for key, doc in ((SHARD_KEY, shard), (FEED_KEY, feed)):
+        s3.put_object(Bucket=BUCKET, Key=key, Body=json.dumps(doc, separators=(",", ":")).encode(),
+                      ContentType="application/json", CacheControl="max-age=900")
+    if feed.get("fsi"):
+        s3.put_object(Bucket=BUCKET, Key=FSI_KEY, ContentType="application/json", CacheControl="max-age=900",
+                      Body=json.dumps({"engine": "justhodl-ofr-stfm", "generated_at": now, "source": FSI_URL,
+                                       "fsi": feed["fsi"]}).encode())
+    return {"series": feed["observations"]["series_read"], "newest": feed["observations"]["newest"],
+            "fsi_as_of": (feed.get("fsi") or {}).get("as_of"), "errors": len(feed["health"]["errors"])}
+
+
+def _safe(fn, m):
+    try:
+        return fn(m)
+    except Exception as e:  # noqa: BLE001 - a missing file is that series left out
+        print("[ofr] banked %s unreadable: %s" % (m, str(e)[:80]))
+        return None
 
 
 def _catalog():
@@ -280,5 +326,9 @@ def lambda_handler(event, context):
                   "failed": hf_failed, "done_total": len(hf["done"]),
                   "progress_pct": hf["progress_pct"],
                   "status": hf["status"]}}
+    try:
+        res["page"] = publish_page(list(state.get("catalog") or []), now)
+    except Exception as e:  # noqa: BLE001 - the bank refresh above stands whatever happens to the page feed
+        res["page"] = {"error": "%s: %s" % (type(e).__name__, str(e)[:160])}
     print(json.dumps(res))
     return {"statusCode": 200, "body": json.dumps(res)}

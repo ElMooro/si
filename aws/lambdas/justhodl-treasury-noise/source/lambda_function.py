@@ -46,15 +46,52 @@ CMT = [("DGS1MO", 1 / 12), ("DGS3MO", 0.25), ("DGS6MO", 0.5), ("DGS1", 1.0),
 FIT_CMT = [(s, m) for s, m in CMT if s not in ("DGS1MO", "DGS20")]
 
 
-def fred_series(sid, start):
+RESOLVER = "https://justhodl-data-proxy.raafouis.workers.dev/series?id=fred:"
+
+
+def _fred_direct(sid, start):
     url = (f"https://api.stlouisfed.org/fred/series/observations?series_id={sid}"
            f"&api_key={FRED_KEY}&file_type=json&observation_start={start}&sort_order=asc")
+    with urllib.request.urlopen(url, timeout=30) as r:
+        obs = json.loads(r.read()).get("observations", [])
+    return {o["date"]: float(o["value"]) for o in obs if o.get("value") not in (None, ".", "")}
+
+
+def _fred_resolver(sid, start):
+    """The fleet's FRED warehouse (data proxy): the same series when api.stlouisfed.org answers 500 (ops 7547)."""
+    req = urllib.request.Request(RESOLVER + sid, headers={"User-Agent": "justhodl-treasury-noise"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        obs = json.loads(r.read()).get("obs") or []
+    out = {}
+    for row in obs:
+        try:
+            d, v = str(row[0])[:10], float(row[1])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if d >= start and math.isfinite(v):
+            out[d] = v
+    return out
+
+
+def fred_series(sid, start, sleep=time.sleep):
+    """FRED asked up to three times, then the fleet's warehouse: one 500 from FRED used to blank the whole engine
+    (2026-12-08..11 every run wrote ok:false and the page showed "No data yet")."""
+    for attempt in range(3):
+        try:
+            got = _fred_direct(sid, start)
+            if got:
+                return got
+        except Exception as e:  # noqa: BLE001
+            print(f"[treasury-noise] FRED {sid} try {attempt + 1} fail: {str(e)[:80]}")
+        if attempt < 2:
+            sleep(2 + 3 * attempt)
     try:
-        with urllib.request.urlopen(url, timeout=30) as r:
-            obs = json.loads(r.read()).get("observations", [])
-        return {o["date"]: float(o["value"]) for o in obs if o.get("value") not in (None, ".", "")}
-    except Exception as e:
-        print(f"[treasury-noise] FRED {sid} fail: {str(e)[:80]}")
+        got = _fred_resolver(sid, start)
+        if got:
+            print(f"[treasury-noise] {sid} from the FRED warehouse ({len(got)} obs)")
+        return got
+    except Exception as e:  # noqa: BLE001
+        print(f"[treasury-noise] warehouse {sid} fail: {str(e)[:80]}")
         return {}
 
 
@@ -137,11 +174,20 @@ def lambda_handler(event=None, context=None):
             noise_series.append((d, round(rms * 100, 3)))   # bps
 
     if not noise_series:
-        S3.put_object(Bucket=BUCKET, Key=OUT_KEY,
-                      Body=json.dumps({"engine": "justhodl-treasury-noise", "ok": False,
-                                       "error": "no CMT data", "generated_at": datetime.now(timezone.utc).isoformat()}).encode(),
-                      ContentType="application/json")
-        return {"statusCode": 200, "body": json.dumps({"ok": False})}
+        missing = [sid for sid, _ in FIT_CMT if not cmt_data[sid]]
+        failed = {"at": datetime.now(timezone.utc).isoformat(), "error": "no CMT data", "missing": missing}
+        try:      # the last good reading stays on the page, marked with the failed attempt (ops 7547)
+            prev = json.loads(S3.get_object(Bucket=BUCKET, Key=OUT_KEY)["Body"].read())
+        except Exception:  # noqa: BLE001
+            prev = None
+        if isinstance(prev, dict) and prev.get("ok"):
+            prev["last_failed_attempt"] = failed
+            doc = prev
+        else:
+            doc = {"engine": "justhodl-treasury-noise", "ok": False, "error": "no CMT data", "missing": missing,
+                   "generated_at": failed["at"]}
+        S3.put_object(Bucket=BUCKET, Key=OUT_KEY, Body=json.dumps(doc).encode(), ContentType="application/json")
+        return {"statusCode": 200, "body": json.dumps({"ok": False, "missing": missing, "kept_last_good": doc is prev})}
 
     latest_date, latest_noise = noise_series[-1]
     noise_vals = [v for _, v in noise_series]
@@ -207,7 +253,7 @@ def lambda_handler(event=None, context=None):
     spike_days = sorted(noise_series, key=lambda x: x[1], reverse=True)[:5]
 
     payload = {
-        "engine": "justhodl-treasury-noise", "version": "1.1.0", "ok": True,
+        "engine": "justhodl-treasury-noise", "version": "1.2.0", "ok": True,
         "generated_at": datetime.now(timezone.utc).isoformat(), "as_of_date": latest_date,
         "thesis": ("Treasury & funding stress: clean, stress-sensitive money-market spreads "
                    "(bill−SOFR flight-to-quality, SOFR−EFFR repo squeeze, CP−bill credit premium) "
