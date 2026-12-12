@@ -33,13 +33,18 @@ test('a listed page loads the kit once; an unlisted page does nothing', () => {
   const modes = (r) => r.added.filter((s) => /^\/jh-chart-modes\.js\?v=/.test(s.src));
   const a = run('/yield-curve.html');
   assert.ok(Array.isArray(a.w.__jhEnginePages) && a.w.__jhEnginePages.length > 0);
-  assert.equal(kit(a).length, 1); assert.equal(modes(a).length, 1); assert.equal(a.added.length, 2);
+  // 2026-12-12 (Khalid: "Always i wabt the leaders at the top of tables and sp500 at top in every data sorted out"):
+  // every page also gets jh-leaders-first.js once.
+  const lf = (r) => r.added.filter((s) => /^\/jh-leaders-first\.js\?v=/.test(s.src));
+  assert.equal(kit(a).length, 1); assert.equal(modes(a).length, 1); assert.equal(lf(a).length, 1); assert.equal(a.added.length, 3);
   const b = run('/no-such-page.html');
-  assert.equal(b.w.__jhEnginePages, undefined); assert.equal(kit(b).length, 0); assert.equal(modes(b).length, 1);
+  assert.equal(b.w.__jhEnginePages, undefined); assert.equal(kit(b).length, 0); assert.equal(modes(b).length, 1); assert.equal(lf(b).length, 1);
   const c = run('/crypto/');
   assert.ok(c.w.__jhEnginePages, 'a folder page resolves to its index.html');
   let called = 0; const e = run('/yield-curve.html', { JHEngineData: { auto: () => called++ } });
   assert.equal(called, 1); assert.equal(kit(e).length, 0);
   const f = run('/yield-curve.html', { __jhChartModesHook: 1 });
   assert.equal(modes(f).length, 0, 'a page that already loads the chart views does not load them twice');
+  const g = run('/yield-curve.html', { __jhLeadersFirstHook: 1 });
+  assert.equal(lf(g).length, 0, 'a page that already loads the table order does not load it twice');
 });

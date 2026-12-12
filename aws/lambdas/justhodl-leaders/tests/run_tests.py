@@ -901,10 +901,18 @@ def test_handler_publishes_and_refuses_a_short_book():
     ctx = SimpleNamespace(get_remaining_time_in_millis=lambda: 290000)
     out = lf.lambda_handler({"trigger": "test"}, ctx)
     assert BEGUN == [{"trigger": "test"}] and out["statusCode"] == 200 and out["key"] == "data/leaders.json" and out["leaders"] == 16 and out["etfs"] >= 9 and out["errors"] == 0
-    put = s3.puts[-1]
-    assert put["Key"] == "data/leaders.json" and put["ContentType"] == "application/json" and put["CacheControl"] == "max-age=300"
+    put = [p for p in s3.puts if p["Key"] == "data/leaders.json"][-1]
+    assert put["ContentType"] == "application/json" and put["CacheControl"] == "max-age=300"
     doc = json.loads(put["Body"])
-    assert doc["trigger"] == {"kind": "test"} and doc["version"] == lf.VERSION
+    assert doc["trigger"] == {"kind": "test"} and doc["version"] == lf.VERSION and "_order" not in doc
+    # the small order index for every page's tables: S&P 500 first, leaders largest first, every stock's value
+    order = json.loads([p for p in s3.puts if p["Key"] == "data/stock-order.json"][-1]["Body"])
+    assert order["benchmark"]["ticker"] == "SPY" and order["benchmark"]["name"] == "S&P 500" and order["benchmark"]["h"] == doc["benchmark"]["h"]
+    caps = order["caps_musd"]
+    assert order["leaders"][0] == "NVDA" and set(r["ticker"] for r in doc["rows"]) <= set(order["leaders"])
+    assert all(caps[a] >= caps[b] for a, b in zip(order["leaders"], order["leaders"][1:]) if a in caps and b in caps)
+    assert caps["NVDA"] == 4000000 and "INTC" in caps and order["as_of"] == doc["as_of"]
+    assert s3.puts.index([p for p in s3.puts if p["Key"] == "data/stock-order.json"][-1]) > s3.puts.index(put)
     # the universe guard: a factor book that yields a handful of leaders is a broken read, not a market
     n = len(s3.puts)
     lf.MIN_LEADERS = 100

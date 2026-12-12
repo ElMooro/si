@@ -56,7 +56,7 @@ import polygon_bankfirst    # aws/shared: the Polygon EOD bank's layout (ROOT, M
 import leaders_patterns as P
 import leaders_tape as T
 
-VERSION = "1.0.1"
+VERSION = "1.1.0"
 CONTRACT = "leaders.v1"
 ENGINE = "justhodl-leaders"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
@@ -164,6 +164,8 @@ def select_leaders(book_rows, top_n=TOP_N, min_cap=MIN_CAP, min_dv=MIN_DV):
                      "adr": bool(r.get("is_adr")), "mcap": mcap, "dv20": dv, "cik": (str(r.get("cik")).lstrip("0") or None) if r.get("cik") not in (None, "") else None,
                      "short_pct_float": _num(r.get("short_pct_float")), "days_to_cover": _num(r.get("days_to_cover")), "short_volume_ratio": _num(r.get("short_volume_ratio")), "beta": _num(r.get("beta")),
                      "ipo_date": str(r["ipo_date"])[:10] if r.get("ipo_date") else None})
+    # every common stock's market value, all share classes, for data/stock-order.json (leaders first, largest first)
+    stats["_caps"] = {x["ticker"]: x["mcap"] for x in cand}
     # one company, one line: the share class that trades the most dollars
     by_cik = {}
     for x in cand:
@@ -834,6 +836,7 @@ def build(s3, now, log=print, remaining_s=300.0):
     if not book:
         raise RuntimeError("the factor book is not readable: the leaders universe cannot be drawn")
     leaders, industries, ustats = select_leaders(book)
+    caps = ustats.pop("_caps", {})
     if len(leaders) < MIN_LEADERS:
         raise RuntimeError("only %d leaders from %d factor-book rows: the book is short; the previous publication stands" % (len(leaders), len(book)))
     book_as_of = bank_enrich.as_of()
@@ -1090,7 +1093,29 @@ def build(s3, now, log=print, remaining_s=300.0):
         "note": "Leaders are the largest companies of each industry, not a recommendation. Relative strength and the averages are price facts; accumulation / distribution and signed dollar volume are tape estimates; fund flows are reported creations / redemptions; 13F stances count managers across two dated disclosures. No trade, call or sizing is implied.",
         "run_seconds": round(time.time() - started, 1),
     }
+    out["_order"] = stock_order(out, caps)
     return out
+
+
+ORDER_KEY = os.environ.get("ORDER_KEY", "data/stock-order.json")
+
+
+def stock_order(out, caps):
+    """The small index every page's tables read to put the S&P 500 first, then the industry leaders largest first,
+    then every other stock by market value (jh-leaders-first.js). Market values in $ millions."""
+    lead = sorted(out["rows"], key=lambda r: (-(r.get("mcap") or 0), r["ticker"]))
+    names = []
+    for r in lead:
+        for t in [r["ticker"]] + list(r.get("classes") or []):
+            if t not in names:
+                names.append(t)
+    b = out["benchmark"]
+    return {"engine": ENGINE, "version": VERSION, "generated_at": out["generated_at"], "as_of": out["as_of"],
+            "benchmark": {"ticker": b["ticker"], "name": "S&P 500", "px": b.get("px"), "as_of": b.get("as_of"), "h": b.get("h")},
+            "leaders": names,
+            "caps_musd": {t: int(round(v / 1e6)) for t, v in sorted(caps.items()) if v and v >= 1e6},
+            "rule": "S&P 500 first, then the industry leaders (the Leaders desk's set: the largest companies of each industry) largest first, then every other stock by market value; names not listed keep the page's own order",
+            "note": "Market values from the factor book that the Leaders desk reads; not a ranking of quality and not a recommendation."}
 
 
 def put_json(s3, key, doc, cache="max-age=300"):
@@ -1110,7 +1135,13 @@ def lambda_handler(event, context):
     out = build(s3, now, remaining_s=remaining)
     trig = event.get("trigger") if isinstance(event, dict) else None
     out["trigger"] = {"kind": trig or "scheduled"}
+    order = out.pop("_order", None)
     n = put_json(s3, OUT_KEY, out)
+    if order:
+        try:
+            put_json(s3, ORDER_KEY, order, cache="max-age=900")
+        except Exception as e:  # noqa: BLE001 - the desk's own document is written; the index is a convenience
+            print("stock-order index not written: %s" % str(e)[:200])
     b, s = out["boards"]["leaders"], out["summary"]
     print("leaders: %d leaders / %d industries / %d funds as of %s; beating SPY 1M %s%%; A/D %d/%d; smart %d/%d; golden %d death %d; dtop %d dbot %d; climax %d/%d; tight %d; flows %d/%d; %d bytes, %.1fs, errors %d" % (
         len(out["rows"]), len(out["industries"]), len(out["etfs"]), out["as_of"], s.get("pct_beating_m"), s["accumulation"], s["distribution"], s["smart_buying"], s["smart_selling"],
