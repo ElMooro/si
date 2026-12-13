@@ -142,6 +142,30 @@
         [
           "  function renderSqueeze(d) {\n    var p = d && d.sqz || {};\n    var r = p.row;\n    var doc = p.doc || {};\n    var note = \"<div class=note>Crowding / borrow / short pressure. Estimate of exit difficulty, not a squeeze clock. State: \" + esc(doc.state || \"\u2014\") + \"</div>\";\n    if (!r) return note + \"<div class=empty>No squeeze-pretrigger row for this symbol today.</div>\";\n    return note + \"<div class=kpi>\" + [\n      kpi(\"Score\", fmt(num(r.score))),\n      kpi(\"Ticker\", esc(r.ticker || \"\u2014\")),\n      kpi(\"Posture\", esc(r.posture || r.tag || \"\u2014\"))\n    ].join(\"\") + \"</div>\";\n  }\n",
           "  function renderSqueeze(d) {\n    return \"<div class=note>Squeeze forecasts, borrow pressure and exit difficulty are unqualified. WAIT means abstain.</div><div class=empty>No qualified squeeze score or trade is available for this symbol. Missing context does not mean zero risk or no setups. <a href='/squeeze.html'>Open source research and limitations</a>.</div>\";\n  }\n"
+        ],
+        [
+          "    try {\n      pack.fmp = await fmpRow(t);\n      pack.ident = await symbologyRow(t);\n      pack.chain = await cqPack(t);\n      pack.pressure = await pressureRow(t);\n      pack.revx = await revisionRow(t);\n      pack.qual = await qualityRow(t);\n      pack.pead = await peadRow(t);\n      pack.priced = await pricedRow(t);\n      pack.boom = await boomRow(t);\n      pack.sqz = await squeezeRow(t);\n      pack.confluence = await confluenceRow(t);\n",
+          "    // Ask for everything at once: one after another these reads took longer\n    // than a person waits for the panel. Each answer is still used as before.\n    var early = function (url) { return fetch(url).then(function (x) { return x.json(); }).catch(function () { return null; }); };\n    var soft = function (fn) { try { return Promise.resolve(fn(t)).catch(function () { return null; }); } catch (e0) { return Promise.resolve(null); } };\n    var pYahoo = early(\"/api/yahoo-fund?ticker=\" + encodeURIComponent(t));\n    var pQuote = early(PROXY + \"/yf-quote?symbol=\" + encodeURIComponent(t));\n    var pMods = early(PROXY + \"/yf-fund?symbol=\" + encodeURIComponent(t));\n    var pRef = early(PROXY + \"/poly/ref?ticker=\" + encodeURIComponent(t));\n    var pEtf = (window.JHEtfFuse && window.JHEtfFuse.native) ? null : early(PROXY + \"/poly/etf?ticker=\" + encodeURIComponent(t));\n    try {\n      var rowsIn = await Promise.all([fmpRow, symbologyRow, cqPack, pressureRow, revisionRow, qualityRow, peadRow, pricedRow, boomRow, squeezeRow, confluenceRow].map(soft));\n      pack.fmp = rowsIn[0];\n      pack.ident = rowsIn[1];\n      pack.chain = rowsIn[2];\n      pack.pressure = rowsIn[3];\n      pack.revx = rowsIn[4];\n      pack.qual = rowsIn[5];\n      pack.pead = rowsIn[6];\n      pack.priced = rowsIn[7];\n      pack.boom = rowsIn[8];\n      pack.sqz = rowsIn[9];\n      pack.confluence = rowsIn[10];\n"
+        ],
+        [
+          "      var r = await fetch(\"/api/yahoo-fund?ticker=\" + encodeURIComponent(t));\n      var j = await r.json();\n      if (j && (j.ok || j.price || j.summaryDetail)) take(j, \"Yahoo fundamentals\");",
+          "      var j = await pYahoo;\n      if (j && (j.ok || j.price || j.summaryDetail)) take(j, \"Yahoo fundamentals\");"
+        ],
+        [
+          "      var r2 = await fetch(PROXY + \"/yf-quote?symbol=\" + encodeURIComponent(t));\n      var j2 = await r2.json();",
+          "      var j2 = await pQuote;"
+        ],
+        [
+          "      var r3 = await fetch(PROXY + \"/yf-fund?symbol=\" + encodeURIComponent(t));\n      var j3 = await r3.json();",
+          "      var j3 = await pMods;"
+        ],
+        [
+          "      var r4 = await fetch(PROXY + \"/poly/ref?ticker=\" + encodeURIComponent(t));\n      var j4 = await r4.json();",
+          "      var j4 = await pRef;"
+        ],
+        [
+          "      var r5 = await fetch(PROXY + \"/poly/etf?ticker=\" + encodeURIComponent(t));\n      var j5 = await r5.json();",
+          "      var j5 = await pEtf;"
         ]
       ],
       "prefix": "",

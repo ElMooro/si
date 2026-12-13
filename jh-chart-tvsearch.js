@@ -1575,18 +1575,28 @@
       pack.data = Object.assign(pack.data, j);
       if (j.price || j.summaryDetail || j.defaultKeyStatistics || j.financialData) pack.src.push(label);
     }
+    // Ask for everything at once: one after another these reads took longer
+    // than a person waits for the panel. Each answer is still used as before.
+    var early = function (url) { return fetch(url).then(function (x) { return x.json(); }).catch(function () { return null; }); };
+    var soft = function (fn) { try { return Promise.resolve(fn(t)).catch(function () { return null; }); } catch (e0) { return Promise.resolve(null); } };
+    var pYahoo = early("/api/yahoo-fund?ticker=" + encodeURIComponent(t));
+    var pQuote = early(PROXY + "/yf-quote?symbol=" + encodeURIComponent(t));
+    var pMods = early(PROXY + "/yf-fund?symbol=" + encodeURIComponent(t));
+    var pRef = early(PROXY + "/poly/ref?ticker=" + encodeURIComponent(t));
+    var pEtf = (window.JHEtfFuse && window.JHEtfFuse.native) ? null : early(PROXY + "/poly/etf?ticker=" + encodeURIComponent(t));
     try {
-      pack.fmp = await fmpRow(t);
-      pack.ident = await symbologyRow(t);
-      pack.chain = await cqPack(t);
-      pack.pressure = await pressureRow(t);
-      pack.revx = await revisionRow(t);
-      pack.qual = await qualityRow(t);
-      pack.pead = await peadRow(t);
-      pack.priced = await pricedRow(t);
-      pack.boom = await boomRow(t);
-      pack.sqz = await squeezeRow(t);
-      pack.confluence = await confluenceRow(t);
+      var rowsIn = await Promise.all([fmpRow, symbologyRow, cqPack, pressureRow, revisionRow, qualityRow, peadRow, pricedRow, boomRow, squeezeRow, confluenceRow].map(soft));
+      pack.fmp = rowsIn[0];
+      pack.ident = rowsIn[1];
+      pack.chain = rowsIn[2];
+      pack.pressure = rowsIn[3];
+      pack.revx = rowsIn[4];
+      pack.qual = rowsIn[5];
+      pack.pead = rowsIn[6];
+      pack.priced = rowsIn[7];
+      pack.boom = rowsIn[8];
+      pack.sqz = rowsIn[9];
+      pack.confluence = rowsIn[10];
       if (pack.confluence && pack.confluence.row && (!pack.pressure || !pack.pressure.row)) {
         pack.pressure = pack.pressure || {};
         pack.pressure.row = pack.pressure.row || pack.confluence.row;
@@ -1602,13 +1612,11 @@
       if (pack.priced && pack.priced.row) pack.src.push("gf-value");
       if (pack.boom && pack.boom.row) pack.src.push("boom-radar");
       if (pack.confluence && pack.confluence.row) pack.src.push("flow-confluence");
-      var r = await fetch("/api/yahoo-fund?ticker=" + encodeURIComponent(t));
-      var j = await r.json();
+      var j = await pYahoo;
       if (j && (j.ok || j.price || j.summaryDetail)) take(j, "Yahoo fundamentals");
     } catch (e) {}
     try {
-      var r2 = await fetch(PROXY + "/yf-quote?symbol=" + encodeURIComponent(t));
-      var j2 = await r2.json();
+      var j2 = await pQuote;
       if (j2) {
         pack.quote = j2.quote || j2;
         if (j2.price) take(j2, "Yahoo quote");
@@ -1616,8 +1624,7 @@
       }
     } catch (e2) {}
     try {
-      var r3 = await fetch(PROXY + "/yf-fund?symbol=" + encodeURIComponent(t));
-      var j3 = await r3.json();
+      var j3 = await pMods;
       if (j3) take(j3, "Yahoo modules");
     } catch (e3) {}
     if ((!pack.bars || pack.bars.length < 10) && window.klines) {
@@ -1625,8 +1632,7 @@
     }
     if (pack.src.indexOf("chart bars") < 0) pack.src.push("chart bars");
     try {
-      var r4 = await fetch(PROXY + "/poly/ref?ticker=" + encodeURIComponent(t));
-      var j4 = await r4.json();
+      var j4 = await pRef;
       if (j4) {
         pack.polyNews = j4.news;
         pack.polyDiv = j4.dividends;
@@ -1638,8 +1644,7 @@
       }
     } catch (e5) {}
     if (!(window.JHEtfFuse && window.JHEtfFuse.native)) try {
-      var r5 = await fetch(PROXY + "/poly/etf?ticker=" + encodeURIComponent(t));
-      var j5 = await r5.json();
+      var j5 = await pEtf;
       if (j5) {
         pack.polyEtf = j5;
         pack.src.push("ETF Global live");
