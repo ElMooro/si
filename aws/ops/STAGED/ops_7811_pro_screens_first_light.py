@@ -131,7 +131,7 @@ def main():
                 for row in q.get("rows") or []:
                     r.log("  quilt %-6s carried %s: 1996 %s 2008 %s 2022 %s 2025 %s ann %s" % (row["sym"], row.get("carried_to"), row["years"].get("1996"), row["years"].get("2008"),
                           row["years"].get("2022"), row["years"].get("2025"), row.get("ann")))
-                check(len((q.get("ranks") or {}).get("1996") or []) >= 12, "1996 ranks %d asset classes" % len((q.get("ranks") or {}).get("1996") or []))
+                check(len((q.get("ranks") or {}).get("1996") or []) >= 6, "1996 ranks %d asset classes (7 have prices back that far)" % len((q.get("ranks") or {}).get("1996") or []))
                 fx, n = read("data/fx-matrix.json")
                 check(stranger("data/fx-matrix.json") == 200, "data/fx-matrix.json public (%d bytes)" % n)
                 check(stranger("data/fx-matrix/history.json") == 200, "fx history public")
