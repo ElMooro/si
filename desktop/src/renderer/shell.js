@@ -1,7 +1,7 @@
 'use strict';
 /* global jh, JHIcon */
 // The app's frame: top bar with tabs, the menu on the left (built from the menu index), status bar.
-const S = { index: null, source: '', tabs: { tabs: [], active: null }, prefs: {}, update: { state: 'off' }, version: '', site: '', watch: null, tape: null, wsAsk: false, alerts: null, paAsk: null };
+const S = { spxTab: (() => { try { return localStorage.getItem('jh-spx-tab') || ''; } catch (e) { return ''; } })(), index: null, source: '', tabs: { tabs: [], active: null }, prefs: {}, update: { state: 'off' }, version: '', site: '', watch: null, tape: null, wsAsk: false, alerts: null, paAsk: null };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const X_ICON = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -237,6 +237,62 @@ function alarmsSectionHtml() {
   const head = al.headline ? `<div class="wsub quiet">${esc(al.headline)}${al.asOf ? ` (${esc(al.asOf)})` : ''}</div>` : '';
   return sectionHtml('_alarms', 'Alarms', 'bell', [], { keepEmpty: true, count: al.flashing, top: head + blocks });
 }
+// Leverage (Khalid, 2026-12-13): margin debt from FINRA, then money into or out of 3x bull and 3x inverse funds over a
+// day, a week, a month and three months, and how each side performed. Margin debt flashes when its year change ranks
+// in the top 15% since 1997.
+function levSparkSvg(vals) {
+  if (!vals || vals.length < 3) return '';
+  const lo = Math.min(...vals), hi = Math.max(...vals), sp = (hi - lo) || 1, w = 120, h = 22;
+  const pts = vals.map((v, i) => `${(i * w / (vals.length - 1)).toFixed(1)},${(h - 2 - (v - lo) * (h - 4) / sp).toFixed(1)}`).join(' ');
+  return `<svg class="lvsp" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><polyline points="${pts}"/></svg>`;
+}
+function leverageSectionHtml() {
+  const lv = S.watch && S.watch.leverage;
+  if (!lv) return '';
+  const tone = (v) => (v == null ? '' : v > 0 ? ' up' : v < 0 ? ' dn' : '');
+  let html = '';
+  const m = lv.margin;
+  if (m) {
+    const tip = [...m.why, m.record ? `Record $${m.record.debt_b} billion (${m.record.month}).` : '', 'Click for the leverage page.'].filter(Boolean).join('\n');
+    html += `<button class="lvm${m.level ? ' wflash wf' + m.level : ''}" data-href="${esc(m.href)}" data-lev="margin" title="${esc(tip)}">` +
+      `<div class="alh"><b>Margin debt</b><span class="lvv">$${m.debtB == null ? '–' : m.debtB.toFixed(0)}B</span></div>` +
+      `<div class="lvr"><span class="${tone(m.yoyPct).trim()}">${esc(m.yoyPct == null ? '–' : (m.yoyPct > 0 ? '+' : '') + m.yoyPct.toFixed(1) + '% year')}</span>` +
+      `<span>${esc(m.yoyB == null ? '' : (m.yoyB > 0 ? '+$' : '−$') + Math.abs(m.yoyB).toFixed(0) + 'B')}</span><span>${esc(m.month)}</span></div>` +
+      `${levSparkSvg(m.spark)}<div class="alw">${esc(m.pace ? 'Borrowing ' + m.pace + '. ' : '')}${esc(m.rank == null ? '' : 'Year change higher than ' + Math.round(m.rank) + '% of years since ' + m.since.slice(0, 4) + '.')}</div></button>`;
+  }
+  const sideHtml = (sd) => {
+    const flows = sd.flows.map(f => `<span class="lvc${tone(f.m)}"><i>${esc(f.label)}</i>${esc(f.text)}</span>`).join('');
+    const perf = sd.perf.filter(p => ['d1', 'w1', 'm1', 'ytd', 'y1'].includes(p.k)).map(p => `<span class="lvc${tone(p.v)}"><i>${esc(p.label)}</i>${esc(p.text)}</span>`).join('');
+    const top = sd.top.slice(0, 3).map(x => `<div class="alp" title="${esc(x.name)}"><span class="aln">${esc(x.t)} <em>${esc(x.aumB == null ? '' : '$' + x.aumB.toFixed(1) + 'B')}</em></span><span class="alv">${esc(x.m1Text)} 1M</span><span class="alb2 lvret${tone(x.ret)}">${esc(x.retText)}</span></div>`).join('');
+    return `<button class="lvs ${sd.key}" data-href="${esc(lv.href)}" data-lev="${sd.key}" title="${esc(sd.name + ': ' + sd.n + ' funds holding $' + (sd.aumB == null ? '?' : sd.aumB.toFixed(1)) + ' billion. Money in or out from creations and redemptions; returns weighted by assets. Click for the leverage panel.')}">` +
+      `<div class="alh"><b>${esc(sd.name)}</b><span class="lvv">$${sd.aumB == null ? '–' : sd.aumB.toFixed(1)}B</span></div>` +
+      `<div class="lvl">Money in or out</div><div class="lvg">${flows}</div><div class="lvl">Performance</div><div class="lvg">${perf}</div>${top}</button>`;
+  };
+  html += sideHtml(lv.bull) + sideHtml(lv.bear);
+  const lean = lv.lean ? `<div class="wsub quiet">3x money ${esc(lv.lean)}: bull less inverse ${esc(lv.netText)} in a month${lv.asOf ? ` (${esc(lv.asOf)})` : ''}</div>` : '';
+  return sectionHtml('_leverage', 'Leverage', 'action', [], { keepEmpty: true, count: m && m.level ? '!' : '', top: lean + html });
+}
+// S&P 500 screens inside Watch (Khalid, 2026-12-13): the largest members dumping over a day, a week and a month, at
+// their lows and highs, near a ceiling, with a floor, biggest and smallest candles, tightest and stretched Bollinger
+// bands, double bottoms and tops. A tab picks the screen; a row opens the stock's chart.
+function spxScreensHtml() {
+  const X = S.watch && S.watch.spx;
+  if (!X || !X.lists || !X.lists.length) return '';
+  let pick = X.lists.find(l => l.id === S.spxTab);
+  if (!pick) pick = X.lists[0];
+  const tabs = `<div class="sbtabs sxtabs">${X.lists.map(l => `<button class="sbt sxt${l === pick ? ' on' : ''}" data-sxtab="${esc(l.id)}" title="${esc(l.title + ': ' + l.why + ' (' + l.total + ')')}">${esc(l.label)}<b>${l.total}</b></button>`).join('')}</div>`;
+  const rows = pick.rows.map(r => {
+    const tip = [r.t + (r.name ? ' · ' + r.name : '') + (r.sec ? ' · ' + r.sec : ''), r.value + (r.note ? ': ' + r.note : ''),
+      [r.d1 != null ? 'day ' + (r.d1 > 0 ? '+' : '') + r.d1 + '%' : '', r.w1 != null ? 'week ' + (r.w1 > 0 ? '+' : '') + r.w1 + '%' : '', r.m1 != null ? 'month ' + (r.m1 > 0 ? '+' : '') + r.m1 + '%' : '', r.capB != null ? '$' + r.capB + 'B market value' : ''].filter(Boolean).join(', '),
+      'Click to open its chart.'].filter(Boolean).join('\n');
+    return `<button class="sb sxw tone-${esc(r.tone)}" data-chart="${esc(r.t)}" data-sx="${esc(r.t)}" title="${esc(tip)}"><i></i><span class="st">${esc(r.t)}</span>` +
+      `<span class="sn">${esc(r.name)}</span><span class="sv">${esc(r.value)}</span>${r.note ? `<span class="ss">${esc(r.note)}</span>` : ''}</button>`;
+  }).join('');
+  const empty = rows ? '' : '<div class="wsub quiet">No large S&P 500 stock fits this screen today.</div>';
+  const more = pick.total > pick.rows.length ? `<div class="wsub quiet">${pick.total - pick.rows.length} more fit this screen.</div>` : '';
+  return `<div class="wsub" title="${esc((X.rule ? 'Screened: ' + X.rule + '. ' : '') + (X.note || '') + (X.asOf ? ' Prices to ' + X.asOf + '.' : ''))}">S&P 500 screens${X.asOf ? `<em class="sxd">${esc(X.asOf)}</em>` : ''}</div>` +
+    tabs + `<div class="wsub quiet">${esc(pick.why)}</div>` + rows + empty + more;
+}
 function watchSectionHtml() {
   const w = S.watch;
   const mk = marketsHtml();
@@ -254,7 +310,7 @@ function watchSectionHtml() {
     `<span>${esc(c.title)}</span> ${esc(c.from)} → <b>${esc(c.to)}</b><em>${esc(ago(c.at))}</em></button>`).join('');
   const changed = recent ? `<div class="wsub">What changed</div>${recent}` : '<div class="wsub quiet">No changes since the app started watching.</div>';
   const foot = `<div class="wfoot"><button data-wact="alerts" title="Choose which changes show a Windows toast, and release reminders">Alerts</button><button data-wact="refresh" title="Read the engines again now">Refresh</button>${w.at ? `<em title="${esc(new Date(w.at).toLocaleString())}">read ${esc(ago(w.at))}</em>` : ''}</div>`;
-  return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: w.readings.length, top: mk + rows + stress + outlook + breadth + changed + foot });
+  return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: w.readings.length, top: mk + rows + stress + outlook + breadth + spxScreensHtml() + changed + foot });
 }
 // "US · consensus 0% · previous 0.2%" -> "cons 0% · prev 0.2%"
 function consPrev(sub) {
@@ -528,17 +584,18 @@ function boardsSectionHtml() {
   const pick = B.boards.find(b => b.id === S.prefs.smBoard) || B.boards.find(b => b.rows.length) || B.boards[0];
   const tabs = `<div class="sbtabs">${B.boards.map(b => `<button class="sbt${b === pick ? ' on' : ''}" data-sboard="${esc(b.id)}" title="${esc(b.title + ' (' + b.total + ')')}">${esc(b.label)}<b>${b.total}</b></button>`).join('')}</div>`;
   const rows = pick.rows.map(r => {
-    const tip = r.t ? [r.t + (r.name ? ' · ' + r.name : ''), r.verdict ? r.verdict + ', score ' + r.value : 'score ' + r.value, r.sub, 'Click to open its chart. Ctrl+click for the full read.'].filter(Boolean).join('\n')
+    const tip = r.tip ? r.tip : r.t ? [r.t + (r.name ? ' · ' + r.name : ''), r.verdict ? r.verdict + ', score ' + r.value : 'score ' + r.value, r.sub, 'Click to open its chart. Ctrl+click for the full read.'].filter(Boolean).join('\n')
       : [r.name + ': mean score ' + r.value, r.sub, 'Click for every asset.'].join('\n');
-    const attrs = r.t ? `data-chart="${esc(r.t)}" data-href="${esc(B.href + '?t=' + encodeURIComponent(r.t))}"` : `data-href="${esc(B.href + '#fp-assets')}"`;
+    const attrs = r.t ? `data-chart="${esc(r.t)}" data-href="${esc(B.href + '?t=' + encodeURIComponent(r.t))}"` : r.chart ? `data-chart="${esc(r.chart)}" data-href="${esc(r.href || B.href)}" data-row="${esc(r.id || '')}"` : `data-href="${esc(B.href + '#fp-assets')}"`;
     return `<button class="sb tone-${esc(r.tone || 'none')}" ${attrs} title="${esc(tip)}"><i></i><span class="st">${esc(r.t || r.name)}</span>` +
       `<span class="sn">${esc(r.t ? r.name : '')}</span><span class="sv">${esc(r.value)}</span>${r.sub ? `<span class="ss">${esc(r.sub)}</span>` : ''}</button>`;
   }).join('');
+  const flowHead = pick.id === 'bonds' || pick.id === 'world' ? `<div class="wsub quiet">Money in or out over a month (creations less redemptions)${pick.id === 'world' ? ', United States first' : ''}</div>` : '';
   const empty = rows ? '' : `<div class="wsub quiet">${pick.id === 'turned' ? 'No stock turned to buying or selling on the engine\'s last run.' : 'The engine left this list empty today.'}</div>`;
   const more = pick.total > pick.rows.length ? `<button class="sbmore" data-href="${esc(B.href)}" title="Open the full lists">${pick.total - pick.rows.length} more on the page</button>` : '';
   const head = B.breadth ? `<div class="wsub quiet" title="${esc('Engine day ' + B.asOf)}">${esc(B.breadth)}</div>` : '';
   const foot = `<div class="wfoot"><button data-wact="boards-refresh" title="Read the engine again">Refresh</button>${B.asOf ? `<em title="${esc('Made ' + (B.generatedAt ? new Date(B.generatedAt).toLocaleString() : ''))}">engine day ${esc(B.asOf)}</em>` : ''}</div>`;
-  return sectionHtml('_boards', 'Smart money', 'flow', [], { keepEmpty: true, count: pick.total, top: head + tabs + rows + empty + more + foot });
+  return sectionHtml('_boards', 'Smart money', 'flow', [], { keepEmpty: true, count: pick.total, top: head + tabs + flowHead + rows + empty + more + foot });
 }
 // Sectors: each SPDR sector fund against the S&P 500 over the span picked; click opens its chart.
 const pts = (v) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(1);
@@ -556,7 +613,7 @@ function sectorsSectionHtml() {
     const w = v == null ? 0 : Math.round(Math.abs(v) / top * 50);
     const inner = span.id === '21' && r.inner ? `${r.inner.t} ${pts(r.inner.ex)} pts vs ${r.t} this month` : '';
     const tip = [`${r.t} · ${r.name}`, v == null ? `No reading for ${span.words}.` : `${pts(v)} percentage points against SPY over ${span.words}`, inner, r.close != null ? `Last close ${r.close}` : '', 'Click to open its chart. Ctrl+click for the sector research page.'].filter(Boolean).join('\n');
-    return `<button class="sb sx tone-${tone}" data-chart="${esc(r.t)}" data-href="${esc(X.href)}" title="${esc(tip)}"><i></i><span class="st">${esc(r.t)}</span><span class="sn">${esc(r.name)}</span>` +
+    return `<button class="sb sxw tone-${tone}" data-chart="${esc(r.t)}" data-href="${esc(X.href)}" title="${esc(tip)}"><i></i><span class="st">${esc(r.t)}</span><span class="sn">${esc(r.name)}</span>` +
       `<span class="sv">${v == null ? '' : esc(pts(v))}</span><span class="sxbar"><b class="${v != null && v < 0 ? 'neg' : 'pos'}" style="width:${w}%"></b></span></button>`;
   }).join('');
   const head = `<div class="wsub quiet">Against the S&amp;P 500, in percentage points</div>`;
@@ -625,6 +682,7 @@ function renderSidebar() {
   let h = `<button class="home-item" id="home-item" title="${esc(ix.home.title || 'Chart')} (Ctrl+H)">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`;
   h += watchSectionHtml();
   h += alarmsSectionHtml();
+  h += leverageSectionHtml();
   h += alertsSectionHtml();
   h += briefSectionHtml();
   h += boardsSectionHtml();
@@ -734,16 +792,98 @@ function fmtNum(v) {
   const a = Math.abs(v);
   return v.toLocaleString([], { maximumFractionDigits: a >= 1000 ? 2 : a >= 10 ? 2 : 3, minimumFractionDigits: a >= 1000 ? 2 : 0 });
 }
+// The bottom bar ticker (Khalid, 2026-12-13): "add all the important metrics from watch and all the important macro
+// metrics and it should keep moving slowly so that we fit a lot more there". The S&P 500 comes first, then the rates,
+// the Fed and money markets, the dollar and fear and greed, every Watch reading, the alarm blocks, leverage and the
+// return outlook, then the site's market tape (indexes, crypto, gold, oil, inflation and the rest). Flashing readings
+// flash here too. It scrolls at an easy reading pace, stops under the pointer, and keeps its place when figures refresh.
+const sgnTxt = (v, d = 2, unit = '%') => (v == null ? '' : (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(d) + unit);
+function tickerItems() {
+  const out = [], seen = new Set();
+  const add = (it) => { if (!it || !it.label || it.value == null || it.value === '') return; const k = it.label.toLowerCase(); if (seen.has(k)) return; seen.add(k); out.push(it); };
+  const tone = (v) => (v == null ? '' : v > 0 ? 'up' : v < 0 ? 'dn' : '');
+  const M = S.markets || {};
+  const R = M.rates || {};
+  if (M.spx) add({ label: 'S&P 500', value: M.spx.last.toLocaleString([], { maximumFractionDigits: 1, minimumFractionDigits: 1 }), chg: sgnTxt(M.spx.chg && M.spx.chg.d), tone: tone(M.spx.chg && M.spx.chg.d), chart: M.spx.chart, tip: 'S&P 500, change on the day' });
+  const rate = (label, x) => { if (x) add({ label, value: x.last.toFixed(2) + '%', chg: x.chg && x.chg.d != null ? sgnTxt(x.chg.d, 0, ' bp') : '', tone: tone(x.chg && x.chg.d), chart: x.chart, tip: label + ', change on the day in basis points' }); };
+  rate('US 1M', R.us1m); rate('4W bill', R.us4w); rate('US 2Y', R.us2y);
+  const y = M.spxYield;
+  if (y) add({ label: 'S&P yield', value: y.last.toFixed(2) + '%', chg: y.flash ? 'Treasuries at or above it' : '', flash: y.flash ? 3 : 0, chart: y.chart, tip: 'S&P 500 earnings yield (100 / P/E). It flashes when a Treasury yield reaches it.' });
+  rate('US 10Y', M.us10y); rate('US 30Y', R.us30y); rate('Junk yield', R.hy);
+  const f = M.fedBalance;
+  if (f) add({ label: 'Fed balance sheet', value: '$' + (f.last / 1000).toFixed(2) + 'T', chg: sgnTxt(f.yoyPct, 1) + ' yr', tone: tone(f.yoyPct), chart: f.chart, tip: `Fed balance sheet, ${sgnTxt(f.yoyB, 0, '')} billion from a year ago; ${f.pace}` });
+  const so = M.sofr;
+  if (so) add({ label: 'SOFR', value: so.last.toFixed(2) + '%', chg: so.flash ? 'Spike' : (so.dayBp ? sgnTxt(so.dayBp, 0, ' bp') : ''), flash: so.flash || 0, tone: tone(so.dayBp), chart: so.chart, tip: so.why || 'SOFR overnight' });
+  if (M.dxy) add({ label: 'Dollar index', value: M.dxy.last.toFixed(2), chg: sgnTxt(M.dxy.chg && M.dxy.chg.d), tone: tone(M.dxy.chg && M.dxy.chg.d), chart: M.dxy.chart, tip: 'Dollar index, change on the day' });
+  if (M.fg) add({ label: 'Fear & greed', value: String(Math.round(M.fg.value)), chg: M.fg.label || '', tip: 'Fear and greed gauge built in the app from five market inputs' });
+  const W = S.watch || {};
+  (W.readings || []).forEach(r => add({ label: r.title, value: r.value, flash: r.flash ? Math.min(4, r.flash | 0) : 0, toneWord: r.tone, href: r.href, tip: r.tip || r.title }));
+  const al = W.alarms;
+  if (al && al.blocks) al.blocks.forEach(b => add({ label: b.title + ' alarm', value: b.band, flash: b.level || 0, href: b.href, tip: (b.why || [])[0] || b.title }));
+  const lv = W.leverage;
+  if (lv) {
+    const m = lv.margin;
+    if (m) add({ label: 'Margin debt', value: '$' + (m.debtB == null ? '?' : m.debtB.toFixed(0)) + 'B', chg: sgnTxt(m.yoyPct, 1) + ' yr', tone: tone(m.yoyPct), flash: m.level || 0, href: m.href, tip: (m.why || []).join(' ') || 'FINRA margin debt' });
+    const fl = (sd) => (sd.flows.find(x => x.k === 'm1') || {});
+    const pf = (sd) => (sd.perf.find(x => x.k === 'm1') || {});
+    [lv.bull, lv.bear].forEach(sd => add({ label: sd.key === 'bull' ? '3x bull money 1M' : '3x inverse money 1M', value: fl(sd).text || '–', chg: pf(sd).v == null ? '' : 'returned ' + pf(sd).text, tone: tone(pf(sd).v), href: lv.href, tip: sd.name + ': money in or out over a month and the month\'s return' }));
+  }
+  const spx = W.spx;
+  if (spx && spx.lists) {
+    // the day's biggest S&P 500 faller, and how many large members sit at their highs, lows, near a ceiling, on a floor
+    const L = (id) => spx.lists.find(l => l.id === id);
+    const d = L('dump_d1');
+    if (d && d.rows[0]) add({ label: 'Biggest S&P faller', value: d.rows[0].t + ' ' + d.rows[0].value, chg: '', toneWord: 'bad', chart: d.rows[0].t, tip: (d.rows[0].name || d.rows[0].t) + ': the largest fall today among the 200 largest S&P 500 members' });
+    [['highs', 'S&P at highs', 'good'], ['lows', 'S&P at lows', 'bad'], ['ceiling', 'Near a ceiling', 'warn'], ['floor', 'With a floor', 'good'], ['dbl_bottom', 'Double bottoms', 'good'], ['dbl_top', 'Double tops', 'bad']].forEach(([id, label, tn]) => {
+      const l = L(id);
+      if (l) add({ label, value: String(l.total), chg: l.rows[0] ? 'first ' + l.rows[0].t : '', toneWord: l.total ? tn : '', tip: l.title + ': ' + l.why });
+    });
+  }
+  (S.tape && S.tape.items || []).forEach(it => {
+    const lab = String(it.label || '');
+    if (/^(spx|s&p 500|sp500)$/i.test(lab) && seen.has('s&p 500')) return;
+    if (/^us10y$/i.test(lab) && seen.has('us 10y')) return;
+    add({ label: lab, value: it.display || fmtNum(it.value), chg: it.chg == null ? '' : sgnTxt(it.chg), tone: tone(it.chg), chart: it.chart,
+      tip: [it.definition || it.label, it.source ? 'Source: ' + it.source : '', it.observed ? 'As of ' + new Date(it.observed).toLocaleString() : ''].filter(Boolean).join('\n') });
+  });
+  return out;
+}
+const TICKER_PX_PER_S = 34;
 function renderTape() {
   const el = $('#st-tape');
-  const items = (S.tape && S.tape.items) || [];
-  if (!items.length) { el.innerHTML = ''; return; }
-  el.innerHTML = items.map(it => {
-    const chg = it.chg == null ? '' : `<i class="${it.chg > 0 ? 'up' : it.chg < 0 ? 'dn' : ''}">${it.chg > 0 ? '+' : ''}${it.chg.toFixed(2)}%</i>`;
-    const tip = [it.definition || it.label, it.source ? 'Source: ' + it.source : '', it.observed ? 'As of ' + new Date(it.observed).toLocaleString() : '', it.chart ? 'Click to chart ' + it.chart + ' in a new tab' : ''].filter(Boolean).join('\n');
-    return `<button class="tp${it.chart ? ' go' : ''}"${it.chart ? ` data-chart="${esc(it.chart)}"` : ''} title="${esc(tip)}"><span>${esc(it.label)}</span><b>${esc(it.display || fmtNum(it.value))}</b>${chg}</button>`;
-  }).join('');
+  const items = tickerItems();
+  if (!items.length) { el.innerHTML = ''; S.tickerHtml = ''; return; }
+  const one = items.map(it => {
+    const go = it.chart ? ` data-chart="${esc(it.chart)}"` : it.href ? ` data-href="${esc(it.href)}"` : '';
+    const tw = it.toneWord ? ` tone-${esc(it.toneWord)}` : '';
+    const tip = [it.tip, it.chart ? 'Click to chart ' + it.chart + ' in a new tab' : it.href ? 'Click to open its page' : ''].filter(Boolean).join('\n');
+    return `<button class="tp${go ? ' go' : ''}${tw}${it.flash ? ' wflash wf' + it.flash + ' tpfl' : ''}"${go} title="${esc(tip)}"><span>${esc(it.label)}</span><b>${esc(String(it.value))}</b>${it.chg ? `<i class="${it.tone || ''}">${esc(it.chg)}</i>` : ''}</button>`;
+  }).join('<span class="tpsep">·</span>');
+  if (one === S.tickerHtml) return;
+  S.tickerHtml = one;
+  let frac = 0;
+  if (S.tickerAnim && S.tickerAnim.effect) {
+    const d = S.tickerAnim.effect.getTiming().duration;
+    frac = d ? ((S.tickerAnim.currentTime || 0) % d) / d : 0;
+    S.tickerAnim.cancel();
+  }
+  el.innerHTML = `<div class="tkr"><div class="tkrow">${one}<span class="tpsep">·</span></div><div class="tkrow" aria-hidden="true">${one}<span class="tpsep">·</span></div></div>`;
+  el.dataset.items = String(items.length);
+  const track = el.firstElementChild, row = track.firstElementChild;
+  const w = row.getBoundingClientRect().width;
+  const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!w || still || !track.animate) { S.tickerAnim = null; return; }
+  const duration = Math.max(20000, (w / TICKER_PX_PER_S) * 1000);
+  S.tickerAnim = track.animate([{ transform: 'translateX(0)' }, { transform: `translateX(-${w}px)` }], { duration, iterations: Infinity });
+  S.tickerAnim.currentTime = frac * duration;
+  if (S.tickerPaused) S.tickerAnim.pause();
 }
+document.addEventListener('mouseover', (e) => { if (e.target.closest && e.target.closest('#st-tape') && S.tickerAnim && !S.tickerPaused) { S.tickerPaused = true; S.tickerAnim.pause(); } });
+document.addEventListener('mouseout', (e) => {
+  if (!e.target.closest || !e.target.closest('#st-tape')) return;
+  if (e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('#st-tape')) return;
+  S.tickerPaused = false; if (S.tickerAnim) S.tickerAnim.play();
+});
 
 function applyPrefs() {
   document.body.classList.toggle('side-collapsed', !!S.prefs.sidebarCollapsed);
@@ -779,6 +919,8 @@ document.addEventListener('click', (e) => {
   if (tgt.closest('.paask')) return;
   const wsr = tgt.closest('.wsr');
   if (wsr) { if (tgt.closest('.wsx')) jh.removeWorkspace(wsr.dataset.ws); else jh.openWorkspace(wsr.dataset.ws); return; }
+  const sxt = tgt.closest('.sbt[data-sxtab]');
+  if (sxt) { S.spxTab = sxt.dataset.sxtab; try { localStorage.setItem('jh-spx-tab', S.spxTab); } catch (err) { /* private storage */ } renderSidebar(); return; }
   const sbt = tgt.closest('.sbt[data-sboard]');
   if (sbt) { S.prefs.smBoard = sbt.dataset.sboard; jh.setBoard(sbt.dataset.sboard); renderSidebar(); return; }
   const mkh = tgt.closest('.mkh[data-chart], .srb[data-chart], .srp[data-chart], .ev[data-chart]');
@@ -795,7 +937,7 @@ document.addEventListener('click', (e) => {
   if (sb && !(e.ctrlKey || e.metaKey)) { jh.newChart(sb.dataset.chart); return; }
   const bc = tgt.closest('.wr.br[data-chart]');
   if (bc && !(e.ctrlKey || e.metaKey)) { jh.newChart(bc.dataset.chart); return; }
-  const wh = tgt.closest('.al[data-href], .cr[data-href], .wr[data-href], .wb[data-href], .ro[data-href], .wc[data-href], .ev[data-href], .evl[data-href], .sb[data-href], .sbmore[data-href]');
+  const wh = tgt.closest('.al[data-href], .tp[data-href], .lvm[data-href], .lvs[data-href], .cr[data-href], .wr[data-href], .wb[data-href], .ro[data-href], .wc[data-href], .ev[data-href], .evl[data-href], .sb[data-href], .sbmore[data-href]');
   if (wh) { jh.open({ type: 'page', href: wh.dataset.href }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   if (tgt.closest('.wsask')) return;
   const fp = tgt.closest('#fav-picker');
@@ -930,12 +1072,12 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
   jh.onTabs((t) => { S.tabs = t; renderTabs(); });
   jh.onIndex((x) => { S.index = x.index; S.source = x.source; renderSidebar(); renderStatus(); });
   jh.onPrefs((p) => { const favChanged = JSON.stringify([p.favorites, p.favColors, p.favFilter, p.recent, p.workspaces]) !== JSON.stringify([S.prefs.favorites, S.prefs.favColors, S.prefs.favFilter, S.prefs.recent, S.prefs.workspaces]); S.prefs = p; applyPrefs(); if (favChanged) renderSidebar(); });
-  jh.onWatch((w) => { S.watch = w; renderSidebar(); });
+  jh.onWatch((w) => { S.watch = w; renderSidebar(); renderTape(); });
   jh.onTape((t) => { S.tape = t; renderTape(); });
   jh.onAlerts((a) => { S.alerts = a; renderSidebar(); });
   jh.onBoards((b) => { S.boards = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onStockRead((x) => { S.stockRead = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
-  jh.onMarkets((x) => { S.markets = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
+  jh.onMarkets((x) => { S.markets = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); renderTape(); });
   jh.onSectors((x) => { S.sectors = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onBrief((b) => { S.brief = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onPaAsk((q) => { S.paAsk = q || {}; S.wsAsk = false; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_alerts')) { jh.setSection('_alerts', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_alerts'); } renderSidebar(); const f = document.querySelector('.paask'); if (f) f.scrollIntoView({ block: 'nearest' }); });

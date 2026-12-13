@@ -8,6 +8,8 @@ const TAPE_DOC = 'data/market-tape.json';
 const CALENDAR_DOC = 'data/catalyst-calendar.json';
 const { chartFor } = require('../shared/calchart');
 const AL = require('./alarms');
+const LV = require('./leverage');
+const SX = require('./spxwatch');
 const WATCH_DOCS = {
   canary: 'data/canary-warroom.json',
   crisis: 'data/crisis-score.json',
@@ -376,6 +378,8 @@ class Watcher {
     }
     if (docs.turns) this.checkTurns(docs.turns);
     await this.refreshAlarms();
+    await this.refreshLeverage();
+    await this.refreshSpx();
     this.watch.readings = list;
     this.watch.log = this.store.get('watchLog') || [];
     this.watch.at = new Date(this.now()).toISOString();
@@ -401,6 +405,23 @@ class Watcher {
     }
     this.watch.alarms = al;
     return al;
+  }
+  // The Leverage section: margin debt and 3x bull and inverse funds, from the leverage pulse.
+  async refreshLeverage() {
+    let doc = null;
+    try { doc = await this.fetchDoc(LV.LEVERAGE_DOC); } catch (e) { doc = null; }
+    const lv = LV.leverageFrom(doc);
+    if (lv) this.watch.leverage = lv;
+    return lv;
+  }
+  // S&P 500 screens inside Watch: the largest members dumping, at lows and highs, near a ceiling, with a floor, candles,
+  // Bollinger bands and double bottoms and tops, from the S&P 500 Watch engine.
+  async refreshSpx() {
+    let doc = null;
+    try { doc = await this.fetchDoc(SX.SPX_DOC); } catch (e) { doc = null; }
+    const sx = SX.spxFrom(doc);
+    if (sx) this.watch.spx = sx;
+    return sx;
   }
   checkTurns(doc) {
     const r = newTurns(doc, this.store.get('turnsSeen'));

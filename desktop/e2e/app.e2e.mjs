@@ -346,7 +346,7 @@ try {
     check('a chart the engines have no read on has no section', !!gone && (await shell.locator('.bhead').count()) === 0);
 
     // ---- Smart money boards: the engine's daily lists in the menu; a row opens its chart ----
-    const bd = await until(async () => { const b = await T((t) => t.boards()); return b && b.boards && b.boards.length === 5 && b.boards.some(x => x.rows.length) ? b : null; }, 30000, 1000);
+    const bd = await until(async () => { const b = await T((t) => t.boards()); return b && b.boards && b.boards.length === 7 && b.boards.some(x => x.rows.length) ? b : null; }, 30000, 1000);
     report.boards = bd && { asOf: bd.asOf, breadth: bd.breadth, boards: bd.boards.map(x => `${x.id} ${x.total}: ${x.rows.slice(0, 3).map(r => (r.t || r.name) + ' ' + r.value).join(', ')}`) };
     check('the smart money boards load from the live engine', !!bd && !!bd.asOf && /stocks buying/.test(bd.breadth), report.boards);
     await sleep(500);
@@ -362,6 +362,22 @@ try {
     await shell.locator('.sbt[data-sboard="assets"]').click();
     await sleep(300);
     check('the Assets list reads every asset class', (await shell.locator('.sb[data-href*="fp-assets"]').count()) > 0);
+    // Bonds: bills, short, 10-year and long Treasuries, corporate and junk bonds; World: money into each region, US first
+    const bb = bd && bd.boards.find(x => x.id === 'bonds');
+    const wb = bd && bd.boards.find(x => x.id === 'world');
+    report.bondBoard = bb && bb.rows.map(r => `${r.name} ${r.value} (${r.sub})`);
+    report.worldBoard = wb && wb.rows.map(r => `${r.name} ${r.value} (${r.sub})`);
+    const bondNames = bb ? bb.rows.map(r => r.name) : [];
+    check('the Bonds list covers short and long Treasuries, corporate and junk bonds', ['Short Treasuries', 'Long Treasuries', 'Corporate bonds', 'Junk bonds'].every(n => bondNames.includes(n)) && bb.rows.every(r => typeof r.m1 === 'number'), report.bondBoard);
+    check('the World list starts with the United States and covers every region', !!wb && wb.rows[0].id === 'us' && ['eu', 'jp', 'kr', 'hk', 'dev', 'em', 'fm'].every(id => wb.rows.some(r => r.id === id)) && wb.rows.every(r => typeof r.m1 === 'number'), report.worldBoard);
+    await shell.locator('.sbt[data-sboard="bonds"]').click();
+    await sleep(300);
+    check('the Bonds tab draws its rows', (await shell.locator('.sb[data-row="ust_30y"]').count()) === 1);
+    await windowShot('13b-smart-money-bonds');
+    await shell.locator('.sbt[data-sboard="world"]').click();
+    await sleep(300);
+    check('the World tab draws its rows, United States first', (await shell.locator('.sb[data-row]').first().getAttribute('data-row')) === 'us');
+    await windowShot('13c-smart-money-world');
 
     // ---- Ctrl+K finds stocks and funds by name: "nvidia" -> NVDA, "gold miners" -> GDX ----
     const sx = await until(async () => { const x = await T((t) => t.symbols()); return x && x.count > 3000 ? x : null; }, 30000, 1000);
@@ -438,7 +454,7 @@ try {
     report.watchRows = rowNames;
     const ix = (n) => rowNames.findIndex(t => t.trim() === n);
     check('the S&P 500 yield and the short rates sit above the 10-year, the 30-year and junk bonds under it', ix('S&P 500 yield') >= 0 && ix('US 1-month') < ix('US 10-year') && ix('S&P 500 yield') < ix('US 10-year') && ix('US 10-year') < ix('US 30-year') && ix('US 30-year') < ix('Junk bond yield') && ix('Junk bond yield') < ix('Fed balance sheet') && ix('Fed balance sheet') < ix('SOFR overnight'), rowNames);
-    check('the S&P 500 yield flashes exactly when a Treasury yield is at or above it', !!(mkt && mkt.spxYield) && (await shell.locator('.mk .mkh.mkfl').count()) === (mkt.spxYield.flash ? 1 : 0), report.spxYield);
+    check('the S&P 500 yield flashes exactly when a Treasury yield is at or above it', !!(mkt && mkt.spxYield) && (await shell.locator('.mk .mkh.mkfl', { hasText: 'S&P 500 yield' }).count()) === (mkt.spxYield.flash ? 1 : 0), report.spxYield);
     await shell.locator('.sec[data-sec="_watch"]').scrollIntoViewIfNeeded();
     await windowShot('16-watch-markets');
     await sideClick(shell.locator('.mkh[data-chart="SPX"]').first());
@@ -459,6 +475,52 @@ try {
     await sideClick(shell.locator('.sec[data-sec="_alarms"] .al[data-alarm="stress"]'));
     const alTab = await until(async () => { const s = await T((t) => t.tabs()); const a = s.tabs.find(x => x.id === s.active); return a && /alarm-board/i.test(a.url) ? a : null; }, 20000);
     check('clicking an alarm block opens the alarm board page', !!alTab, alTab && alTab.url);
+
+    // ---- Leverage (Khalid 2026-12-13): FINRA margin debt, money into 3x bull and 3x inverse funds and their returns ----
+    const lvw = await until(async () => { const x = await T((t) => t.watch()); return x && x.leverage ? x.leverage : null; }, 45000, 1500);
+    report.leverage = lvw && { headline: lvw.headline, margin: lvw.margin && [lvw.margin.month, lvw.margin.debtB, lvw.margin.yoyPct, lvw.margin.pace, lvw.margin.since, lvw.margin.spark.length],
+      bull: [lvw.bull.n, lvw.bull.aumB, lvw.bull.flows.map(f => f.label + ' ' + f.text).join(', '), lvw.bull.perf.map(f => f.label + ' ' + f.text).join(', ')],
+      bear: [lvw.bear.n, lvw.bear.aumB, lvw.bear.flows.map(f => f.label + ' ' + f.text).join(', '), lvw.bear.perf.map(f => f.label + ' ' + f.text).join(', ')], lean: lvw.lean };
+    check('the Leverage section reads FINRA margin debt with its year change, back to the 1990s', !!(lvw && lvw.margin && lvw.margin.debtB > 100 && typeof lvw.margin.yoyPct === 'number' && lvw.margin.since < '2000'), report.leverage);
+    check('the Leverage section reads money into 3x bull and 3x inverse funds and how they performed', !!(lvw && lvw.bull.n >= 10 && lvw.bear.n >= 5 && lvw.bull.flows.some(f => f.m != null) && lvw.bear.flows.some(f => f.m != null) && lvw.bull.perf.some(p => p.v != null) && lvw.bear.perf.some(p => p.v != null)), report.leverage);
+    await sleep(500);
+    const lvBlocks = await shell.locator('.sec[data-sec="_leverage"] [data-lev]').count();
+    check('the side bar draws margin debt, 3x bull funds and 3x inverse funds', lvBlocks === 3, { lvBlocks });
+    await shell.locator('.sec[data-sec="_leverage"]').scrollIntoViewIfNeeded();
+    await windowShot('16c-leverage');
+
+    // ---- S&P 500 screens inside Watch (Khalid 2026-12-13): dumping, lows, highs, ceiling, floor, candles, bands, doubles ----
+    const spx5 = await until(async () => { const w = await T((t) => t.watch()); return w && w.spx && w.spx.lists && w.spx.lists.length >= 13 ? w.spx : null; }, 30000, 1000);
+    report.spx = spx5 && { asOf: spx5.asOf, screened: spx5.screened, lists: spx5.lists.map(l => `${l.id} ${l.total}: ${l.rows.slice(0, 3).map(r => r.t + ' ' + r.value).join(', ')}`) };
+    const sxIds = spx5 ? spx5.lists.map(l => l.id) : [];
+    check('the S&P 500 screens load from the live engine with every screen', !!spx5 && spx5.screened >= 150 &&
+      ['dump_d1', 'dump_w1', 'dump_m1', 'lows', 'highs', 'ceiling', 'floor', 'big_candles', 'small_candles', 'bb_tight', 'bb_stretched', 'dbl_bottom', 'dbl_top'].every(id => sxIds.includes(id)) &&
+      spx5.lists.find(l => l.id === 'dump_m1').rows.length > 0, report.spx);
+    await sideClick(shell.locator('.sbt[data-sxtab="dbl_bottom"]'));
+    await sleep(300);
+    const dbN = spx5 ? spx5.lists.find(l => l.id === 'dbl_bottom').rows.length : 0;
+    check('a screen tab shows its stocks in Watch', (await shell.locator('.sb.sxw[data-chart]').count()) === dbN, dbN);
+    await windowShot('16e-sp500-screens');
+    await sideClick(shell.locator('.sbt[data-sxtab="dump_d1"]'));
+    await sleep(300);
+
+    // ---- The bottom bar ticker (Khalid 2026-12-13): every Watch and macro reading, S&P 500 first, scrolling slowly ----
+    await sleep(1500);
+    const tk = await shell.evaluate(() => {
+      const el = document.querySelector('#st-tape');
+      const row = el && el.querySelector('.tkrow');
+      const labels = row ? [...row.querySelectorAll('.tp span')].map(x => x.textContent.trim()) : [];
+      const track = el && el.querySelector('.tkr');
+      const anims = track && track.getAnimations ? track.getAnimations() : [];
+      const t0 = anims[0] ? anims[0].currentTime : null;
+      return { n: labels.length, first: labels[0], labels: labels.slice(0, 60), running: anims.length > 0 && anims[0].playState === 'running', t0 };
+    });
+    await sleep(2000);
+    const t1 = await shell.evaluate(() => { const tr = document.querySelector('#st-tape .tkr'); const a = tr && tr.getAnimations ? tr.getAnimations()[0] : null; return a ? a.currentTime : null; });
+    report.ticker = { ...tk, moved: tk.t0 != null && t1 != null ? Math.round(t1 - tk.t0) : null };
+    check('the bottom bar ticker starts with the S&P 500 and carries the Watch and macro readings', tk.first === 'S&P 500' && tk.n >= 25 && ['US 10Y', 'SOFR', 'Fed balance sheet', 'Margin debt'].every(l => tk.labels.includes(l)), report.ticker);
+    check('the bottom bar ticker keeps moving', tk.running && t1 > tk.t0, report.ticker);
+    await windowShot('16d-ticker');
 
     // ---- Coming up: every release opens its chart (CPI -> FRED:CPIAUCSL, the Fed -> fed funds, a ticker -> the stock) ----
     const upw = await T((t) => t.watch());

@@ -17,6 +17,28 @@ const BOARDS = [
   { id: 'selling', label: 'Selling', title: 'Several kinds of smart money selling together (the engine\'s confluence list)' },
   { id: 'insiders', label: 'Insiders', title: 'Company insiders buying their own stock' },
   { id: 'assets', label: 'Assets', title: 'Every asset class: gold and metals, energy, farm goods, crypto, indices, bonds, currencies' },
+  { id: 'bonds', label: 'Bonds', title: 'Treasury bills, short, 10-year and long Treasuries, corporate and junk bonds: money in or out of their funds and the smart money read' },
+  { id: 'world', label: 'World', title: 'Money flowing into the US, Europe, Japan, Korea, Hong Kong and China, developed, emerging and frontier markets, through their US-listed funds' },
+];
+const ASSETS_DOC = 'data/smart-money-footprints/assets.json';
+const ETFS_DOC = 'data/smart-money-footprints/etfs.json';
+// Khalid, 2026-12-13: "In smart money you should also add corp bonds, long term treasuries and short term treasuries,
+// junk bonds ... Also add global capital flows ... how much money flowing into USA, EU, Japan, korea, hong kong,
+// developped world, emerging markets, frontier markets."
+const BOND_ORDER = ['tbills', 'ust_2y', 'ust_10y', 'ust_30y', 'ig_credit', 'hy_credit', 'tips', 'loans', 'mbs', 'munis', 'em_debt'];
+const BOND_NAMES = { tbills: 'Treasury bills', ust_2y: 'Short Treasuries', ust_10y: '10-year Treasuries', ust_30y: 'Long Treasuries', ig_credit: 'Corporate bonds',
+  hy_credit: 'Junk bonds', tips: 'Inflation-protected', loans: 'Leveraged loans', mbs: 'Mortgage bonds', munis: 'Municipal bonds', em_debt: 'Emerging market bonds' };
+// Regions through their US-listed funds. US-listed frontier funds closed (FM in 2024), so frontier is read through
+// the frontier countries that still have one: Vietnam and Argentina.
+const REGIONS = [
+  { id: 'us', name: 'United States', chart: 'SPY', funds: ['SPY', 'VOO', 'IVV', 'VTI', 'SPLG', 'ITOT', 'SCHB', 'QQQ', 'IWM', 'DIA'] },
+  { id: 'eu', name: 'Europe', chart: 'VGK', funds: ['VGK', 'IEUR', 'EZU', 'FEZ', 'HEDJ', 'IEV', 'EWG', 'EWU', 'EWQ', 'EWI', 'EWP', 'EWL', 'EWN', 'EWD'] },
+  { id: 'jp', name: 'Japan', chart: 'EWJ', funds: ['EWJ', 'BBJP', 'DXJ', 'FLJP', 'HEWJ', 'JPXN', 'DBJP'] },
+  { id: 'kr', name: 'Korea', chart: 'EWY', funds: ['EWY', 'FLKR'] },
+  { id: 'hk', name: 'Hong Kong and China', chart: 'EWH', funds: ['EWH', 'FXI', 'MCHI', 'KWEB', 'GXC', 'FLCH', 'CQQQ'] },
+  { id: 'dev', name: 'Developed outside the US', chart: 'VEA', funds: ['VEA', 'IEFA', 'EFA', 'SCHF', 'SPDW', 'IDEV', 'EFG', 'EFV'] },
+  { id: 'em', name: 'Emerging markets', chart: 'IEMG', funds: ['IEMG', 'VWO', 'EEM', 'SPEM', 'SCHE', 'AVEM', 'EMXC', 'FNDE'] },
+  { id: 'fm', name: 'Frontier markets', chart: 'VNM', funds: ['VNM', 'ARGT'], note: 'read through Vietnam and Argentina funds' },
 ];
 
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : null);
@@ -76,8 +98,66 @@ function assetRows(doc) {
   }).filter(Boolean);
 }
 
+
+const flowText = (v) => (v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + money(Math.abs(v)));
+const flowTone = (m, base) => (m == null || !base ? 'warn' : m / base > 0.005 ? 'good' : m / base < -0.005 ? 'bad' : 'warn');
+
+// Bond markets from the asset read: money in or out of their funds over a week and a month, the score, the main funds.
+function bondRows(doc) {
+  const ms = doc && Array.isArray(doc.markets) ? doc.markets.filter(m => m && m.cls === 'bonds') : [];
+  const byId = {};
+  ms.forEach(m => { byId[m.id] = m; });
+  return BOND_ORDER.filter(id => byId[id]).map(id => {
+    const m = byId[id];
+    const etfs = Array.isArray(m.etfs) ? m.etfs : [];
+    const sum = (k) => { const v = etfs.map(e => num(e[k])).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+    const w5 = sum('w5'), w20 = sum('w20'), aum = sum('aum');
+    const score = num(m.score), verdict = str(m.verdict).toUpperCase();
+    const top = etfs.slice(0, 3).map(e => `${str(e.t)} ${flowText(num(e.w20))}`).join(', ');
+    const flowsWhy = m.legs && m.legs.flows ? str(m.legs.flows.why) : '';
+    return {
+      id, name: BOND_NAMES[id] || str(m.name), chart: etfs[0] ? str(etfs[0].t) : '', href: PAGE + '#fp-assets',
+      value: flowText(w20), m1: w20, w1: w5, aum, score, verdict: sentence(verdict), tone: flowTone(w20, aum),
+      sub: [`1W ${flowText(w5)}`, score != null ? `score ${scoreText(score)}${verdict ? ' ' + sentence(verdict).toLowerCase() : ''}` : '', top].filter(Boolean).join(' · '),
+      tip: [`${str(m.name)}: ${flowText(w20)} over a month and ${flowText(w5)} over a week into its ${etfs.length} largest funds (${money(aum)} held).`,
+        score != null ? `Smart money read ${scoreText(score)} (${sentence(verdict).toLowerCase() || 'mixed'}).` : '', flowsWhy ? 'Flows: ' + flowsWhy : '',
+        Object.entries(m.legs || {}).filter(([k]) => k !== 'flows').map(([k, l]) => `${k}: ${str(l && l.why)}`).filter(x => !/: $/.test(x)).join('\n'),
+        'Click to chart ' + (etfs[0] ? etfs[0].t : 'its main fund') + '. Ctrl+click for every asset.'].filter(Boolean).join('\n'),
+    };
+  });
+}
+
+// Regions from the ETF table: money in or out over a day, a week, a month and three months, summed over their funds.
+function worldRows(doc) {
+  const cols = doc && Array.isArray(doc.columns) ? doc.columns : [];
+  const ix = {};
+  cols.forEach((c, i) => { ix[c] = i; });
+  const rows = {};
+  (doc && Array.isArray(doc.rows) ? doc.rows : []).forEach(r => { rows[r[ix.t]] = r; });
+  if (ix.t == null || !Object.keys(rows).length) return [];
+  const get = (r, k) => (ix[k] == null ? null : num(r[ix[k]]));
+  return REGIONS.map(g => {
+    const have = g.funds.filter(t => rows[t]);
+    if (!have.length) return null;
+    const sum = (k) => { const v = have.map(t => get(rows[t], k)).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+    const cover = (k) => have.filter(t => get(rows[t], k) != null).length;
+    const aum = sum('aum'), d1 = sum('w1'), w1 = sum('w5'), m1 = sum('w20');
+    const m3 = cover('w60') >= Math.max(1, Math.ceil(have.length / 2)) ? sum('w60') : null;
+    const funds = have.map(t => ({ t, m1: get(rows[t], 'w20'), aum: get(rows[t], 'aum') })).sort((a, b) => (b.aum || 0) - (a.aum || 0));
+    const top = funds.slice(0, 3).map(f => `${f.t} ${flowText(f.m1)}`).join(', ');
+    return {
+      id: g.id, name: g.name, chart: g.chart, href: PAGE + '#fp-flows', value: flowText(m1), d1, w1, m1, m3, aum, tone: flowTone(m1, aum),
+      sub: [`1W ${flowText(w1)}`, m3 != null ? `3M ${flowText(m3)}` : '', aum ? `${money(aum)} held` : '', top].filter(Boolean).join(' · '),
+      tip: [`${g.name}: ${flowText(m1)} over a month into its US-listed funds (${have.length} funds, ${money(aum)} held${g.note ? '; ' + g.note : ''}).`,
+        `Day ${flowText(d1)}, week ${flowText(w1)}${m3 != null ? ', three months ' + flowText(m3) : ''}.`,
+        'Money in or out is creations less redemptions.', 'Funds: ' + funds.map(f => `${f.t} ${flowText(f.m1)}`).join(', '),
+        'Click to chart ' + g.chart + '. Ctrl+click for every fund\'s flows.'].join('\n'),
+    };
+  }).filter(Boolean);
+}
+
 // The menu's state: the market's breadth line and every board's first rows.
-function buildBoards(doc) {
+function buildBoards(doc, extra = {}) {
   if (!doc || typeof doc !== 'object' || !doc.boards) return null;
   const b = doc.boards;
   const fp = doc.market && doc.market.footprints;
@@ -89,10 +169,12 @@ function buildBoards(doc) {
     selling: (b.confluence_selling || []).map(r => stockRow(r)).filter(Boolean),
     insiders: insiderRows(b),
     assets: assetRows(doc),
+    bonds: bondRows(extra.assets),
+    world: worldRows(extra.etfs),
   };
   return {
     asOf: str(doc.as_of), generatedAt: str(doc.generated_at), breadth,
-    boards: BOARDS.map(x => ({ ...x, total: rows[x.id].length, rows: rows[x.id].slice(0, ROWS) })),
+    boards: BOARDS.map(x => ({ ...x, total: rows[x.id].length, rows: rows[x.id].slice(0, x.id === 'bonds' ? 11 : ROWS) })),
     href: PAGE,
   };
 }
@@ -129,7 +211,11 @@ class SmartBoards {
   async refresh() {
     const doc = await this.fetchDoc(DOC);
     if (!doc) { this.log('boards: no document'); return this.current; }
-    const next = buildBoards(doc);
+    const extra = {};
+    for (const [k, key] of [['assets', ASSETS_DOC], ['etfs', ETFS_DOC]]) {
+      try { extra[k] = await this.fetchDoc(key); } catch (e) { extra[k] = null; }
+    }
+    const next = buildBoards(doc, extra);
     if (!next) return this.current;
     next.at = this.now();
     this.current = next;
@@ -159,4 +245,4 @@ class SmartBoards {
   }
 }
 
-module.exports = { SmartBoards, buildBoards, turnsFor, stockRow, assetRows, BOARDS, DOC, PAGE };
+module.exports = { SmartBoards, buildBoards, turnsFor, stockRow, assetRows, bondRows, worldRows, REGIONS, BOARDS, DOC, PAGE, ASSETS_DOC, ETFS_DOC };

@@ -26,7 +26,7 @@ test('boards: breadth line, every board, rows in the engine order', () => {
   const b = B.buildBoards(DOC);
   assert.strictEqual(b.breadth, '28% of stocks buying, 22% selling');
   assert.strictEqual(b.asOf, '2026-12-10');
-  assert.deepStrictEqual(b.boards.map(x => x.id), ['turned', 'buying', 'selling', 'insiders', 'assets']);
+  assert.deepStrictEqual(b.boards.map(x => x.id), ['turned', 'buying', 'selling', 'insiders', 'assets', 'bonds', 'world']);
   const by = Object.fromEntries(b.boards.map(x => [x.id, x]));
   // turned: buying and selling together, biggest company first, with the score it came from
   assert.deepStrictEqual(by.turned.rows.map(r => r.t), ['FTNT', 'BAD', 'CWT']);

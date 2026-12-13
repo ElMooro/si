@@ -254,7 +254,13 @@ body.side-collapsed .bn, body.side-collapsed .bnh, body.side-collapsed .sxbar { 
 .paask button { font-size: 12px; color: #08110b; background: var(--acc); border-radius: 4px; padding: 3px 10px; font-weight: 600; }
 
 /* ---------- the market strip in the status bar ---------- */
-#st-tape { display: flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; white-space: nowrap; mask-image: linear-gradient(90deg, #000 92%, transparent); }
+#st-tape { display: flex; align-items: center; min-width: 0; overflow: hidden; white-space: nowrap; mask-image: linear-gradient(90deg, transparent, #000 2%, #000 96%, transparent); }
+.tkr { display: flex; flex: none; will-change: transform; }
+.tkrow { display: flex; flex: none; align-items: center; gap: 2px; }
+.tpsep { color: var(--line2); padding: 0 2px; flex: none; }
+.tp.tpfl b, .tp.tpfl span { color: #ff8a8a; }
+.tp.tone-bad b { color: #ff8a8a; } .tp.tone-good b { color: #4ade80; } .tp.tone-warn b { color: #fde047; }
+@media (prefers-reduced-motion: reduce) { #st-tape { overflow-x: auto; } }
 #st-page { max-width: 22vw; }
 .tp { display: inline-flex; align-items: baseline; gap: 5px; flex: none; padding: 1px 7px; border-radius: 4px; color: var(--tx3); cursor: default; font-size: 11.5px; }
 .tp.go { cursor: pointer; }
@@ -418,3 +424,25 @@ body.side-collapsed .sr { display: none; }
 .alb2 { font-size: 9.5px; letter-spacing: .4px; min-width: 56px; text-align: right; color: #86efac; }
 .alp.hot .aln, .alp.hot .alv, .alp.hot .alb2 { color: #ffb3b3; } .alp.hot .alb2 { font-weight: 700; }
 .alm { font-size: 10.5px; color: var(--tx3); margin-top: 2px; }
+
+/* Leverage: margin debt (flashes when its year change ranks in the top 15% since 1997), 3x bull and 3x inverse funds. */
+.lvm, .lvs { display: block; width: 100%; padding: 6px 8px 6px 12px; margin: 2px 0; border-radius: 6px; text-align: left; border-left: 3px solid #64748b; }
+.lvm:hover, .lvs:hover { background: var(--bg2); }
+.lvs.bull { border-left-color: #22c55e; } .lvs.bear { border-left-color: #f87171; }
+.lvv { font-size: 12px; font-variant-numeric: tabular-nums; color: var(--tx); font-weight: 600; }
+.lvr { display: flex; gap: 10px; font-size: 11px; color: var(--tx3); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.lvr .up { color: #4ade80; } .lvr .dn { color: #f87171; }
+.lvsp { width: 100%; height: 22px; display: block; margin-top: 3px; }
+.lvsp polyline { fill: none; stroke: #60a5fa; stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+.lvm.wflash .lvsp polyline { stroke: #ff8a8a; }
+.lvl { font-size: 9.5px; letter-spacing: .5px; text-transform: uppercase; color: var(--tx3); margin-top: 4px; }
+.lvg { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; }
+.lvc { display: flex; flex-direction: column; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--tx2); }
+.lvc i { font-style: normal; font-size: 9.5px; color: var(--tx3); }
+.lvc.up { color: #4ade80; } .lvc.dn { color: #f87171; }
+.alp em { font-style: normal; color: var(--tx3); font-size: 10px; }
+.lvret.up { color: #4ade80; } .lvret.dn { color: #f87171; }
+
+/* S&P 500 screens inside Watch */
+.sxtabs { flex-wrap: wrap; row-gap: 4px; }
+.sxd { float: right; font-style: normal; color: var(--tx3); font-weight: 400; text-transform: none; letter-spacing: 0; }
