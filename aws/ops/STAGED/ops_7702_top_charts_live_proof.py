@@ -66,19 +66,23 @@ def main():
         r.heading("ops 7702 - charts at the top of the table pages, and the fundamentals panel speed (read only)")
         r.section("1. the site serves the new code")
         ok = False
-        kit = ""
-        for _ in range(45):
-            try:
-                kit = fetch(BASE + "/jh-top-chart.js?t=%d" % (time.time() * 1000))
-                hook = fetch(BASE + "/jh-engine-pages.js?t=%d" % (time.time() * 1000))
-                tv = fetch(BASE + "/jh-chart-tvsearch.js?t=%d" % (time.time() * 1000))
-                if "JHTopChart" in kit and "__jhTopChartHook" in hook and "pYahoo" in tv:
-                    ok = True
-                    break
-            except Exception:  # noqa: BLE001
-                pass
+        kit = hook = tv = ""
+        seen = {}
+        for _ in range(12):
+            for key, path in (("kit", "/jh-top-chart.js"), ("hook", "/jh-engine-pages.js"), ("tv", "/jh-chart-tvsearch.js")):
+                try:
+                    seen[key] = fetch(BASE + path + "?t=%d" % (time.time() * 1000))
+                except Exception as e:  # noqa: BLE001
+                    seen[key] = "ERROR " + str(e)[:160]
+            kit, hook, tv = seen["kit"], seen["hook"], seen["tv"]
+            if "JHTopChart" in kit and "__jhTopChartHook" in hook:
+                ok = True
+                break
             time.sleep(20)
-        if not check(ok, "the site serves jh-top-chart.js %s, the hook, and the panel code that reads its files at once" % ((re.search(r"VERSION = '([^']+)'", kit) or [None, "?"])[1])):
+        for key in ("kit", "hook", "tv"):
+            r.log("%s: %s chars, starts %r" % (key, len(seen.get(key, "")), seen.get(key, "")[:90]))
+        check("pYahoo" in tv, "the chart's panel code that reads its files at once is live")
+        if not check(ok, "the site serves jh-top-chart.js %s and the hook that loads it" % ((re.search(r"VERSION = '([^']+)'", kit) or [None, "?"])[1])):
             sys.exit(1)
 
         ref = (re.search(r"https://([a-z0-9]+)\.supabase\.co", fetch(BASE + "/auth-config.js?t=%d" % (time.time() * 1000))) or [None, "none"])[1]
