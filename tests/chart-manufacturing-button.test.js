@@ -37,7 +37,8 @@ test('a browser holding the old engine or rail fetches the new one, and &ldr sta
 
 test('the ledger takes this layer off first: what stood before is the chart as the Unemployment button left it, byte for byte', () => {
   const U = require('./fixtures/chart-unemployment/pairs.json');
-  for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['jh-chart-tvrail.js', RAIL], ['chart.html', HTML]]) {
+  for (const [f, now] of [['jh-chart-engine.js', ENGINE], ['jh-chart-tvrail.js', RAIL], ['chart.html', HTML]]) {
+    const raw = ledger.peelReversalTools(now, f); // the trend reversal layer (2026-12-13) sits on top of this one
     assert.equal(sha(raw), LAYER[f].after, f);
     const before = ledger.peelManufacturing(raw, f);
     assert.equal(sha(before), LAYER[f].before, f);

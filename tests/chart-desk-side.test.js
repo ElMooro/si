@@ -96,3 +96,13 @@ test('Demand and Supply rows join the Indicators menu and press the same switche
   assert.ok(side.includes('root.jhToggleDemand') && side.includes('root.jhToggleSupply'));
   assert.ok(side.includes('m.querySelector("[data-fib]")'), 'rows sit in the Indicators menu, before Draw Fibonacci');
 });
+
+test('search and chart icons share one line, the tabs sit on their own line under it with a show/hide switch, Data and File move to TOP', () => {
+  assert.ok(SIDE.includes('bar.insertBefore(wrap, bar.firstChild)'), 'the symbol search block moves to the front of #tfbar');
+  assert.ok(SIDE.includes('watch("tabbar")') && SIDE.includes('watch("tfbar")'), 'it is put back after every redraw of the bar');
+  assert.ok(SIDE.includes('#app>#tfbar,#jh-ah-top>#tfbar{order:-2}#app>#tabbar,#jh-ah-top>#tabbar{order:-1}'), 'tabs line under the search line, pinned or full-page');
+  assert.ok(SIDE.includes('t.id = "jh-tabs-tog"') && SIDE.includes('"jh-tabs-line"') && SIDE.includes('html.jh-notabs body #tabbar'));
+  assert.ok(SIDE.includes('["chart-data-sources", "jh-imp-btn", "jh-ds-pro"]'), 'Data and File slots in the Pages group');
+  assert.ok(SIDE.includes('place(file, "jh-imp-btn")'), 'the File button is moved, keeping its handler');
+  assert.ok(AIDESK.includes('/jh-chart-desk-side.js?v=4'), 'the loader address is bumped');
+});

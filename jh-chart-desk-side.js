@@ -14,6 +14,13 @@
  *     there and add them to indicators. Remove snapshot abd alwrt from there . Remove quick search from there , remove the
  *     go to date from there". Those controls are hidden on the top bar (CSS, so their keys still work: Ctrl+K, Ctrl+S, Space for replay,
  *     the symbol bar's + for compare, the rail's bell for alerts), and Demand / Supply become two rows of the Indicators menu.
+ *   - Khalid (Dec 13, 18:55 UTC): "Remiver Data , file.from there . Add a visiable tab next to the tabs so that i can choose whether
+ *     to keep them visible or not . They should be under the search bar on the own line and other chart icons should go next to
+ *     search bar". So the symbol search block (#tv-symwrap) moves to the start of #tfbar, next to the chart icons; the chart tabs
+ *     (#tabbar) show on their own line under it; a "Tabs" switch in the search block shows or hides that line (remembered in
+ *     localStorage "jh-tabs-line"); Data and File go into the TOP panel's Pages group (Ctrl+Shift+O and dropping a file still work).
+ *     The engine rewrites #tfbar's innerHTML on every redraw, so the observer puts the same search block (same nodes, same handlers)
+ *     back at the front each time.
  *   - Khalid (Dec 13, 18:26 UTC): "Put all the icons thats on the drop down menu above the chart on a the side window under
  *     TOP and color tag them in orange color". So every icon moves, the Accum / Bottom / Dist marks included (their own
  *     group), and every entry in the panel carries an orange colour tag (#ff8f1f, the desktop app's Orange).
@@ -84,7 +91,19 @@
     "@media(max-width:720px){#btn-desks-top{display:inline-flex}#jh-ds{width:100vw;border-left:0}}" +
     /* Khalid, Dec 13 18:41 UTC: off the top bar. Hidden, not deleted, so the engine's bindings and the keyboard keys keep working. */
     "#tfbar #goyell,#tfbar #btn-go,#tfbar #btn-go+.sep,#tfbar #btn-cmp,#tfbar #btn-rep,#tfbar #btn-demand2,#tfbar #btn-supply2," +
-      "#tfbar #btn-al,#tfbar #btn-al+.sep,#tfbar #btn-shot,#tfbar #btn-cmd,#tfbar #goto{display:none!important}";
+      "#tfbar #btn-al,#tfbar #btn-al+.sep,#tfbar #btn-shot,#tfbar #btn-cmd,#tfbar #goto{display:none!important}" +
+    /* Khalid, Dec 13 18:55 UTC: search and chart icons on one line, the tabs on their own line under it, with a show/hide switch. */
+    "#app>#tfbar,#jh-ah-top>#tfbar{order:-2}#app>#tabbar,#jh-ah-top>#tabbar{order:-1}" +
+    "html body #tfbar{height:auto!important;min-height:52px!important;align-items:center}" +
+    "#tfbar>#tv-symwrap{height:44px;padding:0 8px 0 0;margin-right:6px;background:transparent;flex:none;gap:4px}" +
+    "#tfbar #tv-symwrap .tv-symchip{padding:0 8px 0 4px;color:var(--fg,#d1d4dc);height:34px}" +
+    "#tfbar #tv-symwrap .tv-iconbtn{padding:0;color:var(--fg,#d1d4dc)}" +
+    "#tfbar #tv-symwrap label.tab-search{padding:0 10px}" +
+    "#tfbar #tv-symwrap.searching{min-width:min(460px,92vw)}" +
+    "#tfbar #tv-symwrap #jh-ah-unpin{margin:auto 2px;height:30px}" +
+    "#tfbar #tv-symwrap #jh-tabs-tog{height:30px;padding:0 9px;font-size:12px;border:1px solid var(--line,#2a2e39);border-radius:4px;color:var(--mut,#787b86);background:none;cursor:pointer;flex:none}" +
+    "#tfbar #tv-symwrap #jh-tabs-tog.on{color:var(--fg,#d1d4dc);border-color:" + ORANGE + "}" +
+    "html.jh-notabs body #tabbar,html.jh-fs body #tabbar{display:none!important}";
 
   var OFF_TOP = ["goyell", "btn-go", "btn-cmp", "btn-rep", "btn-demand2", "btn-supply2", "btn-al", "btn-shot", "btn-cmd", "goto"];
 
@@ -134,7 +153,7 @@
     });
     section("More desks", "more");
     var pages = section("Pages", "pages").querySelector(".ds-grid");
-    ["chart-data-sources", "jh-ds-pro"].forEach(function (id) {
+    ["chart-data-sources", "jh-imp-btn", "jh-ds-pro"].forEach(function (id) {
       var slot = doc.createElement("div");
       slot.className = "ds-slot";
       slot.setAttribute("data-slot", id);
@@ -196,6 +215,12 @@
       }
       moved = place(data, "chart-data-sources") || moved;
     }
+    var file = el("jh-imp-btn");
+    if (file && !panel.contains(file)) {
+      file.innerHTML = "<span class=g>\u21ea</span><span class=l>Chart a file (CSV, JSON)</span>";
+      moved = place(file, "jh-imp-btn") || moved;
+    }
+    layout();
     var tabs = el("tabs");
     var pro = tabs && tabs.querySelector("a.tab.pro");
     if (pro) {
@@ -207,6 +232,45 @@
     }
     tidy();
     if (moved) filter();
+  }
+
+  function tabsOn() {
+    try { return localStorage.getItem("jh-tabs-line") !== "0"; } catch (e) { return true; }
+  }
+  function paintTabs() {
+    var on = tabsOn(), t = el("jh-tabs-tog");
+    doc.documentElement.classList.toggle("jh-notabs", !on);
+    if (t) {
+      t.classList.toggle("on", on);
+      t.setAttribute("aria-pressed", on ? "true" : "false");
+      t.textContent = on ? "Tabs \u25b4" : "Tabs \u25be";
+      t.title = on ? "Hide the chart tabs line" : "Show the chart tabs line";
+    }
+  }
+  function layout() {
+    var wrap = el("tv-symwrap"), bar = el("tfbar");
+    if (!wrap || !bar) return;
+    if (!el("jh-tabs-tog")) {
+      var t = doc.createElement("button");
+      t.type = "button"; t.id = "jh-tabs-tog";
+      t.onclick = function (e) {
+        e.stopPropagation();
+        try { localStorage.setItem("jh-tabs-line", tabsOn() ? "0" : "1"); } catch (e2) {}
+        paintTabs();
+        try { root.dispatchEvent(new Event("resize")); } catch (e3) {}
+      };
+      wrap.appendChild(t);
+      paintTabs();
+    }
+    var top = el("btn-desks-top");
+    if (top && top.parentNode !== wrap) wrap.insertBefore(top, wrap.firstChild);
+    var un = el("jh-ah-unpin");
+    if (un && un.parentNode !== wrap) wrap.appendChild(un);
+    if (wrap.parentNode !== bar || bar.firstChild !== wrap) {
+      var focused = doc.activeElement;
+      bar.insertBefore(wrap, bar.firstChild);
+      if (focused && wrap.contains(focused) && doc.activeElement !== focused) { try { focused.focus({ preventScroll: true }); } catch (e) {} }
+    }
   }
 
   function tidy() {
@@ -371,6 +435,7 @@
     topButton();
     watch("tfbar");
     watch("tabs");
+    watch("tabbar");
     watchMenu();
     sweep();
     return !!el("tfbar");
@@ -396,7 +461,7 @@
       var ok = false;
       try { ok = boot(); } catch (e) { ok = false; }
       // #tfbar, #rrail and #tabs can arrive late (engine, tvrail); keep checking for a while.
-      if (++tries < 60 && !(ok && el("btn-desks-rail") && observed.tabs && observed.menu)) setTimeout(again, 500);
+      if (++tries < 60 && !(ok && el("btn-desks-rail") && observed.tabs && observed.menu && el("jh-imp-btn") && el("jh-tabs-tog"))) setTimeout(again, 500);
     })();
   }
   addCss();

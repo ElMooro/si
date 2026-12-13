@@ -146,7 +146,9 @@
     {id:"sep",n:"Session separators",c:"#787b86",on:0,k:"sep",cat:"Session"},
     {id:"ins",n:"Insider clusters",c:"#089981",on:0,k:"ins",cat:"Events"},
     {id:"buyb",n:"Buybacks",c:"#2962ff",on:0,k:"buyb",cat:"Events"},
-    {id:"erev",n:"Early reversal radar",c:"#f0b429",on:0,k:"erev",cat:"Reversal"}
+    {id:"erev",n:"Early reversal radar",c:"#f0b429",on:0,k:"erev",cat:"Reversal"},
+    {id:"tdseq",n:"TD Sequential 9 / 13",c:"#f0b429",on:0,k:"tdseq",cat:"Reversal"},
+    {id:"choch",n:"Change of character",c:"#26c6da",on:0,k:"choch",cat:"Reversal"}
   ];
   var OSC = [
     {id:"rsi",n:"RSI 14",on:0,cat:"Momentum",p:14,ob:70,os:30,c:"#f0b429"},
@@ -211,6 +213,7 @@
     {id:"ratio",n:"Ratio vs SPY",on:0,cat:"Stats",c:"#2962ff"},
     {id:"adrpct",n:"ADR used %",on:0,cat:"Volatility",p:20,ob:100,os:50,c:"#089981"},
     {id:"erevs",n:"Reversal score",on:0,cat:"Reversal",ob:3,c:"#f0b429"},
+    {id:"wvf",n:"Williams VIX Fix (bottoms)",on:0,cat:"Reversal",p:22,c:"#26c6da"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -1479,6 +1482,63 @@
       }
     }
     return mk.slice(-36);
+  }
+  /* 2026-12-13 trend reversal tools (Khalid: "Add what would catch trend reversal under indicators").
+     TD Sequential (Tom DeMark; the Bloomberg terminal's best-known exhaustion study): a 9 marks nine closes in a row
+     below (buy) or above (sell) the close four bars earlier, brighter when perfected (bar 8 or 9 reaches past bars 6
+     and 7); a 13 marks the countdown that follows (closes at or below the low, or at or above the high, two bars
+     earlier). Change of character: the first close through the last confirmed swing high in a falling market, or the
+     last confirmed swing low in a rising one (a swing is confirmed two bars after it). Both use closed bars only, so a
+     mark never moves once drawn. */
+  function tdSeqMarks(d){
+    var mk=[], n=(d||[]).length, bu=0, se=0, cdB=-1, cdS=-1, i, lo, perf;
+    for(i=4;i<n;i++){
+      var c=d[i].close;
+      if(c<d[i-4].close) bu++; else bu=0;
+      if(c>d[i-4].close) se++; else se=0;
+      if(bu===9){
+        lo=Math.min(d[i].low,d[i-1].low); perf=lo<=Math.min(d[i-2].low,d[i-3].low);
+        mk.push({time:d[i].time, position:"belowBar", color:perf?UP:"rgba(8,153,129,.6)", shape:"circle", text:perf?"9":"9?"});
+        bu=0; if(cdB<0) cdB=0; cdS=-1;
+      }
+      if(se===9){
+        lo=Math.max(d[i].high,d[i-1].high); perf=lo>=Math.max(d[i-2].high,d[i-3].high);
+        mk.push({time:d[i].time, position:"aboveBar", color:perf?DN:"rgba(242,54,69,.6)", shape:"circle", text:perf?"9":"9?"});
+        se=0; if(cdS<0) cdS=0; cdB=-1;
+      }
+      if(cdB>=0 && c<=d[i-2].low && ++cdB===13){ mk.push({time:d[i].time, position:"belowBar", color:UP, shape:"arrowUp", text:"13"}); cdB=-1; }
+      if(cdS>=0 && c>=d[i-2].high && ++cdS===13){ mk.push({time:d[i].time, position:"aboveBar", color:DN, shape:"arrowDown", text:"13"}); cdS=-1; }
+    }
+    return mk.slice(-60);
+  }
+  function chochMarks(d){
+    var mk=[], n=(d||[]).length, hi=-1, lo=-1, usedH=-1, usedL=-1, trend=0, i, j;
+    for(i=4;i<n;i++){
+      j=i-2;
+      if(d[j].high>d[j-1].high&&d[j].high>d[j-2].high&&d[j].high>d[j+1].high&&d[j].high>d[j+2].high) hi=j;
+      if(d[j].low<d[j-1].low&&d[j].low<d[j-2].low&&d[j].low<d[j+1].low&&d[j].low<d[j+2].low) lo=j;
+      var c=d[i].close;
+      if(hi>=0 && hi!==usedH && c>d[hi].high){ if(trend<0) mk.push({time:d[i].time, position:"belowBar", color:UP, shape:"arrowUp", text:"CHoCH"}); trend=1; usedH=hi; }
+      else if(lo>=0 && lo!==usedL && c<d[lo].low){ if(trend>0) mk.push({time:d[i].time, position:"aboveBar", color:DN, shape:"arrowDown", text:"CHoCH"}); trend=-1; usedL=lo; }
+    }
+    return mk.slice(-40);
+  }
+  /* Williams VIX Fix (Larry Williams): how far the low sits under the highest close of the last 22 bars, in percent.
+     It spikes at panic lows; a bar is lit when it clears its 20-bar Bollinger top or 85% of its 50-bar high. */
+  function vixFix(d,n){
+    n=n||22; var out=[], w=[], i, k;
+    for(i=0;i<(d||[]).length;i++){
+      var hc=-Infinity; for(k=Math.max(0,i-n+1);k<=i;k++) if(d[k].close>hc) hc=d[k].close;
+      w.push(hc>0?(hc-d[i].low)/hc*100:0);
+    }
+    for(i=0;i<w.length;i++){
+      var a=Math.max(0,i-19), s=0, s2=0, m, sd, top=-Infinity;
+      for(k=a;k<=i;k++){ s+=w[k]; s2+=w[k]*w[k]; }
+      m=s/(i-a+1); sd=Math.sqrt(Math.max(0,s2/(i-a+1)-m*m));
+      for(k=Math.max(0,i-49);k<=i;k++) if(w[k]>top) top=w[k];
+      out.push({time:d[i].time, value:w[i], hot:i>=20&&(w[i]>=m+2*sd||w[i]>=0.85*top)});
+    }
+    return out;
   }
   /* 2026-12-11: early trend reversal radar (jh-chart-reversal.js): eight early-warning signals scored per bar on the chart's own bars. */
   var revCache={bars:null,res:null};
@@ -2765,6 +2825,8 @@
           if(INDS.some(function(i){ return i.id==="struct"&&i.on&&!i.hide; })) mk=mk.concat(structureMarks(display));
           if(INDS.some(function(i){ return i.id==="rsidiv"&&i.on&&!i.hide; })) mk=mk.concat(rsiDivMarks(display, 14), macdDivMarks(display));
           if(INDS.some(function(i){ return i.id==="erev"&&i.on&&!i.hide; })) mk=mk.concat(reversalMarks(d));
+          if(INDS.some(function(i){ return i.id==="tdseq"&&i.on&&!i.hide; })) mk=mk.concat(tdSeqMarks(display));
+          if(INDS.some(function(i){ return i.id==="choch"&&i.on&&!i.hide; })) mk=mk.concat(chochMarks(display));
           if(INDS.some(function(i){ return i.id==="earn"&&i.on&&!i.hide; })){
             legendFirst(); try{ await loadCalendar(); }catch(e3){}
               if(!current())return;
@@ -3001,7 +3063,7 @@
         if(ind.k==="demark"){ var dp=demarkPivots(d); if(dp && !ind.hide){ addPriceLine(dp.pp.value,"#546e7a","P"); addPriceLine(dp.r1.value,DN,"R1"); addPriceLine(dp.s1.value,UP,"S1"); } }
         if(ind.k==="fibauto"){ var fa=fibAuto(d, ind.p||252); if(fa && fa.length && !ind.hide){ var fc=["#f23645","#ff6d00","#f0b429","#787b86","#26c6da","#2962ff","#089981"]; fa.forEach(function(lv,ix){ addPriceLine(lv.value, (ix===4&&ind.c)?ind.c:(fc[ix]||"#787b86"), (lv.p*100).toFixed(1)+"%"); }); } }
         if(ind.k==="livermore"||ind.k==="wyckoff"||ind.k==="accum"||ind.k==="distrib"||ind.k==="vsa"||ind.k==="tape"){ /* markers applied on the candle series */ }
-        if(ind.k==="struct"||ind.k==="rsidiv"||ind.k==="erev"||ind.k==="earn"||ind.k==="news"||ind.k==="dvd"||ind.k==="split"||ind.k==="sess"||ind.k==="pats"||ind.k==="sdmd"||ind.k==="sr"||ind.k==="fvg"||ind.k==="eqh"||ind.k==="gsess"||ind.k==="sep"||ind.k==="ins"||ind.k==="buyb"||ind.k==="sweep"||ind.k==="oblock"||ind.k==="hvn"){ /* markers / overlay drawn separately */ }
+        if(ind.k==="struct"||ind.k==="rsidiv"||ind.k==="erev"||ind.k==="tdseq"||ind.k==="choch"||ind.k==="earn"||ind.k==="news"||ind.k==="dvd"||ind.k==="split"||ind.k==="sess"||ind.k==="pats"||ind.k==="sdmd"||ind.k==="sr"||ind.k==="fvg"||ind.k==="eqh"||ind.k==="gsess"||ind.k==="sep"||ind.k==="ins"||ind.k==="buyb"||ind.k==="sweep"||ind.k==="oblock"||ind.k==="hvn"){ /* markers / overlay drawn separately */ }
         if(ind.k==="keylv"){
           var kl=keyLevels(d);
           if(kl && kl.day) overlayMap[ind.id]=[{time:d[d.length-1].time,value:kl.day.c}];
@@ -3865,6 +3927,14 @@ else if(o.id==="rvol"){
           if(veR&&lr) veR.textContent=lr.bull>=lr.bear?("Bottoming "+lr.bull+"/8"):("Topping "+lr.bear+"/8");
           try{ head.title=reversalSummary(rv); }catch(eT){}
         }
+      }
+      else if(o.id==="wvf"){
+        var wv=vixFix(d, o.p||22);
+        var hW=c.addHistogramSeries({lastValueVisible:true,priceLineVisible:false,title:"VIX Fix",priceFormat:{type:"price",precision:2,minMove:0.01}});
+        hW.setData(wv.map(function(p){ return {time:p.time,value:p.value,color:p.hot?UP:"rgba(120,123,134,.45)"}; }));
+        oscSeries.push(hW); railPts=wv.map(function(p){ return {time:p.time,value:p.value}; });
+        var lw=wv[wv.length-1], veW=head.querySelector(".osc-v");
+        if(veW&&lw) veW.textContent=lw.value.toFixed(2)+(lw.hot?" panic low zone":"");
       }
       else if(o.id==="bop"){ addO(bop(d), "#3949ab"); try{ var zB=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lastValueVisible:false,priceLineVisible:false}); zB.setData((d||[]).map(function(b){return {time:b.time,value:0};})); oscSeries.push(zB); }catch(e){} }
       else if(o.id==="dem"){ addO(demarker(d, o.p||14), "#e91e63"); bands(o.os!=null?o.os:30, o.ob!=null?o.ob:70); }
@@ -7095,6 +7165,19 @@ else if(o.id==="rvol"){
       "<div class=lab>VOLUME</div>"+
       row("voldd","Relative Volume")+
       row("rvol","RVOL")+
+      "<div class=lab>TREND REVERSAL</div>"+
+      row("erev","Early reversal radar")+
+      row("erevs","Reversal score")+
+      row("tdseq","TD Sequential 9 / 13")+
+      row("choch","Change of character")+
+      row("wvf","Williams VIX Fix (bottoms)")+
+      row("rsidiv","Divergence")+
+      row("pat","Candle patterns")+
+      row("pats","Chart patterns")+
+      row("wyckoff","Wyckoff phases")+
+      row("accum","Accumulation")+
+      row("distrib","Distribution")+
+      row("sar","Parabolic SAR")+
       "<button type=button data-fib>Draw Fibonacci</button>"+
       "<button type=button data-all>All indicators…</button>";
     openMenu(btn, html);
