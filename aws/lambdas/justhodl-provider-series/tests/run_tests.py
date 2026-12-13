@@ -79,6 +79,43 @@ def files(fs):
     fs.o["data/warm/te-mirror/_state.json"] = json.dumps({"as_of": "y", "catalog": ["DGS10", "UNRATE"], "done": ["DGS10"]}).encode()
 
 
+def xlsx(sheets):
+    """A minimal real .xlsx (inline strings, numbers) for the spreadsheet readers."""
+    import io as _io
+    import zipfile
+    from xml.sax.saxutils import escape
+
+    def col(j):
+        s = ""
+        j += 1
+        while j:
+            j, r = divmod(j - 1, 26)
+            s = chr(65 + r) + s
+        return s
+    b = _io.BytesIO()
+    with zipfile.ZipFile(b, "w") as z:
+        ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+        z.writestr("xl/workbook.xml", "<workbook %s><sheets>%s</sheets></workbook>" % (ns, "".join(
+            '<sheet name="%s" sheetId="%d" r:id="rId%d"/>' % (escape(n), i + 1, i + 1) for i, n in enumerate(sheets))))
+        z.writestr("xl/_rels/workbook.xml.rels", '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">%s</Relationships>' % "".join(
+            '<Relationship Id="rId%d" Target="worksheets/sheet%d.xml"/>' % (i + 1, i + 1) for i in range(len(sheets))))
+        for i, rows in enumerate(sheets.values()):
+            xml = []
+            for r, row in enumerate(rows):
+                cells = []
+                for j, v in enumerate(row):
+                    ref = "%s%d" % (col(j), r + 1)
+                    if v is None:
+                        continue
+                    if isinstance(v, str):
+                        cells.append('<c r="%s" t="inlineStr"><is><t>%s</t></is></c>' % (ref, escape(v)))
+                    else:
+                        cells.append('<c r="%s"><v>%s</v></c>' % (ref, v))
+                xml.append('<row r="%d">%s</row>' % (r + 1, "".join(cells)))
+            z.writestr("xl/worksheets/sheet%d.xml" % (i + 1), "<worksheet %s><sheetData>%s</sheetData></worksheet>" % (ns, "".join(xml)))
+    return b.getvalue()
+
+
 def engine(fs, only=None):
     for m in ("lambda_function", "adapters", "ps_core"):
         sys.modules.pop(m, None)
@@ -233,6 +270,97 @@ class T(unittest.TestCase):
             return {"id": sid, "provider": prov, "obs": obs, "name": name}
         self.assertEqual(R.fetch("lib:fed-board/RIFSPFF_N.B", fs, "b", result)["obs"][-1], ["2026-12-11", 3.62])
         self.assertEqual(R.fetch("lib:bea/T10101.A191RL.L1.Q", fs, "b", result)["obs"][-1], ["2026-04-01", 1003.5])
+
+    def test_spreadsheet_providers(self):
+        import io as _io
+        import zipfile
+        fs = FakeS3()
+        P = "data/warm/nyfed-research/"
+        fs.o[P + "sce/medialibrary_interactives_sce_sce_downloads_data_frbny-sce-data.xlsx"] = xlsx({
+            "Disclaimer": [["(c) Federal Reserve Bank of New York"]],
+            "Inflation expectations": [["Source:  Survey of Consumer Expectations"], ["Inflation expectations"], [],
+                                       [None, "Median one-year ahead expected inflation rate", "Median three-year ahead expected inflation rate"],
+                                       [201306.0, 3.09, 3.41], [201307.0, 3.16, 3.31], [201308.0, 3.2, 3.3], [201309.0, 3.1, 3.2]],
+            "Credit availability": [["Source:  Survey of Consumer Expectations"], ["Change in credit availability"],
+                                    [None, "Year ago", None, "Year ahead"], [None, "Much harder", "Somewhat harder", "Much harder"],
+                                    [201306.0, 13.1, 29.4, 12.3], [201307.0, 11.5, 34.6, 7.2], [201308.0, 12.0, 30.0, 8.0], [201309.0, 12.5, 31.0, 9.0]]})
+        fs.o[P + "hhdc/medialibrary_interactives_householdcredit_data_xls_hhd_c_report_2026q1.xlsx"] = xlsx({
+            "Page 3 Data": [["Total Debt Balance and Its Composition"], ["Trillions of $"], [None, "Mortgage", "Total"],
+                            ["25:Q4", 12.0, 18.0], ["26:Q1", 12.1, 18.1], ["26:Q2", 99.0, 99.0], ["26:Q3", 99.0, 99.0]]})
+        fs.o[P + "hhdc/medialibrary_interactives_householdcredit_data_xls_hhd_c_report_2026q2.xlsx"] = xlsx({
+            "Page 3 Data": [["Total Debt Balance and Its Composition"], ["Trillions of $"], [None, "Mortgage", "Total"],
+                            ["25:Q4", 12.0, 18.0], ["26:Q1", 12.1, 18.1], ["26:Q2", 13.117, 18.8], ["26:Q3", 13.2, 18.9]],
+            "Page 33 Data": [["Composition by state"], [None, "Mortgage", "Auto"], ["AZ", 53.4, 6.0], ["CA", 68.7, 5.3], ["FL", 42.4, 6.7], ["IL", 36.9, 5.1]]})
+        fs.o[P + "hhdc/medialibrary_interactives_householdcredit_data_xls_student-loan-by-state.xlsx"] = xlsx({
+            "average borrower bal by state": [["Table 2. average student debt balance"], [], ["state/area", 2016.0, 2017.0, 2018.0, 2019.0, "2020 (June)", 2020.0, 2021.0],
+                                              ["Alaska", 27700.0, 28200.0, 31000.0, 32400.0, 33000.0, 33500.0, 33900.0],
+                                              ["Alabama", 30500.0, 31800.0, 33800.0, 35600.0, 36800.0, 37100.0, 37500.0]]})
+        fs.o[P + "haircuts/tri-party-repo_preNov25_history.xlsx"] = xlsx({
+            "gcf_repo_total": [[], [None, None, None, "NEW YORK FED  ECONOMIC RESEARCH"], [], ["date", "collateral_type", "value"],
+                               [20110510.0, "Gross Securities", 801.66], [20110510.0, "Net Cash Borrowed", 131.4],
+                               [20110610.0, "Gross Securities", 802.0], [20110610.0, "Net Cash Borrowed", 132.0],
+                               [20110711.0, "Gross Securities", 803.0], [20110711.0, "Net Cash Borrowed", 133.0]]})
+        fs.o[P + "haircuts/tri-party-repo_data_current.xlsx"] = xlsx({
+            "gcf_repo_total": [[], ["date", "collateral_type", "value"], [20241210.0, "Gross Securities", 900.0], [20241210.0, "Net Cash Borrowed", 366.4],
+                               [20250110.0, "Gross Securities", 901.0], [20250110.0, "Net Cash Borrowed", 367.0],
+                               [20250210.0, "Gross Securities", 902.0], [20250210.0, "Net Cash Borrowed", 368.0],
+                               [20250310.0, "Gross Securities", 903.0], [20250310.0, "Net Cash Borrowed", 369.0]]})
+        fs.o[P + "dfa/tsy_data_2024_q2.xls"] = b"\xd0\xcf\x11\xe0not read"
+        fs.o[P + "sce/frbny-sce-public-microdata-latest.xlsx"] = b"PK not read"
+
+        def eiopa_zip(day, eur10, us10, va):
+            rows = [[], [None, "Main menu", "Euro", "United States"], [None, None, "EUR_%s_SW" % day, "USD_%s_SW" % day],
+                    [None, "UFR", 3.3, 3.3]]
+            spots = [[None, float(m), 0.02, 0.04] for m in range(1, 11)]
+            spots[9] = [None, 10.0, eur10, us10]
+            no_va = rows + [[None, "VA"]] + spots
+            with_va = rows + [[None, "VA", va, 0.0]] + spots
+            b = _io.BytesIO()
+            with zipfile.ZipFile(b, "w") as z:
+                z.writestr("EIOPA_RFR_%s_Term_Structures.xlsx" % day, xlsx({"Main_Menu": [[day]], "RFR_spot_no_VA": no_va, "RFR_spot_with_VA": with_va}))
+                z.writestr("EIOPA_RFR_%s_PD_Cod.xlsx" % day, b"skip")
+            return b.getvalue()
+        fs.o["data/warm/eiopa/hist/a_en?filename=EIOPA_RFR_20260731.zip"] = eiopa_zip("20260731", 0.0285, 0.041, 14.0)
+        fs.o["data/warm/eiopa/hist/b_en?filename=EIOPA_RFR_20260831.zip"] = eiopa_zip("20260831", 0.0290, 0.042, 15.0)
+        fs.o["data/warm/eiopa/hist/c_en?filename=EIOPA_FSR_RFR_20260831.zip"] = eiopa_zip("20260815", 9.0, 9.0, 99.0)
+        fs.o["data/warm/eiopa/rfr-latest.zip.gz"] = gzip.compress(eiopa_zip("20260930", 0.0295, 0.043, 16.0))
+        E = engine(fs)
+        import adapters as A
+        sys.modules.pop("adapters", None)
+        import adapters as A2
+        for slug in ("nyfed-research", "eiopa"):
+            A.ADAPTERS[slug] = A2.ADAPTERS[slug]
+        out = E.lambda_handler({"providers": ["nyfed-research", "eiopa"], "no_chain": True})
+        self.assertEqual(sorted(out["built"]), ["eiopa", "nyfed-research"], out)
+
+        def rows(slug):
+            return {r[0]: r for r in fs.j("data/library/x/%s/list.json.gz" % slug)["rows"]}
+        ny = rows("nyfed-research")
+        sce = ny["lib:nyfed-research/sce.Inflation-expectations.Median-one-year-ahead-expected-inflation-rate"]
+        self.assertEqual(sce[5:8], ["2013-06-01", "2013-09-01", 4])
+        self.assertIn("lib:nyfed-research/sce.Credit-availability.Change-in-credit-availability.Year-ahead.Much-harder", ny)
+        hhd = ny["lib:nyfed-research/household-debt.Page-3-Data.Total-Debt-Balance-and-Its-Composition.Mortgage"]
+        self.assertEqual((hhd[3], hhd[6], hhd[7]), ("Trillions of $", "2026-07-01", 4))     # the newest quarterly report only
+        self.assertFalse([k for k in ny if "Page-33" in k])                                       # one-quarter snapshots are not series
+        tri = ny["lib:nyfed-research/tri-party-repo.gcf-repo-total.Net-Cash-Borrowed.value"]
+        self.assertEqual((tri[5], tri[6], tri[7]), ("2011-05-10", "2025-03-10", 7))            # history file and current file joined
+        st = ny["lib:nyfed-research/student-loans.average-borrower-bal-by-state.Table-2-average-student-debt-balance.Alaska"]
+        self.assertEqual(st[5], "2016-01-01")
+        self.assertFalse([k for k in ny if "tsy" in k or "microdata" in k])
+        cats = {c["name"] for c in json.loads(fs.o["data/library/x/index.json"])["providers"]["nyfed-research"]["categories"]}
+        self.assertIn("Consumer expectations · Inflation expectations", cats)
+        eio = rows("eiopa")
+        us = eio["lib:eiopa/rfr.USD.10y"]
+        self.assertEqual((us[1], us[3], us[5], us[6], us[7]), ("United States risk-free rate, 10-year spot (no volatility adjustment)", "Percent", "2026-07-31", "2026-09-30", 3))
+        self.assertEqual(eio["lib:eiopa/va.EUR"][7], 3)
+        sys.path.append(str(SYM))
+        sys.modules.pop("provider_series", None)
+        import provider_series as R
+
+        def result(sid, prov, obs, name=None, unit=None, freq=None, source=None, extra=None):
+            return {"id": sid, "provider": prov, "obs": obs, "name": name}
+        self.assertEqual(R.fetch("lib:eiopa/rfr.USD.10y", fs, "b", result)["obs"], [["2026-07-31", 4.1], ["2026-08-31", 4.2], ["2026-09-30", 4.3]])
+        self.assertEqual(R.fetch("lib:eiopa/va.EUR", fs, "b", result)["obs"][-1], ["2026-09-30", 16.0])
 
     def test_continues_when_time_runs_short(self):
         fs = FakeS3()

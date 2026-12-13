@@ -36,7 +36,7 @@ import chain_guard  # bounded self-continuation (aws/shared)
 import ps_core as P
 
 ENGINE = "justhodl-provider-series"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 STATE = "data/warm/provider-series/_state.json"
 BUDGET_S = int(os.environ.get("PROVIDER_SERIES_BUDGET_S", "800") or 800)

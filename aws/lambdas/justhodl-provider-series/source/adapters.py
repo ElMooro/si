@@ -476,3 +476,176 @@ ADAPTERS["atlantafed"] = files_adapter("Atlanta Fed", files=[("data/warm/fred-ca
                                        note="Atlanta Fed GDPNow estimate of real GDP growth for each quarter.")
 ADAPTERS["clevelandfed"] = files_adapter("Cleveland Fed", files=[("data/warm/fred-canary/cleveland-model.csv.gz", "Yield curve model")],
                                          note="The yield-curve recession model inputs the platform keeps (recession probability, 10-year less 3-month spread).")
+
+
+# ------------------------------------------------------------------ spreadsheet providers (v1.2.0)
+import sheets as S  # noqa: E402
+
+NYFED_PREFIX = "data/warm/nyfed-research/"
+# what each stored workbook is, by a piece of its file name (first match wins); None leaves the file out
+NYFED_FILES = [
+    ("microdata", None),                       # one row per survey answer, not series
+    ("DFA_", None),                            # the Desk's operation-by-operation records, not series
+    ("tsy_data", None),                        # Treasury operation-by-operation records, not series
+    ("frbny-sce-data", ("sce", "Consumer expectations")),
+    ("sce-credit-access-data", ("sce-credit-access", "Consumer expectations · Credit access")),
+    ("sce_housing_chartdata", ("sce-housing", "Consumer expectations · Housing survey")),
+    ("hhd_c_report", ("household-debt", "Household debt and credit report")),
+    ("area_report_by_year", ("household-debt-states", "Household debt by state, yearly")),
+    ("student-loan", ("student-loans", "Student loans")),
+    ("studentloan", ("student-loans", "Student loans")),
+    ("tri-party-repo", ("tri-party-repo", "Tri-party repo: volumes, haircuts and concentration")),
+    ("first-time-homebuyer", ("homebuyers", "First-time homebuyers")),
+    ("", ("research-charts", "Research chart data (Liberty Street Economics)")),
+]
+
+
+def _nyfed_kind(key):
+    base = key.rsplit("/", 1)[-1]
+    for frag, kind in NYFED_FILES:
+        if frag in base:
+            return kind
+    return None
+
+
+def _nyfed_label(key, kind):
+    """The first part of every series id from this file (short: the id is what charts and links carry)."""
+    base = key.rsplit("/", 1)[-1]
+    if kind[0] != "research-charts":
+        return kind[0] if kind[0] != "student-loans" else ("student-loans-update" if "update" in base else "student-loans")
+    stem = _re.sub(r"\.(xlsx|xls)$", "", base, flags=_re.I)
+    stem = _re.sub(r"^(medialibrary_(interactives|media)_|wp-content_uploads_sites_\d+_)", "", stem)
+    stem = _re.sub(r"^(householdcredit_data_xls_|research_blog_|microeconomics_microeconomics_data_xls_|sce_sce_downloads_data_)", "", stem)
+    return W.make_local([stem])[:48]
+
+
+def nyfed_research():
+    def keys_of(ctx):
+        ks = []
+        for k, size, _ in ctx.list_keys(NYFED_PREFIX):
+            if k.lower().endswith((".xlsx", ".xls")) and size < 6_000_000 and _nyfed_kind(k):
+                ks.append(k)
+        # the household debt report repeats every quarter with the whole history: keep only the newest
+        hhd = sorted(k for k in ks if "hhd_c_report" in k)
+        return [k for k in ks if "hhd_c_report" not in k or k == hhd[-1]]
+
+    def sig(ctx):
+        return _keys_sig(ctx, [NYFED_PREFIX], (".xlsx", ".xls"))
+
+    def build(ctx):
+        acc, cats = S.Acc(), {}
+        for k in sorted(keys_of(ctx)):                     # older files first, so newer ones win a shared date
+            raw = _gunzip(ctx.get_bytes(k))
+            if not raw:
+                continue
+            kind = _nyfed_kind(k)
+            label = _nyfed_label(k, kind)
+            cats[label] = kind
+            try:
+                S.book_series(S.book(raw), (label,), acc, use_title=True)
+            except Exception:  # noqa: BLE001 - one unreadable workbook must not stop the rest
+                continue
+        acc.done()
+
+        def cat_of(parts):
+            kind = cats.get(parts[0]) or ("research-charts", "Research chart data")
+            if kind[0] == "sce" and len(parts) > 1:
+                topic = _re.sub(r"\s*demo$", "", parts[1], flags=_re.I).strip()
+                return "sce-" + P.slug(topic), "Consumer expectations · " + topic[:1].upper() + topic[1:]
+            return kind
+        return {"series": S.acc_series(acc, cat_of),
+                "note": "New York Fed research data the platform keeps: the Survey of Consumer Expectations, the Quarterly Report on Household Debt "
+                        "and Credit, household debt by state, student loans, tri-party repo haircuts and the data behind Liberty Street Economics charts."}
+    return {"name": "New York Fed research data", "sig": sig, "build": build}
+
+
+EIOPA_HIST, EIOPA_LATEST = "data/warm/eiopa/hist/", "data/warm/eiopa/rfr-latest.zip.gz"
+EIOPA_MATURITIES = (1, 2, 3, 5, 7, 10, 15, 20, 25, 30, 40, 50, 60)
+
+
+def eiopa_curve(raw):
+    """One EIOPA monthly zip -> (date, {country: {"code", "spot": {years: percent}, "va": bp, "ufr": percent}}) or None."""
+    try:
+        z = _zip.ZipFile(_io.BytesIO(raw))
+    except Exception:  # noqa: BLE001
+        return None
+    member = next((n for n in z.namelist() if "term_structures" in n.lower() and n.lower().endswith(".xlsx")), None)
+    m = _re.search(r"(\d{8})", member or "")
+    if not member or not m:
+        return None
+    d = "%s-%s-%s" % (m.group(1)[:4], m.group(1)[4:6], m.group(1)[6:])
+    if not W.valid(d):
+        return None
+    bk = S.xlsx_book(z.read(member), only=lambda n: n.strip().lower() in ("rfr_spot_no_va", "rfr_spot_with_va"))
+    out = {}
+    for sheet, rows in bk["sheets"].items():
+        with_va = "with" in sheet.lower()
+        hi = next((i for i, r in enumerate(rows[:12]) if len(r) > 1 and str(r[1] or "").strip().lower() == "main menu"), None)
+        if hi is None:
+            continue
+        names, codes = rows[hi], rows[hi + 1] if hi + 1 < len(rows) else []
+        for r in rows[hi + 2:]:
+            if len(r) < 3:
+                continue
+            tag = r[1]
+            for j in range(2, len(names)):
+                nm = str(names[j] or "").strip()
+                if not nm or j >= len(r):
+                    continue
+                v = P.num(r[j])
+                if v is None:
+                    continue
+                c = out.setdefault(nm, {"code": str(codes[j] if j < len(codes) else "").split("_")[0] or nm, "spot": {}, "va": None, "ufr": None})
+                if isinstance(tag, float) and tag.is_integer() and int(tag) in EIOPA_MATURITIES and not with_va:
+                    c["spot"][int(tag)] = round(v * 100, 6)
+                elif str(tag).strip() == "VA" and with_va:
+                    c["va"] = v
+                elif str(tag).strip() == "UFR" and not with_va:
+                    c["ufr"] = v
+    return (d, out) if out else None
+
+
+def eiopa():
+    def keys_of(ctx):
+        ks = [k for k, size, _ in ctx.list_keys(EIOPA_HIST)
+              if k.lower().endswith(".zip") and "fsr" not in k.lower() and "dual" not in k.lower() and size < 60_000_000]
+        return ks + [EIOPA_LATEST]
+
+    def sig(ctx):
+        return "%s|%s" % (_keys_sig(ctx, [EIOPA_HIST], (".zip",)), ctx.head(EIOPA_LATEST))
+
+    def build(ctx):
+        series = {}
+        for k in keys_of(ctx):
+            raw = _gunzip(ctx.get_bytes(k))
+            got = eiopa_curve(raw) if raw else None
+            if not got:
+                continue
+            d, curves = got
+            for country, c in curves.items():
+                code = P.slug(c["code"]).upper().replace("-", "")
+                for yrs, v in c["spot"].items():
+                    series.setdefault((country, code, "spot", yrs), []).append([d, v])
+                if c["va"] is not None:
+                    series.setdefault((country, code, "va", 0), []).append([d, c["va"]])
+                if c["ufr"] is not None:
+                    series.setdefault((country, code, "ufr", 0), []).append([d, c["ufr"]])
+        out = []
+        for (country, code, kind, yrs), obs in series.items():
+            o = P.clean_obs(obs)
+            if len(o) < 3:
+                continue
+            if kind == "spot":
+                sid, name, unit = "rfr.%s.%dy" % (code, yrs), "%s risk-free rate, %d-year spot (no volatility adjustment)" % (country, yrs), "Percent"
+            elif kind == "va":
+                sid, name, unit = "va.%s" % code, "%s volatility adjustment" % country, "Basis points"
+            else:
+                sid, name, unit = "ufr.%s" % code, "%s ultimate forward rate" % country, "Percent"
+            out.append({"id": sid, "name": name, "unit": unit, "freq": W.freq_of(o), "cat": "country-" + P.slug(country), "cat_name": country, "obs": o})
+        return {"series": out, "note": "EIOPA's monthly risk-free interest rate term structures for insurers (Solvency II): spot rates by maturity "
+                                       "for every currency, the volatility adjustment and the ultimate forward rate, one point per published month."}
+    return {"name": "EIOPA risk-free rates", "sig": sig, "build": build}
+
+
+ADAPTERS["nyfed-research"] = dict(nyfed_research(), need=120)
+ADAPTERS["eiopa"] = dict(eiopa(), need=150)
