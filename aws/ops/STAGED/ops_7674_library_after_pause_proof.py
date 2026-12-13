@@ -135,7 +135,7 @@ def main():
         while (age(ps_state) < 120 or float(get(ps_state).get("lease_until") or 0) > time.time()) and time.time() - t_start < 15 * 60:
             time.sleep(20)
         t1 = time.time()
-        lam.invoke(FunctionName="justhodl-provider-series", InvocationType="Event", Payload=json.dumps({"providers": ["cmc", "hk-data", "defillama", "deribit"]}).encode())
+        lam.invoke(FunctionName="justhodl-provider-series", InvocationType="Event", Payload=json.dumps({"providers": ["cmc", "hk-data", "defillama", "deribit", "sentiment-surveys"]}).encode())
         got = {}
         while time.time() - t1 < 15 * 60:
             time.sleep(30)
@@ -144,7 +144,7 @@ def main():
             except Exception:  # noqa: BLE001
                 continue
             stamp = datetime.fromtimestamp(t1 - 5, timezone.utc).isoformat()
-            got = {k: pv.get(k) or {} for k in ("cmc", "hk-data", "defillama", "deribit")}
+            got = {k: pv.get(k) or {} for k in ("cmc", "hk-data", "defillama", "deribit", "sentiment-surveys")}
             if all(str(v.get("built_at") or v.get("at") or "") > stamp or (v.get("status") == "error" and time.time() - t1 > 90) for v in got.values()):
                 break
         for k, v in got.items():

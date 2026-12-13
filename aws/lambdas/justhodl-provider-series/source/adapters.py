@@ -1039,3 +1039,7 @@ ADAPTERS["defillama"] = dict(series_doc_adapter("DefiLlama", "data/warm/defillam
                                                 "perpetuals totals."), need=60)
 ADAPTERS["deribit"] = dict(series_doc_adapter("Deribit", "data/warm/deribit/series.json.gz",
                                               "Deribit's DVOL implied volatility indexes, daily close, high and low since 2021."), need=30)
+ADAPTERS["sentiment-surveys"] = files_adapter("Sentiment surveys", files=[("data/sentiment-surveys.json", "Surveys")],
+                                              units={"bullish": "Percent", "neutral": "Percent", "bearish": "Percent", "exposure": "Percent"},
+                                              note="AAII's weekly investor sentiment survey since 1987 and the NAAIM exposure index (free history ends "
+                                                   "June 24, 2026, when NAAIM moved to a subscription).")
