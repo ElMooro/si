@@ -3228,8 +3228,9 @@ def _fmp_daily(sid):
 
 
 def fmp_warm(event, context):
-    """mode=fmp-warm: bank and cache a list of ids through the normal series path (8 at a time)."""
-    ids = [str(i).strip() for i in (event.get("ids") or []) if str(i).strip()][:400]
+    """mode=fmp-warm: bank a list of ids in the free lanes / FMP lane banks (8 at a time; the normal series path then
+    serves them from the bank).  Banks only: the full series path per thread ran a 6 GB container out of memory."""
+    ids = [str(i).strip().upper() for i in (event.get("ids") or []) if str(i).strip()][:400]
     deadline = time.time() + float(event.get("budget_s") or 600)
     res = {}
 
@@ -3237,8 +3238,9 @@ def fmp_warm(event, context):
         if time.time() > deadline:
             return i, "skipped: time"
         try:
-            out = fetch_series(i, nocache=bool(event.get("nocache")))
-            return i, ("bars:%d:%s:%s" % (len(out.get("ohlc") or []), out.get("last"), out.get("fmp_symbol") or out.get("source") or "")) if out.get("n") else "empty"
+            fl = _fmp_lane_bars(i)
+            rows = (fl or {}).get("ohlc") or []
+            return i, ("bars:%d:%s:%s" % (len(rows), rows[-1][0], fl.get("fmp_symbol") or "")) if rows else "empty"
         except Exception as e:  # noqa: BLE001
             return i, "error: %s" % str(e)[:90]
     with ThreadPoolExecutor(max_workers=8) as ex:

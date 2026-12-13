@@ -5,7 +5,7 @@ automatically fill it up".  symdir free_lanes (commit 0af600be): 11 whole-US bre
 10 FINRA:<SYM>_SHORT_VOLUME ids from FINRA's public CNMS daily files, 37 GLASSNODE/INTOTHEBLOCK measures from Coin
 Metrics' free community API.  Steps:
   1. wait until justhodl-symdir answers USI:ADVN.US from the breadth lane (the free-lanes build is live);
-  2. invoke {"mode": "fmp-warm", "ids": [...58], "nocache": true};
+  2. invoke {"mode": "fmp-warm", "ids": [id], "nocache": true} once per id, 6 at a time;
   3. read every id back through the public data proxy /series the way the chart accepts it.
 Writes only symdir's own banks (data/warm/free-lanes/) and its series cache.
 """
@@ -69,7 +69,11 @@ def main():
             sys.exit(1)
         blank = json.loads((ROOT / "aws" / "ops" / "STAGED" / "ops_7731_blank_ids.json").read_text())
         ids = [i for i in blank if free_lanes.handles(i)]
-        res = warm(ids).get("results") or {}
+        from concurrent.futures import ThreadPoolExecutor
+        res = {}
+        with ThreadPoolExecutor(max_workers=6) as ex:          # one id per invoke: 8 series paths at once ran 6 GB out of memory
+            for part in ex.map(lambda i: (warm([i]).get("results") or {i: "error: no result"}), ids):
+                res.update(part)
         filled = [i for i, v in res.items() if str(v).startswith("bars:")]
         r.kv(free_lane_ids=len(ids), filled=len(filled))
         r.section("Warm results")

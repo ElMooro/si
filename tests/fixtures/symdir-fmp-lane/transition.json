@@ -3,7 +3,7 @@
   "changes": {
     "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
       "before_sha256": "cc22187bffad71097a078f1901c828de9d03424b45d9fe79638104931baec880",
-      "after_sha256": "754ceb507e2098d62a41514830e61d0bb9e0835b8fb25ebab0243c85af90a618",
+      "after_sha256": "e8074c78e7aba71635968ea78d5c704d6e40047064267bfeb06c16155233cfb1",
       "replacements": [
         {
           "before": "\ndef r_tvsym(sid, sym, d):\n",
@@ -15,7 +15,7 @@
         },
         {
           "before": "\ndef quote(ids):\n",
-          "after": "\ndef _fmp_daily(sid):\n    try:\n        import free_lanes\n        if free_lanes.handles(sid):\n            return True\n        import fmp_lane\n        return bool(fmp_lane.candidates(sid)) and sid.split(\":\", 1)[0].upper() not in fmp_lane.US_VENUES\n    except Exception:  # noqa: BLE001\n        return False\n\n\ndef fmp_warm(event, context):\n    \"\"\"mode=fmp-warm: bank and cache a list of ids through the normal series path (8 at a time).\"\"\"\n    ids = [str(i).strip() for i in (event.get(\"ids\") or []) if str(i).strip()][:400]\n    deadline = time.time() + float(event.get(\"budget_s\") or 600)\n    res = {}\n\n    def one(i):\n        if time.time() > deadline:\n            return i, \"skipped: time\"\n        try:\n            out = fetch_series(i, nocache=bool(event.get(\"nocache\")))\n            return i, (\"bars:%d:%s:%s\" % (len(out.get(\"ohlc\") or []), out.get(\"last\"), out.get(\"fmp_symbol\") or out.get(\"source\") or \"\")) if out.get(\"n\") else \"empty\"\n        except Exception as e:  # noqa: BLE001\n            return i, \"error: %s\" % str(e)[:90]\n    with ThreadPoolExecutor(max_workers=8) as ex:\n        for i, v in ex.map(one, ids):\n            res[i] = v\n    return {\"ok\": True, \"n\": len(ids), \"filled\": sum(1 for v in res.values() if v.startswith(\"bars:\")), \"results\": res}\n\n\ndef quote(ids):\n"
+          "after": "\ndef _fmp_daily(sid):\n    try:\n        import free_lanes\n        if free_lanes.handles(sid):\n            return True\n        import fmp_lane\n        return bool(fmp_lane.candidates(sid)) and sid.split(\":\", 1)[0].upper() not in fmp_lane.US_VENUES\n    except Exception:  # noqa: BLE001\n        return False\n\n\ndef fmp_warm(event, context):\n    \"\"\"mode=fmp-warm: bank a list of ids in the free lanes / FMP lane banks (8 at a time; the normal series path then\n    serves them from the bank).  Banks only: the full series path per thread ran a 6 GB container out of memory.\"\"\"\n    ids = [str(i).strip().upper() for i in (event.get(\"ids\") or []) if str(i).strip()][:400]\n    deadline = time.time() + float(event.get(\"budget_s\") or 600)\n    res = {}\n\n    def one(i):\n        if time.time() > deadline:\n            return i, \"skipped: time\"\n        try:\n            fl = _fmp_lane_bars(i)\n            rows = (fl or {}).get(\"ohlc\") or []\n            return i, (\"bars:%d:%s:%s\" % (len(rows), rows[-1][0], fl.get(\"fmp_symbol\") or \"\")) if rows else \"empty\"\n        except Exception as e:  # noqa: BLE001\n            return i, \"error: %s\" % str(e)[:90]\n    with ThreadPoolExecutor(max_workers=8) as ex:\n        for i, v in ex.map(one, ids):\n            res[i] = v\n    return {\"ok\": True, \"n\": len(ids), \"filled\": sum(1 for v in res.values() if v.startswith(\"bars:\")), \"results\": res}\n\n\ndef quote(ids):\n"
         },
         {
           "before": "                c = fetch_series(sid)\n            if not c or not c.get(\"obs\"):\n",
