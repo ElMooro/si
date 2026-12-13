@@ -30,7 +30,7 @@ import urllib.request
 import chain_guard  # bounded self-continuation (aws/shared)
 
 ENGINE = "justhodl-bcb-sgs"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/bcb/"
 STATE = ROOT + "_state.json"
@@ -40,7 +40,7 @@ SGS = "https://api.bcb.gov.br/dados/serie/bcdata.sgs.%s/dados"
 UA = {"User-Agent": "JustHodl-BCB/1.0 (personal research; non-commercial)", "Accept": "application/json"}
 BUDGET_S = int(os.environ.get("BCB_BUDGET_S", "780") or 780)
 NB = 256
-WORKERS = 6
+WORKERS = int(os.environ.get("BCB_WORKERS", "4") or 4)
 CATALOG_DAYS = 6
 REFRESH_H = 20
 STALE_DAYS = 730
@@ -95,7 +95,7 @@ def http(url, timeout=60, tries=4):
                 return last
         except Exception as e:  # noqa: BLE001
             last = (0, str(e).encode()[:200])
-        time.sleep(2.0 * (k + 1))
+        time.sleep(4.0 * (k + 1))
     return last
 
 
@@ -221,8 +221,16 @@ def merge(old, new):
     return {"d": ds, "v": [m[d] for d in ds]}
 
 
+TRANSIENT_RE = re.compile(r"answered (0|429|5\d\d)\b|timed out|timeout|reset|refused|temporar", re.I)
+
+
 def plan(rec, t, today):
-    """None when the series needs no read now; else ('whole', None) or ('recent', since)."""
+    """None when the series needs no read now; else ('whole', None) or ('recent', since).
+
+    A busy answer (429, 5xx, a timeout) is not counted against the series: it is asked again two hours later; only a real
+    refusal or a reply that is not a series counts toward the three tries that park a series for a week."""
+    if rec.get("soft") and rec.get("tried_at") and (t - datetime.fromisoformat(rec["tried_at"])).total_seconds() < 2 * 3600:
+        return None
     if not rec.get("n"):
         if rec.get("tries", 0) >= 3 and rec.get("tried_at") and (t - datetime.fromisoformat(rec["tried_at"])).days < 7:
             return None
@@ -292,14 +300,17 @@ def lambda_handler(event=None, context=None, fetch=http):
             rec = recs.setdefault(c, {})
             rec["tried_at"] = t.isoformat(timespec="seconds")
             if err:
-                rec["tries"] = rec.get("tries", 0) + 1
+                if TRANSIENT_RE.search(err):
+                    rec["soft"] = rec.get("soft", 0) + 1
+                else:
+                    rec["tries"] = rec.get("tries", 0) + 1
                 rec["err"] = err
                 failed += 1
                 continue
             cur = merge(doc.get(c) if how == "recent" else None, obs)     # a recent read adds to what is held; a whole read replaces it
             doc[c] = cur
             rec.update(fetched_at=t.isoformat(timespec="seconds"), n=len(cur["d"]), first=cur["d"][0] if cur["d"] else None,
-                       last=cur["d"][-1] if cur["d"] else None, freq=freq_of(cur["d"]), err=None, tries=0, read=how)
+                       last=cur["d"][-1] if cur["d"] else None, freq=freq_of(cur["d"]), err=None, tries=0, soft=0, read=how)
             done += 1
         jput(bucket_key(b), doc, gz=True)
         jput(STATE, state)

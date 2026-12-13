@@ -122,6 +122,11 @@ class BCB(unittest.TestCase):
         self.assertEqual(E.plan(dict(old, fetched_at="2026-12-01T10:00:00+00:00"), t, today), ("whole", None))
         failed = {"tries": 3, "tried_at": "2026-12-12T10:00:00+00:00"}
         self.assertIsNone(E.plan(failed, t, today))
+        busy = {"soft": 5, "tried_at": "2026-12-13T11:00:00+00:00"}          # a busy answer an hour ago: wait
+        self.assertIsNone(E.plan(busy, t, today))
+        self.assertEqual(E.plan(dict(busy, tried_at="2026-12-13T09:00:00+00:00"), t, today), ("whole", None))
+        self.assertTrue(E.TRANSIENT_RE.search("SGS 11 answered 503 for 2020-01-01..2026-12-13"))
+        self.assertFalse(E.TRANSIENT_RE.search("SGS 4151 sent something that is not a series"))
 
     def test_failure_recorded_and_kept(self):
         E.lambda_handler({}, None, fetch=make_fetch([]))
