@@ -18,7 +18,7 @@ import genealogy_streamed_pipeline as pipeline
 PREFIX = 'data/signal-genealogy-research/'
 CURRENT = PREFIX+'current.json'
 CONTRACT = 'genealogy-streamed-replay.v1'
-MAX = 64*1024*1024
+MAX = 192*1024*1024  # 2026-12-13: the complete journal passed 64 MiB on about 2026-10-29 (grows ~0.2 MB a day); 192 MiB gives years
 COMPILERS = ('genealogy_native_publication','genealogy_native_runtime','genealogy_streamed_pipeline',
     'genealogy_cache_checkpoint','genealogy_revision_cache','genealogy_spooled_timing',
     'genealogy_source_fold','genealogy_research_model','genealogy_public_archive',

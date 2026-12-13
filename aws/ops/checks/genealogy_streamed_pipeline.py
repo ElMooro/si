@@ -17,7 +17,7 @@ import genealogy_registration_model as registration
 import genealogy_research_model as baseline
 from genealogy_spooled_timing import compile_spooled
 
-MAX_ARTIFACT_BYTES = 64*1024*1024
+MAX_ARTIFACT_BYTES = 192*1024*1024  # 2026-12-13: the complete journal passed 64 MiB on about 2026-10-29 (grows ~0.2 MB a day); 192 MiB gives years
 DEFINITION = ('Complete retained public journal at the declared storage cutoff. Registration order and '
               'selected-membership intervals are observations of collection, not model ancestry, '
               'predictive leadership, independent evidence or investable performance.')
