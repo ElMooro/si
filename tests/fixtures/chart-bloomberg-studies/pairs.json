@@ -1,0 +1,47 @@
+{
+ "$comment": "2026-12-13 Bloomberg studies (Khalid: \"Add all Bloomberg indicators to indicators\"): TD Combo, TD Lines (TDST), TD REI, MA Oscillator, Vertical Horizontal Filter, Choppiness, Standard Deviation, a BLOOMBERG STUDIES group in the Indicators menu, and an &bbg cache-bust in chart.html's engine address. Each pair is [now, before]. The newest layer: taken off first, before the trend reversal layer.",
+ "jh-chart-engine.js": {
+  "after": "5ccbb905ce509e09bab95cdcc21a687531746317b84da606412c3db80b327521",
+  "before": "06b72f3f38dc0f110077984a5b191f8770a7ad53d371ae8cc7815f3fd144542c",
+  "pairs": [
+   [
+    "    {id:\"choch\",n:\"Change of character\",c:\"#26c6da\",on:0,k:\"choch\",cat:\"Reversal\"},\n    {id:\"tdcombo\",n:\"TD Combo 13\",c:\"#f0b429\",on:0,k:\"tdcombo\",cat:\"Reversal\"},\n    {id:\"tdst\",n:\"TD Lines (TDST)\",c:\"#f0b429\",on:0,k:\"tdst\",cat:\"Reversal\"}\n  ];",
+    "    {id:\"choch\",n:\"Change of character\",c:\"#26c6da\",on:0,k:\"choch\",cat:\"Reversal\"}\n  ];"
+   ],
+   [
+    "    {id:\"wvf\",n:\"Williams VIX Fix (bottoms)\",on:0,cat:\"Reversal\",p:22,c:\"#26c6da\"},\n    {id:\"tdrei\",n:\"TD REI 5\",on:0,cat:\"Reversal\",p:5,ob:40,os:-40,c:\"#f0b429\"},\n    {id:\"mao\",n:\"MA Oscillator 10,30\",on:0,cat:\"Trend\",p:10,p2:30,c:\"#2962ff\"},\n    {id:\"vhf\",n:\"Vertical Horizontal Filter 28\",on:0,cat:\"Trend\",p:28,c:\"#26a69a\"},\n    {id:\"chop\",n:\"Choppiness 14\",on:0,cat:\"Trend\",p:14,c:\"#ab47bc\"},\n    {id:\"stdev\",n:\"Std Deviation 20\",on:0,cat:\"Volatility\",p:20,c:\"#ff6d00\"},",
+    "    {id:\"wvf\",n:\"Williams VIX Fix (bottoms)\",on:0,cat:\"Reversal\",p:22,c:\"#26c6da\"},"
+   ],
+   [
+    "  /* 2026-12-13 Bloomberg studies (Khalid: \"Add all Bloomberg indicators to indicators\"). The terminal's chart studies the chart\n     did not have yet: TD Combo (DeMark's stricter 13 countdown, counted from the first bar of a 9 setup), TD Lines / TDST (the\n     setup's own high or low, the line a trend has to clear), TD REI (DeMark's Range Expansion Index), the moving average\n     oscillator (MAO), the vertical horizontal filter (VHF), the choppiness index and the standard deviation. Closed bars only. */\n  function tdSetups(d){\n    var out=[], n=(d||[]).length, bu=0, se=0, i;\n    for(i=4;i<n;i++){\n      if(d[i].close<d[i-4].close) bu++; else bu=0;\n      if(d[i].close>d[i-4].close) se++; else se=0;\n      if(bu===9){ out.push({i:i, side:\"buy\"}); bu=0; }\n      if(se===9){ out.push({i:i, side:\"sell\"}); se=0; }\n    }\n    return out;\n  }\n  function tdComboMarks(d){\n    var mk=[], n=(d||[]).length, st=tdSetups(d), s, k, cnt, lastC, opp, j;\n    for(s=0;s<st.length;s++){\n      var buy=st[s].side===\"buy\"; opp=n;\n      for(j=s+1;j<st.length;j++) if(st[j].side!==st[s].side){ opp=st[j].i; break; }\n      cnt=0; lastC=null;\n      for(k=Math.max(2,st[s].i-8);k<n&&k<=opp;k++){\n        var c=d[k].close, ok=buy\n          ? (c<=d[k-2].low && d[k].low<=d[k-1].low && c<d[k-1].close && (lastC==null||c<lastC))\n          : (c>=d[k-2].high && d[k].high>=d[k-1].high && c>d[k-1].close && (lastC==null||c>lastC));\n        if(ok){ cnt++; lastC=c; if(cnt===13){ mk.push({time:d[k].time, position:buy?\"belowBar\":\"aboveBar\", color:buy?UP:DN, shape:buy?\"arrowUp\":\"arrowDown\", text:\"C13\"}); break; } }\n      }\n    }\n    var seen={}; return mk.filter(function(m){ if(seen[m.time+m.text+m.position]) return false; seen[m.time+m.text+m.position]=1; return true; }).slice(-30);\n  }\n  function tdstLevels(d){\n    var st=tdSetups(d), res=null, sup=null, s, k;\n    for(s=0;s<st.length;s++){\n      var a=st[s].i-8, hi=-Infinity, lo=Infinity;\n      for(k=a;k<=st[s].i;k++){ if(d[k].high>hi) hi=d[k].high; if(d[k].low<lo) lo=d[k].low; }\n      if(st[s].side===\"buy\") res={price:hi, time:d[st[s].i].time}; else sup={price:lo, time:d[st[s].i].time};\n    }\n    return {res:res, sup:sup};\n  }\n  function tdRei(d,n){\n    n=n||5; var out=[], raw=[], ab=[], i, k;\n    for(i=0;i<(d||[]).length;i++){\n      var v=0, a=0;\n      if(i>=8){\n        var dh=d[i].high-d[i-2].high, dl=d[i].low-d[i-2].low;\n        var ok1=d[i].high>=d[i-5].low||d[i].high>=d[i-6].low, ok2=d[i].low<=d[i-5].high||d[i].low<=d[i-6].high;\n        v=(ok1&&ok2)?dh+dl:0; a=Math.abs(dh)+Math.abs(dl);\n      }\n      raw.push(v); ab.push(a);\n      if(i>=8+n-1){ var s=0, t=0; for(k=i-n+1;k<=i;k++){ s+=raw[k]; t+=ab[k]; } out.push({time:d[i].time, value:t?s/t*100:0}); }\n    }\n    return out;\n  }\n  function maOsc(d,f,s){\n    var a=sma(d,f||10), b=sma(d,s||30), m={}, i; for(i=0;i<a.length;i++) m[a[i].time]=a[i].value;\n    return b.map(function(p){ return {time:p.time, value:(m[p.time]!=null?m[p.time]:p.value)-p.value}; });\n  }\n  function vhf(d,n){\n    n=n||28; var out=[], i, k;\n    for(i=n;i<(d||[]).length;i++){\n      var hi=-Infinity, lo=Infinity, mv=0;\n      for(k=i-n+1;k<=i;k++){ if(d[k].close>hi) hi=d[k].close; if(d[k].close<lo) lo=d[k].close; mv+=Math.abs(d[k].close-d[k-1].close); }\n      out.push({time:d[i].time, value:mv?(hi-lo)/mv:0});\n    }\n    return out;\n  }\n  function chopIdx(d,n){\n    n=n||14; var out=[], tr=[], i, k;\n    for(i=0;i<(d||[]).length;i++){ var pc=i?d[i-1].close:d[i].close; tr.push(Math.max(d[i].high-d[i].low, Math.abs(d[i].high-pc), Math.abs(d[i].low-pc))); }\n    for(i=n;i<tr.length;i++){\n      var s=0, hi=-Infinity, lo=Infinity;\n      for(k=i-n+1;k<=i;k++){ s+=tr[k]; if(d[k].high>hi) hi=d[k].high; if(d[k].low<lo) lo=d[k].low; }\n      out.push({time:d[i].time, value:(hi>lo&&s>0)?100*Math.log(s/(hi-lo))/Math.log(n):50});\n    }\n    return out;\n  }\n  function stdevClose(d,n){\n    n=n||20; var out=[], i, k;\n    for(i=n-1;i<(d||[]).length;i++){\n      var m=0; for(k=i-n+1;k<=i;k++) m+=d[k].close; m/=n;\n      var v=0; for(k=i-n+1;k<=i;k++) v+=(d[k].close-m)*(d[k].close-m);\n      out.push({time:d[i].time, value:Math.sqrt(v/n)});\n    }\n    return out;\n  }\n  /* 2026-12-11: early trend reversal radar (jh-chart-reversal.js): eight early-warning signals scored per bar on the chart's own bars. */",
+    "  /* 2026-12-11: early trend reversal radar (jh-chart-reversal.js): eight early-warning signals scored per bar on the chart's own bars. */"
+   ],
+   [
+    "          if(INDS.some(function(i){ return i.id===\"choch\"&&i.on&&!i.hide; })) mk=mk.concat(chochMarks(display));\n          if(INDS.some(function(i){ return i.id===\"tdcombo\"&&i.on&&!i.hide; })) mk=mk.concat(tdComboMarks(display));\n          if(INDS.some(function(i){ return i.id===\"tdst\"&&i.on&&!i.hide; })){\n            var tdl=tdstLevels(display);\n            addPriceLine(tdl.res&&tdl.res.price, DN, \"TDST res\", \"TDSTR\", 0);\n            addPriceLine(tdl.sup&&tdl.sup.price, UP, \"TDST sup\", \"TDSTS\", 0);\n          } else { addPriceLine(null, null, null, \"TDSTR\"); addPriceLine(null, null, null, \"TDSTS\"); }",
+    "          if(INDS.some(function(i){ return i.id===\"choch\"&&i.on&&!i.hide; })) mk=mk.concat(chochMarks(display));"
+   ],
+   [
+    "ind.k===\"tdseq\"||ind.k===\"choch\"||ind.k===\"tdcombo\"||ind.k===\"tdst\"||",
+    "ind.k===\"tdseq\"||ind.k===\"choch\"||"
+   ],
+   [
+    "      else if(o.id===\"tdrei\"){ addO(tdRei(d, o.p||5), o.c||\"#f0b429\"); bands(o.os!=null?o.os:-40, o.ob!=null?o.ob:40); }\n      else if(o.id===\"mao\") addO(maOsc(d, o.p||10, o.p2||30), o.c||\"#2962ff\");\n      else if(o.id===\"vhf\") addO(vhf(d, o.p||28), o.c||\"#26a69a\");\n      else if(o.id===\"chop\"){ addO(chopIdx(d, o.p||14), o.c||\"#ab47bc\"); bands(38.2, 61.8); }\n      else if(o.id===\"stdev\") addO(stdevClose(d, o.p||20), o.c||\"#ff6d00\");\n      else if(o.id===\"bop\"){ addO(bop(d), \"#3949ab\");",
+    "      else if(o.id===\"bop\"){ addO(bop(d), \"#3949ab\");"
+   ],
+   [
+    "      row(\"distrib\",\"Distribution\")+\n      row(\"sar\",\"Parabolic SAR\")+\n      \"<div class=lab>BLOOMBERG STUDIES</div>\"+\n      row(\"bb\",\"Bollinger Bands (BOLL)\")+\n      row(\"macd\",\"MACD\")+\n      row(\"rsi\",\"RSI\")+\n      row(\"adx\",\"DMI / ADX\")+\n      row(\"stoch\",\"Stochastics (STO)\")+\n      row(\"cci\",\"Commodity Channel (CMCI)\")+\n      row(\"willr\",\"Williams %R (WLPR)\")+\n      row(\"env\",\"MA Envelopes (MAE)\")+\n      row(\"kc\",\"Keltner (KLTN)\")+\n      row(\"ich\",\"Ichimoku (GOC)\")+\n      row(\"roc\",\"Rate of Change (ROC)\")+\n      row(\"mom\",\"Momentum (MOM)\")+\n      row(\"chaikin\",\"Chaikin (CHKO)\")+\n      row(\"obv\",\"On-Balance Volume\")+\n      row(\"mfi\",\"Money Flow (MFI)\")+\n      row(\"tdcombo\",\"TD Combo 13\")+\n      row(\"tdst\",\"TD Lines (TDST)\")+\n      row(\"tdrei\",\"TD REI\")+\n      row(\"dem\",\"TD DeMarker\")+\n      row(\"demark\",\"TD Pivots\")+\n      row(\"mao\",\"MA Oscillator (MAO)\")+\n      row(\"vhf\",\"Vertical Horizontal Filter\")+\n      row(\"chop\",\"Choppiness\")+\n      row(\"stdev\",\"Standard Deviation\")+\n      row(\"hv\",\"Historical Volatility\")+",
+    "      row(\"distrib\",\"Distribution\")+\n      row(\"sar\",\"Parabolic SAR\")+"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "ca230ad668e47f12fac06bd6f292adb0d4a677c818be7b58fb0166ab082b4f42",
+  "before": "c90932b537a3aff0a4765cebee552f09633fdaa882258fbc773e6a6ba4878fc6",
+  "pairs": [
+   [
+    "&rvx=20261213&bbg=20261213&",
+    "&rvx=20261213&"
+   ]
+  ]
+ }
+}

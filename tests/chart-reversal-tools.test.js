@@ -77,7 +77,8 @@ test('a browser holding the old engine fetches the new one', () => {
 
 test('the ledger takes this layer off first: what stood before is the chart as the Manufacturing button left it', () => {
   const M = require('./fixtures/chart-manufacturing/pairs.json');
-  for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
+  for (const [f, now] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
+    const raw = ledger.peelBloombergStudies(now, f); // the Bloomberg studies layer (2026-12-13) sits on top of this one
     assert.equal(sha(raw), LAYER[f].after, f);
     const before = ledger.peelReversalTools(raw, f);
     assert.equal(sha(before), LAYER[f].before, f);

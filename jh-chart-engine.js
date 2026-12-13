@@ -148,7 +148,9 @@
     {id:"buyb",n:"Buybacks",c:"#2962ff",on:0,k:"buyb",cat:"Events"},
     {id:"erev",n:"Early reversal radar",c:"#f0b429",on:0,k:"erev",cat:"Reversal"},
     {id:"tdseq",n:"TD Sequential 9 / 13",c:"#f0b429",on:0,k:"tdseq",cat:"Reversal"},
-    {id:"choch",n:"Change of character",c:"#26c6da",on:0,k:"choch",cat:"Reversal"}
+    {id:"choch",n:"Change of character",c:"#26c6da",on:0,k:"choch",cat:"Reversal"},
+    {id:"tdcombo",n:"TD Combo 13",c:"#f0b429",on:0,k:"tdcombo",cat:"Reversal"},
+    {id:"tdst",n:"TD Lines (TDST)",c:"#f0b429",on:0,k:"tdst",cat:"Reversal"}
   ];
   var OSC = [
     {id:"rsi",n:"RSI 14",on:0,cat:"Momentum",p:14,ob:70,os:30,c:"#f0b429"},
@@ -214,6 +216,11 @@
     {id:"adrpct",n:"ADR used %",on:0,cat:"Volatility",p:20,ob:100,os:50,c:"#089981"},
     {id:"erevs",n:"Reversal score",on:0,cat:"Reversal",ob:3,c:"#f0b429"},
     {id:"wvf",n:"Williams VIX Fix (bottoms)",on:0,cat:"Reversal",p:22,c:"#26c6da"},
+    {id:"tdrei",n:"TD REI 5",on:0,cat:"Reversal",p:5,ob:40,os:-40,c:"#f0b429"},
+    {id:"mao",n:"MA Oscillator 10,30",on:0,cat:"Trend",p:10,p2:30,c:"#2962ff"},
+    {id:"vhf",n:"Vertical Horizontal Filter 28",on:0,cat:"Trend",p:28,c:"#26a69a"},
+    {id:"chop",n:"Choppiness 14",on:0,cat:"Trend",p:14,c:"#ab47bc"},
+    {id:"stdev",n:"Std Deviation 20",on:0,cat:"Volatility",p:20,c:"#ff6d00"},
     {id:"vsspx",n:"vs S&P 500",on:0,cat:"Stats",c:"#2962ff",h:136}
   ];
   var cqOscCache={};
@@ -1540,6 +1547,90 @@
     }
     return out;
   }
+  /* 2026-12-13 Bloomberg studies (Khalid: "Add all Bloomberg indicators to indicators"). The terminal's chart studies the chart
+     did not have yet: TD Combo (DeMark's stricter 13 countdown, counted from the first bar of a 9 setup), TD Lines / TDST (the
+     setup's own high or low, the line a trend has to clear), TD REI (DeMark's Range Expansion Index), the moving average
+     oscillator (MAO), the vertical horizontal filter (VHF), the choppiness index and the standard deviation. Closed bars only. */
+  function tdSetups(d){
+    var out=[], n=(d||[]).length, bu=0, se=0, i;
+    for(i=4;i<n;i++){
+      if(d[i].close<d[i-4].close) bu++; else bu=0;
+      if(d[i].close>d[i-4].close) se++; else se=0;
+      if(bu===9){ out.push({i:i, side:"buy"}); bu=0; }
+      if(se===9){ out.push({i:i, side:"sell"}); se=0; }
+    }
+    return out;
+  }
+  function tdComboMarks(d){
+    var mk=[], n=(d||[]).length, st=tdSetups(d), s, k, cnt, lastC, opp, j;
+    for(s=0;s<st.length;s++){
+      var buy=st[s].side==="buy"; opp=n;
+      for(j=s+1;j<st.length;j++) if(st[j].side!==st[s].side){ opp=st[j].i; break; }
+      cnt=0; lastC=null;
+      for(k=Math.max(2,st[s].i-8);k<n&&k<=opp;k++){
+        var c=d[k].close, ok=buy
+          ? (c<=d[k-2].low && d[k].low<=d[k-1].low && c<d[k-1].close && (lastC==null||c<lastC))
+          : (c>=d[k-2].high && d[k].high>=d[k-1].high && c>d[k-1].close && (lastC==null||c>lastC));
+        if(ok){ cnt++; lastC=c; if(cnt===13){ mk.push({time:d[k].time, position:buy?"belowBar":"aboveBar", color:buy?UP:DN, shape:buy?"arrowUp":"arrowDown", text:"C13"}); break; } }
+      }
+    }
+    var seen={}; return mk.filter(function(m){ if(seen[m.time+m.text+m.position]) return false; seen[m.time+m.text+m.position]=1; return true; }).slice(-30);
+  }
+  function tdstLevels(d){
+    var st=tdSetups(d), res=null, sup=null, s, k;
+    for(s=0;s<st.length;s++){
+      var a=st[s].i-8, hi=-Infinity, lo=Infinity;
+      for(k=a;k<=st[s].i;k++){ if(d[k].high>hi) hi=d[k].high; if(d[k].low<lo) lo=d[k].low; }
+      if(st[s].side==="buy") res={price:hi, time:d[st[s].i].time}; else sup={price:lo, time:d[st[s].i].time};
+    }
+    return {res:res, sup:sup};
+  }
+  function tdRei(d,n){
+    n=n||5; var out=[], raw=[], ab=[], i, k;
+    for(i=0;i<(d||[]).length;i++){
+      var v=0, a=0;
+      if(i>=8){
+        var dh=d[i].high-d[i-2].high, dl=d[i].low-d[i-2].low;
+        var ok1=d[i].high>=d[i-5].low||d[i].high>=d[i-6].low, ok2=d[i].low<=d[i-5].high||d[i].low<=d[i-6].high;
+        v=(ok1&&ok2)?dh+dl:0; a=Math.abs(dh)+Math.abs(dl);
+      }
+      raw.push(v); ab.push(a);
+      if(i>=8+n-1){ var s=0, t=0; for(k=i-n+1;k<=i;k++){ s+=raw[k]; t+=ab[k]; } out.push({time:d[i].time, value:t?s/t*100:0}); }
+    }
+    return out;
+  }
+  function maOsc(d,f,s){
+    var a=sma(d,f||10), b=sma(d,s||30), m={}, i; for(i=0;i<a.length;i++) m[a[i].time]=a[i].value;
+    return b.map(function(p){ return {time:p.time, value:(m[p.time]!=null?m[p.time]:p.value)-p.value}; });
+  }
+  function vhf(d,n){
+    n=n||28; var out=[], i, k;
+    for(i=n;i<(d||[]).length;i++){
+      var hi=-Infinity, lo=Infinity, mv=0;
+      for(k=i-n+1;k<=i;k++){ if(d[k].close>hi) hi=d[k].close; if(d[k].close<lo) lo=d[k].close; mv+=Math.abs(d[k].close-d[k-1].close); }
+      out.push({time:d[i].time, value:mv?(hi-lo)/mv:0});
+    }
+    return out;
+  }
+  function chopIdx(d,n){
+    n=n||14; var out=[], tr=[], i, k;
+    for(i=0;i<(d||[]).length;i++){ var pc=i?d[i-1].close:d[i].close; tr.push(Math.max(d[i].high-d[i].low, Math.abs(d[i].high-pc), Math.abs(d[i].low-pc))); }
+    for(i=n;i<tr.length;i++){
+      var s=0, hi=-Infinity, lo=Infinity;
+      for(k=i-n+1;k<=i;k++){ s+=tr[k]; if(d[k].high>hi) hi=d[k].high; if(d[k].low<lo) lo=d[k].low; }
+      out.push({time:d[i].time, value:(hi>lo&&s>0)?100*Math.log(s/(hi-lo))/Math.log(n):50});
+    }
+    return out;
+  }
+  function stdevClose(d,n){
+    n=n||20; var out=[], i, k;
+    for(i=n-1;i<(d||[]).length;i++){
+      var m=0; for(k=i-n+1;k<=i;k++) m+=d[k].close; m/=n;
+      var v=0; for(k=i-n+1;k<=i;k++) v+=(d[k].close-m)*(d[k].close-m);
+      out.push({time:d[i].time, value:Math.sqrt(v/n)});
+    }
+    return out;
+  }
   /* 2026-12-11: early trend reversal radar (jh-chart-reversal.js): eight early-warning signals scored per bar on the chart's own bars. */
   var revCache={bars:null,res:null};
   function reversalScan(d){
@@ -2827,6 +2918,12 @@
           if(INDS.some(function(i){ return i.id==="erev"&&i.on&&!i.hide; })) mk=mk.concat(reversalMarks(d));
           if(INDS.some(function(i){ return i.id==="tdseq"&&i.on&&!i.hide; })) mk=mk.concat(tdSeqMarks(display));
           if(INDS.some(function(i){ return i.id==="choch"&&i.on&&!i.hide; })) mk=mk.concat(chochMarks(display));
+          if(INDS.some(function(i){ return i.id==="tdcombo"&&i.on&&!i.hide; })) mk=mk.concat(tdComboMarks(display));
+          if(INDS.some(function(i){ return i.id==="tdst"&&i.on&&!i.hide; })){
+            var tdl=tdstLevels(display);
+            addPriceLine(tdl.res&&tdl.res.price, DN, "TDST res", "TDSTR", 0);
+            addPriceLine(tdl.sup&&tdl.sup.price, UP, "TDST sup", "TDSTS", 0);
+          } else { addPriceLine(null, null, null, "TDSTR"); addPriceLine(null, null, null, "TDSTS"); }
           if(INDS.some(function(i){ return i.id==="earn"&&i.on&&!i.hide; })){
             legendFirst(); try{ await loadCalendar(); }catch(e3){}
               if(!current())return;
@@ -3063,7 +3160,7 @@
         if(ind.k==="demark"){ var dp=demarkPivots(d); if(dp && !ind.hide){ addPriceLine(dp.pp.value,"#546e7a","P"); addPriceLine(dp.r1.value,DN,"R1"); addPriceLine(dp.s1.value,UP,"S1"); } }
         if(ind.k==="fibauto"){ var fa=fibAuto(d, ind.p||252); if(fa && fa.length && !ind.hide){ var fc=["#f23645","#ff6d00","#f0b429","#787b86","#26c6da","#2962ff","#089981"]; fa.forEach(function(lv,ix){ addPriceLine(lv.value, (ix===4&&ind.c)?ind.c:(fc[ix]||"#787b86"), (lv.p*100).toFixed(1)+"%"); }); } }
         if(ind.k==="livermore"||ind.k==="wyckoff"||ind.k==="accum"||ind.k==="distrib"||ind.k==="vsa"||ind.k==="tape"){ /* markers applied on the candle series */ }
-        if(ind.k==="struct"||ind.k==="rsidiv"||ind.k==="erev"||ind.k==="tdseq"||ind.k==="choch"||ind.k==="earn"||ind.k==="news"||ind.k==="dvd"||ind.k==="split"||ind.k==="sess"||ind.k==="pats"||ind.k==="sdmd"||ind.k==="sr"||ind.k==="fvg"||ind.k==="eqh"||ind.k==="gsess"||ind.k==="sep"||ind.k==="ins"||ind.k==="buyb"||ind.k==="sweep"||ind.k==="oblock"||ind.k==="hvn"){ /* markers / overlay drawn separately */ }
+        if(ind.k==="struct"||ind.k==="rsidiv"||ind.k==="erev"||ind.k==="tdseq"||ind.k==="choch"||ind.k==="tdcombo"||ind.k==="tdst"||ind.k==="earn"||ind.k==="news"||ind.k==="dvd"||ind.k==="split"||ind.k==="sess"||ind.k==="pats"||ind.k==="sdmd"||ind.k==="sr"||ind.k==="fvg"||ind.k==="eqh"||ind.k==="gsess"||ind.k==="sep"||ind.k==="ins"||ind.k==="buyb"||ind.k==="sweep"||ind.k==="oblock"||ind.k==="hvn"){ /* markers / overlay drawn separately */ }
         if(ind.k==="keylv"){
           var kl=keyLevels(d);
           if(kl && kl.day) overlayMap[ind.id]=[{time:d[d.length-1].time,value:kl.day.c}];
@@ -3936,6 +4033,11 @@ else if(o.id==="rvol"){
         var lw=wv[wv.length-1], veW=head.querySelector(".osc-v");
         if(veW&&lw) veW.textContent=lw.value.toFixed(2)+(lw.hot?" panic low zone":"");
       }
+      else if(o.id==="tdrei"){ addO(tdRei(d, o.p||5), o.c||"#f0b429"); bands(o.os!=null?o.os:-40, o.ob!=null?o.ob:40); }
+      else if(o.id==="mao") addO(maOsc(d, o.p||10, o.p2||30), o.c||"#2962ff");
+      else if(o.id==="vhf") addO(vhf(d, o.p||28), o.c||"#26a69a");
+      else if(o.id==="chop"){ addO(chopIdx(d, o.p||14), o.c||"#ab47bc"); bands(38.2, 61.8); }
+      else if(o.id==="stdev") addO(stdevClose(d, o.p||20), o.c||"#ff6d00");
       else if(o.id==="bop"){ addO(bop(d), "#3949ab"); try{ var zB=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lastValueVisible:false,priceLineVisible:false}); zB.setData((d||[]).map(function(b){return {time:b.time,value:0};})); oscSeries.push(zB); }catch(e){} }
       else if(o.id==="dem"){ addO(demarker(d, o.p||14), "#e91e63"); bands(o.os!=null?o.os:30, o.ob!=null?o.ob:70); }
       else if(o.id==="ddown"){
@@ -7178,6 +7280,32 @@ else if(o.id==="rvol"){
       row("accum","Accumulation")+
       row("distrib","Distribution")+
       row("sar","Parabolic SAR")+
+      "<div class=lab>BLOOMBERG STUDIES</div>"+
+      row("bb","Bollinger Bands (BOLL)")+
+      row("macd","MACD")+
+      row("rsi","RSI")+
+      row("adx","DMI / ADX")+
+      row("stoch","Stochastics (STO)")+
+      row("cci","Commodity Channel (CMCI)")+
+      row("willr","Williams %R (WLPR)")+
+      row("env","MA Envelopes (MAE)")+
+      row("kc","Keltner (KLTN)")+
+      row("ich","Ichimoku (GOC)")+
+      row("roc","Rate of Change (ROC)")+
+      row("mom","Momentum (MOM)")+
+      row("chaikin","Chaikin (CHKO)")+
+      row("obv","On-Balance Volume")+
+      row("mfi","Money Flow (MFI)")+
+      row("tdcombo","TD Combo 13")+
+      row("tdst","TD Lines (TDST)")+
+      row("tdrei","TD REI")+
+      row("dem","TD DeMarker")+
+      row("demark","TD Pivots")+
+      row("mao","MA Oscillator (MAO)")+
+      row("vhf","Vertical Horizontal Filter")+
+      row("chop","Choppiness")+
+      row("stdev","Standard Deviation")+
+      row("hv","Historical Volatility")+
       "<button type=button data-fib>Draw Fibonacci</button>"+
       "<button type=button data-all>All indicators…</button>";
     openMenu(btn, html);
