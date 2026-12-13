@@ -46,7 +46,7 @@ test('charts and tables draw from the real documents', () => {
   assert.match(NT.attentionTable(att), /<tbody>[\s\S]*<tr>/);
   assert.match(NT.toneHtml(g), /Most negative/);
   const tiles = NT.tilesHtml(doc, rows, vel, g);
-  assert.match(tiles, /Headlines today/);
+  assert.match(tiles, /Headlines in the latest read/);
   assert.match(tiles, /Tone of world business news/);
   const tape = NT.tapeHtml(rows);
   assert.match(tape, /href="\/chart\.html\?s=/);

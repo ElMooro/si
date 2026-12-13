@@ -163,9 +163,9 @@
   function tilesHtml(doc, list, vel, g) {
     var b = busiest(list, 1)[0], src = sources(list), att = attention(vel)[0], st = (g && g.stats) || {};
     var t = [
-      ["Headlines today", String(list.length), (doc.n_news || 0) + " news, " + (doc.n_blogs || 0) + " blog posts, from " + src.length + " sources"],
+      ["Headlines in the latest read", String(list.length), (doc.n_news || 0) + " news, " + (doc.n_blogs || 0) + " blog posts, from " + src.length + " sources"],
       ["Companies named", String(busiest(list, 9999).length), "each name opens its chart"],
-      ["Most in the news", b ? b.ticker : "–", b ? b.n + " headlines today" : "no company named"]
+      ["Most in the news", b ? b.ticker : "–", b ? b.n + " headlines in this read" : "no company named"]
     ];
     if (att) t.push(["Biggest jump in news attention", att.ticker, "z " + att.z_score_30d.toFixed(2) + " against its own last 30 days (GDELT)" + (vel && vel.composite_signal ? ". " + vel.composite_signal : "")]);
     if (num(st.avg_tone)) t.push(["Tone of world business news", (st.avg_tone > 0 ? "+" : "") + st.avg_tone.toFixed(2), (st.financial_articles || 0) + " finance articles of " + (st.articles_total || 0) + " read (GDELT, below 0 is negative)"]);
