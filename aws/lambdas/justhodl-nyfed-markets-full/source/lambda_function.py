@@ -85,10 +85,10 @@ HIST_MARK = "nyfed-hist-v1b ops4963"
 TRANCHE = int(os.environ.get("PD_TRANCHE", "150"))
 
 
-def _fetch(path):
+def _fetch(path, timeout=45):
     req = urllib.request.Request(BASE + path, headers={
         "User-Agent": "JustHodl research admin@justhodl.ai"})
-    with urllib.request.urlopen(req, timeout=45) as r:
+    with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
 
@@ -178,6 +178,32 @@ def lambda_handler(event, context):
                                        "epoch": time.time()}
             summary.setdefault("hist", {})[fam] = {
                 "data_unavailable": True, "reason": last}
+    # pd-all (ops 7677): one call returns every primary dealer series since 1998 (all series breaks, ~27 MB CSV), and
+    # the catalog names the 1,539 current series. The per-key worklist below never re-pulls a key once done, so this
+    # is what keeps the dealer series current: refreshed with the other families, at most once per HIST_STALE_S.
+    prev = hstate["families"].get("pd_all") or {}
+    if not (prev.get("ok") and time.time() - float(prev.get("epoch") or 0) < HIST_STALE_S) \
+            and context.get_remaining_time_in_millis() > 120000:
+        try:
+            raw = _fetch("/pd/get/all/timeseries.csv", timeout=150)
+            head = raw[:200].decode("utf-8", "replace")
+            if "As Of Date" not in head or len(raw) < 1000000:
+                raise ValueError("unexpected CSV head %r (%d bytes)" % (head[:80], len(raw)))
+            cat = json.loads(_fetch("/pd/list/timeseries.json"))
+            rows = (cat.get("pd") or {}).get("timeseries") or []
+            s3.put_object(Bucket=BUCKET, Key="data/warm/nyfed-markets/pd-all.csv.gz", Body=gzip.compress(raw),
+                          ContentType="application/gzip")
+            s3.put_object(Bucket=BUCKET, Key="data/warm/nyfed-markets/pd-catalog.json.gz",
+                          Body=gzip.compress(json.dumps({"as_of": now, "endpoint": "/pd/list/timeseries.json",
+                                                         "timeseries": rows}).encode()),
+                          ContentType="application/gzip")
+            hstate["families"]["pd_all"] = {"ok": True, "bytes": len(raw), "lines": raw.count(b"\n"),
+                                            "catalog": len(rows), "as_of": now, "epoch": time.time()}
+            summary.setdefault("hist", {})["pd_all"] = {"ok": True, "bytes": len(raw), "catalog": len(rows)}
+        except Exception as e:
+            hstate["families"]["pd_all"] = {"ok": False, "reason": "%s: %s" % (type(e).__name__, str(e)[:80]),
+                                            "epoch": time.time()}
+            summary.setdefault("hist", {})["pd_all"] = {"data_unavailable": True, "reason": str(e)[:80]}
     s3.put_object(Bucket=BUCKET, Key=hstate_key,
                   Body=json.dumps(hstate, default=str).encode(),
                   ContentType="application/json",
