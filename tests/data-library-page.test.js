@@ -90,13 +90,16 @@ test('a provider kept as files says so and points at its files and engines', asy
 test('a provider kept as files lists its files from the provider catalogue, largest first', async () => {
   FILES['data/providers/gdelt.json'] = { slug: 'gdelt', n_keys: 3, n_pages: 0, keys: [
     { key: 'data/warm/gdelt/events/20261212.export.CSV.zip', bytes: 5242880, age_h: 9.4, engines: ['justhodl-gdelt-full'] },
-    { key: 'data/gdelt-tone.json', bytes: 20480, age_h: 30, engines: [] }] };
+    { key: 'data/gdelt-tone.json', bytes: 20480, age_h: 30, engines: [] },
+    { key: 'data/brain.json', bytes: 6597000, age_h: 277, engines: [] },
+    { key: 'backups/retire-x/notes.json', bytes: 10, age_h: 1, engines: [] }] };
   try {
     const { html, asked } = await mountAt('?p=gdelt');
     assert.ok(asked.some((u) => /data\/providers\/gdelt\.json$/.test(u)));
     assert.ok(html.includes('Its files, largest first'));
     assert.ok(html.includes('data/warm/gdelt/events/20261212.export.CSV.zip') && html.includes('5.0 MB') && html.includes('justhodl-gdelt-full'));
     assert.ok(html.includes('gdelt tone') && html.includes('20 KB'));
+    assert.ok(!/brain|backups|notes\.json/.test(html), 'private files are never listed');
   } finally { delete FILES['data/providers/gdelt.json']; }
 });
 

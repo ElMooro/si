@@ -17,7 +17,7 @@
   else root.JHDataLibrary = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var VERSION = '1.2.1';
+  var VERSION = '1.2.2';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var LIB = 'data/library/';
   var C = { line: '#F0B429', up: '#5cc8a8', down: '#e07a6a', grid: '#2B2820', dim: '#8a836f', txt: '#e8e2d4' };
@@ -394,6 +394,7 @@
       var base = String(k).split('/').pop().replace(/\.(json|jsonl|csv|txt|zip|xlsx?|parquet)(\.gz)?$/i, '').replace(/\.gz$/i, '');
       return base.replace(/__/g, ' / ').replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim() || k;
     }
+    var PRIVATE_RE = /(^|[\/_.-])(brain|notes?|private|backups?|keys?|secrets?|userdata|userstore|users?)([\/_.-]|$)/i;
     function mb(b) { return isNum(b) ? (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB') : '–'; }
     function filesView() {
       var h = head, list = doc.getElementById('dl-list');
@@ -408,7 +409,7 @@
       fetchJSON('/data/providers/' + encodeURIComponent(S.p) + '.json').catch(function () {
         return fetchJSON('https://justhodl.ai/data/providers/' + encodeURIComponent(S.p) + '.json');
       }).then(function (j) {
-        var keys = (j && j.keys) || [];
+        var keys = ((j && j.keys) || []).filter(function (k) { return k && k.key && !PRIVATE_RE.test(k.key); });
         if (!keys.length) return;
         var shown = keys.slice(0, 60);
         box.innerHTML = '<h2>Its files, largest first</h2><div class="dl-scroll"><table class="dl-table"><thead><tr><th class="l">File</th><th>Size</th><th>Updated</th><th>Read by</th></tr></thead><tbody>' +
