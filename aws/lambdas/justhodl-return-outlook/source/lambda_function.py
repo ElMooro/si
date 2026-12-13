@@ -1,4 +1,4 @@
-"""justhodl-return-outlook 1.0.1: what the S&P 500 is likely to do over the next 1 month, 6 months and 1 year,
+"""justhodl-return-outlook 1.0.2: what the S&P 500 is likely to do over the next 1 month, 6 months and 1 year,
 judged from what it did after past months that looked like today.
 
 Khalid, 2026-12-13: "You should also add in watch: where system would anazlyze and predict return over 1m , 6, 1
@@ -27,7 +27,7 @@ import urllib.request
 import ro_core as C
 
 ENGINE = "justhodl-return-outlook"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/return-outlook.json"
 HISTORY = "data/return-outlook/history.json"
@@ -103,11 +103,37 @@ def fred(sid, how):
     return C.to_monthly(obs, how)
 
 
-def spx_yahoo():
-    d = http_json(PROXY + "/yf-ohlc?symbol=%s&range=max&interval=1mo&nowarehouse=1" % urllib.parse.quote("^GSPC"))
-    pairs = [[datetime.fromtimestamp(int(b.get("time") or 0), timezone.utc).strftime("%Y-%m-%d"), b.get("close")]
-             for b in (d or {}).get("bars") or []]
+def spx_yahoo_direct():
+    """Yahoo's own chart answer for ^GSPC (monthly closes since 1927), read straight from the Lambda."""
+    u = "https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=max&interval=1mo"
+    req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (JustHodl research)", "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        j = json.loads(resp.read())
+    r0 = ((j.get("chart") or {}).get("result") or [{}])[0]
+    ts = r0.get("timestamp") or []
+    cl = (((r0.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
+    pairs = [[datetime.fromtimestamp(int(t), timezone.utc).strftime("%Y-%m-%d"), c] for t, c in zip(ts, cl) if c is not None]
     return C.to_monthly(pairs, "last")
+
+
+def spx_yahoo():
+    """Deep S&P 500 month-end closes: the data proxy first, Yahoo direct when the proxy answers short or not at all."""
+    rows = {}
+    try:
+        d = http_json(PROXY + "/yf-ohlc?symbol=%s&range=max&interval=1mo&nowarehouse=1" % urllib.parse.quote("^GSPC"))
+        pairs = [[datetime.fromtimestamp(int(b.get("time") or 0), timezone.utc).strftime("%Y-%m-%d"), b.get("close")]
+                 for b in (d or {}).get("bars") or []]
+        rows = C.to_monthly(pairs, "last")
+    except Exception as e:  # noqa: BLE001
+        print("[spx] proxy: %s" % str(e)[:80])
+    if len(rows) < 600:
+        try:
+            direct = spx_yahoo_direct()
+            if len(direct) > len(rows):
+                rows = direct
+        except Exception as e:  # noqa: BLE001
+            print("[spx] Yahoo direct: %s" % str(e)[:80])
+    return rows
 
 
 def spx_bank(s3):
@@ -149,6 +175,8 @@ def fetch_all(s3, log=print):
     except Exception as e:  # noqa: BLE001
         spx = {}
         missing.append("spx (Yahoo): %s" % str(e)[:100])
+    if len(spx) < 600:
+        missing.append("spx deep history (Yahoo): only %d months" % len(spx))
     bank = spx_bank(s3)
     for m, v in bank.items():           # the bank's newer or same-month closes win (daily, freshest)
         if not spx or m >= max(spx):
