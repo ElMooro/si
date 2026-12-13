@@ -74,7 +74,7 @@
     { id: "ECST", n: "Economic statistics", g: "Macro", ws: "macro" },
     { id: "COT", n: "CFTC positioning", g: "Macro", ws: "cot" },
     { id: "VIX", n: "VIX curve", g: "Macro", ws: "vix" },
-    { id: "CRPR", n: "Credit desk", g: "Macro", href: "/credit-desk.html" },
+    { id: "CRPR", n: "Credit desk · company bond spreads, CDS, stress", g: "Macro", href: "/credit-before-equity.html" },
     { id: "YAS", n: "Yields & spreads", g: "Macro", href: "/yield-curve.html" },
     { id: "DARK", n: "Dark pool / ATS", g: "Market", href: "/institutional-money.html?tab=dark" },
     { id: "ATS", n: "ATS / institutional volume", g: "Equity", tab: "ivol" },
