@@ -37,6 +37,9 @@ def main():
         env = boto3.client("lambda", region_name="us-east-1").get_function_configuration(FunctionName="justhodl-confluence-meta")["Environment"]["Variables"]
         os.environ["FMP_KEY"] = env.get("FMP_KEY") or env.get("FMP_API_KEY") or ""
         r.kv(fmp_key_present=bool(os.environ["FMP_KEY"]))
+        if not os.environ["FMP_KEY"]:
+            r.fail("no FMP key in justhodl-confluence-meta; the probe cannot run")
+            sys.exit(1)
         import fmp_lane
         ids = json.loads((ROOT / "aws" / "ops" / "STAGED" / "ops_7731_blank_ids.json").read_text())
         cands = {i: fmp_lane.candidates(i) for i in ids}
