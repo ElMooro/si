@@ -5,7 +5,7 @@ Khalid, 2026-12-13: "You should also add in watch: where system would anazlyze a
 based on history. Also make sure all bloomberg commands have engine and charts and data behind them so when i click
 them they open."
 
-For each page (return-outlook.html, movers.html): the site serves it and its document; at desktop width the charts and
+For each page (return-outlook.html, movers.html, news-tape.html): the site serves it and its document; at desktop width the charts and
 tables fill, no broken values, nothing off the side, no script error; the same at a phone's width.
 Read-only. Screenshots are kept in the report (SHOT blocks).
 """
@@ -27,6 +27,8 @@ PAGES = [
      "need": {"svg": 2, "rows": 8}, "marker": "JHReturnOutlook"},
     {"path": "/movers.html", "doc": "/data/finviz-signals.json", "host": "mv-host", "status": "mv-status",
      "need": {"svg": 2, "rows": 10}, "marker": "JHMovers"},
+    {"path": "/news-tape.html", "doc": "/data/finviz-news.json", "host": "nt-host", "status": "nt-status",
+     "need": {"svg": 3, "rows": 5}, "marker": "JHNewsTape"},
 ]
 LOOK = """(a) => { const host = document.getElementById(a.host) || document.body;
   return { status: (document.getElementById(a.status) || {}).innerText || '',
@@ -65,7 +67,7 @@ def main():
                 fails.append(text)
             return ok
 
-        r.heading("ops 7687 - return outlook and market movers, live, in a real browser")
+        r.heading("ops 7687 - return outlook, market movers and news tape, live, in a real browser")
         r.section("1. the site serves both pages and their documents")
         ready = []
         for pg in PAGES:

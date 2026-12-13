@@ -49,5 +49,6 @@ test('every reroute target exists and the commands point at live pages', () => {
   assert.equal(by.WEI.href, '/world-indices.html');
   assert.equal(by.MOST.href, '/movers.html');
   assert.equal(by.OUTL.href, '/return-outlook.html');
+  for (const id of ['TOP', 'N', 'NL']) assert.equal(by[id].href, '/news-tape.html', id);
   for (const f of go.catalog()) if (f.href) assert.ok(fs.existsSync(path.join(root, f.href.split(/[?#]/)[0])), f.id + ' ' + f.href);
 });

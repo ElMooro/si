@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>News Tape · Today's Market Headlines, Busiest Names, News Attention · JustHodl.AI</title>
+<meta name="description" content="Today's market headlines newest first with a filter by company, source and words, the companies most in the news, headlines by hour and source, news attention by company against its own usual, and the tone of world business news.">
+<meta name="jh-primary-engine" content="justhodl-finviz-news">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>📰</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.ws-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.ws-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.ws-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.ws-status b{color:var(--txt)}
+.ws-warn{color:#e07a6a}
+.ws-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.ws-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.ws-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.ws-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.ws-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.ws-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.ws-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0;overflow-x:auto}
+.ws-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.ws-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.ws-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.ws-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.ws-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.ws-legend span,.ws-tip span{display:inline-flex;align-items:center;gap:6px}
+.ws-legend i,.ws-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.ws-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.ws-tip b{color:var(--txt);font-weight:600}
+.ws-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.ws-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.ws-table th,table.ws-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ws-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.ws-table .l{text-align:left}
+table.ws-table tbody tr:hover{background:var(--panel2)}
+table.ws-table tr.ws-total td{border-top:1px solid var(--line2);color:var(--txt);font-weight:600}
+.ws-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.ws-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.ws-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.ws-btn:hover{border-color:var(--acc);color:var(--acc)}
+.ws-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.ws-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .ws-tv{font-size:18px}
+}
+.ws-meter{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#2B2820,#3A3628);margin:9px 0 4px}
+.ws-meter i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#c98500;box-shadow:0 0 0 2px #12110C}
+.ws-ml{font-size:10.5px;color:var(--dim);line-height:1.4}
+.ws-ids{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.ws-credits{margin-bottom:12px}
+.ws-ko{color:var(--faint);font-size:10.5px}
+.ws-barcell{width:22%;min-width:90px}
+.ws-bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:#c98500;vertical-align:middle}
+table.ws-table tr.ws-missing td{color:var(--faint);font-style:italic}
+details.ws-fine summary{cursor:pointer;color:var(--mute)}
+details.ws-fine ul{margin:6px 0 0;padding-left:18px}
+.ws-credit{color:var(--dim);font-size:11px;margin:6px 0 0;font-family:var(--mono)}
+.ws-credit a{color:var(--mute)}
+.ws-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.ws-spans{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+#nt-host,#nt-host section{min-width:0;max-width:100%}
+.nt-chart{display:block;width:100%;height:auto}
+.nt-ax{fill:#8a836f;font-family:var(--mono);font-size:11px;paint-order:stroke;stroke:#12110C;stroke-width:3px}
+.nt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:14px}
+.nt-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.nt-tools input,.nt-tools select{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:6px 9px;font-family:var(--mono);font-size:12px;min-width:0;max-width:100%}
+.nt-tools input{flex:1 1 220px}
+ol.nt-tape{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+ol.nt-tape li{display:flex;gap:12px;padding:8px 12px;border-bottom:1px solid var(--line);align-items:baseline;min-width:0}
+ol.nt-tape li:last-child{border-bottom:0}
+ol.nt-tape li:hover{background:var(--panel2)}
+.nt-time{font-family:var(--mono);font-size:11px;color:var(--dim);flex:0 0 88px;white-space:nowrap}
+.nt-body{min-width:0;overflow-wrap:anywhere;line-height:1.5}
+.nt-hl{color:var(--txt);text-decoration:none}
+a.nt-hl:hover{color:var(--acc);text-decoration:underline}
+.nt-tks{white-space:normal}
+.nt-tk{font-family:var(--mono);font-size:11px;color:var(--acc);text-decoration:none;border:1px solid var(--line2);border-radius:4px;padding:0 5px;margin-right:2px}
+.nt-tk:hover{border-color:var(--acc)}
+.nt-src{color:var(--dim);font-size:11.5px}
+.nt-small li{padding:6px 10px}
+.nt-spark{vertical-align:middle}
+@media (max-width:640px){.nt-time{flex-basis:70px}}
+</style>
+</head>
+<body>
+<div class="container" id="nt-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>News tape</h1>
+    <p class="subtitle">Today's market headlines, newest first: news wires, financial press and company press releases, with the companies each one names. Filter by company, source or words; a click on a company shows only its headlines, and its chart is one more click. Below the tape: the busiest names, headlines by hour, where they come from, which big companies are drawing far more news than usual, and the tone of world business news.</p>
+    <nav class="crumbs">
+      <a href="/movers.html">market movers</a>
+      <a href="/news-velocity/index.html">news attention</a>
+      <a href="/gdelt.html">world news tone</a>
+      <a href="/econ-calendar.html">economic calendar</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ws-status" id="nt-status" data-jh-chrome="1">Reading today's headlines…</div>
+  </header>
+
+  <section id="s-today" data-jh-sec="1">
+    <h2>Today <span class="sub">how much news, and who is in it</span></h2>
+    <div class="ws-tiles" id="nt-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-tape" data-jh-sec="2">
+    <h2>Headlines <span class="sub" id="nt-count"></span></h2>
+    <div class="nt-tools" data-jh-chrome="1">
+      <input id="nt-q" type="search" placeholder="Words, company or source" aria-label="Filter headlines" autocomplete="off">
+      <select id="nt-src" aria-label="Source"><option value="">Every source</option></select>
+      <span class="ws-spans" role="group" aria-label="Kind" style="margin:0">
+        <button type="button" class="ws-btn" data-nt-kind="all" aria-pressed="true">All</button>
+        <button type="button" class="ws-btn" data-nt-kind="news" aria-pressed="false">News</button>
+        <button type="button" class="ws-btn" data-nt-kind="blogs" aria-pressed="false">Blogs</button>
+      </span>
+      <button type="button" class="ws-btn" id="nt-clear" hidden>Clear filter</button>
+    </div>
+    <div id="nt-tape" data-jh-chrome="1"></div>
+  </section>
+
+  <div class="nt-grid">
+    <section id="s-busy" data-jh-sec="3">
+      <h2>Most in the news <span class="sub">headlines naming each company today</span></h2>
+      <div class="ws-chartwrap" id="nt-busy" data-jh-chrome="1"></div>
+    </section>
+    <section id="s-hours" data-jh-sec="4">
+      <h2>Headlines by hour <span class="sub">New York time, as Finviz stamps them</span></h2>
+      <div class="ws-chartwrap" id="nt-hours" data-jh-chrome="1"></div>
+      <h2>Where they come from <span class="sub">headlines by source</span></h2>
+      <div class="ws-chartwrap" id="nt-sources" data-jh-chrome="1"></div>
+    </section>
+  </div>
+
+  <section id="s-attention" data-jh-sec="5">
+    <h2>News attention by company <span class="sub">share of world news naming each big company, against its own last 30 days</span></h2>
+    <p class="ws-note">Above +1.5 means far more coverage than usual; below -1 means unusually quiet.</p>
+    <div class="ws-chartwrap" id="nt-att-chart" data-jh-chrome="1"></div>
+    <div id="nt-att-table" data-jh-chrome="1" style="margin-top:10px"></div>
+  </section>
+
+  <section id="s-tone" data-jh-sec="6">
+    <h2>Tone of world business news <span class="sub">the most negative and most positive finance stories read</span></h2>
+    <div id="nt-tone" data-jh-chrome="1"></div>
+  </section>
+  <p class="ws-credit">Headlines: Finviz news page, read once a day by the finviz news engine; each headline links to its publisher. News attention and tone: the GDELT Project, read once a day. Headlines are the publishers' words, not ours, and not advice.</p>
+</div>
+<script src="/jh-news-tape.js?v=20261213a"></script>
+<script>
+  (function () { if (window.JHNewsTape) window.JHNewsTape.mount(document.getElementById('nt-host')); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
