@@ -1453,3 +1453,148 @@ def nyfed():
 
 
 ADAPTERS["nyfed"] = dict(nyfed(), need=200)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# CFTC Commitments of Traders (justhodl-cftc-full-datasets banks every report whole, by year, under
+# data/warm/cftc/history/<report>/<year>.csv.gz): for every market each report has ever carried, open interest and each
+# trader group's long, short, net and spread positions, weekly since the report began (legacy 1986, the rest 2006).
+# Six reports: legacy, disaggregated and traders in financial futures, each futures only and futures-and-options combined.
+# ---------------------------------------------------------------------------------------------------------------------
+CFTC_ROOT = "data/warm/cftc/history/"
+CFTC_GROUPS = {
+    "legacy": (("noncomm", "non-commercial (large speculators)", "noncomm_positions_long_all", "noncomm_positions_short_all", "noncomm_positions_spread"),
+               ("comm", "commercial (hedgers)", "comm_positions_long_all", "comm_positions_short_all", None),
+               ("nonrept", "non-reportable (small traders)", "nonrept_positions_long_all", "nonrept_positions_short_all", None)),
+    "disagg": (("prod", "producers, merchants, processors and users", "prod_merc_positions_long", "prod_merc_positions_short", None),
+               ("swap", "swap dealers", "swap_positions_long_all", "swap__positions_short_all", "swap__positions_spread_all"),
+               ("mm", "managed money", "m_money_positions_long_all", "m_money_positions_short_all", "m_money_positions_spread"),
+               ("other", "other reportables", "other_rept_positions_long", "other_rept_positions_short", "other_rept_positions_spread"),
+               ("nonrept", "non-reportable (small traders)", "nonrept_positions_long_all", "nonrept_positions_short_all", None)),
+    "tff": (("dealer", "dealers and intermediaries", "dealer_positions_long_all", "dealer_positions_short_all", "dealer_positions_spread_all"),
+            ("am", "asset managers and institutional investors", "asset_mgr_positions_long", "asset_mgr_positions_short", "asset_mgr_positions_spread"),
+            ("lev", "leveraged funds", "lev_money_positions_long", "lev_money_positions_short", "lev_money_positions_spread"),
+            ("other", "other reportables", "other_rept_positions_long", "other_rept_positions_short", "other_rept_positions_spread"),
+            ("nonrept", "non-reportable (small traders)", "nonrept_positions_long_all", "nonrept_positions_short_all", None)),
+}
+CFTC_REPORTS = (("legacy", "legacy", "Legacy, futures only"), ("disagg", "disagg", "Disaggregated, futures only"),
+                ("tff", "tff", "Traders in Financial Futures, futures only"),
+                ("legacy_combined", "legacy", "Legacy, futures and options combined"),
+                ("disagg_combined", "disagg", "Disaggregated, futures and options combined"),
+                ("tff_combined", "tff", "Traders in Financial Futures, futures and options combined"))
+
+
+def _cftc_alt(h, name):
+    """Column index for a CFTC column name, tolerating the API's doubled underscores and _all suffix differences."""
+    if not name:
+        return None
+    if name in h:
+        return h[name]
+    want = _re.sub(r"_+", "_", name)
+    for k, i in h.items():
+        kk = _re.sub(r"_+", "_", k)
+        if kk == want or kk == want + "_all" or kk + "_all" == want:
+            return i
+    return None
+
+
+def cftc():
+    def sig(ctx):
+        return _keys_sig(ctx, [CFTC_ROOT], (".csv.gz",))
+
+    def report_series(ctx, rep, kind, rname):
+        keys = sorted(k for k, size, _ in ctx.list_keys(CFTC_ROOT + rep + "/") if k.endswith(".csv.gz"))
+        groups = CFTC_GROUPS[kind]
+        data, meta = {}, {}                                   # code -> {date: tuple}, code -> (name, group)
+        for k in keys:
+            raw = _gunzip(ctx.get_bytes(k))
+            if not raw:
+                continue
+            rd = _csv.reader(_io.StringIO(raw.decode("utf-8", "replace")))
+            del raw
+            try:
+                hdr = next(rd)
+            except StopIteration:
+                continue
+            h = {c: i for i, c in enumerate(hdr)}
+            ic, idt, inm, igr = h.get("cftc_contract_market_code"), h.get("report_date_as_yyyy_mm_dd"), h.get("market_and_exchange_names"), \
+                h.get("commodity_group_name")
+            ioi = h.get("open_interest_all")
+            cols = [ioi]
+            for g in groups:
+                cols += [_cftc_alt(h, g[2]), _cftc_alt(h, g[3]), _cftc_alt(h, g[4])]
+            if ic is None or idt is None:
+                continue
+            for row in rd:
+                if len(row) < len(hdr):
+                    continue
+                code, day = row[ic].strip(), row[idt][:10]
+                if not code or len(day) != 10:
+                    continue
+                vals = []
+                for i in cols:
+                    v = None
+                    if i is not None:
+                        try:
+                            v = float(row[i]) if row[i] not in ("", ".") else None
+                        except ValueError:
+                            v = None
+                    vals.append(v)
+                data.setdefault(code, {})[day] = tuple(vals)
+                nm = row[inm].strip() if inm is not None else code
+                gr = row[igr].strip().title() if igr is not None and row[igr].strip() else "Other"
+                prev = meta.get(code)
+                if not prev or day >= prev[2]:
+                    meta[code] = (nm, gr, day)
+        for code in sorted(data):
+            by = data[code]
+            days = sorted(by)
+            if len(days) < 2:
+                continue
+            nm, gr, _ = meta[code]
+            cat, cat_name = "%s-%s" % (rep, _ny_slug(gr)), "%s: %s" % (rname, gr)
+            base = "%s.%s" % (rep, code)
+
+            def ser(sid, label, idx=None, f=None):
+                obs = []
+                for d in days:
+                    t = by[d]
+                    v = f(t) if f else t[idx]
+                    if v is not None:
+                        obs.append([d, v])
+                if len(obs) >= 2:
+                    return {"id": "%s.%s" % (base, sid), "name": "%s: %s (CFTC %s)" % (nm, label, rname.lower()), "unit": "Contracts",
+                            "freq": "W", "cat": cat, "cat_name": cat_name, "obs": obs}
+                return None
+
+            out = [ser("oi", "open interest", 0)]
+            for gi, g in enumerate(groups):
+                j = 1 + 3 * gi
+                out.append(ser("%s.long" % g[0], "%s long" % g[1], j))
+                out.append(ser("%s.short" % g[0], "%s short" % g[1], j + 1))
+                out.append(ser("%s.net" % g[0], "%s net (long minus short)" % g[1],
+                               f=lambda t, j=j: (t[j] - t[j + 1]) if t[j] is not None and t[j + 1] is not None else None))
+                if g[4]:
+                    out.append(ser("%s.spread" % g[0], "%s spreading" % g[1], j + 2))
+            for s in out:
+                if s:
+                    yield s
+        data.clear()
+
+    def build(ctx):
+        held = {rep: 0 for rep, *_ in CFTC_REPORTS}
+
+        def gen():
+            for rep, kind, rname in CFTC_REPORTS:
+                for s in report_series(ctx, rep, kind, rname):
+                    held[rep] += 1
+                    yield s
+        note = ("CFTC Commitments of Traders: for every market each report has ever carried, open interest and every trader "
+                "group's long, short, net and spread positions, weekly since the report began (legacy 1986, combined legacy 1995, "
+                "disaggregated and financial futures 2006), from the CFTC's own public reports banked whole by year.")
+        return {"series": gen(), "ext": [], "note": note}
+
+    return {"name": "CFTC Commitments of Traders", "sig": sig, "build": build}
+
+
+ADAPTERS["cftc"] = dict(cftc(), need=420)

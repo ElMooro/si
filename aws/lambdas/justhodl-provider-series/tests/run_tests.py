@@ -431,6 +431,23 @@ class T(unittest.TestCase):
         ext = {x["id"]: x for x in res["ext"]}
         self.assertEqual((ext["nyfed:sofr"]["first"], ext["nyfed:sofr"]["n"]), ("2026-12-09", 2))
 
+    def test_cftc_cot(self):
+        fs = FakeS3()
+        hdr = "id,report_date_as_yyyy_mm_dd,cftc_contract_market_code,market_and_exchange_names,commodity_group_name,open_interest_all," \
+              "m_money_positions_long_all,m_money_positions_short_all,m_money_positions_spread,swap_positions_long_all,swap__positions_short_all\n"
+        body = hdr + "1,2026-12-01T00:00:00.000,067651,WTI-PHYSICAL - NYMEX,NATURAL RESOURCES,100,30,10,5,7,9\n" \
+                     "2,2026-12-08T00:00:00.000,067651,WTI-PHYSICAL - NYMEX,NATURAL RESOURCES,110,25,20,6,8,8\n"
+        fs.o["data/warm/cftc/history/disagg/2026.csv.gz"] = gzip.compress(body.encode())
+        E = engine(fs)
+        sys.modules.pop("adapters", None)
+        import adapters as A2
+        res = A2.ADAPTERS["cftc"]["build"](E.Ctx())
+        by = {x["id"]: x for x in res["series"]}
+        self.assertEqual(by["disagg.067651.mm.net"]["obs"], [["2026-12-01", 20.0], ["2026-12-08", 5.0]])
+        self.assertEqual(by["disagg.067651.swap.short"]["obs"], [["2026-12-01", 9.0], ["2026-12-08", 8.0]])
+        self.assertEqual(by["disagg.067651.oi"]["cat_name"], "Disaggregated, futures only: Natural Resources")
+        self.assertNotIn("disagg.067651.prod.long", by)
+
     def test_census_tables(self):
         sys.modules.pop("adapters", None)
         import adapters as A
