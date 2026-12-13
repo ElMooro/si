@@ -1,0 +1,336 @@
+"""ops 7697 - READ-ONLY daily health status (scheduled daily health run, 2026-12-13, a Sunday 11 UTC, day 13 of December).
+
+The last health run was ops 7317 (Monday Dec 7, issue #179): governor 1.6.1, stage NORMAL since the Dec 1 month-close,
+December MTD $36.27 on day 7, projection $209.07, Budgets forecast $217.36; CAP holds event-coordinator, miss-calibrator,
+ofrapi; anomaly record {openbb-websocket-handler: 1}; storage fuse day 2026-12-06 (Dec 5 assessed 1,386.6 GB / 11.64 M
+objects); 1,031 / 239 / 151 / 24 fresh / stale / dead / missing of 1,445 (815 engines). No health run Dec 8-12.
+
+What GitHub already says about the window Dec 7 11:14 - Dec 13 11:13 UTC (read before this op was written):
+  - governor issues open: #138 (support-plan line, Khalid's), #180-182 operator holds Dec 11 04:38 (google-trends-agent,
+    ecb-data-daily-updater, ofrapi - Khalid's real-data rule, ops 7402/7403), #183/#184 openbb-websocket-handler anomaly
+    hold Dec 11 22:07 and its release 22:51 (December hold 2 of 3?), #185 anomaly hold Dec 12 23:07 on justhodl-symdir
+    (12,245 inv. vs 3,831) and justhodl-tv-bars (8,154 vs 200) - symdir released by ops 7694 at 05:01 UTC on Khalid's word
+    ("lift it now"; traced to the one-off ops 7641 watchlist census), tv-bars' 6 h cooldown ended 05:07 UTC.
+  - a build session ran through the night to 07:28 UTC (ops 7584-7696: data library, provider pages, SNB / OCC / CoinMetrics
+    warehouses, Bloomberg commands in chart.html, world indices, news tape, market movers). Its reds were each followed by
+    a green: Deploy Lambdas Dec 12 23:56 - Dec 13 00:28 (five, preflight tests; green 00:34 on, 40+ since) and 04:45
+    (green 04:46); Pages 22:58 / 23:04 / 23:13 (green 23:57 on, head 09f080b9 green 03:40); run-ops 05:45 (ops 7696, its
+    report committed and the SNB finish re-run green 07:28 direct); 20 red direct runs (first attempts, each re-run).
+  - the two Dec 7 19:21 / 19:27 runs still read in_progress (the GitHub outage trap; cannot be cancelled).
+
+This run reads, and changes nothing:
+  A. justhodl-spend-governor {"action":"status"}: version, mode, stage, cap, budget actual/forecast, thresholds, held /
+     capped / anomaly lists, fuse, cadence, storage record (day, versioning, last assessment, S3 $/day), service spend;
+     plus {"action":"storage_selftest"} (pure scenarios + a live read; records nothing).
+  B. {"action":"caps"}: the meter's month-to-date top engines against the $50 per-engine cap.
+  C. governor event records since the Dec 7 run (spend-governor/events/20261207..20261213) and the relay marker.
+  D. output freshness from engine-manifest.json against the live bucket (HEAD only): tiers, silent engines, dead outputs.
+  E. the fleet-error-monitor's last record (data/_fleet-monitor.json) and the FMP walker / bank manifests' hold flags.
+
+Held engines (CAP / ANOM) are listed, never invoked. Nothing is released, retimed, written or deleted.
+"""
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+import concurrent.futures as cf
+import json
+import re
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "aws" / "ops"))
+
+REGION = "us-east-1"
+LIVE = "justhodl-dashboard-live"
+PRIVATE = "justhodl-ops-private-857687956942"
+GOVERNOR = "justhodl-spend-governor"
+EVENTS_PREFIX = "spend-governor/events/"
+RELAY_MARKER = "spend-governor/alerts/github-issues.json"
+LAST_RUN = "20261207T111400"           # ops 7317 ran 2026-12-07 ~11:14 UTC
+EVENT_DAYS = ("20261207", "20261208", "20261209", "20261210", "20261211", "20261212", "20261213")
+FRESH_H, DEAD_H, TWO_SLOTS_H = 30.0, 168.0, 54.0
+EXPECTED_CAP = ["ecb-data-daily-updater", "google-trends-agent", "justhodl-event-coordinator", "justhodl-miss-calibrator", "ofrapi"]
+FMP_MANIFESTS = ("data/warm/fmp/manifest.json", "data/warm/fmp-bank/manifest.json")
+MONITOR_KEY = "data/_fleet-monitor.json"
+SECRET_KV = re.compile(r"(?i)\b(api[_-]?key|apikey|access[_-]?key|token|secret|password|passwd|authorization|signature|key)(\s*[=:]\s*|%3D)[^\s&\"',}]+")
+LONG_TOKEN = re.compile(r"[A-Za-z0-9_\-+/=]{28,}")
+
+
+def redact(line):
+    line = SECRET_KV.sub(lambda m: m.group(1) + m.group(2) + "***", str(line))
+    return LONG_TOKEN.sub(lambda m: m.group(0) if ("-" in m.group(0) or "_" in m.group(0)) and not any(c.isdigit() for c in m.group(0)) else "***", line)
+
+
+def tier(age_h):
+    if age_h is None:
+        return "MISSING"
+    if age_h < FRESH_H:
+        return "FRESH"
+    if age_h < DEAD_H:
+        return "STALE"
+    return "DEAD"
+
+
+def missed_two_slots(ages):
+    a = [x for x in ages if x is not None]
+    return bool(a) and all(TWO_SLOTS_H <= x < DEAD_H for x in a)
+
+
+def selftest():
+    assert tier(None) == "MISSING" and tier(1) == "FRESH" and tier(40) == "STALE" and tier(200) == "DEAD"
+    assert missed_two_slots([60, 100]) and not missed_two_slots([10, 100]) and not missed_two_slots([None]) and not missed_two_slots([60, 200])
+    assert "***" in redact("api_key=ABCDEFGH12345") and "justhodl-spend-governor" in redact("fn justhodl-spend-governor ok")
+    assert redact("x=" + "A1" * 20).endswith("***")
+
+
+def main():
+    import boto3
+    from botocore.config import Config
+    from ops_report import report
+
+    selftest()
+    cfg = Config(retries={"max_attempts": 6, "mode": "standard"}, connect_timeout=10, read_timeout=120, max_pool_connections=48)
+    lam = boto3.client("lambda", region_name=REGION, config=cfg)
+    s3 = boto3.client("s3", region_name=REGION, config=cfg)
+    now = datetime.now(timezone.utc)
+    facts = {}
+
+    def gov(payload, tries=6):
+        for attempt in range(tries):   # reserved concurrency 1: a running tick answers TooManyRequests
+            try:
+                resp = lam.invoke(FunctionName=GOVERNOR, InvocationType="RequestResponse", Payload=json.dumps(payload).encode())
+                body = json.loads(resp["Payload"].read() or b"{}")
+                if resp.get("FunctionError"):
+                    return {"error": redact(json.dumps(body))[:600]}
+                return body
+            except lam.exceptions.TooManyRequestsException:
+                time.sleep(30)
+        return {"error": "governor busy after %d attempts" % tries}
+
+    def head(key, bucket=LIVE):
+        try:
+            h = s3.head_object(Bucket=bucket, Key=key)
+            return key, (now - h["LastModified"]).total_seconds() / 3600, h["ContentLength"]
+        except Exception:  # noqa: BLE001 - a missing object is a finding, not a crash
+            return key, None, None
+
+    def get_json(key, bucket=LIVE):
+        obj = s3.get_object(Bucket=bucket, Key=key)
+        return json.loads(obj["Body"].read() or b"{}"), (now - obj["LastModified"]).total_seconds() / 3600
+
+    with report("ops_7697_daily_health_status") as r:
+        r.heading("ops 7697 - daily health status %s (governor status + caps + events since ops 7317, output freshness, "
+                  "fleet-error-monitor, FMP hold; Sunday, day 13 of December, after an overnight build session; read-only)" % now.date())
+
+        r.section("A. governor status")
+        st = gov({"action": "status"})
+        if "error" in st:
+            r.fail("status invoke failed: %s" % str(st["error"])[:600])
+            sys.exit(1)
+        th = st.get("thresholds") or {}
+        facts.update(version=st.get("version"), mode=st.get("mode"), stage=st.get("stage"), stage_since=st.get("stage_since"),
+                     cap=st.get("cap"), budget_actual=st.get("budget_actual"), budget_forecast=st.get("budget_forecast"),
+                     mtd=th.get("mtd"), projected_eom=th.get("projected_eom"), baseline_usd_day=th.get("baseline_usd_day"))
+        r.log("version %s mode %s stage %s since %s" % (st.get("version"), st.get("mode"), st.get("stage"), st.get("stage_since")))
+        r.log("cap $%s (%s) | budget limit $%s actual $%s forecast $%s" % (st.get("cap"), st.get("cap_source"), st.get("budget_limit"),
+                                                                             st.get("budget_actual"), st.get("budget_forecast")))
+        r.log("thresholds: %s" % json.dumps(th, sort_keys=True, default=str)[:900])
+        r.log("held (stage/lever -> count): %s" % json.dumps(st.get("held") or {}, sort_keys=True))
+        r.log("capped (CAP, manual release only): %s" % (st.get("capped") or "none"))
+        r.log("anomaly held (ANOM): %s" % (st.get("anomaly_held") or "none"))
+        r.log("fuse: %s" % json.dumps(st.get("fuse") or {}, default=str)[:600])
+        r.log("suppress_until: %s | last tick: %s" % (st.get("suppress_until"), json.dumps(st.get("last") or {}, default=str)[:700]))
+        r.log("cadence sentinel: %s | fixed entries: %s" % (json.dumps(st.get("cadence") or {}, default=str)[:500], st.get("cadence_fixed")))
+        r.log("anomalies: %s" % json.dumps(st.get("anomalies") or {}, default=str)[:900])
+        r.log("meter: %s" % json.dumps(st.get("meter") or {}, default=str)[:700])
+        if st.get("freshness"):
+            r.log("governor freshness: %s" % json.dumps(st.get("freshness"), default=str)[:900])
+        if st.get("trigger_breaches") or st.get("breaches"):
+            r.log("trigger breaches: %s" % json.dumps(st.get("trigger_breaches") or st.get("breaches"), default=str)[:600])
+        sto = st.get("storage") or {}
+        r.log("storage: day %s | versioning %s | warn_days %s | trip_days %s" % (sto.get("day"), sto.get("versioning"),
+                                                                                  sto.get("warn_days"), sto.get("trip_days")))
+        r.log("storage last assessment: %s" % json.dumps(sto.get("last") or {}, default=str)[:900])
+        s3_usd = sto.get("s3_usd") or {}
+        recent = [(d, float(v)) for d, v in sorted(s3_usd.items())[-10:] if isinstance(v, (int, float))]
+        if recent:
+            r.log("S3 line, last %d days: %s  (Dec 2-5 at the Dec 7 run: $4.50 / $4.36 / $3.81 / $3.60)" % (len(recent), ", ".join("%s $%.2f" % kv for kv in recent)))
+            facts["s3_usd_recent"] = "; ".join("%s %.2f" % kv for kv in recent[-5:])
+            for d, v in recent:
+                if d >= "2026-12-06" and v >= 6.0:
+                    r.warn("S3 line $%.2f on %s - above the $6 line; a daily rewriter or a session's bank fills; Khalid's call" % (v, d))
+        svc = sto.get("svc_usd") or {}
+        for day in sorted(svc)[-5:]:
+            rows = svc[day] if isinstance(svc[day], dict) else {}
+            top = sorted(((k, float(v)) for k, v in rows.items() if isinstance(v, (int, float))), key=lambda kv: -kv[1])[:6]
+            r.log("service spend %s: total $%.2f | %s" % (day, sum(float(v) for v in rows.values() if isinstance(v, (int, float))),
+                                                          ", ".join("%s $%.2f" % (k[:30], v) for k, v in top)))
+        facts.update(capped=len(st.get("capped") or []), anomaly_held=len(st.get("anomaly_held") or []), storage_day=sto.get("day"),
+                     versioning=sto.get("versioning"), storage_last_gb=(sto.get("last") or {}).get("gb"),
+                     storage_last_level=(sto.get("last") or {}).get("level"), held_total=sum(int(v) for v in (st.get("held") or {}).values()))
+        if st.get("stage") != "NORMAL":
+            r.warn("stage %s (NORMAL since the Dec 1 month-close through the Dec 7 run) - a non-NORMAL stage is new" % st.get("stage"))
+        if str(sto.get("day") or "") < "2026-12-12":
+            r.warn("storage fuse has not assessed a day past %s (it should read 2026-12-12 by a Dec 13 11 UTC run)" % sto.get("day"))
+        if st.get("version") != "1.6.1":
+            r.warn("governor version %s - 1.6.1 (deployed 2026-11-03) expected; a newer version means a deploy this run did not know about" % st.get("version"))
+        if st.get("anomaly_held"):
+            r.warn("ANOM holds present (6 h cooldown each; a third hold in a month becomes CAP): %s" % st.get("anomaly_held"))
+        capped_now = sorted(st.get("capped") or [])
+        if capped_now != EXPECTED_CAP:
+            r.warn("CAP list differs from the expected five (Dec 7's three + the Dec 11 operator holds %s): %s" % (EXPECTED_CAP, capped_now))
+        holds = ((st.get("anomalies") or {}).get("holds") or {}) if isinstance(st.get("anomalies"), dict) else {}
+        facts["anomaly_holds_month"] = json.dumps(holds, default=str)[:300]
+        for fn, v in holds.items():
+            if isinstance(v, (int, float)) and v >= 2:
+                r.warn("%s has %d anomaly holds this month - the third becomes a CAP (manual release only)" % (fn, int(v)))
+        sst = gov({"action": "storage_selftest"}, tries=3)
+        if "error" in sst:
+            r.warn("storage_selftest: %s" % str(sst["error"])[:300])
+        else:
+            live = sst.get("live") or {}
+            r.log("storage_selftest ok %s | scenarios %s | live versioning %s | live error %s" % (
+                sst.get("ok"), json.dumps(sst.get("scenarios")), live.get("versioning"), live.get("error")))
+            r.log("storage_selftest live days: %s" % json.dumps(live.get("days") or {}, sort_keys=True)[:700])
+            facts["storage_live_partial_days"] = ",".join(sorted(live.get("partial") or {})) or "none"
+            if live.get("partial"):
+                r.warn("storage_selftest: %d of the last days read as partial (%s)" % (
+                    len(live["partial"]), "; ".join("%s: %s" % (d, v) for d, v in sorted(live["partial"].items()))[:500]))
+
+        r.section("B. meter: month-to-date top engines against the $50 per-engine cap")
+        caps = gov({"action": "caps"}, tries=3)
+        if "error" in caps:
+            r.warn("caps invoke failed: %s" % str(caps["error"])[:400])
+        else:
+            r.log("engine cap $%s/month | overrides %s | held %s" % (caps.get("cap_usd_month"), caps.get("overrides"), caps.get("held")))
+            r.log("released: %s" % json.dumps(caps.get("released") or {}, default=str)[:900])
+            top = caps.get("month_to_date_top") or []
+            r.log("month-to-date top %d: %s" % (len(top), ", ".join("%s $%.2f" % (fn.replace("justhodl-", ""), v) for fn, v in top[:20])))
+            facts["meter_top"] = "; ".join("%s $%.2f" % (fn.replace("justhodl-", ""), v) for fn, v in top[:6]) or "(none yet)"
+            near = [(fn, v) for fn, v in top if v >= 25.0]
+            if near:
+                r.warn("engines past half the $50 cap this month: %s" % near)
+
+        r.section("C. governor event records since ops 7317 (2026-12-07 11:14 UTC) and the relay marker")
+        try:
+            kinds, newest, n, listing = Counter(), "", 0, []
+            for day in EVENT_DAYS:
+                pg = s3.get_paginator("list_objects_v2")
+                for page in pg.paginate(Bucket=PRIVATE, Prefix=EVENTS_PREFIX + day):
+                    for o in page.get("Contents") or []:
+                        key = o["Key"]
+                        stamp = key[len(EVENTS_PREFIX):].split("_")[0].split("/")[0]
+                        if day == EVENT_DAYS[0] and stamp[:15] <= LAST_RUN[:15]:
+                            continue
+                        n += 1
+                        newest = max(newest, key)
+                        kind = re.sub(r"^\d{8}T\d{6}(\.\d+)?Z?[_-]?", "", key.rsplit("/", 1)[-1]).rsplit(".", 1)[0][:40]
+                        kinds[kind] += 1
+                        if "service" not in kind:
+                            listing.append(key[len(EVENTS_PREFIX):])
+            r.log("event records since the Dec 7 run: %d | kinds %s | newest %s" % (n, dict(kinds), newest or "-"))
+            for k in listing[:40]:
+                r.log("  %s" % k)
+            facts["events_since_7317"] = n
+            facts["event_kinds"] = json.dumps(dict(kinds))[:300]
+            other = [k for k in kinds if "service" not in k]
+            if other:
+                r.log("non-service records: %s - GitHub relayed them as #180-#185 (operator-hold x3, anomaly x2, anomaly-release x1 expected; "
+                      "a kind beyond those is new)" % dict((k, kinds[k]) for k in other))
+                unexpected = [k for k in other if not any(w in k for w in ("operator-hold", "anomaly"))]
+                if unexpected:
+                    r.warn("governor event kinds beyond the relayed issues: %s" % unexpected)
+        except Exception as exc:  # noqa: BLE001
+            r.warn("event listing failed: %s: %s" % (type(exc).__name__, redact(str(exc))[:200]))
+        try:
+            obj = s3.get_object(Bucket=PRIVATE, Key=RELAY_MARKER)
+            marker = json.loads(obj["Body"].read() or b"{}")
+            age = (now - obj["LastModified"]).total_seconds() / 3600
+            keys_ = marker if isinstance(marker, dict) else {}
+            r.log("relay marker %.1f h old: %d relayed keys | %s" % (age, len(keys_.get("relayed") or keys_.get("seen") or keys_) if isinstance(keys_, dict) else 0,
+                                                                  redact(json.dumps({k: v for k, v in keys_.items() if not isinstance(v, (list, dict))}, default=str))[:400]))
+            facts["relay_marker_age_h"] = round(age, 1)
+        except Exception as exc:  # noqa: BLE001
+            r.warn("relay marker unreadable: %s: %s" % (type(exc).__name__, redact(str(exc))[:160]))
+
+        r.section("D. freshness of declared outputs (HEAD, bucket %s)" % LIVE)
+        manifest = json.loads((ROOT / "engine-manifest.json").read_text(encoding="utf-8"))
+        pairs = sorted({(e["engine"], k) for e in manifest["engines"] for k in (e.get("keys") or []) if isinstance(k, str) and k.startswith("data/")})
+        keys = sorted({k for _, k in pairs})
+        r.log("manifest %s (%s): %d engines with data/ keys of %d listed, %d declared data/ keys" % (
+            manifest.get("generated_at"), manifest.get("schema_version"), len({e for e, _ in pairs}), len(manifest["engines"]), len(keys)))
+        ages = {}
+        with cf.ThreadPoolExecutor(max_workers=24) as ex:
+            for key, age, _size in ex.map(head, keys):
+                ages[key] = age
+        tiers = Counter(tier(a) for a in ages.values())
+        r.log("outputs by tier: %s (Mon Dec 7, ops 7317: fresh 1031, stale 239, dead 151, missing 24 of 1,445 with 815 engines; "
+              "Sun Dec 6: 1016 / 242 / 150 / 24 - a Sunday 11 UTC should sit near Dec 6's)" % dict(tiers))
+        facts.update(outputs=len(keys), **{"out_" + k.lower(): v for k, v in tiers.items()})
+        by_engine = {}
+        for e, k in pairs:
+            by_engine.setdefault(e, []).append(ages.get(k))
+        held_names = set(st.get("capped") or []) | {fn for fn, _ in (st.get("anomaly_held") or []) if isinstance(fn, str)}
+        two_slots = sorted(e for e, a in by_engine.items() if missed_two_slots(a))
+        r.log("SILENT engines - ALL outputs 54 h - 7 d old (Sun Dec 6: 33, all weekly): %d" % len(two_slots))
+        if len(two_slots) > 60:
+            r.warn("%d engines silent two daily slots on a Sunday morning (Sun Dec 6 read 33) - check the list below for a daily engine that stopped" % len(two_slots))
+        for e in sorted(two_slots, key=lambda e: -min(x for x in by_engine[e] if x is not None))[:80]:
+            a = [x for x in by_engine[e] if x is not None]
+            r.log("  %s%s: %d output(s) %.0f-%.0f h" % (e.replace("justhodl-", ""), " [HELD]" if e in held_names else "", len(a), min(a), max(a)))
+        facts["engines_missed_two_slots"] = len(two_slots)
+        fresh_engines = sorted(e for e, a in by_engine.items() if any(x is not None and x < FRESH_H for x in a))
+        r.log("engines with at least one output < 30 h: %d of %d (Sun Dec 6: 633 of 809; Mon Dec 7: 645 of 815)" % (len(fresh_engines), len(by_engine)))
+        facts["engines_fresh"] = len(fresh_engines)
+        dead = sorted(((k, a) for k, a in ages.items() if a is not None and a >= DEAD_H), key=lambda kv: -kv[1])
+        r.log("DEAD outputs (>= 7 d), oldest first, %d total (Dec 7: 151; known: cryptoquant-onchain / cq-feed on HTTP 402, feed-catalog, "
+              "10kq-filings, ici-flows, portfolio/snapshot, imf-full manifest):" % len(dead))
+        for k, a in dead[:60]:
+            r.log("  %s: %.0f h (%.1f d)" % (k, a, a / 24))
+        newly_dead = [(k, a) for k, a in dead if DEAD_H <= a < DEAD_H + 6 * 24]
+        r.log("outputs that crossed the 7-day line since the Dec 7 run (7-13 d old): %d" % len(newly_dead))
+        for k, a in newly_dead:
+            r.log("  %s: %.1f d" % (k, a / 24))
+        facts["newly_dead"] = len(newly_dead)
+        missing = sorted(k for k, a in ages.items() if a is None)
+        r.log("MISSING declared outputs (%d): %s" % (len(missing), ", ".join(missing[:40])))
+
+        r.section("E. fleet-error-monitor record + FMP walker / bank hold flags")
+        try:
+            mon, age = get_json(MONITOR_KEY)
+            findings = mon.get("findings") or mon.get("alerts") or []
+            r.log("%s %.1f h old: version %s | at %s | %d finding(s)" % (MONITOR_KEY, age, mon.get("version"), mon.get("generated_at") or mon.get("at"), len(findings)))
+            for f in findings[:12]:
+                r.log("  %s" % redact(json.dumps(f, default=str))[:300])
+            facts["monitor_findings"] = len(findings)
+            if age > 30:
+                r.warn("fleet-error-monitor record %.1f h old - its 02:30 UTC run did not write" % age)
+        except Exception as exc:  # noqa: BLE001
+            r.warn("fleet-error-monitor record unreadable: %s: %s" % (type(exc).__name__, redact(str(exc))[:160]))
+        for key in FMP_MANIFESTS:
+            try:
+                m, age = get_json(key)
+                hold = {k: v for k, v in m.items() if any(w in k.lower() for w in ("hold", "key_status", "bandwidth", "paused", "until"))}
+                r.log("%s %.1f h old: %s" % (key, age, redact(json.dumps(hold, default=str))[:400] or "no hold fields"))
+                if any(str(v).lower() in ("true", "held", "paused", "exhausted") for v in hold.values()):
+                    r.warn("%s reads a hold: %s" % (key, redact(json.dumps(hold, default=str))[:300]))
+            except Exception as exc:  # noqa: BLE001
+                r.warn("%s unreadable: %s: %s" % (key, type(exc).__name__, redact(str(exc))[:160]))
+
+        r.section("F. summary")
+        for k in sorted(facts):
+            r.log("%s: %s" % (k, facts[k]))
+        r.kv(**{k: str(v) for k, v in facts.items()})
+        r.ok("daily health status read; nothing changed (stage %s, MTD $%s, forecast $%s, CAP %d, ANOM %d, fresh outputs %s of %s)" % (
+            facts.get("stage"), facts.get("budget_actual"), facts.get("budget_forecast"), facts.get("capped"), facts.get("anomaly_held"),
+            facts.get("out_fresh"), facts.get("outputs")))
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        selftest()
+        print("selftest ok")
+    else:
+        main()
