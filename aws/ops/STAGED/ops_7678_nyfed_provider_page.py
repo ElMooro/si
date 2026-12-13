@@ -57,9 +57,11 @@ def main():
         r.section("A. NY Fed fetch (all dealer series CSV + catalog)")
         t0 = time.time()
         try:
-            res = lam.invoke(FunctionName="justhodl-nyfed-markets-full", InvocationType="RequestResponse", Payload=b"{}")
-            out = res["Payload"].read().decode("utf-8", "replace")
-            r.log("nyfed-markets-full %.0f s, error=%s: %s" % (time.time() - t0, res.get("FunctionError"), out[:800]))
+            lam.invoke(FunctionName="justhodl-nyfed-markets-full", InvocationType="Event", Payload=b"{}")
+            while time.time() - t0 < 660 and age("data/warm/nyfed-markets/pd-all.csv.gz") > 3600:
+                time.sleep(20)
+            time.sleep(20)
+            r.log("nyfed-markets-full watched %.0f s" % (time.time() - t0))
         except Exception as e:  # noqa: BLE001
             r.log("invoke: %s" % e)
         hs = get("data/warm/nyfed-markets/hist-state.json")

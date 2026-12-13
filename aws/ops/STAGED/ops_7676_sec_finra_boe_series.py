@@ -63,10 +63,9 @@ def main():
         if float(st.get("lease_until") or 0) > time.time():
             r.log("a run already holds the lease until %s: watching it" % st.get("lease_until"))
         else:
-            t0 = time.time()
-            res = lam.invoke(FunctionName="justhodl-sec-midas-agg", InvocationType="RequestResponse", Payload=b"{}")
-            out = res["Payload"].read().decode("utf-8", "replace")
-            r.log("first run %.0f s, error=%s: %s" % (time.time() - t0, res.get("FunctionError"), out[:1200]))
+            res = lam.invoke(FunctionName="justhodl-sec-midas-agg", InvocationType="Event", Payload=b"{}")
+            r.log("started in the background (status %s); a long answer drops the connection, so the state file is watched" % res.get("StatusCode"))
+            time.sleep(30)
         last = None
         while time.time() - t_start < 38 * 60:
             try:
@@ -98,10 +97,24 @@ def main():
 
         r.section("B. FINRA re-assemble")
         try:
-            res = lam.invoke(FunctionName="justhodl-finra-agg", InvocationType="RequestResponse", Payload=json.dumps({"assemble": True, "no_chain": True}).encode())
-            out = res["Payload"].read().decode("utf-8", "replace")
-            r.log("finra-agg: error=%s %s" % (res.get("FunctionError"), out[:600]))
-            check(not res.get("FunctionError") and '"version": "1.0.1"' in out, "finra-agg 1.0.1 ran")
+            fst = {}
+            try:
+                fst = get("data/warm/finra-agg/_state.json")
+            except Exception:  # noqa: BLE001
+                pass
+            if fst.get("assembled_version") != "1.0.1":
+                lam.invoke(FunctionName="justhodl-finra-agg", InvocationType="Event", Payload=json.dumps({"assemble": True, "no_chain": True}).encode())
+                tb = time.time()
+                while time.time() - tb < 900:
+                    time.sleep(20)
+                    try:
+                        fst = get("data/warm/finra-agg/_state.json")
+                    except Exception:  # noqa: BLE001
+                        continue
+                    if fst.get("assembled_version") == "1.0.1":
+                        break
+            r.log("finra-agg assembled_version %s" % fst.get("assembled_version"))
+            check(fst.get("assembled_version") == "1.0.1", "finra-agg 1.0.1 re-assembled")
         except Exception as e:  # noqa: BLE001
             check(False, "finra-agg: %s" % e)
 
