@@ -1,186 +1,144 @@
-executing-against: 38e963d34d294b403f6d8c7023afa64820546d9b
-ops 7641 - every imported watchlist, and does each symbol show data (read-only), 2026-12-13T22:11+00:00
-── 1. the TradingView lists the extension copied ──
-[22:11:08] 492 lists, 25846 rows, written 2026-08-24T19:40:21.010523+00:00 by tv-extension; lists at the 500-symbol ingest cap: 6 ['71699273', '82604570', 'Black Swan Event', 'Bottom Indicators', 'FTSE', 'Red list']
-── 2. the chart's watchlists saved in his account (Cloudflare KV) ──
-[22:11:08] 4 userstore keys
-[22:11:09] account f928d599 imported files: 0, saved 2026-10-08T20:22+00:00; []
-[22:11:09] account f928d599: 485 lists, 23652 rows, saved 2026-10-08T20:22+00:00, seeded True, origins {'tradingview': 485}, flags 2194, aliases 0, stars 0
-[22:11:09] account f928d599: lists not among the TradingView copy: 0 []
-[22:11:09] account f928d599: TradingView lists missing from the account: 7 ['68114374', '71699273', '82577015', '82604570', '87717856', '91314743', 'Red list']
-[22:11:09] account f928d599: lists with fewer rows than the TradingView copy: 9 ['Corporate Profits (7 of 15)', 'FED BALANCE SHEET (2 of 30)', 'Global New Orders (5 of 8)', 'Nasdaq Indexes (81 of 196)', 'NEW ORDERS (3 of 52)', 'PRIVATE CREDIT COMPANIES (3 of 7)', 'Term premium (6 of 10)', 'United States Liquidity (4 of 21)', 'Yields (50 of 56)']
-[22:11:09] account 0ae74569 imported files: 0, saved 2026-12-11T16:35+00:00; []
-[22:11:09] account 0ae74569: 486 lists, 23683 rows, saved 2026-10-06T21:49+00:00, seeded True, origins {'chart-pro': 1, 'tradingview': 485}, flags 2222, aliases 28, stars 1
-[22:11:09] account 0ae74569: lists not among the TradingView copy: 1 ['My Watchlist (2, chart-pro)']
-[22:11:09] account 0ae74569: TradingView lists missing from the account: 7 ['68114374', '71699273', '82577015', '82604570', '87717856', '91314743', 'Red list']
-[22:11:09] account 0ae74569: lists with fewer rows than the TradingView copy: 9 ['Corporate Profits (7 of 15)', 'FED BALANCE SHEET (2 of 30)', 'Global New Orders (5 of 8)', 'Nasdaq Indexes (81 of 196)', 'NEW ORDERS (3 of 52)', 'PRIVATE CREDIT COMPANIES (3 of 7)', 'Term premium (6 of 10)', 'United States Liquidity (4 of 21)', 'Yields (50 of 56)']
-── 3. every distinct symbol: price from /quote, else bars from the chart loader, and the click route ──
-[22:11:10] 10776 distinct ids now; 7565 were blank in ops 7641
-[22:11:10] 7565 distinct ids (TradingView copy + account)
-[22:18:31] quote round 1: 832 of 7262 plain ids priced
-[22:24:48] quote round 2: 894 of 7262 plain ids priced
-[22:30:54] quote round 3: 930 of 7262 plain ids priced
-[22:30:54] installing playwright
+executing-against: d315ad67bb08c84cf86efa40c3669e1810291f4e
+1. Alarm state
+[23:13:37] justhodl-event-breaker-open: OK since 2026-10-17T01:56:54.883000+00:00 threshold 1.0 period 300 eval 1
+[23:13:37] justhodl-guard-lambda-concurrency: OK since 2026-10-16T19:48:24.871000+00:00 threshold 150.0 period 60 eval 5
+[23:13:37] justhodl-guard-lambda-invocations-1h: ALARM since 2026-12-13T22:41:09.196000+00:00 threshold 20000.0 period 3600 eval 1
+[23:13:37] justhodl-guard-lambda-recursion-dropped-account: OK since 2026-09-09T13:19:31.710000+00:00 threshold 0.0 period 300 eval 1
+[23:13:37] justhodl-runaway-concurrency: OK since 2026-10-17T01:55:30.606000+00:00 threshold 100.0 period 300 eval 3
+[23:13:37] justhodl-runaway-duration: OK since 2026-10-17T01:56:37.875000+00:00 threshold 20000000.0 period 300 eval 3
+[23:13:37] justhodl-runaway-invocations: OK since 2026-10-17T01:55:38.491000+00:00 threshold 8000.0 period 300 eval 3
+[23:13:37]   2026-12-13T22:41:09.196000+00:00 Alarm updated from OK to ALARM
+2. Account-wide invocations
+[23:13:37] hour 2026-12-13T18:00:00+00:00: 2288
+[23:13:37] hour 2026-12-13T19:00:00+00:00: 1575
+[23:13:37] hour 2026-12-13T20:00:00+00:00: 1389
+[23:13:37] hour 2026-12-13T21:00:00+00:00: 1001
+[23:13:37] hour 2026-12-13T22:00:00+00:00: 27681
+[23:13:37] hour 2026-12-13T23:00:00+00:00: 498
+[23:13:37] 5m 18:00: 14  rolling60=14
+[23:13:37] 5m 18:05: 148  rolling60=162
+[23:13:37] 5m 18:10: 39  rolling60=201
+[23:13:37] 5m 18:15: 36  rolling60=237
+[23:13:37] 5m 18:20: 35  rolling60=272
+[23:13:37] 5m 18:25: 377  rolling60=649
+[23:13:37] 5m 18:30: 451  rolling60=1100
+[23:13:37] 5m 18:35: 631  rolling60=1731
+[23:13:37] 5m 18:40: 295  rolling60=2026
+[23:13:37] 5m 18:45: 106  rolling60=2132
+[23:13:37] 5m 18:50: 81  rolling60=2213
+[23:13:37] 5m 18:55: 75  rolling60=2288
+[23:13:37] 5m 19:00: 521  rolling60=2795
+[23:13:37] 5m 19:05: 147  rolling60=2794
+[23:13:37] 5m 19:10: 21  rolling60=2776
+[23:13:37] 5m 19:15: 26  rolling60=2766
+[23:13:37] 5m 19:20: 55  rolling60=2786
+[23:13:37] 5m 19:25: 22  rolling60=2431
+[23:13:37] 5m 19:30: 19  rolling60=1999
+[23:13:37] 5m 19:35: 24  rolling60=1392
+[23:13:37] 5m 19:40: 20  rolling60=1117
+[23:13:37] 5m 19:45: 42  rolling60=1053
+[23:13:37] 5m 19:50: 431  rolling60=1403
+[23:13:37] 5m 19:55: 247  rolling60=1575
+[23:13:37] 5m 20:00: 58  rolling60=1112
+[23:13:37] 5m 20:05: 61  rolling60=1026
+[23:13:37] 5m 20:10: 43  rolling60=1048
+[23:13:37] 5m 20:15: 36  rolling60=1058
+[23:13:37] 5m 20:20: 28  rolling60=1031
+[23:13:37] 5m 20:25: 404  rolling60=1413
+[23:13:37] 5m 20:30: 420  rolling60=1814
+[23:13:37] 5m 20:35: 218  rolling60=2008
+[23:13:37] 5m 20:40: 15  rolling60=2003
+[23:13:37] 5m 20:45: 43  rolling60=2004
+[23:13:37] 5m 20:50: 25  rolling60=1598
+[23:13:37] 5m 20:55: 38  rolling60=1389
+[23:13:37] 5m 21:00: 31  rolling60=1362
+[23:13:37] 5m 21:05: 51  rolling60=1352
+[23:13:37] 5m 21:10: 65  rolling60=1374
+[23:13:37] 5m 21:15: 23  rolling60=1361
+[23:13:37] 5m 21:20: 66  rolling60=1399
+[23:13:37] 5m 21:25: 26  rolling60=1021
+[23:13:37] 5m 21:30: 30  rolling60=631
+[23:13:37] 5m 21:35: 35  rolling60=448
+[23:13:37] 5m 21:40: 65  rolling60=498
+[23:13:37] 5m 21:45: 431  rolling60=886
+[23:13:37] 5m 21:50: 120  rolling60=981
+[23:13:37] 5m 21:55: 58  rolling60=1001
+[23:13:37] 5m 22:00: 204  rolling60=1174
+[23:13:37] 5m 22:05: 966  rolling60=2089
+[23:13:37] 5m 22:10: 2696  rolling60=4720
+[23:13:37] 5m 22:15: 2640  rolling60=7337
+[23:13:37] 5m 22:20: 3271  rolling60=10542
+[23:13:37] 5m 22:25: 2957  rolling60=13473
+[23:13:37] 5m 22:30: 3298  rolling60=16741
+[23:13:37] 5m 22:35: 3461  rolling60=20167
+[23:13:37] 5m 22:40: 3596  rolling60=23698
+[23:13:37] 5m 22:45: 3329  rolling60=26596
+[23:13:37] 5m 22:50: 1018  rolling60=27494
+[23:13:37] 5m 22:55: 245  rolling60=27681
+[23:13:37] 5m 23:00: 392  rolling60=27869
+[23:13:37] 5m 23:05: 36  rolling60=26939
+[23:13:37] 5m 23:10: 70  rolling60=24313
+3. Per-function invocations
+[23:13:52] functions with data: 987; alarm hour total 20167
+[23:13:52]   21:40-22:40 justhodl-tv-bars: 11742
+[23:13:52]   21:40-22:40 justhodl-symdir: 7672
+[23:13:52]   21:40-22:40 justhodl-edgar-insiders: 576
+[23:13:52]   21:40-22:40 fmp-fundamentals-agent: 29
+[23:13:52]   21:40-22:40 justhodl-fundamental-graphs: 27
+[23:13:52]   21:40-22:40 justhodl-fred-proxy: 5
+[23:13:52]   21:40-22:40 justhodl-chart-data: 4
+[23:13:52]   21:40-22:40 cftc-futures-positioning-agent: 4
+[23:13:52]   21:40-22:40 justhodl-sp500-watch: 2
+[23:13:52]   21:40-22:40 justhodl-stress-simulator: 2
+[23:13:52]   21:40-22:40 dollar-strength-agent: 2
+[23:13:52]   21:40-22:40 justhodl-options-flow: 2
+[23:13:52]   21:40-22:40 benzinga-news-agent: 2
+[23:13:52]   21:40-22:40 securities-banking-agent: 2
+[23:13:52]   21:40-22:40 justhodl-news-sentiment: 2
+[23:13:52]   21:40-22:40 fedliquidityapi: 2
+[23:13:52]   21:40-22:40 bea-economic-agent: 2
+[23:13:52]   21:40-22:40 justhodl-merger-arb: 1
+[23:13:52]   21:40-22:40 justhodl-provider-catalog: 1
+[23:13:52]   21:40-22:40 openbb-websocket-broadcast: 1
+[23:13:52]   21:40-22:40 justhodl-return-outlook: 1
+[23:13:52]   21:40-22:40 justhodl-cascade-validator: 1
+[23:13:52]   21:40-22:40 justhodl-spend-governor: 1
+[23:13:52]   21:40-22:40 justhodl-cot-extremes-scanner: 1
+[23:13:52]   21:40-22:40 justhodl-meta-labeler: 1
+[23:13:52]   baseline first hour justhodl-symdir: 1705
+[23:13:52]   baseline first hour justhodl-edgar-insiders: 293
+[23:13:52]   baseline first hour justhodl-tv-bars: 227
+[23:13:52]   baseline first hour fmp-fundamentals-agent: 22
+[23:13:52]   baseline first hour justhodl-fundamental-graphs: 10
+[23:13:52]   baseline first hour openbb-websocket-broadcast: 2
+[23:13:52]   baseline first hour justhodl-macro-nowcast: 2
+[23:13:52]   baseline first hour justhodl-brief-compiler: 2
+[23:13:52]   baseline first hour justhodl-polygon-bank: 2
+[23:13:52]   baseline first hour justhodl-eia-bank: 2
+[23:13:52]   last 60m justhodl-symdir: 11701
+[23:13:52]   last 60m justhodl-tv-bars: 11636
+[23:13:52]   last 60m justhodl-edgar-insiders: 875
+[23:13:52]   last 60m justhodl-fundamental-graphs: 28
+[23:13:52]   last 60m fmp-fundamentals-agent: 19
+[23:13:52]   last 60m justhodl-fred-proxy: 5
+[23:13:52]   last 60m justhodl-sp500-watch: 2
+[23:13:52]   last 60m benzinga-news-agent: 2
+[23:13:52]   last 60m nasdaq-datalink-agent: 2
+[23:13:52]   last 60m justhodl-world-indices: 1
+[23:13:52]   last 60m justhodl-cascade-recalibrator: 1
+[23:13:52]   last 60m justhodl-fedwatch-rate-probability: 1
+[23:13:52]   last 60m justhodl-fmp-walker: 1
+[23:13:52]   last 60m justhodl-macro-confluence: 1
+[23:13:52]   last 60m justhodl-cascade-validator: 1
+[23:13:52] symdir 5m: 18:00=13, 18:05=97, 18:10=37, 18:15=35, 18:20=29, 18:25=277, 18:30=333, 18:35=444, 18:40=225, 18:45=74, 18:50=74, 18:55=67, 19:00=378, 19:05=127, 19:10=14, 19:15=19, 19:20=48, 19:25=14, 19:30=12, 19:35=19, 19:40=14, 19:45=38, 19:50=303, 19:55=189, 20:00=53, 20:05=56, 20:10=35, 20:15=30, 20:20=23, 20:25=273, 20:30=304, 20:35=186, 20:40=13, 20:45=21, 20:50=20, 20:55=32, 21:00=18, 21:05=43, 21:10=61, 21:15=22, 21:20=55, 21:25=23, 21:30=16, 21:35=30, 21:40=49, 21:45=304, 21:50=92, 21:55=22, 22:00=139, 22:05=943, 22:10=408, 22:15=289, 22:20=504, 22:25=256, 22:30=1983, 22:35=2683, 22:40=2645, 22:45=2083, 22:50=694, 22:55=204, 23:00=268, 23:05=28, 23:10=64
+4. What triggers justhodl-symdir
+[23:13:52] schedule justhodl-symdir-ustbank: ENABLED
+[23:13:52] schedule justhodl-symdir-build: ENABLED
+[23:13:52] schedule justhodl-symdir-codelists: ENABLED
+[23:13:52] schedule justhodl-symdir-fredfresh: ENABLED
+[23:13:52] schedule justhodl-symdir-fredupdates: ENABLED
+[23:13:52] schedule justhodl-symdir-warm: ENABLED
+[23:13:52] schedule justhodl-symdir-titles: ENABLED
+[23:13:52] ✅ read only, nothing changed
 
-[notice] A new release of pip is available: 26.3 -> 26.3.1
-[notice] To update, run: pip install --upgrade pip
-[22:31:18] click routes: {'spread': 306, 'router': 6056, 'us-listing': 1199, 'econ-map': 4}; router ids with no route: 3121
-[22:31:18] 6635 ids without a /quote price go to the chart loader
-[22:31:38]   loader: 48 / 6635 tried, 20 s
-[22:36:30]   loader: 1008 / 6635 tried, 312 s
-[22:40:04]   loader: 1968 / 6635 tried, 526 s
-[22:44:11]   loader: 2928 / 6635 tried, 773 s
-[22:48:48]   loader: 3888 / 6635 tried, 1050 s
-[22:51:08]   loader: 4848 / 6635 tried, 1190 s
-[22:51:12]   loader: 5808 / 6635 tried, 1194 s
-[22:51:15] page errors: 0 []
-── 4. result by namespace ──
-[22:51:15] ALL             7565 | quote   930  bars    19  none  6616  untried    0 | 
-[22:51:15] ECONOMICS       2209 | quote     6  bars     1  none  2202  untried    0 | ECONOMICS:AEBOT, ECONOMICS:AECBBS, ECONOMICS:AECOP, ECONOMICS:AECS, ECONOMICS:AEDIR, ECONOMICS:AEFER, ECONOMICS:AEGDG, ECONOMICS:AEGRES
-[22:51:15] NASDAQ          1437 | quote   261  bars     0  none  1176  untried    0 | NASDAQ:ABQI, NASDAQ:ACHFIXX, NASDAQ:AGBGX, NASDAQ:ASOXN, NASDAQ:B3010GI, NASDAQ:B3010PI, NASDAQ:B35GI, NASDAQ:B35PI
-[22:51:15] FTSE             445 | quote     3  bars     0  none   442  untried    0 | FTSE:3XUK, FTSE:4EU5, FTSE:4GEU, FTSE:4GGL, FTSE:4GL1, FTSE:4US1, FTSE:AC24, FTSE:ACNAN
-[22:51:15] ICE              388 | quote     0  bars     0  none   388  untried    0 | ICE:GREU8T13, ICE:IC2IMSTR, ICE:IC2ITSM, ICE:IC2LTSM, ICE:ICE15CD, ICE:ICE15CDT, ICE:ICE15CS, ICE:ICE15CST
-[22:51:15] INDEX            320 | quote     4  bars    16  none   300  untried    0 | INDEX:ADDA, INDEX:ADDN, INDEX:ADDQ, INDEX:ADDT, INDEX:ADDU, INDEX:ADRC, INDEX:ADRD, INDEX:ADRE
-[22:51:15] (spread)         303 | quote     0  bars     2  none   301  untried    0 | 1/(TVC:BTPBUND/NASDAQ:TLT), 1/(TVC:CN10Y/TVC:DXY), 1/(TVC:MOVE+TVC:BTPBUND), 1/CRYPTOCAP:USDC.D, 1/FX_IDC:AUGUSD, 1/ICEUS:DX1!, 1/TVC:BTPBUND, 1/TVC:BTPBUND/TVC:GOLD
-[22:51:15] NYSE             218 | quote   202  bars     0  none    16  untried    0 | NYSE:ADR, NYSE:HUV, NYSE:ILR, NYSE:JPV, NYSE:KDY, NYSE:LYG, NYSE:LYV, NYSE:MAA
-[22:51:15] TVC              215 | quote    16  bars     0  none   199  untried    0 | TVC:AT02Y, TVC:AT10Y, TVC:AU02Y, TVC:AU03Y, TVC:AU10Y, TVC:AXY, TVC:BE02Y, TVC:BE10Y
-[22:51:15] FX_IDC           151 | quote    78  bars     0  none    73  untried    0 | FX_IDC:AUDXDR, FX_IDC:AUGUSD, FX_IDC:AUXXDR, FX_IDC:CADXDR, FX_IDC:CHFPEN, FX_IDC:CHFXDR, FX_IDC:CLPHKD, FX_IDC:CLPSGD
-[22:51:15] INTOTHEBLOCK     150 | quote     1  bars     0  none   149  untried    0 | INTOTHEBLOCK:BASED_AVGBALANCE, INTOTHEBLOCK:BTCL_BEARSCOUNT, INTOTHEBLOCK:BTCL_BULLSCOUNT, INTOTHEBLOCK:BTC_BEARSCOUNT, INTOTHEBLOCK:BTC_BULLSCOUNT, INTOTHEBLOCK:BTC_INFLOWTXCOUNT, INTOTHEBLOCK:BTC_INFLOWTXVOLUME, INTOTHEBLOCK:BTC_INFLOWTXVOLUMEUSD
-[22:51:15] USI              142 | quote     6  bars     0  none   136  untried    0 | USI:ACTV.NY, USI:ACTV.US, USI:ADD, USI:ADV, USI:ADVDEC.NY, USI:ADVDEC.US, USI:ADVDECV.US, USI:ADVN.NY
-[22:51:15] SGX              107 | quote     0  bars     0  none   107  untried    0 | SGX:ADLN, SGX:ADLNS, SGX:AIUS40NR, SGX:APACFINN, SGX:ASIATECN, SGX:BANKEUNR, SGX:BIOEUNR, SGX:BSRSEUNR
-[22:51:15] CBOE              93 | quote    28  bars     0  none    65  untried    0 | CBOE:AMT1S, CBOE:AMT3M, CBOE:AMT3S, CBOE:AVT5EQTB, CBOE:AVT5SMID, CBOE:BDEA, CBOE:BDEF, CBOE:BXEF
-[22:51:15] DJ                87 | quote     0  bars     0  none    87  untried    0 | DJ:D055384, DJ:D055384T, DJ:D055385, DJ:D055385T, DJ:D055386, DJ:D055386T, DJ:D055403T, DJ:D055404
-[22:51:15] LSE               64 | quote    49  bars     0  none    15  untried    0 | LSE:0E3R, LSE:0JLA, LSE:0LMD, LSE:0LMP, LSE:0LMQ, LSE:0LN3, LSE:0VOO, LSE:0VRG
-[22:51:15] GLASSNODE         62 | quote    15  bars     0  none    47  untried    0 | GLASSNODE:BTC_NEWADDRESSES, GLASSNODE:BTC_RECEIVINGADDRESSES, GLASSNODE:BTC_SENDINGADDRESSES, GLASSNODE:BTC_SOPR, GLASSNODE:CRV_MEANVOLUME, GLASSNODE:CRV_MEANVOLUMEUSD, GLASSNODE:CRV_MEDIANVOLUME, GLASSNODE:CRV_MEDIANVOLUMEUSD
-[22:51:15] SSE               60 | quote     3  bars     0  none    57  untried    0 | SSE:000013, SSE:000028, SSE:000050, SSE:000051, SSE:000057, SSE:000059, SSE:000061, SSE:000063
-[22:51:15] SWB               57 | quote    31  bars     0  none    26  untried    0 | SWB:ABD3, SWB:ABD4, SWB:ABD6, SWB:ABD7, SWB:AW4E, SWB:BYQG, SWB:BYQJ, SWB:C9DA
-[22:51:15] EURONEXT          55 | quote    13  bars     0  none    42  untried    0 | EURONEXT:AEXEW, EURONEXT:ALASG, EURONEXT:ALASI, EURONEXT:ALASN, EURONEXT:AXUSC, EURONEXT:BANK, EURONEXT:BNEW, EURONEXT:BNEWE
-[22:51:15] HSI               52 | quote     0  bars     0  none    52  untried    0 | HSI:HSC80.TRI.NET.CNH, HSI:HSCAIT.TRI.NET.CNY, HSI:HSCALCS.TRI.NET.CNY, HSI:HSCAMCI, HSI:HSCAMCI.TRI.GRS.CNY, HSI:HSCAMSI, HSI:HSCAP, HSI:HSCEESG.TRI.NET
-[22:51:15] AMEX              50 | quote    50  bars     0  none     0  untried    0 | 
-[22:51:15] EUREX             41 | quote     0  bars     0  none    41  untried    0 | EUREX:FBON1!, EUREX:FBTS1!, EUREX:FDAX1!, EUREX:FDXM1!, EUREX:FEHY1!, EUREX:FESB1!, EUREX:FESX1!, EUREX:FESX2!
-[22:51:15] CBOEEU            40 | quote     0  bars     0  none    40  untried    0 | CBOEEU:BAT20N, CBOEEU:BBE20N, CBOEEU:BCH20N, CBOEEU:BCHM30N, CBOEEU:BDE40N, CBOEEU:BDEM50N, CBOEEU:BDES50N, CBOEEU:BDES50P
-[22:51:15] SIX               38 | quote     3  bars     0  none    35  untried    0 | SIX:BUYB.USD, SIX:C1000P, SIX:C8300P, SIX:IGSTR, SIX:LYCNB.EUR, SIX:NESN, SIX:PSFE.EUR, SIX:RAIAD
-[22:51:15] ICEEUR            34 | quote     0  bars     0  none    34  untried    0 | ICEEUR:EWE2!, ICEEUR:EWM2!, ICEEUR:EWS2!, ICEEUR:EWW2!, ICEEUR:FWX1!, ICEEUR:GBW1!, ICEEUR:GBW2!, ICEEUR:I1!
-[22:51:15] TRADEGATE         33 | quote    10  bars     0  none    23  untried    0 | TRADEGATE:01D0, TRADEGATE:0V1I, TRADEGATE:0V1J, TRADEGATE:3ISU, TRADEGATE:BE3B, TRADEGATE:C9DA, TRADEGATE:FH4I, TRADEGATE:FH5B
-[22:51:15] CSEMA             27 | quote     1  bars     0  none    26  untried    0 | CSEMA:ASSUR, CSEMA:B&MC, CSEMA:BANK, CSEMA:BOISS, CSEMA:CHIM, CSEMA:DISTR, CSEMA:ELEC, CSEMA:I&BEI
-[22:51:15] COT3              26 | quote    10  bars     0  none    16  untried    0 | COT3:020601_FO_TOR_SPREAD, COT3:020601_F_TOR_SPREAD, COT3:020604_FO_TOR_SPREAD, COT3:020604_F_TOR_SPREAD, COT3:11700_F_AMP_L, COT3:11700_F_AMP_S, COT3:132741_FO_TAM_S, COT3:132741_FO_TAM_SPREAD
-[22:51:15] FX                25 | quote     8  bars     0  none    17  untried    0 | FX:10USNOTE, FX:2USNOTE, FX:5USNOTE, FX:BOBL, FX:BUND, FX:CHN50, FX:EMBASKET, FX:EURDLR3M
-[22:51:15] XETR              25 | quote    18  bars     0  none     7  untried    0 | XETR:4RT6, XETR:CFMM, XETR:CFMN, XETR:H21V, XETR:HDXM, XETR:WMSE, XETR:WMSF
-[22:51:15] CRYPTOCAP         24 | quote     0  bars     0  none    24  untried    0 | CRYPTOCAP:BTC.D, CRYPTOCAP:CRV.D, CRYPTOCAP:DOGE.D, CRYPTOCAP:ETH.D, CRYPTOCAP:MATIC.D, CRYPTOCAP:OTHERS, CRYPTOCAP:OTHERS.D, CRYPTOCAP:SHIB.D
-[22:51:15] MIL               22 | quote     8  bars     0  none    14  untried    0 | MIL:BUYB, MIL:COMAEE, MIL:CRPE, MIL:EUAG, MIL:EUCO, MIL:EUHI, MIL:HUDC, MIL:IEMO
-[22:51:15] FWB               20 | quote     4  bars     0  none    16  untried    0 | FWB:DI4A, FWB:F7RE, FWB:F7RT, FWB:GGW2, FWB:GQEA, FWB:H2Z, FWB:H2ZS, FWB:IUGU
-[22:51:16] OMXNORDIC         20 | quote     0  bars     0  none    20  untried    0 | OMXNORDIC:NOMXNBI, OMXNORDIC:NOMXSCSEGI, OMXNORDIC:OMRXALL, OMXNORDIC:OMRXALLXMUNI, OMXNORDIC:OMRXBOND, OMXNORDIC:OMRXBONDALL, OMXNORDIC:OMRXBONDALLXMUN, OMXNORDIC:OMRXGOVT
-[22:51:16] TSX               20 | quote    11  bars     0  none     9  untried    0 | TSX:FGGE, TSX:TTGD, TSX:TXBE, TSX:TXBM, TSX:TXGE, TSX:TXGM, TSX:TXIE, TSX:TXN3
-[22:51:16] HKEX              18 | quote     6  bars     0  none    12  untried    0 | HKEX:FEQ2!, HKEX:HB11!, HKEX:HB12!, HKEX:HB31!, HKEX:HB32!, HKEX:HHI1!, HKEX:HSI1!, HKEX:HTI1!
-[22:51:16] BER               17 | quote     1  bars     0  none    16  untried    0 | BER:01D9, BER:0252, BER:0255, BER:025L, BER:0BYQ, BER:0V1I, BER:1FUC, BER:2VWE
-[22:51:16] CME               16 | quote     0  bars     0  none    16  untried    0 | CME:6EQ2022, CME:BSB2!, CME:GE1!, CME:GE2!, CME:GEZ2022, CME:GLB1!, CME:LBS1!, CME:MBT1!
-[22:51:16] GETTEX            16 | quote     5  bars     0  none    11  untried    0 | GETTEX:0I7N, GETTEX:AW45, GETTEX:G4ND, GETTEX:GIUZ, GETTEX:IS0U, GETTEX:JHSH, GETTEX:JHSX, GETTEX:WMSF
-[22:51:16] DFM               14 | quote     2  bars     0  none    12  untried    0 | DFM:DFM1!, DFM:DFMCDI, DFM:DFMCMI, DFM:DFMCSI, DFM:DFMFI, DFM:DFMGI, DFM:DFMGI1!, DFM:DFMII
-[22:51:16] FRED              14 | quote     0  bars     0  none    14  untried    0 | FRED:ICERATES1100EUR10Y, FRED:ICERATES1100EUR20Y, FRED:ICERATES1100USD10Y, FRED:ICERATES1100USD1Y, FRED:ICERATES1100USD30Y, FRED:ICERATES1100USD3Y, FRED:ICERATES1100USD4Y, FRED:ICERATES1100USD5Y
-[22:51:16] OTC               14 | quote    12  bars     0  none     2  untried    0 | OTC:IUTBF, OTC:XTRSF
-[22:51:16] SPCFD             14 | quote     1  bars     0  none    13  untried    0 | SPCFD:S5CONS, SPCFD:S5HLTH, SPCFD:S5INDU, SPCFD:S5MATR, SPCFD:S5REAS, SPCFD:S5TELS, SPCFD:S5UTIL, SPCFD:SP500LVOL
-[22:51:16] ADX               13 | quote     0  bars     0  none    13  untried    0 | ADX:FADBMI, ADX:FADCDI, ADX:FADENI, ADX:FADFSI, ADX:FADGI, ADX:FADGII, ADX:FADGMI, ADX:FADHCI
-[22:51:16] 1-TVC             12 | quote     0  bars     0  none    12  untried    0 | 1-TVC:CA02Y, 1-TVC:CL02Y, 1-TVC:GB03Y, 1-TVC:HK02Y, 1-TVC:HK03Y, 1-TVC:ID10Y, 1-TVC:IN03Y, 1-TVC:IS02Y
-[22:51:16] MULTPL            12 | quote     0  bars     0  none    12  untried    0 | MULTPL:SHILLER_PE_RATIO_MONTH, MULTPL:SHILLER_PE_RATIO_YEAR, MULTPL:SP500_EARNINGS_GROWTH_QUARTER, MULTPL:SP500_EARNINGS_GROWTH_YEAR, MULTPL:SP500_EARNINGS_MONTH, MULTPL:SP500_EARNINGS_YEAR, MULTPL:SP500_EARNINGS_YIELD_MONTH, MULTPL:SP500_EARNINGS_YIELD_YEAR
-[22:51:16] COT               11 | quote     6  bars     0  none     5  untried    0 | COT:088691_F_CP_L, COT:088691_F_CP_S, COT:088691_F_OI, COT:299741_FO_TT, COT:299741_F_TC_L
-[22:51:16] DJCFD             11 | quote     0  bars     0  none    11  untried    0 | DJCFD:DE30, DJCFD:DJCICC, DJCFD:DJCIEN, DJCFD:DJCIGC, DJCFD:DJCIGR, DJCFD:DJCIIK, DJCFD:DJCIKC, DJCFD:DJCISB
-[22:51:16] MUN               11 | quote     1  bars     0  none    10  untried    0 | MUN:0BYQ, MUN:0I7N, MUN:1OBG, MUN:B3FG, MUN:B3FT, MUN:F7RE, MUN:JHSL, MUN:JHSX
-[22:51:16] RUS               11 | quote     0  bars     0  none    11  untried    0 | RUS:ED1!, RUS:IRUS, RUS:MCF2TRR, RUS:MCFTRR, RUS:MEITTRR, RUS:MEMMTRN, RUS:MERETRN, RUS:MESMTRR
-[22:51:16] TSE               11 | quote     2  bars     0  none     9  untried    0 | TSE:1497, TSE:2045, TSE:2048, TSE:2050, TSE:2066, TSE:2512, TSE:TOPIX, TSE:TOPIXB
-[22:51:16] FINRA             10 | quote     9  bars     0  none     1  untried    0 | FINRA:RNSC_SHORT_VOLUME
-[22:51:16] NYMEX             10 | quote     0  bars     0  none    10  untried    0 | NYMEX:AA51!, NYMEX:BD1!, NYMEX:CL1!, NYMEX:CL2!, NYMEX:MCL1!, NYMEX:PA1!, NYMEX:PL1!, NYMEX:PPS1!
-[22:51:16] ICEUS              9 | quote     0  bars     0  none     9  untried    0 | ICEUS:AWN1!, ICEUS:DX1!, ICEUS:MGE1!, ICEUS:MME1!, ICEUS:MMN.B1!, ICEUS:MMN2!, ICEUS:MRG1!, ICEUS:NYFANG
-[22:51:16] SPARKS             9 | quote     0  bars     0  none     9  untried    0 | SPARKS:BANKS, SPARKS:CANNABIS, SPARKS:FANG, SPARKS:LEISURE, SPARKS:MAJSOFT, SPARKS:RECESSION, SPARKS:SPORTSBET, SPARKS:TAIWANX
-[22:51:16] SZSE               9 | quote     2  bars     0  none     7  untried    0 | SZSE:399001, SZSE:399233, SZSE:399296, SZSE:399370, SZSE:399376, SZSE:399415, SZSE:399481
-[22:51:16] AQUISUK            8 | quote     0  bars     0  none     8  untried    0 | AQUISUK:BRFIL, AQUISUK:BUYBL, AQUISUK:CBUHD, AQUISUK:CEMRD, AQUISUK:IUMFL, AQUISUK:IUMOL, AQUISUK:IWMOL, AQUISUK:MCEUP
-[22:51:16] CAPITALCOM         8 | quote     5  bars     0  none     3  untried    0 | CAPITALCOM:COPPER, CAPITALCOM:ESU2025, CAPITALCOM:HSTECH
-[22:51:16] KRX                8 | quote     2  bars     0  none     6  untried    0 | KRX:K2I1!, KRX:KOSDAQ24, KRX:KOSPI200, KRX:KOSPI200MCEEI, KRX:KOSPI27, KRX:USD1!
-[22:51:16] TWSE               8 | quote     4  bars     0  none     4  untried    0 | TWSE:00728, TWSE:IX0023, TWSE:PAP, TWSE:SC300
-[22:51:16] CBOT               7 | quote     0  bars     0  none     7  untried    0 | CBOT:AW1!, CBOT:B1U1!, CBOT:F1U1!, CBOT:QCW1!, CBOT:YIT1!, CBOT:ZQM2022, CBOT:ZQZ2022
-[22:51:16] LUXSE              7 | quote     0  bars     0  none     7  untried    0 | LUXSE:LU0265550359, LUXSE:LU0267388220, LUXSE:LU0297942194, LUXSE:LU0310511422, LUXSE:LU0666200349, LUXSE:LU0666200935, LUXSE:LU1564329032
-[22:51:16] MSTAR              7 | quote     0  bars     0  none     7  untried    0 | MSTAR:DIGITAL, MSTAR:MPAYNTR, MSTAR:MTVRKRWN, MSTAR:MTVRUSDN, MSTAR:RISXNTR, MSTAR:RTRNNTR, MSTAR:XBITQN
-[22:51:16] NEO                7 | quote     3  bars     0  none     4  untried    0 | NEO:BND, NEO:CWO, NEO:VBU, NEO:ZTS
-[22:51:16] OANDA              7 | quote     5  bars     0  none     2  untried    0 | OANDA:CHINAHHKD, OANDA:SG30SGD
-[22:51:16] AQUIS              6 | quote     0  bars     0  none     6  untried    0 | AQUIS:IEFM.GB, AQUIS:IEMO.GB, AQUIS:IUMF.GB, AQUIS:IUMO.GB, AQUIS:IWFM.GB, AQUIS:IWMO.GB
-[22:51:16] BMFBOVESPA         6 | quote     1  bars     0  none     5  untried    0 | BMFBOVESPA:EUR1!, BMFBOVESPA:ICF1!, BMFBOVESPA:ISP1!, BMFBOVESPA:IVVB11, BMFBOVESPA:WSP1!
-[22:51:16] CMCMARKETS         6 | quote     0  bars     0  none     6  untried    0 | CMCMARKETS:EURUSDU2025, CMCMARKETS:NDAQ100U2025, CMCMARKETS:SOFR3MO, CMCMARKETS:SPX500U2025, CMCMARKETS:TBONDU2025, CMCMARKETS:UK100U2025
-[22:51:16] FTX                6 | quote     0  bars     0  none     6  untried    0 | FTX:ALTPERP, FTX:BVOLUSD, FTX:EXCHPERP, FTX:MIDPERP, FTX:SHITPERP, FTX:UNISWAPPERP
-[22:51:16] MCX                6 | quote     0  bars     0  none     6  untried    0 | MCX:COPPER1!, MCX:CRUDEOIL1!, MCX:GOLD1!, MCX:NATURALGAS1!, MCX:SILVER1!, MCX:ZINC1!
-[22:51:16] OSE                6 | quote     0  bars     0  none     6  untried    0 | OSE:DJIA1!, OSE:JBL1!, OSE:MOTHE2!, OSE:NK2251!, OSE:NK225M1!, OSE:TOPIX1!
-[22:51:16] PEPPERSTONE        6 | quote     1  bars     0  none     5  untried    0 | PEPPERSTONE:EURX, PEPPERSTONE:GASOLINE, PEPPERSTONE:HK50, PEPPERSTONE:JPYX, PEPPERSTONE:OATS
-[22:51:16] BITFINEX           5 | quote     0  bars     0  none     5  untried    0 | BITFINEX:BTCUSDLONGS, BITFINEX:BTCUSDSHORTS, BITFINEX:MATICF0USTF0LONGS, BITFINEX:MATICF0USTF0SHORTS, BITFINEX:MATICUSTLONGS
-[22:51:16] CBOEFTSE           5 | quote     0  bars     0  none     5  untried    0 | CBOEFTSE:MRLS, CBOEFTSE:RIR, CBOEFTSE:RLR, CBOEFTSE:RLS, CBOEFTSE:RVS
-[22:51:16] DUS                5 | quote     1  bars     0  none     4  untried    0 | DUS:F7RT, DUS:GNAT, DUS:JHSL, DUS:JSGW
-[22:51:16] NSE                5 | quote     1  bars     0  none     4  untried    0 | NSE:BANKNIFTY1!, NSE:CNXSMALLCAP, NSE:INDIAVIX, NSE:NIFTY1!
-[22:51:16] FOREXCOM           4 | quote     4  bars     0  none     0  untried    0 | 
-[22:51:16] ISM                4 | quote     0  bars     0  none     4  untried    0 | ISM:MAN_EMPL, ISM:MAN_INVENT, ISM:MAN_PMI, ISM:MAN_PROD
-[22:51:16] OMXBALTIC          4 | quote     0  bars     0  none     4  untried    0 | OMXBALTIC:B50PI, OMXBALTIC:B55GI, OMXBALTIC:B55PI, OMXBALTIC:OMXB10
-[22:51:16] SAXO               4 | quote     3  bars     0  none     1  untried    0 | SAXO:JPYEUR
-[22:51:16] ACTIVTRADES        3 | quote     0  bars     0  none     3  untried    0 | ACTIVTRADES:ITA40U2025, ACTIVTRADES:USA500U2025, ACTIVTRADES:USAINDU2025
-[22:51:16] AQUISEU            3 | quote     0  bars     0  none     3  untried    0 | AQUISEU:CBUHD, AQUISEU:CEMRD, AQUISEU:MCEUP
-[22:51:16] BITMEX             3 | quote     0  bars     0  none     3  untried    0 | BITMEX:BVOL, BITMEX:BVOL24H, BITMEX:BVOL7D
-[22:51:16] BME                3 | quote     2  bars     0  none     1  untried    0 | BME:INDAT
-[22:51:16] CBOT_MINI          3 | quote     0  bars     0  none     3  untried    0 | CBOT_MINI:10Y1!, CBOT_MINI:2YY1!, CBOT_MINI:30Y1!
-[22:51:16] CME_MINI           3 | quote     0  bars     0  none     3  untried    0 | CME_MINI:E71!, CME_MINI:EMD1!, CME_MINI:J71!
-[22:51:16] EUROTLX            3 | quote     0  bars     0  none     3  untried    0 | EUROTLX:CI4844, EUROTLX:OV40UV, EUROTLX:S09762
-[22:51:16] HAM                3 | quote     1  bars     0  none     2  untried    0 | HAM:FHTH, HAM:LLXD
-[22:51:16] OMXCOP             3 | quote     0  bars     0  none     3  untried    0 | OMXCOP:MAERSK_B, OMXCOP:OMXC20, OMXCOP:OMXC25
-[22:51:16] TPEX               3 | quote     1  bars     0  none     2  untried    0 | TPEX:00859B, TPEX:IR0141
-[22:51:16] BINANCE            2 | quote     0  bars     0  none     2  untried    0 | BINANCE:BTCUSDH2025, BINANCE:MATICBTC
-[22:51:16] COINBASE           2 | quote     0  bars     0  none     2  untried    0 | COINBASE:LINKUSD, COINBASE:MATICUSD
-[22:51:16] GPW                2 | quote     1  bars     0  none     1  untried    0 | GPW:WIG20TR
-[22:51:16] HOSE               2 | quote     0  bars     0  none     2  untried    0 | HOSE:VN30, HOSE:VNINDEX
-[22:51:16] IDX                2 | quote     1  bars     0  none     1  untried    0 | IDX:XISB
-[22:51:16] LS                 2 | quote     0  bars     0  none     2  untried    0 | LS:A114UD, LS:A2JNP5
-[22:51:16] LSIN               2 | quote     0  bars     0  none     2  untried    0 | LSIN:0E41, LSIN:IEBB
-[22:51:16] NSENG              2 | quote     0  bars     0  none     2  untried    0 | NSENG:NGXSOVBND, NSENG:VSPBONDETF
-[22:51:16] NYMEX_MINI         2 | quote     0  bars     0  none     2  untried    0 | NYMEX_MINI:QG1!, NYMEX_MINI:QM1!
-[22:51:16] OMXHEX             2 | quote     1  bars     0  none     1  untried    0 | OMXHEX:HX302010GI
-[22:51:16] PSECZ              2 | quote     0  bars     0  none     2  untried    0 | PSECZ:PX-TR, PSECZ:PX-TRNET
-[22:51:16] RUSSELL            2 | quote     0  bars     0  none     2  untried    0 | RUSSELL:RUMIC, RUSSELL:RUT
-[22:51:16] SET                2 | quote     1  bars     0  none     1  untried    0 | SET:IMM
-[22:51:16] TADAWUL            2 | quote     1  bars     0  none     1  untried    0 | TADAWUL:TASI
-[22:51:16] TFEX               2 | quote     0  bars     0  none     2  untried    0 | TFEX:S501!, TFEX:USDJPY1!
-[22:51:16] ASX24              1 | quote     0  bars     0  none     1  untried    0 | ASX24:AP1!
-[22:51:16] ATHEX              1 | quote     0  bars     0  none     1  untried    0 | ATHEX:FTSE_BM
-[22:51:16] BCBA               1 | quote     0  bars     0  none     1  untried    0 | BCBA:IMV
-[22:51:16] BCS                1 | quote     0  bars     0  none     1  untried    0 | BCS:SP_IPSA
-[22:51:16] BET                1 | quote     0  bars     0  none     1  untried    0 | BET:USDCHF1!
-[22:51:16] BINANCEUS          1 | quote     0  bars     0  none     1  untried    0 | BINANCEUS:CRVUSD
-[22:51:16] BITTREX            1 | quote     0  bars     0  none     1  untried    0 | BITTREX:DOGEUSD
-[22:51:16] BSE                1 | quote     1  bars     0  none     0  untried    0 | 
-[22:51:16] BYBIT              1 | quote     0  bars     0  none     1  untried    0 | BYBIT:ETHUSDU2025
-[22:51:16] COMEX              1 | quote     0  bars     0  none     1  untried    0 | COMEX:GPS1!
-[22:51:16] COMEX_MINI         1 | quote     0  bars     0  none     1  untried    0 | COMEX_MINI:MHG1!
-[22:51:16] CSELK              1 | quote     0  bars     0  none     1  untried    0 | CSELK:ASI
-[22:51:16] EIGHTCAP           1 | quote     0  bars     0  none     1  untried    0 | EIGHTCAP:ASX200
-[22:51:16] FRBP               1 | quote     0  bars     0  none     1  untried    0 | FRBP:GAC
-[22:51:16] FTSEMYX            1 | quote     0  bars     0  none     1  untried    0 | FTSEMYX:FBMKLCI
-[22:51:16] FXOPEN             1 | quote     0  bars     0  none     1  untried    0 | FXOPEN:AUS200
-[22:51:16] GLOBALPRIME        1 | quote     1  bars     0  none     0  untried    0 | 
-[22:51:16] HAN                1 | quote     1  bars     0  none     0  untried    0 | 
-[22:51:16] JSE                1 | quote     0  bars     0  none     1  untried    0 | JSE:ASBI
-[22:51:16] KRAKEN             1 | quote     0  bars     0  none     1  untried    0 | KRAKEN:ETHBTC
-[22:51:16] KUCOIN             1 | quote     0  bars     0  none     1  untried    0 | KUCOIN:HYPEUSDT
-[22:51:16] LME                1 | quote     0  bars     0  none     1  untried    0 | LME:CA1!
-[22:51:16] LSX                1 | quote     0  bars     0  none     1  untried    0 | LSX:A2JNP5
-[22:51:16] MATBAROFEX         1 | quote     0  bars     0  none     1  untried    0 | MATBAROFEX:WTI1!
-[22:51:16] MSEI               1 | quote     0  bars     0  none     1  untried    0 | MSEI:USDJPY1!
-[22:51:16] NASDAQDUBAI        1 | quote     0  bars     0  none     1  untried    0 | NASDAQDUBAI:FTSESA1!
-[22:51:16] OKEX               1 | quote     0  bars     0  none     1  untried    0 | OKEX:CVXUSDT
-[22:51:16] OMXICE             1 | quote     0  bars     0  none     1  untried    0 | OMXICE:OMXI10
-[22:51:16] OMXSTO             1 | quote     1  bars     0  none     0  untried    0 | 
-[22:51:16] OSL                1 | quote     0  bars     0  none     1  untried    0 | OSL:OBX
-[22:51:16] PSE                1 | quote     0  bars     0  none     1  untried    0 | PSE:PSEI
-[22:51:16] SP                 1 | quote     0  bars     0  none     1  untried    0 | SP:SPGSSOFT
-[22:51:16] SWISSQUOTE         1 | quote     0  bars     0  none     1  untried    0 | SWISSQUOTE:US500U2025
-[22:51:16] TAIFEX             1 | quote     0  bars     0  none     1  untried    0 | TAIFEX:F1F1!
-[22:51:16] TASE               1 | quote     1  bars     0  none     0  untried    0 | 
-[22:51:16] TMX                1 | quote     0  bars     0  none     1  untried    0 | TMX:CRA2!
-[22:51:16] VIE                1 | quote     0  bars     0  none     1  untried    0 | VIE:CRU
-[22:51:16] WHSELFINVEST       1 | quote     0  bars     0  none     1  untried    0 | WHSELFINVEST:USTECH100CFD
-[22:51:16] lists with at least one row showing no data: 378 of 492; worst: [(454, 500, 'FTSE'), (392, 464, 'ICE BOFA : Credit spreads is what tell us whether investors believe the economy is in dire shape or whether the economy'), (271, 271, 'GLOBAL STOCK MARKETS RETURN'), (239, 327, 'Crypto : Nikkei TOP and Bottom in USD ALWAYS MARKED Bitcoin and Crypto Top and Bottom.'), (215, 500, '82604570'), (202, 241, 'Stocks'), (200, 500, 'Bottom Indicators'), (196, 500, '71699273'), (190, 196, 'NASDAQ INDEXES'), (170, 500, 'Red list'), (169, 180, 'Breadth: leads the Market'), (167, 437, 'Bitcoin : Nikkei TOP and Bottom in USD ALWAYS MARKED Bitcoin and Crypto Top and Bottom.'), (160, 434, 'TOP'), (160, 174, 'Global Food Inflation'), (154, 433, 'Watchlist'), (149, 373, 'Top Indicators'), (148, 500, 'Black Swan Event'), (146, 153, 'Deposit Interest Rate'), (145, 189, 'Countries Balance of Trade'), (141, 166, 'Debt To GDP'), (125, 181, 'S&P 500 : Fixed income tends to lean itself toward macro more than equities thats more micro'), (122, 122, 'Real Estate'), (121, 129, 'Banking Sector : Banks = Liquidity Proxy Everywhere. Bank stocks follow bitcoin and  liquidity trends.'), (118, 359, 'Global Liquidity Trend Reversal'), (116, 171, 'Unemployment ROW')]
-[22:51:17] full result: backups/watchlists/20261213T221108Z/census.json.gz
-[22:51:17] census embedded: 57240 chars
-
-→ Report written to aws/ops/reports/latest/ops_7735_blank_watchlist_recount.md
+→ Report written to aws/ops/reports/latest/ops_7737_invocation_alarm_check.md
