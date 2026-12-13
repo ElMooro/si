@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE.parent / "source"
 SYM = HERE.parents[1] / "justhodl-symdir" / "source"
 sys.path.insert(0, str(SRC))
+sys.path.append(str(HERE.parents[2] / "shared"))     # shared readers are bundled into every Lambda zip
 try:
     import boto3  # noqa: F401
 except ImportError:                                  # offline: stand-ins, the tests swap in a fake S3 client
