@@ -88,6 +88,14 @@ class Native(unittest.TestCase):
                 if change=='definition':m['measurements']['INDPRO']['unit']='Percent'
                 with self.assertRaises(ValueError):model.observed(m,o,STAMP)
 
+    def test_index_reference_year_change_is_accepted_and_shown(self):
+        m=deepcopy(self.macro);m['measurements']['INDPRO']['unit']='Index 2022=100'
+        out,_=model.observed(m,deepcopy(self.originals),STAMP)
+        self.assertEqual(out['INDPRO']['unit'],'Index 2022=100')
+        for unit in ('Index','Index 2022=50','Percent of 2022'):
+            m['measurements']['INDPRO']['unit']=unit
+            with self.assertRaises(ValueError):model.observed(m,deepcopy(self.originals),STAMP)
+
     def test_future_and_unstamped_feed_clocks_never_turn_into_fresh_votes(self):
         packets={k:{'generated_at':(AT+timedelta(days=1)).isoformat(),'calls_eligible':True} for k in model.DEPENDENCIES}
         graph=model.dependencies(packets,{k:None for k in packets},self.macro,STAMP)

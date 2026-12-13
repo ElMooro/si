@@ -48,6 +48,17 @@ def history(original,through,frequency):
     return sorted(out,key=lambda r:r['date'])
 
 
+
+INDEX_BASE=re.compile(r'Index \d{4}(-\d{4})?=100')
+
+
+def same_unit(got,want):
+    """An index may move its reference year (the Fed's industrial production went from 2017=100 to 2022=100 on
+    2026-12-11). The latest value and its history come from the same source vintage, so changes and standardised
+    readings are unaffected; any other unit change is still refused."""
+    return got==want or (type(got) is str and INDEX_BASE.fullmatch(got) is not None and INDEX_BASE.fullmatch(want) is not None)
+
+
 def observed(packet,originals,generated_at):
     at=clock(generated_at);source=clock(packet['generated_at'])
     if source>at:raise ValueError('Future canonical publication')
@@ -56,7 +67,7 @@ def observed(packet,originals,generated_at):
         m=packet.get('measurements',{}).get(sid) or {};original=originals.get(sid)
         if m and not original:raise ValueError('Reconstructed source originals required')
         label,unit,freq,adj=SPECS[sid]
-        if m and (m.get('series_id')!=sid or m.get('unit')!=unit or m.get('frequency')!=freq
+        if m and (m.get('series_id')!=sid or not same_unit(m.get('unit'),unit) or m.get('frequency')!=freq
                   or m.get('definition',{}).get('seasonal_adjustment_short')!=adj):raise ValueError('Source definition differs: '+sid)
         status=row_status(m,at,(at-source).total_seconds());day=m.get('date')
         h=history(original,str(at.date()),freq) if original else [];histories[sid]=h
@@ -71,7 +82,7 @@ def observed(packet,originals,generated_at):
         if m.get('acquired_at'):due.append(clock(m['acquired_at'])+timedelta(hours=26))
         if day:due.append(datetime.combine(date.fromisoformat(day)+timedelta(days=AGE_LIMITS[freq]+1),time.min,timezone.utc))
         measurements[sid]={'series_id':sid,'label':label,'source_url':'https://fred.stlouisfed.org/series/'+sid,
-            'value':shown(value),'exact_value':str(value) if value is not None else None,'unit':unit,'frequency':freq,
+            'value':shown(value),'exact_value':str(value) if value is not None else None,'unit':m.get('unit') or unit,'frequency':freq,
             'seasonal_adjustment':adj,'observation_date':day,'current_row_index':m.get('current_row_index'),
             'acquired_at':m.get('acquired_at'),'source_generated_at':packet['generated_at'],'source_valid_until':min(due).isoformat(),
             'evaluated_at':generated_at,'definition':deepcopy(m.get('definition')),'evidence':deepcopy(m.get('evidence',{})),
