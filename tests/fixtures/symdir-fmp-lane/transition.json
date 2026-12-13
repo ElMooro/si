@@ -1,31 +1,31 @@
 {
- "purpose": "2026-12-13: justhodl-symdir FMP lane (Khalid: \"Yes, do it\" - wire his paid FMP plan into the watchlist for non-US listings, world indexes and currency crosses). r_tvsym asks fmp_lane after the tv-bars bank and before the resolver; quote refreshes FMP-served ids daily; mode fmp-warm. Nothing else in the module changed.",
- "changes": {
-  "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
-   "before_sha256": "cc22187bffad71097a078f1901c828de9d03424b45d9fe79638104931baec880",
-   "after_sha256": "030a3015d5084a148d4ceca1759feaa283fbc504ce5c0a291e6b2d4a9cab1379",
-   "replacements": [
-    {
-     "before": "\ndef r_tvsym(sid, sym, d):\n",
-     "after": "\ndef _fmp_lane_bars(sym):\n    try:\n        import fmp_lane\n        return fmp_lane.bars(s3, BUCKET, sym)\n    except Exception:  # noqa: BLE001\n        return None\n\n\ndef _fmp_result(sid, sym, name, fl):\n    ohlc = [list(r) for r in fl.get(\"ohlc\") or []]\n    out = _result(sid, \"tv\", [(o[0], o[4]) for o in ohlc], name=name, freq=\"D\", source=fl.get(\"source\") or \"FMP daily history\",\n                  extra={\"tv_symbol\": sym, \"fmp_symbol\": fl.get(\"fmp_symbol\"), \"banked_at\": fl.get(\"as_of\")})\n    out[\"ohlc\"] = ohlc\n    out[\"market_history_quality\"] = {\"status\": \"vendor_daily_history\", \"provider\": \"FMP\", \"provider_symbol\": fl.get(\"fmp_symbol\"),\n                                     \"provider_identity_verified\": True, \"full_history_verified\": False, \"raw_upstream_replay_verified\": False,\n                                     \"point_in_time_verified\": False, \"reason\": \"FMP end-of-day history for the same listing, index or pair\"}\n    return out\n\n\ndef r_tvsym(sid, sym, d):\n"
-    },
-    {
-     "before": "        return _bars_result(sid, \"tv\", doc, name, src, extra={\"tv_symbol\": sym, \"banked_at\": doc.get(\"as_of\")})\n    cached, _ = _cache_get(sid, float(\"inf\"))\n",
-     "after": "        return _bars_result(sid, \"tv\", doc, name, src, extra={\"tv_symbol\": sym, \"banked_at\": doc.get(\"as_of\")})\n    # 1b. Khalid's paid FMP plan carries the same listing / index / pair for most ids no free feed charts\n    #     (XETR:SXR8 -> SXR8.DE, SIX:SMI -> ^SSMI, FX_IDC:NOKHKD -> NOKHKD); exact id, banked under data/warm/fmp-tv/.\n    fl = _fmp_lane_bars(sym)\n    if fl:\n        return _fmp_result(sid, sym, name, fl)\n    cached, _ = _cache_get(sid, float(\"inf\"))\n"
-    },
-    {
-     "before": "\ndef quote(ids):\n",
-     "after": "\ndef _fmp_daily(sid):\n    try:\n        import fmp_lane\n        return bool(fmp_lane.candidates(sid)) and sid.split(\":\", 1)[0].upper() not in fmp_lane.US_VENUES\n    except Exception:  # noqa: BLE001\n        return False\n\n\ndef fmp_warm(event, context):\n    \"\"\"mode=fmp-warm: bank and cache a list of ids through the normal series path (8 at a time).\"\"\"\n    ids = [str(i).strip() for i in (event.get(\"ids\") or []) if str(i).strip()][:400]\n    deadline = time.time() + float(event.get(\"budget_s\") or 600)\n    res = {}\n\n    def one(i):\n        if time.time() > deadline:\n            return i, \"skipped: time\"\n        try:\n            out = fetch_series(i, nocache=bool(event.get(\"nocache\")))\n            return i, (\"bars:%d:%s:%s\" % (len(out.get(\"ohlc\") or []), out.get(\"last\"), out.get(\"fmp_symbol\") or out.get(\"source\") or \"\")) if out.get(\"n\") else \"empty\"\n        except Exception as e:  # noqa: BLE001\n            return i, \"error: %s\" % str(e)[:90]\n    with ThreadPoolExecutor(max_workers=8) as ex:\n        for i, v in ex.map(one, ids):\n            res[i] = v\n    return {\"ok\": True, \"n\": len(ids), \"filled\": sum(1 for v in res.values() if v.startswith(\"bars:\")), \"results\": res}\n\n\ndef quote(ids):\n"
-    },
-    {
-     "before": "                c = fetch_series(sid)\n            if not c or not c.get(\"obs\"):\n",
-     "after": "                c = fetch_series(sid)\n            elif c is not None and age is not None and age > 86400 and fetch_budget > 0 and _fmp_daily(sid):\n                fetch_budget -= 1                      # FMP-served ids refresh daily; the older copy answers if FMP is slow\n                try:\n                    c = fetch_series(sid, nocache=True) or c\n                except Exception:  # noqa: BLE001\n                    pass\n            if not c or not c.get(\"obs\"):\n"
-    },
-    {
-     "before": "        return build(event, context)\n    if mode == \"titles\":\n",
-     "after": "        return build(event, context)\n    if mode == \"fmp-warm\":\n        return fmp_warm(event, context)\n    if mode == \"titles\":\n"
+  "purpose": "2026-12-13: justhodl-symdir FMP lane (Khalid: \"Yes, do it\" - wire his paid FMP plan into the watchlist for non-US listings, world indexes and currency crosses). r_tvsym asks free_lanes (breadth, FINRA short volume, Coin Metrics) then fmp_lane after the tv-bars bank and before the resolver; quote refreshes FMP-served ids daily; mode fmp-warm. Nothing else in the module changed.",
+  "changes": {
+    "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
+      "before_sha256": "cc22187bffad71097a078f1901c828de9d03424b45d9fe79638104931baec880",
+      "after_sha256": "754ceb507e2098d62a41514830e61d0bb9e0835b8fb25ebab0243c85af90a618",
+      "replacements": [
+        {
+          "before": "\ndef r_tvsym(sid, sym, d):\n",
+          "after": "\ndef _fmp_lane_bars(sym):\n    try:                                       # free lanes first (breadth, FINRA short volume, Coin Metrics), then FMP\n        import free_lanes\n        fl = free_lanes.bars(s3, BUCKET, sym)\n        if fl:\n            return fl\n    except Exception:  # noqa: BLE001\n        pass\n    try:\n        import fmp_lane\n        return fmp_lane.bars(s3, BUCKET, sym)\n    except Exception:  # noqa: BLE001\n        return None\n\n\ndef _fmp_result(sid, sym, name, fl):\n    ohlc = [list(r) for r in fl.get(\"ohlc\") or []]\n    out = _result(sid, \"tv\", [(o[0], o[4]) for o in ohlc], name=name, freq=\"D\", source=fl.get(\"source\") or \"FMP daily history\",\n                  extra={\"tv_symbol\": sym, \"fmp_symbol\": fl.get(\"fmp_symbol\"), \"banked_at\": fl.get(\"as_of\")})\n    out[\"ohlc\"] = ohlc\n    out[\"market_history_quality\"] = {\"status\": \"vendor_daily_history\", \"provider\": fl.get(\"provider\") or \"FMP\", \"provider_symbol\": fl.get(\"fmp_symbol\"),\n                                     \"provider_identity_verified\": True, \"full_history_verified\": False, \"raw_upstream_replay_verified\": False,\n                                     \"point_in_time_verified\": False, \"reason\": fl.get(\"reason\") or \"FMP end-of-day history for the same listing, index or pair\"}\n    return out\n\n\ndef r_tvsym(sid, sym, d):\n"
+        },
+        {
+          "before": "        return _bars_result(sid, \"tv\", doc, name, src, extra={\"tv_symbol\": sym, \"banked_at\": doc.get(\"as_of\")})\n    cached, _ = _cache_get(sid, float(\"inf\"))\n",
+          "after": "        return _bars_result(sid, \"tv\", doc, name, src, extra={\"tv_symbol\": sym, \"banked_at\": doc.get(\"as_of\")})\n    # 1b. Khalid's paid FMP plan carries the same listing / index / pair for most ids no free feed charts\n    #     (XETR:SXR8 -> SXR8.DE, SIX:SMI -> ^SSMI, FX_IDC:NOKHKD -> NOKHKD); exact id, banked under data/warm/fmp-tv/.\n    fl = _fmp_lane_bars(sym)\n    if fl:\n        return _fmp_result(sid, sym, name, fl)\n    cached, _ = _cache_get(sid, float(\"inf\"))\n"
+        },
+        {
+          "before": "\ndef quote(ids):\n",
+          "after": "\ndef _fmp_daily(sid):\n    try:\n        import free_lanes\n        if free_lanes.handles(sid):\n            return True\n        import fmp_lane\n        return bool(fmp_lane.candidates(sid)) and sid.split(\":\", 1)[0].upper() not in fmp_lane.US_VENUES\n    except Exception:  # noqa: BLE001\n        return False\n\n\ndef fmp_warm(event, context):\n    \"\"\"mode=fmp-warm: bank and cache a list of ids through the normal series path (8 at a time).\"\"\"\n    ids = [str(i).strip() for i in (event.get(\"ids\") or []) if str(i).strip()][:400]\n    deadline = time.time() + float(event.get(\"budget_s\") or 600)\n    res = {}\n\n    def one(i):\n        if time.time() > deadline:\n            return i, \"skipped: time\"\n        try:\n            out = fetch_series(i, nocache=bool(event.get(\"nocache\")))\n            return i, (\"bars:%d:%s:%s\" % (len(out.get(\"ohlc\") or []), out.get(\"last\"), out.get(\"fmp_symbol\") or out.get(\"source\") or \"\")) if out.get(\"n\") else \"empty\"\n        except Exception as e:  # noqa: BLE001\n            return i, \"error: %s\" % str(e)[:90]\n    with ThreadPoolExecutor(max_workers=8) as ex:\n        for i, v in ex.map(one, ids):\n            res[i] = v\n    return {\"ok\": True, \"n\": len(ids), \"filled\": sum(1 for v in res.values() if v.startswith(\"bars:\")), \"results\": res}\n\n\ndef quote(ids):\n"
+        },
+        {
+          "before": "                c = fetch_series(sid)\n            if not c or not c.get(\"obs\"):\n",
+          "after": "                c = fetch_series(sid)\n            elif c is not None and age is not None and age > 86400 and fetch_budget > 0 and _fmp_daily(sid):\n                fetch_budget -= 1                      # FMP-served ids refresh daily; the older copy answers if FMP is slow\n                try:\n                    c = fetch_series(sid, nocache=True) or c\n                except Exception:  # noqa: BLE001\n                    pass\n            if not c or not c.get(\"obs\"):\n"
+        },
+        {
+          "before": "        return build(event, context)\n    if mode == \"titles\":\n",
+          "after": "        return build(event, context)\n    if mode == \"fmp-warm\":\n        return fmp_warm(event, context)\n    if mode == \"titles\":\n"
+        }
+      ]
     }
-   ]
   }
- }
 }

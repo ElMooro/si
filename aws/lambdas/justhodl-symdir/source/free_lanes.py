@@ -1,0 +1,298 @@
+"""Free lanes for watchlist ids no paid feed charts (justhodl-symdir 1.9.1).
+
+Khalid 2026-12-13: "Anything free source or source thats already in my system that would feel any gap ... fill it up".
+Three lanes, each serving the exact TradingView id with daily rows [date, o, h, l, c, vol] (o = h = l = c for a measure):
+
+  breadth   USI:ADVN.US, USI:DECL.US, USI:UNCH.US, USI:ADVDEC.US, USI:UPVOL.US, USI:DNVOL.US, USI:TRIN.US,
+            USI:YRHI.US, USI:YRLO.US, INDEX:MMTH, INDEX:MMFI
+            from data/market-internals.json, which JustHodl already computes from every US stock's daily bar
+            (Polygon grouped daily).  Whole-US counts by JustHodl's own rules (price >= $1 and some volume), so they
+            track TradingView's figures but are not the exchange's own tally.
+  finra     FINRA:<SYMBOL>_SHORT_VOLUME  from FINRA's public consolidated daily short volume files
+            (cdn.finra.org/equity/regsho/daily/CNMSshvolYYYYMMDD.txt); each day's file is parsed once and kept
+            under data/warm/free-lanes/finra-days/, each symbol's history under data/warm/free-lanes/finra/.
+  coinmetrics  GLASSNODE: / INTOTHEBLOCK: on-chain ids whose measure Coin Metrics' free community API publishes
+            (transactions, fees, supply, market cap, active addresses, transfer value, hash rate, drawdown from the
+            high); Coin Metrics community data, CC BY-NC 4.0 (JustHodl is personal and non-commercial).
+
+Every lane returns None when it has nothing, so the caller moves on to its next source.
+"""
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+import gzip
+import json
+import time
+import urllib.parse
+import urllib.request
+
+VERSION = "free-lanes.v1.0"
+ROOT = "data/warm/free-lanes/"
+FRESH_S = 6 * 3600
+UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
+
+# ---------------------------------------------------------------- breadth
+INTERNALS = "data/market-internals.json"
+BREADTH = {
+    "USI:ADVN.US": ("ADVANCERS", 1.0, "US advancing issues (JustHodl count over every US stock)"),
+    "USI:DECL.US": ("DECLINERS", 1.0, "US declining issues (JustHodl count over every US stock)"),
+    "USI:UNCH.US": ("UNCHANGED", 1.0, "US unchanged issues (JustHodl count over every US stock)"),
+    "USI:ADVDEC.US": ("ADV-DEC", 1.0, "US advancing minus declining issues (JustHodl count)"),
+    "USI:UPVOL.US": ("UP_VOLUME", 1e6, "US volume in advancing issues (shares, JustHodl count)"),
+    "USI:DNVOL.US": ("DOWN_VOLUME", 1e6, "US volume in declining issues (shares, JustHodl count)"),
+    "USI:TRIN.US": ("TRIN", 1.0, "US Arms index, TRIN (JustHodl count)"),
+    "USI:YRHI.US": ("NEW_HIGHS", 1.0, "US stocks at a new high over the last year (JustHodl count)"),
+    "USI:YRLO.US": ("NEW_LOWS", 1.0, "US stocks at a new low over the last year (JustHodl count)"),
+    "INDEX:MMTH": ("PCT_ABOVE_200DMA", 1.0, "Percent of US stocks above their 200-day average (JustHodl count)"),
+    "INDEX:MMFI": ("PCT_ABOVE_50DMA", 1.0, "Percent of US stocks above their 50-day average (JustHodl count)"),
+}
+
+# ---------------------------------------------------------------- coin metrics
+CM = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
+# measure -> (Coin Metrics metric names to try in order, transform, label)
+CM_MEASURE = {
+    "TXS": (["TxCnt"], None, "transactions per day"),
+    "TXSPS": (["TxCnt"], "per_second", "transactions per second (daily average)"),
+    "TOTALTXFEES": (["FeeTotNtv"], None, "total fees paid (native units)"),
+    "SUPPLY": (["SplyCur"], None, "supply"),
+    "MARKETCAP": (["CapMrktCurUSD"], None, "market cap (USD)"),
+    "ACTIVEADDRESSES": (["AdrActCnt"], None, "active addresses"),
+    "ADDRESSES": (["AdrBalCnt"], None, "addresses holding a balance"),
+    "TOTALVOLUMEUSD": (["TxTfrValAdjUSD", "TxTfrValUSD"], None, "transfer value (USD)"),
+    "TOTALVOLUME": (["TxTfrValAdjNtv", "TxTfrValNtv"], None, "transfer value (native units)"),
+    "TXVOLUMEUSD": (["TxTfrValAdjUSD", "TxTfrValUSD"], None, "transfer value (USD)"),
+    "TXVOLUME": (["TxTfrValAdjNtv", "TxTfrValNtv"], None, "transfer value (native units)"),
+    "MEANVOLUMEUSD": (["TxTfrValMeanUSD"], None, "mean transfer (USD)"),
+    "MEDIANVOLUMEUSD": (["TxTfrValMedUSD"], None, "median transfer (USD)"),
+    "MEANVOLUME": (["TxTfrValMeanNtv"], None, "mean transfer (native units)"),
+    "MEDIANVOLUME": (["TxTfrValMedNtv"], None, "median transfer (native units)"),
+    "HASHRATE": (["HashRate"], None, "hash rate (TH/s)"),
+    "ATHDRAWDOWN": (["PriceUSD", "ReferenceRateUSD"], "drawdown", "drawdown from the all-time high (%)"),
+}
+CM_ASSET = {"BTC": "btc", "ETH": "eth", "USDT": "usdt", "USDC": "usdc", "MATIC": "matic", "CRV": "crv"}
+CM_PREFIX = ("GLASSNODE:", "INTOTHEBLOCK:")
+
+
+def _cm_parts(tv_id):
+    t = (tv_id or "").upper()
+    if not t.startswith(CM_PREFIX):
+        return None
+    body = t.split(":", 1)[1]
+    asset, _, measure = body.partition("_")
+    if asset not in CM_ASSET or measure not in CM_MEASURE:
+        return None
+    return CM_ASSET[asset], measure
+
+
+def _finra_symbol(tv_id):
+    t = (tv_id or "").upper()
+    if t.startswith("FINRA:") and t.endswith("_SHORT_VOLUME"):
+        s = t[len("FINRA:"):-len("_SHORT_VOLUME")]
+        if s and len(s) <= 12 and all(ch.isalnum() or ch in ".-" for ch in s):
+            return s
+    return None
+
+
+def handles(tv_id):
+    t = (tv_id or "").upper()
+    return t in BREADTH or bool(_finra_symbol(t)) or bool(_cm_parts(t))
+
+
+# ---------------------------------------------------------------- storage helpers
+def _get(s3, bucket, key):
+    try:
+        o = s3.get_object(Bucket=bucket, Key=key)
+        raw = o["Body"].read()
+        if key.endswith(".gz"):
+            raw = gzip.decompress(raw)
+        return json.loads(raw), o.get("LastModified")
+    except Exception:  # noqa: BLE001
+        return None, None
+
+
+def _put(s3, bucket, key, doc):
+    raw = json.dumps(doc, separators=(",", ":")).encode()
+    if key.endswith(".gz"):
+        raw = gzip.compress(raw)
+    s3.put_object(Bucket=bucket, Key=key, Body=raw, ContentType="application/json", CacheControl="no-store")
+
+
+def _http(url, timeout=40):
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as h:
+        return h.status, h.read()
+
+
+def _rows(points, vols=None):
+    vols = vols or {}
+    return [[d, v, v, v, v, vols.get(d, 0)] for d, v in points]
+
+
+def _doc(rows, source, provider, symbol, reason):
+    return {"ohlc": rows, "source": source, "provider": provider, "fmp_symbol": symbol, "reason": reason,
+            "as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"), "lane": VERSION}
+
+
+# ---------------------------------------------------------------- lanes
+def breadth(s3, bucket, tv_id):
+    spec = BREADTH.get(tv_id.upper())
+    if not spec:
+        return None
+    key, scale, label = spec
+    doc, _ = _get(s3, bucket, INTERNALS)
+    ser = (doc or {}).get("series") or {}
+    if key == "ADV-DEC":
+        a, d = ser.get("ADVANCERS") or {}, ser.get("DECLINERS") or {}
+        pts = sorted((k, float(a[k]) - float(d[k])) for k in a if k in d)
+    else:
+        pts = sorted((k, float(v) * scale) for k, v in (ser.get(key) or {}).items() if v is not None)
+    if len(pts) < 8:
+        return None
+    out = _doc(_rows(pts), "JustHodl market internals, computed from every US stock's daily bar (Polygon grouped daily)",
+               "JustHodl breadth", "market-internals:" + key,
+               label + "; whole-US count by JustHodl's rules, close to but not the exchange's own figure")
+    out["name"] = label
+    return out
+
+
+def _bdays(start, end):
+    d = start
+    while d <= end:
+        if d.weekday() < 5:
+            yield d
+        d += timedelta(days=1)
+
+
+def _finra_day(s3, bucket, day):
+    """{SYMBOL: [short, exempt, total]} for one trading day; parsed once and kept; None on a closed day."""
+    ymd = day.strftime("%Y%m%d")
+    key = ROOT + "finra-days/" + ymd + ".json.gz"
+    doc, _ = _get(s3, bucket, key)
+    if doc is not None:
+        return doc.get("rows")
+    try:
+        st, raw = _http("https://cdn.finra.org/equity/regsho/daily/CNMSshvol%s.txt" % ymd)
+    except Exception as e:  # noqa: BLE001
+        code = getattr(e, "code", None)
+        if code in (403, 404) and day < date.today() - timedelta(days=1):
+            _put(s3, bucket, key, {"day": ymd, "rows": None, "closed": True})
+        return None
+    rows = {}
+    for line in raw.decode("utf-8", "replace").splitlines()[1:]:
+        p = line.split("|")
+        if len(p) < 5 or not p[0].isdigit():
+            continue
+        try:
+            rows[p[1].upper()] = [float(p[2]), float(p[3] or 0), float(p[4])]
+        except ValueError:
+            continue
+    if not rows:
+        return None
+    _put(s3, bucket, key, {"day": ymd, "rows": rows, "source": "FINRA CNMS daily short volume"})
+    return rows
+
+
+def finra_short(s3, bucket, tv_id, days=260):
+    sym = _finra_symbol(tv_id)
+    if not sym:
+        return None
+    key = ROOT + "finra/" + sym + ".json.gz"
+    bank, lm = _get(s3, bucket, key)
+    if bank and lm and (time.time() - lm.timestamp()) < FRESH_S and len(bank.get("rows") or []) >= 8:
+        return bank
+    have = {r[0]: r for r in (bank or {}).get("rows") or []}
+    end = date.today()
+    start = end - timedelta(days=int(days * 1.45))
+    if have:
+        last = max(have)
+        start = max(start, date.fromisoformat(last) + timedelta(days=1))
+    want = [d for d in _bdays(start, end) if d.isoformat() not in have]
+    if want:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            for d, rows in zip(want, ex.map(lambda x: _finra_day(s3, bucket, x), want)):
+                if rows and sym in rows:
+                    short, _exempt, total = rows[sym]
+                    have[d.isoformat()] = [d.isoformat(), short, short, short, short, total]
+    out_rows = [have[k] for k in sorted(have)][-1500:]
+    if len(out_rows) < 8:
+        return None
+    out = _doc(out_rows, "FINRA consolidated daily short sale volume (CNMS), public files", "FINRA", "CNMS:" + sym,
+               "Short sale volume reported to FINRA for %s across all facilities; volume column is total reported volume" % sym)
+    out["name"] = "%s short sale volume (FINRA)" % sym
+    try:
+        _put(s3, bucket, key, out)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def _cm_series(asset, metric):
+    pts, url = [], CM + "?" + urllib.parse.urlencode({"assets": asset, "metrics": metric, "frequency": "1d",
+                                                      "page_size": 10000, "start_time": "2009-01-01"})
+    for _ in range(4):
+        st, raw = _http(url)
+        d = json.loads(raw)
+        for row in d.get("data") or []:
+            v = row.get(metric)
+            if v not in (None, ""):
+                pts.append((row["time"][:10], float(v)))
+        url = d.get("next_page_url")
+        if not url:
+            break
+    return pts
+
+
+def coinmetrics(s3, bucket, tv_id):
+    parts = _cm_parts(tv_id)
+    if not parts:
+        return None
+    asset, measure = parts
+    metrics, transform, label = CM_MEASURE[measure]
+    key = ROOT + "coinmetrics/" + tv_id.upper().replace(":", "__") + ".json.gz"
+    bank, lm = _get(s3, bucket, key)
+    if bank and lm and (time.time() - lm.timestamp()) < FRESH_S:
+        return bank if len(bank.get("ohlc") or []) >= 8 else None
+    pts, used = [], None
+    for m in metrics:
+        try:
+            pts = _cm_series(asset, m)
+        except Exception:  # noqa: BLE001
+            pts = []
+        if len(pts) >= 8:
+            used = m
+            break
+    if not used:
+        if bank and len(bank.get("ohlc") or []) >= 8:
+            return bank
+        try:
+            _put(s3, bucket, key, {"ohlc": [], "empty": True, "as_of": datetime.now(timezone.utc).isoformat()})
+        except Exception:  # noqa: BLE001
+            pass
+        return None
+    if transform == "per_second":
+        pts = [(d, v / 86400.0) for d, v in pts]
+    elif transform == "drawdown":
+        hi, out = 0.0, []
+        for d, v in pts:
+            hi = max(hi, v)
+            out.append((d, (v / hi - 1.0) * 100.0 if hi else 0.0))
+        pts = out
+    name = "%s %s (Coin Metrics)" % (asset.upper(), label)
+    out = _doc(_rows(pts), "Coin Metrics community data (free, CC BY-NC 4.0)", "Coin Metrics", "coinmetrics:%s/%s" % (asset, used),
+               "Coin Metrics' own measure for the same asset; the original vendor's definition may differ slightly")
+    out["name"] = name
+    try:
+        _put(s3, bucket, key, out)
+    except Exception:  # noqa: BLE001
+        pass
+    return out
+
+
+def bars(s3, bucket, tv_id):
+    t = (tv_id or "").upper()
+    if t in BREADTH:
+        return breadth(s3, bucket, t)
+    if _finra_symbol(t):
+        return finra_short(s3, bucket, t)
+    if _cm_parts(t):
+        return coinmetrics(s3, bucket, t)
+    return None

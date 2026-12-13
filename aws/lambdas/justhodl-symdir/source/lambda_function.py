@@ -2808,6 +2808,13 @@ def sources_for(sym):
 
 
 def _fmp_lane_bars(sym):
+    try:                                       # free lanes first (breadth, FINRA short volume, Coin Metrics), then FMP
+        import free_lanes
+        fl = free_lanes.bars(s3, BUCKET, sym)
+        if fl:
+            return fl
+    except Exception:  # noqa: BLE001
+        pass
     try:
         import fmp_lane
         return fmp_lane.bars(s3, BUCKET, sym)
@@ -2820,9 +2827,9 @@ def _fmp_result(sid, sym, name, fl):
     out = _result(sid, "tv", [(o[0], o[4]) for o in ohlc], name=name, freq="D", source=fl.get("source") or "FMP daily history",
                   extra={"tv_symbol": sym, "fmp_symbol": fl.get("fmp_symbol"), "banked_at": fl.get("as_of")})
     out["ohlc"] = ohlc
-    out["market_history_quality"] = {"status": "vendor_daily_history", "provider": "FMP", "provider_symbol": fl.get("fmp_symbol"),
+    out["market_history_quality"] = {"status": "vendor_daily_history", "provider": fl.get("provider") or "FMP", "provider_symbol": fl.get("fmp_symbol"),
                                      "provider_identity_verified": True, "full_history_verified": False, "raw_upstream_replay_verified": False,
-                                     "point_in_time_verified": False, "reason": "FMP end-of-day history for the same listing, index or pair"}
+                                     "point_in_time_verified": False, "reason": fl.get("reason") or "FMP end-of-day history for the same listing, index or pair"}
     return out
 
 
@@ -3211,6 +3218,9 @@ def _fetch_series(sid, nocache=False):
 
 def _fmp_daily(sid):
     try:
+        import free_lanes
+        if free_lanes.handles(sid):
+            return True
         import fmp_lane
         return bool(fmp_lane.candidates(sid)) and sid.split(":", 1)[0].upper() not in fmp_lane.US_VENUES
     except Exception:  # noqa: BLE001
