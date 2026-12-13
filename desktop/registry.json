@@ -17,7 +17,7 @@
       "icon": "search",
       "items": [
         "desk:research", "desk:insiders", "desk:value", "desk:eva", "desk:costofcapital",
-        "desk:leaders", "desk:strong", "desk:volatility", "desk:heat", "desk:corr",
+        "desk:leaders", "page:/movers.html|Market movers", "desk:strong", "desk:volatility", "desk:heat", "desk:corr",
         "desk:earn", "desk:pead", "desk:cf", "desk:splc", "desk:memb",
         "desk:ma", "desk:spin", "desk:act", "desk:taiwansales", "desk:wstschips", "desk:koreatrade", "desk:industrycycle",
         "page:/fundamentals-history.html|Fundamentals history",

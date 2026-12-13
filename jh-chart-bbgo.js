@@ -60,7 +60,7 @@
     { id: "N", n: "News tape", g: "Market", href: "/news.html" },
     { id: "NL", n: "News line", g: "Market", href: "/news.html" },
     { id: "HM", n: "Heat map", g: "Market", ws: "heat" },
-    { id: "MOST", n: "Most active / movers", g: "Market", href: "/hot-stocks.html" },
+    { id: "MOST", n: "Most active / movers", g: "Market", href: "/movers.html" },
     { id: "WEI", n: "World equity indices", g: "Market", href: "/world-indices.html" },
     { id: "EQS", n: "Equity screener", g: "Market" },
     { id: "WATC", n: "Watchlist", g: "Market" },
@@ -217,6 +217,27 @@
     return true;
   }
 
+  /* Chart desks whose own page stopped updating open a live page instead (Khalid, 2026-12-13: every command should open
+     a page with data and charts). jh-chart-tvrail.js is byte-pinned, so the swap happens here, around jhOpenWorkspace. */
+  var REROUTE = {
+    act: ["/activist-filings.html", "Activist 13D / 13G filings · every new SEC filing, read today"],
+    dark: ["/institutional-money.html?tab=dark", "Dark pools · FINRA weekly off-exchange trading"],
+    wei: ["/world-indices.html", "World equity indices · developed, emerging and frontier breadth"]
+  };
+  function wrapWorkspace() {
+    var orig = window.jhOpenWorkspace;
+    if (typeof orig !== "function" || orig.__jhReroute) return false;
+    var wrapped = function (kind) {
+      var r = REROUTE[kind];
+      if (r) return openPage(r[0], r[1]);
+      return orig.apply(this, arguments);
+    };
+    wrapped.__jhReroute = true;
+    window.jhOpenWorkspace = wrapped;
+    return true;
+  }
+  wrapWorkspace();
+
   function renderHp() {
     var ctx = ctxWin();
     var d = ctx.lastBars || window.lastBars || [];
@@ -367,7 +388,8 @@
     catalog: catalog,
     parse: parse,
     tryRun: tryRun,
-    run: runFn
+    run: runFn,
+    reroute: REROUTE
   };
 
   function bindInputs() {
@@ -393,6 +415,6 @@
     } catch (e) {}
   }
 
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { bindInputs(); applyQuery(); });
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { wrapWorkspace(); bindInputs(); applyQuery(); });
   else { bindInputs(); applyQuery(); }
 })();

@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Movers · Most Active, Biggest Gainers and Losers, Unusual Volume, New Highs and Lows · JustHodl.AI</title>
+<meta name="description" content="Today's most active US stocks, biggest gainers and losers, unusual volume, gaps and new 52-week highs and lows, with a chart for every list, market breadth since July and breadth by sector.">
+<meta name="jh-primary-engine" content="justhodl-finviz-signals">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>📊</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.ws-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.ws-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.ws-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.ws-status b{color:var(--txt)}
+.ws-warn{color:#e07a6a}
+.ws-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.ws-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.ws-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.ws-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.ws-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.ws-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.ws-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0;overflow-x:auto}
+.ws-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.ws-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.ws-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.ws-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.ws-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.ws-legend span,.ws-tip span{display:inline-flex;align-items:center;gap:6px}
+.ws-legend i,.ws-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.ws-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.ws-tip b{color:var(--txt);font-weight:600}
+.ws-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.ws-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.ws-table th,table.ws-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ws-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.ws-table .l{text-align:left}
+table.ws-table tbody tr:hover{background:var(--panel2)}
+table.ws-table tr.ws-total td{border-top:1px solid var(--line2);color:var(--txt);font-weight:600}
+.ws-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.ws-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.ws-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.ws-btn:hover{border-color:var(--acc);color:var(--acc)}
+.ws-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.ws-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .ws-tv{font-size:18px}
+}
+.ws-meter{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#2B2820,#3A3628);margin:9px 0 4px}
+.ws-meter i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#c98500;box-shadow:0 0 0 2px #12110C}
+.ws-ml{font-size:10.5px;color:var(--dim);line-height:1.4}
+.ws-ids{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.ws-credits{margin-bottom:12px}
+.ws-ko{color:var(--faint);font-size:10.5px}
+.ws-barcell{width:22%;min-width:90px}
+.ws-bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:#c98500;vertical-align:middle}
+table.ws-table tr.ws-missing td{color:var(--faint);font-style:italic}
+details.ws-fine summary{cursor:pointer;color:var(--mute)}
+details.ws-fine ul{margin:6px 0 0;padding-left:18px}
+.ws-credit{color:var(--dim);font-size:11px;margin:6px 0 0;font-family:var(--mono)}
+.ws-credit a{color:var(--mute)}
+.ws-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.ws-spans{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+#mv-host,#mv-host section{min-width:0;max-width:100%}
+.mv-good{color:#5cc8a8}.mv-bad{color:#e07a6a}.mv-dim{color:var(--dim)}
+.mv-chart{display:block;width:100%;height:auto}
+.mv-ax{fill:#8a836f;font-family:var(--mono);font-size:11px;paint-order:stroke;stroke:#12110C;stroke-width:3px}
+.mv-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:6px 0 12px}
+.mv-key span{display:inline-flex;align-items:center;gap:6px}
+.mv-key i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.mv-tw{overflow-x:auto;max-width:100%;margin-top:10px}
+.mv-co{color:var(--dim);font-size:11.5px}
+.mv-table td a{color:var(--txt);text-decoration:none}
+.mv-table td a:hover{color:var(--acc)}
+.mv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:14px}
+</style>
+</head>
+<body>
+<div class="container" id="mv-host" data-jh-axis="1">
+  <header>
+    <h1>Market movers</h1>
+    <p class="subtitle">What moved in US stocks today: the most traded names, the biggest rises and falls, stocks trading far more than usual, the ones that opened with a jump or a drop, and new 52-week highs and lows. Lists show companies worth $2 billion or more first, because the full lists are crowded with penny stocks; one button shows everything. Below them, how many stocks are rising and in uptrends, each day since July, and by sector.</p>
+    <nav class="crumbs">
+      <a href="/world-indices.html">world indices</a>
+      <a href="/universe-heatmap.html">heatmap</a>
+      <a href="/finviz-signals.html">all screens</a>
+      <a href="/return-outlook.html">return outlook</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ws-status" id="mv-status" data-jh-chrome="1">Reading today's lists…</div>
+  </header>
+
+  <section id="s-today" data-jh-sec="1">
+    <h2>Breadth today <span class="sub">how much of the market is joining in</span></h2>
+    <div class="ws-tiles" id="mv-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-lists" data-jh-sec="2">
+    <h2>Today's lists <span class="sub">a click on a name opens its chart</span></h2>
+    <div class="ws-spans" data-jh-chrome="1" role="group" aria-label="List">
+      <button type="button" class="ws-btn" data-mv-key="most_active" aria-pressed="true">Most active</button>
+      <button type="button" class="ws-btn" data-mv-key="top_gainers" aria-pressed="false">Gainers</button>
+      <button type="button" class="ws-btn" data-mv-key="top_losers" aria-pressed="false">Losers</button>
+      <button type="button" class="ws-btn" data-mv-key="unusual_volume" aria-pressed="false">Unusual volume</button>
+      <button type="button" class="ws-btn" data-mv-key="gap_up_vol" aria-pressed="false">Gapped up</button>
+      <button type="button" class="ws-btn" data-mv-key="gap_down_vol" aria-pressed="false">Gapped down</button>
+      <button type="button" class="ws-btn" data-mv-key="new_high_52w" aria-pressed="false">52-week highs</button>
+      <button type="button" class="ws-btn" data-mv-key="new_low_52w" aria-pressed="false">52-week lows</button>
+    </div>
+    <div class="ws-spans" data-jh-chrome="1" role="group" aria-label="Which companies">
+      <button type="button" class="ws-btn" data-mv-big="1" aria-pressed="true">Worth $2 billion or more</button>
+      <button type="button" class="ws-btn" data-mv-big="0" aria-pressed="false">All companies</button>
+    </div>
+    <div id="mv-list" data-jh-chrome="1"></div>
+  </section>
+
+  <div class="mv-grid">
+    <section id="s-history" data-jh-sec="3">
+      <h2>Breadth each day <span class="sub">share of stocks in uptrends since July</span></h2>
+      <div class="ws-chartwrap" id="mv-hist" data-jh-chrome="1"></div>
+    </section>
+    <section id="s-sectors" data-jh-sec="4">
+      <h2>Breadth by sector <span class="sub">share of each sector above its 200-day average</span></h2>
+      <div class="ws-chartwrap" id="mv-sectors" data-jh-chrome="1"></div>
+    </section>
+  </div>
+  <p class="ws-credit">Lists and breadth: Finviz screens of every US-listed stock, read after the close by the finviz signals engine. Prices are delayed and not advice.</p>
+</div>
+<script src="/jh-movers.js?v=20261213a"></script>
+<script>
+  (function () { if (window.JHMovers) window.JHMovers.mount(document.getElementById('mv-host')); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
