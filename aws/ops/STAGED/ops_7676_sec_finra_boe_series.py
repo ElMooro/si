@@ -5,7 +5,7 @@ Khalid, 2026-12-12: every provider's data under its own provider, every series f
   A  justhodl-sec-midas-agg 1.0.1 (54f87b33) reads the newer MIDAS files whose header sits under a title line: run it until
      every quarter is added (it continues itself)
   B  justhodl-finra-agg 1.0.1 (a2e7eb7d) re-assembles without identifier fields
-  C  provider series for boe (f6e187b8: full UK yield curves + IADB names), finra and sec-midas
+  C  provider series for boe (f6e187b8: full UK yield curves + IADB names), finra, sec-midas, defillama and deribit (crypto history bank first run 03:35)
   D  rebuilds the data library
 """
 from datetime import datetime, timezone
@@ -106,7 +106,7 @@ def main():
             check(False, "finra-agg: %s" % e)
 
         r.section("C. provider series boe, finra, sec-midas")
-        provs = ["boe", "finra", "sec-midas"]
+        provs = ["boe", "finra", "sec-midas", "defillama", "deribit"]
         while (age(PS_STATE) < 120 or float(get(PS_STATE).get("lease_until") or 0) > time.time()) and time.time() - t_start < DEADLINE_S - 12 * 60:
             time.sleep(20)
         t1 = time.time()
@@ -154,7 +154,7 @@ def main():
                 continue
             if str(ix.get("generated_at") or "") > startc:
                 ok = True
-                for slug in ("boe", "finra", "sec-midas"):
+                for slug in ("boe", "finra", "sec-midas", "defillama", "deribit"):
                     p = next((x for x in ix.get("providers") or [] if x.get("slug") == slug), None) if isinstance(ix.get("providers"), list) else \
                         (ix.get("providers") or {}).get(slug)
                     r.log("library %s entry: %s" % (slug, json.dumps(p, default=str)[:500]))
