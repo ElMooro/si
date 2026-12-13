@@ -395,14 +395,26 @@ try {
     check('the sector scoreboard loads from the live engine', !!sc && !!sc.asOf && sc.rows.some(r => r.ex['21'] != null), report.sectors);
     await sideClick(shell.locator('.sbt[data-sspan="63"]'));
     await sleep(400);
-    const vals = (await shell.locator('.sb.sx .sv').allTextContents()).filter(Boolean).map(v => parseFloat(v.replace('−', '-').replace('±', '')));
+    const vals = (await shell.locator('.sec[data-sec="_sectors"] .sb.sx .sv').allTextContents()).filter(Boolean).map(v => parseFloat(v.replace('−', '-').replace('±', '')));
     check('picking 3M ranks the sectors best to worst over three months', vals.length >= 9 && vals.every((v, i) => i === 0 || vals[i - 1] >= v) && (await T((t) => t.prefs())).sectorSpan === '63', vals);
     await shell.locator('.sec[data-sec="_sectors"]').scrollIntoViewIfNeeded();
     await windowShot('15-sectors');
-    const topSector = await shell.locator('.sb.sx .st').first().textContent();
-    await sideClick(shell.locator('.sb.sx').first());
+    const topSector = await shell.locator('.sec[data-sec="_sectors"] .sb.sx .st').first().textContent();
+    await sideClick(shell.locator('.sec[data-sec="_sectors"] .sb.sx').first());
     const secTab = await until(async () => (await T((t) => t.briefFor())) === topSector, 20000);
     check('a sector row opens that fund\'s chart', !!secTab, topSector);
+
+    // ---- Sector money: money in or out per sector fund, 13F holders, accumulating or dumping; SPY first ----
+    const sm = sc && sc.money;
+    report.sectorMoney = sm && { flows: sm.flowsAsOf, q: sm.instPeriod, nport: sm.nportReport, rows: sm.rows.map(r => `${r.t} w20 ${r.flow && r.flow.w20} 13F ${r.inst && r.inst.h} (${r.inst && r.inst.dh}) ${r.stance.label}`) };
+    check('Sector money loads SPY first and the sector funds with flows and 13F holders', !!sm && sm.rows[0].t === 'SPY' && sm.rows.length >= 10 && sm.rows.filter(r => r.flow && r.flow.w20 != null).length >= 10 && sm.rows.filter(r => r.inst && r.inst.h > 0).length >= 10, report.sectorMoney);
+    await sideClick(shell.locator('.sbt[data-smspan="w60"]'));
+    await sleep(400);
+    const smT = await shell.locator('.sec[data-sec="_secmoney"] .sb.sx .st').allTextContents();
+    check('picking 3M keeps SPY first and redraws the board', smT[0] === 'SPY' && smT.length >= 10 && (await T((t) => t.prefs())).sectorMoneySpan === 'w60', smT);
+    check('each row says how many 13F managers hold it', (await shell.locator('.sec[data-sec="_secmoney"] .sb.sx .ss').allTextContents()).filter(t => /13F holders/.test(t)).length >= 10);
+    await shell.locator('.sec[data-sec="_secmoney"]').scrollIntoViewIfNeeded();
+    await windowShot('15b-sector-money');
 
     // ---- Top of Watch: S&P 500 trend and returns with early turn signs, the 10-year, the dollar, fear and greed ----
     const mkt = await until(async () => { const x = await T((t) => t.markets()); return x && x.spx && x.spx.chg && x.spx.chg.d != null && x.us10y && x.dxy ? x : null; }, 45000, 1500);
