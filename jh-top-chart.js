@@ -19,7 +19,7 @@
   else if (root) { root.JHTopChart = api; api.boot(root); }
 })(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
-  var VERSION = '1.0.1';
+  var VERSION = '1.0.2';
   var S3 = 'https://justhodl-dashboard-live.s3.amazonaws.com/';
   var C = { ink: '#d1d4dc', dim: '#787b86', line: '#2a2e39', up: '#089981', down: '#f23645', blue: '#2962ff', amber: '#f5a524', teal: '#22ab94', violet: '#9c6ade' };
 
@@ -79,7 +79,7 @@
     if (s && s.sectors) {
       var rows = Object.keys(s.sectors).map(function (k) { var x = s.sectors[k] || {}; return [k, num(x.weight_pct), null, 'Forward P/E ' + fmt(num(x.pe_fwd), 1) + ', sales ' + sgn(num(x.revenue_yoy_pct), 1) + '% over a year']; })
         .filter(function (r) { return r[1] != null; }).sort(function (a, b) { return b[1] - a[1]; });
-      if (rows.length) out.push({ type: 'hbars', title: 'Weight of each sector in the S&P 500', unit: '%', rows: rows, color: C.blue,
+      if (rows.length) out.push({ type: 'hbars', title: 'Weight of each sector in the S&P 500', unit: '%', dp: 1, rows: rows, color: C.blue,
         read: rows[0][0] + ' is the largest sector at ' + fmt(rows[0][1], 1) + '% of the index.' });
     }
     return out;
@@ -224,7 +224,7 @@
     ['us_rates', 'europe', 'japan', 'world'].forEach(function (k) {
       (p[k] || []).forEach(function (r) {
         var l = String(r.label || '');
-        if (r.unit !== 'bp' || !/10Y/.test(l) || / - |real|TIPS/i.test(l) || seen[l] || num(r.d20) == null) return;
+        if (r.unit !== 'bp' || !/10Y/.test(l) || / - |real|TIPS|breakeven/i.test(l) || seen[l] || num(r.d20) == null) return;
         seen[l] = 1; rows.push([l, r.d20, r.d20 >= 0 ? C.amber : C.blue, 'Now ' + fmt(num(r.last), 2) + '%, ' + sgn(num(r.d5), 1) + ' bp over 5 days']);
       });
     });
@@ -372,7 +372,7 @@
       var y0 = top + mainH + 22, yh = H - y0 - 4, e2 = extent(sp.yc.map(function (p) { return p[1]; })), m = Math.max(Math.abs(e2[0]), Math.abs(e2[1])) || 1;
       var mid = y0 + yh / 2, bw = Math.max(1, (W - L - R) / n - 0.4);
       out += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + mid + '" y2="' + mid + '" stroke="' + C.line + '"/>';
-      out += '<text class="jtc-ax" x="' + (L - 4) + '" y="' + (y0 + 6) + '" text-anchor="end">' + sgn(m, 0) + '</text><text class="jtc-ax" x="' + (L - 4) + '" y="' + (y0 + yh) + '" text-anchor="end">' + sgn(-m, 0) + '</text>';
+      out += '<text class="jtc-ax" x="' + (L - 4) + '" y="' + (y0 + 6) + '" text-anchor="end">' + sgn(m, 0) + (sp.ycUnit || '') + '</text><text class="jtc-ax" x="' + (L - 4) + '" y="' + (y0 + yh) + '" text-anchor="end">' + sgn(-m, 0) + (sp.ycUnit || '') + '</text>';
       sp.yc.forEach(function (p) {
         var i = idx[p[0]]; if (i == null) return;
         var hh = Math.abs(p[1]) / m * (yh / 2), up = p[1] >= 0;
@@ -423,7 +423,9 @@
     var H = top + rows.length * rh + 4, vals = rows.map(function (r) { return r[1]; });
     var hi = sp.max != null ? sp.max : Math.max.apply(null, vals.concat([0])), lo = Math.min.apply(null, vals.concat([0]));
     if (hi === lo) hi = lo + 1;
-    var X = function (v) { return lw + (v - lo) / (hi - lo) * (W - lw - R); }, x0 = X(0);
+    var P = lo < 0 ? 46 : 0;                       /* room for the value labels of bars that run left */
+    if (hi <= 0) R = 10;
+    var X = function (v) { return lw + P + (v - lo) / (hi - lo) * (W - lw - P - R); }, x0 = X(0);
     var out = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="' + esc(sp.title) + '">';
     if (lo < 0) out += '<line x1="' + x0 + '" x2="' + x0 + '" y1="' + top + '" y2="' + (H - 2) + '" stroke="' + C.dim + '"/>';
     if (sp.ref != null) { var rx = X(sp.ref); out += '<line x1="' + rx + '" x2="' + rx + '" y1="' + top + '" y2="' + (H - 2) + '" stroke="' + C.dim + '" stroke-dasharray="3 3"/>'; }

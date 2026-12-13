@@ -75,7 +75,7 @@ def main():
                 except Exception as e:  # noqa: BLE001
                     seen[key] = "ERROR " + str(e)[:160]
             kit, hook, tv = seen["kit"], seen["hook"], seen["tv"]
-            if "1.0.1" in kit and "JHTopChart" in kit and "__jhTopChartHook" in hook:
+            if "1.0.2" in kit and "JHTopChart" in kit and "__jhTopChartHook" in hook:
                 ok = True
                 break
             time.sleep(20)
