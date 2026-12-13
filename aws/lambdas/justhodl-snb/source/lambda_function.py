@@ -1,4 +1,4 @@
-"""justhodl-snb 1.1.0 (2026-12-13) - the Swiss National Bank's data portal, every table (cube) it publishes.
+"""justhodl-snb 1.1.1 (2026-12-13) - the Swiss National Bank's data portal, every table (cube) it publishes.
 
 Khalid, 2026-12-12: every provider's data under its own provider, every series findable and on the chart. The platform held
 no SNB data (the "snb" provider only matched other engines' files). data.snb.ch answers without a key:
@@ -30,7 +30,7 @@ import urllib.request
 import chain_guard  # bounded self-continuation (aws/shared)
 
 ENGINE = "justhodl-snb"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/snb/"
 STATE = ROOT + "_state.json"
@@ -275,7 +275,8 @@ def discover(cat):
 def check_pending(cat):
     """Check up to CHECK_PER_RUN pending ids; kept ones join cat["cubes"]. -> (kept, rejected)"""
     cubes, pending, rejected = cat.setdefault("cubes", {}), cat.setdefault("pending", {}), cat.setdefault("rejected", {})
-    ids = sorted(pending)[:CHECK_PER_RUN]
+    # publication cubes first: 1.1.0 checked the warehouse ids first (upper case sorts first), all 400, and stopped (ops 7673)
+    ids = sorted(pending, key=lambda c: (bool((pending[c] or {}).get("wh")), c))[:CHECK_PER_RUN]
     if not ids:
         return 0, 0
 
@@ -379,7 +380,7 @@ def lambda_handler(event=None, context=None):
     jput(STATE, state)
     chained = None
     left_n += len(cat.get("pending") or {})
-    if left_n and (done or checked_new[0]) and not event.get("no_chain"):
+    if left_n and (done or checked_new[0] or checked_new[1]) and not event.get("no_chain"):
         try:
             chained = chain_guard.chain_invoke({"continued": True}, context=context)
         except Exception as e:  # noqa: BLE001
