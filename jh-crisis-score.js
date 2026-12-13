@@ -179,7 +179,7 @@
       if (e.day < pts[0][0] || e.day > pts[pts.length - 1][0]) return;
       var ex = X(e.day).toFixed(1);
       o += '<line x1="' + ex + '" x2="' + ex + '" y1="' + T + '" y2="' + (T + ih) + '" stroke="#F0B429" stroke-opacity=".7" stroke-dasharray="2 3"/>';
-      o += '<text x="' + ex + '" y="' + (T + 10 + (k % 2) * 12) + '" class="cr-ep" text-anchor="middle">' + esc(SHORT[e.id] || e.name) + '</text>';
+      o += '<text x="' + ex + '" y="' + (T + 10 + (k % 3) * 12) + '" class="cr-ep" text-anchor="middle">' + esc(SHORT[e.id] || e.name) + '</text>';
     });
     if (mode === 'year') {
       var bw = Math.max(1, iw / pts.length * 0.9);
@@ -217,7 +217,7 @@
     var ev = (SC && SC.episodes) || [], own = ((D && D.own_line) || {}).per_event || {}, loo = (D && D.leave_one_out) || {};
     var rows = ev.map(function (e) {
       var r = own[e.id] || {}, g = loo[GROUP[e.id]] || {};
-      var cell = function (hit, lead) { return hit ? '<span class="ro-good">caught</span>' + (isNum(lead) ? ', ' + (lead >= 0 ? lead + ' days before' : -lead + ' days after') : '') : (hit === false ? '<span class="ro-bad">missed</span>' : '–'); };
+      var cell = function (hit, lead) { return hit ? '<span class="ro-good">caught</span>' + (isNum(lead) ? ', ' + (lead === 0 ? 'on the day' : Math.abs(lead) + (Math.abs(lead) === 1 ? ' day ' : ' days ') + (lead > 0 ? 'before' : 'after')) : '') : (hit === false ? '<span class="ro-bad">missed</span>' : '–'); };
       return '<tr><td class="l">' + esc(cap(e.name)) + '</td><td class="l">' + esc(day(e.day)) + '</td><td>' + cell(r.hit, r.lead_days) + '</td><td>' + f1(r.peak) + '</td>' +
         '<td class="l">' + esc(GROUP[e.id] || '') + '</td><td>' + cell(g.hit, g.lead_days) + '</td><td>' + f1(g.peak) + '</td></tr>';
     }).join('');

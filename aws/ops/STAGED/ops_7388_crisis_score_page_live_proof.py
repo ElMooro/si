@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 7388 - re-runnable, read-only: the crisis score page on the live site, in a real browser.
+"""ops 7388 (title check case-blind: the page shows titles in capitals) - re-runnable, read-only: the crisis score page on the live site, in a real browser.
 
 Khalid, 2026-12-13: "The areas that are starting to show sogns of stress should show under watch in red flashing
 under stress and stress should also be in red flashing"
@@ -169,7 +169,7 @@ def main():
             page.click('#cr-areas [data-cr-area="%s"]' % first)
             page.wait_for_timeout(900)
             y = look(page)
-            check(y.get("chart") and "percentile" in (y.get("ctitle") or ""), "a click on an area draws it: %s" % y.get("ctitle"))
+            check(y.get("chart") and "percentile" in (y.get("ctitle") or "").lower(), "a click on an area draws it: %s" % y.get("ctitle"))
             snap(page, "4-area-chart", "#s-history")
             snap(page, "5-record", "#s-record")
             snap(page, "6-engines", "#s-engines")
