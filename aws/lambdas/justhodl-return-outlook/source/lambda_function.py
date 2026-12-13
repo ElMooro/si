@@ -1,4 +1,4 @@
-"""justhodl-return-outlook 1.0.0: what the S&P 500 is likely to do over the next 1 month, 6 months and 1 year,
+"""justhodl-return-outlook 1.0.1: what the S&P 500 is likely to do over the next 1 month, 6 months and 1 year,
 judged from what it did after past months that looked like today.
 
 Khalid, 2026-12-13: "You should also add in watch: where system would anazlyze and predict return over 1m , 6, 1
@@ -27,7 +27,7 @@ import urllib.request
 import ro_core as C
 
 ENGINE = "justhodl-return-outlook"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/return-outlook.json"
 HISTORY = "data/return-outlook/history.json"
@@ -64,7 +64,40 @@ def http_json(url, timeout=60, tries=3):
     raise last
 
 
+_FRED_KEY = None
+
+
+def fred_key():
+    """FRED's own key from managed configuration (SSM), never from source; "" when not configured."""
+    global _FRED_KEY
+    if _FRED_KEY is None:
+        try:
+            from managed_secret import managed_secret
+            _FRED_KEY = managed_secret(("FRED_API_KEY", "FRED_KEY"), ("/justhodl/fred/api-key",)) or ""
+        except Exception:  # noqa: BLE001
+            _FRED_KEY = ""
+    return _FRED_KEY
+
+
+def fred_direct(sid, how):
+    key = fred_key()
+    if not key:
+        raise RuntimeError("no FRED key configured")
+    url = "https://api.stlouisfed.org/fred/series/observations?" + urllib.parse.urlencode(
+        {"series_id": sid, "api_key": key, "file_type": "json", "observation_start": "1920-01-01"})
+    d = http_json(url, timeout=45)
+    obs = [[o.get("date"), o.get("value")] for o in (d or {}).get("observations") or [] if o.get("value") not in (None, ".")]
+    return C.to_monthly(obs, how)
+
+
 def fred(sid, how):
+    """FRED straight from St. Louis first (so the engine does not depend on the data proxy), the proxy as backup."""
+    try:
+        rows = fred_direct(sid, how)
+        if rows:
+            return rows
+    except Exception as e:  # noqa: BLE001
+        print("[fred] %s direct: %s; trying the proxy" % (sid, str(e)[:80]))
     d = http_json(PROXY + "/series?id=" + urllib.parse.quote("FRED:" + sid))
     obs = [o if isinstance(o, list) else [o.get("date"), o.get("value")] for o in (d or {}).get("obs") or []]
     return C.to_monthly(obs, how)
@@ -105,7 +138,7 @@ def fetch_all(s3, log=print):
         except Exception as e:  # noqa: BLE001
             return key, None, str(e)[:100]
 
-    with ThreadPoolExecutor(max_workers=5) as ex:
+    with ThreadPoolExecutor(max_workers=3) as ex:
         for key, rows, err in ex.map(one, FRED.items()):
             if rows:
                 data[key] = rows
