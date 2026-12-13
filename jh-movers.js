@@ -1,4 +1,4 @@
-/* jh-movers.js 1.0.0 - Market movers page (Bloomberg MOST): most active, gainers, losers, unusual volume, gaps,
+/* jh-movers.js 1.0.1 - Market movers page (Bloomberg MOST): most active, gainers, losers, unusual volume, gaps,
  * new highs and lows, with a bar chart for each list, breadth today and since July, and breadth by sector.
  * Reads data/finviz-signals.json (justhodl-finviz-signals, refreshed every trading day).
  * Large companies only (worth $2 billion or more) by default, because the raw lists are full of penny stocks. */
@@ -88,9 +88,10 @@
 
   function tilesHtml(doc) {
     var b = (doc && doc.breadth) || {}, c = b.counts || {};
+    var sp = num(b.sp500_pct_above_sma200) ? b.sp500_pct_above_sma200 : b.sp500_pa200;
     var t = [
+      ["S&P 500 above its 200-day average", pct(sp, 1).replace("+", ""), "of S&P 500 members; under 50% means most of the index is in a downtrend", sp >= 50 ? "mv-good" : "mv-bad"],
       ["Stocks rising today", pct(b.advancers_pct, 1).replace("+", ""), "of " + (b.universe_n || "–") + " US stocks", b.advancers_pct >= 50 ? "mv-good" : "mv-bad"],
-      ["S&P 500 above its 200-day average", pct(b.sp500_pa200, 1).replace("+", ""), "under 50% means most of the index is in a downtrend", b.sp500_pa200 >= 50 ? "mv-good" : "mv-bad"],
       ["All stocks above their 200-day average", pct(b.pct_above_sma200, 1).replace("+", ""), "50-day " + pct(b.pct_above_sma50, 1).replace("+", "") + " · 20-day " + pct(b.pct_above_sma20, 1).replace("+", ""), b.pct_above_sma200 >= 50 ? "mv-good" : "mv-bad"],
       ["New 52-week highs vs lows", (c.nh52 == null ? "–" : c.nh52) + " vs " + (c.nl52 == null ? "–" : c.nl52), "net " + (num(c.net_hl_52w) ? (c.net_hl_52w > 0 ? "+" : "") + c.net_hl_52w : "–") + " · record highs " + (c.nh_ath == null ? "–" : c.nh_ath) + ", record lows " + (c.nl_atl == null ? "–" : c.nl_atl), c.net_hl_52w >= 0 ? "mv-good" : "mv-bad"]
     ];

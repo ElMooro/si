@@ -40,6 +40,8 @@ test('an empty large-company list says so instead of a blank chart', () => {
 
 test('breadth tiles, history and sectors draw from the real document', () => {
   const t = M.tilesHtml(DOC);
+  assert.match(t, /S&amp;P 500 above its 200-day average<\/div><div class="ws-tv mv-(good|bad)">48\.6%/);
+  assert.ok(t.indexOf('S&amp;P 500') < t.indexOf('Stocks rising today'), 'the S&P 500 comes first');
   assert.match(t, /S&amp;P 500 above its 200-day average/);
   assert.ok(!/NaN|undefined/.test(t));
   const h = M.historySvg(DOC.breadth.history);
