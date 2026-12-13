@@ -1,99 +1,27 @@
-executing-against: 69b2cdc597c314202dcb1e48999aac403350e589
-ops 7643 - chart routes of empty watchlist rows, and the US rows one at a time (read-only)
-[22:52:45] installing playwright
+executing-against: 0aef3d644793138a66677e1016aa6312e9e321c8
+ops 7668 - FINRA request shapes (read-only)
+[01:47:06] state keys: ['as_of', 'drain_src', 'failures', 'have', 'invalid', 'last_discover', 'lease_until', 'n_banked', 'phase', 'queue', 'universe', 'version']
+[01:47:06] have: {"otcMarket__blocksSummary": {"rows": 3847, "bytes": 242620, "at": "2026-08-25T18:51:52+00:00", "status": "resumed-4982"}, "otcMarket__consolidatedShortInterest": {"rows": 3904106, "bytes": 168098633, "at": "2026-08-25T19:18:02+00:00", "status": "resumed-4982"}, "otcMarket__monthlyDownloadDetails": {"rows": 684, "bytes": 3757, "at": "2026-08-25T19:18:07+00:00", "status": "resumed-4982"}, "otcMarket__monthlySummary": {"rows": 5719147, "bytes": 218517865, "at": "2026-08-25T20:08:05+00:00", "status": "resumed-4982"}, "otcMarket__otcBlocksSummary": {"rows": 3967, "bytes": 251848, "at": "2026-08-25T20:08:13+00:00", "status": "resumed-4982"}, "otcMarket__regShoDaily": {"rows": 6820408, "bytes": 97549419, "at": "2026-08-25T21:03:58+00:00", "status": "resumed-4982"}, "otcMarket__weeklyDownloadDetails": {"rows": 4988, "bytes": 21718, "at": "2026-08-25T21:04:00+00:00", "status": "resumed-4982"}, "otcMarket__weeklySummary": {"rows": 5755000, "bytes": 215451611, "at": "2026-08-25T21:44:39+00:00", "status": "resumed-4982"}}
+[01:47:06] failures: {"fixedIncomeMarket__treasuryWeeklyAggregates": {"err": "HTTP Error 400: Bad Request", "tries": 101}, "_meta_otcMarket": "metadata refused (HTTP Error 400: Bad Request) -> seed fallback", "_meta_fixedIncomeMarket": "metadata refused (HTTP Error 400: Bad Request) -> seed fallback", "otcMarket__blocksSummary": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__consolidatedShortInterest": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__monthlyDownloadDetails": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__monthlySummary": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__otcBlocksSummary": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__regShoDaily": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__weeklyDownloadDetails": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__weeklySummary": {"err": "HTTP Error 400: Bad Request", "tries": 15}}
+[01:47:06] invalid: {"otcMarket__atsIssueData": "HTTP 404", "otcMarket__otcIssueData": "HTTP 404", "fixedIncomeMarket__treasuryMonthlyAggregates": "HTTP 401", "fixedIncomeMarket__corporatesAndAgenciesCappedVolume": "HTTP 401", "fixedIncomeMarket__corporateMarketSentiment": "HTTP 401", "fixedIncomeMarket__agencyMarketSentiment": "HTTP 401", "fixedIncomeMarket__corporate144AMarketSentiment": "HTTP 401", "fixedIncomeMarket__treasuryDailyAggregates": "HTTP 401", "fixedIncomeMarket__securitizedProductsCapped": "HTTP 401", "fixedIncomeMarket__corporateMarketBreadth": "HTTP 401"}
+[01:47:06] last_discover: {"at": "2026-12-12T02:29:27+00:00", "n": 9}
+[01:47:06] env names: ['FINRA_CLIENT_ID', 'FINRA_CRED_EXPIRES', 'FINRA_CRED_NOTE', 'S3_BUCKET']
+[01:47:06] runtime python3.12 memory 1024 timeout 780 last modified 2026-11-03T05:50:22.000+0000
+[01:47:07] GET accept-only limit=2          -> 200  len=1001  ctype=application/json  body=[{"totalWeeklyShareQuantity":6489206414,"issueSymbolIdentifier":null,"issueName":null,"lastUpdateDate":"2023-12-11","lastReportedDate":"2023-11-10","tierDescription":"Not Applicable","initialPublishedDate":"2023-12-11","tierIdentifier":"NMS","summaryStartDate"
+[01:47:07] GET accept-only no params        -> 200  len=400000  ctype=application/json  body=[{"totalWeeklyShareQuantity":6489206414,"issueSymbolIdentifier":null,"issueName":null,"lastUpdateDate":"2023-12-11","lastReportedDate":"2023-11-10","tierDescription":"Not Applicable","initialPublishedDate":"2023-12-11","tierIdentifier":"NMS","summaryStartDate"
+[01:47:07] GET limit+offset                 -> 200  len=2560  ctype=application/json  body=[{"totalWeeklyShareQuantity":6489206414,"issueSymbolIdentifier":null,"issueName":null,"lastUpdateDate":"2023-12-11","lastReportedDate":"2023-11-10","tierDescription":"Not Applicable","initialPublishedDate":"2023-12-11","tierIdentifier":"NMS","summaryStartDate"
+[01:47:08] GET text/plain csv               -> 200  len=600  ctype=text/plain  body=issueSymbolIdentifier,issueName,firmCRDNumber,MPID,marketParticipantName,tierIdentifier,tierDescription,summaryStartDate,totalWeeklyTradeCount,totalWeeklyShareQuantity,productTypeCode,summaryTypeCode,weekStartDate,lastUpdateDate,initialPublishedDate,lastReport
+[01:47:08] GET no headers                   -> 200  len=600  ctype=text/plain  body=issueSymbolIdentifier,issueName,firmCRDNumber,MPID,marketParticipantName,tierIdentifier,tierDescription,summaryStartDate,totalWeeklyTradeCount,totalWeeklyShareQuantity,productTypeCode,summaryTypeCode,weekStartDate,lastUpdateDate,initialPublishedDate,lastReport
+[01:47:08] POST json limit                  -> 200  len=2560  ctype=application/json  body=[{"totalWeeklyShareQuantity":6489206414,"issueSymbolIdentifier":null,"issueName":null,"lastUpdateDate":"2023-12-11","lastReportedDate":"2023-11-10","tierDescription":"Not Applicable","initialPublishedDate":"2023-12-11","tierIdentifier":"NMS","summaryStartDate"
+[01:47:08] POST json limit offset           -> 200  len=2560  ctype=application/json  body=[{"totalWeeklyShareQuantity":6489206414,"issueSymbolIdentifier":null,"issueName":null,"lastUpdateDate":"2023-12-11","lastReportedDate":"2023-11-10","tierDescription":"Not Applicable","initialPublishedDate":"2023-12-11","tierIdentifier":"NMS","summaryStartDate"
+[01:47:09] POST regShoDaily                 -> 200  len=1071  ctype=application/json  body=[{"reportingFacilityCode":"NCTRF","totalParQuantity":2487,"shortParQuantity":414,"marketCode":"B","tradeReportDate":"2026-01-06","securitiesInformationProcessorSymbolIdentifier":"A","shortExemptParQuantity":0},{"reportingFacilityCode":"NQTRF","totalParQuantity
+[01:47:09] GET regShoDaily                  -> 200  len=426  ctype=application/json  body=[{"reportingFacilityCode":"NCTRF","totalParQuantity":2487,"shortParQuantity":414,"marketCode":"B","tradeReportDate":"2026-01-06","securitiesInformationProcessorSymbolIdentifier":"A","shortExemptParQuantity":0},{"reportingFacilityCode":"NQTRF","totalParQuantity
+[01:47:10] POST consolidatedShortInterest   -> 200  len=2126  ctype=application/json  body=[{"stockSplitFlag":null,"previousShortPositionQuantity":4767556,"averageDailyVolumeQuantity":2012318,"issueName":"Agilent Technologies Inc.","currentShortPositionQuantity":4851353,"changePreviousNumber":83797,"accountingYearMonthNumber":20200415,"settlementDat
+[01:47:10] GET consolidatedShortInterest    -> 200  len=846  ctype=application/json  body=[{"stockSplitFlag":null,"previousShortPositionQuantity":4767556,"averageDailyVolumeQuantity":2012318,"issueName":"Agilent Technologies Inc.","currentShortPositionQuantity":4851353,"changePreviousNumber":83797,"accountingYearMonthNumber":20200415,"settlementDat
+[01:47:14] POST treasuryWeeklyAggregates    -> 404  len=362  ctype=application/json  body={"statusCode":404,"statusDescription":"Not Found","requestId":"2458f4ff-8769-4f88-b089-248645d88aca","message":"Unable to find the specified dataset. ","dataRequest":{"async":false,"dataVersion":1,"datasetName":"treasuryweeklyaggregates","format":"application/
+[01:47:14] GET metadata otcMarket           -> 404  len=188  ctype=application/json  body={ "statusCode" : 404, "statusDescription" : "Resource Not Found", "message": "Invalid resource. Check path or other request details.", "requestId" : "fcae9603-ec8e-4fb2-afe2-8e8cf65923df"}
+[01:47:14] GET metadata weeklySummary       -> 200  len=2967  ctype=application/json  body=   {"datasetGroup":"OTCMARKET","datasetName":"WEEKLYSUMMARY","description":"OTC Transparency Weekly Summary","partitionFields":["weekStartDate","tierIdentifier"],"fields":[{"name":"issueSymbolIdentifier","type":"String","description":"Assigned by the NASDAQ li
+[01:47:14] POST sorted desc                 -> 400  len=508  ctype=application/json  body={"statusCode":400,"statusDescription":"Bad Request","requestId":"b9f8fa18-dc23-4e9a-8139-af46775910d0","message":"Sorting is allowed only if all partitions keys are specified in EQUAL CompareFilter.Partition keys missing or not using EQUAL CompareFilter: weekS
+[01:47:14] done
 
-[notice] A new release of pip is available: 26.3 -> 26.3.1
-[notice] To update, run: pip install --upgrade pip
-── 1. routes the chart uses for empty rows ──
-[22:53:07] TSX:TXGE                     -> TXGE.TO                                      empty 0 None 1533 ms
-[22:53:08] NSE:CNXSMALLCAP              -> CNXSMALLCAP.NS                               empty 0 None 1493 ms
-[22:53:10] TWSE:PAP                     -> PAP.TW                                       empty 0 None 1620 ms
-[22:53:11] LSE:VUTY                     -> VUTY.L                                       bars 2661 2026-12-11 795 ms
-[22:53:12] BER:025L                     -> 025L.BE                                      empty 0 None 1704 ms
-[22:53:35] BINANCE:MATICBTC             -> BINANCE:MATICBTC                             empty 0 None 22589 ms
-[22:53:36] BINANCE:BTCUSDH2025          -> BINANCE:BTCUSDH2025                          empty 0 None 1177 ms
-[22:53:38] CBOE:SPJGBVRT                -> SPJGBVRT                                     empty 0 None 1608 ms
-[22:53:39] INDEX:BTCUSD                 -> BTC-USD                                      bars 4462 2026-12-12 623 ms
-[22:53:40] COINBASE:MATICUSD            -> MATIC-USD                                    bars 1659 2025-10-14 1209 ms
-[22:53:41] CBOE:AVCHQYLD                -> AVCHQYLD                                     empty 0 None 1479 ms
-[22:53:43] CBOE:AVT5EQTB                -> AVT5EQTB                                     empty 0 None 1314 ms
-[22:54:04] BYBIT:ETHUSDU2025            -> BYBIT:ETHUSDU2025                            empty 0 None 21827 ms
-[22:54:05] CBOEEU:BEPCONC               -> cboeindex:BEPCONC                            empty 0 None 626 ms
-[22:54:05] CBOEEU:BFI25P                -> cboeindex:BFI25P                             empty 0 None 279 ms
-[22:54:06] CBOEEU:BNORD40N              -> cboeindex:BNORD40N                           empty 0 None 329 ms
-[22:54:06] CBOEEU:BAT20N                -> cboeindex:BAT20N                             empty 0 None 313 ms
-[22:54:06] CBOEFTSE:RLS                 -> cboeindex:RLS                                empty 0 None 313 ms
-[22:54:07] COT3:20974+_F_NRP_L          -> cftc:gpe5-46if|20974+|nonrept_positions_long bars 861 2026-12-08 982 ms
-[22:54:08] COT3:299741_F_TD_S           -> cftc:gpe5-46if|299741|traders_dealer_short_a bars 98 2026-11-24 492 ms
-[22:54:09] COT:088691_F_CP_S            -> cftc:6dca-aqww|088691|comm_positions_short_a bars 1946 2026-12-08 1291 ms
-[22:54:10] COT3:020601_F_TOR_SPREAD     -> cftc:gpe5-46if|020601|traders_other_rept_spr bars 414 2026-09-08 1123 ms
-[22:54:11] COT:088691_F_CP_L            -> cftc:6dca-aqww|088691|comm_positions_long_al bars 1946 2026-12-08 938 ms
-[22:54:21] ECONOMICS:BWBCOI             -> worldbank:IC.BUS.EASE.XQ:BW                  empty 0 None 10000 ms
-[22:54:21] ECONOMICS:BHUR               -> worldbank:SL.UEM.TOTL.ZS:BH                  bars 35 2025-01-01 391 ms
-[22:54:26] ECONOMICS:CHFER              -> worldbank:FI.RES.TOTL.CD:CH                  bars 66 2025-01-01 4410 ms
-[22:54:26] ECONOMICS:GTFI               -> worldbank:FP.CPI.TOTL.ZG:GT                  bars 66 2025-01-01 292 ms
-[22:54:36] ECONOMICS:SNDIR              -> worldbank:FR.INR.DPST:SN                     empty 0 None 10000 ms
-[22:54:47] ECONOMICS:EUBOT              -> calc:minus:worldbank:NE.EXP.GNFS.CD:EU~world empty 0 None 10534 ms
-[22:54:48] ECONOMICS:AMBOT              -> calc:minus:worldbank:NE.EXP.GNFS.CD:AM~world bars 36 2025-01-01 859 ms
-[22:54:48] ECONOMICS:GTBOT              -> calc:minus:worldbank:NE.EXP.GNFS.CD:GT~world bars 66 2025-01-01 814 ms
-[22:54:49] ECONOMICS:PABOT              -> calc:minus:worldbank:NE.EXP.GNFS.CD:PA~world bars 65 2024-01-01 869 ms
-[22:54:50] ECONOMICS:XKBOT              -> calc:minus:worldbank:NE.EXP.GNFS.CD:XK~world bars 18 2025-01-01 1156 ms
-[22:54:51] ECONOMICS:AUMPRYY            -> imf:PI:AUS.C.YOY_PCH_PT.M                    bars 241 2021-01-01 939 ms
-[22:54:52] ECONOMICS:KGIPYY             -> imf:PI:KGZ.IND.YOY_PCH_PT.M                  bars 68 1997-08-01 1050 ms
-[22:54:53] ECONOMICS:UYINTR             -> imf:MFS_IR:URY.MFS166_RT_PT_A_PT.M           bars 65 2013-06-01 868 ms
-[22:54:54] ECONOMICS:GHINTR             -> imf:MFS_IR:GHA.MFS166_RT_PT_A_PT.M           bars 748 2026-10-01 1047 ms
-[22:54:55] ECONOMICS:JOMPRYY            -> imf:PI:JOR.C.YOY_PCH_PT.M                    bars 97 2019-01-01 900 ms
-[22:54:56] ECONOMICS:RSINTR             -> bis:WS_CBPOL:D.RS                            bars 10908 2026-11-30 1190 ms
-[22:54:58] ECONOMICS:PEINTR             -> bis:WS_CBPOL:D.PE                            bars 5942 2026-12-01 1933 ms
-[22:55:01] ECONOMICS:THINTR             -> bis:WS_CBPOL:D.TH                            bars 8197 2026-12-03 2243 ms
-[22:55:02] ECONOMICS:ARINTR             -> bis:WS_CBPOL:D.AR                            bars 8768 2025-07-10 1905 ms
-[22:55:04] ECONOMICS:PHINTR             -> bis:WS_CBPOL:D.PH                            bars 9545 2026-12-04 1496 ms
-[22:55:05] ECONOMICS:PTGDG              -> eurostat:GOV_10Q_GGDEBT:Q.GD.S13.PC_GDP.PT   bars 106 2026-04-01 996 ms
-[22:55:06] ECONOMICS:GRGDG              -> eurostat:GOV_10Q_GGDEBT:Q.GD.S13.PC_GDP.EL   bars 106 2026-04-01 557 ms
-[22:55:06] ECONOMICS:SIGDG              -> eurostat:GOV_10Q_GGDEBT:Q.GD.S13.PC_GDP.SI   bars 111 2026-04-01 475 ms
-[22:55:07] ECONOMICS:SEGDG              -> eurostat:GOV_10Q_GGDEBT:Q.GD.S13.PC_GDP.SE   bars 122 2026-04-01 534 ms
-[22:55:07] ECONOMICS:DKGDG              -> eurostat:GOV_10Q_GGDEBT:Q.GD.S13.PC_GDP.DK   bars 106 2026-04-01 525 ms
-[22:55:07] TVC:FI30Y                    -> FRED:IRLTLT01FIM156N                         bars 465 2026-10-01 274 ms
-[22:55:08] ECONOMICS:EUIRYY             -> FRED:CPALTT01EZM657N                         empty 0 None 354 ms
-[22:55:08] TVC:FI05Y                    -> FRED:IRLTLT01FIM156N                         bars 465 2026-10-01 1 ms
-[22:55:08] ECONOMICS:EUM2               -> FRED:MABMM301EZM189S                         bars 647 2023-11-01 177 ms
-[22:55:08] ECONOMICS:LVBCOI             -> FRED:BSCICP03LVM665S                         empty 0 None 295 ms
-[22:55:18] ECONOMICS:LVIPMM             -> oecd:OECD.SDD.STES,DSD_STES@DF_INDSERV,4.3:L empty 0 None 10000 ms
-[22:55:23] ECONOMICS:ROIPMM             -> oecd:OECD.SDD.STES,DSD_STES@DF_INDSERV,4.3:R bars 320 2026-09-01 4678 ms
-[22:55:23] ECONOMICS:HRIPMM             -> oecd:OECD.SDD.STES,DSD_STES@DF_INDSERV,4.3:H bars 344 2026-09-01 312 ms
-[22:55:24] ECONOMICS:ROIPYY             -> oecd:OECD.SDD.STES,DSD_STES@DF_INDSERV,4.3:R bars 309 2026-09-01 459 ms
-[22:55:24] ECONOMICS:BGIPYY             -> oecd:OECD.SDD.STES,DSD_STES@DF_INDSERV,4.3:B bars 309 2026-09-01 371 ms
-[22:55:24] ECONOMICS:USRFMI             -> regionalfed:richmond-manufacturing:sa_mfg_co threw regionalfed:richmond: Choose an exact reviewed regional Fed  0 None 82 ms
-[22:55:25] ECONOMICS:USDFMNORDI         -> regionalfed:dallas-manufacturing-sa:Vnwo     empty 0 None 817 ms
-[22:55:26] ECONOMICS:USDFSI             -> regionalfed:dallas-service-sa:bact           empty 0 None 634 ms
-[22:55:26] ECONOMICS:USKFCOMPI          -> regionalfed:kc-manufacturing:month-sa:compos threw regionalfed:kc: Choose an exact reviewed regional Fed series 0 None 186 ms
-[22:55:26] ECONOMICS:USRFSI             -> regionalfed:richmond-nonmanufacturing:sa_svc threw regionalfed:richmond: Choose an exact reviewed regional Fed  0 None 2 ms
-[22:55:27] ECONOMICS:USRIEA             -> census:mrts:MPCIM:4400A:yes:US               bars 416 2026-09-01 1749 ms
-[22:55:28] FINRA:TNA_SHORT_VOLUME       -> FINRA:TNA_SHORT_VOLUME                       empty 0 None 776 ms
-[22:55:29] FINRA:IVOL_SHORT_VOLUME      -> FINRA:IVOL_SHORT_VOLUME                      empty 0 None 728 ms
-[22:55:30] FINRA:TQQQ_SHORT_VOLUME      -> FINRA:TQQQ_SHORT_VOLUME                      empty 0 None 710 ms
-[22:55:30] FINRA:SPUU_SHORT_VOLUME      -> FINRA:SPUU_SHORT_VOLUME                      empty 0 None 770 ms
-[22:55:31] FINRA:PGHY_SHORT_VOLUME      -> FINRA:PGHY_SHORT_VOLUME                      empty 0 None 693 ms
-[22:55:38] FX_IDC:XDRAUD                -> bisfx:XDR:AUD:D                              bars 13013 2026-12-08 6704 ms
-[22:55:39] FX_IDC:XDRBWP                -> bisfx:XDR:BWP:M                              bars 627 2026-09-01 1388 ms
-[22:55:45] FX_IDC:XDRCHF                -> bisfx:XDR:CHF:D                              bars 13024 2026-12-08 5468 ms
-[22:55:47] FX_IDC:OMRXDR                -> bisfx:OMR:XDR:D                              bars 7843 2026-12-08 2238 ms
-[22:55:51] FX_IDC:CLPSGD                -> bisfx:CLP:SGD:D                              bars 10874 2026-12-07 4452 ms
-[22:55:52] KRAKEN:ETHBTC                -> KRAKEN:ETHBTC                                empty 0 None 714 ms
-[22:55:54] NASDAQ:NQASIA35LM            -> NASDAQ:NQASIA35LM                            empty 0 None 2094 ms
-[22:55:55] NASDAQ:NQDM3010LMT           -> NASDAQ:NQDM3010LMT                           empty 0 None 1218 ms
-[22:55:57] NASDAQ:HX4050GI              -> NASDAQ:HX4050GI                              empty 0 None 1162 ms
-[22:55:58] NASDAQ:NQDM4050N             -> NASDAQ:NQDM4050N                             empty 0 None 1335 ms
-[22:55:59] NASDAQ:NQJP4030              -> NASDAQ:NQJP4030                              empty 0 None 1361 ms
-[22:56:00] OTC:XIACY                    -> OTC:XIACY                                    empty 0 None 1122 ms
-[22:56:02] OTC:FMCC                     -> OTC:FMCC                                     empty 0 None 1244 ms
-[22:56:03] OTC:AMKBY                    -> OTC:AMKBY                                    empty 0 None 1260 ms
-[22:56:04] OTC:CICOF                    -> OTC:CICOF                                    empty 0 None 1208 ms
-[22:56:05] OTC:SRUUF                    -> OTC:SRUUF                                    empty 0 None 712 ms
-── 2. US stock and fund rows, one at a time ──
-[23:07:26] US rows: 618 tried; (bars?, live price?) -> {"('empty', True)": 85, "('bars', True)": 428, "('empty', False)": 84, "('bars', False)": 21}
-[23:07:26] no bars and no live price: ['CBOE:AMBOR1Y', 'CBOE:BDEA', 'CBOE:BDEF', 'CBOE:BXEF', 'CBOE:BXRC', 'CBOE:BYC', 'CBOE:CLLR', 'CBOE:DUX', 'CBOE:EFS', 'CBOE:MXS', 'CBOE:SMLCW', 'CBOE:SNVIVBN', 'CBOE:SNVIVBT', 'CBOE:SPRI', 'CBOE:SRVIX', 'CBOE:UKS', 'CBOE:VAEEM', 'CBOE:VBEEM', 'CBOE:VX3MA', 'CBOE:VX3MB', 'CBOE:VXFWA', 'CBOE:VXST', 'CBOE:WPEM', 'NASDAQ:BSJKM', 'NASDAQ:BSJKO', 'NASDAQ:BSJKR', 'NASDAQ:BSJKS', 'NASDAQ:BSJKU', 'NASDAQ:CRSPIDT', 'NASDAQ:CRSPMCT', 'NASDAQ:DRBST', 'NASDAQ:DWACSM', 'NASDAQ:DWACSMN', 'NASDAQ:DWACSMT', 'NASDAQ:DWAFIR', 'NASDAQ:DWAFIRT', 'NASDAQ:EGAMEN', 'NASDAQ:EUI', 'NASDAQ:FDSFTTR', 'NASDAQ:FMSRX', 'NASDAQ:LDRIG05', 'NASDAQ:NOMXNTP', 'NASDAQ:NQBUY', 'NASDAQ:NQBUYT', 'NASDAQ:NQCRD', 'NASDAQ:NQDECAD', 'NASDAQ:NQDXGM', 'NASDAQ:NQEG35', 'NASDAQ:NQEG35T', 'NASDAQ:NQEMEUR', 'NASDAQ:NQFI40', 'NASDAQ:NQGAUD', 'NASDAQ:NQGCAD', 'NASDAQ:NQGEUR', 'NASDAQ:NQGGBP', 'NASDAQ:NQGILIN', 'NASDAQ:NQGJPY', 'NASDAQ:NQGREUR', 'NASDAQ:NQHKHKD', 'NASDAQ:NQMAEUR', 'NASDAQ:OMXI10', 'NASDAQ:PLAYR2N', 'NASDAQ:QAGR', 'NASDAQ:QAUTO', 'NASDAQ:QAUTOX', 'NASDAQ:QGLD', 'NASDAQ:RCHNTR', 'NASDAQ:RGLRX', 'NASDAQ:RMGFX', 'NASDAQ:VOLS', 'NASDAQ:ZCBCHX', 'NYSE:ADR', 'NYSE:HUV', 'NYSE:ILR', 'NYSE:JPV', 'NYSE:KDY', 'NYSE:MIV', 'NYSE:MVH', 'NYSE:NYA', 'NYSE:VJW']
-[23:07:26] bars but stale (last bar before 2026-11-01): [('AMEX:AMOM', '2026-10-16'), ('AMEX:BTOP', '2026-05-21'), ('NASDAQ:GXTG', '2025-03-31'), ('NASDAQ:QCLR', '2026-10-16'), ('NYSE:BK', '2026-05-20')]
-[23:07:26] routebars embedded: 15612 chars
-
-→ Report written to aws/ops/reports/latest/ops_7643_watchlist_route_bars.md
+→ Report written to aws/ops/reports/latest/ops_7668_finra_request_probe.md
