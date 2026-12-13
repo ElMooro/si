@@ -33,7 +33,7 @@ from datetime import datetime, timezone
 import boto3
 import chain_guard  # ops 5260 — bounded-lineage self-chaining (aws/shared)
 
-ENGINE_VERSION = "justhodl-finra-full v1.0.6 ops4981 sync-drive"
+ENGINE_VERSION = "justhodl-finra-full v1.1.0 keyless-resume"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 CID = os.environ.get("FINRA_CLIENT_ID", "")
 CSEC = os.environ.get("FINRA_CLIENT_SECRET", "")
@@ -64,7 +64,7 @@ SEED_DATASETS = {
 ROOT = "data/warm/finra-full/"
 STATE_KEY = ROOT + "_state/state.json"
 MANIFEST_KEY = ROOT + "manifest.json"
-UA = {"User-Agent": "JustHodl Research (raafouis@gmail.com)"}
+UA = {"User-Agent": "JustHodl-Research/1.1 (personal, non-commercial)"}
 BUDGET_S = int(os.environ.get("FIN_BUDGET_S", "660"))
 PAGE = 5000
 SPACING = 0.3
@@ -94,17 +94,26 @@ def _put_json(key, obj):
 
 
 def token():
-    if APIKEY and not (CID and CSEC):
+    # v1.1.0: OAuth only when BOTH client id and secret exist. Since late August the function carried a client id with no
+    # secret, so every call first asked the token endpoint with an empty secret and failed with HTTP 400 before reaching
+    # the data; FINRA's public datasets answer without a token (ops 7668: 200 on every otcMarket dataset, keyless).
+    if not (CID and CSEC):
         return None
     if _tok["v"] and time.time() < _tok["exp"]:
         return _tok["v"]
-    req = urllib.request.Request(
-        TOKEN_URL, method="POST",
-        headers={"Authorization": "Basic " + b64encode(
-            ("%s:%s" % (CID, CSEC)).encode()).decode(),
-            **UA})
-    with urllib.request.urlopen(req, timeout=45) as r:
-        js = json.loads(r.read(20_000))
+    if _tok.get("failed_at") and time.time() - _tok["failed_at"] < 3600:
+        return None
+    try:
+        req = urllib.request.Request(
+            TOKEN_URL, method="POST",
+            headers={"Authorization": "Basic " + b64encode(
+                ("%s:%s" % (CID, CSEC)).encode()).decode(),
+                **UA})
+        with urllib.request.urlopen(req, timeout=45) as r:
+            js = json.loads(r.read(20_000))
+    except Exception:
+        _tok["failed_at"] = time.time()      # a refused token falls back to the keyless public tier
+        return None
     _tok["v"] = js.get("access_token") or ""
     _tok["exp"] = time.time() + 50 * 60
     return _tok["v"]
@@ -183,13 +192,35 @@ def discover(state):
     return len(uni)
 
 
+def _concat_parts(parts, dest_key, tmp):
+    """Gzip members joined end to end are one valid gzip file: fetch each part in order and upload the whole."""
+    with open(tmp, "wb") as out:
+        for pk in parts:
+            body = s3.get_object(Bucket=BUCKET, Key=pk)["Body"]
+            for chunk in iter(lambda: body.read(8 << 20), b""):
+                out.write(chunk)
+    s3.upload_file(tmp, BUCKET, dest_key, ExtraArgs={"ContentType": "application/gzip"})
+    nb = os.path.getsize(tmp)
+    os.remove(tmp)
+    for pk in parts:
+        try:
+            s3.delete_object(Bucket=BUCKET, Key=pk)
+        except Exception:
+            pass
+    return nb
+
+
 def drain_one(state, key):
+    """v1.1.0: resumable. A dataset too big for one run (monthlySummary ~5.7M rows) is saved part by part under
+    src/_parts/<key>/ and continued from its offset in the next run; the parts are joined into src/<key>.jsonl.gz
+    when the last page arrives. Returns True when done (or given up), False to keep it queued."""
     g, nm = key.split("__", 1)
     tmp = "/tmp/finra.jsonl.gz"
-    rows = 0
+    res = state.setdefault("resume", {}).get(key) or {"off": 0, "parts": [], "rows": 0}
+    off, rows = int(res.get("off") or 0), 0
+    finished = False
     try:
         with gzip.open(tmp, "wt", encoding="utf-8") as f:
-            off = 0
             while True:
                 raw = call("/data/group/%s/name/%s?limit=%d"
                            "&offset=%d" % (g, nm, PAGE, off))
@@ -200,37 +231,34 @@ def drain_one(state, key):
                     f.write(json.dumps(r_, separators=(",", ":"))
                             + "\n")
                 rows += len(batch)
+                off += len(batch)
                 if len(batch) < PAGE:
+                    finished = True
                     break
-                off += PAGE
-                if time.time() - _t0 > BUDGET_S - 60:
-                    raise TimeoutError("budget @offset %d" % off)
+                if time.time() - _t0 > BUDGET_S - 70:
+                    break
                 time.sleep(SPACING)
-        s3.upload_file(tmp, BUCKET, ROOT + "src/%s.jsonl.gz" % key,
-                       ExtraArgs={"ContentType": "application/gzip",
-                                  "Metadata": {
-                                      "engine": "finra-full",
-                                      "dataset": key[:110],
-                                      "rows": str(rows)}})
-        nb = os.path.getsize(tmp)
+        part = ROOT + "src/_parts/%s/%010d.jsonl.gz" % (key, int(res.get("off") or 0))
+        if rows:
+            s3.upload_file(tmp, BUCKET, part, ExtraArgs={"ContentType": "application/gzip"})
+            res["parts"] = list(res.get("parts") or []) + [part]
         os.remove(tmp)
-        state["have"][key] = {"rows": rows, "bytes": nb,
+        res["off"], res["rows"] = off, int(res.get("rows") or 0) + rows
+        res["at"] = _now()
+        state["resume"][key] = res
+        if not finished:
+            return False
+        total = res["rows"]
+        nb = _concat_parts(res["parts"], ROOT + "src/%s.jsonl.gz" % key, tmp) if res["parts"] else 0
+        state["resume"].pop(key, None)
+        state["have"][key] = {"rows": total, "bytes": nb,
                               "at": _now(), "status": "fresh"}
         state["failures"].pop(key, None)
         return True
-    except TimeoutError as e:
-        state["failures"][key] = {"err": str(e), "tries":
-                                  (state["failures"].get(key) or {}
-                                   ).get("tries", 0)}
-        try:
-            os.remove(tmp)
-        except Exception:
-            pass
-        return False
     except Exception as e:
         fl = state["failures"]
         tries = (fl.get(key) or {}).get("tries", 0) + 1
-        fl[key] = {"err": str(e)[:100], "tries": tries}
+        fl[key] = {"err": str(e)[:100], "tries": tries, "at": _now()}
         try:
             os.remove(tmp)
         except Exception:
@@ -279,17 +307,35 @@ def lambda_handler(event, ctx=None):
     if event.get("redrain") and state.get("phase") == "COMPLETE":
         state["queue"] = [[k, 0] for k in sorted(state["have"])]
         state["phase"] = "DRAIN"
+    # v1.1.0: a dataset whose last full drain is over 8 days old is queued again (the weekly redrain alone never got
+    # past the first failure of a big dataset), and failures from the token era are forgotten once.
+    if state.get("auth_fix") != "1.1.0":
+        state["failures"] = {k: v for k, v in (state.get("failures") or {}).items() if k.startswith("_")}
+        state["auth_fix"] = "1.1.0"
+    queued = {x[0] for x in state.get("queue") or []}
+    for k, v in sorted((state.get("have") or {}).items()):
+        try:
+            old = time.time() - datetime.fromisoformat(v.get("at")).timestamp() > 8 * 86400
+        except Exception:
+            old = True
+        if old and k not in queued:
+            state.setdefault("queue", []).append([k, 0])
+            queued.add(k)
+    if state.get("queue") and state.get("phase") == "COMPLETE":
+        state["phase"] = "DRAIN"
 
     if state["phase"] == "DRAIN" and state["queue"]:
         while state["queue"]:
             if time.time() - _t0 > BUDGET_S - 50:
                 break
             k, att = state["queue"][0]
-            if att >= 4:
+            resuming = k in (state.get("resume") or {})
+            if att >= 4 and not resuming:
                 state["queue"].pop(0)
                 _put_json(STATE_KEY, state)
                 continue
-            state["queue"][0][1] = att + 1
+            if not resuming:
+                state["queue"][0][1] = att + 1
             _put_json(STATE_KEY, state)
             if drain_one(state, k):
                 state["queue"].pop(0)
