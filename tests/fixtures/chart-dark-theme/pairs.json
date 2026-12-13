@@ -1,0 +1,91 @@
+{
+ "$comment": "2026-12-13 near-black chart, very dark candles with bright wicks, sharp volume profile, TradingView-style range row at the bottom left and volume vs average in the symbol card (Khalid: \"make the background in my system very very dark black and make the candles very dark green and very dark red and theur wick should be viewable. The resolution in my chart should.be just amazing\"; \"This is tradingview organization ... improve my system organization\"). Pairs are [now, before], applied in order.",
+ "jh-chart-engine.js": {
+  "after": "50372f973ed81e8c610b6543220d54aa66b8fa864d12ee3cb7492a3ef0d55909",
+  "before": "2a5b86d3d1adbf6bee326805b4c57d799d5c8cee9ef4f93f0bb7ee2359cf2039",
+  "pairs": [
+   [
+    "function pal(){ return dark?{bg:\"#000000\",text:\"#8a8e99\",grid:\"rgba(255,255,255,0.055)\",gridH:\"rgba(255,255,255,0.055)\",border:\"#1f222a\",fg:\"#d1d4dc\",hud:\"rgba(0,0,0,.92)\",hair:\"rgba(209,212,220,0.42)\",xlab:\"#1f222a\"}",
+    "function pal(){ return dark?{bg:\"#131722\",text:\"#787b86\",grid:\"rgba(42,46,57,0.70)\",gridH:\"rgba(42,46,57,0.70)\",border:\"#2a2e39\",fg:\"#d1d4dc\",hud:\"rgba(19,23,34,.92)\",hair:\"rgba(209,212,220,0.42)\",xlab:\"#2a2e39\"}"
+   ],
+   [
+    "  /* 2026-12-13 Khalid: \"make the background in my system very very dark black and make the candles very dark green and very dark red and their wick should be viewable\".\n     Dark theme only: deep bodies, a slightly lighter edge so each body stands off the black, and bright wicks. */\n  function cnd(){ return dark?{up:\"#0a5a43\",dn:\"#6e101b\",bu:\"#0e7657\",bd:\"#931a2a\",wu:\"#26b596\",wd:\"#f2576a\"}:{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}; }\n  var MONO=\"'IBM Plex Mono',ui-monospace,Menlo,monospace\";\n",
+    "  var MONO=\"'IBM Plex Mono',ui-monospace,Menlo,monospace\";\n"
+   ],
+   [
+    "meta.setAttribute(\"content\", dark?\"#000000\":\"#ffffff\");",
+    "meta.setAttribute(\"content\", dark?\"#131722\":\"#ffffff\");"
+   ],
+   [
+    "    if(mainSeries) try{\n      var cc=(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN});\n      mainSeries.applyOptions(kind===\"bars\"||kind===\"hlc\"?{ upColor:UP, downColor:DN }:{\n        upColor: kind===\"hollow\"?p.bg:cc.up,\n        downColor:cc.dn,\n        borderUpColor:cc.bu,\n        borderDownColor:cc.bd,\n        wickUpColor:cc.wu,\n        wickDownColor:cc.wd\n      });",
+    "    if(mainSeries) try{\n      mainSeries.applyOptions({\n        upColor: kind===\"hollow\"?p.bg:UP,\n        downColor:DN,\n        borderUpColor:UP,\n        borderDownColor:DN,\n        wickUpColor:UP,\n        wickDownColor:DN\n      });"
+   ],
+   [
+    "chart.addCandlestickSeries(Object.assign({upColor:kind===\"hollow\"?pal().bg:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).up,downColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).dn,borderVisible:true,borderUpColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).bu,borderDownColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).bd,wickUpColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).wu,wickDownColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).wd},{lastValueVisible:true,priceLineVisible:false,title:\"\",priceFormat:exactFmt}));",
+    "chart.addCandlestickSeries({upColor:kind===\"hollow\"?pal().bg:UP,downColor:DN,borderVisible:true,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,lastValueVisible:true,priceLineVisible:false,title:\"\",priceFormat:exactFmt});"
+   ],
+   [
+    "else s=chart.addCandlestickSeries({upColor:k===\"hollow\"?p.bg:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).up,downColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).dn,borderVisible:true,borderUpColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).bu,borderDownColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).bd,wickUpColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).wu,wickDownColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).wd,lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceLineStyle:2,priceFormat:chgFmt});",
+    "else s=chart.addCandlestickSeries({upColor:k===\"hollow\"?p.bg:UP,downColor:DN,borderVisible:true,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceLineStyle:2,priceFormat:chgFmt});"
+   ],
+   [
+    "        var bgFill=p.bg, cc7=(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN});\n        c=chart.addCandlestickSeries({\n          upColor: kind===\"hollow\"?bgFill:cc7.up,\n          downColor:cc7.dn,\n          borderVisible:true,\n          borderUpColor:cc7.bu,\n          borderDownColor:cc7.bd,\n          wickVisible:true,\n          wickUpColor:cc7.wu,\n          wickDownColor:cc7.wd,",
+    "        var bgFill=p.bg;\n        c=chart.addCandlestickSeries({\n          upColor: kind===\"hollow\"?bgFill:UP,\n          downColor:DN,\n          borderVisible:true,\n          borderUpColor:UP,\n          borderDownColor:DN,\n          wickVisible:true,\n          wickUpColor:UP,\n          wickDownColor:DN,"
+   ],
+   [
+    "var c=refs[i].addCandlestickSeries({upColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).up,downColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).dn,borderVisible:true,borderUpColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).bu,borderDownColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).bd,wickVisible:true,wickUpColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).wu,wickDownColor:(typeof cnd===\"function\"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).wd,",
+    "var c=refs[i].addCandlestickSeries({upColor:UP,downColor:DN,borderVisible:true,borderUpColor:UP,borderDownColor:DN,wickVisible:true,wickUpColor:UP,wickDownColor:DN,"
+   ],
+   [
+    "    /* 2026-12-13: drawn at the screen's own pixel density, so the profile stays sharp on high-resolution screens and at any zoom */\n    var w=96, h=box.clientHeight-8, dpr=Math.max(1,(typeof window!==\"undefined\"&&window.devicePixelRatio)||1); cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.width=w+\"px\"; cv.style.height=h+\"px\";\n    var ctx=cv.getContext(\"2d\"); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);",
+    "    var w=96, h=box.clientHeight-8; cv.width=w; cv.height=h; cv.style.width=w+\"px\"; cv.style.height=h+\"px\";\n    var ctx=cv.getContext(\"2d\"); ctx.clearRect(0,0,w,h);"
+   ],
+   [
+    "  /* 2026-12-13 ranges in the TradingView manner: 1D and 5D count trading sessions, YTD starts on January 1 */\n  function applyRangeSessions(k){\n    var bars=lastBars||[], n=bars.length, seen={}, cnt=0, from=0, i, ts, day;\n    if(n<2||!chart) return applyScreenFit();\n    for(i=n-1;i>=0;i--){ ts=barTimeSec(bars[i]); if(ts==null){ from=Math.max(0,n-k*78); break; } day=new Date(ts*1000).toISOString().slice(0,10); if(!seen[day]){ seen[day]=1; cnt++; if(cnt>k){ from=i+1; break; } } }\n    var pad=rightPadBars(plotWidthPx()/Math.max(8,n-from));\n    try{ chart.timeScale().applyOptions({ rightOffset:pad, lockVisibleTimeRangeOnResize:true }); }catch(e){}\n    try{ chart.timeScale().setVisibleLogicalRange({ from:from, to:(n-1)+pad }); }catch(e2){ try{ chart.timeScale().fitContent(); }catch(e3){} }\n  }\n  function applyRangeYtd(){\n    var bars=lastBars||[], n=bars.length, last=n?barTimeSec(bars[n-1]):null;\n    if(last==null) return applyRangeYears(0.5);\n    var jan=Date.UTC(new Date(last*1000).getUTCFullYear(),0,1)/1000;\n    return applyRangeYears(Math.max(1/365.25,(last-jan)/(365.25*86400)));\n  }\n  function applyView(){\n    if(viewMode===\"1d\") return applyRangeSessions(1);\n    if(viewMode===\"5d\") return applyRangeSessions(5);\n    if(viewMode===\"1m\") return applyRangeYears(1/12);\n    if(viewMode===\"3m\") return applyRangeYears(0.25);\n    if(viewMode===\"ytd\") return applyRangeYtd();\n    if(viewMode===\"6m\") return applyRangeYears(0.5);",
+    "  function applyView(){\n    if(viewMode===\"6m\") return applyRangeYears(0.5);"
+   ],
+   [
+    "  var rangeTfBack=null;\n  function setViewMode(next){\n    next=next||\"screen\";\n    /* 1D and 5D need intraday bars; a longer range after them goes back to the interval you had */\n    var intra=/^\\d+[smh]$/.test(tf), want=null;\n    if((next===\"1d\"||next===\"5d\") && !intra){ rangeTfBack=tf; want=next===\"1d\"?\"5m\":\"15m\"; }\n    else if(intra && rangeTfBack && next!==\"1d\" && next!==\"5d\" && next!==\"screen\"){ want=rangeTfBack; rangeTfBack=null; }\n    if(want){\n      if(next!==\"all\") leaveAllScale();\n      viewMode=next;\n      if(viewMode===\"all\") enterAllScale();\n      preserveView=false; tf=want;\n      try{ renderTf(); }catch(e0){}\n      paintRng();\n      load();\n      return;\n    }\n    if(next!==\"all\") leaveAllScale();",
+    "  function setViewMode(next){\n    next=next||\"screen\";\n    if(next!==\"all\") leaveAllScale();"
+   ],
+   [
+    "    try{ renderTf(); }catch(e){}\n    paintRng();\n    try{ requestAnimationFrame(function(){ refreshHiLoVP(); try{ barReadout(null); }catch(eBr){} }); }catch(e2){}\n  }",
+    "    try{ renderTf(); }catch(e){}\n    try{ requestAnimationFrame(function(){ refreshHiLoVP(); try{ barReadout(null); }catch(eBr){} }); }catch(e2){}\n  }"
+   ],
+   [
+    "    var views=[[\"screen\",\"Screen\",\"Readable window, about 7px per bar. Key 0\"],[\"1d\",\"1D\",\"Last session, 5-minute bars\"],[\"5d\",\"5D\",\"Last five sessions, 15-minute bars\"],[\"1m\",\"1M\",\"One month\"],[\"3m\",\"3M\",\"Three months\"],[\"6m\",\"6M\",\"Six months\"],[\"ytd\",\"YTD\",\"Since January 1\"],[\"1y\",\"1Y\",\"One year\"],[\"5y\",\"5Y\",\"Five years\"],[\"all\",\"All\",\"All history, log when every close is positive. Shift+0\"]];",
+    "    var views=[[\"screen\",\"Screen\",\"Readable window, about 7px per bar. Key 0\"],[\"6m\",\"6M\",\"Six months\"],[\"1y\",\"1Y\",\"One year\"],[\"5y\",\"5Y\",\"Five years\"],[\"all\",\"All\",\"All history, log when every close is positive. Shift+0\"]];"
+   ],
+   [
+    "  /* 2026-12-13, learnt from TradingView: the range buttons sit at the bottom left, under the chart, at the start of the panel tabs */\n  function paintRng(){\n    var rb=document.getElementById(\"rngbar\"); if(!rb) return;\n    rb.innerHTML=viewChipHtml();\n    rb.querySelectorAll(\"[data-view]\").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); setViewMode(b.dataset.view); }; });\n  }\n  function copyMainRange(target){",
+    "  function copyMainRange(target){"
+   ],
+   [
+    "      \"<span class=sep></span>\"+\n      \"<button class=drop id=btn-kind>\"",
+    "      \"<span class=sep></span>\"+\n      viewChipHtml()+\n      \"<button class=drop id=btn-kind>\""
+   ],
+   [
+    "    tabs.innerHTML=\"<span id=rngbar></span>\"+items.map(function(t){ return \"<button class='\"+(dockTab===t[0]?\"on\":\"\")+\"' data-d='\"+t[0]+\"'>\"+t[1]+\"</button>\"; }).join(\"\");\n    paintRng();",
+    "    tabs.innerHTML=items.map(function(t){ return \"<button class='\"+(dockTab===t[0]?\"on\":\"\")+\"' data-d='\"+t[0]+\"'>\"+t[1]+\"</button>\"; }).join(\"\");"
+   ],
+   [
+    "      (range&&typeof volVsAvg===\"function\"?volVsAvg(identifiedDetailBars()):\"\")+\n      (range?\"<div class=cell style=font-size:10px>Retained bar timestamp: \"",
+    "      (range?\"<div class=cell style=font-size:10px>Retained bar timestamp: \""
+   ],
+   [
+    "  /* 2026-12-13, learnt from TradingView: the latest bar's volume against the 30-bar average, as a bar */\n  function volVsAvg(d){\n    if(!Array.isArray(d)||d.length<31) return \"\";\n    var last=d[d.length-1], v=Number(last&&last.volume), s=0, k=0, i;\n    for(i=d.length-31;i<d.length-1;i++){ var x=Number(d[i].volume); if(Number.isFinite(x)&&x>=0){ s+=x; k++; } }\n    if(!Number.isFinite(v)||v<0||k<20||s<=0) return \"\";\n    var avg=s/k, r=v/avg, pct=Math.min(100,(r/2)*100);\n    function big(x){ return x>=1e9?(x/1e9).toFixed(2)+\"B\":x>=1e6?(x/1e6).toFixed(2)+\"M\":x>=1e3?(x/1e3).toFixed(1)+\"K\":x.toFixed(0); }\n    return \"<div class=rg-lab><span>VOLUME \"+big(v)+\"</span><span>\"+r.toFixed(2)+\"× · 30-BAR AVG \"+big(avg)+\"</span></div>\"+\n      \"<div class=rg><i style='width:\"+pct.toFixed(1)+\"%'></i><b style='left:50%'></b></div>\";\n  }\n  function renderDetail(){",
+    "  function renderDetail(){"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "d473e07034d54782708e835701f78f5031ff8b322f5c36f96ae5c516bcc2fbb0",
+  "before": "b1f7d9d7789b5a759bcbb1d361435686e22d115253b28d39aca78b8fc0294d36",
+  "pairs": [
+   [
+    "&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213&",
+    "&bbg=20261213&fh=20261213&rvw=20261213b&"
+   ]
+  ]
+ }
+}

@@ -1893,7 +1893,10 @@
     }
     return o;
   }
-  function pal(){ return dark?{bg:"#131722",text:"#787b86",grid:"rgba(42,46,57,0.70)",gridH:"rgba(42,46,57,0.70)",border:"#2a2e39",fg:"#d1d4dc",hud:"rgba(19,23,34,.92)",hair:"rgba(209,212,220,0.42)",xlab:"#2a2e39"}:{bg:"#ffffff",text:"#6a6d78",grid:"#f0f3fa",gridH:"#f0f3fa",border:"#e0e3eb",fg:"#131722",hud:"rgba(255,255,255,.92)",hair:"rgba(19,23,34,0.38)",xlab:"#e0e3eb"}; }
+  function pal(){ return dark?{bg:"#000000",text:"#8a8e99",grid:"rgba(255,255,255,0.055)",gridH:"rgba(255,255,255,0.055)",border:"#1f222a",fg:"#d1d4dc",hud:"rgba(0,0,0,.92)",hair:"rgba(209,212,220,0.42)",xlab:"#1f222a"}:{bg:"#ffffff",text:"#6a6d78",grid:"#f0f3fa",gridH:"#f0f3fa",border:"#e0e3eb",fg:"#131722",hud:"rgba(255,255,255,.92)",hair:"rgba(19,23,34,0.38)",xlab:"#e0e3eb"}; }
+  /* 2026-12-13 Khalid: "make the background in my system very very dark black and make the candles very dark green and very dark red and their wick should be viewable".
+     Dark theme only: deep bodies, a slightly lighter edge so each body stands off the black, and bright wicks. */
+  function cnd(){ return dark?{up:"#0a5a43",dn:"#6e101b",bu:"#0e7657",bd:"#931a2a",wu:"#26b596",wd:"#f2576a"}:{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}; }
   var MONO="'IBM Plex Mono',ui-monospace,Menlo,monospace";
   function xhairOpts(){
     var p=pal();
@@ -1918,7 +1921,7 @@
   }
   function applyTheme(repaint){
     document.documentElement.setAttribute("data-theme", dark?"dark":"light");
-    var meta=document.querySelector('meta[name=theme-color]'); if(meta) meta.setAttribute("content", dark?"#131722":"#ffffff");
+    var meta=document.querySelector('meta[name=theme-color]'); if(meta) meta.setAttribute("content", dark?"#000000":"#ffffff");
     var p=pal(); BG=p.bg;
     var bot=0.04; /* 2026-12-13 Khalid: "the candles should occupy the whole chart"; volume sits behind them */
     var saved=null;
@@ -1932,13 +1935,14 @@
       c.applyOptions(formatter?Object.assign({},opts,{localization:Object.assign({},opts.localization,{priceFormatter:formatter})}):opts);
     }catch(e){} });
     if(mainSeries) try{
-      mainSeries.applyOptions({
-        upColor: kind==="hollow"?p.bg:UP,
-        downColor:DN,
-        borderUpColor:UP,
-        borderDownColor:DN,
-        wickUpColor:UP,
-        wickDownColor:DN
+      var cc=(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN});
+      mainSeries.applyOptions(kind==="bars"||kind==="hlc"?{ upColor:UP, downColor:DN }:{
+        upColor: kind==="hollow"?p.bg:cc.up,
+        downColor:cc.dn,
+        borderUpColor:cc.bu,
+        borderDownColor:cc.bd,
+        wickUpColor:cc.wu,
+        wickDownColor:cc.wd
       });
     }catch(e){}
     try{ if(chart) chart.priceScale("right").applyOptions({ scaleMargins:{ top:0.06, bottom:bot }, invertScaledValues:invert, borderColor:p.border }); }catch(e){}
@@ -2738,7 +2742,7 @@
     } else if(CANDLE[kind]){
       var cb=TX?TX.candles(d):d, rows=kind==="heikin"||kind==="renko"||kind==="linebreak"||kind==="pnf"||kind==="range"?displayBars(cb):cb;
       mainSeries=kind==="bars"?chart.addBarSeries({upColor:UP,downColor:DN,thinBars:true,openVisible:true,lastValueVisible:true,priceLineVisible:false,title:"",priceFormat:exactFmt}):
-        chart.addCandlestickSeries({upColor:kind==="hollow"?pal().bg:UP,downColor:DN,borderVisible:true,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,lastValueVisible:true,priceLineVisible:false,title:"",priceFormat:exactFmt});
+        chart.addCandlestickSeries(Object.assign({upColor:kind==="hollow"?pal().bg:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).up,downColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).dn,borderVisible:true,borderUpColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).bu,borderDownColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).bd,wickUpColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).wu,wickDownColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).wd},{lastValueVisible:true,priceLineVisible:false,title:"",priceFormat:exactFmt}));
       mainSeries.setData(rows);series.push(mainSeries);
       bindObservationAxis(chart,mainSeries,d);
       obsDisplay="Candles · open = prior period's value, close = this period's value, high/low = extremes within the period";
@@ -2804,7 +2808,7 @@
       if(k==="heikin") cb=heikin(cb);
       lastChgBars=cb;
       if(k==="bars"||k==="hlc") s=chart.addBarSeries({upColor:UP,downColor:DN,thinBars:false,openVisible:k!=="hlc",lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceLineStyle:2,priceFormat:chgFmt});
-      else s=chart.addCandlestickSeries({upColor:k==="hollow"?p.bg:UP,downColor:DN,borderVisible:true,borderUpColor:UP,borderDownColor:DN,wickUpColor:UP,wickDownColor:DN,lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceLineStyle:2,priceFormat:chgFmt});
+      else s=chart.addCandlestickSeries({upColor:k==="hollow"?p.bg:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).up,downColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).dn,borderVisible:true,borderUpColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).bu,borderDownColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).bd,wickUpColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).wu,wickDownColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).wd,lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceLineStyle:2,priceFormat:chgFmt});
       s.setData(cb);
     } else if(k==="area"||k==="baseline"){
       s=chart.addBaselineSeries({ baseValue:{type:"price",price:0}, topLineColor:UP, bottomLineColor:DN, topFillColor1:"rgba(8,153,129,0.28)", topFillColor2:"rgba(8,153,129,0.04)", bottomFillColor1:"rgba(242,54,69,0.04)", bottomFillColor2:"rgba(242,54,69,0.28)", lineWidth:2, lastValueVisible:true, priceLineVisible:true, priceLineWidth:1, priceLineStyle:2, priceFormat:chgFmt });
@@ -2899,16 +2903,16 @@
       else if(kind==="columns"){ c=chart.addHistogramSeries({priceFormat:pxF, lastValueVisible:true, priceLineVisible:true, title:active}); c.setData(display.map(function(b){return {time:b.time,value:b.close,color:b.close>=b.open?UP:DN};})); }
       else if(kind==="bars"){ c=chart.addBarSeries({upColor:UP,downColor:DN,thinBars:true,openVisible:true,lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,title:active,priceFormat:pxF}); c.setData(display); }
       else {
-        var bgFill=p.bg;
+        var bgFill=p.bg, cc7=(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN});
         c=chart.addCandlestickSeries({
-          upColor: kind==="hollow"?bgFill:UP,
-          downColor:DN,
+          upColor: kind==="hollow"?bgFill:cc7.up,
+          downColor:cc7.dn,
           borderVisible:true,
-          borderUpColor:UP,
-          borderDownColor:DN,
+          borderUpColor:cc7.bu,
+          borderDownColor:cc7.bd,
           wickVisible:true,
-          wickUpColor:UP,
-          wickDownColor:DN,
+          wickUpColor:cc7.wu,
+          wickDownColor:cc7.wd,
           lastValueVisible:true,
           priceLineVisible:true,
           priceLineWidth:1,
@@ -4228,8 +4232,9 @@ else if(o.id==="rvol"){
     if(observationId(active))return;
     var cv=document.getElementById("vp"), box=document.getElementById("chart");
     if(!cv||!box) return;
-    var w=96, h=box.clientHeight-8; cv.width=w; cv.height=h; cv.style.width=w+"px"; cv.style.height=h+"px";
-    var ctx=cv.getContext("2d"); ctx.clearRect(0,0,w,h);
+    /* 2026-12-13: drawn at the screen's own pixel density, so the profile stays sharp on high-resolution screens and at any zoom */
+    var w=96, h=box.clientHeight-8, dpr=Math.max(1,(typeof window!=="undefined"&&window.devicePixelRatio)||1); cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); cv.style.width=w+"px"; cv.style.height=h+"px";
+    var ctx=cv.getContext("2d"); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
     if(!completeVolumes(d))return;
     var hi=-1e99, lo=1e99,i; for(i=0;i<d.length;i++){ if(d[i].high>hi)hi=d[i].high; if(d[i].low<lo)lo=d[i].low; }
     var bins=48, vol=new Array(bins).fill(0), up=new Array(bins).fill(0), dn=new Array(bins).fill(0), max=1, tot=0;
@@ -4527,7 +4532,27 @@ else if(o.id==="rvol"){
     try{ chart.timeScale().applyOptions({ rightOffset:rightPadBars(plotWidthPx()/nA), lockVisibleTimeRangeOnResize:true }); }catch(e){}
     try{ chart.timeScale().fitContent(); }catch(e2){}
   }
+  /* 2026-12-13 ranges in the TradingView manner: 1D and 5D count trading sessions, YTD starts on January 1 */
+  function applyRangeSessions(k){
+    var bars=lastBars||[], n=bars.length, seen={}, cnt=0, from=0, i, ts, day;
+    if(n<2||!chart) return applyScreenFit();
+    for(i=n-1;i>=0;i--){ ts=barTimeSec(bars[i]); if(ts==null){ from=Math.max(0,n-k*78); break; } day=new Date(ts*1000).toISOString().slice(0,10); if(!seen[day]){ seen[day]=1; cnt++; if(cnt>k){ from=i+1; break; } } }
+    var pad=rightPadBars(plotWidthPx()/Math.max(8,n-from));
+    try{ chart.timeScale().applyOptions({ rightOffset:pad, lockVisibleTimeRangeOnResize:true }); }catch(e){}
+    try{ chart.timeScale().setVisibleLogicalRange({ from:from, to:(n-1)+pad }); }catch(e2){ try{ chart.timeScale().fitContent(); }catch(e3){} }
+  }
+  function applyRangeYtd(){
+    var bars=lastBars||[], n=bars.length, last=n?barTimeSec(bars[n-1]):null;
+    if(last==null) return applyRangeYears(0.5);
+    var jan=Date.UTC(new Date(last*1000).getUTCFullYear(),0,1)/1000;
+    return applyRangeYears(Math.max(1/365.25,(last-jan)/(365.25*86400)));
+  }
   function applyView(){
+    if(viewMode==="1d") return applyRangeSessions(1);
+    if(viewMode==="5d") return applyRangeSessions(5);
+    if(viewMode==="1m") return applyRangeYears(1/12);
+    if(viewMode==="3m") return applyRangeYears(0.25);
+    if(viewMode==="ytd") return applyRangeYtd();
     if(viewMode==="6m") return applyRangeYears(0.5);
     if(viewMode==="1y") return applyRangeYears(1);
     if(viewMode==="5y") return applyRangeYears(5);
@@ -4540,21 +4565,43 @@ else if(o.id==="rvol"){
     }
     return applyScreenFit();
   }
+  var rangeTfBack=null;
   function setViewMode(next){
     next=next||"screen";
+    /* 1D and 5D need intraday bars; a longer range after them goes back to the interval you had */
+    var intra=/^\d+[smh]$/.test(tf), want=null;
+    if((next==="1d"||next==="5d") && !intra){ rangeTfBack=tf; want=next==="1d"?"5m":"15m"; }
+    else if(intra && rangeTfBack && next!=="1d" && next!=="5d" && next!=="screen"){ want=rangeTfBack; rangeTfBack=null; }
+    if(want){
+      if(next!=="all") leaveAllScale();
+      viewMode=next;
+      if(viewMode==="all") enterAllScale();
+      preserveView=false; tf=want;
+      try{ renderTf(); }catch(e0){}
+      paintRng();
+      load();
+      return;
+    }
     if(next!=="all") leaveAllScale();
     viewMode=next;
     if(viewMode==="all") enterAllScale();
     applyView();
     preserveView=true;
     try{ renderTf(); }catch(e){}
+    paintRng();
     try{ requestAnimationFrame(function(){ refreshHiLoVP(); try{ barReadout(null); }catch(eBr){} }); }catch(e2){}
   }
   function viewChipHtml(){
-    var views=[["screen","Screen","Readable window, about 7px per bar. Key 0"],["6m","6M","Six months"],["1y","1Y","One year"],["5y","5Y","Five years"],["all","All","All history, log when every close is positive. Shift+0"]];
+    var views=[["screen","Screen","Readable window, about 7px per bar. Key 0"],["1d","1D","Last session, 5-minute bars"],["5d","5D","Last five sessions, 15-minute bars"],["1m","1M","One month"],["3m","3M","Three months"],["6m","6M","Six months"],["ytd","YTD","Since January 1"],["1y","1Y","One year"],["5y","5Y","Five years"],["all","All","All history, log when every close is positive. Shift+0"]];
     return views.map(function(v){
       return "<button class='"+(viewMode===v[0]?"on":"")+"' data-view='"+v[0]+"' title='"+v[2]+"'>"+v[1]+"</button>";
     }).join("")+"<span class=sep></span>";
+  }
+  /* 2026-12-13, learnt from TradingView: the range buttons sit at the bottom left, under the chart, at the start of the panel tabs */
+  function paintRng(){
+    var rb=document.getElementById("rngbar"); if(!rb) return;
+    rb.innerHTML=viewChipHtml();
+    rb.querySelectorAll("[data-view]").forEach(function(b){ b.onclick=function(e){ e.stopPropagation(); setViewMode(b.dataset.view); }; });
   }
   function copyMainRange(target){
     try{
@@ -4594,7 +4641,7 @@ else if(o.id==="rvol"){
           var scalar=refs[i].addLineSeries({color:ACC,title:sym,lineWidth:2,pointMarkersVisible:d.length<=120,pointMarkersRadius:2.5,priceLineVisible:false,priceFormat:{type:"custom",formatter:function(x){return String(x);}}});
           scalar.setData(d.map(function(b){return {time:b.time,value:b.close};}));bindObservationAxis(refs[i],scalar,d);copyMainRange(refs[i]);continue;
         }
-        var c=refs[i].addCandlestickSeries({upColor:UP,downColor:DN,borderVisible:true,borderUpColor:UP,borderDownColor:DN,wickVisible:true,wickUpColor:UP,wickDownColor:DN,lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceFormat:pxFormat(d)});
+        var c=refs[i].addCandlestickSeries({upColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).up,downColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).dn,borderVisible:true,borderUpColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).bu,borderDownColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).bd,wickVisible:true,wickUpColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).wu,wickDownColor:(typeof cnd==="function"?cnd():{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}).wd,lastValueVisible:true,priceLineVisible:true,priceLineWidth:1,priceFormat:pxFormat(d)});
         c.setData(roundBars(sanitizeBars(d))); copyMainRange(refs[i]);
       }catch(e){}
     }
@@ -5888,7 +5935,6 @@ else if(o.id==="rvol"){
       tfHtml+
       "<button class=drop id=btn-tfmore title='All intervals'>▾</button>"+
       "<span class=sep></span>"+
-      viewChipHtml()+
       "<button class=drop id=btn-kind>"+kindLab+" ▾</button>"+
       "<button class=drop id=btn-md title='Price change / relative'>"+mdLab+" ▾</button>"+
       "<button class=drop id=btn-sc title='Scale: linear / log / percent / index'>"+scLab+" ▾</button>"+
@@ -6922,6 +6968,17 @@ else if(o.id==="rvol"){
       "<div class=cell><span>Reported volume mean · last "+sample.length+" bars</span><span>"+(avg==null?"Unavailable":fmtVol(avg))+"</span></div>"+
       "<div class=cell style=color:var(--mut)>"+escHtml(r.start)+" → "+escHtml(r.end)+" · "+r.rows+" bars · "+escHtml(tf)+". Volume units and adjustment basis unverified; awaiting separate fundamentals.</div>";
   }
+  /* 2026-12-13, learnt from TradingView: the latest bar's volume against the 30-bar average, as a bar */
+  function volVsAvg(d){
+    if(!Array.isArray(d)||d.length<31) return "";
+    var last=d[d.length-1], v=Number(last&&last.volume), s=0, k=0, i;
+    for(i=d.length-31;i<d.length-1;i++){ var x=Number(d[i].volume); if(Number.isFinite(x)&&x>=0){ s+=x; k++; } }
+    if(!Number.isFinite(v)||v<0||k<20||s<=0) return "";
+    var avg=s/k, r=v/avg, pct=Math.min(100,(r/2)*100);
+    function big(x){ return x>=1e9?(x/1e9).toFixed(2)+"B":x>=1e6?(x/1e6).toFixed(2)+"M":x>=1e3?(x/1e3).toFixed(1)+"K":x.toFixed(0); }
+    return "<div class=rg-lab><span>VOLUME "+big(v)+"</span><span>"+r.toFixed(2)+"× · 30-BAR AVG "+big(avg)+"</span></div>"+
+      "<div class=rg><i style='width:"+pct.toFixed(1)+"%'></i><b style='left:50%'></b></div>";
+  }
   function renderDetail(){
     if(scalarPanel("detail"))return;
     var el=document.getElementById("detail"); if(!el) return;
@@ -6947,6 +7004,7 @@ else if(o.id==="rvol"){
     var up=ch==null||ch>=0;
     el.innerHTML="<div class=nm>"+escHtml(name)+"</div><div class=ex>"+escHtml(active)+" · "+escHtml(ex)+"</div>"+
       "<div class=px style=color:"+(up?UP:DN)+">"+(px!=null?fmt(px):"—")+" <span style=font-size:13px>"+(ch!=null?((ch>=0?"+":"")+fmt(chgv)+" ("+(ch*100).toFixed(2)+"%)"):"")+"</span></div>"+
+      (range&&typeof volVsAvg==="function"?volVsAvg(identifiedDetailBars()):"")+
       (range?"<div class=cell style=font-size:10px>Retained bar timestamp: "+escHtml(range.end.replace('T',' ').replace('.000Z',' UTC'))+"</div>":"")+
       "<div class=rg-lab><span>LATEST BAR RANGE · "+escHtml(tf)+"</span><span>"+(last?fmt(dayLo)+" – "+fmt(dayHi):"Unavailable")+"</span></div>"+
       (last?"<div class=rg><i style='width:"+dp+"%'></i><b style='left:"+dp+"%'></b></div>":"")+
@@ -8041,7 +8099,8 @@ else if(o.id==="rvol"){
     var tabs=document.getElementById("dtabs"), body=document.getElementById("dockbody"), dock=document.getElementById("dock");
     if(!tabs) return;
     var items=[["screen","Stock Screener"],["trade","Trading Panel"],["test","Strategy Tester"],["over","Overview"],["fin","Financials"],["notes","Pine Editor"],["season","Season"],["corr","Corr"],["keys","Hotkeys"]];
-    tabs.innerHTML=items.map(function(t){ return "<button class='"+(dockTab===t[0]?"on":"")+"' data-d='"+t[0]+"'>"+t[1]+"</button>"; }).join("");
+    tabs.innerHTML="<span id=rngbar></span>"+items.map(function(t){ return "<button class='"+(dockTab===t[0]?"on":"")+"' data-d='"+t[0]+"'>"+t[1]+"</button>"; }).join("");
+    paintRng();
     dock.className=dockTab?"on":"";
     tabs.querySelectorAll("[data-d]").forEach(function(b){ b.onclick=function(){
       var id=b.dataset.d;

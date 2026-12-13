@@ -100,3 +100,19 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
   else go();
 })(typeof window !== "undefined" ? window : this);
+/* Near-black dark theme around the plot and the bottom-left range row (2026-12-13, Khalid: "make the background in my system very very
+   dark black" and "Learn from [TradingView] and improve my system organization"). See jh-chart-look.js. */
+(function (root) {
+  if (!root || !root.document || root.__jhLookBoot) return;
+  root.__jhLookBoot = true;
+  function go() {
+    if (root.__jhChartLook) return;
+    if (document.querySelector('script[src*="jh-chart-look.js"]')) return;
+    var s = document.createElement("script");
+    s.src = "/jh-chart-look.js?v=1"; /* bump with each change of jh-chart-look.js */
+    s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})(typeof window !== "undefined" ? window : this);

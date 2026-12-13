@@ -78,8 +78,9 @@ test('chart.html asks for the new engine', () => {
 test('the ledger takes this layer off first: what stood before is the chart as the full-height layer left it', () => {
   const F = require('./fixtures/chart-full-height/pairs.json');
   for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
-    assert.equal(sha(raw), LAYER[f].after, f);
-    const before = ledger.peelReversalViews(raw, f);
+    const top = ledger.peelDarkTheme(raw, f); /* the dark-theme layer sits on this one */
+    assert.equal(sha(top), LAYER[f].after, f);
+    const before = ledger.peelReversalViews(top, f);
     assert.equal(sha(before), LAYER[f].before, f);
     assert.ok(!before.includes('REVM') && !before.includes('&rvw='), f);
     assert.equal(LAYER[f].before, F[f].after, f + ' sits on the layer below');
