@@ -109,6 +109,7 @@ import csv as _csv  # noqa: E402
 import io as _io  # noqa: E402
 import re as _re  # noqa: E402
 import zipfile as _zip  # noqa: E402
+import gzip as _gzip  # noqa: E402
 
 import walk as W  # noqa: E402
 
@@ -1043,3 +1044,178 @@ ADAPTERS["sentiment-surveys"] = files_adapter("Sentiment surveys", files=[("data
                                               units={"bullish": "Percent", "neutral": "Percent", "bearish": "Percent", "exposure": "Percent"},
                                               note="AAII's weekly investor sentiment survey since 1987 and the NAAIM exposure index (free history ends "
                                                    "June 24, 2026, when NAAIM moved to a subscription).")
+
+
+# ---------------------------------------------------------------- Bank of England (justhodl-boe-full's curve archives + IADB copies)
+
+BOE_PREFIX = "data/warm/boe-full/"
+BOE_CURVES = [("glcnominal", "nominal", "Nominal gilt curve", "UK nominal gilt"),
+              ("glcreal", "real", "Real (index-linked) gilt curve", "UK real (index-linked) gilt"),
+              ("glcinflation", "inflation", "Implied inflation curve", "UK"),
+              ("ois", "ois", "SONIA (OIS) curve", "UK SONIA (OIS)"),
+              ("blcnom", "blc", "Bank liability curve (stopped 2021)", "UK bank liability curve")]
+BOE_FILES = {"blcnom": ("blcnomddata.zip", "blcnominalmonthedata.zip")}   # names that break the <base>ddata pattern
+BOE_LATEST = {"nominal": "GLC Nominal daily", "real": "GLC Real daily", "inflation": "GLC Inflation daily", "ois": "OIS daily"}
+BOE_DAILY_MONTHS = (1, 3, 6, 9)            # short-end points kept daily (whole years come from the full curve)
+# IADB codes the platform keeps (justhodl-boe-full CODES): names only where the code's meaning is certain
+BOE_IADB_NAMES = {
+    "IUDSOIA": ("SONIA overnight rate, daily", "Percent"), "IUMSOIA": ("SONIA overnight rate, monthly average", "Percent"),
+    "IUDBEDR": ("Bank Rate, daily", "Percent"),
+    "XUDLUSS": ("US dollars per pound sterling, daily spot", "US dollars"), "XUDLERS": ("Euros per pound sterling, daily spot", "Euros"),
+    "XUDLJYS": ("Japanese yen per pound sterling, daily spot", "Yen"), "XUDLSFS": ("Swiss francs per pound sterling, daily spot", "Swiss francs"),
+    "XUDLCDS": ("Canadian dollars per pound sterling, daily spot", "Canadian dollars"),
+    "XUDLADS": ("Australian dollars per pound sterling, daily spot", "Australian dollars"),
+    "XUDLDKS": ("Danish kroner per pound sterling, daily spot", "Danish kroner"),
+    "XUDLNKS": ("Norwegian kroner per pound sterling, daily spot", "Norwegian kroner"),
+    "XUDLSKS": ("Swedish kronor per pound sterling, daily spot", "Swedish kronor"),
+    "XUDLHDS": ("Hong Kong dollars per pound sterling, daily spot", "Hong Kong dollars"),
+    "XUDLSGS": ("Singapore dollars per pound sterling, daily spot", "Singapore dollars"),
+    "XUDLTWS": ("Taiwan dollars per pound sterling, daily spot", "Taiwan dollars"),
+}
+
+
+def _boe_day(text):
+    from datetime import datetime as _dt
+    t = str(text or "").strip()
+    for fmt in ("%d %b %Y", "%d %B %Y", "%d/%b/%Y"):
+        try:
+            return _dt.strptime(t, fmt).date().isoformat()
+        except ValueError:
+            pass
+    return P.iso(t)
+
+
+def _boe_label(m, months):
+    if months:
+        return "%dm" % round(m)
+    return ("%dy" % m) if float(m).is_integer() else ("%gy" % m)
+
+
+def _boe_label_name(m, months):
+    if months:
+        n = int(round(m))
+        return "%d month%s" % (n, "" if n == 1 else "s")
+    return ("%d year%s" % (m, "" if m == 1 else "s")) if float(m).is_integer() else ("%g years" % m)
+
+
+def boe_curve_sheet(rows, d1904=False):
+    """One curve sheet -> (months?, {column: maturity}, {date: {column: value}})."""
+    mats, months, data = {}, False, {}
+    for r in rows:
+        if not r:
+            continue
+        head = r[0]
+        if isinstance(head, str):
+            h = head.strip().lower()
+            if h.startswith("months") and not mats:
+                months = True
+                mats = {j: v for j, v in enumerate(r) if j and isinstance(v, (int, float))}
+            elif h.startswith("years") and not mats:
+                mats = {j: v for j, v in enumerate(r) if j and isinstance(v, (int, float))}
+            continue
+        d = S.num_date(head, d1904, serial=True)
+        if not d or not mats:
+            continue
+        vals = {j: v for j, v in enumerate(r) if j in mats and isinstance(v, (int, float)) and not isinstance(v, bool)}
+        if vals:
+            data.setdefault(d, {}).update(vals)
+    return months, mats, data
+
+
+def boe():
+    def zkeys(ctx):
+        return [k for k, size, _ in ctx.list_keys(BOE_PREFIX + "curves/") if k.endswith(".zip")]
+
+    def sig(ctx):
+        return _keys_sig(ctx, [BOE_PREFIX + "curves/", BOE_PREFIX + "iadb/"], (".zip", ".csv.gz"))
+
+    def build(ctx):
+        keys = set(zkeys(ctx))
+        latest = {}
+        lk = BOE_PREFIX + "curves/latest-yield-curve-data.zip"
+        if lk in keys:
+            try:
+                lz = _zip.ZipFile(_io.BytesIO(ctx.get_bytes(lk)))
+                for nm in lz.namelist():
+                    for typ, pre in BOE_LATEST.items():
+                        if nm.startswith(pre) and nm.lower().endswith(".xlsx"):
+                            latest[typ] = lz.read(nm)
+            except Exception:  # noqa: BLE001
+                latest = {}
+        out = []
+        for base, typ, cat_name, label in BOE_CURVES:
+            dname, mname = BOE_FILES.get(base, ("%sddata.zip" % base, "%smonthedata.zip" % base))
+            for freq, fname, fword in (("d", dname, "daily"), ("m", mname, "month end")):
+                key = BOE_PREFIX + "curves/" + fname
+                books = []
+                if key in keys:
+                    try:
+                        z = _zip.ZipFile(_io.BytesIO(ctx.get_bytes(key)))
+                        books = [z.read(nm) for nm in sorted(z.namelist()) if nm.lower().endswith(".xlsx")]
+                    except Exception:  # noqa: BLE001
+                        books = []
+                if freq == "d" and typ in latest:
+                    books.append(latest[typ])
+                acc = {}                                  # (kind, short, maturity) -> {date: value}
+                for raw in books:
+                    try:
+                        bk = S.xlsx_book(raw, only=lambda s: s[:1].isdigit() and ("fwd" in s.lower() or "spot" in s.lower()))
+                    except Exception:  # noqa: BLE001
+                        continue
+                    for sname, rows in bk["sheets"].items():
+                        kind = "fwd" if "fwd" in sname.lower() else "spot"
+                        months, mats, data = boe_curve_sheet(rows, bk.get("date1904"))
+                        for j, m in mats.items():
+                            mm, mo = round(m, 3), months
+                            if mo and round(mm) % 12 == 0:            # 12, 24 ... months are the 1, 2 ... year points
+                                mm, mo = round(mm) // 12, False
+                            if freq == "d":
+                                if mo and round(mm) not in BOE_DAILY_MONTHS:
+                                    continue
+                                if not mo and not float(mm).is_integer():
+                                    continue
+                            sk = (kind, mo, float(mm))
+                            tgt = acc.setdefault(sk, {})
+                            for d, vals in data.items():
+                                if j in vals:
+                                    tgt[d] = vals[j]
+                    del bk
+                for (kind, months, m), pts in sorted(acc.items()):
+                    o = [[d, pts[d]] for d in sorted(pts)]
+                    if len(o) < 12:
+                        continue
+                    lab = _boe_label(m, months)
+                    word = "spot yield" if kind == "spot" else "instantaneous forward rate"
+                    if typ == "inflation":
+                        word = "implied spot inflation" if kind == "spot" else "implied forward inflation"
+                    out.append({"id": "%s.%s.%s.%s" % (typ, freq, kind, lab), "name": "%s %s, %s (%s)" % (label, word, _boe_label_name(m, months), fword),
+                                "unit": "Percent", "freq": "D" if freq == "d" else "M", "cat": "%s-%s" % (typ, "daily" if freq == "d" else "monthly"),
+                                "cat_name": "%s, %s" % (cat_name, fword), "obs": o})
+                del acc
+        ext = []
+        for k, size, _ in ctx.list_keys(BOE_PREFIX + "iadb/"):
+            if not k.endswith(".csv.gz"):
+                continue
+            code = k.rsplit("/", 1)[-1][:-7]
+            ds = []
+            try:
+                for row in _csv.reader(_io.StringIO(_gzip.decompress(ctx.get_bytes(k)).decode("utf-8", "replace"))):
+                    if len(row) >= 2:
+                        d = _boe_day(row[0])
+                        if d and P.num(row[1]) is not None:
+                            ds.append(d)
+            except Exception:  # noqa: BLE001
+                ds = []
+            nm, unit = BOE_IADB_NAMES.get(code, ("Bank of England database series %s" % code, None))
+            ds.sort()
+            ext.append({"id": "boe:%s" % code, "name": "%s (%s)" % (nm, code) if code in BOE_IADB_NAMES else nm, "unit": unit,
+                        "freq": None, "first": ds[0] if ds else None, "last": ds[-1] if ds else None, "n": len(ds) or None,
+                        "cat": "iadb", "cat_name": "Bank of England database (IADB)"})
+        note = ("Bank of England: the full UK yield curves (nominal and real gilts, implied inflation, SONIA OIS, and the bank liability curve until 2021), spot and forward, daily since "
+                "1979 at whole-year maturities and month end at every published maturity, read from the Bank's own curve archives, plus "
+                "the %d database (IADB) series the platform keeps." % len(ext))
+        return {"series": out, "ext": ext, "note": note}
+    return {"name": "Bank of England", "sig": sig, "build": build}
+
+
+ADAPTERS["boe"] = dict(boe(), need=300)

@@ -382,6 +382,30 @@ class T(unittest.TestCase):
         r = {x[0]: x for x in fs.j("data/library/x/defillama/list.json.gz")["rows"]}
         self.assertIn("lib:defillama/tvl.total", r)
 
+    def test_boe_curves_and_iadb(self):
+        sys.modules.pop("adapters", None)
+        import adapters as A
+        self.assertEqual(A._boe_day("02 Jan 1997"), "1997-01-02")
+        self.assertEqual(A._boe_label(6, True), "6m")
+        self.assertEqual(A._boe_label(10, False), "10y")
+        rows = [["years:", 0.5, 1, 10], [35065.0, 5.1, 5.2, "#VALUE!"], [35066.0, 5.0, 5.3, 6.0], ["bad"]]
+        months, mats, data = A.boe_curve_sheet(rows)
+        self.assertFalse(months)
+        self.assertEqual(mats, {1: 0.5, 2: 1, 3: 10})
+        self.assertEqual(data["1996-01-01"], {1: 5.1, 2: 5.2})
+        self.assertEqual(data["1996-01-02"][3], 6.0)
+        fs = FakeS3()
+        fs.o["data/warm/boe-full/iadb/IUDSOIA.csv.gz"] = gzip.compress(b"DATE,IUDSOIA\n02 Jan 1997,6.1\n03 Jan 1997,6.2\n")
+        E = engine(fs)
+        sys.modules.pop("adapters", None)
+        import adapters as A2
+        ctx = E.Ctx()
+        res = A2.ADAPTERS["boe"]["build"](ctx)
+        ext = res["ext"]
+        self.assertEqual(ext[0]["id"], "boe:IUDSOIA")
+        self.assertEqual((ext[0]["first"], ext[0]["last"], ext[0]["n"]), ("1997-01-02", "1997-01-03", 2))
+        self.assertIn("SONIA", ext[0]["name"])
+
     def test_census_tables(self):
         sys.modules.pop("adapters", None)
         import adapters as A
