@@ -34,9 +34,9 @@ BUCKET = "justhodl-dashboard-live"
 BASE = "https://justhodl.ai"
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
-NEW = ("bcb", "sec-midas", "finra", "snb", "census-us", "fed-board", "hk-data", "bea", "cmc")
+NEW = ("bcb", "sec-midas", "finra", "snb", "census-us", "fed-board", "hk-data", "bea", "cmc", "defillama", "deribit")
 WANT = {"bcb": "lib:bcb/sgs.433", "sec-midas": "lib:sec-midas/all.cancel_to_trade", "finra": "lib:finra/regsho.all.short_share",
-        "snb": "lib:snb/snbbipo.GFG", "cmc": "lib:cmc/global.total_market_cap"}
+        "snb": "lib:snb/snbbipo.GFG", "cmc": "lib:cmc/global.total_market_cap", "defillama": "lib:defillama/tvl.total", "deribit": "lib:deribit/dvol.btc.close"}
 REVIEWED = ("imf", "oecd", "bis", "cftc")
 LOOK = """() => { const n = s => document.querySelectorAll(s).length; const root = document.getElementById('dl-root') || document.body;
   const ids = [...document.querySelectorAll('#dl-list .dl-id, #dl-results .dl-id')].map(x => x.textContent);
@@ -110,16 +110,32 @@ def main():
         if not check(stt == 200 and len(d.get("obs") or []) > 100, "fred:DGS10 through the proxy: %s, %d points" % (stt, len(d.get("obs") or []))):
             raise SystemExit(1)
 
-        r.section("B0. provider series for CoinMarketCap and Hong Kong")
+        r.section("B0. DefiLlama and Deribit histories; provider series for CoinMarketCap, Hong Kong, DefiLlama, Deribit")
         ps_state, ps_index = "data/warm/provider-series/_state.json", "data/library/x/index.json"
 
         def age(key):
             return time.time() - s3.head_object(Bucket=BUCKET, Key=key)["LastModified"].timestamp()
 
+        t_chb = time.time()
+        lam.invoke(FunctionName="justhodl-crypto-history-bank", InvocationType="Event", Payload=b"{}")
+        chb = {}
+        while time.time() - t_chb < 16 * 60:
+            time.sleep(30)
+            try:
+                if age("data/crypto-history-bank.json") < time.time() - t_chb:
+                    chb = get("data/crypto-history-bank.json")
+                    break
+            except Exception:  # noqa: BLE001
+                pass
+        for k, v in (chb.get("sources") or {}).items():
+            r.log("crypto history %s: %s series (%s fresh), errors %s" % (k, v.get("series"), v.get("fresh"), v.get("errors")))
+            check((v.get("fresh") or 0) > 0, "%s history banked (%s series)" % (k, v.get("series")))
+        if not chb:
+            check(False, "crypto history bank did not finish in 16 minutes")
         while (age(ps_state) < 120 or float(get(ps_state).get("lease_until") or 0) > time.time()) and time.time() - t_start < 15 * 60:
             time.sleep(20)
         t1 = time.time()
-        lam.invoke(FunctionName="justhodl-provider-series", InvocationType="Event", Payload=json.dumps({"providers": ["cmc", "hk-data"]}).encode())
+        lam.invoke(FunctionName="justhodl-provider-series", InvocationType="Event", Payload=json.dumps({"providers": ["cmc", "hk-data", "defillama", "deribit"]}).encode())
         got = {}
         while time.time() - t1 < 15 * 60:
             time.sleep(30)
@@ -128,7 +144,7 @@ def main():
             except Exception:  # noqa: BLE001
                 continue
             stamp = datetime.fromtimestamp(t1 - 5, timezone.utc).isoformat()
-            got = {k: pv.get(k) or {} for k in ("cmc", "hk-data")}
+            got = {k: pv.get(k) or {} for k in ("cmc", "hk-data", "defillama", "deribit")}
             if all(str(v.get("built_at") or v.get("at") or "") > stamp or (v.get("status") == "error" and time.time() - t1 > 90) for v in got.values()):
                 break
         for k, v in got.items():
