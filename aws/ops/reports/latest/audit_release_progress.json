@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-13T01:47:31.724906+00:00",
+  "observed_at": "2026-12-13T01:47:36.914707+00:00",
   "runs": [
     {
       "id": 49052757504,
@@ -358,49 +358,49 @@
             {
               "number": 20,
               "name": "Bake engine directory (source references; availability unchecked)",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-13T01:47:21Z",
-              "completed_at": null
+              "completed_at": "2026-12-13T01:47:27Z"
             },
             {
               "number": 21,
               "name": "Preserve provider page source (offline; no live inventory snapshot)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-13T01:47:27Z",
+              "completed_at": "2026-12-13T01:47:27Z"
             },
             {
               "number": 22,
               "name": "Reskin legacy palette -> Amber (all pages; index+screener untouched)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-13T01:47:27Z",
+              "completed_at": "2026-12-13T01:47:27Z"
             },
             {
               "number": 23,
               "name": "Content-hash stamp ALL shared JS/CSS (html + dynamic in-JS refs)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-13T01:47:27Z",
+              "completed_at": "2026-12-13T01:47:28Z"
             },
             {
               "number": 24,
               "name": "Bake SEO layer (canonical/OG/description + sitemap)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-13T01:47:28Z",
+              "completed_at": "2026-12-13T01:47:28Z"
             },
             {
               "number": 25,
               "name": "Build complete producer-to-page data contracts",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-13T01:47:28Z",
               "completed_at": null
             },
             {
