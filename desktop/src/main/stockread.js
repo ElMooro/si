@@ -21,6 +21,8 @@ const CACHE_MS = 15 * 60 * 1000;
 const FLOWS_MS = 6 * 60 * 60 * 1000;
 const FLOWS_DOC = 'data/share-flows-desk/table.json';
 const FH_DOC = (t) => `data/warm/fundamentals-history/t/${t}.json.gz`;
+// The stock against its industry, its fund and the S&P 500 (justhodl-stock-compare, daily 23:40 UTC).
+const COMPARE_DOC = (t) => `data/stock-compare/t/${t}.json`;
 const SMART_DOC = (t) => `data/smart-money-footprints/t/${t}.json`;
 const BENCH = 'SPY';
 
@@ -200,6 +202,12 @@ function offExchangeRead(smart) {
   return { week: str(d.wk), off: round(off, 1), ats: round(ats, 1), retail: ats != null ? round(off - ats, 1) : null, atsChg: round(num(d.ats_pct_chg), 2), ats4w: round(num(d.ats_pct_4w), 1) };
 }
 
+// Pass the engine's read through when it is about this ticker; the renderer shows it as it stands.
+function compareRead(doc, t) {
+  if (!doc || typeof doc !== 'object' || str(doc.t).toUpperCase() !== t || !doc.verdict) return null;
+  return doc;
+}
+
 function build(t, kind, parts) {
   const smart = parts.smart || null;
   const sec = smart && str(smart.sec), ind = smart && str(smart.ind);
@@ -211,6 +219,7 @@ function build(t, kind, parts) {
     fundamentals: kind === 'stock' ? fundamentalsRead(parts.fh, parts.flow, parts.bars && parts.bars.length ? parts.bars[parts.bars.length - 1].c : null) : null,
     issuance: kind === 'stock' ? issuanceRead(parts.flow, parts.flowsDay) : null,
     offExchange: offExchangeRead(smart),
+    compare: kind === 'stock' ? compareRead(parts.compare, t) : null,
   };
 }
 
@@ -265,15 +274,16 @@ class StockRead {
     const parts = { bars, bench: t === BENCH ? bars : bench, smart };
     if (kind === 'stock') {
       const fund = industryFund(smart && smart.sec, smart && smart.ind, t);
-      const [fh, flows, fundBars, fundSmart] = await Promise.all([
+      const [fh, flows, fundBars, fundSmart, compare] = await Promise.all([
         this.doc(FH_DOC(t)), this.flowsMap(),
         fund ? this.barsFor(fund.t) : null, fund ? this.doc(SMART_DOC(fund.t)) : null,
+        this.doc(COMPARE_DOC(t)),
       ]);
-      Object.assign(parts, { fh, flow: flows.map.get(t) || null, flowsDay: flows.day, fundBars, fundSmart });
+      Object.assign(parts, { fh, flow: flows.map.get(t) || null, flowsDay: flows.day, fundBars, fundSmart, compare });
     }
     if (this.want !== want) return null;
     const next = build(t, kind, parts);
-    if (!next.price && !next.industry && !next.fundamentals && !next.issuance && !next.offExchange) { this.current = { symbol: t, kind, empty: true }; this.onChange(this.current); return this.current; }
+    if (!next.price && !next.industry && !next.fundamentals && !next.issuance && !next.offExchange && !next.compare) { this.current = { symbol: t, kind, empty: true }; this.onChange(this.current); return this.current; }
     this.current = next;
     this.onChange(next);
     return next;
@@ -286,4 +296,4 @@ class StockRead {
   }
 }
 
-module.exports = { StockRead, build, priceRead, industryRead, industryFund, fundamentalsRead, issuanceRead, offExchangeRead, flowsIndex, relative, cellVal, INDUSTRY_ETF, SECTOR_ETF, FLOWS_DOC, FH_DOC };
+module.exports = { StockRead, build, priceRead, industryRead, industryFund, fundamentalsRead, issuanceRead, offExchangeRead, compareRead, flowsIndex, relative, cellVal, INDUSTRY_ETF, SECTOR_ETF, FLOWS_DOC, FH_DOC, COMPARE_DOC };

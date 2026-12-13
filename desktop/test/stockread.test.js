@@ -93,3 +93,20 @@ test('StockRead.show fetches bars, the smart doc and, for a stock, its filings a
   assert.strictEqual(pushed, r);
   assert.strictEqual(await sr.show('BTCUSDT') === null || (await sr.show('BTCUSDT')) === null, true);
 });
+
+test('the stock compare read is fetched for a stock and kept only when it is about that ticker', async () => {
+  const CMP = require('./fixtures-stockcompare.json');
+  assert.strictEqual(S.compareRead(CMP, 'NVDA'), CMP);
+  assert.strictEqual(S.compareRead(CMP, 'AMD'), null);
+  assert.strictEqual(S.compareRead({ t: 'NVDA' }, 'NVDA'), null);
+  assert.strictEqual(S.COMPARE_DOC('NVDA'), 'data/stock-compare/t/NVDA.json');
+  const bars = proxyBars(line(300, 100, 0.4));
+  const docs = { 'data/smart-money-footprints/t/NVDA.json': FX.smart, [S.FLOWS_DOC]: FX.flows, [S.FH_DOC('NVDA')]: FX.fh, [S.COMPARE_DOC('NVDA')]: CMP };
+  const sr = new S.StockRead({ fetchDoc: async (p) => docs[p] || null, fetchJson: async () => bars, proxy: 'http://x', log: () => {} });
+  const r = await sr.show('NVDA');
+  assert.strictEqual(r.compare.verdict.choice, CMP.verdict.choice);
+  assert.deepStrictEqual(Object.keys(r.compare.shares.windows).sort(), ['m1', 'm6', 'q1', 'w1', 'y1']);
+  delete docs[S.COMPARE_DOC('NVDA')];
+  sr.docs.clear();
+  assert.strictEqual((await sr.show('NVDA')).compare, null);
+});

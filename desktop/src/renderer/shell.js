@@ -270,7 +270,7 @@ const pct1 = (v, plus) => (v == null ? '–' : `${plus && v > 0 ? '+' : v < 0 ? 
 const ptsTxt = (v) => (v == null ? '–' : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toFixed(1)} pts`);
 const toneOf = (v, good, bad) => (v == null ? '' : v >= good ? 'up' : v <= bad ? 'dn' : '');
 function cellsHtml(cells, cols) {
-  return `<div class="src${cols === 3 ? ' c3' : ''}">${cells.filter(Boolean).map(([k, v, cls, tip]) => `<span class="srcc" title="${esc(tip || '')}"><em>${esc(k)}</em><b class="${cls || ''}">${esc(v)}</b></span>`).join('')}</div>`;
+  return `<div class="src${cols === 3 ? ' c3' : cols === 5 ? ' c5' : cols === 2 ? ' c2' : ''}">${cells.filter(Boolean).map(([k, v, cls, tip]) => `<span class="srcc" title="${esc(tip || '')}"><em>${esc(k)}</em><b class="${cls || ''}">${esc(v)}</b></span>`).join('')}</div>`;
 }
 function rangeHtml(p) {
   const r = p.range;
@@ -281,10 +281,93 @@ function rangeHtml(p) {
   return `<div class="srr" title="${esc(tip)}"><span>${esc(String(r.lo))}</span><div class="srrt">${mark(r.ma200, 'm200', '200-day ' + r.ma200)}${mark(r.ma50, 'm50', '50-day ' + r.ma50)}${mark(p.last, 'px', 'Last ' + p.last)}</div><span>${esc(String(r.hi))}</span></div>` +
     `<div class="srleg"><i class="px"></i>price <i class="m50"></i>50-day <i class="m200"></i>200-day, on its 52-week range</div>`;
 }
+// The stock against its industry, its industry fund and the S&P 500 (data/stock-compare/t/<T>.json).
+const cap1 = (x) => { x = String(x || ''); return x.charAt(0).toUpperCase() + x.slice(1); };
+const HOLD_TONE = { stock: 'good', fund: 'warn', sp500: 'none' };
+function compareVerdictHtml(c) {
+  const v = c && c.verdict;
+  if (!v) return '';
+  const name = v.choice === 'stock' ? c.t : v.hold;
+  const lst = (arr, tone) => (arr || []).slice(0, 4).map(x => `<div class="mks tone-${tone}">${esc(cap1(x))}</div>`).join('');
+  const tip = `Stock against its fund: ${v.stock_score >= 0 ? '+' : ''}${v.stock_score} from ${v.measures.stock_vs_fund} measures. Fund against the S&P 500: ${v.fund_score >= 0 ? '+' : ''}${v.fund_score} from ${v.measures.fund_vs_sp500}.\n${v.caveat}\nScored after the close of ${c.as_of}.`;
+  let h = `<div class="srh" title="${esc(tip)}"><span>Stock, fund or S&amp;P 500</span><span class="mkt tone-${HOLD_TONE[v.choice] || 'none'}">${esc(name)}</span></div>`;
+  h += `<div class="srl srv" title="${esc(tip)}">${esc(v.line)}</div>`;
+  const pro = lst(v.for_stock, 'good'), con = lst(v.against_stock, 'bad');
+  if (pro || con) h += `<div class="mksh">${esc(c.t)} against ${esc((c.fund && c.fund.t) || 'its fund')}</div>${pro}${con}`;
+  const fp = lst(v.for_fund, 'good'), fc = lst(v.against_fund, 'bad');
+  if ((fp || fc) && c.fund) h += `<div class="mksh">${esc(c.fund.t)} against the S&amp;P 500</div>${fp}${fc}`;
+  h += `<div class="srl quiet">${esc(v.caveat)}</div>`;
+  return h;
+}
+const WIN_KEYS = [['w1', '1 wk'], ['m1', '1 mo'], ['q1', '1 qtr'], ['m6', '6 mo'], ['y1', '1 yr']];
+function shareWindowsHtml(c) {
+  const sh = c && c.shares;
+  if (!sh || !sh.windows) return '';
+  const cells = WIN_KEYS.map(([k, label]) => {
+    const v = sh.windows[k], fresh = sh.new_count_in ? sh.new_count_in[k] : null;
+    const base = sh.base && sh.base[k];
+    const tip = v == null ? 'No filed count that far back' : `Shares outstanding against the count ${k === 'w1' || k === 'm1' ? 'known ' + label.replace('1 ', 'a ') + ' ago' : 'at ' + base}` + (fresh === false ? '. No newer count was filed in that time.' : '.');
+    const txt = v == null ? '–' : fresh === false ? 'no new count' : `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(v).toFixed(2)}%`;
+    return [label, txt, v == null || fresh === false ? '' : v < -0.25 ? 'up' : v > 0.25 ? 'dn' : '', tip];
+  });
+  const nw = sh.newest || {};
+  return cellsHtml(cells, 5) + `<div class="srl quiet" title="${esc(sh.note || '')}">Newest count ${nw.count ? (nw.count / 1e6).toLocaleString('en-US', { maximumFractionDigits: 0 }) + 'M' : '–'} at ${esc(nw.end || '–')}, filed ${esc(nw.filed || '–')}. Up means dilution, down means buybacks.</div>`;
+}
+function vsCell(c, key, label, kind, tip, lowerIsBetter) {
+  const x = (c.vs_industry || {})[key];
+  if (!x) return null;
+  const [mine, theirs, gap] = x;
+  const f = (v) => (v == null ? '–' : kind === 'ratio' ? v.toFixed(1) : pct1(v, kind === 'growth'));
+  const g = gap == null ? '' : kind === 'ratio' ? ` (${gap > 0 ? '+' : gap < 0 ? '−' : '±'}${Math.abs(gap).toFixed(0)}%)` : ` (${ptsTxt(gap)})`;
+  const good = gap == null ? '' : lowerIsBetter ? (gap <= -15 ? 'up' : gap >= 30 ? 'dn' : '') : (gap >= 5 ? 'up' : gap <= -5 ? 'dn' : '');
+  return [label, `${f(mine)} vs ${f(theirs)}`, good, `${tip}. ${c.t} ${f(mine)}, ${c.group.level} ${f(theirs)}${g}.`];
+}
+function compareIndustryHtml(c) {
+  if (!c || !c.industry_avg) return '';
+  const a = c.industry_avg, rk = c.rank || {}, g = c.group || {};
+  const lead = rk.leader ? 'a leader' : rk.rank && rk.of && rk.rank > rk.of * 0.5 ? 'in the smaller half' : 'mid pack';
+  const tip = `${a.n} stocks in the ${g.name} ${g.level}, worth ${usd(a.cap)} together. The average is the ${g.level}'s stocks combined: total value over total earnings or sales, the way a fund that holds them by size adds up.`;
+  let h = `<div class="srh" title="${esc(tip)}"><span>Against its ${esc(g.level)}</span><em>${esc(g.name)}</em></div>`;
+  h += `<div class="srl"><b>${esc(cap1(c.size || ''))}</b>, number ${rk.rank || '–'} of ${rk.of || '–'} by value (${rk.share_pct != null ? rk.share_pct + '% of the ' + esc(g.level) + "'s value" : '–'}): ${lead}</div>`;
+  h += cellsHtml([
+    vsCell(c, 'pe', 'P/E', 'ratio', 'Price over earnings, last four quarters', true),
+    vsCell(c, 'ps', 'P/S', 'ratio', 'Market value over sales, last four quarters', true),
+    vsCell(c, 'pfcf', 'P/FCF', 'ratio', 'Market value over free cash flow, last four quarters', true),
+    vsCell(c, 'rev_growth', 'Sales 12m', 'growth', 'Sales growth, last four quarters against the four before'),
+    vsCell(c, 'eps_q_yoy', 'EPS qtr', 'growth', 'Latest quarter EPS against a year before; the industry figure is the median stock'),
+    vsCell(c, 'net', 'Margin', 'pct', 'Net margin'),
+    vsCell(c, 'ret_m6', 'Return 6m', 'growth', 'Price return over 6 months; the industry figure is weighted by size'),
+    vsCell(c, 'ret_y1', 'Return 1y', 'growth', 'Price return over a year; the industry figure is weighted by size'),
+  ], 2);
+  const peers = (c.peers || []).map(p => `<button class="srp" data-chart="${esc(p.t)}" title="${esc(`${p.n}: ${usd(p.mcap)}; P/E ${p.pe != null ? p.pe : '–'}, P/S ${p.ps != null ? p.ps : '–'}, sales ${pct1(p.rev_growth, true)}, margin ${pct1(p.net)}, 1 year ${pct1(p.y1, true)}, shares ${pct1(p.sh_y1, true)}. Click to open its chart.`)}"><b>${esc(p.t)}</b><span>${esc(usd(p.mcap))}</span><span class="${p.y1 == null ? '' : p.y1 >= 0 ? 'up' : 'dn'}">${esc(pct1(p.y1, true))}</span></button>`).join('');
+  if (peers) h += `<div class="mksh">Largest peers, 1-year return</div><div class="srps">${peers}</div>`;
+  const F = c.fund;
+  if (F && F.vs_sp500) h += `<div class="srl" title="The fund's return minus the S&amp;P 500's (SPY) over the same days">${esc(F.t)} against the S&amp;P 500: 1 month ${ptsTxt(F.vs_sp500.m1)}, 6 months ${ptsTxt(F.vs_sp500.m6)}, 1 year ${ptsTxt(F.vs_sp500.y1)}${F.trend ? '; ' + esc(F.trend.label === 'up' ? 'rising' : F.trend.label === 'down' ? 'falling' : 'sideways') : ''}</div>`;
+  if (c.vs_fund) h += `<div class="srl" title="${esc(c.t)}'s return minus its fund's">${esc(c.t)} against ${esc((F && F.t) || 'its fund')}: 6 months ${ptsTxt(c.vs_fund.m6)}, 1 year ${ptsTxt(c.vs_fund.y1)}</div>`;
+  return h;
+}
+function compareRetailHtml(c) {
+  const r = c && c.retail;
+  if (!r || !r.read) return '';
+  const tone = /rising/.test(r.read.level) ? 'warn' : r.read.level === 'falling' ? 'none' : 'none';
+  let h = `<div class="srh" title="${esc(r.read.note + '\n' + r.sources)}"><span>Retail attention</span><span class="mkt tone-${tone}">${esc(r.read.level)}</span></div>`;
+  h += `<div class="srl">${esc(r.read.line)}</div>`;
+  h += (r.read.parts || []).map(x => `<div class="mks">${esc(cap1(x))}</div>`).join('');
+  const w = r.wikipedia && r.wikipedia.weekly;
+  if (w && w.length > 8) {
+    const vals = w.map(x => x[1] || 0), mx = Math.max(...vals) || 1;
+    const bars = vals.map((v, i) => `<i style="height:${Math.max(4, v / mx * 100).toFixed(0)}%" title="${esc('Week of ' + w[i][0] + ': ' + Math.round(v).toLocaleString() + ' views a day')}"></i>`).join('');
+    h += `<div class="mksh">Wikipedia views a day, weekly, past year</div><div class="srspark">${bars}</div>`;
+  }
+  h += `<div class="srl quiet">${esc(r.read.note)}</div>`;
+  return h;
+}
 function stockReadHtml(b) {
   const R = S.stockRead;
   if (!R || R.symbol !== b.symbol || R.empty) return '';
   let h = '';
+  const CMP = R.compare;
+  if (CMP) h += compareVerdictHtml(CMP);
   const p = R.price;
   if (p) {
     const tr = p.trend;
@@ -333,11 +416,14 @@ function stockReadHtml(b) {
       ['Margin', pct1(F.net), toneOf(F.net, 15, 0), `Net margin, latest quarter. Gross ${pct1(F.gross)}, operating ${pct1(F.operating)}.`],
     ]);
   }
+  if (CMP) h += compareIndustryHtml(CMP);
   const Q = R.issuance;
+  if (!Q && CMP && CMP.shares && CMP.shares.windows) h += `<div class="srh"><span>Share count</span>${CMP.shares.read ? `<span class="mkt tone-${/buy/.test(CMP.shares.read) ? 'good' : /dilut/.test(CMP.shares.read) ? 'bad' : 'warn'}">${esc(sentenceCase(CMP.shares.read))}</span>` : ''}</div>` + shareWindowsHtml(CMP);
   if (Q) {
     const tone = /SHRINK|BUYBACK/i.test(Q.read) ? 'good' : /DILUT|ISSU/i.test(Q.read) ? 'bad' : 'warn';
     const tip = `Share count and cash returned, from SEC filings through ${Q.through} (filed ${Q.filed}). Yields at the ${Q.priceDay} price. Click for the share flows desk.` + (Q.suspect ? ' The desk flags this company\'s figures as suspect.' : '');
     h += `<button class="srh srb" data-href="/share-flows-desk.html?t=${esc(b.symbol)}" title="${esc(tip)}"><span>Share count</span>${Q.read ? `<span class="mkt tone-${tone}">${esc(sentenceCase(Q.read))}</span>` : ''}</button>`;
+    if (CMP) h += shareWindowsHtml(CMP);
     h += cellsHtml([
       ['Shares 1y', pct1(Q.shYoy, true), Q.shYoy == null ? '' : Q.shYoy < -0.5 ? 'up' : Q.shYoy > 0.5 ? 'dn' : '', `Share count change over a year (3-year yearly rate ${pct1(Q.sh3y, true)})`],
       ['Buybacks', usd(Q.buyback), '', 'Last twelve months'],
@@ -349,6 +435,7 @@ function stockReadHtml(b) {
     const ins = [Q.insiderBuy ? `insiders bought ${usd(Q.insiderBuy)}${Q.insiderBuyers ? ' (' + Q.insiderBuyers + ')' : ''}` : '', Q.insiderSell ? `sold ${usd(Q.insiderSell)}${Q.insiderSellers ? ' (' + Q.insiderSellers + ')' : ''}` : ''].filter(Boolean).join(', ');
     if (ins) h += `<div class="srl" title="Open-market insider trades (SEC Form 4) counted by the share flows desk">${esc(ins.charAt(0).toUpperCase() + ins.slice(1))}</div>`;
   }
+  if (CMP) h += compareRetailHtml(CMP);
   const O = R.offExchange;
   if (O) {
     const tip = `FINRA's weekly figures for the week of ${O.week}: ${O.off}% of the volume traded away from the exchanges. Dark pools (ATS) took ${O.ats}% (4-week average ${O.ats4w}%), so about ${O.retail}% filled with off-exchange market makers, where most retail orders go. FINRA does not say whether this volume was buying or selling.`;
@@ -589,7 +676,7 @@ document.addEventListener('click', (e) => {
   if (wsr) { if (tgt.closest('.wsx')) jh.removeWorkspace(wsr.dataset.ws); else jh.openWorkspace(wsr.dataset.ws); return; }
   const sbt = tgt.closest('.sbt[data-sboard]');
   if (sbt) { S.prefs.smBoard = sbt.dataset.sboard; jh.setBoard(sbt.dataset.sboard); renderSidebar(); return; }
-  const mkh = tgt.closest('.mkh[data-chart], .srb[data-chart], .ev[data-chart]');
+  const mkh = tgt.closest('.mkh[data-chart], .srb[data-chart], .srp[data-chart], .ev[data-chart]');
   if (mkh) { jh.newChart(mkh.dataset.chart); return; }
   const srb = tgt.closest('.srb[data-href]');
   if (srb) { jh.open({ type: 'page', href: srb.dataset.href }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
