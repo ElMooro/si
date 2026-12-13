@@ -17,7 +17,10 @@ SWING_W = 5             # a swing high/low is the extreme of +/- 5 sessions
 PEAK_TOL = 0.04         # two tops or bottoms within 4% are "the same level"
 VALLEY_MIN = 0.06       # at least a 6% move between them
 SEP_MIN, SEP_MAX = 10, 120
-RECENT = 60             # the second top/bottom inside the last 60 sessions
+RECENT = 60             # kept for callers
+SECOND_MAX = 40         # the second top/bottom inside the last 40 sessions
+BREAK_MAX = 20          # a confirmed pattern counts while the break is at most 20 sessions old
+PAST_MAX = 0.08         # ...and price is no more than 8% past the middle line
 LEVEL_TOL = 0.025       # touches of a ceiling/floor within 2.5% of each other
 LOOKBACK = 252          # one year of sessions
 
@@ -105,7 +108,7 @@ def double_pattern(closes, kind):
     for a in range(len(ext)):
         for b in range(a + 1, len(ext)):
             i1, i2 = ext[a], ext[b]
-            if not (SEP_MIN <= i2 - i1 <= SEP_MAX) or i2 < n - RECENT:
+            if not (SEP_MIN <= i2 - i1 <= SEP_MAX) or i2 < n - SECOND_MAX:
                 continue
             p1, p2 = closes[i1], closes[i2]
             if abs(p2 - p1) / p1 > PEAK_TOL:
@@ -122,11 +125,22 @@ def double_pattern(closes, kind):
             after = closes[i2 + 1:]
             if after and (min(after) < min(p1, p2) * (1 - PEAK_TOL) if kind == "bottom" else max(after) > max(p1, p2) * (1 + PEAK_TOL)):
                 continue
-            status = "CONFIRMED" if sgn * (closes[-1] - line) > 0 else "FORMED"
+            past = sgn * (closes[-1] - line) / line          # > 0: price has gone through the middle line
+            broke_at = next((j for j in range(i2 + 1, n) if sgn * (closes[j] - line) > 0), None)
+            if past > 0:
+                # live only while the break is fresh and price hasn't already run far past the line
+                if broke_at is None or n - 1 - broke_at > BREAK_MAX or past > PAST_MAX:
+                    continue
+                status = "CONFIRMED"
+            else:
+                if broke_at is not None:                    # went through the line and fell back: no longer clean
+                    continue
+                status = "FORMED"
             q = _quality(p1, p2, depth)
             if best is None or q > best["quality"] or (q == best["quality"] and status == "CONFIRMED"):
                 best = {"status": status, "first": p1, "second": p2, "line": line, "depth_pct": depth * 100, "quality": q,
-                        "first_ago": n - 1 - i1, "second_ago": n - 1 - i2, "to_line_pct": pct(line, closes[-1])}
+                        "first_ago": n - 1 - i1, "second_ago": n - 1 - i2, "past_line_pct": past * 100,
+                        "broke_ago": None if broke_at is None else n - 1 - broke_at}
     if best:
         return best
     # about to form: a first bottom/top, a real move away from it, and price now back within 4% of it and heading there
@@ -172,11 +186,11 @@ def level(bars, kind):
         first = min(p[0] for p in group)
         tail = closes[first:]
         if kind == "ceiling":
-            if c > lv * (1 + LEVEL_TOL) or max(tail) > lv * (1 + LEVEL_TOL):
+            if c > lv * 1.003 or max(tail) > lv * (1 + LEVEL_TOL):
                 continue
             dist = (lv - c) / c * 100.0
         else:
-            if c < lv * (1 - LEVEL_TOL) or min(tail) < lv * (1 - LEVEL_TOL):
+            if c < lv * 0.997 or min(tail) < lv * (1 - LEVEL_TOL):
                 continue
             dist = (c - lv) / c * 100.0
         if best is None or dist < best["dist_pct"]:
@@ -238,6 +252,12 @@ def row(s, meta, value, note):
 LIST_N = 15
 
 
+def _dump_note(s, k):
+    other = {"d1": [("week", "w1"), ("month", "m1")], "w1": [("day", "d1"), ("month", "m1")],
+             "m1": [("week", "w1"), ("3 months", "m3")]}[k]
+    return ", ".join(f"{lab} {s[f]:+.1f}%" for lab, f in other if s.get(f) is not None)
+
+
 def screens(reads, meta):
     """reads: stock_read outputs for the big S&P 500 members. Returns {screen_id: {title, why, rows}}."""
     R = [s for s in reads if s]
@@ -249,7 +269,7 @@ def screens(reads, meta):
     for k, lab, word in (("d1", "day", "today"), ("w1", "week", "this week"), ("m1", "month", "this month")):
         xs = sorted([s for s in R if s[k] is not None and s[k] < 0], key=lambda s: s[k])
         put("dump_" + k, f"Dumping this {lab}", f"Biggest falls {word} among the largest S&P 500 stocks.",
-            [row(s, meta, f"{s[k]:+.1f}%", f"{lab} {s[k]:+.1f}%, month {s['m1']:+.1f}%" if s["m1"] is not None else "") for s in xs])
+            [row(s, meta, f"{s[k]:+.1f}%", _dump_note(s, k)) for s in xs])
     lows = sorted([s for s in R if s["range"]["above_lo"] is not None and s["range"]["above_lo"] <= 5], key=lambda s: s["range"]["above_lo"])
     put("lows", "At their lows", "Within 5% of their lowest price in a year.",
         [row(s, meta, f"{s['range']['above_lo']:.1f}% above low", f"{s['range']['off_hi']:.0f}% under its year high") for s in lows])
@@ -281,18 +301,20 @@ def screens(reads, meta):
         def note(p):
             if p["status"] == "ABOUT":
                 return f"{p['to_first_pct']:.1f}% from the first {'low' if kind == 'bottom' else 'high'} of {p['first']:.2f}, {p['first_ago']} sessions ago"
-            return f"line {p['line']:.2f} ({p['to_line_pct']:+.1f}% away), move between {p['depth_pct']:.0f}%, quality {p['quality']}"
+            if p["status"] == "CONFIRMED":
+                return f"went through {p['line']:.2f} {p['broke_ago']} sessions ago, now {p['past_line_pct']:.1f}% past it; move between {p['depth_pct']:.0f}%"
+            return f"{-p['past_line_pct']:.1f}% to go to the line at {p['line']:.2f}; second {'low' if kind == 'bottom' else 'high'} {p['second_ago']} sessions ago"
         put("dbl_" + kind, title, why, [dict(row(s, meta, word[s["dbl_" + kind]["status"]], note(s["dbl_" + kind])), status=s["dbl_" + kind]["status"]) for s in xs])
-    ce = sorted([s for s in R if s["ceiling"] and s["ceiling"]["dist_pct"] <= 3], key=lambda s: s["ceiling"]["dist_pct"])
+    ce = sorted([s for s in R if s["ceiling"] and s["ceiling"]["dist_pct"] <= 3], key=lambda s: max(s["ceiling"]["dist_pct"], 0))
     put("ceiling", "Near a ceiling", "Price within 3% under a level it has failed to get through at least 3 times in the past year.",
-        [row(s, meta, f"{s['ceiling']['dist_pct']:.1f}% under", f"ceiling {s['ceiling']['level']:.2f}, turned back {s['ceiling']['touches']} times") for s in ce])
+        [row(s, meta, "at the ceiling" if s['ceiling']['dist_pct'] <= 0.2 else f"{s['ceiling']['dist_pct']:.1f}% under", f"ceiling {s['ceiling']['level']:.2f}, turned back {s['ceiling']['touches']} times") for s in ce])
 
     def floor_ok(s):
         f, dd = s["floor"], s.get("down_days")
         return f and f["dist_pct"] <= 6 and dd and dd["capture"] is not None and dd["capture"] <= 0.6
     fl = sorted([s for s in R if floor_ok(s)], key=lambda s: (s["down_days"]["capture"], s["floor"]["dist_pct"]))
     put("floor", "With a floor under them", "A level it has held at least 3 times in the past year, within 6% below, and it gave up little on the market's bad days.",
-        [row(s, meta, f"{s['floor']['dist_pct']:.1f}% above floor",
+        [row(s, meta, "on the floor" if s['floor']['dist_pct'] <= 0.2 else f"{s['floor']['dist_pct']:.1f}% above floor",
              f"floor {s['floor']['level']:.2f} held {s['floor']['touches']} times; on SPY's {s['down_days']['days']} worst days it moved {s['down_days']['stock_pct']:+.1f}% vs {s['down_days']['spy_pct']:+.1f}%")
          for s in fl])
     return out
