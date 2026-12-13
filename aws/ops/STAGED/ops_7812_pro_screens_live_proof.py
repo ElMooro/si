@@ -40,7 +40,7 @@ LOOK = """(box) => { const st = document.getElementById('ps-status'); const b = 
     warns: [...document.querySelectorAll('.ps-warn')].map(w => w.innerText.slice(0, 160)),
     rows: rows.length, first: rows.length ? rows[0].innerText.replace(/\\s+/g, ' ').slice(0, 160) : (b ? b.innerText.replace(/\\s+/g, ' ').slice(0, 160) : null),
     svgs: [...document.querySelectorAll('#ps-host svg')].filter(s => s.querySelectorAll('rect,path,circle,line').length >= 3).length,
-    tables: document.querySelectorAll('#ps-host table').length, bars: document.querySelectorAll('#ps-host .ps-bars > div').length,
+    tables: document.querySelectorAll('#ps-host table').length, bars: document.querySelectorAll('#ps-host .ps-track i').length,
     specials: document.querySelectorAll('#ps-host .ps-chip').length,
     wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }"""
 
