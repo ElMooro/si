@@ -25,7 +25,7 @@
   var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var STATES = ['DUMPING', 'FALLING', 'MIXED', 'RISING', 'BOOMING'];
   var PLAIN = { BOOMING: 'Booming', RISING: 'Rising', MIXED: 'Mixed', FALLING: 'Falling', DUMPING: 'Dumping' };
-  var SC = { BOOMING: '#3fb68b', RISING: '#8fd1b4', MIXED: '#6a6455', FALLING: '#e3a598', DUMPING: '#d9604c' };
+  var SC = { BOOMING: '#1fa463', RISING: '#a6dcb8', MIXED: '#6a6455', FALLING: '#f2b48c', DUMPING: '#d1432f' };
   var C = { good: '#5cc8a8', bad: '#e07a6a', line: '#e8e2d4', grid: '#2B2820', band: '#5a5444', a200: '#8fb3e8', acc: '#F0B429' };
   var TIER = { DM: 'Developed', EM: 'Emerging', FM: 'Frontier' };
   var WAVE = 40, LEAN = 15;
@@ -53,7 +53,7 @@
     var out = '<span class="wi-stack" role="img" aria-label="' + STATES.map(function (s) { return (counts[s] || 0) + ' ' + PLAIN[s].toLowerCase(); }).join(', ') + '">';
     STATES.forEach(function (s) {
       var k = counts[s] || 0; if (!k) return;
-      out += '<i style="width:' + (100 * k / n).toFixed(2) + '%;background:' + SC[s] + '" title="' + k + ' ' + PLAIN[s].toLowerCase() + '">' + (k / n >= 0.08 ? k : '') + '</i>';
+      out += '<i class="wi-s-' + s.toLowerCase() + '" style="width:' + (100 * k / n).toFixed(2) + '%;background:' + SC[s] + '" title="' + k + ' ' + PLAIN[s].toLowerCase() + '">' + (k / n >= 0.08 ? k : '') + '</i>';
     });
     return out + '</span>';
   }
@@ -72,7 +72,7 @@
         '<span class="wi-a200">' + (isNum(b.a200) ? b.a200.toFixed(0) + '%' : '–') + '</span></button>';
     }
     return head + rows.map(function (g) { return row(g, false); }).join('') + (world ? row(world, true) : '') + '</div>' +
-      '<div class="wi-key">' + STATES.slice().reverse().map(function (s) { return '<span><i style="background:' + SC[s] + '"></i>' + PLAIN[s] + '</span>'; }).join('') + '</div>';
+      '<div class="wi-key">' + STATES.slice().reverse().map(function (s) { return '<span><i class="wi-s-' + s.toLowerCase() + '" style="background:' + SC[s] + '"></i>' + PLAIN[s] + '</span>'; }).join('') + '</div>';
   }
 
   function tilesHtml(D) {
@@ -148,7 +148,7 @@
       var yr = weeks[i].slice(0, 4); if (yr === lastYr) return; lastYr = yr;
       var step = n > 900 ? 4 : n > 400 ? 2 : 1;
       if (+yr % step) return;
-      o.push('<line x1="' + X(k).toFixed(1) + '" x2="' + X(k).toFixed(1) + '" y1="' + top + '" y2="' + (H - 22) + '" stroke="' + C.grid + '" opacity="0.6"/><text x="' + X(k).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="wi-ax">' + yr + '</text>');
+      o.push('<line x1="' + X(k).toFixed(1) + '" x2="' + X(k).toFixed(1) + '" y1="' + top + '" y2="' + (H - 22) + '" stroke="' + C.grid + '" opacity="0.6"/><text x="' + X(k).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="wi-ax wi-yr">' + yr + '</text>');
     });
     o.push('<line class="wi-cur" x1="0" x2="0" y1="' + top + '" y2="' + (H - 22) + '" stroke="#8a836f" stroke-width="1" visibility="hidden"/>');
     o.push('<rect class="wi-hit" x="' + L + '" y="' + top + '" width="' + (W - L - R) + '" height="' + (H - top - 22) + '" fill="transparent" data-l="' + L + '" data-w="' + (W - L - R) + '" data-vw="' + W + '"/>');
@@ -264,7 +264,7 @@
     o.push('<text x="' + (L + 4) + '" y="' + (yb - 6) + '" class="wi-ax">change from a year before</text>');
     var ly = yoy.filter(isNum).pop(); if (isNum(ly)) o.push('<text x="' + (W - R + 6) + '" y="' + (YB(ly) + 4).toFixed(1) + '" class="wi-val ' + (ly >= 0 ? 'wi-g' : 'wi-r') + '">' + pct(ly, 0) + '</text>');
     var lastYr = '', step = n > 900 ? 4 : n > 400 ? 2 : 1;
-    keep.forEach(function (i, k) { var yr = weeks[i].slice(0, 4); if (yr === lastYr) return; lastYr = yr; if (+yr % step) return; o.push('<text x="' + X(k).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="wi-ax">' + yr + '</text>'); });
+    keep.forEach(function (i, k) { var yr = weeks[i].slice(0, 4); if (yr === lastYr) return; lastYr = yr; if (+yr % step) return; o.push('<text x="' + X(k).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="wi-ax wi-yr">' + yr + '</text>'); });
     return o.join('') + '</svg>';
   }
 
