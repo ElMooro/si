@@ -671,7 +671,7 @@ function sectorsSectionHtml() {
     const w = v == null ? 0 : Math.round(Math.abs(v) / top * 50);
     const inner = span.id === '21' && r.inner ? `${r.inner.t} ${pts(r.inner.ex)} pts vs ${r.t} this month` : '';
     const tip = [`${r.t} · ${r.name}`, v == null ? `No reading for ${span.words}.` : `${pts(v)} percentage points against SPY over ${span.words}`, inner, r.close != null ? `Last close ${r.close}` : '', 'Click to open its chart. Ctrl+click for the sector research page.'].filter(Boolean).join('\n');
-    return `<button class="sb sxw tone-${tone}" data-chart="${esc(r.t)}" data-href="${esc(X.href)}" title="${esc(tip)}"><i></i><span class="st">${esc(r.t)}</span><span class="sn">${esc(r.name)}</span>` +
+    return `<button class="sb sx tone-${tone}" data-chart="${esc(r.t)}" data-href="${esc(X.href)}" title="${esc(tip)}"><i></i><span class="st">${esc(r.t)}</span><span class="sn">${esc(r.name)}</span>` +
       `<span class="sv">${v == null ? '' : esc(pts(v))}</span><span class="sxbar"><b class="${v != null && v < 0 ? 'neg' : 'pos'}" style="width:${w}%"></b></span></button>`;
   }).join('');
   const head = `<div class="wsub quiet">Against the S&amp;P 500, in percentage points</div>`;

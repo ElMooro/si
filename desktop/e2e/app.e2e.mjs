@@ -362,10 +362,10 @@ try {
     await shell.locator('.sbt[data-sboard="buying"]').click();
     await sleep(400);
     const firstBuy = bd && (bd.boards.find(x => x.id === 'buying').rows[0] || {}).t;
-    check('the Buying list shows in the menu', (await shell.locator('.sb[data-chart]').count()) > 0 && (await shell.locator('.sb .st').first().textContent()) === firstBuy && (await T((t) => t.prefs())).smBoard === 'buying', firstBuy);
+    check('the Buying list shows in the menu', (await shell.locator('.sec[data-sec="_boards"] .sb[data-chart]').count()) > 0 && (await shell.locator('.sec[data-sec="_boards"] .sb .st').first().textContent()) === firstBuy && (await T((t) => t.prefs())).smBoard === 'buying', firstBuy);
     for (let i = 0; i < 4; i++) { try { await shell.locator('.sec[data-sec="_boards"]').scrollIntoViewIfNeeded({ timeout: 5000 }); break; } catch (e) { await sleep(500); } }   // the menu may redraw under it
     await windowShot('13-smart-money');
-    await shell.locator('.sb[data-chart]').first().click();
+    await shell.locator('.sec[data-sec="_boards"] .sb[data-chart]').first().click();
     const opened = await until(async () => (await T((t) => t.briefFor())) === firstBuy, 20000);
     check('a stock on the list opens its chart, and This stock follows it', !!opened, firstBuy);
     await shell.locator('.sbt[data-sboard="assets"]').click();
