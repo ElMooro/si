@@ -2,7 +2,7 @@
 // Khalid 2026-12-13: "Put all the tabs and pages that are on top of chart to the side tab under TOP.
 // Only leave the chart ones as time framea , indicators etc"
 // jh-chart-desk-side.js moves every desk button (#tfbar .wsdesk) and the Data / Pro page links into a side panel
-// opened from a "TOP" tab at the top of the right rail. It is loaded by jh-chart-ai-desk.js, so the byte-ledgered
+// opened from a "TOP" tab at the top of the left drawing rail. It is loaded by jh-chart-ai-desk.js, so the byte-ledgered
 // files (jh-chart-engine.js, jh-chart-tvrail.js, chart.html) stay as they are.
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -62,6 +62,9 @@ test('the page links on top move too, and the panel is reachable on a phone', ()
   assert.match(SIDE, /querySelector\("a\.tab\.pro"\)/);
   assert.match(SIDE, /id = "btn-desks-rail"/);
   assert.match(SIDE, /rail\.insertBefore\(b, rail\.firstChild\)/, 'TOP is the first side tab');
+  assert.match(SIDE, /var rail = el\("rail"\);\n    if \(!rail \|\| el\("btn-desks-rail"\)\) return;/, 'TOP sits on the left rail');
+  assert.match(SIDE, /#jh-ds\{position:fixed;top:0;left:0;/, 'the panel opens on the left');
+  assert.match(SIDE, /observed\.rail = r;/, 'the tab comes back after the engine redraws the rail');
   assert.match(SIDE, /id = "btn-desks-top"/);
   assert.match(SIDE, /@media\(max-width:720px\)\{#btn-desks-top\{display:inline-flex\}/);
 });
@@ -104,5 +107,5 @@ test('search and chart icons share one line, the tabs sit on their own line unde
   assert.ok(SIDE.includes('t.id = "jh-tabs-tog"') && SIDE.includes('"jh-tabs-line"') && SIDE.includes('html.jh-notabs body #tabbar'));
   assert.ok(SIDE.includes('["chart-data-sources", "jh-imp-btn", "jh-ds-pro"]'), 'Data and File slots in the Pages group');
   assert.ok(SIDE.includes('place(file, "jh-imp-btn")'), 'the File button is moved, keeping its handler');
-  assert.ok(AIDESK.includes('/jh-chart-desk-side.js?v=5'), 'the loader address is bumped');
+  assert.ok(AIDESK.includes('/jh-chart-desk-side.js?v=6'), 'the loader address is bumped');
 });

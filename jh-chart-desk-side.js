@@ -4,7 +4,9 @@
  * Only leave the chart ones as time frames, indicators etc."
  *
  * What it does
- *   - Adds a "TOP" tab as the first (topmost) button of the right-hand panel rail (#rrail). On a phone,
+ *   - Khalid (Dec 13, 21:55 UTC): "You have Top icon on the right..it should be on the left side". So the "TOP" tab is the
+ *     first (topmost) button of the left drawing-tools rail (#rail) and the panel opens on the left, beside that rail.
+ *     The engine rewrites #rail's innerHTML when a tool changes, so an observer puts the tab back each time. On a phone,
  *     where the rail is hidden, the same tab sits in the symbol bar.
  *   - The tab opens a side panel that holds every desk button the engine draws in #tfbar (class .wsdesk),
  *     grouped, with a search box, plus the two page links that sat on top: Data (engine-data) and Pro (chart-pro).
@@ -59,8 +61,8 @@
   GROUPS.forEach(function (g, i) { g[1].forEach(function (id) { GROUP_OF[id] = i; }); });
 
   var CSS =
-    "#jh-ds{position:fixed;top:0;right:0;bottom:0;width:340px;max-width:100vw;z-index:47;display:none;flex-direction:column;" +
-      "background:var(--bg,#131722);color:var(--fg,#d1d4dc);border-left:1px solid var(--line,#2a2e39);box-shadow:-10px 0 28px rgba(0,0,0,.35);font-size:13px}" +
+    "#jh-ds{position:fixed;top:0;left:0;bottom:0;width:340px;max-width:100vw;z-index:47;display:none;flex-direction:column;" +
+      "background:var(--bg,#131722);color:var(--fg,#d1d4dc);border-right:1px solid var(--line,#2a2e39);box-shadow:10px 0 28px rgba(0,0,0,.35);font-size:13px}" +
     "#jh-ds.on{display:flex}" +
     "#jh-ds .ds-hd{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;font-weight:600;font-size:14px}" +
     "#jh-ds .ds-hd span{flex:1}" +
@@ -85,10 +87,11 @@
     "#jh-ds .ds-none{display:none;padding:14px 8px;color:var(--mut,#787b86)}" +
     "#jh-ds.nohit .ds-none{display:block}" +
     "#jh-ds .ds-hd i{width:9px;height:9px;border-radius:50%;background:" + ORANGE + ";flex:none}" +
-    "#rrail #btn-desks-rail{font-size:10px;font-weight:700;letter-spacing:.02em;width:34px;color:" + ORANGE + "}" +
-    "#rrail #btn-desks-rail.on{background:#2a2e39;color:" + ORANGE + ";box-shadow:inset 0 0 0 1px " + ORANGE + "}" +
+    "#rail #btn-desks-rail{flex:none;width:40px;height:28px;border-radius:4px;margin-bottom:3px;font-size:10px;font-weight:700;letter-spacing:.02em;color:" + ORANGE + ";background:none;border:0;cursor:pointer;padding:0}" +
+    "#rail #btn-desks-rail:hover{background:#2a2e39}" +
+    "#rail #btn-desks-rail.on{background:#2a2e39;color:" + ORANGE + ";box-shadow:inset 0 0 0 1px " + ORANGE + "}" +
     "#btn-desks-top{display:none;align-items:center;height:28px;padding:0 9px;border-radius:4px;font-size:12px;font-weight:700;color:" + ORANGE + ";background:var(--raised,#2a2e39);border:0;cursor:pointer;flex:none}" +
-    "@media(max-width:720px){#btn-desks-top{display:inline-flex}#jh-ds{width:100vw;border-left:0}}" +
+    "@media(max-width:720px){#btn-desks-top{display:inline-flex}#jh-ds{width:100vw;border-right:0}}" +
     /* Khalid, Dec 13 18:41 UTC: off the top bar. Hidden, not deleted, so the engine's bindings and the keyboard keys keep working. */
     "#tfbar #goyell,#tfbar #btn-go,#tfbar #btn-go+.sep,#tfbar #btn-cmp,#tfbar #btn-rep,#tfbar #btn-demand2,#tfbar #btn-supply2," +
       "#tfbar #btn-al,#tfbar #btn-al+.sep,#tfbar #btn-shot,#tfbar #btn-cmd,#tfbar #goto{display:none!important}" +
@@ -308,15 +311,15 @@
   }
 
   function position() {
-    if (root.innerWidth <= 720) { panel.style.top = "0px"; panel.style.right = "0px"; return; }
-    var rail = visible(el("rrail"));
-    var right = rail ? Math.max(0, root.innerWidth - rail.left) : 0;
+    if (root.innerWidth <= 720) { panel.style.top = "0px"; panel.style.left = "0px"; return; }
+    var rail = visible(el("rail"));
+    var left = rail ? Math.max(0, Math.round(rail.right)) : 0;
     var top = 0;
     if (!doc.documentElement.classList.contains("jh-ah")) {
       var row = rail ? rail : visible(el("tfbar"));
       top = row ? Math.max(0, Math.round(rail ? row.top : row.bottom)) : 0;
     }
-    panel.style.right = right + "px";
+    panel.style.left = left + "px";
     panel.style.top = top + "px";
   }
 
@@ -346,7 +349,7 @@
   function toggle(from) { if (panel && panel.classList.contains("on")) close(); else open(from); }
 
   function railButton() {
-    var rail = el("rrail");
+    var rail = el("rail");
     if (!rail || el("btn-desks-rail")) return;
     var b = doc.createElement("button");
     b.type = "button";
@@ -421,6 +424,13 @@
       };
     });
   }
+  /* the engine rewrites #rail on each tool change; put the TOP tab back at its top */
+  function watchRail() {
+    var r = el("rail");
+    if (!r || observed.rail === r || typeof MutationObserver !== "function") return;
+    observed.rail = r;
+    new MutationObserver(function () { railButton(); mark(!!(panel && panel.classList.contains("on"))); }).observe(r, { childList: true });
+  }
   function watchMenu() {
     var m = el("menu");
     if (!m || observed.menu === m || typeof MutationObserver !== "function") return;
@@ -435,6 +445,7 @@
     railButton();
     topButton();
     watch("tfbar");
+    watchRail();
     watch("tabs");
     watch("tabbar");
     watchMenu();
@@ -461,8 +472,8 @@
     (function again() {
       var ok = false;
       try { ok = boot(); } catch (e) { ok = false; }
-      // #tfbar, #rrail and #tabs can arrive late (engine, tvrail); keep checking for a while.
-      if (++tries < 60 && !(ok && el("btn-desks-rail") && observed.tabs && observed.menu && el("jh-imp-btn") && el("jh-tabs-tog"))) setTimeout(again, 500);
+      // #tfbar, #rail and #tabs can arrive late (engine, tvrail); keep checking for a while.
+      if (++tries < 60 && !(ok && el("btn-desks-rail") && observed.rail && observed.tabs && observed.menu && el("jh-imp-btn") && el("jh-tabs-tog"))) setTimeout(again, 500);
     })();
   }
   addCss();
