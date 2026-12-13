@@ -139,6 +139,7 @@ function prefs() {
     deskOpens: store.get('deskOpens'),
     smBoard: store.get('smBoard'),
     sectorSpan: store.get('sectorSpan') || '21',
+    sectorMoneySpan: store.get('sectorMoneySpan') || 'w20',
     workspaces: (store.get('workspaces') || []).map(w => ({ name: w.name, tabs: w.urls.length, saved: w.saved })),
   };
 }
@@ -509,6 +510,7 @@ function wireIpc() {
   ipcMain.on('boards:refresh', (e) => { if (fromAppShell(e) && smartBoards) smartBoards.refresh().catch(() => {}); });
   ipcMain.on('markets:refresh', (e) => { if (fromAppShell(e) && marketPulse) marketPulse.refresh().catch(() => {}); });
   ipcMain.on('sectors:refresh', (e) => { if (fromAppShell(e) && sectorBoard) sectorBoard.refresh().catch(() => {}); });
+  ipcMain.on('pref:sectorMoneySpan', (e, v) => { if (fromAppShell(e) && /^(w5|w20|w60|inst)$/.test(String(v || ''))) { store.set('sectorMoneySpan', String(v)); send('prefs', prefs()); } });
   ipcMain.on('pref:sectorSpan', (e, v) => { if (fromAppShell(e) && /^(1|5|21|63|126)$/.test(String(v || ''))) { store.set('sectorSpan', String(v)); send('prefs', prefs()); } });
   ipcMain.on('pref:smBoard', (e, v) => { if (fromAppShell(e) && /^[a-z]{1,12}$/.test(String(v || ''))) { store.set('smBoard', String(v)); send('prefs', prefs()); } });
   ipcMain.on('brief:refresh', (e) => { if (fromAppShell(e) && symbolBrief) { symbolBrief.refresh().catch(() => {}); if (stockRead) stockRead.refresh().catch(() => {}); } });

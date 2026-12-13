@@ -506,6 +506,52 @@ function sectorsSectionHtml() {
   const foot = `<div class="wfoot"><button data-wact="sectors-refresh" title="Read the engine again">Refresh</button>${X.asOf ? `<em title="${esc('Closes through ' + X.asOf)}">closes to ${esc(X.asOf)}</em>` : ''}</div>`;
   return sectionHtml('_sectors', 'Sectors', 'heat', [], { keepEmpty: true, count: has.length, top: head + tabs + rows + foot });
 }
+// Sector money: money in or out of each fund (creations and redemptions), how many 13F managers hold it and whether
+// its holders are accumulating or dumping. SPY first, then the sector funds, biggest money in first.
+const signedUsd = (v) => (v == null ? '' : (v > 0 ? '+' : '') + usd(v));
+const STANCE_TONE = { accumulating: 'good', dumping: 'bad', mixed: 'warn' };
+function quarterName(iso) {
+  const m = /^(\d{4})-(\d{2})/.exec(iso || '');
+  return m ? `Q${Math.ceil(+m[2] / 3)} ${m[1]}` : '';
+}
+function sectorMoneySectionHtml() {
+  const M = S.sectors && S.sectors.money;
+  if (!M || !M.rows || !M.rows.length) return '';
+  const span = M.spans.find(p => p.id === S.prefs.sectorMoneySpan) || M.spans.find(p => p.id === 'w20') || M.spans[0];
+  const val = (r) => (span.kind === 'inst' ? (r.inst ? r.inst.net : null) : (r.flow ? r.flow[span.id] : null));
+  const q = quarterName(M.instPeriod), qb = quarterName(M.instPrior);
+  const tabs = `<div class="sbtabs">${M.spans.map(p => `<button class="sbt${p === span ? ' on' : ''}" data-smspan="${esc(p.id)}" title="${esc(p.kind === 'inst' ? `What 13F managers net bought or sold in ${q || 'the last quarter'}` : 'Money in or out of the fund over ' + p.words)}">${esc(p.label)}</button>`).join('')}</div>`;
+  const bench = M.rows.filter(r => r.bench), rest = M.rows.filter(r => !r.bench);
+  const has = rest.filter(r => val(r) != null).sort((a, b) => val(b) - val(a));
+  const list = bench.concat(has, rest.filter(r => val(r) == null));
+  const top = Math.max(1, ...list.map(r => Math.abs(val(r) || 0)));
+  const rows = list.map(r => {
+    const v = val(r);
+    const tone = v == null ? 'none' : v >= 0 ? 'good' : 'bad';
+    const w = v == null ? 0 : Math.round(Math.abs(v) / top * 50);
+    const st = r.stance && r.stance.label;
+    const holders = r.inst ? `${r.inst.h.toLocaleString()} 13F holders${r.inst.dh ? ` (${r.inst.dh > 0 ? '+' : '−'}${Math.abs(r.inst.dh)})` : ''}` : '';
+    const sub = [holders, st].filter(Boolean).join(' · ');
+    const f = r.flow, I = r.inst, F = r.funds;
+    const tip = [
+      `${r.t} · ${r.name}`,
+      f ? `Money in or out (creations and redemptions, to ${M.flowsAsOf}): 1 week ${signedUsd(f.w5) || '–'}, 1 month ${signedUsd(f.w20) || '–'}${f.p20 != null ? ` (${pct1(f.p20, true)} of the fund)` : ''}, 3 months ${signedUsd(f.w60) || '–'}` : 'No money in or out figure.',
+      I ? `13F managers, ${q} against ${qb}: ${I.h.toLocaleString()} hold it (${I.dh == null ? 'no earlier count' : (I.dh >= 0 ? '+' : '−') + Math.abs(I.dh)}), ${I.added || 0} new, ${I.closed || 0} sold out; net ${I.net != null && I.net < 0 ? 'sold' : 'bought'} ${usd(I.net == null ? null : Math.abs(I.net))}${I.netPct != null ? ` (${pct1(I.netPct, true)} of their stake)` : ''}` : 'No 13F holders figure.',
+      F ? `Mutual funds (N-PORT reports to ${M.nportReport}): ${F.n} hold it (${F.dn == null ? 'no earlier count' : (F.dn >= 0 ? '+' : '−') + Math.abs(F.dn)}), net ${F.net != null && F.net < 0 ? 'sold' : 'bought'} ${usd(F.net == null ? null : Math.abs(F.net))}${F.netPct != null ? ` (${pct1(F.netPct, true)} of their stake)` : ''}` : '',
+      st ? `Holders ${st}${r.stance.why.length ? ': ' + r.stance.why.join('; ') : ''}.` : '',
+      r.smart ? `Smart money read on the fund: ${r.smart.verdict.toLowerCase()} (score ${r.smart.score}).` : '',
+      'Click to open its chart.',
+    ].filter(Boolean).join('\n');
+    return `<button class="sb sx sm tone-${tone}" data-chart="${esc(r.t)}" title="${esc(tip)}"><i></i><span class="st">${esc(r.t)}</span><span class="sn">${esc(r.bench ? 'S&P 500' : r.name)}</span>` +
+      `<span class="sv">${v == null ? '' : esc(signedUsd(v))}</span><span class="sxbar"><b class="${v != null && v < 0 ? 'neg' : 'pos'}" style="width:${w}%"></b></span>` +
+      `<span class="ss">${sub ? esc(sub).replace(esc(st), `<em class="stc tone-${STANCE_TONE[st] || 'none'}">${esc(st)}</em>`) : ''}</span></button>`;
+  }).join('');
+  const what = span.kind === 'inst' ? `13F managers' net buying in ${q}, against ${qb}` : `Money in or out of each fund, ${span.words}`;
+  const head = `<div class="wsub quiet">${esc(what)}</div>`;
+  const dates = [M.flowsAsOf ? `flows to ${M.flowsAsOf}` : '', q ? `13F ${q}` : ''].filter(Boolean).join(' · ');
+  const foot = `<div class="wfoot"><button data-wact="sectors-refresh" title="Read the engines again">Refresh</button>${dates ? `<em title="${esc('Mutual fund reports to ' + (M.nportReport || '?'))}">${esc(dates)}</em>` : ''}</div>`;
+  return sectionHtml('_secmoney', 'Sector money', 'flow', [], { keepEmpty: true, count: list.length, top: head + tabs + rows + foot });
+}
 function workspacesSectionHtml() {
   const list = S.prefs.workspaces || [];
   const ask = S.wsAsk ? `<form class="wsask"><input id="ws-name" maxlength="40" placeholder="Name, e.g. Morning macro" autocomplete="off"><button type="submit">Save</button></form>` : '';
@@ -525,6 +571,7 @@ function renderSidebar() {
   h += briefSectionHtml();
   h += boardsSectionHtml();
   h += sectorsSectionHtml();
+  h += sectorMoneySectionHtml();
   h += favSectionHtml();
   const rec = (S.prefs.recent || []).map(itemFromId).filter(Boolean).slice(0, 6);
   h += sectionHtml('_recent', 'Recent', 'clock', rec);
@@ -684,6 +731,8 @@ document.addEventListener('click', (e) => {
   if (bn) { jh.open({ type: 'url', url: bn.dataset.url }); return; }
   const ssp = tgt.closest('.sbt[data-sspan]');
   if (ssp) { S.prefs.sectorSpan = ssp.dataset.sspan; jh.setSectorSpan(ssp.dataset.sspan); renderSidebar(); return; }
+  const smsp = tgt.closest('.sbt[data-smspan]');
+  if (smsp) { S.prefs.sectorMoneySpan = smsp.dataset.smspan; jh.setSectorMoneySpan(smsp.dataset.smspan); renderSidebar(); return; }
   const sb = tgt.closest('.sb[data-chart]');
   if (sb && !(e.ctrlKey || e.metaKey)) { jh.newChart(sb.dataset.chart); return; }
   const bc = tgt.closest('.wr.br[data-chart]');

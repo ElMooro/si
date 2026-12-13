@@ -221,6 +221,11 @@ body.side-collapsed .bn, body.side-collapsed .bnh, body.side-collapsed .sxbar { 
 .sxbar b { position: absolute; top: 0; bottom: 0; border-radius: 2px; }
 .sxbar b.pos { left: 50%; background: var(--acc); }
 .sxbar b.neg { right: 50%; background: var(--bad); }
+.sb.sx.sm { grid-template-rows: auto 4px auto; }
+.sb .ss .stc { font-style: normal; }
+.sb .ss .stc.tone-good { color: #86efac; }
+.sb .ss .stc.tone-bad { color: #fca5a5; }
+.sb .ss .stc.tone-warn { color: var(--warn); }
 .sb .ss { grid-column: 2 / 5; font-size: 11px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sbmore { width: 100%; text-align: left; padding: 3px 12px 3px 29px; font-size: 11.5px; color: var(--tx3); border-radius: 6px; }
 .sbmore:hover { color: var(--tx); background: var(--bg2); }
