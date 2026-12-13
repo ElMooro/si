@@ -120,6 +120,13 @@
    "sha256": "c6a930e55b2257fa8d721c55ab17901ecafcbc1e74731ba537e1eed0ba75dea1",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_7675_snb_properties_probe.py": {
+   "commit": "c11c9c23c7b9e6bb665bbfdd7d241e982f6313aa",
+   "recorded_at": "2026-12-13T03:07:05Z",
+   "run_id": "49059501862",
+   "sha256": "69fd6f5cdafa037eeef7b1b76033a9460502b31355325e4e719b9e3350c3dfc2",
+   "status": "success"
+  },
   "aws/ops/pending/1006_diagnose.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
