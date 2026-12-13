@@ -35,7 +35,8 @@
   var PROXY = "https://justhodl-data-proxy.raafouis.workers.dev";
   var LIVE = "https://justhodl.ai";
   var TFS = [["1s","1s","1m","1d"],["1m","1m","1m","5d"],["3m","3m","5m","1mo"],["5m","5m","5m","1mo"],["15m","15m","15m","3mo"],["30m","30m","30m","6mo"],["45m","45m","60m","6mo"],["1h","1h","60m","2y"],["2h","2h","60m","2y"],["4h","4h","60m","2y"],["12h","12h","60m","2y"],["1d","D","1d","max"],["2d","2D","1d","max"],["3d","3D","1d","max"],["5d","5D","1d","max"],["1w","W","1wk","max"],["2w","2W","1wk","max"],["1M","M","1mo","max"],["3M","3M","3mo","max"]];
-  var CHG = [["price","Price"],["dod","DoD"],["wow","WoW"],["mom","MoM"],["qoq","QoQ"],["yoy","YoY"],["yoyd","Chg from yr ago"],["pch","% Chg"],["chg","Change"],["ytd","YTD"],["fromhigh","From High"],["fromlow","From Low"],["vsspy","vs SPX"]];
+  var CHG = [["price","Price"],["dod","DoD"],["wow","WoW"],["mom","MoM"],["qoq","QoQ"],["yoy","YoY"],["yoyd","Chg from yr ago"],["pch","% Chg"],["chg","Change"],["ytd","YTD"],["fromhigh","From High"],["fromlow","From Low"],["vsspy","vs SPX"],["_rev","Early reversal"],["accel","Momentum accel"],["vel","Velocity"],["updn","Up vs down volume"],["macdh","MACD histogram"],["rsi","RSI 14"],["stretch","Stretch (z-score)"],["vs50","vs 50-bar avg"],["vs200","vs 200-bar avg"]];
+  var REVM={accel:1,vel:1,updn:1,macdh:1,rsi:1,stretch:1,vs50:1,vs200:1}, REVN={rsi:1,stretch:1,vel:1}, REVH={accel:1,vel:1,updn:1,macdh:1};
   var BARS = { dod:1, wow:5, mom:21, qoq:63, yoy:252 };
   var TABS = ["SPY","QQQ","IWM","AAPL","MSFT","NVDA","AMZN","META","TSLA","XLE","TLT","GLD"];
   var ISHARES = ["GSG","COMT","EWZS","CMDY","EWZ","LOCK","IAT","IVV","IWM","EEM","LQD","HYG","TLT","IEI"];
@@ -216,6 +217,7 @@
     {id:"adrpct",n:"ADR used %",on:0,cat:"Volatility",p:20,ob:100,os:50,c:"#089981"},
     {id:"erevs",n:"Reversal score",on:0,cat:"Reversal",ob:3,c:"#f0b429"},
     {id:"wvf",n:"Williams VIX Fix (bottoms)",on:0,cat:"Reversal",p:22,c:"#26c6da"},
+    {id:"velo",n:"Velocity (candle size × volume)",on:0,cat:"Reversal",p:20,c:"#ff9800"},
     {id:"tdrei",n:"TD REI 5",on:0,cat:"Reversal",p:5,ob:40,os:-40,c:"#f0b429"},
     {id:"mao",n:"MA Oscillator 10,30",on:0,cat:"Trend",p:10,p2:30,c:"#2962ff"},
     {id:"vhf",n:"Vertical Horizontal Filter 28",on:0,cat:"Trend",p:28,c:"#26a69a"},
@@ -296,6 +298,7 @@
   function rightScaleMode(){ if(mode!=="price") return 0; return comparingOn()?2:scaleMode; }
   function rightPriceFormatter(p){
     var diffMode=mode==="chg"||mode==="yoyd";
+    if(typeof REVM!=="undefined"&&REVM[mode]&&REVN[mode]){ var pn=Number(p); return isFinite(pn)?((pn>0&&mode!=="rsi"?"+":"")+pn.toFixed(2)):""; } /* early-reversal views that are not percents */
     if(observationId(active)&&(mode==="price"||mode==="vsspy"))return String(p);
     p=Number(p);
     if(!isFinite(p)) return "";
@@ -2377,11 +2380,45 @@
   }
   function computeChange(d,m){
     if(m==="price"||!d.length) return null;
+    if(typeof REVM!=="undefined"&&REVM[m]) return revMetric(d,m);
     var closes=d.map(function(b){ return {time:b.time,value:b.close}; });
     if(m==="ytd"){ var yr=new Date().getUTCFullYear(), base=null, out=[]; for(var i=0;i<closes.length;i++){ var y=new Date(closes[i].time*1000).getUTCFullYear(); if(y===yr&&base==null) base=closes[i].value; if(base) out.push({time:closes[i].time,value:(closes[i].value/base-1)*100}); } return out; }
     if(m==="fromhigh"||m==="fromlow"){ var out2=[]; for(var i=0;i<closes.length;i++){ var ext=m==="fromhigh"?-1e99:1e99, t0=closes[i].time-365*86400; for(var j=0;j<=i;j++){ if(closes[j].time<t0) continue; var v=closes[j].value; if(m==="fromhigh"){ if(v>ext)ext=v; } else if(v<ext) ext=v; } if(ext&&isFinite(ext)) out2.push({time:closes[i].time,value:(closes[i].value/ext-1)*100}); } return out2; }
     if(window.JHChartTransforms&&window.JHChartTransforms.DEF[m]) return window.JHChartTransforms.change(closes,m); /* calendar-correct on every interval (2026-10-05) */
     var n=BARS[m]||1, out3=[]; for(var i=n;i<closes.length;i++){ var then=closes[i-n].value; if(!then) continue; out3.push({time:closes[i].time,value:(closes[i].value/then-1)*100}); } return out3;
+  }
+  /* 2026-12-13 Khalid: "Under change add all metrics that would help spot early trend reversal. Also ... measure candle stick heights
+     and volume ... velocity". Early-reversal views under Change, each computed from the plotted bars only (no forecast, nothing filled in):
+     momentum acceleration (10-bar change against its value 5 bars back), velocity (candle body against the 20-bar average range, times
+     volume against its 20-bar average, smoothed over 5 bars; bright while it speeds up, faded while it fades), up vs down volume (20 bars),
+     MACD histogram as % of price (bright while growing, faded while shrinking), RSI 14, stretch (z-score against 20 bars) and distance from
+     the 50 and 200-bar averages. */
+  function revEma(a,p){ var k=2/(p+1), out=[], e=null; for(var i=0;i<a.length;i++){ var v=a[i]; if(v==null||!isFinite(v)){ out.push(null); continue; } e=e==null?v:v*k+e*(1-k); out.push(e); } return out; }
+  function revTone(v,prev){ var grow=prev==null||(v>=0?v>=prev:v<=prev); return v>=0?(grow?UP:"rgba(8,153,129,.42)"):(grow?DN:"rgba(242,54,69,.42)"); }
+  function velocityRaw(d){
+    var out=[], i, k, n=20;
+    for(i=0;i<d.length;i++){
+      if(i<n-1){ out.push(null); continue; }
+      var sr=0, sv=0, nv=0;
+      for(k=i-n+1;k<=i;k++){ sr+=Math.max(0,(+d[k].high)-(+d[k].low)); var vk=+d[k].volume; if(vk>0){ sv+=vk; nv++; } }
+      var ar=sr/n, av=nv?sv/nv:0, vi=+d[i].volume;
+      if(!(ar>0)){ out.push(null); continue; }
+      var rel=av>0&&vi>0?vi/av:1;
+      out.push(((+d[i].close)-(+d[i].open))/ar*rel);
+    }
+    return out;
+  }
+  function revMetric(d,m){
+    var out=[], i, k, C=d.map(function(b){ return +b.close; }), T=d.map(function(b){ return b.time; });
+    function push(i,v,col){ if(v==null||!isFinite(v)) return; var q={time:T[i],value:v}; if(col) q.color=col; out.push(q); }
+    if(m==="vs50"||m==="vs200"){ var p=m==="vs50"?50:200, s=0; for(i=0;i<C.length;i++){ s+=C[i]; if(i>=p) s-=C[i-p]; if(i>=p-1&&s>0) push(i,(C[i]/(s/p)-1)*100); } return out; }
+    if(m==="stretch"){ for(i=19;i<C.length;i++){ var a=0,a2=0; for(k=i-19;k<=i;k++){ a+=C[k]; a2+=C[k]*C[k]; } var mu=a/20, sd=Math.sqrt(Math.max(0,a2/20-mu*mu)); if(sd>0) push(i,(C[i]-mu)/sd); } return out; }
+    if(m==="rsi"){ var g=0,l=0; for(i=1;i<C.length;i++){ var ch=C[i]-C[i-1], up=ch>0?ch:0, dn=ch<0?-ch:0; if(i<=14){ g+=up; l+=dn; if(i===14){ g/=14; l/=14; push(i,l===0?100:100-100/(1+g/l)); } } else { g=(g*13+up)/14; l=(l*13+dn)/14; push(i,l===0?100:100-100/(1+g/l)); } } return out; }
+    if(m==="macdh"){ var e12=revEma(C,12), e26=revEma(C,26), md=C.map(function(c,j){ return j>=25?e12[j]-e26[j]:null; }), sg=revEma(md,9), prev=null; for(i=33;i<C.length;i++){ if(!(C[i]>0)||md[i]==null||sg[i]==null) continue; var hv=(md[i]-sg[i])/C[i]*100; push(i,hv,revTone(hv,prev)); prev=hv; } return out; }
+    if(m==="accel"){ for(i=15;i<C.length;i++){ if(!(C[i-10]>0)||!(C[i-15]>0)) continue; push(i,((C[i]/C[i-10]-1)-(C[i-5]/C[i-15]-1))*100); } return out; }
+    if(m==="vel"){ var vr=revEma(velocityRaw(d),5), pv=null; for(i=0;i<vr.length;i++){ if(vr[i]==null) continue; push(i,vr[i],revTone(vr[i],pv)); pv=vr[i]; } return out; }
+    if(m==="updn"){ for(i=20;i<C.length;i++){ var u=0,w=0,tot=0; for(k=i-19;k<=i;k++){ var vv=+d[k].volume; if(!(vv>0)) continue; tot+=vv; if(C[k]>=C[k-1]) u+=vv; else w+=vv; } if(tot>0) push(i,(u-w)/tot*100); } return out; }
+    return out;
   }
   async function loadSpxDaily(current){
     var d=await klines("^GSPC","1d", true);
@@ -2683,7 +2720,7 @@
        Line = accepted observations joined in order, broken (whitespace) at rejected source records; candles = open at the
        prior period's value; change modes are computed from the plotted observations with exact calendar bases only. */
     var TX=window.JHChartTransforms, obsFrame=barEvidence.get(d), obsEv=obsFrame&&obsFrame.observations;
-    var chgMode=mode!=="price"&&mode!=="vsspy"&&(TX&&TX.DEF[mode]||mode==="ytd"||mode==="fromhigh"||mode==="fromlow");
+    var chgMode=mode!=="price"&&mode!=="vsspy"&&(TX&&TX.DEF[mode]||mode==="ytd"||mode==="fromhigh"||mode==="fromlow"||(typeof REVM!=="undefined"&&REVM[mode]));
     var sm=rightScaleMode(); if(sm===1&&d.some(function(b){return !(b.close>0);}))sm=0;
     chart.priceScale("right").applyOptions({mode:chgMode?0:sm,scaleMargins:{top:0.06,bottom:0.04}});
     var exactFmt={type:"custom",formatter:function(x){return String(x);}}, few=d.length<=120;
@@ -2761,6 +2798,7 @@
     var candleKinds={candles:1,hollow:1,bars:1,heikin:1,volcandle:1,hlc:1};
     var lineKinds={line:1,step:1,points:1,kagi:1,renko:1,linebreak:1,pnf:1,range:1};
     if(mode==="vsspy"&&candleKinds[k]) k="line"; /* relative strength has no honest intrabar open/high/low */
+    if(typeof REVM!=="undefined"&&REVM[mode]) k=REVH[mode]?"columns":"line"; /* early-reversal views: bars for pushes, a line for levels; never a moved candle */
     if(candleKinds[k]){
       var cb=changeBars(d,pct);
       if(k==="heikin") cb=heikin(cb);
@@ -2776,9 +2814,10 @@
       s.setData(pct.map(function(q){ return {time:q.time,value:q.value}; }));
     } else {
       s=chart.addHistogramSeries({ priceFormat:chgFmt, lastValueVisible:true, priceLineVisible:false });
-      s.setData(pct.map(function(q){ return {time:q.time,value:q.value,color:q.value>=0?UP:DN}; }));
+      s.setData(pct.map(function(q){ return {time:q.time,value:q.value,color:q.color||(q.value>=0?UP:DN)}; }));
     }
     try{ s.createPriceLine({price:0,color:"rgba(128,128,128,.55)",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}
+    try{ if(mode==="rsi"){ s.createPriceLine({price:70,color:"rgba(242,54,69,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); s.createPriceLine({price:30,color:"rgba(8,153,129,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); } else if(mode==="stretch"){ s.createPriceLine({price:2,color:"rgba(242,54,69,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); s.createPriceLine({price:-2,color:"rgba(8,153,129,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); } }catch(eRb){}
     if(!lastChgBars.length) lastChgBars=pct.filter(function(q){ return isFinite(q.value); }).map(function(q){ return {time:q.time,high:q.value,low:q.value}; });
     try{ window.jhChangeKind=k; }catch(eW){}
     return s;
@@ -3317,7 +3356,7 @@
       /* 2026-12-11: compare symbols follow the change mode too (Khalid: percent and yearly percent change on every chart). Each one is
          changed against its own base, the same way as the main series. Absolute-change modes leave them out: a dollar change of two
          different prices on one axis says nothing. */
-      if(mode!=="chg"&&mode!=="yoyd"){
+      if(mode!=="chg"&&mode!=="yoyd"&&!(typeof REVM!=="undefined"&&REVM[mode])){
         for(var cj=0;cj<compare.length;cj++){
           try{
             if(chartId(compare[cj])===chartId(active) || bare(compare[cj])===bare(active)) continue;
@@ -4036,6 +4075,19 @@ else if(o.id==="rvol"){
         oscSeries.push(hW); railPts=wv.map(function(p){ return {time:p.time,value:p.value}; });
         var lw=wv[wv.length-1], veW=head.querySelector(".osc-v");
         if(veW&&lw) veW.textContent=lw.value.toFixed(2)+(lw.hot?" panic low zone":"");
+      }
+      else if(o.id==="velo"){
+        /* Velocity pane (Khalid 2026-12-13): candle body against the average range, times relative volume, smoothed; the line is its 9-bar
+           average. Bars above zero and growing = buyers speeding up; shrinking bars while price still rises = the push is fading. */
+        var vlo=revMetric(d,"vel");
+        var hV=c.addHistogramSeries({lastValueVisible:true,priceLineVisible:false,title:"Velocity",priceFormat:{type:"price",precision:2,minMove:0.01}});
+        hV.setData(vlo.map(function(p){ return {time:p.time,value:p.value,color:p.color}; }));
+        var sgV=revEma(vlo.map(function(p){ return p.value; }),9), lV=c.addLineSeries({color:o.c||"#ff9800",lineWidth:1.5,lastValueVisible:false,priceLineVisible:false});
+        lV.setData(vlo.map(function(p,j){ return {time:p.time,value:sgV[j]}; }));
+        try{ hV.createPriceLine({price:0,color:"rgba(128,128,128,.55)",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eV0){}
+        oscSeries.push(hV,lV); railPts=vlo.map(function(p){ return {time:p.time,value:p.value}; });
+        var lv=vlo[vlo.length-1], pv2=vlo[vlo.length-2], veV=head.querySelector(".osc-v");
+        if(veV&&lv) veV.textContent=lv.value.toFixed(2)+(pv2?(Math.abs(lv.value)>=Math.abs(pv2.value)?(lv.value>=0?" buyers speeding up":" sellers speeding up"):(lv.value>=0?" buying fading":" selling fading")):"");
       }
       else if(o.id==="tdrei"){ addO(tdRei(d, o.p||5), o.c||"#f0b429"); bands(o.os!=null?o.os:-40, o.ob!=null?o.ob:40); }
       else if(o.id==="mao") addO(maOsc(d, o.p||10, o.p2||30), o.c||"#2962ff");
@@ -5983,7 +6035,7 @@ else if(o.id==="rvol"){
       document.querySelectorAll("#menu [data-sc]").forEach(function(b){ b.onclick=function(){ scaleMode=+b.dataset.sc; closeMenu(); renderTf(); if(lastBars.length) paint(lastBars); }; });
     };
     document.getElementById("btn-md").onclick=function(){
-      openMenu(this, "<div class=lab>Change</div>"+CHG.map(function(t){ return "<button class='"+(t[0]===mode?"on":"")+"' data-m='"+t[0]+"'>"+t[1]+"</button>"; }).join(""));
+      openMenu(this, "<div class=lab>Change</div>"+CHG.map(function(t){ if(t[0]==="_rev") return "<div class=lab>"+t[1]+"</div>"; return "<button class='"+(t[0]===mode?"on":"")+"' data-m='"+t[0]+"'>"+t[1]+"</button>"; }).join(""));
       document.querySelectorAll("#menu [data-m]").forEach(function(b){ b.onclick=function(){ mode=b.dataset.m; closeMenu(); renderTf(); if(lastBars.length) paint(lastBars); }; });
     };
     document.getElementById("btn-ind").onclick=function(){
@@ -7277,6 +7329,7 @@ else if(o.id==="rvol"){
       row("tdseq","TD Sequential 9 / 13")+
       row("choch","Change of character")+
       row("wvf","Williams VIX Fix (bottoms)")+
+      row("velo","Velocity (candle size × volume)")+
       row("rsidiv","Divergence")+
       row("pat","Candle patterns")+
       row("pats","Chart patterns")+
@@ -8143,7 +8196,8 @@ else if(o.id==="rvol"){
   window.jhIndicatorOn=function(id){ var it=INDS.filter(function(i){return i.id===id;})[0]||OSC.filter(function(o){return o.id===id;})[0]; return !!(it&&it.on); };
   window.jhReversalSummary=function(){ var r=reversalScan(lastBars); return r?{text:reversalSummary(r),latest:r.latest,stats:r.stats,events:r.events.slice(-12)}:null; };
   window.jhSetKind=function(k){ if(!k) return; kind=k; renderTf(); if(lastBars.length) paint(lastBars); saveLay(); };
-  window.jhSetMode=function(m){ if(!CHG.some(function(t){return t[0]===m;})) return false; mode=m; renderTf(); if(lastBars.length) paint(lastBars); return true; };
+  window.jhSetTool=function(t){ if(!allTools().some(function(x){ return x[0]===t; })) return false; tool=t; pending=null; try{ closeFly(); }catch(e){} renderRail(); return true; };
+  window.jhSetMode=function(m){ if(m==="_rev"||!CHG.some(function(t){return t[0]===m;})) return false; mode=m; renderTf(); if(lastBars.length) paint(lastBars); return true; };
   window.jhGetView=function(){ return {symbol:active,tf:tf,kind:kind,mode:mode,scale:scaleMode}; };
   /* watchlist quotes for symbols the warehouse quote endpoint cannot price: the same bar resolver the chart draws with (2026-10-06) */
   window.jhKlines=function(sym,tfId){ return klines(String(sym||""), tfId||"1d", true); };

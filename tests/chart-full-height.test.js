@@ -41,7 +41,8 @@ test('chart.html asks for the new engine', () => {
 test('the ledger takes this layer off first: what stood before is the chart as the Bloomberg studies left it', () => {
   const B = require('./fixtures/chart-bloomberg-studies/pairs.json');
   for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
-    assert.equal(sha(raw), LAYER[f].after, f);
+    const top = ledger.peelReversalViews(raw, f); // the early-reversal views layer sits on top of this one
+    assert.equal(sha(top), LAYER[f].after, f);
     const before = ledger.peelFullHeight(raw, f);
     assert.equal(sha(before), LAYER[f].before, f);
     assert.ok(!before.includes('volPre') && !before.includes('&fh='), f);

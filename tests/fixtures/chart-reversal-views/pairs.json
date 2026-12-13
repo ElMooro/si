@@ -1,0 +1,71 @@
+{
+ "$comment": "2026-12-13 early-reversal views under Change and a Velocity pane (Khalid: \"Under change add all metrics that would help spot early trend reversal. Also you should add smthg that measure candle stick heights and volume\"), plus window.jhSetTool for the Khalid menu, and an &rvw cache-bust in chart.html. Each pair is [now, before]. The newest layer: taken off first, before the full-height layer.",
+ "jh-chart-engine.js": {
+  "after": "03870e89e9780b8ae84e144317372266af010d6d929e83d64a6ce4b7d3db8cff",
+  "before": "659745804dfb3d8535f2a0d9e47b029d158b79272ca1c7e1147951baa1b25649",
+  "pairs": [
+   [
+    "[\"vsspy\",\"vs SPX\"],[\"_rev\",\"Early reversal\"],[\"accel\",\"Momentum accel\"],[\"vel\",\"Velocity\"],[\"updn\",\"Up vs down volume\"],[\"macdh\",\"MACD histogram\"],[\"rsi\",\"RSI 14\"],[\"stretch\",\"Stretch (z-score)\"],[\"vs50\",\"vs 50-bar avg\"],[\"vs200\",\"vs 200-bar avg\"]];\n  var REVM={accel:1,vel:1,updn:1,macdh:1,rsi:1,stretch:1,vs50:1,vs200:1}, REVN={rsi:1,stretch:1,vel:1}, REVH={accel:1,vel:1,updn:1,macdh:1};",
+    "[\"vsspy\",\"vs SPX\"]];"
+   ],
+   [
+    "  function computeChange(d,m){\n    if(m===\"price\"||!d.length) return null;\n    if(typeof REVM!==\"undefined\"&&REVM[m]) return revMetric(d,m);\n",
+    "  function computeChange(d,m){\n    if(m===\"price\"||!d.length) return null;\n"
+   ],
+   [
+    "  /* 2026-12-13 Khalid: \"Under change add all metrics that would help spot early trend reversal. Also ... measure candle stick heights\n     and volume ... velocity\". Early-reversal views under Change, each computed from the plotted bars only (no forecast, nothing filled in):\n     momentum acceleration (10-bar change against its value 5 bars back), velocity (candle body against the 20-bar average range, times\n     volume against its 20-bar average, smoothed over 5 bars; bright while it speeds up, faded while it fades), up vs down volume (20 bars),\n     MACD histogram as % of price (bright while growing, faded while shrinking), RSI 14, stretch (z-score against 20 bars) and distance from\n     the 50 and 200-bar averages. */\n  function revEma(a,p){ var k=2/(p+1), out=[], e=null; for(var i=0;i<a.length;i++){ var v=a[i]; if(v==null||!isFinite(v)){ out.push(null); continue; } e=e==null?v:v*k+e*(1-k); out.push(e); } return out; }\n  function revTone(v,prev){ var grow=prev==null||(v>=0?v>=prev:v<=prev); return v>=0?(grow?UP:\"rgba(8,153,129,.42)\"):(grow?DN:\"rgba(242,54,69,.42)\"); }\n  function velocityRaw(d){\n    var out=[], i, k, n=20;\n    for(i=0;i<d.length;i++){\n      if(i<n-1){ out.push(null); continue; }\n      var sr=0, sv=0, nv=0;\n      for(k=i-n+1;k<=i;k++){ sr+=Math.max(0,(+d[k].high)-(+d[k].low)); var vk=+d[k].volume; if(vk>0){ sv+=vk; nv++; } }\n      var ar=sr/n, av=nv?sv/nv:0, vi=+d[i].volume;\n      if(!(ar>0)){ out.push(null); continue; }\n      var rel=av>0&&vi>0?vi/av:1;\n      out.push(((+d[i].close)-(+d[i].open))/ar*rel);\n    }\n    return out;\n  }\n  function revMetric(d,m){\n    var out=[], i, k, C=d.map(function(b){ return +b.close; }), T=d.map(function(b){ return b.time; });\n    function push(i,v,col){ if(v==null||!isFinite(v)) return; var q={time:T[i],value:v}; if(col) q.color=col; out.push(q); }\n    if(m===\"vs50\"||m===\"vs200\"){ var p=m===\"vs50\"?50:200, s=0; for(i=0;i<C.length;i++){ s+=C[i]; if(i>=p) s-=C[i-p]; if(i>=p-1&&s>0) push(i,(C[i]/(s/p)-1)*100); } return out; }\n    if(m===\"stretch\"){ for(i=19;i<C.length;i++){ var a=0,a2=0; for(k=i-19;k<=i;k++){ a+=C[k]; a2+=C[k]*C[k]; } var mu=a/20, sd=Math.sqrt(Math.max(0,a2/20-mu*mu)); if(sd>0) push(i,(C[i]-mu)/sd); } return out; }\n    if(m===\"rsi\"){ var g=0,l=0; for(i=1;i<C.length;i++){ var ch=C[i]-C[i-1], up=ch>0?ch:0, dn=ch<0?-ch:0; if(i<=14){ g+=up; l+=dn; if(i===14){ g/=14; l/=14; push(i,l===0?100:100-100/(1+g/l)); } } else { g=(g*13+up)/14; l=(l*13+dn)/14; push(i,l===0?100:100-100/(1+g/l)); } } return out; }\n    if(m===\"macdh\"){ var e12=revEma(C,12), e26=revEma(C,26), md=C.map(function(c,j){ return j>=25?e12[j]-e26[j]:null; }), sg=revEma(md,9), prev=null; for(i=33;i<C.length;i++){ if(!(C[i]>0)||md[i]==null||sg[i]==null) continue; var hv=(md[i]-sg[i])/C[i]*100; push(i,hv,revTone(hv,prev)); prev=hv; } return out; }\n    if(m===\"accel\"){ for(i=15;i<C.length;i++){ if(!(C[i-10]>0)||!(C[i-15]>0)) continue; push(i,((C[i]/C[i-10]-1)-(C[i-5]/C[i-15]-1))*100); } return out; }\n    if(m===\"vel\"){ var vr=revEma(velocityRaw(d),5), pv=null; for(i=0;i<vr.length;i++){ if(vr[i]==null) continue; push(i,vr[i],revTone(vr[i],pv)); pv=vr[i]; } return out; }\n    if(m===\"updn\"){ for(i=20;i<C.length;i++){ var u=0,w=0,tot=0; for(k=i-19;k<=i;k++){ var vv=+d[k].volume; if(!(vv>0)) continue; tot+=vv; if(C[k]>=C[k-1]) u+=vv; else w+=vv; } if(tot>0) push(i,(u-w)/tot*100); } return out; }\n    return out;\n  }\n  async function loadSpxDaily(current){\n",
+    "  async function loadSpxDaily(current){\n"
+   ],
+   [
+    "    var diffMode=mode===\"chg\"||mode===\"yoyd\";\n    if(typeof REVM!==\"undefined\"&&REVM[mode]&&REVN[mode]){ var pn=Number(p); return isFinite(pn)?((pn>0&&mode!==\"rsi\"?\"+\":\"\")+pn.toFixed(2)):\"\"; } /* early-reversal views that are not percents */\n",
+    "    var diffMode=mode===\"chg\"||mode===\"yoyd\";\n"
+   ],
+   [
+    "var chgMode=mode!==\"price\"&&mode!==\"vsspy\"&&(TX&&TX.DEF[mode]||mode===\"ytd\"||mode===\"fromhigh\"||mode===\"fromlow\"||(typeof REVM!==\"undefined\"&&REVM[mode]));",
+    "var chgMode=mode!==\"price\"&&mode!==\"vsspy\"&&(TX&&TX.DEF[mode]||mode===\"ytd\"||mode===\"fromhigh\"||mode===\"fromlow\");"
+   ],
+   [
+    "    if(mode===\"vsspy\"&&candleKinds[k]) k=\"line\"; /* relative strength has no honest intrabar open/high/low */\n    if(typeof REVM!==\"undefined\"&&REVM[mode]) k=REVH[mode]?\"columns\":\"line\"; /* early-reversal views: bars for pushes, a line for levels; never a moved candle */\n",
+    "    if(mode===\"vsspy\"&&candleKinds[k]) k=\"line\"; /* relative strength has no honest intrabar open/high/low */\n"
+   ],
+   [
+    "      s.setData(pct.map(function(q){ return {time:q.time,value:q.value,color:q.color||(q.value>=0?UP:DN)}; }));\n    }\n    try{ s.createPriceLine({price:0,color:\"rgba(128,128,128,.55)\",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}\n    try{ if(mode===\"rsi\"){ s.createPriceLine({price:70,color:\"rgba(242,54,69,.5)\",lineWidth:1,lineStyle:2,axisLabelVisible:true}); s.createPriceLine({price:30,color:\"rgba(8,153,129,.5)\",lineWidth:1,lineStyle:2,axisLabelVisible:true}); } else if(mode===\"stretch\"){ s.createPriceLine({price:2,color:\"rgba(242,54,69,.5)\",lineWidth:1,lineStyle:2,axisLabelVisible:true}); s.createPriceLine({price:-2,color:\"rgba(8,153,129,.5)\",lineWidth:1,lineStyle:2,axisLabelVisible:true}); } }catch(eRb){}\n",
+    "      s.setData(pct.map(function(q){ return {time:q.time,value:q.value,color:q.value>=0?UP:DN}; }));\n    }\n    try{ s.createPriceLine({price:0,color:\"rgba(128,128,128,.55)\",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}\n"
+   ],
+   [
+    "      if(mode!==\"chg\"&&mode!==\"yoyd\"&&!(typeof REVM!==\"undefined\"&&REVM[mode])){\n        for(var cj=0;cj<compare.length;cj++){",
+    "      if(mode!==\"chg\"&&mode!==\"yoyd\"){\n        for(var cj=0;cj<compare.length;cj++){"
+   ],
+   [
+    "openMenu(this, \"<div class=lab>Change</div>\"+CHG.map(function(t){ if(t[0]===\"_rev\") return \"<div class=lab>\"+t[1]+\"</div>\"; return \"<button class=",
+    "openMenu(this, \"<div class=lab>Change</div>\"+CHG.map(function(t){ return \"<button class="
+   ],
+   [
+    "  window.jhSetTool=function(t){ if(!allTools().some(function(x){ return x[0]===t; })) return false; tool=t; pending=null; try{ closeFly(); }catch(e){} renderRail(); return true; };\n  window.jhSetMode=function(m){ if(m===\"_rev\"||!CHG.some(function(t){return t[0]===m;})) return false;",
+    "  window.jhSetMode=function(m){ if(!CHG.some(function(t){return t[0]===m;})) return false;"
+   ],
+   [
+    "    {id:\"wvf\",n:\"Williams VIX Fix (bottoms)\",on:0,cat:\"Reversal\",p:22,c:\"#26c6da\"},\n    {id:\"velo\",n:\"Velocity (candle size × volume)\",on:0,cat:\"Reversal\",p:20,c:\"#ff9800\"},\n",
+    "    {id:\"wvf\",n:\"Williams VIX Fix (bottoms)\",on:0,cat:\"Reversal\",p:22,c:\"#26c6da\"},\n"
+   ],
+   [
+    "      else if(o.id===\"velo\"){\n        /* Velocity pane (Khalid 2026-12-13): candle body against the average range, times relative volume, smoothed; the line is its 9-bar\n           average. Bars above zero and growing = buyers speeding up; shrinking bars while price still rises = the push is fading. */\n        var vlo=revMetric(d,\"vel\");\n        var hV=c.addHistogramSeries({lastValueVisible:true,priceLineVisible:false,title:\"Velocity\",priceFormat:{type:\"price\",precision:2,minMove:0.01}});\n        hV.setData(vlo.map(function(p){ return {time:p.time,value:p.value,color:p.color}; }));\n        var sgV=revEma(vlo.map(function(p){ return p.value; }),9), lV=c.addLineSeries({color:o.c||\"#ff9800\",lineWidth:1.5,lastValueVisible:false,priceLineVisible:false});\n        lV.setData(vlo.map(function(p,j){ return {time:p.time,value:sgV[j]}; }));\n        try{ hV.createPriceLine({price:0,color:\"rgba(128,128,128,.55)\",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eV0){}\n        oscSeries.push(hV,lV); railPts=vlo.map(function(p){ return {time:p.time,value:p.value}; });\n        var lv=vlo[vlo.length-1], pv2=vlo[vlo.length-2], veV=head.querySelector(\".osc-v\");\n        if(veV&&lv) veV.textContent=lv.value.toFixed(2)+(pv2?(Math.abs(lv.value)>=Math.abs(pv2.value)?(lv.value>=0?\" buyers speeding up\":\" sellers speeding up\"):(lv.value>=0?\" buying fading\":\" selling fading\")):\"\");\n      }\n      else if(o.id===\"tdrei\"){ addO(tdRei(",
+    "      else if(o.id===\"tdrei\"){ addO(tdRei("
+   ],
+   [
+    "      row(\"wvf\",\"Williams VIX Fix (bottoms)\")+\n      row(\"velo\",\"Velocity (candle size × volume)\")+\n",
+    "      row(\"wvf\",\"Williams VIX Fix (bottoms)\")+\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "9c562b3254447b7460a6f97b101ca1b567202de0e1a06de5fda8ce3e0dd030c2",
+  "before": "625647c1edfc1b9ff0421ff1dc0cffd0d712500977df0eaaa4caff5b44ac5602",
+  "pairs": [
+   [
+    "&bbg=20261213&fh=20261213&rvw=20261213&",
+    "&bbg=20261213&fh=20261213&"
+   ]
+  ]
+ }
+}

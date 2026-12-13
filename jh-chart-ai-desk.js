@@ -84,3 +84,19 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
   else go();
 })(typeof window !== "undefined" ? window : this);
+/* Khalid menu (2026-12-13, Khalid: "add a drop down called: khalid everything i favorite in chart tools should go there"):
+   a star on every chart-tool menu and a "Khalid" button on the top bar that lists what is starred. See jh-chart-khalid.js. */
+(function (root) {
+  if (!root || !root.document || root.__jhKhalidBoot) return;
+  root.__jhKhalidBoot = true;
+  function go() {
+    if (root.__jhKhalid) return;
+    if (document.querySelector('script[src*="jh-chart-khalid.js"]')) return;
+    var s = document.createElement("script");
+    s.src = "/jh-chart-khalid.js?v=1"; /* bump with each change of jh-chart-khalid.js */
+    s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})(typeof window !== "undefined" ? window : this);
