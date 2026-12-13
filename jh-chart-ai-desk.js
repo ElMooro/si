@@ -67,3 +67,20 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
   else go();
 })(typeof window !== "undefined" ? window : this);
+
+/* Desks and pages side tab ("TOP" in the right rail): moves every desk and page button off the top bar,
+   leaving the chart controls there. See jh-chart-desk-side.js. */
+(function (root) {
+  if (!root || !root.document || root.__jhDeskSideBoot) return;
+  root.__jhDeskSideBoot = true;
+  function go() {
+    if (root.__jhDeskSide) return;
+    if (document.querySelector('script[src*="jh-chart-desk-side.js"]')) return;
+    var s = document.createElement("script");
+    s.src = "/jh-chart-desk-side.js?v=1";
+    s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})(typeof window !== "undefined" ? window : this);

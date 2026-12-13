@@ -1,0 +1,338 @@
+/* jh-chart-desk-side.js -- the chart's desks and pages live in a side tab, not on the top bar.
+ *
+ * Khalid (Dec 13 2026): "Put all the tabs and pages that are on top of chart to the side tab under TOP.
+ * Only leave the chart ones as time frames, indicators etc."
+ *
+ * What it does
+ *   - Adds a "TOP" tab as the first (topmost) button of the right-hand panel rail (#rrail). On a phone,
+ *     where the rail is hidden, the same tab sits in the symbol bar.
+ *   - The tab opens a side panel that holds every desk button the engine draws in #tfbar (class .wsdesk),
+ *     grouped, with a search box, plus the two page links that sat on top: Data (engine-data) and Pro (chart-pro).
+ *   - The top bar keeps only what acts on the chart: symbol, compare, financials, time frames, views, chart
+ *     type, change mode, scale, indicators, replay, demand/supply, alerts, snapshot, full screen, theme, settings,
+ *     command bar, date. The three mark toggles (Accum, Bottom, Dist) draw on the chart, so they stay on top.
+ *
+ * How (no change to jh-chart-engine.js, jh-chart-tvrail.js or chart.html, which are byte-ledgered):
+ *   The engine re-creates #tfbar on every interval or mode change and binds each desk button by id right after.
+ *   A MutationObserver then MOVES the new buttons into their slots in the panel (the old copies are dropped),
+ *   so every button keeps the exact click handler the engine gave it and still opens what it opened before.
+ *   The ids stay in the page, so window.jhOpenWorkspace, the desktop app and tests that read ids are unaffected.
+ *   window.jhDeskSide.open() / .close() / .toggle() are there for scripts and browser checks.
+ *   Loaded by a small loader at the end of jh-chart-ai-desk.js.
+ */
+(function (root) {
+  "use strict";
+  if (!root || !root.document || root.__jhDeskSide) return;
+  root.__jhDeskSide = true;
+  var doc = root.document;
+
+  // Desks that draw on the chart itself stay on the top bar.
+  var KEEP_ON_TOP = { "btn-acc": 1, "btn-bot": 1, "btn-dist": 1 };
+
+  // Groups follow the desktop app's menu sections. A desk the engine adds later and that is not listed here
+  // still moves; it lands in "More desks", in the engine's order.
+  var GROUPS = [
+    ["Stocks", ["btn-ldr", "btn-str", "btn-heat", "btn-rmap", "btn-rsch", "btn-val", "btn-eva", "btn-svol", "btn-brd", "btn-rev", "btn-corm", "btn-etf"]],
+    ["Smart money and flows", ["btn-smfp", "btn-instm", "btn-13f", "btn-ins", "btn-flows", "btn-mflow", "btn-cot", "btn-ftd", "btn-brw", "btn-hbf"]],
+    ["Setups", ["btn-snip", "btn-wysc", "btn-bc", "btn-capit", "btn-spr", "btn-nr", "btn-pump", "btn-opta"]],
+    ["Macro and economy", ["btn-macro", "btn-gcyc", "btn-grec", "btn-gmac", "btn-indc", "btn-mfg", "btn-unemp", "btn-data", "btn-cal"]],
+    ["Rates, credit and money", ["btn-bnd", "btn-auc", "btn-cbe", "btn-cbond", "btn-cds", "btn-bofa", "btn-sov", "btn-usd", "btn-soma", "btn-repo", "btn-plumb", "btn-liq", "btn-coc", "btn-can"]],
+    ["World and trade", ["btn-gm", "btn-tic", "btn-bis", "btn-euro", "btn-geo", "btn-port", "btn-ptrd", "btn-twn", "btn-wsts", "btn-kor"]],
+    ["Crypto and alerts", ["btn-cryp", "btn-alrt"]]
+  ];
+  var GROUP_OF = {};
+  GROUPS.forEach(function (g, i) { g[1].forEach(function (id) { GROUP_OF[id] = i; }); });
+
+  var CSS =
+    "#jh-ds{position:fixed;top:0;right:0;bottom:0;width:340px;max-width:100vw;z-index:47;display:none;flex-direction:column;" +
+      "background:var(--bg,#131722);color:var(--fg,#d1d4dc);border-left:1px solid var(--line,#2a2e39);box-shadow:-10px 0 28px rgba(0,0,0,.35);font-size:13px}" +
+    "#jh-ds.on{display:flex}" +
+    "#jh-ds .ds-hd{display:flex;align-items:center;gap:8px;padding:10px 12px 6px;font-weight:600;font-size:14px}" +
+    "#jh-ds .ds-hd span{flex:1}" +
+    "#jh-ds .ds-x{width:28px;height:28px;border-radius:4px;color:var(--mut,#787b86);font-size:18px;line-height:1;background:none;border:0;cursor:pointer}" +
+    "#jh-ds .ds-x:hover{background:var(--raised,#2a2e39);color:var(--fg,#d1d4dc)}" +
+    "#jh-ds .ds-q{margin:0 12px 8px;height:30px;padding:0 10px;border-radius:4px;border:1px solid var(--line,#2a2e39);background:var(--raised,#1e222d);color:inherit;font-size:13px;outline:none}" +
+    "#jh-ds .ds-q:focus{border-color:#2962ff}" +
+    "#jh-ds .ds-body{flex:1;overflow:auto;padding:0 8px 14px}" +
+    "#jh-ds .ds-sec{margin:4px 0 8px}" +
+    "#jh-ds .ds-sec.empty{display:none}" +
+    "#jh-ds .ds-t{font-size:10px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--mut,#787b86);padding:8px 6px 4px}" +
+    "#jh-ds .ds-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}" +
+    "#jh-ds .ds-slot{display:block;min-width:0}" +
+    "#jh-ds .ds-slot.off,#jh-ds .ds-slot:empty{display:none}" +
+    "#jh-ds .ds-slot>button,#jh-ds .ds-slot>a{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;" +
+      "gap:8px!important;width:100%!important;min-width:0!important;height:32px!important;padding:0 8px!important;border-radius:4px!important;" +
+      "background:none!important;border:0!important;color:var(--fg,#d1d4dc)!important;text-decoration:none!important;cursor:pointer;text-align:left;font:inherit!important;line-height:1.1!important;box-sizing:border-box}" +
+    "#jh-ds .ds-slot>button:hover,#jh-ds .ds-slot>a:hover,#jh-ds .ds-slot>button.on{background:var(--raised,#2a2e39)!important}" +
+    "#jh-ds .ds-slot .g{flex:none;width:26px;text-align:center;font-size:14px!important;line-height:1!important;color:var(--mut,#9598a1);overflow:hidden;white-space:nowrap}" +
+    "#jh-ds .ds-slot .l{flex:1;min-width:0;font-size:13px!important;letter-spacing:0!important;text-transform:none!important;font-weight:500!important;color:inherit!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
+    "#jh-ds .ds-none{display:none;padding:14px 8px;color:var(--mut,#787b86)}" +
+    "#jh-ds.nohit .ds-none{display:block}" +
+    "#rrail #btn-desks-rail{font-size:10px;font-weight:700;letter-spacing:.02em;width:34px}" +
+    "#rrail #btn-desks-rail.on{background:#2a2e39;color:#2962ff}" +
+    "#btn-desks-top{display:none;align-items:center;height:28px;padding:0 9px;border-radius:4px;font-size:12px;font-weight:600;color:var(--fg,#d1d4dc);background:var(--raised,#2a2e39);border:0;cursor:pointer;flex:none}" +
+    "@media(max-width:720px){#btn-desks-top{display:inline-flex}#jh-ds{width:100vw;border-left:0}}";
+
+  var panel = null, body = null, query = null, opener = null, observed = {};
+
+  function el(id) { return doc.getElementById(id); }
+
+  function addCss() {
+    if (el("jh-ds-css")) return;
+    var st = doc.createElement("style");
+    st.id = "jh-ds-css";
+    st.textContent = CSS;
+    (doc.head || doc.documentElement).appendChild(st);
+  }
+
+  function section(title, key) {
+    var s = doc.createElement("div");
+    s.className = "ds-sec";
+    s.setAttribute("data-sec", key);
+    s.innerHTML = "<div class=ds-t></div><div class=ds-grid></div>";
+    s.firstChild.textContent = title;
+    body.appendChild(s);
+    return s;
+  }
+
+  function build() {
+    if (panel) return panel;
+    panel = doc.createElement("aside");
+    panel.id = "jh-ds";
+    panel.setAttribute("aria-label", "Desks and pages");
+    panel.innerHTML =
+      "<div class=ds-hd><span>TOP · desks and pages</span><button type=button class=ds-x title='Close (Esc)' aria-label='Close'>×</button></div>" +
+      "<input class=ds-q type=search placeholder='Find a desk or page' aria-label='Find a desk or page' autocomplete=off>" +
+      "<div class=ds-body><div class=ds-none>Nothing matches.</div></div>";
+    body = panel.querySelector(".ds-body");
+    query = panel.querySelector(".ds-q");
+    GROUPS.forEach(function (g, i) {
+      var s = section(g[0], "g" + i);
+      var grid = s.querySelector(".ds-grid");
+      g[1].forEach(function (id) {
+        var slot = doc.createElement("div");
+        slot.className = "ds-slot";
+        slot.setAttribute("data-slot", id);
+        grid.appendChild(slot);
+      });
+    });
+    section("More desks", "more");
+    var pages = section("Pages", "pages").querySelector(".ds-grid");
+    ["chart-data-sources", "jh-ds-pro"].forEach(function (id) {
+      var slot = doc.createElement("div");
+      slot.className = "ds-slot";
+      slot.setAttribute("data-slot", id);
+      pages.appendChild(slot);
+    });
+    panel.querySelector(".ds-x").onclick = function () { close(); };
+    query.oninput = filter;
+    query.onkeydown = function (e) {
+      if (e.key === "Enter") {
+        var first = panel.querySelector(".ds-slot:not(.off)>button,.ds-slot:not(.off)>a");
+        if (first) { e.preventDefault(); first.click(); }
+      }
+    };
+    // Opening a desk or a page closes the panel; the button's own handler still runs first.
+    panel.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest(".ds-slot>button,.ds-slot>a") : null;
+      if (t) setTimeout(close, 0);
+    });
+    // Appended last so the engine's getElementById finds the freshly drawn #tfbar copy, not the one in here.
+    doc.body.appendChild(panel);
+    return panel;
+  }
+
+  function slotFor(id) {
+    var s = body.querySelector('.ds-slot[data-slot="' + id + '"]');
+    if (s) return s;
+    s = doc.createElement("div");
+    s.className = "ds-slot";
+    s.setAttribute("data-slot", id);
+    body.querySelector('[data-sec="more"] .ds-grid').appendChild(s);
+    return s;
+  }
+
+  function place(node, id) {
+    if (!node || !id) return false;
+    var slot = slotFor(id);
+    if (node.parentNode === slot) return false;
+    while (slot.firstChild) slot.removeChild(slot.firstChild);   // the copy from the previous render
+    slot.appendChild(node);
+    return true;
+  }
+
+  function sweep() {
+    if (!build()) return;
+    var moved = false;
+    var bar = el("tfbar");
+    if (bar) {
+      Array.prototype.slice.call(bar.querySelectorAll(".wsdesk")).forEach(function (b) {
+        if (!b.id || KEEP_ON_TOP[b.id]) return;
+        moved = place(b, b.id) || moved;
+      });
+    }
+    var data = el("chart-data-sources");
+    if (data && !panel.contains(data)) {
+      if (!data.querySelector(".l")) {
+        data.innerHTML = "<span class=g>⛁</span><span class=l>Chart data sources</span>";
+      }
+      moved = place(data, "chart-data-sources") || moved;
+    }
+    var tabs = el("tabs");
+    var pro = tabs && tabs.querySelector("a.tab.pro");
+    if (pro) {
+      pro.classList.remove("tab");
+      pro.id = "jh-ds-pro";
+      pro.title = "Chart Pro: the full charting terminal";
+      pro.innerHTML = "<span class=g>📈</span><span class=l>Chart Pro</span>";
+      moved = place(pro, "jh-ds-pro") || moved;
+    }
+    tidy();
+    if (moved) filter();
+  }
+
+  function tidy() {
+    Array.prototype.slice.call(body.querySelectorAll(".ds-sec")).forEach(function (s) {
+      var any = s.querySelector(".ds-slot>button,.ds-slot>a");
+      s.classList.toggle("empty", !any);
+    });
+  }
+
+  function filter() {
+    if (!panel) return;
+    var q = String(query.value || "").trim().toLowerCase();
+    var hits = 0;
+    Array.prototype.slice.call(body.querySelectorAll(".ds-slot")).forEach(function (slot) {
+      var n = slot.firstElementChild;
+      if (!n) return;
+      var text = ((n.textContent || "") + " " + (n.getAttribute("title") || "")).toLowerCase();
+      var ok = !q || text.indexOf(q) >= 0;
+      slot.classList.toggle("off", !ok);
+      if (ok) hits++;
+    });
+    Array.prototype.slice.call(body.querySelectorAll(".ds-sec")).forEach(function (s) {
+      if (s.classList.contains("empty")) return;
+      s.style.display = s.querySelector(".ds-slot:not(.off)>button,.ds-slot:not(.off)>a") ? "" : "none";
+    });
+    panel.classList.toggle("nohit", hits === 0);
+  }
+
+  function visible(node) {
+    if (!node) return null;
+    var r = node.getBoundingClientRect();
+    if (!r.width || !r.height || r.left >= root.innerWidth || r.right <= 0) return null;
+    return r;
+  }
+
+  function position() {
+    if (root.innerWidth <= 720) { panel.style.top = "0px"; panel.style.right = "0px"; return; }
+    var rail = visible(el("rrail"));
+    var right = rail ? Math.max(0, root.innerWidth - rail.left) : 0;
+    var top = 0;
+    if (!doc.documentElement.classList.contains("jh-ah")) {
+      var row = rail ? rail : visible(el("tfbar"));
+      top = row ? Math.max(0, Math.round(rail ? row.top : row.bottom)) : 0;
+    }
+    panel.style.right = right + "px";
+    panel.style.top = top + "px";
+  }
+
+  function mark(on) {
+    ["btn-desks-rail", "btn-desks-top"].forEach(function (id) {
+      var b = el(id);
+      if (b) { b.classList.toggle("on", on); b.setAttribute("aria-expanded", on ? "true" : "false"); }
+    });
+  }
+
+  function open(from) {
+    sweep();
+    opener = from || null;
+    position();
+    panel.classList.add("on");
+    mark(true);
+    if (root.innerWidth > 720) { try { query.focus({ preventScroll: true }); } catch (e) { query.focus(); } }
+  }
+  function close() {
+    if (!panel || !panel.classList.contains("on")) return;
+    panel.classList.remove("on");
+    query.value = "";
+    filter();
+    mark(false);
+    opener = null;
+  }
+  function toggle(from) { if (panel && panel.classList.contains("on")) close(); else open(from); }
+
+  function railButton() {
+    var rail = el("rrail");
+    if (!rail || el("btn-desks-rail")) return;
+    var b = doc.createElement("button");
+    b.type = "button";
+    b.id = "btn-desks-rail";
+    b.title = "TOP: every desk and page that used to sit on the top bar";
+    b.setAttribute("aria-label", "Desks and pages");
+    b.setAttribute("aria-expanded", "false");
+    b.textContent = "TOP";
+    b.onclick = function (e) { e.stopPropagation(); toggle(b); };
+    rail.insertBefore(b, rail.firstChild);
+  }
+
+  function topButton() {
+    var bar = el("tabbar");
+    if (!bar || el("btn-desks-top")) return;
+    var b = doc.createElement("button");
+    b.type = "button";
+    b.id = "btn-desks-top";
+    b.title = "TOP: every desk and page that used to sit on the top bar";
+    b.setAttribute("aria-label", "Desks and pages");
+    b.setAttribute("aria-expanded", "false");
+    b.textContent = "TOP";
+    b.onclick = function (e) { e.stopPropagation(); toggle(b); };
+    var tabs = el("tabs");
+    if (tabs && tabs.parentNode === bar) bar.insertBefore(b, tabs); else bar.appendChild(b);
+  }
+
+  function watch(id) {
+    var n = el(id);
+    if (!n || observed[id] === n || typeof MutationObserver !== "function") return;
+    observed[id] = n;
+    new MutationObserver(function () { sweep(); }).observe(n, { childList: true });
+  }
+
+  function boot() {
+    addCss();
+    if (!doc.body) return false;
+    build();
+    railButton();
+    topButton();
+    watch("tfbar");
+    watch("tabs");
+    sweep();
+    return !!el("tfbar");
+  }
+
+  doc.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && panel && panel.classList.contains("on")) close();
+  });
+  doc.addEventListener("mousedown", function (e) {
+    if (!panel || !panel.classList.contains("on")) return;
+    var t = e.target;
+    if (panel.contains(t)) return;
+    if (t && t.closest && t.closest("#btn-desks-rail,#btn-desks-top")) return;
+    close();
+  }, true);
+  root.addEventListener("resize", function () { if (panel && panel.classList.contains("on")) position(); });
+
+  root.jhDeskSide = { open: function () { open(null); }, close: close, toggle: function () { toggle(null); }, sweep: sweep };
+
+  function start() {
+    var tries = 0;
+    (function again() {
+      var ok = false;
+      try { ok = boot(); } catch (e) { ok = false; }
+      // #tfbar, #rrail and #tabs can arrive late (engine, tvrail); keep checking for a while.
+      if (++tries < 60 && !(ok && el("btn-desks-rail") && observed.tabs)) setTimeout(again, 500);
+    })();
+  }
+  addCss();
+  if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", start); else start();
+})(typeof window !== "undefined" ? window : this);

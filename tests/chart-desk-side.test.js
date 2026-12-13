@@ -1,0 +1,76 @@
+'use strict';
+// Khalid 2026-12-13: "Put all the tabs and pages that are on top of chart to the side tab under TOP.
+// Only leave the chart ones as time framea , indicators etc"
+// jh-chart-desk-side.js moves every desk button (#tfbar .wsdesk) and the Data / Pro page links into a side panel
+// opened from a "TOP" tab at the top of the right rail. It is loaded by jh-chart-ai-desk.js, so the byte-ledgered
+// files (jh-chart-engine.js, jh-chart-tvrail.js, chart.html) stay as they are.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const R = path.join(__dirname, '..');
+const SIDE = fs.readFileSync(path.join(R, 'jh-chart-desk-side.js'), 'utf8');
+const AIDESK = fs.readFileSync(path.join(R, 'jh-chart-ai-desk.js'), 'utf8');
+const ENGINE = fs.readFileSync(path.join(R, 'jh-chart-engine.js'), 'utf8');
+const HTML = fs.readFileSync(path.join(R, 'chart.html'), 'utf8');
+
+const engineDesks = () => {
+  const ids = [];
+  const re = /<button class='wsico wsdesk' id=(btn-[a-z0-9]+) /g;
+  let m;
+  while ((m = re.exec(ENGINE))) ids.push(m[1]);
+  return ids;
+};
+
+test('both scripts parse', () => {
+  new vm.Script(SIDE, { filename: 'jh-chart-desk-side.js' });
+  new vm.Script(AIDESK, { filename: 'jh-chart-ai-desk.js' });
+});
+
+test('jh-chart-ai-desk.js loads the side panel once, and chart.html still loads jh-chart-ai-desk.js', () => {
+  assert.match(AIDESK, /s\.src = "\/jh-chart-desk-side\.js\?v=\d+";/);
+  assert.match(AIDESK, /__jhDeskSideBoot/);
+  assert.match(HTML, /<script src="\/jh-chart-ai-desk\.js\?v=1"><\/script>/);
+  assert.match(AIDESK, /s\.src = "\/jh-chart-sd-ui\.js\?v=5";/, 'the demand/supply loader stays');
+});
+
+test('the chart mark toggles stay on the top bar; every other desk moves', () => {
+  const keep = /KEEP_ON_TOP = \{([^}]*)\}/.exec(SIDE);
+  assert.ok(keep, 'KEEP_ON_TOP map');
+  const kept = keep[1].match(/btn-[a-z0-9]+/g).sort();
+  assert.deepEqual(kept, ['btn-acc', 'btn-bot', 'btn-dist']);
+  assert.match(SIDE, /bar\.querySelectorAll\("\.wsdesk"\)/, 'moves every .wsdesk the engine draws, listed or not');
+  assert.match(SIDE, /"More desks"/, 'unlisted desks land in More desks');
+});
+
+test('every grouped id is a real desk button, and none is listed twice', () => {
+  const real = new Set(engineDesks());
+  assert.ok(real.size >= 60, 'engine still draws its desk buttons (' + real.size + ')');
+  const listed = (SIDE.match(/var GROUPS = \[([\s\S]*?)\n  \];/) || [])[1] || '';
+  const ids = listed.match(/btn-[a-z0-9]+/g) || [];
+  assert.ok(ids.length >= 60);
+  const seen = new Set();
+  for (const id of ids) {
+    assert.ok(real.has(id), id + ' is not a desk button in jh-chart-engine.js');
+    assert.ok(!seen.has(id), id + ' listed twice');
+    seen.add(id);
+  }
+});
+
+test('the page links on top move too, and the panel is reachable on a phone', () => {
+  assert.match(SIDE, /el\("chart-data-sources"\)/);
+  assert.match(SIDE, /querySelector\("a\.tab\.pro"\)/);
+  assert.match(SIDE, /id = "btn-desks-rail"/);
+  assert.match(SIDE, /rail\.insertBefore\(b, rail\.firstChild\)/, 'TOP is the first side tab');
+  assert.match(SIDE, /id = "btn-desks-top"/);
+  assert.match(SIDE, /@media\(max-width:720px\)\{#btn-desks-top\{display:inline-flex\}/);
+});
+
+test('buttons are moved, never re-created, so the engine click handlers stay bound', () => {
+  assert.doesNotMatch(SIDE, /cloneNode/);
+  assert.doesNotMatch(SIDE, /\.onclick\s*=\s*null/);
+  assert.match(SIDE, /new MutationObserver/);
+  assert.match(SIDE, /doc\.body\.appendChild\(panel\)/, 'panel after #tfbar so getElementById finds the fresh copy');
+});
