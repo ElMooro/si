@@ -176,6 +176,13 @@
    "sha256": "171e9081b723247486791fdb33cba044b5d95ee6e9c570d56aa61184c6152c39",
    "status": "failure"
   },
+  "aws/ops/STAGED/ops_7811_pro_screens_first_light.py": {
+   "commit": "4f579ba1228e026a145fb6616aca934e20bb37e0",
+   "recorded_at": "2026-12-13T23:17:29Z",
+   "run_id": "49177031450",
+   "sha256": "c2f62d34728565e385ff599dd96798f4d00b3fc0d1c8b54e9c2cf27d118447c4",
+   "status": "failure"
+  },
   "aws/ops/pending/1006_diagnose.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
