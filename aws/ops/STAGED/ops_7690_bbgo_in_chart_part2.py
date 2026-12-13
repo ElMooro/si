@@ -34,6 +34,16 @@ STATE = r"""() => {
     frame = { src: f ? (f.getAttribute('src') || '').slice(0, 120) : '', text: 0, charts: 0, rows: 0, bad: [] };
     try {
       const d = f && f.contentDocument;
+      if (!f) {
+        const fv = el => { const r = el.getBoundingClientRect(); return r.width > 40 && r.height > 30; };
+        const t = ov.innerText || '';
+        frame.src = 'drawn in place';
+        frame.text = t.length;
+        frame.charts = [...ov.querySelectorAll('canvas')].filter(fv).length + [...ov.querySelectorAll('svg')].filter(s => fv(s) && s.querySelectorAll('path,rect,circle,polyline,line').length > 12).length;
+        frame.rows = ov.querySelectorAll('table tr').length;
+        frame.bad = (t.match(/(no data|not available|failed to load|could not load|couldn.t load|error loading|not found|try again later)/ig) || []).slice(0, 4);
+        frame.head = t.replace(/\s+/g, ' ').slice(0, 160);
+      }
       if (d && d.body) {
         const t = d.body.innerText || '';
         const fv = el => { const r = el.getBoundingClientRect(); return r.width > 40 && r.height > 30; };
