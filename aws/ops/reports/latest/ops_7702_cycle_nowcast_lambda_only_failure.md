@@ -1,0 +1,149 @@
+# ops 7702 - cycle-clock / macro-nowcast: Lambda-only compile failure
+
+**Status:** failure  
+**Duration:** 92.0s  
+**Finished:** 2026-12-13T18:46:04+00:00  
+
+## Log
+## 1. deployed packages vs repo
+
+- `18:44:32` justhodl-cycle-clock handler=lambda_function.lambda_handler runtime=python3.12 modified=2026-12-11T14:09:58.000+0000 memory=512
+- `18:44:33` justhodl-cycle-clock: 368 files identical to the repo; differ: ['sec_atom_model.py', 'sector_research_store.py', 'daily_market_model.py', 'sector_tilt_store.py']
+- `18:44:33` justhodl-macro-nowcast handler=lambda_function.lambda_handler runtime=python3.12 modified=2026-09-21T01:33:11.000+0000 memory=512
+- `18:44:34` justhodl-macro-nowcast: 119 files identical to the repo; differ: ['fmp_book.py', 'anthropic_shim.py', 'signals_emit.py', 'jh_registry.py', 'jh_adapters.py', 'brief_compiler.py', 'xai_voice.py', 'calls_free_brief.py', 'credit_research.py', 'daily_market_model.py', 'deterministic_desk.py', 'holdings_derived_boundary.py', 'massive_signals.py', 'extremes_native_store.py', 'equity_enrich.py', 'prospective_journal.py', 'system_events.py', 'chain_guard.py', 'edgar.py', 'claude_compat.py', 'calls_research_replay.py', 'brief_contract.py', 'test_brief_contract.py', 'outcome_price_evidence.py', 'treasury_instruments.py', 'llm_router.py']
+## 2. replay with the bucket as it was
+
+- `18:44:34` justhodl-cycle-clock as of 2026-12-13T13:30:00+00:00
+- `18:44:34`   as of 2026-12-13T13:30: data/report-measurements.json -> 2026-12-12T15:37
+- `18:44:35`   as of 2026-12-13T13:30: data/cycle-clock.json -> 2026-12-10T23:31
+- `18:44:35`   as of 2026-12-13T13:30: data/cycle-clock-history.json -> 2026-09-20T23:31
+- `18:44:35`   as of 2026-12-13T13:30: data/aaii-sentiment.json -> 2026-12-12T16:44
+- `18:44:35`   as of 2026-12-13T13:30: data/activity-nowcast.json -> 2026-12-13T12:30
+- `18:44:35`   as of 2026-12-13T13:30: data/bank-stress.json -> 2026-12-11T15:01
+- `18:44:36`   as of 2026-12-13T13:30: data/bea-economic.json -> 2026-12-13T11:00
+- `18:44:36`   as of 2026-12-13T13:30: data/bls-labor.json -> 2026-12-13T11:00
+- `18:44:36`   as of 2026-12-13T13:30: data/bond-vol.json -> 2026-12-12T14:17
+- `18:44:36`   as of 2026-12-13T13:30: data/bottleneck-boom.json -> 2026-12-12T13:32
+- `18:44:37`   as of 2026-12-13T13:30: data/breadth-thrust.json -> 2026-12-12T21:47
+- `18:44:37`   as of 2026-12-13T13:30: data/census-economic.json -> 2026-12-13T11:00
+- `18:44:37`   as of 2026-12-13T13:30: data/china-liquidity.json -> 2026-12-11T14:31
+- `18:44:37`   as of 2026-12-13T13:30: data/ciss-stress.json -> 2026-12-13T07:12
+- `18:44:38`   as of 2026-12-13T13:30: data/coinbase-premium.json -> 2026-12-13T10:57
+- `18:44:38`   as of 2026-12-13T13:30: data/commodity-curves.json -> 2026-12-11T21:48
+- `18:44:38`   as of 2026-12-13T13:30: data/consumer-pulse.json -> 2026-12-13T12:40
+- `18:44:38`   as of 2026-12-13T13:30: data/correlation-breaks.json -> 2026-12-12T22:00
+- `18:44:38`   as of 2026-12-13T13:30: data/credit-equity-divergence.json -> 2026-12-12T21:00
+- `18:44:39`   as of 2026-12-13T13:30: data/credit-stress.json -> 2026-12-11T20:01
+- `18:44:39`   as of 2026-12-13T13:30: data/crisis-canaries.json -> 2026-12-12T13:32
+- `18:44:39`   as of 2026-12-13T13:30: data/crisis-composite.json -> 2026-12-12T15:47
+- `18:44:39`   as of 2026-12-13T13:30: data/cross-asset-regime.json -> 2026-12-11T20:35
+- `18:44:40`   as of 2026-12-13T13:30: data/crypto-basis.json -> 2026-12-13T02:25
+- `18:44:40`   as of 2026-12-13T13:30: data/crypto-cot.json -> 2026-12-12T21:59
+- `18:44:40`   as of 2026-12-13T13:30: data/crypto-dvol.json -> 2026-12-13T01:15
+- `18:44:40`   as of 2026-12-13T13:30: data/crypto-etf-flows.json -> 2026-12-12T21:50
+- `18:44:40`   as of 2026-12-13T13:30: data/crypto-exchange-flows.json -> 2026-12-12T21:55
+- `18:44:41`   as of 2026-12-13T13:30: data/crypto-funding.json -> 2026-09-09T04:43
+- `18:44:41`   as of 2026-12-13T13:30: data/crypto-gex.json -> 2026-12-13T05:37
+- `18:44:41`   as of 2026-12-13T13:30: data/crypto-liquidity.json -> 2026-12-12T22:01
+- `18:44:41`   as of 2026-12-13T13:30: data/crypto-miners.json -> 2026-12-13T12:30
+- `18:44:41`   as of 2026-12-13T13:30: data/crypto-options-surface.json -> 2026-12-13T01:20
+- `18:44:42`   as of 2026-12-13T13:30: data/crypto-stablecoin-peg.json -> 2026-12-13T01:45
+- `18:44:42`   as of 2026-12-13T13:30: data/dollar-radar.json -> 2026-12-12T19:16
+- `18:44:42`   as of 2026-12-13T13:30: data/eps-revision-velocity.json -> 2026-12-13T11:00
+- `18:44:42`   as of 2026-12-13T13:30: data/eurodollar-plumbing.json -> 2026-12-13T12:03
+- `18:44:43`   as of 2026-12-13T13:30: data/fed-nlp.json -> 2026-12-13T04:28
+- `18:44:43`   as of 2026-12-13T13:30: data/fed-speak.json -> 2026-12-13T11:00
+- `18:44:43`   as of 2026-12-13T13:30: data/fedwatch.json -> 2026-12-12T23:00
+- `18:44:43`   as of 2026-12-13T13:30: data/firm-stress.json -> 2026-12-13T03:00
+- `18:44:43`   as of 2026-12-13T13:30: data/fomc-reaction.json -> 2026-12-12T21:46
+- `18:44:44`   as of 2026-12-13T13:30: data/global-business-cycle.json -> 2026-12-13T12:02
+- `18:44:44`   as of 2026-12-13T13:30: data/global-liquidity.json -> 2026-12-11T14:00
+- `18:44:44`   as of 2026-12-13T13:30: data/global-stress.json -> 2026-12-12T19:35
+- `18:44:44`   as of 2026-12-13T13:30: data/gold-equity-rotation.json -> 2026-12-12T22:45
+- `18:44:45`   as of 2026-12-13T13:30: data/historical-analogs.json -> 2026-12-11T22:36
+- `18:44:45`   as of 2026-12-13T13:30: data/hyperliquid-perps.json -> 2026-12-13T03:10
+- `18:44:45`   as of 2026-12-13T13:30: data/labor-leading.json -> 2026-12-12T16:44
+- `18:44:45`   as of 2026-12-13T13:30: data/liquidity-credit-engine.json -> 2026-12-12T18:22
+- `18:44:46`   as of 2026-12-13T13:30: data/liquidity-flow.json -> 2026-12-12T16:44
+- `18:44:47`   as of 2026-12-13T13:30: data/liquidity-inflection.json -> 2026-12-13T12:10
+- `18:44:47`   as of 2026-12-13T13:30: data/liquidity-pulse.json -> 2026-12-12T16:03
+- `18:44:47`   as of 2026-12-13T13:30: data/macro-leads.json -> 2026-12-13T12:20
+- `18:44:47`   as of 2026-12-13T13:30: data/macro-nowcast.json -> 2026-12-10T18:43
+- `18:44:48`   as of 2026-12-13T13:30: data/macro-surprise.json -> 2026-12-12T21:49
+- `18:44:48`   as of 2026-12-13T13:30: data/move-index.json -> 2026-12-13T13:20
+- `18:44:48`   as of 2026-12-13T13:30: data/onchain-ratios.json -> 2026-12-12T15:31
+- `18:44:48`   as of 2026-12-13T13:30: data/regime-composite.json -> 2026-12-12T17:00
+- `18:44:49`   as of 2026-12-13T13:30: data/regime-map.json -> 2026-12-12T21:01
+- `18:44:49`   as of 2026-12-13T13:30: data/regime-playbook.json -> 2026-12-12T14:30
+- `18:44:49`   as of 2026-12-13T13:30: data/regime.json -> 2026-12-13T13:05
+- `18:44:49`   as of 2026-12-13T13:30: data/retail-sentiment.json -> 2026-12-12T19:10
+- `18:44:49`   as of 2026-12-13T13:30: data/risk-regime.json -> 2026-12-12T22:08
+- `18:44:50`   as of 2026-12-13T13:30: data/sector-rotation.json -> 2026-12-12T18:38
+- `18:44:50`   as of 2026-12-13T13:30: data/settlement-fails.json -> 2026-12-12T21:30
+- `18:44:50`   as of 2026-12-13T13:30: data/skew-tail-hedging.json -> 2026-12-12T22:31
+- `18:44:50`   as of 2026-12-13T13:30: data/sovereign-fiscal.json -> 2026-12-13T07:11
+- `18:44:51`   as of 2026-12-13T13:30: data/stress-scenarios.json -> 2026-12-12T15:42
+- `18:44:51`   as of 2026-12-13T13:30: data/systemic-stress.json -> 2026-12-13T12:08
+- `18:44:51`   as of 2026-12-13T13:30: data/tail-risk.json -> 2026-12-12T21:35
+- `18:44:51`   as of 2026-12-13T13:30: data/tic-flows.json -> 2026-12-12T21:45
+- `18:44:51`   as of 2026-12-13T13:30: data/treasury-noise.json -> 2026-12-12T13:30
+- `18:44:52`   as of 2026-12-13T13:30: data/us-cycle.json -> 2026-12-13T12:20
+- `18:44:52`   as of 2026-12-13T13:30: data/vix-curve.json -> 2026-12-11T23:01
+- `18:44:52`   as of 2026-12-13T13:30: data/vol-regime.json -> 2026-12-12T17:00
+- `18:44:52`   as of 2026-12-13T13:30: data/vvix-vov-regime.json -> 2026-12-12T22:03
+- `18:44:52`   as of 2026-12-13T13:30: data/yen-carry.json -> 2026-12-13T12:03
+- `18:44:53`   as of 2026-12-13T13:30: data/yield-curve.json -> 2026-12-12T13:53
+- `18:44:55` ✗ failed in phase compile after 21.4s
+- `18:44:55`     Traceback (most recent call last):
+- `18:44:55`       File "/home/runner/work/si/si/aws/ops/STAGED/ops_7702_cycle_nowcast_lambda_only_failure.py", line 82, in replay
+- `18:44:55`         store.compile_output(inputs, store.reader(shim, BUCKET))
+- `18:44:55`       File "/home/runner/work/si/si/aws/lambdas/justhodl-cycle-clock/source/cycle_research_store.py", line 83, in compile_output
+- `18:44:55`         return model.build(packet,originals,packets,refs,inputs['generated_at'])
+- `18:44:55`                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- `18:44:55`       File "/home/runner/work/si/si/aws/lambdas/justhodl-cycle-clock/source/cycle_research_model.py", line 266, in build
+- `18:44:55`         measurements,histories=observed(packet,originals,generated_at)
+- `18:44:55`                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- `18:44:55`       File "/home/runner/work/si/si/aws/lambdas/justhodl-cycle-clock/source/cycle_research_model.py", line 61, in observed
+- `18:44:55`         or m.get('definition',{}).get('seasonal_adjustment_short')!=adj):raise ValueError('Source definition differs: '+sid)
+- `18:44:55`                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- `18:44:55`     ValueError: Source definition differs: INDPRO
+- `18:44:55` justhodl-macro-nowcast as of 2026-12-13T13:30:00+00:00
+- `18:44:55`   as of 2026-12-13T13:30: data/report-measurements.json -> 2026-12-12T15:37
+- `18:44:55`   as of 2026-12-13T13:30: data/macro-nowcast.json -> 2026-12-10T18:43
+- `18:44:56` ✗ failed in phase compile after 1.5s
+- `18:44:56`     Traceback (most recent call last):
+- `18:44:56`       File "/home/runner/work/si/si/aws/ops/STAGED/ops_7702_cycle_nowcast_lambda_only_failure.py", line 82, in replay
+- `18:44:56`         store.compile_output(inputs, store.reader(shim, BUCKET))
+- `18:44:56`       File "/home/runner/work/si/si/aws/lambdas/justhodl-macro-nowcast/source/nowcast_research_store.py", line 81, in compile_output
+- `18:44:56`         return model.build(packet,originals,inputs['generated_at'])
+- `18:44:56`                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- `18:44:56`       File "/home/runner/work/si/si/aws/lambdas/justhodl-macro-nowcast/source/nowcast_research_model.py", line 232, in build
+- `18:44:56`         measurements,histories=observed(packet,originals,generated_at)
+- `18:44:56`                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- `18:44:56`       File "/home/runner/work/si/si/aws/lambdas/justhodl-macro-nowcast/source/nowcast_research_model.py", line 60, in observed
+- `18:44:56`         or m.get('definition',{}).get('seasonal_adjustment_short')!=adj):raise ValueError('Source definition differs: '+sid)
+- `18:44:56`                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- `18:44:56`     ValueError: Source definition differs: INDPRO
+- `18:44:56` justhodl-macro-nowcast as of 2026-12-12T18:43:00+00:00
+- `18:44:57`   as of 2026-12-12T18:43: data/report-measurements.json -> 2026-12-12T15:37
+- `18:44:57`   as of 2026-12-12T18:43: data/macro-nowcast.json -> 2026-12-10T18:43
+- `18:44:58` ✗ failed in phase compile after 1.4s
+- `18:44:58`     Traceback (most recent call last):
+- `18:44:58`       File "/home/runner/work/si/si/aws/ops/STAGED/ops_7702_cycle_nowcast_lambda_only_failure.py", line 82, in replay
+- `18:44:58`         store.compile_output(inputs, store.reader(shim, BUCKET))
+- `18:44:58`       File "/home/runner/work/si/si/aws/lambdas/justhodl-macro-nowcast/source/nowcast_research_store.py", line 81, in compile_output
+- `18:44:58`         return model.build(packet,originals,inputs['generated_at'])
+- `18:44:58`                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- `18:44:58`       File "/home/runner/work/si/si/aws/lambdas/justhodl-macro-nowcast/source/nowcast_research_model.py", line 232, in build
+- `18:44:58`         measurements,histories=observed(packet,originals,generated_at)
+- `18:44:58`                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- `18:44:58`       File "/home/runner/work/si/si/aws/lambdas/justhodl-macro-nowcast/source/nowcast_research_model.py", line 60, in observed
+- `18:44:58`         or m.get('definition',{}).get('seasonal_adjustment_short')!=adj):raise ValueError('Source definition differs: '+sid)
+- `18:44:58`                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+- `18:44:58`     ValueError: Source definition differs: INDPRO
+## 3. one live run each
+
+- `18:45:52` justhodl-cycle-clock live run 54.5s FunctionError=None: {"statusCode": 200, "body": "{\"contract\": \"cycle-public-request.v1\", \"request_id\": \"ops7702-8412c170d4644a3c\", \"execution_id\": \"17cef53c-8cc1-4601-8b3c-8c000660dd0b\", \"started_at\": \"2026-12-13T18:44:59.673600+00:00\", \"status\": \"complete\", \"phase\": \"complete\", \"completed_at\": \"2026-12-13T18:45:52.776798+00:00\", \"published\": true, \"generated_at\": \"2026-12-13T18:45:21.471978+00:00\", \"quality\": {\"status\": \"partial\", \"declared_series\": 14, \"available_histori
+- `18:45:53` request doc: {"completed_at":"2026-12-13T18:45:52.776798+00:00","contract":"cycle-public-request.v1","execution_id":"17cef53c-8cc1-4601-8b3c-8c000660dd0b","generated_at":"2026-12-13T18:45:21.471978+00:00","notifications_sent":0,"paid_ai_calls":0,"phase":"complete","portfolio_writes":0,"private_account_reads":0,"provider_requests":0,"published":true,"quality":{"available_histories":13,"declared_series":14,"historical_first_availability_verified":false,"independent_investment_votes":0,"release_calendar_verifie
+- `18:46:03` justhodl-macro-nowcast live run 10.7s FunctionError=None: {"statusCode": 200, "body": "{\"contract\": \"nowcast-public-request.v1\", \"request_id\": \"ops7702-c90d77aa415c4aec\", \"execution_id\": \"45c99810-9b19-44dd-bf27-fb6677a89148\", \"started_at\": \"2026-12-13T18:45:53.204097+00:00\", \"status\": \"complete\", \"phase\": \"complete\", \"completed_at\": \"2026-12-13T18:46:03.765310+00:00\", \"published\": true, \"generated_at\": \"2026-12-13T18:45:54.504246+00:00\", \"quality\": {\"status\": \"complete_descriptive_sources\", \"available_histories
+- `18:46:04` request doc: {"completed_at":"2026-12-13T18:46:03.765310+00:00","contract":"nowcast-public-request.v1","execution_id":"45c99810-9b19-44dd-bf27-fb6677a89148","generated_at":"2026-12-13T18:45:54.504246+00:00","notifications_sent":0,"paid_ai_calls":0,"phase":"complete","portfolio_writes":0,"private_account_reads":0,"provider_requests":0,"published":true,"quality":{"available_histories":9,"declared_series":9,"historical_first_availability_verified":false,"independent_investment_votes":0,"release_calendar_verifie
