@@ -80,7 +80,7 @@ def main():
             check(False, "list read: %s" % e)
 
         r.section("B. data library")
-        startc = datetime.now(timezone.utc).isoformat()
+        startc = datetime.now(timezone.utc).replace(microsecond=0).isoformat()
         lam.invoke(FunctionName="justhodl-data-library", InvocationType="Event", Payload=b"{}")
         ok = False
         t2 = time.time()
@@ -90,7 +90,7 @@ def main():
                 ix = get("data/library/index.json")
             except Exception:  # noqa: BLE001
                 continue
-            if str(ix.get("generated_at") or "") > startc:
+            if str(ix.get("generated_at") or "")[:19] >= startc[:19]:
                 ok = True
                 p = next((x for x in ix.get("providers") or [] if x.get("slug") == "cftc"), None)
                 r.log("library cftc entry: %s" % json.dumps(p, default=str)[:600])
