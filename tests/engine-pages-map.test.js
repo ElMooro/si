@@ -39,7 +39,10 @@ test('a listed page loads the kit once; an unlisted page does nothing', () => {
   // 2026-12-12 (Khalid: "make sure it goes at least back to 1996 and add year change to detect trends reversal"):
   // every page also gets jh-long-history.js once; it draws only on the pages its own map names.
   const lh = (r) => r.added.filter((s) => /^\/jh-long-history\.js\?v=/.test(s.src));
-  assert.equal(kit(a).length, 1); assert.equal(modes(a).length, 1); assert.equal(lf(a).length, 1); assert.equal(lh(a).length, 1); assert.equal(a.added.length, 4);
+  assert.equal(kit(a).length, 1); assert.equal(modes(a).length, 1); assert.equal(lf(a).length, 1); assert.equal(lh(a).length, 1);
+  // 2026-12-13 (Khalid: "Keep working on both"): every page also gets jh-top-chart.js once; it draws only on the table pages it lists.
+  const tc = (r) => r.added.filter((s) => /^\/jh-top-chart\.js\?v=/.test(s.src));
+  assert.equal(tc(a).length, 1); assert.equal(a.added.length, 5);
   const b = run('/no-such-page.html');
   assert.equal(b.w.__jhEnginePages, undefined); assert.equal(kit(b).length, 0); assert.equal(modes(b).length, 1); assert.equal(lf(b).length, 1);
   const c = run('/crypto/');
@@ -52,4 +55,6 @@ test('a listed page loads the kit once; an unlisted page does nothing', () => {
   assert.equal(lf(g).length, 0, 'a page that already loads the table order does not load it twice');
   const h = run('/yield-curve.html', { __jhLongHistoryHook: 1 });
   assert.equal(lh(h).length, 0, 'a page that already loads the long view does not load it twice');
+  const k = run('/yield-curve.html', { __jhTopChartHook: 1 });
+  assert.equal(tc(k).length, 0, 'a page that already loads the top chart does not load it twice');
 });
