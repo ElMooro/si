@@ -300,3 +300,31 @@ test('the return outlook reading gives the S&P 500 over 1 month, 6 months and 1 
   assert.strictEqual(W.readingFrom('outlook', { horizons: { '1m': h(1, 1, 50, 'About usual') } }), null);
   assert.ok(W.WATCH_DOCS.outlook === 'data/return-outlook.json');
 });
+
+test('the crisis score reading lists the six areas, most stressed first, and flashes red from WATCH up', () => {
+  const doc = { generated_at: '2026-12-13T17:23:56Z', score: 84.04, band: 'ELEVATED', alarm_at: 85,
+    bands: [{ from: 0, band: 'CALM' }, { from: 60, band: 'WATCH' }, { from: 75, band: 'ELEVATED' }, { from: 85, band: 'STRESSED' }, { from: 95, band: 'CRISIS' }],
+    parts: [{ channel: 'credit', label: 'Crisis composite', pct: 42.5, counts_today: false }, { channel: 'volatility', label: 'Global stress', pct: 91.9, counts_today: true },
+      { channel: 'early warning', label: 'Canary war room', pct: 69.0, counts_today: true }, { channel: 'funding and dollar', label: 'Eurodollar stress', pct: 91.2, counts_today: true }] };
+  const r = W.readingFrom('crisis', doc);
+  assert.strictEqual(r.href, '/crisis-score.html');
+  assert.strictEqual(r.value, 'ELEVATED 84/100 · 3 of 4 areas under stress');
+  assert.strictEqual(r.state, 'ELEVATED');
+  assert.strictEqual(r.tone, 'bad');
+  assert.strictEqual(r.flash, 2);
+  assert.deepStrictEqual(r.areas.map(a => [a.name, a.band, a.flash]), [['Volatility', 'STRESSED', 3], ['Funding and dollar', 'STRESSED', 3], ['Early warning', 'WATCH', 1], ['Credit', 'CALM', 0]]);
+  assert.match(r.detail, /At WATCH or above: Volatility 92 \(STRESSED\)/);
+  const calm = W.readingFrom('crisis', { ...doc, score: 40, parts: [{ channel: 'credit', pct: 10 }] });
+  assert.strictEqual(calm.flash, 0);
+  assert.strictEqual(calm.tone, 'good');
+  assert.strictEqual(W.readingFrom('crisis', { parts: [] }), null);
+  assert.ok(W.WATCH_DOCS.crisis === 'data/crisis-score.json');
+});
+
+test('the early warning row flashes red from WATCH up', () => {
+  assert.strictEqual(W.readingFrom('canary', canary).flash, 1);
+  assert.strictEqual(W.readingFrom('canary', { master: { band: 'WARNING', early_warning_0_100: 61 } }).flash, 3);
+  assert.strictEqual(W.readingFrom('canary', { master: { band: 'CALM', early_warning_0_100: 5 } }).flash, 0);
+  assert.strictEqual(W.crisisBand(60), 'WATCH');
+  assert.strictEqual(W.crisisBand(59.9), 'CALM');
+});

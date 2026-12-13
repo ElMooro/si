@@ -174,13 +174,21 @@ function outlookHtml(r) {
   }).join('');
   return `<button class="ro" data-href="/return-outlook.html" title="Return outlook: S&P 500 change expected from history, against its usual result. Click for the readings behind it and every call since 1975."><div class="wsub">S&amp;P 500 return outlook</div><div class="rocs">${cells}</div></button>`;
 }
+// Crisis score areas: every area at WATCH or above flashes red, faster at ELEVATED, STRESSED and CRISIS (Khalid, 2026-12-13).
+function crisisAreasHtml(r) {
+  const rows = r.areas.map(a => `<div class="cra${a.flash ? ' wflash wf' + a.flash : ''}" title="${esc(`${a.name}: ${a.label}, ${Math.round(a.pct)} of 100 against its own last ten years (${a.band})${a.counts ? ', one of the three in today\'s score' : ''}`)}">` +
+    `<span class="cran">${esc(a.name)}</span><span class="crap">${esc(String(Math.round(a.pct)))}</span><span class="crab">${esc(a.band)}</span></div>`).join('');
+  return `<button class="cr" data-href="/crisis-score.html" title="The six areas behind the crisis score, most stressed first. Click for the crisis score page."><div class="wsub">Stress areas</div>${rows}</button>`;
+}
 function watchSectionHtml() {
   const w = S.watch;
   const mk = marketsHtml();
   if ((!w || !w.readings || !w.readings.length) && !mk) return '';
   if (!w || !w.readings) return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: 0, top: mk });
-  const rows = w.readings.map(r => `<button class="wr tone-${esc(r.tone || 'none')}" data-href="${esc(r.href)}" title="${esc([r.tip, r.detail, r.asOf ? 'Engine output ' + ago(r.asOf) : ''].filter(Boolean).join('\n'))}">` +
+  const rows = w.readings.map(r => `<button class="wr tone-${esc(r.tone || 'none')}${r.flash ? ' wflash wf' + Math.min(4, r.flash | 0) : ''}" data-href="${esc(r.href)}" title="${esc([r.tip, r.detail, r.asOf ? 'Engine output ' + ago(r.asOf) : ''].filter(Boolean).join('\n'))}">` +
     `<i></i><span class="wt">${esc(r.title)}</span><span class="wv">${esc(r.value)}</span></button>`).join('');
+  const cz = w.readings.find(r => r.id === 'crisis' && Array.isArray(r.areas) && r.areas.length);
+  const stress = cz ? crisisAreasHtml(cz) : '';
   const wb = w.readings.find(r => r.id === 'world' && Array.isArray(r.bars) && r.bars.length);
   const breadth = wb ? worldBreadthHtml(wb) : '';
   const ro = w.readings.find(r => r.id === 'outlook' && Array.isArray(r.cols) && r.cols.length === 3);
@@ -189,7 +197,7 @@ function watchSectionHtml() {
     `<span>${esc(c.title)}</span> ${esc(c.from)} → <b>${esc(c.to)}</b><em>${esc(ago(c.at))}</em></button>`).join('');
   const changed = recent ? `<div class="wsub">What changed</div>${recent}` : '<div class="wsub quiet">No changes since the app started watching.</div>';
   const foot = `<div class="wfoot"><button data-wact="alerts" title="Choose which changes show a Windows toast, and release reminders">Alerts</button><button data-wact="refresh" title="Read the engines again now">Refresh</button>${w.at ? `<em title="${esc(new Date(w.at).toLocaleString())}">read ${esc(ago(w.at))}</em>` : ''}</div>`;
-  return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: w.readings.length, top: mk + rows + outlook + breadth + changed + foot });
+  return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: w.readings.length, top: mk + rows + stress + outlook + breadth + changed + foot });
 }
 // "US · consensus 0% · previous 0.2%" -> "cons 0% · prev 0.2%"
 function consPrev(sub) {

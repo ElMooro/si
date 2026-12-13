@@ -9,6 +9,7 @@ const CALENDAR_DOC = 'data/catalyst-calendar.json';
 const { chartFor } = require('../shared/calchart');
 const WATCH_DOCS = {
   canary: 'data/canary-warroom.json',
+  crisis: 'data/crisis-score.json',
   regime: 'data/regime-map.json',
   smart: 'data/smart-money-footprints.json',
   cycle: 'data/global-business-cycle.json',
@@ -21,6 +22,7 @@ const WATCH_DOCS = {
 
 const READINGS = [
   { id: 'canary', title: 'Early warning', href: '/canaries.html', tip: 'Canary war room: the master early warning level, 0 to 100' },
+  { id: 'crisis', title: 'Crisis score', href: '/crisis-score.html', tip: 'Crisis score: the three most stressed of six areas (volatility, funding and dollar, early warning, official conditions, euro area, credit), each against its own last ten years. Areas at WATCH (60) or above flash red, faster at ELEVATED (75), STRESSED (85) and CRISIS (95).' },
   { id: 'regime', title: 'Risk regime', href: '/regime-map.html', tip: 'Risk map: what risk assets and the stores of value are doing together' },
   { id: 'smart', title: 'Smart money', href: '/smart-money-footprints.html', tip: 'Smart money footprints: share of stocks being bought and sold by informed money' },
   { id: 'cycle', title: 'Global cycle', href: '/global-cycle.html', tip: 'OECD leading indicators: the world index (100 = long-term trend) and how many countries are expanding' },
@@ -35,6 +37,28 @@ const READING_IDS = READINGS.map(r => r.id);
 const num = (v) => (typeof v === 'number' && isFinite(v) ? v : (typeof v === 'string' && v.trim() !== '' && isFinite(+v) ? +v : null));
 const str = (v) => (typeof v === 'string' && v.trim() ? v.trim() : '');
 const fmt = (v, d = 1) => (v == null ? '' : v.toFixed(d));
+
+// Khalid, 2026-12-13: areas starting to show stress (WATCH) and stressed ones flash red in Watch.
+// flash 0 = calm, 1 WATCH, 2 ELEVATED, 3 STRESSED, 4 CRISIS (faster each step).
+const CRISIS_BANDS = [{ from: 0, band: 'CALM' }, { from: 60, band: 'WATCH' }, { from: 75, band: 'ELEVATED' }, { from: 85, band: 'STRESSED' }, { from: 95, band: 'CRISIS' }];
+const FLASH = { CALM: 0, WATCH: 1, ELEVATED: 2, STRESSED: 3, CRISIS: 4 };
+function crisisBand(x, bands) {
+  if (x == null) return null;
+  const b = (Array.isArray(bands) && bands.length ? bands : CRISIS_BANDS).filter(z => z && num(z.from) != null && str(z.band)).sort((a, c) => a.from - c.from);
+  let out = b.length ? b[0].band : null;
+  for (const z of b) if (x >= z.from) out = z.band;
+  return out;
+}
+function flashOf(band) { return FLASH[String(band || '').toUpperCase()] || 0; }
+// The early warning room's own bands: WATCH and worse flash red too.
+function canaryFlash(band) {
+  const b = band.toUpperCase();
+  if (/CRISIS|CRITICAL|SEVERE/.test(b)) return 4;
+  if (/WARNING|HIGH|ALERT|STRESS/.test(b)) return 3;
+  if (/ELEVATED/.test(b)) return 2;
+  if (/WATCH/.test(b)) return 1;
+  return 0;
+}
 
 function canaryTone(band) {
   const b = band.toUpperCase();
@@ -60,8 +84,24 @@ function readingFrom(id, doc) {
     const m = doc.master || {};
     const band = str(m.band), lvl = num(m.early_warning_0_100);
     if (!band && lvl == null) return null;
-    return { ...base, value: [band, lvl == null ? '' : fmt(lvl, 0) + '/100'].filter(Boolean).join(' '), state: band || null, tone: canaryTone(band),
+    return { ...base, value: [band, lvl == null ? '' : fmt(lvl, 0) + '/100'].filter(Boolean).join(' '), state: band || null, tone: canaryTone(band), flash: canaryFlash(band),
       detail: str(m.headline), asOf: str(doc.generated_at || doc.as_of || doc.generated) };
+  }
+  if (id === 'crisis') {
+    // The crisis score and the six areas it is built from, most stressed first.
+    const score = num(doc.score);
+    if (score == null) return null;
+    const band = crisisBand(score, doc.bands) || str(doc.band);
+    const areas = (Array.isArray(doc.parts) ? doc.parts : []).filter(p => p && num(p.pct) != null).map(p => {
+      const b = crisisBand(num(p.pct), doc.bands);
+      const ch = str(p.channel);
+      return { channel: ch, name: ch.charAt(0).toUpperCase() + ch.slice(1), label: str(p.label), pct: num(p.pct), band: b, flash: flashOf(b), counts: !!p.counts_today };
+    }).sort((a, b) => b.pct - a.pct);
+    const hot = areas.filter(a => a.flash > 0);
+    return { ...base, value: `${band} ${fmt(score, 0)}/100 · ${hot.length} of ${areas.length} areas under stress`, state: band, tone: flashOf(band) > 0 ? 'bad' : 'good', flash: flashOf(band), areas,
+      detail: [`Crisis score ${fmt(score, 1)} (${band}); alarm line ${num(doc.alarm_at) == null ? '?' : doc.alarm_at}.`,
+        hot.length ? 'At WATCH or above: ' + hot.map(a => `${a.name} ${fmt(a.pct, 0)} (${a.band})`).join(' · ') + '.' : 'No area at WATCH or above.'].join(' '),
+      asOf: str(doc.generated_at || doc.as_of) };
   }
   if (id === 'regime') {
     const r = doc.regime || {};
@@ -398,4 +438,4 @@ class Watcher {
   stop() { this.timers.forEach(clearInterval); this.timers = []; }
 }
 
-module.exports = { READINGS, READING_IDS, WATCH_DOCS, TAPE_DOC, CALENDAR_DOC, readingFrom, readings, turnsHeld, newTurns, turnsToast, changes, statesOf, tapeItems, eventTime, upcoming, due, isUS, Watcher };
+module.exports = { CRISIS_BANDS, crisisBand, flashOf, canaryFlash, READINGS, READING_IDS, WATCH_DOCS, TAPE_DOC, CALENDAR_DOC, readingFrom, readings, turnsHeld, newTurns, turnsToast, changes, statesOf, tapeItems, eventTime, upcoming, due, isUS, Watcher };
