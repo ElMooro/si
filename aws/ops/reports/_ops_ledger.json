@@ -177,11 +177,11 @@
    "status": "failure"
   },
   "aws/ops/STAGED/ops_7811_pro_screens_first_light.py": {
-   "commit": "4f579ba1228e026a145fb6616aca934e20bb37e0",
-   "recorded_at": "2026-12-13T23:17:29Z",
-   "run_id": "49177031450",
-   "sha256": "c2f62d34728565e385ff599dd96798f4d00b3fc0d1c8b54e9c2cf27d118447c4",
-   "status": "failure"
+   "commit": "b107610eef5dc9e5416302bac97efca904c12e5a",
+   "recorded_at": "2026-12-13T23:45:38Z",
+   "run_id": "49180230017",
+   "sha256": "8cb017b911485faca6ee808258aef2f8adaa3e3f1ae78564fdeee75cf03d15d8",
+   "status": "success"
   },
   "aws/ops/STAGED/ops_7812_pro_screens_live_proof.py": {
    "commit": "d79a70df0f4caecd00b36d7af9708afebb7ee3e0",
