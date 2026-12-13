@@ -71,6 +71,7 @@ SPANS = (("w1", 7), ("m1", 30), ("q1", 91), ("m6", 182), ("y1", 365))       # ca
 RET_SPANS = (("w1", 7), ("m1", 30), ("m3", 91), ("m6", 182), ("y1", 365))
 SIZE = ((200e9, "mega cap"), (10e9, "large cap"), (2e9, "mid cap"), (300e6, "small cap"), (0, "micro cap"))
 MIN_PEERS = 5                       # fewer stocks than this in an industry: compare with the sector instead
+STALE_COUNT_DAYS = 550                       # newest filed quarter-end older than this: no current count
 
 
 def num(v):
@@ -238,6 +239,8 @@ def share_counts(fh, today, cover=None):
     pts.sort(key=lambda p: p[0])
     newest = pts[-1]
     tday = date.fromisoformat(today)
+    if (tday - date.fromisoformat(newest[0])).days > STALE_COUNT_DAYS:
+        return None                                   # no count filed for a quarter in the last ~18 months: not current
     chg, base, fresh = {}, {}, {}
     for name, days in SPANS:
         if days >= 91:

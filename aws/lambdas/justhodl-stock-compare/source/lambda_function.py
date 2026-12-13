@@ -446,6 +446,35 @@ def _top(per, choice):
 
 
 # ------------------------------------------------------------------------------------------------ run
+FH_KEEP = ("revenue", "eps_diluted", "net_income", "operating_cash_flow", "capex", "shares_outstanding")
+FH_METRICS = ("gross_margin_pct", "operating_margin_pct", "net_margin_pct")
+FH_QUARTERS = 24
+
+
+def slim_fh(doc, keep=FH_QUARTERS):
+    """Only the quarterly lines this engine reads, last `keep` quarters: a whole bank file per stock for 4,000+
+    stocks does not fit in the function's memory."""
+    if not isinstance(doc, dict) or not isinstance(doc.get("quarters"), list):
+        return None
+    qs = doc["quarters"]
+    n = len(qs)
+    cut = max(0, n - keep)
+    items = {}
+    for k in FH_KEEP:
+        it = (doc.get("items") or {}).get(k)
+        if not isinstance(it, dict):
+            continue
+        row = {}
+        for axis in ("q", "qa"):
+            arr = it.get(axis)
+            if isinstance(arr, list):
+                row[axis] = arr[cut:] if len(arr) == n else arr
+        items[k] = row
+    mq = ((doc.get("metrics") or {}).get("q") or {})
+    metrics = {k: (mq[k][cut:] if len(mq[k]) == n else mq[k]) for k in FH_METRICS if isinstance(mq.get(k), list)}
+    return {"quarters": qs[cut:], "items": items, "metrics": {"q": metrics}}
+
+
 def gather(s3, today, limit=None, wiki=True, log=print, threads=48):
     t0 = time.time()
     smart = table_rows(_get(s3, SMART), ("columns", "cols"))
@@ -465,7 +494,7 @@ def gather(s3, today, limit=None, wiki=True, log=print, threads=48):
             out["err"] = "px %s" % e
         if t not in funds:
             try:
-                out["fh"] = fundamentals_read.load(s3, BUCKET, t)
+                out["fh"] = slim_fh(fundamentals_read.load(s3, BUCKET, t))
             except Exception as e:  # noqa: BLE001
                 out["err"] = "fh %s" % e
         return t, out
@@ -528,7 +557,8 @@ def run(s3, now=None, limit=None, dry=False, wiki=True, log=print):
 def lambda_handler(event=None, context=None):
     import boto3
     event = event or {}
-    s3 = boto3.client("s3", region_name="us-east-1")
+    from botocore.config import Config
+    s3 = boto3.client("s3", region_name="us-east-1", config=Config(max_pool_connections=64))
     if event.get("wiki_probe"):
         mp, amb = wiki_map()
         t = event.get("ticker") or "AAPL"

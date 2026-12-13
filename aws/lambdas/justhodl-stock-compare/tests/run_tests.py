@@ -201,5 +201,19 @@ check("a second run the same day asks Wikipedia for nothing new", len(calls) == 
 json.dumps(per, allow_nan=False)
 check("documents are plain JSON (no NaN)", True)
 
+
+# ---------------------------------------------------------------- slim bank files, stale counts
+_big = fh_doc(shares, [10e6] * 9, [0.1] * 9, [1e6] * 9, n=9)
+_big["items"]["unused_line"] = {"q": [[1, "x"]] * 9, "y": [1, 2]}
+_big["metrics"] = {"q": {"net_margin_pct": [5.0] * 9, "other": [1] * 9}}
+_s = L.slim_fh(_big, keep=6)
+check("slim keeps only the read lines and the last quarters", len(_s["quarters"]) == 6 and "unused_line" not in _s["items"]
+      and len(_s["items"]["revenue"]["q"]) == 6 and list(_s["metrics"]["q"]) == ["net_margin_pct"])
+check("slim of nothing is nothing", L.slim_fh(None) is None and L.slim_fh({"x": 1}) is None)
+_old = fh_doc([5e6] * 4, [1e6] * 4, [0.1] * 4, [1e5] * 4)
+for _q in _old["quarters"]:
+    _q["end"] = "20%s" % _q["end"][2:].replace(_q["end"][2:4], "15", 1)
+check("a count last filed years ago is not shown as current", C.share_counts(_old, "2026-12-13") is None)
+
 print("\n%d failed" % len(FAILS))
 sys.exit(1 if FAILS else 0)
