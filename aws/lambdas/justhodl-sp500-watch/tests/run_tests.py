@@ -39,7 +39,7 @@ def test_double_bottom_confirmed_and_about():
 
 
 def test_double_top_formed():
-    seg = [80 + i for i in range(20)] + [100 - i * 0.6 for i in range(20)] + [88 + i * 0.6 for i in range(20)] + [99.5 - i * 0.2 for i in range(16)]
+    seg = [80 + i for i in range(20)] + [100 - i * 0.6 for i in range(20)] + [88 + i * 0.6 for i in range(20)] + [99.5 - i * 0.65 for i in range(10)]   # 1.0.3: back at least half way, second top recent
     p = C.double_pattern(wave(120, 80) + seg, "top")
     assert p and p["status"] in ("FORMED", "CONFIRMED"), p
 

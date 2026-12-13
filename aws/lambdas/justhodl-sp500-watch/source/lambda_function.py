@@ -24,7 +24,7 @@ from datetime import datetime, timedelta, timezone
 
 import sw_core as C
 
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/sp500-watch.json"
 ORDER_KEY = "data/stock-order.json"

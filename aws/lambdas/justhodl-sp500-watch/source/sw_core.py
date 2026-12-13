@@ -14,14 +14,14 @@ import math
 from statistics import mean, pstdev
 
 SWING_W = 5             # a swing high/low is the extreme of +/- 5 sessions
-PEAK_TOL = 0.04         # two tops or bottoms within 4% are "the same level"
-VALLEY_MIN = 0.06       # at least a 6% move between them
-SEP_MIN, SEP_MAX = 10, 120
+PEAK_TOL = 0.03         # two tops or bottoms within 3% are "the same level" (1.0.3: was 4%)
+VALLEY_MIN = 0.08       # at least an 8% move between them (1.0.3: was 6%)
+SEP_MIN, SEP_MAX = 15, 120
 RECENT = 60             # kept for callers
-SECOND_MAX = 40         # the second top/bottom inside the last 40 sessions
-BREAK_MAX = 20          # a confirmed pattern counts while the break is at most 20 sessions old
-PAST_MAX = 0.08         # ...and price is no more than 8% past the middle line
-FORM_MAX = 20           # a pattern still forming: second top/bottom inside the last 20 sessions
+SECOND_MAX = 30         # the second top/bottom inside the last 30 sessions
+BREAK_MAX = 10          # a confirmed pattern counts while the break is at most 10 sessions old
+PAST_MAX = 0.05         # ...and price is no more than 5% past the middle line
+FORM_MAX = 15           # a pattern still forming: second top/bottom inside the last 15 sessions
 ABOUT_GAP, ABOUT_DEPTH = 0.03, 0.08   # about to form: within 3% of the first one after a move of 8% or more
 JUMP_MAX = 0.60         # a one-day move over 60% in a big S&P 500 stock means broken bars (a split not adjusted)
 LEVEL_TOL = 0.025       # touches of a ceiling/floor within 2.5% of each other
@@ -141,7 +141,7 @@ def double_pattern(closes, kind):
                 # forming now: the second one is recent and price has come back at least a quarter of the way
                 p_second = closes[i2]
                 span = sgn * (line - p_second)
-                if n - 1 - i2 > FORM_MAX or span <= 0 or sgn * (closes[-1] - p_second) / span < 0.25:
+                if n - 1 - i2 > FORM_MAX or span <= 0 or sgn * (closes[-1] - p_second) / span < 0.5:
                     continue
                 status = "FORMED"
             q = _quality(p1, p2, depth)
