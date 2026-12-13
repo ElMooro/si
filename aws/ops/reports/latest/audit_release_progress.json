@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-13T01:47:36.914707+00:00",
+  "observed_at": "2026-12-13T01:47:56.976291+00:00",
   "runs": [
     {
       "id": 49052757504,
@@ -398,42 +398,42 @@
             {
               "number": 25,
               "name": "Build complete producer-to-page data contracts",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-13T01:47:28Z",
-              "completed_at": null
+              "completed_at": "2026-12-13T01:47:36Z"
             },
             {
               "number": 26,
               "name": "Final built page syntax gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-13T01:47:36Z",
+              "completed_at": "2026-12-13T01:47:43Z"
             },
             {
               "number": 27,
               "name": "Block repository-only directories in public artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-13T01:47:43Z",
+              "completed_at": "2026-12-13T01:47:43Z"
             },
             {
               "number": 28,
               "name": "Stamp every page and asset in commit-bound build manifest",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-13T01:47:43Z",
+              "completed_at": "2026-12-13T01:47:44Z"
             },
             {
               "number": 29,
               "name": "Run actions/upload-pages-artifact@v3",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-13T01:47:44Z",
+              "completed_at": "2026-12-13T01:47:48Z"
             },
             {
               "number": 56,
