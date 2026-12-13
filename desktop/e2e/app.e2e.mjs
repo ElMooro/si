@@ -318,6 +318,15 @@ try {
     check('the stock read shows in the menu', (await shell.locator('.sr .srh').count()) >= 3, await shell.locator('.sr .srh').count());
     await shell.locator('.sr').scrollIntoViewIfNeeded();
     await windowShot('18-this-stock-read');
+    // what kind of stock, its record, its run, and history in conditions like now (stockodds.js + category odds)
+    const pf = await until(async () => { const r = await T((t) => t.stockRead()); return r && r.symbol === 'NVDA' && r.profile && r.profile.history ? r.profile : null; }, 30000, 1000);
+    report.profile = pf && { types: pf.types.map(x => x.label), category: pf.category, history: pf.history, run: pf.run, overall: pf.overall, line: pf.line,
+      own: pf.own && pf.own.similar, cat: pf.categoryOdds && [pf.categoryOdds.label, pf.categoryOdds.similar, pf.categoryOdds.verdict], conditions: pf.conditions && pf.conditions.readings.map(x => x.text) };
+    check('NVDA says what kind of stock it is and its record since it listed', !!pf && pf.types.length >= 2 && pf.history.y5 != null, report.profile);
+    check('NVDA shows how its kind of stock did after months like now, 1 month to 1 year', !!pf && !!pf.categoryOdds && pf.categoryOdds.similar['12m'].n > 0 && !!pf.own && pf.conditions.readings.length === 7, report.profile);
+    check('the profile shows in This stock', (await shell.locator('.sr .pfo').count()) >= 3 && (await shell.locator('.sr .pfc').count()) >= 2, await shell.locator('.sr .pfo').count());
+    await shell.locator('.sr .pft').scrollIntoViewIfNeeded().catch(() => {});
+    await windowShot('18b-this-stock-profile');
     await shell.locator('[data-wact="brief-alert"]').click();
     await shell.locator('.paask #pa-sym').waitFor({ timeout: 5000 });
     check('the stock\'s Price alert button starts an alert on NVDA', (await shell.locator('#pa-sym').inputValue()) === 'NVDA', await shell.locator('#pa-sym').inputValue());

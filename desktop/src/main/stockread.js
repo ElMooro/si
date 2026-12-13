@@ -16,6 +16,7 @@
 
 const T = require('../shared/technicals');
 const { briefSymbol, assetKey } = require('./brief');
+const { profileFrom } = require('./stockodds');
 
 const CACHE_MS = 15 * 60 * 1000;
 const FLOWS_MS = 6 * 60 * 60 * 1000;
@@ -24,6 +25,9 @@ const FH_DOC = (t) => `data/warm/fundamentals-history/t/${t}.json.gz`;
 // The stock against its industry, its fund and the S&P 500 (justhodl-stock-compare, daily 23:40 UTC).
 const COMPARE_DOC = (t) => `data/stock-compare/t/${t}.json`;
 const SMART_DOC = (t) => `data/smart-money-footprints/t/${t}.json`;
+// Kinds of stock after past months like today (justhodl-category-odds, daily 21:55 UTC) and its month calendar.
+const ODDS_DOC = 'data/category-odds.json';
+const ODDS_CAL = 'data/category-odds/calendar.json';
 const BENCH = 'SPY';
 
 // The SPDR sector fund for each sector, and a fund that follows the industry more closely where a widely
@@ -220,7 +224,15 @@ function build(t, kind, parts) {
     issuance: kind === 'stock' ? issuanceRead(parts.flow, parts.flowsDay) : null,
     offExchange: offExchangeRead(smart),
     compare: kind === 'stock' ? compareRead(parts.compare, t) : null,
+    profile: kind === 'stock' ? safeProfile(t, parts) : null,
   };
+}
+
+function safeProfile(t, parts) {
+  try {
+    return profileFrom({ t, cmp: compareRead(parts.compare, t) || (parts.compare && str(parts.compare.t).toUpperCase() === t ? parts.compare : null),
+      issuance: issuanceRead(parts.flow, parts.flowsDay), bars: parts.monthly, odds: parts.odds, calendar: parts.calendar });
+  } catch (e) { return null; }
 }
 
 class StockRead {
@@ -246,6 +258,15 @@ class StockRead {
     if (bars.length || !hit) this.bars.set(sym, { at: this.now(), bars });
     if (this.bars.size > 40) this.bars.delete(this.bars.keys().next().value);
     return (this.bars.get(sym) || {}).bars || [];
+  }
+  async monthlyFor(sym) {
+    const key = sym + '|1mo';
+    const hit = this.bars.get(key);
+    if (hit && this.now() - hit.at < CACHE_MS) return hit.bars;
+    const doc = await this.fetchJson(`${this.proxy}/yf-ohlc?symbol=${encodeURIComponent(sym)}&range=max&interval=1mo`);
+    const bars = T.barsOf(doc);
+    if (bars.length || !hit) this.bars.set(key, { at: this.now(), bars });
+    return (this.bars.get(key) || {}).bars || [];
   }
   async doc(p) {
     const hit = this.docs.get(p);
@@ -274,16 +295,16 @@ class StockRead {
     const parts = { bars, bench: t === BENCH ? bars : bench, smart };
     if (kind === 'stock') {
       const fund = industryFund(smart && smart.sec, smart && smart.ind, t);
-      const [fh, flows, fundBars, fundSmart, compare] = await Promise.all([
+      const [fh, flows, fundBars, fundSmart, compare, monthly, odds, calendar] = await Promise.all([
         this.doc(FH_DOC(t)), this.flowsMap(),
         fund ? this.barsFor(fund.t) : null, fund ? this.doc(SMART_DOC(fund.t)) : null,
-        this.doc(COMPARE_DOC(t)),
+        this.doc(COMPARE_DOC(t)), this.monthlyFor(t).catch(() => []), this.doc(ODDS_DOC).catch(() => null), this.doc(ODDS_CAL).catch(() => null),
       ]);
-      Object.assign(parts, { fh, flow: flows.map.get(t) || null, flowsDay: flows.day, fundBars, fundSmart, compare });
+      Object.assign(parts, { fh, flow: flows.map.get(t) || null, flowsDay: flows.day, fundBars, fundSmart, compare, monthly, odds, calendar });
     }
     if (this.want !== want) return null;
     const next = build(t, kind, parts);
-    if (!next.price && !next.industry && !next.fundamentals && !next.issuance && !next.offExchange && !next.compare) { this.current = { symbol: t, kind, empty: true }; this.onChange(this.current); return this.current; }
+    if (!next.price && !next.industry && !next.fundamentals && !next.issuance && !next.offExchange && !next.compare && !next.profile) { this.current = { symbol: t, kind, empty: true }; this.onChange(this.current); return this.current; }
     this.current = next;
     this.onChange(next);
     return next;
@@ -296,4 +317,4 @@ class StockRead {
   }
 }
 
-module.exports = { StockRead, build, priceRead, industryRead, industryFund, fundamentalsRead, issuanceRead, offExchangeRead, compareRead, flowsIndex, relative, cellVal, INDUSTRY_ETF, SECTOR_ETF, FLOWS_DOC, FH_DOC, COMPARE_DOC };
+module.exports = { StockRead, build, priceRead, industryRead, industryFund, fundamentalsRead, issuanceRead, offExchangeRead, compareRead, flowsIndex, relative, cellVal, INDUSTRY_ETF, SECTOR_ETF, FLOWS_DOC, FH_DOC, COMPARE_DOC, ODDS_DOC, ODDS_CAL };

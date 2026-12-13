@@ -446,3 +446,17 @@ body.side-collapsed .sr { display: none; }
 /* S&P 500 screens inside Watch */
 .sxtabs { flex-wrap: wrap; row-gap: 4px; }
 .sxd { float: right; font-style: normal; color: var(--tx3); font-weight: 400; text-transform: none; letter-spacing: 0; }
+
+/* This stock: what kind of stock, its record, its run, and history in conditions like now */
+.pft { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 8px 4px 12px; }
+.pfc { font-size: 10.5px; padding: 1px 7px; border-radius: 9px; background: var(--bg3, rgba(255,255,255,.06)); color: var(--tx2); border: 1px solid var(--line, rgba(255,255,255,.08)); }
+.pfc.pf-blue_chip, .pfc.pf-leader { color: #93c5fd; border-color: rgba(147,197,253,.35); }
+.pfc.pf-growth, .pfc.pf-momentum { color: #86efac; border-color: rgba(134,239,172,.35); }
+.pfc.pf-speculative { color: #fca5a5; border-color: rgba(252,165,165,.35); }
+.pfc.pf-dividend, .pfc.pf-value, .pfc.pf-defensive { color: #fde68a; border-color: rgba(253,230,138,.3); }
+.pfo { display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, 1fr)); gap: 4px; padding: 1px 8px 1px 12px; font-size: 11px; color: var(--tx2); align-items: baseline; }
+.pfo b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pfo span { text-align: right; font-variant-numeric: tabular-nums; }
+.pfo span i { font-style: normal; color: var(--tx3); font-size: 9.5px; margin-left: 3px; }
+.pfo span.up { color: #86efac; } .pfo span.dn { color: #fca5a5; }
+.pfo.hd { font-size: 9.5px; color: var(--tx3); text-transform: uppercase; letter-spacing: .04em; }

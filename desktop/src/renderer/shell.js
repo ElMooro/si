@@ -475,12 +475,70 @@ function compareRetailHtml(c) {
   h += `<div class="srl quiet">${esc(r.read.note)}</div>`;
   return h;
 }
+// What kind of stock it is, its record and run, and what history says in conditions like now (stockodds.js).
+const VTONE = { FAVORS: 'good', AGAINST: 'bad', MIXED: 'warn', TOO_FEW: 'none' };
+const VWORD = { FAVORS: 'favors holding', AGAINST: 'against holding', MIXED: 'mixed', TOO_FEW: 'too few cases' };
+function oddsRow(label, st, tip, chart) {
+  const c = (h) => {
+    const x = st && st[h];
+    if (!x || !x.n) return '<span>–</span>';
+    return `<span class="${x.median >= 0 ? 'up' : 'dn'}" title="${esc(`Median ${pct1(x.median, true)}; middle half ${pct1(x.p25, true)} to ${pct1(x.p75, true)}; up ${Math.round(x.up * 100)}% of ${x.n} months${x.episodes != null ? ' in ' + x.episodes + ' separate episodes' : ''}`)}">${esc(pct1(x.median, true))}<i>${Math.round(x.up * 100)}%</i></span>`;
+  };
+  return `<div class="pfo${chart ? ' go' : ''}"${chart ? ` data-chart="${esc(chart)}"` : ''} title="${esc(tip)}"><b>${esc(label)}</b>${c('1m')}${c('3m')}${c('12m')}</div>`;
+}
+function profileHtml(P) {
+  if (!P) return '';
+  let h = '';
+  const tv = P.types || [];
+  h += `<div class="srh" title="${esc('From its size, industry rank, profits, sales growth, dividend, swings and trading history. The kind it is read through below: ' + (P.categoryOdds ? P.categoryOdds.label + ' (' + P.categoryOdds.readThrough + ')' : 'none yet') + '.')}"><span>What kind of stock</span>${P.categoryOdds ? `<em>read as ${esc(P.categoryOdds.label.toLowerCase())}</em>` : ''}</div>`;
+  if (tv.length) h += `<div class="pft">${tv.map(x => `<span class="pfc pf-${esc(x.id)}" title="${esc(x.why || '')}">${esc(x.label)}</span>`).join('')}</div>`;
+  const H = P.history;
+  if (H) {
+    const tip = `Price only, from monthly closes since ${H.since}. Best 12 months ${H.best12 ? pct1(H.best12.pct, true) + ' to ' + H.best12.to : '–'}; worst ${H.worst12 ? pct1(H.worst12.pct, true) + ' to ' + H.worst12.to : '–'}. Up in ${H.upYears != null ? Math.round(H.upYears * 100) : '–'}% of all 12-month spans.`;
+    h += `<div class="srh" title="${esc(tip)}"><span>Its record, a year on average</span><em>since ${esc(H.since)}</em></div>`;
+    h += cellsHtml([
+      ['1 yr', pct1(H.y1, true), toneOf(H.y1, 0.01, -0.01), 'Return over the last 12 months'],
+      ['3 yr', H.y3 == null ? '–' : pct1(H.y3, true), toneOf(H.y3, 0.01, -0.01), 'A year on average over 3 years'],
+      ['5 yr', H.y5 == null ? '–' : pct1(H.y5, true), toneOf(H.y5, 0.01, -0.01), 'A year on average over 5 years'],
+      ['10 yr', H.y10 == null ? '–' : pct1(H.y10, true), toneOf(H.y10, 0.01, -0.01), 'A year on average over 10 years'],
+      ['All', pct1(H.sinceStart, true), toneOf(H.sinceStart, 0.01, -0.01), `A year on average since ${H.since} (${H.years} years); ${pct1(H.total, true)} in all`],
+    ], 5);
+    h += `<div class="srl">Deepest fall <b class="dn">${esc(pct1(H.maxDrawdown.pct, true))}</b> (${esc(H.maxDrawdown.from || '–')} to ${esc(H.maxDrawdown.to || '–')}); now ${H.offHigh >= -0.5 ? '<b class="up">at its high</b>' : `<b class="dn">${esc(pct1(H.offHigh, true))}</b> under its high`}</div>`;
+  }
+  const R = P.run;
+  if (R && R.now) {
+    const n = R.now, T = R.typical || {};
+    const tip = `A run starts at a low after a fall of ${R.dropPct}% or more and ends at the peak before the next such fall. ${T.n || 0} finished runs since it listed. Room left is how far a typical past run went beyond where this one stands; it is what past runs did, not a target.`;
+    h += `<div class="srh" title="${esc(tip)}"><span>How far it has run</span>${n.falling ? '<span class="mkt tone-bad">in a fall</span>' : ''}</div>`;
+    if (n.falling) h += `<div class="srl">Down <b class="dn">${esc(pct1(n.offPeak, true))}</b> from its peak; ${esc(pct1(n.gain, true))} off the low of ${esc(n.from)}.</div>`;
+    else h += `<div class="srl">Up <b class="up">${esc(pct1(n.gain, true))}</b> since its low of ${esc(n.from)} (${n.months} months)${n.offPeak < -0.5 ? `, ${esc(pct1(n.offPeak, true))} under the run's peak` : ''}.</div>`;
+    if (T.n) h += `<div class="srl">Its ${T.n} past runs: usually <b>${esc(pct1(T.medianGain, true))}</b> over ${T.medianMonths} months; the bigger quarter went past ${esc(pct1(T.p75Gain, true))}.</div>`;
+    if (R.room) h += `<div class="srl">${R.room.toMedian > 0 ? `Room left if this run is a typical one: <b class="up">${esc(pct1(R.room.toMedian, true))}</b>; if a big one: ${esc(pct1(R.room.toP75, true))}.` : R.room.toP75 > 0 ? `Already past its typical run; a big one would add <b>${esc(pct1(R.room.toP75, true))}</b> more.` : `Already bigger than ${R.room.biggerShare > 0 ? Math.round((1 - R.room.biggerShare) * 100) + '% of' : 'all'} its past runs.`}</div>`;
+    else if (T.n && T.n < 3 && !n.falling) h += `<div class="srl quiet">Too few finished runs to say how much room is left.</div>`;
+  }
+  const C = P.conditions;
+  if (C) {
+    const on = (C.readings || []).map(x => `${x.label}: ${x.text}`).join('\n');
+    h += `<div class="srh" title="${esc(`Conditions in ${C.month}:\n${on}\n\nSimilar months: ${C.similar.months} (${C.similar.episodes} separate episodes since 1990), differing from today on at most ${C.similar.differ_at_most} of the seven readings.`)}"><span>In conditions like now</span><span class="mkt tone-${VTONE[P.overall] || 'none'}">${esc(VWORD[P.overall] || '')}</span></div>`;
+    h += `<div class="srl srv">${esc(P.line)}</div>`;
+    h += `<div class="pfo hd"><b></b><span>1 month</span><span>1 quarter</span><span>1 year</span></div>`;
+    if (P.own) h += oddsRow(P.symbol, P.own.similar, `${P.symbol} after past months like now. Median return, and the share of times it was up. Every month since it listed: 1 year median ${pct1(P.own.all['12m'].median, true)}, up ${P.own.all['12m'].up != null ? Math.round(P.own.all['12m'].up * 100) : '–'}%.`);
+    [P.categoryOdds, P.sectorOdds, P.marketOdds].filter(Boolean).forEach(c => {
+      h += oddsRow(c.label, c.similar, `${c.label}, read through the ${c.readThrough}, since ${c.since}. After past months like now. Every month since 1990: 1 year median ${pct1(c.all['12m'].median, true)}, up ${c.all['12m'].up != null ? Math.round(c.all['12m'].up * 100) : '–'}%. ${c.verdictText}`);
+    });
+    const rc = P.categoryOdds && P.categoryOdds.record;
+    if (rc && rc.favors && rc.favors.n) h += `<div class="srl quiet" title="${esc('The same 1-year call made every month since ' + rc.from + ' with only the data known then, scored against the following year.')}">Since ${esc(rc.from.slice(0, 4))}, when history favored ${esc(P.categoryOdds.label.toLowerCase())}, the next year was up ${Math.round(rc.favors.right * 100)}% of the time (${pct1(rc.favors.avg_next_year_pct, true)} average); holding through every month, up ${Math.round(rc.base_up * 100)}% (${pct1(rc.base_avg_pct, true)}).${rc.against && rc.against.n ? ` When it was against, the next year fell ${Math.round(rc.against.right * 100)}% of the time.` : ''}</div>`;
+    h += `<div class="srl quiet">${esc(P.note)}</div>`;
+  }
+  return h;
+}
 function stockReadHtml(b) {
   const R = S.stockRead;
   if (!R || R.symbol !== b.symbol || R.empty) return '';
   let h = '';
   const CMP = R.compare;
   if (CMP) h += compareVerdictHtml(CMP);
+  if (R.profile) h += profileHtml(R.profile);
   const p = R.price;
   if (p) {
     const tr = p.trend;
