@@ -29,7 +29,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 ENGINE = "justhodl-crypto-history-bank"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BUDGET_S = int(os.environ.get("CHB_BUDGET_S", "800") or 800)
 ROOT = "data/warm/crypto-history-bank/"
@@ -42,7 +42,8 @@ N_CHAINS, N_PROTOCOLS, N_STABLES = 40, 30, 25
 DVOL_CCY = ("BTC", "ETH", "SOL", "XRP")
 OVERVIEWS = (("dexs", "dailyVolume", "DEX trading volume"), ("fees", "dailyFees", "Fees paid by users"),
              ("fees", "dailyRevenue", "Protocol revenue"), ("options", "dailyNotionalVolume", "Options notional volume"),
-             ("options", "dailyPremiumVolume", "Options premium volume"), ("derivatives", "dailyVolume", "Perpetuals trading volume"))
+             ("options", "dailyPremiumVolume", "Options premium volume"))
+# DefiLlama's derivatives (perpetuals) overview is a paid endpoint since Dec 2026 (answers 402), so it is not read
 _t0 = [time.time()]
 _s3 = [None]
 
