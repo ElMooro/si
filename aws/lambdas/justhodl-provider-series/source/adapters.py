@@ -935,3 +935,80 @@ def snb():
 
 
 ADAPTERS["snb"] = dict(snb(), need=150)
+
+
+# ---------------------------------------------------------------- CoinMarketCap (justhodl-provider-bank's CMC files)
+
+CMC_PREFIX = "data/warm/provider-bank/cmc/"
+CMC_NAMES = {"total_market_cap": ("Total crypto market value", "US dollars"), "total_volume_24h": ("Total crypto trading volume, 24 hours", "US dollars"),
+             "total_volume_24h_reported": ("Total crypto trading volume, 24 hours, as exchanges report it", "US dollars"),
+             "altcoin_market_cap": ("Market value of every coin but bitcoin", "US dollars"), "altcoin_volume_24h": ("Trading volume of every coin but bitcoin, 24 hours", "US dollars"),
+             "altcoin_volume_24h_reported": ("Trading volume of every coin but bitcoin, 24 hours, as exchanges report it", "US dollars"),
+             "btc_dominance": ("Bitcoin's share of the crypto market", "Percent"), "eth_dominance": ("Ether's share of the crypto market", "Percent"),
+             "defi_market_cap": ("DeFi market value", "US dollars"), "defi_volume_24h": ("DeFi trading volume, 24 hours", "US dollars"),
+             "stablecoin_market_cap": ("Stablecoin market value", "US dollars"), "stablecoin_volume_24h": ("Stablecoin trading volume, 24 hours", "US dollars"),
+             "derivatives_volume_24h": ("Crypto derivatives trading volume, 24 hours", "US dollars"), "active_cryptocurrencies": ("Coins actively traded", "Count"),
+             "total_cryptocurrencies": ("Coins listed", "Count"), "active_market_pairs": ("Active market pairs", "Count"), "active_exchanges": ("Active exchanges", "Count"),
+             "total_exchanges": ("Exchanges listed", "Count")}
+CMC_SKIP = _re.compile(r"change|yesterday|timestamp|last_updated|^id$", _re.I)
+
+
+def _cmc_flat(row, into):
+    if not isinstance(row, dict):
+        return
+    for k, v in row.items():
+        if k == "quote" and isinstance(v, dict):
+            _cmc_flat(v.get("USD") or {}, into)
+        elif isinstance(v, (int, float)) and not isinstance(v, bool) and not CMC_SKIP.search(k):
+            into[k] = float(v)
+
+
+def cmc():
+    def sig(ctx):
+        return _keys_sig(ctx, [CMC_PREFIX + "global-metrics-historical/", CMC_PREFIX + "global-metrics/", CMC_PREFIX + "fear-and-greed-historical/"], (".json.gz",))
+
+    def build(ctx):
+        from datetime import datetime as _dt, timezone as _tz
+        gm, fg = {}, {}
+        hist = sorted(k for k, _s, _e in ctx.list_keys(CMC_PREFIX + "global-metrics-historical/") if k.endswith(".json.gz"))
+        for k in hist:                                                      # oldest first: later pulls win on the same day
+            doc = _gunzip_json(ctx.get_bytes(k)) or {}
+            for q in ((doc.get("data") or {}).get("quotes") or []) if isinstance(doc.get("data"), dict) else []:
+                d = str(q.get("timestamp") or "")[:10]
+                if len(d) == 10:
+                    _cmc_flat(q, gm.setdefault(d, {}))
+        for k in sorted(k for k, _s, _e in ctx.list_keys(CMC_PREFIX + "global-metrics/daily/") if k.endswith(".json.gz")):
+            data = (_gunzip_json(ctx.get_bytes(k)) or {}).get("data")
+            if not isinstance(data, dict):
+                continue
+            d = str(data.get("last_updated") or "")[:10] or k.rsplit("/", 1)[-1][:10]
+            if len(d) == 10:
+                _cmc_flat(data, gm.setdefault(d, {}))
+        for k in sorted(k for k, _s, _e in ctx.list_keys(CMC_PREFIX + "fear-and-greed-historical/") if k.endswith(".json.gz")):
+            for row in (_gunzip_json(ctx.get_bytes(k)) or {}).get("data") or []:
+                try:
+                    d = _dt.fromtimestamp(int(row["timestamp"]), _tz.utc).strftime("%Y-%m-%d")
+                    fg[d] = float(row["value"])
+                except Exception:  # noqa: BLE001
+                    continue
+        fields = sorted({f for v in gm.values() for f in v})
+        out = []
+        for f in fields:
+            o = P.clean_obs([(d, gm[d][f]) for d in sorted(gm) if f in gm[d]])
+            if len(o) < 20 or not any(v for _d, v in o):
+                continue
+            nm, unit = CMC_NAMES.get(f, (_title(f.replace("_", " ")), None))
+            out.append({"id": "global." + f, "name": nm, "unit": unit, "freq": "D", "cat": "global", "cat_name": "Crypto market totals", "obs": o})
+        o = P.clean_obs(sorted(fg.items()))
+        if len(o) >= 20:
+            out.append({"id": "fear-greed.value", "name": "CoinMarketCap crypto fear and greed index (0 extreme fear, 100 extreme greed)", "unit": "Index",
+                        "freq": "D", "cat": "sentiment", "cat_name": "Sentiment", "obs": o})
+        first = min(gm) if gm else None
+        note = ("CoinMarketCap's whole-market figures, read from the copies our provider bank keeps: total crypto market value, volume, "
+                "bitcoin and ether shares, DeFi and stablecoin values and counts, daily%s, plus its crypto fear and greed index. "
+                "Coin-by-coin prices live under stocks and funds and on the crypto desks." % ((" since %s" % first) if first else ""))
+        return {"series": out, "note": note}
+    return {"name": "CoinMarketCap - market totals", "sig": sig, "build": build}
+
+
+ADAPTERS["cmc"] = dict(cmc(), need=90)

@@ -343,6 +343,30 @@ class T(unittest.TestCase):
         self.assertIn("lib:snb/snbbipo.GFG", r)
         self.assertNotIn("lib:snb/snbbipo.X", r)
 
+    def test_cmc(self):
+        fs = FakeS3()
+        quotes = [{"timestamp": "2013-%02d-%02dT00:00:00.000Z" % (1 + i // 28, 1 + i % 28), "btc_dominance": 90 + i * 0.1,
+                   "quote": {"USD": {"total_market_cap": 1e9 + i, "total_volume_24h": 0, "percent_change": 3}}} for i in range(30)]
+        fs.o["data/warm/provider-bank/cmc/global-metrics-historical/latest.json.gz"] = gz({"data": {"quotes": quotes}})
+        fs.o["data/warm/provider-bank/cmc/global-metrics/daily/2026-12-12.json.gz"] = gz({"data": {"last_updated": "2026-12-12T21:50:00Z", "btc_dominance": 58.1,
+                                                                                                   "quote": {"USD": {"total_market_cap": 3e12}}}})
+        fs.o["data/warm/provider-bank/cmc/fear-and-greed-historical/daily/2026-12-12.json.gz"] = gz({"data": [
+            {"timestamp": str(1765497600 - 86400 * i), "value": 40 + i} for i in range(25)]})
+        E = engine(fs)
+        import adapters as A
+        sys.modules.pop("adapters", None)
+        import adapters as A2
+        A.ADAPTERS["cmc"] = A2.ADAPTERS["cmc"]
+        out = E.lambda_handler({"providers": ["cmc"]})
+        self.assertEqual(out["built"], ["cmc"], out)
+        r = {x[0]: x for x in fs.j("data/library/x/cmc/list.json.gz")["rows"]}
+        self.assertIn("lib:cmc/global.total_market_cap", r)
+        self.assertIn("lib:cmc/global.btc_dominance", r)
+        self.assertIn("lib:cmc/fear-greed.value", r)
+        self.assertNotIn("lib:cmc/global.total_volume_24h", r)      # all zero
+        self.assertNotIn("lib:cmc/global.percent_change", r)
+        self.assertEqual(r["lib:cmc/global.btc_dominance"][6][:10], "2026-12-12")
+
     def test_census_tables(self):
         sys.modules.pop("adapters", None)
         import adapters as A
