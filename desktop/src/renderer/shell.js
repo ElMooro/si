@@ -147,6 +147,20 @@ function marketsHtml() {
   h += fgGaugeHtml(M.fg);
   return h + '</div>';
 }
+// Global stock market breadth: one stacked bar per group, dumping on the left and booming on the right, all markets last.
+const WB_STATES = ['DUMPING', 'FALLING', 'MIXED', 'RISING', 'BOOMING'];
+const WB_WORD = { DUMPING: 'dumping', FALLING: 'falling', MIXED: 'mixed', RISING: 'rising', BOOMING: 'booming' };
+function worldBreadthHtml(r) {
+  const sig = (v) => (v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(0));
+  const rows = r.bars.map(b => {
+    const n = WB_STATES.reduce((a, k) => a + (b.counts[k] || 0), 0);
+    const segs = n ? WB_STATES.filter(k => b.counts[k]).map(k => `<i class="s-${k.toLowerCase()}" style="width:${(100 * b.counts[k] / n).toFixed(2)}%"></i>`).join('') : '';
+    const tip = n ? `${b.name}: ${WB_STATES.slice().reverse().map(k => `${b.counts[k] || 0} ${WB_WORD[k]}`).join(', ')}${b.label ? ` · ${b.label}, net ${sig(b.net)}` : ''}` : `${b.name}: no reading`;
+    return `<div class="wbr${b.id === 'world' ? ' all' : ''}" title="${esc(tip)}"><span class="wbn">${esc(b.name)}</span><span class="wbs">${segs || '<em>no reading</em>'}</span><span class="wbv tone-${esc(b.tone || 'none')}">${esc(sig(b.net))}</span></div>`;
+  }).join('');
+  return `<button class="wb" data-href="/world-indices.html" title="World indices breadth: how many markets in each group are booming or dumping, in their own currencies. Click for the monitor."><div class="wsub">Global breadth</div>${rows}` +
+    `<div class="wbk"><span><i class="s-booming"></i>booming</span><span><i class="s-rising"></i>rising</span><span><i class="s-mixed"></i>mixed</span><span><i class="s-falling"></i>falling</span><span><i class="s-dumping"></i>dumping</span></div></button>`;
+}
 function watchSectionHtml() {
   const w = S.watch;
   const mk = marketsHtml();
@@ -154,11 +168,13 @@ function watchSectionHtml() {
   if (!w || !w.readings) return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: 0, top: mk });
   const rows = w.readings.map(r => `<button class="wr tone-${esc(r.tone || 'none')}" data-href="${esc(r.href)}" title="${esc([r.tip, r.detail, r.asOf ? 'Engine output ' + ago(r.asOf) : ''].filter(Boolean).join('\n'))}">` +
     `<i></i><span class="wt">${esc(r.title)}</span><span class="wv">${esc(r.value)}</span></button>`).join('');
+  const wb = w.readings.find(r => r.id === 'world' && Array.isArray(r.bars) && r.bars.length);
+  const breadth = wb ? worldBreadthHtml(wb) : '';
   const recent = (w.log || []).slice(0, 3).map(c => `<button class="wc" data-href="${esc(c.href)}" title="${esc(c.title + ': ' + c.from + ' to ' + c.to + ', ' + new Date(c.at).toLocaleString())}">` +
     `<span>${esc(c.title)}</span> ${esc(c.from)} → <b>${esc(c.to)}</b><em>${esc(ago(c.at))}</em></button>`).join('');
   const changed = recent ? `<div class="wsub">What changed</div>${recent}` : '<div class="wsub quiet">No changes since the app started watching.</div>';
   const foot = `<div class="wfoot"><button data-wact="alerts" title="Choose which changes show a Windows toast, and release reminders">Alerts</button><button data-wact="refresh" title="Read the engines again now">Refresh</button>${w.at ? `<em title="${esc(new Date(w.at).toLocaleString())}">read ${esc(ago(w.at))}</em>` : ''}</div>`;
-  return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: w.readings.length, top: mk + rows + changed + foot });
+  return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: w.readings.length, top: mk + rows + breadth + changed + foot });
 }
 // "US · consensus 0% · previous 0.2%" -> "cons 0% · prev 0.2%"
 function consPrev(sub) {
@@ -562,7 +578,7 @@ document.addEventListener('click', (e) => {
   if (sb && !(e.ctrlKey || e.metaKey)) { jh.newChart(sb.dataset.chart); return; }
   const bc = tgt.closest('.wr.br[data-chart]');
   if (bc && !(e.ctrlKey || e.metaKey)) { jh.newChart(bc.dataset.chart); return; }
-  const wh = tgt.closest('.wr[data-href], .wc[data-href], .ev[data-href], .evl[data-href], .sb[data-href], .sbmore[data-href]');
+  const wh = tgt.closest('.wr[data-href], .wb[data-href], .wc[data-href], .ev[data-href], .evl[data-href], .sb[data-href], .sbmore[data-href]');
   if (wh) { jh.open({ type: 'page', href: wh.dataset.href }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   if (tgt.closest('.wsask')) return;
   const fp = tgt.closest('#fav-picker');

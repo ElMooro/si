@@ -84,7 +84,7 @@
       "title": "Global macro",
       "icon": "globe",
       "items": [
-        "desk:macro", "desk:riskmap", "desk:globalmkts", "desk:gcycle", "desk:grecession", "desk:unemployment|Unemployment worldwide", "desk:manufacturing|Manufacturing", "page:/trend-turns.html|Trend turns", "page:/economic-surprise.html|Economic surprise", "page:/brain-check.html|Brain check",
+        "desk:macro", "desk:riskmap", "desk:globalmkts", "page:/world-indices.html|World indices", "desk:gcycle", "desk:grecession", "desk:unemployment|Unemployment worldwide", "desk:manufacturing|Manufacturing", "page:/trend-turns.html|Trend turns", "page:/economic-surprise.html|Economic surprise", "page:/brain-check.html|Brain check",
         "desk:globalmacro", "desk:capinflows", "desk:bisxb", "desk:portcargo", "desk:physicaltrade",
         "desk:worlddata", "desk:georisk", "desk:wei", "desk:eco", "desk:calendar",
         "page:/china-money.html|China money and credit"

@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "World indices monitor (data/world-indices.json): about 70 national stock markets by tier plus Hong Kong, Korea and Japan, booming/dumping states and global breadth weekly since 1995",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-world-indices-daily",
+  "cron": "cron(55 22 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "World indices monitor, daily 22:55 UTC: after the US close, with Asia and Europe's day already in"
+ }
+}

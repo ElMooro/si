@@ -256,3 +256,30 @@ test('the data surprises reading bands the US surprise index', () => {
   assert.strictEqual(W.readingFrom('surprise', { head: { us_growth: -5 } }).state, 'In line');
   assert.strictEqual(W.readingFrom('surprise', { head: {} }), null);
 });
+
+test('the world markets reading shows global breadth by group, all markets last', () => {
+  const g = (id, short, net, label, counts) => ({ id, short, name: short, now: { n: Object.values(counts).reduce((a, b) => a + b, 0), net, label, counts } });
+  const doc = { generated: '2026-12-12T22:55:00+00:00', groups: [
+    g('developed', 'Developed', -10, 'Mixed', { DUMPING: 3, FALLING: 2, MIXED: 1, RISING: 4, BOOMING: 0 }),
+    g('emerging', 'Emerging', -60, 'Broad dump', { DUMPING: 5, FALLING: 3, MIXED: 0, RISING: 1, BOOMING: 1 }),
+    { id: 'frontier', short: 'Frontier', name: 'Frontier markets', now: null },
+    g('HK', 'Hong Kong', -100, 'Broad dump', { DUMPING: 2 }),
+    g('KR', 'South Korea', 50, 'Broad boom', { BOOMING: 1, RISING: 1 }),
+    g('JP', 'Japan', -20, 'Leaning down', { FALLING: 1, MIXED: 1, DUMPING: 0 }),
+    { id: 'world', short: 'World', name: 'Every market combined', now: { n: 20, net: -35, label: 'Leaning down', counts: { DUMPING: 8, FALLING: 5, MIXED: 1, RISING: 5, BOOMING: 1 } } },
+  ] };
+  const r = W.readingFrom('world', doc);
+  assert.strictEqual(r.value, 'Leaning down -35 · 1 booming, 8 dumping');
+  assert.strictEqual(r.state, 'Leaning down');
+  assert.strictEqual(r.tone, 'warn');
+  assert.strictEqual(r.href, '/world-indices.html');
+  assert.deepStrictEqual(r.bars.map(b => b.id), ['developed', 'emerging', 'frontier', 'HK', 'KR', 'JP', 'world']);
+  assert.strictEqual(r.bars[6].name, 'All markets');
+  assert.strictEqual(r.bars[2].n, 0);
+  assert.strictEqual(r.bars[1].tone, 'bad');
+  assert.strictEqual(r.bars[4].tone, 'good');
+  assert.strictEqual(r.bars[3].counts.DUMPING, 2);
+  assert.match(r.detail, /Emerging broad dump \(-60\)/);
+  assert.strictEqual(W.readingFrom('world', { groups: [] }), null);
+  assert.ok(W.WATCH_DOCS.world === 'data/world-indices.json');
+});

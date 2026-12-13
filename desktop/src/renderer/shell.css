@@ -332,3 +332,22 @@ body.side-collapsed .sr { display: none; }
 .ev .ech { flex: none; font-size: 10px; color: var(--tx3); opacity: 0; }
 .ev:hover .ech { opacity: 1; color: var(--acc2); }
 .ev[data-chart]:hover .en { color: var(--tx); }
+
+/* Global breadth in Watch: one stacked bar per group of world stock markets. */
+.wb { display: block; width: 100%; padding: 2px 8px 6px 12px; border-radius: 6px; text-align: left; }
+.wb:hover { background: var(--bg2); }
+.wb .wsub { padding-left: 0; }
+.wbr { display: grid; grid-template-columns: 74px 1fr 30px; gap: 7px; align-items: center; margin: 3px 0; }
+.wbr.all { margin-top: 6px; padding-top: 5px; border-top: 1px solid var(--line2); }
+.wbn { font-size: 11px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wbr.all .wbn { color: var(--tx); font-weight: 600; }
+.wbs { display: flex; height: 9px; border-radius: 3px; overflow: hidden; background: rgba(255,255,255,.06); }
+.wbr.all .wbs { height: 12px; }
+.wbs em { font-size: 10px; color: var(--tx3); font-style: normal; line-height: 9px; padding-left: 4px; }
+.wbs i, .wbk i { display: block; min-width: 2px; }
+.s-booming { background: #22c55e; } .s-rising { background: #86efac; } .s-mixed { background: #6b7280; } .s-falling { background: #fca5a5; } .s-dumping { background: #ef4444; }
+.wbv { font-size: 11px; text-align: right; color: var(--tx); font-variant-numeric: tabular-nums; }
+.wbv.tone-good { color: #86efac; } .wbv.tone-bad { color: #fca5a5; } .wbv.tone-warn { color: #fcd34d; }
+.wbk { display: flex; flex-wrap: wrap; gap: 2px 9px; margin-top: 4px; font-size: 10px; color: var(--tx3); }
+.wbk span { display: inline-flex; align-items: center; gap: 4px; }
+.wbk i { width: 8px; height: 8px; border-radius: 2px; }

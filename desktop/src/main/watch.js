@@ -15,6 +15,7 @@ const WATCH_DOCS = {
   brain: 'data/brain-check.json',
   turns: 'data/trend-turns.json',
   surprise: 'data/surprise-index.json',
+  world: 'data/world-indices.json',
 };
 
 const READINGS = [
@@ -25,6 +26,7 @@ const READINGS = [
   { id: 'brain', title: 'Brain rules', href: '/brain-check.html', tip: 'Brain check: ideas from the brain notes that held up on history since 1996 and are switched on now' },
   { id: 'turns', title: 'Trend turns', href: '/trend-turns.html', tip: 'Trend turns: share of the economy whose change from a year earlier is improving, and measures that just turned' },
   { id: 'surprise', title: 'Data surprises', href: '/economic-surprise.html', tip: 'Economic surprise index: are US releases beating or missing the economists\' consensus (90 days, above +20 beating, below -20 missing)' },
+  { id: 'world', title: 'World markets', href: '/world-indices.html', tip: 'World indices breadth: booming and rising markets minus falling and dumping ones, each in its own currency (+40 or more a broad boom, -40 or less a broad dump)' },
 ];
 const READING_IDS = READINGS.map(r => r.id);
 
@@ -125,6 +127,30 @@ function readingFrom(id, doc) {
       tone: band === 'Beating' ? 'good' : band === 'Missing' ? 'bad' : '',
       detail: [`US releases against consensus: ${sig(us)}${was == null ? '' : ` (4 weeks ago ${sig(was)})`}.`,
         inf == null ? '' : `US inflation surprise ${sig(inf)}${inf >= 20 ? ', prices hotter than expected' : inf <= -20 ? ', prices cooler than expected' : ''}.`].filter(Boolean).join(' '),
+      asOf: str(doc.generated) };
+  }
+  if (id === 'world') {
+    // Global stock market breadth: one bar per group (developed, emerging, frontier, Hong Kong, Korea, Japan) and every market combined.
+    const groups = Array.isArray(doc.groups) ? doc.groups : [];
+    const w = groups.find(g => g && g.id === 'world');
+    const now = (w && w.now) || null;
+    const net = now ? num(now.net) : null;
+    if (net == null) return null;
+    const label = str(now.label) || 'Mixed';
+    const c = now.counts || {};
+    const sig = (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(0);
+    const tone = (l) => (/boom|up/i.test(l) ? 'good' : /dump/i.test(l) ? 'bad' : /down/i.test(l) ? 'warn' : '');
+    const order = ['developed', 'emerging', 'frontier', 'HK', 'KR', 'JP', 'world'];
+    const bars = order.map(gid => groups.find(g => g && g.id === gid)).filter(Boolean).map(g => {
+      const b = g.now || {};
+      const counts = {};
+      for (const k of ['DUMPING', 'FALLING', 'MIXED', 'RISING', 'BOOMING']) counts[k] = Math.max(0, Math.round(num((b.counts || {})[k]) || 0));
+      return { id: g.id, name: g.id === 'world' ? 'All markets' : str(g.short) || str(g.name), n: num(b.n) || 0, net: num(b.net), label: str(b.label), tone: tone(str(b.label)), counts };
+    });
+    const parts = bars.filter(b => b.id !== 'world' && b.label).map(b => `${b.name} ${b.label.toLowerCase()} (${sig(b.net)})`);
+    return { ...base, value: `${label} ${sig(net)} · ${num(c.BOOMING) || 0} booming, ${num(c.DUMPING) || 0} dumping`, state: label, tone: tone(label), bars,
+      detail: [`${num(now.n) || 0} national markets: ${num(c.BOOMING) || 0} booming, ${num(c.RISING) || 0} rising, ${num(c.MIXED) || 0} mixed, ${num(c.FALLING) || 0} falling, ${num(c.DUMPING) || 0} dumping.`,
+        parts.length ? parts.join(' · ') + '.' : ''].filter(Boolean).join(' '),
       asOf: str(doc.generated) };
   }
   return null;
