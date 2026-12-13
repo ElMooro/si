@@ -37,6 +37,13 @@ class FakeS3:
 
 
 class T(unittest.TestCase):
+    def test_busy_errors_uncounted(self):
+        self.assertTrue(L.busy("data HTTP 503"))
+        self.assertTrue(L.busy("data HTTP 429"))
+        self.assertTrue(L.busy("data HTTP 0"))
+        self.assertFalse(L.busy("data HTTP 404"))
+        self.assertFalse(L.busy("no series"))
+
     def test_walk_listing(self):
         got = L.walk_listing(LISTING)
         self.assertEqual(got["zimoma"], {"title": "Money market rates", "topic": "Money market"})

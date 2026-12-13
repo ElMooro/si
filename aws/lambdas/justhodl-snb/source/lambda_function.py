@@ -30,7 +30,7 @@ import urllib.request
 import chain_guard  # bounded self-continuation (aws/shared)
 
 ENGINE = "justhodl-snb"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/snb/"
 STATE = ROOT + "_state.json"
@@ -320,6 +320,13 @@ def check_pending(cat):
     return kept, rej
 
 
+def busy(err):
+    """True for errors that say the portal was busy, not that the cube is bad."""
+    import re
+    m = re.search(r"HTTP (\d+)", str(err or ""))
+    return bool(m) and (int(m.group(1)) in (0, 408, 429) or int(m.group(1)) >= 500)
+
+
 def fetch_cube(cid, meta):
     path = api_base(meta) + urllib.parse.quote(api_id(cid, meta), safe="@")
     st, b = http(path + "/lastUpdate", 30)
@@ -379,7 +386,8 @@ def lambda_handler(event=None, context=None):
                 pass
             else:
                 m["err"] = err
-                m["tries"] = (m.get("tries") or 0) + 1
+                if not busy(err):                      # a busy portal (503/429/timeout) is tried again next run, uncounted
+                    m["tries"] = (m.get("tries") or 0) + 1
                 errs[cid] = err
             done += 1
         jput(CATALOG, cat)
