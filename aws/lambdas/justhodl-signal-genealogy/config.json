@@ -5,6 +5,7 @@
   "handler": "lambda_function.lambda_handler",
   "memory": 2048,
   "timeout": 600,
+  "ephemeral_storage": 2048,
   "architectures": [
     "x86_64"
   ],

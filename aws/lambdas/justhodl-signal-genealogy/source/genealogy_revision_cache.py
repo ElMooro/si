@@ -95,7 +95,7 @@ class OriginalCache:
     compiler integration are separate work. A corrupt entry fails visibly;
     callers may explicitly discard the disposable cache and rerun originals.
     """
-    def __init__(self, path, max_bytes=48*1024*1024, max_entries=10000):
+    def __init__(self, path, max_bytes=320*1024*1024, max_entries=80000):
         require(type(max_bytes) is int and max_bytes > 0 and type(max_entries) is int
                 and max_entries > 0, 'cache_budget')
         self.lock = threading.RLock()

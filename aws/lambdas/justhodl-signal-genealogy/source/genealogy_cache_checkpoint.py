@@ -19,8 +19,8 @@ PREFIX = 'data/signal-genealogy-research/cache/'
 CURRENT = PREFIX+'current.json'
 CONTRACT = 'genealogy-byte-checkpoint.v1'
 MAX_OBJECT = 192*1024*1024  # 2026-12-13: the complete journal passed 64 MiB on about 2026-10-29 (grows ~0.2 MB a day); 192 MiB gives years
-MAX_COMPRESSED = 48*1024*1024
-MAX_ENTRIES = 10000
+MAX_COMPRESSED = 320*1024*1024  # 2026-12-13: 9,340 originals held about 48 MiB compressed and the cache began dropping files; room for years
+MAX_ENTRIES = 80000  # 2026-12-13: 9,340 originals, about 100 more a day
 
 
 def sha(raw):
