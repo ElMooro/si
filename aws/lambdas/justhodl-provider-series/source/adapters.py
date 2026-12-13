@@ -654,3 +654,161 @@ def eiopa():
 
 ADAPTERS["nyfed-research"] = dict(nyfed_research(), need=120)
 ADAPTERS["eiopa"] = dict(eiopa(), need=150)
+
+
+# ---- US Census Bureau tables beyond the monthly indicators (2026-12-13) ----
+# The monthly indicator family (eits) is served as "US Census Bureau (series)"; the census bank also keeps the annual surveys
+# (manufactures, government finances and employment, business dynamics, poverty, health insurance, household pulse ...). Each table
+# is header row + rows; a series is one measure for one combination of the table's dimensions, over the table's "time" column.
+CENSUS_PREFIX = "data/warm/census-us/"
+CENSUS_DIM = _re.compile(r"^(NAICS|STATE|COUNTY|NATION|US|GEO|SUMLEVEL|GOVTYPE|ITEM_CODE|AGG_DESC|PSCODE|NAPCS|SECTOR|SUBSECTOR|INDGROUP|INDLEVEL|"
+                         r"CATEGORY|AGECAT|IPRCAT|RACECAT|SEXCAT|RACE|SEX|AGE|EMPSZ|FIRMSZ|ESTABSZ|METRO|RANK|YEAR|TIME|CIPCODE|DEGREE|FINSRC|EXPENDTYPE|"
+                         r"SD|CBSA|MEASURE|PHASE|LFO|FAGE|EAGE|INST|GRAD|AGG_LEVEL|ORIG|FOR|IN|UCGID|NAME|PLACE|PERIOD|SCHDIST|TYPE|CODE|LEVEL|DESC)",
+                         _re.I)
+CENSUS_SKIP_COL = _re.compile(r"(_F|_S|_S_F|_CV|_MOE|_LB90|_UB90|_FORMATTED|_IMP|_TTL|_LABEL|_NAME|_DESCRIPTION|_ID|_DATE)$", _re.I)
+CENSUS_GEO = {"US", "NATION", "GEO_ID", "GEOID", "GEOCOMP", "SUMLEVEL", "UCGID"}
+CENSUS_LABEL = {"NAICS": ("NAICS_TTL", "NAICS2017_TTL", "NAICS2022_TTL"), "PSCODE": ("PSCODE_TTL",), "STATE": ("NAME", "GEO_TTL", "GEO_NAME"),
+                "NAPCS2017": ("NAPCS2017_TTL",), "NAICS2017": ("NAICS2017_TTL",), "MEASURE_NAME": ("MEASURE_LABEL",), "GEO_ID": ("GEO_TTL", "NAME", "GEO_NAME")}
+CENSUS_MAX_SERIES = 40000
+
+
+def census_table(rows, slug, title, family, variables=None):
+    """One Census table -> series rows (annual, keyed by the table's dimensions). variables: the dataset's own variable list
+    (labels and code lists, kept by the census bank beside the rows) names measures and codes in words where it has them."""
+    variables = variables or {}
+
+    def vlabel(name):
+        lab = str((variables.get(name) or {}).get("label") or "").replace("!!", " ").strip()
+        return lab or W.pretty(name)
+
+    def vcode(name, code):
+        return str(((variables.get(name) or {}).get("values") or {}).get(code) or code)
+    if not rows or len(rows) < 3 or not isinstance(rows[0], list):
+        return []
+    hdr, seen = [], {}
+    for c in rows[0]:
+        c = str(c)
+        seen[c] = seen.get(c, 0) + 1
+        hdr.append(c if seen[c] == 1 else "%s_%d" % (c, seen[c]))
+    ix = {h: i for i, h in enumerate(hdr)}
+    if "time" not in ix:
+        return []
+    ti = ix["time"]
+    body = [r for r in rows[1:] if isinstance(r, list) and len(r) == len(hdr)]
+    # the nation and the states: counties, places, school districts and geographic components below them stay in the bank
+    if "SUMLEVEL" in ix:
+        body = [r for r in body if str(r[ix["SUMLEVEL"]]) in ("010", "040", "None", "")]
+    if "GEOCOMP" in ix:
+        body = [r for r in body if str(r[ix["GEOCOMP"]]) in ("00", "None", "")]
+    if "COUNTY" in ix:
+        body = [r for r in body if str(r[ix["COUNTY"]]) in ("None", "", "000")]
+    times = {str(r[ti]) for r in body}
+    if len(times) < 2:
+        return []
+    sample = body[:4000]
+
+    def numeric_share(i):
+        vals = [r[i] for r in sample if r[i] not in (None, "", "N", "X", "D", "S", "Z")]
+        return (sum(1 for v in vals if P.num(v) is not None) / len(vals)) if vals else 0.0
+
+    label_cols = set()
+    for d in ix:
+        for lab in CENSUS_LABEL.get(d, ()) + (d + "_TTL", d + "_LABEL", d + "_DESC"):
+            if lab in ix and lab != d:
+                label_cols.add(lab)
+    dims, measures, labels = [], [], {}
+    for h, i in ix.items():
+        if i == ti or h in label_cols or CENSUS_SKIP_COL.search(h):
+            continue
+        if CENSUS_DIM.match(h) or numeric_share(i) < 0.6:
+            if h.upper() not in CENSUS_GEO and h.upper() != "COUNTY" and len({r[i] for r in body}) > 1:
+                dims.append(h)
+        else:
+            measures.append(h)
+    for d in dims:
+        for lab in CENSUS_LABEL.get(d, ()) + (d + "_TTL", d + "_LABEL", d + "_DESC"):
+            if lab in ix:
+                labels[d] = ix[lab]
+                break
+    if not measures:
+        return []
+    acc = {}
+    names = {}
+    for r in body:
+        t = P.iso(str(r[ti]))
+        if not t:
+            continue
+        key = tuple(str(r[ix[d]]) for d in dims)
+        if key not in names:
+            names[key] = [str(r[labels[d]]) if d in labels and r[labels[d]] not in (None, "") else vcode(d, str(r[ix[d]])) for d in dims]
+        for m in measures:
+            v = P.num(r[ix[m]])
+            if v is None:
+                continue
+            acc.setdefault((key, m), {})[t] = v
+    out = []
+    cat = "%s" % slug
+    for (key, m), pts in acc.items():
+        if len(pts) < 2:
+            continue
+        obs = P.clean_obs(sorted(pts.items()))
+        if len(obs) < 2:
+            continue
+        parts = [d + "-" + k for d, k in zip(dims, key) if k not in ("None", "")]
+        label = " · ".join(n for n in names[key] if n not in ("None", ""))
+        out.append({"id": W.make_local([slug] + [k for k in key if k not in ("None", "")] + [m]),
+                    "name": "%s: %s%s" % (vlabel(m), label + " · " if label else "", title[:70]),
+                    "unit": None, "freq": "A", "cat": cat, "cat_name": title[:90], "obs": obs, "_parts": parts})
+        if len(out) >= CENSUS_MAX_SERIES:
+            break
+    used = {}
+    for s in out:
+        s.pop("_parts", None)
+        n = used.get(s["id"], 0)
+        used[s["id"]] = n + 1
+        if n:
+            s["id"] = "%s~%d" % (s["id"], n)
+    return out
+
+
+def census_us():
+    def keys_of(ctx):
+        cat = _gunzip_json(ctx.get_bytes(CENSUS_PREFIX + "catalog.json.gz")) or {}
+        return [(d.get("slug"), d.get("family"), d.get("title") or d.get("slug")) for d in cat.get("datasets") or []
+                if d.get("slug") and d.get("family") != "eits"]
+
+    def sig(ctx):
+        return "|".join("%s,%s" % (ctx.head(CENSUS_PREFIX + "%s/full.json.gz" % s), ctx.head(CENSUS_PREFIX + "%s/variables.json.gz" % s))
+                        for s, _, _ in keys_of(ctx))
+
+    def build(ctx):
+        out, missing = [], []
+        for slug, fam, title in keys_of(ctx):
+            rows = _gunzip_json(ctx.get_bytes(CENSUS_PREFIX + "%s/full.json.gz" % slug))
+            if not rows:
+                missing.append(slug)
+                continue
+            title = _re.sub(r"^(Time Series|Annual Economic Surveys|Economic Surveys|Public Sector)\s*[:\-]*\s*", "", title).strip(" :-")
+            vdoc = _gunzip_json(ctx.get_bytes(CENSUS_PREFIX + "%s/variables.json.gz" % slug)) or {}
+            out += census_table(rows, slug, title, fam, vdoc.get("variables"))
+        note = ("The Census Bureau's annual surveys the platform keeps: manufactures, government finances, employment and pensions, business "
+                "dynamics, poverty, health insurance and more. The monthly indicators (retail sales, durable goods, housing starts, trade ...) "
+                "are under US Census Bureau (series).")
+        if missing:
+            note += " Not stored yet: %s." % ", ".join(sorted(missing))
+        return {"series": out, "note": note}
+    return {"name": "US Census Bureau annual surveys", "sig": sig, "build": build}
+
+
+def _gunzip_json(raw):
+    raw = _gunzip(raw)
+    if not raw:
+        return None
+    try:
+        import json as _json
+        return _json.loads(raw)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+ADAPTERS["census-us"] = dict(census_us(), need=200)

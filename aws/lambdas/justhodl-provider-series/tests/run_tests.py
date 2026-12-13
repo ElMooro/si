@@ -272,6 +272,25 @@ class T(unittest.TestCase):
         self.assertEqual(R.fetch("lib:fed-board/RIFSPFF_N.B", fs, "b", result)["obs"][-1], ["2026-12-11", 3.62])
         self.assertEqual(R.fetch("lib:bea/T10101.A191RL.L1.Q", fs, "b", result)["obs"][-1], ["2026-04-01", 1003.5])
 
+    def test_census_tables(self):
+        sys.modules.pop("adapters", None)
+        import adapters as A
+        rows = [["GOVTYPE", "AGG_DESC", "STATE", "GEO_ID", "AMOUNT", "AMOUNT_CV", "time"],
+                ["001", "LF0001", None, "0100000US", "100", "0.1", "2017"], ["001", "LF0001", None, "0100000US", "110", "0.1", "2018"],
+                ["001", "LF0002", None, "0100000US", "5", "0.2", "2017"], ["001", "LF0002", None, "0100000US", "6", "0.2", "2018"],
+                ["002", "LF0001", None, "0100000US", "50", "0.1", "2017"], ["002", "LF0001", None, "0100000US", "55", "0.1", "2018"],
+                ["002", "LF0009", None, "0100000US", "7", "0.1", "2018"]]
+        var = {"AMOUNT": {"label": "Amount!!Thousands of dollars"}, "AGG_DESC": {"label": "Item", "values": {"LF0001": "Total revenue"}},
+               "GOVTYPE": {"label": "Type", "values": {"001": "State and local", "002": "State"}}}
+        out = A.census_table(rows, "govslocalfin", "State and Local Government Finances", "govslocalfin", var)
+        by = {s["id"]: s for s in out}
+        self.assertEqual(sorted(by), ["govslocalfin.001.LF0001.AMOUNT", "govslocalfin.001.LF0002.AMOUNT", "govslocalfin.002.LF0001.AMOUNT"])
+        s = by["govslocalfin.002.LF0001.AMOUNT"]
+        self.assertEqual(s["obs"], [["2017-01-01", 50.0], ["2018-01-01", 55.0]])
+        self.assertTrue(s["name"].startswith("Amount Thousands of dollars: State · Total revenue · State and Local"), s["name"])
+        self.assertEqual(by["govslocalfin.001.LF0002.AMOUNT"]["name"].split(" · ")[1], "LF0002")     # a code without a label stays a code
+        self.assertEqual(A.census_table([["X", "time"], ["1", "2020"], ["2", "2020"]], "one", "One year", "x"), [])     # one year: no series
+
     def test_spreadsheet_providers(self):
         import io as _io
         import zipfile

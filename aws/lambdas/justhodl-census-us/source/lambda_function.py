@@ -891,6 +891,46 @@ def econ_run(ctx, shard=0, shards=1, recatalog=False):
             "failures": len(state["failures"])}
 
 
+LABELS_REFRESH_D = 30
+
+
+def save_labels(state, ctx, cap=12):
+    """2026-12-13: keep each banked dataset's variable list (labels, and the code lists the Census publishes with them) beside
+    its rows, so the data library can name every series in words. Once per dataset, renewed monthly; a few per run."""
+    done = 0
+    cut = (_now() - timedelta(days=LABELS_REFRESH_D)).isoformat()
+    for slug, meta in sorted((state.get("catalog") or {}).items()):
+        ds = (state.get("datasets") or {}).get(slug) or {}
+        if not meta.get("url") or not ds.get("rows") or (ds.get("labels_at") or "") > cut:
+            continue
+        if done >= cap or _calls >= MAX_CALLS or ctx.get_remaining_time_in_millis() < KEEP_MS:
+            break
+        st, txt = http_get(meta["url"] + "/variables.json")
+        done += 1
+        if st != 200:
+            ds["labels_at"] = _now().isoformat()
+            ds["labels_note"] = "variables HTTP %s" % st
+            continue
+        try:
+            allv = json.loads(txt).get("variables") or {}
+        except Exception:
+            continue
+        keep = {}
+        for name, v in allv.items():
+            if not isinstance(v, dict) or name in ("for", "in", "ucgid"):
+                continue
+            row = {"label": str(v.get("label") or "")[:300]}
+            item = (v.get("values") or {}).get("item") if isinstance(v.get("values"), dict) else None
+            if isinstance(item, dict) and item:
+                row["values"] = {str(k): str(x)[:200] for k, x in list(item.items())[:5000]}
+            keep[name] = row
+        pj(ROOT + slug + "/variables.json.gz", {"slug": slug, "source": meta["url"] + "/variables.json",
+                                                "saved_at": _now().isoformat(), "variables": keep})
+        ds["labels_at"] = _now().isoformat()
+        ds.pop("labels_note", None)
+    return done
+
+
 def lambda_handler(event, ctx):
     chain_guard.begin(event, ctx)  # trigger cap: continue the chain this run was started by (a root otherwise)
     global _calls, _OV
@@ -1016,6 +1056,10 @@ def lambda_handler(event, ctx):
 
     if state["phase"] == "COMPLETE":
         refresh(state, ctx)
+        try:
+            save_labels(state, ctx)
+        except Exception as e:  # noqa: BLE001
+            state["labels_error"] = str(e)[:160]
 
     save(state)
     return {"phase": state["phase"], "n_done": state["n_done"],
@@ -1025,4 +1069,4 @@ def lambda_handler(event, ctx):
             "failures": len(state["failures"])}
 
 
-ENGINE_VERSION = "justhodl-census-us v1.1.5 ops5168 econ-v2 lease+cursor+skip-complete"
+ENGINE_VERSION = "justhodl-census-us v1.1.6 variable labels kept beside each banked dataset (2026-12-13)"
