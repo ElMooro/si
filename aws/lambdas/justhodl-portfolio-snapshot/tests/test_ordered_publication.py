@@ -206,7 +206,11 @@ class Ordered(unittest.TestCase):
             with self.assertRaisesRegex(ordering.OrderingUnavailable,'lifecycle expiry'):self.attempt()
         self.store.rules=[{'Status':'Enabled','Filter':{'Prefix':'data/'},'NoncurrentVersionExpiration':{'NoncurrentDays':1}}]
         self.assertEqual(self.attempt()['frame']['revision'],1)
-    def test_bucket_wide_rule_that_keeps_newest_noncurrent_copies_is_accepted(self):
+    def test_disabled_expiry_and_multipart_cleanup_do_not_delete_snapshot(self):
+        self.store.rules=[{'Status':'Disabled','Filter':{},'Expiration':{'Days':1}},{'Status':'Enabled','Filter':{},'AbortIncompleteMultipartUpload':{'DaysAfterInitiation':1}}]
+        self.assertEqual(self.attempt()['frame']['revision'],1)
+        # A bucket-wide rule that keeps the 10 newest noncurrent copies (ops6541) is accepted.
+        self.setUp()
         self.store.rules=[{'Status':'Enabled','Filter':{},'NoncurrentVersionExpiration':{'NoncurrentDays':1,'NewerNoncurrentVersions':10}}]
         self.assertEqual(self.attempt()['frame']['revision'],1)
         for nve in ({'NoncurrentDays':1},{'NoncurrentDays':1,'NewerNoncurrentVersions':0},{'NoncurrentDays':1,'NewerNoncurrentVersions':'10'}):
@@ -214,9 +218,6 @@ class Ordered(unittest.TestCase):
             with self.assertRaisesRegex(ordering.OrderingUnavailable,'lifecycle expiry'):self.attempt()
         self.store=Store();self.store.rules=[{'Status':'Enabled','Filter':{},'Expiration':{'Days':1},'NoncurrentVersionExpiration':{'NoncurrentDays':1,'NewerNoncurrentVersions':10}}]
         with self.assertRaisesRegex(ordering.OrderingUnavailable,'lifecycle expiry'):self.attempt()
-    def test_disabled_expiry_and_multipart_cleanup_do_not_delete_snapshot(self):
-        self.store.rules=[{'Status':'Disabled','Filter':{},'Expiration':{'Days':1}},{'Status':'Enabled','Filter':{},'AbortIncompleteMultipartUpload':{'DaysAfterInitiation':1}}]
-        self.assertEqual(self.attempt()['frame']['revision'],1)
     def test_guard_missing_permission_or_suspended_versioning_fails_closed(self):
         for value in ('Suspended',None):
             self.store.get_bucket_versioning=lambda **kw:ok(Status=value)
