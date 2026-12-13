@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 600,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Return outlook (data/return-outlook.json): the S&P 500 over the next 1 month, 6 months and 1 year from ten readings and what came next since the 1950s, tested month by month since 1975",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-return-outlook-daily",
+  "cron": "cron(40 21 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Return outlook, daily 21:40 UTC: after the US close"
+ }
+}
