@@ -390,6 +390,7 @@ body.side-collapsed .sr { display: none; }
 @keyframes wpulse { 0%, 100% { background: rgba(239,68,68,.06); box-shadow: inset 3px 0 0 #b91c1c; } 50% { background: rgba(239,68,68,.30); box-shadow: inset 3px 0 0 #ff4d4d, 0 0 10px rgba(255,77,77,.45); } }
 .wflash { animation: wpulse 1.6s ease-in-out infinite; }
 .wflash.wf2 { animation-duration: 1.1s; } .wflash.wf3 { animation-duration: .7s; } .wflash.wf4 { animation-duration: .4s; }
+.mkh.mkfl .mkv, .mkh.mkfl b { color: #ff8a8a; }
 .wr.wflash i { background: #ff4d4d; } .wr.wflash .wv { color: #ff8a8a; }
 .cr { display: block; width: 100%; padding: 2px 8px 6px 12px; border-radius: 6px; text-align: left; }
 .cr:hover { background: var(--bg2); }
@@ -400,3 +401,20 @@ body.side-collapsed .sr { display: none; }
 .crab { font-size: 10px; letter-spacing: .4px; color: #86efac; min-width: 62px; text-align: right; }
 .cra.wflash .crap, .cra.wflash .crab, .cra.wflash .cran { color: #ffb3b3; } .cra.wflash .crab { font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .wflash { animation: none; background: rgba(239,68,68,.22); box-shadow: inset 3px 0 0 #ff4d4d; } }
+
+/* Alarms: four blocks that flash red from WATCH up (wflash speeds), each with why lines and its parts. */
+.al { display: block; width: 100%; padding: 6px 8px 6px 12px; margin: 2px 0; border-radius: 6px; text-align: left; border-left: 3px solid #22c55e; }
+.al:hover { background: var(--bg2); }
+.al.lv1 { border-left-color: #facc15; } .al.lv2 { border-left-color: #fb923c; } .al.lv3, .al.lv4 { border-left-color: #ff4d4d; }
+.alh { display: flex; align-items: center; gap: 8px; }
+.alh b { flex: 1; font-size: 12px; color: var(--tx); }
+.alband { font-size: 10px; letter-spacing: .5px; font-weight: 700; color: #86efac; }
+.al.lv1 .alband { color: #fde047; } .al.lv2 .alband { color: #fdba74; } .al.lv3 .alband, .al.lv4 .alband { color: #ff8a8a; }
+.al.wflash .alh b { color: #ffd0d0; }
+.alw { font-size: 11px; color: var(--tx2); margin-top: 3px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.alp { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: center; font-size: 11px; color: var(--tx3); padding: 1px 0; }
+.aln { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.alv { font-variant-numeric: tabular-nums; color: var(--tx2); }
+.alb2 { font-size: 9.5px; letter-spacing: .4px; min-width: 56px; text-align: right; color: #86efac; }
+.alp.hot .aln, .alp.hot .alv, .alp.hot .alb2 { color: #ffb3b3; } .alp.hot .alb2 { font-weight: 700; }
+.alm { font-size: 10.5px; color: var(--tx3); margin-top: 2px; }

@@ -128,3 +128,81 @@ test('MarketPulse asks the proxy for every series and keeps the last good readin
   ok = false;
   assert.strictEqual(await mp.refresh(), r);
 });
+
+test('Watch rates: 1-month, 4-week bill and 2-year from FRED through the proxy, 30-year from ^TYX', async () => {
+  const { fredBars, FRED_RATES } = require('../src/main/markets');
+  const obs = { obs: Array.from({ length: 300 }, (_, i) => [new Date(Date.UTC(2025, 0, 1) + i * 86400000).toISOString().slice(0, 10), 3.5 + i * 0.001]).concat([['2026-01-01', null]]) };
+  const fb = fredBars(obs);
+  assert.strictEqual(fb.length, 300);
+  const asked = [];
+  const mp = new MarketPulse({ proxy: 'P', fetchJson: async (u) => { asked.push(u); return u.includes('/series?') ? obs : proxyBars(line(300, 45, 0.01)); }, onChange: () => {} });
+  const r = await mp.refresh();
+  for (const k of Object.keys(FRED_RATES)) {
+    assert.ok(asked.some(u => u.includes('/series?id=fred%3A' + FRED_RATES[k][0])), k);
+    assert.ok(r.rates[k] && Math.abs(r.rates[k].last - 3.799) < 1e-9, k);
+    assert.strictEqual(typeof r.rates[k].chg.m, 'number');
+  }
+  assert.ok(asked.some(u => u.includes('symbol=%5ETYX')));
+  assert.ok(r.rates.us30y && r.rates.us30y.last < 20, '30-year read as a yield in percent');
+  assert.strictEqual(r.rates.us2y.chart, 'US02Y');
+});
+
+test('S&P 500 yield is its earnings yield and flashes once a Treasury yield in Watch reaches it', () => {
+  const { spxYield } = require('../src/main/markets');
+  const doc = { as_of: '2026-12-11', sp500: { agg: { pe: 23.2, as_of: '2026-12-11' } } };
+  const calm = spxYield(doc, { us1m: { name: 'US 1-month', last: 3.6 }, us10y: { name: 'US 10-year', last: 4.15 } });
+  assert.strictEqual(calm.last, 4.31);
+  assert.strictEqual(calm.flash, false);
+  assert.strictEqual(calm.closest.key, 'us10y');
+  assert.strictEqual(calm.gap, 16);
+  const hot = spxYield(doc, { us10y: { name: 'US 10-year', last: 4.15 }, us30y: { name: 'US 30-year', last: 4.72 }, hy: { name: 'Junk bond yield', last: 7.1 } });
+  assert.strictEqual(hot.flash, true);
+  assert.deepStrictEqual(hot.matched.map(m => m.key), ['us30y'], 'junk bonds are not a Treasury');
+  assert.strictEqual(hot.matched[0].over, 41);
+  assert.strictEqual(spxYield({ sp500: { agg: { pe: null } } }, {}), null);
+  assert.strictEqual(spxYield(null, {}), null);
+});
+
+test('Watch draws the S&P 500 yield above the 10-year and the junk bond yield under the 30-year', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'renderer', 'shell.js'), 'utf8').replace(/\r\n/g, '\n');
+  const i = src.indexOf('spxYieldHtml(M.spxYield)'), j = src.indexOf("mkRow('US 10-year'"), k = src.indexOf('mkRow(R.us30y.name'), l = src.indexOf('mkRow(R.hy.name');
+  assert.ok(i > 0 && i < j && j < k && k < l);
+  assert.ok(/y\.flash \? ' wflash wf3 mkfl'/.test(src));
+});
+
+test('Fed balance sheet: year change in % and billions, and whether it is speeding up or slowing', () => {
+  const { fedBalance } = require('../src/main/markets');
+  const t0 = Date.UTC(2024, 0, 3);
+  // 8,000,000 ($ millions) shrinking 0.2% a week, then 0.05% a week for the last 13 weeks.
+  const bars = []; let v = 8000000;
+  for (let i = 0; i < 120; i++) { bars.push({ t: t0 + i * 7 * 86400000, c: v }); v *= i >= 107 ? 0.9995 : 0.998; }
+  const f = fedBalance(bars);
+  assert.ok(f.yoyB < 0 && f.yoyPct < 0);
+  assert.strictEqual(f.pace, 'shrinking slower');
+  assert.strictEqual(f.chart, 'FRED:WALCL');
+  assert.strictEqual(fedBalance(bars.slice(0, 20)), null);
+});
+
+test('SOFR flashes on a spike the Fed did not make and names the closest past squeeze', () => {
+  const { sofrRead, squeezeName } = require('../src/main/markets');
+  const day = (s) => Date.parse(s + 'T00:00:00Z');
+  const sofr = [];
+  const top = [{ t: day('2019-01-01'), c: 2.25 }];
+  for (let d = day('2019-08-01'); d <= day('2019-11-29'); d += 86400000) {
+    const s = new Date(d).toISOString().slice(0, 10);
+    sofr.push({ t: d, c: s === '2019-09-17' ? 5.25 : 2.2 });
+  }
+  const calm = sofrRead(sofr, top, []);
+  assert.strictEqual(calm.flash, 0);
+  assert.strictEqual(calm.episodes[0].day, '2019-09-17');
+  assert.match(calm.episodes[0].name, /September 2019 repo squeeze/);
+  assert.ok(calm.episodes[0].jump >= 280);
+  const spike = sofr.concat([{ t: day('2019-12-02'), c: 2.2 }, { t: day('2019-12-03'), c: 3.4 }]);
+  const hot = sofrRead(spike, top, []);
+  assert.ok(hot.flash >= 3, 'a 120 bp jump above the range flashes fast');
+  assert.match(hot.why, /September 2019 repo squeeze/);
+  // A Fed hike is not a spike: SOFR up 25 bp the day the range moves up 25 bp.
+  const hike = sofr.concat([{ t: day('2019-12-02'), c: 2.45 }]);
+  assert.strictEqual(sofrRead(hike, top.concat([{ t: day('2019-12-02'), c: 2.5 }]), []).flash, 0);
+  assert.match(squeezeName('2018-12-31'), /year-end/);
+});

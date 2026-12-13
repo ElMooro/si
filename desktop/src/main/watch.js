@@ -7,6 +7,7 @@
 const TAPE_DOC = 'data/market-tape.json';
 const CALENDAR_DOC = 'data/catalyst-calendar.json';
 const { chartFor } = require('../shared/calchart');
+const AL = require('./alarms');
 const WATCH_DOCS = {
   canary: 'data/canary-warroom.json',
   crisis: 'data/crisis-score.json',
@@ -374,11 +375,32 @@ class Watcher {
       this.log(`watch changed: ${moved.map(m => `${m.id} ${m.from} -> ${m.to}`).join(', ')}`);
     }
     if (docs.turns) this.checkTurns(docs.turns);
+    await this.refreshAlarms();
     this.watch.readings = list;
     this.watch.log = this.store.get('watchLog') || [];
     this.watch.at = new Date(this.now()).toISOString();
     this.onWatch(this.state());
     return true;
+  }
+  // The Alarms section: four blocks from the alarm board. A toast when a block's band rises.
+  async refreshAlarms() {
+    let doc = null;
+    try { doc = await this.fetchDoc(AL.ALARM_DOC); } catch (e) { doc = null; }
+    const al = AL.alarmsFrom(doc);
+    if (!al) return null;
+    const prev = this.store.get('alarmState');
+    const moved = prev ? AL.alarmChanges(prev, al) : [];
+    this.store.set('alarmState', AL.alarmStates(al));
+    if (moved.length) {
+      const stamp = new Date(this.now()).toISOString();
+      this.store.set('watchLog', [...moved.map(m => ({ id: 'alarms', title: m.title, href: m.href, from: m.from, to: m.to, value: '', at: stamp })), ...(this.store.get('watchLog') || [])].slice(0, 40));
+      if ((this.store.get('watchNotify') || {}).alarms !== false) {
+        for (const m of moved.filter(x => x.up)) this.notify({ title: `${m.title} alarm: ${m.to}`, body: `Was ${m.from}. ${m.why}`.slice(0, 380), href: m.href });
+      }
+      this.log(`alarms changed: ${moved.map(m => `${m.id} ${m.from} -> ${m.to}`).join(', ')}`);
+    }
+    this.watch.alarms = al;
+    return al;
   }
   checkTurns(doc) {
     const r = newTurns(doc, this.store.get('turnsSeen'));
@@ -418,7 +440,7 @@ class Watcher {
     return fire;
   }
   setNotify(id, on) {
-    if (!READING_IDS.includes(id)) return;
+    if (!READING_IDS.includes(id) && id !== 'alarms') return;
     this.store.set('watchNotify', { ...(this.store.get('watchNotify') || {}), [id]: !!on });
     this.onWatch(this.state());
   }

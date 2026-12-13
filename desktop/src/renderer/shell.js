@@ -131,6 +131,40 @@ function fgGaugeHtml(fg) {
   return `<div class="fg" title="${esc(tip)}"><div class="fgtop">${svg}<div class="fgv"><b class="tone-${tone}">${v}</b><span>${esc(fg.label)}</span><em>${was}</em></div></div>${parts}</div>`;
 }
 const UPDOWN = { Bullish: 'Rising', Bearish: 'Falling' };
+// Fed balance sheet (Khalid, 2026-12-13): level, change from a year ago in % and $ billions, speeding up or slowing.
+function fedBalanceHtml(f) {
+  if (!f) return '';
+  const sgn = (v, d = 0) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  const tone = /faster|turned to shrinking/.test(f.pace) && f.pace13 < 0 ? 'bad' : /growing faster|turned to growing/.test(f.pace) ? 'good' : 'none';
+  const tip = [`Fed balance sheet $${(f.last / 1000).toFixed(2)} trillion (week of ${f.asOf}).`, `From a year ago: ${sgn(f.yoyB)} billion dollars (${sgn(f.yoyPct, 1)}%).`,
+    `Last 13 weeks at an annual pace ${sgn(f.pace13, 1)}%, the 13 weeks before ${sgn(f.pacePrev13, 1)}%: ${f.pace}.`, 'A shrinking balance sheet drains cash from banks and markets; a growing one adds it.', 'Click to open its chart.'].join('\n');
+  return `<button class="mkh" data-chart="${esc(f.chart)}" title="${esc(tip)}"><b>Fed balance sheet</b><span class="mkv">$${(f.last / 1000).toFixed(2)}T</span><span class="mkt tone-${tone}">${esc(f.pace)}</span></button>` +
+    `<div class="mks">Year: ${esc(sgn(f.yoyB))} B (${esc(sgn(f.yoyPct, 1))}%) · 13 weeks ${esc(sgn(f.pace13, 1))}% a year, before ${esc(sgn(f.pacePrev13, 1))}%</div>`;
+}
+// SOFR overnight (Khalid, 2026-12-13): flashes on a spike beyond any Fed move, set against past squeezes.
+function sofrHtml(r) {
+  if (!r) return '';
+  const tip = [r.why, r.range && r.range[1] != null ? `Fed target range ${r.range[0] != null ? r.range[0].toFixed(2) : '?'}% to ${r.range[1].toFixed(2)}%.` : '',
+    r.episodes && r.episodes.length ? 'Largest past spikes: ' + r.episodes.map(e => `${e.day} +${e.jump} bp (${e.name})`).join('; ') + '.' : '',
+    "It flashes on a jump of 15 bp or more in a day that the Fed did not make, or 5 bp or more above the top of the Fed's range.", 'Click to open its chart.'].filter(Boolean).join('\n');
+  const tag = r.flash ? 'Spike' : (r.dayBp ? (r.dayBp > 0 ? '+' : '−') + Math.abs(r.dayBp) + ' bp' : 'steady');
+  return `<button class="mkh${r.flash ? ' wflash wf' + r.flash + ' mkfl' : ''}" data-chart="${esc(r.chart)}" title="${esc(tip)}"><b>SOFR overnight</b><span class="mkv">${r.last.toFixed(2)}%</span><span class="mkt tone-${r.flash ? 'bad' : 'none'}">${esc(tag)}</span></button>` +
+    chgGrid(r.chg, true) + `<div class="mks tone-${r.flash ? 'bad' : 'none'}">${esc(r.why)}</div>`;
+}
+// S&P 500 earnings yield, set against the Treasury yields in Watch. It flashes red once any of them is at or above it.
+function spxYieldHtml(y) {
+  if (!y) return '';
+  const pt = (bp) => (Math.abs(bp) / 100).toFixed(2) + ' pt';
+  let line;
+  if (y.flash) line = y.matched.map(m => `${m.name} ${m.last.toFixed(2)}% is ${m.over ? pt(m.over) + ' above' : 'level with'} it`).join('; ') + '. Treasuries now pay as much as stocks earn.';
+  else if (y.closest) line = `${pt(y.gap)} above the ${y.closest.name} (${y.closest.last.toFixed(2)}%), the closest Treasury yield.`;
+  else line = '';
+  const tip = [`S&P 500 earnings yield ${y.last.toFixed(2)}%: its earnings over its price, 100 divided by a P/E of ${y.pe.toFixed(1)}` + (y.asOf ? ` (${y.asOf})` : '') + '.',
+    'It flashes when any Treasury yield in Watch (1-month, 4-week bill, 2-year, 10-year, 30-year) reaches it, because then a Treasury pays as much as the stock market earns.',
+    'Its dividend yield, near 1%, sits under every Treasury yield, so the earnings yield is the one to set against them.', 'Click to open the S&P 500 chart.'].join('\n');
+  return `<button class="mkh${y.flash ? ' wflash wf3 mkfl' : ''}" data-chart="${esc(y.chart)}" title="${esc(tip)}"><b>S&amp;P 500 yield</b><span class="mkv">${y.last.toFixed(2)}%</span><span class="mkt tone-${y.flash ? 'bad' : 'none'}">${y.flash ? 'Treasury at it' : 'earnings'}</span></button>` +
+    (line ? `<div class="mks tone-${y.flash ? 'bad' : 'none'}">${esc(line)}</div>` : '');
+}
 function marketsHtml() {
   const M = S.markets;
   if (!M || (!M.spx && !M.us10y && !M.dxy)) return '';
@@ -142,7 +176,14 @@ function marketsHtml() {
     const sub = (signs || cr) ? `<div class="mksh">Early turn signs</div>${signs}${cr}` : '';
     h += mkRow('S&P 500', x, x.last.toLocaleString([], { maximumFractionDigits: 1, minimumFractionDigits: 1 }), false, sub);
   }
+  const R = M.rates || {};
+  ['us1m', 'us4w', 'us2y'].forEach(k => { if (R[k]) h += mkRow(R[k].name, R[k], R[k].last.toFixed(2) + '%', true, '', UPDOWN); });
+  h += spxYieldHtml(M.spxYield);
   if (M.us10y) h += mkRow('US 10-year', M.us10y, M.us10y.last.toFixed(2) + '%', true, '', UPDOWN);
+  if (R.us30y) h += mkRow(R.us30y.name, R.us30y, R.us30y.last.toFixed(2) + '%', true, '', UPDOWN);
+  if (R.hy) h += mkRow(R.hy.name, R.hy, R.hy.last.toFixed(2) + '%', true, '', UPDOWN);
+  h += fedBalanceHtml(M.fedBalance);
+  h += sofrHtml(M.sofr);
   if (M.dxy) h += mkRow('Dollar index', M.dxy, M.dxy.last.toFixed(2), false, '', UPDOWN);
   h += fgGaugeHtml(M.fg);
   return h + '</div>';
@@ -179,6 +220,22 @@ function crisisAreasHtml(r) {
   const rows = r.areas.map(a => `<div class="cra${a.flash ? ' wflash wf' + a.flash : ''}" title="${esc(`${a.name}: ${a.label}, ${Math.round(a.pct)} of 100 against its own last ten years (${a.band})${a.counts ? ', one of the three in today\'s score' : ''}`)}">` +
     `<span class="cran">${esc(a.name)}</span><span class="crap">${esc(String(Math.round(a.pct)))}</span><span class="crab">${esc(a.band)}</span></div>`).join('');
   return `<button class="cr" data-href="/crisis-score.html" title="The six areas behind the crisis score, most stressed first. Click for the crisis score page."><div class="wsub">Stress areas</div>${rows}</button>`;
+}
+// Alarms (Khalid, 2026-12-13): Treasury auctions, liquidity, black swan and stress. A block flashes red from WATCH up,
+// faster at ELEVATED, STRESSED and CRISIS, and says why against past crises. Its parts follow, the flagged ones first.
+function alarmsSectionHtml() {
+  const al = S.watch && S.watch.alarms;
+  if (!al || !al.blocks || !al.blocks.length) return '';
+  const blocks = al.blocks.map(b => {
+    const why = b.why.slice(0, 2).map(t => `<div class="alw">${esc(t)}</div>`).join('');
+    const parts = b.top.map(p => `<div class="alp${p.level ? ' hot' : ''}" title="${esc(p.why || p.name)}"><span class="aln">${esc(p.name)}</span><span class="alv">${esc(p.value)}</span><span class="alb2">${esc(p.band)}</span></div>`).join('');
+    const more = b.parts > b.top.length ? `<div class="alm">${b.parts - b.top.length} more parts on the page</div>` : '';
+    const tip = [b.title + ': ' + b.band + (b.score != null ? ', block score ' + Math.round(b.score) + ' of 100' : ''), ...b.why, 'Click for every part, its history since 1996 and how it read in past crises.'].join('\n');
+    return `<button class="al lv${b.level}${b.level ? ' wflash wf' + b.level : ''}" data-href="${esc(b.href)}" data-alarm="${esc(b.id)}" title="${esc(tip)}">` +
+      `<div class="alh"><b>${esc(b.title)}</b><span class="alband">${esc(b.band)}</span></div>${why}${parts}${more}</button>`;
+  }).join('');
+  const head = al.headline ? `<div class="wsub quiet">${esc(al.headline)}${al.asOf ? ` (${esc(al.asOf)})` : ''}</div>` : '';
+  return sectionHtml('_alarms', 'Alarms', 'bell', [], { keepEmpty: true, count: al.flashing, top: head + blocks });
 }
 function watchSectionHtml() {
   const w = S.watch;
@@ -567,6 +624,7 @@ function renderSidebar() {
   if (!ix) { el.innerHTML = '<div style="padding:12px;color:var(--tx3)">Menu not loaded yet.</div>'; return; }
   let h = `<button class="home-item" id="home-item" title="${esc(ix.home.title || 'Chart')} (Ctrl+H)">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`;
   h += watchSectionHtml();
+  h += alarmsSectionHtml();
   h += alertsSectionHtml();
   h += briefSectionHtml();
   h += boardsSectionHtml();
@@ -737,7 +795,7 @@ document.addEventListener('click', (e) => {
   if (sb && !(e.ctrlKey || e.metaKey)) { jh.newChart(sb.dataset.chart); return; }
   const bc = tgt.closest('.wr.br[data-chart]');
   if (bc && !(e.ctrlKey || e.metaKey)) { jh.newChart(bc.dataset.chart); return; }
-  const wh = tgt.closest('.wr[data-href], .wb[data-href], .ro[data-href], .wc[data-href], .ev[data-href], .evl[data-href], .sb[data-href], .sbmore[data-href]');
+  const wh = tgt.closest('.al[data-href], .cr[data-href], .wr[data-href], .wb[data-href], .ro[data-href], .wc[data-href], .ev[data-href], .evl[data-href], .sb[data-href], .sbmore[data-href]');
   if (wh) { jh.open({ type: 'page', href: wh.dataset.href }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   if (tgt.closest('.wsask')) return;
   const fp = tgt.closest('#fav-picker');

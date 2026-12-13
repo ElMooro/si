@@ -423,12 +423,42 @@ try {
     check('the S&P 500 has a trend read (Bullish, Bearish or Sideways)', !!mkt && mkt.spx.trend && /^(Bullish|Bearish|Sideways)$/.test(mkt.spx.trend.label), mkt && mkt.spx.trend);
     check('fear and greed reads 0 to 100 from at least three inputs', !!mkt && mkt.fg && mkt.fg.value >= 0 && mkt.fg.value <= 100 && mkt.fg.parts.filter(p => p.score != null).length >= 3, mkt && mkt.fg);
     await sleep(600);
-    check('Watch shows the three markets and the gauge at its top', (await shell.locator('.mk .mkh[data-chart]').count()) === 3 && (await shell.locator('.mk .fg .fgsvg').count()) === 1);
+    check('Watch shows the markets and the gauge at its top', (await shell.locator('.mk .mkh[data-chart]').count()) >= 3 && (await shell.locator('.mk .fg .fgsvg').count()) === 1);
+    // Rates (Khalid 2026-12-13): 1-month, 4-week bill, 2-year and the S&P 500 yield above the 10-year; 30-year and junk bonds under it.
+    const rt = (mkt && mkt.rates) || {};
+    report.rates = Object.fromEntries(Object.entries(rt).map(([k, v]) => [k, [v.last, v.asOf, v.chg && v.chg.d]]));
+    report.spxYield = mkt && mkt.spxYield && { last: mkt.spxYield.last, pe: mkt.spxYield.pe, flash: mkt.spxYield.flash, matched: mkt.spxYield.matched, gap: mkt.spxYield.gap };
+    check('Watch reads the 1-month, 4-week bill, 2-year, 30-year and junk bond yields', ['us1m', 'us4w', 'us2y', 'us30y', 'hy'].every(k => rt[k] && rt[k].last > 0 && rt[k].last < 25), report.rates);
+    report.fedBalance = mkt && mkt.fedBalance && { last: mkt.fedBalance.last, asOf: mkt.fedBalance.asOf, yoyB: mkt.fedBalance.yoyB, yoyPct: mkt.fedBalance.yoyPct, pace: mkt.fedBalance.pace };
+    report.sofr = mkt && mkt.sofr && { last: mkt.sofr.last, asOf: mkt.sofr.asOf, gap: mkt.sofr.gap, jump: mkt.sofr.jump, flash: mkt.sofr.flash, why: mkt.sofr.why, episodes: (mkt.sofr.episodes || []).map(e => e.day + ' +' + e.jump + ' ' + e.name) };
+    check('Watch reads the Fed balance sheet with its year change in % and billions and its pace', !!(mkt && mkt.fedBalance && mkt.fedBalance.last > 1000 && typeof mkt.fedBalance.yoyB === 'number' && typeof mkt.fedBalance.yoyPct === 'number' && mkt.fedBalance.pace), report.fedBalance);
+    check('Watch reads SOFR overnight with its past spikes, the September 2019 squeeze the largest', !!(mkt && mkt.sofr && mkt.sofr.last > 0 && mkt.sofr.episodes.length && mkt.sofr.episodes[0].day.startsWith('2019-09')), report.sofr);
+    check('Watch reads the S&P 500 earnings yield from its P/E', !!(mkt && mkt.spxYield && mkt.spxYield.last > 0.5 && mkt.spxYield.last < 15), report.spxYield);
+    const rowNames = await shell.locator('.mk .mkh b').allTextContents();
+    report.watchRows = rowNames;
+    const ix = (n) => rowNames.findIndex(t => t.trim() === n);
+    check('the S&P 500 yield and the short rates sit above the 10-year, the 30-year and junk bonds under it', ix('S&P 500 yield') >= 0 && ix('US 1-month') < ix('US 10-year') && ix('S&P 500 yield') < ix('US 10-year') && ix('US 10-year') < ix('US 30-year') && ix('US 30-year') < ix('Junk bond yield') && ix('Junk bond yield') < ix('Fed balance sheet') && ix('Fed balance sheet') < ix('SOFR overnight'), rowNames);
+    check('the S&P 500 yield flashes exactly when a Treasury yield is at or above it', !!(mkt && mkt.spxYield) && (await shell.locator('.mk .mkh.mkfl').count()) === (mkt.spxYield.flash ? 1 : 0), report.spxYield);
     await shell.locator('.sec[data-sec="_watch"]').scrollIntoViewIfNeeded();
     await windowShot('16-watch-markets');
-    await sideClick(shell.locator('.mkh[data-chart="SPX"]'));
+    await sideClick(shell.locator('.mkh[data-chart="SPX"]').first());
     const spxTab = await until(async () => { const s = await T((t) => t.tabs()); const a = s.tabs.find(x => x.id === s.active); return a && /SPX/i.test(a.url + ' ' + a.title) ? a : null; }, 20000);
     check('clicking the S&P 500 opens its chart', !!spxTab, spxTab && spxTab.url);
+
+    // ---- Alarms (Khalid 2026-12-13): Treasury auctions, liquidity, black swan, stress; flashing from WATCH up, with why ----
+    const alw = await until(async () => { const x = await T((t) => t.watch()); return x && x.alarms && x.alarms.blocks && x.alarms.blocks.length ? x.alarms : null; }, 45000, 1500);
+    report.alarms = alw && { headline: alw.headline, asOf: alw.asOf, blocks: alw.blocks.map(b => [b.id, b.band, b.parts, b.why[0], b.top.map(p => p.name + ' ' + p.value + ' ' + p.band)]) };
+    check('the Alarms section reads four blocks: Treasury auctions, liquidity, black swan and stress', !!alw && ['auctions', 'liquidity', 'black_swan', 'stress'].every(id => alw.blocks.some(b => b.id === id)), report.alarms);
+    check('every alarm block says why and lists real parts with values', !!alw && alw.blocks.every(b => b.why.length >= 1 && b.top.length >= 1 && b.top.every(p => p.value)), report.alarms);
+    await sleep(500);
+    const alCount = await shell.locator('.sec[data-sec="_alarms"] .al[data-alarm]').count();
+    const alFlash = await shell.locator('.sec[data-sec="_alarms"] .al.wflash').count();
+    check('the side bar draws the four alarm blocks, the ones at WATCH or above flashing', alCount === 4 && alFlash === (alw ? alw.blocks.filter(b => b.level > 0).length : -1), { alCount, alFlash });
+    await shell.locator('.sec[data-sec="_alarms"]').scrollIntoViewIfNeeded();
+    await windowShot('16b-alarms');
+    await sideClick(shell.locator('.sec[data-sec="_alarms"] .al[data-alarm="stress"]'));
+    const alTab = await until(async () => { const s = await T((t) => t.tabs()); const a = s.tabs.find(x => x.id === s.active); return a && /alarm-board/i.test(a.url) ? a : null; }, 20000);
+    check('clicking an alarm block opens the alarm board page', !!alTab, alTab && alTab.url);
 
     // ---- Coming up: every release opens its chart (CPI -> FRED:CPIAUCSL, the Fed -> fed funds, a ticker -> the stock) ----
     const upw = await T((t) => t.watch());

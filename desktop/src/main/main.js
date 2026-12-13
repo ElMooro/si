@@ -671,7 +671,7 @@ app.whenReady().then(() => {
   smartBoards.start();
   sectorBoard = new SectorBoard({ fetchDoc, log, onChange: (x) => send('sectors', x) });
   sectorBoard.start();
-  marketPulse = new MarketPulse({ fetchJson, proxy: PROXY, log, onChange: (x) => send('markets', x) });
+  marketPulse = new MarketPulse({ fetchJson, fetchDoc, proxy: PROXY, log, onChange: (x) => send('markets', x) });
   marketPulse.start();
   symbolIndex = new SymbolIndex({ fetchDoc, log });
   symbolIndex.start();

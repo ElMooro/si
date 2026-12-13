@@ -76,7 +76,7 @@
       "items": [
         "desk:bonds", "desk:auction", "desk:credit", "desk:heldby", "desk:corpbonds", "desk:cds",
         "desk:bofa", "desk:repo", "desk:soma", "page:/treasury-buyers.html|Treasury buyers", "desk:plumbing", "desk:liquidity", "desk:sov",
-        "desk:eurodollar", "desk:dollar", "desk:canaries", "page:/crisis-score.html|Crisis score"
+        "desk:eurodollar", "desk:dollar", "desk:canaries", "page:/crisis-score.html|Crisis score", "page:/alarm-board.html|Alarm board"
       ]
     },
     {
