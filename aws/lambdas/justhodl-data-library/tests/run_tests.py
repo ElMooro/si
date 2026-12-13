@@ -137,5 +137,28 @@ class Library(unittest.TestCase):
         self.assertEqual(FILES["data/library/p/eurostat.json"]["level"], "datasets")
 
 
+
+class KeepReviewed(unittest.TestCase):
+    """A reviewed directory the proxy could not answer keeps its last full list (2026-12-13: CFTC went to 0 on a 429)."""
+    def test_keep_and_restore(self):
+        store = {}
+
+        class S3:
+            def get_object(self, Bucket, Key):
+                if Key not in store:
+                    raise KeyError(Key)
+                return {"Body": __import__("io").BytesIO(store[Key])}
+
+            def put_object(self, Bucket, Key, Body, **kw):
+                store[Key] = Body
+        s3, rows = S3(), [["cftc:a|1|x", "A", "s", None, "W", None, None, None, "c", "C"]]
+        rv, rc = E.keep_reviewed(s3, {"cftc": list(rows)}, {"cftc": {"rows": 1, "total": 1, "complete": True}}, NOW, lambda *a: None)
+        self.assertIn(E.REVIEWED_KEEP, store)
+        self.assertEqual(rv["cftc"], rows)
+        rv, rc = E.keep_reviewed(s3, {"cftc": []}, {"cftc": {"rows": 0, "total": None, "complete": False}}, NOW, lambda *a: None)
+        self.assertEqual(rv["cftc"], rows)
+        self.assertEqual(rc["cftc"]["kept_from"], NOW.isoformat(timespec="seconds"))
+        self.assertEqual(rc["cftc"]["live_rows"], 0)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

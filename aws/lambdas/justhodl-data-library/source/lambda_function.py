@@ -40,10 +40,11 @@ import urllib.request
 import lib_core as L
 
 ENGINE = "justhodl-data-library"
-VERSION = "1.2.0"
+VERSION = "1.2.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 PREFIX = "data/library/"
 STATE = PREFIX + "_state.json"
+REVIEWED_KEEP = PREFIX + "_reviewed.json.gz"     # the last full answer of each reviewed directory, used when the proxy can't answer
 NAMES = PREFIX + "_names.json"
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 UA = "JustHodl-DataLibrary/1.0"
@@ -193,13 +194,13 @@ def reviewed_rows(log, deadline):
 
     def one(spec):
         slug, prov, kind = spec
-        rows, offset, total = [], 0, None
+        rows, offset, total, complete = [], 0, None, False
         while time.time() < deadline and offset < REVIEWED_MAX:
             q = {"provider": prov, "limit": 500, "offset": offset}
             if kind:
                 q["kind"] = kind
             try:
-                j = json.loads(http(PROXY + "/explorer?" + urllib.parse.urlencode(q), timeout=90))
+                j = json.loads(http(PROXY + "/explorer?" + urllib.parse.urlencode(q), timeout=90, tries=6))
             except Exception as e:  # noqa: BLE001
                 log("reviewed %s @%d: %s" % (prov, offset, str(e)[:160]))
                 break
@@ -212,14 +213,43 @@ def reviewed_rows(log, deadline):
                         rows.append(rr)
             offset += len(got)
             if not got or (total is not None and offset >= total):
+                complete = True
                 break
-        return slug, rows, total
+        return slug, rows, total, complete
 
-    with ThreadPoolExecutor(4) as ex:
-        for slug, rows, total in ex.map(one, REVIEWED):
+    with ThreadPoolExecutor(2) as ex:      # two at a time: the symbol directory answers "too many requests" under more
+        for slug, rows, total, complete in ex.map(one, REVIEWED):
             out[slug] = rows
-            counts[slug] = {"rows": len(rows), "total": total}
+            counts[slug] = {"rows": len(rows), "total": total, "complete": complete}
     return out, counts
+
+
+def keep_reviewed(s3, reviewed, rcounts, now, log):
+    """A directory that answered in full is saved; one that failed or came back short (the proxy said "too many requests")
+    keeps its last full answer, so a provider's page never empties because of one bad hour."""
+    kept = {}
+    try:
+        kept = json.loads(gzip.decompress(s3.get_object(Bucket=BUCKET, Key=REVIEWED_KEEP)["Body"].read()))
+    except Exception as e:  # noqa: BLE001
+        log("reviewed keep: none yet (%s)" % str(e)[:80])
+    lists = kept.get("lists") or {}
+    changed = False
+    for slug in list(reviewed):
+        rows, c = reviewed[slug], rcounts.get(slug) or {}
+        full = bool(rows) and c.get("complete")
+        old = lists.get(slug) or {}
+        if full:
+            if old.get("rows") != rows:
+                lists[slug] = {"saved_at": now.isoformat(timespec="seconds"), "rows": rows}
+                changed = True
+        elif old.get("rows") and len(old["rows"]) > len(rows):
+            reviewed[slug] = old["rows"]
+            rcounts[slug] = dict(c, rows=len(old["rows"]), kept_from=old.get("saved_at"), live_rows=len(rows))
+            log("reviewed %s: proxy gave %d rows, kept %d from %s" % (slug, len(rows), len(old["rows"]), old.get("saved_at")))
+    if changed:
+        s3.put_object(Bucket=BUCKET, Key=REVIEWED_KEEP, Body=gzip.compress(compact({"lists": lists})),
+                      ContentType="application/gzip", CacheControl="no-cache")
+    return reviewed, rcounts
 
 
 def built_eia(s3, log):
@@ -283,6 +313,7 @@ def run(event=None, now=None, dry=False, inputs=None, log=print):
             tier0[prov] = {k.upper(): v for k, v in (t.get("flows") or {}).items()}
         nm, names_changed = names(s3, now, log)
         reviewed, rcounts = reviewed_rows(log, t0 + 420)
+        reviewed, rcounts = keep_reviewed(s3, reviewed, rcounts, now, log)
         stock_order = get_json(s3, "data/stock-order.json") or {}
         eia = built_eia(s3, log)
         if eia:
