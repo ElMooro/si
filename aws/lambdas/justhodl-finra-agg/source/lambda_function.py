@@ -32,7 +32,7 @@ from datetime import datetime, timezone
 import chain_guard  # bounded self-continuation (aws/shared)
 
 ENGINE = "justhodl-finra-agg"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 SRC = "data/warm/finra-full/src/otcMarket__%s.jsonl.gz"
 ROOT = "data/warm/finra-agg/"
@@ -49,7 +49,7 @@ _s3 = [None]
 DATE_FIELDS = ("weekStartDate", "monthStartDate", "tradeReportDate", "settlementDate", "summaryStartDate", "weekStartDt",
                "reportDate", "tradeDate", "date")
 MEASURE_RE = re.compile(r"(Quantity|Count|Amount|Volume|Number)$")
-SKIP_RE = re.compile(r"(Percent|Identifier|CRD|crd|Rank|daysToCover|Days|Price|Ratio|Rate|SequenceNumber|^firm)", re.I)
+SKIP_RE = re.compile(r"(Percent|YearMonth|Identifier|CRD|crd|Rank|daysToCover|Days|Price|Ratio|Rate|SequenceNumber|^firm)", re.I)
 TYPE_FIELDS = ("summaryTypeCode", "tierIdentifier", "tierDescription", "marketCode", "reportingFacilityCode", "marketClassCode",
                "productTypeCode", "summaryTypeDescription")
 
@@ -238,6 +238,8 @@ def build_series(docs):
                         out.append({"id": "%s.%s.%s" % (ab, gid, rid), "name": "%s - %s: %s" % (label, gname, rname), "unit": unit,
                                     "freq": freq, "cat": ab, "cat_name": label, "obs": obs})
             for m in present:
+                if SKIP_RE.search(m):
+                    continue                      # identifiers that only look numeric (e.g. accounting year-month)
                 nm, unit = NAMES.get(m, (re.sub(r"(?<!^)([A-Z])", r" \1", m).capitalize(), ""))
                 obs = [[d, round(gd[d][m], 3)] for d in dates if m in gd[d]]
                 if obs:
@@ -319,9 +321,10 @@ def lambda_handler(event=None, context=None):
         jput(STATE, state)
     left_n = sum(1 for x in srcs if done.get(x[0], {}).get("etag") != x[1] and (errors.get(x[0]) or {}).get("tries", 0) < 3)
     n_series = None
-    if built or event.get("assemble"):
+    if built or event.get("assemble") or state.get("assembled_version") != VERSION:
         n_series = assemble(state)
         state["assembled_at"] = now().isoformat(timespec="seconds")
+        state["assembled_version"] = VERSION
     state["lease_until"] = 0
     state["updated_at"] = now().isoformat(timespec="seconds")
     jput(STATE, state)

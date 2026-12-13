@@ -77,6 +77,12 @@ class T(unittest.TestCase):
         self.assertEqual(rows["regsho.all.totalParQuantity"]["unit"], "shares")
         self.assertEqual(rows["regsho.all.short_share"]["freq"], "D")
 
+    def test_identifier_fields_never_become_series(self):
+        doc = {"groups": {"all": {"2026-11-28": {"accountingYearMonthNumber": 202611.0, "currentShortPositionQuantity": 5.0}}}}
+        ids = {s["id"] for s in L.build_series({"consolidatedShortInterest": doc})}
+        self.assertFalse(any("accountingYearMonth" in i for i in ids), ids)
+        self.assertTrue(any(i.endswith("currentShortPositionQuantity") for i in ids), ids)
+
     def test_handler_streams_multi_member_gzip(self):
         fs = FakeS3()
         L._s3[0] = fs
