@@ -75,7 +75,21 @@ class FakeS3:
         return {"Contents": [{"Key": k, "ETag": '"e1"', "Size": len(v)} for k, v in sorted(self.o.items()) if k.startswith(Prefix)], "IsTruncated": False}
 
 
+def make_zip_nested():
+    """2012 Q1 / 2014 Q1 shape: the quarter zip holds one zip per month."""
+    bio = io.BytesIO()
+    with zipfile.ZipFile(bio, "w") as z:
+        z.writestr("jan/individual_security_exchange_jan.zip", make_zip())
+    return bio.getvalue()
+
+
 class T(unittest.TestCase):
+    def test_nested_month_zips(self):
+        open("/tmp/_midas_n.zip", "wb").write(make_zip_nested())
+        cols, groups = L.read_zip("/tmp/_midas_n.zip")
+        self.assertIn("cancels", cols)
+        self.assertEqual(sorted(groups["all"]), ["2026-07-01", "2026-07-02"])
+
     def test_titled_file_and_readme(self):
         open("/tmp/_midas_t.zip", "wb").write(make_zip_titled())
         cols, groups = L.read_zip("/tmp/_midas_t.zip")

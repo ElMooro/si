@@ -1,4 +1,4 @@
-"""justhodl-sec-midas-agg 1.0.1 - market-wide daily series from the SEC's MIDAS market structure files.
+"""justhodl-sec-midas-agg 1.0.2 - market-wide daily series from the SEC's MIDAS market structure files.
 
 Khalid, 2026-12-12: every provider's data under its own provider, every series findable and on the chart. justhodl-sec-midas
 banks the SEC's quarterly "individual security and exchange" files verbatim (data/warm/sec-midas/raw/*.zip, one row per
@@ -15,7 +15,7 @@ can chart:
   CHAIN    one run at a time; continues itself (chain_guard) while zips are left; daily schedule picks up new quarters
 
 Newer files (2023 on) open with a title line ("MAR User Data") above the header, and a zip may carry a read-me member: the
-header is looked for in the first 40 lines, and members without one are skipped (1.0.1).
+header is looked for in the first 40 lines, and members without one are skipped (1.0.1); zips held inside the quarter zip (2012 Q1, 2014 Q1) are read too (1.0.2).
 
 Columns are read from each file's own header (names compared without spaces, case or the "('000)" thousands mark), so a
 renamed or added column is carried, not dropped.
@@ -33,7 +33,7 @@ from datetime import datetime, timezone
 import chain_guard  # bounded self-continuation (aws/shared)
 
 ENGINE = "justhodl-sec-midas-agg"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 RAW = "data/warm/sec-midas/raw/"
 ROOT = "data/warm/sec-midas-agg/"
@@ -211,12 +211,27 @@ def aggregate(rows_iter):
     return cols, out
 
 
+def _members(z, prefix="", depth=0):
+    """(name, open file) for every csv/txt member, inside zips held in the zip too (2012 Q1 and 2014 Q1 hold one zip per month)."""
+    names = z.namelist()
+    data = [nm for nm in names if nm.lower().endswith((".csv", ".txt"))]
+    inner = [nm for nm in names if nm.lower().endswith(".zip")]
+    if not data and not inner:
+        data = names
+    for nm in data:
+        with z.open(nm) as f:
+            yield prefix + nm, f
+    if depth < 2:
+        for nm in inner:
+            with zipfile.ZipFile(io.BytesIO(z.read(nm))) as z2:
+                yield from _members(z2, prefix + nm + "/", depth + 1)
+
+
 def read_zip(path):
     with zipfile.ZipFile(path) as z:
-        names = [nm for nm in z.namelist() if nm.lower().endswith((".csv", ".txt"))] or z.namelist()
         cols, groups, skipped = None, {}, []
-        for nm in names:
-            with z.open(nm) as f:
+        for nm, f in _members(z):
+            if True:
                 try:
                     c, g = aggregate(csv.reader(io.TextIOWrapper(f, encoding="utf-8", errors="replace", newline="")))
                 except ValueError as e:              # a read-me or a member without the data header
