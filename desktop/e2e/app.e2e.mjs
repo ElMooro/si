@@ -237,7 +237,7 @@ try {
     const first = shell.locator('#st-tape .tp.go').first();
     const sym = await first.getAttribute('data-chart').catch(() => '');
     if (sym) {
-      await first.click({ force: true });   // the tape scrolls, so it never holds still for the click check
+      await first.dispatchEvent('click');   // the tape scrolls, so an item may be out of view; send the click straight to it
       const ct2 = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.find(t => t.symbol === sym.toUpperCase()); }, 15000, 500);
       check(`clicking ${sym} on the market strip opens its chart in a new tab`, !!ct2, sym);
     }
