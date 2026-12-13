@@ -21,6 +21,9 @@ RECENT = 60             # kept for callers
 SECOND_MAX = 40         # the second top/bottom inside the last 40 sessions
 BREAK_MAX = 20          # a confirmed pattern counts while the break is at most 20 sessions old
 PAST_MAX = 0.08         # ...and price is no more than 8% past the middle line
+FORM_MAX = 20           # a pattern still forming: second top/bottom inside the last 20 sessions
+ABOUT_GAP, ABOUT_DEPTH = 0.03, 0.08   # about to form: within 3% of the first one after a move of 8% or more
+JUMP_MAX = 0.60         # a one-day move over 60% in a big S&P 500 stock means broken bars (a split not adjusted)
 LEVEL_TOL = 0.025       # touches of a ceiling/floor within 2.5% of each other
 LOOKBACK = 252          # one year of sessions
 
@@ -135,6 +138,11 @@ def double_pattern(closes, kind):
             else:
                 if broke_at is not None:                    # went through the line and fell back: no longer clean
                     continue
+                # forming now: the second one is recent and price has come back at least a quarter of the way
+                p_second = closes[i2]
+                span = sgn * (line - p_second)
+                if n - 1 - i2 > FORM_MAX or span <= 0 or sgn * (closes[-1] - p_second) / span < 0.25:
+                    continue
                 status = "FORMED"
             q = _quality(p1, p2, depth)
             if best is None or q > best["quality"] or (q == best["quality"] and status == "CONFIRMED"):
@@ -161,7 +169,7 @@ def double_pattern(closes, kind):
         gap = sgn * (closes[-1] - p1) / p1
         heading = sgn * (closes[-1] - closes[-6]) < 0 if n > 6 else False
         broke = (min(seg) < p1 * (1 - PEAK_TOL)) if kind == "bottom" else (max(seg) > p1 * (1 + PEAK_TOL))
-        if 0 <= gap <= PEAK_TOL and heading and not broke:
+        if 0 <= gap <= ABOUT_GAP and depth >= ABOUT_DEPTH and heading and not broke:
             return {"status": "ABOUT", "first": p1, "second": None, "line": line, "depth_pct": depth * 100,
                     "quality": _quality(p1, closes[-1], depth), "first_ago": n - 1 - i1, "second_ago": None,
                     "to_first_pct": gap * 100}
@@ -224,6 +232,9 @@ def stock_read(t, bars, bench_bars=None):
         return None
     closes = [b["c"] for b in bars]
     dates = [b["d"] for b in bars]
+    recent = closes[-LOOKBACK:]
+    if any(abs(recent[i] / recent[i - 1] - 1) > JUMP_MAX for i in range(1, len(recent))):
+        return None                      # broken bars: left out rather than shown wrong
     out = {"t": t, "as_of": dates[-1], "px": closes[-1], "d1": ret(closes, 1), "w1": ret(closes, 5), "m1": ret(closes, 21),
            "m3": ret(closes, 63), "y1": ret(closes, 252) if len(closes) > 252 else None}
     out["range"] = year_range(bars)

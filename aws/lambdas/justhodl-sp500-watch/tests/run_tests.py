@@ -33,13 +33,13 @@ def test_double_bottom_confirmed_and_about():
     p = C.double_pattern(closes, "bottom")
     assert p and p["status"] == "CONFIRMED", p
     # about to form: down to 80, rally to 92, now falling back to 82
-    seg2 = [100 - i for i in range(20)] + [80 + i * 0.6 for i in range(20)] + [92 - i * 0.5 for i in range(20)]
+    seg2 = [100 - i for i in range(20)] + [80 + i * 0.6 for i in range(20)] + [92 - i * 0.53 for i in range(20)]
     p2 = C.double_pattern(wave(120) + seg2, "bottom")
-    assert p2 and p2["status"] == "ABOUT" and p2["to_first_pct"] <= 4, p2
+    assert p2 and p2["status"] == "ABOUT" and p2["to_first_pct"] <= 3, p2
 
 
 def test_double_top_formed():
-    seg = [80 + i for i in range(20)] + [100 - i * 0.6 for i in range(20)] + [88 + i * 0.6 for i in range(20)] + [99.5 - i * 0.2 for i in range(8)]
+    seg = [80 + i for i in range(20)] + [100 - i * 0.6 for i in range(20)] + [88 + i * 0.6 for i in range(20)] + [99.5 - i * 0.2 for i in range(16)]
     p = C.double_pattern(wave(120, 80) + seg, "top")
     assert p and p["status"] in ("FORMED", "CONFIRMED"), p
 
