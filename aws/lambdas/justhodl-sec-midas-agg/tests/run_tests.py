@@ -35,6 +35,27 @@ def make_zip():
     return bio.getvalue()
 
 
+def make_zip_titled():
+    sio = io.StringIO()
+    w = csv.writer(sio)
+    w.writerow(["MAR User Data"])
+    w.writerow([])
+    w.writerow(HEADER)
+    w.writerows(ROWS)
+    bio = io.BytesIO()
+    with zipfile.ZipFile(bio, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("readme.txt", "MAR User Data\nThis file explains the columns.\n")
+        z.writestr("individual_security_exchange_2026_q3.csv", sio.getvalue())
+    return bio.getvalue()
+
+
+def make_zip_bad():
+    bio = io.BytesIO()
+    with zipfile.ZipFile(bio, "w") as z:
+        z.writestr("readme.txt", "MAR User Data\n")
+    return bio.getvalue()
+
+
 class FakeS3:
     def __init__(self):
         self.o = {}
@@ -55,6 +76,15 @@ class FakeS3:
 
 
 class T(unittest.TestCase):
+    def test_titled_file_and_readme(self):
+        open("/tmp/_midas_t.zip", "wb").write(make_zip_titled())
+        cols, groups = L.read_zip("/tmp/_midas_t.zip")
+        self.assertIn("cancels", cols)
+        self.assertEqual(sorted(groups["all"]), ["2026-07-01", "2026-07-02"])
+        open("/tmp/_midas_b.zip", "wb").write(make_zip_bad())
+        with self.assertRaises(ValueError):
+            L.read_zip("/tmp/_midas_b.zip")
+
     def test_norm_and_iso(self):
         self.assertEqual(L.norm("OrderVol ('000)"), "ordervol")
         self.assertEqual(L.norm("TradesForHidden"), "tradesforhidden")

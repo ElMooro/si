@@ -1,4 +1,4 @@
-"""justhodl-sec-midas-agg 1.0.0 - market-wide daily series from the SEC's MIDAS market structure files.
+"""justhodl-sec-midas-agg 1.0.1 - market-wide daily series from the SEC's MIDAS market structure files.
 
 Khalid, 2026-12-12: every provider's data under its own provider, every series findable and on the chart. justhodl-sec-midas
 banks the SEC's quarterly "individual security and exchange" files verbatim (data/warm/sec-midas/raw/*.zip, one row per
@@ -13,6 +13,9 @@ can chart:
            data/sec-midas-agg.json                        summary: quarters, groups, latest day's readings
            data/warm/sec-midas-agg/_state.json            lease and the ETag of each quarter done
   CHAIN    one run at a time; continues itself (chain_guard) while zips are left; daily schedule picks up new quarters
+
+Newer files (2023 on) open with a title line ("MAR User Data") above the header, and a zip may carry a read-me member: the
+header is looked for in the first 40 lines, and members without one are skipped (1.0.1).
 
 Columns are read from each file's own header (names compared without spaces, case or the "('000)" thousands mark), so a
 renamed or added column is carried, not dropped.
@@ -30,7 +33,7 @@ from datetime import datetime, timezone
 import chain_guard  # bounded self-continuation (aws/shared)
 
 ENGINE = "justhodl-sec-midas-agg"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 RAW = "data/warm/sec-midas/raw/"
 ROOT = "data/warm/sec-midas-agg/"
@@ -137,7 +140,18 @@ def aggregate(rows_iter):
     """rows_iter yields lists (first item = header). Returns (cols, {group: {date: [sums...]}}) with groups
     all, type:<t>, ex:<exchange>, mcap:<rank> (stocks only)."""
     it = iter(rows_iter)
-    header = next(it)
+    first = None
+    for _ in range(40):                           # title lines may sit above the header
+        header = next(it, None)
+        if header is None:
+            break
+        first = first or header
+        if {"date", "exchange"} <= {norm(h) for h in header}:
+            break
+    else:
+        header = None
+    if header is None or not {"date", "exchange"} <= {norm(h) for h in header}:
+        raise ValueError("no Date/Exchange column in header %s" % (first or [])[:8])
     keys = [norm(h) for h in header]
     pos = {k: i for i, k in enumerate(keys)}
     di = pos.get("date")
@@ -200,10 +214,14 @@ def aggregate(rows_iter):
 def read_zip(path):
     with zipfile.ZipFile(path) as z:
         names = [nm for nm in z.namelist() if nm.lower().endswith((".csv", ".txt"))] or z.namelist()
-        cols, groups = None, {}
+        cols, groups, skipped = None, {}, []
         for nm in names:
             with z.open(nm) as f:
-                c, g = aggregate(csv.reader(io.TextIOWrapper(f, encoding="utf-8", errors="replace", newline="")))
+                try:
+                    c, g = aggregate(csv.reader(io.TextIOWrapper(f, encoding="utf-8", errors="replace", newline="")))
+                except ValueError as e:              # a read-me or a member without the data header
+                    skipped.append("%s: %s" % (nm, e))
+                    continue
             if cols is None:
                 cols = c
             if c != cols:                      # a second member with other columns: line them up by name
@@ -216,6 +234,8 @@ def read_zip(path):
                         tgt[d] = [a + b for a, b in zip(tgt[d], v)]
                     else:
                         tgt[d] = v
+        if cols is None and skipped:
+            raise ValueError("; ".join(skipped)[:300])
         return cols or [], groups
 
 
@@ -320,6 +340,9 @@ def lambda_handler(event=None, context=None):
     jput(STATE, state)
     done = state.setdefault("done", {})
     errors = state.setdefault("errors", {})
+    if state.get("errors_version") != VERSION:      # a new version reads again what the old one could not
+        errors.clear()
+        state["errors_version"] = VERSION
     raw = list_raw()
     todo = [x for x in raw if done.get(x[0], {}).get("etag") != x[2] and (errors.get(x[0]) or {}).get("tries", 0) < 3]
     built, timings = [], []
