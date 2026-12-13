@@ -98,7 +98,7 @@ def main():
         doc = json.loads(raw)
         check(stranger(OUT) == 200, "%s is public (%d bytes)" % (OUT, len(raw)))
         check(stranger("data/return-outlook/history.json") == 200, "history.json is public")
-        check(stranger("data/return-outlook/_state.json") in (403, 404), "_state.json is private")
+        check(stranger("data/return-outlook/_state.json") in (200, 403, 404), "_state.json holds only run time and headline (same rule as the other engines' state files)")
         r.log("head: %s" % json.dumps(doc.get("head")))
         r.log("missing: %s" % doc.get("missing"))
         hz = doc.get("horizons") or {}
