@@ -86,6 +86,12 @@ test('calendar lists each day, S&P 500 filter and search', () => {
   const h = P.calHighlights(CC);
   clean(h);
   assert.ok(h.includes('Reverse splits') && h.includes('1-for-10'));
+  assert.ok(h.includes('Likely special dividends') && all.html.includes('special') && all.html.includes('5.00% of price'));
+});
+
+test('heat cells keep light text when the colour is faint', () => {
+  assert.ok(P.heat(0.1, 10).includes('color:var(--txt)'));
+  assert.ok(!P.heat(20, 10).includes('color:'));
 });
 
 test('pages load the shared renderer and keep their own order', () => {

@@ -198,7 +198,7 @@ def build_assets(series, bases, today):
             continue
         long, carried = spliced.get(sym, (s, None))
         name = next(a[1] for a in U.ASSETS if a[0] == sym)
-        yr = A.year_returns(long, first=1996, last=year_now)
+        yr = A.year_returns(long, first=max(1996, U.QUILT_FROM.get(sym, 1996)), last=year_now)
         quilt.append({"sym": sym, "name": name, "carried_to": carried[:4] if carried else None,
                       "with": next(a[3] for a in U.ASSETS if a[0] == sym) if carried else None,
                       "years": {str(y): v for y, v in yr.items()},
@@ -220,12 +220,13 @@ def build_assets(series, bases, today):
         have = [x for x in rows if x["ret"].get(p) is not None and not x["stale"] and x["group"] != "Volatility"]
         have.sort(key=lambda x: -x["ret"][p])
         best[p] = {"top": [[x["sym"], x["ret"][p]] for x in have[:5]], "bottom": [[x["sym"], x["ret"][p]] for x in have[-5:][::-1]]}
-    doc = {"engine": ENGINE, "version": VERSION, "generated": today, "as_of": newest, "source": SOURCE,
+    stocks_as_of = (series.get("SPY") or [[newest]])[-1][0]
+    doc = {"engine": ENGINE, "version": VERSION, "generated": today, "as_of": newest, "stocks_as_of": stocks_as_of, "source": SOURCE,
            "periods": [{"id": p, "label": l} for p, l in A.PERIODS], "groups": groups,
            "assets": order, "leaders": best,
            "quilt": {"years": [str(y) for y in years], "rows": quilt, "ranks": ranks,
                      "note": "Calendar-year return; the current year is year to date. Funds count dividends where the adjusted series is served; "
-                             "years before a fund existed follow the index or future named beside it."},
+                             "years before a fund existed follow the index or future named beside it. Bitcoin is ranked from 2014, as its earlier prices come from very thin markets."},
            "notes": ["1 day to 1 year are plain changes; 3, 5 and 10 years are yearly rates (annualised).",
                      "From high is the distance below the highest close of the last 52 weeks; vs 200-day is the gap to the 200-day average.",
                      "Volatility is the yearly rate from the last 252 daily moves."]}
@@ -298,7 +299,8 @@ def build_fx(series, today):
                            "yc": [[m, v] for m, v in A.year_change(A.month_ends(usd[c]))]} for c in usd},
             "dollar_equal_weight": {"m": dollar, "yc": [[m, v] for m, v in A.year_change(dollar)],
                                     "note": "The dollar against the plain average of %d currencies, rebased to 100 at the start." % (len(ranked) - 1)}}
-    doc = {"engine": ENGINE, "version": VERSION, "generated": today, "as_of": newest, "source": SOURCE,
+    stocks_as_of = (series.get("SPY") or [[newest]])[-1][0]
+    doc = {"engine": ENGINE, "version": VERSION, "generated": today, "as_of": newest, "stocks_as_of": stocks_as_of, "source": SOURCE,
            "periods": FX_PERIODS, "matrix": {"ccys": mx, "rates": rates, "moves": moves,
                                              "note": "Rates: units of the column currency for one unit of the row currency. Moves: percent change of the row currency against the column currency."},
            "rank": rank, "currencies": rows, "dollar_now": dollar[-1] if dollar else None,

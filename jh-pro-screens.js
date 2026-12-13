@@ -48,7 +48,8 @@
   function heat(v, scale) {
     if (!isNum(v)) return '';
     var k = Math.min(1, Math.abs(v) / (scale || 10)), a = (0.15 + 0.75 * k).toFixed(2);
-    return v >= 0 ? 'background:rgba(31,164,99,' + a + ')' : 'background:rgba(209,67,47,' + a + ')';
+    var ink = a < 0.5 ? ';color:var(--txt)' : '';
+    return (v >= 0 ? 'background:rgba(31,164,99,' + a + ')' : 'background:rgba(209,67,47,' + a + ')') + ink;
   }
   var SCALE = { '1d': 2, '1w': 4, '1m': 8, '3m': 12, '6m': 18, 'ytd': 20, '1y': 25, '3y': 15, '5y': 12, '10y': 10 };
 
@@ -186,9 +187,17 @@
     return g + '</div></div>';
   }
 
+  function firstYear(m, from) {
+    m = m || [];
+    var a = String((m[0] || [''])[0]), y0 = /-12$/.test(a) && m.length > 1 ? String(m[1][0]).slice(0, 4) : a.slice(0, 4);
+    if (from && from !== '0000') { var f = /-12$/.test(from) ? String(+from.slice(0, 4) + 1) : String(from).slice(0, 4); if (f > y0) return f; }
+    return y0;
+  }
+
   function arStatus(D) {
     var n = (D.assets || []).length, tr = (D.assets || []).filter(function (a) { return a.basis === 'total return'; }).length;
-    return 'Closes up to <b>' + day(D.as_of) + '</b>. ' + n + ' assets; ' + tr + ' funds counted with dividends reinvested (marked TR). Updated ' + esc(String(D.generated || '').slice(0, 16).replace('T', ' ')) + ' UTC.' +
+    var crypto = D.stocks_as_of && D.as_of && D.as_of > D.stocks_as_of;
+    return 'Closes up to <b>' + day(D.stocks_as_of || D.as_of) + '</b>' + (crypto ? ' (crypto and currencies to ' + day(D.as_of) + ')' : '') + '. ' + n + ' assets; ' + tr + ' funds counted with dividends reinvested (marked TR). Updated ' + esc(String(D.generated || '').slice(0, 16).replace('T', ' ')) + ' UTC.' +
       ((D.missing || []).length ? ' Not served this run: ' + esc(D.missing.join(', ')) + '.' : '');
   }
 
@@ -338,7 +347,7 @@
     var nm = function (r) { return '<td class="l"><a href="/chart.html#s=' + encodeURIComponent(r.t || '') + '" style="color:var(--txt);text-decoration:none">' + esc(r.t || '–') + '</a>' + (r.sp ? ' <span class="ps-chip" title="S&amp;P 500 member">S&amp;P</span>' : '') + '<span class="ps-sym">' + esc(r.name || '') + '</span></td>'; };
     if (kind === 'dividends') {
       h += '<th class="l">Company</th><th class="l">Sector</th><th>Size</th><th>Payment</th><th>Yield</th><th class="l">How often</th><th>Record</th><th>Paid</th><th>Declared</th></tr></thead><tbody>';
-      rows.forEach(function (r) { h += '<tr>' + nm(r) + '<td class="l ps-dim">' + esc(r.sector || (r.kind === 'etf' ? 'Fund' : '')) + '</td><td>' + money(r.mcap) + '</td><td>$' + num(r.amt, r.amt < 1 ? 4 : 2) + '</td><td>' + (isNum(r.yield) ? r.yield.toFixed(2) + '%' : '–') + '</td><td class="l ps-dim">' + esc(r.freq || '') + '</td><td>' + esc(shortDay(r.rec)) + '</td><td>' + esc(shortDay(r.pay)) + '</td><td>' + esc(shortDay(r.decl)) + '</td></tr>'; });
+      rows.forEach(function (r) { h += '<tr>' + nm(r) + '<td class="l ps-dim">' + esc(r.sector || (r.kind === 'etf' ? 'Fund' : '')) + '</td><td>' + money(r.mcap) + '</td><td>$' + num(r.amt, r.amt < 1 ? 4 : 2) + '</td><td>' + (r.special ? '<span class="ps-chip" title="Much larger than its usual payments">special</span> ' + (isNum(r.pay_pct) ? r.pay_pct.toFixed(2) + '% of price' : '') : isNum(r.yield) ? r.yield.toFixed(2) + '%' : '–') + '</td><td class="l ps-dim">' + esc(r.freq || '') + '</td><td>' + esc(shortDay(r.rec)) + '</td><td>' + esc(shortDay(r.pay)) + '</td><td>' + esc(shortDay(r.decl)) + '</td></tr>'; });
     } else if (kind === 'earnings') {
       h += '<th class="l">Company</th><th class="l">Sector</th><th>Size</th><th>EPS expected</th><th>EPS reported</th><th>Sales expected</th><th>Sales reported</th></tr></thead><tbody>';
       rows.forEach(function (r) {
@@ -363,6 +372,7 @@
       '<div class="ps-lists">' +
       list('S&P 500 going ex this week', H.sp_ex_this_week || [], function (p) { return '<div><span>' + esc(p[0]) + ' <span class="ps-sym">' + esc(shortDay(p[1])) + '</span></span><b>$' + num(p[2], 2) + (isNum(p[3]) ? ' · ' + p[3].toFixed(1) + '%' : '') + '</b></div>'; }) +
       list('Highest yields ahead ($2B+ companies)', H.top_yield || [], function (p) { return '<div><span>' + esc(p[0]) + ' <span class="ps-sym">' + esc(shortDay(p[1])) + '</span></span><b>' + (isNum(p[3]) ? p[3].toFixed(1) + '%' : '–') + '</b></div>'; }) +
+      ((H.specials || []).length ? list('Likely special dividends (share of price)', H.specials, function (p) { return '<div><span>' + esc(p[0]) + ' <span class="ps-sym">' + esc(shortDay(p[1])) + ' · $' + num(p[2], 2) + '</span></span><b>' + (isNum(p[3]) ? p[3].toFixed(1) + '%' : '–') + '</b></div>'; }) : '') +
       list('Reverse splits', H.reverse_splits || [], function (p) { return '<div><span>' + esc(p[0]) + ' <span class="ps-sym">' + esc(shortDay(p[1])) + '</span></span><b class="ps-bad">' + esc(p[2]) + '</b></div>'; }) + '</div>';
   }
 
@@ -387,7 +397,7 @@
         var box = $('ar-long'); if (!box) return;
         var go = function () {
           var s = (H.series || {})[st.asset] || {};
-          $('ar-long-title').textContent = (s.name || st.asset) + ' since ' + ((s.m || [[st.from]])[0][0] || '').slice(0, 4) + (s.carried_to ? ' (to ' + s.carried_to + ' following its index)' : '') + (isNum(s.max_dd) ? ' · worst fall ' + pct(s.max_dd) : '');
+          $('ar-long-title').textContent = (s.name || st.asset) + ' since ' + firstYear(s.m, st.from) + (s.carried_to && s.carried_to >= firstYear(s.m, st.from) ? ' (before ' + s.carried_to + ' the line follows its index or future)' : '') + (isNum(s.max_dd) ? ' · worst fall ' + pct(s.max_dd) : '');
           box.innerHTML = longSvg(s.m, s.yc, { from: st.from, width: width(box), label: s.name });
         };
         if (H) return go();

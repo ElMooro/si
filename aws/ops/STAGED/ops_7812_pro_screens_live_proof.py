@@ -26,7 +26,7 @@ NAME = "ops_7812_pro_screens_live_proof"
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 S3 = "https://justhodl-dashboard-live.s3.amazonaws.com"
 PAGES = {
-    "asset-returns.html": ("ar-table", "SPY"),
+    "asset-returns.html": ("ar-table", "S&P 500"),
     "fx-matrix.html": ("fx-table", "USD"),
     "index-movers.html": ("im-table", None),
     "corp-calendar.html": ("cc-days", None),
@@ -40,7 +40,8 @@ LOOK = """(box) => { const st = document.getElementById('ps-status'); const b = 
     warns: [...document.querySelectorAll('.ps-warn')].map(w => w.innerText.slice(0, 160)),
     rows: rows.length, first: rows.length ? rows[0].innerText.replace(/\\s+/g, ' ').slice(0, 160) : (b ? b.innerText.replace(/\\s+/g, ' ').slice(0, 160) : null),
     svgs: [...document.querySelectorAll('#ps-host svg')].filter(s => s.querySelectorAll('rect,path,circle,line').length >= 3).length,
-    tables: document.querySelectorAll('#ps-host table').length,
+    tables: document.querySelectorAll('#ps-host table').length, bars: document.querySelectorAll('#ps-host .ps-bars > div').length,
+    specials: document.querySelectorAll('#ps-host .ps-chip').length,
     wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }"""
 
 
@@ -131,9 +132,11 @@ def main():
                 r.log("   %s rows, first: %r; %s tables, %s drawn charts; warnings %s" % (x.get("rows"), x.get("first"), x.get("tables"), x.get("svgs"), x.get("warns")))
                 check(not x.get("reading") and x.get("tables", 0) >= 1, "%s: fills (%s tables)" % (pg, x.get("tables")))
                 if pg != "corp-calendar.html":
-                    check(x.get("svgs", 0) >= 1, "%s: charts draw (%s)" % (pg, x.get("svgs")))
+                    check(x.get("svgs", 0) + x.get("bars", 0) >= 1, "%s: charts draw (%s pictures, %s bars)" % (pg, x.get("svgs"), x.get("bars")))
                 if first:
                     check((x.get("first") or "").startswith(first), "%s: %s is the first row (%r)" % (pg, first, (x.get("first") or "")[:60]))
+                if pg == "asset-returns.html":
+                    check("(crypto and currencies to" in (x.get("status") or "") or "Closes up to" in (x.get("status") or ""), "asset-returns.html: the date line names the stock close")
                 check(not x.get("warn"), "%s: no read warning %s" % (pg, x.get("warns") or ""))
                 check(x.get("wide", 1) <= 0, "%s: nothing off the side (%s px)" % (pg, x.get("wide")))
                 check(not errs, "%s: no script error%s" % (pg, (": " + "; ".join(errs[:3])) if errs else ""))

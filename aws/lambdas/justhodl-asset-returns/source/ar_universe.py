@@ -61,6 +61,9 @@ ASSETS = [
 ]
 
 # rows of the calendar-year table (the asset-class "quilt"): one long-lived line per asset class
+# first calendar year each quilt row is ranked from (Bitcoin's earliest prices come from thin markets)
+QUILT_FROM = {"BTCUSD": 2014}
+
 QUILT = ["SPY", "QQQ", "IWM", "EFA", "EEM", "EWJ", "TLT", "IEF", "LQD", "HYG", "TIP", "GLD", "SLV", "CPER", "CLUSD", "DBC", "VNQ", "UUP",
          "BTCUSD", "BIL"]
 
