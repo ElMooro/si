@@ -1,27 +1,111 @@
-executing-against: 0aef3d644793138a66677e1016aa6312e9e321c8
-ops 7668 - FINRA request shapes (read-only)
-[01:47:06] state keys: ['as_of', 'drain_src', 'failures', 'have', 'invalid', 'last_discover', 'lease_until', 'n_banked', 'phase', 'queue', 'universe', 'version']
-[01:47:06] have: {"otcMarket__blocksSummary": {"rows": 3847, "bytes": 242620, "at": "2026-08-25T18:51:52+00:00", "status": "resumed-4982"}, "otcMarket__consolidatedShortInterest": {"rows": 3904106, "bytes": 168098633, "at": "2026-08-25T19:18:02+00:00", "status": "resumed-4982"}, "otcMarket__monthlyDownloadDetails": {"rows": 684, "bytes": 3757, "at": "2026-08-25T19:18:07+00:00", "status": "resumed-4982"}, "otcMarket__monthlySummary": {"rows": 5719147, "bytes": 218517865, "at": "2026-08-25T20:08:05+00:00", "status": "resumed-4982"}, "otcMarket__otcBlocksSummary": {"rows": 3967, "bytes": 251848, "at": "2026-08-25T20:08:13+00:00", "status": "resumed-4982"}, "otcMarket__regShoDaily": {"rows": 6820408, "bytes": 97549419, "at": "2026-08-25T21:03:58+00:00", "status": "resumed-4982"}, "otcMarket__weeklyDownloadDetails": {"rows": 4988, "bytes": 21718, "at": "2026-08-25T21:04:00+00:00", "status": "resumed-4982"}, "otcMarket__weeklySummary": {"rows": 5755000, "bytes": 215451611, "at": "2026-08-25T21:44:39+00:00", "status": "resumed-4982"}}
-[01:47:06] failures: {"fixedIncomeMarket__treasuryWeeklyAggregates": {"err": "HTTP Error 400: Bad Request", "tries": 101}, "_meta_otcMarket": "metadata refused (HTTP Error 400: Bad Request) -> seed fallback", "_meta_fixedIncomeMarket": "metadata refused (HTTP Error 400: Bad Request) -> seed fallback", "otcMarket__blocksSummary": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__consolidatedShortInterest": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__monthlyDownloadDetails": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__monthlySummary": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__otcBlocksSummary": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__regShoDaily": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__weeklyDownloadDetails": {"err": "HTTP Error 400: Bad Request", "tries": 15}, "otcMarket__weeklySummary": {"err": "HTTP Error 400: Bad Request", "tries": 15}}
-[01:47:06] invalid: {"otcMarket__atsIssueData": "HTTP 404", "otcMarket__otcIssueData": "HTTP 404", "fixedIncomeMarket__treasuryMonthlyAggregates": "HTTP 401", "fixedIncomeMarket__corporatesAndAgenciesCappedVolume": "HTTP 401", "fixedIncomeMarket__corporateMarketSentiment": "HTTP 401", "fixedIncomeMarket__agencyMarketSentiment": "HTTP 401", "fixedIncomeMarket__corporate144AMarketSentiment": "HTTP 401", "fixedIncomeMarket__treasuryDailyAggregates": "HTTP 401", "fixedIncomeMarket__securitizedProductsCapped": "HTTP 401", "fixedIncomeMarket__corporateMarketBreadth": "HTTP 401"}
-[01:47:06] last_discover: {"at": "2026-12-12T02:29:27+00:00", "n": 9}
-[01:47:06] env names: ['FINRA_CLIENT_ID', 'FINRA_CRED_EXPIRES', 'FINRA_CRED_NOTE', 'S3_BUCKET']
-[01:47:06] runtime python3.12 memory 1024 timeout 780 last modified 2026-11-03T05:50:22.000+0000
-[01:47:07] GET accept-only limit=2          -> 200  len=1001  ctype=application/json  body=[{"totalWeeklyShareQuantity":6489206414,"issueSymbolIdentifier":null,"issueName":null,"lastUpdateDate":"2023-12-11","lastReportedDate":"2023-11-10","tierDescription":"Not Applicable","initialPublishedDate":"2023-12-11","tierIdentifier":"NMS","summaryStartDate"
-[01:47:07] GET accept-only no params        -> 200  len=400000  ctype=application/json  body=[{"totalWeeklyShareQuantity":6489206414,"issueSymbolIdentifier":null,"issueName":null,"lastUpdateDate":"2023-12-11","lastReportedDate":"2023-11-10","tierDescription":"Not Applicable","initialPublishedDate":"2023-12-11","tierIdentifier":"NMS","summaryStartDate"
-[01:47:07] GET limit+offset                 -> 200  len=2560  ctype=application/json  body=[{"totalWeeklyShareQuantity":6489206414,"issueSymbolIdentifier":null,"issueName":null,"lastUpdateDate":"2023-12-11","lastReportedDate":"2023-11-10","tierDescription":"Not Applicable","initialPublishedDate":"2023-12-11","tierIdentifier":"NMS","summaryStartDate"
-[01:47:08] GET text/plain csv               -> 200  len=600  ctype=text/plain  body=issueSymbolIdentifier,issueName,firmCRDNumber,MPID,marketParticipantName,tierIdentifier,tierDescription,summaryStartDate,totalWeeklyTradeCount,totalWeeklyShareQuantity,productTypeCode,summaryTypeCode,weekStartDate,lastUpdateDate,initialPublishedDate,lastReport
-[01:47:08] GET no headers                   -> 200  len=600  ctype=text/plain  body=issueSymbolIdentifier,issueName,firmCRDNumber,MPID,marketParticipantName,tierIdentifier,tierDescription,summaryStartDate,totalWeeklyTradeCount,totalWeeklyShareQuantity,productTypeCode,summaryTypeCode,weekStartDate,lastUpdateDate,initialPublishedDate,lastReport
-[01:47:08] POST json limit                  -> 200  len=2560  ctype=application/json  body=[{"totalWeeklyShareQuantity":6489206414,"issueSymbolIdentifier":null,"issueName":null,"lastUpdateDate":"2023-12-11","lastReportedDate":"2023-11-10","tierDescription":"Not Applicable","initialPublishedDate":"2023-12-11","tierIdentifier":"NMS","summaryStartDate"
-[01:47:08] POST json limit offset           -> 200  len=2560  ctype=application/json  body=[{"totalWeeklyShareQuantity":6489206414,"issueSymbolIdentifier":null,"issueName":null,"lastUpdateDate":"2023-12-11","lastReportedDate":"2023-11-10","tierDescription":"Not Applicable","initialPublishedDate":"2023-12-11","tierIdentifier":"NMS","summaryStartDate"
-[01:47:09] POST regShoDaily                 -> 200  len=1071  ctype=application/json  body=[{"reportingFacilityCode":"NCTRF","totalParQuantity":2487,"shortParQuantity":414,"marketCode":"B","tradeReportDate":"2026-01-06","securitiesInformationProcessorSymbolIdentifier":"A","shortExemptParQuantity":0},{"reportingFacilityCode":"NQTRF","totalParQuantity
-[01:47:09] GET regShoDaily                  -> 200  len=426  ctype=application/json  body=[{"reportingFacilityCode":"NCTRF","totalParQuantity":2487,"shortParQuantity":414,"marketCode":"B","tradeReportDate":"2026-01-06","securitiesInformationProcessorSymbolIdentifier":"A","shortExemptParQuantity":0},{"reportingFacilityCode":"NQTRF","totalParQuantity
-[01:47:10] POST consolidatedShortInterest   -> 200  len=2126  ctype=application/json  body=[{"stockSplitFlag":null,"previousShortPositionQuantity":4767556,"averageDailyVolumeQuantity":2012318,"issueName":"Agilent Technologies Inc.","currentShortPositionQuantity":4851353,"changePreviousNumber":83797,"accountingYearMonthNumber":20200415,"settlementDat
-[01:47:10] GET consolidatedShortInterest    -> 200  len=846  ctype=application/json  body=[{"stockSplitFlag":null,"previousShortPositionQuantity":4767556,"averageDailyVolumeQuantity":2012318,"issueName":"Agilent Technologies Inc.","currentShortPositionQuantity":4851353,"changePreviousNumber":83797,"accountingYearMonthNumber":20200415,"settlementDat
-[01:47:14] POST treasuryWeeklyAggregates    -> 404  len=362  ctype=application/json  body={"statusCode":404,"statusDescription":"Not Found","requestId":"2458f4ff-8769-4f88-b089-248645d88aca","message":"Unable to find the specified dataset. ","dataRequest":{"async":false,"dataVersion":1,"datasetName":"treasuryweeklyaggregates","format":"application/
-[01:47:14] GET metadata otcMarket           -> 404  len=188  ctype=application/json  body={ "statusCode" : 404, "statusDescription" : "Resource Not Found", "message": "Invalid resource. Check path or other request details.", "requestId" : "fcae9603-ec8e-4fb2-afe2-8e8cf65923df"}
-[01:47:14] GET metadata weeklySummary       -> 200  len=2967  ctype=application/json  body=   {"datasetGroup":"OTCMARKET","datasetName":"WEEKLYSUMMARY","description":"OTC Transparency Weekly Summary","partitionFields":["weekStartDate","tierIdentifier"],"fields":[{"name":"issueSymbolIdentifier","type":"String","description":"Assigned by the NASDAQ li
-[01:47:14] POST sorted desc                 -> 400  len=508  ctype=application/json  body={"statusCode":400,"statusDescription":"Bad Request","requestId":"b9f8fa18-dc23-4e9a-8139-af46775910d0","message":"Sorting is allowed only if all partitions keys are specified in EQUAL CompareFilter.Partition keys missing or not using EQUAL CompareFilter: weekS
-[01:47:14] done
-
-→ Report written to aws/ops/reports/latest/ops_7668_finra_request_probe.md
+executing-against: 9596e2ebf0b3c4f76bd75ae808eb836f69b75b2b
+ops 7664 - provider series 1.2.0: spreadsheet providers
+── A. what is deployed ──
+[01:57:12] justhodl-provider-series: code of 2026-12-13T01:45:51; 3008 MB, 900 s
+[01:57:12] ✅ justhodl-provider-series deployed code is the repository's
+[02:07:57] justhodl-symdir: code of 2026-12-13T02:07:43; 6144 MB, 900 s
+[02:07:57] ✅ justhodl-symdir deployed code is the repository's
+[02:07:57] justhodl-symdir reserved concurrency: 0
+[02:07:57] symdir Invocations per 15 min (last 6 h): [('20:07', 12), ('20:22', 2), ('20:37', 14), ('20:52', 272), ('21:07', 410), ('21:22', 567), ('21:37', 838), ('21:52', 1199), ('22:07', 5435), ('22:22', 5043), ('22:37', 827), ('22:52', 979), ('23:07', 23)]
+[02:07:57] symdir Throttles per 15 min (last 6 h): [('20:07', 0), ('20:22', 0), ('20:37', 0), ('20:52', 0), ('21:07', 0), ('21:22', 0), ('21:37', 0), ('21:52', 0), ('22:07', 0), ('22:22', 0), ('22:37', 0), ('22:52', 0), ('23:07', 349), ('23:22', 238), ('23:37', 4), ('23:52', 58), ('00:07', 18), ('00:22', 2309), ('00:37', 433), ('00:52', 387), ('01:07', 86), ('01:22', 24), ('01:37', 387), ('01:52', 368)]
+[02:07:58] symdir ConcurrentExecutions per 15 min (last 6 h): [('20:07', 3), ('20:22', 2), ('20:37', 5), ('20:52', 10), ('21:07', 12), ('21:22', 11), ('21:37', 19), ('21:52', 18), ('22:07', 15), ('22:22', 8), ('22:37', 14), ('22:52', 12), ('23:07', 1)]
+── A2. read-only: the symbol directory's 429s and the EIA builder's stop ──
+[02:07:58] account concurrency limit 1000, unreserved 684
+[02:07:58] justhodl-symdir reserved concurrency: 0
+[02:07:58] justhodl-eia-series reserved concurrency: None
+[02:07:58] justhodl-provider-series reserved concurrency: None
+[02:07:58] symdir URL: auth NONE, invoke mode BUFFERED
+[02:07:58] justhodl-symdir Invocations per 15 min (last 4 h, Sum): [('22:07', 5435), ('22:22', 5043), ('22:37', 827), ('22:52', 979), ('23:07', 23)]
+[02:07:58] justhodl-symdir Throttles per 15 min (last 4 h, Sum): [('22:07', 0), ('22:22', 0), ('22:37', 0), ('22:52', 0), ('23:07', 349), ('23:22', 238), ('23:37', 4), ('23:52', 58), ('00:07', 18), ('00:22', 2309), ('00:37', 433), ('00:52', 387), ('01:07', 86), ('01:22', 24), ('01:37', 387), ('01:52', 368)]
+[02:07:59] justhodl-symdir Errors per 15 min (last 4 h, Sum): [('22:07', 0), ('22:22', 0), ('22:37', 0), ('22:52', 0), ('23:07', 0), ('23:22', 0), ('23:37', 0), ('23:52', 0), ('00:07', 0), ('00:22', 0), ('00:37', 0), ('00:52', 0), ('01:07', 0), ('01:22', 0), ('01:37', 0), ('01:52', 0)]
+[02:07:59] justhodl-symdir ConcurrentExecutions per 15 min (last 4 h, Maximum): [('22:07', 15), ('22:22', 8), ('22:37', 14), ('22:52', 12), ('23:07', 1)]
+[02:07:59] justhodl-symdir Duration per 15 min (last 4 h, Maximum): [('22:07', 22506), ('22:22', 9077), ('22:37', 45697), ('22:52', 22400), ('23:07', 462)]
+[02:07:59] justhodl-eia-series Invocations per 15 min (last 4 h, Sum): [('23:07', 2), ('23:37', 2)]
+[02:07:59] justhodl-eia-series Throttles per 15 min (last 4 h, Sum): [('23:07', 0), ('23:37', 0)]
+[02:08:00] justhodl-eia-series Errors per 15 min (last 4 h, Sum): [('23:07', 0), ('23:37', 1)]
+[02:08:00] justhodl-eia-series ConcurrentExecutions per 15 min (last 4 h, Maximum): [('23:07', 2), ('23:37', 1)]
+[02:08:00] justhodl-eia-series Duration per 15 min (last 4 h, Maximum): [('23:07', 682093), ('23:37', 234960)]
+[02:08:01] justhodl-symdir log lines matching '?429 ?Throttl ?TooManyRequests ?Rate ?ERROR ?Error ?Traceback ?timed' (last 3 h, first 40): 0
+[02:08:01] justhodl-symdir log lines matching 'REPORT' (last 3 h, first 12): 0
+[02:08:01] justhodl-eia-series log lines matching '?REPORT ?ERROR ?Error ?Traceback ?timed ?Memory ?chain ?park ?Runtime' (last 3 h, first 60): 4
+[02:08:01]   23:13:12 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+[02:08:01]   23:15:31 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
+[02:08:01]   23:24:33 REPORT RequestId: 65d70586-a576-4eb5-9765-de18ff11c14a	Duration: 680481.91 ms	Billed Duration: 680978 ms	Memory Size: 3008 MB	Max Memory Used: 768 MB	Init Duration: 495.28 ms	
+XRAY TraceId: 1-6b1dd507-3caaeb583ed680f428870fd2	SegmentId: b1c92baca693d2f5	Sampled: true
+[02:08:01]   23:26:53 REPORT RequestId: a76b1dd5-74e8-4370-9481-40539355424a	Duration: 682093.60 ms	Billed Duration: 682681 ms	Memory Size: 3008 MB	Max Memory Used: 972 MB	Init Duration: 587.25 ms	
+XRAY TraceId: 1-6b1dd593-1d44e1123cb1426e6268943f	SegmentId: 59154d81c370e6b8	Sampled: true
+[02:08:02] symdir direct /health: 429 b'{"Reason":"ReservedFunctionConcurrentInvocationLimitExceeded","Type":"User","message":"Rate Exceeded."}'
+[02:08:02] symdir direct /series?id=fred%3ADGS10: 429 b'{"Reason":"ReservedFunctionConcurrentInvocationLimitExceeded","Type":"User","message":"Rate Exceeded."}'
+[02:08:02] symdir direct /series?id=eia%3ARWTC: 429 b'{"Reason":"ReservedFunctionConcurrentInvocationLimitExceeded","Type":"User","message":"Rate Exceeded."}'
+[02:08:03] proxy /series?id=fred%3ADGS10: 429 b'{"Reason":"ReservedFunctionConcurrentInvocationLimitExceeded","Type":"User","message":"Rate Exceeded."}'
+[02:08:03] proxy /symdir-health: 429 b'{"Reason":"ReservedFunctionConcurrentInvocationLimitExceeded","Type":"User","message":"Rate Exceeded."}'
+[02:08:04] EIA builder state: updated 2026-12-12T23:26:53.833807+00:00, lease_until 1797119581.0014114 (now 1797127684), statuses {'built': 209, 'building': 2, 'downloading': 17, 'files only': 4}
+── B. build ──
+[02:08:04] state quiet for 8549 s; lease_until None
+[02:08:04] started one run for the spreadsheet providers
+[02:08:04] EIA builder started again (lease free)
+[02:08:50]   699 s: 0 of 24 new providers have a status; lease 1797128645.553636; {}
+[02:09:35]   744 s: 0 of 24 new providers have a status; lease 1797128645.553636; {}
+[02:10:20]   790 s: 0 of 24 new providers have a status; lease 1797128645.553636; {}
+[02:11:06]   835 s: 0 of 24 new providers have a status; lease 1797128645.553636; {}
+[02:11:51]   881 s: 0 of 24 new providers have a status; lease 1797128645.553636; {}
+[02:12:36]   926 s: 24 of 24 new providers have a status; lease 0; {'census-us': 123277, 'nyfed-research': 2643, 'eiopa': 796, 'bea': 5772, 'fed-board': 53673, 'tic': 58, 'dol': 477, 'banxico': 3, 'taiwan-revenue': 2014, 'dtcc': 626, 'cryptoquant': 186, 'coinbase': 2, 'korea-trade': 10, 'peru-copper': 1, 'taiwan-moea': 3, 'ici-flows': 31, 'rents-housing': 24, 'china-money': 42, 'nasa': 2, 'hk-data': None, 'cl-datos': 95, 'chicagofed': 6, 'atlantafed': 1, 'clevelandfed': 2}
+[02:13:22]   971 s: 24 of 24 new providers have a status; lease 0; {'census-us': 123277, 'nyfed-research': 2643, 'eiopa': 796, 'bea': 5772, 'fed-board': 53673, 'tic': 58, 'dol': 477, 'banxico': 3, 'taiwan-revenue': 2014, 'dtcc': 626, 'cryptoquant': 186, 'coinbase': 2, 'korea-trade': 10, 'peru-copper': 1, 'taiwan-moea': 3, 'ici-flows': 31, 'rents-housing': 24, 'china-money': 42, 'nasa': 2, 'hk-data': None, 'cl-datos': 95, 'chicagofed': 6, 'atlantafed': 1, 'clevelandfed': 2}
+[02:14:07]  1017 s: 24 of 24 new providers have a status; lease 0; {'census-us': 123277, 'nyfed-research': 2643, 'eiopa': 796, 'bea': 5772, 'fed-board': 53673, 'tic': 58, 'dol': 477, 'banxico': 3, 'taiwan-revenue': 2014, 'dtcc': 626, 'cryptoquant': 186, 'coinbase': 2, 'korea-trade': 10, 'peru-copper': 1, 'taiwan-moea': 3, 'ici-flows': 31, 'rents-housing': 24, 'china-money': 42, 'nasa': 2, 'hk-data': None, 'cl-datos': 95, 'chicagofed': 6, 'atlantafed': 1, 'clevelandfed': 2}
+[02:14:08] ✅ census-us       built    series 123277  stored 123277  shards 12  [('Annual Integrated Economic Survey: All Sectors: Summary Statistics for Employer Firms in t', 563), ('Annual Survey of Manufactures: Statistics for Industry Groups and Industries', 1578), ('Annual Survey of Manufactures: Value of Shipments for Product Classes', 2877), ('Annual Survey of Manufactures: Statistics for All Manufacturing by State', 648), ('Public Employment and Payroll: 1992-2025', 40000)] 
+[02:14:08] ✅ nyfed-research  built    series 2643    stored 2643    shards 2   [('Research chart data (Liberty Street Economics)', 188), ('Tri-party repo: volumes, haircuts and concentration', 258), ('Household debt by state, yearly', 530), ('First-time homebuyers', 2), ('Household debt and credit report', 218)] 
+[02:14:08] ✅ eiopa           built    series 796     stored 796     shards 1   [('Euro', 15), ('Austria', 15), ('Belgium', 15), ('Bulgaria', 15), ('Croatia', 15)] 
+[02:14:08] ✅ bea             built    series 5772    stored 5772    shards 9   [('NIPA Table 1.1.1', 25), ('NIPA Table 1.1.2', 26), ('NIPA Table 1.1.3', 24), ('NIPA Table 1.1.4', 24), ('NIPA Table 1.1.5', 26)] 
+[02:14:08] ✅ fed-board       built    series 53673   stored 53673   shards 99  [('Charge-off and Delinquency Rates', 264), ('Commercial Paper', 202), ('E.2 Survey of Terms of Business Lending', 2415), ('Household Debt Service and Financial Obligations Ratios', 4), ('G.17 - Industrial Production and Capacity Utilization', 2516)] 
+[02:14:08] ✅ tic             built    series 58      stored 58      shards 1   [('Major foreign holders of Treasury securities', 58)] 
+[02:14:08] ✅ dol             built    series 477     stored 477     shards 7   [('Weekly claims by state · Initial claims, state programs', 53), ('Weekly claims by state · Initial claims, federal employees (UCFE)', 53), ('Weekly claims by state · Initial claims, former service members (UCX)', 53), ('Weekly claims by state · Continued weeks claimed, state programs', 53), ('Weekly claims by state · Continued weeks claimed, federal employees (UCFE)', 53)] 
+[02:14:08] ✅ banxico         built    series 3       stored 3       shards 1   [('Banxico SIE', 3)] 
+[02:14:08] ✅ taiwan-revenue  built    series 2014    stored 2014    shards 2   [('Companies · 電子零組件業', 1990), ('Taiwan market · Market', 4), ('Taiwan market · Groups', 20)] 
+[02:14:08] ✅ dtcc            built    series 626     stored 626     shards 1   [('Credit default swap spreads by name', 626)] 
+[02:14:08] ✅ cryptoquant     built    series 186     stored 186     shards 1   [('On chain', 172), ('On chain · Twins', 11), ('Exchange flows', 3)] 
+[02:14:08] ✅ coinbase        built    series 2       stored 2       shards 1   [('Coinbase premium', 2)] 
+[02:14:08] ✅ korea-trade     built    series 10      stored 10      shards 1   [('Monthly release · Memory', 2), ('Monthly release', 8)] 
+[02:14:08] ✅ peru-copper     built    series 1       stored 1       shards 1   [('Copper production', 1)] 
+[02:14:08] ✅ taiwan-moea     built    series 3       stored 3       shards 1   [('MOEA', 1), ('MOEA · Semiconductor', 2)] 
+[02:14:08] ✅ ici-flows       built    series 31      stored 31      shards 1   [('Fund flows', 8), ('Fund flows · Combined history', 9), ('Fund flows · Money market history', 6), ('Fund flows · Etf net issuance history', 8)] 
+[02:14:08] ✅ rents-housing   built    series 24      stored 24      shards 1   [('Rents and housing', 18), ('Rents and housing · Quarters', 6)] 
+[02:14:08] ✅ china-money     built    series 42      stored 42      shards 1   [('PBoC tables · Flow', 12), ('PBoC tables · Money', 3), ('PBoC tables · Money comparable', 1), ('PBoC tables · Money comparable growth', 2), ('PBoC tables · Stock', 12)] 
+[02:14:08] ✅ nasa            built    series 2       stored 2       shards 1   [('Midwest daily', 2)] 
+[02:14:08] ✗ hk-data         error    series None    stored None    shards None [] new-line character seen in unquoted field - do you need to open the file with newline=''?
+[02:14:08] ✅ cl-datos        built    series 95      stored 95      shards 1   [('Exportacion de molibdenita', 16), ('Exportaciones mineras', 33), ('Importaciones mineras', 20), ('Permisos de circulacion octubre 2026', 12), ('Permisos de circulacion septiembre 2026', 14)] 
+[02:14:08] ✅ chicagofed      built    series 6       stored 6       shards 1   [('National financial conditions', 6)] 
+[02:14:08] ✅ atlantafed      built    series 1       stored 1       shards 1   [('GDPNow', 1)] 
+[02:14:08] ✅ clevelandfed    built    series 2       stored 2       shards 1   [('Yield curve model · Monthly', 1), ('Yield curve model · Daily', 1)] 
+── C. the data library ──
+[02:29:09] ✗ library rebuilt in 901 s
+[02:29:09] ✅ census-us page: level series, 123277 series in 14 categories
+[02:29:09] ✅ nyfed-research page: level series, 2643 series in 30 categories
+[02:29:09] ✅ eiopa page: level series, 796 series in 53 categories
+[02:29:09] ✅ bea page: level series, 5772 series in 139 categories
+[02:29:09] ✅ fed-board page: level series, 53673 series in 17 categories
+[02:29:09] ✅ tic page: level series, 58 series in 1 categories
+[02:29:09] ✅ dol page: level series, 477 series in 9 categories
+[02:29:09] ✅ banxico page: level series, 3 series in 1 categories
+[02:29:10] ✅ taiwan-revenue page: level series, 2014 series in 3 categories
+[02:29:10] ✅ dtcc page: level series, 626 series in 1 categories
+[02:29:10] ✅ cryptoquant page: level series, 186 series in 3 categories
+[02:29:10] ✅ coinbase page: level series, 2 series in 1 categories
+[02:29:10] ✅ korea-trade page: level series, 10 series in 2 categories
+[02:29:10] ✅ peru-copper page: level series, 1 series in 1 categories
+[02:29:10] ✅ taiwan-moea page: level series, 3 series in 2 categories
+[02:29:10] ✅ ici-flows page: level series, 31 series in 4 categories
+[02:29:10] ✅ rents-housing page: level series, 24 series in 2 categories
+[02:29:10] ✅ china-money page: level series, 42 series in 6 categories
+[02:29:10] ✅ nasa page: level series, 2 series in 1 categories
+[02:29:10] ✅ cl-datos page: level series, 95 series in 5 categories
+[02:29:10] ✅ chicagofed page: level series, 6 series in 1 categories
+[02:29:11] ✅ atlantafed page: level series, 1 series in 1 categories
+[02:29:11] ✅ clevelandfed page: level series, 2 series in 2 categories
+── D. through the data proxy ──
+[02:32:42] ✗ lib:eiopa/rfr.USD.10y: 429, 0 points, None .. None, name None, unit None {'Reason': 'ReservedFunctionConcurrentInvocationLimitExceeded', 'Type': 'User', 'message': 'Rate Exceeded.'}
+[02:36:14] ✗ lib:eiopa/rfr.EUR.10y: 429, 0 points, None .. None, name None, unit None {'Reason': 'ReservedFunctionConcurrentInvocationLimitExceeded', 'Type': 'User', 'message': 'Rate Exceeded.'}
+[02:39:45] ✗ lib:eiopa/va.EUR: 429, 0 points, None .. None, name None, unit None {'Reason': 'ReservedFunctionConcurrentInvocationLimitExceeded', 'Type': 'User', 'message': 'Rate Exceeded.'}
+[02:43:18] ✗ lib:nyfed-research/sce.Inflation-expectations.Median-one-year-ahead-expected-inflation-rate: 429, 0 points, None .. None, name None, unit None {'Reason': 'ReservedFunctionConcurrentInvocationLimitExceeded', 'Type': 'User', 'message': 'Rate Exceeded.'}
+[02:46:49] ✗ lib:nyfed-research/household-debt.Page-3-Data.Total-Debt-Balance-and-Its-Composition.Total: 429, 0 points, None .. None, name None, unit None {'Reason': 'ReservedFunctionConcurrentInvocationLimitExceeded', 'Type': 'User', 'message': 'Rate Exceeded.'}
+[02:50:21] ✗ lib:nyfed-research/tri-party-repo.gcf-repo-total.Net-Cash-Borrowed.value: 429, 0 points, None .. None, name None, unit None {'Reason': 'ReservedFunctionConcurrentInvocationLimitExceeded', 'Type': 'User', 'message': 'Rate Exceeded.'}
+[02:53:53] ✗ lib:fed-board/RIFSPFF_N.B: 429, 0 points, None .. None, name None, unit None {'Reason': 'ReservedFunctionConcurrentInvocationLimitExceeded', 'Type': 'User', 'message': 'Rate Exceeded.'}
