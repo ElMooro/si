@@ -546,6 +546,19 @@
     if (m.mode && m.mode !== "price") { o.last = v; o.chg = null; o.chg_pct = null; o.unit = m.mode === "chg" ? q.unit : "%"; }
     return o;
   }
+  /* 2026-12-13 (ops 7681/7682): a row whose chart route is a provider series (worldbank:, imf:, bisfx:, FRED:, oecd: ...) is quoted
+     through the batched /quote call under that route, twenty rows to a request, instead of one /series download per row. Opening a
+     long list of ECONOMICS: rows used to send hundreds of single-series requests at the series service, enough to trip the spend
+     governor's hourly sentinel. Exchange routes (NASDAQ:BKX) and calculated series keep the old path. */
+  var QR = {};
+  function quoteRoute(id) {
+    if (Object.prototype.hasOwnProperty.call(QR, id)) return QR[id];
+    var rt = RT[id] || "";
+    if (!rt && typeof root.jhWatchlistRoute === "function" && String(id).indexOf(":") > 0 && !isExprId(id)) { try { rt = root.jhWatchlistRoute(id) || ""; } catch (e) { rt = ""; } }
+    var ok = rt && rt !== id && /^([a-z][a-z0-9_]*|FRED|NYFED):/.test(rt) && !/^calc:/i.test(rt) && !isExprId(rt);
+    if (typeof root.jhWatchlistRoute === "function") QR[id] = ok ? rt : "";
+    return ok ? rt : "";
+  }
   function requestQuotes(ids) {
     if (ids.length && (colsOn().some(function (c) { return SCAN_COLS[c[0]]; }) || aCfg().on)) needScan(ids);
     ids.forEach(function (id) { if (needQuote(id) && queue.indexOf(id) < 0) queue.push(id); });
@@ -565,13 +578,13 @@
       batch.forEach(function (id) { inflight[id] = 1; });
       running++;
       (function (b) {
-        var qb = b.map(function (id) { var m = mapped(id); return m ? m.id : id; });
+        var qb = b.map(function (id) { var m = mapped(id); return m ? m.id : (quoteRoute(id) || id); });
         // the warehouse quote can stall on provider-denied feeds; give up after 9 s and quote from chart bars instead
         var ctl = root.AbortController ? new AbortController() : null, qto = setTimeout(function () { if (ctl) ctl.abort(); }, 9000);
         root.fetch(PROXY + "/quote?ids=" + encodeURIComponent(qb.join(",")), ctl ? { signal: ctl.signal } : undefined).then(function (r) { clearTimeout(qto); return r; }).then(function (r) { return r.ok ? r.json() : { quotes: {} }; }).catch(function () { return { quotes: {} }; }).then(function (d) {
           var qs = d.quotes || {};
           b.forEach(function (id) {
-            var mm = mapped(id), qid = mm ? mm.id : id;
+            var mm = mapped(id), qid = mm ? mm.id : (quoteRoute(id) || id);
             var q = qs[qid]; if (!q) { var k = Object.keys(qs).filter(function (x) { return sameId(x, qid); })[0]; q = k ? qs[k] : null; }
             if (mm && q) q = mappedQuote(q, mm);
             Q[id] = q || { ok: false, error: "no quote" }; QT[id] = Date.now(); delete inflight[id];
