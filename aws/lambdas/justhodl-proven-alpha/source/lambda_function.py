@@ -10,6 +10,11 @@ when present else max-n), verdict — SUPPRESSED (signal-suppress feed)
 PENDING (none yet, with a first-grades ETA from the earliest pending
 check_timestamp). alpha-triage verdicts joined for context. Daily
 22:40 after the graders.
+
+1.1.0 (2026-12-13): the scan is folded into the families page by page
+instead of holding every row. The 2026-12-11 grading catch-up filled
+outcomes on ~131,000 of the table's ~210,000 rows (243 MB), and holding
+them all ran the 512 MB function out of memory until each run timed out.
 """
 import json
 import time
@@ -17,11 +22,11 @@ from datetime import datetime, timezone
 
 import boto3
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = "justhodl-dashboard-live"
 KEY = "data/proven-alpha.json"
 S3 = boto3.client("s3", region_name="us-east-1")
-ddb = boto3.resource("dynamodb", region_name="us-east-1")
+DDB = boto3.client("dynamodb", region_name="us-east-1")
 
 
 def rnd(v, n=2):
@@ -39,16 +44,33 @@ def _rj(key, default):
         return default
 
 
-def scan_rows(table):
-    rows, kw = [], {"ProjectionExpression":
-                    "signal_type,outcomes,#st,logged_at,check_timestamps",
-                    "ExpressionAttributeNames": {"#st": "status"}}
+def plain(v):
+    """DynamoDB wire value -> plain Python (numbers as float; no Decimal)."""
+    (t, x), = v.items()
+    if t == "M":
+        return {k: plain(y) for k, y in x.items()}
+    if t == "L":
+        return [plain(y) for y in x]
+    if t == "N":
+        return float(x)
+    if t == "NULL":
+        return None
+    return x  # S, BOOL (and sets / binary, unused here)
+
+
+def scan_rows(client, counter, table="justhodl-signals"):
+    """Yield rows page by page; counter[0] counts them. Nothing is kept."""
+    kw = {"TableName": table, "ProjectionExpression":
+          "signal_type,outcomes,#st,logged_at,check_timestamps",
+          "ExpressionAttributeNames": {"#st": "status"}}
     while True:
-        r = table.scan(**kw)
-        rows += r.get("Items") or []
+        r = client.scan(**kw)
+        for it in r.get("Items") or []:
+            counter[0] += 1
+            yield {k: plain(v) for k, v in it.items()}
         lek = r.get("LastEvaluatedKey")
         if not lek:
-            return rows
+            return
         kw["ExclusiveStartKey"] = lek
 
 
@@ -145,12 +167,13 @@ def lambda_handler(event, context):
         if isinstance(v, dict) and str(v.get("verdict", "")).upper() \
                 .startswith("INVERT"):
             invert_src.add(str(v.get("family") or v.get("name") or ""))
-    rows = scan_rows(ddb.Table("justhodl-signals"))
-    fams = build_families(rows, sup, invert_src)
+    counter = [0]
+    fams = build_families(scan_rows(DDB, counter),
+                          sup, invert_src)
     doc = {"ok": True, "version": VERSION,
            "generated_at": datetime.now(timezone.utc).isoformat(),
            "elapsed_s": rnd(time.time() - t0, 1),
-           "n_rows_scanned": len(rows),
+           "n_rows_scanned": counter[0],
            "summary": {"n_families": len(fams),
                        "n_proven": sum(1 for f in fams
                                        if f["verdict"] == "PROVEN"),

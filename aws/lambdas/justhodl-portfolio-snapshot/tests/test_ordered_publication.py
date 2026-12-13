@@ -206,6 +206,14 @@ class Ordered(unittest.TestCase):
             with self.assertRaisesRegex(ordering.OrderingUnavailable,'lifecycle expiry'):self.attempt()
         self.store.rules=[{'Status':'Enabled','Filter':{'Prefix':'data/'},'NoncurrentVersionExpiration':{'NoncurrentDays':1}}]
         self.assertEqual(self.attempt()['frame']['revision'],1)
+    def test_bucket_wide_rule_that_keeps_newest_noncurrent_copies_is_accepted(self):
+        self.store.rules=[{'Status':'Enabled','Filter':{},'NoncurrentVersionExpiration':{'NoncurrentDays':1,'NewerNoncurrentVersions':10}}]
+        self.assertEqual(self.attempt()['frame']['revision'],1)
+        for nve in ({'NoncurrentDays':1},{'NoncurrentDays':1,'NewerNoncurrentVersions':0},{'NoncurrentDays':1,'NewerNoncurrentVersions':'10'}):
+            self.store=Store();self.store.rules=[{'Status':'Enabled','Filter':{},'NoncurrentVersionExpiration':nve}]
+            with self.assertRaisesRegex(ordering.OrderingUnavailable,'lifecycle expiry'):self.attempt()
+        self.store=Store();self.store.rules=[{'Status':'Enabled','Filter':{},'Expiration':{'Days':1},'NoncurrentVersionExpiration':{'NoncurrentDays':1,'NewerNoncurrentVersions':10}}]
+        with self.assertRaisesRegex(ordering.OrderingUnavailable,'lifecycle expiry'):self.attempt()
     def test_disabled_expiry_and_multipart_cleanup_do_not_delete_snapshot(self):
         self.store.rules=[{'Status':'Disabled','Filter':{},'Expiration':{'Days':1}},{'Status':'Enabled','Filter':{},'AbortIncompleteMultipartUpload':{'DaysAfterInitiation':1}}]
         self.assertEqual(self.attempt()['frame']['revision'],1)

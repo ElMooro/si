@@ -113,6 +113,12 @@ def storage_guard(s3):
                 raise OrderingUnavailable('Lifecycle rule is invalid')
             if row['Status'] == 'Disabled':continue
             if not any(k in row for k in ('Expiration','NoncurrentVersionExpiration')):continue
+            # A rule that never expires a current object and always keeps the newest
+            # noncurrent copies (the bucket-wide ops6541 shape) cannot remove a
+            # snapshot: each one is also its own write-once file under ARCHIVE.
+            nve = row.get('NoncurrentVersionExpiration')
+            if ('Expiration' not in row and type(nve) is dict and type(nve.get('NewerNoncurrentVersions')) is int
+                    and nve['NewerNoncurrentVersions'] >= 1):continue
             if 'Filter' in row and 'Prefix' in row:raise OrderingUnavailable('Lifecycle filter is ambiguous')
             filt = row.get('Filter', {'Prefix':row.get('Prefix', '')})
             if type(filt) is not dict:raise OrderingUnavailable('Lifecycle filter is invalid')
