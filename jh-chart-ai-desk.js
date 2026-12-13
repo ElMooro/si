@@ -77,7 +77,7 @@
     if (root.__jhDeskSide) return;
     if (document.querySelector('script[src*="jh-chart-desk-side.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/jh-chart-desk-side.js?v=1";
+    s.src = "/jh-chart-desk-side.js?v=3"; /* bump with each change of jh-chart-desk-side.js */
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }

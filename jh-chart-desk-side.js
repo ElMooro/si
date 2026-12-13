@@ -8,9 +8,12 @@
  *     where the rail is hidden, the same tab sits in the symbol bar.
  *   - The tab opens a side panel that holds every desk button the engine draws in #tfbar (class .wsdesk),
  *     grouped, with a search box, plus the two page links that sat on top: Data (engine-data) and Pro (chart-pro).
- *   - The top bar keeps only what acts on the chart: symbol, compare, financials, time frames, views, chart
- *     type, change mode, scale, indicators, replay, demand/supply, alerts, snapshot, full screen, theme, settings,
- *     command bar, date.
+ *   - The top bar keeps only what acts on the chart: time frames, views, chart type, change mode, scale,
+ *     indicators, full screen, theme and settings.
+ *   - Khalid (Dec 13, 18:41 UTC): "Remove tbe go bar. Remove compare and replay from there. Remove demand and supply from
+ *     there and add them to indicators. Remove snapshot abd alwrt from there . Remove quick search from there , remove the
+ *     go to date from there". Those controls are hidden on the top bar (CSS, so their keys still work: Ctrl+K, Ctrl+S, Space for replay,
+ *     the symbol bar's + for compare, the rail's bell for alerts), and Demand / Supply become two rows of the Indicators menu.
  *   - Khalid (Dec 13, 18:26 UTC): "Put all the icons thats on the drop down menu above the chart on a the side window under
  *     TOP and color tag them in orange color". So every icon moves, the Accum / Bottom / Dist marks included (their own
  *     group), and every entry in the panel carries an orange colour tag (#ff8f1f, the desktop app's Orange).
@@ -78,7 +81,12 @@
     "#rrail #btn-desks-rail{font-size:10px;font-weight:700;letter-spacing:.02em;width:34px;color:" + ORANGE + "}" +
     "#rrail #btn-desks-rail.on{background:#2a2e39;color:" + ORANGE + ";box-shadow:inset 0 0 0 1px " + ORANGE + "}" +
     "#btn-desks-top{display:none;align-items:center;height:28px;padding:0 9px;border-radius:4px;font-size:12px;font-weight:700;color:" + ORANGE + ";background:var(--raised,#2a2e39);border:0;cursor:pointer;flex:none}" +
-    "@media(max-width:720px){#btn-desks-top{display:inline-flex}#jh-ds{width:100vw;border-left:0}}";
+    "@media(max-width:720px){#btn-desks-top{display:inline-flex}#jh-ds{width:100vw;border-left:0}}" +
+    /* Khalid, Dec 13 18:41 UTC: off the top bar. Hidden, not deleted, so the engine's bindings and the keyboard keys keep working. */
+    "#tfbar #goyell,#tfbar #btn-go,#tfbar #btn-go+.sep,#tfbar #btn-cmp,#tfbar #btn-rep,#tfbar #btn-demand2,#tfbar #btn-supply2," +
+      "#tfbar #btn-al,#tfbar #btn-al+.sep,#tfbar #btn-shot,#tfbar #btn-cmd,#tfbar #goto{display:none!important}";
+
+  var OFF_TOP = ["goyell", "btn-go", "btn-cmp", "btn-rep", "btn-demand2", "btn-supply2", "btn-al", "btn-shot", "btn-cmd", "goto"];
 
   var panel = null, body = null, query = null, opener = null, observed = {};
 
@@ -308,6 +316,53 @@
     new MutationObserver(function () { sweep(); }).observe(n, { childList: true });
   }
 
+  /* Demand and Supply move from the top bar into the Indicators menu (Khalid, Dec 13 18:41 UTC). The rows press the same
+     switches the old buttons pressed (window.jhToggleDemand / jhToggleSupply from jh-chart-sd-ui.js). */
+  function sdOn(side) {
+    var b = el(side === "demand" ? "btn-demand-rail" : "btn-supply-rail");
+    if (b) return b.classList.contains("on");
+    var s = root.__jhSdShow || {};
+    return !!s[side];
+  }
+  function sdPaint(btn, side) {
+    var on = sdOn(side);
+    btn.parentNode.className = "irow" + (on ? " on" : "");
+    btn.textContent = (on ? "\u2713  " : "") + (side === "demand" ? "Demand zones" : "Supply zones");
+  }
+  function sdRows() {
+    var m = el("menu");
+    if (!m || !m.querySelector("[data-tog]") || m.querySelector("[data-jhsd]")) return;
+    var anchor = m.querySelector("[data-fib]");
+    if (!anchor) return;
+    var lab = doc.createElement("div");
+    lab.className = "lab";
+    lab.setAttribute("data-jhsd", "lab");
+    lab.textContent = "SUPPLY AND DEMAND";
+    anchor.parentNode.insertBefore(lab, anchor);
+    ["demand", "supply"].forEach(function (side) {
+      var row = doc.createElement("div"), b = doc.createElement("button");
+      row.className = "irow";
+      b.type = "button"; b.className = "nm"; b.setAttribute("data-jhsd", side);
+      row.appendChild(b);
+      anchor.parentNode.insertBefore(row, anchor);
+      sdPaint(b, side);
+      b.onclick = function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var fn = side === "demand" ? root.jhToggleDemand : root.jhToggleSupply;
+        if (typeof fn === "function") fn();
+        else { var hb = el(side === "demand" ? "btn-demand2" : "btn-supply2"); if (hb) hb.click(); }
+        try { if (root.jhSdUiSync) root.jhSdUiSync(); } catch (e2) {}
+        sdPaint(b, side);
+      };
+    });
+  }
+  function watchMenu() {
+    var m = el("menu");
+    if (!m || observed.menu === m || typeof MutationObserver !== "function") return;
+    observed.menu = m;
+    new MutationObserver(function () { sdRows(); }).observe(m, { childList: true });
+  }
+
   function boot() {
     addCss();
     if (!doc.body) return false;
@@ -316,6 +371,7 @@
     topButton();
     watch("tfbar");
     watch("tabs");
+    watchMenu();
     sweep();
     return !!el("tfbar");
   }
@@ -332,7 +388,7 @@
   }, true);
   root.addEventListener("resize", function () { if (panel && panel.classList.contains("on")) position(); });
 
-  root.jhDeskSide = { open: function () { open(null); }, close: close, toggle: function () { toggle(null); }, sweep: sweep };
+  root.jhDeskSide = { open: function () { open(null); }, close: close, toggle: function () { toggle(null); }, sweep: sweep, offTop: OFF_TOP };
 
   function start() {
     var tries = 0;
@@ -340,7 +396,7 @@
       var ok = false;
       try { ok = boot(); } catch (e) { ok = false; }
       // #tfbar, #rrail and #tabs can arrive late (engine, tvrail); keep checking for a while.
-      if (++tries < 60 && !(ok && el("btn-desks-rail") && observed.tabs)) setTimeout(again, 500);
+      if (++tries < 60 && !(ok && el("btn-desks-rail") && observed.tabs && observed.menu)) setTimeout(again, 500);
     })();
   }
   addCss();

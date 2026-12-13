@@ -78,3 +78,21 @@ test('every entry in the TOP panel carries an orange colour tag', () => {
   assert.equal((SIDE.match(/setAttribute\("data-tag", "orange"\)/g) || []).length, 3, 'grouped, More and Pages slots');
   assert.match(SIDE, /\.ds-slot>button::before,#jh-ds \.ds-slot>a::before\{[^"]*background:" \+ ORANGE/);
 });
+
+test('GO bar, Compare, Replay, Demand, Supply, Alert, Snapshot, quick search and go-to-date leave the top bar, hidden not deleted', () => {
+  const side = fs.readFileSync(path.join(__dirname, '..', 'jh-chart-desk-side.js'), 'utf8');
+  const engine = fs.readFileSync(path.join(__dirname, '..', 'jh-chart-engine.js'), 'utf8');
+  for (const id of ['goyell', 'btn-go', 'btn-cmp', 'btn-rep', 'btn-al', 'btn-shot', 'btn-cmd', 'goto']) {
+    assert.ok(engine.includes('id=' + id), id + ' is an engine control');
+    assert.ok(side.includes('#tfbar #' + id + ',') || side.includes('#tfbar #' + id + '{'), id + ' hidden on the top bar');
+  }
+  assert.ok(side.includes('#tfbar #btn-demand2,#tfbar #btn-supply2'));
+  assert.ok(side.includes('var OFF_TOP = [') && !/OFF_TOP[^;]*removeChild/.test(side), 'the hidden controls stay in the page');
+});
+
+test('Demand and Supply rows join the Indicators menu and press the same switches', () => {
+  const side = fs.readFileSync(path.join(__dirname, '..', 'jh-chart-desk-side.js'), 'utf8');
+  assert.ok(side.includes('SUPPLY AND DEMAND'));
+  assert.ok(side.includes('root.jhToggleDemand') && side.includes('root.jhToggleSupply'));
+  assert.ok(side.includes('m.querySelector("[data-fib]")'), 'rows sit in the Indicators menu, before Draw Fibonacci');
+});
