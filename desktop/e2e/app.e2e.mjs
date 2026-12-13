@@ -408,6 +408,7 @@ try {
     await palS.locator('#filters button[data-m="funds"]').click();
     await sleep(400);
     const gf = await T((t) => t.paletteRows());
+    await palS.locator('#q').fill('nvidia');
     await palS.locator('#filters button[data-m="stocks"]').click();
     await sleep(400);
     const gs = await T((t) => t.paletteRows());
