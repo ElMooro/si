@@ -72,7 +72,9 @@ def main():
         try:
             cat = get(S_CAT)
             r.log("listing calls (path, HTTP, bytes, ids): %s" % json.dumps((cat.get("listing") or {}).get("tried"))[:1500])
-            r.log("listing found %s, new checked %s" % ((cat.get("listing") or {}).get("found"), (cat.get("listing") or {}).get("new_checked")))
+            lst = cat.get("listing") or {}
+            r.log("listing found %s (warehouse %s), new %s; pending %d, rejected %d" % (lst.get("found"), lst.get("warehouse_found"), lst.get("new"),
+                  len(cat.get("pending") or {}), len(cat.get("rejected") or {})))
         except Exception as e:  # noqa: BLE001
             r.log("catalog: %s" % e)
         last = None
@@ -83,10 +85,10 @@ def main():
                 r.log("read: %s" % e)
                 time.sleep(45)
                 continue
-            line = (cat.get("cubes_held"), st.get("left"))
+            line = (cat.get("cubes_held"), st.get("left"), len(cat.get("pending") or {}))
             if line != last:
-                r.log("%5.0f s: cubes %d, held %s, series %s, left %s" % (time.time() - t_start, len(cat.get("cubes") or {}), cat.get("cubes_held"),
-                                                                       cat.get("series_held"), st.get("left")))
+                r.log("%5.0f s: cubes %d, held %s, series %s, left %s, pending %d" % (time.time() - t_start, len(cat.get("cubes") or {}),
+                      cat.get("cubes_held"), cat.get("series_held"), st.get("left"), len(cat.get("pending") or {})))
                 last = line
             busy = float(st.get("lease_until") or 0) > time.time() or age(S_STATE) < 90
             if not busy and age(S_STATE) > 150:
@@ -100,6 +102,8 @@ def main():
         r.log("topics (%d): %s" % (len(topics), json.dumps({k: len(v) for k, v in sorted(topics.items())})[:1500]))
         r.log("sample: %s" % json.dumps({c: [m.get("title"), m.get("series"), m.get("first"), m.get("last")] for c, m in list(sorted(cubes.items()))[:25]})[:2500])
         r.log("errors: %s" % json.dumps({c: m.get("err") for c, m in cubes.items() if m.get("err")})[:1500])
+        r.log("warehouse cubes kept %d; rejected sample %s" % (sum(1 for m in cubes.values() if m.get("wh")),
+              json.dumps(dict(list((cat.get("rejected") or {}).items())[:20]))))
         r.kv(cubes=len(cubes), held=cat.get("cubes_held"), series=cat.get("series_held"))
         check((cat.get("cubes_held") or 0) >= 10, "SNB cubes held: %s" % cat.get("cubes_held"))
 
