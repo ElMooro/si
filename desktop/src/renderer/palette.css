@@ -1,4 +1,4 @@
-:root { --bg: #0b0e14; --bg2: #10141c; --bg3: #161b25; --line: #1f2633; --line2: #2a3344; --tx: #d7dde8; --tx2: #9aa4b5; --tx3: #6b7588; --acc: #22c55e; --acc2: #22d3ee; }
+:root { --bg: #000000; --bg2: #0a0b0e; --bg3: #111318; --line: #1c1f26; --line2: #262a33; --tx: #d1d4dc; --tx2: #8a8e99; --tx3: #5d6270; --acc: #22c55e; --acc2: #22d3ee; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: transparent; color: var(--tx); font: 13px/1.35 "Segoe UI", system-ui, -apple-system, sans-serif; overflow: hidden; }
 #backdrop { position: fixed; inset: 0; background: rgba(3, 5, 9, .55); }

@@ -532,10 +532,34 @@ function profileHtml(P) {
   }
   return h;
 }
+// Symbol card at the top of This stock, laid out like TradingView's details panel: big price and day change,
+// today's volume against its 30-day average, the day's range and the 52-week range, each with a marker.
+const volTxt = (v) => (v == null ? '–' : v >= 1e9 ? (v / 1e9).toFixed(2) + 'B' : v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : v >= 1e3 ? (v / 1e3).toFixed(1) + 'K' : String(Math.round(v)));
+function cardBar(label, lo, hi, at, loTxt, hiTxt, tip) {
+  if (lo == null || hi == null || hi <= lo || at == null) return '';
+  const x = Math.max(0, Math.min(100, (at - lo) / (hi - lo) * 100));
+  return `<div class="scb" title="${esc(tip)}"><div class="scbl"><span>${esc(loTxt)}</span><em>${esc(label)}</em><span>${esc(hiTxt)}</span></div><div class="scbt"><b style="width:${x.toFixed(1)}%"></b><i style="left:${x.toFixed(1)}%"></i></div></div>`;
+}
+function symbolCardHtml(sym, c) {
+  if (!c || c.last == null) return '';
+  const up = c.chg > 0, dn = c.chg < 0, cls = up ? 'up' : dn ? 'dn' : '';
+  const sg = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(2);
+  let h = `<div class="sycard"><div class="syt"><b>${esc(sym)}</b><span class="quiet">daily close ${esc(c.asOf)}</span></div>`;
+  h += `<div class="syp"><b>${esc(c.last.toFixed(2))}</b><span class="${cls}">${sg(c.chg)} ${sg(c.chgPct)}%</span></div>`;
+  if (c.vol != null && c.avg30 != null) {
+    const r = c.vol / c.avg30, w = Math.min(100, r / 2 * 100);
+    h += `<div class="scb" title="${esc('Volume on ' + c.asOf + ': ' + volTxt(c.vol) + ', ' + r.toFixed(2) + ' times the 30-day average of ' + volTxt(c.avg30) + '. The mark is the average.')}"><div class="scbl"><span>Volume ${esc(volTxt(c.vol))}</span><em>${r >= 1.5 ? 'heavy' : r <= 0.6 ? 'light' : 'normal'}</em><span>Avg 30D ${esc(volTxt(c.avg30))}</span></div><div class="scbt vol"><b class="${r >= 1 ? 'hi' : ''}" style="width:${w.toFixed(1)}%"></b><i style="left:50%"></i></div></div>`;
+  }
+  const d = c.day || {};
+  h += cardBar("Day's range", d.l, d.h, c.last, d.l != null ? d.l.toFixed(2) : '', d.h != null ? d.h.toFixed(2) : '', `Day's range ${d.l} to ${d.h}, opened at ${d.o}. Last ${c.last}.`);
+  const w = c.wk52 || {};
+  h += cardBar('52 wk range', w.lo, w.hi, c.last, w.lo != null ? w.lo.toFixed(2) : '', w.hi != null ? w.hi.toFixed(2) : '', `52-week range ${w.lo} to ${w.hi}. Last ${c.last}, ${w.offHigh}% from the high.`);
+  return h + '</div>';
+}
 function stockReadHtml(b) {
   const R = S.stockRead;
   if (!R || R.symbol !== b.symbol || R.empty) return '';
-  let h = '';
+  let h = symbolCardHtml(R.symbol, R.card);
   const CMP = R.compare;
   if (CMP) h += compareVerdictHtml(CMP);
   if (R.profile) h += profileHtml(R.profile);
@@ -785,9 +809,17 @@ function markActive() {
   document.querySelectorAll('#side-scroll .it[data-id]').forEach(b => b.classList.toggle('on', !!p && b.dataset.id === 'page:' + p));
 }
 
+// The tab's live price and day change, coloured, with a ▲ or ▼ (TradingView's tab strip).
+function tabQuoteHtml(q) {
+  if (!q || q.px == null) return '';
+  const a = Math.abs(q.px), px = q.px.toFixed(a >= 1 ? 2 : a >= 0.01 ? 4 : 6);
+  if (q.chgPct == null) return `<span class="tq"><span class="px">${esc(px)}</span></span>`;
+  const cls = q.chgPct > 0 ? 'up' : q.chgPct < 0 ? 'dn' : '';
+  return `<span class="tq ${cls}"><span class="ar">${q.chgPct > 0 ? '▲' : q.chgPct < 0 ? '▼' : '•'}</span><span class="px">${esc(px)}</span><span class="pc">${q.chgPct > 0 ? '+' : q.chgPct < 0 ? '−' : ''}${Math.abs(q.chgPct).toFixed(2)}%</span></span>`;
+}
 // A chart tab reads like TradingView's: the ticker, then the interval (the main chart keeps its chart icon).
 function tabLabel(t) {
-  if (t.symbol) return `<span class="t"><span class="sym">${esc(t.symbol)}</span>${t.tf ? `<span class="tf">${esc(t.tf)}</span>` : ''}</span>`;
+  if (t.symbol) return `<span class="t"><span class="sym">${esc(t.symbol)}</span>${t.tf ? `<span class="tf">${esc(t.tf)}</span>` : ''}${tabQuoteHtml(t.q)}</span>`;
   return `<span class="t">${esc(t.pinned ? 'Chart' : (t.title || pathOf(t.url)))}</span>`;
 }
 // 2026-12-11: the tabs sit in their own strip that scrolls sideways (mouse wheel too) once they no longer fit, like a browser.

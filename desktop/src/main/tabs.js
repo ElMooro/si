@@ -36,7 +36,7 @@ class Tabs {
         backgroundThrottling: true,
       },
     });
-    view.setBackgroundColor('#0b0e14');
+    view.setBackgroundColor('#000000');
     const tab = {
       id: id || 't' + (nextId++), view, pinned, url: toSiteUrl(url), title: title || 'Loading…',
       loading: true, failed: false, crashed: false, chart: chartState(toSiteUrl(url)),

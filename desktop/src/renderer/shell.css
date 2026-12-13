@@ -1,6 +1,6 @@
 :root {
-  --bg: #0b0e14; --bg2: #10141c; --bg3: #161b25; --line: #1f2633; --line2: #2a3344;
-  --tx: #d7dde8; --tx2: #9aa4b5; --tx3: #6b7588; --acc: #22c55e; --acc2: #22d3ee; --warn: #f59e0b; --bad: #ef4444;
+  --bg: #000000; --bg2: #0a0b0e; --bg3: #111318; --line: #1c1f26; --line2: #262a33;
+  --tx: #d1d4dc; --tx2: #8a8e99; --tx3: #5d6270; --acc: #22c55e; --acc2: #22d3ee; --warn: #f59e0b; --bad: #ef4444;
   --top: 44px; --status: 26px; --side: 264px; --side-c: 56px;
 }
 * { box-sizing: border-box; }
@@ -460,3 +460,20 @@ body.side-collapsed .sr { display: none; }
 .pfo span i { font-style: normal; color: var(--tx3); font-size: 9.5px; margin-left: 3px; }
 .pfo span.up { color: #86efac; } .pfo span.dn { color: #fca5a5; }
 .pfo.hd { font-size: 9.5px; color: var(--tx3); text-transform: uppercase; letter-spacing: .04em; }
+
+/* Symbol card (TradingView-style details panel) at the top of This stock */
+.sycard { margin: 4px 8px 6px 12px; padding: 8px 10px; background: var(--bg2); border: 1px solid var(--line); border-radius: 6px; }
+.syt { display: flex; align-items: baseline; gap: 8px; font-size: 12px; } .syt b { color: var(--tx); font-size: 13px; } .syt .quiet { font-size: 10px; color: var(--tx3); }
+.syp { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+.syp b { font-size: 22px; font-weight: 600; color: var(--tx); } .syp span { font-size: 12px; } .syp .up { color: #26b596; } .syp .dn { color: #f2576a; }
+.scb { margin-top: 6px; } .scbl { display: flex; justify-content: space-between; font-size: 10px; color: var(--tx3); font-variant-numeric: tabular-nums; }
+.scbl em { font-style: normal; color: var(--tx2); }
+.scbt { position: relative; height: 4px; margin-top: 3px; border-radius: 2px; background: var(--line2); }
+.scbt b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #3a3f4b; }
+.scbt.vol b { background: #2a6ad6; } .scbt.vol b.hi { background: #26b596; }
+.scbt i { position: absolute; top: -3px; width: 2px; height: 10px; margin-left: -1px; background: var(--tx); border-radius: 1px; }
+
+/* Live price on chart tabs */
+.tab .tq { margin-left: 6px; font-size: 10.5px; font-variant-numeric: tabular-nums; color: var(--tx2); white-space: nowrap; }
+.tab .tq .ar { font-size: 8px; margin-right: 2px; } .tab .tq .pc { margin-left: 4px; }
+.tab .tq.up .ar, .tab .tq.up .pc { color: #26b596; } .tab .tq.dn .ar, .tab .tq.dn .pc { color: #f2576a; }

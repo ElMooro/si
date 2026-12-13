@@ -325,6 +325,9 @@ try {
     check('NVDA says what kind of stock it is and its record since it listed', !!pf && pf.types.length >= 2 && pf.history.y5 != null, report.profile);
     check('NVDA shows how its kind of stock did after months like now, 1 month to 1 year', !!pf && !!pf.categoryOdds && pf.categoryOdds.similar['12m'].n > 0 && !!pf.own && pf.conditions.readings.length === 7, report.profile);
     check('the profile shows in This stock', (await shell.locator('.sr .pfo').count()) >= 3 && (await shell.locator('.sr .pfc').count()) >= 2, await shell.locator('.sr .pfo').count());
+    const cardNow = await T((t) => t.stockRead());
+    report.symbolCard = cardNow && cardNow.card;
+    check('This stock opens with a symbol card: price, day change, volume against its 30-day average, day and 52-week ranges', !!(cardNow && cardNow.card && cardNow.card.last > 0 && cardNow.card.avg30 > 0 && cardNow.card.wk52.hi >= cardNow.card.wk52.lo) && (await shell.locator('.sr .sycard .scb').count()) >= 3, report.symbolCard);
     await shell.locator('.sr .pft').scrollIntoViewIfNeeded().catch(() => {});
     await windowShot('18b-this-stock-profile');
     await shell.locator('[data-wact="brief-alert"]').click();
@@ -402,12 +405,24 @@ try {
     const gm = await T((t) => t.paletteRows());
     report.searchGold = gm && gm.slice(0, 6).map(x => `${x.t} [${x.k}]`);
     check('typing what a fund holds finds the fund', !!gm && gm.some(x => /^GDX · /.test(x.t) && x.k === 'Fund'), report.searchGold);
+    await palS.locator('#filters button[data-m="funds"]').click();
+    await sleep(400);
+    const gf = await T((t) => t.paletteRows());
+    await palS.locator('#filters button[data-m="stocks"]').click();
+    await sleep(400);
+    const gs = await T((t) => t.paletteRows());
+    report.searchChips = { funds: gf && gf.slice(0, 4).map(x => `${x.t} [${x.k}]`), stocks: gs && gs.slice(0, 4).map(x => `${x.t} [${x.k}]`) };
+    check('the Funds and Stocks filters keep to funds and to stocks', !!gf && gf.length > 0 && gf.every(x => x.k === 'Fund') && !!gs && gs.length > 0 && gs.every(x => x.k === 'Stock'), report.searchChips);
+    await palS.locator('#filters button[data-m="all"]').click();
     await palS.locator('#q').fill('nvidia');
     await sleep(400);
     const rowsNow = await T((t) => t.paletteRows());
     await T((t, i) => t.choosePalette(i), rowsNow.findIndex(x => /^NVDA · /.test(x.t)));
     const nvTab = await until(async () => (await T((t) => t.briefFor())) === 'NVDA' && !(await T((t) => t.paletteOpen())), 20000);
     check('choosing it opens its chart in a new tab', !!nvTab);
+    const tq = await until(async () => { const n = await shell.locator('#tabs .tab .tq .px').count(); return n ? await shell.locator('#tabs .tab .tq').first().textContent() : null; }, 90000, 2000);
+    report.tabQuote = tq;
+    check('chart tabs show the live price and day change', !!tq && /\d/.test(tq), tq);
 
     // ---- Headlines for the stock on the chart, from the news engine ----
     const nvB = await until(async () => { const b = await T((t) => t.brief()); return b && b.symbol === 'NVDA' && Array.isArray(b.news) ? b : null; }, 20000, 1000);

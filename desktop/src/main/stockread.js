@@ -212,12 +212,34 @@ function compareRead(doc, t) {
   return doc;
 }
 
+// TradingView-style symbol card (2026-12-13, from his TradingView photos): last price and day change, today's volume
+// against its 30-day average, the day's range and the 52-week range, all from the daily bars.
+function cardRead(bars) {
+  if (!Array.isArray(bars) || bars.length < 2) return null;
+  const b = bars[bars.length - 1], prev = bars[bars.length - 2];
+  const last = num(b.c), pc = num(prev.c);
+  if (last == null || pc == null || pc <= 0) return null;
+  const yr = bars.slice(-252);
+  const hi = Math.max(...yr.map(x => x.h)), lo = Math.min(...yr.map(x => x.l));
+  const vols = bars.slice(-31, -1).map(x => num(x.v)).filter(v => v != null && v > 0);
+  const avg30 = vols.length >= 10 ? vols.reduce((a, v) => a + v, 0) / vols.length : null;
+  const vol = num(b.v);
+  return {
+    asOf: T.isoDay(b.t), last: round(last, 2), chg: round(last - pc, 2), chgPct: round((last / pc - 1) * 100, 2),
+    day: { o: round(b.o, 2), h: round(b.h, 2), l: round(b.l, 2) },
+    wk52: { hi: round(hi, 2), lo: round(lo, 2), offHigh: round((last / hi - 1) * 100, 1) },
+    vol: vol != null && vol > 0 ? vol : null, avg30: avg30 != null ? Math.round(avg30) : null,
+    volRatio: vol != null && vol > 0 && avg30 ? round(vol / avg30, 2) : null,
+  };
+}
+
 function build(t, kind, parts) {
   const smart = parts.smart || null;
   const sec = smart && str(smart.sec), ind = smart && str(smart.ind);
   const fund = kind === 'stock' ? industryFund(sec, ind, t) : null;
   return {
     symbol: t, kind,
+    card: cardRead(parts.bars),
     price: priceRead(parts.bars, parts.bench),
     industry: industryRead(fund, parts.fundBars, parts.bench, parts.fundSmart),
     fundamentals: kind === 'stock' ? fundamentalsRead(parts.fh, parts.flow, parts.bars && parts.bars.length ? parts.bars[parts.bars.length - 1].c : null) : null,
@@ -317,4 +339,4 @@ class StockRead {
   }
 }
 
-module.exports = { StockRead, build, priceRead, industryRead, industryFund, fundamentalsRead, issuanceRead, offExchangeRead, compareRead, flowsIndex, relative, cellVal, INDUSTRY_ETF, SECTOR_ETF, FLOWS_DOC, FH_DOC, COMPARE_DOC, ODDS_DOC, ODDS_CAL };
+module.exports = { cardRead, StockRead, build, priceRead, industryRead, industryFund, fundamentalsRead, issuanceRead, offExchangeRead, compareRead, flowsIndex, relative, cellVal, INDUSTRY_ETF, SECTOR_ETF, FLOWS_DOC, FH_DOC, COMPARE_DOC, ODDS_DOC, ODDS_CAL };

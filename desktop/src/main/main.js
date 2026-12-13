@@ -16,6 +16,7 @@ const { startUpdater } = require('./updater');
 const { Watcher } = require('./watch');
 const WS = require('./workspaces');
 const { PriceAlerts, CHART_KEY } = require('./alerts');
+const { TabQuotes } = require('./tabquotes');
 const { SymbolBrief } = require('./brief');
 const { SmartBoards } = require('./boards');
 const { SectorBoard } = require('./sectors');
@@ -58,6 +59,16 @@ let updateStatus = { state: 'off' };
 let pendingLink = null;
 let watcher = null;
 let priceAlerts = null;
+let tabQuotes = null;
+// Each chart tab carries its symbol's last price and day change (q), like TradingView's tabs.
+function withQuotes(s) {
+  if (!tabQuotes || !s || !s.tabs) return s;
+  return { ...s, tabs: s.tabs.map(t => { const q = t.symbol ? tabQuotes.get(cleanSymbol(t.symbol)) : null; return q ? { ...t, q: { px: q.px, chgPct: q.chgPct } } : t; }) };
+}
+function tabSymbols() {
+  if (!tabs) return [];
+  return [tabs.chart, ...tabs.tabs].filter(t => t && t.chart && t.chart.symbol).map(t => cleanSymbol(t.chart.symbol)).filter(Boolean);
+}
 let symbolBrief = null;
 let stockRead = null;
 let smartBoards = null;
@@ -430,10 +441,10 @@ function createWindow() {
     minWidth: 1024, minHeight: 640,
     show: false,
     title: 'JustHodl',
-    backgroundColor: '#0b0e14',
+    backgroundColor: '#000000',
     icon: path.join(ROOT, '..', 'build', 'icon.png'),
     titleBarStyle: isMac ? 'hiddenInset' : 'hidden',
-    titleBarOverlay: isMac ? false : { color: '#0b0e14', symbolColor: '#aab3c2', height: LAYOUT.topbar },
+    titleBarOverlay: isMac ? false : { color: '#000000', symbolColor: '#aab3c2', height: LAYOUT.topbar },
     webPreferences: { preload: PRELOAD_SHELL, contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   if (!isMac) Menu.setApplicationMenu(null);
@@ -465,7 +476,7 @@ function startTabs(ses) {
   tabs = new Tabs({
     win, session: ses, pagePreload: PRELOAD_PAGE, offlineFile: path.join(RENDERER, 'offline.html'),
     store, homeUrl, getBounds: pageBounds, log,
-    onState: (s) => { send('tabs', s); followChartSymbol(); },
+    onState: (s) => { send('tabs', withQuotes(s)); followChartSymbol(); },
     onKey: (input) => handleKey(input, 'page'),
   });
   tabs.create(homeUrl, { pinned: true, id: 'chart', title: 'Chart', activate: true });
@@ -488,7 +499,7 @@ function wireIpc() {
   ipcMain.handle('app:init', (e) => {
     if (!fromAppShell(e)) return null;
     return {
-      index: catalog.index, indexSource: catalog.source, tabs: tabs.state(), prefs: prefs(),
+      index: catalog.index, indexSource: catalog.source, tabs: withQuotes(tabs.state()), prefs: prefs(),
       version: app.getVersion(), platform: process.platform, update: updateStatus, layout: LAYOUT, site: SITE,
       watch: watcher ? watcher.state() : null, tape: watcher ? watcher.tape : null,
       alerts: priceAlerts ? priceAlerts.state() : null,
@@ -663,6 +674,8 @@ app.whenReady().then(() => {
   watcher.start();
   priceAlerts = new PriceAlerts({ store, fetchJson, proxy: PROXY, readChart: readChartAlerts, writeChart: writeChartAlerts, liveSymbols: chartSymbols, notify: (n) => toast({ ...n, chart: n.href && /^\/chart\.html#s=/.test(n.href) ? decodeURIComponent(n.href.split('#s=')[1]) : '' }), log, onChange: (st) => send('alerts', st) });
   priceAlerts.start();
+  tabQuotes = new TabQuotes({ fetchJson, proxy: PROXY, symbols: tabSymbols, onChange: () => { if (tabs) send('tabs', withQuotes(tabs.state())); } });
+  tabQuotes.start();
   symbolBrief = new SymbolBrief({ fetchDoc, calendar: () => watcher && watcher.calendar, log, onChange: (b) => send('brief', b) });
   stockRead = new StockRead({ fetchDoc, fetchJson, proxy: PROXY, log, onChange: (x) => send('stockread', x) });
   followChartSymbol();

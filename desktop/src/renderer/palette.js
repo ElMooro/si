@@ -4,7 +4,7 @@
 const P = { mode: 'all', all: [], results: [], sel: 0, prefs: {}, tabs: { tabs: [] }, syms: [], symVer: 0, symMap: new Map() };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MODES = [['all', 'All'], ['symbols', 'Stocks & funds'], ['desks', 'Chart desks'], ['pages', 'Pages'], ['engines', 'Engines'], ['tabs', 'Open tabs'], ['actions', 'Actions']];
+const MODES = [['all', 'All'], ['stocks', 'Stocks'], ['funds', 'Funds'], ['desks', 'Chart desks'], ['pages', 'Pages'], ['engines', 'Engines'], ['tabs', 'Open tabs'], ['actions', 'Actions']];
 const KIND_OF_MODE = { desks: 'desk', pages: 'page', engines: 'engine', tabs: 'tab', actions: 'action' };
 const KIND_LABEL = { desk: 'Chart desk', page: 'Page', engine: 'Engine', tab: 'Tab', action: 'Action', chart: 'Chart', sym: 'Stock' };
 const KIND_ICON = { desk: 'desk', page: 'page', engine: 'engine', tab: 'tab', action: 'action', chart: 'chart', sym: 'chart' };
@@ -27,6 +27,9 @@ function symInfo(e) {
 function symRow(e) {
   return { kind: 'sym', id: 'sym:' + e[0], title: `${e[0]} · ${e[1]}`, subtitle: symInfo(e), chart: e[0], badge: e[2] === 'f' ? 'Fund' : 'Stock' };
 }
+// Stocks and funds are separate filters, like TradingView's search chips ('symbols' still means both).
+const SYM_MODES = { symbols: '', stocks: 's', funds: 'f' };
+function symsOf(m) { const k = SYM_MODES[m]; return k ? P.syms.filter(e => (e[2] === 'f' ? 'f' : 's') === k) : P.syms; }
 function loadSymbols() {
   if (!jh.symbols) return;
   jh.symbols(P.symVer).then((r) => {
@@ -104,7 +107,7 @@ function highlight(text, q) {
 
 function pool() {
   const k = KIND_OF_MODE[P.mode];
-  if (P.mode === 'symbols') return [];
+  if (P.mode in SYM_MODES) return [];
   return k ? P.all.filter(x => x.kind === k) : P.all.filter(x => x.kind !== 'tab' || P.tabs.tabs.length > 1);
 }
 
@@ -132,8 +135,9 @@ function run(keepId) {
   const q = $('#q').value;
   const items = pool();
   let groups;
-  if (P.mode === 'symbols') {
-    const list = q.trim() ? JHSearch.searchSymbols(P.syms, q, 200) : P.syms.slice(0, 200);
+  if (P.mode in SYM_MODES) {
+    const pool = symsOf(P.mode);
+    const list = q.trim() ? JHSearch.searchSymbols(pool, q, 200) : pool.slice(0, 200);
     groups = [[q.trim() ? '' : 'Biggest first', list.map(symRow)]];
   } else if (!q.trim()) {
     if (P.mode === 'all') {
@@ -175,7 +179,7 @@ function run(keepId) {
     }
   }
   $('#list').innerHTML = h || `<div class="empty">Nothing matches “${esc(q)}”. Try fewer letters, or another filter.</div>`;
-  const total = P.mode === 'symbols' ? P.syms.length : items.length;
+  const total = P.mode in SYM_MODES ? symsOf(P.mode).length : items.length;
   $('#count').textContent = q.trim() ? `${P.results.length} of ${total}` : `${total} ${P.mode === 'all' ? 'items' : ''}`.trim();
   const keep = keepId ? P.results.findIndex(x => x.id === keepId) : -1;
   P.sel = keep >= 0 ? keep : 0;
@@ -191,9 +195,10 @@ function paintSel() {
 function renderFilters() {
   const counts = {};
   for (const x of P.all) counts[x.kind] = (counts[x.kind] || 0) + 1;
+  const on = P.mode === 'symbols' ? '' : P.mode;
   $('#filters').innerHTML = MODES.map(([m, label]) => {
-    const n = m === 'all' ? '' : `<span class="n">${m === 'symbols' ? P.syms.length : counts[KIND_OF_MODE[m]] || 0}</span>`;
-    return `<button data-m="${m}" class="${m === P.mode ? 'on' : ''}">${label}${n}</button>`;
+    const n = m === 'all' ? '' : `<span class="n">${m in SYM_MODES ? symsOf(m).length : counts[KIND_OF_MODE[m]] || 0}</span>`;
+    return `<button data-m="${m}" class="${m === on ? 'on' : ''}">${label}${n}</button>`;
   }).join('');
 }
 
