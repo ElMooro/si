@@ -10,7 +10,10 @@
  *     grouped, with a search box, plus the two page links that sat on top: Data (engine-data) and Pro (chart-pro).
  *   - The top bar keeps only what acts on the chart: symbol, compare, financials, time frames, views, chart
  *     type, change mode, scale, indicators, replay, demand/supply, alerts, snapshot, full screen, theme, settings,
- *     command bar, date. The three mark toggles (Accum, Bottom, Dist) draw on the chart, so they stay on top.
+ *     command bar, date.
+ *   - Khalid (Dec 13, 18:26 UTC): "Put all the icons thats on the drop down menu above the chart on a the side window under
+ *     TOP and color tag them in orange color". So every icon moves, the Accum / Bottom / Dist marks included (their own
+ *     group), and every entry in the panel carries an orange colour tag (#ff8f1f, the desktop app's Orange).
  *
  * How (no change to jh-chart-engine.js, jh-chart-tvrail.js or chart.html, which are byte-ledgered):
  *   The engine re-creates #tfbar on every interval or mode change and binds each desk button by id right after.
@@ -26,14 +29,16 @@
   root.__jhDeskSide = true;
   var doc = root.document;
 
-  // Desks that draw on the chart itself stay on the top bar.
-  var KEEP_ON_TOP = { "btn-acc": 1, "btn-bot": 1, "btn-dist": 1 };
+  // Nothing stays on top: Khalid asked for all the icons to move (the marks get their own group).
+  var KEEP_ON_TOP = {};
+  var ORANGE = "#ff8f1f";
 
   // Groups follow the desktop app's menu sections. A desk the engine adds later and that is not listed here
   // still moves; it lands in "More desks", in the engine's order.
   var GROUPS = [
     ["Stocks", ["btn-ldr", "btn-str", "btn-heat", "btn-rmap", "btn-rsch", "btn-val", "btn-eva", "btn-svol", "btn-brd", "btn-rev", "btn-corm", "btn-etf"]],
     ["Smart money and flows", ["btn-smfp", "btn-instm", "btn-13f", "btn-ins", "btn-flows", "btn-mflow", "btn-cot", "btn-ftd", "btn-brw", "btn-hbf"]],
+    ["Marks on this chart", ["btn-acc", "btn-bot", "btn-dist"]],
     ["Setups", ["btn-snip", "btn-wysc", "btn-bc", "btn-capit", "btn-spr", "btn-nr", "btn-pump", "btn-opta"]],
     ["Macro and economy", ["btn-macro", "btn-gcyc", "btn-grec", "btn-gmac", "btn-indc", "btn-mfg", "btn-unemp", "btn-data", "btn-cal"]],
     ["Rates, credit and money", ["btn-bnd", "btn-auc", "btn-cbe", "btn-cbond", "btn-cds", "btn-bofa", "btn-sov", "btn-usd", "btn-soma", "btn-repo", "btn-plumb", "btn-liq", "btn-coc", "btn-can"]],
@@ -63,14 +68,16 @@
     "#jh-ds .ds-slot>button,#jh-ds .ds-slot>a{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;" +
       "gap:8px!important;width:100%!important;min-width:0!important;height:32px!important;padding:0 8px!important;border-radius:4px!important;" +
       "background:none!important;border:0!important;color:var(--fg,#d1d4dc)!important;text-decoration:none!important;cursor:pointer;text-align:left;font:inherit!important;line-height:1.1!important;box-sizing:border-box}" +
+    "#jh-ds .ds-slot>button::before,#jh-ds .ds-slot>a::before{content:'';flex:none;width:3px;align-self:stretch;margin:6px 0;border-radius:2px;background:" + ORANGE + "}" +
     "#jh-ds .ds-slot>button:hover,#jh-ds .ds-slot>a:hover,#jh-ds .ds-slot>button.on{background:var(--raised,#2a2e39)!important}" +
-    "#jh-ds .ds-slot .g{flex:none;width:26px;text-align:center;font-size:14px!important;line-height:1!important;color:var(--mut,#9598a1);overflow:hidden;white-space:nowrap}" +
+    "#jh-ds .ds-slot .g{flex:none;width:26px;text-align:center;font-size:14px!important;line-height:1!important;color:" + ORANGE + "!important;overflow:hidden;white-space:nowrap}" +
     "#jh-ds .ds-slot .l{flex:1;min-width:0;font-size:13px!important;letter-spacing:0!important;text-transform:none!important;font-weight:500!important;color:inherit!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}" +
     "#jh-ds .ds-none{display:none;padding:14px 8px;color:var(--mut,#787b86)}" +
     "#jh-ds.nohit .ds-none{display:block}" +
-    "#rrail #btn-desks-rail{font-size:10px;font-weight:700;letter-spacing:.02em;width:34px}" +
-    "#rrail #btn-desks-rail.on{background:#2a2e39;color:#2962ff}" +
-    "#btn-desks-top{display:none;align-items:center;height:28px;padding:0 9px;border-radius:4px;font-size:12px;font-weight:600;color:var(--fg,#d1d4dc);background:var(--raised,#2a2e39);border:0;cursor:pointer;flex:none}" +
+    "#jh-ds .ds-hd i{width:9px;height:9px;border-radius:50%;background:" + ORANGE + ";flex:none}" +
+    "#rrail #btn-desks-rail{font-size:10px;font-weight:700;letter-spacing:.02em;width:34px;color:" + ORANGE + "}" +
+    "#rrail #btn-desks-rail.on{background:#2a2e39;color:" + ORANGE + ";box-shadow:inset 0 0 0 1px " + ORANGE + "}" +
+    "#btn-desks-top{display:none;align-items:center;height:28px;padding:0 9px;border-radius:4px;font-size:12px;font-weight:700;color:" + ORANGE + ";background:var(--raised,#2a2e39);border:0;cursor:pointer;flex:none}" +
     "@media(max-width:720px){#btn-desks-top{display:inline-flex}#jh-ds{width:100vw;border-left:0}}";
 
   var panel = null, body = null, query = null, opener = null, observed = {};
@@ -101,7 +108,7 @@
     panel.id = "jh-ds";
     panel.setAttribute("aria-label", "Desks and pages");
     panel.innerHTML =
-      "<div class=ds-hd><span>TOP · desks and pages</span><button type=button class=ds-x title='Close (Esc)' aria-label='Close'>×</button></div>" +
+      "<div class=ds-hd><i title='Orange tag'></i><span>TOP · desks and pages</span><button type=button class=ds-x title='Close (Esc)' aria-label='Close'>×</button></div>" +
       "<input class=ds-q type=search placeholder='Find a desk or page' aria-label='Find a desk or page' autocomplete=off>" +
       "<div class=ds-body><div class=ds-none>Nothing matches.</div></div>";
     body = panel.querySelector(".ds-body");
@@ -113,6 +120,7 @@
         var slot = doc.createElement("div");
         slot.className = "ds-slot";
         slot.setAttribute("data-slot", id);
+        slot.setAttribute("data-tag", "orange");
         grid.appendChild(slot);
       });
     });
@@ -122,6 +130,7 @@
       var slot = doc.createElement("div");
       slot.className = "ds-slot";
       slot.setAttribute("data-slot", id);
+      slot.setAttribute("data-tag", "orange");
       pages.appendChild(slot);
     });
     panel.querySelector(".ds-x").onclick = function () { close(); };
@@ -148,6 +157,7 @@
     s = doc.createElement("div");
     s.className = "ds-slot";
     s.setAttribute("data-slot", id);
+    s.setAttribute("data-tag", "orange");
     body.querySelector('[data-sec="more"] .ds-grid').appendChild(s);
     return s;
   }

@@ -36,11 +36,9 @@ test('jh-chart-ai-desk.js loads the side panel once, and chart.html still loads 
   assert.match(AIDESK, /s\.src = "\/jh-chart-sd-ui\.js\?v=5";/, 'the demand/supply loader stays');
 });
 
-test('the chart mark toggles stay on the top bar; every other desk moves', () => {
-  const keep = /KEEP_ON_TOP = \{([^}]*)\}/.exec(SIDE);
-  assert.ok(keep, 'KEEP_ON_TOP map');
-  const kept = keep[1].match(/btn-[a-z0-9]+/g).sort();
-  assert.deepEqual(kept, ['btn-acc', 'btn-bot', 'btn-dist']);
+test('every icon moves (Khalid 18:26 UTC: "Put all the icons ... under TOP"), the marks in their own group', () => {
+  assert.match(SIDE, /var KEEP_ON_TOP = \{\};/);
+  assert.match(SIDE, /\["Marks on this chart", \["btn-acc", "btn-bot", "btn-dist"\]\]/);
   assert.match(SIDE, /bar\.querySelectorAll\("\.wsdesk"\)/, 'moves every .wsdesk the engine draws, listed or not');
   assert.match(SIDE, /"More desks"/, 'unlisted desks land in More desks');
 });
@@ -73,4 +71,10 @@ test('buttons are moved, never re-created, so the engine click handlers stay bou
   assert.doesNotMatch(SIDE, /\.onclick\s*=\s*null/);
   assert.match(SIDE, /new MutationObserver/);
   assert.match(SIDE, /doc\.body\.appendChild\(panel\)/, 'panel after #tfbar so getElementById finds the fresh copy');
+});
+
+test('every entry in the TOP panel carries an orange colour tag', () => {
+  assert.match(SIDE, /var ORANGE = "#ff8f1f";/);
+  assert.equal((SIDE.match(/setAttribute\("data-tag", "orange"\)/g) || []).length, 3, 'grouped, More and Pages slots');
+  assert.match(SIDE, /\.ds-slot>button::before,#jh-ds \.ds-slot>a::before\{[^"]*background:" \+ ORANGE/);
 });
