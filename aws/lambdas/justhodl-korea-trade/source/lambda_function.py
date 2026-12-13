@@ -143,6 +143,37 @@ def same_try(note, entry):
     return isinstance(note, dict) and note.get("article") == entry["article"] and str(note.get("reader", "1")) == korea_release.READER
 
 
+def read_again(s3, releases, log=print):
+    """A month an older reader read is read again from the bank's OWN kept original (no request to the ministry) once
+    the reader changes, so a mended reader fills what an older one left out (2023-07 .. 09: Japan and India stated
+    beside a six-region table). The new reading is taken only when it gives the same exports and no fewer products or
+    regions; either way the month is marked with this edition, so it is looked at once. Returns the months changed."""
+    changed = []
+    for month in sorted(releases):
+        rel = releases[month]
+        if not isinstance(rel, dict) or str(rel.get("reader", "1")) == korea_release.READER:
+            continue
+        what = "page" if "page" in str(rel.get("read_from")) else "hwpx" if ".hwpx" in str(rel.get("read_from")) else "hwp" if ".hwp" in str(rel.get("read_from")) else None
+        new = None
+        if what and s3 is not None:
+            try:
+                raw = gzip.decompress(s3.get_object(Bucket=BUCKET, Key="%s%s.%s.gz" % (ORIGINAL, month, what))["Body"].read())
+                lines = hangul_docs.page_lines(raw) if what == "page" else hangul_docs.lines(raw)
+                new = korea_release.read(lines, month)
+            except Exception as exc:  # noqa: BLE001 - a missing or unreadable original leaves the month as it was read
+                log("[korea-trade] %s not read again from its kept original: %s" % (month, str(exc)[:160]))
+        if (new and new.get("exports_usd_bn") == rel.get("exports_usd_bn") and len(new.get("items") or []) >= len(rel.get("items") or [])
+                and len(new.get("regions") or []) >= len(rel.get("regions") or [])
+                and (len(new.get("regions") or []), len(new.get("items") or [])) != (len(rel.get("regions") or []), len(rel.get("items") or []))):
+            keep = {k: rel[k] for k in ("article", "title", "read_at", "read_from", "registered") if k in rel}
+            releases[month] = dict(new, **keep)
+            changed.append(month)
+            log("[korea-trade] %s read again from its kept original: regions %d -> %d, products %d -> %d" % (
+                month, len(rel.get("regions") or []), len(new.get("regions") or []), len(rel.get("items") or []), len(new.get("items") or [])))
+        releases[month] = dict(releases[month], reader=korea_release.READER)      # a copy: the held reading stays as it was
+    return changed
+
+
 def get_json(s3, key):
     try:
         raw = s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
@@ -203,6 +234,7 @@ def run(s3, fetch, now, dry=False, log=print, sleep=time.sleep, pages=None, most
         problems.append("the board lists no monthly release under its usual title")
     known.update(listing)
 
+    again = read_again(s3, releases, log)
     read_now = []
     for month in sorted(known, reverse=True):
         entry = known[month]
@@ -226,7 +258,7 @@ def run(s3, fetch, now, dry=False, log=print, sleep=time.sleep, pages=None, most
             tried[month] = {"article": entry["article"], "reader": korea_release.READER, "n": n, "why": str(exc)[:300], "at": stamp}
             problems.append("%s: not read (%s)" % (month, str(exc)[:200]))
             continue
-        out.update(article=entry["article"], title=entry["title"], read_at=stamp)
+        out.update(article=entry["article"], title=entry["title"], read_at=stamp, reader=korea_release.READER)
         releases[month] = out
         tried.pop(month, None)
         originals[month] = (original, what)
@@ -237,7 +269,7 @@ def run(s3, fetch, now, dry=False, log=print, sleep=time.sleep, pages=None, most
         if month not in releases and not any(p.startswith(month + ":") for p in problems):
             problems.append("%s: not read on %d run(s) (%s)" % (month, note.get("n", 0), str(note.get("why"))[:160]))
     doc = korea_trade.build(releases, now.date(), stamp, sorted(set(problems)), known)
-    doc["asked"] = {"requests_this_run": asked, "months_read_this_run": read_now}
+    doc["asked"] = {"requests_this_run": asked, "months_read_this_run": read_now, "months_read_again": again}
     body = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
     written = []
     if not dry and s3 is not None:
@@ -245,7 +277,7 @@ def run(s3, fetch, now, dry=False, log=print, sleep=time.sleep, pages=None, most
             key = "%s%s.%s.gz" % (ORIGINAL, month, {"page": "page", "hwpx": "hwpx", "hwp": "hwp"}[what])
             s3.put_object(Bucket=BUCKET, Key=key, Body=gzip.compress(original, 6), ContentType="application/gzip")
             written.append(key)
-        if read_now or not held or known != (held.get("listing") or {}):
+        if read_now or again or not held or known != (held.get("listing") or {}) or any(str(r.get("reader", "1")) != str((held.get("releases") or {}).get(m, {}).get("reader", "1")) for m, r in releases.items() if isinstance(r, dict)):
             s3.put_object(Bucket=BUCKET, Key=RELEASES, Body=gzip.compress(json.dumps({"releases": releases, "listing": known, "written": stamp}, ensure_ascii=False).encode("utf-8"), 6),
                           ContentType="application/json", ContentEncoding="gzip")
             written.append(RELEASES)

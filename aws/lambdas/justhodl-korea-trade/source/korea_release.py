@@ -10,7 +10,7 @@ A figure is only taken from where the release states it; a table whose cells do 
 """
 import re
 
-READER = "2"              # the reader's edition: a month the bank gave up on is tried again when this changes
+READER = "3"              # the reader's edition: a month the bank gave up on is tried again when this changes
 TITLE = re.compile(r"(\d{4})\s*년.*?(\d{1,2})\s*월.*수출입\s*동향")
 OTHER = ("정보통신", "ICT", "소재", "부품", "중소", "전망", "점검", "농수산", "방산")
 MINUS = "△▵▽−–-"
@@ -336,6 +336,67 @@ def regions(lines, month):
     return []
 
 
+def annex(lines, month):
+    """{region name: (usd_bn, yoy_pct)} from the annex table '② 주요 지역별 수출 추이 (백만달러, 전년동기대비%)': a row per
+    region with last year's total and thirteen months in millions of dollars, then the same fourteen changes. The
+    release's own month is the table's last column; {} when the table is not there or its last month is another."""
+    want = "%d월" % int(month[5:])
+    cells = [re.sub(r"\s+", "", x) for x in lines]
+    for i, cell in enumerate(cells):
+        if not (cell.startswith("②") and cell.endswith("주요지역별수출추이")):
+            continue
+        j, labels = i + 1, []
+        while j < len(cells) and j < i + 40 and cells[j] not in REGIONS:
+            if re.fullmatch(r"\d{1,2}월", cells[j]):
+                labels.append(cells[j])
+            j += 1
+        if len(labels) < 2 or labels[-1] != want:
+            continue
+        n, out = len(labels) + 1, {}
+        while j + 2 * n < len(cells) and cells[j] in REGIONS:
+            amounts, changes = cells[j + 1:j + 1 + n], cells[j + 1 + n:j + 1 + 2 * n]
+            if not all(NUMBER.match(a) for a in amounts) or not all(CHANGE.match(c) for c in changes):
+                break
+            last = CHANGE.match(changes[-1])
+            out[cells[j]] = (round(number(amounts[-1]) / 1000, 3), signed(last.group(1), last.group(2)))
+            j += 1 + 2 * n
+        return out
+    return {}
+
+
+def others(lines, flat, month, places):
+    """The regions an older release leaves out of its six-region table but states elsewhere: the annex's region table
+    (exact, in millions; see annex), else a footnote '기타지역
+    '23.7월 수출액 : (일본)23.5억달러(△5.9%), (인도)14.3억달러(△39.5%)', or the regional detail section's line
+    '일본 수출액/증감률(억달러):('22.7)25.0(△2.7%)→('23.7)23.5(△5.9%)'. The release's own month only; a region the
+    table already has is left as the table gives it."""
+    have = {p["key"] for p in places} | {"vietnam"}          # the nine markets the later releases tabulate; Vietnam is in ASEAN
+    yy, mm = month[2:4], str(int(month[5:]))
+    out = []
+
+    def add(name, amount, sign, change):
+        key, english = REGIONS.get(name, (None, None))
+        if key and key not in have:
+            have.add(key)
+            out.append({"key": key, "name": english, "ko": name, "usd_bn": round(number(amount) / 10, 3), "yoy_pct": signed(sign, change)})
+
+    for name, (usd_bn, change) in annex(lines, month).items():
+        key, english = REGIONS.get(name, (None, None))
+        if key and key not in have:
+            have.add(key)
+            out.append({"key": key, "name": english, "ko": name, "usd_bn": usd_bn, "yoy_pct": change, "from": "the annex's region table"})
+    names = "|".join(re.escape(k) for k in REGIONS if not k.startswith("EU"))
+    for note in re.finditer(r"기타지역[\'‘’]?(\d{2})\.(\d{1,2})월?수출액:(.{0,240}?)(?=\*|$|□|【)", flat):
+        if (note.group(1), str(int(note.group(2)))) != (yy, mm):
+            continue
+        for m in re.finditer(r"\((%s)\)([\d.]+)억달러\(([+%s]?)([\d.]+)%%\)" % (names, SIGNS), note.group(3)):
+            add(m.group(1), m.group(2), m.group(3), m.group(4))
+    for m in re.finditer(r"(%s)수출액/증감률\(억달러\):\([\'‘’]\d{2}\.\d{1,2}\)[\d.]+\([^()]*\)→\([\'‘’](\d{2})\.(\d{1,2})\)([\d.]+)\(([+%s]?)([\d.]+)%%\)" % (names, SIGNS), flat):
+        if (m.group(2), str(int(m.group(3)))) == (yy, mm):
+            add(m.group(1), m.group(4), m.group(5), m.group(6))
+    return out
+
+
 def memory(flat, month):
     """The memory contract prices the release quotes: {'dram': {label, months, usd}, 'nand': {...}} or {}."""
     m = re.search(r"메모리고정가격추이\(\$,(.{4,80}?)\):\(DDR(\d)(\d+)Gb\)([\d.→]+),\(NAND(\d+)Gb\)([\d.→]+)", flat)
@@ -386,6 +447,8 @@ def read(lines, month):
         for name, amount, change, exact in found:
             key, english = REGIONS.get(name, (None, None))
             places.append({"key": key or name, "name": english or name, "ko": name, "usd_bn": round(amount / 10, 3), "yoy_pct": change})
+    if places:
+        places = places + others(lines, flat, month, places)
     out["items"], out["regions"], out["memory"] = rows, places, memory(flat, month)
     if total and "exports_usd_bn" not in out:
         out["exports_usd_bn"], out["exports_yoy_pct"] = total["usd_bn"], total["yoy_pct"]

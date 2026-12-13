@@ -270,12 +270,22 @@ class Release(unittest.TestCase):
         jul = K.read(LINES["2023-07 hwpx older"], "2023-07")                                    # names written with spaces ('철 강', '중 국')
         self.assertEqual((jul["exports_usd_bn"], jul["chips"]["usd_bn"], jul["chips"]["yoy_pct"], jul["imports_usd_bn"], jul["balance_usd_bn"]), (50.33, 7.44, -33.6, 48.71, 1.63))
         self.assertEqual(([r["key"] for r in jul["regions"]], {r["key"] for r in jul["items"]} >= {"steel", "textiles", "ships", "appliances", "auto_parts"}),
-                         (["china", "asean", "us", "eu", "latin_america", "middle_east"], True))
+                         (["china", "asean", "us", "eu", "latin_america", "middle_east", "india", "japan"], True))   # Japan and India from the footnote beside the six-region table
+        self.assertEqual([(r["key"], r["usd_bn"], r["yoy_pct"]) for r in jul["regions"][6:]], [("india", 1.43, -39.5), ("japan", 2.35, -5.9)])
         head = ["【총괄】’23.7월 수출은 전년 대비 16.5% 감소한 503.3억 달러, 수입은 25.4% 감소한 487.1억 달러, 무역수지는 16.3억 달러 흑자를 기록하였다."]
         table = ["구 분", "반도체", "전 체", "수출액", "74.4", "503.3", "증감률", "△33.6", "△16.5"]
         self.assertEqual(K.columns(head + ["【 6월 15대 주요 품목별 수출액(억달러) 및 증감률(%) 】"] + table, "2023-07", "품목"), ([], None))    # another month's table
         self.assertEqual(K.columns(head + ["【 7월 15대 주요 품목별 수출액(억달러) 및 증감률(%) 】"] + table[:-1], "2023-07", "품목"), ([], None))  # a change missing
         self.assertEqual(K.totals(K.squeeze(["’24년 수입은 1.6% 감소한 6,320억 달러, 무역수지는 +518억 달러 흑자"]), "2024-12"), {})                # the year's, not the month's
+
+    def test_the_older_releases_give_japan_india_and_the_cis_from_their_annex_and_never_vietnam_twice(self):
+        whole = K.read(LINES["2023-07 hwpx older"] + LINES["2023-07 annex"], "2023-07")
+        by = {r["key"]: (r["usd_bn"], r["yoy_pct"]) for r in whole["regions"]}
+        self.assertEqual(sorted(by), sorted(["china", "asean", "us", "eu", "latin_america", "middle_east", "japan", "india", "cis"]))
+        self.assertEqual((by["japan"], by["cis"], by["india"], by["china"]), ((2.348, -5.9), (0.974, -0.8), (1.43, -39.5), (9.9, -25.1)))   # the annex in millions; the table's own six kept
+        self.assertEqual(K.annex(LINES["2023-07 annex"], "2023-08"), {})                     # the table's last column is July: not August's
+        self.assertEqual(K.annex(LINES["2023-07 annex"], "2023-07")["베트남"], (4.395, -15.9))  # read, but Vietnam is part of ASEAN and is not added
+        self.assertEqual(K.others(["* 기타지역 ‘23.8월 수출액 : (일본)23.7억달러(△6.9%)"], K.squeeze(["* 기타지역 ‘23.8월 수출액 : (일본)23.7억달러(△6.9%)"]), "2023-07", []), [])  # another month's footnote
 
     def test_a_total_written_without_brackets_still_pairs_and_a_broken_table_is_refused(self):
         head = ["【총괄】‘26.10월 수출은 전년 동월 대비 93.7% 증가한 1,152.8억 달러, 수입은 36.0% 증가한 727.8억 달러, 무역수지는 425.0억 달러 흑자", "【 10월 20대 주요품목별 수출액(억 달러) 및 증감률(%) 】"]
@@ -419,6 +429,29 @@ class Run(unittest.TestCase):
         web.asked.clear()
         self.go(s3, web, pages=3)
         self.assertFalse(any("/170581/view" in u for u in web.asked))                            # and gives up again after its own tries
+
+    def test_a_month_an_older_reader_read_is_read_again_from_its_kept_original_without_asking_the_ministry(self):
+        s3, web = Memory(), site()
+        self.go(s3, web)
+        held = json.loads(gzip.decompress(s3.data["data/warm/korea-trade/releases.json.gz"]))
+        self.assertTrue(all(r["reader"] == K.READER for r in held["releases"].values()))
+        full = held["releases"]["2026-11"]["regions"]
+        for month, rel in held["releases"].items():                                        # as an older reader left them
+            rel.pop("reader")
+        held["releases"]["2026-11"]["regions"] = full[:5]
+        s3.data["data/warm/korea-trade/releases.json.gz"] = gzip.compress(json.dumps(held).encode("utf-8"))
+        del s3.data["korea-trade-bank/original/2025-08.hwpx.gz"]                              # an original that is not there
+        web.asked.clear()
+        out, doc, releases, logs = self.go(s3, web)
+        self.assertFalse(any("/%s/view" % r["article"] in u for r in held["releases"].values() for u in web.asked))   # read from the bank's own copy, not the ministry
+        self.assertEqual((releases["2026-11"]["regions"], doc["asked"]["months_read_again"]), (full, ["2026-11"]))
+        self.assertEqual((releases["2026-11"]["article"], releases["2026-11"]["read_from"]), ("172476", "the release's page"))
+        self.assertEqual(releases["2025-08"]["regions"], held["releases"]["2025-08"]["regions"])  # left as it was read
+        self.assertTrue(all(r["reader"] == K.READER for r in releases.values()))
+        self.assertTrue(any("2025-08 not read again" in line for line in logs))
+        s3.puts.clear()
+        out, doc, releases, logs = self.go(s3, web)
+        self.assertEqual((doc["asked"]["months_read_again"], s3.puts), ([], ["data/korea-trade.json", "data/warm/korea-trade/_state.json"]))   # once only
 
     def test_a_dropped_connection_is_asked_once_more_and_four_refusals_stop_the_run(self):
         s3, web = Memory(), site()
