@@ -64,6 +64,7 @@ contextBridge.exposeInMainWorld('jh', {
   onStockRead: listen('stockread'),
   onWatch: listen('watch'),
   onTape: listen('tape'),
+  onMovers: listen('movers'),
   onWsAsk: listen('ws:ask'),
   onTabs: listen('tabs'),
   onIndex: listen('index'),

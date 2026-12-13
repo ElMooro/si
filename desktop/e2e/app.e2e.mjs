@@ -543,7 +543,14 @@ try {
     await sleep(2000);
     const t1 = await shell.evaluate(() => { const tr = document.querySelector('#st-tape .tkr'); const a = tr && tr.getAnimations ? tr.getAnimations()[0] : null; return a ? a.currentTime : null; });
     report.ticker = { ...tk, moved: tk.t0 != null && t1 != null ? Math.round(t1 - tk.t0) : null };
-    check('the bottom bar ticker starts with the S&P 500 and carries the Watch and macro readings', tk.first === 'S&P 500' && tk.n >= 25 && ['US 10Y', 'SOFR', 'Fed balance sheet', 'Margin debt'].every(l => tk.labels.includes(l)), report.ticker);
+    const pin = await shell.evaluate(() => ({ pinned: [...document.querySelectorAll('#st-index .tp span')].map(x => x.textContent.trim()), heads: [...document.querySelectorAll('#st-tape .tkrow:first-child .tphd')].map(x => x.textContent.trim()), menuText: /Menu (live|saved)/.test(document.querySelector('#statusbar').textContent) }));
+    const mv = await until(async () => { const m = await T((t) => t.movers()); return m && m.up && m.up.length ? m : null; }, 60000, 2000);
+    report.bottomBar = { ...pin, movers: mv && { of: mv.of, n: mv.n, up: mv.up.map(r => r.t + ' ' + r.chgPct), dn: mv.dn.map(r => r.t + ' ' + r.chgPct) } };
+    check('the bottom bar pins the S&P 500 and the US 10-year, with no menu status text', pin.pinned[0] === 'S&P 500' && pin.pinned[1] === 'US 10Y' && !pin.menuText, report.bottomBar);
+    check('the bottom bar ticker carries the Watch and macro readings', tk.n >= 25 && ['SOFR', 'Fed balance sheet', 'Margin debt'].every(l => tk.labels.includes(l)), report.ticker);
+    await sleep(500);
+    const heads = await shell.evaluate(() => [...document.querySelectorAll('#st-tape .tkrow:first-child .tphd')].map(x => x.textContent.trim()));
+    check('the bottom bar ticker opens with the day\'s top gainers and top losers', !!mv && mv.up.length >= 3 && mv.dn.length >= 3 && heads[0] === 'Top gainers today' && heads.includes('Top losers today'), { heads, movers: report.bottomBar.movers });
     check('the bottom bar ticker keeps moving', tk.running && t1 > tk.t0, report.ticker);
     await windowShot('16d-ticker');
 

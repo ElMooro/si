@@ -17,6 +17,7 @@ const { Watcher } = require('./watch');
 const WS = require('./workspaces');
 const { PriceAlerts, CHART_KEY } = require('./alerts');
 const { TabQuotes } = require('./tabquotes');
+const { DayMovers } = require('./daymovers');
 const { SymbolBrief } = require('./brief');
 const { SmartBoards } = require('./boards');
 const { SectorBoard } = require('./sectors');
@@ -60,6 +61,7 @@ let pendingLink = null;
 let watcher = null;
 let priceAlerts = null;
 let tabQuotes = null;
+let dayMovers = null;
 // Each chart tab carries its symbol's last price and day change (q), like TradingView's tabs.
 function withQuotes(s) {
   if (!tabQuotes || !s || !s.tabs) return s;
@@ -508,6 +510,7 @@ function wireIpc() {
       boards: smartBoards ? smartBoards.state() : null,
       sectors: sectorBoard ? sectorBoard.state() : null,
       markets: marketPulse ? marketPulse.state() : null,
+      movers: dayMovers ? dayMovers.state() : null,
     };
   });
   ipcMain.on('watch:refresh', (e) => { if (fromAppShell(e) && watcher) { watcher.refreshWatch().catch(() => {}); watcher.refreshTape().catch(() => {}); watcher.refreshCalendar().catch(() => {}); } });
@@ -688,6 +691,8 @@ app.whenReady().then(() => {
   marketPulse.start();
   symbolIndex = new SymbolIndex({ fetchDoc, log });
   symbolIndex.start();
+  dayMovers = new DayMovers({ fetchJson, proxy: PROXY, symbols: () => symbolIndex.list, log, onChange: (x) => send('movers', x) });
+  dayMovers.start();
 
   const link = pendingLink || process.argv.find(a => String(a).startsWith('justhodl://'));
   if (link) handleDeepLink(link);
@@ -746,6 +751,7 @@ app.whenReady().then(() => {
       markets: () => marketPulse.state(),
       refreshMarkets: () => marketPulse.refresh(),
       symbols: () => symbolIndex.state(),
+      movers: () => dayMovers && dayMovers.state(),
       openPalette: (q) => openPalette('all', q || ''),
       paletteRows: () => palette && palette.webContents.executeJavaScript('[...document.querySelectorAll(".row")].slice(0, 12).map(r => ({ t: r.querySelector(".t").textContent, s: (r.querySelector(".s") || {}).textContent || "", k: r.querySelector(".badge").textContent }))'),
       choosePalette: (i) => palette && palette.webContents.executeJavaScript(`document.querySelector('.row[data-i="${i}"]').click()`),
@@ -754,4 +760,4 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); if (sectorBoard) sectorBoard.stop(); if (marketPulse) marketPulse.stop(); if (symbolIndex) symbolIndex.stop(); });
+app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); if (sectorBoard) sectorBoard.stop(); if (marketPulse) marketPulse.stop(); if (symbolIndex) symbolIndex.stop(); if (dayMovers) dayMovers.stop(); if (tabQuotes) tabQuotes.stop(); });

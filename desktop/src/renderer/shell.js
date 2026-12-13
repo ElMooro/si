@@ -867,9 +867,10 @@ function renderStatus() {
   const ix = S.index;
   const cls = S.source === 'live' ? 'live' : 'old';
   const src = { live: 'live', saved: 'saved copy', 'built-in': 'built-in copy', none: 'none' }[S.source] || S.source;
-  $('#st-index').innerHTML = ix ? `<span class="dot ${cls}"></span>Menu ${esc(src)}, built ${esc(ago(ix.generated_at))}` : 'Menu not loaded';
-  $('#st-index').title = ix ? `Menu index ${ix.generated_at}${ix.commit ? ' · ' + ix.commit.slice(0, 7) : ''}\nClick to refresh.` : '';
+  // 2026-12-13 (Khalid): the menu status text is gone from the bar; it lives in the version's hover text now.
   $('#st-version').textContent = 'v' + S.version;
+  $('#st-version').title = ix ? `Menu ${src}, built ${ago(ix.generated_at)} (${ix.generated_at}${ix.commit ? ' · ' + ix.commit.slice(0, 7) : ''})` : 'Menu not loaded';
+  renderPinned();
   const u = S.update || {};
   let uh = '';
   if (u.state === 'downloading') uh = `Downloading update ${u.percent ? Math.round(u.percent) + '%' : ''}`;
@@ -887,6 +888,27 @@ function fmtNum(v) {
 // the Fed and money markets, the dollar and fear and greed, every Watch reading, the alarm blocks, leverage and the
 // return outlook, then the site's market tape (indexes, crypto, gold, oil, inflation and the rest). Flashing readings
 // flash here too. It scrolls at an easy reading pace, stops under the pointer, and keeps its place when figures refresh.
+// The S&P 500 and the US 10-year stay pinned at the left of the bottom bar (Khalid, 2026-12-13), outside the scroll.
+function pinnedItems() {
+  const M = S.markets || {}, out = [];
+  const tone = (v) => (v == null ? '' : v > 0 ? 'up' : v < 0 ? 'dn' : '');
+  if (M.spx) out.push({ label: 'S&P 500', value: M.spx.last.toLocaleString([], { maximumFractionDigits: 1, minimumFractionDigits: 1 }), chg: sgnTxt(M.spx.chg && M.spx.chg.d), tone: tone(M.spx.chg && M.spx.chg.d), chart: M.spx.chart, tip: 'S&P 500, change on the day' });
+  if (M.us10y) out.push({ label: 'US 10Y', value: M.us10y.last.toFixed(2) + '%', chg: M.us10y.chg && M.us10y.chg.d != null ? sgnTxt(M.us10y.chg.d, 0, ' bp') : '', tone: tone(M.us10y.chg && M.us10y.chg.d), chart: M.us10y.chart, tip: 'US 10-year Treasury yield, change on the day in basis points' });
+  return out;
+}
+function tpHtml(it) {
+  if (it.head) return `<span class="tphd ${esc(it.head)}">${esc(it.label)}</span>`;
+  const go = it.chart ? ` data-chart="${esc(it.chart)}"` : it.href ? ` data-href="${esc(it.href)}"` : '';
+  const tw = it.toneWord ? ` tone-${esc(it.toneWord)}` : '';
+  const tip = [it.tip, it.chart ? 'Click to chart ' + it.chart + ' in a new tab' : it.href ? 'Click to open its page' : ''].filter(Boolean).join('\n');
+  return `<button class="tp${go ? ' go' : ''}${tw}${it.flash ? ' wflash wf' + it.flash + ' tpfl' : ''}"${go} title="${esc(tip)}"><span>${esc(it.label)}</span><b>${esc(String(it.value))}</b>${it.chg ? `<i class="${it.tone || ''}">${esc(it.chg)}</i>` : ''}</button>`;
+}
+function renderPinned() {
+  const el = $('#st-index');
+  if (!el) return;
+  const h = pinnedItems().map(tpHtml).join('');
+  if (el.innerHTML !== h) el.innerHTML = h;
+}
 const sgnTxt = (v, d = 2, unit = '%') => (v == null ? '' : (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toFixed(d) + unit);
 function tickerItems() {
   const out = [], seen = new Set();
@@ -894,6 +916,15 @@ function tickerItems() {
   const tone = (v) => (v == null ? '' : v > 0 ? 'up' : v < 0 ? 'dn' : '');
   const M = S.markets || {};
   const R = M.rates || {};
+  // S&P 500 and US 10Y are pinned at the left; the scroll opens with the day's top gainers and losers.
+  if (M.spx) seen.add('s&p 500');
+  if (M.us10y) seen.add('us 10y');
+  const mv = S.movers;
+  if (mv && (mv.up.length || mv.dn.length)) {
+    const one = (r) => add({ label: r.t, value: r.px.toFixed(2), chg: sgnTxt(r.chgPct), tone: r.chgPct > 0 ? 'up' : 'dn', chart: r.t, tip: `${r.n || r.t}: ${sgnTxt(r.chgPct)} on the day. Among the ${mv.of} largest US stocks, read ${new Date(mv.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.` });
+    if (mv.up.length) { out.push({ head: 'up', label: 'Top gainers today' }); mv.up.forEach(one); }
+    if (mv.dn.length) { out.push({ head: 'dn', label: 'Top losers today' }); mv.dn.forEach(one); }
+  }
   if (M.spx) add({ label: 'S&P 500', value: M.spx.last.toLocaleString([], { maximumFractionDigits: 1, minimumFractionDigits: 1 }), chg: sgnTxt(M.spx.chg && M.spx.chg.d), tone: tone(M.spx.chg && M.spx.chg.d), chart: M.spx.chart, tip: 'S&P 500, change on the day' });
   const rate = (label, x) => { if (x) add({ label, value: x.last.toFixed(2) + '%', chg: x.chg && x.chg.d != null ? sgnTxt(x.chg.d, 0, ' bp') : '', tone: tone(x.chg && x.chg.d), chart: x.chart, tip: label + ', change on the day in basis points' }); };
   rate('US 1M', R.us1m); rate('4W bill', R.us4w); rate('US 2Y', R.us2y);
@@ -942,13 +973,9 @@ const TICKER_PX_PER_S = 34;
 function renderTape() {
   const el = $('#st-tape');
   const items = tickerItems();
-  if (!items.length) { el.innerHTML = ''; S.tickerHtml = ''; return; }
-  const one = items.map(it => {
-    const go = it.chart ? ` data-chart="${esc(it.chart)}"` : it.href ? ` data-href="${esc(it.href)}"` : '';
-    const tw = it.toneWord ? ` tone-${esc(it.toneWord)}` : '';
-    const tip = [it.tip, it.chart ? 'Click to chart ' + it.chart + ' in a new tab' : it.href ? 'Click to open its page' : ''].filter(Boolean).join('\n');
-    return `<button class="tp${go ? ' go' : ''}${tw}${it.flash ? ' wflash wf' + it.flash + ' tpfl' : ''}"${go} title="${esc(tip)}"><span>${esc(it.label)}</span><b>${esc(String(it.value))}</b>${it.chg ? `<i class="${it.tone || ''}">${esc(it.chg)}</i>` : ''}</button>`;
-  }).join('<span class="tpsep">·</span>');
+  if (!items.length) { el.innerHTML = ''; S.tickerHtml = ''; renderPinned(); return; }
+  renderPinned();
+  const one = items.map(tpHtml).join('<span class="tpsep">·</span>');
   if (one === S.tickerHtml) return;
   S.tickerHtml = one;
   let frac = 0;
@@ -1071,7 +1098,6 @@ document.addEventListener('click', (e) => {
   if (tgt.closest('#menu-btn')) { jh.appMenu(); return; }
   if (tgt.closest('#collapse-btn')) { jh.setSidebar(!S.prefs.sidebarCollapsed); return; }
   if (tgt.closest('#restart-update')) { jh.installUpdate(); return; }
-  if (tgt.closest('#st-index')) { jh.refreshIndex(); return; }
 });
 document.addEventListener('auxclick', (e) => {
   if (e.button !== 1) return;
@@ -1155,7 +1181,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
 (async function boot() {
   const s = await jh.init();
   if (!s) return;
-  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts, brief: s.brief, boards: s.boards, sectors: s.sectors, markets: s.markets, stockRead: s.stockRead });
+  Object.assign(S, { index: s.index, source: s.indexSource, tabs: s.tabs, prefs: s.prefs, update: s.update, version: s.version, site: s.site, watch: s.watch, tape: s.tape, alerts: s.alerts, brief: s.brief, boards: s.boards, sectors: s.sectors, markets: s.markets, stockRead: s.stockRead, movers: s.movers });
   document.body.classList.toggle('mac', s.platform === 'darwin');
   $('#layout-1').innerHTML = JHIcon('layout1'); $('#layout-2').innerHTML = JHIcon('layout2'); $('#layout-4').innerHTML = JHIcon('layout4'); $('#chart-menu').innerHTML = JHIcon('tools');
   applyPrefs(); renderSidebar(); renderTabs(); renderStatus(); renderTape();
@@ -1164,6 +1190,7 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
   jh.onPrefs((p) => { const favChanged = JSON.stringify([p.favorites, p.favColors, p.favFilter, p.recent, p.workspaces]) !== JSON.stringify([S.prefs.favorites, S.prefs.favColors, S.prefs.favFilter, S.prefs.recent, S.prefs.workspaces]); S.prefs = p; applyPrefs(); if (favChanged) renderSidebar(); });
   jh.onWatch((w) => { S.watch = w; renderSidebar(); renderTape(); });
   jh.onTape((t) => { S.tape = t; renderTape(); });
+  jh.onMovers((m) => { S.movers = m; renderTape(); });
   jh.onAlerts((a) => { S.alerts = a; renderSidebar(); });
   jh.onBoards((b) => { S.boards = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
   jh.onStockRead((x) => { S.stockRead = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });

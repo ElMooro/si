@@ -477,3 +477,9 @@ body.side-collapsed .sr { display: none; }
 .tab .tq { margin-left: 6px; font-size: 10.5px; font-variant-numeric: tabular-nums; color: var(--tx2); white-space: nowrap; }
 .tab .tq .ar { font-size: 8px; margin-right: 2px; } .tab .tq .pc { margin-left: 4px; }
 .tab .tq.up .ar, .tab .tq.up .pc { color: #26b596; } .tab .tq.dn .ar, .tab .tq.dn .pc { color: #f2576a; }
+
+/* Pinned S&P 500 and US 10Y at the left of the bottom bar; headings for the day's movers in the scroll */
+#st-index { display: flex; align-items: center; gap: 2px; flex: none; padding-right: 6px; margin-right: 4px; border-right: 1px solid var(--line); cursor: default; }
+.tphd { flex: none; font-size: 10px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; padding: 0 4px 0 8px; }
+.tphd.up { color: #26b596; } .tphd.dn { color: #f2576a; }
+#st-index:empty { display: none; }
