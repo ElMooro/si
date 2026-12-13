@@ -19,7 +19,8 @@
   else if (root) { root.JHTopChart = api; api.boot(root); }
 })(typeof window !== 'undefined' ? window : this, function () {
   'use strict';
-  var VERSION = '1.0.0';
+  var VERSION = '1.0.1';
+  var S3 = 'https://justhodl-dashboard-live.s3.amazonaws.com/';
   var C = { ink: '#d1d4dc', dim: '#787b86', line: '#2a2e39', up: '#089981', down: '#f23645', blue: '#2962ff', amber: '#f5a524', teal: '#22ab94', violet: '#9c6ade' };
 
   function num(v) { return typeof v === 'number' && isFinite(v) ? v : null; }
@@ -471,7 +472,9 @@
 
   var cache = {};
   function load(win, key) {
-    if (!cache[key]) cache[key] = win.fetch('/' + key).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).catch(function () { return null; });
+    // the site's /data route first; the public bucket it mirrors if that route fails
+    var get = function (url) { return win.fetch(url).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }); };
+    if (!cache[key]) cache[key] = get('/' + key).catch(function () { return get(S3 + key); }).catch(function () { return null; });
     return cache[key];
   }
 
@@ -491,12 +494,15 @@
       var host = doc.createElement('section'); host.className = 'jtc'; host.setAttribute('data-jtc', VERSION);
       host.innerHTML = '<div class="jtc-grid"><div class="jtc-wait">Loading the chart...</div></div>';
       place(doc, host);
+      var st = win.__jhTopChartState = { version: VERSION, page: pageName(win), status: 'loading', docs: {} };
+      // a page that rebuilds its header after load can drop the section; put it back
+      var tries = 0, keep = win.setInterval(function () { if (++tries > 20) win.clearInterval(keep); if (!doc.contains(host) && st.status !== 'empty') { place(doc, host); st.replaced = (st.replaced || 0) + 1; } }, 1500);
       Promise.all(cfg.docs.map(function (k) { return load(win, k); })).then(function (list) {
-        var docs = {}; cfg.docs.forEach(function (k, i) { docs[k] = list[i]; });
+        var docs = {}; cfg.docs.forEach(function (k, i) { docs[k] = list[i]; st.docs[k] = list[i] ? 'read' : 'not read'; });
         var specs = [];
-        try { specs = cfg.build(docs) || []; } catch (e) { specs = []; }
-        if (!specs.length) { host.parentNode && host.parentNode.removeChild(host); return; }
-        draw(win, host, specs);
+        try { specs = cfg.build(docs) || []; } catch (e) { specs = []; st.error = String(e && e.message || e).slice(0, 160); }
+        if (!specs.length) { st.status = 'empty'; win.clearInterval(keep); host.parentNode && host.parentNode.removeChild(host); return; }
+        try { draw(win, host, specs); st.status = 'drawn'; st.cards = specs.length; } catch (e) { st.status = 'draw failed'; st.error = String(e && e.message || e).slice(0, 160); }
         var rt; win.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { draw(win, host, specs); }, 200); });
       });
     }

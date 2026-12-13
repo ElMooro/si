@@ -26,7 +26,7 @@ NAME = "ops_7702_top_charts_live_proof"
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 PAGES = ["sp500.html", "analyst-actions.html", "activist-filings.html", "earnings.html", "insider-clusters.html", "supply-chain.html",
          "yield-curve.html", "options.html", "bonds.html", "credit-before-equity.html", "13f.html", "alerts.html"]
-LOOK = """() => { const h = document.querySelector('.jtc'); if (!h) return { has: false };
+LOOK = """() => { const h = document.querySelector('.jtc'); if (!h) return { has: false, state: window.__jhTopChartState || null, hooked: !!window.__jhTopChartHook, kit: !!window.JHTopChart };
   const cards = [...h.querySelectorAll('.jtc-card')], r = h.getBoundingClientRect();
   const tables = [...document.querySelectorAll('table')].filter(t => !h.contains(t) && t.getBoundingClientRect().height > 20);
   const firstTable = tables.length ? tables[0].getBoundingClientRect().top + scrollY : null;
@@ -75,7 +75,7 @@ def main():
                 except Exception as e:  # noqa: BLE001
                     seen[key] = "ERROR " + str(e)[:160]
             kit, hook, tv = seen["kit"], seen["hook"], seen["tv"]
-            if "JHTopChart" in kit and "__jhTopChartHook" in hook:
+            if "1.0.1" in kit and "JHTopChart" in kit and "__jhTopChartHook" in hook:
                 ok = True
                 break
             time.sleep(20)
@@ -117,6 +117,8 @@ def main():
                 secs = time.time() - t0
                 page.wait_for_timeout(1500)
                 x = look(page) or x
+                if not x.get("has"):
+                    r.log("%s: no section; kit loaded %s, hook %s, state %s" % (pg, x.get("kit"), x.get("hooked"), x.get("state")))
                 r.log("%s: %s cards, %s drawn, %.1f s; top at %s px, first table at %s px; %s px tall" % (pg, x.get("cards"), x.get("drawn"), secs, x.get("top"), x.get("firstTable"), x.get("height")))
                 for rd in x.get("reads") or []:
                     r.log("   " + rd[:300])
