@@ -9,7 +9,7 @@ hold that stock, its etf or just the sp500"; retail buying or selling read from 
 
 Reads only what the platform already keeps, plus Wikipedia page views (free, Wikimedia's public API):
   data/smart-money-footprints/stocks.json        universe, sector, industry, market value, smart money verdict
-  data/warm/fundamentals-history/t/<T>.json.gz    the company's filed quarters (shares, revenue, EPS, cash flow)
+  the fundamentals history bank (fundamentals_read) the company's filed quarters (shares, revenue, EPS, cash flow)
   data/warm/polygon-full/eod/<T>.json.gz          daily closes, split-adjusted (stocks, the funds and SPY)
   data/share-flows-desk/table.json                share count change (fallback), buybacks
   data/sp500.json                                 S&P 500 combined P/E, P/S, growth
@@ -32,6 +32,7 @@ import time
 import urllib.parse
 import urllib.request
 
+import fundamentals_read
 import sc_core as C
 from price_bank import bank_symbol
 
@@ -44,7 +45,7 @@ INDUSTRIES = ROOT + "/industries.json"
 WIKI_BANK = ROOT + "/_wiki.json.gz"
 STATE = ROOT + "/_state.json"
 SMART = "data/smart-money-footprints/stocks.json"
-FH = "data/warm/fundamentals-history/t/%s.json.gz"
+FH = fundamentals_read.COMPANY
 EOD = "data/warm/polygon-full/eod/%s.json.gz"
 FLOWS = "data/share-flows-desk/table.json"
 SP500 = "data/sp500.json"
@@ -464,7 +465,7 @@ def gather(s3, today, limit=None, wiki=True, log=print, threads=48):
             out["err"] = "px %s" % e
         if t not in funds:
             try:
-                out["fh"] = _get(s3, FH % t, gz=True)
+                out["fh"] = fundamentals_read.load(s3, BUCKET, t)
             except Exception as e:  # noqa: BLE001
                 out["err"] = "fh %s" % e
         return t, out

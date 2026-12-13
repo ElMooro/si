@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-const src = fs.readFileSync(path.join(__dirname, '../src/renderer/shell.js'), 'utf8');
+const src = fs.readFileSync(path.join(__dirname, '../src/renderer/shell.js'), 'utf8').replace(/\r\n/g, '\n');
 function grab(name) {
   const i = src.indexOf(name);
   assert.ok(i >= 0, name);

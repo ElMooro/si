@@ -38,7 +38,7 @@ def fh_doc(shares, rev, eps, ni, ocf=None, capex=None, n=None):
     if ocf:
         items["operating_cash_flow"] = {"q": cellsv(ocf)}
         items["capex"] = {"q": cellsv(capex)}
-    return {"quarters": qs, "items": items, "metrics": {"q": {}}}
+    return {"schema": "fundamentals-history.v1", "years": [], "quarters": qs, "items": items, "metrics": {"q": {}}}
 
 
 # ---------------------------------------------------------------- share counts
