@@ -309,6 +309,21 @@ class T(unittest.TestCase):
         self.assertIn("lib:sec-midas/all.cancel_to_trade", r)
         self.assertNotIn("lib:sec-midas/ex-nyse.littrades", r)        # one point is not a series
 
+    def test_finra(self):
+        fs = FakeS3()
+        fs.o["data/finra-agg/series.json.gz"] = gz({"datasets": {"regShoDaily": {"rows": 3}}, "series": [
+            {"id": "regsho.all.short_share", "name": "Daily short sale volume (Reg SHO) - All: Short share of reported volume", "unit": "%",
+             "freq": "D", "cat": "regsho", "cat_name": "Daily short sale volume (Reg SHO)", "obs": [["2026-08-03", 25.0], ["2026-08-04", 50.0]]}]})
+        E = engine(fs)
+        import adapters as A
+        sys.modules.pop("adapters", None)
+        import adapters as A2
+        A.ADAPTERS["finra"] = A2.ADAPTERS["finra"]
+        out = E.lambda_handler({"providers": ["finra"]})
+        self.assertEqual(out["built"], ["finra"], out)
+        r = {x[0]: x for x in fs.j("data/library/x/finra/list.json.gz")["rows"]}
+        self.assertIn("lib:finra/regsho.all.short_share", r)
+
     def test_census_tables(self):
         sys.modules.pop("adapters", None)
         import adapters as A

@@ -874,3 +874,30 @@ def sec_midas():
 
 
 ADAPTERS["sec-midas"] = dict(sec_midas(), need=120)
+
+
+FINRA_SERIES = "data/finra-agg/series.json.gz"
+
+
+def finra_agg():
+    def sig(ctx):
+        return ctx.head(FINRA_SERIES)
+
+    def build(ctx):
+        doc = _gunzip_json(ctx.get_bytes(FINRA_SERIES)) or {}
+        out = []
+        for s in doc.get("series") or []:
+            o = P.clean_obs(s.get("obs") or [])
+            if len(o) < 2:
+                continue
+            out.append({"id": s["id"], "name": s["name"], "unit": s.get("unit"), "freq": s.get("freq") or "M",
+                        "cat": s.get("cat") or "other", "cat_name": s.get("cat_name") or "Other", "obs": o})
+        ds = doc.get("datasets") or {}
+        note = ("FINRA's public OTC market data added up across every issue: weekly and monthly off-exchange and ATS (dark pool) "
+                "shares and trades by summary type and NMS tier, daily Reg SHO short sale volume with its short share, short interest "
+                "with days to cover, and block trading. %d datasets; summary types are kept apart so no trade is counted twice." % len(ds))
+        return {"series": out, "note": note}
+    return {"name": "FINRA - OTC market data", "sig": sig, "build": build}
+
+
+ADAPTERS["finra"] = dict(finra_agg(), need=120)
