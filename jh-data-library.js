@@ -17,7 +17,7 @@
   else root.JHDataLibrary = api;
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  var VERSION = '1.2.0';
+  var VERSION = '1.2.1';
   var PROXY = 'https://justhodl-data-proxy.raafouis.workers.dev';
   var LIB = 'data/library/';
   var C = { line: '#F0B429', up: '#5cc8a8', down: '#e07a6a', grid: '#2B2820', dim: '#8a836f', txt: '#e8e2d4' };
@@ -390,14 +390,34 @@
       }).catch(function (e) { list.innerHTML = status('This dataset could not open just now (' + esc(e.message) + '). Try again in a minute; the first open of a large dataset can take a while.', true); });
     }
 
+    function fileLabel(k) {
+      var base = String(k).split('/').pop().replace(/\.(json|jsonl|csv|txt|zip|xlsx?|parquet)(\.gz)?$/i, '').replace(/\.gz$/i, '');
+      return base.replace(/__/g, ' / ').replace(/[_-]+/g, ' ').replace(/([a-z])([A-Z])/g, '$1 $2').trim() || k;
+    }
+    function mb(b) { return isNum(b) ? (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB') : '–'; }
     function filesView() {
       var h = head, list = doc.getElementById('dl-list');
       list.innerHTML = '<h2>What JustHodl keeps from ' + esc(h.name) + '</h2>' +
         status('This provider’s data is kept as ' + (h.files ? n0(h.files) + ' stored files' : 'stored files') + (h.mb ? ' (' + n0(h.mb) + ' MB)' : '') + ', read by the engines below, not yet as separate series you can chart one by one. ' +
           '<a href="/provider.html?p=' + encodeURIComponent(S.p) + '">Open the stored files</a>' + ((h.desks || []).length ? ' or the desk page above.' : '.')) +
+        '<div id="dl-files"></div>' +
         ((h.engines || []).length ? '<h2>Engines that read it</h2><div class="dl-catgrid">' + h.engines.map(function (e) {
           return '<a class="dl-card" href="/engine.html?e=' + encodeURIComponent(e) + '"><div class="dl-cn">' + esc(e) + '</div></a>';
         }).join('') + '</div>' : '') + (h.note ? '<p class="dl-fine">' + esc(h.note) + '</p>' : '');
+      var box = doc.getElementById('dl-files');
+      fetchJSON('/data/providers/' + encodeURIComponent(S.p) + '.json').catch(function () {
+        return fetchJSON('https://justhodl.ai/data/providers/' + encodeURIComponent(S.p) + '.json');
+      }).then(function (j) {
+        var keys = (j && j.keys) || [];
+        if (!keys.length) return;
+        var shown = keys.slice(0, 60);
+        box.innerHTML = '<h2>Its files, largest first</h2><div class="dl-scroll"><table class="dl-table"><thead><tr><th class="l">File</th><th>Size</th><th>Updated</th><th>Read by</th></tr></thead><tbody>' +
+          shown.map(function (k) {
+            return '<tr><td class="l"><div class="dl-t">' + esc(fileLabel(k.key)) + '</div><div class="dl-id">' + esc(k.key) + '</div></td><td>' + esc(mb(k.bytes)) + '</td><td>' +
+              esc(ago(k.age_h)) + '</td><td>' + esc((k.engines || []).join(', ') || '–') + '</td></tr>';
+          }).join('') + '</tbody></table></div>' +
+          (keys.length > shown.length || (j.n_pages || 0) > 0 ? '<p class="dl-fine">' + n0(j.n_keys || keys.length) + ' files in all. <a href="/provider.html?p=' + encodeURIComponent(S.p) + '">See every file</a>.</p>' : '');
+      }).catch(function () { /* the provider catalogue may not list this provider; the link above still works */ });
     }
 
     if (S.p) provider(); else home();
