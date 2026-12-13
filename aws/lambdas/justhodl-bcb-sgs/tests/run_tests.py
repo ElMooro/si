@@ -125,6 +125,8 @@ class BCB(unittest.TestCase):
         busy = {"soft": 5, "tried_at": "2026-12-13T11:00:00+00:00"}          # a busy answer an hour ago: wait
         self.assertIsNone(E.plan(busy, t, today))
         self.assertEqual(E.plan(dict(busy, tried_at="2026-12-13T09:00:00+00:00"), t, today), ("whole", None))
+        parked_busy = {"tries": 3, "err": "SGS 433 answered 503", "tried_at": "2026-12-13T08:00:00+00:00"}   # 1.0.0 record
+        self.assertEqual(E.plan(parked_busy, t, today), ("whole", None))
         self.assertTrue(E.TRANSIENT_RE.search("SGS 11 answered 503 for 2020-01-01..2026-12-13"))
         self.assertFalse(E.TRANSIENT_RE.search("SGS 4151 sent something that is not a series"))
 

@@ -229,10 +229,11 @@ def plan(rec, t, today):
 
     A busy answer (429, 5xx, a timeout) is not counted against the series: it is asked again two hours later; only a real
     refusal or a reply that is not a series counts toward the three tries that park a series for a week."""
-    if rec.get("soft") and rec.get("tried_at") and (t - datetime.fromisoformat(rec["tried_at"])).total_seconds() < 2 * 3600:
+    busy = rec.get("soft") or TRANSIENT_RE.search(rec.get("err") or "")     # also records from 1.0.0, which counted busy answers as tries
+    if busy and rec.get("tried_at") and (t - datetime.fromisoformat(rec["tried_at"])).total_seconds() < 2 * 3600:
         return None
     if not rec.get("n"):
-        if rec.get("tries", 0) >= 3 and rec.get("tried_at") and (t - datetime.fromisoformat(rec["tried_at"])).days < 7:
+        if rec.get("tries", 0) >= 3 and not busy and rec.get("tried_at") and (t - datetime.fromisoformat(rec["tried_at"])).days < 7:
             return None
         return ("whole", None)
     fetched = datetime.fromisoformat(rec["fetched_at"]) if rec.get("fetched_at") else None
