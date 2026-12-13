@@ -483,3 +483,4 @@ body.side-collapsed .sr { display: none; }
 .tphd { flex: none; font-size: 10px; font-weight: 600; letter-spacing: .02em; text-transform: uppercase; padding: 0 4px 0 8px; }
 .tphd.up { color: #26b596; } .tphd.dn { color: #f2576a; }
 #st-index:empty { display: none; }
+#st-page:empty { display: none; }
