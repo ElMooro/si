@@ -406,6 +406,31 @@ class T(unittest.TestCase):
         self.assertEqual((ext[0]["first"], ext[0]["last"], ext[0]["n"]), ("1997-01-02", "1997-01-03", 2))
         self.assertIn("SONIA", ext[0]["name"])
 
+    def test_nyfed_markets(self):
+        fs = FakeS3()
+        H = "data/warm/nyfed-markets/"
+        fs.o[H + "hist/rates_sofr.json.gz"] = gz({"payload": {"refRates": [
+            {"effectiveDate": "2026-12-09", "percentRate": 4.1, "percentPercentile99": 4.3, "volumeInBillions": 3000},
+            {"effectiveDate": "2026-12-10", "percentRate": 4.15, "percentPercentile99": 4.23, "volumeInBillions": 3303}]}})
+        fs.o[H + "hist/repo_ops.json.gz"] = gz({"payload": {"repo": {"operations": [
+            {"operationDate": "2026-12-10", "operationType": "Reverse Repo", "totalAmtAccepted": 2.0e9, "totalAmtSubmitted": 2.0e9},
+            {"operationDate": "2026-12-11", "operationType": "Reverse Repo", "totalAmtAccepted": 1.0e9, "totalAmtSubmitted": 1.0e9}]}}})
+        fs.o[H + "pd-all.csv.gz"] = gzip.compress(b'"As Of Date","Time Series","Value (millions)"\n"2026-12-02","PDFTD-CS","5"\n'
+                                                  b'"2026-11-25","PDFTD-CS","4"\n"2026-11-25","PDOLD","*"\n')
+        fs.o[H + "pd-catalog.json.gz"] = gz({"timeseries": [{"keyid": "PDFTD-CS", "description": "CORPORATE SECURITIES: FAILS TO DELIVER."}]})
+        E = engine(fs)
+        sys.modules.pop("adapters", None)
+        import adapters as A2
+        res = A2.ADAPTERS["nyfed"]["build"](E.Ctx())
+        by = {x["id"]: x for x in res["series"]}
+        self.assertEqual(by["rates.sofr.p99"]["obs"], [["2026-12-09", 4.3], ["2026-12-10", 4.23]])
+        self.assertEqual(by["ops.rrp.accepted"]["obs"], [["2026-12-10", 2.0], ["2026-12-11", 1.0]])
+        self.assertEqual(by["pd.PDFTD-CS"]["obs"], [["2026-11-25", 4.0], ["2026-12-02", 5.0]])
+        self.assertEqual(by["pd.PDFTD-CS"]["cat"], "pd-fails")
+        self.assertNotIn("pd.PDOLD", by)
+        ext = {x["id"]: x for x in res["ext"]}
+        self.assertEqual((ext["nyfed:sofr"]["first"], ext["nyfed:sofr"]["n"]), ("2026-12-09", 2))
+
     def test_census_tables(self):
         sys.modules.pop("adapters", None)
         import adapters as A

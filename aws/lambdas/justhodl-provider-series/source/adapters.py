@@ -1219,3 +1219,237 @@ def boe():
 
 
 ADAPTERS["boe"] = dict(boe(), need=300)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# New York Fed (markets.newyorkfed.org, banked by justhodl-nyfed-markets-full under data/warm/nyfed-markets/): every
+# primary dealer statistics series since 1998 (one CSV, all series breaks, named from the NY Fed's own catalog), the five
+# reference rates with their percentiles and volumes, repo and reverse repo operations, agency MBS and Treasury
+# operations, dollar liquidity swaps by central bank, and SOMA holdings. The ten reference-rate ids the platform already
+# serves (nyfed:sofr ...) stay listed as they are.
+# ---------------------------------------------------------------------------------------------------------------------
+NYM = "data/warm/nyfed-markets/"
+NY_RATES = (("sofr", "Secured Overnight Financing Rate (SOFR)"), ("bgcr", "Broad General Collateral Rate (BGCR)"),
+            ("tgcr", "Tri-Party General Collateral Rate (TGCR)"), ("effr", "Effective Federal Funds Rate (EFFR)"),
+            ("obfr", "Overnight Bank Funding Rate (OBFR)"))
+NY_RATE_FIELDS = (("percentRate", "rate", "", "Percent"), ("percentPercentile1", "p1", ", 1st percentile", "Percent"),
+                  ("percentPercentile25", "p25", ", 25th percentile", "Percent"),
+                  ("percentPercentile75", "p75", ", 75th percentile", "Percent"),
+                  ("percentPercentile99", "p99", ", 99th percentile", "Percent"),
+                  ("volumeInBillions", "volume", " volume", "Billions of US dollars"))
+NY_SOMA = (("total", "Total"), ("bills", "Treasury bills"), ("notesbonds", "Treasury notes and bonds"),
+           ("tips", "Treasury inflation-protected securities (TIPS)"), ("tipsInflationCompensation", "TIPS inflation compensation"),
+           ("frn", "Treasury floating rate notes"), ("mbs", "Agency mortgage-backed securities"),
+           ("cmbs", "Agency commercial mortgage-backed securities"), ("agencies", "Agency debt"))
+
+
+def _nyf(v):
+    try:
+        x = float(str(v).replace(",", ""))
+    except (TypeError, ValueError):
+        return None
+    return x if x == x else None
+
+
+def _ny_slug(t):
+    return _re.sub(r"[^a-z0-9]+", "-", str(t).lower()).strip("-")[:40] or "x"
+
+
+def _ny_pd_cat(desc):
+    d = (desc or "").upper()
+    if "FAIL" in d:
+        return "pd-fails", "Primary dealers: fails to deliver and receive"
+    if "FINANC" in d or "SECURITIES IN" in d or "SECURITIES OUT" in d or "REVERSE REPURCHASE" in d or "REPURCHASE" in d:
+        return "pd-financing", "Primary dealers: financing (repo, reverse repo, securities borrowed and lent)"
+    if "TRANSACTION" in d or "TRADING" in d or "VOLUME" in d:
+        return "pd-transactions", "Primary dealers: transactions"
+    if "SETTLEMENT" in d or "FORWARD" in d or "FUTURE" in d:
+        return "pd-forwards", "Primary dealers: futures, forwards and settlement"
+    if "POSITION" in d or "LONG" in d or "SHORT" in d:
+        return "pd-positions", "Primary dealers: positions"
+    return "pd-other", "Primary dealers: other statistics"
+
+
+def _ny_daily(acc, key, day, val):
+    if day and val is not None:
+        acc.setdefault(key, {})
+        acc[key][day] = acc[key].get(day, 0.0) + val
+
+
+def nyfed():
+    def sig(ctx):
+        return _keys_sig(ctx, [NYM + "pd-all", NYM + "pd-catalog", NYM + "hist/", NYM + "soma_summary"], (".gz",))
+
+    def hist(ctx, fam):
+        try:
+            d = ctx.get_json(NYM + "hist/%s.json.gz" % fam)
+        except Exception:  # noqa: BLE001
+            return None
+        return (d or {}).get("payload") or None
+
+    def build(ctx):
+        out, ext = [], []
+
+        def add(sid, name, unit, freq, cat, cat_name, by_day, scale=1.0, digits=4):
+            obs = [[d, round(v * scale, digits)] for d, v in sorted(by_day.items()) if v is not None]
+            if len(obs) >= 2:
+                out.append({"id": sid, "name": name, "unit": unit, "freq": freq, "cat": cat, "cat_name": cat_name, "obs": obs})
+
+        # reference rates, with percentiles and volume -----------------------------------------------------------
+        for rid, rname in NY_RATES:
+            p = hist(ctx, "rates_" + rid) or {}
+            rows = p.get("refRates") or []
+            cols = {f: {} for f, *_ in NY_RATE_FIELDS}
+            for r in rows:
+                day = str(r.get("effectiveDate") or "")[:10]
+                for f, *_ in NY_RATE_FIELDS:
+                    v = _nyf(r.get(f))
+                    if day and v is not None:
+                        cols[f][day] = v
+            for f, short, suffix, unit in NY_RATE_FIELDS:
+                add("rates.%s.%s" % (rid, short), rname + suffix, unit, "D", "rates", "Reference rates (with percentiles and volume)",
+                    cols[f], digits=4)
+            for f, legacy in (("percentRate", "nyfed:%s" % rid), ("volumeInBillions", "nyfed:%s:volume" % rid)):
+                days = sorted(cols[f])
+                if days:
+                    ext.append({"id": legacy, "name": rname + (" volume ($bn)" if "volume" in legacy else ""),
+                                "unit": "$bn" if "volume" in legacy else "Percent", "freq": "D", "first": days[0], "last": days[-1],
+                                "n": len(days), "cat": "rates", "cat_name": "Reference rates (with percentiles and volume)"})
+
+        # repo and reverse repo operations ----------------------------------------------------------------------
+        p = hist(ctx, "repo_ops") or {}
+        acc = {}
+        for op in (p.get("repo") or {}).get("operations") or []:
+            day = str(op.get("operationDate") or "")[:10]
+            kind = "rrp" if "reverse" in str(op.get("operationType") or "").lower() else "repo"
+            _ny_daily(acc, kind + ".accepted", day, _nyf(op.get("totalAmtAccepted")))
+            _ny_daily(acc, kind + ".submitted", day, _nyf(op.get("totalAmtSubmitted")))
+            for dt in op.get("details") or []:
+                st = str(dt.get("securityType") or "")
+                if st:
+                    _ny_daily(acc, "%s.accepted.%s" % (kind, _ny_slug(st)), day, _nyf(dt.get("amtAccepted")))
+                    acc.setdefault("_names", {})["%s.accepted.%s" % (kind, _ny_slug(st))] = st
+        names = acc.pop("_names", {})
+        for k in sorted(acc):
+            kind, what = k.split(".")[0], k.split(".")[1]
+            label = "Reverse repo operations" if kind == "rrp" else "Repo operations"
+            extra = (", " + names[k]) if k in names else ""
+            add("ops.%s" % k, "%s: amount %s%s (all operations that day)" % (label, what, extra), "Billions of US dollars", "D",
+                "repo-ops", "Repo and reverse repo operations", acc[k], scale=1e-9, digits=3)
+
+        # agency MBS and Treasury outright operations ---------------------------------------------------------------
+        p = hist(ctx, "ambs_ops") or {}
+        acc = {}
+        for op in (p.get("ambs") or {}).get("auctions") or []:
+            day = str(op.get("operationDate") or "")[:10]
+            dirn = "purchases" if str(op.get("operationDirection") or "").upper() == "P" else "sales"
+            v = _nyf(op.get("totalAcceptedCurrFace")) or _nyf(op.get("totalAmtAcceptedPar")) or _nyf(op.get("totalAcceptedOrigFace"))
+            _ny_daily(acc, dirn, day, v)
+        for k in sorted(acc):
+            add("ops.ambs.%s" % k, "Agency MBS operations: %s accepted (current face)" % k, "Billions of US dollars", "D",
+                "outright-ops", "Agency MBS and Treasury operations", acc[k], scale=1e-9, digits=3)
+        p = hist(ctx, "tsy_ops") or {}
+        acc, names = {}, {}
+        for op in (p.get("treasury") or {}).get("auctions") or []:
+            day = str(op.get("operationDate") or "")[:10]
+            v = _nyf(op.get("totalParAmtAccepted"))
+            dirn = "purchases" if str(op.get("operationDirection") or "").upper() == "P" else "sales"
+            _ny_daily(acc, dirn, day, v)
+            t = str(op.get("operationType") or "")
+            if t:
+                names[_ny_slug(t)] = t
+                _ny_daily(acc, "type." + _ny_slug(t), day, v)
+        for k in sorted(acc):
+            nm = ("Treasury operations: %s accepted (par)" % k) if not k.startswith("type.") else \
+                ("Treasury operations: %s, accepted (par)" % names[k[5:]])
+            add("ops.tsy.%s" % k, nm, "Billions of US dollars", "D", "outright-ops", "Agency MBS and Treasury operations", acc[k],
+                scale=1e-9, digits=3)
+
+        # central bank liquidity swaps: drawn each day and outstanding ------------------------------------------------
+        p = hist(ctx, "fxs_all") or {}
+        drawn, events, cps = {}, {}, {}
+        for op in (p.get("fxSwaps") or {}).get("operations") or []:
+            cp = str(op.get("counterparty") or "").strip()
+            amt = _nyf(op.get("amount"))
+            td, sd, md = (str(op.get(x) or "")[:10] for x in ("tradeDate", "settlementDate", "maturityDate"))
+            if not cp or amt is None or not sd:
+                continue
+            c = _ny_slug(cp)
+            cps[c] = cp
+            for key in (c, "all"):
+                _ny_daily(drawn, key, td or sd, amt)
+                events.setdefault(key, []).append((sd, amt))
+                if md:
+                    events[key].append((md, -amt))
+        for c in sorted(events, key=lambda x: (x != "all", x)):
+            nm = "all central banks" if c == "all" else cps[c]
+            run, by = 0.0, {}
+            today = __import__("datetime").datetime.utcnow().strftime("%Y-%m-%d")
+            for day, amt in sorted(events[c]):
+                run += amt
+                if day <= today:                            # scheduled maturities after today are not history yet
+                    by[day] = max(0.0, run)
+            add("swaps.%s.outstanding" % c, "Dollar liquidity swaps outstanding: %s" % nm, "Billions of US dollars", "D", "swaps",
+                "Central bank liquidity swaps", by, scale=1e-9, digits=3)
+            add("swaps.%s.drawn" % c, "Dollar liquidity swaps drawn: %s (by trade date)" % nm, "Billions of US dollars", "D", "swaps",
+                "Central bank liquidity swaps", drawn.get(c) or {}, scale=1e-9, digits=3)
+
+        # SOMA holdings (weekly) -----------------------------------------------------------------------------------
+        try:
+            sd = (ctx.get_json(NYM + "soma_summary.json.gz") or {}).get("payload") or {}
+        except Exception:  # noqa: BLE001
+            sd = {}
+        rows = (sd.get("soma") or {}).get("summary") or []
+        for f, nm in NY_SOMA:
+            by = {str(r.get("asOfDate"))[:10]: _nyf(r.get(f)) for r in rows if r.get("asOfDate")}
+            by = {d: v for d, v in by.items() if v is not None}
+            add("soma.%s" % f, "Fed System Open Market Account holdings: %s" % nm, "Billions of US dollars", "W", "soma",
+                "SOMA holdings (Fed balance sheet securities)", by, scale=1e-9, digits=3)
+
+        # primary dealer statistics: every series in the NY Fed's all-series CSV -----------------------------------------
+        desc = {}
+        try:
+            for r in (ctx.get_json(NYM + "pd-catalog.json.gz") or {}).get("timeseries") or []:
+                if r.get("keyid"):
+                    desc[str(r["keyid"])] = _re.sub(r"\s+", " ", str(r.get("description") or "")).strip(" .")
+        except Exception:  # noqa: BLE001
+            pass
+        pd_series = {}
+        try:
+            raw = _gunzip(ctx.get_bytes(NYM + "pd-all.csv.gz"))
+        except Exception:  # noqa: BLE001
+            raw = None
+        if raw:
+            for line in raw.decode("utf-8", "replace").splitlines()[1:]:
+                parts = [x.strip().strip('"') for x in line.split(",")]
+                if len(parts) < 3:
+                    continue
+                v = _nyf(parts[2])
+                if v is None or len(parts[0]) != 10:
+                    continue
+                pd_series.setdefault(parts[1], {})[parts[0]] = v
+        for key in sorted(pd_series):
+            by = pd_series[key]
+            d0 = desc.get(key)
+            if d0:
+                cat, cat_name = _ny_pd_cat(d0)
+                nm = "Primary dealers: %s (%s)" % (d0[:220], key)
+            else:
+                cat, cat_name = "pd-earlier", "Primary dealers: earlier reporting forms (series no longer published)"
+                nm = "Primary dealers: series %s, earlier reporting form (%s to %s)" % (key, min(by)[:4], max(by)[:4])
+            obs = [[d, v] for d, v in sorted(by.items())]
+            if len(obs) >= 2:
+                out.append({"id": "pd.%s" % key, "name": nm, "unit": "Millions of US dollars", "freq": "W", "cat": cat,
+                            "cat_name": cat_name, "obs": obs})
+
+        n_pd = sum(1 for s in out if s["id"].startswith("pd."))
+        note = ("New York Fed markets data: every primary dealer statistics series since 1998 (%d series, named from the NY Fed's "
+                "catalog; positions, financing, fails and transactions), the five reference rates with percentiles and volumes, "
+                "repo and reverse repo operations, agency MBS and Treasury operations, dollar liquidity swaps by central bank, and "
+                "SOMA holdings, read from markets.newyorkfed.org." % n_pd)
+        return {"series": out, "ext": ext, "note": note}
+
+    return {"name": "New York Fed", "sig": sig, "build": build}
+
+
+ADAPTERS["nyfed"] = dict(nyfed(), need=200)
