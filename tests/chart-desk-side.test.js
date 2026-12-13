@@ -104,5 +104,5 @@ test('search and chart icons share one line, the tabs sit on their own line unde
   assert.ok(SIDE.includes('t.id = "jh-tabs-tog"') && SIDE.includes('"jh-tabs-line"') && SIDE.includes('html.jh-notabs body #tabbar'));
   assert.ok(SIDE.includes('["chart-data-sources", "jh-imp-btn", "jh-ds-pro"]'), 'Data and File slots in the Pages group');
   assert.ok(SIDE.includes('place(file, "jh-imp-btn")'), 'the File button is moved, keeping its handler');
-  assert.ok(AIDESK.includes('/jh-chart-desk-side.js?v=4'), 'the loader address is bumped');
+  assert.ok(AIDESK.includes('/jh-chart-desk-side.js?v=5'), 'the loader address is bumped');
 });

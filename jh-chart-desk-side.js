@@ -100,7 +100,8 @@
     "#tfbar #tv-symwrap .tv-iconbtn{padding:0;color:var(--fg,#d1d4dc)}" +
     "#tfbar #tv-symwrap label.tab-search{padding:0 10px}" +
     "#tfbar #tv-symwrap.searching{min-width:min(460px,92vw)}" +
-    "#tfbar #tv-symwrap #jh-ah-unpin{margin:auto 2px;height:30px}" +
+    "#tfbar #tv-symwrap #jh-ah-unpin{margin:auto 2px;height:30px;font-size:0;padding:0 9px}" +
+    "#tfbar #tv-symwrap #jh-ah-unpin::before{content:\"\\2922\";font-size:15px}" + /* icon only, so the bar fits one line on a 1440 px screen; its tooltip still says Full page */
     "#tfbar #tv-symwrap #jh-tabs-tog{height:30px;padding:0 9px;font-size:12px;border:1px solid var(--line,#2a2e39);border-radius:4px;color:var(--mut,#787b86);background:none;cursor:pointer;flex:none}" +
     "#tfbar #tv-symwrap #jh-tabs-tog.on{color:var(--fg,#d1d4dc);border-color:" + ORANGE + "}" +
     "html.jh-notabs body #tabbar,html.jh-fs body #tabbar{display:none!important}";
