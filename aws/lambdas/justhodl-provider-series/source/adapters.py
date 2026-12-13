@@ -476,12 +476,136 @@ ADAPTERS["hk-data"] = files_adapter("Hong Kong statistics", prefixes=["data/warm
                                     note="Hong Kong government open data the platform keeps (trade and Census and Statistics tables).")
 ADAPTERS["cl-datos"] = files_adapter("Chile open data", prefixes=["data/warm/asia-trade/cl/"], suffixes=(".csv.gz", ".csv"),
                                      note="Chile's open data tables the platform keeps (mining and trade by country, yearly).")
-ADAPTERS["chicagofed"] = files_adapter("Chicago Fed", files=[("data/warm/fred-canary/nfci.csv.gz", "National financial conditions")],
-                                       note="Chicago Fed National Financial Conditions Index and its parts, weekly since 1971.")
-ADAPTERS["atlantafed"] = files_adapter("Atlanta Fed", files=[("data/warm/fred-canary/atlanta-gdpnow.csv.gz", "GDPNow")], units={"gdpnow": "Percent, annual rate"},
-                                       note="Atlanta Fed GDPNow estimate of real GDP growth for each quarter.")
-ADAPTERS["clevelandfed"] = files_adapter("Cleveland Fed", files=[("data/warm/fred-canary/cleveland-model.csv.gz", "Yield curve model")],
-                                         note="The yield-curve recession model inputs the platform keeps (recession probability, 10-year less 3-month spread).")
+# ---- regional Federal Reserve Banks (v1.6.x): each bank's own series, wherever the platform can open them
+# Two places hold them: FRED, which hosts many regional Fed series (named by an FRB<bank> suffix or prefix, or by the bank in the
+# title), listed from the platform's FRED catalogue (data/warm/fred-catalog/series-meta/); and the reviewed regional Fed
+# directory (regionalfed:<dataset>:<key>, read straight from each bank's site), kept by the data library.  Rows point at those
+# ids (ext rows), so the chart opens them through their own resolvers; nothing is copied.
+RF_BANKS = {"ATL": "Atlanta", "CLE": "Cleveland", "DAL": "Dallas", "PHI": "Philadelphia", "NY": "New York", "RIC": "Richmond",
+            "SF": "San Francisco", "STL": "St. Louis", "MIN": "Minneapolis", "BOS": "Boston", "CHI": "Chicago", "KC": "Kansas City"}
+RF_SLUG = {v: _re.sub(r"[^a-z]+", "-", v.lower()).strip("-") for v in RF_BANKS.values()}
+RF_ID = _re.compile(r"FRB(ATL|CLE|DAL|PHI|NY|RIC|SF|STL|MIN|BOS|CHI|KC)$|^FRB(ATL|CLE|DAL|PHI|NY|RIC|SF|STL|MIN|BOS|CHI|KC)")
+RF_TITLE = _re.compile(r"\b(Atlanta|Cleveland|Dallas|Philadelphia|New York|Richmond|San Francisco|St\. Louis|Minneapolis|Boston|Chicago|"
+                       r"Kansas City) Fed\b|Federal Reserve Bank of (Atlanta|Cleveland|Dallas|Philadelphia|New York|Richmond|San Francisco|"
+                       r"St\. Louis|Minneapolis|Boston|Chicago|Kansas City)")
+# well-known bank series whose FRED id and title don't name the bank
+RF_KNOWN = [(_re.compile(r"^GDPNOW$|^ATLSBUS"), "Atlanta"), (_re.compile(r"^EXPINF\d+YR$"), "Cleveland"),
+            (_re.compile(r"^KCFSI$"), "Kansas City"), (_re.compile(r"^WEI$"), "Dallas")]
+RF_GROUPS = [("surveys", "Business surveys", r"^(Current|Future) |Survey|SORCE|Diffusion|Respondents|Expectations|Outlook"),
+             ("prices", "Prices and inflation", r"Price|CPI|PCE|Inflation"),
+             ("wages", "Wages", r"Wage"),
+             ("financial", "Financial conditions and stress", r"Financial Conditions|Stress|Policy Rate|Spread|Discount Rate"),
+             ("jobs", "Jobs and labor", r"Employment|Payroll|Labor|Jobs"),
+             ("activity", "Activity and nowcasts", r"Activity|Economy Index|Nowcast|GDP|Manufacturing Index|Retail|Tech Pulse|Goods|"
+                                                   r"Economic Index|Trade Summary"),
+             ("dollar", "Dollar value by state", r"Trade-Weighted|dollar")]
+RF_REVIEWED = "data/library/_reviewed.json.gz"
+_RF_MEMO = {}
+
+
+def _rf_group(title):
+    for gid, gname, pat in RF_GROUPS:
+        if _re.search(pat, title or ""):
+            return gid, gname
+    return "other", "Other series"
+
+
+def _rf_bank_of(sid, title):
+    m = RF_ID.search(sid)
+    if m:
+        return RF_BANKS[m.group(1) or m.group(2)]
+    for rx, bank in RF_KNOWN:
+        if rx.search(sid):
+            return bank
+    t = RF_TITLE.search(title or "")
+    return (t.group(1) or t.group(2)) if t else None
+
+
+def _rf_sig(ctx):
+    return "%s|%s" % (ctx.head("data/providers/fred/catalog-manifest.json"), ctx.head(RF_REVIEWED))
+
+
+def _rf_rows(ctx):
+    """{bank name: [(id, title, unit, freq, first, group id, group name)]} from the FRED catalogue and the reviewed directory."""
+    key = _rf_sig(ctx)
+    if key in _RF_MEMO:
+        return _RF_MEMO[key]
+    man = ctx.get_json("data/providers/fred/catalog-manifest.json") or {}
+    pages = int(man.get("n_pages") or 0)
+    out = {b: [] for b in RF_BANKS.values()}
+    seen = set()
+    for lo in range(0, pages, 256):
+        got = ctx.get_many(["data/warm/fred-catalog/series-meta/page-%04d.json" % i for i in range(lo, min(pages, lo + 256))])
+        for doc in got.values():
+            for r in (doc or {}).get("rows") or []:
+                sid = str(r.get("id") or "")
+                if not sid or sid in seen:
+                    continue
+                bank = _rf_bank_of(sid, r.get("title"))
+                if not bank:
+                    continue
+                seen.add(sid)
+                title = str(r.get("title") or sid)
+                g = _rf_group(title)
+                out[bank].append(("fred:" + sid, title, r.get("units"), r.get("freq"), r.get("obs_start"), g[0], g[1]))
+    kept = ((ctx.get_json(RF_REVIEWED) or {}).get("lists") or {}).get("regionalfed") or {}
+    for row in kept.get("rows") or []:
+        if not isinstance(row, list) or len(row) < 10:
+            continue
+        m = _re.search(r"Federal Reserve Bank of ([A-Za-z. ]+?)(?: ·|$)", str(row[9]))
+        bank = m.group(1).strip() if m else None
+        if bank not in out:
+            continue
+        part = str(row[9]).split(" · ", 1)[-1]
+        out[bank].append((row[0], row[1], row[3], row[4], row[5], "site-" + _re.sub(r"[^a-z0-9]+", "-", part.lower()).strip("-"),
+                          "From the bank's site: " + part))
+    _RF_MEMO.clear()
+    _RF_MEMO[key] = out
+    return out
+
+
+def _rf_ext(rows, prefix=""):
+    return [{"id": r[0], "name": r[1], "unit": r[2], "freq": r[3], "first": r[4], "last": None, "n": None,
+             "cat": prefix + r[5], "cat_name": r[6]} for r in rows]
+
+
+def regional_bank(bank, files=(), units=None, note=""):
+    stored = files_adapter(bank + " Fed", files=files, units=units) if files else None
+
+    def sig(ctx):
+        return "%s|%s" % (stored["sig"](ctx) if stored else "", _rf_sig(ctx))
+
+    def build(ctx):
+        series = stored["build"](ctx)["series"] if stored else []
+        return {"series": series, "ext": _rf_ext(_rf_rows(ctx).get(bank) or []), "note": note}
+    return {"name": "Federal Reserve Bank of " + bank, "sig": sig, "build": build}
+
+
+def regional_all():
+    def build(ctx):
+        rows = _rf_rows(ctx)
+        ext = []
+        for bank in sorted(rows, key=lambda b: -len(rows[b])):
+            for e in _rf_ext(rows[bank], RF_SLUG[bank] + "-"):
+                e["cat_name"] = "%s Fed: %s" % (bank, e["cat_name"])
+                ext.append(e)
+        return {"series": [], "ext": ext,
+                "note": "Every regional Federal Reserve Bank series the platform can open: those FRED hosts for the banks, and the "
+                        "surveys and indexes read straight from each bank's site, grouped by bank."}
+    return {"name": "Regional Federal Reserve Banks", "sig": _rf_sig, "build": build}
+
+
+ADAPTERS["chicagofed"] = dict(regional_bank("Chicago", files=[("data/warm/fred-canary/nfci.csv.gz", "National financial conditions")],
+                                            note="Chicago Fed financial conditions (kept weekly since 1971), national activity, Midwest economy, "
+                                                 "retail and survey series."), need=200)
+ADAPTERS["atlantafed"] = dict(regional_bank("Atlanta", files=[("data/warm/fred-canary/atlanta_gdpnow.csv.gz", "GDPNow")],
+                                            units={"gdpnow": "Percent, annual rate"},
+                                            note="Atlanta Fed GDPNow (kept), wage growth tracker, sticky and flexible prices and business "
+                                                 "expectations."), need=200)
+# The old Cleveland file held St. Louis Fed recession probabilities and a Treasury spread, not Cleveland Fed data: no longer listed here.
+ADAPTERS["clevelandfed"] = dict(regional_bank("Cleveland", note="Cleveland Fed median and trimmed-mean CPI, expected inflation 1 to 30 "
+                                                                  "years, the SORCE index and financial stress parts."), need=200)
+ADAPTERS["regionalfed"] = dict(regional_all(), need=200)
 
 
 # ------------------------------------------------------------------ spreadsheet providers (v1.2.0)

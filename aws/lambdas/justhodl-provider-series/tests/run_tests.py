@@ -431,6 +431,40 @@ class T(unittest.TestCase):
         ext = {x["id"]: x for x in res["ext"]}
         self.assertEqual((ext["nyfed:sofr"]["first"], ext["nyfed:sofr"]["n"]), ("2026-12-09", 2))
 
+    def test_regional_fed_banks(self):
+        fs = FakeS3()
+        fs.o["data/providers/fred/catalog-manifest.json"] = json.dumps({"n_pages": 1}).encode()
+        fs.o["data/warm/fred-catalog/series-meta/page-0000.json"] = json.dumps({"rows": [
+            {"id": "STICKCPIM159SFRBATL", "title": "Sticky Price Consumer Price Index", "units": "Percent", "freq": "M", "obs_start": "1968-01-01"},
+            {"id": "GDPNOW", "title": "GDPNow", "units": "Percent", "freq": "Q", "obs_start": "2011-07-01"},
+            {"id": "EXPINF10YR", "title": "10-Year Expected Inflation", "units": "Percent", "freq": "M", "obs_start": "1982-01-01"},
+            {"id": "CFNAI", "title": "Chicago Fed National Activity Index", "units": "Index", "freq": "M", "obs_start": "1967-03-01"},
+            {"id": "UNRATE", "title": "Unemployment Rate", "units": "Percent", "freq": "M", "obs_start": "1948-01-01"}]}).encode()
+        fs.o["data/library/_reviewed.json.gz"] = gz({"lists": {"regionalfed": {"rows": [
+            ["regionalfed:cleveland-mcpi-monthly:MCPI", "Median CPI", "s", "Percent", "M", None, None, None, "cleveland-mcpi-monthly",
+             "Federal Reserve Bank of Cleveland · cleveland-mcpi-monthly"]]}}})
+        fs.o["data/warm/fred-canary/atlanta_gdpnow.csv.gz"] = gzip.compress(b"observation_date,GDPNOW\n2026-04-01,1.5\n2026-07-01,2.1\n2026-10-01,3.0\n")
+        E = engine(fs)
+        sys.modules.pop("adapters", None)
+        import adapters as A2
+        ctx = E.Ctx()
+        cle = A2.ADAPTERS["clevelandfed"]["build"](ctx)
+        ids = {x["id"]: x for x in cle["ext"]}
+        self.assertEqual(set(ids), {"fred:EXPINF10YR", "regionalfed:cleveland-mcpi-monthly:MCPI"})
+        self.assertEqual(ids["fred:EXPINF10YR"]["cat"], "prices")
+        self.assertEqual(cle["series"], [])
+        atl = A2.ADAPTERS["atlantafed"]["build"](ctx)
+        self.assertEqual({x["id"] for x in atl["ext"]}, {"fred:STICKCPIM159SFRBATL", "fred:GDPNOW"})
+        self.assertTrue(atl["series"] and atl["series"][0]["obs"][-1] == ["2026-10-01", 3.0])
+        allr = A2.ADAPTERS["regionalfed"]["build"](ctx)
+        ids = {x["id"]: x for x in allr["ext"]}
+        self.assertNotIn("fred:UNRATE", ids)
+        self.assertEqual(ids["fred:CFNAI"]["cat"], "chicago-activity")
+        self.assertEqual(ids["fred:CFNAI"]["cat_name"], "Chicago Fed: Activity and nowcasts")
+        self.assertEqual(len(ids), 5)
+        for a in ("clevelandfed", "atlantafed", "chicagofed", "regionalfed"):
+            self.assertTrue(A2.ADAPTERS[a]["name"])
+
     def test_cftc_cot(self):
         fs = FakeS3()
         hdr = "id,report_date_as_yyyy_mm_dd,cftc_contract_market_code,market_and_exchange_names,commodity_group_name,open_interest_all," \
