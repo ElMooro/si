@@ -462,7 +462,8 @@ ADAPTERS["ici-flows"] = files_adapter("ICI fund flows", files=[("data/ici-fund-f
                                       note="Investment Company Institute weekly fund flows and money market fund assets.")
 ADAPTERS["rents-housing"] = files_adapter("Rents and housing", files=[("data/rents-housing.json", "Rents and housing"), ("data/warm/rents-housing/bls-research.json.gz", "BLS rent research")],
                                           note="US rents and housing: price index rents, new-tenant rent research index, vacancy, home prices and listings.")
-ADAPTERS["china-money"] = files_adapter("China money and credit", files=[("data/china-money.json", "Summary"), ("data/warm/china-money/panel.json.gz", "PBoC tables")],
+# the PBoC tables only: the bank's own summary reading is left to the shared reader that other engines use
+ADAPTERS["china-money"] = files_adapter("China money and credit", files=[("data/warm/china-money/panel.json.gz", "PBoC tables")],
                                         note="The People's Bank of China's money supply and total social financing tables, month by month.")
 ADAPTERS["nasa"] = files_adapter("NASA POWER weather", prefixes=["data/warm/nasa-power/"], drop=(-999.0,),
                                  units={"t2m": "Degrees Celsius", "prectot": "Millimetres a day"}, note="NASA POWER daily weather at the platform's farm-belt points (temperature, rain).")
