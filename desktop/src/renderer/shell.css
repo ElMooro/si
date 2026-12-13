@@ -351,3 +351,21 @@ body.side-collapsed .sr { display: none; }
 .wbk { display: flex; flex-wrap: wrap; gap: 2px 9px; margin-top: 4px; font-size: 10px; color: var(--tx3); }
 .wbk span { display: inline-flex; align-items: center; gap: 4px; }
 .wbk i { width: 8px; height: 8px; border-radius: 2px; }
+
+/* Watch: S&P 500 return outlook, three horizons */
+.ro { display: block; width: 100%; padding: 2px 8px 6px 12px; border-radius: 6px; text-align: left; }
+.ro:hover { background: var(--bg2); }
+.ro .wsub { padding-left: 0; }
+.rocs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.roc { display: flex; flex-direction: column; gap: 1px; padding: 5px 6px; border-radius: 5px; background: rgba(255,255,255,.04); min-width: 0; }
+.ron { font-size: 10px; color: var(--tx3); text-transform: uppercase; letter-spacing: .04em; }
+.rov { font-size: 15px; font-weight: 600; color: var(--tx); }
+.roc.tone-good .rov { color: var(--good, #3ddc97); }
+.roc.tone-bad .rov { color: var(--bad, #ff5c5c); }
+.rou { font-size: 10px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rob { position: relative; display: block; height: 8px; margin-top: 4px; }
+.rob i { position: absolute; top: 0; display: block; }
+.rob .rb { height: 8px; border-radius: 2px; background: rgba(255,255,255,.12); }
+.rob .rz { width: 1px; height: 8px; background: rgba(255,255,255,.35); }
+.rob .ru { width: 2px; height: 8px; margin-left: -1px; background: var(--tx3); }
+.rob .re { width: 3px; height: 10px; top: -1px; margin-left: -1.5px; border-radius: 1px; background: #f6ae2d; }

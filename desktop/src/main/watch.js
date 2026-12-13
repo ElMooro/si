@@ -16,6 +16,7 @@ const WATCH_DOCS = {
   turns: 'data/trend-turns.json',
   surprise: 'data/surprise-index.json',
   world: 'data/world-indices.json',
+  outlook: 'data/return-outlook.json',
 };
 
 const READINGS = [
@@ -27,6 +28,7 @@ const READINGS = [
   { id: 'turns', title: 'Trend turns', href: '/trend-turns.html', tip: 'Trend turns: share of the economy whose change from a year earlier is improving, and measures that just turned' },
   { id: 'surprise', title: 'Data surprises', href: '/economic-surprise.html', tip: 'Economic surprise index: are US releases beating or missing the economists\' consensus (90 days, above +20 beating, below -20 missing)' },
   { id: 'world', title: 'World markets', href: '/world-indices.html', tip: 'World indices breadth: booming and rising markets minus falling and dumping ones, each in its own currency (+40 or more a broad boom, -40 or less a broad dump)' },
+  { id: 'outlook', title: 'Return outlook', href: '/return-outlook.html', tip: 'Return outlook: what the S&P 500 did over the next 1 month, 6 months and 1 year after past months that looked like today (ten readings since the 1950s, tested month by month since 1975)' },
 ];
 const READING_IDS = READINGS.map(r => r.id);
 
@@ -151,6 +153,26 @@ function readingFrom(id, doc) {
     return { ...base, value: `${label} ${sig(net)} · ${num(c.BOOMING) || 0} booming, ${num(c.DUMPING) || 0} dumping`, state: label, tone: tone(label), bars,
       detail: [`${num(now.n) || 0} national markets: ${num(c.BOOMING) || 0} booming, ${num(c.RISING) || 0} rising, ${num(c.MIXED) || 0} mixed, ${num(c.FALLING) || 0} falling, ${num(c.DUMPING) || 0} dumping.`,
         parts.length ? parts.join(' · ') + '.' : ''].filter(Boolean).join(' '),
+      asOf: str(doc.generated) };
+  }
+  if (id === 'outlook') {
+    // S&P 500 over the next 1 month, 6 months and 1 year: the expected change against the usual result, from history.
+    const hz = doc.horizons || {};
+    const sig = (v) => (v > 0 ? '+' : v < 0 ? '-' : '') + Math.abs(v).toFixed(1) + '%';
+    const names = { '1m': '1 month', '6m': '6 months', '12m': '1 year' };
+    const cols = ['1m', '6m', '12m'].map(k => {
+      const h = hz[k] || {};
+      const e = num(h.expected), u = num(h.usual);
+      if (e == null) return null;
+      const v = str(h.verdict);
+      return { key: k, name: names[k], expected: e, usual: u, up: num(h.prob_up), usualUp: num(h.usual_up), low: num(h.range_low), high: num(h.range_high),
+        verdict: v, record: str(h.record), tone: /better/i.test(v) ? 'good' : /worse/i.test(v) ? 'bad' : '' };
+    }).filter(Boolean);
+    if (cols.length < 3) return null;
+    const y = cols[2];
+    return { ...base, value: cols.map(c => `${c.key === '12m' ? '1y' : c.key} ${sig(c.expected)}`).join(' · '), state: y.verdict || 'About usual', tone: y.tone, cols,
+      detail: cols.map(c => `${c.name}: ${sig(c.expected)} (usual ${c.usual == null ? '?' : sig(c.usual)}), ${c.up == null ? '?' : c.up.toFixed(0)}% chance of a gain, ${c.verdict.toLowerCase()}.`).join(' ') +
+        (str((doc.head || {}).as_of) ? ` Readings as of ${str(doc.head.as_of)}.` : ''),
       asOf: str(doc.generated) };
   }
   return null;

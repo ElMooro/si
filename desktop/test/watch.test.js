@@ -283,3 +283,20 @@ test('the world markets reading shows global breadth by group, all markets last'
   assert.strictEqual(W.readingFrom('world', { groups: [] }), null);
   assert.ok(W.WATCH_DOCS.world === 'data/world-indices.json');
 });
+
+test('the return outlook reading gives the S&P 500 over 1 month, 6 months and 1 year against the usual result', () => {
+  const h = (e, u, up, v) => ({ expected: e, usual: u, prob_up: up, usual_up: 62, range_low: -12, range_high: 18, verdict: v, record: 'useful' });
+  const doc = { generated: '2026-12-13T21:40:00+00:00', head: { as_of: '2026-12' },
+    horizons: { '1m': h(0.6, 0.7, 58, 'About usual'), '6m': h(1.5, 4.0, 55, 'Worse than usual'), '12m': h(2.1, 8.0, 57, 'Worse than usual') } };
+  const r = W.readingFrom('outlook', doc);
+  assert.strictEqual(r.value, '1m +0.6% · 6m +1.5% · 1y +2.1%');
+  assert.strictEqual(r.state, 'Worse than usual');
+  assert.strictEqual(r.tone, 'bad');
+  assert.strictEqual(r.href, '/return-outlook.html');
+  assert.deepStrictEqual(r.cols.map(c => c.key), ['1m', '6m', '12m']);
+  assert.strictEqual(r.cols[0].tone, '');
+  assert.strictEqual(r.cols[2].up, 57);
+  assert.match(r.detail, /1 year: \+2\.1% \(usual \+8\.0%\), 57% chance of a gain, worse than usual\./);
+  assert.strictEqual(W.readingFrom('outlook', { horizons: { '1m': h(1, 1, 50, 'About usual') } }), null);
+  assert.ok(W.WATCH_DOCS.outlook === 'data/return-outlook.json');
+});

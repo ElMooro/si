@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Return Outlook · S&amp;P 500 Over the Next 1 Month, 6 Months and 1 Year From History · JustHodl.AI</title>
+<meta name="description" content="What the S&amp;P 500 did after past months that looked like today: the expected change over the next month, six months and year, the chance of a gain, the range, the ten readings behind it and every call since 1975 next to what happened.">
+<meta name="jh-primary-engine" content="justhodl-return-outlook">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🧭</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.ws-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.ws-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.ws-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.ws-status b{color:var(--txt)}
+.ws-warn{color:#e07a6a}
+.ws-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.ws-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.ws-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.ws-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.ws-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.ws-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.ws-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0;overflow-x:auto}
+.ws-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.ws-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.ws-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.ws-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.ws-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.ws-legend span,.ws-tip span{display:inline-flex;align-items:center;gap:6px}
+.ws-legend i,.ws-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.ws-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.ws-tip b{color:var(--txt);font-weight:600}
+.ws-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.ws-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.ws-table th,table.ws-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ws-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.ws-table .l{text-align:left}
+table.ws-table tbody tr:hover{background:var(--panel2)}
+table.ws-table tr.ws-total td{border-top:1px solid var(--line2);color:var(--txt);font-weight:600}
+.ws-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.ws-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.ws-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.ws-btn:hover{border-color:var(--acc);color:var(--acc)}
+.ws-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.ws-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .ws-tv{font-size:18px}
+}
+.ws-meter{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#2B2820,#3A3628);margin:9px 0 4px}
+.ws-meter i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#c98500;box-shadow:0 0 0 2px #12110C}
+.ws-ml{font-size:10.5px;color:var(--dim);line-height:1.4}
+.ws-ids{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.ws-credits{margin-bottom:12px}
+.ws-ko{color:var(--faint);font-size:10.5px}
+.ws-barcell{width:22%;min-width:90px}
+.ws-bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:#c98500;vertical-align:middle}
+table.ws-table tr.ws-missing td{color:var(--faint);font-style:italic}
+details.ws-fine summary{cursor:pointer;color:var(--mute)}
+details.ws-fine ul{margin:6px 0 0;padding-left:18px}
+.ws-credit{color:var(--dim);font-size:11px;margin:6px 0 0;font-family:var(--mono)}
+.ws-credit a{color:var(--mute)}
+.ws-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.ws-spans{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+#ro-host,#ro-host section{min-width:0;max-width:100%}
+.ro-good{color:#5cc8a8}.ro-bad{color:#e07a6a}.ro-mid{color:var(--mute)}.ro-dim{color:var(--dim)}
+.ro-of{font-size:12px;color:var(--dim);font-weight:400}
+.ro-chip{display:inline-block;font-size:10.5px;padding:1px 8px;border-radius:9px;border:1px solid currentColor;font-family:var(--mono)}
+#ro-tiles{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.ro-range{display:block;width:100%;max-width:340px;height:auto;margin:8px 0 4px}
+.ro-ax{fill:#8a836f;font-family:var(--mono);font-size:11px;paint-order:stroke;stroke:#12110C;stroke-width:3px}
+.ro-chart{display:block;width:100%;height:auto}
+.ro-key{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute)}
+.ro-key span{display:inline-flex;align-items:center;gap:6px}
+.ro-key i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.ro-name{background:none;border:0;color:var(--txt);font:inherit;padding:0;cursor:pointer;text-align:left}
+.ro-name:hover{color:var(--acc);text-decoration:underline}
+.ro-sub{font-family:'Inter',sans-serif;font-size:10.5px;color:var(--dim);white-space:normal;max-width:260px}
+table.ws-table tr[data-ro-factor]{cursor:pointer}
+.ro-push{position:relative;display:inline-block;width:120px;height:10px;background:#1b1a14;border-radius:3px;vertical-align:middle}
+.ro-push i{position:absolute;top:0;height:10px;border-radius:2px}
+.ro-push:after{content:"";position:absolute;left:50%;top:-2px;height:14px;border-left:1px solid #6a6455}
+.ro-meter{position:relative;display:inline-block;width:90px;height:6px;border-radius:3px;background:linear-gradient(90deg,#3a3628 0 33.3%,#2B2820 33.3% 66.6%,#3a3628 66.6%);vertical-align:middle}
+.ro-meter i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#F0B429}
+</style>
+</head>
+<body>
+<div class="container" id="ro-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Return outlook</h1>
+    <p class="subtitle">What the S&amp;P 500 is likely to do over the next month, six months and year, judged from what it did after past months that looked like today. Ten readings describe every month since the 1950s: the index's trend, its last year, how far it sits under its high, how jumpy it has been, the extra yield on riskier company bonds and how fast that moves, the yield curve, what the Fed did to rates, how expensive stocks are against the economy, and whether unemployment is turning up. The same rule has been run month by month since 1975 with only what was known at the time, and its record is shown below. It is a reading of history, not advice.</p>
+    <nav class="crumbs">
+      <a href="/trend-turns.html">trend turns</a>
+      <a href="/economic-surprise.html">economic surprise</a>
+      <a href="/world-indices.html">world indices</a>
+      <a href="/brain-check.html">brain check</a>
+      <a href="/compass.html">10-year compass</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ws-status" id="ro-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-outlook" data-jh-sec="1">
+    <h2>The outlook <span class="sub">expected S&amp;P 500 change against its usual result, the chance of a gain and the range of past outcomes</span></h2>
+    <div class="ws-tiles" id="ro-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-factors" data-jh-sec="2">
+    <h2>What is moving it <span class="sub">the ten readings, the ones pushing the 1-year outlook hardest first · a click draws the reading since 1990</span></h2>
+    <div class="ws-chartwrap" id="ro-fbox" data-jh-chrome="1" hidden style="margin-bottom:12px"><div class="ws-h4" id="ro-ftitle"></div><div id="ro-fchart"></div></div>
+    <div id="ro-factors" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-calls" data-jh-sec="3">
+    <h2>Every call against what happened <span class="sub">made month by month with only what was known at the time</span></h2>
+    <div class="ws-spans" data-jh-chrome="1" role="group" aria-label="Horizon"><button type="button" class="ws-btn" data-ro-hz="12m" aria-pressed="true">1 year</button><button type="button" class="ws-btn" data-ro-hz="6m" aria-pressed="false">6 months</button><button type="button" class="ws-btn" data-ro-hz="1m" aria-pressed="false">1 month</button></div>
+    <div class="ws-spans" data-jh-chrome="1" role="group" aria-label="How much history"><button type="button" class="ws-btn" data-ro-span="1975-01" aria-pressed="true">Since 1975</button><button type="button" class="ws-btn" data-ro-span="1996-01" aria-pressed="false">Since 1996</button><button type="button" class="ws-btn" data-ro-span="2016-01" aria-pressed="false">10 years</button><button type="button" class="ws-btn" data-ro-span="2021-01" aria-pressed="false">5 years</button></div>
+    <div class="ws-chartwrap" data-jh-chrome="1"><div id="ro-calls"></div><div class="ws-tip" id="ro-tip"></div></div>
+  </section>
+
+  <section id="s-record" data-jh-sec="4">
+    <h2>The record <span class="sub">by era, scored once the outcome was known</span></h2>
+    <div id="ro-record" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-analogs" data-jh-sec="5">
+    <h2>Past months most like today <span class="sub">closest on the ten readings, kept at least three months apart</span></h2>
+    <div id="ro-analogs" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="6">
+    <h2>Method and sources</h2>
+    <div id="ro-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-return-outlook.js?v=20261213a"></script>
+<script>
+  (function () { if (window.JHReturnOutlook) window.JHReturnOutlook.mount(document.getElementById('ro-host')); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
