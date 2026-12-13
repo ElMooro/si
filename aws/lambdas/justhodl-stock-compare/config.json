@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 2048,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Stock compare (data/stock-compare/): every stock against its industry, its industry fund and the S&P 500: share count change 1 week to 1 year, key figures against the industry, a stock / fund / S&P 500 scorecard, retail attention",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-stock-compare-daily",
+  "cron": "cron(40 23 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Stock compare, daily 23:40 UTC: after smart money footprints (22:50) and the closing prices"
+ }
+}
