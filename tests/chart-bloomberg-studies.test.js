@@ -73,9 +73,10 @@ test('a browser holding the old engine fetches the new one', () => {
 
 test('the ledger takes this layer off first: what stood before is the chart as the trend reversal tools left it', () => {
   const T = require('./fixtures/chart-reversal-tools/pairs.json');
-  for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
+  for (const [f, now] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
+    const raw = ledger.peelFullHeight(now, f);
     assert.equal(sha(raw), LAYER[f].after, f);
-    const before = ledger.peelBloombergStudies(raw, f);
+    const before = ledger.peelBloombergStudies(now, f);
     assert.equal(sha(before), LAYER[f].before, f);
     assert.ok(!before.includes('tdComboMarks') && !before.includes('&bbg='), f);
     assert.equal(LAYER[f].before, T[f].after, f + ' sits on the layer below');

@@ -1906,7 +1906,7 @@
     return {
       layout:{ background:{type:"solid",color:p.bg}, textColor:p.text, fontFamily:MONO, fontSize:11 },
       grid:{ vertLines:{ color: gridOn?p.grid:"transparent" }, horzLines:{ color: gridOn?p.gridH:"transparent" } },
-      rightPriceScale:{ borderColor:p.border, borderVisible:true, ticksVisible:true, entireTextOnly:true, invertScaledValues:invert, visible:true, minimumWidth:68, scaleMargins:{ top:0.06, bottom: lastVolShow?0.22:0.04 } },
+      rightPriceScale:{ borderColor:p.border, borderVisible:true, ticksVisible:true, entireTextOnly:true, invertScaledValues:invert, visible:true, minimumWidth:68, scaleMargins:{ top:0.06, bottom:0.04 } },
       leftPriceScale:{ visible:leftOn, borderColor:p.border, ticksVisible:true, entireTextOnly:true },
       timeScale:{ borderColor:p.border, borderVisible:true, timeVisible:true, secondsVisible:sec, rightOffset:12, ticksVisible:true, lockVisibleTimeRangeOnResize:false },
       crosshair: xhairOpts(),
@@ -1917,7 +1917,7 @@
     document.documentElement.setAttribute("data-theme", dark?"dark":"light");
     var meta=document.querySelector('meta[name=theme-color]'); if(meta) meta.setAttribute("content", dark?"#131722":"#ffffff");
     var p=pal(); BG=p.bg;
-    var bot=lastVolShow?0.22:0.04;
+    var bot=0.04; /* 2026-12-13 Khalid: "the candles should occupy the whole chart"; volume sits behind them */
     var saved=null;
     try{ if(chart) saved=chart.timeScale().getVisibleLogicalRange(); }catch(e){}
     var opts=chartLook();
@@ -2831,8 +2831,8 @@
       if(placeMap&&typeof placeMap==="object") OSC.forEach(function(o){ if(o.on&&!o.hide&&placeMap[o.id]==="chart") dockN++; });
     }catch(eDp){}
     if(dockN>2) dockN=2;
-    var paneBot=volShow?0.22:0.04;
-    if(dockN) paneBot=Math.min(0.62, (volShow?0.16:0.02)+dockN*0.15+0.02);
+    var paneBot=0.04; /* 2026-12-13 candles take the full height; volume is drawn behind them, not under them */
+    if(dockN) paneBot=Math.min(0.62, 0.02+dockN*0.15+0.02);
     chart.applyOptions(chartLook());
     try{ chart.priceScale("right").applyOptions({ mode: rightScaleMode(), scaleMargins:{ top:0.06, bottom:paneBot } }); }catch(e){}
     var wm=document.getElementById("wm"); if(wm) wm.textContent=watermark?active:"";
@@ -2843,6 +2843,8 @@
     if(evidence && evidence.observations && evidence.symbol===active && evidence.interval===tf){paintObservations(d,saved);if(typeof writeState==="function")writeState();return;} /* macro symbols keep the address bar in sync (2026-10-05) */
     if(mode==="price"){
       var display=displayBars(d), c, pxF=pxFormat(display);
+      /* 2026-12-13 Khalid: "volume behind them". The volume bars are made before the price series, so the candles paint on top. */
+      var volPre=null; if(volShow){ try{ volPre=chart.addHistogramSeries({ priceFormat:{type:"volume"}, priceScaleId:"vol", lastValueVisible:false, priceLineVisible:false, title:"Volume" }); series.push(volPre); }catch(eVp){ volPre=null; } }
       function closePts(){ return display.map(function(b){ return {time:b.time,value:b.close}; }); }
       function lineKindOpts(extra){
         var o={ color:UP, lineWidth:1.5, lastValueVisible:true, priceLineVisible:true, priceLineWidth:1, priceLineStyle:2, crosshairMarkerVisible:true, crosshairMarkerRadius:3.5, crosshairMarkerBorderColor:p.bg, crosshairMarkerBackgroundColor:UP, title:active, priceFormat:pxF };
@@ -3061,7 +3063,9 @@
         if(dodSpec){
           volDoD(display, dodSpec.p||50, dodSpec.mult>0?dodSpec.mult:2).forEach(function(p){ outMap[p.time]=p; });
         }
-        var v=chart.addHistogramSeries({ priceFormat:{type:"volume"}, priceScaleId:"vol", lastValueVisible:reportedVolume(display[display.length-1].volume)!==null, priceLineVisible:false, title:"Volume" });
+        var volLast=reportedVolume(display[display.length-1].volume)!==null;
+        var v=volPre||chart.addHistogramSeries({ priceFormat:{type:"volume"}, priceScaleId:"vol", lastValueVisible:volLast, priceLineVisible:false, title:"Volume" });
+        if(volPre){ try{ v.applyOptions({ lastValueVisible:volLast }); }catch(eVl){} }
         volSeries=v;
         chart.priceScale("vol").applyOptions({ scaleMargins:{ top: dockN?0.84:0.76, bottom:0 } });
         v.setData(display.map(function(b,ix){
@@ -3077,7 +3081,7 @@
           var a=r===null?0.72:r>=2.5?1: r>=1.6?0.88: r>=1?0.72:0.48;
           return {time:b.time,value:b.volume,color: (upBar?"rgba(8,153,129,":"rgba(242,54,69,")+a+")"};
         }));
-        series.push(v);
+        if(!volPre) series.push(v);
         var vsma=[], ss=0, vn=20, vi;
         for(vi=0;vi<display.length;vi++){var mean=vi>=vn-1?volumeMean(display,vi-vn+1,vi):null;vsma.push(mean===null?{time:display[vi].time}:{time:display[vi].time,value:mean});}
         var volumeRuns=[],volumeRun=[];
