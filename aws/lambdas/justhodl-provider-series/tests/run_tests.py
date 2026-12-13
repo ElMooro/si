@@ -367,6 +367,21 @@ class T(unittest.TestCase):
         self.assertNotIn("lib:cmc/global.percent_change", r)
         self.assertEqual(r["lib:cmc/global.btc_dominance"][6][:10], "2026-12-12")
 
+    def test_series_doc_providers(self):
+        fs = FakeS3()
+        fs.o["data/warm/defillama/series.json.gz"] = gz({"source": "DefiLlama public API", "series": [
+            {"id": "tvl.total", "name": "Total value locked in DeFi, all chains", "unit": "US dollars", "cat": "tvl", "cat_name": "Value locked (TVL)",
+             "obs": [["2021-01-01", 1.0], ["2021-01-02", 2.0]]}]})
+        E = engine(fs)
+        import adapters as A
+        sys.modules.pop("adapters", None)
+        import adapters as A2
+        A.ADAPTERS["defillama"] = A2.ADAPTERS["defillama"]
+        out = E.lambda_handler({"providers": ["defillama"]})
+        self.assertEqual(out["built"], ["defillama"], out)
+        r = {x[0]: x for x in fs.j("data/library/x/defillama/list.json.gz")["rows"]}
+        self.assertIn("lib:defillama/tvl.total", r)
+
     def test_census_tables(self):
         sys.modules.pop("adapters", None)
         import adapters as A

@@ -1012,3 +1012,30 @@ def cmc():
 
 
 ADAPTERS["cmc"] = dict(cmc(), need=90)
+
+
+# ---------------------------------------------------------------- engines that already write named series (justhodl-crypto-history-bank)
+
+def series_doc_adapter(name, key, note, freq="D"):
+    def sig(ctx):
+        return ctx.head(key)
+
+    def build(ctx):
+        doc = _gunzip_json(ctx.get_bytes(key)) or {}
+        out = []
+        for s in doc.get("series") or []:
+            o = P.clean_obs(s.get("obs") or [])
+            if len(o) < 2:
+                continue
+            out.append({"id": s["id"], "name": s["name"], "unit": s.get("unit"), "freq": s.get("freq") or freq,
+                        "cat": s.get("cat") or "other", "cat_name": s.get("cat_name") or "Other", "obs": o})
+        return {"series": out, "note": note + (" Read from %s." % doc["source"] if doc.get("source") else "")}
+    return {"name": name, "sig": sig, "build": build}
+
+
+ADAPTERS["defillama"] = dict(series_doc_adapter("DefiLlama", "data/warm/defillama/series.json.gz",
+                                                "DefiLlama's daily histories: total DeFi value locked since 2018, the 40 largest chains and 30 largest "
+                                                "protocols, stablecoin supply by peg and for the 25 largest coins, and DEX, fee, revenue, options and "
+                                                "perpetuals totals."), need=60)
+ADAPTERS["deribit"] = dict(series_doc_adapter("Deribit", "data/warm/deribit/series.json.gz",
+                                              "Deribit's DVOL implied volatility indexes, daily close, high and low since 2021."), need=30)
