@@ -1,113 +1,76 @@
-executing-against: 07b9ffb80f41b567d7aed18f80b920404d11cff3
-ops 7689 - OCC volume statistics probe
-── https://www.theocc.com/market-data/market-data-reports/volume-and-open-interest/historical-volume-statistics ──
-[04:22:53] status 403, 400 bytes, 0.1 s, type None
-[04:22:53] lines 1; first lines:
-[04:22:53]   <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scal
-── https://www.theocc.com/market-data/market-data-reports/volume-and-open-interest/daily-volume-statistics ──
-[04:22:54] status 403, 400 bytes, 0.0 s, type None
-[04:22:54] lines 1; first lines:
-[04:22:54]   <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scal
-── https://www.theocc.com/market-data/market-data-reports/volume-and-open-interest/monthly-weekly-volume-statistics ──
-[04:22:56] status 403, 400 bytes, 0.0 s, type None
-[04:22:56] lines 1; first lines:
-[04:22:56]   <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scal
-── https://www.theocc.com/market-data/market-data-reports/volume-and-open-interest/volume-query ──
-[04:22:57] status 403, 400 bytes, 0.1 s, type None
-[04:22:57] lines 1; first lines:
-[04:22:57]   <!DOCTYPE html><html lang="en-US"><head><title>Just a moment...</title><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=Edge"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scal
-── https://marketdata.theocc.com/volume-query?reportDate=20261210&format=csv&volumeQueryType=O&symbolType=ALL&symbol=&reportType=D&accountType= ──
-[04:23:00] status 200, 3000000 bytes, 1.2 s, type application/octet-stream
-[04:23:00] lines 91791; first lines:
-[04:23:00]   quantity,underlying,symbol,actype,porc,exchange,actdate
-[04:23:00]   2,CRWD,1CRWD,C,C,CBOE,12/10/2026
-[04:23:00]   2,CRWD,1CRWD,M,C,CBOE,12/10/2026
-[04:23:00]   637,DHT,1DHT,C,P,AMEX,12/10/2026
-[04:23:00]   637,DHT,1DHT,M,P,AMEX,12/10/2026
-[04:23:00]   300,DOO,1DOO,C,C,CBOE,12/10/2026
-[04:23:00]   150,DOO,1DOO,F,C,CBOE,12/10/2026
-[04:23:00]   150,DOO,1DOO,M,C,CBOE,12/10/2026
-[04:23:00]   200,PWR,1PWR,C,C,CBOE,12/10/2026
-[04:23:00]   200,PWR,1PWR,F,C,CBOE,12/10/2026
-[04:23:00]   2500,RWT,1RWT,C,C,AMEX,12/10/2026
-[04:23:00]   2,AAPL,2AAPL,C,C,CBOE,12/10/2026
-── https://marketdata.theocc.com/volume-query?reportDate=20261201&format=csv&volumeQueryType=O&symbolType=ALL&symbol=&reportType=M&accountType= ──
-[04:23:04] status 200, 3000000 bytes, 1.9 s, type application/octet-stream
-[04:23:04] lines 90792; first lines:
-[04:23:04]   quantity,underlying,symbol,actype,porc,exchange,actdate
-[04:23:04]   4900,AKAM,1AKAM,C,P,CBOE,12/03/2026
-[04:23:04]   300,AKAM,1AKAM,M,P,CBOE,12/03/2026
-[04:23:04]   27000,ANNX,1ANNX,C,C,CBOE,12/11/2026
-[04:23:04]   13000,ANNX,1ANNX,M,C,CBOE,12/11/2026
-[04:23:04]   1250,ANT,1ANT,C,P,BOX,12/11/2026
-[04:23:04]   875,ANT,1ANT,F,P,BOX,12/11/2026
-[04:23:04]   375,ANT,1ANT,M,P,BOX,12/11/2026
-[04:23:04]   375,ARLP,1ARLP,C,P,AMEX,12/03/2026
-[04:23:04]   375,ARLP,1ARLP,M,P,AMEX,12/03/2026
-[04:23:04]   2900,ASTS,1ASTS,C,C,CBOE,12/09/2026
-[04:23:04]   2175,ASTS,1ASTS,F,C,CBOE,12/09/2026
-── https://marketdata.theocc.com/volume-query?reportDate=20000103&format=csv&volumeQueryType=O&symbolType=ALL&symbol=&reportType=D&accountType= ──
-[04:23:05] status 200, 41 bytes, 0.2 s, type application/octet-stream
-[04:23:05] lines 1; first lines:
-[04:23:05]   Report date cannot be prior to  2 years
-── https://marketdata.theocc.com/daily-volume-totals?reportDate=20261210&format=csv ──
-[04:23:07] status 404, 400 bytes, 0.1 s, type None
-[04:23:07] lines 7; first lines:
-[04:23:07]   <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
-[04:23:07]   <html><head>
-[04:23:07]   <title>404 Not Found</title>
-[04:23:07]   </head><body>
-[04:23:07]   <h1>Not Found</h1>
-[04:23:07]   <p>The requested URL was not found on this server.</p>
-[04:23:07]   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a692310f4ffaaccf',t:'MTc5NzEzNTc4Nw=='};
-── https://marketdata.theocc.com/mdapi/daily-volume-totals?report_date=2026-12-10 ──
-[04:23:09] status 200, 5759 bytes, 0.2 s, type application/json
-[04:23:09] lines 1; first lines:
-[04:23:09]   {"statusType":"OK","entity":{"total_volume":[{"exchange":"AMEX ","calls":3791767,"puts":3369203,"ratio":0.89,"volume":7160970,"market_share":9.24},{"exchange":"ARCA ","calls":3682325,"puts":3206400,"ratio":0.87,"volume":6888725,"market_share":8.89},{"exchange":"BATS ","calls":789077,"puts":706263,"r
-── https://marketdata.theocc.com/historical-volume?format=csv ──
-[04:23:10] status 404, 400 bytes, 0.1 s, type None
-[04:23:10] lines 7; first lines:
-[04:23:10]   <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
-[04:23:10]   <html><head>
-[04:23:10]   <title>404 Not Found</title>
-[04:23:10]   </head><body>
-[04:23:10]   <h1>Not Found</h1>
-[04:23:10]   <p>The requested URL was not found on this server.</p>
-[04:23:10]   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6923123ae30502f',t:'MTc5NzEzNTc5MA=='};
-── https://marketdata.theocc.com/mdapi/historical-volume-statistics ──
-[04:23:12] status 404, 400 bytes, 0.1 s, type None
-[04:23:12] lines 7; first lines:
-[04:23:12]   <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
-[04:23:12]   <html><head>
-[04:23:12]   <title>404 Not Found</title>
-[04:23:12]   </head><body>
-[04:23:12]   <h1>Not Found</h1>
-[04:23:12]   <p>The requested URL was not found on this server.</p>
-[04:23:12]   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a692312dad87926b',t:'MTc5NzEzNTc5Mg=='};
-── https://marketdata.theocc.com/series-search?symbolType=U&symbol=SPY ──
-[04:23:14] status 200, 458069 bytes, 0.5 s, type application/octet-stream
-[04:23:14] lines 9283; first lines:
-[04:23:14]   Series Search Results for SPY
-[04:23:14]   
-[04:23:14]   Products for this underlying symbol are traded on: 
-[04:23:14]   AMEX ARCA BATS BOX C2 CBOE EDGX EMLD GEM IEX ISE MCRY MEMX MIAX MPRL MXTO NOBO NSDQ PHLX SPHR 
-[04:23:14]   
-[04:23:14]   		Series/contract		Strike			Open Interest			
-[04:23:14]   ProductSymbol	year	Month	Day	Integer	Dec	C/P	Call	Put	Position Limit	
-[04:23:14]   2SPY  		2026	12	11	0	010	C   	0	0	360000000
-[04:23:14]   2SPY  		2026	12	11	33	100	C   	0	0	360000000
-[04:23:14]   4SPY  		2026	12	11	33	100	C   	0	0	360000000
-[04:23:14]   SPY   		2026	12	11	500	000	C P 	0	5524	360000000
-[04:23:14]   SPY   		2026	12	11	505	000	C P 	0	1532	360000000
-── https://marketdata.theocc.com/mdapi/download-links ──
-[04:23:15] status 404, 400 bytes, 0.1 s, type None
-[04:23:15] lines 7; first lines:
-[04:23:15]   <!DOCTYPE HTML PUBLIC "-//IETF//DTD HTML 2.0//EN">
-[04:23:15]   <html><head>
-[04:23:15]   <title>404 Not Found</title>
-[04:23:15]   </head><body>
-[04:23:15]   <h1>Not Found</h1>
-[04:23:15]   <p>The requested URL was not found on this server.</p>
-[04:23:15]   <script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a69231446b9a4c97',t:'MTc5NzEzNTc5NQ=='};
+executing-against: f91b3c862b6ed20f169bdfc52b249d8cad8d3b73
+ops 7690 - SNB warehouse cube endpoints
+[04:32:00] pageViewTime 20261213_053200
+[04:32:02] scripts ['polyfills-RJMUQUVT.js', 'main-2SYGD4H5.js']
+[04:32:02] polyfills-RJMUQUVT.js: 34981 bytes, paths []
+[04:32:09] main-2SYGD4H5.js: 999982 bytes, paths ['json/announcement/getAnnouncements', 'json/announcement/getStartPageAnnouncements', 'json/announcement/getTopicAnnouncements', 'json/application/properties', 'json/chart/getAirchartConfigAndData', 'json/chart/getAirchartInfo', 'json/chart/getApiLinks', 'json/chart/getChartInfo', 'json/chart/getPublishingInfo', 'json/document/getDocumentData', 'json/explorative/getChartConfigsAndData', 'json/facet/getFacetTree', 'json/facet/getTozFacetCubeDimensions', 'json/facet/getTozIntro', 'json/file/chart', 'json/file/cube', 'json/file/list', 'json/keyfigures/getKeyFigures', 'json/list/getApiLinks', 'json/list/getDataWithHeader', 'json/list/getInfo', 'json/list/getSpecification', 'json/list/getTimeseriesHeader', 'json/list/getTimeseriesMetadata', 'json/list/getTimeseriesRevision', 'json/publishingSet/getIntroAndPartsOfPublishingSet', 'json/search/getSearchIntro', 'json/search/getSearchRecommendations', 'json/search/getSearchResult', 'json/search/getSuggestions', 'json/structure/getNavigationTree', 'json/table/getApiLinks', 'json/table/getCubeInfo', 'json/table/getCubeSpecification', 'json/table/getTableData', 'json/table/getTimeSeriesRevisions', 'json/table/getTimeseriesHeader', 'json/table/getTimeseriesMetadata', 'json/teasers/getTeasers', 'json/topic/getTopicsWithRootSubTopics']
+[04:32:09]   ... fromPublicationTopicAssignmentPO(i){return new t(i.facetSel,i.publicationTopicId,i.shortTitle)}};var ag=class t{constructor(i,e){this.publicationTopics=i,this.warehouseTopics=e}static fromTopicContainerPO(i){let e=i.publicationTopics?.map(o=>Hr.fromTopicPO(o))??[],n=this.fromWarehouseTopics(i.warehouseTopics);return n...
+[04:32:09]   ...publicationTopics=i,this.warehouseTopics=e}static fromTopicContainerPO(i){let e=i.publicationTopics?.map(o=>Hr.fromTopicPO(o))??[],n=this.fromWarehouseTopics(i.warehouseTopics);return new t(e,n)}static fromTopicsWithRootSubTopics(i){let e=i.publicationTopics?.map(o=>Hr.fromTopicWithSubTopics(o))??[],n=this.fromWarehous...
+[04:32:09]   ...opics);return new t(e,n)}static fromTopicsWithRootSubTopics(i){let e=i.publicationTopics?.map(o=>Hr.fromTopicWithSubTopics(o))??[],n=this.fromWarehouseTopics(i.warehouseTopics);return new t(e,n)}static fromWarehouseTopics(i){return i?.map(e=>new Hr(e.title,e.topicId,e.shortTitle,void 0,void 0,void 0,e.explanationsDocId...
+[04:32:09]   ...SubLinks(o.topicId,o.subTopics,pn.DATA),notesLinks:this.getSubLinks(o.topicId,o.subTopics,pn.NOTES),textsLinks:this.getSubLinks(o.topicId,o.subTopics,pn.TEXTS),warehouseLinks:this.getWarehouseLinksOfTopic(o.topicId,n)}))}))}getSubLinks(e,n,o){return n.filter(r=>r.rootSubTopicType===o).map(r=>({title:r.title,rootSubTopi...
+[04:32:09]   ...=>r.rootSubTopicType===o).map(r=>({title:r.title,rootSubTopicType:r.rootSubTopicType,link:Hr.getPublicationSubTopicUrl(r,e)}))}getAllWarehouseLinks(e){return e.warehouseTopics.flatMap(n=>n.publicationTopicAssignments.map(o=>({title:o.shortTitle??n.shortTitle??n.title,rootSubTopicType:pn.DATA,link:`/warehouse/${n.topicI...
+[04:32:09]   ...seLinks(e){return e.warehouseTopics.flatMap(n=>n.publicationTopicAssignments.map(o=>({title:o.shortTitle??n.shortTitle??n.title,rootSubTopicType:pn.DATA,link:`/warehouse/${n.topicId}/facets`,query:{facetSel:o.facetSel},publicationId:o.publicationTopicId})))}getWarehouseLinksOfTopic(e,n){return n.filter(o=>o.publication...
+[04:32:09]   ...s.explanationNotesService=d,this.isFlyoutOpen=!1,this.toggleFlyout=new W,this.closeFlyout=new W,this.languages=Object.values(Zt),this.publicationTopics=[],this.warehouseTopics=[],this.active="",this.currentLang=this.languageChangeService.DEFAULT_LANG,this.WAREHOUSE_URL="/warehouse",this.FACET_TREE_URL="/facets",this.TO...
+[04:32:09]   ...bject.values(Zt),this.publicationTopics=[],this.warehouseTopics=[],this.active="",this.currentLang=this.languageChangeService.DEFAULT_LANG,this.WAREHOUSE_URL="/warehouse",this.FACET_TREE_URL="/facets",this.TOPICS_URL="/topics",this.TOPICS_TEXTS_URL="/topics/texts",this.applicationId="",this.activeTopicId="",this.isDrop...
+[04:32:09]   ...is.unsubscribe),ce(e=>this.currentLang=e),se(()=>this.topicService.getTopicsWithRootSubTopics())).subscribe(e=>{this.publicationTopics=e.publicationTopics,this.warehouseTopics=e.warehouseTopics,this.setTitleAndExplanationsDocIdIfAvailable(this.router.url);let n=this.publicationTopics.map(r=>({"@type":"ListItem",item:{"...
+[04:32:09]   ...(e=>this.currentLang=e),se(()=>this.topicService.getTopicsWithRootSubTopics())).subscribe(e=>{this.publicationTopics=e.publicationTopics,this.warehouseTopics=e.warehouseTopics,this.setTitleAndExplanationsDocIdIfAvailable(this.router.url);let n=this.publicationTopics.map(r=>({"@type":"ListItem",item:{"@id":"https://data...
+[04:32:09]   ....url);let n=this.publicationTopics.map(r=>({"@type":"ListItem",item:{"@id":"https://data.snb.ch/"+this.currentLang+"/topics/"+r.topicId,name:r.title}})),o=this.warehouseTopics.map(r=>({"@type":"ListItem",item:{"@id":"https://data.snb.ch/"+this.currentLang+"/warehouse/"+r.topicId,name:r.title}}));this.schemaService.inse...
+[04:32:09]   ...this.currentLang+"/topics/"+r.topicId,name:r.title}})),o=this.warehouseTopics.map(r=>({"@type":"ListItem",item:{"@id":"https://data.snb.ch/"+this.currentLang+"/warehouse/"+r.topicId,name:r.title}}));this.schemaService.insertMenuSchema(n.concat(o))})}updateStateOnRouteChange(){this.router.events.pipe(Wt(this.unsubscribe...
+[04:32:09]   ...)}setTitleAndExplanationsDocIdIfAvailable(e){let n=this.getPath(e);if(n.includes(this.TOPICS_URL)||n.includes(this.WAREHOUSE_URL)){let o=n.split("/")[2],r=this.warehouseTopics.find(s=>s.topicId===o),a=this.publicationTopics.find(s=>s.topicId===o);y(r)?(this.titleHandleService.setFacetOrTopicTitle(r.title),n.includes(th...
+[04:32:09]   ...s",e.query),l(),V(e.title)}}function VB(t,i){if(t&1&&(p(0,"li",6),C(1),w(2,"translate"),u(),G(3,jB,3,5,"li",null,wn)),t&2){let e=f().$implicit;l(),V(I(2,1,"epb_warehouse_data")),l(2),q(e.warehouseLinks)}}function BB(t,i){if(t&1){let e=U();p(0,"li")(1,"a",9),P("click",function(){O(e);let o=f(3);return R(o.closeFlyout())...
+[04:32:09]   ...}function VB(t,i){if(t&1&&(p(0,"li",6),C(1),w(2,"translate"),u(),G(3,jB,3,5,"li",null,wn)),t&2){let e=f().$implicit;l(),V(I(2,1,"epb_warehouse_data")),l(2),q(e.warehouseLinks)}}function BB(t,i){if(t&1){let e=U();p(0,"li")(1,"a",9),P("click",function(){O(e);let o=f(3);return R(o.closeFlyout())}),C(2),w(3,"translate"),u(...
+[04:32:09]   ...,"li"),u()()}if(t&2){let e=i.$implicit,n=f(2);l(2),h("routerLink",xn("",n.currentLanguage,"/",e.link)),l(),V(e.title),l(2),S(e.dataLinks.length>0?5:-1),l(),S(e.warehouseLinks.length>0?6:-1),l(2),S(e.notesLinks.length>0?8:-1),l(),S(e.textsLinks.length>0?9:-1)}}function $B(t,i){t&1&&G(0,UB,10,8,"section",null,wn),t&2&&q(...
+[04:32:09]   ...0,"app-icon",9),u()(),b(12,$H,3,6,"div",10),b(13,zH,3,6,"div",11),u()),t&2){let e=i.$implicit,n=f(3);h("routerLink",Nr(16,RH,I(1,12,n.language$),e.isWarehouse?"warehouse":"topics",e.baseTopicId,e.baseCubeId))("queryParams",Nr(21,kH,e.dimSel,e.dimChartSel,e.anchorSel,e.viewState==="table"?void 0:e.viewState))("title",e....
+[04:32:09]   ...tedFacetItemsFromUrl(){return Ji.arrayFromUrlString(this.getSelectedFacetStringFromUrl())}getTopicIdFromUrl(){return this.activatedRoute.snapshot.paramMap.get("warehouseTopicId")??""}getFacetFilterStringFromUrl(){return this.activatedRoute.snapshot.queryParamMap.get("facetFilter")??void 0}getFacetFilterStringChange(){r...
+[04:32:09]   ...is.activatedRoute.queryParamMap.pipe(L(e=>e.get("facetFilter")),Ft(),L(e=>y(e)?e:void 0))}getTopicChange(){return this.activatedRoute.paramMap.pipe(L(e=>e.get("warehouseTopicId")),ue(e=>y(e)),Ft(),L(e=>e))}addQueryParamsToUrl(e,n){return de(this,null,function*(){let o=this.getFacetSelStringFromSelectedFacetItemsList(e)...
+[04:32:09]   ...series_singluar":"timeseries"),") ")}}var Y2=(()=>{class t{static{this.\u0275fac=function(n){return new(n||t)}}static{this.\u0275cmp=F({type:t,selectors:[["app-warehouse-search-intro-label"]],inputs:{tozIntro:"tozIntro"},standalone:!1,decls:3,vars:4,template:function(n,o){n&1&&(C(0),w(1,"translate"),b(2,R8,4,6,"span"))...
+[04:32:09]   ...abel"]],inputs:{tozIntro:"tozIntro"},standalone:!1,decls:3,vars:4,template:function(n,o){n&1&&(C(0),w(1,"translate"),b(2,R8,4,6,"span")),n&2&&($(" ",I(1,2,"epb_warehouse_data")," "),l(2),S(o.tozIntro?2:-1))},dependencies:[mi,z],encapsulation:2})}}return t})();var L8=["queryInputElement"],j8=()=>({sidebarDocId:"help_sea...
+[04:32:09]   ...tozIntro?2:-1))},dependencies:[mi,z],encapsulation:2})}}return t})();var L8=["queryInputElement"],j8=()=>({sidebarDocId:"help_search",sidebarAnchorName:"search_warehouse"}),V8=()=>({sidebarDocId:"help_search",sidebarAnchorName:"search_data"}),J2=t=>({disabled:t}),X2=(t,i)=>({q:t,pageViewTime:i}),eP=(t,i)=>({facetFilter...
+[04:32:09]   ...,u()}}function z8(t,i){if(t&1&&(p(0,"div",6),C(1),w(2,"translate"),p(3,"a",14),v(4,"app-publication-search-intro-label",15),u(),C(5," | "),p(6,"a",14),v(7,"app-warehouse-search-intro-label",16),u()()),t&2){let e=f();l(),$(" ",I(2,14,"search_all_results"),": "),l(2),Ge(Ke(16,J2,!e.publicationSearchIntro||e.publicationSe...
+[04:32:09]   ...y,e.pageViewTime)),l(),h("publicationSearchIntro",e.publicationSearchIntro),l(2),Ge(Ke(21,J2,!e.tozIntro||e.tozIntro.count===0)),h("routerLink",xn("/",e.lang,"/warehouse/",e.tozIntro==null?null:e.tozIntro.firstWarehouseTopicId,"/facets"))("queryParams",Ze(23,eP,e.inputQuery,e.pageViewTime)),l(),h("tozIntro",e.tozIntro)...
+[04:32:09]   ...7)(1,"div",17),b(2,W8,3,7),b(3,G8,1,0),u(),p(4,"ul",9)(5,"li",18)(6,"a",19),v(7,"app-publication-search-intro-label",15),u()(),p(8,"li",18)(9,"a",19),v(10,"app-warehouse-search-intro-label",16),u()()()()),t&2){let e=f();l(2),S(e.publicationSearchIntro&&e.publicationSearchIntro.cleanedInputQuery.length>0?2:-1),l(),S(e.p...
+[04:32:09]   ...=null?null:e.publicationSearchIntro.aliasResolvedQuery)??""),l(),h("publicationSearchIntro",e.publicationSearchIntro),l(2),Ge(Ze(23,Z1,e.searchIntroLocation==="warehouse",!e.tozIntro||e.tozIntro.count===0)),h("routerLink",xn("/",e.lang,"/warehouse/",e.tozIntro==null?null:e.tozIntro.firstWarehouseTopicId,"/facets"))("qu...
+[04:32:09]   ...nSearchIntro",e.publicationSearchIntro),l(2),Ge(Ze(23,Z1,e.searchIntroLocation==="warehouse",!e.tozIntro||e.tozIntro.count===0)),h("routerLink",xn("/",e.lang,"/warehouse/",e.tozIntro==null?null:e.tozIntro.firstWarehouseTopicId,"/facets"))("queryParams",Ze(26,eP,e.inputQuery&&e.inputQuery.length>0?e.inputQuery:null,e.pa...
+[04:32:11] tree BSTA: 200 92720 bytes; head {"id":"BSTA","title":"Banking Statistics","children":[{"id":"BSTA@SNB.AUR_U","title":"Supervisory reporting – parent company, annual financial statements","children":[{"id":"BSTA@SNB.AUR_U.ODF","title":"Outstanding derivative financial instruments","children":[{"id":"BSTA@SNB.AUR_U.ODF.ZIN","title":"Interest rate instruments","cubeId":"BSTA@SNB.AUR_U.ODF.ZIN"},{"id":"BSTA@SNB.AUR_U.ODF.DEV","title":"Foreign exchange","cubeId":"BSTA@SNB.AUR_U.ODF.DEV"},{"id":"BSTA@SNB.AUR_U.ODF.EDM","title":"Precious metals","cubeId":"BSTA@SNB.AUR_U.ODF.EDM"},{"id":"BSTA@SNB.AUR_U.ODF.BTI","title":"Equity securities / indices","cubeId":"BSTA@SNB.AUR_U.ODF.BTI"},{"id":"BSTA@SNB.AUR_U.ODF.KDV","title":"Credit derivatives","cubeId":"BSTA@SNB.AUR_U.ODF.KDV"},{"id":"BSTA@SNB.AUR_U.ODF.UEB","title":"Other","cubeId":"BSTA@SNB.AUR_U.ODF.UEB"}],"cubeId":"BSTA@SNB.AUR_U.ODF"}]},{"id":"BSTA@SNB.BIZI_U","title":"Breakdown of selected balance sheet items by interest rate","children":[{"id":"BSTA@SNB.BIZI_U.AIN","title":"Number of institutions","cubeId":"BSTA@SNB.BIZI_U.AIN"},{"id":"BSTA@SNB.BIZI_U.BIL","title":"Balance sheet","children":[{"id":"BSTA@SNB.BIZI_U.BIL.PAS","title":"Liabilities","children":[{"id":"BSTA@SNB.BIZI_U.BIL.PAS.VBA","title":"Amounts due to banks","cubeId":"BSTA@SNB.BIZI_U.BIL.PAS.VBA"},{"id":"BSTA@SNB.BIZI_U.BIL.PAS.VKE","title":"Amounts due in respect of customer deposits","children":[{"id":"BSTA@SNB.BIZI_U.BIL.PAS.VKE.KOV","title":"Customer deposits excluding tied pension provisio
+── BSTA@SNB.AUR_U.ODF ──
+[04:32:12] /api/warehouse/cube/BSTA@SNB.AUR_U.ODF/dimensions/en -> 400 71 bytes 1.1s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:13] /api/warehouse/cube/BSTA%40SNB.AUR_U.ODF/dimensions/en -> 400 71 bytes 0.5s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:14] /api/warehouse/cube/BSTA@SNB.AUR_U.ODF/lastUpdate -> 400 71 bytes 0.8s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:16] /api/warehouse/cube/BSTA@SNB.AUR_U.ODF/data/json/en -> 400 71 bytes 0.8s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:17] /api/warehouse/cube/BSTA@SNB.AUR_U.ODF/data/csv/en -> 400 71 bytes 0.5s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:18] /api/cube/BSTA@SNB.AUR_U.ODF/dimensions/en -> 400 61 bytes 0.5s: {"code":"400","message":"cubeId contains illegal characters"}
+[04:32:20] /json/table/getCubeInfo?lang=en&isWarehouse=true&cubeId=BSTA%40SNB.AUR_U.ODF&pageViewTime=20261213_053200 -> 200 288 bytes 1.2s: {"title":"Outstanding derivative financial instruments","publishingTitle":"Annual banking statistics","publicSinceDate":"2026-09-24","hasMultipleSources":false,"explorativeCharterViewEnabled":false,"titleLabelAmendments":[],"subtitleLabelAmendments":[],"labelAmendments":[],"docLinks":[]}
+[04:32:22] /json/table/getTableData?lang=en&isWarehouse=true&cubeId=BSTA%40SNB.AUR_U.ODF&pageViewTime=20261213_053200 -> 400 1414 bytes 0.8s:  <!DOCTYPE html> <html> <head>  	<base href="/error_path/"> 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> 	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">  	<meta name="viewport" content="width=device-width, initial-scale=1"> 	<link rel="icon" type="image/x-icon" sizes="any" href="favicon.ico"><!--16x16--> 	<link rel="icon" type="image/svg+xml" href
+[04:32:23] /json/chart/getChartData?lang=en&isWarehouse=true&cubeId=BSTA%40SNB.AUR_U.ODF&pageViewTime=20261213_053200 -> 200 3618 bytes 0.5s: <!doctype html> <html lang="de"> <head>   <meta charset="utf-8">   <title>Datenportal der Schweizerischen Nationalbank</title>   <base href="/">   <meta name="appVersion" content="26.12.0"/>   <meta name="viewport" content="width=device-width, initial-scale=1">   <meta name="keywords" content="bank, publications, statistics">   <meta property="og:site_name" content="Datenportal der Schweizerischen
+── BIZ@SNB.DDUM.FXD.FET.SPT ──
+[04:32:24] /api/warehouse/cube/BIZ@SNB.DDUM.FXD.FET.SPT/dimensions/en -> 400 71 bytes 0.5s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:25] /api/warehouse/cube/BIZ%40SNB.DDUM.FXD.FET.SPT/dimensions/en -> 400 71 bytes 0.5s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:27] /api/warehouse/cube/BIZ@SNB.DDUM.FXD.FET.SPT/lastUpdate -> 400 71 bytes 0.7s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:28] /api/warehouse/cube/BIZ@SNB.DDUM.FXD.FET.SPT/data/json/en -> 400 71 bytes 0.5s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:29] /api/warehouse/cube/BIZ@SNB.DDUM.FXD.FET.SPT/data/csv/en -> 400 71 bytes 0.5s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:30] /api/cube/BIZ@SNB.DDUM.FXD.FET.SPT/dimensions/en -> 400 61 bytes 0.5s: {"code":"400","message":"cubeId contains illegal characters"}
+[04:32:32] /json/table/getCubeInfo?lang=en&isWarehouse=true&cubeId=BIZ%40SNB.DDUM.FXD.FET.SPT&pageViewTime=20261213_053200 -> 200 263 bytes 0.5s: {"title":"Spot","publishingTitle":"Foreign exchange and derivatives trading","publicSinceDate":"2025-09-30","hasMultipleSources":false,"explorativeCharterViewEnabled":false,"titleLabelAmendments":[],"subtitleLabelAmendments":[],"labelAmendments":[],"docLinks":[]}
+[04:32:33] /json/table/getTableData?lang=en&isWarehouse=true&cubeId=BIZ%40SNB.DDUM.FXD.FET.SPT&pageViewTime=20261213_053200 -> 400 1414 bytes 0.5s:  <!DOCTYPE html> <html> <head>  	<base href="/error_path/"> 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> 	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">  	<meta name="viewport" content="width=device-width, initial-scale=1"> 	<link rel="icon" type="image/x-icon" sizes="any" href="favicon.ico"><!--16x16--> 	<link rel="icon" type="image/svg+xml" href
+[04:32:34] /json/chart/getChartData?lang=en&isWarehouse=true&cubeId=BIZ%40SNB.DDUM.FXD.FET.SPT&pageViewTime=20261213_053200 -> 200 3618 bytes 0.5s: <!doctype html> <html lang="de"> <head>   <meta charset="utf-8">   <title>Datenportal der Schweizerischen Nationalbank</title>   <base href="/">   <meta name="appVersion" content="26.12.0"/>   <meta name="viewport" content="width=device-width, initial-scale=1">   <meta name="keywords" content="bank, publications, statistics">   <meta property="og:site_name" content="Datenportal der Schweizerischen
+── BSTA@SNB.MONA_U.BIL.AKT.TOT ──
+[04:32:35] /api/warehouse/cube/BSTA@SNB.MONA_U.BIL.AKT.TOT/dimensions/en -> 400 71 bytes 0.8s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:37] /api/warehouse/cube/BSTA%40SNB.MONA_U.BIL.AKT.TOT/dimensions/en -> 400 71 bytes 0.5s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:38] /api/warehouse/cube/BSTA@SNB.MONA_U.BIL.AKT.TOT/lastUpdate -> 400 71 bytes 0.6s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:39] /api/warehouse/cube/BSTA@SNB.MONA_U.BIL.AKT.TOT/data/json/en -> 400 71 bytes 0.5s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:40] /api/warehouse/cube/BSTA@SNB.MONA_U.BIL.AKT.TOT/data/csv/en -> 400 71 bytes 0.5s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:41] /api/cube/BSTA@SNB.MONA_U.BIL.AKT.TOT/dimensions/en -> 400 61 bytes 0.5s: {"code":"400","message":"cubeId contains illegal characters"}
+[04:32:43] /json/table/getCubeInfo?lang=en&isWarehouse=true&cubeId=BSTA%40SNB.MONA_U.BIL.AKT.TOT&pageViewTime=20261213_053200 -> 200 257 bytes 1.0s: {"title":"Total assets","publishingTitle":"Monthly banking statistics","publicSinceDate":"2026-11-23","hasMultipleSources":false,"explorativeCharterViewEnabled":false,"titleLabelAmendments":[],"subtitleLabelAmendments":[],"labelAmendments":[],"docLinks":[]}
+[04:32:44] /json/table/getTableData?lang=en&isWarehouse=true&cubeId=BSTA%40SNB.MONA_U.BIL.AKT.TOT&pageViewTime=20261213_053200 -> 400 1414 bytes 0.5s:  <!DOCTYPE html> <html> <head>  	<base href="/error_path/"> 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> 	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">  	<meta name="viewport" content="width=device-width, initial-scale=1"> 	<link rel="icon" type="image/x-icon" sizes="any" href="favicon.ico"><!--16x16--> 	<link rel="icon" type="image/svg+xml" href
+[04:32:46] /json/chart/getChartData?lang=en&isWarehouse=true&cubeId=BSTA%40SNB.MONA_U.BIL.AKT.TOT&pageViewTime=20261213_053200 -> 200 3618 bytes 0.5s: <!doctype html> <html lang="de"> <head>   <meta charset="utf-8">   <title>Datenportal der Schweizerischen Nationalbank</title>   <base href="/">   <meta name="appVersion" content="26.12.0"/>   <meta name="viewport" content="width=device-width, initial-scale=1">   <meta name="keywords" content="bank, publications, statistics">   <meta property="og:site_name" content="Datenportal der Schweizerischen
+── BSTA@SNB.JAHR_K.BIL.AKT.TOT ──
+[04:32:47] /api/warehouse/cube/BSTA@SNB.JAHR_K.BIL.AKT.TOT/dimensions/en -> 400 71 bytes 0.5s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:48] /api/warehouse/cube/BSTA%40SNB.JAHR_K.BIL.AKT.TOT/dimensions/en -> 400 71 bytes 0.5s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:49] /api/warehouse/cube/BSTA@SNB.JAHR_K.BIL.AKT.TOT/lastUpdate -> 400 71 bytes 0.5s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:51] /api/warehouse/cube/BSTA@SNB.JAHR_K.BIL.AKT.TOT/data/json/en -> 400 71 bytes 0.7s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:52] /api/warehouse/cube/BSTA@SNB.JAHR_K.BIL.AKT.TOT/data/csv/en -> 400 71 bytes 0.8s: {"code":"400","message":"warehouse cubeId contains illegal characters"}
+[04:32:53] /api/cube/BSTA@SNB.JAHR_K.BIL.AKT.TOT/dimensions/en -> 400 61 bytes 0.5s: {"code":"400","message":"cubeId contains illegal characters"}
+[04:32:55] /json/table/getCubeInfo?lang=en&isWarehouse=true&cubeId=BSTA%40SNB.JAHR_K.BIL.AKT.TOT&pageViewTime=20261213_053200 -> 200 256 bytes 0.7s: {"title":"Total assets","publishingTitle":"Annual banking statistics","publicSinceDate":"2026-09-24","hasMultipleSources":false,"explorativeCharterViewEnabled":false,"titleLabelAmendments":[],"subtitleLabelAmendments":[],"labelAmendments":[],"docLinks":[]}
+[04:32:56] /json/table/getTableData?lang=en&isWarehouse=true&cubeId=BSTA%40SNB.JAHR_K.BIL.AKT.TOT&pageViewTime=20261213_053200 -> 400 1414 bytes 0.6s:  <!DOCTYPE html> <html> <head>  	<base href="/error_path/"> 	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> 	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">  	<meta name="viewport" content="width=device-width, initial-scale=1"> 	<link rel="icon" type="image/x-icon" sizes="any" href="favicon.ico"><!--16x16--> 	<link rel="icon" type="image/svg+xml" href
+[04:32:57] /json/chart/getChartData?lang=en&isWarehouse=true&cubeId=BSTA%40SNB.JAHR_K.BIL.AKT.TOT&pageViewTime=20261213_053200 -> 200 3618 bytes 0.5s: <!doctype html> <html lang="de"> <head>   <meta charset="utf-8">   <title>Datenportal der Schweizerischen Nationalbank</title>   <base href="/">   <meta name="appVersion" content="26.12.0"/>   <meta name="viewport" content="width=device-width, initial-scale=1">   <meta name="keywords" content="bank, publications, statistics">   <meta property="og:site_name" content="Datenportal der Schweizerischen
 
-→ Report written to aws/ops/reports/latest/ops_7689_occ_probe.md
+→ Report written to aws/ops/reports/latest/ops_7690_snb_warehouse_probe.md
