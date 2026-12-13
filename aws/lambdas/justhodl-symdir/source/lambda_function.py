@@ -2807,6 +2807,25 @@ def sources_for(sym):
     return rows
 
 
+def _fmp_lane_bars(sym):
+    try:
+        import fmp_lane
+        return fmp_lane.bars(s3, BUCKET, sym)
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _fmp_result(sid, sym, name, fl):
+    ohlc = [list(r) for r in fl.get("ohlc") or []]
+    out = _result(sid, "tv", [(o[0], o[4]) for o in ohlc], name=name, freq="D", source=fl.get("source") or "FMP daily history",
+                  extra={"tv_symbol": sym, "fmp_symbol": fl.get("fmp_symbol"), "banked_at": fl.get("as_of")})
+    out["ohlc"] = ohlc
+    out["market_history_quality"] = {"status": "vendor_daily_history", "provider": "FMP", "provider_symbol": fl.get("fmp_symbol"),
+                                     "provider_identity_verified": True, "full_history_verified": False, "raw_upstream_replay_verified": False,
+                                     "point_in_time_verified": False, "reason": "FMP end-of-day history for the same listing, index or pair"}
+    return out
+
+
 def r_tvsym(sid, sym, d):
     """'TVC:VIX' -> data/warm/tv-bars/universe/TVC__VIX.json.gz, banked on demand the first time.
     Symbols Khalid's dictionary already resolved to a warehouse provider (ECONOMICS:DEUR -> FRED:LRHUTTTTDEM156S)
@@ -2825,6 +2844,11 @@ def r_tvsym(sid, sym, d):
     src, bank_err = "warehouse:tv-bars", "bank empty"
     if doc and doc.get("bars"):
         return _bars_result(sid, "tv", doc, name, src, extra={"tv_symbol": sym, "banked_at": doc.get("as_of")})
+    # 1b. Khalid's paid FMP plan carries the same listing / index / pair for most ids no free feed charts
+    #     (XETR:SXR8 -> SXR8.DE, SIX:SMI -> ^SSMI, FX_IDC:NOKHKD -> NOKHKD); exact id, banked under data/warm/fmp-tv/.
+    fl = _fmp_lane_bars(sym)
+    if fl:
+        return _fmp_result(sid, sym, name, fl)
     cached, _ = _cache_get(sid, float("inf"))
     if cached and cached.get("ohlc"):
         return cached
@@ -3185,6 +3209,34 @@ def _fetch_series(sid, nocache=False):
     return out
 
 
+def _fmp_daily(sid):
+    try:
+        import fmp_lane
+        return bool(fmp_lane.candidates(sid)) and sid.split(":", 1)[0].upper() not in fmp_lane.US_VENUES
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def fmp_warm(event, context):
+    """mode=fmp-warm: bank and cache a list of ids through the normal series path (8 at a time)."""
+    ids = [str(i).strip() for i in (event.get("ids") or []) if str(i).strip()][:400]
+    deadline = time.time() + float(event.get("budget_s") or 600)
+    res = {}
+
+    def one(i):
+        if time.time() > deadline:
+            return i, "skipped: time"
+        try:
+            out = fetch_series(i, nocache=bool(event.get("nocache")))
+            return i, ("bars:%d:%s:%s" % (len(out.get("ohlc") or []), out.get("last"), out.get("fmp_symbol") or out.get("source") or "")) if out.get("n") else "empty"
+        except Exception as e:  # noqa: BLE001
+            return i, "error: %s" % str(e)[:90]
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for i, v in ex.map(one, ids):
+            res[i] = v
+    return {"ok": True, "n": len(ids), "filled": sum(1 for v in res.values() if v.startswith("bars:")), "results": res}
+
+
 def quote(ids):
     out = {}
     fetch_budget = 12
@@ -3202,6 +3254,12 @@ def quote(ids):
             if c is None and fetch_budget > 0:
                 fetch_budget -= 1
                 c = fetch_series(sid)
+            elif c is not None and age is not None and age > 86400 and fetch_budget > 0 and _fmp_daily(sid):
+                fetch_budget -= 1                      # FMP-served ids refresh daily; the older copy answers if FMP is slow
+                try:
+                    c = fetch_series(sid, nocache=True) or c
+                except Exception:  # noqa: BLE001
+                    pass
             if not c or not c.get("obs"):
                 out[sid] = {"ok": False}
                 continue
@@ -3400,6 +3458,8 @@ def lambda_handler(event, context):
             return _resp({"error":"warehouse lookup failed", "warehouse_empty":False},502,ttl=0)
     if mode == "build":
         return build(event, context)
+    if mode == "fmp-warm":
+        return fmp_warm(event, context)
     if mode == "titles":
         return fetch_titles(event, context)
     if mode == "codelists":

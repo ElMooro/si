@@ -1212,7 +1212,16 @@ function peelHeldByFundsHtml(raw,file){
  return raw;
 }
 // 2026-12-12: peel the data library routes from justhodl-symdir (eia:<id> EIA series, lib:<provider>/<id> files-only providers: imports, provider names, /search branches, cache times, one RESOLVERS.update line) before every older peel.
+// 2026-12-13: peel the FMP lane from justhodl-symdir (r_tvsym asks fmp_lane, quote refreshes FMP ids daily, mode fmp-warm) first.
+function peelSymdirFmpLane(raw,file){
+ const t=JSON.parse(fs.readFileSync(path.join(R,'tests/fixtures/symdir-fmp-lane/transition.json'),'utf8')).changes[file];
+ if(!t||hash(raw)!==t.after_sha256)return raw;
+ for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,file+' fmp lane: '+e.after.slice(0,50));raw=raw.replace(e.after,()=>e.before);}
+ assert.equal(hash(raw),t.before_sha256,file);
+ return raw;
+}
 function peelSeriesLibrary(raw,file){
+ raw=peelSymdirFmpLane(raw,file);
  const plan=JSON.parse(fs.readFileSync(path.join(R,'tests/fixtures/chart-macro-line/symdir-series-library.edits.json'),'utf8'))[file];
  if(!plan||hash(raw)!==plan.after_sha256)return raw;
  for(const e of [...plan.edits].reverse()){assert.equal(raw.split(e.after).length,2,file+' series library: '+e.after.slice(0,50));raw=raw.replace(e.after,()=>e.before);}

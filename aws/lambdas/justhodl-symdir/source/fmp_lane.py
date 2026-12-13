@@ -22,9 +22,9 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
-VERSION = "fmp-lane.v1.0"
+VERSION = "fmp-lane.v1.1"
 STABLE = "https://financialmodelingprep.com/stable"
 ROOT = "data/warm/fmp-tv/"          # banked FMP histories, one gzip JSON per TradingView id
 FRESH_S = 6 * 3600                  # a bank younger than this is served without asking FMP
@@ -149,11 +149,31 @@ def _get(path, params, timeout=20):
         raise RuntimeError("FMP %s on %s" % (type(e).__name__, path)) from None
 
 
-def history(fmp_symbol):
-    """FMP daily history as OHLC rows [YYYY-MM-DD, o, h, l, c, vol], oldest first; [] when FMP has none."""
-    rows = _get("historical-price-eod/full", {"symbol": fmp_symbol, "from": "1990-01-01"})
+def _page(fmp_symbol, to=None):
+    params = {"symbol": fmp_symbol, "from": "1980-01-01"}
+    if to:
+        params["to"] = to
+    rows = _get("historical-price-eod/full", params)
     if isinstance(rows, dict):
         rows = rows.get("historical") or []
+    return rows or []
+
+
+def history(fmp_symbol, pages=4):
+    """FMP daily history as OHLC rows [YYYY-MM-DD, o, h, l, c, vol], oldest first; [] when FMP has none.
+    FMP answers at most 5,000 rows a call (about 20 years), so a full page asks again for the years before it."""
+    rows = _page(fmp_symbol)
+    batch = rows
+    for _ in range(pages - 1):
+        if len(batch) < 4900:
+            break
+        first = min(str(r.get("date"))[:10] for r in batch if isinstance(r, dict) and r.get("date"))
+        prev = (datetime.fromisoformat(first) - timedelta(days=1)).date().isoformat()
+        try:
+            batch = _page(fmp_symbol, to=prev)
+        except RuntimeError:
+            break
+        rows = list(rows) + list(batch)
     out = {}
     for r in rows or []:
         try:
