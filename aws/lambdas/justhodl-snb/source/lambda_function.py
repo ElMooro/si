@@ -30,7 +30,7 @@ import urllib.request
 import chain_guard  # bounded self-continuation (aws/shared)
 
 ENGINE = "justhodl-snb"
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/snb/"
 STATE = ROOT + "_state.json"
@@ -198,6 +198,7 @@ def parse_cube(cid, doc):
             continue
         unit = (md.get("unit") or "").strip()
         sc = (md.get("scale") or "").strip()
+        sc = SCALE_WORDS.get(sc, sc)
         if sc and sc.lower() not in unit.lower():
             unit = ("%s (%s)" % (unit, sc)).strip()
         key = md.get("key") or "%s{%d}" % (cid, len(out))
@@ -218,6 +219,16 @@ def series_id(cid, key):
 def api_base(meta_or_wh):
     wh = meta_or_wh.get("wh") if isinstance(meta_or_wh, dict) else bool(meta_or_wh)
     return "/api/warehouse/cube/" if wh else "/api/cube/"
+
+
+def api_id(cid, meta_or_wh):
+    """Warehouse cubes answer under the id with "@" written as "." (BSTA@SNB.X -> BSTA.SNB.X); the raw id gets
+    400 "illegal characters" (ops 7690/7692)."""
+    wh = meta_or_wh.get("wh") if isinstance(meta_or_wh, dict) else bool(meta_or_wh)
+    return cid.replace("@", ".") if wh else cid
+
+
+SCALE_WORDS = {"0": "", "1": "tens", "2": "hundreds", "3": "thousands", "6": "millions", "9": "billions", "12": "trillions"}
 
 
 def page_view_time():
@@ -281,9 +292,10 @@ def check_pending(cat):
         return 0, 0
 
     def check(cid):
-        st, b = http("%s%s/dimensions/en" % (api_base(pending[cid]), urllib.parse.quote(cid, safe="@")), 40)
+        aid = api_id(cid, pending[cid])
+        st, b = http("%s%s/dimensions/en" % (api_base(pending[cid]), urllib.parse.quote(aid, safe="@")), 40)
         doc = as_json(b) if st == 200 else None
-        return cid, st, isinstance(doc, dict) and doc.get("cubeId") == cid, doc
+        return cid, st, isinstance(doc, dict) and doc.get("cubeId") in (cid, aid) and bool(doc.get("dimensions")), doc
 
     kept = rej = 0
     with ThreadPoolExecutor(WORKERS) as ex:
@@ -309,7 +321,7 @@ def check_pending(cat):
 
 
 def fetch_cube(cid, meta):
-    path = api_base(meta) + urllib.parse.quote(cid, safe="@")
+    path = api_base(meta) + urllib.parse.quote(api_id(cid, meta), safe="@")
     st, b = http(path + "/lastUpdate", 30)
     ed = None
     lu = as_json(b) if st == 200 else None

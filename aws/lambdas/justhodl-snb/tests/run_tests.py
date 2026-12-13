@@ -68,9 +68,11 @@ class T(unittest.TestCase):
             if "getNavigationTree" in path and "isWarehouse=true" in path:
                 return 200, json.dumps({"id": "BSTA", "title": "Banks in Switzerland",
                                         "children": [{"id": "x", "title": "Balance sheet", "cubeId": "BSTA@SNB.JAHR_U.BIL"}]}).encode()
-            if path == "/api/warehouse/cube/BSTA@SNB.JAHR_U.BIL/dimensions/en":
-                return 200, b'{"cubeId": "BSTA@SNB.JAHR_U.BIL", "dimensions": []}'
-            if path.startswith("/api/warehouse/cube/BSTA@SNB.JAHR_U.BIL/"):
+            if path.startswith("/api/warehouse/cube/BSTA@"):
+                return 400, b'{"code":"400","message":"warehouse cubeId contains illegal characters"}'
+            if path == "/api/warehouse/cube/BSTA.SNB.JAHR_U.BIL/dimensions/en":
+                return 200, b'{"cubeId": "BSTA.SNB.JAHR_U.BIL", "dimensions": [{"id":"K","dimensionItems":[{"id":"U","name":"Parent company"}]}]}'
+            if path.startswith("/api/warehouse/cube/BSTA.SNB.JAHR_U.BIL/"):
                 return (200, b'{"editionDate":"2026-11-30"}') if path.endswith("lastUpdate") else (200, json.dumps(CUBE).encode())
             if path.endswith("/dimensions/en"):
                 cid = path.split("/")[3]
