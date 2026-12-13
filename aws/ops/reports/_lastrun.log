@@ -1,68 +1,80 @@
-executing-against: aace2d25f07e82c2951830e3822a92f04d62b9a1
-ops 7693 - OCC options volume and Swiss central bank warehouse first fill
-── A. OCC options volume ──
-[04:50:02] code: (datetime.datetime(2026, 12, 13, 4, 44, 56, tzinfo=datetime.timezone.utc), 'Active', 'Successful')
-[04:52:44] round 1 (162 s): first 2017-05-05 last 2026-12-11 trading days 2416 series 293 asked 3116 left 0 errors [] latest {'day': '2026-12-11', 'calls': 40722592, 'puts': 35812811, 'contracts': 76535403, 'put_call': 0.879}
-[04:52:45] OK   OCC banked 2416 trading days from 2017-05-05, 293 series
-[04:52:45] OK   OCC fill complete (left 0)
-── B. Swiss central bank 1.2.0 ──
-[04:58:17] snb code: (datetime.datetime(2026, 12, 13, 4, 58, 13, tzinfo=datetime.timezone.utc), 'Active', 'Successful')
-[04:59:03] 45 s: cubes 0 (warehouse 0, with series 0), pending 1150, rejected 0, series held 0
-[04:59:48] 91 s: cubes 399 (warehouse 162, with series 96), pending 750, rejected 1, series held 0
-[05:00:33] 136 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:01:18] 181 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:02:04] 226 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:02:49] 272 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:03:34] 317 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:04:19] 362 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:05:05] 407 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:05:50] 453 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:06:35] 498 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:07:21] 543 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:08:06] 589 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:08:51] 634 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:09:36] 679 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:10:22] 724 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:11:07] 770 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:11:52] 815 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:12:37] 860 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:13:23] 905 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:14:08] 951 s: cubes 399 (warehouse 162, with series 162), pending 750, rejected 1, series held 0
-[05:14:53] 996 s: cubes 399 (warehouse 162, with series 162), pending 751, rejected 0, series held 0
-[05:15:39] 1041 s: cubes 798 (warehouse 561, with series 226), pending 351, rejected 1, series held 0
-[05:16:24] 1087 s: cubes 798 (warehouse 561, with series 354), pending 351, rejected 1, series held 0
-[05:17:09] 1132 s: cubes 798 (warehouse 561, with series 458), pending 351, rejected 1, series held 0
-[05:17:54] 1177 s: cubes 798 (warehouse 561, with series 530), pending 351, rejected 1, series held 0
-[05:18:40] 1222 s: cubes 798 (warehouse 561, with series 546), pending 351, rejected 1, series held 0
-[05:19:25] 1268 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:20:10] 1313 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:20:55] 1358 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:21:41] 1403 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:22:26] 1449 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:23:11] 1494 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:23:57] 1539 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:24:42] 1585 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:25:27] 1630 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:26:12] 1675 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:26:58] 1720 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:27:43] 1766 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:28:28] 1811 s: cubes 798 (warehouse 561, with series 561), pending 351, rejected 1, series held 0
-[05:28:28] rejected sample: [('frsekbe', 404)]
-[05:28:28] cube errors sample: [('babasel', 'no series'), ('batbtfk', 'no series'), ('batbtfu', 'no series')]
-[05:28:28] OK   SNB warehouse cubes with series: 561; series held 0
-── C. provider series occ + snb ──
-[05:30:00] occ: status built series 293 shards 4 note Options and futures cleared each day through OCC, from OCC's own daily volume totals: all options, equity options and index options, market total and every exchange, with calls, puts, put/call ratio and market share; futures by exchange. Read from OCC market data, daily volume totals (marketdata.the
-[05:30:00] occ categories: [('All options: by exchange', 100), ('All options: market totals', 6), ('Equity options (stocks and ETFs): by exchange', 100), ('Equity options (stocks and ETFs): market totals', 4), ('Index options: by exchange', 55), ('Index options: market totals', 4), ('Futures cleared', 24)]
-[05:30:00] OK   occ built with 293 series
-[05:30:00] snb: status built series 72081 shards 37 note Swiss National Bank data portal: every table (cube) it lists, every series in it, whole history, read from data.snb.ch. 0 cubes, 0 series held.
-[05:30:00] snb categories: [('Triennial survey of foreign exchange and OTC derivatives - turnover', 1137), ('Supervisory reporting – parent company, annual financial statements', 334), ('Breakdown of selected balance sheet items by interest rate', 1), ('Liabilities', 11712), ('Fiduciary transactions', 1084), ('Comprehensive year-end statistics – bank office', 2), ('Assets', 12662), ('Comprehensive year-end statistics – group', 12), ('Statutory capital reserve', 4), ('Income statement', 816), ('Off-balance-sheet', 38), ('Comprehensive year-end statistics – group, additional data', 2), ('Comprehensive year-end statistics – parent company', 12), ('Appropriation of profit / coverage of losses', 216), ('Structure', 1136), ('Comprehensive year-end statistics – parent company, additional data A', 4), ('Bond issues and central mortgage institution loans', 84), ('Amounts due in respect of customer deposits', 58), ('Comprehensive year-end statistics – parent company, country breakdown', 1), ('Tangible fixed assets', 216), ('Minimum reserves – parent company', 1), ('Eligible assets', 4), ('Minimum reserves', 3), ('Relevant liabilities', 7), ('Comprehensive monthly balance sheet – bank office', 1), ('Comprehensive monthly balance sheet – parent company', 1), ('Labour market', 13), ('Swiss economic affairs', 68), ('Foreign trade', 155), ('International economic affairs', 280), ('Components', 63), ('Breakdown by currency', 188), ('Switzerland’s external debt', 76), ('Breakdown by sector', 142), ('Breakdown of changes in stocks', 1024), ('Balance sheet items', 8420), ('By currency', 10424), ('by maturity', 4623), ('Domestic mortgage loans', 296), ('Parent company perspective', 6071)]
-[05:30:00] OK   snb built with 72081 series
-[05:30:00] occ rows 293 sample ['lib:occ/equity.amex.calls', 'lib:occ/equity.amex.pcr', 'lib:occ/equity.amex.puts', 'lib:occ/equity.amex.share', 'lib:occ/equity.amex.volume', 'lib:occ/equity.arca.calls', 'lib:occ/equity.arca.pcr', 'lib:occ/equity.arca.puts', 'lib:occ/equity.arca.share', 'lib:occ/equity.arca.volume', 'lib:occ/equity.bats.calls', 'lib:occ/equity.bats.pcr']
-[05:30:00] OK   OCC lists the market put/call ratio
-── D. data library ──
-[05:30:46] library: {'generated_at': '2026-12-13T05:30:01+00:00'}
-[05:30:46] library occ: {"slug": "occ", "name": "OCC \u2014 options volume", "group": "us-official", "api": "theocc.com", "series": 293, "datasets": 0, "symbols": 0, "series_in_datasets": null, "stored_series": null, "files": 4, "mb": 0.05, "freshest_h": 23.9, "level": "series", "n_categories": 7, "desks": []}
-[05:30:46] library snb: {"slug": "snb", "name": "Swiss National Bank", "group": "central-banks", "api": "data.snb.ch", "series": 72081, "datasets": 0, "symbols": 0, "series_in_datasets": null, "stored_series": null, "files": 24, "mb": 27.06, "freshest_h": 0.1, "level": "series", "n_categories": 66, "desks": [["/snb-detail.html", "SNB desk"]]}
-[05:30:46] OK   library rebuilt
+executing-against: e56564c609a29fa10ea6e25b0fcec4ae6b597299
+ops 7696 - Swiss central bank finish, then the new provider pages in a browser
+── A. Swiss central bank: the pending warehouse ids ──
+[05:47:41] before: cubes 1048 pending 101 rejected 1 updated 2026-12-13T05:42:25+00:00
+[05:47:41] state: {"lease_until": 1797141415.9246724, "updated_at": "2026-12-13T05:42:25+00:00", "left": 304}
+[06:18:58] round 1 (969 s): cubes 1048 (warehouse 811), with series 669, pending 101, rejected 1, series held 72081, left 64
+[06:18:58] rejected sample: [('frsekbe', 404)]
+[06:18:58] pending sample: ['ZAST@SNB.IEA.BOPC.3.2.102000', 'ZAST@SNB.IEA.BOPC.3.2.200000', 'ZAST@SNB.IEA.BOPC.3.2.201000', 'ZAST@SNB.IEA.BOPC.3.2.202000', 'ZAST@SNB.IEA.BOPC.3.2.203000', 'ZAST@SNB.IEA.BOPC.3.3.000000', 'ZAST@SNB.IEA.BOPC.3.4.000000', 'ZAST@SNB.IEA.BOPC.3.4.200000', 'ZAST@SNB.IEA.BOPC.3.4.201000', 'ZAST@SNB.IEA.BOPC.3.4.201100', 'ZAST@SNB.IEA.BOPC.3.4.202000', 'ZAST@SNB.IEA.BOPC.3.4.202100']
+[06:18:58] cube errors: 315, sample [('babasel', 'no series'), ('batbtfk', 'no series'), ('batbtfu', 'no series'), ('devwkibiid', 'data HTTP 503'), ('devwkibiim', 'data HTTP 503'), ('devwkibiiq', 'data HTTP 503'), ('devwkieffia', 'data HTTP 503'), ('devwkieffid', 'data HTTP 503'), ('devwkieffim', 'data HTTP 503'), ('devwkieffiq', 'data HTTP 503')]
+[06:18:58] FAIL SNB pending ids checked (left 101)
+── B. provider series snb + data library ──
+[06:20:30] snb: status built series 72081 shards 37 categories 66
+[06:20:30] OK   snb page rebuilt with 72081 series
+[06:21:15] library occ: {"slug": "occ", "name": "OCC \u2014 options volume", "group": "us-official", "api": "theocc.com", "series": 293, "datasets": 0, "symbols": 0, "series_in_datasets": null, "stored_series": null, "files": 4, "mb": 0.05, "freshest_h": 23.9, "level": "series", "n_categories": 7, "desks": []}
+[06:21:15] library snb: {"slug": "snb", "name": "Swiss National Bank", "group": "central-banks", "api": "data.snb.ch", "series": 72081, "datasets": 0, "symbols": 0, "series_in_datasets": null, "stored_series": null, "files": 24, "mb": 27.06, "freshest_h": 0.1, "level": "series", "n_categories": 66, "desks": [["/snb-detail.
+[06:21:15] library coinmetrics: {"slug": "coinmetrics", "name": "CoinMetrics \u2014 community", "group": "markets", "api": "community-api.coinmetrics.io", "series": 11381, "datasets": 0, "symbols": 0, "series_in_datasets": null, "stored_series": null, "files": 11, "mb": 0.29, "freshest_h": 0.3, "level": "series", "n_categories": 1
+[06:21:15] library cftc: {"slug": "cftc", "name": "CFTC (Commitments of Traders)", "group": "us-official", "api": "publicreporting.cftc.gov", "series": 51559, "datasets": 0, "symbols": 0, "series_in_datasets": null, "stored_series": null, "files": 191, "mb": 237.24, "freshest_h": 0.1, "level": "series", "n_categories": 18, 
+[06:21:15] library nyfed: {"slug": "nyfed", "name": "New York Fed", "group": "central-banks", "api": "markets.newyorkfed.org/api", "series": 2384, "datasets": 0, "symbols": 0, "series_in_datasets": null, "stored_series": 1539, "files": 1946, "mb": 37.94, "freshest_h": 0.3, "level": "series", "n_categories": 12, "desks": []}
+[06:21:15] library regionalfed: {"slug": "regionalfed", "name": "Regional Federal Reserve Banks", "group": "central-banks", "api": null, "series": 3131, "datasets": 0, "symbols": 0, "series_in_datasets": null, "stored_series": null, "files": null, "mb": null, "freshest_h": null, "level": "series", "n_categories": 30, "desks": []}
+[06:21:15] library sec-midas: {"slug": "sec-midas", "name": "SEC MIDAS \u2014 market structure", "group": "companies", "api": "sec.gov/marketstructure", "series": 491, "datasets": 0, "symbols": 0, "series_in_datasets": null, "stored_series": null, "files": 52, "mb": 7130.63, "freshest_h": 19.7, "level": "series", "n_categories":
+[06:21:15] library bcb: {"slug": "bcb", "name": "Banco Central do Brasil", "group": "central-banks", "api": "api.bcb.gov.br", "series": 1553, "datasets": 0, "symbols": 0, "series_in_datasets": null, "stored_series": null, "files": 22, "mb": 27.04, "freshest_h": 0.1, "level": "series", "n_categories": 6, "desks": []}
+[06:21:15] library boe: {"slug": "boe", "name": "Bank of England", "group": "central-banks", "api": "bankofengland.co.uk/boeapps/database", "series": 1517, "datasets": 0, "symbols": 0, "series_in_datasets": null, "stored_series": null, "files": 74, "mb": 160.25, "freshest_h": 0.1, "level": "series", "n_categories": 11, "de
+[06:21:15] OK   library rebuilt
+── C. the provider pages, live, in a real browser (read only) ──
+[06:22:16] installing playwright
 
-→ Report written to aws/ops/reports/latest/ops_7693_occ_snb_first_fill.md
+[notice] A new release of pip is available: 26.3 -> 26.3.1
+[notice] To update, run: pip install --upgrade pip
+[06:22:21] occ: 30 rows, 8 categories, , first ['lib:occ/options.amex.volume', 'lib:occ/equity.amex.volume', 'lib:occ/index.amex.volume', 'lib:occ/futures.cfe.all'] | 
+[06:22:21] OK   occ lists series with View and Chart (30 rows, 30 views, 30 chart links)
+[06:22:43] occ view of lib:occ/options.amex.volume: years ['2018', '2026'], 104 marks 
+[06:22:43] OK   occ: View draws lib:occ/options.amex.volume
+[06:22:43] OK   occ: nothing off the side (0 px)
+[06:22:45] snb: 30 rows, 67 categories, , first ['lib:snb/BSTA@SNB.JAHR_B.BIL.AKT.BET.B.T.T.A30', 'lib:snb/BSTA@SNB.BIZI_U.BIL.PAS.VBA.U.T.CHF.T.A40', 'lib:snb/babilapoua.FMI.T.T.A30', 'lib:snb/babilapoka.FMI.T.T.A30'] | 
+[06:22:45] OK   snb lists series with View and Chart (30 rows, 30 views, 30 chart links)
+[06:22:46] snb view of lib:snb/BSTA@SNB.JAHR_B.BIL.AKT.BET.B.T.T.A30: years ['1996', '2024'], 30 marks 
+[06:22:46] OK   snb: View draws lib:snb/BSTA@SNB.JAHR_B.BIL.AKT.BET.B.T.T.A30
+[06:22:46] OK   snb: nothing off the side (0 px)
+[06:22:47] coinmetrics: 30 rows, 1900 categories, , first ['lib:coinmetrics/btc.AdrActCnt', 'lib:coinmetrics/eth.AdrActCnt', 'lib:coinmetrics/bch.AdrActCnt', 'lib:coinmetrics/bsv.AdrActCnt'] | 
+[06:22:47] OK   coinmetrics lists series with View and Chart (30 rows, 30 views, 30 chart links)
+[06:22:48] coinmetrics view of lib:coinmetrics/btc.AdrActCnt: years ['2010', '2025'], 204 marks 
+[06:22:48] OK   coinmetrics: View draws lib:coinmetrics/btc.AdrActCnt
+[06:22:49] OK   coinmetrics: nothing off the side (0 px)
+[06:22:50] cftc: 30 rows, 19 categories, , first ['lib:cftc/disagg_combined.006261.oi', 'lib:cftc/disagg.006261.oi', 'lib:cftc/legacy_combined.006261.oi', 'lib:cftc/legacy.006261.oi'] | 
+[06:22:50] OK   cftc lists series with View and Chart (30 rows, 30 views, 30 chart links)
+[06:22:51] cftc view of lib:cftc/disagg_combined.006261.oi: years ['2008', '2010'], 33 marks 
+[06:22:51] OK   cftc: View draws lib:cftc/disagg_combined.006261.oi
+[06:22:51] OK   cftc: nothing off the side (0 px)
+[06:22:53] nyfed: 30 rows, 13 categories, , first ['lib:nyfed/pd.PDCAFHLMC-DR25', 'lib:nyfed/pd.PDCSTOTC', 'lib:nyfed/pd.PDABTOT', 'lib:nyfed/pd.PDCAFHLMCNONUMBS-FD25'] | 
+[06:22:53] OK   nyfed lists series with View and Chart (30 rows, 30 views, 30 chart links)
+[06:22:54] nyfed view of lib:nyfed/pd.PDCAFHLMC-DR25: years ['2015', '2021'], 71 marks 
+[06:22:54] OK   nyfed: View draws lib:nyfed/pd.PDCAFHLMC-DR25
+[06:22:54] OK   nyfed: nothing off the side (0 px)
+[06:22:56] regionalfed: 30 rows, 31 categories, , first ['fred:TROSEMPDSAMFRBDAL', 'fred:TROSAVGWKSAMFRBDAL', 'fred:AWBNDEC156MNFRBPHI', 'fred:BACDINA066MNFRBNY'] | 
+[06:22:56] OK   regionalfed lists series with View and Chart (30 rows, 30 views, 30 chart links)
+[06:22:57] regionalfed view of fred:TROSEMPDSAMFRBDAL: years ['2007', '2025'], 216 marks 
+[06:22:57] OK   regionalfed: View draws fred:TROSEMPDSAMFRBDAL
+[06:22:57] OK   regionalfed: nothing off the side (0 px)
+[06:22:58] sec-midas: 30 rows, 5 categories, , first ['lib:sec-midas/ex-amex.cancel_to_trade', 'lib:sec-midas/mcap-1.cancel_to_trade', 'lib:sec-midas/type-etf.cancel_to_trade', 'lib:sec-midas/all.cancel_to_trade'] | 
+[06:22:58] OK   sec-midas lists series with View and Chart (30 rows, 30 views, 30 chart links)
+[06:22:59] sec-midas view of lib:sec-midas/ex-amex.cancel_to_trade: years ['2012', '2026'], 117 marks 
+[06:22:59] OK   sec-midas: View draws lib:sec-midas/ex-amex.cancel_to_trade
+[06:22:59] OK   sec-midas: nothing off the side (0 px)
+[06:23:01] bcb: 30 rows, 7 categories, , first ['lib:bcb/sgs.25857', 'lib:bcb/sgs.4609', 'lib:bcb/sgs.28163', 'lib:bcb/sgs.29023'] | 
+[06:23:01] OK   bcb lists series with View and Chart (30 rows, 30 views, 30 chart links)
+[06:23:41] bcb view of lib:bcb/sgs.25857: years ['2014', '2022'], 41 marks 
+[06:23:41] OK   bcb: View draws lib:bcb/sgs.25857
+[06:23:41] OK   bcb: nothing off the side (0 px)
+[06:23:43] boe: 30 rows, 12 categories, , first ['lib:boe/nominal.m.fwd.0.5y', 'lib:boe/inflation.m.fwd.2.5y', 'lib:boe/real.m.fwd.2.5y', 'lib:boe/blc.m.fwd.0.5y'] | 
+[06:23:43] OK   boe lists series with View and Chart (30 rows, 30 views, 30 chart links)
+[06:23:44] boe view of lib:boe/nominal.m.fwd.0.5y: years ['1996', '2020'], 295 marks 
+[06:23:44] OK   boe: View draws lib:boe/nominal.m.fwd.0.5y
+[06:23:44] OK   boe: nothing off the side (0 px)
+[06:23:44] OK   no script error
+[06:23:46] OK   phone snb: rows 30, 0 px off the side
+[06:23:47] OK   phone coinmetrics: rows 30, 0 px off the side
+[06:23:47] OK   no script error on the phone
+
+→ Report written to aws/ops/reports/latest/ops_7696_snb_finish_provider_pages_proof.md
+❌ OPS-FAIL: aws/ops/STAGED/ops_7696_snb_finish_provider_pages_proof.py

@@ -169,6 +169,13 @@
    "sha256": "f756eed68ea6efa2542b679138e8d5abc7f05672585e8c9f3ea798cc7c8057ac",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_7696_snb_finish_provider_pages_proof.py": {
+   "commit": "e56564c609a29fa10ea6e25b0fcec4ae6b597299",
+   "recorded_at": "2026-12-13T06:23:48Z",
+   "run_id": "49073192179",
+   "sha256": "171e9081b723247486791fdb33cba044b5d95ee6e9c570d56aa61184c6152c39",
+   "status": "failure"
+  },
   "aws/ops/pending/1006_diagnose.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
