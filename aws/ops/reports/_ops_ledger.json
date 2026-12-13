@@ -184,11 +184,11 @@
    "status": "success"
   },
   "aws/ops/STAGED/ops_7812_pro_screens_live_proof.py": {
-   "commit": "2cd2fdeda79167e5fdd77ebbae49b73991a2304e",
-   "recorded_at": "2026-12-13T23:49:34Z",
-   "run_id": "49180729906",
-   "sha256": "10c7e2f8edf9b64df0b63307adb99846c0da3fab9c32dcca349c846054a90454",
-   "status": "failure"
+   "commit": "f3ad8aec29e07915805655e7755bf9cc393f0159",
+   "recorded_at": "2026-12-13T23:53:32Z",
+   "run_id": "49181134419",
+   "sha256": "7413588cc7b496f7e7e1b760cd61741b072ab2554b562cdc4a73aa5cc80f8dc6",
+   "status": "success"
   },
   "aws/ops/pending/1006_diagnose.py": {
    "commit": null,

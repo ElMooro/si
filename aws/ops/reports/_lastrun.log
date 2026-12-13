@@ -1,59 +1,59 @@
-executing-against: 2cd2fdeda79167e5fdd77ebbae49b73991a2304e
+executing-against: f3ad8aec29e07915805655e7755bf9cc393f0159
 ops 7812 - the four new pro screens live (read only)
 ── 1. the site serves the code and the documents ──
-[23:49:11] ✅ the site serves jh-pro-screens.js and the four pages
-[23:49:11] ✅ the commands TRAY MRR MOV IMAP EVTS WCRS FXC WFX are in the live command catalogue
-[23:49:11] data/asset-returns.json: as_of 2026-12-13, generated None
-[23:49:11] ✅ data/asset-returns.json is public
-[23:49:12] data/asset-returns/history.json: as_of 2026-12-13, generated None
-[23:49:12] ✅ data/asset-returns/history.json is public
-[23:49:12] data/fx-matrix.json: as_of 2026-12-13, generated None
-[23:49:12] ✅ data/fx-matrix.json is public
-[23:49:12] data/fx-matrix/history.json: as_of 2026-12-13, generated None
-[23:49:12] ✅ data/fx-matrix/history.json is public
-[23:49:12] data/index-movers.json: as_of 2026-12-11, generated None
-[23:49:12] ✅ data/index-movers.json is public
-[23:49:13] data/index-movers/history.json: as_of None, generated None
-[23:49:13] ✅ data/index-movers/history.json is public
-[23:49:13] data/corp-calendar.json: as_of None, generated None
-[23:49:13] ✅ data/corp-calendar.json is public
-[23:49:13] installing playwright
+[23:52:56] ✅ the site serves jh-pro-screens.js and the four pages
+[23:52:57] ✅ the commands TRAY MRR MOV IMAP EVTS WCRS FXC WFX are in the live command catalogue
+[23:52:57] data/asset-returns.json: as_of 2026-12-13, generated None
+[23:52:57] ✅ data/asset-returns.json is public
+[23:52:57] data/asset-returns/history.json: as_of 2026-12-13, generated None
+[23:52:57] ✅ data/asset-returns/history.json is public
+[23:52:58] data/fx-matrix.json: as_of 2026-12-13, generated None
+[23:52:58] ✅ data/fx-matrix.json is public
+[23:52:58] data/fx-matrix/history.json: as_of 2026-12-13, generated None
+[23:52:58] ✅ data/fx-matrix/history.json is public
+[23:52:59] data/index-movers.json: as_of 2026-12-11, generated None
+[23:52:59] ✅ data/index-movers.json is public
+[23:52:59] data/index-movers/history.json: as_of None, generated None
+[23:52:59] ✅ data/index-movers/history.json is public
+[23:53:00] data/corp-calendar.json: as_of None, generated None
+[23:53:00] ✅ data/corp-calendar.json is public
+[23:53:00] installing playwright
 
 [notice] A new release of pip is available: 26.3 -> 26.3.1
 [notice] To update, run: pip install --upgrade pip
 ── 2. the four pages in a browser ──
-[23:49:19] asset-returns.html: 3.4 s; status 'Closes up to Dec 11, 2026 (crypto and currencies to Dec 13, 2026). 51 assets; 46 funds counted with dividends reinvested (marked TR). Updated 2026-12-13 23:44 UTC.'
-[23:49:19]    51 rows, first: 'S&P 500SPY · TR US stocks 705.3 +0.3% −3.1% −7.2% −7.5% −3.9% +4.2% +3.5% +16.5% +9.9% +13.8% −9.5% −3.8% 15.4% '; 1 tables, 1 drawn charts; warnings []
-[23:49:19] ✅ asset-returns.html: fills (1 tables)
-[23:49:19] ✅ asset-returns.html: charts draw (1 pictures, 0 bars)
-[23:49:19] ✅ asset-returns.html: S&P 500 is the first row ('S&P 500SPY · TR US stocks 705.3 +0.3% −3.1% −7.2% −7.5% −3.9')
-[23:49:19] ✅ asset-returns.html: the date line names the stock close
-[23:49:19] ✅ asset-returns.html: no read warning 
-[23:49:19] ✅ asset-returns.html: nothing off the side (0 px)
-[23:49:19] ✅ asset-returns.html: no script error
-[23:49:24] fx-matrix.html: 3.2 s; status 'Rates up to Dec 13, 2026. 31 currencies against the dollar; strongest this month INR +4.28%, weakest MXN −4.78%. Updated 2026-12-13 23:44 UTC.'
-[23:49:24]    32 rows, first: 'USDUS dollar Americas 1.00 1.00 · · · · · · · · – – '; 2 tables, 1 drawn charts; warnings []
-[23:49:24] ✅ fx-matrix.html: fills (2 tables)
-[23:49:24] ✅ fx-matrix.html: charts draw (1 pictures, 0 bars)
-[23:49:24] ✅ fx-matrix.html: USD is the first row ('USDUS dollar Americas 1.00 1.00 · · · · · · · · – – ')
-[23:49:24] ✅ fx-matrix.html: no read warning 
-[23:49:24] ✅ fx-matrix.html: nothing off the side (0 px)
-[23:49:24] ✅ fx-matrix.html: no script error
-[23:49:27] index-movers.html: 3.3 s; status "Last session Dec 11, 2026. Each member's points of its index's move. Updated 2026-12-13 23:45 UTC."
-[23:49:27]    498 rows, first: '1 AVGOBroadcom Inc. Information Technology +15.8 +8.7% '; 2 tables, 0 drawn charts; warnings []
-[23:49:27] ✅ index-movers.html: fills (2 tables)
-[23:49:27] ✗ index-movers.html: charts draw (0 pictures, 0 bars)
-[23:49:27] ✅ index-movers.html: no read warning 
-[23:49:27] ✅ index-movers.html: nothing off the side (0 px)
-[23:49:27] ✅ index-movers.html: no script error
-[23:49:31] corp-calendar.html: 3.2 s; status 'From Dec 10, 2026 to Jan 17, 2027 (earnings to Jan 3, 2027). Updated 2026-12-13 23:45 UTC.'
-[23:49:31]    813 rows, first: 'TRV S&PThe Travelers Companies, Inc. Financial Services $77.8B $1.25 1.32% Quarterly Dec 10 Dec 31 Oct 16'; 25 tables, 0 drawn charts; warnings []
-[23:49:31] ✅ corp-calendar.html: fills (25 tables)
-[23:49:31] ✅ corp-calendar.html: no read warning 
-[23:49:31] ✅ corp-calendar.html: nothing off the side (0 px)
-[23:49:31] ✅ corp-calendar.html: no script error
+[23:53:15] asset-returns.html: 3.6 s; status 'Closes up to Dec 11, 2026 (crypto and currencies to Dec 13, 2026). 51 assets; 46 funds counted with dividends reinvested (marked TR). Updated 2026-12-13 23:44 UTC.'
+[23:53:15]    51 rows, first: 'S&P 500SPY · TR US stocks 705.3 +0.3% −3.1% −7.2% −7.5% −3.9% +4.2% +3.5% +16.5% +9.9% +13.8% −9.5% −3.8% 15.4% '; 1 tables, 1 drawn charts; warnings []
+[23:53:15] ✅ asset-returns.html: fills (1 tables)
+[23:53:15] ✅ asset-returns.html: charts draw (1 pictures, 0 bars)
+[23:53:15] ✅ asset-returns.html: S&P 500 is the first row ('S&P 500SPY · TR US stocks 705.3 +0.3% −3.1% −7.2% −7.5% −3.9')
+[23:53:15] ✅ asset-returns.html: the date line names the stock close
+[23:53:15] ✅ asset-returns.html: no read warning 
+[23:53:15] ✅ asset-returns.html: nothing off the side (0 px)
+[23:53:15] ✅ asset-returns.html: no script error
+[23:53:20] fx-matrix.html: 3.7 s; status 'Rates up to Dec 13, 2026. 31 currencies against the dollar; strongest this month INR +4.28%, weakest MXN −4.78%. Updated 2026-12-13 23:44 UTC.'
+[23:53:20]    32 rows, first: 'USDUS dollar Americas 1.00 1.00 · · · · · · · · – – '; 2 tables, 1 drawn charts; warnings []
+[23:53:20] ✅ fx-matrix.html: fills (2 tables)
+[23:53:20] ✅ fx-matrix.html: charts draw (1 pictures, 31 bars)
+[23:53:20] ✅ fx-matrix.html: USD is the first row ('USDUS dollar Americas 1.00 1.00 · · · · · · · · – – ')
+[23:53:20] ✅ fx-matrix.html: no read warning 
+[23:53:20] ✅ fx-matrix.html: nothing off the side (0 px)
+[23:53:20] ✅ fx-matrix.html: no script error
+[23:53:25] index-movers.html: 4.2 s; status "Last session Dec 11, 2026. Each member's points of its index's move. Updated 2026-12-13 23:45 UTC."
+[23:53:25]    498 rows, first: '1 AVGOBroadcom Inc. Information Technology +15.8 +8.7% '; 2 tables, 0 drawn charts; warnings []
+[23:53:25] ✅ index-movers.html: fills (2 tables)
+[23:53:25] ✅ index-movers.html: charts draw (0 pictures, 35 bars)
+[23:53:25] ✅ index-movers.html: no read warning 
+[23:53:25] ✅ index-movers.html: nothing off the side (0 px)
+[23:53:25] ✅ index-movers.html: no script error
+[23:53:29] corp-calendar.html: 3.6 s; status 'From Dec 10, 2026 to Jan 17, 2027 (earnings to Jan 3, 2027). Updated 2026-12-13 23:45 UTC.'
+[23:53:29]    813 rows, first: 'TRV S&PThe Travelers Companies, Inc. Financial Services $77.8B $1.25 1.32% Quarterly Dec 10 Dec 31 Oct 16'; 25 tables, 0 drawn charts; warnings []
+[23:53:29] ✅ corp-calendar.html: fills (25 tables)
+[23:53:29] ✅ corp-calendar.html: no read warning 
+[23:53:29] ✅ corp-calendar.html: nothing off the side (0 px)
+[23:53:29] ✅ corp-calendar.html: no script error
 ── 3. a phone's width ──
-[23:49:34] ✅ on a phone nothing runs off the side (0 px)
+[23:53:31] ✅ on a phone nothing runs off the side (0 px)
+[23:53:31] ✅ the four pro screens work live
 
 → Report written to aws/ops/reports/latest/ops_7812_pro_screens_live_proof.md
-❌ OPS-FAIL: aws/ops/STAGED/ops_7812_pro_screens_live_proof.py
