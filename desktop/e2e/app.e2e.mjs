@@ -81,6 +81,11 @@ try {
     }
   }
 
+  // Scroll a menu block into view for a picture; the menu may redraw under it, so try again.
+  async function scrollIn(loc) {
+    for (let i = 0; i < 5; i++) { try { await loc.scrollIntoViewIfNeeded({ timeout: 5000 }); return; } catch (e) { await sleep(400); } }
+  }
+
   // ---- open a chart desk from the menu (one with a chart button, one without) ----
   const indexFull = JSON.parse(fs.readFileSync(path.join(appDir, 'build', 'app-index.json'), 'utf8'));
   const desks = new Map(indexFull.desks.map(d => [d.key, d]));
@@ -268,7 +273,7 @@ try {
 
   // ---- price alerts in the background: made in the menu, read from the chart, real prices from the proxy ----
   {
-    await shell.locator('[data-wact="pa-new"]').scrollIntoViewIfNeeded();
+    await scrollIn(shell.locator('[data-wact="pa-new"]'));
     await shell.locator('[data-wact="pa-new"]').click();
     await shell.locator('.paask #pa-sym').waitFor({ timeout: 5000 });
     await shell.locator('#pa-sym').fill('MSFT');
@@ -307,7 +312,7 @@ try {
     await sleep(500);
     const rows = await shell.locator('.sec[data-sec="_brief"] .wr.br').count();
     check('the stock\'s readings show in the menu', rows >= 3 && (await shell.locator('.bhead b').textContent()) === 'NVDA', rows);
-    await shell.locator('.sec[data-sec="_brief"]').scrollIntoViewIfNeeded();
+    await scrollIn(shell.locator('.sec[data-sec="_brief"]'));
     await windowShot('11-this-stock');
     // price, industry fund, valuation, share count and retail flow for the stock (live bars and documents)
     const sr = await until(async () => { const r = await T((t) => t.stockRead()); return r && r.symbol === 'NVDA' && r.price ? r : null; }, 30000, 1000);
@@ -316,7 +321,7 @@ try {
     check('NVDA shows its industry fund (SMH) and its P/E or P/S', !!sr && !!sr.industry && sr.industry.t === 'SMH' && !!sr.fundamentals && (sr.fundamentals.pe != null || sr.fundamentals.ps != null), report.stockRead);
     await sleep(500);
     check('the stock read shows in the menu', (await shell.locator('.sr .srh').count()) >= 3, await shell.locator('.sr .srh').count());
-    await shell.locator('.sr').scrollIntoViewIfNeeded();
+    await scrollIn(shell.locator('.sr'));
     await windowShot('18-this-stock-read');
     // what kind of stock, its record, its run, and history in conditions like now (stockodds.js + category odds)
     const pf = await until(async () => { const r = await T((t) => t.stockRead()); return r && r.symbol === 'NVDA' && r.profile && r.profile.history ? r.profile : null; }, 30000, 1000);
@@ -438,7 +443,7 @@ try {
     await sleep(400);
     const vals = (await shell.locator('.sec[data-sec="_sectors"] .sb.sx .sv').allTextContents()).filter(Boolean).map(v => parseFloat(v.replace('−', '-').replace('±', '')));
     check('picking 3M ranks the sectors best to worst over three months', vals.length >= 9 && vals.every((v, i) => i === 0 || vals[i - 1] >= v) && (await T((t) => t.prefs())).sectorSpan === '63', vals);
-    await shell.locator('.sec[data-sec="_sectors"]').scrollIntoViewIfNeeded();
+    await scrollIn(shell.locator('.sec[data-sec="_sectors"]'));
     await windowShot('15-sectors');
     const topSector = await shell.locator('.sec[data-sec="_sectors"] .sb.sx .st').first().textContent();
     await sideClick(shell.locator('.sec[data-sec="_sectors"] .sb.sx').first());
@@ -454,7 +459,7 @@ try {
     const smT = await shell.locator('.sec[data-sec="_secmoney"] .sb.sx .st').allTextContents();
     check('picking 3M keeps SPY first and redraws the board', smT[0] === 'SPY' && smT.length >= 10 && (await T((t) => t.prefs())).sectorMoneySpan === 'w60', smT);
     check('each row says how many 13F managers hold it', (await shell.locator('.sec[data-sec="_secmoney"] .sb.sx .ss').allTextContents()).filter(t => /13F holders/.test(t)).length >= 10);
-    await shell.locator('.sec[data-sec="_secmoney"]').scrollIntoViewIfNeeded();
+    await scrollIn(shell.locator('.sec[data-sec="_secmoney"]'));
     await windowShot('15b-sector-money');
 
     // ---- Top of Watch: S&P 500 trend and returns with early turn signs, the 10-year, the dollar, fear and greed ----
@@ -480,7 +485,7 @@ try {
     const ix = (n) => rowNames.findIndex(t => t.trim() === n);
     check('the S&P 500 yield and the short rates sit above the 10-year, the 30-year and junk bonds under it', ix('S&P 500 yield') >= 0 && ix('US 1-month') < ix('US 10-year') && ix('S&P 500 yield') < ix('US 10-year') && ix('US 10-year') < ix('US 30-year') && ix('US 30-year') < ix('Junk bond yield') && ix('Junk bond yield') < ix('Fed balance sheet') && ix('Fed balance sheet') < ix('SOFR overnight'), rowNames);
     check('the S&P 500 yield flashes exactly when a Treasury yield is at or above it', !!(mkt && mkt.spxYield) && (await shell.locator('.mk .mkh.mkfl', { hasText: 'S&P 500 yield' }).count()) === (mkt.spxYield.flash ? 1 : 0), report.spxYield);
-    await shell.locator('.sec[data-sec="_watch"]').scrollIntoViewIfNeeded();
+    await scrollIn(shell.locator('.sec[data-sec="_watch"]'));
     await windowShot('16-watch-markets');
     await sideClick(shell.locator('.mkh[data-chart="SPX"]').first());
     const spxTab = await until(async () => { const s = await T((t) => t.tabs()); const a = s.tabs.find(x => x.id === s.active); return a && /SPX/i.test(a.url + ' ' + a.title) ? a : null; }, 20000);
@@ -495,7 +500,7 @@ try {
     const alCount = await shell.locator('.sec[data-sec="_alarms"] .al[data-alarm]').count();
     const alFlash = await shell.locator('.sec[data-sec="_alarms"] .al.wflash').count();
     check('the side bar draws the four alarm blocks, the ones at WATCH or above flashing', alCount === 4 && alFlash === (alw ? alw.blocks.filter(b => b.level > 0).length : -1), { alCount, alFlash });
-    await shell.locator('.sec[data-sec="_alarms"]').scrollIntoViewIfNeeded();
+    await scrollIn(shell.locator('.sec[data-sec="_alarms"]'));
     await windowShot('16b-alarms');
     await sideClick(shell.locator('.sec[data-sec="_alarms"] .al[data-alarm="stress"]'));
     const alTab = await until(async () => { const s = await T((t) => t.tabs()); const a = s.tabs.find(x => x.id === s.active); return a && /alarm-board/i.test(a.url) ? a : null; }, 20000);
@@ -511,7 +516,7 @@ try {
     await sleep(500);
     const lvBlocks = await shell.locator('.sec[data-sec="_leverage"] [data-lev]').count();
     check('the side bar draws margin debt, 3x bull funds and 3x inverse funds', lvBlocks === 3, { lvBlocks });
-    await shell.locator('.sec[data-sec="_leverage"]').scrollIntoViewIfNeeded();
+    await scrollIn(shell.locator('.sec[data-sec="_leverage"]'));
     await windowShot('16c-leverage');
 
     // ---- S&P 500 screens inside Watch (Khalid 2026-12-13): dumping, lows, highs, ceiling, floor, candles, bands, doubles ----
