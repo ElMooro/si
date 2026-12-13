@@ -1,0 +1,19 @@
+{
+ "runtime": "python3.12",
+ "memory": 2048,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Coin Metrics community data: every free daily network and market measure (addresses, transactions, hash rate, fees, issuance, supply, market cap, MVRV, exchange flows, reference rates) for every coin with more than a volume figure, kept as series for the data library (provider coinmetrics; CC BY-NC 4.0, credited).",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live",
+  "CM_BUDGET_S": "780"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-coinmetrics-daily",
+  "cron": "cron(25 12 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Coin Metrics community data, daily 12:25 UTC: last ten days asked again for every coin, new coins filled"
+ }
+}

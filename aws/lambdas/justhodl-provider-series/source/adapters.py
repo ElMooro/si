@@ -1168,6 +1168,36 @@ ADAPTERS["occ"] = dict(series_doc_adapter("OCC (Options Clearing Corporation)", 
                                           "Options and futures cleared each day through OCC, from OCC's own daily volume totals: all options, "
                                           "equity options and index options, market total and every exchange, with calls, puts, put/call ratio "
                                           "and market share; futures by exchange."), need=60)
+def coinmetrics_adapter():
+    """justhodl-coinmetrics writes an index (data/warm/coinmetrics/series.json.gz) naming parts of about 1.5M points each."""
+    key = "data/warm/coinmetrics/series.json.gz"
+
+    def sig(ctx):
+        return ctx.head(key)
+
+    def build(ctx):
+        idx = _gunzip_json(ctx.get_bytes(key)) or {}
+        parts = [p for p in idx.get("parts") or [] if isinstance(p, str) and p.startswith("data/warm/coinmetrics/series-")]
+
+        def gen():
+            for p in parts:
+                doc = _gunzip_json(ctx.get_bytes(p)) or {}
+                for s in doc.get("series") or []:
+                    o = P.clean_obs(s.get("obs") or [])
+                    if len(o) >= 2:
+                        yield {"id": s["id"], "name": s["name"], "unit": s.get("unit"), "freq": s.get("freq") or "D",
+                               "cat": s.get("cat") or "other", "cat_name": s.get("cat_name") or "Other", "obs": o}
+                del doc
+        note = ("Coin Metrics community data, daily: active addresses, transactions, hash rate, fees, issuance, supply, market "
+                "cap, MVRV, exchange inflows and outflows, reference rates and price for every coin that has more than a trading "
+                "volume figure, bitcoin since 2009. Free community data under CC BY-NC 4.0, credited to Coin Metrics.")
+        return {"series": gen(), "ext": [], "note": note}
+    return {"name": "Coin Metrics", "sig": sig, "build": build}
+
+
+ADAPTERS["coinmetrics"] = dict(coinmetrics_adapter(), need=200)
+
+
 ADAPTERS["sentiment-surveys"] = files_adapter("Sentiment surveys", files=[("data/sentiment-surveys.json", "Surveys")],
                                               units={"bullish": "Percent", "neutral": "Percent", "bearish": "Percent", "exposure": "Percent"},
                                               note="AAII's weekly investor sentiment survey since 1987 and the NAAIM exposure index (free history ends "
