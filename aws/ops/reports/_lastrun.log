@@ -1,15 +1,102 @@
-executing-against: 346064c9efb05124a42abeedba5dbaac4f11f253
-7732 - justhodl-etf-global looks at what AWS Data Exchange holds for the account (one invocation, nothing written)
-[21:03:10] ✅ the function holds the repo's 2 modules, byte for byte (1024 MB, 600 s)
-[21:03:12] ONE invocation by hand, {"probe": true}: version 0.1.0, 1.4 s, writes nothing
-── 1. Entitled ──
-[21:03:12] regions asked: {'us-east-1': 0, 'us-east-2': 0, 'us-west-2': 0, 'eu-west-1': 0}
-[21:03:12] products: {}
-[21:03:12] ✅ Data Exchange answered the engine's role in every region asked
-[21:03:12] ⚠ the account is entitled to 0 data sets
-[21:03:12] ⚠ all three of ETF Global's products are there: flows False, constituents False, profiles False
-── 2. The data sets, their revisions and newest files ──
-[21:03:12] ⚠ the year-to-date data sets are current (a revision in the last ten days): no data set named YTD
-── 3. The head of the newest files ──
+executing-against: 9632234a61a7aa54d33aca43b485c036a5b0e719
+── Filled by exchange (filled / FMP knows) ──
+[21:39:28] NASDAQ 0/261
+NYSE 0/205
+FX_IDC 0/78
+AMEX 0/50
+LSE 0/49
+SWB 0/34
+CBOE 0/27
+XETR 0/18
+TVC 0/14
+EURONEXT 0/12
+OTC 0/12
+TRADEGATE 0/10
+TSX 0/10
+FX 0/8
+HKEX 0/6
+CAPITALCOM 0/5
+GETTEX 0/5
+OANDA 0/5
+FOREXCOM 0/4
+FWB 0/4
+SAXO 0/4
+TWSE 0/4
+SSE 0/3
+BME 0/2
+DFM 0/2
+KRX 0/2
+MIL 0/2
+SIX 0/2
+SZSE 0/2
+TSE 0/2
+BER 0/1
+BMFBOVESPA 0/1
+BSE 0/1
+DUS 0/1
+FTSE 0/1
+GLOBALPRIME 0/1
+GPW 0/1
+HAM 0/1
+HAN 0/1
+IDX 0/1
+INDEX 0/1
+MUN 0/1
+NEO 0/1
+NSE 0/1
+OMXHEX 0/1
+PEPPERSTONE 0/1
+RUSSELL 0/1
+SET 0/1
+SPCFD 0/1
+TADAWUL 0/1
+TASE 0/1
+TPEX 0/1
+── Errors and empties (first 40) ──
+[21:39:28] AMEX:AEMB error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:AGOV error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:AMOM error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:BKSB error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:BTOP error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:CHII error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:CLTL error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:CN error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:CYA error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:EAOA error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:EAOK error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:EAOR error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:EGPT error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:EMFM error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:EMTL error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:ERM error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:ESHY error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:EWGS error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:FILL error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:GBF error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:GERM error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:GLCN error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:GREI error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:HDAW error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:HYLD error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:HYXU error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:IEME error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:ISZE error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:IWFL error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:KHYB error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:MCRO error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:MRAD error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:MTUL error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:NUSI error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:PBS error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:PHB error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:PIN error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:PLAT error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:QED error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+AMEX:RGI error: {'errorType': 'Runtime.OutOfMemory', 'errorMessage': 'RequestId: 98469a5e-dc21-4
+── Proxy /series as the chart reads it ──
+[21:39:28] 
+── Filled ids ──
+[21:39:30] 
+[21:39:30] ⚠ no sampled id passed the chart's check yet (edge cache may hold old answers for 15 minutes)
 
-→ Report written to aws/ops/reports/latest/ops_7732_etf_global_entitlement_recheck.md
+→ Report written to aws/ops/reports/latest/ops_7733_fmp_watchlist_warm.md
