@@ -324,6 +324,25 @@ class T(unittest.TestCase):
         r = {x[0]: x for x in fs.j("data/library/x/finra/list.json.gz")["rows"]}
         self.assertIn("lib:finra/regsho.all.short_share", r)
 
+    def test_snb(self):
+        fs = FakeS3()
+        fs.o["data/warm/snb/catalog.json.gz"] = gz({"cubes_held": 1, "series_held": 2, "cubes": {
+            "snbbipo": {"title": "SNB balance sheet", "topic": "SNB", "series": 2}, "empty": {"title": "x"}}})
+        fs.o["data/warm/snb/cubes/snbbipo.json.gz"] = gz({"cube": "snbbipo", "title": "SNB balance sheet", "topic": "SNB", "series": [
+            {"id": "snbbipo.GFG", "key": "EPB@SNB.snbbipo{GFG}", "name": "Assets - Gold holdings", "unit": "In CHF millions", "freq": "M",
+             "d": ["1996-12-01", "1997-01-01"], "v": [11903.9, 11904.0]},
+            {"id": "snbbipo.X", "key": "x", "name": "One point", "d": ["1997-01-01"], "v": [1]}]})
+        E = engine(fs)
+        import adapters as A
+        sys.modules.pop("adapters", None)
+        import adapters as A2
+        A.ADAPTERS["snb"] = A2.ADAPTERS["snb"]
+        out = E.lambda_handler({"providers": ["snb"]})
+        self.assertEqual(out["built"], ["snb"], out)
+        r = {x[0]: x for x in fs.j("data/library/x/snb/list.json.gz")["rows"]}
+        self.assertIn("lib:snb/snbbipo.GFG", r)
+        self.assertNotIn("lib:snb/snbbipo.X", r)
+
     def test_census_tables(self):
         sys.modules.pop("adapters", None)
         import adapters as A

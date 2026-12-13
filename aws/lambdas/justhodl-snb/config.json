@@ -1,0 +1,19 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Swiss National Bank data portal: lists every cube (table) the portal publishes and banks each cube's series with the SNB's own names, units and frequencies, refetching only new editions (data library provider snb).",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live",
+  "SNB_BUDGET_S": "780"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-snb-daily",
+  "cron": "cron(5 10 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Swiss National Bank cubes, daily 10:05 UTC: fetches cubes with a new edition; relists the portal weekly"
+ }
+}
