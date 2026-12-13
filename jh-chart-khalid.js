@@ -58,6 +58,8 @@
       "#jh-ds .ds-slot{position:relative}#jh-ds .ds-slot>.jhk-star{position:absolute;top:2px;right:2px;float:none;margin:0;z-index:2}" +
       /* the bar keeps one line on a 1440 px screen with the Khalid button in it: 2 px less side padding, and the Day/Night switch shows as an icon */
       "#tfbar>button{padding-left:8px;padding-right:8px}" +
+      /* 2026-12-13, his ask: the quote lines, the ETF line and the volume line above the chart are gone so the chart gets the room (the nodes stay for scripts that read them) */
+      "#quote,#etfhud,#volhud{display:none!important}" +
       "#tfbar #btn-theme[data-ic]{font-size:0}#tfbar #btn-theme[data-ic]::before{content:attr(data-ic);font-size:15px}" +
       "#tfbar #btn-khalid{color:var(--fg,#d1d4dc);border-color:" + GOLD + "}" +
       "#tfbar #btn-khalid b{color:" + GOLD + ";font-weight:400;margin-right:4px}" +
@@ -69,6 +71,8 @@
       "#jhk-menu .row button.un{background:none;border:0;color:#787b86;cursor:pointer;padding:6px 10px;font-size:12px}#jhk-menu .row button.un:hover{color:#f23645}" +
       "#jhk-menu .none{padding:10px 12px;color:#787b86;line-height:1.45;white-space:normal}";
     (doc.head || doc.documentElement).appendChild(st);
+    /* the chart takes the freed height */
+    if (typeof root.dispatchEvent === "function" && typeof root.Event === "function") setTimeout(function () { root.dispatchEvent(new root.Event("resize")); }, 0);
   }
 
   // ---- stars ---------------------------------------------------------------------------------------------------------------

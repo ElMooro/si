@@ -41,6 +41,10 @@ test('the top bar keeps one line: tighter padding and the Day/Night switch as an
   assert.ok(K.includes('t.setAttribute("data-ic", ic)'));
 });
 
+test('the info lines above the chart are hidden so the chart gets the room', () => {
+  assert.ok(K.includes('#quote,#etfhud,#volhud{display:none!important}'));
+});
+
 test('starring and unstarring keeps one entry per tool', () => {
   const store = {};
   const win = { document: { readyState: 'loading', addEventListener() {}, getElementById() { return null; } }, localStorage: { getItem: (k) => store[k] ?? null, setItem: (k, v) => { store[k] = String(v); } } };
