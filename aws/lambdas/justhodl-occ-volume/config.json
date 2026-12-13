@@ -1,0 +1,19 @@
+{
+ "runtime": "python3.12",
+ "memory": 512,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "OCC options volume: daily options and futures cleared by exchange (all, equity, index options; calls, puts, put/call) from OCC's free market data service, kept as series for the data library.",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live",
+  "OCC_BUDGET_S": "780"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-occ-volume-daily",
+  "cron": "cron(40 11 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "OCC options volume, daily 11:40 UTC: the last ten trading days asked again, new days added"
+ }
+}

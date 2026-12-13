@@ -1164,6 +1164,10 @@ ADAPTERS["defillama"] = dict(series_doc_adapter("DefiLlama", "data/warm/defillam
                                                 "perpetuals totals."), need=60)
 ADAPTERS["deribit"] = dict(series_doc_adapter("Deribit", "data/warm/deribit/series.json.gz",
                                               "Deribit's DVOL implied volatility indexes, daily close, high and low since 2021."), need=30)
+ADAPTERS["occ"] = dict(series_doc_adapter("OCC (Options Clearing Corporation)", "data/warm/occ/series.json.gz",
+                                          "Options and futures cleared each day through OCC, from OCC's own daily volume totals: all options, "
+                                          "equity options and index options, market total and every exchange, with calls, puts, put/call ratio "
+                                          "and market share; futures by exchange."), need=60)
 ADAPTERS["sentiment-surveys"] = files_adapter("Sentiment surveys", files=[("data/sentiment-surveys.json", "Surveys")],
                                               units={"bullish": "Percent", "neutral": "Percent", "bearish": "Percent", "exposure": "Percent"},
                                               note="AAII's weekly investor sentiment survey since 1987 and the NAAIM exposure index (free history ends "
