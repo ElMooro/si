@@ -43,7 +43,7 @@ from botocore.config import Config
 import eia_core as C
 
 ENGINE = "justhodl-eia-series"
-VERSION = "1.1.0"
+VERSION = "1.1.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BANK = "data/warm/eia-bank/"
 OUT = "data/library/eia/"
@@ -61,6 +61,9 @@ _t0 = [time.time()]
 
 def _now():
     return datetime.now(timezone.utc)
+
+
+ROUTE_RESERVE_S = 300   # seconds of budget kept for the search index and the hand-off to the next run
 
 
 def left():
@@ -254,7 +257,7 @@ def lambda_handler(event=None, context=None):
         if not stb.get("complete"):
             cur.update(status="downloading", reason="EIA download %s of %s rows" % (stb.get("offset"), stb.get("total")))
             continue
-        if left() < 160:
+        if left() < ROUTE_RESERVE_S:      # leave the search index room to finish inside the run (Dec 12: a run died there)
             skipped.append(route)
             continue
         keys = page_keys(route, f)
@@ -276,7 +279,7 @@ def lambda_handler(event=None, context=None):
         for p in range(k):
             if p in done:
                 continue
-            if left() < 180:
+            if left() < ROUTE_RESERVE_S + 20:
                 break
             t1 = time.time()
             acc, multi, kcols, nf = build_pass(route, f, fields, keys, n, k, p, codes, None)
@@ -320,7 +323,11 @@ def lambda_handler(event=None, context=None):
     jput(OUT + "leaves.json", {"engine": ENGINE, "version": VERSION, "updated_at": _now().isoformat(), "routes": table,
                               "series": sum(v["series"] or 0 for v in table.values()), "routes_built": sum(1 for v in table.values() if v["status"] == "built"),
                               "routes_total": len(leaves), "rule": "every series of every fully downloaded EIA v2 route; hourly grid routes stay files (daily routes list the same series)"})
-    if built or event.get("search") or event.get("codes"):
+    search_due = bool(built or event.get("search") or event.get("codes") or state.get("search_due"))
+    if search_due and skipped and left() < 240:
+        state["search_due"] = True      # short of time: the next run writes the search index
+        search_due = False
+    if search_due:
         idx, cmap = [], {}
         lists = {}
         done_routes = [r for r in order if table.get(r, {}).get("status") == "built"]
@@ -337,6 +344,7 @@ def lambda_handler(event=None, context=None):
         with ThreadPoolExecutor(24) as ex:
             list(ex.map(lambda b: jput(OUT + "codes/%s.json.gz" % b, cmap[b], gz=True), sorted(cmap)))
         jput(OUT + "search.json.gz", {"updated_at": _now().isoformat(), "rows": idx}, gz=True)
+        state["search_due"] = False
     state["updated_at"] = _now().isoformat()
     state["lease_until"] = 0
     jput(STATE, state)
