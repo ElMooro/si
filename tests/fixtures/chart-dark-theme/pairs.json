@@ -1,9 +1,13 @@
 {
  "$comment": "2026-12-13 near-black chart, very dark candles with bright wicks, sharp volume profile, TradingView-style range row at the bottom left and volume vs average in the symbol card (Khalid: \"make the background in my system very very dark black and make the candles very dark green and very dark red and theur wick should be viewable. The resolution in my chart should.be just amazing\"; \"This is tradingview organization ... improve my system organization\"). Pairs are [now, before], applied in order.",
  "jh-chart-engine.js": {
-  "after": "50372f973ed81e8c610b6543220d54aa66b8fa864d12ee3cb7492a3ef0d55909",
+  "after": "cecc6aff9df31f39a2a3cad89267e224ac0e0c6ce3dad3415ecc2163f2af79a0",
   "before": "2a5b86d3d1adbf6bee326805b4c57d799d5c8cee9ef4f93f0bb7ee2359cf2039",
   "pairs": [
+   [
+    "    if(want){\n      var prevView=viewMode;\n      if(next!==\"all\") leaveAllScale();\n      viewMode=next;\n      if(viewMode===\"all\") enterAllScale();\n      preserveView=false; tf=want;\n      try{ renderTf(); }catch(e0){}\n      paintRng();\n      /* no intraday bars for this symbol: the chart stays on its interval, so the range row goes back too */\n      Promise.resolve(load()).then(function(){ if(tf!==want){ viewMode=prevView; rangeTfBack=null; paintRng(); try{ applyView(); }catch(eAv){} } });\n      return;\n    }",
+    "    if(want){\n      if(next!==\"all\") leaveAllScale();\n      viewMode=next;\n      if(viewMode===\"all\") enterAllScale();\n      preserveView=false; tf=want;\n      try{ renderTf(); }catch(e0){}\n      paintRng();\n      load();\n      return;\n    }"
+   ],
    [
     "function pal(){ return dark?{bg:\"#000000\",text:\"#8a8e99\",grid:\"rgba(255,255,255,0.055)\",gridH:\"rgba(255,255,255,0.055)\",border:\"#1f222a\",fg:\"#d1d4dc\",hud:\"rgba(0,0,0,.92)\",hair:\"rgba(209,212,220,0.42)\",xlab:\"#1f222a\"}",
     "function pal(){ return dark?{bg:\"#131722\",text:\"#787b86\",grid:\"rgba(42,46,57,0.70)\",gridH:\"rgba(42,46,57,0.70)\",border:\"#2a2e39\",fg:\"#d1d4dc\",hud:\"rgba(19,23,34,.92)\",hair:\"rgba(209,212,220,0.42)\",xlab:\"#2a2e39\"}"
@@ -79,11 +83,11 @@
   ]
  },
  "chart.html": {
-  "after": "d473e07034d54782708e835701f78f5031ff8b322f5c36f96ae5c516bcc2fbb0",
+  "after": "98cb13fd3fb1554c7b04ca44784631477d3efa673c2ed9f3f7fb3c773dd4a692",
   "before": "b1f7d9d7789b5a759bcbb1d361435686e22d115253b28d39aca78b8fc0294d36",
   "pairs": [
    [
-    "&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213&",
+    "&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&",
     "&bbg=20261213&fh=20261213&rvw=20261213b&"
    ]
   ]

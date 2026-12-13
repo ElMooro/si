@@ -74,7 +74,7 @@ test('the symbol card shows the latest volume against its 30-bar average', () =>
 
 test('chart.html asks for the new engine and the page chrome follows the black theme', () => {
   const tag = HTML.match(/<script src="\/jh-chart-engine\.js\?[^"]+"><\/script>/)[0];
-  assert.ok(tag.includes('&rvw=20261213b&dk=20261213&'));
+  assert.ok(tag.includes('&rvw=20261213b&dk=20261213b&'));
   assert.ok(LOOK.includes('var D = "html[data-theme=dark] ";') && LOOK.includes('"{--bg:#000000;--raised:#0a0b0e;'));
   assert.ok(LOOK.includes('#rngbar'));
   assert.match(AIDESK, /s\.src = "\/jh-chart-look\.js\?v=\d+";/);
@@ -89,4 +89,9 @@ test('the ledger takes this layer off first: what stood before is the chart as t
     assert.ok(!before.includes('function cnd(') && !before.includes('&dk='), f);
     assert.equal(LAYER[f].before, below[f].after, f + ' sits on the layer below');
   }
+});
+
+test('1D/5D put the range row back when the symbol has no intraday bars', () => {
+  const eng = fs.readFileSync(path.join(__dirname, '..', 'jh-chart-engine.js'), 'utf8');
+  assert.ok(eng.includes('Promise.resolve(load()).then(function(){ if(tf!==want){ viewMode=prevView; rangeTfBack=null; paintRng();'));
 });

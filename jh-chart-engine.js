@@ -4573,13 +4573,15 @@ else if(o.id==="rvol"){
     if((next==="1d"||next==="5d") && !intra){ rangeTfBack=tf; want=next==="1d"?"5m":"15m"; }
     else if(intra && rangeTfBack && next!=="1d" && next!=="5d" && next!=="screen"){ want=rangeTfBack; rangeTfBack=null; }
     if(want){
+      var prevView=viewMode;
       if(next!=="all") leaveAllScale();
       viewMode=next;
       if(viewMode==="all") enterAllScale();
       preserveView=false; tf=want;
       try{ renderTf(); }catch(e0){}
       paintRng();
-      load();
+      /* no intraday bars for this symbol: the chart stays on its interval, so the range row goes back too */
+      Promise.resolve(load()).then(function(){ if(tf!==want){ viewMode=prevView; rangeTfBack=null; paintRng(); try{ applyView(); }catch(eAv){} } });
       return;
     }
     if(next!=="all") leaveAllScale();
