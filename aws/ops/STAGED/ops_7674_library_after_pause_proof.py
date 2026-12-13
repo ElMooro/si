@@ -34,9 +34,9 @@ BUCKET = "justhodl-dashboard-live"
 BASE = "https://justhodl.ai"
 PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
 UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
-NEW = ("bcb", "sec-midas", "finra", "snb", "census-us", "fed-board", "hk-data", "bea")
+NEW = ("bcb", "sec-midas", "finra", "snb", "census-us", "fed-board", "hk-data", "bea", "cmc")
 WANT = {"bcb": "lib:bcb/sgs.433", "sec-midas": "lib:sec-midas/all.cancel_to_trade", "finra": "lib:finra/regsho.all.short_share",
-        "snb": "lib:snb/snbbipo.GFG"}
+        "snb": "lib:snb/snbbipo.GFG", "cmc": "lib:cmc/global.total_market_cap"}
 REVIEWED = ("imf", "oecd", "bis", "cftc")
 LOOK = """() => { const n = s => document.querySelectorAll(s).length; const root = document.getElementById('dl-root') || document.body;
   const ids = [...document.querySelectorAll('#dl-list .dl-id, #dl-results .dl-id')].map(x => x.textContent);
@@ -109,6 +109,31 @@ def main():
         stt, d = proxy("/series?id=fred%%3ADGS10&t=%d" % time.time())
         if not check(stt == 200 and len(d.get("obs") or []) > 100, "fred:DGS10 through the proxy: %s, %d points" % (stt, len(d.get("obs") or []))):
             raise SystemExit(1)
+
+        r.section("B0. provider series for CoinMarketCap and Hong Kong")
+        ps_state, ps_index = "data/warm/provider-series/_state.json", "data/library/x/index.json"
+
+        def age(key):
+            return time.time() - s3.head_object(Bucket=BUCKET, Key=key)["LastModified"].timestamp()
+
+        while (age(ps_state) < 120 or float(get(ps_state).get("lease_until") or 0) > time.time()) and time.time() - t_start < 15 * 60:
+            time.sleep(20)
+        t1 = time.time()
+        lam.invoke(FunctionName="justhodl-provider-series", InvocationType="Event", Payload=json.dumps({"providers": ["cmc", "hk-data"]}).encode())
+        got = {}
+        while time.time() - t1 < 15 * 60:
+            time.sleep(30)
+            try:
+                pv = get(ps_index).get("providers") or {}
+            except Exception:  # noqa: BLE001
+                continue
+            stamp = datetime.fromtimestamp(t1 - 5, timezone.utc).isoformat()
+            got = {k: pv.get(k) or {} for k in ("cmc", "hk-data")}
+            if all(str(v.get("built_at") or v.get("at") or "") > stamp or (v.get("status") == "error" and time.time() - t1 > 90) for v in got.values()):
+                break
+        for k, v in got.items():
+            r.log("%s: status %s series %s %s" % (k, v.get("status"), v.get("series"), (v.get("note") or v.get("reason") or "")[:300]))
+            check(v.get("status") == "built", "%s built with %s series" % (k, v.get("series")))
 
         r.section("B. the data library rebuilds with the reviewed lists")
         startc = datetime.now(timezone.utc).isoformat()
