@@ -226,7 +226,10 @@ def walk(obj, path=(), found=None, dates=None, depth=0):
 def _rows(text):
     head = text[:4000]
     delim = max((";", ",", "\t", "|"), key=lambda c: head.count(c))
-    return [r for r in csv.reader(io.StringIO(text), delimiter=delim)]
+    try:                                          # newline="": lines ending in a bare carriage return (Hong Kong's files) split too
+        return [r for r in csv.reader(io.StringIO(text, newline=""), delimiter=delim)]
+    except csv.Error:
+        return [r for r in csv.reader(io.StringIO(text.replace("\r\n", "\n").replace("\r", "\n")), delimiter=delim)]
 
 
 YEARISH = re.compile(r"^\s*(\d{4}([-/ ]?(Q[1-4]|M\d{1,2}|\d{1,2}|[A-Za-z]{3,9}))?|[A-Za-z]{3,9}[-\s]\d{4})\s*$")
