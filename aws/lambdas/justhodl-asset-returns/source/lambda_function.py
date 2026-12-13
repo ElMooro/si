@@ -1,0 +1,340 @@
+"""justhodl-asset-returns -- cross-asset returns monitor and the currency matrix.
+
+Two screens professional platforms keep on their front page and JustHodl did not have:
+  * a returns board for every asset class (US stocks, styles, sectors, world stocks, bonds, commodities, real estate,
+    the dollar, crypto) over 1 day to 10 years, with distance from the 52-week high, the 200-day average and volatility,
+    plus a calendar-year table since 1996 that ranks the asset classes year by year (Bloomberg TRAY and MRR, the
+    returns grids in Koyfin's market dashboards);
+  * a currency matrix: today's cross rate for every pair of the most traded currencies, how much each moved against
+    each other over 1 day to 1 year, and a ranking of every currency by its average move against all the others
+    (Bloomberg WCRS, FXC and the cross-rate grid).
+
+Source: Financial Modeling Prep daily closes, banked privately (asset-returns-bank/<symbol>.json.gz). Funds are read
+with dividends reinvested where FMP serves dividend-adjusted closes, otherwise as prices (each row says which).
+A row older than its fund is carried back with the index or future it follows, and the years carried that way are named.
+Writes data/asset-returns.json, data/asset-returns/history.json (month-end closes since 1995 and the change from a year
+before), data/fx-matrix.json and data/fx-matrix/history.json. No signal is logged: these are descriptive screens.
+"""
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, datetime, timedelta, timezone
+import gzip
+import json
+import os
+import time
+import urllib.parse
+import urllib.request
+
+import ar_core as A
+import ar_universe as U
+
+ENGINE = "justhodl-asset-returns"
+VERSION = "1.0.0"
+BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
+DOC = "data/asset-returns.json"
+DOC_HIST = "data/asset-returns/history.json"
+FX = "data/fx-matrix.json"
+FX_HIST = "data/fx-matrix/history.json"
+STATE = "data/asset-returns/_state.json"
+BANK = "asset-returns-bank/"
+UA = "JustHodl-AssetReturns/1.0"
+WINDOWS = [("1990-01-01", "2001-12-31"), ("2002-01-01", "2013-12-31"), ("2014-01-01", None)]
+STALE_DAYS = 10
+FX_PERIODS = ["1d", "1w", "1m", "3m", "ytd", "1y", "3y", "5y"]
+SOURCE = {"name": "Financial Modeling Prep", "url": "https://site.financialmodelingprep.com/",
+          "note": "Daily closes. Funds with dividends reinvested where the dividend-adjusted series is served."}
+
+
+def fmp_key():
+    from managed_secret import managed_secret
+    return managed_secret(("FMP_KEY", "FMP_API_KEY"), ("/justhodl/fmp/api-key",))
+
+
+def s3():
+    import boto3
+    return boto3.client("s3")
+
+
+def http_json(url, timeout=60, tries=3):
+    last = None
+    for k in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read())
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(1.5 * (k + 1))
+    raise last
+
+
+def get_json(client, key):
+    try:
+        raw = client.get_object(Bucket=BUCKET, Key=key)["Body"].read()
+    except Exception:  # noqa: BLE001
+        return None
+    if raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    return json.loads(raw)
+
+
+def put_json(client, key, obj, gz=False, max_age=300):
+    body = json.dumps(obj, separators=(",", ":"), allow_nan=False).encode()
+    extra = {"ContentType": "application/json", "CacheControl": "max-age=%d" % max_age}
+    if gz:
+        body = gzip.compress(body, 6)
+        extra["ContentEncoding"] = "gzip"
+    client.put_object(Bucket=BUCKET, Key=key, Body=body, **extra)
+
+
+def bank_key(sym):
+    return BANK + urllib.parse.quote(sym, safe="") + ".json.gz"
+
+
+FX_PAIRS = {pair for _, pair, _, _ in U.CURRENCIES}
+
+
+def price_only(sym):
+    return sym in U.PRICE_ONLY or sym.startswith("^") or sym in FX_PAIRS
+
+
+def fmp_rows(key, sym, since, to=None, adjusted=False):
+    path = "dividend-adjusted" if adjusted else "light"
+    url = "https://financialmodelingprep.com/stable/historical-price-eod/%s?symbol=%s&from=%s%s&apikey=%s" % (
+        path, urllib.parse.quote(sym), since, ("&to=" + to) if to else "", urllib.parse.quote(key))
+    data = http_json(url)
+    if not isinstance(data, list):
+        return []
+    if adjusted:
+        return A.clean([(x.get("date"), x.get("adjClose", x.get("close"))) for x in data if isinstance(x, dict)])
+    return A.clean([(x.get("date"), x.get("price", x.get("close"))) for x in data if isinstance(x, dict)])
+
+
+def full_history(key, sym, adjusted):
+    rows = []
+    for a, b in WINDOWS:
+        rows += fmp_rows(key, sym, a, b, adjusted)
+    return A.clean(rows)
+
+
+def refresh(client, key, sym, today):
+    """(sym, series, basis, note). A dividend-adjusted series changes its past on every payout, so when the recent
+    window no longer meets the bank the whole history is asked again."""
+    held = get_json(client, bank_key(sym))
+    rows = A.clean(held.get("rows")) if isinstance(held, dict) else []
+    basis = held.get("basis") if isinstance(held, dict) else None
+    want_adj = not price_only(sym)
+    try:
+        if rows and basis:
+            adj = basis == "total return"
+            new = fmp_rows(key, sym, (date.fromisoformat(rows[-1][0]) - timedelta(days=14)).isoformat(), adjusted=adj)
+            have = dict(rows)
+            off = [d for d, v in new if d in have and abs(v / have[d] - 1) > 0.002]
+            if off:
+                fresh = full_history(key, sym, adj)
+                if fresh:
+                    put_json(client, bank_key(sym), {"sym": sym, "rows": fresh, "basis": basis, "at": today}, gz=True)
+                    return sym, fresh, basis, "history asked again (the series was re-based)"
+            merged = dict(rows)
+            merged.update(dict(new))
+            series = sorted(merged.items())
+            if new:
+                put_json(client, bank_key(sym), {"sym": sym, "rows": series, "basis": basis, "at": today}, gz=True)
+            return sym, series, basis, "fmp"
+        series, basis = [], None
+        if want_adj:
+            series = full_history(key, sym, True)
+            basis = "total return" if series else None
+        if not series:
+            series = full_history(key, sym, False)
+            basis = "price" if series else None
+    except Exception as e:  # noqa: BLE001
+        return sym, rows, basis, "kept the bank (%s)" % type(e).__name__
+    if not series:
+        return sym, rows, basis, "not served"
+    put_json(client, bank_key(sym), {"sym": sym, "rows": series, "basis": basis, "at": today}, gz=True)
+    return sym, series, basis, "fmp (first fill)"
+
+
+def r(x, k=2):
+    return None if x is None else round(x, k)
+
+
+def asset_row(sym, name, group, s, basis, newest, carried_to=None, backfill=None):
+    last_d = s[-1][0]
+    stale = (date.fromisoformat(newest) - date.fromisoformat(last_d)).days > STALE_DAYS
+    return {"sym": sym, "name": name, "group": group, "basis": basis, "date": last_d, "last": r(s[-1][1], 4), "stale": stale,
+            "ret": A.period_returns(s), "from_high": A.from_high(s), "vs200": A.vs_average(s, 200), "vol": A.ann_vol(s),
+            "from": s[0][0], "carried_to": carried_to, "carried_with": backfill if carried_to else None,
+            "spark": [r(v, 4) for _, v in s[-130:]]}
+
+
+def build_assets(series, bases, today):
+    newest = max(s[-1][0] for s in series.values() if s)
+    rows, hist, spliced = [], {}, {}
+    for sym, name, group, back in U.ASSETS:
+        s = series.get(sym) or []
+        if len(s) < 30:
+            continue
+        carried = None
+        if back and series.get(back):
+            s2, carried = A.splice(s, series[back])
+            if carried:
+                spliced[sym] = (s2, carried)
+        long = spliced.get(sym, (s, None))[0]
+        rows.append(asset_row(sym, name, group, s, bases.get(sym), newest, carried, back))
+        me = A.month_ends(long)
+        hist[sym] = {"name": name, "basis": bases.get(sym), "carried_to": carried[:7] if carried else None,
+                     "m": [[m, r(v, 4)] for m, v in me], "yc": [[m, v] for m, v in A.year_change(me)],
+                     "max_dd": A.max_drawdown(me) if me else None}
+    # the calendar-year table: one long line per asset class, ranked year by year
+    year_now = int(newest[:4])
+    years = list(range(1996, year_now + 1))
+    quilt = []
+    for sym in U.QUILT:
+        s = series.get(sym)
+        if not s:
+            continue
+        long, carried = spliced.get(sym, (s, None))
+        name = next(a[1] for a in U.ASSETS if a[0] == sym)
+        yr = A.year_returns(long, first=1996, last=year_now)
+        quilt.append({"sym": sym, "name": name, "carried_to": carried[:4] if carried else None,
+                      "with": next(a[3] for a in U.ASSETS if a[0] == sym) if carried else None,
+                      "years": {str(y): v for y, v in yr.items()},
+                      "ann": _annualised(long, years[0])})
+    ranks = {}
+    for y in years:
+        vals = sorted([(q["years"].get(str(y)), q["sym"]) for q in quilt if q["years"].get(str(y)) is not None], reverse=True)
+        ranks[str(y)] = [s for _, s in vals]
+    # S&P 500 first, then strongest over a year (the asked "leaders first")
+    spx = [x for x in rows if x["sym"] == "SPY"]
+    rest = sorted([x for x in rows if x["sym"] != "SPY"], key=lambda x: -(x["ret"].get("1y") if x["ret"].get("1y") is not None else -1e9))
+    order = spx + rest
+    groups = []
+    for _, _, g, _ in U.ASSETS:
+        if g not in groups:
+            groups.append(g)
+    best = {}
+    for p, _ in A.PERIODS:
+        have = [x for x in rows if x["ret"].get(p) is not None and not x["stale"] and x["group"] != "Volatility"]
+        have.sort(key=lambda x: -x["ret"][p])
+        best[p] = {"top": [[x["sym"], x["ret"][p]] for x in have[:5]], "bottom": [[x["sym"], x["ret"][p]] for x in have[-5:][::-1]]}
+    doc = {"engine": ENGINE, "version": VERSION, "generated": today, "as_of": newest, "source": SOURCE,
+           "periods": [{"id": p, "label": l} for p, l in A.PERIODS], "groups": groups,
+           "assets": order, "leaders": best,
+           "quilt": {"years": [str(y) for y in years], "rows": quilt, "ranks": ranks,
+                     "note": "Calendar-year return; the current year is year to date. Funds count dividends where the adjusted series is served; "
+                             "years before a fund existed follow the index or future named beside it."},
+           "notes": ["1 day to 1 year are plain changes; 3, 5 and 10 years are yearly rates (annualised).",
+                     "From high is the distance below the highest close of the last 52 weeks; vs 200-day is the gap to the 200-day average.",
+                     "Volatility is the yearly rate from the last 252 daily moves."]}
+    return doc, {"engine": ENGINE, "generated": today, "as_of": newest, "series": hist}
+
+
+def _annualised(long, first_year):
+    a = A.value_at(long, "%d-12-31" % (first_year - 1))
+    if not a or not long:
+        return None
+    yrs = (date.fromisoformat(long[-1][0]) - date.fromisoformat(a[0])).days / 365.25
+    if yrs < 3:
+        return None
+    return {"since": a[0][:4], "pct": round(((long[-1][1] / a[1]) ** (1 / yrs) - 1) * 100, 2)}
+
+
+def build_fx(series, today):
+    usd = {}
+    meta = {}
+    for c, pair, name, region in U.CURRENCIES:
+        s = series.get(pair)
+        if s and len(s) > 30:
+            usd[c] = A.usd_value(s, pair)
+            meta[c] = (name, region, pair)
+    newest = max(s[-1][0] for s in usd.values())
+    ret = {c: A.period_returns(s) for c, s in usd.items()}
+    ret["USD"] = {p: 0.0 for p in FX_PERIODS}
+    live = [c for c in usd if (date.fromisoformat(newest) - date.fromisoformat(usd[c][-1][0])).days <= STALE_DAYS]
+    # cross rates now: units of column currency per one unit of row currency
+    now = {c: usd[c][-1][1] for c in usd}
+    now["USD"] = 1.0
+    mx = [c for c in U.MATRIX if c in now]
+    rates = [[None if a == b else r(A.cross(now[a], now[b]), 6 if now[a] / now[b] < 10 else 2) for b in mx] for a in mx]
+    moves = {}
+    for p in FX_PERIODS:
+        grid = []
+        for a in mx:
+            row = []
+            for b in mx:
+                ra, rb = ret.get(a, {}).get(p), ret.get(b, {}).get(p)
+                row.append(None if a == b or ra is None or rb is None else round(((1 + ra / 100) / (1 + rb / 100) - 1) * 100, 2))
+            grid.append(row)
+        moves[p] = grid
+    ranked = [c for c in U.RANKED if c == "USD" or c in live]
+    rank = {}
+    for p in FX_PERIODS:
+        st = A.strength({c: ret.get(c, {}).get(p) for c in ranked}, ranked)
+        rank[p] = sorted([[c, v] for c, v in st.items()], key=lambda x: -x[1])
+    rows = [{"ccy": "USD", "name": "US dollar", "region": "Americas", "pair": None, "per_usd": 1.0, "usd": 1.0, "date": newest,
+             "vs_usd": ret["USD"], "from_high": None, "vol": None, "spark": None}]
+    for c, pair, name, region in U.CURRENCIES:
+        if c not in usd:
+            continue
+        s = usd[c]
+        rows.append({"ccy": c, "name": name, "region": region, "pair": pair, "usd": r(s[-1][1], 6), "per_usd": r(1 / s[-1][1], 4),
+                     "date": s[-1][0], "stale": c not in live, "vs_usd": ret[c], "from_high": A.from_high(s), "vol": A.ann_vol(s),
+                     "from": s[0][0], "spark": [r(v, 6) for _, v in s[-130:]]})
+    # an equal-weight dollar: the dollar against the average of every ranked currency, month by month since 1995
+    months = sorted({m for c in ranked if c != "USD" for m, _ in A.month_ends(usd[c])})
+    me = {c: dict(A.month_ends(usd[c])) for c in ranked if c != "USD"}
+    dollar, level = [], 100.0
+    for i in range(1, len(months)):
+        a, b = months[i - 1], months[i]
+        ch = [me[c][a] / me[c][b] - 1 for c in me if a in me[c] and b in me[c]]   # dollar's move against c
+        if len(ch) >= 10:
+            level *= 1 + sum(ch) / len(ch)
+            dollar.append([b, round(level, 2)])
+    hist = {"engine": ENGINE, "generated": today, "as_of": newest,
+            "series": {c: {"name": meta[c][0], "m": [[m, r(v, 6)] for m, v in A.month_ends(usd[c])],
+                           "yc": [[m, v] for m, v in A.year_change(A.month_ends(usd[c]))]} for c in usd},
+            "dollar_equal_weight": {"m": dollar, "yc": [[m, v] for m, v in A.year_change(dollar)],
+                                    "note": "The dollar against the plain average of %d currencies, rebased to 100 at the start." % (len(ranked) - 1)}}
+    doc = {"engine": ENGINE, "version": VERSION, "generated": today, "as_of": newest, "source": SOURCE,
+           "periods": FX_PERIODS, "matrix": {"ccys": mx, "rates": rates, "moves": moves,
+                                             "note": "Rates: units of the column currency for one unit of the row currency. Moves: percent change of the row currency against the column currency."},
+           "rank": rank, "currencies": rows, "dollar_now": dollar[-1] if dollar else None,
+           "notes": ["Strength is a currency's average move against every other ranked currency, the dollar included (gold is shown but not ranked).",
+                     "vs USD is the currency's move against the dollar; a plus means it bought more dollars."]}
+    return doc, hist
+
+
+def lambda_handler(event=None, context=None):
+    t0 = time.time()
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    client = s3()
+    key = fmp_key()
+    syms = []
+    for sym, _, _, back in U.ASSETS:
+        syms.append(sym)
+        if back:
+            syms.append(back)
+    syms += [pair for _, pair, _, _ in U.CURRENCIES]
+    syms = list(dict.fromkeys(syms))
+    series, bases, notes = {}, {}, {}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for sym, s, basis, note in ex.map(lambda x: refresh(client, key, x, today), syms):
+            series[sym], bases[sym], notes[sym] = s, basis, note
+    doc, hist = build_assets(series, bases, today)
+    fx, fxh = build_fx(series, today)
+    missing = [s for s in syms if not series.get(s)]
+    doc["missing"] = missing
+    fx["missing"] = [s for s in missing if any(s == p for _, p, _, _ in U.CURRENCIES)]
+    put_json(client, DOC_HIST, hist, max_age=3600)
+    put_json(client, FX_HIST, fxh, max_age=3600)
+    put_json(client, DOC, doc)
+    put_json(client, FX, fx)
+    state = {"engine": ENGINE, "version": VERSION, "at": today, "seconds": round(time.time() - t0, 1),
+             "symbols": len(syms), "served": len(syms) - len(missing), "missing": missing,
+             "bases": {k: v for k, v in bases.items() if v}, "notes": notes, "as_of": doc["as_of"], "fx_as_of": fx["as_of"]}
+    put_json(client, STATE, state)
+    return {"ok": True, "as_of": doc["as_of"], "assets": len(doc["assets"]), "currencies": len(fx["currencies"]),
+            "missing": missing, "seconds": state["seconds"]}

@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 512,
+ "timeout": 240,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Corporate events calendar (data/corp-calendar.json): dividends going ex, splits, IPOs and earnings, 3 days back to 5 weeks ahead, S&P 500 members first",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-corp-calendar-daily",
+  "cron": "cron(17 12 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Corporate events calendar, daily 12:17 UTC: before the US open, with overnight announcements in"
+ }
+}

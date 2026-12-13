@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Index Movers · Which Stocks Moved the S&amp;P 500, Dow and Russell 2000, in Index Points · JustHodl.AI</title>
+<meta name="description" content="Each member's points of the S&P 500, Dow and Russell 2000 move over 1 day to 6 months: the biggest lifts and drags, the sum per sector, how many rose and fell.">
+<meta name="jh-primary-engine" content="justhodl-index-movers">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>📍</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261213a">
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Index movers</h1>
+    <p class="subtitle">Which stocks moved the index, and by how many points. A member's points are the index level at the start times its weight at the start times its return, so a giant that moves 1% can count for more than a small company that moves 20%. For the Dow, which weights by share price, points are each member's price change divided by the Dow's divisor.</p>
+    <nav class="crumbs">
+      <a href="/asset-returns.html">cross-asset returns</a>
+      <a href="/strong.html">strong vs weak desk</a>
+      <a href="/sectors.html">sectors</a>
+      <a href="/movers.html">movers</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ps-status" id="ps-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-now" data-jh-sec="1">
+    <h2>The move <span class="sub">pick an index and a period</span></h2>
+    <div class="ps-row" id="im-ixs" data-jh-chrome="1"></div>
+    <div class="ps-row" id="im-ps" data-jh-chrome="1"></div>
+    <div id="im-tiles" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-bars" data-jh-sec="2">
+    <div class="ps-two">
+      <div class="ps-chartwrap" data-jh-chrome="1"><div class="ps-h4">Biggest lifts and drags, in index points</div><div id="im-bars"></div></div>
+      <div class="ps-chartwrap" data-jh-chrome="1"><div class="ps-h4">By sector, in index points</div><div id="im-sectors"></div></div>
+    </div>
+    <div id="im-notes" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-all" data-jh-sec="3">
+    <h2>Every member <span class="sub">biggest lift first</span></h2>
+    <div class="ps-row" data-jh-chrome="1"><input id="im-q" class="ps-btn" type="search" placeholder="Find a ticker, name or sector" aria-label="Find a member"></div>
+    <div id="im-table" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-hist" data-jh-sec="4">
+    <h2>Session by session <span class="sub">the last 30 sessions on record</span></h2>
+    <div id="im-hist" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="9">
+    <h2>Method and sources</h2>
+    <div id="ps-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-pro-screens.js?v=20261213a"></script>
+<script>
+  (function () { if (window.JHProScreens) window.JHProScreens.mount(window, 'index-movers'); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

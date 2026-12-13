@@ -17,7 +17,7 @@
       "icon": "search",
       "items": [
         "desk:research", "desk:insiders", "desk:value", "desk:eva", "desk:costofcapital",
-        "desk:leaders", "page:/movers.html|Market movers", "page:/news-tape.html|News tape", "desk:strong", "desk:volatility", "desk:heat", "desk:corr",
+        "desk:leaders", "page:/movers.html|Market movers", "page:/index-movers.html|Index movers", "page:/asset-returns.html|Cross-asset returns", "page:/corp-calendar.html|Dividends, splits, IPOs calendar", "page:/news-tape.html|News tape", "desk:strong", "desk:volatility", "desk:heat", "desk:corr",
         "desk:earn", "desk:pead", "desk:cf", "desk:splc", "desk:memb",
         "desk:ma", "desk:spin", "desk:act", "desk:taiwansales", "desk:wstschips", "desk:koreatrade", "desk:industrycycle",
         "page:/fundamentals-history.html|Fundamentals history",
@@ -84,7 +84,7 @@
       "title": "Global macro",
       "icon": "globe",
       "items": [
-        "desk:macro", "desk:riskmap", "desk:globalmkts", "page:/world-indices.html|World indices", "desk:gcycle", "desk:grecession", "desk:unemployment|Unemployment worldwide", "desk:manufacturing|Manufacturing", "page:/trend-turns.html|Trend turns", "page:/economic-surprise.html|Economic surprise", "page:/return-outlook.html|Return outlook", "page:/brain-check.html|Brain check",
+        "desk:macro", "desk:riskmap", "desk:globalmkts", "page:/world-indices.html|World indices", "page:/fx-matrix.html|Currency matrix", "desk:gcycle", "desk:grecession", "desk:unemployment|Unemployment worldwide", "desk:manufacturing|Manufacturing", "page:/trend-turns.html|Trend turns", "page:/economic-surprise.html|Economic surprise", "page:/return-outlook.html|Return outlook", "page:/brain-check.html|Brain check",
         "desk:globalmacro", "desk:capinflows", "desk:bisxb", "desk:portcargo", "desk:physicaltrade",
         "desk:worlddata", "desk:georisk", "desk:wei", "desk:eco", "desk:calendar",
         "page:/china-money.html|China money and credit"
