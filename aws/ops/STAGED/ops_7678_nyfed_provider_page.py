@@ -4,7 +4,7 @@
 Khalid, 2026-12-12: every provider's data under its own provider, every series findable and on the chart.
   A  justhodl-nyfed-markets-full (411bfc5e) stores the NY Fed's all-series primary dealer CSV (since 1998) + catalog
   B  provider series nyfed (a1f76013): dealer series, reference rates with percentiles, repo/RRP, MBS and Treasury
-     operations, liquidity swaps, SOMA; and cftc (9efa11f7): every COT market of all six reports
+     operations, liquidity swaps, SOMA; regional Fed banks (a867e662): each bank's FRED-hosted and site series
   C  rebuilds the data library
 """
 from datetime import datetime, timezone
@@ -70,7 +70,7 @@ def main():
         check(pa.get("ok") and age("data/warm/nyfed-markets/pd-all.csv.gz") < 3600, "dealer CSV stored (%s bytes, catalog %s)" % (pa.get("bytes"), pa.get("catalog")))
 
         r.section("B. provider series nyfed")
-        provs = ["nyfed", "cftc"]
+        provs = ["atlantafed", "chicagofed", "clevelandfed", "nyfed", "regionalfed"]
         while (age(PS_STATE) < 120 or float(get(PS_STATE).get("lease_until") or 0) > time.time()) and time.time() - t_start < DEADLINE_S - 12 * 60:
             time.sleep(20)
         t1 = time.time()
@@ -104,6 +104,17 @@ def main():
         except Exception as e:  # noqa: BLE001
             check(False, "list read: %s" % e)
 
+        try:
+            rows = get("data/library/x/clevelandfed/list.json.gz").get("rows") or []
+            ids = {str(x[0]) for x in rows}
+            check("fred:EXPINF10YR" in ids and "fred:MEDCPIM158SFRBCLE" in ids and not any("RECPROUSM156N" in i for i in ids),
+                  "Cleveland lists its own series and no St. Louis data (%d rows)" % len(rows))
+            rows = get("data/library/x/regionalfed/list.json.gz").get("rows") or []
+            r.log("regionalfed rows %d, categories %d" % (len(rows), len({x[8] for x in rows})))
+            check(len(rows) > 2500, "regional Fed page lists %d series" % len(rows))
+        except Exception as e:  # noqa: BLE001
+            check(False, "regional list read: %s" % e)
+
         r.section("C. data library")
         startc = datetime.now(timezone.utc).isoformat()
         lam.invoke(FunctionName="justhodl-data-library", InvocationType="Event", Payload=b"{}")
@@ -117,7 +128,7 @@ def main():
                 continue
             if str(ix.get("generated_at") or "") > startc:
                 ok = True
-                for slug in ("nyfed", "cftc"):
+                for slug in ("nyfed", "atlantafed", "clevelandfed", "chicagofed", "regionalfed"):
                     p = next((x for x in ix.get("providers") or [] if x.get("slug") == slug), None) if isinstance(ix.get("providers"), list) else \
                         (ix.get("providers") or {}).get(slug)
                     r.log("library %s entry: %s" % (slug, json.dumps(p, default=str)[:500]))
