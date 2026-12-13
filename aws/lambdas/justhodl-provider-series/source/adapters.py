@@ -451,7 +451,11 @@ ADAPTERS["cryptoquant"] = files_adapter("CryptoQuant", files=[("data/cryptoquant
                                         note="CryptoQuant on-chain and exchange-flow series the platform keeps.")
 ADAPTERS["coinbase"] = files_adapter("Coinbase", files=[("data/coinbase-premium-history.json", "Coinbase premium")],
                                      units={"btc": "Percent", "eth": "Percent"}, note="Coinbase price premium over other exchanges (percent, last reading each day).")
-ADAPTERS["korea-trade"] = files_adapter("Korea trade", files=[("data/korea-trade.json", "Monthly release"), ("data/warm/korea-trade/releases.json.gz", "Every release")],
+# the banks keep their own folders; the library reads each bank's published reading at the key its shared reader names
+import korea_trade_read
+import rents_read
+
+ADAPTERS["korea-trade"] = files_adapter("Korea trade", files=[(korea_trade_read.DOCUMENT, "Monthly release")],
                                         units={"usd": "Billions of US dollars", "_bn": "Billions of US dollars", "yoy": "Percent change on a year earlier"},
                                         note="Korea's monthly exports and imports release (Ministry of Trade, Industry and Resources): totals, items and regions.")
 ADAPTERS["peru-copper"] = files_adapter("Peru copper", files=[("data/peru-copper.json", "Copper production")], units={"copper": "Fine metric tons"},
@@ -460,7 +464,7 @@ ADAPTERS["taiwan-moea"] = files_adapter("Taiwan economics ministry", files=[("da
                                         note="Taiwan export orders and semiconductor production and inventory (Ministry of Economic Affairs).")
 ADAPTERS["ici-flows"] = files_adapter("ICI fund flows", files=[("data/ici-fund-flows.json", "Fund flows")], units={"": "Millions of dollars"},
                                       note="Investment Company Institute weekly fund flows and money market fund assets.")
-ADAPTERS["rents-housing"] = files_adapter("Rents and housing", files=[("data/rents-housing.json", "Rents and housing"), ("data/warm/rents-housing/bls-research.json.gz", "BLS rent research")],
+ADAPTERS["rents-housing"] = files_adapter("Rents and housing", files=[(rents_read.DOCUMENT, "Rents and housing")],
                                           note="US rents and housing: price index rents, new-tenant rent research index, vacancy, home prices and listings.")
 # the PBoC tables only: the bank's own summary reading is left to the shared reader that other engines use
 ADAPTERS["china-money"] = files_adapter("China money and credit", files=[("data/warm/china-money/panel.json.gz", "PBoC tables")],
