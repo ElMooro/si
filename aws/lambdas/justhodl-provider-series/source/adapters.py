@@ -812,3 +812,36 @@ def _gunzip_json(raw):
 
 
 ADAPTERS["census-us"] = dict(census_us(), need=200)
+
+
+# ---------------------------------------------------------------- Banco Central do Brasil (justhodl-bcb-sgs)
+BCB_PREFIX = "data/warm/bcb/"
+BCB_NB = 256
+
+
+def bcb():
+    def sig(ctx):
+        return "%s|%s" % (ctx.head(BCB_PREFIX + "catalog.json.gz"), ctx.head(BCB_PREFIX + "_state.json"))
+
+    def build(ctx):
+        cat = _gunzip_json(ctx.get_bytes(BCB_PREFIX + "catalog.json.gz")) or {}
+        codes = cat.get("codes") or {}
+        out = []
+        for b in range(BCB_NB):
+            doc = _gunzip_json(ctx.get_bytes(BCB_PREFIX + "series/%03d.json.gz" % b)) or {}
+            for code, s in doc.items():
+                o = P.clean_obs(list(zip(s.get("d") or [], s.get("v") or [])))
+                if len(o) < 2:
+                    continue
+                m = codes.get(code) or {}
+                title = _re.sub(r"^\s*%s\s*[-–]\s*" % _re.escape(code), "", m.get("title") or ("SGS %s" % code)).strip()
+                group = ((m.get("groups") or [None])[0] or m.get("org") or "Other").strip()
+                out.append({"id": "sgs." + code, "name": "%s (SGS %s)" % (title, code), "unit": None,
+                            "freq": m.get("freq") or W.freq_of(o), "cat": "g-" + (P.slug(group) or "other"), "cat_name": group, "obs": o})
+        note = ("Banco Central do Brasil's time series system (SGS): every series its open data portal lists, whole history, read from "
+                "api.bcb.gov.br. %s of %s listed codes held." % (cat.get("codes_held"), cat.get("codes_listed")))
+        return {"series": out, "note": note}
+    return {"name": "Banco Central do Brasil", "sig": sig, "build": build}
+
+
+ADAPTERS["bcb"] = dict(bcb(), need=200)

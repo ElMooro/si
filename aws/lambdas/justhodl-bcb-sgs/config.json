@@ -1,0 +1,19 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Banco Central do Brasil: every SGS series listed on the bank's open data portal (about 3,600), whole history, kept under data/warm/bcb/ for the data library and the chart. Public API, no key.",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live",
+  "BCB_BUDGET_S": "780"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-bcb-sgs-daily",
+  "cron": "cron(30 12 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Banco Central do Brasil series, daily 12:30 UTC (9:30 Brasilia, after the bank's morning releases): new codes from the open data portal, recent values for every series; the first fill continues in fresh runs"
+ }
+}

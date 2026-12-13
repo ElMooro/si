@@ -272,6 +272,25 @@ class T(unittest.TestCase):
         self.assertEqual(R.fetch("lib:fed-board/RIFSPFF_N.B", fs, "b", result)["obs"][-1], ["2026-12-11", 3.62])
         self.assertEqual(R.fetch("lib:bea/T10101.A191RL.L1.Q", fs, "b", result)["obs"][-1], ["2026-04-01", 1003.5])
 
+    def test_bcb(self):
+        fs = FakeS3()
+        fs.o["data/warm/bcb/catalog.json.gz"] = gz({"codes_listed": 2, "codes_held": 1, "codes": {
+            "433": {"title": "433 - Índice nacional de preços ao consumidor-amplo (IPCA)", "groups": ["Preços"], "freq": "M"},
+            "1": {"title": "1 - Dólar", "groups": []}}})
+        fs.o["data/warm/bcb/_state.json"] = b"{}"
+        fs.o["data/warm/bcb/series/177.json.gz"] = gz({"433": {"d": ["1980-01-01", "1980-02-01", "1980-03-01"], "v": [6.62, 4.62, 6.04]}})
+        E = engine(fs)
+        import adapters as A
+        sys.modules.pop("adapters", None)
+        import adapters as A2
+        A.ADAPTERS["bcb"] = A2.ADAPTERS["bcb"]
+        out = E.lambda_handler({"providers": ["bcb"]})
+        self.assertEqual(out["built"], ["bcb"], out)
+        r = {x[0]: x for x in fs.j("data/library/x/bcb/list.json.gz")["rows"]}
+        row = r["lib:bcb/sgs.433"]
+        self.assertEqual(row[1], "Índice nacional de preços ao consumidor-amplo (IPCA) (SGS 433)")
+        self.assertEqual(row[5:8], ["1980-01-01", "1980-03-01", 3])
+
     def test_census_tables(self):
         sys.modules.pop("adapters", None)
         import adapters as A
