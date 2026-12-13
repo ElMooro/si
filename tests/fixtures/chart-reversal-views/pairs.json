@@ -1,7 +1,7 @@
 {
  "$comment": "2026-12-13 early-reversal views under Change and a Velocity pane (Khalid: \"Under change add all metrics that would help spot early trend reversal. Also you should add smthg that measure candle stick heights and volume\"), plus window.jhSetTool for the Khalid menu, and an &rvw cache-bust in chart.html. Each pair is [now, before]. The newest layer: taken off first, before the full-height layer.",
  "jh-chart-engine.js": {
-  "after": "03870e89e9780b8ae84e144317372266af010d6d929e83d64a6ce4b7d3db8cff",
+  "after": "2a5b86d3d1adbf6bee326805b4c57d799d5c8cee9ef4f93f0bb7ee2359cf2039",
   "before": "659745804dfb3d8535f2a0d9e47b029d158b79272ca1c7e1147951baa1b25649",
   "pairs": [
    [
@@ -55,15 +55,23 @@
    [
     "      row(\"wvf\",\"Williams VIX Fix (bottoms)\")+\n      row(\"velo\",\"Velocity (candle size × volume)\")+\n",
     "      row(\"wvf\",\"Williams VIX Fix (bottoms)\")+\n"
+   ],
+   [
+    "    var o,h,l,c, cvLab=null, cvVal=null;\n    /* 2026-12-13: in a Change view the hovered point is a single value; show it by name and keep the real bar's O H L C beside it */\n    if(seriesPt&&seriesPt.open==null&&seriesPt.value!=null&&typeof mode!==\"undefined\"&&mode!==\"price\"&&typeof CHG!==\"undefined\"){ cvVal=seriesPt.value; cvLab=(CHG.filter(function(t){return t[0]===mode;})[0]||[0,mode])[1]; seriesPt=null; }\n    if(seriesPt){\n",
+    "    var o,h,l,c;\n    if(seriesPt){\n"
+   ],
+   [
+    "    var body=(cvLab!=null?cvLab+\" \"+(typeof rightPriceFormatter===\"function\"?rightPriceFormatter(cvVal):String(cvVal))+\"  \":\"\")+\"O \"+fmt(o)+\" H \"+fmt(h)+\" L \"+fmt(l)+\" C \"+fmt(c)+extra;\n",
+    "    var body=\"O \"+fmt(o)+\" H \"+fmt(h)+\" L \"+fmt(l)+\" C \"+fmt(c)+extra;\n"
    ]
   ]
  },
  "chart.html": {
-  "after": "9c562b3254447b7460a6f97b101ca1b567202de0e1a06de5fda8ce3e0dd030c2",
+  "after": "b1f7d9d7789b5a759bcbb1d361435686e22d115253b28d39aca78b8fc0294d36",
   "before": "625647c1edfc1b9ff0421ff1dc0cffd0d712500977df0eaaa4caff5b44ac5602",
   "pairs": [
    [
-    "&bbg=20261213&fh=20261213&rvw=20261213&",
+    "&bbg=20261213&fh=20261213&rvw=20261213b&",
     "&bbg=20261213&fh=20261213&"
    ]
   ]

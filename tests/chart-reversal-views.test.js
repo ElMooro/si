@@ -72,7 +72,7 @@ test('window.jhSetTool picks a drawing tool by its id (the Khalid menu uses it)'
 
 test('chart.html asks for the new engine', () => {
   const tag = HTML.match(/<script src="\/jh-chart-engine\.js\?[^"]+"><\/script>/)[0];
-  assert.ok(tag.includes('&fh=20261213&rvw=20261213&'));
+  assert.ok(tag.includes('&fh=20261213&rvw=20261213b&'));
 });
 
 test('the ledger takes this layer off first: what stood before is the chart as the full-height layer left it', () => {

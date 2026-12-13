@@ -32,7 +32,13 @@ test('stars every chart-tool menu the engine draws, and replays each with the en
 test('the button sits right after Indicators and is put back after each top-bar redraw', () => {
   assert.ok(K.includes('b.id = "btn-khalid";'));
   assert.ok(K.includes('doc.getElementById("btn-ind")'));
-  assert.ok(K.includes('observe("tfbar", ensureButton, false);'));
+  assert.ok(K.includes('observe("tfbar", function () { ensureButton(); themeIcon(); }, false);'));
+});
+
+test('the top bar keeps one line: tighter padding and the Day/Night switch as an icon', () => {
+  assert.ok(K.includes('#tfbar>button{padding-left:8px;padding-right:8px}'));
+  assert.ok(K.includes('content:attr(data-ic)'));
+  assert.ok(K.includes('t.setAttribute("data-ic", ic)'));
 });
 
 test('starring and unstarring keeps one entry per tool', () => {

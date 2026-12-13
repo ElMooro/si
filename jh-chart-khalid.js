@@ -56,6 +56,9 @@
       ".jhk-star{display:inline-block;margin-left:10px;padding:0 3px;color:#787b86;opacity:.45;cursor:pointer;font-size:12px;line-height:1;float:right}" +
       ".jhk-star:hover{opacity:1;color:" + GOLD + "}.jhk-star.on{color:" + GOLD + ";opacity:1}" +
       "#jh-ds .ds-slot{position:relative}#jh-ds .ds-slot>.jhk-star{position:absolute;top:2px;right:2px;float:none;margin:0;z-index:2}" +
+      /* the bar keeps one line on a 1440 px screen with the Khalid button in it: 2 px less side padding, and the Day/Night switch shows as an icon */
+      "#tfbar>button{padding-left:8px;padding-right:8px}" +
+      "#tfbar #btn-theme[data-ic]{font-size:0}#tfbar #btn-theme[data-ic]::before{content:attr(data-ic);font-size:15px}" +
       "#tfbar #btn-khalid{color:var(--fg,#d1d4dc);border-color:" + GOLD + "}" +
       "#tfbar #btn-khalid b{color:" + GOLD + ";font-weight:400;margin-right:4px}" +
       "#jhk-menu{position:fixed;z-index:100000;display:none;min-width:240px;max-width:340px;max-height:72vh;overflow:auto;background:var(--bg2,#1e222d);" +
@@ -213,6 +216,13 @@
     if (after && after.parentNode === bar) bar.insertBefore(b, after.nextSibling); else bar.appendChild(b);
     btn = b;
   }
+  function themeIcon() {
+    var t = doc.getElementById("btn-theme");
+    if (!t) return;
+    var day = /day/i.test(t.textContent || "");
+    var ic = day ? "\u2600" : "\u263E";
+    if (t.getAttribute("data-ic") !== ic) { t.setAttribute("data-ic", ic); t.title = day ? "Switch to the day theme" : "Switch to the night theme"; }
+  }
 
   var seen = {};
   function observe(id, fn, deep) {
@@ -225,7 +235,8 @@
   function tick() {
     css();
     ensureButton();
-    observe("tfbar", ensureButton, false);
+    themeIcon();
+    observe("tfbar", function () { ensureButton(); themeIcon(); }, false);
     observe("menu", starMenu, false);
     observe("fly", starMenu, false);
     observe("jh-ds", starTop, true);

@@ -7623,7 +7623,9 @@ else if(o.id==="rvol"){
     }
     var pin=!bar;
     if(pin){ bar=lastBars[lastBars.length-1]; ix=lastBars.length-1; time=bar.time; seriesPt=null; }
-    var o,h,l,c;
+    var o,h,l,c, cvLab=null, cvVal=null;
+    /* 2026-12-13: in a Change view the hovered point is a single value; show it by name and keep the real bar's O H L C beside it */
+    if(seriesPt&&seriesPt.open==null&&seriesPt.value!=null&&typeof mode!=="undefined"&&mode!=="price"&&typeof CHG!=="undefined"){ cvVal=seriesPt.value; cvLab=(CHG.filter(function(t){return t[0]===mode;})[0]||[0,mode])[1]; seriesPt=null; }
     if(seriesPt){
       o=seriesPt.open!=null?seriesPt.open:seriesPt.value;
       h=seriesPt.high!=null?seriesPt.high:seriesPt.value;
@@ -7646,7 +7648,7 @@ else if(o.id==="rvol"){
     if(vwH!=null && c) extra+="  VWAP "+((c-vwH)>=0?"+":"")+((c-vwH)/vwH*100).toFixed(2)+"%";
     if(lastVP.poc!=null) extra+="  POC "+fmt(lastVP.poc)+(c>lastVP.vah?" ↑VA": c<lastVP.val?" ↓VA":" inVA");
     if(lastAdr && lastAdr.adr) extra+="  ADR "+lastAdr.used.toFixed(0)+"%";
-    var body="O "+fmt(o)+" H "+fmt(h)+" L "+fmt(l)+" C "+fmt(c)+extra;
+    var body=(cvLab!=null?cvLab+" "+(typeof rightPriceFormatter==="function"?rightPriceFormatter(cvVal):String(cvVal))+"  ":"")+"O "+fmt(o)+" H "+fmt(h)+" L "+fmt(l)+" C "+fmt(c)+extra;
     if(hud){
       if(pin) hud.style.display="none";
       else {

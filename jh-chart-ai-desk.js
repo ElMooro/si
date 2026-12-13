@@ -93,7 +93,7 @@
     if (root.__jhKhalid) return;
     if (document.querySelector('script[src*="jh-chart-khalid.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/jh-chart-khalid.js?v=1"; /* bump with each change of jh-chart-khalid.js */
+    s.src = "/jh-chart-khalid.js?v=2"; /* bump with each change of jh-chart-khalid.js */
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }
