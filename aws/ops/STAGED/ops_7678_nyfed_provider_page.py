@@ -4,7 +4,7 @@
 Khalid, 2026-12-12: every provider's data under its own provider, every series findable and on the chart.
   A  justhodl-nyfed-markets-full (411bfc5e) stores the NY Fed's all-series primary dealer CSV (since 1998) + catalog
   B  provider series nyfed (a1f76013): dealer series, reference rates with percentiles, repo/RRP, MBS and Treasury
-     operations, liquidity swaps, SOMA
+     operations, liquidity swaps, SOMA; and cftc (9efa11f7): every COT market of all six reports
   C  rebuilds the data library
 """
 from datetime import datetime, timezone
@@ -68,7 +68,7 @@ def main():
         check(pa.get("ok") and age("data/warm/nyfed-markets/pd-all.csv.gz") < 3600, "dealer CSV stored (%s bytes, catalog %s)" % (pa.get("bytes"), pa.get("catalog")))
 
         r.section("B. provider series nyfed")
-        provs = ["nyfed"]
+        provs = ["nyfed", "cftc"]
         while (age(PS_STATE) < 120 or float(get(PS_STATE).get("lease_until") or 0) > time.time()) and time.time() - t_start < DEADLINE_S - 12 * 60:
             time.sleep(20)
         t1 = time.time()
@@ -115,7 +115,7 @@ def main():
                 continue
             if str(ix.get("generated_at") or "") > startc:
                 ok = True
-                for slug in ("nyfed",):
+                for slug in ("nyfed", "cftc"):
                     p = next((x for x in ix.get("providers") or [] if x.get("slug") == slug), None) if isinstance(ix.get("providers"), list) else \
                         (ix.get("providers") or {}).get(slug)
                     r.log("library %s entry: %s" % (slug, json.dumps(p, default=str)[:500]))
