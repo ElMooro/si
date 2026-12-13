@@ -291,6 +291,24 @@ class T(unittest.TestCase):
         self.assertEqual(row[1], "Índice nacional de preços ao consumidor-amplo (IPCA) (SGS 433)")
         self.assertEqual(row[5:8], ["1980-01-01", "1980-03-01", 3])
 
+    def test_sec_midas(self):
+        fs = FakeS3()
+        fs.o["data/sec-midas-agg/series.json.gz"] = gz({"quarters": ["2026_q2", "2026_q3"], "series": [
+            {"id": "all.cancel_to_trade", "name": "All securities: Cancel-to-trade ratio", "unit": "ratio", "freq": "D", "cat": "all",
+             "cat_name": "Every security", "obs": [["2026-07-01", 16.8], ["2026-07-02", 10.0]]},
+            {"id": "ex-nyse.littrades", "name": "NYSE: Lit trades", "unit": "trades", "freq": "D", "cat": "exchanges",
+             "cat_name": "By exchange", "obs": [["2026-07-01", 150]]}]})
+        E = engine(fs)
+        import adapters as A
+        sys.modules.pop("adapters", None)
+        import adapters as A2
+        A.ADAPTERS["sec-midas"] = A2.ADAPTERS["sec-midas"]
+        out = E.lambda_handler({"providers": ["sec-midas"]})
+        self.assertEqual(out["built"], ["sec-midas"], out)
+        r = {x[0]: x for x in fs.j("data/library/x/sec-midas/list.json.gz")["rows"]}
+        self.assertIn("lib:sec-midas/all.cancel_to_trade", r)
+        self.assertNotIn("lib:sec-midas/ex-nyse.littrades", r)        # one point is not a series
+
     def test_census_tables(self):
         sys.modules.pop("adapters", None)
         import adapters as A

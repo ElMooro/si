@@ -845,3 +845,32 @@ def bcb():
 
 
 ADAPTERS["bcb"] = dict(bcb(), need=200)
+
+
+# ---------------------------------------------------------------- SEC MIDAS market structure (justhodl-sec-midas-agg)
+
+MIDAS_SERIES = "data/sec-midas-agg/series.json.gz"
+
+
+def sec_midas():
+    def sig(ctx):
+        return ctx.head(MIDAS_SERIES)
+
+    def build(ctx):
+        doc = _gunzip_json(ctx.get_bytes(MIDAS_SERIES)) or {}
+        out = []
+        for s in doc.get("series") or []:
+            o = P.clean_obs(s.get("obs") or [])
+            if len(o) < 2:
+                continue
+            out.append({"id": s["id"], "name": s["name"], "unit": s.get("unit"), "freq": s.get("freq") or "D",
+                        "cat": s.get("cat") or "other", "cat_name": s.get("cat_name") or "Other", "obs": o})
+        q = doc.get("quarters") or []
+        note = ("The SEC's MIDAS market structure metrics added up across every security: daily trades, cancels, odd lots, hidden "
+                "trades, order and trade volume, and the SEC's own ratios, for all securities, stocks, ETFs, each exchange and stocks by "
+                "market-cap decile. %d quarterly files%s." % (len(q), (" from %s to %s" % (q[0], q[-1])) if q else ""))
+        return {"series": out, "note": note}
+    return {"name": "SEC MIDAS - market structure", "sig": sig, "build": build}
+
+
+ADAPTERS["sec-midas"] = dict(sec_midas(), need=120)
