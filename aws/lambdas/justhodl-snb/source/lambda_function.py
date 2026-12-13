@@ -1,11 +1,14 @@
-"""justhodl-snb 1.0.0 (2026-12-13) - the Swiss National Bank's data portal, every table (cube) it publishes.
+"""justhodl-snb 1.1.0 (2026-12-13) - the Swiss National Bank's data portal, every table (cube) it publishes.
 
 Khalid, 2026-12-12: every provider's data under its own provider, every series findable and on the chart. The platform held
 no SNB data (the "snb" provider only matched other engines' files). data.snb.ch answers without a key:
 
-  LIST     the portal's own JSON (navigation tree, topics, search) read for every cube id and its topic; ids found are kept
-           (a cube once listed is never dropped because one listing call failed); each new id is checked through
-           /api/cube/<id>/dimensions/en before it is kept
+  LIST     the portal's own JSON, called the way its pages call it (every call carries pageViewTime from
+           json/application/properties, ops 7675): json/topic/getTopicsWithRootSubTopics gives the publication topics and the
+           data warehouse topics; json/structure/getNavigationTree for each topic (isWarehouse false/true) gives every cube id
+           and its topic. Ids found are kept (a cube once listed is never dropped because one listing call failed); new ids
+           wait in "pending" and are checked through /api/cube/<id>/dimensions/en (warehouse: /api/warehouse/cube/...) a few
+           hundred per run before they are kept
   FETCH    /api/cube/<id>/lastUpdate (its edition date) and, when the edition is new, /api/cube/<id>/data/json/en: every
            series of the cube, whole history, with the SNB's own names, units and frequencies
   BANK     data/warm/snb/cubes/<id>.json.gz   {"cube","title","topic","edition","series":[{"key","name","unit","freq","d","v"}]}
@@ -27,7 +30,7 @@ import urllib.request
 import chain_guard  # bounded self-continuation (aws/shared)
 
 ENGINE = "justhodl-snb"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 ROOT = "data/warm/snb/"
 STATE = ROOT + "_state.json"
@@ -39,13 +42,8 @@ BUDGET_S = int(os.environ.get("SNB_BUDGET_S", "780") or 780)
 WORKERS = 4
 LIST_DAYS = 6
 ID_RE = re.compile(r"^[a-z][a-z0-9@_]{2,40}$")
-# listing calls the portal's own pages make (ops 7667 found the paths in its script; 7671 the parameters)
-LISTINGS = [
-    "/json/structure/getNavigationTree?lang=en",
-    "/json/topic/getTopicsWithRootSubTopics?lang=en",
-    "/json/structure/getNavigationTree",
-    "/json/topic/getTopicsWithRootSubTopics",
-]
+WH_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9@_.\-]{2,80}$")
+CHECK_PER_RUN = 400
 # cubes named on the portal's own pages; each is checked like any listed id
 SEEDS = ["snbbipo", "rendoblid", "zimoma", "devkum", "devkua", "snbmonagg", "snbgwdzid", "snboffzisa", "plkopr", "bakredinausbm",
          "gdpap", "snbimfra", "rendopar", "zikrepro", "zirepo", "frsekbe", "capcollch"]
@@ -112,7 +110,7 @@ def as_json(b):
         return None
 
 
-def walk_listing(doc):
+def walk_listing(doc, id_re=ID_RE):
     """Every cube id in a listing document, with the nearest topic name above it. -> {id: {"title", "topic"}}"""
     out = {}
 
@@ -133,7 +131,7 @@ def walk_listing(doc):
             cid = None
             for k in ("cubeId", "cubeID", "cube_id", "cube"):
                 v = o.get(k)
-                if isinstance(v, str) and ID_RE.match(v):
+                if isinstance(v, str) and id_re.match(v):
                     cid = v
                     break
             if not cid:
@@ -217,59 +215,108 @@ def series_id(cid, key):
     return "%s.%s" % (cid, re.sub(r"[^A-Za-z0-9_.-]+", "-", inner.replace(",", ".")).strip("-") or "x")
 
 
+def api_base(meta_or_wh):
+    wh = meta_or_wh.get("wh") if isinstance(meta_or_wh, dict) else bool(meta_or_wh)
+    return "/api/warehouse/cube/" if wh else "/api/cube/"
+
+
+def page_view_time():
+    st, b = http("/json/application/properties", 30)
+    doc = as_json(b) if st == 200 else None
+    v = doc.get("pageViewTime") if isinstance(doc, dict) else None
+    return v if isinstance(v, str) and v else datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+
+
 def discover(cat):
-    """Listing calls -> new ids (checked), merged into cat["cubes"]."""
+    """Portal listing calls -> ids not yet kept go to cat["pending"]; returns how many were new."""
     found, tried = {}, []
-    for p in LISTINGS:
-        st, b = http(p, 60)
+    pvt = page_view_time()
+
+    def call(path, params, wh=False):
+        q = dict(params, pageViewTime=pvt)
+        st, b = http("%s?%s" % (path, urllib.parse.urlencode(q)), 90)
         doc = as_json(b) if st == 200 else None
-        got = walk_listing(doc) if doc is not None else {}
-        tried.append([p, st, len(b), len(got)])
+        got = walk_listing(doc, WH_RE if wh else ID_RE) if doc is not None else {}
+        tried.append([path.rsplit("/", 1)[-1], params.get("topicId"), st, len(b), len(got)])
         for k, v in got.items():
-            cur = found.setdefault(k, {"title": None, "topic": None})
+            cur = found.setdefault(k, {"title": None, "topic": None, "wh": wh})
             cur["title"] = cur["title"] or v.get("title")
             cur["topic"] = cur["topic"] or v.get("topic")
-        if left() < BUDGET_S * 0.6:
-            break
+        return doc
+
+    tops = call("/json/topic/getTopicsWithRootSubTopics", {"lang": "en", "cache": "true"}) or {}
+    groups = [(t, False) for t in tops.get("publicationTopics") or []] + [(t, True) for t in tops.get("warehouseTopics") or []]
+    for t, wh in groups:
+        tid = t.get("topicId") if isinstance(t, dict) else None
+        if not tid or left() < BUDGET_S * 0.5:
+            continue
+        call("/json/structure/getNavigationTree", {"lang": "en", "cache": "true", "isWarehouse": "true" if wh else "false", "topicId": tid}, wh)
     for sd in SEEDS:
-        found.setdefault(sd, {"title": None, "topic": None})
+        found.setdefault(sd, {"title": None, "topic": None, "wh": False})
     cubes = cat.setdefault("cubes", {})
-    new = [k for k in found if k not in cubes]
+    pending = cat.setdefault("pending", {})
+    rejected = cat.setdefault("rejected", {})
+    new = 0
+    for cid, v in found.items():
+        if cid in cubes:                              # better titles/topics for ids already kept
+            if v.get("title") and not cubes[cid].get("title_from_listing"):
+                cubes[cid]["title"], cubes[cid]["title_from_listing"] = v["title"], True
+            if v.get("topic") and not cubes[cid].get("topic"):
+                cubes[cid]["topic"] = v["topic"]
+        elif cid not in pending:
+            pending[cid] = v
+            rejected.pop(cid, None)
+            new += 1
+    cat["listing"] = {"at": now(), "page_view_time": pvt, "tried": tried, "found": len(found), "new": new,
+                      "warehouse_found": sum(1 for v in found.values() if v.get("wh"))}
+    return new
+
+
+def check_pending(cat):
+    """Check up to CHECK_PER_RUN pending ids; kept ones join cat["cubes"]. -> (kept, rejected)"""
+    cubes, pending, rejected = cat.setdefault("cubes", {}), cat.setdefault("pending", {}), cat.setdefault("rejected", {})
+    ids = sorted(pending)[:CHECK_PER_RUN]
+    if not ids:
+        return 0, 0
 
     def check(cid):
-        st, b = http("/api/cube/%s/dimensions/en" % cid, 40)
+        st, b = http("%s%s/dimensions/en" % (api_base(pending[cid]), urllib.parse.quote(cid, safe="@")), 40)
         doc = as_json(b) if st == 200 else None
-        return cid, isinstance(doc, dict) and doc.get("cubeId") == cid, doc
+        return cid, st, isinstance(doc, dict) and doc.get("cubeId") == cid, doc
 
+    kept = rej = 0
     with ThreadPoolExecutor(WORKERS) as ex:
-        for cid, ok, doc in ex.map(check, new[:400]):
+        for cid, st, ok, doc in ex.map(check, ids):
+            v = pending.pop(cid)
             if ok:
-                title = found[cid].get("title")
+                title = v.get("title")
                 if not title:
                     try:
                         title = doc["dimensions"][0]["dimensionItems"][0]["name"]
                     except Exception:  # noqa: BLE001
                         title = cid
-                cubes[cid] = {"title": title, "topic": found[cid].get("topic"), "listed_at": now()}
-    for cid, v in found.items():                     # better titles/topics for ids already kept
-        if cid in cubes:
-            if v.get("title") and not cubes[cid].get("title_from_listing"):
-                cubes[cid]["title"], cubes[cid]["title_from_listing"] = v["title"], True
-            if v.get("topic") and not cubes[cid].get("topic"):
-                cubes[cid]["topic"] = v["topic"]
-    cat["listing"] = {"at": now(), "tried": tried, "found": len(found), "new_checked": len(new[:400])}
-    return len(new)
+                cubes[cid] = {"title": title, "topic": v.get("topic"), "listed_at": now(), "title_from_listing": bool(v.get("title"))}
+                if v.get("wh"):
+                    cubes[cid]["wh"] = True
+                kept += 1
+            elif st in (0, 429) or st >= 500:
+                pending[cid] = v                       # portal busy: try again next run
+            else:
+                rejected[cid] = st
+                rej += 1
+    return kept, rej
 
 
 def fetch_cube(cid, meta):
-    st, b = http("/api/cube/%s/lastUpdate" % cid, 30)
+    path = api_base(meta) + urllib.parse.quote(cid, safe="@")
+    st, b = http(path + "/lastUpdate", 30)
     ed = None
     lu = as_json(b) if st == 200 else None
     if isinstance(lu, dict):
         ed = lu.get("editionDate") or lu.get("lastUpdate") or lu.get("date")
     if ed and ed == meta.get("edition") and meta.get("series"):
         return cid, None, ed, "same edition"
-    st, b = http("/api/cube/%s/data/json/en" % cid, 120)
+    st, b = http(path + "/data/json/en", 120)
     if st != 200:
         return cid, None, ed, "data HTTP %s" % st
     rows = parse_cube(cid, as_json(b))
@@ -293,6 +340,9 @@ def lambda_handler(event=None, context=None):
     if event.get("relist") or not cat.get("cubes") or not last or \
             (time.time() - datetime.fromisoformat(last).timestamp()) > LIST_DAYS * 86400:
         listed_new = discover(cat)
+        jput(CATALOG, cat)
+    checked_new = check_pending(cat) if cat.get("pending") else (0, 0)
+    if checked_new != (0, 0):
         jput(CATALOG, cat)
     cubes = cat["cubes"]
     today = now()[:10]
@@ -328,10 +378,12 @@ def lambda_handler(event=None, context=None):
     state.update({"lease_until": 0, "updated_at": now(), "left": left_n})
     jput(STATE, state)
     chained = None
-    if left_n and done and not event.get("no_chain"):
+    left_n += len(cat.get("pending") or {})
+    if left_n and (done or checked_new[0]) and not event.get("no_chain"):
         try:
             chained = chain_guard.chain_invoke({"continued": True}, context=context)
         except Exception as e:  # noqa: BLE001
             chained = {"error": str(e)[:120]}
-    return {"engine": ENGINE, "version": VERSION, "cubes": len(cubes), "listed_new": listed_new, "checked": done, "fetched": fetched,
+    return {"engine": ENGINE, "version": VERSION, "cubes": len(cubes), "listed_new": listed_new, "kept_rejected": list(checked_new),
+            "pending": len(cat.get("pending") or {}), "checked": done, "fetched": fetched,
             "left": left_n, "errors": dict(list(errs.items())[:20]), "chained": chained, "left_s": round(left())}

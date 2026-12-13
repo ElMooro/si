@@ -58,8 +58,20 @@ class T(unittest.TestCase):
 
         def fake_http(path, timeout=60):
             calls.append(path)
-            if "getNavigationTree" in path and "lang=en" in path:
+            if path.startswith("/json/application/properties"):
+                return 200, b'{"pageViewTime":"20261213_040659"}'
+            if "getTopicsWithRootSubTopics" in path:
+                assert "pageViewTime=20261213_040659" in path, path
+                return 200, json.dumps({"publicationTopics": [{"topicId": "ziredev"}], "warehouseTopics": [{"topicId": "BSTA"}]}).encode()
+            if "getNavigationTree" in path and "isWarehouse=false" in path and "pageViewTime=" in path:
                 return 200, json.dumps(LISTING).encode()
+            if "getNavigationTree" in path and "isWarehouse=true" in path:
+                return 200, json.dumps({"id": "BSTA", "title": "Banks in Switzerland",
+                                        "children": [{"id": "x", "title": "Balance sheet", "cubeId": "BSTA@SNB.JAHR_U.BIL"}]}).encode()
+            if path == "/api/warehouse/cube/BSTA@SNB.JAHR_U.BIL/dimensions/en":
+                return 200, b'{"cubeId": "BSTA@SNB.JAHR_U.BIL", "dimensions": []}'
+            if path.startswith("/api/warehouse/cube/BSTA@SNB.JAHR_U.BIL/"):
+                return (200, b'{"editionDate":"2026-11-30"}') if path.endswith("lastUpdate") else (200, json.dumps(CUBE).encode())
             if path.endswith("/dimensions/en"):
                 cid = path.split("/")[3]
                 if cid in ("zimoma", "rendoblid", "snbbipo"):
@@ -72,11 +84,15 @@ class T(unittest.TestCase):
             return 404, b""
         L.http = fake_http
         out = L.lambda_handler({"no_chain": True})
-        self.assertEqual(out["cubes"], 3, out)
-        self.assertEqual(out["fetched"], 3, out)
+        self.assertEqual(out["cubes"], 4, out)
+        self.assertEqual(out["fetched"], 4, out)
+        self.assertEqual(out["pending"], 0, out)
         cat = json.loads(gzip.decompress(fs.o[L.CATALOG]))
         self.assertEqual(cat["cubes"]["zimoma"]["title"], "Money market rates")
         self.assertEqual(cat["cubes"]["snbbipo"]["series"], 3)
+        self.assertTrue(cat["cubes"]["BSTA@SNB.JAHR_U.BIL"]["wh"])
+        self.assertEqual(cat["cubes"]["BSTA@SNB.JAHR_U.BIL"]["topic"], "Banks in Switzerland")
+        self.assertEqual(cat["listing"]["warehouse_found"], 1)
         cube = json.loads(gzip.decompress(fs.o[L.CUBES % "zimoma"]))
         self.assertEqual(cube["topic"], "Money market")
         again = L.lambda_handler({"no_chain": True})
