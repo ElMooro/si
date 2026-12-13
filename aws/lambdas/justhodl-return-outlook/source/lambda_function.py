@@ -1,4 +1,4 @@
-"""justhodl-return-outlook 1.0.2: what the S&P 500 is likely to do over the next 1 month, 6 months and 1 year,
+"""justhodl-return-outlook 1.0.3: what the S&P 500 is likely to do over the next 1 month, 6 months and 1 year,
 judged from what it did after past months that looked like today.
 
 Khalid, 2026-12-13: "You should also add in watch: where system would anazlyze and predict return over 1m , 6, 1
@@ -27,7 +27,7 @@ import urllib.request
 import ro_core as C
 
 ENGINE = "justhodl-return-outlook"
-VERSION = "1.0.2"
+VERSION = "1.0.3"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/return-outlook.json"
 HISTORY = "data/return-outlook/history.json"
@@ -42,7 +42,7 @@ FRED = {
     "vix": ("VIXCLS", "avg"), "hy": ("BAMLH0A0HYM2", "avg"),
 }
 SOURCES = {
-    "spx": "S&P 500 month-end close (Yahoo Finance through the JustHodl data proxy; newest close from Financial Modeling Prep)",
+    "spx": "S&P 500 month-end close (Yahoo Finance through the JustHodl data proxy; newest close from Financial Modeling Prep; months the closes do not reach from Robert Shiller's monthly data, scaled to the closes)",
     "baa10y": "FRED BAA10YM, Moody's Baa company bond yield minus the 10-year Treasury",
     "gs10": "FRED GS10, 10-year Treasury yield", "tb3": "FRED TB3MS, 3-month Treasury bill",
     "ff": "FRED FEDFUNDS, effective fed funds rate", "unrate": "FRED UNRATE, BLS unemployment rate",
@@ -116,6 +116,39 @@ def spx_yahoo_direct():
     return C.to_monthly(pairs, "last")
 
 
+SHILLER_CSV = "https://raw.githubusercontent.com/datasets/s-and-p-500/main/data/data.csv"
+
+
+def spx_shiller():
+    """Robert Shiller's monthly S&P composite since 1871 (monthly average of daily closes), from the public
+    datasets/s-and-p-500 copy of his data. Used only for months before the month-end close series starts,
+    scaled to it where the two overlap."""
+    req = urllib.request.Request(SHILLER_CSV, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        text = resp.read().decode("utf-8", "replace")
+    pairs = []
+    for line in text.splitlines()[1:]:
+        cells = line.split(",")
+        if len(cells) >= 2 and cells[1].strip():
+            pairs.append([cells[0][:10], cells[1]])
+    return C.to_monthly(pairs, "last")
+
+
+def splice_before(closes, older, overlap=24):
+    """Put the older series in front of closes, scaled by the median ratio over their first shared months."""
+    if not closes or not older:
+        return closes
+    first = min(closes)
+    shared = [m for m in sorted(closes) if m in older and older[m]][:overlap]
+    if len(shared) < 6:
+        return closes
+    ratios = sorted(closes[m] / older[m] for m in shared)
+    k = ratios[len(ratios) // 2]
+    out = {m: v * k for m, v in older.items() if m < first}
+    out.update(closes)
+    return dict(sorted(out.items()))
+
+
 def spx_yahoo():
     """Deep S&P 500 month-end closes: the data proxy first, Yahoo direct when the proxy answers short or not at all."""
     rows = {}
@@ -185,6 +218,14 @@ def fetch_all(s3, log=print):
         for m in sorted(bank):
             if m not in spx:
                 spx[m] = bank[m]
+    if spx and min(spx) > "1950-01":
+        try:
+            n0 = len(spx)
+            spx = splice_before(spx, spx_shiller())
+            log("[spx] Shiller monthly averages added: %d months, now from %s" % (len(spx) - n0, min(spx)))
+            missing[:] = [x for x in missing if not x.startswith("spx deep history")]
+        except Exception as e:  # noqa: BLE001
+            print("[spx] Shiller: %s" % str(e)[:80])
     data["spx"] = dict(sorted(spx.items()))
     log("[fetch] %d FRED series, S&P 500 %s months (%s to %s); missing %s" % (
         len(data) - 1, len(spx), min(spx) if spx else "-", max(spx) if spx else "-", missing))
