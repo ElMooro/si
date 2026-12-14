@@ -62,10 +62,10 @@
        hairline table / panel rules sit after the page's own; jh-design.js decides per page whether it applies. */
     if (_themed && !document.getElementById("jh-design")) {
       var _jd = document.createElement("link");
-      _jd.id = "jh-design"; _jd.rel = "stylesheet"; _jd.href = "/jh-design.css?v=20261214c";
+      _jd.id = "jh-design"; _jd.rel = "stylesheet"; _jd.href = "/jh-design.css?v=20261214d";
       (document.head || document.documentElement).appendChild(_jd);
       var _jds = document.createElement("script");
-      _jds.src = "/jh-design.js?v=20261214c"; _jds.defer = true;
+      _jds.src = "/jh-design.js?v=20261214d"; _jds.defer = true;
       (document.head || document.documentElement).appendChild(_jds);
     }
     if (_themed && !document.querySelector("[data-jh-no-chrome]") && !document.getElementById("jh-chrome")) {

@@ -157,3 +157,7 @@ html.jhds .jhds-legend .jhds-ramp { display: flex; gap: 2px; }
 html.jhds .jh-secbadge { color: var(--jhds-tx3); background: transparent; border-color: var(--jhds-line2); opacity: .8; }
 html.jhds .jh-secbadge:hover { color: var(--jhds-tx); background: var(--jhds-s3); opacity: 1; }
 html.jhds :where(.secblk, .grp, .group-block) > .jh-secbadge { position: absolute; top: 2px; right: 3px; margin: 0; z-index: 4; }
+
+/* heat map cells painted a bright step: every label takes the cell's ink so red-on-red never happens */
+html.jhds .hm-vivid, html.jhds .hm-vivid * { color: inherit !important; }
+html.jhds .hm-vivid .hm-mini-h:not(.current), html.jhds .hm-vivid .hm-asof, html.jhds .hm-vivid .hm-last-value { opacity: .78; }

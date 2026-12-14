@@ -43,6 +43,8 @@
   }
   /* label colour that reads on a cell colour */
   function ink(bg) { return lum(bg) > 0.32 ? "#0b0c0e" : "#f2f4f7"; }
+  /* true for the bright heat steps, where red or green text on the cell would vanish */
+  function vivid(bg) { return /^#[0-9a-f]{6}$/i.test(bg || "") && lum(bg) > 0.10; }
   /* v in [-1, 1] -> colour; smooth between the steps */
   function diverging(v) {
     if (v == null || isNaN(v)) return MID;
@@ -140,8 +142,8 @@
   function soonWrap() { clearTimeout(wrapTimer); wrapTimer = setTimeout(wrapWide, 400); }
 
   window.JHDesign = {
-    __v: "1.0.0", colors: COLORS, down: DOWN, mid: MID, up: UP, seq: SEQ,
-    diverging: diverging, sequential: sequential, heat: heat, ink: ink, mix: mix, legend: legend, crisp: crisp,
+    __v: "1.0.1", colors: COLORS, down: DOWN, mid: MID, up: UP, seq: SEQ,
+    diverging: diverging, sequential: sequential, heat: heat, ink: ink, vivid: vivid, mix: mix, legend: legend, crisp: crisp,
     on: function () { return document.documentElement.classList.contains("jhds"); },
     apply: apply, wrapWide: wrapWide
   };

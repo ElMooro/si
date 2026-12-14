@@ -152,7 +152,7 @@ def test_the_site_builds_reskin_cannot_change_what_a_colour_on_the_credit_board_
     assert "jh-reskin-skip" in script, "the build would re-colour the tiles: a tightening spread would no longer be the safety colour"
     assert "jh-reskin-skip" in sheet and reskin_site.reskin_text("a{stroke:#4C8DF6}") != "a{stroke:#4C8DF6}", "the build would re-colour the history chart's two lines into one colour"
     assert "#4C8DF6" in sheet and "#4C8DF6" not in page and "#B8801A" not in page, "the chart's series colours live in the script the build leaves alone, not in the page's style"
-    assert reskin_site.reskin_text("a{color:#089981}") != "a{color:#089981}", "the re-skin no longer touches this: the opt-out can go"
+    assert reskin_site.reskin_text("a{color:#26a69a}") != "a{color:#26a69a}", "the re-skin no longer touches this: the opt-out can go"
     assert "jh-reskin-skip" not in page
     style = page[page.index("<style>"):page.index("</style>")]
     assert reskin_site.reskin_text(style) == style, "the page's frame would look different on the site than in this file"

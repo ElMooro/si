@@ -12666,6 +12666,7 @@ class Heatmap {
     const paint = this.colorFor(paintMode, value, st.horizon);
     cell.style.background = paint;
     cell.style.color = (paint.charAt(0) === '#' && window.JHDesign) ? window.JHDesign.ink(paint) : '';
+    cell.classList.toggle('hm-vivid', !!(window.JHDesign && window.JHDesign.vivid && window.JHDesign.vivid(paint)));
     cell.dataset.value = Number.isFinite(value) ? String(value) : '';
     cell.dataset.paintMode = paintMode;
     const ch = cell.querySelector('.hm-ch');

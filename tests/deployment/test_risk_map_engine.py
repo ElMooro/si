@@ -72,7 +72,7 @@ def test_the_site_builds_reskin_cannot_change_what_a_colour_on_the_map_means():
     script = (ROOT / "jh-risk-map.js").read_text(encoding="utf-8")
     page = (ROOT / "regime-map.html").read_text(encoding="utf-8")
     assert "jh-reskin-skip" in script, "the build would re-colour the tiles"
-    assert reskin_site.reskin_text("a{color:#089981}") != "a{color:#089981}" and reskin_site.reskin_text("a{color:#3b82f6}") != "a{color:#3b82f6}", "the re-skin no longer touches these: the opt-out can go"
+    assert reskin_site.reskin_text("a{color:#26a69a}") != "a{color:#26a69a}" and reskin_site.reskin_text("a{color:#3b82f6}") != "a{color:#3b82f6}", "the re-skin no longer touches these: the opt-out can go"
     assert "jh-chart-engine.js" in reskin_site.SKIP_NAMES and "jh-chart-tvrail.js" in reskin_site.SKIP_NAMES and "chart.html" in reskin_site.SKIP_NAMES
     assert "jh-reskin-skip" not in page, "the previous view is re-skinned with the rest of the site, as it always was"
     frame = page[page.index("/* ---------- the heat map (2026-11-24) ----------"):page.index("/* ---------- the previous view")]

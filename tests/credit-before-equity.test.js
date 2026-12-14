@@ -448,9 +448,9 @@ test('the page keeps what it had and loads the board: the original sentence, the
   for (const href of [...HTML.matchAll(/href="\/([a-z0-9-]+\.html)"/g)].map(m => m[1])) assert.ok(fs.existsSync(path.join(R, href)), href + ' is linked and does not exist');
 });
 
-test('colours that measure are the script\'s and survive the site build; the page\'s own chrome is the warm palette', () => {
+test('colours that measure are the script\'s and survive the site build; the page\'s own chrome is the site\'s near-black palette', () => {
   assert.match(JS, /jh-reskin-skip/);
-  const warm = new Set(['#0c0b09', '#12110c', '#17150e', '#2b2820', '#3a3628', '#6a6455', '#8a836f', '#b5ad99', '#e8e2d4', '#f0b429', '#fff']);
+  const warm = new Set(['#0b0c0e', '#111318', '#15181f', '#1c2029', '#262a35', '#323642', '#4a4e5a', '#6a6e7a', '#8b8f9a', '#a9adb7', '#dfe2e8', '#f0a92c', '#fff']);
   for (const hex of HTML.match(/#[0-9a-fA-F]{3,6}\b/g) || []) assert.ok(warm.has(hex.toLowerCase()), hex + ' in the page would be re-skinned or is not the site\'s palette');
   assert.doesNotMatch(HTML, /jh-reskin-skip/);
   for (const p of Object.values(B.PALETTES)) for (const k of ['bad', 'good', 'mid', 'none', 'badText', 'goodText']) assert.match(p[k], /^#[0-9a-f]{6}$/);
