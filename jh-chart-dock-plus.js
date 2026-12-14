@@ -645,6 +645,19 @@
     });
     return betaP;
   }
+  /* 2026-12-14: chart.html loads the watchlist under a URL the deploy cannot re-stamp, so a browser can keep an
+     older watchlist that pulls an older side bar card (beta shown as "Beta (1Y)" from the vendor's 5Y monthly figure).
+     If the card on the page is not the current one (no beta: 2 marker), load the current card once; the watchlist
+     draws it on its next refresh. */
+  (function freshDetails(n) {
+    var D0 = root.JHTvDetails;
+    if (D0 && D0.beta === 2) return;
+    if (!D0) { if (n < 40 && typeof root.setTimeout === "function") root.setTimeout(function () { freshDetails(n + 1); }, 500); return; }
+    if (root.__jhTvdFresh || !doc || !doc.head) return; root.__jhTvdFresh = true;
+    var s = doc.createElement("script"); s.src = "/jh-tv-details.js?v=20261214b"; s.async = true;
+    s.onload = function () { try { var t = doc.querySelector(".tvd"), d0 = t && t.parentElement; if (d0) d0._sig = null; } catch (e) {} };
+    doc.head.appendChild(s);
+  })(0);
   var api = { needBeta: needBeta, bars: bars, engineDoc: engineDoc, esc: esc, fin: fin, pct: pct, cls: cls, px: px, big: big, day: day, cell: cell, heat: heat, spark: spark,
     dailyRets: dailyRets, paired: paired, pearson: pearson, stdev: stdev, mean: mean, retSince: retSince, closeOn: closeOn, maxDD: maxDD,
     redraw: redraw, body: function () { return body; }, UP: UP, DN: DN };

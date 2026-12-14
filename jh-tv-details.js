@@ -480,5 +480,5 @@
     });
   }
 
-  root.JHTvDetails = { render: render, update: update, technicals: technicals, perf: perf, usSession: usSession };
+  root.JHTvDetails = { beta: 2, render: render, update: update, technicals: technicals, perf: perf, usSession: usSession };
 })(typeof window !== "undefined" ? window : globalThis);
