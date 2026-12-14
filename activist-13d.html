@@ -160,6 +160,14 @@ h2{font-size:14px;color:var(--mute);text-transform:uppercase;letter-spacing:0.05
 
 <div class="row">
   <div class="panel">
+    <h2>EVERY OTHER NEW 13D (FILERS NOT ON THE ACTIVIST LIST)</h2>
+    <div style="font-size:12px;color:var(--dim);margin-bottom:8px" id="otherNote"></div>
+    <div id="other13d" style="max-height:520px;overflow:auto"></div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="panel">
     <h2>WHY NOW (TOP SETUP RETAIL EXPLAINER)</h2>
     <div class="md" id="whyNow"></div>
   </div>
@@ -193,6 +201,18 @@ function mdToHtml(s){
   s = s.replace(/(<li>.*?<\/li>\n?)+/g,m=>"<ul>"+m+"</ul>");
   s = s.replace(/\n\n+/g,"</p><p>");
   return "<p>"+s+"</p>";
+}
+
+function escH(v){ return String(v==null?"":v).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function renderOther13d(d){
+  const rows = (d.new_13d_all_filers || []).slice().sort((a,b)=>String(b.filing_date||"").localeCompare(String(a.filing_date||"")));
+  const n = d.source_rows_read;
+  document.getElementById("otherNote").textContent = (n!=null ? n.toLocaleString() + " 13D/13G rows read from the SEC stakes bank. " : "") +
+    rows.length + " first-time 13D filings by filers outside the tracked activist list, newest first. Tickers first, then companies without a listed ticker.";
+  rows.sort((a,b)=>(b.target_ticker?1:0)-(a.target_ticker?1:0));
+  if(!rows.length){ document.getElementById("other13d").innerHTML = '<div style="color:var(--dim)">No other new 13D filings in the window.</div>'; return; }
+  const tr = rows.map(r=>`<tr><td>${escH(r.filing_date)}</td><td>${r.target_ticker?'<b>'+escH(r.target_ticker)+'</b>':'--'}</td><td>${escH(r.target_name)}</td><td>${escH(r.filer)}</td><td style="text-align:right">${r.pct_owned!=null&&!isNaN(r.pct_owned)?Number(r.pct_owned).toFixed(1)+"%":"--"}</td><td>${escH(r.form)}</td><td>${r.filing_url?'<a href="'+escH(r.filing_url)+'" target="_blank" rel="noopener">SEC</a>':''}</td></tr>`).join("");
+  document.getElementById("other13d").innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left">Filed</th><th style="text-align:left">Ticker</th><th style="text-align:left">Company</th><th style="text-align:left">Filer</th><th style="text-align:right">Stake</th><th style="text-align:left">Form</th><th></th></tr></thead><tbody>'+tr+'</tbody></table>';
 }
 
 async function load(){
@@ -302,6 +322,7 @@ function render(d){
 
   allSetups = d.top_setups || [];
   applyFilter();
+  try{ renderOther13d(d); }catch(e){}
 
   document.getElementById("whyNow").innerHTML = mdToHtml(d.why_now_explainer || "");
 
