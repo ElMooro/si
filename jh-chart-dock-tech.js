@@ -716,6 +716,47 @@
       return null;
     });
   }
+  /* 2026-12-14: the technical read takes its daily bars from the banked daily file (the same one the chart's correlation strip and ETF desk
+     read), cleaned to one bar per New York trading day. The chart's live bar feed stamps recent sessions at another time of day, which left
+     about 60 of the last 15 months' sessions out of the read (AAPL's golden cross read 247 sessions back instead of 313). The live feed is
+     the fallback when the banked file is missing. */
+  var bankC = {}, nyF = null;
+  function nyDay(t) {
+    if (nyF === null) { try { nyF = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short" }); } catch (e) { nyF = false; } }
+    if (!nyF) { var iso = new Date(t * 1000).toISOString(); return { day: iso.slice(0, 10), tod: iso.slice(11, 16), wd: "" }; }
+    var p = {}; nyF.formatToParts(new Date(t * 1000)).forEach(function (x) { p[x.type] = x.value; });
+    return { day: p.year + "-" + p.month + "-" + p.day, tod: p.hour + ":" + p.minute, wd: p.weekday };
+  }
+  function sessions(raw) {
+    var rows = [], out = [], i;
+    for (i = 0; i < raw.length; i++) { var b = raw[i]; if (!b || !fin(b.time) || !fin(b.close) || !(b.close > 0)) continue; var q = nyDay(b.time); q.b = b; rows.push(q); }
+    rows.sort(function (a, b) { return a.b.time - b.b.time; });
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i], pv = rows[i - 1], nx = rows[i + 1];
+      if (r.wd === "Sat" || r.wd === "Sun") continue;
+      if (pv && nx && r.tod !== pv.tod && r.tod !== nx.tod && pv.tod === nx.tod) continue;   // a stray bar (a month bar at midnight on the 1st)
+      if (out.length && out[out.length - 1].day === r.day) out[out.length - 1] = r; else out.push(r);
+    }
+    return out.map(function (r) { return r.b; });
+  }
+  function bankBars(sym) {
+    var k = String(sym || "").toUpperCase();
+    if (!/^[A-Z][A-Z0-9.\-]{0,9}$/.test(k) || typeof fetch !== "function" || typeof DecompressionStream !== "function") return Promise.resolve(null);
+    if (!bankC[k]) bankC[k] = fetch("/data/warm/tv-bars/universe/US__" + encodeURIComponent(k) + ".json.gz", { credentials: "omit" })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.arrayBuffer(); })
+      .then(function (buf) { return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text(); })
+      .then(function (txt) {
+        var j = JSON.parse(txt), raw = (j && j.bars || []).map(function (a) { return { time: a[0], open: a[1], high: a[2], low: a[3], close: a[4], volume: a[5] }; });
+        var d = sessions(raw);
+        return d.length >= 30 ? d : null;
+      })
+      .catch(function () { delete bankC[k]; return null; });
+    return bankC[k];
+  }
+  function dayBars(sym, A) {
+    var R = root.JHDockResearch, key = R && R.plain ? R.plain(String(sym || "").toUpperCase()) : String(sym || "");
+    return bankBars(key).then(function (d) { return d || A.bars(sym); }, function () { return A.bars(sym); });
+  }
   function extFor(t, d) {
     var ev = null;
     try { if (root.jhVolEventTable && d && d.length > 60) ev = root.jhVolEventTable(d); } catch (e) {}
@@ -725,7 +766,7 @@
     var R = root.JHDockResearch, t = String(sym || "").toUpperCase();
     if (!R) return Promise.resolve(note("Loading…"));
     var me = R.plain ? R.plain(t) : t;
-    return Promise.all([A.bars(sym), A.bars("SPY"), me ? R.etfFor(me, A) : null, R.data.leaders()]).then(function (x) {
+    return Promise.all([dayBars(sym, A), dayBars("SPY", A), me ? R.etfFor(me, A) : null, R.data.leaders()]).then(function (x) {
       if (!ok()) return null;
       var d = x[0], spy = x[1], etf = x[2], L = x[3] || {};
       if (!d || d.length < 30) return note("Not enough daily bars for " + esc(t) + " to read its technicals.");
@@ -734,7 +775,7 @@
         var list = [{ t: "SPY", what: "S&P 500", role: "spy" }].concat(t === "SPY" ? [] : [{ t: t, what: "this stock", role: "me" }]);
         if (etf && etf !== "SPY") list.push({ t: etf, what: "industry fund", role: "etf" });
         lead.forEach(function (s) { list.push({ t: s, what: "fund leader", role: "lead" }); });
-        return Promise.all(list.map(function (r) { return r.t === t ? Promise.resolve(d) : r.t === "SPY" ? Promise.resolve(spy) : A.bars(r.t).catch(function () { return []; }); })).then(function (bs) {
+        return Promise.all(list.map(function (r) { return r.t === t ? Promise.resolve(d) : r.t === "SPY" ? Promise.resolve(spy) : dayBars(r.t, A).catch(function () { return []; }); })).then(function (bs) {
           if (!ok()) return null;
           var cur = TS.sym[t] && list.some(function (r) { return r.t === TS.sym[t]; }) ? TS.sym[t] : t, curD = null, curRole = "me";
           var rows = list.map(function (r, i) {
@@ -779,7 +820,7 @@
   root.JHDockTech = { sma: sma, ema: ema, rsi: rsi, atr: atr, resample: resample, pivots: pivots, trendOf: trendOf, maTable: maTable, rsRead: rsRead, srLevels: srLevels,
     macd: macd, rsiRead: rsiRead, volatility: volatility, candleSpread: candleSpread, runs: runs, accDist: accDist, volumeRead: volumeRead, patterns: patterns,
     weekly10_40: weekly10_40, fib: fib, bollinger: bollinger, adx: adx, stoch: stoch, minervini: minervini, gaps: gaps, wyckoff: wyckoff, livermore: livermore,
-    analyze: analyze, brief: brief, fullRead: fullRead, table: table };
+    analyze: analyze, brief: brief, fullRead: fullRead, table: table, sessions: sessions };
   if (!doc) return;
   (function wait(n) {
     if (root.jhDockPlus && root.jhDockPlus.add && root.JHDockResearch && doc.getElementById("jh-dock-research-css")) { init(root.jhDockPlus); return; } // after the research tabs, so Technical lands next to Visuals

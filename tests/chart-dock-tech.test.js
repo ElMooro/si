@@ -13,7 +13,7 @@ const SRC = read('jh-chart-dock-tech.js'), RES = read('jh-chart-dock-research.js
 
 function load(src, name) {
   const win = { document: {}, localStorage: { getItem: () => null, setItem() {} } };
-  const ctx = vm.createContext({ window: win, setTimeout: () => 0, Math, Date, JSON, Object, Array, String, Number, isFinite, Promise, encodeURIComponent });
+  const ctx = vm.createContext({ window: win, setTimeout: () => 0, Math, Date, JSON, Object, Array, String, Number, isFinite, Promise, encodeURIComponent, Intl });
   vm.runInContext(src, ctx);
   return win[name];
 }
@@ -32,9 +32,9 @@ test('loads after the research tabs and sits next to Visuals; loaders bumped', (
   assert.ok(SRC.startsWith('/* jh-chart-dock-tech.js -- jh-reskin-skip'));
   assert.ok(SRC.includes('dp.add("tech", "Technical", function (sym, api, ok) { return render(sym, api, ok); }, "vis");'));
   assert.ok(SRC.includes('doc.getElementById("jh-dock-research-css")'), 'waits for the research tabs so it lands right after Visuals');
-  assert.ok(DP.includes('s.src = "/jh-chart-dock-tech.js?v=1";'));
+  assert.ok(DP.includes('s.src = "/jh-chart-dock-tech.js?v=2";'));
   assert.ok(DP.includes('s.src = "/jh-chart-dock-research.js?v=7";'));
-  assert.ok(DESK.includes('/jh-chart-dock-plus.js?v=15"'));
+  assert.ok(DESK.includes('/jh-chart-dock-plus.js?v=16"'));
   assert.ok(!/Math\.random/.test(SRC), 'real bars only');
 });
 
@@ -163,4 +163,17 @@ test('golden and death cross: 50-day over or under the 200-day, last one dated',
   assert.equal(x.last.golden, true);
   assert.ok(x.last.ago > 0 && x.last.ago < 300);
   assert.ok(T.table([{ t: 'A', what: '', role: 'me', b: T.brief(T.analyze(climb, null, null)) }], 'A').includes('>Golden<'));
+});
+
+test("technical read takes banked daily bars cleaned to one bar per New York trading day", () => {
+  assert.ok(SRC.includes('"/data/warm/tv-bars/universe/US__"'));
+  assert.ok(SRC.includes('dayBars(sym, A), dayBars("SPY", A)'));
+  const day = 86400, base = Date.UTC(2026, 0, 5, 14, 30) / 1000; // Monday 09:30 New York
+  const raw = [];
+  for (let i = 0; i < 10; i++) raw.push({ time: base + i * day, open: 1, high: 1, low: 1, close: 10 + i, volume: 1 });
+  raw.push({ time: Date.UTC(2026, 0, 7, 5, 0) / 1000, open: 1, high: 1, low: 1, close: 99, volume: 1 }); // stray midnight bar
+  const out = T.sessions(raw);
+  assert.equal(out.some((b) => b.close === 99), false);
+  assert.equal(out.some((b) => [10 + 5, 10 + 6].includes(b.close)), false); // Saturday and Sunday dropped
+  assert.equal(out.length, 8);
 });
