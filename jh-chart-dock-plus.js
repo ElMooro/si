@@ -1,4 +1,4 @@
-/* jh-chart-dock-plus.js -- the row under the chart keeps Screen, the ranges, Overview, Season and Corr; the three panels open beside
+/* jh-chart-dock-plus.js -- jh-reskin-skip (keeps the chart's own green and red, like the candles) -- the row under the chart keeps Screen, the ranges, Overview, Season and Corr; the three panels open beside
  * the chart with much more in them.
  *
  * Khalid (Dec 14 2026, 00:22 UTC): "I like the bar that say : screen, 1D, 5D, 1M, 3M, 6M, UTD, 1Y, 5Y, All. But i think we should
@@ -39,35 +39,35 @@
   css.id = "jh-dock-plus-css";
   css.textContent =
     DROP.map(function (d) { return "#dtabs>button[data-d=" + d + "]"; }).join(",") + "{display:none!important}" +
-    "#jh-dp{flex:none;width:460px;max-width:48vw;display:none;flex-direction:column;min-height:0;border-left:1px solid var(--line,#1c1f26);" +
-      "background:var(--bg,#000);color:var(--fg,#d1d4dc);font-size:12px}" +
+    "#jh-dp{flex:none;width:460px;max-width:48vw;display:none;flex-direction:column;min-height:0;border-left:1px solid var(--line,#12110C);" +
+      "background:var(--bg,#000);color:var(--fg,#b5ad99);font-size:12px}" +
     "#jh-dp.on{display:flex}" +
-    "#jh-dp .dp-hd{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line,#1c1f26)}" +
-    "#jh-dp .dp-hd button{height:26px;padding:0 10px;border-radius:4px;background:none;border:0;color:var(--mut,#8a8e99);cursor:pointer;font:inherit;font-size:12px}" +
-    "#jh-dp .dp-hd button.on{background:var(--raised,#0a0b0e);color:var(--fg,#d1d4dc);box-shadow:inset 0 -2px 0 #2962ff}" +
+    "#jh-dp .dp-hd{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line,#12110C)}" +
+    "#jh-dp .dp-hd button{height:26px;padding:0 10px;border-radius:4px;background:none;border:0;color:var(--mut,#6a6455);cursor:pointer;font:inherit;font-size:12px}" +
+    "#jh-dp .dp-hd button.on{background:var(--raised,#0C0B09);color:var(--fg,#b5ad99);box-shadow:inset 0 -2px 0 #F0B429}" +
     "#jh-dp .dp-hd b{flex:1;text-align:right;font-weight:600;padding-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     "#jh-dp .dp-hd .dp-x{font-size:17px;padding:0 8px}" +
     "#jh-dp .dp-body{flex:1;overflow:auto;padding:8px 10px 18px}" +
-    "#jh-dp h4{margin:14px 0 6px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut,#8a8e99);font-weight:700}" +
+    "#jh-dp h4{margin:14px 0 6px;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut,#6a6455);font-weight:700}" +
     "#jh-dp h4:first-child{margin-top:2px}" +
     "#jh-dp .dp-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}" +
-    "#jh-dp .dp-c{background:var(--raised,#0a0b0e);border-radius:4px;padding:5px 6px;min-width:0}" +
-    "#jh-dp .dp-c span{display:block;font-size:10px;color:var(--mut,#8a8e99);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    "#jh-dp .dp-c{background:var(--raised,#0C0B09);border-radius:4px;padding:5px 6px;min-width:0}" +
+    "#jh-dp .dp-c span{display:block;font-size:10px;color:var(--mut,#6a6455);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
     "#jh-dp .dp-c i{display:block;font-style:normal;font-variant-numeric:tabular-nums;font-size:13px;white-space:nowrap}" +
     "#jh-dp table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}" +
     "#jh-dp td,#jh-dp th{padding:3px 4px;text-align:right;white-space:nowrap}" +
-    "#jh-dp th{font-weight:500;color:var(--mut,#8a8e99);font-size:10px}" +
+    "#jh-dp th{font-weight:500;color:var(--mut,#6a6455);font-size:10px}" +
     "#jh-dp td:first-child,#jh-dp th:first-child{text-align:left}" +
-    "#jh-dp tr+tr td{border-top:1px solid var(--line,#1c1f26)}" +
+    "#jh-dp tr+tr td{border-top:1px solid var(--line,#12110C)}" +
     "#jh-dp table.hm{table-layout:fixed}#jh-dp .hm td,#jh-dp .hm th{font-size:9px;padding:2px 1px;border:1px solid var(--bg,#000);text-align:center}" +
     "#jh-dp .hm td:first-child,#jh-dp .hm th:first-child{width:30px;text-align:left}#jh-dp .hm td:last-child,#jh-dp .hm th:last-child{width:44px;text-align:right}" +
-    "#jh-dp .note{color:var(--mut,#8a8e99);font-size:11px;margin:6px 0}" +
-    "#jh-dp .dp-bar{position:relative;height:6px;border-radius:3px;background:var(--raised,#0a0b0e);margin:6px 0 2px}" +
-    "#jh-dp .dp-bar b{position:absolute;top:-3px;width:3px;height:12px;border-radius:1px;background:#d1d4dc}" +
-    "#jh-dp .row2{display:flex;justify-content:space-between;font-size:10px;color:var(--mut,#8a8e99)}" +
+    "#jh-dp .note{color:var(--mut,#6a6455);font-size:11px;margin:6px 0}" +
+    "#jh-dp .dp-bar{position:relative;height:6px;border-radius:3px;background:var(--raised,#0C0B09);margin:6px 0 2px}" +
+    "#jh-dp .dp-bar b{position:absolute;top:-3px;width:3px;height:12px;border-radius:1px;background:#b5ad99}" +
+    "#jh-dp .row2{display:flex;justify-content:space-between;font-size:10px;color:var(--mut,#6a6455)}" +
     "#jh-dp .jup{color:" + UP + "!important}#jh-dp .jdn{color:" + DN + "!important}" +
     "#jh-dp svg{display:block;width:100%}" +
-    "@media(max-width:900px){#jh-dp{position:fixed;inset:auto 0 0 0;width:auto;max-width:none;height:60vh;z-index:46;border-left:0;border-top:1px solid var(--line,#1c1f26)}}";
+    "@media(max-width:900px){#jh-dp{position:fixed;inset:auto 0 0 0;width:auto;max-width:none;height:60vh;z-index:46;border-left:0;border-top:1px solid var(--line,#12110C)}}";
   (doc.head || doc.documentElement).appendChild(css);
 
   // ------------------------------------------------------------------ helpers
@@ -163,11 +163,11 @@
     var x0 = pts[0][0], x1 = pts[pts.length - 1][0] || 1;
     function X(x) { return ((x - x0) / ((x1 - x0) || 1) * (W - 4) + 2).toFixed(1); }
     function Y(y) { return (H - 2 - (y - lo) / (hi - lo) * (H - 4)).toFixed(1); }
-    var lines = (opts.series || [{ pts: pts, color: opts.color || "#2962ff" }]).map(function (s) {
+    var lines = (opts.series || [{ pts: pts, color: opts.color || "#F0B429" }]).map(function (s) {
       var p = s.pts.filter(function (v) { return fin(v[1]); });
       return "<polyline fill=none style='stroke:" + s.color + ";stroke-width:" + (s.w || 1.5) + "px' points='" + p.map(function (v) { return X(v[0]) + "," + Y(v[1]); }).join(" ") + "'/>";
     }).join("");
-    var zero = lo < 0 && hi > 0 ? "<line x1=0 x2=" + W + " y1=" + Y(0) + " y2=" + Y(0) + " style='stroke:#3a3e47;stroke-dasharray:3 3'/>" : "";
+    var zero = lo < 0 && hi > 0 ? "<line x1=0 x2=" + W + " y1=" + Y(0) + " y2=" + Y(0) + " style='stroke:#2B2820;stroke-dasharray:3 3'/>" : "";
     return "<svg viewBox='0 0 " + W + " " + H + "' preserveAspectRatio=none style='height:" + H + "px'>" + zero + lines + "</svg>";
   }
 
@@ -332,7 +332,7 @@
     h += "<h4>By month · every year in the data</h4><table><tr><th>Month</th><th>Average</th><th>Median</th><th>Up years</th><th>Best</th><th>Worst</th></tr>";
     byM.forEach(function (a, m) {
       var s = stat(a);
-      h += "<tr" + (m === curM ? " style='outline:1px solid #2962ff'" : "") + "><td>" + MONTHS[m] + "</td><td class='" + cls(s.avg) + "' style='" + heat(s.avg, 8) + "'>" + pct(s.avg) + "</td><td class='" + cls(s.med) + "'>" + pct(s.med) +
+      h += "<tr" + (m === curM ? " style='outline:1px solid #F0B429'" : "") + "><td>" + MONTHS[m] + "</td><td class='" + cls(s.avg) + "' style='" + heat(s.avg, 8) + "'>" + pct(s.avg) + "</td><td class='" + cls(s.med) + "'>" + pct(s.med) +
         "</td><td>" + (fin(s.win) ? (s.win * 100).toFixed(0) + "% of " + s.n : "—") + "</td><td class=jup>" + (s.best ? pct(s.best.r, 1) + " '" + String(s.best.y).slice(2) : "—") +
         "</td><td class=jdn>" + (s.worst ? pct(s.worst.r, 1) + " '" + String(s.worst.y).slice(2) : "—") + "</td></tr>";
     });
@@ -370,9 +370,9 @@
     var avgPts = avgPath.map(function (s, k) { return [k, counts[k] ? s / counts[k] : null]; });
     var all = avgPts.concat(cur).filter(function (p) { return fin(p[1]); }).map(function (p) { return p[1]; });
     if (all.length > 5) {
-      h += "<h4>Average year (blue) vs " + thisY + " (orange) · % from last year's close</h4>" +
+      h += "<h4>Average year (grey) vs " + thisY + " (orange) · % from last year's close</h4>" +
         spark(avgPts, { h: 110, lo: Math.min.apply(null, all.concat([0])), hi: Math.max.apply(null, all.concat([0])),
-          series: [{ pts: avgPts, color: "#2962ff" }, { pts: cur, color: "#ff8f1f", w: 2 }] }) +
+          series: [{ pts: avgPts, color: "#8a836f" }, { pts: cur, color: "#F0B429", w: 2 }] }) +
         "<div class=row2><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Dec</span></div>";
     }
     // weekday
@@ -414,7 +414,7 @@
       var roll = [], i;
       var ks = keys.slice(-756);
       for (i = 60; i <= ks.length; i += 5) { var w = paired(ra, spy.rb, ks.slice(i - 60, i)); roll.push([i, pearson(w[0], w[1])]); }
-      if (roll.length > 5) h += "<h4>60-day correlation to the S&P 500 · last 3 years</h4>" + spark(roll, { h: 90, lo: -1, hi: 1, color: "#2962ff" }) +
+      if (roll.length > 5) h += "<h4>60-day correlation to the S&P 500 · last 3 years</h4>" + spark(roll, { h: 90, lo: -1, hi: 1, color: "#F0B429" }) +
         "<div class=row2><span>3 years ago</span><span>+1 top, 0 dashed, -1 bottom</span><span>now</span></div>";
     }
     h += "<div class=note>Daily close-to-close returns on the days both have a bar. Change is the 3-month figure minus the 1-year one: a big move means the link is shifting." +

@@ -30,7 +30,7 @@ test('the panel works from real daily bars and the published smart money documen
   assert.ok(!/Math\.random/.test(DP), 'no made-up numbers');
 });
 test('a small loader brings it in', () => {
-  assert.ok(AIDESK.includes('s.src = "/jh-chart-dock-plus.js?v=2";'));
+  assert.ok(AIDESK.includes('s.src = "/jh-chart-dock-plus.js?v=3";'));
 });
 test('grid lines are off by default, saved choices from before this change are reset once, borders stay', () => {
   assert.ok(ENGINE.includes('layout=1, gridOn=false,'));
@@ -57,4 +57,12 @@ test('the script loads in a page without a chart and does nothing harmful', () =
   assert.equal(typeof win.jhDockPlus.open, 'function');
   assert.equal(typeof listeners.click, 'function');
   win.jhDockPlus.open('over'); // no .row>.main here: returns quietly
+});
+
+test('the side panel opts out of the site re-skin so up and down match the candles', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const s = fs.readFileSync(path.join(__dirname, '..', 'jh-chart-dock-plus.js'), 'utf8');
+  assert.ok(s.split('\n')[0].includes('jh-reskin-skip'));
+  assert.ok(s.includes('var UP = "#089981", DN = "#f23645";'));
+  assert.ok(!/#2962ff|#1c1f26|#0a0b0e/i.test(s), 'structural colours already in the site palette');
 });
