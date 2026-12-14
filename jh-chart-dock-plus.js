@@ -647,7 +647,7 @@
   (function () {
     if (doc.querySelector('script[src*="jh-chart-dock-research.js"]')) return;
     var s = doc.createElement("script");
-    s.src = "/jh-chart-dock-research.js?v=1"; /* bump with each change of jh-chart-dock-research.js */
+    s.src = "/jh-chart-dock-research.js?v=2"; /* bump with each change of jh-chart-dock-research.js */
     s.async = true;
     (doc.head || doc.documentElement).appendChild(s);
   })();

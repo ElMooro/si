@@ -177,7 +177,7 @@
     opts = opts || {};
     series = (series || []).map(function (s) { return Object.assign({}, s, { pts: (s.pts || []).filter(function (p) { return fin(p[0]) && fin(p[1]) && (!opts.log || p[1] > 0); }) }); }).filter(function (s) { return s.pts.length > 1; });
     if (!series.length) return "";
-    var W = 520, H = opts.h || 150, hasR = series.some(function (s) { return s.axis === "r"; }), L = 46, R = hasR ? 46 : 40, T = 8, B = 18;
+    var W = opts.w || 520, H = opts.h || 150, hasR = series.some(function (s) { return s.axis === "r"; }), L = 46, R = hasR ? 46 : 40, T = 8, B = 18;
     var t0 = Infinity, t1 = -Infinity;
     series.forEach(function (s) { t0 = Math.min(t0, s.pts[0][0]); t1 = Math.max(t1, s.pts[s.pts.length - 1][0]); });
     function scale(axis) {
@@ -208,7 +208,7 @@
       }).join("");
     }
     g += yLabels(SL, "l", opts.fmt) + (SR ? yLabels(SR, "r", opts.fmtR) : "");
-    var y0 = new Date(t0 * 1000).getUTCFullYear(), y1 = new Date(t1 * 1000).getUTCFullYear(), span = y1 - y0, stepY = span > 24 ? 5 : span > 12 ? 2 : 1;
+    var y0 = new Date(t0 * 1000).getUTCFullYear(), y1 = new Date(t1 * 1000).getUTCFullYear(), span = y1 - y0, narrow = W < 400, stepY = span > 24 ? 5 : span > (narrow ? 6 : 12) ? 2 : 1;
     if (span <= 1) {
       for (var mt = Date.UTC(y0, new Date(t0 * 1000).getUTCMonth() + 1, 1) / 1000, k = 0; mt < t1 && k < 30; k++, mt = Date.UTC(new Date(mt * 1000).getUTCFullYear(), new Date(mt * 1000).getUTCMonth() + 2, 1) / 1000) {
         g += "<text x=" + X(mt).toFixed(1) + " y=" + (H - 5) + " class=dr-tx text-anchor=middle>" + "JFMAMJJASOND".charAt(new Date(mt * 1000).getUTCMonth()) + "</text>";
@@ -217,7 +217,7 @@
       for (var yy = y0 + 1; yy <= y1; yy++) {
         if ((yy % stepY) !== 0) continue;
         var tx = Date.UTC(yy, 0, 1) / 1000;
-        g += "<line x1=" + X(tx).toFixed(1) + " x2=" + X(tx).toFixed(1) + " y1=" + T + " y2=" + (H - B) + " class=dr-gv /><text x=" + X(tx).toFixed(1) + " y=" + (H - 5) + " class=dr-tx text-anchor=middle>" + (span > 12 ? "'" + String(yy).slice(2) : yy) + "</text>";
+        g += "<line x1=" + X(tx).toFixed(1) + " x2=" + X(tx).toFixed(1) + " y1=" + T + " y2=" + (H - B) + " class=dr-gv /><text x=" + X(tx).toFixed(1) + " y=" + (H - 5) + " class=dr-tx text-anchor=middle>" + (span > 12 || narrow ? "'" + String(yy).slice(2) : yy) + "</text>";
       }
     }
     (opts.refs || []).forEach(function (r) {
@@ -247,13 +247,13 @@
     opts = opts || {};
     var pts = values.map(function (v, i) { return [i, v]; }).filter(function (p) { return fin(p[1]); });
     if (pts.length < 2) return "";
-    var W = 520, H = opts.h || 104, L = 44, R = 6, T = 10, B = 16, n = values.length;
+    var W = opts.w || 520, H = opts.h || 104, L = 44, R = 6, T = 10, B = 16, n = values.length;
     var lo = Math.min(0, Math.min.apply(null, pts.map(function (p) { return p[1]; }))), hi = Math.max(0, Math.max.apply(null, pts.map(function (p) { return p[1]; })));
     if (hi === lo) hi = lo + 1;
     function Y(v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); }
     var bw = (W - L - R) / n, g = "<svg viewBox='0 0 " + W + " " + H + "' class=dr-svg role=img>";
     niceTicks(lo, hi, 3).forEach(function (v) { g += "<line x1=" + L + " x2=" + (W - R) + " y1=" + Y(v).toFixed(1) + " y2=" + Y(v).toFixed(1) + " class=" + (v === 0 ? "dr-zl" : "dr-gl") + " /><text x=" + (L - 4) + " y=" + (Y(v) + 3).toFixed(1) + " class=dr-tx text-anchor=end>" + esc((opts.fmt || shortNum)(v)) + "</text>"; });
-    var every = Math.max(1, Math.ceil(n / 10));
+    var every = Math.max(1, Math.ceil(n / (W < 400 ? 5 : 10)));
     values.forEach(function (v, i) {
       var x = L + i * bw + bw * 0.14, w = Math.max(1, bw * 0.72);
       if (fin(v)) {
@@ -443,14 +443,14 @@
       var pts = Mc.map(function (r) { return [r.t, r[k[0]]]; }).filter(function (p) { return fin(p[1]); });
       if (pts.length < 8) return "";
       var med = median(pts.map(function (p) { return p[1]; })), now = pts[pts.length - 1][1];
-      return "<div class=dr-mini><div class=dr-mh>" + esc(k[1]) + " <b>" + num(now, 1) + "</b> <span>median " + num(med, 1) + "</span></div>" + lineChart([{ color: AMB, pts: pts }], { h: 92, refs: [{ v: med, color: GREY }] }) + "</div>";
+      return "<div class=dr-mini><div class=dr-mh>" + esc(k[1]) + " <b>" + num(now, 1) + "</b> <span>median " + num(med, 1) + "</span></div>" + lineChart([{ color: AMB, pts: pts }], { h: 96, w: 300, refs: [{ v: med, color: GREY }] }) + "</div>";
     }).join("");
     if (small) h += "<h4>Valuation history</h4><div class=dr-2>" + small + "</div>";
     // financial lines as bars
     var labels = periodLabels(F, ax), n = labels.length, from = ax === "y" ? 0 : Math.max(0, n - 24);
     function bars(title, vals, opt) {
       if (!vals || vals.slice(from).filter(fin).length < 2) return "";
-      return "<div class=dr-mini><div class=dr-mh>" + esc(title) + "</div>" + barChart(labels.slice(from), vals.slice(from), opt) + "</div>";
+      return "<div class=dr-mini><div class=dr-mh>" + esc(title) + "</div>" + barChart(labels.slice(from), vals.slice(from), Object.assign({ w: 300 }, opt)) + "</div>";
     }
     function lines(title, list, opt) {
       var times = (ax === "y" ? F.years : F.quarters).map(function (p) { return secOf(p.end); });
@@ -560,10 +560,10 @@
         tile("Added / cut", count(s.added) + " / " + count(s.cut)) + tile("Put / call holders", count(s.put_holders) + " / " + count(s.call_holders)) + "</div>";
       var q = T.quarters || [];
       if (q.length > 1) {
-        h += "<div class=dr-2><div class=dr-mini><div class=dr-mh>Managers holding it, by quarter</div>" + barChart(q.map(function (x) { return "Q" + (Math.floor((+x[0].slice(5, 7) - 1) / 3) + 1) + " " + x[0].slice(2, 4); }), q.map(function (x) { return x[1]; }), { color: "#4ea1ff", fmt: count }) + "</div>" +
-          "<div class=dr-mini><div class=dr-mh>Shares they hold</div>" + barChart(q.map(function (x) { return "Q" + (Math.floor((+x[0].slice(5, 7) - 1) / 3) + 1) + " " + x[0].slice(2, 4); }), q.map(function (x) { return x[2]; }), { color: GREY, fmt: count }) + "</div></div>";
+        h += "<div class=dr-2><div class=dr-mini><div class=dr-mh>Managers holding it, by quarter</div>" + barChart(q.map(function (x) { return "Q" + (Math.floor((+x[0].slice(5, 7) - 1) / 3) + 1) + " " + x[0].slice(2, 4); }), q.map(function (x) { return x[1]; }), { color: "#4ea1ff", fmt: count, w: 300 }) + "</div>" +
+          "<div class=dr-mini><div class=dr-mh>Shares they hold</div>" + barChart(q.map(function (x) { return "Q" + (Math.floor((+x[0].slice(5, 7) - 1) / 3) + 1) + " " + x[0].slice(2, 4); }), q.map(function (x) { return x[2]; }), { color: GREY, fmt: count, w: 300 }) + "</div></div>";
       }
-      h += holderTable("Largest holders", T.holders, T.columns, 12) + "<div class=dr-2><div>" + holderTable("Largest buyers", T.buyers, T.columns, 8) + "</div><div>" + holderTable("Largest sellers", T.sellers, T.columns, 8) + "</div></div>";
+      h += holderTable("Largest holders", T.holders, T.columns, 12) + holderTable("Largest buyers", T.buyers, T.columns, 8) + holderTable("Largest sellers", T.sellers, T.columns, 8);
     } else h += note("No 13F manager reports " + esc(sym) + " under this ticker.");
     if (S && S.funds) {
       var c = S.columns || [], ci = function (k) { return c.indexOf(k); };
