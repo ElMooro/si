@@ -2708,6 +2708,45 @@
       });
       syncing=false;
     });
+    xsBind(c);
+  }
+  /* 2026-12-14 (Khalid: "when i put the mouse over an indicator ... it should also hoover over the chart"): one date line across the price chart and every
+     indicator pane. Hovering any pane puts the same date on the others, each with its own value at that date; leaving clears them. */
+  var xsyncing=false;
+  function xsKey(t){ return t&&typeof t==="object"?JSON.stringify(t):String(t); }
+  function xsVal(p){ var v=p&&(p.value!=null?p.value:p.close); return typeof v==="number"&&isFinite(v)?v:null; }
+  function xsTrack(c,s){
+    var row={s:s,m:new Map()}, setData=s.setData, update=s.update; c.__jhXs.push(row);
+    s.setData=function(d){ row.m=new Map(); (d||[]).forEach(function(p){ var v=xsVal(p); if(v!=null) row.m.set(xsKey(p.time),v); }); return setData.apply(s,arguments); };
+    s.update=function(p){ var v=xsVal(p); if(v!=null) row.m.set(xsKey(p.time),v); return update.apply(s,arguments); };
+  }
+  function xsAt(x,t){
+    var k=xsKey(t), list=x.__jhXs||[], i;
+    if(x===chart&&mainSeries) for(i=0;i<list.length;i++) if(list[i].s===mainSeries&&list[i].m.has(k)) return {s:mainSeries,v:list[i].m.get(k)};
+    for(i=0;i<list.length;i++) if(list[i].m.has(k)) return {s:list[i].s,v:list[i].m.get(k)};
+    return null;
+  }
+  function xsBind(c){
+    if(!c||c.__jhXs) return; c.__jhXs=[];
+    ["addLineSeries","addAreaSeries","addBaselineSeries","addHistogramSeries","addCandlestickSeries","addBarSeries"].forEach(function(m){
+      var orig=c[m]; if(typeof orig!=="function") return;
+      c[m]=function(){ var s=orig.apply(c,arguments); try{ xsTrack(c,s); }catch(e){} return s; };
+    });
+    var rm=c.removeSeries;
+    if(typeof rm==="function") c.removeSeries=function(s){ c.__jhXs=c.__jhXs.filter(function(r){ return r.s!==s; }); return rm.apply(c,arguments); };
+    c.subscribeCrosshairMove(function(param){
+      if(xsyncing) return;
+      xsyncing=true;
+      var t=param&&param.time;
+      [chart,chart2,chart3,chart4].concat(oscCharts).forEach(function(x){
+        if(!x||x===c||!x.__jhXs) return;
+        try{
+          var hit=t==null?null:xsAt(x,t);
+          if(hit) x.setCrosshairPosition(hit.v,t,hit.s); else x.clearCrosshairPosition();
+        }catch(e){}
+      });
+      xsyncing=false;
+    });
   }
   function wipe(){ observationAxes.delete(chart); mainSeries=null; lastVP={poc:null,vah:null,val:null}; lastHudVwap=[]; lastAtrPts=[]; ["hud","ohlc"].forEach(function(id){var node=document.getElementById(id);if(node){node.textContent="";if(id==="hud")node.style.display="none";}}); namedLines={}; series.forEach(function(s){ try{ chart.removeSeries(s); }catch(e){} }); series=[]; mainSeries=null; volSeries=null; }
 

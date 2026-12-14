@@ -103,8 +103,11 @@
     return "background:" + (v >= 0 ? "rgba(8,153,129," : "rgba(242,54,69,") + a.toFixed(2) + ")";
   }
   function clean(d) {
-    return (d || []).filter(function (b) { return b && fin(b.time) && fin(b.close) && b.close > 0; })
+    var sorted = (d || []).filter(function (b) { return b && fin(b.time) && fin(b.close) && b.close > 0; })
       .sort(function (a, b) { return a.time - b.time; });
+    var sess = sessionBars(sorted), out = sess.map(function (r) { return r.b; });   // one bar per New York trading day (see sessionBars)
+    if (sessCache) sessCache.set(out, sess);
+    return out;
   }
   function closeOn(d, t) { // last close at or before t
     var lo = 0, hi = d.length - 1, ans = -1;
@@ -112,7 +115,33 @@
     return ans < 0 ? null : d[ans].close;
   }
   function retSince(d, t) { var c0 = closeOn(d, t), c = d[d.length - 1].close; return c0 ? c / c0 - 1 : null; }
-  function dailyRets(d) { var o = {}; for (var i = 1; i < d.length; i++) o[day(d[i].time)] = d[i].close / d[i - 1].close - 1; return o; }
+  /* 2026-12-14: beta and correlation pair returns by the New York trading day. Banked daily files can carry a stray bar stamped at another
+     time of day (a month bar at New York midnight on the 1st, a Sunday), which made AAPL's one-year beta to SPY read 0.58. A bar whose
+     time of day differs from both neighbours, a weekend bar, and a second bar on the same day are left out of the returns. */
+  var nyFmt = null, sessCache = typeof WeakMap === "function" ? new WeakMap() : null;
+  function nyParts(t) {
+    if (nyFmt === null) { try { nyFmt = new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", weekday: "short" }); } catch (e) { nyFmt = false; } }
+    if (!nyFmt) { var iso = new Date(t * 1000).toISOString(); return { day: iso.slice(0, 10), tod: iso.slice(11, 16), wd: "" }; }
+    var p = {}; nyFmt.formatToParts(new Date(t * 1000)).forEach(function (x) { p[x.type] = x.value; });
+    return { day: p.year + "-" + p.month + "-" + p.day, tod: p.hour + ":" + p.minute, wd: p.weekday };
+  }
+  function sessionBars(d) {
+    if (sessCache && sessCache.has(d)) return sessCache.get(d);
+    var rows = d.map(function (b) { var q = nyParts(b.time); q.b = b; return q; }), out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i], prev = rows[i - 1], next = rows[i + 1];
+      if (r.wd === "Sat" || r.wd === "Sun") continue;
+      if (prev && next && r.tod !== prev.tod && r.tod !== next.tod && prev.tod === next.tod) continue;
+      if (out.length && out[out.length - 1].day === r.day) out[out.length - 1] = r; else out.push(r);
+    }
+    if (sessCache) sessCache.set(d, out);
+    return out;
+  }
+  function dailyRets(d) {
+    var s = sessionBars(d), o = {};
+    for (var i = 1; i < s.length; i++) o[s[i].day] = s[i].b.close / s[i - 1].b.close - 1;
+    return o;
+  }
   function stdev(a) { if (a.length < 2) return null; var m = a.reduce(function (s, x) { return s + x; }, 0) / a.length; return Math.sqrt(a.reduce(function (s, x) { return s + (x - m) * (x - m); }, 0) / (a.length - 1)); }
   function mean(a) { return a.length ? a.reduce(function (s, x) { return s + x; }, 0) / a.length : null; }
   function sma(d, n) { if (d.length < n) return null; var s = 0; for (var i = d.length - n; i < d.length; i++) s += d[i].close; return s / n; }
