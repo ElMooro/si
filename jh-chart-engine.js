@@ -4268,7 +4268,7 @@ else if(o.id==="rvol"){
       else if(o.id==="hv") addO(histVol(d, o.p||20), "#ff6d00");
       else if(o.id==="zscore"){ addO(zScore(d, o.p||20), "#2962ff"); bands(-2,2); }
       else if(o.id==="beta") addO(betaVs(d, spyBars, o.p||60), "#7e57c2");
-      else if(o.id==="rsline"){ addO(rsLine(d, spyBars), "#2962ff"); var rsS=oscSeries[oscSeries.length-1]; try{ var rs100=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false}); rs100.setData((d||[]).map(function(b){return {time:b.time,value:100};})); oscSeries.push(rs100); }catch(e){}
+      else if(o.id==="rsline"){ addO(rsLine(d, spyBars), "#2962ff"); var rsS=oscSeries[oscSeries.length-1]; try{ var rs100=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false,autoscaleInfoProvider:function(){ return null; }}); rs100.setData((d||[]).map(function(b){return {time:b.time,value:100};})); oscSeries.push(rs100); }catch(e){}
         try{ var rr=rsRollover(d, spyBars, o.p||63); if(rr.marks.length&&rsS&&rsS.setMarkers) rsS.setMarkers(rr.marks); var veR=head.querySelector(".osc-v");
           if(veR&&rr.priceGap!=null){ veR.textContent+=rr.now?" · ROLLOVER":""; veR.title="Price "+rr.priceGap.toFixed(1)+"% from its "+(o.p||63)+"-bar high; RS line "+rr.rsGap.toFixed(1)+"% from its peak"+(rr.now?" (RS rolled over while price holds near the high)":""); if(rr.now) veR.style.color="#f23645"; } }catch(eRr){} }
       else if(o.id==="corrspy"){ addO(rollCorr(d, spyBars, o.p||60), "#26c6da"); bands(-0.5, 0.8); }

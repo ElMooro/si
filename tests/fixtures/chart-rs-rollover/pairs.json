@@ -1,7 +1,7 @@
 {
- "$comment": "RS line rollover flag on the RS vs SPY pane (2026-12-14, Khalid: 'Add this to my indicators', RS line rolls over while price holds near its high). Pairs are [now, before], applied in order to take this layer off.",
+ "$comment": "RS line rollover flag on the RS vs SPY pane (2026-12-14, Khalid: 'Add this to my indicators', RS line rolls over while price holds near its high). Pairs are [now, before], applied in order to take this layer off. The dashed 100 line no longer stretches the pane scale, so the RS line fills the pane.",
  "jh-chart-engine.js": {
-  "after": "671ce46189df75c82dfb083767843cae80962d65632b7f70cda527de98cca164",
+  "after": "fd5b08da1f169346bf1ea2e48c31b0a0bfcec8190b6a059692fe1989c1459b69",
   "before": "27ec7460917e03b2e1774ca1a7223c8383e7018343588e3c3f09161707f80036",
   "pairs": [
    [
@@ -13,7 +13,7 @@
     "    return o;\n"
    ],
    [
-    "      else if(o.id===\"rsline\"){ addO(rsLine(d, spyBars), \"#2962ff\"); var rsS=oscSeries[oscSeries.length-1]; try{ var rs100=c.addLineSeries({color:\"rgba(120,123,134,.4)\",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false}); rs100.setData((d||[]).map(function(b){return {time:b.time,value:100};})); oscSeries.push(rs100); }catch(e){}\n        try{ var rr=rsRollover(d, spyBars, o.p||63); if(rr.marks.length&&rsS&&rsS.setMarkers) rsS.setMarkers(rr.marks); var veR=head.querySelector(\".osc-v\");\n          if(veR&&rr.priceGap!=null){ veR.textContent+=rr.now?\" · ROLLOVER\":\"\"; veR.title=\"Price \"+rr.priceGap.toFixed(1)+\"% from its \"+(o.p||63)+\"-bar high; RS line \"+rr.rsGap.toFixed(1)+\"% from its peak\"+(rr.now?\" (RS rolled over while price holds near the high)\":\"\"); if(rr.now) veR.style.color=\"#f23645\"; } }catch(eRr){} }\n",
+    "      else if(o.id===\"rsline\"){ addO(rsLine(d, spyBars), \"#2962ff\"); var rsS=oscSeries[oscSeries.length-1]; try{ var rs100=c.addLineSeries({color:\"rgba(120,123,134,.4)\",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false,autoscaleInfoProvider:function(){ return null; }}); rs100.setData((d||[]).map(function(b){return {time:b.time,value:100};})); oscSeries.push(rs100); }catch(e){}\n        try{ var rr=rsRollover(d, spyBars, o.p||63); if(rr.marks.length&&rsS&&rsS.setMarkers) rsS.setMarkers(rr.marks); var veR=head.querySelector(\".osc-v\");\n          if(veR&&rr.priceGap!=null){ veR.textContent+=rr.now?\" · ROLLOVER\":\"\"; veR.title=\"Price \"+rr.priceGap.toFixed(1)+\"% from its \"+(o.p||63)+\"-bar high; RS line \"+rr.rsGap.toFixed(1)+\"% from its peak\"+(rr.now?\" (RS rolled over while price holds near the high)\":\"\"); if(rr.now) veR.style.color=\"#f23645\"; } }catch(eRr){} }\n",
     "      else if(o.id===\"rsline\"){ addO(rsLine(d, spyBars), \"#2962ff\"); try{ var rs100=c.addLineSeries({color:\"rgba(120,123,134,.4)\",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false}); rs100.setData((d||[]).map(function(b){return {time:b.time,value:100};})); oscSeries.push(rs100); }catch(e){} }\n"
    ],
    [
