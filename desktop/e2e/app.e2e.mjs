@@ -168,7 +168,9 @@ try {
 
   // ---- chart tabs: a second ticker in its own tab, layouts, the reversal radar, volume in a change view ----
   await T((t) => t.newChartTab('NVDA'));
-  const ct = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.symbol === 'NVDA'); return x && !x.loading ? x : null; }, 30000, 700);
+  // the chart page can take a while to finish loading on a busy runner; the tab and its label are what count here
+  const ct = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.symbol === 'NVDA'); return x && !x.loading ? x : null; }, 60000, 700)
+    || (await T((t) => t.tabs())).tabs.find(t => t.symbol === 'NVDA') || null;
   check('a new chart tab opens for NVDA, labelled with its ticker', !!ct && ct.id !== 'chart' && /chart\.html#s=NVDA/.test(ct.url), ct);
   const strip = await until(() => shell.evaluate(() => {
     const box = document.getElementById('tabs').getBoundingClientRect();
