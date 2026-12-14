@@ -133,3 +133,21 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
   else go();
 })(typeof window !== "undefined" ? window : this);
+/* The row under the chart keeps Screen, the ranges, Overview, Season and Corr, and the three open beside the chart with more data
+   (2026-12-14, Khalid: "we should keep screen, 1D, 5D, 1M, 3M, 6M, UTD, 1Y, 5Y, , overview, season , Corr . Overview , season, corr
+   should be improved to contain more data and when i click on them they should.opne of a new page next to the chart"). See
+   jh-chart-dock-plus.js. */
+(function (root) {
+  if (!root || !root.document || root.__jhDockPlusBoot) return;
+  root.__jhDockPlusBoot = true;
+  function go() {
+    if (root.__jhDockPlus) return;
+    if (document.querySelector('script[src*="jh-chart-dock-plus.js"]')) return;
+    var s = document.createElement("script");
+    s.src = "/jh-chart-dock-plus.js?v=1"; /* bump with each change of jh-chart-dock-plus.js */
+    s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})(typeof window !== "undefined" ? window : this);

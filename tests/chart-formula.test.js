@@ -55,7 +55,7 @@ test('chart.html asks for the new engine, and the ledger takes this layer off fi
   assert.ok(HTML.includes('&dk=20261213b&fm=20261214&'));
   const dark = require('./fixtures/chart-dark-theme/pairs.json');
   for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
-    assert.equal(sha(raw), LAYER[f].after, f);
+    assert.equal(sha(ledger.peelPanels(raw, f)), LAYER[f].after, f);   // the panels layer (2026-12-14) sits on top
     const before = ledger.peelFormula(raw, f);
     assert.equal(sha(before), LAYER[f].before, f);
     assert.equal(LAYER[f].before, dark[f].after, f + ' sits on the dark theme layer');

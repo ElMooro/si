@@ -272,7 +272,7 @@
   var lastGoodTf="1d", loadGen=0;
   var drawings=[], undo=[], redo=[], tool="cursor", magnet=true, pending=null, objOpen=false, vpOn=true;
   var stayTool=false, hideDraw=false, lockDraw=false, drawColor=ACC, drawW=1;
-  var wtab="list", wsub="watch", watchOpen=false, layout=1, gridOn=true, watermark=true, invert=false, hiLo=true, crossMode=1;
+  var wtab="list", wsub="watch", watchOpen=false, layout=1, gridOn=false, watermark=true, invert=false, hiLo=true, crossMode=1;
   var tzOff=0, tzName="UTC", notes={}, flags={}, finCache={}, ssTab="all", ssSel=-1, ssChoice="", ssRows=[], ssProv="", ssFacets=[];
   var replay={on:false,i:0,speed:1,timer:null,full:[]};
   var alerts=[], news=[], toastT=null, selDraw=null, paneCharts=[], paneSyms=[];
@@ -523,6 +523,7 @@
      (jh-chart-legend-plus.js), so it needs a handle on them; and the TOP panel lists the ready-made spreads. */
   window.jhFormulaPresets=FM_PRESETS;
   window.jhRenderLegend=function(){ try{ renderLegend(null); }catch(e){} };
+  window.jhKlines=function(sym, tfId){ return klines(sym, tfId||"1d", true); };
   window.jhDrawApi={
     list:function(){ return drawings.map(function(d){ return {id:d.id, name:toolName(d.kind), color:d.color||"", hide:!!d.hide}; }); },
     toggle:function(id){ var d=drawings.filter(function(x){ return x.id===id; })[0]; if(!d) return; d.hide=!d.hide; saveDraw(); drawSVG(); try{ renderObj(); }catch(e){} },
@@ -2620,7 +2621,7 @@
 
   (function bootLay(){
     var lay=loadJSON(LAY_KEY,null);
-    if(lay){ if(lay.gridOn!=null) gridOn=lay.gridOn; if(lay.magnet!=null) magnet=lay.magnet; if(lay.magnetMode!=null) magnetMode=lay.magnetMode; if(lay.kind && lay.kindV===3) kind=lay.kind; if(lay.tf) tf=lay.tf; if(lay.invert!=null) invert=lay.invert; if(lay.hiLo!=null) hiLo=lay.hiLo; if(lay.crossMode!=null) crossMode=lay.crossMode; if(lay.tzName) tzName=lay.tzName; if(lay.tzOff!=null) tzOff=lay.tzOff; if(lay.stayTool!=null) stayTool=lay.stayTool; if(lay.layout) layout=lay.layout; if(lay.dark!=null) dark=!!lay.dark; if(lay.liveOn!=null) liveOn=lay.liveOn; if(lay.dwinOn!=null) dwinOn=lay.dwinOn; if(lay.miniOn!=null) miniOn=lay.miniOn; if(lay.leftOn!=null) leftOn=lay.leftOn; }
+    if(lay){ if(lay.gridOn!=null&&lay.gridV===2) gridOn=lay.gridOn; if(lay.magnet!=null) magnet=lay.magnet; if(lay.magnetMode!=null) magnetMode=lay.magnetMode; if(lay.kind && lay.kindV===3) kind=lay.kind; if(lay.tf) tf=lay.tf; if(lay.invert!=null) invert=lay.invert; if(lay.hiLo!=null) hiLo=lay.hiLo; if(lay.crossMode!=null) crossMode=lay.crossMode; if(lay.tzName) tzName=lay.tzName; if(lay.tzOff!=null) tzOff=lay.tzOff; if(lay.stayTool!=null) stayTool=lay.stayTool; if(lay.layout) layout=lay.layout; if(lay.dark!=null) dark=!!lay.dark; if(lay.liveOn!=null) liveOn=lay.liveOn; if(lay.dwinOn!=null) dwinOn=lay.dwinOn; if(lay.miniOn!=null) miniOn=lay.miniOn; if(lay.leftOn!=null) leftOn=lay.leftOn; }
     if(!lay) dark=true;
     volOn=!(lay&&lay.volOff===true); volHide=!!(lay&&lay.volHide===true); vpOn=true;
     magnet=magnetMode>0;
@@ -3947,7 +3948,7 @@
       head.querySelector("[data-act=eye]").onclick=function(){ o.hide=!o.hide; saveLay(); if(lastBars.length) paint(lastBars); };
       head.querySelector("[data-act=set]").onclick=function(){ if(window.jhInduxSet) window.jhInduxSet(o, true); };
       head.querySelector("[data-act=x]").onclick=function(){ o.on=false; saveLay(); if(lastBars.length) paint(lastBars); };
-      var c=LW.createChart(host,{ autoSize:true, layout:{background:{type:"solid",color:p.bg},textColor:p.text,fontFamily:MONO,fontSize:10}, grid:{vertLines:{color:p.grid},horzLines:{color:p.gridH||p.grid}}, timeScale:{ visible:idx===on.length-1, borderColor:p.border, ticksVisible:true }, rightPriceScale:{ borderColor:p.border, ticksVisible:true, entireTextOnly:true, minimumWidth:52 }, crosshair:xhairOpts(), handleScroll:false, handleScale:false });
+      var c=LW.createChart(host,{ autoSize:true, layout:{background:{type:"solid",color:p.bg},textColor:p.text,fontFamily:MONO,fontSize:10}, grid:{vertLines:{color:gridOn?p.grid:"transparent"},horzLines:{color:gridOn?(p.gridH||p.grid):"transparent"}}, timeScale:{ visible:idx===on.length-1, borderColor:p.border, ticksVisible:true }, rightPriceScale:{ borderColor:p.border, ticksVisible:true, entireTextOnly:true, minimumWidth:52 }, crosshair:xhairOpts(), handleScroll:false, handleScale:false });
       bindSync(c); oscCharts.push(c);
       try{ var padS=c.addLineSeries({lastValueVisible:false,priceLineVisible:false,crosshairMarkerVisible:false}); padS.setData((d||[]).map(function(b){ return {time:b.time}; })); oscSeries.push(padS); }catch(ePad){}
       host.__jhChart=c;
@@ -7700,7 +7701,7 @@ else if(o.id==="rvol"){
         return {id:i.id,on:!!i.on,hide:!!i.hide,p:i.p,p2:i.p2,p3:i.p3,ob:i.ob,os:i.os,mult:i.mult,c:i.c,c2:i.c2,c3:i.c3,w:i.w,h:i.h};
       });
     }
-    saveJSON(LAY_KEY,{kindV:3,gridOn:gridOn,watermark:watermark,magnet:magnet,magnetMode:magnetMode,layout:layout,kind:kind,tf:tf,invert:invert,hiLo:hiLo,crossMode:crossMode,tzName:tzName,tzOff:tzOff,stayTool:stayTool,volOn:volOn,volOff:!volOn,volHide:volHide,dark:dark,liveOn:liveOn,dwinOn:dwinOn,miniOn:miniOn,leftOn:leftOn,inds:snap(INDS),osc:snap(OSC)});
+    saveJSON(LAY_KEY,{kindV:3,gridV:2,gridOn:gridOn,watermark:watermark,magnet:magnet,magnetMode:magnetMode,layout:layout,kind:kind,tf:tf,invert:invert,hiLo:hiLo,crossMode:crossMode,tzName:tzName,tzOff:tzOff,stayTool:stayTool,volOn:volOn,volOff:!volOn,volHide:volHide,dark:dark,liveOn:liveOn,dwinOn:dwinOn,miniOn:miniOn,leftOn:leftOn,inds:snap(INDS),osc:snap(OSC)});
     mirrorStudio(null);
   }
   function openCtx(x,y,s){
