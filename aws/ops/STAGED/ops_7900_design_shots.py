@@ -45,7 +45,7 @@ def fetch(url):
         return resp.read().decode("utf-8", "replace")
 
 
-def run(tag, name, pages=None, phone=None, wait_for=None, strict=False):
+def run(tag, name, pages=None, phone=None, wait_for=None, strict=False, extra=None):
     """tag names the pictures; wait_for = (path, marker) the site must serve before pictures are taken;
     strict = fail on script errors / overflow (the after run)."""
     from ops_report import report
@@ -108,6 +108,11 @@ def run(tag, name, pages=None, phone=None, wait_for=None, strict=False):
                 try:
                     key = "%s-%s-%s" % (tag, label, pg.replace(".html", "").replace("/", "") or "home")
                     shots[key] = page.screenshot(type="jpeg", quality=55, full_page=False)
+                    sel = (extra or {}).get("%s %s" % (pg, label))
+                    if sel:   # a second picture further down the page (a CSS selector scrolled into view)
+                        page.evaluate("s => { const e = document.querySelector(s); if (e) e.scrollIntoView({block: 'start'}); }", sel)
+                        page.wait_for_timeout(800)
+                        shots[key + "-2"] = page.screenshot(type="jpeg", quality=55, full_page=False)
                 except Exception as e:  # noqa: BLE001
                     r.log("picture of %s failed: %s" % (pg, str(e)[:120]))
                 ctx.close()
