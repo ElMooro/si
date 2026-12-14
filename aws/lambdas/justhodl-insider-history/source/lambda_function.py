@@ -38,7 +38,7 @@ import time
 import zipfile
 
 ENGINE = "justhodl-insider-history"
-VERSION = "1.0.2"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 RAW = "sec-datasets/raw/insiders/"
 MANIFEST = "data/warm/sec-datasets/manifest.json"
@@ -48,6 +48,9 @@ OUT = "data/insider-history.json"
 STOCKS = "data/insider-history/stocks.json"
 TKEY = "data/insider-history/t/%s.json"
 SP500 = "data/sp500.json"
+STOCK_ORDER = "data/stock-order.json"     # justhodl-leaders: market value of ~5,000 listed companies (caps_musd)
+CACHE_V = "2"                           # bump to read every quarter again (2: typing-error lines dropped)
+PRICE_JUMP = 25                         # a line priced 25x above or below the company's median that quarter is a typo
 FEED = "insider-trading-latest"
 FEED_DAYS = int(os.environ.get("FEED_DAYS", "130"))
 RECENT_DAYS = 400                    # transactions kept per company for its latest-transactions list
@@ -248,6 +251,33 @@ def transactions_from_feed(days_rows, after):
 
 
 # ─────────────────────────────── aggregation ───────────────────────────────
+def drop_typos(records, caps=None, cap_from="9999"):
+    """Drop lines that are typing errors in the filing: a price 25x above or below the company's median price in the same
+    stream (a $0.20 share entered as $203.00), or, for lines dated on or after `cap_from`, a value larger than the whole
+    company's market value today (caps: ticker -> $). Returns (kept records, number dropped)."""
+    recs = list(records)
+    prices = defaultdict(list)
+    for r in recs:
+        if r[3]:
+            prices[r[4] or r[5]].append(r[2] / r[3])
+    med = {k: statistics.median(v) for k, v in prices.items() if len(v) >= 3}
+    caps = caps or {}
+    out, dropped = [], 0
+    for r in recs:
+        ik = r[4] or r[5]
+        px = r[2] / r[3] if r[3] else 0
+        m = med.get(ik)
+        if m and m > 0 and (px > m * PRICE_JUMP or px < m / PRICE_JUMP):
+            dropped += 1
+            continue
+        cap = caps.get(r[5]) if r[5] else None
+        if cap and r[0] >= cap_from and r[2] > cap:
+            dropped += 1
+            continue
+        out.append(r)
+    return out, dropped
+
+
 def aggregate(records, recent_from):
     """The derived form of a stream of records: monthly and weekly market totals, per-company quarters, the latest
     transactions.  Distinct buyers/sellers are counted as (insider, company) pairs inside this stream."""
@@ -631,21 +661,27 @@ def lambda_handler(event=None, context=None):
     files = ((man.get("sets") or {}).get("insiders") or {}).get("files") or {}
     names = sorted(files)
     recent_from = (now.date() - timedelta(days=RECENT_DAYS)).isoformat()
+    cap_from = (now.date() - timedelta(days=3 * 365)).isoformat()     # today's market value only judges recent lines
+    caps = {t: v * 1e6 for t, v in ((get_json(s3, STOCK_ORDER) or {}).get("caps_musd") or {}).items() if isinstance(v, (int, float)) and v > 0}
     read_now, failed = [], []
     for name in names:
         rec = files[name]
-        sha = rec.get("sha256") or rec.get("sec_last_modified") or str(rec.get("bytes"))
+        sha = (rec.get("sha256") or rec.get("sec_last_modified") or str(rec.get("bytes"))) + ":v" + CACHE_V
         if (qstate.get(name) or {}).get("src") == sha:
             continue
         if time.time() - t0 > budget * 0.55:      # leave time to merge and publish
             break
         try:
             zb = s3.get_object(Bucket=BUCKET, Key=rec.get("key") or RAW + name)["Body"].read()
-            part = aggregate(transactions_from_zip(zb), recent_from)
+            recs, dropped = drop_typos(transactions_from_zip(zb), caps, cap_from)
+            part = aggregate(recs, recent_from)
+            part["dropped"] = dropped
+            del recs
             del zb
             put_json(s3, CACHE % name.replace(".zip", ""), {"file": name, "src": sha, "period": rec.get("period"), **part}, gz=True)
             qstate[name] = {"src": sha, "period": rec.get("period"), "lines": part["lines"],
-                            "companies": len(part["issuers"]), "read_at": now.isoformat(timespec="seconds")}
+                            "companies": len(part["issuers"]), "typo_lines_dropped": part.get("dropped", 0),
+                            "read_at": now.isoformat(timespec="seconds")}
             read_now.append(name)
         except Exception as e:  # noqa: BLE001
             failed.append([name, str(e)[:160]])
@@ -689,19 +725,32 @@ def lambda_handler(event=None, context=None):
                         banked.append(day)
                     yield day, kept
 
-        part = aggregate(transactions_from_feed(feed_days(), last_period), recent_from)
+        recs, feed_dropped = drop_typos(transactions_from_feed(feed_days(), last_period), caps, cap_from)
+        part = aggregate(recs, recent_from)
+        del recs
         merge_into(acc, part)
         banked.sort()
         feed_info = {"after": last_period, "days_banked": len(banked), "first_day": banked[0] if banked else None,
-                     "last_day": banked[-1] if banked else None, "lines": part["lines"]}
+                     "last_day": banked[-1] if banked else None, "lines": part["lines"], "typo_lines_dropped": feed_dropped}
         if feed_err:
             feed_info["error"] = feed_err
     merged = acc
+    # the data sets start with 2006 Q1; a few lines filed then are dated years earlier and would make months of their own
+    first_period = min((files[n].get("period") or "9999" for n in done), default="")
+    if first_period and first_period != "9999":
+        fm = "%s-%02d" % (first_period[:4], (int(first_period[5:7]) - 1) // 3 * 3 + 1)
+        fq = quarter_of(fm + "-01")
+        merged["monthly"] = {k: v for k, v in merged["monthly"].items() if k >= fm}
+        merged["weekly"] = {k: v for k, v in merged["weekly"].items() if k >= fm + "-01"}
+        for r in merged["issuers"].values():
+            if isinstance(r.get("q"), dict):
+                r["q"] = {k: v for k, v in r["q"].items() if k >= fq}
     sp500 = sp500_members(get_json(s3, SP500))
     coverage = {"quarters_listed": len(names), "quarters_read": len(done), "read_this_run": read_now, "failed": failed,
                 "first_quarter": done[0].split("_")[0] if done else None,
                 "last_quarter": done[-1].split("_")[0] if done else None, "last_quarter_end": last_period or None,
-                "feed": feed_info, "companies": len(merged["issuers"]), "sp500_members": len(sp500)}
+                "feed": feed_info, "companies": len(merged["issuers"]), "sp500_members": len(sp500),
+                "typo_lines_dropped": sum((qstate.get(n) or {}).get("typo_lines_dropped") or 0 for n in done) + ((feed_info or {}).get("typo_lines_dropped") or 0)}
     doc = build(merged, now, sp500, coverage)
     out_bytes = put_json(s3, OUT, doc)
     rows, docs = stock_docs(merged, now, sp500)

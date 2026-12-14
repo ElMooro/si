@@ -114,6 +114,17 @@ class T(unittest.TestCase):
         self.assertEqual(docs["AAPL"]["transactions"][0][1], "sell")
         self.assertTrue(docs["AAPL"]["sp500"])
 
+    def test_drop_typos(self):
+        rec = lambda val, sh, sym="LOOP", d="2026-11-25": (d, "B", val, sh, "1504678", sym, "Loop", "o1", "X", "director", None, d)
+        rows = [rec(3226449, 15893835), rec(121021, 596165), rec(41720, 350000), rec(3226448505, 15893835)]
+        kept, dropped = E.drop_typos(rows)
+        self.assertEqual(dropped, 1)
+        self.assertTrue(all(r[2] < 1e7 for r in kept))
+        kept, dropped = E.drop_typos([rec(5e8, 1e6, "TINY")], {"TINY": 1e8}, "2024-01-01")
+        self.assertEqual((len(kept), dropped), (0, 1))
+        kept, dropped = E.drop_typos([rec(5e8, 1e6, "TINY", "2010-01-04")], {"TINY": 1e8}, "2024-01-01")
+        self.assertEqual((len(kept), dropped), (1, 0))
+
 
 if __name__ == "__main__":
     r = unittest.main(exit=False, verbosity=1).result
