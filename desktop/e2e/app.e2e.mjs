@@ -72,6 +72,13 @@ try {
     || await shell.evaluate(() => [...document.querySelectorAll('#side-scroll > *')].map(x => x.id || x.dataset.sec || x.className));
   const heatN = await shell.locator('#side-scroll .sec[data-sec="heatmaps"] .it').count();
   check('heat maps sit between Chart and Watch', order[0] === 'home-item' && order[1] === 'heatmaps' && order[2] === '_watch' && heatN >= 12, { order: order.slice(0, 4), heatN });
+  const mom = await until(() => shell.evaluate(() => {
+    const w = document.querySelector('#side-scroll .sec[data-sec="_watch"]'); if (!w) return null;
+    const sp = [...w.querySelectorAll('.wr .wt')].find(e => /S&P 500 momentum/.test(e.textContent));
+    const tabs = [...w.querySelectorAll('.sbt[data-mmtab]')].map(b => b.dataset.mmtab);
+    return sp && tabs.length ? { spx: sp.parentElement.querySelector('.wv').textContent, tabs, rows: w.querySelectorAll('.sbt[data-mmtab].on').length } : null;
+  }), 45000, 1000);
+  check('Watch shows momentum: the S&P 500 first, then sectors, most and least', !!mom && mom.tabs.includes('sectors') && mom.tabs.includes('most') && mom.tabs.includes('least'), mom);
   const ix = await T((t) => t.index());
   check('menu index loaded', ix && ix.counts && ix.counts.desks >= 70, ix);
   report.index = ix;

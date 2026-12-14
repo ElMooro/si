@@ -10,6 +10,7 @@ const { chartFor } = require('../shared/calchart');
 const AL = require('./alarms');
 const LV = require('./leverage');
 const SX = require('./spxwatch');
+const MW = require('./momwatch');
 const WATCH_DOCS = {
   canary: 'data/canary-warroom.json',
   crisis: 'data/crisis-score.json',
@@ -380,6 +381,7 @@ class Watcher {
     await this.refreshAlarms();
     await this.refreshLeverage();
     await this.refreshSpx();
+    await this.refreshMomentum();
     this.watch.readings = list;
     this.watch.log = this.store.get('watchLog') || [];
     this.watch.at = new Date(this.now()).toISOString();
@@ -422,6 +424,15 @@ class Watcher {
     const sx = SX.spxFrom(doc);
     if (sx) this.watch.spx = sx;
     return sx;
+  }
+  // Momentum inside Watch: the S&P 500's own momentum, sectors ranked, the most and least momentum stocks (leaders first).
+  async refreshMomentum() {
+    let doc = null, order = null;
+    try { doc = await this.fetchDoc(MW.MOM_DOC); } catch (e) { doc = null; }
+    try { order = await this.fetchDoc(MW.ORDER_DOC); } catch (e) { order = null; }
+    const mm = MW.momFrom(doc, order);
+    if (mm) this.watch.momentum = mm;
+    return mm;
   }
   checkTurns(doc) {
     const r = newTurns(doc, this.store.get('turnsSeen'));

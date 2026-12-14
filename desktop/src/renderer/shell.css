@@ -484,3 +484,6 @@ body.side-collapsed .sr { display: none; }
 .tphd.up { color: #26b596; } .tphd.dn { color: #f2576a; }
 #st-index:empty { display: none; }
 #st-page:empty { display: none; }
+
+/* Momentum in Watch: leader mark beside the ticker */
+.sxw .st .ldr { font-style: normal; font-size: 9px; margin-left: 3px; padding: 0 3px; border-radius: 3px; background: var(--bg3, #1e222d); color: var(--tx2, #b2b5be); vertical-align: 1px; }

@@ -1,7 +1,7 @@
 'use strict';
 /* global jh, JHIcon */
 // The app's frame: top bar with tabs, the menu on the left (built from the menu index), status bar.
-const S = { spxTab: (() => { try { return localStorage.getItem('jh-spx-tab') || ''; } catch (e) { return ''; } })(), index: null, source: '', tabs: { tabs: [], active: null }, prefs: {}, update: { state: 'off' }, version: '', site: '', watch: null, tape: null, wsAsk: false, alerts: null, paAsk: null };
+const S = { momTab: (() => { try { return localStorage.getItem('jh-mom-tab') || ''; } catch (e) { return ''; } })(), spxTab: (() => { try { return localStorage.getItem('jh-spx-tab') || ''; } catch (e) { return ''; } })(), index: null, source: '', tabs: { tabs: [], active: null }, prefs: {}, update: { state: 'off' }, version: '', site: '', watch: null, tape: null, wsAsk: false, alerts: null, paAsk: null };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const X_ICON = '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -287,6 +287,39 @@ function leverageSectionHtml() {
 // S&P 500 screens inside Watch (Khalid, 2026-12-13): the largest members dumping over a day, a week and a month, at
 // their lows and highs, near a ceiling, with a floor, biggest and smallest candles, tightest and stretched Bollinger
 // bands, double bottoms and tops. A tab picks the screen; a row opens the stock's chart.
+// Momentum inside Watch (Khalid, 2026-12-14: "Add momentum to watch"): the S&P 500's own momentum first, then a tab
+// for sectors ranked by momentum and tabs for the stocks with the most and least momentum, leaders first.
+function momentumHtml() {
+  const M = S.watch && S.watch.momentum;
+  if (!M) return '';
+  const sg = (v) => (v == null ? '' : (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%');
+  const sp = M.spx;
+  const spRow = sp ? `<button class="wr tone-${esc(sp.tone)}" data-chart="SPY" title="${esc(`S&P 500 momentum is ${sp.word}: 1 month ${sg(sp.m)}, 3 months ${sg(sp.q)}, 6 months ${sg(sp.h)}, 12 months ${sg(sp.y)}${M.spxAsOf ? ' (to ' + M.spxAsOf + ')' : ''}.\nClick to open its chart.`)}"><i></i><span class="wt">S&P 500 momentum</span><span class="wv">${esc(sp.word)} · ${esc(sp.text)}</span></button>` : '';
+  const tabsList = [{ id: 'sectors', label: 'Sectors', title: 'Sectors ranked by momentum', total: M.sectors.length }, ...M.lists];
+  let pick = tabsList.find(l => l.id === S.momTab) || tabsList.find(l => l.id === 'most') || tabsList[0];
+  const tabs = `<div class="sbtabs sxtabs">${tabsList.map(l => `<button class="sbt sxt${l === pick ? ' on' : ''}" data-mmtab="${esc(l.id)}" title="${esc(l.title + ' (' + l.total + ')')}">${esc(l.label)}<b>${l.total}</b></button>`).join('')}</div>`;
+  let body = '';
+  if (pick.id === 'sectors') {
+    const n = M.sectors.length;
+    body = M.sectors.map((x, i) => {
+      const tone = i < 3 ? 'good' : i >= n - 3 ? 'bad' : 'none';
+      const tip = `${x.name}: average momentum score ${x.score} of 100 across ${x.n} S&P 500 stocks.\nStrongest: ${x.top.join(', ')}\nWeakest: ${x.bottom.join(', ')}`;
+      return `<button class="sb sxw tone-${tone}" data-chart="${esc(x.top[0] || 'SPY')}" title="${esc(tip + '\nClick to open the strongest one on the chart.')}"><i></i><span class="st">${esc(String(i + 1))}</span><span class="sn">${esc(x.name)}</span><span class="sv">${esc(String(x.score))}</span><span class="ss">${esc(x.top.slice(0, 2).join(', '))}</span></button>`;
+    }).join('');
+  } else {
+    body = pick.rows.map(r => {
+      const tip = [r.t + (r.name ? ' · ' + r.name : '') + (r.sec ? ' · ' + r.sec : '') + (r.leader ? ' · industry leader' : ''),
+        `Momentum score ${r.score == null ? '?' : r.score} of 100`,
+        [r.m1 != null ? '1 month ' + sg(r.m1) : '', r.m3 != null ? '3 months ' + sg(r.m3) : '', r.m6 != null ? '6 months ' + sg(r.m6) : '', r.y1 != null ? '12 months ' + sg(r.y1) : ''].filter(Boolean).join(', '),
+        r.offHigh != null ? `${Math.abs(r.offHigh).toFixed(1)}% under its 52-week high` : '', 'Click to open its chart.'].filter(Boolean).join('\n');
+      return `<button class="sb sxw tone-${esc(r.tone)}" data-chart="${esc(r.t)}" title="${esc(tip)}"><i></i><span class="st">${esc(r.t)}${r.leader ? '<em class="ldr" title="Industry leader">L</em>' : ''}</span>` +
+        `<span class="sn">${esc(r.name)}</span><span class="sv">${esc(sg(r.m3))}</span><span class="ss">${esc(r.score == null ? '' : 'score ' + r.score)}</span></button>`;
+    }).join('');
+    if (pick.total > pick.rows.length) body += `<div class="wsub quiet">${pick.total - pick.rows.length} more on the momentum page.</div>`;
+  }
+  const head = `<div class="wsub" title="${esc('Momentum score: the momentum engine ranks the S&P 500 on 1, 3, 6 and 12 month returns, 12-1 month momentum, risk-adjusted momentum and nearness to the 52-week high.' + (M.screened ? ' ' + M.screened + ' stocks scored.' : ''))}">Momentum${M.asOf ? `<em class="sxd">${esc(M.asOf)}</em>` : ''}</div>`;
+  return head + spRow + tabs + body + `<button class="sbmore" data-href="/momentum.html" title="Every momentum ranking">Open the momentum page</button>`;
+}
 function spxScreensHtml() {
   const X = S.watch && S.watch.spx;
   if (!X || !X.lists || !X.lists.length) return '';
@@ -322,7 +355,7 @@ function watchSectionHtml() {
     `<span>${esc(c.title)}</span> ${esc(c.from)} → <b>${esc(c.to)}</b><em>${esc(ago(c.at))}</em></button>`).join('');
   const changed = recent ? `<div class="wsub">What changed</div>${recent}` : '<div class="wsub quiet">No changes since the app started watching.</div>';
   const foot = `<div class="wfoot"><button data-wact="alerts" title="Choose which changes show a Windows toast, and release reminders">Alerts</button><button data-wact="refresh" title="Read the engines again now">Refresh</button>${w.at ? `<em title="${esc(new Date(w.at).toLocaleString())}">read ${esc(ago(w.at))}</em>` : ''}</div>`;
-  return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: w.readings.length, top: mk + rows + stress + outlook + breadth + spxScreensHtml() + changed + foot });
+  return sectionHtml('_watch', 'Watch', 'gauge', [], { keepEmpty: true, count: w.readings.length, top: mk + rows + stress + outlook + breadth + momentumHtml() + spxScreensHtml() + changed + foot });
 }
 // "US · consensus 0% · previous 0.2%" -> "cons 0% · prev 0.2%"
 function consPrev(sub) {
@@ -1057,10 +1090,12 @@ document.addEventListener('click', (e) => {
   const wsr = tgt.closest('.wsr');
   if (wsr) { if (tgt.closest('.wsx')) jh.removeWorkspace(wsr.dataset.ws); else jh.openWorkspace(wsr.dataset.ws); return; }
   const sxt = tgt.closest('.sbt[data-sxtab]');
+  const mmt = tgt.closest('.sbt[data-mmtab]');
+  if (mmt) { S.momTab = mmt.dataset.mmtab; try { localStorage.setItem('jh-mom-tab', S.momTab); } catch (err) { /* private storage */ } renderSidebar(); return; }
   if (sxt) { S.spxTab = sxt.dataset.sxtab; try { localStorage.setItem('jh-spx-tab', S.spxTab); } catch (err) { /* private storage */ } renderSidebar(); return; }
   const sbt = tgt.closest('.sbt[data-sboard]');
   if (sbt) { S.prefs.smBoard = sbt.dataset.sboard; jh.setBoard(sbt.dataset.sboard); renderSidebar(); return; }
-  const mkh = tgt.closest('.mkh[data-chart], .srb[data-chart], .srp[data-chart], .ev[data-chart]');
+  const mkh = tgt.closest('.mkh[data-chart], .srb[data-chart], .srp[data-chart], .ev[data-chart], .wr[data-chart]');
   if (mkh) { jh.newChart(mkh.dataset.chart); return; }
   const srb = tgt.closest('.srb[data-href]');
   if (srb) { jh.open({ type: 'page', href: srb.dataset.href }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
