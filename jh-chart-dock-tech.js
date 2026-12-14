@@ -600,7 +600,7 @@
       [[ser(sym, PXC, cl, { w: 1.6 }), ser("20-day", BLUE, sma(cl, 20), { w: 1 }), ser("50-day", AMB, sma(cl, 50), { w: 1.1 }), ser("200-day", "#ab47bc", sma(cl, 200), { w: 1.2 })],
         { h: 190, log: true, fmt: f$, refs: refs }], "dr-wide", yr);
     var f1 = a.fib1, frefs = f1.ret.map(function (r) { return { v: r.v, label: (100 * r.r).toFixed(1) + "% " + px(r.v), color: GREY }; })
-      .concat(f1.ext.slice(0, 2).map(function (r) { return { v: r.v, label: r.r + " ext " + px(r.v), color: AMB }; }));
+      .concat(f1.ext.filter(function (r) { return r.v > 0; }).slice(0, 2).map(function (r) { return { v: r.v, label: r.r + " ext " + px(r.v), color: AMB }; }));
     h += R.vcard("Fibonacci on the last year's swing (" + (f1.up ? "low " + px(f1.lo) + " to high " + px(f1.hi) : "high " + px(f1.hi) + " to low " + px(f1.lo)) + ")", sym + " Fibonacci levels", "line",
       [[ser(sym, PXC, cl)], { h: 170, fmt: f$, refs: frefs }], "dr-wide", yr);
     if (a.rs) h += R.vcard("RS line against the S&P 500" + (a.rs.now ? " <b class=jdn>rolling over</b>" : ""), sym + " RS line", "line", [[ser("RS line", AMB, a.rs.series.map(function (v) { return v == null ? null : v * 100; }))], { h: 130, fmt: function (v) { return v.toFixed(v < 10 ? 2 : 1); } }], "", yr);
@@ -711,7 +711,7 @@
     // 11. Fibonacci
     function fibBlock(F, name) {
       var row = F.ret.map(function (r) { return "<td" + (Math.abs(r.v / c - 1) < 0.01 ? " class=dt-at" : "") + ">" + (100 * r.r).toFixed(1) + "%<br><b>" + px(r.v) + "</b></td>"; }).join("");
-      var ex = F.ext.map(function (r) { return "<td>" + r.r + "<br><b>" + px(r.v) + "</b></td>"; }).join("");
+      var ex = F.ext.map(function (r) { return "<td>" + r.r + "<br><b>" + (r.v > 0 ? px(r.v) : "<small>below $0</small>") + "</b></td>"; }).join(""); // a down swing's far extensions can fall under zero, which no price can reach
       return "<tr><td>" + name + "<br><small>" + (F.up ? "up: " + px(F.lo) + " → " + px(F.hi) : "down: " + px(F.hi) + " → " + px(F.lo)) + "</small></td>" + row + "<td class=dt-gap></td>" + ex + "<td>" + n1(100 * F.depth, 0) + "%</td></tr>";
     }
     h += "<h4>Fibonacci retracement and extension</h4><table class='dr-t dt-fib'><tr><th>Swing</th><th colspan=5>Retracement</th><th></th><th colspan=4>Extension</th><th>Pulled back</th></tr>" + fibBlock(a.fib3, "3 months") + fibBlock(a.fib1, "1 year") + "</table>" +

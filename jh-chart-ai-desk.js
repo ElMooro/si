@@ -144,7 +144,7 @@
     if (root.__jhDockPlus) return;
     if (document.querySelector('script[src*="jh-chart-dock-plus.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/jh-chart-dock-plus.js?v=19"; /* bump with each change of jh-chart-dock-plus.js */
+    s.src = "/jh-chart-dock-plus.js?v=20"; /* bump with each change of jh-chart-dock-plus.js */
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }

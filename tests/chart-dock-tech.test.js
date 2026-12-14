@@ -32,9 +32,9 @@ test('loads after the research tabs and sits next to Visuals; loaders bumped', (
   assert.ok(SRC.startsWith('/* jh-chart-dock-tech.js -- jh-reskin-skip'));
   assert.ok(SRC.includes('dp.add("tech", "Technical", function (sym, api, ok) { return render(sym, api, ok); }, "vis");'));
   assert.ok(SRC.includes('doc.getElementById("jh-dock-research-css")'), 'waits for the research tabs so it lands right after Visuals');
-  assert.ok(DP.includes('s.src = "/jh-chart-dock-tech.js?v=4";'));
+  assert.ok(DP.includes('s.src = "/jh-chart-dock-tech.js?v=5";'));
   assert.ok(DP.includes('s.src = "/jh-chart-dock-research.js?v=9";'));
-  assert.ok(DESK.includes('/jh-chart-dock-plus.js?v=19"'));
+  assert.ok(DESK.includes('/jh-chart-dock-plus.js?v=20"'));
   assert.ok(!/Math\.random/.test(SRC), 'real bars only');
 });
 
