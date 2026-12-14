@@ -104,6 +104,47 @@ def main():
             r.ok("industry " + json.dumps(x))
         r.kv(accrual_columns=json.dumps(b.get("accrual_columns_seen")))
 
+        r.heading("4. justhodl-filing-activity first run")
+        F2 = "justhodl-filing-activity"
+        for _ in range(60):
+            try:
+                c2 = lam.get_function_configuration(FunctionName=F2)
+                if c2.get("State") == "Active" and c2.get("LastUpdateStatus") in ("Successful", None):
+                    break
+            except Exception:  # noqa: BLE001
+                pass
+            time.sleep(20)
+        try:
+            sch = boto3.client("scheduler").get_schedule(Name="justhodl-filing-activity-daily")
+            r.kv(fa_schedule=sch.get("ScheduleExpression"), fa_state=sch.get("State"))
+        except Exception as e:  # noqa: BLE001
+            r.warn("filing-activity schedule: " + str(e)[:200])
+        fa = None
+        for attempt in range(3):
+            res = lam.invoke(FunctionName=F2, InvocationType="RequestResponse", Payload=b"{}")
+            r.log("invoke %d: %s %s" % (attempt + 1, res.get("FunctionError"), res["Payload"].read().decode()[:400]))
+            try:
+                fa = json.loads(s3.get_object(Bucket=BUCKET, Key="data/filing-activity.json")["Body"].read())
+            except Exception as e:  # noqa: BLE001
+                r.warn("no output yet: %s" % e)
+                continue
+            c = fa.get("coverage") or {}
+            if c.get("quarters_read", 0) >= c.get("quarters_listed", 1):
+                break
+        if fa:
+            c = fa.get("coverage") or {}
+            r.ok("filing-activity %s quarters %s/%s months %d (%s to %s) failed %s" % (fa.get("version"), c.get("quarters_read"), c.get("quarters_listed"),
+                 len(fa.get("monthly") or []), fa.get("first_month"), fa.get("last_month"), c.get("failed")))
+            r.kv(fa_reading=fa.get("reading"), fa_sources=json.dumps(c.get("sources")))
+            cols = fa.get("columns") or []
+            for row in (fa.get("monthly") or [])[:2] + (fa.get("monthly") or [])[-4:]:
+                r.ok("fa month " + json.dumps(dict(zip(cols, row)))[:600])
+            r.ok("fa watch counts " + json.dumps(fa.get("watch_counts_92d")))
+            for k, v in (fa.get("watch") or {}).items():
+                r.ok("fa watch %s: %s" % (k, json.dumps(v[:3])))
+        else:
+            r.fail("filing-activity never published")
+
 
 if __name__ == "__main__":
     main()
