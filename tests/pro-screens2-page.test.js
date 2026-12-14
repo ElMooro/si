@@ -67,6 +67,11 @@ test('field formatting keeps the units', () => {
   assert.equal(P.fmtField(field('mcap'), 3520), '$3.52T');
   assert.equal(P.fmtField(field('mcap'), 12.3), '$12.3B');
   assert.equal(P.fmtField(field('pe'), null), '–');
+  assert.equal(P.axisLab(field('roe'), 100), '100%');
+  assert.equal(P.axisLab(field('ret_3m'), 20), '+20%');
+  assert.equal(P.axisLab(field('pe'), 31.62), '32×');
+  const lt = P.logTicks(Math.log10(4), Math.log10(300));
+  assert.deepEqual(lt.map(v => Math.round(Math.pow(10, v))), [5, 10, 20, 50, 100, 200]);
   const ticks = P.niceTicks(0, 97, 5);
   assert.ok(ticks.length >= 4 && ticks[0] === 0);
 });

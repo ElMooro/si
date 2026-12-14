@@ -14,6 +14,7 @@ Pictures are kept in the report (SHOT blocks). Nothing is written, nothing is in
 """
 from pathlib import Path
 import base64
+import gzip
 import importlib.util
 import json
 import re
@@ -52,7 +53,8 @@ def load(stem):
 
 def fetch(url):
     with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA, "Cache-Control": "no-cache"}), timeout=30) as resp:
-        return resp.read().decode("utf-8", "replace")
+        raw = resp.read()
+    return (gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw).decode("utf-8", "replace")
 
 
 def main():
@@ -154,8 +156,10 @@ def main():
             check(y.get("dots", 0) >= 1500, "every company of $500M or more: %s dots" % y.get("dots"))
             snap(page, "03-scatter-all")
             try:
+                page.query_selector("#ms-chart").scroll_into_view_if_needed()
+                page.wait_for_timeout(400)
                 box = page.query_selector("#ms-chart svg").bounding_box()
-                c = page.evaluate("() => { const c = [...document.querySelectorAll('#ms-chart circle')].pop(); const b = c.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; }")
+                c = page.evaluate("() => { const h = innerHeight; const cs = [...document.querySelectorAll('#ms-chart circle')].map(c => c.getBoundingClientRect()).filter(b => b.y > 60 && b.y + b.height < h - 10); const b = cs[cs.length - 1]; return [b.x + b.width / 2, b.y + b.height / 2]; }")
                 page.mouse.move(c[0], c[1])
                 page.wait_for_timeout(400)
                 y = look(page, "ms-table")

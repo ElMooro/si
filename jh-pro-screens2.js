@@ -100,7 +100,11 @@
   function axisRange(vals, logk) {
     var s = vals.filter(isNum).map(function (v) { return logk ? Math.log10(v) : v; }).sort(function (a, b) { return a - b; });
     if (!s.length) return [0, 1];
-    var lo = s.length > 40 ? quantile(s, 0.01) : s[0], hi = s.length > 40 ? quantile(s, 0.99) : s[s.length - 1];
+    var lo = s[0], hi = s[s.length - 1];
+    if (s.length > 40) {   // the middle 90% plus a quarter of its width each side; the few beyond are pinned to the edge
+      var a = quantile(s, 0.05), b = quantile(s, 0.95), w = b - a;
+      lo = Math.max(lo, a - w * 0.25); hi = Math.min(hi, b + w * 0.25);
+    }
     if (hi - lo < 1e-9) { lo -= 1; hi += 1; }
     var pad = (hi - lo) * 0.04;
     return [lo - pad, hi + pad];
@@ -111,6 +115,23 @@
     var out = [], v = Math.ceil(lo / step) * step;
     for (; v <= hi + 1e-9; v += step) out.push(+v.toFixed(10));
     return out;
+  }
+  /* ticks on a log axis at 1, 2 and 5 of each power of ten (lo, hi are log10 values) */
+  function logTicks(lo, hi) {
+    var out = [];
+    for (var k = Math.floor(lo); k <= Math.ceil(hi); k++) [1, 2, 5].forEach(function (m) { var v = Math.log10(m) + k; if (v >= lo && v <= hi) out.push(v); });
+    if (out.length > 8) out = out.filter(function (v) { return Math.abs(v - Math.round(v)) < 1e-9 || Math.abs(v - Math.round(v) - Math.log10(2)) < 1e-9; });
+    return out;
+  }
+  /* short axis label: whole numbers once the step allows */
+  function axisLab(f, v) {
+    if (!isNum(v)) return '';
+    var a = Math.abs(v), r = a >= 10 ? Math.round(v) : a >= 1 ? +v.toFixed(1) : +v.toFixed(2);
+    if (f.unit === '%') return (r > 0 && (f.id.indexOf('ret_') === 0 || f.id === 'pt_upside' || f.id.indexOf('growth') > 0) ? '+' : '') + r + '%';
+    if (f.unit === 'pp') return (r > 0 ? '+' : '') + r;
+    if (f.unit === 'x') return r + '×';
+    if (f.unit === '$B') return v >= 1000 ? '$' + +(v / 1000).toFixed(1) + 'T' : '$' + r + 'B';
+    return String(r);
   }
   function quadrantCounts(pts, mx, my) {
     var q = { tr: 0, tl: 0, br: 0, bl: 0 };
@@ -129,12 +150,12 @@
     var Y = function (v) { var k = (ty(v) - yr[0]) / (yr[1] - yr[0]); return T + h - Math.max(0, Math.min(1, k)) * h; };
     var out = function (p) { var a = (tx(p.x) - xr[0]) / (xr[1] - xr[0]), b = (ty(p.y) - yr[0]) / (yr[1] - yr[0]); return a < 0 || a > 1 || b < 0 || b > 1; };
     var s = '<svg class="ps-chart ps-scatter" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(yf.label + ' against ' + xf.label) + '">';
-    var lab = function (v, f, logk) { return logk ? fmtField(f, Math.pow(10, v)) : fmtField(f, v); };
-    niceTicks(xr[0], xr[1], W < 600 ? 4 : 7).forEach(function (v) {
+    var lab = function (v, f, logk) { return axisLab(f, logk ? Math.pow(10, v) : v); };
+    (opt.xlog ? logTicks(xr[0], xr[1]) : niceTicks(xr[0], xr[1], W < 600 ? 4 : 7)).forEach(function (v) {
       var xx = L + (v - xr[0]) / (xr[1] - xr[0]) * w;
       s += '<line x1="' + xx.toFixed(1) + '" x2="' + xx.toFixed(1) + '" y1="' + T + '" y2="' + (T + h) + '" stroke="' + COL.grid + '"/><text class="ps-ax" x="' + xx.toFixed(1) + '" y="' + (T + h + 15) + '" text-anchor="middle">' + esc(lab(v, xf, opt.xlog)) + '</text>';
     });
-    niceTicks(yr[0], yr[1], 6).forEach(function (v) {
+    (opt.ylog ? logTicks(yr[0], yr[1]) : niceTicks(yr[0], yr[1], 6)).forEach(function (v) {
       var yy = T + h - (v - yr[0]) / (yr[1] - yr[0]) * h;
       s += '<line x1="' + L + '" x2="' + (L + w) + '" y1="' + yy.toFixed(1) + '" y2="' + yy.toFixed(1) + '" stroke="' + COL.grid + '"/><text class="ps-ax" x="' + (L - 6) + '" y="' + (yy + 4).toFixed(1) + '" text-anchor="end">' + esc(lab(v, yf, opt.ylog)) + '</text>';
     });
@@ -331,7 +352,7 @@
     var h = '<div class="ps-scroll"><table class="ps-t"><thead><tr><th class="l">High</th><th class="l">Low</th><th class="l" style="min-width:180px">Depth</th><th>Days down</th><th class="l">Back at the high</th><th>Days to recover</th></tr></thead><tbody>';
     dec.forEach(function (e) {
       var wpx = Math.round(Math.abs(e.depth) / Math.abs(worst) * 150), bear = e.depth <= -20;
-      h += '<tr><td class="l">' + day(e.high) + '</td><td class="l">' + day(e.low) + '</td><td class="l"><span class="ps-ddbar" style="width:' + wpx + 'px;background:' + (bear ? COL.bad : '#c98a5a') + '"></span> ' + e.depth + '%' + (bear ? ' <span class="ps-chip">bear market</span>' : '') + '</td><td>' + num(e.down_days, 0) + '</td>' +
+      h += '<tr><td class="l">' + day(e.high) + '</td><td class="l">' + day(e.low) + '</td><td class="l"><span class="ps-ddbar" style="width:' + wpx + 'px;background:' + (bear ? COL.bad : '#c98a5a') + '"></span> ' + e.depth.toFixed(1) + '%' + (bear ? ' <span class="ps-chip">bear market</span>' : '') + '</td><td>' + num(e.down_days, 0) + '</td>' +
            '<td class="l">' + (e.recovered ? day(e.recovered) : '<b class="ps-bad">not yet</b>') + '</td><td>' + (e.up_days != null ? num(e.up_days, 0) : '–') + '</td></tr>';
     });
     return h + '</tbody></table></div>';
@@ -388,7 +409,7 @@
   function riskTable(D, win) {
     var list = (D.assets || []).filter(function (a) { var r = (a.risk || {})[win]; return r && isNum(r.ret); });
     var spx = list.filter(function (a) { return a.sym === 'SPY'; }), rest = list.filter(function (a) { return a.sym !== 'SPY'; });
-    rest.sort(function (a, b) { return (b.risk[win].ratio == null ? -1e9 : b.risk[win].ratio) - (a.risk[win].ratio == null ? -1e9 : a.risk[win].ratio); });
+    rest.sort(function (a, b) { return b.risk[win].ret - a.risk[win].ret; });
     var h = '<div class="ps-scroll"><table class="ps-t"><thead><tr><th class="l">Asset</th><th>Return a year</th><th>Volatility</th><th>Return per unit of swing</th><th>Worst drawdown in the window</th></tr></thead><tbody>';
     spx.concat(rest).forEach(function (a) {
       var r = a.risk[win];
@@ -429,7 +450,8 @@
     var mx = Math.max(10, Math.max.apply(null, yrs.map(function (y) { return Math.max(y[2], y[3]); })));
     var y0 = T + h / 2, bw = w / yrs.length;
     var s = '<svg class="ps-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="days of 1% or more each year">';
-    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y0 + '" y2="' + y0 + '" stroke="#4a4535"/><text class="ps-ax" x="' + (L - 4) + '" y="' + (T + 8) + '" text-anchor="end">' + mx + '</text><text class="ps-ax" x="' + (L - 4) + '" y="' + (T + h) + '" text-anchor="end">' + mx + '</text>';
+    s += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y0 + '" y2="' + y0 + '" stroke="#4a4535"/><text class="ps-ax" x="' + (L - 4) + '" y="' + (T + 8) + '" text-anchor="end">' + mx + '</text><text class="ps-ax" x="' + (L - 4) + '" y="' + (T + h) + '" text-anchor="end">' + mx + '</text>' +
+         '<text class="ps-ax" x="' + (L + 4) + '" y="' + (T + 8) + '">days up</text><text class="ps-ax" x="' + (L + 4) + '" y="' + (T + h) + '">days down</text>';
     yrs.forEach(function (y, i) {
       var x = L + i * bw + 1, bwi = Math.max(2, bw - 2), u1 = y[2] / mx * h / 2, d1 = y[3] / mx * h / 2, u2 = y[4] / mx * h / 2, d2 = y[5] / mx * h / 2;
       s += '<rect x="' + x.toFixed(1) + '" y="' + (y0 - u1).toFixed(1) + '" width="' + bwi.toFixed(1) + '" height="' + u1.toFixed(1) + '" fill="' + COL.good + '" fill-opacity=".45"><title>' + y[0] + ': ' + y[2] + ' days up 1% or more, ' + y[4] + ' up 2% or more</title></rect>';
@@ -479,14 +501,24 @@
         var b = svg.getBoundingClientRect(), px = (e.clientX - b.left) / b.width * view[0], py = (e.clientY - b.top) / b.height * view[1];
         return nearest(coords, px, py, 16);
       };
+      var tapped = null;
+      var showTip = function (p) {
+        var xf = fieldById(D, st.x), yf = fieldById(D, st.y);
+        $('ms-tip').innerHTML = p ? '<b>' + esc(p.t) + '</b> ' + esc(p.name || '') + ' · ' + esc(p.industry || p.sector) + ' · ' + esc(xf.label) + ' <b>' + fmtField(xf, p.x) + '</b> · ' + esc(yf.label) + ' <b>' + fmtField(yf, p.y) + '</b> · ' + fmtField({ id: 'mcap', unit: '$B' }, p.m) + (p.lead ? ' · industry leader' : '') + (tapped === p.t ? ' · tap again for its chart' : '') : 'Point at a dot for its numbers; a click opens its chart.';
+      };
       doc.addEventListener('mousemove', function (e) {
         if (!D || !e.target.closest || !e.target.closest('#ms-chart')) return;
-        var p = pointAt(e), xf = fieldById(D, st.x), yf = fieldById(D, st.y);
-        $('ms-tip').innerHTML = p ? '<b>' + esc(p.t) + '</b> ' + esc(p.name || '') + ' · ' + esc(p.industry || p.sector) + ' · ' + esc(xf.label) + ' <b>' + fmtField(xf, p.x) + '</b> · ' + esc(yf.label) + ' <b>' + fmtField(yf, p.y) + '</b> · ' + fmtField({ id: 'mcap', unit: '$B' }, p.m) + (p.lead ? ' · industry leader' : '') : 'Point at a dot for its numbers; a click opens its chart.';
+        showTip(pointAt(e));
       });
       doc.addEventListener('click', function (e) {
         if (!D || !e.target.closest) return;
-        if (e.target.closest('#ms-chart')) { var p = pointAt(e); if (p) win.location.href = chartHref(p.t); return; }
+        if (e.target.closest('#ms-chart')) {
+          var p = pointAt(e);
+          if (!p) return;
+          var touch = win.matchMedia && win.matchMedia('(hover: none)').matches;
+          if (touch && tapped !== p.t) { tapped = p.t; showTip(p); return; }   // a phone has no hover: the first tap shows the numbers
+          win.location.href = chartHref(p.t); return;
+        }
         var t = e.target.closest('[data-ms-preset],[data-ms-uni],[data-ms-sec],#ms-xlog,#ms-ylog,#ms-size,#ms-med,#ms-more,#ms-swap'); if (!t) return;
         if (t.hasAttribute('data-ms-preset')) {
           var pr = (D.presets || []).filter(function (p) { return p.id === t.getAttribute('data-ms-preset'); })[0];
@@ -531,7 +563,7 @@
         var s2 = ((H2 || {}).series || {})[sd.asset];
         $('dd-yc').innerHTML = s2 ? yearChangeSvg(s2.yc, { width: width(box), from: sd.from }) : '';
         var d = a.dd;
-        $('dd-uw-note').innerHTML = d ? esc(a.name) + ' is ' + (d.now > -0.05 ? '<b>at a record close</b>' : '<b>' + pct(d.now) + '</b> below its high of ' + day(d.high_day)) + '. Its worst since ' + Math.max(sd.asset === 'BTCUSD' ? 2014 : 1996, +String(a.from || '1996').slice(0, 4)) + ' was <b>' + pct(d.worst) + '</b>, from ' + day(d.worst_high) + ' to ' + day(d.worst_low) + (d.worst_recovered ? ', regained ' + day(d.worst_recovered) + '.' : ', not yet regained.') + (a.carried_to ? ' Before ' + day(a.carried_to) + ' the line follows ' + esc(a.carried_with) + '.' : '') : '';
+        $('dd-uw-note').innerHTML = d ? esc(a.name) + ' is ' + (d.now > -0.05 ? '<b>at a record close</b>' : '<b>' + pct(d.now) + '</b> below its high of ' + day(d.high_day)) + '. Its worst since ' + Math.max(sd.asset === 'BTCUSD' ? 2014 : 1996, +String(a.from || '1996').slice(0, 4)) + ' was <b>' + pct(d.worst) + '</b>, from ' + day(d.worst_high) + ' to ' + day(d.worst_low) + (d.worst_recovered ? ', regained ' + day(d.worst_recovered) + '.' : ', not yet regained.') + (a.carried_to && a.carried_to > '1996' ? ' Before ' + day(a.carried_to) + ' the line follows ' + esc(a.carried_with) + '.' : '') : '';
       };
       var drawAll = function () {
         $('dd-tiles').innerHTML = ddTiles(D);
@@ -575,7 +607,7 @@
     }
   }
 
-  return { VERSION: VERSION, fmtField: fmtField, scatterPoints: scatterPoints, axisRange: axisRange, niceTicks: niceTicks, quadrantCounts: quadrantCounts,
+  return { VERSION: VERSION, fmtField: fmtField, axisLab: axisLab, logTicks: logTicks, scatterPoints: scatterPoints, axisRange: axisRange, niceTicks: niceTicks, quadrantCounts: quadrantCounts,
            scatterSvg: scatterSvg, nearest: nearest, fieldOptions: fieldOptions, sectorLegend: sectorLegend, sectorMedianTable: sectorMedianTable,
            scatterTable: scatterTable, median: median, underwaterSvg: underwaterSvg, yearChangeSvg: yearChangeSvg, ddTiles: ddTiles,
            declineTable: declineTable, ddBoard: ddBoard, riskSvg: riskSvg, riskTable: riskTable, movesSvg: movesSvg, bigDaysSvg: bigDaysSvg, mount: mount };
