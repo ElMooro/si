@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Scatter · Every Stock on Any Two Measures, S&amp;P 500 and Sector Medians · JustHodl.AI</title>
+<meta name="description" content="Every US stock worth $500 million or more plotted on any two of 32 measures: valuation, quality, growth, returns, trend and risk, sized by market value and coloured by sector, with the S&amp;P 500 and each sector's median marked.">
+<meta name="jh-primary-engine" content="justhodl-market-scatter">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🔭</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261214a">
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Market scatter</h1>
+    <p class="subtitle">Every US stock worth $500 million or more on any two measures at once, so thousands of companies can be taken in at a glance: cheap and profitable, fast growing and still reasonably priced, near the high and still rising. Each dot is a company, sized by market value and coloured by sector. The gold diamond is the S&amp;P 500 and the squares are the sector medians. A click on a dot opens its chart.</p>
+    <nav class="crumbs">
+      <a href="/drawdowns.html">drawdowns and risk</a>
+      <a href="/valuations.html">valuations</a>
+      <a href="/index-movers.html">index movers</a>
+      <a href="/sectors.html">sectors</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ps-status" id="ps-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-scatter" data-jh-sec="1">
+    <h2>Scatter <span class="sub">pick a ready-made view, or any two measures</span></h2>
+    <div class="ps-row" data-jh-chrome="1"><span class="ps-lbl">Views</span><span id="ms-presets" style="display:contents"></span></div>
+    <div class="ps-row" data-jh-chrome="1">
+      <span class="ps-lbl">Across</span><select class="ps-btn" id="ms-x" aria-label="measure across"></select><button type="button" class="ps-btn" id="ms-xlog" aria-pressed="false">log</button>
+      <span class="ps-lbl">Up</span><select class="ps-btn" id="ms-y" aria-label="measure up"></select><button type="button" class="ps-btn" id="ms-ylog" aria-pressed="false">log</button>
+      <button type="button" class="ps-btn" id="ms-swap" title="swap the two measures">swap</button>
+    </div>
+    <div class="ps-row" data-jh-chrome="1">
+      <span class="ps-lbl">Companies</span>
+      <button type="button" class="ps-btn" data-ms-uni="sp" aria-pressed="true">S&amp;P 500</button>
+      <button type="button" class="ps-btn" data-ms-uni="lead" aria-pressed="false">Industry leaders</button>
+      <button type="button" class="ps-btn" data-ms-uni="all" aria-pressed="false">All $500M+</button>
+      <span class="ps-lbl" style="margin-left:10px">Show</span>
+      <button type="button" class="ps-btn" id="ms-size" aria-pressed="true">size by value</button>
+      <button type="button" class="ps-btn" id="ms-med" aria-pressed="true">sector medians</button>
+      <input class="ps-btn" id="ms-q" type="search" placeholder="find a symbol" aria-label="find a symbol">
+    </div>
+    <div class="ps-row" id="ms-legend" data-jh-chrome="1"></div>
+    <div class="ps-chartwrap" id="ms-chart" data-jh-chrome="1"></div>
+    <div class="ps-tip" id="ms-tip" data-jh-chrome="1"></div>
+    <p class="ps-note" id="ms-read" data-jh-chrome="1"></p>
+  </section>
+  <section id="s-sectors" data-jh-sec="2">
+    <h2>Sector medians <span class="sub">S&amp;P 500 members, highest on the measure up first</span></h2>
+    <div id="ms-sectors" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-table" data-jh-sec="3">
+    <h2>Companies plotted <span class="sub" id="ms-count"></span></h2>
+    <div id="ms-table" data-jh-chrome="1"></div>
+    <div class="ps-row" style="margin-top:8px" data-jh-chrome="1"><button type="button" class="ps-btn" id="ms-more">show more</button></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="9">
+    <h2>Method and sources</h2>
+    <div id="ps-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-pro-screens2.js?v=20261214a"></script>
+<script>
+  (function () { if (window.JHProScreens2) window.JHProScreens2.mount(window, 'market-scatter'); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

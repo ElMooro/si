@@ -27,16 +27,19 @@ import urllib.parse
 import urllib.request
 
 import ar_core as A
+import ar_risk as R
 import ar_universe as U
 
 ENGINE = "justhodl-asset-returns"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/asset-returns.json"
 DOC_HIST = "data/asset-returns/history.json"
 FX = "data/fx-matrix.json"
 FX_HIST = "data/fx-matrix/history.json"
 STATE = "data/asset-returns/_state.json"
+RISK = "data/asset-risk.json"
+RISK_HIST = "data/asset-risk/history.json"
 BANK = "asset-returns-bank/"
 UA = "JustHodl-AssetReturns/1.0"
 WINDOWS = [("1990-01-01", "2001-12-31"), ("2002-01-01", "2013-12-31"), ("2014-01-01", None)]
@@ -243,6 +246,61 @@ def _annualised(long, first_year):
     return {"since": a[0][:4], "pct": round(((long[-1][1] / a[1]) ** (1 / yrs) - 1) * 100, 2)}
 
 
+def build_risk(series, bases, today):
+    """drawdowns and risk against return for every asset (data/asset-risk.json), the weekly drawdown line of each since
+    1996 (data/asset-risk/history.json), and for the S&P 500 every decline of 10% or more and how its daily moves spread."""
+    newest = max(s[-1][0] for s in series.values() if s)
+    rows, lines = [], {}
+    spx_long = None
+    for sym, name, group, back in U.ASSETS:
+        s = series.get(sym) or []
+        if len(s) < 30 or group == "Volatility":
+            continue
+        long, carried = s, None
+        if back and series.get(back):
+            long, carried = A.splice(s, series[back])
+        since = "%d-01-01" % max(1996, U.QUILT_FROM.get(sym, 1996))
+        sm = R.summary(long, since=since)
+        if not sm:
+            continue
+        stale = (date.fromisoformat(newest) - date.fromisoformat(s[-1][0])).days > STALE_DAYS
+        rows.append({"sym": sym, "name": name, "group": group, "basis": bases.get(sym), "date": s[-1][0], "stale": stale,
+                     "from": long[0][0], "carried_to": carried, "carried_with": back if carried else None, "dd": sm,
+                     "risk": {k: R.window_risk(long, y) for k, y in (("1y", 1), ("3y", 3), ("5y", 5), ("10y", 10))}})
+        lines[sym] = (name, R.weekly(R.underwater(long, since=since)))
+        if sym == "SPY":
+            spx_long = long
+    spx = [x for x in rows if x["sym"] == "SPY"]
+    rest = sorted([x for x in rows if x["sym"] != "SPY"], key=lambda x: x["dd"]["now"], reverse=True)
+    spx_block = None
+    if spx_long:
+        spx_block = {"declines": R.declines(spx_long, 10.0), "moves": R.move_profile(spx_long),
+                     "note": "The S&P 500 with dividends reinvested (SPY total return; the index itself before the fund's history). "
+                             "A decline runs from a high to the lowest close before the next new high; 10% or more is usually called a correction, 20% or more a bear market."}
+    doc = {"engine": ENGINE, "version": VERSION, "generated": today, "as_of": newest, "stocks_as_of": (series.get("SPY") or [[newest]])[-1][0],
+           "source": SOURCE, "assets": spx + rest, "spx": spx_block,
+           "notes": ["Drawdown is the last close against the highest close before it; the high counts the whole history the bank holds.",
+                     "Worst since 1996 is the deepest drawdown measured on daily closes from 1996 on (Bitcoin from 2014), with the day it began, the low and the day the high was regained.",
+                     "Return and volatility are yearly rates over the window; return per unit of swing is the return divided by the volatility (no cash rate taken off).",
+                     "Funds count their dividends where the dividend-adjusted closes are served; years before a fund existed follow the index or future named beside it."]}
+    # one week calendar for every line (the Monday of each week), each line a start position and its values
+    wk = lambda d: (date.fromisoformat(d) - timedelta(days=date.fromisoformat(d).weekday())).isoformat()
+    weeks = sorted({wk(d) for _, pts in lines.values() for d, _ in pts})
+    at = {w: i for i, w in enumerate(weeks)}
+    packed = {}
+    for sym, (name, pts) in lines.items():
+        if not pts:
+            continue
+        i0 = at[wk(pts[0][0])]
+        vals = [None] * (at[wk(pts[-1][0])] - i0 + 1)
+        for d, v in pts:
+            vals[at[wk(d)] - i0] = round(v, 1)
+        packed[sym] = {"name": name, "i0": i0, "v": vals}
+    hist = {"engine": ENGINE, "generated": today, "as_of": newest, "weeks": weeks, "series": packed,
+            "note": "Weekly drawdown from the running high, in percent, last close of each week since 1996; weeks are the Monday of each week, i0 is a line's first week."}
+    return doc, hist
+
+
 def build_fx(series, today):
     usd = {}
     meta = {}
@@ -327,16 +385,20 @@ def lambda_handler(event=None, context=None):
             series[sym], bases[sym], notes[sym] = s, basis, note
     doc, hist = build_assets(series, bases, today)
     fx, fxh = build_fx(series, today)
+    risk, riskh = build_risk(series, bases, today)
     missing = [s for s in syms if not series.get(s)]
     doc["missing"] = missing
     fx["missing"] = [s for s in missing if any(s == p for _, p, _, _ in U.CURRENCIES)]
     put_json(client, DOC_HIST, hist, max_age=3600)
     put_json(client, FX_HIST, fxh, max_age=3600)
+    put_json(client, RISK_HIST, riskh, gz=True, max_age=3600)
     put_json(client, DOC, doc)
     put_json(client, FX, fx)
+    put_json(client, RISK, risk)
     state = {"engine": ENGINE, "version": VERSION, "at": today, "seconds": round(time.time() - t0, 1),
              "symbols": len(syms), "served": len(syms) - len(missing), "missing": missing,
              "bases": {k: v for k, v in bases.items() if v}, "notes": notes, "as_of": doc["as_of"], "fx_as_of": fx["as_of"]}
     put_json(client, STATE, state)
-    return {"ok": True, "as_of": doc["as_of"], "assets": len(doc["assets"]), "currencies": len(fx["currencies"]),
+    return {"ok": True, "as_of": doc["as_of"], "assets": len(doc["assets"]), "currencies": len(fx["currencies"]), "risk_assets": len(risk["assets"]),
+            "spx_declines": len((risk.get("spx") or {}).get("declines") or []),
             "missing": missing, "seconds": state["seconds"]}

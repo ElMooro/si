@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drawdowns and Risk · Every S&amp;P 500 Decline Since 1996, Distance From Highs, Risk Against Return · JustHodl.AI</title>
+<meta name="description" content="How far every asset class sits below its high, every S&amp;P 500 decline of 10% or more since 1996 and how long it took to recover, risk against return over 1 to 10 years, and how unusual each day's move is.">
+<meta name="jh-primary-engine" content="justhodl-asset-returns">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🌊</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261214a">
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Drawdowns and risk</h1>
+    <p class="subtitle">How deep the falls have been and how long the climbs back took. The S&amp;P 500 comes first: how far it is below its high, every decline of 10% or more since 1996, and how unusual the last day's move was. Then every asset class side by side, and the return each one has paid for the swings it put you through.</p>
+    <nav class="crumbs">
+      <a href="/asset-returns.html">cross-asset returns</a>
+      <a href="/market-scatter.html">market scatter</a>
+      <a href="/crisis-score.html">crisis score</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ps-status" id="ps-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-now" data-jh-sec="1">
+    <div class="ps-tiles" id="dd-tiles" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-uw" data-jh-sec="2">
+    <h2><span id="dd-uw-title">S&amp;P 500 below its high</span> <span class="sub">weekly closes, and the change from a year before</span></h2>
+    <div class="ps-row" data-jh-chrome="1"><span class="ps-lbl">Asset</span><select class="ps-btn" id="dd-pick" aria-label="asset"></select><span id="dd-spans" style="display:contents"></span></div>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="dd-uw"></div><div id="dd-yc"></div></div>
+    <p class="ps-note" id="dd-uw-note" data-jh-chrome="1" style="margin-top:8px"></p>
+  </section>
+  <section id="s-declines" data-jh-sec="3">
+    <h2>Every S&amp;P 500 decline of 10% or more since 1996 <span class="sub">calendar days from the high to the low, and back to the high</span></h2>
+    <div class="ps-row" data-jh-chrome="1"><button type="button" class="ps-btn" data-dd-sort="date" aria-pressed="true">Newest first</button><button type="button" class="ps-btn" data-dd-sort="depth" aria-pressed="false">Deepest first</button></div>
+    <div id="dd-declines" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-board" data-jh-sec="4">
+    <h2>Every asset below its high <span class="sub">dark bar: below its high now · light bar: its worst since 1996 · a click on a name draws it above</span></h2>
+    <div class="ps-row" id="dd-groups" data-jh-chrome="1"></div>
+    <div id="dd-board" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-risk" data-jh-sec="5">
+    <h2>Risk against return <span class="sub">yearly rates · the dashed line is the S&amp;P 500's return for each point of swing; above it paid more</span></h2>
+    <div class="ps-row" id="dd-wins" data-jh-chrome="1"></div>
+    <div class="ps-chartwrap" id="dd-risk" data-jh-chrome="1"></div>
+    <div id="dd-risk-table" style="margin-top:10px" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-moves" data-jh-sec="6">
+    <h2>How unusual was the last day? <span class="sub">S&amp;P 500 daily moves since 1996</span></h2>
+    <div class="ps-chartwrap" id="dd-moves" data-jh-chrome="1"></div>
+    <p class="ps-note" id="dd-moves-note" data-jh-chrome="1" style="margin-top:8px"></p>
+    <h3 class="ps-h4" style="margin-top:14px">Days of 1% or more each year <span class="ps-dim">(dark: 2% or more · * year to date)</span></h3>
+    <div class="ps-chartwrap" id="dd-big" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="9">
+    <h2>Method and sources</h2>
+    <div id="ps-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-pro-screens2.js?v=20261214a"></script>
+<script>
+  (function () { if (window.JHProScreens2) window.JHProScreens2.mount(window, 'drawdowns'); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
