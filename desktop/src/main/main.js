@@ -763,6 +763,7 @@ app.whenReady().then(() => {
     global.jhTest = {
       tabs: () => tabs.state(),
       tabUrl: (id) => { const t = tabs.get(id); return t && t.view.webContents.getURL(); },
+      closeTab: (id) => tabs.close(id),
       execInTab: (id, js) => { const t = tabs.get(id); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
       capture: async (id) => { const t = tabs.get(id); if (!t) return null; const img = await t.view.webContents.capturePage(); return img.toPNG().toString('base64'); },
       captureWindow: async () => {

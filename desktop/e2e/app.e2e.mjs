@@ -26,7 +26,8 @@ async function until(fn, ms, every = 500) {
   const end = Date.now() + ms;
   let last;
   while (Date.now() < end) {
-    try { last = await fn(); if (last) return last; } catch (e) { last = undefined; }
+    // A call that never answers (a busy page) must not outlast the wait itself.
+    try { last = await Promise.race([fn(), sleep(Math.max(1000, end - Date.now()))]); if (last) return last; } catch (e) { last = undefined; }
     await sleep(every);
   }
   return last;
@@ -189,6 +190,9 @@ try {
     if (st && !st.failed) bad.splice(bad.indexOf(b), 1);
   }
   check(`all ${menuPages.length} pages in the menu load`, bad.length === 0, bad);
+  // Close the menu pages again: dozens of open pages slow a small test machine down for the checks that follow.
+  for (const x of (await T((t) => t.tabs())).tabs) if (!x.pinned && x.id !== 'chart') await T((t, id) => t.closeTab(id), x.id).catch(() => {});
+  await sleep(1500);
 
   // ---- chart tabs: a second ticker in its own tab, layouts, the reversal radar, volume in a change view ----
   await T((t) => t.newChartTab('NVDA'));
