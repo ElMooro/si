@@ -67,7 +67,7 @@ html.jhds :where(hr) { border: 0; border-top: 1px solid var(--jhds-line); }
 html.jhds :where(small, .sub, .note, .muted, .dim, .meta, .caption, .hint) { color: var(--jhds-tx2); }
 
 /* ── panels and cards: one surface, rounded, hairline border ── */
-html.jhds :where(.card, .panel, .stat-card, .kpi, .metric, .tile, .box, .module, .widget, .section-card, .chart-card, .tbl-card) {
+html.jhds :where(.card, .panel, .stat-card, .kpi, .metric, .module, .widget, .section-card, .chart-card, .tbl-card) {
   background-color: var(--jhds-s1);
   border-color: var(--jhds-line);
   border-radius: 8px;

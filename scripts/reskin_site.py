@@ -114,7 +114,8 @@ def hex_to_rgb(hs):
     return int(hs[0:2], 16), int(hs[2:4], 16), int(hs[4:6], 16), hs[6:8]
 
 
-RE_HEX = re.compile(r"#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b")
+# (?<!&): "&#9881;" / "&#128202;" are HTML character references, not colours (v4 found a gear icon turned into text)
+RE_HEX = re.compile(r"(?<![&\w])#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b")
 RE_FN = re.compile(r"\b(rgba?|hsla?)\(\s*([^)]{3,60})\)")
 
 
@@ -167,7 +168,7 @@ WARM_FIX = {"0c0b09": "0b0c0e", "12110c": "111318", "17150e": "15181f", "1b1a15"
             "2a2618": "1c2029", "2b2820": "262a35", "3a3628": "323642", "4a463a": "4a4e5a", "5b5546": "4a4e5a",
             "6a6455": "6a6e7a", "7d7663": "787b86", "8a836f": "8b8f9a", "8d8672": "8b8f9a", "b5ad99": "a9adb7",
             "d8d1bf": "c8cbd3", "e8e2d4": "dfe2e8"}
-RE_WARM = re.compile(r"#(" + "|".join(WARM_FIX) + r")\b", re.I)
+RE_WARM = re.compile(r"(?<![&\w])#(" + "|".join(WARM_FIX) + r")\b", re.I)
 
 
 def warm_fix(s):
