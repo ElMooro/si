@@ -60,6 +60,9 @@
       ".jhv-red{background:" + RED + "!important;color:#fff!important;border-radius:3px}" +
       ".jhv-yellow{background:" + YEL + "!important;color:#000!important;border-radius:3px}" +
       "#menu .irow.jhv-gone{display:none!important}" +
+      /* Khalid (Dec 14 2026, 16:56 UTC): "The red tag on indicators isnt really alligned with the indicators perfectly". The drop-down rows
+         stretch their items (align-items:stretch), so the fixed-size dot sat at the top of the row; it is centred on the row now. */
+      "#menu .irow>.jhv-tag,#indlist .irow>.jhv-tag,#jhv-menu .row>.jhv-tag{align-self:center;margin-top:0;margin-bottom:0}" +
       "#menu .jhv-note{padding:5px 12px;color:#787b86;font-size:11px;cursor:pointer}#menu .jhv-note b{color:" + RED + "}#menu .jhv-note:hover{color:#d1d4dc}" +
       "#indlist .irow .jhv-tag{float:right;margin-top:3px}" +
       "#tfbar #btn-vip{color:var(--fg,#d1d4dc);border-color:" + RED + "}" +

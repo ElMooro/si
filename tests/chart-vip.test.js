@@ -62,3 +62,8 @@ test('red ones leave the Indicators drop-down and the VIP button sits right afte
 });
 
 test('no made-up numbers', () => { assert.ok(!/Math\.random/.test(V)); });
+
+test('the tag dot is centred on its indicator row (Khalid, Dec 14 16:56 UTC: "isnt really alligned")', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'jh-chart-vip.js'), 'utf8');
+  assert.ok(src.includes('#menu .irow>.jhv-tag,#indlist .irow>.jhv-tag,#jhv-menu .row>.jhv-tag{align-self:center;margin-top:0;margin-bottom:0}'));
+});
