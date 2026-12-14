@@ -38,7 +38,7 @@ import time
 import zipfile
 
 ENGINE = "justhodl-insider-history"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 RAW = "sec-datasets/raw/insiders/"
 MANIFEST = "data/warm/sec-datasets/manifest.json"
@@ -200,6 +200,16 @@ def transactions_from_zip(zbytes):
         own = owners.get(acc) or ("", "", "other")
         yield (d, "B" if code == "P" else "S", val, sh, sub[1], sub[2], sub[3], own[0] or own[1], own[1], own[2],
                sub[4], sub[0])
+
+
+def _feed_keep(r, after):
+    """Cheap first filter on a banked feed row: a dict, a buy or a sale, filed after `after`."""
+    if not isinstance(r, dict):
+        return False
+    tt = (r.get("transactionType") or "").upper().strip()
+    if not (tt == "P" or tt == "S" or tt.startswith("P-") or tt.startswith("S-")):
+        return False
+    return (r.get("filingDate") or "")[:10] > after
 
 
 def transactions_from_feed(days_rows, after):
@@ -576,7 +586,8 @@ def stock_docs(merged, now, sp500):
 # ─────────────────────────────── S3 and the run ───────────────────────────────
 def _s3():
     import boto3
-    return boto3.client("s3")
+    from botocore.config import Config
+    return boto3.client("s3", config=Config(max_pool_connections=32, retries={"max_attempts": 4, "mode": "standard"}))
 
 
 def get_json(s3, key, gz=False):
@@ -652,16 +663,39 @@ def lambda_handler(event=None, context=None):
     last_period = max((files[n].get("period") or "" for n in done), default="")
     feed_info = None
     if last_period:
-        try:
-            import fmp_bank
-            days = fmp_bank.walker_days(FEED, days=FEED_DAYS)
-        except Exception as e:  # noqa: BLE001
-            days, feed_info = [], {"error": str(e)[:160]}
-        banked = sorted(d for d, rows in days if d > last_period)
-        part = aggregate(transactions_from_feed(days, last_period), recent_from)
+        # the banked Form 4 feed, one day at a time (the whole feed is ~10,000 rows a day; 130 days held at once ran the
+        # function out of memory in 1.0.1), keeping only buys and sales filed after the newest quarter
+        banked, feed_err = [], None
+        span = (now.date() - date.fromisoformat(last_period[:10])).days + 3
+
+        def feed_days():
+            nonlocal feed_err
+            try:
+                import fmp_bank
+            except Exception as e:  # noqa: BLE001
+                feed_err = str(e)[:160]
+                return
+            for i in range(min(FEED_DAYS, max(span, 1))):
+                day = (now.date() - timedelta(days=i)).isoformat()
+                try:
+                    rows = fmp_bank.walker(FEED, day=day)
+                except Exception as e:  # noqa: BLE001
+                    feed_err = str(e)[:160]
+                    continue
+                if isinstance(rows, list) and rows:
+                    kept = [r for r in rows if _feed_keep(r, last_period)]
+                    del rows
+                    if day > last_period:
+                        banked.append(day)
+                    yield day, kept
+
+        part = aggregate(transactions_from_feed(feed_days(), last_period), recent_from)
         merge_into(acc, part)
-        feed_info = feed_info or {"after": last_period, "days_banked": len(banked), "first_day": banked[0] if banked else None,
-                                  "last_day": banked[-1] if banked else None, "lines": part["lines"]}
+        banked.sort()
+        feed_info = {"after": last_period, "days_banked": len(banked), "first_day": banked[0] if banked else None,
+                     "last_day": banked[-1] if banked else None, "lines": part["lines"]}
+        if feed_err:
+            feed_info["error"] = feed_err
     merged = acc
     sp500 = sp500_members(get_json(s3, SP500))
     coverage = {"quarters_listed": len(names), "quarters_read": len(done), "read_this_run": read_now, "failed": failed,
@@ -677,17 +711,27 @@ def lambda_handler(event=None, context=None):
                                       "first_quarter"],
                           "rows": rows, "source": SOURCE_LINK})
     hashes = state.get("ticker_hashes") or {}
-    written = 0
+    todo = []
     for sym, d in docs.items():
         h = hashlib.md5(json.dumps(d, sort_keys=True, default=str).encode()).hexdigest()[:16]
-        if hashes.get(sym) == h:
-            continue
+        if hashes.get(sym) != h:
+            todo.append((sym, h, d))
+    written = 0
+
+    def put_one(item):
+        sym, h, d = item
         if time.time() - t0 > budget:
-            break
+            return None
         d["generated_at"] = doc["generated_at"]
         put_json(s3, TKEY % sym, d)
-        hashes[sym] = h
-        written += 1
+        return sym, h
+
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=24) as pool:      # ~13,700 company files on a first run
+        for done_one in pool.map(put_one, todo):
+            if done_one:
+                hashes[done_one[0]] = done_one[1]
+                written += 1
     state.update({"engine": ENGINE, "version": VERSION, "updated_at": now.isoformat(timespec="seconds"),
                   "quarters": qstate, "ticker_hashes": hashes, "feed": feed_info})
     put_json(s3, STATE, state, cache="no-cache")
