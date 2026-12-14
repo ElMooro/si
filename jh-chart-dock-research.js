@@ -1082,7 +1082,9 @@
       tile("Coins per 1,000 shares", fin(X.shares) && X.shares > 0 && Object.keys(e.holdings).length === 1 ? num(1000 * e.holdings[Object.keys(e.holdings)[0]] / X.shares, 3) : DASH, "", "Coins held divided by shares outstanding (market cap over price)") +
       tile("Share of all coins", Object.keys(e.supply_pct || {}).map(function (c) { return num(e.supply_pct[c], 3) + "%"; }).join(" · ") || DASH, "", "Its coins as a share of the coin's whole supply") + "</div></div>";
     // the other treasury companies
-    var P = (X.treasPeers || []).filter(function (p) { return p.M; });
+    // a market cap under a tenth of the coins is almost always a wrong share count at the data vendor, so those rows are left out
+    var odd = (X.treasPeers || []).filter(function (p) { return p.M && p.t !== t && p.M.mnav < 0.1; });
+    var P = (X.treasPeers || []).filter(function (p) { return p.M && (p.t === t || p.M.mnav >= 0.1); });
     if (P.length) {
       h += "<h4>Against the other crypto treasury companies</h4><div class=dr-scroll><table class=dr-t><tr><th>Company</th><th>Crypto held</th><th>Worth</th><th>Market cap</th><th>mNAV</th><th></th></tr>";
       P.forEach(function (p) {
@@ -1098,7 +1100,8 @@
       var first = null; hist.forEach(function (r) { if (!first && r.h && r.h[t]) first = r; });
       if (first && first !== hist[hist.length - 1]) Object.keys(e.holdings).forEach(function (c) { var a = (first.h[t] || {})[c]; if (fin(a) && a !== e.holdings[c]) ch += " " + (e.holdings[c] > a ? "Added " : "Sold ") + count(Math.abs(e.holdings[c] - a)) + " " + c + " since " + first.d + "."; });
     }
-    return h + note("Coins held: " + esc(T.source) + " (" + esc((T.as_of || "").slice(0, 10)) + "), as the companies report them." + esc(ch) + " Coin prices: the chart's latest daily close. Market caps: Financial Modeling Prep. Green blinks when the shares trade under the coins' value, red when over (more than 5% either way).");
+    return h + note("Coins held: " + esc(T.source) + " (" + esc((T.as_of || "").slice(0, 10)) + "), as the companies report them." + esc(ch) +
+      (odd.length ? esc(" Left out because the market cap looked wrong (under a tenth of its coins): " + odd.map(function (p) { return p.t; }).join(", ") + ".") : "") + " Coin prices: the chart's latest daily close. Market caps: Financial Modeling Prep. Green blinks when the shares trade under the coins' value, red when over (more than 5% either way).");
   }
 
   // fund: price against NAV per share
@@ -1117,7 +1120,10 @@
       tile("Assets", money(E.assetsUnderManagement)) + tile("Holdings", fin(E.holdingsCount) ? count(E.holdingsCount) : DASH) +
       tile("Average volume", fin(E.avgVolume) ? count(E.avgVolume) : DASH) + tile("Started", esc(E.inceptionDate || DASH)) + tile("Issuer", esc(E.etfCompany || E.issuer || DASH)) +
       tile("Fee per $10K", fin(E.expenseRatio) ? money(E.expenseRatio * 100) : DASH, "", "What the expense ratio costs a year on $10,000") + "</div></div>";
-    var F = (X.fundPeers || []).filter(function (p) { return p.P; });
+    var F = (X.fundPeers || []).filter(function (p) { return p.P; }).map(function (p) {
+      // its own row uses the same day as the card above, so the two agree
+      return p.t === t ? { t: p.t, aum: p.aum, fee: p.fee, px: px, nav: E.nav, P: P } : p;
+    });
     if (F.length > 1) {
       h += "<h4>Other " + esc(COIN_NAMES[coin] || "") + " funds side by side</h4><div class=dr-scroll><table class=dr-t><tr><th>Fund</th><th>Assets</th><th>Fee</th><th>Price</th><th>NAV</th><th>Premium</th></tr>";
       F.forEach(function (p) {
@@ -1257,9 +1263,10 @@
         var list = ((X.C && X.C.peers) || []).filter(function (p) { return p.t && p.t !== t && plain(p.t); });
         list.sort(function (a, b) { return (X.L[b.t] ? 1 : 0) - (X.L[a.t] ? 1 : 0) || (b.mcap || 0) - (a.mcap || 0); });
         return Promise.all(list.slice(0, 6).map(function (p) {
+          // market cap from the stock comparison engine first: it is in US dollars, while FMP key metrics report it in the company's own currency (Sony in yen)
           return Promise.all([fmpData("ratios-ttm", p.t), fmpData("key-metrics-ttm", p.t)]).then(function (z2) {
             var r = Array.isArray(z2[0]) ? z2[0][0] : z2[0], k = Array.isArray(z2[1]) ? z2[1][0] : z2[1];
-            return r || k ? { t: p.t, mcap: (k && k.marketCap) || p.mcap, v: valRow(r, k) } : null;
+            return r || k ? { t: p.t, mcap: p.mcap || (k && k.marketCap), v: valRow(r, k) } : null;
           });
         })).then(function (L) { X.peers = L.filter(Boolean); });
       }));
