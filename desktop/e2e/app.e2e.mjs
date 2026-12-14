@@ -597,6 +597,16 @@ try {
   await shell.locator('#collapse-btn').click();
 } catch (e) {
   check('no crash in the test', false, String(e && e.stack || e));
+  try {   // what the app looked like when it stopped, to find the cause
+    report.crash = {
+      workspaces: (await T((t) => t.prefs())).workspaces,
+      sections: await shell.evaluate(() => [...document.querySelectorAll('#side-scroll .sec')].map(x => x.dataset.sec)),
+      side: await shell.evaluate(() => { const x = document.getElementById('side-scroll'); return x ? x.innerHTML.length + ' chars, ' + x.childElementCount + ' blocks' : 'none'; }),
+      tabs: (await T((t) => t.tabs())).tabs.map(t => [t.symbol || '', t.url, t.loading ? 'loading' : '']),
+    };
+    console.log('crash state ' + JSON.stringify(report.crash).slice(0, 3000));
+    await windowShot('zz-crash');
+  } catch (e2) { console.log('crash state unreadable ' + e2); }
 }
 
 report.finished = new Date().toISOString();
