@@ -76,9 +76,9 @@ try {
     const w = document.querySelector('#side-scroll .sec[data-sec="_watch"]'); if (!w) return null;
     const sp = [...w.querySelectorAll('.wr .wt')].find(e => /S&P 500 momentum/.test(e.textContent));
     const tabs = [...w.querySelectorAll('.sbt[data-mmtab]')].map(b => b.dataset.mmtab);
-    return sp && tabs.length ? { spx: sp.parentElement.querySelector('.wv').textContent, tabs, rows: w.querySelectorAll('.sbt[data-mmtab].on').length } : null;
+    return sp && tabs.length ? { spx: sp.parentElement.querySelector('.wv').textContent, tabs, rows: w.querySelectorAll('.sb.mmw').length } : null;
   }), 45000, 1000);
-  check('Watch shows momentum: the S&P 500 first, then sectors, most and least', !!mom && mom.tabs.includes('sectors') && mom.tabs.includes('most') && mom.tabs.includes('least'), mom);
+  check('Watch shows momentum: the S&P 500 first, then sectors, most and least', !!mom && mom.tabs.includes('sectors') && mom.tabs.includes('most') && mom.tabs.includes('least') && mom.rows >= 3, mom);
   const ix = await T((t) => t.index());
   check('menu index loaded', ix && ix.counts && ix.counts.desks >= 70, ix);
   report.index = ix;
@@ -571,7 +571,7 @@ try {
     await sideClick(shell.locator('.sbt[data-sxtab="dbl_bottom"]'));
     await sleep(300);
     const dbN = spx5 ? spx5.lists.find(l => l.id === 'dbl_bottom').rows.length : 0;
-    check('a screen tab shows its stocks in Watch', (await shell.locator('.sb.sxw[data-chart]').count()) === dbN, dbN);
+    check('a screen tab shows its stocks in Watch', (await shell.locator('.sb.sxw[data-sx]').count()) === dbN, dbN);
     await windowShot('16e-sp500-screens');
     await sideClick(shell.locator('.sbt[data-sxtab="dump_d1"]'));
     await sleep(300);

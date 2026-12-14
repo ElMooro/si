@@ -304,7 +304,7 @@ function momentumHtml() {
     body = M.sectors.map((x, i) => {
       const tone = i < 3 ? 'good' : i >= n - 3 ? 'bad' : 'none';
       const tip = `${x.name}: average momentum score ${x.score} of 100 across ${x.n} S&P 500 stocks.\nStrongest: ${x.top.join(', ')}\nWeakest: ${x.bottom.join(', ')}`;
-      return `<button class="sb sxw tone-${tone}" data-chart="${esc(x.top[0] || 'SPY')}" title="${esc(tip + '\nClick to open the strongest one on the chart.')}"><i></i><span class="st">${esc(String(i + 1))}</span><span class="sn">${esc(x.name)}</span><span class="sv">${esc(String(x.score))}</span><span class="ss">${esc(x.top.slice(0, 2).join(', '))}</span></button>`;
+      return `<button class="sb sxw mmw tone-${tone}" data-chart="${esc(x.top[0] || 'SPY')}" title="${esc(tip + '\nClick to open the strongest one on the chart.')}"><i></i><span class="st">${esc(String(i + 1))}</span><span class="sn">${esc(x.name)}</span><span class="sv">${esc(String(x.score))}</span><span class="ss">${esc(x.top.slice(0, 2).join(', '))}</span></button>`;
     }).join('');
   } else {
     body = pick.rows.map(r => {
@@ -312,7 +312,7 @@ function momentumHtml() {
         `Momentum score ${r.score == null ? '?' : r.score} of 100`,
         [r.m1 != null ? '1 month ' + sg(r.m1) : '', r.m3 != null ? '3 months ' + sg(r.m3) : '', r.m6 != null ? '6 months ' + sg(r.m6) : '', r.y1 != null ? '12 months ' + sg(r.y1) : ''].filter(Boolean).join(', '),
         r.offHigh != null ? `${Math.abs(r.offHigh).toFixed(1)}% under its 52-week high` : '', 'Click to open its chart.'].filter(Boolean).join('\n');
-      return `<button class="sb sxw tone-${esc(r.tone)}" data-chart="${esc(r.t)}" title="${esc(tip)}"><i></i><span class="st">${esc(r.t)}${r.leader ? '<em class="ldr" title="Industry leader">L</em>' : ''}</span>` +
+      return `<button class="sb sxw mmw tone-${esc(r.tone)}" data-chart="${esc(r.t)}" title="${esc(tip)}"><i></i><span class="st">${esc(r.t)}${r.leader ? '<em class="ldr" title="Industry leader">L</em>' : ''}</span>` +
         `<span class="sn">${esc(r.name)}</span><span class="sv">${esc(sg(r.m3))}</span><span class="ss">${esc(r.score == null ? '' : 'score ' + r.score)}</span></button>`;
     }).join('');
     if (pick.total > pick.rows.length) body += `<div class="wsub quiet">${pick.total - pick.rows.length} more on the momentum page.</div>`;
