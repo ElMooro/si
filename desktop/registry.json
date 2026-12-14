@@ -31,6 +31,7 @@
       "items": [
         "desk:heat|Universe heatmap",
         "page:/market-map.html|S&P 500 market map",
+        "page:/industry-leaders-map.html|Industry leaders map",
         "page:/heatmap.html|Industry heatmap",
         "desk:globalmacro|Global macro heatmap",
         "desk:riskmap|Risk map",
