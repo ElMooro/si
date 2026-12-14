@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Private markets: private raises and private credit marks · JustHodl.AI</title>
+<meta name="description" content="Private money from SEC filings: every Form D private raise notice since 2008 by companies, hedge funds, private equity and venture funds, and how business development companies mark their private credit loans">
+<style>
+
+:root{--bg-base:#07090f;--bg-raised:#0e1320;--bg-elevated:#131a2a;--border:rgba(120,145,180,0.12);--fg-1:#e6ecf5;--fg-2:#a8b3c7;--fg-3:#6b7a92;--green:#38ffa8;--amber:#ffb13d;--cyan:#00d4ff;--violet:#a78bfa;--font-mono:'IBM Plex Mono',ui-monospace,monospace;--font-sans:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;--radius:4px}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:var(--bg-base);color:var(--fg-1);font-family:var(--font-sans);font-size:13px;line-height:1.5}
+a{color:var(--cyan);text-decoration:none}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 18px 60px}
+header.pg{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+h1{font-size:21px;font-weight:700}
+.prov{font-size:10px;font-weight:700;letter-spacing:1.2px;padding:3px 10px;border-radius:3px;background:rgba(167,139,250,.10);color:var(--violet);border:1px solid rgba(167,139,250,.35)}
+.sub{color:var(--fg-3);font-size:12px;margin-bottom:18px}
+section{margin-top:22px}
+h2{font-size:13px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--fg-2);margin-bottom:10px}
+h2 .n{font-family:var(--font-mono);font-size:10px;color:var(--fg-3);margin-left:8px;text-transform:none;letter-spacing:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.mc{background:var(--bg-raised);border:1px solid var(--border);border-radius:var(--radius);padding:13px 15px;display:block}
+.mc:hover{border-color:rgba(0,212,255,.4)}
+.mc b{color:var(--fg-1);font-size:13.5px}
+.mc .d{color:var(--fg-3);font-size:11.5px;margin-top:4px}
+.mc .u{font-family:var(--font-mono);font-size:10px;color:var(--cyan);margin-top:6px}
+footer{margin-top:34px;color:#3a4458;font-size:11px}
+.ff-box{background:var(--bg-raised);border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin-top:14px}
+.ff-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:8px 0}
+.ff-card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:5px;padding:10px 12px}
+.ff-l{font-size:11px;color:var(--fg-3);text-transform:uppercase;letter-spacing:.6px}.ff-v{font-size:19px;font-weight:700;margin:3px 0;font-variant-numeric:tabular-nums}.ff-s{font-size:11.5px;color:var(--fg-2)}
+.ff-status{font-size:11.5px;color:var(--fg-3);margin:6px 0}
+.ff-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:14px}
+@media(max-width:700px){.ff-grid{grid-template-columns:1fr}.ff-two{grid-template-columns:1fr!important}}
+.ff-scroll{overflow:auto;max-height:560px;border:1px solid var(--border);border-radius:5px}
+table.ff-t{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+table.ff-t th,table.ff-t td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+table.ff-t th{color:var(--fg-2);font-weight:600;background:var(--bg-elevated);position:sticky;top:0}
+table.ff-t th:first-child,table.ff-t td:first-child{text-align:left}
+table.ff-t td:nth-child(2){text-align:left}
+.ff-up{color:var(--green)}.ff-dn{color:#ff6b6b}
+.ff-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.ff-box h4,.ff-two h4{font-size:12px;color:var(--fg-2);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.6px}
+.ff-nav{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;margin:4px 0 6px}
+</style>
+</head>
+<body>
+<div class="wrap" data-jh-own-order="1">
+  <header class="pg"><h1>Private markets</h1><span class="prov">SEC FORM D · BDC FILINGS</span></header>
+  <div class="sub">Money raised outside the public markets and how private loans are valued. Form D notices show every company and fund that sold securities privately, month by month since 2008. Business development companies (BDCs) report every loan they hold at cost and at fair value, which shows how private credit is holding up.</div>
+  <div class="ff-status" id="pm-reading"></div>
+  <nav class="ff-nav"><a href="#pm-fd">Private raises</a><a href="#pm-raises">Largest raises</a><a href="#pm-bdc">Private credit marks</a><a href="#pm-bdcs">Each BDC</a></nav>
+  <div id="pm-spans"></div>
+
+  <section class="ff-box" id="pm-fd">
+    <h2>Private raises <span class="n">Form D notices, month by month</span></h2>
+    <div class="ff-cards" id="pm-fd-cards"></div>
+    <div class="ff-status" id="pm-fd-status">Reading the Form D notices…</div>
+    <div class="ff-grid">
+      <div id="pm-fd-c-notices"></div><div id="pm-fd-c-yoy"></div>
+      <div id="pm-fd-c-sold"></div><div id="pm-fd-c-funds"></div>
+    </div>
+    <h4>By kind, last 12 months against the 12 before</h4><div class="ff-scroll" id="pm-fd-sectors"></div>
+    <h4>Every month</h4><div class="ff-scroll" id="pm-fd-months"></div>
+  </section>
+
+  <section class="ff-box" id="pm-raises">
+    <h2>Largest raises, last 90 days <span class="n">new Form D notices</span></h2>
+    <div class="ff-two">
+      <div><h4>Companies</h4><div class="ff-scroll" id="pm-fd-co"></div></div>
+      <div><h4>Funds</h4><div class="ff-scroll" id="pm-fd-fund"></div></div>
+    </div>
+    <h4>Newest notices</h4><div class="ff-scroll" id="pm-fd-latest"></div>
+  </section>
+
+  <section class="ff-box" id="pm-bdc">
+    <h2>Private credit marks <span class="n">BDC schedules of investments, quarter by quarter</span></h2>
+    <div class="ff-cards" id="pm-bdc-cards"></div>
+    <div class="ff-status" id="pm-bdc-status">Reading the BDC filings…</div>
+    <div class="ff-grid">
+      <div id="pm-bdc-c-mark"></div><div id="pm-bdc-c-below"></div>
+      <div id="pm-bdc-c-size"></div><div id="pm-bdc-c-spread"></div>
+    </div>
+    <h4>By industry, latest quarter</h4><div class="ff-scroll" id="pm-bdc-ind"></div>
+    <h4>Every quarter</h4><div class="ff-scroll" id="pm-bdc-q"></div>
+  </section>
+
+  <section class="ff-box" id="pm-bdcs">
+    <h2>Each BDC, largest first <span class="n">newest filing</span></h2>
+    <div class="ff-scroll" id="pm-bdc-list"></div>
+  </section>
+
+  <footer>Sources: SEC Form D data sets, <a href="https://www.sec.gov/data-research/sec-markets-data/form-d-data-sets">sec.gov</a>, and SEC BDC data sets, <a href="https://www.sec.gov/data-research/sec-markets-data/bdc-data-sets">sec.gov</a>, banked by justhodl-sec-datasets and read by justhodl-private-markets. Amounts are as the filers stated them; BDC values are the funds' own marks. Not a recommendation.</footer>
+</div>
+<script src="/jh-month-charts.js" defer></script>
+<script src="/jh-private-markets.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

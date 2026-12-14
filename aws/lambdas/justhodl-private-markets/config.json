@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 2048,
+  "timeout": 900,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Private markets from SEC data sets: every Form D raise notice since 2008 (companies, hedge/PE/venture funds) and how BDC private-credit loans are marked (value vs cost, share below 80%). Daily.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-private-markets-daily",
+    "cron": "cron(45 23 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Private markets, daily 23:45 UTC: after justhodl-sec-datasets banks new Form D and BDC files (22:47)"
+  }
+}

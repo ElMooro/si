@@ -16,7 +16,7 @@
       "title": "Stocks & research",
       "icon": "search",
       "items": [
-        "desk:research", "desk:insiders", "page:/fund-filings.html|Fund filings: money funds, fund portfolios", "desk:value", "desk:eva", "desk:costofcapital",
+        "desk:research", "desk:insiders", "page:/fund-filings.html|Fund filings: money funds, fund portfolios", "page:/private-markets.html|Private markets: private raises, private credit marks", "desk:value", "desk:eva", "desk:costofcapital",
         "desk:leaders", "page:/movers.html|Market movers", "page:/index-movers.html|Index movers", "page:/asset-returns.html|Cross-asset returns", "page:/corp-calendar.html|Dividends, splits, IPOs calendar", "page:/news-tape.html|News tape", "desk:strong", "desk:volatility", "desk:heat", "desk:corr",
         "desk:earn", "desk:pead", "desk:cf", "desk:splc", "desk:memb",
         "desk:ma", "desk:spin", "desk:act", "desk:taiwansales", "desk:wstschips", "desk:koreatrade", "desk:industrycycle",

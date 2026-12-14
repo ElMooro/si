@@ -8,5 +8,12 @@
   "inherit_env": true,
   "env": {
     "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-activist-13d-daily",
+    "cron": "cron(20 11 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Activist 13D scan, daily 11:20 UTC, after the stakes bank harvests the night's 13D/13G filings"
   }
 }
