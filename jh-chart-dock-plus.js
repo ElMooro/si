@@ -267,13 +267,8 @@
       if (!best || x > best.x) best = { x: x, t: d[i].time };
       if (!worst || x < worst.x) worst = { x: x, t: d[i].time };
     }
-    var beta = null, corr = null;
-    if (spy && spy.length > 60) {
-      var ra = dailyRets(d), rb = dailyRets(spy), keys = Object.keys(ra).sort().slice(-252), pr = paired(ra, rb, keys);
-      corr = pearson(pr[0], pr[1]);
-      var vs = stdev(pr[1]), vx = stdev(pr[0]);
-      beta = fin(corr) && vs ? corr * vx / vs : null;
-    }
+    /* 2026-12-14: beta comes from jh-beta.js, the same method the side bar card uses: 1Y daily and 5Y monthly against the S&P 500 (SPY). */
+    var B = root.JHBeta && spy && spy.length > 60 ? root.JHBeta.compute(d, spy) : { d1: null, m5: null }, corr = B.d1 ? B.d1.corr : null;
     var ret1y = d[0].time <= now - Y ? retSince(d, now - Y) : null;
     h += "<h4>Risk · daily bars</h4><div class=dp-grid>";
     h += cell("Vol 20d", fin(v20) ? (v20 * Math.sqrt(252) * 100).toFixed(1) + "%" : "—", "", "Annualised volatility of daily returns");
@@ -284,7 +279,8 @@
     h += cell("Max DD all", pct(ddAll.dd), "jdn", ddAll.at ? "Deepest on " + day(ddAll.at) : "");
     h += cell("Now off peak", pct(last.close / ath.v - 1), "jdn");
     h += cell("Return / vol 1Y", fin(ret1y) && v1y ? (ret1y / (v1y * Math.sqrt(252))).toFixed(2) : "—", "", "1-year return divided by 1-year volatility");
-    h += cell("Beta to SPY", fin(beta) ? beta.toFixed(2) : "—", "", "1 year of daily returns");
+    h += cell("Beta 1Y daily", B.d1 ? B.d1.beta.toFixed(2) : "—", "", "vs S&P 500 (SPY) · " + (root.JHBeta ? root.JHBeta.note(B.d1) : ""));
+    h += cell("Beta 5Y monthly", B.m5 ? B.m5.beta.toFixed(2) : "—", "", "vs S&P 500 (SPY) · " + (root.JHBeta ? root.JHBeta.note(B.m5) : ""));
     h += cell("Corr to SPY", fin(corr) ? corr.toFixed(2) : "—", "", "1 year of daily returns");
     h += cell("Up days 1Y", r1y.length ? (r1y.filter(function (x) { return x > 0; }).length / r1y.length * 100).toFixed(0) + "%" : "—");
     h += cell("Best / worst day", (best ? pct(best.x, 1) : "—") + " / " + (worst ? pct(worst.x, 1) : "—"), "", best && worst ? "Best " + day(best.t) + ", worst " + day(worst.t) + " (last year)" : "");
@@ -570,7 +566,7 @@
       return engineDoc(sym).then(function (ed) {
         if (my !== gen) return;
         if (tab === "over") {
-          return bars("SPY").then(function (spy) { if (my === gen) body.innerHTML = overview(sym, d, sym === "SPY" ? null : spy, ed); });
+          return Promise.all([bars("SPY"), needBeta()]).then(function (a) { if (my === gen) body.innerHTML = overview(sym, d, sym === "SPY" ? null : a[0], ed); });
         }
         var list = PEERS.slice();
         var se = ed && SECTOR_ETF[ed.sec];
@@ -639,7 +635,17 @@
   try { new root.MutationObserver(function () { ensureButtons(); }).observe(doc.getElementById("dock") || doc.body, { childList: true, subtree: true }); } catch (e) {}
   // redraw(): an added tab changed its own view (a toggle) and wants to be drawn again, keeping the scroll place.
   function redraw(key) { if (EXTRA[key]) EXTRA[key].v = (EXTRA[key].v || 0) + 1; draw(false); }
-  var api = { bars: bars, engineDoc: engineDoc, esc: esc, fin: fin, pct: pct, cls: cls, px: px, big: big, day: day, cell: cell, heat: heat, spark: spark,
+  var betaP = null;
+  function needBeta() { // jh-beta.js: one beta method for this panel and the side bar card
+    if (root.JHBeta) return Promise.resolve(root.JHBeta);
+    if (!betaP) betaP = new Promise(function (res) {
+      var s = doc.createElement("script"); s.src = "/jh-beta.js?v=1"; s.async = true;
+      s.onload = s.onerror = function () { res(root.JHBeta || null); };
+      doc.head.appendChild(s); setTimeout(function () { res(root.JHBeta || null); }, 6000);
+    });
+    return betaP;
+  }
+  var api = { needBeta: needBeta, bars: bars, engineDoc: engineDoc, esc: esc, fin: fin, pct: pct, cls: cls, px: px, big: big, day: day, cell: cell, heat: heat, spark: spark,
     dailyRets: dailyRets, paired: paired, pearson: pearson, stdev: stdev, mean: mean, retSince: retSince, closeOn: closeOn, maxDD: maxDD,
     redraw: redraw, body: function () { return body; }, UP: UP, DN: DN };
   root.jhDockPlus = { open: open, close: close, add: add, redraw: redraw, api: api, current: function () { return panel && panel.classList.contains("on") ? tab : ""; } };
@@ -647,7 +653,7 @@
   (function () {
     if (doc.querySelector('script[src*="jh-chart-dock-research.js"]')) return;
     var s = doc.createElement("script");
-    s.src = "/jh-chart-dock-research.js?v=2"; /* bump with each change of jh-chart-dock-research.js */
+    s.src = "/jh-chart-dock-research.js?v=3"; /* bump with each change of jh-chart-dock-research.js */
     s.async = true;
     (doc.head || doc.documentElement).appendChild(s);
   })();

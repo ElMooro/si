@@ -76,6 +76,30 @@
   }
 
   // ------------------------------------------------------------------ helpers over bars
+  // beta with jh-beta.js (same method as the chart's Overview): fills the two Key stats rows once the stock's and SPY's bars arrive
+  var betaP = null;
+  function needBeta() {
+    if (root.JHBeta) return Promise.resolve(root.JHBeta);
+    if (!betaP) betaP = new Promise(function (res) {
+      var s = root.document.createElement("script"); s.src = "/jh-beta.js?v=1"; s.async = true;
+      s.onload = s.onerror = function () { res(root.JHBeta || null); };
+      root.document.head.appendChild(s); setTimeout(function () { res(root.JHBeta || null); }, 6000);
+    });
+    return betaP;
+  }
+  function fillBeta(host, T, barsP, barsFor) {
+    var s1 = host.querySelector('[data-k="b1"]'), s5 = host.querySelector('[data-k="b5"]');
+    if (!s1 || !s5 || typeof barsFor !== "function") return;
+    if (String(T).toUpperCase() === "SPY") { s1.textContent = s5.textContent = "1.00"; return; }
+    Promise.all([needBeta(), barsP, barsFor("SPY")]).then(function (a) {
+      var JB = a[0]; if (!JB || !a[1] || !a[2] || !host.isConnected) return;
+      var B = JB.compute(a[1], a[2]);
+      [[s1, B.d1], [s5, B.m5]].forEach(function (z) {
+        z[0].innerHTML = z[1] ? z[1].beta.toFixed(2) : "—";
+        z[0].title = JB.note(z[1]);
+      });
+    }).catch(function () {});
+  }
   function closeAt(b, t) { for (var i = b.length - 1; i >= 0; i--) if (ts(b[i].time) <= t) return +b[i].close; return null; }
   function perf(b, P) {
     var L = b[b.length - 1], lt = ts(L.time), out = {};
@@ -360,14 +384,20 @@
       if (!etf) rows.push(["Next earnings report", nxt ? (inDays === 0 ? "Today" : "In " + inDays + " day" + (inDays === 1 ? "" : "s")) + ' <span class="tvd-mu">(' + fdate(nxt.date) + ")</span>" : "—"]);
       rows.push(["Volume", big(okq && q.live && q.day && q.day.v ? q.day.v : p.volume)], ["Average Volume (30D)", big(p.averageVolume || (ei && ei.avgVolume))]);
       rows.push(etf ? ["AUM", big(ei && ei.assetsUnderManagement, true)] : ["Market capitalization", big(p.marketCap, true)]);
-      var more = etf ? [["Expense ratio", ei && ok(ei.expenseRatio) ? (+ei.expenseRatio).toFixed(2) + "%" : "—"], ["NAV", ei && ok(ei.nav) ? num(ei.nav) + " " + esc(ei.navCurrency || "") : "—"], ["Holdings", ei && ok(ei.holdingsCount) ? cnt(ei.holdingsCount) : "—"], ["Inception date", ei ? fdate(ei.inceptionDate) : "—"], ["Issuer", ei ? esc(ei.etfCompany || "—") : "—"], ["Beta", ok(p.beta) && p.beta ? n2(p.beta) : "—"]]
-        : [["P/E (TTM)", n2(r.priceToEarningsRatioTTM)], ["P/S (TTM)", n2(r.priceToSalesRatioTTM)], ["PEG (TTM)", n2(r.priceToEarningsGrowthRatioTTM)], ["EPS (TTM)", n2(r.netIncomePerShareTTM)], ["EV/EBITDA", n2(k.evToEBITDATTM)], ["Beta (1Y)", n2(p.beta)], ["Free float", ok(sf.floatShares) ? big(sf.floatShares) : "—"], ["Employees", ok(p.fullTimeEmployees) ? cnt(p.fullTimeEmployees) : "—"]];
+      /* 2026-12-14: beta is worked out here with jh-beta.js, the same method as the chart's Overview: 1Y daily and 5Y monthly against
+         the S&P 500 (SPY). The vendor's profile figure (5Y monthly vs the S&P 500) was shown as "Beta (1Y)" and read 1.07 for AAPL while
+         the chart read 0.58; it now shows only while the bars are still loading, labelled as the vendor's. */
+      var vb = ok(p.beta) && p.beta ? n2(p.beta) + ' <span class="tvd-mu">(vendor, 5Y monthly)</span>' : "—";
+      var betaRows = [['Beta 1Y daily <span class="tvd-mu">vs S&amp;P 500</span>', '<span data-k="b1">' + vb + "</span>"], ['Beta 5Y monthly <span class="tvd-mu">vs S&amp;P 500</span>', '<span data-k="b5">' + vb + "</span>"]];
+      var more = etf ? [["Expense ratio", ei && ok(ei.expenseRatio) ? (+ei.expenseRatio).toFixed(2) + "%" : "—"], ["NAV", ei && ok(ei.nav) ? num(ei.nav) + " " + esc(ei.navCurrency || "") : "—"], ["Holdings", ei && ok(ei.holdingsCount) ? cnt(ei.holdingsCount) : "—"], ["Inception date", ei ? fdate(ei.inceptionDate) : "—"], ["Issuer", ei ? esc(ei.etfCompany || "—") : "—"]].concat(betaRows)
+        : [["P/E (TTM)", n2(r.priceToEarningsRatioTTM)], ["P/S (TTM)", n2(r.priceToSalesRatioTTM)], ["PEG (TTM)", n2(r.priceToEarningsGrowthRatioTTM)], ["EPS (TTM)", n2(r.netIncomePerShareTTM)], ["EV/EBITDA", n2(k.evToEBITDATTM)]].concat(betaRows, [["Free float", ok(sf.floatShares) ? big(sf.floatShares) : "—"], ["Employees", ok(p.fullTimeEmployees) ? cnt(p.fullTimeEmployees) : "—"]]);
       function cnt(v) { return Math.round(+v).toLocaleString("en-US"); }
       function n2(v) { return ok(v) ? (+v).toFixed(2) : "—"; }
       var sH = slot("stats");
       sH.innerHTML = "<h4>Key stats</h4>" + '<div class="tvd-ks" data-k="ks1">' + rows.map(function (z) { return "<span>" + z[0] + "</span><span>" + z[1] + "</span>"; }).join("") + "<span>Dividend yield (indicated)</span><span data-k=\"dy\">" + (dy != null ? dy.toFixed(2) + "%" : "—") + "</span></div>" +
         '<div class="tvd-ks tvd-more" hidden>' + more.map(function (z) { return "<span>" + z[0] + "</span><span>" + z[1] + "</span>"; }).join("") + '</div><div class="tvd-chev"><button type="button" aria-label="More key stats" title="More key stats">⌄</button></div>';
       sH.querySelector(".tvd-chev button").onclick = function (e) { e.stopPropagation(); var m = sH.querySelector(".tvd-ks.tvd-more"); m.hidden = !m.hidden; this.textContent = m.hidden ? "⌄" : "⌃"; };
+      fillBeta(sH, T, barsP, x.barsFor);
       // ETF yield when the ratios feed carries none: trailing distributions / price
       if (dy == null) divP.then(function (dv) {
         if (!alive() || !dv.length || !ok(p.price)) return; var cut = Date.now() - 365 * 864e5, s = 0;

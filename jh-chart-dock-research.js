@@ -604,15 +604,18 @@
     }
     // beta
     h += "<h4>Beta and correlation</h4><table class=dr-t><tr><th></th><th>Window</th><th>Beta</th><th>Up beta</th><th>Down beta</th><th>Corr</th><th>Vol/yr</th></tr>";
-    [[sym + " vs " + etf, ra, re], [sym + " vs S&P 500", ra, rs], [etf + " vs S&P 500", re, rs]].forEach(function (p) {
+    [[sym + " vs " + etf, ra, re, d, e], [sym + " vs S&P 500", ra, rs, d, spy], [etf + " vs S&P 500", re, rs, e, spy]].forEach(function (p) {
       if (!p[2]) return;
       [[252, "1Y"], [756, "3Y"], [1260, "5Y"]].forEach(function (w, i) {
         var b = betaOf(p[1], p[2], w[0]);
         if (!b) return;
-        h += "<tr><td>" + (i ? "" : esc(p[0])) + "</td><td>" + w[1] + "</td><td><b>" + num(b.beta, 2) + "</b></td><td>" + num(b.up, 2) + "</td><td>" + num(b.down, 2) + "</td><td>" + num(b.corr, 2) + "</td><td>" + pc(100 * b.vol, 0, false) + "</td></tr>";
+        h += "<tr><td>" + (i ? "" : esc(p[0])) + "</td><td>" + w[1] + " daily</td><td><b>" + num(b.beta, 2) + "</b></td><td>" + num(b.up, 2) + "</td><td>" + num(b.down, 2) + "</td><td>" + num(b.corr, 2) + "</td><td>" + pc(100 * b.vol, 0, false) + "</td></tr>";
       });
+      // 5Y monthly from jh-beta.js, the method the side bar card and Overview use (completed months, month-end closes)
+      var JB = root.JHBeta, bb = p[3], bx = p[4];
+      if (JB && bb && bx) { var m = JB.reg(JB.monthlyRets(bb), JB.monthlyRets(bx), 60, 24); if (m) h += "<tr><td></td><td>5Y monthly</td><td><b>" + num(m.beta, 2) + "</b></td><td>" + DASH + "</td><td>" + DASH + "</td><td>" + num(m.corr, 2) + "</td><td>" + DASH + "</td></tr>"; }
     });
-    h += "</table>" + note("Beta 1.3 means it moved 1.3% for each 1% of the other, on average, over daily returns. Down beta above up beta: it falls harder than it rises with the other.");
+    h += "</table>" + note("Beta 1.3 means it moved 1.3% for each 1% of the other, on average. Daily rows use daily returns; the 5Y monthly row uses month-end closes of the last 60 completed months, the same figures as Overview and the side bar. Down beta above up beta: it falls harder than it rises with the other.");
     // returns side by side
     var rows = [[sym, retRow(d, now)], [etf, retRow(e, now)]];
     if (spy && spy.length) rows.push(["S&P 500", retRow(spy, now)]);
@@ -809,8 +812,9 @@
               var f = function (x) { var v = A.retSince(b, x); return fin(v) ? 100 * v : null; };
               return { t: tk, w: r[2], m1: f(now - 30.4 * 86400), m3: f(now - 91 * 86400), ytd: f(jan1) };
             }).catch(function () { return null; });
-          })).then(function (mv) {
+          }).concat([A.needBeta ? A.needBeta() : null])).then(function (mv) {
             if (!ok()) return null;
+            mv.pop();
             return industryEtf(t, etf, { d: d, e: y[0], spy: x[5], F: F, L: L, C: C, opts: opts, weight: w, movers: mv.filter(Boolean), api: A });
           });
         });

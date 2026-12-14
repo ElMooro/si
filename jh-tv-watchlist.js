@@ -410,7 +410,7 @@
     }
     if (f && !f.error) {
       h += "<h4>Valuation <span>" + esc(f.exchange || "") + "</span></h4><div class=\"g\">" +
-        [[isEtf ? "AUM / Mkt cap" : "Mkt cap", big(f.marketCap)], ["P/E", num2(f.pe)], ["P/S", num2(f.ps)], ["PEG", num2(f.peg)], ["Div yield", f.dividendYield == null ? "—" : (f.dividendYield * 100).toFixed(2) + "%"], [isEtf ? "Beta" : "EV/EBITDA", isEtf ? num2(f.beta) : num2(f.evToEbitda)]].map(function (x) {
+        [[isEtf ? "AUM / Mkt cap" : "Mkt cap", big(f.marketCap)], ["P/E", num2(f.pe)], ["P/S", num2(f.ps)], ["PEG", num2(f.peg)], ["Div yield", f.dividendYield == null ? "—" : (f.dividendYield * 100).toFixed(2) + "%"], [isEtf ? "Beta 5Y mo (vendor)" : "EV/EBITDA", isEtf ? num2(f.beta) : num2(f.evToEbitda)]].map(function (x) {
           return "<div><small>" + x[0] + "</small><b>" + x[1] + "</b></div>";
         }).join("") + "</div>";
     }
