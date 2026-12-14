@@ -124,6 +124,48 @@
       (z <= -0.6 && struct !== "up") || (struct === "down" && z < -0.2) ? "Descending" : "Sideways";
     return { dir: dir, z: z, chg: s[m - 1].close / s[0].close - 1, struct: struct, n: m, from: s[0].time, to: s[m - 1].time };
   }
+  /* How long the stock has been in its present trend on one time frame (his Dec 14 17:19 UTC ask: "Pumping for 3 weeks, dumping for 70 days").
+     Walk back one bar at a time, reading the trend of the n bars ending there, while it reads the same as now (one odd bar is forgiven).
+     The trend started at the extreme that began it: the lowest daily low (ascending) or highest daily high (descending) inside the first window
+     that read that way; a sideways stretch starts at the top or bottom that ended the trend before it. */
+  function trendAge(b, n, k, d, cap) {
+    if (!b || b.length < 4 || !d || !d.length) return null;
+    var dir = (trendOf(b, n, k) || {}).dir; if (!dir) return null;
+    var e = b.length - 1, first = e, miss = 0, stop = Math.max(3, b.length - (cap || b.length)), prev = null;
+    for (var i = e - 1; i >= stop; i--) {
+      var t = trendOf(b.slice(Math.max(0, i + 1 - n), i + 1), n, k);
+      if (!t) break;
+      if (t.dir === dir) { first = i; miss = 0; continue; }
+      if (++miss > 1) { prev = t.dir; break; }
+    }
+    if (prev == null && first - 1 >= stop) { var tp = trendOf(b.slice(Math.max(0, first - n), first), n, k); prev = tp ? tp.dir : null; }
+    var a0 = b[Math.max(0, first - n + 1)].time, a1 = b[first].end || b[first].time, want = dir === "Ascending" ? "low" : dir === "Descending" ? "high" : prev === "Ascending" ? "high" : prev === "Descending" ? "low" : null;
+    var st = null;
+    if (want) {
+      for (var j = 0; j < d.length; j++) {
+        var x = d[j]; if (x.time < a0 || x.time > a1) continue;
+        if (!st || (want === "low" ? x.low < st.low : x.high > st.high)) st = x;
+      }
+    }
+    var t0 = st ? st.time : b[first].time, t1 = d[d.length - 1].time;
+    return { dir: dir, from: t0, to: t1, days: Math.max(0, Math.round((t1 - t0) / 86400)), text: spanText(t0, t1), longer: first <= stop && stop > 3, prev: prev };
+  }
+  /* "2 months 10 days" when it is a month or more, otherwise "12 days" (his wording rule). */
+  function spanText(t0, t1) {
+    var a = new Date(t0 * 1000), b = new Date(t1 * 1000);
+    var mo = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + b.getUTCMonth() - a.getUTCMonth();
+    if (b.getUTCDate() < a.getUTCDate()) mo--;
+    var days = Math.max(0, Math.round((t1 - t0) / 86400));
+    if (mo < 1) return days + (days === 1 ? " day" : " days");
+    var m2 = new Date(Date.UTC(a.getUTCFullYear(), a.getUTCMonth() + mo, 1)), lastDay = new Date(Date.UTC(m2.getUTCFullYear(), m2.getUTCMonth() + 1, 0)).getUTCDate();
+    m2.setUTCDate(Math.min(a.getUTCDate(), lastDay));
+    var rd = Math.max(0, Math.round((t1 * 1000 - m2.getTime()) / 864e5));
+    var y = Math.floor(mo / 12), mm = mo % 12, parts = [];
+    if (y) parts.push(y + (y === 1 ? " year" : " years"));
+    if (mm) parts.push(mm + (mm === 1 ? " month" : " months"));
+    if (rd) parts.push(rd + (rd === 1 ? " day" : " days"));
+    return parts.join(" ") || "0 days";
+  }
   function last(a) { for (var i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; }
   function at(a, back) { var i = a.length - 1 - back; return i >= 0 ? a[i] : null; }
   function retBack(d, days) { // close now against the close on or before `days` calendar days ago
@@ -489,10 +531,10 @@
     if (!d || d.length < 30) return null;
     var q = resample(d, "Q"), m = resample(d, "M"), w = resample(d, "W");
     var tr = [
-      { tf: "3M", label: "3-month bars, last 3 years", t: trendOf(q, 12, 1) },
-      { tf: "1M", label: "Monthly bars, last year", t: trendOf(m, 12, 1) },
-      { tf: "1W", label: "Weekly bars, last quarter", t: trendOf(w, 13, 1) },
-      { tf: "1D", label: "Daily bars, last month", t: trendOf(d, 21, 2) }
+      { tf: "3M", label: "3-month bars, last 3 years", t: trendOf(q, 12, 1), age: trendAge(q, 12, 1, d, 120) },
+      { tf: "1M", label: "Monthly bars, last year", t: trendOf(m, 12, 1), age: trendAge(m, 12, 1, d, 240) },
+      { tf: "1W", label: "Weekly bars, last quarter", t: trendOf(w, 13, 1), age: trendAge(w, 13, 1, d, 520) },
+      { tf: "1D", label: "Daily bars, last month", t: trendOf(d, 21, 2), age: trendAge(d, 21, 2, d, 1260) }
     ];
     var chg = { "3M": retBack(d, 91), "1M": retBack(d, 30), "1W": retBack(d, 7), "1D": d.length > 1 ? d[d.length - 1].close / d[d.length - 2].close - 1 : null };
     var rs = rsRead(d, spy);
@@ -508,7 +550,7 @@
   function brief(a) {
     if (!a) return null;
     var ma200 = a.ma.rows.filter(function (r) { return r.n === 200; })[0];
-    return { y1: a.yr.chg, gx: a.ma.cross ? a.ma.cross.golden : null, tr: a.trend.map(function (x) { return x.t ? x.t.dir : null; }), ma: a.ma.above + " of " + a.ma.of, ma200: ma200 && fin(ma200.dist) ? ma200.dist : null, rs: a.rs ? (a.rs.now ? "Rolling over" : a.rs.diverge ? "Diverging" : a.rs.rsNewHigh ? "New high" : (a.rs.s20 > 0 ? "Rising" : "Falling")) : null,
+    return { y1: a.yr.chg, gx: a.ma.cross ? a.ma.cross.golden : null, tr: a.trend.map(function (x) { return x.t ? x.t.dir : null; }), age: a.trend.map(function (x) { return x.age || null; }), ma: a.ma.above + " of " + a.ma.of, ma200: ma200 && fin(ma200.dist) ? ma200.dist : null, rs: a.rs ? (a.rs.now ? "Rolling over" : a.rs.diverge ? "Diverging" : a.rs.rsNewHigh ? "New high" : (a.rs.s20 > 0 ? "Rising" : "Falling")) : null,
       ad: a.ad.word.split(" ")[0], wy: a.wy.phase.split(" (")[0], stage: a.wk && a.wk.stage ? a.wk.stage.split(":")[0] : null, sq: a.bb.squeeze, mv: a.mv ? a.mv.pass : null, rsi: a.rsi.v, hi: a.runs.fromHigh52 };
   }
 
@@ -521,6 +563,16 @@
   function dirCls(s) { return s === "Ascending" ? "jup" : s === "Descending" ? "jdn" : "dt-side"; }
   function arrow(s) { return s === "Ascending" ? "▲" : s === "Descending" ? "▼" : "▬"; }
   function day(t) { return t ? ymd(t) : DASH; }
+  /* "Rising for 2 months 10 days, since 2026-10-03" */
+  function shortAge(g) { // "2m 10d" or "12d" for the narrow table
+    var m = /(?:(\d+) years?)?\s*(?:(\d+) months?)?\s*(?:(\d+) days?)?/.exec(g.text) || [], mo = (+m[1] || 0) * 12 + (+m[2] || 0), dd = +m[3] || 0;
+    return (g.longer ? ">" : "") + (mo ? mo + "m" + (dd ? " " + dd + "d" : "") : g.days + "d");
+  }
+  function ageWord(g) {
+    if (!g) return DASH;
+    var v = g.dir === "Ascending" ? "Rising" : g.dir === "Descending" ? "Falling" : "Sideways";
+    return v + " for " + (g.longer ? "more than " : "") + g.text + ", since " + ymd(g.from);
+  }
   function tile(label, value, klass, title) { return "<div class=dp-c" + (title ? " title='" + esc(title) + "'" : "") + "><span>" + esc(label) + "</span><i class='" + (klass || "") + "'>" + value + "</i></div>"; }
   function note(s) { return "<div class=note>" + s + "</div>"; }
   function say(s, k) { return "<p class='dt-say " + (k || "") + "'>" + s + "</p>"; }
@@ -571,15 +623,16 @@
       (role !== "spy" && fin(Yr.spy) ? tile("S&P 500, same year", pc(Yr.spy), kl(Yr.spy)) + tile("Against the S&P 500", pc(Yr.vs), kl(Yr.vs), "How much better or worse it did than the S&P 500") : "") + "</div>";
     if (Yr.short) h += note("Less than a year of trading on record (since " + day(a.since) + "), so the change runs from its first day.");
     // 1. trend, big frame to small
-    h += "<h4>Trend · biggest time frame first</h4><table class='dr-t dt-tr'><tr><th>Frame</th><th>Trend</th><th>Change</th><th>Read from</th><th>Swings</th></tr>";
+    h += "<h4>Trend · biggest time frame first</h4><table class='dr-t dt-tr'><tr><th>Frame</th><th>Trend</th><th>For how long</th><th>Change</th><th>Read from</th><th>Swings</th></tr>";
     a.trend.forEach(function (x) {
       var t = x.t;
-      h += "<tr" + (x.tf === "3M" ? " class=b" : "") + "><td>" + x.tf + "</td><td class=" + (t ? dirCls(t.dir) : "") + ">" + (t ? arrow(t.dir) + " " + t.dir : DASH) + "</td><td class=" + kl(a.chg[x.tf]) + ">" + pc(a.chg[x.tf]) +
+      h += "<tr" + (x.tf === "3M" ? " class=b" : "") + "><td>" + x.tf + "</td><td class=" + (t ? dirCls(t.dir) : "") + ">" + (t ? arrow(t.dir) + " " + t.dir : DASH) + "</td><td title='" + esc(x.age ? "Since " + ymd(x.age.from) : "") + "'>" + ageWord(x.age) + "</td><td class=" + kl(a.chg[x.tf]) + ">" + pc(a.chg[x.tf]) +
         "</td><td>" + esc(x.label) + "</td><td>" + (t ? { up: "higher highs and lows", down: "lower highs and lows", mixed: "mixed" }[t.struct] : DASH) + "</td></tr>";
     });
     h += "</table>";
     var t3 = a.trend[0].t, t1 = a.trend[1].t, tw = a.trend[2].t;
-    if (t3) h += say("The 3-month chart, the one that sets the trend, is <b class=" + dirCls(t3.dir) + ">" + t3.dir.toLowerCase() + "</b>" +
+    var g3 = a.trend[0].age;
+    if (t3) h += say("The 3-month chart, the one that sets the trend, is <b class=" + dirCls(t3.dir) + ">" + t3.dir.toLowerCase() + "</b>" + (g3 ? " (" + ageWord(g3) + ")" : "") +
       (t1 && t1.dir !== t3.dir ? "; the monthly chart is " + t1.dir.toLowerCase() + ", so the shorter trend is " + (t1.dir === "Sideways" ? "pausing" : "against the big one") : "; the monthly chart agrees") +
       (tw ? ", and the weekly is " + tw.dir.toLowerCase() : "") + ".");
     // 2. moving averages
@@ -699,7 +752,7 @@
       h += "<tr class='" + (r.t === cur ? "dr-me " : "") + (r.role === "me" ? "b" : "") + "'><td><button type=button class=dt-pick data-dt='pick=" + esc(r.t) + "' title='Show the full read for " + esc(r.t) + "'>" + esc(r.t) + "</button> <small>" + esc(r.what) + "</small></td>";
       if (!b) { h += "<td colspan=16>No daily bars</td></tr>"; return; }
       h += "<td class=" + kl(b.y1) + "><b>" + pc(b.y1) + "</b></td>";
-      b.tr.forEach(function (x) { h += "<td class=" + dirCls(x) + " title='" + esc(x || "") + "'>" + (x ? arrow(x) : DASH) + "</td>"; });
+      b.tr.forEach(function (x, i) { var g = b.age ? b.age[i] : null; h += "<td class=" + dirCls(x) + " title='" + esc((x || "") + (g ? ", " + ageWord(g) : "")) + "'>" + (x ? arrow(x) : DASH) + (g ? "<small class=dt-age>" + esc(shortAge(g)) + "</small>" : "") + "</td>"; });
       h += "<td>" + b.ma + "</td><td class=" + kl(b.ma200) + ">" + pc(b.ma200) + "</td><td class=" + (b.gx == null ? "" : b.gx ? "jup" : "jdn") + ">" + (b.gx == null ? DASH : b.gx ? "Golden" : "Death") + "</td><td class=" + (/Roll|Diverg|Fall/.test(b.rs || "") ? "jdn" : b.rs ? "jup" : "") + ">" + esc(r.role === "spy" ? DASH : b.rs || DASH) + "</td><td class=" + (b.ad === "Accumulation" ? "jup" : b.ad === "Distribution" ? "jdn" : "") + ">" + esc(b.ad) +
         "</td><td>" + esc(b.wy) + "</td><td>" + esc(b.stage || DASH) + "</td><td>" + n1(b.rsi, 0) + "</td><td class=" + kl(b.hi) + ">" + pc(b.hi) + "</td><td>" + (b.sq ? "<b class=jup>Yes</b>" : "No") + "</td><td>" + (b.mv == null ? DASH : b.mv + "/8") + "</td></tr>";
     });
@@ -799,7 +852,7 @@
     var css = doc.createElement("style");
     css.id = "jh-dock-tech-css";
     css.textContent = "#jh-dp .dt-head{font-size:12px;color:#d1d4dc;margin:0 0 8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}" +
-      "#jh-dp .dt-say{font-size:12px;line-height:1.5;color:#c9c3b2;margin:4px 0 10px}#jh-dp .dt-side{color:" + AMB + "}" +
+      "#jh-dp .dt-say{font-size:12px;line-height:1.5;color:#c9c3b2;margin:4px 0 10px}#jh-dp .dt-side{color:" + AMB + "}#jh-dp .dt-age{display:block;font-size:10px;color:#9a9484;font-weight:400}" +
       "#jh-dp .dt-pick{border:1px solid #2B2820;background:#1a1813;color:#e8e0cc;font:inherit;font-size:11px;padding:1px 7px;border-radius:4px;cursor:pointer}#jh-dp .dt-pick:hover{border-color:" + AMB + "}" +
       "#jh-dp table.dt-cmp td,#jh-dp table.dt-cmp th{white-space:nowrap}#jh-dp table.dt-cmp{display:block;overflow-x:auto}" +
       "#jh-dp .dt-sr{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:2px 0 6px}#jh-dp .dt-sr>div{display:flex;flex-direction:column;gap:3px;font-size:12px}#jh-dp .dt-sr span{font-size:10px;text-transform:uppercase;letter-spacing:.06em}" +
@@ -817,7 +870,7 @@
     dp.add("tech", "Technical", function (sym, api, ok) { return render(sym, api, ok); }, "vis");
   }
 
-  root.JHDockTech = { sma: sma, ema: ema, rsi: rsi, atr: atr, resample: resample, pivots: pivots, trendOf: trendOf, maTable: maTable, rsRead: rsRead, srLevels: srLevels,
+  root.JHDockTech = { sma: sma, ema: ema, rsi: rsi, atr: atr, resample: resample, pivots: pivots, trendOf: trendOf, trendAge: trendAge, spanText: spanText, maTable: maTable, rsRead: rsRead, srLevels: srLevels,
     macd: macd, rsiRead: rsiRead, volatility: volatility, candleSpread: candleSpread, runs: runs, accDist: accDist, volumeRead: volumeRead, patterns: patterns,
     weekly10_40: weekly10_40, fib: fib, bollinger: bollinger, adx: adx, stoch: stoch, minervini: minervini, gaps: gaps, wyckoff: wyckoff, livermore: livermore,
     analyze: analyze, brief: brief, fullRead: fullRead, table: table, sessions: sessions };

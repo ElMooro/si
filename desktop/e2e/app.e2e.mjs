@@ -78,6 +78,14 @@ try {
   await sleep(4000);
   await windowShot('01-chart-home');
 
+  // ---- the chart's Technical tab (bottom dock): year change first, then trend, averages and the golden/death cross ----
+  const techText = () => chartJs("(function(){var p=window.jhDockPlus;if(!p)return '';if(p.current()!=='tech')p.open('tech');var b=document.querySelector('#jh-dp .dp-body');return b?b.textContent:''})()");
+  const tech = await until(async () => { const x = await techText(); return /Change from a year ago/.test(x || '') && /Golden cross and death cross/.test(x || '') ? x : ''; }, 90000, 1000);
+  check('Technical tab reads in the app (year change first)', !!tech && tech.indexOf('Change from a year ago') < tech.indexOf('Trend · biggest time frame first'), (tech || '').slice(0, 160));
+  await sleep(1500);
+  await windowShot('01b-chart-technical');
+  await chartJs("(function(){var p=window.jhDockPlus;if(p&&p.current()==='tech')p.close();return 1})()");
+
   const ua = await T((t) => t.userAgent());
   check('sign-in friendly user agent (no Electron)', !/Electron|JustHodl/.test(ua), ua);
 

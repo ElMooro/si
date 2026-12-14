@@ -32,9 +32,9 @@ test('loads after the research tabs and sits next to Visuals; loaders bumped', (
   assert.ok(SRC.startsWith('/* jh-chart-dock-tech.js -- jh-reskin-skip'));
   assert.ok(SRC.includes('dp.add("tech", "Technical", function (sym, api, ok) { return render(sym, api, ok); }, "vis");'));
   assert.ok(SRC.includes('doc.getElementById("jh-dock-research-css")'), 'waits for the research tabs so it lands right after Visuals');
-  assert.ok(DP.includes('s.src = "/jh-chart-dock-tech.js?v=2";'));
+  assert.ok(DP.includes('s.src = "/jh-chart-dock-tech.js?v=3";'));
   assert.ok(DP.includes('s.src = "/jh-chart-dock-research.js?v=7";'));
-  assert.ok(DESK.includes('/jh-chart-dock-plus.js?v=16"'));
+  assert.ok(DESK.includes('/jh-chart-dock-plus.js?v=17"'));
   assert.ok(!/Math\.random/.test(SRC), 'real bars only');
 });
 
@@ -176,4 +176,24 @@ test("technical read takes banked daily bars cleaned to one bar per New York tra
   assert.equal(out.some((b) => b.close === 99), false);
   assert.equal(out.some((b) => [10 + 5, 10 + 6].includes(b.close)), false); // Saturday and Sunday dropped
   assert.equal(out.length, 8);
+});
+
+// Khalid, 2026-12-14 17:19 UTC: "after identifying the trend you should also identify the time that stock has spent of that trend for ex:
+// Pumping for 3 weeks, dumping for 70 days etc , make the date in months and days when possible when not applicable use days"
+test('trend age: how long in the present trend, months and days when a month or more, else days', () => {
+  const d0 = Date.UTC(2026, 9, 3) / 1000;
+  assert.equal(T.spanText(d0, Date.UTC(2026, 11, 13) / 1000), '2 months 10 days');
+  assert.equal(T.spanText(d0, Date.UTC(2026, 9, 24) / 1000), '21 days');
+  assert.equal(T.spanText(d0, Date.UTC(2026, 10, 3) / 1000), '1 month');
+  // 400 days down, then 300 days up: the daily uptrend started at the bottom
+  const v = Array.from({ length: 700 }, (_, i) => (i < 400 ? 200 - i * 0.25 : 100 + (i - 400) * 0.3) * (1 + 0.01 * Math.sin(i / 3)));
+  const d = series(v), g = T.trendAge(d, 21, 2, d, 1260);
+  assert.equal(g.dir, 'Ascending');
+  const lowAt = d.reduce((m, b, i) => (b.low < d[m].low ? i : m), 0);
+  assert.ok(Math.abs((g.from - d[lowAt].time) / 86400) <= 10, 'starts near the bottom');
+  assert.ok(/month/.test(g.text));
+  const a = T.analyze(d, null, null);
+  assert.ok(a.trend.every((x) => 'age' in x));
+  assert.ok(T.fullRead(null, 'X', a, 'me').includes('For how long'));
+  assert.ok(T.fullRead(null, 'X', a, 'me').includes('Rising for '));
 });
