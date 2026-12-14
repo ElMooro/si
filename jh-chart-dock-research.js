@@ -175,7 +175,13 @@
      fmtR, refs: [{v, label, color, axis}], area}. The last value of each line is written at its end. */
   function lineChart(series, opts) {
     opts = opts || {};
-    series = (series || []).map(function (s) { return Object.assign({}, s, { pts: (s.pts || []).filter(function (p) { return fin(p[0]) && fin(p[1]) && (!opts.log || p[1] > 0); }) }); }).filter(function (s) { return s.pts.length > 1; });
+    var z0 = opts.z ? opts.z[0] : -Infinity, z1 = opts.z ? opts.z[1] : Infinity;
+    series = (series || []).map(function (s) {
+      var src = s.pts || [];
+      // a series may carry its daily points too; they are used when the zoomed window holds few enough of them to draw
+      if (s.dense && opts.z) { var nd = 0; s.dense.forEach(function (p) { if (p[0] >= z0 && p[0] <= z1) nd++; }); if (nd > 1 && nd <= 1800) src = s.dense; }
+      return Object.assign({}, s, { pts: src.filter(function (p) { return fin(p[0]) && fin(p[1]) && (!opts.log || p[1] > 0) && p[0] >= z0 && p[0] <= z1; }) });
+    }).filter(function (s) { return s.pts.length > 1; });
     if (!series.length) return "";
     var W = opts.w || 520, H = opts.h || 150, hasR = series.some(function (s) { return s.axis === "r"; }), L = 46, R = hasR ? 46 : 40, T = 8, B = 18;
     var t0 = Infinity, t1 = -Infinity;
@@ -196,7 +202,7 @@
     }
     var SL = scale("l"), SR = hasR ? scale("r") : null;
     function X(t) { return L + (W - L - R) * ((t - t0) / ((t1 - t0) || 1)); }
-    var g = "<svg viewBox='0 0 " + W + " " + H + "' class=dr-svg role=img>";
+    var g = "<svg viewBox='0 0 " + W + " " + H + "' class=dr-svg role=img data-dr-lx='" + [L, R, T, B, W, H, t0, t1].join(",") + "'>";
     // y grid labels (left scale) and year ticks
     function yLabels(S, side, fmt) {
       if (!S) return "";
@@ -247,12 +253,19 @@
     opts = opts || {};
     var pts = values.map(function (v, i) { return [i, v]; }).filter(function (p) { return fin(p[1]); });
     if (pts.length < 2) return "";
+    if (opts.z) { // zoomed: only the periods from z[0] to z[1]
+      var a = Math.max(0, opts.z[0]), b = Math.min(values.length - 1, opts.z[1]);
+      labels = labels.slice(a, b + 1); values = values.slice(a, b + 1);
+      if (opts.line) opts = Object.assign({}, opts, { line: Object.assign({}, opts.line, { vals: (opts.line.vals || []).slice(a, b + 1) }) });
+      pts = values.map(function (v, i) { return [i, v]; }).filter(function (p) { return fin(p[1]); });
+      if (pts.length < 2) return "";
+    }
     var LN = opts.line && (opts.line.vals || []).filter(fin).length >= 2 ? opts.line : null;
     var W = opts.w || 520, H = opts.h || 104, L = 44, R = LN ? 40 : 6, T = 10, B = 16, n = values.length;
     var lo = Math.min(0, Math.min.apply(null, pts.map(function (p) { return p[1]; }))), hi = Math.max(0, Math.max.apply(null, pts.map(function (p) { return p[1]; })));
     if (hi === lo) hi = lo + 1;
     function Y(v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); }
-    var bw = (W - L - R) / n, g = "<svg viewBox='0 0 " + W + " " + H + "' class=dr-svg role=img>";
+    var bw = (W - L - R) / n, g = "<svg viewBox='0 0 " + W + " " + H + "' class=dr-svg role=img data-dr-bx='" + [L, R, T, B, W, H, n].join(",") + "'>";
     niceTicks(lo, hi, 3).forEach(function (v) { g += "<line x1=" + L + " x2=" + (W - R) + " y1=" + Y(v).toFixed(1) + " y2=" + Y(v).toFixed(1) + " class=" + (v === 0 ? "dr-zl" : "dr-gl") + " /><text x=" + (L - 4) + " y=" + (Y(v) + 3).toFixed(1) + " class=dr-tx text-anchor=end>" + esc((opts.fmt || shortNum)(v)) + "</text>"; });
     var every = Math.max(1, Math.ceil(n / (W < 400 ? 5 : 10)));
     values.forEach(function (v, i) {
@@ -453,8 +466,10 @@
   }
 
   // ---------------------------------------------------------------- state (toggles), saved between visits
-  var ST = { finAx: "y", finSt: "income", finAll: false, finView: "v", visAx: "y", visFun: "eps", visSpan: "all", visPx: "on", visPxCard: "on", etfPick: {} };
-  try { var saved = JSON.parse(root.localStorage.getItem("jh-dr-state") || "null"); if (saved) Object.keys(ST).forEach(function (k) { if (saved[k] != null && k !== "etfPick") ST[k] = saved[k]; }); } catch (e) {}
+  var ST = { finAx: "y", finSt: "income", finAll: false, finView: "v", visAx: "y", visFun: "eps", visSpan: "all", visPx: "on", visPxCard: "on", visAllV: 1, etfPick: {} };
+  try { var saved = JSON.parse(root.localStorage.getItem("jh-dr-state") || "null"); if (saved) Object.keys(ST).forEach(function (k) { if (saved[k] != null && k !== "etfPick") ST[k] = saved[k]; });
+    // Khalid (Dec 14 2026, 16:38 UTC): "The visuals should cover the entire stock history". A shorter span saved before that opens as All once.
+    if (saved && !saved.visAllV) { ST.visSpan = "all"; ST.visAllV = 1; } } catch (e) {}
   function save() { try { var c = Object.assign({}, ST); delete c.etfPick; delete c._secYears; root.localStorage.setItem("jh-dr-state", JSON.stringify(c)); } catch (e) {} }
   function chips(name, list, cur) {
     return "<div class=dr-chips>" + list.map(function (o) { return "<button type=button data-dr='" + name + "=" + esc(o[0]) + "' class='" + (String(cur) === String(o[0]) ? "on" : "") + "'>" + esc(o[1]) + "</button>"; }).join("") + "</div>";
@@ -571,15 +586,17 @@
      it again, full screen and sharp. The price line on each chart and the price chart at the top each have their own switch, saved between visits. */
   var PXC = "#d1d4dc", VIS = [];
   function renderVis(v, size) {
-    if (v.kind === "bar") return barChart(v.args[0], v.args[1], Object.assign({}, v.args[2] || {}, size || {}));
-    return lineChart(v.args[0], Object.assign({}, v.args[1] || {}, size || {}));
+    var z = v.zoom ? { z: v.zoom } : {};
+    if (v.kind === "bar") return barChart(v.args[0], v.args[1], Object.assign({}, v.args[2] || {}, size || {}, z));
+    return lineChart(v.args[0], Object.assign({}, v.args[1] || {}, size || {}, z));
   }
+  function zoomBtn(v) { return v.zoom ? "<button type=button class=dr-zr data-dr-zr=1 title='Show the whole history again'>Reset zoom</button>" : ""; }
   /* One chart card. head may hold markup (already escaped); name is the plain title for the full-screen view. */
-  function vcard(head, name, kind, args, klass) {
-    var v = { name: name, kind: kind, args: args }, g = renderVis(v);
+  function vcard(head, name, kind, args, klass, zoom) {
+    var v = { name: name, kind: kind, args: args, zoom: zoom || null }, g = renderVis(v);
     if (!g) return "";
     var i = VIS.push(v) - 1;
-    return "<div class='dr-mini" + (klass ? " " + klass : "") + "' data-dr-vis=" + i + " title='Double-click to open full screen'>" + (head ? "<div class=dr-mh>" + head + "</div>" : "") + g + "</div>";
+    return "<div class='dr-mini" + (klass ? " " + klass : "") + "' data-dr-vis=" + i + " title='Hover for values, drag across to zoom in, double-click for full screen'>" + (head ? "<div class=dr-mh>" + head + "</div>" : "") + "<div class=dr-vb>" + g + "</div></div>";
   }
   /* Monthly closes between t0 and t1, for the price line on a time chart. */
   function pricePts(d, t0, t1) {
@@ -602,7 +619,7 @@
     var H = local ? [] : perShareHistory(F, d), M = multiples(H), cut = spanCut(H, ST.visSpan), Mc = spanCut(M, ST.visSpan), f = FUN[ST.visFun] || FUN.eps;
     h += "<div class=dr-bar>" + chips("visPx", [["on", "Price on every chart"], ["off", "No price line"]], ST.visPx) +
       (ST.visPxCard === "on" ? "" : "<div class=dr-chips><button type=button data-dr='visPxCard=on'>Show the price chart</button></div>") +
-      "<span class=dr-lab>Double-click any chart to open it full screen</span></div>";
+      "<span class=dr-lab>Hover for values · drag across to zoom · double-click for full screen</span></div>";
     // the price on its own, at the top, which he can close and bring back
     var spanD = ST.visSpan === "all" ? d : d.filter(function (b) { return b.time >= d[d.length - 1].time - (+ST.visSpan) * 365.25 * 86400; });
     if (ST.visPxCard === "on" && spanD.length > 2) {
@@ -610,7 +627,7 @@
       var p0 = spanD[0].close, p1 = spanD[spanD.length - 1].close;
       h += vcard(esc(sym) + " price <b>$" + num(p1, 2) + "</b> <span class='" + ud(p1 - p0) + "'>" + pc(100 * (p1 / p0 - 1)) + " over the span</span>" +
         "<button type=button class=dr-x data-dr='visPxCard=off' title='Remove the price chart (bring it back with Show the price chart)'>×</button>",
-        sym + " price", "line", [[{ name: sym + " price", color: PXC, pts: ppts }], { h: 150, log: true, area: true, fmt: function (v) { return "$" + shortNum(v); } }], "dr-wide dr-pxc");
+        sym + " price", "line", [[{ name: sym + " price", color: PXC, pts: ppts, dense: spanD.length > 1600 ? spanD.map(function (b) { return [b.time, b.close]; }) : null }], { h: 150, log: true, area: true, fmt: function (v) { return "$" + shortNum(v); } }], "dr-wide dr-pxc");
     }
     h += "<h4>Price against its fundamentals</h4><div class=dr-bar>" + chips("visFun", Object.keys(FUN).map(function (k) { return [k, FUN[k][0].replace(" per share", "")]; }), ST.visFun) +
       chips("visSpan", [["3", "3Y"], ["5", "5Y"], ["10", "10Y"], ["all", "All"]], ST.visSpan) + "</div>";
@@ -637,7 +654,7 @@
     }).join("");
     if (small) h += "<h4>Valuation history</h4><div class=dr-2>" + small + "</div>";
     // financial lines as bars, each with the price at the end of the period
-    var P = ax === "y" ? F.years : F.quarters, labels = periodLabels(F, ax), n = labels.length, from = ax === "y" ? 0 : Math.max(0, n - 24);
+    var P = ax === "y" ? F.years : F.quarters, labels = periodLabels(F, ax), n = labels.length, from = 0;
     var pxEnd = (P || []).map(function (p) { var t = secOf(p.end); return t > d[d.length - 1].time ? d[d.length - 1].close : pxAtIn(d, t); });
     function bars(title, vals, opt) {
       if (!vals || vals.slice(from).filter(fin).length < 2) return "";
@@ -668,7 +685,7 @@
       h += lines("Spending against revenue %", [["R&D", metricOf(F, "research_to_revenue_pct", "y")], ["Capex", metricOf(F, "capex_to_revenue_pct", "y")], ["Stock pay", metricOf(F, "stock_compensation_to_revenue_pct", "y")]], { fmt: function (v) { return shortNum(v) + "%"; } });
       h += lines("Debt to equity", [["Debt to equity", metricOf(F, "debt_to_equity", "y")]]);
     }
-    return h + note((F.source === "fmp" ? "From Financial Modeling Prep's copy of the company's reports, in " + esc(F.currency || "USD") : "From the company's SEC filings") + " and the chart's daily bars. Quarterly charts show the last 24 quarters." +
+    return h + note((F.source === "fmp" ? "From Financial Modeling Prep's copy of the company's reports, in " + esc(F.currency || "USD") : "From the company's SEC filings") + " and the chart's daily bars. Every chart covers every year or quarter on record; hover for values, drag across a chart to zoom in." +
       (ST.visPx === "on" ? " The dotted light line on each chart is the share price in US dollars (right scale); on the bar charts it is the close at the end of each period." : ""));
   }
   // The full-screen view: a double-click on a chart card draws the same chart again at the size of the window. Esc, × or a click outside closes it.
@@ -680,11 +697,171 @@
     var W = Math.max(600, (root.innerWidth || 1200) - 90), Hh = Math.max(300, (root.innerHeight || 800) - 170);
     var o = doc.createElement("div");
     o.id = "jh-dr-fs";
+    o.setAttribute("data-dr-vis", String(i));
     o.innerHTML = "<div class=fs-in><div class=fs-hd><b>" + esc(String(root.jhActive || "").toUpperCase()) + "</b> " + esc(v.name) +
-      "<button type=button class=fs-x title='Close (Esc)'>×</button></div>" + renderVis(v, { w: W, h: Hh }) + "</div>";
+      "<button type=button class=fs-x title='Close (Esc)'>×</button>" + fsRanges(v) + "</div><div class=dr-vb>" + renderVis(v, { w: W, h: Hh }) + "</div>" +
+      "<div class=fs-ft>Hover for values · drag across the chart to zoom in · mouse wheel zooms in and out · Esc closes</div></div>";
     o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest(".fs-x"))) closeFull(); });
     (doc.body || doc.documentElement).appendChild(o);
     return true;
+  }
+
+  /* Khalid (Dec 14 2026, 16:38 UTC): "The visuals shojld cover the entire stock history and it should be an interactive chart." Every chart in
+     Visuals (and the Technical tab) answers the mouse: hover shows the date and each line's value, dragging across a stretch zooms into it, the
+     mouse wheel zooms in and out in the full-screen view, and Reset zoom (or the All chip) shows the whole history again. */
+  function fsRanges(v) {
+    if (v.kind !== "line") return "";
+    var t1 = -Infinity;
+    (v.args[0] || []).forEach(function (s) { var p = (s.pts || [])[(s.pts || []).length - 1]; if (p && fin(p[0])) t1 = Math.max(t1, p[0]); });
+    if (!fin(t1)) return "";
+    return "<span class=fs-rg>" + [["1", "1Y"], ["3", "3Y"], ["5", "5Y"], ["10", "10Y"], ["all", "All"]].map(function (r) {
+      return "<button type=button data-dr-fsr='" + r[0] + "' data-t1='" + t1 + "'>" + r[1] + "</button>";
+    }).join("") + "</span>" + zoomBtn(v);
+  }
+  function visOf(el) { var c = el && el.closest ? el.closest("[data-dr-vis]") : null; return c ? { card: c, v: VIS[+c.getAttribute("data-dr-vis")] } : null; }
+  function redraw(card, v) {
+    var box = card.querySelector(".dr-vb");
+    if (!box || !v) return;
+    if (card.id === "jh-dr-fs") {
+      var W = Math.max(600, (root.innerWidth || 1200) - 90), Hh = Math.max(300, (root.innerHeight || 800) - 190);
+      box.innerHTML = renderVis(v, { w: W, h: Hh }) || note("Too few points in this stretch; press All.");
+      var hd = card.querySelector(".fs-hd"), old = hd && hd.querySelector(".dr-zr");
+      if (old) old.parentNode.removeChild(old);
+      if (hd && v.zoom) hd.insertAdjacentHTML("beforeend", zoomBtn(v));
+    } else box.innerHTML = zoomBtn(v) + (renderVis(v) || note("Too few points in this stretch."));
+  }
+  function geomOf(svg) {
+    var a = svg.getAttribute("data-dr-lx"), b = svg.getAttribute("data-dr-bx");
+    var g = (a || b || "").split(",").map(Number);
+    if (g.length < 7) return null;
+    return { line: !!a, L: g[0], R: g[1], T: g[2], B: g[3], W: g[4], H: g[5], t0: g[6], t1: g[7], n: g[6] };
+  }
+  function vbX(svg, clientX, G) { var r = svg.getBoundingClientRect(); return r.width ? (clientX - r.left) / r.width * G.W : 0; }
+  function nearest(pts, t) {
+    var lo = 0, hi = pts.length - 1;
+    if (hi < 0) return null;
+    while (hi - lo > 1) { var m = (lo + hi) >> 1; if (pts[m][0] < t) lo = m; else hi = m; }
+    return Math.abs(pts[lo][0] - t) <= Math.abs(pts[hi][0] - t) ? pts[lo] : pts[hi];
+  }
+  function tipEl() {
+    var t = doc.getElementById("jh-dr-tip");
+    if (!t) { t = doc.createElement("div"); t.id = "jh-dr-tip"; (doc.body || doc.documentElement).appendChild(t); }
+    return t;
+  }
+  function hideTip() {
+    var t = doc.getElementById("jh-dr-tip");
+    if (t) t.style.display = "none";
+    Array.prototype.forEach.call(doc.querySelectorAll(".dr-hv"), function (l) { l.parentNode.removeChild(l); });
+  }
+  function hoverLine(svg, x, G) {
+    var l = svg.querySelector(".dr-hv");
+    if (!l) { l = doc.createElementNS("http://www.w3.org/2000/svg", "line"); l.setAttribute("class", "dr-hv"); svg.appendChild(l); }
+    l.setAttribute("x1", x); l.setAttribute("x2", x); l.setAttribute("y1", G.T); l.setAttribute("y2", G.H - G.B);
+  }
+  function ymdOf(t) { return new Date(t * 1000).toISOString().slice(0, 10); }
+  function onHover(e) {
+    var svg = e.target && e.target.closest ? e.target.closest("svg.dr-svg") : null, hit = svg && visOf(svg);
+    if (!hit || !hit.v) { hideTip(); return; }
+    var G = geomOf(svg);
+    if (!G) return;
+    var x = vbX(svg, e.clientX, G), v = hit.v, rows = [], head = "";
+    if (x < G.L || x > G.W - G.R) { hideTip(); return; }
+    if (G.line) {
+      var t = G.t0 + (x - G.L) / ((G.W - G.L - G.R) || 1) * (G.t1 - G.t0), o = v.args[1] || {};
+      head = ymdOf(t);
+      (v.args[0] || []).forEach(function (s) {
+        var src = (s.dense && v.zoom ? s.dense : s.pts) || [], p = nearest(src.filter(function (q) { return fin(q[1]); }), t);
+        if (!p || Math.abs(p[0] - t) > Math.max(40 * 86400, (G.t1 - G.t0) / 40)) return;
+        var f = s.axis === "r" ? (o.fmtR || shortNum) : (o.fmt || shortNum);
+        rows.push("<span><b style='background:" + s.color + "'></b>" + esc(s.name || v.name) + " <em>" + esc(f(p[1])) + "</em> <small>" + ymdOf(p[0]) + "</small></span>");
+      });
+      hoverLine(svg, x, G);
+    } else {
+      var bw = (G.W - G.L - G.R) / G.n, k = Math.floor((x - G.L) / bw), off = v.zoom ? v.zoom[0] : 0, ix = k + off, ob = v.args[2] || {};
+      if (k < 0 || k >= G.n) { hideTip(); return; }
+      head = String((v.args[0] || [])[ix] || "");
+      rows.push("<span><b style='background:" + (ob.color || AMB) + "'></b>" + esc(v.name) + " <em>" + esc((ob.fmt || shortNum)((v.args[1] || [])[ix])) + "</em></span>");
+      if (ob.line && fin((ob.line.vals || [])[ix])) rows.push("<span><b style='background:" + PXC + "'></b>Price at period end <em>$" + esc(num(ob.line.vals[ix], 2)) + "</em></span>");
+      hoverLine(svg, G.L + (k + 0.5) * bw, G);
+    }
+    var tip = tipEl();
+    tip.innerHTML = "<div>" + esc(head) + "</div>" + rows.join("");
+    tip.style.display = "block";
+    var tw = tip.offsetWidth || 180, vw = root.innerWidth || 1200;
+    tip.style.left = Math.min(vw - tw - 8, e.clientX + 14) + "px";
+    tip.style.top = Math.max(4, e.clientY - 10 - (tip.offsetHeight || 40)) + "px";
+  }
+  var drag = null;
+  function onDown(e) {
+    if (e.button !== 0) return;
+    var svg = e.target && e.target.closest ? e.target.closest("svg.dr-svg") : null, hit = svg && visOf(svg);
+    if (!hit || !hit.v || e.detail >= 2) return;
+    var G = geomOf(svg);
+    if (!G) return;
+    drag = { svg: svg, G: G, hit: hit, x0: vbX(svg, e.clientX, G), cx: e.clientX };
+    e.preventDefault();
+  }
+  function onMove(e) {
+    if (!drag) return;
+    var x = vbX(drag.svg, e.clientX, drag.G), a = Math.min(x, drag.x0), b = Math.max(x, drag.x0), G = drag.G;
+    var r = drag.svg.querySelector(".dr-sel");
+    if (!r) { r = doc.createElementNS("http://www.w3.org/2000/svg", "rect"); r.setAttribute("class", "dr-sel"); drag.svg.appendChild(r); }
+    r.setAttribute("x", Math.max(G.L, a)); r.setAttribute("width", Math.max(0, Math.min(G.W - G.R, b) - Math.max(G.L, a)));
+    r.setAttribute("y", G.T); r.setAttribute("height", G.H - G.T - G.B);
+  }
+  function onUp(e) {
+    if (!drag) return;
+    var D = drag; drag = null;
+    var r = D.svg.querySelector(".dr-sel");
+    if (r) r.parentNode.removeChild(r);
+    if (Math.abs(e.clientX - D.cx) < 8) return;
+    var G = D.G, x1 = vbX(D.svg, e.clientX, G), a = Math.max(G.L, Math.min(x1, D.x0)), b = Math.min(G.W - G.R, Math.max(x1, D.x0)), v = D.hit.v;
+    if (G.line) v.zoom = [G.t0 + (a - G.L) / (G.W - G.L - G.R) * (G.t1 - G.t0), G.t0 + (b - G.L) / (G.W - G.L - G.R) * (G.t1 - G.t0)];
+    else {
+      var bw = (G.W - G.L - G.R) / G.n, off = v.zoom ? v.zoom[0] : 0, i0 = off + Math.max(0, Math.floor((a - G.L) / bw)), i1 = off + Math.min(G.n - 1, Math.floor((b - G.L) / bw));
+      if (i1 - i0 < 1) return;
+      v.zoom = [i0, i1];
+    }
+    hideTip();
+    redraw(D.hit.card, v);
+  }
+  function onWheel(e) {
+    var fs = doc.getElementById("jh-dr-fs");
+    if (!fs || !fs.contains(e.target)) return;
+    var svg = e.target.closest ? e.target.closest("svg.dr-svg") : null, v = VIS[+fs.getAttribute("data-dr-vis")];
+    if (!svg || !v) return;
+    var G = geomOf(svg);
+    if (!G) return;
+    e.preventDefault();
+    var f = e.deltaY > 0 ? 1.25 : 0.8, x = vbX(svg, e.clientX, G), at = (x - G.L) / ((G.W - G.L - G.R) || 1);
+    if (G.line) {
+      var span = (G.t1 - G.t0) * f, c = G.t0 + at * (G.t1 - G.t0);
+      v.zoom = [c - at * span, c + (1 - at) * span];
+    } else {
+      var n = (v.args[1] || []).length, cur = v.zoom || [0, n - 1], w = Math.max(2, Math.round((cur[1] - cur[0] + 1) * f)), mid = cur[0] + at * (cur[1] - cur[0]);
+      var i0 = Math.max(0, Math.round(mid - at * w)), i1 = Math.min(n - 1, i0 + w - 1);
+      v.zoom = i0 === 0 && i1 === n - 1 ? null : [i0, i1];
+    }
+    redraw(fs, v);
+  }
+  function onVisClick(e) {
+    var z = e.target && e.target.closest ? e.target.closest("[data-dr-zr],[data-dr-fsr]") : null, hit = z && visOf(z);
+    if (!z || !hit || !hit.v) return false;
+    e.preventDefault(); e.stopPropagation();
+    var y = z.getAttribute("data-dr-fsr");
+    if (y && y !== "all") { var t1 = +z.getAttribute("data-t1"); hit.v.zoom = [t1 - (+y) * 365.25 * 86400, t1 + 86400]; } else hit.v.zoom = null;
+    redraw(hit.card, hit.v);
+    return true;
+  }
+  function bindVisMouse() {
+    if (root.__jhDrVisMouse) return;
+    root.__jhDrVisMouse = true;
+    doc.addEventListener("mousemove", function (e) { if (drag) onMove(e); else onHover(e); });
+    doc.addEventListener("mousedown", onDown);
+    doc.addEventListener("mouseup", onUp);
+    doc.addEventListener("wheel", onWheel, { passive: false });
+    doc.addEventListener("click", function (e) { onVisClick(e); }, true);
+    doc.addEventListener("scroll", hideTip, true);
   }
 
   // ---------------------------------------------------------------- Key metrics (shown at the top of Overview)
@@ -1114,6 +1291,7 @@
   // ---------------------------------------------------------------- tabs
   function init(dp) {
     var A = dp.api;
+    bindVisMouse();
     var css = doc.createElement("style");
     css.id = "jh-dock-research-css";
     css.textContent =
@@ -1157,7 +1335,14 @@
       "#jh-dr-fs .dr-svg{display:block;width:100%;height:auto;overflow:visible}#jh-dr-fs .dr-tx{font-size:11px;fill:" + MUT + ";font-family:inherit}" +
       "#jh-dr-fs .dr-gl{stroke:#1c1a14;stroke-width:1}#jh-dr-fs .dr-gv{stroke:#16140f;stroke-width:1}#jh-dr-fs .dr-zl{stroke:#3a362b;stroke-width:1}" +
       "#jh-dr-fs .dr-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:2px 0 6px}#jh-dr-fs .dr-lg b{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}" +
-      "#jh-dr-fs .dr-lg em{font-style:normal;color:#e8e0cc}#jh-dr-fs .dr-lg small{color:" + MUT + "}";
+      "#jh-dr-fs .dr-lg em{font-style:normal;color:#e8e0cc}#jh-dr-fs .dr-lg small{color:" + MUT + "}" +
+      "#jh-dp .dr-svg,#jh-dr-fs .dr-svg{user-select:none;-webkit-user-select:none;cursor:crosshair}.dr-hv{stroke:#8a836f;stroke-width:1;stroke-dasharray:3 3;pointer-events:none}" +
+      ".dr-sel{fill:rgba(240,180,41,.14);stroke:#F0B429;stroke-width:1;pointer-events:none}" +
+      "#jh-dr-tip{position:fixed;z-index:2147483600;display:none;pointer-events:none;background:#0b0a08;border:1px solid #2B2820;border-radius:5px;padding:5px 8px;font:11px/1.45 system-ui,sans-serif;color:#d6cfbd;box-shadow:0 4px 14px rgba(0,0,0,.5);max-width:340px}" +
+      "#jh-dr-tip div{color:#F0B429;font-weight:600;margin-bottom:2px}#jh-dr-tip span{display:block;white-space:nowrap}#jh-dr-tip b{display:inline-block;width:9px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}#jh-dr-tip em{font-style:normal;color:#fff}#jh-dr-tip small{color:#6a6455;margin-left:4px}" +
+      ".dr-zr{float:right;border:1px solid #2B2820;background:#14120e;color:#F0B429;border-radius:4px;font-size:10px;padding:1px 6px;cursor:pointer;margin:0 0 2px 6px}" +
+      "#jh-dr-fs .fs-rg{margin-left:14px}#jh-dr-fs .fs-rg button{border:1px solid #2B2820;background:#14120e;color:#b5ad99;border-radius:4px;font-size:11px;padding:1px 8px;margin-right:4px;cursor:pointer}#jh-dr-fs .fs-rg button:hover{color:#F0B429}" +
+      "#jh-dr-fs .fs-ft{font-size:11px;color:" + MUT + ";margin-top:6px}";
     (doc.head || doc.documentElement).appendChild(css);
 
     // clicks inside the panel: a toggle (data-dr="key=value"), a symbol to open on the chart (data-dr-sym)
@@ -1305,6 +1490,24 @@
   }
   root.JHDockResearch = { cv: cv, lineOf: lineOf, metricOf: metricOf, fcfOf: fcfOf, ttmAt: ttmAt, monthly: monthly, perShareHistory: perShareHistory, multiples: multiples,
     betaOf: betaOf, median: median, rankPct: rankPct, cagr: cagr, money: money, count: count, pc: pc, lineChart: lineChart, barChart: barChart, financials: financials,
-    visuals: visuals, valuation: valuation, keyMetrics: keyMetrics, stockType: stockType, dilutionOf: dilutionOf, strengthRows: strengthRows, sizeOf: sizeOf, VIS: VIS, openFull: openFull, fromFmp: fromFmp, growthOver: growthOver, growthTTM: growthTTM, institutional: institutional, industryEtf: industryEtf, peersTab: peersTab, fundLeaders: fundLeaders, retRow: retRow, ST: ST };
+    visuals: visuals, valuation: valuation, keyMetrics: keyMetrics, stockType: stockType, dilutionOf: dilutionOf, strengthRows: strengthRows, sizeOf: sizeOf, VIS: VIS, openFull: openFull, fromFmp: fromFmp, growthOver: growthOver, growthTTM: growthTTM, institutional: institutional, industryEtf: industryEtf, peersTab: peersTab, fundLeaders: fundLeaders, retRow: retRow, ST: ST,
+    vcard: vcard, renderVis: renderVis, VISlist: VIS, data: { compare: compare, etfFund: etfFund, etfStock: etfStock, leaders: leaders, sectorEtf: SECTOR_ETF },
+    etfFor: function (t, A) { // the industry fund the Industry ETF tab would open on for t
+      if (ST.etfPick[t]) return Promise.resolve(ST.etfPick[t]);
+      return Promise.all([compare(t), A && A.engineDoc ? A.engineDoc(t) : null, etfStock(t)]).then(function (x) {
+        var C = x[0], ed = x[1], S = x[2];
+        if (C && C.fund && C.fund.t && C.fund.t !== t) return C.fund.t;
+        var sec = (C && C.sector) || (ed && ed.sec);
+        if (SECTOR_ETF[sec] && SECTOR_ETF[sec] !== t) return SECTOR_ETF[sec];
+        if (S && S.funds) {
+          var c = S.columns || [], ci = c.indexOf("fund"), cw = c.indexOf("weight_pct"), ca = c.indexOf("fund_aum_usd");
+          var big = S.funds.filter(function (r) { return (r[ca] || 0) >= 5e8 && r[ci] !== t; }).sort(function (a, b) { return (b[cw] || 0) - (a[cw] || 0); });
+          if (big[0]) return big[0][ci];
+        }
+        return null;
+      }).catch(function () { return null; });
+    },
+    fundLeaders: fundLeaders, plain: plain,
+    ui: { tile: tile, note: note, esc: esc, num: num, pc: pc, ud: ud, symLink: symLink, money: money, shortNum: shortNum, zoomBtn: zoomBtn } };
   boot(0);
 })(typeof window !== "undefined" ? window : this);
