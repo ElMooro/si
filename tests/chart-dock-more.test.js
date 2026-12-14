@@ -110,5 +110,5 @@ test('watch tab puts the stock and its industry fund side by side', () => {
   assert.equal(M.scopeCss('#jhwl .tvd{a:1}#jhwl .wl-det .px{b:2}#jhwl{--bg:#000;display:none}#jhwlx{d:4}#watch.jhwl-on>:not(#jhwl):not(#w-split){display:none!important}#jhwl .a,#other .b{e:5}@container (max-width:360px){#jhwl .c{f:6}}#jhwl.wl-many .wl-logo{display:none!important}'),
     '#jh-dp .dm-watchc .tvd{a:1}#jh-dp .dm-watchc .px{b:2}#jh-dp .dm-watchc{--bg:#000}#jh-dp .dm-watchc .a{e:5}@container (max-width:360px){#jh-dp .dm-watchc .c{f:6}}#jh-dp .dm-watchc.wl-many .wl-logo{display:none!important}');
   assert.ok(h.includes("data-dm-watch='AAPL'") && h.includes("data-dm-watch='XLK'"));
-  assert.ok(SRC.includes('/jh-tv-details.js?v=20261006e') && SRC.includes('/jh-tv-signals.js?v=20261007b'), 'same card as the side bar');
+  assert.ok(SRC.includes('/jh-tv-details.js?v=20261006e') && SRC.includes('/jh-tv-signals.js?v=20261214l'), 'same card as the side bar');
 });

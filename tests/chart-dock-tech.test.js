@@ -34,7 +34,7 @@ test('loads after the research tabs and sits next to Visuals; loaders bumped', (
   assert.ok(SRC.includes('doc.getElementById("jh-dock-research-css")'), 'waits for the research tabs so it lands right after Visuals');
   assert.ok(DP.includes('s.src = "/jh-chart-dock-tech.js?v=5";'));
   assert.ok(DP.includes('s.src = "/jh-chart-dock-research.js?v=9";'));
-  assert.ok(DESK.includes('/jh-chart-dock-plus.js?v=20"'));
+  assert.ok(DESK.includes('/jh-chart-dock-plus.js?v=21"'));
   assert.ok(!/Math\.random/.test(SRC), 'real bars only');
 });
 

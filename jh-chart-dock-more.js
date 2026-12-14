@@ -419,7 +419,7 @@
     if (root.JHTvSignals) return Promise.resolve(root.JHTvSignals);
     if (!sigP) sigP = new Promise(function (res) {
       if (doc.querySelector('script[src*="jh-tv-signals.js"]')) { var n = 0, iv = setInterval(function () { if (root.JHTvSignals || ++n > 40) { clearInterval(iv); res(root.JHTvSignals || null); } }, 150); return; }
-      var s = doc.createElement("script"); s.src = "/jh-tv-signals.js?v=20261007b"; s.async = true;
+      var s = doc.createElement("script"); s.src = "/jh-tv-signals.js?v=20261214l"; s.async = true;
       s.onload = function () { res(root.JHTvSignals || null); }; s.onerror = function () { res(null); };
       doc.head.appendChild(s);
     });

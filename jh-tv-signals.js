@@ -436,7 +436,16 @@
         return hold;
       }).then(function (hold) {
         if (!alive() || !hold || !hold.length) return;
-        var top = hold.slice(0, 6).map(function (h) { return { t: String(h[0]).toUpperCase().replace("/", "."), n: h[1], w: h[2] }; });
+        // A fund's holdings file can list one company more than once (share classes or lots); keep each name once, at its largest weight, largest first.
+        var seen = {}, uniq = [];
+        hold.forEach(function (h) {
+          if (!h || !/^[A-Z][A-Z0-9.\-\/]{0,9}$/.test(String(h[0] || "").toUpperCase())) return;
+          var t = String(h[0]).toUpperCase().replace("/", "."), w = h[2] != null && isFinite(+h[2]) ? +h[2] : null;
+          if (seen[t]) { if (w != null && (seen[t].w == null || w > seen[t].w)) seen[t].w = w; return; }
+          seen[t] = { t: t, n: h[1], w: w }; uniq.push(seen[t]);
+        });
+        uniq.sort(function (a, b) { return (b.w == null ? -1 : b.w) - (a.w == null ? -1 : a.w); });
+        var top = uniq.slice(0, 6);
         S("lead").innerHTML = "<h4>Industry leaders<small>top holdings of " + esc(srcEtf) + '</small></h4><div class="tvs-mu">Loading…</div>';
         Promise.all([quotes(top.map(function (l) { return l.t; }))].concat(top.map(function (l) { return Promise.all([barsVia(x, l.t), insiders(l.t)]); }))).then(function (a) {
           if (!alive()) return;
