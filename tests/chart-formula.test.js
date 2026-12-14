@@ -62,3 +62,16 @@ test('chart.html asks for the new engine, and the ledger takes this layer off fi
     assert.ok(!before.includes('function fmIs(') && !before.includes('&fm='), f);
   }
 });
+
+test('symbol search dialog puts a "Chart this formula" row first for math and sends it to the engine', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const s = fs.readFileSync(path.join(__dirname, '..', 'jh-uni-search.js'), 'utf8');
+  const m = s.match(/function fmLike[\s\S]*?\n  }\n/);
+  assert.ok(m, 'fmLike present');
+  const fmLike = new Function(m[0] + ';return fmLike')();
+  for (const q of ['XLK/SPY', 'US10Y - US02Y', '(GLD+SLV)/2', '=SPY*2']) assert.equal(fmLike(q), true, q);
+  for (const q of ['AAPL', 'BTC-USD', 'EUR/USD', 'AMEX:XLY/AMEX:XLP', '']) assert.equal(fmLike(q), false, q);
+  assert.ok(s.includes('name: "Chart this formula"'));
+  assert.ok(s.includes('if (r.kind === "formula" && how !== "add"'));
+  assert.ok(s.includes('root.jhGoSymbol(r.id, how === "compare"'));
+});

@@ -706,12 +706,26 @@
       '<span class="us-meta"><span class="t">' + esc(action === t ? src : action) + "</span>" + (action === t ? mark : (src ? esc(src) : "")) + "</span>" + acts + "</div>";
   }
 
+  // the chart engine charts math on symbols (its fmIs); this is the same shape test, so the row only shows for math
+  function fmLike(q) {
+    q = String(q || "").trim();
+    if (!q || q.length > 160 || q.indexOf(":") >= 0) return false;
+    if (!/^=?[A-Za-z0-9^._!\s\/*+\-(),]+$/.test(q) || !/[A-Za-z]/.test(q)) return false;
+    if (q.charAt(0) !== "=" && !/[\/*+()]/.test(q) && !/\s-\s/.test(q)) return false;
+    var fx = /^([A-Za-z]{3})\/([A-Za-z]{3})$/.exec(q), FX = " USD EUR JPY GBP CHF AUD CAD NZD CNY CNH HKD SGD SEK NOK DKK MXN BRL INR KRW ZAR TRY PLN ";
+    if (fx && FX.indexOf(" " + fx[1].toUpperCase() + " ") >= 0 && FX.indexOf(" " + fx[2].toUpperCase() + " ") >= 0) return false; // EUR/USD stays a currency pair
+    return true;
+  }
   var ROWS = [];
   function render() {
     if (!S.open || S.view !== "search") return;
     var q = S.q.trim();
     if (!q) { renderHome(); return; }
     ROWS = merged();
+    // a spread or ratio typed as math (XLK/SPY, US10Y - US02Y, (GLD+SLV)/2) leads the list and charts as one line
+    if (S.tab === "all" && fmLike(q)) {
+      ROWS.unshift({ id: q, sym: q, name: "Chart this formula", src: "each leg from its own source", grp: "Spread or ratio", kind: "formula", cls: "formula", chartable: false });
+    }
     if (S.sel >= ROWS.length) S.sel = Math.max(0, ROWS.length - 1);
     // facets (provider chips)
     if (S.facets && S.facets.length) {
@@ -893,6 +907,7 @@
       S.view = "search"; inp.value = term; S.q = term; renderChips(); renderLocalFirst(); search(); return;
     }
     if (r.kind === "file") { root.open(PROXY + "/" + String(r.key || "").replace(/^\/+/, ""), "_blank", "noopener"); return; }
+    if (r.kind === "formula" && how !== "add" && S.dest !== "add") { remember(r); close(); if (typeof root.jhGoSymbol === "function") root.jhGoSymbol(r.id, how === "compare" || S.dest === "compare" ? "compare" : "chart"); else root.location.hash = "s=" + encodeURIComponent(r.id); return; }
     var dest = how || S.dest;
     if (dest === "add") { addToWatch(r); return; }
     remember(r);
