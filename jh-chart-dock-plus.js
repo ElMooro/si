@@ -674,7 +674,7 @@
   (function () {
     if (doc.querySelector('script[src*="jh-chart-dock-research.js"]')) return;
     var s = doc.createElement("script");
-    s.src = "/jh-chart-dock-research.js?v=7"; /* bump with each change of jh-chart-dock-research.js */
+    s.src = "/jh-chart-dock-research.js?v=8"; /* bump with each change of jh-chart-dock-research.js */
     s.async = true;
     (doc.head || doc.documentElement).appendChild(s);
   })();
@@ -682,7 +682,7 @@
   (function () {
     if (doc.querySelector('script[src*="jh-chart-dock-tech.js"]')) return;
     var s = doc.createElement("script");
-    s.src = "/jh-chart-dock-tech.js?v=3"; /* bump with each change of jh-chart-dock-tech.js */
+    s.src = "/jh-chart-dock-tech.js?v=4"; /* bump with each change of jh-chart-dock-tech.js */
     s.async = true;
     (doc.head || doc.documentElement).appendChild(s);
   })();

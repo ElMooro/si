@@ -565,8 +565,8 @@
   function day(t) { return t ? ymd(t) : DASH; }
   /* "Rising for 2 months 10 days, since 2026-10-03" */
   function shortAge(g) { // "2m 10d" or "12d" for the narrow table
-    var m = /(?:(\d+) years?)?\s*(?:(\d+) months?)?\s*(?:(\d+) days?)?/.exec(g.text) || [], mo = (+m[1] || 0) * 12 + (+m[2] || 0), dd = +m[3] || 0;
-    return (g.longer ? ">" : "") + (mo ? mo + "m" + (dd ? " " + dd + "d" : "") : g.days + "d");
+    var m = /(?:(\d+) years?)?\s*(?:(\d+) months?)?\s*(?:(\d+) days?)?/.exec(g.text) || [], y = +m[1] || 0, mo = +m[2] || 0, dd = +m[3] || 0;
+    return (g.longer ? ">" : "") + (y ? y + "y" + (mo ? " " + mo + "m" : "") : mo ? mo + "m" + (dd ? " " + dd + "d" : "") : g.days + "d");
   }
   function ageWord(g) {
     if (!g) return DASH;
@@ -870,7 +870,7 @@
     dp.add("tech", "Technical", function (sym, api, ok) { return render(sym, api, ok); }, "vis");
   }
 
-  root.JHDockTech = { sma: sma, ema: ema, rsi: rsi, atr: atr, resample: resample, pivots: pivots, trendOf: trendOf, trendAge: trendAge, spanText: spanText, maTable: maTable, rsRead: rsRead, srLevels: srLevels,
+  root.JHDockTech = { sma: sma, ema: ema, rsi: rsi, atr: atr, resample: resample, pivots: pivots, trendOf: trendOf, trendAge: trendAge, spanText: spanText, shortAge: shortAge, maTable: maTable, rsRead: rsRead, srLevels: srLevels,
     macd: macd, rsiRead: rsiRead, volatility: volatility, candleSpread: candleSpread, runs: runs, accDist: accDist, volumeRead: volumeRead, patterns: patterns,
     weekly10_40: weekly10_40, fib: fib, bollinger: bollinger, adx: adx, stoch: stoch, minervini: minervini, gaps: gaps, wyckoff: wyckoff, livermore: livermore,
     analyze: analyze, brief: brief, fullRead: fullRead, table: table, sessions: sessions };

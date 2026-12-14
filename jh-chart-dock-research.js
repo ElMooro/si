@@ -900,9 +900,9 @@
     var g = growthOver(F, key, 1);
     return fin(g) ? { v: g, on: "last fiscal year against the one before" } : null;
   }
-  function keyMetrics(sym, F, d, R, P, spy) {
+  function keyMetrics(sym, F, d, R, P, spy, X) {
     if (!d || d.length < 2) return "";
-    var last = d[d.length - 1], now = last.time, DAY = 86400, h = profileTop(sym, F, d, R, P, spy) + "<h4>Key metrics · " + esc(isoDay(now)) + "</h4>";
+    var last = d[d.length - 1], now = last.time, DAY = 86400, h = profileTop(sym, F, d, R, P, spy) + worthHtml(sym, X, d) + "<h4>Key metrics · " + esc(isoDay(now)) + "</h4>";
     function pxAt(t) { for (var i = d.length - 1; i >= 0; i--) if (d[i].time <= t) return d[i].close; return null; }
     var S = sharesTimeline(F);
     function shAt(t) { var v = null; for (var i = 0; i < S.length; i++) if (S[i][0] <= t) v = S[i][1]; return v; }
@@ -974,13 +974,328 @@
   function keyMetricsFor(sym, d, spy) {
     var t = plain(sym);
     if (!t || !d || d.length < 2) return Promise.resolve("");
+    var cc = coinCodeOf(t);
+    if (cc) return coinWorthData(cc).then(function (X) { return X ? coinWorthHtml(cc, X) : ""; }).catch(function () { return ""; });
     return Promise.all([fundamentalsAny(t), fmpData("ratios-ttm", t), fmpData("profile", t)]).then(function (x) {
       var R = Array.isArray(x[1]) ? x[1][0] || null : x[1], P = Array.isArray(x[2]) ? x[2][0] || null : x[2];
       if (!x[0] && !R && !P) return "";
-      return keyMetrics(t, x[0], d, R, P, spy);
+      return worthData(t, d, P, R).catch(function () { return null; }).then(function (X) { return keyMetrics(t, x[0], d, R, P, spy, X); });
     }).catch(function () { return ""; });
   }
   root.jhKeyMetrics = keyMetricsFor;
+
+  // ---------------------------------------------------------------- what the price pays for (Overview, under the market cap)
+  // Khalid (Dec 14 2026, 17:31 UTC): "in overview when i pull a crypto etf company you should analzye its marking cap versus its NAV when its market cap is
+  // underpriced in comparison to its crypto asset value it should flash in green and when its marketcap is overpriced in regards to its crypto net asset
+  // value it shoild flash red and add all the metrics to stocks, etfs, crypot that would help with their valuation . For ex comparing them to their peers".
+  // Crypto treasury companies: market cap over the coins they hold (mNAV), from data/crypto-treasuries.json (CoinGecko's public treasury list) at the
+  // chart's latest coin price. Funds: price against the NAV per share (Financial Modeling Prep). Coins: Coin Metrics network figures. Stocks: valuation
+  // against the largest companies of the same industry (Financial Modeling Prep, last twelve months). Free sources only; nothing is made up.
+  var COIN_FUNDS = { BTC: ["IBIT", "FBTC", "GBTC", "ARKB", "BITB", "BTC", "HODL", "BRRR", "EZBC", "BTCO", "BTCW"],
+    ETH: ["ETHA", "FETH", "ETHE", "ETH", "ETHW", "ETHV", "QETH", "CETH", "EZET"] };
+  var COIN_NAMES = { BTC: "bitcoin", ETH: "ether", SOL: "solana" };
+  var NAV_BAND = 0.25;     // a fund within 0.25% of its NAV is at NAV
+  var MNAV_BAND = 0.05;    // a treasury company within 5% of its coins' value is at par
+  function coinFundOf(t) { for (var k in COIN_FUNDS) if (COIN_FUNDS[k].indexOf(t) >= 0) return k; return null; }
+  function coinCodeOf(sym) { var m = /^([A-Z0-9]{2,10})-USD$/.exec(String(sym || "").toUpperCase()); return m ? m[1] : null; }
+  /* Market cap against the coins held. o = {mcap, ev, value} -> {mnav, mnavEv, gap (% the shares trade over (+) or under (-) the coins), state}. */
+  function mnavOf(o) {
+    if (!o || !fin(o.mcap) || !fin(o.value) || o.value <= 0 || o.mcap <= 0) return null;
+    var m = o.mcap / o.value, r = { mnav: m, mnavEv: fin(o.ev) && o.ev > 0 ? o.ev / o.value : null, gap: 100 * (m - 1) };
+    r.state = m < 1 - MNAV_BAND ? "cheap" : m > 1 + MNAV_BAND ? "dear" : "par";
+    return r;
+  }
+  /* A fund's price against its NAV per share -> {prem (%), state}. */
+  function premOf(price, nav) {
+    if (!fin(price) || !fin(nav) || nav <= 0 || price <= 0) return null;
+    var p = 100 * (price / nav - 1);
+    return { prem: p, state: p < -NAV_BAND ? "cheap" : p > NAV_BAND ? "dear" : "par" };
+  }
+  function lastOf(s) { if (!s) return null; for (var i = s.length - 1; i >= 0; i--) if (fin(s[i][1])) return s[i]; return null; }
+  function sumLast(s, n) { if (!s) return null; var t = 0, k = 0; for (var i = s.length - 1; i >= 0 && k < n; i--, k++) if (fin(s[i][1])) t += s[i][1]; return k >= n * 0.9 ? t : null; }
+  /* Network figures for one coin from a Coin Metrics bank file {m: {metric: [[day, value]]}}. */
+  function coinRead(cm, code) {
+    var m = (cm && cm.m) || {}, o = { code: code };
+    var px = m.PriceUSD || [], L = lastOf(px);
+    if (!L) return null;
+    o.day = L[0]; o.price = L[1];
+    var mc = lastOf(m.CapMrktCurUSD), mv = lastOf(m.CapMVRVCur), sp = lastOf(m.SplyCur);
+    o.mcap = mc ? mc[1] : null; o.mvrv = mv ? mv[1] : null; o.realized = fin(o.mcap) && fin(o.mvrv) && o.mvrv > 0 ? o.mcap / o.mvrv : null;
+    o.realizedPx = fin(o.price) && fin(o.mvrv) && o.mvrv > 0 ? o.price / o.mvrv : null;
+    o.mvrvRank = m.CapMVRVCur ? rankPct(m.CapMVRVCur.map(function (r) { return r[1]; }), o.mvrv) : null;
+    var p200 = px.slice(-200).map(function (r) { return r[1]; }).filter(fin);
+    o.mayer = p200.length >= 190 ? o.price / (p200.reduce(function (a, b) { return a + b; }, 0) / p200.length) : null;
+    var iu = m.IssTotUSD || [], i1 = lastOf(iu), iy = sumLast(iu, 365);
+    o.puell = i1 && fin(iy) && iy > 0 ? i1[1] / (iy / 365) : null;
+    var inN = sumLast(m.IssTotNtv, 365);
+    o.supply = sp ? sp[1] : null;
+    o.issuance = fin(inN) && fin(o.supply) && o.supply > 0 ? 100 * inN / o.supply : null;
+    var ex = lastOf(m.SplyExNtv);
+    o.onExchanges = ex && fin(o.supply) && o.supply > 0 ? 100 * ex[1] / o.supply : null;
+    var f10 = lastOf(m.SplyExpFut10yr);
+    o.supply10 = f10 && fin(o.supply) && o.supply > 0 ? 100 * (f10[1] / o.supply - 1) : null;
+    var roi = lastOf(m.ROI1yr); o.roi1 = roi ? roi[1] : null;
+    var hi = 0; px.forEach(function (r) { if (fin(r[1]) && r[1] > hi) hi = r[1]; });
+    o.fromHigh = hi > 0 ? 100 * (o.price / hi - 1) : null;
+    var aa = m.AdrActCnt || [], a1 = sumLast(aa, 30), a0 = aa.length > 400 ? sumLast(aa.slice(0, aa.length - 365), 30) : null;
+    o.active = fin(a1) ? a1 / 30 : null; o.activeYoY = fin(a1) && fin(a0) && a0 > 0 ? 100 * (a1 / a0 - 1) : null;
+    var vol = sumLast(m.volume_reported_spot_usd_1d, 30);
+    o.turnover = fin(vol) && fin(o.mcap) && o.mcap > 0 ? 100 * (vol / 30) / o.mcap : null;
+    return o;
+  }
+  function mvrvState(v) { return !fin(v) ? "" : v < 1 ? "cheap" : v > 3.5 ? "dear" : ""; }
+  function flashCard(state, label, big, line, title) {
+    return "<div class='dr-nav dr-nav-" + (state || "par") + "' title='" + esc(title || "") + "'><span>" + esc(label) + "</span><b>" + big + "</b><i>" + esc(line) + "</i></div>";
+  }
+  function liveClose(sym) {
+    if (!root.jhKlines) return Promise.resolve(null);
+    return Promise.resolve(root.jhKlines(sym, "1d")).then(function (b) {
+      var best = null; (b || []).forEach(function (x) { if (x && fin(x.time) && fin(x.close) && x.close > 0 && (!best || x.time > best.time)) best = x; });
+      return best ? { px: best.close, t: best.time } : null;
+    }, function () { return null; });
+  }
+
+  // treasury company: market cap against the coins held
+  function treasuryHtml(t, X) {
+    var T = X.treas, e = T && T.companies && T.companies[t];
+    if (!e) return "";
+    var value = 0, parts = [], live = true;
+    Object.keys(e.holdings).forEach(function (c) {
+      var lp = X.coinPx[c], px = lp ? lp.px : T.coins[c] && T.coins[c].price_usd;
+      if (!lp) live = false;
+      if (fin(px)) { value += e.holdings[c] * px; parts.push(count(e.holdings[c]) + " " + c); }
+    });
+    var mcap = X.mcap, M = mnavOf({ mcap: mcap, ev: X.KM && X.KM.enterpriseValueTTM, value: value });
+    var share = fin(mcap) && mcap > 0 ? 100 * value / mcap : null;
+    if (!M) return "";
+    var h = "<h4>Market cap against the crypto it holds</h4>";
+    if (share < 20) {   // a company whose coins are a small part of what it is worth: a line, not a verdict
+      return h + "<p class=dr-say>" + esc(e.name + " holds " + parts.join(" and ") + " worth " + money(value) + ", " + num(share, 1) + "% of its market cap. That is too small a part to value it by its coins.") + "</p>";
+    }
+    var word = M.state === "cheap" ? "below" : M.state === "dear" ? "above" : "close to";
+    var line = "The shares are worth " + num(M.mnav, 2) + " times the " + parts.join(" and ") + " it holds: " + (M.state === "par" ? "about the same" : pc(Math.abs(M.gap), 1, false) + " " + word) + " the coins' value.";
+    h += "<div class=dr-navrow>" + flashCard(M.state, "mNAV · market cap over its crypto", num(M.mnav, 2) + "×", line,
+      "Below 1 (green): the market values the whole company at less than the crypto it owns. Above 1 (red): you pay more for the shares than the coins are worth.") +
+      "<div class=dp-grid>" + tile("Crypto held", esc(parts.join(" + ")), "", e.name) + tile("Worth now", money(value), "", live ? "Coins held times the chart's latest coin price" : "Coins held times CoinGecko's price on " + (T.as_of || "").slice(0, 10)) +
+      tile("Market cap", money(mcap), "", X.mFrom || "") + tile("mNAV with debt", fin(M.mnavEv) ? num(M.mnavEv, 2) + "×" : DASH, "", "Enterprise value (market cap plus debt, less cash) over the coins' value, so borrowing to buy coins is counted") +
+      tile("Cost of the coins", money(e.cost_usd), "", "What the company paid, as reported") + tile("Gain on the coins", fin(e.cost_usd) ? pc(100 * (value / e.cost_usd - 1)) : DASH, fin(e.cost_usd) ? ud(value - e.cost_usd) : "", "Value now against cost") +
+      tile("Coins per 1,000 shares", fin(X.shares) && X.shares > 0 && Object.keys(e.holdings).length === 1 ? num(1000 * e.holdings[Object.keys(e.holdings)[0]] / X.shares, 3) : DASH, "", "Coins held divided by shares outstanding (market cap over price)") +
+      tile("Share of all coins", Object.keys(e.supply_pct || {}).map(function (c) { return num(e.supply_pct[c], 3) + "%"; }).join(" · ") || DASH, "", "Its coins as a share of the coin's whole supply") + "</div></div>";
+    // the other treasury companies
+    var P = (X.treasPeers || []).filter(function (p) { return p.M; });
+    if (P.length) {
+      h += "<h4>Against the other crypto treasury companies</h4><div class=dr-scroll><table class=dr-t><tr><th>Company</th><th>Crypto held</th><th>Worth</th><th>Market cap</th><th>mNAV</th><th></th></tr>";
+      P.forEach(function (p) {
+        var k = p.M.state === "cheap" ? "jup" : p.M.state === "dear" ? "jdn" : "";
+        h += "<tr" + (p.t === t ? " class=dr-me" : "") + "><td>" + (p.t === t ? esc(p.t) : symLink(p.t)) + " <small>" + esc(String(p.name || "").slice(0, 22)) + "</small></td><td>" + esc(p.held) + "</td><td>" + money(p.value) + "</td><td>" + money(p.mcap) +
+          "</td><td class=" + k + "><b>" + num(p.M.mnav, 2) + "×</b></td><td class=" + k + ">" + (p.M.state === "cheap" ? "Below its coins" : p.M.state === "dear" ? "Above its coins" : "At its coins") + "</td></tr>";
+      });
+      var mm = median(P.map(function (p) { return p.M.mnav; }));
+      h += "</table></div>" + (fin(mm) ? "<p class=dr-say>" + esc("The middle of these " + P.length + " companies trades at " + num(mm, 2) + "× its coins; " + t + " is at " + num(M.mnav, 2) + "×, " + (M.mnav < mm ? "cheaper" : "dearer") + " than the group.") + "</p>" : "");
+    }
+    var hist = X.treasHist && X.treasHist.rows, ch = "";
+    if (hist && hist.length > 1) {
+      var first = null; hist.forEach(function (r) { if (!first && r.h && r.h[t]) first = r; });
+      if (first && first !== hist[hist.length - 1]) Object.keys(e.holdings).forEach(function (c) { var a = (first.h[t] || {})[c]; if (fin(a) && a !== e.holdings[c]) ch += " " + (e.holdings[c] > a ? "Added " : "Sold ") + count(Math.abs(e.holdings[c] - a)) + " " + c + " since " + first.d + "."; });
+    }
+    return h + note("Coins held: " + esc(T.source) + " (" + esc((T.as_of || "").slice(0, 10)) + "), as the companies report them." + esc(ch) + " Coin prices: the chart's latest daily close. Market caps: Financial Modeling Prep. Green blinks when the shares trade under the coins' value, red when over (more than 5% either way).");
+  }
+
+  // fund: price against NAV per share
+  function fundHtml(t, X, d) {
+    var E = X.etf;
+    if (!E || !fin(E.nav)) return "";
+    var day = E.updatedAt ? String(E.updatedAt).slice(0, 10) : null, cut = day ? secOf(day) : null, ref = null;
+    for (var i = d.length - 1; i >= 0; i--) if (!cut || d[i].time < cut) { ref = d[i]; break; }
+    var px = ref ? ref.close : d[d.length - 1].close, P = premOf(px, E.nav), coin = coinFundOf(t);
+    if (!P) return "";
+    var h = "<h4>Price against the fund's net asset value</h4>";
+    var line = (P.state === "par" ? "At its NAV" : pc(Math.abs(P.prem), 2, false) + (P.state === "cheap" ? " below" : " above") + " its NAV") + ": price " + num(px, 2) + " on " + (ref ? isoDay(ref.time) : "") + ", NAV " + num(E.nav, 2) + ".";
+    h += "<div class=dr-navrow>" + flashCard(P.state, "Premium or discount to NAV", pc(P.prem, 2), line,
+      "NAV = what the fund's holdings are worth per share. Green blinks when the price is under the NAV (a discount), red when over it (a premium), beyond 0.25% either way.") +
+      "<div class=dp-grid>" + tile("NAV per share", num(E.nav, 2), "", "Financial Modeling Prep, read " + (E.updatedAt || "")) + tile("Expense ratio", fin(E.expenseRatio) ? num(E.expenseRatio, 2) + "%" : DASH, "", "Yearly fee taken from the fund") +
+      tile("Assets", money(E.assetsUnderManagement)) + tile("Holdings", fin(E.holdingsCount) ? count(E.holdingsCount) : DASH) +
+      tile("Average volume", fin(E.avgVolume) ? count(E.avgVolume) : DASH) + tile("Started", esc(E.inceptionDate || DASH)) + tile("Issuer", esc(E.etfCompany || E.issuer || DASH)) +
+      tile("Fee per $10K", fin(E.expenseRatio) ? money(E.expenseRatio * 100) : DASH, "", "What the expense ratio costs a year on $10,000") + "</div></div>";
+    var F = (X.fundPeers || []).filter(function (p) { return p.P; });
+    if (F.length > 1) {
+      h += "<h4>Other " + esc(COIN_NAMES[coin] || "") + " funds side by side</h4><div class=dr-scroll><table class=dr-t><tr><th>Fund</th><th>Assets</th><th>Fee</th><th>Price</th><th>NAV</th><th>Premium</th></tr>";
+      F.forEach(function (p) {
+        var k = p.P.state === "cheap" ? "jup" : p.P.state === "dear" ? "jdn" : "";
+        h += "<tr" + (p.t === t ? " class=dr-me" : "") + "><td>" + (p.t === t ? esc(p.t) : symLink(p.t)) + "</td><td>" + money(p.aum) + "</td><td>" + (fin(p.fee) ? num(p.fee, 2) + "%" : DASH) + "</td><td>" + num(p.px, 2) + "</td><td>" + num(p.nav, 2) +
+          "</td><td class=" + k + "><b>" + pc(p.P.prem, 2) + "</b></td></tr>";
+      });
+      var lo = F.slice().sort(function (a, b) { return (fin(a.fee) ? a.fee : 9) - (fin(b.fee) ? b.fee : 9); })[0];
+      h += "</table></div><p class=dr-say>" + esc("Largest first. The lowest fee is " + lo.t + " at " + num(lo.fee, 2) + "% a year." + (fin(E.expenseRatio) && lo.t !== t ? " " + t + " costs " + num(E.expenseRatio - lo.fee, 2) + " points more a year." : "")) + "</p>";
+    }
+    return h + note("NAV, fees and assets: Financial Modeling Prep (fund data read " + esc(E.updatedAt || "") + "). The price is the close of the last session before that reading, so both are for the same day. Peers use their last close against their own NAV.");
+  }
+
+  // stock: valuation against the largest companies of its industry
+  var PEER_COLS = [["pe", "P/E", 1, -1], ["ps", "P/S", 1, -1], ["pb", "P/B", 1, -1], ["eve", "EV/EBITDA", 1, -1], ["evs", "EV/Sales", 1, -1], ["pfcf", "P/FCF", 1, -1],
+    ["fy", "FCF yield", 2, 1, "%"], ["ey", "Earnings yield", 2, 1, "%"], ["roe", "ROE", 1, 1, "%"], ["roic", "ROIC", 1, 1, "%"], ["nm", "Net margin", 1, 1, "%"], ["dy", "Dividend yield", 2, 1, "%"]];
+  function valRow(R, K) {
+    R = R || {}; K = K || {};
+    function p(v) { return fin(v) ? 100 * v : null; }
+    function pos(v) { return fin(v) && v > 0 ? v : null; }
+    return { pe: pos(R.priceToEarningsRatioTTM), ps: pos(R.priceToSalesRatioTTM), pb: pos(R.priceToBookRatioTTM), eve: pos(K.evToEBITDATTM), evs: pos(K.evToSalesTTM),
+      pfcf: pos(R.priceToFreeCashFlowRatioTTM), fy: p(K.freeCashFlowYieldTTM), ey: p(K.earningsYieldTTM), roe: p(K.returnOnEquityTTM), roic: p(K.returnOnInvestedCapitalTTM),
+      nm: p(R.netProfitMarginTTM), dy: p(R.dividendYieldTTM), mcap: K.marketCap };
+  }
+  /* How many measures say cheaper / better than the peers' median. me, med: rows from valRow. -> {cheap, priced, better, rated} */
+  function peerVerdict(me, med) {
+    var o = { cheap: 0, priced: 0, better: 0, rated: 0 };
+    PEER_COLS.forEach(function (c) {
+      if (!fin(me[c[0]]) || !fin(med[c[0]])) return;
+      if (c[3] < 0) { o.priced++; if (me[c[0]] < med[c[0]]) o.cheap++; }
+      else if (["fy", "ey", "dy"].indexOf(c[0]) >= 0) { o.priced++; if (me[c[0]] > med[c[0]]) o.cheap++; }
+      else { o.rated++; if (me[c[0]] > med[c[0]]) o.better++; }
+    });
+    return o;
+  }
+  function stockWorthHtml(t, X) {
+    var K = X.KM, R = X.R, me = valRow(R, K), h = "";
+    if (!K && !R) return "";
+    var gr = K && fin(K.grahamNumberTTM) && K.grahamNumberTTM > 0 ? K.grahamNumberTTM : null, px = X.price;
+    h += "<h4>Valuation now</h4><div class=dp-grid>" + tile("Enterprise value", money(K && K.enterpriseValueTTM), "", "Market cap plus debt, less cash") +
+      tile("EV/EBITDA", num(me.eve, 1)) + tile("EV/Sales", num(me.evs, 1)) + tile("EV/FCF", num(K && K.evToFreeCashFlowTTM > 0 ? K.evToFreeCashFlowTTM : null, 1)) +
+      tile("FCF yield", pc(me.fy, 2, false), ud(me.fy), "Free cash flow over market cap, last twelve months") + tile("Earnings yield", pc(me.ey, 2, false), ud(me.ey), "Earnings over market cap (1 / P/E)") +
+      tile("ROE", pc(me.roe, 1, false), ud(me.roe), "Net income over shareholders' equity") + tile("ROIC", pc(me.roic, 1, false), ud(me.roic), "Return on the money invested in the business") +
+      tile("Graham number", gr ? num(gr, 2) : DASH, "", "Square root of 22.5 x earnings per share x book value per share: Benjamin Graham's top price for a defensive investor") +
+      tile("Price over Graham", gr && fin(px) ? num(px / gr, 2) + "×" : DASH, gr && fin(px) ? (px / gr <= 1 ? "jup" : px / gr >= 3 ? "jdn" : "") : "", "Below 1 the price is under the Graham number") +
+      tile("Net debt / EBITDA", num(K && K.netDebtToEBITDATTM, 2), "", "Years of EBITDA to pay off debt less cash; below 0 means more cash than debt") + tile("Current ratio", num(K && K.currentRatioTTM, 2), "", "Short-term assets over short-term debts") + "</div>";
+    var P = (X.peers || []).filter(function (p) { return p.v && (fin(p.v.pe) || fin(p.v.ps) || fin(p.v.eve)); });
+    if (P.length) {
+      var med = {};
+      PEER_COLS.forEach(function (c) { med[c[0]] = median(P.map(function (p) { return p.v[c[0]]; })); });
+      h += "<h4>Valuation against its industry's largest companies" + (X.C && X.C.industry ? " · " + esc(X.C.industry) : "") + "</h4><div class=dr-scroll><table class=dr-t><tr><th></th><th>Market cap</th>" +
+        PEER_COLS.map(function (c) { return "<th>" + esc(c[1]) + "</th>"; }).join("") + "</tr>";
+      function cell(c, v, m) {
+        var k = "";
+        if (fin(v) && fin(m) && v !== m) { var good = c[3] < 0 ? v < m : v > m; k = good ? "jup" : "jdn"; }
+        return "<td class='" + k + "'>" + (c[4] ? pc(v, c[2], false) : num(v, c[2])) + "</td>";
+      }
+      h += "<tr class=dr-me><td>" + esc(t) + (X.L && X.L[t] ? " <span class=dr-tag>leader</span>" : "") + "</td><td>" + money(X.mcap) + "</td>" + PEER_COLS.map(function (c) { return cell(c, me[c[0]], med[c[0]]); }).join("") + "</tr>";
+      P.forEach(function (p) {
+        h += "<tr><td>" + symLink(p.t) + (X.L && X.L[p.t] ? " <span class=dr-tag>leader</span>" : "") + "</td><td>" + money(p.mcap) + "</td>" + PEER_COLS.map(function (c) { return "<td>" + (c[4] ? pc(p.v[c[0]], c[2], false) : num(p.v[c[0]], c[2])) + "</td>"; }).join("") + "</tr>";
+      });
+      h += "<tr class=b><td>Peer median</td><td>" + money(median(P.map(function (p) { return p.mcap; }))) + "</td>" + PEER_COLS.map(function (c) { return "<td>" + (c[4] ? pc(med[c[0]], c[2], false) : num(med[c[0]], c[2])) + "</td>"; }).join("") + "</tr>";
+      var ia = (X.C && X.C.industry_avg) || {}, sp = (X.C && X.C.sp500 && X.C.sp500.agg) || {};
+      if (fin(ia.pe) || fin(ia.ps)) h += "<tr class=b><td>Whole industry</td><td>" + money(ia.cap) + "</td>" + PEER_COLS.map(function (c) { var v = { pe: ia.pe, ps: ia.ps, pfcf: ia.pfcf, nm: ia.net }[c[0]]; return "<td>" + (c[4] ? pc(v, c[2], false) : num(v, c[2])) + "</td>"; }).join("") + "</tr>";
+      if (fin(sp.pe) || fin(sp.ps)) h += "<tr class=b><td>S&amp;P 500</td><td>" + DASH + "</td>" + PEER_COLS.map(function (c) { var v = { pe: sp.pe, ps: sp.ps, nm: sp.net }[c[0]]; return "<td>" + (c[4] ? pc(v, c[2], false) : num(v, c[2])) + "</td>"; }).join("") + "</tr>";
+      h += "</table></div>";
+      var V = peerVerdict(me, med), say = [];
+      if (V.priced) say.push(t + " is cheaper than its peers' median on " + V.cheap + " of " + V.priced + " price measures" + (V.cheap * 2 > V.priced ? ", so it looks cheap against them" : V.cheap * 2 < V.priced ? ", so it looks dear against them" : "") + ".");
+      if (V.rated) say.push("Its returns and margins beat the median on " + V.better + " of " + V.rated + (V.better * 2 > V.rated ? ", which can justify paying more." : "."));
+      if (say.length) h += "<p class=dr-say>" + esc(say.join(" ")) + "</p>";
+    }
+    return h + note("Financial Modeling Prep, last twelve months. Peers: the largest companies of the same industry from the stock comparison engine" + (X.C ? " (" + esc(X.C.as_of || "") + ")" : "") +
+      ". Green in " + esc(t) + "'s row: cheaper or better than the peers' median on that measure; red: dearer or weaker. Whole industry and S&P 500: total value over total earnings or sales of the group.");
+  }
+
+  // coin: network valuation against bitcoin and ether
+  function coinWorthHtml(code, X) {
+    var me = X.coins && X.coins[code];
+    if (!me) return "";
+    var st = mvrvState(me.mvrv), h = "<h4>Valuation · " + esc(code) + " network figures to " + esc(me.day) + "</h4>";
+    var line = fin(me.mvrv) ? "Market cap is " + num(me.mvrv, 2) + " times what holders paid on average (realized cap)" + (fin(me.mvrvRank) ? ", higher than on " + Math.round(me.mvrvRank) + "% of past days" : "") + "." : "";
+    h += "<div class=dr-navrow>" + flashCard(st, "MVRV · market cap over realized cap", num(me.mvrv, 2) + "×", line,
+      "Realized cap values every coin at the price it last moved. Below 1 (green blink): the average holder is at a loss, which in the past marked cheap zones. Above 3.5 (red blink): the average holder sits on big gains, which in the past marked tops.") +
+      "<div class=dp-grid>" + tile("Market cap", money(me.mcap)) + tile("Realized cap", money(me.realized), "", "Every coin at the price it last moved on chain") +
+      tile("Realized price", fin(me.realizedPx) ? num(me.realizedPx, me.realizedPx < 10 ? 4 : 0) : DASH, "", "Average price holders paid; price below it means most holders are at a loss") +
+      tile("Mayer multiple", num(me.mayer, 2), me.mayer < 0.8 ? "jup" : me.mayer > 2.4 ? "jdn" : "", "Price over its 200-day average. Below 0.8 has been cheap, above 2.4 hot") +
+      tile("Puell multiple", num(me.puell, 2), me.puell < 0.5 ? "jup" : me.puell > 4 ? "jdn" : "", "New coins' dollar value today over its 365-day average; low means miners earn little, which has marked bottoms") +
+      tile("New coins a year", pc(me.issuance, 2, false), "", "Coins created in the last 365 days as a share of supply (inflation)") +
+      tile("More coins in 10 years", pc(me.supply10, 1, false), "", "Expected supply 10 years from now over today's supply") + tile("On exchanges", pc(me.onExchanges, 1, false), "", "Share of all coins held on exchanges") +
+      tile("Return, 1 year", pc(me.roi1), ud(me.roi1)) + tile("From the all-time high", pc(me.fromHigh), ud(me.fromHigh)) +
+      tile("Active addresses", fin(me.active) ? count(me.active) : DASH, "", "Daily average over the last 30 days") + tile("Active, year change", pc(me.activeYoY), ud(me.activeYoY)) + "</div></div>";
+    var keys = Object.keys(X.coins).filter(function (k) { return X.coins[k]; });
+    if (keys.length > 1) {
+      keys.sort(function (a, b) { return (X.coins[b].mcap || 0) - (X.coins[a].mcap || 0); });
+      h += "<h4>Against the largest coins</h4><div class=dr-scroll><table class=dr-t><tr><th>Coin</th><th>Market cap</th><th>MVRV</th><th>MVRV rank</th><th>Mayer</th><th>New coins a year</th><th>On exchanges</th><th>Daily trading / cap</th><th>1Y</th><th>From high</th></tr>";
+      keys.forEach(function (k) {
+        var c = X.coins[k], s = mvrvState(c.mvrv);
+        h += "<tr" + (k === code ? " class=dr-me" : "") + "><td>" + (k === code ? esc(k) : symLink(k + "-USD", k)) + "</td><td>" + money(c.mcap) + "</td><td class='" + (s === "cheap" ? "jup" : s === "dear" ? "jdn" : "") + "'><b>" + num(c.mvrv, 2) + "</b></td><td>" +
+          (fin(c.mvrvRank) ? rankBar(c.mvrvRank) + " <small>" + Math.round(c.mvrvRank) + "%</small>" : DASH) + "</td><td>" + num(c.mayer, 2) + "</td><td>" + pc(c.issuance, 2, false) + "</td><td>" + pc(c.onExchanges, 1, false) +
+          "</td><td>" + pc(c.turnover, 2, false) + "</td><td class='" + ud(c.roi1) + "'>" + pc(c.roi1) + "</td><td class='" + ud(c.fromHigh) + "'>" + pc(c.fromHigh) + "</td></tr>";
+      });
+      h += "</table></div>";
+    }
+    return h + note("Coin Metrics community network data (CC BY-NC 4.0, coinmetrics.io), daily. MVRV rank = where today's MVRV sits among every day on record. Not a forecast.");
+  }
+
+  function worthHtml(t, X, d) {
+    if (!X) return "";
+    if (X.kind === "coin") return coinWorthHtml(X.code, X);
+    var h = "";
+    if (X.etf) h += fundHtml(t, X, d);
+    if (X.treas) h += treasuryHtml(t, X);
+    if (!X.etf) h += stockWorthHtml(t, X);
+    return h;
+  }
+  /* Everything worthHtml needs, read in parallel. P = FMP profile, R = FMP ratios-ttm. */
+  function worthData(t, d, P, R) {
+    var X = { kind: "stock", R: R, price: d[d.length - 1].close, coinPx: {} };
+    X.mcap = P && fin(P.marketCap) && P.marketCap > 0 ? P.marketCap : null; X.mFrom = "Financial Modeling Prep";
+    X.shares = fin(X.mcap) && X.price > 0 ? X.mcap / X.price : null;
+    var isEtf = !!(P && (P.isEtf || P.isFund)) || !!coinFundOf(t);
+    var jobs = [getJSON("data/crypto-treasuries.json").then(function (T) { X.treas = T; })];
+    if (isEtf) {
+      jobs.push(fmpData("etf/info", t).then(function (e) { X.etf = Array.isArray(e) ? e[0] || null : e; }));
+      var cf = coinFundOf(t);
+      if (cf) jobs.push(Promise.all(COIN_FUNDS[cf].map(function (f) {
+        return Promise.all([fmpData("etf/info", f), fmpData("profile", f)]).then(function (z) {
+          var e = Array.isArray(z[0]) ? z[0][0] : z[0], p = Array.isArray(z[1]) ? z[1][0] : z[1];
+          if (!e || !p) return null;
+          return { t: f, nav: e.nav, fee: e.expenseRatio, aum: e.assetsUnderManagement, px: p.price, P: premOf(p.price, e.nav) };
+        });
+      })).then(function (L) { X.fundPeers = L.filter(Boolean).sort(function (a, b) { return (b.aum || 0) - (a.aum || 0); }); }));
+    } else {
+      jobs.push(fmpData("key-metrics-ttm", t).then(function (k) { X.KM = Array.isArray(k) ? k[0] || null : k; }));
+      jobs.push(Promise.all([compare(t), leaders()]).then(function (z) {
+        X.C = z[0]; X.L = z[1] || {};
+        var list = ((X.C && X.C.peers) || []).filter(function (p) { return p.t && p.t !== t && plain(p.t); });
+        list.sort(function (a, b) { return (X.L[b.t] ? 1 : 0) - (X.L[a.t] ? 1 : 0) || (b.mcap || 0) - (a.mcap || 0); });
+        return Promise.all(list.slice(0, 6).map(function (p) {
+          return Promise.all([fmpData("ratios-ttm", p.t), fmpData("key-metrics-ttm", p.t)]).then(function (z2) {
+            var r = Array.isArray(z2[0]) ? z2[0][0] : z2[0], k = Array.isArray(z2[1]) ? z2[1][0] : z2[1];
+            return r || k ? { t: p.t, mcap: (k && k.marketCap) || p.mcap, v: valRow(r, k) } : null;
+          });
+        })).then(function (L) { X.peers = L.filter(Boolean); });
+      }));
+    }
+    return Promise.all(jobs).then(function () {
+      var e = X.treas && X.treas.companies && X.treas.companies[t];
+      if (!e) { X.treas = null; return X; }
+      var codes = {};
+      // the treasury peers: the largest US-listed holders of the same coin
+      var peers = (X.treas.order || []).filter(function (k) { return /^[A-Z]{1,5}$/.test(k); }).filter(function (k) {
+        var c = X.treas.companies[k]; return Object.keys(c.holdings).some(function (x) { return e.holdings[x]; });
+      }).slice(0, 10);
+      if (peers.indexOf(t) < 0) peers.push(t);
+      peers.forEach(function (k) { Object.keys(X.treas.companies[k].holdings).forEach(function (c) { codes[c] = 1; }); });
+      return Promise.all(Object.keys(codes).map(function (c) { return liveClose(c + "-USD").then(function (v) { if (v) X.coinPx[c] = v; }); })).then(function () {
+        return Promise.all([getJSON("data/crypto-treasuries/history.json").then(function (H) { X.treasHist = H; })].concat(peers.map(function (k) {
+          return (k === t ? Promise.resolve([P]) : fmpData("profile", k)).then(function (pp) {
+            var p = Array.isArray(pp) ? pp[0] : pp, c = X.treas.companies[k], value = 0, held = [];
+            Object.keys(c.holdings).forEach(function (x) { var px = X.coinPx[x] ? X.coinPx[x].px : X.treas.coins[x] && X.treas.coins[x].price_usd; if (fin(px)) { value += c.holdings[x] * px; held.push(count(c.holdings[x]) + " " + x); } });
+            var mc = k === t ? X.mcap : p && p.marketCap;
+            return { t: k, name: c.name, held: held.join(" + "), value: value, mcap: mc, M: mnavOf({ mcap: mc, value: value }), share: fin(mc) && mc > 0 ? value / mc : 0 };
+          });
+        }))).then(function (L) {
+          X.treasPeers = L.slice(1).filter(function (p) { return p && p.share >= 0.2; }).sort(function (a, b) { return b.value - a.value; });
+          return X;
+        });
+      });
+    });
+  }
+  function coinWorthData(code) {
+    var want = ["BTC", "ETH"]; if (want.indexOf(code) < 0) want.push(code);
+    var X = { kind: "coin", code: code, coins: {} };
+    return Promise.all(want.map(function (c) {
+      return getGz("data/warm/coinmetrics/a/" + c.toLowerCase() + ".json.gz").then(function (cm) { X.coins[c] = coinRead(cm, c); });
+    })).then(function () { return X.coins[code] ? X : null; });
+  }
 
   // ---------------------------------------------------------------- the top of Overview: market cap, what kind of stock, beta, share dilution, strength
   // Khalid (Dec 14 2026, 15:41 UTC): "on overview the 1st thing it should show is market cap. Also you should add a metric about shares dilution if a
@@ -1329,6 +1644,13 @@
       "@keyframes jhDrBlinkR{0%,100%{background:rgba(242,54,69,.32)}50%{background:rgba(242,54,69,.04)}}@keyframes jhDrBlinkG{0%,100%{background:rgba(8,153,129,.36)}50%{background:rgba(8,153,129,.04)}}" +
       "#jh-dp .dr-dil i{white-space:normal;font-size:12px;line-height:1.25}#jh-dp .dr-dil-high{animation:jhDrBlinkR 1.1s ease-in-out infinite}#jh-dp .dr-dil-high i,#jh-dp .dr-dil-mild i{color:" + DN + "!important}" +
       "#jh-dp .dr-dil-shrink{animation:jhDrBlinkG 1.1s ease-in-out infinite}#jh-dp .dr-dil-shrink i{color:" + UP + "!important}" +
+      "#jh-dp .dr-navrow{display:grid;grid-template-columns:minmax(170px,1fr) 2.4fr;gap:6px;margin:2px 0 6px;align-items:start}" +
+      "#jh-dp .dr-nav{background:var(--raised,#0C0B09);border-radius:5px;padding:8px 10px;min-width:0;border:1px solid " + LINE + "}" +
+      "#jh-dp .dr-nav span{display:block;font-size:10px;color:" + MUT + ";text-transform:uppercase;letter-spacing:.06em}" +
+      "#jh-dp .dr-nav b{display:block;font-size:24px;line-height:1.25;color:#e8e0cc;font-variant-numeric:tabular-nums}#jh-dp .dr-nav i{display:block;font-style:normal;font-size:12px;line-height:1.3;color:#b5ad99;white-space:normal}" +
+      "#jh-dp .dr-nav-cheap{animation:jhDrBlinkG 1.1s ease-in-out infinite;border-color:" + UP + "}#jh-dp .dr-nav-cheap b{color:" + UP + "}" +
+      "#jh-dp .dr-nav-dear{animation:jhDrBlinkR 1.1s ease-in-out infinite;border-color:" + DN + "}#jh-dp .dr-nav-dear b{color:" + DN + "}" +
+      "@media (max-width:640px){#jh-dp .dr-navrow{grid-template-columns:1fr}}" +
       "#jh-dr-fs{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center}" +
       "#jh-dr-fs .fs-in{width:calc(100vw - 60px);max-height:calc(100vh - 40px);overflow:auto;background:#060504;border:1px solid #2B2820;border-radius:8px;padding:12px 14px;color:#d6cfbd;font:12px/1.4 system-ui,sans-serif}" +
       "#jh-dr-fs .fs-hd{font-size:14px;margin-bottom:6px;color:#b5ad99}#jh-dr-fs .fs-hd b{color:" + AMB + ";margin-right:4px}#jh-dr-fs .fs-x{float:right;border:0;background:none;color:#b5ad99;font-size:22px;line-height:18px;cursor:pointer}#jh-dr-fs .fs-x:hover{color:" + DN + "}" +
@@ -1490,7 +1812,7 @@
   }
   root.JHDockResearch = { cv: cv, lineOf: lineOf, metricOf: metricOf, fcfOf: fcfOf, ttmAt: ttmAt, monthly: monthly, perShareHistory: perShareHistory, multiples: multiples,
     betaOf: betaOf, median: median, rankPct: rankPct, cagr: cagr, money: money, count: count, pc: pc, lineChart: lineChart, barChart: barChart, financials: financials,
-    visuals: visuals, valuation: valuation, keyMetrics: keyMetrics, stockType: stockType, dilutionOf: dilutionOf, strengthRows: strengthRows, sizeOf: sizeOf, VIS: VIS, openFull: openFull, fromFmp: fromFmp, growthOver: growthOver, growthTTM: growthTTM, institutional: institutional, industryEtf: industryEtf, peersTab: peersTab, fundLeaders: fundLeaders, retRow: retRow, ST: ST,
+    visuals: visuals, valuation: valuation, keyMetrics: keyMetrics, stockType: stockType, dilutionOf: dilutionOf, strengthRows: strengthRows, sizeOf: sizeOf, mnavOf: mnavOf, premOf: premOf, coinRead: coinRead, valRow: valRow, peerVerdict: peerVerdict, worthHtml: worthHtml, coinCodeOf: coinCodeOf, coinFundOf: coinFundOf, VIS: VIS, openFull: openFull, fromFmp: fromFmp, growthOver: growthOver, growthTTM: growthTTM, institutional: institutional, industryEtf: industryEtf, peersTab: peersTab, fundLeaders: fundLeaders, retRow: retRow, ST: ST,
     vcard: vcard, renderVis: renderVis, VISlist: VIS, data: { compare: compare, etfFund: etfFund, etfStock: etfStock, leaders: leaders, sectorEtf: SECTOR_ETF },
     etfFor: function (t, A) { // the industry fund the Industry ETF tab would open on for t
       if (ST.etfPick[t]) return Promise.resolve(ST.etfPick[t]);

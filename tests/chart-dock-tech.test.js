@@ -32,9 +32,9 @@ test('loads after the research tabs and sits next to Visuals; loaders bumped', (
   assert.ok(SRC.startsWith('/* jh-chart-dock-tech.js -- jh-reskin-skip'));
   assert.ok(SRC.includes('dp.add("tech", "Technical", function (sym, api, ok) { return render(sym, api, ok); }, "vis");'));
   assert.ok(SRC.includes('doc.getElementById("jh-dock-research-css")'), 'waits for the research tabs so it lands right after Visuals');
-  assert.ok(DP.includes('s.src = "/jh-chart-dock-tech.js?v=3";'));
-  assert.ok(DP.includes('s.src = "/jh-chart-dock-research.js?v=7";'));
-  assert.ok(DESK.includes('/jh-chart-dock-plus.js?v=17"'));
+  assert.ok(DP.includes('s.src = "/jh-chart-dock-tech.js?v=4";'));
+  assert.ok(DP.includes('s.src = "/jh-chart-dock-research.js?v=8";'));
+  assert.ok(DESK.includes('/jh-chart-dock-plus.js?v=18"'));
   assert.ok(!/Math\.random/.test(SRC), 'real bars only');
 });
 
@@ -185,6 +185,10 @@ test('trend age: how long in the present trend, months and days when a month or 
   assert.equal(T.spanText(d0, Date.UTC(2026, 11, 13) / 1000), '2 months 10 days');
   assert.equal(T.spanText(d0, Date.UTC(2026, 9, 24) / 1000), '21 days');
   assert.equal(T.spanText(d0, Date.UTC(2026, 10, 3) / 1000), '1 month');
+  assert.equal(T.shortAge({ text: '23 years 7 months 2 days', days: 8640 }), '23y 7m', 'years in the narrow table');
+  assert.equal(T.shortAge({ text: '2 months 6 days', days: 66 }), '2m 6d');
+  assert.equal(T.shortAge({ text: '29 days', days: 29 }), '29d');
+  assert.equal(T.shortAge({ text: '4 years', days: 1461, longer: true }), '>4y');
   // 400 days down, then 300 days up: the daily uptrend started at the bottom
   const v = Array.from({ length: 700 }, (_, i) => (i < 400 ? 200 - i * 0.25 : 100 + (i - 400) * 0.3) * (1 + 0.01 * Math.sin(i / 3)));
   const d = series(v), g = T.trendAge(d, 21, 2, d, 1260);
