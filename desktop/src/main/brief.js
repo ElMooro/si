@@ -9,7 +9,9 @@ const DOCS = {
   smart: (t) => `data/smart-money-footprints/t/${t}.json`,
   inst: (t) => `data/institutions/t/${t}.json`,
   funds: (t) => `data/fund-owners/t/${t}.json`,
+  insiders: (t) => `data/insider-history/t/${t}.json`,
 };
+const EIGHTK_DOC = 'data/8k-by-ticker.json';
 const ASSETS_DOC = 'data/smart-money-footprints/assets.json';
 const NEWS_DOC = 'data/finviz-news.json';
 const CACHE_MS = 15 * 60 * 1000;
@@ -135,6 +137,39 @@ function fundsRow(d, t) {
     sub: [flowWords(net), moves(s.new, s.closed), num(s.out) != null ? `${s.out.toFixed(0)}% of shares` : ''].filter(Boolean).join(' · '),
     tip: `New ${count(s.new)}, closed ${count(s.closed)}, added ${count(s.add)}, cut ${count(s.cut)} (funds' N-PORT reports)`,
     href: `/institutional-money.html?t=${encodeURIComponent(t)}`, asOf: rep,
+  };
+}
+// Insider buying and selling over the last 12 months, from every Form 4 since 2006 (justhodl-insider-history).
+function insiderRow(d, t) {
+  const l = d && d.last_12_months;
+  if (!l || (num(l.buy_usd) == null && num(l.sell_usd) == null)) return null;
+  const b = num(l.buy_usd) || 0, s = num(l.sell_usd) || 0;
+  if (!b && !s) return null;
+  const tx = Array.isArray(d.transactions) ? d.transactions : [];
+  const lastBuy = tx.find(x => x && x[1] === 'buy');
+  const tone = b > 0 && b >= s * 0.25 ? 'good' : s > 0 && !b ? 'warn' : '';
+  return {
+    id: 'insiders', title: 'Insiders, last 12 months', tone,
+    value: [b ? `bought ${money(b)}` : 'no buys', s ? `sold ${money(s)}` : ''].filter(Boolean).join(', '),
+    sub: [num(l.buyers) ? `${count(l.buyers)} buyer${l.buyers === 1 ? '' : 's'}` : '', num(l.sellers) ? `${count(l.sellers)} seller${l.sellers === 1 ? '' : 's'}` : '',
+      lastBuy ? `latest buy ${str(lastBuy[0])} by ${str(lastBuy[5])}` : ''].filter(Boolean).join(' · '),
+    tip: tx.slice(0, 8).map(x => `${str(x[0])} ${str(x[5])} (${str(x[6])}) ${x[1]} ${money(num(x[2]))}${x[7] ? ' under a 10b5-1 plan' : ''}`).join('\n'),
+    href: `/insider-desk.html?t=${encodeURIComponent(t)}`, asOf: tx.length ? str(tx[0][0]) : '',
+  };
+}
+// The company's 8-K filings of the last week (justhodl-sec-8k-enrich), with the items they report.
+function eightKRow(doc, t) {
+  const list = doc && doc.by_ticker && Array.isArray(doc.by_ticker[t]) ? doc.by_ticker[t].filter(x => x && str(x.filed_at)) : [];
+  if (!list.length) return null;
+  const items = [...new Set(list.flatMap(x => Array.isArray(x.items) ? x.items : []).filter(i => i !== '9.01'))];
+  const labels = (doc && doc.item_labels) || {};
+  const red = ['1.03', '2.04', '2.06', '3.01', '4.01', '4.02', '5.02'];
+  return {
+    id: '8k', title: '8-K filings, last week', tone: items.some(i => red.includes(i)) ? 'warn' : '',
+    value: `${list.length} filing${list.length === 1 ? '' : 's'}`,
+    sub: items.slice(0, 3).map(i => `${i} ${str(labels[i]) || ''}`.trim()).join(' · '),
+    tip: list.map(x => `${str(x.filed_at).slice(0, 10)} items ${(x.items || []).join(', ')}: ${str(x.headline).replace(/\s+/g, ' ').slice(0, 160)}`).join('\n'),
+    href: '/8k-items.html', asOf: str(list[0].filed_at).slice(0, 10),
   };
 }
 // The next earnings date (or one just reported) from the catalyst calendar.
@@ -307,7 +342,7 @@ function buildBrief(t, docs, cal, now) {
   const isEtf = !!(docs.smart && docs.smart.kind === 'etf');
   const rows = isEtf
     ? [smartRow(docs.smart, t), fundFlowRow(docs.smart, t), memberRow(marketOfEtf(docs.assets, t)), tapeRow(docs.smart, t), instRow(docs.inst, t), fundsRow(docs.funds, t), shortRow(docs.smart, t)]
-    : [smartRow(docs.smart, t), tapeRow(docs.smart, t), instRow(docs.inst, t), fundsRow(docs.funds, t), shortRow(docs.smart, t), congressRow(docs.smart, t), earningsRow(cal, t, now)];
+    : [smartRow(docs.smart, t), tapeRow(docs.smart, t), insiderRow(docs.insiders, t), instRow(docs.inst, t), fundsRow(docs.funds, t), shortRow(docs.smart, t), congressRow(docs.smart, t), eightKRow(docs.eightk, t), earningsRow(cal, t, now)];
   const src = docs.smart || docs.inst || docs.funds || {};
   const name = str(src.n || src.name) || (docs.funds && docs.funds.summary && str(docs.funds.summary.n)) || '';
   let sector = str(src.ind || src.industry || src.sec || src.sector);
@@ -328,6 +363,7 @@ class SymbolBrief {
     this.cache = new Map();   // t -> { at, docs }
     this.assets = null;       // { at, doc } the market list, shared by every symbol
     this.newsDoc = null;      // { at, doc } the news engine's lists, shared by every symbol
+    this.eightkDoc = null;    // { at, doc } the week's 8-K filings by ticker, shared by every symbol
     this.current = null;      // the brief shown
     this.want = '';
   }
@@ -343,6 +379,12 @@ class SymbolBrief {
     const doc = await this.fetchDoc(NEWS_DOC);
     if (doc || !this.newsDoc) this.newsDoc = { at: this.now(), doc };
     return this.newsDoc.doc;
+  }
+  async eightkList(force) {
+    if (!force && this.eightkDoc && this.now() - this.eightkDoc.at < CACHE_MS) return this.eightkDoc.doc;
+    const doc = await this.fetchDoc(EIGHTK_DOC);
+    if (doc || !this.eightkDoc) this.eightkDoc = { at: this.now(), doc };
+    return this.eightkDoc.doc;
   }
   set(b) { this.current = b; this.onChange(b); return b; }
   async show(sym) {
@@ -365,6 +407,7 @@ class SymbolBrief {
       await Promise.all(Object.keys(DOCS).map(async k => { docs[k] = await this.fetchDoc(DOCS[k](t)); }));
       if (docs.smart && docs.smart.kind === 'etf') docs.assets = await this.marketList();
       docs.news = await this.newsList();
+      if (!(docs.smart && docs.smart.kind === 'etf')) docs.eightk = await this.eightkList();
       hit = { at: this.now(), docs };
       this.cache.set(t, hit);
       if (this.cache.size > 60) this.cache.delete(this.cache.keys().next().value);
@@ -386,8 +429,9 @@ class SymbolBrief {
     this.cache.delete(this.want);
     this.assets = null;
     this.newsDoc = null;
+    this.eightkDoc = null;
     return this.show(sym);
   }
 }
 
-module.exports = { SymbolBrief, briefSymbol, assetKey, findMarket, buildBrief, buildMarketBrief, smartRow, tapeRow, instRow, fundsRow, shortRow, congressRow, earningsRow, fundFlowRow, memberRow, marketOfEtf, positioningRow, marketFlowRow, etfListRow, money, quarterOf, headlinesFor, DOCS, ASSETS_DOC, NEWS_DOC };
+module.exports = { SymbolBrief, briefSymbol, assetKey, findMarket, buildBrief, buildMarketBrief, smartRow, tapeRow, instRow, fundsRow, shortRow, congressRow, earningsRow, insiderRow, eightKRow, fundFlowRow, memberRow, marketOfEtf, positioningRow, marketFlowRow, etfListRow, money, quarterOf, headlinesFor, DOCS, ASSETS_DOC, NEWS_DOC, EIGHTK_DOC };

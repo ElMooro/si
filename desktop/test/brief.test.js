@@ -93,10 +93,11 @@ test('the brief fetches once per symbol, follows the newest symbol and rebuilds 
   const sb = new B.SymbolBrief({ fetchDoc: async (p) => { asked.push(p); await new Promise(r => setTimeout(r, 5)); return docs[p] || null; }, calendar: () => cal, onChange: (b) => shown.push(b), now: () => NOW });
   const b = await sb.show('NVDA');
   assert.strictEqual(b.rows.length, 6);
-  assert.deepStrictEqual(asked.filter(p => p !== B.NEWS_DOC).length, 3);
+  assert.deepStrictEqual(asked.filter(p => p !== B.NEWS_DOC && p !== B.EIGHTK_DOC).length, 4);
   assert.strictEqual(asked.filter(p => p === B.NEWS_DOC).length, 1, 'news list read once');
+  assert.strictEqual(asked.filter(p => p === B.EIGHTK_DOC).length, 1, '8-K list read once');
   await sb.show('NVDA');
-  assert.strictEqual(asked.length, 4, 'cached');
+  assert.strictEqual(asked.length, 6, 'cached');
   // The user moves on before the first symbol has loaded: only the newest one is shown.
   const p1 = sb.show('AAPL'), p2 = sb.show('MU');
   assert.strictEqual(await p1, null);
@@ -214,4 +215,17 @@ test('headlines: only this ticker, https links, newest first, three at most', ()
   assert.deepStrictEqual(headlinesFor(doc, 'NVDA').map(h => h.title), ['Newest', 'Chip stocks slide', 'Old NVDA story']);
   assert.deepStrictEqual(headlinesFor(doc, 'BRK-B').map(h => h.source), ['G']);
   assert.deepStrictEqual(headlinesFor(null, 'NVDA'), []);
+});
+
+test('insider and 8-K rows read the insider history and the week of 8-Ks', () => {
+  const INS = { ticker: 'NVDA', last_12_months: { buy_usd: 25e6, sell_usd: 410e6, buyers: 1, sellers: 9 },
+    transactions: [['2026-12-01', 'sell', 3e6, 1, 1, 'A Person', 'Director', true, '2026-12-02'], ['2026-11-20', 'buy', 25e6, 1, 1, 'B Person', 'CEO', false, '2026-11-21']] };
+  const EK = { item_labels: { '5.02': 'Officer change' }, by_ticker: { NVDA: [{ filed_at: '2026-12-11T17:00:00-05:00', items: ['5.02', '9.01'], headline: 'A director left' }] } };
+  const b = B.buildBrief('NVDA', { smart: SMART, inst: INST, funds: FUNDS, insiders: INS, eightk: EK }, CAL, NOW);
+  const ins = b.rows.find(r => r.id === 'insiders'), ek = b.rows.find(r => r.id === '8k');
+  assert.ok(ins && /bought \$25M/.test(ins.value) && /sold \$410/.test(ins.value), JSON.stringify(ins));
+  assert.ok(/latest buy 2026-11-20 by B Person/.test(ins.sub), ins.sub);
+  assert.ok(ek && ek.value === '1 filing' && /5\.02 Officer change/.test(ek.sub) && ek.tone === 'warn', JSON.stringify(ek));
+  assert.strictEqual(B.insiderRow({ last_12_months: { buy_usd: 0, sell_usd: 0 } }, 'X'), null);
+  assert.strictEqual(B.eightKRow({ by_ticker: {} }, 'X'), null);
 });
