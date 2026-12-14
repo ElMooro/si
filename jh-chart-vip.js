@@ -2,7 +2,7 @@
  * Khalid, 2026-12-14: "The indicators should have 2 color tags bright marker red and bright marker yellow the ones i color tag red
  * should automatically move under a new drop drop down tab called VIP which sits right next to indicators".
  *
- *   - Every indicator row in the Indicators drop-down and in the full indicator list gets a small dot. One tap marks it bright red,
+ *   - Every indicator row in the Indicators drop-down (its own rows and the search module's rows) and in the full indicator list gets a small dot. One tap marks it bright red,
  *     a second tap bright yellow, a third tap clears it. The row's name is painted like a highlighter in that colour.
  *   - Red-marked indicators leave the Indicators drop-down and show under the "VIP" button, which sits right after Indicators on the
  *     top bar. One click there switches the indicator on or off, the same way the Indicators drop-down does (window.jhToggleIndicator).
@@ -97,25 +97,29 @@
     var box = doc.getElementById("menu");
     if (!box || busy) return;
     var rows = box.querySelectorAll(".irow");
-    if (!rows.length || !box.querySelector("button[data-tog]")) return;
+    if (!rows.length || !box.querySelector("button[data-tog],button[data-jh-tog]")) return;
     busy = true;
     try {
-      var nRed = 0, seenRed = {};
+      var nRed = 0, seenRed = {}, q = box.querySelector("#jh-indq"), searching = !!(q && q.value && q.value.trim());
       Array.prototype.slice.call(rows).forEach(function (row) {
-        var nm = row.querySelector("button[data-tog]");
+        var nm = row.querySelector("button[data-tog],button[data-jh-tog]");
         if (!nm) return;
-        var id = nm.getAttribute("data-tog"), c = tagOf(id);
+        var id = nm.getAttribute("data-tog") || nm.getAttribute("data-jh-tog"), c = tagOf(id);
         learn(id, textOf(nm));
         var d = row.querySelector(".jhv-tag");
         if (!d) { d = dot(id); row.insertBefore(d, nm.nextSibling); } else paintDot(d);
         paintName(nm, c);
-        row.classList.toggle("jhv-gone", c === "red");
+        row.classList.toggle("jhv-gone", c === "red" && !searching); /* a search in the drop-down still finds a VIP indicator */
         if (c === "red" && !seenRed[id]) { seenRed[id] = 1; nRed++; }
       });
       var note = box.querySelector(".jhv-note");
       var reds = redIds().length;
       if (reds) {
-        if (!note) { note = doc.createElement("div"); note.className = "jhv-note"; box.insertBefore(note, box.firstChild); }
+        if (!note) {
+          note = doc.createElement("div"); note.className = "jhv-note";
+          var bar = box.querySelector("[data-jh-findbar]");
+          if (bar && bar.parentNode === box) box.insertBefore(note, bar.nextSibling); else box.insertBefore(note, box.firstChild);
+        }
         var txt = "<b>●</b> " + reds + " red-marked indicator" + (reds === 1 ? " is" : "s are") + " in VIP";
         if (note.innerHTML !== txt) note.innerHTML = txt;
       } else if (note) note.parentNode.removeChild(note);
@@ -146,6 +150,7 @@
   }
   function decorateAll() { decorateMenu(); decorateList(); decorateKhalid(); paintVip(); }
 
+  doc.addEventListener("input", function (e) { if (e.target && e.target.id === "jh-indq") decorateMenu(); });
   // A tap on a dot never also fires the row it sits on.
   doc.addEventListener("click", function (e) {
     var s = e.target && e.target.closest ? e.target.closest(".jhv-tag") : null;
@@ -253,7 +258,7 @@
     css();
     ensureButton();
     observe("tfbar", ensureButton, false);
-    observe("menu", decorateMenu, false);
+    observe("menu", decorateMenu, true); /* deep: the search bar module (jh-chart-find.js) redraws its favourites block inside #menu */
     observe("indlist", decorateList, false);
     observe("jhk-menu", decorateKhalid, false);
   }

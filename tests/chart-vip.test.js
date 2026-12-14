@@ -49,7 +49,7 @@ test('bright marker red and bright marker yellow, painted like a highlighter', (
 });
 
 test('red ones leave the Indicators drop-down and the VIP button sits right after Indicators', () => {
-  assert.ok(V.includes('row.classList.toggle("jhv-gone", c === "red");'));
+  assert.ok(V.includes('row.classList.toggle("jhv-gone", c === "red" && !searching);'));
   assert.ok(V.includes('cur.id = "btn-vip";'));
   assert.ok(V.includes('bar.insertBefore(cur, ind.nextSibling)'));
   assert.ok(ENGINE.includes("id=btn-ind "), 'the engine still draws the Indicators button');
