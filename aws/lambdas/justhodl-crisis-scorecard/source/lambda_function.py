@@ -24,7 +24,7 @@ import cs_replay as R
 import cs_study as T
 from cs_series import fridays, iso, ordinal
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 CARD, SCORE, HIST = "data/crisis-scorecard.json", "data/crisis-score.json", "data/crisis-scorecard-history.json"
 START = date(2000, 1, 7).toordinal()
@@ -55,13 +55,14 @@ BENCH = {
     "vix": "VIX", "hy_oas": "US high-yield spread (ICE BofA)", "swap_lines": "Fed central-bank swap lines drawn",
     "cp_bill": "90-day financial CP minus 3-month bill", "ted": "TED spread (ended Jan 2022)",
     "dollar_13w": "Broad dollar, 13-week change",
+    "fed_lending": "Banks' borrowing from the Fed, 13-week rise",
 }
 CHANNELS = {
     "official conditions": ("ofr_fsi", "stlfsi4", "nfci", "anfci", "kcfsi", "jsi_spine"),
     "credit": ("credit_stress", "hy_oas", "ofr_credit", "crisis_composite"),
     "volatility": ("vix", "global_stress", "ofr_volatility"),
     "funding and dollar": ("eurodollar_stress", "funding_plumbing", "funding_plumbing_fixed", "bank_stress", "bank_stress_emergency", "usd_funding",
-                           "ofr_funding", "cp_bill", "swap_lines", "dollar_13w"),
+                           "ofr_funding", "cp_bill", "swap_lines", "dollar_13w", "fed_lending"),
     "euro area": ("systemic_stress", "systemic_stress_frag_pct", "ea_ciss"),
     "early warning": ("canary_warroom",),
 }
@@ -95,6 +96,8 @@ def replay_all(grid, S, ofr, ciss, spx, canary_months):
     out["vix"] = lv(grid, S.get("VIXCLS"))
     out["hy_oas"] = lv(grid, S.get("BAMLH0A0HYM2"))
     out["swap_lines"] = lv(grid, S.get("SWPT"), alarm_at=10000)
+    if S.get("WLCFLL"):
+        out["fed_lending"] = R.fed_lending(grid, S)
     if S.get("DCPF3M") and S.get("DTB3"):
         out["cp_bill"] = lv(grid, R.diff_series("cp_bill", S["DCPF3M"], S["DTB3"], 100.0))
     out["ted"] = lv(grid, S.get("TEDRATE"))

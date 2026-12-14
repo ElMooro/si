@@ -25,7 +25,7 @@ FRED = {
     "DTB3": ("d", 1), "DGS10": ("d", 1), "SOFR": ("d", 1), "SOFR99": ("d", 1), "DFF": ("d", 1), "EFFR": ("d", 1),
     "IORB": ("d", 1), "IOER": ("d", 1), "OBFR": ("d", 1), "DCPF3M": ("d", 1), "TEDRATE": ("d", 1),
     "WALCL": ("w", 2), "WRESBAL": ("w", 2), "RRPONTSYD": ("d", 1), "WTREGEN": ("w", 2), "WLCFLPCL": ("w", 2),
-    "H41RESPPALDKNWW": ("w", 2), "SWPT": ("w", 2), "GDP": ("q", 120),
+    "H41RESPPALDKNWW": ("w", 2), "SWPT": ("w", 2), "WLCFLL": ("w", 2), "TERAUCT": ("w", 2), "GDP": ("q", 120),
 }
 OFR_COLS = {"OFR FSI": "ofr_fsi", "Credit": "ofr_credit", "Funding": "ofr_funding", "Volatility": "ofr_volatility",
             "Safe assets": "ofr_safe_assets", "Equity valuation": "ofr_equity"}

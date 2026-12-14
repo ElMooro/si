@@ -169,6 +169,22 @@ class ReplayTests(unittest.TestCase):
         self.assertEqual(len(a["values"]), len(self.grid))
         self.assertNotEqual([x for x in a["values"] if x is not None], [x for x in b["values"] if x is not None])
 
+    def test_fed_lending_rule(self):
+        """Khalid 2026-12-14: banks' Fed borrowing going exponential. Calm at $0.1bn, a jump to $350bn in 13 weeks is CRISIS."""
+        o0 = ordinal("2022-06-01")
+        pts = [(iso(o0 + 7 * i), 100.0 if i < 40 else 100.0 + 27000.0 * (i - 39)) for i in range(60)]
+        S = {"WLCFLL": Series("WLCFLL", pts, freq="w", lag=2)}
+        grid = [o0 + 7 * i + 2 for i in range(60)]
+        out = R.fed_lending(grid, S)
+        self.assertIsNone(out["values"][5])
+        self.assertFalse(out["alarm"][30])
+        self.assertLess(out["values"][30], 85)
+        self.assertTrue(out["alarm"][52])
+        self.assertEqual(out["values"][52], 99.8)
+        self.assertEqual(R.lending_band(10.0, 2.0), "CALM")
+        self.assertEqual(R.lending_band(2.5, 435.0), "CRISIS")
+        self.assertIn("fed_lending", E.CHANNELS["funding and dollar"])
+
     def test_level_and_change(self):
         s = Series("x", [(iso(t - 1), 100 + i) for i, t in enumerate(self.grid)], lag=1)
         lv = R.level(self.grid, s, alarm_at=110)

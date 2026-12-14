@@ -7,6 +7,7 @@ published before its research contract), with three honest limits that each repl
 inputs with no history are left out and the weights renormalise over what remains, values are today's vintage,
 and a sidecar written by another engine is used only where that engine is replayed here too.
 """
+from bisect import bisect_right
 from datetime import date
 import math
 
@@ -461,6 +462,60 @@ def bank_stress(grid, S, reserves=True):
         alarm.append(bool(e) or x >= 70)
     note = "all four components" if reserves else "emergency lending only (discount window, BTFP, swap lines); reserve level left out"
     return dict(_out(vals, alarm, note + "; GDP counted 120 days after its quarter starts"), emergency=emerg)
+
+
+# ------------------------------------------------------------------------------------- banks' borrowing from the Fed
+# Khalid, 2026-12-14: total borrowing from the Fed going exponential came with past crises. Same rule as
+# justhodl-alarm-board's fed_lending_rise (ab_core.LEND_RULES / LEND_BIG): keep the two in step.
+LEND_RULES = (("CRISIS", 8.0, 50.0), ("STRESSED", 4.0, 25.0), ("ELEVATED", 2.0, 10.0), ("WATCH", 1.5, 5.0))
+LEND_BIG = (("CRISIS", 1.5, 200.0), ("STRESSED", 1.5, 100.0))
+LEND_SCORE = {"WATCH": 88.0, "ELEVATED": 94.0, "STRESSED": 98.0, "CRISIS": 99.8}
+LEND_ORDER = ("CALM", "WATCH", "ELEVATED", "STRESSED", "CRISIS")
+
+
+def lending_band(mult, rise):
+    for band, m_at, r_at in LEND_RULES:
+        if mult >= m_at and rise >= r_at:
+            for b2, m2, r2 in LEND_BIG:
+                if LEND_ORDER.index(b2) > LEND_ORDER.index(band) and mult >= m2 and rise >= r2:
+                    return b2
+            return band
+    return "CALM"
+
+
+def fed_lending(grid, S, weeks=13, floor=5.0):
+    """Fed loans (WLCFLL) plus term auction credit (TERAUCT, 2007-2010) in $bn; the 13-week multiple (with $5bn added to
+    both ends) and dollar rise banded as above.  Value: the band's score (under 85 while calm).  Alarm: ELEVATED or worse."""
+    loans, taf = S.get("WLCFLL"), S.get("TERAUCT")
+    vals, alarm = [], []
+    for t in grid:
+        def bn(back):
+            if not loans:
+                return None
+            j = loans.index(t)
+            if j < 0 or t - loans.lag - loans.o[j] > 21:
+                return None
+            j -= back
+            if j < 0:
+                return None
+            x = loans.v[j]
+            if taf:
+                k = bisect_right(taf.o, loans.o[j]) - 1
+                if k >= 0 and taf.o[k] == loans.o[j]:
+                    x += taf.v[k]
+            return x / 1e3
+        now, before = bn(0), bn(weeks)
+        if now is None or before is None:
+            vals.append(None)
+            alarm.append(None)
+            continue
+        mult, rise = (now + floor) / (before + floor), now - before
+        band = lending_band(mult, rise)
+        score = LEND_SCORE.get(band) or round(84.0 * min(max((mult - 1.0) / 0.5, 0.0), max(rise / 5.0, 0.0), 1.0), 2)
+        vals.append(score)
+        alarm.append(LEND_ORDER.index(band) >= 2)
+    return _out(vals, alarm, "Fed loans plus term auction credit; 13-week multiple and dollar rise (WATCH 1.5x and $5bn up to "
+                             "CRISIS 8x and $50bn, or $200bn at 1.5x)")
 
 
 # ------------------------------------------------------------------------------------- crisis-composite (part)
