@@ -15,7 +15,7 @@ const XS = require('./fixtures/chart-crosshair-sync/pairs.json');
 const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
 test('chart.html asks for the new engine and the ledger takes this layer off onto the crosshair sync layer', () => {
-  assert.ok(HTML.includes('&xs=20261214&rsr=20261214&'));
+  assert.ok(HTML.includes('&xs=20261214&rsr=20261214b&'));
   for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
     assert.equal(sha(raw), LAYER[f].after, f);
     assert.equal(sha(ledger.peelRsRollover(raw, f)), LAYER[f].before, f);
