@@ -24,7 +24,7 @@ import urllib.request
 import ab_core as C
 
 ENGINE = "justhodl-alarm-board"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT = "data/alarm-board.json"
 OUT_HISTORY = "data/alarm-board-history.json"
@@ -42,7 +42,8 @@ DOCS = {
     "early": "data/early-warning.json",
 }
 FRED = ("TREAST", "WSHOSHO", "WALCL", "WTREGEN", "RRPONTSYD", "WRESBAL", "VIXCLS", "BAMLH0A0HYM2", "BAMLC0A0CM",
-        "NFCI", "STLFSI4", "T10Y3M")
+        "NFCI", "STLFSI4", "T10Y3M", "WLCFLL", "TERAUCT")
+MIN_ROWS = {"TERAUCT": 300}   # term auction credit only ran Dec 2007 to Apr 2010 (about 390 weeks)
 SOV = ("IT", "ES", "FR", "BE", "PT", "GR", "IE", "AT", "NL", "FI", "DE")
 COUNTRY = {"IT": "Italy", "ES": "Spain", "FR": "France", "BE": "Belgium", "PT": "Portugal", "GR": "Greece", "IE": "Ireland",
            "AT": "Austria", "NL": "Netherlands", "FI": "Finland", "DE": "Germany", "US": "United States", "GB": "United Kingdom",
@@ -68,7 +69,7 @@ def fred(sid, timeout=60):
                     rows.append([str(row[0])[:10], float(row[1])])
                 except (TypeError, ValueError, IndexError):
                     continue
-            if len(rows) < 500:
+            if len(rows) < MIN_ROWS.get(sid, 500):
                 raise ValueError("%s: only %d observations served" % (sid, len(rows)))
             return rows
         except Exception as e:  # noqa: BLE001
@@ -255,6 +256,12 @@ def liquidity_block(inputs):
                          "The overnight Treasury repo rate above the Fed's target. It shot up in September 2019 and March 2020."))
     ms.append(from_gauge(inputs, "dlod_peak", "dlod_peak", "Banks' daylight overdrafts at the Fed (peak)",
                          "The most banks borrowed from the Fed inside the day. It rises when banks run short of cash for payments."))
+    lend = C.fed_lending(inputs["fred"].get("WLCFLL"), inputs["fred"].get("TERAUCT"))
+    if lend:
+        ms.append(C.lending_measure(lend))
+        ms.append(C.measure("fed_lending", "Banks' borrowing from the Fed", lend, "$bn", "higher", 1,
+                            what="Every loan on the Fed's books plus term auction credit while it ran, against its record since 2002.",
+                            source="Federal Reserve H.4.1 (FRED WLCFLL, TERAUCT), weekly"))
     return C.block("liquidity", "Liquidity", ms, "/alarm-board.html#liquidity")
 
 

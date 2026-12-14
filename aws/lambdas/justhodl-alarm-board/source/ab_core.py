@@ -481,3 +481,99 @@ def follow_rate(weeks, counts, at_least, horizon_days=180):
         if any(o <= s <= o + horizon_days for s in starts):
             hits += 1
     return {"weeks": total, "followed": hits, "share": round(100.0 * hits / total, 1) if total else None}
+
+
+# ---------------------------------------------------------------- banks borrowing from the Fed
+# Khalid, 2026-12-14: "Total Borrowing of Depository institutions form the federal Reserve going exponentially has always
+# signal a financial crisis ... make sure you monitor that for stress."
+# The weekly read is every loan on the Fed's books (H.4.1 WLCFLL: discount window, BTFP, PDCF and the other credit
+# facilities) plus Term Auction Credit while it ran (TERAUCT, Dec 2007 to Apr 2010), in $ billions.
+# A rise counts as exponential only when it is both fast and big: the 13-week multiple (with $5 billion added to both
+# ends, so a move from $40 million to $120 million is not a "tripling") and the dollar rise must both clear the bar.
+LEND_FLOOR = 5.0           # $bn added to both ends of the multiple
+LEND_WEEKS = 13
+LEND_RULES = (             # band, multiple at least, rise in $bn at least
+    ("CRISIS", 8.0, 50.0),
+    ("STRESSED", 4.0, 25.0),
+    ("ELEVATED", 2.0, 10.0),
+    ("WATCH", 1.5, 5.0),
+)
+LEND_BIG = (               # a huge dollar rise on top of an already large book: Lehman added $435bn on top of $285bn
+    ("CRISIS", 1.5, 200.0),
+    ("STRESSED", 1.5, 100.0),
+)
+LEND_RANK = {"WATCH": 88.0, "ELEVATED": 94.0, "STRESSED": 98.0, "CRISIS": 99.8}
+
+
+def fed_lending(loans, taf=None):
+    """Weekly Fed lending in $ billions: loans (millions) plus Term Auction Credit (millions) on the same Wednesday."""
+    loans = clean(loans)
+    tafd = {d: v for d, v in clean(taf or [])}
+    return [(d, (v + tafd.get(d, 0.0)) / 1000.0) for d, v in loans]
+
+
+def lending_band(mult, rise):
+    for band, m_at, r_at in LEND_RULES:
+        if mult >= m_at and rise >= r_at:
+            for b2, m2, r2 in LEND_BIG:
+                if level_of(b2) > level_of(band) and mult >= m2 and rise >= r2:
+                    return b2
+            return band
+    return "CALM"
+
+
+def lending_rise(rows, weeks=LEND_WEEKS):
+    """[(date, multiple, rise_bn, level_bn, band, score)]: the 13-week rise of Fed lending, banded by LEND_RULES.
+    score sits on the board's rank scale so it lines up with the other parts (CALM stays under 85)."""
+    out = []
+    for i in range(weeks, len(rows)):
+        d, now = rows[i]
+        before = rows[i - weeks][1]
+        mult = (now + LEND_FLOOR) / (before + LEND_FLOOR)
+        rise = now - before
+        band = lending_band(mult, rise)
+        if band == "CALM":
+            frac = min(max((mult - 1.0) / 0.5, 0.0), max(rise / 5.0, 0.0), 1.0)
+            score = round(84.0 * frac, 1)
+        else:
+            score = LEND_RANK[band]
+        out.append((d, mult, rise, now, band, score))
+    return out
+
+
+def lending_measure(rows):
+    """The exponential-rise part for the board: banded by LEND_RULES rather than by rank."""
+    rr = lending_rise(rows)
+    if len(rr) < MIN_HISTORY:
+        return None
+    d, mult, rise, now, band, score = rr[-1]
+    raw = [(x[0], round(x[1], 3)) for x in rr]
+    sc = [(x[0], x[5]) for x in rr]
+    peaks = episode_peaks(raw, sc, sc)
+    for eid, p in peaks.items():
+        x = next(y for y in rr if y[0] == p["date"])
+        p.update({"rise_bn": round(x[2], 1), "level_bn": round(x[3], 1), "band": x[4]})
+    worst = max(rr, key=lambda x: (x[5], x[1]))
+    hot = [SHORT[e] for e in ("aug2007", "bear2008", "lehman2008", "mar2020", "mar2023") if e in peaks and peaks[e]["band"] != "CALM"]
+    quiet = [SHORT[e] for e in ("repo2019",) if e in peaks and peaks[e]["band"] == "CALM"]
+    sentence = ("Banks' borrowing from the Fed: $%.1f billion, %s%.1f billion in 13 weeks (%.1fx)" % (now, "+" if rise >= 0 else "-", abs(rise), mult))
+    sentence += "; %s" % ("an exponential rise" if band in ("ELEVATED", "STRESSED", "CRISIS") else ("rising fast" if band == "WATCH" else "no exponential rise"))
+    if hot:
+        sentence += ". It shot up like this in %s" % ", ".join(hot)
+    if quiet:
+        sentence += " (not in the %s, which stayed in repo)" % quiet[0]
+    sentence += "."
+    near = nearest_episode(score, {e: p for e, p in peaks.items() if p["band"] != "CALM"}) if band != "CALM" else None
+    return {
+        "id": "fed_lending_rise", "name": "Banks' borrowing from the Fed, 13-week rise", "unit": "x", "places": 1, "direction": "higher",
+        "what": "Every loan on the Fed's books (discount window, the 2023 bank term funding program, the 2008 lending programs and term "
+                "auction credit) and how fast it grew over 13 weeks. It went exponential in 2007-08, March 2020 and March 2023. "
+                "Flags only a rise that is both fast and big: WATCH 1.5x and $5 billion, ELEVATED 2x and $10 billion, STRESSED 4x and "
+                "$25 billion, CRISIS 8x and $50 billion; a rise of $100 billion (STRESSED) or $200 billion (CRISIS) at 1.5x or more also counts.",
+        "source": "Federal Reserve H.4.1 (FRED WLCFLL loans, TERAUCT term auction credit), weekly since 2002",
+        "date": d, "value": round(mult, 3), "rise_bn": round(rise, 2), "level_bn": round(now, 2),
+        "rank": score, "band": band, "level": level_of(band), "since": rr[0][0],
+        "worst": {"date": worst[0], "value": round(worst[1], 3), "level_bn": round(worst[3], 1)},
+        "episodes": peaks, "like": near, "like_name": EPISODE_NAMES.get(near) if near else None,
+        "why": sentence, "_ranks": sc, "rule": [{"band": b, "multiple": m, "rise_bn": r} for b, m, r in LEND_RULES + LEND_BIG],
+    }

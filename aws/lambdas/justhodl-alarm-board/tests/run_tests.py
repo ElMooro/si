@@ -33,6 +33,36 @@ def walk(start, n, step_days, v0, sd, seed, floor=None):
     return out
 
 
+def lending_path():
+    """Fed loans and term auction credit ($ millions, Wednesdays) shaped like the real record at the turning points."""
+    loans, taf = [], []
+    d = date(2002, 12, 18)
+    marks = [("2002-12-18", 60), ("2007-08-01", 60), ("2007-09-12", 7400), ("2007-12-12", 4000), ("2008-03-05", 3000),
+             ("2008-04-02", 35000), ("2008-09-10", 30000), ("2008-10-15", 441000), ("2009-06-03", 50000), ("2010-06-02", 200),
+             ("2019-08-07", 100), ("2019-10-02", 110), ("2020-03-04", 20), ("2020-04-08", 129600), ("2020-12-30", 2000),
+             ("2023-02-22", 5000), ("2023-03-22", 354000), ("2023-12-27", 170000), ("2024-06-05", 120000), ("2025-04-02", 6000),
+             ("2026-09-02", 6000), ("2026-10-14", 11000), ("2026-12-09", 8900)]
+    tmarks = [("2007-12-19", 0), ("2007-12-26", 20000), ("2008-03-05", 60000), ("2008-10-15", 300000), ("2009-03-04", 493000),
+              ("2010-04-07", 3000)]
+
+    def interp(ms, day):
+        for (a, va), (b, vb) in zip(ms, ms[1:]):
+            if a <= day <= b:
+                da, db = date.fromisoformat(a), date.fromisoformat(b)
+                t = (date.fromisoformat(day) - da).days / max((db - da).days, 1)
+                return va + (vb - va) * t
+        return None
+
+    while d <= date(2026, 12, 9):
+        day = d.isoformat()
+        loans.append([day, interp(marks, day)])
+        t = interp(tmarks, day)
+        if t is not None:
+            taf.append([day, t])
+        d += timedelta(days=7)
+    return loans, taf
+
+
 def fake_inputs(spike=False):
     days = (date(2026, 12, 11) - date(1996, 12, 31)).days
     weeks = days // 7
@@ -48,6 +78,8 @@ def fake_inputs(spike=False):
         "NFCI": walk("1971-01-08", 2900, 7, 0, 0.04, 9),
         "STLFSI4": walk("1993-12-31", 1700, 7, 0, 0.08, 10),
         "T10Y3M": walk("1982-01-04", 16000, 1, 1, 0.03, 11),
+        "WLCFLL": lending_path()[0],
+        "TERAUCT": lending_path()[1],
     }
     if spike:
         f["BAMLH0A0HYM2"][-1][1] = 30.0
@@ -191,7 +223,8 @@ class Blocks(unittest.TestCase):
     def test_parts(self):
         ids = {m["id"] for b in self.doc["blocks"] for m in b["measures"]}
         for want in ("auction_weakness", "fed_treasuries", "fed_balance", "net_liquidity", "reserves_drop", "hy_ytw_liq", "tsy_fails",
-                     "fails_deliver", "fails_receive", "ccc_ytw", "btp_bund", "ciss_us", "vix", "nfci", "curve_turn"):
+                     "fails_deliver", "fails_receive", "ccc_ytw", "btp_bund", "ciss_us", "vix", "nfci", "curve_turn",
+                     "fed_lending_rise", "fed_lending"):
             self.assertIn(want, ids)
         stress = self.doc["blocks"][2]
         self.assertEqual(len(stress["countries"]), 4)
@@ -218,6 +251,47 @@ class Blocks(unittest.TestCase):
         self.assertEqual(len(h["blocks"]["black_swan"]["signs_on"]), n)
         json.dumps(self.doc, allow_nan=False)
         json.dumps(h, allow_nan=False)
+
+
+class FedLending(unittest.TestCase):
+    """Khalid, 2026-12-14: banks' borrowing from the Fed going exponential came with 2008 and the other crises."""
+    @classmethod
+    def setUpClass(cls):
+        loans, taf = lending_path()
+        cls.rows = C.fed_lending(loans, taf)
+        cls.rise = {d: band for d, _m, _r, _l, band, _s in C.lending_rise(cls.rows)}
+        cls.m = C.lending_measure(cls.rows)
+
+    def band_near(self, day):
+        return max((b for d, b in self.rise.items() if abs((date.fromisoformat(d) - date.fromisoformat(day)).days) <= 21),
+                   key=C.level_of)
+
+    def test_taf_added(self):
+        got = dict(self.rows)
+        self.assertGreater(got["2007-12-26"], 20)
+        self.assertGreater(got["2009-03-04"], 400)
+
+    def test_episodes(self):
+        self.assertEqual(self.band_near("2007-09-05"), "WATCH")        # $0.06bn to $7.4bn: fast but small
+        self.assertEqual(self.band_near("2008-01-23"), "STRESSED")     # term auction credit piles in
+        self.assertEqual(self.band_near("2008-10-15"), "CRISIS")
+        self.assertEqual(self.band_near("2020-04-01"), "CRISIS")
+        self.assertEqual(self.band_near("2023-03-22"), "CRISIS")
+        self.assertEqual(self.band_near("2019-09-18"), "CALM")         # the 2019 stress was in repo, not Fed loans
+
+    def test_now_calm(self):
+        self.assertEqual(self.m["band"], "CALM")
+        self.assertLess(self.m["rank"], 85)
+        self.assertIn("no exponential rise", self.m["why"])
+        self.assertIn("Lehman", self.m["why"])
+        self.assertIn("2019", self.m["why"])
+
+    def test_rule_needs_size(self):
+        self.assertEqual(C.lending_band(10.0, 2.0), "CALM")     # a tenfold rise from almost nothing is not a crisis
+        self.assertEqual(C.lending_band(1.6, 6.0), "WATCH")
+        self.assertEqual(C.lending_band(9.0, 60.0), "CRISIS")
+        self.assertEqual(C.lending_band(2.5, 435.0), "CRISIS")     # Lehman on top of an already big book
+        self.assertEqual(C.lending_band(1.3, 300.0), "CALM")
 
 
 class Handler(unittest.TestCase):
