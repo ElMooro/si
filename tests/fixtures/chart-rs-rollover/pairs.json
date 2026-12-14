@@ -1,0 +1,35 @@
+{
+ "$comment": "RS line rollover flag on the RS vs SPY pane (2026-12-14, Khalid: 'Add this to my indicators', RS line rolls over while price holds near its high). Pairs are [now, before], applied in order to take this layer off.",
+ "jh-chart-engine.js": {
+  "after": "671ce46189df75c82dfb083767843cae80962d65632b7f70cda527de98cca164",
+  "before": "27ec7460917e03b2e1774ca1a7223c8383e7018343588e3c3f09161707f80036",
+  "pairs": [
+   [
+    "    {id:\"rsline\",n:\"RS line vs SPY (rollover)\",on:0,cat:\"Stats\",p:63},\n",
+    "    {id:\"rsline\",n:\"RS vs SPY\",on:0,cat:\"Stats\"},\n"
+   ],
+   [
+    "    return o;\n  }\n  /* 2026-12-14 (Khalid: \"Add this to my indicators\", the RS line rolls over): flags the bar where price is still within 5% of its\n     n-bar high (default 63, about 3 months of days) while the RS line (stock / SPY) has turned down: at least 2% under its own n-bar\n     peak, that peak at least 5 bars back, and lower than 5 bars ago. Only the first bar of a run is marked, and a new run needs 5 clear\n     bars first. Built from the plotted bars and SPY closes only. */\n  function rsRollover(d, spy, n){\n    n=n||63; var j=alignSpy(d,spy), out=[], i, k, on=false, clear=5, last=null, rs=[];\n    if(j.length<n+6) return {marks:out,now:false,priceGap:null,rsGap:null};\n    for(i=0;i<j.length;i++) rs.push(j[i].s?j[i].a/j[i].s:null);\n    for(i=n-1;i<j.length;i++){\n      var hi=-Infinity, pk=-Infinity, pki=i;\n      for(k=i-n+1;k<=i;k++){ if(j[k].a>hi) hi=j[k].a; if(rs[k]!=null&&rs[k]>pk){ pk=rs[k]; pki=k; } }\n      if(rs[i]==null||!(pk>0)||!(hi>0)) continue;\n      var pg=(j[i].a/hi-1)*100, rg=(rs[i]/pk-1)*100;\n      var flag=pg>=-5&&rg<=-2&&i-pki>=5&&rs[i-5]!=null&&rs[i]<rs[i-5];\n      if(flag&&!on&&clear>=5) out.push({time:j[i].time,position:\"aboveBar\",color:\"#f23645\",shape:\"arrowDown\",text:\"RS roll\"});\n      if(flag) clear=0; else clear++;\n      on=flag; last={pg:pg,rg:rg,flag:flag};\n    }\n    return {marks:out,now:!!(last&&last.flag),priceGap:last?last.pg:null,rsGap:last?last.rg:null};\n",
+    "    return o;\n"
+   ],
+   [
+    "      else if(o.id===\"rsline\"){ addO(rsLine(d, spyBars), \"#2962ff\"); var rsS=oscSeries[oscSeries.length-1]; try{ var rs100=c.addLineSeries({color:\"rgba(120,123,134,.4)\",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false}); rs100.setData((d||[]).map(function(b){return {time:b.time,value:100};})); oscSeries.push(rs100); }catch(e){}\n        try{ var rr=rsRollover(d, spyBars, o.p||63); if(rr.marks.length&&rsS&&rsS.setMarkers) rsS.setMarkers(rr.marks); var veR=head.querySelector(\".osc-v\");\n          if(veR&&rr.priceGap!=null){ veR.textContent+=rr.now?\" · ROLLOVER\":\"\"; veR.title=\"Price \"+rr.priceGap.toFixed(1)+\"% from its \"+(o.p||63)+\"-bar high; RS line \"+rr.rsGap.toFixed(1)+\"% from its peak\"+(rr.now?\" (RS rolled over while price holds near the high)\":\"\"); if(rr.now) veR.style.color=\"#f23645\"; } }catch(eRr){} }\n",
+    "      else if(o.id===\"rsline\"){ addO(rsLine(d, spyBars), \"#2962ff\"); try{ var rs100=c.addLineSeries({color:\"rgba(120,123,134,.4)\",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false}); rs100.setData((d||[]).map(function(b){return {time:b.time,value:100};})); oscSeries.push(rs100); }catch(e){} }\n"
+   ],
+   [
+    "      row(\"velo\",\"Velocity (candle size × volume)\")+\n      row(\"rsline\",\"RS line rollover (vs SPY)\")+\n",
+    "      row(\"velo\",\"Velocity (candle size × volume)\")+\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "1c967bbc5d3528555eb3c1b432f4d7f51f0930f1754077e6f20d487652a5470f",
+  "before": "b95243d915ba34ade6f19951f608b97621b74c22fc44b1ce9c9c32e7491b8883",
+  "pairs": [
+   [
+    "<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n",
+    "<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n"
+   ]
+  ]
+ }
+}

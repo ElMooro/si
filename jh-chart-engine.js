@@ -196,7 +196,7 @@
     {id:"hv",n:"Hist Vol 20",on:0,cat:"Volatility",p:20},
     {id:"zscore",n:"Z-Score 20",on:0,cat:"Stats",p:20},
     {id:"beta",n:"Beta vs SPY",on:0,cat:"Stats",p:60},
-    {id:"rsline",n:"RS vs SPY",on:0,cat:"Stats"},
+    {id:"rsline",n:"RS line vs SPY (rollover)",on:0,cat:"Stats",p:63},
     {id:"corrspy",n:"Corr vs SPY",on:0,cat:"Stats",p:60},
     {id:"volosc",n:"Volume Osc 5,20",on:0,cat:"Volume",p:5,p2:20},
     {id:"eom",n:"Ease of Movement",on:0,cat:"Volume",p:14},
@@ -1421,6 +1421,26 @@
     var a0=j[0].a, s0=j[0].s;
     for(i=0;i<j.length;i++) if(s0&&j[i].s) o.push({time:j[i].time,value:100*(j[i].a/a0)/(j[i].s/s0)});
     return o;
+  }
+  /* 2026-12-14 (Khalid: "Add this to my indicators", the RS line rolls over): flags the bar where price is still within 5% of its
+     n-bar high (default 63, about 3 months of days) while the RS line (stock / SPY) has turned down: at least 2% under its own n-bar
+     peak, that peak at least 5 bars back, and lower than 5 bars ago. Only the first bar of a run is marked, and a new run needs 5 clear
+     bars first. Built from the plotted bars and SPY closes only. */
+  function rsRollover(d, spy, n){
+    n=n||63; var j=alignSpy(d,spy), out=[], i, k, on=false, clear=5, last=null, rs=[];
+    if(j.length<n+6) return {marks:out,now:false,priceGap:null,rsGap:null};
+    for(i=0;i<j.length;i++) rs.push(j[i].s?j[i].a/j[i].s:null);
+    for(i=n-1;i<j.length;i++){
+      var hi=-Infinity, pk=-Infinity, pki=i;
+      for(k=i-n+1;k<=i;k++){ if(j[k].a>hi) hi=j[k].a; if(rs[k]!=null&&rs[k]>pk){ pk=rs[k]; pki=k; } }
+      if(rs[i]==null||!(pk>0)||!(hi>0)) continue;
+      var pg=(j[i].a/hi-1)*100, rg=(rs[i]/pk-1)*100;
+      var flag=pg>=-5&&rg<=-2&&i-pki>=5&&rs[i-5]!=null&&rs[i]<rs[i-5];
+      if(flag&&!on&&clear>=5) out.push({time:j[i].time,position:"aboveBar",color:"#f23645",shape:"arrowDown",text:"RS roll"});
+      if(flag) clear=0; else clear++;
+      on=flag; last={pg:pg,rg:rg,flag:flag};
+    }
+    return {marks:out,now:!!(last&&last.flag),priceGap:last?last.pg:null,rsGap:last?last.rg:null};
   }
   function betaVs(d, spy, n){
     n=n||60; var j=alignSpy(d,spy), o=[], i, k;
@@ -4248,7 +4268,9 @@ else if(o.id==="rvol"){
       else if(o.id==="hv") addO(histVol(d, o.p||20), "#ff6d00");
       else if(o.id==="zscore"){ addO(zScore(d, o.p||20), "#2962ff"); bands(-2,2); }
       else if(o.id==="beta") addO(betaVs(d, spyBars, o.p||60), "#7e57c2");
-      else if(o.id==="rsline"){ addO(rsLine(d, spyBars), "#2962ff"); try{ var rs100=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false}); rs100.setData((d||[]).map(function(b){return {time:b.time,value:100};})); oscSeries.push(rs100); }catch(e){} }
+      else if(o.id==="rsline"){ addO(rsLine(d, spyBars), "#2962ff"); var rsS=oscSeries[oscSeries.length-1]; try{ var rs100=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false}); rs100.setData((d||[]).map(function(b){return {time:b.time,value:100};})); oscSeries.push(rs100); }catch(e){}
+        try{ var rr=rsRollover(d, spyBars, o.p||63); if(rr.marks.length&&rsS&&rsS.setMarkers) rsS.setMarkers(rr.marks); var veR=head.querySelector(".osc-v");
+          if(veR&&rr.priceGap!=null){ veR.textContent+=rr.now?" · ROLLOVER":""; veR.title="Price "+rr.priceGap.toFixed(1)+"% from its "+(o.p||63)+"-bar high; RS line "+rr.rsGap.toFixed(1)+"% from its peak"+(rr.now?" (RS rolled over while price holds near the high)":""); if(rr.now) veR.style.color="#f23645"; } }catch(eRr){} }
       else if(o.id==="corrspy"){ addO(rollCorr(d, spyBars, o.p||60), "#26c6da"); bands(-0.5, 0.8); }
       else if(o.id==="volosc"){ var vo=volOsc(d, o.p||5, o.p2||20); var hvo=c.addHistogramSeries({lastValueVisible:true,priceLineVisible:false}); hvo.setData(vo.map(function(p){return {time:p.time,value:p.value,color:p.value>=0?UP:DN};})); oscSeries.push(hvo); if(vo.length){ var veV=head.querySelector(".osc-v"); var lastV=vo[vo.length-1].value; if(veV&&lastV!=null) veV.textContent=lastV.toFixed(1)+"%"; } }
       else if(o.id==="eom") addO(eom(d, o.p||14), "#00897b");
@@ -7592,6 +7614,7 @@ else if(o.id==="rvol"){
       row("choch","Change of character")+
       row("wvf","Williams VIX Fix (bottoms)")+
       row("velo","Velocity (candle size × volume)")+
+      row("rsline","RS line rollover (vs SPY)")+
       row("rsidiv","Divergence")+
       row("pat","Candle patterns")+
       row("pats","Chart patterns")+
