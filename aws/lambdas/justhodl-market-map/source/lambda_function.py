@@ -41,7 +41,7 @@ TODAY_KEY = "data/warm/polygon-full/today.json.gz"   # justhodl-polygon-today: t
 NY = ZoneInfo("America/New_York")
 POLY_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 DIAG = []
 SECTOR_ETFS = [("XLK", "Technology"), ("XLF", "Financials"), ("XLV", "Health Care"),
                 ("XLY", "Consumer Discretionary"), ("XLC", "Communication Services"),
@@ -261,7 +261,9 @@ def lambda_handler(event=None, context=None):
         k = ring_symbol(t, rings)
         if k not in rings:
             ser = poly_closes(k)
-            if len(ser) >= 6 and (not as_of or ser[-1][0] <= as_of):
+            if as_of:
+                ser = [row for row in ser if row[0] <= as_of]   # the bank also returns today's forming bar; rings stop at as_of
+            if len(ser) >= 6:
                 rings[k] = [row[1] for row in ser][-260:]
                 DIAG.append(f"ring for {t} from bank closes ({len(rings[k])})")
             else:
