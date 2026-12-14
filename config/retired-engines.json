@@ -12,6 +12,7 @@
   "justhodl-cryptoquant",
   "justhodl-dark-pool",
   "justhodl-engine-robustness",
+  "justhodl-fast-filings",
   "justhodl-feed-catalog",
   "justhodl-hist-banker",
   "justhodl-ici-flows",
@@ -27,6 +28,7 @@
   "aiapi-market-analyzer",
   "autonomous-ai-processor",
   "economyapi",
+  "justhodl-activist-radar",
   "justhodl-ai-council",
   "justhodl-api-keys-admin",
   "justhodl-charts-agent",
@@ -125,5 +127,17 @@
   "record": "aws/ops/reports/latest/ops_7401_made_up_numbers_probe.md, ops_7402_made_up_numbers_retire_dry_run.md, ops_7403_made_up_numbers_retire_apply.md",
   "kept": "code stays under aws/lambdas/; settings and deployment packages backed up under s3://justhodl-ops-private-857687956942/backups/retire-made-up-numbers-2026-12-11/20261211T043850Z/; nothing deleted",
   "way_back": "invoke justhodl-spend-governor with {\"action\":\"release_cap\",\"function\":F,\"confirm\":F,\"reason\":...} and take the name off switched_off; for google-trends-agent also restore its orchestrator and Worker routes (removed in commit 5d1033b2)"
+ },
+ "switched_off_2026_12_14": {
+  "reason": "Khalid, 2026-12-14: \"many many engines needs to be consolidated into one. Do that for all the corresponding engines.\"",
+  "engines": {
+   "justhodl-fast-filings": "duplicate: 13D/13G crossings come from justhodl-stakes-harvest (every structured filing) and Form 4 purchase clusters from justhodl-insider-cluster-scanner and justhodl-insider-history; data/fast-filings.json was read by no page and no engine. Trigger fast-filings-daily disabled (ops 7942)."
+  }
+ },
+ "deleted_2026_12_14": {
+  "reason": "Khalid, 2026-12-14: \"many many engines needs to be consolidated into one. Do that for all the corresponding engines.\"",
+  "engines": {
+   "justhodl-activist-radar": "the function was already gone from AWS (ops 7940: not found) and data/activist-radar.json was never written; 13D/13G filings are read by justhodl-stakes-harvest and scored by justhodl-activist-13d 2.0.0 and justhodl-activist-filings-scanner. Code moved to aws/lambdas-retired/ so no deploy recreates it."
+  }
  }
 }

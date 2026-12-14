@@ -23,7 +23,7 @@ import boto3
 VERSION = "1.0.0"
 S3_BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/fast-filings.json"
-FINNHUB = "d8qlt5pr01qrf6e278d0d8qlt5pr01qrf6e278dg"
+FINNHUB = os.environ.get("FINNHUB_KEY", "")   # 2026-12-14: no key in code (engine switched off)
 SEC_UA = {"User-Agent": "JustHodl Research contact@justhodl.ai"}
 MAX_F4 = 55
 s3 = boto3.client("s3", region_name="us-east-1")

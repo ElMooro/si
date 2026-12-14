@@ -235,6 +235,76 @@ def fetch_fmp_quote(ticker):
 
 
 # =====================================================================
+# 2.0.0 (2026-12-14): read the stakes bank instead of crawling EDGAR
+# =====================================================================
+# Khalid 2026-12-14: "many many engines needs to be consolidated into one". justhodl-stakes-harvest already reads
+# every Schedule 13D and 13G from EDGAR into data/warm/stakes-harvest/months/<YYYY-MM>.json.gz; this engine stopped
+# finding anything after the SEC renamed the forms ("SC 13D" -> "SCHEDULE 13D", structured filings) and had no
+# trigger since August. It now reads that bank: one fetcher for 13D/13G, this engine only scores the activists.
+STAKES_MONTH = "data/warm/stakes-harvest/months/%s.json.gz"
+# words that identify each curated activist on the filing's cover (the bank keeps the names, often no filer CIK)
+ACTIVIST_WORDS = {
+    "Elliott Investment Management": ["ELLIOTT INVESTMENT", "ELLIOTT ASSOCIATES", "ELLIOTT MANAGEMENT", "ELLIOTT INTERNATIONAL"],
+    "Pershing Square Capital": ["PERSHING SQUARE"],
+    "Trian Fund Management": ["TRIAN FUND", "TRIAN PARTNERS"],
+    "Starboard Value": ["STARBOARD VALUE"],
+    "Icahn Enterprises": ["ICAHN"],
+    "ValueAct Capital": ["VALUEACT"],
+    "Third Point LLC": ["THIRD POINT LLC", "THIRD POINT PARTNERS", "LOEB DANIEL"],
+    "JANA Partners": ["JANA PARTNERS"],
+    "Greenlight Capital": ["GREENLIGHT CAPITAL", "EINHORN DAVID"],
+    "Engine Capital": ["ENGINE CAPITAL"],
+    "Engaged Capital": ["ENGAGED CAPITAL"],
+    "Ancora Holdings": ["ANCORA"],
+    "Inclusive Capital Partners": ["INCLUSIVE CAPITAL"],
+    "Land & Buildings": ["LAND & BUILDINGS", "LAND AND BUILDINGS"],
+    "RC Ventures": ["RC VENTURES", "COHEN RYAN"],
+    "Politan Capital": ["POLITAN"],
+    "Hindenburg Research": ["HINDENBURG"],
+}
+
+
+def bank_rows(days_back, today):
+    """The stakes bank's 13D rows filed in the last `days_back` days, newest first; None when the bank is unreadable."""
+    import gzip
+    months = sorted({(today - dt.timedelta(days=d)).strftime("%Y-%m") for d in range(0, days_back + 1)})
+    since = (today - dt.timedelta(days=days_back)).isoformat()
+    rows, read = [], 0
+    for m in months:
+        try:
+            raw = s3.get_object(Bucket=S3_BUCKET, Key=STAKES_MONTH % m)["Body"].read()
+            doc = json.loads(gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" else raw)
+            read += 1
+        except Exception:  # noqa: BLE001 - a month not banked yet
+            continue
+        for r in doc.get("rows") or []:
+            if isinstance(r, dict) and "13D" in str(r.get("form") or "").upper() and str(r.get("filed") or "") >= since:
+                rows.append(r)
+    if not read:
+        return None
+    rows.sort(key=lambda r: str(r.get("filed") or ""), reverse=True)
+    return rows
+
+
+def _filing_url(r):
+    acc = str(r.get("accession") or "")
+    cik = str(r.get("issuer_cik") or "").lstrip("0")
+    return "https://www.sec.gov/Archives/edgar/data/%s/%s/" % (cik, acc.replace("-", "")) if acc and cik else None
+
+
+def activist_of(r):
+    names = " | ".join([str(r.get("filer") or "")] + [str(x) for x in (r.get("names") or [])]).upper()
+    issuer = str(r.get("issuer") or "").upper()
+    for act in ACTIVISTS:
+        if act.get("cik") and str(r.get("filer_cik") or "").lstrip("0") == act["cik"]:
+            return act
+        for w in ACTIVIST_WORDS.get(act["name"], []):
+            if w in names and w not in issuer:          # an activist's own listed fund is not a target
+                return act
+    return None
+
+
+# =====================================================================
 # Forward-return priors per activist tier + age decay
 # =====================================================================
 def compute_priors(tier, age_days, n_activists_in_target):
@@ -408,49 +478,39 @@ def lambda_handler(event, context):
     all_setups = []
     activist_errors = []
     n_fetch_ok, n_fetch_fail = 0, 0
-
-    for act in ACTIVISTS:
-        if not act["cik"]:
+    days_back = int((event or {}).get("days_back") or 21)
+    rows = bank_rows(days_back, today)
+    other_13d = []
+    if rows is None:
+        n_fetch_fail = len([a for a in ACTIVISTS if a["cik"]])
+        activist_errors.append({"activist": "all", "reason": "stakes bank unreadable (data/warm/stakes-harvest/months/)"})
+        rows = []
+    else:
+        n_fetch_ok = len([a for a in ACTIVISTS if a["cik"]])
+    quotes = {}
+    for r in rows:
+        act = activist_of(r)
+        target_cik = str(r.get("issuer_cik") or "") or None
+        ticker = cik_to_ticker(target_cik) if target_cik else None
+        try:
+            fd = dt.date.fromisoformat(str(r.get("filed"))[:10])
+            age_calendar = (today - fd).days
+            age_trading = max(0, round(age_calendar * 5 / 7))
+        except Exception:
+            age_calendar, age_trading = 0, 0
+        base = {"filing_date": str(r.get("filed"))[:10], "age_calendar_days": age_calendar, "age_trading_days": age_trading,
+                "form": r.get("form"), "filing_url": _filing_url(r), "target_name": r.get("issuer"), "target_cik": target_cik,
+                "target_ticker": ticker, "pct_owned": r.get("pct"), "shares": r.get("shares"), "event_date": r.get("event"),
+                "amendment": r.get("amendment"), "purpose": (r.get("purpose") or "")[:600], "filer": r.get("filer"),
+                "filer_type": r.get("filer_type"), "funds_source": r.get("funds")}
+        if act is None:
+            if str(r.get("form") or "").upper().endswith("13D"):          # every first-time 13D, whoever filed it
+                other_13d.append(base)
             continue
-        filings, fetch_ok = fetch_recent_filings_for_filer(act["cik"],
-                                                           days_back=21)
-        if fetch_ok:
-            n_fetch_ok += 1
-        else:
-            n_fetch_fail += 1
-            activist_errors.append({"activist": act["name"],
-                                    "cik": act["cik"],
-                                    "reason": "edgar_submissions_unreachable"})
-        if not filings:
-            continue
-        for f in filings:
-            target_name, target_cik = fetch_filing_target(f)
-            ticker = cik_to_ticker(target_cik) if target_cik else None
-            try:
-                fd = dt.date.fromisoformat(f["filing_date"])
-                # trading days approximation (days * 5/7)
-                age_calendar = (today - fd).days
-                age_trading = max(0, round(age_calendar * 5 / 7))
-            except Exception:
-                age_trading = 0
-
-            md = fetch_fmp_quote(ticker) if ticker else None
-
-            all_setups.append({
-                "activist_name": act["name"],
-                "activist_cik": act["cik"],
-                "tier": act["tier"],
-                "filing_date": f["filing_date"],
-                "age_calendar_days": age_calendar,
-                "age_trading_days": age_trading,
-                "form": f["form"],
-                "filing_url": f["url"],
-                "target_name": target_name,
-                "target_cik": target_cik,
-                "target_ticker": ticker,
-                "market_data": md,
-            })
-        time.sleep(0.3)  # EDGAR throttle politeness
+        if ticker and ticker not in quotes:
+            quotes[ticker] = fetch_fmp_quote(ticker)
+        all_setups.append(dict(base, activist_name=act["name"], activist_cik=act["cik"], tier=act["tier"],
+                               market_data=quotes.get(ticker)))
 
     # Count activists per target (multi-activist detection)
     by_ticker = {}
@@ -535,7 +595,9 @@ def lambda_handler(event, context):
 
     output = {
         "engine": "activist-13d",
-        "version": "1.0",
+        "version": "2.0.0",
+        "new_13d_all_filers": other_13d[:200],
+        "source_rows_read": len(rows),
         "as_of": dt.datetime.utcnow().isoformat() + "Z",
         "state": state,
         "data_sufficiency": data_sufficiency,
@@ -572,8 +634,8 @@ def lambda_handler(event, context):
                                    "not a negative signal -- activist filings cluster in unpredictable "
                                    "waves, and the Brav-Jiang-Partnoy-Thomas (2008) edge of +6 to +12 % "
                                    "alpha over 12 months only triggers when a fresh tier-A filing "
-                                   "appears with <5 trading days of age. Polling every 2 hours via "
-                                   "SEC EDGAR full-text search; this page auto-updates when the next "
+                                   "appears with <5 trading days of age. Read once a day from the "
+                                   "SEC's Schedule 13D filings; this page auto-updates when the next "
                                    "qualifying filing is detected. No action required."),
         "academic_basis": [
             "Brav, Jiang, Partnoy, Thomas (2008): Hedge Fund Activism, Corporate Governance, and Firm Performance",
@@ -581,21 +643,21 @@ def lambda_handler(event, context):
             "Bebchuk, Brav, Jiang (2015): The Long-Term Effects of Hedge Fund Activism",
         ],
         "methodology": (
-            "Crawl SEC EDGAR per-filer JSON submissions API for each curated activist CIK. "
-            "Filter to SC 13D / SC 13D/A in past 21 days. For each filing, fetch primary doc "
-            "and parse SUBJECT COMPANY (target name + CIK). Map target CIK to ticker via "
+            "Read every Schedule 13D and 13D/A filed in the past 21 days from the stakes bank "
+            "(justhodl-stakes-harvest reads each structured filing from EDGAR). Match the curated activists "
+            "by filer CIK or the names on the cover. Map target CIK to ticker via "
             "SEC company_tickers.json. Enrich with FMP /stable/quote for live price/mcap. "
             "Compute composite_score = tier_weight * age_decay * 12m_prior * multi_activist_bonus. "
             "Provide per-setup trade ticket with horizon-decayed expectations. "
-            "Alert via Telegram on fresh tier-A or multi-activist setups."
+            "Telegram alert on a fresh tier-A filing only when ACTIVIST_TELEGRAM=on."
         ),
         "sources": [
-            "SEC EDGAR per-filer submissions API (data.sec.gov)",
+            "SEC EDGAR Schedule 13D filings, read by justhodl-stakes-harvest (data/warm/stakes-harvest/)",
             "SEC company_tickers.json (CIK -> ticker map)",
             "FMP /stable/quote for live target market data",
             "Brav-Jiang-Partnoy-Thomas (2008) seminal activism study",
         ],
-        "schedule": "Every 2 hours during market hours (EDGAR throttle-safe)",
+        "schedule": "Once a day, 11:20 UTC, after the stakes bank (10:40 UTC)",
         "run_duration_seconds": round(time.time() - started, 2),
     }
 
@@ -606,8 +668,8 @@ def lambda_handler(event, context):
         CacheControl="public, max-age=600",
     )
 
-    # Telegram on fresh A-tier
-    if fresh_a and len(fresh_a) > 0:
+    # Telegram on fresh A-tier: off unless ACTIVIST_TELEGRAM=on (2.0.0 keeps the dormant engine from messaging)
+    if fresh_a and os.environ.get("ACTIVIST_TELEGRAM", "off").lower() == "on":
         s0 = fresh_a[0]
         target = s0["target_ticker"] or s0["target_name"] or "?"
         telegram(f"*FRESH ACTIVIST 13D*: {s0['activist_name']} -> *{target}*\n"

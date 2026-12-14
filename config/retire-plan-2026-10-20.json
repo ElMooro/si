@@ -306,6 +306,17 @@
    "hold": true,
    "added": "2026-12-11",
    "why": "Khalid, 2026-12-11: \"Fix the next three\". It made up every value with random numbers; replaced by justhodl-google-trends (ops 7401-7403)."
+  },
+  "justhodl-fast-filings": {
+   "triggers": [
+    {
+     "kind": "rule",
+     "name": "fast-filings-daily"
+    }
+   ],
+   "tick": null,
+   "added": "2026-12-14",
+   "why": "Khalid, 2026-12-14: consolidate engines. Duplicate of justhodl-stakes-harvest (13D/13G) and the insider engines (Form 4); data/fast-filings.json had no reader."
   }
  },
  "delete": {
@@ -396,6 +407,10 @@
   "ultimate-multi-agent": {
    "triggers": [],
    "tick": "daily-morn"
+  },
+  "justhodl-activist-radar": {
+   "triggers": [],
+   "tick": null
   }
  },
  "kept_because_a_page_calls_them": [
@@ -514,6 +529,15 @@
   "reason": "Khalid, 2026-12-11: \"Fix the next three\" (audit item 3: engines that make up numbers)",
   "switch_off": {
    "google-trends-agent": "made up every search-interest value; replaced by justhodl-google-trends"
+  }
+ },
+ "added_2026_12_14_consolidation": {
+  "reason": "Khalid, 2026-12-14: \"many many engines needs to be consolidated into one. Do that for all the corresponding engines.\"",
+  "switch_off": {
+   "justhodl-fast-filings": "duplicate of justhodl-stakes-harvest (13D/13G) and the insider engines (Form 4); no reader"
+  },
+  "delete": {
+   "justhodl-activist-radar": "function already absent in AWS; never published"
   }
  }
 }
