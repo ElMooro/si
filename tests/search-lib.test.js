@@ -99,3 +99,16 @@ test('the chart dialog shows library rows as Top results, with an Options tab', 
   assert.equal(rows[1][1], 'Top results');
   assert.equal(rows[0][2], 'bonds'); assert.equal(rows[2][2], 'datasets');
 });
+
+test('a well-known name leads Best match ahead of watchlist spreads that end in the word', async () => {
+  const { L } = lib(B);
+  const r = (await L.search('us10y', { limit: 5 })).rows[0];
+  assert.equal(r.id, '^TNX'); assert.equal(r.head, true);
+  const U = dialog();
+  const libRows = [{ id: '^TNX', sym: '^TNX', name: 'United States 10 Year Government Bond Yield', kind: 'instrument', cls0: 'bonds', lib: true, head: true, src: 'Yahoo', chartable: true }];
+  const wl = [{ id: 'TVC:CL10Y-TVC:US10Y', sym: 'US10Y', name: 'CL10Y-TVC:US10Y', kind: 'instrument', src: 'TVC', wl: ['Bonds'] }];
+  U._setG({ q: 'us10y', local: [], server: [], alt: [], tv: [], catalog: [], wl, done: false, lib: libRows });
+  const rows = Array.from(U.merged(), x => [x.id, x.grp]);
+  assert.deepEqual(rows[0], ['^TNX', 'Best match']);
+  assert.equal(rows[1][1], 'Best match');
+});

@@ -129,7 +129,7 @@
     if (libP) return libP;
     libP = new Promise(function (res) {
       var d = root.document; if (!d || !d.createElement || !d.head) { res(null); return; }
-      var s = d.createElement("script"); s.src = "/jh-search-lib.js?v=20261214a"; s.async = true;
+      var s = d.createElement("script"); s.src = "/jh-search-lib.js?v=20261214b"; s.async = true;
       s.onload = function () { res(root.JHSearchLib || null); }; s.onerror = function () { libP = null; res(null); };
       d.head.appendChild(s);
     });
@@ -140,7 +140,7 @@
     var kind = r.cat === "d" ? "dataset" : (plain && /^[sfiuc]$/.test(r.cat)) || (plain && r.cat === "b" && id.charAt(0) === "^") ? "instrument" : "series";
     var info = String(r.info || ""), parts = info.split(" · ");
     return { id: id, sym: r.sym || id, name: r.name || id, kind: kind, cls0: tab, src: r.src || "", provider: id.indexOf("lib:") === 0 ? id.slice(4).split("/")[0] : (plain ? "" : id.split(":")[0].toLowerCase()),
-      freq: parts.length > 1 ? parts[0] : (/^\d{4}/.test(info) ? "" : info), last: /\d{4}-\d\d/.test(parts[parts.length - 1] || "") ? parts[parts.length - 1] : "", lib: true, rank: r.n, chartable: true };
+      freq: parts.length > 1 ? parts[0] : (/^\d{4}/.test(info) ? "" : info), last: /\d{4}-\d\d/.test(parts[parts.length - 1] || "") ? parts[parts.length - 1] : "", lib: true, head: !!r.head, rank: r.n, chartable: true };
   }
 
   // ------------------------------------------------------------------ data sources
@@ -702,7 +702,10 @@
     var bench = S.prov || G.answered ? [] : benchRows(G.q);
     bench.concat(server, G.local || [], G.wl || [], inline ? [] : tickAlt).forEach(exactOf);
     lib.slice(0, 12).forEach(exactOf);
-    exact.sort(function (a, b) { return (b.pinned ? 2 : 0) + (b.kind === "instrument" ? 1 : 0) - ((a.pinned ? 2 : 0) + (a.kind === "instrument" ? 1 : 0)); });
+    // a well-known name the library knows by its usual word (US10Y, SPX, gold) leads Best match, ahead of spreads that end in it
+    var heads = lib.filter(function (r) { return r.head; }).slice(0, 3);
+    exact = heads.concat(exact.filter(function (r) { return heads.indexOf(r) < 0; }));
+    exact.sort(function (a, b) { return (b.head ? 4 : 0) + (b.pinned ? 2 : 0) + (b.kind === "instrument" ? 1 : 0) - ((a.head ? 4 : 0) + (a.pinned ? 2 : 0) + (a.kind === "instrument" ? 1 : 0)); });
     exact.slice(0, 6).forEach(function (r) { push(r, "Best match"); });
     // 1b. everything already in the user's watchlists (TradingView imports + lists made here)
     (G.wl || []).forEach(function (r) { push(r, "In your watchlists"); });

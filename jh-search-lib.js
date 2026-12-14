@@ -27,7 +27,7 @@
  */
 (function (root) {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.0.1";
   var PROXY = "https://justhodl-data-proxy.raafouis.workers.dev";
   var CATS = [["s", "Stocks"], ["f", "Funds"], ["u", "Futures"], ["x", "Forex"], ["c", "Crypto"], ["i", "Indices"],
     ["b", "Bonds"], ["e", "Economy"], ["o", "Options"], ["d", "Datasets"]];
@@ -159,6 +159,7 @@
       if (nm.indexOf(low) === 0) return 2;
       return 3;
     }
+    rows.forEach(function (r) { r.head = r.n < heads; });   // a well-known name: the search box can lead with it
     return rows.map(function (r) { return [score(r), r.n, r]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; }).map(function (x) { return x[2]; });
   }
 

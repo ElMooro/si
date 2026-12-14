@@ -18,7 +18,7 @@
   function load() {
     if (root.JHSearchLib) return Promise.resolve(root.JHSearchLib);
     return new Promise(function (res, rej) {
-      var s = doc.createElement("script"); s.src = "/jh-search-lib.js?v=20261214a";
+      var s = doc.createElement("script"); s.src = "/jh-search-lib.js?v=20261214b";
       s.onload = function () { res(root.JHSearchLib); }; s.onerror = rej; doc.head.appendChild(s);
     });
   }
