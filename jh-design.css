@@ -149,4 +149,6 @@ html.jhds .jhds-legend .jhds-ramp { display: flex; gap: 2px; }
   html.jhds :where(img, video, iframe) { max-width: 100%; }
   html.jhds :where(pre) { white-space: pre-wrap; word-break: break-word; }
   html.jhds table th { font-size: 10px; }
+  /* rows of range / filter buttons wrap on a phone instead of running off the side */
+  html.jhds :where(.tf, .tabs, .chips, .filters, .toolbar, .controls, .seg, .btns, .pills, .ranges) { flex-wrap: wrap; }
 }
