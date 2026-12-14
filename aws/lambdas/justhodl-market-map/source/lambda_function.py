@@ -527,6 +527,14 @@ def lambda_handler(event=None, context=None):
         clean = json.loads(json.dumps(payload, default=str), parse_constant=lambda c: None)
         S3.put_object(Bucket=BUCKET, Key=key, Body=json.dumps(clean).encode(),
                       ContentType="application/json", CacheControl="public, max-age=1800")
+    # 2026-12-14 (Khalid: "Add another heatmaps that show each industry leaders"): the industry leaders heat map rides
+    # the same 5-minute lane; it can never stop the S&P 500 map.
+    try:
+        import leaders_map
+        n_lt, n_ll, l_sess = leaders_map.build(S3)
+        print(f"[leaders-map] tiles={n_lt} live={n_ll} session={l_sess}")
+    except Exception as e:
+        print(f"[leaders-map] skipped: {str(e)[:160]}")
     dur = round(time.time() - t0, 1)
     print(f"[map] tiles={len(tiles)} size={size_mode} breadth {adv}/{dec} "
           f"groups={len(groups)} {dur}s")
