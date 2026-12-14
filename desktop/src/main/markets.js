@@ -34,7 +34,9 @@ const FRED_RATES = {
 // whether it accelerating in either direction or stagnation also you should add sofr overnight and watch for huge spike".
 // key -> FRED id. WALCL is weekly in $ millions; SOFR (New York Fed) daily since April 2018; DFEDTARU / DFEDTARL the
 // top and bottom of the Fed's target range, so a jump that is only a rate decision is not called a spike.
-const FRED_PLUMBING = { walcl: 'WALCL', sofr: 'SOFR', fedTop: 'DFEDTARU', fedBottom: 'DFEDTARL' };
+// Khalid, 2026-12-14: total borrowing from the Fed going exponential came with past crises: WLCFLL is every loan on the
+// Fed's books (discount window, the 2023 bank term funding program, the 2008 programs), weekly in $ millions since 2002.
+const FRED_PLUMBING = { walcl: 'WALCL', sofr: 'SOFR', fedTop: 'DFEDTARU', fedBottom: 'DFEDTARL', fedLoans: 'WLCFLL' };
 const DAY_MS = 86400000;
 function valueOn(bars, t) { let v = null; for (const b of bars) { if (b.t <= t) v = b.c; else break; } return v; }
 
@@ -58,6 +60,42 @@ function fedBalance(bars) {
     yoyB, yoyPct, pace, pace13: Math.round(now13 * 10) / 10, pacePrev13: Math.round(prev13 * 10) / 10,
     chg: T.periodChanges(bars, 'pct'), source: 'Federal Reserve H.4.1 total assets (FRED WALCL), weekly',
   };
+}
+
+// Banks' borrowing from the Fed. Same rule as the alarm board (justhodl-alarm-board ab_core LEND_RULES / LEND_BIG):
+// the 13-week multiple, with $5 billion added to both ends so a rise from almost nothing is not a "tripling", and the
+// dollar rise must both clear the bar. Flash 1 WATCH .. 4 CRISIS.
+const LEND_RULES = [['CRISIS', 8, 50], ['STRESSED', 4, 25], ['ELEVATED', 2, 10], ['WATCH', 1.5, 5]];
+const LEND_BIG = [['CRISIS', 1.5, 200], ['STRESSED', 1.5, 100]];
+const LEND_ORDER = ['CALM', 'WATCH', 'ELEVATED', 'STRESSED', 'CRISIS'];
+const LEND_EPISODES = [['2007-08-01', '2007-10-31', 'Aug 2007'], ['2008-09-01', '2008-12-31', 'Lehman 2008'],
+  ['2019-09-01', '2019-10-31', 'Sep 2019 repo squeeze'], ['2020-03-01', '2020-05-31', 'March 2020'], ['2023-03-01', '2023-05-31', 'March 2023 bank failures']];
+function lendingBand(mult, rise) {
+  for (const [band, m, r] of LEND_RULES) {
+    if (mult >= m && rise >= r) {
+      for (const [b2, m2, r2] of LEND_BIG) if (LEND_ORDER.indexOf(b2) > LEND_ORDER.indexOf(band) && mult >= m2 && rise >= r2) return b2;
+      return band;
+    }
+  }
+  return 'CALM';
+}
+function fedLending(bars) {
+  if (!bars || bars.length < 30) return null;
+  const n = bars.length, last = bars[n - 1], back = bars[n - 14];
+  const now = last.c / 1000, before = back.c / 1000;
+  const mult = (now + 5) / (before + 5), rise = now - before;
+  const band = lendingBand(mult, rise), flash = LEND_ORDER.indexOf(band);
+  const episodes = LEND_EPISODES.map(([a, b, name]) => {
+    let top = null;
+    for (const x of bars) { const d = T.isoDay(x.t); if (d >= a && d <= b && (!top || x.c > top.c)) top = x; }
+    return top ? { name, day: T.isoDay(top.t), bn: Math.round(top.c / 100) / 10 } : null;
+  }).filter(Boolean);
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const sgn = (v) => (v >= 0 ? '+' : '−') + Math.abs(r1(v)).toFixed(1);
+  const why = `$${r1(now).toFixed(1)} billion, ${sgn(rise)} billion in 13 weeks (${r1(mult).toFixed(1)}x): ` +
+    (flash >= 2 ? 'an exponential rise' : flash === 1 ? 'rising fast' : 'no exponential rise');
+  return { name: "Banks' Fed borrowing", chart: 'FRED:WLCFLL', last: r1(now), asOf: T.isoDay(last.t), mult: Math.round(mult * 100) / 100, rise: r1(rise),
+    band, flash, why, episodes, source: 'Federal Reserve H.4.1 loans (FRED WLCFLL), weekly' };
 }
 
 // Named squeezes, so a spike can be set against the day it looks like. Dates as the New York Fed printed SOFR.
@@ -167,6 +205,7 @@ function buildMarkets(bars, now) {
   });
   out.fedBalance = fedBalance(b('walcl'));
   out.sofr = sofrRead(b('sofr'), b('fedTop'), b('fedBottom'));
+  out.fedLending = fedLending(b('fedLoans'));
   if (out.rates.hy) out.rates.hy.source = 'ICE BofA US High Yield index, effective yield, via FRED';
   const all = { ...out.rates, us10y: out.us10y ? { ...out.us10y, name: 'US 10-year' } : null };
   out.spxYield = spxYield(bars.compare, all);
@@ -222,4 +261,4 @@ class MarketPulse {
   }
 }
 
-module.exports = { MarketPulse, buildMarkets, SERIES, FRED_RATES, FRED_PLUMBING, fredBars, spxYield, TREASURY_KEYS, fedBalance, sofrRead, squeezeName };
+module.exports = { MarketPulse, buildMarkets, SERIES, FRED_RATES, FRED_PLUMBING, fredBars, spxYield, TREASURY_KEYS, fedBalance, sofrRead, squeezeName, fedLending, lendingBand };

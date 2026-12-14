@@ -183,6 +183,21 @@ test('Fed balance sheet: year change in % and billions, and whether it is speedi
   assert.strictEqual(fedBalance(bars.slice(0, 20)), null);
 });
 
+test("Banks' Fed borrowing flashes only on a rise that is both fast and big (Khalid 2026-12-14)", () => {
+  const { fedLending, lendingBand } = require('../src/main/markets');
+  const t0 = Date.UTC(2022, 5, 1), wk = 7 * 86400000;
+  const calm = []; for (let i = 0; i < 60; i++) calm.push({ t: t0 + i * wk, c: 9000 });
+  const f = fedLending(calm);
+  assert.strictEqual(f.band, 'CALM'); assert.strictEqual(f.flash, 0); assert.strictEqual(f.last, 9); assert.strictEqual(f.chart, 'FRED:WLCFLL');
+  const hot = calm.slice(0, 50).concat([0, 1, 2].map(i => ({ t: t0 + (50 + i) * wk, c: 9000 + 120000 * (i + 1) })));
+  const g = fedLending(hot);
+  assert.strictEqual(g.band, 'CRISIS'); assert.strictEqual(g.flash, 4); assert.ok(/exponential/.test(g.why));
+  assert.strictEqual(lendingBand(10, 2), 'CALM');
+  assert.strictEqual(lendingBand(1.6, 6), 'WATCH');
+  assert.strictEqual(lendingBand(2.5, 435), 'CRISIS');
+  assert.strictEqual(fedLending(calm.slice(0, 10)), null);
+});
+
 test('SOFR flashes on a spike the Fed did not make and names the closest past squeeze', () => {
   const { sofrRead, squeezeName } = require('../src/main/markets');
   const day = (s) => Date.parse(s + 'T00:00:00Z');

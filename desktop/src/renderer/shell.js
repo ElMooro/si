@@ -141,6 +141,17 @@ function fedBalanceHtml(f) {
   return `<button class="mkh" data-chart="${esc(f.chart)}" title="${esc(tip)}"><b>Fed balance sheet</b><span class="mkv">$${(f.last / 1000).toFixed(2)}T</span><span class="mkt tone-${tone}">${esc(f.pace)}</span></button>` +
     `<div class="mks">Year: ${esc(sgn(f.yoyB))} B (${esc(sgn(f.yoyPct, 1))}%) · 13 weeks ${esc(sgn(f.pace13, 1))}% a year, before ${esc(sgn(f.pacePrev13, 1))}%</div>`;
 }
+// Banks' borrowing from the Fed (Khalid, 2026-12-14): flashes on an exponential rise, set against 2008, 2020 and 2023.
+function fedLendingHtml(f) {
+  if (!f) return '';
+  const tip = [`Banks' borrowing from the Fed: every loan on the Fed's books (discount window, the 2023 bank term funding program, the 2008 programs), week of ${f.asOf}.`,
+    f.why + '.', f.episodes && f.episodes.length ? 'Past peaks: ' + f.episodes.map(e => `${e.name} $${e.bn.toFixed(1)}B (${e.day})`).join('; ') + '.' : '',
+    'It flashes when the 13-week rise is both fast and big: WATCH 1.5x and $5B, ELEVATED 2x and $10B, STRESSED 4x and $25B, CRISIS 8x and $50B.',
+    'The September 2019 squeeze did not show here; it was in repo and SOFR.', 'Click to open its chart.'].filter(Boolean).join('\n');
+  const tag = f.flash ? f.band : (f.mult >= 1.05 ? 'rising' : f.mult <= 0.95 ? 'falling' : 'steady');
+  return `<button class="mkh${f.flash ? ' wflash wf' + f.flash + ' mkfl' : ''}" data-chart="${esc(f.chart)}" title="${esc(tip)}"><b>Banks' Fed borrowing</b><span class="mkv">$${f.last.toFixed(1)}B</span><span class="mkt tone-${f.flash ? 'bad' : 'none'}">${esc(tag)}</span></button>` +
+    `<div class="mks tone-${f.flash ? 'bad' : 'none'}">${esc(f.why)}</div>`;
+}
 // SOFR overnight (Khalid, 2026-12-13): flashes on a spike beyond any Fed move, set against past squeezes.
 function sofrHtml(r) {
   if (!r) return '';
@@ -183,6 +194,7 @@ function marketsHtml() {
   if (R.us30y) h += mkRow(R.us30y.name, R.us30y, R.us30y.last.toFixed(2) + '%', true, '', UPDOWN);
   if (R.hy) h += mkRow(R.hy.name, R.hy, R.hy.last.toFixed(2) + '%', true, '', UPDOWN);
   h += fedBalanceHtml(M.fedBalance);
+  h += fedLendingHtml(M.fedLending);
   h += sofrHtml(M.sofr);
   if (M.dxy) h += mkRow('Dollar index', M.dxy, M.dxy.last.toFixed(2), false, '', UPDOWN);
   h += fgGaugeHtml(M.fg);
@@ -934,6 +946,8 @@ function tickerItems() {
   rate('US 10Y', M.us10y); rate('US 30Y', R.us30y); rate('Junk yield', R.hy);
   const f = M.fedBalance;
   if (f) add({ label: 'Fed balance sheet', value: '$' + (f.last / 1000).toFixed(2) + 'T', chg: sgnTxt(f.yoyPct, 1) + ' yr', tone: tone(f.yoyPct), chart: f.chart, tip: `Fed balance sheet, ${sgnTxt(f.yoyB, 0, '')} billion from a year ago; ${f.pace}` });
+  const fl = M.fedLending;
+  if (fl) add({ label: 'Fed borrowing', value: '$' + fl.last.toFixed(1) + 'B', chg: fl.flash ? fl.band : fl.mult.toFixed(1) + 'x 13w', flash: fl.flash || 0, tone: tone(fl.rise), chart: fl.chart, tip: "Banks' borrowing from the Fed: " + fl.why });
   const so = M.sofr;
   if (so) add({ label: 'SOFR', value: so.last.toFixed(2) + '%', chg: so.flash ? 'Spike' : (so.dayBp ? sgnTxt(so.dayBp, 0, ' bp') : ''), flash: so.flash || 0, tone: tone(so.dayBp), chart: so.chart, tip: so.why || 'SOFR overnight' });
   if (M.dxy) add({ label: 'Dollar index', value: M.dxy.last.toFixed(2), chg: sgnTxt(M.dxy.chg && M.dxy.chg.d), tone: tone(M.dxy.chg && M.dxy.chg.d), chart: M.dxy.chart, tip: 'Dollar index, change on the day' });
