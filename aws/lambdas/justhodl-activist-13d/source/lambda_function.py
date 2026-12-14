@@ -448,7 +448,8 @@ def build_why_now(setup, priors):
     md = setup.get("market_data") or {}
     if md.get("mcap"):
         s += f"**Current target metrics:** {target} at ${md.get('price','?')} "
-        s += f"(mcap ${md.get('mcap',0)/1e9:.1f}B, today {md.get('change_pct',0):+.2f}%)\n"
+        chg = md.get("change_pct")
+        s += f"(mcap ${float(md.get('mcap') or 0)/1e9:.1f}B" + (f", today {float(chg):+.2f}%" if isinstance(chg, (int, float)) else "") + ")\n"
     return s
 
 
