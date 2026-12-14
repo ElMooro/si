@@ -38,7 +38,7 @@ import time
 import zipfile
 
 ENGINE = "justhodl-insider-history"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 RAW = "sec-datasets/raw/insiders/"
 MANIFEST = "data/warm/sec-datasets/manifest.json"
@@ -309,31 +309,42 @@ def aggregate(records, recent_from):
     return {"monthly": monthly, "weekly": weekly, "issuers": issuers, "tx": tx, "lines": n}
 
 
+def empty_merge():
+    return {"monthly": {}, "weekly": {}, "issuers": {}, "tx": []}
+
+
+def merge_into(acc, p):
+    """Add one derived part (a quarter cache or the feed's days) into the accumulator, in place."""
+    monthly, weekly, issuers, tx = acc["monthly"], acc["weekly"], acc["issuers"], acc["tx"]
+    for k, v in (p.get("monthly") or {}).items():
+        t = monthly.setdefault(k, {kk: 0 for kk in v})
+        for kk, vv in v.items():
+            t[kk] = t.get(kk, 0) + vv
+    for k, v in (p.get("weekly") or {}).items():
+        t = weekly.setdefault(k, {kk: 0 for kk in v})
+        for kk, vv in v.items():
+            t[kk] = t.get(kk, 0) + vv
+    for ik, r in (p.get("issuers") or {}).items():
+        t = issuers.get(ik)
+        if t is None:
+            t = issuers[ik] = {"sym": r.get("sym") or "", "name": r.get("name") or "", "filed": r.get("filed") or "", "q": {}}
+        elif (r.get("filed") or "") >= t["filed"]:
+            t["filed"] = r.get("filed") or t["filed"]
+            t["sym"] = r.get("sym") or t["sym"]
+            t["name"] = r.get("name") or t["name"]
+        for qk, a in (r.get("q") or {}).items():
+            b = t["q"].get(qk)
+            t["q"][qk] = list(a) if b is None else [x + y for x, y in zip(b, a)]
+    tx.extend(p.get("tx") or [])
+    return acc
+
+
 def merge(parts):
     """Add derived parts (quarter caches + the feed's days) into one."""
-    monthly, weekly, issuers, tx = {}, {}, {}, []
+    acc = empty_merge()
     for p in parts:
-        for k, v in (p.get("monthly") or {}).items():
-            t = monthly.setdefault(k, {kk: 0 for kk in v})
-            for kk, vv in v.items():
-                t[kk] = t.get(kk, 0) + vv
-        for k, v in (p.get("weekly") or {}).items():
-            t = weekly.setdefault(k, {kk: 0 for kk in v})
-            for kk, vv in v.items():
-                t[kk] = t.get(kk, 0) + vv
-        for ik, r in (p.get("issuers") or {}).items():
-            t = issuers.get(ik)
-            if t is None:
-                t = issuers[ik] = {"sym": r.get("sym") or "", "name": r.get("name") or "", "filed": r.get("filed") or "", "q": {}}
-            elif (r.get("filed") or "") >= t["filed"]:
-                t["filed"] = r.get("filed") or t["filed"]
-                t["sym"] = r.get("sym") or t["sym"]
-                t["name"] = r.get("name") or t["name"]
-            for qk, a in (r.get("q") or {}).items():
-                b = t["q"].get(qk)
-                t["q"][qk] = list(a) if b is None else [x + y for x, y in zip(b, a)]
-        tx.extend(p.get("tx") or [])
-    return {"monthly": monthly, "weekly": weekly, "issuers": issuers, "tx": tx}
+        merge_into(acc, p)
+    return acc
 
 
 # ─────────────────────────────── the published documents ───────────────────────────────
@@ -615,7 +626,7 @@ def lambda_handler(event=None, context=None):
         sha = rec.get("sha256") or rec.get("sec_last_modified") or str(rec.get("bytes"))
         if (qstate.get(name) or {}).get("src") == sha:
             continue
-        if time.time() - t0 > budget * 0.75:
+        if time.time() - t0 > budget * 0.55:      # leave time to merge and publish
             break
         try:
             zb = s3.get_object(Bucket=BUCKET, Key=rec.get("key") or RAW + name)["Body"].read()
@@ -628,12 +639,16 @@ def lambda_handler(event=None, context=None):
         except Exception as e:  # noqa: BLE001
             failed.append([name, str(e)[:160]])
     done = [n for n in names if n in qstate]
-    parts = []
-    for name in done:
+    # save what was read before the merge, so a run that dies later never reads those quarters again
+    state.update({"engine": ENGINE, "version": VERSION, "quarters": qstate, "reading_at": now.isoformat(timespec="seconds")})
+    put_json(s3, STATE, state, cache="no-cache")
+    acc = empty_merge()
+    for name in done:                       # one cached quarter in memory at a time
         part = get_json(s3, CACHE % name.replace(".zip", ""), gz=True)
         if part:
             part["tx"] = [t for t in part.get("tx") or [] if t[0] >= recent_from]
-            parts.append(part)
+            merge_into(acc, part)
+        del part
     last_period = max((files[n].get("period") or "" for n in done), default="")
     feed_info = None
     if last_period:
@@ -644,10 +659,10 @@ def lambda_handler(event=None, context=None):
             days, feed_info = [], {"error": str(e)[:160]}
         banked = sorted(d for d, rows in days if d > last_period)
         part = aggregate(transactions_from_feed(days, last_period), recent_from)
-        parts.append(part)
+        merge_into(acc, part)
         feed_info = feed_info or {"after": last_period, "days_banked": len(banked), "first_day": banked[0] if banked else None,
                                   "last_day": banked[-1] if banked else None, "lines": part["lines"]}
-    merged = merge(parts)
+    merged = acc
     sp500 = sp500_members(get_json(s3, SP500))
     coverage = {"quarters_listed": len(names), "quarters_read": len(done), "read_this_run": read_now, "failed": failed,
                 "first_quarter": done[0].split("_")[0] if done else None,
