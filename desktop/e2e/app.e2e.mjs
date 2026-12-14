@@ -41,6 +41,17 @@ const launch = process.env.JH_APP
   : { args: [appDir, ...args], env, timeout: 90000 };
 
 const app = await electron.launch(launch);
+// Watchdog: a call that never returns must fail the test with its log kept, not hang the build.
+const limitMin = Number(process.env.JH_E2E_LIMIT_MIN || 18);
+setTimeout(() => {
+  const last = report.checks.length ? report.checks[report.checks.length - 1].name : 'none';
+  check('test finished in time', false, { minutes: limitMin, lastPassedOrFailed: last });
+  report.finished = new Date().toISOString(); report.failed = failed; report.timedOut = true;
+  try { fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2)); } catch (e) {}
+  try { app.process().kill(); } catch (e) {}
+  console.log(`stopped after ${limitMin} minutes; last check: ${last}`);
+  process.exit(1);
+}, limitMin * 60000);
 const T = (fn, arg) => app.evaluate(({}, [src, a]) => eval(src)(global.jhTest, a), [fn.toString(), arg]);
 const shot = async (name, b64) => { if (b64) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(b64, 'base64')); };
 const windowShot = async (name) => {
@@ -667,6 +678,6 @@ try {
 report.finished = new Date().toISOString();
 report.failed = failed;
 fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
-await app.close().catch(() => {});
+await Promise.race([app.close().catch(() => {}), sleep(15000)]);
 console.log(failed ? `${failed} check(s) failed` : 'all checks passed');
 process.exit(failed ? 1 : 0);
