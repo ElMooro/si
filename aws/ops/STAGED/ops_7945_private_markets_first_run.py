@@ -83,7 +83,7 @@ def main():
                 break
         if not d:
             r.fail("never published")
-            return
+            d = {}
 
         r.heading("3. published")
         r.kv(version=d.get("version"), reading=d.get("reading"))
