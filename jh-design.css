@@ -152,3 +152,8 @@ html.jhds .jhds-legend .jhds-ramp { display: flex; gap: 2px; }
   /* rows of range / filter buttons wrap on a phone instead of running off the side */
   html.jhds :where(.tf, .tabs, .chips, .filters, .toolbar, .controls, .seg, .btns, .pills, .ranges) { flex-wrap: wrap; }
 }
+
+/* section address badges (§1.2): quiet grey chips; inside a heat map block they sit in the corner, off the label */
+html.jhds .jh-secbadge { color: var(--jhds-tx3); background: transparent; border-color: var(--jhds-line2); opacity: .8; }
+html.jhds .jh-secbadge:hover { color: var(--jhds-tx); background: var(--jhds-s3); opacity: 1; }
+html.jhds :where(.secblk, .grp, .group-block) > .jh-secbadge { position: absolute; top: 2px; right: 3px; margin: 0; z-index: 4; }
