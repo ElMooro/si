@@ -66,9 +66,11 @@ try {
   check('app window opened', !!shell);
   const secs = await until(() => shell.locator('#side-scroll .sec').count(), 20000);
   check('menu has its sections', secs >= 8, secs);
-  const order = await shell.evaluate(() => [...document.querySelectorAll('#side-scroll > *')].slice(0, 3).map(x => x.id || x.dataset.sec || x.className));
+  // Watch shows once its first readings arrive, so wait for it before reading the order.
+  const order = await until(async () => { const o = await shell.evaluate(() => [...document.querySelectorAll('#side-scroll > *')].map(x => x.id || x.dataset.sec || x.className)); return o.includes('_watch') ? o : null; }, 45000, 1000)
+    || await shell.evaluate(() => [...document.querySelectorAll('#side-scroll > *')].map(x => x.id || x.dataset.sec || x.className));
   const heatN = await shell.locator('#side-scroll .sec[data-sec="heatmaps"] .it').count();
-  check('heat maps sit between Chart and Watch', order[0] === 'home-item' && order[1] === 'heatmaps' && order[2] === '_watch' && heatN >= 12, { order, heatN });
+  check('heat maps sit between Chart and Watch', order[0] === 'home-item' && order[1] === 'heatmaps' && order[2] === '_watch' && heatN >= 12, { order: order.slice(0, 4), heatN });
   const ix = await T((t) => t.index());
   check('menu index loaded', ix && ix.counts && ix.counts.desks >= 70, ix);
   report.index = ix;
