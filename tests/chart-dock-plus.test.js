@@ -30,7 +30,7 @@ test('the panel works from real daily bars and the published smart money documen
   assert.ok(!/Math\.random/.test(DP), 'no made-up numbers');
 });
 test('a small loader brings it in', () => {
-  assert.ok(AIDESK.includes('s.src = "/jh-chart-dock-plus.js?v=1";'));
+  assert.ok(AIDESK.includes('s.src = "/jh-chart-dock-plus.js?v=2";'));
 });
 test('grid lines are off by default, saved choices from before this change are reset once, borders stay', () => {
   assert.ok(ENGINE.includes('layout=1, gridOn=false,'));

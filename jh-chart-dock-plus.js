@@ -59,12 +59,13 @@
     "#jh-dp th{font-weight:500;color:var(--mut,#8a8e99);font-size:10px}" +
     "#jh-dp td:first-child,#jh-dp th:first-child{text-align:left}" +
     "#jh-dp tr+tr td{border-top:1px solid var(--line,#1c1f26)}" +
-    "#jh-dp .hm td{font-size:10px;padding:2px 3px;border:1px solid var(--bg,#000)}" +
+    "#jh-dp table.hm{table-layout:fixed}#jh-dp .hm td,#jh-dp .hm th{font-size:9px;padding:2px 1px;border:1px solid var(--bg,#000);text-align:center}" +
+    "#jh-dp .hm td:first-child,#jh-dp .hm th:first-child{width:30px;text-align:left}#jh-dp .hm td:last-child,#jh-dp .hm th:last-child{width:44px;text-align:right}" +
     "#jh-dp .note{color:var(--mut,#8a8e99);font-size:11px;margin:6px 0}" +
-    "#jh-dp .bar{position:relative;height:6px;border-radius:3px;background:var(--raised,#0a0b0e);margin:6px 0 2px}" +
-    "#jh-dp .bar b{position:absolute;top:-3px;width:3px;height:12px;border-radius:1px;background:#d1d4dc}" +
+    "#jh-dp .dp-bar{position:relative;height:6px;border-radius:3px;background:var(--raised,#0a0b0e);margin:6px 0 2px}" +
+    "#jh-dp .dp-bar b{position:absolute;top:-3px;width:3px;height:12px;border-radius:1px;background:#d1d4dc}" +
     "#jh-dp .row2{display:flex;justify-content:space-between;font-size:10px;color:var(--mut,#8a8e99)}" +
-    "#jh-dp .up{color:" + UP + "}#jh-dp .dn{color:" + DN + "}" +
+    "#jh-dp .jup{color:" + UP + "!important}#jh-dp .jdn{color:" + DN + "!important}" +
     "#jh-dp svg{display:block;width:100%}" +
     "@media(max-width:900px){#jh-dp{position:fixed;inset:auto 0 0 0;width:auto;max-width:none;height:60vh;z-index:46;border-left:0;border-top:1px solid var(--line,#1c1f26)}}";
   (doc.head || doc.documentElement).appendChild(css);
@@ -73,7 +74,7 @@
   function esc(v) { return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
   function fin(v) { return typeof v === "number" && isFinite(v); }
   function pct(v, d) { return fin(v) ? (v >= 0 ? "+" : "") + (v * 100).toFixed(d == null ? 2 : d) + "%" : "—"; }
-  function cls(v) { return fin(v) ? (v >= 0 ? "up" : "dn") : ""; }
+  function cls(v) { return fin(v) ? (v >= 0 ? "jup" : "jdn") : ""; }
   function px(v) {
     if (!fin(v)) return "—";
     var a = Math.abs(v);
@@ -164,9 +165,9 @@
     function Y(y) { return (H - 2 - (y - lo) / (hi - lo) * (H - 4)).toFixed(1); }
     var lines = (opts.series || [{ pts: pts, color: opts.color || "#2962ff" }]).map(function (s) {
       var p = s.pts.filter(function (v) { return fin(v[1]); });
-      return "<polyline fill=none stroke='" + s.color + "' stroke-width='" + (s.w || 1.5) + "' points='" + p.map(function (v) { return X(v[0]) + "," + Y(v[1]); }).join(" ") + "'/>";
+      return "<polyline fill=none style='stroke:" + s.color + ";stroke-width:" + (s.w || 1.5) + "px' points='" + p.map(function (v) { return X(v[0]) + "," + Y(v[1]); }).join(" ") + "'/>";
     }).join("");
-    var zero = lo < 0 && hi > 0 ? "<line x1=0 x2=" + W + " y1=" + Y(0) + " y2=" + Y(0) + " stroke='#3a3e47' stroke-dasharray='3 3'/>" : "";
+    var zero = lo < 0 && hi > 0 ? "<line x1=0 x2=" + W + " y1=" + Y(0) + " y2=" + Y(0) + " style='stroke:#3a3e47;stroke-dasharray:3 3'/>" : "";
     return "<svg viewBox='0 0 " + W + " " + H + "' preserveAspectRatio=none style='height:" + H + "px'>" + zero + lines + "</svg>";
   }
 
@@ -213,12 +214,12 @@
     var lo52 = Math.min.apply(null, y1.map(function (b) { return fin(b.low) ? b.low : b.close; }));
     var ath = d.reduce(function (m, b) { var v = fin(b.high) ? b.high : b.close; return v > m.v ? { v: v, t: b.time } : m; }, { v: -Infinity, t: 0 });
     var pos = hi52 > lo52 ? (last.close - lo52) / (hi52 - lo52) : null;
-    h += "<h4>Range</h4><div class=bar><b style='left:calc(" + (fin(pos) ? (pos * 100).toFixed(1) : 0) + "% - 1px)'></b></div>" +
+    h += "<h4>Range</h4><div class=dp-bar><b style='left:calc(" + (fin(pos) ? (pos * 100).toFixed(1) : 0) + "% - 1px)'></b></div>" +
       "<div class=row2><span>52-week low " + px(lo52) + "</span><span>" + (fin(pos) ? (pos * 100).toFixed(0) + "% of the range" : "") + "</span><span>high " + px(hi52) + "</span></div><div class=dp-grid>";
-    h += cell("From 52w high", pct(last.close / hi52 - 1), "dn");
-    h += cell("From 52w low", pct(last.close / lo52 - 1), "up");
+    h += cell("From 52w high", pct(last.close / hi52 - 1), "jdn");
+    h += cell("From 52w low", pct(last.close / lo52 - 1), "jup");
     h += cell("All-time high", px(ath.v), "", "Set " + day(ath.t));
-    h += cell("From ATH", pct(last.close / ath.v - 1), "dn", "All-time high on " + day(ath.t));
+    h += cell("From ATH", pct(last.close / ath.v - 1), "jdn", "All-time high on " + day(ath.t));
     h += "</div>";
 
     var r = [], i; for (i = 1; i < d.length; i++) r.push(d[i].close / d[i - 1].close - 1);
@@ -243,9 +244,9 @@
     h += cell("Vol 60d", fin(v60) ? (v60 * Math.sqrt(252) * 100).toFixed(1) + "%" : "—");
     h += cell("Vol 1Y", fin(v1y) ? (v1y * Math.sqrt(252) * 100).toFixed(1) + "%" : "—");
     h += cell("ATR 14", fin(a14) ? px(a14) + " · " + (a14 / last.close * 100).toFixed(2) + "%" : "—");
-    h += cell("Max DD 1Y", pct(dd1.dd), "dn", dd1.at ? "Deepest on " + day(dd1.at) : "");
-    h += cell("Max DD all", pct(ddAll.dd), "dn", ddAll.at ? "Deepest on " + day(ddAll.at) : "");
-    h += cell("Now off peak", pct(last.close / ath.v - 1), "dn");
+    h += cell("Max DD 1Y", pct(dd1.dd), "jdn", dd1.at ? "Deepest on " + day(dd1.at) : "");
+    h += cell("Max DD all", pct(ddAll.dd), "jdn", ddAll.at ? "Deepest on " + day(ddAll.at) : "");
+    h += cell("Now off peak", pct(last.close / ath.v - 1), "jdn");
     h += cell("Return / vol 1Y", fin(ret1y) && v1y ? (ret1y / (v1y * Math.sqrt(252))).toFixed(2) : "—", "", "1-year return divided by 1-year volatility");
     h += cell("Beta to SPY", fin(beta) ? beta.toFixed(2) : "—", "", "1 year of daily returns");
     h += cell("Corr to SPY", fin(corr) ? corr.toFixed(2) : "—", "", "1 year of daily returns");
@@ -258,13 +259,13 @@
     h += cell("vs SMA 20", s20 ? pct(last.close / s20 - 1) : "—", s20 ? cls(last.close / s20 - 1) : "");
     h += cell("vs SMA 50", s50 ? pct(last.close / s50 - 1) : "—", s50 ? cls(last.close / s50 - 1) : "");
     h += cell("vs SMA 200", s200 ? pct(last.close / s200 - 1) : "—", s200 ? cls(last.close / s200 - 1) : "");
-    h += cell("RSI 14", fin(rs) ? rs.toFixed(1) : "—", fin(rs) ? (rs >= 70 ? "dn" : rs <= 30 ? "up" : "") : "");
-    h += cell("50 vs 200", s50 && s200 ? (s50 > s200 ? "Above" : "Below") : "—", s50 && s200 ? (s50 > s200 ? "up" : "dn") : "");
-    h += cell("Last cross", x ? x.kind : "—", x ? (x.kind === "Golden cross" ? "up" : "dn") : "", x ? day(x.at) : "");
-    h += cell("Cross date", x ? day(x.at) : "—");
+    h += cell("RSI 14", fin(rs) ? rs.toFixed(1) : "—", fin(rs) ? (rs >= 70 ? "jdn" : rs <= 30 ? "jup" : "") : "");
+    h += cell("50 vs 200", s50 && s200 ? (s50 > s200 ? "Above" : "Below") : "—", s50 && s200 ? (s50 > s200 ? "jup" : "jdn") : "");
+    h += cell("Last cross", x ? x.kind : "—", x ? (x.kind === "Golden cross" ? "jup" : "jdn") : "", x ? day(x.at) : "");
+    h += cell("50 vs 200 gap", s50 && s200 ? pct(s50 / s200 - 1) : "—", s50 && s200 ? cls(s50 / s200 - 1) : "", "How far the 50-day average sits above or below the 200-day");
     var streak = 0;
     for (i = d.length - 1; i > 0; i--) { var u = d[i].close >= d[i - 1].close; if (!streak) streak = u ? 1 : -1; else if ((streak > 0) === u) streak += u ? 1 : -1; else break; }
-    h += cell("Streak", streak ? Math.abs(streak) + (streak > 0 ? " up" : " down") + " days" : "—", streak > 0 ? "up" : "dn");
+    h += cell("Streak", streak ? Math.abs(streak) + (streak > 0 ? " up" : " down") + (Math.abs(streak) === 1 ? " day" : " days") : "—", streak > 0 ? "jup" : "jdn");
     h += "</div>";
 
     var vols = d.map(function (b) { return fin(b.volume) ? b.volume : null; });
@@ -312,8 +313,9 @@
     var mret = {};
     for (var i = 1; i < keys.length; i++) mret[keys[i]] = monthEnd[keys[i]] / monthEnd[keys[i - 1]] - 1;
     var byM = MONTHS.map(function () { return []; });
-    Object.keys(mret).forEach(function (k) { byM[+k.slice(5, 7) - 1].push({ y: +k.slice(0, 4), r: mret[k] }); });
     var curKey = day(last.time).slice(0, 7), curM = +curKey.slice(5, 7) - 1;
+    // the month still running is shown as "so far" and in the grid, but kept out of the averages
+    Object.keys(mret).forEach(function (k) { if (k !== curKey) byM[+k.slice(5, 7) - 1].push({ y: +k.slice(0, 4), r: mret[k] }); });
     function stat(a) {
       var rs = a.map(function (x) { return x.r; }).sort(function (p, q) { return p - q; });
       return { n: rs.length, avg: mean(rs), med: rs.length ? rs[rs.length >> 1] : null, win: rs.length ? rs.filter(function (x) { return x > 0; }).length / rs.length : null,
@@ -331,8 +333,8 @@
     byM.forEach(function (a, m) {
       var s = stat(a);
       h += "<tr" + (m === curM ? " style='outline:1px solid #2962ff'" : "") + "><td>" + MONTHS[m] + "</td><td class='" + cls(s.avg) + "' style='" + heat(s.avg, 8) + "'>" + pct(s.avg) + "</td><td class='" + cls(s.med) + "'>" + pct(s.med) +
-        "</td><td>" + (fin(s.win) ? (s.win * 100).toFixed(0) + "% of " + s.n : "—") + "</td><td class=up>" + (s.best ? pct(s.best.r, 1) + " '" + String(s.best.y).slice(2) : "—") +
-        "</td><td class=dn>" + (s.worst ? pct(s.worst.r, 1) + " '" + String(s.worst.y).slice(2) : "—") + "</td></tr>";
+        "</td><td>" + (fin(s.win) ? (s.win * 100).toFixed(0) + "% of " + s.n : "—") + "</td><td class=jup>" + (s.best ? pct(s.best.r, 1) + " '" + String(s.best.y).slice(2) : "—") +
+        "</td><td class=jdn>" + (s.worst ? pct(s.worst.r, 1) + " '" + String(s.worst.y).slice(2) : "—") + "</td></tr>";
     });
     h += "</table>";
     // year x month grid, last 15 years
@@ -398,8 +400,8 @@
     }).filter(function (r) { return fin(r.c1) || fin(r.c3); });
     if (!rows.length) return "<div class=note>No comparison bars loaded for " + esc(sym) + ".</div>";
     var sorted = rows.slice().sort(function (p, q) { return (q.c1 || -2) - (p.c1 || -2); });
-    h += "<h4>Moves most with</h4><div class=dp-grid>" + sorted.slice(0, 4).map(function (r) { return cell(r.n, fin(r.c1) ? r.c1.toFixed(2) : "—", "up", r.s + ", 1 year"); }).join("") + "</div>";
-    h += "<h4>Moves least with or against</h4><div class=dp-grid>" + sorted.slice(-4).reverse().map(function (r) { return cell(r.n, fin(r.c1) ? r.c1.toFixed(2) : "—", fin(r.c1) && r.c1 < 0 ? "dn" : "", r.s + ", 1 year"); }).join("") + "</div>";
+    h += "<h4>Moves most with</h4><div class=dp-grid>" + sorted.slice(0, 4).map(function (r) { return cell(r.n, fin(r.c1) ? r.c1.toFixed(2) : "—", "jup", r.s + ", 1 year"); }).join("") + "</div>";
+    h += "<h4>Moves least with or against</h4><div class=dp-grid>" + sorted.slice(-4).reverse().map(function (r) { return cell(r.n, fin(r.c1) ? r.c1.toFixed(2) : "—", fin(r.c1) && r.c1 < 0 ? "jdn" : "", r.s + ", 1 year"); }).join("") + "</div>";
     h += "<h4>Correlation of daily returns</h4><table><tr><th>Against</th><th>1 year</th><th>3 months</th><th>Change</th><th>Beta 1Y</th></tr>";
     rows.forEach(function (r) {
       var ch = fin(r.c1) && fin(r.c3) ? r.c3 - r.c1 : null;
@@ -540,7 +542,7 @@
   }
   var tcss = doc.createElement("style");
   tcss.textContent = "#tabs .tab em.tperf{font-style:normal;font-size:10px;margin-left:4px;opacity:.9}#tabs .tab em.tperf i{font-style:normal}" +
-    "#tabs .tab em.tperf i.up{color:" + UP + "}#tabs .tab em.tperf i.dn{color:" + DN + "}";
+    "#tabs .tab em.tperf i.jup{color:" + UP + "!important}#tabs .tab em.tperf i.jdn{color:" + DN + "!important}";
   (doc.head || doc.documentElement).appendChild(tcss);
   setInterval(function () { draw(false); mark(); tabPerf(); }, 1000);
   root.jhDockPlus = { open: open, close: close };
