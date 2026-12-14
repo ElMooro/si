@@ -182,7 +182,8 @@ const JH_WS = {{
   theme() {{
     let t = null;
     try {{ t = localStorage.getItem('jh_chart_theme'); }} catch (e) {{}}
-    document.body.dataset.chartTheme = t === 'dark' ? 'dark' : 'light';
+    // 2026-12-14 redesign: the standalone pages open dark (chart.html's near-black look) unless light was chosen
+    document.body.dataset.chartTheme = t === 'light' ? 'light' : 'dark';
   }},
   boot(which) {{
     this.theme();
