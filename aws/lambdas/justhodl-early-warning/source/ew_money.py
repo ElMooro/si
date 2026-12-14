@@ -32,13 +32,34 @@ def _json(get, url):
         raise Shape("not JSON: %s" % url.split("?")[0]) from None
 
 
+FRED_CSV = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s"
+
+
+def fred_quarters(get, ctx, sid):
+    """[(date, value)] for a FRED series: the system's resolver first, FRED's own keyless CSV when the resolver refuses
+    or serves too little (ops 7760: one refused answer on Dec 13 left the section on Dec 11's figures)."""
+    try:
+        doc = _json(get, ctx["resolver"] + "/series?id=fred:" + sid)
+        rows = [(str(r[0])[:10], number(r[1])) for r in (doc.get("obs") or doc.get("bars") or []) if isinstance(r, (list, tuple)) and len(r) > 1]
+        rows = [(d, v) for d, v in rows if v is not None]
+        if len(rows) >= 12:
+            return rows
+    except (Refused, Shape):
+        pass
+    text = get(FRED_CSV % sid).decode("utf-8", "replace")
+    rows = []
+    for line in text.splitlines()[1:]:
+        parts = line.split(",")
+        if len(parts) == 2 and number(parts[1]) is not None:
+            rows.append((parts[0][:10], number(parts[1])))
+    return rows
+
+
 def bank_funding(get, held, ctx):
     """FHLB advances (the lender banks run to first, as SVB and First Republic did) and FDIC bank failures."""
     series, flags = {}, []
     for sid, name in FHLB.items():
-        doc = _json(get, ctx["resolver"] + "/series?id=fred:" + sid)
-        rows = [(str(r[0])[:10], number(r[1])) for r in (doc.get("obs") or doc.get("bars") or []) if isinstance(r, (list, tuple)) and len(r) > 1]
-        rows = [(d, v) for d, v in rows if v is not None]
+        rows = fred_quarters(get, ctx, sid)
         if len(rows) < 12:
             raise Shape("%s: only %d quarters served" % (sid, len(rows)))
         vals = [v for _, v in rows]

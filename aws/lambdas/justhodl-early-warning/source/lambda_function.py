@@ -25,6 +25,7 @@ import os
 import time
 import traceback
 import urllib.error
+import urllib.parse
 import urllib.request
 
 import ew_hazards
@@ -32,11 +33,13 @@ import ew_industry
 import ew_money
 from ew_common import Refused, Shape, Waiting
 
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 RESOLVER = os.environ.get("JH_RESOLVER", "https://justhodl-data-proxy.raafouis.workers.dev")
 CLIENT = "JustHodl-research/1.0 (+https://justhodl.ai)"
 PACE = 1.5
+RETRY_WAITS = (12.0, 40.0)  # a busy answer (429/503) is asked again after these waits (ops 7760: bank-funding lost Dec 13 to one 429)
+BUSY = ("status 429", "status 503")
 BUDGET = 780.0
 OVERVIEW = "data/early-warning.json"
 STATE = "data/warm/early-warning/_state.json"
@@ -70,10 +73,10 @@ def ask(url, most=8_000_000, headers=None):
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
             if resp.status != 200:
-                raise Refused("status %s" % resp.status)
+                raise Refused("status %s from %s" % (resp.status, urllib.parse.urlsplit(url).hostname))
             return resp.read(most + 1)[:most]
     except urllib.error.HTTPError as exc:
-        raise Refused("status %s" % exc.code) from None
+        raise Refused("status %s from %s" % (exc.code, urllib.parse.urlsplit(url).hostname)) from None
     except Refused:
         raise
     except Exception as exc:  # noqa: BLE001 - any failure to answer is a refusal
@@ -106,11 +109,17 @@ def run(s3, fetch, now, dry=False, only=None, log=print, clock=time.monotonic, s
             wait = PACE - (clock() - last_at[0])
             if wait > 0:
                 sleep(wait)
-        asked[0] += 1
-        try:
-            return fetch(url, most, headers=headers) if headers else fetch(url, most)
-        finally:
-            last_at[0] = clock()
+        for wait in RETRY_WAITS + (None,):
+            asked[0] += 1
+            try:
+                return fetch(url, most, headers=headers) if headers else fetch(url, most)
+            except Refused as exc:
+                if wait is None or not str(exc).startswith(BUSY) or clock() - started + wait > BUDGET:
+                    raise
+                log("[early-warning] %s; asking again in %ds" % (exc, wait))
+                sleep(wait)
+            finally:
+                last_at[0] = clock()
 
     ctx = {"now": now, "stamp": stamp, "s3": s3, "bucket": BUCKET, "resolver": RESOLVER, "pause": lambda: None,
            "late": lambda: clock() - started > BUDGET, "secret": secret_reader}

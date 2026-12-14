@@ -1,5 +1,5 @@
 """justhodl-earnings -- beat league + transcript growth desk.
-Marker: earnings v1.1.0
+Marker: earnings v1.3.0
 Doctrine: every number traces to an FMP field proven in ops
 4879/4880; surprises computed from actual-vs-estimate in the
 calendar itself; transcript scoring is a transparent lexicon
@@ -21,7 +21,7 @@ from datetime import datetime, timezone, timedelta
 
 import boto3
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 REGION = "us-east-1"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/earnings.json"
@@ -30,6 +30,8 @@ S = "https://financialmodelingprep.com/stable"
 WINDOW_D = 35
 MAX_TRANSCRIPTS = 42
 PICK_MIN = 62
+AHEAD_D = 14      # the coming two weeks of reporters (data/earnings.json "upcoming")
+UPCOMING_MAX = 400
 
 s3 = boto3.client("s3", region_name=REGION)
 
@@ -146,17 +148,29 @@ def calendar_windows(start, end):
     return out
 
 
+def calendar_rows(key, a, b):
+    """FMP's calendar for a..b (ISO, inclusive).  A window that comes back at the 4,000-row cap lost its earliest days
+    (FMP keeps the latest), so it is split in two and each half asked again, down to single days (ops 7760: the
+    2026-11-07..13 window hit the cap)."""
+    part = http_json("%s/earnings-calendar?from=%s&to=%s"
+                     "&apikey=%s" % (S, a, b, key))
+    if not isinstance(part, list):
+        return []
+    if len(part) >= FMP_ROW_CAP and a < b:
+        da, db = datetime.strptime(a, "%Y-%m-%d").date(), datetime.strptime(b, "%Y-%m-%d").date()
+        mid = da + timedelta(days=(db - da).days // 2)
+        return calendar_rows(key, a, mid.isoformat()) + calendar_rows(key, (mid + timedelta(days=1)).isoformat(), b)
+    if len(part) >= FMP_ROW_CAP:
+        print("[earnings] day %s hit the %d-row cap" % (a, FMP_ROW_CAP))
+    return part
+
+
 def fetch_reporters(key, today):
     # FMP answers at most 4,000 rows per request and keeps the latest dates, so one 35-day request silently lost the
     # first ten days (ops 7549: 4,000 rows, 2026-11-17..12-11 of 11-06..12-11).  Ask in 7-day windows instead.
     cal = []
     for a, b in calendar_windows(today - timedelta(days=WINDOW_D), today + timedelta(days=1)):
-        part = http_json("%s/earnings-calendar?from=%s&to=%s"
-                         "&apikey=%s" % (S, a, b, key))
-        if isinstance(part, list):
-            if len(part) >= FMP_ROW_CAP:
-                print("[earnings] window %s..%s hit the %d-row cap" % (a, b, FMP_ROW_CAP))
-            cal.extend(part)
+        cal.extend(calendar_rows(key, a, b))
     best = {}
     for r in cal:
         sym = str(r.get("symbol") or "")
@@ -180,6 +194,52 @@ def fetch_reporters(key, today):
             if x["beat_score"] is not None]
     rows.sort(key=lambda x: x["beat_score"], reverse=True)
     return rows
+
+
+def load_sp500():
+    """S&P 500 members from data/sp500.json's members block (dicts or [ticker, ...] rows)."""
+    sp = _g("data/sp500.json") or {}
+    out = set()
+    for m in sp.get("members") or []:
+        t = (m.get("ticker") or m.get("symbol")) if isinstance(m, dict) else (m[0] if isinstance(m, list) and m else None)
+        if t:
+            out.add(str(t).upper())
+    return out
+
+
+def load_report_times():
+    """Before-open / after-close marks for the coming month from finviz's earnings dates
+    (data/finviz-earnings-calendar.json, written daily by justhodl-finviz-universe): {(ticker, date): 'BMO'|'AMC'}."""
+    cal = _g("data/finviz-earnings-calendar.json") or {}
+    out = {}
+    for day in cal.get("calendar") or []:
+        for r in day.get("reporters") or []:
+            if r.get("time") in ("BMO", "AMC") and r.get("ticker"):
+                out[(str(r["ticker"]).upper(), str(day.get("date")))] = r["time"]
+    return out
+
+
+def fetch_upcoming(key, today, uni, spx, times):
+    """Companies due to report from today through AHEAD_D-1 days on: FMP's calendar rows not yet reported.  S&P 500
+    members first, then everyone else, each largest first; time is BMO/AMC where finviz's dates agree, else None."""
+    rows = []
+    for a, b in calendar_windows(today, today + timedelta(days=AHEAD_D - 1)):
+        rows.extend(calendar_rows(key, a, b))
+    seen, out = set(), []
+    for r in rows:
+        sym = str(r.get("symbol") or "").upper()
+        d = str(r.get("date") or "")[:10]
+        if not sym or "." in sym or len(sym) > 6 or not d or r.get("epsActual") is not None or (sym, d) in seen:
+            continue
+        seen.add((sym, d))
+        m = uni.get(sym) or {}
+        rev = r.get("revenueEstimated")
+        out.append({"t": sym, "date": d, "time": times.get((sym, d)), "sp500": sym in spx,
+                    "name": m.get("name"), "sector": m.get("sector"), "mcap_b": m.get("mcap_b"),
+                    "eps_e": r.get("epsEstimated"),
+                    "rev_e_b": round(rev / 1e9, 3) if isinstance(rev, (int, float)) and rev else None})
+    out.sort(key=lambda x: (not x["sp500"], -(x["mcap_b"] or 0), x["date"], x["t"]))
+    return out
 
 
 def score_transcript(text):
@@ -267,6 +327,24 @@ def build(event=None):
     rows = fetch_reporters(key, now.date())
     n = len(rows)
     uni = load_universe()
+    try:  # the coming two weeks: a failure here never costs the beat league
+        spx = load_sp500()
+        up = fetch_upcoming(key, now.date(), uni, spx, load_report_times())
+        days = {}
+        for u in up:
+            days.setdefault(u["date"], []).append(u["t"])
+        doc["upcoming"] = up[:UPCOMING_MAX]
+        doc["upcoming_meta"] = {
+            "from": now.date().isoformat(), "to": (now.date() + timedelta(days=AHEAD_D - 1)).isoformat(),
+            "n": len(up), "n_sp500": sum(1 for u in up if u["sp500"]), "sp500_members_known": len(spx),
+            "by_day": {d: {"n": len(v), "largest": v[:8]} for d, v in sorted(days.items())},
+            "order": "S&P 500 members first, then all others; largest first within each",
+            "time": "BMO = before the open, AMC = after the close, from finviz's earnings dates; null where unknown",
+            "source": "FMP stable earnings-calendar (rows not yet reported)"}
+    except Exception as e:  # noqa: BLE001
+        doc["upcoming"] = []
+        doc["upcoming_meta"] = {"status": "FAILED", "why": str(e)[:200]}
+        print("[earnings] upcoming failed: %s" % e)
     matched = 0
     for r in rows:
         m = uni.get(r["t"]) or {}

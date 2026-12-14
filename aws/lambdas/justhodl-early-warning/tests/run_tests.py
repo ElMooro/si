@@ -152,6 +152,23 @@ class Money(unittest.TestCase):
         self.assertTrue(any("FHLB borrowing is up" in f["text"] for f in doc["flags"]))
         self.assertEqual(doc["fhlb"]["BOGZ1FL763169330Q"]["quarter"], "2004-Q4")
 
+    def test_bank_funding_falls_back_to_fred_csv(self):
+        rows = quarters(60)
+        csv_text = "observation_date,X\n" + "\n".join("%s,%s" % (d, v) for d, v in rows) + "\n2026-10-01,.\n"
+        fails = {"data": [{"data": {"NAME": "B", "FAILDATE": "11/27/2026", "QBFASSET": 1000, "QBFDEP": 900}}]}
+        asked = []
+
+        def get(url, most=0):
+            asked.append(url)
+            if "fred:" in url:
+                raise C.Refused("status 429 from store")
+            if "fredgraph" in url:
+                return csv_text.encode()
+            return json.dumps({"data": []} if "agg_by" in url else fails).encode()
+        doc, _ = M.bank_funding(get, {}, {"now": NOW, "resolver": "https://store"})
+        self.assertEqual(doc["fhlb"]["BOGZ1FL763169330Q"]["quarter"], "2004-Q4")
+        self.assertEqual(sum("fredgraph" in u for u in asked), 2)
+
     def test_global_liquidity_flags_a_shrinking_dollar(self):
         doc, _ = M.global_liquidity(lambda url, most=0: gli_csv(-1.2), {}, {})
         usd = doc["series"]["usd_3P"]
@@ -371,6 +388,21 @@ class Run(unittest.TestCase):
             raise C.Refused("status 404")
         return fetch
 
+    def test_a_busy_answer_is_asked_again(self):
+        calls, waits = [], []
+
+        def fetch(url, most=0):
+            calls.append(url)
+            if "usgs" in url and len(calls) < 3:
+                raise C.Refused("status 429 from usgs")
+            if "usgs" in url:
+                return json.dumps({"features": []}).encode()
+            raise C.Refused("status 404 from x")
+        ticks = iter(range(0, 100000, 2))
+        out, overview = E.run(Memory(), fetch, NOW, only=["earthquakes"], log=lambda *a: None, clock=lambda: next(ticks), sleep=waits.append)
+        self.assertTrue(overview["sections"]["earthquakes"]["ok"])
+        self.assertEqual(waits[:2], list(E.RETRY_WAITS))
+
     def test_one_silent_publisher_does_not_stop_the_others_and_unchanged_files_are_not_rewritten(self):
         s3, ticks = Memory(), iter(range(0, 100000, 2))
         clock = lambda: next(ticks)
@@ -401,7 +433,7 @@ class Run(unittest.TestCase):
             hosts |= set(re.findall(r"https?://([a-z0-9.-]+)", text))
         self.assertEqual(hosts - {"justhodl.ai"}, {"justhodl-data-proxy.raafouis.workers.dev", "api.fdic.gov", "stats.bis.org", "www.safe.gov.cn",
                                                      "www.census.gov", "www.esri.cao.go.jp", "www.jodidata.org", "earthquake.usgs.gov", "www.gdacs.org",
-                                                     "www.cisa.gov", "www.uscourts.gov", "api.cloudflare.com"})
+                                                     "www.cisa.gov", "www.uscourts.gov", "api.cloudflare.com", "fred.stlouisfed.org"})
         self.assertIn('CLIENT = "JustHodl-research/1.0 (+https://justhodl.ai)"', (HERE.parent / "source" / "lambda_function.py").read_text(encoding="utf-8"))
         for _, _, public, warm in E.SECTIONS:
             self.assertTrue(public.startswith("data/early-warning/"))
