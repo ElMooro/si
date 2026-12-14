@@ -144,6 +144,12 @@
     "data/fund-owners.json",
     "justhodl-fund-owners"
    ]
+  ],
+  "filing-activity.html": [
+   [
+    "data/filing-activity.json",
+    "justhodl-filing-activity"
+   ]
   ]
  }
 }
