@@ -655,7 +655,7 @@
   (function () {
     if (doc.querySelector('script[src*="jh-chart-dock-more.js"]')) return;
     var s = doc.createElement("script");
-    s.src = "/jh-chart-dock-more.js?v=3"; /* bump with each change of jh-chart-dock-more.js */
+    s.src = "/jh-chart-dock-more.js?v=4"; /* bump with each change of jh-chart-dock-more.js */
     s.async = true;
     (doc.head || doc.documentElement).appendChild(s);
   })();

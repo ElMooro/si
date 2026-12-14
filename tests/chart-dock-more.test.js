@@ -26,7 +26,7 @@ const W = load(), M = W.JHDockMore;
 
 test('loaded from the side panel, opts out of the reskin, claims the data button', () => {
   assert.ok(SRC.startsWith('/* jh-chart-dock-more.js -- jh-reskin-skip'));
-  assert.ok(DP.includes('s.src = "/jh-chart-dock-more.js?v=3";'), 'jh-chart-dock-plus.js loads it');
+  assert.ok(DP.includes('s.src = "/jh-chart-dock-more.js?v=4";'), 'jh-chart-dock-plus.js loads it');
   assert.equal(typeof W.jhOpenDataType, 'function');
   assert.equal(W.jhOpenDataType.__jhDockMore, true, 'the two-candle button opens the new menu');
   const order = [...SRC.matchAll(/dp\.add\("(\w+)", "([^"]+)"/g)].map((m) => m[1] + ':' + m[2]);
@@ -107,7 +107,8 @@ test('filings tab: reports, Form 4 trades and EDGAR link', () => {
 
 test('watch tab puts the stock and its industry fund side by side', () => {
   const h = M.watchHtml('AAPL', { score: 30 }, 'XLK', null);
-  assert.equal(M.scopeCss('#jhwl .tvd{a:1}#jhwl .wl-det .px{b:2}#jhwl{c:3}#jhwlx{d:4}'), '#jh-dp .dm-watchc .tvd{a:1}#jh-dp .dm-watchc .px{b:2}#jh-dp .dm-watchc{c:3}#jhwlx{d:4}');
+  assert.equal(M.scopeCss('#jhwl .tvd{a:1}#jhwl .wl-det .px{b:2}#jhwl{--bg:#000;display:none}#jhwlx{d:4}#watch.jhwl-on>:not(#jhwl):not(#w-split){display:none!important}#jhwl .a,#other .b{e:5}@container (max-width:360px){#jhwl .c{f:6}}#jhwl.wl-many .wl-logo{display:none!important}'),
+    '#jh-dp .dm-watchc .tvd{a:1}#jh-dp .dm-watchc .px{b:2}#jh-dp .dm-watchc{--bg:#000}#jh-dp .dm-watchc .a{e:5}@container (max-width:360px){#jh-dp .dm-watchc .c{f:6}}#jh-dp .dm-watchc.wl-many .wl-logo{display:none!important}');
   assert.ok(h.includes("data-dm-watch='AAPL'") && h.includes("data-dm-watch='XLK'"));
   assert.ok(SRC.includes('/jh-tv-details.js?v=20261006e') && SRC.includes('/jh-tv-signals.js?v=20261007b'), 'same card as the side bar');
 });

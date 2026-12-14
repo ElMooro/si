@@ -432,8 +432,53 @@
     });
   }
   // the details card's look is written for the watchlist (#jhwl); the same rules, scoped to the Watch tab's cards
+  // Rule by rule: only selectors that start at the watchlist root (#jhwl) are copied, so a rule written for
+  // the page around the watchlist (e.g. "#watch.jhwl-on>:not(#jhwl)") is never rewritten into one that hides it.
+  var DM_SCOPE = "#jh-dp .dm-watchc";
+  function splitTop(str, ch) {
+    var out = [], depth = 0, cur = "";
+    for (var i = 0; i < str.length; i++) {
+      var c = str[i];
+      if (c === "(" || c === "[") depth++;
+      else if (c === ")" || c === "]") depth--;
+      if (c === ch && depth === 0) { out.push(cur); cur = ""; } else cur += c;
+    }
+    out.push(cur);
+    return out;
+  }
+  function scopeSel(sel) {
+    var t = sel.trim(), m = /^#jhwl(?![\w-])/.exec(t);
+    if (!m) return null;
+    var rest = t.slice(5);
+    if (/^ \.wl-det(?![\w-])/.test(rest)) rest = rest.slice(8);
+    return DM_SCOPE + rest;
+  }
   function scopeCss(text) {
-    return String(text).replace(/#jhwl \.wl-det(?![\w-])/g, "#jh-dp .dm-watchc").replace(/#jhwl(?![\w-])/g, "#jh-dp .dm-watchc");
+    var src = String(text), out = "", i = 0;
+    while (i < src.length) {
+      var open = src.indexOf("{", i);
+      if (open < 0) break;
+      var head = src.slice(i, open).trim(), depth = 1, j = open + 1;
+      while (j < src.length && depth) { if (src[j] === "{") depth++; else if (src[j] === "}") depth--; j++; }
+      var body = src.slice(open + 1, j - 1);
+      i = j;
+      if (!head) continue;
+      if (head[0] === "@") {
+        if (/^@(container|media|supports)/.test(head)) { var inner = scopeCss(body); if (inner) out += head + "{" + inner + "}"; }
+        continue;
+      }
+      var sels = splitTop(head, ","), kept = [], root = false;
+      sels.forEach(function (x) {
+        if (/^#jhwl$/.test(x.trim())) { root = true; return; }
+        var y = scopeSel(x); if (y) kept.push(y);
+      });
+      if (kept.length) out += kept.join(",") + "{" + body + "}";
+      if (root) { // only the colour variables of the root rule
+        var vars = splitTop(body, ";").filter(function (d) { return /^\s*--/.test(d); });
+        if (vars.length) out += DM_SCOPE + "{" + vars.join(";") + "}";
+      }
+    }
+    return out;
   }
   function watchCss() {
     var src = Array.prototype.filter.call(doc.querySelectorAll("style"), function (st) { return st.id !== "jh-dm-tvd-css" && st.textContent.indexOf("#jhwl") >= 0; });
@@ -441,7 +486,7 @@
     if (have && have.getAttribute("data-n") === String(text.length)) return;
     if (!have) { have = doc.createElement("style"); have.id = "jh-dm-tvd-css"; (doc.head || doc.documentElement).appendChild(have); }
     have.setAttribute("data-n", String(text.length));
-    have.textContent = scopeCss(text) + "#jh-dp .dm-watchc{max-height:none;overflow:visible;padding:4px 0}";
+    have.textContent = scopeCss(text) + DM_SCOPE + "{display:block;max-height:none;overflow:visible;padding:4px 0;background:transparent}";
   }
   function mountWatch(A, ok) {
     var body = A.body && A.body();
