@@ -51,9 +51,10 @@ h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--fg2);font-size:13px;margin:0
 .lists{display:none;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .lcol{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
 .lcol h3{font-size:12px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--fg2);margin:0 0 6px}
-.lrow{display:grid;grid-template-columns:22px 62px minmax(0,1fr) 56px;gap:6px;align-items:center;font-family:var(--mono);font-size:11.5px;padding:3px 0;border-bottom:1px solid rgba(29,38,54,.6);cursor:pointer}
+.lrow{display:grid;grid-template-columns:22px 56px minmax(0,1fr) 68px;gap:6px;align-items:center;font-family:var(--mono);font-size:11.5px;padding:3px 0;border-bottom:1px solid rgba(29,38,54,.6);cursor:pointer}
 .lrow:hover{background:var(--bg2)}.lrow em{font-style:normal;color:var(--fg3)}.lrow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg2)}
-.lrow b.v{text-align:right;border-radius:5px;padding:2px 4px}
+.lrow b.v{text-align:right;border-radius:5px;padding:2px 4px;white-space:nowrap}
+.chip b span{font-size:inherit;letter-spacing:0;text-transform:none;color:var(--fg-1);white-space:nowrap}.chip b span.gn{color:#34d399}.chip b span.rd{color:#ff5577}
 .lrow.bench{border-bottom:2px solid var(--border);cursor:default}
 </style></head><body>
 <header><div class="brand"><i></i>JustHodl<span style="color:var(--fg3)">.AI</span></div>
@@ -130,17 +131,17 @@ function cell(t){const v=val(t),bg=col(v);return `<div class="bcell" data-t="${e
 function bench(){const b=D.benchmark||{};const sp=(D.tiles||[]).filter(t=>t.k==='s'&&t.sp);
   return {rs:b.sp500_median_rs,drs:med(sp.map(t=>t.drs)),x5:0,x21:0,x63:0,x126:0,d:b.d}[M];}
 function renderBoard(G){const bv=bench(),bbg=col(bv);
-  let rows=G.flatMap(g=>g.inds.map(i=>({...i,sec:g.sec,cv:gval(i.arr)}))).filter(r=>r.arr.length>=(U==='sp'?1:3));
+  let rows=G.flatMap(g=>g.inds.map(i=>({...i,sec:g.sec,cv:gval(i.arr)}))).filter(r=>r.arr.length>=(SORT==='mc'?1:3));
   if(SORT==='rank')rows.sort((p,q)=>(q.cv??-1e9)-(p.cv??-1e9));else if(SORT==='low')rows.sort((p,q)=>(p.cv??1e9)-(q.cv??1e9));else if(SORT==='mc')rows.sort((p,q)=>q.v-p.v);
-  const hd=`<div class="bhead"><span data-s="mc" class="${SORT==='mc'?'on':''}">${U==='etf'?'Fund group':'Industry'} ${SORT==='mc'?'(largest first)':''}</span><span data-s="${SORT==='rank'?'low':'rank'}" class="${SORT==='rank'||SORT==='low'?'on':''}" style="text-align:right">${M==='rs'?'Median rank':M==='drs'?'Median chg':'Move'} ${SORT==='rank'?'▼':SORT==='low'?'▲':''}</span><span>Strongest momentum first</span></div>`;
+  const hd=`<div class="bhead"><span data-s="mc" class="${SORT==='mc'?'on':''}">${U==='etf'?'Fund group':'Industry'} ${SORT==='mc'?'(largest first)':''}</span><span data-s="${SORT==='rank'?'low':'rank'}" class="${SORT==='rank'||SORT==='low'?'on':''}" style="text-align:right">${M==='rs'?'Median rank':M==='drs'?'Median chg':'Move'} ${SORT==='rank'?'▼':SORT==='low'?'▲':''}</span><span>Strongest momentum first${SORT==='mc'?'':' · industries with 3 or more names'}</span></div>`;
   const bh=`<div class="brow bench"><div class="bname"><b>S&amp;P 500</b><span>benchmark · median of its ${(D.tiles||[]).filter(t=>t.sp).length} members</span></div><div class="bval ${bv==null?'':good(bv)?'gn':'rd'}">${['x5','x21','x63','x126'].includes(M)?'0.00%':fmt(bv)}</div><div class="bcells"><div class="bcell" style="background:${bbg};color:${ink(bbg)};max-width:150px;cursor:default"><b>SPY</b><span>${['x5','x21','x63','x126'].includes(M)?'the yardstick':fmt(bv)}</span></div></div></div>`;
   document.getElementById('board').innerHTML=hd+bh+rows.map(r=>{const a=r.arr.slice().sort((p,q)=>(val(q)??-1e9)-(val(p)??-1e9));const show=a.length>6?a.slice(0,4).concat(a.slice(-2)):a;
-    return `<div class="brow"><div class="bname"><b title="${esc(r.ind)}">${esc(r.ind)}</b><span>${esc(r.sec)} · ${r.arr.length} names · ${cap(r.v)}</span></div><div class="bval ${r.cv==null?'':good(r.cv)?'gn':'rd'}">${fmt(r.cv)}</div><div class="bcells">${show.map(cell).join('')}</div></div>`;}).join('');
+    return `<div class="brow"><div class="bname"><b title="${esc(r.ind)}">${esc(r.ind)}</b><span>${esc(r.sec)} · ${r.arr.length} name${r.arr.length===1?'':'s'} · ${cap(r.v)}</span></div><div class="bval ${r.cv==null?'':good(r.cv)?'gn':'rd'}">${fmt(r.cv)}</div><div class="bcells">${show.map(cell).join('')}</div></div>`;}).join('');
   document.querySelectorAll('.bhead span[data-s]').forEach(s=>s.onclick=()=>{SORT=s.dataset.s;render();});}
 function lrow(t,i){const v=val(t),bg=col(v);return `<div class="lrow" data-t="${esc(t.t)}"><em>${i+1}</em><b>${esc(t.t)}</b><span title="${esc(t.n)}">${esc(t.n)}</span><b class="v" style="background:${bg};color:${ink(bg)}">${fmt(v)}</b></div>`;}
-function renderLists(){const a=tiles().filter(t=>t.rs!=null);const by=k=>a.filter(t=>t[k]!=null).sort((p,q)=>q[k]-p[k]);const bv=bench();
-  const benchRow=`<div class="lrow bench"><em></em><b>SPY</b><span>S&amp;P 500 (benchmark)</span><b class="v">${['x5','x21','x63','x126'].includes(M)?'0.00%':fmt(bv)}</b></div>`;
-  const keep=M;const block=(title,arr,k)=>{M=k;const h=`<div class="lcol"><h3>${title}</h3>${benchRow}${arr.slice(0,25).map(lrow).join('')}</div>`;M=keep;return h;};
+function renderLists(){const a=tiles().filter(t=>t.rs!=null);const by=k=>a.filter(t=>t[k]!=null).sort((p,q)=>q[k]-p[k]);
+  const benchRow=()=>`<div class="lrow bench"><em></em><b>SPY</b><span>S&amp;P 500 (median member)</span><b class="v">${['x5','x21','x63','x126'].includes(M)?'0.00%':fmt(bench())}</b></div>`;
+  const keep=M;const block=(title,arr,k)=>{M=k;const h=`<div class="lcol"><h3>${title}</h3>${benchRow()}${arr.slice(0,25).map(lrow).join('')}</div>`;M=keep;return h;};
   const r=by('rs'),dr=by('drs');
   const secs=groups(a).map(g=>({sec:g.sec,arr:g.inds.flatMap(i=>i.arr)})).map(g=>({...g,m:med(g.arr.map(t=>t.rs))})).sort((p,q)=>q.m-p.m);
   M='rs';const secCol=`<div class="lcol"><h3>${U==='etf'?'Fund groups':'Sectors'} by median momentum rank</h3>${secs.map((g,i)=>{const bg=col(g.m);return `<div class="lrow" data-sec="${esc(g.sec)}"><em>${i+1}</em><b style="grid-column:span 2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(g.sec)}</b><b class="v" style="background:${bg};color:${ink(bg)}">${g.m==null?'—':g.m.toFixed(0)}</b></div>`;}).join('')}</div>`;M=keep;

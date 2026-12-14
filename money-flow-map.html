@@ -51,9 +51,10 @@ h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--fg2);font-size:13px;margin:0
 .lists{display:none;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 .lcol{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:10px 12px}
 .lcol h3{font-size:12px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--fg2);margin:0 0 6px}
-.lrow{display:grid;grid-template-columns:22px 62px minmax(0,1fr) 56px;gap:6px;align-items:center;font-family:var(--mono);font-size:11.5px;padding:3px 0;border-bottom:1px solid rgba(29,38,54,.6);cursor:pointer}
+.lrow{display:grid;grid-template-columns:22px 56px minmax(0,1fr) 68px;gap:6px;align-items:center;font-family:var(--mono);font-size:11.5px;padding:3px 0;border-bottom:1px solid rgba(29,38,54,.6);cursor:pointer}
 .lrow:hover{background:var(--bg2)}.lrow em{font-style:normal;color:var(--fg3)}.lrow span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--fg2)}
-.lrow b.v{text-align:right;border-radius:5px;padding:2px 4px}
+.lrow b.v{text-align:right;border-radius:5px;padding:2px 4px;white-space:nowrap}
+.chip b span{font-size:inherit;letter-spacing:0;text-transform:none;color:var(--fg-1);white-space:nowrap}.chip b span.gn{color:#34d399}.chip b span.rd{color:#ff5577}
 .lrow.bench{border-bottom:2px solid var(--border);cursor:default}
 </style></head><body>
 <header><div class="brand"><i></i>JustHodl<span style="color:var(--fg3)">.AI</span></div>
@@ -140,17 +141,17 @@ function cell(t){const v=val(t),bg=col(v);return `<div class="bcell${t.geared?' 
 function bench(){const b=D.benchmark||{},s=b.spy||{};if(kind()==='s'){const sp=(D.stocks||[]).filter(t=>t.sp);return {v:gval(sp),txt:gnet(sp)!=null?money(gnet(sp)):fmt(gval(sp)),sub:`${b.buying} buying · ${b.selling} selling of ${b.members}`};}
   const v=met().v(s);return {v,txt:txt(s),sub:'SPY itself · S&P 500 funds '+money(b.funds_w20)+' over 20 sessions'};}
 function renderBoard(G){const bb=bench(),bbg=col(bb.v);
-  let rows=G.flatMap(g=>g.inds.map(i=>({...i,sec:g.sec,cv:gval(i.arr),net:gnet(i.arr)}))).filter(r=>r.arr.length>=(U==='sp'?1:3)&&r.cv!=null);
+  let rows=G.flatMap(g=>g.inds.map(i=>({...i,sec:g.sec,cv:gval(i.arr),net:gnet(i.arr)}))).filter(r=>r.arr.length>=(SORT==='mc'?1:3)&&r.cv!=null);
   const key=r=>r.net!=null?r.net:r.cv;
   if(SORT==='rank')rows.sort((p,q)=>key(q)-key(p));else if(SORT==='low')rows.sort((p,q)=>key(p)-key(q));else if(SORT==='mc')rows.sort((p,q)=>q.v-p.v);
-  const hd=`<div class="bhead"><span data-s="mc" class="${SORT==='mc'?'on':''}">${U==='etf'?'Fund category':'Industry'} ${SORT==='mc'?'(largest first)':''}</span><span data-s="${SORT==='rank'?'low':'rank'}" class="${SORT==='rank'||SORT==='low'?'on':''}" style="text-align:right">${met().agg==='cw'?'Score':'Net $'} ${SORT==='rank'?'▼':SORT==='low'?'▲':''}</span><span>Most money in first, most out last</span></div>`;
+  const hd=`<div class="bhead"><span data-s="mc" class="${SORT==='mc'?'on':''}">${U==='etf'?'Fund category':'Industry'} ${SORT==='mc'?'(largest first)':''}</span><span data-s="${SORT==='rank'?'low':'rank'}" class="${SORT==='rank'||SORT==='low'?'on':''}" style="text-align:right">${met().agg==='cw'?'Score':'Net $'} ${SORT==='rank'?'▼':SORT==='low'?'▲':''}</span><span>Most money in first, most out last${SORT==='mc'?'':' · groups with 3 or more names'}</span></div>`;
   const bh=`<div class="brow bench"><div class="bname"><b>S&amp;P 500</b><span>${esc(bb.sub)}</span></div><div class="bval ${bb.v==null?'':bb.v>=0?'gn':'rd'}">${esc(bb.txt)}</div><div class="bcells"><div class="bcell" data-t="SPY" style="background:${bbg};color:${ink(bbg)};max-width:150px"><b>SPY</b><span>${esc(bb.txt)}</span></div></div></div>`;
   document.getElementById('board').innerHTML=hd+bh+rows.map(r=>{const a=r.arr.filter(t=>val(t)!=null).sort((p,q)=>val(q)-val(p));const show=a.length>6?a.slice(0,4).concat(a.slice(-2)):a;
-    return `<div class="brow"><div class="bname"><b title="${esc(r.ind)}">${esc(r.ind)}</b><span>${esc(r.sec)} · ${r.arr.length} · ${cap(r.v)}</span></div><div class="bval ${r.cv>=0?'gn':'rd'}">${r.net!=null?money(r.net):fmt(r.cv)}</div><div class="bcells">${show.map(cell).join('')}</div></div>`;}).join('');
+    return `<div class="brow"><div class="bname"><b title="${esc(r.ind)}">${esc(r.ind)}</b><span>${esc(r.sec)} · ${r.arr.length} name${r.arr.length===1?'':'s'} · ${cap(r.v)}</span></div><div class="bval ${r.cv>=0?'gn':'rd'}">${r.net!=null?money(r.net):fmt(r.cv)}</div><div class="bcells">${show.map(cell).join('')}</div></div>`;}).join('');
   document.querySelectorAll('.bhead span[data-s]').forEach(s=>s.onclick=()=>{SORT=s.dataset.s;render();});}
 function lrow(t,i,f,c){const bg=col(c);return `<div class="lrow" data-t="${esc(t.t)}"><em>${i+1}</em><b>${esc(t.t)}</b><span title="${esc(t.n)}">${esc(t.n)}</span><b class="v" style="background:${bg};color:${ink(bg)}">${f}</b></div>`;}
 function col2(title,arr,f,c){return `<div class="lcol"><h3>${title}</h3>${arr.slice(0,25).map((t,i)=>lrow(t,i,f(t),c(t))).join('')}</div>`;}
-function bars(title,rows,unit){const mx=Math.max(1,...rows.map(r=>Math.abs(r.net)));return `<div class="lcol"><h3>${title}</h3>${rows.map(r=>`<div class="lrow" style="grid-template-columns:minmax(0,1fr) 90px 70px;cursor:default"><span title="${esc(r.name)}">${esc(r.name)}</span><i style="display:block;height:9px;border-radius:3px;background:${r.net>=0?'#34d399':'#ff5577'};width:${(100*Math.abs(r.net)/mx).toFixed(0)}%;${r.net>=0?'':'margin-left:auto'}"></i><b class="${r.net>=0?'gn':'rd'}" style="text-align:right">${money(r.net)}</b></div>`).join('')}</div>`;}
+function bars(title,rows,unit){const mx=Math.max(1,...rows.map(r=>Math.abs(r.net)));return `<div class="lcol"><h3>${title}</h3>${rows.map(r=>`<div class="lrow" style="grid-template-columns:minmax(0,1fr) 80px 72px;cursor:default"><span title="${esc(r.name)}">${esc(r.name)}</span><i style="display:block;height:9px;border-radius:3px;background:${r.net>=0?'#34d399':'#ff5577'};width:${(100*Math.abs(r.net)/mx).toFixed(0)}%;${r.net>=0?'':'margin-left:auto'}"></i><b class="${r.net>=0?'gn':'rd'}" style="text-align:right">${money(r.net)}</b></div>`).join('')}</div>`;}
 function renderLists(){const a=tiles();const C=D.concentration||{};let h='';const keep=MK[kind()];
   const withMet=(k,fn)=>{const o=MK[kind()];MK[kind()]=k;const r=fn();MK[kind()]=o;return r;};
   if(kind()==='s'){const by=f=>a.filter(t=>t[f]!=null).sort((p,q)=>q[f]-p[f]);const sc=by('score'),ins=by('inst');
