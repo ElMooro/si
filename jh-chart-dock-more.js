@@ -200,6 +200,7 @@
   var css = doc.createElement("style");
   css.id = "jh-dock-more-css";
   css.textContent =
+    "#legend .leg-sym{pointer-events:auto;cursor:pointer;width:fit-content}" +
     "#tv-symwrap>.tv-symchip{order:0}#tv-symwrap>label.tab-search{order:1}#tv-symwrap>#btn-dtype{order:2}#tv-symwrap>*{order:3}" +
     "#tfbar #tv-symwrap>label.tab-search,#tv-symwrap>label.tab-search{display:flex!important;flex:none;width:210px;height:34px;padding:0 8px!important;margin:0;border:1px solid #2a2e39;border-right:0;border-radius:4px 0 0 4px;background:#0c0d10;box-sizing:border-box}" +
     "#tv-symwrap>label.tab-search:focus-within{border-color:#2962ff}" +
@@ -542,6 +543,23 @@
       });
     }, "peers");
   }
+  // ---------------------------------------------------------------- double-click the ticker name to search another one
+  // Khalid (Dec 14 2026, 14:31 UTC): "on the chart on top after a name is pulled if i doublt click on the name.it should pull the search bar so i can
+  // search other names". The name over the chart ("AAPL · D") and the name in the top bar both open the search box, emptied and ready to type in.
+  function openSearch(e) {
+    var s = doc.getElementById("symin");
+    if (!s) return false;
+    if (e) { e.preventDefault(); e.stopPropagation(); }
+    s.value = "";
+    s.focus();
+    if (typeof s.onclick === "function") s.onclick();
+    try { s.select(); } catch (x) {}
+    return true;
+  }
+  doc.addEventListener("dblclick", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("#legend .leg-sym,#symchip") : null;
+    if (t) openSearch(e);
+  }, true);
   function boot(n) {
     claim();
     dressButton();
@@ -552,6 +570,6 @@
   // keep the button dressed and the menu ours while the page settles (other scripts load after this one)
   function after(n) { claim(); dressButton(); if (n < 40) setTimeout(function () { after(n + 1); }, 750); }
   root.JHDockMore = { MENU: MENU, concentration: concentration, etfLookThrough: etfLookThrough, periodicReports: periodicReports, quoteFromBars: quoteFromBars,
-    secUrl: secUrl, scopeCss: scopeCss, verdictOf: verdictOf, smartTab: smartTab, filingsTab: filingsTab, watchHtml: watchHtml, fundFor: fundFor, openMenu: openMenu, pick: pick };
+    secUrl: secUrl, scopeCss: scopeCss, verdictOf: verdictOf, smartTab: smartTab, filingsTab: filingsTab, watchHtml: watchHtml, fundFor: fundFor, openMenu: openMenu, pick: pick, openSearch: openSearch };
   boot(0);
 })(typeof window !== "undefined" ? window : this);

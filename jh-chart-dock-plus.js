@@ -566,7 +566,15 @@
       return engineDoc(sym).then(function (ed) {
         if (my !== gen) return;
         if (tab === "over") {
-          return Promise.all([bars("SPY"), needBeta()]).then(function (a) { if (my === gen) body.innerHTML = overview(sym, d, sym === "SPY" ? null : a[0], ed); });
+          /* 2026-12-14 14:31 UTC ask: key metrics (P/E, P/S, PEG, growth, price and share count over each span) at the top, from jh-chart-dock-research.js. */
+          return Promise.all([bars("SPY"), needBeta()]).then(function (a) {
+            if (my !== gen) return;
+            body.innerHTML = (root.jhKeyMetrics ? "<div id=dp-km><div class=note>Loading key metrics for " + esc(sym) + "…</div></div>" : "") + overview(sym, d, sym === "SPY" ? null : a[0], ed);
+            if (root.jhKeyMetrics) root.jhKeyMetrics(sym, d).then(function (km) {
+              var box = my === gen && doc.getElementById("dp-km");
+              if (box) { if (km) box.innerHTML = km; else box.parentNode.removeChild(box); }
+            });
+          });
         }
         var list = PEERS.slice();
         var se = ed && SECTOR_ETF[ed.sec];
@@ -666,7 +674,7 @@
   (function () {
     if (doc.querySelector('script[src*="jh-chart-dock-research.js"]')) return;
     var s = doc.createElement("script");
-    s.src = "/jh-chart-dock-research.js?v=3"; /* bump with each change of jh-chart-dock-research.js */
+    s.src = "/jh-chart-dock-research.js?v=4"; /* bump with each change of jh-chart-dock-research.js */
     s.async = true;
     (doc.head || doc.documentElement).appendChild(s);
   })();
@@ -674,7 +682,7 @@
   (function () {
     if (doc.querySelector('script[src*="jh-chart-dock-more.js"]')) return;
     var s = doc.createElement("script");
-    s.src = "/jh-chart-dock-more.js?v=4"; /* bump with each change of jh-chart-dock-more.js */
+    s.src = "/jh-chart-dock-more.js?v=5"; /* bump with each change of jh-chart-dock-more.js */
     s.async = true;
     (doc.head || doc.documentElement).appendChild(s);
   })();

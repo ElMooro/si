@@ -26,7 +26,7 @@ const W = load(), M = W.JHDockMore;
 
 test('loaded from the side panel, opts out of the reskin, claims the data button', () => {
   assert.ok(SRC.startsWith('/* jh-chart-dock-more.js -- jh-reskin-skip'));
-  assert.ok(DP.includes('s.src = "/jh-chart-dock-more.js?v=4";'), 'jh-chart-dock-plus.js loads it');
+  assert.ok(/s\.src = "\/jh-chart-dock-more\.js\?v=\d+";/.test(DP), 'jh-chart-dock-plus.js loads it');
   assert.equal(typeof W.jhOpenDataType, 'function');
   assert.equal(W.jhOpenDataType.__jhDockMore, true, 'the two-candle button opens the new menu');
   const order = [...SRC.matchAll(/dp\.add\("(\w+)", "([^"]+)"/g)].map((m) => m[1] + ':' + m[2]);

@@ -103,3 +103,68 @@ test('Institutional and Industry ETF show the funds, their money in and out, bet
   const g = R.industryEtf('AAPL', 'XLK', { d, e, spy, F, L, C: CMP, opts: [['XLK', 'technology sector']], weight: 12, movers: [{ t: 'NVDA', w: 14, m1: 3, m3: 9, ytd: 30 }], api });
   ['Beta and correlation', 'AAPL vs XLK', 'XLK vs S&amp;P 500', 'Relative strength', 'XLK leaders', 'Leading and lagging', 'this stock', 'money in and out'].forEach((s) => assert.ok(g.includes(s), s));
 });
+
+// Khalid, 2026-12-14 14:31 UTC: "you used to have financias before ... you should have at least 10 years worth of financials, visuals, overview should
+// the stock important metrics such as number of stocks last week: last lonth. Last quarter, last 5 months , last year, the year before that, going back
+// 5 yeats. p/e p/s peg, revenue growth, over 1 year, 5 year etc. Also ... if i doublt click on the name.it should pull the search bar"
+// A made-up company in FMP's statement shape (fields and signs as FMP sends them), only for these checks.
+function fmpSet(years, quarters, cur) {
+  const ann = { income: [], balance: [], cash: [] }, qtr = { income: [], balance: [], cash: [] };
+  for (let i = 0; i < years; i++) {
+    const fy = 2025 - i, date = fy + '-12-31', rev = 1000 * Math.pow(1.1, years - 1 - i), sh = 100 * Math.pow(0.98, years - 1 - i);
+    ann.income.push({ date, fiscalYear: String(fy), period: 'FY', reportedCurrency: cur, filingDate: (fy + 1) + '-03-01', revenue: rev, grossProfit: rev * 0.5, operatingIncome: rev * 0.3,
+      netIncome: rev * 0.2, epsDiluted: rev * 0.2 / sh, eps: rev * 0.2 / sh, weightedAverageShsOut: sh, weightedAverageShsOutDil: sh, incomeBeforeTax: rev * 0.25, incomeTaxExpense: rev * 0.05 });
+    ann.balance.push({ date, totalAssets: rev * 2, totalStockholdersEquity: rev, totalDebt: rev * 0.3, cashAndCashEquivalents: rev * 0.1 });
+    ann.cash.push({ date, operatingCashFlow: rev * 0.3, capitalExpenditure: -rev * 0.1, commonDividendsPaid: -rev * 0.05, commonStockRepurchased: -rev * 0.04 });
+  }
+  for (let i = 0; i < quarters; i++) {
+    const fy = 2025 - Math.floor(i / 4), q = 4 - (i % 4), m = String(q * 3).padStart(2, '0'), date = fy + '-' + m + (q === 1 || q === 4 ? '-31' : '-30');
+    const rev = 300 * Math.pow(1.025, quarters - 1 - i), sh = 100 * Math.pow(0.995, quarters - 1 - i);
+    qtr.income.push({ date, fiscalYear: String(fy), period: 'Q' + q, reportedCurrency: cur, filingDate: date, revenue: rev, netIncome: rev * 0.2, epsDiluted: rev * 0.2 / sh, operatingIncome: rev * 0.3, weightedAverageShsOut: sh, weightedAverageShsOutDil: sh });
+    qtr.balance.push({ date, totalStockholdersEquity: rev * 3 });
+    qtr.cash.push({ date, operatingCashFlow: rev * 0.3, capitalExpenditure: -rev * 0.1 });
+  }
+  return [ann, qtr];
+}
+test('companies with no SEC history get FMP statements, at least 10 years, in their own currency, and say so', () => {
+  assert.ok(SRC.includes('function fundamentalsAny(t)') && SRC.includes('if (F && (F.years || []).length >= 10) return F;'), 'SEC first when it holds 10 years');
+  assert.ok(SRC.includes('side("annual", 40), side("quarter", 40)'), 'asks FMP for up to 40 years and 40 quarters');
+  assert.ok(/fundamentalsAny\(t\), fundamentals\(t\)\]\)[\s\S]*financials\(t, F\)/.test(SRC) && /fundamentalsAny\(t\), needBars\(sym, ok\)/.test(SRC), 'Financials and Visuals both use it');
+  const [a, q] = fmpSet(15, 12, 'TWD');
+  const F = R.fromFmp('TSM', a, q);
+  assert.equal(F.years.length, 15); assert.equal(F.years[0].fy, 2011); assert.equal(F.quarters.length, 12); assert.equal(F.currency, 'TWD'); assert.equal(F.source, 'fmp');
+  assert.ok(F.items.capex.y.every((v) => v > 0), 'capital spending kept positive');
+  assert.ok(Math.abs(F.metrics.y.revenue_growth_pct[14] - 10) < 1e-9);
+  R.ST.finAx = 'y'; R.ST.finSt = 'income'; R.ST.finView = 'v'; R.ST.finAll = false;
+  const h = R.financials('TSM', F);
+  const heads = [...h.matchAll(/<th title='Period ending ([0-9-]+)/g)].map((m) => m[1]);
+  assert.equal(heads.length, 10, 'ten years shown'); assert.ok(heads[0] > heads[9]);
+  assert.ok(h.includes('Show all 15 years') && h.includes('Financial Modeling Prep') && h.includes('TWD') && h.includes('>TWD<'));
+  ['balance', 'cash', 'ratios'].forEach((st) => { R.ST.finSt = st; assert.ok(!R.financials('TSM', F).includes('Nothing filed on this statement'), st); });
+  R.ST.finSt = 'income';
+  const v = R.visuals('TSM', F, bars('2015-01-02', '2026-12-11', 50, 0.2, 1));
+  assert.ok(v.includes('reports in TWD') && v.includes('>Revenue<') && !v.includes('Valuation history'), 'a foreign-currency report is charted, not lined up against a US-dollar price');
+});
+test('Overview key metrics: P/E P/S PEG, price and share count over each span back 5 years, and growth over 1, 3, 5 and 10 years', () => {
+  assert.ok(DP.includes('root.jhKeyMetrics(sym, d)') && DP.includes('<div id=dp-km>'), 'Overview puts them on top');
+  const d = bars('2014-01-02', '2026-12-11', 60, 0.15, 2);
+  const h = R.keyMetrics('AAPL', AAPL, d, { priceToEarningsRatioTTM: 37.55, priceToSalesRatioTTM: 10.27, priceToEarningsGrowthRatioTTM: 1.84, priceToBookRatioTTM: 44, priceToFreeCashFlowRatioTTM: 36, enterpriseValueMultipleTTM: 28.7, dividendYieldTTM: 0.0032, netProfitMarginTTM: 0.276 });
+  ['Key metrics', '>P/E<', '37.6', '>P/S<', '10.3', '>PEG<', '1.84', '0.32%', '5y med'].forEach((s) => assert.ok(h.includes(s), s));
+  ['1 week', '1 month', '1 quarter', '5 months', '1 year', 'The year before (1 to 2 years ago)', '2 to 3 years ago', '3 to 4 years ago', '4 to 5 years ago', '5 years in all', 'Shares outstanding']
+    .forEach((s) => assert.ok(h.includes('>' + s + '<'), s));
+  ['>Revenue<', '1 year', '5 years, a year', '10 years, a year', 'revenue</span>'].forEach((s) => assert.ok(h.includes(s), s));
+  assert.ok(/Shares outstanding: [0-9.]+B/.test(h));
+  const ry = AAPL.years.length - 1, rev = R.lineOf(AAPL, 'revenue', 'y');
+  const want5 = R.cagr(rev[ry - 5], rev[ry], 5);
+  assert.ok(Math.abs(R.growthOver(AAPL, 'revenue', 5) - want5) < 1e-9, '5-year rate is the compound rate between the fiscal years');
+  // no FMP ratios: worked out from the filings
+  const g = R.keyMetrics('AAPL', AAPL, d, null);
+  assert.ok(g.includes('worked out from the reports') && /P\/E<\/span><i class=''>[0-9]/.test(g));
+  // a fund with no reports and no ratios shows nothing
+  assert.equal(R.keyMetrics('SPY', null, d, null).includes('<table'), false);
+});
+test('double-clicking the ticker name over the chart or in the top bar opens the search box', () => {
+  const M = read('jh-chart-dock-more.js');
+  assert.ok(M.includes('doc.addEventListener("dblclick"') && M.includes('"#legend .leg-sym,#symchip"') && M.includes('s.focus();'));
+  assert.ok(M.includes('#legend .leg-sym{pointer-events:auto;cursor:pointer'), 'the name over the chart takes the double-click');
+});

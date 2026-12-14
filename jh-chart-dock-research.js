@@ -159,10 +159,10 @@
 
   // ---------------------------------------------------------------- pictures (SVG, no library)
   function niceTicks(lo, hi, n) {
-    var span = hi - lo || Math.abs(hi) || 1, step = Math.pow(10, Math.floor(Math.log10(span / n))), err = span / n / step;
+    var span = hi - lo > Math.abs(hi) * 1e-9 ? hi - lo : Math.abs(hi) || 1, step = Math.pow(10, Math.floor(Math.log10(span / n))), err = span / n / step;
     step *= err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1;
     var out = [];
-    for (var v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toPrecision(12));
+    for (var v = Math.ceil(lo / step) * step, k = 0; v <= hi + step * 1e-9 && k < 50; v += step, k++) out.push(+v.toPrecision(12)); // a flat line cannot loop forever
     return out;
   }
   function shortNum(v) {
@@ -309,10 +309,143 @@
     return getJSON("data/stock-order.json").then(function (d) { leaderSet = {}; ((d && d.leaders) || []).forEach(function (t) { leaderSet[String(t).toUpperCase()] = true; }); return leaderSet; });
   }
 
+  // ---------------------------------------------------------------- statements from Financial Modeling Prep, for companies with no SEC history here
+  // Khalid (Dec 14 2026, 14:31 UTC): "you used to have financias before ... maybe you were teying to get them feom sec ... you should have at least
+  // 10 years worth of financials". About 1,844 companies (most that file their yearly report abroad, like TSM or ASML) have nothing in US dollars under
+  // US accounting tags at the SEC, so the SEC record above is empty for them. For those, and for any company whose SEC record holds fewer than 10 years
+  // when FMP holds more, the same tabs read FMP's statements through the data proxy, in the currency the company reports in, and say so.
+  var PROXY = "https://justhodl-data-proxy.raafouis.workers.dev";
+  function fmpData(ep, t, extra) {
+    var u = PROXY + "/fmp?ep=" + ep + "&symbol=" + encodeURIComponent(t) + (extra || "");
+    if (!(u in J)) J[u] = root.fetch(u).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { return d && d.data != null ? d.data : null; }).catch(function () { return null; });
+    return J[u];
+  }
+  // [our line, kind, FMP fields to try in order, "abs" to keep a payment positive]
+  var FMP_LINES = {
+    income: [["revenue", "flow", ["revenue"]], ["cost_of_revenue", "flow", ["costOfRevenue"]], ["gross_profit", "flow", ["grossProfit"]],
+      ["research", "flow", ["researchAndDevelopmentExpenses"]], ["selling_general_admin", "flow", ["sellingGeneralAndAdministrativeExpenses"]],
+      ["operating_expenses", "flow", ["operatingExpenses"]], ["operating_income", "flow", ["operatingIncome"]], ["interest_expense", "flow", ["interestExpense"]],
+      ["interest_income", "flow", ["interestIncome"]], ["pretax_income", "flow", ["incomeBeforeTax"]], ["income_tax", "flow", ["incomeTaxExpense"]],
+      ["net_income", "flow", ["netIncome", "bottomLineNetIncome"]], ["eps_basic", "per_share", ["eps"]], ["eps_diluted", "per_share", ["epsDiluted", "epsdiluted"]],
+      ["shares_diluted", "average", ["weightedAverageShsOutDil"]], ["shares_outstanding", "stock", ["weightedAverageShsOut"]]],
+    balance: [["cash", "stock", ["cashAndCashEquivalents"]], ["short_term_investments", "stock", ["shortTermInvestments"]], ["receivables", "stock", ["netReceivables", "accountsReceivables"]],
+      ["inventory", "stock", ["inventory"]], ["current_assets", "stock", ["totalCurrentAssets"]], ["property_plant_equipment", "stock", ["propertyPlantEquipmentNet"]],
+      ["goodwill", "stock", ["goodwill"]], ["intangibles", "stock", ["intangibleAssets"]], ["long_term_investments", "stock", ["longTermInvestments"]],
+      ["assets", "stock", ["totalAssets"]], ["payables", "stock", ["accountPayables", "accountsPayables"]], ["deferred_revenue", "stock", ["deferredRevenue"]],
+      ["current_liabilities", "stock", ["totalCurrentLiabilities"]], ["debt_current", "stock", ["shortTermDebt"]], ["debt_long", "stock", ["longTermDebt"]],
+      ["total_debt", "stock", ["totalDebt"]], ["liabilities", "stock", ["totalLiabilities"]], ["retained_earnings", "stock", ["retainedEarnings"]],
+      ["equity", "stock", ["totalStockholdersEquity"]]],
+    cash: [["operating_cash_flow", "flow", ["operatingCashFlow", "netCashProvidedByOperatingActivities"]], ["capex", "flow", ["capitalExpenditure", "investmentsInPropertyPlantAndEquipment"], "abs"],
+      ["depreciation", "flow", ["depreciationAndAmortization"]], ["stock_compensation", "flow", ["stockBasedCompensation"]],
+      ["change_receivables", "flow", ["accountsReceivables"]], ["change_inventory", "flow", ["inventory"]],
+      ["investing_cash_flow", "flow", ["netCashProvidedByInvestingActivities", "netCashUsedForInvestingActivites"]], ["acquisitions", "flow", ["acquisitionsNet"]],
+      ["financing_cash_flow", "flow", ["netCashProvidedByFinancingActivities", "netCashUsedProvidedByFinancingActivities"]],
+      ["dividends_paid", "flow", ["commonDividendsPaid", "netDividendsPaid", "dividendsPaid"], "abs"], ["buybacks", "flow", ["commonStockRepurchased"], "abs"],
+      ["debt_issued", "flow", ["netDebtIssuance"]], ["debt_repaid", "flow", ["debtRepayment"]], ["change_in_cash", "flow", ["netChangeInCash"]]]
+  };
+  function pickNum(row, fields) { for (var i = 0; i < fields.length; i++) { var v = row && row[fields[i]]; if (fin(v)) return v; } return null; }
+  // Year-by-year and quarter-by-quarter ratios the SEC record carries in "metrics", worked out the same way from FMP's lines.
+  function fmpMetrics(F, ax) {
+    var P = ax === "y" ? F.years : F.quarters, n = P.length, L = function (k) { return lineOf(F, k, ax) || P.map(function () { return null; }); };
+    var rev = L("revenue"), gp = L("gross_profit"), op = L("operating_income"), ni = L("net_income"), eq = L("equity"), as = L("assets"), debt = L("total_debt"),
+      cash = L("cash"), sti = L("short_term_investments"), eps = L("eps_diluted"), sh = L("shares_diluted"), so = L("shares_outstanding"), tax = L("income_tax"),
+      pre = L("pretax_income"), intx = L("interest_expense"), sbc = L("stock_compensation"), rd = L("research"), cx = L("capex"), dv = L("dividends_paid"), fcf = fcfOf(F, ax) || rev.map(function () { return null; });
+    var back = P.map(function (p, i) {
+      if (ax === "y") return i > 0 && p.fy - P[i - 1].fy === 1 ? i - 1 : null;
+      for (var j = i - 1; j >= 0; j--) if (P[j].fy === p.fy - 1 && P[j].q === p.q) return j;
+      return null;
+    });
+    function pct(a, b) { return fin(a) && fin(b) && b !== 0 ? 100 * a / b : null; }
+    function gr(col, i) { var p = back[i] == null ? null : col[back[i]]; return fin(col[i]) && fin(p) && p !== 0 ? 100 * (col[i] - p) / Math.abs(p) : null; }
+    var m = {}, i;
+    function put(k, f) { var a = []; for (i = 0; i < n; i++) a.push(f(i)); if (a.some(fin)) m[k] = a; }
+    put("revenue_growth_pct", function (i) { return gr(rev, i); });
+    put("eps_growth_pct", function (i) { return gr(eps, i); });
+    put("gross_margin_pct", function (i) { return pct(gp[i], rev[i]); });
+    put("operating_margin_pct", function (i) { return pct(op[i], rev[i]); });
+    put("net_margin_pct", function (i) { return pct(ni[i], rev[i]); });
+    put("free_cash_flow", function (i) { return fcf[i]; });
+    put("free_cash_flow_margin_pct", function (i) { return pct(fcf[i], rev[i]); });
+    put("net_debt", function (i) { return fin(debt[i]) ? debt[i] - (cash[i] || 0) - (sti[i] || 0) : null; });
+    if (ax === "y") {
+      put("return_on_equity_pct", function (i) { var p = back[i] == null ? null : eq[back[i]], a = fin(p) && fin(eq[i]) ? (eq[i] + p) / 2 : eq[i]; return fin(a) && a > 0 ? pct(ni[i], a) : null; });
+      put("return_on_assets_pct", function (i) { return pct(ni[i], as[i]); });
+      put("debt_to_equity", function (i) { return fin(debt[i]) && fin(eq[i]) && eq[i] > 0 ? debt[i] / eq[i] : null; });
+      put("tax_rate_pct", function (i) { return fin(pre[i]) && pre[i] > 0 ? pct(tax[i], pre[i]) : null; });
+      put("interest_cover", function (i) { return fin(op[i]) && fin(intx[i]) && intx[i] > 0 ? op[i] / intx[i] : null; });
+      put("stock_compensation_to_revenue_pct", function (i) { return pct(sbc[i], rev[i]); });
+      put("research_to_revenue_pct", function (i) { return pct(rd[i], rev[i]); });
+      put("capex_to_revenue_pct", function (i) { return pct(cx[i], rev[i]); });
+      put("payout_pct", function (i) { return fin(ni[i]) && ni[i] > 0 ? pct(dv[i], ni[i]) : null; });
+      put("share_count_change_pct", function (i) { return gr(sh, i); });
+      put("book_value_per_share", function (i) { return fin(eq[i]) && fin(so[i]) && so[i] ? eq[i] / so[i] : null; });
+    }
+    return m;
+  }
+  // FMP's three statements (each a list, newest first) -> a document shaped like the SEC record, oldest first.
+  function fromFmp(t, ann, qtr) {
+    function periods(rows, ax) {
+      var inc = (rows.income || []).filter(function (r) { return r && r.date; }).slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; });
+      var seen = {}, P = [];
+      inc.forEach(function (r) {
+        if (seen[r.date]) return;
+        seen[r.date] = 1;
+        var fy = parseInt(r.fiscalYear || r.calendarYear || String(r.date).slice(0, 4), 10), q = ax === "q" ? parseInt(String(r.period || "").replace(/\D/g, ""), 10) : null;
+        if (!fin(fy) || (ax === "q" && !(q >= 1 && q <= 4))) return;
+        P.push(ax === "y" ? { fy: fy, end: r.date, filed: r.filingDate || r.fillingDate || "" } : { fy: fy, q: q, end: r.date, filed: r.filingDate || r.fillingDate || "" });
+      });
+      return P;
+    }
+    var years = periods(ann, "y"), quarters = periods(qtr, "q");
+    if (years.length < 2) return null;
+    var items = {}, currency = null, last = "";
+    [["y", years, ann], ["q", quarters, qtr]].forEach(function (x) {
+      var ax = x[0], P = x[1], rows = x[2];
+      Object.keys(FMP_LINES).forEach(function (st) {
+        var by = {};
+        (rows[st] || []).forEach(function (r) { if (r && r.date && !by[r.date]) by[r.date] = r; if (r && r.reportedCurrency && !currency) currency = r.reportedCurrency; });
+        FMP_LINES[st].forEach(function (L) {
+          var vals = P.map(function (p) { var v = pickNum(by[p.end], L[2]); return fin(v) && L[3] === "abs" ? Math.abs(v) : v; });
+          if (!vals.some(fin)) return;
+          var it = items[L[0]] || (items[L[0]] = { kind: L[1], statement: st, y: years.map(function () { return null; }), q: quarters.map(function () { return null; }) });
+          it[ax] = vals;
+        });
+      });
+      P.forEach(function (p) { if (p.filed > last) last = p.filed; });
+    });
+    var F = { ticker: t, name: t, currency: currency || "USD", source: "fmp", years: years, quarters: quarters, items: items, splits: [],
+      depth: { years: years.length, first_fy: years[0].fy, last_fy: years[years.length - 1].fy, quarters: quarters.length, last_filed: String(last).slice(0, 10) } };
+    F.metrics = { y: fmpMetrics(F, "y"), q: fmpMetrics(F, "q") };
+    return F;
+  }
+  function fmpStatements(t) {
+    var ep = { income: "income-statement", balance: "balance-sheet-statement", cash: "cash-flow-statement" }, keys = Object.keys(ep);
+    function side(per, lim) {
+      return Promise.all(keys.map(function (k) { return fmpData(ep[k], t, "&period=" + per + "&limit=" + lim); })).then(function (a) {
+        var o = {}; keys.forEach(function (k, i) { o[k] = Array.isArray(a[i]) ? a[i] : []; }); return o;
+      });
+    }
+    return Promise.all([side("annual", 40), side("quarter", 40)]).then(function (x) { return fromFmp(t, x[0], x[1]); }).catch(function () { return null; });
+  }
+  // The SEC record when it holds 10 years or more; otherwise whichever of the SEC record and FMP's statements reaches further back.
+  var anyDocs = {};
+  function fundamentalsAny(t) {
+    if (anyDocs[t]) return anyDocs[t];
+    anyDocs[t] = fundamentals(t).then(function (F) {
+      if (F && (F.years || []).length >= 10) return F;
+      return fmpStatements(t).then(function (G) {
+        if (!G) return F;
+        if (!F) return G;
+        return G.years.length > (F.years || []).length ? G : F;
+      });
+    });
+    return anyDocs[t];
+  }
+
   // ---------------------------------------------------------------- state (toggles), saved between visits
   var ST = { finAx: "y", finSt: "income", finAll: false, finView: "v", visAx: "y", visFun: "eps", visSpan: "all", etfPick: {} };
   try { var saved = JSON.parse(root.localStorage.getItem("jh-dr-state") || "null"); if (saved) Object.keys(ST).forEach(function (k) { if (saved[k] != null && k !== "etfPick") ST[k] = saved[k]; }); } catch (e) {}
-  function save() { try { var c = Object.assign({}, ST); delete c.etfPick; root.localStorage.setItem("jh-dr-state", JSON.stringify(c)); } catch (e) {} }
+  function save() { try { var c = Object.assign({}, ST); delete c.etfPick; delete c._secYears; root.localStorage.setItem("jh-dr-state", JSON.stringify(c)); } catch (e) {} }
   function chips(name, list, cur) {
     return "<div class=dr-chips>" + list.map(function (o) { return "<button type=button data-dr='" + name + "=" + esc(o[0]) + "' class='" + (String(cur) === String(o[0]) ? "on" : "") + "'>" + esc(o[1]) + "</button>"; }).join("") + "</div>";
   }
@@ -395,6 +528,9 @@
     h += "</table></div>";
     if (!rows) h += note("Nothing filed on this statement for " + esc(sym) + ".");
     if (n > show || ST.finAll) h += "<div class=dr-more><button type=button data-dr='finAll=" + (ST.finAll ? "" : "1") + "'>" + (ST.finAll ? "Show the last " + (ax === "y" ? 10 : 12) : "Show all " + n + (ax === "y" ? " years" : " quarters")) + "</button></div>";
+    if (F.source === "fmp") return h + note("From Financial Modeling Prep's copy of " + esc(sym) + "'s yearly and quarterly reports, in " + esc(F.currency || "USD") +
+      ", because the SEC record here has " + (ST._secYears ? "only " + ST._secYears + " years" : "nothing") + " for it (most companies that file their yearly report abroad report outside US dollars and US accounting tags). " +
+      "Shares are the average for each period. Newest report filed " + esc((F.depth || {}).last_filed || "") + ".");
     var sp = (F.splits || []).map(function (s) { return s.ratio + " for 1 (" + s.after + " to " + s.by + ")"; }).join("; ");
     h += note("From " + esc(F.name || sym) + "'s own 10-K and 10-Q filings with the SEC, as they stand after any later restatement. Per-share figures and share counts are on today's shares" +
       (sp ? " (splits: " + esc(sp) + ")" : "") + ". " + (ax === "q" ? "A quarter the company did not file on its own is worked out from the year-to-date figures. " : "") +
@@ -422,7 +558,8 @@
   }
   function visuals(sym, F, d) {
     var ax = ST.visAx, h = "";
-    var H = perShareHistory(F, d), M = multiples(H), cut = spanCut(H, ST.visSpan), Mc = spanCut(M, ST.visSpan), f = FUN[ST.visFun] || FUN.eps;
+    var local = F.currency && F.currency !== "USD";
+    var H = local ? [] : perShareHistory(F, d), M = multiples(H), cut = spanCut(H, ST.visSpan), Mc = spanCut(M, ST.visSpan), f = FUN[ST.visFun] || FUN.eps;
     h += "<h4>Price against its fundamentals</h4><div class=dr-bar>" + chips("visFun", Object.keys(FUN).map(function (k) { return [k, FUN[k][0].replace(" per share", "")]; }), ST.visFun) +
       chips("visSpan", [["3", "3Y"], ["5", "5Y"], ["10", "10Y"], ["all", "All"]], ST.visSpan) + "</div>";
     if (cut.length > 3) {
@@ -436,7 +573,8 @@
         var med = median(mv.map(function (p) { return p[1]; }));
         h += "<h4>" + esc(f[2]) + " over time</h4>" + lineChart([{ name: f[2], color: AMB, pts: mv }], { h: 130, refs: [{ v: med, label: "median " + num(med, 1), color: GREY }], fmt: function (v) { return shortNum(v) + (key === "dy" ? "%" : ""); } });
       }
-    } else h += note("Not enough filed quarters and daily bars to line price up against the filings.");
+    } else h += note(local ? esc(sym) + " reports in " + esc(F.currency) + " while its chart is in US dollars (and one US-listed share can stand for several shares at home), so the price is not lined up against its reports here. Its reports are charted below."
+      : "Not enough filed quarters and daily bars to line price up against the filings.");
     // every multiple, small
     var mm = [["pe", "P/E"], ["ps", "P/S"], ["pb", "P/B"], ["pfcf", "P/FCF"], ["dy", "Dividend yield %"], ["ey", "Earnings yield %"]];
     var small = mm.map(function (k) {
@@ -476,8 +614,126 @@
       h += lines("Spending against revenue %", [["R&D", metricOf(F, "research_to_revenue_pct", "y")], ["Capex", metricOf(F, "capex_to_revenue_pct", "y")], ["Stock pay", metricOf(F, "stock_compensation_to_revenue_pct", "y")]], { fmt: function (v) { return shortNum(v) + "%"; } });
       h += lines("Debt to equity", [["Debt to equity", metricOf(F, "debt_to_equity", "y")]]);
     }
-    return h + note("From the company's SEC filings and the chart's daily bars. Quarterly charts show the last 24 quarters.");
+    return h + note((F.source === "fmp" ? "From Financial Modeling Prep's copy of the company's reports, in " + esc(F.currency || "USD") : "From the company's SEC filings") + " and the chart's daily bars. Quarterly charts show the last 24 quarters.");
   }
+
+  // ---------------------------------------------------------------- Key metrics (shown at the top of Overview)
+  // Khalid (Dec 14 2026, 14:31 UTC): "overview should the stock important metrics such as number of stocks last week: last lonth. Last quarter, last 5
+  // months , last year, the year before that, going back 5 yeats. p/e p/s peg, revenue growth, over 1 year, 5 year etc."
+  // R = Financial Modeling Prep's trailing-twelve-months ratios (the same figures as the side bar); when there are none, P/E, P/S and PEG are worked out
+  // from the reports and the last close (US dollar reports only).
+  var KM_SPANS = [["1 week", 7], ["1 month", 30.4], ["1 quarter", 91.3], ["5 months", 152.2], ["1 year", 365.25], ["The year before (1 to 2 years ago)", 730.5, 365.25],
+    ["2 to 3 years ago", 1095.75, 730.5], ["3 to 4 years ago", 1461, 1095.75], ["4 to 5 years ago", 1826.25, 1461], ["5 years in all", 1826.25]];
+  function sharesTimeline(F) {
+    if (!F) return [];
+    var ax = (F.quarters || []).length >= 4 ? "q" : "y", P = ax === "q" ? F.quarters : F.years || [], so = lineOf(F, "shares_outstanding", ax) || lineOf(F, "shares_diluted", ax), out = [];
+    if (so) P.forEach(function (p, i) { if (fin(so[i]) && so[i] > 0) out.push([secOf(p.end), so[i], p.end]); });
+    return out;
+  }
+  function growthOver(F, key, years) {
+    var y = F && (key === "_fcf" ? fcfOf(F, "y") : lineOf(F, key, "y")), Y = (F && F.years) || [];
+    if (!y || !Y.length) return null;
+    var L = -1, i;
+    for (i = Y.length - 1; i >= 0; i--) if (fin(y[i])) { L = i; break; }
+    if (L < 0) return null;
+    for (i = L - 1; i >= 0; i--) if (Y[i].fy === Y[L].fy - years) {
+      if (!fin(y[i])) return null;
+      if (years === 1) return y[i] !== 0 ? 100 * (y[L] - y[i]) / Math.abs(y[i]) : null;
+      return cagr(y[i], y[L], years);
+    }
+    return null;
+  }
+  // One year, on the latest four quarters against the four before them when the quarters are there; on the last two fiscal years when not.
+  function growthTTM(F, key) {
+    var Q = (F && F.quarters) || [], q = Q.length >= 8 ? (key === "_fcf" ? fcfOf(F, "q") : lineOf(F, key, "q")) : null, kind = key === "_fcf" ? "flow" : kindOf(F, key);
+    if (q) {
+      var n = q.length - 1, a = ttmAt(q, n - 4, kind || "flow"), b = ttmAt(q, n, kind || "flow");
+      if (fin(a) && fin(b) && a !== 0) return { v: 100 * (b - a) / Math.abs(a), on: "latest 4 quarters against the 4 before" };
+    }
+    var g = growthOver(F, key, 1);
+    return fin(g) ? { v: g, on: "last fiscal year against the one before" } : null;
+  }
+  function keyMetrics(sym, F, d, R) {
+    if (!d || d.length < 2) return "";
+    var last = d[d.length - 1], now = last.time, DAY = 86400, h = "<h4>Key metrics · " + esc(isoDay(now)) + "</h4>";
+    function pxAt(t) { for (var i = d.length - 1; i >= 0; i--) if (d[i].time <= t) return d[i].close; return null; }
+    var S = sharesTimeline(F);
+    function shAt(t) { var v = null; for (var i = 0; i < S.length; i++) if (S[i][0] <= t) v = S[i][1]; return v; }
+    function ch(a, b) { return fin(a) && fin(b) && a > 0 ? 100 * (b / a - 1) : null; }
+    // valuation now
+    var local = F && F.currency && F.currency !== "USD", pe = R && fin(R.priceToEarningsRatioTTM) ? R.priceToEarningsRatioTTM : null,
+      ps = R && fin(R.priceToSalesRatioTTM) ? R.priceToSalesRatioTTM : null, peg = R && fin(R.priceToEarningsGrowthRatioTTM) ? R.priceToEarningsGrowthRatioTTM : null, from = R ? "fmp" : null;
+    var med = {};
+    if (F && !local && (F.quarters || []).length >= 4) {
+      var H = perShareHistory(F, d), M = multiples(H), cut = now - 5 * 365.25 * DAY;
+      ["pe", "ps", "pb", "pfcf"].forEach(function (k) { med[k] = median(M.filter(function (r) { return r.t >= cut; }).map(function (r) { return r[k]; })); });
+      if (!R && H.length) {
+        var lh = H[H.length - 1], epsY = lineOf(F, "eps_diluted", "y"), g3 = epsY && epsY.length >= 4 ? cagr(epsY[epsY.length - 4], epsY[epsY.length - 1], 3) : null;
+        pe = fin(lh.eps) && lh.eps > 0 ? last.close / lh.eps : null; ps = fin(lh.rps) && lh.rps > 0 ? last.close / lh.rps : null;
+        peg = fin(pe) && fin(g3) && g3 > 0 ? pe / g3 : null; from = "filings";
+      }
+    }
+    var val = [["P/E", pe, "pe", "Price over the last twelve months' earnings per share"], ["P/S", ps, "ps", "Market value over the last twelve months' sales"],
+      ["PEG", peg, null, "P/E divided by the yearly earnings growth rate"]];
+    if (R) val = val.concat([["P/B", R.priceToBookRatioTTM, "pb", "Price over book value per share"], ["P/FCF", R.priceToFreeCashFlowRatioTTM, "pfcf", "Price over free cash flow per share"],
+      ["EV/EBITDA", R.enterpriseValueMultipleTTM, null, "Enterprise value over the last twelve months' EBITDA"],
+      ["Dividend yield", fin(R.dividendYieldTTM) ? 100 * R.dividendYieldTTM : null, "%", "Dividends paid over the last twelve months against the price"],
+      ["Net margin", fin(R.netProfitMarginTTM) ? 100 * R.netProfitMarginTTM : null, "%", "Net income over sales, last twelve months"]]);
+    if (val.some(function (v) { return fin(v[1]); })) {
+      h += "<div class=dp-grid>" + val.map(function (v) {
+        var m = v[2] && v[2] !== "%" ? med[v[2]] : null, s = fin(v[1]) ? (v[2] === "%" ? num(v[1], 2) + "%" : num(v[1], v[0] === "PEG" ? 2 : 1)) : DASH;
+        return tile(v[0], s + (fin(m) ? " <small style='color:" + MUT + "'>5y med " + num(m, 1) + "</small>" : ""), "", v[3] + (fin(m) ? ". Its own 5-year median is " + num(m, 1) + "." : ""));
+      }).join("") + "</div>";
+    }
+    // price and share count over each span
+    if (S.length) {
+      var shNow = S[S.length - 1][1];
+      h += "<table class=dr-t><tr><th>Over</th><th>Price</th><th>Shares outstanding</th><th>Market value</th><th>Shares then</th></tr>";
+      KM_SPANS.forEach(function (r) {
+        var t0 = now - r[1] * DAY, t1 = r[2] ? now - r[2] * DAY : now;
+        if (d[0].time > t0 + 5 * DAY) return;
+        var p0 = pxAt(t0), p1 = r[2] ? pxAt(t1) : last.close, s0 = shAt(t0), s1 = r[2] ? shAt(t1) : shNow;
+        var pc0 = ch(p0, p1), sc = ch(s0, s1), mc = fin(pc0) && fin(sc) ? 100 * ((1 + pc0 / 100) * (1 + sc / 100) - 1) : null;
+        h += "<tr><td>" + esc(r[0]) + "</td><td class='" + ud(pc0) + "'>" + pc(pc0) + "</td><td class='" + ud(fin(sc) ? -sc : null) + "'>" + pc(sc, 2) + "</td><td class='" + ud(mc) + "'>" + pc(mc) +
+          "</td><td>" + count(s0) + "</td></tr>";
+      });
+      h += "</table>";
+      h += note("Shares outstanding: " + count(shNow) + " in the report for the period ending " + esc(S[S.length - 1][2]) + ". The count moves only when a new report comes out, so the week and month rows " +
+        "show a change only if one came out in that time. Fewer shares (buybacks) shows green, more shares (new stock issued) shows red.");
+    }
+    // growth
+    if (F) {
+      var G = [["revenue", "Revenue"], ["eps_diluted", "Earnings per share"], ["net_income", "Net income"], ["_fcf", "Free cash flow"], ["operating_income", "Operating income"]];
+      var gt = "<table class=dr-t><tr><th>Growth</th><th>1 year</th><th>3 years, a year</th><th>5 years, a year</th><th>10 years, a year</th></tr>", any = false;
+      G.forEach(function (g) {
+        var one = growthTTM(F, g[0]), c = [one ? one.v : null, growthOver(F, g[0], 3), growthOver(F, g[0], 5), growthOver(F, g[0], 10)];
+        if (!c.some(fin)) return;
+        any = true;
+        gt += "<tr" + (g[0] === "revenue" ? " class=b" : "") + "><td>" + esc(g[1]) + "</td>" + c.map(function (v, i) { return "<td class='" + ud(v) + "' title='" + (i === 0 && one ? esc(one.on) : "Compound yearly rate") + "'>" + pc(v) + "</td>"; }).join("") + "</tr>";
+      });
+      if (any) h += gt + "</table>";
+      var rg = metricOf(F, "revenue_growth_pct", "y"), Y = F.years || [];
+      if (rg) {
+        var cells = [];
+        for (var i = Y.length - 1; i >= 0 && cells.length < 6; i--) if (fin(rg[i])) cells.push(tile("FY" + String(Y[i].fy).slice(2) + " revenue", pc(rg[i]), ud(rg[i]), "Revenue growth in the year to " + Y[i].end));
+        if (cells.length) h += "<div class=dp-grid>" + cells.join("") + "</div>";
+      }
+    }
+    h += note((from === "fmp" ? "P/E, P/S, PEG and the other multiples: Financial Modeling Prep, last twelve months (the same as the side bar). " : from === "filings" ? "P/E, P/S and PEG worked out from the reports and the last close (PEG on 3-year yearly earnings growth). " : "") +
+      (F ? "Shares and growth: " + (F.source === "fmp" ? "Financial Modeling Prep's copy of the company's reports" + (local ? ", in " + esc(F.currency) : "") : "the company's SEC filings") + ". " : "") +
+      "Price: the chart's daily closes. 5y med = the stock's own 5-year median, where its reports are in US dollars.");
+    return h;
+  }
+  function keyMetricsFor(sym, d) {
+    var t = plain(sym);
+    if (!t || !d || d.length < 2) return Promise.resolve("");
+    return Promise.all([fundamentalsAny(t), fmpData("ratios-ttm", t)]).then(function (x) {
+      var R = Array.isArray(x[1]) ? x[1][0] || null : x[1];
+      if (!x[0] && !R) return "";
+      return keyMetrics(t, x[0], d, R);
+    }).catch(function () { return ""; });
+  }
+  root.jhKeyMetrics = keyMetricsFor;
 
   // ---------------------------------------------------------------- Valuation
   function valuation(sym, F, d, C) {
@@ -739,18 +995,20 @@
     dp.add("fin", "Financials", function (sym, api, ok) {
       var t = plain(sym);
       if (!t) return plainOnly(sym);
-      return fundamentals(t).then(function (F) {
+      return Promise.all([fundamentalsAny(t), fundamentals(t)]).then(function (x) {
+        var F = x[0];
         if (!ok()) return null;
-        if (!F) return note("No SEC filings on record for " + esc(t) + ". Funds, foreign companies that file abroad and very new listings have none here.");
+        if (!F) return note("No yearly reports on record for " + esc(t) + ", at the SEC or at Financial Modeling Prep. Funds and very new listings have none.");
+        ST._secYears = x[1] && F !== x[1] ? (x[1].years || []).length : 0;
         return financials(t, F);
       });
     }, "over");
     dp.add("vis", "Visuals", function (sym, api, ok) {
       var t = plain(sym);
       if (!t) return plainOnly(sym);
-      return Promise.all([fundamentals(t), needBars(sym, ok)]).then(function (x) {
+      return Promise.all([fundamentalsAny(t), needBars(sym, ok)]).then(function (x) {
         if (!ok()) return null;
-        if (!x[0]) return note("No SEC filings on record for " + esc(t) + ", so there is nothing to chart beside the price.");
+        if (!x[0]) return note("No yearly reports on record for " + esc(t) + ", at the SEC or at Financial Modeling Prep, so there is nothing to chart beside the price.");
         return visuals(t, x[0], x[1] || []);
       });
     }, "fin");
@@ -851,6 +1109,6 @@
   }
   root.JHDockResearch = { cv: cv, lineOf: lineOf, metricOf: metricOf, fcfOf: fcfOf, ttmAt: ttmAt, monthly: monthly, perShareHistory: perShareHistory, multiples: multiples,
     betaOf: betaOf, median: median, rankPct: rankPct, cagr: cagr, money: money, count: count, pc: pc, lineChart: lineChart, barChart: barChart, financials: financials,
-    visuals: visuals, valuation: valuation, institutional: institutional, industryEtf: industryEtf, peersTab: peersTab, fundLeaders: fundLeaders, retRow: retRow, ST: ST };
+    visuals: visuals, valuation: valuation, keyMetrics: keyMetrics, fromFmp: fromFmp, growthOver: growthOver, growthTTM: growthTTM, institutional: institutional, industryEtf: industryEtf, peersTab: peersTab, fundLeaders: fundLeaders, retRow: retRow, ST: ST };
   boot(0);
 })(typeof window !== "undefined" ? window : this);
