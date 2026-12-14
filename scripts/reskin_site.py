@@ -43,9 +43,9 @@ from pathlib import Path
 NEUTRAL_RAMP = ["0b0c0e", "111318", "15181f", "1c2029", "262a35", "323642", "4a4e5a", "6a6e7a",
                 "8b8f9a", "a9adb7", "c8cbd3", "dfe2e8", "eef0f4", "f8f9fb"]
 GREEN_RAMP = ["0a1f1a", "0d2b24", "0f3b31", "0f5243", "0b6e5b", "089981", "22ab94", "4cc5ab", "6fd3bd",
-              "8bdcc8", "c3eee2", "e6f7f2"]
+              "8bdcc8", "c3eee2"]
 RED_RAMP = ["240d10", "331216", "47161c", "661c25", "8f222e", "c22a38", "f23645", "f6646f", "f7838b",
-            "f9a0a6", "fcd3d6", "fdeced"]
+            "f9a0a6", "fcd3d6"]
 AMBER_RAMP = ["4a3510", "b07a12", "f0a92c", "f6c25a", "fbe3a8"]
 ORANGE_RAMP = ["4a2a10", "b8620f", "f28c28", "f7ad66", "fbd9b6"]
 CYAN_RAMP = ["136070", "1590a8", "33b5cf", "7fd3e3", "c4ebf3"]
@@ -83,6 +83,9 @@ def map_rgb(r, g, b):
     h, s, l = hsl(r, g, b)
     if s < 0.06:
         return None                                   # true neutral
+    chroma = (max(r, g, b) - min(r, g, b)) / 255.0
+    if l > 0.80 and chroma < 0.14:
+        return pick(NEUTRAL_RAMP, l)                  # near-white tints (e1e8f4 body text) are text, not colour
     strong = s >= 0.40 or (s >= 0.28 and 0.18 <= l <= 0.82)
     if not strong:
         return pick(NEUTRAL_RAMP, l)                  # slate / warm brown / tinted gray = structure
