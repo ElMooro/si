@@ -71,17 +71,17 @@ def main():
         r.heading("ops 7961 - market scatter and drawdowns live (read only)")
         r.section("1. the site serves the code and the documents")
         ok = False
-        for _ in range(20):
+        for _ in range(45):
             try:
                 kit = fetch(BASE + "/jh-pro-screens2.js?t=%d" % (time.time() * 1000))
                 pages = [fetch(BASE + "/" + p + "?t=%d" % (time.time() * 1000)) for p in PAGES]
-                ok = "JHProScreens2" in kit and all("jh-pro-screens2.js" in t for t in pages)
+                ok = kit.strip() == (ROOT / "jh-pro-screens2.js").read_text().strip() and all("jh-pro-screens2.js" in t for t in pages)
             except Exception as e:  # noqa: BLE001
                 r.log("not yet: %s" % str(e)[:160])
             if ok:
                 break
             time.sleep(20)
-        if not check(ok, "the site serves jh-pro-screens2.js and both pages"):
+        if not check(ok, "the site serves this jh-pro-screens2.js and both pages"):
             sys.exit(1)
         bbgo = fetch(BASE + "/jh-chart-bbgo.js?t=%d" % (time.time() * 1000))
         check(all('id: "%s"' % c in bbgo for c in ("SCAT", "DRAW", "DECL", "RRSK")), "the commands SCAT DRAW DECL RRSK are in the live command catalogue")
