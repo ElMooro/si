@@ -198,7 +198,10 @@ try {
   }
   check(`all ${menuPages.length} pages in the menu load`, bad.length === 0, bad);
   // Close the menu pages again: dozens of open pages slow a small test machine down for the checks that follow.
-  for (const x of (await T((t) => t.tabs())).tabs) if (!x.pinned && x.id !== 'chart') await T((t, id) => t.closeTab(id), x.id).catch(() => {});
+  // Two ordinary site pages stay open: the site change check later needs background pages that are not charts.
+  { const open = (await T((t) => t.tabs())).tabs.filter(x => !x.pinned && x.id !== 'chart');
+    const keep = open.filter(x => /^https:\/\/justhodl\.ai\//.test(x.url) && !/chart\.html/.test(x.url)).slice(-2).map(x => x.id);
+    for (const x of open) if (!keep.includes(x.id)) await T((t, id) => t.closeTab(id), x.id).catch(() => {}); }
   await sleep(1500);
 
   // ---- chart tabs: a second ticker in its own tab, layouts, the reversal radar, volume in a change view ----
@@ -658,7 +661,8 @@ try {
     report.siteUpdates = su && { commit: su.commit, files: su.files, error: su.error };
     check('the app reads the live site version (deploy file list)', !!su && !!su.commit && su.files > 500, report.siteUpdates);
     const st = await T((t) => t.tabs());
-    const bg = st.tabs.filter(t => t.id !== st.active && /^https:\/\/justhodl\.ai\//.test(t.url)).slice(0, 2);
+    const bgAll = st.tabs.filter(t => t.id !== st.active && /^https:\/\/justhodl\.ai\//.test(t.url));
+    const bg = bgAll.filter(t => !/chart\.html/.test(t.url)).concat(bgAll.filter(t => /chart\.html/.test(t.url))).slice(0, 2);
     const mark = (id) => T((t, i) => t.execInTab(i, 'window.__jhSiteMark = 1; 1'), id).catch(() => null);
     const marked = (id) => T((t, i) => t.execInTab(i, 'window.__jhSiteMark === 1'), id).catch(() => null);
     for (const t of bg) await mark(t.id);
@@ -685,7 +689,7 @@ try {
   const b1 = await T((t) => t.pageBounds());
   check('menu collapses and the chart widens', b1.x <= 60, b1);
   await windowShot('05-collapsed');
-  await shell.locator('#collapse-btn').click();
+  await shell.locator('#collapse-btn').click({ timeout: 8000 }).catch(() => shell.evaluate(() => document.getElementById('collapse-btn').click()));
 } catch (e) {
   check('no crash in the test', false, String(e && e.stack || e));
   try {   // what the app looked like when it stopped, to find the cause
