@@ -1,0 +1,152 @@
+/* jh-design.css — JustHodl shared page design kit (jh-reskin-skip).
+   Khalid, 2026-12-14: "All heatmaps and almost all pages of engines need major iux design improvements bcs they
+   look like crap". The kit follows chart.html's look: near-black neutral surfaces, crisp light text, one blue
+   accent, calm green/red for up/down, clear headings, readable tables, rounded panels.
+
+   Loaded by jh-nav-drawer.js on every page; every rule hangs off html.jhds, which jh-design.js sets only on dark
+   pages that are not excluded (khalid.html, khalidrisk.html, chart pages, screener, home, light theme,
+   data-jh-no-design, ?jhds=0, localStorage jh_design=off). Additive: it restyles, it removes nothing. */
+
+html.jhds {
+  --jhds-bg: #0b0c0e;
+  --jhds-s1: #111318;
+  --jhds-s2: #15181f;
+  --jhds-s3: #1c2029;
+  --jhds-line: #262a35;
+  --jhds-line2: #323642;
+  --jhds-tx: #dfe2e8;
+  --jhds-tx2: #a9adb7;
+  --jhds-tx3: #6a6e7a;
+  --jhds-acc: #5b8cff;
+  --jhds-acc2: #2962ff;
+  --jhds-up: #22ab94;
+  --jhds-dn: #f23645;
+  --jhds-amber: #f0a92c;
+  --jhds-sans: "IBM Plex Sans", "Inter", "Segoe UI Variable Text", "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --jhds-num: "IBM Plex Mono", ui-monospace, "Cascadia Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  /* the site-wide tokens other kits read */
+  --jh-bg: var(--jhds-bg);
+  --jh-panel: var(--jhds-s1);
+  --jh-panel-2: var(--jhds-s2);
+  --jh-ink: var(--jhds-tx);
+  --jh-dim: var(--jhds-tx3);
+  --jh-line: var(--jhds-line);
+  --jh-green: var(--jhds-up);
+  --jh-red: var(--jhds-dn);
+  --jh-sans: var(--jhds-sans);
+  color-scheme: dark;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background-color: var(--jhds-bg);
+}
+html.jhds body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ── headings: sans, clear steps, no shouting letter-spacing ── */
+html.jhds :where(h1) {
+  font-family: var(--jhds-sans); font-weight: 600; letter-spacing: -0.01em;
+  color: var(--jhds-tx); line-height: 1.25;
+}
+html.jhds :where(h2) {
+  font-family: var(--jhds-sans); font-weight: 600; letter-spacing: 0;
+  color: var(--jhds-tx); line-height: 1.3;
+}
+html.jhds :where(h3, h4) {
+  font-family: var(--jhds-sans); font-weight: 600; letter-spacing: 0.01em;
+  color: var(--jhds-tx); line-height: 1.35;
+}
+html.jhds :where(p, li) { line-height: 1.55; }
+html.jhds :where(a) { color: var(--jhds-acc); text-decoration-color: rgba(91,140,255,.35); text-underline-offset: 2px; }
+html.jhds :where(a:hover) { color: #93b4ff; }
+html.jhds :where(hr) { border: 0; border-top: 1px solid var(--jhds-line); }
+html.jhds :where(small, .sub, .note, .muted, .dim, .meta, .caption, .hint) { color: var(--jhds-tx2); }
+
+/* ── panels and cards: one surface, rounded, hairline border ── */
+html.jhds :where(.card, .panel, .stat-card, .kpi, .metric, .tile, .box, .module, .widget, .section-card, .chart-card, .tbl-card) {
+  background-color: var(--jhds-s1);
+  border-color: var(--jhds-line);
+  border-radius: 8px;
+}
+html.jhds :where(.kpi, .stat, .stat-card, .metric) :where(.num, .val, .value, .big) {
+  font-family: var(--jhds-num); font-variant-numeric: tabular-nums;
+}
+
+/* ── tables: quiet header band, hairline rows, hover, tabular numbers ── */
+html.jhds table { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+html.jhds table th {
+  background-color: var(--jhds-s2);
+  color: var(--jhds-tx2);
+  font-family: var(--jhds-sans);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--jhds-line2);
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+html.jhds table td {
+  border-bottom: 1px solid var(--jhds-line);
+  vertical-align: middle;
+}
+html.jhds table tbody tr:hover > td { background-color: rgba(255,255,255,.035); }
+html.jhds table tbody tr:last-child > td { border-bottom-color: transparent; }
+html.jhds table thead th[data-sort-dir], html.jhds table thead th.sorted { color: var(--jhds-tx); }
+html.jhds .jhds-scroll {
+  overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch;
+  border-radius: 8px;
+}
+html.jhds .jhds-scroll > table { min-width: 100%; }
+
+/* ── controls ── */
+html.jhds :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]), select, textarea) {
+  background-color: var(--jhds-s2);
+  color: var(--jhds-tx);
+  border: 1px solid var(--jhds-line2);
+  border-radius: 6px;
+  outline: none;
+}
+html.jhds :where(input, select, textarea):focus-visible { border-color: var(--jhds-acc); box-shadow: 0 0 0 2px rgba(91,140,255,.25); }
+html.jhds :where(button, .btn) {
+  border-radius: 6px;
+  font-family: var(--jhds-sans);
+  transition: background-color .12s, border-color .12s, color .12s;
+}
+html.jhds :where(.tab, .chip, .pill, .seg, .toggle) { border-radius: 6px; }
+html.jhds :where(.tab.active, .tab.on, .chip.active, .chip.on, .pill.active, .seg.active, .seg.on) {
+  color: var(--jhds-tx);
+}
+html.jhds :focus-visible { outline: 2px solid var(--jhds-acc); outline-offset: 2px; }
+html.jhds ::selection { background: rgba(41,98,255,.45); color: #fff; }
+
+/* ── scrollbars ── */
+html.jhds * { scrollbar-width: thin; scrollbar-color: #323642 transparent; }
+html.jhds ::-webkit-scrollbar { width: 10px; height: 10px; }
+html.jhds ::-webkit-scrollbar-track { background: transparent; }
+html.jhds ::-webkit-scrollbar-thumb { background: #262a35; border-radius: 8px; border: 2px solid var(--jhds-bg); }
+html.jhds ::-webkit-scrollbar-thumb:hover { background: #4a4e5a; }
+
+/* ── sitewide chrome ── */
+html.jhds .jh-topbar { background: var(--jhds-bg); border-bottom-color: var(--jhds-line); }
+html.jhds .jhc-brand { color: var(--jhds-tx); }
+html.jhds .jhc-cc { color: var(--jhds-acc); }
+html.jhds .jhc-up { color: var(--jhds-up); }
+html.jhds .jhc-dn { color: var(--jhds-dn); }
+
+/* ── shared heat map pieces (JHDesign.heat) ── */
+html.jhds .jhds-legend { display: flex; align-items: center; gap: 8px; font: 11px var(--jhds-sans); color: var(--jhds-tx2); }
+html.jhds .jhds-legend i { display: block; width: 18px; height: 10px; border-radius: 2px; }
+html.jhds .jhds-legend .jhds-ramp { display: flex; gap: 2px; }
+
+/* ── phones ── */
+@media (max-width: 760px) {
+  html.jhds body { overflow-x: hidden; }
+  html.jhds :where(img, video, iframe) { max-width: 100%; }
+  html.jhds :where(pre) { white-space: pre-wrap; word-break: break-word; }
+  html.jhds table th { font-size: 10px; }
+}

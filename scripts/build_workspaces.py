@@ -256,6 +256,7 @@ body.jh-ws-page .new-wl-modal { position: fixed; }
         return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/jh-design.js"></script>
 <script src="/jh-capital-structure-context.js?v=capital-structure-v1"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>{title} · JustHodl AI</title>

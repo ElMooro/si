@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deploy-time reskin v2 — GENERALIZED hue engine (replaces the literal map).
+"""Deploy-time reskin v4 (was v2) — GENERALIZED hue engine (replaces the literal map).
 
 Why v2: the legacy site spans build eras with 400+ distinct cool-toned color
 literals plus 1,000+ rgb()/hsl() forms; enumerating them is unwinnable. This
@@ -36,9 +36,22 @@ import re
 import sys
 from pathlib import Path
 
-WARM_RAMP = [(0.10, "0C0B09"), (0.16, "12110C"), (0.24, "17150E"),
-             (0.34, "2B2820"), (0.46, "3A3628"), (0.60, "6a6455"),
-             (0.75, "8a836f"), (0.86, "b5ad99"), (2.00, "e8e2d4")]
+# v4 (2026-12-14, Khalid: "All heatmaps and almost all pages of engines need major iux design improvements bcs
+# they look like crap"): the site now follows chart.html's look -- near-black neutral structure, graded greens and
+# reds that KEEP their lightness steps (v2/v3 squashed every green into 2 tones, so heat maps lost their scale),
+# and calm cool accents that keep their own hue family instead of all turning amber (charts lost series identity).
+NEUTRAL_RAMP = ["0b0c0e", "111318", "15181f", "1c2029", "262a35", "323642", "4a4e5a", "6a6e7a",
+                "8b8f9a", "a9adb7", "c8cbd3", "dfe2e8", "eef0f4", "f8f9fb"]
+GREEN_RAMP = ["0a1f1a", "0d2b24", "0f3b31", "0f5243", "0b6e5b", "089981", "22ab94", "4cc5ab", "6fd3bd",
+              "8bdcc8", "c3eee2", "e6f7f2"]
+RED_RAMP = ["240d10", "331216", "47161c", "661c25", "8f222e", "c22a38", "f23645", "f6646f", "f7838b",
+            "f9a0a6", "fcd3d6", "fdeced"]
+AMBER_RAMP = ["4a3510", "b07a12", "f0a92c", "f6c25a", "fbe3a8"]
+ORANGE_RAMP = ["4a2a10", "b8620f", "f28c28", "f7ad66", "fbd9b6"]
+CYAN_RAMP = ["136070", "1590a8", "33b5cf", "7fd3e3", "c4ebf3"]
+BLUE_RAMP = ["1c3a8f", "2962ff", "5b8cff", "93b4ff", "cddcff"]
+PURPLE_RAMP = ["41308a", "6a4fd1", "9277e6", "b9a6f0", "ddd3f8"]
+WARM_RAMP = NEUTRAL_RAMP          # kept for older ops scripts that import the name
 SKIP_NAMES = {"index.html", "service-worker.js", "jh-theme.css", "chart.html", "jh-chart.html", "jh-chart-engine.js", "jh-chart-tvux.js", "jh-chart-studio.js", "jh-chart-indux.js", "jh-chart-tvrail.js", "jh-chart-vol-events.js", "jh-chart-tape.js", "jh-chart-patterns.js", "jh-chart-sd-sr.js"}
 
 
@@ -47,38 +60,51 @@ def hsl(r, g, b):
     return h * 360, s, l
 
 
+def _lum(hexv):
+    return hsl(int(hexv[0:2], 16), int(hexv[2:4], 16), int(hexv[4:6], 16))[2]
+
+
+def pick(table, l):
+    """the ramp step whose own lightness is nearest -- so every step maps to itself (idempotent)"""
+    return min(table, key=lambda hexv: abs(_lum(hexv) - l))
+
+
 def ramp(l):
-    for cut, hexv in WARM_RAMP:
-        if l < cut:
-            return hexv
-    return "e8e2d4"
+    return pick(NEUTRAL_RAMP, l)
 
 
 def map_rgb(r, g, b):
-    """Return new hex-string (no '#') or None. v3: LIGHTNESS DECIDES ROLE —
-    dark colors are STRUCTURE no matter how saturated (dark navies are ~50%+
-    saturated and must never become amber backgrounds); pale tints are LIGHT
-    structure. Accent window: 0.30 < l <= 0.82 with s >= 0.45 only."""
+    """Return new hex-string (no '#') or None.
+
+    LIGHTNESS DECIDES THE STEP, HUE DECIDES THE FAMILY. Dull colours (any hue) are structure and go to the
+    near-black neutral ramp; strong colours keep their family (green, red, amber, orange, cyan, blue, purple)
+    and are snapped to that family's ramp at the step nearest their own lightness, so a scale of five greens
+    stays a scale of five greens. True neutrals are untouched. Every ramp value is a fixed point."""
     h, s, l = hsl(r, g, b)
     if s < 0.06:
         return None                                   # true neutral
-    if 165 <= h <= 300:                               # legacy cool band
-        if l < 0.30 or l > 0.82 or s < 0.45:
-            return ramp(l)                            # structure / tint / slate
-        return "F0B429" if l >= 0.55 else "C9942E"    # true accents only
-    if 90 <= h < 165 and s > 0.35:                    # greens -> calm semantic
-        if l < 0.25 or l > 0.85:
-            return ramp(l)
-        return "6fce8a" if l >= 0.40 else "3f7d55"
-    if (h >= 300 or h < 15) and s > 0.40:             # pinks/reds -> calm semantic
-        if l < 0.22 or l > 0.85:
-            return ramp(l)
-        return "E07A6A" if l >= 0.45 else "B85C4E"
-    if 15 <= h < 65 and s >= 0.45:                    # ambers normalize
-        if l < 0.30:
-            return ramp(l)                            # dark browns = structure
-        return "FFD45E" if l >= 0.72 else ("F0B429" if l >= 0.45 else "C9942E")
-    return None
+    strong = s >= 0.40 or (s >= 0.28 and 0.18 <= l <= 0.82)
+    if not strong:
+        return pick(NEUTRAL_RAMP, l)                  # slate / warm brown / tinted gray = structure
+    if 85 <= h < 178:
+        return pick(GREEN_RAMP, l)
+    if h >= 330 or h < 15:
+        return pick(RED_RAMP, l)
+    if 300 <= h < 330:                                # pinks read as red on this site
+        return pick(RED_RAMP, l)
+    if 15 <= h < 36:
+        return pick(ORANGE_RAMP, l)
+    if 36 <= h < 65:
+        return pick(AMBER_RAMP, l)
+    if 65 <= h < 85:
+        return None                                   # yellow-greens: left as drawn
+    if l < 0.22:
+        return pick(NEUTRAL_RAMP, l)                  # dark navies / dark purples = structure
+    if 178 <= h < 205:
+        return pick(CYAN_RAMP, l)
+    if 205 <= h < 248:
+        return pick(BLUE_RAMP, l)
+    return pick(PURPLE_RAMP, l)
 
 
 def hex_to_rgb(hs):
@@ -103,7 +129,17 @@ def sub_fn(m):
     # ops 5176: never touch colour calls whose arguments are JS expressions --
     # a template placeholder or a nested call means this is code, not a colour
     # literal, and rewriting it truncates the expression (chart-pro, 2026-09-03)
-    if "${" in body or "(" in body or "`" in body:
+    if "(" in body:
+        return m.group(0)
+    if "${" in body or "`" in body:
+        # v4: rgba(38,255,175,${a}) -- literal channels with a code alpha are still a colour; map the
+        # three channels and keep the rest of the call exactly as written (heat maps draw this way)
+        bits = body.split(",", 3)
+        if kind.startswith("rgb") and len(bits) == 4 and all(re.fullmatch(r"\s*\d{1,3}\s*", b) for b in bits[:3]):
+            new = map_rgb(*(int(b) for b in bits[:3]))
+            if new is None:
+                return m.group(0)
+            return "%s(%d,%d,%d,%s)" % (m.group(1), int(new[0:2], 16), int(new[2:4], 16), int(new[4:6], 16), bits[3])
         return m.group(0)
     parts = [p.strip() for p in re.split(r"[,/]", body) if p.strip()]
     try:
@@ -127,6 +163,17 @@ def sub_fn(m):
         return m.group(0)
 
 
+WARM_FIX = {"0c0b09": "0b0c0e", "12110c": "111318", "17150e": "15181f", "1b1a15": "15181f", "14120c": "111318",
+            "2a2618": "1c2029", "2b2820": "262a35", "3a3628": "323642", "4a463a": "4a4e5a", "5b5546": "4a4e5a",
+            "6a6455": "6a6e7a", "7d7663": "787b86", "8a836f": "8b8f9a", "8d8672": "8b8f9a", "b5ad99": "a9adb7",
+            "d8d1bf": "c8cbd3", "e8e2d4": "dfe2e8"}
+RE_WARM = re.compile(r"#(" + "|".join(WARM_FIX) + r")\b", re.I)
+
+
+def warm_fix(s):
+    return RE_WARM.sub(lambda m: "#" + WARM_FIX[m.group(1).lower()], s)
+
+
 THEME_META = re.compile(r'(<meta[^>]*name="theme-color"[^>]*content=")[^"]*(")', re.I)
 
 def reskin_text(s):
@@ -147,18 +194,24 @@ def main(root):
         try:
             s = p.read_text(encoding="utf-8", errors="replace")
             if "jh-reskin-skip" in s:
+                # files that chose their own palette keep it -- only the old Amber Terminal warm-brown
+                # structure tones move to the near-black neutral ramp, so they sit on the same surfaces
+                s2 = warm_fix(s)
+                if s2 != s:
+                    p.write_text(s2, encoding="utf-8")
+                    changed += 1
                 continue
             s2 = reskin_text(s)
             if p.suffix.lower() == ".html":
                 if THEME_META.search(s2):
-                    s2 = THEME_META.sub(lambda m: m.group(1) + "#F0B429" + m.group(2), s2)
+                    s2 = THEME_META.sub(lambda m: m.group(1) + "#0b0c0e" + m.group(2), s2)
                 else:
                     # page never had a theme-color tag at all (89% of pages, discovered via
                     # pricing.html) — insert one; a regex substitution can't create what isn't there
                     for anchor in ("<head>", "<HEAD>"):
                         if anchor in s2:
                             s2 = s2.replace(
-                                anchor, anchor + '<meta name="theme-color" content="#F0B429">', 1)
+                                anchor, anchor + '<meta name="theme-color" content="#0b0c0e">', 1)
                             break
             if (p.suffix.lower() == ".html"
                     and "/jh-chart-theme.js" not in s2):
@@ -196,7 +249,7 @@ def main(root):
                 changed += 1
         except Exception as e:
             print(f"reskin WARN {p.name}: {e}")
-    print(f"reskin v2 (hue engine): {changed}/{total_f} files rewritten "
+    print(f"reskin v4 (near-black, graded): {changed}/{total_f} files rewritten "
           f"(index/screener/sw/theme untouched)")
 
 

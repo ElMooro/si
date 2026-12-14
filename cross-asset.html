@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script src="/jh-design.js"></script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cross-Asset Regime · JustHodl.AI</title>
@@ -194,6 +195,7 @@ function renderHeatmap(){
 function corrColor(v){
   if(v==null)return {bg:"var(--bg-card-elev)",fg:"var(--text-dim)"};
   if(v===1)return {bg:"#facc15",fg:"#000"};
+  if(window.JHDesign){const c=JHDesign.diverging(v);return {bg:c,fg:JHDesign.ink(c)};} // 2026-12-14 shared heat scale
   // interpolate green (1) → black (0) → red (-1)
   if(v>0){
     const a=v;

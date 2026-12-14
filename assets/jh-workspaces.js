@@ -3818,6 +3818,14 @@ class Heatmap {
     // scripts/reskin_site.py rewrites rgba() text at deploy time and truncates
     // anything after the first ')' (that is what broke the page in ops 5174).
     if (!Number.isFinite(value)) return 'rgba(255,255,255,0.045)';
+    // 2026-12-14 redesign: on dark pages the shared design kit paints solid graded red / neutral / green steps
+    // (pro heat map style) instead of see-through neon; the light chart-pro theme keeps the tints below.
+    const D = window.JHDesign;
+    if (D && D.on && D.on()) {
+      if (mode === 'perf') return D.heat(value, this.PERF_SCALE[horizon] || 3);
+      if (mode === 'cascade') return D.sequential(Math.max(0, value) / 200);
+      return D.sequential(Math.max(0, value) / 5);
+    }
     let a;
     if (mode === 'perf') {
       const scale = this.PERF_SCALE[horizon] || 3;
@@ -4138,7 +4146,9 @@ class Heatmap {
     const value = useCascade ? score : useSignals ? sources.length : perf;
     const paintMode = useCascade ? 'cascade' : useSignals ? 'signals' : 'perf';
     cell.classList.remove('loading');
-    cell.style.background = this.colorFor(paintMode, value, st.horizon);
+    const paint = this.colorFor(paintMode, value, st.horizon);
+    cell.style.background = paint;
+    cell.style.color = (paint.charAt(0) === '#' && window.JHDesign) ? window.JHDesign.ink(paint) : '';
     cell.dataset.value = Number.isFinite(value) ? String(value) : '';
     cell.dataset.paintMode = paintMode;
     const ch = cell.querySelector('.hm-ch');

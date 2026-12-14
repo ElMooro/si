@@ -190,20 +190,20 @@ function build(d){
           '<br>&times; '+esc(d.engine_labels[engines[p.value[1]]]||engines[p.value[1]])+
           '<br><b>corr '+(p.value[2]>=0?"+":"")+p.value[2]+'</b>'},
       grid:{left:130,right:24,top:18,bottom:120},
-      xAxis:{type:"category",data:engines,splitArea:{show:true},
+      xAxis:{type:"category",data:engines,splitArea:{show:false},
         axisLabel:{color:"#a8b3c7",fontFamily:"IBM Plex Mono",fontSize:9.5,
           rotate:60,interval:0,
           formatter:v=>(d.engine_labels[v]||v).slice(0,18)},
         axisLine:{lineStyle:{color:"#1c2433"}}},
-      yAxis:{type:"category",data:engines,splitArea:{show:true},
+      yAxis:{type:"category",data:engines,splitArea:{show:false},
         axisLabel:{color:"#a8b3c7",fontFamily:"IBM Plex Mono",fontSize:9.5,
           formatter:v=>(d.engine_labels[v]||v).slice(0,16)},
         axisLine:{lineStyle:{color:"#1c2433"}}},
       visualMap:{min:-1,max:1,calculable:true,orient:"horizontal",left:"center",bottom:18,
         textStyle:{color:"#a8b3c7",fontFamily:"IBM Plex Mono",fontSize:10},
-        inRange:{color:["#ff5577","#11161f","#26ffaf"]}},
+        inRange:{color:["#f23645","#c22a38","#661c25","#262a35","#1b4a3f","#089981","#3fc2a5"]}},
       series:[{name:"corr",type:"heatmap",data:data,
-        label:{show:engines.length<=12,color:"#0a0e14",fontFamily:"IBM Plex Mono",fontSize:9}}]
+        label:{show:engines.length<=12,color:"#f2f4f7",fontFamily:"IBM Plex Mono",fontSize:9}, itemStyle:{borderColor:"#0b0c0e",borderWidth:1}}]
     });
   }
 }

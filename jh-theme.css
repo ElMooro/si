@@ -1,4 +1,4 @@
-/* jh-theme.css — AMBER TERMINAL site theme, phase 1 (token overlay).
+/* jh-theme.css — site theme tokens (2026-12-14: near-black neutral, chart.html look; was AMBER TERMINAL), phase 1 (token overlay).
    Injected by jh-nav-drawer.js on every page EXCEPT /screener (PROTECTED).
    Design source: Claude Design "1a Amber Terminal" (Command Center v2.0).
    Strategy: CSS custom properties + :where() zero-specificity defaults, so any
@@ -7,16 +7,16 @@
    pages individually with real Amber components. */
 
 :root {
-  --jh-bg: #0C0B09;
-  --jh-panel: #12110C;
-  --jh-panel-2: #17150E;
-  --jh-ink: #e8e2d4;
-  --jh-dim: #8a836f;
-  --jh-amber: #F0B429;
-  --jh-amber-dim: #b8892e;
-  --jh-green: #6fce8a;
-  --jh-red: #E07A6A;
-  --jh-line: #2B2820;
+  --jh-bg: #0b0c0e;
+  --jh-panel: #111318;
+  --jh-panel-2: #15181f;
+  --jh-ink: #dfe2e8;
+  --jh-dim: #8b8f9a;
+  --jh-amber: #f0a92c;
+  --jh-amber-dim: #4a4e5a;
+  --jh-green: #22ab94;
+  --jh-red: #f23645;
+  --jh-line: #262a35;
   --jh-mono: "IBM Plex Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --jh-sans: "IBM Plex Sans", "Libre Franklin", system-ui, -apple-system, sans-serif;
   color-scheme: dark;
@@ -35,7 +35,7 @@
   color: var(--jh-ink);
 }
 :where(a) { color: var(--jh-amber); }
-:where(a:hover) { color: #FFD45E; }
+:where(a:hover) { color: #f6c25a; }
 :where(code, pre, kbd, samp, td, th, tt) { font-family: var(--jh-mono); }
 :where(table) { border-color: var(--jh-line); }
 :where(hr) { border-color: var(--jh-line); }
@@ -45,7 +45,7 @@
 }
 
 /* shared affordances (safe to be opinionated) */
-::selection { background: var(--jh-amber); color: #0C0B09; }
+::selection { background: var(--jh-amber); color: #0b0c0e; }
 * { scrollbar-width: thin; scrollbar-color: var(--jh-amber-dim) var(--jh-bg); }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: var(--jh-bg); }

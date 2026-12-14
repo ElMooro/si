@@ -58,6 +58,16 @@
       _jt.id = "jh-theme"; _jt.rel = "stylesheet"; _jt.href = "/jh-theme.css?v=1057f9c8";
       (document.head || document.documentElement).prepend(_jt);
     }
+    /* shared page design kit (Khalid 2026-12-14: heat maps and engine pages redesign). Appended last so its
+       hairline table / panel rules sit after the page's own; jh-design.js decides per page whether it applies. */
+    if (_themed && !document.getElementById("jh-design")) {
+      var _jd = document.createElement("link");
+      _jd.id = "jh-design"; _jd.rel = "stylesheet"; _jd.href = "/jh-design.css?v=20261214a";
+      (document.head || document.documentElement).appendChild(_jd);
+      var _jds = document.createElement("script");
+      _jds.src = "/jh-design.js?v=20261214a"; _jds.defer = true;
+      (document.head || document.documentElement).appendChild(_jds);
+    }
     if (_themed && !document.querySelector("[data-jh-no-chrome]") && !document.getElementById("jh-chrome")) {
       var bar = document.createElement("div");
       bar.id = "jh-chrome"; bar.className = "jh-topbar";

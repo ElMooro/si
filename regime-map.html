@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en"><head><script src="/jh-design.js"></script>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Risk Map · What's Booming vs Getting Destroyed · JustHodl</title>
 <style>
@@ -161,7 +161,7 @@ body.rm-embed .rm-top h1{display:none}body.rm-embed .rm-top{margin:0 0 6px}body.
 const PROXY="https://justhodl-data-proxy.raafouis.workers.dev";
 async function gj(p){try{const r=await fetch(`/${p}?t=${Date.now()}`,{cache:'no-store'});if(r.ok)return await r.json();}catch(e){}try{const r=await fetch(`https://justhodl.ai/${p}?t=${Date.now()}`);if(r.ok)return await r.json();}catch(e){}try{const r=await fetch(`${PROXY}/${p}?t=${Date.now()}`);if(r.ok)return await r.json();}catch(e){}return null;}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
-function col(ro){const a=Math.min(1,Math.abs(ro)/100);if(ro>0)return`background:rgba(63,214,140,${.10+.45*a});border-color:rgba(63,214,140,${.3+.4*a})`;if(ro<0)return`background:rgba(255,92,108,${.10+.45*a});border-color:rgba(255,92,108,${.3+.4*a})`;return'background:var(--bg-2)';}
+function col(ro){if(window.JHDesign&&ro){const c=JHDesign.diverging(Math.max(-1,Math.min(1,ro/100))*.8);return`background:${c};border-color:${c}`;}const a=Math.min(1,Math.abs(ro)/100);if(ro>0)return`background:rgba(63,214,140,${.10+.45*a});border-color:rgba(63,214,140,${.3+.4*a})`;if(ro<0)return`background:rgba(255,92,108,${.10+.45*a});border-color:rgba(255,92,108,${.3+.4*a})`;return'background:var(--bg-2)';}
 function txt(ro){return ro>0?'var(--green)':ro<0?'var(--red)':'var(--fg-1)'}
 const REG={'BIFURCATED':'--amber','BROAD RISK-ON':'--green','BROAD RISK-OFF':'--red','NARROW / CONCENTRATED':'--amber','MIXED / ROTATIONAL':'--fg-2'};
 
