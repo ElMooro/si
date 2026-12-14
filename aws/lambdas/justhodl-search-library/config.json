@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 6144,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Search library (data/search-lib/): one search index over every series, dataset and symbol in the data library plus well-known market names, for the chart's search box and data.html",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-search-library-daily",
+  "cron": "cron(10 7 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Search library, daily 07:10 UTC: after the data library's daily build (06:30 UTC)"
+ }
+}

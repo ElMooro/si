@@ -28,6 +28,13 @@
  * 32 px logos, type badges, provider marks) from this file's own stylesheet (the #148 style block was appended before
  * this stylesheet and lost the cascade); the empty-query home view lists your watchlists for one-click access.
  * Restore points: docs/snapshots/chart-search-2026-11-10/ (commits 81d10e20 before #148, 86200289 after).
+ *
+ * 2026-12-14 (Khalid: "I like tradingview search bar ... so that i can search every single data in my system and pull it
+ * in a chart very easily. You should have name suggestions"): the search library (jh-search-lib.js, built daily by
+ * justhodl-search-library from data/library) answers first: every series, dataset and symbol JustHodl holds, ranked
+ * S&P 500 and well-known names first, filtered by tab (Options tab added), straight from static files. The directory,
+ * warehouse and TradingView lookups below still run for deep matches, after a short pause in typing when the library has
+ * already answered well, so typing does not send a request burst. Restore point: docs/snapshots/chart-search-2026-12-14/.
  */
 (function (root) {
   "use strict";
@@ -88,10 +95,11 @@
   // ------------------------------------------------------------------ type taxonomy (TradingView tabs)
   var TABS = [
     ["all", "All"], ["stocks", "Stocks"], ["funds", "Funds"], ["futures", "Futures"], ["forex", "Forex"],
-    ["crypto", "Crypto"], ["indices", "Indices"], ["bonds", "Bonds"], ["economy", "Economy"],
+    ["crypto", "Crypto"], ["indices", "Indices"], ["bonds", "Bonds"], ["economy", "Economy"], ["options", "Options"],
     ["datasets", "Datasets"], ["files", "Stored files"]
   ];
   function classify(r) {
+    if (r.cls0) return r.cls0;
     var t = String(r.type || "").toLowerCase(), ac = String(r.asset_class || "").toLowerCase();
     var id = String(r.id || ""), name = String(r.name || "");
     if (r.kind === "file") return "files";
@@ -110,7 +118,30 @@
     if (/econom/.test(t)) return "economy";
     return "stocks";
   }
-  var TYPE_LABEL = { stocks: "stock", funds: "fund", futures: "futures", forex: "forex", crypto: "crypto", indices: "index", bonds: "bond", economy: "economic", datasets: "dataset", files: "stored file" };
+  var TYPE_LABEL = { stocks: "stock", funds: "fund", futures: "futures", forex: "forex", crypto: "crypto", indices: "index", bonds: "bond", economy: "economic", options: "options", datasets: "dataset", files: "stored file" };
+
+  // ------------------------------------------------------------------ the search library (jh-search-lib.js): every series, ranked, static files
+  var LIB_TAB = { s: "stocks", f: "funds", u: "futures", x: "forex", c: "crypto", i: "indices", b: "bonds", e: "economy", o: "options", d: "datasets" };
+  var TAB_LIB = {}; Object.keys(LIB_TAB).forEach(function (k) { TAB_LIB[LIB_TAB[k]] = k; });
+  var libP = null;
+  function loadLib() {
+    if (root.JHSearchLib) return Promise.resolve(root.JHSearchLib);
+    if (libP) return libP;
+    libP = new Promise(function (res) {
+      var d = root.document; if (!d || !d.createElement || !d.head) { res(null); return; }
+      var s = d.createElement("script"); s.src = "/jh-search-lib.js?v=20261214a"; s.async = true;
+      s.onload = function () { res(root.JHSearchLib || null); }; s.onerror = function () { libP = null; res(null); };
+      d.head.appendChild(s);
+    });
+    return libP;
+  }
+  function normLib(r) {
+    var tab = LIB_TAB[r.cat] || "economy", id = String(r.id), plain = id.indexOf(":") < 0;
+    var kind = r.cat === "d" ? "dataset" : (plain && /^[sfiuc]$/.test(r.cat)) || (plain && r.cat === "b" && id.charAt(0) === "^") ? "instrument" : "series";
+    var info = String(r.info || ""), parts = info.split(" · ");
+    return { id: id, sym: r.sym || id, name: r.name || id, kind: kind, cls0: tab, src: r.src || "", provider: id.indexOf("lib:") === 0 ? id.slice(4).split("/")[0] : (plain ? "" : id.split(":")[0].toLowerCase()),
+      freq: parts.length > 1 ? parts[0] : (/^\d{4}/.test(info) ? "" : info), last: /\d{4}-\d\d/.test(parts[parts.length - 1] || "") ? parts[parts.length - 1] : "", lib: true, rank: r.n, chartable: true };
+  }
 
   // ------------------------------------------------------------------ data sources
   var INSTR = null, instrLoading = null;
@@ -586,8 +617,22 @@
     S.loading = true; status("Searching every ticker, series, dataset and stored file…");
     if (!G || G.q !== q) G = { q: q, local: localInstruments(q, 10), server: [], alt: [], tv: [], catalog: catalogHits(q), wl: localWatch(q, expandQuery(q), 12), done: false };
     var alts = expandQuery(q); G.alts = alts;
-    var kind = S.tab === "economy" || S.tab === "bonds" ? "series" : (S.tab === "datasets" || S.tab === "files") ? "dataset" : "";
-    var a = symsearch(q, S.prov, kind, sig).then(function (d) {
+    var kind = S.tab === "economy" || S.tab === "bonds" || S.tab === "options" ? "series" : (S.tab === "datasets" || S.tab === "files") ? "dataset" : "";
+    var libDone = S.prov ? Promise.resolve(0) : loadLib().then(function (L) {
+      if (!L || seq !== S.seq) return 0;
+      return L.search(q, { cat: TAB_LIB[S.tab] || "", limit: 80 }).then(function (res) {
+        if (seq !== S.seq) return 0;
+        G.lib = (res.rows || []).map(normLib); G.libTotal = res.total; G.libCounts = res.counts || {};
+        render();
+        return G.lib.length;
+      });
+    }).catch(function () { return 0; });
+    // the deep lookups (directory, warehouse, TradingView) wait for a pause in typing once the library has answered well
+    var gate = Promise.race([libDone, new Promise(function (r) { setTimeout(function () { r(0); }, 450); })]).then(function (n) {
+      return n >= 25 ? new Promise(function (r) { setTimeout(r, 650); }) : null;
+    });
+    function later(fn) { return gate.then(function () { if (seq !== S.seq) throw { name: "AbortError" }; return fn(); }); }
+    var a = later(function () { return symsearch(q, S.prov, kind, sig); }).then(function (d) {
       if (seq !== S.seq) return;
       G.server = (d.rows || []).map(normServer);
       if (d.series_hits && d.series_hits.rows) G.server = d.series_hits.rows.map(normServer).concat(G.server);
@@ -598,13 +643,13 @@
       if (!d.failed) G.answered = true;          // the directory has spoken for this word: its rows replace the benchmark pin known here
       render();
     });
-    var b = (S.prov || kind) ? Promise.resolve() : tvsearch(q, sig).then(function (arr) {
+    var b = (S.prov || kind) ? Promise.resolve() : later(function () { return tvsearch(q, sig); }).then(function (arr) {
       if (seq !== S.seq) return;
       G.tv = arr.map(normTv); render();
     });
     // alternate phrasings / ticker spellings searched in parallel (aliases, BTC-USD → BTCUSD, ^VIX → VIX …)
     var c = Promise.all(alts.map(function (alt) {
-      return symsearch(alt, S.prov, kind, sig).then(function (d) {
+      return later(function () { return symsearch(alt, S.prov, kind, sig); }).then(function (d) {
         if (seq !== S.seq) return;
         var rows = (d.rows || []).map(normServer); if (d.series_hits && d.series_hits.rows) rows = d.series_hits.rows.map(normServer).concat(rows);
         var tick = tickerVariants(q).indexOf(alt) >= 0;
@@ -612,7 +657,7 @@
       }).catch(function () {});
     }));
     function cap(p, ms) { return Promise.race([p, new Promise(function (r) { setTimeout(r, ms); })]); }
-    Promise.all([cap(a, 9000), cap(b, 6000), cap(c, 7000)]).then(function () {
+    Promise.all([cap(a.catch(function () {}), 9000), cap(b.catch(function () {}), 6000), cap(c, 7000), cap(libDone, 4000)]).then(function () {
       if (seq !== S.seq) return;
       S.loading = false; G.done = true;
       // Nothing useful? Try the closest spelling ("Did you mean"), TradingView-style "Showing results for …".
@@ -649,15 +694,20 @@
     if (inline) server = server.concat(alt);
     var tickAlt = (G.alt || []).filter(function (r) { return r.viaTicker; });
     // a benchmark word leads with its index before the directory has answered (benchRows); never inside one provider's scope
-    var bench = S.prov || G.answered ? [] : benchRows(G.q);
-    bench.concat(server, G.local || [], G.wl || [], inline ? [] : tickAlt).forEach(function (r) {
+    var lib = S.prov ? [] : (G.lib || []);
+    function exactOf(r) {
       var s = String(r.sym || "").toUpperCase(), id = key(r), V = r.viaTicker ? String(r.via).toUpperCase() : Q;
       if (r.pinned || s === Q || id === Q || id.split(":").pop() === Q || r.viaTicker && (s === V || id === V || id.split(":").pop() === V)) exact.push(r);
-    });
+    }
+    var bench = S.prov || G.answered ? [] : benchRows(G.q);
+    bench.concat(server, G.local || [], G.wl || [], inline ? [] : tickAlt).forEach(exactOf);
+    lib.slice(0, 12).forEach(exactOf);
     exact.sort(function (a, b) { return (b.pinned ? 2 : 0) + (b.kind === "instrument" ? 1 : 0) - ((a.pinned ? 2 : 0) + (a.kind === "instrument" ? 1 : 0)); });
     exact.slice(0, 6).forEach(function (r) { push(r, "Best match"); });
     // 1b. everything already in the user's watchlists (TradingView imports + lists made here)
     (G.wl || []).forEach(function (r) { push(r, "In your watchlists"); });
+    // 1c. the search library: every series JustHodl holds, S&P 500 and well-known names first, then most used
+    lib.forEach(function (r) { push(r, "Top results"); });
     // 2. symbols (server order is authoritative; local fills gaps)
     server.filter(function (r) { return r.kind === "instrument"; }).forEach(function (r) { push(r, "Symbols"); });
     (G.local || []).forEach(function (r) { push(r, "Symbols"); });
@@ -899,6 +949,10 @@
   function pick(r, how) {
     if (!r) return;
     if (r.kind === "provider") { openProvider(r.slug, r.name); return; }
+    if (r.kind === "dataset" && r.lib) {
+      var lp = String(r.id).indexOf(":") > 0 ? String(r.id).split(":")[0].toLowerCase() : "instrument";
+      root.open("/library.html?p=" + encodeURIComponent(lp) + "&ds=" + encodeURIComponent(r.id), "_blank", "noopener"); return;
+    }
     if (r.kind === "dataset") {
       if (r.browse_provider && !r.browse) { openProvider(r.browse_provider, r.src); return; }
       if (r.browse) { S.prevView = S.view; if (S.view === "search") S.lastQ = S.q; openDataset(r); S.backTo = S.prevView; return; }
