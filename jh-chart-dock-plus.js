@@ -651,4 +651,12 @@
     s.async = true;
     (doc.head || doc.documentElement).appendChild(s);
   })();
+  // The data menu at the end of the search bar, and the Smart money, Filings and Watch tabs.
+  (function () {
+    if (doc.querySelector('script[src*="jh-chart-dock-more.js"]')) return;
+    var s = doc.createElement("script");
+    s.src = "/jh-chart-dock-more.js?v=1"; /* bump with each change of jh-chart-dock-more.js */
+    s.async = true;
+    (doc.head || doc.documentElement).appendChild(s);
+  })();
 })(typeof window !== "undefined" ? window : this);
