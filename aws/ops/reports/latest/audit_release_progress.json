@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-14T05:30:42.164327+00:00",
+  "observed_at": "2026-12-14T05:30:49.646585+00:00",
   "runs": [
     {
       "id": 49219125473,
@@ -378,17 +378,17 @@
             {
               "number": 25,
               "name": "Build complete producer-to-page data contracts",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-14T05:30:29Z",
-              "completed_at": null
+              "completed_at": "2026-12-14T05:30:38Z"
             },
             {
               "number": 26,
               "name": "Final built page syntax gate",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-14T05:30:38Z",
               "completed_at": null
             },
             {
