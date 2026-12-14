@@ -78,7 +78,7 @@ test('buttons are moved, never re-created, so the engine click handlers stay bou
 
 test('every entry in the TOP panel carries an orange colour tag', () => {
   assert.match(SIDE, /var ORANGE = "#ff8f1f";/);
-  assert.equal((SIDE.match(/setAttribute\("data-tag", "orange"\)/g) || []).length, 3, 'grouped, More and Pages slots');
+  assert.equal((SIDE.match(/setAttribute\("data-tag", "orange"\)/g) || []).length, 4, 'grouped, More, Pages and Spreads slots');
   assert.match(SIDE, /\.ds-slot>button::before,#jh-ds \.ds-slot>a::before\{[^"]*background:" \+ ORANGE/);
 });
 
@@ -107,5 +107,23 @@ test('search and chart icons share one line, the tabs sit on their own line unde
   assert.ok(SIDE.includes('t.id = "jh-tabs-tog"') && SIDE.includes('"jh-tabs-line"') && SIDE.includes('html.jh-notabs body #tabbar'));
   assert.ok(SIDE.includes('["chart-data-sources", "jh-imp-btn", "jh-ds-pro"]'), 'Data and File slots in the Pages group');
   assert.ok(SIDE.includes('place(file, "jh-imp-btn")'), 'the File button is moved, keeping its handler');
-  assert.ok(AIDESK.includes('/jh-chart-desk-side.js?v=6'), 'the loader address is bumped');
+  assert.ok(AIDESK.includes('/jh-chart-desk-side.js?v=7'), 'the loader address is bumped');
 });
+
+// Khalid, 2026-12-14 00:04 UTC: "Put all the different hear maps under TOP tab".
+test('every heat map sits in the first TOP group, the heat map pages included', () => {
+  const g = SIDE.slice(SIDE.indexOf('var GROUPS = ['), SIDE.indexOf('var HEAT_PAGES'));
+  const first = g.match(/\["Heat maps", \[([^\]]*)\]\]/);
+  assert.ok(first && g.indexOf('["Heat maps"') < g.indexOf('["Stocks"'), 'Heat maps is the first group');
+  for (const id of ['btn-heat', 'btn-rmap', 'btn-corm', 'btn-gmac', 'btn-gcyc', 'btn-data', 'hm-mmap', 'hm-ind', 'hm-xa', 'hm-sig', 'hm-cry']) {
+    assert.ok(first[1].includes('"' + id + '"'), id);
+    assert.equal(g.split('"' + id + '"').length, 2, id + ' is listed once');
+  }
+  for (const page of ['/market-map.html', '/heatmap.html', '/cross-asset.html', '/signal-orthogonality.html', '/crypto/index.html'])
+    assert.ok(fs.existsSync(path.join(__dirname, '..', page.replace(/^\//, ''))), page);
+});
+test('the TOP panel charts the ready-made spreads and ratios through the engine', () => {
+  assert.ok(SIDE.includes('section("Spreads and ratios", "spreads")') && SIDE.includes('root.jhFormulaPresets'));
+  assert.ok(SIDE.includes('new CustomEvent("jh-chart-open", { detail: { symbol: p[0] } })'));
+});
+

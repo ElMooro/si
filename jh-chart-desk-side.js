@@ -47,15 +47,25 @@
 
   // Groups follow the desktop app's menu sections. A desk the engine adds later and that is not listed here
   // still moves; it lands in "More desks", in the engine's order.
+  // Khalid (Dec 14, 00:04 UTC): "Put all the different hear maps under TOP tab". Every heat map and map desk is gathered in the
+  // first group, with the heat map pages that had no button on the chart (HEAT_PAGES below, each opens in a new tab).
   var GROUPS = [
-    ["Stocks", ["btn-ldr", "btn-str", "btn-heat", "btn-rmap", "btn-rsch", "btn-val", "btn-eva", "btn-svol", "btn-brd", "btn-rev", "btn-corm", "btn-etf"]],
+    ["Heat maps", ["btn-heat", "btn-rmap", "btn-corm", "btn-gmac", "btn-gcyc", "btn-data", "hm-mmap", "hm-ind", "hm-xa", "hm-sig", "hm-cry"]],
+    ["Stocks", ["btn-ldr", "btn-str", "btn-rsch", "btn-val", "btn-eva", "btn-svol", "btn-brd", "btn-rev", "btn-etf"]],
     ["Smart money and flows", ["btn-smfp", "btn-instm", "btn-13f", "btn-ins", "btn-flows", "btn-mflow", "btn-cot", "btn-ftd", "btn-brw", "btn-hbf"]],
     ["Marks on this chart", ["btn-acc", "btn-bot", "btn-dist"]],
     ["Setups", ["btn-snip", "btn-wysc", "btn-bc", "btn-capit", "btn-spr", "btn-nr", "btn-pump", "btn-opta"]],
-    ["Macro and economy", ["btn-macro", "btn-gcyc", "btn-grec", "btn-gmac", "btn-indc", "btn-mfg", "btn-unemp", "btn-data", "btn-cal"]],
+    ["Macro and economy", ["btn-macro", "btn-grec", "btn-indc", "btn-mfg", "btn-unemp", "btn-cal"]],
     ["Rates, credit and money", ["btn-bnd", "btn-auc", "btn-cbe", "btn-cbond", "btn-cds", "btn-bofa", "btn-sov", "btn-usd", "btn-soma", "btn-repo", "btn-plumb", "btn-liq", "btn-coc", "btn-can"]],
     ["World and trade", ["btn-gm", "btn-tic", "btn-bis", "btn-euro", "btn-geo", "btn-port", "btn-ptrd", "btn-twn", "btn-wsts", "btn-kor"]],
     ["Crypto and alerts", ["btn-cryp", "btn-alrt"]]
+  ];
+  var HEAT_PAGES = [
+    ["hm-mmap", "▦", "S&P 500 market map", "/market-map.html", "Every S&P 500 stock as a tile, sized by market value, coloured by the move"],
+    ["hm-ind", "▦", "Industry heat map", "/heatmap.html", "Industries and sectors by performance"],
+    ["hm-xa", "▦", "Cross-asset heat map", "/cross-asset.html", "Stocks, bonds, currencies and commodities side by side"],
+    ["hm-sig", "▦", "Signal correlation heat map", "/signal-orthogonality.html", "How alike the system's signals are"],
+    ["hm-cry", "▦", "Crypto heat map", "/crypto/", "Coins by move and size"]
   ];
   var GROUP_OF = {};
   GROUPS.forEach(function (g, i) { g[1].forEach(function (id) { GROUP_OF[id] = i; }); });
@@ -155,7 +165,31 @@
         grid.appendChild(slot);
       });
     });
+    HEAT_PAGES.forEach(function (h) {
+      var slot = body.querySelector('.ds-slot[data-slot="' + h[0] + '"]');
+      if (!slot) return;
+      var a = doc.createElement("a");
+      a.id = h[0]; a.href = h[3]; a.target = "_blank"; a.rel = "noopener"; a.title = h[4];
+      a.innerHTML = "<span class=g></span><span class=l></span>";
+      a.firstChild.textContent = h[1]; a.lastChild.textContent = h[2];
+      slot.appendChild(a);
+    });
     section("More desks", "more");
+    // Spread and formula charts (Dec 14): one tap charts a ready-made ratio or spread; any formula can be typed in the symbol search.
+    var fm = section("Spreads and ratios", "spreads").querySelector(".ds-grid");
+    (root.jhFormulaPresets || []).forEach(function (p, i) {
+      var slot = doc.createElement("div");
+      slot.className = "ds-slot";
+      slot.setAttribute("data-slot", "fm-" + i);
+      slot.setAttribute("data-tag", "orange");
+      var b = doc.createElement("button");
+      b.type = "button"; b.title = p[1] + " · type any formula in the symbol search, e.g. XLK/SPY or US10Y - US02Y";
+      b.innerHTML = "<span class=g>÷</span><span class=l></span>";
+      b.lastChild.textContent = p[0];
+      b.onclick = function () { root.dispatchEvent(new CustomEvent("jh-chart-open", { detail: { symbol: p[0] } })); };
+      slot.appendChild(b);
+      fm.appendChild(slot);
+    });
     var pages = section("Pages", "pages").querySelector(".ds-grid");
     ["chart-data-sources", "jh-imp-btn", "jh-ds-pro"].forEach(function (id) {
       var slot = doc.createElement("div");

@@ -374,6 +374,163 @@
     r.sort(function(a,b){ return a-b; });
     return r[Math.floor(r.length/2)]<=0.03;
   }
+  /* 2026-12-14 spread and formula charts (Khalid's standing ask for pro features like Bloomberg's): XLK/SPY, US10Y - US02Y, (XLY/XLP)*100.
+     Each leg loads on its own route, bars line up on the same time (the same day on daily and longer intervals), and every price field
+     is worked out from the same field of each leg, so a ratio keeps real candles. Volume is not made up for a formula.
+     A minus sign needs spaces around it (BRK-B stays one ticker), or start with "=" to make every sign an operator. */
+  var FM_FX=" USD EUR JPY GBP CHF AUD CAD NZD CNY CNH HKD SGD SEK NOK DKK MXN BRL INR KRW ZAR TRY PLN ";
+  var FM_PRESETS=[
+    ["XLK/SPY","Technology vs the S&P 500"],["SMH/SPY","Semiconductors vs the S&P 500"],["RSP/SPY","Equal weight vs cap weight S&P 500 (breadth)"],
+    ["IWM/SPY","Small caps vs large caps"],["QQQ/SPY","Nasdaq 100 vs the S&P 500"],["XLY/XLP","Discretionary vs staples (risk appetite)"],
+    ["SPHB/SPLV","High beta vs low volatility"],["HYG/IEF","High yield bonds vs Treasuries (credit appetite)"],["SPY/TLT","Stocks vs long Treasuries"],
+    ["CPER/GLD","Copper vs gold (growth vs fear)"],["GLD/SLV","Gold vs silver"],["ETHUSDT/BTCUSDT","Ether vs Bitcoin"],
+    ["US10Y - US02Y","10-year minus 2-year Treasury yield (the curve)"],["US30Y - US05Y","30-year minus 5-year Treasury yield"]
+  ];
+  function fmLex(s, explicit){
+    var out=[], i=0, m, rest;
+    s=String(s||"");
+    while(i<s.length){
+      var ch=s.charAt(i);
+      if(/\s/.test(ch)){ i++; continue; }
+      if("+-*/()".indexOf(ch)>=0){ out.push({op:ch}); i++; continue; }
+      rest=s.slice(i);
+      m=/^[0-9]+(?:\.[0-9]+)?(?![A-Za-z0-9_.^=!:$&])/.exec(rest);
+      if(m){ out.push({num:+m[0]}); i+=m[0].length; continue; }
+      m=(explicit?/^[A-Za-z0-9_.^=!:$&]+/:/^[A-Za-z0-9_.^=!:$&]+(?:-[A-Za-z0-9_.^=!:$&]+)*/).exec(rest);
+      if(!m) return null;
+      out.push({sym:m[0]}); i+=m[0].length;
+    }
+    return out;
+  }
+  function fmParse(text){
+    var t=String(text||"").trim(), explicit=t.charAt(0)==="=";
+    if(explicit) t=t.slice(1).trim();
+    if(!t || t.length>160) return null;
+    var toks=fmLex(t, explicit);
+    if(!toks || !toks.length) return null;
+    var p=0, legs=[], ops=0;
+    function peek(){ return toks[p]; }
+    function expr(){
+      var a=term();
+      while(a && peek() && (peek().op==="+" || peek().op==="-")){ var o=toks[p++].op, b=term(); if(!b) return null; a={o:o,a:a,b:b}; ops++; }
+      return a;
+    }
+    function term(){
+      var a=unary();
+      while(a && peek() && (peek().op==="*" || peek().op==="/")){ var o=toks[p++].op, b=unary(); if(!b) return null; a={o:o,a:a,b:b}; ops++; }
+      return a;
+    }
+    function unary(){
+      var k=peek();
+      if(k && k.op==="-"){ p++; var u=unary(); return u?{u:u}:null; }
+      return prim();
+    }
+    function prim(){
+      var k=toks[p++];
+      if(!k) return null;
+      if(k.num!=null) return {n:k.num};
+      if(k.sym){ var s=k.sym.indexOf(":")>=0?k.sym:k.sym.toUpperCase(); if(legs.indexOf(s)<0) legs.push(s); return {s:s}; }
+      if(k.op==="("){ var e=expr(), c=toks[p++]; return e && c && c.op===")" ? e : null; }
+      return null;
+    }
+    var tree=expr();
+    if(!tree || p!==toks.length || !ops || !legs.length || legs.length>8) return null;
+    return {tree:tree, legs:legs, explicit:explicit};
+  }
+  function fmIs(s){
+    s=String(s||"").trim();
+    if(!s || s.length>160 || !/[\/*+()=]|\s-\s/.test(s)) return false;
+    if(s.charAt(0)!=="="){
+      if(!/[\/*+()]/.test(s) && !/\s-\s/.test(s)) return false;
+      if(!/\s/.test(s)){
+        if(s.indexOf(":")>=0) return false; /* a provider id keeps its own slashes; spaces around the sign make it a formula */
+        var fx=/^([A-Za-z]{3})\/([A-Za-z]{3})$/.exec(s);
+        if(fx && FM_FX.indexOf(" "+fx[1].toUpperCase()+" ")>=0 && FM_FX.indexOf(" "+fx[2].toUpperCase()+" ")>=0) return false;
+      }
+    }
+    return !!fmParse(s);
+  }
+  function fmText(node, spaced){
+    if(node.n!=null) return String(node.n);
+    if(node.s) return node.s;
+    if(node.u) return "-"+fmWrap(node.u, 3, spaced);
+    var pr=(node.o==="+" || node.o==="-")?1:2, sp=(pr===1 || spaced)?" ":"";
+    return fmWrap(node.a, pr, spaced)+sp+node.o+sp+fmWrap(node.b, pr+((node.o==="-" || node.o==="/")?0.5:0), spaced);
+  }
+  function fmWrap(node, min, spaced){
+    var pr=node.o?((node.o==="+" || node.o==="-")?1:2):9, t=fmText(node, spaced);
+    return pr<min?"("+t+")":t;
+  }
+  function fmNorm(s){
+    var f=fmParse(s);
+    if(!f) return String(s||"").trim();
+    var spaced=f.legs.some(function(l){ return l.indexOf(":")>=0; });
+    return fmText(f.tree, spaced);
+  }
+  function fmEval(node, get){
+    if(node.n!=null) return node.n;
+    if(node.s) return get(node.s);
+    if(node.u) return -fmEval(node.u, get);
+    var a=fmEval(node.a, get), b=fmEval(node.b, get);
+    return node.o==="+"?a+b:node.o==="-"?a-b:node.o==="*"?a*b:a/b;
+  }
+  function fmKey(t, intraday){
+    if(typeof t==="number") return intraday?String(t):new Date(t*1000).toISOString().slice(0,10);
+    if(t && typeof t==="object" && t.year) return t.year+"-"+String(t.month).padStart(2,"0")+"-"+String(t.day).padStart(2,"0");
+    return String(t).slice(0,10);
+  }
+  function fmCombine(f, sets, intraday){
+    var maps=f.legs.map(function(leg, i){
+      var m=new Map();
+      (sets[i]||[]).forEach(function(b){ if(b && typeof b.close==="number" && isFinite(b.close)) m.set(fmKey(b.time, intraday), b); });
+      return m;
+    });
+    var out=[], seen={};
+    (sets[0]||[]).forEach(function(b0){
+      if(!b0) return;
+      var k=fmKey(b0.time, intraday), row=[], i;
+      if(seen[k]) return;
+      for(i=0;i<maps.length;i++){ var b=maps[i].get(k); if(!b) return; row.push(b); }
+      function field(name){
+        return fmEval(f.tree, function(s){ var b=row[f.legs.indexOf(s)], v=b[name]; return (typeof v==="number" && isFinite(v))?v:b.close; });
+      }
+      var o=field("open"), h=field("high"), l=field("low"), c=field("close");
+      if(!(isFinite(o) && isFinite(h) && isFinite(l) && isFinite(c))) return;
+      seen[k]=1;
+      out.push({time:maps[0].get(k).time, open:o, high:Math.max(o,h,l,c), low:Math.min(o,h,l,c), close:c, volume:null});
+    });
+    return out;
+  }
+  async function formulaBars(sym, tfId, quiet){
+    var f=fmParse(sym);
+    if(!f) return [];
+    var sets=await Promise.all(f.legs.map(function(leg){ return Promise.resolve(klines(leg, tfId, true)).catch(function(){ return []; }); }));
+    var intraday=!/^(1d|2d|3d|5d|1w|2w|1M|3M)$/.test(spec(tfId)[0]);
+    var d=fmCombine(f, sets, intraday);
+    var src="Formula "+fmNorm(sym)+" · "+f.legs.map(function(leg, i){
+      var ev=sets[i] && sets[i].length ? barEvidence.get(sets[i]) : null;
+      return leg+": "+(sets[i] && sets[i].length ? ((ev && ev.source) || "loaded") : "no bars");
+    }).join(" · ")+" · bars kept only where every leg has one; no volume for a formula";
+    if(!quiet) lastSource=src;
+    if(d.length<8) return [];
+    return identifyBars(d, sym, tfId, src);
+  }
+  window.addEventListener("jh-chart-open", function(e){
+    var s=e && e.detail && e.detail.symbol;
+    if(s) goSymbol(String(s), "chart");
+  });
+  /* Khalid, Dec 14: "when i add any indicator it should pull under volume so i can close it" -- the legend lists drawings too
+     (jh-chart-legend-plus.js), so it needs a handle on them; and the TOP panel lists the ready-made spreads. */
+  window.jhFormulaPresets=FM_PRESETS;
+  window.jhRenderLegend=function(){ try{ renderLegend(null); }catch(e){} };
+  window.jhDrawApi={
+    list:function(){ return drawings.map(function(d){ return {id:d.id, name:toolName(d.kind), color:d.color||"", hide:!!d.hide}; }); },
+    toggle:function(id){ var d=drawings.filter(function(x){ return x.id===id; })[0]; if(!d) return; d.hide=!d.hide; saveDraw(); drawSVG(); try{ renderObj(); }catch(e){} },
+    remove:function(id){ if(lockDraw){ toast("Drawings locked"); return; } drawings=drawings.filter(function(x){ return x.id!==id; }); if(selDraw===id) selDraw=null; saveDraw(); drawSVG(); try{ renderProps(); renderObj(); }catch(e){} }
+  };
+  klines=(function(orig){ return function(sym, tfId, quiet){ return fmIs(sym) ? formulaBars(sym, tfId, quiet) : orig.apply(this, arguments); }; })(klines);
+  goSymbol=(function(orig){ return function(s){ if(!fmIs(s)) return orig.apply(this, arguments); var cat=window.JHChartCatalog, g=cat&&cat.go; if(g) cat.go=function(){ return false; }; try{ return orig.apply(this, arguments); } finally { if(g) cat.go=g; } }; })(goSymbol);
+  chartId=(function(orig){ return function(s){ var t=String(s||"").trim(); return fmIs(t) ? fmNorm(t) : orig.apply(this, arguments); }; })(chartId);
   function resolveSym(raw, classificationOnly){
     var orig=String(raw||"").trim();
     if(window.JHChartCatalog && window.JHChartCatalog.isWarehouse && window.JHChartCatalog.isWarehouse(orig) && !/^(CQ|CISS|DESK|DATA):/i.test(orig)){
@@ -2494,7 +2651,7 @@
       var hs=new URLSearchParams(String(location.hash||"").replace(/^#/,""));
       function pick(k){ return qs.get(k) || hs.get(k); }
       var s=pick("s")||pick("symbol");
-      if(s) active=observationId(s)?String(s):String(s).toUpperCase();
+      if(s) active=(typeof fmIs==="function")&&fmIs(s)?fmNorm(s):observationId(s)?String(s):String(s).toUpperCase();
       if(pick("tf")) tf=pick("tf");
       if(pick("k")) kind=pick("k");
       if(pick("m")) mode=pick("m");
@@ -2648,6 +2805,7 @@
     return roundBars(sanitizeBars(rows||[]));
   }
   function observationId(sym){
+    if((typeof fmIs==="function")&&fmIs(sym))return false;
     if(/^CQ:|^CISS:/i.test(String(sym||"")))return true;
     if((!window.JHChartCatalog||typeof window.JHChartCatalog.isWarehouse!=="function")&&/^[^:]+:/.test(String(sym||""))&&!/^(NASDAQ|NYSE|AMEX|ARCA|CBOE|TVC|BINANCE|INDEX|FX|CRYPTO|CME|COMEX|NYMEX|OTC|BATS|IEX|OPRA):/i.test(String(sym)))return true;
     var resolved=resolveSym(sym,true);
@@ -4402,7 +4560,7 @@ else if(o.id==="rvol"){
     var gen=++loadGen;
     var want=active, wantTf=tf;
     var previousFrame=barEvidence.get(lastBars);
-    if(observationId(want) || previousFrame&&previousFrame.observations || String(want).indexOf(":")>=0&&(!previousFrame||previousFrame.symbol!==want))clearObservationFrame("Loading identified observations for "+want);
+    if(observationId(want) || previousFrame&&previousFrame.observations || !(typeof fmIs==="function"&&fmIs(want))&&String(want).indexOf(":")>=0&&(!previousFrame||previousFrame.symbol!==want))clearObservationFrame("Loading identified observations for "+want);
     preserveView=false;
     try{
       var d=await klines(want, wantTf);
@@ -6607,6 +6765,7 @@ else if(o.id==="rvol"){
   }
   function submitSsSearch(dest){
     var row=ssSel>=0 ? ssRows[ssSel] : null;
+    if(!row){ var typed=(document.getElementById("ssin")||{}).value||""; if((typeof fmIs==="function")&&fmIs(typed)) row={s:fmNorm(typed)}; }
     if(row) goSymbol(row.s,dest||"chart");
     else toast("Choose a specific result with the arrow keys and Enter, or click a row.");
   }
@@ -6707,6 +6866,9 @@ else if(o.id==="rvol"){
       if(ssTab==="lists") extra=extra||"";
       rows.push({s:full, watchId:watchId||s, name:name||"", extra:extra||"", type:type||cls});
     }
+    if((typeof fmIs==="function")&&fmIs(q)) push(fmNorm(q), "Chart this formula", "spread or ratio · each leg from its own source", "formula", true);
+    else { var dash=/^([A-Z0-9^]{2,})-([A-Z0-9^]{2,})$/i.exec(q); if(dash && typeof fmIs==="function" && FM_FX.indexOf(" "+dash[2].toUpperCase()+" ")<0 && (typeof fmIs==="function")&&fmIs(dash[1]+" - "+dash[2])) push(fmNorm(dash[1]+" - "+dash[2]), "Chart as a spread", "first minus second", "formula", true); }
+    if(typeof FM_PRESETS!=="undefined"&&/^=|spread|ratio|formula/i.test(q)) FM_PRESETS.forEach(function(fp){ push(fp[0], fp[1], "spread / ratio", "formula", true); });
     aliasHits(q).forEach(function(a){ push(a.s, a.name, a.extra||"best match", a.type, true); });
     if(window.JHChartCatalog && window.JHChartCatalog.suggest){
       window.JHChartCatalog.suggest(q, 16).forEach(function(a){
@@ -7861,7 +8023,7 @@ else if(o.id==="rvol"){
       function pick(k){ return qs.get(k) || hs.get(k); }
       var s=pick("s")||pick("symbol");
       if(!s && !pick("tf") && !pick("k") && !pick("m")) return;
-      if(s) active=observationId(s)?String(s):String(s).toUpperCase();
+      if(s) active=(typeof fmIs==="function")&&fmIs(s)?fmNorm(s):observationId(s)?String(s):String(s).toUpperCase();
       if(pick("tf")) tf=pick("tf");
       if(pick("k")) kind=pick("k");
       if(pick("m")) mode=pick("m");

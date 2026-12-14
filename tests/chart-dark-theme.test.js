@@ -83,7 +83,7 @@ test('chart.html asks for the new engine and the page chrome follows the black t
 test('the ledger takes this layer off first: what stood before is the chart as the reversal-views layer left it', () => {
   const below = require('./fixtures/chart-reversal-views/pairs.json');
   for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
-    assert.equal(sha(raw), LAYER[f].after, f);
+    assert.equal(sha(ledger.peelFormula(raw, f)), LAYER[f].after, f);   // the formula layer (2026-12-14) sits on top
     const before = ledger.peelDarkTheme(raw, f);
     assert.equal(sha(before), LAYER[f].before, f);
     assert.ok(!before.includes('function cnd(') && !before.includes('&dk='), f);

@@ -77,7 +77,7 @@
     if (root.__jhDeskSide) return;
     if (document.querySelector('script[src*="jh-chart-desk-side.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/jh-chart-desk-side.js?v=6"; /* bump with each change of jh-chart-desk-side.js */
+    s.src = "/jh-chart-desk-side.js?v=7"; /* bump with each change of jh-chart-desk-side.js */
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }
@@ -110,6 +110,23 @@
     if (document.querySelector('script[src*="jh-chart-look.js"]')) return;
     var s = document.createElement("script");
     s.src = "/jh-chart-look.js?v=1"; /* bump with each change of jh-chart-look.js */
+    s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})(typeof window !== "undefined" ? window : this);
+/* Legend under Volume with hide and close for every indicator and drawing, and no crosshair readout line across the plot
+   (2026-12-14, Khalid: "Remove that line tahat says 2026-06-15 etc also when i add any indicator it should pull under volume so i can
+   close it"). See jh-chart-legend-plus.js. */
+(function (root) {
+  if (!root || !root.document || root.__jhLegendPlusBoot) return;
+  root.__jhLegendPlusBoot = true;
+  function go() {
+    if (root.__jhLegendPlus) return;
+    if (document.querySelector('script[src*="jh-chart-legend-plus.js"]')) return;
+    var s = document.createElement("script");
+    s.src = "/jh-chart-legend-plus.js?v=1"; /* bump with each change of jh-chart-legend-plus.js */
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }
