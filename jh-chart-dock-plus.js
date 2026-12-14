@@ -16,6 +16,10 @@
  *     worked out shows a dash.
  *   - Khalid (same message): "on the top bars where ages open..if any tab is a chart it should show price and performance". Chart tabs
  *     already carry price and today's change; each also gets 1M and YTD, with 1W, 3M and 1Y on hover.
+ *   - Khalid (Dec 14 2026, 02:41 UTC): "At the bottom bar next to Overview you should add financials ... another tab called visuals
+ *     ... Institutional ... industry etf and add whatever other tab you deem necessary". Financials comes back on the row, and
+ *     jh-chart-dock-research.js (loaded from here) adds Financials, Visuals, Valuation, Institutional, Industry ETF and Peers as tabs of
+ *     this same panel through root.jhDockPlus.add(). The panel is wider and its left edge drags to resize (saved in jh-dp-width).
  * No change to chart.html or the engine's dock code. Loaded by jh-chart-ai-desk.js.
  */
 (function (root) {
@@ -24,8 +28,9 @@
   root.__jhDockPlus = true;
   var doc = root.document;
   var UP = "#089981", DN = "#f23645";
-  var DROP = ["screen", "trade", "test", "fin", "notes", "keys"];
+  var DROP = ["screen", "trade", "test", "notes", "keys"]; // "fin" (Financials) came back on Dec 14
   var MINE = { over: "Overview", season: "Season", corr: "Corr" };
+  var ORDER = ["over", "season", "corr"], EXTRA = {}; // tabs other scripts add: EXTRA[key] = { label, render(sym, api) -> html or Promise }
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
   var SECTOR_ETF = { "Technology": "XLK", "Information Technology": "XLK", "Financial Services": "XLF", "Financials": "XLF", "Healthcare": "XLV",
@@ -39,8 +44,10 @@
   css.id = "jh-dock-plus-css";
   css.textContent =
     DROP.map(function (d) { return "#dtabs>button[data-d=" + d + "]"; }).join(",") + "{display:none!important}" +
-    "#jh-dp{flex:none;width:460px;max-width:48vw;display:none;flex-direction:column;min-height:0;border-left:1px solid var(--line,#12110C);" +
+    "#jh-dp{flex:none;width:560px;min-width:340px;max-width:75vw;display:none;flex-direction:column;min-height:0;border-left:1px solid var(--line,#12110C);position:relative;" +
       "background:var(--bg,#000);color:var(--fg,#b5ad99);font-size:12px}" +
+    "#jh-dp .dp-grip{position:absolute;left:-3px;top:0;bottom:0;width:6px;cursor:col-resize;z-index:3}#jh-dp .dp-grip:hover{background:rgba(240,180,41,.25)}" +
+    "#jh-dp .dp-hd{flex-wrap:wrap}" +
     "#jh-dp.on{display:flex}" +
     "#jh-dp .dp-hd{display:flex;align-items:center;gap:4px;padding:6px 8px;border-bottom:1px solid var(--line,#12110C)}" +
     "#jh-dp .dp-hd button{height:26px;padding:0 10px;border-radius:4px;background:none;border:0;color:var(--mut,#6a6455);cursor:pointer;font:inherit;font-size:12px}" +
@@ -431,8 +438,10 @@
     panel = doc.createElement("section");
     panel.id = "jh-dp";
     panel.setAttribute("aria-label", "Overview, season and correlation");
-    panel.innerHTML = "<div class=dp-hd><button type=button data-t=over>Overview</button><button type=button data-t=season>Season</button>" +
-      "<button type=button data-t=corr>Corr</button><b></b><button type=button class=dp-x title='Close (Esc)' aria-label=Close>×</button></div><div class=dp-body></div>";
+    panel.innerHTML = "<div class=dp-grip title='Drag to resize'></div><div class=dp-hd>" + ORDER.map(function (k) { return "<button type=button data-t=" + k + ">" + esc(MINE[k]) + "</button>"; }).join("") +
+      "<b></b><button type=button class=dp-x title='Close (Esc)' aria-label=Close>×</button></div><div class=dp-body></div>";
+    try { var w0 = +root.localStorage.getItem("jh-dp-width"); if (w0 >= 340) panel.style.width = w0 + "px"; } catch (e) {}
+    grip(panel.querySelector(".dp-grip"));
     body = panel.querySelector(".dp-body");
     title = panel.querySelector(".dp-hd b");
     panel.querySelectorAll("[data-t]").forEach(function (b) { b.onclick = function () { open(b.getAttribute("data-t")); }; });
@@ -441,6 +450,44 @@
     return panel;
   }
   function resize() { try { root.dispatchEvent(new Event("resize")); } catch (e) {} }
+  function grip(g) {
+    if (!g) return;
+    g.addEventListener("mousedown", function (e) {
+      e.preventDefault();
+      var x0 = e.clientX, w0 = panel.getBoundingClientRect().width;
+      function mv(ev) { var w = Math.max(340, Math.min(root.innerWidth * 0.75, w0 + (x0 - ev.clientX))); panel.style.width = Math.round(w) + "px"; resize(); }
+      function up() { doc.removeEventListener("mousemove", mv); doc.removeEventListener("mouseup", up); try { root.localStorage.setItem("jh-dp-width", String(parseInt(panel.style.width, 10))); } catch (e2) {} }
+      doc.addEventListener("mousemove", mv); doc.addEventListener("mouseup", up);
+    });
+  }
+  // Buttons for added tabs sit on the row under the chart right after Overview, in ORDER; the engine redraws that row, so they are
+  // put back whenever they go missing. Financials is the engine's own button (data-d=fin), shown again and caught here.
+  function ensureButtons() {
+    var row = doc.getElementById("dtabs");
+    if (!row) return;
+    var prev = row.querySelector("button[data-d=over]");
+    if (!prev) return;
+    ORDER.forEach(function (k) {
+      if (!EXTRA[k]) { if (k === "over") return; var own = row.querySelector("button[data-d=" + k + "]"); if (own) prev = own; return; }
+      var b = row.querySelector("button[data-d=" + k + "]");
+      if (!b) { b = doc.createElement("button"); b.setAttribute("data-d", k); b.setAttribute("data-dp-extra", "1"); b.textContent = EXTRA[k].label; }
+      if (b.previousElementSibling !== prev) prev.parentNode.insertBefore(b, prev.nextSibling);
+      prev = b;
+    });
+  }
+  function add(key, label, render, after) {
+    if (!key || typeof render !== "function") return;
+    MINE[key] = label;
+    EXTRA[key] = { label: label, render: render };
+    var i = ORDER.indexOf(key);
+    if (i >= 0) ORDER.splice(i, 1);
+    var at = ORDER.indexOf(after || "over");
+    ORDER.splice(at < 0 ? ORDER.length : at + 1, 0, key);
+    if (panel) { var hd = panel.querySelector(".dp-hd"); if (hd) { var old = hd.querySelectorAll("[data-t]"); old.forEach(function (b) { b.remove(); });
+      var ref = hd.querySelector("b"); ORDER.forEach(function (k) { var b = doc.createElement("button"); b.type = "button"; b.setAttribute("data-t", k); b.textContent = MINE[k];
+        b.onclick = function () { open(k); }; hd.insertBefore(b, ref); }); } mark(); }
+    ensureButtons();
+  }
   function mark() {
     doc.querySelectorAll("#dtabs>button[data-d]").forEach(function (b) {
       var d = b.getAttribute("data-d");
@@ -465,11 +512,26 @@
   }
   function draw(force) {
     if (!panel || !panel.classList.contains("on")) return;
-    var sym = activeSym(), key = tab + "|" + sym;
+    var sym = activeSym(), key = tab + "|" + sym + "|" + (EXTRA[tab] ? EXTRA[tab].v || 0 : 0);
     if (!force && key === drawnFor) return;
     drawnFor = key;
     var my = ++gen;
     title.textContent = sym;
+    if (EXTRA[tab]) { // an added tab: when only a toggle changed, keep the old view (dimmed) and the scroll until the new one is ready
+      var keep = body.scrollTop, same = EXTRA[tab].lastSym === sym && EXTRA[tab].lastTab === true && body.getAttribute("data-dp-tab") === tab;
+      if (same) Array.prototype.forEach.call(body.children, function (c) { c.style.opacity = ".55"; });
+      else body.innerHTML = "<div class=note>Loading " + esc(EXTRA[tab].label) + " for " + esc(sym) + "…</div>";
+      body.setAttribute("data-dp-tab", tab);
+      Object.keys(EXTRA).forEach(function (k) { EXTRA[k].lastTab = k === tab; });
+      EXTRA[tab].lastSym = sym;
+      Promise.resolve().then(function () { return EXTRA[tab].render(sym, api, function () { return my === gen; }); }).then(function (html) {
+        if (my !== gen || html == null) return;
+        body.innerHTML = html;
+        if (same) body.scrollTop = keep;
+      }).catch(function (e) { if (my === gen) body.innerHTML = "<div class=note>Could not draw this for " + esc(sym) + ": " + esc(e && e.message || e) + "</div>"; });
+      return;
+    }
+    body.removeAttribute("data-dp-tab");
     body.innerHTML = "<div class=note>Loading daily bars for " + esc(sym) + "…</div>";
     if (!root.jhKlines) { body.innerHTML = "<div class=note>The chart engine has not finished loading. Try again in a moment.</div>"; return; }
     bars(sym).then(function (d) {
@@ -544,6 +606,20 @@
   tcss.textContent = "#tabs .tab em.tperf{font-style:normal;font-size:10px;margin-left:4px;opacity:.9}#tabs .tab em.tperf i{font-style:normal}" +
     "#tabs .tab em.tperf i.jup{color:" + UP + "!important}#tabs .tab em.tperf i.jdn{color:" + DN + "!important}";
   (doc.head || doc.documentElement).appendChild(tcss);
-  setInterval(function () { draw(false); mark(); tabPerf(); }, 1000);
-  root.jhDockPlus = { open: open, close: close };
+  setInterval(function () { draw(false); mark(); tabPerf(); ensureButtons(); }, 1000);
+  try { new root.MutationObserver(function () { ensureButtons(); }).observe(doc.getElementById("dock") || doc.body, { childList: true, subtree: true }); } catch (e) {}
+  // redraw(): an added tab changed its own view (a toggle) and wants to be drawn again, keeping the scroll place.
+  function redraw(key) { if (EXTRA[key]) EXTRA[key].v = (EXTRA[key].v || 0) + 1; draw(false); }
+  var api = { bars: bars, engineDoc: engineDoc, esc: esc, fin: fin, pct: pct, cls: cls, px: px, big: big, day: day, cell: cell, heat: heat, spark: spark,
+    dailyRets: dailyRets, paired: paired, pearson: pearson, stdev: stdev, mean: mean, retSince: retSince, closeOn: closeOn, maxDD: maxDD,
+    redraw: redraw, body: function () { return body; }, UP: UP, DN: DN };
+  root.jhDockPlus = { open: open, close: close, add: add, redraw: redraw, api: api, current: function () { return panel && panel.classList.contains("on") ? tab : ""; } };
+  // The research tabs (Financials, Visuals, Valuation, Institutional, Industry ETF, Peers).
+  (function () {
+    if (doc.querySelector('script[src*="jh-chart-dock-research.js"]')) return;
+    var s = doc.createElement("script");
+    s.src = "/jh-chart-dock-research.js?v=1"; /* bump with each change of jh-chart-dock-research.js */
+    s.async = true;
+    (doc.head || doc.documentElement).appendChild(s);
+  })();
 })(typeof window !== "undefined" ? window : this);

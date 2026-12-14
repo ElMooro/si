@@ -10,8 +10,8 @@ const path = require('node:path');
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
 const DP = read('jh-chart-dock-plus.js'), AIDESK = read('jh-chart-ai-desk.js'), ENGINE = read('jh-chart-engine.js'), HTML = read('chart.html');
 
-test('the row under the chart drops Stock Screener, Trading Panel, Strategy Tester, Financials, Pine Editor and Hotkeys', () => {
-  ['screen', 'trade', 'test', 'fin', 'notes', 'keys'].forEach((d) => assert.ok(DP.includes('"' + d + '"'), d));
+test('the row under the chart drops Stock Screener, Trading Panel, Strategy Tester, Pine Editor and Hotkeys (Financials came back Dec 14)', () => {
+  ['screen', 'trade', 'test', 'notes', 'keys'].forEach((d) => assert.ok(DP.includes('"' + d + '"'), d));
   assert.ok(DP.includes('return "#dtabs>button[data-d=" + d + "]"; }).join(",") + "{display:none!important}"'));
   assert.ok(!/data-d=over\]|data-d=season\]|data-d=corr\]/.test(DP.split('display:none')[0]), 'Overview, Season, Corr stay');
   assert.ok(ENGINE.includes('tabs.innerHTML="<span id=rngbar></span>"'), 'the ranges row is the engine\'s own and stays');
@@ -30,7 +30,7 @@ test('the panel works from real daily bars and the published smart money documen
   assert.ok(!/Math\.random/.test(DP), 'no made-up numbers');
 });
 test('a small loader brings it in', () => {
-  assert.ok(AIDESK.includes('s.src = "/jh-chart-dock-plus.js?v=3";'));
+  assert.ok(AIDESK.includes('s.src = "/jh-chart-dock-plus.js?v=4";'));
 });
 test('grid lines are off by default, saved choices from before this change are reset once, borders stay', () => {
   assert.ok(ENGINE.includes('layout=1, gridOn=false,'));

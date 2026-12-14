@@ -1,0 +1,852 @@
+/* jh-chart-dock-research.js -- jh-reskin-skip (keeps the chart's own green and red) -- research tabs for the panel beside the chart.
+ *
+ * Khalid (Dec 14 2026, 02:41 UTC): "At the bottom bar next to Overview you should add financials which would pull all financials once
+ * we click on it. And you should ads another tab called visuals which would turn all financials and different metrics such as p/e p/s
+ * etc into visuals for easy data processing. Also you have a way to compare the stock price historically tonits financials and metrics
+ * abd also add another tab called Institutional which would show etfs inflows and outflows, 13f filings correspondingnto this stock .
+ * And aother tab for industry etf and add whatever other tab you deem necessary to analyze that stock perfectly and its industry etf.
+ * Also make sure you have beta. In all the different etfs make sure you clearly post its leaders"
+ *
+ * Tabs added to the panel of jh-chart-dock-plus.js (root.jhDockPlus.add), in this order after Overview:
+ *   Financials     every statement line the company filed (income, balance sheet, cash flow, ratios), by year or by quarter, with a
+ *                  trailing-twelve-months column; values or growth.
+ *   Visuals        price against earnings / sales / cash flow / book per share since the filings start, how much of the move came
+ *                  from the business and how much from the multiple, P/E P/S P/B P/FCF and dividend yield history with their medians,
+ *                  and every financial line as a chart.
+ *   Valuation      today's multiples against the stock's own 5 and 10 years (median and where today ranks), its industry and the
+ *                  S&P 500.
+ *   Institutional  13F managers (holders, buyers, sellers, quarters) and the US-listed ETFs that hold it, with each fund's money in
+ *                  or out and its leaders; ETF money into the stock worked out from the funds' flows times its weight.
+ *   Industry ETF   the fund that follows its industry (or any fund that holds it): beta and correlation both ways, returns side by
+ *                  side, relative strength, the fund's daily money in and out, its largest holdings with the industry leaders marked,
+ *                  and which holdings lead and lag this month.
+ *   Peers          its rank in the industry, the industry's largest companies side by side with the industry average and the
+ *                  S&P 500, the scorecard stock against its fund, and a year of returns against each peer.
+ *
+ * Data, all already published by the system (nothing asked of a paid source, nothing made up; a figure that cannot be worked out is
+ * a dash):
+ *   /data/warm/fundamentals-history/t/<T>.json.gz   the company's own SEC filings (justhodl-fundamentals-history)
+ *   /data/stock-compare/t/<T>.json                  industry, fund, peers, industry and S&P 500 averages (justhodl-stock-compare)
+ *   /data/institutions/t/<T>.json                   13F managers (justhodl-institutions)
+ *   /data/etf-universe/s/<T>.json, f/<FUND>.json    ETFs holding a stock, a fund's flows and holdings (justhodl-etf-universe)
+ *   /data/stock-order.json                          the industry leaders (justhodl-leaders)
+ *   daily bars from the chart engine (window.jhKlines) through jh-chart-dock-plus.js
+ */
+(function (root) {
+  "use strict";
+  if (!root || !root.document || root.__jhDockResearch) return;
+  root.__jhDockResearch = true;
+  var doc = root.document;
+  var UP = "#089981", DN = "#f23645", AMB = "#F0B429", GREY = "#8a836f", MUT = "#6a6455", LINE = "#2B2820";
+  var INK = ["#F0B429", "#4ea1ff", "#c678dd", "#56b6c2", "#98c379", "#e06c75", "#d19a66", "#8a836f"];
+  var SECTOR_ETF = { "Technology": "XLK", "Financial Services": "XLF", "Healthcare": "XLV", "Energy": "XLE", "Industrials": "XLI",
+    "Consumer Cyclical": "XLY", "Consumer Defensive": "XLP", "Utilities": "XLU", "Real Estate": "XLRE", "Basic Materials": "XLB",
+    "Communication Services": "XLC" };
+  var DASH = "—", MINUS = "−";
+
+  // ---------------------------------------------------------------- small pure helpers (exported for the tests)
+  function fin(v) { return typeof v === "number" && isFinite(v); }
+  function esc(v) { return String(v == null ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;"); }
+  function sign(v, s) { return (v < 0 ? MINUS : v > 0 ? "+" : "") + s; }
+  function money(v, signed) {
+    if (!fin(v)) return DASH;
+    var a = Math.abs(v), u = [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]], s = null;
+    for (var i = 0; i < u.length && s == null; i++) if (a >= u[i][0]) s = "$" + (a / u[i][0]).toFixed(a / u[i][0] >= 100 ? 0 : a / u[i][0] >= 10 ? 1 : 2) + u[i][1];
+    if (s == null) s = "$" + a.toFixed(0);
+    return signed ? sign(v, s) : (v < 0 ? MINUS : "") + s;
+  }
+  function count(v) {
+    if (!fin(v)) return DASH;
+    var a = Math.abs(v), u = [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]];
+    for (var i = 0; i < u.length; i++) if (a >= u[i][0]) return (v < 0 ? MINUS : "") + (a / u[i][0]).toFixed(a / u[i][0] >= 100 ? 0 : 2) + u[i][1];
+    return (v < 0 ? MINUS : "") + a.toLocaleString("en-US", { maximumFractionDigits: 0 });
+  }
+  function num(v, d) { return fin(v) ? (v < 0 ? MINUS : "") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }) : DASH; }
+  function pc(v, d, signed) { // v already in percent units
+    if (!fin(v)) return DASH;
+    var s = Math.abs(v).toFixed(d == null ? 1 : d) + "%";
+    return signed === false ? (v < 0 ? MINUS : "") + s : sign(v, s);
+  }
+  function ud(v) { return fin(v) ? (v > 0 ? "jup" : v < 0 ? "jdn" : "") : ""; }
+  function median(a) { var x = a.filter(fin).sort(function (p, q) { return p - q; }); if (!x.length) return null; var m = x.length >> 1; return x.length % 2 ? x[m] : (x[m - 1] + x[m]) / 2; }
+  function rankPct(a, v) { var x = a.filter(fin); if (!x.length || !fin(v)) return null; return 100 * x.filter(function (y) { return y <= v; }).length / x.length; }
+  function cagr(a, b, years) { return fin(a) && fin(b) && a > 0 && b > 0 && years > 0 ? 100 * (Math.pow(b / a, 1 / years) - 1) : null; }
+  function isoDay(t) { return new Date(t * 1000).toISOString().slice(0, 10); }
+  function secOf(iso) { return Date.parse(iso + "T00:00:00Z") / 1000; }
+
+  // A filed cell: [first filed, day] or [first filed, day, newest, day] -> the figure as it stands now.
+  function cv(c) { if (Array.isArray(c)) { var v = c.length >= 4 ? c[2] : c[0]; return fin(v) ? v : null; } return fin(c) ? c : null; }
+  // One line of a fundamentals document by year ("y") or quarter ("q"); per-share lines and share counts on today's shares.
+  function lineOf(F, key, ax) {
+    var it = F && F.items && F.items[key];
+    if (!it) return null;
+    var n = ax === "y" ? (F.years || []).length : (F.quarters || []).length, adj = it[ax + "a"], a = it[ax] || [], out = [], i;
+    if (Array.isArray(adj) && adj.length === n) return adj.map(function (v) { return fin(v) ? v : null; });
+    for (i = 0; i < n; i++) out.push(cv(a[i]));
+    return out.some(fin) ? out : null;
+  }
+  function metricOf(F, key, ax) {
+    var m = F && F.metrics && F.metrics[ax], a = m && m[key];
+    return Array.isArray(a) ? a.map(function (v) { return fin(v) ? v : null; }) : null;
+  }
+  function kindOf(F, key) { var it = F && F.items && F.items[key]; return it ? it.kind : null; }
+  // Free cash flow by period from the filed lines (operating cash flow less capital spending).
+  function fcfOf(F, ax) {
+    var o = lineOf(F, "operating_cash_flow", ax), c = lineOf(F, "capex", ax);
+    if (!o) return null;
+    return o.map(function (v, i) { return fin(v) ? v - (c && fin(c[i]) ? Math.abs(c[i]) : 0) : null; });
+  }
+  // Trailing twelve months at quarter i: four quarters summed (flows and per-share flows) or quarter i (balances, share counts).
+  function ttmAt(arr, i, kind) {
+    if (!arr || i < 0) return null;
+    if (kind === "stock" || kind === "average") return fin(arr[i]) ? arr[i] : null;
+    if (i < 3) return null;
+    var s = 0;
+    for (var k = i - 3; k <= i; k++) { if (!fin(arr[k])) return null; s += arr[k]; }
+    return s;
+  }
+  // Month-end closes from daily bars.
+  function monthly(d) {
+    var out = [], last = null;
+    (d || []).forEach(function (b) { var k = isoDay(b.time).slice(0, 7); if (last && last.k === k) { last.t = b.time; last.c = b.close; } else { last = { k: k, t: b.time, c: b.close }; out.push(last); } });
+    return out.map(function (m) { return [m.t, m.c]; });
+  }
+  // Per-share fundamentals known at each month end (only quarters already filed by then: no look-ahead).
+  function perShareHistory(F, d) {
+    var Q = (F && F.quarters) || [];
+    if (Q.length < 4) return [];
+    var eps = lineOf(F, "eps_diluted", "q"), rev = lineOf(F, "revenue", "q"), sh = lineOf(F, "shares_diluted", "q"), so = lineOf(F, "shares_outstanding", "q") || sh,
+      eq = lineOf(F, "equity", "q"), fcf = fcfOf(F, "q"), dps = lineOf(F, "dividends_per_share", "q"), ni = lineOf(F, "net_income", "q");
+    var filed = Q.map(function (q) { return q.filed || q.end; });
+    var out = [], qi = -1;
+    monthly(d).forEach(function (m) {
+      var iso = isoDay(m[0]);
+      while (qi + 1 < Q.length && filed[qi + 1] && filed[qi + 1] <= iso) qi++;
+      if (qi < 3) return;
+      var shares = sh && fin(sh[qi]) ? sh[qi] : null, sout = so && fin(so[qi]) ? so[qi] : shares;
+      var e = ttmAt(eps, qi, "per_share");
+      if (!fin(e) && ni && shares) { var n4 = ttmAt(ni, qi, "flow"); e = fin(n4) ? n4 / shares : null; }
+      var r = ttmAt(rev, qi, "flow"), f = ttmAt(fcf, qi, "flow"), b = eq && fin(eq[qi]) ? eq[qi] : null, dv = ttmAt(dps, qi, "per_share");
+      out.push({ t: m[0], px: m[1], q: qi, eps: e, rps: fin(r) && shares ? r / shares : null, fps: fin(f) && shares ? f / shares : null,
+        bps: fin(b) && sout ? b / sout : null, dps: dv, mcap: sout ? m[1] * sout : null });
+    });
+    return out;
+  }
+  function multiples(h) {
+    return h.map(function (r) {
+      return { t: r.t, pe: fin(r.eps) && r.eps > 0 ? r.px / r.eps : null, ps: fin(r.rps) && r.rps > 0 ? r.px / r.rps : null,
+        pb: fin(r.bps) && r.bps > 0 ? r.px / r.bps : null, pfcf: fin(r.fps) && r.fps > 0 ? r.px / r.fps : null,
+        dy: fin(r.dps) && r.dps > 0 ? 100 * r.dps / r.px : null, ey: fin(r.eps) ? 100 * r.eps / r.px : null };
+    });
+  }
+  // Beta and correlation of a against b over the last n paired days; up and down beta from the days b rose or fell.
+  function betaOf(ra, rb, n) {
+    var keys = Object.keys(ra).filter(function (k) { return fin(ra[k]) && fin(rb[k]); }).sort().slice(-n);
+    if (keys.length < Math.min(40, n * 0.6)) return null;
+    function reg(ks) {
+      if (ks.length < 15) return null;
+      var x = ks.map(function (k) { return rb[k]; }), y = ks.map(function (k) { return ra[k]; });
+      var mx = x.reduce(function (s, v) { return s + v; }, 0) / x.length, my = y.reduce(function (s, v) { return s + v; }, 0) / y.length, sxy = 0, sxx = 0, syy = 0;
+      for (var i = 0; i < x.length; i++) { sxy += (x[i] - mx) * (y[i] - my); sxx += (x[i] - mx) * (x[i] - mx); syy += (y[i] - my) * (y[i] - my); }
+      return sxx > 0 ? { beta: sxy / sxx, corr: syy > 0 ? sxy / Math.sqrt(sxx * syy) : null, n: ks.length } : null;
+    }
+    var all = reg(keys);
+    if (!all) return null;
+    var upB = reg(keys.filter(function (k) { return rb[k] > 0; })), dnB = reg(keys.filter(function (k) { return rb[k] < 0; }));
+    var va = Math.sqrt(keys.reduce(function (s, k) { return s + ra[k] * ra[k]; }, 0) / keys.length) * Math.sqrt(252);
+    return { beta: all.beta, corr: all.corr, n: all.n, up: upB ? upB.beta : null, down: dnB ? dnB.beta : null, vol: va };
+  }
+
+  // ---------------------------------------------------------------- pictures (SVG, no library)
+  function niceTicks(lo, hi, n) {
+    var span = hi - lo || Math.abs(hi) || 1, step = Math.pow(10, Math.floor(Math.log10(span / n))), err = span / n / step;
+    step *= err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1;
+    var out = [];
+    for (var v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toPrecision(12));
+    return out;
+  }
+  function shortNum(v) {
+    if (!fin(v)) return "";
+    var a = Math.abs(v), u = [[1e12, "T"], [1e9, "B"], [1e6, "M"], [1e3, "K"]];
+    for (var i = 0; i < u.length; i++) if (a >= u[i][0]) return (v < 0 ? MINUS : "") + +(a / u[i][0]).toFixed(1) + u[i][1];
+    return (v < 0 ? MINUS : "") + +a.toFixed(a >= 100 ? 0 : a >= 10 ? 1 : 2);
+  }
+  /* A time chart: series [{name, color, pts: [[unix seconds, value]], axis: "r" for the right scale, dash}], opts {h, log, fmt,
+     fmtR, refs: [{v, label, color, axis}], area}. The last value of each line is written at its end. */
+  function lineChart(series, opts) {
+    opts = opts || {};
+    series = (series || []).map(function (s) { return Object.assign({}, s, { pts: (s.pts || []).filter(function (p) { return fin(p[0]) && fin(p[1]) && (!opts.log || p[1] > 0); }) }); }).filter(function (s) { return s.pts.length > 1; });
+    if (!series.length) return "";
+    var W = 520, H = opts.h || 150, hasR = series.some(function (s) { return s.axis === "r"; }), L = 46, R = hasR ? 46 : 40, T = 8, B = 18;
+    var t0 = Infinity, t1 = -Infinity;
+    series.forEach(function (s) { t0 = Math.min(t0, s.pts[0][0]); t1 = Math.max(t1, s.pts[s.pts.length - 1][0]); });
+    function scale(axis) {
+      var vs = [];
+      series.forEach(function (s) { if ((s.axis === "r") === (axis === "r")) s.pts.forEach(function (p) { vs.push(p[1]); }); });
+      (opts.refs || []).forEach(function (r) { if ((r.axis === "r") === (axis === "r") && fin(r.v)) vs.push(r.v); });
+      if (!vs.length) return null;
+      var lo = Math.min.apply(null, vs), hi = Math.max.apply(null, vs);
+      if (opts.zero && lo > 0) lo = 0;
+      if (hi === lo) { hi = hi * 1.05 + 1; lo = lo * 0.95 - (lo === 0 ? 1 : 0); }
+      var log = opts.log && lo > 0;
+      var f = log ? function (v) { return Math.log(v); } : function (v) { return v; };
+      var a = f(lo), b = f(hi), pad = (b - a) * 0.06;
+      a -= pad; b += pad;
+      return { y: function (v) { return T + (H - T - B) * (1 - (f(v) - a) / ((b - a) || 1)); }, lo: lo, hi: hi, log: log };
+    }
+    var SL = scale("l"), SR = hasR ? scale("r") : null;
+    function X(t) { return L + (W - L - R) * ((t - t0) / ((t1 - t0) || 1)); }
+    var g = "<svg viewBox='0 0 " + W + " " + H + "' class=dr-svg role=img>";
+    // y grid labels (left scale) and year ticks
+    function yLabels(S, side, fmt) {
+      if (!S) return "";
+      var ticks = S.log ? (function () { var out = [], p = Math.pow(10, Math.floor(Math.log10(S.lo))); for (; p <= S.hi * 1.0001; p *= 10) [1, 2, 5].forEach(function (m) { var v = p * m; if (v >= S.lo * 0.95 && v <= S.hi * 1.05) out.push(v); }); return out.length >= 2 ? out : niceTicks(S.lo, S.hi, 4); })() : niceTicks(S.lo, S.hi, 4);
+      return ticks.map(function (v) {
+        var y = S.y(v).toFixed(1);
+        return (side === "l" ? "<line x1=" + L + " x2=" + (W - R) + " y1=" + y + " y2=" + y + " class=dr-gl />" : "") +
+          "<text x=" + (side === "l" ? L - 4 : W - R + 4) + " y=" + (+y + 3) + " class=dr-tx text-anchor=" + (side === "l" ? "end" : "start") + ">" + esc((fmt || shortNum)(v)) + "</text>";
+      }).join("");
+    }
+    g += yLabels(SL, "l", opts.fmt) + (SR ? yLabels(SR, "r", opts.fmtR) : "");
+    var y0 = new Date(t0 * 1000).getUTCFullYear(), y1 = new Date(t1 * 1000).getUTCFullYear(), span = y1 - y0, stepY = span > 24 ? 5 : span > 12 ? 2 : 1;
+    if (span <= 1) {
+      for (var mt = Date.UTC(y0, new Date(t0 * 1000).getUTCMonth() + 1, 1) / 1000, k = 0; mt < t1 && k < 30; k++, mt = Date.UTC(new Date(mt * 1000).getUTCFullYear(), new Date(mt * 1000).getUTCMonth() + 2, 1) / 1000) {
+        g += "<text x=" + X(mt).toFixed(1) + " y=" + (H - 5) + " class=dr-tx text-anchor=middle>" + "JFMAMJJASOND".charAt(new Date(mt * 1000).getUTCMonth()) + "</text>";
+      }
+    } else {
+      for (var yy = y0 + 1; yy <= y1; yy++) {
+        if ((yy % stepY) !== 0) continue;
+        var tx = Date.UTC(yy, 0, 1) / 1000;
+        g += "<line x1=" + X(tx).toFixed(1) + " x2=" + X(tx).toFixed(1) + " y1=" + T + " y2=" + (H - B) + " class=dr-gv /><text x=" + X(tx).toFixed(1) + " y=" + (H - 5) + " class=dr-tx text-anchor=middle>" + (span > 12 ? "'" + String(yy).slice(2) : yy) + "</text>";
+      }
+    }
+    (opts.refs || []).forEach(function (r) {
+      var S = r.axis === "r" ? SR : SL;
+      if (!S || !fin(r.v)) return;
+      var y = S.y(r.v).toFixed(1);
+      g += "<line x1=" + L + " x2=" + (W - R) + " y1=" + y + " y2=" + y + " style='stroke:" + (r.color || GREY) + ";stroke-dasharray:4 3;stroke-width:1' />" +
+        (r.label ? "<text x=" + (L + 4) + " y=" + (+y - 3) + " class=dr-tx style='fill:" + (r.color || GREY) + "'>" + esc(r.label) + "</text>" : "");
+    });
+    series.forEach(function (s) {
+      var S = s.axis === "r" ? SR : SL;
+      var path = s.pts.map(function (p, i) { return (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + S.y(p[1]).toFixed(1); }).join("");
+      if (opts.area && s === series[0]) g += "<path d='" + path + "L" + X(s.pts[s.pts.length - 1][0]).toFixed(1) + " " + (H - B) + "L" + X(s.pts[0][0]).toFixed(1) + " " + (H - B) + "Z' style='fill:" + s.color + ";opacity:.08' />";
+      g += "<path d='" + path + "' style='fill:none;stroke:" + s.color + ";stroke-width:" + (s.w || 1.5) + "px" + (s.dash ? ";stroke-dasharray:" + s.dash : "") + "'><title>" + esc(s.name || "") + "</title></path>";
+      var lp = s.pts[s.pts.length - 1];
+      g += "<circle cx=" + X(lp[0]).toFixed(1) + " cy=" + S.y(lp[1]).toFixed(1) + " r=2.2 style='fill:" + s.color + "' />";
+    });
+    g += "</svg>";
+    var legend = series.filter(function (s) { return s.name; }).map(function (s) {
+      var lp = s.pts[s.pts.length - 1], f = s.axis === "r" ? (opts.fmtR || shortNum) : (opts.fmt || shortNum);
+      return "<span><b style='background:" + s.color + "'></b>" + esc(s.name) + (s.noLast ? "" : " <em>" + esc(f(lp[1])) + "</em>") + (s.axis === "r" ? " <small>(right)</small>" : "") + "</span>";
+    }).join("");
+    return (legend ? "<div class=dr-lg>" + legend + "</div>" : "") + g;
+  }
+  /* Bars by period: labels [], values [], opts {h, color, fmt, signColors}. Negative bars red, the rest one colour. */
+  function barChart(labels, values, opts) {
+    opts = opts || {};
+    var pts = values.map(function (v, i) { return [i, v]; }).filter(function (p) { return fin(p[1]); });
+    if (pts.length < 2) return "";
+    var W = 520, H = opts.h || 104, L = 44, R = 6, T = 10, B = 16, n = values.length;
+    var lo = Math.min(0, Math.min.apply(null, pts.map(function (p) { return p[1]; }))), hi = Math.max(0, Math.max.apply(null, pts.map(function (p) { return p[1]; })));
+    if (hi === lo) hi = lo + 1;
+    function Y(v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); }
+    var bw = (W - L - R) / n, g = "<svg viewBox='0 0 " + W + " " + H + "' class=dr-svg role=img>";
+    niceTicks(lo, hi, 3).forEach(function (v) { g += "<line x1=" + L + " x2=" + (W - R) + " y1=" + Y(v).toFixed(1) + " y2=" + Y(v).toFixed(1) + " class=" + (v === 0 ? "dr-zl" : "dr-gl") + " /><text x=" + (L - 4) + " y=" + (Y(v) + 3).toFixed(1) + " class=dr-tx text-anchor=end>" + esc((opts.fmt || shortNum)(v)) + "</text>"; });
+    var every = Math.max(1, Math.ceil(n / 10));
+    values.forEach(function (v, i) {
+      var x = L + i * bw + bw * 0.14, w = Math.max(1, bw * 0.72);
+      if (fin(v)) {
+        var y = Y(Math.max(v, 0)), h = Math.abs(Y(v) - Y(0));
+        g += "<rect x=" + x.toFixed(1) + " y=" + y.toFixed(1) + " width=" + w.toFixed(1) + " height=" + Math.max(0.6, h).toFixed(1) + " style='fill:" + (v < 0 ? DN : (opts.color || AMB)) + ";opacity:" + (i === n - 1 ? 1 : 0.8) + "'><title>" + esc(labels[i] + ": " + (opts.fmt || shortNum)(v)) + "</title></rect>";
+      }
+      if ((n - 1 - i) % every === 0) g += "<text x=" + (x + w / 2).toFixed(1) + " y=" + (H - 4) + " class=dr-tx text-anchor=middle>" + esc(labels[i]) + "</text>";
+    });
+    var last = pts[pts.length - 1];
+    g += "<text x=" + (W - R) + " y=" + (T - 1) + " class=dr-tx text-anchor=end style='fill:#b5ad99'>" + esc(labels[last[0]] + " " + (opts.fmt || shortNum)(last[1])) + "</text>";
+    return g + "</svg>";
+  }
+  // A bar from low to high with a mark for where today sits (0..100).
+  function rankBar(p) {
+    if (!fin(p)) return "";
+    var c = p >= 80 ? DN : p <= 20 ? UP : AMB;
+    return "<span class=dr-rb title='Higher than " + Math.round(p) + "% of the readings'><b style='left:calc(" + p.toFixed(1) + "% - 1px);background:" + c + "'></b></span>";
+  }
+
+  // ---------------------------------------------------------------- data
+  var J = {};
+  function getJSON(path) {
+    if (!(path in J)) J[path] = root.fetch("/" + path, { cache: "no-cache" }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return J[path];
+  }
+  function unpack(buf) {
+    var b = new Uint8Array(buf);
+    if (b.length > 2 && b[0] === 0x1f && b[1] === 0x8b) {
+      if (!root.DecompressionStream) return Promise.resolve(null);
+      return new root.Response(new root.Blob([b]).stream().pipeThrough(new root.DecompressionStream("gzip"))).text().then(JSON.parse);
+    }
+    return Promise.resolve(JSON.parse(new root.TextDecoder("utf-8").decode(b)));
+  }
+  function getGz(path) {
+    if (!(path in J)) J[path] = root.fetch("/" + path, { cache: "no-cache" }).then(function (r) { return r.ok ? r.arrayBuffer().then(unpack) : null; }).catch(function () { return null; });
+    return J[path];
+  }
+  function plain(sym) { var t = String(sym || "").trim().toUpperCase(); return /^[A-Z][A-Z0-9]{0,6}([.\-][A-Z0-9]{1,3})?$/.test(t) ? t : null; }
+  function variants(t) { var v = [t]; if (t.indexOf(".") > 0) v.push(t.replace(".", "-")); if (t.indexOf("-") > 0) v.push(t.replace("-", ".")); return v; }
+  function firstOf(t, make, gz) {
+    var v = variants(t), i = 0;
+    function next() { if (i >= v.length) return Promise.resolve(null); var p = make(v[i++]); return (gz ? getGz(p) : getJSON(p)).then(function (d) { return d || next(); }); }
+    return next();
+  }
+  function fundamentals(t) { return firstOf(t, function (x) { return "data/warm/fundamentals-history/t/" + encodeURIComponent(x) + ".json.gz"; }, true); }
+  function compare(t) { return firstOf(t, function (x) { return "data/stock-compare/t/" + encodeURIComponent(x) + ".json"; }); }
+  function inst(t) { return firstOf(t, function (x) { return "data/institutions/t/" + encodeURIComponent(x) + ".json"; }); }
+  function etfStock(t) { return firstOf(t, function (x) { return "data/etf-universe/s/" + encodeURIComponent(x) + ".json"; }); }
+  function etfFund(t) { return t ? getJSON("data/etf-universe/f/" + encodeURIComponent(t) + ".json") : Promise.resolve(null); }
+  var leaderSet = null;
+  function leaders() {
+    if (leaderSet) return Promise.resolve(leaderSet);
+    return getJSON("data/stock-order.json").then(function (d) { leaderSet = {}; ((d && d.leaders) || []).forEach(function (t) { leaderSet[String(t).toUpperCase()] = true; }); return leaderSet; });
+  }
+
+  // ---------------------------------------------------------------- state (toggles), saved between visits
+  var ST = { finAx: "y", finSt: "income", finAll: false, finView: "v", visAx: "y", visFun: "eps", visSpan: "all", etfPick: {} };
+  try { var saved = JSON.parse(root.localStorage.getItem("jh-dr-state") || "null"); if (saved) Object.keys(ST).forEach(function (k) { if (saved[k] != null && k !== "etfPick") ST[k] = saved[k]; }); } catch (e) {}
+  function save() { try { var c = Object.assign({}, ST); delete c.etfPick; root.localStorage.setItem("jh-dr-state", JSON.stringify(c)); } catch (e) {} }
+  function chips(name, list, cur) {
+    return "<div class=dr-chips>" + list.map(function (o) { return "<button type=button data-dr='" + name + "=" + esc(o[0]) + "' class='" + (String(cur) === String(o[0]) ? "on" : "") + "'>" + esc(o[1]) + "</button>"; }).join("") + "</div>";
+  }
+  function symLink(t, label) { return "<a href='#' data-dr-sym='" + esc(t) + "' title='Open " + esc(t) + " on the chart'>" + esc(label || t) + "</a>"; }
+  function note(s) { return "<div class=note>" + s + "</div>"; }
+  function tile(label, value, klass, title) {
+    return "<div class=dp-c" + (title ? " title='" + esc(title) + "'" : "") + "><span>" + esc(label) + "</span><i class='" + (klass || "") + "'>" + value + "</i></div>";
+  }
+  function plainOnly(sym) { return note("This tab reads company filings and fund holdings, so it needs a stock or fund ticker. " + esc(sym) + " is not one."); }
+
+  // ---------------------------------------------------------------- Financials
+  var STATEMENTS = {
+    income: [["revenue", "Revenue"], ["cost_of_revenue", "Cost of revenue"], ["gross_profit", "Gross profit"], ["research", "Research and development"],
+      ["selling_general_admin", "Selling, general and admin"], ["operating_expenses", "Operating expenses"], ["operating_income", "Operating income"],
+      ["interest_expense", "Interest expense"], ["interest_income", "Interest income"], ["pretax_income", "Pretax income"], ["income_tax", "Income tax"],
+      ["net_income", "Net income"], ["eps_basic", "EPS basic"], ["eps_diluted", "EPS diluted"], ["shares_diluted", "Shares diluted"], ["dividends_per_share", "Dividends per share"]],
+    balance: [["cash", "Cash"], ["short_term_investments", "Short-term investments"], ["receivables", "Receivables"], ["inventory", "Inventory"],
+      ["current_assets", "Current assets"], ["property_plant_equipment", "Property, plant, equipment"], ["goodwill", "Goodwill"], ["intangibles", "Intangibles"],
+      ["long_term_investments", "Long-term investments"], ["assets", "Total assets"], ["payables", "Payables"], ["deferred_revenue", "Deferred revenue"],
+      ["current_liabilities", "Current liabilities"], ["debt_current", "Debt due within a year"], ["debt_long", "Long-term debt"], ["total_debt", "Total debt"],
+      ["liabilities", "Total liabilities"], ["retained_earnings", "Retained earnings"], ["equity", "Shareholders' equity"], ["shares_outstanding", "Shares outstanding"]],
+    cash: [["operating_cash_flow", "Operating cash flow"], ["capex", "Capital spending"], ["_fcf", "Free cash flow"], ["depreciation", "Depreciation"],
+      ["stock_compensation", "Stock compensation"], ["change_receivables", "Change in receivables"], ["change_inventory", "Change in inventory"],
+      ["investing_cash_flow", "Investing cash flow"], ["acquisitions", "Acquisitions"], ["financing_cash_flow", "Financing cash flow"],
+      ["dividends_paid", "Dividends paid"], ["buybacks", "Buybacks"], ["debt_issued", "Debt issued"], ["debt_repaid", "Debt repaid"], ["change_in_cash", "Change in cash"]],
+    ratios: [["revenue_growth_pct", "Revenue growth %"], ["eps_growth_pct", "EPS growth %"], ["gross_margin_pct", "Gross margin %"], ["operating_margin_pct", "Operating margin %"],
+      ["net_margin_pct", "Net margin %"], ["free_cash_flow_margin_pct", "Free cash flow margin %"], ["return_on_equity_pct", "Return on equity %"],
+      ["return_on_assets_pct", "Return on assets %"], ["debt_to_equity", "Debt to equity"], ["net_debt", "Net debt"], ["interest_cover", "Interest cover"],
+      ["tax_rate_pct", "Tax rate %"], ["research_to_revenue_pct", "R&D to revenue %"], ["stock_compensation_to_revenue_pct", "Stock pay to revenue %"],
+      ["capex_to_revenue_pct", "Capex to revenue %"], ["payout_pct", "Payout %"], ["share_count_change_pct", "Share count change %"], ["book_value_per_share", "Book value per share"]]
+  };
+  function periodLabels(F, ax) {
+    return ax === "y" ? (F.years || []).map(function (y) { return "FY" + String(y.fy).slice(2); }) : (F.quarters || []).map(function (q) { return String(q.fy).slice(2) + " Q" + q.q; });
+  }
+  function rowValues(F, key, ax) {
+    if (key === "_fcf") return fcfOf(F, ax);
+    if (/_pct$|^debt_to_equity$|^net_debt$|^interest_cover$|^book_value_per_share$|^free_cash_flow$/.test(key) && !(F.items || {})[key]) return metricOf(F, key, ax);
+    return lineOf(F, key, ax);
+  }
+  function fmtLine(key, v) {
+    if (!fin(v)) return DASH;
+    if (/_pct$/.test(key)) return num(v, 1);
+    if (/^eps_|per_share$/.test(key)) return num(v, 2);
+    if (/^shares_/.test(key)) return count(v);
+    if (/^debt_to_equity$|^interest_cover$/.test(key)) return num(v, 2);
+    return shortNum(v);
+  }
+  function financials(sym, F) {
+    var ax = ST.finAx, st = ST.finSt, labels = periodLabels(F, ax), n = labels.length;
+    if (!n) return note("No " + (ax === "y" ? "yearly" : "quarterly") + " figures filed for " + esc(sym) + ".");
+    var show = ST.finAll ? n : Math.min(n, ax === "y" ? 10 : 12), idx = [];
+    for (var i = n - 1; i >= n - show; i--) idx.push(i);
+    var lastY = (F.years || [])[F.years.length - 1], lastQ = (F.quarters || [])[F.quarters.length - 1];
+    var addTTM = ax === "y" && st !== "balance" && st !== "ratios" && lastY && lastQ && lastQ.end > lastY.end;
+    var h = "<div class=dr-bar>" + chips("finSt", [["income", "Income"], ["balance", "Balance sheet"], ["cash", "Cash flow"], ["ratios", "Ratios"]], st) +
+      chips("finAx", [["y", "Annual"], ["q", "Quarterly"]], ax) + chips("finView", [["v", "Values"], ["g", "Growth %"]], ST.finView) + "</div>";
+    h += "<div class=dr-scroll><table class=dr-ft><tr><th>" + esc(F.currency || "USD") + "</th>" + (addTTM ? "<th title='Trailing twelve months to " + esc(lastQ.end) + "'>TTM</th>" : "") +
+      idx.map(function (i) { var p = ax === "y" ? F.years[i] : F.quarters[i]; return "<th title='Period ending " + esc(p.end) + ", filed " + esc(p.filed || "") + "'>" + esc(labels[i]) + "</th>"; }).join("") + "</tr>";
+    var rows = 0;
+    STATEMENTS[st].forEach(function (r) {
+      var vals = rowValues(F, r[0], ax);
+      if (!vals || !vals.some(fin)) return;
+      rows++;
+      var lag = ax === "y" ? 1 : 4, kind = r[0] === "_fcf" ? "flow" : kindOf(F, r[0]);
+      var bold = /^(revenue|gross_profit|operating_income|net_income|eps_diluted|assets|liabilities|equity|operating_cash_flow|_fcf)$/.test(r[0]);
+      h += "<tr" + (bold ? " class=b" : "") + "><td>" + esc(r[1]) + "</td>";
+      if (addTTM) {
+        var qv = r[0] === "_fcf" ? fcfOf(F, "q") : lineOf(F, r[0], "q"), tv = qv ? ttmAt(qv, qv.length - 1, kind || "flow") : null;
+        h += "<td class=ttm>" + (ST.finView === "g" ? DASH : fmtLine(r[0], tv)) + "</td>";
+      }
+      idx.forEach(function (i) {
+        var v = vals[i];
+        if (ST.finView === "g" && st !== "ratios") {
+          var p = vals[i - lag], g = fin(v) && fin(p) && p !== 0 ? 100 * (v - p) / Math.abs(p) : null;
+          h += "<td class='" + ud(g) + "'>" + (fin(g) ? pc(g, Math.abs(g) >= 100 ? 0 : 1) : DASH) + "</td>";
+        } else h += "<td" + (fin(v) && v < 0 ? " class=neg" : "") + ">" + fmtLine(r[0], v) + "</td>";
+      });
+      h += "</tr>";
+    });
+    h += "</table></div>";
+    if (!rows) h += note("Nothing filed on this statement for " + esc(sym) + ".");
+    if (n > show || ST.finAll) h += "<div class=dr-more><button type=button data-dr='finAll=" + (ST.finAll ? "" : "1") + "'>" + (ST.finAll ? "Show the last " + (ax === "y" ? 10 : 12) : "Show all " + n + (ax === "y" ? " years" : " quarters")) + "</button></div>";
+    var sp = (F.splits || []).map(function (s) { return s.ratio + " for 1 (" + s.after + " to " + s.by + ")"; }).join("; ");
+    h += note("From " + esc(F.name || sym) + "'s own 10-K and 10-Q filings with the SEC, as they stand after any later restatement. Per-share figures and share counts are on today's shares" +
+      (sp ? " (splits: " + esc(sp) + ")" : "") + ". " + (ax === "q" ? "A quarter the company did not file on its own is worked out from the year-to-date figures. " : "") +
+      "Newest filing " + esc((F.depth || {}).last_filed || "") + ". <a href='/fundamentals-history.html?ticker=" + encodeURIComponent(F.ticker || sym) + "' target=_blank rel=noopener>Every line, as first filed and restated</a>.");
+    return h;
+  }
+
+  // ---------------------------------------------------------------- Visuals
+  var FUN = { eps: ["Earnings per share", "eps", "P/E"], rps: ["Sales per share", "rps", "P/S"], fps: ["Free cash flow per share", "fps", "P/FCF"], bps: ["Book value per share", "bps", "P/B"], dps: ["Dividends per share", "dps", "Dividend yield"] };
+  function spanCut(rows, span) { if (span === "all" || !rows.length) return rows; var yrs = +span, cut = rows[rows.length - 1].t - yrs * 365.25 * 86400; return rows.filter(function (r) { return r.t >= cut; }); }
+  function growthTable(H) {
+    if (H.length < 14) return "";
+    var last = H[H.length - 1], out = "<table class=dr-t><tr><th>Over</th><th>Price</th><th>Earnings/sh</th><th>Sales/sh</th><th>FCF/sh</th><th>P/E then → now</th></tr>", any = false;
+    [1, 3, 5, 10, 15].forEach(function (y) {
+      var then = null;
+      for (var i = H.length - 1; i >= 0; i--) if (H[i].t <= last.t - y * 365.25 * 86400 + 20 * 86400) { then = H[i]; break; }
+      if (!then) return;
+      any = true;
+      var pe0 = fin(then.eps) && then.eps > 0 ? then.px / then.eps : null, pe1 = fin(last.eps) && last.eps > 0 ? last.px / last.eps : null;
+      var c = [cagr(then.px, last.px, y), cagr(then.eps, last.eps, y), cagr(then.rps, last.rps, y), cagr(then.fps, last.fps, y)];
+      out += "<tr><td>" + y + (y === 1 ? " year" : " years") + "</td>" + c.map(function (v) { return "<td class='" + ud(v) + "'>" + pc(v) + "</td>"; }).join("") +
+        "<td>" + num(pe0, 1) + " → " + num(pe1, 1) + "</td></tr>";
+    });
+    return any ? out + "</table>" + note("Yearly growth rate (compound). When the price grows faster than earnings the P/E rises: investors pay more for each dollar earned. When earnings grow faster, the stock got cheaper.") : "";
+  }
+  function visuals(sym, F, d) {
+    var ax = ST.visAx, h = "";
+    var H = perShareHistory(F, d), M = multiples(H), cut = spanCut(H, ST.visSpan), Mc = spanCut(M, ST.visSpan), f = FUN[ST.visFun] || FUN.eps;
+    h += "<h4>Price against its fundamentals</h4><div class=dr-bar>" + chips("visFun", Object.keys(FUN).map(function (k) { return [k, FUN[k][0].replace(" per share", "")]; }), ST.visFun) +
+      chips("visSpan", [["3", "3Y"], ["5", "5Y"], ["10", "10Y"], ["all", "All"]], ST.visSpan) + "</div>";
+    if (cut.length > 3) {
+      h += lineChart([{ name: sym + " price", color: AMB, pts: cut.map(function (r) { return [r.t, r.px]; }) },
+        { name: f[0] + " (trailing 12 months)", color: "#4ea1ff", axis: "r", pts: cut.map(function (r) { return [r.t, r[f[1]]]; }) }], { h: 170, log: true, fmt: function (v) { return "$" + shortNum(v); }, fmtR: function (v) { return "$" + shortNum(v); } });
+      h += note("Both on a log scale, so equal heights are equal percent moves. Per-share figures use only the quarters already filed at each month end.");
+      h += growthTable(H);
+      var key = { eps: "pe", rps: "ps", fps: "pfcf", bps: "pb", dps: "dy" }[ST.visFun];
+      var mv = Mc.map(function (r) { return [r.t, r[key]]; }).filter(function (p) { return fin(p[1]); });
+      if (mv.length > 6) {
+        var med = median(mv.map(function (p) { return p[1]; }));
+        h += "<h4>" + esc(f[2]) + " over time</h4>" + lineChart([{ name: f[2], color: AMB, pts: mv }], { h: 130, refs: [{ v: med, label: "median " + num(med, 1), color: GREY }], fmt: function (v) { return shortNum(v) + (key === "dy" ? "%" : ""); } });
+      }
+    } else h += note("Not enough filed quarters and daily bars to line price up against the filings.");
+    // every multiple, small
+    var mm = [["pe", "P/E"], ["ps", "P/S"], ["pb", "P/B"], ["pfcf", "P/FCF"], ["dy", "Dividend yield %"], ["ey", "Earnings yield %"]];
+    var small = mm.map(function (k) {
+      var pts = Mc.map(function (r) { return [r.t, r[k[0]]]; }).filter(function (p) { return fin(p[1]); });
+      if (pts.length < 8) return "";
+      var med = median(pts.map(function (p) { return p[1]; })), now = pts[pts.length - 1][1];
+      return "<div class=dr-mini><div class=dr-mh>" + esc(k[1]) + " <b>" + num(now, 1) + "</b> <span>median " + num(med, 1) + "</span></div>" + lineChart([{ color: AMB, pts: pts }], { h: 92, refs: [{ v: med, color: GREY }] }) + "</div>";
+    }).join("");
+    if (small) h += "<h4>Valuation history</h4><div class=dr-2>" + small + "</div>";
+    // financial lines as bars
+    var labels = periodLabels(F, ax), n = labels.length, from = ax === "y" ? 0 : Math.max(0, n - 24);
+    function bars(title, vals, opt) {
+      if (!vals || vals.slice(from).filter(fin).length < 2) return "";
+      return "<div class=dr-mini><div class=dr-mh>" + esc(title) + "</div>" + barChart(labels.slice(from), vals.slice(from), opt) + "</div>";
+    }
+    function lines(title, list, opt) {
+      var times = (ax === "y" ? F.years : F.quarters).map(function (p) { return secOf(p.end); });
+      var ser = list.map(function (l, i) { var v = l[1]; return v ? { name: l[0], color: INK[i], pts: v.map(function (x, j) { return [times[j], x]; }).slice(from), noLast: false } : null; }).filter(Boolean);
+      var g = lineChart(ser, Object.assign({ h: 120 }, opt || {}));
+      return g ? "<div class=dr-mini dr-wide><div class=dr-mh>" + esc(title) + "</div>" + g + "</div>" : "";
+    }
+    h += "<h4>Financials as charts</h4><div class=dr-bar>" + chips("visAx", [["y", "Annual"], ["q", "Quarterly"]], ax) + "</div>";
+    var rev = lineOf(F, "revenue", ax), ni = lineOf(F, "net_income", ax), eps = lineOf(F, "eps_diluted", ax), fcf = fcfOf(F, ax), ocf = lineOf(F, "operating_cash_flow", ax),
+      dps = lineOf(F, "dividends_per_share", ax), so = lineOf(F, "shares_outstanding", ax), debt = lineOf(F, "total_debt", ax), cash = lineOf(F, "cash", ax), eq = lineOf(F, "equity", ax),
+      bb = lineOf(F, "buybacks", ax), dv = lineOf(F, "dividends_paid", ax), rd = lineOf(F, "research", ax), sbc = lineOf(F, "stock_compensation", ax);
+    var ret = bb || dv ? (bb || dv).map(function (_, i) { var a = bb && fin(bb[i]) ? Math.abs(bb[i]) : 0, b = dv && fin(dv[i]) ? Math.abs(dv[i]) : 0; return (bb && fin(bb[i])) || (dv && fin(dv[i])) ? a + b : null; }) : null;
+    h += "<div class=dr-2>" + bars("Revenue", rev) + bars("Net income", ni) + bars("Earnings per share", eps, { fmt: function (v) { return num(v, 2); } }) + bars("Free cash flow", fcf) +
+      bars("Operating cash flow", ocf) + bars("Dividends per share", dps, { fmt: function (v) { return num(v, 2); } }) + bars("Shares outstanding", so, { color: GREY }) +
+      bars("Buybacks and dividends paid", ret, { color: "#56b6c2" }) + bars("Shareholders' equity", eq, { color: GREY }) + bars("Research and development", rd, { color: "#c678dd" }) +
+      bars("Stock compensation", sbc, { color: "#d19a66" }) + "</div>";
+    var mY = function (k) { return ax === "y" ? metricOf(F, k, "y") : metricOf(F, k, "q"); };
+    h += lines("Margins %", [["Gross", mY("gross_margin_pct")], ["Operating", mY("operating_margin_pct")], ["Net", mY("net_margin_pct")], ["Free cash flow", mY("free_cash_flow_margin_pct")]], { fmt: function (v) { return shortNum(v) + "%"; } });
+    h += lines("Growth % from a year before", [["Revenue", mY("revenue_growth_pct")], ["EPS", mY("eps_growth_pct")]], { fmt: function (v) { return shortNum(v) + "%"; } });
+    h += lines("Debt against cash", [["Total debt", debt], ["Cash", cash]], { zero: true });
+    if (ax === "y") {
+      h += lines("Returns %", [["Return on equity", metricOf(F, "return_on_equity_pct", "y")], ["Return on assets", metricOf(F, "return_on_assets_pct", "y")]], { fmt: function (v) { return shortNum(v) + "%"; } });
+      h += lines("Spending against revenue %", [["R&D", metricOf(F, "research_to_revenue_pct", "y")], ["Capex", metricOf(F, "capex_to_revenue_pct", "y")], ["Stock pay", metricOf(F, "stock_compensation_to_revenue_pct", "y")]], { fmt: function (v) { return shortNum(v) + "%"; } });
+      h += lines("Debt to equity", [["Debt to equity", metricOf(F, "debt_to_equity", "y")]]);
+    }
+    return h + note("From the company's SEC filings and the chart's daily bars. Quarterly charts show the last 24 quarters.");
+  }
+
+  // ---------------------------------------------------------------- Valuation
+  function valuation(sym, F, d, C) {
+    var H = perShareHistory(F, d), M = multiples(H), h = "";
+    if (!M.length) return note("Not enough filed quarters to work out " + esc(sym) + "'s multiples over time.");
+    var last = H[H.length - 1], lastPx = d[d.length - 1].close, Q = F.quarters, qi = last.q;
+    var eps = last.eps, rps = last.rps, fps = last.fps, bps = last.bps, dps = last.dps;
+    var so = lineOf(F, "shares_outstanding", "q") || lineOf(F, "shares_diluted", "q"), shares = so && fin(so[qi]) ? so[qi] : null;
+    var mcap = shares ? lastPx * shares : null;
+    var debt = lineOf(F, "total_debt", "q"), cash = lineOf(F, "cash", "q"), sti = lineOf(F, "short_term_investments", "q"), opi = lineOf(F, "operating_income", "q"), rev = lineOf(F, "revenue", "q");
+    var ev = fin(mcap) ? mcap + (debt && fin(debt[qi]) ? debt[qi] : 0) - (cash && fin(cash[qi]) ? cash[qi] : 0) - (sti && fin(sti[qi]) ? sti[qi] : 0) : null;
+    var ebit = ttmAt(opi, qi, "flow"), sales = ttmAt(rev, qi, "flow");
+    var epsY = lineOf(F, "eps_diluted", "y"), g3 = epsY && epsY.length >= 4 ? cagr(epsY[epsY.length - 4], epsY[epsY.length - 1], 3) : null;
+    var now = { pe: eps > 0 ? lastPx / eps : null, ps: rps > 0 ? lastPx / rps : null, pb: bps > 0 ? lastPx / bps : null, pfcf: fps > 0 ? lastPx / fps : null,
+      dy: dps > 0 ? 100 * dps / lastPx : null, ey: fin(eps) ? 100 * eps / lastPx : null, fy: fin(fps) ? 100 * fps / lastPx : null,
+      evs: fin(ev) && sales > 0 ? ev / sales : null, eve: fin(ev) && ebit > 0 ? ev / ebit : null };
+    now.peg = fin(now.pe) && fin(g3) && g3 > 0 ? now.pe / g3 : null;
+    function hist(key, yrs) { var cutT = M[M.length - 1].t - yrs * 365.25 * 86400; return M.filter(function (r) { return r.t >= cutT; }).map(function (r) { return key === "fy" ? (fin(r.pfcf) ? 100 / r.pfcf : null) : r[key]; }); }
+    var ia = (C && C.industry_avg) || {}, sp = (C && C.sp500 && C.sp500.agg) || {};
+    var rows = [["pe", "P/E", ia.pe, sp.pe], ["ps", "P/S", ia.ps, sp.ps], ["pb", "P/B"], ["pfcf", "P/FCF", ia.pfcf], ["evs", "EV / sales"], ["eve", "EV / operating income"],
+      ["ey", "Earnings yield %"], ["fy", "Free cash flow yield %"], ["dy", "Dividend yield %"], ["peg", "PEG (P/E over 3-year EPS growth)"]];
+    h += "<div class=dp-grid>" + tile("Market value", money(mcap)) + tile("Enterprise value", money(ev), "", "Market value plus debt, less cash and short-term investments, latest quarter") +
+      tile("EPS, 12 months", num(eps, 2)) + tile("EPS growth 3Y", pc(g3), ud(g3), "Yearly, from the last three fiscal years") + "</div>";
+    h += "<h4>Today against its own past, its industry and the S&P 500</h4><div class=dr-scroll><table class=dr-t><tr><th>Measure</th><th>Now</th><th>5Y median</th><th>10Y median</th><th>Where today ranks (10Y)</th><th>Industry</th><th>S&P 500</th></tr>";
+    var lines = [];
+    rows.forEach(function (r) {
+      var v = now[r[0]];
+      if (!fin(v) && !fin(r[2])) return;
+      var h5 = hist(r[0], 5), h10 = hist(r[0], 10), m5 = median(h5), m10 = median(h10), rk = ["evs", "eve", "peg"].indexOf(r[0]) >= 0 ? null : rankPct(h10, v);
+      h += "<tr><td>" + esc(r[1]) + "</td><td><b>" + num(v, r[0] === "peg" ? 2 : 1) + "</b></td><td>" + num(m5, 1) + "</td><td>" + num(m10, 1) + "</td><td>" + (fin(rk) ? rankBar(rk) + " <small>" + Math.round(rk) + "%</small>" : DASH) +
+        "</td><td>" + num(r[2], 1) + "</td><td>" + num(r[3], 1) + "</td></tr>";
+      if (r[0] === "pe" && fin(rk)) lines.push("By P/E it is " + (rk >= 50 ? "dearer than " + Math.round(rk) : "cheaper than " + Math.round(100 - rk)) + "% of its own last 10 years" + (fin(r[2]) ? ", and " + (v > r[2] ? "dearer" : "cheaper") + " than its industry's " + num(r[2], 1) : "") + ".");
+      if (r[0] === "ps" && fin(rk)) lines.push("By sales it sits at the " + Math.round(rk) + "th percentile of its last 10 years.");
+    });
+    h += "</table></div>";
+    if (lines.length) h += "<p class=dr-say>" + esc(lines.join(" ")) + "</p>";
+    var vs = (C && C.vs_industry) || {};
+    var vk = [["rev_growth", "Revenue growth (12 months)"], ["net", "Net margin"], ["eps_q_yoy", "EPS growth (last quarter)"], ["sh_y1", "Share count change (1 year)"], ["ret_m6", "Return 6 months"], ["ret_y1", "Return 1 year"]];
+    var vrows = vk.filter(function (k) { return vs[k[0]]; });
+    if (vrows.length) {
+      h += "<h4>Business against its industry" + (C.group ? " · " + esc(C.group.name) : "") + "</h4><table class=dr-t><tr><th></th><th>" + esc(sym) + "</th><th>Industry</th><th>Gap</th></tr>";
+      vrows.forEach(function (k) { var r = vs[k[0]]; h += "<tr><td>" + esc(k[1]) + "</td><td>" + pc(r[0], 1, false) + "</td><td>" + pc(r[1], 1, false) + "</td><td class='" + ud(k[0] === "sh_y1" ? -r[2] : r[2]) + "'>" + (fin(r[2]) ? pc(r[2], 1) + (r[3] === "pts" ? " pts" : "") : DASH) + "</td></tr>"; });
+      h += "</table>";
+    }
+    var pe10 = M.slice(-121).map(function (r) { return [r.t, r.pe]; }).filter(function (p) { return fin(p[1]); });
+    if (pe10.length > 12) {
+      var vals = pe10.map(function (p) { return p[1]; }).sort(function (a, b) { return a - b; });
+      var q25 = vals[Math.floor(vals.length * 0.25)], q75 = vals[Math.floor(vals.length * 0.75)], md = median(vals);
+      h += "<h4>P/E, last 10 years, with its middle half</h4>" + lineChart([{ name: "P/E", color: AMB, pts: pe10 }], { h: 140, refs: [{ v: q75, label: "75th " + num(q75, 1), color: DN }, { v: md, label: "median " + num(md, 1), color: GREY }, { v: q25, label: "25th " + num(q25, 1), color: UP }].concat(fin(ia.pe) ? [{ v: ia.pe, label: "industry " + num(ia.pe, 1), color: "#4ea1ff" }] : []) });
+    }
+    return h + note("Multiples use the company's filed figures for the last twelve months known at each month end and the chart's daily close. Industry and S&P 500 figures from the stock comparison engine (" + esc((C && C.as_of) || "") + "): total market value over total earnings or sales of the group. Green ranks low against its own past, red high. Not a forecast.");
+  }
+
+  // ---------------------------------------------------------------- Institutional
+  function holderTable(title, rows, cols, limit) {
+    if (!rows || !rows.length) return "";
+    var ci = function (n) { return cols.indexOf(n); };
+    var h = "<h4>" + esc(title) + "</h4><table class=dr-t><tr><th>Manager</th><th>Shares</th><th>Value</th><th>Change</th></tr>";
+    rows.slice(0, limit).forEach(function (r) {
+      var chg = r[ci("change_usd")], st = r[ci("status")], cp = r[ci("change_pct")];
+      h += "<tr><td title='" + esc(r[ci("manager")]) + "'>" + esc(String(r[ci("manager")]).slice(0, 34)) + "</td><td>" + count(r[ci("shares")]) + "</td><td>" + money(r[ci("value_usd")]) +
+        "</td><td class='" + ud(chg) + "'>" + (st === "new" ? "new" : st === "closed" ? "sold all" : money(chg, true) + (fin(cp) ? " <small>" + pc(cp, 0) + "</small>" : "")) + "</td></tr>";
+    });
+    return h + "</table>";
+  }
+  function fundLeaders(F, L, n) {
+    var rows = (((F || {}).holdings || {}).rows || []).filter(function (r) { return r[0] && fin(r[2]); }).sort(function (a, b) { return b[2] - a[2]; });
+    var led = rows.filter(function (r) { return L[String(r[0]).toUpperCase()]; });
+    return (led.length >= 3 ? led : rows).slice(0, n || 5);
+  }
+  function institutional(sym, T, S, L, funds) {
+    var h = "";
+    if (!T && !S) return note("No 13F manager reports " + esc(sym) + " and no US-listed fund lists it.");
+    if (T && T.summary) {
+      var s = T.summary;
+      h += "<h4>13F managers · " + esc(T.period || "") + " against " + esc(T.prior || "") + "</h4><div class=dp-grid>" +
+        tile("Managers holding", count(s.holders), "", "Quarter before: " + count(s.holders_before)) + tile("Change", fin(s.holders) && fin(s.holders_before) ? sign(s.holders - s.holders_before, count(Math.abs(s.holders - s.holders_before))) : DASH, ud(s.holders - s.holders_before)) +
+        tile("Of shares out", pc(s.pct_out, 1, false)) + tile("Held, value", money(s.value)) +
+        tile("Net bought", money(s.net_usd, true), ud(s.net_usd), "Bought " + money(s.bought_usd) + ", sold " + money(s.sold_usd)) + tile("New / sold all", count(s.new) + " / " + count(s.closed)) +
+        tile("Added / cut", count(s.added) + " / " + count(s.cut)) + tile("Put / call holders", count(s.put_holders) + " / " + count(s.call_holders)) + "</div>";
+      var q = T.quarters || [];
+      if (q.length > 1) {
+        h += "<div class=dr-2><div class=dr-mini><div class=dr-mh>Managers holding it, by quarter</div>" + barChart(q.map(function (x) { return "Q" + (Math.floor((+x[0].slice(5, 7) - 1) / 3) + 1) + " " + x[0].slice(2, 4); }), q.map(function (x) { return x[1]; }), { color: "#4ea1ff", fmt: count }) + "</div>" +
+          "<div class=dr-mini><div class=dr-mh>Shares they hold</div>" + barChart(q.map(function (x) { return "Q" + (Math.floor((+x[0].slice(5, 7) - 1) / 3) + 1) + " " + x[0].slice(2, 4); }), q.map(function (x) { return x[2]; }), { color: GREY, fmt: count }) + "</div></div>";
+      }
+      h += holderTable("Largest holders", T.holders, T.columns, 12) + "<div class=dr-2><div>" + holderTable("Largest buyers", T.buyers, T.columns, 8) + "</div><div>" + holderTable("Largest sellers", T.sellers, T.columns, 8) + "</div></div>";
+    } else h += note("No 13F manager reports " + esc(sym) + " under this ticker.");
+    if (S && S.funds) {
+      var c = S.columns || [], ci = function (k) { return c.indexOf(k); };
+      var look5 = 0, n5 = 0;
+      S.funds.forEach(function (r) { var f = r[ci("fund_flow_5d_usd")], w = r[ci("weight_pct")]; if (fin(f) && fin(w)) { look5 += f * w / 100; n5++; } });
+      h += "<h4>ETFs holding it</h4><div class=dp-grid>" + tile("Funds holding it", count(S.n_funds)) + tile("They hold", money(S.etf_value_usd), "", count(S.etf_shares) + " shares") +
+        tile("Of its shares", pc(S.pct_of_shares_out, 2, false)) + tile("ETF money in, 5 days", n5 ? money(look5, true) : DASH, ud(look5), "Each fund's money in or out over 5 days times this stock's weight in the fund, added up over " + n5 + " funds") + "</div>";
+      var top = S.funds.slice().sort(function (a, b) { return (b[ci("value_usd")] || 0) - (a[ci("value_usd")] || 0); }).slice(0, 15);
+      h += "<table class=dr-t><tr><th>Fund</th><th>Weight</th><th>Holds</th><th>Fund money 5d</th><th>Its leaders</th></tr>";
+      top.forEach(function (r) {
+        var t = r[ci("fund")], fl = r[ci("fund_flow_5d_usd")], Fd = funds[t];
+        var led = Fd ? fundLeaders(Fd, L, 4).map(function (x) { return "<span class='" + (L[String(x[0]).toUpperCase()] ? "dr-ld" : "") + "'>" + esc(x[0]) + "</span>"; }).join(" ") : "<small>…</small>";
+        h += "<tr><td title='" + esc(r[ci("name")]) + "'><a href='#' data-dr='etf=" + esc(t) + "'>" + esc(t) + "</a> <small>" + esc(String(r[ci("name")] || "").slice(0, 22)) + "</small></td><td>" + num(r[ci("weight_pct")], 2) + "%</td><td>" + money(r[ci("value_usd")]) +
+          "</td><td class='" + ud(fl) + "'>" + money(fl, true) + "</td><td class=dr-lds>" + led + "</td></tr>";
+      });
+      h += "</table>" + note("A fund name opens it in the Industry ETF tab. Leaders are the fund's largest holdings that lead their industry (amber), else its largest holdings.");
+    }
+    return h + note("13F holdings as filed with the SEC for the quarter shown (filed up to 45 days after it). ETF holdings and flows from the issuers' and ETF Global's daily files. <a href='/institutional-money.html?t=" + encodeURIComponent(sym) + "' target=_blank rel=noopener>Every holder and fund</a>.");
+  }
+
+  // ---------------------------------------------------------------- Industry ETF
+  function retRow(d, now) {
+    var Y = 365.25 * 86400, jan1 = Date.UTC(new Date(now * 1000).getUTCFullYear(), 0, 1) / 1000 - 1;
+    function r(t) { var c0 = null; for (var i = d.length - 1; i >= 0; i--) if (d[i].time <= t) { c0 = d[i].close; break; } return c0 && d[0].time <= t + 5 * 86400 ? 100 * (d[d.length - 1].close / c0 - 1) : null; }
+    return [r(now - 7 * 86400), r(now - 30.4 * 86400), r(now - 91 * 86400), r(now - 182 * 86400), r(jan1), r(now - Y), r(now - 3 * Y), r(now - 5 * Y)];
+  }
+  function industryEtf(sym, etf, ctx) {
+    var d = ctx.d, e = ctx.e, spy = ctx.spy, F = ctx.F, L = ctx.L, C = ctx.C, h = "";
+    var opts = ctx.opts.map(function (o) { return [o[0], o[0] + (o[1] ? " · " + o[1] : "")]; });
+    h += "<div class=dr-bar><span class=dr-lab>Fund</span>" + chips("etf", opts, etf) + "</div>";
+    if (!e || e.length < 30) return h + note("No daily bars for " + esc(etf) + ".");
+    var now = d[d.length - 1].time, A = ctx.api, ra = A.dailyRets(d), re = A.dailyRets(e), rs = spy && spy.length ? A.dailyRets(spy) : null;
+    if (F) {
+      h += "<h4>" + esc(etf) + " · " + esc(F.name || "") + "</h4><div class=dp-grid>" + tile("Assets", money(F.aum)) + tile("Money in, 1 day", money(F.w1, true), ud(F.w1)) +
+        tile("Money in, 5 days", money(F.w5, true), ud(F.w5), fin(F.p5) ? pc(F.p5, 2) + " of assets" : "") + tile("Money in, 20 days", money(F.w20, true), ud(F.w20), fin(F.p20) ? pc(F.p20, 2) + " of assets" : "") +
+        tile("Holdings", count(((F.holdings || {}).n) || F.n_hold)) + tile(sym + " weight", ctx.weight != null ? num(ctx.weight, 2) + "%" : "not held") +
+        tile("Run", fin(F.run) ? (F.run > 0 ? F.run + " days in" : Math.abs(F.run) + " days out") : DASH, ud(F.run), "Days in a row of money in (or out)") + tile("Issuer", esc(F.issuer || DASH)) + "</div>";
+    }
+    // beta
+    h += "<h4>Beta and correlation</h4><table class=dr-t><tr><th></th><th>Window</th><th>Beta</th><th>Up beta</th><th>Down beta</th><th>Corr</th><th>Vol/yr</th></tr>";
+    [[sym + " vs " + etf, ra, re], [sym + " vs S&P 500", ra, rs], [etf + " vs S&P 500", re, rs]].forEach(function (p) {
+      if (!p[2]) return;
+      [[252, "1Y"], [756, "3Y"], [1260, "5Y"]].forEach(function (w, i) {
+        var b = betaOf(p[1], p[2], w[0]);
+        if (!b) return;
+        h += "<tr><td>" + (i ? "" : esc(p[0])) + "</td><td>" + w[1] + "</td><td><b>" + num(b.beta, 2) + "</b></td><td>" + num(b.up, 2) + "</td><td>" + num(b.down, 2) + "</td><td>" + num(b.corr, 2) + "</td><td>" + pc(100 * b.vol, 0, false) + "</td></tr>";
+      });
+    });
+    h += "</table>" + note("Beta 1.3 means it moved 1.3% for each 1% of the other, on average, over daily returns. Down beta above up beta: it falls harder than it rises with the other.");
+    // returns side by side
+    var rows = [[sym, retRow(d, now)], [etf, retRow(e, now)]];
+    if (spy && spy.length) rows.push(["S&P 500", retRow(spy, now)]);
+    h += "<h4>Returns</h4><div class=dr-scroll><table class=dr-t><tr><th></th><th>1W</th><th>1M</th><th>3M</th><th>6M</th><th>YTD</th><th>1Y</th><th>3Y</th><th>5Y</th></tr>";
+    rows.forEach(function (r) { h += "<tr><td>" + esc(r[0]) + "</td>" + r[1].map(function (v) { return "<td class='" + ud(v) + "'>" + pc(v, Math.abs(v) >= 100 ? 0 : 1) + "</td>"; }).join("") + "</tr>"; });
+    h += "<tr class=b><td>" + esc(sym) + " − " + esc(etf) + "</td>" + rows[0][1].map(function (v, i) { var g = fin(v) && fin(rows[1][1][i]) ? v - rows[1][1][i] : null; return "<td class='" + ud(g) + "'>" + (fin(g) ? pc(g, 1) + " pts" : DASH) + "</td>"; }).join("") + "</tr></table></div>";
+    // relative strength, one year
+    var cut = now - 365.25 * 86400, em = {}, sm = {};
+    e.forEach(function (b) { em[isoDay(b.time)] = b.close; });
+    if (spy) spy.forEach(function (b) { sm[isoDay(b.time)] = b.close; });
+    var y1 = d.filter(function (b) { return b.time >= cut && em[isoDay(b.time)]; }), rel = [], relE = [];
+    if (y1.length > 20) {
+      var r0 = y1[0].close / em[isoDay(y1[0].time)];
+      y1.forEach(function (b) { rel.push([b.time, 100 * (b.close / em[isoDay(b.time)]) / r0]); });
+      var e1 = e.filter(function (b) { return b.time >= cut && sm[isoDay(b.time)]; });
+      if (e1.length > 20) { var q0 = e1[0].close / sm[isoDay(e1[0].time)]; e1.forEach(function (b) { relE.push([b.time, 100 * (b.close / sm[isoDay(b.time)]) / q0]); }); }
+      h += "<h4>Relative strength, 1 year (100 = even)</h4>" + lineChart([{ name: sym + " against " + etf, color: AMB, pts: rel }, { name: etf + " against S&P 500", color: "#4ea1ff", pts: relE }], { h: 140, refs: [{ v: 100, color: GREY }] });
+    }
+    // daily flows
+    var ser = ((F && F.series) || []).slice(-60);
+    if (ser.length > 5) {
+      h += "<h4>" + esc(etf) + " money in and out, last " + ser.length + " reported days</h4>" + barChart(ser.map(function (x) { return x[0].slice(5); }), ser.map(function (x) { return x[1]; }), { color: UP, fmt: function (v) { return money(v, true); } });
+    }
+    // leaders
+    var hold = (((F || {}).holdings || {}).rows || []).filter(function (r) { return r[0] && fin(r[2]); }).sort(function (a, b) { return b[2] - a[2]; });
+    if (hold.length) {
+      var led = fundLeaders(F, L, 6);
+      h += "<h4>" + esc(etf) + " leaders</h4><p class=dr-say>" + led.map(function (r) { return "<b class=dr-ld>" + symLink(r[0]) + "</b> " + num(r[2], 1) + "%"; }).join(" · ") + "</p>";
+      h += "<table class=dr-t><tr><th>#</th><th>Holding</th><th>Weight</th><th>Value</th><th></th></tr>";
+      hold.slice(0, 15).forEach(function (r, i) {
+        var t = String(r[0]).toUpperCase(), me = t === sym;
+        h += "<tr" + (me ? " class=dr-me" : "") + "><td>" + (i + 1) + "</td><td>" + symLink(t) + " <small>" + esc(String(r[1] || "").slice(0, 24)) + "</small></td><td>" + num(r[2], 2) + "%</td><td>" + money(r[4]) + "</td><td>" + (L[t] ? "<span class=dr-tag>leader</span>" : "") + (me ? "<span class=dr-tag>this stock</span>" : "") + "</td></tr>";
+      });
+      h += "</table>" + note("Largest of " + count(F.holdings.n || hold.length) + " holdings as of " + esc(F.holdings.as_of || "") + " (" + esc(F.holdings.source || "") + "). Leader: one of the largest companies of its industry (the Leaders desk's set).");
+      if (ctx.movers && ctx.movers.length) {
+        var mv = ctx.movers.slice().sort(function (a, b) { return (b.m1 == null ? -999 : b.m1) - (a.m1 == null ? -999 : a.m1); });
+        h += "<h4>Leading and lagging the fund this month</h4><table class=dr-t><tr><th>Holding</th><th>Weight</th><th>1M</th><th>3M</th><th>YTD</th></tr>";
+        mv.forEach(function (m, i) { h += "<tr" + (i === 0 ? " class=b" : "") + "><td>" + symLink(m.t) + (L[m.t] ? " <span class=dr-tag>leader</span>" : "") + "</td><td>" + num(m.w, 1) + "%</td><td class='" + ud(m.m1) + "'>" + pc(m.m1) + "</td><td class='" + ud(m.m3) + "'>" + pc(m.m3) + "</td><td class='" + ud(m.ytd) + "'>" + pc(m.ytd) + "</td></tr>"; });
+        h += "</table>" + note("The fund's " + mv.length + " largest holdings, best month first, from the chart's daily bars.");
+      }
+    } else if (F) h += note("No holdings file on record for " + esc(etf) + ".");
+    if (C && C.fund && C.fund.t === etf && C.verdict) h += "<h4>Stock or fund?</h4><p class=dr-say>" + esc(C.verdict.line || "") + "</p>" + note(esc(C.verdict.caveat || ""));
+    return h;
+  }
+
+  // ---------------------------------------------------------------- Peers
+  function peersTab(sym, C, series, L) {
+    if (!C) return note("No industry comparison on file for " + esc(sym) + " yet (the comparison covers US-listed common stocks with filings).");
+    var h = "", rk = C.rank || {}, m = C.metrics || {}, ia = C.industry_avg || {}, sp = (C.sp500 && C.sp500.agg) || {};
+    h += "<div class=dp-grid>" + tile("Industry", esc(C.industry || DASH)) + tile("Rank by size", rk.rank ? rk.rank + " of " + rk.of : DASH, "", fin(rk.share_pct) ? rk.share_pct + "% of the industry's value" : "") +
+      tile("Size", esc(C.size || DASH)) + tile("Industry leader", rk.leader || L[sym] ? "yes" : "no", rk.leader || L[sym] ? "jup" : "") + "</div>";
+    h += "<h4>Against the largest companies of its " + esc((C.group || {}).level || "industry") + "</h4><div class=dr-scroll><table class=dr-t><tr><th></th><th>Value</th><th>P/E</th><th>P/S</th><th>Sales growth</th><th>Net margin</th><th>1Y</th><th>Shares 1Y</th></tr>";
+    h += "<tr class=dr-me><td>" + esc(sym) + (L[sym] ? " <span class=dr-tag>leader</span>" : "") + "</td><td>" + money(C.mcap) + "</td><td>" + num(m.pe, 1) + "</td><td>" + num(m.ps, 1) + "</td><td>" + pc(m.rev_ttm_yoy) + "</td><td>" + pc(m.net, 1, false) + "</td><td class='" + ud((C.ret || {}).y1) + "'>" + pc((C.ret || {}).y1) + "</td><td>" + pc((C.shares || {}).y1, 2) + "</td></tr>";
+    (C.peers || []).forEach(function (p) {
+      h += "<tr><td>" + symLink(p.t) + (L[p.t] ? " <span class=dr-tag>leader</span>" : "") + " <small>" + esc(String(p.n || "").slice(0, 18)) + "</small></td><td>" + money(p.mcap) + "</td><td>" + num(p.pe, 1) + "</td><td>" + num(p.ps, 1) + "</td><td>" + pc(p.rev_growth) + "</td><td>" + pc(p.net, 1, false) + "</td><td class='" + ud(p.y1) + "'>" + pc(p.y1) + "</td><td>" + pc(p.sh_y1, 2) + "</td></tr>";
+    });
+    h += "<tr class=b><td>Industry (" + count(ia.n) + ")</td><td>" + money(ia.cap) + "</td><td>" + num(ia.pe, 1) + "</td><td>" + num(ia.ps, 1) + "</td><td>" + pc(ia.rev_growth) + "</td><td>" + pc(ia.net, 1, false) + "</td><td class='" + ud((ia.ret || {}).y1) + "'>" + pc((ia.ret || {}).y1) + "</td><td>" + pc((ia.med || {}).sh_y1, 2) + "</td></tr>";
+    h += "<tr class=b><td>S&P 500</td><td>" + DASH + "</td><td>" + num(sp.pe, 1) + "</td><td>" + num(sp.ps, 1) + "</td><td>" + pc(sp.rev_growth) + "</td><td>" + pc(sp.net, 1, false) + "</td><td class='" + ud(((C.sp500 || {}).ret || {}).y1) + "'>" + pc(((C.sp500 || {}).ret || {}).y1) + "</td><td>" + DASH + "</td></tr></table></div>";
+    if (series.length > 1) h += "<h4>One year, everyone starting at 100</h4>" + lineChart(series, { h: 170, refs: [{ v: 100, color: GREY }] });
+    var v = C.verdict;
+    if (v) {
+      h += "<h4>Stock or its fund " + esc((C.fund || {}).t || "") + "</h4><p class=dr-say>" + esc(v.line || "") + "</p>";
+      var li = function (a, k) { return (a || []).map(function (x) { return "<li class=" + k + ">" + esc(x) + "</li>"; }).join(""); };
+      h += "<ul class=dr-ul>" + li(v.for_stock, "jup") + li(v.against_stock, "jdn") + li(v.for_fund, "") + li(v.against_fund, "") + "</ul>";
+    }
+    var rr = C.retail && C.retail.read;
+    if (rr && rr.line) h += "<h4>Retail attention</h4><p class=dr-say>" + esc(rr.line) + "</p>" + note(esc((rr.parts || []).join(" · ")));
+    return h + note("From the stock comparison engine (" + esc(C.as_of || "") + "): the company's filings, market values and returns. Industry figures add the group up by size, the way a fund holding them would.");
+  }
+
+  // ---------------------------------------------------------------- tabs
+  function init(dp) {
+    var A = dp.api;
+    var css = doc.createElement("style");
+    css.id = "jh-dock-research-css";
+    css.textContent =
+      "#jh-dp .dr-bar{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:2px 0 8px}" +
+      "#jh-dp .dr-lab{font-size:10px;color:" + MUT + ";text-transform:uppercase;letter-spacing:.06em}" +
+      "#jh-dp .dr-chips{display:inline-flex;flex-wrap:wrap;gap:2px;background:var(--raised,#0C0B09);border-radius:5px;padding:2px}" +
+      "#jh-dp .dr-chips button{border:0;background:none;color:" + MUT + ";font:inherit;font-size:11px;padding:2px 8px;border-radius:4px;cursor:pointer}" +
+      "#jh-dp .dr-chips button.on{background:#1a1813;color:#e8e0cc;box-shadow:inset 0 -2px 0 " + AMB + "}" +
+      "#jh-dp .dr-scroll{overflow-x:auto;margin:0 -2px}" +
+      "#jh-dp table.dr-ft td,#jh-dp table.dr-ft th{padding:3px 6px;font-size:11px}#jh-dp table.dr-ft td:first-child{position:sticky;left:0;background:var(--bg,#000);min-width:150px;white-space:normal}" +
+      "#jh-dp table.dr-ft tr.b td{color:#e8e0cc;font-weight:600}#jh-dp table.dr-ft td.ttm,#jh-dp table.dr-ft th:nth-child(2){color:" + AMB + "}" +
+      "#jh-dp td.neg{color:" + DN + "}#jh-dp table.dr-t tr.b td{font-weight:600}#jh-dp tr.dr-me td{background:rgba(240,180,41,.08)}" +
+      "#jh-dp .dr-more{margin:6px 0}#jh-dp .dr-more button{border:1px solid #2B2820;background:none;color:#b5ad99;font:inherit;font-size:11px;border-radius:4px;padding:3px 10px;cursor:pointer}" +
+      "#jh-dp .dr-svg{display:block;width:100%;height:auto;overflow:visible}#jh-dp .dr-tx{font-size:9px;fill:" + MUT + ";font-family:inherit}" +
+      "#jh-dp .dr-gl{stroke:#16140f;stroke-width:1}#jh-dp .dr-gv{stroke:#12110c;stroke-width:1}#jh-dp .dr-zl{stroke:#3a362b;stroke-width:1}" +
+      "#jh-dp .dr-lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11px;margin:2px 0 4px}#jh-dp .dr-lg b{display:inline-block;width:10px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}" +
+      "#jh-dp .dr-lg em{font-style:normal;color:#e8e0cc;font-variant-numeric:tabular-nums}#jh-dp .dr-lg small{color:" + MUT + "}" +
+      "#jh-dp .dr-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}" +
+      "#jh-dp .dr-mini{background:var(--raised,#0C0B09);border-radius:5px;padding:6px 6px 4px;min-width:0}#jh-dp .dr-mini.dr-wide{grid-column:1/-1}" +
+      "#jh-dp .dr-mh{font-size:11px;color:#b5ad99;margin-bottom:2px}#jh-dp .dr-mh b{color:#e8e0cc}#jh-dp .dr-mh span{color:" + MUT + ";font-size:10px;margin-left:6px}" +
+      "#jh-dp .dr-rb{display:inline-block;position:relative;width:70px;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(8,153,129,.45),rgba(240,180,41,.3),rgba(242,54,69,.45));vertical-align:middle}" +
+      "#jh-dp .dr-rb b{position:absolute;top:-3px;width:3px;height:12px;border-radius:1px}" +
+      "#jh-dp .dr-say{margin:6px 0;line-height:1.5;color:#d6cfbd}#jh-dp .dr-ld{color:" + AMB + "!important}#jh-dp .dr-lds span{margin-right:4px}" +
+      "#jh-dp .dr-tag{display:inline-block;font-size:9px;padding:0 5px;border-radius:8px;border:1px solid " + AMB + ";color:" + AMB + ";margin-left:3px;line-height:14px}" +
+      "#jh-dp a[data-dr-sym],#jh-dp a[data-dr]{color:#e8e0cc;text-decoration:none;border-bottom:1px dotted #6a6455}#jh-dp a[data-dr-sym]:hover{color:" + AMB + "}" +
+      "#jh-dp .dr-ul{margin:4px 0 0 16px;padding:0;line-height:1.55}";
+    (doc.head || doc.documentElement).appendChild(css);
+
+    // clicks inside the panel: a toggle (data-dr="key=value"), a symbol to open on the chart (data-dr-sym)
+    doc.addEventListener("click", function (e) {
+      var t = e.target && e.target.closest ? e.target.closest("#jh-dp [data-dr],#jh-dp [data-dr-sym]") : null;
+      if (!t) return;
+      e.preventDefault();
+      var s = t.getAttribute("data-dr-sym");
+      if (s) { if (root.jhOpenSymbol) root.jhOpenSymbol(s); return; }
+      var kv = String(t.getAttribute("data-dr")).split("="), k = kv[0], v = kv.slice(1).join("=");
+      var sym = String(root.jhActive || "").toUpperCase();
+      if (k === "etf") { ST.etfPick[sym] = v; if (dp.current && dp.current() === "ietf") dp.redraw("ietf"); else dp.open("ietf"); return; }
+      if (k === "finAll") ST.finAll = !!v; else ST[k] = v;
+      save();
+      var tabOf = /^fin/.test(k) ? "fin" : /^vis/.test(k) ? "vis" : null;
+      if (tabOf) dp.redraw(tabOf);
+    });
+
+    function needBars(sym, ok) {
+      return A.bars(sym).then(function (d) { if (!ok()) return null; return d; });
+    }
+    dp.add("fin", "Financials", function (sym, api, ok) {
+      var t = plain(sym);
+      if (!t) return plainOnly(sym);
+      return fundamentals(t).then(function (F) {
+        if (!ok()) return null;
+        if (!F) return note("No SEC filings on record for " + esc(t) + ". Funds, foreign companies that file abroad and very new listings have none here.");
+        return financials(t, F);
+      });
+    }, "over");
+    dp.add("vis", "Visuals", function (sym, api, ok) {
+      var t = plain(sym);
+      if (!t) return plainOnly(sym);
+      return Promise.all([fundamentals(t), needBars(sym, ok)]).then(function (x) {
+        if (!ok()) return null;
+        if (!x[0]) return note("No SEC filings on record for " + esc(t) + ", so there is nothing to chart beside the price.");
+        return visuals(t, x[0], x[1] || []);
+      });
+    }, "fin");
+    dp.add("val", "Valuation", function (sym, api, ok) {
+      var t = plain(sym);
+      if (!t) return plainOnly(sym);
+      return Promise.all([fundamentals(t), needBars(sym, ok), compare(t)]).then(function (x) {
+        if (!ok()) return null;
+        if (!x[0] || !x[1] || x[1].length < 30) return note("Needs " + esc(t) + "'s SEC filings and daily bars; one of them is missing.");
+        return valuation(t, x[0], x[1], x[2]);
+      });
+    }, "vis");
+    dp.add("inst", "Institutional", function (sym, api, ok) {
+      var t = plain(sym);
+      if (!t) return plainOnly(sym);
+      return Promise.all([inst(t), etfStock(t), leaders()]).then(function (x) {
+        if (!ok()) return null;
+        var S = x[1], funds = {};
+        var c = (S && S.columns) || [], ci = c.indexOf("fund"), cv2 = c.indexOf("value_usd");
+        var top = S && S.funds ? S.funds.slice().sort(function (a, b) { return (b[cv2] || 0) - (a[cv2] || 0); }).slice(0, 15).map(function (r) { return r[ci]; }) : [];
+        return Promise.all(top.map(function (f) { return etfFund(f).then(function (d) { funds[f] = d; }); })).then(function () {
+          if (!ok()) return null;
+          return institutional(t, x[0], S, x[2], funds);
+        });
+      });
+    }, "val");
+    dp.add("ietf", "Industry ETF", function (sym, api, ok) {
+      var t = plain(sym);
+      if (!t) return plainOnly(sym);
+      return Promise.all([compare(t), etfStock(t), leaders(), A.engineDoc(t), needBars(sym, ok), A.bars("SPY")]).then(function (x) {
+        if (!ok()) return null;
+        var C = x[0], S = x[1], L = x[2], ed = x[3], d = x[4];
+        if (!d || d.length < 30) return note("Not enough daily bars for " + esc(t) + ".");
+        var opts = [], seen = {};
+        function addOpt(f, what) { if (f && f !== t && !seen[f]) { seen[f] = 1; opts.push([f, what]); } }
+        if (C && C.fund) addOpt(C.fund.t, C.fund.what);
+        var sec = (C && C.sector) || (ed && ed.sec);
+        addOpt(SECTOR_ETF[sec], sec ? String(sec).toLowerCase() + " sector" : "");
+        var weightIn = {};
+        if (S && S.funds) {
+          var c = S.columns || [], ci = c.indexOf("fund"), cw = c.indexOf("weight_pct"), ca = c.indexOf("fund_aum_usd");
+          S.funds.forEach(function (r) { weightIn[r[ci]] = r[cw]; });
+          S.funds.filter(function (r) { return (r[ca] || 0) >= 5e8; }).sort(function (a, b) { return (b[cw] || 0) - (a[cw] || 0); }).slice(0, 3).forEach(function (r) { addOpt(r[ci], "holds " + num(r[cw], 1) + "%"); });
+        }
+        addOpt("SPY", "S&P 500");
+        var etf = ST.etfPick[t] || (opts[0] && opts[0][0]);
+        if (etf && !seen[etf]) opts.unshift([etf, "picked"]);
+        if (!etf) return note("No fund found that follows " + esc(t) + "'s industry.");
+        return Promise.all([A.bars(etf), etfFund(etf)]).then(function (y) {
+          if (!ok()) return null;
+          var F = y[1], hold = (((F || {}).holdings || {}).rows || []).filter(function (r) { return r[0] && fin(r[2]); }).sort(function (a, b) { return b[2] - a[2]; }).slice(0, 12);
+          var w = weightIn[etf];
+          if (w == null) hold.forEach(function (r) { if (String(r[0]).toUpperCase() === t) w = r[2]; });
+          return Promise.all(hold.map(function (r) {
+            var tk = String(r[0]).toUpperCase();
+            return A.bars(tk).then(function (b) {
+              if (!b || b.length < 25) return null;
+              var now = b[b.length - 1].time, jan1 = Date.UTC(new Date(now * 1000).getUTCFullYear(), 0, 1) / 1000 - 1;
+              var f = function (x) { var v = A.retSince(b, x); return fin(v) ? 100 * v : null; };
+              return { t: tk, w: r[2], m1: f(now - 30.4 * 86400), m3: f(now - 91 * 86400), ytd: f(jan1) };
+            }).catch(function () { return null; });
+          })).then(function (mv) {
+            if (!ok()) return null;
+            return industryEtf(t, etf, { d: d, e: y[0], spy: x[5], F: F, L: L, C: C, opts: opts, weight: w, movers: mv.filter(Boolean), api: A });
+          });
+        });
+      });
+    }, "inst");
+    dp.add("peers", "Peers", function (sym, api, ok) {
+      var t = plain(sym);
+      if (!t) return plainOnly(sym);
+      return Promise.all([compare(t), leaders(), needBars(sym, ok)]).then(function (x) {
+        if (!ok()) return null;
+        var C = x[0], L = x[1], d = x[2];
+        if (!C) return peersTab(t, null, [], L);
+        var list = [[t, d]].concat((C.peers || []).slice(0, 5).map(function (p) { return [p.t, null]; }));
+        if (C.fund && C.fund.t) list.push([C.fund.t, null]);
+        list.push(["SPY", null]);
+        return Promise.all(list.map(function (p) { return p[1] ? Promise.resolve(p[1]) : A.bars(p[0]); })).then(function (bs) {
+          if (!ok()) return null;
+          var series = [];
+          bs.forEach(function (b, i) {
+            if (!b || b.length < 30) return;
+            var cut = b[b.length - 1].time - 365.25 * 86400, y = b.filter(function (z) { return z.time >= cut; });
+            if (y.length < 20) return;
+            var base = y[0].close, name = list[i][0] === "SPY" ? "S&P 500" : list[i][0];
+            series.push({ name: name, color: i === 0 ? AMB : list[i][0] === "SPY" ? GREY : INK[(i % (INK.length - 1)) || 1], w: i === 0 ? 2.2 : 1.2, dash: list[i][0] === "SPY" ? "4 3" : null, pts: y.map(function (z) { return [z.time, 100 * z.close / base]; }) });
+          });
+          return peersTab(t, C, series, L);
+        });
+      });
+    }, "ietf");
+  }
+  function boot(n) {
+    if (root.jhDockPlus && root.jhDockPlus.add && root.jhDockPlus.api) { init(root.jhDockPlus); return; }
+    if ((n || 0) < 100) setTimeout(function () { boot((n || 0) + 1); }, 300);
+  }
+  root.JHDockResearch = { cv: cv, lineOf: lineOf, metricOf: metricOf, fcfOf: fcfOf, ttmAt: ttmAt, monthly: monthly, perShareHistory: perShareHistory, multiples: multiples,
+    betaOf: betaOf, median: median, rankPct: rankPct, cagr: cagr, money: money, count: count, pc: pc, lineChart: lineChart, barChart: barChart, financials: financials,
+    visuals: visuals, valuation: valuation, institutional: institutional, industryEtf: industryEtf, peersTab: peersTab, fundLeaders: fundLeaders, retRow: retRow, ST: ST };
+  boot(0);
+})(typeof window !== "undefined" ? window : this);
