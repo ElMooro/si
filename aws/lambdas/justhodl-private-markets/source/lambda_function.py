@@ -27,8 +27,8 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 
 ENGINE = "justhodl-private-markets"
-VERSION = "1.1.0"
-BDC_CACHE_V = "2"          # bump to read every BDC file again (2: industry column found by name, empty files)
+VERSION = "1.2.0"
+BDC_CACHE_V = "3"          # bump to read every BDC file again (3: older files label cost and fair value differently)
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 MANIFEST = "data/warm/sec-datasets/manifest.json"
 CACHE = "data/private-markets/_c/%s/%s.json.gz"
@@ -179,16 +179,28 @@ def bdc_part(zb):
             return {"filings": {}, "lines": 0, "note": "empty soi.tsv"}
         ix = {k: _col(head, *v) for k, v in {
             "adsh": ["adsh"], "cik": ["cik"], "name": ["name"], "ddate": ["ddate"], "form": ["form"], "filed": ["filed"], "period": ["period"],
-            "ind": ["Industry Sector Axis"], "inv": ["Investment, Identifier Axis"], "type": ["Investment Type Axis"],
-            "rate": ["Investment Interest Rate"], "spread": ["Investment, Basis Spread, Variable Rate"],
-            "cost": ["Investment Owned, Cost"], "fv": ["Investment Owned, Fair Value"]}.items()}
-        if ix["ind"] is None:                 # the data sets have named the industry column more than one way
-            ix["ind"] = next((i for i, h in enumerate(head) if "industry" in h.lower() and "axis" in h.lower()), None)
-        if ix["ind"] is None:
-            ix["ind"] = next((i for i, h in enumerate(head) if "industry" in h.lower()), None)
+            "inv": ["Investment, Identifier Axis"], "type": ["Investment Type Axis"],
+            "rate": ["Investment Interest Rate"], "spread": ["Investment, Basis Spread, Variable Rate"]}.items()}
+        # The SEC has labelled the same values differently over time: files before mid-2026 carry fair value as
+        # "Initial fair value of Investment" and cost as "Adjusted cost basis" (the InvestmentOwnedAtFairValue / AtCost
+        # tags), with the newer "Investment Owned, ..." columns present but empty. Take the first filled one per row.
+        alts = {"cost": ["Investment Owned, Cost", "Adjusted cost basis", "Investment Owned, at Cost"],
+                "fv": ["Investment Owned, Fair Value", "Initial fair value of Investment", "Investment Owned, at Fair Value"],
+                "ind": ["Industry Sector Axis", "Investment, Industry Sector [Extensible Enumeration]"]}
+        multi = {k: [i for i in (_col(head, n) for n in v) if i is not None] for k, v in alts.items()}
+        if not multi["ind"]:                  # the data sets have named the industry column more than one way
+            multi["ind"] = [i for i, h in enumerate(head) if "industry" in h.lower() and "axis" in h.lower()][:1] or \
+                           [i for i, h in enumerate(head) if "industry" in h.lower()][:1]
+        ix["ind"] = multi["ind"][0] if multi["ind"] else None
         accrual = [h for h in head if "accrual" in h.lower()]
-        if ix["cost"] is None or ix["fv"] is None or ix["adsh"] is None:
+        if not multi["cost"] or not multi["fv"] or ix["adsh"] is None:
             return {"filings": {}, "lines": 0, "note": "columns missing"}
+
+        def gm(r, k):
+            for i in multi[k]:
+                if i < len(r) and r[i].strip():
+                    return r[i].strip()
+            return ""
 
         def g(r, k):
             i = ix[k]
@@ -200,7 +212,7 @@ def bdc_part(zb):
             inv = g(r, "inv")
             if not inv:
                 continue
-            cost, fv = num(g(r, "cost")), num(g(r, "fv"))
+            cost, fv = num(gm(r, "cost")), num(gm(r, "fv"))
             if cost is None or fv is None or cost <= 0 or fv < 0 or fv > 50 * cost:
                 continue
             adsh = g(r, "adsh")
@@ -233,7 +245,10 @@ def bdc_part(zb):
             if rt is not None and 0 < rt < 0.5:
                 f["rt_w"] += rt * cost
                 f["rt_c"] += cost
-            ind = re.sub(r"\s*\[Member\]\s*$", "", g(r, "ind")) or "(not stated)"
+            ind = gm(r, "ind")
+            if "#" in ind:                          # extensible enumeration: a taxonomy URI ending in ...Member
+                ind = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", ind.rsplit("#", 1)[1]).replace(" Member", "")
+            ind = re.sub(r"\s*\[Member\]\s*$", "", ind) or "(not stated)"
             t = f["ind"][ind[:80]]
             t[0] += cost
             t[1] += fv
@@ -243,8 +258,9 @@ def bdc_part(zb):
         f["ind"] = {k: [round(x) for x in v] for k, v in f["ind"].items()}
         for k in ("cost", "fv", "b90", "b80", "b50", "above", "sp_w", "sp_c", "rt_w", "rt_c"):
             f[k] = round(f[k], 2)
-    return {"filings": filings, "lines": lines, "accrual_columns": accrual[:10], "columns": head[:200],
-            "industry_column": head[ix["ind"]] if ix["ind"] is not None else None}
+    return {"filings": filings, "lines": lines, "accrual_columns": accrual[:10],
+            "industry_column": head[ix["ind"]] if ix["ind"] is not None else None,
+            "value_columns": {k: [head[i] for i in v] for k, v in multi.items()}}
 
 
 # ─────────────────────────────── build ───────────────────────────────
@@ -318,11 +334,13 @@ def build_formd(parts, now):
 
 def build_bdc(parts):
     best = {}
-    accrual, ind_cols, cols = set(), set(), None
+    accrual, ind_cols, cols, val_cols = set(), set(), None, set()
     for p in parts:
         accrual.update(p.get("accrual_columns") or [])
         if p.get("industry_column"):
             ind_cols.add(p["industry_column"])
+        for k, v in (p.get("value_columns") or {}).items():
+            val_cols.update("%s: %s" % (k, x) for x in v)
         if cols is None and p.get("columns"):
             cols = p["columns"]
         for adsh, f in (p.get("filings") or {}).items():
@@ -375,7 +393,7 @@ def build_bdc(parts):
             "bdcs": bdcs[:200], "bdc_count": len(bdcs),
             "industry_columns": ["industry", "cost_usd", "fair_value_usd", "value_to_cost", "below_80_pct", "bdcs"], "industries": inds[:80],
             "accrual_columns_seen": sorted(accrual)[:10], "industry_columns_seen": sorted(ind_cols)[:5],
-            "soi_columns_sample": (cols or [])[:80]}
+            "value_columns_seen": sorted(val_cols)[:12]}
 
 
 def reading(fd, bd):
@@ -476,7 +494,8 @@ def lambda_handler(event=None, context=None):
                       "BDC: each loan or stake at the report date, cost and fair value as the BDC marked it; value / cost and the share of cost marked below 90%, 80% and 50% are cost-weighted. A BDC's newest filing for each quarter counts once."],
            "limitations": ["Form D is a notice, not a registration: amounts are what the filer stated, and many raises never file one.",
                            "The newest month fills as late notices arrive; the SEC posts Form D quarterly and BDC files monthly.",
-                           "BDC marks are the funds' own valuations (level 3)."]}
+                           "BDC marks are the funds' own valuations (level 3).",
+                           "Before mid-2026 the SEC data sets label cost and fair value 'Adjusted cost basis' and 'Initial fair value of Investment'; both labellings are read. Most BDCs do not tag an industry, so many loans show as not stated."]}
     size = put_json(s3, OUT, doc)
     state["updated_at"] = now.isoformat(timespec="seconds")
     put_json(s3, STATE, state, cache="no-cache")

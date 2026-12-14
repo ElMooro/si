@@ -80,6 +80,24 @@ def test_bdc():
     print("ok bdc")
 
 
+def test_bdc_old_labels():
+    """Files before mid-2026 label cost and fair value 'Adjusted cost basis' / 'Initial fair value of Investment'."""
+    head = ["adsh", "cik", "name", "ddate", "form", "filed", "period", "Investment, Identifier Axis", "Investment Owned, Cost",
+            "Investment Owned, Fair Value", "Adjusted cost basis", "Initial fair value of Investment",
+            "Investment, Industry Sector [Extensible Enumeration]"]
+    rows = [head,
+            ["o1", "1", "Old BDC", "20250331", "10-Q", "20250505", "20250331", "Loan A", "", "", "100", "70", "http://fasb.org/us-gaap/2024#SoftwareMember"],
+            ["o1", "1", "Old BDC", "20250331", "10-Q", "20250505", "20250331", "Loan B", "50", "50", "", "", ""]]
+    import io as _io, zipfile as _zf
+    b = _io.BytesIO()
+    with _zf.ZipFile(b, "w") as z:
+        z.writestr("soi.tsv", "\n".join("\t".join(r) for r in rows))
+    f = L.bdc_part(b.getvalue())["filings"]["o1"]
+    assert f["n"] == 2 and f["cost"] == 150 and f["fv"] == 120 and f["b80"] == 100, f
+    assert "Software" in f["ind"], f["ind"]
+    print("ok bdc old labels")
+
+
 def test_reading():
     now = datetime(2026, 10, 1, tzinfo=timezone.utc)
     s = L.reading(L.build_formd([L.formd_part(formd_zip())], now), L.build_bdc([L.bdc_part(bdc_zip())]))
@@ -98,5 +116,6 @@ def test_sector():
 if __name__ == "__main__":
     test_formd()
     test_bdc()
+    test_bdc_old_labels()
     test_reading()
     test_sector()
