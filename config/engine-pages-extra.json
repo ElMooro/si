@@ -86,6 +86,44 @@
         "data/alpha-atlas.json",
         "one-off-snapshot"
       ]
+    ],
+    "insider-desk.html": [
+      [
+        "data/insider-history.json",
+        "justhodl-insider-history"
+      ],
+      [
+        "data/insider-clusters.json",
+        "justhodl-insider-cluster-scanner"
+      ],
+      [
+        "data/insider-radar.json",
+        "justhodl-insider-radar"
+      ],
+      [
+        "data/insider-trades.json",
+        "justhodl-insider-trades"
+      ],
+      [
+        "data/insider-buys-enriched.json",
+        "justhodl-insider-buys-enriched"
+      ],
+      [
+        "data/insider-sell-cluster.json",
+        "justhodl-insider-sell-cluster"
+      ],
+      [
+        "data/insider-industry-cluster.json",
+        "justhodl-insider-industry-cluster"
+      ],
+      [
+        "data/insider-buyback-confluence.json",
+        "justhodl-insider-buyback-confluence"
+      ],
+      [
+        "data/insider-aggregate.json",
+        "justhodl-insider-aggregate"
+      ]
     ]
   }
 }

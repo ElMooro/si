@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>Insider Desk · JustHodl.AI</title>
-<meta name="description" content="Unified insider-activity surface: radar, raw trades, enriched buys, cluster detection, drawdown-context buying">
+<title>Insiders: buying and selling since 2006 · JustHodl.AI</title>
+<meta name="description" content="Every insider purchase and sale filed with the SEC since 2006: buyers vs sellers, CEO and CFO buys, 10b5-1 sales, S&amp;P 500 companies, the biggest buys and sales, any company's history, plus the radar, clusters and enriched buys">
 <style>
 :root{--bg-base:#07090f;--bg-raised:#0e1320;--bg-elevated:#131a2a;--border:rgba(120,145,180,0.12);--fg-1:#e6ecf5;--fg-2:#a8b3c7;--fg-3:#6b7a92;--green:#38ffa8;--amber:#ffb13d;--cyan:#00d4ff;--violet:#a78bfa;--font-mono:'IBM Plex Mono',ui-monospace,monospace;--font-sans:'IBM Plex Sans',ui-sans-serif,system-ui,sans-serif;--radius:4px}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -25,25 +25,99 @@ h2 .n{font-family:var(--font-mono);font-size:10px;color:var(--fg-3);margin-left:
 .mc .d{color:var(--fg-3);font-size:11.5px;margin-top:4px}
 .mc .u{font-family:var(--font-mono);font-size:10px;color:var(--cyan);margin-top:6px}
 footer{margin-top:34px;color:#3a4458;font-size:11px}
+.ih-box{background:var(--bg-raised);border:1px solid var(--border);border-radius:6px;padding:14px 16px;margin-top:14px}
+.ih-reading{font-size:15px;color:var(--fg-1);margin:4px 0 12px}
+.ih-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:8px 0}
+.ih-card{background:var(--bg-elevated);border:1px solid var(--border);border-radius:5px;padding:10px 12px}
+.ih-l{font-size:11px;color:var(--fg-3);text-transform:uppercase;letter-spacing:.6px}.ih-v{font-size:19px;font-weight:700;margin:3px 0;font-variant-numeric:tabular-nums}.ih-s{font-size:11.5px;color:var(--fg-2)}
+.ih-status{font-size:11.5px;color:var(--fg-3);margin:6px 0}
+.ih-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:14px}
+@media(max-width:700px){.ih-grid{grid-template-columns:1fr}}
+.ih-scroll{overflow:auto;max-height:620px;border:1px solid var(--border);border-radius:5px}
+table.ih-t{border-collapse:collapse;width:100%;font-size:12px;font-variant-numeric:tabular-nums}
+table.ih-t th,table.ih-t td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+table.ih-t th{color:var(--fg-2);font-weight:600;background:var(--bg-elevated);position:sticky;top:0}
+table.ih-t th:first-child,table.ih-t td:first-child{text-align:left}
+tr.ih-agg td{background:rgba(0,212,255,.06)}
+.ih-dim{color:var(--fg-3)}.ih-up{color:var(--green)}.ih-dn{color:#ff6b6b}
+.ih-two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.ih-two h4{font-size:12px;color:var(--fg-2);margin-bottom:6px}.ih-two ol{padding-left:20px;font-size:12.5px}
+#ih-form{display:flex;gap:8px;margin:8px 0}#ih-form input{background:var(--bg-elevated);border:1px solid var(--border);color:var(--fg-1);padding:8px 10px;border-radius:4px;font:inherit;width:180px}
+#ih-form button,#ih-months-open{background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.4);color:var(--cyan);padding:7px 12px;border-radius:4px;cursor:pointer;font:inherit}
+#ih-co h3{font-size:16px;margin:10px 0 4px}#ih-co h4{font-size:12px;color:var(--fg-2);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.6px}
+.ih-method{font-size:11.5px;color:var(--fg-3);margin-top:8px;max-width:110ch}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="pg"><h1>🕵️ Insider Desk</h1><span class="prov">UMBRELLA U1 · FLEET AUDIT</span></header>
-  <div class="sub">Five insider surfaces, four engines, one front door. Live cards below pull each engine's real feed; the member pages carry the full depth.</div>
+  <header class="pg"><h1>Insiders</h1><span class="prov">SEC FORMS 3, 4, 5 · SINCE 2006</span></header>
+  <div class="sub">Every open-market purchase and sale company insiders filed with the SEC since 2006, read from the SEC's own quarterly data sets and the Form 4 filings since, in one place with the radar, clusters and enriched buys below.</div>
+  <section class="ih-box" id="ih-top">
+    <div class="ih-reading" id="ih-reading"></div>
+    <div class="ih-cards" id="ih-cards"></div>
+    <div class="ih-status" id="ih-status">Reading the insider history…</div>
+  </section>
   <section>
-    <h2>Member Surfaces <span class="n">full-depth pages — this hub links, never duplicates</span></h2>
+    <h2>History <span class="n">month by month since 2006</span></h2>
+    <div id="ih-spans"></div>
+    <div class="ih-grid">
+      <div class="ih-box" id="ih-share"></div><div class="ih-box" id="ih-people"></div>
+      <div class="ih-box" id="ih-dollars"></div><div class="ih-box" id="ih-yoy"></div>
+      <div class="ih-box" id="ih-roles"></div><div class="ih-box" id="ih-plan"></div>
+    </div>
+    <div class="ih-box" id="ih-extremes"></div>
+  </section>
+  <section>
+    <h2>S&amp;P 500 companies <span class="n">today's members, every quarter</span></h2>
+    <div class="ih-scroll" id="ih-sp500"></div>
+  </section>
+  <section>
+    <h2>Biggest insider buys <span class="n">last 90 days</span></h2>
+    <div class="ih-scroll" id="ih-buys"></div>
+  </section>
+  <section>
+    <h2>Biggest insider sales <span class="n">last 90 days</span></h2>
+    <div class="ih-scroll" id="ih-sales"></div>
+  </section>
+  <section>
+    <h2>Buying clusters <span class="n">three or more insiders, last 30 days</span></h2>
+    <div class="ih-scroll" id="ih-clusters"></div>
+  </section>
+  <section>
+    <h2>CEO and CFO buys <span class="n">last 90 days</span></h2>
+    <div class="ih-scroll" id="ih-ceo"></div>
+  </section>
+  <section id="ih-lookup">
+    <h2>Any company <span class="n">every quarter since 2006 and the latest transactions</span></h2>
+    <form id="ih-form"><input id="ih-q" placeholder="Ticker, e.g. AAPL" aria-label="Ticker" autocomplete="off"><button type="submit">Show</button></form>
+    <div class="ih-box" id="ih-co"><p class="mc-note">Type a ticker or press a company in the tables above.</p></div>
+  </section>
+  <section>
+    <h2>Every month <span class="n" id="ih-months-count"></span></h2>
+    <div class="ih-scroll" id="ih-months"></div>
+    <p style="margin-top:8px"><button id="ih-months-open" type="button">Show every month</button></p>
+  </section>
+  <section>
+    <h2>Every quarter <span class="n">all companies</span></h2>
+    <div class="ih-scroll" id="ih-quarters"></div>
+    <p class="ih-method" id="ih-method"></p>
+  </section>
+<section>
+    <h2>More insider pages <span class="n">each engine's own full page</span></h2>
     <div class="cards">
       <a class="mc" href="/insider.html"><b>Insider Radar</b><div class="d">Composite insider-signal radar — the top-level read.</div><div class="u">/insider.html</div></a>
       <a class="mc" href="/insiders.html"><b>Raw Insider Tape</b><div class="d">Every filing, unfiltered — the source stream.</div><div class="u">/insiders.html</div></a>
       <a class="mc" href="/insider-buys.html"><b>Enriched Buys</b><div class="d">Open-market buys enriched with context and conviction scoring.</div><div class="u">/insider-buys.html</div></a>
       <a class="mc" href="/insider-clusters.html"><b>Cluster Detection</b><div class="d">Multiple insiders, same name, same window — the strongest pattern.</div><div class="u">/insider-clusters.html</div></a>
+      <a class="mc" href="/insider-industry-cluster.html"><b>Industry Clusters</b><div class="d">Several companies in one industry with insiders buying at once.</div><div class="u">/insider-industry-cluster.html</div></a>
+      <a class="mc" href="/insider-research.html"><b>Filing Research</b><div class="d">The reported sample, its dates and its limits.</div><div class="u">/insider-research.html</div></a>
       <a class="mc" href="/insider-drawdown.html"><b>Drawdown Buying</b><div class="d">Insiders buying INTO drawdowns — conviction against the tape.</div><div class="u">/insider-drawdown.html</div></a>
     </div>
   </section>
 
-  <footer>One front door per fleet-audit umbrella U1 — member pages remain live and canonical for their depth; this desk is the map plus the live pulse.</footer>
+  <footer>Source: SEC Insider Transactions Data Sets (Forms 3, 4 and 5), <a href="https://www.sec.gov/data-research/sec-markets-data/insider-transactions-data-sets">sec.gov</a>, and Form 4 filings since the newest quarter. Not a recommendation.</footer>
 </div>
+<script src="/jh-month-charts.js" defer></script>
+<script src="/jh-insider-hub.js" defer></script>
 <script src="/jh-wire.js" defer data-feeds="data/insider-radar.json|justhodl-insider-radar|INSIDER RADAR;data/insider-trades.json|justhodl-insider-trades|RAW INSIDER TAPE;data/insider-buys-enriched.json|justhodl-insider-buys-enriched|ENRICHED BUYS;data/insider-clusters.json|justhodl-insider-cluster-scanner|CLUSTER DETECTION"></script>
 <script src="/jh-nav-drawer.js" defer></script>
 <script src="/sidebar.js" defer></script>
