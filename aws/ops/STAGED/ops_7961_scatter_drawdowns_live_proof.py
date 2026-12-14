@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "aws" / "ops"))
 NAME = "ops_7961_scatter_drawdowns_live_proof"
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 S3 = "https://justhodl-dashboard-live.s3.amazonaws.com"
+VER = re.search(r"VERSION = '([0-9.]+)'", (ROOT / "jh-pro-screens2.js").read_text()).group(1)
 PAGES = {"market-scatter.html": ("ms-table", "S&P 500"), "drawdowns.html": ("dd-board", "S&P 500")}
 DOCS = ["data/market-scatter.json", "data/market-scatter/history.json", "data/asset-risk.json", "data/asset-risk/history.json"]
 LOOK = """(box) => { const st = document.getElementById('ps-status'); const b = document.getElementById(box);
@@ -71,17 +72,17 @@ def main():
         r.heading("ops 7961 - market scatter and drawdowns live (read only)")
         r.section("1. the site serves the code and the documents")
         ok = False
-        for _ in range(45):
+        for _ in range(30):
             try:
                 kit = fetch(BASE + "/jh-pro-screens2.js?t=%d" % (time.time() * 1000))
                 pages = [fetch(BASE + "/" + p + "?t=%d" % (time.time() * 1000)) for p in PAGES]
-                ok = kit.strip() == (ROOT / "jh-pro-screens2.js").read_text().strip() and all("jh-pro-screens2.js" in t for t in pages)
+                ok = ("VERSION = '%s'" % VER) in kit and "logTicks" in kit and "tap again for its chart" in kit and all("jh-pro-screens2.js" in t for t in pages)
             except Exception as e:  # noqa: BLE001
                 r.log("not yet: %s" % str(e)[:160])
             if ok:
                 break
             time.sleep(20)
-        if not check(ok, "the site serves this jh-pro-screens2.js and both pages"):
+        if not check(ok, "the site serves jh-pro-screens2.js %s (pages build stamps its links) and both pages" % VER):
             sys.exit(1)
         bbgo = fetch(BASE + "/jh-chart-bbgo.js?t=%d" % (time.time() * 1000))
         check(all('id: "%s"' % c in bbgo for c in ("SCAT", "DRAW", "DECL", "RRSK")), "the commands SCAT DRAW DECL RRSK are in the live command catalogue")
