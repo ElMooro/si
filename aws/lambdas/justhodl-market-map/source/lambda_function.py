@@ -537,6 +537,20 @@ def lambda_handler(event=None, context=None):
         print(f"[leaders-map] tiles={n_lt} live={n_ll} session={l_sess}")
     except Exception as e:
         print(f"[leaders-map] skipped: {str(e)[:160]}")
+    # 2026-12-14 (Khalid: "add Momentum heatmap ... and another heatmap for stocks and etfs ... money flowing in and
+    # flowing out"): both read documents the system already makes; neither can stop the S&P 500 map.
+    try:
+        import heat_extras
+        n_mt, n_ml = heat_extras.build_momentum(S3)
+        print(f"[momentum-map] tiles={n_mt} live={n_ml}")
+    except Exception as e:
+        print(f"[momentum-map] skipped: {str(e)[:160]}")
+    try:
+        import heat_extras
+        r_f = heat_extras.build_flows(S3)
+        print(f"[money-flow-map] {'unchanged' if r_f is None else r_f}")
+    except Exception as e:
+        print(f"[money-flow-map] skipped: {str(e)[:160]}")
     dur = round(time.time() - t0, 1)
     print(f"[map] tiles={len(tiles)} size={size_mode} breadth {adv}/{dec} "
           f"groups={len(groups)} {dur}s")
