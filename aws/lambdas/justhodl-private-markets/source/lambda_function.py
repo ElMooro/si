@@ -1,12 +1,12 @@
 """justhodl-private-markets: private money as the SEC sees it, from two data sets nothing else in the system read.
 
 Khalid 2026-12-14: "there is a lot of the data that my system getting isnt used properly where it needs to. It isnt
-even extracted." justhodl-sec-datasets banks the SEC's Form D data sets (every private raise notice since 2008) and
+even extracted." justhodl-sec-datasets banks the SEC's Form D data sets (every private raise notice since 2008, monthly from 2009) and
 the BDC data sets (every business development company's schedule of investments since late 2022); no engine read them.
 
   Form D   every notice a company or fund files within 15 days of its first sale under Regulation D: who raised, how
            much was sold, the industry, the kind of fund (hedge, private equity, venture), how many investors.
-           -> new raises by month since 2008 by kind, the year change, the largest raises of the last 90 days.
+           -> new raises by month since 2009 by kind, the year change, the largest raises of the last 90 days.
   BDC      every loan and stake a BDC (the listed and private credit funds that lend to mid-sized companies) holds,
            at cost and at fair value, from their 10-Q and 10-K filings.
            -> how private credit is marked: value / cost, the share of loans marked below 90% and 80% of cost,
@@ -27,13 +27,15 @@ from collections import defaultdict
 from datetime import date, datetime, timedelta, timezone
 
 ENGINE = "justhodl-private-markets"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
+BDC_CACHE_V = "2"          # bump to read every BDC file again (2: industry column found by name, empty files)
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 MANIFEST = "data/warm/sec-datasets/manifest.json"
 CACHE = "data/private-markets/_c/%s/%s.json.gz"
 STATE = "data/private-markets/_state.json"
 OUT = "data/private-markets.json"
 MAX_RAISE = 5e10                       # a single notice above $50 billion is a typing error
+MIN_MONTH_NOTICES = 100      # Form D months start at the first month with this many new notices (electronic filing from March 2009)
 RECENT_DAYS = 120
 csv.field_size_limit(10 ** 8)
 MONTHS = {m: i + 1 for i, m in enumerate("JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC".split())}
@@ -172,12 +174,18 @@ def bdc_part(zb):
     filings, seen, lines = {}, set(), 0
     with zf.open(name) as fh:
         rd = csv.reader(io.TextIOWrapper(fh, encoding="utf-8", errors="replace"), delimiter="\t", quoting=csv.QUOTE_NONE)
-        head = next(rd)
+        head = next(rd, None)
+        if not head:
+            return {"filings": {}, "lines": 0, "note": "empty soi.tsv"}
         ix = {k: _col(head, *v) for k, v in {
             "adsh": ["adsh"], "cik": ["cik"], "name": ["name"], "ddate": ["ddate"], "form": ["form"], "filed": ["filed"], "period": ["period"],
             "ind": ["Industry Sector Axis"], "inv": ["Investment, Identifier Axis"], "type": ["Investment Type Axis"],
             "rate": ["Investment Interest Rate"], "spread": ["Investment, Basis Spread, Variable Rate"],
             "cost": ["Investment Owned, Cost"], "fv": ["Investment Owned, Fair Value"]}.items()}
+        if ix["ind"] is None:                 # the data sets have named the industry column more than one way
+            ix["ind"] = next((i for i, h in enumerate(head) if "industry" in h.lower() and "axis" in h.lower()), None)
+        if ix["ind"] is None:
+            ix["ind"] = next((i for i, h in enumerate(head) if "industry" in h.lower()), None)
         accrual = [h for h in head if "accrual" in h.lower()]
         if ix["cost"] is None or ix["fv"] is None or ix["adsh"] is None:
             return {"filings": {}, "lines": 0, "note": "columns missing"}
@@ -235,7 +243,8 @@ def bdc_part(zb):
         f["ind"] = {k: [round(x) for x in v] for k, v in f["ind"].items()}
         for k in ("cost", "fv", "b90", "b80", "b50", "above", "sp_w", "sp_c", "rt_w", "rt_c"):
             f[k] = round(f[k], 2)
-    return {"filings": filings, "lines": lines, "accrual_columns": accrual[:10]}
+    return {"filings": filings, "lines": lines, "accrual_columns": accrual[:10], "columns": head[:200],
+            "industry_column": head[ix["ind"]] if ix["ind"] is not None else None}
 
 
 # ─────────────────────────────── build ───────────────────────────────
@@ -260,6 +269,10 @@ def build_formd(parts, now):
                     t[i] += v[i]
         notices.extend(n for n in (p.get("notices") or []) if n[0] >= cut)
     months = sorted(m for m in monthly if m <= now.strftime("%Y-%m"))
+    # electronic Form D filing became mandatory in March 2009; the few 2008 notices would make months of their own
+    start = next((m for m in months if sum(x[0] for x in monthly[m].values()) >= MIN_MONTH_NOTICES), None) if months else None
+    if start:
+        months = [m for m in months if m >= start]
     cols = ["month", "new_notices", "sold_usd", "offered_usd", "amendments", "fund_notices", "fund_sold_usd", "company_notices", "company_sold_usd"] + \
         ["%s_n" % s for s in SECTORS] + ["%s_usd" % s for s in SECTORS]
     rows = []
@@ -305,9 +318,13 @@ def build_formd(parts, now):
 
 def build_bdc(parts):
     best = {}
-    accrual = set()
+    accrual, ind_cols, cols = set(), set(), None
     for p in parts:
         accrual.update(p.get("accrual_columns") or [])
+        if p.get("industry_column"):
+            ind_cols.add(p["industry_column"])
+        if cols is None and p.get("columns"):
+            cols = p["columns"]
         for adsh, f in (p.get("filings") or {}).items():
             k = (f["cik"], f["period"])
             if k not in best or (f.get("filed") or "") > (best[k].get("filed") or ""):
@@ -357,7 +374,8 @@ def build_bdc(parts):
             "bdc_columns": ["name", "cik", "period", "form", "loans", "cost_usd", "fair_value_usd", "value_to_cost", "below_90_pct", "below_80_pct", "avg_spread_pct", "value_to_cost_year_before"],
             "bdcs": bdcs[:200], "bdc_count": len(bdcs),
             "industry_columns": ["industry", "cost_usd", "fair_value_usd", "value_to_cost", "below_80_pct", "bdcs"], "industries": inds[:80],
-            "accrual_columns_seen": sorted(accrual)[:10]}
+            "accrual_columns_seen": sorted(accrual)[:10], "industry_columns_seen": sorted(ind_cols)[:5],
+            "soi_columns_sample": (cols or [])[:80]}
 
 
 def reading(fd, bd):
@@ -421,6 +439,8 @@ def lambda_handler(event=None, context=None):
                 continue
             rec = files[name]
             sha = rec.get("sha256") or rec.get("sec_last_modified") or str(rec.get("bytes"))
+            if kind == "bdc":
+                sha += ":v" + BDC_CACHE_V
             if (seen.get(kind + "/" + name) or {}).get("src") == sha:
                 continue
             if time.time() - t0 > budget * 0.6:
@@ -433,7 +453,7 @@ def lambda_handler(event=None, context=None):
                 seen[kind + "/" + name] = {"src": sha, "lines": part.get("lines"), "read_at": now.isoformat(timespec="seconds"), "period": rec.get("period")}
                 read_now.append(kind + "/" + name)
             except Exception as e:  # noqa: BLE001
-                failed.append([kind + "/" + name, str(e)[:160]])
+                failed.append([kind + "/" + name, (type(e).__name__ + ": " + str(e))[:160]])
     state.update({"engine": ENGINE, "version": VERSION, "files": seen, "reading_at": now.isoformat(timespec="seconds")})
     put_json(s3, STATE, state, cache="no-cache")
 

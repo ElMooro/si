@@ -124,9 +124,11 @@
   }
   function bdcTables() {
     var b = D.bdc || {};
-    $("pm-bdc-ind").innerHTML = table(["Industry", "Cost", "Fair value", "Marked at", "Below 80% of cost", "BDCs"],
-      (b.industries || []).map(function (x) { return [esc(x[0]), usd(x[1]), usd(x[2]), mark(x[3]), p1(x[4]), int(x[5])]; })) +
-      '<p class="mc-fine">Industries as each BDC names them, so the same industry can show under two names.</p>';
+    var inds = (b.industries || []).filter(function (x) { return x[0] !== "(not stated)"; });
+    $("pm-bdc-ind").innerHTML = inds.length ? table(["Industry", "Cost", "Fair value", "Marked at", "Below 80% of cost", "BDCs"],
+      inds.map(function (x) { return [esc(x[0]), usd(x[1]), usd(x[2]), mark(x[3]), p1(x[4]), int(x[5])]; })) +
+      '<p class="mc-fine">Industries as each BDC names them, so the same industry can show under two names.</p>' :
+      '<p class="mc-fine">The SEC BDC files read so far do not name an industry for each loan, so no industry split is shown.</p>';
     $("pm-bdc-q").innerHTML = table(["Quarter", "BDCs", "Holdings", "Cost", "Fair value", "Marked at", "Below 90%", "Below 80%", "Below 50%", "Spread"],
       QROWS.slice().reverse().map(function (r) { return [esc(r.m), int(r.bdcs), int(r.loans), bVal(r.cost), bVal(r.fv), isNum(r.mark) ? r.mark.toFixed(1) + "%" : "–", p1(r.b90), p1(r.b80), p1(r.b50), p1(r.spread, 2)]; }));
     $("pm-bdc-list").innerHTML = table(["BDC", "Period", "Form", "Holdings", "Cost", "Fair value", "Marked at", "A year before", "Below 90%", "Below 80%", "Spread"],
