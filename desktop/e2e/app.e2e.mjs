@@ -614,6 +614,31 @@ try {
     check('choosing a series opens it on the chart in a new tab', !!urTab, urTab && urTab.url);
   }
 
+  // ---- site changes reach open pages by themselves (2026-12-14) ----
+  {
+    let su = await T((t) => t.siteUpdates());
+    if (!su.commit) { await T((t) => t.siteCheck()); su = await until(async () => { const x = await T((t) => t.siteUpdates()); return x.commit ? x : null; }, 30000, 1000) || su; }
+    report.siteUpdates = su && { commit: su.commit, files: su.files, error: su.error };
+    check('the app reads the live site version (deploy file list)', !!su && !!su.commit && su.files > 500, report.siteUpdates);
+    const st = await T((t) => t.tabs());
+    const bg = st.tabs.filter(t => t.id !== st.active && /^https:\/\/justhodl\.ai\//.test(t.url)).slice(0, 2);
+    const mark = (id) => T((t, i) => t.execInTab(i, 'window.__jhSiteMark = 1; 1'), id).catch(() => null);
+    const marked = (id) => T((t, i) => t.execInTab(i, 'window.__jhSiteMark === 1'), id).catch(() => null);
+    for (const t of bg) await mark(t.id);
+    const paths = bg.map(t => { const u = new URL(t.url); let p = decodeURIComponent(u.pathname).replace(/^\/+/, ''); if (!p || p.endsWith('/')) p += 'index.html'; else if (!/\.[a-z0-9]{1,6}$/i.test(p)) p += '.html'; return p; });
+    const res = await T((t, ps) => t.siteChangedFrom(ps), paths);
+    report.siteChange = { paths, marked: res && res.marked };
+    const reloaded = bg.length ? await until(async () => {
+      for (const t of bg) if ((await marked(t.id)) !== false) return null;
+      return true;
+    }, 30000, 700) : null;
+    check('a site change reloads the open pages it touched, in the background', bg.length > 0 && res && res.marked >= bg.length && reloaded === true, { tabs: bg.map(t => t.url), marked: res && res.marked });
+    const after = await T((t) => t.siteUpdates());
+    check('reloaded pages counted, nothing left waiting in the background', after.reloads >= bg.length && after.waiting.every(w => w.id === st.active), { reloads: after.reloads, waiting: after.waiting });
+    const u = await T((t) => t.update());
+    report.updateState = u;
+  }
+
   // ---- back to the chart with Ctrl+H, menu collapse ----
   await shell.locator('#home-item').click();
   const s3 = await T((t) => t.tabs());
@@ -629,8 +654,7 @@ try {
   try {   // what the app looked like when it stopped, to find the cause
     report.crash = {
       workspaces: (await T((t) => t.prefs())).workspaces,
-      sections: await shell.evaluate(() => [...document.querySelectorAll('#side-scroll .sec')].map(x => x.dataset.sec)),
-      side: await shell.evaluate(() => { const x = document.getElementById('side-scroll'); return x ? x.innerHTML.length + ' chars, ' + x.childElementCount + ' blocks' : 'none'; }),
+      sections: await (app.windows().find(p => /shell\.html/.test(p.url())) || { evaluate: async () => null }).evaluate(() => [...document.querySelectorAll('#side-scroll .sec')].map(x => x.dataset.sec)),
       tabs: (await T((t) => t.tabs())).tabs.map(t => [t.symbol || '', t.url, t.loading ? 'loading' : '']),
     };
     console.log('crash state ' + JSON.stringify(report.crash).slice(0, 3000));

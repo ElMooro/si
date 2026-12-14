@@ -168,16 +168,33 @@ jobs:
           EXE=$(find "$(cygpath -u "$LOCALAPPDATA")/Programs" -name "JustHodl AI.exe" | head -1)
           ver() { powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$EXE")').VersionInfo.ProductVersion" | tr -d '\r' | sed 's/\.0$//'; }
           echo "installed $(ver) at $EXE"
-          # start it as a user would; it should find $V on S3 and download it in the background
-          JH_USER_DATA="$RUNNER_TEMP/upd-profile" "$EXE" >/dev/null 2>&1 &
+          PREV=$(ver)
+          # start it as a user would and leave it running; it should find $V on S3, download it and, once left
+          # alone (5 s here instead of 2 minutes), install it and start again by itself, with no one closing it.
+          # Apps from 2.0.69 on do that; older ones install when closed, so for them the test closes the app.
+          AUTO=0; [ "${PREV##*.}" -ge 69 ] 2>/dev/null && AUTO=1
+          echo "installed $PREV; updates itself while running: $AUTO"
+          JH_USER_DATA="$RUNNER_TEMP/upd-profile" JH_UPDATE_IDLE_S=5 "$EXE" >/dev/null 2>&1 &
           PENDING="$(cygpath -u "$LOCALAPPDATA")/justhodl-desktop-updater/pending"
-          for i in $(seq 1 60); do
+          NOW=$PREV
+          for i in $(seq 1 84); do
             sleep 5
-            ls "$PENDING" 2>/dev/null | grep -q "$V" && break
+            NOW=$(ver)
+            [ "$NOW" = "$V" ] && break
+            [ "$AUTO" = 0 ] && ls "$PENDING" 2>/dev/null | grep -q "$V" && break
           done
-          ls -la "$PENDING" 2>/dev/null || echo "nothing downloaded"
-          grep -iE "update|version" "$RUNNER_TEMP/upd-profile/app.log" 2>/dev/null | tail -8 || true
-          # close it normally; the update installs on quit
+          ls -la "$PENDING" 2>/dev/null || echo "nothing waiting in the download folder"
+          grep -iE "update|version|install" "$RUNNER_TEMP/upd-profile/app.log" 2>/dev/null | tail -10 || true
+          if [ "$AUTO" = 1 ]; then
+            # nobody closed it: the version changed on disk and the app is running again on its own
+            sleep 20
+            RUNNING=$(tasklist //FI "IMAGENAME eq JustHodl AI.exe" 2>/dev/null | grep -c "JustHodl AI.exe" || true)
+            echo "running app updated itself: installed $NOW (want $V), app running again: $RUNNING process(es)"
+            taskkill //IM "JustHodl AI.exe" //F >/dev/null 2>&1 || true
+            [ "$NOW" = "$V" ] && [ "$RUNNING" -ge 1 ]
+            exit $?
+          fi
+          # older app: close it normally; the update installs on quit
           taskkill //IM "JustHodl AI.exe" >/dev/null 2>&1 || true
           for i in $(seq 1 36); do
             sleep 5

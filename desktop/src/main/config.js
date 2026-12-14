@@ -32,7 +32,16 @@ const AUTH_HOSTS = [
 
 const LAYOUT = { topbar: 44, statusbar: 26, sidebar: 264, sidebarCollapsed: 56 };
 
-const INDEX_REFRESH_MS = 30 * 60 * 1000;
-const UPDATE_CHECK_MS = 30 * 60 * 1000; // installed apps look for a new version every 30 minutes (and 8 s after start)
+// 2026-12-14: faster looks so changes reach the app soon after they're published (each look is one small file).
+const INDEX_REFRESH_MS = 10 * 60 * 1000;
+const UPDATE_CHECK_MS = 5 * 60 * 1000; // installed apps look for a new version every 5 minutes (and 8 s after start)
+// A downloaded app update installs by itself once mouse and keys have been still this long (or the window is minimised).
+const envSeconds = (name, dflt, min) => { const n = Number(process.env[name]); return Number.isFinite(n) && n >= min ? n : dflt; };
+const UPDATE_IDLE_S = envSeconds('JH_UPDATE_IDLE_S', 120, 0);
+// Site changes: the deploy's file list (one hash per file) is read every 3 minutes; open pages that changed reload,
+// background tabs at once and the tab in front once mouse and keys have been still this long.
+const SITE_MANIFEST_URL = `${SITE}/build-manifest.json`;
+const SITE_CHECK_MS = envSeconds('JH_SITE_CHECK_S', 180, 5) * 1000;
+const SITE_IDLE_S = envSeconds('JH_SITE_IDLE_S', 60, 0);
 
-module.exports = { SITE, S3_BASE, INDEX_URLS, dataUrls, PROXY, APP_HOSTS, AUTH_HOSTS, LAYOUT, INDEX_REFRESH_MS, UPDATE_CHECK_MS };
+module.exports = { SITE, S3_BASE, INDEX_URLS, dataUrls, PROXY, APP_HOSTS, AUTH_HOSTS, LAYOUT, INDEX_REFRESH_MS, UPDATE_CHECK_MS, UPDATE_IDLE_S, SITE_MANIFEST_URL, SITE_CHECK_MS, SITE_IDLE_S };

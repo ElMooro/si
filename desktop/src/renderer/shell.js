@@ -887,7 +887,9 @@ function renderStatus() {
   const u = S.update || {};
   let uh = '';
   if (u.state === 'downloading') uh = `Downloading update ${u.percent ? Math.round(u.percent) + '%' : ''}`;
-  else if (u.state === 'ready') uh = `<button id="restart-update">Restart to update to ${esc(u.next || 'the new version')}</button>`;
+  // 2026-12-14: a downloaded update installs by itself once you step away; the button does it now.
+  else if (u.state === 'ready') uh = `<span title="Installs by itself when you step away for 2 minutes, minimise the window or lock the screen. Your tabs and chart come back.">Update ${esc(u.next || '')} ready</span> <button id="restart-update">Restart now</button>`;
+  else if (u.state === 'installing') uh = `Installing update ${esc(u.next || '')}…`;
   else if (u.state === 'error') uh = 'Update check failed';
   $('#st-update').innerHTML = uh;
 }

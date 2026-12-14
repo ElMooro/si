@@ -2,17 +2,18 @@
 // JustHodl desktop app — main process.
 // Layout: [sidebar | tabs (WebContentsView per page)] under a top bar, status bar at the bottom.
 // The chart (chart.html) is the first tab and the home of the app; chart desks open inside it.
-const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Notification, nativeTheme, net, dialog, desktopCapturer, clipboard } = require('electron');
+const { app, BrowserWindow, WebContentsView, ipcMain, session, Menu, shell, Notification, nativeTheme, net, dialog, desktopCapturer, clipboard, powerMonitor } = require('electron');
 const path = require('path');
 const fs = require('fs');
 
 const zlib = require('zlib');
-const { SITE, LAYOUT, dataUrls, PROXY } = require('./config');
+const { SITE, LAYOUT, dataUrls, PROXY, SITE_MANIFEST_URL, SITE_CHECK_MS, SITE_IDLE_S } = require('./config');
 const { classify, toSiteUrl, parseDeepLink, cleanUserAgent, cleanSymbol, cleanSeriesId, seriesUrl } = require('./links');
 const { Store } = require('./store');
 const { Catalog } = require('./catalog');
 const { Tabs } = require('./tabs');
 const { startUpdater } = require('./updater');
+const { SiteUpdates } = require('./siteupdates');
 const { Watcher } = require('./watch');
 const WS = require('./workspaces');
 const { PriceAlerts, CHART_KEY } = require('./alerts');
@@ -58,6 +59,7 @@ let tabs = null;
 let store = null;
 let catalog = null;
 let updater = null;
+let siteUpdates = null;
 let palette = null;
 let paletteOpen = false;
 let updateStatus = { state: 'off' };
@@ -486,7 +488,11 @@ function startTabs(ses) {
     onState: (s) => { send('tabs', withQuotes(s)); followChartSymbol(); },
     onKey: (input) => handleKey(input, 'page'),
   });
-  tabs.create(homeUrl, { pinned: true, id: 'chart', title: 'Chart', activate: true });
+  // After the app updated itself it comes back on the same chart (symbol and settings live in the address).
+  const resume = store.get('resumeChart');
+  if (resume) store.set('resumeChart', null);
+  const chartUrl = resume && classify(resume) === 'app' && /\/chart\.html/.test(resume) ? resume : homeUrl;
+  tabs.create(chartUrl, { pinned: true, id: 'chart', title: 'Chart', activate: true });
   const saved = (store.get('tabs') || []).filter(u => classify(u) === 'app').slice(0, 12);
   const created = saved.map(u => tabs.create(u, { activate: false }));
   const ai = store.get('activeTab') || 0;
@@ -697,7 +703,37 @@ app.whenReady().then(() => {
   startTabs(ses);
   wireIpc();
   catalog.start();
-  updater = startUpdater({ log, onStatus: (s) => { updateStatus = { ...updateStatus, ...s }; send('update', updateStatus); } });
+  updater = startUpdater({
+    log, onStatus: (s) => { updateStatus = { ...updateStatus, ...s }; send('update', updateStatus); },
+    isMinimized: () => !win || win.isMinimized() || !win.isVisible(),
+    beforeInstall: () => {
+      const c = tabs && tabs.chart;
+      if (c) store.set('resumeChart', c.view.webContents.getURL() || c.url);
+      if (tabs) {
+        store.set('tabs', tabs.tabs.filter(t => !t.pinned && !t.failed).map(t => t.url));
+        store.set('activeTab', Math.max(0, tabs.tabs.findIndex(t => t.id === tabs.activeId)));
+      }
+      store.flush();
+    },
+  });
+  siteUpdates = new SiteUpdates({
+    fetch: (u, o) => net.fetch(u, o), url: SITE_MANIFEST_URL, origin: new URL(SITE).origin,
+    intervalMs: SITE_CHECK_MS, idleS: SITE_IDLE_S, log,
+    tabs: () => (tabs ? tabs.tabs.map(t => ({ id: t.id, url: t.view.webContents.getURL() || t.url, visible: t.id === tabs.activeId })) : []),
+    reload: (id) => { const t = tabs && tabs.get(id); if (!t) return; if (t.failed || t.crashed) { t.failed = t.crashed = false; t.view.webContents.loadURL(t.url).catch(() => {}); } else t.view.webContents.reloadIgnoringCache(); },
+    idleSeconds: () => powerMonitor.getSystemIdleTime(),
+    windowAway: () => !win || win.isMinimized() || !win.isVisible(),
+  });
+  siteUpdates.start();
+  // Coming back to the window: look for app and site updates (not more than once a minute).
+  let lastFocusLook = 0;
+  win.on('focus', () => {
+    const now = Date.now();
+    if (now - lastFocusLook < 60 * 1000) return;
+    lastFocusLook = now;
+    if (updater) updater.nudge();
+    if (siteUpdates) siteUpdates.check();
+  });
   watcher = new Watcher({ fetchDoc, store, notify: toast, log, onWatch: (w) => { send('watch', w); if (symbolBrief) symbolBrief.rebuild(); }, onTape: (t) => send('tape', t) });
   watcher.start();
   priceAlerts = new PriceAlerts({ store, fetchJson, proxy: PROXY, readChart: readChartAlerts, writeChart: writeChartAlerts, liveSymbols: chartSymbols, notify: (n) => toast({ ...n, chart: n.href && /^\/chart\.html#s=/.test(n.href) ? decodeURIComponent(n.href.split('#s=')[1]) : '' }), log, onChange: (st) => send('alerts', st) });
@@ -743,6 +779,17 @@ app.whenReady().then(() => {
       paletteOpen: () => paletteOpen,
       update: () => ({ ...updateStatus, version: app.getVersion() }),
       installUpdate: () => updater.install(),
+      siteUpdates: () => siteUpdates.state(),
+      siteCheck: () => siteUpdates.check(),
+      // Pretends the deploy before this one had other hashes for these pages, then takes the live file list again:
+      // the open tabs showing them count as changed and reload by the app's own rules.
+      siteChangedFrom: (paths) => {
+        const files = { ...siteUpdates.files };
+        for (const p of paths) files[p] = 'older-' + (files[p] || 'none');
+        const live = { commit_sha: siteUpdates.commit, files_sha256: siteUpdates.files };
+        siteUpdates.files = files; siteUpdates.commit = 'older';
+        const n = siteUpdates.take(live); siteUpdates.apply(); return { marked: n, state: siteUpdates.state() };
+      },
       openItem: (item, opts) => openItem(item, opts),
       index: () => ({ source: catalog.source, generated_at: catalog.index && catalog.index.generated_at, counts: catalog.index && catalog.index.counts }),
       userAgent: () => ses.getUserAgent(),
@@ -788,4 +835,4 @@ app.whenReady().then(() => {
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); if (sectorBoard) sectorBoard.stop(); if (marketPulse) marketPulse.stop(); if (symbolIndex) symbolIndex.stop(); if (dayMovers) dayMovers.stop(); if (tabQuotes) tabQuotes.stop(); });
+app.on('before-quit', () => { if (store) store.flush(); if (catalog) catalog.stop(); if (watcher) watcher.stop(); if (priceAlerts) priceAlerts.stop(); if (smartBoards) smartBoards.stop(); if (sectorBoard) sectorBoard.stop(); if (marketPulse) marketPulse.stop(); if (symbolIndex) symbolIndex.stop(); if (dayMovers) dayMovers.stop(); if (tabQuotes) tabQuotes.stop(); if (siteUpdates) siteUpdates.stop(); });
