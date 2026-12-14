@@ -109,10 +109,20 @@ def run(tag, name, pages=None, phone=None, wait_for=None, strict=False, extra=No
                     key = "%s-%s-%s" % (tag, label, pg.replace(".html", "").replace("/", "") or "home")
                     shots[key] = page.screenshot(type="jpeg", quality=55, full_page=False)
                     sel = (extra or {}).get("%s %s" % (pg, label))
-                    if sel:   # a second picture further down the page (a CSS selector scrolled into view)
-                        page.evaluate("s => { const e = document.querySelector(s); if (e) e.scrollIntoView({block: 'start'}); }", sel)
-                        page.wait_for_timeout(800)
-                        shots[key + "-2"] = page.screenshot(type="jpeg", quality=55, full_page=False)
+                    # more pictures: a CSS selector scrolled into view, or "js:<code>" run first (e.g. a click on a view
+                    # switch); a list takes one picture per step, saved as key-2, key-3, ...
+                    for i, step in enumerate(sel if isinstance(sel, list) else ([sel] if sel else [])):
+                        if step.startswith("js:"):
+                            page.evaluate(step[3:])
+                        else:
+                            page.evaluate("s => { const e = document.querySelector(s); if (e) e.scrollIntoView({block: 'start'}); }", step)
+                        page.wait_for_timeout(900)
+                        if step.startswith("js:"):
+                            y = page.evaluate(LOOK)
+                            check(y.get("wide", 1) <= 0, "%s %s after step %d: nothing off the side (%s px)" % (pg, label, i + 1, y.get("wide")))
+                        shots[key + "-%d" % (i + 2)] = page.screenshot(type="jpeg", quality=55, full_page=False)
+                    if sel:
+                        check(not errs, "%s %s: no script error after the extra steps%s" % (pg, label, (": " + "; ".join(errs[:3])) if errs else ""))
                 except Exception as e:  # noqa: BLE001
                     r.log("picture of %s failed: %s" % (pg, str(e)[:120]))
                 ctx.close()
