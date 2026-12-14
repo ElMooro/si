@@ -90,7 +90,7 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "2.2.2"
+VERSION = "2.2.3"
 ENGINE = "justhodl-fortress"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/fortress.json"
@@ -1157,18 +1157,7 @@ def load_feeds():
     F["revisions"] = rev
     F["revisions_asof"] = er.get("generated_at")
     sp = s3_json("data/sp500.json", {}) or {}
-    spx = set()
-    mf = sp.get("member_fields") or []
-    for m in sp.get("members") or []:
-        if isinstance(m, dict):
-            t_ = m.get("ticker") or m.get("symbol")
-        elif isinstance(m, list) and m:
-            t_ = m[0]
-        else:
-            t_ = None
-        if t_:
-            spx.add(str(t_).upper())
-    F["sp500"] = spx
+    F["sp500"] = sp500_members(sp)
     F["sp500_asof"] = sp.get("as_of")
     # ---- v2 feeds
     se = s3_json("etf-flows/stock-exposure-lookup.json", {}) or {}
@@ -3054,6 +3043,21 @@ DEFINITIONS = {
 
 
 # ── handler ──────────────────────────────────────────────────────────────
+def sp500_members(sp):
+    """S&P 500 tickers from data/sp500.json. justhodl-sp500 writes members as {ticker: [fields...]}; older
+    layouts were a list of dicts or [ticker, ...] rows. (2.2.3: the dict layout was read as no members, so every
+    row carried sp500 False and the SP500 tag never showed.)"""
+    mem = (sp or {}).get("members") or []
+    if isinstance(mem, dict):
+        return {str(t).upper() for t in mem if t}
+    out = set()
+    for m in mem:
+        t_ = (m.get("ticker") or m.get("symbol")) if isinstance(m, dict) else (m[0] if isinstance(m, list) and m else None)
+        if t_:
+            out.add(str(t_).upper())
+    return out
+
+
 def lambda_handler(event=None, context=None):
     global T0
     T0 = time.time()
