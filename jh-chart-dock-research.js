@@ -247,7 +247,8 @@
     opts = opts || {};
     var pts = values.map(function (v, i) { return [i, v]; }).filter(function (p) { return fin(p[1]); });
     if (pts.length < 2) return "";
-    var W = opts.w || 520, H = opts.h || 104, L = 44, R = 6, T = 10, B = 16, n = values.length;
+    var LN = opts.line && (opts.line.vals || []).filter(fin).length >= 2 ? opts.line : null;
+    var W = opts.w || 520, H = opts.h || 104, L = 44, R = LN ? 40 : 6, T = 10, B = 16, n = values.length;
     var lo = Math.min(0, Math.min.apply(null, pts.map(function (p) { return p[1]; }))), hi = Math.max(0, Math.max.apply(null, pts.map(function (p) { return p[1]; })));
     if (hi === lo) hi = lo + 1;
     function Y(v) { return T + (H - T - B) * (1 - (v - lo) / (hi - lo)); }
@@ -264,6 +265,15 @@
     });
     var last = pts[pts.length - 1];
     g += "<text x=" + (W - R) + " y=" + (T - 1) + " class=dr-tx text-anchor=end style='fill:#b5ad99'>" + esc(labels[last[0]] + " " + (opts.fmt || shortNum)(last[1])) + "</text>";
+    if (LN) { // the price at the end of each period, on its own scale at the right
+      var lv = LN.vals.filter(fin), llo = Math.min.apply(null, lv), lhi = Math.max.apply(null, lv), lp = (lhi - llo) * 0.08 || Math.abs(lhi) * 0.05 || 1;
+      llo -= lp; lhi += lp;
+      var YL = function (v) { return T + (H - T - B) * (1 - (v - llo) / (lhi - llo)); }, path = "";
+      LN.vals.forEach(function (v, i) { if (fin(v)) path += (path ? "L" : "M") + (L + i * bw + bw / 2).toFixed(1) + " " + YL(v).toFixed(1); });
+      g += "<path d='" + path + "' style='fill:none;stroke:" + PXC + ";stroke-width:1.2px;stroke-dasharray:3 2'><title>" + esc((LN.name || "Price") + " at the end of each period") + "</title></path>";
+      niceTicks(llo, lhi, 3).forEach(function (v) { g += "<text x=" + (W - R + 4) + " y=" + (YL(v) + 3).toFixed(1) + " class=dr-tx style='fill:" + PXC + ";opacity:.75'>$" + esc(shortNum(v)) + "</text>"; });
+      g += "<text x=" + (L + 2) + " y=" + (T - 1) + " class=dr-tx style='fill:" + PXC + ";opacity:.8'>┄ price, right</text>";
+    }
     return g + "</svg>";
   }
   // A bar from low to high with a mark for where today sits (0..100).
@@ -443,7 +453,7 @@
   }
 
   // ---------------------------------------------------------------- state (toggles), saved between visits
-  var ST = { finAx: "y", finSt: "income", finAll: false, finView: "v", visAx: "y", visFun: "eps", visSpan: "all", etfPick: {} };
+  var ST = { finAx: "y", finSt: "income", finAll: false, finView: "v", visAx: "y", visFun: "eps", visSpan: "all", visPx: "on", visPxCard: "on", etfPick: {} };
   try { var saved = JSON.parse(root.localStorage.getItem("jh-dr-state") || "null"); if (saved) Object.keys(ST).forEach(function (k) { if (saved[k] != null && k !== "etfPick") ST[k] = saved[k]; }); } catch (e) {}
   function save() { try { var c = Object.assign({}, ST); delete c.etfPick; delete c._secYears; root.localStorage.setItem("jh-dr-state", JSON.stringify(c)); } catch (e) {} }
   function chips(name, list, cur) {
@@ -556,24 +566,66 @@
     });
     return any ? out + "</table>" + note("Yearly growth rate (compound). When the price grows faster than earnings the P/E rises: investors pay more for each dollar earned. When earnings grow faster, the stock got cheaper.") : "";
   }
+  /* Khalid (Dec 14 2026, 15:41 UTC): "when i double click one it should pop up as full screen. On every visual add a price chart to see how price
+     behaved. Also add a visual to price so i can delete it or view it as i please." Every chart in Visuals is kept in VIS so a double-click can draw
+     it again, full screen and sharp. The price line on each chart and the price chart at the top each have their own switch, saved between visits. */
+  var PXC = "#d1d4dc", VIS = [];
+  function renderVis(v, size) {
+    if (v.kind === "bar") return barChart(v.args[0], v.args[1], Object.assign({}, v.args[2] || {}, size || {}));
+    return lineChart(v.args[0], Object.assign({}, v.args[1] || {}, size || {}));
+  }
+  /* One chart card. head may hold markup (already escaped); name is the plain title for the full-screen view. */
+  function vcard(head, name, kind, args, klass) {
+    var v = { name: name, kind: kind, args: args }, g = renderVis(v);
+    if (!g) return "";
+    var i = VIS.push(v) - 1;
+    return "<div class='dr-mini" + (klass ? " " + klass : "") + "' data-dr-vis=" + i + " title='Double-click to open full screen'>" + (head ? "<div class=dr-mh>" + head + "</div>" : "") + g + "</div>";
+  }
+  /* Monthly closes between t0 and t1, for the price line on a time chart. */
+  function pricePts(d, t0, t1) {
+    return monthly(d).filter(function (m) { return m[0] >= t0 - 40 * 86400 && m[0] <= t1 + 40 * 86400; });
+  }
+  /* Adds the price on the right scale of a time chart, unless the chart already has a right scale or the switch is off. */
+  function withPrice(series, opts, d) {
+    if (ST.visPx !== "on" || !d || d.length < 2 || series.some(function (s) { return s.axis === "r"; })) return [series, opts];
+    var t0 = Infinity, t1 = -Infinity;
+    series.forEach(function (s) { (s.pts || []).forEach(function (p) { if (fin(p[0]) && fin(p[1])) { t0 = Math.min(t0, p[0]); t1 = Math.max(t1, p[0]); } }); });
+    if (!fin(t0)) return [series, opts];
+    var pts = pricePts(d, t0, t1);
+    if (pts.length < 2) return [series, opts];
+    return [series.concat([{ name: "Price", color: PXC, axis: "r", dash: "3 2", w: 1.1, pts: pts }]), Object.assign({}, opts || {}, { fmtR: function (v) { return "$" + shortNum(v); } })];
+  }
   function visuals(sym, F, d) {
     var ax = ST.visAx, h = "";
+    VIS.length = 0;
     var local = F.currency && F.currency !== "USD";
     var H = local ? [] : perShareHistory(F, d), M = multiples(H), cut = spanCut(H, ST.visSpan), Mc = spanCut(M, ST.visSpan), f = FUN[ST.visFun] || FUN.eps;
+    h += "<div class=dr-bar>" + chips("visPx", [["on", "Price on every chart"], ["off", "No price line"]], ST.visPx) +
+      (ST.visPxCard === "on" ? "" : "<div class=dr-chips><button type=button data-dr='visPxCard=on'>Show the price chart</button></div>") +
+      "<span class=dr-lab>Double-click any chart to open it full screen</span></div>";
+    // the price on its own, at the top, which he can close and bring back
+    var spanD = ST.visSpan === "all" ? d : d.filter(function (b) { return b.time >= d[d.length - 1].time - (+ST.visSpan) * 365.25 * 86400; });
+    if (ST.visPxCard === "on" && spanD.length > 2) {
+      var ppts = spanD.length > 1600 ? monthly(spanD) : spanD.map(function (b) { return [b.time, b.close]; });
+      var p0 = spanD[0].close, p1 = spanD[spanD.length - 1].close;
+      h += vcard(esc(sym) + " price <b>$" + num(p1, 2) + "</b> <span class='" + ud(p1 - p0) + "'>" + pc(100 * (p1 / p0 - 1)) + " over the span</span>" +
+        "<button type=button class=dr-x data-dr='visPxCard=off' title='Remove the price chart (bring it back with Show the price chart)'>×</button>",
+        sym + " price", "line", [[{ name: sym + " price", color: PXC, pts: ppts }], { h: 150, log: true, area: true, fmt: function (v) { return "$" + shortNum(v); } }], "dr-wide dr-pxc");
+    }
     h += "<h4>Price against its fundamentals</h4><div class=dr-bar>" + chips("visFun", Object.keys(FUN).map(function (k) { return [k, FUN[k][0].replace(" per share", "")]; }), ST.visFun) +
       chips("visSpan", [["3", "3Y"], ["5", "5Y"], ["10", "10Y"], ["all", "All"]], ST.visSpan) + "</div>";
     if (cut.length > 3) {
-      h += lineChart([{ name: sym + " price", color: AMB, pts: cut.map(function (r) { return [r.t, r.px]; }) },
-        { name: f[0] + " (trailing 12 months)", color: "#4ea1ff", axis: "r", pts: cut.map(function (r) { return [r.t, r[f[1]]]; }) }], { h: 170, log: true, fmt: function (v) { return "$" + shortNum(v); }, fmtR: function (v) { return "$" + shortNum(v); } });
+      h += vcard("", sym + " price and " + f[0].toLowerCase(), "line", [[{ name: sym + " price", color: AMB, pts: cut.map(function (r) { return [r.t, r.px]; }) },
+        { name: f[0] + " (trailing 12 months)", color: "#4ea1ff", axis: "r", pts: cut.map(function (r) { return [r.t, r[f[1]]]; }) }], { h: 170, log: true, fmt: function (v) { return "$" + shortNum(v); }, fmtR: function (v) { return "$" + shortNum(v); } }], "dr-wide");
       h += note("Both on a log scale, so equal heights are equal percent moves. Per-share figures use only the quarters already filed at each month end.");
       h += growthTable(H);
       var key = { eps: "pe", rps: "ps", fps: "pfcf", bps: "pb", dps: "dy" }[ST.visFun];
       var mv = Mc.map(function (r) { return [r.t, r[key]]; }).filter(function (p) { return fin(p[1]); });
       if (mv.length > 6) {
-        var med = median(mv.map(function (p) { return p[1]; }));
-        h += "<h4>" + esc(f[2]) + " over time</h4>" + lineChart([{ name: f[2], color: AMB, pts: mv }], { h: 130, refs: [{ v: med, label: "median " + num(med, 1), color: GREY }], fmt: function (v) { return shortNum(v) + (key === "dy" ? "%" : ""); } });
+        var med = median(mv.map(function (p) { return p[1]; })), wp = withPrice([{ name: f[2], color: AMB, pts: mv }], { h: 130, refs: [{ v: med, label: "median " + num(med, 1), color: GREY }], fmt: function (v) { return shortNum(v) + (key === "dy" ? "%" : ""); } }, d);
+        h += "<h4>" + esc(f[2]) + " over time</h4>" + vcard("", f[2] + " over time", "line", wp, "dr-wide");
       }
-    } else h += note(local ? esc(sym) + " reports in " + esc(F.currency) + " while its chart is in US dollars (and one US-listed share can stand for several shares at home), so the price is not lined up against its reports here. Its reports are charted below."
+    } else h += note(local ? esc(sym) + " reports in " + esc(F.currency) + " while its chart is in US dollars (and one US-listed share can stand for several shares at home), so the price is not lined up against its reports here. Its reports are charted below" + (ST.visPx === "on" ? ", each with the US dollar price on the right" : "") + "."
       : "Not enough filed quarters and daily bars to line price up against the filings.");
     // every multiple, small
     var mm = [["pe", "P/E"], ["ps", "P/S"], ["pb", "P/B"], ["pfcf", "P/FCF"], ["dy", "Dividend yield %"], ["ey", "Earnings yield %"]];
@@ -581,20 +633,22 @@
       var pts = Mc.map(function (r) { return [r.t, r[k[0]]]; }).filter(function (p) { return fin(p[1]); });
       if (pts.length < 8) return "";
       var med = median(pts.map(function (p) { return p[1]; })), now = pts[pts.length - 1][1];
-      return "<div class=dr-mini><div class=dr-mh>" + esc(k[1]) + " <b>" + num(now, 1) + "</b> <span>median " + num(med, 1) + "</span></div>" + lineChart([{ color: AMB, pts: pts }], { h: 96, w: 300, refs: [{ v: med, color: GREY }] }) + "</div>";
+      return vcard(esc(k[1]) + " <b>" + num(now, 1) + "</b> <span>median " + num(med, 1) + "</span>", k[1], "line", withPrice([{ name: ST.visPx === "on" ? k[1] : "", color: AMB, pts: pts, noLast: true }], { h: 96, w: 300, refs: [{ v: med, color: GREY }] }, d));
     }).join("");
     if (small) h += "<h4>Valuation history</h4><div class=dr-2>" + small + "</div>";
-    // financial lines as bars
-    var labels = periodLabels(F, ax), n = labels.length, from = ax === "y" ? 0 : Math.max(0, n - 24);
+    // financial lines as bars, each with the price at the end of the period
+    var P = ax === "y" ? F.years : F.quarters, labels = periodLabels(F, ax), n = labels.length, from = ax === "y" ? 0 : Math.max(0, n - 24);
+    var pxEnd = (P || []).map(function (p) { var t = secOf(p.end); return t > d[d.length - 1].time ? d[d.length - 1].close : pxAtIn(d, t); });
     function bars(title, vals, opt) {
       if (!vals || vals.slice(from).filter(fin).length < 2) return "";
-      return "<div class=dr-mini><div class=dr-mh>" + esc(title) + "</div>" + barChart(labels.slice(from), vals.slice(from), Object.assign({ w: 300 }, opt)) + "</div>";
+      var o = Object.assign({ w: 300 }, opt);
+      if (ST.visPx === "on" && pxEnd.slice(from).filter(fin).length >= 2) o.line = { vals: pxEnd.slice(from), name: "Price" };
+      return vcard(esc(title), title, "bar", [labels.slice(from), vals.slice(from), o]);
     }
     function lines(title, list, opt) {
       var times = (ax === "y" ? F.years : F.quarters).map(function (p) { return secOf(p.end); });
       var ser = list.map(function (l, i) { var v = l[1]; return v ? { name: l[0], color: INK[i], pts: v.map(function (x, j) { return [times[j], x]; }).slice(from), noLast: false } : null; }).filter(Boolean);
-      var g = lineChart(ser, Object.assign({ h: 120 }, opt || {}));
-      return g ? "<div class=dr-mini dr-wide><div class=dr-mh>" + esc(title) + "</div>" + g + "</div>" : "";
+      return vcard(esc(title), title, "line", withPrice(ser, Object.assign({ h: 120 }, opt || {}), d), "dr-wide");
     }
     h += "<h4>Financials as charts</h4><div class=dr-bar>" + chips("visAx", [["y", "Annual"], ["q", "Quarterly"]], ax) + "</div>";
     var rev = lineOf(F, "revenue", ax), ni = lineOf(F, "net_income", ax), eps = lineOf(F, "eps_diluted", ax), fcf = fcfOf(F, ax), ocf = lineOf(F, "operating_cash_flow", ax),
@@ -614,7 +668,23 @@
       h += lines("Spending against revenue %", [["R&D", metricOf(F, "research_to_revenue_pct", "y")], ["Capex", metricOf(F, "capex_to_revenue_pct", "y")], ["Stock pay", metricOf(F, "stock_compensation_to_revenue_pct", "y")]], { fmt: function (v) { return shortNum(v) + "%"; } });
       h += lines("Debt to equity", [["Debt to equity", metricOf(F, "debt_to_equity", "y")]]);
     }
-    return h + note((F.source === "fmp" ? "From Financial Modeling Prep's copy of the company's reports, in " + esc(F.currency || "USD") : "From the company's SEC filings") + " and the chart's daily bars. Quarterly charts show the last 24 quarters.");
+    return h + note((F.source === "fmp" ? "From Financial Modeling Prep's copy of the company's reports, in " + esc(F.currency || "USD") : "From the company's SEC filings") + " and the chart's daily bars. Quarterly charts show the last 24 quarters." +
+      (ST.visPx === "on" ? " The dotted light line on each chart is the share price in US dollars (right scale); on the bar charts it is the close at the end of each period." : ""));
+  }
+  // The full-screen view: a double-click on a chart card draws the same chart again at the size of the window. Esc, × or a click outside closes it.
+  function closeFull() { var o = doc.getElementById("jh-dr-fs"); if (o) o.parentNode.removeChild(o); }
+  function openFull(i) {
+    var v = VIS[i];
+    if (!v) return false;
+    closeFull();
+    var W = Math.max(600, (root.innerWidth || 1200) - 90), Hh = Math.max(300, (root.innerHeight || 800) - 170);
+    var o = doc.createElement("div");
+    o.id = "jh-dr-fs";
+    o.innerHTML = "<div class=fs-in><div class=fs-hd><b>" + esc(String(root.jhActive || "").toUpperCase()) + "</b> " + esc(v.name) +
+      "<button type=button class=fs-x title='Close (Esc)'>×</button></div>" + renderVis(v, { w: W, h: Hh }) + "</div>";
+    o.addEventListener("click", function (e) { if (e.target === o || (e.target.closest && e.target.closest(".fs-x"))) closeFull(); });
+    (doc.body || doc.documentElement).appendChild(o);
+    return true;
   }
 
   // ---------------------------------------------------------------- Key metrics (shown at the top of Overview)
@@ -653,9 +723,9 @@
     var g = growthOver(F, key, 1);
     return fin(g) ? { v: g, on: "last fiscal year against the one before" } : null;
   }
-  function keyMetrics(sym, F, d, R) {
+  function keyMetrics(sym, F, d, R, P, spy) {
     if (!d || d.length < 2) return "";
-    var last = d[d.length - 1], now = last.time, DAY = 86400, h = "<h4>Key metrics · " + esc(isoDay(now)) + "</h4>";
+    var last = d[d.length - 1], now = last.time, DAY = 86400, h = profileTop(sym, F, d, R, P, spy) + "<h4>Key metrics · " + esc(isoDay(now)) + "</h4>";
     function pxAt(t) { for (var i = d.length - 1; i >= 0; i--) if (d[i].time <= t) return d[i].close; return null; }
     var S = sharesTimeline(F);
     function shAt(t) { var v = null; for (var i = 0; i < S.length; i++) if (S[i][0] <= t) v = S[i][1]; return v; }
@@ -724,16 +794,115 @@
       "Price: the chart's daily closes. 5y med = the stock's own 5-year median, where its reports are in US dollars.");
     return h;
   }
-  function keyMetricsFor(sym, d) {
+  function keyMetricsFor(sym, d, spy) {
     var t = plain(sym);
     if (!t || !d || d.length < 2) return Promise.resolve("");
-    return Promise.all([fundamentalsAny(t), fmpData("ratios-ttm", t)]).then(function (x) {
-      var R = Array.isArray(x[1]) ? x[1][0] || null : x[1];
-      if (!x[0] && !R) return "";
-      return keyMetrics(t, x[0], d, R);
+    return Promise.all([fundamentalsAny(t), fmpData("ratios-ttm", t), fmpData("profile", t)]).then(function (x) {
+      var R = Array.isArray(x[1]) ? x[1][0] || null : x[1], P = Array.isArray(x[2]) ? x[2][0] || null : x[2];
+      if (!x[0] && !R && !P) return "";
+      return keyMetrics(t, x[0], d, R, P, spy);
     }).catch(function () { return ""; });
   }
   root.jhKeyMetrics = keyMetricsFor;
+
+  // ---------------------------------------------------------------- the top of Overview: market cap, what kind of stock, beta, share dilution, strength
+  // Khalid (Dec 14 2026, 15:41 UTC): "on overview the 1st thing it should show is market cap. Also you should add a metric about shares dilution if a
+  // company has high share dilution it should blink in red and if it has share shrink it should blink in green ... add if its a blue chip stock or what
+  // type of stock is it. Add its beta. Add that stock strength to sp500 in 1 w, 1 month, 1 quarter, 5 months, 1 year."
+  var SIZE = [[200e9, "Mega cap"], [10e9, "Large cap"], [2e9, "Mid cap"], [300e6, "Small cap"], [50e6, "Micro cap"], [0, "Nano cap"]];
+  var DEFENSIVE = { "Consumer Defensive": 1, "Utilities": 1, "Healthcare": 1 };
+  var CYCLICAL = { "Energy": 1, "Basic Materials": 1, "Industrials": 1, "Consumer Cyclical": 1, "Financial Services": 1, "Real Estate": 1 };
+  function sizeOf(mcap) { if (!fin(mcap) || mcap <= 0) return null; for (var i = 0; i < SIZE.length; i++) if (mcap >= SIZE[i][0]) return SIZE[i][1]; return null; }
+  /* What kind of stock: x = {mcap, yearsReported, profitableYears (of the last 10), lastTen (how many of the last 10 are there), rev5 (yearly %), rev1 (%),
+     pe, pb, divYield (%), netMargin (%), beta, sector, isEtf}. Returns {blue, size, tags: [[name, why]], head}. */
+  function stockType(x) {
+    x = x || {};
+    var size = sizeOf(x.mcap), tags = [], blue = false;
+    if (x.isEtf) return { blue: false, size: size, tags: [["Fund (ETF)", "An exchange-traded fund, not a single company"]], head: "Fund (ETF)" };
+    if (fin(x.mcap) && x.mcap >= 50e9 && x.yearsReported >= 10 && x.lastTen >= 10 && x.profitableYears >= 9) {
+      blue = true;
+      tags.push(["Blue chip", "Worth $50B or more, with 10 or more years of reports and a profit in " + x.profitableYears + " of the last 10 years"]);
+    }
+    if (fin(x.netMargin) && x.netMargin < 0) tags.push(["Losing money", "Its net income over the last twelve months is below zero, so the price rests on what it may earn later"]);
+    if ((fin(x.rev5) && x.rev5 >= 15) || (!fin(x.rev5) && fin(x.rev1) && x.rev1 >= 20)) tags.push(["Growth", fin(x.rev5) ? "Revenue grew " + x.rev5.toFixed(1) + "% a year over 5 years (15% or more)" : "Revenue grew " + x.rev1.toFixed(1) + "% in a year (20% or more)"]);
+    if (fin(x.pe) && x.pe > 0 && x.pe <= 15) tags.push(["Value", "P/E of " + x.pe.toFixed(1) + " (15 or less)"]);
+    else if (fin(x.pb) && x.pb > 0 && x.pb <= 1.5 && !(fin(x.netMargin) && x.netMargin < 0)) tags.push(["Value", "Price to book of " + x.pb.toFixed(2) + " (1.5 or less)"]);
+    if (fin(x.divYield) && x.divYield >= 3) tags.push(["Dividend", "Pays " + x.divYield.toFixed(2) + "% a year in dividends (3% or more)"]);
+    if (DEFENSIVE[x.sector]) tags.push(["Defensive", x.sector + ": people keep buying it in a downturn"]);
+    else if (CYCLICAL[x.sector]) tags.push(["Cyclical", x.sector + ": earnings rise and fall with the economy"]);
+    if (fin(x.beta) && x.beta >= 1.3) tags.push(["High beta", "Moves about " + x.beta.toFixed(2) + " times as much as the S&P 500"]);
+    else if (fin(x.beta) && x.beta > 0 && x.beta <= 0.7) tags.push(["Low beta", "Moves about " + x.beta.toFixed(2) + " times as much as the S&P 500"]);
+    var head = (blue ? "Blue chip" : "") + (size ? (blue ? " · " : "") + size : "");
+    return { blue: blue, size: size, tags: tags, head: head || DASH };
+  }
+  /* Share count over time S = [[t, shares, end]] (from the reports). Returns {y1, y3, y5 (yearly %), state: "high"|"mild"|"steady"|"shrink", text}.
+     High dilution: 3% or more new shares in a year (blinks red). Shrinking: 1% or more fewer shares in a year (blinks green). */
+  function dilutionOf(S) {
+    if (!S || S.length < 2) return null;
+    var L = S[S.length - 1];
+    function back(years) {
+      var want = L[0] - years * 365.25 * 86400, best = null;
+      S.forEach(function (s) { if (Math.abs(s[0] - want) <= 75 * 86400 && (!best || Math.abs(s[0] - want) < Math.abs(best[0] - want))) best = s; });
+      return best && best[1] > 0 ? (years === 1 ? 100 * (L[1] / best[1] - 1) : 100 * (Math.pow(L[1] / best[1], 1 / years) - 1)) : null;
+    }
+    var o = { y1: back(1), y3: back(3), y5: back(5), now: L[1], end: L[2] }, v = fin(o.y1) ? o.y1 : o.y3;
+    if (!fin(v)) return null;
+    o.state = v >= 3 ? "high" : v >= 1 ? "mild" : v <= -1 ? "shrink" : "steady";
+    o.text = { high: "High dilution", mild: "Some dilution", shrink: "Shares shrinking", steady: "Steady" }[o.state];
+    return o;
+  }
+  function pxAtIn(d, t) { if (!d || !d.length || d[0].time > t + 5 * 86400) return null; for (var i = d.length - 1; i >= 0; i--) if (d[i].time <= t) return d[i].close; return null; }
+  var STRENGTH_SPANS = [["1 week", 7], ["1 month", 30.4], ["1 quarter", 91.3], ["5 months", 152.2], ["1 year", 365.25]];
+  /* The stock against the S&P 500 (SPY) over each span: [[label, stock %, S&P %, relative %]]. Relative = how much the stock / S&P 500 ratio moved. */
+  function strengthRows(d, spy) {
+    if (!d || d.length < 2 || !spy || spy.length < 2) return [];
+    var now = d[d.length - 1].time, s1 = d[d.length - 1].close, b1 = pxAtIn(spy, now), out = [];
+    STRENGTH_SPANS.forEach(function (r) {
+      var t0 = now - r[1] * 86400, s0 = pxAtIn(d, t0), b0 = pxAtIn(spy, t0);
+      if (!fin(s0) || !fin(b0) || !fin(b1) || s0 <= 0 || b0 <= 0) return;
+      var a = 100 * (s1 / s0 - 1), b = 100 * (b1 / b0 - 1);
+      out.push([r[0], a, b, 100 * ((1 + a / 100) / (1 + b / 100) - 1)]);
+    });
+    return out;
+  }
+  function profileTop(sym, F, d, R, P, spy) {
+    var last = d[d.length - 1], local = F && F.currency && F.currency !== "USD", S = sharesTimeline(F), h = "";
+    var mcap = P && fin(P.marketCap) && P.marketCap > 0 ? P.marketCap : null, mFrom = mcap ? "Financial Modeling Prep" : "";
+    if (!mcap && S.length && !local) { mcap = last.close * S[S.length - 1][1]; mFrom = "the last close times the shares in the latest report"; }
+    var B = root.JHBeta && spy && spy.length > 60 && sym !== "SPY" ? root.JHBeta.compute(d, spy) : { d1: null, m5: null };
+    var beta = B.m5 ? B.m5.beta : B.d1 ? B.d1.beta : P && fin(P.beta) ? P.beta : null;
+    var Y = (F && F.years) || [], ni = F ? lineOf(F, "net_income", "y") : null, lastTen = 0, prof = 0;
+    if (ni) for (var i = Y.length - 1, k = 0; i >= 0 && k < 10; i--, k++) if (fin(ni[i])) { lastTen++; if (ni[i] > 0) prof++; }
+    var g1 = F ? growthTTM(F, "revenue") : null;
+    var T = stockType({ mcap: mcap, yearsReported: Y.length, profitableYears: prof, lastTen: lastTen, rev5: F ? growthOver(F, "revenue", 5) : null, rev1: g1 ? g1.v : null,
+      pe: R && fin(R.priceToEarningsRatioTTM) ? R.priceToEarningsRatioTTM : null, pb: R && fin(R.priceToBookRatioTTM) ? R.priceToBookRatioTTM : null,
+      divYield: R && fin(R.dividendYieldTTM) ? 100 * R.dividendYieldTTM : null, netMargin: R && fin(R.netProfitMarginTTM) ? 100 * R.netProfitMarginTTM : null,
+      beta: beta, sector: P && P.sector, isEtf: !!(P && (P.isEtf || P.isFund)) });
+    var D = dilutionOf(S);
+    h += "<div class=dr-top><div class=dr-mc><span>Market cap</span><b>" + (mcap ? money(mcap) : DASH) + "</b><em>" + esc(T.size || "") + "</em></div>" +
+      "<div class=dr-kind><span>What kind of stock</span><b class='" + (T.blue ? "dr-blue" : "") + "'>" + esc(T.head) + "</b><div class=dr-tags>" +
+      T.tags.filter(function (t) { return t[0] !== "Blue chip"; }).map(function (t) { return "<i title='" + esc(t[1]) + "'>" + esc(t[0]) + "</i>"; }).join("") + "</div></div></div>";
+    h += "<div class=dp-grid>";
+    h += tile("Beta 5Y monthly", B.m5 ? num(B.m5.beta, 2) : P && fin(P.beta) ? num(P.beta, 2) : DASH, "", "Against the S&P 500 (SPY), 5 years of monthly returns" + (!B.m5 && P && fin(P.beta) ? " (Financial Modeling Prep's figure)" : "") + ". 1 means it moves with the market, 2 twice as much, 0.5 half.");
+    h += tile("Beta 1Y daily", B.d1 ? num(B.d1.beta, 2) : DASH, "", "Against the S&P 500 (SPY), 1 year of daily returns");
+    if (D) {
+      h += "<div class='dp-c dr-dil dr-dil-" + D.state + "' title='" + esc("Shares outstanding " + count(D.now) + " in the report for the period ending " + D.end + ". High dilution: 3% or more new shares in a year. Shrinking: 1% or more fewer shares in a year (buybacks).") + "'><span>Share dilution</span><i>" +
+        esc(D.text) + " · " + pc(D.y1, 1) + " in a year</i></div>";
+      h += tile("Shares, 3Y a year", pc(D.y3, 1), ud(fin(D.y3) ? -D.y3 : null), "Yearly rate of change in shares outstanding over 3 years");
+    } else h += tile("Share dilution", DASH, "", "No share counts in the reports");
+    h += "</div>";
+    var SR = sym === "SPY" ? [] : strengthRows(d, spy);
+    if (SR.length) {
+      h += "<h4>Strength against the S&amp;P 500</h4><table class=dr-t><tr><th>Over</th><th>" + esc(sym) + "</th><th>S&amp;P 500</th><th>Relative strength</th><th></th></tr>";
+      SR.forEach(function (r) {
+        h += "<tr><td>" + esc(r[0]) + "</td><td class='" + ud(r[1]) + "'>" + pc(r[1]) + "</td><td class='" + ud(r[2]) + "'>" + pc(r[2]) + "</td><td class='" + ud(r[3]) + "'><b>" + pc(r[3]) + "</b></td><td class='" + ud(r[3]) + "'>" +
+          (r[3] > 0 ? "Stronger" : r[3] < 0 ? "Weaker" : "Even") + "</td></tr>";
+      });
+      h += "</table>";
+    }
+    h += note((mFrom ? "Market cap: " + mFrom + ". " : "") + "S&P 500 = SPY on the chart's daily closes. Relative strength = how much " + esc(sym) + " gained or lost against the S&P 500. Hover a tag to see why it is there.");
+    return h;
+  }
 
   // ---------------------------------------------------------------- Valuation
   function valuation(sym, F, d, C) {
@@ -970,7 +1139,25 @@
       "#jh-dp .dr-say{margin:6px 0;line-height:1.5;color:#d6cfbd}#jh-dp .dr-ld{color:" + AMB + "!important}#jh-dp .dr-lds span{margin-right:4px}" +
       "#jh-dp .dr-tag{display:inline-block;font-size:9px;padding:0 5px;border-radius:8px;border:1px solid " + AMB + ";color:" + AMB + ";margin-left:3px;line-height:14px}" +
       "#jh-dp a[data-dr-sym],#jh-dp a[data-dr]{color:#e8e0cc;text-decoration:none;border-bottom:1px dotted #6a6455}#jh-dp a[data-dr-sym]:hover{color:" + AMB + "}" +
-      "#jh-dp .dr-ul{margin:4px 0 0 16px;padding:0;line-height:1.55}";
+      "#jh-dp .dr-ul{margin:4px 0 0 16px;padding:0;line-height:1.55}" +
+      // Dec 14 15:41 UTC round: full-screen charts, the price chart's ×, the top of Overview, the blinking share-dilution tile
+      "#jh-dp [data-dr-vis]{cursor:zoom-in}#jh-dp .dr-pxc{margin-bottom:8px}#jh-dp .dr-mh .dr-x{float:right;border:0;background:none;color:" + MUT + ";font-size:14px;line-height:12px;cursor:pointer;padding:0 2px}#jh-dp .dr-mh .dr-x:hover{color:" + DN + "}" +
+      "#jh-dp .dr-top{display:grid;grid-template-columns:minmax(150px,1fr) 2fr;gap:6px;margin:2px 0 6px}" +
+      "#jh-dp .dr-mc,#jh-dp .dr-kind{background:var(--raised,#0C0B09);border-radius:5px;padding:7px 9px;min-width:0}" +
+      "#jh-dp .dr-mc span,#jh-dp .dr-kind span{display:block;font-size:10px;color:" + MUT + ";text-transform:uppercase;letter-spacing:.06em}" +
+      "#jh-dp .dr-mc b{display:block;font-size:22px;color:#e8e0cc;font-variant-numeric:tabular-nums;line-height:1.25}#jh-dp .dr-mc em{font-style:normal;font-size:11px;color:#b5ad99}" +
+      "#jh-dp .dr-kind b{display:block;font-size:15px;color:#e8e0cc;line-height:1.5}#jh-dp .dr-kind b.dr-blue{color:#4ea1ff}" +
+      "#jh-dp .dr-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:2px}#jh-dp .dr-tags i{font-style:normal;font-size:10px;padding:1px 7px;border-radius:9px;border:1px solid #3a362b;color:#d6cfbd;cursor:help}" +
+      "@keyframes jhDrBlinkR{0%,100%{background:rgba(242,54,69,.32)}50%{background:rgba(242,54,69,.04)}}@keyframes jhDrBlinkG{0%,100%{background:rgba(8,153,129,.36)}50%{background:rgba(8,153,129,.04)}}" +
+      "#jh-dp .dr-dil-high{animation:jhDrBlinkR 1.1s ease-in-out infinite}#jh-dp .dr-dil-high i,#jh-dp .dr-dil-mild i{color:" + DN + "!important}" +
+      "#jh-dp .dr-dil-shrink{animation:jhDrBlinkG 1.1s ease-in-out infinite}#jh-dp .dr-dil-shrink i{color:" + UP + "!important}" +
+      "#jh-dr-fs{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.93);display:flex;align-items:center;justify-content:center}" +
+      "#jh-dr-fs .fs-in{width:calc(100vw - 60px);max-height:calc(100vh - 40px);overflow:auto;background:#060504;border:1px solid #2B2820;border-radius:8px;padding:12px 14px;color:#d6cfbd;font:12px/1.4 system-ui,sans-serif}" +
+      "#jh-dr-fs .fs-hd{font-size:14px;margin-bottom:6px;color:#b5ad99}#jh-dr-fs .fs-hd b{color:" + AMB + ";margin-right:4px}#jh-dr-fs .fs-x{float:right;border:0;background:none;color:#b5ad99;font-size:22px;line-height:18px;cursor:pointer}#jh-dr-fs .fs-x:hover{color:" + DN + "}" +
+      "#jh-dr-fs .dr-svg{display:block;width:100%;height:auto;overflow:visible}#jh-dr-fs .dr-tx{font-size:11px;fill:" + MUT + ";font-family:inherit}" +
+      "#jh-dr-fs .dr-gl{stroke:#1c1a14;stroke-width:1}#jh-dr-fs .dr-gv{stroke:#16140f;stroke-width:1}#jh-dr-fs .dr-zl{stroke:#3a362b;stroke-width:1}" +
+      "#jh-dr-fs .dr-lg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin:2px 0 6px}#jh-dr-fs .dr-lg b{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}" +
+      "#jh-dr-fs .dr-lg em{font-style:normal;color:#e8e0cc}#jh-dr-fs .dr-lg small{color:" + MUT + "}";
     (doc.head || doc.documentElement).appendChild(css);
 
     // clicks inside the panel: a toggle (data-dr="key=value"), a symbol to open on the chart (data-dr-sym)
@@ -989,6 +1176,15 @@
       if (tabOf) dp.redraw(tabOf);
     });
 
+    // double-click a chart in Visuals to see it full screen
+    doc.addEventListener("dblclick", function (e) {
+      var c = e.target && e.target.closest ? e.target.closest("#jh-dp [data-dr-vis]") : null;
+      if (!c || (e.target.closest && e.target.closest("button"))) return;
+      e.preventDefault();
+      try { var sel = root.getSelection && root.getSelection(); if (sel) sel.removeAllRanges(); } catch (x) {}
+      openFull(+c.getAttribute("data-dr-vis"));
+    });
+    doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && doc.getElementById("jh-dr-fs")) { e.stopPropagation(); closeFull(); } }, true);
     function needBars(sym, ok) {
       return A.bars(sym).then(function (d) { if (!ok()) return null; return d; });
     }
@@ -1109,6 +1305,6 @@
   }
   root.JHDockResearch = { cv: cv, lineOf: lineOf, metricOf: metricOf, fcfOf: fcfOf, ttmAt: ttmAt, monthly: monthly, perShareHistory: perShareHistory, multiples: multiples,
     betaOf: betaOf, median: median, rankPct: rankPct, cagr: cagr, money: money, count: count, pc: pc, lineChart: lineChart, barChart: barChart, financials: financials,
-    visuals: visuals, valuation: valuation, keyMetrics: keyMetrics, fromFmp: fromFmp, growthOver: growthOver, growthTTM: growthTTM, institutional: institutional, industryEtf: industryEtf, peersTab: peersTab, fundLeaders: fundLeaders, retRow: retRow, ST: ST };
+    visuals: visuals, valuation: valuation, keyMetrics: keyMetrics, stockType: stockType, dilutionOf: dilutionOf, strengthRows: strengthRows, sizeOf: sizeOf, VIS: VIS, openFull: openFull, fromFmp: fromFmp, growthOver: growthOver, growthTTM: growthTTM, institutional: institutional, industryEtf: industryEtf, peersTab: peersTab, fundLeaders: fundLeaders, retRow: retRow, ST: ST };
   boot(0);
 })(typeof window !== "undefined" ? window : this);

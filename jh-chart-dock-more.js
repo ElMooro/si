@@ -560,6 +560,13 @@
     var t = e.target && e.target.closest ? e.target.closest("#legend .leg-sym,#symchip") : null;
     if (t) openSearch(e);
   }, true);
+  // Dec 14 15:41 UTC (his photo from the app showed the name highlighted, no search): also act on the second press itself, so a legend redrawn
+  // between the two clicks, or text selection, cannot swallow the double-click.
+  doc.addEventListener("mousedown", function (e) {
+    if (!(e.detail >= 2) || e.button !== 0) return;
+    var t = e.target && e.target.closest ? e.target.closest("#legend .leg-sym,#symchip") : null;
+    if (t && !(e.target.closest && e.target.closest("button"))) openSearch(e);
+  }, true);
   function boot(n) {
     claim();
     dressButton();

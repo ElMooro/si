@@ -146,7 +146,7 @@ test('companies with no SEC history get FMP statements, at least 10 years, in th
   assert.ok(v.includes('reports in TWD') && v.includes('>Revenue<') && !v.includes('Valuation history'), 'a foreign-currency report is charted, not lined up against a US-dollar price');
 });
 test('Overview key metrics: P/E P/S PEG, price and share count over each span back 5 years, and growth over 1, 3, 5 and 10 years', () => {
-  assert.ok(DP.includes('root.jhKeyMetrics(sym, d)') && DP.includes('<div id=dp-km>'), 'Overview puts them on top');
+  assert.ok(DP.includes('root.jhKeyMetrics(sym, d, a[0])') && DP.includes('<div id=dp-km>'), 'Overview puts them on top');
   const d = bars('2014-01-02', '2026-12-11', 60, 0.15, 2);
   const h = R.keyMetrics('AAPL', AAPL, d, { priceToEarningsRatioTTM: 37.55, priceToSalesRatioTTM: 10.27, priceToEarningsGrowthRatioTTM: 1.84, priceToBookRatioTTM: 44, priceToFreeCashFlowRatioTTM: 36, enterpriseValueMultipleTTM: 28.7, dividendYieldTTM: 0.0032, netProfitMarginTTM: 0.276 });
   ['Key metrics', '>P/E<', '37.6', '>P/S<', '10.3', '>PEG<', '1.84', '0.32%', '5y med'].forEach((s) => assert.ok(h.includes(s), s));
@@ -167,4 +167,49 @@ test('double-clicking the ticker name over the chart or in the top bar opens the
   const M = read('jh-chart-dock-more.js');
   assert.ok(M.includes('doc.addEventListener("dblclick"') && M.includes('"#legend .leg-sym,#symchip"') && M.includes('s.focus();'));
   assert.ok(M.includes('#legend .leg-sym{pointer-events:auto;cursor:pointer'), 'the name over the chart takes the double-click');
+});
+test('Overview opens with market cap, what kind of stock, beta, a blinking share-dilution flag and strength against the S&P 500', () => {
+  const d = bars('2014-01-02', '2026-12-11', 60, 0.15, 2), spy = bars('2014-01-02', '2026-12-11', 180, 0.10, 5);
+  const h = R.keyMetrics('AAPL', AAPL, d, { priceToEarningsRatioTTM: 37.55, priceToBookRatioTTM: 44, dividendYieldTTM: 0.0032, netProfitMarginTTM: 0.276 }, { marketCap: 4.1e12, beta: 1.11, sector: 'Technology' }, spy);
+  assert.ok(h.indexOf('Market cap') >= 0 && h.indexOf('Market cap') < h.indexOf('Key metrics'), 'market cap comes first');
+  ['$4.10T', 'Mega cap', 'Blue chip', 'Beta 5Y monthly', 'Share dilution', 'Strength against the S&amp;P 500', '>1 week<', '>1 month<', '>1 quarter<', '>5 months<', '>1 year<', 'Relative strength']
+    .forEach((s) => assert.ok(h.includes(s), s));
+  assert.ok(/dr-dil dr-dil-(shrink|steady|mild|high)/.test(h));
+  // the rules themselves
+  assert.equal(R.dilutionOf([[0, 100, 'a'], [365.25 * 86400, 105, 'b']]).state, 'high');
+  assert.equal(R.dilutionOf([[0, 100, 'a'], [365.25 * 86400, 101.5, 'b']]).state, 'mild');
+  assert.equal(R.dilutionOf([[0, 100, 'a'], [365.25 * 86400, 100.2, 'b']]).state, 'steady');
+  assert.equal(R.dilutionOf([[0, 100, 'a'], [365.25 * 86400, 97, 'b']]).state, 'shrink');
+  assert.ok(SRC.includes('.dr-dil-high{animation:jhDrBlinkR') && SRC.includes('.dr-dil-shrink{animation:jhDrBlinkG'), 'high dilution blinks red, shrinking blinks green');
+  const blue = R.stockType({ mcap: 4e12, yearsReported: 18, lastTen: 10, profitableYears: 10, rev5: 8, pe: 37, beta: 1.1, sector: 'Technology' });
+  assert.ok(blue.blue && blue.head === 'Blue chip · Mega cap');
+  const spec = R.stockType({ mcap: 9e8, yearsReported: 4, lastTen: 4, profitableYears: 0, rev1: 60, netMargin: -40, beta: 2.1, sector: 'Healthcare' });
+  assert.ok(!spec.blue && spec.head === 'Small cap' && ['Losing money', 'Growth', 'Defensive', 'High beta'].every((t) => spec.tags.some((x) => x[0] === t)));
+  assert.ok(R.stockType({ isEtf: true, mcap: 5e11 }).head === 'Fund (ETF)');
+  const sr = R.strengthRows(d, spy);
+  assert.equal(sr.length, 5);
+  sr.forEach((r) => assert.ok(Math.abs(r[3] - 100 * ((1 + r[1] / 100) / (1 + r[2] / 100) - 1)) < 1e-9));
+});
+test('Visuals: price on every chart, a price chart that can be removed and brought back, and a double-click opens any chart full screen', () => {
+  const d = bars('2012-01-03', '2026-12-11', 15, 0.18, 0);
+  R.ST.visFun = 'eps'; R.ST.visSpan = 'all'; R.ST.visAx = 'y'; R.ST.visPx = 'on'; R.ST.visPxCard = 'on';
+  const v = R.visuals('AAPL', AAPL, d);
+  assert.ok(v.includes("data-dr='visPxCard=off'") && v.includes('AAPL price <b>$'), 'the price chart with its ×');
+  assert.ok((v.match(/┄ price, right/g) || []).length >= 5, 'bar charts carry the price at each period end');
+  assert.ok((v.match(/<title>Price<\/title>/g) || []).length >= 5, 'line charts carry the price line');
+  const n = (v.match(/data-dr-vis=/g) || []).length;
+  assert.ok(n >= 15 && R.VIS.length === n, 'every chart is kept for the full-screen view');
+  assert.ok(SRC.includes('closest("#jh-dp [data-dr-vis]")') && SRC.includes('openFull(+c.getAttribute("data-dr-vis"))') && SRC.includes('e.key === "Escape"'));
+  R.ST.visPxCard = 'off'; R.ST.visPx = 'off';
+  const w = R.visuals('AAPL', AAPL, d);
+  assert.ok(w.includes("data-dr='visPxCard=on'") && !w.includes('AAPL price <b>$') && !w.includes('┄ price, right') && !w.includes('<title>Price</title>'));
+  R.ST.visPxCard = 'on'; R.ST.visPx = 'on';
+  // a foreign-currency report still gets the US dollar price beside it
+  const [a, q] = fmpSet(15, 12, 'TWD');
+  const t = R.visuals('TSM', R.fromFmp('TSM', a, q), bars('2010-01-04', '2026-12-11', 30, 0.2, 1));
+  assert.ok(t.includes('each with the US dollar price on the right') && t.includes('┄ price, right'));
+});
+test('a second press on the ticker name opens search even if the legend is redrawn between clicks', () => {
+  const M = read('jh-chart-dock-more.js');
+  assert.ok(M.includes('doc.addEventListener("mousedown"') && M.includes('e.detail >= 2'));
 });

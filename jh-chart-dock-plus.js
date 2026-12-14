@@ -570,7 +570,7 @@
           return Promise.all([bars("SPY"), needBeta()]).then(function (a) {
             if (my !== gen) return;
             body.innerHTML = (root.jhKeyMetrics ? "<div id=dp-km><div class=note>Loading key metrics for " + esc(sym) + "…</div></div>" : "") + overview(sym, d, sym === "SPY" ? null : a[0], ed);
-            if (root.jhKeyMetrics) root.jhKeyMetrics(sym, d).then(function (km) {
+            if (root.jhKeyMetrics) root.jhKeyMetrics(sym, d, a[0]).then(function (km) {
               var box = my === gen && doc.getElementById("dp-km");
               if (box) { if (km) box.innerHTML = km; else box.parentNode.removeChild(box); }
             });
@@ -674,7 +674,7 @@
   (function () {
     if (doc.querySelector('script[src*="jh-chart-dock-research.js"]')) return;
     var s = doc.createElement("script");
-    s.src = "/jh-chart-dock-research.js?v=4"; /* bump with each change of jh-chart-dock-research.js */
+    s.src = "/jh-chart-dock-research.js?v=5"; /* bump with each change of jh-chart-dock-research.js */
     s.async = true;
     (doc.head || doc.documentElement).appendChild(s);
   })();
@@ -682,7 +682,7 @@
   (function () {
     if (doc.querySelector('script[src*="jh-chart-dock-more.js"]')) return;
     var s = doc.createElement("script");
-    s.src = "/jh-chart-dock-more.js?v=5"; /* bump with each change of jh-chart-dock-more.js */
+    s.src = "/jh-chart-dock-more.js?v=6"; /* bump with each change of jh-chart-dock-more.js */
     s.async = true;
     (doc.head || doc.documentElement).appendChild(s);
   })();
