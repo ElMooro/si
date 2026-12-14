@@ -106,7 +106,8 @@ jobs:
         if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
         run: |
           curl -sf -o "$RUNNER_TEMP/prev.exe" https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/JustHodl-Setup.exe || rm -f "$RUNNER_TEMP/prev.exe"
-          curl -s https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/latest.yml | head -1 || true
+          curl -s https://justhodl-dashboard-live.s3.us-east-1.amazonaws.com/data/desktop/latest.yml | sed -n 's/^version: *//p' | tr -d '\r' > "$RUNNER_TEMP/prev.ver" || true
+          echo "installed apps have $(cat "$RUNNER_TEMP/prev.ver" 2>/dev/null)"
       - name: Publish to S3 (installer first, update feed last)
         if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
         run: |
@@ -159,41 +160,49 @@ jobs:
           [ "$OK" = 1 ]
       - name: Prove an installed app updates itself to this version
         if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
+        timeout-minutes: 15
         run: |
           set -uo pipefail
           V=$(node -p "require('./package.json').version")
           if [ ! -f "$RUNNER_TEMP/prev.exe" ]; then echo "no earlier version on S3, nothing to update from"; exit 0; fi
+          PREV=$(cat "$RUNNER_TEMP/prev.ver" 2>/dev/null || echo "")
+          # Apps from 2.0.73 on install a downloaded update by themselves while running, once left alone (2 minutes;
+          # nobody touches a test runner). Older apps install it when closed, so for them the test closes the app.
+          AUTO=0; [ "${PREV##*.}" -ge 73 ] 2>/dev/null && AUTO=1
+          echo "update from $PREV to $V; updates itself while running: $AUTO"
+          taskkill //IM "JustHodl AI.exe" //F >/dev/null 2>&1 || true
+          LOG="$(cygpath -u "$APPDATA")/JustHodl AI/app.log"
+          rm -f "$LOG"
+          # install the version people have now; like a real install, the installer starts the app when it finishes
           "$RUNNER_TEMP/prev.exe" /S
-          sleep 20
           EXE=$(find "$(cygpath -u "$LOCALAPPDATA")/Programs" -name "JustHodl AI.exe" | head -1)
           ver() { powershell -NoProfile -Command "(Get-Item '$(cygpath -w "$EXE")').VersionInfo.ProductVersion" | tr -d '\r' | sed 's/\.0$//'; }
-          echo "installed $(ver) at $EXE"
-          PREV=$(ver)
-          # start it as a user would and leave it running; it should find $V on S3, download it and, once left
-          # alone (5 s here instead of 2 minutes), install it and start again by itself, with no one closing it.
-          # Apps from 2.0.69 on do that; older ones install when closed, so for them the test closes the app.
-          AUTO=0; [ "${PREV##*.}" -ge 69 ] 2>/dev/null && AUTO=1
-          echo "installed $PREV; updates itself while running: $AUTO"
-          JH_USER_DATA="$RUNNER_TEMP/upd-profile" JH_UPDATE_IDLE_S=5 "$EXE" >/dev/null 2>&1 &
-          PENDING="$(cygpath -u "$LOCALAPPDATA")/justhodl-desktop-updater/pending"
-          NOW=$PREV
-          for i in $(seq 1 84); do
-            sleep 5
-            NOW=$(ver)
-            [ "$NOW" = "$V" ] && break
-            [ "$AUTO" = 0 ] && ls "$PENDING" 2>/dev/null | grep -q "$V" && break
-          done
-          ls -la "$PENDING" 2>/dev/null || echo "nothing waiting in the download folder"
-          grep -iE "update|version|install" "$RUNNER_TEMP/upd-profile/app.log" 2>/dev/null | tail -10 || true
+          sleep 10
+          tasklist //FI "IMAGENAME eq JustHodl AI.exe" 2>/dev/null | grep -qi justhodl || { echo "installer did not start the app; starting it"; "$EXE" >/dev/null 2>&1 & }
           if [ "$AUTO" = 1 ]; then
-            # nobody closed it: the version changed on disk and the app is running again on its own
-            sleep 20
+            # nobody closes it: wait for the app to say it is installing $V, the version on disk to become $V,
+            # and the app to be running again on its own
+            NOW=""
+            for i in $(seq 1 84); do
+              sleep 5
+              NOW=$(ver)
+              grep -q "installing update $V" "$LOG" 2>/dev/null && [ "$NOW" = "$V" ] && break
+            done
+            sleep 25
             RUNNING=$(tasklist //FI "IMAGENAME eq JustHodl AI.exe" 2>/dev/null | grep -c "JustHodl AI.exe" || true)
-            echo "running app updated itself: installed $NOW (want $V), app running again: $RUNNING process(es)"
+            grep -iE "update|installing|version" "$LOG" 2>/dev/null | tail -12 || true
+            SAID=$(grep -c "installing update $V" "$LOG" 2>/dev/null || true)
+            echo "running app updated itself: from $PREV to $NOW (want $V); it said it was installing: $SAID; running again: $RUNNING process(es)"
             taskkill //IM "JustHodl AI.exe" //F >/dev/null 2>&1 || true
-            [ "$NOW" = "$V" ] && [ "$RUNNING" -ge 1 ]
+            [ "$NOW" = "$V" ] && [ "${SAID:-0}" -ge 1 ] && [ "${RUNNING:-0}" -ge 1 ]
             exit $?
           fi
+          PENDING="$(cygpath -u "$LOCALAPPDATA")/justhodl-desktop-updater/pending"
+          for i in $(seq 1 60); do
+            sleep 5
+            ls "$PENDING" 2>/dev/null | grep -q "$V" && break
+          done
+          ls -la "$PENDING" 2>/dev/null || echo "nothing downloaded"
           # older app: close it normally; the update installs on quit
           taskkill //IM "JustHodl AI.exe" >/dev/null 2>&1 || true
           for i in $(seq 1 36); do
