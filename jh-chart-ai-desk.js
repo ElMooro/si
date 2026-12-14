@@ -151,3 +151,20 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
   else go();
 })(typeof window !== "undefined" ? window : this);
+/* VIP menu and indicator colour marks (2026-12-14, Khalid: "The indicators should have 2 color tags bright marker red and bright marker
+   yellow the ones i color tag red should automatically move under a new drop drop down tab called VIP which sits right next to
+   indicators"). See jh-chart-vip.js. */
+(function (root) {
+  if (!root || !root.document || root.__jhVipBoot) return;
+  root.__jhVipBoot = true;
+  function go() {
+    if (root.__jhVip) return;
+    if (document.querySelector('script[src*="jh-chart-vip.js"]')) return;
+    var s = document.createElement("script");
+    s.src = "/jh-chart-vip.js?v=1"; /* bump with each change of jh-chart-vip.js */
+    s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})(typeof window !== "undefined" ? window : this);
