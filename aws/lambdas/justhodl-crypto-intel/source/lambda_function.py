@@ -1924,6 +1924,17 @@ def fetch_oi():
         return {'status':'ok','source':'okx','list':rows}
     return {'status':'error','error':'okx oi unavailable'}
 
+def cmc_bank_global():
+    rows, day = cmc_bank_listing()
+    if not rows: return {'status':'error'}
+    q = lambda r: (r.get('quote') or {}).get('USD') or {}
+    mc = sum((q(r).get('market_cap') or 0) for r in rows); vol = sum((q(r).get('volume_24h') or 0) for r in rows)
+    pick = lambda sym: next((q(r).get('market_cap') or 0 for r in rows if r.get('symbol') == sym), 0)
+    return {'status':'ok','total_mcap':round(mc),'total_mcap_fmt':fmt(mc),'total_volume':round(vol),'total_volume_fmt':fmt(vol),
+            'btc_dominance':sr(100*pick('BTC')/mc,1) if mc else None,'eth_dominance':sr(100*pick('ETH')/mc,1) if mc else None,
+            'mcap_change_24h':None,'active_coins':len(rows),'source':'CoinMarketCap listing (bank, %s): sum of %d listed coins' % (day, len(rows))}
+
+
 def fetch_global():
 
 
@@ -1936,7 +1947,7 @@ def fetch_global():
 
 
 
-    if not d or 'data' not in d: return {'status':'error'}
+    if not d or 'data' not in d: return cmc_bank_global()
 
 
 
@@ -1960,6 +1971,41 @@ def fetch_global():
 
 
 
+def cmc_bank_listing():
+    """The newest CoinMarketCap listing the provider bank keeps (data/warm/provider-bank/cmc/listings-latest/daily/<day>.json.gz),
+    looking back 3 days: (rows, day) or (None, None). 2026-12-14: the free CoinGecko markets/global calls fail from Lambda,
+    so the Top 25 heat map came out empty; the banked CMC listing has the same fields."""
+    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+    import gzip as _gz
+    for back in range(0, 4):
+        day = (_dt.now(_tz.utc) - _td(days=back)).date().isoformat()
+        try:
+            raw = s3.get_object(Bucket=S3_BUCKET, Key='data/warm/provider-bank/cmc/listings-latest/daily/%s.json.gz' % day)['Body'].read()
+            doc = json.loads(_gz.decompress(raw))
+            rows = doc.get('data') if isinstance(doc, dict) else doc
+            if isinstance(rows, list) and rows:
+                return rows, day
+        except Exception:
+            continue
+    return None, None
+
+
+def cmc_bank_top_coins():
+    rows, day = cmc_bank_listing()
+    if not rows: return {'status':'error'}
+    rows = sorted([r for r in rows if r.get('cmc_rank')], key=lambda r: r['cmc_rank'])[:25]
+    out = []
+    for c in rows:
+        q = (c.get('quote') or {}).get('USD') or {}
+        px = q.get('price') or 0
+        out.append({'rank': c.get('cmc_rank'), 'name': c.get('name', '?'), 'symbol': (c.get('symbol') or '?').upper(), 'price': px,
+                    'price_fmt': f"${px:,.2f}" if px >= 1 else f"${px:.6f}", 'change_1h': sr(q.get('percent_change_1h') or 0),
+                    'change_24h': sr(q.get('percent_change_24h') or 0), 'change_7d': sr(q.get('percent_change_7d') or 0),
+                    'change_30d': sr(q.get('percent_change_30d') or 0), 'mcap': q.get('market_cap') or 0, 'mcap_fmt': fmt(q.get('market_cap') or 0),
+                    'ath': None, 'ath_change': None})
+    return {'status': 'ok', 'coins': out, 'source': 'CoinMarketCap listing (bank, %s)' % day}
+
+
 def fetch_top_coins():
 
 
@@ -1972,7 +2018,7 @@ def fetch_top_coins():
 
 
 
-    if not d: return {'status':'error'}
+    if not d: return cmc_bank_top_coins()
 
 
 

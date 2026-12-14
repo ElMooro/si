@@ -141,7 +141,7 @@ function renderRegimeCard(label, r){
   const reg=r.regime||"NEUTRAL";
   const rationale=(r.rationale||["No rationale"]).join(" · ");
   const ret=r.lookback_returns_pct||{};
-  const universe=DATA.asset_universe||[];
+  const universe=(DATA.asset_universe||[]).slice().sort((a,b)=>(b.ticker==="SPY")-(a.ticker==="SPY"));   // S&P 500 first
   const maxAbs=Math.max(...Object.values(ret).map(v=>Math.abs(v)),0.1);
   const rows=universe.map(a=>{
     const v=ret[a.ticker];
@@ -151,7 +151,7 @@ function renderRegimeCard(label, r){
     const offset=v>=0?50:50-w/2;
     return `<div class="returns-row">
       <span class="ticker">${a.ticker}</span>
-      <div class="bar"><div class="bar-fill ${v<0?'dn':''}" style="left:${v>=0?50:50-w}%;width:${w/2}%"></div></div>
+      <div class="bar"><div class="bar-fill ${v<0?'dn':''}" style="left:${v>=0?50:50-w/2}%;width:${w/2}%"></div></div>
       <span class="pct ${cls}">${fmtPct(v)}</span>
     </div>`;
   }).join("");
@@ -168,7 +168,7 @@ function renderRegimeCard(label, r){
 function renderHeatmap(){
   const matrix=DATA[`correlation_matrix_${activeMatrix}`];
   if(!matrix)return `<div style="color:var(--text-dim);text-align:center;padding:20px">No ${activeMatrix} matrix available</div>`;
-  const tickers=Object.keys(matrix);
+  const tickers=Object.keys(matrix).sort((a,b)=>(b==='SPY')-(a==='SPY'));   // S&P 500 first
   const n=tickers.length;
   const cells=[];
   // Header row

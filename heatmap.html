@@ -34,7 +34,7 @@ input#q{background:var(--bg1);border:1px solid var(--border);border-radius:8px;c
 <div class="bar">
  <div class="tf" id="mode"><span data-m="hp" class="on">SMALL/MID × INDUSTRY</span><span data-m="sp">S&P 500 × SECTOR</span></div>
  <input id="q" placeholder="highlight ticker…">
- <span class="lg" id="hm-lg">cold <i style="background:#c2304a"></i><i style="background:#7a3142"></i><i style="background:#3a3a4a"></i><i style="background:#2f6e52"></i><i style="background:#22b573"></i> hot</span>
+ <span class="lg" id="hm-lg" title="Colour = attractiveness score, 0 to 100 (50 is neutral)">cold 0 <i style="background:#c2304a"></i><i style="background:#7a3142"></i><i style="background:#3a3a4a"></i><i style="background:#2f6e52"></i><i style="background:#22b573"></i> 100 hot</span>
  <span class="lg" id="cnt"></span>
 </div>
 <div id="map"><div class="loading">Loading tiles…</div></div>
@@ -76,8 +76,9 @@ function render(){
   if(!tiles.length){map.innerHTML='<div class="loading">no tiles (engine refetch may be pending)</div>';return;}
   const W=map.clientWidth,H=map.clientHeight;
   const groups={};for(const t of tiles)(groups[t.g]=groups[t.g]||[]).push(t);
-  const garr=Object.entries(groups).map(([g,arr])=>({g,arr,v:arr.reduce((s,t)=>s+t.m,0)}))
-    .sort((a,b)=>b.v-a.v).slice(0,MODE==='hp'?40:11);
+  const gall=Object.entries(groups).map(([g,arr])=>({g,arr,v:arr.reduce((s,t)=>s+t.m,0)}))
+    .sort((a,b)=>b.v-a.v);
+  const garr=gall.slice(0,MODE==='hp'?40:11);
   const gout=[];squarify(garr.map(g=>({...g})),0,0,W,H,gout);
   const q=(document.getElementById('q').value||'').trim().toUpperCase();
   let shown=0;
@@ -103,7 +104,7 @@ function render(){
       map.appendChild(d);
     }
   }
-  document.getElementById('cnt').textContent=`${shown} tiles · ${garr.length} ${MODE==='hp'?'industries':'sectors'}`;
+  document.getElementById('cnt').textContent=`${shown} tiles · ${garr.length} ${MODE==='hp'?'industries':'sectors'}`+(gall.length>garr.length?` (the ${garr.length} largest of ${gall.length}; ${tiles.length-garr.reduce((s,g)=>s+g.arr.length,0)} names in smaller industries not drawn)`:'');
 }
 document.getElementById('mode').onclick=e=>{const m=e.target.dataset.m;if(!m)return;MODE=m;
   document.querySelectorAll('#mode span').forEach(x=>x.classList.toggle('on',x.dataset.m===m));render();};

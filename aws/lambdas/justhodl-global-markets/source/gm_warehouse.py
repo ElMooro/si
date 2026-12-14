@@ -13,6 +13,7 @@
 """
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
 import csv
 import gzip
 import io
@@ -81,7 +82,8 @@ def fund_series(doc):
     out = []
     for x in (doc or {}).get("rows") or []:
         if isinstance(x, list) and len(x) >= 5 and x[0] is not None:
-            out.append((datetime.fromtimestamp(x[0] / 1000.0, tz=timezone.utc).date().isoformat(), x[4]))
+            # New York session date (2026-12-14): bars stamped 01:00 UTC the next day are that New York session
+            out.append((datetime.fromtimestamp(x[0] / 1000.0, tz=ZoneInfo("America/New_York")).date().isoformat(), x[4]))
     return M.clean(out)
 
 

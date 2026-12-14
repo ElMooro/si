@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Global Macro Heatmap · JustHodl.AI</title>
-<meta name="description" content="Per-country economic regime — unemployment, PMI, IP YoY, equity ETF return, currency vs USD.">
+<meta name="description" content="Per-country economic regime — unemployment, manufacturing output, IP YoY, equity ETF return, currency vs USD.">
 <style>
   :root {
     --bg: #0a0a0a; --bg-card: #131313; --bg-card-elev: #181818;
@@ -205,7 +205,7 @@ function renderTable() {
     { k: 'composite_score', label: 'Composite' },
     { k: 'regime', label: 'Regime' },
     { k: 'unemployment', label: 'Unemp', sortable: false },
-    { k: 'pmi', label: 'PMI', sortable: false },
+    { k: 'pmi', label: 'Mfg output y/y%', sortable: false },
     { k: 'ip_yoy', label: 'IP YoY%', sortable: false },
     { k: 'equity_3m', label: 'ETF 3M%', sortable: false },
     { k: 'currency_3m', label: 'FX 3M%', sortable: false },
@@ -229,7 +229,7 @@ function renderTable() {
         <td><span class="composite-cell ${reg}">${r.composite_score !== null && r.composite_score !== undefined ? r.composite_score.toFixed(0) : '—'}</span></td>
         <td><span class="regime-pill ${reg}">${reg}</span></td>
         <td>${fmtCell(r.unemployment, 'value', '%')}</td>
-        <td>${fmtCell(r.pmi, 'value')}</td>
+        <td>${fmtCell(r.pmi, 'value', (r.pmi && r.pmi.unit) ? '%' : '')}</td>
         <td>${fmtCell(r.ip_yoy, 'value', '%')}</td>
         <td>${fmtCell(r.equity_3m, 'return_pct', '%')}</td>
         <td>${fmtCell(r.currency_3m, 'change_pct', '%')}</td>

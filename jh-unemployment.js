@@ -237,7 +237,7 @@
   function stateText(v, layer) { return !isNum(v) ? "" : layer === "rate" ? num(v, 1) : layer === "claims" ? pct(v, 0) : layer === "gap" ? num(v, 2) : pts(v, 1); }
   function stateLegend(layer) {
     if (layer === "rate") return [[2, "2%"], [4, "4%"], [6.5, "6.5% or more"]];
-    if (layer === "gap") return [[-0.8, "−0.8"], [0, "0"], [0.3, "0.30 watch"], [0.8, "0.50+ alert"]];
+    if (layer === "gap") return [[-0.8, "−0.8"], [0, "0"], [0.3, "0.30 watch"], [0.5, "0.50 alert"], [0.8, "0.80 or more"]];
     if (layer === "claims") return [[-30, "−30%"], [0, "0"], [30, "+30% or more"]];
     return [[-1.2, "−1.2 pts"], [0, "0"], [1.2, "+1.2 pts or more"]];
   }

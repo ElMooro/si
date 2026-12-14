@@ -77,3 +77,31 @@ def test_the_site_builds_reskin_cannot_change_what_a_colour_on_the_map_means():
     assert "jh-reskin-skip" not in page, "the previous view is re-skinned with the rest of the site, as it always was"
     frame = page[page.index("/* ---------- the heat map (2026-11-24) ----------"):page.index("/* ---------- the previous view")]
     assert reskin_site.reskin_text(frame) == frame, "the heat map's frame would look different on the site than in this file"
+
+
+def _engine():
+    import importlib.util, types
+    sys.modules.setdefault("boto3", types.SimpleNamespace(client=lambda *a, **k: None))
+    sys.path.insert(0, str(SRC))
+    sys.path.insert(0, str(ROOT / "aws" / "shared"))
+    spec = importlib.util.spec_from_file_location("risk_map_engine_under_test", SRC / "lambda_function.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_fund_bars_carry_the_new_york_session_date():
+    """2026-12-14: bank bars stamped 01:00 UTC the next day (20:00 New York) and the older 21:00 UTC stamps both
+    belong to that New York session; the UTC date put every fund a day late."""
+    E = _engine()
+    doc = {"rows": [[1797037200000, 1, 1, 1, 156.07, 10], [1765486800000, 1, 1, 1, 150.0, 10]]}
+    assert [b["date"] for b in E.fund_bars(doc)] == ["2026-12-11", "2025-12-11"]
+
+
+def test_a_coin_feed_break_is_cut_not_measured():
+    E = _engine()
+    s = [("2026-11-%02d" % d, 0.002269) for d in range(1, 26)] + [("2026-11-26", 0.19), ("2026-11-27", 0.20)]
+    cut, hit = E.cut_feed_break(s)
+    assert cut == [("2026-11-26", 0.19), ("2026-11-27", 0.20)] and hit["date"] == "2026-11-26"
+    same, none = E.cut_feed_break([("2026-11-01", 1.0), ("2026-11-02", 1.6), ("2026-11-03", 0.9)])
+    assert none is None and len(same) == 3

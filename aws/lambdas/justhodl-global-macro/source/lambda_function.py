@@ -13,7 +13,7 @@ For 13 major countries (US, DE, UK, FR, IT, ES, JP, KR, CN-via-Korea-proxy,
 CA, AU, BR, IN, MX, CH), aggregate 5 dimensions:
 
   1. UNEMPLOYMENT (lower = better)       FRED OECD harmonized series
-  2. MANUFACTURING PMI (>50 = expansion) FRED country PMI series
+  2. MANUFACTURING OUTPUT YoY (OECD production index; was mislabelled PMI)
   3. INDUSTRIAL PRODUCTION YoY (higher = better)  FRED country IP series
   4. EQUITY ETF 3M RETURN (higher = better)        FMP price history
   5. CURRENCY VS USD 3M (depends on context)       FRED FX series
@@ -191,12 +191,17 @@ def assemble_country(spec):
             }
 
     # PMI (>50 = expansion)
+    # 2026-12-14: these FRED series are OECD manufacturing production INDEXES (base 100), not PMIs - scoring
+    # their level on a 40-60 PMI scale put every country at 100. Score the change on the year instead.
     if pmi_id:
-        obs = fetch_fred_series(pmi_id, n_obs=6)
-        if obs:
+        obs = fetch_fred_series(pmi_id, n_obs=18)
+        if obs and len(obs) >= 13 and obs[-13]["value"]:
             latest = obs[-1]["value"]
-            score = normalize_score(latest, 40, 60)
-            out["pmi"] = {"value": round(latest, 1), "score_0_100": score}
+            yoy_m = (latest / obs[-13]["value"] - 1) * 100
+            score = normalize_score(yoy_m, -10, 10)
+            out["pmi"] = {"value": round(yoy_m, 2), "level": round(latest, 1), "unit": "% y/y",
+                          "label": "Manufacturing output, year on year", "series": pmi_id,
+                          "score_0_100": score}
 
     # Industrial Production YoY
     if ip_id:
@@ -232,9 +237,11 @@ def assemble_country(spec):
             latest = obs[-1]["value"]
             three_mo = obs[-60]["value"]
             change_pct = (latest - three_mo) / three_mo * 100 if three_mo else 0
-            # If pair is USD/foreign (e.g., DEXJPUS=YEN/USD), invert sign
-            # We display as "currency stronger or weaker vs USD"
-            stronger_pct = -change_pct if fx_invert else change_pct
+            # 2026-12-14 fix: fx_invert=True marks pairs quoted as DOLLARS per foreign unit (DEXUSEU, DEXUSUK,
+            # DEXUSAL): a rise there means the foreign currency got stronger. Every other pair is foreign units
+            # per dollar (DEXJPUS = yen per dollar), where a rise means the foreign currency got weaker. The sign
+            # was applied the wrong way round for both kinds before this fix.
+            stronger_pct = change_pct if fx_invert else -change_pct
             score = normalize_score(stronger_pct, -10, 10)
             out["currency_3m"] = {
                 "pair": fx_id,

@@ -25,6 +25,7 @@ except Exception:  # noqa: BLE001 - the shim never blocks the engine
     pass
 import json, os, time, gzip, urllib.request
 from datetime import datetime, timezone, timedelta
+from zoneinfo import ZoneInfo
 import boto3
 from decimal import Decimal
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
@@ -36,9 +37,11 @@ MAP_KEY = "data/market-map.json"
 GRP_KEY = "data/sector-groups.json"
 STATE_KEY = "data/_map/state.json"
 UP_STATE = "data/_upside/state.json.gz"
+TODAY_KEY = "data/warm/polygon-full/today.json.gz"   # justhodl-polygon-today: today's forming bar for every US name
+NY = ZoneInfo("America/New_York")
 POLY_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
-VERSION = "1.2.2"
+VERSION = "1.3.0"
 DIAG = []
 SECTOR_ETFS = [("XLK", "Technology"), ("XLF", "Financials"), ("XLV", "Health Care"),
                 ("XLY", "Consumer Discretionary"), ("XLC", "Communication Services"),
@@ -167,6 +170,65 @@ def mcap_state(tickers):
     return st["mcap"], st["rev"]
 
 
+def ring_symbol(t, rings):
+    """The close-ring key for an FMP constituent symbol: FMP writes class shares with a dash (BRK-B), the rings and
+    the day bar with a dot (BRK.B). Returns the key found, else the dot form."""
+    for k in (t, t.replace("-", "."), t.replace("-", "")):
+        if k in rings:
+            return k
+    return t.replace("-", ".")
+
+
+def fmp_quotes(symbols):
+    """{symbol: {mc, px, chg, ts}} from FMP's batch quote, 100 symbols a call. marketCap is the company's whole value
+    (every share class) at the quote's price - 2026-12-14 audit: Polygon's reference cap counted one class only for
+    some names (IBKR 35bn vs 134bn, BX 90bn vs 129bn) and lagged mergers (KMB)."""
+    out = {}
+    syms = sorted(set(symbols))
+    for i in range(0, len(syms), 100):
+        try:
+            j = jget("https://financialmodelingprep.com/stable/batch-quote?symbols=%s&apikey=%s"
+                     % (",".join(syms[i:i + 100]), FMP_KEY), timeout=30)
+            for q in j if isinstance(j, list) else []:
+                if q.get("symbol"):
+                    out[q["symbol"]] = {"mc": q.get("marketCap"), "px": q.get("price"),
+                                        "chg": q.get("changePercentage", q.get("changesPercentage")),
+                                        "ts": q.get("timestamp")}
+        except Exception as e:
+            DIAG.append(f"fmp batch-quote {i}: {str(e)[:50]}")
+    DIAG.append(f"fmp quotes: {len(out)} of {len(syms)}")
+    return out
+
+
+def live_bar(as_of):
+    """({ring symbol: last price}, session, as_of stamp) from today's forming bar, only when it is a NEWER session than
+    the close rings and its prices were stamped after the 09:30 New York open. Else ({}, None, None)."""
+    try:
+        d = json.loads(gzip.decompress(S3.get_object(Bucket=BUCKET, Key=TODAY_KEY)["Body"].read()))
+    except Exception as e:
+        DIAG.append(f"today bar: {str(e)[:60]}")
+        return {}, None, None
+    session = d.get("session")
+    if not session or (as_of and session <= as_of):
+        return {}, None, None
+    fields = d.get("fields") or ["o", "h", "l", "c", "v", "vw", "updated_ms"]
+    ic, iu = fields.index("c"), (fields.index("updated_ms") if "updated_ms" in fields else None)
+    px = {}
+    for t, row in (d.get("rows") or {}).items():
+        try:
+            c = float(row[ic])
+        except (TypeError, ValueError, IndexError):
+            continue
+        if iu is not None and row[iu]:
+            st = datetime.fromtimestamp(row[iu] / 1000.0, tz=NY)
+            if st.date().isoformat() != session or (st.hour, st.minute) < (9, 30):
+                continue
+        if c > 0:
+            px[t] = c
+    DIAG.append(f"today bar: session {session}, {len(px)} prices after the open (as of {d.get('as_of')})")
+    return (px, session, d.get("as_of")) if len(px) > 1000 else ({}, None, None)
+
+
 def poly_closes(t, days=420):
     end = datetime.now(timezone.utc).date().isoformat()
     start = (datetime.now(timezone.utc) - timedelta(days=days)).date().isoformat()
@@ -194,30 +256,60 @@ def lambda_handler(event=None, context=None):
         DIAG.append(f"upside rings: {len(rings)} as of {as_of}")
     except Exception as e:
         DIAG.append(f"upside state: {str(e)[:60]}")
-    cache_universe = sorted({t for t in sec if t in rings}
+    # class shares the rings don't carry (BRK.B, BF.B were missing from the map before 1.3.0): closes from the bank
+    for t in sec:
+        k = ring_symbol(t, rings)
+        if k not in rings:
+            ser = poly_closes(k)
+            if len(ser) >= 6 and (not as_of or ser[-1][0] <= as_of):
+                rings[k] = [row[1] for row in ser][-260:]
+                DIAG.append(f"ring for {t} from bank closes ({len(rings[k])})")
+            else:
+                DIAG.append(f"no closes for {t}")
+    cache_universe = sorted({ring_symbol(t, rings) for t in sec if ring_symbol(t, rings) in rings}
                               | {t for tl in THEMES.values() for t in tl if t in rings})
     mcap, revs = mcap_state(cache_universe)
+    quotes = fmp_quotes(list(sec))
+    live_px, live_session, live_stamp = live_bar(as_of)
     spy_r = rings.get("SPY") or []
     spy63 = (spy_r[-1] / spy_r[-64] - 1) * 100 if len(spy_r) > 64 else None
 
     tiles = []
+    n_live = n_fmp_mc = 0
     for t, sct in sec.items():
-        r = rings.get(t)
+        k = ring_symbol(t, rings)
+        r = rings.get(k)
         if not r or len(r) < 6:
             continue
-        tile = {"t": t, "s": sct, "mc": mcap.get(t)}
+        lp = live_px.get(k) if live_session else None
+        if lp:
+            r = list(r) + [lp]          # today's session, still forming: 1D is today against Friday's close, etc.
+            n_live += 1
+        q = quotes.get(t) or {}
+        mc_fmp = q.get("mc") if isinstance(q.get("mc"), (int, float)) and q.get("mc") > 0 else None
+        mc_poly = mcap.get(k)
+        if mc_fmp:
+            n_fmp_mc += 1
+        elif mc_poly and lp and rings.get(k):
+            mc_poly = mc_poly * lp / rings[k][-1]
+        tile = {"t": k, "s": sct, "mc": mc_fmp or mc_poly}
+        if not lp and live_session:
+            tile["stale"] = True
         for key, off in WINDOWS:
             if len(r) > off and r[-1 - off]:
                 tile[key] = round((r[-1] / r[-1 - off] - 1) * 100, 2)
         look = r[-min(len(r), 252):]
         tile["hi"] = round((r[-1] / max(look) - 1) * 100, 2) if look else None
-        mc_real = mcap.get(t)
-        rv_ = revs.get(t)
+        mc_real = tile["mc"]
+        rv_ = revs.get(k)
         tile["ps"] = round(mc_real / rv_, 2) if (mc_real and rv_ and rv_ > 0) else None
         if spy63 is not None and "m3" in tile:
             tile["rs"] = round(tile["m3"] - spy63, 2)
         if "c" in tile:
             tiles.append(tile)
+    if live_session:
+        as_of = live_session
+    DIAG.append(f"tiles: {len(tiles)}, FMP market caps {n_fmp_mc}, live prices {n_live}")
     # dv-size fallback flag
     n_mc = sum(1 for x in tiles if x.get("mc"))
     size_mode = "market_cap" if n_mc >= len(tiles) * 0.8 else "dollar_volume_proxy"
@@ -261,7 +353,7 @@ def lambda_handler(event=None, context=None):
             continue
         med = lst[len(lst) // 2]
         q20 = lst[max(0, int(len(lst) * 0.2) - 1)]
-        mc_real = mcap.get(x["t"]) or 0
+        mc_real = x.get("mc") or 0
         if (x["ps"] <= q20 and x["ps"] > 0.05 and (x.get("m3") or 0) > 0
                 and (x.get("hi") if x.get("hi") is not None else -100) > -40
                 and mc_real > 2e9):
@@ -303,6 +395,11 @@ def lambda_handler(event=None, context=None):
     map_out = {"engine": "market-map", "version": VERSION,
                 "generated_at": datetime.now(timezone.utc).isoformat(),
                 "as_of_session": as_of, "size_mode": size_mode,
+                "live": ({"session": live_session, "as_of": live_stamp, "n": n_live,
+                          "note": "today's session still trading: prices about 15 minutes delayed"}
+                         if live_session else None),
+                "size_source": ("FMP quote market cap (whole company, every share class), "
+                                 "Polygon reference cap where FMP has none") if n_fmp_mc else "Polygon reference cap",
                 "n_tiles": len(tiles), "tiles": tiles,
                 "sector_agg": sector_agg,
                 "cheap_candidates": cheap, "ps_logged": logged_ps,
@@ -310,11 +407,13 @@ def lambda_handler(event=None, context=None):
                 "breadth": {"advancers": adv, "decliners": dec,
                              "mcap_weighted_chg": spx_w},
                 "diagnostics": list(DIAG),
-                "methodology": ("S&P 500 treemap: area = real market cap (Polygon "
-                                 "reference, weekly cache; dollar-volume proxy if cache "
-                                 "cold — labeled), color = % change per window computed "
-                                 "from the desk's own close-rings; sectors from FMP "
-                                 "constituents. Last-session EOD, not intraday; Groups trimmed to the same session; FMP sector names normalized to SPDR taxonomy; dual share classes deduped (GOOG/FOX/NWS).")}
+                "methodology": ("S&P 500 treemap: area = market cap from FMP's quote (whole company, all share "
+                                 "classes; Polygon reference cap as the fallback, dollar-volume proxy only if both "
+                                 "are missing - labeled), color = % change per window from the desk's close rings, "
+                                 "with today's forming bar appended while the market is open (about 15 minutes "
+                                 "delayed); sectors from FMP constituents normalized to SPDR names. A company with "
+                                 "two listed classes is one tile under its larger class (GOOGL for Alphabet, FOXA, "
+                                 "NWSA); BRK.B and BF.B shown with closes from the bank.")}
 
     # ── GROUPS ──
     def trim(ser):

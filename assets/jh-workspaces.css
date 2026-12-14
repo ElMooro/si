@@ -549,7 +549,7 @@ body.macro-focus-open { overflow:hidden; }
 .hm-legend .hm-lg.up { color: var(--green); }
 .hm-legend .hm-lg.down { color: var(--red); }
 .hm-lg-bar { width: 90px; height: 8px; border-radius: 4px; border: 1px solid var(--border); }
-.hm-lg-bar.perf { background: linear-gradient(90deg, rgba(255,85,119,.7), rgba(255,255,255,.05) 50%, rgba(38,255,175,.7)); }
+.hm-lg-bar.perf { background: linear-gradient(90deg, #f23645, #5a2129 30%, #262a35 50%, #1a4a40 70%, #089981); }  /* 2026-12-14: same ramp as the cells (JHDesign) */
 .hm-lg-bar.cascade { background: linear-gradient(90deg, rgba(34,211,238,.08), rgba(34,211,238,.63)); }
 .hm-lg-bar.signals { background: linear-gradient(90deg, rgba(167,139,250,.08), rgba(167,139,250,.66)); }
 .hm-lg-note { color: var(--fg-4); font-weight: 500; }

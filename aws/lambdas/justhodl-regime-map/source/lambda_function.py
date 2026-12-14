@@ -28,6 +28,8 @@ Output: data/regime-map.json -> regime-map.html (and the chart's Risk Map button
 """
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+NY = ZoneInfo("America/New_York")
 import gzip
 import json
 import os
@@ -63,6 +65,7 @@ KIND_WORDS = {"fund": "funds", "coin": "coins", "fx": "currencies", "fut": "futu
 FORMING_BAND = (0.56, 1.8)      # a forming bar outside this multiple of the last close is a split in progress or a bad print: not used
 JUMP_WINDOW = 130               # bars: an unexplained one-day move inside it keeps a row out of BOOMING / DESTROYED
 JUMP_LIMIT = {"fx": 0.12, "fut": 0.35, "idx": 0.35}       # |one-day change| past this is not believed for these kinds
+COIN_BREAK = 5.0                # a coin close that moves 5x (or 1/5) in one day is a feed break, not a price: cut there
 VOL_INDEXES = ("VIX", "VVIX", "MOVE")
 MIN_LEGACY, MIN_SHARE = 26, 0.6
 THREADS = 32
@@ -108,7 +111,9 @@ def fund_bars(doc):
         if not isinstance(r, list) or len(r) < 6 or r[0] is None or r[4] is None:
             continue
         b = {k: v for k, v in zip(("o", "h", "l", "c", "v"), r[1:6]) if v is not None}
-        b["date"] = datetime.fromtimestamp(r[0] / 1000.0, tz=timezone.utc).date().isoformat()
+        # New York date (2026-12-14): bank bars are stamped 01:00 UTC the next day, so the UTC date put every
+        # fund one day late (a Saturday for a Friday close) and started the calendar windows a session early.
+        b["date"] = datetime.fromtimestamp(r[0] / 1000.0, tz=NY).date().isoformat()
         out.append(b)
     return out
 
@@ -196,6 +201,18 @@ def fmp_series(doc, invert=False):
     """[(date, close)] from an FMP price-bank document (a list of {date, close}, or one under rows / historical). Pure."""
     rows = doc if isinstance(doc, list) else (doc or {}).get("rows") or (doc or {}).get("historical") or (doc or {}).get("data") or []
     return M.clean([(r.get("date"), r.get("close")) for r in rows if isinstance(r, dict)], invert=invert)
+
+
+def cut_feed_break(series, factor=COIN_BREAK):
+    """A coin history from after its last feed break: a one-day close change of `factor` times or more either way
+    (2026-12-14: JUP sat flat at 0.002269 for weeks, another token's price, then jumped to ~0.20, so its month showed
+    +8,463%). Returns (series, {date, ratio} or None). Pure."""
+    cut, hit = 0, None
+    for i in range(1, len(series)):
+        a, b = series[i - 1][1], series[i][1]
+        if a > 0 and (b / a >= factor or a / b >= factor):
+            cut, hit = i, {"date": series[i][0], "ratio": round(b / a, 4)}
+    return (series[cut:] if hit else series), hit
 
 
 def recent(series, days=SERIES_DAYS):
@@ -514,9 +531,11 @@ def build(s3, now=None, prev=None, log=print):
     for i, (sym, name, mc) in enumerate(pick_coins(listing, current)):
         s, rows = coins[sym]
         members.append({"cls": "crypto", "grp": "cr_major" if i < U.COINS_MAJOR else "cr_alt", "kind": "coin", "sym": "X:%sUSD" % sym, "t": sym, "name": name, "role": "risk"})
+        s, brk = cut_feed_break(s)
         series[sym] = recent(s)
         vols = [float(c) * float(v) for _, c, v in rows[-20:] if c and v]
-        extras[sym] = {"mc": mc and round(mc), "dv": round(sum(vols) / len(vols)) if len(vols) >= 10 else None, "chart": "%s-USD" % sym}
+        extras[sym] = {"mc": mc and round(mc), "dv": round(sum(vols) / len(vols)) if len(vols) >= 10 else None, "chart": "%s-USD" % sym,
+                       "jump": brk}
 
     # ---- currencies, front-month futures, indexes: the FMP price bank
     def read_fmp(m):

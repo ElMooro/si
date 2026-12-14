@@ -309,11 +309,13 @@ def lambda_handler(event, context):
                  for b in engines[i + 1:] if (a, b) in corr]
     mean_abs_all = (sum(all_corrs) / len(all_corrs)
                     if all_corrs else None)
-    eff_rank = (1.0 / mean_abs_all if (mean_abs_all and mean_abs_all > 0)
+    # capped at the engine count (2026-12-14: 1/mean|corr| read 3.75 from 2 engines), and only with 3+ engines
+    eff_rank = (min(len(engines), 1.0 / mean_abs_all) if (mean_abs_all and mean_abs_all > 0 and len(engines) >= 3)
                 else None)
 
     # --- 7. publish ------------------------------------------------------
-    matrix = {a: {b: round(corr.get((a, b), 0.0), 3) if a != b else 1.0
+    # a pair with too few shared days is null (not measured), never 0.0 (which reads as "independent")
+    matrix = {a: {b: (round(corr[(a, b)], 3) if (a, b) in corr else None) if a != b else 1.0
                   for b in engines}
               for a in engines}
 

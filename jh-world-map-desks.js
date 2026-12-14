@@ -48,9 +48,9 @@
         title: "Synthetic index points: above or below each economy's own trend (100)",
         note: "The model's index for each economy, where 100 is its long-run trend. A synthetic model, not the official OECD indicator (that is its own layer).",
         value: function (iso) { var r = by[iso]; return r && isNum(r.cli_level) ? { v: r.cli_level - 100, text: r.cli_level.toFixed(1), note: "synthetic index points" } : null; } },
-      { key: "change", label: "Index change", kind: "div", windows: [["1M", "1M"], ["3M", "3M"], ["6M", "6M"], ["1Y", "1Y"]], window: "6M", span: { "1M": 5, "3M": 8, "6M": 10, "1Y": 20 }, unit: "%",
-        title: function (S) { return "Index change over " + CHANGE_WORD[S.win] + ", percent"; },
-        note: "The change the engine publishes for each economy's index over the window, already in percent.",
+      { key: "change", label: "Stock market change", kind: "div", windows: [["1M", "1M"], ["3M", "3M"], ["6M", "6M"], ["1Y", "1Y"]], window: "6M", span: { "1M": 5, "3M": 8, "6M": 10, "1Y": 20 }, unit: "%",
+        title: function (S) { return "Stock market change over " + CHANGE_WORD[S.win] + ", percent (the country's equity index, not the cycle model)"; },
+        note: "The change of each country's stock market index over the window, in percent. It is one of the model's inputs, not the synthetic cycle index, so a country can be in recovery while its stocks fall.",
         value: function (iso, S) { var r = by[iso], v = r ? r[CHANGE[S.win]] : null; return isNum(v) ? { v: v, text: M.fmtPct(v, Math.abs(v) < 10 ? 1 : 0), note: "over " + CHANGE_WORD[S.win] } : null; } },
       { key: "pillar", label: "The five pillars", kind: "div", windows: PILLARS, windowLabel: "Pillar", window: "survey", span: 2,
         legend: function (v) { return M.fmtSigned(v, 1) + " z"; },
@@ -75,10 +75,10 @@
     var cols = [
       { k: "phase", label: "Model classification", left: true, get: function (iso) { return by[iso].phase || null; }, text: function (v) { return PHASE_NAME[v] || "–"; } },
       { k: "cli", label: "Synthetic index", get: function (iso) { return num(by[iso].cli_level); }, text: function (v) { return isNum(v) ? v.toFixed(2) : "–"; } },
-      { k: "m1", label: "1M %", tone: true, get: function (iso) { return num(by[iso].mom_change); }, text: function (v) { return M.fmtPct(v, 2); } },
-      { k: "m3", label: "3M %", tone: true, get: function (iso) { return num(by[iso].three_month_change); }, text: function (v) { return M.fmtPct(v, 2); } },
-      { k: "m6", label: "6M %", tone: true, get: function (iso) { return num(by[iso].six_month_change); }, text: function (v) { return M.fmtPct(v, 2); } },
-      { k: "y1", label: "1Y %", tone: true, get: function (iso) { return num(by[iso].yoy_change); }, text: function (v) { return M.fmtPct(v, 2); } },
+      { k: "m1", label: "Stocks 1M %", tone: true, get: function (iso) { return num(by[iso].mom_change); }, text: function (v) { return M.fmtPct(v, 2); } },
+      { k: "m3", label: "Stocks 3M %", tone: true, get: function (iso) { return num(by[iso].three_month_change); }, text: function (v) { return M.fmtPct(v, 2); } },
+      { k: "m6", label: "Stocks 6M %", tone: true, get: function (iso) { return num(by[iso].six_month_change); }, text: function (v) { return M.fmtPct(v, 2); } },
+      { k: "y1", label: "Stocks 1Y %", tone: true, get: function (iso) { return num(by[iso].yoy_change); }, text: function (v) { return M.fmtPct(v, 2); } },
       { k: "z", label: "z, 5 years", tone: true, get: function (iso) { return num(by[iso].z_5y); }, text: function (v) { return M.fmtSigned(v, 2); } }
     ].concat(PILLARS.map(function (p) { return { k: "p_" + p[0], label: p[1] + " z", tone: true, get: function (iso) { return pillar(iso, p[0]); }, text: function (v) { return M.fmtSigned(v, 2); } }; })).concat([
       { k: "oecd", label: "OECD CLI", get: function (iso) { var r = oecd[iso]; return r && isNum(r.cli) ? r.cli : null; }, text: function (v) { return isNum(v) ? v.toFixed(2) : "–"; } },
@@ -100,7 +100,7 @@
         var r = by[iso], o = oecd[iso], out = [];
         if (!r) return out;
         out.push(["Model classification", (PHASE_NAME[r.phase] || "–") + " (" + (r.phase_basis || "") + ")"]);
-        out.push(["Index change", "1M " + M.fmtPct(r.mom_change, 1) + " · 6M " + M.fmtPct(r.six_month_change, 1) + " · 1Y " + M.fmtPct(r.yoy_change, 1)]);
+        out.push(["Stock market change", "1M " + M.fmtPct(r.mom_change, 1) + " · 6M " + M.fmtPct(r.six_month_change, 1) + " · 1Y " + M.fmtPct(r.yoy_change, 1)]);
         if (o && isNum(o.cli)) out.push(["OECD indicator", o.cli.toFixed(2)]);
         return out;
       },
@@ -109,7 +109,7 @@
         if (!r) return null;
         h += "<div class='jwm-tiles'>" + tile("Model classification", PHASE_NAME[r.phase] || "–", "basis: " + (r.phase_basis || "–") + " · trend " + (r.trend || "–") + " · not an official cycle call", r.phase === "EXPANSION" || r.phase === "RECOVERY" ? 1 : -1) +
           tile("Synthetic index", isNum(r.cli_level) ? r.cli_level.toFixed(2) : "–", "100 is its own trend · z over five years " + M.fmtSigned(r.z_5y, 2)) +
-          tile("Index change", M.fmtPct(r.six_month_change, 2), "six months · 1M " + M.fmtPct(r.mom_change, 1) + " · 3M " + M.fmtPct(r.three_month_change, 1) + " · 1Y " + M.fmtPct(r.yoy_change, 1), r.six_month_change) +
+          tile("Stock market change", M.fmtPct(r.six_month_change, 2), "six months · 1M " + M.fmtPct(r.mom_change, 1) + " · 3M " + M.fmtPct(r.three_month_change, 1) + " · 1Y " + M.fmtPct(r.yoy_change, 1), r.six_month_change) +
           tile("Distance to its 200-day trend", M.fmtPct(r.dist_200ma_pct, 2), "equity source " + (r.source || "–") + " · " + day(r.latest_date), r.dist_200ma_pct) +
           (o && isNum(o.cli) ? tile("OECD leading indicator", o.cli.toFixed(2), "the official series" + (cli.as_of_period ? ", " + M.monthOf(cli.as_of_period) : "") + (isNum(o.composite_cli) ? " · model " + o.composite_cli.toFixed(2) : ""), o.cli - 100) : "") +
           (g ? tile("Other evidence", g.confirmation ? g.confirmation.charAt(0) + g.confirmation.slice(1).toLowerCase() : "–", (g.confirmation_detail && g.confirmation_detail.note) || "legacy agreement rules, unvalidated") : "") +
@@ -876,7 +876,7 @@
   /* ================================================================================================================
      8. Global macro heatmap (global-macro.html): each country's composite, regime and components
      ================================================================================================================ */
-  var MACRO = [["unemployment", "Unemployment", "value", "%", "Unemployment rate"], ["pmi", "PMI", "value", "", "PMI, as the engine reads it"], ["ip_yoy", "Industrial production", "value", "%", "Industrial production, year on year"],
+  var MACRO = [["unemployment", "Unemployment", "value", "%", "Unemployment rate"], ["pmi", "Manufacturing output", "value", "%", "Manufacturing output, year on year (OECD production index)"], ["ip_yoy", "Industrial production", "value", "%", "Industrial production, year on year"],
                ["equity_3m", "Country ETF, 3 months", "return_pct", "%", "The country's ETF, three months"], ["currency_3m", "Currency, 3 months", "change_pct", "%", "The currency pair against the dollar, three months"]];
   function macroModel(doc) {
     if (!doc || !doc.countries || !doc.countries.length) return null;
@@ -894,7 +894,7 @@
         title: "Each country's regime, as the engine names it", note: "From the composite score: hot at 65 or more, cold under 45, mixed between.",
         value: function (iso) { var c = by[iso]; return c && c.regime ? { cat: c.regime, text: isNum(c.composite_score) ? M.fmtNum(c.composite_score, 0) : "" } : null; } }
     ].concat(MACRO.map(function (m) {
-      return { key: m[0], label: m[1], kind: "div", span: 50, legend: function (v) { return "score " + M.fmtNum(50 + v, 0); }, title: m[4], note: scoreNote + (m[0] === "pmi" ? " Few countries have one." : ""),
+      return { key: m[0], label: m[1], kind: "div", span: 50, legend: function (v) { return "score " + M.fmtNum(50 + v, 0); }, title: m[4], note: scoreNote + (m[0] === "pmi" ? " Five countries have the series." : ""),
                value: function (iso) { var r = by[iso] && by[iso][m[0]]; return r && isNum(r[m[2]]) && isNum(r.score_0_100) ? { v: r.score_0_100 - 50, text: shown(r, m[2], m[3]), note: "score " + M.fmtNum(r.score_0_100, 0) + (r.ticker ? " · " + r.ticker : "") + (r.pair ? " · " + r.pair : "") } : null; } };
     }));
     return {

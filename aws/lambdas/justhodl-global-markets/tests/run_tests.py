@@ -84,7 +84,7 @@ def fmp_doc(series):
 
 
 def fund_doc(series):
-    rows = [[int(datetime(int(d[:4]), int(d[5:7]), int(d[8:]), tzinfo=timezone.utc).timestamp() * 1000), c, c, c, c, 1000000, c, 100] for d, c in series]
+    rows = [[int(datetime(int(d[:4]), int(d[5:7]), int(d[8:]), 21, tzinfo=timezone.utc).timestamp() * 1000), c, c, c, c, 1000000, c, 100] for d, c in series]
     return gz({"ticker": "X", "adjusted": True, "rows": rows})
 
 
