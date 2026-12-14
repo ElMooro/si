@@ -26,7 +26,7 @@ const W = load(), M = W.JHDockMore;
 
 test('loaded from the side panel, opts out of the reskin, claims the data button', () => {
   assert.ok(SRC.startsWith('/* jh-chart-dock-more.js -- jh-reskin-skip'));
-  assert.ok(DP.includes('s.src = "/jh-chart-dock-more.js?v=1";'), 'jh-chart-dock-plus.js loads it');
+  assert.ok(DP.includes('s.src = "/jh-chart-dock-more.js?v=3";'), 'jh-chart-dock-plus.js loads it');
   assert.equal(typeof W.jhOpenDataType, 'function');
   assert.equal(W.jhOpenDataType.__jhDockMore, true, 'the two-candle button opens the new menu');
   const order = [...SRC.matchAll(/dp\.add\("(\w+)", "([^"]+)"/g)].map((m) => m[1] + ':' + m[2]);
@@ -91,8 +91,8 @@ test('smart money tab: verdict, money in and out, concentration, short side and 
   const T = { period: '2026Q3', summary: { holders: 5000, holders_before: 4900, value: 1000, net_usd: 2e9, bought_usd: 9e9, sold_usd: 7e9, pct_out: 62, added: 10, cut: 5, new: 2, closed: 1 }, columns: ['manager', 'value_usd', 'change_usd', 'status'], holders: [['Vanguard', 100, 5, 'added']] };
   const S = { n_funds: 300, etf_value_usd: 5e11, pct_of_shares_out: 12.5, columns: ['fund', 'weight_pct', 'fund_flow_5d_usd'], funds: [['SPY', 7, 1e9]] };
   const fx = { score: -10, verdict: 'mixed', fund: { as_of: '2026-12-12', w1: 1e8, w5: -3e8, w20: 9e8, w60: 2e9, p5: -0.4, p20: 1.1, aum: 7e10, run: -2 }, legs: {} };
-  const h = M.smartTab('AAPL', x, T, S, 'XLK', fx);
-  for (const s of ['Every footprint', 'Money in and out', 'ETFs holding it', '13F managers', 'Accumulating or distributing', 'Concentration in professional portfolios', 'The short side', 'Industry fund', 'data-dr-sym=\'XLK\'', '+$70.0M', 'bullish'])
+  const h = M.smartTab('AAPL', x, T, S, 'XLK', fx, [['MSFT', 'Microsoft', 13.1], ['NVDA', 'Nvidia', 12.4]]);
+  for (const s of ['Every footprint', 'Money in and out', 'ETFs holding it', '13F managers', 'Accumulating or distributing', 'Concentration in professional portfolios', 'The short side', 'Industry fund', 'data-dr-sym=\'XLK\'', '+$70.0M', 'bullish', 'Leaders of XLK', 'dr-ld'])
     assert.ok(h.includes(s), s);
   assert.ok(M.smartTab('ZZZZ', null, null, null, null, null).includes('No smart money'));
 });
@@ -107,6 +107,7 @@ test('filings tab: reports, Form 4 trades and EDGAR link', () => {
 
 test('watch tab puts the stock and its industry fund side by side', () => {
   const h = M.watchHtml('AAPL', { score: 30 }, 'XLK', null);
+  assert.equal(M.scopeCss('#jhwl .tvd{a:1}#jhwl .wl-det .px{b:2}#jhwl{c:3}#jhwlx{d:4}'), '#jh-dp .dm-watchc .tvd{a:1}#jh-dp .dm-watchc .px{b:2}#jh-dp .dm-watchc{c:3}#jhwlx{d:4}');
   assert.ok(h.includes("data-dm-watch='AAPL'") && h.includes("data-dm-watch='XLK'"));
   assert.ok(SRC.includes('/jh-tv-details.js?v=20261006e') && SRC.includes('/jh-tv-signals.js?v=20261007b'), 'same card as the side bar');
 });

@@ -277,7 +277,7 @@
       return "<tr><td>" + esc(g.label || k) + "</td><td>" + Math.round((g.weight || 0) * 100) + "%</td><td>" + readBar(s) + "</td><td class='" + ud(s) + "'>" + (fin(s) ? sign(s, Math.abs(s).toFixed(0)) : DASH) + "</td><td class=wrap>" + esc(g.why || "") + "</td></tr>";
     }).join("") + "</table>";
   }
-  function smartTab(t, x, T, S, fundT, fx) {
+  function smartTab(t, x, T, S, fundT, fx, lead) {
     var h = "";
     if (!x && !T && !S) return note("No smart money footprints, 13F managers or ETF holdings are published for " + esc(t) + ".");
     if (x) {
@@ -313,7 +313,7 @@
       tile("Up/down volume 50d", fin(td.ud50) ? td.ud50.toFixed(2) : DASH, fin(td.ud50) ? (td.ud50 >= 1 ? "jup" : "jdn") : "") +
       tile("Accumulation days", fin(td.acc_days) ? String(td.acc_days) : DASH, "jup") + tile("Distribution days", fin(td.dist_days) ? String(td.dist_days) : DASH, "jdn") +
       tile("Change in 21 days", fin(td.delta_21) ? sign(td.delta_21, Math.abs(td.delta_21).toFixed(0)) : DASH, ud(td.delta_21)) + "</div>" +
-      (legs.marks ? note("Campaign marks: " + esc(legs.marks.why || "")) : "");
+      (legs.marks ? note("Campaign marks: " + esc(String(legs.marks.why || "").replace(/^marks:\s*/i, ""))) : "");
     // concentration in professional portfolios
     var con = concentration(T);
     if (s || S) {
@@ -350,10 +350,26 @@
           (f.as_of ? "<div class=dp-grid>" + tile("Money in, 1 day", money(f.w1, true), ud(f.w1)) + tile("5 days", money(f.w5, true), ud(f.w5), pc(f.p5, 2) + " of the fund") +
             tile("20 days", money(f.w20, true), ud(f.w20), pc(f.p20, 2) + " of the fund") + tile("60 days", money(f.w60, true), ud(f.w60)) + "</div>" +
             note("Creations and redemptions to " + esc(f.as_of) + "; assets " + money(f.aum) + (f.issuer ? ", " + esc(f.issuer) : "") + (f.run ? "; " + (f.run > 0 ? "money in" : "money out") + " " + Math.abs(f.run) + " days running" : "") + ".") : "") +
-          "<div class=dr-scroll>" + legsTable(fx) + "</div>" + note("More on the fund, its leaders and beta in the <a href='#' data-dr='etf=" + esc(fundT) + "'>Industry ETF</a> tab.");
+          "<div class=dr-scroll>" + legsTable(fx) + "</div>" + leadersLine(fundT, lead) + note("More on the fund, its leaders and beta in the <a href='#' data-dr='etf=" + esc(fundT) + "'>Industry ETF</a> tab.");
       }
     }
     return h + note("Each footprint keeps its own clock: the tape and ETF flows are daily, insiders and 5% holders cover 45 days, 13F and fund holdings are the last reported quarter (filed up to 45 days after it). <a href='/smart-money-footprints.html?t=" + encodeURIComponent(t) + "' target=_blank rel=noopener>Smart money footprints page</a>.");
+  }
+
+  // the fund's leaders: its largest holdings that are market leaders (amber), largest first; else its largest holdings
+  function leadersLine(fundT, lead) {
+    if (!lead || !lead.length) return "";
+    return "<div class=dm-line><span>Leaders of " + esc(fundT) + ":</span>" + lead.map(function (r) {
+      return "<span class=dr-ld>" + symLink(r[0]) + " " + (fin(r[2]) ? r[2].toFixed(1) + "%" : "") + "</span>";
+    }).join("") + "</div>";
+  }
+  function fundLeadersOf(fundT) {
+    var R = root.JHDockResearch;
+    if (!fundT || !R || !R.fundLeaders) return Promise.resolve(null);
+    return Promise.all([getJSON("data/etf-universe/f/" + encodeURIComponent(fundT) + ".json"), getJSON("data/stock-order.json")]).then(function (x) {
+      var L = {}; ((x[1] && x[1].leaders) || []).forEach(function (k) { L[String(k).toUpperCase()] = true; });
+      return x[0] ? R.fundLeaders(x[0], L, 6) : null;
+    }).catch(function () { return null; });
   }
 
   // ---------------------------------------------------------------- Filings
@@ -393,8 +409,8 @@
       return "<div class=dm-line><b>" + symLink(sym) + "</b>" + (d ? "<span class='" + ud(d.score) + "'>smart money " + (fin(d.score) ? sign(d.score, Math.abs(d.score).toFixed(0)) : DASH) + "</span>" + readBar(d.score) + "<span>" + esc(d.verdict || verdictOf(d.score)) + "</span>" +
         (d.tape_detail ? "<span>tape " + esc(String(d.tape_detail.label || "").toLowerCase()) + "</span>" : "") : "<span style='color:" + MUT + "'>no smart money read</span>") + "</div>";
     };
-    return "<div class=dm-two><div class=dm-card>" + line(t, x) + "<div data-dm-watch='" + esc(t) + "'>" + note("Loading the details for " + esc(t) + "…") + "</div></div>" +
-      (fundT ? "<div class=dm-card>" + line(fundT, fx) + "<div data-dm-watch='" + esc(fundT) + "'>" + note("Loading the details for " + esc(fundT) + "…") + "</div></div>" : "") + "</div>" +
+    return "<div class=dm-two><div class=dm-card>" + line(t, x) + "<div class=dm-watchc data-dm-watch='" + esc(t) + "'>" + note("Loading the details for " + esc(t) + "…") + "</div></div>" +
+      (fundT ? "<div class=dm-card>" + line(fundT, fx) + "<div class=dm-watchc data-dm-watch='" + esc(fundT) + "'>" + note("Loading the details for " + esc(fundT) + "…") + "</div></div>" : "") + "</div>" +
       note("The same details as the side bar, for " + esc(t) + (fundT ? " and its industry fund " + esc(fundT) + " (change the fund in the Industry ETF tab)" : "") + ".");
   }
   var sigP = null;
@@ -415,11 +431,24 @@
       var n = 0, iv = setInterval(function () { if (root.JHTvDetails || ++n > 60) { clearInterval(iv); res(root.JHTvDetails || null); } }, 150);
     });
   }
+  // the details card's look is written for the watchlist (#jhwl); the same rules, scoped to the Watch tab's cards
+  function scopeCss(text) {
+    return String(text).replace(/#jhwl \.wl-det(?![\w-])/g, "#jh-dp .dm-watchc").replace(/#jhwl(?![\w-])/g, "#jh-dp .dm-watchc");
+  }
+  function watchCss() {
+    var src = Array.prototype.filter.call(doc.querySelectorAll("style"), function (st) { return st.id !== "jh-dm-tvd-css" && st.textContent.indexOf("#jhwl") >= 0; });
+    var text = src.map(function (st) { return st.textContent; }).join("\n"), have = doc.getElementById("jh-dm-tvd-css");
+    if (have && have.getAttribute("data-n") === String(text.length)) return;
+    if (!have) { have = doc.createElement("style"); have.id = "jh-dm-tvd-css"; (doc.head || doc.documentElement).appendChild(have); }
+    have.setAttribute("data-n", String(text.length));
+    have.textContent = scopeCss(text) + "#jh-dp .dm-watchc{max-height:none;overflow:visible;padding:4px 0}";
+  }
   function mountWatch(A, ok) {
     var body = A.body && A.body();
     if (!body || !ok()) return;
     detailsReady().then(function (D) {
       if (!ok() || !D) return;
+      watchCss();
       Array.prototype.forEach.call(body.querySelectorAll("[data-dm-watch]"), function (host) {
         var sym = host.getAttribute("data-dm-watch");
         var barsP = A.bars(sym);
@@ -431,6 +460,7 @@
               act: { chart: function () { if (root.jhOpenSymbol) root.jhOpenSymbol(sym); }, goto: function (s2) { if (root.jhOpenSymbol) root.jhOpenSymbol(s2); },
                 compare: function () { if (root.jhAddCompare) root.jhAddCompare(sym); } } });
           } catch (e) { host.innerHTML = note("Could not draw the details for " + esc(sym) + "."); }
+          watchCss(); // the card adds its own style sheet on first use
         });
       });
     });
@@ -445,7 +475,7 @@
       return Promise.all([smart(t), inst(t), etfStock(t), compare(t)]).then(function (x) {
         if (!ok()) return null;
         var fundT = x[0] && x[0].kind === "etf" ? null : fundFor(t, x[3], x[0]);
-        return (fundT ? smart(fundT) : Promise.resolve(null)).then(function (fx) { return ok() ? smartTab(t, x[0], x[1], x[2], fundT, fx) : null; });
+        return Promise.all([fundT ? smart(fundT) : Promise.resolve(null), fundLeadersOf(fundT)]).then(function (y) { return ok() ? smartTab(t, x[0], x[1], x[2], fundT, y[0], y[1]) : null; });
       });
     }, "inst");
     dp.add("filings", "Filings", function (sym, api, ok) {
@@ -477,6 +507,6 @@
   // keep the button dressed and the menu ours while the page settles (other scripts load after this one)
   function after(n) { claim(); dressButton(); if (n < 40) setTimeout(function () { after(n + 1); }, 750); }
   root.JHDockMore = { MENU: MENU, concentration: concentration, etfLookThrough: etfLookThrough, periodicReports: periodicReports, quoteFromBars: quoteFromBars,
-    secUrl: secUrl, verdictOf: verdictOf, smartTab: smartTab, filingsTab: filingsTab, watchHtml: watchHtml, fundFor: fundFor, openMenu: openMenu, pick: pick };
+    secUrl: secUrl, scopeCss: scopeCss, verdictOf: verdictOf, smartTab: smartTab, filingsTab: filingsTab, watchHtml: watchHtml, fundFor: fundFor, openMenu: openMenu, pick: pick };
   boot(0);
 })(typeof window !== "undefined" ? window : this);
