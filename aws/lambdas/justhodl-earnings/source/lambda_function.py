@@ -197,10 +197,14 @@ def fetch_reporters(key, today):
 
 
 def load_sp500():
-    """S&P 500 members from data/sp500.json's members block (dicts or [ticker, ...] rows)."""
+    """S&P 500 members from data/sp500.json's members block: {ticker: [fields...]} (justhodl-sp500), or a list of
+    dicts / [ticker, ...] rows."""
     sp = _g("data/sp500.json") or {}
+    mem = sp.get("members") or []
+    if isinstance(mem, dict):
+        return {str(t).upper() for t in mem}
     out = set()
-    for m in sp.get("members") or []:
+    for m in mem:
         t = (m.get("ticker") or m.get("symbol")) if isinstance(m, dict) else (m[0] if isinstance(m, list) and m else None)
         if t:
             out.add(str(t).upper())

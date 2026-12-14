@@ -89,9 +89,21 @@ def test_cap_split_and_upcoming():
     check(up[0]["rev_e_b"] == 61.8, "revenue estimate in billions")
 
 
+def test_sp500_members_block():
+    orig = L._g
+    try:
+        L._g = lambda key: {"member_fields": ["mcap", "sector"], "members": {"aapl": [1, "IT"], "MSFT": [2, "IT"]}}
+        check(L.load_sp500() == {"AAPL", "MSFT"}, "members keyed by ticker are read")
+        L._g = lambda key: {"members": [{"ticker": "NVDA"}, ["AMZN", 1]]}
+        check(L.load_sp500() == {"NVDA", "AMZN"}, "members as rows are read")
+    finally:
+        L._g = orig
+
+
 if __name__ == "__main__":
     test_windows()
     test_fetch_merges_windows()
     test_cap_split_and_upcoming()
+    test_sp500_members_block()
     print("%d failed" % len(FAILS))
     sys.exit(1 if FAILS else 0)
