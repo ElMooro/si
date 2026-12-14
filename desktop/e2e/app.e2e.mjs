@@ -585,6 +585,33 @@ try {
     check('the tag shows as chosen on the row', (await palT.locator('.tag.on[data-tag="green"]').count()) >= 1);
     await windowShot('17-search-colour-tag');
     await palT.keyboard.press('Escape');
+
+    // ---- Ctrl+K reaches every data series: economy, futures, bonds, datasets, each opening on the chart ----
+    const li = await until(async () => { const x = await T((t) => t.libraryInfo()); return x && x.docs > 1000000 ? x : null; }, 30000, 1000);
+    report.libraryInfo = li;
+    check('the search box knows every data series in the system (over a million)', !!li && Object.keys(li.counts).length >= 9, li);
+    await T((t) => t.openPalette('unemployment rate'));
+    const palL = await pageByUrl(/palette\.html/);
+    const ur = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^UNRATE · /.test(x.t)) ? r : null; }, 20000, 500);
+    report.searchUnemployment = ur && ur.slice(0, 8).map(x => `${x.t} [${x.k}] ${x.s}`);
+    check('typing "unemployment rate" finds the US unemployment rate series', !!ur && ur.find(x => /^UNRATE · /.test(x.t)).k === 'Economy', report.searchUnemployment);
+    await palL.locator('#filters button[data-m="economy"]').click();
+    const ue = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.length >= 5 && r.every(x => x.k === 'Economy') ? r : null; }, 20000, 500);
+    const ueCount = await palL.locator('#count').textContent().catch(() => '');
+    report.searchEconomy = { rows: ue && ue.slice(0, 5).map(x => x.t), count: ueCount };
+    check('the Economy filter keeps to economic series and counts every match', !!ue && /of [\d,]{4,}/.test(ueCount), report.searchEconomy);
+    await windowShot('18-search-every-series');
+    await palL.locator('#q').fill('gold');
+    await palL.locator('#filters button[data-m="futures"]').click();
+    const gu = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^GC=F · /.test(x.t)) ? r : null; }, 20000, 500);
+    report.searchFutures = gu && gu.slice(0, 5).map(x => `${x.t} [${x.k}]`);
+    check('the Futures filter finds gold futures', !!gu && gu.every(x => x.k === 'Future'), report.searchFutures);
+    await palL.locator('#filters button[data-m="economy"]').click();
+    await palL.locator('#q').fill('unemployment rate');
+    const ur2 = await until(async () => { const r = await T((t) => t.paletteRows()); const i = r ? r.findIndex(x => /^UNRATE · /.test(x.t)) : -1; return i >= 0 ? i : null; }, 20000, 500);
+    if (ur2 != null) await T((t, i) => t.choosePalette(i), ur2);
+    const urTab = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.find(t => /fred(%3A|:)UNRATE/i.test(t.url)); }, 20000, 700);
+    check('choosing a series opens it on the chart in a new tab', !!urTab, urTab && urTab.url);
   }
 
   // ---- back to the chart with Ctrl+H, menu collapse ----

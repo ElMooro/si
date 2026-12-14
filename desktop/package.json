@@ -10,7 +10,7 @@
   "main": "src/main/main.js",
   "scripts": {
     "start": "electron .",
-    "index": "node scripts/build-index.mjs --root .. --out build/app-index.json --check",
+    "index": "node scripts/build-index.mjs --root .. --out build/app-index.json --check && node scripts/copy-search-lib.mjs",
     "test": "node --test \"test/*.test.*\"",
     "e2e": "node e2e/app.e2e.mjs",
     "dist:win": "electron-builder --win --publish never"
@@ -34,7 +34,8 @@
       "package.json"
     ],
     "extraResources": [
-      { "from": "build/app-index.json", "to": "app-index.json" }
+      { "from": "build/app-index.json", "to": "app-index.json" },
+      { "from": "build/jh-search-lib.js", "to": "jh-search-lib.js" }
     ],
     "protocols": [
       { "name": "JustHodl link", "schemes": ["justhodl"] }

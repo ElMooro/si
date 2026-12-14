@@ -1,13 +1,19 @@
 'use strict';
 /* global jh, JHIcon, JHSearch */
-// Ctrl+K search over every chart desk, page, engine, open tab and app action.
-const P = { mode: 'all', all: [], results: [], sel: 0, prefs: {}, tabs: { tabs: [] }, syms: [], symVer: 0, symMap: new Map() };
+// Ctrl+K search over every data series JustHodl holds (the search library: stocks, funds, futures, forex, crypto,
+// indices, bonds, economy, options, datasets), every chart desk, page, engine, open tab and app action.
+const P = { mode: 'all', all: [], results: [], sel: 0, prefs: {}, tabs: { tabs: [] }, syms: [], symVer: 0, symMap: new Map(), lib: null, libSeq: 0, libTimer: 0, libInfo: null, libWait: false };
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const MODES = [['all', 'All'], ['stocks', 'Stocks'], ['funds', 'Funds'], ['desks', 'Chart desks'], ['pages', 'Pages'], ['engines', 'Engines'], ['tabs', 'Open tabs'], ['actions', 'Actions']];
+const MODES = [['all', 'All'], ['stocks', 'Stocks'], ['funds', 'Funds'], ['futures', 'Futures'], ['forex', 'Forex'], ['crypto', 'Crypto'],
+  ['indices', 'Indices'], ['bonds', 'Bonds'], ['economy', 'Economy'], ['options', 'Options'], ['datasets', 'Datasets'], ['desks', 'Chart desks'], ['pages', 'Pages'], ['engines', 'Engines'], ['tabs', 'Open tabs'], ['actions', 'Actions']];
 const KIND_OF_MODE = { desks: 'desk', pages: 'page', engines: 'engine', tabs: 'tab', actions: 'action' };
-const KIND_LABEL = { desk: 'Chart desk', page: 'Page', engine: 'Engine', tab: 'Tab', action: 'Action', chart: 'Chart', sym: 'Stock' };
-const KIND_ICON = { desk: 'desk', page: 'page', engine: 'engine', tab: 'tab', action: 'action', chart: 'chart', sym: 'chart' };
+const KIND_LABEL = { desk: 'Chart desk', page: 'Page', engine: 'Engine', tab: 'Tab', action: 'Action', chart: 'Chart', sym: 'Stock', series: 'Series', dataset: 'Dataset' };
+const KIND_ICON = { desk: 'desk', page: 'page', engine: 'engine', tab: 'tab', action: 'action', chart: 'chart', sym: 'chart', series: 'chart', dataset: 'page' };
+// The search library's categories (one letter each) and the filter chip for each.
+const LIB_CAT = { stocks: 's', funds: 'f', futures: 'u', forex: 'x', crypto: 'c', indices: 'i', bonds: 'b', economy: 'e', options: 'o', datasets: 'd' };
+const CAT_NAME = { s: 'Stock', f: 'Fund', u: 'Future', x: 'Forex', c: 'Crypto', i: 'Index', b: 'Bond', e: 'Economy', o: 'Options', d: 'Dataset' };
+function fmtN(n) { return n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e4 ? Math.round(n / 1e3) + 'K' : String(n); }
 // Typing a ticker offers it as a chart: in a new tab (TradingView's chart tabs) or on the chart in view.
 function tickerOf(q) {
   const t = String(q || '').trim();
@@ -46,6 +52,42 @@ function chartRows(q) {
     { kind: 'chart', id: 'chart:new:' + sym, title: `${sym} in a new chart tab`, subtitle: known ? `${known[1]} · ${symInfo(known)}` : 'Each tab keeps its own ticker. Ctrl+T opens one any time.', chart: sym, how: 'new' },
     { kind: 'chart', id: 'chart:show:' + sym, title: `${sym} on the chart in view`, subtitle: 'Switches the ticker of the chart you are looking at', chart: sym, how: 'show' },
   ];
+}
+
+// ---------- the search library: every series, looked up in the app's main process ----------
+// A row opens on the chart by its id (fred:UNRATE, ^TNX, lib:dol/...); a dataset opens its page in the data library.
+function libRow(r) {
+  const d = r.cat === 'd';
+  return { kind: d ? 'dataset' : 'series', id: 'lib:' + r.id, title: r.sym && r.sym !== r.name ? `${r.sym} · ${r.name}` : r.name || r.id,
+    subtitle: [r.src, r.info].filter(Boolean).join(' · '), series: r.id, cat: r.cat, head: !!r.head, badge: CAT_NAME[r.cat] || 'Series' };
+}
+// One lookup per typing pause; an answer for an older query or filter is dropped.
+function libWant(q, cat) {
+  const l = P.lib;
+  return !(l && l.q === q && l.cat === cat);
+}
+function askLibrary(q, cat) {
+  if (!jh.librarySearch) return;
+  clearTimeout(P.libTimer);
+  const seq = ++P.libSeq;
+  P.libWait = true;
+  P.libTimer = setTimeout(() => {
+    jh.librarySearch(q, { cat, limit: cat ? 80 : 30 }).then((r) => {
+      if (seq !== P.libSeq) return;
+      P.libWait = false;
+      P.lib = { q, cat, res: r || { rows: [], total: 0, counts: {} } };
+      const sel = P.results[P.sel];
+      run(sel ? sel.id : undefined, true);
+    }).catch(() => { if (seq === P.libSeq) { P.libWait = false; P.lib = { q, cat, res: { rows: [], total: 0, counts: {}, error: 'The series search could not be read just now.' } }; run(undefined, true); } });
+  }, q ? 140 : 0);
+}
+function libRows(q, cat) {
+  const l = P.lib;
+  return l && l.q === q && l.cat === cat ? l.res.rows || [] : null;
+}
+function loadLibInfo() {
+  if (P.libInfo || !jh.libraryInfo) return;
+  jh.libraryInfo().then((r) => { if (r && r.counts) { P.libInfo = r; renderFilters(); } }).catch(() => {});
 }
 
 const ACTIONS = [
@@ -107,7 +149,7 @@ function highlight(text, q) {
 
 function pool() {
   const k = KIND_OF_MODE[P.mode];
-  if (P.mode in SYM_MODES) return [];
+  if (P.mode in SYM_MODES || P.mode in LIB_CAT) return [];
   return k ? P.all.filter(x => x.kind === k) : P.all.filter(x => x.kind !== 'tab' || P.tabs.tabs.length > 1);
 }
 
@@ -131,15 +173,25 @@ async function tagRow(i, color) {
   $('#list').scrollTop = top;
 }
 
-function run(keepId) {
+function run(keepId, fromLib) {
   const q = $('#q').value;
+  const qt = q.trim();
   const items = pool();
+  const cat = LIB_CAT[P.mode] || '';
+  const libMode = P.mode in LIB_CAT, libAll = P.mode === 'all' && !!qt;
+  if ((libMode || libAll) && !fromLib && libWant(qt, cat)) askLibrary(qt, cat);
+  const lib = libMode || libAll ? libRows(qt, cat) : null;
   let groups;
   if (P.mode in SYM_MODES) {
+    // the engines' own table first (it carries smart money's verdict), then every other one the library holds
     const pool = symsOf(P.mode);
-    const list = q.trim() ? JHSearch.searchSymbols(pool, q, 200) : pool.slice(0, 200);
-    groups = [[q.trim() ? '' : 'Biggest first', list.map(symRow)]];
-  } else if (!q.trim()) {
+    const list = (qt ? JHSearch.searchSymbols(pool, q, 120) : pool.slice(0, 120)).map(symRow);
+    const have = new Set(list.map(x => x.chart));
+    const more = (lib || []).filter(r => r.cat === cat && !have.has(String(r.id).toUpperCase())).map(libRow);
+    groups = [[qt ? '' : 'Biggest first', list], [list.length ? 'More from every series' : '', more]];
+  } else if (libMode) {
+    groups = [[qt ? '' : 'Most used first', (lib || []).map(libRow)]];
+  } else if (!qt) {
     if (P.mode === 'all') {
       const byId = new Map(P.all.map(x => [x.id, x]));
       const fav = JHFavs.sorted(P.prefs.favorites || [], P.prefs.favColors || {}).map(id => byId.get(id)).filter(Boolean);
@@ -162,8 +214,14 @@ function run(keepId) {
     // otherwise they follow the three best matches
     const weak = !found.length || JHSearch.scoreItem(found[0], q) < 50;
     const first = (charts.length || syms.length) && (caps || weak);
+    // every series the library holds: a well-known name (US10Y, gold, SPX) leads; the rest follow the stocks
+    const shown = new Set([typed, ...syms.map(x => x.chart)]);
+    const series = (lib || []).filter(r => !shown.has(String(r.id).toUpperCase())).map(libRow);
+    const heads = series.filter(x => x.head).slice(0, 4), rest = series.filter(x => !heads.includes(x)).slice(0, 10);
     const tick = [['Chart', charts], ['Stocks and funds', syms]];
-    groups = first ? [...tick, ['', found]] : [['', found.slice(0, 3)], ...tick, ['', found.slice(3)]];
+    const best = heads.length && (caps || weak) ? [['Best match', heads]] : [];
+    const after = [['Every data series', (best.length ? [] : heads).concat(rest)]];
+    groups = first || best.length ? [...best, ...tick, ...after, ['', found]] : [['', found.slice(0, 3)], ...tick, ...after, ['', found.slice(3)]];
   }
   P.results = [];
   let h = '';
@@ -178,9 +236,16 @@ function run(keepId) {
         (x.subtitle ? `<div class="s">${highlight(x.subtitle, q)}</div>` : '') + `</span>${tagsHtml(x)}<span class="badge">${esc(x.badge || KIND_LABEL[x.kind])}</span></div>`;
     }
   }
-  $('#list').innerHTML = h || `<div class="empty">Nothing matches “${esc(q)}”. Try fewer letters, or another filter.</div>`;
-  const total = P.mode in SYM_MODES ? symsOf(P.mode).length : items.length;
-  $('#count').textContent = q.trim() ? `${P.results.length} of ${total}` : `${total} ${P.mode === 'all' ? 'items' : ''}`.trim();
+  const waiting = (libMode || libAll) && P.libWait;
+  const libErr = lib === null ? '' : (P.lib && P.lib.res && P.lib.res.error) || '';
+  if (waiting) h += `<div class="libwait">Searching every data series…</div>`;
+  else if (libErr && (libMode || libAll)) h += `<div class="libwait">${esc(libErr)}</div>`;
+  $('#list').innerHTML = h || (waiting ? '' : `<div class="empty">Nothing matches “${esc(q)}”. Try fewer letters, or another filter.</div>`);
+  const libTotal = P.lib && P.lib.q === qt && P.lib.cat === cat ? P.lib.res.total || 0 : 0;
+  const total = libMode ? Math.max(libTotal, P.mode in SYM_MODES ? symsOf(P.mode).length : 0)
+    : libAll ? items.length + P.syms.length + libTotal : P.mode in SYM_MODES ? symsOf(P.mode).length : items.length;
+  $('#count').textContent = qt ? `${P.results.length} of ${total.toLocaleString()}` : libMode ? `${total.toLocaleString()} series` : `${total} ${P.mode === 'all' ? 'items' : ''}`.trim();
+  if (fromLib) renderFilters();
   const keep = keepId ? P.results.findIndex(x => x.id === keepId) : -1;
   P.sel = keep >= 0 ? keep : 0;
   paintSel();
@@ -196,8 +261,13 @@ function renderFilters() {
   const counts = {};
   for (const x of P.all) counts[x.kind] = (counts[x.kind] || 0) + 1;
   const on = P.mode === 'symbols' ? '' : P.mode;
+  // a library chip shows how many series match the words typed (or the category's size when nothing is typed)
+  const qt = $('#q').value.trim();
+  const lc = P.lib && P.lib.q === qt && qt ? P.lib.res.counts || {} : null;
+  const libN = (m) => { const c = LIB_CAT[m]; const n = lc ? lc[c] || 0 : P.libInfo && P.libInfo.counts ? P.libInfo.counts[c] : null; return n == null ? (m in SYM_MODES ? symsOf(m).length : '') : fmtN(Math.max(n, lc ? 0 : m in SYM_MODES ? symsOf(m).length : 0)); };
   $('#filters').innerHTML = MODES.map(([m, label]) => {
-    const n = m === 'all' ? '' : `<span class="n">${m in SYM_MODES ? symsOf(m).length : counts[KIND_OF_MODE[m]] || 0}</span>`;
+    const v = m === 'all' ? '' : m in LIB_CAT ? libN(m) : counts[KIND_OF_MODE[m]] || 0;
+    const n = v === '' ? '' : `<span class="n">${v}</span>`;
     return `<button data-m="${m}" class="${m === on ? 'on' : ''}">${label}${n}</button>`;
   }).join('');
 }
@@ -208,13 +278,16 @@ function choose(i, newTab) {
   if (x.kind === 'action') { jh.closePalette(); x.run(); return; }
   if (x.kind === 'tab') { jh.activateTab(x.tabId); return; }
   if (x.kind === 'sym') { if (newTab) jh.showChart(x.chart); else jh.newChart(x.chart); return; }
+  if (x.kind === 'series') { jh.openSeries(x.series, newTab ? 'show' : 'new'); return; }
+  if (x.kind === 'dataset') { jh.openDataset(x.series); return; }
   if (x.kind === 'chart') { if (x.how === 'show' && !newTab) jh.showChart(x.chart); else jh.newChart(x.chart); return; }
   jh.open(x.item, { newTab: !!newTab });
 }
 
 function setMode(m) { P.mode = m; renderFilters(); run(); $('#q').focus(); }
+function onInput() { run(); if (P.mode === 'all' || P.mode in LIB_CAT) renderFilters(); }
 
-$('#q').addEventListener('input', run);
+$('#q').addEventListener('input', onInput);
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { e.preventDefault(); jh.closePalette(); return; }
   if (e.key === 'ArrowDown') { e.preventDefault(); P.sel = Math.min(P.sel + 1, P.results.length - 1); paintSel(); return; }
@@ -247,6 +320,7 @@ jh.onPaletteOpen((o) => {
   P.all = build(o.index, P.tabs);
   P.mode = o.mode || 'all';
   loadSymbols();
+  loadLibInfo();
   $('#q').value = o.query || '';
   renderFilters();
   run();

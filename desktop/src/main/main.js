@@ -8,7 +8,7 @@ const fs = require('fs');
 
 const zlib = require('zlib');
 const { SITE, LAYOUT, dataUrls, PROXY } = require('./config');
-const { classify, toSiteUrl, parseDeepLink, cleanUserAgent, cleanSymbol } = require('./links');
+const { classify, toSiteUrl, parseDeepLink, cleanUserAgent, cleanSymbol, cleanSeriesId, seriesUrl } = require('./links');
 const { Store } = require('./store');
 const { Catalog } = require('./catalog');
 const { Tabs } = require('./tabs');
@@ -24,6 +24,7 @@ const { SectorBoard } = require('./sectors');
 const { MarketPulse } = require('./markets');
 const { StockRead } = require('./stockread');
 const { SymbolIndex } = require('./symbols');
+const { SeriesLibrary, datasetHref } = require('./library');
 
 if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
 if (process.platform === 'win32') app.setAppUserModelId('ai.justhodl.desktop');   // Windows toasts carry the app's name
@@ -33,6 +34,9 @@ const RENDERER = path.join(ROOT, 'renderer');
 const PRELOAD_SHELL = path.join(ROOT, 'preload', 'shell.js');
 const PRELOAD_PAGE = path.join(ROOT, 'preload', 'page.js');
 const BUNDLED_INDEX = app.isPackaged ? path.join(process.resourcesPath, 'app-index.json') : path.join(ROOT, '..', 'build', 'app-index.json');
+// The site's series search (jh-search-lib.js), copied into the app at build time; in a dev run, the repo's own copy.
+const LIBRARY_FILES = app.isPackaged ? [path.join(process.resourcesPath, 'jh-search-lib.js')]
+  : [path.join(ROOT, '..', 'build', 'jh-search-lib.js'), path.join(ROOT, '..', '..', 'jh-search-lib.js')];
 const LOG_FILE = () => path.join(app.getPath('userData'), 'app.log');
 
 function log(...a) {
@@ -77,6 +81,7 @@ let smartBoards = null;
 let sectorBoard = null;
 let marketPulse = null;
 let symbolIndex = null;
+let seriesLibrary = null;
 let briefFor = '';
 const shownToasts = [];   // e2e only: what the app showed as Windows toasts
 
@@ -520,6 +525,26 @@ function wireIpc() {
   ipcMain.on('pa:clear', (e) => { if (fromAppShell(e) && priceAlerts) priceAlerts.clearHit().catch(() => {}); });
   ipcMain.on('pa:check', (e) => { if (fromAppShell(e) && priceAlerts) priceAlerts.check().catch(() => {}); });
   ipcMain.on('pa:ask', (e, sym) => { if (fromAppShell(e)) askAlert(typeof sym === 'string' ? sym : ''); });
+  ipcMain.handle('library:search', (e, q, opts) => (fromAppShell(e) && seriesLibrary ? seriesLibrary.search(q, opts && typeof opts === 'object' ? opts : {}) : null));
+  ipcMain.handle('library:info', (e) => (fromAppShell(e) && seriesLibrary ? seriesLibrary.info() : null));
+  // A series from the search library: a new chart tab with it, or onto the chart in view.
+  ipcMain.on('chart:series', (e, id, how) => {
+    if (!fromAppShell(e)) return;
+    const s = cleanSeriesId(id);
+    if (!s) return;
+    closePalette();
+    if (how === 'show') { tabs.inChart(`(function(){if(typeof window.jhGoSymbol==='function'){window.jhGoSymbol(${JSON.stringify(s)});return 'ok'}return 'wait'})()`); return; }
+    const cur = tabs.currentChart();
+    tabs.create(seriesUrl(s, cur && cur.chart ? cur.chart.tf : ''), { activate: true });
+  });
+  // A dataset from the search library opens its page in the data library.
+  ipcMain.on('library:dataset', (e, id) => {
+    if (!fromAppShell(e)) return;
+    const s = cleanSeriesId(id);
+    if (!s) return;
+    closePalette();
+    tabs.open(datasetHref(s), { newTab: true });
+  });
   ipcMain.handle('symbols:list', (e, have) => (fromAppShell(e) && symbolIndex ? symbolIndex.payload(typeof have === 'number' ? have : 0) : null));
   ipcMain.on('boards:refresh', (e) => { if (fromAppShell(e) && smartBoards) smartBoards.refresh().catch(() => {}); });
   ipcMain.on('markets:refresh', (e) => { if (fromAppShell(e) && marketPulse) marketPulse.refresh().catch(() => {}); });
@@ -689,6 +714,7 @@ app.whenReady().then(() => {
   sectorBoard.start();
   marketPulse = new MarketPulse({ fetchJson, fetchDoc, proxy: PROXY, log, onChange: (x) => send('markets', x) });
   marketPulse.start();
+  seriesLibrary = new SeriesLibrary({ files: LIBRARY_FILES, fetch: (url, opts) => net.fetch(url, opts), log });
   symbolIndex = new SymbolIndex({ fetchDoc, log });
   symbolIndex.start();
   dayMovers = new DayMovers({ fetchJson, proxy: PROXY, symbols: () => symbolIndex.list, log, onChange: (x) => send('movers', x) });
@@ -751,6 +777,8 @@ app.whenReady().then(() => {
       markets: () => marketPulse.state(),
       refreshMarkets: () => marketPulse.refresh(),
       symbols: () => symbolIndex.state(),
+      libraryInfo: () => seriesLibrary.info(),
+      librarySearch: (q, o) => seriesLibrary.search(q, o || {}),
       movers: () => dayMovers && dayMovers.state(),
       openPalette: (q) => openPalette('all', q || ''),
       paletteRows: () => palette && palette.webContents.executeJavaScript('[...document.querySelectorAll(".row")].slice(0, 12).map(r => ({ t: r.querySelector(".t").textContent, s: (r.querySelector(".s") || {}).textContent || "", k: r.querySelector(".badge").textContent }))'),

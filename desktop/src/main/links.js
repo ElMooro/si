@@ -64,6 +64,20 @@ function chartUrl(symbol, tf) {
   return toSiteUrl('/chart.html' + (parts.length ? '#' + parts.join('&') : ''));
 }
 
+// A series id from the search library keeps its case and can be long: fred:UNRATE, lib:dol/ar539.AK.iur,
+// bis:WS_XRU:A.AT.EUR.A. No spaces, quotes or angle brackets; the chart reads it from #s= as it is.
+function cleanSeriesId(s) {
+  const t = String(s || '').trim();
+  return /^[A-Za-z0-9^][^\s<>"'`\\]{0,239}$/.test(t) ? t : '';
+}
+function seriesUrl(id, tf) {
+  const s = cleanSeriesId(id);
+  const parts = [];
+  if (s) parts.push('s=' + encodeURIComponent(s));
+  if (tf) parts.push('tf=' + encodeURIComponent(String(tf).replace(/[^A-Za-z0-9]/g, '')));
+  return toSiteUrl('/chart.html' + (parts.length ? '#' + parts.join('&') : ''));
+}
+
 // justhodl://open/plumbing.html  ->  https://justhodl.ai/plumbing.html ; justhodl://desk/plumbing -> {desk}
 function parseDeepLink(link) {
   let u;
@@ -82,4 +96,4 @@ function cleanUserAgent(ua) {
   return String(ua || '').replace(/\s+Electron\/\S+/g, '').replace(/\s+(?:justhodl-desktop|JustHodl(?:\s|%20)?AI)\/\S+/gi, '').replace(/\s{2,}/g, ' ').trim();
 }
 
-module.exports = { classify, toSiteUrl, samePage, parseDeepLink, cleanUserAgent, hostMatches, chartState, cleanSymbol, looksLikeTicker, chartUrl };
+module.exports = { classify, toSiteUrl, samePage, parseDeepLink, cleanUserAgent, hostMatches, chartState, cleanSymbol, looksLikeTicker, chartUrl, cleanSeriesId, seriesUrl };

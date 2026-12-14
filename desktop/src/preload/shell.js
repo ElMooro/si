@@ -73,4 +73,8 @@ contextBridge.exposeInMainWorld('jh', {
   onPalette: listen('palette'),
   onPaletteOpen: listen('palette:open'),
   symbols: (have) => ipcRenderer.invoke('symbols:list', have || 0),
+  librarySearch: (q, opts) => ipcRenderer.invoke('library:search', String(q || ''), opts || {}),
+  libraryInfo: () => ipcRenderer.invoke('library:info'),
+  openSeries: (id, how) => ipcRenderer.send('chart:series', String(id || ''), how === 'show' ? 'show' : 'new'),
+  openDataset: (id) => ipcRenderer.send('library:dataset', String(id || '')),
 });
