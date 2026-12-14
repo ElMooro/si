@@ -90,7 +90,7 @@ from datetime import datetime, timedelta, timezone
 
 import boto3
 
-VERSION = "2.2.3"
+VERSION = "2.2.4"
 ENGINE = "justhodl-fortress"
 BUCKET = "justhodl-dashboard-live"
 OUT_KEY = "data/fortress.json"
@@ -1216,7 +1216,7 @@ def load_feeds():
             len(F["rotation"]), len(F["flows_poly"]), len(F["flows_true"]),
             len(F["backlog"]), len(F["backlog_mined"]), len(contracts),
             len(F["catalyst"]), len(F["floor_deep"]), len(F["floor_screen"]),
-            len(res), len(F["f13"]), len(F["short"]), len(ib_), len(rev), len(spx)))
+            len(res), len(F["f13"]), len(F["short"]), len(ib_), len(rev), len(F["sp500"])))
     return F
 
 
@@ -3045,7 +3045,7 @@ DEFINITIONS = {
 # ── handler ──────────────────────────────────────────────────────────────
 def sp500_members(sp):
     """S&P 500 tickers from data/sp500.json. justhodl-sp500 writes members as {ticker: [fields...]}; older
-    layouts were a list of dicts or [ticker, ...] rows. (2.2.3: the dict layout was read as no members, so every
+    layouts were a list of dicts or [ticker, ...] rows. (2.2.3-2.2.4: the dict layout was read as no members, so every
     row carried sp500 False and the SP500 tag never showed.)"""
     mem = (sp or {}).get("members") or []
     if isinstance(mem, dict):
