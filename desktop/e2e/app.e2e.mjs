@@ -66,6 +66,9 @@ try {
   check('app window opened', !!shell);
   const secs = await until(() => shell.locator('#side-scroll .sec').count(), 20000);
   check('menu has its sections', secs >= 8, secs);
+  const order = await shell.evaluate(() => [...document.querySelectorAll('#side-scroll > *')].slice(0, 3).map(x => x.id || x.dataset.sec || x.className));
+  const heatN = await shell.locator('#side-scroll .sec[data-sec="heatmaps"] .it').count();
+  check('heat maps sit between Chart and Watch', order[0] === 'home-item' && order[1] === 'heatmaps' && order[2] === '_watch' && heatN >= 11, { order, heatN });
   const ix = await T((t) => t.index());
   check('menu index loaded', ix && ix.counts && ix.counts.desks >= 70, ix);
   report.index = ix;

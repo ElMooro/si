@@ -774,6 +774,9 @@ function renderSidebar() {
   const el = $('#side-scroll');
   if (!ix) { el.innerHTML = '<div style="padding:12px;color:var(--tx3)">Menu not loaded yet.</div>'; return; }
   let h = `<button class="home-item" id="home-item" title="${esc(ix.home.title || 'Chart')} (Ctrl+H)">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`;
+  // Khalid, 2026-12-14: "Put all the different heatmaps under the chart icon and above the watch icon".
+  const heat = ix.sections.find(s => s.id === 'heatmaps');
+  if (heat) h += sectionHtml(heat.id, heat.title, heat.icon || 'heat', heat.items);
   h += watchSectionHtml();
   h += alarmsSectionHtml();
   h += leverageSectionHtml();
@@ -787,7 +790,7 @@ function renderSidebar() {
   h += sectionHtml('_recent', 'Recent', 'clock', rec);
   h += upcomingSectionHtml();
   h += workspacesSectionHtml();
-  for (const s of ix.sections) h += sectionHtml(s.id, s.title, s.icon || 'grid', s.items);
+  for (const s of ix.sections) if (s !== heat) h += sectionHtml(s.id, s.title, s.icon || 'grid', s.items);
   const c = ix.counts || {};
   h += `<div class="lib">` +
     `<button class="it" data-lib="desks" title="Every chart desk">${JHIcon('desk')}<span class="lb">All chart desks</span><span class="n">${c.desks || ix.desks.length}</span></button>` +

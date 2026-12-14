@@ -39,6 +39,8 @@
         "page:/signal-orthogonality.html|Signal correlation heatmap",
         "desk:gcycle|Business cycle world map",
         "desk:worlddata|World data map",
+        "desk:globalmkts|Global markets world map",
+        "desk:unemployment|Unemployment world map",
         "page:/crypto/|Crypto heatmap"
       ]
     },
