@@ -1,0 +1,19 @@
+{
+  "runtime": "python3.12",
+  "memory": 256,
+  "timeout": 120,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "Crypto held by listed companies (CoinGecko public treasury list: bitcoin, ethereum, solana). Per ticker coins held, cost and value, so the chart Overview can compare market cap with the crypto the company owns (mNAV). Daily.",
+  "inherit_env": true,
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-crypto-treasuries-daily",
+    "cron": "cron(25 13 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Crypto treasury companies, daily 13:25 UTC (before the US open)"
+  }
+}
