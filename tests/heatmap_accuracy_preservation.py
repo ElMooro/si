@@ -23,3 +23,19 @@ def preceding_source(path, text=None):
         text = text.replace(new, old)
     assert hashlib.sha256(text.encode()).hexdigest() == plan['before_sha256'], relative
     return text
+
+
+def following_source(path, text):
+    """Replay the recorded heat map accuracy edits forward on top of an exact predecessor (used by older gates that
+    rebuild a file from its archived predecessor and compare with the live file)."""
+    path = Path(path)
+    relative = path.relative_to(ROOT).as_posix() if path.is_absolute() else path.as_posix()
+    plans = json.loads((ROOT/'tests/fixtures/heatmap-accuracy/transition.json').read_text(encoding='utf-8'))['sources']
+    if relative not in plans: return text
+    plan = plans[relative]
+    if hashlib.sha256(text.encode()).hexdigest() != plan['before_sha256']: return text
+    for old, new in plan['edits']:
+        assert text.count(old) == 1, (relative, 'heat map accuracy predecessor changed')
+        text = text.replace(old, new)
+    assert hashlib.sha256(text.encode()).hexdigest() == plan['after_sha256'], relative
+    return text

@@ -10,7 +10,9 @@ def outcome_followup(path,text):
  allowed={'aws/lambdas/justhodl-ai/source/lambda_function.py':{'learning_scoreboard','student_desk','public_market_read'},
           'aws/lambdas/justhodl-ai/tests/run_tests.py':{'main','test_reported_outcomes_actual_source'}}
  assert set(followups)==set(allowed)
- if path not in followups:return text
+ if path not in followups:
+  sys.path.insert(0,str(R/'tests'));from heatmap_accuracy_preservation import following_source
+  return following_source(path,text)
  record=followups[path];assert hashlib.sha256(text.encode()).hexdigest()==record['predecessor_sha256']
  before=ast.parse(text)
  for old,new in record['edits']:
