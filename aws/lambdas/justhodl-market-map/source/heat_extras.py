@@ -100,6 +100,7 @@ def build_momentum(s3):
     spy_live = _live(px, "SPY") if use_live else None
     spy_d = _num((spy_live / bm["c"] - 1) * 100) if spy_live and bm.get("c") else (None if use_live else _num((bm.get("h_ret") or {}).get("d")))
     eg = _etf_groups(s3)
+    sp_names = {r.get("name") for r in rows if r.get("sp") and r.get("kind") == "stock"}
     tiles, n_live = [], 0
     for r in rows:
         if r.get("why") or r.get("rs") is None:
@@ -109,6 +110,8 @@ def build_momentum(s3):
         if kind == "stock":
             if not (r.get("sp") or mc >= MIN_MCAP):
                 continue
+            if not r.get("sp") and r.get("name") in sp_names:
+                continue          # the other share class of an S&P 500 company (BRK.A beside BRK.B) is shown once
             g1, g2 = r.get("sector") or "Other", r.get("industry") or "Other"
             size = mc
         elif kind == "etf":
@@ -228,14 +231,19 @@ def build_flows(s3, force=False):
         sp = {r[it] for r in S["rows"] if r[isp]}
     except Exception:
         pass
+    norm = lambda t: str(t).replace("-", ".")          # the footprints file writes BRK-B, the strength desk BRK.B
+    sp = {norm(t) for t in sp}
     sc = St.get("columns") or []
+    xs = [dict(zip(sc, r)) for r in St.get("rows") or []]
+    sp_names = {x.get("n") for x in xs if norm(x["t"]) in sp}
     stocks = []
-    for r in St.get("rows") or []:
-        x = dict(zip(sc, r))
+    for x in xs:
         mc = x.get("mcap") or 0
-        on_sp = x["t"] in sp or x["t"].replace(".", "-") in sp
+        on_sp = norm(x["t"]) in sp
         if x.get("score") is None or not (on_sp or mc >= MIN_MCAP):
             continue
+        if not on_sp and x.get("n") in sp_names:
+            continue              # the other share class of an S&P 500 company is shown once
         stocks.append({
             "t": x["t"], "n": x.get("n"), "g1": x.get("sec") or "Other", "g2": x.get("ind") or "Other", "sz": round(mc / 1e6),
             "sp": on_sp, "score": _num(x.get("score"), 1), "prev": _num(x.get("prev_score"), 1), "v": x.get("verdict"),
