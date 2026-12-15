@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Economic Forecasts · IMF Outlook for Every Economy, Fed Projections, Forecasters Against Outcomes Since 1996 · JustHodl.AI</title>
+<meta name="description" content="The IMF outlook for growth, inflation, unemployment, debt and budgets in every economy to five years out and how it moved since the last outlook; the Fed's projections and how they moved at each meeting; and what professional forecasters expected against what happened.">
+<meta name="jh-primary-engine" content="justhodl-econ-forecasts">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🔭</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261215a">
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Economic forecasts</h1>
+    <p class="subtitle">What the IMF, the Fed and professional forecasters expect, side by side. The United States comes first, then the world and its groups, then the largest economies. Forecasts are guesses, so the last part shows how far they have been off since 1996.</p>
+    <nav class="crumbs">
+      <a href="/economic-surprise.html">economic surprise</a>
+      <a href="/global-cycle.html">global cycle</a>
+      <a href="/fomc.html">FOMC</a>
+      <a href="/unemployment.html">unemployment</a>
+    </nav>
+    <div class="ps-status" id="ps-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-now" data-jh-sec="1">
+    <div class="ps-tiles" id="ef-tiles" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-world" data-jh-sec="2">
+    <h2>The IMF outlook <span class="sub">last year, this year, next year and five years out · revised: change since the previous outlook, in points</span></h2>
+    <div class="ps-row" id="ef-inds" data-jh-chrome="1"></div>
+    <div class="ps-row" data-jh-chrome="1"><span id="ef-kinds" style="display:contents"></span><input class="ps-btn" id="ef-q" type="search" placeholder="Find an economy" aria-label="find an economy"><span class="ps-dim" id="ef-count" style="font-size:11px"></span></div>
+    <div id="ef-table" data-jh-chrome="1"></div>
+    <div class="ps-row" style="margin-top:8px" data-jh-chrome="1"><button type="button" class="ps-btn" id="ef-more">Show more</button></div>
+  </section>
+  <section id="s-hist" data-jh-sec="3">
+    <h2><span id="ef-hist-title">United States</span> <span class="sub">IMF figures since 1980, forecast years shaded · a click on any economy in the table or the map draws it here</span></h2>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="ef-hist" data-ps3-chart="1"></div><div class="ps-tip" id="ef-hist-tip" data-hint="Point at the chart for each year's figure."></div></div>
+  </section>
+  <section id="s-map" data-jh-sec="4">
+    <div id="ef-map"></div>
+  </section>
+  <section id="s-fed" data-jh-sec="5">
+    <h2>The Fed's projections <span class="sub">median of the participants for the end of each year, at every projection since 2015</span></h2>
+    <div class="ps-row" id="ef-feds" data-jh-chrome="1"></div>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="ef-fed" data-ps3-chart="1"></div><div class="ps-tip" id="ef-fed-tip" data-hint="Point at a year for the latest and the previous median."></div></div>
+    <p class="ps-note" id="ef-fed-note" data-jh-chrome="1" style="margin-top:8px"></p>
+    <div id="ef-fed-table" data-jh-chrome="1"></div>
+    <h3 class="ps-h4" style="margin-top:16px">Where the Fed sees things settling, at each projection since 2012</h3>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="ef-fedlr" data-ps3-chart="1"></div><div class="ps-tip" id="ef-fedlr-tip" data-hint="Point at the chart for each projection."></div></div>
+  </section>
+  <section id="s-spf" data-jh-sec="6">
+    <h2>Forecasters against what happened <span class="sub">median of the Philadelphia Fed's Survey of Professional Forecasters</span></h2>
+    <div class="ps-row" id="ef-spfs" data-jh-chrome="1"></div>
+    <div class="ps-two">
+      <div class="ps-chartwrap"><h3 class="ps-h4">Unemployment rate, yearly average</h3><div id="ef-spf-ur" data-ps3-chart="1"></div><div class="ps-tip" id="ef-spf-ur-tip" data-hint="Point at a year."></div><p class="ps-note" id="ef-spf-ur-note"></p></div>
+      <div class="ps-chartwrap"><h3 class="ps-h4">10-year Treasury yield, yearly average</h3><div id="ef-spf-10" data-ps3-chart="1"></div><div class="ps-tip" id="ef-spf-10-tip" data-hint="Point at a year."></div><p class="ps-note" id="ef-spf-10-note"></p></div>
+    </div>
+    <h3 class="ps-h4" style="margin-top:16px">What forecasters expect for the long run, each quarter since 1991</h3>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="ef-exp" data-ps3-chart="1"></div><div class="ps-tip" id="ef-exp-tip" data-hint="Point at a quarter."></div></div>
+    <h3 class="ps-h4" style="margin-top:16px">Their odds that the economy shrinks next quarter</h3>
+    <div class="ps-row" id="ef-recs" data-jh-chrome="1"></div>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="ef-rec" data-ps3-chart="1"></div><div class="ps-tip" id="ef-rec-tip" data-hint="Point at a quarter."></div></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="9">
+    <h2>Method and sources</h2>
+    <div id="ps-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-world-map.js?v=20261129d"></script>
+<script src="/jh-pro-screens3.js?v=20261215a"></script>
+<script>
+  (function () { if (window.JHProScreens3) window.JHProScreens3.mount(window, 'forecasts'); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
