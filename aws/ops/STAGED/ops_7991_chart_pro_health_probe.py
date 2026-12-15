@@ -74,8 +74,10 @@ def main():
                 page.on("console", lambda m, cons=cons: cons.append(m.text[:240]) if m.type == "error" else None)
                 page.on("requestfailed", lambda q, bad=bad: bad.append("FAILED %s %s" % ((q.failure or "")[:40], q.url[:160])))
                 page.on("response", on_resp)
+                navs = []
+                page.on("framenavigated", lambda f, navs=navs, page=page: navs.append(f.url[:160]) if f == page.main_frame else None)
                 for t in syms:
-                    errs.clear(); cons.clear(); bad.clear(); sizes["n"] = 0; sizes["bytes"] = 0
+                    errs.clear(); cons.clear(); bad.clear(); navs.clear(); sizes["n"] = 0; sizes["bytes"] = 0
                     t0 = time.time()
                     try:
                         page.goto("%s/chart-pro.html?s=%s&nocache=%d" % (BASE, t, time.time() * 1000), wait_until="domcontentloaded", timeout=120000)
@@ -85,16 +87,26 @@ def main():
                     st = None
                     drawn_at = None
                     for i in range(60):
-                        st = page.evaluate(STATE_JS)
+                        try:
+                            st = page.evaluate(STATE_JS)
+                        except Exception as e:  # noqa: BLE001  (the page navigated; wait and look again)
+                            r.log("evaluate %d: %s" % (i, str(e)[:100]))
+                            page.wait_for_timeout(1500)
+                            continue
                         if st["canvases"] and drawn_at is None:
                             drawn_at = round(time.time() - t0, 1)
                         if st["canvases"] and i >= 12:
                             break
                         page.wait_for_timeout(1000)
                     page.wait_for_timeout(8000)
-                    st = page.evaluate(STATE_JS)
+                    try:
+                        st = page.evaluate(STATE_JS)
+                    except Exception as e:  # noqa: BLE001
+                        page.wait_for_timeout(3000)
+                        st = page.evaluate(STATE_JS)
                     r.section("%s %s" % (label, t))
                     r.log("state %s, first canvas at %ss, requests %d, ~%.1f MB declared" % (json.dumps(st), drawn_at, sizes["n"], sizes["bytes"] / 1e6))
+                    r.log("navigations %d: %s (final %s)" % (len(navs), json.dumps(navs[:8]), page.url[:160]))
                     r.log("page errors %d: %s" % (len(errs), json.dumps(errs[:12])))
                     r.log("console errors %d: %s" % (len(cons), json.dumps(cons[:15])))
                     r.log("bad requests %d: %s" % (len(bad), json.dumps(sorted(set(bad))[:30])))
