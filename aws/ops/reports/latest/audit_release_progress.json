@@ -1,22 +1,22 @@
 {
-  "observed_at": "2026-12-15T16:11:22.751567+00:00",
+  "observed_at": "2026-12-15T16:24:05.604411+00:00",
   "runs": [
     {
       "id": 49577799782,
       "path": ".github/workflows/run-ops.yml",
       "head_sha": "4fe66a92cb632c1406b8a577831eaa62b3831d0b",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-15T15:35:04Z",
-      "updated_at": "2026-12-15T15:35:08Z",
+      "updated_at": "2026-12-15T16:23:29Z",
       "jobs": [
         {
           "id": 152660548488,
           "name": "Execute ops script",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-15T15:35:07Z",
-          "completed_at": null,
+          "completed_at": "2026-12-15T16:23:28Z",
           "steps": [
             {
               "number": 1,
@@ -93,66 +93,74 @@
             {
               "number": 10,
               "name": "Run script(s)",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-15T15:38:23Z",
-              "completed_at": null
+              "completed_at": "2026-12-15T16:23:21Z"
             },
             {
               "number": 11,
               "name": "Regenerate STATE.md snapshot",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-15T16:23:21Z",
+              "completed_at": "2026-12-15T16:23:21Z"
             },
             {
               "number": 12,
               "name": "Preserve reviewed audit receipts before commit",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-15T16:23:21Z",
+              "completed_at": "2026-12-15T16:23:21Z"
             },
             {
               "number": 13,
               "name": "Commit any new/changed reports or imports",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-15T16:23:21Z",
+              "completed_at": "2026-12-15T16:23:25Z"
             },
             {
               "number": 14,
               "name": "Summary",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-15T16:23:25Z",
+              "completed_at": "2026-12-15T16:23:25Z"
             },
             {
               "number": 26,
               "name": "Post Configure AWS credentials",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-15T16:23:25Z",
+              "completed_at": "2026-12-15T16:23:25Z"
             },
             {
               "number": 27,
               "name": "Post Set up Python",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-15T16:23:25Z",
+              "completed_at": "2026-12-15T16:23:25Z"
             },
             {
               "number": 28,
               "name": "Post Checkout",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-15T16:23:25Z",
+              "completed_at": "2026-12-15T16:23:26Z"
+            },
+            {
+              "number": 29,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-15T16:23:26Z",
+              "completed_at": "2026-12-15T16:23:26Z"
             }
           ]
         }
