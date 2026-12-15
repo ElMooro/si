@@ -1,37 +1,93 @@
-executing-against: 37548c269243f6ac685946708f863a713f4dcfa9
-── 1. data proxy /yf-ohlc, symbols that were stale ──
-[21:12:59] EURUSD=X   {"n": 6097, "last": "2026-12-15", "close": 1.0773539543151855, "source": "warehouse+yahoo", "warehouse_key": "data/warm/tv-bars/universe/FX__EURUSD.json.gz", "tail_source": "yahoo", "tail_added": 52, "tail_from": "2026-10-03", "tail_match": {"shared_days": 30, "median_distance": 0}, "tail_policy": "Days after the bank's last bar come from Yahoo's daily bars for the same symbol, only when Yahoo matches the banked closes (median gap on the newest 30 shared days within 0.5% for a currency pair, 1% for a future or index). Banked bars are never changed."}
-[21:13:00] GC=F       {"n": 12180, "last": "2026-12-15", "close": 3727.5, "source": "warehouse+yahoo", "warehouse_key": "data/series-cache/2b/2b42ad9eac6efc97def30dd6c184303f2e1b8678.json", "tail_source": "yahoo", "tail_added": 2, "tail_from": "2026-12-12", "tail_match": {"shared_days": 30, "median_distance": 0.0045683188030549715}, "tail_policy": "Days after the bank's last bar come from Yahoo's daily bars for the same symbol, only when Yahoo matches the banked closes (median gap on the newest 30 shared days within 0.5% for a currency pair, 1% for a future or index). Banked bars are never changed."}
-[21:13:01] ^VIX       {"n": 9310, "last": "2026-12-15", "close": 25.290000915527344, "source": "warehouse+yahoo", "warehouse_key": "data/warm/tv-bars/universe/TVC__VIX.json.gz", "tail_source": "yahoo", "tail_added": 72, "tail_from": "2026-09-05", "tail_match": {"shared_days": 30, "median_distance": 0}, "tail_policy": "Days after the bank's last bar come from Yahoo's daily bars for the same symbol, only when Yahoo matches the banked closes (median gap on the newest 30 shared days within 0.5% for a currency pair, 1% for a future or index). Banked bars are never changed."}
-── 2. symbols that were already current, unchanged ──
-[21:13:02] USDJPY=X   {"n": 12291, "last": "2026-12-15", "close": 161.77200317382812, "source": "warehouse+yahoo", "warehouse_key": "data/series-cache/0c/0c7a99ae985582a54b1104775c6779b5c13410c7.json", "tail_source": "yahoo", "tail_added": 2, "tail_from": "2026-12-12", "tail_match": {"shared_days": 30, "median_distance": 0.0017266195670295748}, "tail_policy": "Days after the bank's last bar come from Yahoo's daily bars for the same symbol, only when Yahoo matches the banked closes (median gap on the newest 30 shared days within 0.5% for a currency pair, 1% for a future or index). Banked bars are never changed."}
-[21:13:02] ⚠ USDJPY=X got a tail though it was current
-[21:13:03] AUDUSD=X   {"n": 12250, "last": "2026-12-15", "close": 0.6438320875167847, "source": "warehouse+yahoo", "warehouse_key": "data/series-cache/cb/cb3ef8714337916c6158f42ba73f6e7de5696b93.json", "tail_source": "yahoo", "tail_added": 2, "tail_from": "2026-12-14", "tail_match": {"shared_days": 30, "median_distance": 0.004522833886008715}, "tail_policy": "Days after the bank's last bar come from Yahoo's daily bars for the same symbol, only when Yahoo matches the banked closes (median gap on the newest 30 shared days within 0.5% for a currency pair, 1% for a future or index). Banked bars are never changed."}
-[21:13:03] ⚠ AUDUSD=X got a tail though it was current
-[21:13:04] DX-Y.NYB   {"n": 12111, "last": "2026-12-15", "close": 105.4, "source": "warehouse", "warehouse_key": "data/series-cache/7f/7f5329849a69051b9ecce0473c0b4ec9164e9b81.json"}
-[21:13:05] SPY        {"n": 8528, "last": "2026-12-15", "close": 688.69, "source": "warehouse", "warehouse_key": "data/warm/tv-bars/universe/US__SPY.json.gz"}
-[21:13:05] installing playwright
+executing-against: 6d61f2cfb8483f7f945630bf967061ebabca4819
+[21:18:10] installing playwright
 
 [notice] A new release of pip is available: 26.3 -> 26.3.1
 [notice] To update, run: pip install --upgrade pip
-── 3. main chart (window.jhKlines) ──
-[21:13:35] main EURUSD       {"n": 0, "first": null, "last": null, "candles": false, "ms": 13398}
-[21:13:36] main EURUSD=X     {"n": 6066, "first": "2003-12-01", "last": "2026-12-15", "candles": true, "ms": 228}
-[21:13:36] main FX:EURUSD    {"n": 0, "first": null, "last": null, "candles": false, "ms": 656}
-[21:13:37] main GC=F         {"n": 12180, "first": "1980-01-02", "last": "2026-12-15", "candles": true, "ms": 911}
-[21:13:38] main COMEX:GC1!   {"n": 0, "first": null, "last": null, "candles": false, "ms": 668}
-[21:13:38] main TVC:GOLD     {"n": 12178, "first": "1980-01-02", "last": "2026-12-11", "candles": true, "ms": 439}
-[21:13:39] main VIX          {"n": 9187, "first": "1990-01-02", "last": "2026-12-15", "candles": true, "ms": 300}
-[21:13:39] main CL1!         {"n": 0, "first": null, "last": null, "candles": false, "ms": 466}
-── 4. chart-pro ──
-[21:13:58] pro  FX:EURUSD    Candlestick 6066 bars 2003-12-01→2026-12-15 · opens ['2026-04-09', '2026-12-15']
-[21:14:01] pro  EURUSD       Candlestick 6066 bars 2003-12-01→2026-12-15 · opens ['2026-04-09', '2026-12-15']
-[21:14:04] pro  COMEX:GC1!   Candlestick 12180 bars 1980-01-02→2026-12-15 · opens ['2026-04-09', '2026-12-15']
-[21:14:06] pro  GC1!         Candlestick 12180 bars 1980-01-02→2026-12-15 · opens ['2026-04-09', '2026-12-15']
-[21:14:09] pro  TVC:GOLD     Candlestick 12178 bars 1980-01-02→2026-12-11 · opens ['2026-04-05', '2026-12-11']
-[21:14:12] pro  VIX          Candlestick 9187 bars 1990-01-02→2026-12-15 · opens ['2026-04-09', '2026-12-15']
-[21:14:17] pro  NYMEX:CL1!   Candlestick 6602 bars 2000-08-23→2026-12-15 · opens ['2026-04-09', '2026-12-15']
-[21:14:17] ✗ main chart EURUSD ends None; main chart FX:EURUSD ends None; main chart COMEX:GC1! ends None
+[21:18:24] ^GSPC: 14361 bars from day 1 to 20802
+[21:18:24] SPY: 8525 bars from day 8429 to 20802
+[21:18:25] QQQ: 6985 bars from day 10660 to 20802
+[21:18:25] IWM: 6678 bars from day 11103 to 20802
+[21:18:26] DIA: 7271 bars from day 10246 to 20802
+[21:18:27] ^NDX: 10382 bars from day 5752 to 20802
+[21:18:28] ^DJI: 8800 bars from day 8036 to 20802
+[21:18:28] AAPL: 11589 bars from day 3998 to 20802
+[21:18:28] MSFT: 10267 bars from day 5915 to 20802
+[21:18:28] NVDA: 7005 bars from day 10613 to 20802
+[21:18:28] AMZN: 7433 bars from day 9996 to 20802
+[21:18:28] META: 3664 bars from day 15478 to 20802
+[21:18:29] GOOGL: 5617 bars from day 12649 to 20802
+[21:18:29] TSLA: 4134 bars from day 14789 to 20802
+[21:18:30] NFLX: 6166 bars from day 11830 to 20802
+[21:18:32] AMD: 11766 bars from day 3728 to 20802
+[21:18:34] INTC: 11779 bars from day 3728 to 20802
+[21:18:36] CSCO: 9268 bars from day 7351 to 20802
+[21:18:38] ORCL: 10263 bars from day 5914 to 20802
+[21:18:40] IBM: 14358 bars from day 1 to 20802
+[21:18:42] ADBE: 10148 bars from day 6068 to 20802
+[21:18:43] CRM: 5654 bars from day 12592 to 20802
+[21:18:43] AVGO: 4364 bars from day 14462 to 20802
+[21:18:45] QCOM: 8802 bars from day 8016 to 20802
+[21:18:47] TXN: 13744 bars from day 882 to 20802
+[21:18:49] MU: 10704 bars from day 5265 to 20802
+[21:18:51] JPM: 11771 bars from day 3728 to 20802
+[21:18:52] BAC: 11799 bars from day 3653 to 20802
+[21:18:54] GS: 6943 bars from day 10715 to 20802
+[21:18:56] WFC: 13720 bars from day 882 to 20802
+[21:18:58] C: 11807 bars from day 3653 to 20802
+[21:19:00] MS: 8500 bars from day 8454 to 20802
+[21:19:02] XOM: 14359 bars from day 1 to 20802
+[21:19:04] CVX: 14360 bars from day 1 to 20802
+[21:19:06] COP: 11326 bars from day 4382 to 20802
+[21:19:08] SLB: 11827 bars from day 3653 to 20802
+[21:19:09] OXY: 11320 bars from day 4382 to 20802
+[21:19:11] JNJ: 14352 bars from day 1 to 20802
+[21:19:13] PFE: 13748 bars from day 882 to 20802
+[21:19:15] MRK: 11833 bars from day 3653 to 20802
+[21:19:17] UNH: 10601 bars from day 5403 to 20802
+[21:19:19] LLY: 13743 bars from day 882 to 20802
+[21:19:20] ABBV: 3522 bars from day 15684 to 20802
+[21:19:22] KO: 11833 bars from day 3653 to 20802
+[21:19:24] PEP: 11834 bars from day 3653 to 20802
+[21:19:26] WMT: 13672 bars from day 967 to 20802
+[21:19:27] COST: 10183 bars from day 6033 to 20802
+[21:19:29] HD: 11391 bars from day 4282 to 20802
+[21:19:31] LOW: 11827 bars from day 3653 to 20802
+[21:19:33] MCD: 11832 bars from day 3653 to 20802
+[21:19:36] NKE: 11596 bars from day 3988 to 20802
+[21:19:37] SBUX: 8674 bars from day 8212 to 20802
+[21:19:40] DIS: 14350 bars from day 1 to 20802
+[21:19:42] BA: 11832 bars from day 3653 to 20802
+[21:19:43] CAT: 11831 bars from day 3653 to 20802
+[21:19:45] DE: 13743 bars from day 882 to 20802
+[21:19:47] GE: 11827 bars from day 3653 to 20802
+[21:19:49] F: 13745 bars from day 882 to 20802
+[21:19:50] GM: 4041 bars from day 14931 to 20802
+[21:19:52] T: 10850 bars from day 5072 to 20802
+[21:19:54] VZ: 10847 bars from day 5072 to 20802
+[21:19:55] GLD: 5553 bars from day 12740 to 20802
+[21:19:56] SLV: 5190 bars from day 13266 to 20802
+[21:19:58] USO: 5197 bars from day 13248 to 20802
+[21:19:59] TLT: 6132 bars from day 11898 to 20802
+[21:19:59] XLF: 7026 bars from day 10582 to 20802
+[21:20:01] XLE: 7025 bars from day 10582 to 20802
+[21:20:02] XLK: 7037 bars from day 10582 to 20802
+[21:20:03] SMH: 6670 bars from day 11113 to 20802
+[21:20:05] XLU: 7013 bars from day 10582 to 20802
+[21:20:06] XLV: 7008 bars from day 10582 to 20802
+[21:20:08] XHB: 5248 bars from day 13185 to 20802
+[21:20:08] KRE: 5151 bars from day 13321 to 20802
+[21:20:09] EEM: 5951 bars from day 12156 to 20802
+[21:20:11] EWZ: 6612 bars from day 11152 to 20802
+[21:20:12] FXI: 5575 bars from day 12699 to 20802
+[21:20:13] GDX: 5170 bars from day 13290 to 20802
+[21:20:15] BTC-USD: 4465 bars from day 16330 to 20802
+[21:20:16] SMCI: 4944 bars from day 13601 to 20802
+[21:20:17] PLTR: 1555 bars from day 18535 to 20802
+[21:20:19] SHOP: 2903 bars from day 16575 to 20802
+[21:20:22] ROKU: only 0 bars
+[21:20:23] ZM: 1920 bars from day 18004 to 20802
+[21:20:25] PYPL: 2879 bars from day 16622 to 20802
+[21:20:26] BABA: 3076 bars from day 16332 to 20802
+[21:20:27] COIN: 1418 bars from day 18731 to 20802
 
-→ Report written to aws/ops/reports/latest/ops_8042_fx_gold_tail_proof.md
-❌ OPS-FAIL: aws/ops/STAGED/ops_8042_fx_gold_tail_proof.py
+→ Report written to aws/ops/reports/latest/ops_8011_chart_pattern_bars.md

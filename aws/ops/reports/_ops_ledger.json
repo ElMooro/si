@@ -6168,6 +6168,13 @@
    "sha256": "69b1cac49392d6561c971747d4f12941734bf5ac14720e043617be4228c07e17",
    "status": "success"
   },
+  "aws/ops/pending/ops_8011_chart_pattern_bars.py": {
+   "commit": "6d61f2cfb8483f7f945630bf967061ebabca4819",
+   "recorded_at": "2026-12-15T21:20:32Z",
+   "run_id": "49648603154",
+   "sha256": "42b9880d16e3c69bd0d52e838740ae7a6bf36ca803843a0c230c114b0711f83c",
+   "status": "success"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
