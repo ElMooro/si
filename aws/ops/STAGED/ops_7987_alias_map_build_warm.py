@@ -178,15 +178,54 @@ def main():
 
         # ---------------- B. yearly economic figures from ops 7986
         econ = unpack(ROOT / "aws/ops/reports/latest/ops_7986_econ_value_match.md", "econ")
+        last_actual = str(time.gmtime().tm_year - 1)      # DataMapper's current year and later are forecasts
+        matches = {t: m for t, m in (econ.get("matches") or {}).items() if m["src"] == "wb" or m["year"] <= last_actual}
+        r.kv(econ_dropped_forecast_year=len(econ.get("matches") or {}) - len(matches))
+
+        spec2 = importlib.util.spec_from_file_location("m7986", ROOT / "aws/ops/STAGED/ops_7986_econ_value_match.py")
+        M = importlib.util.module_from_spec(spec2)
+        spec2.loader.exec_module(M)
+        wbc = json.loads(M.http(M.WB + "/country?format=json&per_page=400"))
+        names = {}
+        for c in wbc[1]:
+            names[c["name"]] = c["id"]
+            names.setdefault(re.sub(r",.*$", "", c["name"]), c["id"])
+        names.update(M.ALIASES)
+        by_len = sorted(names, key=len, reverse=True)
+
+        def country_iso3(desc):
+            for n in by_len:
+                if desc.lower().startswith(n.lower() + " "):
+                    return names[n]
+            return None
+
+        def dec(x):
+            t = repr(float(x))
+            return 0 if t.endswith(".0") else len(t.split(".")[1])
+        # IMF DataMapper publishes one decimal; TradingView shows the same figure with two (33.86 -> 33.9).
+        # Accept it when TradingView's value rounds to the IMF's on the last actual year, for these measures only.
+        coarse = 0
+        for tid, v in (econ.get("misses") or {}).items():
+            for kind, ind, y, val in v.get("near") or []:
+                if kind == "dm" and ind in ("GGXWDG_NGDP", "BCA_NGDPD", "LUR") and y == last_actual and dec(val) <= 1 \
+                        and abs(v["tv"]) >= 1 and round(v["tv"], dec(val)) == round(val, dec(val)):
+                    iso3 = country_iso3(v["desc"])
+                    matches[tid] = {"src": "dm", "ind": ind, "iso3": v.get("iso3") or iso3, "year": y, "value": val,
+                                    "tv": v["tv"], "desc": v["desc"], "coarse": True}
+                    coarse += 1
+                    break
+        r.kv(econ_coarse_imf=coarse)
         n_econ = 0
-        for tid, m in (econ.get("matches") or {}).items():
+        for tid, m in matches.items():
+            if not m.get("iso3"):
+                continue
             kind = "worldbank" if m["src"] == "wb" else "imfdm"
             e = {"kind": kind, "ind": m["ind"], "iso3": m["iso3"], "name": m.get("desc"), "rule": "B",
                  "why": "%s: %s %s for %s, %s value %s equals TradingView's %s" % (
                      m.get("desc"), "World Bank" if kind == "worldbank" else "IMF DataMapper", m["ind"], m["iso3"],
                      m["year"], m["value"], m["tv"])}
             if kind == "imfdm":
-                e["through"] = str(m["year"])
+                e["through"] = last_actual
             amap[tid] = e
             n_econ += 1
         r.kv(econ_pairs=n_econ, map_size=len(amap))
