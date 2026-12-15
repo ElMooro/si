@@ -77,7 +77,7 @@
   function fmtUsd(v) {
     if (!isNum(v)) return "–";
     var a = Math.abs(v), s = v < 0 ? "−" : "";
-    return s + (a >= 1e9 ? "$" + (a / 1e9).toFixed(2) + "bn" : a >= 1e6 ? "$" + (a / 1e6).toFixed(1) + "m" : "$" + group(a));
+    return s + (a >= 1e9 ? "$" + (a / 1e9).toFixed(2) + "bn" : a >= 1e6 ? "$" + (a / 1e6).toFixed(1) + "m" : a >= 1e4 ? "$" + (a / 1e3).toFixed(0) + "k" : "$" + group(a));
   }
   function fmtPct(p, signed) { if (!isNum(p)) return "–"; var a = Math.abs(p), t = (a >= 100 ? group(a) : a >= 10 ? a.toFixed(0) : a.toFixed(1)) + "%"; return (p < 0 ? "−" : signed && p > 0 ? "+" : "") + t; }
 
