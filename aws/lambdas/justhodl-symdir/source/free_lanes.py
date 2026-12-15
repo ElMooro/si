@@ -31,6 +31,11 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
             Only ids listed in data/warm/free-lanes/alias-map.json, which ops 7987 builds from pairs whose latest
             value equals TradingView's own latest value (and, for markets, whose names agree); never by name alone.
+  indexbreadth  (v1.5, 2026-12-15) INDEX:<code><window> "<index> Stocks Above <N>-Day Average" for the S&P 500 and its
+            sectors, S&P 100 / 400 / 600, Nasdaq 100, Dow, Russell 1000 / 2000 / 3000 and S&P 500 Value / Growth / ESG,
+            from justhodl-index-breadth's files (data/warm/free-lanes/index-breadth/<ID>.json): JustHodl's count over
+            today's members and the Polygon end-of-day bank, labelled as such.  Also INDEX:MNTH / MOTH / MPTH, the
+            all-US percent above the 200-day average one session, one week and one month back (INDEX:MMTH shifted).
 
 Every lane returns None when it has nothing, so the caller moves on to its next source.
 """
@@ -44,7 +49,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v1.4"
+VERSION = "free-lanes.v1.5"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -64,6 +69,17 @@ BREADTH = {
     "INDEX:MMTH": ("PCT_ABOVE_200DMA", 1.0, "Percent of US stocks above their 200-day average (JustHodl count)"),
     "INDEX:MMFI": ("PCT_ABOVE_50DMA", 1.0, "Percent of US stocks above their 50-day average (JustHodl count)"),
 }
+
+IB_ROOT = ROOT + "index-breadth/"
+_IB_ID = re.compile(r"^INDEX:[A-Z0-9]{2}(FD|TW|FI|OH|OF|TH)$")
+# TradingView's lagged copies of INDEX:MMTH: id -> (sessions back, label)
+MM_LAGS = {"INDEX:MNTH": (1, "previous session"), "INDEX:MOTH": (5, "one week earlier"), "INDEX:MPTH": (21, "one month earlier")}
+
+
+def _ib_key(tv_id):
+    t = (tv_id or "").upper()
+    return IB_ROOT + t.replace(":", "__") + ".json" if _IB_ID.match(t) else None
+
 
 # ---------------------------------------------------------------- coin metrics
 CM = "https://community-api.coinmetrics.io/v4/timeseries/asset-metrics"
@@ -189,7 +205,23 @@ OFFICIAL_YIELDS = {
 
 def handles(tv_id):
     t = (tv_id or "").upper()
-    return t in BREADTH or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t)) or bool(_alias_entry(t))
+    return t in BREADTH or t in MM_LAGS or bool(_ib_key(t) and _ib_known(t)) or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t)) or bool(_alias_entry(t))
+
+
+_IBS = {"t": 0.0, "ids": None}
+
+
+def _ib_known(tv_id):
+    """Ids justhodl-index-breadth wrote (its summary), reread every 10 minutes; ids it never wrote are not claimed."""
+    if _IBS["ids"] is None or time.time() - _IBS["t"] > 600:
+        try:
+            import boto3
+            o = boto3.client("s3").get_object(Bucket=os.environ.get("S3_BUCKET", "justhodl-dashboard-live"), Key=ROOT + "index-breadth.json")
+            _IBS["ids"] = {str(k).upper() for k in (json.loads(o["Body"].read()).get("ids") or {})}
+        except Exception:  # noqa: BLE001
+            _IBS["ids"] = _IBS["ids"] or set()
+        _IBS["t"] = time.time()
+    return tv_id.upper() in _IBS["ids"]
 
 
 # ---------------------------------------------------------------- storage helpers
@@ -251,6 +283,40 @@ def breadth(s3, bucket, tv_id):
     out = _doc(_rows(pts), "JustHodl market internals, computed from every US stock's daily bar (Polygon grouped daily)",
                "JustHodl breadth", "market-internals:" + key,
                label + "; whole-US count by JustHodl's rules, close to but not the exchange's own figure")
+    out["name"] = label
+    return out
+
+
+def index_breadth(s3, bucket, tv_id):
+    key = _ib_key(tv_id)
+    if not key:
+        return None
+    doc, _ = _get(s3, bucket, key)
+    rows = [r for r in (doc or {}).get("ohlc") or [] if isinstance(r, list) and len(r) >= 5 and r[4] is not None]
+    if len(rows) < 20:
+        return None
+    out = _doc([[r[0], r[4], r[4], r[4], r[4], 0] for r in rows], doc.get("source") or "JustHodl index breadth",
+               "JustHodl breadth", "index-breadth:" + tv_id.upper(),
+               doc.get("reason") or "JustHodl count from today's members; tracks the vendor's figure but is not it")
+    out["name"] = doc.get("name") or tv_id
+    out["members"] = doc.get("members")
+    return out
+
+
+def mm_lag(s3, bucket, tv_id):
+    spec = MM_LAGS.get((tv_id or "").upper())
+    if not spec:
+        return None
+    n, when = spec
+    doc, _ = _get(s3, bucket, INTERNALS)
+    pts = sorted((k, float(v)) for k, v in (((doc or {}).get("series") or {}).get("PCT_ABOVE_200DMA") or {}).items() if v is not None)
+    if len(pts) < n + 8:
+        return None
+    lagged = [(pts[i][0], pts[i - n][1]) for i in range(n, len(pts))]
+    label = "Percent of US stocks above their 200-day average, %s (JustHodl count)" % when
+    out = _doc(_rows(lagged), "JustHodl market internals, computed from every US stock's daily bar (Polygon grouped daily)",
+               "JustHodl breadth", "market-internals:PCT_ABOVE_200DMA lag %d" % n,
+               "INDEX:MMTH's value %d session%s back on each date; whole-US count by JustHodl's rules" % (n, "" if n == 1 else "s"))
     out["name"] = label
     return out
 
@@ -627,6 +693,12 @@ def bars(s3, bucket, tv_id):
     t = (tv_id or "").upper()
     if t in BREADTH:
         return breadth(s3, bucket, t)
+    if t in MM_LAGS:
+        return mm_lag(s3, bucket, t)
+    if _ib_key(t):
+        ib = index_breadth(s3, bucket, t)
+        if ib:
+            return ib
     if _finra_symbol(t):
         return finra_short(s3, bucket, t)
     if _cm_parts(t):
