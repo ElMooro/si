@@ -25,6 +25,10 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             the World Bank or the IMF's DataMapper (ECONOMICS:AFUR -> World Bank SL.UEM.TOTL.NE.ZS for AFG).
             v1.3: a monthly or quarterly IMF series from symdir's reviewed IMF catalogue, read through
             imf_series (ECONOMICS:ALINTR -> MFS_IR ALB policy rate), added by ops 7990 from ops 7988's matches.
+            v1.4 (ops 7999): China index provider CSI's own daily closes by official index code (SSE:000300 ->
+            CSI 000300), Canada's, Australia's and Japan's 2-year government yields from the Bank of Canada, the
+            Reserve Bank of Australia (updated weekly) and Japan's Ministry of Finance, and IMF World Economic
+            Outlook figures from the IMF's SDMX service (WEO vintage named in the entry).
             Only ids listed in data/warm/free-lanes/alias-map.json, which ops 7987 builds from pairs whose latest
             value equals TradingView's own latest value (and, for markets, whose names agree); never by name alone.
 
@@ -40,7 +44,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v1.3"
+VERSION = "free-lanes.v1.4"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -165,7 +169,22 @@ def _alias_entry(tv_id):
         except Exception:  # noqa: BLE001
             return None
         return e
+    if k == "csi" and re.match(r"^[0-9A-Z]{6}$", str(e.get("code") or "")):
+        return e
+    if k in ("boc", "rba", "mof") and str(e.get("series") or "") in OFFICIAL_YIELDS.get(k, {}):
+        return e
+    if k == "weo" and re.match(r"^IMF\.RES,WEO_20\d\d_(APR|OCT)_VINTAGE,1\.0\.0$", str(e.get("flow") or "")) and \
+            re.match(r"^[A-Z]{3}$", str(e.get("iso3") or "")) and re.match(r"^[A-Z_]{2,30}$", str(e.get("ind") or "")):
+        return e
     return None
+
+
+# official 2-year yields: source -> series -> (csv url or api, column, label)
+OFFICIAL_YIELDS = {
+    "boc": {"BD.CDN.2YR.DQ.YLD": "Bank of Canada 2-year benchmark bond yield"},
+    "rba": {"FCMYGBAG2D": "Reserve Bank of Australia 2-year government bond yield (table F2, updated weekly)"},
+    "mof": {"2Y": "Japan Ministry of Finance 2-year JGB yield"},
+}
 
 
 def handles(tv_id):
@@ -194,6 +213,12 @@ def _put(s3, bucket, key, doc):
 
 def _http(url, timeout=40):
     req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=timeout) as h:
+        return h.status, h.read()
+
+
+def _http_h(url, headers, timeout=40):
+    req = urllib.request.Request(url, headers=dict(UA, **headers))
     with urllib.request.urlopen(req, timeout=timeout) as h:
         return h.status, h.read()
 
@@ -474,8 +499,72 @@ def _alias_fetch(e, s3=None, bucket=None):
     if k == "fmp":
         import fmp_lane                                           # Khalid's FMP plan, same index under FMP's code
         return fmp_lane.history(e["symbol"])
+    if k == "csi":
+        st, raw = _http_h("https://www.csindex.com.cn/csindex-home/perf/index-perf?indexCode=%s&startDate=20050101&endDate=%s"
+                          % (e["code"], datetime.now(timezone.utc).strftime("%Y%m%d")), {"Referer": "https://www.csindex.com.cn/"}, 60)
+        out = {}
+        for b in json.loads(raw).get("data") or []:
+            try:
+                td = str(b["tradeDate"])
+                d = "%s-%s-%s" % (td[:4], td[4:6], td[6:8])
+                c = float(b["close"])
+                o = float(b.get("open") or c)
+                h = float(b.get("high") or c)
+                lo = float(b.get("low") or c)
+            except (KeyError, TypeError, ValueError):
+                continue
+            if c > 0:
+                v = b.get("tradingVol")
+                out[d] = [d, o, max(h, o, c), min(lo, o, c), c, float(v) if isinstance(v, (int, float)) else 0]
+        return [out[d] for d in sorted(out)]
     pts = []
-    if k == "worldbank":
+    if k == "boc":
+        st, raw = _http("https://www.bankofcanada.ca/valet/observations/%s/json?start_date=2000-01-01" % e["series"], timeout=60)
+        for o in json.loads(raw).get("observations") or []:
+            v = (o.get(e["series"]) or {}).get("v")
+            if v not in (None, ""):
+                pts.append((o["d"], float(v)))
+    elif k == "rba":
+        import csv
+        import io
+        st, raw = _http("https://www.rba.gov.au/statistics/tables/csv/f2-data.csv", timeout=60)
+        lines = list(csv.reader(io.StringIO(raw.decode("utf-8-sig", "replace"))))
+        sid = next((l for l in lines if l and l[0] == "Series ID"), [])
+        if e["series"] in sid:
+            c = sid.index(e["series"])
+            for l in lines:
+                if len(l) > c and re.match(r"\d{2}-[A-Za-z]{3}-\d{4}$", l[0] or "") and l[c].strip():
+                    pts.append((datetime.strptime(l[0], "%d-%b-%Y").strftime("%Y-%m-%d"), float(l[c])))
+    elif k == "mof":
+        import csv
+        import io
+        seen = {}
+        for url in ("https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/historical/jgbcme_all.csv",
+                    "https://www.mof.go.jp/english/policy/jgbs/reference/interest_rate/jgbcme.csv"):
+            st, raw = _http(url, timeout=90)
+            lines = list(csv.reader(io.StringIO(raw.decode("latin-1", "replace"))))
+            hdr = next((l for l in lines if l and l[0] == "Date"), None)
+            if not hdr or e["series"] not in hdr:
+                continue
+            c = hdr.index(e["series"])
+            for l in lines:
+                if l and re.match(r"\d{4}/\d{1,2}/\d{1,2}$", l[0]) and len(l) > c and l[c].strip() not in ("", "-"):
+                    y, m, d = l[0].split("/")
+                    seen["%s-%02d-%02d" % (y, int(m), int(d))] = float(l[c])
+        pts = list(seen.items())
+    elif k == "weo":
+        st, raw = _http("https://api.imf.org/external/sdmx/2.1/data/%s/%s.%s.A" % (e["flow"], e["iso3"], e["ind"]), timeout=60)
+        ys = {}
+        for m in re.finditer(rb'TIME_PERIOD="(\d{4})[^"]*"[^>]*?OBS_VALUE="([-0-9.Ee+]+)"', raw):
+            ys[m.group(1).decode()] = float(m.group(2))
+        if not ys:
+            for m in re.finditer(rb'OBS_VALUE="([-0-9.Ee+]+)"[^>]*?TIME_PERIOD="(\d{4})', raw):
+                ys[m.group(2).decode()] = float(m.group(1))
+        through = str(e.get("through") or "")
+        for y, x in ys.items():
+            if not through or y <= through:                       # the WEO carries forecasts; keep reported years
+                pts.append(("%s-01-01" % y, x))
+    elif k == "worldbank":
         st, raw = _http("https://api.worldbank.org/v2/country/%s/indicator/%s?format=json&per_page=20000"
                         % (e["iso3"], e["ind"]), timeout=40)
         j = json.loads(raw)
@@ -519,10 +608,16 @@ def alias_lane(s3, bucket, tv_id):
              "fmp": "FMP daily history (%s)" % e.get("symbol"),
              "worldbank": "World Bank %s, %s" % (e.get("ind"), e.get("iso3")),
              "imfdm": "IMF DataMapper %s, %s" % (e.get("ind"), e.get("iso3")),
-             "imf": "IMF %s" % e.get("key")}[e["kind"]]
-    symbol = e.get("symbol") or e.get("key") or "%s:%s" % (e.get("ind"), e.get("iso3"))
+             "imf": "IMF %s" % e.get("key"),
+             "csi": "China Securities Index Co. daily closes, index %s" % e.get("code"),
+             "boc": OFFICIAL_YIELDS["boc"].get(e.get("series"), ""),
+             "rba": OFFICIAL_YIELDS["rba"].get(e.get("series"), ""),
+             "mof": OFFICIAL_YIELDS["mof"].get(e.get("series"), ""),
+             "weo": "IMF World Economic Outlook %s, %s, %s" % ((str(e.get("flow", "")) + ",,").split(",")[1].replace("_VINTAGE", "").replace("WEO_", ""), e.get("ind"), e.get("iso3"))}[e["kind"]]
+    symbol = e.get("symbol") or e.get("key") or e.get("code") or e.get("series") or "%s:%s" % (e.get("ind"), e.get("iso3"))
     out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
-               {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF"}[e["kind"]],
+               {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF", "csi": "CSI",
+                "boc": "Bank of Canada", "rba": "RBA", "mof": "Japan MOF", "weo": "IMF"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
     out["name"] = e.get("name") or symbol
     return out

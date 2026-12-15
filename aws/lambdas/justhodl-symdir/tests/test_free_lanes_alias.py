@@ -86,3 +86,68 @@ class AliasImf(AliasLane):
         self.assertEqual(out["ohlc"][-1][4], 2.5)
         self.assertEqual(out["provider"], "IMF")
         self.assertEqual(out["name"], "Albania Interest Rate")
+
+
+class AliasOfficial(unittest.TestCase):
+    """v1.4: CSI index closes by code, official 2-year yields, IMF WEO by vintage."""
+
+    def setUp(self):
+        free_lanes._AM.update({"t": time.time(), "map": {
+            "SSE:000300": {"kind": "csi", "code": "000300", "name": "CSI 300"},
+            "TVC:CA02Y": {"kind": "boc", "series": "BD.CDN.2YR.DQ.YLD"},
+            "TVC:AU02Y": {"kind": "rba", "series": "FCMYGBAG2D"},
+            "TVC:JP02Y": {"kind": "mof", "series": "2Y"},
+            "ECONOMICS:NZGDG": {"kind": "weo", "flow": "IMF.RES,WEO_2026_APR_VINTAGE,1.0.0", "iso3": "NZL",
+                                "ind": "GGXWDG_NGDP", "through": "2025"},
+            "BAD:CSI": {"kind": "csi", "code": "../x"},
+            "BAD:BOC": {"kind": "boc", "series": "SOMETHING.ELSE"},
+            "BAD:WEO": {"kind": "weo", "flow": "OTHER,FLOW,1.0", "iso3": "NZL", "ind": "X"}}})
+
+    def test_validation(self):
+        for t in ("SSE:000300", "TVC:CA02Y", "TVC:AU02Y", "TVC:JP02Y", "ECONOMICS:NZGDG"):
+            self.assertTrue(free_lanes.handles(t), t)
+        for t in ("BAD:CSI", "BAD:BOC", "BAD:WEO"):
+            self.assertFalse(free_lanes.handles(t), t)
+
+    def test_csi_rows(self):
+        data = {"data": [{"tradeDate": "202612%02d" % d, "open": 3900 + d, "high": 3950 + d, "low": 3890 + d,
+                          "close": 3920.5 + d, "tradingVol": 100} for d in range(1, 11)]}
+        with patch.object(free_lanes, "_http_h", return_value=(200, json.dumps(data).encode())) as h:
+            out = free_lanes.bars(FakeS3(), "b", "SSE:000300")
+        self.assertIn("indexCode=000300", h.call_args[0][0])
+        self.assertEqual(out["ohlc"][0], ["2026-12-01", 3901.0, 3951.0, 3891.0, 3921.5, 100.0])
+        self.assertEqual(out["provider"], "CSI")
+        self.assertEqual(out["name"], "CSI 300")
+
+    def test_boc_rows(self):
+        obs = {"observations": [{"d": "2026-11-%02d" % d, "BD.CDN.2YR.DQ.YLD": {"v": "3.%02d" % d}} for d in range(1, 11)]}
+        with patch.object(free_lanes, "_http", return_value=(200, json.dumps(obs).encode())):
+            out = free_lanes.bars(FakeS3(), "b", "TVC:CA02Y")
+        self.assertEqual(out["ohlc"][-1][4], 3.10)
+        self.assertEqual(out["provider"], "Bank of Canada")
+
+    def test_rba_rows(self):
+        lines = ["F2 CAPITAL MARKET YIELDS", "Series ID,FCMYGBAG2D,FCMYGBAG3D"] + \
+                ["%02d-Dec-2026,4.5%d,4.4" % (d, d) for d in range(1, 10)] + ["10-Dec-2026,,4.4"]
+        with patch.object(free_lanes, "_http", return_value=(200, "\n".join(lines).encode())):
+            out = free_lanes.bars(FakeS3(), "b", "TVC:AU02Y")
+        self.assertEqual(len(out["ohlc"]), 9)
+        self.assertEqual(out["ohlc"][-1][:2], ["2026-12-09", 4.59])
+        self.assertEqual(out["provider"], "RBA")
+
+    def test_mof_rows(self):
+        lines = ["Interest Rate", "Date,1Y,2Y,3Y"] + ["2026/12/%d,1.1,1.8%d,1.9" % (d, d) for d in range(1, 11)] + ["2026/12/11,1.1,-,1.9"]
+        with patch.object(free_lanes, "_http", return_value=(200, "\n".join(lines).encode())):
+            out = free_lanes.bars(FakeS3(), "b", "TVC:JP02Y")
+        self.assertEqual(out["ohlc"][0][:2], ["2026-12-01", 1.81])
+        self.assertEqual(len(out["ohlc"]), 10)
+        self.assertEqual(out["provider"], "Japan MOF")
+
+    def test_weo_cut_at_through(self):
+        xml = "".join('<Obs TIME_PERIOD="%d" OBS_VALUE="%s"/>' % (y, 40 + y - 2010) for y in range(2010, 2031))
+        with patch.object(free_lanes, "_http", return_value=(200, xml.encode())) as h:
+            out = free_lanes.bars(FakeS3(), "b", "ECONOMICS:NZGDG")
+        self.assertIn("WEO_2026_APR_VINTAGE", h.call_args[0][0])
+        self.assertEqual(out["ohlc"][-1][:2], ["2025-01-01", 55.0])
+        self.assertEqual(out["provider"], "IMF")
+        self.assertIn("2026_APR", out["source"])
