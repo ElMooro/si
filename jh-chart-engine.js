@@ -5020,7 +5020,7 @@ else if(o.id==="rvol"){
         var dash=z.dash && z.dash!=="0"?z.dash:"";
         var wln=z.w||(z.kind==="tgt"?1.35:1);
         parts.push(ln(a.x, a.y, b.x, b.y, z.color||"#787b86", wln, dash));
-        if(z.lab){
+        if(z.lab && !(pack===lastPatPack && b.x<0)){
           var lx=Math.min(Math.max(b.x+4, 8), (w||800)-56);
           var ly=b.y+(z.kind==="tgt"?-4:-3);
           parts.push(tx(lx, ly, z.color||"#787b86", z.lab));
@@ -5036,7 +5036,7 @@ else if(o.id==="rvol"){
         if(p1) parts.push(tx(p1.x-8, p1.y+12, z.color||UP, "W"));
       });
     });
-    if(packs.indexOf(lastPatPack)>=0 && lastPatPack.live && lastPatPack.live.length) parts.push(tx(8,(h||0)-30,"#26c6da","Patterns now: "+lastPatPack.live.slice(0,3).map(function(x){ return x.text; }).join(" · ")));
+    if(packs.indexOf(lastPatPack)>=0 && (w||0)>=700 && lastPatPack.live && lastPatPack.live.length) parts.push(tx(Math.max(230,Math.round((w||800)*0.3)),16,"#26c6da","Patterns now: "+lastPatPack.live.slice(0,3).map(function(x){ return x.text; }).join(" · ")));
     svg.innerHTML=parts.join("");
   }
 

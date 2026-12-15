@@ -75,7 +75,7 @@ test('the engine draws pattern outlines and chart.html asks for v4; the ledger t
   const ENGINE = read('jh-chart-engine.js'), HTML = read('chart.html');
   assert.ok(ENGINE.includes('if(z.kind==="poly"){'));
   assert.ok(HTML.includes('<script src="/jh-chart-patterns.js?v=4"></script>'));
-  assert.ok(HTML.includes('&sig=20261215&pat=20261215&'));
+  assert.ok(HTML.includes('&sig=20261215&pat=20261215b&'));
   for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
     assert.equal(sha(raw), LAYER[f].after, f);
     assert.equal(sha(ledger.peelChartPatterns(raw, f)), LAYER[f].before, f);
