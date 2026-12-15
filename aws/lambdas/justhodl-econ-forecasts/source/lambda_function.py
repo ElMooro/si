@@ -15,7 +15,6 @@ data/econ-forecasts/history.json (gzipped) and data/econ-forecasts/_state.json. 
 """
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 import gzip
 import json
@@ -27,12 +26,14 @@ import urllib.request
 import ef_core as C
 
 ENGINE = "justhodl-econ-forecasts"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/econ-forecasts.json"
 HIST = "data/econ-forecasts/history.json"
 STATE = "data/econ-forecasts/_state.json"
-UA = "JustHodl.AI econ-forecasts/1.0 (personal research)"
+UA = "justhodl-econ-forecasts/1.0 (+https://justhodl.ai)"
+IMF_KEPT = "data/econ-forecasts/_imf/"
+WAREHOUSE = "data/world-data/imf/"
 IMF = "https://www.imf.org/external/datamapper/api/v1/"
 SPF = "https://www.philadelphiafed.org/-/media/frbp/assets/surveys-and-data/survey-of-professional-forecasters/historical-data/"
 SPF_PROB = ("prob.xlsx", "meanProb.xlsx", "Prob.xlsx")
@@ -57,7 +58,7 @@ def http(url, timeout=60, tries=3):
     last = None
     for k in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
             with urllib.request.urlopen(req, timeout=timeout) as resp:
                 return resp.read()
         except Exception as e:  # noqa: BLE001
@@ -92,30 +93,77 @@ def fred(key, sid, **params):
     return d.get("observations") or []
 
 
-def read_imf(notes):
-    inds = [i for i, _, _ in C.IMF_INDICATORS] + [C.SIZE_IND]
+def _imf_live_or_kept(client, name, status, notes):
+    """IMF DataMapper JSON for an indicator or a list, fetched one at a time (the IMF's front door refuses bursts); a good
+    answer is kept in S3, and the kept copy is used when the IMF does not answer"""
+    try:
+        raw = http(IMF + name, timeout=60, tries=2)
+        d = json.loads(raw)
+        if not isinstance(d, dict) or not (d.get("values") or d.get(name)):
+            raise ValueError("empty answer")
+        client.put_object(Bucket=BUCKET, Key=IMF_KEPT + name + ".json.gz", Body=gzip.compress(raw), ContentType="application/json")
+        status[name] = "live"
+        return d
+    except Exception as e:  # noqa: BLE001
+        why = "HTTP %s" % e.code if hasattr(e, "code") else type(e).__name__
+        d = get_json(client, IMF_KEPT + name + ".json.gz")
+        status[name] = ("kept copy (IMF %s)" % why) if d else ("missing (IMF %s)" % why)
+        if not d:
+            notes.append("IMF %s not read (%s) and no kept copy" % (name, why))
+        return d or {}
 
-    def one(ind):
-        try:
-            return ind, (json.loads(http(IMF + ind)).get("values") or {}).get(ind) or {}
-        except Exception as e:  # noqa: BLE001
-            notes.append("IMF %s not read (%s)" % (ind, type(e).__name__))
-            return ind, {}
-    with ThreadPoolExecutor(max_workers=4) as ex:
-        vals = dict(ex.map(one, inds))
+
+def read_warehouse(client, inds, notes):
+    """the IMF outlook kept in this system's world-data warehouse, used only when neither the IMF nor a kept copy answers"""
+    vals, labels, groups, vintage = {}, {}, set(), None
+    for ind in inds:
+        d = get_json(client, WAREHOUSE + ind + ".json")
+        if not d:
+            continue
+        vintage = vintage or d.get("updated")
+        per = [str(p) for p in d.get("periods") or []]
+        out = {}
+        for src, is_group in ((d.get("rows") or {}, False), (d.get("others") or {}, True)):
+            for a, vs in src.items():
+                s = {p: v for p, v in zip(per, vs) if v is not None}
+                if s:
+                    out[a] = s
+                    if is_group:
+                        groups.add(a)
+        vals[ind] = out
+        labels.update(d.get("names") or {})
+    ue = get_json(client, "data/unemployment.json") or {}
+    for w in ue.get("world") or []:
+        if w.get("iso") and w.get("name") and not w.get("aggregate"):
+            labels.setdefault(w["iso"], w["name"])
+    if vals:
+        notes.append("the IMF did not answer; showing the IMF outlook of %s kept in this system" % vintage)
+    return vals, labels, groups, vintage
+
+
+def read_imf(client, notes):
+    inds = [i for i, _, _ in C.IMF_INDICATORS] + [C.SIZE_IND]
+    status, vals = {}, {}
+    for ind in inds:
+        vals[ind] = (_imf_live_or_kept(client, ind, status, notes).get("values") or {}).get(ind) or {}
+        time.sleep(0.5)
     labels, groups = {}, set()
     for meta in ("countries", "groups", "regions"):
-        try:
-            d = json.loads(http(IMF + meta)).get(meta) or {}
-        except Exception:  # noqa: BLE001
-            d = {}
+        d = _imf_live_or_kept(client, meta, status, notes).get(meta) or {}
+        time.sleep(0.5)
         for k, v in d.items():
             if isinstance(v, dict) and v.get("label"):
                 labels.setdefault(k, v["label"])
                 if meta != "countries":
                     groups.add(k)
+    source = {"kind": "imf", "status": status}
+    if not any(vals.get(i) for i, _, _ in C.IMF_INDICATORS) or not labels:
+        w_vals, w_labels, w_groups, vintage = read_warehouse(client, inds, notes)
+        if w_vals:
+            vals, labels, groups = w_vals, w_labels, w_groups
+            source = {"kind": "warehouse", "status": status, "outlook": vintage}
     size = vals.pop(C.SIZE_IND, {})
-    return vals, labels, groups, size
+    return vals, labels, groups, size, source
 
 
 def build_sep(key, notes):
@@ -196,9 +244,10 @@ def lambda_handler(event=None, context=None):
     notes = []
     hist_old = get_json(client, HIST) or {}
     vint = hist_old.get("vintages") or []
-    vals, labels, groups, size = read_imf(notes)
+    vals, labels, groups, size, imf_src = read_imf(client, notes)
     snap = C.snapshot(C.imf_rows(vals, labels, groups, size, year), year)
-    if snap and (not vint or C.changed_share(vint[-1]["values"], snap) > 0.05):
+    # only the IMF's own answers count as an outlook; the warehouse copy may be an older one
+    if snap and imf_src["kind"] == "imf" and (not vint or C.changed_share(vint[-1]["values"], snap) > 0.05):
         vint.append({"first_seen": now.strftime("%Y-%m-%d"), "values": snap})
         vint = vint[-8:]
     prior = vint[-2]["values"] if len(vint) >= 2 else None
@@ -210,7 +259,8 @@ def lambda_handler(event=None, context=None):
         "engine": ENGINE, "version": VERSION, "generated": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "year": year,
         "imf": {"indicators": [{"id": i, "label": l, "unit": u} for i, l, u in C.IMF_INDICATORS], "rows": rows,
                 "vintage_first_seen": vint[-1]["first_seen"] if vint else None,
-                "prior_vintage_first_seen": vint[-2]["first_seen"] if len(vint) >= 2 else None},
+                "prior_vintage_first_seen": vint[-2]["first_seen"] if len(vint) >= 2 else None,
+                "source": imf_src},
         "fed": sep, "spf": spf,
         "notes": [
             "IMF figures for %d onward are forecasts; %d may still be an estimate. The IMF publishes a new outlook each April and October, "
@@ -221,6 +271,6 @@ def lambda_handler(event=None, context=None):
         "sources": SOURCES,
     }
     put_json(client, DOC, doc)
-    put_json(client, HIST, {"engine": ENGINE, "generated": doc["generated"], "series": C.history_series(vals), "vintages": vint}, gz=True)
+    put_json(client, HIST, {"engine": ENGINE, "generated": doc["generated"], "series": C.history_series(vals) or hist_old.get("series") or {}, "vintages": vint}, gz=True)
     put_json(client, STATE, {"at": doc["generated"], "rows": len(rows), "notes": notes, "elapsed": round(time.time() - t0, 1)})
     return {"ok": True, "rows": len(rows), "notes": notes, "elapsed": round(time.time() - t0, 1)}

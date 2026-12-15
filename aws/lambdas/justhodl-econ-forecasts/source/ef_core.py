@@ -54,7 +54,7 @@ def order_areas(values_by_ind, labels, groups, size, year):
     def gi(a):
         lab = glab.get(a, "")
         for i, g in enumerate(GROUP_ORDER):
-            if lab == g or lab.startswith(g + " "):
+            if lab == g or lab.startswith(g + " ") or lab.endswith("(%s)" % g):
                 return i
         return None
     first = ["USA"] if "USA" in areas else []
