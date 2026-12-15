@@ -6196,6 +6196,13 @@
    "sha256": "e247fd37746d47b690a54d013a2ecc3799b7ba255980bda09b8a6e0950bcb7ce",
    "status": "success"
   },
+  "aws/ops/pending/ops_8014_chart_pattern_targets_live_proof.py": {
+   "commit": "103405903d9419908b36555e0baa5b68ff207707",
+   "recorded_at": "2026-12-15T23:39:31Z",
+   "run_id": "49673106839",
+   "sha256": "1c3503896bb1bcd3d59e20d1b9b32fcb0ea269f2b41bc9ff8d2d1a371f0e752d",
+   "status": "failure"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
