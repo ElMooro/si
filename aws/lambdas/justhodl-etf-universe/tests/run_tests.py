@@ -336,6 +336,16 @@ def test_a_whole_funds_file_is_scaled_to_the_etf_and_same_named_bond_lines_are_n
     assert "B.share_class_part(d, f[\"aum\"])" in src and "scaled(x.get(\"q\"))" in src and "scaled(x.get(\"mv\"))" in src
 
 
+
+def test_every_line_is_kept_for_the_holdings_desk_largest_weight_first():
+    rows = [{"t": "AAA", "n": "A co", "w": 1.0, "q": 10.0, "mv": 100.0, "c": "US stocks", "us": True},
+            {"t": "BBB", "n": "B co", "w": 5.0, "q": 3.0, "mv": 500.0, "c": "US stocks", "us": True},
+            {"t": "RO", "n": "Roche", "w": 2.0, "q": 1.0, "mv": 200.0, "c": "Foreign stocks", "us": False}]
+    out = B.all_rows(rows)
+    assert [r[0] for r in out] == ["BBB", None, "AAA"]                       # a namesake abroad carries no US ticker
+    assert out[1][1] == "Roche (RO)" and out[1][5] == "Foreign stocks" and out[1][6] == 0 and out[1][7] == "RO"
+    assert len(B.all_rows(rows, cap=2)) == 2 and B.all_rows(rows, cap=2)[0][0] == "BBB"
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:

@@ -370,6 +370,7 @@ def build(event, log, generated):
             if prev and prev.get("q") and part < 1.0:
                 prev = dict(prev, q={k: [v[0] * part if v and v[0] is not None else None] + list(v[1:]) for k, v in prev["q"].items()})
             h_asof, h_src, chg = d.get("as_of"), d.get("source"), B.changes(rows, prev)
+            h_prev = {"as_of": prev.get("as_of"), "q": {k: v[0] for k, v in prev["q"].items() if v and v[0] is not None}} if prev and prev.get("q") else None
         elif t in hold:
             rows = [{"t": a, "n": n, "w": w, "q": q, "mv": mv} for a, n, w, q, mv in hold[t][0]]
             for r in rows:                                              # FMP's file says nothing of a line but its worth: a bond's par beside the issuer's ticker is told by that
@@ -386,9 +387,9 @@ def build(event, log, generated):
                         namesakes["FMP holdings file"] += 1
                 us = bool(a and a in meta and r.get("us", True))
                 r["c"] = B.line_class(r, us, bool(us and meta[a].get("etf")), muni)
-            h_asof, h_src, chg = hold[t][1], "FMP holdings file", None
+            h_asof, h_src, chg, h_prev = hold[t][1], "FMP holdings file", None, None
         else:
-            rows, h_asof, h_src, chg = [], None, None, None
+            rows, h_asof, h_src, chg, h_prev = [], None, None, None, None
         n_hold[h_src or "none"] += 1
         f["n_hold"] = len(rows)
         worth = B.held_assets(f["aum"], rows) if f["src"] == "fmp" else None
@@ -423,6 +424,10 @@ def build(event, log, generated):
                "mix_columns": ["what the lines are", "share_pct"], "mix": shares_by_class,
                "changes": chg}
         blobs["%s/f/%s.json" % (OUT, safe(t))] = pack(doc)
+        if rows:                                          # every line, for justhodl-etf-holdings (sectors, overlap, what changed): no identifier, as published
+            blobs[WARM + "holdings/%s.json.gz" % safe(t)] = pack({"schema": "etf-universe-lines.v1", "t": t, "as_of": h_asof, "source": h_src,
+                                                                  "columns": ["ticker", "name", "weight_pct", "shares", "value_usd", "class", "us", "key"],
+                                                                  "rows": B.all_rows(rows), "prev": h_prev}, gz=True)
     del hold
 
     stock_rows = []

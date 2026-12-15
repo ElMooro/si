@@ -26,12 +26,13 @@ import math
 import re
 
 SCHEMA = "etf-universe.v1"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 WINDOWS = (1, 5, 20, 60)
 STALE_DAYS = 6               # a fund whose newest day is older than this against the market's newest day is not ranked
 GAP_DAYS = 5                 # two ledger days further apart than this are not one session apart: no flow is made of them
 KEEP_DAYS = 130              # days of a fund's series published
 TOP_HOLDINGS, TOP_FUNDS = 100, 60
+ALL_LINES = 5000              # lines of a fund kept for the holdings desk
 
 
 ISSUER_WORDS = {"ishares": "iShares", "invesco": "Invesco", "proshares": "ProShares", "direxion": "Direxion", "state": "SSgA", "spdr": "SSgA", "vanguard": "Vanguard",
@@ -607,6 +608,15 @@ def held_assets(aum, rows):
 def top_rows(rows, n=TOP_HOLDINGS):
     """A fund's largest holdings [ticker, name, weight %, shares, market value], largest weight first."""
     return [[*shown(r), r.get("w"), r.get("q"), r.get("mv")] for r in heapq.nlargest(n, rows, key=lambda r: (r.get("w") or 0.0, r.get("mv") or 0.0))]
+
+
+def all_rows(rows, cap=ALL_LINES):
+    """Every line of a fund [ticker, name, weight %, shares, market value, what the line is, 1 if the US security its
+    ticker names, the key changes() compares two publications by], largest weight first, at most cap lines (a bond fund's tail of thousands of small lines is cut)."""
+    def r6(x):
+        return None if x is None else (round(x, 6) if abs(x) < 1e6 else round(x))
+    out = heapq.nlargest(cap, rows, key=lambda r: (r.get("w") or 0.0, r.get("mv") or 0.0)) if len(rows) > cap else sorted(rows, key=lambda r: -(r.get("w") or 0.0))
+    return [[*shown(r), r6(r.get("w")), r6(r.get("q")), r6(r.get("mv")), r.get("c"), 1 if r.get("us", True) and r.get("t") else 0, str(r.get("t") or r.get("n"))] for r in out]
 
 
 def share_class_part(doc, assets):
