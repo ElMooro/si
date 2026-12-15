@@ -41,13 +41,13 @@ def main():
     with report("ops_8007_breadth_inputs_probe") as r:
         for ds in ("sp500-constituent", "nasdaq-constituent", "dowjones-constituent", "historical-sp500-constituent",
                    "historical-nasdaq-constituent", "historical-dowjones-constituent"):
-            key = "data/warm/fmp-walker/%s/latest.json.gz" % ds
+            key = "data/warm/fmp/%s/latest.json.gz" % ds
             try:
                 rows = jget(key)
                 r.log("%s rows %d sample %s" % (ds, len(rows), json.dumps(rows[:2])[:400]))
             except Exception as e:  # noqa: BLE001
                 r.log("%s missing at %s (%s)" % (ds, key, type(e).__name__))
-        pre = s3.list_objects_v2(Bucket=B, Prefix="data/warm/fmp-walker/", Delimiter="/").get("CommonPrefixes", [])
+        pre = s3.list_objects_v2(Bucket=B, Prefix="data/warm/fmp/", Delimiter="/").get("CommonPrefixes", [])
         r.log("walker datasets (%d): %s" % (len(pre), [p["Prefix"].split("/")[-2] for p in pre if "constituent" in p["Prefix"] or "index" in p["Prefix"]]))
         for y in ("2019", "2021", "2023", "2024", "2025", "2026"):
             n, size, first, last = count("data/warm/fmp-bank/eod-bulk/%s/" % y)
