@@ -25,7 +25,7 @@ import urllib.request
 import cb_core as C
 
 ENGINE = "justhodl-central-banks"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/central-banks.json"
 HIST = "data/central-banks/history.json"
@@ -161,16 +161,18 @@ def lambda_handler(event=None, context=None):
     cpi_m = {a: C.month_end(obs) for a, obs in cpi.items()}
     weights = {a: ppp.get(C.BANKS[a][0]) for a in monthly}
     end = as_of[:7]
-    agg = C.aggregates(monthly, weights, cpi_m, C.months_between("1995-01", end))
+    skip = {(a, y) for a, obs in pol.items() if a in C.BANKS for y in C.noisy_years(C.moves(obs))}
+    agg = C.aggregates(monthly, weights, cpi_m, C.months_between("1995-01", end), skip)
     summ = C.summary(rows, agg)
 
     us = next((x for x in rows if x["area"] == "US"), None)
     if us and abs((us["rate"] * 8) - round(us["rate"] * 8)) < 1e-6 and round(us["rate"] * 8) % 2 == 1:
-        notes.append("For the Federal Reserve the BIS records the middle of its target range (%.3g%%)." % us["rate"])
+        notes.append("For the Federal Reserve the BIS records the middle of its target range (%s%%)." % us["rate"])
     notes.append("A move is any change in the rate the bank sets. Banks whose BIS series is a market rate that moves "
                   "most days are marked and their moves are not counted.")
     notes.append("A month counts as a hike when the rate ended it at least 0.04 points higher than the month before, "
-                  "and as a cut when it ended at least 0.04 points lower.")
+                  "and as a cut when it ended at least 0.04 points lower. Years in which a bank's BIS series changed more than "
+                  "24 times are left out of these counts, since the series was then a market rate.")
     notes.append("The real rate is the policy rate minus the change in consumer prices from a year before, from the "
                   "latest BIS month; the forward real rate takes off the IMF's inflation forecast for %s instead." % (str(ef_year + 1) if ef_year else "next year"))
     notes.append("The weighted world rate weighs each bank by the size of its economy today (IMF, purchasing power); "

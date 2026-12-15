@@ -64,3 +64,19 @@ def test_aggregates_counts_and_weights():
     assert s["lower_than_a_year_ago"] == 1 and s["higher_than_a_year_ago"] == 1 and s["same_as_a_year_ago"] == 1
     assert s["negative_real"] == 1 and s["with_real"] == 2
     assert "median_real_rate" not in s          # no month had five real rates
+
+
+def test_noisy_years_left_out_of_monthly_counts():
+    import cb_core as C
+    daily = []
+    v = 5.0
+    for m in range(1, 13):
+        for d in (3, 10, 17, 24):
+            v += 0.01 if d % 2 else -0.01
+            daily.append(("1999-%02d-%02d" % (m, d), round(v, 3)))
+    daily.append(("2000-03-01", 6.0))
+    assert C.noisy_years(C.moves(daily)) == {"1999"}
+    monthly = {"XX": {"1999-01": 5.0, "1999-02": 5.1, "2000-02": 5.0, "2000-03": 6.0}}
+    agg = C.aggregates(monthly, {}, {}, ["1999-02", "2000-03"], {("XX", "1999")})
+    assert agg[0][2] == 0 and agg[0][3] == 0
+    assert agg[1][2] == 1

@@ -148,6 +148,17 @@ def value_on(obs, d):
     return best
 
 
+YEAR_NOISY = 24     # more changes than this in one calendar year: that year the series behaved like a market rate
+
+
+def noisy_years(mv):
+    """Calendar years in which a series changed more often than a set rate does."""
+    count = {}
+    for d, _a, _b in mv:
+        count[d[:4]] = count.get(d[:4], 0) + 1
+    return {y for y, k in count.items() if k > YEAR_NOISY}
+
+
 def is_noisy(mv, as_of):
     since = (date.fromisoformat(as_of) - timedelta(days=730)).isoformat()
     return sum(1 for m in mv if m[0] >= since) > NOISY_MOVES
@@ -218,9 +229,11 @@ def order_rows(rows):
     return sorted(rows, key=key)
 
 
-def aggregates(monthly, weights, cpi_monthly, months):
+def aggregates(monthly, weights, cpi_monthly, months, skip=None):
     """Per month: banks with a rate, how many ended the month higher/lower than the month before and than a year
-    before, the economy-weighted average and the median rate, and the median real rate."""
+    before, the economy-weighted average and the median rate, and the median real rate. skip holds (area, year)
+    pairs whose month-to-month changes are left out of the hiking/cutting counts (years the series was a market rate)."""
+    skip = skip or set()
     out = []
     for ym in months:
         prev, ago = shift_month(ym, -1), shift_month(ym, -12)
@@ -237,7 +250,7 @@ def aggregates(monthly, weights, cpi_monthly, months):
                 wsum += w
                 wv += w * v
             p = ser.get(prev)
-            if p is not None:
+            if p is not None and (a, ym[:4]) not in skip:
                 if v - p >= MONTH_MIN:
                     up += 1
                 elif p - v >= MONTH_MIN:
