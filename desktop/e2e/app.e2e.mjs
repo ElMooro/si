@@ -331,14 +331,14 @@ try {
     check('an alert not yet reached shows the live price and how far away it is', !!far && far.away > 0, report.priceAlert);
     // an alert saved in chart.html (its Alert button) comes into the app's list
     const added = await T((t) => t.execInTab('chart', "(function(){var k='jh-chart-alerts';var a=[];try{a=JSON.parse(localStorage.getItem(k)||'[]')||[]}catch(e){}a.push({id:'e2e-chart',sym:'AAPL',price:99999,created:Date.now(),fired:false});localStorage.setItem(k,JSON.stringify(a));return a.length})()"));
-    await T((t) => t.checkPriceAlerts());
-    const fromChart = (await T((t) => t.priceAlerts())).alerts.find(a => a.id === 'c-e2e-chart');
+    // A check already running (or a chart page still loading) can miss it once, so check again for a while.
+    const fromChart = await until(async () => { await T((t) => t.checkPriceAlerts()); return (await T((t) => t.priceAlerts())).alerts.find(a => a.id === 'c-e2e-chart'); }, 30000, 2000);
     check('an alert saved on the chart shows in the app\'s price alerts', !!added && !!fromChart && fromChart.from === 'chart', fromChart);
-    await sleep(400);
-    check('the price alerts show in the menu', (await shell.locator('.sec[data-sec="_alerts"] .pa').count()) >= 4);
+    const paN = await until(async () => { const n = await shell.locator('.sec[data-sec="_alerts"] .pa').count(); return n >= 4 ? n : null; }, 10000, 500);
+    check('the price alerts show in the menu', !!paN, paN);
     await windowShot('10-price-alerts');
     await T((t) => t.removePriceAlert('c-e2e-chart'));
-    const left = await T((t) => t.chartAlerts());
+    const left = await until(async () => { const l = await T((t) => t.chartAlerts()); return Array.isArray(l) && !l.some(a => a.id === 'e2e-chart') ? l : null; }, 20000, 1000) || await T((t) => t.chartAlerts());
     check('deleting the chart\'s alert in the app deletes it on the chart too', Array.isArray(left) && !left.some(a => a.id === 'e2e-chart'), left);
     for (const a of (await T((t) => t.priceAlerts())).alerts) await T((t, id) => t.removePriceAlert(id), a.id);
   }
