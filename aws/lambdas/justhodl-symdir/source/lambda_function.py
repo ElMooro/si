@@ -2833,6 +2833,51 @@ def _fmp_result(sid, sym, name, fl):
     return out
 
 
+def _series_cache_topup(out, sym):
+    """A data/series-cache/ copy is the directory's own saved answer, not a market bank, and warehouse_routing reads it (and a
+    tv-bars universe bank, whose TradingView feed stopped in October) at any
+    age, so an id first answered by the free lanes or the FMP lane froze at that answer (TVC:GOLD stopped at 2026-12-11).
+    When its last bar is older than the last weekday, add the lanes' newer bars after that date, but only when the last 30
+    shared days agree (at least 10 of them, median close gap at most 1%); otherwise serve the saved copy as it is."""
+    ohlc = out.get("ohlc") or []
+    if not ohlc or not _bank_stale({"last_date": ohlc[-1][0]}, max_days=1):
+        return out
+    fl = _fmp_lane_bars(sym)
+    new = [list(r) for r in (fl or {}).get("ohlc") or [] if isinstance(r, (list, tuple)) and len(r) >= 5]
+    lane = {str(r[0])[:10]: r for r in new}
+    gaps = []
+    for r in ohlc[-30:]:
+        m = lane.get(r[0])
+        try:
+            if m and float(m[4]):
+                gaps.append(abs(float(r[4]) / float(m[4]) - 1))
+        except (TypeError, ValueError):
+            continue
+    gaps.sort()
+    if len(gaps) < 10 or gaps[len(gaps) // 2] > 0.01:
+        return out
+    last = ohlc[-1][0]
+    tail = []
+    for r in new:
+        try:
+            if str(r[0])[:10] > last:
+                tail.append([str(r[0])[:10]] + [float(v) for v in r[1:5]] + [float(r[5]) if len(r) > 5 and r[5] is not None else None])
+        except (TypeError, ValueError):
+            continue
+    if not tail:
+        return out
+    lane_src = fl.get("source") or "FMP daily history"
+    rows = ohlc + tail
+    keep = {k: v for k, v in out.items() if k not in ("id", "provider", "provider_name", "name", "unit", "freq", "source", "n", "first", "last", "obs", "as_of", "version", "ohlc", "bar_sources")}
+    res = _result(out["id"], out["provider"], [(r[0], r[4]) for r in rows], name=out.get("name"), unit=out.get("unit"), freq=out.get("freq"),
+                  source="%s, topped up from %s after %s" % (out.get("source"), lane_src, last), extra=keep)
+    res["ohlc"] = rows
+    if isinstance(out.get("bar_sources"), list) and len(out["bar_sources"]) == len(ohlc):
+        res["bar_sources"] = out["bar_sources"] + ["topup:" + lane_src] * len(tail)
+    res["topped_up"] = {"after": last, "rows": len(tail), "from": lane_src, "shared_days": len(gaps), "median_gap": round(gaps[len(gaps) // 2], 6)}
+    return res
+
+
 def r_tvsym(sid, sym, d):
     """'TVC:VIX' -> data/warm/tv-bars/universe/TVC__VIX.json.gz, banked on demand the first time.
     Symbols Khalid's dictionary already resolved to a warehouse provider (ECONOMICS:DEUR -> FRED:LRHUTTTTDEM156S)
@@ -2843,8 +2888,11 @@ def r_tvsym(sid, sym, d):
     from warehouse_routing import banked_ohlc
     banked = banked_ohlc(s3, BUCKET, sym)
     if not banked["warehouse_empty"]:
-        return _bars_result(sid, "tv", banked, name, "warehouse:"+banked["warehouse_key"],
-                            extra={"tv_symbol":sym,"last_modified":banked["last_modified"]})
+        out = _bars_result(sid, "tv", banked, name, "warehouse:"+banked["warehouse_key"],
+                           extra={"tv_symbol":sym,"last_modified":banked["last_modified"]})
+        if str(banked.get("warehouse_key") or "").startswith(("data/series-cache/", "data/warm/tv-bars/universe/")):
+            out = _series_cache_topup(out, sym)
+        return out
     # Existing bars are served at any age. Resolve known IDs before any
     # on-demand TV/Yahoo bank request, including when that resolution fails.
     doc = _tv_bank_doc(sym)

@@ -1,0 +1,19 @@
+{
+ "note": "2026-12-15: r_tvsym tops up a stale data/series-cache/ copy from the free lanes / FMP lane (spot gold froze at 2026-12-11).",
+ "changes": {
+  "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
+   "before_sha256": "e8074c78e7aba71635968ea78d5c704d6e40047064267bfeb06c16155233cfb1",
+   "after_sha256": "878a267a2d08024d3a6fe652ccee1b365f404b984b51a65d44ea07c2bbd90466",
+   "replacements": [
+    {
+     "before": "    if not banked[\"warehouse_empty\"]:\n        return _bars_result(sid, \"tv\", banked, name, \"warehouse:\"+banked[\"warehouse_key\"],\n                            extra={\"tv_symbol\":sym,\"last_modified\":banked[\"last_modified\"]})\n    # Existing bars are served at any age.",
+     "after": "    if not banked[\"warehouse_empty\"]:\n        out = _bars_result(sid, \"tv\", banked, name, \"warehouse:\"+banked[\"warehouse_key\"],\n                           extra={\"tv_symbol\":sym,\"last_modified\":banked[\"last_modified\"]})\n        if str(banked.get(\"warehouse_key\") or \"\").startswith((\"data/series-cache/\", \"data/warm/tv-bars/universe/\")):\n            out = _series_cache_topup(out, sym)\n        return out\n    # Existing bars are served at any age."
+    },
+    {
+     "before": "\n\ndef r_tvsym(sid, sym, d):",
+     "after": "\n\ndef _series_cache_topup(out, sym):\n    \"\"\"A data/series-cache/ copy is the directory's own saved answer, not a market bank, and warehouse_routing reads it (and a\n    tv-bars universe bank, whose TradingView feed stopped in October) at any\n    age, so an id first answered by the free lanes or the FMP lane froze at that answer (TVC:GOLD stopped at 2026-12-11).\n    When its last bar is older than the last weekday, add the lanes' newer bars after that date, but only when the last 30\n    shared days agree (at least 10 of them, median close gap at most 1%); otherwise serve the saved copy as it is.\"\"\"\n    ohlc = out.get(\"ohlc\") or []\n    if not ohlc or not _bank_stale({\"last_date\": ohlc[-1][0]}, max_days=1):\n        return out\n    fl = _fmp_lane_bars(sym)\n    new = [list(r) for r in (fl or {}).get(\"ohlc\") or [] if isinstance(r, (list, tuple)) and len(r) >= 5]\n    lane = {str(r[0])[:10]: r for r in new}\n    gaps = []\n    for r in ohlc[-30:]:\n        m = lane.get(r[0])\n        try:\n            if m and float(m[4]):\n                gaps.append(abs(float(r[4]) / float(m[4]) - 1))\n        except (TypeError, ValueError):\n            continue\n    gaps.sort()\n    if len(gaps) < 10 or gaps[len(gaps) // 2] > 0.01:\n        return out\n    last = ohlc[-1][0]\n    tail = []\n    for r in new:\n        try:\n            if str(r[0])[:10] > last:\n                tail.append([str(r[0])[:10]] + [float(v) for v in r[1:5]] + [float(r[5]) if len(r) > 5 and r[5] is not None else None])\n        except (TypeError, ValueError):\n            continue\n    if not tail:\n        return out\n    lane_src = fl.get(\"source\") or \"FMP daily history\"\n    rows = ohlc + tail\n    keep = {k: v for k, v in out.items() if k not in (\"id\", \"provider\", \"provider_name\", \"name\", \"unit\", \"freq\", \"source\", \"n\", \"first\", \"last\", \"obs\", \"as_of\", \"version\", \"ohlc\", \"bar_sources\")}\n    res = _result(out[\"id\"], out[\"provider\"], [(r[0], r[4]) for r in rows], name=out.get(\"name\"), unit=out.get(\"unit\"), freq=out.get(\"freq\"),\n                  source=\"%s, topped up from %s after %s\" % (out.get(\"source\"), lane_src, last), extra=keep)\n    res[\"ohlc\"] = rows\n    if isinstance(out.get(\"bar_sources\"), list) and len(out[\"bar_sources\"]) == len(ohlc):\n        res[\"bar_sources\"] = out[\"bar_sources\"] + [\"topup:\" + lane_src] * len(tail)\n    res[\"topped_up\"] = {\"after\": last, \"rows\": len(tail), \"from\": lane_src, \"shared_days\": len(gaps), \"median_gap\": round(gaps[len(gaps) // 2], 6)}\n    return res\n\n\ndef r_tvsym(sid, sym, d):"
+    }
+   ]
+  }
+ }
+}
