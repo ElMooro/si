@@ -1,59 +1,46 @@
-executing-against: f3ad8aec29e07915805655e7755bf9cc393f0159
-ops 7812 - the four new pro screens live (read only)
-── 1. the site serves the code and the documents ──
-[23:52:56] ✅ the site serves jh-pro-screens.js and the four pages
-[23:52:57] ✅ the commands TRAY MRR MOV IMAP EVTS WCRS FXC WFX are in the live command catalogue
-[23:52:57] data/asset-returns.json: as_of 2026-12-13, generated None
-[23:52:57] ✅ data/asset-returns.json is public
-[23:52:57] data/asset-returns/history.json: as_of 2026-12-13, generated None
-[23:52:57] ✅ data/asset-returns/history.json is public
-[23:52:58] data/fx-matrix.json: as_of 2026-12-13, generated None
-[23:52:58] ✅ data/fx-matrix.json is public
-[23:52:58] data/fx-matrix/history.json: as_of 2026-12-13, generated None
-[23:52:58] ✅ data/fx-matrix/history.json is public
-[23:52:59] data/index-movers.json: as_of 2026-12-11, generated None
-[23:52:59] ✅ data/index-movers.json is public
-[23:52:59] data/index-movers/history.json: as_of None, generated None
-[23:52:59] ✅ data/index-movers/history.json is public
-[23:53:00] data/corp-calendar.json: as_of None, generated None
-[23:53:00] ✅ data/corp-calendar.json is public
-[23:53:00] installing playwright
+executing-against: adcae776eb04fda60843a5187007f437a9d0ffa9
+[15:19:08] matched by last month: {"2025-09": 4, "2025-10": 3, "2025-11": 1, "2026-02": 2, "2026-05": 7, "2026-06": 2, "2026-08": 3, "2026-12": 1040}
+[15:19:08] ABQI -> NASDAQABQI 2009-06-08..2026-12-14 NASDAQ OMX American Bankers Association Community Bank
+[15:19:08] ASOXN -> NASDAQASOXN 2024-09-04..2026-12-14 PHLX US Artificial Intelligence Semiconductor Net Total Return Index
+[15:19:08] B3010GI -> NASDAQB3010GI 2000-01-03..2026-12-14 OMX Baltic Banks Gross Index
+[15:19:08] B3010PI -> NASDAQB3010PI 2000-01-03..2026-12-14 OMX Baltic Banks Price Index
+[15:19:08] B35GI -> NASDAQB35GI 2008-12-31..2026-12-14 OMX Baltic Real Estate Gross Index
+[15:19:08] B35PI -> NASDAQB35PI 2008-12-31..2026-12-14 OMX Baltic Real Estate Price Index
+[15:19:08] B4050GI -> NASDAQB4050GI 2001-09-28..2026-12-14 OMX Baltic Travel and Leisure Gross Index
+[15:19:08] B4050PI -> NASDAQB4050PI 2001-09-28..2026-12-14 OMX Baltic Travel and Leisure Price Index
+[15:19:08] B55PI -> NASDAQB55PI 2000-01-03..2026-12-14 OMX Baltic Basic Materials Price Index
+[15:19:08] BANK -> NASDAQBANK 2003-01-21..2026-12-14 Nasdaq Bank
+[15:19:08] BANKT -> NASDAQBANKT 2022-10-17..2026-12-14 Nasdaq Bank Total Return
+[15:19:08] BEWELLAUNR -> NASDAQBEWELLAUNR 2022-02-07..2026-12-03 Nasdaq Consumer Technical Association Global Digital Health Net Total 
+[15:19:08] BEWELLNR -> NASDAQBEWELLNR 2022-02-07..2026-12-03 Nasdaq Consumer Technical Association Global Digital Health Net Total 
+[15:19:08] CAGRN -> NASDAQCAGRN 2025-01-27..2026-12-14 Nasdaq A-Share Globalization Leaders Net Total Return Index
+[15:19:08] CAPEXA -> NASDAQCAPEXA 2014-11-24..2026-12-14 Nasdaq US CapEx Achievers Index
+[15:19:08] CAPEXAN -> NASDAQCAPEXAN 2014-11-24..2026-12-14 Nasdaq US CapEx Achievers Net Total Return Index
+[15:19:08] CAPEXAT -> NASDAQCAPEXAT 2014-11-24..2026-12-14 Nasdaq US CapEx Achievers Total Return Index
+[15:19:08] CHXN9000NX -> NASDAQCHXN9000NX 2020-11-04..2026-12-14 NASDAQ OMX China Technology Net Total Return
+[15:19:08] CLMTCHN -> NASDAQCLMTCHN 2023-01-16..2026-12-14 Nasdaq Consumer Technical Association Global Climate Technology Net To
+[15:19:08] COMPCADMH -> NASDAQCOMPCADMH 2018-01-08..2026-12-14 NASDAQ Composite Monthly Currency Hedged Canadaian Dollar
+[15:19:08] CPQNTR -> NASDAQCPQNTR 2017-02-06..2026-12-14 ISE Consumer Technical Association Cloud Computing Net Total Return In
+[15:19:08] CUSCELSNR -> NASDAQCUSCELSNR 2021-11-22..2025-09-05 Nasdaq Clean Edge Green Energy Custom Net Total Return Index
+[15:19:08] CX35GI -> NASDAQCX35GI 2000-01-03..2026-12-14 OMX Copenhagen Real Estate Gross Index
+[15:19:08] CX402030GI -> NASDAQCX402030GI 2000-01-03..2026-12-14 OMX Copenhagen Leisure Goods Gross Index
+[15:19:08] CX402030PI -> NASDAQCX402030PI 2000-01-03..2026-12-14 OMX Copenhagen Leisure Goods Price Index
+[15:19:08] CX4050GI -> NASDAQCX4050GI 2000-01-03..2026-12-14 OMX Copenhagen Travel and Leisure Gross Index
+[15:19:08] CX4050PI -> NASDAQCX4050PI 2000-01-03..2026-12-14 OMX Copenhagen Travel and Leisure Price Index
+[15:19:08] DATTR -> NASDAQDATTR 2005-09-16..2026-12-14 NASDAQ International Dividend Achievers Index TR
+[15:19:08] DRB -> NASDAQDRB 2006-12-20..2026-12-14 NASDAQ US BuyBack Achievers Index
+[15:19:08] DRBG -> NASDAQDRBG 2014-08-11..2026-12-14 NASDAQ Global BuyBack Achievers Index
+[15:19:08] DRBGN -> NASDAQDRBGN 2014-08-11..2026-12-14 NASDAQ Global BuyBack Achievers Net Total Return Index
+[15:19:08] DRBGT -> NASDAQDRBGT 2014-08-11..2026-12-14 NASDAQ Global BuyBack Achievers Total Return Index
+[15:19:08] DRBN -> NASDAQDRBN 2014-05-19..2026-12-14 NASDAQ US BuyBack Achievers Net Total Return Index
+[15:19:08] DRBNNR -> NASDAQDRBNNR 2014-05-19..2026-12-14 NASDAQ US BuyBack Achievers Notational Net Total
+[15:19:08] DRBTR -> NASDAQDRBTR 2006-12-20..2026-12-14 NASDAQ US BuyBack Achievers Index Total Return
+[15:19:08] DRBXUS -> NASDAQDRBXUS 2013-12-12..2026-12-14 NASDAQ International BuyBack Achievers Index
+[15:19:08] DRBXUSN -> NASDAQDRBXUSN 2013-12-12..2026-12-14 NASDAQ International BuyBack Achievers Net Total R
+[15:19:08] DRBXUST -> NASDAQDRBXUST 2013-12-12..2026-12-14 NASDAQ International BuyBack Achievers Total Return
+[15:19:08] DWACSM -> NASDAQDWACSM 2017-12-05..2025-10-09 Dorsey Wright Country and Stock Momentum Index
+[15:19:08] DWACSMN -> NASDAQDWACSMN 2017-12-05..2025-10-09 Dorsey Wright Country and Stock Momentum Net Total Return Index
+[15:19:08] unmatched sample: AAL, AAOI, AAXJ, ABTC, ACHFIXX, ACIC, ADP, AGBGX, AIA, AIFC, AIRE, ALAB, AMGN, AMKR, AMRK, ASET, ASML, BIIB, BJK, BKO, BKR, BKX, BKXNTR, BKXTR, BLX, BNDW, BREBX, BSBE, BSCE, BSDE, BSJKM, BSJKO, BSJKR, BSJKS, BSJKU, BTBT, CACG, CALM, CAMT, CBRS, CDNS, CG, CHY, CIL, COHU, COOP, CORZ, CPRT, CRML, CRNC, CRSPID1, CRSPIDT, CRSPLCG1, CRSPLCGT, CRSPLCV1, CRSPLCVT, CRSPMC1, CRSPMCT, CRSPMIG1, CRSPMIGT, CRSPMT1, CRSPSC1, CRSPSC1/NASDAQ:CRSPLCT, CRSPSCG1, CRSPSCGT, CRSPSCV1, CRSPSX1, CRWV, CSGP, CSX, CWD, CXSE, DDIV, DESKSCNR, DFDV, DHC, DLLL, DRBST, DRESX, DSPC
+[15:19:08] ✅ read only
 
-[notice] A new release of pip is available: 26.3 -> 26.3.1
-[notice] To update, run: pip install --upgrade pip
-── 2. the four pages in a browser ──
-[23:53:15] asset-returns.html: 3.6 s; status 'Closes up to Dec 11, 2026 (crypto and currencies to Dec 13, 2026). 51 assets; 46 funds counted with dividends reinvested (marked TR). Updated 2026-12-13 23:44 UTC.'
-[23:53:15]    51 rows, first: 'S&P 500SPY · TR US stocks 705.3 +0.3% −3.1% −7.2% −7.5% −3.9% +4.2% +3.5% +16.5% +9.9% +13.8% −9.5% −3.8% 15.4% '; 1 tables, 1 drawn charts; warnings []
-[23:53:15] ✅ asset-returns.html: fills (1 tables)
-[23:53:15] ✅ asset-returns.html: charts draw (1 pictures, 0 bars)
-[23:53:15] ✅ asset-returns.html: S&P 500 is the first row ('S&P 500SPY · TR US stocks 705.3 +0.3% −3.1% −7.2% −7.5% −3.9')
-[23:53:15] ✅ asset-returns.html: the date line names the stock close
-[23:53:15] ✅ asset-returns.html: no read warning 
-[23:53:15] ✅ asset-returns.html: nothing off the side (0 px)
-[23:53:15] ✅ asset-returns.html: no script error
-[23:53:20] fx-matrix.html: 3.7 s; status 'Rates up to Dec 13, 2026. 31 currencies against the dollar; strongest this month INR +4.28%, weakest MXN −4.78%. Updated 2026-12-13 23:44 UTC.'
-[23:53:20]    32 rows, first: 'USDUS dollar Americas 1.00 1.00 · · · · · · · · – – '; 2 tables, 1 drawn charts; warnings []
-[23:53:20] ✅ fx-matrix.html: fills (2 tables)
-[23:53:20] ✅ fx-matrix.html: charts draw (1 pictures, 31 bars)
-[23:53:20] ✅ fx-matrix.html: USD is the first row ('USDUS dollar Americas 1.00 1.00 · · · · · · · · – – ')
-[23:53:20] ✅ fx-matrix.html: no read warning 
-[23:53:20] ✅ fx-matrix.html: nothing off the side (0 px)
-[23:53:20] ✅ fx-matrix.html: no script error
-[23:53:25] index-movers.html: 4.2 s; status "Last session Dec 11, 2026. Each member's points of its index's move. Updated 2026-12-13 23:45 UTC."
-[23:53:25]    498 rows, first: '1 AVGOBroadcom Inc. Information Technology +15.8 +8.7% '; 2 tables, 0 drawn charts; warnings []
-[23:53:25] ✅ index-movers.html: fills (2 tables)
-[23:53:25] ✅ index-movers.html: charts draw (0 pictures, 35 bars)
-[23:53:25] ✅ index-movers.html: no read warning 
-[23:53:25] ✅ index-movers.html: nothing off the side (0 px)
-[23:53:25] ✅ index-movers.html: no script error
-[23:53:29] corp-calendar.html: 3.6 s; status 'From Dec 10, 2026 to Jan 17, 2027 (earnings to Jan 3, 2027). Updated 2026-12-13 23:45 UTC.'
-[23:53:29]    813 rows, first: 'TRV S&PThe Travelers Companies, Inc. Financial Services $77.8B $1.25 1.32% Quarterly Dec 10 Dec 31 Oct 16'; 25 tables, 0 drawn charts; warnings []
-[23:53:29] ✅ corp-calendar.html: fills (25 tables)
-[23:53:29] ✅ corp-calendar.html: no read warning 
-[23:53:29] ✅ corp-calendar.html: nothing off the side (0 px)
-[23:53:29] ✅ corp-calendar.html: no script error
-── 3. a phone's width ──
-[23:53:31] ✅ on a phone nothing runs off the side (0 px)
-[23:53:31] ✅ the four pro screens work live
-
-→ Report written to aws/ops/reports/latest/ops_7812_pro_screens_live_proof.md
+→ Report written to aws/ops/reports/latest/ops_7738_fred_nasdaq_index_probe.md
