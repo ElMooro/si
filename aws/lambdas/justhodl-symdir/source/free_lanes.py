@@ -19,6 +19,12 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             (with FRED's own transforms for monthly / yearly change), OECD inflation and interest rates, Cboe
             volatility closes.  Only ids listed in data/warm/free-lanes/fred-map.json (built by ops 7739 from exact
             code rules, never by name search), so a stock ticker never picks up an index.
+  alias     (v1.2, 2026-12-15) blank watchlist ids that are the SAME instrument or series under another free
+            source's code: an index or listing under its Yahoo (or FMP) spelling (EURONEXT:N100 -> ^N100, FTSE:NMX ->
+            ^FTLC, DFM:DFMGI -> DFMGI.AE), read through JustHodl's own data proxy; a yearly economic figure from
+            the World Bank or the IMF's DataMapper (ECONOMICS:AFUR -> World Bank SL.UEM.TOTL.NE.ZS for AFG).
+            Only ids listed in data/warm/free-lanes/alias-map.json, which ops 7987 builds from pairs whose latest
+            value equals TradingView's own latest value (and, for markets, whose names agree); never by name alone.
 
 Every lane returns None when it has nothing, so the caller moves on to its next source.
 """
@@ -27,11 +33,12 @@ import os
 from datetime import date, datetime, timedelta, timezone
 import gzip
 import json
+import re
 import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v1.1"
+VERSION = "free-lanes.v1.2"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -120,9 +127,41 @@ def _fred_entry(tv_id):
     return e if isinstance(e, dict) and e.get("terms") else None
 
 
+ALIAS_MAP = ROOT + "alias-map.json"
+PROXY = "https://justhodl-data-proxy.raafouis.workers.dev"
+_AM = {"t": 0.0, "map": None}
+_YAHOO_SYM = re.compile(r"^[A-Za-z0-9.=^\-]{1,20}$")
+
+
+def _alias_map():
+    """tv id -> {"kind": "yahoo" | "worldbank" | "imfdm", ...}; reread from S3 every 10 minutes."""
+    if _AM["map"] is None or time.time() - _AM["t"] > 600:
+        try:
+            import boto3
+            o = boto3.client("s3").get_object(Bucket=os.environ.get("S3_BUCKET", "justhodl-dashboard-live"), Key=ALIAS_MAP)
+            _AM["map"] = {str(k).upper(): v for k, v in (json.loads(o["Body"].read()).get("map") or {}).items()}
+        except Exception:  # noqa: BLE001
+            _AM["map"] = _AM["map"] or {}
+        _AM["t"] = time.time()
+    return _AM["map"]
+
+
+def _alias_entry(tv_id):
+    e = _alias_map().get((tv_id or "").upper())
+    if not isinstance(e, dict):
+        return None
+    k = e.get("kind")
+    if k in ("yahoo", "fmp") and _YAHOO_SYM.match(str(e.get("symbol") or "")):
+        return e
+    if k in ("worldbank", "imfdm") and re.match(r"^[A-Z]{3}$", str(e.get("iso3") or "")) and \
+            re.match(r"^[A-Za-z0-9_.]{2,40}$", str(e.get("ind") or "")):
+        return e
+    return None
+
+
 def handles(tv_id):
     t = (tv_id or "").upper()
-    return t in BREADTH or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t))
+    return t in BREADTH or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t)) or bool(_alias_entry(t))
 
 
 # ---------------------------------------------------------------- storage helpers
@@ -394,6 +433,80 @@ def fred_lane(s3, bucket, tv_id):
     return out
 
 
+def _alias_fetch(e):
+    """[(date, o, h, l, c, vol)] rows for one alias entry, oldest first."""
+    k = e["kind"]
+    if k == "yahoo":
+        st, raw = _http(PROXY + "/yf-ohlc?" + urllib.parse.urlencode(
+            {"symbol": e["symbol"], "range": "max", "interval": "1d", "nowarehouse": "1"}), timeout=40)
+        out = {}
+        for b in json.loads(raw).get("bars") or []:
+            try:
+                d = datetime.fromtimestamp(int(b["time"]), timezone.utc).strftime("%Y-%m-%d")
+                o, h, lo, c = (float(b[x]) for x in ("open", "high", "low", "close"))
+            except (KeyError, TypeError, ValueError):
+                continue
+            if not (c > 0 or e.get("signed")):
+                continue
+            v = b.get("value")
+            out[d] = [d, o, max(h, o, c), min(lo, o, c), c, float(v) if isinstance(v, (int, float)) else 0]
+        return [out[d] for d in sorted(out)]
+    if k == "fmp":
+        import fmp_lane                                           # Khalid's FMP plan, same index under FMP's code
+        return fmp_lane.history(e["symbol"])
+    pts = []
+    if k == "worldbank":
+        st, raw = _http("https://api.worldbank.org/v2/country/%s/indicator/%s?format=json&per_page=20000"
+                        % (e["iso3"], e["ind"]), timeout=40)
+        j = json.loads(raw)
+        for row in (j[1] if isinstance(j, list) and len(j) > 1 and j[1] else []):
+            if row.get("value") is not None and str(row.get("date", "")).isdigit():
+                pts.append(("%s-01-01" % row["date"], float(row["value"])))
+    elif k == "imfdm":
+        st, raw = _http("https://www.imf.org/external/datamapper/api/v1/%s/%s" % (e["ind"], e["iso3"]), timeout=40)
+        ys = ((json.loads(raw).get("values") or {}).get(e["ind"]) or {}).get(e["iso3"]) or {}
+        through = str(e.get("through") or "")
+        for y, x in ys.items():
+            if x is not None and str(y).isdigit() and (not through or y <= through):   # DataMapper carries forecasts
+                pts.append(("%s-01-01" % y, float(x)))
+    return _rows(sorted(pts))
+
+
+def alias_lane(s3, bucket, tv_id):
+    e = _alias_entry(tv_id)
+    if not e:
+        return None
+    key = ROOT + "alias/" + re.sub(r"[^A-Za-z0-9_.\-!]", "__", tv_id.upper()) + ".json.gz"
+    bank, mod = _get(s3, bucket, key)
+    rows = None
+    if bank and mod and (datetime.now(timezone.utc) - mod).total_seconds() < FRESH_S:
+        rows = bank.get("ohlc")
+    if not rows:
+        try:
+            rows = _alias_fetch(e)
+        except Exception:  # noqa: BLE001
+            rows = []
+        if len(rows) >= 8:
+            try:
+                _put(s3, bucket, key, {"tv_symbol": tv_id.upper(), "entry": e, "ohlc": rows, "lane": VERSION})
+            except Exception:  # noqa: BLE001
+                pass
+        else:
+            rows = (bank or {}).get("ohlc") or []                # the source failed: an older bank still answers
+    if len(rows) < 8:
+        return None
+    label = {"yahoo": "Yahoo daily history (%s) through JustHodl's data proxy" % e.get("symbol"),
+             "fmp": "FMP daily history (%s)" % e.get("symbol"),
+             "worldbank": "World Bank %s, %s" % (e.get("ind"), e.get("iso3")),
+             "imfdm": "IMF DataMapper %s, %s" % (e.get("ind"), e.get("iso3"))}[e["kind"]]
+    symbol = e.get("symbol") or "%s:%s" % (e.get("ind"), e.get("iso3"))
+    out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
+               {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF"}[e["kind"]],
+               symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
+    out["name"] = e.get("name") or symbol
+    return out
+
+
 def bars(s3, bucket, tv_id):
     t = (tv_id or "").upper()
     if t in BREADTH:
@@ -404,4 +517,6 @@ def bars(s3, bucket, tv_id):
         return coinmetrics(s3, bucket, t)
     if _fred_entry(t):
         return fred_lane(s3, bucket, t)
+    if _alias_entry(t):
+        return alias_lane(s3, bucket, t)
     return None
