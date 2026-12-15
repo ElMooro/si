@@ -12,6 +12,14 @@
   "home": "/chart.html",
   "sections": [
     {
+      "id": "tools",
+      "title": "Chart tools",
+      "icon": "candles",
+      "items": [
+        "page:/chart-pro.html|Second chart (chart-pro)"
+      ]
+    },
+    {
       "id": "stocks",
       "title": "Stocks & research",
       "icon": "search",

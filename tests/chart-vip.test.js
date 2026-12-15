@@ -67,3 +67,27 @@ test('the tag dot is centred on its indicator row (Khalid, Dec 14 16:56 UTC: "is
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'jh-chart-vip.js'), 'utf8');
   assert.ok(src.includes('#menu .irow>.jhv-tag,#indlist .irow>.jhv-tag,#jhv-menu .row>.jhv-tag{align-self:center;margin-top:0;margin-bottom:0}'));
 });
+
+// Khalid, 2026-12-15: "add chart-pro chart as a second chart i can pull up ... keep it as main ... put it under VIP or smthg where its almost like a tool".
+test('VIP > Tools > Second chart opens chart-pro on the main chart symbol, and chart.html stays the main chart', () => {
+  assert.ok(V.includes("<div class=lab>Tools</div>"), 'a Tools part at the top of the VIP menu');
+  assert.ok(V.includes("data-tool=second"), 'the Second chart row');
+  assert.ok(V.indexOf("<div class=lab>Tools</div>") < V.indexOf("<div class=lab>VIP indicators</div>"), 'tools first');
+  assert.ok(V.includes('function activeSym() { var a = root.jhActive;'), 'carries the main chart symbol');
+  assert.ok(V.includes('sym !== secondSym'), 'reloads only when the symbol changed');
+  assert.ok(V.includes("e.key === \"Escape\" && second && second.classList.contains(\"on\")"), 'Esc closes it');
+  const { win } = box();
+  assert.equal(typeof win.jhSecondChart.open, 'function');
+  assert.equal(win.jhSecondChart.url('NVDA'), '/chart-pro.html?s=NVDA');
+  assert.equal(win.jhSecondChart.url('BRK.B'), '/chart-pro.html?s=BRK.B');
+  assert.equal(win.jhSecondChart.url('A&B'), '/chart-pro.html?s=A%26B');
+  assert.equal(win.jhSecondChart.url(''), '/chart-pro.html');
+  assert.ok(fs.existsSync(path.join(R, 'chart-pro.html')));
+  assert.match(AIDESK, /s\.src = "\/jh-chart-vip\.js\?v=4";/);
+});
+
+test('the second chart window keeps chart-pro tidy: site banners and floating panels hidden inside it only', () => {
+  assert.ok(V.includes('function tidySecond(f)'));
+  for (const sel of ['#jh-chrome', '.jh-inv-v2-ticker', '#jh-chart-dock', '#jhpai-fab', '#jh-capital-structure-status']) assert.ok(V.includes(sel), sel);
+  assert.ok(V.includes('st.id = "jh-second-tidy"'));
+});

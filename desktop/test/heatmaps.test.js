@@ -18,3 +18,11 @@ test('the menu has a Heatmaps section with every heatmap page', () => {
     assert.ok(fs.existsSync(path.join(ROOT, f.endsWith('/') ? f + 'index.html' : f)), f);
   }
 });
+
+// Khalid, 2026-12-15: chart-pro as a second chart, "almost like a tool"; chart.html stays the main chart (home).
+test('Chart tools has the second chart, and the main chart is still chart.html', () => {
+  const s = reg.sections.find((x) => x.id === 'tools');
+  assert.ok(s && s.items.includes('page:/chart-pro.html|Second chart (chart-pro)'));
+  assert.ok(fs.existsSync(path.join(ROOT, 'chart-pro.html')));
+  assert.strictEqual(reg.home, '/chart.html');
+});
