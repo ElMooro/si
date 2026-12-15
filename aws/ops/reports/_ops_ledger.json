@@ -190,6 +190,13 @@
    "sha256": "7413588cc7b496f7e7e1b760cd61741b072ab2554b562cdc4a73aa5cc80f8dc6",
    "status": "success"
   },
+  "aws/ops/STAGED/ops_8042_fx_gold_tail_proof.py": {
+   "commit": "37548c269243f6ac685946708f863a713f4dcfa9",
+   "recorded_at": "2026-12-15T21:14:17Z",
+   "run_id": "49647970644",
+   "sha256": "0e43a20e1addb19a1ef15382994b4bd781551fcaa42c1966a9b396535bc4f566",
+   "status": "failure"
+  },
   "aws/ops/pending/1006_diagnose.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
