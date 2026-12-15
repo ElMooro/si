@@ -89,9 +89,14 @@ def test_revisions_and_change_share():
 
 
 def test_sep_paths_group_by_release():
-    obs = [{"date": "2026-01-01", "value": "3.9", "realtime_start": "2025-12-10"}, {"date": "2027-01-01", "value": "3.4", "realtime_start": "2025-12-10"},
-           {"date": "2026-01-01", "value": "4.1", "realtime_start": "2026-03-18"}, {"date": "2027-01-01", "value": ".", "realtime_start": "2026-03-18"}]
-    assert C.sep_paths(obs) == [("2025-12-10", {"2026": 3.9, "2027": 3.4}), ("2026-03-18", {"2026": 4.1})]
+    obs = [{"date": "2025-01-01", "value": "4.4", "realtime_start": "2024-09-18", "realtime_end": "9999-12-31"},
+           {"date": "2026-01-01", "value": "3.9", "realtime_start": "2025-12-10", "realtime_end": "2026-03-17"},
+           {"date": "2027-01-01", "value": "3.4", "realtime_start": "2025-12-10", "realtime_end": "9999-12-31"},
+           {"date": "2026-01-01", "value": "4.1", "realtime_start": "2026-03-18", "realtime_end": "9999-12-31"},
+           {"date": "2028-01-01", "value": ".", "realtime_start": "2026-03-18", "realtime_end": "9999-12-31"}]
+    # an unchanged figure stays in later projections of that year or before it; a past year (2025 in 2026) drops out
+    assert C.sep_paths(obs) == [("2024-09-18", {"2025": 4.4}), ("2025-12-10", {"2025": 4.4, "2026": 3.9, "2027": 3.4}),
+                                ("2026-03-18", {"2026": 4.1, "2027": 3.4})]
 
 
 def test_history_series_compact():

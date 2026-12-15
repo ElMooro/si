@@ -154,14 +154,21 @@ def fred_values(obs):
 
 
 def sep_paths(vintage_obs):
-    """observations asked with real-time periods -> [(release date, {year: value})] one path per FOMC projection"""
-    paths = {}
+    """observations asked with real-time periods -> [(release date, {year: value})] one path per FOMC projection.
+    A figure the Fed left unchanged keeps its first release date, so each projection takes every figure in force on its
+    release date (realtime_start <= date <= realtime_end), for that year and the years after it."""
+    obs = []
     for o in vintage_obs or []:
         v = r(o.get("value"), 2)
-        if v is None:
+        if v is None or not o.get("realtime_start"):
             continue
-        paths.setdefault(o.get("realtime_start"), {})[o["date"][:4]] = v
-    return sorted(paths.items())
+        obs.append((o["realtime_start"], o.get("realtime_end") or "9999-12-31", o["date"][:4], v))
+    out = []
+    for d in sorted({o[0] for o in obs}):
+        path = {y: v for a, b, y, v in sorted(obs) if a <= d <= b and y >= d[:4]}
+        if path:
+            out.append((d, dict(sorted(path.items()))))
+    return out
 
 
 # ---------------------------------------------------------------- SPF workbook
