@@ -199,7 +199,7 @@ def main():
             page.click('#ef-table [data-ef-area="CHN"]')
             page.wait_for_timeout(1500)
             y = look(page, "ef-table")
-            check("China" in y.get("efTitle", ""), "a click on China draws its history (%r)" % y.get("efTitle"))
+            check("china" in y.get("efTitle", "").lower(), "a click on China draws its history (%r)" % y.get("efTitle"))
             snap(page, "12-history", "#s-hist")
             snap(page, "13-fed", "#s-fed")
             try:
