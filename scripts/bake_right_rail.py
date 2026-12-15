@@ -52,7 +52,8 @@ FEEDS_INTO = {
   "liquidity-credit-engine": [{"label":"KA Index","href":"/index.html"}],
 }
 EXCLUDE = {"index.html","screener.html","directory.html","about.html","glossary.html","terms.html",
-           "privacy.html","pricing.html","contact.html","api-docs.html","chart.html","jh-chart.html"}
+           "privacy.html","pricing.html","contact.html","api-docs.html","chart.html","jh-chart.html",
+           "chart-pro.html"}  # chart-pro: Khalid 2026-12-15 "Remove this from chart -pro" (Related research panel)
 GENERIC_META = "institutional market intelligence"
 
 
