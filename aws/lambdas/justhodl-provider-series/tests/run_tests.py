@@ -592,6 +592,17 @@ class T(unittest.TestCase):
         self.assertEqual(R.fetch("lib:eiopa/rfr.USD.10y", fs, "b", result)["obs"], [["2026-07-31", 4.1], ["2026-08-31", 4.2], ["2026-09-30", 4.3]])
         self.assertEqual(R.fetch("lib:eiopa/va.EUR", fs, "b", result)["obs"][-1], ["2026-09-30", 16.0])
 
+    def test_list_series_let_go_as_written(self):
+        # 1.3.0: a list of series is drained as each becomes text (objects and text were both held whole: 3743 MB for snb)
+        fs = FakeS3()
+        E = engine(fs)
+        lst = [{"id": "a%d" % i, "name": "A %d" % i, "freq": "D", "obs": [["2026-01-01", i], ["2026-01-02", i + 1]]} for i in range(5)]
+        built = {"series": lst}
+        rows, n, cats = E.write_provider("demo", built)
+        self.assertEqual([r[0] for r in rows], ["lib:demo/a%d" % i for i in range(5)])
+        self.assertEqual(lst, [])
+        self.assertNotIn("series", built)
+
     def test_continues_when_time_runs_short(self):
         fs = FakeS3()
         files(fs)

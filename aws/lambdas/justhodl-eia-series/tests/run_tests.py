@@ -183,6 +183,28 @@ class Engine(unittest.TestCase):
         L.lambda_handler({"codes": True})
         self.resolve(fs)
 
+    def test_pages_read_through_a_bounded_window(self):
+        # 1.2.0: a route's pages are fetched at most PAGES_AHEAD ahead of the one handled (all at once filled 3008 MB)
+        import threading
+        import time as _t
+        L, fs, out = self.run_engine()
+        live, peak, lock = [0], [0], threading.Lock()
+
+        def fetch(i):
+            with lock:
+                live[0] += 1
+                peak[0] = max(peak[0], live[0])
+            return i
+
+        got = []
+        for x in L.bounded_map(fetch, range(200), workers=8, ahead=5):
+            _t.sleep(0.001)
+            got.append(x)
+            with lock:
+                live[0] -= 1
+        self.assertEqual(got, list(range(200)))
+        self.assertLessEqual(peak[0], 6)
+
     def test_continues_when_time_runs_short(self):
         import importlib
         import lambda_function as L
