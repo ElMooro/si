@@ -1,0 +1,19 @@
+{
+  "runtime": "python3.12",
+  "memory": 1024,
+  "timeout": 300,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "What every JustHodl engine says about one stock (valuation band, analysts, Congress, insiders, cheap vs peers, deep value, setups, alerts, upcoming events), one small file per stock for the chart and app. Daily.",
+  "inherit_env": true,
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-stock-signals-daily",
+    "cron": "cron(10 15 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Per-stock engine signals, daily 15:10 UTC (after valuation 14:04 and dislocations 14:30)"
+  }
+}

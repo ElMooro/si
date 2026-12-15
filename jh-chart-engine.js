@@ -3280,6 +3280,12 @@
               if(distMk&&distMk.length) mk=mk.concat(distMk);
             }catch(eDist){}
           }
+          if(window.jhSignalMarks){
+            try{
+              var sigMk=window.jhSignalMarks(display, active, tf, kind);
+              if(sigMk&&sigMk.length) mk=mk.concat(sigMk);
+            }catch(eSig){}
+          }
           if(window.jhRsReady && !INDS.some(function(i){ return i.id==="rs"&&i.hide; })){
             window.jhRsReady(display).then(function(rs){
               if(!current()) return;
@@ -3308,6 +3314,13 @@
         lastSrPack.rails.forEach(function(rail,rix){
           addPriceLine(rail.px, rail.color, rail.title, "sr"+rix, rail.dash?2:0);
         });
+      }
+      if(window.jhSignalLines){
+        try{
+          (window.jhSignalLines(active, tf, kind)||[]).forEach(function(sl,six){
+            addPriceLine(sl.px, sl.color, sl.title, "sig"+six, sl.dash==null?2:sl.dash);
+          });
+        }catch(eSigL){}
       }
       volTapeEvents=[];
       if(volShow){

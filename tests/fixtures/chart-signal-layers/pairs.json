@@ -1,0 +1,27 @@
+{
+ "$comment": "Engine signals on the chart (2026-12-15, Khalid: 'You should analyze and audit chart-pro bcs you will find a lot of things that would improve my system exponentially'). jh-chart-engine.js asks window.jhSignalMarks for Congress and insider buy marks on candles and window.jhSignalLines for fair value, analysts' target and setup price lines in the price view (both from jh-chart-signals.js); chart.html asks for the new engine. Pairs are [now, before], applied in order to take this layer off.",
+ "jh-chart-engine.js": {
+  "after": "1c0d6ead2260d6abff31cf6ecf3c302987af3de632d846cbb5cd93b73629bbc9",
+  "before": "fd5b08da1f169346bf1ea2e48c31b0a0bfcec8190b6a059692fe1989c1459b69",
+  "pairs": [
+   [
+    "          if(window.jhDistributionMarks){\n            try{\n              var distMk=window.jhDistributionMarks(display, tf, kind);\n              if(distMk&&distMk.length) mk=mk.concat(distMk);\n            }catch(eDist){}\n          }\n          if(window.jhSignalMarks){\n            try{\n              var sigMk=window.jhSignalMarks(display, active, tf, kind);\n              if(sigMk&&sigMk.length) mk=mk.concat(sigMk);\n            }catch(eSig){}\n          }\n",
+    "          if(window.jhDistributionMarks){\n            try{\n              var distMk=window.jhDistributionMarks(display, tf, kind);\n              if(distMk&&distMk.length) mk=mk.concat(distMk);\n            }catch(eDist){}\n          }\n"
+   ],
+   [
+    "      if(lastSrPack&&lastSrPack.rails){\n        lastSrPack.rails.forEach(function(rail,rix){\n          addPriceLine(rail.px, rail.color, rail.title, \"sr\"+rix, rail.dash?2:0);\n        });\n      }\n      if(window.jhSignalLines){\n        try{\n          (window.jhSignalLines(active, tf, kind)||[]).forEach(function(sl,six){\n            addPriceLine(sl.px, sl.color, sl.title, \"sig\"+six, sl.dash==null?2:sl.dash);\n          });\n        }catch(eSigL){}\n      }\n",
+    "      if(lastSrPack&&lastSrPack.rails){\n        lastSrPack.rails.forEach(function(rail,rix){\n          addPriceLine(rail.px, rail.color, rail.title, \"sr\"+rix, rail.dash?2:0);\n        });\n      }\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "a38b41988d577e6c4dc85da5d46a4016eefd2ecb9225ef20fe4db10d8549b88c",
+  "before": "16bea56699545feb9ee17fefaf714ccb31033feb958585674200b78000294e3d",
+  "pairs": [
+   [
+    "&rsr=20261214b&sig=20261215&",
+    "&rsr=20261214b&"
+   ]
+  ]
+ }
+}

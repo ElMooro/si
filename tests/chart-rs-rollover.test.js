@@ -16,7 +16,8 @@ const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 
 test('chart.html asks for the new engine and the ledger takes this layer off onto the crosshair sync layer', () => {
   assert.ok(HTML.includes('&xs=20261214&rsr=20261214b&'));
-  for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
+  for (const [f, now] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
+    const raw = ledger.peelSignalLayers(now, f); // the engine signals layer (2026-12-15) sits on top of this one
     assert.equal(sha(raw), LAYER[f].after, f);
     assert.equal(sha(ledger.peelRsRollover(raw, f)), LAYER[f].before, f);
     assert.equal(LAYER[f].before, XS[f].after, f + ' sits on the crosshair sync layer');

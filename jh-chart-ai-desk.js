@@ -168,3 +168,20 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
   else go();
 })(typeof window !== "undefined" ? window : this);
+/* Engine signals for the stock on the chart (2026-12-15, Khalid: "You should analyze and audit chart-pro bcs you will find a lot of
+   things that would improve my system exponentially"): the Signals tab beside the chart, and fair value, analysts' target, Congress
+   and insider buys drawn on the chart, from justhodl-stock-signals. See jh-chart-signals.js. */
+(function (root) {
+  if (!root || !root.document || root.__jhSignalsBoot) return;
+  root.__jhSignalsBoot = true;
+  function go() {
+    if (root.__jhSignals) return;
+    if (document.querySelector('script[src*="jh-chart-signals.js"]')) return;
+    var s = document.createElement("script");
+    s.src = "/jh-chart-signals.js?v=1"; /* bump with each change of jh-chart-signals.js */
+    s.async = true;
+    (document.head || document.documentElement).appendChild(s);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+  else go();
+})(typeof window !== "undefined" ? window : this);
