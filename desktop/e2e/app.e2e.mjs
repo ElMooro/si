@@ -111,6 +111,10 @@ try {
     const sc = await until(() => chartJs("(function(){var o=document.getElementById('jh-second');var f=o&&o.querySelector('iframe');if(!o||!o.classList.contains('on')||!f)return '';var d=null;try{d=f.contentDocument}catch(e){}var n=d?Array.prototype.filter.call(d.querySelectorAll('canvas'),function(c){return c.width>200&&c.height>150}).length:0;return n?JSON.stringify({src:f.getAttribute('src'),canvases:n,tidy:!!d.getElementById('jh-second-tidy')}):''})()"), 120000, 1000);
     const scv = sc ? JSON.parse(sc) : null;
     check('Second chart opens chart-pro on the main chart symbol', !!scv && scv.src.includes('/chart-pro.html?s=' + encodeURIComponent(sym2)) && scv.tidy, { sym: sym2, second: scv });
+    // Khalid 2026-12-15: near-black with fluorescent candles, no floating panel, and every symbol drawn from the main chart's own data
+    const pro = await until(() => chartJs("(function(){var f=document.querySelector('#jh-second iframe');var w=null;try{w=f&&f.contentWindow}catch(e){}if(!w||!w.jhProData||!w.jhProLook)return '';var s=w.jhProData.stats;if(!s.main)return '';var d=w.document.getElementById('jh-chart-dock');return JSON.stringify({bridge:s.bridge,main:s.main,last:s.last,bg:w.getComputedStyle(w.document.body).backgroundColor,dock:!!(d&&d.offsetParent)})})()"), 90000, 1000);
+    const prov = pro ? JSON.parse(pro) : null;
+    check('second chart is black and draws from the main chart\'s data', !!prov && prov.bridge === 'parent' && prov.bg === 'rgb(0, 0, 0)' && !prov.dock && !!prov.last && prov.last.bars > 300, prov);
     await sleep(6000);
     await windowShot('01c-second-chart');
     await chartJs("(function(){if(window.jhSecondChart)window.jhSecondChart.close();return 1})()");
