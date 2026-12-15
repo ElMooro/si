@@ -39,6 +39,7 @@ LOOK = """() => { const secs = [...document.querySelectorAll('#board .grp')];
     heat: [...document.querySelectorAll('#g-heat-maps .fn')].map(b => b.getAttribute('data-fn')).slice(0, 5),
     popular: [...document.querySelectorAll('#g-popular .fn')].map(b => b.getAttribute('data-fn')),
     chips: document.querySelectorAll('#chips a').length, hint: (document.getElementById('hint') || {}).innerText || '',
+    h1: (document.querySelector('h1') || {}).innerText || '', topBadge: !!document.querySelector('.top .jh-secbadge'),
     cols: grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0,
     wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, url: location.href }; }"""
 
@@ -88,7 +89,7 @@ def main():
             try:
                 js = fetch(BASE + "/jh-chart-bbgo.js?t=%d" % (time.time() * 1000))
                 page = fetch(BASE + "/bb-go.html?t=%d" % (time.time() * 1000))
-                ok = 'id: "SPXD"' in js and 'id: "REPO"' in js and "GO.popular" in page
+                ok = 'id: "SPXD"' in js and 'id: "REPO"' in js and "GO.popular" in page and "JUSTHODL &lt;GO&gt;" in page
             except Exception as e:  # noqa: BLE001
                 r.log("not yet: %s" % str(e)[:160])
             if ok:
@@ -144,11 +145,13 @@ def main():
             r.log("groups %s" % x.get("groups"))
             r.log("popular %s" % x.get("popular"))
             check(x.get("buttons", 0) >= 380, "%s buttons on the board" % x.get("buttons"))
-            g = [s.split("\n")[0].strip().lower() for s in x.get("groups") or []]
+            g = [next((ln.strip() for ln in s.split("\n") if ln.strip() and not re.match(r"^(§[\d.]+|\d+)$", ln.strip())), "").lower() for s in x.get("groups") or []]
             check(g[:3] == ["popular", "leaders & strength", "heat maps"], "Popular, then Leaders, then Heat maps (%s)" % g[:4])
             check((x.get("popular") or [])[:4] == ["SPXD", "LEAD", "SPMAP", "REPO"], "popular row starts S&P 500, leaders, S&P 500 map, repo")
             check((x.get("leaders") or [])[:2] == ["SPXD", "LEAD"], "the S&P 500 tops the leaders group (%s)" % x.get("leaders"))
             check((x.get("heat") or [])[:1] == ["SPMAP"], "the S&P 500 market map tops the heat maps (%s)" % x.get("heat"))
+            check("<GO>" in x.get("h1", ""), "the heading reads %r" % x.get("h1"))
+            check(not x.get("topBadge"), "no section number on the command bar")
             check(x.get("chips", 0) >= 15, "%s group chips" % x.get("chips"))
             check(x.get("wide", 1) <= 0, "nothing off the side")
             snap(page, "01-top")
