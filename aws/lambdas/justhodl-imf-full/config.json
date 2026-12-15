@@ -6,7 +6,7 @@
   "memory": 1024,
   "timeout": 850,
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "COMPLETE IMF SDMX-2.1 warehouse v1.0.0 on api.imf.org (legacy DNS-dead): every dataflow verbatim xml.gz, vintage snapshots retained, lastN fallback tagged, daily rediscovery + weekly non-vintage redrain. data/warm/imf-full/",
+  "description": "COMPLETE IMF SDMX-2.1 warehouse v1.1.0 on api.imf.org: every dataflow verbatim xml.gz, vintages retained, bounded pulls (540s/flow, too_large strikes), weekly non-vintage redrain, md5 skip. data/warm/imf-full/",
   "env": {
     "S3_BUCKET": "justhodl-dashboard-live"
   }
