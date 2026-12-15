@@ -170,7 +170,7 @@ td.fv-hc{text-align:center;padding:3px 2px;border-radius:3px;white-space:nowrap;
 td.fv-none{background:transparent}
 .fv-bars{display:flex;flex-direction:column;gap:5px}
 .fv-bar{display:grid;grid-template-columns:70px minmax(80px,260px) 1fr 96px;gap:10px;align-items:center;font-size:12px}
-.fv-bar .ftd-link{font-family:var(--mono);text-align:left}
+.fv-bar .ftd-link{font-family:var(--mono);text-align:left;justify-self:start;max-width:100%;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fv-bn{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fv-bt{height:12px;background:var(--panel2);border-radius:3px;overflow:hidden}
 .fv-bt i{display:block;height:100%;border-radius:3px}
@@ -180,7 +180,7 @@ td.fv-none{background:transparent}
 @media (max-width:720px){
   .fv-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   .fv-side b{font-size:13.5px}
-  .fv-bar{grid-template-columns:58px 1fr 82px;gap:6px}
+  .fv-bar{grid-template-columns:72px minmax(0,1fr) 78px;gap:6px}
   .fv-bn{display:none}
 }
 </style>
@@ -439,7 +439,7 @@ td.fv-none{background:transparent}
 <script src="/jh-fails-to-deliver.js?v=20261203b"></script>
 <script src="/jh-dealer-fails.js?v=20261215a"></script>
 <script src="/jh-ftd-history.js?v=20261206c"></script>
-<script src="/jh-ftd-visuals.js?v=20261215c"></script>
+<script src="/jh-ftd-visuals.js?v=20261215d"></script>
 <script>
 (function(){
   var vis = window.JHFtdVisuals ? window.JHFtdVisuals.mount(window) : null;      // the pictures: reads the dealers document once for both views
