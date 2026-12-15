@@ -25,6 +25,13 @@ COMPILERS = ('lambda_function.py', 'cargo_store.py', 'cargo_measurements.py', 'i
 sha = lambda raw: hashlib.sha256(raw).hexdigest()
 encode = lambda v: json.dumps(v, sort_keys=True, separators=(',', ':'), ensure_ascii=False, allow_nan=False).encode('utf-8')
 class CaptureError(ValueError): pass
+# PortWatch's ArcGIS org enforces an org-wide quota (6000 request units per minute)
+# shared by every public user; when other users exhaust it every query answers
+# code 429 for a minute or so (the Dec 14 2026 failure: all three scheduled
+# attempts hit it). A throttled answer is retained, never calculated on, and the
+# same request is asked again after the provider's Retry-After, within budget.
+THROTTLE_RETRIES = 8
+pause = time.sleep
 
 
 def strict(raw):
@@ -128,7 +135,7 @@ class Session:
     def __init__(self, client, bucket, at, opener=None):
         self.client, self.bucket, self.at = client, bucket, at
         self.inputs, self.pending = {}, {}
-        self.reads, self.http = [], []
+        self.reads, self.http, self.throttled = [], [], []
         self.failure = None
         self.started = time.monotonic()
         self.opener = opener or urllib.request.build_opener(NoRedirect()).open
@@ -170,33 +177,61 @@ class Session:
         self.ready()
         try:
             request = identity(req, timeout)
-            remaining = 600 - (time.monotonic() - self.started)
-            if remaining <= 0 or len(self.http) >= 292:
-                raise CaptureError('Complete acquisition exceeds original runtime budget')
-            at = datetime.now(timezone.utc).isoformat()
-            try:
-                response = self.opener(req, timeout=min(timeout, remaining))
-            except urllib.error.HTTPError as exc:
-                response = exc
-            except (urllib.error.URLError, OSError, TimeoutError) as exc:
-                row = {'request': request, 'acquired_at': at, 'status': 'transport_error', 'error_type': type(exc).__name__}
+            while True:
+                remaining = 600 - (time.monotonic() - self.started)
+                if remaining <= 0 or len(self.http) >= 292:
+                    raise CaptureError('Complete acquisition exceeds original runtime budget')
+                at = datetime.now(timezone.utc).isoformat()
+                try:
+                    response = self.opener(req, timeout=min(timeout, remaining))
+                except urllib.error.HTTPError as exc:
+                    response = exc
+                except (urllib.error.URLError, OSError, TimeoutError) as exc:
+                    row = {'request': request, 'acquired_at': at, 'status': 'transport_error', 'error_type': type(exc).__name__}
+                    row['attempt_manifest'] = retain(self.client, self.bucket, encode(row))
+                    self.http.append(row)
+                    raise CaptureError('Provider transport failed') from None
+                headers = getattr(response, 'headers', {}) or {}
+                code = response.getcode()
+                raw = whole(response, headers.get('Content-Length'))
+                row = {'request': request, 'acquired_at': at, 'status': 'http_response', 'http_status': code,
+                       'headers': {k: headers[k] for k in ('Content-Type', 'Content-Length', 'Content-Encoding', 'Date', 'Last-Modified', 'ETag', 'Retry-After') if k in headers},
+                       'original': retain(self.client, self.bucket, raw)}
+                wait = throttle_wait(code, headers, raw)
+                if wait is not None and len(self.throttled) < THROTTLE_RETRIES and remaining - wait > 60:
+                    row['status'] = 'throttled_retried'
+                    row['attempt_manifest'] = retain(self.client, self.bucket, encode(row))
+                    self.throttled.append(row)
+                    print('[port-cargo] provider quota throttle %d/%d; retrying in %ss' % (len(self.throttled), THROTTLE_RETRIES, wait))
+                    pause(wait)
+                    continue
                 row['attempt_manifest'] = retain(self.client, self.bucket, encode(row))
                 self.http.append(row)
-                raise CaptureError('Provider transport failed') from None
-            headers = getattr(response, 'headers', {}) or {}
-            code = response.getcode()
-            raw = whole(response, headers.get('Content-Length'))
-            row = {'request': request, 'acquired_at': at, 'status': 'http_response', 'http_status': code,
-                   'headers': {k: headers[k] for k in ('Content-Type', 'Content-Length', 'Content-Encoding', 'Date', 'Last-Modified', 'ETag', 'Retry-After') if k in headers},
-                   'original': retain(self.client, self.bucket, raw)}
-            row['attempt_manifest'] = retain(self.client, self.bucket, encode(row))
-            self.http.append(row)
-            if code != 200 or decode(raw).get('error'):
-                raise CaptureError('Provider error retained; partial calculation cannot publish')
-            return Response(raw, code, headers)
+                if code != 200 or decode(raw).get('error'):
+                    raise CaptureError('Provider error retained; partial calculation cannot publish')
+                return Response(raw, code, headers)
         except Exception:
             self.failure = 'Whole provider acquisition failed'
             raise
+
+
+def throttle_wait(code, headers, raw):
+    """Seconds to wait when the answer is the provider's quota throttle (HTTP 429, or
+    ArcGIS's HTTP 200 with error code 429); None for any other answer."""
+    limited = code == 429
+    if not limited and code == 200 and len(raw) < 4096:
+        try:
+            error = strict(raw).get('error')
+            limited = isinstance(error, dict) and error.get('code') in (429, 429.0)
+        except Exception:
+            limited = False
+    if not limited:
+        return None
+    after = str(headers.get('Retry-After') or '')
+    if not after.isdigit():
+        found = re.search(rb'[Rr]etry after (\d+)', raw)
+        after = found.group(1).decode() if found else '60'
+    return min(max(int(after), 5), 90) + 2
 
 
 def calculate(module, session):
@@ -266,7 +301,8 @@ def run(module, event=None, context=None, opener=None, at=None):
     inputs = {k: {x: y for x, y in v.items() if x != 'raw'} for k, v in session.inputs.items()}
     outputs = {k: retain(client, bucket, raw) for k, raw in session.pending.items()}
     manifest = {'contract': CONTRACT, 'compiler_sha256': hashes(), 'calculation_at': at, 'inputs': inputs,
-                'read_order': session.reads, 'http_attempts': session.http, 'complete_native_outputs': outputs,
+                'read_order': session.reads, 'http_attempts': session.http, 'throttled_attempts': session.throttled,
+                'complete_native_outputs': outputs,
                 'native_return': result, 'inputs_atomic': False, 'point_in_time_verified': False,
                 'duration_is_frozen_for_replay': True, 'capture_elapsed_s': round(time.monotonic() - session.started, 3)}
     manifest_ref = retain(client, bucket, encode(manifest))
@@ -290,7 +326,8 @@ def run(module, event=None, context=None, opener=None, at=None):
                 return {'published': False, 'state': 'concurrent_writer_preserved', 'completed_paths': completed}
             raise
         completed.append(key)
-    return {'published': True, 'generated_at': at, 'http_attempts': len(session.http), 'portfolio_action': 'WAIT'}
+    return {'published': True, 'generated_at': at, 'http_attempts': len(session.http),
+            'throttled_retries': len(session.throttled), 'portfolio_action': 'WAIT'}
 
 
 def replay(module, client, bucket, packet):

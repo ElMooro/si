@@ -129,8 +129,30 @@ class Tests(unittest.TestCase):
     def test_whole_http_failure_body_retained_but_cannot_publish(self):
         memory, _, _, _ = fixture(); before = memory.data[store.HEAD]; raw = b'complete provider rate limit body'
         def limited(*a, **kw): raise urllib.error.HTTPError(native.LAYER, 429, 'rate limited', {'Content-Length': str(len(raw))}, BytesIO(raw))
-        with self.assertRaises(store.CaptureError): self.execute(memory, limited)
+        waits = []
+        with patch.object(store, 'pause', waits.append), self.assertRaises(store.CaptureError): self.execute(memory, limited)
+        self.assertEqual(len(waits), store.THROTTLE_RETRIES)
         self.assertIn(raw, memory.data.values()); self.assertEqual(memory.data[store.HEAD], before)
+
+    def test_provider_quota_throttle_is_retained_waited_out_and_replays(self):
+        memory, _, calls, opener = fixture(); waits = []
+        quota = store.encode({'error': {'code': 429, 'message': 'Unable to perform query. Too many requests.',
+                                        'details': ['API calls quota exceeded! Retry after 60 sec.']}})
+        state = {'n': 0}
+        def throttled(req, timeout=None):
+            state['n'] += 1
+            if state['n'] in (1, 5): return store.Response(quota, headers={'Content-Length': str(len(quota))})
+            return opener(req, timeout=timeout)
+        with patch.object(store, 'pause', waits.append): self.assertTrue(self.execute(memory, throttled)['published'])
+        self.assertEqual(waits, [62, 62])
+        packet = store.decode(memory.data[store.HEAD])
+        manifest = store.decode(store.retained(memory, native.BUCKET, packet['publication_context']['manifest']))
+        self.assertEqual(len(manifest['http_attempts']), 17); self.assertEqual(len(manifest['throttled_attempts']), 2)
+        self.assertIn(quota, memory.data.values())
+        with contextlib.redirect_stdout(StringIO()): store.replay(native, memory, native.BUCKET, packet)
+        for raw in (b'{"error":{"code":400}}', b'{"error":{"code":"429"}}'):
+            self.assertIsNone(store.throttle_wait(200, {}, raw))
+        self.assertEqual(store.throttle_wait(429, {'Retry-After': '30'}, b'x'), 32)
 
     def test_http_200_provider_error_or_malformed_response_does_not_become_zero(self):
         for raw in (b'{"error":{"code":400}}', b'{malformed', b'{"features":[],"features":[]}'):
@@ -231,7 +253,7 @@ class Tests(unittest.TestCase):
             if name == 'lambda_handler':
                 node.name = name
                 for item in ast.walk(node):
-                    if isinstance(item, ast.Constant) and item.value == '1.3.2': item.value = '1.3.0'
+                    if isinstance(item, ast.Constant) and item.value == '1.3.3': item.value = '1.3.0'
             self.assertEqual(ast.dump(node, include_attributes=False), tree, name)
 
     def test_budget_exhaustion_and_retention_failure_never_publish(self):

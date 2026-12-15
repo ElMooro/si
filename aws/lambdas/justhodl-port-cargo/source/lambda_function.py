@@ -483,7 +483,7 @@ def _native_calculation(event=None, context=None):
             shock, seasonal_block.get("status")))
 
     out = {
-        "engine": "port-cargo", "version": "1.3.2",
+        "engine": "port-cargo", "version": "1.3.3",
         "date_field_type": sorted(date_type_seen) or None,
         "engine_class": "physical_trade_fast_layer",
         "evidence_tier": "tier_1_measured_physical",
