@@ -94,11 +94,22 @@ def main():
                         r.warn("%s %s: chart not ready" % (label, t))
                         continue
                     page.wait_for_timeout(3000)
+                    if not mobile:
+                        try:
+                            page.keyboard.press("Shift+H")  # pin the chart's top bars (they hide until hovered)
+                        except Exception:  # noqa: BLE001
+                            pass
+                        page.wait_for_timeout(800)
                     btn = page.query_selector("#btn-vip")
                     vis = bool(btn and btn.is_visible())
+                    clicked = False
                     if vis:
-                        btn.click()
-                    else:
+                        try:
+                            btn.click(timeout=5000)
+                            clicked = True
+                        except Exception as e:  # noqa: BLE001
+                            r.log("%s %s: VIP button not clickable by mouse (%s), opening it by script" % (label, t, str(e)[:60]))
+                    if not clicked:
                         page.evaluate("() => window.jhIndTags.open()")
                     page.wait_for_timeout(800)
                     menu = page.evaluate("() => { const m = document.getElementById('jhv-menu'); return m && m.classList.contains('on') ? [...m.querySelectorAll('.lab,.go')].map(x => x.textContent.trim()) : null; }")
@@ -109,9 +120,9 @@ def main():
                         shots["%s-%s-vip-menu" % (label, t)] = page.screenshot(type="jpeg", quality=60)
                     row = page.query_selector("#jhv-menu button[data-tool=second]")
                     t0 = time.time()
-                    if row and row.is_visible():
-                        row.click()
-                    else:
+                    try:
+                        row.click(timeout=5000)
+                    except Exception:  # noqa: BLE001
                         page.evaluate("() => window.jhSecondChart.open()")
                     st = {}
                     for _ in range(120):
