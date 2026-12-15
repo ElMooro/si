@@ -1,0 +1,156 @@
+- `21:30:16` AQUISEU:CBUHD        -                    ISH MS WLD MO FAD UCI ETF-UA | B3,EB,ER,I2,IX,L1,L3,PO,QE,QX
+- `21:30:16` AQUISEU:CEMRD        -                    ISH EDGE MSCI ERP MOMENTUM | EB,I2,IX,QE,QX,S1,S4
+**Status:** success  
+**Duration:** 742.6s  
+**Finished:** 2026-12-15T21:42:26+00:00  
+
+## Data
+
+| added_exact | added_proxy | charted | listing_ids | not_charted | openfigi_found | openfigi_keyed | unresolved |
+|---|---|---|---|---|---|---|---|
+|  |  |  | 287 |  |  |  |  |
+|  |  |  |  |  |  | True |  |
+| 3 | 3 |  |  |  | 137 |  | 281 |
+|  |  | 6 |  | 0 |  |  |  |
+
+## Log
+- `21:30:16` AQUISEU:MCEUP        -                    AMUNDI MSCI EUROPE MOM FACT | 1E,B3,EB,ER,I2,IX,L1,L3,PO,QE
+- `21:30:16` AQUISUK:BRFIL        -                    BLACKROCK FRONTIERS INVEST | 1C,B3,EB,IX,L3,PO,QX,S1,TQ
+- `21:30:16` AQUISUK:BUYBL        -                    INVESCO GLOB BUYBACK ACHIEVE | EB,ER,IX,L1,PO,QX,S1
+- `21:30:16` AQUISUK:CBUHD        -                    ISH MS WLD MO FAD UCI ETF-UA | B3,EB,ER,I2,IX,L1,L3,PO,QE,QX
+- `21:30:16` AQUISUK:CEMRD        -                    ISH EDGE MSCI ERP MOMENTUM | EB,I2,IX,QE,QX,S1,S4
+- `21:30:16` AQUISUK:IUMFL        -                    ISHARES EDGE MSCI USA MMNTM | B3,EB,IX,L3,PO,QX,S1
+- `21:30:16` AQUISUK:IUMOL        -                    ISHARES EDGE MSCI USA MMNTM | B3,EB,ER,IX,L1,L3,PO,QX,S1,TQ
+- `21:30:16` AQUISUK:IWMOL        -                    ISHR EDGE MSCI WRLD MOMENTUM | EB,ER,IX,L1,PO,QX,S1,TQ
+- `21:30:16` AQUISUK:MCEUP        -                    AMUNDI MSCI EUROPE MOM FACT | 1E,B3,EB,ER,I2,IX,L1,L3,PO,QE
+- `21:30:16` BER:01D9             -                    ISHARES MSCI CHINA SMALL-CAP | GR
+- `21:30:16` BER:0252             -                    VANGUARD TOTAL WORLD BOND ET | GR
+- `21:30:16` BER:025L             -                    VANGUARD TOTAL INTL BOND ETF | GR,TH
+- `21:30:16` BER:0BYQ             -                    ISHR CR UNVRSE USD BD ETF-UI | GM,GR,TH
+- `21:30:17` BER:0V1I             -                    VANGUARD TOTAL BOND MARKET | GR,LA,LN,LU,TH
+- `21:30:17` BER:1FUC             -                    FIRST TRUST S-NETWORK FUTURE | GR
+- `21:30:17` BER:313E             -                    XTRACKERS HARVEST CSI 500 CH | GR
+- `21:30:17` BER:ISQR             -                    ISHARES GLOBAL FINANCIALS ET | GR,LA,LU,TH
+- `21:30:17` BER:JHSL             -                    JHS SVENDGAARD LABORATORIES | GD,GM,GR,GZ,IB,IG,IN,IS,QT
+- `21:30:17` BER:JHSX             -                    HSBC GIF-FRONTIER MRKT-AD | GF,GM,GR,GZ,TH
+- `21:30:17` BER:OVGI             -                    VANECK ENERGY INCOME ETF | GR
+- `21:30:17` BER:P3WC             -                    INVESCO NEXT GEN MEDIA AND G | GR,LA,LU,TH
+- `21:30:18` BER:XR5U             -                    SISF-SEL-FR M-AIUSD AV | GF,GM,GR,GZ
+- `21:30:18` DUS:F7RT             -                    FRANK TMP INV TE FR M-AYDUSD | GD,GM,GR,GZ,QT
+- `21:30:19` DUS:GNAT             -                    AMUNDI-GL CORP BD-AUSDC | GD,GR,QT
+- `21:30:19` DUS:JHSL             -                    JHS SVENDGAARD LABORATORIES | GD,GM,GR,GZ,IB,IG,IN,IS,QT
+- `21:30:20` DUS:JSGW             -                    HSBC GIF-GL EMER MK BD-PDUSD | GD,GF,GH,GI,GR,GS,QT
+- `21:30:21` FWB:DI4A             -                    DWS FLOATING RATE NOTES | GD,GF,GH,GI,GM,GR,GS,GZ,QT,TH
+- `21:30:22` FWB:F7RE             -                    FRANK TEMP INV TE FR M-AAUSD | GD,GF,GH,GM,GR,GS,GZ,QT,SE,SW
+- `21:30:22` FWB:F7RT             -                    FRANK TMP INV TE FR M-AYDUSD | GD,GM,GR,GZ,QT
+- `21:30:22` FWB:GGW2             -                    SAUREN GLOBAL BALANCED -A | AV,GD,GF,GH,GM,GR,GS,GZ,LA,QT
+- `21:30:23` FWB:H2Z              -                    BGF-SYS GL EQ HI-A2 HDG EURH | GD,GF,GM,GR,GZ,QT,TH
+- `21:30:23` FWB:H2ZS             -                    BGF-SYS GBL EQ HI FND-A2 USD | GD,GF,GR,GS,GZ,QT,TH
+- `21:30:24` FWB:IUGU             -                    INVESCO PAN EUR HI INCOM-AA | GD,GF,GH,GI,GM,GR,GS,GZ,QT
+- `21:30:24` FWB:IUGV             -                    INVESCO PAN EUR HI INCOM-A-D | GD,GF,GH,GI,GM,GR,GS,GZ,QT
+- `21:30:24` FWB:JHSX             -                    HSBC GIF-FRONTIER MRKT-AD | GF,GM,GR,GZ,TH
+- `21:30:24` FWB:JP5C             -                    JPMORGAN F-US SM CP GR-AUSD | GD,GH,GM,GR,GS,GZ,LU,QT,TH
+- `21:30:24` FWB:JSGW             -                    HSBC GIF-GL EMER MK BD-PDUSD | GD,GF,GH,GI,GR,GS,QT
+- `21:30:25` FWB:ODEF             -                    SEB TOTAL RETURN BOND FUND | GD,GF,GH,GM,GR,GS,GZ,LA,LU,QT
+- `21:30:25` FWB:OXN3             -                    DWS QI EXTRA BOND TL RET-SD | GD,GF,GH,GI,GM,GR,GS,GZ,LU,NYM
+- `21:30:25` FWB:XR5U             -                    SISF-SEL-FR M-AIUSD AV | GF,GM,GR,GZ
+- `21:30:26` FWB:YF5L             -                    FRANK TEMP INV TE FR MK-NAE | GD,GF,GM,GR,GZ,QT
+- `21:30:26` GETTEX:0I7N          -                    SCHRODER INT SEL-FRONT MK-A | GM,GR,GZ
+- `21:30:27` GETTEX:AW45          -                    AXA WF SWITZERLND EQ-AC | GD,GF,GH,GM,GR,GS,GZ,LU,QT,SE
+- `21:30:27` GETTEX:G4ND          -                    GLOBAL EQUITY VALUE SELECT | GF,GH,GM,GR,GZ
+- `21:30:28` GETTEX:GIUZ          -                    INPRIMO RENTENWACHSTUM -P | GD,GF,GH,GI,GM,GR,GS,GZ,QT,TH
+- `21:30:28` GETTEX:IS0U          -                    ISH EDGE MSCI EURP MMT EUR-D | GD,GM,GR,GZ,LA,LU,QT,TH
+- `21:30:28` GETTEX:JHSH          -                    HSBC GIF-FRONTIER MARKETS-AC | GZ
+- `21:30:28` GETTEX:JHSX          -                    HSBC GIF-FRONTIER MRKT-AD | GF,GM,GR,GZ,TH
+- `21:30:28` GETTEX:WMSF          -                    AM MSCI WRLD MOMNTM SF ETF C | GT
+- `21:30:28` GETTEX:XR5U          -                    SISF-SEL-FR M-AIUSD AV | GF,GM,GR,GZ
+- `21:30:28` GETTEX:XU86          -                    HSBC GIF-FRONTIER MARKET-AC | GF,GM,GR,GS,GZ
+- `21:30:28` LSE:CHGT             -                    CHANGING TECHNOLOGIES INC | UV
+- `21:30:28` LUXSE:LU0265550359   -                    BGF-SYS GBL EQ HI FND-A2 USD | EO,EP,EU,EZ,GD,GF,GR,GS,GZ,LX
+- `21:30:28` LUXSE:LU0267388220   -                    FIDELITY FDS-EU SHRT BD-A AC | EO,EU,GD,GM,GR,GZ,LA,LU,LX,QT
+- `21:30:28` LUXSE:LU0297942194   -                    BGF-GLBL CORP BND-A2 USD | EO,EU,GD,GM,GR,GZ,LX,QT
+- `21:30:28` LUXSE:LU0310511422   -                    HSBC GIF-GEM DBT TOT R-L1C | LX
+- `21:30:28` LUXSE:LU0666200349   -                    HSBC GIF-FRONTIER MARKETS-IC | EO,EU,LX
+- `21:30:28` LUXSE:LU0666200935   -                    HSBC GIF-FRONTIER MARKETS-XC | EO,EU,LX
+- `21:30:28` LUXSE:LU1564329032   -                    BGF DYN HI INC-A2 USD | EO,EU,LX,TH
+- `21:30:28` MIL:HUDC             -                    HSBC BBG USD SUS COR BND ETF | ER
+- `21:30:28` MUN:0I7N             -                    SCHRODER INT SEL-FRONT MK-A | GM,GR,GZ
+- `21:30:28` MUN:B3FG             -                    BGF DYN HI INC-A2 USD | TH
+- `21:30:29` MUN:B3FT             -                    BLACKROCK GIF ISH EU AG-A2 | GM,GR,GZ
+- `21:30:30` MUN:F7RE             -                    FRANK TEMP INV TE FR M-AAUSD | GD,GF,GH,GM,GR,GS,GZ,QT,SE,SW
+- `21:30:30` MUN:JHSL             -                    JHS SVENDGAARD LABORATORIES | GD,GM,GR,GZ,IB,IG,IN,IS,QT
+- `21:30:30` MUN:JHSX             -                    HSBC GIF-FRONTIER MRKT-AD | GF,GM,GR,GZ,TH
+- `21:30:31` MUN:QCA2             -                    CHINAAMC HANG SENG STOCK-HKD | GM,SSE
+- `21:30:31` MUN:XR5U             -                    SISF-SEL-FR M-AIUSD AV | GF,GM,GR,GZ
+- `21:30:32` NASDAQ:BKO           -                    BLUEROCK RESIDENTIAL GROWTH | GF,GS
+- `21:30:32` NASDAQ:EUI           -                    EUREKA INDUSTRIES LTD | IB,IN
+- `21:30:32` NASDAQ:FMSRX         -                    MFG GLOBAL SUSTAINABLE-SERVC | US
+- `21:30:33` NASDAQ:KRX           proxy KRX.F          KINGSPAN GROUP PLC | GD,GF,GM,GR,GS,GY,GZ,ID,LA,LU
+- `21:30:33` NASDAQ:KRZ           proxy KRZ.F          KERRY GROUP PLC-A | B3,ER,GD,GF,GH,GM,GR,GS,GZ,L1
+- `21:30:33` NASDAQ:RGLRX         -                    RUSSELL GLOBAL EQUITY-R6 | US
+- `21:30:33` NASDAQ:XAI           -                    SideShift Token | 
+- `21:30:34` NEO:BND              -                    VANGUARD TOTAL BOND MARKET | BF,CJ,CN,CT,DG,DJ,DT,ER,HD,HX
+- `21:30:34` NEO:CWO              exact CWO.NE         ISHARES EMERGING MARKETS FUN | BF,CJ,CN,DG,DJ,DT,QF,QG,QH,TG
+- `21:30:35` NEO:VBU              exact VBU.NE         VANGUARD US AGGREGATE BOND I | BF,CJ,CN,DG,DJ,DT,QF,QG,QH,TG
+- `21:30:35` NEO:ZTS              exact ZTS.NE         ZTS SABINOV A.S. | BF,BW,CJ,CN,DG,DJ,DT,ER,OC,OD
+- `21:30:35` NYSE:ADR             -                    ADCORP HOLDINGS LTD | AH,AT,AU,E1,EO,EP,EU,EZ,SJ,X1
+- `21:30:35` NYSE:HUV             proxy HUV.F          HUNG HING PRINT GROUP LTD | GF,GR,LA,LU,MO
+- `21:30:35` NYSE:KDY             -                    MIDWEST PCS LARGE CAP IX | CBT
+- `21:30:35` NYSE:MVH             -                    MovieCash | 
+- `21:30:35` NYSE:VJW             -                    WHEAT SPOT (B.A.) AVAIL | RFX
+- `21:30:35` NYSE:XBS             -                    XBS PRO-LOG SA | ER,PW
+- `21:30:35` SIX:SOCI             -                    SOECHI LINES TBK PT | IJ
+- `21:30:36` SWB:ABD3             -                    ABR SV I-S EURO HYB-AMIEUR | AV,GD,GH,GI,GM,GR,GS,GZ,LA,LU
+- `21:30:37` SWB:ABD4             -                    ABR SV I-EM MKT EQTY-AAUSD | GF,GH,GM,GR,GS,GZ,SE,SGX,SW
+- `21:30:38` SWB:ABD6             -                    ABR SV I-SL EM MK BD-AAUSD | GD,GH,GI,GM,GR,GS,GZ,LA,LU,QT
+- `21:30:39` SWB:ABD7             -                    ABR SV I-GL SUS EQ F-AACCUSD | GD,GF,GH,GI,GM,GR,GS,GZ,QT,SGX
+- `21:30:40` SWB:BYQG             -                    BARINGS ASEAN FRONTIER-AUSDI | GD,GF,GH,GM,GR,GS,GZ,QT,TH
+- `21:30:41` SWB:BYQJ             -                    BARINGS ASEAN FRONTIER-AEURI | GD,GF,GH,GM,GR,GS,GZ,QT,TH
+- `21:30:42` SWB:FGMZ             -                    DWS INVEST-EU COR BO-LD | GD,GF,GH,GM,GR,GS,GZ,QT
+- `21:30:43` SWB:FJ25             -                    FIDELITY FNDS-EUROP DYN GR-A | AV,GD,GF,GH,GI,GM,GR,GS,GZ,LU
+- `21:30:44` SWB:FJ2B             -                    FIDELITY FDS-EUROPEAN GRW-A | GD,GF,GH,GI,GM,GR,GS,GZ,LU,QT
+- `21:30:45` SWB:FJ2F             -                    FD FN-US EQTY FUND-A USD INC | GD,GF,GH,GI,GM,GR,GS,GZ,QT,TH
+- `21:30:47` SWB:FJR              -                    FIDELITY FNDS-GL INDUSTRI-AE | GD,GF,GH,GI,GM,GR,GS,GZ,LA,LU
+- `21:30:47` SWB:IUGZ             -                    INVESCO EURO CORP BOND-A-ACC | GD,GH,GM,GR,GS,GZ,QT,TH
+- `21:30:48` SWB:JSGW             -                    HSBC GIF-GL EMER MK BD-PDUSD | GD,GF,GH,GI,GR,GS,QT
+- `21:30:49` SWB:JYJ0             -                    JPM EM MKT SC-A PERF ACC EUR | GD,GF,GH,GM,GR,GS,GZ,LU,QT,TH
+- `21:30:50` SWB:MI90             -                    BGF-GLBL ALLOC-A2 EUR HDG | GD,GF,GH,GM,GR,GS,GZ,QT,SE,SW
+- `21:30:51` SWB:MI9D             -                    BGF-GLBL ALLOC-A2 USD | GD,GF,GH,GM,GR,GS,GZ,QT,SE,SW
+- `21:30:52` SWB:MSJK             -                    MORGAN ST-EURO CORP BD-A | GD,GF,GH,GI,GM,GR,GS,GZ,QT,TH
+- `21:30:53` SWB:TES5             -                    TEMPLTN EUROP SML-MD C-NAEUR | GD,GF,GI,GS,GZ,QT
+- `21:30:54` SWB:ZPJS             -                    SCHRODER INTL EURO CORP-AAC | GD,GF,GM,GR,GS,GZ,QT,TH
+- `21:30:54` TRADEGATE:01D0       -                    ISHARES S&P SMALL-CAP 600 GR | GR,TH
+- `21:30:54` TRADEGATE:0V1I       -                    VANGUARD TOTAL BOND MARKET | GR,LA,LN,LU,TH
+- `21:30:54` TRADEGATE:0V1J       -                    VANGUARD FTSE ALL WO X-US SC | GR,LA,LU,TH
+- `21:30:54` TRADEGATE:3ISU       -                    ISHARES MORNINGSTAR SMALL-CA | TH
+- `21:30:55` TRADEGATE:BE3B       -                    BERENBERG EURO MICRO CAP -RE | GD,GF,GM,GR,GZ,LU,QT,SE,SW,TH
+- `21:30:55` TRADEGATE:FH4I       -                    AXA WORLD-GL H/Y BD-A H DISE | GD,GF,GH,GM,GR,GS,GZ,QT,TH
+- `21:30:56` TRADEGATE:FH5B       -                    JPM GLBL HI YLD BD-A ACC  HD | GD,GF,GH,GM,GR,GS,GZ,QT,TH
+- `21:30:56` TRADEGATE:FHQI       -                    ROBECO ASIA PAC EQ-D | GD,GF,GH,GI,GM,GR,GS,GZ,LU,QT
+- `21:30:56` TRADEGATE:FJ25       -                    FIDELITY FNDS-EUROP DYN GR-A | AV,GD,GF,GH,GI,GM,GR,GS,GZ,LU
+- `21:30:56` TRADEGATE:FJ2B       -                    FIDELITY FDS-EUROPEAN GRW-A | GD,GF,GH,GI,GM,GR,GS,GZ,LU,QT
+- `21:30:56` TRADEGATE:H2Z7       -                    BGF-ASIA TIGER BD-A2 USD | GD,GM,GR,GS,GZ,LA,LU,QT,SFE,TH
+- `21:30:56` TRADEGATE:ISQT       -                    ISHARES GLOBAL INDUSTRIALS E | GR,LA,LU,TH
+- `21:30:56` TRADEGATE:IUGZ       -                    INVESCO EURO CORP BOND-A-ACC | GD,GH,GM,GR,GS,GZ,QT,TH
+- `21:30:56` TRADEGATE:JHSX       -                    HSBC GIF-FRONTIER MRKT-AD | GF,GM,GR,GZ,TH
+- `21:30:57` TRADEGATE:JSGM       -                    HSBC GIF-EURO CREDIT BD-AD | GD,GF,GH,GM,GR,GS,GZ,QT,TH
+- `21:30:57` TRADEGATE:JSGN       -                    HSBC GIF-EURO H/Y BOND-AD | GD,GF,GH,GM,GR,GS,GZ,LA,QT,TH
+- `21:30:57` TRADEGATE:MI91       -                    BGF-GL GVT BND-A2 USD ACC | GD,GH,GM,GR,GS,GZ,LU,QT,TH
+- `21:30:58` TRADEGATE:MI94       -                    BGF-USD HI YLD BND-A2 | GD,GF,GH,GI,GM,GR,GS,GZ,LU,QT
+- `21:30:58` TRADEGATE:MI9P       -                    BGF-EUR SHRT DUR-A2 EUR | GD,GF,GH,GM,GR,GS,GZ,QT,TH
+- `21:30:59` TRADEGATE:OD7C       -                    WT COPPER | GD,GF,GH,GI,GM,GR,GS,GY,GZ,LA
+- `21:30:59` TRADEGATE:WT01       -                    WISDMTREE GB EX-US QL GR-USD | TH
+- `21:30:59` TRADEGATE:WYD6       -                    VONTOBEL FD GLOBAL ACT-HHUSD | GD,GF,GH,GM,GR,GZ,QT,TH
+- `21:30:59` TSX:TXGE             -                    TEXAS GULF ENERGY INC | PQ,US,UV
+- `21:31:00` TSX:TXIE             -                    ABAKUS WORLD DIVIDEND FUND | GD,GF,GH,GM,GR,GZ,QT,TH
+- `21:31:00` TSX:TXN3             -                    LS 3X L TEXAS INSTR ETP | LN
+- `21:31:01` XETR:4RT6            -                    WT WTI CRUDE 2X DLY LVRGD | GD,GF,GH,GM,GR,GS,GY,GZ,LA,LU
+- `21:31:02` XETR:CFMM            -                    CF MOMENTUM ETP | GF,GM,GY,GZ,LA
+- `21:31:02` XETR:CFMN            -                    CF MOMENTUM ETP | GR,GT
+- `21:31:02` XETR:HDXM            -                    HASHDEX CRYPTO MOMENTUM ETP | GD,GH,GR
+- `21:31:02` XETR:WMSF            -                    AM MSCI WRLD MOMNTM SF ETF C | GT
+- `21:42:26` final embedded: 8132 chars
+<!-- FEED-PACK-GZ-B64-BEGIN final
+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
+FEED-PACK-GZ-B64-END -->
+- `21:42:26` ✅ OpenFIGI listing pass done
