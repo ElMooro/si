@@ -195,20 +195,21 @@
     b.setAttribute("aria-label", "Switch data");
     b.setAttribute("aria-haspopup", "menu");
     var s = doc.getElementById("symin");
-    if (s && !s.getAttribute("data-dm")) { s.setAttribute("data-dm", "1"); s.placeholder = "Search symbol, ISIN, CUSIP"; }
+    if (s && !s.getAttribute("data-dm")) { s.setAttribute("data-dm", "1"); s.placeholder = "Search"; }
   }
   var css = doc.createElement("style");
   css.id = "jh-dock-more-css";
   css.textContent =
     "#legend .leg-sym{pointer-events:auto;cursor:pointer;width:fit-content}" +
     "#tv-symwrap>.tv-symchip{order:0}#tv-symwrap>label.tab-search{order:1}#tv-symwrap>#btn-dtype{order:2}#tv-symwrap>*{order:3}" +
-    "#tfbar #tv-symwrap>label.tab-search,#tv-symwrap>label.tab-search{display:flex!important;flex:none;width:210px;height:34px;padding:0 8px!important;margin:0;border:1px solid #2a2e39;border-right:0;border-radius:4px 0 0 4px;background:#0c0d10;box-sizing:border-box}" +
-    "#tv-symwrap>label.tab-search:focus-within{border-color:#2962ff}" +
-    "#tv-symwrap>label.tab-search input{min-width:0;width:100%;font-size:13px}" +
-    "#tfbar #tv-symwrap>#btn-dtype,#tv-symwrap>#btn-dtype{width:34px;height:34px;margin:0 6px 0 0;border:1px solid #2a2e39;border-radius:0 4px 4px 0;background:#0c0d10;color:#d1d4dc;display:inline-flex;align-items:center;justify-content:center}" +
+    // Dec 15 2026 (Khalid, 20:08 UTC): "remove the search symbol, ISIN, CUSIP from chart. And leave the ability to switch and search by clicking the name".
+    // The box stays in the page (other scripts read its value) but is never shown; the ticker name in the top bar and over the chart opens the search.
+    "#tfbar #tv-symwrap>label.tab-search,#tv-symwrap>label.tab-search,#tfbar #tv-symwrap.searching>label.tab-search,#tfbar #tv-symwrap>#tab-search{display:none!important}" +
+    "#tfbar #tv-symwrap.searching>.tv-symchip,#tv-symwrap.searching>.tv-symchip{display:inline-flex!important}" +
+    "#tv-symwrap>.tv-symchip{cursor:pointer}" +
+    "#tfbar #tv-symwrap>#btn-dtype,#tv-symwrap>#btn-dtype{width:34px;height:34px;margin:0 6px 0 4px;border:1px solid #2a2e39;border-radius:4px;background:#0c0d10;color:#d1d4dc;display:inline-flex;align-items:center;justify-content:center}" +
     "#tv-symwrap>#btn-dtype:hover{background:#1e222d;color:" + AMB + "}" +
-    "#tfbar #tv-symwrap.searching{min-width:0}" +
-    "@media(max-width:1100px){#tfbar #tv-symwrap>label.tab-search,#tv-symwrap>label.tab-search{width:130px}}" +
+    "#tfbar #tv-symwrap.searching,#tfbar #tv-symwrap.tv-symwrap.searching{min-width:0}" +
     "#jh-dtm{position:fixed;z-index:9999;display:none;min-width:240px;max-width:300px;overflow:auto;background:#0b0c0f;border:1px solid #2a2e39;border-radius:6px;padding:4px 0 6px;box-shadow:0 10px 28px rgba(0,0,0,.6);font-size:13px}" +
     "#jh-dtm.on{display:block}" +
     "#jh-dtm .dtm-h{padding:6px 14px 4px;font-weight:700;color:#d1d4dc}" +
@@ -546,16 +547,25 @@
   // ---------------------------------------------------------------- double-click the ticker name to search another one
   // Khalid (Dec 14 2026, 14:31 UTC): "on the chart on top after a name is pulled if i doublt click on the name.it should pull the search bar so i can
   // search other names". The name over the chart ("AAPL · D") and the name in the top bar both open the search box, emptied and ready to type in.
+  // Dec 15: the top search box is gone, so the name opens the search window itself (the same one the top-bar name opens).
   function openSearch(e) {
+    var chip = doc.getElementById("symchip");
     var s = doc.getElementById("symin");
-    if (!s) return false;
+    if (!chip && !s) return false;
     if (e) { e.preventDefault(); e.stopPropagation(); }
-    s.value = "";
-    s.focus();
-    if (typeof s.onclick === "function") s.onclick();
-    try { s.select(); } catch (x) {}
+    if (s) s.value = "";
+    if (chip && typeof chip.onclick === "function") chip.onclick({ preventDefault: function () {} });
+    else if (s && typeof s.onclick === "function") s.onclick();
+    var box = doc.getElementById("symsearch"), inp = doc.getElementById("ssin");
+    if (box && /\bon\b/.test(box.className || "") && inp) { try { inp.focus(); inp.select(); } catch (x) {} }
     return true;
   }
+  // one click on the name over the chart ("MSTR · D") opens the search too; its small buttons (◆ info, × hide) keep their own jobs
+  doc.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("#legend .leg-sym") : null;
+    if (!t || (e.target.closest && e.target.closest("button"))) return;
+    openSearch(e);
+  }, true);
   doc.addEventListener("dblclick", function (e) {
     var t = e.target && e.target.closest ? e.target.closest("#legend .leg-sym,#symchip") : null;
     if (t) openSearch(e);

@@ -165,7 +165,7 @@ test('Overview key metrics: P/E P/S PEG, price and share count over each span ba
 });
 test('double-clicking the ticker name over the chart or in the top bar opens the search box', () => {
   const M = read('jh-chart-dock-more.js');
-  assert.ok(M.includes('doc.addEventListener("dblclick"') && M.includes('"#legend .leg-sym,#symchip"') && M.includes('s.focus();'));
+  assert.ok(M.includes('doc.addEventListener("dblclick"') && M.includes('"#legend .leg-sym,#symchip"') && M.includes('inp.focus();') && M.includes('display:none!important'));
   assert.ok(M.includes('#legend .leg-sym{pointer-events:auto;cursor:pointer'), 'the name over the chart takes the double-click');
 });
 test('Overview opens with market cap, what kind of stock, beta, a blinking share-dilution flag and strength against the S&P 500', () => {
