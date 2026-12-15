@@ -1,6 +1,6 @@
 'use strict';
 // Loaded into justhodl.ai pages inside the app. Lets a page know it runs in the desktop app,
-// show a desktop notification, or open a page/desk or a new chart tab in the app. Nothing else is exposed.
+// show a desktop notification, open a page/desk or a new chart tab in the app, or read and set its page favourites. Nothing else is exposed.
 const { contextBridge, ipcRenderer } = require('electron');
 
 function onSite() {
@@ -17,5 +17,9 @@ if (onSite()) {
     openDesk: (key, newTab) => ipcRenderer.send('page:open', { desk: String(key), newTab: !!newTab }),
     openPage: (path, newTab) => ipcRenderer.send('page:open', { path: String(path), newTab: !!newTab }),
     openChart: (symbol, background) => ipcRenderer.send('page:open', { chart: String(symbol || ''), background: !!background }),
+    // Khalid 2026-12-15: Bloomberg GO stars and colour-tags commands; they land in the app's own Favourites with the same colours.
+    // Only page favourites are shared, and only a plain site path can be written.
+    favorites: () => ipcRenderer.invoke('page:favs'),
+    setFavorite: (path, color) => ipcRenderer.invoke('page:fav', String(path || ''), color == null ? null : String(color)),
   });
 }

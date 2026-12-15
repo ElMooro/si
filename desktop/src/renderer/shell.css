@@ -67,6 +67,10 @@ body.side-collapsed #sidebar { width: var(--side-c); }
 .home-item { display: flex; align-items: center; gap: 10px; width: 100%; height: 36px; padding: 0 10px; border-radius: 8px; font-weight: 600; color: var(--tx); background: linear-gradient(90deg, rgba(34,197,94,.14), rgba(34,211,238,.06)); border: 1px solid rgba(34,197,94,.25); margin-bottom: 10px; }
 .home-item svg { color: var(--acc); width: 18px; height: 18px; }
 .home-item:hover { border-color: rgba(34,197,94,.5); }
+.go-item { margin-bottom: 6px; background: linear-gradient(90deg, rgba(246,174,45,.16), rgba(246,174,45,.04)); border-color: rgba(246,174,45,.35); }
+.go-item:hover { border-color: rgba(246,174,45,.7); }
+.go-item .go-k { flex: none; font: 800 10.5px/1 'IBM Plex Mono', Consolas, monospace; letter-spacing: .06em; color: #111; background: #f6ae2d; padding: 3px 5px; border-radius: 4px; }
+body.side-collapsed .go-item .go-k { display: inline-block; }
 .sec { margin-top: 6px; }
 .sec-h { display: flex; align-items: center; gap: 9px; width: 100%; height: 30px; padding: 0 8px; border-radius: 6px; color: var(--tx2); font-size: 11.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
 .sec-h span:not(.n) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }

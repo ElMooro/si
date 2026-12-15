@@ -23,7 +23,22 @@ h1{font-size:18px;letter-spacing:.08em;color:var(--amber);margin-bottom:6px}
 .chips a:hover{border-color:var(--amber);color:var(--amber)}
 .chips a i{font-style:normal;color:var(--mut);margin-left:4px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
-.fn{background:var(--card);border:1px solid var(--line);padding:9px 11px;cursor:pointer;min-height:66px;text-align:left;color:inherit;font:inherit}
+.fn{position:relative;background:var(--card);border:1px solid var(--line);padding:9px 30px 9px 11px;cursor:pointer;min-height:66px;text-align:left;color:inherit;font:inherit}
+.fn .st{position:absolute;top:5px;right:5px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:15px;line-height:1;color:#4d4a44;border-radius:4px}
+.fn .st:hover{color:var(--amber);background:#000}
+.fn.on .st{color:var(--tag,var(--amber))}
+.fn.tagged{box-shadow:inset 3px 0 0 var(--tag)}
+.fav .fn{background:#17150f}
+.fchips{display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 8px}
+.fchips button{display:inline-flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);color:var(--mut);font:11px "IBM Plex Mono",monospace;padding:3px 9px;border-radius:20px;cursor:pointer}
+.fchips button.on{border-color:var(--amber);color:var(--fg)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.favhint{color:var(--mut);font-size:11.5px;padding:4px 0 2px}
+#pick{position:fixed;z-index:50;display:none;background:#000;border:1px solid var(--amber);padding:8px;min-width:200px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+#pick .pt{font:700 11px "IBM Plex Mono",monospace;color:var(--amber);letter-spacing:.06em;margin-bottom:6px}
+#pick button{display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--fg);font:12px inherit;padding:6px 6px;cursor:pointer;text-align:left}
+#pick button:hover,#pick button.cur{background:#1b1912}
+#pick button.rm{color:var(--dn)}
 .fn:hover,.fn:focus{border-color:var(--amber);outline:none}
 .fn.first{border-color:#5a4a1e}
 .fn b{display:block;color:var(--amber);font-family:"IBM Plex Mono",monospace;letter-spacing:.08em;font-size:13px}
@@ -59,7 +74,8 @@ h2 i{font-style:normal;color:#5d5a55;letter-spacing:0}
     <nav class="chips" id="chips" aria-label="Groups"></nav>
   </div>
   <div id="board"></div>
-  <p class="note">Leaders come first and the S&amp;P 500 sits at the top of them. Groups: leaders and strength, heat maps, smart money and flows, Wyckoff and setups, ideas, rates, credit and plumbing, global macro, options, crypto, research, then the chart functions (Equity: DES FA GP GIP HP RV EE CN DVD HDS OWN 13F 13D SPLC CF MA ERN PEAD OMON; Market: TOP MOST MAGS WEI MEMB FL ETF PORT; Macro: YCRV WIRP FOMC ECO BTMM COT VIX; Chart and studies: GPEX TRA GSEAS SESS LOG PCT IDX RSI MACD ICHI VWAP). Cadence stays honest: 13F is quarterly, ATS weekly, the tape delayed.</p>
+  <div id="pick" role="menu" aria-label="Star and colour"></div>
+  <p class="note">Leaders come first and the S&amp;P 500 sits at the top of them. Groups: leaders and strength, heat maps, smart money and flows, Wyckoff and setups, ideas, rates, credit and plumbing, global macro, options, crypto, research, then the chart functions (Equity: DES FA GP GIP HP RV EE CN DVD HDS OWN 13F 13D SPLC CF MA ERN PEAD OMON; Market: TOP MOST MAGS WEI MEMB FL ETF PORT; Macro: YCRV WIRP FOMC ECO BTMM COT VIX; Chart and studies: GPEX TRA GSEAS SESS LOG PCT IDX RSI MACD ICHI VWAP). Cadence stays honest: 13F is quarterly, ATS weekly, the tape delayed. Star any command (☆, or right-click it) to keep it in Favourites at the top, with the same five colours as your side bar; it shows in the side bar's Favorites too, and in the desktop app's.</p>
 </div>
 <script src="/jh-chart-bbgo.js?v=20261215a-engines"></script>
 <script>
@@ -76,9 +92,56 @@ h2 i{font-style:normal;color:#5d5a55;letter-spacing:0}
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function slug(g) { return "g-" + g.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
   function btn(f, i) {
-    return "<button class='fn" + (i === 0 ? " first" : "") + "' type=button data-fn='" + esc(f.id) + "' data-k='" + esc((f.id + " " + f.n + " " + f.g).toLowerCase()) + "'><b>" + esc(f.id) + "</b><span>" + esc(f.n) + "</span></button>";
+    return "<button class='fn" + (i === 0 ? " first" : "") + "' type=button data-fn='" + esc(f.id) + "' data-fk='" + esc(keyOf(f)) + "' data-k='" + esc((f.id + " " + f.n + " " + f.g).toLowerCase()) + "'><b>" + esc(f.id) + "</b><span>" + esc(f.n) + "</span><i class=st title='Star or colour-tag' aria-label='Star or colour-tag " + esc(f.id) + "'>\u2606</i></button>";
+  }
+  /* Favourites (Khalid 2026-12-15): "allow me to favorite the ones i want and colour tag them with the same colours as my side
+     menu bar". A command is kept by its page, in the side bar's own store (jh_favs / jh_tags, synced to the account), so the
+     side bar and this board show the same stars; inside the desktop app it is also set in the app's own Favourites. */
+  var CK = ["red", "orange", "yellow", "green", "blue"];
+  var CHEX = { red: "#" + "ff2d55", orange: "#" + "ff8f1f", yellow: "#" + "ffea00", green: "#" + "3dff5a", blue: "#" + "1fb4ff" };
+  var CNAME = { red: "Red · very important", orange: "Orange · important", yellow: "Yellow", green: "Green", blue: "Blue" };
+  function keyOf(f) { return f.href || "/chart.html?fn=" + f.id; }
+  var KEY2ID = {};
+  FNS.forEach(function (f) { var k = keyOf(f); if (!KEY2ID[k]) KEY2ID[k] = f.id; });
+  var APP = null, favFilter = "";
+  try { favFilter = localStorage.getItem("jh_go_favfilter") || ""; } catch (e) {}
+  function readJSON(k, d) { try { var v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } }
+  function siteFavs() { var a = window.jhNav && jhNav.favs ? jhNav.favs() : readJSON("jh_favs", []); return Array.isArray(a) ? a : []; }
+  function siteTags() { var o = window.jhNav && jhNav.tags ? jhNav.tags() : readJSON("jh_tags", {}); return o && typeof o === "object" ? o : {}; }
+  function favState() {
+    var list = [], color = {}, tg = siteTags();
+    siteFavs().forEach(function (h) {
+      if (typeof h !== "string" || !KEY2ID[h] || list.indexOf(h) >= 0) return;
+      list.push(h);
+      var a = tg[h] || [], c = a[a.length - 1];
+      if (CK.indexOf(c) >= 0) color[h] = c;
+    });
+    if (APP && APP.favorites) APP.favorites.forEach(function (id) {
+      var h = String(id).slice(5);
+      if (String(id).indexOf("page:") !== 0 || !KEY2ID[h]) return;
+      if (list.indexOf(h) < 0) list.push(h);
+      var c = APP.favColors && APP.favColors[id];
+      if (CK.indexOf(c) >= 0) color[h] = c;
+    });
+    return { list: list, color: color };
+  }
+  /* color: null takes the star off, "" keeps the star with no colour, a colour key tags it */
+  function setFav(h, color) {
+    if (window.jhNav && jhNav.set) jhNav.set(h, color);
+    else {
+      var f = readJSON("jh_favs", []), o = readJSON("jh_tags", {}), i = f.indexOf(h);
+      if (color === null) { if (i >= 0) f.splice(i, 1); delete o[h]; }
+      else { if (i < 0) f.unshift(h); if (CK.indexOf(color) >= 0) o[h] = [color]; else delete o[h]; }
+      try { localStorage.setItem("jh_favs", JSON.stringify(f.slice(0, 80))); localStorage.setItem("jh_tags", JSON.stringify(o)); } catch (e) {}
+    }
+    if (window.jhDesktop && jhDesktop.setFavorite) {
+      try { jhDesktop.setFavorite(h, color).then(function (r) { if (r) { APP = r; paintFavs(); } }).catch(function () {}); } catch (e) {}
+    }
+    paintFavs();
   }
   var h = "", c = "";
+  h += "<section class='grp fav' id='g-fav'><h2>\u2605 Favourites <i id=favn></i></h2><div class=fchips id=fchips></div><div class=grid id=favgrid></div><p class='favhint' id=favhint>Tap \u2606 on any command, or right-click it, to keep it here with a colour. It shows in your side bar's Favorites too.</p></section>";
+  c += "<a href='#g-fav'>\u2605 Favourites<i id=favchip></i></a>";
   if (popular.length) {
     h += "<section class='grp pop' id='g-popular'><h2>Popular <i>" + popular.length + "</i></h2><div class=grid>" + popular.map(btn).join("") + "</div></section>";
     c += "<a href='#g-popular'>Popular<i>" + popular.length + "</i></a>";
@@ -93,10 +156,74 @@ h2 i{font-style:normal;color:#5d5a55;letter-spacing:0}
   document.getElementById("board").innerHTML = h;
   document.getElementById("chips").innerHTML = c;
 
+  function paintFavs() {
+    var st = favState(), n = { all: st.list.length };
+    CK.forEach(function (k) { n[k] = 0; });
+    st.list.forEach(function (h) { if (st.color[h]) n[st.color[h]]++; });
+    if (favFilter && !n[favFilter]) favFilter = "";
+    var shown = st.list.map(function (h, i) { return { h: h, i: i, r: st.color[h] ? CK.indexOf(st.color[h]) : CK.length }; })
+      .sort(function (a, b) { return a.r - b.r || a.i - b.i; })
+      .filter(function (x) { return !favFilter || st.color[x.h] === favFilter; })
+      .map(function (x) { return BY[KEY2ID[x.h]]; }).filter(Boolean);
+    document.getElementById("favgrid").innerHTML = shown.map(btn).join("");
+    document.getElementById("favn").textContent = st.list.length || "";
+    document.getElementById("favchip").textContent = st.list.length || "";
+    document.getElementById("favhint").style.display = st.list.length ? "none" : "";
+    document.getElementById("fchips").innerHTML = st.list.length ? "<button type=button data-ff='' class='" + (favFilter ? "" : "on") + "'>All " + n.all + "</button>"
+      + CK.map(function (k) { return "<button type=button data-ff='" + k + "' class='" + (favFilter === k ? "on" : "") + "' title='" + esc(CNAME[k]) + "'><i class=dot style='background:" + CHEX[k] + "'></i>" + n[k] + "</button>"; }).join("") : "";
+    document.querySelectorAll("#board .fn").forEach(function (b) {
+      var k = b.getAttribute("data-fk"), on = st.list.indexOf(k) >= 0, col = on ? st.color[k] : "";
+      b.classList.toggle("on", on);
+      b.classList.toggle("tagged", !!col);
+      if (col) b.style.setProperty("--tag", CHEX[col]); else b.style.removeProperty("--tag");
+      var s = b.querySelector(".st");
+      if (s) { s.textContent = on ? "\u2605" : "\u2606"; s.title = on ? "Starred" + (col ? " · " + col : "") + ". Click to change its colour or take the star off" : "Star or colour-tag"; }
+    });
+    if (typeof filter === "function" && q && q.value) filter();
+  }
+  var pick = document.getElementById("pick");
+  function closePick() { pick.style.display = "none"; pick.__k = null; }
+  function openPick(b, x, y) {
+    var k = b.getAttribute("data-fk"), st = favState(), on = st.list.indexOf(k) >= 0, cur = on ? (st.color[k] || "") : null;
+    pick.__k = k;
+    pick.innerHTML = "<div class=pt>" + esc(b.getAttribute("data-fn")) + "</div>"
+      + CK.map(function (c) { return "<button type=button data-pc='" + c + "' class='" + (cur === c ? "cur" : "") + "'><i class=dot style='background:" + CHEX[c] + "'></i>" + esc(CNAME[c]) + "</button>"; }).join("")
+      + "<button type=button data-pc='' class='" + (cur === "" ? "cur" : "") + "'>\u2605 Star, no colour</button>"
+      + (on ? "<button type=button data-pc='x' class=rm>\u2715 Take the star off</button>" : "");
+    pick.style.display = "block";
+    var w = pick.offsetWidth, hh = pick.offsetHeight;
+    pick.style.left = Math.max(6, Math.min(window.innerWidth - w - 6, x - w + 10)) + "px";
+    pick.style.top = Math.max(6, Math.min(window.innerHeight - hh - 6, y + 8)) + "px";
+  }
+  pick.addEventListener("click", function (e) {
+    var o = e.target.closest ? e.target.closest("[data-pc]") : null;
+    if (!o || !pick.__k) return;
+    var v = o.getAttribute("data-pc");
+    setFav(pick.__k, v === "x" ? null : v);
+    closePick();
+  });
+  document.addEventListener("click", function (e) { if (pick.style.display === "block" && !pick.contains(e.target) && !(e.target.closest && e.target.closest(".st"))) closePick(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closePick(); });
+  document.getElementById("fchips").addEventListener("click", function (e) {
+    var o = e.target.closest ? e.target.closest("[data-ff]") : null;
+    if (!o) return;
+    var v = o.getAttribute("data-ff");
+    favFilter = favFilter === v ? "" : v;
+    try { localStorage.setItem("jh_go_favfilter", favFilter); } catch (x) {}
+    paintFavs();
+  });
+  window.addEventListener("jh-favs-changed", function () { paintFavs(); });
+  window.addEventListener("storage", function (e) { if (e.key === "jh_favs" || e.key === "jh_tags") paintFavs(); });
+  function loadApp() {
+    if (!(window.jhDesktop && jhDesktop.favorites)) return;
+    try { jhDesktop.favorites().then(function (r) { if (r) { APP = r; paintFavs(); } }).catch(function () {}); } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) loadApp(); });
+
   var q = document.getElementById("q"), hint = document.getElementById("hint");
   function words(raw) { return String(raw || "").toLowerCase().replace(/<go>/g, " ").split(/\s+/).filter(Boolean); }
   function visibleFirst() {
-    var b = document.querySelector("#board .grp:not(.pop) .fn:not(.hide)");
+    var b = document.querySelector("#board .grp:not(.pop):not(.fav) .fn:not(.hide)");
     return b ? b.getAttribute("data-fn") : null;
   }
   /* What Enter does: a known command runs; lowercase words that match the board (one word of six letters or more, or two words) open the first
@@ -125,8 +252,8 @@ h2 i{font-style:normal;color:#5d5a55;letter-spacing:0}
         b.classList.toggle("hide", !ok);
         if (ok) shown++;
       });
-      sec.classList.toggle("hide", shown === 0);
-      if (shown && !sec.classList.contains("pop")) any = true;
+      sec.classList.toggle("hide", !!ws.length && shown === 0);
+      if (shown && !sec.classList.contains("pop") && !sec.classList.contains("fav")) any = true;
     });
     document.getElementById("empty").classList.toggle("hide", any || !ws.length);
     var pl = ws.length ? plan(q.value) : null;
@@ -143,9 +270,22 @@ h2 i{font-style:normal;color:#5d5a55;letter-spacing:0}
     if (e.key === "Enter") { e.preventDefault(); run(this.value); }
     if (e.key === "Escape") { this.value = ""; filter(); }
   };
-  document.querySelectorAll("[data-fn]").forEach(function (b) {
-    b.onclick = function () { run(b.getAttribute("data-fn")); };
+  var board = document.getElementById("board");
+  board.addEventListener("click", function (e) {
+    var b = e.target.closest ? e.target.closest(".fn[data-fn]") : null;
+    if (!b) return;
+    if (e.target.closest(".st")) { e.preventDefault(); e.stopPropagation(); var r = e.target.getBoundingClientRect(); openPick(b, r.right, r.bottom); return; }
+    run(b.getAttribute("data-fn"));
   });
+  board.addEventListener("contextmenu", function (e) {
+    var b = e.target.closest ? e.target.closest(".fn[data-fn]") : null;
+    if (!b) return;
+    e.preventDefault(); openPick(b, e.clientX + 200, e.clientY);
+  });
+  paintFavs();
+  loadApp();
+  /* the side bar's script loads after this one; paint again once its store is up and after an account pull */
+  var tries = 0, wait = setInterval(function () { if (window.jhNav || ++tries > 40) { clearInterval(wait); paintFavs(); } }, 250);
   var pre = new URLSearchParams(location.search).get("q");
   if (pre) { q.value = pre; filter(); }
   if (window.matchMedia && !window.matchMedia("(max-width:640px)").matches) q.focus();

@@ -74,7 +74,7 @@
       bar.innerHTML = '<a class="jhc-brand" href="/">JUSTHODL·AI</a>'
         + '<div class="jhc-tape" id="jhc-tape"></div>'
         + '<span class="jhc-clock" id="jhc-clock"></span>'
-        + '<a class="jhc-cc" href="/">COMMAND CENTER →</a>';
+        + '<a class="jhc-cc" href="/bb-go.html" title="Bloomberg GO: every engine by command">COMMAND CENTER →</a>'; /* Khalid 2026-12-15: Command Center goes back to Bloomberg GO, not the sign-in page */
       var mount = function () {
         document.body.insertBefore(bar, document.body.firstChild);
         var ck = document.getElementById("jhc-clock");
@@ -175,7 +175,9 @@
   function setFavs(a){ try { localStorage.setItem("jh_favs", JSON.stringify(a.slice(0, 80))); } catch(e){} }
   /* ops 3368: color tags — per-page, per-user, unlimited per color. */
   var TAG_COLORS = ["red","orange","yellow","green","blue"];
-  var TAG_HEX = { red:"#E07A6A", orange:"#F0B429", yellow:"#F0B429", green:"#6fce8a", blue:"#F0B429" };
+  /* Khalid 2026-12-15: the same five colours as the desktop app's side bar (desktop/src/shared/favs.js). Written without
+     the leading # so the site-wide reskin, which recolours every literal hex, can't fold three of them into amber again. */
+  var TAG_HEX = { red:"#"+"ff2d55", orange:"#"+"ff8f1f", yellow:"#"+"ffea00", green:"#"+"3dff5a", blue:"#"+"1fb4ff" };
   var activeTagFilter = null;
   function getTags(){ try { var o = JSON.parse(localStorage.getItem("jh_tags") || "{}"); return (o && typeof o === "object") ? o : {}; } catch(e){ return {}; } }
   function setTags(o){ try {
@@ -194,12 +196,27 @@
   function toggleTag(href, color){
     var o = getTags(); var a = o[href] || []; var i = a.indexOf(color);
     if (i >= 0) a.splice(i, 1); else a.push(color);
-    o[href] = a; setTags(o); queueSync();
+    o[href] = a; setTags(o); queueSync(); favsChanged();
     var ds = document.querySelectorAll('.jhtag-dots[data-dots="' + href + '"]');
     for (var j = 0; j < ds.length; j++) ds[j].innerHTML = tagDotsHtml(href);
     if (activeTagFilter && lastM) render(lastM); else buildTagFilter();
   }
-  function toggleFav(h){ var f = getFavs(); var i = f.indexOf(h); if (i >= 0) f.splice(i, 1); else f.unshift(h); setFavs(f); queueSync(); }
+  function toggleFav(h){ var f = getFavs(); var i = f.indexOf(h); if (i >= 0) f.splice(i, 1); else f.unshift(h); setFavs(f); queueSync(); favsChanged(); }
+  /* Khalid 2026-12-15: Bloomberg GO stars and colour-tags its commands in this same store (account-synced), so a
+     command starred on the GO page shows in this side bar's Favorites with its colour, and the other way round. */
+  function favsChanged(){ try { window.dispatchEvent(new Event("jh-favs-changed")); } catch(e){} }
+  function setFavColor(h, color){
+    if (!h || typeof h !== "string") return;
+    var f = getFavs(), i = f.indexOf(h), o = getTags();
+    if (color === null) { if (i >= 0) f.splice(i, 1); delete o[h]; }
+    else { if (i < 0) f.unshift(h); if (TAG_COLORS.indexOf(color) >= 0) o[h] = [color]; else delete o[h]; }
+    setFavs(f); setTags(o); queueSync();
+    if (lastM) render(lastM); else buildTagFilter();
+    favsChanged();
+  }
+  window.jhNav = { favs: function(){ return getFavs(); }, tags: function(){ return getTags(); },
+    colors: function(){ return TAG_COLORS.map(function(c){ return { key: c, hex: TAG_HEX[c] }; }); },
+    set: setFavColor };
 
 
   // ── theme + per-user sync (ops 3157) ────────────────────────────────
@@ -269,6 +286,7 @@
             var localTs = 0; try { localTs = +(localStorage.getItem("jh_theme_ts") || 0); } catch(e){}
             if (b.theme && (b.updated_at || 0) > localTs) setTheme(b.theme, true);
             if (lastM) render(lastM);
+            favsChanged();
             if (merged.length !== remote.length || tagsGrew) pushSync();
           } catch(e){}
         }).catch(function(){});
@@ -337,8 +355,10 @@
           + '<span class="jhnav-tagbtn" data-tag="' + esc(p.href) + '" title="Color tags">\ud83c\udfa8</span>' : "")
         + '<span class="jhnav-star' + (on ? " on" : "") + '" data-fav="' + esc(p.href) + '" title="' + (on ? "Unfavorite" : "Favorite") + '">' + (on ? "\u2605" : "\u2606") + '</span></a>';
     }
-    var html = "";
-    var favPages = favs.map(function (h) { return { href: h, title: titleByHref[h] || (h.replace(/^\//,"").replace(/\.html$/,"").replace(/-/g," ")) }; }); /* ops 3269: a star never vanishes even if the manifest misses the page */
+    /* Khalid 2026-12-15: "bloomberg go should be at the top page of my sidebar" - pinned above Favorites, never filtered away */
+    var html = '<a class="jhnav-go' + (here === "/bb-go.html" || here === "/bb-go" ? " jhnav-here" : "") + '" href="/bb-go.html" title="Every engine by command">'
+      + '<b>GO</b><span>Bloomberg GO</span><i>every engine by command</i></a>';
+    var favPages = favs.map(function (h) { var fm = /^\/chart\.html\?fn=([A-Z0-9]+)$/.exec(h); return { href: h, title: titleByHref[h] || (fm ? fm[1] + " <GO> on the chart" : h.replace(/^\//,"").replace(/\.html$/,"").replace(/-/g," ")) }; }); /* ops 3269: a star never vanishes even if the manifest misses the page */
     if(!favs.length){favPages=[{href:'#',title:'No stars in THIS browser yet — favorites are per-browser; sign in on the browser that has them to sync (ops 3275)'}];}
     if (favPages.length) {
       html += '<div class="jhnav-group jhnav-gopen jhnav-favgroup">'
@@ -485,6 +505,10 @@
       + ".jhnav-star{flex:none;color:#3A3628;font-size:13px;padding:0 3px;cursor:pointer}"
       + ".jhnav-star.on{color:#F0B429}.jhnav-star:hover{color:#F0B429}"
       + ".jhnav-favgroup .jhnav-ghead{color:#F0B429}"
+      + ".jhnav-go{display:flex;align-items:center;gap:9px;padding:9px 10px;margin:0 0 8px;border:1px solid #5a4a1e;border-radius:8px;background:#16130b;color:#e8e2d4;text-decoration:none;font-size:12.5px}"
+      + ".jhnav-go b{font-family:'IBM Plex Mono',monospace;color:#0b0c0e;background:#F0B429;padding:2px 6px;border-radius:4px;font-size:11px;letter-spacing:.06em}"
+      + ".jhnav-go span{font-weight:700}.jhnav-go i{margin-left:auto;font-style:normal;color:#8a836f;font-size:10.5px}"
+      + ".jhnav-go:hover,.jhnav-go.jhnav-here{border-color:#F0B429}"
       /* ops 3368: color tags */
       + ".jhtag-dots{flex:none;display:inline-flex;gap:3px;align-items:center}"
       + ".jhtag-d{display:inline-block;width:7px;height:7px;border-radius:50%}"

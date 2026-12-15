@@ -13,7 +13,7 @@ function itemFromId(id) {
   const i = id.indexOf(':');
   const type = id.slice(0, i), v = id.slice(i + 1);
   if (type === 'desk') { const d = deskByKey(v); return d && { type: 'desk', key: v, title: d.title, glyph: d.glyph }; }
-  if (type === 'page') { const p = S.index && S.index.pages.find(x => x.href === v); return { type: 'page', href: v, title: (p && p.title) || v.replace(/^\//, '').replace(/\.html$/, '') }; }
+  if (type === 'page') { const p = S.index && S.index.pages.find(x => x.href === v); const fm = /^\/chart\.html\?fn=([A-Z0-9]+)$/.exec(v); return { type: 'page', href: v, title: (p && p.title) || (fm ? fm[1] + ' <GO> on the chart' : v.replace(/^\//, '').replace(/\.html$/, '')) }; }
   if (type === 'engine') return { type: 'engine', name: v, title: v };
   return null;
 }
@@ -806,7 +806,9 @@ function renderSidebar() {
   const ix = S.index;
   const el = $('#side-scroll');
   if (!ix) { el.innerHTML = '<div style="padding:12px;color:var(--tx3)">Menu not loaded yet.</div>'; return; }
-  let h = `<button class="home-item" id="home-item" title="${esc(ix.home.title || 'Chart')} (Ctrl+H)">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`;
+  // Khalid, 2026-12-15: "bloomberg go should be at the top page of my sidebar".
+  let h = `<button class="home-item go-item" id="go-item" title="Bloomberg GO · every engine by command"><b class="go-k">GO</b><span>Bloomberg GO</span></button>`;
+  h += `<button class="home-item" id="home-item" title="${esc(ix.home.title || 'Chart')} (Ctrl+H)">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`;
   // Khalid, 2026-12-14: "Put all the different heatmaps under the chart icon and above the watch icon".
   const heat = ix.sections.find(s => s.id === 'heatmaps');
   if (heat) h += sectionHtml(heat.id, heat.title, heat.icon || 'heat', heat.items);
@@ -1145,6 +1147,7 @@ document.addEventListener('click', (e) => {
   const lay = tgt.closest('[data-layout]');
   if (lay) { jh.chartLayout(Number(lay.dataset.layout)); return; }
   if (tgt.closest('#chart-menu')) { jh.chartMenu(); return; }
+  if (tgt.closest('#go-item')) { jh.open({ type: 'desk', key: 'go' }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   if (tgt.closest('#home-item')) { jh.home(); return; }
   if (tgt.closest('#search-btn')) { jh.openPalette('all', ''); return; }
   if (tgt.closest('#back')) { jh.back(); return; }

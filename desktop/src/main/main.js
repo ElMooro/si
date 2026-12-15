@@ -508,6 +508,19 @@ function fromSitePage(e) {
   try { return classify(e.senderFrame.url) === 'app'; } catch (x) { return false; }
 }
 
+// A site path a page may star: /name.html, a folder path, or GO's chart functions (/chart.html?fn=GP). Nothing else.
+function favPagePath(p) {
+  p = String(p || '');
+  if (p.length > 160 || p.indexOf('//') >= 0 || p.indexOf('..') >= 0) return '';
+  return /^\/[A-Za-z0-9._~\/-]*(\?fn=[A-Z0-9]{1,12})?$/.test(p) ? p : '';
+}
+function pageFavs() {
+  const f = store.get('favorites') || [], c = store.get('favColors') || {};
+  const ids = f.filter(id => typeof id === 'string' && id.indexOf('page:') === 0), cols = {};
+  ids.forEach(id => { if (c[id]) cols[id] = c[id]; });
+  return { favorites: ids, favColors: cols };
+}
+
 function wireIpc() {
   ipcMain.handle('app:init', (e) => {
     if (!fromAppShell(e)) return null;
@@ -654,6 +667,17 @@ function wireIpc() {
     const n = new Notification({ title: String(title || 'JustHodl').slice(0, 120), body: String(body || '').slice(0, 400) });
     n.on('click', () => { if (win) { win.show(); win.focus(); } });
     n.show();
+  });
+  ipcMain.handle('page:favs', (e) => (fromSitePage(e) ? pageFavs() : null));
+  ipcMain.handle('page:fav', (e, p, color) => {
+    if (!fromSitePage(e)) return null;
+    const path = favPagePath(p);
+    if (!path) return null;
+    const id = 'page:' + path;
+    if (color === null) store.removeFavorite(id);
+    else store.setFavoriteColor(id, String(color || ''));
+    send('prefs', prefs());
+    return pageFavs();
   });
   ipcMain.on('page:open', (e, what) => {
     if (!fromSitePage(e) || !what) return;
