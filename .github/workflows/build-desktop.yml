@@ -26,6 +26,7 @@ concurrency:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   gate:
@@ -43,7 +44,24 @@ jobs:
           N=$(git log --since="25 hours ago" --format=%H -- ':(glob)*.html' ':(glob)*.js' ':(glob)*.css' ':(glob)*/**/*.html' ':(glob)*/**/*.js' ':(glob)*/**/*.css' ':(exclude)aws/**' ':(exclude)tests/**' ':(exclude)scripts/**' ':(exclude)desktop/**' | wc -l)
           D=$(git log --since="25 hours ago" --format=%H -- desktop | wc -l)
           echo "site commits in the last day: $N, app commits: $D"
-          if [ "$N" -gt 0 ] && [ "$D" -eq 0 ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
+          # The last app build that came from a push failed: build again, so the fixes and pages since then still ship.
+          L=$(gh api "repos/${{ github.repository }}/actions/workflows/build-desktop.yml/runs?event=push&status=completed&per_page=1" --jq '.workflow_runs[0].conclusion' 2>/dev/null || echo unknown)
+          echo "last app build from a push: $L"
+          if { [ "$N" -gt 0 ] && [ "$D" -eq 0 ]; } || [ "$L" = "failure" ]; then echo "build=true" >> "$GITHUB_OUTPUT"; else echo "build=false" >> "$GITHUB_OUTPUT"; fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Wait until the site deploy of this commit is live (new pages in the menu must open in the test)
+        if: steps.g.outputs.build == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          sleep 20
+          for i in $(seq 1 60); do
+            P=$(gh api "repos/${{ github.repository }}/actions/workflows/pages.yml/runs?per_page=20" --jq '[.workflow_runs[]|select(.status!="completed")]|length' 2>/dev/null || echo 0)
+            if [ "$P" = "0" ]; then echo "no site deploy waiting"; break; fi
+            echo "site deploys still running: $P"; sleep 30
+          done
+          sleep 90   # the Pages cache takes a moment to serve the new files
   windows:
     needs: gate
     if: needs.gate.outputs.build == 'true'

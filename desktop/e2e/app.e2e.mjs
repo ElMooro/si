@@ -485,9 +485,10 @@ try {
     check('picking 3M ranks the sectors best to worst over three months', vals.length >= 9 && vals.every((v, i) => i === 0 || vals[i - 1] >= v) && (await T((t) => t.prefs())).sectorSpan === '63', vals);
     await scrollIn(shell.locator('.sec[data-sec="_sectors"]'));
     await windowShot('15-sectors');
-    const topSector = await shell.locator('.sec[data-sec="_sectors"] .sb.sx .st').first().textContent();
-    await sideClick(shell.locator('.sec[data-sec="_sectors"] .sb.sx').first());
-    const secTab = await until(async () => (await T((t) => t.briefFor())) === topSector, 20000);
+    // The side bar redraws when Watch readings arrive, so read the first row once it is there again.
+    const topSector = await until(() => shell.locator('.sec[data-sec="_sectors"] .sb.sx .st').first().textContent({ timeout: 3000 }).catch(() => null), 20000, 1000);
+    if (topSector) await sideClick(shell.locator('.sec[data-sec="_sectors"] .sb.sx').first());
+    const secTab = topSector ? await until(async () => (await T((t) => t.briefFor())) === topSector, 20000) : null;
     check('a sector row opens that fund\'s chart', !!secTab, topSector);
 
     // ---- Sector money: money in or out per sector fund, 13F holders, accumulating or dumping; SPY first ----
