@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central Bank Monitor · Every Policy Rate, Last Move, Real Rates and the World Hiking and Cutting Since 1996 · JustHodl.AI</title>
+<meta name="description" content="Every central bank's policy rate on one screen: the last move and the run it belongs to, changes over 3 and 12 months, the range since 1996, real rates against inflation and the IMF forecast, the share of banks hiking and cutting each month since 1995, the world rate, a map and a month-by-month grid of every hike and cut.">
+<meta name="jh-primary-engine" content="justhodl-central-banks">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🏛</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261215b">
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Central bank monitor</h1>
+    <p class="subtitle">Every central bank's policy rate, its last move and where it sits against inflation. The Federal Reserve comes first, then the other banks by the size of their economy. Below the board: how many banks are hiking and cutting since 1996, each bank's history, a map and a month-by-month grid of every move.</p>
+    <nav class="crumbs">
+      <a href="/fomc.html">FOMC</a>
+      <a href="/econ-forecasts.html">economic forecasts</a>
+      <a href="/global-cycle.html">global cycle</a>
+      <a href="/ecb.html">ECB</a>
+    </nav>
+    <div class="ps-status" id="ps-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="s-now" data-jh-sec="1">
+    <div class="ps-tiles" id="cb-tiles" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-board" data-jh-sec="2">
+    <h2>Every central bank <span class="sub">moves in points × 100 · hikes red, cuts green · click a bank to draw it below</span></h2>
+    <div class="ps-row" id="cb-sorts" data-jh-chrome="1"></div>
+    <div id="cb-board" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-cycle" data-jh-sec="3">
+    <h2>Is the world hiking or cutting? <span class="sub">share of banks whose rate is above or below its level a year before, each month since 1996</span></h2>
+    <div class="ps-row" data-jh-chrome="1"><span id="cb-cys" style="display:contents"></span><button type="button" class="ps-btn" id="cb-net" aria-pressed="false">Higher minus lower</button></div>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="cb-cycle" data-ps4-chart="1"></div><div class="ps-tip" id="cb-cycle-tip" data-hint="Point at the chart for each month."></div><div id="cb-bars"></div></div>
+    <h3 class="ps-h4" style="margin-top:16px">The world policy rate</h3>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="cb-world" data-ps4-chart="1"></div><div class="ps-tip" id="cb-world-tip" data-hint="Point at the chart for each month."></div></div>
+  </section>
+  <section id="s-bank" data-jh-sec="4">
+    <h2><span id="cb-bank-title">United States</span> <span class="sub">month-end policy rate since 1995 · pick a bank, compare it with another, add its real rate</span></h2>
+    <div class="ps-row" data-jh-chrome="1"><select class="ps-btn" id="cb-sel" aria-label="central bank"></select><select class="ps-btn" id="cb-vs" aria-label="compare with"></select><span id="cb-spans" style="display:contents"></span><button type="button" class="ps-btn" id="cb-real" aria-pressed="false">Real rate</button></div>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="cb-bank" data-ps4-chart="1"></div><div class="ps-tip" id="cb-bank-tip" data-hint="Point at the chart for each month."></div>
+      <div id="cb-bank-yc" data-ps4-chart="1"></div><div class="ps-tip" id="cb-bank-yc-tip" data-hint="Change from a year before, points × 100."></div></div>
+    <p class="ps-note" id="cb-bank-note" data-jh-chrome="1" style="margin-top:8px"></p>
+    <h3 class="ps-h4" style="margin-top:12px">Every move in the last six years, newest first</h3>
+    <div id="cb-moves" data-jh-chrome="1"></div>
+  </section>
+  <section id="s-map" data-jh-sec="5">
+    <div id="cb-map"></div>
+  </section>
+  <section id="s-quilt" data-jh-sec="6">
+    <h2>Every hike and cut, month by month <span class="sub">the number is the change in the month in points × 100 · last column: net over the span</span></h2>
+    <div class="ps-row" id="cb-qs" data-jh-chrome="1"></div>
+    <div id="cb-quilt" data-jh-chrome="1"><p class="ps-note">Reading the history…</p></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="9">
+    <h2>Method and sources</h2>
+    <div id="ps-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-world-map.js?v=20261129d"></script>
+<script src="/jh-pro-screens3.js?v=20261215a"></script>
+<script src="/jh-pro-screens4.js?v=20261215a"></script>
+<script>
+  (function () { if (window.JHProScreens4) window.JHProScreens4.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

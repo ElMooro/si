@@ -74,6 +74,8 @@
     { id: "CSEA", n: "Commodity seasonality · each month's usual move since 1996", g: "Macro", href: "/commodity-monitor.html#s-season" },
     { id: "ECFC", n: "Economic forecasts · IMF outlook for every economy, Fed projections", g: "Macro", href: "/econ-forecasts.html" },
     { id: "FEDP", n: "Fed projections · median path at every meeting since 2015", g: "Macro", href: "/econ-forecasts.html#s-fed" },
+    { id: "CENB", n: "Central bank monitor · every policy rate, last move, real rate", g: "Macro", href: "/central-banks.html" },
+    { id: "CBMV", n: "Central bank moves · who is hiking and cutting since 1996", g: "Macro", href: "/central-banks.html#s-cycle" },
     { id: "EVTS", n: "Corporate events calendar · dividends, splits, IPOs, earnings", g: "Equity", href: "/corp-calendar.html" },
     { id: "WCRS", n: "Currency strength ranking", g: "Macro", href: "/fx-matrix.html" },
     { id: "FXC", n: "Currency cross rates and moves", g: "Macro", href: "/fx-matrix.html#s-matrix" },
