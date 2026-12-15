@@ -97,3 +97,11 @@ def test_sep_paths_group_by_release():
 def test_history_series_compact():
     h = C.history_series({"LUR": {"USA": {"1979": 5, "1980": 7.1, "1981": 7.6, "1982": None}}}, first=1980)
     assert h["USA"]["LUR"] == [1980, [7.1, 7.6]]
+
+
+def test_short_names():
+    assert C.short_name("CHN", "China, People's Republic of") == "China"
+    assert C.short_name("TWN", "Taiwan Province of China") == "Taiwan"
+    assert C.short_name("SSQ", "Sub-Saharan Africa (Region) ") == "Sub-Saharan Africa"
+    assert C.short_name("XYZ", "Somewhere, Islamic Republic of") == "Somewhere"
+    assert C.short_name("USA", "United States") == "United States"

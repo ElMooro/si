@@ -43,6 +43,24 @@ def r(x, k=2):
 
 
 # ---------------------------------------------------------------- IMF
+SHORT_NAMES = {"CHN": "China", "RUS": "Russia", "TUR": "Türkiye", "KOR": "South Korea", "TWN": "Taiwan", "COD": "Congo (Kinshasa)",
+               "COG": "Congo (Brazzaville)", "BHS": "Bahamas", "SSD": "South Sudan", "GMB": "Gambia", "FSM": "Micronesia",
+               "IRN": "Iran", "HKG": "Hong Kong", "MAC": "Macao"}
+
+
+def short_name(area, label):
+    """everyday names for the IMF's formal ones ("China, People's Republic of" reads as China)"""
+    if area in SHORT_NAMES:
+        return SHORT_NAMES[area]
+    label = (label or "").strip()
+    for tail in (" (Region)",):
+        if label.endswith(tail):
+            label = label[: -len(tail)]
+    if ", Republic of" in label or ", Islamic Republic of" in label:
+        label = label.split(",")[0]
+    return label
+
+
 def order_areas(values_by_ind, labels, groups, size, year):
     """US first, then the groups in GROUP_ORDER, then countries largest first (PPP GDP of `year`), then other groups"""
     areas = set()
@@ -68,7 +86,7 @@ def imf_rows(values_by_ind, labels, groups, size, year, prior=None):
     order, other_groups = order_areas(values_by_ind, labels, groups, size, year)
     rows = []
     for a in order + other_groups:
-        row = {"id": a, "name": labels[a], "kind": "group" if a in groups else "country", "shown": a in order or False, "v": {}}
+        row = {"id": a, "name": short_name(a, labels[a]), "kind": "group" if a in groups else "country", "shown": a in order or False, "v": {}}
         if a in other_groups:
             row["shown"] = False
         any_v = False
