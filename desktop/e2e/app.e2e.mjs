@@ -71,7 +71,8 @@ try {
   const order = await until(async () => { const o = await shell.evaluate(() => [...document.querySelectorAll('#side-scroll > *')].map(x => x.id || x.dataset.sec || x.className)); return o.includes('_watch') ? o : null; }, 45000, 1000)
     || await shell.evaluate(() => [...document.querySelectorAll('#side-scroll > *')].map(x => x.id || x.dataset.sec || x.className));
   const heatN = await shell.locator('#side-scroll .sec[data-sec="heatmaps"] .it').count();
-  check('heat maps sit between Chart and Watch', order[0] === 'home-item' && order[1] === 'heatmaps' && order[2] === '_watch' && heatN >= 12, { order: order.slice(0, 4), heatN });
+  // Khalid, 2026-12-15: Bloomberg GO sits at the very top, above Chart.
+  check('Bloomberg GO is first, then Chart, then the heat maps, then Watch', order[0] === 'go-item' && order[1] === 'home-item' && order[2] === 'heatmaps' && order[3] === '_watch' && heatN >= 12, { order: order.slice(0, 5), heatN });
   const mom = await until(() => shell.evaluate(() => {
     const w = document.querySelector('#side-scroll .sec[data-sec="_watch"]'); if (!w) return null;
     const sp = [...w.querySelectorAll('.wr .wt')].find(e => /S&P 500 momentum/.test(e.textContent));
