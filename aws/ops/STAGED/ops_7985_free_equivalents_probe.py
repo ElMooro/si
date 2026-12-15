@@ -111,18 +111,14 @@ def tv_scan(ids, r):
 
 
 def yahoo(sym):
+    """the data proxy answers {"bars": [{time, open, high, low, close}, ...]} (Yahoo chart, warehouse skipped)"""
     try:
         d = json.loads(http(PROXY + "/yf-ohlc?symbol=" + urllib.parse.quote(sym, safe="") +
                             "&range=5d&interval=1d&nowarehouse=1", timeout=30))
-        res = ((d.get("chart") or {}).get("result") or [None])[0]
-        if not res:
+        bars = [b for b in (d.get("bars") or []) if b.get("close") is not None]
+        if not bars:
             return None
-        cl = [c for c in (((res.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []) if c is not None]
-        meta = res.get("meta") or {}
-        if not cl:
-            return None
-        return {"c": cl[-5:], "n": (meta.get("longName") or meta.get("shortName") or "")[:60],
-                "cur": meta.get("currency"), "t": (res.get("timestamp") or [0])[-1]}
+        return {"c": [b["close"] for b in bars[-5:]], "n": "", "cur": None, "t": bars[-1].get("time")}
     except Exception:  # noqa: BLE001
         return None
 
