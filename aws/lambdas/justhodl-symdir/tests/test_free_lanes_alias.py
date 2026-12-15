@@ -15,6 +15,8 @@ class AliasLane(unittest.TestCase):
             "ECONOMICS:AFUR": {"kind": "worldbank", "ind": "SL.UEM.TOTL.NE.ZS", "iso3": "AFG"},
             "ECONOMICS:AEGDG": {"kind": "imfdm", "ind": "GGXWDG_NGDP", "iso3": "ARE", "through": "2024"},
             "FTSE:TW50": {"kind": "fmp", "symbol": "^TSE50"},
+            "ECONOMICS:ALINTR": {"kind": "imf", "key": "MFS_IR:ALB.MFS166_RT_PT_A_PT.M", "name": "Albania Interest Rate"},
+            "BAD:IMF": {"kind": "imf", "key": "MFS_IR:ALB.NOT_A_REVIEWED_KEY.M"},
             "BAD:ONE": {"kind": "yahoo", "symbol": "x/../y"},
             "BAD:TWO": {"kind": "worldbank", "ind": "SL.UEM", "iso3": "AF"}}})
 
@@ -67,3 +69,20 @@ class AliasLane(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AliasImf(AliasLane):
+    def test_imf_kind_reviewed_keys_only(self):
+        self.assertTrue(free_lanes.handles("ECONOMICS:ALINTR"))
+        self.assertFalse(free_lanes.handles("BAD:IMF"))
+
+    def test_imf_monthly_rows(self):
+        import imf_series
+        obs = [["2025-%02d-01" % m, 2.75 if m < 6 else 2.5] for m in range(1, 11)] + [["2025-11-01", None]]
+        with patch.object(imf_series, "fetch", return_value={"obs": obs}) as f:
+            out = free_lanes.bars(FakeS3(), "b", "ECONOMICS:ALINTR")
+        self.assertEqual(f.call_args[0][0], "imf:MFS_IR:ALB.MFS166_RT_PT_A_PT.M")
+        self.assertEqual(len(out["ohlc"]), 10)
+        self.assertEqual(out["ohlc"][-1][4], 2.5)
+        self.assertEqual(out["provider"], "IMF")
+        self.assertEqual(out["name"], "Albania Interest Rate")

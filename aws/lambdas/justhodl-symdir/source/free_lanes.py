@@ -23,6 +23,8 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             source's code: an index or listing under its Yahoo (or FMP) spelling (EURONEXT:N100 -> ^N100, FTSE:NMX ->
             ^FTLC, DFM:DFMGI -> DFMGI.AE), read through JustHodl's own data proxy; a yearly economic figure from
             the World Bank or the IMF's DataMapper (ECONOMICS:AFUR -> World Bank SL.UEM.TOTL.NE.ZS for AFG).
+            v1.3: a monthly or quarterly IMF series from symdir's reviewed IMF catalogue, read through
+            imf_series (ECONOMICS:ALINTR -> MFS_IR ALB policy rate), added by ops 7990 from ops 7988's matches.
             Only ids listed in data/warm/free-lanes/alias-map.json, which ops 7987 builds from pairs whose latest
             value equals TradingView's own latest value (and, for markets, whose names agree); never by name alone.
 
@@ -38,7 +40,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v1.2"
+VERSION = "free-lanes.v1.3"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -155,6 +157,13 @@ def _alias_entry(tv_id):
         return e
     if k in ("worldbank", "imfdm") and re.match(r"^[A-Z]{3}$", str(e.get("iso3") or "")) and \
             re.match(r"^[A-Za-z0-9_.]{2,40}$", str(e.get("ind") or "")):
+        return e
+    if k == "imf" and re.match(r"^[A-Z_]{2,12}:[A-Z0-9_.]{3,80}$", str(e.get("key") or "")):
+        try:
+            import imf_series                                     # only keys in the reviewed IMF catalogue
+            imf_series.definition("imf:" + e["key"])
+        except Exception:  # noqa: BLE001
+            return None
         return e
     return None
 
@@ -433,9 +442,20 @@ def fred_lane(s3, bucket, tv_id):
     return out
 
 
-def _alias_fetch(e):
+def _alias_fetch(e, s3=None, bucket=None):
     """[(date, o, h, l, c, vol)] rows for one alias entry, oldest first."""
     k = e["kind"]
+    if k == "imf":
+        import imf_series                                         # IMF's own SDMX service, strict reviewed packet
+        p = imf_series.fetch("imf:" + e["key"], s3, bucket)
+        pts = []
+        for d, v in p.get("obs") or []:
+            if v is not None:
+                try:
+                    pts.append((str(d)[:10], float(v)))
+                except (TypeError, ValueError):
+                    continue
+        return _rows(sorted(pts))
     if k == "yahoo":
         st, raw = _http(PROXY + "/yf-ohlc?" + urllib.parse.urlencode(
             {"symbol": e["symbol"], "range": "max", "interval": "1d", "nowarehouse": "1"}), timeout=40)
@@ -483,7 +503,7 @@ def alias_lane(s3, bucket, tv_id):
         rows = bank.get("ohlc")
     if not rows:
         try:
-            rows = _alias_fetch(e)
+            rows = _alias_fetch(e, s3, bucket)
         except Exception:  # noqa: BLE001
             rows = []
         if len(rows) >= 8:
@@ -498,10 +518,11 @@ def alias_lane(s3, bucket, tv_id):
     label = {"yahoo": "Yahoo daily history (%s) through JustHodl's data proxy" % e.get("symbol"),
              "fmp": "FMP daily history (%s)" % e.get("symbol"),
              "worldbank": "World Bank %s, %s" % (e.get("ind"), e.get("iso3")),
-             "imfdm": "IMF DataMapper %s, %s" % (e.get("ind"), e.get("iso3"))}[e["kind"]]
-    symbol = e.get("symbol") or "%s:%s" % (e.get("ind"), e.get("iso3"))
+             "imfdm": "IMF DataMapper %s, %s" % (e.get("ind"), e.get("iso3")),
+             "imf": "IMF %s" % e.get("key")}[e["kind"]]
+    symbol = e.get("symbol") or e.get("key") or "%s:%s" % (e.get("ind"), e.get("iso3"))
     out = _doc(rows, label + ("" if e["kind"] == "fmp" else " (free)"),
-               {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF"}[e["kind"]],
+               {"yahoo": "Yahoo", "fmp": "FMP", "worldbank": "World Bank", "imfdm": "IMF", "imf": "IMF"}[e["kind"]],
                symbol, e.get("why") or "same series under the free source's own code; latest value equal to TradingView's")
     out["name"] = e.get("name") or symbol
     return out
