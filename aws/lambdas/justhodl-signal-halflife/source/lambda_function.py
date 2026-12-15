@@ -2,8 +2,10 @@
 justhodl-signal-halflife — Exponential Idea #2
 
 Computes per-engine signal decay curves from the learning loop:
-  - Scans justhodl-outcomes DDB
-  - Groups by signal_type + window_key (day_1/3/7/14/30/60/180/360)
+  - Scans justhodl-outcomes DDB (v2.0.0: parallel projected scan of the whole table, folded into
+    running sums per group -- v1 held every raw item and stopped at 100k; the table passed 361k
+    items in Dec 2026 and the run filled 1 GB and timed out)
+  - Groups by signal_type + window_key (any day_N horizon)
   - Builds decay curve: hit_rate + avg_return_pct at each horizon
   - Identifies half-life (horizon where edge drops to 50% of peak)
   - Classifies edge_status: FRESH (peak in last 30d), DECAYING, DECAYED, STRENGTHENING
@@ -18,10 +20,11 @@ import json
 import os
 import logging
 import boto3
+import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 from collections import defaultdict
-from decimal import Decimal
 
 # Structured logging (institutional grade)
 logger = logging.getLogger()
@@ -44,6 +47,11 @@ WINDOW_MAP = {
     "day_90": 90, "day_180": 180, "day_360": 360,
 }
 
+ENGINE_VERSION = "2.0.0"
+# Parallel scan segments; seconds kept back from the Lambda deadline for compute + writes.
+SCAN_SEGMENTS = 4
+SCAN_RESERVE_S = 90
+
 # Minimum sample size per (engine × horizon) to compute statistics
 MIN_N = 5
 
@@ -51,58 +59,121 @@ s3 = boto3.client("s3", region_name=REGION)
 ddb = boto3.client("dynamodb", region_name=REGION)
 
 
-def deci(v):
-    """DynamoDB Decimal → Python float."""
-    if isinstance(v, Decimal):
-        return float(v)
-    if isinstance(v, dict):
-        if "N" in v:
+def window_days(wkey):
+    """window_key -> horizon in days. Any 'day_N' form counts (day_21, day_63 ... are written by
+    the outcome checkers too); WINDOW_MAP stays as the named list."""
+    if wkey in WINDOW_MAP:
+        return WINDOW_MAP[wkey]
+    if isinstance(wkey, str) and wkey.startswith("day_") and wkey[4:].isdigit():
+        return int(wkey[4:])
+    return None
+
+
+def _attr(v):
+    """One raw DynamoDB attribute value -> python scalar (S, N, BOOL only)."""
+    if not isinstance(v, dict):
+        return None
+    if "S" in v:
+        return v["S"]
+    if "N" in v:
+        try:
             return float(v["N"])
-        if "S" in v:
-            return v["S"]
-        if "BOOL" in v:
-            return v["BOOL"]
-    return v
+        except (TypeError, ValueError):
+            return None
+    if "BOOL" in v:
+        return v["BOOL"]
+    return None
 
 
-def unpack(item):
-    """Flatten DynamoDB item to plain dict."""
-    out = {}
-    for k, v in item.items():
-        if isinstance(v, dict) and len(v) == 1:
-            out[k] = deci(v)
-        else:
-            out[k] = v
-    return out
-
-
-def scan_all_outcomes():
-    """Paginated full scan of outcomes table. Returns list of dicts."""
-    items = []
+def _scan_segment(segment, total, cutoff_90d, deadline):
+    """Scan one parallel segment, projecting only the five fields used, and fold every item into
+    running sums per (signal_type, window_key). Memory stays O(groups), not O(items)."""
+    stats = {}
+    read, pages, complete = 0, 0, True
     last_key = None
     while True:
-        kwargs = {"TableName": OUTCOMES_TABLE, "Limit": 1000}
+        if time.time() > deadline:
+            complete = False
+            break
+        kwargs = {"TableName": OUTCOMES_TABLE, "Segment": segment, "TotalSegments": total,
+                  "ProjectionExpression": "signal_type, window_key, #c, outcome.return_pct, logged_at",
+                  "ExpressionAttributeNames": {"#c": "correct"}}
         if last_key:
             kwargs["ExclusiveStartKey"] = last_key
         r = ddb.scan(**kwargs)
+        pages += 1
         for raw in r.get("Items", []):
-            try:
-                items.append(unpack(raw))
-            except Exception as e:
-                logger.warning(f"unpack_fail: {e}")
+            read += 1
+            sig = _attr(raw.get("signal_type"))
+            wkey = _attr(raw.get("window_key"))
+            if not sig or not wkey:
+                continue
+            g = stats.get((sig, wkey))
+            if g is None:
+                g = stats[(sig, wkey)] = [0, 0, 0.0, 0, 0, 0, 0, 0]
+            ok = _attr(raw.get("correct")) is True
+            g[0] += 1
+            g[1] += ok
+            outcome = (raw.get("outcome") or {}).get("M") or {}
+            rp = _attr(outcome.get("return_pct"))
+            if isinstance(rp, float) and rp == rp:
+                g[2] += rp
+                g[3] += 1
+            ts = parse_logged_at(_attr(raw.get("logged_at")))
+            if ts is not None:
+                if ts >= cutoff_90d:
+                    g[4] += 1
+                    g[5] += ok
+                else:
+                    g[6] += 1
+                    g[7] += ok
         last_key = r.get("LastEvaluatedKey")
         if not last_key:
             break
-        if len(items) > 100_000:
-            logger.warning("hit_100k_cap")
-            break
-    return items
+    return stats, read, pages, complete
+
+
+def scan_outcome_stats(context=None):
+    """Parallel, projected scan of the whole outcomes table folded into per-group sums.
+    Returns (stats, scan_meta). v1 kept every raw item in memory and stopped at 100k items: the
+    table passed 361k items / 480 MB in Dec 2026 and the run thrashed its 1 GB until timeout."""
+    now = datetime.now(timezone.utc)
+    cutoff_90d = now - timedelta(days=90)
+    remaining = (context.get_remaining_time_in_millis() / 1000.0) if context else 600.0
+    deadline = time.time() + max(30.0, remaining - SCAN_RESERVE_S)
+    stats = {}
+    read, pages, complete = 0, 0, True
+    with ThreadPoolExecutor(max_workers=SCAN_SEGMENTS) as pool:
+        futs = [pool.submit(_scan_segment, seg, SCAN_SEGMENTS, cutoff_90d, deadline)
+                for seg in range(SCAN_SEGMENTS)]
+        for f in futs:
+            part, n, p, done = f.result()
+            read += n
+            pages += p
+            complete = complete and done
+            for k, g in part.items():
+                tot = stats.get(k)
+                if tot is None:
+                    stats[k] = g
+                else:
+                    for i in range(8):
+                        tot[i] += g[i]
+    meta = {"items_read": read, "pages": pages, "segments": SCAN_SEGMENTS, "complete": complete,
+            "groups": len(stats)}
+    if not complete:
+        logger.warning(f"scan_incomplete: stopped at deadline after {read} items")
+    return stats, meta
 
 
 def parse_logged_at(s):
     """Outcome's `logged_at` can be ISO or epoch seconds."""
     if not s:
         return None
+    if isinstance(s, float):
+        try:
+            return datetime.fromtimestamp(int(s), tz=timezone.utc)
+        except Exception:
+            return None
     s = str(s)
     if s.isdigit() or (s.startswith("-") and s[1:].isdigit()):
         try:
@@ -110,53 +181,31 @@ def parse_logged_at(s):
         except Exception:
             return None
     try:
-        return datetime.fromisoformat(s.replace("Z", "+00:00"))
+        d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+        return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
     except Exception:
         return None
 
 
-def extract_return_pct(item):
-    """Get outcome return — DDB nests it under outcome map."""
-    outcome = item.get("outcome")
-    if isinstance(outcome, dict):
-        rp = outcome.get("return_pct")
-        if isinstance(rp, dict):
-            return deci(rp)
-        if rp is not None:
-            return float(rp)
-    return None
-
-
-def compute_engine_stats(outcomes):
-    """Group by (signal_type, window_key), compute hit_rate + avg_return + n."""
-    grouped = defaultdict(lambda: defaultdict(list))  # type -> wkey -> [items]
-
-    now = datetime.now(timezone.utc)
-    cutoff_90d = now - timedelta(days=90)
-
-    for o in outcomes:
-        sig_type = o.get("signal_type")
-        wkey = o.get("window_key")
-        if not sig_type or not wkey:
-            continue
-        grouped[sig_type][wkey].append(o)
+def compute_engine_stats(stats):
+    """From per-(signal_type, window_key) sums: decay curve, peak, half-life, 90-day trend."""
+    grouped = defaultdict(dict)  # type -> wkey -> sums
+    for (sig_type, wkey), g in stats.items():
+        grouped[sig_type][wkey] = g
 
     engines = {}
     for engine, by_window in grouped.items():
         # Build decay curve at each defined horizon
         curve = []
-        for wkey, items in by_window.items():
-            n = len(items)
+        for wkey, g in by_window.items():
+            n = g[0]
             if n < MIN_N:
                 continue
-            correct = sum(1 for i in items if i.get("correct") is True)
-            hit_rate = correct / n
-            returns = [extract_return_pct(i) for i in items]
-            returns = [r for r in returns if r is not None]
-            avg_return = sum(returns) / len(returns) if returns else None
-            horizon = WINDOW_MAP.get(wkey)
+            horizon = window_days(wkey)
             if horizon is None:
                 continue
+            hit_rate = g[1] / n
+            avg_return = g[2] / g[3] if g[3] else None
             curve.append({
                 "horizon_days": horizon,
                 "window_key": wkey,
@@ -186,17 +235,11 @@ def compute_engine_stats(outcomes):
                     half_life = c["horizon_days"]
                     break
 
-        # Decay trend: compute hit-rate over last 90d vs over all-time, at peak horizon
-        peak_wkey = peak["window_key"]
-        recent = [i for i in by_window[peak_wkey]
-                  if parse_logged_at(i.get("logged_at")) and parse_logged_at(i.get("logged_at")) >= cutoff_90d]
-        older = [i for i in by_window[peak_wkey]
-                 if parse_logged_at(i.get("logged_at")) and parse_logged_at(i.get("logged_at")) < cutoff_90d]
+        # Decay trend: hit-rate over last 90d vs before, at peak horizon
+        pg = by_window[peak["window_key"]]
         decay_trend_90d = None
-        if len(recent) >= MIN_N and len(older) >= MIN_N:
-            recent_hr = sum(1 for i in recent if i.get("correct") is True) / len(recent)
-            older_hr = sum(1 for i in older if i.get("correct") is True) / len(older)
-            decay_trend_90d = round(recent_hr - older_hr, 4)
+        if pg[4] >= MIN_N and pg[6] >= MIN_N:
+            decay_trend_90d = round(pg[5] / pg[4] - pg[7] / pg[6], 4)
 
         # Edge status
         edge_status = "FRESH"
@@ -348,15 +391,18 @@ def lambda_handler(event, context):
     logger.info(f"signal-halflife starting at {started.isoformat()}")
 
     # 1. Scan all outcomes
-    outcomes = scan_all_outcomes()
-    logger.info(f"scanned {len(outcomes)} outcomes")
-    if not outcomes:
+    stats, scan_meta = scan_outcome_stats(context)
+    n_outcomes = scan_meta["items_read"]
+    logger.info(f"scanned {n_outcomes} outcomes ({scan_meta})")
+    if not n_outcomes:
         # ops 4265: an empty outcomes table is a FINDING, not a reason to
         # freeze the artifact. Write it honestly so the dashboard and the
         # freshness contract both see the true state of the edge pipeline.
         payload = {
             "computed_at": started.isoformat(),
+            "version": ENGINE_VERSION,
             "n_outcomes_scanned": 0,
+            "scan": scan_meta,
             "summary": {"n_engines": 0, "n_fresh": 0,
                         "n_decaying_or_dead": 0, "n_strengthening": 0,
                         "n_marginal": 0},
@@ -378,7 +424,7 @@ def lambda_handler(event, context):
                 "body": json.dumps({"degraded": "no_outcomes"})}
 
     # 2. Compute per-engine stats
-    engines = compute_engine_stats(outcomes)
+    engines = compute_engine_stats(stats)
     logger.info(f"computed stats for {len(engines)} engines")
 
     # 3. Rankings
@@ -388,7 +434,9 @@ def lambda_handler(event, context):
     payload = {
         "computed_at": started.isoformat(),
         "elapsed_seconds": round((datetime.now(timezone.utc) - started).total_seconds(), 2),
-        "n_outcomes_scanned": len(outcomes),
+        "version": ENGINE_VERSION,
+        "n_outcomes_scanned": n_outcomes,
+        "scan": scan_meta,
         "summary": {
             "n_engines": len(engines),
             "n_fresh": sum(1 for e in engines.values() if e["edge_status"] == "FRESH"),
@@ -433,7 +481,8 @@ def lambda_handler(event, context):
         "body": json.dumps({
             "ok": True,
             "n_engines": len(engines),
-            "n_outcomes": len(outcomes),
+            "n_outcomes": n_outcomes,
+            "scan_complete": scan_meta["complete"],
             "summary": payload["summary"],
             "elapsed": payload["elapsed_seconds"],
         }),
