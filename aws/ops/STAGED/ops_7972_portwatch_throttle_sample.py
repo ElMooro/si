@@ -1,4 +1,4 @@
-"""ops 7972 (second pass: which query shapes are throttled) - read-only: how often does the PortWatch ArcGIS org answer a query instead of its org-wide
+"""ops 7972 (third pass: Hub CSV size and which query kinds are throttled) - read-only: how often does the PortWatch ArcGIS org answer a query instead of its org-wide
 "429 API calls quota exceeded" (6000 request units per minute)? Samples one tiny query on three layers every
 ~6 s for ~4 minutes, and looks for a cached Hub download of Daily_Ports_Data (no feature-service queries)."""
 from pathlib import Path
@@ -43,33 +43,37 @@ def main():
             except Exception:  # noqa: BLE001
                 r.log("%s http=%s %s" % (svc, code, raw[:200]))
 
-        r.section("Hub cached download of Daily_Ports_Data")
-        iid = items.get("Daily_Ports_Data")
-        if iid:
-            for url in ("https://hub.arcgis.com/api/download/v1/items/%s/csv?redirect=false&layers=0" % iid,
-                        "https://www.arcgis.com/sharing/rest/content/items/%s?f=json" % iid):
-                code, h, raw = get(url)
-                r.log("%s -> http=%s %s" % (url[:110], code, raw[:700].decode("utf-8", "replace")))
-                if code == 200 and "download" in url:
-                    try:
-                        res = json.loads(raw).get("resultUrl")
-                        if res:
-                            c2, h2, _ = get(res, method="HEAD")
-                            r.log("   result HEAD http=%s len=%s lastmod=%s type=%s" % (c2, h2.get("Content-Length"), h2.get("Last-Modified"), h2.get("Content-Type")))
-                    except Exception as exc:  # noqa: BLE001
-                        r.log("   parse: %s" % exc)
+        r.section("Hub cached CSV of Daily_Ports_Data: size, range support, head and tail")
+        csv_url = "https://hub.arcgis.com/api/v3/datasets/83b1bbc7b3354c5fb1f40673bb8f852e_0/downloads/data?format=csv&spatialRefId=4326&where=1%3D1"
+        try:
+            req = urllib.request.Request(csv_url, headers={**UA, "Range": "bytes=0-1999"})
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                r.log("range head http=%s final_url=%s headers=%s" % (resp.getcode(), resp.geturl()[:160], {k: v for k, v in resp.headers.items() if k in ("Content-Length", "Content-Range", "Accept-Ranges", "Last-Modified", "Content-Type", "ETag")}))
+                head = resp.read(2000).decode("utf-8", "replace")
+                r.log("head: " + head[:1200].replace("\n", " | "))
+                total = None
+                cr = resp.headers.get("Content-Range") or ""
+                if "/" in cr and cr.split("/")[-1].isdigit():
+                    total = int(cr.split("/")[-1])
+            if total:
+                req = urllib.request.Request(csv_url, headers={**UA, "Range": "bytes=%d-%d" % (total - 3000, total - 1)})
+                with urllib.request.urlopen(req, timeout=60) as resp:
+                    tail = resp.read().decode("utf-8", "replace")
+                    r.log("tail http=%s: %s" % (resp.getcode(), tail[-1500:].replace("\n", " | ")))
+                r.log("total bytes=%d (%.1f MB)" % (total, total / 1e6))
+        except Exception as exc:  # noqa: BLE001
+            r.warn("hub csv: %s" % str(exc)[:300])
 
         r.section("throttle sample")
         D = BASE + "/Daily_Ports_Data/FeatureServer/0/query"
         probes = {
             "engine_probe": (D, {"where": "1=1", "outFields": "*", "resultRecordCount": 1, "f": "pjson"}),
-            "latest_ordered": (D, {"where": "1=1", "outFields": "*", "orderByFields": "date DESC", "resultRecordCount": 1, "returnGeometry": "false", "f": "pjson"}),
-            "count": (D, {"where": "1=1", "returnCountOnly": "true", "f": "pjson"}),
-            "one_field": (D, {"where": "1=1", "outFields": "portid", "resultRecordCount": 1, "f": "pjson"}),
-            "catalog_ids": (BASE + "/PortWatch_ports_database/FeatureServer/0/query", {"where": "1=1", "returnIdsOnly": "true", "f": "pjson"}),
+            "ids_window": (D, {"where": "date >= timestamp '2026-12-01' AND date <= timestamp '2026-12-04'", "returnIdsOnly": "true", "f": "pjson"}),
+            "stats": (D, {"where": "date >= timestamp '2026-12-01' AND date <= timestamp '2026-12-04'", "outStatistics": json.dumps([{"statisticType": "sum", "onStatisticField": "import", "outStatisticFieldName": "imp"}]), "f": "pjson"}),
+            "catalog_rows": (BASE + "/PortWatch_ports_database/FeatureServer/0/query", {"where": "1=1", "outFields": "*", "resultRecordCount": 1, "f": "pjson"}),
         }
         tally = {k: [0, 0] for k in probes}
-        t_end = time.time() + 150
+        t_end = time.time() + 70
         while time.time() < t_end:
             line = []
             for k, (u, p) in probes.items():
