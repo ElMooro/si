@@ -99,6 +99,25 @@ try {
   await windowShot('01b-chart-technical');
   await chartJs("(function(){var p=window.jhDockPlus;if(p&&p.current()==='tech')p.close();return 1})()");
 
+  // ---- the second chart (Khalid, 2026-12-15): chart.html stays the main chart; VIP > Tools > Second chart opens chart-pro over it on the same symbol ----
+  {
+    const menuRow = await until(() => shell.evaluate(() => { const s = document.querySelector('#side-scroll .sec[data-sec="tools"]'); return s && /Second chart/.test(s.textContent) ? s.textContent.replace(/\s+/g, ' ').trim().slice(0, 80) : ''; }), 15000);
+    check('menu has Chart tools > Second chart (chart-pro)', !!menuRow, menuRow);
+    const sym2 = await chartJs("String(window.jhActive||'')");
+    await chartJs("(function(){var b=document.getElementById('btn-vip');if(b)b.click();return 1})()");
+    const vipRow = await until(() => chartJs("(function(){var b=document.querySelector('#jhv-menu.on button[data-tool=second]');return b?b.textContent:''})()"), 20000, 700);
+    check('VIP menu offers the second chart', !!vipRow, vipRow);
+    await chartJs("(function(){var b=document.querySelector('#jhv-menu button[data-tool=second]');if(b)b.click();else if(window.jhSecondChart)window.jhSecondChart.open();return 1})()");
+    const sc = await until(() => chartJs("(function(){var o=document.getElementById('jh-second');var f=o&&o.querySelector('iframe');if(!o||!o.classList.contains('on')||!f)return '';var d=null;try{d=f.contentDocument}catch(e){}var n=d?Array.prototype.filter.call(d.querySelectorAll('canvas'),function(c){return c.width>200&&c.height>150}).length:0;return n?JSON.stringify({src:f.getAttribute('src'),canvases:n,tidy:!!d.getElementById('jh-second-tidy')}):''})()"), 120000, 1000);
+    const scv = sc ? JSON.parse(sc) : null;
+    check('Second chart opens chart-pro on the main chart symbol', !!scv && scv.src.includes('/chart-pro.html?s=' + encodeURIComponent(sym2)) && scv.tidy, { sym: sym2, second: scv });
+    await sleep(6000);
+    await windowShot('01c-second-chart');
+    await chartJs("(function(){if(window.jhSecondChart)window.jhSecondChart.close();return 1})()");
+    const shut = await until(() => chartJs("(function(){var o=document.getElementById('jh-second');return o&&!o.classList.contains('on')?'yes':''})()"), 5000);
+    check('closing the second chart goes back to the main chart', shut === 'yes');
+  }
+
   const ua = await T((t) => t.userAgent());
   check('sign-in friendly user agent (no Electron)', !/Electron|JustHodl/.test(ua), ua);
 
