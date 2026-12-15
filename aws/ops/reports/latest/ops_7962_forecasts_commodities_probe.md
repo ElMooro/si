@@ -1,39 +1,50 @@
-- `03:40:36` keys present: fmp True, fred True
-- `03:40:36` FMP commodities-list: 40 rows; sample [{"symbol": "MGCUSD", "name": "Micro Gold Futures", "exchange": "COMEX", "tradeMonth": "Feb", "currency": "USD"}, {"symbol": "DXUSD", "name": "US Dollar", "exchange": "ICE", "tradeMonth": "Dec", "currency": "USD"}, {"symbol": "ALIUSD", "name": "Aluminum Futures", "exchange": "COMEX", "tradeMonth": "Mar", "currency": "USD"}]
+- `03:43:41` keys present: fmp True, fred True
+- `03:43:41` FMP commodities-list: 40 rows; sample [{"symbol": "DXUSD", "name": "US Dollar", "exchange": "ICE", "tradeMonth": "Dec", "currency": "USD"}, {"symbol": "MGCUSD", "name": "Micro Gold Futures", "exchange": "COMEX", "tradeMonth": "Feb", "currency": "USD"}, {"symbol": "ALIUSD", "name": "Aluminum Futures", "exchange": "COMEX", "tradeMonth": "Mar", "currency": "USD"}]
 **Status:** success  
-**Duration:** 12.2s  
-**Finished:** 2026-12-15T03:40:48+00:00  
+**Duration:** 32.7s  
+**Finished:** 2026-12-15T03:44:13+00:00  
 
 ## Log
-- `03:40:36` FMP list failed AttributeError
-- `03:40:37` IMF NGDP_RPCH: 229 areas; USA years ['1980']..['2031']; 2026 2.3 2027 2.3; keys ['values', 'api']
-- `03:40:37` IMF PCPIPCH: 228 areas; USA years ['1980']..['2031']; 2026 3.6 2027 2.8; keys ['values', 'api']
-- `03:40:38` IMF LUR: 122 areas; USA years ['1980']..['2031']; 2026 4.2 2027 4; keys ['values', 'api']
-- `03:40:38` IMF GGXWDG_NGDP: 226 areas; USA years ['2001']..['2031']; 2026 126.8 2027 128.7; keys ['values', 'api']
-- `03:40:39` IMF BCA_NGDPD: 228 areas; USA years ['1980']..['2031']; 2026 -3.9 2027 -3.8; keys ['values', 'api']
-- `03:40:39` IMF GGXCNL_NGDP: 229 areas; USA years ['2001']..['2031']; 2026 -8.5 2027 -7.8; keys ['values', 'api']
-- `03:40:40` IMF NGDPDPC: 229 areas; USA years ['1980']..['2031']; 2026 95212.135 2027 100207.5; keys ['values', 'api']
-- `03:40:41` IMF PPPGDP: 228 areas; USA years ['1980']..['2031']; 2026 32642.373 2027 34441.607; keys ['values', 'api']
-- `03:40:41` IMF meta countries: 241; sample [["ABW", {"label": "Aruba"}], ["AFG", {"label": "Afghanistan"}]]
-- `03:40:42` IMF meta groups: 129; sample [["ADVEC", {"label": "Advanced economies"}], ["AEEUEJ", {"label": "Adv econ excl US, Euro, Japan"}]]
-- `03:40:42` IMF meta regions: 27; sample [["AFQ", {"label": "Africa (Region)"}], ["AFRREO", {"label": "African Regional Economic Outlook"}]]
-- `03:40:42` IMF meta indicators: 132; sample [["NGDP_RPCH", {"label": "Real GDP growth", "description": "Gross domestic product is the most commonly used single measure of a country's overall economic activity. It represents the total value at constant prices of final goods and services produced within a country during a specified time period,
-- `03:40:42` FRED FEDTARMD: 15 obs 2015-01-01..2029-01-01 last [('2026-01-01', '4.1'), ('2027-01-01', '4.6'), ('2028-01-01', '4.1'), ('2029-01-01', '3.6')]
-- `03:40:43` FRED FEDTARMDLR: 60 obs 2012-01-25..2026-12-09 last [('2026-03-18', '3.1'), ('2026-06-17', '3.1'), ('2026-09-16', '3.2'), ('2026-12-09', '3.4')]
-- `03:40:43` FRED GDPC1MD: 15 obs 2015-01-01..2029-01-01 last [('2026-01-01', '2.9'), ('2027-01-01', '2.5'), ('2028-01-01', '2.2'), ('2029-01-01', '2.3')]
-- `03:40:43` FRED GDPC1MDLR: 46 obs 2015-06-17..2026-12-09 last [('2026-03-18', '2.0'), ('2026-06-17', '2.0'), ('2026-09-16', '2.0'), ('2026-12-09', '2.2')]
-- `03:40:43` FRED UNRATEMD: 15 obs 2015-01-01..2029-01-01 last [('2026-01-01', '4.1'), ('2027-01-01', '4.2'), ('2028-01-01', '4.2'), ('2029-01-01', '4.2')]
-- `03:40:44` FRED UNRATEMDLR: 46 obs 2015-06-17..2026-12-09 last [('2026-03-18', '4.2'), ('2026-06-17', '4.2'), ('2026-09-16', '4.2'), ('2026-12-09', '4.2')]
-- `03:40:44` FRED PCECTPIMD: 15 obs 2015-01-01..2029-01-01 last [('2026-01-01', '3.7'), ('2027-01-01', '2.4'), ('2028-01-01', '2.2'), ('2029-01-01', '2.0')]
-- `03:40:45` FRED JCXFEMD: 15 obs 2015-01-01..2029-01-01 last [('2026-01-01', '3.3'), ('2027-01-01', '2.7'), ('2028-01-01', '2.3'), ('2029-01-01', '2.0')]
-- `03:40:45` FRED FEDTARRH: 15 obs 2015-01-01..2029-01-01 last [('2026-01-01', '4.1'), ('2027-01-01', '4.9'), ('2028-01-01', '4.9'), ('2029-01-01', '4.1')]
-- `03:40:45` FRED FEDTARRL: 15 obs 2015-01-01..2029-01-01 last [('2026-01-01', '4.1'), ('2027-01-01', '3.6'), ('2028-01-01', '3.6'), ('2029-01-01', '3.1')]
-- `03:40:45` FRED FEDTARCTH: 15 obs 2015-01-01..2029-01-01 last [('2026-01-01', '4.1'), ('2027-01-01', '4.9'), ('2028-01-01', '4.6'), ('2029-01-01', '3.9')]
-- `03:40:46` FRED FEDTARCTL: 15 obs 2015-01-01..2029-01-01 last [('2026-01-01', '4.1'), ('2027-01-01', '4.6'), ('2028-01-01', '3.9'), ('2029-01-01', '3.4')]
-- `03:40:46` SPF medianlevel.xlsx: 556906 bytes, 58 sheets: ['NGDP', 'PGDP', 'CPROF', 'UNEMP', 'EMP', 'INDPROD', 'HOUSING', 'TBILL', 'BOND', 'BAABOND', 'TBOND', 'RGDP', 'RCONSUM', 'RNRESIN', 'RRESINV', 'RFEDGOV', 'RSLGOV', 'RCBI', 'REXPORT', 'CPI5YR', 'PCE5YR', 'CPI10', 'PCE10', 'RGDP10', 'PROD10', 'STOCK10', 'BOND10', 'BILL10', 'CPI', 'CORECPI', 'PCE', 'COREPCE', 'UBAR', 'SPR_TBOND_TBILL', 'SPR_BAA_AAA', 'SPR_BAA_TBOND', 'SPR_AAA_TBOND', 'CPI05YF05', 'PCE05YF05', 'CPI02YF03']; first strings ['YEAR', 'QUARTER', 'NGDP1', 'NGDP2', 'NGDP3', 'NGDP4', 'NGDP5', 'NGDP6', 'NGDPA', 'NGDPB', '#N/A', 'PGDP1', 'PGDP2', 'PGDP3', 'PGDP4', 'PGDP5', 'PGDP6', 'PGDPA', 'PGDPB', 'CPROF1', 'CPROF2', 'CPROF3', 'CPROF4', 'CPROF5', 'CPROF6', 'CPROFA', 'CPROFB', 'UNEMP1', 'UNEMP2', 'UNEMP3', 'UNEMP4', 'UNEMP5', 'UNEMP6', 'UNEMPA', 'UNEMPB', 'UNEMPC', 'UNEMPD', 'EMP1', 'EMP2', 'EMP3']
-- `03:40:47` SPF medianGrowth.xlsx: 145146 bytes, 13 sheets: ['NGDP', 'PGDP', 'CPROF', 'EMP_AVG', 'EMP_PCG', 'INDPROD', 'HOUSING', 'RGDP', 'RCONSUM', 'RNRESIN', 'RRESINV', 'RFEDGOV', 'RSLGOV']; first strings ['YEAR', 'QUARTER', 'dngdp2', 'dngdp3', 'dngdp4', 'dngdp5', 'dngdp6', '#N/A', 'dpgdp2', 'dpgdp3', 'dpgdp4', 'dpgdp5', 'dpgdp6', 'dcprof2', 'dcprof3', 'dcprof4', 'dcprof5', 'dcprof6', 'dempa2', 'dempa3', 'dempa4', 'dempa5', 'dempa6', 'dempb2', 'dempb3', 'dempb4', 'dempb5', 'dempb6', 'dindprod2', 'dindprod3', 'dindprod4', 'dindprod5', 'dindprod6', 'dhousing2', 'dhousing3', 'dhousing4', 'dhousing5', 'dhousing6', 'drgdp2', 'drgdp3']
-- `03:40:47` SPF meanLevel.xlsx: 602476 bytes, 58 sheets: ['NGDP', 'PGDP', 'CPROF', 'UNEMP', 'EMP', 'INDPROD', 'HOUSING', 'TBILL', 'BOND', 'BAABOND', 'TBOND', 'RGDP', 'RCONSUM', 'RNRESIN', 'RRESINV', 'RFEDGOV', 'RSLGOV', 'RCBI', 'REXPORT', 'CPI5YR', 'PCE5YR', 'CPI10', 'PCE10', 'RGDP10', 'PROD10', 'STOCK10', 'BOND10', 'BILL10', 'CPI', 'CORECPI', 'PCE', 'COREPCE', 'UBAR', 'SPR_TBOND_TBILL', 'SPR_BAA_AAA', 'SPR_BAA_TBOND', 'SPR_AAA_TBOND', 'CPI05YF05', 'PCE05YF05', 'CPI02YF03']; first strings ['YEAR', 'QUARTER', 'NGDP1', 'NGDP2', 'NGDP3', 'NGDP4', 'NGDP5', 'NGDP6', 'NGDPA', 'NGDPB', '#N/A', 'PGDP1', 'PGDP2', 'PGDP3', 'PGDP4', 'PGDP5', 'PGDP6', 'PGDPA', 'PGDPB', 'CPROF1', 'CPROF2', 'CPROF3', 'CPROF4', 'CPROF5', 'CPROF6', 'CPROFA', 'CPROFB', 'UNEMP1', 'UNEMP2', 'UNEMP3', 'UNEMP4', 'UNEMP5', 'UNEMP6', 'UNEMPA', 'UNEMPB', 'UNEMPC', 'UNEMPD', 'EMP1', 'EMP2', 'EMP3']
-- `03:40:47` data/commodity-curves.json keys ['generated_at', 'generated_at_unix', 'version', 'elapsed_seconds', 'source', 'spy_20d', 'fred_metrics', 'etf_metrics', 'n_fred', 'n_etf', 'n_fred_with_data', 'n_etf_with_data', 'composite', 'composite_regime', 'composite_signal', 'regime_changed_from_prior']; sample {"generated_at": "2026-12-14T21:48:33.909139+00:00", "generated_at_unix": 1797284913, "version": "1.0.0", "elapsed_seconds": 3.0, "source": "FRED + FMP /stable/", "spy_20d": -7.55, "fred_metrics": [{"series_id": "DCOILBRENTEU", "name": "Brent Crude", "unit": "USD/bbl", "category": "energy", "current": 101.36, "date": "2026-12-08", "ret_5d": 3.13, "ret_20d": 12.42, "ret_60d": -22.51, "ret_ytd": 63.54, "vol_60d_ann_pct": 72.3, "n_history_days": 755}, {"series_id": "DCOILWTICO", "name": "WTI Crude", "unit": "USD/bbl", "category": "energy", "current": 84.21, "date": "2026-12-08", "ret_5d": -2.89, "ret_20d": -6.85, "ret_60d": -17.78, "ret_ytd": 47.19, "vol_60d_ann_pct": 63.2, "n_history_days": 744}, {"series_id": "DHHNGSP", "name": "Natural Gas", "unit": "USD/mmBtu", "category": "energy", "current": 3.09, "date": "2026-12-08", "ret_5d": -1.59, "ret_20d": 6.92, "ret_60d": 8.42, "ret_ytd": 9.57
-- `03:40:47` data/cftc/markets.json: NoSuchKey
-- `03:40:47` data/cot-desk.json keys ['schema', 'report_date', 'report_age_days', 'normally_published', 'published_moved_by', 'next_report', 'prices_as_of', 'bank', 'windows', 'roles', 'groups', 'classes', 'thresholds', 'summary', 'dollar', 'markets', 'notes', 'engine', 'version', 'generated_at', 'first_read_at', 'execution_eligible', 'calibration_status', 'market_prefix']; sample {"schema": "cot-desk.v1", "report_date": "2026-12-08", "report_age_days": 6, "normally_published": "2026-12-11", "published_moved_by": null, "next_report": {"positions_of": "2026-12-15", "due": "2026-12-18", "moved_by": null, "current_for_days": 10}, "prices_as_of": "2026-12-13", "bank": {"generated_at": "2026-12-14T21:40:47+00:00", "phase": "STEADY", "reports": {"legacy": {"newest": "2026-12-08", "first": "1986-01-15", "years": 41, "rows": 293802, "years_missing": []}, "tff": {"newest": "2026-12-08", "first": "2006-06-13", "years": 21, "rows": 47804, "years_missing": []}, "disagg": {"newest": "2026-12-08", "first": "2006-06-13", "years": 21, "rows": 188437, "years_missing": []}}}, "windows": [{"key": "1y", "weeks": 52}, {"key": "3y", "weeks": 156}, {"key": "5y", "weeks": 260}, {"key": "10y", "weeks": 520}, {"key": "all", "weeks": null}], "roles": [{"key": "spec", "label": "Large specula
-- `03:40:48` data/cftc* prefixes [] files ['data/cftc-all-cache.json', 'data/cftc-deep-view.json', 'data/cftc-join.json', 'data/cftc-surface.json']
+- `03:43:42` DXUSD | US Dollar | ICE | Dec | first 1990-01-01 last 2026-12-14 px 105.585
+- `03:43:43` MGCUSD | Micro Gold Futures | COMEX | Feb | first 2010-10-04 last 2026-12-14 px 3689.6
+- `03:43:44` ALIUSD | Aluminum Futures | COMEX | Mar | first None last 2026-12-14 px 2699.75
+- `03:43:45` ZNUSD | 10-Year T-Note Futures | CBOT | Mar | first 2000-09-21 last 2026-12-14 px 106.90625
+- `03:43:46` LEUSX | Live Cattle Futures | CME | Feb | first 1990-01-01 last 2026-12-14 px 220.25
+- `03:43:46` NQUSD | Nasdaq 100 | CME | Dec | first 2000-09-18 last 2026-12-14 px 25987.25
+- `03:43:47` KEUSX | Wheat Futures | CBOT | Mar | first 1990-01-02 last 2026-12-14 px 600.25
+- `03:43:48` RBUSD | Gasoline RBOB | NYMEX | Jan | first 1990-01-02 last 2026-12-14 px 2.3373
+- `03:43:49` HEUSX | Lean Hogs Futures | CME | Feb | first 1990-01-02 last 2026-12-14 px 61.15
+- `03:43:50` ZMUSD | Soybean Meal Futures | CBOT | Jan | first 2000-05-15 last 2026-12-14 px 342.8
+- `03:43:50` ZCUSX | Corn Futures | CBOT | Mar | first 1990-01-02 last 2026-12-14 px 443.75
+- `03:43:51` PLUSD | Platinum | NYMEX | Jan | first 1990-01-02 last 2026-12-14 px 1264.2
+- `03:43:52` GCUSD | Gold Futures | COMEX | Feb | first 1990-01-02 last 2026-12-14 px 3689.6
+- `03:43:53` ZOUSX | Oat Futures | CBOT | Mar | first 2000-01-03 last 2026-12-14 px 363
+- `03:43:53` HGUSD | Copper | COMEX | Mar | first 1990-01-02 last 2026-12-14 px 5.3085
+- `03:43:54` ESUSD | E-Mini S&P 500 | CME | Dec | first 1997-09-09 last 2026-12-14 px 6991.75
+- `03:43:55` HOUSD | Heating Oil | NYMEX | Jan | first 2000-09-01 last 2026-12-14 px 3.1581
+- `03:43:56` PAUSD | Palladium | NYMEX | Mar | first 1990-01-02 last 2026-12-14 px 880.6
+- `03:43:56` LBUSD | Lumber Futures | CME | Jan | first 1990-01-01 last 2026-12-14 px 553.5
+- `03:43:57` NGUSD | Natural Gas | NYMEX | Jan | first 2000-08-30 last 2026-12-14 px 3.939
+- `03:43:58` SIUSD | Silver Futures | COMEX | Mar | first 1990-01-02 last 2026-12-14 px 42.119
+- `03:43:59` CCUSD | Cocoa | ICE | Mar | first 1990-01-01 last 2026-12-14 px 5288
+- `03:43:59` SBUSX | Sugar | ICE | Mar | first 1990-01-02 last 2026-12-14 px 17.77
+- `03:44:00` SILUSD | Micro Silver Futures | COMEX | Mar | first 2013-06-17 last 2026-12-14 px 42.119
+- `03:44:01` GFUSX | Feeder Cattle Futures | CME | Jan | first 1990-01-01 last 2026-12-14 px 321.875
+- `03:44:02` ZRUSD | Rough Rice Futures | CBOT | Jan | first 2001-01-29 last 2026-12-14 px 18.365
+- `03:44:02` CTUSX | Cotton | ICE | Mar | first 2001-08-03 last 2026-12-14 px 90.77
+- `03:44:03` ZLUSX | Soybean Oil Futures | CBOT | Jan | first 2000-03-15 last 2026-12-14 px 55.46
+- `03:44:04` ZSUSX | Soybean Futures | CBOT | Jan | first 1990-01-02 last 2026-12-14 px 1252.75
+- `03:44:04` ZTUSD | 2-Year T-Note Futures | CBOT | Mar | first 2000-06-02 last 2026-12-14 px 101.98047
+- `03:44:05` YMUSD | Mini Dow Jones Industrial Average Index | CBOT | Dec | first 2002-04-05 last 2026-12-14 px 48558
+- `03:44:06` RTYUSD | Micro E-mini Russell 2000 Index Futures | CME | Dec | first None last 2026-12-14 px 2623.2
+- `03:44:07` ZBUSD | 30 Year U.S. Treasury Bond Futures | CBOT | Mar | first 1998-11-04 last 2026-12-14 px 108.25
+- `03:44:07` ZQUSD | 30 Day Fed Fund Futures | CBOT | Feb | first 2000-01-03 last 2026-12-14 px 95.655
+- `03:44:08` CLUSD | Crude Oil | NYMEX | Jan | first 2000-08-23 last 2026-12-14 px 77.52
+- `03:44:09` BZUSD | Brent Crude Oil | NYMEX | Feb | first 2006-05-25 last 2026-12-14 px 84.78
+- `03:44:10` OJUSX | Orange Juice | ICE | Jan | first 1990-01-01 last 2026-12-14 px 122.15
+- `03:44:11` KCUSX | Coffee | ICE | Mar | first 1990-01-02 last 2026-12-14 px 270.7
+- `03:44:11` ZFUSD | Five-Year US Treasury Note | CBOT | Mar | first 2000-09-21 last 2026-12-14 px 104.89063
+- `03:44:12` DCUSD | Class III Milk Futures | CME | Jan | first 2006-04-25 last 2026-12-14 px 16.93
+- `03:44:13` cot markets type list n 373 sample [{"code": "13874A", "id": "13874A", "t": "ES", "name": "S&P 500", "full": "E-MINI S&P 500 - CHICAGO MERCANTILE EXCHANGE", "exch": "CME", "cls": "eq", "core": true, "units": "($50 X S&P 500 INDEX)", "detail": "tff", "date": "2026-12-08", "first": "1997-09-16", "weeks": 1521, "repeats": null, "oi": 2156509, "oi_d1": 63230, "oi_d1_pct": 3.02, "oi_d4_pct": 6.88, "oi_p3y": 73.1, "traders": 423, "conc": {"l4": 8.8, "s4": 28.4, "l8": 14.2, "s8": 39.9, "gl4": 9.3, "gs4": 29.3, "l4_p3y": 12.5, "s4_p3y": 81.7}, "px": {"sym": "^GSPC", "label": "S&P 500 index", "inv": null, "what": "index", "stand": null, "last": 7066.17, "last_date": "2026-12-11", "at_report": 7257.08, "since_report_pct": -2.63, "chg1w": -3.16, "chg4w": -6.55, "chg13w": -7.72, "chg52w": 3.5, "report_week_pct": -1.99, "report_4w_pct": -3.51, "regime_1w": "new selling", "regime_4w": "new selling"}, "usd": {"each": 362854, "basis": "price on the report date", "oi": 782497916686}, "g": {"nc": {"l": 286083, "s": 354578, "net": -68495, "pct": -3.18, "l_pct": 13.27, "s_pct": 16.44, "sp": 92892, "d1": -27085, "d1_pct": -1.2, "d4": 70139, "d4_pct": 3.69, "d13": 7541, "d13_pct": 0.49, "p": {"1y": 75.0, "3y": 62.2, "5y": 64.2, "10y": 35.4, "all": 38.2}, "z3y": 0.37, "lo3y": -10.27, "hi3y": 5.3, "med3y": -4.44, "was4": -6.87, "was13": -3.67, "flow_z": -0.64, "streak": -1, "flip": {"weeks": 16, "now": false, "to": "short", "date": "2026-08-18"}, "lp3y": 72.4, "sp3y": 44.2, "tl": 72, "ts": 55, "usd": -24853684730}, "cm": {"l": 150808
+- `03:44:13` cot groups {"legacy": {"nc": "Large speculators", "cm": "Commercials", "nr": "Small traders"}, "tff": {"dl": "Dealers", "am": "Asset managers", "lf": "Leveraged funds", "or": "Other reportables"}, "disagg": {"pm": "Producers and merchants", "sw": "Swap dealers", "mm": "Managed money", "or": "Other reportables"}} classes [{"key": "eq", "label": "Stock indexes", "n": 31, "leaders": 8}, {"key": "vol", "label": "Volatility", "n": 1, "leaders": 1}, {"key": "ust", "label": "Treasuries", "n": 6, "leaders": 6}, {"key": "stir", "label": "Short rates and swaps", "n": 10, "leaders": 3}, {"key": "fx", "label": "Currencies", "n
+- `03:44:13` data/cftc* prefixes [] files ['data/cftc-all-cache.json', 'data/cftc-deep-view.json', 'data/cftc-join.json', 'data/cftc-surface.json']
