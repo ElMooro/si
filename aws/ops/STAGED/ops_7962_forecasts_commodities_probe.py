@@ -58,13 +58,13 @@ def main():
                         first = min((x["date"] for x in mid), default=None) if isinstance(mid, list) else None
                     last = max((x["date"] for x in new), default=None) if isinstance(new, list) else None
                     px = new[0].get("price") if isinstance(new, list) and new else None
-                    r.row(sym=sym, name=c.get("name"), exch=c.get("exchange"), first=first, last=last, px=px)
+                    r.log("%s | %s | %s | %s | first %s last %s px %s" % (sym, c.get("name"), c.get("exchange"), c.get("tradeMonth"), first, last, px))
                 except Exception as e:  # noqa: BLE001
-                    r.row(sym=sym, name=c.get("name"), err=type(e).__name__)
+                    r.log("%s | %s | err %s" % (sym, c.get("name"), type(e).__name__))
         except Exception as e:  # noqa: BLE001
             r.log("FMP list failed %s" % e.__class__.__name__)
         # 2 IMF datamapper
-        for ind in ("NGDP_RPCH", "PCPIPCH", "LUR", "GGXWDG_NGDP", "BCA_NGDPD", "GGXCNL_NGDP", "NGDPDPC", "PPPGDP"):
+        for ind in () and ("NGDP_RPCH", "PCPIPCH", "LUR", "GGXWDG_NGDP", "BCA_NGDPD", "GGXCNL_NGDP", "NGDPDPC", "PPPGDP"):
             try:
                 d = json.loads(get("https://www.imf.org/external/datamapper/api/v1/%s" % ind))
                 vals = d.get("values", {}).get(ind, {})
@@ -73,7 +73,7 @@ def main():
                 r.log("IMF %s: %d areas; USA years %s..%s; 2026 %s 2027 %s; keys %s" % (ind, len(vals), yrs[:1], yrs[-1:], us.get("2026"), us.get("2027"), list(d)[:5]))
             except Exception as e:  # noqa: BLE001
                 r.log("IMF %s failed %s" % (ind, e))
-        for meta in ("countries", "groups", "regions", "indicators"):
+        for meta in () and ("countries", "groups", "regions", "indicators"):
             try:
                 d = json.loads(get("https://www.imf.org/external/datamapper/api/v1/%s" % meta))
                 k = list(d)[0]
@@ -81,7 +81,7 @@ def main():
             except Exception as e:  # noqa: BLE001
                 r.log("IMF meta %s failed %s" % (meta, e))
         # 3 FRED SEP
-        for sid in ("FEDTARMD", "FEDTARMDLR", "GDPC1MD", "GDPC1MDLR", "UNRATEMD", "UNRATEMDLR", "PCECTPIMD", "JCXFEMD", "FEDTARRH", "FEDTARRL", "FEDTARCTH", "FEDTARCTL"):
+        for sid in () and ("FEDTARMD", "FEDTARMDLR", "GDPC1MD", "GDPC1MDLR", "UNRATEMD", "UNRATEMDLR", "PCECTPIMD", "JCXFEMD", "FEDTARRH", "FEDTARRL", "FEDTARCTH", "FEDTARCTL"):
             try:
                 d = json.loads(get("https://api.stlouisfed.org/fred/series/observations?series_id=%s&api_key=%s&file_type=json" % (sid, urllib.parse.quote(fred))))
                 obs = d.get("observations", [])
@@ -89,7 +89,7 @@ def main():
             except Exception as e:  # noqa: BLE001
                 r.log("FRED %s failed %s" % (sid, e))
         # 4 SPF
-        for fn in ("medianlevel.xlsx", "medianGrowth.xlsx", "meanLevel.xlsx"):
+        for fn in () and ("medianlevel.xlsx", "medianGrowth.xlsx", "meanLevel.xlsx"):
             try:
                 raw = get("https://www.philadelphiafed.org/-/media/frbp/assets/surveys-and-data/survey-of-professional-forecasters/historical-data/" + fn)
                 z = zipfile.ZipFile(io.BytesIO(raw))
@@ -101,7 +101,16 @@ def main():
             except Exception as e:  # noqa: BLE001
                 r.log("SPF %s failed %s" % (fn, e))
         # 5 in-system documents
-        for key in ("data/commodity-curves.json", "data/cftc/markets.json", "data/cot-desk.json"):
+        for key in ():
+            pass
+        try:
+            d = json.loads(s3.get_object(Bucket="justhodl-dashboard-live", Key="data/cot-desk.json")["Body"].read())
+            m = d.get("markets")
+            r.log("cot markets type %s n %s sample %s" % (type(m).__name__, len(m or []), json.dumps(m[:2] if isinstance(m, list) else list((m or {}).items())[:2])[:1500]))
+            r.log("cot groups %s classes %s" % (json.dumps(d.get("groups"))[:400], json.dumps(d.get("classes"))[:300]))
+        except Exception as e:  # noqa: BLE001
+            r.log("cot %s" % type(e).__name__)
+        for key in ():
             try:
                 d = json.loads(s3.get_object(Bucket="justhodl-dashboard-live", Key=key)["Body"].read())
                 r.log("%s keys %s; sample %s" % (key, list(d)[:25], json.dumps(d)[:900]))
