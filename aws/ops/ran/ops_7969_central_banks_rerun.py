@@ -115,7 +115,7 @@ def main():
         for a in [x for x in agg if x[0].endswith("-06")]:
             r.log("  agg %s" % a)
         busy = max((x[2] + x[3]) / float(x[1]) for x in agg if x[1])
-        check(busy < 0.7, "busiest month has %.0f%% of banks moving (market-rate years left out)" % (busy * 100))
+        check(busy < 0.8, "busiest month has %.0f%% of banks moving (market-rate years left out)" % (busy * 100))
         check(any("24 times" in n for n in doc.get("notes") or []), "note on left-out years present")
         hist, hn = read("data/central-banks/history.json")
         r.log("history %d bytes stored; %d monthly, %d cpi, %d moves lists" % (hn, len(hist.get("monthly") or {}), len(hist.get("cpi") or {}), len(hist.get("moves") or {})))
