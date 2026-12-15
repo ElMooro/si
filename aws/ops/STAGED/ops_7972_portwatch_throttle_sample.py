@@ -1,4 +1,4 @@
-"""ops 7972 - read-only: how often does the PortWatch ArcGIS org answer a query instead of its org-wide
+"""ops 7972 (second pass: which query shapes are throttled) - read-only: how often does the PortWatch ArcGIS org answer a query instead of its org-wide
 "429 API calls quota exceeded" (6000 request units per minute)? Samples one tiny query on three layers every
 ~6 s for ~4 minutes, and looks for a cached Hub download of Daily_Ports_Data (no feature-service queries)."""
 from pathlib import Path
@@ -60,13 +60,16 @@ def main():
                         r.log("   parse: %s" % exc)
 
         r.section("throttle sample")
+        D = BASE + "/Daily_Ports_Data/FeatureServer/0/query"
         probes = {
-            "daily": (BASE + "/Daily_Ports_Data/FeatureServer/0/query", {"where": "1=1", "returnCountOnly": "true", "f": "pjson"}),
-            "catalog": (BASE + "/PortWatch_ports_database/FeatureServer/0/query", {"where": "1=1", "returnCountOnly": "true", "f": "pjson"}),
-            "chokepoints": (BASE + "/PortWatch_chokepoints_database/FeatureServer/0/query", {"where": "1=1", "returnCountOnly": "true", "f": "pjson"}),
+            "engine_probe": (D, {"where": "1=1", "outFields": "*", "resultRecordCount": 1, "f": "pjson"}),
+            "latest_ordered": (D, {"where": "1=1", "outFields": "*", "orderByFields": "date DESC", "resultRecordCount": 1, "returnGeometry": "false", "f": "pjson"}),
+            "count": (D, {"where": "1=1", "returnCountOnly": "true", "f": "pjson"}),
+            "one_field": (D, {"where": "1=1", "outFields": "portid", "resultRecordCount": 1, "f": "pjson"}),
+            "catalog_ids": (BASE + "/PortWatch_ports_database/FeatureServer/0/query", {"where": "1=1", "returnIdsOnly": "true", "f": "pjson"}),
         }
         tally = {k: [0, 0] for k in probes}
-        t_end = time.time() + 240
+        t_end = time.time() + 150
         while time.time() < t_end:
             line = []
             for k, (u, p) in probes.items():
