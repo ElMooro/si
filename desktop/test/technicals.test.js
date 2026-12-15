@@ -72,9 +72,11 @@ test('candles: bigger green bodies win', () => {
 test('patterns: a double bottom on two equal lows is seen and confirmed above its neckline', () => {
   const xs = [].concat(line(30, 120, -1), line(15, 90, 1.5), line(15, 112, -1.45), line(30, 90.3, 1));
   const p = T.patterns(T.barsOf(proxyBars(xs)));
-  const db = p.find(x => x.id === 'dbottom');
+  const db = p.find(x => x.id === 'db');
   assert.ok(db, JSON.stringify(p));
   assert.strictEqual(db.state, 'confirmed');
+  assert.strictEqual(db.tone, 'good');
+  assert.ok(db.level > 105 && db.level < 115, String(db.level));
 });
 
 test('volatility gives a 20-day annualised figure and its place in the year', () => {

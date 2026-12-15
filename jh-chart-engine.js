@@ -5027,6 +5027,7 @@ else if(o.id==="rvol"){
         }
       });
       (pack.shapes||[]).forEach(function(z){
+        if(z.kind==="poly"){ var pp=(z.pts||[]).map(function(q){ return xy(q.t,q.p); }); for(var pi=1;pi<pp.length;pi++){ if(pp[pi-1]&&pp[pi]) parts.push(ln(pp[pi-1].x,pp[pi-1].y,pp[pi].x,pp[pi].y,z.color||UP,z.w||1.2,z.dash||"")); } return; }
         if(z.kind!=="db") return;
         var p1=xy(z.t1, z.p1), p2=xy(z.t2, z.p2), n1=xy(z.t1, z.neck), n2=xy(z.t2, z.neck);
         if(p1&&n1) parts.push(ln(p1.x,p1.y,n1.x,n1.y,z.color||UP,1.2));
@@ -5035,6 +5036,7 @@ else if(o.id==="rvol"){
         if(p1) parts.push(tx(p1.x-8, p1.y+12, z.color||UP, "W"));
       });
     });
+    if(packs.indexOf(lastPatPack)>=0 && lastPatPack.live && lastPatPack.live.length) parts.push(tx(8,(h||0)-30,"#26c6da","Patterns now: "+lastPatPack.live.slice(0,3).map(function(x){ return x.text; }).join(" · ")));
     svg.innerHTML=parts.join("");
   }
 

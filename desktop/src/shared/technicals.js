@@ -211,41 +211,28 @@
     return { bars: b.length, green: g.length, red: r.length, avgGreen: round(avg(g), 2), avgRed: round(avg(r), 2), sumGreen: round(gs, 1), sumRed: round(rs, 1), winner: winner };
   }
 
-  // Classic patterns on swing points of the last ~150 bars. Each match says whether price has broken its
-  // neckline (confirmed) or not yet (forming). Tolerance: the two tops (bottoms, shoulders) within 3%.
+  // Clear chart patterns, by the same rules as the chart's Chart patterns study (chart-patterns.js is a byte copy of the
+  // site's jh-chart-patterns.js v3: double tops and bottoms, head and shoulders both ways, price ceilings and floors,
+  // Darvas boxes, Wyckoff accumulation and distribution, springs and upthrusts). Only what is live now: forming, or
+  // confirmed in the last 20 bars and not yet at its target or failed. level = the line that decides it (neckline,
+  // ceiling, floor, box edge, range edge).
+  var PAT = null;
+  function patLib() {
+    if (PAT) return PAT;
+    try { if (typeof require === 'function') PAT = require('./chart-patterns.js'); } catch (e) { PAT = null; }
+    if (!PAT && typeof self !== 'undefined' && self.jhChartPatternsFind) PAT = { find: self.jhChartPatternsFind, summary: self.jhChartPatternsSummary };
+    return PAT;
+  }
   function patterns(bars) {
-    var n = bars.length, out = [];
-    if (n < 60) return out;
-    var from = Math.max(0, n - 150), p = pivots(bars, 5, from), c = bars[n - 1].c;
-    var near = function (a, b, tol) { return Math.abs(a / b - 1) <= (tol || 0.03); };
-    var minIn = function (i, j) { var m = Infinity; for (var k = i; k <= j; k++) m = Math.min(m, bars[k].l); return m; };
-    var maxIn = function (i, j) { var m = -Infinity; for (var k = i; k <= j; k++) m = Math.max(m, bars[k].h); return m; };
-    var H = p.hi, L = p.lo;
-    if (H.length >= 2) {
-      var a = H[H.length - 2], b = H[H.length - 1], neck = minIn(a, b);
-      if (b - a >= 10 && near(bars[a].h, bars[b].h) && neck < Math.min(bars[a].h, bars[b].h) * 0.95)
-        out.push({ id: 'dtop', tone: 'bad', name: 'Double top', state: c < neck ? 'confirmed' : 'forming', level: round(neck), text: 'tops ' + isoDay(bars[a].t) + ' and ' + isoDay(bars[b].t) + ', neckline ' + round(neck) });
-    }
-    if (L.length >= 2) {
-      var a2 = L[L.length - 2], b2 = L[L.length - 1], neck2 = maxIn(a2, b2);
-      if (b2 - a2 >= 10 && near(bars[a2].l, bars[b2].l) && neck2 > Math.max(bars[a2].l, bars[b2].l) * 1.05)
-        out.push({ id: 'dbottom', tone: 'good', name: 'Double bottom', state: c > neck2 ? 'confirmed' : 'forming', level: round(neck2), text: 'bottoms ' + isoDay(bars[a2].t) + ' and ' + isoDay(bars[b2].t) + ', neckline ' + round(neck2) });
-    }
-    if (H.length >= 3) {
-      var s1 = H[H.length - 3], hd = H[H.length - 2], s2 = H[H.length - 1];
-      if (bars[hd].h > bars[s1].h * 1.02 && bars[hd].h > bars[s2].h * 1.02 && near(bars[s1].h, bars[s2].h, 0.04)) {
-        var nk = Math.min(minIn(s1, hd), minIn(hd, s2));
-        out.push({ id: 'hs', tone: 'bad', name: 'Head and shoulders', state: c < nk ? 'confirmed' : 'forming', level: round(nk), text: 'head ' + isoDay(bars[hd].t) + ', neckline ' + round(nk) });
-      }
-    }
-    if (L.length >= 3) {
-      var t1 = L[L.length - 3], hd2 = L[L.length - 2], t2 = L[L.length - 1];
-      if (bars[hd2].l < bars[t1].l * 0.98 && bars[hd2].l < bars[t2].l * 0.98 && near(bars[t1].l, bars[t2].l, 0.04)) {
-        var nk2 = Math.max(maxIn(t1, hd2), maxIn(hd2, t2));
-        out.push({ id: 'ihs', tone: 'good', name: 'Inverse head and shoulders', state: c > nk2 ? 'confirmed' : 'forming', level: round(nk2), text: 'head ' + isoDay(bars[hd2].t) + ', neckline ' + round(nk2) });
-      }
-    }
-    return out;
+    var lib = patLib();
+    if (!lib || !bars || bars.length < 60) return [];
+    var d = bars.map(function (b) { return { time: Math.round(b.t / 1000), open: b.o, high: b.h, low: b.l, close: b.c, volume: b.v == null ? 0 : b.v }; });
+    var seen = {};
+    return lib.summary(d, lib.find(d)).filter(function (x) {
+      var k = x.kind + '|' + x.state + '|' + x.level; if (seen[k]) return false; seen[k] = 1; return true;
+    }).map(function (x) {
+      return { id: x.kind, tone: x.tone, name: x.name, state: x.state, level: x.level, text: x.text };
+    });
   }
 
   // ---- fear and greed: five market inputs, each ranked against its own last year (0 = lowest, 100 = highest) ----

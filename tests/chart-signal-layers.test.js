@@ -19,7 +19,7 @@ const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
 test('chart.html asks for the new engine and the ledger takes this layer off onto the RS rollover layer', () => {
   assert.ok(HTML.includes('&rsr=20261214b&sig=20261215&'));
   for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
-    assert.equal(sha(raw), LAYER[f].after, f);
+    assert.equal(sha(ledger.peelChartPatterns(raw, f)), LAYER[f].after, f + ' under the chart patterns layer');
     assert.equal(sha(ledger.peelSignalLayers(raw, f)), LAYER[f].before, f);
     assert.equal(LAYER[f].before, RSR[f].after, f + ' sits on the RS rollover layer');
   }

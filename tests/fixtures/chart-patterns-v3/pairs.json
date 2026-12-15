@@ -1,0 +1,31 @@
+{
+ "$comment": "Chart patterns v3 (2026-12-15, Khalid: \"i dont want a million chart pattern a want the very clear 100% ones ... But i want you to do deep research bcs i.want it to be perfect\"). jh-chart-engine.js draws pattern outlines (shape kind poly) and a Patterns now line; chart.html asks for the new engine and jh-chart-patterns.js v4. Pairs are [now, before], applied in order to take this layer off.",
+ "jh-chart-engine.js": {
+  "after": "16fbfe340cabc0c6cf9c687c0d096706f40296d0294a4b6a88665fe318e198a0",
+  "before": "1c0d6ead2260d6abff31cf6ecf3c302987af3de632d846cbb5cd93b73629bbc9",
+  "pairs": [
+   [
+    "        if(z.kind===\"poly\"){ var pp=(z.pts||[]).map(function(q){ return xy(q.t,q.p); }); for(var pi=1;pi<pp.length;pi++){ if(pp[pi-1]&&pp[pi]) parts.push(ln(pp[pi-1].x,pp[pi-1].y,pp[pi].x,pp[pi].y,z.color||UP,z.w||1.2,z.dash||\"\")); } return; }\n        if(z.kind!==\"db\") return;",
+    "        if(z.kind!==\"db\") return;"
+   ],
+   [
+    "    if(packs.indexOf(lastPatPack)>=0 && lastPatPack.live && lastPatPack.live.length) parts.push(tx(8,(h||0)-30,\"#26c6da\",\"Patterns now: \"+lastPatPack.live.slice(0,3).map(function(x){ return x.text; }).join(\" · \")));\n    svg.innerHTML=parts.join(\"\");\n  }\n\n  function",
+    "    svg.innerHTML=parts.join(\"\");\n  }\n\n  function"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "4ce17cadd16ce7f550260304e9a89f22c93b1d00cb2f5c5a0c5369d4f584c9f7",
+  "before": "a38b41988d577e6c4dc85da5d46a4016eefd2ecb9225ef20fe4db10d8549b88c",
+  "pairs": [
+   [
+    "&sig=20261215&pat=20261215&",
+    "&sig=20261215&"
+   ],
+   [
+    "<script src=\"/jh-chart-patterns.js?v=4\"></script>",
+    "<script src=\"/jh-chart-patterns.js?v=3\"></script>"
+   ]
+  ]
+ }
+}
