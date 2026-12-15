@@ -1,34 +1,34 @@
 {
  "$comment": "Chart patterns v3 (2026-12-15, Khalid: \"i dont want a million chart pattern a want the very clear 100% ones ... But i want you to do deep research bcs i.want it to be perfect\"). jh-chart-engine.js draws pattern outlines (shape kind poly) and a Patterns now line; chart.html asks for the new engine and jh-chart-patterns.js v4. Pairs are [now, before], applied in order to take this layer off.",
  "jh-chart-engine.js": {
-  "after": "cf51a29a75559e83034666e7b30e32dee7b2aefb7a53324f4c5349463bbc4331",
+  "after": "b93a24119b756b1bb400b7fa34907857e94a6aac28d5e288fcc3cc98919f107e",
   "before": "1c0d6ead2260d6abff31cf6ecf3c302987af3de632d846cbb5cd93b73629bbc9",
   "pairs": [
    [
-    "        if(z.kind===\"poly\"){ var pp=(z.pts||[]).map(function(q){ return xy(q.t,q.p); }); for(var pi=1;pi<pp.length;pi++){ if(pp[pi-1]&&pp[pi]) parts.push(ln(pp[pi-1].x,pp[pi-1].y,pp[pi].x,pp[pi].y,z.color||UP,z.w||1.2,z.dash||\"\")); } return; }\n        if(z.kind!==\"db\") return;",
-    "        if(z.kind!==\"db\") return;"
+    "        if(z.lab && !(pack===lastPatPack && b.x<0)){\n",
+    "        if(z.lab){\n"
    ],
    [
-    "    if(packs.indexOf(lastPatPack)>=0 && (w||0)>=700 && lastPatPack.live && lastPatPack.live.length) parts.push(tx(Math.max(230,Math.round((w||800)*0.3)),16,\"#26c6da\",\"Patterns now: \"+lastPatPack.live.slice(0,3).map(function(x){ return x.text; }).join(\" · \")));\n    svg.innerHTML=parts.join(\"\");\n  }\n\n  function",
-    "    svg.innerHTML=parts.join(\"\");\n  }\n\n  function"
+    "        if(z.kind===\"poly\"){ var pp=(z.pts||[]).map(function(q){ return xy(q.t,q.p); }); for(var pi=1;pi<pp.length;pi++){ if(pp[pi-1]&&pp[pi]) parts.push(ln(pp[pi-1].x,pp[pi-1].y,pp[pi].x,pp[pi].y,z.color||UP,z.w||1.2,z.dash||\"\")); } return; }\n",
+    ""
    ],
    [
-    "        if(z.lab && !(pack===lastPatPack && b.x<0)){\n          var lx=",
-    "        if(z.lab){\n          var lx="
+    "    if(packs.indexOf(lastPatPack)>=0 && (w||0)>=700 && lastPatPack.live && lastPatPack.live.length){\n      /* Patterns now: one line per live pattern with its price target and expected move */\n      var pnX=Math.max(230,Math.round((w||800)*0.3)), pnMax=Math.max(30,Math.floor(((w||800)-pnX-70)/6.7));\n      lastPatPack.live.slice(0,3).forEach(function(x,pi){\n        var t=(pi?\"\":\"Patterns now: \")+x.text; if(t.length>pnMax) t=t.slice(0,pnMax-1)+\"\\u2026\";\n        parts.push(tx(pnX,16+pi*15,x.tone===\"bad\"?\"#f23645\":(x.tone===\"good\"?\"#22ab94\":\"#26c6da\"),t));\n      });\n    }\n",
+    ""
    ]
   ]
  },
  "chart.html": {
-  "after": "2da56838560079e178c4ddefce2f163f9bb5b5af315215cb7096389bb701d9fb",
+  "after": "9646424b34e28fe70c9a2c227a5fb67d689b5f7eac0c0568e033a90c54fe4285",
   "before": "a38b41988d577e6c4dc85da5d46a4016eefd2ecb9225ef20fe4db10d8549b88c",
   "pairs": [
    [
-    "&sig=20261215&pat=20261215b&",
-    "&sig=20261215&"
+    "<script src=\"/jh-chart-patterns.js?v=5\"></script>\n",
+    "<script src=\"/jh-chart-patterns.js?v=3\"></script>\n"
    ],
    [
-    "<script src=\"/jh-chart-patterns.js?v=4\"></script>",
-    "<script src=\"/jh-chart-patterns.js?v=3\"></script>"
+    "<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&pat=20261215c&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n",
+    "<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n"
    ]
   ]
  }

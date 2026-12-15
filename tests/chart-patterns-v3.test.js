@@ -57,7 +57,7 @@ test('a price ceiling hit three times is found', () => {
 test('only the listed kinds are drawn, and nothing is marked before the bar that confirms it', () => {
   const d = path2bars([[0, 60], [60, 100], [80, 88], [100, 100], [130, 75], [160, 74]]);
   const pack = P.detect(d, { tf: 'D' });
-  assert.equal(pack.version, '3.0.0');
+  assert.equal(pack.version, '3.1.0');
   assert.deepEqual(Object.keys(P.NAMES).sort(), ['ceiling', 'darvas', 'db', 'dt', 'floor', 'hs', 'ihs', 'spring', 'upthrust', 'wacc', 'wdist'].sort());
   const dt = P.find(d).dt.find((r) => r.state !== 'forming');
   const mk = pack.markers.find((m) => m.text === 'DT');
@@ -67,15 +67,40 @@ test('only the listed kinds are drawn, and nothing is marked before the bar that
 });
 
 test('stats come from the 85-symbol back test since 1996', () => {
-  assert.equal(P.STATS.dt.target, 47);
-  assert.equal(P.STATS.db.target, 63);
+  assert.equal(P.STATS.dt.target, 45);
+  assert.equal(P.STATS.db.target, 65);
+  // every pattern has a measured-move track record (2026-12-15 23:13 UTC ask: price target and how far it should travel)
+  for (const k of Object.keys(P.NAMES)) assert.ok(P.STATS[k].target > 0 && P.STATS[k].days > 0, k);
 });
 
-test('the engine draws pattern outlines and chart.html asks for v4; the ledger takes this layer off onto the signal layers', () => {
+// 2026-12-15 23:13 UTC, Khalid: "it should also show price resulting from such a rule like.how far is the price supposed to travel and whats the price target"
+test('every live pattern carries its price target and how far price should travel', () => {
+  const d = path2bars([[0, 60], [60, 100], [80, 88], [100, 100], [130, 80]]);
+  const live = P.summary(d);
+  const dt = live.find((x) => x.kind === 'dt');
+  assert.ok(dt, JSON.stringify(live));
+  assert.ok(Math.abs(dt.target - (dt.from - dt.move)) < 0.01 && dt.dir === 'down' && dt.movePct < 0);
+  assert.ok(/target \d/.test(dt.text) && /%/.test(dt.text), dt.text);
+  assert.equal(dt.reachPct, P.STATS.dt.target);
+  // a ceiling that is still holding gives the target if it breaks
+  const c = P.summary(path2bars([[0, 70], [30, 100], [45, 90], [60, 100], [75, 91], [90, 100], [105, 92], [130, 93]])).find((x) => x.kind === 'ceiling');
+  assert.ok(c && c.ifBreak === 1 && c.target > 100 && /if it breaks above/.test(c.text), JSON.stringify(c));
+});
+
+test('target lines on the chart name the price, the move and how often it was reached', () => {
+  const d = path2bars([[0, 60], [60, 100], [80, 88], [100, 100], [130, 75], [160, 74]]);
+  const lab = P.detect(d).lines.filter((l) => l.kind === 'tgt').map((l) => l.lab).join(' | ');
+  assert.match(lab, /DT target \d+\.\d\d \(\u2212\d+(\.\d)?%\) \u00b7 45% reach it/);
+  assert.equal(P.fmtPx(104230.4), '104,230');
+  assert.equal(P.fmtPct(-8.14), '\u22128.1%');
+});
+
+test('the engine draws pattern outlines and chart.html asks for v5; the ledger takes this layer off onto the signal layers', () => {
   const ENGINE = read('jh-chart-engine.js'), HTML = read('chart.html');
   assert.ok(ENGINE.includes('if(z.kind==="poly"){'));
-  assert.ok(HTML.includes('<script src="/jh-chart-patterns.js?v=4"></script>'));
-  assert.ok(HTML.includes('&sig=20261215&pat=20261215b&'));
+  assert.ok(ENGINE.includes('Patterns now: one line per live pattern with its price target'));
+  assert.ok(HTML.includes('<script src="/jh-chart-patterns.js?v=5"></script>'));
+  assert.ok(HTML.includes('&sig=20261215&pat=20261215c&'));
   for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
     assert.equal(sha(raw), LAYER[f].after, f);
     assert.equal(sha(ledger.peelChartPatterns(raw, f)), LAYER[f].before, f);

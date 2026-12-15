@@ -26,21 +26,31 @@
   root.__jhChartPatternsV2 = true;
   root.__jhChartPatternsV1 = true;
 
-  var VERSION = "3.0.0";
+  var VERSION = "3.1.0";
   var UP = "#089981", DN = "#f23645", GOLD = "#f0b429", CYAN = "#26c6da", MUTE = "#787b86";
   var VIOLET = "#b388ff";
   var SCALES = [[2.5, 0.02], [4, 0.035], [6.5, 0.06]];
   /* Track record of these exact rules on daily bars, 85 symbols (S&P 500 index first,
      index funds, 40+ large stocks, sectors, gold, oil, bonds, bitcoin), 1996 to Dec 15 2026,
-     measured from the next open after the confirming bar. "target" = reached the
-     measured-move target before failing; "right20" = price moved the pattern's way
-     20 bars later. Reproduce with tests/chart-patterns-v3.test.js's notes. */
+     measured from the confirming bar. "target" = % that reached the measured-move target
+     (within 250 bars) before a close back through the pattern's other side; "days" = median
+     bars it took when it did; "right20" = price moved the pattern's way 20 bars later.
+     The measured move of each pattern (how far price is expected to travel):
+       double top / bottom: the height from the peaks to the valley, from the neckline;
+       head and shoulders: the head's height over the neckline, from the neckline;
+       ceiling / floor break: the range's height (the level to the lowest low while price kept
+         testing it), none when that range is deeper than 35% of price;
+       Darvas box: the box's height, from the top on a breakout (from the bottom on a break down);
+       Wyckoff range: the range's height (climax to automatic reaction), from the reaction;
+       spring / upthrust: back across the range, to its other side.
+     Re-measured Dec 15 2026 with the same reach rule the chart uses to mark "hit". */
   var STATS = {
-    dt: { n: 2684, target: 47, right20: 43 }, db: { n: 2462, target: 63, right20: 58 },
-    hs: { n: 683, target: 28, right20: 46 }, ihs: { n: 590, target: 50, right20: 56 },
-    ceiling: { n: 585, right20: 61 }, floor: { n: 484, right20: 42 },
-    darvas: { n: 3104, right20: 55 }, spring: { n: 426, right20: 62 }, upthrust: { n: 433, right20: 47 },
-    wacc: { n: 185, right20: 55 }, wdist: { n: 221, right20: 44 }
+    dt: { n: 3527, target: 45, days: 20, right20: 43 }, db: { n: 3360, target: 65, days: 31, right20: 58 },
+    hs: { n: 935, target: 28, days: 32, right20: 46 }, ihs: { n: 813, target: 52, days: 48, right20: 56 },
+    ceiling: { n: 714, target: 64, days: 49, right20: 61 }, floor: { n: 543, target: 45, days: 28, right20: 42 },
+    darvas: { n: 4289, target: 68, days: 11, right20: 55 }, darvasDn: { n: 4303, target: 52, days: 9 },
+    spring: { n: 578, target: 52, days: 12, right20: 62 }, upthrust: { n: 586, target: 32, days: 14, right20: 47 },
+    wacc: { n: 241, target: 59, days: 54, right20: 55 }, wdist: { n: 295, target: 42, days: 34, right20: 44 }
   };
   var NAMES = {
     dt: "Double top", db: "Double bottom",
@@ -153,6 +163,17 @@
     return true;
   }
 
+  /* first bar after i0 that reaches tgt before a close back through stop (250 bars) */
+  function reach(B, i0, tgt, stop) {
+    var up = tgt > stop, j, n = B.length;
+    for (j = i0 + 1; j < Math.min(n, i0 + 251); j++) {
+      if (up ? B[j].high >= tgt : B[j].low <= tgt) return { hitI: j };
+      if (up ? B[j].close < stop : B[j].close > stop) return { bustI: j };
+    }
+    return {};
+  }
+  function take(rec, r) { if (r.hitI != null) rec.hitI = r.hitI; if (r.bustI != null) rec.bustI = r.bustI; }
+
   /* ---------- double top (bottom = the same on flipped bars) ---------- */
   function doubles(B, A, P, volOk) {
     var out = [], n = B.length, k, k2, a, t, b, w, top, H, Av, pr, diff, look, s0, hi, j, win, last, conf, bust, rec, tgt, innerHi, x;
@@ -193,7 +214,7 @@
           if (B[j].close > top) { bust = j; break; }
           if (B[j].close < t.px) { conf = j; break; }
         }
-        rec = { kind: "dt", i1: a.i, p1: a.px, iT: t.i, pT: t.px, i2: b.i, p2: b.px, top: top, H: H, score: H / Av };
+        rec = { kind: "dt", i1: a.i, p1: a.px, iT: t.i, pT: t.px, i2: b.i, p2: b.px, top: top, H: H, score: H / Av, from: t.px };
         if (volOk) rec.quieter2 = volAt(B, b.i) < volAt(B, a.i) ? 1 : 0;
         if (conf >= 0) {
           rec.state = "confirmed"; rec.conf = conf;
@@ -247,14 +268,14 @@
         iRS: rs.i, pRS: rs.px, slope: m, H: hh, score: hh / Av };
       if (conf >= 0) {
         tgt = neckAt(conf) - hh;
-        rec.state = "confirmed"; rec.conf = conf; rec.neckConf = neckAt(conf); rec.tgt = tgt;
+        rec.state = "confirmed"; rec.conf = conf; rec.neckConf = neckAt(conf); rec.tgt = tgt; rec.from = rec.neckConf;
         for (j = conf + 1; j < Math.min(n, conf + 251); j++) {
           if (B[j].low <= tgt) { rec.hitI = j; break; }
           if (B[j].close > rs.px) { rec.bustI = j; break; }
         }
         out.push(rec);
       } else if (bust < 0 && last === n - 1 && k + 4 >= P.length - 2) {
-        rec.state = "forming"; rec.neckConf = neckAt(n - 1); rec.tgt = rec.neckConf - hh;
+        rec.state = "forming"; rec.neckConf = neckAt(n - 1); rec.tgt = rec.neckConf - hh; rec.from = rec.neckConf;
         out.push(rec);
       }
     }
@@ -290,10 +311,12 @@
       }
       if (touches.length < 2) continue;
       var span = touches[touches.length - 1].i - a.i;
-      var rangeLo = Infinity;
-      for (j = a.i; j <= Math.min(end, n - 1); j++) if (B[j].low < rangeLo) rangeLo = B[j].low;
+      /* the range under the level: the lowest low while price kept coming back to it */
+      var rangeLo = Infinity, lastTouch = touches[touches.length - 1].i;
+      for (j = a.i; j <= Math.min(lastTouch, n - 1); j++) if (B[j].low < rangeLo) rangeLo = B[j].low;
       var H = top - rangeLo;
-      var rec = { top: top, hw: hw, i0: a.i, touches: touches.map(function (x) { return x.i; }), end: end, endKind: endKind, H: H };
+      /* measured move: a break above the ceiling projects the range's height above it */
+      var rec = { top: top, hw: hw, i0: a.i, touches: touches.map(function (x) { return x.i; }), end: end, endKind: endKind, H: H, lo: rangeLo, from: top, tgt: top + H };
       var isLevel = touches.length >= 3 && span >= 15;
       /* upthrust test at the bar the level ended */
       var ut = null;
@@ -309,7 +332,8 @@
           var aboveHw = 0;
           for (k2 = end; k2 < back; k2++) if (B[k2].close > top + hw) aboveHw = 1;
           if (!aboveHw) {
-            ut = { kind: "upthrust", i: extI, ext: ext, back: back, level: top, i0: a.i, touches: rec.touches.slice(), H: H };
+            /* an upthrust projects a move back across the range, to its low */
+            ut = { kind: "upthrust", i: extI, ext: ext, back: back, level: top, i0: a.i, touches: rec.touches.slice(), H: H, from: top, tgt: top - H };
             /* follow-through: a close under the upthrust bar's low within 10 bars,
                before price goes above the upthrust high */
             for (k2 = back + 1; k2 < Math.min(n, back + 11); k2++) {
@@ -317,10 +341,14 @@
               if (B[k2].close < B[extI].low) { ut.conf = k2; break; }
             }
             ut.state = ut.conf != null ? "confirmed" : (ut.failI != null ? "failed" : (back + 10 >= n - 1 ? "forming" : "unconfirmed"));
+            if (ut.conf != null) take(ut, reach(B, ut.conf, ut.tgt, ut.ext));
           }
         }
       }
       if (ut) { rec.endKind = endKind = "upthrust"; rec.end = end = ut.i; out.ut.push(ut); }
+      /* a range deeper than 35% of price is not a rectangle; no measured move for it */
+      if (H > 0.35 * Math.abs(top)) { rec.tgt = null; rec.wide = 1; }
+      if (endKind === "break" && rec.tgt != null) take(rec, reach(B, end, rec.tgt, rangeLo));
       if (isLevel) {
         rec.kind = "ceiling";
         rec.state = endKind === "active" ? "active" : (endKind === "break" ? "broken" : (endKind === "upthrust" ? "upthrust" : "ended"));
@@ -353,9 +381,11 @@
         if (b.close > box.top) {
           box.state = "breakout"; box.out = i;
           if (volOk && volAvg[i] > 0) box.volx = (+b.volume || 0) / volAvg[i];
+          take(box, reach(d, i, box.tgt, box.bot));
           out.push(box); box = null; state = 0;
         } else if (b.close < box.bot) {
-          box.state = "broken"; box.out = i;
+          box.state = "broken"; box.out = i; box.from = box.bot; box.tgt = box.bot - box.H;
+          take(box, reach(d, i, box.tgt, box.top));
           out.push(box); box = null; state = 0;
           continue;
         } else continue;
@@ -381,7 +411,8 @@
       }
       h = top - bot;
       if (h >= A[i] && h <= 0.25 * Math.abs(top)) {
-        box = { kind: "darvas", top: top, bot: bot, topI: topI, botI: botI, done: i, state: "active" };
+        /* measured move: the box's height added above the top on a breakout (under the bottom on a break down) */
+        box = { kind: "darvas", top: top, bot: bot, topI: topI, botI: botI, done: i, state: "active", H: h, from: top, tgt: top + h };
       }
       state = 0;
     }
@@ -446,11 +477,13 @@
         }
       }
       if (fail >= 0) { skipTo = fail; continue; }
-      var rec = { kind: "wdist", iC: i, pC: bc, iAR: arI, pAR: arLo, iST: stI, H: H };
+      /* measured move: the range's height projected under the reaction low */
+      var rec = { kind: "wdist", iC: i, pC: bc, iAR: arI, pAR: arLo, iST: stI, H: H, from: arLo, tgt: arLo - H };
       if (stI >= 0) rec.pST = B[stI].high;
       if (utI >= 0) { rec.iUT = utI; rec.pUT = utExt; }
       if (sow >= 0) {
-        rec.state = "confirmed"; rec.conf = sow; rec.tgt = arLo - H;
+        rec.state = "confirmed"; rec.conf = sow;
+        take(rec, reach(B, sow, rec.tgt, bc));
         end = sow;
       } else if (j >= n - 1) {
         if (n - 1 - i >= 20 && stI >= 0) { rec.state = "forming"; end = n - 1; }
@@ -485,7 +518,7 @@
   function flipRec(r) {
     var o = {}, k;
     for (k in r) if (Object.prototype.hasOwnProperty.call(r, k)) o[k] = r[k];
-    ["p1", "pT", "p2", "top", "tgt", "pLS", "pT1", "pH", "pT2", "pRS", "neckConf", "level", "ext", "pC", "pAR", "pST", "pUT"].forEach(function (f) {
+    ["p1", "pT", "p2", "top", "tgt", "pLS", "pT1", "pH", "pT2", "pRS", "neckConf", "level", "ext", "pC", "pAR", "pST", "pUT", "from", "lo"].forEach(function (f) {
       if (typeof o[f] === "number") o[f] = -o[f];
     });
     if (typeof o.slope === "number") o.slope = -o.slope;
@@ -536,6 +569,59 @@
     return res;
   }
 
+  /* price and percent text for targets */
+  function fmtPx(v) {
+    var a = Math.abs(v), s;
+    if (a >= 1000) {
+      s = String(Math.round(a)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    } else if (a >= 1) s = a.toFixed(2);
+    else s = a.toPrecision(3);
+    return (v < 0 ? "-" : "") + s;
+  }
+  function fmtPct(x) {
+    var r = Math.abs(x) >= 10 ? Math.round(x) : Math.round(x * 10) / 10;
+    return (r > 0 ? "+" : r < 0 ? "\u2212" : "") + Math.abs(r) + "%";
+  }
+  function statKey(kind, p) { return kind === "darvas" && p.state === "broken" ? "darvasDn" : kind; }
+  /* target block for a pattern record: where it projects, how far, and how often that worked */
+  function targetOf(kind, p, lastClose) {
+    if (p.tgt == null || !isFinite(p.tgt) || p.from == null || !isFinite(p.from) || !p.from) return null;
+    var st = STATS[statKey(kind, p)] || {};
+    var t = {
+      target: Math.round(p.tgt * 1e4) / 1e4,
+      from: Math.round(p.from * 1e4) / 1e4,
+      move: Math.round(Math.abs(p.tgt - p.from) * 1e4) / 1e4,
+      movePct: Math.round((p.tgt - p.from) / Math.abs(p.from) * 1000) / 10,
+      dir: p.tgt >= p.from ? "up" : "down",
+      reachPct: st.target != null ? st.target : null,
+      medianBars: st.days != null ? st.days : null,
+      reached: p.hitI != null ? 1 : 0
+    };
+    if (lastClose) t.fromNowPct = Math.round((p.tgt - lastClose) / Math.abs(lastClose) * 1000) / 10;
+    return t;
+  }
+  /* the words "if it breaks" go with a target that waits on a break */
+  function pending(kind, p) {
+    return p.state === "forming" || p.state === "active";
+  }
+  function trigWord(kind, p) {
+    if (kind === "dt" || kind === "hs") return "if it closes under the neckline at " + fmtPx(p.from);
+    if (kind === "db" || kind === "ihs") return "if it closes over the neckline at " + fmtPx(p.from);
+    if (kind === "ceiling" || kind === "darvas") return "if it breaks above " + fmtPx(p.from);
+    if (kind === "floor") return "if it breaks below " + fmtPx(p.from);
+    if (kind === "wdist") return "if it closes under " + fmtPx(p.from);
+    if (kind === "wacc") return "if it closes over " + fmtPx(p.from);
+    return "if it follows through";
+  }
+  function targetText(kind, p, t) {
+    if (!t) return "";
+    if (pending(kind, p)) return trigWord(kind, p) + ", target " + fmtPx(t.target) + " (" + fmtPct(t.movePct) + ")";
+    var base = (kind === "dt" || kind === "db" || kind === "hs" || kind === "ihs") ? "neckline" : "break";
+    var s = "target " + fmtPx(t.target) + " (" + fmtPct(t.movePct) + " from the " + base + " at " + fmtPx(t.from);
+    if (t.fromNowPct != null && !t.reached) s += ", " + fmtPct(t.fromNowPct) + " from here";
+    return s + ")" + (t.reached ? ", reached" : "");
+  }
+
   /* what is live right now, for the legend and the desktop "This stock" read */
   function summary(d, res) {
     res = res || find(d);
@@ -555,17 +641,27 @@
       if (kind === "darvas") return "good";
       return BEAR[kind] ? "bad" : "good";
     }
-    function add(kind, p, text) { out.push({ kind: kind, name: NAMES[kind], text: text, state: p.state, level: lvl(kind, p), tone: tone(kind, p) }); }
+    var lastClose = d[n - 1].close;
+    function add(kind, p, text) {
+      var t = targetOf(kind, p, lastClose), tt = targetText(kind, p, t);
+      var item = { kind: kind, name: NAMES[kind], head: text, text: tt ? text + " \u2192 " + tt : text, state: p.state, level: lvl(kind, p), tone: tone(kind, p) };
+      if (t) {
+        item.target = t.target; item.from = t.from; item.move = t.move; item.movePct = t.movePct; item.dir = t.dir;
+        item.fromNowPct = t.fromNowPct; item.reachPct = t.reachPct; item.medianBars = t.medianBars; item.reached = t.reached;
+        item.ifBreak = pending(kind, p) ? 1 : 0;
+      }
+      out.push(item);
+    }
     ["dt", "db", "hs", "ihs"].forEach(function (k) {
       res[k].forEach(function (p) {
-        if (p.state === "forming") add(k, p, NAMES[k] + " forming, not confirmed");
+        if (p.state === "forming") add(k, p, NAMES[k] + " forming");
         else if (p.conf >= recent && p.hitI == null && p.bustI == null) add(k, p, NAMES[k] + " confirmed " + (n - 1 - p.conf) + " bars ago");
       });
     });
     [["ceiling", "ceiling"], ["floor", "floor"]].forEach(function (c) {
       res[c[0]].forEach(function (p) {
-        if (p.state === "active") add(c[0], p, "Price " + c[1] + ", " + p.touches.length + " touches");
-        else if (p.state === "broken" && p.end >= n - 6) add(c[0], p, "Broke a " + p.touches.length + "-touch " + c[1]);
+        if (p.state === "active") add(c[0], p, "Price " + c[1] + " at " + fmtPx(p.top) + ", " + p.touches.length + " touches");
+        else if (p.state === "broken" && p.end >= n - 6) add(c[0], p, "Broke a " + p.touches.length + "-touch " + c[1] + " at " + fmtPx(p.top));
       });
     });
     res.darvas.forEach(function (p) {
@@ -601,6 +697,16 @@
     function tgtLine(t0, j1, px, hit, lab, color) {
       lines.push({ t0: t0, t1: T(j1), px: px, color: hit ? MUTE : color, dash: "4 3", lab: hit ? lab + " hit" : lab, kind: "tgt", hit: hit ? 1 : 0 });
     }
+    /* "DT target 412.30 (-8.1%) · 45% reach it" */
+    function tLab(short, kind, p, cond) {
+      var st = STATS[statKey(kind, p)] || {}, mv = (p.tgt - p.from) / Math.abs(p.from) * 100;
+      return short + " target " + fmtPx(p.tgt) + " (" + fmtPct(mv) + ")" + (cond ? " if it breaks" : "") + (st.target != null ? " \u00b7 " + st.target + "% reach it" : "");
+    }
+    /* a target that waits on a break: a short dashed line at the right edge */
+    function condLine(kind, p, short) {
+      if (p.tgt == null || !isFinite(p.tgt)) return;
+      lines.push({ t0: T(Math.max(0, n - 25)), t1: T(n - 1), px: p.tgt, color: CYAN, dash: "2 4", lab: tLab(short, kind, p, 1), kind: "tgt", cond: 1 });
+    }
     function endOf(p) {
       if (p.hitI != null) return p.hitI;
       if (p.bustI != null) return p.bustI;
@@ -617,9 +723,10 @@
         lines.push({ t0: T(p.iT), t1: T(forming ? n - 1 : p.conf), px: p.pT, color: col, dash: "4 3", lab: forming ? cfg[4] + "? neckline" : "", kind: "neck" });
         if (forming) {
           mk.push({ time: T(p.i2), position: cfg[2], color: CYAN, shape: "circle", text: cfg[4] + "?" });
+          condLine(cfg[0], p, cfg[4]);
         } else {
           mk.push({ time: T(p.conf), position: cfg[2], color: cfg[1], shape: cfg[3], text: cfg[4] });
-          tgtLine(T(p.conf), endOf(p), p.tgt, p.hitI != null, cfg[4] + " target (" + STATS[cfg[0]].target + "% reach it)", GOLD);
+          tgtLine(T(p.conf), endOf(p), p.tgt, p.hitI != null, tLab(cfg[4], cfg[0], p), GOLD);
         }
       });
     });
@@ -636,8 +743,8 @@
         mk.push({ time: T(p.iRS), position: sh, color: col, shape: "circle", text: forming ? "RS?" : "RS" });
         if (!forming) {
           mk.push({ time: T(p.conf), position: cfg[2], color: cfg[1], shape: cfg[3], text: cfg[4] });
-          tgtLine(T(p.conf), endOf(p), p.tgt, p.hitI != null, cfg[4] + " target (" + STATS[cfg[0]].target + "% reach it)", GOLD);
-        }
+          tgtLine(T(p.conf), endOf(p), p.tgt, p.hitI != null, tLab(cfg[4], cfg[0], p), GOLD);
+        } else condLine(cfg[0], p, cfg[4]);
       });
     });
     /* ceilings and floors */
@@ -646,11 +753,14 @@
       res[cfg[0]].forEach(function (p) {
         var active = p.state === "active";
         lines.push({ t0: T(p.i0), t1: T(p.end), px: p.top, color: active ? cfg[1] : MUTE, dash: active ? "" : "6 4", w: active ? 2 : 1.2,
-          lab: cfg[2] + " ×" + p.touches.length, kind: cfg[0] });
+          lab: cfg[2] + " ×" + p.touches.length + " " + fmtPx(p.top), kind: cfg[0] });
         p.touches.forEach(function (ti) {
           mk.push({ time: T(ti), position: cfg[7], color: active ? cfg[1] : MUTE, shape: "square", text: "" });
         });
-        if (p.state === "broken") mk.push({ time: T(p.end), position: cfg[4], color: cfg[5], shape: cfg[3], text: cfg[6] });
+        if (p.state === "broken") {
+          mk.push({ time: T(p.end), position: cfg[4], color: cfg[5], shape: cfg[3], text: cfg[6] });
+          tgtLine(T(p.end), p.hitI != null ? p.hitI : (p.bustI != null ? p.bustI : Math.min(n - 1, p.end + 60)), p.tgt, p.hitI != null, tLab(cfg[2], cfg[0], p), GOLD);
+        } else if (active) condLine(cfg[0], p, cfg[2]);
       });
     });
     /* Darvas boxes */
@@ -660,6 +770,9 @@
       zones.push({ t0: T(p.topI), t1: T(j1), hi: p.top, lo: p.bot, color: fill, stroke: p.state === "broken" ? DN : (p.state === "breakout" ? UP : CYAN), lab: bi === res.darvas.length - 1 ? "Darvas box" : "", labc: CYAN });
       if (p.state === "breakout") mk.push({ time: T(p.out), position: "belowBar", color: UP, shape: "arrowUp", text: "Darvas ↑" + (p.volx ? " " + p.volx.toFixed(1) + "× vol" : "") });
       if (p.state === "broken") mk.push({ time: T(p.out), position: "aboveBar", color: DN, shape: "arrowDown", text: "Darvas ↓" });
+      /* targets: only for the recent boxes, so a long history is not covered in lines */
+      if (p.state === "active") condLine("darvas", p, "Darvas");
+      else if (p.out != null && p.out >= n - 260) tgtLine(T(p.out), p.hitI != null ? p.hitI : (p.bustI != null ? p.bustI : Math.min(n - 1, p.out + 40)), p.tgt, p.hitI != null, tLab("Darvas", "darvas", p), GOLD);
     });
     /* Wyckoff ranges */
     [["wacc", UP, "Wyckoff accumulation", ["SC", "AR", "ST", "Spring", "SOS"], "belowBar", "aboveBar", "arrowUp"],
@@ -673,7 +786,10 @@
         mk.push({ time: T(p.iAR), position: cfg[5], color: cfg[1], shape: "circle", text: L[1] });
         if (p.iST >= 0) mk.push({ time: T(p.iST), position: cfg[4], color: cfg[1], shape: "circle", text: L[2] });
         if (p.iUT != null) mk.push({ time: T(p.iUT), position: cfg[4], color: VIOLET, shape: cfg[0] === "wacc" ? "arrowUp" : "arrowDown", text: L[3] });
-        if (p.state === "confirmed") mk.push({ time: T(p.conf), position: cfg[5], color: cfg[1], shape: cfg[6], text: L[4] });
+        if (p.state === "confirmed") {
+          mk.push({ time: T(p.conf), position: cfg[5], color: cfg[1], shape: cfg[6], text: L[4] });
+          tgtLine(T(p.conf), p.hitI != null ? p.hitI : (p.bustI != null ? p.bustI : Math.min(n - 1, p.conf + 60)), p.tgt, p.hitI != null, tLab("Wyckoff", cfg[0], p), GOLD);
+        } else condLine(cfg[0], p, "Wyckoff");
       });
     });
     /* standalone springs and upthrusts */
@@ -683,6 +799,8 @@
         var col = p.state === "confirmed" ? cfg[4] : CYAN;
         lines.push({ t0: T(p.i0), t1: T(Math.min(n - 1, p.i + 5)), px: p.level, color: VIOLET, dash: "3 3", lab: "", kind: cfg[0] });
         mk.push({ time: T(p.i), position: cfg[1], color: col, shape: cfg[2], text: cfg[3] + (p.state === "confirmed" ? "" : "?") });
+        if (p.state === "confirmed") tgtLine(T(p.conf), p.hitI != null ? p.hitI : (p.bustI != null ? p.bustI : Math.min(n - 1, p.conf + 40)), p.tgt, p.hitI != null, tLab(cfg[3], cfg[0], p), GOLD);
+        else condLine(cfg[0], p, cfg[3]);
       });
     });
 
@@ -708,6 +826,6 @@
   root.jhChartPatternsSummary = summary;
   root.jhChartPatternsStats = STATS;
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { detect: detect, find: find, summary: summary, zigzag: zigzag, atrSeries: atrSeries, NAMES: NAMES, STATS: STATS, VERSION: VERSION };
+    module.exports = { detect: detect, find: find, summary: summary, zigzag: zigzag, atrSeries: atrSeries, NAMES: NAMES, STATS: STATS, VERSION: VERSION, targetOf: targetOf, fmtPx: fmtPx, fmtPct: fmtPct };
   }
 })(typeof window !== "undefined" ? window : globalThis);

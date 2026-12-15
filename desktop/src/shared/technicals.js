@@ -231,7 +231,7 @@
     return lib.summary(d, lib.find(d)).filter(function (x) {
       var k = x.kind + '|' + x.state + '|' + x.level; if (seen[k]) return false; seen[k] = 1; return true;
     }).map(function (x) {
-      return { id: x.kind, tone: x.tone, name: x.name, state: x.state, level: x.level, text: x.text };
+      return { id: x.kind, tone: x.tone, name: x.name, state: x.state, level: x.level, text: x.text, target: x.target, movePct: x.movePct, fromNowPct: x.fromNowPct, reachPct: x.reachPct, medianBars: x.medianBars, ifBreak: x.ifBreak };
     });
   }
 

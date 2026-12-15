@@ -77,6 +77,7 @@ test('patterns: a double bottom on two equal lows is seen and confirmed above it
   assert.strictEqual(db.state, 'confirmed');
   assert.strictEqual(db.tone, 'good');
   assert.ok(db.level > 105 && db.level < 115, String(db.level));
+  assert.ok(db.target > db.level && db.reachPct > 0 && /target/.test(db.text), JSON.stringify(db));
 });
 
 test('volatility gives a 20-day annualised figure and its place in the year', () => {

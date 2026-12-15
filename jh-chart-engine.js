@@ -5036,7 +5036,14 @@ else if(o.id==="rvol"){
         if(p1) parts.push(tx(p1.x-8, p1.y+12, z.color||UP, "W"));
       });
     });
-    if(packs.indexOf(lastPatPack)>=0 && (w||0)>=700 && lastPatPack.live && lastPatPack.live.length) parts.push(tx(Math.max(230,Math.round((w||800)*0.3)),16,"#26c6da","Patterns now: "+lastPatPack.live.slice(0,3).map(function(x){ return x.text; }).join(" · ")));
+    if(packs.indexOf(lastPatPack)>=0 && (w||0)>=700 && lastPatPack.live && lastPatPack.live.length){
+      /* Patterns now: one line per live pattern with its price target and expected move */
+      var pnX=Math.max(230,Math.round((w||800)*0.3)), pnMax=Math.max(30,Math.floor(((w||800)-pnX-70)/6.7));
+      lastPatPack.live.slice(0,3).forEach(function(x,pi){
+        var t=(pi?"":"Patterns now: ")+x.text; if(t.length>pnMax) t=t.slice(0,pnMax-1)+"\u2026";
+        parts.push(tx(pnX,16+pi*15,x.tone==="bad"?"#f23645":(x.tone==="good"?"#22ab94":"#26c6da"),t));
+      });
+    }
     svg.innerHTML=parts.join("");
   }
 
