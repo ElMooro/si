@@ -3,7 +3,8 @@ TradingView ids have stopped the same way.
 
 Reads every bank the symbol directory tries for TVC:GOLD (warehouse keys, tv-bars universe, FMP lane bank), the
 universe index entry and its failures, the tv-bars schedules, and the live /series answer. Counts universe ids whose
-last bar is more than 4 days old. Writes nothing.
+last bar is more than 4 days old. Also reads TradingView's own description of each blank INDEX: breadth id in the
+watchlist (symbol search), to learn which index and which average each one is before any is derived. Writes nothing.
 """
 from pathlib import Path
 from datetime import datetime, timezone, timedelta
@@ -97,6 +98,22 @@ def main():
                 if "tv-bars" in s["Name"]:
                     d = sch.get_schedule(Name=s["Name"], GroupName=s.get("GroupName", "default"))
                     r.log("schedule %s %s %s input=%s" % (s["Name"], d.get("State"), d.get("ScheduleExpression"), (d.get("Target") or {}).get("Input")))
+        census = P.unpack(ROOT / "aws/ops/reports/latest/ops_7984_true_watchlist_recount.md", "census")
+        blank = sorted(k for k, v in census.items() if k.startswith("INDEX:") and v[0] == "none" and "-" not in k)
+        desc = {}
+        for sid in blank:
+            code = sid.split(":", 1)[1]
+            try:
+                j = json.loads(P.http("https://symbol-search.tradingview.com/symbol_search/v3/?text=%s&exchange=INDEX&hl=0&lang=en&domain=production"
+                                      % urllib.parse.quote(code), headers={"Origin": "https://www.tradingview.com", "Referer": "https://www.tradingview.com/"}, timeout=30))
+                hits = [h for h in (j.get("symbols") or []) if str(h.get("symbol", "")).upper() == code.upper()]
+                desc[sid] = (hits[0].get("description") if hits else None)
+            except Exception as e:  # noqa: BLE001
+                desc[sid] = "ERR %s" % type(e).__name__
+            __import__("time").sleep(0.4)
+        r.kv(index_blank=len(blank), described=sum(1 for v in desc.values() if v and not str(v).startswith("ERR")))
+        for k in blank:
+            r.log("desc %s = %s" % (k, desc[k]))
         r.ok("probe ran")
 
 
