@@ -175,7 +175,7 @@ def main():
             page.click('#cb-board [data-cb-pick="JP"]')
             page.wait_for_timeout(1200)
             y = look(page)
-            check("Japan" in y.get("title", ""), "a click on Japan draws it (%r)" % y.get("title"))
+            check("japan" in y.get("title", "").lower(), "a click on Japan draws it (%r)" % y.get("title"))
             page.select_option("#cb-vs", "US")
             page.click("#cb-real")
             page.click('[data-cb-span]:not([data-cb-span="1996"])')
