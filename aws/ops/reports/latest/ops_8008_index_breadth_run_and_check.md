@@ -1,0 +1,173 @@
+- `22:56:04` both deployed (waited 541s)
+- `22:57:05` engine answer in 60s: {"written": 138, "errors": [], "seconds": 59.4, "calendar_last": "2026-12-14"}
+**Status:** success  
+**Duration:** 650.5s  
+**Finished:** 2026-12-15T22:57:54+00:00  
+
+## Data
+
+| charting | checked | seconds | written |
+|---|---|---|---|
+| 18 | 18 | 59.4 | 138 |
+
+## Log
+- `22:57:05` lists {"sp500": 503, "materials": 20, "energy": 22, "financials": 71, "industrials": 77, "infotech": 87, "communication": 21, "staples": 31, "realestate": 30, "utilities": 31, "health": 59, "discretionary": 54, "ndx": 101, "dow": 30, "sp100": 101, "sp400": 400, "sp600": 602, "sp500value": 433, "sp500growth": 154, "sp500esg": 324, "r1000": 1030, "r2000": 1989, "r3000": 2576}
+- `22:57:05` errors []
+- `22:57:05` splits applied 6 calendar ['2021-08-26', '2026-12-14', 1331]
+- `22:57:05` id INDEX:DIFD {"last": "2026-12-14", "value": 10.0, "members": 30, "banked": 30, "rows": 1327}
+- `22:57:05` id INDEX:DIFI {"last": "2026-12-14", "value": 36.67, "members": 30, "banked": 30, "rows": 1282}
+- `22:57:05` id INDEX:DIOF {"last": "2026-12-14", "value": 56.67, "members": 30, "banked": 30, "rows": 1182}
+- `22:57:05` id INDEX:DIOH {"last": "2026-12-14", "value": 43.33, "members": 30, "banked": 30, "rows": 1232}
+- `22:57:05` id INDEX:DITH {"last": "2026-12-14", "value": 60.0, "members": 30, "banked": 30, "rows": 1132}
+- `22:57:05` id INDEX:DITW {"last": "2026-12-14", "value": 20.0, "members": 30, "banked": 30, "rows": 1312}
+- `22:57:05` id INDEX:ESFD {"last": "2026-12-14", "value": 11.46, "members": 324, "banked": 323, "rows": 1327}
+- `22:57:05` id INDEX:ESFI {"last": "2026-12-14", "value": 29.5, "members": 324, "banked": 323, "rows": 1282}
+- `22:57:05` id INDEX:ESOF {"last": "2026-12-14", "value": 39.88, "members": 324, "banked": 323, "rows": 1182}
+- `22:57:05` id INDEX:ESOH {"last": "2026-12-14", "value": 36.14, "members": 324, "banked": 323, "rows": 1232}
+- `22:57:05` id INDEX:ESTH {"last": "2026-12-14", "value": 45.17, "members": 324, "banked": 323, "rows": 1132}
+- `22:57:05` id INDEX:ESTW {"last": "2026-12-14", "value": 17.03, "members": 324, "banked": 323, "rows": 1312}
+- `22:57:05` id INDEX:NDFD {"last": "2026-12-14", "value": 18.81, "members": 101, "banked": 101, "rows": 1327}
+- `22:57:05` id INDEX:NDFI {"last": "2026-12-14", "value": 28.71, "members": 101, "banked": 101, "rows": 1282}
+- `22:57:05` id INDEX:NDOF {"last": "2026-12-14", "value": 39.0, "members": 101, "banked": 101, "rows": 1182}
+- `22:57:05` id INDEX:NDOH {"last": "2026-12-14", "value": 35.64, "members": 101, "banked": 101, "rows": 1232}
+- `22:57:05` id INDEX:NDTH {"last": "2026-12-14", "value": 41.0, "members": 101, "banked": 101, "rows": 1132}
+- `22:57:05` id INDEX:NDTW {"last": "2026-12-14", "value": 28.71, "members": 101, "banked": 101, "rows": 1312}
+- `22:57:05` id INDEX:R1FD {"last": "2026-12-14", "value": 17.92, "members": 1030, "banked": 1030, "rows": 1327}
+- `22:57:05` id INDEX:R1FI {"last": "2026-12-14", "value": 35.02, "members": 1030, "banked": 1030, "rows": 1282}
+- `22:57:05` id INDEX:R1OF {"last": "2026-12-14", "value": 40.43, "members": 1030, "banked": 1030, "rows": 1182}
+- `22:57:05` id INDEX:R1OH {"last": "2026-12-14", "value": 37.38, "members": 1030, "banked": 1030, "rows": 1232}
+- `22:57:05` id INDEX:R1TH {"last": "2026-12-14", "value": 44.16, "members": 1030, "banked": 1030, "rows": 1132}
+- `22:57:05` id INDEX:R1TW {"last": "2026-12-14", "value": 26.22, "members": 1030, "banked": 1030, "rows": 1312}
+- `22:57:05` id INDEX:R2FD {"last": "2026-12-14", "value": 25.71, "members": 1989, "banked": 1983, "rows": 1327}
+- `22:57:05` id INDEX:R2FI {"last": "2026-12-14", "value": 27.79, "members": 1989, "banked": 1983, "rows": 1282}
+- `22:57:05` id INDEX:R2OF {"last": "2026-12-14", "value": 27.51, "members": 1989, "banked": 1983, "rows": 1182}
+- `22:57:05` id INDEX:R2OH {"last": "2026-12-14", "value": 25.4, "members": 1989, "banked": 1983, "rows": 1232}
+- `22:57:05` id INDEX:R2TH {"last": "2026-12-14", "value": 31.04, "members": 1989, "banked": 1983, "rows": 1132}
+- `22:57:05` id INDEX:R2TW {"last": "2026-12-14", "value": 27.49, "members": 1989, "banked": 1983, "rows": 1312}
+- `22:57:05` id INDEX:R3FD {"last": "2026-12-14", "value": 21.93, "members": 2576, "banked": 2572, "rows": 1327}
+- `22:57:05` id INDEX:R3FI {"last": "2026-12-14", "value": 31.46, "members": 2576, "banked": 2572, "rows": 1282}
+- `22:57:05` id INDEX:R3OF {"last": "2026-12-14", "value": 33.21, "members": 2576, "banked": 2572, "rows": 1182}
+- `22:57:05` id INDEX:R3OH {"last": "2026-12-14", "value": 31.15, "members": 2576, "banked": 2572, "rows": 1232}
+- `22:57:05` id INDEX:R3TH {"last": "2026-12-14", "value": 36.24, "members": 2576, "banked": 2572, "rows": 1132}
+- `22:57:05` id INDEX:R3TW {"last": "2026-12-14", "value": 26.74, "members": 2576, "banked": 2572, "rows": 1312}
+- `22:57:05` id INDEX:S1FD {"last": "2026-12-14", "value": 12.87, "members": 101, "banked": 101, "rows": 1327}
+- `22:57:05` id INDEX:S1FI {"last": "2026-12-14", "value": 30.69, "members": 101, "banked": 101, "rows": 1282}
+- `22:57:05` id INDEX:S1OF {"last": "2026-12-14", "value": 46.53, "members": 101, "banked": 101, "rows": 1182}
+- `22:57:05` id INDEX:S1OH {"last": "2026-12-14", "value": 39.6, "members": 101, "banked": 101, "rows": 1232}
+- `22:57:05` id INDEX:S1TH {"last": "2026-12-14", "value": 49.5, "members": 101, "banked": 101, "rows": 1132}
+- `22:57:05` id INDEX:S1TW {"last": "2026-12-14", "value": 20.79, "members": 101, "banked": 101, "rows": 1312}
+- `22:57:05` id INDEX:S4FD {"last": "2026-12-14", "value": 20.15, "members": 400, "banked": 400, "rows": 1327}
+- `22:57:05` id INDEX:S4FI {"last": "2026-12-14", "value": 34.76, "members": 400, "banked": 400, "rows": 1282}
+- `22:57:05` id INDEX:S4OF {"last": "2026-12-14", "value": 37.53, "members": 400, "banked": 400, "rows": 1182}
+- `22:57:05` id INDEX:S4OH {"last": "2026-12-14", "value": 36.02, "members": 400, "banked": 400, "rows": 1232}
+- `22:57:05` id INDEX:S4TH {"last": "2026-12-14", "value": 39.29, "members": 400, "banked": 400, "rows": 1132}
+- `22:57:05` id INDEX:S4TW {"last": "2026-12-14", "value": 28.72, "members": 400, "banked": 400, "rows": 1312}
+- `22:57:05` id INDEX:S5FD {"last": "2026-12-14", "value": 15.31, "members": 503, "banked": 503, "rows": 1327}
+- `22:57:05` id INDEX:S5FI {"last": "2026-12-14", "value": 34.86, "members": 503, "banked": 503, "rows": 1282}
+- `22:57:05` id INDEX:S5OF {"last": "2026-12-14", "value": 43.37, "members": 503, "banked": 503, "rows": 1182}
+- `22:57:05` id INDEX:S5OH {"last": "2026-12-14", "value": 38.8, "members": 503, "banked": 503, "rows": 1232}
+- `22:57:05` id INDEX:S5TH {"last": "2026-12-14", "value": 46.98, "members": 503, "banked": 503, "rows": 1132}
+- `22:57:05` id INDEX:S5TW {"last": "2026-12-14", "value": 22.07, "members": 503, "banked": 503, "rows": 1312}
+- `22:57:05` id INDEX:S6FD {"last": "2026-12-14", "value": 19.97, "members": 602, "banked": 602, "rows": 1327}
+- `22:57:05` id INDEX:S6FI {"last": "2026-12-14", "value": 27.33, "members": 602, "banked": 602, "rows": 1282}
+- `22:57:05` id INDEX:S6OF {"last": "2026-12-14", "value": 29.51, "members": 602, "banked": 602, "rows": 1182}
+- `22:57:05` id INDEX:S6OH {"last": "2026-12-14", "value": 26.92, "members": 602, "banked": 602, "rows": 1232}
+- `22:57:05` id INDEX:S6TH {"last": "2026-12-14", "value": 34.07, "members": 602, "banked": 602, "rows": 1132}
+- `22:57:05` id INDEX:S6TW {"last": "2026-12-14", "value": 22.13, "members": 602, "banked": 602, "rows": 1312}
+- `22:57:05` id INDEX:SBFD {"last": "2026-12-14", "value": 10.0, "members": 20, "banked": 20, "rows": 1327}
+- `22:57:05` id INDEX:SBFI {"last": "2026-12-14", "value": 30.0, "members": 20, "banked": 20, "rows": 1282}
+- `22:57:05` id INDEX:SBOF {"last": "2026-12-14", "value": 31.58, "members": 20, "banked": 20, "rows": 1182}
+- `22:57:05` id INDEX:SBOH {"last": "2026-12-14", "value": 36.84, "members": 20, "banked": 20, "rows": 1232}
+- `22:57:05` id INDEX:SBTH {"last": "2026-12-14", "value": 47.37, "members": 20, "banked": 20, "rows": 1132}
+- `22:57:05` id INDEX:SBTW {"last": "2026-12-14", "value": 10.0, "members": 20, "banked": 20, "rows": 1312}
+- `22:57:05` id INDEX:SEFD {"last": "2026-12-14", "value": 0.0, "members": 22, "banked": 22, "rows": 1327}
+- `22:57:05` id INDEX:SEFI {"last": "2026-12-14", "value": 4.55, "members": 22, "banked": 22, "rows": 1282}
+- `22:57:05` id INDEX:SEOF {"last": "2026-12-14", "value": 9.09, "members": 22, "banked": 22, "rows": 1182}
+- `22:57:05` id INDEX:SEOH {"last": "2026-12-14", "value": 4.55, "members": 22, "banked": 22, "rows": 1232}
+- `22:57:05` id INDEX:SETH {"last": "2026-12-14", "value": 18.18, "members": 22, "banked": 22, "rows": 1132}
+- `22:57:05` id INDEX:SETW {"last": "2026-12-14", "value": 4.55, "members": 22, "banked": 22, "rows": 1312}
+- `22:57:05` id INDEX:SFFD {"last": "2026-12-14", "value": 1.41, "members": 71, "banked": 71, "rows": 1327}
+- `22:57:05` id INDEX:SFFI {"last": "2026-12-14", "value": 19.72, "members": 71, "banked": 71, "rows": 1282}
+- `22:57:05` id INDEX:SFOF {"last": "2026-12-14", "value": 36.62, "members": 71, "banked": 71, "rows": 1182}
+- `22:57:05` id INDEX:SFOH {"last": "2026-12-14", "value": 28.17, "members": 71, "banked": 71, "rows": 1232}
+- `22:57:05` id INDEX:SFTH {"last": "2026-12-14", "value": 39.44, "members": 71, "banked": 71, "rows": 1132}
+- `22:57:05` id INDEX:SFTW {"last": "2026-12-14", "value": 7.04, "members": 71, "banked": 71, "rows": 1312}
+- `22:57:05` id INDEX:SIFD {"last": "2026-12-14", "value": 7.79, "members": 77, "banked": 77, "rows": 1327}
+- `22:57:05` id INDEX:SIFI {"last": "2026-12-14", "value": 41.56, "members": 77, "banked": 77, "rows": 1282}
+- `22:57:05` id INDEX:SIOF {"last": "2026-12-14", "value": 43.42, "members": 77, "banked": 77, "rows": 1182}
+- `22:57:05` id INDEX:SIOH {"last": "2026-12-14", "value": 40.26, "members": 77, "banked": 77, "rows": 1232}
+- `22:57:05` id INDEX:SITH {"last": "2026-12-14", "value": 51.32, "members": 77, "banked": 77, "rows": 1132}
+- `22:57:05` id INDEX:SITW {"last": "2026-12-14", "value": 19.48, "members": 77, "banked": 77, "rows": 1312}
+- `22:57:05` id INDEX:SKFD {"last": "2026-12-14", "value": 18.39, "members": 87, "banked": 87, "rows": 1327}
+- `22:57:05` id INDEX:SKFI {"last": "2026-12-14", "value": 25.29, "members": 87, "banked": 87, "rows": 1282}
+- `22:57:05` id INDEX:SKOF {"last": "2026-12-14", "value": 33.72, "members": 87, "banked": 87, "rows": 1182}
+- `22:57:05` id INDEX:SKOH {"last": "2026-12-14", "value": 25.29, "members": 87, "banked": 87, "rows": 1232}
+- `22:57:05` id INDEX:SKTH {"last": "2026-12-14", "value": 38.82, "members": 87, "banked": 87, "rows": 1132}
+- `22:57:05` id INDEX:SKTW {"last": "2026-12-14", "value": 32.18, "members": 87, "banked": 87, "rows": 1312}
+- `22:57:05` id INDEX:SLFD {"last": "2026-12-14", "value": 19.05, "members": 21, "banked": 21, "rows": 1327}
+- `22:57:05` id INDEX:SLFI {"last": "2026-12-14", "value": 60.0, "members": 21, "banked": 21, "rows": 1282}
+- `22:57:05` id INDEX:SLOF {"last": "2026-12-14", "value": 55.0, "members": 21, "banked": 21, "rows": 1182}
+- `22:57:05` id INDEX:SLOH {"last": "2026-12-14", "value": 55.0, "members": 21, "banked": 21, "rows": 1232}
+- `22:57:05` id INDEX:SLTH {"last": "2026-12-14", "value": 52.63, "members": 21, "banked": 21, "rows": 1132}
+- `22:57:05` id INDEX:SLTW {"last": "2026-12-14", "value": 66.67, "members": 21, "banked": 21, "rows": 1312}
+- `22:57:05` id INDEX:SPFD {"last": "2026-12-14", "value": 12.9, "members": 31, "banked": 31, "rows": 1327}
+- `22:57:05` id INDEX:SPFI {"last": "2026-12-14", "value": 51.61, "members": 31, "banked": 31, "rows": 1282}
+- `22:57:05` id INDEX:SPOF {"last": "2026-12-14", "value": 64.52, "members": 31, "banked": 31, "rows": 1182}
+- `22:57:05` id INDEX:SPOH {"last": "2026-12-14", "value": 64.52, "members": 31, "banked": 31, "rows": 1232}
+- `22:57:05` id INDEX:SPTH {"last": "2026-12-14", "value": 67.74, "members": 31, "banked": 31, "rows": 1132}
+- `22:57:05` id INDEX:SPTW {"last": "2026-12-14", "value": 16.13, "members": 31, "banked": 31, "rows": 1312}
+- `22:57:05` id INDEX:SSFD {"last": "2026-12-14", "value": 43.33, "members": 30, "banked": 30, "rows": 1327}
+- `22:57:05` id INDEX:SSFI {"last": "2026-12-14", "value": 56.67, "members": 30, "banked": 30, "rows": 1282}
+- `22:57:05` id INDEX:SSOF {"last": "2026-12-14", "value": 37.93, "members": 30, "banked": 30, "rows": 1182}
+- `22:57:05` id INDEX:SSOH {"last": "2026-12-14", "value": 41.38, "members": 30, "banked": 30, "rows": 1232}
+- `22:57:05` id INDEX:SSTH {"last": "2026-12-14", "value": 44.83, "members": 30, "banked": 30, "rows": 1132}
+- `22:57:05` id INDEX:SSTW {"last": "2026-12-14", "value": 43.33, "members": 30, "banked": 30, "rows": 1312}
+- `22:57:05` id INDEX:SUFD {"last": "2026-12-14", "value": 16.13, "members": 31, "banked": 31, "rows": 1327}
+- `22:57:05` id INDEX:SUFI {"last": "2026-12-14", "value": 25.81, "members": 31, "banked": 31, "rows": 1282}
+- `22:57:05` id INDEX:SUOF {"last": "2026-12-14", "value": 16.13, "members": 31, "banked": 31, "rows": 1182}
+- `22:57:05` id INDEX:SUOH {"last": "2026-12-14", "value": 25.81, "members": 31, "banked": 31, "rows": 1232}
+- `22:57:05` id INDEX:SUTH {"last": "2026-12-14", "value": 12.9, "members": 31, "banked": 31, "rows": 1132}
+- `22:57:05` id INDEX:SUTW {"last": "2026-12-14", "value": 12.9, "members": 31, "banked": 31, "rows": 1312}
+- `22:57:05` id INDEX:SVFD {"last": "2026-12-14", "value": 18.64, "members": 59, "banked": 59, "rows": 1327}
+- `22:57:05` id INDEX:SVFI {"last": "2026-12-14", "value": 38.98, "members": 59, "banked": 59, "rows": 1282}
+- `22:57:05` id INDEX:SVOF {"last": "2026-12-14", "value": 76.27, "members": 59, "banked": 59, "rows": 1182}
+- `22:57:05` id INDEX:SVOH {"last": "2026-12-14", "value": 59.32, "members": 59, "banked": 59, "rows": 1232}
+- `22:57:05` id INDEX:SVTH {"last": "2026-12-14", "value": 77.97, "members": 59, "banked": 59, "rows": 1132}
+- `22:57:05` id INDEX:SVTW {"last": "2026-12-14", "value": 16.95, "members": 59, "banked": 59, "rows": 1312}
+- `22:57:05` id INDEX:SWFD {"last": "2026-12-14", "value": 13.63, "members": 433, "banked": 433, "rows": 1327}
+- `22:57:05` id INDEX:SWFI {"last": "2026-12-14", "value": 34.72, "members": 433, "banked": 433, "rows": 1282}
+- `22:57:05` id INDEX:SWOF {"last": "2026-12-14", "value": 44.16, "members": 433, "banked": 433, "rows": 1182}
+- `22:57:05` id INDEX:SWOH {"last": "2026-12-14", "value": 39.07, "members": 433, "banked": 433, "rows": 1232}
+- `22:57:05` id INDEX:SWTH {"last": "2026-12-14", "value": 49.07, "members": 433, "banked": 433, "rows": 1132}
+- `22:57:05` id INDEX:SWTW {"last": "2026-12-14", "value": 19.86, "members": 433, "banked": 433, "rows": 1312}
+- `22:57:05` id INDEX:SYFD {"last": "2026-12-14", "value": 27.78, "members": 54, "banked": 54, "rows": 1327}
+- `22:57:05` id INDEX:SYFI {"last": "2026-12-14", "value": 44.44, "members": 54, "banked": 54, "rows": 1282}
+- `22:57:05` id INDEX:SYOF {"last": "2026-12-14", "value": 51.85, "members": 54, "banked": 54, "rows": 1182}
+- `22:57:05` id INDEX:SYOH {"last": "2026-12-14", "value": 50.0, "members": 54, "banked": 54, "rows": 1232}
+- `22:57:05` id INDEX:SYTH {"last": "2026-12-14", "value": 48.15, "members": 54, "banked": 54, "rows": 1132}
+- `22:57:05` id INDEX:SYTW {"last": "2026-12-14", "value": 25.93, "members": 54, "banked": 54, "rows": 1312}
+- `22:57:05` id INDEX:SZFD {"last": "2026-12-14", "value": 24.03, "members": 154, "banked": 154, "rows": 1327}
+- `22:57:05` id INDEX:SZFI {"last": "2026-12-14", "value": 36.36, "members": 154, "banked": 154, "rows": 1282}
+- `22:57:05` id INDEX:SZOF {"last": "2026-12-14", "value": 44.16, "members": 154, "banked": 154, "rows": 1182}
+- `22:57:05` id INDEX:SZOH {"last": "2026-12-14", "value": 40.91, "members": 154, "banked": 154, "rows": 1232}
+- `22:57:05` id INDEX:SZTH {"last": "2026-12-14", "value": 45.39, "members": 154, "banked": 154, "rows": 1132}
+- `22:57:05` id INDEX:SZTW {"last": "2026-12-14", "value": 35.71, "members": 154, "banked": 154, "rows": 1312}
+- `22:57:32` INDEX:S5TH status 200 n 1132 last ["2026-12-14", 46.98, 46.98, 46.98, 46.98, 0] source JustHodl count: S&P 500 members from FMP sp500-constituent; closes from the Polygon end-of-day bank
+- `22:57:33` INDEX:S5FI status 200 n 1282 last ["2026-12-14", 34.86, 34.86, 34.86, 34.86, 0] source JustHodl count: S&P 500 members from FMP sp500-constituent; closes from the Polygon end-of-day bank
+- `22:57:35` INDEX:S5FD status 200 n 1327 last ["2026-12-14", 15.31, 15.31, 15.31, 15.31, 0] source JustHodl count: S&P 500 members from FMP sp500-constituent; closes from the Polygon end-of-day bank
+- `22:57:36` INDEX:SKTH status 200 n 1132 last ["2026-12-14", 38.82, 38.82, 38.82, 38.82, 0] source JustHodl count: S&P 500 Information Technology members from FMP sp500-constituent, sector Technology; closes from the Polygon end-of-day bank
+- `22:57:37` INDEX:SETH status 200 n 1132 last ["2026-12-14", 18.18, 18.18, 18.18, 18.18, 0] source JustHodl count: S&P 500 Energy members from FMP sp500-constituent, sector Energy; closes from the Polygon end-of-day bank
+- `22:57:38` INDEX:NDTH status 200 n 1132 last ["2026-12-14", 41.0, 41.0, 41.0, 41.0, 0] source JustHodl count: Nasdaq 100 members from FMP nasdaq-constituent; closes from the Polygon end-of-day bank
+- `22:57:39` INDEX:DITH status 200 n 1132 last ["2026-12-14", 60.0, 60.0, 60.0, 60.0, 0] source JustHodl count: Dow Jones Industrial Average members from FMP dowjones-constituent; closes from the Polygon end-of-day bank
+- `22:57:41` INDEX:S1TH status 200 n 1132 last ["2026-12-14", 49.5, 49.5, 49.5, 49.5, 0] source JustHodl count: S&P 100 members from holdings of iShares S&P 100 ETF (OEF), via FMP; closes from the Polygon end-of-day bank
+- `22:57:42` INDEX:S4TH status 200 n 1132 last ["2026-12-14", 39.29, 39.29, 39.29, 39.29, 0] source JustHodl count: S&P 400 members from holdings of iShares Core S&P Mid-Cap ETF (IJH), via FMP; closes from the Polygon end-of-day bank
+- `22:57:43` INDEX:S6TH status 200 n 1132 last ["2026-12-14", 34.07, 34.07, 34.07, 34.07, 0] source JustHodl count: S&P 600 members from holdings of iShares Core S&P Small-Cap ETF (IJR), via FMP; closes from the Polygon end-of-day bank
+- `22:57:44` INDEX:R2TH status 200 n 1132 last ["2026-12-14", 31.04, 31.04, 31.04, 31.04, 0] source JustHodl count: Russell 2000 members from holdings of iShares Russell 2000 ETF (IWM), via FMP; closes from the Polygon end-of-day bank
+- `22:57:45` INDEX:R3TH status 200 n 1132 last ["2026-12-14", 36.24, 36.24, 36.24, 36.24, 0] source JustHodl count: Russell 3000 members from holdings of iShares Russell 3000 ETF (IWV), via FMP; closes from the Polygon end-of-day bank
+- `22:57:46` INDEX:SZTH status 200 n 1132 last ["2026-12-14", 45.39, 45.39, 45.39, 45.39, 0] source JustHodl count: S&P 500 Growth members from holdings of iShares S&P 500 Growth ETF (IVW), via FMP; closes from the Polygon end-of-day bank
+- `22:57:48` INDEX:ESTH status 200 n 1132 last ["2026-12-14", 45.17, 45.17, 45.17, 45.17, 0] source JustHodl count: S&P 500 ESG members from holdings of SPDR S&P 500 ESG ETF (EFIV), via FMP; closes from the Polygon end-of-day bank
+- `22:57:49` INDEX:MNTH status 200 n 53 last ["2026-12-14", 25.269799, 25.269799, 25.269799, 25.269799, 0] source JustHodl market internals, computed from every US stock's daily bar (Polygon grouped daily)
+- `22:57:50` INDEX:MOTH status 200 n 49 last ["2026-12-14", 30.197602, 30.197602, 30.197602, 30.197602, 0] source JustHodl market internals, computed from every US stock's daily bar (Polygon grouped daily)
+- `22:57:51` INDEX:MPTH status 200 n 33 last ["2026-12-14", 39.510851, 39.510851, 39.510851, 39.510851, 0] source JustHodl market internals, computed from every US stock's daily bar (Polygon grouped daily)
+- `22:57:53` INDEX:MMTH status 200 n 55 last ["2026-12-14", 23.630595, 23.630595, 23.630595, 23.630595, 0.0] source warehouse:data/series-cache/b8/b81ea86adec7f0a94ceaeb0466c6d4c411c4860f.json, topped up from JustHodl market internals, computed from every US stock's daily bar
+- `22:57:54` ✅ index breadth ids chart
