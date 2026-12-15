@@ -218,7 +218,7 @@ test('the page: the gauge and the long chart right under At a glance, the desk a
   assert.deepEqual([...PAGE.matchAll(/<section id="([\w-]+)" data-jh-sec="(\d+)" data-ftd-view="equity-history">/g)].map((m) => [m[1], +m[2]]),
     [['s-fh-now', 15], ['s-fh-long', 16], ['s-fh-crises', 17], ['s-fh-alarms', 18], ['s-fh-days', 19]]);
   const order = [...PAGE.matchAll(/<section id="([\w-]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(order, ['s-symbol', 's-glance', 's-fh-now', 's-fh-long', 's-fh-crises', 's-fh-alarms', 's-totals', 's-boards', 's-all', 's-fh-days', 's-method',
+  assert.deepEqual(order, ['s-symbol', 's-glance', 's-fv-pd', 's-fv-pdchart', 's-fv-pdmix', 's-fv-pdheat', 's-fh-now', 's-fh-long', 's-fv-stress', 's-fh-crises', 's-fh-alarms', 's-totals', 's-fv-mix', 's-fv-top', 's-boards', 's-all', 's-fh-days', 's-method',
     's-dl-now', 's-dl-long', 's-dl-map', 's-dl-crises', 's-dl-alarms', 's-dl-daily', 's-dl-weeks', 's-dl-method']);
   // the desk's own six and the dealers' eight are written exactly as before
   assert.deepEqual([...PAGE.matchAll(/<section id="([\w-]+)" data-jh-sec="(\d+)">/g)].map((m) => [m[1], +m[2]]),

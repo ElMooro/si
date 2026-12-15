@@ -555,7 +555,9 @@
     }
     function show() {
       if (D) return Promise.resolve(D);
-      if (!loading) loading = (opt.doc ? Promise.resolve(opt.doc) : get(KEY)).then(function (d) {
+      /* the page's pictures read the same document first; their copy is used once, then this view asks for its own */
+      var pre = opt.docP; opt.docP = null;
+      if (!loading) loading = (opt.doc ? Promise.resolve(opt.doc) : pre ? pre.then(function (d) { return d || get(KEY); }) : get(KEY)).then(function (d) {
         if (!d || !(d.weeks || []).length || !d.cols) throw new Error("no weeks");
         D = d; drawAll(); return d;
       }).catch(function (e) { loading = null; $("dlf-status").innerHTML = "<b>The dealers document could not be read</b> (" + esc(e && e.message || e) + "). Nothing is shown rather than something stale."; throw e; });

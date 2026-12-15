@@ -149,6 +149,40 @@ table.ftd-table th[data-fhsort]{cursor:pointer}
 table.ftd-table th[data-fhsort]:hover{color:var(--acc)}
 table.fh-days-table td:nth-child(2){color:inherit;max-width:none}
 #fh-day-q{background:var(--panel);border:1px solid var(--line2);border-radius:6px;color:var(--txt);padding:6px 9px;font-family:var(--mono);font-size:12px;width:230px}
+/* the pictures: the New York Fed's primary dealer fails as the OFR shows them, maps by year and month, the class mix and the largest fails (jh-ftd-visuals.js) */
+.fv-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px}
+.fv-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px 8px;min-width:0;text-align:left;color:var(--txt);font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px}
+.fv-card:hover{border-color:var(--line2);background:var(--panel2)}
+.fv-card.on{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.fv-ct{font-family:var(--mono);font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.fv-side{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:baseline}
+.fv-side b{font-family:var(--mono);font-size:16px;text-align:right}
+.fv-side em{grid-column:1/-1;font-style:normal;font-family:var(--mono);font-size:10.5px;text-align:right}
+.fv-spark{display:block;width:100%;height:46px;margin:4px 0 2px}
+.fv-cs{font-size:10.5px;color:var(--dim);line-height:1.4}
+#fv-big,#fv-yoy,#fv-mix,#fv-schart,#fv-cls{overflow-x:auto}
+.fv-big,.fv-yoy,.fv-mix,.fv-stress,.fv-cls{min-width:760px}
+.fv-sub{font-family:var(--mono);font-size:11px;color:var(--dim);margin:10px 0 2px;letter-spacing:.5px}
+table.fv-heat{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:10px;min-width:640px;width:100%}
+table.fv-heat th{color:var(--dim);font-weight:600;padding:2px 4px;text-align:center;background:var(--bg);position:sticky;top:0}
+table.fv-heat th.l{text-align:left;position:sticky;left:0}
+td.fv-hc{text-align:center;padding:3px 2px;border-radius:3px;white-space:nowrap;min-width:38px}
+td.fv-none{background:transparent}
+.fv-bars{display:flex;flex-direction:column;gap:5px}
+.fv-bar{display:grid;grid-template-columns:70px minmax(80px,260px) 1fr 96px;gap:10px;align-items:center;font-size:12px}
+.fv-bar .ftd-link{font-family:var(--mono);text-align:left}
+.fv-bn{color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fv-bt{height:12px;background:var(--panel2);border-radius:3px;overflow:hidden}
+.fv-bt i{display:block;height:100%;border-radius:3px}
+.fv-bar b{font-family:var(--mono);text-align:right;font-size:11.5px}
+.fv-pinend{padding-bottom:6px;border-bottom:1px dashed var(--line2)}
+.fv-tag{font-style:normal;font-family:var(--mono);font-size:9.5px;color:var(--acc);border:1px solid var(--line2);border-radius:8px;padding:0 5px;margin-left:4px}
+@media (max-width:720px){
+  .fv-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .fv-side b{font-size:13.5px}
+  .fv-bar{grid-template-columns:58px 1fr 82px;gap:6px}
+  .fv-bn{display:none}
+}
 </style>
 </head>
 <body>
@@ -188,6 +222,46 @@ table.fh-days-table td:nth-child(2){color:inherit;max-width:none}
     <div id="ftd-classes" data-jh-chrome="1"></div>
   </section>
 
+  <section id="s-fv-pd" data-jh-sec="23" data-ftd-view="visuals">
+    <h2>Primary dealer fails, New York Fed <span class="sub">aggregate fails to deliver and to receive by security type · weekly since 1990 · click a card for its chart</span></h2>
+    <div class="ftd-status fh-status" id="fv-pd-status" hidden></div>
+    <div class="fv-cards" id="fv-cards" data-jh-chrome="1"></div>
+    <p class="ftd-fine">The New York Fed's Primary Dealer Statistics: what the primary dealers failed to deliver and failed to receive in each week, the fails outstanding on each day of the week added up, in billions of dollars. The change on a year is the last four weeks against the same four weeks a year before; the line under each card is the month average since the series starts (blue to deliver, orange to receive). A level beside a name is the desk's own alarm for that class.</p>
+  </section>
+
+  <section id="s-fv-pdchart" data-jh-sec="24" data-ftd-view="visuals">
+    <h2><span id="fv-pd-title">Total, every security type</span> <span class="sub">fails to deliver and to receive, weekly · shaded: named stress · hover for a week</span></h2>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="fv-pick"></span></div>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="fv-range"></span><span class="ftd-seg" id="fv-scale"></span><span class="ftd-seg" id="fv-smooth"></span></div>
+    <div class="ftd-chartwrap" data-jh-chrome="1">
+      <div class="dlf-legend" id="fv-legend"></div>
+      <div id="fv-big"></div>
+      <div class="ftd-row" style="margin:8px 0 0"><span class="ftd-seg" id="fv-yside"></span><span class="ftd-count">four-week average against a year before · red more, green fewer</span></div>
+      <div id="fv-yoy"></div>
+      <div class="ftd-read" id="fv-big-read"></div>
+    </div>
+    <p class="ftd-fine">For the alarm levels, every crisis since 1990 and the day-by-day figures from the clearing house, open <button type="button" class="ftd-link" data-dlview="dealers">the Treasuries and primary dealers view</button>.</p>
+  </section>
+
+  <section id="s-fv-pdmix" data-jh-sec="25" data-ftd-view="visuals">
+    <h2>Which securities are failing <span class="sub">month averages, stacked by security type · hover for a month</span></h2>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="fv-mset"></span><span class="ftd-seg" id="fv-mside"></span><span class="ftd-seg" id="fv-mmode"></span></div>
+    <div class="ftd-chartwrap" data-jh-chrome="1">
+      <div class="dlf-legend" id="fv-mlegend"></div>
+      <div id="fv-mix"></div>
+      <div class="ftd-read" id="fv-mix-read"></div>
+    </div>
+    <p class="ftd-fine">Since 1990 the New York Fed reports Treasuries, agency debt and agency MBS; corporate securities from July 2001. From April 2013 TIPS and other MBS are reported apart, so the six-type view starts then.</p>
+  </section>
+
+  <section id="s-fv-pdheat" data-jh-sec="26" data-ftd-view="visuals">
+    <h2>Year by month <span class="sub">every month since 1990 at a glance · newest year on top</span></h2>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="fv-hkey"></span></div>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="fv-hside"></span><span class="ftd-seg" id="fv-hmode"></span></div>
+    <div class="ftd-scroll" id="fv-heat" data-jh-chrome="1"></div>
+    <p class="ftd-fine" id="fv-heat-note"></p>
+  </section>
+
   <section id="s-fh-now" data-jh-sec="15" data-ftd-view="equity-history">
     <h2>Stress gauge <span class="sub">how many securities are failing, against their own normal · the SEC's whole record, since 2004</span></h2>
     <div class="ftd-status fh-status" id="fh-status" hidden></div>
@@ -206,6 +280,18 @@ table.fh-days-table td:nth-child(2){color:inherit;max-width:none}
     </div>
     <p class="ftd-fine" id="fh-what"></p>
     <ol class="ftd-fine dlf-marks" id="fh-marks"></ol>
+  </section>
+
+  <section id="s-fv-stress" data-jh-sec="27" data-ftd-view="visuals">
+    <h2>Stress by year and month <span class="sub">the SEC's record since 2004 · each month's highest alarm and times normal · newest year on top</span></h2>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="fv-skey"></span></div>
+    <div class="dlf-legend" id="fv-slegend"></div>
+    <div class="ftd-scroll" id="fv-sheat" data-jh-chrome="1"></div>
+    <div class="ftd-chartwrap" data-jh-chrome="1">
+      <div id="fv-schart"></div>
+      <div class="ftd-read" id="fv-schart-read"></div>
+    </div>
+    <p class="ftd-fine">A cell is the highest the measure stood against its own normal in that month (the number, times normal) and is coloured by the highest alarm level the desk gave it. The chart is the month level (for dollars, the month's average) and, under it, the change on the same month a year before.</p>
   </section>
 
   <section id="s-fh-crises" data-jh-sec="17" data-ftd-view="equity-history">
@@ -231,6 +317,22 @@ table.fh-days-table td:nth-child(2){color:inherit;max-width:none}
       <div class="ftd-read" id="ftd-totals-read"></div>
     </div>
     <p class="ftd-fine" id="ftd-totals-note"></p>
+  </section>
+
+  <section id="s-fv-mix" data-jh-sec="28" data-ftd-view="visuals">
+    <h2>Who is failing, by class <span class="sub">share of the dollars failing on each settlement date · hover for a date</span></h2>
+    <div class="ftd-chartwrap" data-jh-chrome="1">
+      <div class="dlf-legend" id="fv-clegend"></div>
+      <div id="fv-cls"></div>
+      <div class="ftd-read" id="fv-cls-read"></div>
+    </div>
+  </section>
+
+  <section id="s-fv-top" data-jh-sec="29" data-ftd-view="visuals">
+    <h2>The largest fails as bars <span class="sub">latest settlement date · S&amp;P 500 index funds first · click a symbol for its series</span></h2>
+    <div class="ftd-row" data-jh-chrome="1"><span class="ftd-seg" id="fv-board"></span></div>
+    <div class="dlf-legend" id="fv-blegend"></div>
+    <div id="fv-bars" data-jh-chrome="1"></div>
   </section>
 
   <section id="s-boards" data-jh-sec="4">
@@ -335,13 +437,17 @@ table.fh-days-table td:nth-child(2){color:inherit;max-width:none}
 </div>
 
 <script src="/jh-fails-to-deliver.js?v=20261203b"></script>
-<script src="/jh-dealer-fails.js?v=20261204b"></script>
+<script src="/jh-dealer-fails.js?v=20261215a"></script>
 <script src="/jh-ftd-history.js?v=20261206c"></script>
+<script src="/jh-ftd-visuals.js?v=20261215a"></script>
 <script>
 (function(){
-  var dealers = window.JHDealerFails ? window.JHDealerFails.mount(window) : null;
+  var vis = window.JHFtdVisuals ? window.JHFtdVisuals.mount(window) : null;      // the pictures: reads the dealers document once for both views
+  var dealers = window.JHDealerFails ? window.JHDealerFails.mount(window, vis ? {docP: vis.dealersP} : {}) : null;
   var record = window.JHFtdHistory ? window.JHFtdHistory.mount(window) : null;      // stocks and funds since 2004: its own document, loaded beside the desk
+  if(vis && record && record.started) record.started.then(function(R){ if(R && R.doc) vis.history(R.doc); });
   if(window.JHFailsToDeliver) window.JHFailsToDeliver.mount(window).then(function(S){
+    if(vis && S && S.desk) vis.desk(S.desk);
     if(dealers && S && S.desk) dealers.teaser(S.desk.dealers);
     var t = document.getElementById("fh-teaser");
     if(t && record && S && S.desk) t.innerHTML = window.JHFtdHistory.teaser(S.desk.market_history);
