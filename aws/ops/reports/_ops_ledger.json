@@ -197,6 +197,13 @@
    "sha256": "0e43a20e1addb19a1ef15382994b4bd781551fcaa42c1966a9b396535bc4f566",
    "status": "failure"
   },
+  "aws/ops/STAGED/ops_8043_chart_pro_zoom_proof.py": {
+   "commit": "dcd34ce61f9c30633400716d781d88d7f358651b",
+   "recorded_at": "2026-12-15T21:51:08Z",
+   "run_id": "49653356701",
+   "sha256": "aad648116a717b6d2f2346e6f3fa9fda10d6840e5484a8003ad9f308787de5cb",
+   "status": "success"
+  },
   "aws/ops/pending/1006_diagnose.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
