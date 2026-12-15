@@ -30,7 +30,7 @@ class CaptureError(ValueError): pass
 # code 429 for a minute or so (the Dec 14 2026 failure: all three scheduled
 # attempts hit it). A throttled answer is retained, never calculated on, and the
 # same request is asked again after the provider's Retry-After, within budget.
-THROTTLE_RETRIES = 8
+THROTTLE_RETRIES = 4
 pause = time.sleep
 
 
