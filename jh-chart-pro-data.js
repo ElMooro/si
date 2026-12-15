@@ -54,7 +54,7 @@
   function withTimeout(p, ms) {
     return Promise.race([p, new Promise(function (res) { setTimeout(function () { res(null); }, ms); })]);
   }
-  async function askMain(sym) {
+  async function askOne(sym) {
     var k = parentKlines();
     if (k) { stats.bridge = 'parent'; return withTimeout(Promise.resolve().then(function () { return k(sym, '1d'); }), 45000); }
     for (var attempt = 0; attempt < 2; attempt++) {
@@ -68,6 +68,57 @@
       await new Promise(function (r) { setTimeout(r, 1500); });
     }
     return null;
+  }
+
+  /* ---- TradingView watchlist ids -> the names the main chart's resolver answers to ----
+     ops 7993: NASDAQ:NVDA, FX:EURUSD, BINANCE:BTCUSDT, COINBASE:SOLUSD and CL1! came back empty from the main chart under
+     their TradingView names, though it charts NVDA, BTC-USD, SOL-USD and CL=F. The chart keeps showing the id he typed. */
+  var US_EX = /^(NASDAQ|NYSE|AMEX|ARCA|NYSEARCA|NYSEAMERICAN|NYSEMKT|BATS|CBOE|CBOEBZX|OTC|OTCMKTS|PINK)$/;
+  var CRYPTO_EX = /^(BINANCE|BINANCEUS|COINBASE|KRAKEN|BITSTAMP|BYBIT|OKX|GEMINI|BITFINEX|KUCOIN|MEXC|BITGET|GATEIO|HTX|HUOBI|UPBIT|POLONIEX|BITTREX|CRYPTO|CRYPTOCOM|PHEMEX|DERIBIT|BITMEX)$/;
+  var FX_EX = /^(FX|FX_IDC|OANDA|FOREXCOM|FXCM|PEPPERSTONE|SAXO|ICMARKETS|CAPITALCOM|EIGHTCAP|FXOPEN|BLACKBULL|TVC|CURRENCYCOM)$/;
+  var CCY = ' USD EUR JPY GBP CHF CAD AUD NZD CNY CNH HKD SGD SEK NOK DKK MXN BRL INR KRW ZAR TRY PLN CZK HUF ILS THB IDR MYR PHP TWD SAR AED CLP COP PEN ';
+  /* FRED's daily dollar rates: a last resort when no market feed for the pair is current (a close-only line, about a week behind) */
+  var FRED_FX = { EURUSD: 'DEXUSEU', GBPUSD: 'DEXUSUK', AUDUSD: 'DEXUSAL', NZDUSD: 'DEXUSNZ', USDJPY: 'DEXJPUS', USDCAD: 'DEXCAUS',
+    USDCHF: 'DEXSZUS', USDCNY: 'DEXCHUS', USDMXN: 'DEXMXUS', USDINR: 'DEXINUS', USDKRW: 'DEXKOUS', USDBRL: 'DEXBZUS', USDSEK: 'DEXSDUS',
+    USDNOK: 'DEXNOUS', USDDKK: 'DEXDNUS', USDHKD: 'DEXHKUS', USDSGD: 'DEXSIUS', USDZAR: 'DEXSFUS', USDTHB: 'DEXTHUS', USDTWD: 'DEXTAUS' };
+  var METAL = { XAUUSD: 'GC=F', XAGUSD: 'SI=F', XPTUSD: 'PL=F', XPDUSD: 'PA=F' };
+  function candidates(t) {
+    var raw = String(t || '').trim(), out = [];
+    function add(x) { if (x && out.indexOf(x) < 0) out.push(x); }
+    add(raw);
+    var m = /^([A-Z0-9_]+):(.+)$/i.exec(raw), ex = m ? m[1].toUpperCase() : '', s = (m ? m[2] : raw).toUpperCase();
+    var fut = /^([A-Z0-9]{1,4}?)[1-2]!$/.exec(s);
+    if (fut) { add(fut[1] + '=F'); return out; }
+    if (METAL[s]) { add(METAL[s]); return out; }
+    if (US_EX.test(ex)) add(s);
+    var c = /^([A-Z0-9]{2,12}?)(USDT|USDC|BUSD|USD)(\.P|PERP)?$/.exec(s);
+    if (c && (CRYPTO_EX.test(ex) || (!ex && /(USDT|USDC|BUSD)$/.test(c[2] + (c[3] || ''))))) {
+      add(c[1] + '-USD'); add(c[1] + 'USD'); add(c[1] + 'USDT');
+    }
+    var fx = /^([A-Z]{3})([A-Z]{3})$/.exec(s);
+    if (fx && CCY.indexOf(' ' + fx[1] + ' ') >= 0 && CCY.indexOf(' ' + fx[2] + ' ') >= 0 && (!ex || FX_EX.test(ex))) {
+      add(s + '=X'); add('C:' + s); add(s);
+      if (FRED_FX[s]) add('FRED:' + FRED_FX[s]);
+    }
+    return out.slice(0, 6);
+  }
+  function lastDay(bars) {
+    var b = bars && bars.length ? bars[bars.length - 1] : null;
+    return b ? day(b.time) : '';
+  }
+  /* the first name that answers with current bars wins; failing that, the freshest answer, then the longest */
+  async function askMain(sym) {
+    var list = candidates(sym), best = null, bestAs = '';
+    var fresh = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+    for (var i = 0; i < list.length; i++) {
+      var got = await askOne(list[i]);
+      if (!got || got.length < 2) continue;
+      var ld = lastDay(got);
+      if (!best || ld > lastDay(best) || (ld === lastDay(best) && got.length > best.length)) { best = got; bestAs = list[i]; }
+      if (ld >= fresh) break;
+    }
+    if (best) best.__as = bestAs;
+    return best;
   }
 
   function day(t) {
@@ -101,11 +152,61 @@
     var hit = cache.get(sym);
     if (hit && Date.now() - hit.at < 4 * 60000) return hit.p;
     stats.asked++;
-    var p = askMain(sym).then(function (bars) { return toPacket(sym, bars); }).catch(function () { return null; });
+    var p = askMain(sym).then(function (bars) { var pk = toPacket(sym, bars); if (pk && bars && bars.__as) pk.via_name = bars.__as; return pk; }).catch(function () { return null; });
     cache.set(sym, { at: Date.now(), p: p });
     p.then(function (pk) { if (!pk) cache.delete(sym); });
     if (cache.size > 80) cache.delete(cache.keys().next().value);
     return p;
+  }
+
+  /* ---- older history chart-pro's own routes reach ----
+     ops 7993: the main chart starts SPX in 1970 and TVC:US10Y in 1970, while chart-pro's own routes had SPX from 1927 (Yahoo's
+     full index history) and US10Y from 1962 (the warehouse copy). The older bars are put in front of the main chart's, only when
+     the two agree where they overlap (median gap of the first 20 shared closes within 2%), so a series on another scale or
+     another instrument is never joined on. */
+  var olderCache = new Map();
+  function proxy() { try { return PROXY; } catch (e) { return 'https://justhodl-data-proxy.raafouis.workers.dev'; } }
+  function rowsOf(d) {
+    if (!d) return [];
+    if (Array.isArray(d.bars)) { var pk = toPacket('x', d.bars); return pk ? (pk.ohlc.length ? pk.ohlc : pk.obs.map(function (r) { return [r[0], r[1], r[1], r[1], r[1], 0]; })) : []; }
+    var o = (d.ohlc || []).filter(function (r) { return r && isFinite(+r[4]); }).map(function (r) { return [day(r[0]), +r[1], +r[2], +r[3], +r[4], +r[5] || 0]; });
+    if (o.length) return o;
+    return (d.obs || []).filter(function (r) { return r && r[1] != null && isFinite(+r[1]); }).map(function (r) { var c = +r[1]; return [day(r[0]), c, c, c, c, 0]; });
+  }
+  function olderRows(ticker) {
+    var hit = olderCache.get(ticker);
+    if (hit) return hit;
+    var bare = String(ticker).replace(/^[A-Z0-9_]+:/i, '').toUpperCase(), idx = null, g = '';
+    try { idx = JH_INDEX_MAP[ticker] || (/^(TVC|SP|INDEX|DJ|CBOE|NASDAQ|TVC)$/i.test(String(ticker).split(':')[0]) ? JH_INDEX_MAP[bare] : null); } catch (e) {}
+    try { g = NativeChart.guessType(ticker) || ''; } catch (e) {}
+    var url = null;
+    if (idx || (!/:/.test(ticker) && /index/i.test(g))) url = proxy() + '/yf-ohlc?symbol=' + encodeURIComponent(idx || '^' + bare) + '&range=max';
+    else if (/:/.test(ticker)) url = proxy() + '/series?id=' + encodeURIComponent(ticker);
+    var p = !url || typeof fetch !== 'function' ? Promise.resolve([]) :
+      fetch(url).then(function (r) { return r.json(); }).then(rowsOf).catch(function () { return []; });
+    olderCache.set(ticker, p);
+    if (olderCache.size > 60) olderCache.delete(olderCache.keys().next().value);
+    return p;
+  }
+  function withOlder(pk, older) {
+    if (!pk || !older || older.length < 2) return pk;
+    var first = pk.first, main = Object.create(null), gaps = [];
+    pk.obs.forEach(function (r) { main[r[0]] = r[1]; });
+    for (var i = 0; i < older.length && gaps.length < 20; i++) {
+      var r = older[i];
+      if (r[0] >= first && main[r[0]] > 0 && r[4] > 0) gaps.push(Math.abs(r[4] / main[r[0]] - 1));
+    }
+    if (gaps.length < 5) return pk;
+    gaps.sort(function (a, b) { return a - b; });
+    if (gaps[Math.floor(gaps.length / 2)] > 0.02) return pk;
+    var pre = older.filter(function (r) { return r[0] < first; });
+    if (!pre.length) return pk;
+    var out = Object.assign({}, pk);
+    out.ohlc = pk.candles ? pre.concat(pk.ohlc) : [];
+    out.obs = pre.map(function (r) { return [r[0], r[4]]; }).concat(pk.obs);
+    out.first = pre[0][0];
+    out.older_rows = pre.length;
+    return out;
   }
 
   /* ---- routing ---- */
@@ -135,11 +236,12 @@
       var epoch = self._renderEpoch[paneIdx] = (self._renderEpoch[paneIdx] || 0) + 1;
       try { self.disposePane(paneIdx); } catch (e) {}
       try { self._shell(paneIdx, ticker, ticker); } catch (e) {}
-      var pk = await mainPacket(ticker);
+      var both = await Promise.all([mainPacket(ticker), withTimeout(olderRows(ticker), 8000)]);
+      var pk = both[0] ? withOlder(both[0], both[1] || []) : null;
       if (S.activeTicker !== ticker || self._renderEpoch[paneIdx] !== epoch) return;
       if (!pk) { stats.fallback++; stats.last = { sym: ticker, route: 'chart-pro' }; self._renderEpoch[paneIdx] = epoch - 1; return origRender.apply(self, [ticker]); }
       stats.main++;
-      stats.last = { sym: ticker, route: 'main chart', bars: pk.ohlc.length || pk.obs.length, first: pk.first, last: pk.last, candles: pk.candles };
+      stats.last = { sym: ticker, route: 'main chart', as: pk.via_name || ticker, bars: pk.ohlc.length || pk.obs.length, first: pk.first, last: pk.last, candles: pk.candles, older: pk.older_rows || 0 };
       /* the renderers read the symbol's packet through SymDir.series; hand them the main chart's */
       D._seriesCache.set(ticker, Promise.resolve(pk));
       if (!pk.candles) { self._renderEpoch[paneIdx] = epoch; return self.renderSeries(ticker); }
@@ -194,6 +296,8 @@
     stats: stats,
     off: function () { return off; },
     ask: function (sym) { return mainPacket(String(sym || '')); },
+    names: candidates,
+    joinOlder: withOlder,
     bridge: function () { return stats.bridge; }
   };
   var tries = 0;

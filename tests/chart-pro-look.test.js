@@ -65,3 +65,9 @@ test('runs only on chart-pro, and patches chart-pro palette, theme switch and ch
 test('chart.html, the main chart, does not load it', () => {
   assert.ok(!fs.readFileSync(path.join(R, 'chart.html'), 'utf8').includes('jh-chart-pro-look'));
 });
+
+test('the deploy-time reskin leaves the fluorescent candles alone', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'jh-chart-pro-look.js'), 'utf8');
+  require('node:assert/strict').ok(src.includes('jh-reskin-skip'));
+  require('node:assert/strict').ok(require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'scripts', 'reskin_site.py'), 'utf8').includes('"jh-reskin-skip" in s'));
+});

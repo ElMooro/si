@@ -1,4 +1,5 @@
-/* jh-chart-pro-look.js -- chart-pro's look as the second chart.
+/* jh-chart-pro-look.js -- chart-pro's look as the second chart. (jh-reskin-skip: the deploy-time reskin must not calm the
+ * fluorescent candles; ops 7993 caught #39ff14 turned into #4cc5ab)
  *
  * Khalid (Dec 15 2026), looking at chart-pro in the desktop app: "On the chart pro remove this side bar. Also it should comr in
  * super dark black and numbers super dark white and candles super florescent green and red and wicks . Also the watch lit only

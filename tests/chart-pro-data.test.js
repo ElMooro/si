@@ -125,3 +125,54 @@ test('crypto keeps the main chart\'s own last bar (no US-stock Polygon tail on t
   ctx.State.activeTicker = 'NVDA';
   assert.equal(ctx.jhWarehouseDailyTail([{ time: '2026-12-15' }]).length, 1);
 });
+
+// ops 7993: TradingView watchlist names the main chart answers to under another name
+function freshBars(n, endIso) {
+  const out = [], end = Date.parse(endIso + 'T00:00:00Z') / 1000;
+  for (let i = n - 1; i >= 0; i--) { const c = 50 + i * 0.01; out.push({ time: end - i * 86400, open: c, high: c + 1, low: c - 1, close: c, volume: 1 }); }
+  return out;
+}
+test('TradingView names are tried under the names the main chart knows, and the chart keeps his id', async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const known = { NVDA: 1, 'BTC-USD': 1, 'SOL-USD': 1, 'CL=F': 1, 'EURUSD=X': 1, 'GC=F': 1 };
+  const { ctx, calls } = world((s) => (known[s] ? freshBars(500, today) : []));
+  const names = ctx.jhProData.names;
+  assert.deepEqual(Array.from(names('NASDAQ:NVDA')), ['NASDAQ:NVDA', 'NVDA']);
+  assert.ok(Array.from(names('BINANCE:BTCUSDT')).includes('BTC-USD'));
+  assert.ok(Array.from(names('COINBASE:SOLUSD')).includes('SOL-USD'));
+  assert.deepEqual(Array.from(names('NYMEX:CL1!')), ['NYMEX:CL1!', 'CL=F']);
+  assert.deepEqual(Array.from(names('CL1!')), ['CL1!', 'CL=F']);
+  assert.deepEqual(Array.from(names('OANDA:XAUUSD')), ['OANDA:XAUUSD', 'GC=F']);
+  const fx = Array.from(names('FX:EURUSD'));
+  assert.equal(fx[1], 'EURUSD=X'); assert.ok(fx.includes('FRED:DEXUSEU'));
+  assert.deepEqual(Array.from(names('BTCUSD')), ['BTCUSD'], 'a coin pair is not read as currencies');
+  assert.deepEqual(Array.from(names('AAPL')), ['AAPL']);
+  for (const s of ['NASDAQ:NVDA', 'BINANCE:BTCUSDT', 'COINBASE:SOLUSD', 'CL1!', 'FX:EURUSD']) {
+    ctx.State.activeTicker = s;
+    await ctx.NativeChart.render(s); await settle();
+    assert.ok(calls.equity.some((e) => e.t === s), s + ' drawn under his own id');
+    assert.ok(!calls.orig.includes(s), s);
+  }
+  assert.equal(ctx.jhProData.stats.last.as, 'EURUSD=X');
+});
+
+test('a stale answer gives way to a current one under another name', async () => {
+  const today = new Date().toISOString().slice(0, 10);
+  const { ctx } = world((s) => (s === 'EURUSD' ? freshBars(900, '2026-10-02') : s === 'C:EURUSD' ? freshBars(300, today) : []));
+  const pk = await ctx.jhProData.ask('EURUSD');
+  assert.equal(pk.last, today);
+  assert.equal(pk.via_name, 'C:EURUSD');
+});
+
+test('older history from chart-pro\'s own route is joined in front only when the two agree where they overlap', () => {
+  const { ctx } = world(bars(10));
+  const pk = { first: '1970-01-02', last: '2026-12-15', candles: true, ohlc: [], obs: [] };
+  for (let i = 0; i < 30; i++) { const d = new Date(Date.UTC(1970, 0, 2 + i)).toISOString().slice(0, 10); pk.ohlc.push([d, 90, 91, 89, 90, 0]); pk.obs.push([d, 90]); }
+  const older = [];
+  for (let i = 0; i < 60; i++) { const d = new Date(Date.UTC(1969, 11, 3 + i)).toISOString().slice(0, 10); older.push([d, 90.5, 90.5, 90.5, 90.5, 0]); }
+  const joined = ctx.jhProData.joinOlder(pk, older);
+  assert.ok(joined.first < '1970-01-01');
+  assert.equal(joined.ohlc.length, pk.ohlc.length + joined.older_rows);
+  const otherScale = older.map((r) => [r[0], 900, 900, 900, 900, 0]);
+  assert.equal(ctx.jhProData.joinOlder(pk, otherScale), pk, 'another scale is never joined');
+});
