@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1024,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Khalid's Sharadar subscription (Nasdaq Data Link) kept current in a private bank: stocks and funds incl. delisted, S&P 500 members by date, corporate actions, as-first-reported financials. Public data/sharadar.json = counts only.",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-sharadar-bank-daily",
+  "cron": "cron(40 11 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Sharadar bank, daily 11:40 UTC: after Sharadar posts the prior session's prices and filings"
+ }
+}
