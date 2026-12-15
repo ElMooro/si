@@ -1,4 +1,4 @@
-"""ops 7974 - after ops 7973's synchronous invoke timed out on the client side: read the logs of the port-cargo runs
+"""ops 7974 (second pass, after the 1.3.3 retry cap deploy) - after ops 7973's synchronous invoke timed out on the client side: read the logs of the port-cargo runs
 since 10:00 UTC Dec 15 and the state of data/port-cargo.json; if the file still predates today, invoke the function
 once asynchronously and watch the file and the logs for up to 14 minutes."""
 from pathlib import Path
@@ -50,6 +50,24 @@ def main():
         lm = state(r, s3)
         if lm >= SINCE:
             r.ok("data/port-cargo.json already rewritten today at %s" % lm.isoformat())
+            return
+        r.section("provider precheck (one feature query every 6 s for 60 s)")
+        import urllib.parse, urllib.request
+        q = ("https://services9.arcgis.com/weJ1QsnbMYJlCHdG/arcgis/rest/services/Daily_Ports_Data/FeatureServer/0/query?"
+             + urllib.parse.urlencode({"where": "1=1", "outFields": "*", "resultRecordCount": 1, "f": "pjson"}))
+        ok = 0
+        for _ in range(10):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(q, headers={"User-Agent": "JustHodl/1.0 (ops@justhodl.ai)"}), timeout=20) as resp:
+                    txt = resp.read().decode("utf-8", "replace")
+                good = '"error"' not in txt
+            except Exception as exc:  # noqa: BLE001
+                txt, good = str(exc), False
+            ok += good
+            r.log("%s %s" % ("OK " if good else "429", txt[txt.find("exceeded"):txt.find("exceeded") + 40] if not good else ""))
+            time.sleep(6)
+        if not ok:
+            r.warn("PortWatch still refuses every feature query; no invoke (it would only be throttled)")
             return
         r.section("async invoke")
         t0 = datetime.now(timezone.utc)
