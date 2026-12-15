@@ -11,7 +11,7 @@
     "x86_64"
   ],
   "role": "arn:aws:iam::857687956942:role/lambda-execution-role",
-  "description": "Symbol directory v1.9.1 (FMP lane: non-US listings, world indexes, FX): normalized chart series, asset-aware ranking, provider entry points; merges the 57-provider SQLite FTS catalog into /search without loading raw S3 objects into RAM.",
+  "description": "Symbol directory v1.9.2 (FMP lane; free lanes: breadth, FINRA, Coin Metrics, FRED map of exact free series): normalized chart series, asset-aware ranking, provider entry points; merges the 57-provider SQLite FTS catalog into /search.",
   "environment": {
     "S3_BUCKET": "justhodl-dashboard-live"
   },
@@ -26,6 +26,12 @@
       "from_function": "justhodl-confluence-meta",
       "keys": [
         "FMP_KEY"
+      ]
+    },
+    {
+      "from_function": "dollar-strength-agent",
+      "keys": [
+        "FRED_API_KEY"
       ]
     }
   ]

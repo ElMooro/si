@@ -14,10 +14,16 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
   coinmetrics  GLASSNODE: / INTOTHEBLOCK: on-chain ids whose measure Coin Metrics' free community API publishes
             (transactions, fees, supply, market cap, active addresses, transfer value, hash rate, drawdown from the
             high); Coin Metrics community data, CC BY-NC 4.0 (JustHodl is personal and non-commercial).
+  fred      (v1.1, 2026-12-15) blank watchlist ids FRED carries under its own codes - Nasdaq daily index data
+            (NASDAQ:<code> -> NASDAQ<code>), the Fed's H.10 dollar rates and crosses of them, US economic releases
+            (with FRED's own transforms for monthly / yearly change), OECD inflation and interest rates, Cboe
+            volatility closes.  Only ids listed in data/warm/free-lanes/fred-map.json (built by ops 7739 from exact
+            code rules, never by name search), so a stock ticker never picks up an index.
 
 Every lane returns None when it has nothing, so the caller moves on to its next source.
 """
 from concurrent.futures import ThreadPoolExecutor
+import os
 from datetime import date, datetime, timedelta, timezone
 import gzip
 import json
@@ -25,7 +31,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v1.0"
+VERSION = "free-lanes.v1.1"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -92,9 +98,31 @@ def _finra_symbol(tv_id):
     return None
 
 
+FRED_MAP = ROOT + "fred-map.json"
+_FN = {"t": 0.0, "map": None}
+
+
+def _fred_map():
+    """tv id -> {"terms": [[FRED series, exponent, units], ...], "name": ...}; reread from S3 every 10 minutes."""
+    if _FN["map"] is None or time.time() - _FN["t"] > 600:
+        try:
+            import boto3
+            o = boto3.client("s3").get_object(Bucket=os.environ.get("S3_BUCKET", "justhodl-dashboard-live"), Key=FRED_MAP)
+            _FN["map"] = {str(k).upper(): v for k, v in (json.loads(o["Body"].read()).get("map") or {}).items()}
+        except Exception:  # noqa: BLE001
+            _FN["map"] = _FN["map"] or {}
+        _FN["t"] = time.time()
+    return _FN["map"]
+
+
+def _fred_entry(tv_id):
+    e = _fred_map().get((tv_id or "").upper())
+    return e if isinstance(e, dict) and e.get("terms") else None
+
+
 def handles(tv_id):
     t = (tv_id or "").upper()
-    return t in BREADTH or bool(_finra_symbol(t)) or bool(_cm_parts(t))
+    return t in BREADTH or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t))
 
 
 # ---------------------------------------------------------------- storage helpers
@@ -287,6 +315,85 @@ def coinmetrics(s3, bucket, tv_id):
     return out
 
 
+def _fred_points(sid, units="lin"):
+    """Observations of one FRED series: the API when a key is set (units = FRED's own transform: lin, chg, pch,
+    pc1 ...), else FRED's public CSV download (levels only)."""
+    key = os.environ.get("FRED_API_KEY") or os.environ.get("FRED_KEY")
+    pts = []
+    if key:
+        q = urllib.parse.urlencode({"series_id": sid, "api_key": key, "file_type": "json", "limit": 100000,
+                                    "units": units or "lin"})
+        st, raw = _http("https://api.stlouisfed.org/fred/series/observations?" + q, timeout=40)
+        for o in json.loads(raw).get("observations") or []:
+            try:
+                pts.append((o["date"], float(o["value"])))
+            except (KeyError, TypeError, ValueError):
+                continue
+    elif (units or "lin") == "lin":
+        st, raw = _http("https://fred.stlouisfed.org/graph/fredgraph.csv?id=" + urllib.parse.quote(sid), timeout=40)
+        for line in raw.decode("utf-8", "replace").splitlines()[1:]:
+            parts = line.split(",")
+            if len(parts) >= 2:
+                try:
+                    pts.append((parts[0].strip(), float(parts[1])))
+                except ValueError:
+                    continue
+    return pts
+
+
+def _fred_series(s3, bucket, sid, units):
+    key = ROOT + "fred/%s__%s.json.gz" % (sid, units or "lin")
+    bank, mod = _get(s3, bucket, key)
+    if bank and mod and (datetime.now(timezone.utc) - mod).total_seconds() < FRESH_S:
+        return dict(map(tuple, bank.get("points") or []))
+    try:
+        pts = _fred_points(sid, units)
+    except Exception:  # noqa: BLE001
+        pts = []
+    if len(pts) < 8:
+        return dict(map(tuple, (bank or {}).get("points") or []))
+    try:
+        _put(s3, bucket, key, {"series": sid, "units": units, "points": pts, "lane": VERSION})
+    except Exception:  # noqa: BLE001
+        pass
+    return dict(pts)
+
+
+def fred_lane(s3, bucket, tv_id):
+    """One FRED series as is or with FRED's own transform, or a product of FRED series (a currency cross from
+    the Fed's H.10 dollar rates: units of B per unit of A = (B per USD) / (A per USD))."""
+    e = _fred_entry(tv_id)
+    if not e:
+        return None
+    parts = []
+    for term in e["terms"]:
+        sid, ex, units = (list(term) + [1, "lin"])[:3]
+        parts.append((_fred_series(s3, bucket, sid, units), float(ex)))
+    if not parts or any(not p for p, _ in parts):
+        return None
+    dates = set(parts[0][0])
+    for p, _ in parts[1:]:
+        dates &= set(p)
+    pts = []
+    for d in sorted(dates):
+        v, okv = 1.0, True
+        for p, ex in parts:
+            x = p[d]
+            if ex < 0 and x == 0:
+                okv = False
+                break
+            v *= x ** ex
+        if okv:
+            pts.append((d, round(v, 8)))
+    if len(pts) < 8:
+        return None
+    ids = " x ".join(("%s^%g" % (t[0], t[1]) if len(t) > 1 and float(t[1]) != 1 else t[0]) +
+                     ("" if len(t) < 3 or t[2] in ("lin", None) else " (%s)" % t[2]) for t in e["terms"])
+    out = _doc(_rows(pts), "FRED (free): " + ids, "FRED", ids, e.get("why") or "FRED series for the same measure")
+    out["name"] = e.get("name") or ids
+    return out
+
+
 def bars(s3, bucket, tv_id):
     t = (tv_id or "").upper()
     if t in BREADTH:
@@ -295,4 +402,6 @@ def bars(s3, bucket, tv_id):
         return finra_short(s3, bucket, t)
     if _cm_parts(t):
         return coinmetrics(s3, bucket, t)
+    if _fred_entry(t):
+        return fred_lane(s3, bucket, t)
     return None
