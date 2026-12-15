@@ -8,6 +8,7 @@ import {reviewedArtifact, serveReviewedArtifact} from './reviewed-artifacts.js';
 import {warehouseOHLC, formingSession, yahooChartSymbol, isCryptoWarehouse, mergeBarsPrefer, yahooResultToBars, binanceSymbol, binanceKlinesToBars} from './warehouse-ohlc.js';
 import {sameCoinDaily, coinbaseProduct, coinbaseCandlesToBars, formingBars, utcToday, bankLastDay, intradayPlan, intradayPages, intradayBars} from './crypto-tape.js';
 import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal, cacheSpace as massiveCacheSpace} from './massive-standin.js';
+import {staleTail} from './stale-tail.js';
 /**
  * justhodl-data-proxy v2.1.0
  *
@@ -2115,7 +2116,8 @@ export default {
             if (isCryptoWarehouse(warm.warehouse_key) && !["1d","1wk","1mo"].includes(askedInterval)) {
               return new Response(JSON.stringify({symbol, bars:[], count:0, source:"no intraday bars on this route", asked_interval:askedInterval}), {headers:{"Content-Type":"application/json", "Cache-Control":"no-store", "X-Source":"no intraday bars on this route", ...corsHeaders()}});
             }
-            const ext = interval === "1d" ? await extendCryptoDaily(symbol, warm) : warm;
+            /* 2026-12-15: a currency, future or index bank that stopped (EURUSD=X at 2026-10-02) gets the newer days from Yahoo when Yahoo matches it (src/stale-tail.js). */
+            const ext = interval === "1d" ? await staleTail(symbol, await extendCryptoDaily(symbol, warm)) : warm;
             return new Response(JSON.stringify({symbol, ...ext, count:ext.bars.length}), {headers:{"Content-Type":"application/json", "X-Source":ext.source || "warehouse", ...corsHeaders()}});
           }
         } catch (e) {

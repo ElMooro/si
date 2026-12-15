@@ -66,7 +66,19 @@ def peel_massive_standin(raw, file):
     assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
     return raw
 
+def peel_stale_tail(raw, file):
+    """2026-12-15: the stale-bank tail on daily /yf-ohlc; same peel as peelStaleTail in the .cjs helper (both chains in one commit)."""
+    t = json.loads((R/'tests/fixtures/worker-stale-tail/transition.json').read_bytes())
+    if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
+        return raw
+    for e in reversed(t['replacements']):
+        assert raw.count(e['after']) == 1, "stale tail hunk"
+        raw = raw.replace(e['after'], e['before'], 1)
+    assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
+    return raw
+
 def normalize(raw,file):
+    raw = peel_stale_tail(raw, file)
     raw = peel_massive_standin(raw, file)
     raw = peel_crypto_tape(raw, file)
     raw = peel_crawler_gate(raw, file)

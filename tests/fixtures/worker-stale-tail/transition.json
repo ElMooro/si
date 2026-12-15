@@ -1,0 +1,16 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "why": "2026-12-15 (coordinator, for Khalid's second chart: give EURUSD a live free feed again and get gold futures current, on the main chart too): /yf-ohlc daily answers for a currency pair, future or index whose bank stopped get the newer days from Yahoo when Yahoo matches the bank (src/stale-tail.js). Two hunks; nothing else in the Worker changes.",
+ "before_sha256": "ed02c0d728f9cff882705e8b1761ce78a3d1ff50c5cb08c4da036926ee09802f",
+ "after_sha256": "c91251acd9dc2bbf292afd637d4c22ff7dce1b3b45ac3061622bf728ce3f4087",
+ "replacements": [
+  {
+   "before": "import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal, cacheSpace as massiveCacheSpace} from './massive-standin.js';\n",
+   "after": "import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal, cacheSpace as massiveCacheSpace} from './massive-standin.js';\nimport {staleTail} from './stale-tail.js';\n"
+  },
+  {
+   "before": "            const ext = interval === \"1d\" ? await extendCryptoDaily(symbol, warm) : warm;\n",
+   "after": "            /* 2026-12-15: a currency, future or index bank that stopped (EURUSD=X at 2026-10-02) gets the newer days from Yahoo when Yahoo matches it (src/stale-tail.js). */\n            const ext = interval === \"1d\" ? await staleTail(symbol, await extendCryptoDaily(symbol, warm)) : warm;\n"
+  }
+ ]
+}

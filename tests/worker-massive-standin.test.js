@@ -257,12 +257,15 @@ test('/poly: what FMP does not have stays Massive\'s refusal, and indicators are
 test('the worker change is eleven ledgered hunks and both preservation chains know it', () => {
   const hash = s => crypto.createHash('sha256').update(s).digest('hex'), t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-massive-standin/transition.json'), 'utf8'));
   let raw = fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8');
+  /* 2026-12-15: a later ledgered change (the stale-bank tail) sits on top of this one; it is peeled first, hunk for hunk. */
+  const later = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-stale-tail/transition.json'), 'utf8'));
+  if (hash(raw) === later.after_sha256) { for (const e of [...later.replacements].reverse()) { assert.equal(raw.split(e.after).length, 2); raw = raw.replace(e.after, () => e.before); } assert.equal(hash(raw), later.before_sha256); }
   assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 11);
   for (const e of [...t.replacements].reverse()) { assert.equal(raw.split(e.after).length, 2); raw = raw.replace(e.after, () => e.before); }
   assert.equal(hash(raw), t.before_sha256);
   assert.equal(require('./helpers/worker-userstore-preservation.cjs').normalize(fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8'), t.path).length > 0, true);
-  assert.match(fs.readFileSync(path.join(__dirname, 'helpers/worker-userstore-preservation.cjs'), 'utf8'), /function normalize\(raw,file\)\{raw=peelMassiveStandin\(raw,file\);raw=peelCryptoTape\(raw,file\);/);
-  assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /def normalize\(raw,file\):\n    raw = peel_massive_standin\(raw, file\)\n    raw = peel_crypto_tape\(raw, file\)/);
+  assert.match(fs.readFileSync(path.join(__dirname, 'helpers/worker-userstore-preservation.cjs'), 'utf8'), /function normalize\(raw,file\)\{(?:raw=peelStaleTail\(raw,file\);)?raw=peelMassiveStandin\(raw,file\);raw=peelCryptoTape\(raw,file\);/);
+  assert.match(fs.readFileSync(path.join(__dirname, 'deployment/worker_userstore_preservation.py'), 'utf8'), /def normalize\(raw,file\):\n(?:    raw = peel_stale_tail\(raw, file\)\n)?    raw = peel_massive_standin\(raw, file\)\n    raw = peel_crypto_tape\(raw, file\)/);
 });
 
 test('the stand-in asks FMP only, names no key in what it returns, and the Worker asks Massive first', () => {
