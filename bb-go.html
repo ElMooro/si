@@ -4,62 +4,151 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Bloomberg <GO> · function keyboard · JustHodl</title>
-<meta name="description" content="Type AAPL DES GO. Maps the popular Bloomberg terminal functions onto JustHodl harvests and the chart GP engine.">
+<meta name="description" content="Type AAPL DES GO, or REPO, LEAD, HM. Every JustHodl engine by command, grouped: leaders, heat maps, smart money, setups, rates and plumbing, global macro, options, crypto, research.">
 <style>
 :root{--bg:#0b0c0e;--amber:#f6ae2d;--fg:#e8e6e1;--mut:#8a8680;--line:#2a2a28;--card:#141513;--up:#3ddc97;--dn:#ff5c5c}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--fg);font-family:"Bloomberg","IBM Plex Sans",system-ui,sans-serif;font-size:13px}
-.wrap{max-width:1100px;margin:0 auto;padding:16px 18px 40px}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 18px 40px}
 h1{font-size:18px;letter-spacing:.08em;color:var(--amber);margin-bottom:6px}
-.sub{color:var(--mut);max-width:820px;margin-bottom:14px;line-height:1.5}
-.bar{display:flex;gap:8px;margin:12px 0 18px}
-.bar input{flex:1;background:#000;border:1px solid var(--amber);color:var(--amber);font-family:"IBM Plex Mono",monospace;font-size:16px;padding:10px 12px}
+.sub{color:var(--mut);max-width:860px;margin-bottom:10px;line-height:1.5}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0 6px;border-bottom:1px solid var(--line)}
+.bar{display:flex;gap:8px}
+.bar input{flex:1;min-width:0;background:#000;border:1px solid var(--amber);color:var(--amber);font-family:"IBM Plex Mono",monospace;font-size:16px;padding:10px 12px}
 .bar button{background:var(--amber);color:#111;border:0;font-weight:800;letter-spacing:.08em;padding:0 16px;cursor:pointer}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-.fn{background:var(--card);border:1px solid var(--line);padding:10px 12px;cursor:pointer;min-height:72px}
-.fn:hover{border-color:var(--amber)}
+#hint{font-size:11px;color:var(--mut);min-height:16px;margin-top:6px;font-family:"IBM Plex Mono",monospace}
+#hint b{color:var(--amber)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px;scrollbar-width:thin}
+.chips a{flex:0 0 auto;border:1px solid var(--line);color:var(--fg);text-decoration:none;font-size:11px;padding:4px 9px;white-space:nowrap;background:var(--card)}
+.chips a:hover{border-color:var(--amber);color:var(--amber)}
+.chips a i{font-style:normal;color:var(--mut);margin-left:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+.fn{background:var(--card);border:1px solid var(--line);padding:9px 11px;cursor:pointer;min-height:66px;text-align:left;color:inherit;font:inherit}
+.fn:hover,.fn:focus{border-color:var(--amber);outline:none}
+.fn.first{border-color:#5a4a1e}
 .fn b{display:block;color:var(--amber);font-family:"IBM Plex Mono",monospace;letter-spacing:.08em;font-size:13px}
 .fn span{display:block;color:var(--mut);font-size:11px;margin-top:4px;line-height:1.35}
-h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:18px 0 8px}
-.note{font-size:11px;color:var(--mut);margin-top:16px;line-height:1.5}
+.pop .fn{min-height:58px;background:#1b1912;border-color:#4a3d18}
+.pop .fn span{color:#c9c2b4}
+h2{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin:20px 0 8px;scroll-margin-top:130px;display:flex;gap:8px;align-items:baseline}
+h2 i{font-style:normal;color:#5d5a55;letter-spacing:0}
+.grp{scroll-margin-top:130px}
+.grp.hide,.fn.hide,.empty.hide{display:none}
+.empty{color:var(--mut);padding:18px 0}
+.note{font-size:11px;color:var(--mut);margin-top:18px;line-height:1.55}
+@media (max-width:640px){
+  .wrap{padding:10px 10px 30px}
+  .sub{font-size:12px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .fn{min-height:60px;padding:8px 9px}
+  .fn span{font-size:10.5px}
+  .bar input{font-size:15px;padding:9px 10px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>JUSTHODL <GO></h1>
-  <p class="sub">Bloomberg yellow-key language on JustHodl data. Type <b>AAPL DES</b> or <b>DES AAPL</b> then GO. A function with no ticker uses the loaded symbol. Nothing here is a live Bloomberg feed — it is the same warehouse the rest of the desk already reads.</p>
-  <div class="bar">
-    <input id="q" placeholder="AAPL DES <GO>" autocomplete="off" spellcheck="false">
-    <button type="button" id="go">GO</button>
+  <p class="sub">Every JustHodl engine by command, in Bloomberg yellow-key language. Type a command such as <b>REPO</b>, <b>LEAD</b> or <b>HM</b>, or a ticker with a function such as <b>AAPL DES</b>, then GO. Words filter the board as you type. The same commands work in the chart's command bar and in the desktop app. Nothing here is a live Bloomberg feed; it is the same warehouse the rest of the site reads.</p>
+  <div class="top">
+    <div class="bar">
+      <input id="q" placeholder="REPO <GO> · AAPL DES <GO> · type to filter" autocomplete="off" spellcheck="false" aria-label="Command or filter">
+      <button type="button" id="go">GO</button>
+    </div>
+    <div id="hint"></div>
+    <nav class="chips" id="chips" aria-label="Groups"></nav>
   </div>
-  <div id="hint" class="note"></div>
   <div id="board"></div>
-  <p class="note">Equity: DES FA GP GPC GPO GPL GIP HP RV EE ANR CN DVD HDS OWN 13F 13D SPLC CF MA CACS ERN PEAD SPIN OMON IVOL QR. Market: TOP HM MOST MAGS WEI MEMB FL ETF PORT EQS. Macro: YCRV WIRP FOMC ECO BTMM COT VIX. Chart: GPEX GPV TRA BETA GSEAS SESS LOG PCT IDX. Studies: RSI MACD BOLL ICHI VWAP SMA EMA SAR. Cadence stays honest: 13F is quarterly, ATS weekly, tape delayed. Not a Bloomberg feed.</p>
+  <p class="note">Leaders come first and the S&amp;P 500 sits at the top of them. Groups: leaders and strength, heat maps, smart money and flows, Wyckoff and setups, ideas, rates, credit and plumbing, global macro, options, crypto, research, then the chart functions (Equity: DES FA GP GIP HP RV EE CN DVD HDS OWN 13F 13D SPLC CF MA ERN PEAD OMON; Market: TOP MOST MAGS WEI MEMB FL ETF PORT; Macro: YCRV WIRP FOMC ECO BTMM COT VIX; Chart and studies: GPEX TRA GSEAS SESS LOG PCT IDX RSI MACD ICHI VWAP). Cadence stays honest: 13F is quarterly, ATS weekly, the tape delayed.</p>
 </div>
-<script src="/jh-chart-bbgo.js?v=20260915af-spx"></script>
+<script src="/jh-chart-bbgo.js?v=20261215a-engines"></script>
 <script>
 (function () {
-  var FNS = window.jhBbGo && window.jhBbGo.catalog ? window.jhBbGo.catalog() : [];
+  var GO = window.jhBbGo || {};
+  var FNS = GO.catalog ? GO.catalog() : [];
+  var BY = {};
+  FNS.forEach(function (f) { BY[f.id] = f; });
+  var order = GO.groups ? GO.groups() : [];
   var groups = {};
   FNS.forEach(function (f) { (groups[f.g] = groups[f.g] || []).push(f); });
-  var h = "";
-  Object.keys(groups).forEach(function (g) {
-    h += "<h2>" + g + "</h2><div class=grid>";
-    groups[g].forEach(function (f) {
-      h += "<button class=fn type=button data-fn='" + f.id + "'><b>" + f.id + "</b><span>" + f.n + "</span></button>";
-    });
-    h += "</div>";
-  });
-  document.getElementById("board").innerHTML = h;
-  function run(raw) {
-    var r = window.jhBbGo && window.jhBbGo.tryRun(raw, { page: true });
-    document.getElementById("hint").textContent = r && r.ok ? ("ran " + r.fn + (r.sym ? " on " + r.sym : "")) : (r && r.err ? r.err : "unknown function");
+  Object.keys(groups).forEach(function (g) { if (order.indexOf(g) < 0) order.push(g); });
+  var popular = (GO.popular ? GO.popular() : []).map(function (id) { return BY[id]; }).filter(Boolean);
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function slug(g) { return "g-" + g.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+  function btn(f, i) {
+    return "<button class='fn" + (i === 0 ? " first" : "") + "' type=button data-fn='" + esc(f.id) + "' data-k='" + esc((f.id + " " + f.n + " " + f.g).toLowerCase()) + "'><b>" + esc(f.id) + "</b><span>" + esc(f.n) + "</span></button>";
   }
-  document.getElementById("go").onclick = function () { run(document.getElementById("q").value); };
-  document.getElementById("q").onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); run(this.value); } };
+  var h = "", c = "";
+  if (popular.length) {
+    h += "<section class='grp pop' id='g-popular'><h2>Popular <i>" + popular.length + "</i></h2><div class=grid>" + popular.map(btn).join("") + "</div></section>";
+    c += "<a href='#g-popular'>Popular<i>" + popular.length + "</i></a>";
+  }
+  order.forEach(function (g) {
+    var list = groups[g];
+    if (!list || !list.length) return;
+    h += "<section class=grp id='" + slug(g) + "'><h2>" + esc(g) + " <i>" + list.length + "</i></h2><div class=grid>" + list.map(btn).join("") + "</div></section>";
+    c += "<a href='#" + slug(g) + "'>" + esc(g) + "<i>" + list.length + "</i></a>";
+  });
+  h += "<div class='empty hide' id=empty>No command matches. Press GO to open it as a ticker on the chart.</div>";
+  document.getElementById("board").innerHTML = h;
+  document.getElementById("chips").innerHTML = c;
+
+  var q = document.getElementById("q"), hint = document.getElementById("hint");
+  function words(raw) { return String(raw || "").toLowerCase().replace(/<go>/g, " ").split(/\s+/).filter(Boolean); }
+  function visibleFirst() {
+    var b = document.querySelector("#board .grp:not(.pop) .fn:not(.hide)");
+    return b ? b.getAttribute("data-fn") : null;
+  }
+  /* What Enter does: a known command runs; lowercase words that match the board (one word of six letters or more, or two words) open the first
+     match, so a short ticker such as meta still charts;
+     anything else is a ticker for the chart, as before. */
+  function plan(raw) {
+    var p = GO.parse ? GO.parse(raw) : null;
+    if (p && p.fn) return { run: raw, label: p.fn + (p.sym ? " on " + p.sym : "") + " · " + BY[p.fn].n };
+    var ws = words(raw);
+    var text = String(raw || "").replace(/<go>/gi, "").trim();
+    var first = visibleFirst();
+    if (ws.length && first && ((/[a-z]/.test(text) && text.length >= 6) || ws.length > 1)) return { run: first, label: first + " · " + BY[first].n };
+    if (p && p.sym) return { run: raw, label: "chart " + p.sym };
+    return null;
+  }
+  function filter() {
+    var ws = words(q.value);
+    var p = GO.parse ? GO.parse(q.value) : null;
+    var any = false;
+    document.querySelectorAll("#board .grp").forEach(function (sec) {
+      var shown = 0;
+      sec.querySelectorAll(".fn").forEach(function (b) {
+        var k = b.getAttribute("data-k");
+        var id = b.getAttribute("data-fn");
+        var ok = !ws.length || (p && p.fn === id) || ws.every(function (w) { return k.indexOf(w) >= 0; });
+        b.classList.toggle("hide", !ok);
+        if (ok) shown++;
+      });
+      sec.classList.toggle("hide", shown === 0);
+      if (shown && !sec.classList.contains("pop")) any = true;
+    });
+    document.getElementById("empty").classList.toggle("hide", any || !ws.length);
+    var pl = ws.length ? plan(q.value) : null;
+    hint.innerHTML = pl ? "Enter opens <b>" + esc(pl.label) + "</b>" : "";
+  }
+  function run(raw) {
+    var pl = plan(raw);
+    var r = GO.tryRun && GO.tryRun(pl ? pl.run : raw, { page: true });
+    hint.textContent = r && r.ok ? ("opening " + r.fn + (r.sym ? " on " + r.sym : "")) : (r && r.err ? r.err : "unknown function");
+  }
+  document.getElementById("go").onclick = function () { run(q.value); };
+  q.oninput = filter;
+  q.onkeydown = function (e) {
+    if (e.key === "Enter") { e.preventDefault(); run(this.value); }
+    if (e.key === "Escape") { this.value = ""; filter(); }
+  };
   document.querySelectorAll("[data-fn]").forEach(function (b) {
     b.onclick = function () { run(b.getAttribute("data-fn")); };
   });
+  var pre = new URLSearchParams(location.search).get("q");
+  if (pre) { q.value = pre; filter(); }
+  if (window.matchMedia && !window.matchMedia("(max-width:640px)").matches) q.focus();
 })();
 </script>
 </body>

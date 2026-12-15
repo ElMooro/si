@@ -1,0 +1,106 @@
+'use strict';
+// Khalid, 2026-12-15: "add all my popular and useful and important engines such as repo, heatmaps, Leaders etc to
+// bloomberg go i like it that design i feel like it organize them better". His starred and colour-tagged pages and the
+// desktop app's menu are in GO, grouped, leaders first with the S&P 500 at the top.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const goSrc = fs.readFileSync(path.join(root, 'jh-chart-bbgo.js'), 'utf8');
+const page = fs.readFileSync(path.join(root, 'bb-go.html'), 'utf8');
+
+function load(withWorkspace) {
+  const ov = { className: '', innerHTML: '', onclick: null };
+  const ctx = {
+    document: { readyState: 'complete', addEventListener() {}, getElementById(id) { return id === 'ws-overlay' ? ov : null; } },
+    location: { search: '', href: '' },
+    URLSearchParams,
+  };
+  ctx.window = ctx;
+  if (withWorkspace) ctx.jhOpenWorkspace = function () {};
+  vm.createContext(ctx);
+  vm.runInContext(goSrc, ctx);
+  return { go: ctx.jhBbGo, ctx, ov };
+}
+
+const NAMED = {
+  REPO: '/repo.html', LEAD: '/leaders.html', SPXD: '/sp500.html', HM: '/universe-heatmap.html',
+  SPMAP: '/market-map.html', ILMAP: '/industry-leaders-map.html', MOMAP: '/momentum-map.html', MFMAP: '/money-flow-map.html',
+  SMFP: '/smart-money-footprints.html', LIQD: '/liquidity.html', PLMB: '/plumbing.html', CRSC: '/crisis-score.html',
+  ALBD: '/alarm-board.html', TBUY: '/treasury-buyers.html', INDC: '/industry-cycle.html', UNEM: '/unemployment.html',
+  WSCL: '/wyckoff-desk.html?tab=sc', FORT: '/fortress.html', KATL: '/katlin.html', CRYP: '/crypto/',
+};
+
+test('his named engines are GO commands that open their pages', () => {
+  const { go } = load(false);
+  const by = {};
+  go.catalog().forEach((f) => { by[f.id] = f; });
+  Object.keys(NAMED).forEach((id) => {
+    assert.ok(by[id], id + ' is a command');
+    assert.equal(by[id].href, NAMED[id], id + ' opens ' + NAMED[id]);
+  });
+});
+
+test('ids are unique, every engine page exists, and every group has a place in the board order', () => {
+  const { go } = load(false);
+  const cat = go.catalog();
+  const ids = cat.map((f) => f.id);
+  assert.equal(new Set(ids).size, ids.length, 'no duplicate ids');
+  assert.ok(cat.length >= 350, 'the engines were added: ' + cat.length);
+  const order = go.groups();
+  cat.forEach((f) => {
+    assert.ok(order.indexOf(f.g) >= 0, f.id + ' group ' + f.g + ' is in the board order');
+    if (!f.href) return;
+    let file = f.href.split('#')[0].split('?')[0].replace(/^\//, '');
+    if (file === '' || file.endsWith('/')) file += 'index.html';
+    assert.ok(fs.existsSync(path.join(root, file)), f.id + ' page ' + f.href + ' exists');
+  });
+});
+
+test('leaders come first, the S&P 500 tops them, and the heat maps come next', () => {
+  const { go } = load(false);
+  const order = go.groups();
+  assert.equal(order[0], 'Leaders & strength');
+  assert.equal(order[1], 'Heat maps');
+  const leaders = go.catalog().filter((f) => f.g === 'Leaders & strength');
+  assert.equal(leaders[0].id, 'SPXD');
+  assert.equal(leaders[1].id, 'LEAD');
+  const heat = go.catalog().filter((f) => f.g === 'Heat maps');
+  assert.equal(heat[0].id, 'SPMAP', 'S&P 500 market map first among the maps');
+  const pop = go.popular();
+  assert.deepEqual(Array.from(pop.slice(0, 4)), ['SPXD', 'LEAD', 'SPMAP', 'REPO']);
+  pop.forEach((id) => assert.ok(go.catalog().some((f) => f.id === id), id));
+});
+
+test('new commands parse, and plain tickers still chart', () => {
+  const { go } = load(false);
+  assert.equal(go.parse('repo').fn, 'REPO');
+  assert.equal(go.parse('LEAD <GO>').fn, 'LEAD');
+  ['NVDA', 'META', 'SPY', 'GOLD', 'MSTR', 'MOMO', 'BOND', 'TAIL'].forEach((t) => {
+    assert.equal(go.parse(t).fn, null, t + ' is still a ticker');
+  });
+});
+
+test('on the chart a page command opens in the overlay; on the GO page it navigates', () => {
+  const a = load(true);
+  const r = a.go.run('REPO', 'SPY', {});
+  assert.ok(r && r.ok);
+  assert.match(a.ov.innerHTML, /\/repo\.html/);
+  const b = load(false);
+  b.go.run('LEAD', null, { page: true });
+  assert.equal(b.ctx.location.href, '/leaders.html');
+});
+
+test('the GO page draws groups in order with a popular row, chips and a filter', () => {
+  assert.match(page, /JUSTHODL <GO>/);
+  assert.match(page, /jh-chart-bbgo\.js/);
+  assert.match(page, /GO\.groups/);
+  assert.match(page, /GO\.popular/);
+  assert.match(page, /id="chips"/);
+  assert.match(page, /q\.oninput = filter/);
+  assert.match(page, /max-width:640px/);
+  assert.doesNotMatch(page, /\[object Object\]|undefined%/);
+});
