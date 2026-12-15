@@ -154,7 +154,7 @@ def main():
         A = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(A)
 
-        tv = unpack(ROOT / "aws/ops/reports/latest/ops_7985_free_equivalents_probe.md", "tv")
+        tv = unpack(ROOT / "aws/ops/reports/latest/ops_7985_free_equivalents_probe.md", "pack")["tv"]
         ids = {k: v for k, v in tv.items() if k.startswith("ECONOMICS:") and isinstance(v, list) and v and v[0] is not None}
         r.kv(econ_with_tv_value=len(ids))
 
