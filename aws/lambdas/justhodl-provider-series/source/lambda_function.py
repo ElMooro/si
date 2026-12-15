@@ -1,5 +1,5 @@
 """
-justhodl-provider-series v1.0.0 -- series one by one for providers whose data the platform keeps only as files.
+justhodl-provider-series v1.3.0 -- series one by one for providers whose data the platform keeps only as files.
 
 Why (Khalid, 2026-12-12: "All the data from every provider should be categorized under its own provider ... where I can
 easily find it, view it and open it on chart" and "Continue and don't stop until you have finished every single
@@ -15,6 +15,10 @@ returns named series; this engine writes them in one shared layout (ps_core.py):
 justhodl-symdir (provider_series.py, same ps_core) serves /series?id=lib:<provider>/<id> and the provider's search, and
 justhodl-data-library lists every row under its provider.  Series another resolver already serves are listed by their
 own id (adapter "ext" rows) and not copied.
+
+Memory (1.3.0, after the Dec 14 run and its retries filled 3008 MB and timed out): the Swiss National Bank adapter hands
+its series on one cube at a time instead of building the whole portal as objects, and a provider whose adapter returns
+a list has it let go of series by series as each becomes text.
 
 A provider is rebuilt only when its adapter's signature changes.  Schedule: EventBridge Scheduler
 justhodl-provider-series-daily cron(45 23 * * ? *) UTC.
@@ -36,7 +40,7 @@ import chain_guard  # bounded self-continuation (aws/shared)
 import ps_core as P
 
 ENGINE = "justhodl-provider-series"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 STATE = "data/warm/provider-series/_state.json"
 BUDGET_S = int(os.environ.get("PROVIDER_SERIES_BUDGET_S", "800") or 800)
@@ -109,11 +113,21 @@ def jput(key, obj, gz=False, public_cache=300):
     s3.put_object(Bucket=BUCKET, Key=key, Body=body, **kw)
 
 
+def _drain(lst):
+    while lst:
+        yield lst.pop()
+
+
 def write_provider(slug, built):
     """Write shards + list for one provider; returns (rows, shards, categories).  Series may come from a generator: each is
     turned into its JSON text at once, so a provider with millions of points (the Fed's Z.1) never holds them as objects."""
     seen, frags, rows, total = set(), [], [], 0
-    for s in built.get("series") or []:
+    series = built.pop("series", None) or []
+    if isinstance(series, list):
+        # a list is let go of series by series as each becomes text, so objects and text are never both held whole
+        series.reverse()
+        series = _drain(series)
+    for s in series:
         o = s.get("obs")
         if not o or s["id"] in seen:
             continue

@@ -1039,23 +1039,30 @@ def snb():
 
     def build(ctx):
         cat = _gunzip_json(ctx.get_bytes(SNB_PREFIX + "catalog.json.gz")) or {}
-        out = []
-        for cid, m in sorted((cat.get("cubes") or {}).items()):
-            if not m.get("series"):
-                continue
-            doc = _gunzip_json(ctx.get_bytes(SNB_PREFIX + "cubes/%s.json.gz" % cid)) or {}
-            title = (doc.get("title") or m.get("title") or cid).strip()
-            topic = (doc.get("topic") or m.get("topic") or title).strip()
-            for s in doc.get("series") or []:
-                o = P.clean_obs(list(zip(s.get("d") or [], s.get("v") or [])))
-                if len(o) < 2:
+
+        def gen():
+            # one cube at a time, each series handed on as it is read: the whole portal as objects (136k series, tens of
+            # millions of points) filled the engine's 3008 MB on Dec 14; the engine turns each into JSON text at once
+            for cid, m in sorted((cat.get("cubes") or {}).items()):
+                if not m.get("series"):
                     continue
-                nm = s.get("name") or s.get("key") or s["id"]
-                out.append({"id": s["id"], "name": "%s: %s" % (title, nm) if title.lower() not in nm.lower() else nm, "unit": s.get("unit"),
-                            "freq": s.get("freq") or W.freq_of(o), "cat": "t-" + (P.slug(topic) or "other"), "cat_name": topic, "obs": o})
+                doc = _gunzip_json(ctx.get_bytes(SNB_PREFIX + "cubes/%s.json.gz" % cid)) or {}
+                title = (doc.get("title") or m.get("title") or cid).strip()
+                topic = (doc.get("topic") or m.get("topic") or title).strip()
+                ser = doc.pop("series", None) or []
+                del doc
+                ser.reverse()
+                while ser:
+                    s = ser.pop()
+                    o = P.clean_obs(list(zip(s.get("d") or [], s.get("v") or [])))
+                    if len(o) < 2:
+                        continue
+                    nm = s.get("name") or s.get("key") or s["id"]
+                    yield {"id": s["id"], "name": "%s: %s" % (title, nm) if title.lower() not in nm.lower() else nm, "unit": s.get("unit"),
+                           "freq": s.get("freq") or W.freq_of(o), "cat": "t-" + (P.slug(topic) or "other"), "cat_name": topic, "obs": o}
         note = ("Swiss National Bank data portal: every table (cube) it lists, every series in it, whole history, read from data.snb.ch. "
                 "%s cubes, %s series held." % (cat.get("cubes_held"), cat.get("series_held")))
-        return {"series": out, "note": note}
+        return {"series": gen(), "note": note}
     return {"name": "Swiss National Bank", "sig": sig, "build": build}
 
 

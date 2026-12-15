@@ -1,5 +1,5 @@
 """
-justhodl-eia-series v1.1.0 -- every banked EIA v2 series, named and chartable one by one.
+justhodl-eia-series v1.2.0 -- every banked EIA v2 series, named and chartable one by one.
 
 Why (Khalid, 2026-12-12: "All the data from every provider should be categorized under its own provider ... where I can
 easily find it, view it and open it on chart" and "Continue and don't stop until you have finished every single
@@ -20,6 +20,10 @@ Rules
     every series cut short); hourly grid routes are left as files (the daily grid routes carry the same series).
   * a route is rebuilt only when its banked pages changed (page count + newest page ETag).
   * big routes are built in passes (shard index mod passes) so memory stays bounded; passes resume across runs.
+  * memory stays bounded (1.2.0, after the Dec 12-14 runs died at 3008 MB on /aeo/2015 and /seds): a route's pages are
+    read through a window of PAGES_AHEAD pages instead of all at once (the old executor map fetched and decoded every page
+    of a route before the first was handled, ~2 KB a row), dates are shared strings, and the search index / codes map read
+    one list at a time.
   * one run at a time: a run holds a lease in the state file and a second run (schedule retry, hand run) stops at once.
   * the codes map is rewritten once at the end of a run from every built route's list (route order decides the owner
     of a code two routes carry), so overlapping or cut-short runs can never leave a code pointing nowhere.
@@ -32,6 +36,7 @@ import json
 import math
 import os
 import time
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -43,7 +48,7 @@ from botocore.config import Config
 import eia_core as C
 
 ENGINE = "justhodl-eia-series"
-VERSION = "1.1.1"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 BANK = "data/warm/eia-bank/"
 OUT = "data/library/eia/"
@@ -51,6 +56,7 @@ STATE = "data/warm/eia-series/_state.json"
 BUDGET_S = int(os.environ.get("EIA_SERIES_BUDGET_S", "820") or 820)
 VALUES_PER_PASS = int(os.environ.get("EIA_SERIES_VALUES_PER_PASS", "3500000") or 3500000)
 POINTS_PER_SHARD = 250000
+PAGES_AHEAD = int(os.environ.get("EIA_SERIES_PAGES_AHEAD", "24") or 24)   # pages fetched ahead of the one being handled
 GRANULAR = ("electricity/facility-fuel", "electricity/operating-generator-capacity", "coal/mine-production", "coal/shipments/by-mine-by-plant",
             "coal/shipments/receipts", "coal/shipments/mine-aggregates", "coal/shipments/plant-aggregates", "nuclear-outages/generator-nuclear-outages",
             "densified-biomass/wood-pellet-plants")
@@ -108,6 +114,25 @@ def page_keys(route, freq):
     return keys
 
 
+def bounded_map(fn, items, workers=12, ahead=None):
+    """fn over items in order, at most `ahead` results held at a time (ThreadPoolExecutor.map submits every item at once and
+    keeps every finished result until it is consumed, which held a whole route's decoded pages in memory)."""
+    ahead = max(1, int(ahead or PAGES_AHEAD))
+    it = iter(items)
+    with ThreadPoolExecutor(workers) as ex:
+        futs = deque()
+        for x in it:
+            futs.append(ex.submit(fn, x))
+            if len(futs) >= ahead:
+                break
+        while futs:
+            res = futs.popleft().result()
+            for x in it:
+                futs.append(ex.submit(fn, x))
+                break
+            yield res
+
+
 def rows_of(key):
     d = jget(key) or {}
     return ((d.get("response") or d).get("data") or []) if isinstance(d, dict) else []
@@ -133,11 +158,15 @@ def build_pass(route, freq, fields, keys, n, k, p, codes, multi_hint):
     multi = len(nf) > 1
     acc = {}
     cache = {}
+    dates = {}
     fl = C.FREQ.get(freq, freq[:1].upper())
 
     def handle(rows):
         for row in rows:
-            d = C.iso(row.get("period"), freq)
+            per = row.get("period")
+            d = dates.get(per)
+            if d is None:
+                d = dates[per] = C.iso(per, freq) or ""
             if not d:
                 continue
             kt = tuple(row.get(c) for c in kcols)
@@ -171,9 +200,9 @@ def build_pass(route, freq, fields, keys, n, k, p, codes, multi_hint):
                 if row.get("history") == "PROJECTION" and (rec.get("p") is None or d < rec["p"]):
                     rec["p"] = d
 
-    with ThreadPoolExecutor(24) as ex:
-        for rows in ex.map(lambda kk: rows_of(kk[0]), keys):
-            handle(rows)
+    for rows in bounded_map(lambda kk: rows_of(kk[0]), keys):
+        handle(rows)
+        del rows
     return acc, multi, kcols, nf
 
 
@@ -196,7 +225,7 @@ def write_pass(route, acc, n, k, p):
         jput(base + "%d.json.gz" % sh, out, gz=True)
         return sh
 
-    with ThreadPoolExecutor(24) as ex:
+    with ThreadPoolExecutor(8) as ex:          # 8 shards turned into JSON at a time, not every shard of the pass
         list(ex.map(put, shards.items()))
     # every shard of this pass that got no series is written empty, so an old series never lingers after a rebuild
     empty = [i for i in range(p, n, k) if i not in shards]
@@ -329,14 +358,11 @@ def lambda_handler(event=None, context=None):
         search_due = False
     if search_due:
         idx, cmap = [], {}
-        lists = {}
         done_routes = [r for r in order if table.get(r, {}).get("status") == "built"]
-        with ThreadPoolExecutor(24) as ex:
-            for route, lst in zip(done_routes, ex.map(lambda r: jget(OUT + "list/" + C.safe(r.strip("/")) + ".json.gz") or {}, done_routes)):
-                lists[route] = lst.get("rows") or []
-        for route in done_routes:
+        # one list at a time, in route order (route order decides which route owns a code two routes carry)
+        for route, lst in zip(done_routes, bounded_map(lambda r: jget(OUT + "list/" + C.safe(r.strip("/")) + ".json.gz") or {}, done_routes, ahead=16)):
             v = table[route]
-            for r in lists[route]:
+            for r in lst.get("rows") or []:
                 if not C.route_of(r[0]):
                     cmap.setdefault(C.code_bucket(r[0].split(":", 1)[1]), {}).setdefault(r[0].split(":", 1)[1].upper(), route)
                 if not v["granular"]:
