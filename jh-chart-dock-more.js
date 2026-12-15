@@ -560,22 +560,40 @@
     if (box && /\bon\b/.test(box.className || "") && inp) { try { inp.focus(); inp.select(); } catch (x) {} }
     return true;
   }
-  // one click on the name over the chart ("MSTR · D") opens the search too; its small buttons (◆ info, × hide) keep their own jobs
+  // one click on the name over the chart ("MSTR · D") opens the search too; its small buttons (◆ info, × hide) keep their own jobs.
+  // The legend is redrawn while the mouse moves, so a "click" on it can land on its parent; act on the press and release instead.
+  var legDown = null, lastOpen = 0;
+  function openOnce(e) { if (Date.now() - lastOpen < 450) return; lastOpen = Date.now(); openSearch(e); }
+  doc.addEventListener("mousedown", function (e) {
+    legDown = null;
+    if (e.button !== 0 || !(e.detail <= 1)) return;
+    var t = e.target && e.target.closest ? e.target.closest("#legend .leg-sym") : null;
+    if (t && !(e.target.closest && e.target.closest("button"))) legDown = { x: e.clientX, y: e.clientY, t: Date.now() };
+  }, true);
+  doc.addEventListener("mouseup", function (e) {
+    var d = legDown; legDown = null;
+    if (!d || e.button !== 0 || Date.now() - d.t > 800 || Math.abs(e.clientX - d.x) > 6 || Math.abs(e.clientY - d.y) > 6) return;
+    openOnce(e);
+  }, true);
   doc.addEventListener("click", function (e) {
+    // the search window just opened under the pointer: the click that ends the same press (or a quick second press) must not close it
+    var ss = doc.getElementById("symsearch");
+    if (ss && e.target === ss && Date.now() - lastOpen < 700) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (e.target && e.target.closest && e.target.closest("#symchip")) { lastOpen = Date.now(); return; }
     var t = e.target && e.target.closest ? e.target.closest("#legend .leg-sym") : null;
     if (!t || (e.target.closest && e.target.closest("button"))) return;
-    openSearch(e);
+    openOnce(e);
   }, true);
   doc.addEventListener("dblclick", function (e) {
     var t = e.target && e.target.closest ? e.target.closest("#legend .leg-sym,#symchip") : null;
-    if (t) openSearch(e);
+    if (t) openOnce(e);
   }, true);
   // Dec 14 15:41 UTC (his photo from the app showed the name highlighted, no search): also act on the second press itself, so a legend redrawn
   // between the two clicks, or text selection, cannot swallow the double-click.
   doc.addEventListener("mousedown", function (e) {
     if (!(e.detail >= 2) || e.button !== 0) return;
     var t = e.target && e.target.closest ? e.target.closest("#legend .leg-sym,#symchip") : null;
-    if (t && !(e.target.closest && e.target.closest("button"))) openSearch(e);
+    if (t && !(e.target.closest && e.target.closest("button"))) openOnce(e);
   }, true);
   function boot(n) {
     claim();
