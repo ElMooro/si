@@ -52,6 +52,17 @@ SECOND_JS = """() => {
           label: (o.querySelector('.s') || {}).textContent || '', newTab: (o.querySelector('a.nt') || {}).href || ''};
 }"""
 
+PRO_JS = """() => {
+  const cv = [...document.querySelectorAll('canvas')].filter(c => c.width > 200 && c.height > 150 && c.offsetParent);
+  const dock = document.getElementById('jh-chart-dock');
+  const rail = document.querySelector('.tv-rail');
+  let pal = null; try { pal = TVShell.palette(); } catch (e) {}
+  const rr = rail ? rail.getBoundingClientRect() : null;
+  return {look: !!window.jhProLook, canvases: cv.length, theme: document.body.dataset.chartTheme, bodyBg: getComputedStyle(document.body).backgroundColor,
+          dockShown: !!(dock && dock.offsetParent), pal: pal ? {bg: pal.bg, text: pal.text, up: pal.up, dn: pal.dn} : null,
+          railX: rr ? Math.round(rr.left) : null, hiddenRail: rr ? rr.left >= innerWidth - 2 : null, peek: document.body.classList.contains('jhpro-peek')};
+}"""
+
 
 def main():
     shots = {}
@@ -59,8 +70,19 @@ def main():
     with report(NAME) as r:
         r.heading("Second chart (chart-pro) under VIP, live")
         import urllib.request
-        js = urllib.request.urlopen(urllib.request.Request(BASE + "/jh-chart-vip.js?nocache=%d" % (time.time() * 1000), headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read().decode()
-        live = "data-tool=second" in js and "tidySecond" in js
+
+        def get(path):
+            try:
+                return urllib.request.urlopen(urllib.request.Request(BASE + path + "?nocache=%d" % (time.time() * 1000), headers={"User-Agent": "Mozilla/5.0"}), timeout=30).read().decode()
+            except Exception:  # noqa: BLE001
+                return ""
+        live = False
+        for _ in range(40):  # the site may still be deploying
+            js, look = get("/jh-chart-vip.js"), get("/jh-chart-pro-look.js")
+            live = "data-tool=second" in js and "tidySecond" in js and "#39ff14" in look
+            if live:
+                break
+            time.sleep(20)
         r.kv(site_serves_second_chart=live)
         if not live:
             r.fail("justhodl.ai does not serve the new VIP file yet")
@@ -156,6 +178,35 @@ def main():
                     r.log("%s %s page errors on chart.html: %d %s" % (label, t, len(errs), json.dumps(errs[:5])))
                     if mine:
                         fails.append("%s %s page errors" % (label, t))
+                if not mobile:
+                    # chart-pro on its own page (the desktop app's Chart tools entry): his Dec 15 18:51 UTC asks
+                    page.goto("%s/chart-pro.html?s=NVDA&nocache=%d" % (BASE, time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
+                    look = {}
+                    for _ in range(60):
+                        try:
+                            look = page.evaluate(PRO_JS)
+                        except Exception:  # noqa: BLE001
+                            look = {}
+                        if look.get("canvases") and look.get("look"):
+                            break
+                        page.wait_for_timeout(1000)
+                    page.wait_for_timeout(8000)
+                    look = page.evaluate(PRO_JS)
+                    r.log("chart-pro page look: %s" % json.dumps(look))
+                    shots["desktop-chartpro-page"] = page.screenshot(type="jpeg", quality=60)
+                    page.mouse.move(vp["width"] - 3, vp["height"] // 2)
+                    page.wait_for_timeout(900)
+                    after = page.evaluate(PRO_JS)
+                    r.log("chart-pro page after the mouse reached the right edge: rail %s, peek %s" % (after.get("railX"), after.get("peek")))
+                    shots["desktop-chartpro-page-rail"] = page.screenshot(type="jpeg", quality=60)
+                    page.mouse.move(vp["width"] // 3, vp["height"] // 2)
+                    page.wait_for_timeout(1200)
+                    back = page.evaluate(PRO_JS)
+                    r.log("chart-pro page after the mouse left the rail: peek %s" % back.get("peek"))
+                    good = (look.get("bodyBg") == "rgb(0, 0, 0)" and not look.get("dockShown") and look.get("pal", {}).get("up") == "#39ff14"
+                            and look.get("hiddenRail") and after.get("peek") and not back.get("peek"))
+                    if not good:
+                        fails.append("chart-pro page look")
                 ctx.close()
             br.close()
         for k, img in shots.items():
