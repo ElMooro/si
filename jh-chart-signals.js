@@ -282,7 +282,7 @@
       return h + listHtml(ix, t) + darkHtml(ix);
     }
     var n = c.count || { bull: 0, bear: 0, info: 0 }, tags = [];
-    if (c.sp500) tags.push("S&amp;P 500");
+    if (c.sp500) tags.push("S&P 500");
     if (c.leader) tags.push("Leader");
     h += "<div class=dp-grid>" + tile("Engines bullish", String(n.bull), n.bull ? UP : "") + tile("Engines bearish", String(n.bear), n.bear ? DN : "") +
       tile("Information", String(n.info)) + tile(tags.length ? tags.join(" · ") : "Market value", tags.length ? (fin(c.cap_musd) ? money(c.cap_musd * 1e6) : DASH) : (fin(c.cap_musd) ? money(c.cap_musd * 1e6) : DASH)) + "</div>";
