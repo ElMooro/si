@@ -1,49 +1,351 @@
-- `21:57:09` TVC:GOLD bank data/warm/fmp-tv/TVC__GOLD.json.gz last=2026-12-11 n=12178 modified=2026-12-13T22:06:01+00:00 source=FMP daily history (XAUUSD)
-- `21:57:09` TVC:GOLD bank data/series-cache/db/db43f87c67de698d81e54dd25a66a91328843298.json last=2026-12-11 n=12178 modified=2026-12-15T19:20:41+00:00 source=warehouse:data/series-cache/db/db43f87c67de698d81e54dd25a66a91328843298.json
+- `22:30:45` TVC:GOLD bank data/warm/fmp-tv/TVC__GOLD.json.gz last=2026-12-15 n=12181 modified=2026-12-15T22:29:25+00:00 source=FMP daily history (XAUUSD)
+- `22:30:46` TVC:GOLD bank data/series-cache/db/db43f87c67de698d81e54dd25a66a91328843298.json last=2026-12-15 n=12181 modified=2026-12-15T22:29:25+00:00 source=warehouse:data/series-cache/db/db43f87c67de698d81e54dd25a66a91328843298.json, to
 **Status:** success  
-**Duration:** 30.2s  
-**Finished:** 2026-12-15T21:57:39+00:00  
+**Duration:** 199.6s  
+**Finished:** 2026-12-15T22:34:04+00:00  
 
 ## Data
 
-| stale_4d | universe |
-|---|---|
-| 15 | 309 |
+| described | index_blank | stale_4d | universe |
+|---|---|---|---|
+|  |  | 15 | 309 |
+| 298 | 299 |  |  |
 
 ## Log
-- `21:57:10` TVC:GOLD /series last=2026-12-11 n=12178 source=warehouse:data/series-cache/db/db43f87c67de698d81e54dd25a66a91328843298.json via=None
-- `21:57:10` TVC:SILVER bank data/warm/fmp-tv/TVC__SILVER.json.gz last=2026-12-11 n=11239 modified=2026-12-13T22:06:02+00:00 source=FMP daily history (XAGUSD)
-- `21:57:10` TVC:SILVER bank data/series-cache/c1/c1b09c1599c7cc0798b52334f209d8bd4cf2dd6f.json last=2026-12-11 n=11239 modified=2026-12-13T22:24:40+00:00 source=FMP daily history (XAGUSD)
-- `21:57:32` TVC:SILVER /series last=2026-12-11 n=11239 source=warehouse:data/series-cache/c1/c1b09c1599c7cc0798b52334f209d8bd4cf2dd6f.json via=None
-- `21:57:34` TVC:USOIL /series last=None n=0 source=warehouse:fred-scoped/On_Demand (TVC:USOIL → fred:USOILGASNGSP) via=None
-- `21:57:35` TVC:UKOIL /series error HTTP Error 500: Internal Server Error
-- `21:57:35` TVC:DXY bank data/warm/fmp-tv/TVC__DXY.json.gz last=2026-12-15 n=12111 modified=2026-12-15T19:20:38+00:00 source=FMP daily history (DX-Y.NYB)
-- `21:57:35` TVC:DXY bank data/series-cache/7f/7f5329849a69051b9ecce0473c0b4ec9164e9b81.json last=2026-12-15 n=12111 modified=2026-12-15T19:20:40+00:00 source=FMP daily history (DX-Y.NYB)
-- `21:57:36` TVC:DXY /series last=2026-12-15 n=12111 source=FMP daily history (DX-Y.NYB) via=None
-- `21:57:36` TVC:VIX bank data/warm/tv-bars/universe/TVC__VIX.json.gz last=2026-09-04 n=9238 modified=2026-09-04T16:26:39+00:00 source=yahoo-chart:^VIX
-- `21:57:36` TVC:VIX bank data/series-cache/9e/9e114a0ccafd6105de233552defc9a8f1f142e9e.json last=2026-09-04 n=9238 modified=2026-12-12T21:49:02+00:00 source=warehouse:data/warm/tv-bars/universe/TVC__VIX.json.gz
-- `21:57:37` TVC:VIX /series last=2026-09-04 n=9238 source=warehouse:data/warm/tv-bars/universe/TVC__VIX.json.gz via=None
-- `21:57:37` FX:EURUSD bank data/warm/tv-bars/universe/FX__EURUSD.json.gz last=2026-10-02 n=6045 modified=2026-10-04T02:30:09+00:00 source=yahoo-chart:EURUSD=X
-- `21:57:37` FX:EURUSD bank data/series-cache/82/8203479ea1b599f32728b2a43018f555b6a711ea.json last=2026-10-02 n=6045 modified=2026-12-15T19:20:45+00:00 source=warehouse:data/warm/tv-bars/universe/FX__EURUSD.json.gz
-- `21:57:37` FX:EURUSD /series last=2026-10-02 n=6045 source=warehouse:data/warm/tv-bars/universe/FX__EURUSD.json.gz via=None
-- `21:57:37` OANDA:XAUUSD bank data/warm/fmp-tv/OANDA__XAUUSD.json.gz last=2026-12-15 n=12181 modified=2026-12-15T19:50:23+00:00 source=FMP daily history (XAUUSD)
-- `21:57:37` OANDA:XAUUSD bank data/series-cache/8e/8e9a97f3642dbb318a7bf5cf2200ec9d66c66f3c.json last=2026-12-15 n=12181 modified=2026-12-15T19:50:23+00:00 source=FMP daily history (XAUUSD)
-- `21:57:38` OANDA:XAUUSD /series last=2026-12-15 n=12181 source=FMP daily history (XAUUSD) via=None
-- `21:57:38` universe index modified=2026-12-15T18:05:36+00:00 symbols=309 updated_at=2026-12-15T18:05:35+00:00
-- `21:57:38` index TVC:GOLD None failure=None
-- `21:57:38` index TVC:SILVER None failure=None
-- `21:57:38` index TVC:USOIL None failure=None
-- `21:57:38` index TVC:UKOIL None failure=None
-- `21:57:38` index TVC:DXY None failure=None
-- `21:57:38` index TVC:VIX None failure={'err': "all endpoints refused: data.tradingview.com/socket.io/websocket?from= -> handshake b'HTTP/1.1 400 Ba", 'at': '2026-09-02T14:29:58+00:00'}
-- `21:57:38` index FX:EURUSD {'key': 'data/warm/tv-bars/universe/FX__EURUSD.json.gz', 'n': 6045, 'first': '2003-12-01', 'last': '2026-10-02', 'as_of': '2026-10-04T02:30:08+00:00'} failure={'err': 'fmp-append: Malformed predecessor bars; existing bank preserved', 'at': '2026-12-14T23:58:01+00:00'}
-- `21:57:38` index OANDA:XAUUSD None failure=None
-- `21:57:38` index as_of days (newest 12): [('2026-09-03', 2), ('2026-09-12', 1), ('2026-10-04', 7), ('2026-10-06', 1), ('2026-10-12', 1), ('2026-10-30', 1), ('2026-11-03', 1), ('2026-12-02', 1), ('2026-12-14', 9), ('2026-12-15', 285)]
-- `21:57:38` stale sample: ['C:BRLUSD', 'CME_MINI:ES1!', 'COINBASE:BTCUSD', 'COINBASE:ETHUSD', 'FX:EURUSD', 'HKEX:700', 'US:BNT', 'US:FM', 'US:HEPA', 'US:KVUE', 'US:NGE', 'US:PSKY', 'US:SBTU', 'X:BTCUSD', 'X:PEPEUSD']
-- `21:57:38` failures 8686, newest: [('ECONOMICS:LBUR', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T17:59:38+00:00'}), ('CQ:BTC_DIFFICULTY', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:00:49+00:00'}), ('US:MU', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:00:51+00:00'}), ('US:TDIC', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:00:53+00:00'}), ('CQ:BTC_ADDRESSES_COUNT_RECEIVER', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:02:48+00:00'}), ('US:LAWR', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:03:33+00:00'}), ('US:DAVI', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:04:55+00:00'}), ('US:CPA', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:05:35+00:00'})]
-- `21:57:39` state modified=2026-08-15T12:05:12+00:00 keys=['as_of', 'catalog', 'failures', 'lease_until', 'progress_pct', 'status']
-- `21:57:39` rule justhodl-tv-bars-hourly DISABLED cron(11 23 * * ? *) input=[None]
-- `21:57:39` schedule justhodl-tv-bars-fmp-append ENABLED cron(58 23 * * ? *) input={"mode":"fmp-append"}
-- `21:57:39` schedule justhodl-tv-bars-universe-refresh ENABLED cron(30 2 * * ? *) input={"mode": "refresh", "fanout": 4}
-- `21:57:39` schedule justhodl-tv-bars-polygon-append ENABLED cron(52 22 ? * MON-FRI *) input={"mode":"polygon-append"}
-- `21:57:39` ✅ probe ran
+- `22:30:47` TVC:GOLD /series last=2026-12-15 n=12181 source=warehouse:data/series-cache/db/db43f87c67de698d81e54dd25a66a91328843298.json, topped up from FMP daily history (XAUUSD) after 2026-12-11 via=None
+- `22:30:48` TVC:SILVER bank data/warm/fmp-tv/TVC__SILVER.json.gz last=2026-12-15 n=11242 modified=2026-12-15T22:29:27+00:00 source=FMP daily history (XAGUSD)
+- `22:30:48` TVC:SILVER bank data/series-cache/c1/c1b09c1599c7cc0798b52334f209d8bd4cf2dd6f.json last=2026-12-15 n=11242 modified=2026-12-15T22:29:28+00:00 source=warehouse:data/series-cache/c1/c1b09c1599c7cc0798b52334f209d8bd4cf2dd6f.json, to
+- `22:30:49` TVC:SILVER /series last=2026-12-15 n=11242 source=warehouse:data/series-cache/c1/c1b09c1599c7cc0798b52334f209d8bd4cf2dd6f.json, topped up from FMP daily history (XAGUSD) after 2026-12-11 via=None
+- `22:31:11` TVC:USOIL /series last=None n=0 source=warehouse:fred-scoped/On_Demand (TVC:USOIL → fred:USOILGASNGSP) via=None
+- `22:31:12` TVC:UKOIL /series error HTTP Error 500: Internal Server Error
+- `22:31:12` TVC:DXY bank data/warm/fmp-tv/TVC__DXY.json.gz last=2026-12-15 n=12111 modified=2026-12-15T19:20:38+00:00 source=FMP daily history (DX-Y.NYB)
+- `22:31:13` TVC:DXY bank data/series-cache/7f/7f5329849a69051b9ecce0473c0b4ec9164e9b81.json last=2026-12-15 n=12111 modified=2026-12-15T22:29:52+00:00 source=warehouse:data/series-cache/7f/7f5329849a69051b9ecce0473c0b4ec9164e9b81.json
+- `22:31:14` TVC:DXY /series last=2026-12-15 n=12111 source=warehouse:data/series-cache/7f/7f5329849a69051b9ecce0473c0b4ec9164e9b81.json via=None
+- `22:31:14` TVC:VIX bank data/warm/tv-bars/universe/TVC__VIX.json.gz last=2026-09-04 n=9238 modified=2026-09-04T16:26:39+00:00 source=yahoo-chart:^VIX
+- `22:31:14` TVC:VIX bank data/warm/fmp-tv/TVC__VIX.json.gz last=2026-12-15 n=9330 modified=2026-12-15T22:29:54+00:00 source=FMP daily history (^VIX)
+- `22:31:14` TVC:VIX bank data/series-cache/9e/9e114a0ccafd6105de233552defc9a8f1f142e9e.json last=2026-12-15 n=9308 modified=2026-12-15T22:29:54+00:00 source=warehouse:data/warm/tv-bars/universe/TVC__VIX.json.gz, topped up from FMP daily 
+- `22:31:15` TVC:VIX /series last=2026-12-15 n=9308 source=warehouse:data/warm/tv-bars/universe/TVC__VIX.json.gz, topped up from FMP daily history (^VIX) after 2026-09-04 via=None
+- `22:31:15` FX:EURUSD bank data/warm/tv-bars/universe/FX__EURUSD.json.gz last=2026-10-02 n=6045 modified=2026-10-04T02:30:09+00:00 source=yahoo-chart:EURUSD=X
+- `22:31:15` FX:EURUSD bank data/warm/fmp-tv/FX__EURUSD.json.gz last=2026-12-15 n=12214 modified=2026-12-15T22:29:56+00:00 source=FMP daily history (EURUSD)
+- `22:31:15` FX:EURUSD bank data/series-cache/82/8203479ea1b599f32728b2a43018f555b6a711ea.json last=2026-12-15 n=6108 modified=2026-12-15T22:29:56+00:00 source=warehouse:data/warm/tv-bars/universe/FX__EURUSD.json.gz, topped up from FMP dail
+- `22:31:16` FX:EURUSD /series last=2026-12-15 n=6108 source=warehouse:data/warm/tv-bars/universe/FX__EURUSD.json.gz, topped up from FMP daily history (EURUSD) after 2026-10-02 via=None
+- `22:31:17` OANDA:XAUUSD bank data/warm/fmp-tv/OANDA__XAUUSD.json.gz last=2026-12-15 n=12181 modified=2026-12-15T19:50:23+00:00 source=FMP daily history (XAUUSD)
+- `22:31:17` OANDA:XAUUSD bank data/series-cache/8e/8e9a97f3642dbb318a7bf5cf2200ec9d66c66f3c.json last=2026-12-15 n=12181 modified=2026-12-15T22:29:29+00:00 source=warehouse:data/series-cache/8e/8e9a97f3642dbb318a7bf5cf2200ec9d66c66f3c.json
+- `22:31:17` OANDA:XAUUSD /series last=2026-12-15 n=12181 source=warehouse:data/series-cache/8e/8e9a97f3642dbb318a7bf5cf2200ec9d66c66f3c.json via=None
+- `22:31:18` universe index modified=2026-12-15T18:05:36+00:00 symbols=309 updated_at=2026-12-15T18:05:35+00:00
+- `22:31:18` index TVC:GOLD None failure=None
+- `22:31:18` index TVC:SILVER None failure=None
+- `22:31:18` index TVC:USOIL None failure=None
+- `22:31:18` index TVC:UKOIL None failure=None
+- `22:31:18` index TVC:DXY None failure=None
+- `22:31:18` index TVC:VIX None failure={'err': "all endpoints refused: data.tradingview.com/socket.io/websocket?from= -> handshake b'HTTP/1.1 400 Ba", 'at': '2026-09-02T14:29:58+00:00'}
+- `22:31:18` index FX:EURUSD {'key': 'data/warm/tv-bars/universe/FX__EURUSD.json.gz', 'n': 6045, 'first': '2003-12-01', 'last': '2026-10-02', 'as_of': '2026-10-04T02:30:08+00:00'} failure={'err': 'fmp-append: Malformed predecessor bars; existing bank preserved', 'at': '2026-12-14T23:58:01+00:00'}
+- `22:31:18` index OANDA:XAUUSD None failure=None
+- `22:31:18` index as_of days (newest 12): [('2026-09-03', 2), ('2026-09-12', 1), ('2026-10-04', 7), ('2026-10-06', 1), ('2026-10-12', 1), ('2026-10-30', 1), ('2026-11-03', 1), ('2026-12-02', 1), ('2026-12-14', 9), ('2026-12-15', 285)]
+- `22:31:18` stale sample: ['C:BRLUSD', 'CME_MINI:ES1!', 'COINBASE:BTCUSD', 'COINBASE:ETHUSD', 'FX:EURUSD', 'HKEX:700', 'US:BNT', 'US:FM', 'US:HEPA', 'US:KVUE', 'US:NGE', 'US:PSKY', 'US:SBTU', 'X:BTCUSD', 'X:PEPEUSD']
+- `22:31:18` failures 8686, newest: [('ECONOMICS:LBUR', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T17:59:38+00:00'}), ('CQ:BTC_DIFFICULTY', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:00:49+00:00'}), ('US:MU', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:00:51+00:00'}), ('US:TDIC', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:00:53+00:00'}), ('CQ:BTC_ADDRESSES_COUNT_RECEIVER', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:02:48+00:00'}), ('US:LAWR', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:03:33+00:00'}), ('US:DAVI', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:04:55+00:00'}), ('US:CPA', {'err': 'TradingView upgrade refused (HTTP 400); no fallback attempted', 'at': '2026-12-15T18:05:35+00:00'})]
+- `22:31:18` state modified=2026-08-15T12:05:12+00:00 keys=['as_of', 'catalog', 'failures', 'lease_until', 'progress_pct', 'status']
+- `22:31:18` rule justhodl-tv-bars-hourly DISABLED cron(11 23 * * ? *) input=[None]
+- `22:31:19` schedule justhodl-tv-bars-fmp-append ENABLED cron(58 23 * * ? *) input={"mode":"fmp-append"}
+- `22:31:19` schedule justhodl-tv-bars-universe-refresh ENABLED cron(30 2 * * ? *) input={"mode": "refresh", "fanout": 4}
+- `22:31:19` schedule justhodl-tv-bars-polygon-append ENABLED cron(52 22 ? * MON-FRI *) input={"mode":"polygon-append"}
+- `22:34:04` desc INDEX:ADDA = AMEX Advance Decline Difference
+- `22:34:04` desc INDEX:ADDN = NYSE Advance Decline Difference
+- `22:34:04` desc INDEX:ADDQ = NASD Advance Decline Difference
+- `22:34:04` desc INDEX:ADDT = Total Advance Decline Difference
+- `22:34:04` desc INDEX:ADDU = OTC US Advance Decline Difference
+- `22:34:04` desc INDEX:ADRC = CSE Advance Decline Ratio
+- `22:34:04` desc INDEX:ADRD = OTC Advance Decline Ratio
+- `22:34:04` desc INDEX:ADRE = ETFS Advance Decline Ratio
+- `22:34:04` desc INDEX:ADRN = NYSE Advance Decline Ratio
+- `22:34:04` desc INDEX:ADRQ = NASD Advance Decline Ratio
+- `22:34:04` desc INDEX:ADRT = Total Advance Decline Ratio
+- `22:34:04` desc INDEX:ADRU = OTC US Advance Decline Ratio
+- `22:34:04` desc INDEX:ADVA = AMEX Advancing Stocks
+- `22:34:04` desc INDEX:ADVC = CSE Advancing Stocks
+- `22:34:04` desc INDEX:ADVD = OTC Advancing Stocks
+- `22:34:04` desc INDEX:ADVN = NYSE Advancing Stocks
+- `22:34:04` desc INDEX:ADVQ = NASD Advancing Stocks
+- `22:34:04` desc INDEX:ADVU = OTC US Advancing Stocks
+- `22:34:04` desc INDEX:ADVV = TSXV Advancing Stocks
+- `22:34:04` desc INDEX:ASHD = AMEX Declining Stocks
+- `22:34:04` desc INDEX:ASHU = AMEX Advancing Stocks
+- `22:34:04` desc INDEX:AVDU = OTC US Advance Decline Volume Difference
+- `22:34:04` desc INDEX:AVLD = AMEX Declining Volume
+- `22:34:04` desc INDEX:AVRA = AMEX Advance Decline Volume Ratio
+- `22:34:04` desc INDEX:AVRC = CSE Advance Decline Volume Ratio
+- `22:34:04` desc INDEX:AVRD = None
+- `22:34:04` desc INDEX:AVRN = NYSE Advance Decline Volume Ratio
+- `22:34:04` desc INDEX:AVRQ = NASD Advance Decline Volume Ratio
+- `22:34:04` desc INDEX:AVRT = Total Advance Decline Volume Ratio
+- `22:34:04` desc INDEX:AVRU = OTC US Advance Decline Volume Ratio
+- `22:34:04` desc INDEX:AVVA = AMEX Advancing Volume
+- `22:34:04` desc INDEX:AVVE = ETFS Advancing Volume
+- `22:34:04` desc INDEX:AVVN = NYSE Advancing Volume
+- `22:34:04` desc INDEX:AVVQ = NASD Advancing Volume
+- `22:34:04` desc INDEX:AVVT = Total Advancing Volume
+- `22:34:04` desc INDEX:AVVU = OTC US Advancing Volume
+- `22:34:04` desc INDEX:AVVV = TSXV Advancing Volume
+- `22:34:04` desc INDEX:BCMA = Barchart Market Momentum Index Advances
+- `22:34:04` desc INDEX:BCMC = Barchart TSX Market Momentum Index
+- `22:34:04` desc INDEX:BCMD = Barchart Market Momentum Index Declines
+- `22:34:04` desc INDEX:BCME = Barchart TSX Market Momentum Index Advances
+- `22:34:04` desc INDEX:BCMF = Barchart TSX Market Momentum Index Declines
+- `22:34:04` desc INDEX:BCMM = Barchart Market Momentum Index
+- `22:34:04` desc INDEX:BCMU = Barchart Market Momentum Index Unch
+- `22:34:04` desc INDEX:BDI = BALTIC DRY INDEX
+- `22:34:04` desc INDEX:BDMA = Barchart Market Momentum Advances Yesterday
+- `22:34:04` desc INDEX:BDMG = Barchart TSX Market Momentum Unch Yesterday
+- `22:34:04` desc INDEX:BDMM = Barchart Market Momentum Yesterday
+- `22:34:04` desc INDEX:BDMU = Barchart Market Momentum Unch Yesterday
+- `22:34:04` desc INDEX:BFMA = Barchart Market Momentum Advances Last Week
+- `22:34:04` desc INDEX:BFMD = Barchart Market Momentum Declines Last Week
+- `22:34:04` desc INDEX:BFMM = Barchart Market Momentum Last Week
+- `22:34:04` desc INDEX:BGMA = Barchart Market Momentum Advances Last Month
+- `22:34:04` desc INDEX:BGMM = Barchart Market Momentum Last Month
+- `22:34:04` desc INDEX:BGMU = Barchart Market Momentum Unch Last Month
+- `22:34:04` desc INDEX:CPC = Total Put/Call Ratio
+- `22:34:04` desc INDEX:CPCB = Bond Put/Call Ratio
+- `22:34:04` desc INDEX:CPCI = Index Put/Call Ratio
+- `22:34:04` desc INDEX:CPCS = Equity Put/Call Ratio
+- `22:34:04` desc INDEX:DCFI = Dow Comp Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:DECC = CSE Declining Stocks
+- `22:34:04` desc INDEX:DECD = OTC Declining Stocks
+- `22:34:04` desc INDEX:DECQ = NASD Declining Stocks
+- `22:34:04` desc INDEX:DIFI = Dow Indu Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:DIOF = Dow Indu Stocks Above 150-Day Average
+- `22:34:04` desc INDEX:DIOH = Dow Indu Stocks Above 100-Day Average
+- `22:34:04` desc INDEX:DITH = Dow Indu Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:DITW = Dow Indu Stocks Above 20-Day Average
+- `22:34:04` desc INDEX:DTTH = Dow Tran Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:DTTW = Dow Tran Stocks Above 20-Day Average
+- `22:34:04` desc INDEX:DUTH = Dow Util Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:DVCA = AMEX Declining Volume
+- `22:34:04` desc INDEX:DVCC = CSE Declining Volume
+- `22:34:04` desc INDEX:DVCE = ETFS Declining Volume
+- `22:34:04` desc INDEX:DVCN = NYSE Declining Volume
+- `22:34:04` desc INDEX:DVCQ = NASD Declining Volume
+- `22:34:04` desc INDEX:DVCT = Total Declining Volume
+- `22:34:04` desc INDEX:DVCU = OTC US Declining Volume
+- `22:34:04` desc INDEX:ESFI = S&P ESG Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:ESTH = S&P ESG Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:FYDB = YTD Mcap Hi-Lo S&P 500 Materials
+- `22:34:04` desc INDEX:FYDI = YTD Mcap Hi-Lo S&P 500 Industrials
+- `22:34:04` desc INDEX:FYDP = YTD Mcap Hi-Lo S&P 500
+- `22:34:04` desc INDEX:FYDS = YTD Mcap Hi-Lo S&P 500 Health Care
+- `22:34:04` desc INDEX:FYDT = YTD Mcap Hi-Lo S&P 500 Energies
+- `22:34:04` desc INDEX:FYHB = YTD Mcap Highs S&P 500 Materials
+- `22:34:04` desc INDEX:FYHF = YTD Mcap Highs S&P 500 Financials
+- `22:34:04` desc INDEX:FYHI = YTD Mcap Highs S&P 500 Industrials
+- `22:34:04` desc INDEX:FYHJ = YTD Mcap Highs S&P 500 Utilities
+- `22:34:04` desc INDEX:FYHM = YTD Mcap Highs S&P 500 Consumer Staples
+- `22:34:04` desc INDEX:FYHP = YTD Mcap Highs S&P 500
+- `22:34:04` desc INDEX:FYHR = YTD Mcap Highs S&P 500 Real Estate
+- `22:34:04` desc INDEX:FYHS = YTD Mcap Highs S&P 500 Health Care
+- `22:34:04` desc INDEX:FYLB = YTD Mcap Lows S&P 500 Materials
+- `22:34:04` desc INDEX:FYLF = YTD Mcap Lows S&P 500 Financials
+- `22:34:04` desc INDEX:FYLI = YTD Mcap Lows S&P 500 Industrials
+- `22:34:04` desc INDEX:FYLJ = YTD Mcap Lows S&P 500 Utilities
+- `22:34:04` desc INDEX:FYLK = YTD Mcap Lows S&P 500 Info Tech
+- `22:34:04` desc INDEX:FYLM = YTD Mcap Lows S&P 500 Consumer Staples
+- `22:34:04` desc INDEX:FYLP = YTD Mcap Lows S&P 500
+- `22:34:04` desc INDEX:FYLR = YTD Mcap Lows S&P 500 Real Estate
+- `22:34:04` desc INDEX:FYLT = YTD Mcap Lows S&P 500 Energies
+- `22:34:04` desc INDEX:FYLY = YTD Mcap Lows S&P 500 Consumer Disc
+- `22:34:04` desc INDEX:G3LG = 3-Month Mcap Lows Dow Util
+- `22:34:04` desc INDEX:G6DG = 6-Month Mcap Lows Dow Util
+- `22:34:04` desc INDEX:GALG = 52-Week Mcap Lows Dow Util
+- `22:34:04` desc INDEX:GYDY = YTD Mcap Hi-Lo S&P 500 Value
+- `22:34:04` desc INDEX:GYDZ = YTD Mcap Hi-Lo S&P 500 Growth
+- `22:34:04` desc INDEX:GYHY = YTD Mcap Highs S&P 500 Value
+- `22:34:04` desc INDEX:GYHZ = YTD Mcap Highs S&P 500 Growth
+- `22:34:04` desc INDEX:GYLG = YTD Mcap Lows Dow Util
+- `22:34:04` desc INDEX:GYLY = YTD Mcap Lows S&P 500 Value
+- `22:34:04` desc INDEX:GYLZ = YTD Mcap Lows S&P 500 Growth
+- `22:34:04` desc INDEX:HIGE = ETFS New Highs
+- `22:34:04` desc INDEX:HIGQ = NASD New Highs
+- `22:34:04` desc INDEX:HLUS = US High Low Stocks
+- `22:34:04` desc INDEX:LOWA = AMEX New Lows
+- `22:34:04` desc INDEX:LOWE = ETFS New Highs
+- `22:34:04` desc INDEX:LOWN = NYSE New Lows
+- `22:34:04` desc INDEX:LOWQ = NASD New Lows
+- `22:34:04` desc INDEX:LOWU = OTC US New Lows
+- `22:34:04` desc INDEX:M1HE = 1-Month Highs ETFS
+- `22:34:04` desc INDEX:M3HE = 3-Month Highs ETFS
+- `22:34:04` desc INDEX:M5HE = 5-Day Highs ETFS
+- `22:34:04` desc INDEX:M6HE = 6-Month Highs ETFS
+- `22:34:04` desc INDEX:MAHC = 52-Week Highs Russell 2000
+- `22:34:04` desc INDEX:MAHE = 52-Week Highs ETFS
+- `22:34:04` desc INDEX:MALE = 52-Week Lows ETFS
+- `22:34:04` desc INDEX:MALQ = 52-Week Lows Nasdaq
+- `22:34:04` desc INDEX:MMFD = Percent of Stocks Above 5-Day Average
+- `22:34:04` desc INDEX:MMOF = Percent of Stocks Above 150-Day Average
+- `22:34:04` desc INDEX:MMOH = Percent of Stocks Above 100-Day Average
+- `22:34:04` desc INDEX:MMTW = Percent of Stocks Above 20-Day Average
+- `22:34:04` desc INDEX:MNTH = Percent Above 200-Day Average Yesterday
+- `22:34:04` desc INDEX:MOTH = Percent Above 200-Day Average Last Week
+- `22:34:04` desc INDEX:MPTH = Percent Above 200-Day Average Last Month
+- `22:34:04` desc INDEX:MTTH = TSX Percent of Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:MUTH = TSX Percent Above 200-Day Average Yesterday
+- `22:34:04` desc INDEX:MVTH = TSX Percent Above 200-Day Average Last Week
+- `22:34:04` desc INDEX:MWTH = TSX Percent Above 200-Day Average Last Month
+- `22:34:04` desc INDEX:MYDB = YTD Hi-Lo S&P 500 Materials
+- `22:34:04` desc INDEX:MYDF = YTD Hi-Lo S&P 500 Financials
+- `22:34:04` desc INDEX:MYDI = YTD Hi-Lo S&P 500 Industrials
+- `22:34:04` desc INDEX:MYDJ = YTD Hi-Lo S&P 500 Utilities
+- `22:34:04` desc INDEX:MYDK = YTD Hi-Lo S&P 500 Info Tech
+- `22:34:04` desc INDEX:MYDP = YTD Hi-Lo S&P 500
+- `22:34:04` desc INDEX:MYDR = YTD Hi-Lo S&P 500 Real Estate
+- `22:34:04` desc INDEX:MYDS = YTD Hi-Lo S&P 500 Health Care
+- `22:34:04` desc INDEX:MYDT = YTD Hi-Lo S&P 500 Energies
+- `22:34:04` desc INDEX:MYDW = YTD Hi-Lo S&P 500 Telecom Srvs
+- `22:34:04` desc INDEX:MYDY = YTD Hi-Lo S&P 500 Consumer Disc
+- `22:34:04` desc INDEX:MYHI = YTD Highs S&P 500 Industrials
+- `22:34:04` desc INDEX:MYHJ = YTD Highs S&P 500 Utilities
+- `22:34:04` desc INDEX:MYHK = YTD Highs S&P 500 Info Tech
+- `22:34:04` desc INDEX:MYHP = YTD Highs S&P 500
+- `22:34:04` desc INDEX:MYHR = YTD Highs S&P 500 Real Estate
+- `22:34:04` desc INDEX:MYHS = YTD Highs S&P 500 Health Care
+- `22:34:04` desc INDEX:MYHT = YTD Highs S&P 500 Energies
+- `22:34:04` desc INDEX:MYLB = YTD Lows S&P 500 Materials
+- `22:34:04` desc INDEX:MYLE = YTD Lows ETFS
+- `22:34:04` desc INDEX:MYLF = YTD Lows S&P 500 Financials
+- `22:34:04` desc INDEX:MYLI = YTD Lows S&P 500 Industrials
+- `22:34:04` desc INDEX:MYLJ = YTD Lows S&P 500 Utilities
+- `22:34:04` desc INDEX:MYLK = YTD Lows S&P 500 Info Tech
+- `22:34:04` desc INDEX:MYLP = YTD Lows S&P 500
+- `22:34:04` desc INDEX:MYLQ = YTD Lows Nasdaq
+- `22:34:04` desc INDEX:MYLR = YTD Lows S&P 500 Real Estate
+- `22:34:04` desc INDEX:MYLS = YTD Lows S&P 500 Health Care
+- `22:34:04` desc INDEX:MYLT = YTD Lows S&P 500 Energies
+- `22:34:04` desc INDEX:MYLW = YTD Lows S&P 500 Telecom Srvs
+- `22:34:04` desc INDEX:N1HP = 1-Month Highs CAD ETFS
+- `22:34:04` desc INDEX:N3HP = 3-Month Highs CAD ETFS
+- `22:34:04` desc INDEX:N3LG = 3-Month Lows Dow Util
+- `22:34:04` desc INDEX:N5HP = 5-Day Highs CAD ETFS
+- `22:34:04` desc INDEX:N6HP = 6-Month Highs CAD ETFS
+- `22:34:04` desc INDEX:N6LG = 6-Month Lows Dow Util
+- `22:34:04` desc INDEX:NAHB = 52-Week Highs S&P 400
+- `22:34:04` desc INDEX:NAHP = 52-Week Highs CAD ETFS
+- `22:34:04` desc INDEX:NALO = 52-Week Lows Nasdaq Comp
+- `22:34:04` desc INDEX:NCFI = Nasdaq Comp Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:NCOH = Nasdaq Comp Stocks Above 100-Day Average
+- `22:34:04` desc INDEX:NCTH = Nasdaq Comp Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:NCTW = Nasdaq Comp Stocks Above 20-Day Average
+- `22:34:04` desc INDEX:NDFD = Nasdaq 100 Stocks Above 5-Day Average
+- `22:34:04` desc INDEX:NDFI = Nasdaq 100 Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:NDOH = Nasdaq 100 Stocks Above 100-Day Average
+- `22:34:04` desc INDEX:NDTH = Nasdaq 100 Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:NDTW = Nasdaq 100 Stocks Above 20-Day Average
+- `22:34:04` desc INDEX:NSHD = NYSE Declining Stocks
+- `22:34:04` desc INDEX:NSHF = NYSE Advances - Declines
+- `22:34:04` desc INDEX:NSHR = NYSE Advance Decline Ratio
+- `22:34:04` desc INDEX:NSHU = NYSE Advancing Stocks
+- `22:34:04` desc INDEX:NTH = NIKKEI 300
+- `22:34:04` desc INDEX:NVLD = NYSE Declining Volume
+- `22:34:04` desc INDEX:NVLR = NYSE Advance Decline Vol Ratio
+- `22:34:04` desc INDEX:NVLU = NYSE Advancing Volume
+- `22:34:04` desc INDEX:NYDY = YTD Hi-Lo S&P 500 Value
+- `22:34:04` desc INDEX:NYDZ = YTD Hi-Lo S&P 500 Growth
+- `22:34:04` desc INDEX:NYHP = YTD Highs CAD ETFS
+- `22:34:04` desc INDEX:NYHY = YTD Highs S&P 500 Value
+- `22:34:04` desc INDEX:NYHZ = YTD Highs S&P 500 Growth
+- `22:34:04` desc INDEX:NYLG = YTD Lows Dow Util
+- `22:34:04` desc INDEX:NYLY = YTD Lows S&P 500 Value
+- `22:34:04` desc INDEX:NYLZ = YTD Lows S&P 500 Growth
+- `22:34:04` desc INDEX:PCFR = Put Call Ratio F
+- `22:34:04` desc INDEX:PCP = Total Call/Put Ratio
+- `22:34:04` desc INDEX:PCPB = Bond Call/Put Ratio
+- `22:34:04` desc INDEX:PCPS = Equity Call/Put Ratio
+- `22:34:04` desc INDEX:PCQQ = Put Call Ratio QQQ
+- `22:34:04` desc INDEX:PCSP = Put Call Ratio Spy
+- `22:34:04` desc INDEX:PCSX = Put Call Ratio $Spx
+- `22:34:04` desc INDEX:PCVI = Put Call Ratio $Vix
+- `22:34:04` desc INDEX:PCXO = Put Call Ratio Xom
+- `22:34:04` desc INDEX:QSHD = NASD Declining Stocks
+- `22:34:04` desc INDEX:QSHF = NASD Advances - Declines
+- `22:34:04` desc INDEX:QSHR = NASD Advance Decline Ratio
+- `22:34:04` desc INDEX:QSHU = NASD Advancing Stocks
+- `22:34:04` desc INDEX:QVLD = NASD Declining Volume
+- `22:34:04` desc INDEX:QVLR = NASD Advance Decline Vol Ratio
+- `22:34:04` desc INDEX:R1TH = Russell 1000 Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:R2FD = Russell 2000 Stocks Above 5-Day Average
+- `22:34:04` desc INDEX:R2FI = Russell 2000 Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:R2OF = Russell 2000 Stocks Above 150-Day Average
+- `22:34:04` desc INDEX:R2OH = Russell 2000 Stocks Above 100-Day Average
+- `22:34:04` desc INDEX:R2TH = Russell 2000 Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:R2TW = Russell 2000 Stocks Above 20-Day Average
+- `22:34:04` desc INDEX:R3FD = Russell 3000 Stocks Above 5-Day Average
+- `22:34:04` desc INDEX:R3FI = Russell 3000 Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:R3OF = Russell 3000 Stocks Above 150-Day Average
+- `22:34:04` desc INDEX:R3TH = Russell 3000 Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:R3TW = Russell 3000 Stocks Above 20-Day Average
+- `22:34:04` desc INDEX:S1FI = S&P 100 Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:S1OF = S&P 100 Stocks Above 150-Day Average
+- `22:34:04` desc INDEX:S1OH = S&P 100 Stocks Above 100-Day Average
+- `22:34:04` desc INDEX:S1TH = S&P 100 Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:S1TW = S&P 100 Stocks Above 20-Day Average
+- `22:34:04` desc INDEX:S4FI = S&P 400 Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:S4TH = S&P 400 Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:S4TW = S&P 400 Stocks Above 20-Day Average
+- `22:34:04` desc INDEX:S5FD = S&P 500 Stocks Above 5-Day Average
+- `22:34:04` desc INDEX:S5FI = S&P 500 Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:S5OF = S&P 500 Stocks Above 150-Day Average
+- `22:34:04` desc INDEX:S5OH = S&P 500 Stocks Above 100-Day Average
+- `22:34:04` desc INDEX:S5TH = S&P 500 Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:S5TW = S&P 500 Stocks Above 20-Day Average
+- `22:34:04` desc INDEX:S6FI = S&P 600 Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:S6OH = S&P 600 Stocks Above 100-Day Average
+- `22:34:04` desc INDEX:S6TH = S&P 600 Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:SBTH = S&P Materials Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:SEFI = S&P Energies Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:SFFI = S&P Financials Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:SFTH = S&P Financials Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:SFTW = S&P Financials Stocks Above 20-Day Average
+- `22:34:04` desc INDEX:SITH = S&P Industrials Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:SKFI = S&P Info Tech Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:SKOF = S&P Info Tech Stocks Above 150-Day Average
+- `22:34:04` desc INDEX:SKTH = S&P Info Tech Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:SLTH = S&P Telecom Srvs Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:SPTH = S&P Con Staples Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:SSTH = S&P Real Estate Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:SSTW = S&P Real Estate Stocks Above 20-Day Average
+- `22:34:04` desc INDEX:SUFI = S&P Utilities Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:SUTH = S&P Utilities Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:SVTH = S&P Health Care Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:SWTH = S&P 500 Value Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:SYTH = S&P Consumer Disc Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:SZFI = S&P 500 Growth Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:SZTH = S&P 500 Growth Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:UNCD = OTC Unchanged Stocks
+- `22:34:04` desc INDEX:UNCE = ETFS Unchanged Stocks
+- `22:34:04` desc INDEX:UNCQ = NASD Unchanged Stocks
+- `22:34:04` desc INDEX:UNCU = OTC US Unchanged Stocks
+- `22:34:04` desc INDEX:Y0TH = TSX Venture Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:Y4TH = TSX North Amer Pref Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:Y6TH = TSX Con Disc Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:Y7TH = TSX Con Staples Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:Y8TH = TSX Energy Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:Y9TH = TSX Financials Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:YATH = TSX Global Gold Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:YBTH = TSX Health Care Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:YCTH = TSX Industrials Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:YFTH = TSX Info Tech Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:YHTH = TSX Utilities Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:YITH = TSX Buyback Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:YKTH = TSX G.B. Metals Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:YNTH = TSX Composite Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:YOTH = TSX Composite Divd Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:YSTH = TSX 60 EW Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:YUTH = TSX Global Gold EW Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:YYTH = TSX Industrials EW Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:Z0TH = TSX Oil & Gas EW Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:Z2TH = TSX 60 Capped Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:Z3TH = TSX 60 Index Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:Z4TH = TSX Smallcap Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:Z5FI = TSX Smallcap Stocks Above 50-Day Average
+- `22:34:04` desc INDEX:Z5OF = TSX Smallcap Stocks Above 150-Day Average
+- `22:34:04` desc INDEX:Z5TH = TSX Smallcap Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:Z6TH = TSX Smallcap Select Stocks Above 200-Day Average
+- `22:34:04` desc INDEX:Z9TH = TSX 60 ESG Stocks Above 200-Day Average
+- `22:34:04` ✅ probe ran
