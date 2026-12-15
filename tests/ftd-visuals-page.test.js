@@ -67,6 +67,14 @@ test('lists of symbols put the S&P 500 index funds first, then the largest', () 
   assert.equal(r.pinned, 2);
   assert.ok(V.barsHtml(fake, 'largest_usd').includes('data-sym="SPY"'));
   for (const b of V.BOARDS.slice(0, 4)) assert.ok(Array.isArray(F.boards[b[0]]), b[0]);
+  // an S&P 500 fund too small for the board still leads it, read from the whole table (only those with a balance)
+  const table = { cols: ['s', 'n', 'k', 'sh', 'usd'], rows: [['ZZZ', 'Z', 'Stock', 5, 50], ['VOO', 'Vanguard', 'Fund', 0, 0], ['SPY', 'SPDR', 'Fund', 428, 324047]] };
+  const sp = V.spFromTable(table);
+  assert.deepEqual(sp.map((x) => x.s), ['SPY']);
+  const small = { boards: { largest_usd: [{ s: 'AAA', k: 'Stock', usd: 9e8 }, { s: 'BBB', k: 'Stock', usd: 5e8 }] } };
+  const m = V.boardRows(small, 'largest_usd', 20, sp);
+  assert.deepEqual(m.rows.map((x) => x.s), ['SPY', 'AAA', 'BBB']);
+  assert.equal(m.pinned, 1);
 });
 
 test('the page: the dealer corner under At a glance, every section numbered from the registry, one read of the dealers document', () => {

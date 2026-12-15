@@ -349,6 +349,11 @@
     var p = function (h, k) { return parseInt(h.slice(1 + 2 * k, 3 + 2 * k), 16); };
     return "#" + [0, 1, 2].map(function (k) { var v = Math.round(p(a, k) + (p(b, k) - p(a, k)) * t); return (v < 16 ? "0" : "") + v.toString(16); }).join("");
   }
+  function inkText(hex) {
+    var p = function (k) { var v = parseInt(String(hex).slice(1 + 2 * k, 3 + 2 * k), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    var L = 0.2126 * p(0) + 0.7152 * p(1) + 0.0722 * p(2);
+    return L > 0.18 ? "#12110C" : INK.txt;
+  }
   function heatInk(cell, mode) {
     if (!cell) return null;
     if (mode === "yoy") {
@@ -363,9 +368,9 @@
     var body = rows.map(function (r) {
       return '<tr><th class="l">' + r.year + "</th>" + r.cells.map(function (c) {
         if (!c) return '<td class="fv-hc fv-none"></td>';
-        var ink = heatInk(c, mode), light = mode === "yoy" ? Math.abs(c.yoy || 0) > 55 : c.p > 70;
+        var ink = heatInk(c, mode);
         var tip = month(c.m) + ": " + fmt(c.v) + (isNum(c.yoy) ? ", " + fmtPct(c.yoy, true) + " on a year" : "") + ", higher than " + Math.round(c.p) + "% of months";
-        return '<td class="fv-hc" style="background:' + ink + ";color:" + (light ? "#12110C" : INK.mute) + '" title="' + esc(tip) + '">' + (mode === "yoy" ? (isNum(c.yoy) ? fmtPct(c.yoy, true) : "") : fmt(c.v, true)) + "</td>";
+        return '<td class="fv-hc" style="background:' + ink + ";color:" + inkText(ink) + '" title="' + esc(tip) + '">' + (mode === "yoy" ? (isNum(c.yoy) ? fmtPct(c.yoy, true) : "") : fmt(c.v, true)) + "</td>";
       }).join("") + "</tr>";
     }).join("");
     return '<table class="fv-heat"><thead>' + head + "</thead><tbody>" + body + "</tbody></table>";
@@ -392,7 +397,7 @@
         if (!c || (c.level == null && c.x == null)) return '<td class="fv-hc fv-none"></td>';
         var lv = c.level == null ? 0 : c.level, ink = lv > 0 ? LEVELS[lv][2] : mixInk("#1d1a14", "#4a463a", Math.max(0, Math.min(1, ((c.x || 0) - 0.6) / 0.65)));
         var tip = month(c.m) + ": " + LEVELS[lv][1] + (isNum(c.x) ? ", up to " + c.x.toFixed(2) + "× normal on " + day(c.top) : "");
-        return '<td class="fv-hc" style="background:' + ink + ";color:" + (lv > 0 ? "#12110C" : INK.mute) + '" title="' + esc(tip) + '">' + (isNum(c.x) ? c.x.toFixed(2) : "") + "</td>";
+        return '<td class="fv-hc" style="background:' + ink + ";color:" + inkText(ink) + '" title="' + esc(tip) + '">' + (isNum(c.x) ? c.x.toFixed(2) : "") + "</td>";
       }).join("") + "</tr>";
     }).join("") + "</tbody></table>";
   }
@@ -462,15 +467,27 @@
     }).join("");
   }
   /* a board as bars: S&P 500 index funds first, then the rest by the board's measure */
-  function boardRows(F, board, most) {
-    var b = BOARDS.filter(function (x) { return x[0] === board; })[0] || BOARDS[0], rows = (((F || {}).boards || {})[b[0]] || []).filter(function (r) { return isNum(r[b[2]]); });
+  /* the S&P 500 index funds on the latest settlement date, from the whole table (rows as objects; only those with a balance) */
+  function spFromTable(table) {
+    var cols = (table && table.cols) || [], out = [];
+    ((table && table.rows) || []).forEach(function (r) {
+      if (!Array.isArray(r) || SP500_FUNDS.indexOf(r[0]) < 0) return;
+      var o = {}; for (var i = 0; i < cols.length; i++) if (r[i] != null) o[cols[i]] = r[i];
+      if (o.sh > 0) out.push(o);
+    });
+    return out;
+  }
+  function boardRows(F, board, most, sp) {
+    var b = BOARDS.filter(function (x) { return x[0] === board; })[0] || BOARDS[0], rows = (((F || {}).boards || {})[b[0]] || []).slice();
+    (sp || []).forEach(function (r) { if (!rows.some(function (x) { return x.s === r.s; })) rows.push(r); });
+    rows = rows.filter(function (r) { return isNum(r[b[2]]); });
     var pinned = rows.filter(function (r) { return SP500_FUNDS.indexOf(r.s) >= 0; }).sort(function (a, c) { return SP500_FUNDS.indexOf(a.s) - SP500_FUNDS.indexOf(c.s); });
     var rest = rows.filter(function (r) { return SP500_FUNDS.indexOf(r.s) < 0; }).sort(function (a, c) { return c[b[2]] - a[b[2]]; });
     return { def: b, rows: pinned.concat(rest).slice(0, most || 20), pinned: pinned.length };
   }
   function fmtMeasure(v, kind) { return kind === "usd" ? fmtUsd(v) : kind === "pct" ? fmtPct(v) : kind === "days" ? (isNum(v) ? (v >= 10 ? v.toFixed(0) : v.toFixed(2)) + " days" : "–") : String(v); }
-  function barsHtml(F, board) {
-    var br = boardRows(F, board, 20), kind = br.def[3], key = br.def[2];
+  function barsHtml(F, board, sp) {
+    var br = boardRows(F, board, 20, sp), kind = br.def[3], key = br.def[2];
     if (!br.rows.length) return '<p class="ftd-fine">This board is empty on the latest settlement date.</p>';
     var top = Math.max.apply(null, br.rows.map(function (r) { return Math.abs(r[key]); })) || 1;
     return '<div class="fv-bars">' + br.rows.map(function (r, i) {
@@ -490,6 +507,8 @@
       return win.fetch("/" + path + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); })
         .catch(function () { return win.fetch("https://justhodl.ai/" + path + "?t=" + Date.now()).then(function (r) { if (!r.ok) throw new Error("status " + r.status); return r.json(); }); });
     }
+    /* a chart wider than a phone scrolls sideways: open it on its newest end, and keep the year-change strip under the big chart in step */
+    function toEnd(id) { var el = $(id); if (el && el.scrollWidth > el.clientWidth + 4) el.scrollLeft = el.scrollWidth; }
     function seg(id, items, on, attr) {
       var el = $(id); if (!el) return;
       el.innerHTML = items.map(function (it) { return '<button type="button" data-fv' + attr + '="' + esc(it[0]) + '"' + (String(it[0]) === String(on) ? ' class="on"' : "") + ">" + esc(it[1]) + "</button>"; }).join("");
@@ -508,7 +527,7 @@
       legend("fv-legend", SIDES.map(function (s) { return [s[1], s[2]]; }).concat([["Named stress", "rgba(232,226,212,.25)"]]));
       var b = bigChart(S.D, S);
       $("fv-big").innerHTML = b.svg; S.geo.big = b.geo;
-      $("fv-yoy").innerHTML = yoyChart(S.D, S, b.geo); S.geo.yoy = b.geo;
+      $("fv-yoy").innerHTML = yoyChart(S.D, S, b.geo); S.geo.yoy = b.geo; toEnd("fv-big"); toEnd("fv-yoy");
       $("fv-big-read").innerHTML = b.geo ? readWeek(S.D, S.key, b.geo.i1) : "";
     }
     function drawMix() {
@@ -518,7 +537,7 @@
       seg("fv-mmode", [["usd", "Dollars"], ["share", "Share"]], S.mmode, "mmode");
       legend("fv-mlegend", MIX[S.set].parts.map(function (p) { return [p[1], p[2]]; }));
       var c = mixChart(S.D, { set: S.set, side: S.mside, mode: S.mmode });
-      $("fv-mix").innerHTML = c.svg; S.geo.mix = c.geo; S.mixRows = c.rows;
+      $("fv-mix").innerHTML = c.svg; S.geo.mix = c.geo; S.mixRows = c.rows; toEnd("fv-mix");
       $("fv-mix-read").innerHTML = c.rows && c.rows.length ? readMix(S.set, c.rows, c.rows.length - 1) : "";
     }
     function drawHeat() {
@@ -530,7 +549,7 @@
       $("fv-heat").innerHTML = rows.length ? heatTable(rows, S.hmode, function (v, bare) { return bare ? shortBn(v, true) : fmtBn(v); }) : "";
       $("fv-heat-note").textContent = S.hmode === "yoy"
         ? "Each month's average against the same month a year before: green fewer fails, red more (full red at double). Hover a month for its figures."
-        : "Each month's average of " + seriesDef(S.hkey).name.toLowerCase() + " (" + (S.hside === "deliver" ? "fails to deliver" : "fails to receive") + "), in billions of dollars, shaded by its place in this series' whole record: the brighter, the higher. Hover a month for its figures.";
+        : "Each month's average for " + seriesDef(S.hkey).short + " (" + (S.hside === "deliver" ? "fails to deliver" : "fails to receive") + "), in billions of dollars, shaded by its place in this series' whole record: the brighter, the higher. Hover a month for its figures.";
     }
     function drawStress() {
       if (!S.H) return;
@@ -539,7 +558,7 @@
       legend("fv-slegend", LEVELS.map(function (l) { return [l[1], l[2]]; }));
       $("fv-sheat").innerHTML = stressTable(stressRows(S.H, S.skey));
       var def = keys.filter(function (s) { return s.key === S.skey; })[0] || {}, ms = stressMonths(S.H, S.skey), c = stressChart(ms, def.unit === "usd" ? "usd" : "n");
-      $("fv-schart").innerHTML = c.svg; S.geo.stress = c.geo; S.stressMonths = ms;
+      $("fv-schart").innerHTML = c.svg; S.geo.stress = c.geo; S.stressMonths = ms; toEnd("fv-schart");
       $("fv-schart-read").innerHTML = ms.length ? readStress(ms, ms.length - 1, def) : "";
     }
     function readStress(ms, i, def) {
@@ -550,7 +569,7 @@
       if (!S.F) return;
       S.clsRows = classShares(S.F);
       legend("fv-clegend", CLASSES.filter(function (c) { return S.clsRows.some(function (r) { return r.parts[CLASSES.indexOf(c)] > 0; }); }).map(function (c) { return [c, CLASS_INK[c]]; }));
-      var c = classChart(S.clsRows); $("fv-cls").innerHTML = c.svg; S.geo.cls = c.geo;
+      var c = classChart(S.clsRows); $("fv-cls").innerHTML = c.svg; S.geo.cls = c.geo; toEnd("fv-cls");
       $("fv-cls-read").innerHTML = S.clsRows.length ? readClass(S.clsRows, S.clsRows.length - 1) : "";
       drawBars();
     }
@@ -558,7 +577,8 @@
       if (!S.F) return;
       seg("fv-board", BOARDS.map(function (b) { return [b[0], b[1]]; }), S.board, "board");
       legend("fv-blegend", CLASSES.map(function (c) { return [c, CLASS_INK[c]]; }));
-      $("fv-bars").innerHTML = barsHtml(S.F, S.board);
+      $("fv-bars").innerHTML = barsHtml(S.F, S.board, S.sp);
+      if (!S.spP) S.spP = get(((S.F.table || {}).key) || "data/fails-to-deliver/table.json").then(function (t) { S.sp = spFromTable(t); if (S.sp.length) drawBars(); }).catch(function () { S.sp = []; });
     }
     // hover: one handler for every chart that keeps a geo
     var HOVER = { big: ["fv-big", "fv-big-read"], yoy: ["fv-yoy", "fv-big-read"], mix: ["fv-mix", "fv-mix-read"], stress: ["fv-schart", "fv-schart-read"], cls: ["fv-cls", "fv-cls-read"] };
@@ -580,6 +600,12 @@
       });
     }
     doc.addEventListener("pointermove", move);
+    (function () {
+      var a = $("fv-big"), b = $("fv-yoy"), busy = false;
+      if (!a || !b || !a.addEventListener) return;
+      var link = function (from, to) { from.addEventListener("scroll", function () { if (busy) return; busy = true; to.scrollLeft = from.scrollLeft; busy = false; }, { passive: true }); };
+      link(a, b); link(b, a);
+    })();
     doc.addEventListener("click", function (ev) {
       var t = ev.target.closest ? ev.target.closest("button") : null; if (!t) return;
       var d = t.dataset || {};
@@ -614,7 +640,7 @@
     };
   }
 
-  return { mount: mount, KEY: DEALERS, SERIES: SERIES, MIX: MIX, SIDES: SIDES, LEVELS: LEVELS, BOARDS: BOARDS, SP500_FUNDS: SP500_FUNDS, RANGES: RANGES,
+  return { mount: mount, KEY: DEALERS, SERIES: SERIES, MIX: MIX, SIDES: SIDES, LEVELS: LEVELS, BOARDS: BOARDS, SP500_FUNDS: SP500_FUNDS, spFromTable: spFromTable, RANGES: RANGES,
     seriesOf: seriesOf, avg4: avg4, yoySeries: yoySeries, monthly: monthly, rangeOf: rangeOf, cardData: cardData, cardsHtml: cardsHtml, axis: axis,
     bigChart: bigChart, yoyChart: yoyChart, readWeek: readWeek, mixData: mixData, mixChart: mixChart, heatRows: heatRows, heatTable: heatTable,
     stressRows: stressRows, stressTable: stressTable, stressMonths: stressMonths, stressChart: stressChart, classShares: classShares, classChart: classChart,
