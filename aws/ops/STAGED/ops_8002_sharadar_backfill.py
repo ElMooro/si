@@ -60,20 +60,22 @@ def main():
                     continue
                 if time.time() - t0 > BUDGET_S:
                     break
-                rows = list(B.export_rows(table, {"date.gte": "%d-01-01" % y, "date.lte": "%d-12-31" % y}))
-                got = B.bank_days(s3, table, rows, cols, merge=(y == this_year))
-                if table == "SEP":
-                    by = {}
-                    for x in rows:
-                        if x.get("ticker") in dead:
+                by, n = {}, [0]
+
+                def stream():
+                    for x in B.export_rows(table, {"date.gte": "%d-01-01" % y, "date.lte": "%d-12-31" % y}):
+                        n[0] += 1
+                        if table == "SEP" and x.get("ticker") in dead:
                             by.setdefault(x["ticker"], []).append(
                                 [x["date"][:10]] + [B.num(x.get(c)) for c in ("open", "high", "low", "close", "volume", "closeadj")])
+                        yield x
+                got = B.bank_days(s3, table, stream(), cols, merge=(y == this_year))
+                if by:
                     B.append_dead(s3, by)
                 done.add(y)
                 bf[table.lower() + "_years"] = sorted(done)
                 B.save_state(s3, st)
-                r.log("%s %d: %d rows, %d days" % (table, y, len(rows), len(got)))
-                del rows
+                r.log("%s %d: %d rows, %d days, %d delisted names" % (table, y, n[0], len(got), len(by)))
         need = {t: [y for y in range(FIRST_YEAR, this_year + 1) if y not in set(bf.get(t.lower() + "_years") or [])]
                 for t in ("SEP", "SFP", "DAILY")}
         left = {t: len(v) for t, v in need.items()}
