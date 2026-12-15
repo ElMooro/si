@@ -101,7 +101,7 @@ test("workspace overlay maps SPLC CF MA PORT MEMB and GO", () => {
   assert.match(rail, /splc: \["Supply chain"/);
   assert.match(rail, /cf: \["SEC filings"/);
   assert.match(rail, /go: \["Bloomberg <GO>/);
-  assert.match(desk, /JUSTHODL <GO>/);
+  assert.match(desk, /JUSTHODL (<GO>|&lt;GO&gt;)/);
   assert.match(desk, /jh-chart-bbgo\.js/);
   assert.doesNotMatch(desk, /\[object Object\]/);
   assert.doesNotMatch(desk, /undefined%/);
