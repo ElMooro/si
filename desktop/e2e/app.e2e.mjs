@@ -128,6 +128,28 @@ try {
     check('closing the second chart goes back to the main chart', shut === 'yes');
   }
 
+  // ---- chart tool bars, chart menu, search (Khalid, 2026-12-16): bottom bar with go to date + quick tools + clock on the main chart;
+  //      "Main chart / Second chart" menu; the second chart window has the left tool bar and bottom bar; search tabs in colour ----
+  {
+    const qb = await until(() => chartJs("(function(){var q=document.getElementById('jhqb'),s=document.getElementById('jhcs');return q&&s?JSON.stringify({quick:q.querySelectorAll('[data-qt]').length,clock:(q.querySelector('.clk')||{}).textContent||'',menu:s.innerText}):''})()"), 120000, 1000);
+    const qv = qb ? JSON.parse(qb) : null;
+    check('main chart has the bottom quick tools, clock and the chart menu', !!qv && qv.quick >= 10 && /UTC/.test(qv.clock) && /Main chart/.test(qv.menu), qv);
+    await chartJs("(function(){var b=document.querySelector('#jhcs > button');if(b)b.click();var g=document.querySelector('#jhcs [data-go=pro]');if(g)g.click();return 1})()");
+    const tb = await until(() => chartJs("(function(){var o=document.getElementById('jh-second');var f=o&&o.querySelector('iframe');if(!o||!o.classList.contains('on')||!f)return '';var d=null;try{d=f.contentDocument}catch(e){}if(!d)return '';var r=d.getElementById('jhdk-rail'),b=d.getElementById('jhdk-bar'),s=d.getElementById('jhcs');return r&&b&&s?JSON.stringify({src:f.getAttribute('src'),rail:r.querySelectorAll('button').length,bar:b.querySelectorAll('[data-tool]').length,menu:s.innerText}):''})()"), 120000, 1000);
+    const tv = tb ? JSON.parse(tb) : null;
+    check('chart menu opens the second chart with its left tool bar and bottom bar', !!tv && tv.rail >= 15 && tv.bar >= 10 && /Second chart/.test(tv.menu), tv);
+    await sleep(5000);
+    await windowShot('01f-chart-toolbars');
+    await chartJs("(function(){try{localStorage.setItem('jh-chart-layout','main')}catch(e){}if(window.jhSecondChart)window.jhSecondChart.close();return 1})()");
+    await chartJs("(function(){if(window.JHUniSearch)window.JHUniSearch.open({q:'NVDA'});return 1})()");
+    const us = await until(() => chartJs("(function(){var c=[].slice.call(document.querySelectorAll('#jhus .us-chip'));if(c.length<8)return '';var cols={};c.forEach(function(x){cols[getComputedStyle(x).color]=1});return JSON.stringify({chips:c.length,colours:Object.keys(cols).length,look:!!document.getElementById('jhus-look')})})()"), 60000, 1000);
+    const uv = us ? JSON.parse(us) : null;
+    check('search everything opens with coloured category tabs', !!uv && uv.colours >= 8 && uv.look, uv);
+    await sleep(4000);
+    await windowShot('01g-search-everything');
+    await chartJs("(function(){if(window.JHUniSearch)window.JHUniSearch.close();return 1})()");
+  }
+
   // ---- RS Line (Khalid, 2026-12-16): Indicators > TREND REVERSAL > RS Line; its pane reads the market top warning from real closes ----
   {
     const turnOn = "(function(){if(document.querySelector(\".osc[data-oid='rsl']\"))return 'on';var b=document.getElementById('btn-ind');if(b)b.click();var t=document.querySelector(\"#menu [data-tog='rsl']\");if(!t)return '';t.click();return 'clicked'})()";

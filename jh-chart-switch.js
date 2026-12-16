@@ -6,9 +6,13 @@
  *   - chart.html shows "Main chart ▾", chart-pro.html shows "Second chart ▾"; the small line under the name says the
  *     choice is saved. The menu switches to the other chart and keeps the symbol on screen (chart.html?s=SYM <->
  *     chart-pro.html?s=SYM), can open the other chart in a new tab, and marks which chart opens first.
- *   - The last chart picked is remembered (localStorage "jh-chart-layout"). Only a bare /chart.html (no ?query, no #hash)
- *     follows it to the second chart, so links that name a symbol, the desktop app's "Second chart" entry and chart-pro
- *     itself never jump.
+ *   - On the main chart, "Second chart" opens the second chart window that VIP > Second chart already opens (jh-chart-vip.js,
+ *     window.jhSecondChart): chart-pro over the main chart on the same symbol, so the main chart stays loaded underneath
+ *     (this also keeps the desktop app's home tab on chart.html). Inside that window, "Main chart" closes it.
+ *     Opened on its own (chart-pro.html in a tab), "Main chart" goes to chart.html?s=SYM.
+ *   - The last chart picked is remembered (localStorage "jh-chart-layout"). A bare /chart.html (no ?query, no #hash) whose
+ *     saved pick is the second chart opens the second chart window as soon as the main chart is ready; links that name a
+ *     symbol and chart-pro itself never jump.
  *   - Look: black, fluorescent green; nothing copied from any other product.
  */
 (function (root) {
@@ -27,10 +31,16 @@
   function saved() { try { var v = root.localStorage.getItem(KEY); return v === "pro" || v === "main" ? v : ""; } catch (e) { return ""; } }
   function save(v) { try { root.localStorage.setItem(KEY, v); } catch (e) {} }
 
+  // the main chart page holding this chart-pro in its second chart window, or null
+  function host() {
+    try { var p = root.parent; if (p && p !== root && p.jhSecondChart && typeof p.jhSecondChart.close === "function") return p; } catch (e) {}
+    return null;
+  }
   function symbol() {
     try {
       if (here() === "pro") {
-        var S = root.State;
+        /* chart-pro declares "const State": a global name but not a window property */
+        var S = typeof State !== "undefined" ? State : root.State; // eslint-disable-line no-undef
         var t = S && (S.activeTicker || (S._charts && S._charts[S.activeChartPane || 0] && S._charts[S.activeChartPane || 0].ticker));
         if (t) return String(t);
       } else {
@@ -44,12 +54,22 @@
     var u = CH[which].path;
     return sym ? u + "?s=" + encodeURIComponent(sym) : u;
   }
-  // A bare /chart.html follows the last chart picked. Returns the address to go to, or "".
-  function startRedirect(loc, pick) {
-    if (!loc || pick !== "pro") return "";
-    if (!/\/chart(\.html)?$/i.test(String(loc.pathname || ""))) return "";
-    if (loc.search || (loc.hash && loc.hash !== "#")) return "";
-    return CH.pro.path;
+  // A bare /chart.html whose saved pick is the second chart opens the second chart window once the main chart is ready.
+  function startsOnSecond(loc, pick) {
+    if (!loc || pick !== "pro") return false;
+    if (!/\/chart(\.html)?$/i.test(String(loc.pathname || ""))) return false;
+    if (loc.search || (loc.hash && loc.hash !== "#")) return false;
+    return true;
+  }
+  // switch to a chart: returns what was done ("window", "close", "go", "")
+  function go(to) {
+    var cur = here();
+    if (!to || to === cur) return "";
+    if (cur === "main" && to === "pro" && root.jhSecondChart && typeof root.jhSecondChart.open === "function") { root.jhSecondChart.open(); return "window"; }
+    var h = cur === "pro" && to === "main" ? host() : null;
+    if (h) { h.jhSecondChart.close(); return "close"; }
+    root.location.href = urlFor(to, symbol());
+    return "go";
   }
 
   var CSS =
@@ -100,9 +120,8 @@
       var b = e.target.closest("button"); if (!b) return;
       e.stopPropagation();
       if (b.hasAttribute("data-go")) {
-        var to = b.getAttribute("data-go"); save(to); toggle(false);
-        if (to !== cur) root.location.href = urlFor(to, symbol());
-        else paintStart();
+        var to = b.getAttribute("data-go"); save(to); toggle(false); paintStart();
+        go(to);
       } else if (b.hasAttribute("data-tab")) {
         toggle(false); root.open(urlFor(b.getAttribute("data-tab"), symbol()), "_blank", "noopener");
       } else if (b.hasAttribute("data-start")) {
@@ -133,12 +152,20 @@
     return true;
   }
 
-  var api = { here: here, saved: saved, save: save, urlFor: urlFor, startRedirect: startRedirect, symbol: symbol, place: place, CH: CH };
+  var api = { here: here, saved: saved, save: save, urlFor: urlFor, startsOnSecond: startsOnSecond, go: go, host: host, symbol: symbol, place: place, CH: CH };
   root.JHChartSwitch = api;
 
-  // bare /chart.html follows the last chart picked (runs as early as the script loads)
-  try { var go = startRedirect(root.location, saved()); if (go && !root.__jhcsNoJump) { root.location.replace(go); return; } } catch (e) {}
-
-  function boot() { if (!place()) { var n = 0, t = setInterval(function () { if (place() || ++n > 60) clearInterval(t); }, 250); } }
+  // a bare /chart.html whose saved pick is the second chart: open the second chart window once the main chart has a symbol
+  function startSecond() {
+    var n = 0, t = setInterval(function () {
+      var a = root.jhActive;
+      if (root.jhSecondChart && typeof root.jhSecondChart.open === "function" && typeof a === "string" && a.trim()) { clearInterval(t); root.jhSecondChart.open(); }
+      else if (++n > 240) clearInterval(t);
+    }, 250);
+  }
+  function boot() {
+    if (!place()) { var n = 0, t = setInterval(function () { if (place() || ++n > 60) clearInterval(t); }, 250); }
+    try { if (here() === "main" && startsOnSecond(root.location, saved())) startSecond(); } catch (e) {}
+  }
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", boot); else boot();
 })(typeof window !== "undefined" ? window : this);

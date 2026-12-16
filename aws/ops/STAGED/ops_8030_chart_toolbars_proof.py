@@ -75,7 +75,7 @@ def main():
             page = ctx.new_page()
             errs = []
             page.on("pageerror", lambda e, errs=errs: errs.append(str(e)[:200]))
-            if wait_live(page, r, "/chart.html?s=SPY", "() => !!document.getElementById('jhqb') && !!document.getElementById('jhcs')", "main chart"):
+            if wait_live(page, r, "/chart.html?s=SPY", "() => !!document.getElementById('jhqb') && !!document.getElementById('jhcs') && !!(window.JHChartSwitch && JHChartSwitch.go)", "main chart"):
                 f = page.evaluate(MAIN_FACTS)
                 r.log("main facts: %s" % json.dumps(f))
                 if not (f["qb"] and f["afterRanges"] and f["quick"] >= 10 and f["sw"] and f["look"]):
@@ -108,20 +108,48 @@ def main():
                 page.wait_for_timeout(3500)
                 shots["m6-search-crypto"] = page.screenshot(type="jpeg", quality=66)
                 page.keyboard.press("Escape")
-                # switch to the second chart from the menu: the symbol comes along
+                # the menu opens the second chart window over the main chart (same symbol); inside it, Main chart closes it
                 page.click("#jhcs > button")
                 page.wait_for_timeout(300)
-                with page.expect_navigation(timeout=60000):
-                    page.click("#jhcs [data-go=pro]")
-                r.log("menu -> %s" % page.url)
-                if "chart-pro" not in page.url or "s=SPY" not in page.url:
-                    problems.append("menu went to %s" % page.url)
-                # a bare main chart now follows the pick; picking the main chart again sets it back
+                page.click("#jhcs [data-go=pro]")
+                win = None
+                for _ in range(60):
+                    page.wait_for_timeout(1000)
+                    win = page.evaluate("""() => { const o = document.getElementById('jh-second'), f = o && o.querySelector('iframe');
+                      if (!o || !o.classList.contains('on') || !f) return null; let d = null; try { d = f.contentDocument; } catch (e) {}
+                      return { src: f.getAttribute('src'), rail: !!(d && d.getElementById('jhdk-rail')), bar: !!(d && d.getElementById('jhdk-bar')),
+                        sw: d && d.getElementById('jhcs') ? d.getElementById('jhcs').innerText : '', url: location.pathname }; }""")
+                    if win and win["rail"] and win["sw"]:
+                        break
+                r.log("menu -> second chart window: %s" % json.dumps(win))
+                if not (win and "s=SPY" in (win["src"] or "") and win["rail"] and win["bar"] and win["url"].endswith("/chart.html")):
+                    problems.append("menu did not open the second chart window with its tool bars: %s" % json.dumps(win))
+                page.wait_for_timeout(5000)
+                shots["m7-second-window"] = page.screenshot(type="jpeg", quality=62)
+                fr = page.frame_locator("#jh-second iframe")
+                try:
+                    fr.locator("#jhcs > button").click(timeout=10000)
+                    page.wait_for_timeout(400)
+                    fr.locator("#jhcs [data-go=main]").click(timeout=10000)
+                    page.wait_for_timeout(1200)
+                except Exception as e:  # noqa: BLE001
+                    problems.append("menu inside the second chart window: %s" % str(e)[:160])
+                shut = page.evaluate("() => { const o = document.getElementById('jh-second'); return !!o && !o.classList.contains('on'); }")
+                r.log("Main chart inside the window closes it: %s" % shut)
+                if not shut:
+                    problems.append("Main chart inside the second chart window did not close it")
+                # a bare main chart opens the second chart window when that was the last pick
+                page.evaluate("() => localStorage.setItem('jh-chart-layout', 'pro')")
                 page.goto(BASE + "/chart.html", wait_until="domcontentloaded", timeout=90000)
-                page.wait_for_timeout(3000)
-                r.log("bare /chart.html after picking the second chart -> %s" % page.url)
-                if "chart-pro" not in page.url:
-                    problems.append("bare main chart did not follow the saved pick: %s" % page.url)
+                auto = False
+                for _ in range(45):
+                    page.wait_for_timeout(1000)
+                    auto = page.evaluate("() => { const o = document.getElementById('jh-second'); return !!o && o.classList.contains('on'); }")
+                    if auto:
+                        break
+                r.log("bare /chart.html with the second chart picked -> window open %s, page %s" % (auto, page.url))
+                if not auto or "chart-pro" in page.url:
+                    problems.append("bare main chart did not open the second chart window: %s %s" % (auto, page.url))
                 page.evaluate("() => localStorage.setItem('jh-chart-layout', 'main')")
             r.log("main script errors: %s" % errs[:6])
             ctx.close()
@@ -132,7 +160,7 @@ def main():
             page = ctx.new_page()
             errs = []
             page.on("pageerror", lambda e, errs=errs: errs.append(str(e)[:200]))
-            if wait_live(page, r, "/chart-pro.html?s=SPY", "() => !!document.getElementById('jhdk-rail') && !!(window.JHDrawKit && JHDrawKit.handle())", "second chart"):
+            if wait_live(page, r, "/chart-pro.html?s=SPY", "() => !!document.getElementById('jhdk-rail') && !!(window.JHDrawKit && JHDrawKit.handle()) && !!(window.JHChartSwitch && JHChartSwitch.go)", "second chart"):
                 f = page.evaluate(PRO_FACTS)
                 r.log("pro facts: %s" % json.dumps(f))
                 if not (f["rail"] and f["railBtns"] >= 15 and f["bar"] and f["quick"] >= 10 and f["handle"] and f["sw"] and f["search"]):

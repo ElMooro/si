@@ -131,18 +131,43 @@ test('the layout menu names both charts, keeps the symbol and remembers the pick
   W.save('pro');
   assert.equal(c.__store['jh-chart-layout'], 'pro');
   // only a bare /chart.html follows the saved pick
-  assert.equal(W.startRedirect({ pathname: '/chart.html', search: '', hash: '' }, 'pro'), '/chart-pro.html');
-  assert.equal(W.startRedirect({ pathname: '/chart', search: '', hash: '' }, 'pro'), '/chart-pro.html');
-  assert.equal(W.startRedirect({ pathname: '/chart.html', search: '?s=SPY', hash: '' }, 'pro'), '');
-  assert.equal(W.startRedirect({ pathname: '/chart.html', search: '', hash: '#x' }, 'pro'), '');
-  assert.equal(W.startRedirect({ pathname: '/chart-pro.html', search: '', hash: '' }, 'main'), '');
-  assert.equal(W.startRedirect({ pathname: '/chart.html', search: '', hash: '' }, 'main'), '');
+  assert.equal(W.startsOnSecond({ pathname: '/chart.html', search: '', hash: '' }, 'pro'), true);
+  assert.equal(W.startsOnSecond({ pathname: '/chart', search: '', hash: '' }, 'pro'), true);
+  assert.equal(W.startsOnSecond({ pathname: '/chart.html', search: '?s=SPY', hash: '' }, 'pro'), false);
+  assert.equal(W.startsOnSecond({ pathname: '/chart.html', search: '', hash: '#x' }, 'pro'), false);
+  assert.equal(W.startsOnSecond({ pathname: '/chart-pro.html', search: '', hash: '' }, 'main'), false);
+  assert.equal(W.startsOnSecond({ pathname: '/chart.html', search: '', hash: '' }, 'main'), false);
 });
 
-test('opening a bare main chart after picking the second chart goes there; the second chart never jumps', () => {
+test('"Second chart" opens the second chart window over the main chart; inside it "Main chart" closes the window', () => {
+  // main chart with the VIP second chart window: no page change, the main chart stays loaded (desktop app home tab too)
+  let opened = 0, closed = 0;
+  const a = ctxFor('/chart.html', { jhSecondChart: { open() { opened++; }, close() { closed++; } } });
+  run('jh-chart-switch.js', a);
+  assert.equal(a.JHChartSwitch.go('pro'), 'window');
+  assert.equal(opened, 1);
+  assert.equal(a.location.href, '/chart.html');
+  // chart-pro inside that window: Main chart closes it
+  const parent = { jhSecondChart: { open() {}, close() { closed++; } } };
+  const b = ctxFor('/chart-pro.html', { parent });
+  run('jh-chart-switch.js', b);
+  assert.equal(b.JHChartSwitch.host(), parent);
+  assert.equal(b.JHChartSwitch.go('main'), 'close');
+  assert.equal(closed, 1);
+  // chart-pro on its own: Main chart goes to the main chart on the same symbol
+  const c = ctxFor('/chart-pro.html');
+  c.location.search = '?s=NVDA';
+  run('jh-chart-switch.js', c);
+  assert.equal(c.JHChartSwitch.host(), null);
+  assert.equal(c.JHChartSwitch.go('main'), 'go');
+  assert.equal(c.location.href, '/chart.html?s=NVDA');
+  assert.equal(c.JHChartSwitch.go('pro'), '');
+});
+
+test('nothing jumps to another page at load, whatever chart was picked', () => {
   const a = ctxFor('/chart.html'); a.__store['jh-chart-layout'] = 'pro';
   run('jh-chart-switch.js', a);
-  assert.equal(a.__replaced, '/chart-pro.html');
+  assert.equal(a.__replaced, undefined);
   const b = ctxFor('/chart-pro.html'); b.__store['jh-chart-layout'] = 'main';
   run('jh-chart-switch.js', b);
   assert.equal(b.__replaced, undefined);
@@ -178,6 +203,13 @@ test('picks load on the second chart through its own controller', () => {
   let opened = null; c.open = (u) => { opened = u; };
   c.jhGoSymbol('lib:coinmetrics/x', 'chart');
   assert.equal(opened, '/chart.html?s=lib%3Acoinmetrics%2Fx');
+  // inside the main chart's second chart window, it goes to the main chart underneath and the window closes
+  const got = []; let shut = 0;
+  const d = ctxFor('/chart-pro.html', { parent: { jhGoSymbol: (id, dest) => got.push(id + '>' + dest), jhSecondChart: { close() { shut++; } } } });
+  d.document.getElementById = () => null;
+  run('jh-chart-pro-search.js', d);
+  d.jhGoSymbol('lib:coinmetrics/x', 'chart');
+  assert.deepEqual(got, ['lib:coinmetrics/x>chart']); assert.equal(shut, 1);
 });
 
 test('every search tab has its own colour and badges take their category colour', () => {

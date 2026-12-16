@@ -50,6 +50,14 @@
     dest = dest || "chart";
     if (!canPro(id)) {
       if (dest === "add") { toast("That one lives on the main chart"); return false; }
+      /* inside the main chart's second chart window: show it on the main chart underneath */
+      try {
+        var P = root.parent;
+        if (P && P !== root && P.jhSecondChart && typeof P.jhGoSymbol === "function") {
+          P.jhGoSymbol(id, "chart"); P.jhSecondChart.close();
+          return true;
+        }
+      } catch (e) {}
       root.open(mainUrl(id), "_blank", "noopener");
       toast("Opened " + id + " on the main chart");
       return true;
