@@ -90,7 +90,7 @@ test('the short-menu layer sits on RS Line and comes off cleanly', () => {
   const RSL = require('./fixtures/chart-rs-line/pairs.json');
   for (const f of ['jh-chart-engine.js', 'chart.html']) {
     const raw = read(f);
-    assert.equal(sha(raw), MENU[f].after, f);
+    assert.equal(sha(ledger.peelProTools(raw, f)), MENU[f].after, f + ' under the pro chart tools layer');
     assert.equal(sha(ledger.peelTurnsMenu(raw, f)), MENU[f].before, f);
     assert.equal(MENU[f].before, RSL[f].after, f + ' sits on RS Line');
   }

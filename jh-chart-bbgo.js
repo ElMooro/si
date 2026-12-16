@@ -125,6 +125,8 @@
     { id: "ONH", n: "Overnight high / low", g: "Studies", ind: "onhl" },
     { id: "ADR", n: "ADR 20 expected range", g: "Studies", ind: "adr" },
     { id: "LRCH", n: "LinReg channel 2σ", g: "Studies", ind: "lrch" },
+    { id: "XRNG", n: "Expected range · volatility cone ±1σ / ±2σ ahead", g: "Studies", ind: "xrng" },
+    { id: "ANRT", n: "Analyst price target on the chart", g: "Studies", ind: "anrt" },
     { id: "EAVWAP", n: "AVWAP from last earnings", g: "Studies", ind: "eavwap" },
     { id: "GSESS", n: "Asia / London / NY sessions", g: "Studies", ind: "gsess" },
     { id: "SEP", n: "Session separators", g: "Studies", ind: "sep" },

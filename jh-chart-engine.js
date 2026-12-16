@@ -47,12 +47,12 @@
   var GROUPS = [
     {id:"cur",n:"Cursors",g:"+",tools:[["cursor","+","Cursor"],["cross","✚","Crosshair"],["eraser","⌫","Eraser"],["zoom","▣","Zoom"]]},
     {id:"tr",n:"Trend",g:"/",tools:[["trend","/","Trend Alt+T"],["ray","↗","Ray"],["infoline","ℹ","Info line"],["extended","↔","Extended"],["hline","—","Horiz Alt+H"],["hray","→","Horiz ray"],["vline","|","Vert Alt+V"],["crossline","+","Cross line"],["angle","∠","Trend angle"]]},
-    {id:"ch",n:"Channels",g:"//",tools:[["channel","//","Parallel"],["disjoint","⫽","Disjoint"],["flattop","⊏","Flat top/bottom"]]},
+    {id:"ch",n:"Channels",g:"//",tools:[["channel","//","Parallel"],["disjoint","⫽","Disjoint"],["flattop","⊏","Flat top/bottom"],["regtrend","R","Regression trend"]]},
     {id:"fk",n:"Pitchfork",g:"Ψ",tools:[["pitchfork","Ψ","Andrews"],["schiff","⋔","Schiff"]]},
     {id:"fib",n:"Fib / Gann",g:"Fib",tools:[["fib","Fib","Retracement Alt+F"],["fibext","Ext","Extension"],["fibfan","Fan","Fan"],["fibtz","TZ","Time zones"],["fibarc","Arc","Arcs"],["fibch","Ch","Channel"],["gannfan","G","Gann fan"],["gannbox","□","Gann box"]]},
     {id:"geo",n:"Shapes",g:"▢",tools:[["rect","▢","Rect"],["rrect","▭","Rotated rect"],["ellipse","◯","Ellipse"],["circle","○","Circle"],["triangle","△","Triangle"],["polyline","⌇","Polyline"],["arc","⌒","Arc"]]},
     {id:"ann",n:"Annotate",g:"T",tools:[["text","T","Text"],["callout","💬","Callout"],["pricelbl","P","Price label"],["note","N","Note"],["flag","⚑","Flag"],["arrow","→","Arrow"],["arrowmark","➤","Arrow marker"]]},
-    {id:"ms",n:"Measure",g:"Δ",tools:[["measure","Δ","Measure"],["prange","↕","Price range"],["drange","↔","Date range"],["longpos","L","Long position"],["shortpos","S","Short position"]]},
+    {id:"ms",n:"Measure",g:"Δ",tools:[["measure","Δ","Measure"],["prange","↕","Price range"],["drange","↔","Date range"],["longpos","L","Long position"],["shortpos","S","Short position"],["frvp","VP","Fixed range volume profile"]]},
     {id:"br",n:"Brush",g:"~",tools:[["brush","~","Brush"],["highlight","H","Highlighter"]]},
     {id:"pt",n:"Patterns",g:"X",tools:[["xabcd","X","XABCD"],["hs","HS","Head & Shoulders"],["elliott","E","Elliott impulse"],["gartley","Gart","Gartley"],["abcd","AB","ABCD"]]},
     {id:"ex",n:"Extras",g:"★",tools:[["avwap","VW","Anchored VWAP"],["cyclic","⊙","Cyclic lines"],["path","~","Path"],["curve","∽","Curve"],["buy","B","Buy"],["sell","S","Sell"],["fibwedge","W","Fib wedge"]]}
@@ -142,6 +142,8 @@
     {id:"onhl",n:"Overnight H/L",c:"#ff6d00",on:0,k:"onhl",cat:"Session"},
     {id:"adr",n:"ADR 20 range",c:"#089981",on:0,k:"adr",cat:"Levels"},
     {id:"lrch",n:"LinReg Channel 2σ",c:"#3949ab",on:0,k:"lrch",p:100,cat:"Channel"},
+    {id:"xrng",n:"Expected range (vol cone)",c:"#ffb300",on:0,k:"xrng",cat:"Channel"},
+    {id:"anrt",n:"Analyst price target",c:"#00e5ff",on:0,k:"anrt",cat:"Levels"},
     {id:"eavwap",n:"AVWAP from earnings",c:"#ab47bc",on:0,k:"eavwap",cat:"Volume"},
     {id:"gsess",n:"Asia / London / NY",c:"#2962ff",on:0,k:"gsess",cat:"Session"},
     {id:"sep",n:"Session separators",c:"#787b86",on:0,k:"sep",cat:"Session"},
@@ -5075,6 +5077,49 @@ else if(o.id==="rvol"){
     });
   }
 
+  /* 2026-12-16 pro tools: expected range (volatility cone) and analyst price target, drawn to the right of the last bar.
+     The math lives in jh-chart-protools.js (loaded on first use); the target comes from data/analyst-consensus.json. */
+  var proToolsLoading=false, proTgtDoc=null, proTgtLoading=false;
+  function loadProTools(){
+    if(window.JHProTools||proToolsLoading) return; proToolsLoading=true;
+    try{ var s=document.createElement("script"); s.src="/jh-chart-protools.js?v=20261216a"; s.onload=function(){ try{ drawSVG(); paintPat(); }catch(e){} }; s.onerror=function(){ proToolsLoading=false; }; document.head.appendChild(s); }catch(e){ proToolsLoading=false; }
+  }
+  function paintProTools(parts, w, h){
+    var PT=window.JHProTools; if(!PT){ loadProTools(); return; }
+    if(!lastBars||lastBars.length<2) return;
+    var ts=chart.timeScale(), n=lastBars.length-1, lastC=lastBars[n].close, xL=null;
+    try{ xL=ts.timeToCoordinate(lastBars[n].time); }catch(e){}
+    if(xL==null) return;
+    function xAt(k){ var x=null; try{ x=ts.logicalToCoordinate(n+k); }catch(e){} return x; }
+    function yAt(p){ var y=null; try{ y=mainSeries.priceToCoordinate(p); }catch(e){} return y; }
+    var xEnd=w; try{ var tw=ts.width(); if(tw>40) xEnd=tw; }catch(e){}
+    if(INDS.some(function(i){ return i.id==="xrng"&&i.on&&!i.hide; })){
+      var cn=PT.cone(lastBars, tf);
+      if(!cn){ parts.push(tx(Math.max(4,xL-260),24,"#ffb300",tf==="1d"||tf==="1w"||tf==="1M"?"Expected range: not enough bars yet":"Expected range: switch to day, week or month bars")); }
+      else {
+        ["2","1"].forEach(function(z){ var up=[], dn=[];
+          cn.path.forEach(function(p){ var x=xAt(p.k); if(x==null) return; var yu=yAt(p["up"+z]), yd=yAt(p["dn"+z]); if(yu!=null) up.push(x+" "+yu); if(yd!=null) dn.push(x+" "+yd); });
+          if(up.length>1&&dn.length>1) parts.push('<path d="M'+up.join(" L")+" L"+dn.reverse().join(" L")+' Z" fill="rgba(255,179,0,'+(z==="1"?".16":".07")+')" stroke="#ffb300" stroke-opacity="'+(z==="1"?".9":".45")+'" stroke-width="1" stroke-dasharray="'+(z==="1"?"":"4 3")+'"/>'); });
+        cn.marks.forEach(function(m){ var x=xAt(m.k); if(x==null||x>xEnd-4) return; parts.push(ln(x,yAt(m.up2)||0,x,yAt(m.dn2)||h,"rgba(255,179,0,.35)",1,"2 3"));
+          var lx=Math.min(x+4,xEnd-120), yu=yAt(m.up1), yd=yAt(m.dn1);
+          if(yu!=null) parts.push(tx(lx,yu-4,"#ffb300",m.label+" +1σ "+fmt(m.up1)));
+          if(yd!=null) parts.push(tx(lx,yd+12,"#ffb300","−1σ "+fmt(m.dn1)+" (±"+m.movePct1.toFixed(1)+"%)"));
+          if(m.inside1&&yd!=null) parts.push(tx(lx,yd+25,"rgba(255,179,0,.85)","ended inside "+m.inside1.pct+"% of "+m.inside1.n+" times"+(m.inside2?" · ±2σ "+m.inside2.pct+"%":""))); });
+        parts.push(tx(Math.max(4,xL-250),24,"#ffb300","Expected range · "+cn.annualVolPct.toFixed(1)+"% a year, from the last "+cn.window+" bars"));
+      }
+    }
+    if(INDS.some(function(i){ return i.id==="anrt"&&i.on&&!i.hide; })){
+      if(!proTgtDoc){
+        if(!proTgtLoading){ proTgtLoading=true; fetch("/data/analyst-consensus.json",{cache:"no-cache"}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ proTgtDoc=j||{}; proTgtLoading=false; try{ paintPat(); }catch(e){} }).catch(function(){ proTgtDoc={}; proTgtLoading=false; }); }
+      } else {
+        var tg=PT.target(proTgtDoc, active, lastC), yT=tg?yAt(tg.target):null;
+        if(!tg) parts.push(tx(Math.max(4,xL-250),40,"#00e5ff","Analyst target: no consensus target for "+String(active||"this name")));
+        else if(yT!=null){ parts.push(ln(xL,yAt(lastC)||yT,Math.min(xEnd,xL+120),yT,"#00e5ff",1,"3 3")); parts.push(ln(xL,yT,xEnd,yT,"#00e5ff",1.4,"6 4"));
+          parts.push(tx(Math.min(xL+8,xEnd-230),yT-5,"#00e5ff","Analyst target "+fmt(tg.target)+(tg.upsidePct!=null?" ("+(tg.upsidePct>=0?"+":"")+tg.upsidePct.toFixed(1)+"%)":"")+(tg.analysts?" · "+tg.analysts+" analysts":"")+(tg.rating?" · "+tg.rating:"")+(tg.asOf?" · "+tg.asOf:""))); }
+        else parts.push(tx(Math.max(4,xL-250),40,"#00e5ff","Analyst target "+fmt(tg.target)+" is off the visible price range"));
+      }
+    }
+  }
   function paintPat(){
     var svg=document.getElementById("patov");
     var pane=document.getElementById("chart");
@@ -5099,7 +5144,8 @@ else if(o.id==="rvol"){
     var sessOn=INDS.some(function(i){ return i.id==="sess"&&i.on&&!i.hide; });
     var gsessOn=INDS.some(function(i){ return i.id==="gsess"&&i.on&&!i.hide; });
     var sepOn=INDS.some(function(i){ return i.id==="sep"&&i.on&&!i.hide; });
-    if((!packs.length && !ichOn && !sessOn && !gsessOn && !sepOn) || !chart || !mainSeries){ svg.innerHTML=""; return; }
+    var proOn=INDS.some(function(i){ return (i.id==="xrng"||i.id==="anrt")&&i.on&&!i.hide; });
+    if((!packs.length && !ichOn && !sessOn && !gsessOn && !sepOn && !proOn) || !chart || !mainSeries){ svg.innerHTML=""; return; }
     var box=document.getElementById("chart");
     var w=box?box.clientWidth:0, h=box?box.clientHeight:0;
     svg.setAttribute("viewBox","0 0 "+w+" "+h); svg.setAttribute("width",w); svg.setAttribute("height",h);
@@ -5108,6 +5154,7 @@ else if(o.id==="rvol"){
     if(sepOn && lastSeps) paintSeps(parts, h, lastSeps);
     if(sessOn) paintSessionShade(parts, h);
     if(ichOn) paintIchCloud(parts);
+    if(proOn) paintProTools(parts, w, h);
     packs.forEach(function(pack){
       (pack.zones||[]).forEach(function(z){
         a=xy(z.t0, z.hi); b=xy(z.t1, z.lo);
@@ -5963,6 +6010,32 @@ else if(o.id==="rvol"){
         parts.push('<path d="'+pth2+'" fill="'+c+'14" stroke="'+c+'" stroke-width="'+sw+'"/>');
         var lb3=k==="gartley"?["X","A","B","C","D"]:["A","B","C","D"];
         pts.forEach(function(p,ii){ parts.push(tx(p.x+4,p.y-4,c,lb3[ii]||"")); });
+      }
+      else if((k==="frvp"||k==="regtrend") && pts.length>=2 && lastBars.length && mainSeries){ /* 2026-12-16 pro tools, math in jh-chart-protools.js */
+        var PTd=window.JHProTools; if(!PTd){ loadProTools(); }
+        else if(k==="frvp"){
+          var vp=PTd.volProfile(lastBars, d.points[0].time, d.points[1].time, 24), vxL=Math.min(pts[0].x,pts[1].x), vxR=Math.max(pts[0].x,pts[1].x), vW=Math.max(40,(vxR-vxL)*0.45);
+          if(!vp){ parts.push(tx(vxL+4,pts[0].y-6,c,"No volume in this range")); }
+          else {
+            var yVah=mainSeries.priceToCoordinate(vp.vah), yVal=mainSeries.priceToCoordinate(vp.val), yPoc=mainSeries.priceToCoordinate(vp.poc);
+            if(yVah!=null&&yVal!=null) parts.push('<rect x="'+vxL+'" y="'+Math.min(yVah,yVal)+'" width="'+Math.max(1,vxR-vxL)+'" height="'+Math.abs(yVal-yVah)+'" fill="rgba(41,98,255,.07)" stroke="none"/>');
+            vp.bins.forEach(function(bn){ var yA=mainSeries.priceToCoordinate(bn.hi), yB=mainSeries.priceToCoordinate(bn.lo); if(yA==null||yB==null||!(bn.vol>0)) return;
+              var hh=Math.max(1,Math.abs(yB-yA)-1), y0=Math.min(yA,yB)+0.5, wu=vW*bn.w*(bn.up/bn.vol), wd=vW*bn.w*(bn.down/bn.vol), inVa=bn.lo>=vp.val-1e-9&&bn.hi<=vp.vah+1e-9;
+              parts.push('<rect x="'+vxL+'" y="'+y0+'" width="'+wu+'" height="'+hh+'" fill="'+UP+'" fill-opacity="'+(inVa?0.55:0.28)+'"/>');
+              parts.push('<rect x="'+(vxL+wu)+'" y="'+y0+'" width="'+wd+'" height="'+hh+'" fill="'+DN+'" fill-opacity="'+(inVa?0.55:0.28)+'"/>'); });
+            if(yPoc!=null){ parts.push(ln(vxL,yPoc,vxR,yPoc,"#ff9800",1.6)); parts.push(tx(vxL+4,yPoc-4,"#ff9800","POC "+fmt(vp.poc))); }
+            if(yVah!=null) parts.push(ln(vxL,yVah,vxR,yVah,c,1,"4 3")); if(yVal!=null) parts.push(ln(vxL,yVal,vxR,yVal,c,1,"4 3"));
+            if(yVah!=null) parts.push(tx(vxR-150,yVah-4,c,"VAH "+fmt(vp.vah)+" · "+vp.vaPct+"% value area")); if(yVal!=null) parts.push(tx(vxR-90,yVal+12,c,"VAL "+fmt(vp.val)));
+          }
+        }
+        else {
+          var rg=PTd.regTrend(lastBars, d.points[0].time, d.points[1].time);
+          if(!rg){ parts.push(tx(pts[0].x+4,pts[0].y-6,c,"Need 3 bars or more")); }
+          else rg.lines.forEach(function(L){ var qa=xy(rg.t0,L.p0), qb=xy(rg.t1,L.p1); if(!qa||!qb) return;
+            parts.push(ln(qa.x,qa.y,qb.x,qb.y,c,L.k===0?sw:1,Math.abs(L.k)===1?"5 4":""));
+            if(L.k===0) parts.push(tx(qb.x+4,qb.y-4,c,"r "+rg.r.toFixed(2)+" · "+(rg.changePct>=0?"+":"")+rg.changePct.toFixed(1)+"% · "+rg.bars+" bars"));
+            else if(Math.abs(L.k)===2) parts.push(tx(qb.x+4,qb.y+4,c,(L.k>0?"+":"−")+"2σ")); });
+        }
       }
       else if(k==="avwap" && pts[0] && lastBars.length){
         var from=d.points[0].time, sl=lastBars.filter(function(b){return b.time>=from;}), av=vwap(sl);
@@ -7763,6 +7836,10 @@ else if(o.id==="rvol"){
       row("macd","MACD")+
       row("rsi","RSI")+
       row("fibauto","Fibonacci Retracement")+
+      "<div class=lab>PRO CHART TOOLS</div>"+
+      row("xrng","Expected range (volatility cone)")+
+      row("anrt","Analyst price target")+
+      "<div class=lab style='white-space:normal;text-transform:none;letter-spacing:0;line-height:1.35'>Drawing tools: Regression trend (Channels) and Fixed range volume profile (Measure) on the left bar.</div>"+
       "<div class=lab>MOVING AVERAGES</div>"+
       row("sma9","SMA 9")+row("sma20","SMA 20")+row("sma50","SMA 50")+row("sma100","SMA 100")+row("sma200","SMA 200")+
       row("ema9","EMA 9")+row("ema21","EMA 21")+row("ema50","EMA 50")+row("ema200","EMA 200")+
