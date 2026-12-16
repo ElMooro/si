@@ -427,9 +427,12 @@ body.side-collapsed #sidebar .sr { display: none; }
 .rob .re { width: 3px; height: 10px; top: -1px; margin-left: -1.5px; border-radius: 1px; background: #f6ae2d; }
 
 /* Watch: red flash for stress (Khalid, 2026-12-13). WATCH and above flash red, faster at each band. */
-@keyframes wpulse { 0%, 100% { background: rgba(239,68,68,.06); box-shadow: inset 3px 0 0 #b91c1c; } 50% { background: rgba(239,68,68,.30); box-shadow: inset 3px 0 0 #ff4d4d, 0 0 10px rgba(255,77,77,.45); } }
-.wflash { animation: wpulse 1.6s ease-in-out infinite; }
-.wflash.wf2 { animation-duration: 1.1s; } .wflash.wf3 { animation-duration: .7s; } .wflash.wf4 { animation-duration: .4s; }
+/* Flashing red rows: the glow sits on a layer of its own and only its opacity moves, so the GPU fades it and the menu
+   and the moving bottom ticker are not repainted every frame (repainting them starved the app on slower PCs). */
+@keyframes wpulse { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.wflash { position: relative; isolation: isolate; background: rgba(239,68,68,.06); box-shadow: inset 3px 0 0 #b91c1c; }
+.wflash::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: rgba(239,68,68,.30); box-shadow: inset 3px 0 0 #ff4d4d, 0 0 10px rgba(255,77,77,.45); opacity: 0; will-change: opacity; animation: wpulse 1.6s ease-in-out infinite; }
+.wflash.wf2::after { animation-duration: 1.1s; } .wflash.wf3::after { animation-duration: .7s; } .wflash.wf4::after { animation-duration: .4s; }
 .mkh.mkfl .mkv, .mkh.mkfl b { color: #ff8a8a; }
 .wr.wflash i { background: #ff4d4d; } .wr.wflash .wv { color: #ff8a8a; }
 .cr { display: block; width: 100%; padding: 2px 8px 6px 12px; border-radius: 6px; text-align: left; }
@@ -440,7 +443,7 @@ body.side-collapsed #sidebar .sr { display: none; }
 .crap { font-variant-numeric: tabular-nums; color: var(--tx); font-weight: 600; }
 .crab { font-size: 10px; letter-spacing: .4px; color: #86efac; min-width: 62px; text-align: right; }
 .cra.wflash .crap, .cra.wflash .crab, .cra.wflash .cran { color: #ffb3b3; } .cra.wflash .crab { font-weight: 700; }
-@media (prefers-reduced-motion: reduce) { .wflash { animation: none; background: rgba(239,68,68,.22); box-shadow: inset 3px 0 0 #ff4d4d; } }
+@media (prefers-reduced-motion: reduce) { .wflash::after { animation: none; opacity: .6; } }
 
 /* Alarms: four blocks that flash red from WATCH up (wflash speeds), each with why lines and its parts. */
 .al { display: block; width: 100%; padding: 6px 8px 6px 12px; margin: 2px 0; border-radius: 6px; text-align: left; border-left: 3px solid #22c55e; }

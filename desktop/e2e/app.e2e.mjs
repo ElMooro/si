@@ -55,9 +55,12 @@ setTimeout(() => {
 }, limitMin * 60000);
 const T = (fn, arg) => app.evaluate(({}, [src, a]) => eval(src)(global.jhTest, a), [fn.toString(), arg]);
 const shot = async (name, b64) => { if (b64) fs.writeFileSync(path.join(out, name + '.png'), Buffer.from(b64, 'base64')); };
+// Set once the app window is found: waits until the menu answers again after a picture (and logs how long it was busy).
+let afterShot = null;
 const windowShot = async (name) => {
   await shot(name, await T((t) => t.captureWindow()));
   await shot(name + '-page', await T((t) => { const s = t.tabs(); return t.capture(s.active); }));
+  if (afterShot) await afterShot(name);
 };
 const chartJs = (js) => T((t, src) => t.execInTab('chart', src), js);
 const pageByUrl = async (re) => until(async () => app.windows().find(p => re.test(p.url())), 20000);
@@ -65,6 +68,17 @@ const pageByUrl = async (re) => until(async () => app.windows().find(p => re.tes
 try {
   const shell = await pageByUrl(/shell\.html/);
   check('app window opened', !!shell);
+  // How long the menu's page is kept busy (long tasks over 50 ms), so a stall shows its cause in the log.
+  await shell.evaluate(() => {
+    window.__jhLong = { n: 0, ms: 0, max: 0 };
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { const w = window.__jhLong; w.n++; w.ms += e.duration; if (e.duration > w.max) w.max = Math.round(e.duration); } }).observe({ type: 'longtask', buffered: true }); } catch (e) { /* no long task timing */ }
+  }).catch(() => {});
+  afterShot = async (name) => {
+    const t0 = Date.now();
+    const ok = await Promise.race([shell.evaluate(() => new Promise((r) => requestAnimationFrame(() => r(window.__jhLong || 1)))).catch(() => null), sleep(60000).then(() => null)]);
+    const ms = Date.now() - t0;
+    if (ms > 3000 || !ok) console.log(`menu busy ${ms} ms after picture ${name}`, JSON.stringify(ok));
+  };
   const secs = await until(() => shell.locator('#side-scroll .sec').count(), 20000);
   check('menu has its sections', secs >= 8, secs);
   // Watch shows once its first readings arrive, so wait for it before reading the order.
@@ -983,6 +997,7 @@ try {
       workspaces: (await T((t) => t.prefs())).workspaces,
       sections: await (app.windows().find(p => /shell\.html/.test(p.url())) || { evaluate: async () => null }).evaluate(() => [...document.querySelectorAll('#side-scroll .sec')].map(x => x.dataset.sec)),
       tabs: (await T((t) => t.tabs())).tabs.map(t => [t.symbol || '', t.url, t.loading ? 'loading' : '']),
+      menuLongTasks: await Promise.race([(app.windows().find(p => /shell\.html/.test(p.url())) || { evaluate: async () => null }).evaluate(() => window.__jhLong || null).catch(() => 'no answer'), sleep(20000).then(() => 'no answer in 20 s')]),
     };
     console.log('crash state ' + JSON.stringify(report.crash).slice(0, 3000));
     await windowShot('zz-crash');
