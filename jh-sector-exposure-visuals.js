@@ -209,8 +209,12 @@
   }
 
   function drawMonths() {
-    var cv = $('sx-mon'), months = D.months, rows = D.rows.slice(1), cw = 3, rh = 22, L = 96, T = 18;
-    var W = L + months.length * cw + 4, H = T + rows.length * rh + 4, dpr = root.devicePixelRatio || 1;
+    var cv = $('sx-mon'), months = D.months, rows = D.rows.slice(1), rh = 22, L = 0, T = 18, lab = $('sx-mon-lab'), wrap = $('sx-mon-wrap');
+    if (lab) lab.innerHTML = '<i style="height:' + T + 'px"></i>' + rows.map(function (r) { return '<b style="height:' + rh + 'px" title="' + esc(r.n) + '">' + esc(r.s) + '</b>'; }).join('');
+    var room = wrap && wrap.clientWidth ? wrap.clientWidth - (lab && lab.offsetWidth ? lab.offsetWidth : 0) - 6 : 0;
+    var cw = room > 0 ? Math.max(1.6, room / months.length) : 3;
+    if (!lab) L = 96;
+    var W = Math.ceil(L + months.length * cw + 4), H = T + rows.length * rh + 4, dpr = root.devicePixelRatio || 1;
     cv.width = W * dpr; cv.height = H * dpr; cv.style.width = W + 'px'; cv.style.height = H + 'px';
     var c = cv.getContext('2d'); if (!c) return; c.scale(dpr, dpr); c.clearRect(0, 0, W, H);
     c.font = '11px system-ui'; c.fillStyle = '#aeb7c4';
@@ -218,8 +222,8 @@
     var span = S.mmode === 'r12' ? 30 : 20;
     rows.forEach(function (r, j) {
       var ser = monthSeries(D, r.s, S.mmode);
-      c.fillStyle = '#d6dce5'; c.font = '600 12px system-ui'; c.fillText(r.s, 4, T + j * rh + 15);
-      ser.forEach(function (v, i) { c.fillStyle = heat(v, span); c.fillRect(L + i * cw, T + j * rh, cw, rh - 3); });
+      if (!lab) { c.fillStyle = '#d6dce5'; c.font = '600 12px system-ui'; c.fillText(r.s, 4, T + j * rh + 15); }
+      ser.forEach(function (v, i) { c.fillStyle = heat(v, span); c.fillRect(L + i * cw, T + j * rh, Math.ceil(cw), rh - 3); });
       if (S.mmode === 'x12') (r.flips || []).forEach(function (f) { var i = months.indexOf(f[0]); if (i < 0) return; c.fillStyle = f[1] === 'up' ? '#ffffff' : '#000000'; c.fillRect(L + i * cw, T + j * rh + rh - 6, cw, 3); });
     });
     cv.onmousemove = function (e) {
@@ -229,7 +233,7 @@
       var v = monthSeries(D, rows[j].s, S.mmode)[i], d = months[i];
       tip.textContent = rows[j].n + ', ' + MON[+d.slice(5) - 1] + ' ' + d.slice(0, 4) + ': ' + (S.mmode === 'r12' ? fp(v) + ' over 12 months' : S.mmode === 'chg' ? fx(v) + ' pts vs a year before' : fx(v) + ' pts vs the S&P 500 over 12 months');
     };
-    var wrap = $('sx-mon-wrap'); if (wrap && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = wrap.scrollWidth;
+    if (wrap && wrap.scrollWidth > wrap.clientWidth) wrap.scrollLeft = wrap.scrollWidth;
     var note = { x12: 'Each cell: the sector\'s 12-month change minus the S&P 500\'s. Green = ahead, red = behind. White ticks mark a turn to ahead, black ticks a turn to behind.', r12: 'Each cell: the sector\'s own 12-month change.', chg: 'Each cell: the 12-month lead now minus a year before. Bright green turning to red (or back) flags a reversal.' };
     $('sx-mon-note').textContent = note[S.mmode];
   }
@@ -309,6 +313,7 @@
     '#sx svg{margin:6px 0;background:#000}#sx canvas{display:block}#sx .sx-tip{min-height:22px;color:#c8d0db;font-size:13px}#sx select{width:auto;min-height:36px;padding:4px 8px}' +
     '#sx .sx-bar{display:grid;grid-template-columns:minmax(0,190px) 1fr 110px;gap:8px;align-items:center;font-size:13px;margin:3px 0}#sx .sx-bar i{position:relative;height:14px;background:#0d0f13;border-radius:3px}#sx .sx-bar em{position:absolute;top:0;bottom:0;border-radius:3px}#sx .sx-bar b{text-align:right}' +
     '#sx .sx-two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}' +
+    '#sx .sx-monw{display:flex;align-items:flex-start}#sx .sx-monl{position:sticky;left:0;z-index:2;background:#000;flex:none;padding-right:6px}#sx .sx-monl i,#sx .sx-monl b{display:block;font-size:12px;line-height:19px;color:#d6dce5;font-weight:600}#sx .sx-monw canvas{flex:none}' +
     '@media(max-width:820px){#sx .sx-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#sx .sx-two{grid-template-columns:minmax(0,1fr)}#sx .sx-bar{grid-template-columns:minmax(0,110px) 1fr 84px}}';
 
   function shell(host) {
@@ -317,7 +322,7 @@
       '<h3>Where the S&amp;P 500\'s money sits</h3>' + chips('tm', WIN, S.tmWin, WS) + '<p class="sx-mut" id="sx-tm-head"></p><div class="sx-tm" id="sx-tm"></div>' +
       '<h3>Rotation: who is leading, weakening, lagging, improving</h3><div class="sx-wrap" id="sx-rot"></div><p class="sx-mut">Each tail is the last 10 weeks; the dot is this week. Sectors usually move clockwise: improving, leading, weakening, lagging.</p>' +
       '<h3>Years since 1996</h3>' + chips('ym', ['r', 'x', 'c', 'k'], S.ymode, { r: 'Return', x: 'Vs S&P 500', c: 'Change on a year', k: 'Rank' }) + '<div class="sx-wrap" id="sx-years"></div><p class="sx-mut" id="sx-years-note"></p>' +
-      '<h3>12-month lead over the S&amp;P 500, month by month since 1996</h3>' + chips('mm', ['x12', 'chg', 'r12'], S.mmode, { x12: 'Lead vs S&P 500', chg: 'Change on a year', r12: '12-month return' }) + '<div class="sx-wrap" id="sx-mon-wrap"><canvas id="sx-mon" aria-label="Monthly 12-month lead heat map"></canvas></div><p class="sx-tip" id="sx-mon-tip"></p><p class="sx-mut" id="sx-mon-note"></p>' +
+      '<h3>12-month lead over the S&amp;P 500, month by month since 1996</h3>' + chips('mm', ['x12', 'chg', 'r12'], S.mmode, { x12: 'Lead vs S&P 500', chg: 'Change on a year', r12: '12-month return' }) + '<div class="sx-wrap sx-monw" id="sx-mon-wrap"><div class="sx-monl" id="sx-mon-lab"></div><canvas id="sx-mon" aria-label="Monthly 12-month lead heat map"></canvas></div><p class="sx-tip" id="sx-mon-tip"></p><p class="sx-mut" id="sx-mon-note"></p>' +
       '<h3>Sector against the S&amp;P 500</h3><label class="sx-mut">Sector <select id="sx-rs-pick"></select></label>' + chips('rsr', ['1y', '5y', 'max'], S.rsr, { '1y': '1 year', '5y': '5 years', max: 'Since 1996' }) + '<p id="sx-rs-head"></p><div class="sx-wrap" id="sx-rs"></div>' +
       '<h3>How sectors move together</h3><div class="sx-two"><div><div class="sx-wrap" id="sx-corr"></div><p class="sx-mut" id="sx-corr-note"></p></div><div class="sx-wrap" id="sx-risk"></div></div>' +
       '<h3>Your exposure</h3><div id="sx-exp"></div>' +
@@ -346,7 +351,7 @@
   }
 
   function start() {
-    var host = document.getElementById('sx'); if (!host) return;
+    var host = document.getElementById('sx'); if (!host) return; host.setAttribute('data-jh-own-order', '1');
     if (!document.getElementById('sx-css')) { var st = document.createElement('style'); st.id = 'sx-css'; st.textContent = CSS + 'html,body{background:#000!important}'; document.head.appendChild(st); }
     shell(host); bind(host);
     gj(DOC).then(function (d) {

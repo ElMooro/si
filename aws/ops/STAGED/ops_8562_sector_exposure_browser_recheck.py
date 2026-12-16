@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ops 8562 - browser recheck of the sector exposure heat maps on sector-tilt.html after the black background fix
+"""ops 8562 - browser recheck (also: month map labels stay in view, S&P 500 row under each header) of the sector exposure heat maps on sector-tilt.html after the black background fix
 (ops 8561 ran the engine and passed every check except html background rgb(11, 12, 14) from the design kit).
 Read-only: desktop and phone, screenshots in the report (SHOT blocks).
 """
@@ -35,6 +35,8 @@ LOOK = """() => { const n = s => document.querySelectorAll(s).length;
     mon: cv ? cv.width : 0, rs: n('#sx-rs svg path'), corr: n('#sx-corr td'), risk: n('#sx-risk tr'), exp: (t('sx-exp') || '').slice(0, 300),
     oldSection: n('[data-sector-research="tilt"] table'),
     bg: getComputedStyle(document.body).backgroundColor, htmlBg: getComputedStyle(document.documentElement).backgroundColor,
+    bAt: ['#sx-grid', '#sx-years'].map(s => { const tr = [].slice.call(document.querySelectorAll(s + ' tr')); return tr.findIndex(x => x.classList.contains('sx-b')); }),
+    monLab: n('#sx-mon-lab b'), monLabSeen: (() => { const l = document.querySelector('#sx-mon-lab'); if (!l) return 0; const b = l.getBoundingClientRect(), w = document.getElementById('sx-mon-wrap').getBoundingClientRect(); return b.left >= w.left - 1 && b.width > 20 ? 1 : 0; })(),
     wide: document.documentElement.scrollWidth - document.documentElement.clientWidth }; }"""
 
 
@@ -68,7 +70,7 @@ def main():
                 html = fetch(BASE + "/sector-tilt.html?t=%d" % (time.time() * 1000))
                 m = re.search(r'src="(/jh-sector-exposure-visuals\.js[^"]*)"', html)
                 js = fetch(BASE + (m.group(1) if m else "/jh-sector-exposure-visuals.js") + ("&" if m and "?" in m.group(1) else "?") + "t=%d" % (time.time() * 1000))
-                if 'id="sx"' in html and "JHSectorExposure" in js and "#000!important" in js:
+                if 'id="sx"' in html and "JHSectorExposure" in js and "#000!important" in js and "sx-mon-lab" in js:
                     page_ok = True
                     break
             except Exception:  # noqa: BLE001
@@ -117,6 +119,8 @@ def main():
                       and (x.get("rs") or 0) >= 1 and (x.get("corr") or 0) >= 100 and (x.get("tiles") or 0) >= 8,
                       "%s: grid, treemap, rotation, years since 1996, month map, RS chart, correlation, tiles all drawn" % label)
                 check(x.get("bg") in ("rgb(0, 0, 0)", "rgba(0, 0, 0, 0)") and x.get("htmlBg") == "rgb(0, 0, 0)", "%s: black background (%s / %s)" % (label, x.get("bg"), x.get("htmlBg")))
+                check(x.get("bAt") == [1, 1], "%s: the S&P 500 row sits right under the header in the grid and the years map (%s)" % (label, x.get("bAt")))
+                check(x.get("monLab") == 11 and x.get("monLabSeen") == 1, "%s: the month map names every sector at the left (%s labels)" % (label, x.get("monLab")))
                 check((x.get("wide") or 0) <= 0, "%s: nothing off the side (%s px)" % (label, x.get("wide")))
                 if label == "desktop":
                     snap(page, "01-desktop-top", "#sx")
@@ -145,6 +149,7 @@ def main():
                     snap(page, "23-phone-treemap", "#sx-tm-head", quality=50)
                     snap(page, "24-phone-rotation", "#sx-rot", quality=50)
                     snap(page, "25-phone-years", "#sx-years", quality=50)
+                    snap(page, "26-phone-months", "#sx-mon-wrap", quality=50)
                 check(not errs, "%s: no script error%s" % (label, (": " + "; ".join(errs[:3])) if errs else ""))
                 ctx.close()
             browser.close()
