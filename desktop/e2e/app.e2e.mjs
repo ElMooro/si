@@ -201,6 +201,13 @@ try {
   await pal.keyboard.press('Enter');
   const src2 = await until(overlay, 30000);
   check('Enter opens the found desk inside the chart', !!src2 && src2.includes(target.href.split('?')[0]), src2);
+  // Liquidity desk (Khalid 2026-12-16: "implement visuals for easy data processing and analysis"): the new read, heat map
+  // and charts at the top of liquidity.html draw inside the app too.
+  if (target === desks.get('liquidity')) {
+    const lq = await until(() => chartJs("(function(){var f=document.querySelector('#ws-overlay iframe');var d=null;try{d=f&&f.contentDocument}catch(e){}var h=d&&d.getElementById('liquidity-visuals');if(!h||!h.querySelector('#lqv-main canvas'))return '';return JSON.stringify({word:(h.querySelector('.lqv-word')||{}).textContent||'',heatRows:h.querySelectorAll('.lqv-heat tbody tr').length,canvases:h.querySelectorAll('canvas').length})})()"), 60000, 1000);
+    check('the Liquidity desk draws its read, heat map and charts inside the app', !!lq, lq);
+    await windowShot('03b-liquidity-desk');
+  }
   check('search box closes after opening', !(await T((t) => t.paletteOpen())));
   await closeDesk();
 
