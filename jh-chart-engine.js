@@ -827,6 +827,12 @@
     }
     return true;
   }
+  /* 2026-12-16 (ops 8098): a stock trades one 12h bar a session, so its 12h (and, with no extended hours, 4h) bars are spaced like daily
+     bars and the spacing test above refused them whenever the data proxy answered from FMP: the view stayed on the previous interval.
+     The proxy's /ohlc names the span and size it built; bars it says are hourly, at most a weekend apart, are the asked bars. */
+  function provenIntraday(raw, ws, url, d){
+    return !!(raw && ws && ws.span!=="day" && String(url||"").indexOf(PROXY+"/ohlc?")===0 && raw.span===ws.span && Number(raw.mult)===ws.mult && medianGap(d)>0 && medianGap(d)<=4*86400);
+  }
   function resampleToTf(d, tfId){
     var scalar=!!(d&&d.length&&d.every(function(b){return Array.isArray(b.observation_ordinals);}));
     if(!d || (d.length<2&&!scalar)) return d||[];
@@ -2643,7 +2649,7 @@
           }
           d=resampleToTf(d, tfId);
           if(d.length<2) continue;
-          if(!barsFitTf(d, tfId)) continue;
+          if(!barsFitTf(d, tfId) && !provenIntraday(raw, ws, urls[i], d)) continue;
           if(looksCloseOnly(d)) d=fillCandleBodies(d);
           if(d.length<8) continue;
           if(!quiet) lastSource=src;
