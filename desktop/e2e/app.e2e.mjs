@@ -137,6 +137,21 @@ try {
     await chartJs("(function(){var x=document.querySelector(\".osc[data-oid='rsl'] [data-act=x]\");if(x)x.click();return 1})()");
   }
 
+  // ---- Top / Bottom / Reversal (Khalid, 2026-12-16): three buttons after Indicators; each opens its tested studies, "Turn all on" draws them ----
+  {
+    const order = await until(() => chartJs("(function(){var i=document.getElementById('btn-ind');if(!i)return '';var k=[].slice.call(i.parentElement.children).map(function(e){return e.id}).filter(function(x){return /^btn-(ind|ttop|tbot|trev)$/.test(x)});return k.join(',')})()"), 120000, 1000);
+    check('Top, Bottom and Reversal sit right after Indicators', order === 'btn-ind,btn-ttop,btn-tbot,btn-trev', order);
+    const menu = await until(() => chartJs("(function(){var m=document.getElementById('menu');if(!(m&&m.className.indexOf('on')>=0&&m.querySelector(\"[data-turnmenu='bottom']\"))){var b=document.getElementById('btn-tbot');if(b)b.click();m=document.getElementById('menu');}if(!m||!m.querySelector(\"[data-turnmenu='bottom']\"))return '';var rows=[].slice.call(m.querySelectorAll('[data-tog]')).map(function(x){return x.textContent.trim()}).filter(function(t){return /% right/.test(t)});return rows.length?JSON.stringify({rows:rows,search:!!m.querySelector('#jh-indq')}):''})()"), 60000, 1500);
+    const mv = menu ? JSON.parse(menu) : null;
+    check('Bottom menu lists the tested studies with hit rates', !!mv && mv.rows.length >= 3 && !mv.search, mv);
+    await chartJs("(function(){var a=document.querySelector('#menu [data-turnall]');if(a)a.click();return 1})()");
+    const leg = await until(() => chartJs("(function(){var t=document.body.innerText||'';return /Follow-through day \\(\\d+% right/.test(t)?'yes':''})()"), 60000, 1000);
+    check('Turn all on puts the bottom studies on the chart', leg === 'yes', leg);
+    await sleep(4000);
+    await windowShot('01e-top-bottom-reversal');
+    await chartJs("(function(){var m=document.getElementById('menu');if(!(m&&m.querySelector('[data-turnoff]'))){var b=document.getElementById('btn-tbot');if(b)b.click();}var o=document.querySelector('#menu [data-turnoff]');if(o)o.click();var b2=document.getElementById('btn-tbot');if(b2)b2.click();return 1})()");
+  }
+
   const ua = await T((t) => t.userAgent());
   check('sign-in friendly user agent (no Electron)', !/Electron|JustHodl/.test(ua), ua);
 
