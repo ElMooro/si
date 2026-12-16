@@ -6322,6 +6322,13 @@
    "sha256": "16d6cd6b4eff8464f28fb5264a96ec1931a78c6b758c119caece22114394791b",
    "status": "success"
   },
+  "aws/ops/pending/ops_8261_liquidity_history_first_run.py": {
+   "commit": "4ce9f6d94f28336bc0b304bf30cdaa671a368073",
+   "recorded_at": "2026-12-16T05:27:10Z",
+   "run_id": "49725448474",
+   "sha256": "c4998520bf46b78d1f560b938dd4ee7385276f669a0598c8198a6c2ac2a012a9",
+   "status": "success"
+  },
   "aws/ops/pending/ops_8300_crisis_plumbing_probe.py": {
    "commit": "62b3754bce2bb921454d4506b28475e201d189fb",
    "recorded_at": "2026-12-16T05:18:35Z",
