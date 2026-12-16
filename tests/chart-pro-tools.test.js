@@ -70,7 +70,8 @@ test('the engine draws the four tools and lists them; chart.html asks for the ne
   assert.ok(e.includes('["regtrend","R","Regression trend"]') && e.includes('["frvp","VP","Fixed range volume profile"]'));
   assert.ok(e.includes('{id:"xrng"') && e.includes('{id:"anrt"') && e.includes('function paintProTools('));
   assert.ok(e.includes('row("xrng","Expected range (volatility cone)")') && e.includes('/data/analyst-consensus.json'));
-  assert.ok(read('chart.html').includes('&ptl=20261216&'));
+  assert.ok(read('chart.html').includes('&ptl=20261216b&'));
+  assert.ok(e.includes('function proSnapPts(') && e.includes('clip-path="url(#jhProClip)"') && e.includes('ts.scrollToPosition(want,false)'), 'clicks past the last bar snap to it; the cone gets room and stays off the price axis');
 });
 
 test('the pro tools layer sits on the short Top / Bottom / Reversal menus and comes off cleanly', () => {

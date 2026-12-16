@@ -5084,6 +5084,15 @@ else if(o.id==="rvol"){
     if(window.JHProTools||proToolsLoading) return; proToolsLoading=true;
     try{ var s=document.createElement("script"); s.src="/jh-chart-protools.js?v=20261216a"; s.onload=function(){ try{ drawSVG(); paintPat(); }catch(e){} }; s.onerror=function(){ proToolsLoading=false; }; document.head.appendChild(s); }catch(e){ proToolsLoading=false; }
   }
+  function proSnapPts(points){ /* nearest bar time for each point, so a click past the last bar still counts */
+    var a=lastBars||[], out={pts:[],t:[]}; if(!a.length) return out;
+    (points||[]).slice(0,2).forEach(function(p){ if(!p) return; var t=Number(p.time), lo=0, hi=a.length-1;
+      if(!isFinite(t)||t>=a[hi].time) t=a[hi].time; else if(t<=a[0].time) t=a[0].time;
+      else { while(hi-lo>1){ var mid=(lo+hi)>>1; if(a[mid].time<=t) lo=mid; else hi=mid; } t=(t-a[lo].time<=a[hi].time-t)?a[lo].time:a[hi].time; }
+      var q=xy(t,p.price); if(q){ out.pts.push(q); out.t.push(t); } });
+    return out;
+  }
+  var proConeFit=null;
   function paintProTools(parts, w, h){
     var PT=window.JHProTools; if(!PT){ loadProTools(); return; }
     if(!lastBars||lastBars.length<2) return;
@@ -5097,9 +5106,14 @@ else if(o.id==="rvol"){
       var cn=PT.cone(lastBars, tf);
       if(!cn){ parts.push(tx(Math.max(4,xL-260),24,"#ffb300",tf==="1d"||tf==="1w"||tf==="1M"?"Expected range: not enough bars yet":"Expected range: switch to day, week or month bars")); }
       else {
+        var fitKey=String(active)+"|"+tf; if(proConeFit!==fitKey){ proConeFit=fitKey; /* make room on the right for the cone once per symbol and bar size */
+          var vr=null, cur=0; try{ vr=ts.getVisibleLogicalRange(); cur=ts.scrollPosition(); }catch(e){}
+          var mk0=cn.marks[0].k, mkN=cn.marks[cn.marks.length-1].k, want=((vr&&vr.to-vr.from>mkN*4)?mkN:mk0)+6;
+          if(!(cur>=want)) setTimeout(function(){ try{ ts.scrollToPosition(want,false); }catch(e){} },0); }
+        parts.push('<clipPath id="jhProClip"><rect x="0" y="0" width="'+Math.max(1,xEnd)+'" height="'+h+'"/></clipPath>');
         ["2","1"].forEach(function(z){ var up=[], dn=[];
           cn.path.forEach(function(p){ var x=xAt(p.k); if(x==null) return; var yu=yAt(p["up"+z]), yd=yAt(p["dn"+z]); if(yu!=null) up.push(x+" "+yu); if(yd!=null) dn.push(x+" "+yd); });
-          if(up.length>1&&dn.length>1) parts.push('<path d="M'+up.join(" L")+" L"+dn.reverse().join(" L")+' Z" fill="rgba(255,179,0,'+(z==="1"?".16":".07")+')" stroke="#ffb300" stroke-opacity="'+(z==="1"?".9":".45")+'" stroke-width="1" stroke-dasharray="'+(z==="1"?"":"4 3")+'"/>'); });
+          if(up.length>1&&dn.length>1) parts.push('<path d="M'+up.join(" L")+" L"+dn.reverse().join(" L")+' Z" clip-path="url(#jhProClip)" fill="rgba(255,179,0,'+(z==="1"?".16":".07")+')" stroke="#ffb300" stroke-opacity="'+(z==="1"?".9":".45")+'" stroke-width="1" stroke-dasharray="'+(z==="1"?"":"4 3")+'"/>'); });
         cn.marks.forEach(function(m){ var x=xAt(m.k); if(x==null||x>xEnd-4) return; parts.push(ln(x,yAt(m.up2)||0,x,yAt(m.dn2)||h,"rgba(255,179,0,.35)",1,"2 3"));
           var lx=Math.min(x+4,xEnd-120), yu=yAt(m.up1), yd=yAt(m.dn1);
           if(yu!=null) parts.push(tx(lx,yu-4,"#ffb300",m.label+" +1σ "+fmt(m.up1)));
@@ -5107,7 +5121,7 @@ else if(o.id==="rvol"){
           if(m.inside1&&yd!=null) parts.push(tx(lx,yd+25,"rgba(255,179,0,.85)","ended inside "+m.inside1.pct+"% of "+m.inside1.n+" times"+(m.inside2?" · ±2σ "+m.inside2.pct+"%":""))); });
         parts.push(tx(Math.max(4,xL-250),24,"#ffb300","Expected range · "+cn.annualVolPct.toFixed(1)+"% a year, from the last "+cn.window+" bars"));
       }
-    }
+    } else proConeFit=null;
     if(INDS.some(function(i){ return i.id==="anrt"&&i.on&&!i.hide; })){
       if(!proTgtDoc){
         if(!proTgtLoading){ proTgtLoading=true; fetch("/data/analyst-consensus.json",{cache:"no-cache"}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ proTgtDoc=j||{}; proTgtLoading=false; try{ paintPat(); }catch(e){} }).catch(function(){ proTgtDoc={}; proTgtLoading=false; }); }
@@ -6011,10 +6025,10 @@ else if(o.id==="rvol"){
         var lb3=k==="gartley"?["X","A","B","C","D"]:["A","B","C","D"];
         pts.forEach(function(p,ii){ parts.push(tx(p.x+4,p.y-4,c,lb3[ii]||"")); });
       }
-      else if((k==="frvp"||k==="regtrend") && pts.length>=2 && lastBars.length && mainSeries){ /* 2026-12-16 pro tools, math in jh-chart-protools.js */
-        var PTd=window.JHProTools; if(!PTd){ loadProTools(); }
+      else if((k==="frvp"||k==="regtrend") && (d.points||[]).length>=2 && lastBars.length && mainSeries){ /* 2026-12-16 pro tools, math in jh-chart-protools.js; a point past the last bar snaps to it */
+        var PTd=window.JHProTools, cpt=proSnapPts(d.points); pts=cpt.pts; if(!PTd){ loadProTools(); } else if(cpt.t.length<2){ }
         else if(k==="frvp"){
-          var vp=PTd.volProfile(lastBars, d.points[0].time, d.points[1].time, 24), vxL=Math.min(pts[0].x,pts[1].x), vxR=Math.max(pts[0].x,pts[1].x), vW=Math.max(40,(vxR-vxL)*0.45);
+          var vp=PTd.volProfile(lastBars, cpt.t[0], cpt.t[1], 24), vxL=Math.min(pts[0].x,pts[1].x), vxR=Math.max(pts[0].x,pts[1].x), vW=Math.max(40,(vxR-vxL)*0.45);
           if(!vp){ parts.push(tx(vxL+4,pts[0].y-6,c,"No volume in this range")); }
           else {
             var yVah=mainSeries.priceToCoordinate(vp.vah), yVal=mainSeries.priceToCoordinate(vp.val), yPoc=mainSeries.priceToCoordinate(vp.poc);
@@ -6029,7 +6043,7 @@ else if(o.id==="rvol"){
           }
         }
         else {
-          var rg=PTd.regTrend(lastBars, d.points[0].time, d.points[1].time);
+          var rg=PTd.regTrend(lastBars, cpt.t[0], cpt.t[1]);
           if(!rg){ parts.push(tx(pts[0].x+4,pts[0].y-6,c,"Need 3 bars or more")); }
           else rg.lines.forEach(function(L){ var qa=xy(rg.t0,L.p0), qb=xy(rg.t1,L.p1); if(!qa||!qb) return;
             parts.push(ln(qa.x,qa.y,qb.x,qb.y,c,L.k===0?sw:1,Math.abs(L.k)===1?"5 4":""));
