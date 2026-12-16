@@ -336,8 +336,8 @@
     ".jhv-leg button{all:unset;pointer-events:auto;cursor:pointer;padding:0 5px;border:1px solid #2a2e39;border-radius:3px;color:#8a8f98;font:600 10px/1.5 'IBM Plex Mono',monospace}" +
     ".jhv-leg button.on{background:#3a2a5a;color:#e0d4ff;border-color:#5b4691}" +
     ".jhv-leg .md{display:inline-flex;gap:3px}.jhv-leg .md button.on{background:#3d2a05;color:#ffcc66;border-color:#8a5a00}.jhv-leg .bs b{color:#39ff14}.jhv-leg .ss b{color:#ff1744}.jhv-leg .cv b{color:#4fc3f7}.jhv-leg .est{color:#ffb74d}" +
-    ".jhv-leg .ovb{margin-left:2px;padding-left:6px;border-left:1px solid #2a2e39}.jhv-leg .ovb button.on{background:#0b3340;color:#7fe7ff;border-color:#13708a}.jhv-leg .ud b.g{color:#39ff14}.jhv-leg .ud b.r{color:#ff1744}" +
-    "@media (max-width:640px){.jhv-leg{gap:6px;font-size:9.5px}.jhv-leg .n,.jhv-leg .ud,.jhv-leg .a{display:none}.jhv-leg .md button{padding:0 3px}}";
+    ".jhv-leg .sh{display:none}.jhf-vp{display:none!important}.jhv-leg .ovb{margin-left:2px;padding-left:6px;border-left:1px solid #2a2e39}.jhv-leg .ovb button.on{background:#0b3340;color:#7fe7ff;border-color:#13708a}.jhv-leg .ud b.g{color:#39ff14}.jhv-leg .ud b.r{color:#ff1744}" +
+    "@media (max-width:640px){.jhv-leg{gap:5px;font-size:9.5px}.jhv-leg .n,.jhv-leg .ud,.jhv-leg .a,.jhv-leg .rv,.jhv-leg .lg{display:none}.jhv-leg .sh{display:inline}.jhv-leg .md button{padding:0 3px}}";
   (document.head || document.documentElement).appendChild(css);
 
   var panes = {};
@@ -509,10 +509,10 @@
     var lab = (VWM.filter(function (m) { return m[0] === vwMode; })[0] || VWM[0])[1];
     if (vwMode === "pick") lab = pickWait || !vwPick ? "VWAP: click a bar" : "VWAP " + vwPick;
     return "<span class='md ovb'><button class='vpb" + (vpOn ? " on" : "") + "' title='Volume at price over the bars on screen: point of control and 70% value area'>VP</button>" +
-      "<button class='vwb" + (vwMode !== "off" ? " on" : "") + "' title='Anchored VWAP: from the low and high on screen, from the start of the year, from a bar you click, or off'>" + lab + "</button></span>";
+      "<button class='vwb" + (vwMode !== "off" ? " on" : "") + "' title='Anchored VWAP: from the low and high on screen, from the start of the year, from a bar you click, or off'><span class='lg'>" + lab + "</span><span class='sh'>" + lab.replace(/^VWAP: click a bar$/, "VW tap bar").replace(/^VWAP (\d{4})-(\d\d)-(\d\d)$/, "VW $2/$3").replace(/^VWAP /, "VW ") + "</span></button></span>";
   }
   function modeBtns() {
-    return "<span class='md'>" + MODES.map(function (m) { return "<button class='mdb" + (m[0] === mode ? " on" : "") + "' data-m='" + m[0] + "' title='" + m[2] + "'>" + m[1] + "</button>"; }).join("") + "</span>";
+    return "<span class='md'>" + MODES.map(function (m) { return "<button class='mdb" + (m[0] === mode ? " on" : "") + "' data-m='" + m[0] + "' title='" + m[2] + "'>" + (m[0] === "bs" ? "<span class='lg'>Buy/Sell</span><span class='sh'>B/S</span>" : m[1]) + "</button>"; }).join("") + "</span>";
   }
   function srcNote(S, parts) {
     if (!parts || !parts.length) return "";
@@ -786,6 +786,15 @@
     Object.keys(panes).forEach(function (k) { var S = panes[k]; if (S.el && S.host && !S.host.isConnected) teardown(S); });
   }
   setInterval(scan, 600);
+  /* chart-pro's own toolbar VP button (an older profile: whole bars at their typical price, the chart's own volume, no up / down)
+     now turns this one on and off; the old canvas is hidden by CSS so there is one profile */
+  document.addEventListener("click", function (e) {
+    var b = e.target && e.target.closest && e.target.closest("#vp-btn"); if (!b) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    vpOn = !vpOn; store("jh-pro-vp", vpOn ? "1" : "0");
+    Object.keys(panes).forEach(function (k) { var P = panes[k]; if (P.ov) paint(P); if (P.leg) legend(P, P.hover); });
+  }, true);
+  setInterval(function () { var b = document.getElementById("vp-btn"); if (b) b.classList.toggle("active", vpOn); }, 700);
   /* a stretched price axis or a resized window moves no time range: repaint the overlay when what it hangs on changes */
   setInterval(function () { Object.keys(panes).forEach(function (k) { var S = panes[k]; if (S.ov && sigOf(S) !== S.ovSig) paint(S); }); }, 250);
   function J(o) { return JSON.parse(JSON.stringify(o)); }
