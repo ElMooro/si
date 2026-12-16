@@ -102,7 +102,7 @@ test('the engine draws pattern outlines and chart.html asks for v5; the ledger t
   assert.ok(HTML.includes('<script src="/jh-chart-patterns.js?v=5"></script>'));
   assert.ok(HTML.includes('&sig=20261215&pat=20261215c&'));
   for (const [f, raw] of [['jh-chart-engine.js', ENGINE], ['chart.html', HTML]]) {
-    assert.equal(sha(raw), LAYER[f].after, f);
+    assert.equal(sha(ledger.peelFluoCandles(raw, f)), LAYER[f].after, f + ' under the fluorescent candles layer');
     assert.equal(sha(ledger.peelChartPatterns(raw, f)), LAYER[f].before, f);
     assert.equal(LAYER[f].before, SIG[f].after, f + ' sits on the signal layers');
   }

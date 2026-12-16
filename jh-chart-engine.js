@@ -2074,7 +2074,7 @@
   function pal(){ return dark?{bg:"#000000",text:"#8a8e99",grid:"rgba(255,255,255,0.055)",gridH:"rgba(255,255,255,0.055)",border:"#1f222a",fg:"#d1d4dc",hud:"rgba(0,0,0,.92)",hair:"rgba(209,212,220,0.42)",xlab:"#1f222a"}:{bg:"#ffffff",text:"#6a6d78",grid:"#f0f3fa",gridH:"#f0f3fa",border:"#e0e3eb",fg:"#131722",hud:"rgba(255,255,255,.92)",hair:"rgba(19,23,34,0.38)",xlab:"#e0e3eb"}; }
   /* 2026-12-13 Khalid: "make the background in my system very very dark black and make the candles very dark green and very dark red and their wick should be viewable".
      Dark theme only: deep bodies, a slightly lighter edge so each body stands off the black, and bright wicks. */
-  function cnd(){ return dark?{up:"#0a5a43",dn:"#6e101b",bu:"#0e7657",bd:"#931a2a",wu:"#26b596",wd:"#f2576a"}:{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}; }
+  function cnd(){ /* Khalid 2026-12-16: chart-pro's fluorescent candles and wicks on the main chart */ return dark?{up:"#39ff14",dn:"#ff1744",bu:"#39ff14",bd:"#ff1744",wu:"#39ff14",wd:"#ff1744"}:{up:UP,dn:DN,bu:UP,bd:DN,wu:UP,wd:DN}; }
   var MONO="'IBM Plex Mono',ui-monospace,Menlo,monospace";
   function xhairOpts(){
     var p=pal();

@@ -22,14 +22,13 @@ function fn(name) {
   return ENGINE.slice(a, b + 4);
 }
 
-test('the dark chart is near black and the candles are deep green and red with bright wicks', () => {
+test('the dark chart is near black and the candles are chart-pro\'s fluorescent green and red, wicks the same', () => {
+  // Dec 13 asked for deep candles with bright wicks; 2026-12-16 he asked for chart-pro's fluorescent candles and wicks instead.
   assert.ok(ENGINE.includes('function pal(){ return dark?{bg:"#000000",'));
   const box = { UP: '#089981', DN: '#f23645', dark: true };
   vm.runInNewContext(fn('cnd') + ';out=cnd();', box);
   assert.deepEqual(Object.keys(box.out), ['up', 'dn', 'bu', 'bd', 'wu', 'wd']);
-  const lum = (h) => { const n = parseInt(h.slice(1), 16); return 0.2126 * (n >> 16) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255); };
-  assert.ok(lum(box.out.up) < lum(box.UP) && lum(box.out.dn) < lum(box.DN), 'bodies darker than before');
-  assert.ok(lum(box.out.wu) > lum(box.out.bu) && lum(box.out.wd) > lum(box.out.bd), 'wicks brighter than the bodies');
+  assert.deepEqual(JSON.parse(JSON.stringify(box.out)), { up: '#39ff14', dn: '#ff1744', bu: '#39ff14', bd: '#ff1744', wu: '#39ff14', wd: '#ff1744' });
   box.dark = false; vm.runInNewContext('out=cnd();', box);
   assert.equal(box.out.up, box.UP, 'the light theme keeps its colours');
 });
