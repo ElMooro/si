@@ -134,7 +134,7 @@ try {
     const qb = await until(() => chartJs("(function(){var q=document.getElementById('jhqb'),s=document.getElementById('jhcs');return q&&s?JSON.stringify({quick:q.querySelectorAll('[data-qt]').length,clock:(q.querySelector('.clk')||{}).textContent||'',menu:s.innerText}):''})()"), 120000, 1000);
     const qv = qb ? JSON.parse(qb) : null;
     check('main chart has the bottom quick tools, clock and the chart menu', !!qv && qv.quick >= 10 && /UTC/.test(qv.clock) && /Main chart/.test(qv.menu), qv);
-    await chartJs("(function(){var b=document.querySelector('#jhcs > button');if(b)b.click();var g=document.querySelector('#jhcs [data-go=pro]');if(g)g.click();return 1})()");
+    await chartJs("(function(){var b=document.querySelector('#jhcs > button');if(b)b.click();var g=document.querySelector('#jhcs-m [data-go=pro]');if(g)g.click();return 1})()");
     const tb = await until(() => chartJs("(function(){var o=document.getElementById('jh-second');var f=o&&o.querySelector('iframe');if(!o||!o.classList.contains('on')||!f)return '';var d=null;try{d=f.contentDocument}catch(e){}if(!d)return '';var r=d.getElementById('jhdk-rail'),b=d.getElementById('jhdk-bar'),s=d.getElementById('jhcs');return r&&b&&s?JSON.stringify({src:f.getAttribute('src'),rail:r.querySelectorAll('button').length,bar:b.querySelectorAll('[data-tool]').length,menu:s.innerText}):''})()"), 120000, 1000);
     const tv = tb ? JSON.parse(tb) : null;
     check('chart menu opens the second chart with its left tool bar and bottom bar', !!tv && tv.rail >= 15 && tv.bar >= 10 && /Second chart/.test(tv.menu), tv);

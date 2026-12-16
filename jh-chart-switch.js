@@ -80,14 +80,14 @@
     "#jhcs .n b{font-size:13px;font-weight:600;white-space:nowrap}" +
     "#jhcs .n small{font-size:10px;color:#39ff14;letter-spacing:.02em}" +
     "#jhcs .c{color:#8a968a;font-size:11px;margin-left:auto}" +
-    "#jhcs .m{display:none;position:absolute;top:calc(100% + 4px);left:0;min-width:240px;background:#050505;border:1px solid #1f2a1f;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.7);padding:6px 0}" +
-    "#jhcs.on .m{display:block}" +
-    "#jhcs .m button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#d8e8d8;cursor:pointer;font:13px 'IBM Plex Sans',system-ui,sans-serif;padding:8px 14px;text-align:left}" +
-    "#jhcs .m button:hover{background:#0d1a0d;color:#fff}" +
-    "#jhcs .m button .k{width:14px;color:#39ff14}" +
-    "#jhcs .m button small{margin-left:auto;color:#6f7b6f;font-size:11px}" +
-    "#jhcs .m hr{border:0;border-top:1px solid #1a1f1a;margin:5px 0}" +
-    "#jhcs .m .h{padding:4px 14px 6px;color:#6f7b6f;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase}" +
+    "#jhcs-m{display:none;position:fixed;z-index:2147483000;min-width:240px;background:#050505;border:1px solid #1f2a1f;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.7);padding:6px 0}" +
+    "#jhcs-m.on{display:block}" +
+    "#jhcs-m button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:#d8e8d8;cursor:pointer;font:13px 'IBM Plex Sans',system-ui,sans-serif;padding:8px 14px;text-align:left}" +
+    "#jhcs-m button:hover{background:#0d1a0d;color:#fff}" +
+    "#jhcs-m button .k{width:14px;color:#39ff14}" +
+    "#jhcs-m button small{margin-left:auto;color:#6f7b6f;font-size:11px}" +
+    "#jhcs-m hr{border:0;border-top:1px solid #1a1f1a;margin:5px 0}" +
+    "#jhcs-m .h{padding:4px 14px 6px;color:#6f7b6f;font:600 10px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase}" +
     "@media(max-width:700px){#jhcs>button{min-width:0;padding:2px 7px}#jhcs .n small{display:none}}";
 
   var box = null;
@@ -99,24 +99,36 @@
     box.innerHTML =
       '<button type="button" aria-haspopup="menu" aria-expanded="false" title="Switch between the main chart and the second chart">' +
       '<span class="n"><b>' + CH[cur].name + '</b><small>Saved</small></span><span class="c">▾</span></button>' +
-      '<div class="m" role="menu">' +
+      '<div class="m" id="jhcs-m" role="menu">' +
       '<div class="h">Charts</div>' +
       '<button type="button" role="menuitem" data-go="main"><span class="k">' + (cur === "main" ? "✓" : "") + '</span>Main chart<small>chart</small></button>' +
       '<button type="button" role="menuitem" data-go="pro"><span class="k">' + (cur === "pro" ? "✓" : "") + '</span>Second chart<small>chart pro</small></button>' +
       '<hr><button type="button" role="menuitem" data-tab="' + other + '"><span class="k">↗</span>Open ' + CH[other].name.toLowerCase() + ' in a new tab</button>' +
       '<button type="button" role="menuitem" data-start="1"><span class="k"></span><span class="st"></span></button>' +
       "</div>";
+    var btn = box.querySelector("button"), menu = box.querySelector(".m");
     function paintStart() {
-      var s = saved() || "main", el = box.querySelector("[data-start] .st"), k = box.querySelector("[data-start] .k");
+      var s = saved() || "main", el = menu.querySelector("[data-start] .st"), k = menu.querySelector("[data-start] .k");
       el.textContent = s === cur ? CH[cur].name + " opens first" : "Open " + CH[cur].name.toLowerCase() + " first";
       k.textContent = s === cur ? "★" : "☆";
       box.querySelector(".n small").textContent = s === cur ? "Saved" : "Save";
     }
     paintStart();
-    var btn = box.querySelector("button");
-    function toggle(on) { box.classList.toggle("on", on); btn.setAttribute("aria-expanded", on ? "true" : "false"); }
+    /* the menu lives on <body> with a fixed position: the chart's top bars make their own layers, and a menu inside them
+       would sit under the chart tab row */
+    if (doc.body) doc.body.appendChild(menu);
+    function toggle(on) {
+      box.classList.toggle("on", on); menu.classList.toggle("on", on); btn.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on) {
+        try {
+          var r = btn.getBoundingClientRect(), w = root.innerWidth || 1200;
+          menu.style.top = Math.round(r.bottom + 4) + "px";
+          menu.style.left = Math.round(Math.max(4, Math.min(r.left, w - 250))) + "px";
+        } catch (e) {}
+      }
+    }
     btn.addEventListener("click", function (e) { e.stopPropagation(); toggle(!box.classList.contains("on")); });
-    box.querySelector(".m").addEventListener("click", function (e) {
+    menu.addEventListener("click", function (e) {
       var b = e.target.closest("button"); if (!b) return;
       e.stopPropagation();
       if (b.hasAttribute("data-go")) {
@@ -128,7 +140,7 @@
         save(cur); paintStart();
       }
     });
-    doc.addEventListener("click", function (e) { if (box.classList.contains("on") && !box.contains(e.target)) toggle(false); });
+    doc.addEventListener("click", function (e) { if (box.classList.contains("on") && !box.contains(e.target) && !menu.contains(e.target)) toggle(false); });
     doc.addEventListener("keydown", function (e) { if (e.key === "Escape" && box.classList.contains("on")) toggle(false); });
     return box;
   }
