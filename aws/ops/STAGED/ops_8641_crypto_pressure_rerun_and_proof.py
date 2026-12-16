@@ -32,7 +32,7 @@ NAME = "ops_8641_crypto_pressure_rerun_and_proof"
 BUCKET, PRIV = "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 FN, SCHED = "justhodl-crypto-pressure", "justhodl-crypto-pressure-daily"
 DOC = "data/crypto-pressure.json"
-PUSHED = datetime(2026, 12, 16, 17, 58, 0, tzinfo=timezone.utc)
+PUSHED = datetime(2026, 12, 16, 17, 49, 0, tzinfo=timezone.utc)
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 T0 = time.time()
 
