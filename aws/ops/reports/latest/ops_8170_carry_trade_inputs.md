@@ -149,5 +149,5 @@
 - `05:40:02` series:official-yields:de-2y-bbk: HTTP 200, 22627 bytes
 - `05:40:02` other:mof_week: HTTP 404, 2000 bytes
 - `05:40:02` other:mof_week_jp: HTTP 200, 258488 bytes
-- `05:40:05` raw file (private key, link valid 3 days): https://justhodl-dashboard-live.s3.amazonaws.com/ops-scratch/8170-carry-inputs.json.gz?[signed link removed: it named the bucket key id; object deleted by ops 8173]
+- `05:40:05` raw file (private key, link valid 3 days): https://justhodl-dashboard-live.s3.amazonaws.com/ops-scratch/8170-carry-inputs.json.gz?[signed query removed: it carried an access key id; ask the ops lane for a fresh link] link removed: it named the bucket key id; object deleted by ops 8173]
 - `05:40:05` ✅ 137 of 138 inputs read
