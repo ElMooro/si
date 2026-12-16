@@ -1577,11 +1577,18 @@
     }
     return o;
   }
+  /* 2026-12-16 (ops 8107; Khalid: "4 hour chart is extremely slow to move"): toLocaleString ran once per bar, about 3 s over Bitcoin's 8,700
+     4h bars on every paint. New York's offset moves only on the hour, so the date is kept per hour. */
+  var nyYMDMemo=new Map();
   function nyYMD(ts){
-    var s=new Date(ts*1000).toLocaleString("en-US",{timeZone:"America/New_York",hour12:false});
+    var hk=Math.floor(ts/3600), hit=nyYMDMemo.get(hk);
+    if(hit) return {y:hit.y, m:hit.m, d:hit.d};
+    var s=new Date(hk*3600*1000).toLocaleString("en-US",{timeZone:"America/New_York",hour12:false});
     var p=s.match(/(\d+)\/(\d+)\/(\d+)/);
-    if(!p) return {y:1970,m:1,d:1};
-    return {y:+p[3], m:+p[1], d:+p[2]};
+    var out=p?{y:+p[3], m:+p[1], d:+p[2]}:{y:1970,m:1,d:1};
+    if(nyYMDMemo.size>200000) nyYMDMemo.clear();
+    nyYMDMemo.set(hk, out);
+    return {y:out.y, m:out.m, d:out.d};
   }
   function periodKey(ts, kind){
     var p=nyYMD(ts);
@@ -8679,6 +8686,40 @@ else if(o.id==="rvol"){
     if(bar) rows.push(["Volume", fmtVol(bar.volume)]);
     el.innerHTML="<b>DATA WINDOW</b>"+rows.map(function(r){ return "<div class=cell><span>"+r[0]+"</span><span>"+r[1]+"</span></div>"; }).join("");
   }
+  /* 2026-12-16 (ops 8107; Khalid: "4 hour chart is extremely slow to move"): every 15 s a live tick repainted the whole chart, all studies
+     included, and a new bar list made the page paint it a second time; on Bitcoin's years of 4h and 1h bars that kept the page busy
+     most of the time, so dragging and zooming lagged. When only the last two bars moved, they are written straight into the candles
+     and the volume, in place; a new bar, an older revision or any other chart type still repaints in full. */
+  function liveLight(d){
+    if(!mainSeries||mode!=="price"||kind!=="candles"||!lastBars.length||!d||d.length!==lastBars.length||d.length<3) return false;
+    var n=d.length, i, a, b, k;
+    for(i=0;i<n;i++){
+      a=lastBars[i]; b=d[i];
+      if(!a||!b||a.time!==b.time) return false;
+      if(i<n-2&&(a.open!==b.open||a.high!==b.high||a.low!==b.low||a.close!==b.close||a.volume!==b.volume)) return false;
+    }
+    var old=null, oldV=null;
+    try{ old=mainSeries.data(); oldV=volSeries?volSeries.data():null; }catch(e){ return false; }
+    if(!old||old.length!==n) return false;
+    try{
+      for(k=n-2;k<n;k++){
+        a=lastBars[k]; b=d[k];
+        if(a.open===b.open&&a.high===b.high&&a.low===b.low&&a.close===b.close&&a.volume===b.volume) continue;
+        var rb=roundBar(b), pt={}, key;
+        for(key in old[k]) pt[key]=old[k][key];
+        pt.open=rb.open; pt.high=rb.high; pt.low=rb.low; pt.close=rb.close;
+        mainSeries.update(pt);
+        if(oldV&&oldV.length===n&&reportedVolume(b.volume)!==null){
+          var vp={}; for(key in oldV[k]) vp[key]=oldV[k][key];
+          vp.value=b.volume; if(vp.time==null) vp.time=b.time;
+          volSeries.update(vp);
+        }
+        lastBars[k]=b;
+      }
+      try{ quoteUI(lastBars); }catch(eQ){}
+    }catch(e2){ return false; }
+    return true;
+  }
   async function tickLive(){
     if(!liveOn || replay.on) return;
     try{
@@ -8689,7 +8730,8 @@ else if(o.id==="rvol"){
       if(gen!==loadGen||want!==active||wantTf!==tf||replay.on) return;
       if(!d.length) return;
       // Volume or interior-bar revisions also invalidate the retained frame.
-      if(JSON.stringify(lastBars)!==JSON.stringify(d)){ await paint(d); }
+      var light=false; try{ light=liveLight(d); }catch(eL){ light=false; }
+      if(!light && JSON.stringify(lastBars)!==JSON.stringify(d)){ await paint(d); }
       if(gen!==loadGen||want!==active||wantTf!==tf||replay.on)return;
       loadTape(false);
     }catch(e){}

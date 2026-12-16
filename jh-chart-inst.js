@@ -23,12 +23,21 @@
     var g = d[d.length - 1].time - d[d.length - 2].time;
     return g > 0 && g < 18 * 3600;
   }
+  /* 2026-12-16 (ops 8107; Khalid: "4 hour chart is extremely slow to move"): toLocaleString ran once per bar, 2 to 5 s over Bitcoin's
+     years of 4h bars on every paint. New York's offset moves only on the hour, so the hour is read once and the minutes added. */
+  var nyMemo = new Map();
   function nyClock(ts) {
-    var s = new Date(ts * 1000).toLocaleString("en-US", { timeZone: "America/New_York", hour12: false });
-    var p = s.match(/(\d+)\/(\d+)\/(\d+),?\s+(\d+):(\d+)/);
-    if (!p) return { y: 1970, m: 1, d: 1, hh: 0, mm: 0, min: 0, key: "1970-1-1" };
-    var hh = +p[4]; if (hh === 24) hh = 0;
-    return { y: +p[3], m: +p[1], d: +p[2], hh: hh, mm: +p[5], min: hh * 60 + +p[5], key: p[3] + "-" + p[1] + "-" + p[2] };
+    var hk = Math.floor(ts / 3600), h = nyMemo.get(hk);
+    if (!h) {
+      var s = new Date(hk * 3600 * 1000).toLocaleString("en-US", { timeZone: "America/New_York", hour12: false });
+      var p = s.match(/(\d+)\/(\d+)\/(\d+),?\s+(\d+):(\d+)/);
+      if (!p) h = { y: 1970, m: 1, d: 1, hh: 0, key: "1970-1-1" };
+      else { var hh0 = +p[4]; if (hh0 === 24) hh0 = 0; h = { y: +p[3], m: +p[1], d: +p[2], hh: hh0, key: p[3] + "-" + p[1] + "-" + p[2] }; }
+      if (nyMemo.size > 200000) nyMemo.clear();
+      nyMemo.set(hk, h);
+    }
+    var mm = Math.floor((((ts % 3600) + 3600) % 3600) / 60);
+    return { y: h.y, m: h.m, d: h.d, hh: h.hh, mm: mm, min: h.hh * 60 + mm, key: h.key };
   }
   function nextKey(c) {
     var t = Date.UTC(c.y, c.m - 1, c.d) / 1000 + 36 * 3600;

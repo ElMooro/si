@@ -24,7 +24,7 @@ test('the navigator never turns on and has no Settings row', () => {
 
 test('the layer is ledgered on top of coin intraday and comes off cleanly', () => {
   for (const f of ['jh-chart-engine.js', 'chart.html']) {
-    const raw = read(f);
+    const raw = ledger.peelSmoothLive(read(f), f); /* the smooth live layer (Dec 16) sits on top */
     assert.equal(sha(raw), LAYER[f].after, f);
     assert.equal(sha(ledger.peelNoNavigator(raw, f)), LAYER[f].before, f);
     assert.equal(LAYER[f].before, BELOW[f].after, f + ' sits on coin intraday');
