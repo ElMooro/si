@@ -769,8 +769,8 @@ try {
     const gf = await T((t) => t.paletteRows());
     await palS.locator('#q').fill('nvidia');
     await palS.locator('#filters button[data-m="stocks"]').click();
-    await sleep(400);
-    const gs = await T((t) => t.paletteRows());
+    // The list redraws a moment after the chip; wait for it rather than read the funds list still on screen.
+    const gs = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.length && r.every(x => x.k === 'Stock') ? r : null; }, 6000, 300) || await T((t) => t.paletteRows());
     report.searchChips = { funds: gf && gf.slice(0, 4).map(x => `${x.t} [${x.k}]`), stocks: gs && gs.slice(0, 4).map(x => `${x.t} [${x.k}]`) };
     check('the Funds and Stocks filters keep to funds and to stocks', !!gf && gf.length > 0 && gf.every(x => x.k === 'Fund') && !!gs && gs.length > 0 && gs.every(x => x.k === 'Stock'), report.searchChips);
     await palS.locator('#filters button[data-m="all"]').click();
