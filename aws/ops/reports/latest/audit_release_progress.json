@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-16T07:55:46.798845+00:00",
+  "observed_at": "2026-12-16T07:57:05.665436+00:00",
   "runs": [
     {
       "id": 49747035276,
@@ -273,18 +273,18 @@
       "id": 49746617779,
       "path": ".github/workflows/pages.yml",
       "head_sha": "7e33bee61f474ffcd72334b8b5362eff621cc9f7",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-16T07:45:17Z",
-      "updated_at": "2026-12-16T07:45:21Z",
+      "updated_at": "2026-12-16T07:56:27Z",
       "jobs": [
         {
           "id": 153247686630,
           "name": "build",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-16T07:45:20Z",
-          "completed_at": null,
+          "completed_at": "2026-12-16T07:56:13Z",
           "steps": [
             {
               "number": 1,
@@ -481,68 +481,143 @@
             {
               "number": 25,
               "name": "Build complete producer-to-page data contracts",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-16T07:55:40Z",
-              "completed_at": null
+              "completed_at": "2026-12-16T07:55:53Z"
             },
             {
               "number": 26,
               "name": "Final built page syntax gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:55:53Z",
+              "completed_at": "2026-12-16T07:56:05Z"
             },
             {
               "number": 27,
               "name": "Block repository-only directories in public artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:56:05Z",
+              "completed_at": "2026-12-16T07:56:05Z"
             },
             {
               "number": 28,
               "name": "Stamp every page and asset in commit-bound build manifest",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:56:05Z",
+              "completed_at": "2026-12-16T07:56:06Z"
             },
             {
               "number": 29,
               "name": "Run actions/upload-pages-artifact@v3",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:56:06Z",
+              "completed_at": "2026-12-16T07:56:10Z"
             },
             {
               "number": 56,
               "name": "Post Set up Python 3.12 (review hashes are bound to 3.12)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:56:10Z",
+              "completed_at": "2026-12-16T07:56:10Z"
             },
             {
               "number": 57,
               "name": "Post Set up Node 22",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:56:10Z",
+              "completed_at": "2026-12-16T07:56:10Z"
             },
             {
               "number": 58,
               "name": "Post Run actions/checkout@v4",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:56:10Z",
+              "completed_at": "2026-12-16T07:56:11Z"
+            },
+            {
+              "number": 59,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:56:11Z",
+              "completed_at": "2026-12-16T07:56:11Z"
             }
           ]
+        },
+        {
+          "id": 153253213162,
+          "name": "deploy",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-16T07:56:17Z",
+          "completed_at": "2026-12-16T07:56:27Z",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:56:18Z",
+              "completed_at": "2026-12-16T07:56:18Z"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/deploy-pages@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:56:18Z",
+              "completed_at": "2026-12-16T07:56:25Z"
+            },
+            {
+              "number": 3,
+              "name": "Report deploy outcome",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:56:25Z",
+              "completed_at": "2026-12-16T07:56:25Z"
+            },
+            {
+              "number": 4,
+              "name": "Purge Cloudflare cache on success (ops 4366 \u2014 success path never purged)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:56:25Z",
+              "completed_at": "2026-12-16T07:56:25Z"
+            },
+            {
+              "number": 5,
+              "name": "Fail this run when Pages was not deployed",
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-12-16T07:56:25Z",
+              "completed_at": "2026-12-16T07:56:25Z"
+            },
+            {
+              "number": 6,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T07:56:25Z",
+              "completed_at": "2026-12-16T07:56:25Z"
+            }
+          ]
+        },
+        {
+          "id": 153253333124,
+          "name": "self-heal",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-16T07:56:27Z",
+          "completed_at": "2026-12-16T07:56:27Z",
+          "steps": []
         }
       ]
     },
