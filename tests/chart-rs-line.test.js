@@ -28,7 +28,7 @@ test('RS Line is a new indicator next to the old one, which stays as it was', ()
   assert.ok(ENGINE.includes('{id:"rsline",n:"RS line vs SPY (rollover)",on:0,cat:"Stats",p:63},\n    {id:"rsl",n:"RS Line",on:0,cat:"Stats",p:63},'));
   assert.ok(ENGINE.includes('row("rsline","RS line rollover (vs SPY)")+\n      row("rsl","RS Line (market top warning)")+'));
   assert.ok(ENGINE.includes('else if(o.id==="rsline"){ addO(rsLine(d, spyBars), "#2962ff");'), 'old branch untouched');
-  assert.ok(read('chart.html').includes('&flc=20261216&trn=20261216b&rsl=20261216&'));
+  assert.ok(read('chart.html').includes('&flc=20261216&trn=20261216b&rsl=20261216b&'));
 });
 
 test('day keys: warehouse midnight UTC stamps keep their date, New York stamps keep the session date', () => {
@@ -72,5 +72,16 @@ test('the ledger takes this layer off onto the Top / Bottom / Reversal layer', (
     assert.equal(sha(raw), LAYER[f].after, f);
     assert.equal(sha(ledger.peelRsLine(read(f), f)), LAYER[f].before, f);
     assert.equal(LAYER[f].before, TURNS[f].after, f + ' sits on the Top / Bottom / Reversal layer');
+  }
+});
+
+test('Khalid, Dec 16: no "RS Line top" / "RS rolling" words on the indicator; marks keep their colours, and the ledger takes the layer off', () => {
+  assert.ok(!ENGINE.includes('text:"RS rolling"') && !ENGINE.includes('text:"RS Line top"'), 'marks carry no words');
+  assert.ok(ENGINE.includes('color:"#ffab00",shape:"circle",text:""}') && ENGINE.includes('color:"#ff1744",shape:"arrowDown",text:""}'));
+  assert.ok(!ENGINE.includes('" · TOP WARNING"') && !ENGINE.includes('" · RS rolling"'), 'readout carries no words');
+  const OFF = require('./fixtures/chart-rs-labels-off/pairs.json');
+  for (const f of ['jh-chart-engine.js', 'chart.html']) {
+    assert.equal(sha(read(f)), OFF[f].after, f);
+    assert.equal(sha(ledger.peelRsLabelsOff(read(f), f)), OFF[f].before, f);
   }
 });

@@ -63,6 +63,6 @@ test('chart.html loads the band once, and the layer comes off cleanly', () => {
   const ledger = require('./helpers/chart-macro-line-preservation.cjs');
   const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
   const L = require('./fixtures/chart-top-band/pairs.json');
-  assert.equal(sha(html), L['chart.html'].after);
+  assert.equal(sha(ledger.peelRsLabelsOff(html, 'chart.html')), L['chart.html'].after, 'under the RS Line words-off layer');
   assert.equal(sha(ledger.peelTopBand(html, 'chart.html')), L['chart.html'].before);
 });

@@ -1561,8 +1561,8 @@
     for(i=0;i<(d||[]).length;i++) bk.push(rslDay(d[i].time));
     if(!bk.length) return out;
     function barFor(key){ var lo=0, hi=bk.length-1, ans=-1; while(lo<=hi){ var mid=(lo+hi)>>1; if(bk[mid]<=key){ ans=mid; lo=mid+1; } else hi=mid-1; } return ans; }
-    M.startsA.forEach(function(x){ var b=barFor(M.keys[x]); if(b>=0&&!at[b]) at[b]={time:d[b].time,position:"aboveBar",color:"#ffab00",shape:"circle",text:"RS rolling"}; });
-    M.startsR.forEach(function(x){ var b=barFor(M.keys[x]); if(b>=0) at[b]={time:d[b].time,position:"aboveBar",color:"#ff1744",shape:"arrowDown",text:"RS Line top"}; });
+    M.startsA.forEach(function(x){ var b=barFor(M.keys[x]); if(b>=0&&!at[b]) at[b]={time:d[b].time,position:"aboveBar",color:"#ffab00",shape:"circle",text:""}; });
+    M.startsR.forEach(function(x){ var b=barFor(M.keys[x]); if(b>=0) at[b]={time:d[b].time,position:"aboveBar",color:"#ff1744",shape:"arrowDown",text:""}; });
     Object.keys(at).map(Number).sort(function(a,b){ return a-b; }).forEach(function(b){ out.push(at[b]); });
     return out;
   }
@@ -4437,7 +4437,7 @@ else if(o.id==="rvol"){
             var rslMk=rslMarks(d, rslM); if(rslMk.length&&rslS&&rslS.setMarkers) rslS.setMarkers(rslMk);
             var rL=rslM.last, rp=function(x){ return x==null?"n/a":(x>=0?"+":"")+(x*100).toFixed(1)+"%"; };
             if(veL){
-              if(rL){ veL.textContent+=rL.red?" · TOP WARNING":(rL.amber?" · RS rolling":""); if(rL.red) veL.style.color="#ff1744"; else if(rL.amber) veL.style.color="#ffab00"; }
+              if(rL){ /* Dec 16 21:18 UTC, Khalid: no "RS Line top" / "RS rolling" words on the indicator; colour only */ if(rL.red) veL.style.color="#ff1744"; else if(rL.amber) veL.style.color="#ffab00"; }
               veL.title="RS Line: "+rslWho+"."+(rL?" Market on "+rL.key+": S&P 500 "+rp(rL.near)+" from its 1-year high, 21-day change "+rp(rL.s21)+"; broad market vs S&P 500 over 63 days "+rp(rL.m63)+".":" Broad market data did not load, so there is no market warning.")
                 +" Amber dot: RS rolling over with the S&P 500 within 3% of its high. Red arrow: TOP WARNING, RS rolling over while the S&P 500 goes sideways. Tested 1996-2026: amber came before 10 of 15 drops of 10% or more, red before 5 and within 7 days after 4 more; neither catches every top."
                 +(rslM.missing&&rslM.missing.length?" Not loaded: "+rslM.missing.map(function(s){ return RSL_NAMES[s]||s; }).join(", ")+".":"");
