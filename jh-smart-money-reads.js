@@ -90,7 +90,7 @@
     var rows = (doc.reads || []).map(function (r) {
       var s = ((r.test || {}).assets || {})["S&P 500"] || {}, e = EDGE[r.edge] || [r.edge, ""];
       var st = r.on ? '<span class="smr-on" style="background:rgb(' + (TINT[r.id] || [90, 90, 90]).join(",") + ')">ON' + (isNum(r.strength) ? " " + r.strength : "") + "</span>" : (r.judged ? '<span class="smr-off">off</span>' : '<span class="smr-off">no data</span>');
-      return '<tr data-smr-read="' + esc(r.id) + '" tabindex="0"><td class="l"><b>' + esc(r.name) + '</b><span class="fp-n"> ' + esc(FAMILY[r.family] || "") + "</span></td><td>" + st + "</td>" +
+      return '<tr data-smr-read="' + esc(r.id) + '" tabindex="0" title="' + esc((FAMILY[r.family] || "") + ": " + r.means) + '"><td class="l"><b>' + esc(r.name) + "</b></td><td>" + st + "</td>" +
         '<td class="r">' + num(r.weeks_on_last_12) + "</td>" +
         '<td class="r">' + num((r.test || {}).episodes) + "</td>" +
         cell((s.w4 || {}).avg, w("w4", "avg"), 4, "%") + cell((s.w13 || {}).avg, w("w13", "avg"), 6, "%") + cell((s.w13 || {}).up, w("w13", "up"), 25, "share") +
@@ -98,8 +98,8 @@
         oddsCell((s.drop13 || {}).odds10, w("drop13", "odds10")) +
         '<td class="l ' + e[1] + '">' + esc(e[0]) + "</td></tr>";
     });
-    return '<table class="fp-t smr-reads"><thead><tr><th class="l">Read</th><th>This week</th><th class="r">Weeks on, last 12</th><th class="r">Spells since 1996</th>' +
-      '<th class="r">S&amp;P 4 weeks after</th><th class="r">13 weeks after</th><th class="r">Up after 13 weeks</th><th class="r">26 weeks after</th><th class="r">Worst drop in 13 weeks</th><th class="r">Odds of a 10% fall</th><th class="l">What it meant</th></tr>' +
+    return '<table class="fp-t smr-reads"><thead><tr><th class="l">Read</th><th>This week</th><th class="r" title="Weeks the read was on in the last 12">On, last 12 wks</th><th class="r">Spells since 1996</th>' +
+      '<th class="r">S&amp;P 4 wks after</th><th class="r">13 wks</th><th class="r">Up after 13</th><th class="r">26 wks</th><th class="r" title="Average worst fall within 13 weeks">Worst fall</th><th class="r" title="Share of weeks followed by a 10% fall within 13 weeks">10% fall odds</th><th class="l">What it meant</th></tr>' +
       '<tr class="smr-base"><td class="l">All weeks since ' + esc(String((doc.baseline || {}).from || "").slice(0, 4)) + '</td><td></td><td></td><td class="r">' + num((doc.baseline || {}).weeks) + ' weeks</td>' +
       '<td class="r">' + pct(w("w4", "avg")) + '</td><td class="r">' + pct(w("w13", "avg")) + '</td><td class="r">' + num(w("w13", "up")) + '%</td><td class="r">' + pct(w("w26", "avg")) + '</td><td class="r">' + pct(w("drop13", "avg")) + '</td><td class="r">' + num(w("drop13", "odds10")) + '%</td><td class="l">the yardstick</td></tr></thead><tbody>' +
       rows.join("") + "</tbody></table>";

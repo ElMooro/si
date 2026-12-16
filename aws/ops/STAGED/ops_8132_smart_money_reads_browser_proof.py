@@ -35,8 +35,8 @@ LOOK = """() => { const t = id => { const e = document.getElementById(id); retur
     detail: (t('smr-detail') || '').slice(0, 1500), detailRows: n('#smr-detail tbody tr'), analogs: (t('smr-analogs') || '').slice(0, 900),
     stripRects: n('#smr-strip svg rect[data-smr-tip]'), stripKey: n('#smr-strip-key span'), yearsRows: n('#smr-years tbody tr'), years0: (rows('#smr-years tbody tr').slice(-1)[0] || ''),
     years1: (rows('#smr-years tbody tr')[0] || ''), ryearsRows: n('#smr-ryears tbody tr'), gauges: n('#smr-gauges tbody tr'), tells: n('#smr-tells li'),
-    hstatus: t('smh-status'), hrisk: n('#smh-risk .ws-tile'), hflows: n('#smh-flows tr'), hyears: n('#smh-years tr'), hmmf: n('#smh-mmf tr'),
-    hstocks: n('#smh-crowd-stocks .smh-tile'), hfunds: n('#smh-crowd-funds .smh-tile'), hboards: n('#smh-boards tr'), hmarkets: n('#smh-markets tr'),
+    hstatus: t('smh-status'), hrisk: n('#smh-risk .ws-tile'), hflows: n('#smh-flows tr'), hyears: n('#smh-years th'), hmmf: n('#smh-mmf tr'),
+    hstocks: n('#smh-crowd-stocks .smh-tile'), hfunds: n('#smh-crowd-funds .smh-tile'), hboards: n('#smh-boards .smh-tile'), hmarkets: n('#smh-markets tr'),
     stock: ((document.querySelector('#fp-stock h2') || {}).innerText || '').replace(/\\s+/g, ' ').trim(),
     wide: document.documentElement.scrollWidth - document.documentElement.clientWidth, gate: document.documentElement.classList.contains('jh-landing-on') }; }"""
 
@@ -77,7 +77,7 @@ def main():
             try:
                 html = fetch(BASE + "/smart-money-footprints.html?t=%d" % (time.time() * 1000))
                 js = fetch(BASE + "/jh-smart-money-reads.js?t=%d" % (time.time() * 1000))
-                if 'id="smr-host"' in html and 'id="smh-host"' in html and "readDetail" in js:
+                if 'id="smr-host"' in html and 'id="smh-host"' in html and "10% fall odds" in js:
                     page_ok = True
                     break
             except Exception:  # noqa: BLE001
@@ -133,7 +133,7 @@ def main():
                 r.log("   tile: %s" % t)
             tiles = " ".join(x.get("tiles") or [])
             mood = d["now"]["mood"]
-            check(mood is not None and ("Smart money mood %d" % int(mood + 0.5)) in tiles.replace("  ", " "), "the mood tile reads %s" % mood)
+            check(mood is not None and ("smart money mood %d" % int(mood + 0.5)) in tiles.lower(), "the mood tile reads %s" % mood)
             word = {"TAILWIND": "History leans up", "HEADWIND": "History leans down", "NO CLEAR EDGE": "No clear edge", "NOT ENOUGH HISTORY": "Not enough history"}[d["outlook"]["verdict"]]
             check(word in tiles, "the weeks-ahead tile says %s" % word)
             check(len(x.get("readRows") or []) == len(d["reads"]), "one row per read: %s on the page, %s in the doc" % (len(x.get("readRows") or []), len(d["reads"])))
@@ -164,7 +164,7 @@ def main():
             snap(page, "6-reads-years", "#smr-ryears")
 
             r.log("heat maps status: %s" % x.get("hstatus"))
-            check(x.get("hrisk", 0) >= 2 and x.get("hflows", 0) > 2 and x.get("hyears", 0) > 10, "shared heat maps: %s risk tiles, %s flow rows, %s year rows" % (x.get("hrisk"), x.get("hflows"), x.get("hyears")))
+            check(x.get("hrisk", 0) >= 2 and x.get("hflows", 0) > 2 and x.get("hyears", 0) > 25, "shared heat maps: %s risk tiles, %s flow rows, %s year columns" % (x.get("hrisk"), x.get("hflows"), x.get("hyears")))
             snap(page, "7-heat-risk", "#smh-status")
             seen = {}
             for v, key in (("stocks", "hstocks"), ("funds", "hfunds"), ("boards", "hboards"), ("markets", "hmarkets")):
