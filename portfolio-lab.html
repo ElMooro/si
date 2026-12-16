@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portfolio Optimizer and Risk Lab · Efficient Frontier, Risk Contribution, VaR, Correlations, Stress Replay Since 1996 · JustHodl.AI</title>
+<meta name="description" content="Type a portfolio and see its return, volatility, Sharpe, Sortino, deepest fall, one-day VaR and beta against the S&P 500; each holding's share of the risk; the efficient frontier with the lowest-risk, best return-for-risk, equal-risk and equal-weight mixes; a correlation grid; every S&P 500 slump since 1996 replayed; and year-by-year returns against the S&P 500.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>⚖</text></svg>">
+<link rel="stylesheet" href="/jh-pro-screens.css?v=20261215b">
+<style>
+  #pl-input{width:100%;min-height:58px;background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:8px 10px;font-family:var(--mono);font-size:12px;resize:vertical}
+  .pl-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+  @media (max-width:980px){.pl-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="container" id="ps-host" data-jh-axis="1" data-jh-own-order="1">
+  <header>
+    <h1>Portfolio optimizer and risk lab</h1>
+    <p class="subtitle">Type your holdings and weights, or pick a starting mix. The lab measures the portfolio against the S&amp;P 500, shows how much of the risk each holding carries, draws the efficient frontier with four suggested mixes, maps how the holdings move together, replays every S&amp;P 500 slump of 15% or more since 1996 and lists each year against the S&amp;P 500.</p>
+    <nav class="crumbs">
+      <a href="/portfolio.html">portfolio</a>
+      <a href="/risk-sizer.html">risk sizer</a>
+      <a href="/correlation.html">correlation</a>
+      <a href="/asset-returns.html">cross-asset returns</a>
+    </nav>
+    <div class="ps-status" id="ps-status" data-jh-chrome="1">Reading the prices…</div>
+  </header>
+
+  <section id="s-input" data-jh-sec="1">
+    <h2>Holdings <span class="sub">ticker and weight, separated by commas · weights are scaled to 100% · leave a weight out to share what is left</span></h2>
+    <div class="ps-row" id="pl-presets" data-jh-chrome="1"></div>
+    <textarea id="pl-input" spellcheck="false" aria-label="holdings and weights"></textarea>
+    <div class="ps-row" style="margin-top:8px" data-jh-chrome="1">
+      <span class="ps-lbl">Most in one holding</span>
+      <select class="ps-btn" id="pl-cap" aria-label="largest weight"><option value="1">no limit</option><option value="0.5">50%</option><option value="0.4">40%</option><option value="0.3">30%</option><option value="0.25">25%</option><option value="0.2">20%</option></select>
+      <span class="ps-lbl">Measure over</span>
+      <select class="ps-btn" id="pl-years" aria-label="window"><option value="0">all shared history</option><option value="20">last 20 years</option><option value="10">last 10 years</option><option value="5">last 5 years</option><option value="3">last 3 years</option></select>
+      <button type="button" class="ps-btn" id="pl-run" aria-pressed="true">Run</button>
+    </div>
+  </section>
+
+  <section id="s-now" data-jh-sec="2">
+    <h2>Your portfolio against the S&amp;P 500</h2>
+    <div class="ps-tiles" id="pl-tiles" data-jh-chrome="1"></div>
+    <div id="pl-hold" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-growth" data-jh-sec="3">
+    <h2>Growth of $10,000 <span class="sub">kept at your weights every day · log scale · below: how far below its last top</span></h2>
+    <div class="ps-chartwrap" data-jh-chrome="1"><div id="pl-growth"></div><div class="ps-tip" id="pl-growth-tip" data-hint="Point at the chart for each day."></div>
+      <div id="pl-dd" style="margin-top:8px"></div><div class="ps-tip" id="pl-dd-tip" data-hint="Point at the chart for each day."></div></div>
+  </section>
+
+  <section id="s-risk" data-jh-sec="4">
+    <h2>Where the risk comes from <span class="sub">weight against share of the portfolio's swings</span></h2>
+    <div class="ps-chartwrap" data-jh-chrome="1" id="pl-riskbars"></div>
+  </section>
+
+  <section id="s-frontier" data-jh-sec="5">
+    <h2>Efficient frontier and suggested mixes <span class="sub">no shorting · weights add to 100%</span></h2>
+    <div class="pl-grid">
+      <div class="ps-chartwrap" data-jh-chrome="1" id="pl-front"></div>
+      <div>
+        <div id="pl-weights" data-jh-chrome="1"></div>
+        <div class="ps-row" style="margin-top:8px" data-jh-chrome="1"><select class="ps-btn" id="pl-usek" aria-label="mix to use"><option value="maxSharpe">Best return for risk</option><option value="minVar">Lowest risk</option><option value="riskParity">Equal risk</option><option value="equal">Equal weights</option></select><button type="button" class="ps-btn" id="pl-use">Use these weights</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-corr" data-jh-sec="6">
+    <h2>How the holdings move together <span class="sub">correlation of daily returns · red moves together, green offsets</span></h2>
+    <div class="ps-row" data-jh-chrome="1"><button type="button" class="ps-btn" id="pl-c1y" aria-pressed="false">Show the last year</button></div>
+    <div class="ps-chartwrap" data-jh-chrome="1" id="pl-corr"></div>
+  </section>
+
+  <section id="s-stress" data-jh-sec="7">
+    <h2>Every S&amp;P 500 slump of 15% or more since 1996 <span class="sub">your weights held from the S&amp;P 500's top to its low</span></h2>
+    <div id="pl-stress" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-years" data-jh-sec="8">
+    <h2>Year by year against the S&amp;P 500 <span class="sub">weights put back to target each 1 January</span></h2>
+    <div class="ps-chartwrap" data-jh-chrome="1" id="pl-yearbars"></div>
+    <p class="ps-note" id="pl-years-note" style="margin-top:8px"></p>
+    <div id="pl-years-t" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-sources" data-jh-sec="9">
+    <h2>Method and sources</h2>
+    <div id="ps-sources" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-portfolio-lab.js?v=20261216a"></script>
+<script>
+  (function () { if (window.JHPortfolioLab) window.JHPortfolioLab.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

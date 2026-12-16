@@ -56,6 +56,8 @@
     { id: "FL", n: "Fund flows", g: "Market", ws: "fl" },
     { id: "ETF", n: "ETF desk / holdings", g: "Market", ws: "etf" },
     { id: "PORT", n: "Portfolio", g: "Market", ws: "port" },
+    { id: "POPT", n: "Portfolio optimizer · efficient frontier, risk share, VaR, stress since 1996", g: "Market", href: "/portfolio-lab.html" },
+    { id: "PSTR", n: "Portfolio stress replay · every S&P 500 slump since 1996", g: "Market", href: "/portfolio-lab.html#s-stress" },
     { id: "TOP", n: "Top news · today's headlines, busiest names", g: "Market", href: "/news-tape.html" },
     { id: "N", n: "News tape", g: "Market", href: "/news-tape.html" },
     { id: "NL", n: "News line", g: "Market", href: "/news-tape.html" },
