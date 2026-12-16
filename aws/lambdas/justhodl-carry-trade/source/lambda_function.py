@@ -36,7 +36,7 @@ from botocore.config import Config
 import ct_build as B
 
 ENGINE = "justhodl-carry-trade"
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/carry-trade.json"
 HISTORY = "data/carry-trade/history.json"
@@ -291,6 +291,7 @@ def read_inputs(cache, log):
         jobs["r3:" + c] = ("fred", "IR3TIB01%sM156N" % cc)
         jobs["rc:" + c] = ("fred", "IRSTCI01%sM156N" % cc)
     jobs["r3:DEM"] = ("fred", "IR3TIB01DEM156N")
+    jobs["ecb:dfr"] = ("fred", "ECBDFR")          # ECB deposit rate, daily: carries the euro on after OECD's 3-month series stops
     for k, sid in STRESS_FRED.items():
         jobs["st:" + k] = ("fred", sid)
     for c, (sym, _) in YAHOO_FX.items():
@@ -377,6 +378,15 @@ def assemble_rates(got):
             else:
                 pts.append((m, rc[m]))
                 used.add("overnight call rate")
+        if c == "EUR" and got.get("ecb:dfr"):
+            last = pts[-1][0] if pts else "0000"
+            by_m = {}
+            for d, v in got["ecb:dfr"]:
+                if v is not None and d[:7] + "-01" > last:
+                    by_m.setdefault(d[:7] + "-01", []).append(v)
+            for m in sorted(by_m):
+                pts.append((m, sum(by_m[m]) / len(by_m[m])))
+                used.add("ECB deposit rate after %s" % last[:7])
         if pts:
             rates[c] = pts
             how[c] = {"source": "OECD via FRED (%s)" % ", ".join(sorted(used)), "first": pts[0][0], "last": pts[-1][0]}
@@ -461,7 +471,7 @@ def build(log=print):
         "method": {
             "carry": "Carry = the target currency's 3-month rate minus the funding currency's (OECD, monthly; a month's average counts from the next month). Returns add the rate gap day by day to the exchange rate move.",
             "unwind": "An unwind is the yen-funded carry basket falling %d%% or more below its high of the last three months." % core["test"]["unwind_drop_pct"],
-            "gauge": "Every trigger is ranked 0-100 against the five years before each day, so nothing uses what came later. The weights come only from 1996-2010 (how much each trigger raised the odds of an unwind in the next three months); 2011 onward is the out-of-sample check.",
+            "gauge": "Every factor is ranked 0-100 against the five years before each day, so nothing uses what came later. The weights come only from 1996-2010: how much each factor, in its top fifth, raised the odds of a 6% carry fall within the next month. A factor that did not raise them gets no weight. The warning line was picked on 1996-2010 too; 2011 onward is the out-of-sample check. An unwind counts as warned when the warning was on in the month before the 6% line was crossed, and that is compared with how often the warning was on in any month.",
             "liquidity": "Liquidity read -100..+100 from four ranked parts: carry basket three-month return, yen and franc weakening, speculators adding funding-currency shorts, low carry volatility. ADDING at +20 or more, DRAINING at -20 or less.",
             "note": "Past results are what happened, not a promise."},
         "run_seconds": None,

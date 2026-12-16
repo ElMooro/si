@@ -37,6 +37,7 @@
     if (!isNum(rank)) return "#111";
     return heat((rank - 50) / 50 * -1, 1);
   }
+  function horizonWords(t) { var h = (t || {}).horizon_days; return h === 21 ? "a month" : h === 63 ? "three months" : (h || 21) + " trading days"; }
   function stateTag(s) { return s ? "<span class='ct-state' style='color:" + (STATE_COL[s] || "#888") + ";border-color:" + (STATE_COL[s] || "#555") + "'>" + esc(STATE_SAY[s] || s) + "</span>" : "–"; }
   function ccyName(D, c) { var x = (D.currencies || []).filter(function (r) { return r.code === c; })[0]; return x ? x.name : c; }
 
@@ -50,8 +51,8 @@
     var say = n.warning
       ? "<b>The unwind warning is on.</b> The factors that came before past unwinds are as high as they were in the run-up to most of them. "
       : n.level === "ELEVATED" ? "<b>Not a warning yet, but close.</b> Several factors that came before past unwinds are rising. " : "<b>No unwind warning.</b> ";
-    say += "In years the rules never saw (" + esc(te.years || "") + "), the odds of a 6% carry fall within three months were <b>" + num(te.fall_odds_when_on_pct, 0) + "%</b> on warning days against <b>" + num(te.fall_odds_any_day_pct, 0) + "%</b> on any day" +
-      (isNum(te.lift) ? " (" + num(te.lift, 1) + "× the usual)" : "") + "; it was on before " + esc(te.caught) + " of " + esc(te.unwinds) + " unwinds, with " + esc(te.false_alarms) + " warnings that came to nothing.";
+    say += "In years the rules never saw (" + esc(te.years || "") + "), the odds of a 6% carry fall within " + horizonWords(t) + " were <b>" + num(te.fall_odds_when_on_pct, 0) + "%</b> on warning days against <b>" + num(te.fall_odds_any_day_pct, 0) + "%</b> on any day" +
+      (isNum(te.lift) ? " (" + num(te.lift, 1) + "× the usual)" : "") + ". It was on in the month before " + esc(te.caught) + " of " + esc(te.unwinds) + " unwinds (" + num(te.caught_pct, 0) + "%; a warning on as often at random would have been " + num(te.caught_by_chance_pct, 0) + "%), with " + esc(te.false_alarms) + " warnings that came to nothing.";
     var left = "<div><div class='ct-lbl'>Unwind risk gauge · " + esc(n.date) + "</div>" +
       "<div class='ct-big' style='color:" + col + "'>" + num(n.gauge, 0) + " <span style='font-size:15px'>/ 100 · " + esc(LEVEL_SAY[n.level] || n.level) + "</span></div>" +
       "<div class='ct-gbar'><s style='left:" + clamp(n.threshold, 0, 100) + "%' title='warning line'></s><i style='left:" + clamp(n.gauge || 0, 0, 100) + "%'></i></div>" +
@@ -292,15 +293,15 @@
     var t = D.test || {};
     function card(lbl, e) {
       if (!e) return "";
-      return "<div class='ct-tile'><div class='ct-lbl'>" + esc(lbl) + " · " + esc(e.years || "") + "</div><div class='ct-tv'>" + esc(e.caught) + " of " + esc(e.unwinds) + " <span style='font-size:13px'>unwinds warned</span></div><div class='ct-ts'>" +
-        "Odds of a 6% fall within 3 months: <b>" + num(e.fall_odds_when_on_pct, 0) + "%</b> on warning days vs " + num(e.fall_odds_any_day_pct, 0) + "% on any day (" + num(e.lift, 2) + "×).<br>" +
-        esc(e.warnings) + " warnings, " + esc(e.warnings_followed) + " followed by an unwind, " + esc(e.false_alarms) + " false alarms. Warning on " + num(e.on_share_pct, 0) + "% of days. Median lead " + esc(e.median_lead_days == null ? "–" : e.median_lead_days) + " trading days." +
+      return "<div class='ct-tile'><div class='ct-lbl'>" + esc(lbl) + " · " + esc(e.years || "") + "</div><div class='ct-tv'>" + esc(e.caught) + " of " + esc(e.unwinds) + " <span style='font-size:13px'>unwinds warned (" + num(e.caught_pct, 0) + "%, chance " + num(e.caught_by_chance_pct, 0) + "%)</span></div><div class='ct-ts'>" +
+        "Odds of a 6% fall within " + horizonWords(t) + ": <b>" + num(e.fall_odds_when_on_pct, 0) + "%</b> on warning days vs " + num(e.fall_odds_any_day_pct, 0) + "% on any day (" + num(e.lift, 2) + "×).<br>" +
+        esc(e.warnings) + " warnings, " + esc(e.warnings_followed) + " followed by an unwind, " + esc(e.false_alarms) + " false alarms. Warning on " + num(e.on_share_pct, 0) + "% of days. Median warning " + esc(e.median_lead_days == null ? "–" : e.median_lead_days) + " trading days before the 6% line was crossed." +
         (e.missed_list && e.missed_list.length ? "<br><span class='dim'>Missed: " + esc(e.missed_list.join(", ")) + "</span>" : "") + "</div></div>";
     }
     return card("Set on (in sample)", t.train) + card("Checked on (out of sample)", t.test);
   }
   function liftsHtml(D) {
-    return "<table class='ct-t'><thead><tr><th class='l'>Factor</th><th>Weight</th><th>Odds when in its top 20%, 1996-2010</th><th>× usual</th><th>Odds when in its top 20%, 2011 on</th><th>× usual</th><th class='l'>Kind</th></tr></thead><tbody>" +
+    return "<table class='ct-t'><thead><tr><th class='l'>Factor</th><th>Weight</th><th>Odds of a 6% fall within a month when in its top 20%, 1996-2010</th><th>× usual</th><th>Odds when in its top 20%, 2011 on</th><th>× usual</th><th class='l'>Kind</th></tr></thead><tbody>" +
       (D.triggers || []).slice().sort(function (a, b) { return (b.weight || 0) - (a.weight || 0); }).map(function (x) {
         var a = x.train || {}, b = x.test || {};
         return "<tr><td class='l'>" + esc(x.name) + "</td><td>" + (x.weight ? (100 * x.weight).toFixed(0) + "%" : "0") + "</td><td>" + num(a.fall_odds_pct, 0) + "%</td><td class='" + tone((a.lift || 1) - 1) + "'>" + num(a.lift, 2) + "</td><td>" + num(b.fall_odds_pct, 0) + "%</td><td class='" + tone((b.lift || 1) - 1) + "'>" + num(b.lift, 2) + "</td><td class='l dim'>" + esc(x.family) + "</td></tr>";

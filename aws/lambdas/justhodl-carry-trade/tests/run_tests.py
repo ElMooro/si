@@ -92,10 +92,10 @@ def test_find_unwinds_and_evaluate():
         idx.append(x)
     eps = B.find_unwinds(cal, idx, drop=0.06)
     assert len(eps) == 1 and eps[0]["peak_i"] == 299 and eps[0]["loss_pct"] < -15
-    sig = [280 <= i <= 300 for i in range(len(cal))]
+    sig = [295 <= i <= 300 for i in range(len(cal))]
     ev = B.evaluate(cal, sig, idx, eps, "2000-01-01", "2999")
     assert ev["unwinds"] == 1 and ev["caught"] == 1 and ev["false_alarms"] == 0
-    assert ev["fall_odds_when_on_pct"] == 100.0
+    assert ev["fall_odds_when_on_pct"] == 100.0 and ev["caught_by_chance_pct"] is not None
 
 
 def test_build_all_end_to_end():

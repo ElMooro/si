@@ -256,38 +256,57 @@ def trailing_rank(vals, win=RANK_WIN, minn=RANK_MIN):
 
 # ------------------------------------------------------------------------------------------------ the triggers
 TRIGGERS = [
-    # id, name, what it means, family
-    ("crowd", "Crowded short yen and franc", "Large speculators' net short yen and franc futures, as a share of open interest, against the last five years. A crowded trade has more to buy back.", "setup"),
-    ("calm", "Calm before the storm", "How quiet the carry basket has been (three-month volatility, inverted). Carry piles up when markets are calm; unwinds start from calm.", "setup"),
-    ("stretch", "Carry has run far", "The yen-funded basket's one-year gain against its own past. A long run of easy gains invites leverage.", "setup"),
-    ("gap_shrink", "Rate gap closing", "Change over three months in the gap between the high yielders' rates and Japan's. When the gap narrows the reason to hold the trade fades (2024: Fed cuts priced, Bank of Japan hiking).", "trigger"),
-    ("boj", "Bank of Japan tightening", "Change over six months in Japan's 2-year government bond yield. Rising Japanese yields raise the cost of yen funding and pull Japanese money home.", "trigger"),
-    ("yen_up", "Yen rising", "The yen's one-month move against the dollar. A rising yen is losses on every yen-funded position and forces buying back.", "trigger"),
+    # id, name, what it means, family. Tested at one month ahead: the chance of a 6% carry fall within the next 21 trading days.
+    ("crowd", "Crowded short yen and franc", "Large speculators' net short yen and franc futures (and long high yielders), as a share of open interest, against the last five years. A crowded trade has more to buy back.", "setup"),
+    ("gap_shrink", "Rate gap closing", "Change over three months in the gap between the high yielders' rates and Japan's. When the gap narrows the reason to hold the trade fades.", "trigger"),
+    ("usjp", "US-Japan 2-year gap narrowing", "Change over three months in the US 2-year Treasury yield minus Japan's 2-year yield. Fed cuts priced while the Bank of Japan hikes (2024) shrink the dollar-yen carry and pull yen home.", "trigger"),
+    ("boj", "Bank of Japan tightening", "Change over six months in Japan's 2-year government bond yield. Rising Japanese yields raise the cost of yen funding.", "trigger"),
+    ("yen_up", "Yen rising", "The yen's three-month move against the dollar. A rising yen is losses on every yen-funded position and forces buying back.", "trigger"),
     ("vol_up", "Volatility waking up", "The carry basket's one-month volatility against its six-month volatility. Risk limits cut positions when volatility jumps.", "trigger"),
-    ("vix_up", "Stock market fear rising", "The VIX's two-week change. Equity fear and carry unwinds feed each other.", "trigger"),
-    ("credit", "Credit spreads widening", "The one-month change in the US high-yield spread. Wider spreads mean tighter funding for leveraged positions.", "trigger"),
+    ("vix_up", "Stock market fear rising", "The VIX's one-month change. Equity fear and carry unwinds feed each other.", "trigger"),
+    ("credit", "Credit spreads widening", "The one-month change in Moody's Baa corporate bond spread over Treasuries. Wider spreads mean tighter funding for leveraged positions.", "trigger"),
+    ("spx", "S&P 500 below its 200-day average", "How far the S&P 500 is below its 200-day average. Falling stocks force deleveraging across markets, carry included.", "trigger"),
     ("break", "Carry trend breaking", "The yen-funded basket's one-month return, inverted. Already falling: the unwind may be under way.", "confirm"),
 ]
 TRIGGER_IDS = [t[0] for t in TRIGGERS]
 
 
-def build_triggers(cal, idx, rets, cot_short, gap, jp2y, jpy_level, vix, hy):
+def ma_gap(x, w):
+    """How far each value is above (+) or below (-) its own w-day average, as a fraction."""
+    out, q, tot = [None] * len(x), [], 0.0
+    for i, v in enumerate(x):
+        if v is None:
+            q, tot = [], 0.0
+            continue
+        q.append(v)
+        tot += v
+        if len(q) > w:
+            tot -= q.pop(0)
+        if len(q) == w:
+            out[i] = v / (tot / w) - 1
+    return out
+
+
+def build_triggers(cal, idx, rets, cot_short, gap, jp2y, jpy_level, vix, hy, us2y=None, spx=None):
     """Raw trigger values (higher = more unwind risk for every one) and their trailing ranks."""
     n = len(cal)
-    v63 = rolling_vol(rets, 63)
     v21 = rolling_vol(rets, 21)
     v126 = rolling_vol(rets, 126)
+    us2y = us2y or [None] * n
+    spx = spx or [None] * n
+    usjp = [a - b if a is not None and b is not None else None for a, b in zip(us2y, jp2y)]
+    neg = lambda xs: [(-v) if v is not None else None for v in xs]
     raw = {
         "crowd": cot_short,
-        "calm": [(-v) if v is not None else None for v in v63],
-        "stretch": series_change(idx, DAYS),
-        "gap_shrink": [(-c) if c is not None else None for c in series_change(gap, 63, "diff")],
+        "gap_shrink": neg(series_change(gap, 63, "diff")),
+        "usjp": neg(series_change(usjp, 63, "diff")),
         "boj": series_change(jp2y, 126, "diff"),
-        "yen_up": series_change(jpy_level, 21),
+        "yen_up": series_change(jpy_level, 63),
         "vol_up": [(a / b) if a is not None and b else None for a, b in zip(v21, v126)],
-        "vix_up": series_change(vix, 10, "diff"),
+        "vix_up": series_change(vix, 21, "diff"),
         "credit": series_change(hy, 21, "diff"),
-        "break": [(-c) if c is not None else None for c in series_change(idx, 21)],
+        "spx": neg(ma_gap(spx, 200)),
+        "break": neg(series_change(idx, 21)),
     }
     ranks = {k: trailing_rank(v) for k, v in raw.items()}
     assert all(len(v) == n for v in raw.values())
@@ -355,10 +374,12 @@ def fwd_loss(idx, i, h):
     return min(xs) / idx[i] - 1 if min(xs) < idx[i] else 0.0
 
 
-def evaluate(cal, sig, idx, eps, start, end, drop=0.06, h=63, lead=42):
+def evaluate(cal, sig, idx, eps, start, end, drop=0.06, h=None, lead=None):
     """How a daily on/off warning did in [start, end): days on, the chance of a `drop` fall within h days when on vs
     on any day, unwinds caught (warning on within `lead` days before the high, up to the day the drop was crossed),
     warning spells and how many were followed by an unwind within h days."""
+    h = h or HORIZON
+    lead = lead or LEAD
     on_days = all_days = on_hit = all_hit = 0
     for i, s in enumerate(cal):
         if not (start <= s < end) or idx[i] is None or sig[i] is None:
@@ -376,7 +397,7 @@ def evaluate(cal, sig, idx, eps, start, end, drop=0.06, h=63, lead=42):
     for e in eps:
         if not (start <= e["peak"] < end):
             continue
-        a, b = max(0, e["peak_i"] - lead), e["cross_i"]
+        a, b = max(0, e["cross_i"] - lead), e["cross_i"]
         first = next((k for k in range(a, b + 1) if sig[k]), None)
         if first is not None:
             caught.append(e["peak"])
@@ -401,17 +422,30 @@ def evaluate(cal, sig, idx, eps, start, end, drop=0.06, h=63, lead=42):
             good += 1
     base = all_hit / all_days if all_days else None
     prec = on_hit / on_days if on_days else None
+    # the bar to beat: on a day picked at random, how often was the warning on at some point in the `lead` days before it
+    seen = near = 0
+    last_on = -10 ** 9
+    for k, s in enumerate(cal):
+        if sig[k]:
+            last_on = k
+        if start <= s < end and sig[k] is not None:
+            seen += 1
+            near += (k - last_on) <= lead
+    chance = near / seen if seen else None
     return {"days": all_days, "on_days": on_days, "on_share_pct": r2(100 * on_days / all_days, 1) if all_days else None,
             "fall_odds_when_on_pct": r2(100 * prec, 1) if prec is not None else None,
             "fall_odds_any_day_pct": r2(100 * base, 1) if base is not None else None,
             "lift": r2(prec / base, 2) if prec is not None and base else None,
             "unwinds": len(caught) + len(missed), "caught": len(caught), "missed": len(missed),
+            "caught_pct": r2(100 * len(caught) / (len(caught) + len(missed)), 0) if caught or missed else None,
+            "caught_by_chance_pct": r2(100 * chance, 0) if chance is not None else None,
             "caught_list": caught, "missed_list": missed,
             "median_lead_days": sorted(leads)[len(leads) // 2] if leads else None,
             "warnings": len(spells), "warnings_followed": good, "false_alarms": len(spells) - good}
 
 
-def trigger_lifts(cal, ranks, idx, start, end, drop=0.06, h=63, hi=80.0):
+def trigger_lifts(cal, ranks, idx, start, end, drop=0.06, h=None, hi=80.0):
+    h = h or HORIZON
     """For each trigger: the chance of a `drop` fall within h days when its rank is >= hi vs on any day."""
     out = {}
     base_n = base_hit = 0
@@ -450,7 +484,7 @@ def fit_weights(lifts, min_days=150):
     return {k: round(v / s, 4) for k, v in w.items()}
 
 
-def pick_threshold(cal, g, idx, eps, start, end, drop=0.06, h=63):
+def pick_threshold(cal, g, idx, eps, start, end, drop=0.06, h=None):
     """The warning line chosen on the training years: the level (60..85) with the best balance of unwinds caught and
     odds lifted, while the warning is on no more than a quarter of the days."""
     best = None
@@ -460,7 +494,7 @@ def pick_threshold(cal, g, idx, eps, start, end, drop=0.06, h=63):
         if not ev["on_days"] or ev["on_share_pct"] is None or ev["on_share_pct"] > 25:
             continue
         rec = ev["caught"] / ev["unwinds"] if ev["unwinds"] else 0
-        score = rec * (ev["lift"] or 0)
+        score = max(0.0, rec - (ev["caught_by_chance_pct"] or 0) / 100.0) * (ev["lift"] or 0)
         if best is None or score > best[0]:
             best = (score, t, ev)
     return best[1] if best else 70
@@ -690,7 +724,12 @@ def build_all(fx, rates, cot, stress, markets, start="1995-01-02", end=None, tod
     jp2y = s.get("jp2y") or [rate["JPY"][i] for i in range(n)]
     vix = s.get("vix") or [None] * n
     hy = s.get("credit") or [None] * n
-    raw, ranks = build_triggers(cal, yen, yen_r, cot_short, gap, jp2y, jpy_level, vix, hy)
+    us2y = s.get("us2y") or [None] * n
+    spx_line = None
+    for name, p in markets:
+        if name == "S&P 500" and p:
+            spx_line = align(p, cal, max_gap_days=7)
+    raw, ranks = build_triggers(cal, yen, yen_r, cot_short, gap, jp2y, jpy_level, vix, hy, us2y, spx_line)
 
     # ---- unwinds and the tested gauge
     eps = find_unwinds(cal, yen, drop=UNWIND_DROP)
@@ -706,7 +745,7 @@ def build_all(fx, rates, cot, stress, markets, start="1995-01-02", end=None, tod
     ev_test = evaluate(cal, sig, yen, eps, SPLIT, "2999", UNWIND_DROP)
     ev_all = evaluate(cal, sig, yen, eps, FIRST_TEST, "2999", UNWIND_DROP)
     for e in eps:
-        a = max(0, e["peak_i"] - 42)
+        a = max(0, e["cross_i"] - LEAD)
         gs = [(g[k], k) for k in range(a, e["cross_i"] + 1) if g[k] is not None]
         e["gauge_max_before"] = r2(max(gs)[0], 0) if gs else None
         first = next((k for k in range(a, e["cross_i"] + 1) if sig[k]), None)
@@ -765,7 +804,7 @@ def build_all(fx, rates, cot, stress, markets, start="1995-01-02", end=None, tod
     return {
         "now": now, "triggers": trig_now, "liquidity_parts": liq_parts, "pairs": pairs, "regions": regions,
         "baskets": baskets, "episodes": eps_out, "market_test": mtest,
-        "test": {"unwind_drop_pct": round(UNWIND_DROP * 100), "horizon_days": 63, "lead_days": 42, "threshold": thr,
+        "test": {"unwind_drop_pct": round(UNWIND_DROP * 100), "horizon_days": HORIZON, "lead_days": LEAD, "threshold": thr,
                  "weights": weights, "train": dict(ev_train, years="1996-2010", base=base_train),
                  "test": dict(ev_test, years="2011-%s" % cal[i][:4], base=base_test), "all": ev_all},
         "history": week, "strip": strip,
@@ -773,6 +812,8 @@ def build_all(fx, rates, cot, stress, markets, start="1995-01-02", end=None, tod
 
 
 UNWIND_DROP = 0.06
+HORIZON = 21   # the warning is tested on a 6% fall within the next month
+LEAD = 21      # an unwind counts as warned when the warning was on in the month before the 6% line was crossed
 
 
 def pct(v):
@@ -795,21 +836,23 @@ def trigger_text(k, v):
     if v is None:
         return "no data"
     if k == "crowd":
-        return "speculators %s, %.1f%% of open interest" % ("net short funders / long high yielders" if v > 0 else "not leaning into carry", abs(v))
-    if k == "calm":
-        return "carry basket volatility %.1f%% a year" % (-100 * v)
-    if k in ("stretch", "yen_up"):
-        return "%+.1f%%" % (100 * v) if k == "stretch" else "yen %+.1f%% vs the dollar in a month" % (100 * v)
+        return "speculators %s, %.1f%% of open interest" % ("leaning into carry" if v > 0 else "not leaning into carry", abs(v))
     if k == "gap_shrink":
         return "rate gap %s %.2f points in 3 months" % ("narrowed" if v > 0 else "widened", abs(v))
+    if k == "usjp":
+        return "US-Japan 2-year gap %s %.2f points in 3 months" % ("narrowed" if v > 0 else "widened", abs(v))
     if k == "boj":
         return "Japan 2-year yield %+.2f points in 6 months" % v
+    if k == "yen_up":
+        return "yen %+.1f%% vs the dollar in 3 months" % (100 * v)
     if k == "vol_up":
         return "1-month volatility %.2fx the 6-month" % v
     if k == "vix_up":
-        return "VIX %+.1f points in 2 weeks" % v
+        return "VIX %+.1f points in a month" % v
     if k == "credit":
-        return "spread %+.2f points in a month" % v
+        return "Baa spread %+.2f points in a month" % v
+    if k == "spx":
+        return "S&P 500 %.1f%% %s its 200-day average" % (abs(100 * v), "below" if v > 0 else "above")
     if k == "break":
         return "carry basket %+.1f%% in a month" % (-100 * v)
     return str(r2(v, 3))
