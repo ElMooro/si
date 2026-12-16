@@ -28,7 +28,7 @@ with report(NAME) as r:
     r.section("1. wait for the new engine address on the live chart page")
     for i in range(40):
         st, html = p.fetch("%s/chart.html?nocache=%d" % (p.BASE, time.time() * 1000))
-        if st == 200 and MARK in html:
+        if st == 200 and MARK in (html.decode("utf-8", "replace") if isinstance(html, bytes) else html):
             r.log("chart.html carries %s after %d checks" % (MARK, i + 1))
             break
         time.sleep(30)
