@@ -91,8 +91,25 @@ class IndexBreadthLane(unittest.TestCase):
         out = free_lanes.bars(self.s3, "b", "usi:advn.ny")
         self.assertEqual(out["ohlc"][-1][:2], [self.days[-1], 1039])
         self.assertIn("JustHodl count", out["name"])
-        hi = free_lanes.bars(self.s3, "b", "USI:YRHI.US")          # market internals too short: falls through
+        hi = free_lanes.bars(self.s3, "b", "USI:YRHI.US")          # the engine's longer whole-US file wins
         self.assertEqual(len(hi["ohlc"]), 40)
+
+    def test_whole_us_file_before_market_internals(self):
+        rows = [[d, 5 + i, 5 + i, 5 + i, 5 + i, 0] for i, d in enumerate(self.days)]
+        self.s3.put("data/warm/free-lanes/index-breadth/USI__ADVDEC.US.json",
+                    {"tv_symbol": "USI:ADVDEC.US", "name": "US-listed issues: net advances (JustHodl count)",
+                     "source": "JustHodl count", "reason": "closing prices", "ohlc": rows})
+        adv = {d: 100 for d in self.days[:12]}
+        dec = {d: (None if i == 3 else 40) for i, d in enumerate(self.days[:12])}
+        self.s3.put(free_lanes.INTERNALS, {"series": {"ADVANCERS": adv, "DECLINERS": dec}})
+        free_lanes._IBS.update({"t": time.time(), "ids": {"USI:ADVDEC.US"}})
+        out = free_lanes.bars(self.s3, "b", "USI:ADVDEC.US")
+        self.assertEqual(len(out["ohlc"]), 40)
+        self.assertEqual(out["ohlc"][-1][4], 44)
+        free_lanes._IBS.update({"t": time.time(), "ids": set()})      # no file: market internals, a blank day skipped
+        mi = free_lanes.bars(self.s3, "b", "USI:ADVDEC.US")
+        self.assertEqual(len(mi["ohlc"]), 11)
+        self.assertEqual(mi["ohlc"][0][4], 60.0)
 
 
 if __name__ == "__main__":

@@ -403,7 +403,7 @@ def breadth(s3, bucket, tv_id):
     ser = (doc or {}).get("series") or {}
     if key == "ADV-DEC":
         a, d = ser.get("ADVANCERS") or {}, ser.get("DECLINERS") or {}
-        pts = sorted((k, float(a[k]) - float(d[k])) for k in a if k in d)
+        pts = sorted((k, float(a[k]) - float(d[k])) for k in a if k in d and a[k] is not None and d[k] is not None)
     else:
         pts = sorted((k, float(v) * scale) for k, v in (ser.get(key) or {}).items() if v is not None)
     if len(pts) < 8:
@@ -820,9 +820,11 @@ def alias_lane(s3, bucket, tv_id):
 def bars(s3, bucket, tv_id):
     t = (tv_id or "").upper()
     if t in BREADTH:
-        b = breadth(s3, bucket, t)
-        if b or not (_ib_key(t) and _ib_known(t)):
-            return b
+        if _ib_key(t) and _ib_known(t):          # whole-US file from the exchange breadth engine: longer, same rules
+            ib = index_breadth(s3, bucket, t)     # as the NYSE / Nasdaq / NYSE American counts beside it
+            if ib:
+                return ib
+        return breadth(s3, bucket, t)
     if t in MM_LAGS:
         return mm_lag(s3, bucket, t)
     if _ib_key(t) and (t.startswith("INDEX:") or _ib_known(t)):
