@@ -1,13 +1,25 @@
-executing-against: af046bee660e6bd1793388fd42608a17cbfc50ea
+executing-against: 6facd9a1ba0af7edba6e6e4d708d91cdecc3d0c1
 ── 0. wait for the deploy ──
-[03:37:13] installing playwright
+[04:00:20] installing playwright
 
 [notice] A new release of pip is available: 26.3 -> 26.3.1
 [notice] To update, run: pip install --upgrade pip
-── 1. main chart, desktop ──
-[03:37:31] desktop: {"series": [{"n": 8525, "upColor": "#39ff14", "downColor": "#ff1744", "wickUpColor": "#39ff14", "wickDownColor": "#ff1744", "borderUpColor": "#39ff14", "borderDownColor": "#ff1744", "wickVisible": true}], "bg": ["#000000"], "bodyBg": "rgb(0, 0, 0)", "theme": "dark"}
-── 2. main chart, phone ──
-[03:37:37] phone: {"series": [{"n": 8525, "upColor": "#39ff14", "downColor": "#ff1744", "wickUpColor": "#39ff14", "wickDownColor": "#ff1744", "borderUpColor": "#39ff14", "borderDownColor": "#ff1744", "wickVisible": true}], "bg": ["#000000"], "bodyBg": "rgb(0, 0, 0)", "theme": "dark"}
-[03:37:41] ✅ main chart draws chart-pro's fluorescent candles and wicks on black, desktop and phone
+── 1. chart-pro's own page, S&P 500 ──
+[04:00:57] SPY: Candlestick 8525 bars 1993-01-29→2026-12-15
+[04:00:57] start: {"bbg": true, "zoomBars": 1, "bodyBg": "rgb(0, 0, 0)", "state": {"preset": null, "bands": 1, "recSource": "FRED USREC", "recPeriods": 35, "stats": {"first": 1765756800, "last": 1797292800, "hi": 781.62, "hiT": 1791244800, "lo": 629.280029296875, "avg": 725.55, "pct": 1.17, "bars": 252}}, "legend": "Dec 15 2025 \u2013 Dec 15 2026 Last Price 688.69 High on 781.62 Oct 6 2026 Average 725.55 Low on 629.28 Mar 30 2026 Change +7.96 +1.17%", "buttons": ["1M", "3M", "6M", "YTD", "1Y", "3Y", "5Y", "10Y", "20Y", "MAX", "Rec"], "bandsShown": 0, "hover": null, "chartBg": {"type": "solid", "color": "#000000"}, "candles": {"up": "#39ff14", "down": "#ff1744", "wickUp": "#39ff14", "wickDown": "#ff1744"}, "priceLines": null, "tf": "{\"mult\":1,\"span\":\"day\",\"days\":365}"}
+[04:00:58] after panning back 40 bars: {"preset": null, "bands": 1, "recSource": "FRED USREC", "recPeriods": 35, "stats": {"first": 1760659200, "last": 1792368000, "hi": 781.62, "hiT": 1791244800, "lo": 629.280029296875, "avg": 715.67, "pct": 15.37, "bars": 252}}
+[04:00:59] hover: None
+[04:00:59] desktop 1Y -> span 364.0 days, tf {"mult":1,"span":"day","days":365}, legend: Dec 15 2025 – Dec 14 2026 Last Price 697.43 High on 781.62 Oct 6 2026 Average 725.69 Low on 629.28 Mar 30 2026 Change +16.70 +2.45%
+[04:01:00] desktop 5Y -> span 1826.0 days, tf {"mult":1,"span":"day","days":365}, legend: Dec 15 2021 – Dec 15 2026 Last Price 688.69 High on 781.62 Oct 6 2026 Average 542.77 Low on 348.11 Oct 13 2022 Change +218.09 +46.34%
+[04:01:00] desktop 20Y -> span 7305.0 days, tf {"mult":1,"span":"day","days":365}, legend: Dec 15 2006 – Dec 15 2026 Last Price 688.69 High on 781.62 Oct 6 2026 Average 288.54 Low on 67.10 Mar 6 2009 Change +546.35 +383.83%
+── 2. VIP > Second chart frame on the main chart ──
+[04:01:20] vip start: {"bbg": true, "zoomBars": 1, "bodyBg": "rgb(0, 0, 0)", "state": {"preset": null, "bands": 0, "recSource": "FRED USREC", "recPeriods": 35, "stats": {"first": 1775692800, "last": 1797292800, "hi": 781.62, "hiT": 1791244800, "lo": 673.77001953125, "avg": 746.32, "pct": 1.29, "bars": 174}}, "legend": "Apr 9 2026 \u2013 Dec 15 2026 Last Price 688.69 High on 781.62 Oct 6 2026 Average 746.32 Low on 673.77 Apr 9 2026 Change +8.78 +1.29%", "buttons": ["1M", "3M", "6M", "YTD", "1Y", "3Y", "5Y", "10Y", "20Y", "MAX", "Rec"], "bandsShown": 0, "hover": null, "chartBg": {"type": "solid", "color": "#000000"}, "candles": {"up": "#39ff14", "down": "#ff1744", "wickUp": "#39ff14", "wickDown": "#ff1744"}, "priceLines": null, "tf": "{\"mult\":1,\"span\":\"day\",\"days\":250}"}
+[04:01:21] vip 1Y -> span 365.0 days, tf {"mult":1,"span":"day","days":250}, legend: Dec 15 2025 – Dec 15 2026 Last Price 688.69 High on 781.62 Oct 6 2026 Average 725.55 Low on 629.28 Mar 30 2026 Change +7.96 +1.17%
+[04:01:23] vip 20Y -> span 7305.0 days, tf {"mult":1,"span":"day","days":250}, legend: Dec 15 2006 – Dec 15 2026 Last Price 688.69 High on 781.62 Oct 6 2026 Average 288.54 Low on 67.10 Mar 6 2009 Change +546.35 +383.83%
+── 3. phone, chart-pro's own page ──
+[04:01:40] phone start: {"bbg": true, "zoomBars": 1, "bodyBg": "rgb(0, 0, 0)", "state": {"preset": null, "bands": 0, "recSource": "FRED USREC", "recPeriods": 35, "stats": {"first": 1765756800, "last": 1797292800, "hi": 781.62, "hiT": 1791244800, "lo": 629.280029296875, "avg": 725.55, "pct": 1.17, "bars": 252}}, "legend": "Dec 15 2025 \u2013 Dec 15 2026 Last Price 688.69 High on 781.62 Average 725.55 Low on 629.28 Change +7.96", "buttons": ["1M", "6M", "YTD", "1Y", "5Y", "MAX", "Rec"], "bandsShown": 0, "hover": null, "chartBg": {"type": "solid", "color": "#000000"}, "candles": {"up": "#39ff14", "down": "#ff1744", "wickUp": "#39ff14", "wickDown": "#ff1744"}, "priceLines": null, "tf": "{\"mult\":1,\"span\":\"day\",\"days\":365}"}
+[04:01:44] phone after 1Y: span 365.0
+[04:01:44] ✗ chart-pro Bloomberg proof: desktop: hover read did not show
 
-→ Report written to aws/ops/reports/latest/ops_8044_main_chart_fluo_candles_proof.md
+→ Report written to aws/ops/reports/latest/ops_8090_chart_pro_bbg_proof.md
+❌ OPS-FAIL: aws/ops/STAGED/ops_8090_chart_pro_bbg_proof.py
