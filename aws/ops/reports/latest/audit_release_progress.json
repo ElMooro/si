@@ -1,14 +1,24 @@
 {
-  "observed_at": "2026-12-16T18:25:59.540075+00:00",
+  "observed_at": "2026-12-16T18:26:34.977006+00:00",
   "runs": [
+    {
+      "id": 49871783147,
+      "path": ".github/workflows/pages.yml",
+      "head_sha": "932b487cf842a1be41b43fd83c7257eb3c40e416",
+      "status": "pending",
+      "conclusion": null,
+      "created_at": "2026-12-16T18:26:21Z",
+      "updated_at": "2026-12-16T18:26:22Z",
+      "jobs": []
+    },
     {
       "id": 49870734333,
       "path": ".github/workflows/pages.yml",
       "head_sha": "144867f4b5b01cdc0ceb52043b68cdf70717ecac",
-      "status": "pending",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "cancelled",
       "created_at": "2026-12-16T18:21:26Z",
-      "updated_at": "2026-12-16T18:21:27Z",
+      "updated_at": "2026-12-16T18:26:23Z",
       "jobs": []
     },
     {
@@ -190,18 +200,18 @@
       "id": 49868334212,
       "path": ".github/workflows/pages.yml",
       "head_sha": "98ab9ea0292a46d17ef284e2b95a2b7309103a43",
-      "status": "in_progress",
+      "status": "waiting",
       "conclusion": null,
       "created_at": "2026-12-16T18:10:17Z",
-      "updated_at": "2026-12-16T18:16:38Z",
+      "updated_at": "2026-12-16T18:26:27Z",
       "jobs": [
         {
           "id": 153676264736,
           "name": "build",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-16T18:16:37Z",
-          "completed_at": null,
+          "completed_at": "2026-12-16T18:26:25Z",
           "steps": [
             {
               "number": 1,
@@ -398,68 +408,85 @@
             {
               "number": 25,
               "name": "Build complete producer-to-page data contracts",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-16T18:25:53Z",
-              "completed_at": null
+              "completed_at": "2026-12-16T18:26:06Z"
             },
             {
               "number": 26,
               "name": "Final built page syntax gate",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T18:26:06Z",
+              "completed_at": "2026-12-16T18:26:17Z"
             },
             {
               "number": 27,
               "name": "Block repository-only directories in public artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T18:26:17Z",
+              "completed_at": "2026-12-16T18:26:17Z"
             },
             {
               "number": 28,
               "name": "Stamp every page and asset in commit-bound build manifest",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T18:26:17Z",
+              "completed_at": "2026-12-16T18:26:19Z"
             },
             {
               "number": 29,
               "name": "Run actions/upload-pages-artifact@v3",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T18:26:19Z",
+              "completed_at": "2026-12-16T18:26:23Z"
             },
             {
               "number": 56,
               "name": "Post Set up Python 3.12 (review hashes are bound to 3.12)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T18:26:23Z",
+              "completed_at": "2026-12-16T18:26:23Z"
             },
             {
               "number": 57,
               "name": "Post Set up Node 22",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T18:26:23Z",
+              "completed_at": "2026-12-16T18:26:23Z"
             },
             {
               "number": 58,
               "name": "Post Run actions/checkout@v4",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T18:26:23Z",
+              "completed_at": "2026-12-16T18:26:23Z"
+            },
+            {
+              "number": 59,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T18:26:23Z",
+              "completed_at": "2026-12-16T18:26:23Z"
             }
           ]
+        },
+        {
+          "id": 153683658729,
+          "name": "deploy",
+          "status": "in_progress",
+          "conclusion": null,
+          "started_at": "2026-12-16T18:26:30Z",
+          "completed_at": null,
+          "steps": []
         }
       ]
     },
