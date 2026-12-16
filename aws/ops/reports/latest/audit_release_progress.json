@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-16T06:19:14.991087+00:00",
+  "observed_at": "2026-12-16T06:19:17.519703+00:00",
   "runs": [
     {
       "id": 49732097124,
@@ -561,33 +561,33 @@
             {
               "number": 26,
               "name": "Final built page syntax gate",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-16T06:18:58Z",
-              "completed_at": null
+              "completed_at": "2026-12-16T06:19:07Z"
             },
             {
               "number": 27,
               "name": "Block repository-only directories in public artifact",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T06:19:07Z",
+              "completed_at": "2026-12-16T06:19:07Z"
             },
             {
               "number": 28,
               "name": "Stamp every page and asset in commit-bound build manifest",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T06:19:07Z",
+              "completed_at": "2026-12-16T06:19:08Z"
             },
             {
               "number": 29,
               "name": "Run actions/upload-pages-artifact@v3",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-16T06:19:08Z",
               "completed_at": null
             },
             {
