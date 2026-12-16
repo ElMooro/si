@@ -67,9 +67,53 @@ test('the live tick tries the in-place update first and falls back to a repaint'
  const t=fn(engine,E,'tickLive');
  assert.ok(t.includes('try{ light=liveLight(d); }catch(eL){ light=false; }'));
  assert.ok(t.includes('if(!light && JSON.stringify(lastBars)!==JSON.stringify(d)){ await paint(d); }'));
- assert.ok(read('chart.html').includes('&nonav=20261216&smooth=20261216b&'),'chart.html fetches the new engine');
+ assert.ok(read('chart.html').includes('&nonav=20261216&smooth=20261216c&'),'chart.html fetches the new engine');
 });
 test('the layer is ledgered on top of the navigator removal and comes off cleanly',()=>{
  const L=JSON.parse(read('tests/fixtures/chart-smooth-live/pairs.json'));
  for(const f of ['jh-chart-engine.js','chart.html']){const raw=read(f);assert.equal(sha(raw),L[f].after,f);assert.equal(sha(ledger.peelSmoothLive(raw,f)),L[f].before,f);}
+});
+// ops 8111 (profile while panning Bitcoin 1h): the price axis formatter (toLocaleString on every label) and the bad-tick filter's
+// per-bar sort were the two largest pieces left. Both are replaced with faster code that gives the same output.
+test('the price axis writes large prices exactly as toLocaleString did, half cents included',()=>{
+ const c=vm.createContext({});vm.runInContext(fn(engine,E,'commas2'),c);
+ const ref=p=>p.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+ let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+ const xs=[1000,-1000,1000.005,999999.995,1234567.125,-1234.5,99999999.995,42879.25,1e15+0.5];
+ for(let i=0;i<60000;i++)xs.push(i%2?Math.round((rnd()-0.3)*Math.pow(10,3+rnd()*6))/1000:(rnd()-0.3)*Math.pow(10,3+rnd()*7));
+ for(const p of xs)if(Math.abs(p)>=1000)assert.equal(c.commas2(p),ref(p),String(p));
+});
+test('the bad-tick filter keeps exactly the bars it kept before',()=>{
+ const old=`function stripMixInBars(d){
+    if(!d||d.length<24) return d;
+    function med(a){ var b=a.filter(function(x){return x>0;}).sort(function(x,y){return x-y;}); return b.length?b[Math.floor(b.length/2)]:0; }
+    function spr(x){ return x&&x.close?(x.high-x.low)/Math.abs(x.close):0; }
+    var keep=new Array(d.length), i, j, vols, b, nxt, mega, sameOpen;
+    for(i=0;i<d.length;i++) keep[i]=true;
+    for(i=0;i<d.length;i++){
+      vols=[];
+      for(j=Math.max(0,i-60);j<i;j++) if(keep[j] && (d[j].volume||0)>0) vols.push(d[j].volume);
+      var medV=med(vols);
+      b=d[i]; nxt=d[i+1];
+      if(spr(b)>0.50){ keep[i]=false; continue; }
+      mega=medV>0 && (b.volume||0)>medV*8;
+      sameOpen=nxt && b.open && Math.abs(nxt.open-b.open)/Math.abs(b.open)<0.006;
+      if(mega && sameOpen){ keep[i]=false; continue; }
+      if(mega && spr(b)>0.08 && (b.volume||0)>medV*20){ keep[i]=false; continue; }
+    }
+    var out=[];
+    for(i=0;i<d.length;i++) if(keep[i]) out.push(d[i]);
+    return out;
+  }`;
+ // the first pass is what changed; compare it with the second pass switched off on both sides by giving no snap-backs
+ const now=fn(engine,E,'stripMixInBars'),cut=s=>s.slice(0,s.indexOf('    var out2=[];'))+'    return out;\n  }';
+ const A=vm.createContext({}),B=vm.createContext({});vm.runInContext(old,A);vm.runInContext(cut(now),B);
+ const D=vm.createContext({});
+ vm.runInContext(fn(engine,E,'stripMixInBars'),D);
+ let seed=5;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+ for(let t=0;t<200;t++){const n=30+Math.floor(rnd()*500);let px=100,d=[];
+  for(let i=0;i<n;i++){const o=px;px*=Math.exp((rnd()-0.5)*(rnd()<0.03?0.6:0.05));const hi=Math.max(o,px)*(1+rnd()*(rnd()<0.02?0.7:0.02)),lo=Math.min(o,px)*(1-rnd()*0.02);
+   let v=rnd()<0.1?0:Math.round(1e6*Math.exp(rnd()*2));if(rnd()<0.04)v*=30+rnd()*100;d.push({time:i,open:o,high:hi,low:lo,close:px,volume:v});}
+  assert.equal(JSON.stringify(B.stripMixInBars(JSON.parse(JSON.stringify(d)))),JSON.stringify(A.stripMixInBars(JSON.parse(JSON.stringify(d)))),'tape '+t);
+  assert.ok(Array.isArray(D.stripMixInBars(d)));}
 });

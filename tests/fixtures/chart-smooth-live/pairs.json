@@ -1,9 +1,17 @@
 {
- "$comment": "2026-12-16 (ops 8107, 8109; Khalid: 4 hour chart is extremely slow to move): live ticks update only the changed candles, also when the page rescaled a coin's volume; New York date and clock lookups kept per hour",
+ "$comment": "Dec 16 smooth live (b: coin volume rescale; c: faster price axis text and bad-tick filter, same output)",
  "jh-chart-engine.js": {
-  "after": "bc044b7f35450203eb6ec3bf4b2bd93ba34c5db5ce25cfe0a079f42116a2c9c0",
+  "after": "385f517a2ca8245dde9e97f7c15883baee725daec559375c2683a97521614091",
   "before": "352ce89c9a1ea5ec44531d59a4eca5062ee23666f3ef55670ab144d3387b31a2",
   "pairs": [
+   [
+    "  }\n  function commas2(p){\n    /* rounds the shortest decimal text half up, as Intl does (1000.005 -> 1,000.01) */\n    var a=Math.abs(p), t=String(a);\n    if(/e/i.test(t)) return p.toLocaleString(\"en-US\",{minimumFractionDigits:2,maximumFractionDigits:2});\n    var d=t.indexOf(\".\"), w=d<0?t:t.slice(0,d), f=d<0?\"\":t.slice(d+1), up=f.length>2&&f.charCodeAt(2)>=53;\n    f=(f+\"00\").slice(0,2);\n    if(up){\n      var g=(w+f).split(\"\"), k=g.length-1;\n      while(k>=0){ if(g[k]===\"9\"){ g[k]=\"0\"; k--; } else { g[k]=String(+g[k]+1); break; } }\n      if(k<0) g.unshift(\"1\");\n      w=g.slice(0,-2).join(\"\"); f=g.slice(-2).join(\"\");\n    }\n    var o=\"\";\n    while(w.length>3){ o=\",\"+w.slice(-3)+o; w=w.slice(0,-3); }\n    return (p<0?\"-\":\"\")+w+o+\".\"+f;\n  }\n  function fmt(p){\n",
+    "  }\n  function fmt(p){\n"
+   ],
+   [
+    "    var a=Math.abs(p);\n    if(a>=1000) return commas2(p); /* 2026-12-16 (ops 8111): same text as toLocaleString(\"en-US\", 2 decimals) without Intl, the price axis asks this ~100k times while panning */\n    if(a>=1) return p.toFixed(2);\n",
+    "    var a=Math.abs(p);\n    if(a>=1000) return p.toLocaleString(\"en-US\",{minimumFractionDigits:2,maximumFractionDigits:2});\n    if(a>=1) return p.toFixed(2);\n"
+   ],
    [
     "  }\n  /* 2026-12-16 (ops 8107; Khalid: \"4 hour chart is extremely slow to move\"): toLocaleString ran once per bar, about 3 s over Bitcoin's 8,700\n     4h bars on every paint. New York's offset moves only on the hour, so the date is kept per hour. */\n  var nyYMDMemo=new Map();\n  function nyYMD(ts){\n",
     "  }\n  function nyYMD(ts){\n"
@@ -17,6 +25,18 @@
     "    var p=s.match(/(\\d+)\\/(\\d+)\\/(\\d+)/);\n    if(!p) return {y:1970,m:1,d:1};\n    return {y:+p[3], m:+p[1], d:+p[2]};\n  }\n"
    ],
    [
+    "    for(i=0;i<d.length;i++) keep[i]=true;\n    /* 2026-12-16 (ops 8111): the 60-bar median is kept as a sorted window instead of being rebuilt and sorted for every bar\n       (1.7 s of every 20 s on Bitcoin 1h, 17,519 bars, on each live refresh); same bars kept */\n    var win=[], inWin=new Array(d.length);\n    function wAdd(v){ var lo=0, hi=win.length; while(lo<hi){ var mid=(lo+hi)>>1; if(win[mid]<v) lo=mid+1; else hi=mid; } win.splice(lo,0,v); }\n    function wDel(v){ var lo=0, hi=win.length; while(lo<hi){ var mid=(lo+hi)>>1; if(win[mid]<v) lo=mid+1; else hi=mid; } if(win[lo]===v) win.splice(lo,1); }\n    for(i=0;i<d.length;i++){\n",
+    "    for(i=0;i<d.length;i++) keep[i]=true;\n    for(i=0;i<d.length;i++){\n"
+   ],
+   [
+    "    for(i=0;i<d.length;i++){\n      if(i>0 && keep[i-1] && (d[i-1].volume||0)>0){ wAdd(d[i-1].volume); inWin[i-1]=true; }\n      if(i-61>=0 && inWin[i-61]){ wDel(d[i-61].volume); inWin[i-61]=false; }\n      var medV=win.length?win[Math.floor(win.length/2)]:0;\n      b=d[i]; nxt=d[i+1];\n",
+    "    for(i=0;i<d.length;i++){\n      vols=[];\n      for(j=Math.max(0,i-60);j<i;j++) if(keep[j] && (d[j].volume||0)>0) vols.push(d[j].volume);\n      var medV=med(vols);\n      b=d[i]; nxt=d[i+1];\n"
+   ],
+   [
+    "        var ret=b.close/prev.close-1, back=nxt.close/b.close-1;\n        var snap=Math.abs(ret)>0.07 && Math.abs(back)>0.55*Math.abs(ret) && ret*back<0, fat=false;\n        if(snap){ /* the 40-bar median only matters for a snap-back bar */\n          vols=[];\n          for(j=Math.max(0,out2.length-40);j<out2.length;j++) if(out2[j].volume>0) vols.push(out2[j].volume);\n          var medV2=med(vols);\n          fat=medV2>0 && (b.volume||0)>medV2*6;\n        }\n        sameOpen=b.open && Math.abs(nxt.open-b.open)/Math.abs(b.open)<0.008;\n",
+    "        var ret=b.close/prev.close-1, back=nxt.close/b.close-1;\n        vols=[];\n        for(j=Math.max(0,out2.length-40);j<out2.length;j++) if(out2[j].volume>0) vols.push(out2[j].volume);\n        var medV2=med(vols);\n        var snap=Math.abs(ret)>0.07 && Math.abs(back)>0.55*Math.abs(ret) && ret*back<0;\n        var fat=medV2>0 && (b.volume||0)>medV2*6;\n        sameOpen=b.open && Math.abs(nxt.open-b.open)/Math.abs(b.open)<0.008;\n"
+   ],
+   [
     "  }\n  /* 2026-12-16 (ops 8107; Khalid: \"4 hour chart is extremely slow to move\"): every 15 s a live tick repainted the whole chart, all studies\n     included, and a new bar list made the page paint it a second time; on Bitcoin's years of 4h and 1h bars that kept the page busy\n     most of the time, so dragging and zooming lagged. When only the last two bars moved, they are written straight into the candles\n     and the volume, in place; a new bar, an older revision or any other chart type still repaints in full. */\n  function liveLight(d){\n    if(!mainSeries||mode!==\"price\"||kind!==\"candles\"||!lastBars.length||!d||d.length!==lastBars.length||d.length<3) return false;\n    var n=d.length, i, a, b, k;\n    /* jh-chart-bbfix.js rescales a coin's volume in place (lastBars.__jhVol), so a fresh fetch never matches the shown frame's\n       volume (ops 8109: every 15 s tick became a whole new frame). Such a frame is compared on prices, and a live volume is put\n       on the frame's scale: bbfix turns coin-unit bars (volume/close under 100) into dollars by multiplying by the close. */\n    var scaled=!!lastBars.__jhVol;\n    for(i=0;i<n;i++){\n      a=lastBars[i]; b=d[i];\n      if(!a||!b||a.time!==b.time) return false;\n      if(i<n-2&&(a.open!==b.open||a.high!==b.high||a.low!==b.low||a.close!==b.close||(!scaled&&a.volume!==b.volume))) return false;\n    }\n    var old=null, oldV=null;\n    try{ old=mainSeries.data(); oldV=volSeries?volSeries.data():null; }catch(e){ return false; }\n    if(!old||old.length!==n) return false;\n    try{\n      for(k=n-2;k<n;k++){\n        a=lastBars[k]; b=d[k];\n        if(scaled&&a.close>0&&a.volume>0&&b.close>0&&b.volume>0&&a.volume/a.close>=100&&b.volume/b.close<100){\n          var bs={}, kk; for(kk in b) bs[kk]=b[kk]; bs.volume=b.volume*b.close; b=bs;\n        }\n        if(a.open===b.open&&a.high===b.high&&a.low===b.low&&a.close===b.close&&a.volume===b.volume) continue;\n        var rb=roundBar(b), pt={}, key;\n        for(key in old[k]) pt[key]=old[k][key];\n        pt.open=rb.open; pt.high=rb.high; pt.low=rb.low; pt.close=rb.close;\n        mainSeries.update(pt);\n        if(oldV&&oldV.length===n&&reportedVolume(b.volume)!==null){\n          var vp={}; for(key in oldV[k]) vp[key]=oldV[k][key];\n          vp.value=b.volume; if(vp.time==null) vp.time=b.time;\n          volSeries.update(vp);\n        }\n        lastBars[k]=b;\n      }\n      try{ quoteUI(lastBars); }catch(eQ){}\n    }catch(e2){ return false; }\n    return true;\n  }\n  async function tickLive(){\n",
     "  }\n  async function tickLive(){\n"
    ],
@@ -27,11 +47,11 @@
   ]
  },
  "chart.html": {
-  "after": "78a2138cb658276ae0991357e39135a7fdb5e3bc6bde70a238ce5f6a96165b57",
+  "after": "2545fcdfee5c7500a57956ca527f45f2aae3dfee9e7fc0e3c7e3d891753ae127",
   "before": "56672b04efdecc65b60fc36496b6d09d5954ce81944fda05761b2f032e3f27c4",
   "pairs": [
    [
-    "<script src=\"/jh-chart-reversal.js?v=20261211-r1\"></script><!-- early trend reversal radar (2026-12-11) -->\n<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&pat=20261215c&flc=20261216&trn=20261216b&rsl=20261216&ptl=20261216c&tff=20261216&cin=20261216b&nonav=20261216&smooth=20261216b&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n<script src=\"/jh-chart-evr.js?v=20261012evr\"></script>\n",
+    "<script src=\"/jh-chart-reversal.js?v=20261211-r1\"></script><!-- early trend reversal radar (2026-12-11) -->\n<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&pat=20261215c&flc=20261216&trn=20261216b&rsl=20261216&ptl=20261216c&tff=20261216&cin=20261216b&nonav=20261216&smooth=20261216c&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n<script src=\"/jh-chart-evr.js?v=20261012evr\"></script>\n",
     "<script src=\"/jh-chart-reversal.js?v=20261211-r1\"></script><!-- early trend reversal radar (2026-12-11) -->\n<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&pat=20261215c&flc=20261216&trn=20261216b&rsl=20261216&ptl=20261216c&tff=20261216&cin=20261216b&nonav=20261216&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n<script src=\"/jh-chart-evr.js?v=20261012evr\"></script>\n"
    ]
   ]

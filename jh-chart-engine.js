@@ -741,11 +741,27 @@
     }
     return {time:b.time,open:b.open,high:b.high,low:b.low,close:b.close, color:body, borderColor:edge, wickColor:edge};
   }
+  function commas2(p){
+    /* rounds the shortest decimal text half up, as Intl does (1000.005 -> 1,000.01) */
+    var a=Math.abs(p), t=String(a);
+    if(/e/i.test(t)) return p.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+    var d=t.indexOf("."), w=d<0?t:t.slice(0,d), f=d<0?"":t.slice(d+1), up=f.length>2&&f.charCodeAt(2)>=53;
+    f=(f+"00").slice(0,2);
+    if(up){
+      var g=(w+f).split(""), k=g.length-1;
+      while(k>=0){ if(g[k]==="9"){ g[k]="0"; k--; } else { g[k]=String(+g[k]+1); break; } }
+      if(k<0) g.unshift("1");
+      w=g.slice(0,-2).join(""); f=g.slice(-2).join("");
+    }
+    var o="";
+    while(w.length>3){ o=","+w.slice(-3)+o; w=w.slice(0,-3); }
+    return (p<0?"-":"")+w+o+"."+f;
+  }
   function fmt(p){
     if(p==null||!isFinite(p)) return "—";
     p=roundTick(p, tickSize(p));
     var a=Math.abs(p);
-    if(a>=1000) return p.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+    if(a>=1000) return commas2(p); /* 2026-12-16 (ops 8111): same text as toLocaleString("en-US", 2 decimals) without Intl, the price axis asks this ~100k times while panning */
     if(a>=1) return p.toFixed(2);
     if(a>=0.01) return p.toFixed(4);
     if(a>=0.0001) return p.toFixed(6);
@@ -2313,10 +2329,15 @@
     function spr(x){ return x&&x.close?(x.high-x.low)/Math.abs(x.close):0; }
     var keep=new Array(d.length), i, j, vols, b, nxt, mega, sameOpen;
     for(i=0;i<d.length;i++) keep[i]=true;
+    /* 2026-12-16 (ops 8111): the 60-bar median is kept as a sorted window instead of being rebuilt and sorted for every bar
+       (1.7 s of every 20 s on Bitcoin 1h, 17,519 bars, on each live refresh); same bars kept */
+    var win=[], inWin=new Array(d.length);
+    function wAdd(v){ var lo=0, hi=win.length; while(lo<hi){ var mid=(lo+hi)>>1; if(win[mid]<v) lo=mid+1; else hi=mid; } win.splice(lo,0,v); }
+    function wDel(v){ var lo=0, hi=win.length; while(lo<hi){ var mid=(lo+hi)>>1; if(win[mid]<v) lo=mid+1; else hi=mid; } if(win[lo]===v) win.splice(lo,1); }
     for(i=0;i<d.length;i++){
-      vols=[];
-      for(j=Math.max(0,i-60);j<i;j++) if(keep[j] && (d[j].volume||0)>0) vols.push(d[j].volume);
-      var medV=med(vols);
+      if(i>0 && keep[i-1] && (d[i-1].volume||0)>0){ wAdd(d[i-1].volume); inWin[i-1]=true; }
+      if(i-61>=0 && inWin[i-61]){ wDel(d[i-61].volume); inWin[i-61]=false; }
+      var medV=win.length?win[Math.floor(win.length/2)]:0;
       b=d[i]; nxt=d[i+1];
       if(spr(b)>0.50){ keep[i]=false; continue; }
       mega=medV>0 && (b.volume||0)>medV*8;
@@ -2331,11 +2352,13 @@
       b=out[i]; var prev=out2.length?out2[out2.length-1]:null; nxt=out[i+1];
       if(prev && nxt && prev.close){
         var ret=b.close/prev.close-1, back=nxt.close/b.close-1;
-        vols=[];
-        for(j=Math.max(0,out2.length-40);j<out2.length;j++) if(out2[j].volume>0) vols.push(out2[j].volume);
-        var medV2=med(vols);
-        var snap=Math.abs(ret)>0.07 && Math.abs(back)>0.55*Math.abs(ret) && ret*back<0;
-        var fat=medV2>0 && (b.volume||0)>medV2*6;
+        var snap=Math.abs(ret)>0.07 && Math.abs(back)>0.55*Math.abs(ret) && ret*back<0, fat=false;
+        if(snap){ /* the 40-bar median only matters for a snap-back bar */
+          vols=[];
+          for(j=Math.max(0,out2.length-40);j<out2.length;j++) if(out2[j].volume>0) vols.push(out2[j].volume);
+          var medV2=med(vols);
+          fat=medV2>0 && (b.volume||0)>medV2*6;
+        }
         sameOpen=b.open && Math.abs(nxt.open-b.open)/Math.abs(b.open)<0.008;
         if(snap && (fat || sameOpen || Math.abs(ret)>0.12)) continue;
       }
