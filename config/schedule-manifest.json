@@ -15482,6 +15482,21 @@
    ]
   },
   {
+   "expr": "cron(55 23 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-smart-money-reads-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-smart-money-reads",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
    "expr": "cron(40 12 * * ? *)",
    "group": "default",
    "kind": "scheduler",
