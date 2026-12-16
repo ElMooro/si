@@ -6287,6 +6287,13 @@
    "sha256": "ab6bf7d543e4c6bd1580a702394922a83d36cb3329e5d43e13bcec44650c7a74",
    "status": "success"
   },
+  "aws/ops/pending/ops_8121_chart_turns_live_proof.py": {
+   "commit": "f76619fd1e5765317d84d3c692b0a743bb1676fd",
+   "recorded_at": "2026-12-16T04:42:39Z",
+   "run_id": "49718210583",
+   "sha256": "d038800b4b85cadfda8fdb00ed4c4dbde2602e27a84495e6f70edaded197b430",
+   "status": "success"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
