@@ -1,0 +1,17 @@
+{
+ "$comment": "Dec 16 chart tool bars (Khalid 15:40 UTC: tools at the bottom and left, a main/second chart menu, search everything look): chart.html loads jh-chart-switch.js in the head, and jh-uni-search-look.js, jh-draw-kit.js, jh-chart-quickbar.js after the search",
+ "chart.html": {
+  "after": "76825860ffbf5bda52c9cadde0173d1b8425622aa9a61a08ee89637e0f088920",
+  "before": "2545fcdfee5c7500a57956ca527f45f2aae3dfee9e7fc0e3c7e3d891753ae127",
+  "pairs": [
+   [
+    "<head>\n<meta charset=\"utf-8\">\n<script src=\"/jh-chart-switch.js?v=20261216\"></script>\n<script src=\"/jh-capital-structure-context.js",
+    "<head>\n<meta charset=\"utf-8\">\n<script src=\"/jh-capital-structure-context.js"
+   ],
+   [
+    "<script src=\"/jh-uni-search.js?v=20261005-us3\"></script>\n<script src=\"/jh-uni-search-look.js?v=20261216\"></script>\n<script src=\"/jh-draw-kit.js?v=20261216\"></script>\n<script src=\"/jh-chart-quickbar.js?v=20261216\"></script>\n",
+    "<script src=\"/jh-uni-search.js?v=20261005-us3\"></script>\n"
+   ]
+  ]
+ }
+}

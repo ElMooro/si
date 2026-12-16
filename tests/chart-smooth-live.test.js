@@ -71,7 +71,7 @@ test('the live tick tries the in-place update first and falls back to a repaint'
 });
 test('the layer is ledgered on top of the navigator removal and comes off cleanly',()=>{
  const L=JSON.parse(read('tests/fixtures/chart-smooth-live/pairs.json'));
- for(const f of ['jh-chart-engine.js','chart.html']){const raw=read(f);assert.equal(sha(raw),L[f].after,f);assert.equal(sha(ledger.peelSmoothLive(raw,f)),L[f].before,f);}
+ for(const f of ['jh-chart-engine.js','chart.html']){const raw=ledger.peelChartToolbars(read(f),f); /* the chart tool bars layer (Dec 16) sits on top */assert.equal(sha(raw),L[f].after,f);assert.equal(sha(ledger.peelSmoothLive(raw,f)),L[f].before,f);}
 });
 // ops 8111 (profile while panning Bitcoin 1h): the price axis formatter (toLocaleString on every label) and the bad-tick filter's
 // per-bar sort were the two largest pieces left. Both are replaced with faster code that gives the same output.
