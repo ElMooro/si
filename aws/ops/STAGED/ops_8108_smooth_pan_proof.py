@@ -17,7 +17,7 @@ from ops_report import report  # noqa: E402
 
 _s = importlib.util.spec_from_file_location("p8098", str(ROOT / "aws/ops/STAGED/ops_8098_timeframe_speed_proof.py"))
 NAME = "ops_8108_smooth_pan_proof"
-MARK = "&smooth=20261216"
+MARK = "&smooth=20261216b"
 LT_JS = """() => { window.__lt = []; try { new PerformanceObserver(l => l.getEntries().forEach(e => window.__lt.push(e.duration))).observe({type: 'longtask', buffered: false}); } catch (e) {} return true; }"""
 WATCH_JS = """() => { window.__frames = 0; window.__ticks = 0; window.__lastRef = window.lastBars; window.__lastClose = null;
   clearInterval(window.__watchT); window.__watchT = setInterval(() => { const b = window.lastBars; if (b !== window.__lastRef) { window.__frames++; window.__lastRef = b; }
@@ -73,7 +73,7 @@ with report(NAME) as r:
                 r.section("%s, %s" % (sym, label))
                 r.log("opened: %s" % open_chart(page, sym))
                 eng = p8040.safe_eval(page, "() => [...document.scripts].map(s => s.src).find(s => s.includes('jh-chart-engine.js')) || ''")
-                r.log("engine smooth layer loaded: %s" % ("smooth=20261216" in str(eng)))
+                r.log("engine smooth layer loaded: %s" % ("smooth=20261216b" in str(eng)))
                 for i in inds:
                     r.log("indicator %s on: %s" % (i, p8040.safe_eval(page, "(i) => window.jhToggleIndicator(i, true)", i)))
                 page.evaluate(LT_JS)
