@@ -283,6 +283,22 @@ try {
     const keep = open.filter(x => /^https:\/\/justhodl\.ai\//.test(x.url) && !/chart\.html/.test(x.url)).slice(-2).map(x => x.id);
     for (const x of open) if (!keep.includes(x.id)) await T((t, id) => t.closeTab(id), x.id).catch(() => {}); }
   await sleep(1500);
+  // ---- the four asset market maps (Dec 16): each opens from the Heatmaps group, with a picture of each for the record ----
+  { const maps = [['/etf-map.html', '19a-etf-map'], ['/bond-map.html', '19b-bond-map'], ['/commodity-map.html', '19c-commodity-map'], ['/crypto-map.html', '19d-crypto-map']];
+    const heat = (indexFull.sections.find(s => s.id === 'heatmaps') || { items: [] }).items.map(i => i.href);
+    const at = heat.indexOf('/market-map.html');
+    check('the ETF, bond, commodity and crypto maps follow the S&P 500 market map in Heatmaps', at >= 0 && maps.every((m, i) => heat[at + 1 + i] === m[0]), heat.slice(0, 7));
+    const openedMaps = [];
+    for (const [href, name] of maps) {
+      await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+      const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+      openedMaps.push({ href, ok: !!st && !st.failed && !/404|not found/i.test(st.title), title: st && st.title });
+      await sleep(8000);
+      await windowShot(name);
+      if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+    }
+    check('the ETF, bond, commodity and crypto market maps open in the app', openedMaps.every(m => m.ok), openedMaps);
+  }
 
   // ---- chart tabs: a second ticker in its own tab, layouts, the reversal radar, volume in a change view ----
   await T((t) => t.newChartTab('NVDA'));

@@ -40,6 +40,10 @@
       "items": [
         "desk:heat|Universe heatmap",
         "page:/market-map.html|S&P 500 market map",
+        "page:/etf-map.html|ETF market map",
+        "page:/bond-map.html|Bond market map",
+        "page:/commodity-map.html|Commodity market map",
+        "page:/crypto-map.html|Crypto market map",
         "page:/asset-performance.html|Asset performance: every asset class, day to year",
         "page:/sector-tilt.html|Sector exposure heat maps: weights, leaders, rotation, years since 1996",
         "page:/industry-leaders-map.html|Industry leaders map",
