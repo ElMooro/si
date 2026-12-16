@@ -2743,7 +2743,7 @@
 
   (function bootLay(){
     var lay=loadJSON(LAY_KEY,null);
-    if(lay){ if(lay.gridOn!=null&&lay.gridV===2) gridOn=lay.gridOn; if(lay.magnet!=null) magnet=lay.magnet; if(lay.magnetMode!=null) magnetMode=lay.magnetMode; if(lay.kind && lay.kindV===3) kind=lay.kind; if(lay.tf) tf=lay.tf; if(lay.invert!=null) invert=lay.invert; if(lay.hiLo!=null) hiLo=lay.hiLo; if(lay.crossMode!=null) crossMode=lay.crossMode; if(lay.tzName) tzName=lay.tzName; if(lay.tzOff!=null) tzOff=lay.tzOff; if(lay.stayTool!=null) stayTool=lay.stayTool; if(lay.layout) layout=lay.layout; if(lay.dark!=null) dark=!!lay.dark; if(lay.liveOn!=null) liveOn=lay.liveOn; if(lay.dwinOn!=null) dwinOn=lay.dwinOn; if(lay.miniOn!=null) miniOn=lay.miniOn; if(lay.leftOn!=null) leftOn=lay.leftOn; }
+    if(lay){ if(lay.gridOn!=null&&lay.gridV===2) gridOn=lay.gridOn; if(lay.magnet!=null) magnet=lay.magnet; if(lay.magnetMode!=null) magnetMode=lay.magnetMode; if(lay.kind && lay.kindV===3) kind=lay.kind; if(lay.tf) tf=lay.tf; if(lay.invert!=null) invert=lay.invert; if(lay.hiLo!=null) hiLo=lay.hiLo; if(lay.crossMode!=null) crossMode=lay.crossMode; if(lay.tzName) tzName=lay.tzName; if(lay.tzOff!=null) tzOff=lay.tzOff; if(lay.stayTool!=null) stayTool=lay.stayTool; if(lay.layout) layout=lay.layout; if(lay.dark!=null) dark=!!lay.dark; if(lay.liveOn!=null) liveOn=lay.liveOn; if(lay.dwinOn!=null) dwinOn=lay.dwinOn; /* 2026-12-16 a saved navigator setting is ignored */ if(lay.leftOn!=null) leftOn=lay.leftOn; }
     if(!lay) dark=true;
     volOn=!(lay&&lay.volOff===true); volHide=!!(lay&&lay.volHide===true); vpOn=true;
     magnet=magnetMode>0;
@@ -8051,7 +8051,6 @@ else if(o.id==="rvol"){
       "<label class=indrow><span>Dark theme</span><input type=checkbox id=s-dark "+(dark?"checked":"")+"></label>"+
       "<label class=indrow><span>Auto refresh</span><input type=checkbox id=s-live "+(liveOn?"checked":"")+"></label>"+
       "<label class=indrow><span>Data window</span><input type=checkbox id=s-dwin "+(dwinOn?"checked":"")+"></label>"+
-      "<label class=indrow><span>Navigator</span><input type=checkbox id=s-mini "+(miniOn?"checked":"")+"></label>"+
       "<label class=indrow><span>Left scale</span><input type=checkbox id=s-left "+(leftOn?"checked":"")+"></label>"+
       "<label class=indrow><span>Crosshair magnet</span><input type=checkbox id=s-xh "+(crossMode===1?"checked":"")+"></label>"+
       "<div class=indrow><span>Timezone</span><select id=s-tz>"+TZS.map(function(z){return "<option value='"+z[1]+"'"+(z[0]===tzName?" selected":"")+">"+z[0]+"</option>";}).join("")+"</select></div>"+
@@ -8068,7 +8067,7 @@ else if(o.id==="rvol"){
       gridOn=document.getElementById("s-grid").checked; watermark=document.getElementById("s-wm").checked; magnet=document.getElementById("s-mag").checked;
       invert=document.getElementById("s-inv").checked; hiLo=document.getElementById("s-hl").checked; crossMode=document.getElementById("s-xh").checked?1:0;
       dark=document.getElementById("s-dark").checked; liveOn=document.getElementById("s-live").checked;
-      dwinOn=document.getElementById("s-dwin").checked; miniOn=document.getElementById("s-mini").checked; leftOn=document.getElementById("s-left").checked;
+      dwinOn=document.getElementById("s-dwin").checked; miniOn=false; /* 2026-12-16 the navigator strip is gone; he asked to remove it */ leftOn=document.getElementById("s-left").checked;
       var tz=TZS.filter(function(z){ return String(z[1])===document.getElementById("s-tz").value; })[0]||TZS[0];
       tzOff=tz[1]; tzName=tz[0]; document.getElementById("tzlab").textContent=tzName;
       var el=document.getElementById("dwin"); if(el) el.className=dwinOn?"on":"";

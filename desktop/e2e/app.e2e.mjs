@@ -91,6 +91,11 @@ try {
   check('chart.html loaded and ready', ready === 'yes');
   await sleep(4000);
   await windowShot('01-chart-home');
+  { // Khalid, Dec 16: the blue navigator strip under the time axis is gone, even for a layout saved with it on
+    const nav = await until(() => chartJs("(function(){var s=document.querySelector('script[src*=\"nonav=\"]');var m=document.getElementById('mini');if(!s)return '';return JSON.stringify({h:m?m.offsetHeight:0,on:!!(m&&m.className==='on'),kids:m?m.childElementCount:0})})()"), 600000, 5000);
+    const nv = nav ? JSON.parse(nav) : null;
+    check('the blue navigator strip under the chart is gone', !!nv && nv.h === 0 && !nv.on && nv.kids === 0, nv);
+  }
 
   // ---- the chart's Technical tab (bottom dock): year change first, then trend, averages and the golden/death cross ----
   const techText = () => chartJs("(function(){var p=window.jhDockPlus;if(!p)return '';if(p.current()!=='tech')p.open('tech');var b=document.querySelector('#jh-dp .dp-body');return b?b.textContent:''})()");

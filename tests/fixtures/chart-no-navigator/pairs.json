@@ -1,0 +1,31 @@
+{
+ "$comment": "Navigator strip removed (2026-12-16, Khalid: \"Remove that blue line at the bottom of the screen i dont know whats that\"): the 52px whole-history overview under the time axis (#mini, its own small chart with a blue area line and its own logo) no longer turns on from a saved layout, and its Settings row is gone; the main chart takes the space. chart.html re-fetches the engine (&nonav). The newest layer: peeled before coin intraday.",
+ "jh-chart-engine.js": {
+  "after": "352ce89c9a1ea5ec44531d59a4eca5062ee23666f3ef55670ab144d3387b31a2",
+  "before": "f7debaa2e2d0330992545ed2c3257779d8811eaef233c695994f085a3e27fa0e",
+  "pairs": [
+   [
+    "if(lay.dwinOn!=null) dwinOn=lay.dwinOn; /* 2026-12-16 a saved navigator setting is ignored */ ",
+    "if(lay.dwinOn!=null) dwinOn=lay.dwinOn; if(lay.miniOn!=null) miniOn=lay.miniOn; "
+   ],
+   [
+    "(dwinOn?\"checked\":\"\")+\"></label>\"+\n",
+    "(dwinOn?\"checked\":\"\")+\"></label>\"+\n      \"<label class=indrow><span>Navigator</span><input type=checkbox id=s-mini \"+(miniOn?\"checked\":\"\")+\"></label>\"+\n"
+   ],
+   [
+    "miniOn=false; /* 2026-12-16 the navigator strip is gone; he asked to remove it */",
+    "miniOn=document.getElementById(\"s-mini\").checked;"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "56672b04efdecc65b60fc36496b6d09d5954ce81944fda05761b2f032e3f27c4",
+  "before": "079220196e86a826f2501ad06c3b288df6ee9e66ad1bb63564b25d49e9d524d4",
+  "pairs": [
+   [
+    "&cin=20261216b&nonav=20261216&",
+    "&cin=20261216b&"
+   ]
+  ]
+ }
+}
