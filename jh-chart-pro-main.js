@@ -31,7 +31,7 @@
     try { return /(?:^|[?&])look=main(?:&|$)/.test(String(root.location.search || "")); } catch (e) { return false; }
   }
   var on = inSecondWindow() || asked();
-  root.jhProMain = { on: on, VERSION: "1.0.0" };
+  root.jhProMain = { on: on, VERSION: "1.0.1" };
   if (!on) return;
   root.__jhProMain = true;
   doc.documentElement.classList.add("jh-look-main");
@@ -44,7 +44,9 @@
     "#tf-zoom-in", "#tf-zoom-out", "#tf-fit", "#tf-bar .ct-btn", "#tf-bar > span", "#symbol-header .symbol-name",
     /* the site's banners and floating panels, as the VIP window hides them (jh-chart-vip.js TIDY), also for ?look=main */
     "#jh-chrome", ".jh-topbar", ".jhnav-handle", ".jh-inv-v2", ".jh-inv-v2-ticker", "#jh-chart-dock", "#jhpai-fab", "#jhpai-panel",
-    "#jh-capital-structure-status", ".rr-bar", ".aff-bar", "#search-coverage"
+    "#jh-capital-structure-status", ".rr-bar", ".aff-bar", "#search-coverage",
+    /* the site menu button sits on top of the ticker inside the window */
+    "#sb_btn"
   ].map(function (s) { return M + s; }).join(",") + "{display:none!important}";
   var CSS = HIDE +
     M + "body{background:#000!important}" +
@@ -172,6 +174,28 @@
     var lab = doc.getElementById("jhpm-tf");
     if (!lab && tf) { lab = doc.createElement("span"); lab.id = "jhpm-tf"; tf.parentNode.insertBefore(lab, tf); }
     if (lab) { var t = tfLabel(); lab.textContent = t ? "Time frame" : ""; }
+    fillPrice();
+  }
+  /* The header price can stay blank ("—") inside the window; show the last close and its change from the loaded bars. */
+  function fillPrice() {
+    try {
+      var pe = doc.getElementById("active-price");
+      if (!pe || !/^\s*(—|-|–)?\s*$/.test(pe.textContent)) return;
+      var S = typeof State !== "undefined" ? State : null, c = S && S._charts && S._charts[0];   // eslint-disable-line no-undef
+      var bars = c && c.bars;
+      if (!bars || bars.length < 2) return;
+      var a = bars[bars.length - 1], b = bars[bars.length - 2];
+      var last = +(a.close != null ? a.close : a.value), prev = +(b.close != null ? b.close : b.value);
+      if (!isFinite(last) || !isFinite(prev) || !prev) return;
+      var dp = last >= 1 ? 2 : 4;
+      pe.textContent = "$" + last.toFixed(dp);
+      var ce = doc.getElementById("active-change");
+      if (ce && /^\s*(—|-|–)?\s*$/.test(ce.textContent)) {
+        var ch = (last / prev - 1) * 100;
+        ce.textContent = (ch >= 0 ? "+" : "") + ch.toFixed(2) + "%";
+        ce.style.color = ch >= 0 ? "#39ff14" : "#ff1744";
+      }
+    } catch (e) {}
   }
   doc.addEventListener("keydown", function (e) {
     if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -187,7 +211,7 @@
       box: shown(".jhb-box"), toolbarH: tb ? Math.round(tb.getBoundingClientRect().height) : 0, menu: !!(tb && doc.getElementById("jhcs") && tb.contains(doc.getElementById("jhcs"))),
       frames: tf ? [].map.call(tf.querySelectorAll(".tf-btn:not(.ct-btn):not([id])"), function (b) { return b.textContent.trim(); }) : [] };
   }
-  root.jhProMain = { on: on, VERSION: "1.0.0", state: state, keepLine: keepLine, keepSeries: keepSeries };
+  root.jhProMain = { on: on, VERSION: "1.0.1", state: state, keepLine: keepLine, keepSeries: keepSeries };
 
   function boot() {
     css();

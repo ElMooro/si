@@ -75,3 +75,10 @@ test('dates at the bottom: the volume panel shows the time axis and the price ch
   assert.ok(VOL.includes('H.chart.applyOptions({ timeScale: { visible: false } }); S.tsMoved = true;'));
   assert.ok(VOL.includes('if (H0 && H0.chart === S.chart) S.chart.applyOptions({ timeScale: { visible: true } });'), 'put back when the panel goes from a chart that stays');
 });
+
+test('the site menu button no longer covers the ticker, and a blank price is filled from the loaded bars', () => {
+  assert.ok(SRC.includes('"#sb_btn"'), 'menu button hidden inside the window');
+  assert.ok(SRC.includes('function fillPrice()'));
+  assert.ok(SRC.includes('State._charts && S._charts[0]') || SRC.includes('S._charts && S._charts[0]'), 'reads the real bars');
+  assert.ok(SRC.includes('VERSION: "1.0.1"'));
+});
