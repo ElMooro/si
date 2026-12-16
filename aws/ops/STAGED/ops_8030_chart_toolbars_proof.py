@@ -44,7 +44,7 @@ def load(stem):
     return mod
 
 
-def wait_live(page, r, path, check, label, tries=14):
+def wait_live(page, r, path, check, label, tries=24):
     """Pages may still be deploying: reload until the new script answers."""
     for i in range(tries):
         page.goto(BASE + path + ("&" if "?" in path else "?") + "nocache=%d" % (time.time() * 1000), wait_until="domcontentloaded", timeout=90000)
@@ -76,7 +76,7 @@ def main():
                 page = ctx.new_page()
                 errs = []
                 page.on("pageerror", lambda e, errs=errs: errs.append(str(e)[:200]))
-                if wait_live(page, r, "/chart.html?s=SPY", "() => !!document.getElementById('jhqb') && !!document.getElementById('jhcs') && !!(window.JHChartSwitch && JHChartSwitch.go)", "main chart"):
+                if wait_live(page, r, "/chart.html?s=SPY", "() => !!document.getElementById('jhqb') && !!document.getElementById('jhcs-m') && !!(window.JHChartSwitch && JHChartSwitch.go)", "main chart"):
                     f = page.evaluate(MAIN_FACTS)
                     r.log("main facts: %s" % json.dumps(f))
                     if not (f["qb"] and f["afterRanges"] and f["quick"] >= 10 and f["sw"] and f["look"]):
