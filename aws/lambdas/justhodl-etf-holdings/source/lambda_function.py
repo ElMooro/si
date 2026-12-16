@@ -181,6 +181,9 @@ def one_fund(f, ctx):
     snap = B.snapshot([ln for ln in lines if ln[6] not in NOT_A_HOLDING])
     hist = get_json(HIST % safe(t)) or {}
     snaps = hist.get("snaps") or []
+    for sn in snaps:                                                     # a seeded file (no weights) keeps only lines still held
+        if sn.get("q") and all(v[1] is None for v in sn["q"].values()):
+            sn["q"] = {k: v for k, v in sn["q"].items() if k in snap}
     for k, n in (hist.get("names") or {}).items():                       # a line it has since sold out keeps its name
         names.setdefault(k, n)
 
@@ -188,7 +191,8 @@ def one_fund(f, ctx):
     if not snaps and prev.get("as_of") and prev.get("q") and as_of and prev["as_of"] < as_of:   # the issuer's previous file seeds the history
         seen = Counter(ln[7] for ln in lines)                             # a key two lines share (a stock and a cash line) is not seeded
         snaps = [{"as_of": prev["as_of"], "q": {k: [q, None, None, snap.get(k, [None, None, None, 0])[3]] for k, q in prev["q"].items()
-                                                if q is not None and seen.get(k, 0) < 2}}]
+                                                if q is not None and seen.get(k, 0) < 2 and k in snap}}]   # only lines it still holds: the
+                                                                                                         # previous file's other lines carry no class
     snaps = B.keep(snaps, as_of, snap)
     changes = {}
     for name, back in B.WINDOWS:

@@ -64,11 +64,11 @@
     if (!r.length) return '<p class="ws-note">Nothing yet: no fund has two holdings files to compare.</p>';
     var active = which === "active", month = win !== "last";
     var h = (month ? "" : '<p class="ws-note">Each fund\'s newest holdings file against its previous one. These become month boards once a month of files is kept (from mid January 2027).</p>') +
-      '<table class="ws-table"><thead><tr><th class="l">Stock</th><th class="l">Name</th><th class="l">Sector</th>' +
+      '<table class="ws-table"><thead><tr><th class="l">Stock</th>' +
       (active ? (month ? "<th>Active funds, month</th><th>Adding</th><th>Cutting</th>" : "<th>Active funds, last files</th>") : (month ? "<th>All funds, month</th>" : "")) +
       (active && !month ? "" : "<th>All funds, last files</th>") + "<th>Funds holding</th><th>Held by funds</th></tr></thead><tbody>";
     r.forEach(function (s) {
-      h += "<tr><td class=\"l\">" + stockLink(s.t) + '</td><td class="l eh-name">' + esc(s.n) + '</td><td class="l">' + esc(s.sec || "–") + "</td>" +
+      h += '<tr><td class="l" title="' + esc((s.n || "") + (s.sec ? " · " + s.sec : "")) + '">' + stockLink(s.t) + ' <span class="eh-sub">' + esc(String(s.n || "").slice(0, 26)) + "</span></td>" +
         (active ? (month ? '<td class="' + tone(s.a_net_m1) + '">' + susd(s.a_net_m1) + "</td><td>" + (s.a_added_m1 || 0) + "</td><td>" + (s.a_cut_m1 || 0) + "</td>" : '<td class="' + tone(s.a_net) + '">' + susd(s.a_net) + "</td>") :
           (month ? '<td class="' + tone(s.net_m1) + '">' + susd(s.net_m1) + "</td>" : "")) +
         (active && !month ? "" : '<td class="' + tone(s.net) + '">' + susd(s.net) + "</td>") + "<td>" + (s.funds || 0) + "</td><td>" + usd(s.val) + "</td></tr>";
@@ -149,7 +149,7 @@
   }
 
   function weightsSvg(f) {
-    var wh = f.weights_over_time || {}, dates = wh.dates || [], lines = (wh.lines || []).filter(function (l) { return l[2].filter(isNum).length; });
+    var wh = f.weights_over_time || {}, dates = wh.dates || [], lines = (wh.lines || []).filter(function (l) { return l[2].filter(isNum).length >= 2; });
     if (dates.length < 2 || !lines.length) return '<p class="ws-note">Weights over time draw once two or more of this fund\'s files are kept (from December 2026 on).</p>';
     var W = 640, H = 240, L = 44, R = 110, T = 10, B = 26, max = 0;
     lines.forEach(function (l) { l[2].forEach(function (v) { if (isNum(v)) max = Math.max(max, v); }); });
@@ -157,12 +157,16 @@
     var h = '<svg class="ws-chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Weights of ' + esc(f.t) + "'s largest lines over time\">";
     [0, 0.5, 1].forEach(function (p) { var v = max * p; h += '<text class="ws-ax" x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + v.toFixed(1) + '%</text><line x1="' + L + '" x2="' + (W - R) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="#2B2820"/>'; });
     h += '<text class="ws-ax" x="' + L + '" y="' + (H - 6) + '">' + esc(day(dates[0])) + '</text><text class="ws-ax" x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + esc(day(dates[dates.length - 1])) + "</text>";
+    var labels = [];
     lines.forEach(function (l, k) {
       var pts = [], last = null;
       l[2].forEach(function (v, i) { if (isNum(v)) { pts.push(x(i).toFixed(1) + "," + y(v).toFixed(1)); last = [i, v]; } });
       h += '<polyline fill="none" stroke="' + COLORS[k % COLORS.length] + '" stroke-width="1.8" points="' + pts.join(" ") + '"><title>' + esc((l[1] || l[0]) + ": " + l[2].map(function (v, i) { return day(dates[i]) + " " + pct(v); }).join(" · ")) + "</title></polyline>";
-      if (last) h += '<text class="ws-val" x="' + (x(last[0]) + 5) + '" y="' + (y(last[1]) + 4) + '" fill="' + COLORS[k % COLORS.length] + '">' + esc(String(l[0]).slice(0, 10)) + "</text>";
+      if (last) labels.push({ x: x(last[0]) + 5, y: y(last[1]) + 4, c: COLORS[k % COLORS.length], t: String(l[0]).slice(0, 10) + " " + pct(last[1], 1) });
     });
+    labels.sort(function (a, b) { return a.y - b.y; });
+    labels.forEach(function (a, i) { if (i && a.y - labels[i - 1].y < 12) a.y = labels[i - 1].y + 12; });   // keep end labels apart
+    labels.forEach(function (a) { h += '<text class="ws-val" x="' + a.x.toFixed(1) + '" y="' + a.y.toFixed(1) + '" fill="' + a.c + '">' + esc(a.t) + "</text>"; });
     return h + "</svg>";
   }
 
