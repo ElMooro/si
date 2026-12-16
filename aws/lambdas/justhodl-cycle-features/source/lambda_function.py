@@ -52,7 +52,7 @@ from datetime import date, datetime, timezone
 
 import boto3
 
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/cycle/features.json.gz"
 MANIFEST_KEY = "data/cycle/features-manifest.json"
@@ -109,6 +109,8 @@ FEATURE_META = {
     "exports_yoy":     ("trade",     +1, "merchandise exports value, % y/y"),
     "imports_yoy":     ("trade",     +1, "merchandise imports value, % y/y"),
     "export_orders":   ("trade",     +1, "OECD BTS export order books, balance"),
+    "biz_expect":      ("survey",    +1, "central bank business survey: economy expected in 12 months, index (50 = neutral)"),
+    "gdp_m_yoy":       ("activity",  +1, "monthly GDP index, % y/y"),
     # side metrics (not in the composite; reported for fragility context)
     "credit_gap":      ("side",      -1, "BIS credit-to-GDP gap (pp)"),
     "dsr":             ("side",      -1, "BIS debt service ratio, private non-financial (%)"),
@@ -289,6 +291,12 @@ CACHE_MAX_AGE_D = 45
 AREAS = "+".join(ISO3)
 ISO2_LIST = "+".join(ISO2[i] for i in ISO3)
 OECD_BASE = "https://sdmx.oecd.org/public/rest/data/OECD.SDD.STES,"
+# BCRP series code -> feature (order fixes the column order of the multi-series answer)
+BCRP_CODES = ("PD37981AM", "PN01770AM", "PN38714BM", "PN38718BM")
+BCRP_FEATURES = {"PD37981AM": ("biz_expect", "level"), "PN01770AM": ("gdp_m_yoy", "yoy"),
+                 "PN38714BM": ("exports_yoy", "yoy"), "PN38718BM": ("imports_yoy", "yoy")}
+JSON_LANES = {"BCRP_PE"}
+MONTH_ABBR = {m: i + 1 for i, m in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"))}
 LANES = {
     # name: (url, cache key, fallback warehouse key or None)
     "KEI": (OECD_BASE + f"DSD_KEI@DF_KEI,/{AREAS}.M........?startPeriod=1995-01&format=csvfile",
@@ -303,6 +311,9 @@ LANES = {
                 "data/warm/bis/cycle/WS_EER_M.csv.gz", "data/warm/bis/data/WS_EER.dat.gz"),
     "BIS_CBPOL": (f"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.{ISO2_LIST}?startPeriod=1995-01&format=csv",
                   "data/warm/bis/cycle/WS_CBPOL_M.csv.gz", None),
+    # Peru's central bank (BCRP): business expectations survey, monthly GDP index, exports, imports
+    "BCRP_PE": ("https://estadisticas.bcrp.gob.pe/estadisticas/series/api/" + "-".join(BCRP_CODES) + "/json/1995-1/2030-12/ing",
+                "data/warm/bcrp/cycle/PERU.json.gz", None),
 }
 
 
@@ -311,6 +322,9 @@ def fetch_lane(name, status, pace_s=3):
     url, cache_key, fallback = LANES[name]
     time.sleep(pace_s)
     body, st = http_get(url, timeout=150)
+    if body is not None and name in JSON_LANES and not body.lstrip()[:1] == b"{":
+        st = f"{st} not JSON (anti-bot page?)"
+        body = None
     if body is not None and len(body) > 1000:
         try:
             S3.put_object(Bucket=BUCKET, Key=cache_key, Body=gzip.compress(body), ContentType="application/gzip",
@@ -557,6 +571,59 @@ def load_fleet_unemployment(feat, status):
     status["fleet_unemployment"] = {"ok": True, "countries": len(got), "isos": got,
                                     "generated_at": doc.get("generated_at")}
     log(f"site unemployment history: {len(got)} countries {got}")
+
+
+def bcrp_columns(body):
+    """BCRP JSON answer -> {code: [(YYYY-MM, value), ...]}; 'n.d.' and unparseable cells are skipped."""
+    doc = json.loads(body.decode("utf-8", "replace"))
+    periods = doc.get("periods") if isinstance(doc, dict) else None
+    if not isinstance(periods, list):
+        raise ValueError("BCRP answer has no periods")
+    cols = {c: [] for c in BCRP_CODES}
+    for p in periods:
+        name = str((p or {}).get("name") or "")
+        vals = (p or {}).get("values") or []
+        parts = name.split(".")
+        if len(parts) != 2 or parts[0][:3] not in MONTH_ABBR or not parts[1].isdigit():
+            continue
+        mo = "%04d-%02d" % (int(parts[1]), MONTH_ABBR[parts[0][:3]])
+        for code, raw in zip(BCRP_CODES, vals):
+            v = fnum(raw)
+            if v is not None:
+                cols[code].append((mo, v))
+    return cols
+
+
+def load_bcrp_peru(feat, status):
+    """Peru from its own central bank: the survey, activity and trade pillars the OECD files lack."""
+    if "PER" not in feat:
+        return
+    body, src = fetch_lane("BCRP_PE", status, pace_s=1)
+    if body is None:
+        status["bcrp_peru"] = {"ok": False, "error": "no BCRP answer from any lane"}
+        return
+    try:
+        cols = bcrp_columns(body)
+    except Exception as e:  # noqa: BLE001
+        status["bcrp_peru"] = {"ok": False, "error": "unreadable BCRP answer: " + str(e)[:80]}
+        return
+    got = {}
+    for code, (name, how) in BCRP_FEATURES.items():
+        if name in feat["PER"] and len(feat["PER"][name]):
+            continue
+        lvl = Series("M")
+        for mo, v in cols.get(code, []):
+            lvl.put(mo, v)
+        if len(lvl) < 36:
+            continue
+        s = lvl if how == "level" else lvl.yoy()
+        if len(s) < 24:
+            continue
+        s.src_override = "BCRP " + code + " (Banco Central de Reserva del Peru)"
+        feat["PER"][name] = s
+        got[name] = s.latest()
+    status["bcrp_peru"] = {"ok": True, "source": src, "features": got}
+    log(f"BCRP Peru: {got}")
 
 
 # ── OECD business tendency + consumer surveys + FINMARK ───────────────────────
@@ -933,6 +1000,7 @@ def compile_features(now):
     load_bis(feat, status)
     load_eurostat(feat, status)
     load_fleet_unemployment(feat, status)
+    load_bcrp_peru(feat, status)
     load_fleet_feeds(feat, status, fleet_context)
 
     countries = {}

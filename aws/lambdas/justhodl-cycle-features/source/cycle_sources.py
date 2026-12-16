@@ -21,7 +21,8 @@ KEYS = frozenset([
     'data/warm/bis/data/' + name + '.dat.gz' for name in ('WS_TC', 'WS_SPP', 'WS_EER', 'WS_CREDIT_GAP', 'WS_DSR')
 ] + [
     'data/warm/eurostat/data/' + name + '.dat.gz' for name in ('EI_BSCO_M', 'EI_BSSI_M_R2', 'EI_BSIN_M_R2', 'EI_LMHR_M')
-] + ['data/asia-leads.json', 'data/global-sovereign.json', 'data/unemployment/world-history.json'])
+] + ['data/asia-leads.json', 'data/global-sovereign.json', 'data/unemployment/world-history.json',
+    'data/warm/bcrp/cycle/PERU.json.gz'])
 
 
 class EvidenceError(RuntimeError):
