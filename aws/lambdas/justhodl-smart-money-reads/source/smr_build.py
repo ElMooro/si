@@ -334,7 +334,7 @@ def backtest(weeks, flags, prices_by_asset, first_year=FIRST_TEST_YEAR, split_ye
 
 
 def edge_verdict(entry, base):
-    """How a read's S&P 500 13-week record compares with all weeks: tailwind / headwind / no edge / too few."""
+    """How a read's S&P 500 13-week record compares with all weeks: tailwind / headwind / rougher / no edge / too few."""
     s = ((entry.get("assets") or {}).get("S&P 500") or {}).get("w13") or {}
     b = ((base.get("S&P 500") or {}).get("w13")) or {}
     if (entry.get("episodes") or 0) < 3 or not _num(s.get("avg")) or not _num(b.get("avg")):
@@ -345,6 +345,10 @@ def edge_verdict(entry, base):
         return "tailwind"
     if gap <= -1.0 or upgap <= -10:
         return "headwind"
+    d = ((entry.get("assets") or {}).get("S&P 500") or {}).get("drop13") or {}
+    bd = (base.get("S&P 500") or {}).get("drop13") or {}
+    if _num(d.get("odds10")) and _num(bd.get("odds10")) and d["odds10"] >= bd["odds10"] + 10:
+        return "rougher"   # gains about as usual, but a 10% fall within 13 weeks came far more often
     return "no edge"
 
 

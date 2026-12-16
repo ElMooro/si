@@ -47,7 +47,7 @@ from botocore.config import Config
 import smr_build as B
 
 ENGINE = "justhodl-smart-money-reads"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/smart-money-reads.json"
 HISTORY = "data/smart-money-reads/history.json"

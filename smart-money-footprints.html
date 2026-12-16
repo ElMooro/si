@@ -11,6 +11,7 @@
   --bg:#0a0e14;--panel:#0f131a;--panel2:#11161f;--line:#1c2433;
   --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   --txt:#e6eaf2;--mute:#a8b3c7;--dim:#6f7b91;--cyan:#00d4ff;
+  --acc:var(--cyan);--line2:#2a3446;
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
@@ -76,6 +77,74 @@ h3.fp-part{font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;text-tr
 .fp-svg .grid{stroke:var(--line)}.fp-svg .ax{fill:var(--dim);font-size:10px;font-family:var(--mono)}
 .fp-svg .l-up{stroke:#3ddc97;stroke-width:2}.fp-svg .l-dn{stroke:#ff6b6b;stroke-width:2}.fp-svg .l-up2{stroke:#7fb8ff;stroke-width:1.5}.fp-svg .l-dn2{stroke:#ffb35c;stroke-width:1.5}
 .fp-text p{margin:0 0 8px;color:var(--mute);font-size:12.5px;max-width:1080px}
+/* market reads (jh-smart-money-reads.js) */
+.smr-tiles{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.smr-tiles .fp-big{font-size:19px}
+.fp-t td.smr-c{color:#fff;text-align:center}
+.fp-t.smr-reads td.r.smr-c{text-align:right}
+.smr-on{display:inline-block;color:#fff;font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.6px;border-radius:4px;padding:1px 6px}
+.smr-off{font-family:var(--mono);font-size:10.5px;color:var(--dim)}
+.smr-reads tbody tr{cursor:pointer}.smr-reads tbody tr.sel td{background:var(--panel2)}.smr-reads tbody tr.sel td.l{box-shadow:inset 3px 0 0 var(--cyan)}
+.smr-reads tr.smr-base td{color:var(--mute);font-style:italic;background:var(--panel)}
+.smr-detail{margin-top:12px}
+.smr-strip{display:block;width:100%;min-width:900px;height:auto}
+.smr-strip .smr-ax{fill:var(--mute);font-family:var(--mono);font-size:10.5px}
+.smr-strip .smr-bg{fill:var(--panel2)}
+.fp-t.smr-grid td.smr-c{font-size:11px;padding:4px 5px;min-width:40px}
+.fp-t.smr-grid td.smr-na{color:var(--dim)}
+.fp-t.smr-grid th{text-align:center}
+.smr-stick{position:sticky;left:0;background:var(--panel);z-index:1}
+.smr-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:12px}
+.smr-tipline{font-family:var(--mono);font-size:11.5px;color:var(--txt);min-height:34px;margin:8px 0 0;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
+.smr-legend{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:11px;color:var(--mute);margin:0 0 8px}
+.smr-legend i{display:inline-block;width:12px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.smr-row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.smr-row .fp-btn{margin:0}.smr-row .fp-btn[aria-pressed=true]{border-color:var(--cyan);color:var(--cyan)}
+/* smart money heat maps, shared with the ETF holdings desk (jh-smart-money-heat.js) */
+.ws-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.ws-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:0 0 12px;font-size:12.5px;color:var(--mute);line-height:1.6}
+.ws-status b{color:var(--txt)}
+.ws-warn{color:#e07a6a}
+.ws-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.ws-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.ws-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.ws-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.ws-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.ws-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.ws-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.ws-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.ws-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.ws-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.ws-table th,table.ws-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ws-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.ws-table .l{text-align:left}
+table.ws-table tbody tr:hover{background:var(--panel2)}
+.ws-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.ws-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.ws-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.ws-btn:hover,.ws-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.eh-up{color:#5cc8a8}.eh-down{color:#e07a6a}
+.eh-sub{color:var(--dim);font-size:11px}.eh-name{max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.eh-open{color:var(--acc);text-decoration:none;font-weight:600}.eh-open:hover{text-decoration:underline}
+.eh-gap{margin-top:12px}
+.smh-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.smh-tm{display:block;width:100%;height:auto;background:#0f0e0a;border-radius:6px}
+.smh-tile{cursor:pointer}.smh-tile:hover rect{stroke:#F0B429;stroke-width:1.5}
+.smh-tl{fill:#fff;font-family:var(--mono);font-weight:600;pointer-events:none}
+.smh-ts{fill:#f2ecdf;opacity:.85;font-family:var(--mono);pointer-events:none}
+.smh-gl{fill:#F0B429;font-family:var(--mono);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;pointer-events:none}
+.smh-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11px;color:var(--dim);margin:6px 0 0;font-family:var(--mono)}
+.smh-bar{display:inline-block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgb(205,64,52),rgb(36,33,26),rgb(22,163,110))}
+.smh-mid{color:var(--mute);margin-left:8px}
+table.smh-grid td.smh-c{color:#fff;text-align:center;font-size:11px;padding:5px 6px}
+.smh-p{display:block;font-size:9.5px;opacity:.8}
+table.smh-grid tr.smh-ghead td{background:var(--panel2);color:var(--txt)}
+.smh-ind{padding-left:20px!important}
+.smh-stick{position:sticky;left:0;background:var(--panel);z-index:1}
+.smh-years th,.smh-years td.smh-c{min-width:44px}
+.smh-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:12px}
+.smh-score{font-size:14px;opacity:.85}
+.smh-tipline{font-family:var(--mono);font-size:11.5px;color:var(--txt);min-height:34px;margin:8px 0 0;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
 @media (max-width:640px){.container{padding:16px 12px 48px}.fp-big{font-size:19px}.fp-t{font-size:12px}}
 </style>
 </head>
@@ -103,6 +172,73 @@ h3.fp-part{font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;text-tr
   </form>
   <p class="fp-asof" id="fp-asof">Reading the footprints…</p>
   <section id="fp-stock" data-jh-chrome="1"></section>
+
+  <h2>What smart money is telling us <span class="sub">risk on, risk off, caution, panic, capitulation, extreme fear, extreme bullish and bearish, tested on the S&amp;P 500 since 1996</span></h2>
+  <div class="ws-status" id="smr-status" data-jh-chrome="1">Reading the market reads…</div>
+  <section id="smr-host" data-jh-chrome="1">
+    <div class="fp-tiles smr-tiles" id="smr-tiles"></div>
+    <div class="fp-card"><h3>Every read and what it meant for the weeks after <span class="fp-sub">S&amp;P 500 moves after the weeks each read was on, against all weeks since 1996. Green beat the yardstick, red trailed it. Click a read for the other markets, both halves of history and its latest spells.</span></h3>
+      <div class="fp-scroll" id="smr-reads"></div>
+      <div id="smr-detail"></div></div>
+    <div class="fp-card"><h3>The weeks ahead from the most similar past weeks</h3><div id="smr-analogs"></div></div>
+    <h3 class="fp-part">Heat maps</h3>
+    <div class="fp-card"><h3>The reads week by week, last three years <span class="fp-sub">a stronger colour is a stronger read; hover for the week</span></h3>
+      <div class="smr-legend" id="smr-strip-key"></div>
+      <div class="fp-scroll" id="smr-strip"></div></div>
+    <div class="fp-card"><h3>Smart money mood month by month since 1996 <span class="fp-sub">0 extreme fear (red) to 100 extreme greed (green)</span></h3>
+      <div class="smr-row"><button type="button" class="fp-btn" data-smr-years="mood" aria-pressed="true">Mood each month</button><button type="button" class="fp-btn" data-smr-years="yoy" aria-pressed="false">Change vs a year before</button></div>
+      <div class="fp-scroll" id="smr-years"></div></div>
+    <div class="fp-card"><h3>Each read year by year <span class="fp-sub">share of the year's weeks the read was on</span></h3><div class="fp-scroll" id="smr-ryears"></div></div>
+    <div class="smr-two">
+      <div class="fp-card"><h3>What makes up the fear gauge today</h3><div class="fp-scroll" id="smr-gauges"></div></div>
+      <div class="fp-card"><h3>Today's footprints beside the reads <span class="fp-sub">not tested yet</span></h3><div id="smr-tells"></div></div>
+    </div>
+    <div class="smr-tipline" id="smr-tip">Hover or tap a heat map cell for its figures.</div>
+    <details class="fp-card"><summary class="fp-n">Sources and how the reads are tested</summary><div id="smr-sources"></div></details>
+  </section>
+
+  <h2>Smart money heat maps <span class="sub">risk on / risk off money flows since 1996, crowded stocks and funds, buying and selling boards, every market</span></h2>
+  <div class="ws-status" id="smh-status" data-jh-chrome="1">Reading the heat maps…</div>
+  <section id="smh-host" data-jh-chrome="1">
+    <div class="smh-tabs eh-gap">
+      <button type="button" class="ws-btn" data-smh-view="risk" aria-pressed="true">Risk on / risk off</button>
+      <button type="button" class="ws-btn" data-smh-view="stocks" aria-pressed="false">Crowded stocks</button>
+      <button type="button" class="ws-btn" data-smh-view="funds" aria-pressed="false">Crowded funds</button>
+      <button type="button" class="ws-btn" data-smh-view="boards" aria-pressed="false">Buying and selling</button>
+      <button type="button" class="ws-btn" data-smh-view="markets" aria-pressed="false">Every market</button>
+    </div>
+    <div id="smh-v-risk">
+      <div class="ws-tiles" id="smh-risk"></div>
+      <div class="ws-chartwrap eh-gap"><h3 class="ws-h4">Money moving between stock, bond, money market, crypto, metal and commodity funds</h3><p class="ws-note">Creations less redemptions of every US-listed fund (leveraged and inverse funds left out). Colour is the flow as a share of the bucket's own assets.</p><div class="ws-scroll" id="smh-flows"></div></div>
+      <div class="ws-chartwrap eh-gap"><h3 class="ws-h4">Money market, bond and stock funds every year since 1996 (Federal Reserve)</h3>
+        <div class="ws-row"><button type="button" class="ws-btn" data-smh-years="flow" aria-pressed="true">Net buying each year</button><button type="button" class="ws-btn" data-smh-years="yoy" aria-pressed="false">Change vs the year before</button></div>
+        <p class="ws-note">Mutual funds' and ETFs' net buying of stocks and of bonds, and money flowing into money market funds, from the Fed's Z.1 accounts. Colour is the flow as a share of the class's assets at the start of the year. * the year so far.</p>
+        <div class="ws-scroll" id="smh-years"></div></div>
+      <div class="ws-two eh-gap">
+        <div class="ws-chartwrap"><h3 class="ws-h4">The last four years, quarter by quarter</h3><div class="ws-scroll" id="smh-quarters"></div></div>
+        <div class="ws-chartwrap"><h3 class="ws-h4">Money funds week by week and month by month</h3><div class="ws-scroll" id="smh-mmf"></div></div>
+      </div>
+    </div>
+    <div id="smh-v-stocks" hidden>
+      <div class="ws-row"><button type="button" class="ws-btn" data-smh-stocks="quarter" aria-pressed="true">Change since last quarter</button><button type="button" class="ws-btn" data-smh-stocks="year" aria-pressed="false">Change over a year</button></div>
+      <div class="ws-chartwrap"><h3 class="ws-h4">Stocks held by the most 13F managers</h3><div id="smh-crowd-stocks"></div></div>
+      <div class="ws-chartwrap eh-gap"><h3 class="ws-h4">Stocks held by the most ETFs</h3><div id="smh-etf-owned"></div></div>
+      <div class="ws-chartwrap eh-gap"><h3 class="ws-h4">Quarter by quarter: the 40 most held stocks</h3><p class="ws-note">Colour is the change over a year in the share of managers holding it.</p><div class="ws-scroll" id="smh-grid-stocks"></div></div>
+    </div>
+    <div id="smh-v-funds" hidden>
+      <div class="ws-row"><button type="button" class="ws-btn" data-smh-funds="quarter" aria-pressed="true">Change since last quarter</button><button type="button" class="ws-btn" data-smh-funds="year" aria-pressed="false">Change over a year</button></div>
+      <div class="ws-chartwrap"><h3 class="ws-h4">Funds held by the most 13F managers: stocks, bonds, money market, crypto, gold and metals, commodities</h3><div id="smh-crowd-funds"></div></div>
+      <div class="ws-chartwrap eh-gap"><h3 class="ws-h4">Quarter by quarter: the 40 most held funds</h3><div class="ws-scroll" id="smh-grid-funds"></div></div>
+    </div>
+    <div id="smh-v-boards" hidden>
+      <div class="ws-row"><button type="button" class="ws-btn" data-smh-board="stocks" aria-pressed="true">Stocks</button><button type="button" class="ws-btn" data-smh-board="funds" aria-pressed="false">Funds: stocks, bonds, money market, crypto, metals, commodities</button></div>
+      <div id="smh-boards"></div>
+    </div>
+    <div id="smh-v-markets" hidden>
+      <div class="ws-chartwrap"><h3 class="ws-h4">Every market by what smart money is doing in it</h3><p class="ws-note">Each leg runs from −100 (selling) to +100 (buying); hover a cell for the reading behind it.</p><div class="ws-scroll" id="smh-markets"></div></div>
+    </div>
+    <div class="smh-tipline" id="smh-tip">Hover or tap a tile for its figures; click a tile to open the stock or the fund below.</div>
+  </section>
 
   <h2>Every asset <span class="sub">metals, energy, farm goods, indexes, bonds, currencies, crypto, volatility, real estate</span></h2>
   <section id="fp-assets" data-jh-chrome="1"><p class="fp-none">Reading…</p></section>
@@ -134,8 +270,22 @@ h3.fp-part{font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;text-tr
 </div>
 
 <script src="/jh-smart-money-footprints.js?v=20261211e"></script>
+<script src="/jh-smart-money-reads.js?v=20261216a"></script>
+<script src="/jh-smart-money-heat.js?v=20261216a"></script>
 <script>
-(function(){ if(window.JHSmartMoneyFootprints) window.JHSmartMoneyFootprints.mount(); })();
+(function(){
+  if(window.JHSmartMoneyFootprints) window.JHSmartMoneyFootprints.mount();
+  if(window.JHSmartMoneyReads) window.JHSmartMoneyReads.mount(window);
+  if(window.JHSmartMoneyHeat) window.JHSmartMoneyHeat.mount(window);
+  // a heat map tile opens that stock or fund's footprints at the top of the page
+  function openHash(){
+    var m=/#(?:f|s)=([A-Za-z0-9.\-_]+)/.exec(location.hash||""), f=document.getElementById("fp-find"), t=document.getElementById("fp-ticker");
+    if(!m||!f||!t) return;
+    t.value=m[1].toUpperCase();
+    if(f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event("submit",{cancelable:true}));
+  }
+  window.addEventListener("hashchange", openHash);
+})();
 </script>
 <script defer src="/jh-nav-drawer.js"></script>
 <script defer src="/jh-page-ai.js"></script>

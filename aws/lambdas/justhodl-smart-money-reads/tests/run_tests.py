@@ -185,6 +185,14 @@ def test_monthly_bars_are_not_taken_for_daily():
     assert L.is_daily(daily) and not L.is_daily(monthly) and not L.is_daily(daily[:50])
 
 
+def test_rougher_when_drops_come_more_often():
+    base = {"S&P 500": {"w13": {"avg": 2.3, "up": 68}, "drop13": {"odds10": 13}}}
+    e = {"episodes": 20, "assets": {"S&P 500": {"w13": {"avg": 1.9, "up": 64}, "drop13": {"odds10": 28}}}}
+    assert B.edge_verdict(e, base) == "rougher"
+    e["assets"]["S&P 500"]["drop13"]["odds10"] = 15
+    assert B.edge_verdict(e, base) == "no edge"
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
