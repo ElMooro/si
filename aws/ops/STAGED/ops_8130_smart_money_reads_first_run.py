@@ -22,7 +22,7 @@ BUCKET = "justhodl-dashboard-live"
 PRIV = "justhodl-ops-private-857687956942"
 FN = "justhodl-smart-money-reads"
 SCHED = "justhodl-smart-money-reads-daily"
-PUSHED = datetime(2026, 12, 16, 4, 40, 0, tzinfo=timezone.utc)
+PUSHED = datetime(2026, 12, 16, 4, 5, 0, tzinfo=timezone.utc)
 DOC = "data/smart-money-reads.json"
 T0 = time.time()
 
