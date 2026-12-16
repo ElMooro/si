@@ -1,8 +1,8 @@
 {
  "$comment": "Dec 16 FRED Units and Modify frequency beside the ticker (fu_* change modes from jh-fred-ui.js; engine labels, axis, line-only, compares)",
  "jh-chart-engine.js": {
-  "after": "ac84e53cbe2d4878702b3249176bb00a51e29b84ce6dedd9dd0da05f0edd24e1",
-  "before": "3fca3766d5989e056438449bc6760f04ed7958433587d6d8e8709abc4e340978",
+  "after": "62d49a891c76a5a9e4ca86cc1ac7e0ea3d48bc9bc650f0d921894c8c737a9fe4",
+  "before": "474705471adb7338dffb2da44eb64399901fca7dc7ba936267c158378f573351",
   "pairs": [
    [
     "  var CHG = [[\"price\",\"Price\"],[\"dod\",\"DoD\"],[\"wow\",\"WoW\"],[\"mom\",\"MoM\"],[\"qoq\",\"QoQ\"],[\"yoy\",\"YoY\"],[\"yoyd\",\"Chg from yr ago\"],[\"pch\",\"% Chg\"],[\"chg\",\"Change\"],[\"ytd\",\"YTD\"],[\"fromhigh\",\"From High\"],[\"fromlow\",\"From Low\"],[\"vsspy\",\"vs SPX\"],[\"_rev\",\"Early reversal\"],[\"accel\",\"Momentum accel\"],[\"vel\",\"Velocity\"],[\"updn\",\"Up vs down volume\"],[\"macdh\",\"MACD histogram\"],[\"rsi\",\"RSI 14\"],[\"stretch\",\"Stretch (z-score)\"],[\"vs50\",\"vs 50-bar avg\"],[\"vs200\",\"vs 200-bar avg\"]];\n  /* 2026-12-16 Khalid: FRED-style Units and Frequency beside the ticker (jh-fred-ui.js registers them in JHChartTransforms.DEF with\n     fred:true). chgLabel names any change mode, those included; fredDef returns that entry or null. */\n  function fredDef(m){ var TXf=window.JHChartTransforms; return TXf&&TXf.DEF&&TXf.DEF[m]&&TXf.DEF[m].fred?TXf.DEF[m]:null; }\n  function chgLabel(m){ var t=CHG.filter(function(x){return x[0]===m;})[0]; if(t) return t[1]; var fd=fredDef(m); return fd&&fd.label?fd.label:m; }\n  var REVM={accel:1,vel:1,updn:1,macdh:1,rsi:1,stretch:1,vs50:1,vs200:1}, REVN={rsi:1,stretch:1,vel:1}, REVH={accel:1,vel:1,updn:1,macdh:1};\n",

@@ -261,7 +261,7 @@
     function restore(H) {
       if (!H.fu) return;
       try { H.ch.removeSeries(H.fu.s); } catch (e) {}
-      H.fu.hidden.forEach(function (s) { try { s.applyOptions({ visible: true }); } catch (e) {} });
+      H.fu.hidden.forEach(function (h) { try { h.s.applyOptions(h.pf ? { visible: true, priceFormat: h.pf } : { visible: true }); } catch (e) {} });
       try { if (H.fu.mode != null) H.ch.priceScale("right").applyOptions({ mode: H.fu.mode }); } catch (e) {}
       H.fu = null;
     }
@@ -271,14 +271,16 @@
       if (!isDefault()) {
         var pts = points(H); if (pts.length < 2) return;
         var res = fu.compute(pts, selFor(pts)), unit = sel.unit; noteBase(res);
-        var hidden = [];
-        H.all.forEach(function (x) { if (x.right) { try { x.s.applyOptions({ visible: false }); hidden.push(x.s); } catch (e) {} } });
+        var hidden = [], pfFU = { type: "custom", minMove: 0.0001, formatter: function (v) { return fmtNum(v, unit); } };
+        // the axis labels follow the first series on the scale, which is the hidden price series, so it borrows the unit's format
+        H.all.forEach(function (x) { if (x.right) { var pf = null; try { pf = JSON.parse(JSON.stringify(x.s.options().priceFormat || null)); } catch (e) {}
+          try { x.s.applyOptions({ visible: false, priceFormat: pfFU }); hidden.push({ s: x.s, pf: pf }); } catch (e) { try { x.s.applyOptions({ visible: false }); hidden.push({ s: x.s, pf: null }); } catch (e2) {} } } });
         var mode = null; try { mode = H.ch.priceScale("right").options().mode; } catch (e) {}
         building = true;
         var s;
         try {
           s = H.ch.addLineSeries({ color: "#22d3ee", lineWidth: 2, priceScaleId: "right", lastValueVisible: true, priceLineVisible: false, pointMarkersVisible: res.points.length <= 80,
-            priceFormat: { type: "custom", minMove: 0.0001, formatter: function (v) { return fmtNum(v, unit); } } });
+            priceFormat: pfFU });
         } finally { building = false; }
         s.setData(res.points.map(function (q) { return { time: q.time, value: q.value }; }));
         var zero = unit === "idx" ? 100 : unit === "lin" ? null : 0;
