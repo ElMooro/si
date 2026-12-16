@@ -20,7 +20,7 @@ NAME = "ops_8781_earnings_calls_first_run"
 BUCKET, PRIV = "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 FN, SCHED = "justhodl-earnings-calls", "justhodl-earnings-calls-daily"
 DOC = "data/earnings-calls.json"
-PUSHED = datetime(2026, 12, 16, 19, 16, 0, tzinfo=timezone.utc)
+PUSHED = datetime(2026, 12, 16, 19, 9, 0, tzinfo=timezone.utc)
 T0 = time.time()
 
 
