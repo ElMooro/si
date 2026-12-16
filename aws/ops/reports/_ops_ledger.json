@@ -6231,6 +6231,13 @@
    "sha256": "abbf76de2b8b57a572a9d028c1b6312ed4671e76778efb185692e5d7fdcd9645",
    "status": "success"
   },
+  "aws/ops/pending/ops_8019_leverage_pulse_catch_up.py": {
+   "commit": "bffc7199a52d917fe147911882dafc39429ac2e1",
+   "recorded_at": "2026-12-16T00:21:35Z",
+   "run_id": "49681862233",
+   "sha256": "fb9417d3f8da22f859222d7ebbb4997971b4e7357db4ed93bf5792d28677cc72",
+   "status": "success"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
