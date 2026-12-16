@@ -41,7 +41,7 @@ TODAY_KEY = "data/warm/polygon-full/today.json.gz"   # justhodl-polygon-today: t
 NY = ZoneInfo("America/New_York")
 POLY_KEY = managed_secret(('POLYGON_KEY', 'POLYGON_API_KEY', 'POLY_KEY'), ("/justhodl/polygon/api-key",))
 FMP_KEY = managed_secret(('FMP_KEY', 'FMP_API_KEY'), ("/justhodl/fmp/api-key",))
-VERSION = "1.3.1"
+VERSION = "1.4.0"
 DIAG = []
 SECTOR_ETFS = [("XLK", "Technology"), ("XLF", "Financials"), ("XLV", "Health Care"),
                 ("XLY", "Consumer Discretionary"), ("XLC", "Communication Services"),
@@ -551,6 +551,12 @@ def lambda_handler(event=None, context=None):
         print(f"[money-flow-map] {'unchanged' if r_f is None else r_f}")
     except Exception as e:
         print(f"[money-flow-map] skipped: {str(e)[:160]}")
+    try:
+        # ETF, bond, commodity and crypto treemaps (Khalid 2026-12-16); never allowed to stop the S&P 500 map.
+        import asset_maps
+        print(f"[asset-maps] {asset_maps.build_all(S3, rings, live_px, live_session, as_of, jget, FMP_KEY)}")
+    except Exception as e:
+        print(f"[asset-maps] skipped: {str(e)[:160]}")
     dur = round(time.time() - t0, 1)
     print(f"[map] tiles={len(tiles)} size={size_mode} breadth {adv}/{dec} "
           f"groups={len(groups)} {dur}s")

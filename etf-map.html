@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="en"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETF Market Map — every big ETF by fund size — JustHodl AI</title>
+<meta name="description" content="Every plain US-listed ETF with $1B or more in assets. Tile size is the fund’s assets, colour is its move.">
+<style>
+:root{--bg:#0a0e14;--bg1:#10151f;--bg2:#161d2a;--border:#1d2636;--fg-1:#e8edf5;--fg2:#a8b3c7;--fg3:#5d6b82;--mono:'IBM Plex Mono',monospace;--cyan:#22d3ee;--violet:#a78bfa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg-1);font-family:Inter,system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 22px;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(10,14,20,.93);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--cyan);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--cyan)}
+nav a{color:var(--fg2);text-decoration:none;font-size:12.5px;margin-left:14px}nav a:hover,nav a.on{color:var(--cyan)}
+.wrap{max-width:1280px;margin:0 auto;padding:18px 22px}
+h1{font-size:23px;margin:4px 0}.grad{background:linear-gradient(90deg,#30cc5a,#f63538);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 0 12px}
+.tf{display:flex;flex-wrap:wrap;gap:6px}.tf span{font-family:var(--mono);font-size:11.5px;padding:6px 12px;border:1px solid var(--border);border-radius:9px;cursor:pointer;color:var(--fg2);background:var(--bg1)}
+.tf span.on{color:#0a0e14;background:var(--cyan);font-weight:800;border-color:transparent}
+#q{background:var(--bg1);border:1px solid var(--border);border-radius:9px;color:var(--fg-1);padding:7px 12px;font-family:var(--mono);font-size:12px;width:170px}
+.meta{font-family:var(--mono);font-size:11px;color:var(--fg3);margin-left:auto}
+#map{position:relative;width:100%;height:74vh;min-height:560px;background:var(--bg);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.secblk{position:absolute;border:1px solid #0a0e14}
+.seclab{position:absolute;left:0;top:0;right:0;height:16px;font-family:var(--mono);font-size:9px;letter-spacing:1px;color:#cfd6e4;background:rgba(10,14,20,.55);padding:2px 5px;white-space:nowrap;overflow:hidden;z-index:3}
+.tile{position:absolute;border:1px solid rgba(10,14,20,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;font-family:var(--mono)}
+.tile b{font-weight:800;line-height:1}.tile span{opacity:.92;line-height:1.1}
+.tile.dim{filter:brightness(.32)}
+#tip{position:fixed;pointer-events:none;background:#0d1320;border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:11px;color:var(--fg2);z-index:99;display:none;max-width:260px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#tip b{color:var(--fg-1)}
+.lg{display:flex;gap:2px;align-items:center;font-family:var(--mono);font-size:10px;color:var(--fg3)}
+.lg i{width:26px;height:11px;display:inline-block}
+.note{color:var(--fg3);font-size:11px;margin-top:12px;line-height:1.6}
+table.ch{width:100%;border-collapse:collapse;font-size:11.5px;background:var(--bg1);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+table.ch th{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--fg3);text-align:right;padding:8px;border-bottom:1px solid var(--border);background:var(--bg2)}
+table.ch th:first-child,table.ch td:first-child{text-align:left}table.ch td{padding:7px 8px;border-bottom:1px solid var(--border);text-align:right;font-family:var(--mono)}
+.gn{color:#34d399}.rd{color:#ff5577}
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.chip{display:flex;flex-direction:column;gap:2px;padding:6px 10px;border:1px solid var(--border);border-left-width:3px;border-radius:8px;background:var(--bg1);font-family:var(--mono);min-width:104px}
+.chip span{font-size:9.5px;color:var(--fg3);letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}.chip b{font-size:13px}.chip.big b{font-size:16px}
+.chip .ad{display:block;height:3px;background:#ff5577;border-radius:2px;margin-top:3px}.chip .ad i{display:block;height:3px;background:#34d399;border-radius:2px}
+.seclab em{font-style:normal;margin-left:4px;letter-spacing:0}
+.live{color:#34d399;font-weight:700}
+.tile.stale{outline:1px dashed rgba(255,255,255,.35);outline-offset:-3px}
+.maps{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}.maps a{font-family:var(--mono);font-size:11.5px;padding:6px 12px;border:1px solid var(--border);border-radius:9px;color:var(--fg2);background:var(--bg1);text-decoration:none}.maps a.on{color:#0a0e14;background:var(--cyan);font-weight:800;border-color:transparent}
+.sub{color:var(--fg2);font-size:13px;margin:2px 0 6px}
+.tile.flag{outline:1px dotted rgba(245,176,65,.7);outline-offset:-3px}
+#tip .g{color:var(--fg3)}#tip .w{color:#f5b041}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.nm{color:var(--fg3);font-size:10px}
+.h3{font-family:var(--mono);font-size:11.5px;letter-spacing:2px;color:var(--fg3);margin:22px 0 9px;text-transform:uppercase}
+@media(max-width:760px){nav{display:none}.two{grid-template-columns:1fr}#map{height:70vh;min-height:480px}.wrap{padding:12px}}
+</style></head><body data-kind="etf">
+<header><div class="brand"><i></i>JustHodl<span style="color:var(--fg3)">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/market-map.html">S&amp;P 500 map</a><a href="/industry-leaders-map.html">Industry leaders map</a><a href="/momentum-map.html">Momentum map</a><a href="/money-flow-map.html">Money flow map</a></nav></header>
+<div class="wrap">
+<h1>Market Map — <span class="grad">ETF treemap</span></h1>
+<p class="sub">Every plain US-listed ETF with $1B or more in assets. Tile size is the fund’s assets, colour is its move.</p>
+<div class="maps" id="maps"><a href="/market-map.html">S&P 500</a><a href="/etf-map.html" class="on">ETFs</a><a href="/bond-map.html">Bonds</a><a href="/commodity-map.html">Commodities</a><a href="/crypto-map.html">Crypto</a></div>
+<div class="bar">
+  <div class="tf" id="tf"></div>
+  <input id="q" placeholder="highlight ticker…"><button id="dl" style="background:var(--bg1);border:1px solid var(--border);border-radius:9px;color:var(--fg2);padding:6px 12px;font-family:var(--mono);font-size:11px;cursor:pointer">⬇ CSV</button>
+  <div class="lg" id="lg"></div>
+  <div class="meta" id="meta">loading…</div>
+</div>
+<div class="strip" id="strip"></div>
+<div id="map"></div>
+<div class="h3">Groups</div>
+<div id="groups" style="overflow-x:auto"></div>
+<div class="two"><div><div class="h3">Biggest gains · <span id="mvk"></span></div><div id="up"></div></div><div><div class="h3">Biggest drops</div><div id="dn"></div></div></div>
+<div id="tip"></div>
+<div class="note" id="note"></div>
+</div>
+<script src="/jh-asset-map.js"></script>
+<script src="/jh-page-ai.js" defer></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>
