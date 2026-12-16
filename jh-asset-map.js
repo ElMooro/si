@@ -15,7 +15,7 @@
     crypto: { c: 6, w: 15, m1: 30, m3: 50, m6: 80, y1: 120 }
   };
   var SCALE = SCALES[KIND] || SCALES.etf;
-  var KNAME = { c: '1 day', w: '1 week', m1: '1 month', m3: '3 months', m6: '6 months', y1: '1 year' };
+  var KNAME = { c: KIND === 'crypto' ? '24 hours' : '1 day', w: '1 week', m1: '1 month', m3: '3 months', m6: '6 months', y1: '1 year' };
   var KSHORT = { c: KIND === 'crypto' ? '24H' : '1D', w: '1W', m1: '1M', m3: '3M', m6: '6M', y1: '1Y' };
   var NOUN = { etf: 'funds', bond: 'bond funds', commodity: 'markets', crypto: 'coins' }[KIND];
   var D = null, K = 'c';
@@ -63,7 +63,7 @@
       squarify(rest, x, y + rh, w, h - rh, out);
     }
   }
-  function fmtp(v) { return (v == null || !isFinite(v)) ? '—' : (v > 0 ? '+' : '') + v.toFixed(2) + '%'; }
+  function fmtp(v) { if (v == null || !isFinite(v)) return '—'; if (Math.abs(v) < 0.005) return '0.00%'; return (v > 0 ? '+' : '') + v.toFixed(2) + '%'; }
   function money(v) {
     if (v == null || !isFinite(v)) return '—';
     var a = Math.abs(v), s = v < 0 ? '-' : '';
@@ -109,9 +109,13 @@
       squarify(b.arr.map(function (t) { return { v: t.sz, t: t }; }).sort(function (a, c) { return c.v - a.v; }), b.x, b.y + 16, b.w, Math.max(b.h - 16, 1), inner);
       inner.forEach(function (it) {
         var t = it.t, v = t[K], fs = Math.max(8, Math.min(22, Math.sqrt(it.w * it.h) / 4.2));
-        var bg = col(v, K), lab = KIND === 'commodity' && it.w > 80 ? t.n : t.t;
+        var bg = col(v, K), lab = t.t;
+        // Commodity tiles carry the market's name when it fits on one line, else its symbol; text shrinks to the tile.
+        var fit = function (s) { return (it.w - 8) / (String(s).length * 0.62); };
+        if (KIND === 'commodity' && t.n && fit(t.n) >= 9) lab = t.n;
+        fs = Math.max(7, Math.min(fs, fit(lab)));
         html += '<div class="tile' + (t.stale ? ' stale' : '') + (t.no_oi ? ' flag' : '') + '" data-t="' + esc(t.t) + '" style="left:' + it.x + 'px;top:' + it.y + 'px;width:' + it.w + 'px;height:' + it.h + 'px;background:' + bg + ';color:' + ink(bg) + '">' +
-          (it.w > 34 && it.h > 22 ? '<b style="font-size:' + fs + 'px">' + esc(lab) + '</b>' : '') +
+          (it.w > 34 && it.h > 22 ? '<b style="font-size:' + fs.toFixed(1) + 'px;white-space:nowrap">' + esc(lab) + '</b>' : '') +
           (it.w > 46 && it.h > 34 ? '<span style="font-size:' + Math.max(8, fs * 0.62) + 'px">' + fmtp(v) + '</span>' : '') + '</div>';
       });
     });

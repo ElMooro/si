@@ -300,7 +300,8 @@ def build_commodity(s3, jget, fmp_key):
     src = [{"name": "Futures prices, returns and CFTC positioning: justhodl-commodity-monitor (FMP, CFTC)",
             "doc": COMMOD_KEY, "as_of": d.get("as_of"), "cot_report": d.get("cot_report")},
            {"name": "Today's move: FMP live commodity quotes", "n": n_live}]
-    return _doc("commodity", "Commodity market map", "Futures open interest ($)", tiles, d.get("as_of"),
+    as_of = max([t["d"] for t in tiles if t.get("lv") and t.get("d")] or [d.get("as_of") or ""]) or None
+    return _doc("commodity", "Commodity market map", "Futures open interest ($)", tiles, as_of,
                 n_live > 0,
                 "The commodity desk's futures (energy, metals, grains, softs, livestock). Tile area = open interest "
                 "in dollars from the latest weekly CFTC report (how much money is in each market); colour = % change "
