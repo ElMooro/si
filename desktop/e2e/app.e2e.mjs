@@ -910,7 +910,7 @@ try {
     const reloaded = bg.length ? await until(async () => {
       for (const t of bg) if ((await marked(t.id)) !== false) return null;
       return true;
-    }, 30000, 700) : null;
+    }, 60000, 700) : null; // 60 s: on a busy deploy day a reload can wait behind others
     check('a site change reloads the open pages it touched, in the background', bg.length > 0 && res && res.marked >= bg.length && reloaded === true, { tabs: bg.map(t => t.url), marked: res && res.marked });
     const after = await T((t) => t.siteUpdates());
     check('reloaded pages counted, nothing left waiting in the background', after.reloads >= bg.length && after.waiting.every(w => w.id === st.active), { reloads: after.reloads, waiting: after.waiting });

@@ -122,7 +122,8 @@ jobs:
             desktop/dist/latest.yml
           retention-days: 14
       - uses: aws-actions/configure-aws-credentials@v4
-        if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
+        # always(): the screenshot upload below runs after a failed test too, and needs the keys (publish steps stay success-only)
+        if: always() && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
         with:
           aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
