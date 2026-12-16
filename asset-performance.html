@@ -11,7 +11,7 @@ header.ap-top{display:flex;justify-content:space-between;align-items:center;gap:
 header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
 .wrap{max-width:1500px;margin:0 auto;padding:16px 20px 40px}
 h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:980px;line-height:1.5}
-h2{font-size:16px;margin:26px 0 6px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+h2{font-size:16px;margin:26px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
 .mut{color:var(--tx3)}a{color:var(--acc)}
 #ap-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 12px}
 .ap-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}
@@ -62,7 +62,7 @@ table.ap-t.yoy td.ap-c{min-width:44px}
 #ap-tip{position:fixed;pointer-events:none;background:#0a0b0e;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:11px;color:var(--tx2);z-index:99;display:none;max-width:290px;box-shadow:0 8px 24px rgba(0,0,0,.6);line-height:1.5}
 #ap-tip b{color:var(--tx)}#ap-tip table{border-collapse:collapse;margin:4px 0}#ap-tip td{padding:0 10px 0 0}
 #ap-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px}#ap-method p{font-size:11.5px}
-@media (max-width:700px){.wrap{padding:10px 10px 30px}header.ap-top{flex-wrap:wrap;padding:10px 12px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+@media (max-width:700px){.wrap{padding:10px 10px 30px}header.ap-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
   h1{font-size:19px}#ap-strip{grid-template-columns:repeat(2,1fr)}.ap-kchip b{font-size:15px}
   #ap-maps{grid-template-columns:1fr}.ap-map{height:260px}.ap-mapcard.wide .ap-map{height:380px}
   .ap-t th.ap-n{min-width:104px;max-width:130px}.ap-t td.ap-c{min-width:56px}.ap-svg{height:180px}}
@@ -121,7 +121,7 @@ table.ap-t.yoy td.ap-c{min-width:44px}
 </section>
 </div>
 <div id="ap-tip"></div>
-<script src="/jh-asset-performance.js?v=20261216a"></script>
+<script src="/jh-asset-performance.js?v=20261216b"></script>
 <script src="/jh-nav-drawer.js" defer></script>
 <script src="/sidebar.js" defer></script>
 </body></html>

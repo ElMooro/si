@@ -230,7 +230,7 @@
   function drawYoy() {
     var sel = $('ap-yoy-sel');
     if (sel && !sel.options.length) {
-      sel.innerHTML = D.assets.map(function (a) { return '<option value="' + esc(a.s) + '">' + esc((a.s === SPX ? 'S&P 500' : label(a)) + ' · ' + a.n) + '</option>'; }).join('');
+      sel.innerHTML = D.assets.map(function (a) { return '<option value="' + esc(a.s) + '">' + esc(label(a) === a.n ? a.n : label(a) + ' · ' + a.n) + '</option>'; }).join('');
       sel.onchange = function () { S.yoy = sel.value; drawYoy(); };
     }
     if (sel) sel.value = S.yoy;
