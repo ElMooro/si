@@ -165,6 +165,10 @@ try {
     const pro = await until(() => chartJs("(function(){var f=document.querySelector('#jh-second iframe');var w=null;try{w=f&&f.contentWindow}catch(e){}if(!w||!w.jhProData||!w.jhProLook)return '';var s=w.jhProData.stats;if(!s.main)return '';var d=w.document.getElementById('jh-chart-dock');return JSON.stringify({bridge:s.bridge,main:s.main,last:s.last,bg:w.getComputedStyle(w.document.body).backgroundColor,dock:!!(d&&d.offsetParent)})})()"), 90000, 1000);
     const prov = pro ? JSON.parse(pro) : null;
     check('second chart is black and draws from the main chart\'s data', !!prov && prov.bridge === 'parent' && prov.bg === 'rgb(0, 0, 0)' && !prov.dock && !!prov.last && prov.last.bars > 300, prov);
+    // Khalid 2026-12-16 20:33 UTC: professional volume on the second chart -- volume at price (POC, value area) and anchored VWAP on the price pane
+    const pv = await until(() => chartJs("(function(){var f=document.querySelector('#jh-second iframe');var w=null;try{w=f&&f.contentWindow}catch(e){}var V=w&&w.jhProVol;if(!V||!V.state)return '';V.setOverlay({vp:true,vwap:'lh'});var s=V.state(0);if(!s||!s.overlay||!s.overlay.vp||!s.overlay.vwap.length)return '';return JSON.stringify({poc:s.overlay.vp.poc,va:[s.overlay.vp.val,s.overlay.vp.vah],vwap:s.overlay.vwap.length,mode:s.mode,legend:s.legend.slice(0,120)})})()"), 60000, 1000);
+    const pvv = pv ? JSON.parse(pv) : null;
+    check('second chart shows volume at price (POC, value area) and anchored VWAP over the price', !!pvv && pvv.poc > 0 && pvv.va[0] < pvv.va[1] && pvv.vwap >= 1 && /VP/.test(pvv.legend), pvv);
     await sleep(6000);
     await windowShot('01c-second-chart');
     await chartJs("(function(){if(window.jhSecondChart)window.jhSecondChart.close();return 1})()");

@@ -130,6 +130,18 @@
     }
     return out;
   }
+
+  /* Vol mode reads like a Wyckoff tape: climax bars (2x the 50-bar median or more) at full strength, normal bars softer, dry-up
+     bars (under half the median) faint, each keeping its up / down colour */
+  function emphasis(cols, rv) {
+    var at = {}; (rv || []).forEach(function (x) { at[key(x.time)] = x.value; });
+    return cols.map(function (c) {
+      var r = at[key(c.time)], col = c.color, k = r == null ? "n" : r >= 2 ? "c" : r < 0.5 ? "d" : "n";
+      var a = k === "c" ? 1 : k === "d" ? 0.3 : 0.62;
+      col = String(col).replace(/rgba\(([^)]+),\s*[\d.]+\)/, function (m0, rgb) { return "rgba(" + rgb + "," + a + ")"; });
+      return { time: c.time, value: c.value, color: col, tier: k };
+    });
+  }
   /* SMAVG(n): the simple average of the last n volumes, from the n-th bar on */
   function smavg(bars, n) {
     n = n || SMA_N;
@@ -228,6 +240,76 @@
     return darkCache[sym];
   }
 
+
+  /* ---- volume at price (Bloomberg VAP, TradingView's visible range volume profile) ----
+     each bar's volume spread evenly over its own high-low range into equal price rows; up bars (close at or over open) and down
+     bars kept apart, as TradingView shows them. POC = the row with the most volume; the value area grows from the POC one row at a
+     time, taking the bigger neighbour, until it holds 70% of the volume (VAH / VAL its top and bottom prices). Daily bars carry
+     no trades inside the bar, so the spread inside a bar is an even split, said so in the legend. */
+  function profile(bars, nRows) {
+    nRows = Math.max(4, Math.min(200, nRows || 24));
+    var lo = Infinity, hi = -Infinity, i, b;
+    for (i = 0; i < bars.length; i++) {
+      b = bars[i]; if (!b || !(volOf(b) > 0)) continue;
+      var l = +(b.low != null ? b.low : b.close), h = +(b.high != null ? b.high : b.close);
+      if (isFinite(l) && l < lo) lo = l; if (isFinite(h) && h > hi) hi = h;
+    }
+    if (!isFinite(lo) || !isFinite(hi) || hi < lo) return null;
+    if (hi === lo) { hi = lo * 1.001 + 1e-9; }
+    var step = (hi - lo) / nRows, rows = [];
+    for (i = 0; i < nRows; i++) rows.push({ lo: lo + i * step, hi: lo + (i + 1) * step, up: 0, dn: 0, v: 0 });
+    var total = 0;
+    for (i = 0; i < bars.length; i++) {
+      b = bars[i]; var v = volOf(b); if (!(v > 0)) continue;
+      var bl = +(b.low != null ? b.low : b.close), bh = +(b.high != null ? b.high : b.close), up = +b.close >= +(b.open != null ? b.open : b.close);
+      if (!isFinite(bl) || !isFinite(bh)) continue;
+      if (bh < bl) { var t = bh; bh = bl; bl = t; }
+      var r0 = Math.max(0, Math.min(nRows - 1, Math.floor((bl - lo) / step))), r1 = Math.max(0, Math.min(nRows - 1, Math.floor((bh - lo) / step)));
+      for (var r = r0; r <= r1; r++) {
+        var part = bh > bl ? Math.max(0, Math.min(bh, rows[r].hi) - Math.max(bl, rows[r].lo)) / (bh - bl) : 1 / (r1 - r0 + 1);
+        if (bh > bl && r0 === r1) part = 1;
+        var x = v * part; rows[r].v += x; if (up) rows[r].up += x; else rows[r].dn += x;
+      }
+      total += v;
+    }
+    if (!(total > 0)) return null;
+    var poc = 0; for (i = 1; i < nRows; i++) if (rows[i].v > rows[poc].v) poc = i;
+    var a = poc, z = poc, inVa = rows[poc].v;
+    while (inVa < 0.7 * total && (a > 0 || z < nRows - 1)) {
+      var dnv = a > 0 ? rows[a - 1].v : -1, upv = z < nRows - 1 ? rows[z + 1].v : -1;
+      if (upv >= dnv) { z++; inVa += rows[z].v; } else { a--; inVa += rows[a].v; }
+    }
+    var max = rows[poc].v;
+    return { rows: rows, poc: poc, pocPrice: (rows[poc].lo + rows[poc].hi) / 2, vaLo: a, vaHi: z, val: rows[a].lo, vah: rows[z].hi, total: total, max: max, lo: lo, hi: hi, share: inVa / total };
+  }
+  /* anchored VWAP from bar `from` to the last bar: running sum of typical price (H+L+C)/3 x volume over running volume, with the
+     volume-weighted standard deviation for +/-1 sigma bands */
+  function avwap(bars, from) {
+    var out = [], pv = 0, vv = 0, p2v = 0;
+    for (var i = Math.max(0, from | 0); i < bars.length; i++) {
+      var b = bars[i], v = volOf(b), c = +b.close;
+      if (!isFinite(c)) continue;
+      var tp = (+(b.high != null ? b.high : c) + +(b.low != null ? b.low : c) + c) / 3;
+      if (v > 0) { pv += tp * v; vv += v; p2v += tp * tp * v; }
+      if (vv > 0) { var m = pv / vv, sd = Math.sqrt(Math.max(0, p2v / vv - m * m)); out.push({ time: b.time, i: i, value: m, sd: sd }); }
+    }
+    return out;
+  }
+  /* the up/down volume ratio over n bars (volume on closes up over volume on closes down), as MarketSmith shows it */
+  function udRatio(bars, n) {
+    n = n || 50;
+    var out = [], q = [], up = 0, dn = 0, prev = null;
+    for (var i = 0; i < bars.length; i++) {
+      var b = bars[i], c = +b.close, v = volOf(b), s = 0;
+      if (prev != null && isFinite(c)) s = c > prev ? 1 : c < prev ? -1 : 0;
+      q.push([s, v]); if (s > 0) up += v; else if (s < 0) dn += v;
+      if (q.length > n) { var o = q.shift(); if (o[0] > 0) up -= o[1]; else if (o[0] < 0) dn -= o[1]; }
+      if (q.length === n && dn > 0) out.push({ time: b.time, value: up / dn });
+      if (isFinite(c)) prev = c;
+    }
+    return out;
+  }
+
   var coinCache = {};
   function loadCoin(base) {
     if (!base || typeof fetch !== "function") return Promise.resolve(null);
@@ -241,7 +323,7 @@
   var mode = store("jh-pro-vmode") || "vol";
   if (!MODES.some(function (m) { return m[0] === mode; })) mode = "vol";
   var api = { fmtVol: fmtVol, smavg: smavg, columns: columns, darkParts: darkParts, monday: monday, darkSym: darkSym, volOf: volOf, ySym: ySym, consolidate: consolidate,
-    relVol: relVol, bvc: bvc, phi: phi, exactBS: exactBS, deltas: deltas, modes: MODES.map(function (m) { return m[0]; }) };
+    relVol: relVol, bvc: bvc, phi: phi, exactBS: exactBS, deltas: deltas, profile: profile, avwap: avwap, udRatio: udRatio, emphasis: emphasis, modes: MODES.map(function (m) { return m[0]; }) };
   window.jhProVol = api;
   if (!onPage) return;
 
@@ -254,7 +336,8 @@
     ".jhv-leg button{all:unset;pointer-events:auto;cursor:pointer;padding:0 5px;border:1px solid #2a2e39;border-radius:3px;color:#8a8f98;font:600 10px/1.5 'IBM Plex Mono',monospace}" +
     ".jhv-leg button.on{background:#3a2a5a;color:#e0d4ff;border-color:#5b4691}" +
     ".jhv-leg .md{display:inline-flex;gap:3px}.jhv-leg .md button.on{background:#3d2a05;color:#ffcc66;border-color:#8a5a00}.jhv-leg .bs b{color:#39ff14}.jhv-leg .ss b{color:#ff1744}.jhv-leg .cv b{color:#4fc3f7}.jhv-leg .est{color:#ffb74d}" +
-    "@media (max-width:640px){.jhv-leg{gap:6px;font-size:9.5px}.jhv-leg .n{display:none}.jhv-leg .md button{padding:0 3px}}";
+    ".jhv-leg .ovb{margin-left:2px;padding-left:6px;border-left:1px solid #2a2e39}.jhv-leg .ovb button.on{background:#0b3340;color:#7fe7ff;border-color:#13708a}.jhv-leg .ud b.g{color:#39ff14}.jhv-leg .ud b.r{color:#ff1744}" +
+    "@media (max-width:640px){.jhv-leg{gap:6px;font-size:9.5px}.jhv-leg .n,.jhv-leg .ud,.jhv-leg .a{display:none}.jhv-leg .md button{padding:0 3px}}";
   (document.head || document.documentElement).appendChild(css);
 
   var panes = {};
@@ -265,11 +348,169 @@
   function teardown(S) {
     try { if (S.pc) S.pc.remove(); } catch (e) {}
     try { if (S.el && S.el.parentNode) S.el.parentNode.removeChild(S.el); } catch (e) {}
+    try { if (S.ov && S.ov.parentNode) S.ov.parentNode.removeChild(S.ov); } catch (e) {}
+    S.ov = null; S.ovRead = null;
     if (S.host && S.h0 != null) S.host.style.height = S.h0;
     try { if (S.inner) S.inner.applyOptions({ visible: true }); } catch (e) {}
     S.pc = S.el = S.chart = S.inner = null;
   }
 
+
+  /* ---- on the price pane: volume at price and anchored VWAP, painted on a canvas laid over the price pane. Nothing is added to the
+     price chart itself, so its dates, scale and legend never move. ----
+     VP   volume at price over the bars on screen: rows split green / red by bar direction, the value area (70%) brighter, POC amber
+          line, VAH / VAL dashed, their prices tagged on the axis. Redrawn as you zoom, scroll or stretch the price axis.
+     VWAP anchored VWAP (Brian Shannon's AVWAP; Bloomberg's VWAP study anchored to a date): "L+H" from the lowest low and the
+          highest high on screen, "YTD" from the year's first bar, "Pick" from a bar you click; one-anchor views add +/-1 sigma
+          bands. Typical price (H+L+C)/3 weighted by the panel's volume (dollars for coins). Remembered: jh-pro-vp, jh-pro-vwap. */
+  var vpOn = store("jh-pro-vp") !== "0";
+  var VWM = [["lh", "VWAP L+H"], ["ytd", "VWAP YTD"], ["pick", "VWAP pick"], ["off", "VWAP"]];
+  var vwMode = store("jh-pro-vwap") || "lh", vwPick = store("jh-pro-vwap-at") || "", pickWait = false;
+  if (!VWM.some(function (m) { return m[0] === vwMode; })) vwMode = "lh";
+  function tnum(t) {
+    if (t == null) return NaN;
+    if (typeof t === "number") return t > 1e12 ? t / 1000 : t;
+    if (typeof t === "object") return Date.UTC(t.year, t.month - 1, t.day) / 1000;
+    var x = String(t); return Date.parse(x.length <= 10 ? x + "T00:00:00Z" : x) / 1000;
+  }
+  function visIdx(S) {
+    var r = null; try { r = S.chart.timeScale().getVisibleRange(); } catch (e) {}
+    var n = S.bars.length; if (!n) return null;
+    if (!r) return [0, n - 1];
+    var a = tnum(r.from), z = tnum(r.to), i0 = -1, i1 = -1;
+    for (var i = 0; i < n; i++) { var t = tnum(S.bars[i].time); if (t >= a && t <= z) { if (i0 < 0) i0 = i; i1 = i; } }
+    return i0 < 0 ? null : [i0, i1];
+  }
+  function anchorsFor(S, v) {
+    var bars = S.bars, out = [];
+    if (vwMode === "lh") {
+      var lo = v[0], hi = v[0];
+      for (var i = v[0]; i <= v[1]; i++) {
+        if (+bars[i].low < +bars[lo].low) lo = i;
+        if (+bars[i].high > +bars[hi].high) hi = i;
+      }
+      out.push({ k: "low", i: lo, color: "#00e5ff", label: "AVWAP from low" });
+      out.push({ k: "high", i: hi, color: "#ff4fa3", label: "AVWAP from high" });
+    } else if (vwMode === "ytd") {
+      var y = key(bars[bars.length - 1].time).slice(0, 4), j = 0;
+      while (j < bars.length - 1 && key(bars[j].time).slice(0, 4) < y) j++;
+      out.push({ k: "ytd", i: j, color: "#ffd54f", label: "AVWAP YTD", bands: true });
+    } else if (vwMode === "pick" && vwPick) {
+      var m = 0; while (m < bars.length - 1 && key(bars[m].time) < vwPick) m++;
+      out.push({ k: "pick", i: m, color: "#ffd54f", label: "AVWAP from " + key(bars[m].time), bands: true });
+    }
+    return out;
+  }
+  function pfmt(S, x) { try { return S.series.priceFormatter().format(x); } catch (e) { return (+x).toPrecision(6); } }
+  function tag(g, x, w, y, bg, fg, text) {
+    if (!(y > -20)) return;
+    g.font = "600 10px 'IBM Plex Mono',monospace";
+    g.fillStyle = bg; g.fillRect(x, y - 8, w, 16);
+    g.fillStyle = fg; g.textBaseline = "middle"; g.fillText(text, x + 4, y + 0.5);
+  }
+  function paint(S) {
+    var O = S.ov; if (!O || !S.chart || !S.series || !S.host) return;
+    var host = S.host, W = host.clientWidth, Hh = host.clientHeight, psw = 0, tsh = 0;
+    try { psw = S.chart.priceScale("right").width(); } catch (e) {}
+    try { tsh = S.chart.timeScale().height(); } catch (e) {}
+    var pw = Math.max(0, W - psw), ph = Math.max(0, Hh - tsh), dpr = window.devicePixelRatio || 1;
+    if (O.width !== Math.round(W * dpr) || O.height !== Math.round(ph * dpr)) {
+      O.width = Math.round(W * dpr); O.height = Math.round(ph * dpr); O.style.width = W + "px"; O.style.height = ph + "px";
+    }
+    var g = O.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, ph);
+    S.ovRead = null;
+    var v = visIdx(S); if (!v || (!vpOn && vwMode === "off")) return;
+    var read = { from: key(S.bars[v[0]].time), to: key(S.bars[v[1]].time), vp: null, vwap: [] };
+    var Y = function (p) { var y = S.series.priceToCoordinate(p); return y == null ? NaN : y; };
+    g.save(); g.beginPath(); g.rect(0, 0, pw, ph); g.clip();
+    var tags = [];
+    if (vpOn) {
+      var rowsN = Math.max(12, Math.min(48, Math.floor(ph / 11)));
+      var P = profile(S.bars.slice(v[0], v[1] + 1), rowsN);
+      if (P) {
+        var wmax = pw * (isPhone() ? 0.3 : 0.22), xr = pw - 2;
+        for (var r = 0; r < P.rows.length; r++) {
+          var R = P.rows[r], y0 = Y(R.hi), y1 = Y(R.lo); if (!isFinite(y0) || !isFinite(y1)) continue;
+          var hgt = Math.max(1, y1 - y0 - 1), len = R.v / P.max * wmax, ul = R.v > 0 ? len * R.up / R.v : 0, inVa = r >= P.vaLo && r <= P.vaHi;
+          if (r === P.poc) { g.fillStyle = "rgba(255,193,7,0.78)"; g.fillRect(xr - len, y0, len, hgt); continue; }
+          g.fillStyle = inVa ? "rgba(57,255,20,0.40)" : "rgba(57,255,20,0.15)"; g.fillRect(xr - len, y0, ul, hgt);
+          g.fillStyle = inVa ? "rgba(255,23,68,0.40)" : "rgba(255,23,68,0.15)"; g.fillRect(xr - len + ul, y0, len - ul, hgt);
+        }
+        var yp = Y(P.pocPrice), yh = Y(P.vah), yl = Y(P.val);
+        g.lineWidth = 1; g.strokeStyle = "rgba(255,193,7,0.9)"; g.setLineDash([]);
+        if (isFinite(yp)) { g.beginPath(); g.moveTo(0, Math.round(yp) + 0.5); g.lineTo(pw, Math.round(yp) + 0.5); g.stroke(); }
+        g.strokeStyle = "rgba(255,213,79,0.5)"; g.setLineDash([4, 4]);
+        [yh, yl].forEach(function (y) { if (isFinite(y)) { g.beginPath(); g.moveTo(0, Math.round(y) + 0.5); g.lineTo(pw, Math.round(y) + 0.5); g.stroke(); } });
+        g.setLineDash([]);
+        tags.push([yp, "#ffc107", "#000", "POC " + pfmt(S, P.pocPrice)], [yh, "#5c4a12", "#ffe082", "VAH " + pfmt(S, P.vah)], [yl, "#5c4a12", "#ffe082", "VAL " + pfmt(S, P.val)]);
+        read.vp = { poc: P.pocPrice, vah: P.vah, val: P.val, share: P.share, rows: P.rows.length, inPoc: P.max };
+      }
+    }
+    if (vwMode !== "off") {
+      anchorsFor(S, v).forEach(function (A) {
+        var pts = avwap(S.bars, A.i), from = Math.max(A.i, v[0]);
+        var vis = pts.filter(function (q) { return q.i >= from && q.i <= v[1]; });
+        if (vis.length < 2) { if (vis.length) read.vwap.push({ k: A.k, at: key(S.bars[A.i].time), value: vis[0].value }); return; }
+        var X = function (q) { var x = S.chart.timeScale().timeToCoordinate(q.time); return x == null ? NaN : x; };
+        var line = function (f, dash, width, colr) {
+          g.beginPath(); var on = false; g.setLineDash(dash); g.lineWidth = width; g.strokeStyle = colr;
+          vis.forEach(function (q) { var x = X(q), y = Y(f(q)); if (!isFinite(x) || !isFinite(y)) return; if (on) g.lineTo(x, y); else { g.moveTo(x, y); on = true; } });
+          g.stroke(); g.setLineDash([]);
+        };
+        if (A.bands) {
+          line(function (q) { return q.value + q.sd; }, [2, 3], 1, A.color + "88");
+          line(function (q) { return q.value - q.sd; }, [2, 3], 1, A.color + "88");
+        }
+        line(function (q) { return q.value; }, [], 1.6, A.color);
+        var x0 = X(vis[0]), y0 = Y(vis[0].value);
+        if (isFinite(x0) && isFinite(y0)) {
+          g.fillStyle = A.color; g.beginPath(); g.arc(x0, y0, 3, 0, Math.PI * 2); g.fill();
+          g.font = "500 10px 'IBM Plex Mono',monospace"; g.textBaseline = A.k === "high" ? "bottom" : "top"; g.fillText(A.label + " " + key(S.bars[A.i].time), x0 + 5, y0 + (A.k === "high" ? -3 : 3));
+        }
+        var last = vis[vis.length - 1];
+        tags.push([Y(last.value), A.color, "#000", pfmt(S, last.value)]);
+        read.vwap.push({ k: A.k, at: key(S.bars[A.i].time), value: last.value, sd: last.sd });
+      });
+    }
+    g.restore();
+    /* price tags on the axis, as the last-price tag is drawn, nudged apart so none hides another */
+    tags = tags.filter(function (t) { return isFinite(t[0]) && t[0] > -8 && t[0] < ph + 8; }).sort(function (a, b) { return a[0] - b[0]; });
+    for (var k = 1; k < tags.length; k++) if (tags[k][0] - tags[k - 1][0] < 16) tags[k][0] = tags[k - 1][0] + 16;
+    tags.forEach(function (t) { tag(g, pw, Math.max(psw, 40), t[0], t[1], t[2], t[3].replace(/^(POC|VAH|VAL) /, psw >= 86 ? "$1 " : "")); });
+    S.ovRead = read;
+    S.ovSig = sigOf(S);
+  }
+  function sigOf(S) {
+    try {
+      var c = +S.bars[S.bars.length - 1].close, ts = S.chart.timeScale(), r = ts.getVisibleLogicalRange();
+      return [S.host.clientWidth, S.host.clientHeight, Math.round(S.series.priceToCoordinate(c) || 0), Math.round(S.series.priceToCoordinate(c * 1.07) || 0),
+        r ? Math.round(r.from * 4) : 0, r ? Math.round(r.to * 4) : 0, vpOn, vwMode, vwPick, S.bars.length].join("|");
+    } catch (e) { return ""; }
+  }
+  function mountOverlay(S) {
+    var host = S.host; if (!host) return;
+    try { if (window.getComputedStyle(host).position === "static") host.style.position = "relative"; } catch (e) {}
+    var O = document.createElement("canvas"); O.className = "jhv-ov";
+    O.style.cssText = "position:absolute;left:0;top:0;pointer-events:none;z-index:3";
+    host.appendChild(O); S.ov = O;
+    var queued = false, again = function () { if (queued) return; queued = true; (window.requestAnimationFrame || function (f) { setTimeout(f, 16); })(function () { queued = false; paint(S); }); };
+    S.repaint = again;
+    try { S.chart.timeScale().subscribeVisibleLogicalRangeChange(function () { if (S.ov === O) again(); }); } catch (e) {}
+    try {
+      S.chart.subscribeClick(function (param) {
+        if (S.ov !== O || vwMode !== "pick" || !pickWait || !param || param.time == null) return;
+        vwPick = key(param.time); pickWait = false; store("jh-pro-vwap-at", vwPick);
+        Object.keys(panes).forEach(function (k) { var P = panes[k]; if (P.ov) { paint(P); legend(P, P.hover); } });
+      });
+    } catch (e) {}
+    again();
+  }
+  function ovBtns() {
+    var lab = (VWM.filter(function (m) { return m[0] === vwMode; })[0] || VWM[0])[1];
+    if (vwMode === "pick") lab = pickWait || !vwPick ? "VWAP: click a bar" : "VWAP " + vwPick;
+    return "<span class='md ovb'><button class='vpb" + (vpOn ? " on" : "") + "' title='Volume at price over the bars on screen: point of control and 70% value area'>VP</button>" +
+      "<button class='vwb" + (vwMode !== "off" ? " on" : "") + "' title='Anchored VWAP: from the low and high on screen, from the start of the year, from a bar you click, or off'>" + lab + "</button></span>";
+  }
   function modeBtns() {
     return "<span class='md'>" + MODES.map(function (m) { return "<button class='mdb" + (m[0] === mode ? " on" : "") + "' data-m='" + m[0] + "' title='" + m[2] + "'>" + m[1] + "</button>"; }).join("") + "</span>";
   }
@@ -282,7 +523,7 @@
     var bars = S.bars, n = bars.length; if (!n) return;
     if (i == null || i < 0 || i >= n) i = n - 1;
     var b = bars[i], k = key(b.time), avg = S.avgAt[k], dp = S.darkAt[k];
-    var h = modeBtns();
+    var h = modeBtns() + ovBtns();
     if (mode === "rvol") {
       var rv = (S.rvAt || {})[k];
       h += "<span class='k'>Rel vol</span><b>" + (rv ? rv.value.toFixed(2) + "x" : "—") + "</b>" +
@@ -301,8 +542,11 @@
         "<span class='cv'><span class='k'>Running</span> <b>" + (d ? (d.cvd > 0 ? "+" : "") + fmtVol(d.cvd) : "—") + "</b></span>";
       h += back + srcNote(S, S.parts);
     } else {
+      var rvv = (S.rvAt || {})[k], ud = (S.udAt || {})[k];
       h += "<span class='k'>Volume</span><b>" + fmtVol(volOf(b)) + "</b>" +
-        "<span class='a'><span class='k'>SMAVG (" + SMA_N + ")</span> <b>" + fmtVol(avg) + "</b></span>";
+        "<span class='a'><span class='k'>SMAVG (" + SMA_N + ")</span> <b>" + fmtVol(avg) + "</b></span>" +
+        (rvv ? "<span class='rv'><span class='k'>RVol</span> <b>" + rvv.value.toFixed(2) + "x</b>" + (rvv.value >= 2 ? " <span class='a'><b>climax</b></span>" : rvv.value < 0.5 ? " <span class='k'>dry-up</span>" : "") + "</span>" : "") +
+        (ud ? "<span class='ud'><span class='k'>U/D 50</span> <b class='" + (ud.value >= 1 ? "g" : "r") + "'>" + ud.value.toFixed(2) + "</b></span>" : "");
       if (S.dark && S.dark.points.length) {
         if (instOn) {
           h += "<span class='dp'><span class='k'>Dark pools" + (S.span === "day" ? " est." : "") + "</span> <b>" + (dp ? fmtVol(dp.value) : "—") + "</b>" +
@@ -318,6 +562,15 @@
     if (btn) btn.onclick = function (e) {
       e.preventDefault(); e.stopPropagation(); instOn = !instOn; store("jh-pro-inst", instOn ? "1" : "0");
       Object.keys(panes).forEach(function (k) { var P = panes[k]; if (P.darkSeries) P.darkSeries.applyOptions({ visible: instOn && mode === "vol" }); legend(P, P.hover); });
+    };
+    var vb = S.leg.querySelector("button.vpb"), wb = S.leg.querySelector("button.vwb");
+    var redrawAll = function () { Object.keys(panes).forEach(function (k) { var P = panes[k]; if (P.ov) paint(P); if (P.leg) legend(P, P.hover); }); };
+    if (vb) vb.onclick = function (e) { e.preventDefault(); e.stopPropagation(); vpOn = !vpOn; store("jh-pro-vp", vpOn ? "1" : "0"); redrawAll(); };
+    if (wb) wb.onclick = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var i = 0; while (i < VWM.length && VWM[i][0] !== vwMode) i++;
+      vwMode = VWM[(i + 1) % VWM.length][0]; store("jh-pro-vwap", vwMode); pickWait = vwMode === "pick";
+      redrawAll();
     };
     Array.prototype.forEach.call(S.leg.querySelectorAll("button.mdb"), function (mb) {
       mb.onclick = function (e) {
@@ -377,6 +630,7 @@
     S.darkAt = {}; S.dark = null; S.darkSeries = null; S.cons = null; S.exact = null; S.bsSeries = null; S.cvSeries = null;
     S.idx = {}; bars.forEach(function (b, i) { S.idx[key(b.time)] = i; });
     draw(S);
+    mountOverlay(S);
     /* zoom and scroll move both panels; the logical index is the bar index in both */
     var lock = false;
     H.chart.timeScale().subscribeVisibleLogicalRangeChange(function (r) {
@@ -502,14 +756,18 @@
         S.cvSeries.setData(d.map(function (x) { return { time: x.time, value: x.cvd }; }));
       }
     } else {
+      var rv0 = relVol(S.bars, 50), ud0 = udRatio(S.bars, 50);
+      rv0.forEach(function (x) { S.rvAt[key(x.time)] = x; });
+      S.udAt = {}; ud0.forEach(function (x) { S.udAt[key(x.time)] = x; });
       S.vs.applyOptions({ priceFormat: VOLFMT });
-      S.vs.setData(cols);
+      S.vs.setData(emphasis(cols, rv0).map(function (c) { return { time: c.time, value: c.value, color: c.color }; }));
       S.as.applyOptions({ priceFormat: VOLFMT, color: AVG, lineStyle: 0 });
       S.as.setData(avg);
     }
     if (mode !== "bs" && mode !== "delta" && S.bsSeries) { S.bsSeries.setData(empty); S.cvSeries.setData(empty); }
     legend(S, S.hover);
     if (restore) restore();
+    if (S.repaint) S.repaint();
   }
 
   function scan() {
@@ -528,6 +786,17 @@
     Object.keys(panes).forEach(function (k) { var S = panes[k]; if (S.el && S.host && !S.host.isConnected) teardown(S); });
   }
   setInterval(scan, 600);
+  /* a stretched price axis or a resized window moves no time range: repaint the overlay when what it hangs on changes */
+  setInterval(function () { Object.keys(panes).forEach(function (k) { var S = panes[k]; if (S.ov && sigOf(S) !== S.ovSig) paint(S); }); }, 250);
+  function J(o) { return JSON.parse(JSON.stringify(o)); }
+  api.setOverlay = function (o) {
+    o = o || {};
+    if (o.vp != null) { vpOn = !!o.vp; store("jh-pro-vp", vpOn ? "1" : "0"); }
+    if (o.vwap && VWM.some(function (m) { return m[0] === o.vwap; })) { vwMode = o.vwap; store("jh-pro-vwap", vwMode); pickWait = vwMode === "pick" && !o.at; }
+    if (o.at) { vwPick = String(o.at).slice(0, 10); store("jh-pro-vwap-at", vwPick); }
+    Object.keys(panes).forEach(function (k) { var P = panes[k]; if (P.ov) paint(P); if (P.leg) legend(P, P.hover); });
+    return { vp: vpOn, vwap: vwMode, at: vwPick };
+  };
   api.setMode = function (m) { if (!MODES.some(function (x) { return x[0] === m; })) return false; mode = m; store("jh-pro-vmode", m); Object.keys(panes).forEach(function (k) { var P = panes[k]; if (P.pc) draw(P); }); return true; };
   function rng(c) { try { var r = c.timeScale().getVisibleLogicalRange(); return r ? [Math.round(r.from * 10) / 10, Math.round(r.to * 10) / 10] : null; } catch (e) { return null; } }
   function dts(c) { try { var r = c.timeScale().getVisibleRange(); return r ? [key(r.from), key(r.to)] : null; } catch (e) { return null; } }
@@ -538,6 +807,7 @@
       dark: S.dark ? { points: S.dark.points.length, last: S.dark.last } : null, inst: instOn, cons: S.cons, ys: S.ys || "",
       mode: mode, exact: S.exact ? S.exact.length : 0, parts: S.parts ? S.parts.length : 0, partsEst: S.parts && S.parts.length ? !!S.parts[0].est : null,
       tail: S.bars.slice(-6).map(function (b) { return [key(b.time), volOf(b)]; }), legend: S.leg ? S.leg.textContent : "", width: S.w || null,
-      range: rng(S.chart), panelRange: rng(S.pc), dates: dts(S.chart), panelDates: dts(S.pc) };
+      range: rng(S.chart), panelRange: rng(S.pc), dates: dts(S.chart), panelDates: dts(S.pc),
+      vp: vpOn, vwapMode: vwMode, vwapPick: vwPick, overlay: S.ovRead ? J(S.ovRead) : null, overlaySize: S.ov ? [S.ov.style.width, S.ov.style.height] : null };
   };
 })();

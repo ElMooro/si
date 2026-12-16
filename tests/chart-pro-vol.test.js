@@ -134,7 +134,7 @@ test('the four modes are offered and the main chart still never loads the panel'
 test('switching volume modes keeps the main chart on the same dates', () => {
   assert.match(src, /function keepRange\(S\)/);
   assert.match(src, /var restore = S\.pc && S\.chart \? keepRange\(S\) : null;/);
-  assert.match(src, /if \(restore\) restore\(\);\n  \}/);
+  assert.match(src, /if \(restore\) restore\(\);\n    if \(S\.repaint\) S\.repaint\(\);\n  \}/);
   assert.match(src, /Date\.now\(\) < \(S\.holdUntil \|\| 0\)\) return;/);
 });
 
@@ -147,4 +147,60 @@ test('the panel keeps every bar date in each mode, so a later-starting buy/sell 
 test('the panel chart has its own box so the site Value / % chg switch stays hidden on volume', () => {
   assert.match(src, /var pc = LC\.createChart\(cv, \{/);
   assert.match(src, /\.jhv-pane \.jhcm\{display:none!important\}/);
+});
+
+// Khalid 2026-12-16 20:33 UTC: "Transform the volume on chart 2 or chart pro how professional do their volume" -- volume at price
+// (POC, value area), anchored VWAP, climax / dry-up emphasis and the up/down volume ratio
+test('volume at price: each bar spread over its high-low range, POC is the fullest row, value area holds 70%', () => {
+  const bars = [
+    { time: day(0), open: 10, high: 12, low: 10, close: 12, volume: 100 },   // up bar, rows 10-12
+    { time: day(1), open: 12, high: 12, low: 11, close: 11, volume: 300 },   // down bar, rows 11-12
+    { time: day(2), open: 11, high: 14, low: 11, close: 13, volume: 30 },    // up bar, rows 11-14
+  ];
+  const P = V.profile(bars, 4);   // rows of 1.00 from 10 to 14
+  assert.equal(P.rows.length, 4);
+  const tot = P.rows.reduce((a, r) => a + r.v, 0);
+  assert.ok(Math.abs(tot - 430) < 1e-9, 'every share lands in a row');
+  assert.equal(P.poc, 1, 'row 11-12 takes 50 + 300 + 10');
+  assert.ok(Math.abs(P.rows[1].dn - 300) < 1e-9 && Math.abs(P.rows[1].up - 60) < 1e-9, 'up and down bars kept apart');
+  assert.equal(P.pocPrice, 11.5);
+  assert.ok(P.share >= 0.7, 'value area holds at least 70%');
+  assert.equal(P.val, 11); assert.equal(P.vah, 12);   // the POC row alone holds 360 of 430 (84%)
+  assert.equal(V.profile([{ time: day(0), close: 5, volume: 0 }], 10), null, 'no volume, no profile');
+});
+test('anchored VWAP: typical price weighted by volume from the anchor bar on, with its volume-weighted spread', () => {
+  const bars = [
+    { time: day(0), high: 99, low: 99, close: 99, volume: 1000 },   // before the anchor: left out
+    { time: day(1), high: 11, low: 9, close: 10, volume: 100 },      // typical 10
+    { time: day(2), high: 22, low: 18, close: 20, volume: 300 },     // typical 20
+  ];
+  const a = V.avwap(bars, 1);
+  assert.equal(a.length, 2);
+  assert.equal(a[0].value, 10); assert.equal(a[0].sd, 0);
+  assert.equal(a[1].value, 17.5);                                    // (10*100 + 20*300) / 400
+  assert.ok(Math.abs(a[1].sd - Math.sqrt(18.75)) < 1e-9);           // E[x^2]=325 - 17.5^2
+  assert.equal(a[1].i, 2);
+});
+test('up/down volume ratio over n bars: volume on up closes over volume on down closes', () => {
+  const cl = [10, 11, 10, 12, 12, 13], vol = [5, 40, 20, 10, 99, 30];
+  const bars = cl.map((c, i) => ({ time: day(i), close: c, volume: vol[i] }));
+  const u = V.udRatio(bars, 4);
+  // window of bars 2..5: down 20, up 10, flat 99, up 30 -> 40 / 20
+  assert.equal(u[u.length - 1].value, 2);
+  assert.equal(u[0].time, day(3));   // bars 0..3: up 40 + 10 over down 20
+  assert.equal(u[0].value, 2.5);
+});
+test('Vol mode tape: climax bars full strength, dry-ups faint, the rest in between, colours kept', () => {
+  const cols = [{ time: day(0), value: 9, color: 'rgba(57,255,20,0.78)' }, { time: day(1), value: 1, color: 'rgba(255,23,68,0.78)' }, { time: day(2), value: 5, color: 'rgba(57,255,20,0.78)' }];
+  const e = V.emphasis(cols, [{ time: day(0), value: 2.4 }, { time: day(1), value: 0.3 }, { time: day(2), value: 1.1 }]);
+  assert.deepEqual(e.map(x => x.tier), ['c', 'd', 'n']);
+  assert.equal(e[0].color, 'rgba(57,255,20,1)'); assert.equal(e[1].color, 'rgba(255,23,68,0.3)'); assert.equal(e[2].color, 'rgba(57,255,20,0.62)');
+});
+test('volume profile and VWAP are painted over the price pane, never added to the price chart (its dates and scale stay put)', () => {
+  assert.doesNotMatch(src, /S\.chart\.add|H\.chart\.add/);
+  assert.match(src, /className = "jhv-ov"/);
+  assert.match(src, /pointer-events:none/);
+  assert.match(src, /store\("jh-pro-vp"/); assert.match(src, /store\("jh-pro-vwap"/);
+  assert.match(src, /subscribeClick/);
+  assert.match(src, /api\.setOverlay/);
 });
