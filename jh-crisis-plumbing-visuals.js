@@ -19,7 +19,7 @@
   function band(s) { return s == null ? null : s >= 97 ? 'high' : s >= 90 ? 'elevated' : s >= 75 ? 'watch' : s >= 50 ? 'normal' : 'calm'; }
   function fmt(v, unit) {
     if (num(v) === null) return '—';
-    var a = Math.abs(v), p = a >= 1000 ? 0 : a >= 100 ? 1 : a >= 10 ? 2 : 3;
+    var a = Math.abs(v), p = unit === 'bp' ? (a >= 100 ? 0 : 1) : a >= 1000 ? 0 : a >= 100 ? 1 : a >= 10 ? 2 : 3;
     var s = v.toLocaleString('en-US', {minimumFractionDigits: p, maximumFractionDigits: p});
     return unit === 'bp' ? s + ' bp' : unit === '%' ? s + '%' : s;
   }
@@ -74,12 +74,18 @@
   // ---------- pieces ----------
   function breadthAt(doc, m) { for (var i = 0; i < doc.breadth.length; i++) if (doc.breadth[i].m === m) return doc.breadth[i]; return null; }
 
+  function hotAreas(rd) {
+    var g = (rd.groups || []).filter(function (x) { return x.hot > 0; });
+    if (!g.length) return '';
+    return '<span class="cpv-hot"> · hot spots: ' + g.map(function (x) { return esc(x.name) + ' (' + x.hot + ' of ' + x.n + ')'; }).join(', ') + '</span>';
+  }
+
   function status(doc) {
     var rd = doc.read || {}, cur = rd.breadth_now || {}, c = rd.counts || {};
     var ago3 = cur.m ? breadthAt(doc, shift(cur.m, -3)) : null, ago12 = cur.m ? breadthAt(doc, shift(cur.m, -12)) : null;
     var tone = {widespread: 'high', building: 'elevated', pockets: 'watch', calm: 'calm'}[rd.state] || 'normal';
     var h = '<section class="cpv-status" style="--tone:' + BAND[tone][1] + '"><div class="cpv-eyebrow">WHERE THINGS STAND · ' + esc(mlabel(cur.m)) + '</div>' +
-      '<h2 class="cpv-head">' + esc(rd.words || 'Not available') + '</h2>' +
+      '<h2 class="cpv-head">' + esc(rd.words || 'Not available') + hotAreas(rd) + '</h2>' +
       '<p class="cpv-lead"><b>' + esc(rd.hot) + ' of ' + esc(rd.ranked) + '</b> measures with a clear stress direction sit in the most stressed tenth of their own record since 1996' +
       (num(rd.median) !== null ? '. The middle measure ranks <b>' + esc(Math.round(rd.median)) + '</b> out of 100' : '') + '.' +
       (ago3 && num(ago3.hot) !== null ? ' Three months ago ' + esc(Math.round(ago3.hot)) + '% were that high' : '') +
@@ -97,11 +103,18 @@
   }
 
   function lists(doc) {
-    var rd = doc.read || {};
+    var rd = doc.read || {}, byId = {};
+    (doc.series || []).forEach(function (s) { byId[s.id] = s; });
+    function shown(x) {
+      var s = byId[x.id], lt = x.latest || {};
+      if (s && s.quantity === 'yoy_pct') {
+        for (var i = s.yoy.length - 1; i >= 0; i--) if (num(s.yoy[i]) !== null) return signed(s.yoy[i], '%') + ' on a year (' + mlabel(s.months[i]) + ')';
+      }
+      return fmt(lt.value, x.unit === 'bp' ? 'bp' : '') + (x.unit && x.unit !== 'bp' ? ' ' + x.unit : '') + ' · ' + dlabel(lt.date);
+    }
     function row(x, extra) {
-      var lt = x.latest || {};
       return '<li><span class="cpv-rank" style="--c:' + BAND[x.band][1] + '">' + Math.round(x.stress) + '</span><span class="cpv-name">' + esc(x.name) +
-        '<small>' + esc(fmt(lt.value, x.unit === 'bp' ? 'bp' : '')) + ' ' + esc(x.unit && x.unit !== 'bp' ? x.unit : '') + ' · ' + esc(dlabel(lt.date)) + (extra || '') + '</small></span></li>';
+        '<small>' + esc(shown(x)) + (extra || '') + '</small></span></li>';
     }
     var top = (rd.top || []).map(function (x) { return row(x); }).join('');
     var rise = (rd.risers || []).map(function (x) { return row(x, ' · up ' + Math.round(x.stress - x.three_months_ago) + ' in 3 months'); }).join('');
@@ -292,7 +305,7 @@
 
   var CSS = '#plumbing-visuals{background:#000;color:#e5edf8;border:1px solid #1c2633;border-radius:12px;padding:18px;margin:0 0 26px}' +
     '.cpv-status{border-left:4px solid var(--tone);padding:4px 0 4px 16px;margin:0 0 18px}.cpv-eyebrow{font-size:12px;letter-spacing:.12em;color:#83caff;font-weight:700}' +
-    '.cpv-head{font-size:28px;margin:6px 0 8px;color:var(--tone)}.cpv-lead{font-size:16px;margin:0 0 12px;max-width:980px}.cpv-muted{color:#a8b8cc;font-size:13px}.cpv-muted a{color:#83caff}' +
+    '.cpv-head{font-size:28px;margin:6px 0 8px;color:var(--tone)}.cpv-hot{font-size:17px;color:#ff7a1a;font-weight:600}.cpv-lead{font-size:16px;margin:0 0 12px;max-width:980px}.cpv-muted{color:#a8b8cc;font-size:13px}.cpv-muted a{color:#83caff}' +
     '.cpv-bands{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.cpv-band{border:1px solid var(--c);border-radius:8px;padding:6px 12px;min-width:84px;text-align:center}.cpv-band b{display:block;font-size:22px;color:var(--c)}.cpv-band span{font-size:12px;color:#a8b8cc}' +
     '.cpv-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}.cpv-grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}' +
     '#plumbing-visuals article,.cpv-card{background:#05080c;border:1px solid #1c2633;border-radius:10px;padding:14px;margin:0;min-width:0;position:relative}#plumbing-visuals h3{font-size:15px;margin:0 0 8px}.cpv-sub{margin-top:14px!important}' +
