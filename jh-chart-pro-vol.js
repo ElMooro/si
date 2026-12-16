@@ -379,7 +379,7 @@
       if (S.chart !== H.chart || !r || lock) return; lock = true; try { pc.timeScale().setVisibleLogicalRange(r); } catch (e) {} lock = false; widths(S);
     });
     pc.timeScale().subscribeVisibleLogicalRangeChange(function (r) {
-      if (S.pc !== pc || !r || lock) return; lock = true; try { H.chart.timeScale().setVisibleLogicalRange(r); } catch (e) {} lock = false;
+      if (S.pc !== pc || !r || lock || Date.now() < (S.holdUntil || 0)) return; lock = true; try { H.chart.timeScale().setVisibleLogicalRange(r); } catch (e) {} lock = false;
     });
     try { var r0 = H.chart.timeScale().getVisibleLogicalRange(); if (r0) pc.timeScale().setVisibleLogicalRange(r0); } catch (e) {}
     /* one crosshair through both panels */
@@ -433,7 +433,28 @@
   }
   /* the panel from S.bars in the current mode */
   var VOLFMT = { type: "volume" }, XFMT = { type: "custom", minMove: 0.01, formatter: function (v) { return (+v).toFixed(2) + "x"; } };
+  /* new data on the panel must not move the main chart's dates: hold the panel-to-chart sync,
+     then put the panel back on the main chart's range */
+  function keepRange(S) {
+    var r0 = null;
+    try { r0 = S.chart.timeScale().getVisibleLogicalRange(); } catch (e) {}
+    S.holdUntil = Date.now() + 400;
+    function back() {
+      if (!r0) return;
+      try { S.pc.timeScale().setVisibleLogicalRange(r0); } catch (e) {}
+      try {
+        var r1 = S.chart.timeScale().getVisibleLogicalRange();
+        if (r1 && (Math.abs(r1.from - r0.from) > 0.5 || Math.abs(r1.to - r0.to) > 0.5)) S.chart.timeScale().setVisibleLogicalRange(r0);
+      } catch (e) {}
+    }
+    return function () {
+      back();
+      var raf = window.requestAnimationFrame || function (f) { return setTimeout(f, 16); };
+      raf(function () { back(); setTimeout(back, 120); });
+    };
+  }
   function draw(S) {
+    var restore = S.pc && S.chart ? keepRange(S) : null;
     var avg = smavg(S.bars, SMA_N);
     S.avgAt = {}; avg.forEach(function (x) { S.avgAt[key(x.time)] = x.value; });
     var cols = columns(S.bars), colAt = {};
@@ -481,6 +502,7 @@
     }
     if (mode !== "bs" && mode !== "delta" && S.bsSeries) { S.bsSeries.setData(empty); S.cvSeries.setData(empty); }
     legend(S, S.hover);
+    if (restore) restore();
   }
 
   function scan() {
@@ -500,12 +522,14 @@
   }
   setInterval(scan, 600);
   api.setMode = function (m) { if (!MODES.some(function (x) { return x[0] === m; })) return false; mode = m; store("jh-pro-vmode", m); Object.keys(panes).forEach(function (k) { var P = panes[k]; if (P.pc) draw(P); }); return true; };
+  function rng(c) { try { var r = c.timeScale().getVisibleLogicalRange(); return r ? [Math.round(r.from * 10) / 10, Math.round(r.to * 10) / 10] : null; } catch (e) { return null; } }
   api.state = function (p) {
     var S = panes[p == null ? 0 : p];
     if (!S || !S.pc) return null;
     return { bars: S.bars.length, span: S.span, last: volOf(S.bars[S.bars.length - 1]), avg: S.avgAt[key(S.bars[S.bars.length - 1].time)],
       dark: S.dark ? { points: S.dark.points.length, last: S.dark.last } : null, inst: instOn, cons: S.cons, ys: S.ys || "",
       mode: mode, exact: S.exact ? S.exact.length : 0, parts: S.parts ? S.parts.length : 0, partsEst: S.parts && S.parts.length ? !!S.parts[0].est : null,
-      tail: S.bars.slice(-6).map(function (b) { return [key(b.time), volOf(b)]; }), legend: S.leg ? S.leg.textContent : "", width: S.w || null };
+      tail: S.bars.slice(-6).map(function (b) { return [key(b.time), volOf(b)]; }), legend: S.leg ? S.leg.textContent : "", width: S.w || null,
+      range: rng(S.chart), panelRange: rng(S.pc) };
   };
 })();

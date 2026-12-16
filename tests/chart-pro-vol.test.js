@@ -130,3 +130,10 @@ test('the four modes are offered and the main chart still never loads the panel'
   assert.ok(src.includes('est. from price moves') && src.includes('Binance taker, exact'));
   assert.ok(src.includes('/data/crypto-pressure/c/'));
 });
+
+test('switching volume modes keeps the main chart on the same dates', () => {
+  assert.match(src, /function keepRange\(S\)/);
+  assert.match(src, /var restore = S\.pc && S\.chart \? keepRange\(S\) : null;/);
+  assert.match(src, /if \(restore\) restore\(\);\n  \}/);
+  assert.match(src, /Date\.now\(\) < \(S\.holdUntil \|\| 0\)\) return;/);
+});
