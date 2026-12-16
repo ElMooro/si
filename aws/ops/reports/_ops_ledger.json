@@ -6217,6 +6217,13 @@
    "sha256": "543cfb56b7f0b8839369f0217ec20ad8c22ce7b144f2fa0e63734382aad49b3c",
    "status": "success"
   },
+  "aws/ops/pending/ops_8017_symdir_warehouse_ohlc_probe.py": {
+   "commit": "6489166737e926300adae14c0754513ccf740243",
+   "recorded_at": "2026-12-16T00:02:08Z",
+   "run_id": "49678956351",
+   "sha256": "f123f57375c1c0fffde1345a6ea61a3f9dc642eb4d9fba04b5c5bbf899e5957b",
+   "status": "success"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
