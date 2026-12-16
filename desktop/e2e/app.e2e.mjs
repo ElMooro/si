@@ -242,10 +242,25 @@ try {
   const menuPages = [];
   for (const s of indexFull.sections) for (const it of s.items) if (it.type === 'page') menuPages.push(it.href);
   const bad = [];
+  // Only the last few menu pages stay open while the rest load: with 60 menu pages open at once the test machine
+  // slows down until pages no longer finish loading in time (Dec 16 builds 108-110).
+  const pageTabs = [];
+  const trimTabs = async (keepN) => { while (pageTabs.length > keepN) { const id = pageTabs.shift(); await T((t, i) => t.closeTab(i), id).catch(() => {}); } };
   for (const href of menuPages) {
+    const before = new Set((await T((t) => t.tabs())).tabs.map(x => x.id));
     await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
     const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href.split('?')[0]) ? x : null; }, 30000, 700);
     if (!st || st.failed || /404|not found/i.test(st.title)) bad.push({ href, title: st && st.title, failed: st && st.failed });
+    const act = (await T((t) => t.tabs())).active;
+    if (act && act !== 'chart' && !before.has(act)) pageTabs.push(act);
+    await trimTabs(3);
+  }
+  // A page that only ran out of time (no title, not a missing page) gets one more, longer try on a quieter machine.
+  for (const b of bad.slice()) {
+    if (b.title || b.failed) continue;
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), b.href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(b.href.split('?')[0]) && !/404|not found/i.test(x.title) ? x : null; }, 60000, 1000);
+    if (st && !st.failed) bad.splice(bad.indexOf(b), 1);
   }
   // A page added in the same push as its menu entry may still be on its way to the site: wait for it (up to 8 minutes), then open it once more.
   for (const b of bad.slice()) {
