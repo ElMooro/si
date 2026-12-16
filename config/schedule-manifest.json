@@ -2928,7 +2928,7 @@
    ]
   },
   {
-   "expr": "cron(42 15 * * ? *)",
+   "expr": "cron(0 16 * * ? *)",
    "kind": "events",
    "name": "justhodl-crisis-plumbing-refresh",
    "state": "ENABLED",
@@ -15506,6 +15506,21 @@
    "targets": [
     {
      "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-smart-money-reads",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
+   "expr": "cron(5 17 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-crisis-plumbing-visuals-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-crisis-plumbing-visuals",
      "input": "{}",
      "path": null
     }

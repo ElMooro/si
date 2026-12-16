@@ -11,6 +11,16 @@
    "ops": "ops 7026",
    "was": "cron(1 22 ? * FRI *) - pass 3 put it one minute after a burst of FMP pullers",
    "why": "Khalid, 2026-11-28, of the engines that asked the CFTC or a vendor for positions: \"do you best judgement\". The tracker no longer reads the vendor's copy of the CFTC's report; it reads the warehouse's CFTC bank, whose own run is 21:40 UTC. It fires daily at 22:06, after the bank, so a report published on the Monday after a holiday is read that evening instead of the Friday after."
+  },
+  {
+   "kind": "rule",
+   "name": "justhodl-crisis-plumbing-refresh",
+   "expr": "cron(0 16 * * ? *)",
+   "state": "ENABLED",
+   "date": "2026-12-16",
+   "ops": "ops 8300, ops 8301",
+   "was": "cron(42 15 * * ? *) - pass 3 put it after justhodl-daily-report-v3 but at 15:42, inside that engine's own 15:31-15:43 acquisition",
+   "why": "Khalid, 2026-12-16, of the Crisis Plumbing Research page showing 9 of 62 measurements current: \"I think this engine needs your attention\". ops 8300 measured 12 days: data/report-measurements.json lands 15:37:46-15:42:55 UTC and the packet compiled at 15:42:06-15:42:35, so every day it read the day before's macro rows and the page aged them out. At 16:00 the packet reads that day's rows (17 minutes after the latest write seen). crisis-composite-hourly (15:47) keeps its time: it now reads the previous day's packet, whose macro rows are as old as the ones it read before."
   }
  ]
 }

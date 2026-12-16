@@ -15,10 +15,10 @@ test('legacy scores and producer self-qualification cannot enter the page',()=>{
  assert.match(ui.render({composite:{composite_stress_score:99}},now),/research unavailable/);
  const p=packet();p.calls_eligible=true;assert.match(ui.render(p,now),/research unavailable/);
 });
-test('current zero is visible and acquisition expiry withholds it before packet age changes',()=>{
+test('current zero is visible and after acquisition expiry the last real reading shows with its date',()=>{
  const r=row();assert.equal(ui.rowCurrent(r,now),true);assert.equal(ui.rowCurrent(r,now+26*3600000),false);
  assert.equal(ui.rowCurrent({...r,acquired_at:'2027-01-01T00:00:00Z'},now),false);
- assert.match(ui.render(packet(),now),/>0<small>Percent/);assert.match(ui.render(packet(),now+26*3600000),/>Withheld<small>Percent/);
+ assert.match(ui.render(packet(),now),/>0<small>Percent/);const aged=ui.render(packet(),now+26*3600000);assert.match(aged,/>0<span class="pr-aged"[^>]*>as of 2026-09-17<\/span><small>Percent/);assert.match(aged,/Past the 26-hour age rule/);assert.doesNotMatch(aged,/Withheld/);
 });
 test('comparison lacks a bp value when a native leg is missing',()=>{
  const p=packet();p.comparisons={test:{series_ids:['SOFR','S0'],label:'No basis',value_decimal:null,source_latest_dates:{SOFR:'2026-09-17',S0:'2026-08-01'},source_rows:{SOFR:0,S0:null},reason:'Monthly rate is not a daily basis.'}};
@@ -46,4 +46,10 @@ test('native history breaks across missing rows and preserves full download',()=
 test('page uses native modules and current packet without legacy scoring script',()=>{
  const page=fs.readFileSync(require('node:path').join(__dirname,'../crisis.html'),'utf8');
  assert.match(page,/jh-plumbing-research.js/);assert.match(page,/data\/crisis-plumbing.json/);assert.doesNotMatch(page,/computeComposite|score-circle|Synthetic 3M/);
+});
+test('unavailable and weekly-published series say why in plain words, never a made-up value',()=>{
+ const p=packet();p.groups={foreign_exchange:['S0','S1']};p.measurements.S0={...row('DEXJPUS'),series_id:'DEXJPUS',observation_date:'2026-09-04',quality:{status:'stale_observation',maximum_acquisition_age_hours:26,maximum_observation_age_days:10}};
+ p.measurements.S1={id:'WCBSL',series_id:'WCBSL',value_decimal:null,reason:'HTTP_400',quality:{status:'unavailable'}};
+ const html=ui.render(p,now);assert.match(html,/once a week \(H.10, Mondays\)/);assert.match(html,/as of 2026-09-04/);assert.match(html,/FRED no longer serves this series/);assert.match(html,/Not available/);
+ p.comparisons={x:{series_ids:['S0','SOFR'],label:'Leg aged',value_decimal:'12.5',observation_date:'2026-09-04'}};assert.match(ui.render(p,now),/12\.5[^]*bp[^]*latest real reading/);
 });
