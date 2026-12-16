@@ -173,6 +173,8 @@
     { id: "MFMAP", n: "Money flow map · what is bought and sold the most", g: "Heat maps", href: "/money-flow-map.html" },
     { id: "RTMAP", n: "Retail heat map · stocks, ETFs, crypto and metals retail is buying and selling", g: "Heat maps", href: "/retail-flow.html#s-heat" },
     { id: "CYMAP", n: "Carry trade heat map · every carry pair borrowed in yen, franc, euro and dollar, plus the world map", g: "Heat maps", href: "/carry-trade.html#s-heat" },
+    { id: "SOMAHM", n: "Fed holdings heat map · every security the Fed holds outright, by type and maturity, since 1996", g: "Heat maps", href: "/securities-held-outright.html#fh" },
+    { id: "BOFAHM", n: "ICE BofA heat map · credit spreads, yields and returns of every index by rating, maturity and region", g: "Heat maps", href: "/ice-bofa-indices.html#fh" },
     { id: "INDHM", n: "Industry heatmap · attractiveness by industry", g: "Heat maps", href: "/heatmap.html" },
     { id: "GMHM", n: "Global macro heatmap · every economy's measures", g: "Heat maps", href: "/global-macro.html" },
     { id: "RMAP", n: "Risk map · what is booming and what is being destroyed", g: "Heat maps", href: "/regime-map.html" },

@@ -244,7 +244,12 @@ body.jh-ws-page .new-wl-modal { position: fixed; }
     # 2026-11-29: the Dollar desk has a second view, the world map of every currency against the dollar and against gold
     # (jh-dollar-map.js, engine justhodl-dollar-desk). The script adds its own tab bar and view; the desk's markup is untouched.
     EXTRA = {"dollar": ('<script src="/jh-dollar-map.js?v=20261129e"></script>\n',
-                        "\n    try { if (window.JHDollarMap) JHDollarMap.mount(window); } catch (e) {}")}
+                        "\n    try { if (window.JHDollarMap) JHDollarMap.mount(window); } catch (e) {}"),
+             # 2026-12-16: heat maps of every line on the Fed holdings and ICE BofA desks (jh-fred-heat.js, engine justhodl-fred-desk-heat)
+             "soma": ('<script src="/jh-fred-heat.js?v=20261216a"></script>\n',
+                      "\n    try { if (window.JHFredHeat) JHFredHeat.mount(window, 'soma'); } catch (e) {}"),
+             "bofa": ('<script src="/jh-fred-heat.js?v=20261216a"></script>\n',
+                      "\n    try { if (window.JHFredHeat) JHFredHeat.mount(window, 'bofa'); } catch (e) {}")}
 
     def page(which, title, crumb, markup, open_class):
         extra_script, extra_boot = EXTRA.get(which, ("", ""))

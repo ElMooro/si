@@ -31,7 +31,7 @@ const NAMED = {
   APMAP: '/asset-performance.html', SPMAP: '/market-map.html', ILMAP: '/industry-leaders-map.html', MOMAP: '/momentum-map.html', MFMAP: '/money-flow-map.html',
   SMFP: '/smart-money-footprints.html', LIQD: '/liquidity.html', PLMB: '/plumbing.html', CRSC: '/crisis-score.html',
   ALBD: '/alarm-board.html', TBUY: '/treasury-buyers.html', INDC: '/industry-cycle.html', UNEM: '/unemployment.html',
-  WSCL: '/wyckoff-desk.html?tab=sc', RTAT: '/retail-flow.html', RTMAP: '/retail-flow.html#s-heat', RTCAP: '/retail-flow.html#s-capitulation', CARRY: '/carry-trade.html', CYMAP: '/carry-trade.html#s-heat', CPRS: '/crypto-pressure.html', CPMAP: '/crypto-pressure.html#s-map', CFLO: '/crypto-pressure.html#s-boards', UNWND: '/carry-trade.html#s-unwind', FORT: '/fortress.html', KATL: '/katlin.html', CRYP: '/crypto/',
+  WSCL: '/wyckoff-desk.html?tab=sc', RTAT: '/retail-flow.html', RTMAP: '/retail-flow.html#s-heat', RTCAP: '/retail-flow.html#s-capitulation', CARRY: '/carry-trade.html', CYMAP: '/carry-trade.html#s-heat', SOMAHM: '/securities-held-outright.html#fh', BOFAHM: '/ice-bofa-indices.html#fh', CPRS: '/crypto-pressure.html', CPMAP: '/crypto-pressure.html#s-map', CFLO: '/crypto-pressure.html#s-boards', UNWND: '/carry-trade.html#s-unwind', FORT: '/fortress.html', KATL: '/katlin.html', CRYP: '/crypto/',
 };
 
 test('his named engines are GO commands that open their pages', () => {

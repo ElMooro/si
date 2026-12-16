@@ -354,6 +354,20 @@ try {
     await windowShot('19e-sector-exposure');
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
+  // ---- Fed holdings and ICE BofA heat maps (Khalid, Dec 16): each Heatmaps entry opens its desk with the heat map drawn on top, totals / US Corporate first ----
+  for (const [href, first, min, shot, label] of [['/securities-held-outright.html', 'WSHOSHO', 20, '19f-fed-holdings-heat', 'Fed holdings'], ['/ice-bofa-indices.html', 'BAMLC0A0CM', 30, '19g-ice-bofa-heat', 'ICE BofA']]) {
+    const heat = (indexFull.sections.find(s => s.id === 'heatmaps') || { items: [] }).items.map(i => i.href);
+    check(label + ' heat map is in the Heatmaps group', heat.includes(href), heat.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var h=document.getElementById('fh');if(!h||h.getAttribute('data-fh-ready')!=='1')return '';var r=document.querySelector('#fh-grid tr[data-k]');return JSON.stringify({first:r&&r.getAttribute('data-k'),rows:document.querySelectorAll('#fh-grid tr[data-k]').length,top:h.parentNode&&h.parentNode.firstChild===h})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check(label + ' heat map draws in the app, first row ' + first, !!v && v.first === first && v.rows >= min && v.top, v || (st && st.title));
+    await sleep(2000);
+    await windowShot(shot);
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
 
   // ---- chart tabs: a second ticker in its own tab, layouts, the reversal radar, volume in a change view ----
   await T((t) => t.newChartTab('NVDA'));

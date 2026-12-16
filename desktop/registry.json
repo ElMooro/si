@@ -54,6 +54,8 @@
         "page:/retail-flow.html|Retail heat map: what retail buys, sells and capitulates on",
         "page:/carry-trade.html|Carry trade heat map: carry worldwide, liquidity and unwind risk",
         "page:/buybacks.html|Buyback heat map: who shrinks or dilutes their share count, since 1996",
+        "page:/securities-held-outright.html|Fed holdings heat map: every security the Fed holds, since 1996",
+        "page:/ice-bofa-indices.html|ICE BofA heat map: credit spreads, yields and returns since 1996",
         "page:/heatmap.html|Industry heatmap",
         "desk:globalmacro|Global macro heatmap",
         "desk:riskmap|Risk map",
