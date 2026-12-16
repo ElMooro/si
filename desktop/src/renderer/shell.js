@@ -946,7 +946,10 @@ function renderSidebar() {
   const typedVal = typed ? typed.value : '';
   const keepPa = ['pa-sym', 'pa-dir', 'pa-px'].map(i => { const x = document.getElementById(i); return x ? x.value : null; });
   const paFocus = document.activeElement && /^pa-/.test(document.activeElement.id || '') ? document.activeElement.id : '';
-  el.innerHTML = h;
+  // A data push that changes nothing on screen leaves the menu's buttons in place (redrawing them under the pointer
+  // made clicks miss while several feeds were arriving).
+  if (el.__jhHtml === h && el.firstElementChild) { markActive(); return; }
+  el.innerHTML = h; el.__jhHtml = h;
   if (typedVal && document.getElementById('ws-name')) document.getElementById('ws-name').value = typedVal;
   ['pa-sym', 'pa-dir', 'pa-px'].forEach((i, k) => { const x = document.getElementById(i); if (x && keepPa[k] != null) x.value = keepPa[k]; });
   if (paFocus && document.getElementById(paFocus)) document.getElementById(paFocus).focus();

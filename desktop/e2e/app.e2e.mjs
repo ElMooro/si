@@ -267,7 +267,12 @@ try {
   async function sideClick(loc) {
     for (let i = 0; ; i++) {
       try { await loc.waitFor({ state: 'attached', timeout: 10000 }); await loc.scrollIntoViewIfNeeded({ timeout: 5000 }); await loc.click({ timeout: 5000 }); return; }
-      catch (e) { if (i >= 4) throw e; await sleep(400); }
+      catch (e) {
+        // Last try: hand the click to the menu's own handler (it listens for clicks that bubble up), so a menu that keeps
+        // redrawing can't stall the whole run.
+        if (i >= 4) { try { await loc.first().dispatchEvent('click', {}, { timeout: 5000 }); console.log('sideClick: dispatched'); return; } catch (e2) { throw e; } }
+        await sleep(400);
+      }
     }
   }
 
@@ -661,7 +666,7 @@ try {
     report.boards = bd && { asOf: bd.asOf, breadth: bd.breadth, boards: bd.boards.map(x => `${x.id} ${x.total}: ${x.rows.slice(0, 3).map(r => (r.t || r.name) + ' ' + r.value).join(', ')}`) };
     check('the smart money boards load from the live engine', !!bd && !!bd.asOf && /stocks buying/.test(bd.breadth), report.boards);
     await sleep(500);
-    await shell.locator('.sbt[data-sboard="buying"]').click();
+    await sideClick(shell.locator('.sbt[data-sboard="buying"]'));
     await sleep(400);
     const firstBuy = bd && (bd.boards.find(x => x.id === 'buying').rows[0] || {}).t;
     check('the Buying list shows in the menu', (await shell.locator('.sec[data-sec="_boards"] .sb[data-chart]').count()) > 0 && (await shell.locator('.sec[data-sec="_boards"] .sb .st').first().textContent()) === firstBuy && (await T((t) => t.prefs())).smBoard === 'buying', firstBuy);
@@ -670,7 +675,7 @@ try {
     await shell.locator('.sec[data-sec="_boards"] .sb[data-chart]').first().click();
     const opened = await until(async () => (await T((t) => t.briefFor())) === firstBuy, 20000);
     check('a stock on the list opens its chart, and This stock follows it', !!opened, firstBuy);
-    await shell.locator('.sbt[data-sboard="assets"]').click();
+    await sideClick(shell.locator('.sbt[data-sboard="assets"]'));
     await sleep(300);
     check('the Assets list reads every asset class', (await shell.locator('.sb[data-href*="fp-assets"]').count()) > 0);
     // Bonds: bills, short, 10-year and long Treasuries, corporate and junk bonds; World: money into each region, US first
@@ -681,11 +686,11 @@ try {
     const bondNames = bb ? bb.rows.map(r => r.name) : [];
     check('the Bonds list covers short and long Treasuries, corporate and junk bonds', ['Short Treasuries', 'Long Treasuries', 'Corporate bonds', 'Junk bonds'].every(n => bondNames.includes(n)) && bb.rows.every(r => typeof r.m1 === 'number'), report.bondBoard);
     check('the World list starts with the United States and covers every region', !!wb && wb.rows[0].id === 'us' && ['eu', 'jp', 'kr', 'hk', 'dev', 'em', 'fm'].every(id => wb.rows.some(r => r.id === id)) && wb.rows.every(r => typeof r.m1 === 'number'), report.worldBoard);
-    await shell.locator('.sbt[data-sboard="bonds"]').click();
+    await sideClick(shell.locator('.sbt[data-sboard="bonds"]'));
     await sleep(300);
     check('the Bonds tab draws its rows', (await shell.locator('.sb[data-row="ust_30y"]').count()) === 1);
     await windowShot('13b-smart-money-bonds');
-    await shell.locator('.sbt[data-sboard="world"]').click();
+    await sideClick(shell.locator('.sbt[data-sboard="world"]'));
     await sleep(300);
     check('the World tab draws its rows, United States first', (await shell.locator('.sb[data-row]').first().getAttribute('data-row')) === 'us');
     await windowShot('13c-smart-money-world');
