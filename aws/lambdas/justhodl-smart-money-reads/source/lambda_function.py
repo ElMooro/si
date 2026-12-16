@@ -47,7 +47,7 @@ from botocore.config import Config
 import smr_build as B
 
 ENGINE = "justhodl-smart-money-reads"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/smart-money-reads.json"
 HISTORY = "data/smart-money-reads/history.json"
@@ -118,10 +118,23 @@ def _http(url, timeout=40, ua="Mozilla/5.0 (JustHodl research)"):
 
 
 # --------------------------------------------------------------------------------------------- prices
+def is_daily(pts):
+    """True when the points are daily bars. Yahoo quietly hands back monthly bars for range=max on some symbols."""
+    if not pts or len(pts) < 200:
+        return False
+    tail = [to_day(d) for d, _ in pts[-260:]]
+    gaps = sorted((b - a).days for a, b in zip(tail, tail[1:]))
+    return bool(gaps) and gaps[len(gaps) // 2] <= 3
+
+
+def to_day(iso):
+    return datetime.strptime(str(iso)[:10], "%Y-%m-%d").date()
+
+
 def yahoo_daily(sym):
-    """[(iso, close)] oldest first: dividend-adjusted where Yahoo gives it."""
-    u = ("https://query1.finance.yahoo.com/v8/finance/chart/%s?range=max&interval=1d&events=history"
-         % urllib.parse.quote(sym))
+    """[(iso, close)] oldest first: dividend-adjusted where Yahoo gives it. period1/period2, not range=max, so the bars stay daily."""
+    u = ("https://query1.finance.yahoo.com/v8/finance/chart/%s?period1=0&period2=%d&interval=1d&events=history"
+         % (urllib.parse.quote(sym), int(time.time()) + 86400))
     last = None
     for host in ("query1", "query2"):
         try:
@@ -137,8 +150,9 @@ def yahoo_daily(sym):
                 if c is None:
                     continue
                 out.append((datetime.fromtimestamp(t, tz=timezone.utc).date().isoformat(), float(c)))
-            if len(out) > 200:
+            if is_daily(out):
                 return out
+            last = "%d bars, not daily" % len(out)
         except Exception as e:  # noqa: BLE001
             last = e
     raise RuntimeError("yahoo %s: %s" % (sym, str(last)[:80]))
@@ -157,9 +171,10 @@ def proxy_daily(sym):
             continue
         d = datetime.fromtimestamp(t / 1000 if t > 1e11 else t, tz=timezone.utc).date().isoformat() if isinstance(t, (int, float)) else str(t)[:10]
         out.append((d, float(c)))
-    if len(out) < 200:
-        raise RuntimeError("proxy %s: %d bars" % (sym, len(out)))
-    return sorted(out)
+    out = sorted(out)
+    if not is_daily(out):
+        raise RuntimeError("proxy %s: %d bars, not daily" % (sym, len(out)))
+    return out
 
 
 def bank_daily(sym):
@@ -221,7 +236,7 @@ def read_prices(cache, log):
             if pts and cached and name not in ("Yahoo Finance", "data proxy"):
                 pts = splice(cached, pts)
                 name += " over the history kept from earlier runs"
-            elif not pts and cached:
+            elif not pts and cached and is_daily(cached):
                 pts, name = cached, "kept from the last run"
             if errs:
                 log("[prices] %s: %s" % (label, "; ".join(errs)[:200]))

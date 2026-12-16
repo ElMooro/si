@@ -176,6 +176,15 @@ def test_build_end_to_end():
     json.dumps(doc, allow_nan=False)
 
 
+def test_monthly_bars_are_not_taken_for_daily():
+    import lambda_function as L
+    from datetime import date, timedelta
+    d0 = date(2000, 1, 3)
+    daily = [((d0 + timedelta(days=i + 2 * (i // 5))).isoformat(), 100.0 + i) for i in range(400)]
+    monthly = [("%d-%02d-01" % (2000 + i // 12, i % 12 + 1), 100.0 + i) for i in range(266)]
+    assert L.is_daily(daily) and not L.is_daily(monthly) and not L.is_daily(daily[:50])
+
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
