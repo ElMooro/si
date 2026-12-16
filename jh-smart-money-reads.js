@@ -20,8 +20,10 @@
   // colour of each read in the week-by-week map: [r, g, b]
   var TINT = { risk_on: [22, 163, 110], risk_off: [205, 64, 52], caution: [230, 170, 40], panic: [235, 70, 70], capitulation: [170, 60, 200],
     extreme_fear: [215, 95, 50], extreme_bullish: [60, 200, 140], extreme_bearish: [120, 110, 230], sm_buying_dip: [0, 180, 230], sm_selling_rip: [240, 130, 60] };
-  var EDGE = { tailwind: ["Tailwind: did better than usual", "up"], headwind: ["Headwind: did worse than usual", "dn"],
-    rougher: ["Rougher: usual gains, more 10% drops", "dn"], "no edge": ["No edge: about as usual", ""], "too few": ["Too few cases to judge", ""] };
+  var EDGE = { tailwind: ["Tailwind", "up", "The S&P 500 did better than usual in the 13 weeks after"],
+    headwind: ["Headwind", "dn", "The S&P 500 did worse than usual in the 13 weeks after"],
+    rougher: ["Rougher ride", "dn", "Usual gains, but a 10% fall within 13 weeks came far more often"],
+    "no edge": ["No edge", "", "About as usual"], "too few": ["Too few cases", "", "Fewer than three spells since 1996"] };
 
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function isNum(v) { return typeof v === "number" && isFinite(v); }
@@ -96,7 +98,7 @@
         cell((s.w4 || {}).avg, w("w4", "avg"), 4, "%") + cell((s.w13 || {}).avg, w("w13", "avg"), 6, "%") + cell((s.w13 || {}).up, w("w13", "up"), 25, "share") +
         cell((s.w26 || {}).avg, w("w26", "avg"), 8, "%") + cell((s.drop13 || {}).avg, w("drop13", "avg"), 4, "%") +
         oddsCell((s.drop13 || {}).odds10, w("drop13", "odds10")) +
-        '<td class="l ' + e[1] + '">' + esc(e[0]) + "</td></tr>";
+        '<td class="l ' + e[1] + '" title="' + esc(e[2] || "") + '">' + esc(e[0]) + "</td></tr>";
     });
     return '<table class="fp-t smr-reads"><thead><tr><th class="l">Read</th><th>This week</th><th class="r" title="Weeks the read was on in the last 12">On, last 12 wks</th><th class="r">Spells since 1996</th>' +
       '<th class="r">S&amp;P 4 wks after</th><th class="r">13 wks</th><th class="r">Up after 13</th><th class="r">26 wks</th><th class="r" title="Average worst fall within 13 weeks">Worst fall</th><th class="r" title="Share of weeks followed by a 10% fall within 13 weeks">10% fall odds</th><th class="l">What it meant</th></tr>' +

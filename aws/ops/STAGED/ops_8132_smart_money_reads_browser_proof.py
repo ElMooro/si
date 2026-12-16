@@ -77,7 +77,7 @@ def main():
             try:
                 html = fetch(BASE + "/smart-money-footprints.html?t=%d" % (time.time() * 1000))
                 js = fetch(BASE + "/jh-smart-money-reads.js?t=%d" % (time.time() * 1000))
-                if 'id="smr-host"' in html and 'id="smh-host"' in html and "10% fall odds" in js:
+                if 'id="smr-host"' in html and 'id="smh-host"' in html and "Rougher ride" in js:
                     page_ok = True
                     break
             except Exception:  # noqa: BLE001
