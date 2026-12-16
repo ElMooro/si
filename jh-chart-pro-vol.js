@@ -458,8 +458,8 @@
           g.stroke(); g.setLineDash([]);
         };
         if (A.bands) {
-          line(function (q) { return q.value + q.sd; }, [2, 3], 1, A.color + "88");
-          line(function (q) { return q.value - q.sd; }, [2, 3], 1, A.color + "88");
+          line(function (q) { return q.value + q.sd; }, [5, 4], 1.2, A.color + "c0");
+          line(function (q) { return q.value - q.sd; }, [5, 4], 1.2, A.color + "c0");
         }
         line(function (q) { return q.value; }, [], 1.6, A.color);
         var x0 = X(vis[0]), y0 = Y(vis[0].value);
