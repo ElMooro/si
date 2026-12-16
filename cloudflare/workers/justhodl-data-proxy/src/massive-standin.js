@@ -339,7 +339,7 @@ export async function olderCoinRows(rows, product, baseSeconds, days, env, ttl =
   if (!m || !iv || !Array.isArray(rows) || rows.length < 24 || !(Number(days) > 0)) return none;
   const first = rows[0].time, want = Math.floor(Date.now() / 1000) - Number(days) * DAY;
   if (first - want < baseSeconds * 24) return none;
-  const overlapEnd = first + 2 * DAY;
+  const overlapEnd = first + Math.max(2 * DAY, 16 * baseSeconds);   /* 2026-12-16 (ops 8105): two days are only 8 six-hour candles, short of the 12 the same-coin check needs, so bitcoin's 12h never got its years */
   const pages = Math.max(1, Math.min(OLDER_PAGES, Math.ceil((overlapEnd - want) / DAY / iv[1]) + 1));
   const windows = [];
   let to = overlapEnd;

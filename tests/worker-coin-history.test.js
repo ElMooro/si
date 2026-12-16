@@ -91,3 +91,14 @@ test('the coin change is two ledgered hunks on top of the deep intraday layer', 
   const peeled = require('./helpers/worker-userstore-preservation.cjs').peelCoinHistory(raw, t.path);
   assert.equal(hash(peeled), t.before_sha256); assert.equal(t.before_sha256, below.after_sha256);
 });
+
+// 2026-12-16 (ops 8105): a 12h view is built from Coinbase's six-hour candles; two days of overlap were 8 of them, short of the 12
+// the same-coin check needs, so bitcoin's 12h stayed on Coinbase's last 75 days
+test('bitcoin 12h reaches years back too: the overlap holds enough six-hour candles to check the coin', async () => {
+  const {doc} = await ask('/ohlc?ticker=BTC-USD&span=hour&mult=12&days=2000');
+  assert.match(doc.source, /^coinbase public market data \+ fmp historical-chart 1hour 2023-0\d-\d\d to 2026-\d\d-\d\d$/);
+  const t = doc.bars.map(b => b.time);
+  assert.ok(t.every((x, i) => !i || x > t[i - 1]), 'oldest first, no repeats');
+  assert.ok(t.every(x => x % (12 * HOUR) === 0), 'every bar on a 12h boundary (UTC)');
+  assert.ok(t[0] < Date.UTC(2023, 6, 1) / 1000, 'reaches 2023: ' + new Date(t[0] * 1000).toISOString());
+});
