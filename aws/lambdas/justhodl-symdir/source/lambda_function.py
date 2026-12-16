@@ -90,7 +90,7 @@ from directory_index import (descriptor as index_descriptor, refresh as refresh_
 from warehouse_cache import materialize as warehouse_materialize, evidence as warehouse_cache_evidence
 from directory_publication import publish as publish_directory
 
-VERSION = "1.10.0"
+VERSION = "1.10.1"   # 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 POLYGON_KEY = os.environ.get("POLYGON_KEY", "")
 FRED_KEY = os.environ.get("FRED_KEY", "")
@@ -1118,7 +1118,7 @@ def build(event, context):
 
 
 def fetch_titles(event, context):
-    """mode=titles (hourly): real FRED titles for banked ids the category crawl never titled, most
+    """mode=titles (daily, 23:32 UTC): real FRED titles for banked ids the category crawl never titled, most
     popular first, ~500 per run at 0.35s spacing (FRED allows 120 req/min). Idempotent; no-op when
     the ledger covers every untitled id. The next build reads the ledger."""
     limit = int(event.get("limit") or 500)
@@ -1126,8 +1126,31 @@ def fetch_titles(event, context):
     ids, roots = todo_doc.get("ids") or [], todo_doc.get("banked_root") or {}
     titles = _get_json(SD + "fred-titles.json") or {}
     todo = [sid for sid in ids if not (titles.get(sid) or {}).get("title") and (titles.get(sid) or {}).get("tries", 0) < 3]
-    if not todo or not FRED_KEY:
-        return {"ok": True, "left": len(todo), "fetched": 0, "ledger": sum(1 for v in titles.values() if v.get("title"))}
+    if not todo:
+        # 1.10.1: nothing left to title is the normal state, and the run used to end without touching the ledger, so
+        # its age read as a dead engine (last written 2026-12-14 by an on-demand bank). Stamp the check in place: a
+        # server-side copy onto itself (the newest content, never an older read, so an on-demand write is not lost)
+        # with checked-at metadata; LastModified then says when the ledger was last confirmed complete.
+        out = {"ok": True, "left": 0, "fetched": 0, "ledger": sum(1 for v in titles.values() if v.get("title")),
+               "gave_up": sum(1 for sid in ids if not (titles.get(sid) or {}).get("title")), "checked_at": _iso()}
+        try:
+            s3.copy_object(Bucket=BUCKET, Key=SD + "fred-titles.json", CopySource={"Bucket": BUCKET, "Key": SD + "fred-titles.json"},
+                           MetadataDirective="REPLACE", ContentType="application/json", CacheControl="no-cache",
+                           Metadata={"checked-at": out["checked_at"], "titled": str(out["ledger"]), "gave-up": str(out["gave_up"]),
+                                     "writer": "justhodl-symdir %s mode=titles" % VERSION})
+            out["stamped"] = True
+        except Exception as e:  # noqa: BLE001
+            out["stamp_error"] = str(e)[:160]
+            try:   # no copy permission: rewrite the just-read ledger (unchanged content) so the check still shows
+                _put_json(SD + "fred-titles.json", _get_json(SD + "fred-titles.json") or titles, cache="no-cache")
+                out["stamped"] = "rewritten"
+            except Exception as e2:  # noqa: BLE001
+                out["stamped"] = False
+                out["stamp_error"] += " | " + str(e2)[:120]
+        print(json.dumps({"mode": "titles", **out}))
+        return out
+    if not FRED_KEY:
+        return {"ok": False, "left": len(todo), "fetched": 0, "ledger": sum(1 for v in titles.values() if v.get("title")), "error": "FRED_KEY not set"}
     pool = ThreadPoolExecutor(max_workers=32)
 
     def bank_pop(sid):
@@ -1161,7 +1184,9 @@ def fetch_titles(event, context):
         if fetched % 50 == 0:
             _put_json(SD + "fred-titles.json", titles, cache="no-cache")
     _put_json(SD + "fred-titles.json", titles, cache="no-cache")
-    return {"ok": True, "fetched": fetched, "left": len(todo) - fetched, "ledger": sum(1 for v in titles.values() if v.get("title")), "elapsed_s": round(time.time() - t0, 1)}
+    out = {"ok": True, "fetched": fetched, "left": len(todo) - fetched, "ledger": sum(1 for v in titles.values() if v.get("title")), "elapsed_s": round(time.time() - t0, 1)}
+    print(json.dumps({"mode": "titles", **out}))
+    return out
 
 
 # ================================================================ CODELISTS (Eurostat / ECB dimension labels)

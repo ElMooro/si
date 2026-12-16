@@ -1359,7 +1359,16 @@ function peelHeldByFundsHtml(raw,file){
 // 2026-12-12: peel the data library routes from justhodl-symdir (eia:<id> EIA series, lib:<provider>/<id> files-only providers: imports, provider names, /search branches, cache times, one RESOLVERS.update line) before every older peel.
 // 2026-12-13: peel the FMP lane from justhodl-symdir (r_tvsym asks fmp_lane, quote refreshes FMP ids daily, mode fmp-warm) first.
 // 2026-12-15: peel the series-cache top-up from justhodl-symdir (r_tvsym extends a stale data/series-cache/ copy from the lanes) first.
+// 2026-12-16: peel the titles stamp from justhodl-symdir (mode=titles stamps fred-titles.json when nothing is left to title) first.
+function peelSymdirTitlesStamp(raw,file){
+ const t=JSON.parse(fs.readFileSync(path.join(R,'tests/fixtures/symdir-titles-stamp/transition.json'),'utf8')).changes[file];
+ if(!t||hash(raw)!==t.after_sha256)return raw;
+ for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,file+' titles stamp: '+e.after.slice(0,50));raw=raw.replace(e.after,()=>e.before);}
+ assert.equal(hash(raw),t.before_sha256,file);
+ return raw;
+}
 function peelSymdirCacheTopup(raw,file){
+ raw=peelSymdirTitlesStamp(raw,file);
  const t=JSON.parse(fs.readFileSync(path.join(R,'tests/fixtures/symdir-cache-topup/transition.json'),'utf8')).changes[file];
  if(!t||hash(raw)!==t.after_sha256)return raw;
  for(const e of [...t.replacements].reverse()){assert.equal(raw.split(e.after).length,2,file+' cache top-up: '+e.after.slice(0,50));raw=raw.replace(e.after,()=>e.before);}

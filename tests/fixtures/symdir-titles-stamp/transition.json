@@ -1,0 +1,27 @@
+{
+ "note": "2026-12-16: mode=titles stamps data/symdir/fred-titles.json (checked-at metadata, in-place copy) when nothing is left to title, so the ledger's age is the last check; VERSION 1.10.1; titles runs print their summary.",
+ "changes": {
+  "aws/lambdas/justhodl-symdir/source/lambda_function.py": {
+   "before_sha256": "878a267a2d08024d3a6fe652ccee1b365f404b984b51a65d44ea07c2bbd90466",
+   "after_sha256": "ed46ea1ec575d8012d453520e7f9032eaa8d9237884fe2764995a8e29d09cddd",
+   "replacements": [
+    {
+     "before": "VERSION = \"1.10.0\"\n",
+     "after": "VERSION = \"1.10.1\"   # 1.10.1: mode=titles stamps fred-titles.json when it finds nothing to fetch (freshness = last check)\n"
+    },
+    {
+     "before": "    \"\"\"mode=titles (hourly): real FRED titles for banked ids the category crawl never titled, most\n",
+     "after": "    \"\"\"mode=titles (daily, 23:32 UTC): real FRED titles for banked ids the category crawl never titled, most\n"
+    },
+    {
+     "before": "    if not todo or not FRED_KEY:\n        return {\"ok\": True, \"left\": len(todo), \"fetched\": 0, \"ledger\": sum(1 for v in titles.values() if v.get(\"title\"))}\n",
+     "after": "    if not todo:\n        # 1.10.1: nothing left to title is the normal state, and the run used to end without touching the ledger, so\n        # its age read as a dead engine (last written 2026-12-14 by an on-demand bank). Stamp the check in place: a\n        # server-side copy onto itself (the newest content, never an older read, so an on-demand write is not lost)\n        # with checked-at metadata; LastModified then says when the ledger was last confirmed complete.\n        out = {\"ok\": True, \"left\": 0, \"fetched\": 0, \"ledger\": sum(1 for v in titles.values() if v.get(\"title\")),\n               \"gave_up\": sum(1 for sid in ids if not (titles.get(sid) or {}).get(\"title\")), \"checked_at\": _iso()}\n        try:\n            s3.copy_object(Bucket=BUCKET, Key=SD + \"fred-titles.json\", CopySource={\"Bucket\": BUCKET, \"Key\": SD + \"fred-titles.json\"},\n                           MetadataDirective=\"REPLACE\", ContentType=\"application/json\", CacheControl=\"no-cache\",\n                           Metadata={\"checked-at\": out[\"checked_at\"], \"titled\": str(out[\"ledger\"]), \"gave-up\": str(out[\"gave_up\"]),\n                                     \"writer\": \"justhodl-symdir %s mode=titles\" % VERSION})\n            out[\"stamped\"] = True\n        except Exception as e:  # noqa: BLE001\n            out[\"stamp_error\"] = str(e)[:160]\n            try:   # no copy permission: rewrite the just-read ledger (unchanged content) so the check still shows\n                _put_json(SD + \"fred-titles.json\", _get_json(SD + \"fred-titles.json\") or titles, cache=\"no-cache\")\n                out[\"stamped\"] = \"rewritten\"\n            except Exception as e2:  # noqa: BLE001\n                out[\"stamped\"] = False\n                out[\"stamp_error\"] += \" | \" + str(e2)[:120]\n        print(json.dumps({\"mode\": \"titles\", **out}))\n        return out\n    if not FRED_KEY:\n        return {\"ok\": False, \"left\": len(todo), \"fetched\": 0, \"ledger\": sum(1 for v in titles.values() if v.get(\"title\")), \"error\": \"FRED_KEY not set\"}\n"
+    },
+    {
+     "before": "    return {\"ok\": True, \"fetched\": fetched, \"left\": len(todo) - fetched, \"ledger\": sum(1 for v in titles.values() if v.get(\"title\")), \"elapsed_s\": round(time.time() - t0, 1)}\n",
+     "after": "    out = {\"ok\": True, \"fetched\": fetched, \"left\": len(todo) - fetched, \"ledger\": sum(1 for v in titles.values() if v.get(\"title\")), \"elapsed_s\": round(time.time() - t0, 1)}\n    print(json.dumps({\"mode\": \"titles\", **out}))\n    return out\n"
+    }
+   ]
+  }
+ }
+}
