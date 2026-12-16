@@ -822,14 +822,33 @@ app.whenReady().then(() => {
       execInTab: (id, js) => { const t = tabs.get(id); return t ? t.view.webContents.executeJavaScript(js, true) : null; },
       capture: async (id) => { const t = tabs.get(id); if (!t) return null; const img = await t.view.webContents.capturePage(); return img.toPNG().toString('base64'); },
       captureWindow: async () => {
-        // The whole window as the user sees it (frame, menu, the page and the search box on top).
-        const [w, h] = win.getSize();
-        const id = win.getMediaSourceId();
-        const srcs = await desktopCapturer.getSources({ types: ['window'], thumbnailSize: { width: w, height: h } });
-        const src = srcs.find(x => x.id === id) || srcs.find(x => /JustHodl/.test(x.name));
-        if (src && !src.thumbnail.isEmpty()) return src.thumbnail.toPNG().toString('base64');
-        const img = await win.webContents.capturePage();
-        return img.toPNG().toString('base64');
+        // The whole window as the user sees it (frame, menu, the page and the search box on top), built from the app's own
+        // layers: the window's frame and menu, then each visible view in its place, in stacking order. A screen grab of the
+        // window (desktopCapturer) stopped the build PC's app from drawing for up to a minute after each picture.
+        const base = await win.webContents.capturePage();
+        const size = base.getSize();
+        const [cw] = win.getContentSize();
+        const k = cw ? size.width / cw : 1;
+        const layers = [];
+        for (const v of win.contentView.children) {
+          try {
+            if (!v.webContents || (typeof v.getVisible === 'function' && !v.getVisible())) continue;
+            const b = v.getBounds();
+            if (!b.width || !b.height) continue;
+            const img = await v.webContents.capturePage();
+            if (img.isEmpty()) continue;
+            layers.push({ x: Math.round(b.x * k), y: Math.round(b.y * k), w: Math.round(b.width * k), h: Math.round(b.height * k), png: img.toPNG().toString('base64') });
+          } catch (e) { /* a view that can't be drawn is left out */ }
+        }
+        if (!layers.length) return base.toPNG().toString('base64');
+        const js = `(async (base, layers, W, H) => {
+          const bmp = (b64) => { const s = atob(b64); const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return createImageBitmap(new Blob([a], { type: 'image/png' })); };
+          const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+          g.drawImage(await bmp(base), 0, 0, W, H);
+          for (const l of layers) g.drawImage(await bmp(l.png), l.x, l.y, l.w, l.h);
+          return c.toDataURL('image/png').split(',')[1];
+        })(${JSON.stringify(base.toPNG().toString('base64'))}, ${JSON.stringify(layers)}, ${size.width}, ${size.height})`;
+        try { return await win.webContents.executeJavaScript(js, true); } catch (e) { return base.toPNG().toString('base64'); }
       },
       capturePalette: async () => { if (!palette) return null; const img = await palette.webContents.capturePage(); return img.toPNG().toString('base64'); },
       paletteOpen: () => paletteOpen,
