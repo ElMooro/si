@@ -355,7 +355,9 @@
     S.ov = null; S.ovRead = null;
     if (S.host && S.h0 != null) S.host.style.height = S.h0;
     try { if (S.inner) S.inner.applyOptions({ visible: true }); } catch (e) {}
-    try { if (S.tsMoved && S.chart) S.chart.applyOptions({ timeScale: { visible: true } }); } catch (e) {}
+    /* only on a chart that stays on screen: a chart being replaced may already be removed, and options on a removed chart throw
+       later, outside this try ("Object is disposed") */
+    try { if (S.tsMoved && S.chart && S.host && S.host.isConnected) { var H0 = handle(S.p); if (H0 && H0.chart === S.chart) S.chart.applyOptions({ timeScale: { visible: true } }); } } catch (e) {}
     S.pc = S.el = S.chart = S.inner = null; S.tsMoved = false;
   }
 

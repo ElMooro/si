@@ -41,7 +41,10 @@
     ".header", "#chart-tabs", ".chart-tabs", "#chg-bar", "#cst-bar", ".chart-toolbar .tool-btn", ".chart-toolbar .ind-wrap",
     "#chart-engine-toggle", ".signal-strip", ".ai-index-strip", ".pane-header", ".compare-strip", ".compare-hint",
     ".native-chart-head", ".jhf-stats", ".nch-quickstats", ".jhb-box", ".jhb-recs", ".chg-statblock",
-    "#tf-zoom-in", "#tf-zoom-out", "#tf-fit", "#tf-bar .ct-btn", "#tf-bar > span", "#symbol-header .symbol-name"
+    "#tf-zoom-in", "#tf-zoom-out", "#tf-fit", "#tf-bar .ct-btn", "#tf-bar > span", "#symbol-header .symbol-name",
+    /* the site's banners and floating panels, as the VIP window hides them (jh-chart-vip.js TIDY), also for ?look=main */
+    "#jh-chrome", ".jh-topbar", ".jhnav-handle", ".jh-inv-v2", ".jh-inv-v2-ticker", "#jh-chart-dock", "#jhpai-fab", "#jhpai-panel",
+    "#jh-capital-structure-status", ".rr-bar", ".aff-bar", "#search-coverage"
   ].map(function (s) { return M + s; }).join(",") + "{display:none!important}";
   var CSS = HIDE +
     M + "body{background:#000!important}" +
@@ -64,7 +67,8 @@
     M + ".chart-toolbar #jhcs{margin-left:auto!important;flex:0 0 auto}" +
     M + ".chart-pane,html.jh-look-main .native-chart-wrap,html.jh-look-main .tv-container{background:#000!important;border-color:#000!important}" +
     M + ".layout-grid{gap:0!important;padding:0!important;background:#000!important}" +
-    "@media (max-width:640px){" + M + "#tf-bar .tf-btn{padding:0 7px;font-size:11.5px}" + M + "#active-change{display:none}" + M + "#jhpm-tf{display:none}}";
+    M + ".nch-legend{background:transparent!important;font-size:11px}" +
+    "@media (max-width:640px){" + M + ".nch-legend{white-space:normal!important;max-width:calc(100% - 200px);line-height:1.35}" + M + "#tf-bar .tf-btn{padding:0 7px;font-size:11.5px}" + M + "#active-change{display:none}" + M + "#jhpm-tf{display:none}}";
 
   function css() {
     if (doc.getElementById("jhpm-css")) return;

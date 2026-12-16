@@ -73,5 +73,5 @@ test('dates at the bottom: the volume panel shows the time axis and the price ch
   assert.ok(VOL.includes('classList.contains("jh-look-main")'));
   assert.ok(VOL.includes('timeScale: { visible: mainLook(), borderColor: "#2a2e39" }'));
   assert.ok(VOL.includes('H.chart.applyOptions({ timeScale: { visible: false } }); S.tsMoved = true;'));
-  assert.ok(VOL.includes('if (S.tsMoved && S.chart) S.chart.applyOptions({ timeScale: { visible: true } });'), 'put back when the panel goes');
+  assert.ok(VOL.includes('if (H0 && H0.chart === S.chart) S.chart.applyOptions({ timeScale: { visible: true } });'), 'put back when the panel goes from a chart that stays');
 });
