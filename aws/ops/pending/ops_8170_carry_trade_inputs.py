@@ -88,6 +88,15 @@ def main():
                 r.log("%s: HTTP %s, %d bytes" % (name, st, len(body)))
         OUT.write_bytes(gzip.compress(json.dumps(data, separators=(",", ":")).encode()))
         r.kv(read=ok, asked=len(jobs), bytes=OUT.stat().st_size)
+        try:  # the direct lane commits only the .md report: keep the raw file in a private key, link it for 3 days
+            import boto3
+            s3 = boto3.client("s3")
+            key = "ops-scratch/8170-carry-inputs.json.gz"
+            s3.put_object(Bucket="justhodl-dashboard-live", Key=key, Body=OUT.read_bytes(), ContentType="application/gzip")
+            url = s3.generate_presigned_url("get_object", Params={"Bucket": "justhodl-dashboard-live", "Key": key}, ExpiresIn=259200)
+            r.log("raw file (private key, link valid 3 days): " + url)
+        except Exception as e:  # noqa: BLE001
+            r.log("private copy not written: %s" % str(e)[:120])
         if not ok:
             r.fail("no input could be read")
             sys.exit(1)
