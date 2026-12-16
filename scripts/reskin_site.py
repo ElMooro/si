@@ -52,7 +52,7 @@ CYAN_RAMP = ["136070", "1590a8", "33b5cf", "7fd3e3", "c4ebf3"]
 BLUE_RAMP = ["1c3a8f", "2962ff", "5b8cff", "93b4ff", "cddcff"]
 PURPLE_RAMP = ["41308a", "6a4fd1", "9277e6", "b9a6f0", "ddd3f8"]
 WARM_RAMP = NEUTRAL_RAMP          # kept for older ops scripts that import the name
-SKIP_NAMES = {"index.html", "service-worker.js", "jh-theme.css", "chart.html", "jh-chart.html", "jh-chart-engine.js", "jh-chart-tvux.js", "jh-chart-studio.js", "jh-chart-indux.js", "jh-chart-tvrail.js", "jh-chart-vol-events.js", "jh-chart-tape.js", "jh-chart-patterns.js", "jh-chart-sd-sr.js"}
+SKIP_NAMES = {"index.html", "service-worker.js", "jh-theme.css", "chart.html", "jh-chart.html", "jh-chart-engine.js", "jh-chart-tvux.js", "jh-chart-studio.js", "jh-chart-indux.js", "jh-chart-tvrail.js", "jh-chart-vol-events.js", "jh-chart-tape.js", "jh-chart-patterns.js", "jh-chart-sd-sr.js", "jh-chart-turns.js"}
 
 
 def hsl(r, g, b):

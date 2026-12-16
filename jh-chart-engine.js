@@ -6442,7 +6442,7 @@ else if(o.id==="rvol"){
     };
     ["btn-ttop","btn-tbot","btn-trev"].forEach(function(tid){ var tb=document.getElementById(tid); if(tb) tb.onclick=function(){
       var m=document.getElementById("menu");
-      if(m && m.className.indexOf("on")>=0 && m.getAttribute("data-turn")===tb.getAttribute("data-side")){ closeMenu(); return; }
+      if(m && m.className.indexOf("on")>=0 && m.querySelector("[data-turnmenu='"+tb.getAttribute("data-side")+"']")){ closeMenu(); return; }
       openTurnMenu(tb, tb.getAttribute("data-side"));
     }; });
     document.getElementById("btn-cmp").onclick=openCmp;
@@ -7704,7 +7704,8 @@ else if(o.id==="rvol"){
     }
     var named=OSC.concat(INDS).filter(function(o){ return /^RS Line\b/.test(o.n||""); }).map(function(o){ return o.id; });
     var also=(side==="top"?named:[]).concat(TURN_ALSO[side]||[]);
-    var html="<div class=lab>"+title+" · "+(side==="rev"?"TESTED ON THE S&amp;P 500 SINCE 1996 AND BITCOIN SINCE 2014":"TESTED ON THE S&amp;P 500 SINCE 1996")+"</div>"+
+    /* data-jh-findbar keeps jh-chart-find.js from turning this short list into the full indicator search (and from moving focus) */
+    var html="<div data-jh-findbar=1 data-turnmenu='"+side+"' style='display:none'></div><div class=lab>"+title+" · "+(side==="rev"?"TESTED ON THE S&amp;P 500 SINCE 1996 AND BITCOIN SINCE 2014":"TESTED ON THE S&amp;P 500 SINCE 1996")+"</div>"+
       mine.map(function(x){ return row(x.id, x.label, x.note); }).join("")+
       (mine.length?"<button type=button data-turnall>Turn all "+mine.length+" on</button><button type=button data-turnoff>Turn them off</button>":"<div class=lab>Loading the tested record…</div>")+
       "<div class=lab>ALSO ON THE CHART (NOT TESTED HERE)</div>"+

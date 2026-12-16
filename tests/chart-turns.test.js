@@ -72,7 +72,9 @@ test('the chart has the three buttons beside Indicators, the menus and the marks
   const H = read('chart.html');
   assert.ok(H.includes('<script src="/jh-chart-turns.js?v=1"></script>'));
   assert.ok(H.indexOf('jh-chart-turns.js') < H.indexOf('jh-chart-engine.js?'));
-  assert.ok(H.includes('&flc=20261216&trn=20261216&'));
+  assert.ok(H.includes('&flc=20261216&trn=20261216b&'));
+  assert.ok(E.includes("data-jh-findbar=1 data-turnmenu='"), 'the indicator search leaves the short menus alone');
+  assert.ok(/SKIP_NAMES = \{[^}]*"jh-chart-turns\.js"/.test(read('scripts/reskin_site.py')), 'deploy reskin keeps the fluorescent marks');
 });
 
 test('the ledger takes this layer off onto fluorescent candles', () => {
@@ -80,5 +82,16 @@ test('the ledger takes this layer off onto fluorescent candles', () => {
     const raw = read(f);
     assert.equal(sha(ledger.peelRsLine(raw, f)), LAYER[f].after, f + ' under the RS Line layer');
     assert.equal(sha(ledger.peelTurns(raw, f)), LAYER[f].before, f);
+  }
+});
+
+test('the short-menu layer sits on RS Line and comes off cleanly', () => {
+  const MENU = require('./fixtures/chart-turns-menu/pairs.json');
+  const RSL = require('./fixtures/chart-rs-line/pairs.json');
+  for (const f of ['jh-chart-engine.js', 'chart.html']) {
+    const raw = read(f);
+    assert.equal(sha(raw), MENU[f].after, f);
+    assert.equal(sha(ledger.peelTurnsMenu(raw, f)), MENU[f].before, f);
+    assert.equal(MENU[f].before, RSL[f].after, f + ' sits on RS Line');
   }
 });
