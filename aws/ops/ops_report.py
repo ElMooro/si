@@ -22,6 +22,17 @@ import traceback
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+import re
+
+# Engine logs sometimes echo a request URL with its key in the query string; reports are committed to a public repo,
+# so every logged line is scrubbed before it is kept or printed (ops 8301 echoed a provider key this way).
+_SECRET_QS = re.compile(r"(?i)\b((?:api[_-]?key|apikey|access[_-]?key|token|access_token|secret|key|password|sig|signature)=)[^&\s\"'<>]+")
+_BEARER = re.compile(r"(?i)\b(bearer\s+)[A-Za-z0-9._~+/=-]{8,}")
+
+
+def scrub(text):
+    text = _SECRET_QS.sub(lambda m: m.group(1) + "REDACTED", str(text))
+    return _BEARER.sub(lambda m: m.group(1) + "REDACTED", text)
 
 
 class Report:
@@ -44,6 +55,7 @@ class Report:
         print(f"── {text} ──", flush=True)
 
     def log(self, msg: str):
+        msg = scrub(msg)
         ts = datetime.now(timezone.utc).strftime("%H:%M:%S")
         self.lines.append(f"- `{ts}` {msg}")
         print(f"[{ts}] {msg}", flush=True)
@@ -73,7 +85,7 @@ class Report:
         ]
 
         if self.error:
-            meta.extend(["## Error", "", "```", self.error, "```", ""])
+            meta.extend(["## Error", "", "```", scrub(self.error), "```", ""])
 
         if self.rows:
             keys = sorted({k for row in self.rows for k in row.keys()})
@@ -82,7 +94,7 @@ class Report:
             meta.append("| " + " | ".join(keys) + " |")
             meta.append("|" + "|".join(["---"] * len(keys)) + "|")
             for row in self.rows:
-                meta.append("| " + " | ".join(str(row.get(k, "")) for k in keys) + " |")
+                meta.append("| " + " | ".join(scrub(row.get(k, "")) for k in keys) + " |")
             meta.append("")
 
         meta.append("## Log")
