@@ -284,20 +284,22 @@ def btp_bund_item(gm):
 
 
 def fred_level_item(id_, label, rows, sid, href, unit="%", nd=2, rel=False, tip_extra=""):
-    rows = [(d, num(v)) for d, v in (rows or []) if num(v) is not None]
+    """Latest level and day change. A row is [date, value] (FRED) or [date, value, source] (a newer official copy,
+    e.g. the New York Fed's own SOFR release)."""
+    rows = sorted([(r[0], num(r[1]), (r[2] if len(r) > 2 else "FRED " + sid)) for r in (rows or []) if num(r[1]) is not None])
     if len(rows) < 2:
         return None
-    (d1, v1), (_d0, v0) = rows[-1], rows[-2]
+    (d1, v1, src), (_d0, v0, _s0) = rows[-1], rows[-2]
     bp = (v1 - v0) * 100.0
     rel_pct = pct(v1, v0)
     if rel:
         it = item(id_, "rates", label, "%.*f%s" % (nd, v1, unit), rel_pct, "%s (%s)" % (fmt_pct(rel_pct), fmt_bp(bp)),
-                  as_of=d1, src="FRED " + sid, href=href, d=direction(bp, 0.05))
+                  as_of=d1, src=src, href=href, d=direction(bp, 0.05))
     else:
-        it = item(id_, "rates", label, "%.*f%s" % (nd, v1, unit), bp, fmt_bp(bp), as_of=d1, src="FRED " + sid, href=href,
+        it = item(id_, "rates", label, "%.*f%s" % (nd, v1, unit), bp, fmt_bp(bp), as_of=d1, src=src, href=href,
                   d=direction(bp, 0.05))
-    it["tip"] = "%s %.*f%s on %s (FRED %s), %s vs the day before%s" % (label, nd, v1, unit, short_date(d1), sid,
-                                                                     fmt_pct(rel_pct) if rel else fmt_bp(bp), tip_extra)
+    it["tip"] = "%s %.*f%s on %s (%s), %s vs the day before%s" % (label, nd, v1, unit, short_date(d1), src,
+                                                                fmt_pct(rel_pct) if rel else fmt_bp(bp), tip_extra)
     return it
 
 
@@ -431,7 +433,7 @@ def fails_items(ftd):
     return out
 
 
-def payout_drops(rows, group_key="g2", gap=6.0):
+def payout_drops(rows, group_key="g2", gap=4.5):
     """Tickers of funds whose fall is far below their own group's median move on the day: in December that is nearly
     always a year-end distribution (the price drops by the payout), not selling."""
     by = {}

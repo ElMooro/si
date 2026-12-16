@@ -31,7 +31,7 @@ import chain_guard          # the fleet-wide trigger cap: every engine start is 
 import tb_build as B
 
 ENGINE = "justhodl-top-band"
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/top-band.json"
 STATE = "data/top-band/_state.json"
@@ -55,6 +55,8 @@ SOURCE = [
     {"name": "Yahoo Finance", "url": "https://finance.yahoo.com/", "note": "Quotes FMP does not carry, and daily closes for each index's usual daily move."},
     {"name": "FRED, Federal Reserve Bank of St. Louis", "url": "https://fred.stlouisfed.org/",
      "note": "SOFR, 4-week Treasury bill secondary market rate, US yields when no live quote, ICE BofA US High Yield Index semi-annual yield to worst (BAMLH0A0HYM2SYTW), Fed total assets (WALCL)."},
+    {"name": "Federal Reserve Bank of New York", "url": "https://www.newyorkfed.org/markets/reference-rates/sofr",
+     "note": "SOFR from the New York Fed's own daily release (a day ahead of FRED's copy)."},
     {"name": "ICE Data Indices via FRED", "url": "https://fred.stlouisfed.org/series/BAMLH0A0HYM2SYTW",
      "note": "ICE BofA index values are ICE's; FRED shows them with ICE's permission."},
     {"name": "JustHodl engines", "url": "https://justhodl.ai/", "note": "S&P 500 market map, ETF map, ETF universe (daily creations and redemptions), "
@@ -197,6 +199,33 @@ def yield_rows(fred, curve, sid, field):
     return rows
 
 
+def nyfed_sofr(state, now):
+    """SOFR straight from the New York Fed's release (published about 8:00 ET for the business day before), refreshed
+    hourly. FRED's copy often trails it by a day."""
+    cur = state.get("nyfed_sofr") or {}
+    if cur.get("rows") is not None and now.timestamp() - (cur.get("at") or 0) < 3600:
+        return cur["rows"]
+    rows = cur.get("rows") or []
+    try:
+        doc = http_json("https://markets.newyorkfed.org/api/rates/secured/sofr/last/5.json", timeout=20)
+        got = [[r.get("effectiveDate"), B.num(r.get("percentRate")), "New York Fed SOFR release"]
+               for r in (doc.get("refRates") or []) if isinstance(r, dict) and r.get("effectiveDate") and B.num(r.get("percentRate")) is not None]
+        if got:
+            rows = sorted(got)
+    except Exception as e:  # noqa: BLE001
+        print("[nyfed sofr] %s" % type(e).__name__)
+    state["nyfed_sofr"] = {"rows": rows, "at": now.timestamp()}
+    return rows
+
+
+def merged(fred_rows, newer):
+    """FRED rows with an official source's newer days (and its value on shared days) laid over them."""
+    by = {r[0]: list(r[:2]) for r in (fred_rows or [])}
+    for r in newer or []:
+        by[r[0]] = list(r)
+    return [by[d] for d in sorted(by)]
+
+
 def all_symbols():
     syms = []
     for _i, _l, _g, ss, _c in B.INDEXES:
@@ -314,7 +343,7 @@ def lambda_handler(event, context=None, now=None):
         "frontier": derived(client, state, "world", B.frontier_item),
         "rates": dxy + rates + [
             B.fred_level_item("bill4w", "4-week T-bill (secondary)", fred.get("DTB4WK"), "DTB4WK", "/treasury-auctions.html"),
-            B.fred_level_item("sofr", "SOFR", fred.get("SOFR"), "SOFR", "/repo.html", rel=True,
+            B.fred_level_item("sofr", "SOFR", merged(fred.get("SOFR"), nyfed_sofr(state, now)), "SOFR", "/repo.html", rel=True,
                               tip_extra=" (24 hours: SOFR is published each business morning for the day before)"),
         ] + derived(client, state, "global", B.btp_bund_item) + [hy],
         "fed": B.fed_balance_items(fred.get("WALCL")) + derived(client, state, "buyers", B.fed_buying_items)

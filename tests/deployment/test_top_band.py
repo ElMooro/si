@@ -24,7 +24,7 @@ def text(*parts):
 
 def test_engine_tests_pass():
     run = subprocess.run([sys.executable, os.path.join(ENGINE, 'tests', 'run_tests.py')], capture_output=True, text=True, timeout=180)
-    assert run.returncode == 0 and '9 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
+    assert run.returncode == 0 and '11 tests passed' in run.stdout, run.stdout[-600:] + run.stderr[-600:]
 
 
 def test_it_starts_nothing_and_asks_only_known_hosts():
@@ -32,7 +32,7 @@ def test_it_starts_nothing_and_asks_only_known_hosts():
     pure = text('aws', 'lambdas', NAME, 'source', 'tb_build.py')
     hosts = set(re.findall(r'https?://([^/"\']+)', src))
     assert hosts <= {'financialmodelingprep.com', 'site.financialmodelingprep.com', 'query1.finance.yahoo.com',
-                     'finance.yahoo.com', 'justhodl-data-proxy.raafouis.workers.dev', 'fred.stlouisfed.org', 'justhodl.ai'}, hosts
+                     'finance.yahoo.com', 'justhodl-data-proxy.raafouis.workers.dev', 'fred.stlouisfed.org', 'justhodl.ai', 'markets.newyorkfed.org', 'www.newyorkfed.org'}, hosts
     for word in ('urllib', 'boto3', 'os.environ', 'requests'):
         assert word not in pure, word
     for word in ('lambda_client', '.invoke(', 'put_events', 'sqs', 'sns', 'anthropic', 'openai', 'log_signal'):

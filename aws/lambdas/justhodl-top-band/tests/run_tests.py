@@ -89,6 +89,24 @@ def stale_live_yield_falls_back_to_treasury_close():
 
 
 @t
+def newer_official_row_wins_and_names_its_source():
+    rows = [["2026-12-11", 4.13], ["2026-12-14", 4.14], ["2026-12-15", 4.12, "New York Fed SOFR release"]]
+    it = B.fred_level_item("sofr", "SOFR", rows, "SOFR", "/repo.html", rel=True)
+    assert it["as_of"] == "2026-12-15" and it["src"] == "New York Fed SOFR release" and "New York Fed" in it["tip"]
+    assert abs(it["chg"] - (4.12 / 4.14 - 1) * 100) < 0.01 and it["dir"] == "down"
+
+
+@t
+def december_payouts_left_out_of_etf_losers():
+    tiles = [{"t": "SPY", "c": 1.2, "g2": "us"}, {"t": "IVV", "c": 1.2, "g2": "us"}, {"t": "VOO", "c": 1.1, "g2": "us"},
+             {"t": "RSP", "c": 0.9, "g2": "us"}, {"t": "LCTU", "c": -4.84, "g2": "us"}, {"t": "IWD", "c": 0.6, "g2": "us"},
+             {"t": "IBIT", "c": -4.62, "g2": "btc"}, {"t": "FBTC", "c": -4.6, "g2": "btc"}, {"t": "ARKB", "c": -4.5, "g2": "btc"},
+             {"t": "BITB", "c": -4.6, "g2": "btc"}, {"t": "HODL", "c": -4.55, "g2": "btc"}]
+    drops = B.payout_drops(tiles)
+    assert "LCTU" in drops and "IBIT" not in drops, drops
+
+
+@t
 def sofr_relative_change_and_fed_balance_sheet():
     s = B.fred_level_item("sofr", "SOFR", [["2026-12-12", 3.60], ["2026-12-15", 3.64]], "SOFR", "/repo.html", rel=True)
     assert s["chg_txt"].startswith("+1.11%") and "+4.0 bp" in s["chg_txt"]
