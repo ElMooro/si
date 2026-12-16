@@ -187,6 +187,12 @@ export async function massiveBars(aggUrl, q, env, init) {
         if (data.next_url && data.results.length > 1) data.results.shift();   // cut short: the oldest bar may be a part of one
         if (data.next_url && data.results.length) await olderFromFmp(data, q, env, init && init.cf && init.cf.cacheTtl);
       }
+      /* A pair Massive's stock plan does not carry (EURUSD, GBPJPY ...) came back empty on every interval finer than a day (ops 8094);
+         FMP carries its intraday bars. */
+      if (newestFirst && data && Array.isArray(data.results) && !data.results.length) {
+        const deep = await standInBars(q, env, init && init.cf && init.cf.cacheTtl, windowPages(q));
+        if (deep && deep.results && deep.results.length) return deep;
+      }
       return data;
     }
   }
@@ -198,12 +204,19 @@ export async function massiveBars(aggUrl, q, env, init) {
 // intraday history (the paid plan already in the system), paged back to the start of the asked window, and is put in front.
 // data.older names it, so the source line says which bars are whose.
 export const OLDER_PAGES = 16;
+// FMP pages that cover the asked window of a span finer than a day, within OLDER_PAGES.
+export function windowPages(q, toSec) {
+  const iv = intervalFor(q.span, Number(q.mult) || 1);
+  if (!iv || !q.from) return MAX_PAGES;
+  const to = toSec || Math.floor(Date.parse(q.to + 'T00:00:00Z') / 1000);
+  return Math.max(1, Math.min(OLDER_PAGES, Math.ceil((to - Date.parse(q.from + 'T00:00:00Z') / 1000) / DAY / REACH[iv[0]]) + 1));
+}
 async function olderFromFmp(data, q, env, ttl) {
   const firstMs = data.results[0].t, firstDay = Math.floor(firstMs / 1000 / DAY) * DAY;
   if (!q.from || iso(firstDay) <= q.from) return;
   const iv = intervalFor(q.span, Number(q.mult) || 1);
   if (!iv) return;
-  const pages = Math.min(OLDER_PAGES, Math.ceil((firstDay - Date.parse(q.from + 'T00:00:00Z') / 1000) / DAY / REACH[iv[0]]) + 1);
+  const pages = windowPages(q, firstDay);
   let got = null;
   try { got = await standInBars({...q, to: iso(firstDay)}, env, ttl, pages); } catch (e) { got = null; }
   const older = got && Array.isArray(got.results) ? got.results.filter(b => b.t < firstMs) : [];
@@ -292,4 +305,40 @@ export async function standInReference(path, env) {
     return body ? ok(body) : null;
   }
   return null;
+}
+
+// ---------------------------------------------------------------------------------------------- coins
+/* 2026-12-16 (Khalid: "4h time frame doesnt show full history it stops at 27 oct 26"): a coin's views finer than a day come from
+   Coinbase's public candles, 300 a request and at most 4 requests, so bitcoin's 4h and 1h began 2026-10-27 (ops 8094). FMP carries
+   the same coins' intraday bars for years, stamped on New York's clock (ops 8095: BTCUSD 1hour from FMP matches Coinbase's closes
+   hour for hour). The hours before the venue's first candle are asked from FMP at the venue's own candle size and joined on only
+   when FMP's closes over the venue's first two days are the same coin's (median within 0.5% on 12 or more shared bars).
+   -> {rows: venue-shaped rows older than the venue's first, label: ' + fmp ...' or ''}. */
+const COIN_IV = {60: ['1min', 2], 300: ['5min', 7], 900: ['15min', 30], 3600: ['1hour', 88], 21600: ['1hour', 88]};
+export async function olderCoinRows(rows, product, baseSeconds, days, env, ttl = 600) {
+  const none = {rows: [], label: ''};
+  const m = /^([A-Z0-9]{1,10})-USD$/.exec(String(product || '').toUpperCase());
+  const iv = COIN_IV[baseSeconds];
+  if (!m || !iv || !Array.isArray(rows) || rows.length < 24 || !(Number(days) > 0)) return none;
+  const first = rows[0].time, want = Math.floor(Date.now() / 1000) - Number(days) * DAY;
+  if (first - want < baseSeconds * 24) return none;
+  const overlapEnd = first + 2 * DAY;
+  const pages = Math.max(1, Math.min(OLDER_PAGES, Math.ceil((overlapEnd - want) / DAY / iv[1]) + 1));
+  const got = [];
+  let to = overlapEnd;
+  for (let page = 0; page < pages && to > want; page++) {
+    const from = Math.max(want, to - (iv[1] - 1) * DAY);
+    const part = await fmp(`historical-chart/${iv[0]}?symbol=${m[1]}USD&from=${iso(from)}&to=${iso(to)}`, env, ttl);
+    if (!part || !part.length) break;
+    got.push(...part);
+    to = from - DAY;
+  }
+  let bars = rowsToBars(got, true).map(b => ({time: b.t / 1000, open: b.o, high: b.h, low: b.l, close: b.c, value: b.v}));
+  if (baseSeconds === 21600) bars = aggregateBars(bars, 'hour', 6, 'hour', 1);
+  const venue = new Map(rows.filter(r => r.time < overlapEnd).map(r => [r.time, r.close]));
+  const apart = bars.filter(b => venue.has(b.time) && venue.get(b.time) > 0).map(b => Math.abs(b.close / venue.get(b.time) - 1)).sort((a, b) => a - b);
+  if (apart.length < 12 || apart[Math.floor(apart.length / 2)] > 0.005) return none;
+  const older = bars.filter(b => b.time < first && b.time >= want);
+  if (!older.length) return none;
+  return {rows: older, label: ` + fmp historical-chart ${iv[0]} ${iso(older[0].time)} to ${iso(older[older.length - 1].time)}`};
 }

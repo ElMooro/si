@@ -66,8 +66,21 @@ def peel_massive_standin(raw, file):
     assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
     return raw
 
+def peel_coin_history(raw, file):
+    """2026-12-16: a coin's older FMP intraday rows; same peel as peelCoinHistory in the .cjs helper (the newest layer, taken off inside peel_deep_intraday)."""
+    t = json.loads((R/'tests/fixtures/worker-coin-history/transition.json').read_bytes())
+    if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
+        return raw
+    for e in reversed(t['replacements']):
+        assert raw.count(e['after']) == 1, "coin history hunk"
+        raw = raw.replace(e['after'], e['before'], 1)
+    assert hashlib.sha256(raw.encode()).hexdigest() == t['before_sha256'], file
+    return raw
+
+
 def peel_deep_intraday(raw, file):
     """2026-12-16: the older FMP intraday bars named on /ohlc; same peel as peelDeepIntraday in the .cjs helper (the newest layer, taken off inside peel_stale_tail)."""
+    raw = peel_coin_history(raw, file)
     t = json.loads((R/'tests/fixtures/worker-deep-intraday/transition.json').read_bytes())
     if file != t['path'] or hashlib.sha256(raw.encode()).hexdigest() != t['after_sha256']:
         return raw

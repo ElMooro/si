@@ -1,0 +1,16 @@
+{
+ "path": "cloudflare/workers/justhodl-data-proxy/src/index.js",
+ "why": "2026-12-16 (Khalid: \"4h time frame doesnt show full history it stops at 27 oct 26 ...\"): a coin's intraday views took Coinbase's 1,200 newest candles only (bitcoin 4h and 1h began 2026-10-27, ops 8094); the hours before them now come from FMP's same-coin intraday bars (massive-standin.js olderCoinRows) and the source line names them. Two hunks: the import and the coinbase answer; nothing else in the Worker changes.",
+ "before_sha256": "159fce56b0961643d1408ed78ff97d5c16e3a86b0f862ed096ccbd94851424b1",
+ "after_sha256": "9ef77cc0926ed3bf6851c920fc1464c3add0523dce700de994471fcb8bfe66ea",
+ "replacements": [
+  {
+   "before": "import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal, cacheSpace as massiveCacheSpace} from './massive-standin.js';",
+   "after": "import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal, cacheSpace as massiveCacheSpace, olderCoinRows} from './massive-standin.js';"
+  },
+  {
+   "before": "      const bars = intradayBars(rows, plan, \"coinbase\");\n      if (bars.length >= 2) return { bars, source: \"coinbase public market data\", venue",
+   "after": "      let older = { rows: [], label: \"\" };\n      try { older = await olderCoinRows(rows, product, plan.coinbase.seconds, days, env); } catch (eO) { older = { rows: [], label: \"\" }; }   /* years before Coinbase's 1,200 candles, from FMP (2026-12-16) */\n      const bars = intradayBars(older.rows.concat(rows), plan, \"coinbase\");\n      if (bars.length >= 2) return { bars, source: \"coinbase public market data\" + older.label, venue"
+  }
+ ]
+}

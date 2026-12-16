@@ -7,7 +7,7 @@ import { handleAskDesk } from './ask_desk_api.js';
 import {reviewedArtifact, serveReviewedArtifact} from './reviewed-artifacts.js';
 import {warehouseOHLC, formingSession, yahooChartSymbol, isCryptoWarehouse, mergeBarsPrefer, yahooResultToBars, binanceSymbol, binanceKlinesToBars} from './warehouse-ohlc.js';
 import {sameCoinDaily, coinbaseProduct, coinbaseCandlesToBars, formingBars, utcToday, bankLastDay, intradayPlan, intradayPages, intradayBars} from './crypto-tape.js';
-import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal, cacheSpace as massiveCacheSpace} from './massive-standin.js';
+import {massiveOff, refused as massiveRefused, snapshotTickers, massiveBars, standInReference, rehearsal as massiveRehearsal, cacheSpace as massiveCacheSpace, olderCoinRows} from './massive-standin.js';
 import {staleTail} from './stale-tail.js';
 /**
  * justhodl-data-proxy v2.1.0
@@ -204,8 +204,10 @@ async function fetchCryptoIntraday(ticker, span, mult, days, env) {
         rows = got.concat(rows);
         end = start;
       }
-      const bars = intradayBars(rows, plan, "coinbase");
-      if (bars.length >= 2) return { bars, source: "coinbase public market data", venue: "coinbase", venue_pair: product, venue_interval: plan.coinbase.granularity + "s", intraday_policy: policy };
+      let older = { rows: [], label: "" };
+      try { older = await olderCoinRows(rows, product, plan.coinbase.seconds, days, env); } catch (eO) { older = { rows: [], label: "" }; }   /* years before Coinbase's 1,200 candles, from FMP (2026-12-16) */
+      const bars = intradayBars(older.rows.concat(rows), plan, "coinbase");
+      if (bars.length >= 2) return { bars, source: "coinbase public market data" + older.label, venue: "coinbase", venue_pair: product, venue_interval: plan.coinbase.granularity + "s", intraday_policy: policy };
     }
   }
   if (pair && /^[A-Z0-9]{5,20}$/.test(pair)) {

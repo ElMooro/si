@@ -69,6 +69,16 @@ test('a cut Massive answer gets FMP\'s older bars in front, back to the start of
   assert.equal(doc.bars[doc.bars.length - 1].close, 104.5);
 });
 
+test('a pair Massive does not carry (EURUSD) is answered from FMP over the whole asked window', async () => {
+  const {doc, asked} = await ask('/ohlc?ticker=EURUSD&span=hour&mult=1&days=730', {body: {status: 'OK', resultsCount: 0, results: []}});
+  const fmp = asked.filter(x => x.startsWith('financialmodelingprep.com/stable/historical-chart/1hour?symbol=EURUSD'));
+  assert.ok(fmp.length >= 10 && fmp.length <= 16, 'paged over the window: ' + fmp.length);
+  assert.equal(doc.source, 'polygon stand-in: fmp (warehouse empty)');
+  assert.ok(doc.bars.length > 400 && doc.bars[0].time < Date.UTC(2025, 0, 1) / 1000, doc.bars.length + ' bars');
+  const r = await ask('/ohlc?ticker=EURUSD&span=day&mult=1&days=400', {body: {status: 'OK', resultsCount: 0, results: []}});
+  assert.ok(!r.asked.some(x => x.startsWith('financialmodelingprep.com/stable/historical-chart')), 'a daily view is left to the chart\'s daily routes');
+});
+
 test('4h asks FMP\'s own 4hour bars for the older part; an answer that was not cut asks FMP nothing', async () => {
   let r = await ask('/ohlc?ticker=SPY&span=hour&mult=4&days=1500');
   assert.ok(r.asked.some(x => x.startsWith('financialmodelingprep.com/stable/historical-chart/4hour')));
@@ -90,7 +100,8 @@ test('the /ohlc change is one ledgered hunk on top of the stale-bank tail', () =
   const hash = s => crypto.createHash('sha256').update(s).digest('hex');
   const t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-deep-intraday/transition.json'), 'utf8'));
   const top = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-stale-tail/transition.json'), 'utf8'));
-  const raw = fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8');
+  const H = require('./helpers/worker-userstore-preservation.cjs');
+  const raw = H.peelCoinHistory(fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8'), t.path);
   assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 1);
   const peeled = require('./helpers/worker-userstore-preservation.cjs').peelDeepIntraday(raw, t.path);
   assert.equal(hash(peeled), t.before_sha256); assert.equal(t.before_sha256, top.after_sha256);
