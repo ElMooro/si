@@ -904,6 +904,15 @@ function renderQuickPanel() {
   if (S.qpanelW !== QPANEL_W) { S.qpanelW = QPANEL_W; jh.setQuickPanel(QPANEL_W); }
 }
 
+// Data pushes (watch, alerts, boards, This stock, markets, sectors, brief, menu index) can arrive several a second
+// while the app starts or a chart changes; each full menu redraw is heavy, so they are folded into one redraw at most
+// every 700 ms. Clicks and keys still redraw at once.
+let sidebarTimer = null, sidebarLast = 0;
+function sidebarSoon() {
+  if (sidebarTimer) return;
+  const wait = Math.max(0, 700 - (Date.now() - sidebarLast));
+  sidebarTimer = setTimeout(() => { sidebarTimer = null; sidebarLast = Date.now(); renderSidebar(); }, wait);
+}
 function renderSidebar() {
   const ix = S.index;
   const el = $('#side-scroll');
@@ -1363,17 +1372,17 @@ setInterval(() => { renderStatus(); if ((S.watch || S.alerts) && !document.query
   $('#layout-1').innerHTML = JHIcon('layout1'); $('#layout-2').innerHTML = JHIcon('layout2'); $('#layout-4').innerHTML = JHIcon('layout4'); $('#chart-menu').innerHTML = JHIcon('tools');
   applyPrefs(); renderSidebar(); renderTabs(); renderStatus(); renderTape();
   jh.onTabs((t) => { S.tabs = t; renderTabs(); });
-  jh.onIndex((x) => { S.index = x.index; S.source = x.source; renderSidebar(); renderStatus(); });
+  jh.onIndex((x) => { S.index = x.index; S.source = x.source; sidebarSoon(); renderStatus(); });
   jh.onPrefs((p) => { const favChanged = JSON.stringify([p.favorites, p.favColors, p.favFilter, p.recent, p.workspaces]) !== JSON.stringify([S.prefs.favorites, S.prefs.favColors, S.prefs.favFilter, S.prefs.recent, S.prefs.workspaces]); S.prefs = p; applyPrefs(); if (favChanged) renderSidebar(); });
-  jh.onWatch((w) => { S.watch = w; renderSidebar(); renderTape(); });
+  jh.onWatch((w) => { S.watch = w; sidebarSoon(); renderTape(); });
   jh.onTape((t) => { S.tape = t; renderTape(); });
   jh.onMovers((m) => { S.movers = m; renderTape(); });
-  jh.onAlerts((a) => { S.alerts = a; renderSidebar(); });
-  jh.onBoards((b) => { S.boards = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
-  jh.onStockRead((x) => { S.stockRead = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
-  jh.onMarkets((x) => { S.markets = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); renderTape(); });
-  jh.onSectors((x) => { S.sectors = x; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
-  jh.onBrief((b) => { S.brief = b; if (!document.querySelector('.paask, .wsask')) renderSidebar(); });
+  jh.onAlerts((a) => { S.alerts = a; sidebarSoon(); });
+  jh.onBoards((b) => { S.boards = b; if (!document.querySelector('.paask, .wsask')) sidebarSoon(); });
+  jh.onStockRead((x) => { S.stockRead = x; if (!document.querySelector('.paask, .wsask')) sidebarSoon(); });
+  jh.onMarkets((x) => { S.markets = x; if (!document.querySelector('.paask, .wsask')) sidebarSoon(); renderTape(); });
+  jh.onSectors((x) => { S.sectors = x; if (!document.querySelector('.paask, .wsask')) sidebarSoon(); });
+  jh.onBrief((b) => { S.brief = b; if (!document.querySelector('.paask, .wsask')) sidebarSoon(); });
   jh.onPaAsk((q) => { S.paAsk = q || {}; S.wsAsk = false; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_alerts')) { jh.setSection('_alerts', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_alerts'); } renderSidebar(); const f = document.querySelector('.paask'); if (f) f.scrollIntoView({ block: 'nearest' }); });
   jh.onWsAsk(() => { S.wsAsk = true; if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false); if ((S.prefs.collapsedSections || []).includes('_ws')) { jh.setSection('_ws', false); S.prefs.collapsedSections = S.prefs.collapsedSections.filter(x => x !== '_ws'); } renderSidebar(); const f = document.querySelector('.wsask'); if (f) f.scrollIntoView({ block: 'nearest' }); });
   jh.onUpdate((u) => { S.update = u; renderStatus(); });

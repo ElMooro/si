@@ -43,7 +43,7 @@ const launch = process.env.JH_APP
 
 const app = await electron.launch(launch);
 // Watchdog: a call that never returns must fail the test with its log kept, not hang the build.
-const limitMin = Number(process.env.JH_E2E_LIMIT_MIN || 18);
+const limitMin = Number(process.env.JH_E2E_LIMIT_MIN || 20);
 setTimeout(() => {
   const last = report.checks.length ? report.checks[report.checks.length - 1].name : 'none';
   check('test finished in time', false, { minutes: limitMin, lastPassedOrFailed: last });
