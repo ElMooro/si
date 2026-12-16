@@ -92,6 +92,14 @@ class T(unittest.TestCase):
             self.assertFalse(B.excluded(s))
 
 
+    def test_crypto_listing(self):
+        self.assertTrue(B.crypto_listing({"name": "Solana", "tags": ["layer-1", "solana-ecosystem"]}))
+        self.assertFalse(B.crypto_listing({"name": "Ripple USD", "tags": ["stablecoin"]}))
+        self.assertFalse(B.crypto_listing({"name": "NVIDIA xStock", "tags": []}))
+        self.assertFalse(B.crypto_listing({"name": "Tether Gold", "tags": ["tokenized-gold"]}))
+        self.assertFalse(B.crypto_listing(None))
+
+
 class FakeS3:
     def __init__(self):
         self.o = {}
@@ -119,12 +127,14 @@ class RunTest(unittest.TestCase):
         spec.loader.exec_module(L)
         fake = FakeS3()
         L.s3 = lambda: fake
-        L.cmc_listing = lambda notes: {"BTC": {"name": "Bitcoin", "mc": 1e12, "rank": 1}}
+        L.cmc_listing = lambda notes: {"BTC": {"name": "Bitcoin", "mc": 1e12, "rank": 1}, "SOL": {"name": "Solana", "tags": ["layer-1"]},
+                                       "DOGE": {"name": "Dogecoin", "tags": ["memes"]},
+                                       "NVDAB": {"name": "NVIDIA tokenized stock", "tags": ["tokenized-stock"]}}
         import time as _t
         now_ms = int(_t.time() * 1000)
         start = now_ms - 800 * 86400000
         start -= start % 86400000
-        shares = {"BTC": 0.52, "ETH": 0.49, "SOL": 0.55, "DOGE": 0.45, "USDC": 0.5}
+        shares = {"BTC": 0.52, "ETH": 0.49, "SOL": 0.55, "DOGE": 0.45, "USDC": 0.5, "NVDAB": 0.6, "ODDX": 0.6}
 
         def http_json(url, **kw):
             if "ticker/24hr" in url:
@@ -146,6 +156,8 @@ class RunTest(unittest.TestCase):
         syms = [c["s"] for c in doc["coins"]]
         self.assertEqual(syms[:2], ["BTC", "ETH"])
         self.assertNotIn("USDC", syms)
+        self.assertNotIn("NVDAB", syms)   # tokenized stock
+        self.assertNotIn("ODDX", syms)    # not on CoinMarketCap's list
         sol = [c for c in doc["coins"] if c["s"] == "SOL"][0]
         self.assertAlmostEqual(sol["30d"]["share"], 0.55, places=4)
         self.assertEqual(sol["state"], "buyers in control")

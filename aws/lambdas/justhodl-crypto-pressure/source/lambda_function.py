@@ -31,7 +31,7 @@ import urllib.request
 import cp_build as B
 
 ENGINE = "justhodl-crypto-pressure"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/crypto-pressure.json"
 HIST = "data/crypto-pressure/history.json"
@@ -105,13 +105,13 @@ def cmc_key():
 
 
 def cmc_listing(notes):
-    """symbol -> {name, mc, rank} for the 500 largest coins (one call, about 3 credits)"""
+    """symbol -> {name, mc, rank, tags} for the 1,000 largest coins (one call, about 5 credits)"""
     key = cmc_key()
     if not key:
         notes["_cmc"] = "no CoinMarketCap key: names are the symbols"
         return {}
     try:
-        data = http_json("https://pro-api.coinmarketcap.com/v1/cryptocurrency/listings/latest?limit=500&convert=USD",
+        data = http_json("https://pro-api.coinmarketcap.com/v1/cryptocurrency/listings/latest?limit=1000&convert=USD",
                          headers={"X-CMC_PRO_API_KEY": key})
     except Exception as e:  # noqa: BLE001
         notes["_cmc"] = "CoinMarketCap not read (%s)" % type(e).__name__
@@ -122,15 +122,16 @@ def cmc_listing(notes):
         if not s or s in out:
             continue
         q = ((c.get("quote") or {}).get("USD") or {})
-        out[s] = {"name": c.get("name") or s, "mc": q.get("market_cap"), "rank": c.get("cmc_rank")}
+        out[s] = {"name": c.get("name") or s, "mc": q.get("market_cap"), "rank": c.get("cmc_rank"), "tags": c.get("tags") or []}
     return out
 
 
-def universe(held: list, notes) -> list:
-    """today's most traded USDT pairs on Binance spot, stablecoins and wrapped coins left out"""
+def universe(held: list, notes, cmc=None) -> list:
+    """today's most traded USDT pairs on Binance spot. Stablecoins and wrapped coins are left out, and when CoinMarketCap
+    answered, so is anything it does not list as a coin of its own (tokenized stocks like NVDAB, gold, dollar products)"""
     data = http_json(HOST + "/api/v3/ticker/24hr?type=MINI", timeout=40)
     now_ms = time.time() * 1000
-    vols = []
+    vols, dropped = [], []
     for t in data if isinstance(data, list) else []:
         sym = str(t.get("symbol") or "")
         if not sym.endswith("USDT"):
@@ -141,6 +142,9 @@ def universe(held: list, notes) -> list:
         except ValueError:
             continue
         if B.excluded(base) or qv <= 0 or now_ms - ct > 3 * 86400000:
+            continue
+        if cmc and base not in B.MAJORS and not B.crypto_listing(cmc.get(base)):
+            dropped.append(base)
             continue
         vols.append((base, qv))
     vols.sort(key=lambda x: -x[1])
@@ -154,6 +158,8 @@ def universe(held: list, notes) -> list:
         if m not in pick and m in order:
             pick.insert(0, m)
     notes["_universe"] = "%d USDT pairs traded, %d followed" % (len(order), len(pick))
+    if dropped:
+        notes["_not_coins"] = "%d pairs left out as not a coin of their own or not on CoinMarketCap's top 1,000" % len(dropped)
     return pick
 
 
@@ -205,10 +211,10 @@ def run(event=None):
     today = now.date().isoformat()
     notes = {}
     st = get_json(client, STATE) or {}
-    coins = universe(st.get("coins") or [], notes)
+    cmc = cmc_listing(notes)
+    coins = universe(st.get("coins") or [], notes, cmc)
     if event.get("limit"):
         coins = coins[:int(event["limit"])]
-    cmc = cmc_listing(notes)
     series, errs = {}, {}
     with ThreadPoolExecutor(max_workers=6) as pool:
         for base, rows, note in pool.map(lambda b: refresh(client, b, today), coins):

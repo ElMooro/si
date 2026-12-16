@@ -22,11 +22,27 @@ STABLE = {
 }
 WRAPPED = {"WBTC", "WBETH", "BETH", "BNSOL", "STETH", "WSTETH", "CBETH", "RETH", "BTCB", "WETH"}
 MAJORS = ("BTC", "ETH")
+# CoinMarketCap tags that mark a token that tracks something else (a dollar, a stock, gold, a wrapped coin): not crypto demand
+NOT_CRYPTO_TAGS = {"stablecoin", "usd-stablecoin", "fiat-stablecoin", "algorithmic-stablecoin", "asset-backed-stablecoin",
+                   "eur-stablecoin", "tokenized-stock", "tokenized-stocks", "xstocks", "tokenized-gold", "tokenized-commodities",
+                   "tokenized-assets", "wrapped-tokens", "liquid-staking-derivatives", "yield-bearing-stablecoin", "rwa-stablecoin"}
+NOT_CRYPTO_WORDS = ("tokenized", "xstock", "stablecoin", "wrapped ", "staked ")
 
 
 def excluded(base: str) -> bool:
     b = (base or "").upper()
     return (not b) or b in STABLE or b in WRAPPED
+
+
+def crypto_listing(meta) -> bool:
+    """True when CoinMarketCap lists the coin as a coin of its own (not a stablecoin, tokenized stock, gold or wrapped token)"""
+    if not meta:
+        return False
+    tags = {str(t).lower() for t in (meta.get("tags") or [])}
+    if tags & NOT_CRYPTO_TAGS:
+        return False
+    name = str(meta.get("name") or "").lower()
+    return not any(w in name for w in NOT_CRYPTO_WORDS)
 
 
 def row_from_kline(k) -> list | None:
