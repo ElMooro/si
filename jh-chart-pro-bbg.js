@@ -117,7 +117,7 @@
     "font:500 10.5px/1.35 'IBM Plex Mono',monospace;color:#d1d4dc}" +
     ".jhb-leg{background:rgba(0,0,0,.72);border:1px solid #2a2e39;border-radius:6px;padding:4px 8px;display:grid;grid-template-columns:auto auto auto;column-gap:8px;white-space:nowrap}" +
     ".jhb-leg .k{color:#8a8f98}.jhb-leg .v{color:#ffffff;text-align:right;font-weight:600}.jhb-leg .d{color:#8a8f98}" +
-    ".jhb-leg .up{color:#39ff14}.jhb-leg .dn{color:#ff1744}.jhb-leg .hdr{grid-column:1/4;color:#f5a623;font-weight:600;letter-spacing:.02em}" +
+    ".jhb-leg .ls{display:none}.jhb-leg .up{color:#39ff14}.jhb-leg .dn{color:#ff1744}.jhb-leg .hdr{grid-column:1/4;color:#f5a623;font-weight:600;letter-spacing:.02em}" +
     ".jhb-cur{grid-column:1/4;color:#d1d4dc;border-top:1px solid #2a2e39;margin-top:2px;padding-top:2px}" +
     ".jhb-rng{display:flex;gap:1px;pointer-events:auto;background:rgba(0,0,0,.72);border:1px solid #2a2e39;border-radius:6px;padding:2px}" +
     ".jhb-rng button{all:unset;cursor:pointer;padding:2px 6px;border-radius:4px;color:#b2b5be;font:600 10.5px/1.4 'IBM Plex Mono',monospace}" +
@@ -125,7 +125,9 @@
     ".jhb-rng button.rec{color:#8a8f98}.jhb-rng button.rec.on{background:#3a3f4b;color:#fff}" +
     ".jhb-recs{position:absolute;left:0;top:0;z-index:2;pointer-events:none;overflow:hidden}" +
     ".jhb-recs i{position:absolute;top:0;bottom:0;background:rgba(160,170,190,.13);border-left:1px solid rgba(160,170,190,.18);border-right:1px solid rgba(160,170,190,.18)}" +
-    "@media (max-width:640px){.jhb-leg{grid-template-columns:auto auto;font-size:10px}.jhb-leg .d{display:none}.jhb-leg .hdr,.jhb-cur{grid-column:1/3}" +
+    /* on a phone the read folds into two short lines so the candles stay in view: last, high, low, change % */
+    "@media (max-width:640px){.jhb-leg{display:flex;flex-wrap:wrap;column-gap:5px;row-gap:0;max-width:230px;font-size:10px;padding:3px 6px}" +
+    ".jhb-leg .d,.jhb-leg .avg,.jhb-leg .chg,.jhb-leg .lf{display:none}.jhb-leg .ls{display:inline}.jhb-leg .d.pc{display:inline}.jhb-leg .hdr,.jhb-cur{flex-basis:100%}" +
     ".jhb-rng button{padding:4px 7px;font-size:11px}.jhb-rng button.ph-x{display:none}}";
   (document.head || document.documentElement).appendChild(css);
 
@@ -201,11 +203,11 @@
     var cls = st.chg >= 0 ? "up" : "dn", sign = st.chg >= 0 ? "+" : "";
     S.leg.innerHTML =
       '<span class="hdr">' + fmtDate(st.firstT, intr) + " – " + fmtDate(st.lastT, intr) + "</span>" +
-      '<span class="k">Last Price</span><span class="v">' + fmtNum(st.last) + '</span><span class="d"></span>' +
-      '<span class="k">High on</span><span class="v">' + fmtNum(st.high) + '</span><span class="d">' + fmtDate(st.highT, intr) + "</span>" +
-      '<span class="k">Average</span><span class="v">' + fmtNum(st.avg) + '</span><span class="d"></span>' +
-      '<span class="k">Low on</span><span class="v">' + fmtNum(st.low) + '</span><span class="d">' + fmtDate(st.lowT, intr) + "</span>" +
-      '<span class="k">Change</span><span class="v ' + cls + '">' + sign + fmtNum(st.chg) + '</span><span class="d ' + cls + '">' +
+      '<span class="k"><span class="lf">Last Price</span><span class="ls">Last</span></span><span class="v">' + fmtNum(st.last) + '</span><span class="d"></span>' +
+      '<span class="k"><span class="lf">High on</span><span class="ls">High</span></span><span class="v">' + fmtNum(st.high) + '</span><span class="d">' + fmtDate(st.highT, intr) + "</span>" +
+      '<span class="k avg">Average</span><span class="v avg">' + fmtNum(st.avg) + '</span><span class="d"></span>' +
+      '<span class="k"><span class="lf">Low on</span><span class="ls">Low</span></span><span class="v">' + fmtNum(st.low) + '</span><span class="d">' + fmtDate(st.lowT, intr) + "</span>" +
+      '<span class="k">Change</span><span class="v chg ' + cls + '">' + sign + fmtNum(st.chg) + '</span><span class="d pc ' + cls + '">' +
       (st.pct == null ? "" : sign + st.pct.toFixed(2) + "%") + "</span>" +
       '<span class="jhb-cur" style="display:none"></span>';
     S.cur = S.leg.querySelector(".jhb-cur");
