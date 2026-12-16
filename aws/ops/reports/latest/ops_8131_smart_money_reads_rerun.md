@@ -1,0 +1,52 @@
+- `04:23:41` deployed 2026-12-16T04:23:34.000+0000, 1024 MB, 900 s
+- `04:23:41` schedule cron(55 23 * * ? *) ENABLED
+**Status:** success  
+**Duration:** 322.3s  
+**Finished:** 2026-12-16T04:24:02+00:00  
+
+## Log
+- `04:23:42` ✅ bucket schedule manifest already lists justhodl-smart-money-reads-daily
+- `04:24:02` log: INIT_START Runtime Version: python:3.12.mainlinev2.v88	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:c559a5e0257dabe85f1b7074e33b24bd98079da6b7f49a199748340fcba88509
+- `04:24:02` ✅ wrote data/smart-money-reads.json, as of 2026-12-11, S&P close 2026-12-15, run 8.2 s
+- `04:24:02` price S&P 500: Yahoo Finance, 1970-01-02 to 2026-12-15 (14361 days)
+- `04:24:02` price Nasdaq: Yahoo Finance, 1971-02-05 to 2026-12-15 (14083 days)
+- `04:24:02` price Small caps (Russell 2000): Yahoo Finance, 1987-09-10 to 2026-12-15 (9891 days)
+- `04:24:02` price Gold: Yahoo Finance, 2004-11-18 to 2026-12-14 (5552 days)
+- `04:24:02` price Long Treasuries: Yahoo Finance, 2002-07-30 to 2026-12-14 (6134 days)
+- `04:24:02` price High yield bonds: Yahoo Finance, 2007-04-11 to 2026-12-14 (4952 days)
+- `04:24:02` price US dollar: Yahoo Finance, 1971-01-04 to 2026-12-16 (14207 days)
+- `04:24:02` price Bitcoin: Yahoo Finance, 2014-09-17 to 2026-12-16 (4473 days)
+- `04:24:02` price vix: Yahoo Finance, 1990-01-02 to 2026-12-15 (9310 days)
+- `04:24:02` price vix3m: Yahoo Finance, 2006-07-17 to 2026-12-15 (5137 days)
+- `04:24:02` fred credit: FRED BAA10Y, 1986-01-02 to 2026-12-14 (10237)
+- `04:24:02` fred nfci: FRED NFCI, 1985-01-04 to 2026-12-04 (2188)
+- `04:24:02` fred mmf: FRED WRMFNS, 1985-01-07 to 2026-11-02 (2183)
+- `04:24:02` fred vix_fred: FRED VIXCLS, 1990-01-02 to 2026-12-14 (9338)
+- `04:24:02` fred vix3m_fred: FRED VXVCLS, 2007-12-04 to 2026-12-14 (4787)
+- `04:24:02` margin {"source": "FINRA margin statistics (JustHodl bank)", "first": "1997-01", "last": "2026-11"}; cftc {"legacy": {"first": "1986-01-15", "last": "2026-12-08"}, "tff": {"first": "2006-06-13", "last": "2026-12-08"}}
+- `04:24:02` NOW week 2026-12-11: mood 30.0 (4w ago 56.6), fear 70.0, crowd 74.9, active ['risk_off'], warnings ['credit spreads widening', 'asset managers cutting S&P futures']
+- `04:24:02` NOW S&P from high -9.54%, vs 40w avg -4.18%, margin yoy 22.36%, spec -3.176, lev -10.613, am 43.12
+- `04:24:02` gauge VIX: 23.2 pct 81.4 fear 81.0
+- `04:24:02` gauge VIX against 3-month VIX: 0.96 pct 83.0 fear 83.0
+- `04:24:02` gauge Corporate credit spread: 1.6 pct 28.5 fear 28.0
+- `04:24:02` gauge Credit spread change, 13 weeks: 0.1 pct 76.4 fear 76.0
+- `04:24:02` gauge Financial conditions (Chicago Fed): -0.42 pct 49.0 fear 49.0
+- `04:24:02` gauge S&P 500 four-week return: -6.55% pct 6.7 fear 93.0
+- `04:24:02` gauge S&P 500 distance from its high: -9.54% pct 21.3 fear 79.0
+- `04:24:02` OUTLOOK {"verdict": "TAILWIND", "lean_pct": 2.02, "baseline13": 2.32, "baseline_up13": 69.0, "analog13": 6.79, "analog_up13": 87.0, "drop_odds": 17.0, "base_drop_odds": 13.0}
+- `04:24:02` ANALOGS {"n": 30, "avg": 6.79, "med": 6.39, "up": 87.0}; closest 2025-03-14 (0.31, 13w 5.99%), 2022-04-22 (0.32, 13w -7.26%), 2014-10-17 (0.35, 13w 7.03%), 2022-01-21 (0.39, 13w -2.87%), 1996-07-19 (0.43, 13w 11.29%), 2018-11-02 (0.43, 13w -0.61%), 2015-01-30 (0.44, 13w 5.68%), 2016-11-04 (0.46, 13w 10.18%)
+- `04:24:02` BASELINE since 1996-01-05: 4w 0.72, 13w 2.32 (up 69.0%), 26w 4.72, drop odds 13.0
+- `04:24:02` READ risk_on          on=False str=None edge=no edge | weeks 502 eps 28 share 31.1% from 1996-01-05 | 4w 0.58 13w 1.76 (up 69.0) 26w 4.85 52w 10.88 drop -3.03 odds 5.0 | halves {"before": {"years": "1999-2010", "n": 174, "avg13": 0.66, "up13": 57.0}, "after": {"years": "2011-2026", "n": 324, "avg13": 2.35, "up13": 75.0}} | other13 {'Nasdaq': 2.01, 'Small caps (Russell 2000)': 1.28, 'Gold': 3.15, 'Long Treasuries': 1.19, 'High yield bonds': 1.2, 'US dollar': -0.13, 'Bitcoin': 31.36}
+- `04:24:02` READ risk_off         on=True str=87.0 edge=no edge | weeks 364 eps 29 share 22.5% from 1996-01-05 | 4w 0.78 13w 1.88 (up 61.0) 26w 3.43 52w 6.87 drop -6.38 odds 28.0 | halves {"before": {"years": "1996-2010", "n": 226, "avg13": -0.2, "up13": 52.0}, "after": {"years": "2011-2026", "n": 134, "avg13": 5.41, "up13": 75.0}} | other13 {'Nasdaq': 3.49, 'Small caps (Russell 2000)': 3.31, 'Gold': 2.93, 'Long Treasuries': 1.32, 'High yield bonds': 1.75, 'US dollar': -0.22, 'Bitcoin': 9.2}
+- `04:24:02` READ caution          on=False str=None edge=no edge | weeks 68 eps 25 share 4.2% from 1996-01-05 | 4w 1.47 13w 2.35 (up 72.0) 26w 4.61 52w 8.24 drop -2.99 odds 6.0 | halves {"before": {"years": "1998-1998", "n": 6, "avg13": 7.95, "up13": 100.0}, "after": {"years": "2011-2026", "n": 62, "avg13": 1.81, "up13": 69.0}} | other13 {'Nasdaq': 4.11, 'Small caps (Russell 2000)': 1.42, 'Gold': 0.27, 'Long Treasuries': 0.24, 'High yield bonds': 0.43, 'US dollar': 1.92, 'Bitcoin': -2.69}
+- `04:24:02` READ panic            on=False str=None edge=tailwind | weeks 57 eps 20 share 3.5% from 1996-01-05 | 4w 3.77 13w 7.19 (up 75.0) 26w 11.75 52w 21.08 drop -5.11 odds 27.0 | halves {"before": {"years": "1998-2010", "n": 35, "avg13": 4.84, "up13": 66.0}, "after": {"years": "2011-2026", "n": 21, "avg13": 11.1, "up13": 90.0}} | other13 {'Nasdaq': 11.24, 'Small caps (Russell 2000)': 7.92, 'Gold': 5.48, 'Long Treasuries': 3.6, 'High yield bonds': 6.81, 'US dollar': -1.01, 'Bitcoin': 6.03}
+- `04:24:02` READ capitulation     on=False str=None edge=headwind | weeks 18 eps 3 share 1.1% from 1996-01-05 | 4w 3.97 13w 3.84 (up 44.0) 26w 13.13 52w 32.1 drop -7.93 odds 44.0 | halves {"before": {"years": "1998-2008", "n": 13, "avg13": -2.75, "up13": 23.0}, "after": {"years": "2020-2020", "n": 5, "avg13": 20.98, "up13": 100.0}} | other13 {'Nasdaq': 11.6, 'Small caps (Russell 2000)': 4.35, 'Gold': 14.76, 'Long Treasuries': 5.92, 'High yield bonds': 7.77, 'US dollar': -0.45, 'Bitcoin': 46.4}
+- `04:24:02` READ extreme_fear     on=False str=None edge=tailwind | weeks 88 eps 14 share 5.4% from 1996-01-05 | 4w 0.77 13w 3.38 (up 69.0) 26w 4.48 52w 3.95 drop -5.89 odds 20.0 | halves {"before": {"years": "1997-2008", "n": 60, "avg13": 0.4, "up13": 58.0}, "after": {"years": "2015-2022", "n": 28, "avg13": 9.77, "up13": 93.0}} | other13 {'Nasdaq': 6.8, 'Small caps (Russell 2000)': 3.41, 'Gold': 6.9, 'Long Treasuries': 3.17, 'High yield bonds': 2.42, 'US dollar': -0.67, 'Bitcoin': 29.24}
+- `04:24:02` READ extreme_bullish  on=False str=None edge=headwind | weeks 8 eps 3 share 0.5% from 1996-01-05 | 4w -0.74 13w 0.45 (up 50.0) 26w 2.85 52w 7.3 drop -2.24 odds 0.0 | halves {"before": {"years": "2004-2004", "n": 6, "avg13": 0.15, "up13": 50.0}, "after": {"years": "2014-2017", "n": 2, "avg13": 1.35, "up13": 50.0}} | other13 {'Nasdaq': -3.61, 'Small caps (Russell 2000)': -1.22, 'Gold': -1.68, 'Long Treasuries': 2.85, 'High yield bonds': 1.45, 'US dollar': 1.18, 'Bitcoin': 125.34}
+- `04:24:02` READ extreme_bearish  on=False str=None edge=no edge | weeks 25 eps 8 share 1.5% from 1996-01-05 | 4w 3.19 13w 2.89 (up 72.0) 26w 2.43 52w -2.61 drop -2.91 odds 12.0 | halves {"before": {"years": "1999-2008", "n": 14, "avg13": 0.74, "up13": 64.0}, "after": {"years": "2015-2023", "n": 11, "avg13": 5.63, "up13": 82.0}} | other13 {'Nasdaq': 5.31, 'Small caps (Russell 2000)': 2.62, 'Gold': 9.66, 'Long Treasuries': 2.61, 'High yield bonds': 2.42, 'US dollar': -2.39, 'Bitcoin': 14.23}
+- `04:24:02` READ sm_buying_dip    on=False str=None edge=tailwind | weeks 22 eps 7 share 2.3% from 2008-08-01 | 4w 2.35 13w 4.68 (up 73.0) 26w 10.51 52w 18.75 drop -4.27 odds 14.0 | halves {"before": {"years": "2008-2010", "n": 10, "avg13": 3.15, "up13": 70.0}, "after": {"years": "2018-2022", "n": 12, "avg13": 5.97, "up13": 75.0}} | other13 {'Nasdaq': 8.47, 'Small caps (Russell 2000)': 4.26, 'Gold': 4.76, 'Long Treasuries': 0.13, 'High yield bonds': 3.25, 'US dollar': -0.39, 'Bitcoin': 37.53}
+- `04:24:02` READ sm_selling_rip   on=False str=None edge=no edge | weeks 25 eps 15 share 2.6% from 2008-08-01 | 4w 1.85 13w 3.03 (up 79.0) 26w 1.3 52w 9.94 drop -2.29 odds 0.0 | halves {"before": {"years": "2009-2010", "n": 4, "avg13": -2.5, "up13": 25.0}, "after": {"years": "2013-2026", "n": 20, "avg13": 4.14, "up13": 90.0}} | other13 {'Nasdaq': 3.58, 'Small caps (Russell 2000)': 1.78, 'Gold': 2.25, 'Long Treasuries': -0.57, 'High yield bonds': 0.48, 'US dollar': 0.6, 'Bitcoin': -8.37}
+- `04:24:02` today tells: [{"id": "stocks_breadth", "label": "Stocks smart money is buying vs selling", "value": "26% buying, 25% selling of 4090 stocks", "lean": "mixed"}, {"id": "fund_flows_w5", "label": "Money between stock, bond and money funds, last 1 week", "value": "RISK OFF (score -64)", "lean": "risk off"}, {"id": "fund_flows_w20", "label": "Money between stock, bond and money funds, last 1 month", "value": "BALANCED (score -14)", "lean": "mixed"}, {"id": "fp_sp500", "label": "S&P 500 smart money footprint (futures, fund flows, tape)", "value": "-19, SELLING", "lean": "risk off"}, {"id": "fp_nasdaq", "label": "Nasdaq 100 smart money footprint (futures, fund flows, tape)", "value": "+12, MIXED", "lean": "mixed"}, {"id": "fp_russell", "label": "Russell 2000 smart money footprint (futures, fund flows, tape)", "value": "-3, MIXED", "lean": "mixed"}, {"id": "cls_metals", "label": "Gold, silver and metals, average footprint", "value": "-45 (0 buying, 7 selling of 9)", "lean": "selling"}, {"id": "cls_energy", "label": "Energy, average footprint", "value": "-18 (1 buying, 2 selling of 3)", "lean": "selling"}, {"id": "cls_farm", "label": "Farm goods, average footprint", "value": "-50 (0 buying, 4 selling of
+- `04:24:02` years row 2008: {"y": 2008, "m": [3.7, 7.1, 3.7, 18.4, 28.9, 28.8, 25.3, 29.7, 11.7, 6.4, 11.7, 14.7], "avg": 15.8, "yoy": -22.9}
+- `04:24:02` ✅ public data/smart-money-reads.json: 200, 62882 bytes
+- `04:24:02` ✅ public data/smart-money-reads/history.json: 200, 276446 bytes
