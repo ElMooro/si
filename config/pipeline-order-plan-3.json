@@ -4598,6 +4598,7 @@
    "justhodl-polygon-today",
    "justhodl-risk-regime",
    "justhodl-tail-risk",
+   "justhodl-top-band",
    "justhodl-trade-ticket-monitor"
   ],
   "not_in_the_lane": {

@@ -26,7 +26,7 @@ test('the volume axis layer is ledgered on top and comes off cleanly', () => {
   const ledger = require('./helpers/chart-macro-line-preservation.cjs');
   const L = require('./fixtures/chart-volume-axis/pairs.json');
   for (const f of ['jh-chart-engine.js', 'chart.html']) {
-    const raw = read(f);
+    const raw = ledger.peelTopBand(read(f), f); // the top market band layer (Dec 16) sits on top
     assert.equal(sha(raw), L[f].after, f);
     assert.equal(sha(ledger.peelVolumeAxis(raw, f)), L[f].before, f);
   }

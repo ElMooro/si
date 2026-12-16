@@ -96,6 +96,7 @@
    "justhodl-polygon-today",
    "justhodl-risk-regime",
    "justhodl-tail-risk",
+   "justhodl-top-band",
    "justhodl-trade-ticket-monitor"
   ],
   "daily-morn-late2": [
@@ -720,6 +721,13 @@
    "ticks": [
     "session-5min"
    ]
+  },
+  "justhodl-top-band": {
+   "fired_hours": [],
+   "per_day": 0.0,
+   "ticks": [
+    "session-5min"
+   ]
   }
  },
  "doctrine": "This is the fan-out router's manifest. config/schedule-manifest.json is the declarative rules/schedules snapshot and must never be written here.",
@@ -827,6 +835,7 @@
    "justhodl-polygon-today",
    "justhodl-risk-regime",
    "justhodl-tail-risk",
+   "justhodl-top-band",
    "justhodl-trade-ticket-monitor"
   ],
   "removed_2026_10_22": {
@@ -834,6 +843,9 @@
   },
   "added_2026_11_10": {
    "justhodl-polygon-today": "Khalid 2026-11-10: SPY delayed almost 24 hours - every bank is end-of-day; this member writes today's forming day bar for every US stock / ETF from ONE Polygon all-tickers snapshot (0.7 s, 15-minute delayed) into data/warm/polygon-full/today.json.gz; readers append it as the last bar"
+  },
+  "added_2026_12_16": {
+   "justhodl-top-band": "Khalid 2026-12-16 18:02 UTC: a small moving band across the top of the chart (indexes, KBW banks, yields, SOFR, Fed buying, fails, ETF flows, movers). justhodl-top-band reads one FMP batch quote (Yahoo for the rest) and documents other engines already publish, writes one compact data/top-band.json; 1 GB (the 25 MB auction desk is read only when it changes), a few seconds a run."
   }
  },
  "retired_2026_10_26": {

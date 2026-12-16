@@ -21,7 +21,8 @@
   "justhodl-implied-prob",
   "justhodl-polygon-fx-regime",
   "justhodl-edge-engine",
-  "justhodl-polygon-today"
+  "justhodl-polygon-today",
+  "justhodl-top-band"
  ],
  "not_in_the_lane": {
   "justhodl-dealer-gex": "129 s x 2 GB per run: $7/month at 5 min, $35 at 1 min - needs an incremental rebuild first",
@@ -37,5 +38,8 @@
  },
  "added_2026_11_10": {
   "justhodl-polygon-today": "Khalid 2026-11-10: SPY delayed almost 24 hours - every bank is end-of-day; this member writes today's forming day bar for every US stock / ETF from ONE Polygon all-tickers snapshot (0.7 s, 15-minute delayed) into data/warm/polygon-full/today.json.gz; readers append it as the last bar"
+ },
+ "added_2026_12_16": {
+  "justhodl-top-band": "Khalid 2026-12-16 18:02 UTC: a small moving band across the top of the chart (indexes, KBW banks, yields, SOFR, Fed buying, fails, ETF flows, movers). justhodl-top-band reads one FMP batch quote (Yahoo for the rest) and documents other engines already publish, writes one compact data/top-band.json; 1 GB (the 25 MB auction desk is read only when it changes), a few seconds a run."
  }
 }
