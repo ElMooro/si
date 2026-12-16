@@ -6322,6 +6322,13 @@
    "sha256": "e0899b2c21549909255872ab49e1becf0eabae0ef203ef591d61cc8d6b6f64b7",
    "status": "success"
   },
+  "aws/ops/pending/ops_8173_carry_scratch_cleanup.py": {
+   "commit": "4834aad23be9c0f98c3e12c536588dd55be2c66a",
+   "recorded_at": "2026-12-16T06:18:10Z",
+   "run_id": "49732097124",
+   "sha256": "b6047568579c603e1a69f0dde81513639656ff271ac05bc7b26012e2c0c2e27f",
+   "status": "success"
+  },
   "aws/ops/pending/ops_8260_liquidity_visual_inputs.py": {
    "commit": "5f1f668ceca1851e61d8f640c882564acb59dbc5",
    "recorded_at": "2026-12-16T05:11:16Z",
@@ -6348,6 +6355,20 @@
    "recorded_at": "2026-12-16T05:40:13Z",
    "run_id": "49726903193",
    "sha256": "3a3297211b82a9faa1eaf6bed6e9b7bd1c966620c4c765b014447aa78ea7f7d9",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_8302_crisis_plumbing_visuals_live_proof.py": {
+   "commit": "4834aad23be9c0f98c3e12c536588dd55be2c66a",
+   "recorded_at": "2026-12-16T06:18:42Z",
+   "run_id": "49732097124",
+   "sha256": "fb58ffa1a73f9f88c177b08bff366a4474c5f815c0b14111f3d062e568dacfd7",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_8360_asset_performance_first_run.py": {
+   "commit": "4834aad23be9c0f98c3e12c536588dd55be2c66a",
+   "recorded_at": "2026-12-16T06:18:09Z",
+   "run_id": "49732097124",
+   "sha256": "ea7f5b60f1143a19e5e0769f76f265d7da600e080b2a36bb41da9a8f94cb3863",
    "status": "success"
   },
   "aws/ops/pending/ops_additional_safeguards.py": {
