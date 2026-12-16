@@ -19,11 +19,8 @@ is started.
 """
 from __future__ import annotations
 
-try:  # bank-first FMP (aws/shared/fmp_bankfirst): /stable answered from the warehouse banks when fresh, else live
-    from fmp_bankfirst import install as _fmp_bankfirst_install
-    _fmp_bankfirst_install()
-except Exception:  # noqa: BLE001 - the shim never blocks the engine
-    pass
+# No bank-first FMP shim here: the engine keeps its own per-symbol bank, and the shim answers a from/to window from the
+# warehouse's shorter histories (1.0.0's first run got 2007 starts instead of the 1990s), so every call goes to FMP.
 
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
@@ -38,12 +35,12 @@ import ap_build as B
 import ap_universe as U
 
 ENGINE = "justhodl-asset-performance"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/asset-performance.json"
 HIST = "data/asset-performance/history.json"
 STATE = "data/asset-performance/_state.json"
-BANK = "asset-performance-bank/"
+BANK = "asset-performance-bank/v2/"   # v1 held warehouse-length histories; v2 refills from FMP
 WAREHOUSE = "data/warm/fmp/historical-price-eod-full/%s.json.gz"
 MARKET_MAP = "data/market-map.json"
 ETF_FUNDS = "data/etf-universe/funds.json"
@@ -121,14 +118,19 @@ def refresh(client, key, sym, today, retry_missing):
     rows = B.clean(held.get("rows")) if isinstance(held, dict) else []
     if held and held.get("missing") and not retry_missing:
         return sym, [], "not served (asked again on Mondays)"
+    def whole():
+        out = []
+        for a, b in WINDOWS:              # FMP answers at most 5,000 rows a call
+            out += fmp_rows(key, sym, a, b)
+        return B.clean(out)
+    note = "fmp"
     try:
         if rows:
             new = fmp_rows(key, sym, (date.fromisoformat(rows[-1][0]) - timedelta(days=14)).isoformat())
+            if B.rebased(rows, new):      # a split or a revised history: the banked closes no longer match FMP's
+                new, rows, note = whole(), [], "history read again (FMP's closes changed, e.g. a split)"
         else:
-            new = []
-            for a, b in WINDOWS:          # FMP answers at most 5,000 rows a call
-                new += fmp_rows(key, sym, a, b)
-            new = B.clean(new)
+            new = whole()
     except Exception as e:  # noqa: BLE001
         return sym, rows, "kept the bank (%s)" % type(e).__name__
     if not rows and not new:
@@ -143,7 +145,7 @@ def refresh(client, key, sym, today, retry_missing):
     series = sorted(merged.items())
     if new or not held:
         put_json(client, bank_key(sym), {"sym": sym, "rows": series, "src": "fmp", "at": today}, gz=True)
-    return sym, series, "fmp"
+    return sym, series, note
 
 
 def fmp_sym(t):

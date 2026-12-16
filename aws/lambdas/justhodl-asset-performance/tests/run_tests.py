@@ -20,6 +20,13 @@ def days(start, end, weekdays_only=True, f=None):
     return out
 
 
+def test_rebased_spots_a_split_in_the_overlap():
+    old = [("2026-12-01", 100.0), ("2026-12-02", 101.0), ("2026-12-03", 102.0)]
+    assert not B.rebased(old, [("2026-12-02", 101.2), ("2026-12-03", 102.0), ("2026-12-04", 103.0)])
+    assert B.rebased(old, [("2026-12-02", 25.25), ("2026-12-03", 25.5), ("2026-12-04", 25.7)])     # 4-for-1 split
+    assert not B.rebased(old, [("2026-12-04", 25.7)])                                               # no overlap
+
+
 def test_clean():
     assert B.clean([("2020-01-03", 2), ("2020-01-02", 1), ("x", 3), ("2020-01-06", 0), ("2020-01-07", None), ("2020-01-08", float("inf"))]) == [
         ("2020-01-02", 1.0), ("2020-01-03", 2.0)]

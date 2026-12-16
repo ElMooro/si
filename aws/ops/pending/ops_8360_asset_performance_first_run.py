@@ -28,7 +28,7 @@ NAME = "ops_8360_asset_performance_first_run"
 BUCKET, PRIV = "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 FN, SCHED = "justhodl-asset-performance", "justhodl-asset-performance-daily"
 DOC, HIST = "data/asset-performance.json", "data/asset-performance/history.json"
-PUSHED = datetime(2026, 12, 16, 5, 40, 0, tzinfo=timezone.utc)
+PUSHED = datetime(2026, 12, 16, 6, 7, 0, tzinfo=timezone.utc)   # 1.0.1: no bank-first shim, bank v2, split check
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 T0 = time.time()
 
@@ -150,15 +150,20 @@ def main():
             L = doc["leaders"][k]
             r.log("%s best: %s" % (k, ", ".join("%s %s%%" % (x["s"], x["v"]) for x in L["best"][:6])))
             r.log("%s worst: %s" % (k, ", ".join("%s %s%%" % (x["s"], x["v"]) for x in L["worst"][:6])))
+        odd = ["%s %s" % (a["s"], a["r"].get("q")) for a in doc["assets"] if a.get("k") in ("stock", "fund", "index") and a["r"].get("q") is not None and abs(a["r"]["q"]) > 60]
+        check(not odd, "no stock, fund or index moved more than 60%% in a quarter (a sign of an unadjusted split): %s" % odd)
         key = {a["s"]: a for a in doc["assets"]}
         for s in ("GCUSD", "SIUSD", "BTCUSD", "ETHUSD", "CLUSD", "TLT", "DX-Y.NYB"):
             a = key.get(s)
             r.log("%s: %s" % (s, json.dumps({"last": a.get("last"), "at": a.get("at"), "r": a.get("r"), "first": a.get("first")}) if a else "missing"))
         try:
             h = json.loads(s3.get_object(Bucket=BUCKET, Key=HIST)["Body"].read())
-            early = sorted((x["from"], x["s"]) for x in h["rows"])[:5]
-            check(len(h["rows"]) >= 0.85 * len(doc["assets"]) and h["rows"][0]["from"] <= "1996-01",
-                  "month-end history: %d rows, earliest %s" % (len(h["rows"]), early))
+            starts = {x["s"]: x["from"] for x in h["rows"]}
+            by96 = sorted(s for s, f in starts.items() if f <= "1996-01")
+            r.log("month-end rows starting by 1996: %d of %d" % (len(by96), len(starts)))
+            r.log("later starts: %s" % ", ".join("%s %s" % (s, f) for s, f in sorted(starts.items(), key=lambda kv: kv[1]) if f > "1996-01")[:2500])
+            check(len(h["rows"]) >= 0.85 * len(doc["assets"]) and starts.get("^GSPC", "9999") <= "1996-01" and starts.get("GCUSD", "9999") <= "2001-12",
+                  "month-end history: %d rows, S&P 500 from %s, gold from %s" % (len(h["rows"]), starts.get("^GSPC"), starts.get("GCUSD")))
         except Exception as e:  # noqa: BLE001
             check(False, "history not read: %s" % str(e)[:100])
 

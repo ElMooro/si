@@ -48,6 +48,17 @@ def at_or_before(rows, dates, day):
     return rows[i - 1][1] if i else None
 
 
+def rebased(old, new, tol=0.015):
+    """True when FMP's closes for dates the bank already holds differ by more than tol (a split, or a revised
+    history): the bank must then be read again whole, or a split shows as a crash."""
+    held = dict(old)
+    for d, v in new:
+        h = held.get(d)
+        if h and v and abs(v / h - 1) > tol:
+            return True
+    return False
+
+
 def pct(a, b, nd=2):
     if a is None or b is None or not b:
         return None
