@@ -1,4 +1,4 @@
-"""justhodl-sharadar-bank 1.0.0 - keeps Khalid's private Sharadar bank current, once a day.
+"""justhodl-sharadar-bank 1.1.0 - keeps Khalid's private Sharadar bank current, once a day.
 
 Khalid, 2026-12-15: "Ok i signed up for sharadar" (Nasdaq Data Link; key in Parameter Store only).
 Licensed for personal use, so every figure stays under the private sharadar-bank/ prefix; the public
@@ -10,15 +10,23 @@ Each run:
   3. the last 10 calendar days of SEP (stocks), SFP (funds) and DAILY (valuations), one file a day.
   4. SF1 as-first-reported rows (ARQ, ARY) updated in the last 10 days, merged per ticker.
   5. names delisted in the last 60 days get their whole life of bars banked (sharadar-bank/dead/).
-The first fill of the history (about 25 years) is run by ops, one year per bulk export.
+  6. (1.1.0) the first fill of the history, a piece at a time inside the same run, so the load starts by itself
+     the first day the key opens prices: reference tables and all actions, then each calendar year from this year
+     back to 1998 (as-first-reported SF1 for that year, then SEP, SFP and DAILY a quarter per bulk export), newest
+     first. Progress is kept in _state.json "backfill" with the same marks ops 8002 uses, so ops 8002 can still be
+     run by hand to finish faster; whichever runs skips what the other already banked.
 """
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 import json
 import time
 
 import sharadar_bank as B
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
+FIRST_YEAR = 1998
+START_BY_S = 420      # start a backfill piece only before this many seconds of the run (the Lambda allows 900)
+QUARTERS = (("01-01", "03-31"), ("04-01", "06-30"), ("07-01", "09-30"), ("10-01", "12-31"))
 
 
 def _iso(d):
@@ -67,6 +75,11 @@ def run(now=None, s3=None):
     except Exception as e:  # noqa: BLE001
         steps["sf1"] = {"error": str(e)[:160]}
     try:
+        steps["backfill"] = backfill(s3, st, today, t0)
+    except Exception as e:  # noqa: BLE001
+        steps["backfill"] = {"error": str(e)[:160]}
+    B.save_state(s3, st)
+    try:
         cut = _iso(today - timedelta(days=60))
         recent = {t: d for t, d in B.dead_tickers(s3).items() if d and d >= cut}
         done = set(st.get("dead_banked") or [])
@@ -86,6 +99,82 @@ def run(now=None, s3=None):
     B.save_state(s3, st)
     _summary(s3, st, out)
     return out
+
+
+def _sf1_year(s3, dim, y):
+    """One calendar year of as-first-reported SF1, written per ticker across 24 threads (each ticker in one shard)."""
+    rows = list(B.export_rows("SF1", {"dimension": dim, "calendardate.gte": "%d-01-01" % y,
+                                       "calendardate.lte": "%d-12-31" % y}, wait_s=300))
+    shards = {}
+    for r in rows:
+        shards.setdefault(hash(r.get("ticker")) % 24, []).append(r)
+    with ThreadPoolExecutor(24) as ex:
+        return sum(ex.map(lambda part: B.bank_sf1(s3, part), shards.values()))
+
+
+def _todo(bf, this_year):
+    """The pieces still to bank, newest first: ('ref',), ('sf1', dim, y), ('px', table, y, q)."""
+    out = [] if bf.get("reference") else [("ref",)]
+    for y in range(this_year, FIRST_YEAR - 1, -1):
+        for dim in ("ARQ", "ARY"):
+            if not bf.get("sf1_" + dim.lower()) and y not in (bf.get("sf1_%s_years" % dim.lower()) or []):
+                out.append(("sf1", dim, y))
+        for table in ("SEP", "SFP", "DAILY"):
+            if y in (bf.get(table.lower() + "_years") or []):
+                continue
+            got = set(bf.get(table.lower() + "_quarters", {}).get(str(y)) or [])
+            out.extend(("px", table, y, q) for q in range(4) if q not in got)
+    return out
+
+
+def backfill(s3, st, today, t0):
+    """Bank pieces of the history until the run's time is used. Every finished piece is saved at once."""
+    bf = st.setdefault("backfill", {})
+    if bf.get("done_at"):
+        return {"done_at": bf["done_at"]}
+    this_year = today.year
+    todo = _todo(bf, this_year)
+    done = []
+    dead = set(B.dead_tickers(s3)) if bf.get("reference") else set()
+    for piece in todo:
+        if time.time() - t0 > START_BY_S:
+            break
+        if piece[0] == "ref":
+            bf["reference"] = {"tickers": B.bank_tickers(s3), "sp500": B.bank_sp500(s3),
+                               "actions": B.bank_actions(s3, B.export_rows("ACTIONS", {}, wait_s=300), merge=True)}
+            dead = set(B.dead_tickers(s3))
+        elif piece[0] == "sf1":
+            _, dim, y = piece
+            _sf1_year(s3, dim, y)
+            k = "sf1_%s_years" % dim.lower()
+            bf[k] = sorted(set(bf.get(k) or []) | {y})
+            if all(x in bf[k] for x in range(FIRST_YEAR, this_year + 1)):
+                bf["sf1_" + dim.lower()] = {"years": len(bf[k]), "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        else:
+            _, table, y, q = piece
+            a, b = QUARTERS[q]
+            by = {}
+
+            def stream():
+                for x in B.export_rows(table, {"date.gte": "%d-%s" % (y, a), "date.lte": "%d-%s" % (y, b)}, wait_s=300):
+                    if table == "SEP" and x.get("ticker") in dead:
+                        by.setdefault(x["ticker"], []).append(
+                            [x["date"][:10]] + [B.num(x.get(c)) for c in ("open", "high", "low", "close", "volume", "closeadj")])
+                    yield x
+            B.bank_days(s3, table, stream(), B.DAILY_COLS if table == "DAILY" else B.SEP_COLS, merge=(y == this_year))
+            if by:
+                B.append_dead(s3, by)
+            qs = bf.setdefault(table.lower() + "_quarters", {})
+            qs[str(y)] = sorted(set(qs.get(str(y)) or []) | {q})
+            if len(qs[str(y)]) == 4:
+                bf[table.lower() + "_years"] = sorted(set(bf.get(table.lower() + "_years") or []) | {y})
+                qs.pop(str(y), None)
+        done.append("-".join(str(x) for x in piece))
+        B.save_state(s3, st)
+    left = len(_todo(bf, this_year))
+    if not left:
+        bf["done_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return {"pieces_now": len(done), "pieces_left": left, "last": done[-1] if done else None}
 
 
 def _summary(s3, st, out):
