@@ -28,6 +28,13 @@ const { SymbolIndex } = require('./symbols');
 const { SeriesLibrary, datasetHref } = require('./library');
 
 if (process.env.JH_USER_DATA) app.setPath('userData', process.env.JH_USER_DATA);
+// Test runs only: the build PC's Windows can count the app window as covered (by a toast or the window picker used for
+// test pictures), and Chromium then stops drawing frames, so clicks in the menu wait for a minute. Keep drawing.
+if (process.env.JH_E2E === '1') {
+  app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion');
+  app.commandLine.appendSwitch('disable-backgrounding-occluded-windows');
+  app.commandLine.appendSwitch('disable-renderer-backgrounding');
+}
 if (process.platform === 'win32') app.setAppUserModelId('ai.justhodl.desktop');   // Windows toasts carry the app's name
 
 const ROOT = path.join(__dirname, '..');
