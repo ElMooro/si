@@ -211,6 +211,13 @@ try {
     check('Ctrl+G opens GO on the chart and "?" shows the shortcut sheet', !!kv && kv.ctrlG && kv.sheet >= 20, kv);
   }
 
+  // ---- Rounding top/bottom arcs and Resistance/Support area (Khalid, 2026-12-16) ----
+  {
+    const ar = await until(() => chartJs("(function(){if(!window.jhSetTool||!window.INDS)return '';var t=!!window.jhSetTool('rtop');try{window.jhSetTool('');}catch(e){}var r=window.INDS.some(function(i){return i.id==='resarea'&&i.n==='Resistance area'});var s=window.INDS.some(function(i){return i.id==='suparea'&&i.n==='Support area'});return JSON.stringify({tool:t,res:r,sup:s,arcs:!!window.JHArcAreas})})()"), 60000, 2000);
+    const av = ar ? JSON.parse(ar) : null;
+    check('chart offers the Rounding top arc and Resistance area / Support area indicators', !!av && av.res && av.sup && av.arcs, av);
+  }
+
   // ---- RS Line (Khalid, 2026-12-16): Indicators > TREND REVERSAL > RS Line; its pane reads the market top warning from real closes ----
   {
     const turnOn = "(function(){if(document.querySelector(\".osc[data-oid='rsl']\"))return 'on';var b=document.getElementById('btn-ind');if(b)b.click();var t=document.querySelector(\"#menu [data-tog='rsl']\");if(!t)return '';t.click();return 'clicked'})()";

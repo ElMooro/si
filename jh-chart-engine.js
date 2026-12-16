@@ -54,7 +54,7 @@
     {id:"ch",n:"Channels",g:"//",tools:[["channel","//","Parallel"],["disjoint","⫽","Disjoint"],["flattop","⊏","Flat top/bottom"],["regtrend","R","Regression trend"]]},
     {id:"fk",n:"Pitchfork",g:"Ψ",tools:[["pitchfork","Ψ","Andrews"],["schiff","⋔","Schiff"]]},
     {id:"fib",n:"Fib / Gann",g:"Fib",tools:[["fib","Fib","Retracement Alt+F"],["fibext","Ext","Extension"],["fibfan","Fan","Fan"],["fibtz","TZ","Time zones"],["fibarc","Arc","Arcs"],["fibch","Ch","Channel"],["gannfan","G","Gann fan"],["gannbox","□","Gann box"]]},
-    {id:"geo",n:"Shapes",g:"▢",tools:[["rect","▢","Rect"],["rrect","▭","Rotated rect"],["ellipse","◯","Ellipse"],["circle","○","Circle"],["triangle","△","Triangle"],["polyline","⌇","Polyline"],["arc","⌒","Arc"]]},
+    {id:"geo",n:"Shapes",g:"▢",tools:[["rect","▢","Rect"],["rrect","▭","Rotated rect"],["ellipse","◯","Ellipse"],["circle","○","Circle"],["triangle","△","Triangle"],["polyline","⌇","Polyline"],["arc","⌒","Arc"],["rtop","◠","Rounding top"],["rbot","◡","Rounding bottom"],["resz","▤","Resistance area"],["supz","▥","Support area"]]},
     {id:"ann",n:"Annotate",g:"T",tools:[["text","T","Text"],["callout","💬","Callout"],["pricelbl","P","Price label"],["note","N","Note"],["flag","⚑","Flag"],["arrow","→","Arrow"],["arrowmark","➤","Arrow marker"]]},
     {id:"ms",n:"Measure",g:"Δ",tools:[["measure","Δ","Measure"],["prange","↕","Price range"],["drange","↔","Date range"],["longpos","L","Long position"],["shortpos","S","Short position"],["frvp","VP","Fixed range volume profile"]]},
     {id:"br",n:"Brush",g:"~",tools:[["brush","~","Brush"],["highlight","H","Highlighter"]]},
@@ -136,6 +136,8 @@
     {id:"pats",n:"Chart Patterns",c:"#26c6da",on:0,k:"pats",cat:"Patterns"},
     {id:"sdmd",n:"Supply & Demand",c:"#089981",on:0,k:"sdmd",cat:"Patterns"},
     {id:"sr",n:"Support & Resistance",c:"#f23645",on:0,k:"sr",cat:"Levels"},
+    {id:"resarea",n:"Resistance area",c:"#ff1744",on:0,k:"area",cat:"Levels"},
+    {id:"suparea",n:"Support area",c:"#39ff14",on:0,k:"area",cat:"Levels"},
     {id:"sweep",n:"Liquidity Sweep",c:"#ff6d00",on:0,k:"sweep",cat:"SMC"},
     {id:"oblock",n:"Order Blocks",c:"#7e57c2",on:0,k:"oblock",cat:"SMC"},
     {id:"hvn",n:"HVN / LVN",c:"#f0b429",on:0,k:"hvn",cat:"Volume"},
@@ -905,7 +907,7 @@
   function toolName(k){ var t=allTools().filter(function(x){return x[0]===k;})[0]; return t?t[2]:k; }
   function needPts(k){
     if(/^(hline|vline|hray|text|pricelbl|note|flag|arrowmark|buy|sell|avwap)$/.test(k)) return 1;
-    if(/^(channel|disjoint|flattop|pitchfork|schiff|triangle)$/.test(k)) return 3;
+    if(/^(channel|disjoint|flattop|pitchfork|schiff|triangle|rtop|rbot)$/.test(k)) return 3;
     if(k==="xabcd"||k==="gartley") return 5; if(k==="elliott") return 6; if(k==="abcd") return 4; if(k==="hs") return 7;
     if(k==="polyline"||k==="brush"||k==="highlight"||k==="path"||k==="curve") return 99;
     if(k==="cursor"||k==="cross"||k==="eraser") return 0;
@@ -5210,7 +5212,8 @@ else if(o.id==="rvol"){
     var gsessOn=INDS.some(function(i){ return i.id==="gsess"&&i.on&&!i.hide; });
     var sepOn=INDS.some(function(i){ return i.id==="sep"&&i.on&&!i.hide; });
     var proOn=INDS.some(function(i){ return (i.id==="xrng"||i.id==="anrt")&&i.on&&!i.hide; });
-    if((!packs.length && !ichOn && !sessOn && !gsessOn && !sepOn && !proOn) || !chart || !mainSeries){ svg.innerHTML=""; return; }
+    var areaOn=!!window.jhSrAreasSvg && INDS.some(function(i){ return (i.id==="resarea"||i.id==="suparea")&&i.on&&!i.hide; });
+    if((!packs.length && !ichOn && !sessOn && !gsessOn && !sepOn && !proOn && !areaOn) || !chart || !mainSeries){ svg.innerHTML=""; return; }
     var box=document.getElementById("chart");
     var w=box?box.clientWidth:0, h=box?box.clientHeight:0;
     svg.setAttribute("viewBox","0 0 "+w+" "+h); svg.setAttribute("width",w); svg.setAttribute("height",h);
@@ -5260,6 +5263,7 @@ else if(o.id==="rvol"){
         parts.push(tx(pnX,16+pi*15,x.tone==="bad"?"#f23645":(x.tone==="good"?"#22ab94":"#26c6da"),t));
       });
     }
+    if(areaOn) parts.push(window.jhSrAreasSvg(lastBars, INDS, {w:w,h:h,xy:xy}));
     svg.innerHTML=parts.join("");
   }
 
@@ -6029,6 +6033,7 @@ else if(o.id==="rvol"){
       else if(k==="rrect" && pts.length>=2){ parts.push('<polygon points="'+pts[0].x+','+pts[0].y+' '+pts[1].x+','+pts[0].y+' '+pts[1].x+','+pts[1].y+' '+pts[0].x+','+pts[1].y+'" fill="'+c+'18" stroke="'+c+'" transform="rotate(12 '+((pts[0].x+pts[1].x)/2)+' '+((pts[0].y+pts[1].y)/2)+')"/>'); }
       else if((k==="ellipse"||k==="circle") && pts.length>=2){ var rx=Math.abs(pts[1].x-pts[0].x), ry=k==="circle"?rx:Math.abs(pts[1].y-pts[0].y); parts.push('<ellipse cx="'+pts[0].x+'" cy="'+pts[0].y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'18" stroke="'+c+'"/>'); }
       else if(k==="arc" && pts.length>=2){ var r=Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y); parts.push('<path d="M '+(pts[0].x-r)+' '+pts[0].y+' A '+r+' '+r+' 0 0 1 '+(pts[0].x+r)+' '+pts[0].y+'" fill="none" stroke="'+c+'"/>'); }
+      else if((k==="rtop"||k==="rbot"||k==="resz"||k==="supz") && pts.length && window.jhArcDraw) parts.push(window.jhArcDraw(k, pts, d, {w:w,h:h,xy:xy,bars:lastBars}));
       else if(k==="triangle" && pts.length>=3){ parts.push('<polygon points="'+pts.map(function(p){return p.x+','+p.y;}).join(' ')+'" fill="'+c+'18" stroke="'+c+'"/>'); }
       else if((k==="polyline"||k==="brush"||k==="highlight"||k==="xabcd"||k==="hs"||k==="elliott") && pts.length){
         var pth=pts.map(function(p,ii){ return (ii?"L":"M")+p.x+" "+p.y; }).join(" ");
@@ -7942,6 +7947,8 @@ else if(o.id==="rvol"){
       row("kama","Kaufman AMA")+row("htfma","Weekly SMA 10/40")+row("ribbon","EMA Ribbon")+
       "<div class=lab>LEVELS</div>"+
       row("sr","Support & Resistance")+
+      row("resarea","Resistance area")+
+      row("suparea","Support area")+
       row("sweep","Liquidity Sweep")+
       row("oblock","Order Blocks")+
       row("hvn","HVN / LVN")+

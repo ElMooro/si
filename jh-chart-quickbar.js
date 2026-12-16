@@ -26,7 +26,7 @@
     ["pitchfork", "Pitchfork", "fork"], ["schiff", "Schiff pitchfork", "schiff"], ["fib", "Fib retracement", "fib"],
     ["fibext", "Fib extension", "fibx"], ["fibfan", "Fib fan", "ffan"], ["fibtz", "Fib time zones", "ftz"], ["gannbox", "Gann box", "gbox"],
     ["rect", "Rectangle", "rect"], ["ellipse", "Ellipse", "ell"], ["circle", "Circle", "circ"], ["triangle", "Triangle", "tri"],
-    ["polyline", "Polyline", "path"], ["text", "Text", "text"], ["note", "Note", "note"], ["pricelbl", "Price label", "plabel"],
+    ["polyline", "Polyline", "path"], ["rtop", "Rounding top", "rtop"], ["rbot", "Rounding bottom", "rbot"], ["resz", "Resistance area", "resz"], ["supz", "Support area", "supz"], ["text", "Text", "text"], ["note", "Note", "note"], ["pricelbl", "Price label", "plabel"],
     ["flag", "Flag", "flag"], ["callout", "Callout", "callout"], ["xabcd", "XABCD pattern", "xabcd"], ["abcd", "ABCD pattern", "abcd"],
     ["hs", "Head and shoulders", "hs"], ["elliott", "Elliott impulse", "ell5"], ["longpos", "Long position", "longp"],
     ["shortpos", "Short position", "shortp"], ["prange", "Price range", "prange"], ["drange", "Date range", "drange"],

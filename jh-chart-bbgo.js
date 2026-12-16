@@ -611,7 +611,8 @@
       return { ok: true, fn: fn, sym: sym || activeSym() };
     }
     if (spec.href) {
-      if (ctx.jhOpenWorkspace) openPage.call(ctx, spec.href, spec.n);
+      /* inside GO's window on the chart (an iframe), open the page in the chart's window, not over the whole chart page */
+      if (ctx.jhOpenWorkspace) { if (ctx !== window && ctx.jhBbGo && ctx.jhBbGo.openPage) ctx.jhBbGo.openPage(spec.href, spec.n); else openPage(spec.href, spec.n); }
       else if (opts.page) location.href = spec.href;
       else openPage(spec.href, spec.n);
       return { ok: true, fn: fn, sym: sym || activeSym() };

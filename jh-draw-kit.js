@@ -43,7 +43,11 @@
     ftz: ic('<path d="M2 2v14M5 2v14M8 2v14M13 2v14"/>'), ffan: ic('<path d="M2 16L16 2M2 16L16 7M2 16L16 11M2 16L16 15"/>'),
     gbox: ic('<rect x="2" y="3" width="14" height="12"/><path d="M2 3l14 12M2 9h14M9 3v12"/>'),
     rect: ic('<rect x="3" y="4" width="12" height="10"/>'), ell: ic('<ellipse cx="9" cy="9" rx="7" ry="5"/>'),
-    circ: ic('<circle cx="9" cy="9" r="6"/>'), tri: ic('<path d="M9 3l7 12H2z"/>'), path: ic('<path d="M2 14l4-6 4 3 6-8"/>'),
+    circ: ic('<circle cx="9" cy="9" r="6"/>'),
+    rtop: ic('<path d="M2 15 A7 9 0 0 1 9 5 A7 9 0 0 1 16 15"/><path d="M16 15h2" stroke-dasharray="1 1"/>'),
+    rbot: ic('<path d="M2 3 A7 9 0 0 0 9 13 A7 9 0 0 0 16 3"/>'),
+    resz: ic('<rect x="2" y="3" width="14" height="5" fill="rgba(255,23,68,.35)"/><path d="M2 14l4-3 3 2 4-4 3 2"/>'),
+    supz: ic('<rect x="2" y="11" width="14" height="5" fill="rgba(57,255,20,.30)"/><path d="M2 4l4 3 3-2 4 4 3-2"/>'), tri: ic('<path d="M9 3l7 12H2z"/>'), path: ic('<path d="M2 14l4-6 4 3 6-8"/>'),
     text: ic('<path d="M4 4h10M9 4v11"/>'), note: ic('<path d="M3 3h12v9l-3 3H3z M12 15v-3h3"/>'),
     plabel: ic('<path d="M2 9l4-4h10v8H6z"/>'), flag: ic('<path d="M4 16V2M4 3h10l-2 3 2 3H4"/>'),
     callout: ic('<path d="M3 3h12v8H8l-4 4v-4H3z"/>'), sticker: ic('<circle cx="9" cy="9" r="6.5"/><path d="M6.3 10.8c1.4 1.6 4 1.6 5.4 0M6.6 7h.1M11.3 7h.1"/>'),
@@ -74,7 +78,8 @@
     chan: ["Parallel channel", "chan", 3], reg: ["Regression trend", "reg", 2],
     fork: ["Pitchfork", "fork", 3], schiff: ["Schiff pitchfork", "schiff", 3],
     fib: ["Fib retracement", "fib", 2], fibx: ["Trend-based Fib extension", "fibx", 3], ftz: ["Fib time zone", "ftz", 2], ffan: ["Fib speed fan", "ffan", 2], gbox: ["Gann box", "gbox", 2],
-    rect: ["Rectangle", "rect", 2], ell: ["Ellipse", "ell", 2], circ: ["Circle", "circ", 2], tri: ["Triangle", "tri", 3], path: ["Path", "path", -1],
+    rect: ["Rectangle", "rect", 2], ell: ["Ellipse", "ell", 2], circ: ["Circle", "circ", 2],
+    rtop: ["Rounding top", "rtop", 3], rbot: ["Rounding bottom", "rbot", 3], resz: ["Resistance area", "resz", 2], supz: ["Support area", "supz", 2], tri: ["Triangle", "tri", 3], path: ["Path", "path", -1],
     text: ["Text", "text", 1], note: ["Note", "note", 1], plabel: ["Price label", "plabel", 1], flag: ["Flag", "flag", 1], callout: ["Callout", "callout", 2], sticker: ["Smile sticker", "sticker", 1],
     xabcd: ["XABCD pattern", "xabcd", 5], abcd: ["ABCD pattern", "abcd", 4], hs: ["Head and shoulders", "hs", 7], ell5: ["Elliott impulse wave", "ell5", 6],
     longp: ["Long position", "longp", 2], shortp: ["Short position", "shortp", 2], prange: ["Price range", "prange", 2], drange: ["Date range", "drange", 2],
@@ -87,7 +92,7 @@
     ["chan", "Channels", ["chan", "reg"]],
     ["fork", "Pitchforks", ["fork", "schiff"]],
     ["fib", "Fibonacci and Gann", ["fib", "fibx", "ftz", "ffan", "gbox"]],
-    ["geo", "Shapes", ["rect", "ell", "circ", "tri", "path"]],
+    ["geo", "Shapes", ["rect", "ell", "circ", "tri", "path", "rtop", "rbot", "resz", "supz"]],
     ["ann", "Text and notes", ["text", "note", "plabel", "callout", "flag", "sticker"]],
     ["pat", "Patterns", ["xabcd", "abcd", "hs", "ell5"]],
     ["pos", "Positions and measure", ["longp", "shortp", "prange", "drange", "dprange", "measure"]],
@@ -354,6 +359,10 @@
       case "circ": var rr = Math.hypot(b.x - a.x, b.y - a.y); s = '<circle cx="' + a.x.toFixed(1) + '" cy="' + a.y.toFixed(1) + '" r="' + rr.toFixed(1) + '" fill="rgba(34,211,238,.08)" stroke="' + CYA + '" stroke-width="1.4"/>'; break;
       case "tri": s = poly(P, "#ff9100", 1.4, P.length === 3 ? "rgba(255,145,0,.12)" : "none", P.length === 3); break;
       case "path": s = poly(P, c, 1.6); break;
+      case "rtop": case "rbot": case "resz": case "supz":
+        /* Khalid 2026-12-16 18:09 UTC: a half circle to see a top break down, and support / resistance AREAS (jh-chart-arcs.js) */
+        s = root.JHArcAreas ? root.JHArcAreas.paint(d.k, P, { w: W, h: Hh, color: d.color || "", bars: g.T.bars, xy: function (t, p) { return { x: g.x(toNum(t)), y: g.y(p) }; } }) : poly(P, c, 1.6);
+        break;
       case "xabcd": case "abcd": case "hs": case "ell5":
         s = poly(P, d.k === "ell5" ? CYA : d.k === "hs" ? AMB : "#d500f9", 1.6, "none");
         if (d.k === "xabcd" && P.length >= 3) s = poly(P.slice(0, 3), "none", 0, "rgba(213,0,249,.10)", true) + (P.length >= 5 ? poly(P.slice(2, 5), "none", 0, "rgba(213,0,249,.10)", true) : "") + s;
@@ -384,7 +393,7 @@
     if (!preview && P.length && TOOLS[d.k] && d.k !== "zoomt") {
       /* a wide invisible stroke so the drawing can be picked with the cursor */
       var hp = (d.k === "hline" || d.k === "hray") ? [{ x: d.k === "hray" ? a.x : 0, y: a.y }, { x: W, y: a.y }] : d.k === "vline" ? [{ x: a.x, y: 0 }, { x: a.x, y: Hh }] : P;
-      hit = '<path class="jhdk-hit" data-id="' + d.id + '" d="' + hp.map(function (q, i) { return (i ? "L" : "M") + q.x.toFixed(1) + " " + q.y.toFixed(1); }).join(" ") + (["rect", "tri", "longp", "shortp", "prange", "drange", "dprange", "gbox", "ell", "fib"].indexOf(d.k) >= 0 && P.length === 2 ? " L" + P[1].x.toFixed(1) + " " + P[0].y.toFixed(1) + " L" + P[0].x.toFixed(1) + " " + P[1].y.toFixed(1) + " Z" : "") + '" stroke="transparent" stroke-width="12" fill="' + (["rect", "longp", "shortp", "prange", "drange", "dprange", "gbox", "ell", "note", "text", "plabel", "callout"].indexOf(d.k) >= 0 ? "rgba(0,0,0,0.001)" : "none") + '"/>';
+      hit = '<path class="jhdk-hit" data-id="' + d.id + '" d="' + hp.map(function (q, i) { return (i ? "L" : "M") + q.x.toFixed(1) + " " + q.y.toFixed(1); }).join(" ") + (["rect", "tri", "longp", "shortp", "prange", "drange", "dprange", "gbox", "ell", "fib", "resz", "supz"].indexOf(d.k) >= 0 && P.length === 2 ? " L" + P[1].x.toFixed(1) + " " + P[0].y.toFixed(1) + " L" + P[0].x.toFixed(1) + " " + P[1].y.toFixed(1) + " Z" : "") + '" stroke="transparent" stroke-width="12" fill="' + (["rect", "longp", "shortp", "prange", "drange", "dprange", "gbox", "ell", "note", "text", "plabel", "callout", "resz", "supz"].indexOf(d.k) >= 0 ? "rgba(0,0,0,0.001)" : "none") + '"/>';
       if (d.k === "crossl") hit = '<path class="jhdk-hit" data-id="' + d.id + '" d="M0 ' + a.y.toFixed(1) + " L" + W.toFixed(1) + " " + a.y.toFixed(1) + " M" + a.x.toFixed(1) + " 0 L" + a.x.toFixed(1) + " " + Hh.toFixed(1) + '" stroke="transparent" stroke-width="12" fill="none"/>';
       else if (P.length === 1 && d.k !== "hline" && d.k !== "hray" && d.k !== "vline") hit = '<circle class="jhdk-hit" data-id="' + d.id + '" cx="' + a.x.toFixed(1) + '" cy="' + a.y.toFixed(1) + '" r="12" fill="rgba(0,0,0,0.001)"/>';
     }
@@ -884,6 +893,16 @@
     clear: clearAll, pinBar: pinBar, undo: undo, redo: redo, favs: favs, setFavs: setFavs, goToDate: goToDate, mount: mount, handle: handle,
     _geom: { toNum: toNum, times: times, timeAt: timeAt, logicalAt: logicalAt, extendTo: extendTo, clockText: clockText }, _render: render, _state: S
   };
+
+  /* rounding top / bottom and support / resistance areas live in jh-chart-arcs.js, shared with the main chart */
+  if (doc && !root.JHArcAreas && !doc.querySelector('script[src*="jh-chart-arcs.js"]')) {
+    try {
+      var arcs = doc.createElement("script");
+      arcs.src = "/jh-chart-arcs.js?v=20261216a";
+      arcs.onload = function () { try { if (L && L.svg) render(); } catch (e) {} try { root.dispatchEvent(new Event("resize")); } catch (e2) {} };
+      (doc.head || doc.documentElement).appendChild(arcs);
+    } catch (e) {}
+  }
 
   if (/chart-pro(\.html)?$/i.test((root.location && root.location.pathname) || "")) {
     var tries = 0;
