@@ -6308,6 +6308,20 @@
    "sha256": "8e0e50c7e9a5ee47b3e533fface0124fda69cd69817a617fa6edf5a2b87aca8a",
    "status": "success"
   },
+  "aws/ops/pending/ops_8141_rs_line_legend_proof.py": {
+   "commit": "5f1f668ceca1851e61d8f640c882564acb59dbc5",
+   "recorded_at": "2026-12-16T05:12:19Z",
+   "run_id": "49723793323",
+   "sha256": "04465bb9c8eee9a82fbc5584fb0affc3d5fcbc106513749ed4a52d816ddf2994",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_8260_liquidity_visual_inputs.py": {
+   "commit": "5f1f668ceca1851e61d8f640c882564acb59dbc5",
+   "recorded_at": "2026-12-16T05:11:16Z",
+   "run_id": "49723793323",
+   "sha256": "16d6cd6b4eff8464f28fb5264a96ec1931a78c6b758c119caece22114394791b",
+   "status": "success"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
