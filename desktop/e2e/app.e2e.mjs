@@ -89,9 +89,10 @@ try {
   // Khalid, 2026-12-16: coloured buttons under Chart (Heatmaps, Watch, Favorites, Desks, Pages, Engines) sit between Chart and the heat maps.
   check('GO is first, then Chart, then the coloured buttons, then the heat maps, then Watch', order[0] === 'go-item' && order[1] === 'home-item' && order[2] === 'quick-items' && order[3] === 'heatmaps' && order[4] === '_watch' && heatN >= 12, { order: order.slice(0, 6), heatN });
   const quick = await shell.evaluate(() => [...document.querySelectorAll('#quick-items [data-quick]')].map(b => ({ q: b.dataset.quick, label: b.textContent.trim(), border: getComputedStyle(b).borderTopColor, icon: getComputedStyle(b.querySelector('svg')).color, h: b.offsetHeight })));
-  check('six coloured buttons under Chart: Heatmaps, Watch, Favorites, Desks, Pages, Engines, each its own colour',
-    quick.map(x => x.q).join() === 'heatmaps,_watch,_fav,desks,pages,engines' && /^Heatmaps/.test(quick[0].label) && /^Engines/.test(quick[5].label)
-      && new Set(quick.map(x => x.icon)).size === 6 && new Set(quick.map(x => x.border)).size === 6 && quick.every(x => x.h >= 30), quick);
+  // Khalid 2026-12-16 23:31 UTC: Economic calendar, News, Stock scanner and Stock analysis buttons, each its own colour.
+  check('ten coloured buttons under Chart: Heatmaps, Watch, Favorites, Economic calendar, News, Stock scanner, Stock analysis, Desks, Pages, Engines, each its own colour',
+    quick.map(x => x.q).join() === 'heatmaps,_watch,_fav,calendar,news,scanner,analysis,desks,pages,engines' && /^Heatmaps/.test(quick[0].label) && /^Engines/.test(quick[9].label)
+      && new Set(quick.map(x => x.icon)).size === 10 && new Set(quick.map(x => x.border)).size === 10 && quick.every(x => x.h >= 30), quick);
   await windowShot('00b-coloured-buttons');
   // Khalid 2026-12-16 18:12: the buttons open only their own section, never the whole left bar. Fold the left bar and
   // check that Watch and Heatmaps open a panel with only that section while the left bar stays folded.
@@ -110,6 +111,27 @@ try {
   check('the Heatmaps button shows only the heat maps in its panel', !!qh && /Heatmaps/.test(qh.title) && qh.n >= 12 && qh.vis >= 12 && qh.watchInside === 0 && qh.sideFolded, qh);
   await sleep(500);
   await windowShot('00d-heatmaps-panel');
+  // The four newer buttons: each opens its own panel with its own content while the left bar stays folded.
+  const QP = [
+    ['calendar', /Economic calendar/, '00e-calendar-panel', (r) => r.ev >= 3 && r.links >= 6, 'releases and central banks, earnings this week, calendar pages'],
+    ['news', /News/, '00f-news-panel', (r) => r.bn >= 10 && r.links >= 5, 'market headlines and the news pages'],
+    ['scanner', /Stock scanner/, '00g-scanner-panel', (r) => r.sx >= 1 && r.links >= 10, 'S&P 500 screens, smart money boards and every scanner'],
+    ['analysis', /Stock analysis/, '00h-analysis-panel', (r) => r.links >= 8 && r.brief >= 0, 'the read on the chart symbol and the research pages'],
+  ];
+  for (const [q, re, shot, ok, what] of QP) {
+    await shell.locator(`#quick-items [data-quick="${q}"]`).click();
+    const r = await until(() => shell.evaluate((q) => {
+      const p = document.getElementById('qpanel'); if (!p || !p.querySelector('.qp-h.q-' + q)) return null;
+      return { title: p.querySelector('.qp-h').textContent.trim(), ev: p.querySelectorAll('.ev').length, er: p.querySelectorAll('.qer').length, bn: p.querySelectorAll('.bn').length,
+        sx: p.querySelectorAll('.sxw, .sxt').length, brief: p.querySelectorAll('.sec[data-sec="_brief"]').length, links: p.querySelectorAll('.it').length,
+        watchInside: p.querySelectorAll('.sec[data-sec="_watch"]').length, sideFolded: document.body.classList.contains('side-collapsed'),
+        on: !!document.querySelector(`#quick-items [data-quick="${q}"].on`) };
+    }, q).then(x => (x && ok(x) ? x : null)), 45000, 500)
+      || await shell.evaluate(() => { const p = document.getElementById('qpanel'); return p ? { title: p.querySelector('.qp-h').textContent.trim(), html: p.innerText.slice(0, 300) } : null; });
+    check(`the ${q} button opens its own panel: ${what}`, !!r && re.test(r.title) && ok(r) && r.watchInside === 0 && r.sideFolded && r.on, r);
+    await sleep(600);
+    await windowShot(shot);
+  }
   await shell.locator('#qpanel [data-qclose]').click();
   const qgone = await until(() => shell.evaluate(() => !document.getElementById('qpanel') && !document.body.classList.contains('q-open')), 5000, 200);
   check('the panel closes with its X', !!qgone);

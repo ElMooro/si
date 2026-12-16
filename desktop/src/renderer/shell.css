@@ -83,6 +83,15 @@ body.side-collapsed .go-item .go-k { display: inline-block; }
 .q-desks { --qc: 167,139,250; }
 .q-pages { --qc: 244,114,182; }
 .q-engines { --qc: 45,212,191; }
+.q-calendar { --qc: 245,158,11; }
+.q-news { --qc: 251,146,60; }
+.q-scanner { --qc: 132,204,22; }
+.q-analysis { --qc: 59,130,246; }
+/* Day headings inside the Economic calendar panel; earnings rows mark S&P 500 companies. */
+#qpanel .qday { padding: 8px 12px 3px; font-size: 10.5px; font-weight: 700; letter-spacing: .4px; text-transform: uppercase; color: rgb(245,158,11); }
+#qpanel .qer.sp .st { color: var(--tx); font-weight: 700; }
+#qpanel .qer.sp i { background: rgb(245,158,11); }
+#qpanel .qpad { padding: 12px; }
 .q-item.on { border-color: rgba(var(--qc),.9); box-shadow: inset 3px 0 0 rgb(var(--qc)); }
 /* The panel beside the left bar that shows one section (Heatmaps, Watch or Favorites) without opening the left bar. */
 #qpanel { --qw: 340px; position: fixed; left: var(--side); top: var(--top); bottom: var(--status); width: var(--qw); z-index: 30; display: flex; flex-direction: column; background: var(--bg); border-right: 1px solid var(--line); box-shadow: 6px 0 18px rgba(0,0,0,.45); }

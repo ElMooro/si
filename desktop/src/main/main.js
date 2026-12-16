@@ -551,7 +551,7 @@ function wireIpc() {
       movers: dayMovers ? dayMovers.state() : null,
     };
   });
-  ipcMain.on('watch:refresh', (e) => { if (fromAppShell(e) && watcher) { watcher.refreshWatch().catch(() => {}); watcher.refreshTape().catch(() => {}); watcher.refreshCalendar().catch(() => {}); } });
+  ipcMain.on('watch:refresh', (e) => { if (fromAppShell(e) && watcher) { watcher.refreshWatch().catch(() => {}); watcher.refreshTape().catch(() => {}); watcher.refreshCalendar().catch(() => {}); watcher.refreshFeeds().catch(() => {}); } });
   ipcMain.on('watch:alerts', (e) => { if (fromAppShell(e)) Menu.buildFromTemplate(alertsMenu()).popup({ window: win }); });
   ipcMain.on('pa:add', (e, a) => { if (fromAppShell(e) && priceAlerts && a && typeof a === 'object') priceAlerts.add({ sym: String(a.sym || ''), price: a.price, dir: String(a.dir || '') }); });
   ipcMain.on('pa:remove', (e, id) => { if (fromAppShell(e) && priceAlerts) priceAlerts.remove(String(id || '')).catch(() => {}); });

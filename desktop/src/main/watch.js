@@ -11,6 +11,7 @@ const AL = require('./alarms');
 const LV = require('./leverage');
 const SX = require('./spxwatch');
 const MW = require('./momwatch');
+const QF = require('./quickfeeds');
 const WATCH_DOCS = {
   canary: 'data/canary-warroom.json',
   crisis: 'data/crisis-score.json',
@@ -455,7 +456,20 @@ class Watcher {
   recomputeUpcoming() {
     const scope = this.store.get('remindScope') || 'us';
     this.watch.upcoming = this.calendar ? upcoming(this.calendar, this.now(), { scope: scope === 'off' ? 'us' : scope }) : [];
+    // The Economic calendar button's panel: every country's high-impact releases and central bank decisions for two weeks.
+    this.watch.calendarAll = this.calendar ? upcoming(this.calendar, this.now(), { scope: 'all', days: 14, limit: 60 }) : [];
+    if (this.earningsDoc) this.watch.earnings = QF.earningsSoon(this.earningsDoc, this.now(), { days: 7, limit: 30 });
     this.onWatch(this.state());
+  }
+  // News and earnings for the News and Economic calendar buttons.
+  async refreshFeeds() {
+    let news = null, earn = null;
+    try { news = await this.fetchDoc(QF.NEWS_DOC); } catch (e) { news = null; }
+    try { earn = await this.fetchDoc(QF.EARNINGS_DOC); } catch (e) { earn = null; }
+    if (news) this.watch.news = { items: QF.marketNews(news, { limit: 30 }), generated: str(news.generated_at) };
+    if (earn) { this.earningsDoc = earn; this.watch.earningsAt = str(earn.as_of || earn.generated_at); }
+    this.recomputeUpcoming();
+    return !!(news || earn);
   }
   checkReminders() {
     const scope = this.store.get('remindScope') || 'us';
@@ -481,9 +495,10 @@ class Watcher {
     this.store.set('remindScope', v);
     this.recomputeUpcoming();
   }
-  start({ tapeMs = 5 * 60000, watchMs = 15 * 60000, calendarMs = 60 * 60000, tickMs = 60000 } = {}) {
+  start({ tapeMs = 5 * 60000, watchMs = 15 * 60000, calendarMs = 60 * 60000, feedsMs = 30 * 60000, tickMs = 60000 } = {}) {
     const run = (fn) => { Promise.resolve().then(fn).catch(e => this.log('watch ' + (e && e.message))); };
-    run(() => this.refreshTape()); run(() => this.refreshWatch()); run(() => this.refreshCalendar());
+    run(() => this.refreshTape()); run(() => this.refreshWatch()); run(() => this.refreshCalendar()); run(() => this.refreshFeeds());
+    this.timers.push(setInterval(() => run(() => this.refreshFeeds()), feedsMs));
     this.timers.push(setInterval(() => run(() => this.refreshTape()), tapeMs));
     this.timers.push(setInterval(() => run(() => this.refreshWatch()), watchMs));
     this.timers.push(setInterval(() => run(() => this.refreshCalendar()), calendarMs));

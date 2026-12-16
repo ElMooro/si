@@ -841,6 +841,11 @@ const QUICK = [
   { q: 'heatmaps', label: 'Heatmaps', icon: 'heat', tip: 'Every heat map' },
   { q: '_watch', label: 'Watch', icon: 'gauge', tip: 'The Watch list' },
   { q: '_fav', label: 'Favorites', icon: 'star', tip: 'Your favourites' },
+  // Khalid 2026-12-16 23:31 UTC: one button each for Economic calendar, News, Stock Scanner and Stock Analysis.
+  { q: 'calendar', label: 'Economic calendar', icon: 'calendar', tip: 'Releases, central banks and earnings for the next two weeks' },
+  { q: 'news', label: 'News', icon: 'news', tip: 'Market headlines' },
+  { q: 'scanner', label: 'Stock scanner', icon: 'scan', tip: 'S&P 500 screens, smart money boards and every stock scanner' },
+  { q: 'analysis', label: 'Stock analysis', icon: 'analysis', tip: 'The stock on the chart and every research page' },
   { q: 'desks', label: 'Desks', icon: 'desk', tip: 'All chart desks', lib: true },
   { q: 'pages', label: 'Pages', icon: 'page', tip: 'All pages', lib: true },
   { q: 'engines', label: 'Engines', icon: 'engine', tip: 'All engines', lib: true },
@@ -866,8 +871,97 @@ function closeQuick() {
   S.qpanel = null; S.qpanelHtml = null;
   renderQuickPanel();
 }
+// Links under each of the four newer panels: the site's own pages and desks for that job, the S&P 500 and leaders first.
+function qLinks(id, title, icon, list) {
+  const items = list.map(x => x[0] === 'desk' ? (deskByKey(x[1]) ? { type: 'desk', key: x[1], title: x[2] } : null) : { type: 'page', href: x[1], title: x[2] }).filter(Boolean);
+  return sectionHtml(id, title, icon, items, { open: true });
+}
+// Economic calendar: every country's high-impact releases and central bank decisions for two weeks, soonest first,
+// then the week's earnings (S&P 500 first each day), then the calendar pages.
+function qCalendarHtml() {
+  const w = S.watch || {};
+  const list = (w.calendarAll && w.calendarAll.length ? w.calendarAll : w.upcoming) || [];
+  let day = '', rows = '';
+  for (const e of list) {
+    const d = e.date || (e.at != null ? new Date(e.at).toISOString().slice(0, 10) : '');
+    if (d && d !== day) { day = d; rows += `<div class="qday">${esc(dayOnly(d))}</div>`; }
+    const when = e.at != null ? clock(e.at, false) : 'time n/a';
+    const cp = consPrev(e.subtitle);
+    const soon = e.at != null && e.at - Date.now() < 3600000 && e.at > Date.now() - 1800000;
+    const tip = [e.title, e.subtitle, e.at != null ? new Date(e.at).toLocaleString() : 'time not listed', e.chart ? `Click to chart ${e.chartWhat || e.chart}.` : 'Click for the economic calendar.'].filter(Boolean).join('\n');
+    rows += `<button class="ev${soon ? ' soon' : ''}${cp ? ' two' : ''}" ${e.chart ? `data-chart="${esc(e.chart)}"` : 'data-href="/econ-calendar.html"'} title="${esc(tip)}">` +
+      `<span class="et">${esc(when)}</span><span class="en">${esc(e.title)}${cp ? `<em>${esc(cp)}</em>` : ''}</span><span class="ec">${esc(e.country || '')}</span>${e.chart ? '<span class="ech" aria-hidden="true">↗</span>' : ''}</button>`;
+  }
+  const evEmpty = rows ? '' : '<div class="wsub quiet">The calendar is still loading.</div>';
+  const cal = sectionHtml('_qcal', 'Releases and central banks', 'clock', [], { keepEmpty: true, open: true, count: list.length,
+    top: `<div class="wsub quiet">High-impact releases and rate decisions for two weeks, your time. Click one to chart it.</div>` + rows + evEmpty });
+  const ER = w.earnings || [];
+  const TM = { BMO: 'before the open', AMC: 'after the close', DMH: 'during the day' };
+  let eday = '', erows = '';
+  for (const r of ER) {
+    if (r.date !== eday) { eday = r.date; erows += `<div class="qday">${esc(dayOnly(r.date))}</div>`; }
+    const tip = [r.t + (r.name ? ' · ' + r.name : ''), dayOnly(r.date) + (TM[r.time] ? ', ' + TM[r.time] : ''), r.eps != null ? 'Expected earnings per share ' + r.eps : '', r.capB != null ? '$' + r.capB + 'B market value' : '', r.sp500 ? 'In the S&P 500' : '', 'Click to open its chart.'].filter(Boolean).join('\n');
+    erows += `<button class="sb qer${r.sp500 ? ' sp' : ''}" data-chart="${esc(r.t)}" title="${esc(tip)}"><i></i><span class="st">${esc(r.t)}</span><span class="sn">${esc(r.name)}</span><span class="sv">${esc(TM[r.time] ? (r.time === 'BMO' ? 'open' : r.time === 'AMC' ? 'close' : 'day') : '')}</span></button>`;
+  }
+  const earn = erows ? sectionHtml('_qearn', 'Earnings this week', 'candles', [], { keepEmpty: true, open: true, count: ER.length,
+    top: '<div class="wsub quiet">S&amp;P 500 companies first each day, then the largest. Click one for its chart.</div>' + erows + '<div class="wfoot"><button data-href="/earnings.html" class="evl">Earnings calls, listen live</button></div>' }) : '';
+  const links = qLinks('_qcal-links', 'Calendar pages', 'calendar', [
+    ['page', '/econ-calendar.html', 'Economic calendar'], ['page', '/economic-surprise.html', 'Economic surprise index'],
+    ['page', '/catalyst-calendar.html', 'Catalyst calendar'], ['page', '/earnings.html', 'Earnings calls and the earnings desk'],
+    ['page', '/earnings-season.html', 'S&P 500 earnings season'], ['page', '/corp-calendar.html', 'Dividends, splits and IPOs'],
+    ['page', '/opex-calendar.html', 'Options expiry calendar'], ['desk', 'calendar', 'Calendar desk on the chart']]);
+  return cal + earn + links;
+}
+// News: the stock on the chart first when it has headlines, then the market's newest headlines, then the news pages.
+function qNewsHtml() {
+  const b = S.brief, N = (S.watch && S.watch.news) || {};
+  const row = (n) => `<button class="bn" data-url="${esc(n.url)}" title="${esc(n.title + '\n' + [n.source, n.date, (n.tickers || []).join(', ')].filter(Boolean).join(' · ') + '\nOpens in your browser.')}"><span class="bnt">${esc(n.title)}</span>` +
+    `<span class="bns">${esc([(n.tickers || []).slice(0, 3).join(' '), n.source, newsAge(n.date)].filter(Boolean).join(' · '))}</span></button>`;
+  const mine = b && b.symbol && (b.news || []).length ? sectionHtml('_qnews-sym', 'Headlines on ' + b.symbol, 'engine', [], { keepEmpty: true, open: true, count: b.news.length, top: b.news.map(row).join('') }) : '';
+  const items = N.items || [];
+  const mkt = sectionHtml('_qnews', 'Market headlines', 'news', [], { keepEmpty: true, open: true, count: items.length,
+    top: (items.length ? items.map(row).join('') : '<div class="wsub quiet">Headlines are still loading.</div>') + (N.generated ? `<div class="wsub quiet">News engine read ${esc(ago(N.generated))}. Each headline opens in your browser.</div>` : '') });
+  const links = qLinks('_qnews-links', 'News pages', 'page', [
+    ['page', '/news-tape.html', 'News tape: busiest names today'], ['page', '/news.html', 'News flow'],
+    ['page', '/analyst-actions.html', 'Analyst upgrades and downgrades'], ['page', '/finviz.html', 'Finviz news and signals'],
+    ['page', '/hot-stocks.html', 'Retail flow and sentiment'], ['page', '/earnings.html', 'Earnings calls, listen live']]);
+  return mine + mkt + links;
+}
+// Stock scanner: the S&P 500 screens from Watch, the smart money boards, then every scanner page and desk.
+function qScannerHtml() {
+  const spx = spxScreensHtml();
+  const scr = spx ? sectionHtml('_qscan-spx', 'S&P 500 screens', 'scan', [], { keepEmpty: true, open: true, count: (S.watch.spx.lists || []).length, top: spx }) : '';
+  const links = qLinks('_qscan-links', 'Scanners', 'search', [
+    ['page', '/movers.html', 'Market movers: gainers, losers, unusual volume'], ['page', '/index-movers.html', 'Index movers: who moved the S&P 500'],
+    ['desk', 'leaders', 'Leaders vs the S&P 500'], ['desk', 'strong', 'Strength vs the S&P 500'],
+    ['page', '/momentum-map.html', 'Momentum map'], ['desk', 'volatility', 'Volatility and price spread'],
+    ['desk', 'accum', 'Accumulation'], ['desk', 'dist', 'Distribution'], ['desk', 'reversal', 'Early reversals'], ['desk', 'bottom', 'Bottom desk'],
+    ['page', '/finviz-signals.html', 'Finviz signals'], ['page', '/equity-confluence.html', 'Confluence radar'],
+    ['page', '/fortress.html', 'Fortress coil: holds up in a dump'], ['page', '/options-scanner.html', 'Options scanner'],
+    ['page', '/buyback-scanner.html', 'Buyback filings']]);
+  return scr + boardsSectionHtml() + links;
+}
+// Stock analysis: what the engines say about the stock on the chart, then research pages, opened on that stock where the page takes one.
+function qAnalysisHtml() {
+  const b = S.brief, sym = b && b.symbol && /^[A-Z][A-Z0-9.\-^=]{0,14}$/.test(b.symbol) ? b.symbol : '';
+  const read = briefSectionHtml() || '<div class="wsub quiet qpad">Open a stock\'s chart and its read shows here.</div>';
+  const on = sym ? ' on ' + sym : '';
+  const links = qLinks('_qan-links', 'Research' + on, 'analysis', [
+    ['page', sym ? '/why.html?ticker=' + encodeURIComponent(sym) : '/why.html', 'Research desk' + on],
+    ['page', sym ? '/ticker.html?s=' + encodeURIComponent(sym) : '/ticker.html', 'Ticker page' + on],
+    ['page', sym ? '/compare.html?tickers=' + encodeURIComponent(sym + ',SPY') : '/compare.html', sym ? sym + ' against the S&P 500' : 'Compare tickers'],
+    ['page', '/fundamentals-history.html', 'Fundamentals history'], ['page', '/valuations.html', 'Valuations: cheap vs expensive'],
+    ['page', '/statement-research.html', 'Financial statements'], ['desk', 'insiders', 'Insiders desk'],
+    ['page', '/insider-research.html', 'Insider filings'], ['page', '/short-interest-research.html', 'Short interest'],
+    ['page', '/analyst-actions.html', 'Analyst actions'], ['desk', 'eva', 'Economic value added'], ['desk', 'research', 'Research desk on the chart']]);
+  return read + links;
+}
 function quickPanelBody(q) {
   const ix = S.index;
+  if (q === 'calendar') return qCalendarHtml();
+  if (q === 'news') return qNewsHtml();
+  if (q === 'scanner') return qScannerHtml();
+  if (q === 'analysis') return qAnalysisHtml();
   if (q === 'heatmaps') {
     const heat = ix && ix.sections.find(s => s.id === 'heatmaps');
     return heat ? sectionHtml(heat.id, heat.title, heat.icon || 'heat', heat.items) : '';
