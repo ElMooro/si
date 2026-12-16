@@ -66,7 +66,6 @@ h2 i{font-style:normal;color:#5d5a55;letter-spacing:0}
 .gofs{position:fixed;inset:0;z-index:2147480000;overflow:auto;background:var(--bg);overscroll-behavior:contain}
 #go-x{position:fixed;top:10px;right:14px;z-index:2147480001;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#000;color:var(--amber);border:1px solid var(--amber);border-radius:6px;font:400 28px/1 system-ui,sans-serif;cursor:pointer;padding:0 0 3px}
 #go-x:hover,#go-x:focus-visible{background:var(--amber);color:#000;outline:0}
-@media (max-width:1320px){.gofs .wrap{padding-right:64px}}
 html.go-framed #go-x{display:none}
 /* Recent commands and pages (Khalid 2026-12-16, tools like GO) */
 #recent{display:none;margin:10px 0 2px}
@@ -76,13 +75,49 @@ html.go-framed #go-x{display:none}
 #recent .rp{background:var(--card);border:1px solid var(--line);color:var(--fg);font-size:11.5px;padding:4px 9px;text-decoration:none;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #recent .rc:hover,#recent .rp:hover{border-color:var(--amber)}
 #recent .rclr{margin-left:auto;background:none;border:0;color:var(--mut);font-size:11px;cursor:pointer;text-decoration:underline}
-html.go-framed .gofs .wrap{padding-right:18px}
+html.go-framed .gofs .wrap{padding-right:14px}
+/* Khalid 2026-12-16: "Make GO fit the page better you left wayy too much spaces at the margins" - full width, tighter padding, more columns */
+.gofs .wrap{max-width:none;padding:8px 14px 24px}
+.gofs .sub{max-width:1200px;margin-bottom:4px}
+.gofs .top{padding:6px 0 5px}
+html.go-framed .gofs .top{padding-right:0}
+.gofs .grid{grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:6px}
+.gofs .fn{padding:8px 28px 8px 10px;min-height:58px}
+.gofs h2{margin:14px 0 6px}
+.gofs .note{margin-top:12px;max-width:1200px}
+/* Khalid 2026-12-16: "On GO you should have a command center just like before so i can go back to chart from it" -
+   the site's top bar sat under the full-screen GO, so GO carries its own: brand, back to the chart, home, the side menu,
+   the market tape and the clock, with the X at its right end */
+.gocc{position:sticky;top:0;z-index:7;display:flex;align-items:center;gap:8px;height:48px;padding:0 64px 0 14px;background:#000;border-bottom:1px solid var(--line)}
+.gocc a,.gocc button{font:700 11.5px "IBM Plex Mono",monospace;letter-spacing:.08em;text-decoration:none;cursor:pointer}
+.gocc-brand{color:var(--amber);font-size:13px!important;margin-right:4px;white-space:nowrap}
+.gocc-b{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;background:#000;color:var(--fg);border:1px solid var(--line);border-radius:4px;white-space:nowrap}
+.gocc-b:hover,.gocc-b:focus-visible{border-color:var(--amber);color:var(--amber);outline:0}
+#gocc-chart{color:#000;background:var(--amber);border-color:var(--amber)}
+#gocc-chart:hover,#gocc-chart:focus-visible{background:#000;color:var(--amber)}
+.gocc-tape{flex:1;min-width:0;overflow:hidden;white-space:nowrap;color:var(--mut);font:11px "IBM Plex Mono",monospace}
+.gocc-clock{flex:0 0 auto;color:var(--mut);font:11px "IBM Plex Mono",monospace;white-space:nowrap}
+.gofs #go-x{top:4px;right:12px}
+.gofs .top{top:48px}
+.gofs h2,.gofs .grp{scroll-margin-top:170px}
+html.go-framed .gocc{display:none}
+html.go-framed .gofs .top{top:0}
+.jhnav-drawer,.jhnav-backdrop{z-index:2147480003!important}
+@media (max-width:640px){.gofs .wrap{padding:6px 6px 20px}.gocc{padding:0 52px 0 6px;gap:6px}.gocc-brand,.gocc-tape,.gocc-clock,#gocc-home{display:none}.gocc-b{padding:0 10px}.gofs .grid{gap:5px}.gofs .fn{padding:7px 26px 7px 8px;min-height:54px}}
 </style>
 </head>
 <body>
 <!-- Khalid 2026-12-16: "the Go engine should always open full screen and have the mark to close it" -->
 <button type="button" id="go-x" aria-label="Close GO" title="Close GO (Esc)">&times;</button>
 <div class="gofs" id="gofs">
+<header class="gocc" id="gocc" aria-label="Command center">
+  <a class="gocc-brand" href="/" title="JustHodl home">JUSTHODL&middot;AI</a>
+  <button type="button" class="gocc-b" id="gocc-chart" title="Back to the chart">&#9664; Chart</button>
+  <a class="gocc-b" id="gocc-home" href="/">Home</a>
+  <button type="button" class="gocc-b" id="gocc-menu" title="Open the side menu">&#9776; Menu</button>
+  <div class="gocc-tape" id="gocc-tape"></div>
+  <span class="gocc-clock" id="gocc-clock"></span>
+</header>
 <div class="wrap">
   <h1>GO</h1>
   <p class="sub">Every JustHodl engine by command. Type a command such as <b>REPO</b>, <b>LEAD</b> or <b>HM</b>, or a ticker with a function such as <b>AAPL DES</b>, then GO. Words filter the board as you type. The same commands work in the chart's command bar and in the desktop app. Nothing here is a live Bloomberg feed; it is the same warehouse the rest of the site reads.</p>
@@ -317,6 +352,34 @@ html.go-framed .gofs .wrap{padding-right:18px}
     if (back && history.length > 1) history.back(); else location.href = "/";
   }
   window.jhCloseGo = closeGo;
+  /* command center bar (Khalid 2026-12-16): back to the chart, the side menu, tape and clock */
+  function backToChart() {
+    if (framed) { closeGo(); return; }
+    var fromChart = false;
+    try { var r = new URL(document.referrer); fromChart = r.origin === location.origin && /^\/chart(-pro)?(\.html)?$/.test(r.pathname); } catch (e) {}
+    if (fromChart && history.length > 1) history.back(); else location.href = "/chart.html";
+  }
+  window.jhGoBackToChart = backToChart;
+  document.getElementById("gocc-chart").onclick = backToChart;
+  var menuBtn = document.getElementById("gocc-menu");
+  function sideHandle() { return document.querySelector(".jhnav-handle"); }
+  menuBtn.onclick = function () { var h = sideHandle(); if (h) h.click(); };
+  if (window.jhDesktop) menuBtn.style.display = "none";
+  else setTimeout(function () { if (!sideHandle()) menuBtn.style.display = "none"; }, 2500);
+  if (!framed) {
+    var ck = document.getElementById("gocc-clock");
+    var tick = function () { try { ck.textContent = new Date().toLocaleTimeString("en-US", { hour12: false, timeZone: "America/New_York" }) + " ET"; } catch (e) {} };
+    tick(); setInterval(tick, 1000);
+    var tapeReady = window.JHMarketTape ? Promise.resolve() : new Promise(function (ok, bad) {
+      var sc = document.createElement("script"); sc.src = "/jh-market-tape.js?v=f32262fc"; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc);
+    });
+    var tape = function () {
+      Promise.all([tapeReady, fetch("/data/market-tape.json?t=" + Date.now(), { cache: "no-store" }).then(function (r) { if (!r.ok) throw 0; return r.json(); })])
+        .then(function (v) { var tp = document.getElementById("gocc-tape"); if (tp && window.JHMarketTape) window.JHMarketTape.render(document, tp, v[1]); })
+        .catch(function () {});
+    };
+    tape(); setInterval(tape, 300000);
+  }
   /* Recent commands and pages, newest first (kept in this browser by jh-chart-bbgo.js and jh-go-keys.js) */
   var recentBox = document.getElementById("recent");
   function paintRecent() {

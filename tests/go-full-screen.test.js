@@ -192,3 +192,23 @@ test('GO page shows Recent commands and pages; GO commands are remembered when t
   assert.match(js, /gk\.src = "\/jh-go-keys\.js\?v=20261216"/);
   assert.match(read('jh-nav-drawer.js'), /gk\.src = "\/jh-go-keys\.js\?v=20261216"/);
 });
+
+test("GO uses the whole page width when full screen (Khalid 2026-12-16: too much space at the margins)", () => {
+  const html = require("fs").readFileSync(require("path").join(__dirname, "..", "bb-go.html"), "utf8");
+  assert.match(html, /\.gofs \.wrap\{max-width:none;padding:8px 14px 24px\}/);
+  assert.match(html, /\.gofs \.top\{padding:6px 0 5px\}/);
+  assert.doesNotMatch(html, /\.gofs \.wrap\{padding-right:64px\}/);
+});
+
+test("GO keeps a command center bar with a way back to the chart (Khalid 2026-12-16)", () => {
+  const fs = require("fs"), path = require("path");
+  const html = fs.readFileSync(path.join(__dirname, "..", "bb-go.html"), "utf8");
+  assert.match(html, /<header class="gocc" id="gocc" aria-label="Command center">/);
+  assert.match(html, /id="gocc-chart"[^>]*>&#9664; Chart</);
+  assert.match(html, /id="gocc-menu"/);
+  assert.match(html, /location\.href = "\/chart\.html"/);
+  assert.match(html, /html\.go-framed \.gocc\{display:none\}/);
+  const js = fs.readFileSync(path.join(__dirname, "..", "jh-chart-bbgo.js"), "utf8");
+  assert.match(js, /id=wsgob title='Back to the chart'/);
+  assert.match(js, /getElementById\("wsgob"\); if \(gob\) gob\.onclick = shut/);
+});

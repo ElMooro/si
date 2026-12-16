@@ -520,7 +520,10 @@
       "#ws-overlay.on[data-full=go] .wshd span{color:#f6ae2d;letter-spacing:.08em;font-weight:800}" +
       "#ws-overlay.on[data-full=go] .wshd .x{width:40px!important;height:40px!important;font-size:28px!important;line-height:1!important;color:#f6ae2d!important;background:#000!important;border:1px solid #f6ae2d!important;border-radius:6px!important;cursor:pointer;padding:0 0 3px!important}" +
       "#ws-overlay.on[data-full=go] .wshd .x:hover{background:#f6ae2d!important;color:#000!important}" +
-      "#ws-overlay.on[data-full=go] iframe{background:#0b0c0e!important}";
+      "#ws-overlay.on[data-full=go] iframe{background:#0b0c0e!important}" +
+      /* Khalid 2026-12-16: a clear way back to the chart from GO, beside the X */
+      "#ws-overlay.on[data-full=go] .wshd .gob{height:32px;padding:0 12px;background:#f6ae2d;color:#000;border:1px solid #f6ae2d;border-radius:4px;font:700 11.5px 'IBM Plex Mono',monospace;letter-spacing:.08em;cursor:pointer}" +
+      "#ws-overlay.on[data-full=go] .wshd .gob:hover{background:#000;color:#f6ae2d}";
     (document.head || document.documentElement).appendChild(st);
   }
   function openGoFull() {
@@ -529,7 +532,7 @@
     goStyle();
     ov.className = "on";
     ov.setAttribute("data-full", "go");
-    ov.innerHTML = "<div class=wsbox><div class=wshd><span>GO</span><a href='/bb-go.html' target=_blank rel=noopener>Open page ↗</a>" +
+    ov.innerHTML = "<div class=wsbox><div class=wshd><button type=button class=gob id=wsgob title='Back to the chart'>\u25C0 Chart</button><span>GO</span><a href='/bb-go.html' target=_blank rel=noopener>Open page ↗</a>" +
       "<button type=button class=x id=wsx aria-label='Close GO' title='Close GO (Esc)'>×</button></div>" +
       "<iframe src='/bb-go.html' title='GO'></iframe></div>";
     var shut = function () {
@@ -539,6 +542,7 @@
     };
     var onKey = function (e) { if (e.key === "Escape" && ov.getAttribute("data-full") === "go") { e.preventDefault(); shut(); } };
     document.getElementById("wsx").onclick = shut;
+    var gob = document.getElementById("wsgob"); if (gob) gob.onclick = shut;
     ov.onclick = null;
     document.addEventListener("keydown", onKey, true);
     fullView(true);

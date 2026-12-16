@@ -202,9 +202,10 @@ try {
   {
     const winW = await shell.evaluate(() => window.innerWidth);
     await shell.click('#go-item');
-    const go = await until(() => chartJs("(function(){var o=document.getElementById('ws-overlay');if(!o||o.className!=='on'||o.getAttribute('data-full')!=='go')return '';var x=document.getElementById('wsx');var f=o.querySelector('iframe');var d=null;try{d=f&&f.contentDocument}catch(e){}var h1=d&&d.querySelector('h1');if(!h1)return '';return JSON.stringify({w:window.innerWidth,title:(o.querySelector('.wshd span')||{}).textContent,x:x?x.getBoundingClientRect().width:0,h1:h1.textContent,bloomberg:/Bloomberg/.test(d.title+' '+o.textContent),recent:!!d.getElementById('recent')})})()"), 90000, 1000);
+    const go = await until(() => chartJs("(function(){var o=document.getElementById('ws-overlay');if(!o||o.className!=='on'||o.getAttribute('data-full')!=='go')return '';var x=document.getElementById('wsx');var f=o.querySelector('iframe');var d=null;try{d=f&&f.contentDocument}catch(e){}var h1=d&&d.querySelector('h1');if(!h1)return '';return JSON.stringify({w:window.innerWidth,title:(o.querySelector('.wshd span')||{}).textContent,x:x?x.getBoundingClientRect().width:0,h1:h1.textContent,bloomberg:/Bloomberg/.test(d.title+' '+o.textContent),recent:!!d.getElementById('recent'),gob:!!document.getElementById('wsgob'),fw:f.clientWidth,wrapW:Math.round((d.querySelector('.wrap')||{getBoundingClientRect:function(){return {width:0}}}).getBoundingClientRect().width)})})()"), 90000, 1000);
     const gv = go ? JSON.parse(go) : null;
     check('GO opens full screen over the whole app window with a large X', !!gv && gv.w >= winW - 4 && gv.title === 'GO' && gv.h1 === 'GO' && !gv.bloomberg && gv.x >= 36 && gv.recent, { winW, go: gv });
+    check('GO fills the window edge to edge and has a Chart button to go back (Khalid 2026-12-16)', !!gv && gv.gob && gv.wrapW >= gv.fw - 40, gv && { gob: gv.gob, fw: gv.fw, wrapW: gv.wrapW });
     const goLabel = await shell.evaluate(() => (document.getElementById('go-item') || {}).textContent || '');
     check('the app calls it GO, not Bloomberg GO', /GO/.test(goLabel) && !/Bloomberg/.test(goLabel), goLabel);
     await sleep(3000);
