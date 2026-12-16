@@ -39,6 +39,7 @@
       "items": [
         "desk:heat|Universe heatmap",
         "page:/market-map.html|S&P 500 market map",
+        "page:/asset-performance.html|Asset performance: every asset class, day to year",
         "page:/industry-leaders-map.html|Industry leaders map",
         "page:/momentum-map.html|Momentum map",
         "page:/money-flow-map.html|Money flow map",

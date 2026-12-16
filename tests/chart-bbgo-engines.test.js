@@ -28,7 +28,7 @@ function load(withWorkspace) {
 
 const NAMED = {
   REPO: '/repo.html', LEAD: '/leaders.html', SPXD: '/sp500.html', HM: '/universe-heatmap.html',
-  SPMAP: '/market-map.html', ILMAP: '/industry-leaders-map.html', MOMAP: '/momentum-map.html', MFMAP: '/money-flow-map.html',
+  APMAP: '/asset-performance.html', SPMAP: '/market-map.html', ILMAP: '/industry-leaders-map.html', MOMAP: '/momentum-map.html', MFMAP: '/money-flow-map.html',
   SMFP: '/smart-money-footprints.html', LIQD: '/liquidity.html', PLMB: '/plumbing.html', CRSC: '/crisis-score.html',
   ALBD: '/alarm-board.html', TBUY: '/treasury-buyers.html', INDC: '/industry-cycle.html', UNEM: '/unemployment.html',
   WSCL: '/wyckoff-desk.html?tab=sc', RTAT: '/retail-flow.html', RTMAP: '/retail-flow.html#s-heat', RTCAP: '/retail-flow.html#s-capitulation', CARRY: '/carry-trade.html', CYMAP: '/carry-trade.html#s-heat', UNWND: '/carry-trade.html#s-unwind', FORT: '/fortress.html', KATL: '/katlin.html', CRYP: '/crypto/',
