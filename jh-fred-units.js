@@ -151,6 +151,23 @@
     return dayFromYmd(a.y, 1, 1);
   }
 
+  /* first day of the period labelled `label` */
+  function periodStart(label, freq) {
+    var f = FREQS[freq];
+    if (f[1] === 3) return label - 6;
+    if (f[1] === 4) return label - 13;
+    return label;
+  }
+  var KEEP_COVER = 0.56;
+  function periodKept(g, freq, nat, firstDay, which) {
+    var start = periodStart(g.lab, freq), end = periodEnd(g.lab, freq);
+    var full = which === "last" ? g.lastDay >= nativeFloor(end, nat, firstDay) : g.firstDay <= start || (nat && /^(m|q|sa|a)$/.test(nat.id) && g.firstDay === start);
+    if (full) return true;
+    if (!nat || /^(m|q|sa|a)$/.test(nat.id)) return false;
+    var step = nat.id === "w" ? 7 : nat.id === "bw" ? 14 : 1;
+    return g.days * step / (end - start + 1) >= KEEP_COVER;
+  }
+
   /* ---------- 1. frequency aggregation ---------- */
   function aggregate(points, freq, method, opts) {
     opts = opts || {};
@@ -161,14 +178,20 @@
     for (i = 0; i < pts.length; i++) {
       var day = dayOf(pts[i].time); if (!isFinite(day)) continue;
       var lab = periodOf(day, freq, opts.anchor);
-      if (!cur || cur.lab !== lab) { cur = { lab: lab, sum: 0, n: 0, last: null, lastDay: day }; groups.push(cur); }
+      if (!cur || cur.lab !== lab) { cur = { lab: lab, sum: 0, n: 0, last: null, firstDay: day, lastDay: day, days: 0 }; groups.push(cur); }
+      if (day !== cur.lastDay || !cur.n) cur.days++;
       cur.sum += pts[i].value; cur.n++; cur.last = pts[i].value; cur.lastDay = day;
     }
     var dropped = 0;
     if (opts.partial !== "keep" && groups.length) {
-      // the last period counts only once its last native observation is in (FRED does not publish a period still filling)
-      var g = groups[groups.length - 1], end = periodEnd(g.lab, freq), firstDay = dayOf(pts[0].time);
-      if (g.lastDay < nativeFloor(end, nat, firstDay)) { groups.pop(); dropped = 1; }
+      // FRED leaves out a first or last period that is only partly filled (ops 8114 + 8115, Dec 16 2026, against FRED's own output):
+      // a daily or weekly series keeps it when its observations cover at least 56% of the period's calendar days (DGS10 Q4 with 50
+      // values in 92 days dropped, SP500 with 53 kept, CBBTCUSD's week with 4 of 7 days kept, WALCL's quarter with 10 of 13 weeks
+      // kept, its month with 2 weeks dropped); a monthly or quarterly series keeps only a complete period (CPI's 11 of 12 months
+      // still dropped).
+      var firstDay = dayOf(pts[0].time), last = groups[groups.length - 1];
+      if (!periodKept(last, freq, nat, firstDay, "last")) { groups.pop(); dropped++; }
+      if (groups.length && !periodKept(groups[0], freq, nat, firstDay, "first")) { groups.shift(); dropped++; }
     }
     var out = groups.map(function (g) {
       var v = method === "sum" ? g.sum : method === "eop" ? g.last : g.sum / g.n;

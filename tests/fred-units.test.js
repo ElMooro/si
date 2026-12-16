@@ -57,11 +57,33 @@ test('frequency is rolled up first (average, sum, end of period), then the unit,
   const sum = F.compute(pts(rows), { freq: 'm', method: 'sum' }).points;
   assert.equal(sum[0].value, 22); // 22 weekdays in January 2026
   const wk = F.compute(pts(rows), { freq: 'wef', method: 'eop' }).points;
-  assert.equal(wk[0].time, '2026-01-02'); // weeks end on Friday and carry that date
+  assert.equal(wk[0].time, '2026-01-09'); // weeks end on Friday and carry that date; the 2-day week ending Jan 2 is too thin, as on FRED
   const yoy = F.compute(pts(rows), { unit: 'pch', freq: 'm' }).points;
   assert.equal(yoy[0].time, '2026-02-01'); assert.ok(near(yoy[0].value, 100, 9)); // January 1 -> February 2: +100%
   assert.equal(F.compute(pts(rows), { freq: 'm' }).n, 12);
   assert.equal(F.compute(pts(rows), { freq: 'q' }).points[0].time, '2026-01-01');
+});
+
+test('a first or last period still filling is kept or left out as FRED does (ops 8115)', () => {
+  const hol = new Set(['2026-07-03', '2026-09-07', '2026-10-12', '2026-11-11', '2026-11-26']);
+  const biz = (from, to, skip) => { const r = []; for (let d = Date.parse(from); d <= Date.parse(to); d += 864e5) { const w = new Date(d).getUTCDay(); const t = new Date(d).toISOString().slice(0, 10); if (w === 0 || w === 6 || (skip && skip.has(t))) continue; r.push({ time: t, value: 1 }); } return r; };
+  const lastOf = (p, f) => { const o = F.compute(p, { freq: f }).points; return o[o.length - 1].time; };
+  // DGS10, data through Mon Dec 14 2026: December, Q4 and the week to Dec 18 left out; H2 and the year kept
+  const dgs = biz('2025-01-01', '2026-12-14', hol);
+  assert.deepEqual(['wef', 'm', 'q', 'sa', 'a'].map((f) => lastOf(dgs, f)), ['2026-12-11', '2026-11-01', '2026-07-01', '2026-07-01', '2026-01-01']);
+  // SP500 through Tue Dec 15: Q4 kept
+  assert.equal(lastOf(biz('2025-01-01', '2026-12-15', new Set(['2026-11-26'])), 'q'), '2026-10-01');
+  // a 7-day series through Dec 15: the 4-day week kept, the half month left out
+  const btc = []; for (let d = Date.parse('2025-01-01'); d <= Date.parse('2026-12-15'); d += 864e5) btc.push({ time: new Date(d).toISOString().slice(0, 10), value: 1 });
+  assert.deepEqual(['wef', 'm', 'q'].map((f) => lastOf(btc, f)), ['2026-12-18', '2026-11-01', '2026-10-01']);
+  // WALCL from Wed Dec 18 2002 to Dec 9 2026: 2002's thin periods and December 2026 left out, Q4 2026 kept
+  const w = []; for (let d = Date.parse('2002-12-18'); d <= Date.parse('2026-12-09'); d += 7 * 864e5) w.push({ time: new Date(d).toISOString().slice(0, 10), value: 1 });
+  for (const f of ['m', 'q', 'sa', 'a']) assert.equal(F.compute(w, { freq: f }).points[0].time.slice(0, 4), '2003', f);
+  assert.deepEqual(['m', 'q'].map((f) => lastOf(w, f)), ['2026-11-01', '2026-10-01']);
+  // CPI through November: Q4, H2 and 2026 all left out until complete
+  const cpi = []; for (let y = 2020; y <= 2026; y++) for (let m = 1; m <= 12; m++) if (!(y === 2026 && m === 12)) cpi.push({ time: y + '-' + String(m).padStart(2, '0') + '-01', value: 1 });
+  assert.deepEqual(['q', 'sa', 'a'].map((f) => lastOf(cpi, f)), ['2026-07-01', '2026-01-01', '2025-01-01']);
+  assert.equal(F.compute(btc, { freq: 'm', partial: 'keep' }).points.slice(-1)[0].time, '2026-12-01');
 });
 
 test('only lower frequencies are offered, as on FRED', () => {

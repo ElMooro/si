@@ -336,7 +336,7 @@
   function loadUnits(cb) {
     if (U()) return cb();
     var s = D.querySelector("script[src*='jh-fred-units']");
-    if (!s) { s = D.createElement("script"); s.src = "/jh-fred-units.js?v=20261216a"; (D.head || D.documentElement).appendChild(s); }
+    if (!s) { s = D.createElement("script"); s.src = "/jh-fred-units.js?v=20261216b"; (D.head || D.documentElement).appendChild(s); }
     s.addEventListener("load", function () { cb(); });
     var n = 0, iv = setInterval(function () { if (U() || ++n > 100) { clearInterval(iv); if (U()) cb(); } }, 100);
   }
