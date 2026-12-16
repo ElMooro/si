@@ -23,7 +23,7 @@
   else root.JHLiqVisuals = api;
 }(typeof self !== "undefined" ? self : this, function () {
   "use strict";
-  var VERSION = "1.0.0";
+  var VERSION = "1.0.1";
   var DOC = "/data/liquidity-history.json";
   var GREEN = "#39ff14", RED = "#ff1744", AMBER = "#ffb300", BLUE = "#4fc3f7", PURPLE = "#b388ff", GREY = "#8a94a6", WHITE = "#e6edf3";
   var LEGS = [
@@ -195,9 +195,9 @@
     return {
       backgroundColor: "transparent", animation: false,
       textStyle: { color: WHITE, fontFamily: "system-ui, sans-serif" },
-      grid: { left: compact ? 46 : 64, right: compact ? 46 : 70, top: 34, bottom: 52, containLabel: false },
+      grid: { left: compact ? 46 : 64, right: compact ? 46 : 70, top: 48, bottom: 52, containLabel: false },
       tooltip: { trigger: "axis", backgroundColor: "#0b0f14", borderColor: "#2a3442", textStyle: { color: WHITE, fontSize: 12 }, axisPointer: { type: "line", lineStyle: { color: "#556" } } },
-      legend: { top: 4, left: 0, textStyle: { color: GREY, fontSize: 11 }, itemWidth: 14, itemHeight: 8, type: "scroll" },
+      legend: { top: 2, left: 0, textStyle: { color: GREY, fontSize: 11 }, itemWidth: 14, itemHeight: 8, type: "scroll" },
       dataZoom: [{ type: "inside" }, { type: "slider", height: 18, bottom: 6, borderColor: "#222", backgroundColor: "#050505", fillerColor: "rgba(79,195,247,0.12)", textStyle: { color: GREY, fontSize: 10 }, dataBackground: { lineStyle: { color: "#333" }, areaStyle: { color: "#111" } } }],
       xAxis: { type: "time", axisLine: { lineStyle: { color: "#333" } }, axisLabel: { color: GREY, hideOverlap: true }, splitLine: { show: false } }
     };
@@ -208,7 +208,7 @@
     return a;
   }
   function fmtBn(v) { return Math.abs(v) >= 1000 ? "$" + (v / 1000).toFixed(1) + "T" : "$" + Math.round(v) + "bn"; }
-  function fmtPct(v) { return v.toFixed(0) + "%"; }
+  function fmtPct(v) { return (Math.abs(v) < 10 && Math.round(v) !== v ? v.toFixed(1) : v.toFixed(0)) + "%"; }
   function fmtBig(v) { return v >= 10000 ? (v / 1000).toFixed(0) + "k" : Math.round(v); }
 
   function rangeStart(lastIso, years) {
@@ -244,6 +244,7 @@
       axes.push(yAx("Bitcoin %", "right", fmtPct, { splitLine: { show: false }, show: !!st.btc }));
     }
     o.yAxis = axes;
+    if (view === "value" && st.btc && st.spx && !compact) o.grid.right = 124;
     o.series = series;
     o.tooltip.valueFormatter = function (v) { return v == null ? "n/a" : view === "value" ? (Math.abs(v) > 50000 ? comma(v, 0) : comma(v, v < 100 ? 2 : 0)) : pc(v, 1); };
     if (view !== "value") series[0].markLine = { silent: true, symbol: "none", lineStyle: { color: "#444", type: "solid" }, label: { show: false }, data: [{ yAxis: 0 }] };
@@ -290,7 +291,7 @@
     var span = st.horizon || "fwd_13w";
     var cats = ["Draining", "Flat", "Rising"], gk = ["draining", "flat", "rising"];
     o.xAxis = { type: "category", data: cats, axisLabel: { color: WHITE }, axisLine: { lineStyle: { color: "#333" } } };
-    o.yAxis = [yAx("avg % after", "left", fmtPct), yAx("Bitcoin %", "right", fmtPct, { splitLine: { show: false } })];
+    o.yAxis = [yAx("avg % after", "left", fmtPct, { scale: false }), yAx("Bitcoin %", "right", fmtPct, { splitLine: { show: false }, scale: false })];
     o.tooltip = { trigger: "axis", backgroundColor: "#0b0f14", borderColor: "#2a3442", textStyle: { color: WHITE, fontSize: 12 },
       formatter: function (ps) {
         return ps.map(function (p) {
@@ -363,7 +364,8 @@
     ".lqv-heat th{color:#8a94a6;font-weight:600;text-align:center;padding:4px;font-family:system-ui,sans-serif}",
     ".lqv-heat th:first-child{text-align:left}",
     ".lqv-heat td{text-align:center;padding:6px 4px;color:#fff;border-radius:3px;white-space:nowrap}",
-    ".lqv-heat td.lqv-hl{text-align:left;background:#0b0f14;font-family:system-ui,sans-serif;white-space:normal;min-width:150px}",
+    ".lqv-heat td.lqv-hl{text-align:left;background:#0b0f14;font-family:system-ui,sans-serif;white-space:normal;min-width:150px;position:sticky;left:0;z-index:1}",
+    ".lqv-heat th:first-child{position:sticky;left:0;z-index:1;background:#000}",
     ".lqv-heat td.lqv-lv{background:#0b0f14;color:#d0d7de}",
     ".lqv-heat td.lqv-na{background:#0b0f14;color:#444}",
     ".lqv-heat tr[data-key=net] td.lqv-hl{color:#39ff14;font-weight:700}",
