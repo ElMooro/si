@@ -15,7 +15,7 @@ stays null and the page says so.
   data/commodity-map.json  the commodity desk's futures (justhodl-commodity-monitor, daily): size = CFTC open interest
                            in dollars (latest weekly report), colour = the desk's returns; today's move from FMP's live
                            commodity quotes when they are newer than the desk's close.
-  data/crypto-map.json     the largest coins by market value from the CoinMarketCap listing the provider bank keeps
+  data/crypto-map.json     the largest coins by CoinMarketCap rank, sized by market value, from the listing the provider bank keeps
                            (daily, no new CMC calls); stablecoins and wrapped copies left out. Today's move and value
                            from FMP's live crypto quotes when present, else CMC's 24h figures.
 """
@@ -26,7 +26,7 @@ import json
 from datetime import datetime, timedelta, timezone
 
 BUCKET = "justhodl-dashboard-live"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 SM_ETFS_KEY = "data/smart-money-footprints/etfs.json"
 COMMOD_KEY = "data/commodity-monitor.json"
 CMC_PREFIX = "data/warm/provider-bank/cmc/listings-latest/daily/"
@@ -47,15 +47,16 @@ STABLE_TAGS = {"stablecoin", "fiat-stablecoin", "asset-backed-stablecoin", "algo
 WRAPPED_TAGS = {"wrapped-tokens", "liquid-staking-derivatives", "bridged-tokens", "tokenized-gold"}
 CRYPTO_GROUPS = [   # first match wins; order = how the page lists them
     ("Bitcoin", {"__btc__"}),
-    ("Smart-contract chains", {"layer-1", "smart-contracts"}),
     ("Exchange tokens", {"centralized-exchange", "cex", "exchange-based-tokens", "centralized-exchange-token-cex"}),
+    ("Memes", {"memes", "doggone-doggerel", "meme"}),
+    ("Privacy coins", {"privacy"}),
+    ("Layer 1 chains", {"layer-1", "smart-contracts"}),
     ("Layer 2 & scaling", {"layer-2", "scaling", "rollups", "zero-knowledge-proofs"}),
     ("Payments", {"payments", "medium-of-exchange", "store-of-value"}),
     ("DeFi", {"defi", "decentralized-exchange-dex-token", "yield-farming", "lending-borowing", "dex",
               "derivatives", "oracles"}),
     ("AI & data", {"ai-big-data", "ai-agents", "artificial-intelligence", "generative-ai", "depin", "storage",
                    "filesharing", "distributed-computing"}),
-    ("Memes", {"memes", "doggone-doggerel", "meme"}),
     ("Gaming & metaverse", {"gaming", "metaverse", "play-to-earn", "collectibles-nfts"}),
 ]
 
@@ -346,7 +347,9 @@ def build_crypto(s3, jget, fmp_key):
         if not isinstance(mc, (int, float)) or mc <= 0:
             continue
         coins.append((r, q, tags))
-    coins.sort(key=lambda x: -x[1]["market_cap"])
+    # CMC's own rank, not the raw market value: a thinly traded coin can show a large value on supply CMC has not
+    # checked (a rank-201 coin showed $10B on 2026-12-15). The tiles are still sized by market value.
+    coins.sort(key=lambda x: (x[0].get("cmc_rank") or 10 ** 9))
     coins = coins[:N_COINS]
     live = {}
     if fmp_key:
@@ -376,8 +379,9 @@ def build_crypto(s3, jget, fmp_key):
     src = [{"name": "Coins, market value and returns: CoinMarketCap listing (provider bank, daily)",
             "doc": key, "written": written},
            {"name": "Today's move: FMP live crypto quotes", "n": n_live}]
-    return _doc("crypto", "Crypto market map", "Market value", tiles, written[:10] if written else None, n_live > 0,
-                f"The {N_COINS} largest coins by market value (stablecoins and wrapped or staked copies left out). "
+    as_of = datetime.now(timezone.utc).date().isoformat() if n_live else (written[:10] if written else None)
+    return _doc("crypto", "Crypto market map", "Market value", tiles, as_of, n_live > 0,
+                f"The {N_COINS} largest coins by CoinMarketCap rank (stablecoins and wrapped or staked copies left out). "
                 "Tile area = market value; colour = % change over the chosen window (1D = last 24 hours; CMC gives "
                 "no 6-month or 1-year change, so those windows are blank). Live price and 24h move from FMP's crypto "
                 "quotes when they agree with CMC's price within 15%. Grouped by CMC's own tags.",

@@ -96,7 +96,7 @@ def test_four_maps_written_from_existing_documents():
     assert com["tiles"][1]["no_oi"] and com["tiles"][0]["sz"] == 1.5e11
     cr = s3.put["data/crypto-map.json"]
     assert [t["t"] for t in cr["tiles"]] == ["BTC", "ETH", "DOGE"]                  # stable + wrapped left out
-    assert cr["tiles"][0]["g"] == "Bitcoin" and cr["tiles"][1]["g"] == "Smart-contract chains"
+    assert cr["tiles"][0]["g"] == "Bitcoin" and cr["tiles"][1]["g"] == "Layer 1 chains"
     assert cr["tiles"][2]["g"] == "Memes" and cr["tiles"][0]["c"] == 1.5
 
 
@@ -157,3 +157,12 @@ def test_pages():
         assert f'href="/{kind}-map.html"' in mm
     js = (ROOT / "jh-asset-map.js").read_text()
     assert "data/' + KIND + '-map.json" in js
+
+
+def test_crypto_picks_by_cmc_rank_not_raw_value():
+    m, s3 = _mod(), _s3()
+    m.N_COINS = 2
+    CMC2 = {"data": CMC["data"] + [_coin(201, "ODD", 3e12, ["defi"], -18.0)]}
+    s3.objs[_cmc_key()] = gzip.compress(json.dumps(CMC2).encode())
+    m.build_all(s3, RINGS, {}, None, "2026-12-15", lambda url, timeout=0: [], None)
+    assert [t["t"] for t in s3.put["data/crypto-map.json"]["tiles"]] == ["BTC", "ETH"]
