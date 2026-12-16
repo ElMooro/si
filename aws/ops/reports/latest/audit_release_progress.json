@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-16T16:41:56.210447+00:00",
+  "observed_at": "2026-12-16T16:42:24.674429+00:00",
   "runs": [
     {
       "id": 49848505787,
@@ -310,81 +310,81 @@
             {
               "number": 14,
               "name": "Assemble lean site artifact",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-16T16:39:24Z",
-              "completed_at": null
+              "completed_at": "2026-12-16T16:42:08Z"
             },
             {
               "number": 15,
               "name": "Build standalone workspace engines from chart-pro (universe-heatmap.html, macro-economic-data.html, assets/jh-workspaces.*)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T16:42:08Z",
+              "completed_at": "2026-12-16T16:42:08Z"
             },
             {
               "number": 16,
               "name": "Bake section numbers into every page + ship home layout/registry (ops 5200)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T16:42:08Z",
+              "completed_at": "2026-12-16T16:42:08Z"
             },
             {
               "number": 17,
               "name": "Preserve homepage source (offline; no market snapshot)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T16:42:08Z",
+              "completed_at": "2026-12-16T16:42:08Z"
             },
             {
               "number": 18,
               "name": "CI gate \u2014 template leaks + dead-paint ratchet",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T16:42:08Z",
+              "completed_at": "2026-12-16T16:42:08Z"
             },
             {
               "number": 19,
               "name": "Bake right-rail source references (offline)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T16:42:08Z",
+              "completed_at": "2026-12-16T16:42:09Z"
             },
             {
               "number": 20,
               "name": "Bake engine directory (source references; availability unchecked)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T16:42:09Z",
+              "completed_at": "2026-12-16T16:42:16Z"
             },
             {
               "number": 21,
               "name": "Preserve provider page source (offline; no live inventory snapshot)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T16:42:16Z",
+              "completed_at": "2026-12-16T16:42:17Z"
             },
             {
               "number": 22,
               "name": "Reskin legacy palette -> Amber (all pages; index+screener untouched)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T16:42:17Z",
+              "completed_at": "2026-12-16T16:42:18Z"
             },
             {
               "number": 23,
               "name": "Content-hash stamp ALL shared JS/CSS (html + dynamic in-JS refs)",
-              "status": "pending",
+              "status": "in_progress",
               "conclusion": null,
-              "started_at": null,
+              "started_at": "2026-12-16T16:42:18Z",
               "completed_at": null
             },
             {
