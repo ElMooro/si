@@ -1,0 +1,37 @@
+{
+ "$comment": "Dec 16 18:09 UTC (Khalid: a half circle to draw over a rounding top and see it break down, and indicators named Resistance area and Support area that shade a whole area): the engine gains Rounding top / Rounding bottom / Resistance area / Support area tools (drawn by jh-chart-arcs.js), the two indicators in Levels, and their pattern overlay. Peeled first inside peelTopBand.",
+ "jh-chart-engine.js": {
+  "after": "15fb1a0d8a0e1aad0ec2718eb5efa1f6dbbd4be0a0c7f3e74a81d909894d8ea8",
+  "before": "6d460654b30c2b5e3aa6ab33af87876064ecdb7ab8057e92d41bd37ba5a39546",
+  "pairs": [
+   [
+    "[\"polyline\",\"⌇\",\"Polyline\"],[\"arc\",\"⌒\",\"Arc\"],[\"rtop\",\"◠\",\"Rounding top\"],[\"rbot\",\"◡\",\"Rounding bottom\"],[\"resz\",\"▤\",\"Resistance area\"],[\"supz\",\"▥\",\"Support area\"]]},",
+    "[\"polyline\",\"⌇\",\"Polyline\"],[\"arc\",\"⌒\",\"Arc\"]]},"
+   ],
+   [
+    "if(/^(channel|disjoint|flattop|pitchfork|schiff|triangle|rtop|rbot)$/.test(k)) return 3;",
+    "if(/^(channel|disjoint|flattop|pitchfork|schiff|triangle)$/.test(k)) return 3;"
+   ],
+   [
+    "    {id:\"sr\",n:\"Support & Resistance\",c:\"#f23645\",on:0,k:\"sr\",cat:\"Levels\"},\n    {id:\"resarea\",n:\"Resistance area\",c:\"#ff1744\",on:0,k:\"area\",cat:\"Levels\"},\n    {id:\"suparea\",n:\"Support area\",c:\"#39ff14\",on:0,k:\"area\",cat:\"Levels\"},\n",
+    "    {id:\"sr\",n:\"Support & Resistance\",c:\"#f23645\",on:0,k:\"sr\",cat:\"Levels\"},\n"
+   ],
+   [
+    "      row(\"sr\",\"Support & Resistance\")+\n      row(\"resarea\",\"Resistance area\")+\n      row(\"suparea\",\"Support area\")+\n",
+    "      row(\"sr\",\"Support & Resistance\")+\n"
+   ],
+   [
+    "      else if(k===\"arc\" && pts.length>=2){ var r=Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y); parts.push('<path d=\"M '+(pts[0].x-r)+' '+pts[0].y+' A '+r+' '+r+' 0 0 1 '+(pts[0].x+r)+' '+pts[0].y+'\" fill=\"none\" stroke=\"'+c+'\"/>'); }\n      else if((k===\"rtop\"||k===\"rbot\"||k===\"resz\"||k===\"supz\") && pts.length && window.jhArcDraw) parts.push(window.jhArcDraw(k, pts, d, {w:w,h:h,xy:xy,bars:lastBars}));\n",
+    "      else if(k===\"arc\" && pts.length>=2){ var r=Math.hypot(pts[1].x-pts[0].x,pts[1].y-pts[0].y); parts.push('<path d=\"M '+(pts[0].x-r)+' '+pts[0].y+' A '+r+' '+r+' 0 0 1 '+(pts[0].x+r)+' '+pts[0].y+'\" fill=\"none\" stroke=\"'+c+'\"/>'); }\n"
+   ],
+   [
+    "    var proOn=INDS.some(function(i){ return (i.id===\"xrng\"||i.id===\"anrt\")&&i.on&&!i.hide; });\n    var areaOn=!!window.jhSrAreasSvg && INDS.some(function(i){ return (i.id===\"resarea\"||i.id===\"suparea\")&&i.on&&!i.hide; });\n    if((!packs.length && !ichOn && !sessOn && !gsessOn && !sepOn && !proOn && !areaOn) || !chart || !mainSeries){ svg.innerHTML=\"\"; return; }",
+    "    var proOn=INDS.some(function(i){ return (i.id===\"xrng\"||i.id===\"anrt\")&&i.on&&!i.hide; });\n    if((!packs.length && !ichOn && !sessOn && !gsessOn && !sepOn && !proOn) || !chart || !mainSeries){ svg.innerHTML=\"\"; return; }"
+   ],
+   [
+    "    if(areaOn) parts.push(window.jhSrAreasSvg(lastBars, INDS, {w:w,h:h,xy:xy}));\n    svg.innerHTML=parts.join(\"\");\n  }\n\n  function paintVolTape(){",
+    "    svg.innerHTML=parts.join(\"\");\n  }\n\n  function paintVolTape(){"
+   ]
+  ]
+ }
+}

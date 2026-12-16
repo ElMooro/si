@@ -143,3 +143,13 @@ test('main chart: the default blue a new drawing gets keeps the arc red, a picke
   d.color = '#ab47bc';
   assert.match(W.jhArcDraw('rtop', [], d, { w: 500, h: 400, xy, bars: [] }), /stroke="#ab47bc"/);
 });
+
+test('the byte ledger takes the arc and area edits off first, back to the engine as the top band left it', () => {
+  const crypto = require('node:crypto');
+  const ledger = require('./helpers/chart-macro-line-preservation.cjs');
+  const L = JSON.parse(read('tests/fixtures/chart-arcs/pairs.json'));
+  const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+  const eng = read('jh-chart-engine.js');
+  assert.equal(sha(eng), L['jh-chart-engine.js'].after);
+  assert.equal(sha(ledger.peelChartArcs(eng, 'jh-chart-engine.js')), L['jh-chart-engine.js'].before);
+});
