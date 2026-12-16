@@ -443,6 +443,21 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- earnings beats, misses and runs in a row (Khalid, Dec 16): heat map entry opens the season page with the section drawn, largest company first ----
+  { const href = '/earnings-season.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('Earnings beats and misses heat map is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var E=window.jhEarningsBeats,h=document.getElementById('ebt');if(!E||!h)return '';var c=E.data.companies||[];var cells=h.querySelectorAll('.eb-heat .c').length;var first=h.querySelector('.eb-heat .hl a');h.scrollIntoView();return JSON.stringify({n:c.length,first:first&&first.textContent,top:c[0]&&c[0].t,cells:cells,beating:(E.data.boards.beating||[]).length,missing:(E.data.boards.missing||[]).length,since:E.data.summary.since})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the earnings beats heat map draws in the app, largest company first, runs listed, since 1996', !!v && v.n >= 450 && v.first === v.top && v.cells >= 1000 && v.beating > 0 && v.missing > 0 && v.since === '1996Q1', v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19i-earnings-beats');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- chart tabs: a second ticker in its own tab, layouts, the reversal radar, volume in a change view ----
   await T((t) => t.newChartTab('NVDA'));
   // the chart page can take a while to finish loading on a busy runner; the tab and its label are what count here

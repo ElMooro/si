@@ -14,7 +14,7 @@ from datetime import date, timedelta
 import math
 import statistics
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 SEASON_LAG_DAYS = 67      # report date minus 67 days falls in the quarter that most of the reported months belong to
 FIRST_SEASON = "1996Q1"
 CAP = 100.0               # surprises beyond +-100% are capped before averaging (tiny estimates blow up)

@@ -45,3 +45,12 @@ def test_schedule_matches_the_manifest():
     rows = [x for x in man['schedules'] if x['name'] == sch['schedule_name']]
     assert len(rows) == 1 and rows[0]['expr'] == sch['cron'] and rows[0]['state'] == 'ENABLED'
     assert rows[0]['targets'][0]['arn'].endswith(':function:justhodl-earnings-season')
+
+
+def test_beats_builder_is_pure_and_written():
+    """Khalid, 2026-12-16: flag beats and misses, a heat map, and runs of beats or misses in a row."""
+    pure = text('aws', 'lambdas', 'justhodl-earnings-season', 'source', 'eb_build.py')
+    src = text('aws', 'lambdas', 'justhodl-earnings-season', 'source', 'lambda_function.py')
+    for word in ('urllib', 'boto3', 'os.environ', 'requests'):
+        assert word not in pure, word
+    assert 'BEATS_DOC = "data/earnings-beats.json"' in src and 'put_json(client, BEATS_DOC, beats)' in src

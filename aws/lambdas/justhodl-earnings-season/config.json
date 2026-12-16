@@ -4,7 +4,7 @@
  "timeout": 900,
  "handler": "lambda_function.lambda_handler",
  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
- "description": "S&P 500 earnings season scorecard (data/earnings-season.json): beat rates, surprises, growth, sectors, price reaction, every season since 1996",
+ "description": "S&P 500 earnings season scorecard (data/earnings-season.json) + beats, misses and streaks per company (data/earnings-beats.json), every season since 1996",
  "env": {
   "S3_BUCKET": "justhodl-dashboard-live"
  },

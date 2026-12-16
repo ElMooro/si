@@ -8,6 +8,9 @@ spec = importlib.util.spec_from_file_location("es_build", HERE.parent / "source"
 B = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(B)
 
+sys.path.insert(0, str(HERE.parent / "source"))
+import eb_build as EB  # noqa: E402
+
 FAILS = []
 
 
@@ -104,7 +107,51 @@ def t_build():
     check("first season", doc["seasons"][0]["key"] == "1996Q1")
 
 
-for fn in (t_season, t_membership, t_small, t_build):
+def t_beats():
+    now = {"BIG": {"name": "Big Co", "sector": "Technology", "mc": 3e12}, "MIS": {"name": "Miss Co", "sector": "Energy", "mc": 5e10},
+           "TRN": {"name": "Turn Co", "sector": "Energy", "mc": 2e10}, "BRK": {"name": "Broke Co", "sector": "Utilities", "mc": 1e10}}
+    ch = [{"date": "2024-03-18", "addedTicker": "MIS", "removedTicker": "GONE"}]
+
+    def rows(spec, start=2025):
+        out, y, m = [], 2025, 1
+        dates = ["2025-01-29", "2025-04-29", "2025-07-29", "2025-10-29", "2026-01-29", "2026-04-29", "2026-07-29", "2026-10-29"]
+        for ds, (e, r) in zip(dates[-len(spec):], spec):
+            out.append({"date": ds, "epsActual": 1.0 + e * 0.1, "epsEstimated": 1.0,
+                        "revenueActual": None if r is None else 100.0 + r, "revenueEstimated": None if r is None else 100.0})
+        return out
+    E = {"BIG": rows([(1, 1), (1, 1), (1, 1), (1, 1), (1, -1), (1, 1)]),
+         "MIS": rows([(1, 1), (-1, -1), (-1, -1), (-1, 1)]),
+         "TRN": rows([(-1, 0), (-1, 0), (-1, 0), (1, 1)]),
+         "BRK": rows([(1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (0, None)]),
+         "GONE": [{"date": "2023-10-20", "epsActual": 1.0, "epsEstimated": 0.5, "revenueActual": 5e9, "revenueEstimated": 4e9}]}
+    E["BIG"].append({"date": "2027-01-28", "epsActual": None, "epsEstimated": 1.5})
+    doc = EB.build(now, ch, E, "2026-12-16", min_n=1)
+    c = {r["t"]: r for r in doc["companies"]}
+    check("beats leaders first", [r["t"] for r in doc["companies"]] == ["BIG", "MIS", "TRN", "BRK"])
+    check("beat run", c["BIG"]["eb"] == 6 and c["BIG"]["em"] == 0, (c["BIG"]["eb"], c["BIG"]["em"]))
+    check("both run broken by revenue miss", c["BIG"]["bb"] == 1 and c["BIG"]["rb"] == 1, (c["BIG"]["bb"], c["BIG"]["rb"]))
+    check("miss run", c["MIS"]["em"] == 3 and c["MIS"]["eb"] == 0 and c["MIS"]["rm"] == 0, c["MIS"])
+    check("longest", c["MIS"]["lm"] == 3 and c["BIG"]["lb"] == 6)
+    check("turned", c["TRN"].get("turned") == 3 and c["TRN"]["eb"] == 1, c["TRN"])
+    check("broke on in-line", c["BRK"].get("broke") == 5 and c["BRK"]["eb"] == 0, c["BRK"])
+    check("in-line revenue ends run", c["TRN"]["rb"] == 1 and c["TRN"]["rm"] == 0)
+    check("boards", doc["boards"]["beating"] == ["BIG"] and doc["boards"]["missing"] == ["MIS"]
+          and doc["boards"]["turned"] == ["TRN"] and doc["boards"]["broke"] == ["BRK"], doc["boards"])
+    check("future row ignored", c["BIG"]["last"]["date"] == "2026-10-29")
+    check("cols", len(doc["cols"]) == 40 and doc["cols"][-1] == "2026Q4" and doc["cols"][-2] == "2026Q3")
+    check("heat cell", c["MIS"]["q"][-2] == [-1, -10.0, 1, 1.0], c["MIS"]["q"][-2])
+    check("b4", c["BIG"]["b4"] == 4 and c["BIG"]["b4_prev"] is None and c["MIS"]["b4"] == 1)
+    check("recent flags", doc["flags"]["n"] == 4 and doc["flags"]["beat"] == 2 and doc["flags"]["miss"] == 1 and doc["flags"]["inline"] == 1, doc["flags"])
+    q3 = next(s for s in doc["seasons"] if s["k"] == "2026Q3")
+    check("season shares", q3["n"] == 4 and q3["beat"] == 50.0 and q3["miss"] == 25.0 and q3["run4"] == 25.0 and q3["miss2"] == 25.0, q3)
+    check("season yoy", q3["beat_yoy"] == -50.0 and q3["run4_yoy"] == 25.0, (q3["beat_yoy"], q3["run4_yoy"]))
+    check("sector shares", q3["sectors"]["Energy"] == [2, 50.0, 50.0], q3["sectors"])
+    check("former member while in index", next(s for s in doc["seasons"] if s["k"] == "2023Q3")["n"] == 1)
+    check("summary", doc["summary"]["longest"] == {"t": "BIG", "n": 6} and doc["summary"]["beating"] == 1)
+    check("first season", doc["seasons"][0]["k"] == "1996Q1")
+
+
+for fn in (t_season, t_membership, t_small, t_build, t_beats):
     try:
         fn()
     except Exception as exc:  # noqa: BLE001

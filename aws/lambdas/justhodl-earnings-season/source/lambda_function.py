@@ -24,11 +24,13 @@ import urllib.parse
 import urllib.request
 
 import es_build as B
+import eb_build as EB
 
 ENGINE = "justhodl-earnings-season"
 VERSION = B.VERSION
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/earnings-season.json"
+BEATS_DOC = "data/earnings-beats.json"
 STATE = "data/earnings-season/_state.json"
 BANK = "earnings-season-bank/"
 MARKET_MAP = "data/market-map.json"
@@ -261,10 +263,15 @@ def run(event=None):
         return {"dry": True, "current": doc["current"], "last": {k: last.get(k) for k in ("n", "eps_beat", "rev_beat", "rev_growth")},
                 "coverage": doc["coverage"]}
     put_json(client, DOC, doc)
+    beats = EB.build(members, changes, earnings, today, sectors_extra=sectors)
+    beats.update({"generated_at": generated, "source": SOURCE,
+                  "coverage": {"members_now": len(members), "with_history": beats["summary"]["with_history"]}})
+    put_json(client, BEATS_DOC, beats)
     put_json(client, STATE, {"engine": ENGINE, "version": VERSION, "at": generated, "coverage": doc["coverage"],
                              "elapsed_seconds": doc["elapsed_seconds"]})
     last = doc["last"] or {}
-    return {"ok": True, "current": doc["current"], "seasons": len(doc["seasons"]),
+    return {"ok": True, "current": doc["current"], "seasons": len(doc["seasons"]), "beats": beats["summary"],
+            "beat_flags": beats["flags"],
             "last": {k: last.get(k) for k in ("n", "eps_beat", "rev_beat", "rev_growth")},
             "coverage": doc["coverage"], "elapsed_seconds": doc["elapsed_seconds"]}
 
