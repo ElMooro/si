@@ -1,0 +1,117 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>S&amp;P 500 Earnings Season Scorecard — beats, surprises, growth and sectors since 1996 — JustHodl AI</title>
+<meta name="description" content="How many S&amp;P 500 companies beat earnings and revenue estimates this season and every season since 1996, by how much, how revenue and earnings grew, each sector, how the market treated beats and misses, and who reports next.">
+<meta name="jh-primary-engine" content="justhodl-earnings-season">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>📊</text></svg>">
+<style>
+:root{--bg:#000;--bg1:#0b0c0f;--bg2:#121419;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#646b78;--acc:#5b8cff;--amb:#f5b942;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.es-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:980px;line-height:1.5}
+h2{font-size:16px;margin:26px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+.mut{color:var(--tx3)}a{color:var(--acc)}
+#es-status{font-size:13px;color:var(--tx2);margin:6px 0 10px;line-height:1.5}#es-status b{color:var(--tx)}
+.es-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}
+.es-bar label{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase;margin-right:4px}
+.es-chips{display:flex;flex-wrap:wrap;gap:4px}
+.es-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1);user-select:none}
+.es-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+#es-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:8px 0}
+.es-tile{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.es-tile span{font-family:var(--mono);font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:var(--tx3)}
+.es-tile b{font-size:22px;font-family:var(--mono)}.es-tile em{font-style:normal;font-size:11.5px;color:var(--tx2);line-height:1.35}
+.es-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table.es-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:12px;min-width:100%}
+.es-t th,.es-t td{padding:6px 8px;text-align:center;white-space:nowrap}
+.es-t thead th{font-size:10px;letter-spacing:.4px;color:var(--tx3);text-transform:uppercase;font-weight:600;background:#000;position:sticky;top:0}
+.es-t th.es-h{cursor:pointer}.es-t th.es-h.on{color:var(--acc)}
+.es-t th.es-n{text-align:left;position:sticky;left:0;background:#000;z-index:2;min-width:150px;max-width:260px}
+.es-t th.es-n b{display:block;font-size:12.5px;color:var(--tx);overflow:hidden;text-overflow:ellipsis}.es-t th.es-n b a{color:var(--tx);text-decoration:none}.es-t th.es-n b a:hover{color:var(--acc)}
+.es-t th.es-n span{display:block;font-size:10px;color:var(--tx3);font-weight:400;overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:0;white-space:normal;max-width:260px}
+.es-t td.es-c{border-radius:4px;font-weight:700;min-width:64px;color:#f2f4f7}.es-t td.es-c i{display:block;font-style:normal;font-size:9px;font-weight:400;opacity:.65}
+.es-t tr.bench th.es-n b{color:var(--acc)}.es-t tr.bench td{box-shadow:0 2px 0 rgba(91,140,255,.5)}
+.es-t tr.due{opacity:.62}
+.es-t i.up{font-style:normal;color:#3fc2a5;font-size:10.5px}.es-t i.dn{font-style:normal;color:#ff5c6c;font-size:10.5px}
+.es-t.es-co td{font-size:11.5px}
+.es-note{font-family:var(--mono);font-size:11px;color:var(--tx3);margin:6px 0 0;line-height:1.5}
+.es-svg{width:100%;height:230px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.es-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.es-svg .g{stroke:#1a1d24;stroke-width:1}.es-svg .z{stroke:#5d6472;stroke-width:1.2}
+.es-svg .ln{fill:none;stroke:#e8ebf1;stroke-width:1.6;vector-effect:non-scaling-stroke}.es-svg .tu{fill:#3fc2a5}.es-svg .td{fill:#ff5c6c}.es-svg .tr{fill:var(--amb)}
+.es-lbl{font-family:var(--mono);font-size:11.5px;color:var(--tx2);margin:6px 0 4px}
+#es-coming{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.es-day{background:var(--bg1);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.es-day h3{font-size:13px;margin:0 0 6px}.es-day h3 span{font-family:var(--mono);font-size:10.5px;color:var(--tx3);font-weight:400;margin-left:6px}
+.es-crow{display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:6px;font-family:var(--mono);font-size:11.5px;padding:3px 0;border-bottom:1px solid var(--line)}
+.es-crow a{color:var(--tx);text-decoration:none}.es-crow span{color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.es-crow i{font-style:normal;color:var(--tx2)}
+.es-streaks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.es-st{display:grid;grid-template-columns:56px minmax(0,1fr) 34px;gap:6px;align-items:center;background:var(--bg1);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-family:var(--mono);font-size:11.5px;text-decoration:none;color:var(--tx)}
+.es-st span{color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.es-st i{font-style:normal;text-align:right;font-weight:800;color:#3fc2a5}
+#es-csector,#es-cq{background:var(--bg1);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-family:var(--mono);font-size:12px;max-width:100%}
+#es-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px}
+@media (max-width:700px){.wrap{padding:10px 10px 30px}header.es-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+  h1{font-size:19px}#es-tiles{grid-template-columns:repeat(2,1fr)}.es-tile b{font-size:18px}
+  .es-t th.es-n{min-width:112px;max-width:150px}.es-t th.es-n span{max-width:150px}.es-t td.es-c{min-width:54px}.es-svg{height:180px}}
+</style></head><body>
+<header class="es-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/earnings-season.html" class="on">Earnings season</a><a href="/earnings.html">Earnings desk</a><a href="/earnings-whisper.html">Whisper</a><a href="/market-map.html">S&amp;P 500 map</a></nav></header>
+<div class="wrap">
+<h1>S&amp;P 500 Earnings Season Scorecard</h1>
+<p class="sub">How many S&amp;P 500 companies beat analysts' earnings and revenue estimates this season and in every season since 1996, by how much, how sales and earnings grew on a year, each sector, how the market treated beats and misses, and who reports next. The S&amp;P 500 is the first row of every table and the largest companies come next.</p>
+<div id="es-status">Reading the document…</div>
+<div class="es-bar"><label>Season</label><div class="es-chips" id="es-season"></div></div>
+<div id="es-tiles"></div>
+
+<section id="s-card" data-jh-sec="1">
+  <h2>This season against its own history <span>a year earlier and the 5- and 10-year averages</span></h2>
+  <div class="es-scroll" id="es-card"></div>
+  <p class="es-note" id="es-card-note"></p>
+</section>
+
+<section id="s-history" data-jh-sec="2">
+  <h2>Every season since 1996 <span>pick a measure · change on a year compares each season with the same one a year earlier</span></h2>
+  <div class="es-bar"><div class="es-chips" id="es-hkey"></div></div>
+  <div id="es-hist"></div>
+  <p class="es-note" id="es-hist-note"></p>
+</section>
+
+<section id="s-sectors" data-jh-sec="3">
+  <h2>Sectors, season by season <span>heat map of the last 12 seasons · small number is how many reported · best sector of the newest season first</span></h2>
+  <div class="es-bar"><div class="es-chips" id="es-skey"></div></div>
+  <div class="es-scroll" id="es-sectors"></div>
+</section>
+
+<section id="s-companies" data-jh-sec="4">
+  <h2>Every member this season <span>largest first · click a column to sort · a ticker opens its chart</span></h2>
+  <div class="es-bar"><div class="es-chips" id="es-cfilt"></div><select id="es-csector" aria-label="Sector"></select><input id="es-cq" type="search" placeholder="Ticker or name" aria-label="Find a company"></div>
+  <div class="es-scroll" id="es-companies"></div>
+  <div class="es-bar" id="es-cmore"></div>
+  <p class="es-note" id="es-cnote"></p>
+</section>
+
+<section id="s-coming" data-jh-sec="5">
+  <h2>Reports coming in the next three weeks <span>S&amp;P 500 members by day, largest first, with the earnings estimate</span></h2>
+  <div id="es-coming"></div>
+</section>
+
+<section id="s-streaks" data-jh-sec="6">
+  <h2>Longest beat streaks <span>quarters in a row above the earnings estimate, today's members</span></h2>
+  <div id="es-streaks"></div>
+</section>
+
+<section id="s-years" data-jh-sec="7">
+  <h2>Every year since 1996 <span>average of the year's seasons and the change on a year</span></h2>
+  <div class="es-scroll" id="es-years"></div>
+</section>
+
+<section id="s-method" data-jh-sec="9">
+  <h2>Method and sources</h2>
+  <div id="es-method"></div>
+</section>
+</div>
+<script src="/jh-earnings-season.js?v=20261216"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

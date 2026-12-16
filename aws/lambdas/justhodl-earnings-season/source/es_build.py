@@ -15,7 +15,7 @@ import math
 import statistics
 
 VERSION = "1.0.0"
-SEASON_LAG_DAYS = 72      # report date minus 72 days falls in the quarter that most of the reported months belong to
+SEASON_LAG_DAYS = 67      # report date minus 67 days falls in the quarter that most of the reported months belong to
 FIRST_SEASON = "1996Q1"
 CAP = 100.0               # surprises beyond +-100% are capped before averaging (tiny estimates blow up)
 SECTOR_FROM_FMP = {
@@ -25,7 +25,7 @@ SECTOR_FROM_FMP = {
     "Utilities": "Utilities", "Real Estate": "Real Estate",
 }
 RULES = {
-    "season": "A report belongs to the season of the calendar quarter that holds the date 72 days before it, which matches "
+    "season": "A report belongs to the season of the calendar quarter that holds the date 67 days before it, which matches "
               "the quarter most of the reported months fall in (a December report on a November quarter counts in the "
               "fourth quarter, a January bank report on December counts in the fourth quarter).",
     "members": "Companies count in a season only if they were in the S&P 500 at the season's end (today for a season "

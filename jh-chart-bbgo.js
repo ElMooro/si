@@ -368,6 +368,8 @@
     { id: "EREV", n: "Estimate revisions", g: "Research & fundamentals", href: "/estimate-revisions.html" },
     { id: "ERNB", n: "Earnings desk · beat league, growth calls", g: "Research & fundamentals", href: "/earnings.html" },
     { id: "ERNW", n: "Earnings whisper", g: "Research & fundamentals", href: "/earnings-whisper.html" },
+    { id: "EPSS", n: "Earnings season scorecard · S&P 500 beats, surprises, growth, every season since 1996", g: "Research & fundamentals", href: "/earnings-season.html" },
+    { id: "ESEC", n: "Earnings by sector heat map · beat rates and growth, last 12 seasons", g: "Heat maps", href: "/earnings-season.html#s-sectors" },
     { id: "FFIL", n: "Fund filings · money funds, fund portfolios, lent shares", g: "Research & fundamentals", href: "/fund-filings.html" },
     { id: "PRVM", n: "Private markets · private raises, private credit marks", g: "Research & fundamentals", href: "/private-markets.html" },
     { id: "FILA", n: "Filing activity · SEC filings by kind since 1994", g: "Research & fundamentals", href: "/filing-activity.html" },

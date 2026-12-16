@@ -27,7 +27,7 @@ function load(withWorkspace) {
 }
 
 const NAMED = {
-  REPO: '/repo.html', LEAD: '/leaders.html', SPXD: '/sp500.html', HM: '/universe-heatmap.html',
+  EPSS: '/earnings-season.html', ESEC: '/earnings-season.html#s-sectors', REPO: '/repo.html', LEAD: '/leaders.html', SPXD: '/sp500.html', HM: '/universe-heatmap.html',
   APMAP: '/asset-performance.html', SPMAP: '/market-map.html', ILMAP: '/industry-leaders-map.html', MOMAP: '/momentum-map.html', MFMAP: '/money-flow-map.html',
   SMFP: '/smart-money-footprints.html', LIQD: '/liquidity.html', PLMB: '/plumbing.html', CRSC: '/crisis-score.html',
   ALBD: '/alarm-board.html', TBUY: '/treasury-buyers.html', INDC: '/industry-cycle.html', UNEM: '/unemployment.html',
