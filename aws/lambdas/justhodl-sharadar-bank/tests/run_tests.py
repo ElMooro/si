@@ -15,6 +15,8 @@ import sharadar_bank as B  # noqa: E402
 import sharadar_pit as PIT  # noqa: E402
 import lambda_function as E  # noqa: E402
 
+B._KEY["v"] = ""          # tests never reach Parameter Store or Nasdaq
+
 
 class Body:
     def __init__(self, b):
@@ -101,7 +103,7 @@ class Bank(unittest.TestCase):
             out = E.run(NOW, s3)
         q.assert_not_called()
         self.assertEqual(out["access"], "sample")
-        self.assertEqual(sorted(s3.o), ["data/sharadar.json"])
+        self.assertEqual(sorted(s3.o), ["data/sharadar.json", "sharadar-bank/_state.json"])
         self.assertEqual(s3.doc("data/sharadar.json")["access"], "sample")
 
     def test_paid_run(self):
@@ -139,6 +141,19 @@ class Bank(unittest.TestCase):
         self.assertEqual(out2["steps"]["dead"]["banked_now"], 0)
         self.assertEqual([x[2] for x in s3.doc("sharadar-bank/actions.json.gz")["rows"]], ["AAPL", "GONE"])   # history merged in, recent kept
 
+
+    def test_key_check_status_only(self):
+        for res, want, locked in (((200, b'{"datatable":{"data":[["2026-12-15","AAPL",0.1,2]]}}'), "open", False),
+                                  ((429, b'{"quandl_error":{"message":"...account has temporarily been disabled"}}'),
+                                   "account locked", True),
+                                  ((403, b"{}"), "not in the subscription", False)):
+            st = {}
+            with patch.object(B, "key", return_value="k"), patch.object(B, "_get", return_value=res):
+                kc = E.key_check(st, "paid" if want == "open" else "none", NOW)
+            self.assertEqual((kc["retail_tracker"], kc["account_locked"]), (want, locked))
+            self.assertNotIn("AAPL", json.dumps(st))             # status only, never a figure
+            self.assertEqual("retail_tracker" in st["key_first_open"], want == "open")
+            self.assertEqual("sharadar" in st["key_first_open"], want == "open")
 
     def test_history_loads_by_itself(self):
         s3 = FakeS3()
@@ -201,8 +216,8 @@ class Bank(unittest.TestCase):
         self.assertIn("not ready", out["steps"]["backfill"]["error"])
         bf = s3.doc("sharadar-bank/_state.json")["backfill"]
         self.assertTrue(bf["reference"])
-        self.assertEqual(bf["sf1_arq_years"], [2026])
-        self.assertEqual(bf["sf1_ary_years"], [2026])
+        self.assertEqual(bf["sf1_arq_years"], [2026])                    # finished pieces are kept
+        self.assertNotIn("done_at", bf)
         self.assertIn("not ready", s3.doc("data/sharadar.json")["errors"]["backfill"])
 
 

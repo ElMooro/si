@@ -15,17 +15,26 @@ Each run:
      back to 1998 (as-first-reported SF1 for that year, then SEP, SFP and DAILY a quarter per bulk export), newest
      first. Progress is kept in _state.json "backfill" with the same marks ops 8002 uses, so ops 8002 can still be
      run by hand to finish faster; whichever runs skips what the other already banked.
+  7. (1.2.0) the history load runs three pieces at once (at most one financials piece at a time, delisted bars
+     merged under a lock), so each daily run banks about three times as much; the engine still runs once a day
+     (its role may not create schedules, so it cannot start extra runs of itself).
+  8. (1.2.0) the daily key check also asks Nasdaq whether the same key opens the Retail Trading Activity Tracker
+     (NDAQ/RTAT) and notes when the account is locked; the first day each opens is kept in _state.json and shown
+     in data/sharadar.json (status only, never a figure).
 """
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import date, datetime, timedelta, timezone
 import json
+import threading
 import time
 
 import sharadar_bank as B
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 FIRST_YEAR = 1998
 START_BY_S = 420      # start a backfill piece only before this many seconds of the run (the Lambda allows 900)
+PARALLEL = 3          # history pieces in flight at once (Nasdaq export polling every 15 s each stays far under its limits)
+RTAT_URL = "https://data.nasdaq.com/api/v3/datatables/NDAQ/RTAT.json?qopts.per_page=1&api_key="
 QUARTERS = (("01-01", "03-31"), ("04-01", "06-30"), ("07-01", "09-30"), ("10-01", "12-31"))
 
 
@@ -39,10 +48,12 @@ def run(now=None, s3=None):
     t0 = time.time()
     st = B.state(s3)
     acc = B.access()
-    out = {"version": VERSION, "as_of": now.isoformat(timespec="seconds"), "access": acc, "steps": {}}
+    out = {"version": VERSION, "as_of": now.isoformat(timespec="seconds"), "access": acc, "steps": {},
+           "key": key_check(st, acc, now)}
     if acc != "paid":
         out["note"] = ("the Nasdaq Data Link key in Parameter Store does not open this month's Sharadar prices "
                        "(%s); nothing banked this run" % acc)
+        B.save_state(s3, st)
         _summary(s3, st, out)
         return out
     today = now.date()
@@ -101,6 +112,36 @@ def run(now=None, s3=None):
     return out
 
 
+def key_check(st, acc, now):
+    """Status only: does the Nasdaq Data Link key open Sharadar prices and the Retail Trading Activity Tracker?
+    One one-row call for the tracker; no figure is kept. The first day each opens is remembered."""
+    rtat, locked = "unknown", False
+    try:
+        res = B._get(RTAT_URL + B.key(), timeout=30, tries=1) if B.key() else (None, b"")
+        code, raw = res if res else (None, b"")
+        txt = (raw or b"")[:400].decode("utf-8", "replace").lower()
+        if code == 200:
+            rtat = "open"
+        elif code == 429 and "disabled" in txt:
+            rtat, locked = "account locked", True
+        elif code == 429:
+            rtat = "rate limited"
+        elif code in (401, 403):
+            rtat = "not in the subscription"
+        else:
+            rtat = "HTTP %s" % code
+    except Exception as e:  # noqa: BLE001
+        rtat = "error %s" % type(e).__name__
+    seen = st.setdefault("key_first_open", {})
+    stamp = now.isoformat(timespec="seconds")
+    if acc == "paid":
+        seen.setdefault("sharadar", stamp)
+    if rtat == "open":
+        seen.setdefault("retail_tracker", stamp)
+    st["key_check"] = {"at": stamp, "sharadar": acc, "retail_tracker": rtat, "account_locked": locked}
+    return st["key_check"]
+
+
 def _sf1_year(s3, dim, y):
     """One calendar year of as-first-reported SF1, written per ticker across 24 threads (each ticker in one shard)."""
     rows = list(B.export_rows("SF1", {"dimension": dim, "calendardate.gte": "%d-01-01" % y,
@@ -127,54 +168,94 @@ def _todo(bf, this_year):
     return out
 
 
+def _piece(s3, piece, dead, lock, this_year):
+    """Bank one piece; returns the marks to record (applied by the caller, one thread)."""
+    if piece[0] == "sf1":
+        _, dim, y = piece
+        _sf1_year(s3, dim, y)
+        return piece
+    _, table, y, q = piece
+    a, b = QUARTERS[q]
+    by = {}
+
+    def stream():
+        for x in B.export_rows(table, {"date.gte": "%d-%s" % (y, a), "date.lte": "%d-%s" % (y, b)}, wait_s=300):
+            if table == "SEP" and x.get("ticker") in dead:
+                by.setdefault(x["ticker"], []).append(
+                    [x["date"][:10]] + [B.num(x.get(c)) for c in ("open", "high", "low", "close", "volume", "closeadj")])
+            yield x
+    B.bank_days(s3, table, stream(), B.DAILY_COLS if table == "DAILY" else B.SEP_COLS, merge=(y == this_year))
+    if by:
+        with lock:
+            B.append_dead(s3, by)
+    return piece
+
+
+def _mark(bf, piece, this_year):
+    if piece[0] == "sf1":
+        _, dim, y = piece
+        k = "sf1_%s_years" % dim.lower()
+        bf[k] = sorted(set(bf.get(k) or []) | {y})
+        if all(x in bf[k] for x in range(FIRST_YEAR, this_year + 1)):
+            bf["sf1_" + dim.lower()] = {"years": len(bf[k]), "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
+        return
+    _, table, y, q = piece
+    qs = bf.setdefault(table.lower() + "_quarters", {})
+    qs[str(y)] = sorted(set(qs.get(str(y)) or []) | {q})
+    if len(qs[str(y)]) == 4:
+        bf[table.lower() + "_years"] = sorted(set(bf.get(table.lower() + "_years") or []) | {y})
+        qs.pop(str(y), None)
+
+
 def backfill(s3, st, today, t0):
-    """Bank pieces of the history until the run's time is used. Every finished piece is saved at once."""
+    """Bank pieces of the history until the run's time is used, PARALLEL at once (never two financials pieces
+    together: they merge into the same per-company files). Every finished piece is saved at once."""
     bf = st.setdefault("backfill", {})
     if bf.get("done_at"):
         return {"done_at": bf["done_at"]}
     this_year = today.year
-    todo = _todo(bf, this_year)
-    done = []
-    dead = set(B.dead_tickers(s3)) if bf.get("reference") else set()
-    for piece in todo:
-        if time.time() - t0 > START_BY_S:
-            break
-        if piece[0] == "ref":
-            bf["reference"] = {"tickers": B.bank_tickers(s3), "sp500": B.bank_sp500(s3),
-                               "actions": B.bank_actions(s3, B.export_rows("ACTIONS", {}, wait_s=300), merge=True)}
-            dead = set(B.dead_tickers(s3))
-        elif piece[0] == "sf1":
-            _, dim, y = piece
-            _sf1_year(s3, dim, y)
-            k = "sf1_%s_years" % dim.lower()
-            bf[k] = sorted(set(bf.get(k) or []) | {y})
-            if all(x in bf[k] for x in range(FIRST_YEAR, this_year + 1)):
-                bf["sf1_" + dim.lower()] = {"years": len(bf[k]), "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
-        else:
-            _, table, y, q = piece
-            a, b = QUARTERS[q]
-            by = {}
-
-            def stream():
-                for x in B.export_rows(table, {"date.gte": "%d-%s" % (y, a), "date.lte": "%d-%s" % (y, b)}, wait_s=300):
-                    if table == "SEP" and x.get("ticker") in dead:
-                        by.setdefault(x["ticker"], []).append(
-                            [x["date"][:10]] + [B.num(x.get(c)) for c in ("open", "high", "low", "close", "volume", "closeadj")])
-                    yield x
-            B.bank_days(s3, table, stream(), B.DAILY_COLS if table == "DAILY" else B.SEP_COLS, merge=(y == this_year))
-            if by:
-                B.append_dead(s3, by)
-            qs = bf.setdefault(table.lower() + "_quarters", {})
-            qs[str(y)] = sorted(set(qs.get(str(y)) or []) | {q})
-            if len(qs[str(y)]) == 4:
-                bf[table.lower() + "_years"] = sorted(set(bf.get(table.lower() + "_years") or []) | {y})
-                qs.pop(str(y), None)
-        done.append("-".join(str(x) for x in piece))
+    done, errors = [], []
+    if not bf.get("reference"):
+        bf["reference"] = {"tickers": B.bank_tickers(s3), "sp500": B.bank_sp500(s3),
+                           "actions": B.bank_actions(s3, B.export_rows("ACTIONS", {}, wait_s=300), merge=True)}
+        done.append("ref")
         B.save_state(s3, st)
+    dead = set(B.dead_tickers(s3))
+    queue = [p for p in _todo(bf, this_year) if p[0] != "ref"]
+    lock = threading.Lock()
+    running = {}
+    with ThreadPoolExecutor(PARALLEL) as ex:
+        while queue or running:
+            while queue and len(running) < PARALLEL and time.time() - t0 <= START_BY_S:
+                sf1_busy = any(p[0] == "sf1" for p in running.values())
+                pick = next((p for p in queue if not (p[0] == "sf1" and sf1_busy)), None)
+                if pick is None:
+                    break
+                queue.remove(pick)
+                running[ex.submit(_piece, s3, pick, dead, lock, this_year)] = pick
+            if not running:
+                break
+            fin, _ = wait(list(running), return_when=FIRST_COMPLETED)
+            for f in fin:
+                piece = running.pop(f)
+                try:
+                    f.result()
+                except Exception as e:  # noqa: BLE001
+                    errors.append("%s: %s" % ("-".join(map(str, piece)), str(e)[:100]))
+                    continue
+                _mark(bf, piece, this_year)
+                done.append("-".join(str(x) for x in piece))
+                B.save_state(s3, st)
+            if errors and len(errors) >= PARALLEL:
+                queue = []          # the source is failing: stop starting pieces this run
     left = len(_todo(bf, this_year))
     if not left:
         bf["done_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    return {"pieces_now": len(done), "pieces_left": left, "last": done[-1] if done else None}
+    out = {"pieces_now": len(done), "pieces_left": left, "last": done[-1] if done else None}
+    if errors:
+        out["error"] = errors[0]
+        out["failed_pieces"] = len(errors)
+    return out
 
 
 def _summary(s3, st, out):
@@ -186,6 +267,7 @@ def _summary(s3, st, out):
            "stocks_last_day": st.get("sep_last_day"), "funds_last_day": st.get("sfp_last_day"),
            "valuations_last_day": st.get("daily_last_day"),
            "backfill": st.get("backfill") or {},
+           "key_check": st.get("key_check") or {}, "key_first_open": st.get("key_first_open") or {},
            "counts": {k: {kk: vv for kk, vv in (v or {}).items() if isinstance(vv, (int, str)) and kk != "error"}
                       for k, v in steps.items() if isinstance(v, dict)},
            "errors": {k: v["error"] for k, v in steps.items() if isinstance(v, dict) and v.get("error")}}
