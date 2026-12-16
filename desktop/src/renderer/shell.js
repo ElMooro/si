@@ -851,19 +851,57 @@ function quickItemsHtml(ix) {
   return `<div class="quick" id="quick-items">` + QUICK.map(x =>
     `<button class="home-item q-item q-${esc(x.q.replace(/^_/, ''))}" data-quick="${esc(x.q)}"${x.lib ? ' data-qlib="1"' : ''} title="${esc(x.tip)}">${JHIcon(x.icon)}<span>${esc(x.label)}</span>${x.lib && n[x.q] ? `<span class="qn">${n[x.q]}</span>` : ''}</button>`).join('') + `</div>`;
 }
+// Khalid 2026-12-16 18:12: "they are only supposed to open that specific sections not the whole sidebar".
+// Heatmaps, Watch and Favorites open a panel beside the left bar with only that section; the left bar stays as it is
+// (folded or not) and the page moves over while the panel is open. Desks, Pages and Engines open the full list.
+const QPANEL_W = 340;
 function openQuick(q, lib) {
-  if (lib) { jh.openPalette(q, ''); return; }
-  if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false);
-  const sec = document.querySelector(`#side-scroll .sec[data-sec="${q}"]`);
-  // No favourites yet (or Watch still loading): the search box lists favourites and recent items.
-  if (!sec) { jh.openPalette('all', ''); return; }
-  if (sec.classList.contains('closed')) {
-    sec.classList.remove('closed');
-    jh.setSection(q, false);
-    S.prefs.collapsedSections = (S.prefs.collapsedSections || []).filter(x => x !== q);
+  if (lib) { closeQuick(); jh.openPalette(q, ''); return; }
+  S.qpanel = S.qpanel === q ? null : q;
+  S.qpanelHtml = null;
+  renderQuickPanel();
+}
+function closeQuick() {
+  if (!S.qpanel) return;
+  S.qpanel = null; S.qpanelHtml = null;
+  renderQuickPanel();
+}
+function quickPanelBody(q) {
+  const ix = S.index;
+  if (q === 'heatmaps') {
+    const heat = ix && ix.sections.find(s => s.id === 'heatmaps');
+    return heat ? sectionHtml(heat.id, heat.title, heat.icon || 'heat', heat.items) : '';
   }
-  sec.scrollIntoView({ block: 'start', behavior: 'smooth' });
-  sec.classList.add('q-flash'); setTimeout(() => sec.classList.remove('q-flash'), 900);
+  if (q === '_watch') return watchSectionHtml();
+  if (q === '_fav') return favSectionHtml();
+  return '';
+}
+function renderQuickPanel() {
+  let p = document.getElementById('qpanel');
+  document.querySelectorAll('#quick-items [data-quick]').forEach(b => b.classList.toggle('on', b.dataset.quick === S.qpanel));
+  if (!S.qpanel) {
+    if (p) p.remove();
+    document.body.classList.remove('q-open');
+    if (S.qpanelW) { S.qpanelW = 0; jh.setQuickPanel(0); }
+    return;
+  }
+  const x = QUICK.find(k => k.q === S.qpanel);
+  const empty = { _fav: 'No favourites yet. Click the star beside any page in the menu or the search box to add one.', _watch: 'Watch is still loading its first readings.', heatmaps: 'The heat maps list is still loading.' };
+  const body = quickPanelBody(S.qpanel) || `<div class="qp-empty">${esc(empty[S.qpanel] || '')}</div>`;
+  const html = `<div class="qp-h q-${esc(S.qpanel.replace(/^_/, ''))}">${JHIcon(x.icon)}<span>${esc(x.label)}</span><button class="qp-x" data-qclose="1" title="Close (Esc)">${X_ICON}</button></div><div class="qp-b">${body}</div>`;
+  if (!p) {
+    p = document.createElement('div');
+    p.id = 'qpanel';
+    document.body.appendChild(p);
+  }
+  if (html !== S.qpanelHtml) {
+    const b = p.querySelector('.qp-b'), keep = b ? b.scrollTop : 0;
+    p.innerHTML = html;
+    S.qpanelHtml = html;
+    const nb = p.querySelector('.qp-b'); if (nb && keep) nb.scrollTop = keep;
+  }
+  document.body.classList.add('q-open');
+  if (S.qpanelW !== QPANEL_W) { S.qpanelW = QPANEL_W; jh.setQuickPanel(QPANEL_W); }
 }
 
 function renderSidebar() {
@@ -900,6 +938,7 @@ function renderSidebar() {
     `<button class="it" data-lib="engines" title="Every engine">${JHIcon('engine')}<span class="lb">All engines</span><span class="n">${c.engines || ix.engines.length}</span></button>` +
     `</div>`;
   // Same menu as last time: leave the DOM alone, so a click in flight still lands.
+  if (S.qpanel) renderQuickPanel();
   if (h === S.sideHtml && el.childElementCount) { markActive(); return; }
   S.sideHtml = h;
   const keep = el.scrollTop;
@@ -1129,6 +1168,13 @@ function applyPrefs() {
 }
 
 // ---------- events ----------
+// Opening a page or map from the panel closes the panel, so the page gets the room back.
+document.addEventListener('click', (e) => {
+  const t = e.target;
+  if (!S.qpanel || !t.closest || !t.closest('#qpanel')) return;
+  if (t.closest('.acts') || t.closest('#fav-picker')) return;
+  if (t.closest('.it[data-id]') || t.closest('[data-href]')) setTimeout(closeQuick, 0);
+}, true);
 document.addEventListener('click', (e) => {
   const tgt = e.target;
   const tab = tgt.closest('.tab');
@@ -1218,6 +1264,7 @@ document.addEventListener('click', (e) => {
   if (tgt.closest('#home-item')) { jh.home(); return; }
   const qb = tgt.closest('[data-quick]');
   if (qb) { openQuick(qb.dataset.quick, !!qb.dataset.qlib); return; }
+  if (tgt.closest('[data-qclose]')) { closeQuick(); return; }
   if (tgt.closest('#search-btn')) { jh.openPalette('all', ''); return; }
   if (tgt.closest('#back')) { jh.back(); return; }
   if (tgt.closest('#fwd')) { jh.forward(); return; }
@@ -1240,7 +1287,7 @@ document.addEventListener('contextmenu', (e) => {
   if (it) { e.preventDefault(); openPicker(it); }
 });
 document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { closePicker(); if (S.wsAsk || S.paAsk) { S.wsAsk = false; S.paAsk = null; renderSidebar(); } }
+  if (e.key === 'Escape') { closePicker(); if (!document.getElementById('fav-picker')) closeQuick(); if (S.wsAsk || S.paAsk) { S.wsAsk = false; S.paAsk = null; renderSidebar(); } }
 });
 document.addEventListener('submit', (e) => {
   if (e.target.closest('.paask')) {

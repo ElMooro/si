@@ -79,12 +79,30 @@ try {
     quick.map(x => x.q).join() === 'heatmaps,_watch,_fav,desks,pages,engines' && /^Heatmaps/.test(quick[0].label) && /^Engines/.test(quick[5].label)
       && new Set(quick.map(x => x.icon)).size === 6 && new Set(quick.map(x => x.border)).size === 6 && quick.every(x => x.h >= 30), quick);
   await windowShot('00b-coloured-buttons');
-  // Watch button: closes nothing, opens the Watch section if it was folded and brings it into view.
-  await shell.evaluate(() => { const s = document.querySelector('#side-scroll .sec[data-sec="_watch"]'); if (s) s.classList.add('closed'); document.getElementById('side-scroll').scrollTop = 0; });
+  // Khalid 2026-12-16 18:12: the buttons open only their own section, never the whole left bar. Fold the left bar and
+  // check that Watch and Heatmaps open a panel with only that section while the left bar stays folded.
+  const sideWasCollapsed = await shell.evaluate(() => document.body.classList.contains('side-collapsed'));
+  await shell.evaluate(() => jh.setSidebar(true));
+  await until(() => shell.evaluate(() => document.body.classList.contains('side-collapsed')), 5000, 200);
   await shell.locator('#quick-items [data-quick="_watch"]').click();
-  const wv = await until(() => shell.evaluate(() => { const s = document.querySelector('#side-scroll .sec[data-sec="_watch"]'), sc = document.getElementById('side-scroll'); if (!s || s.classList.contains('closed')) return null; const r = s.getBoundingClientRect(), b = sc.getBoundingClientRect(); return r.top >= b.top - 2 && r.top < b.bottom ? { top: Math.round(r.top - b.top), scroll: sc.scrollTop } : null; }), 5000, 200);
-  check('the Watch button opens Watch and brings it into view', !!wv, wv);
-  await shell.evaluate(() => { document.getElementById('side-scroll').scrollTop = 0; });
+  const qw = await until(() => shell.evaluate(() => { const p = document.getElementById('qpanel'); if (!p) return null; const r = p.getBoundingClientRect(); const rows = p.querySelectorAll('.wr').length; return rows ? { title: p.querySelector('.qp-h').textContent.trim(), rows, heatInside: p.querySelectorAll('.sec[data-sec="heatmaps"]').length, left: Math.round(r.left), width: Math.round(r.width), visible: r.width > 200 && r.height > 300, sideFolded: document.body.classList.contains('side-collapsed'), sideW: Math.round(document.getElementById('sidebar').getBoundingClientRect().width) } : null; }), 10000, 300);
+  const qb = await until(async () => { const b = await T((t) => t.pageBounds()); return b && b.x >= 56 + 300 ? b : null; }, 5000, 200);
+  check('the page moves over beside the panel instead of hiding under it', !!qb, qb || await T((t) => t.pageBounds()));
+  check('the Watch button opens a Watch panel only, and the left bar stays folded', !!qw && qw.visible && /Watch/.test(qw.title) && qw.heatInside === 0 && qw.sideFolded && qw.sideW < 80, qw);
+  await sleep(800);
+  await windowShot('00c-watch-panel');
+  await shell.locator('#quick-items [data-quick="heatmaps"]').click();
+  const qh = await until(() => shell.evaluate(() => { const p = document.getElementById('qpanel'); if (!p) return null; const n = p.querySelectorAll('.sec[data-sec="heatmaps"] .it').length, vis = [...p.querySelectorAll('.it')].filter(x => x.offsetHeight > 0).length; return n ? { title: p.querySelector('.qp-h').textContent.trim(), n, vis, watchInside: p.querySelectorAll('.wr').length, sideFolded: document.body.classList.contains('side-collapsed') } : null; }), 10000, 300);
+  check('the Heatmaps button shows only the heat maps in its panel', !!qh && /Heatmaps/.test(qh.title) && qh.n >= 12 && qh.vis >= 12 && qh.watchInside === 0 && qh.sideFolded, qh);
+  await sleep(500);
+  await windowShot('00d-heatmaps-panel');
+  await shell.locator('#qpanel [data-qclose]').click();
+  const qgone = await until(() => shell.evaluate(() => !document.getElementById('qpanel') && !document.body.classList.contains('q-open')), 5000, 200);
+  check('the panel closes with its X', !!qgone);
+  const qb2 = await until(async () => { const b = await T((t) => t.pageBounds()); return b && b.x < 100 ? b : null; }, 5000, 200);
+  check('the page takes the room back when the panel closes', !!qb2, qb2 || await T((t) => t.pageBounds()));
+  await shell.evaluate((c) => jh.setSidebar(c), sideWasCollapsed);
+  await until(() => shell.evaluate((c) => document.body.classList.contains('side-collapsed') === c, sideWasCollapsed), 5000, 200);
   // Engines button: opens the full list of engines in the search box.
   await shell.locator('#quick-items [data-quick="engines"]').click();
   const palQ = await pageByUrl(/palette\.html/);

@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('jh', {
   reload: () => ipcRenderer.send('nav:reload'),
   home: () => ipcRenderer.send('nav:home'),
   setSidebar: (collapsed) => ipcRenderer.send('ui:sidebar', collapsed),
+  setQuickPanel: (width) => ipcRenderer.send('ui:qpanel', width),
   setSection: (id, collapsed) => ipcRenderer.send('ui:section', id, collapsed),
   toggleFavorite: (id) => ipcRenderer.invoke('fav:toggle', id),
   setFavoriteColor: (id, color) => ipcRenderer.invoke('fav:color', id, color),

@@ -92,7 +92,9 @@ function send(channel, payload) {
   if (palette && !palette.webContents.isDestroyed()) palette.webContents.send(channel, payload);
 }
 
-function sidebarWidth() { return store.get('sidebarCollapsed') ? LAYOUT.sidebarCollapsed : LAYOUT.sidebar; }
+// Khalid 2026-12-16: the coloured buttons under Chart open one section in a panel beside the left bar; the page moves over by its width.
+let quickPanelW = 0;
+function sidebarWidth() { return (store.get('sidebarCollapsed') ? LAYOUT.sidebarCollapsed : LAYOUT.sidebar) + quickPanelW; }
 
 // Khalid 2026-12-16: "the Go engine should always open full screen and have the mark to close it". While GO is open the page
 // that asked gets the whole window (side bar, top bar and status bar covered) until its X, Esc or a new page ends it.
@@ -603,6 +605,7 @@ function wireIpc() {
   ipcMain.on('nav:reload', (e) => { if (fromAppShell(e)) tabs.reload(false); });
   ipcMain.on('nav:home', (e) => { if (fromAppShell(e)) tabs.home(); });
   ipcMain.on('ui:sidebar', (e, collapsed) => { if (fromAppShell(e)) toggleSidebar(!!collapsed); });
+  ipcMain.on('ui:qpanel', (e, width) => { if (!fromAppShell(e)) return; const w = Math.max(0, Math.min(480, Math.round(Number(width) || 0))); if (w !== quickPanelW) { quickPanelW = w; layout(); } });
   ipcMain.on('ui:section', (e, id, collapsed) => {
     if (!fromAppShell(e)) return;
     const s = new Set(store.get('collapsedSections') || []);
