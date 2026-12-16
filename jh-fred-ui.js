@@ -43,6 +43,7 @@
   }
   function fmtNum(v, unit) {
     if (v == null || !isFinite(v)) return "";
+    if (Math.abs(v) < 1e-9) v = 0;
     var a = Math.abs(v), t = a >= 1e6 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : a >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : a >= 1 ? v.toFixed(2) : a >= 0.01 ? v.toFixed(4) : String(+v.toPrecision(4));
     return (SIGNED[unit] && v > 0 ? "+" : "") + t + (PCT[unit] ? "%" : "");
   }
