@@ -247,6 +247,14 @@ try {
     await chartJs("(function(){var m=document.getElementById('menu');if(!(m&&m.querySelector('[data-turnoff]'))){var b=document.getElementById('btn-tbot');if(b)b.click();}var o=document.querySelector('#menu [data-turnoff]');if(o)o.click();var b2=document.getElementById('btn-tbot');if(b2)b2.click();return 1})()");
   }
 
+  // ---- Top market band (Khalid, 2026-12-16): a moving band above the chart, S&P 500 first, unusual movers flash ----
+  {
+    const band = await until(() => chartJs("(function(){var b=document.getElementById('jh-topband'),st=document.getElementById('stage');if(!b||!st||b.style.display==='none')return '';var it=[].slice.call(b.querySelectorAll('.tbrow')[0]?b.querySelectorAll('.tbrow')[0].querySelectorAll('.tbi'):[]);if(it.length<20)return '';var r=b.getBoundingClientRect(),s=st.getBoundingClientRect();var a=b.querySelector('.tbrow');var an=a&&a.getAnimations?a.getAnimations():[];return JSON.stringify({n:it.length,first:it[0].getAttribute('data-id'),bkx:!!b.querySelector(\"[data-id='bkx']\"),above:r.bottom<=s.top+2,h:Math.round(r.height),moving:an.length>0&&an[0].playState==='running'})})()"), 120000, 1500);
+    const bv = band ? JSON.parse(band) : null;
+    check('Top market band runs above the chart in the app (S&P 500 first, KBW banks in it)', !!bv && bv.first === 'spx' && bv.bkx && bv.above && bv.moving && bv.h >= 16 && bv.h <= 30, bv);
+    await windowShot('01f-top-band');
+  }
+
   const ua = await T((t) => t.userAgent());
   check('sign-in friendly user agent (no Electron)', !/Electron|JustHodl/.test(ua), ua);
 
