@@ -260,6 +260,20 @@ try {
     check('Top market band runs above the chart in the app (S&P 500 first, KBW banks in it)', !!bv && bv.first === 'spx' && bv.bkx && bv.above && bv.moving && bv.h >= 16 && bv.h <= 30, bv);
     await windowShot('01f-top-band');
   }
+  // ---- Chart opens full page (Khalid, 2026-12-16): tool rows and chart tabs hidden until the mouse reaches the top; the top band and the app's bottom ticker stay ----
+  {
+    const fp = await until(() => chartJs("(function(){var h=document.documentElement,top=document.getElementById('jh-ah-top'),tf=document.getElementById('tfbar'),tb=document.getElementById('tabbar'),band=document.getElementById('jh-topband');if(!h.classList.contains('jh-ah')||!top||!tf||!band)return '';var r=top.getBoundingClientRect(),br=band.getBoundingClientRect();return JSON.stringify({full:true,inSheet:top.contains(tf)&&(!tb||top.contains(tb)),hidden:r.bottom<=2,bandTop:Math.round(br.top),bandH:Math.round(br.height)})})()"), 30000, 1000);
+    const fv = fp ? JSON.parse(fp) : null;
+    check('the chart opens full page: tool rows and tabs hidden, the top band at the top', !!fv && fv.inSheet && fv.hidden && fv.bandTop <= 40 && fv.bandH >= 16, fv);
+    await windowShot('01f2-chart-full-page');
+    const shown = await until(() => chartJs("(function(){document.dispatchEvent(new MouseEvent('mousemove',{clientX:400,clientY:2,bubbles:true}));var top=document.getElementById('jh-ah-top');if(!top||!top.classList.contains('show'))return '';var t=document.getElementById('tfbar').getBoundingClientRect();return JSON.stringify({show:true,tfTop:Math.round(t.top),tfH:Math.round(t.height)})})()"), 10000, 500);
+    check('moving the mouse to the top shows the tool rows and tabs', !!shown, shown);
+    await sleep(400);
+    await windowShot('01f3-chart-full-page-hover');
+    await chartJs("(function(){document.dispatchEvent(new MouseEvent('mousemove',{clientX:400,clientY:500,bubbles:true}));return 1})()");
+    const tape = await until(async () => { const n = await shell.locator('#st-tape').innerText().catch(() => ''); return n && n.length > 10 ? n.slice(0, 80) : null; }, 20000);
+    check('the bottom ticker stays under the full page chart', !!tape, tape);
+  }
 
   const ua = await T((t) => t.userAgent());
   check('sign-in friendly user agent (no Electron)', !/Electron|JustHodl/.test(ua), ua);
@@ -883,7 +897,14 @@ try {
     await T((t) => t.openPalette('sectors'));
     const palT = await pageByUrl(/palette\.html/);
     const tagBtn = await until(async () => { const l = palT.locator('.row.page .tag[data-tag="green"], .row.desk .tag[data-tag="green"]'); return (await l.count()) ? l.first() : null; }, 10000);
-    if (tagBtn) { await tagBtn.hover(); await tagBtn.click(); }
+    // The search list can redraw under the pointer while results stream in; a click that never lands falls back to a dispatched click.
+    if (tagBtn) {
+      let done = false;
+      for (let i = 0; i < 3 && !done; i++) {
+        try { const l = palT.locator('.row.page .tag[data-tag="green"], .row.desk .tag[data-tag="green"]').first(); await l.hover({ timeout: 5000 }); await l.click({ timeout: 5000 }); done = true; } catch (e) { await sleep(500); }
+      }
+      if (!done) { await palT.locator('.row.page .tag[data-tag="green"], .row.desk .tag[data-tag="green"]').first().dispatchEvent('click', {}, { timeout: 5000 }); console.log('tag click: dispatched'); }
+    }
     const tagged = await until(async () => { const p = await T((t) => t.prefs()); const id = (p.favorites || []).find(x => !favBefore.includes(x)); return id && (p.favColors || {})[id] === 'green' ? id : null; }, 10000);
     check('a green tag from search adds the page to Favourites in green', !!tagged, tagged);
     check('the tag shows as chosen on the row', (await palT.locator('.tag.on[data-tag="green"]').count()) >= 1);

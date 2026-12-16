@@ -6,7 +6,7 @@
  *   right edge  → watchlist + panel rail
  *   bottom edge → bottom panels + status bar
  * Pin (📌 button on the top sheet, or Shift+H) turns auto-hide off and restores the classic layout for THIS tab only
- * (sessionStorage "jh-autohide-session"); every fresh load starts full-page again. (Until 2026-10-21 the pin lived in
+ * (sessionStorage "jh-autohide-session"); every fresh load starts full-page again, also in the Windows app (2026-12-16). (Until 2026-10-21 the pin lived in
  * localStorage, so one accidental Shift+H kept the bars on for ever - Khalid: "they are supposed to disappear".)
  * Hiding is position-based: a sheet closes HIDE_MS after the pointer is clearly away from it, whether or not the
  * browser ever fired mouseenter/mouseleave for it (a sheet that appears under a resting pointer never gets those).
@@ -132,10 +132,11 @@
     if (!on) return;
     Object.keys(sheets).forEach(function (k) { hover[k] = false; show(k, false); });
   }
-  function set(v) {
+  // auto: the page's own choice at load or on a resize (the user's Pin / Shift+H is the only thing that saves a pin).
+  function set(v, auto) {
     v = !!v && desktop();
     if (v === on && built === v) { unpinButton(); return on; }
-    on = v; savePref(v);
+    on = v; if (!auto) savePref(v);
     var html = doc.documentElement;
     if (v) { if (!build()) { on = false; return false; } html.classList.add("jh-ah"); }
     else {
@@ -172,7 +173,12 @@
       }
     });
     try { new MutationObserver(watchOpened).observe(el("watch") || doc.body, { attributes: true, attributeFilter: ["class"] }); } catch (e) {}
-    set(pref());
+    set(pref(), true);
+    // Khalid 2026-12-16: "Chart should natively open full screen. Top tabs should only show once I hover my mouse over them."
+    // In the Windows app the chart's view can still be narrow (or 0 px) when this runs, so the first look saw a "phone" and
+    // the chart stayed in the classic layout for the whole visit. A load that found the window too narrow now goes full page
+    // as soon as the window is wide enough, unless the user pinned the bars themselves.
+    root.addEventListener("resize", function () { if (!on && pref() && desktop()) set(true, true); });
   }
   root.JHAutoHide = { set: set, on: function () { return on; }, show: function (n) { show(n, true); show(n, false); } };
   if (doc.readyState === "loading") doc.addEventListener("DOMContentLoaded", init); else init();
