@@ -805,7 +805,16 @@ const darkThemeLayer=require('../fixtures/chart-dark-theme/pairs.json');
 // The newest layer: tests/fixtures/chart-tf-favs/pairs.json (favourite time frames starred in the Interval menu; currency pairs), peeled before the pro chart tools.
 // The newest layer: tests/fixtures/chart-pro-tools-2/pairs.json (range tools clicked past the last bar end there), peeled before the favourite time frames.
 const proTools2Layer=require('../fixtures/chart-pro-tools-2/pairs.json');
+const coinIntradayLayer=require('../fixtures/chart-coin-intraday/pairs.json');
+function peelCoinIntraday(raw,file){
+ const row=coinIntradayLayer[file];
+ if(!row||hash(raw)!==row.after)return raw;
+ for(const [from,to] of row.pairs){assert.equal(raw.split(from).length,2,file+' coin intraday edit');raw=raw.replace(from,()=>to);}
+ assert.equal(hash(raw),row.before,file);
+ return raw;
+}
 function peelProTools2(raw,file){
+ raw=peelCoinIntraday(raw,file);
  const row=proTools2Layer[file];
  if(!row||hash(raw)!==row.after)return raw;
  for(const [from,to] of row.pairs){assert.equal(raw.split(from).length,2,file+' pro tools second pass edit');raw=raw.replace(from,()=>to);}
@@ -1400,4 +1409,4 @@ function normalize(raw,file){raw=peelHeldByFundsEngine(raw,file);raw=peelHeldByF
 const adaptations=require('../fixtures/chart-macro-line/test-adaptations.json');
 function normalizeLegacyTest(raw,file){const row=adaptations[file];if(!row||hash(raw)!==row.after_sha256)return raw;
  const old=fs.readFileSync(path.join(R,row.before_path),'utf8');assert.equal(hash(old),row.before_sha256,file);return old;}
-module.exports={normalize,peelSymdirFreeLanes,peelProTools2,peelTfFavs,peelProTools,peelTurnsMenu,peelRsLine,peelTurns,peelFluoCandles,peelChartPatterns,peelSignalLayers,peelSearchLibraryCatalog,peelSeriesLibrary,peelRsRollover,peelCrosshairSync,peelPanels,peelFormula,peelDarkTheme,peelReversalViews,peelFullHeight,peelBloombergStudies,peelReversalTools,peelManufacturing,peelUnemployment,peelIndustryCycle,peelCompareChange,peelKorea,peelWsts,peelSmartMoney,normalizeLegacyTest,transition,adaptations,peelDeskEngine,peelDeskHtml,peelBankTabsEngine,peelBankTabsRail,peelBankTabsHtml,peelFtdEngine,peelFtdRail,peelFtdHtml,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};
+module.exports={normalize,peelSymdirFreeLanes,peelCoinIntraday,peelProTools2,peelTfFavs,peelProTools,peelTurnsMenu,peelRsLine,peelTurns,peelFluoCandles,peelChartPatterns,peelSignalLayers,peelSearchLibraryCatalog,peelSeriesLibrary,peelRsRollover,peelCrosshairSync,peelPanels,peelFormula,peelDarkTheme,peelReversalViews,peelFullHeight,peelBloombergStudies,peelReversalTools,peelManufacturing,peelUnemployment,peelIndustryCycle,peelCompareChange,peelKorea,peelWsts,peelSmartMoney,normalizeLegacyTest,transition,adaptations,peelDeskEngine,peelDeskHtml,peelBankTabsEngine,peelBankTabsRail,peelBankTabsHtml,peelFtdEngine,peelFtdRail,peelFtdHtml,peelInstMoneyEngine,peelInstMoneyRail,peelInstMoneyHtml,peelWorldDesksEngine,peelWorldDesksRail,peelWorldDesksHtml,peelGlobalMarketsEngine,peelGlobalMarketsRail,peelGlobalMarketsHtml,peelCotNameEngine,peelCotNameHtml,peelCotButtonEngine,peelCotButtonHtml,peelEvaButtonsEngine,peelEvaButtonsRail,peelEvaButtonsHtml,peelHeldByFundsEngine,peelHeldByFundsRail,peelHeldByFundsHtml,peelChartTabsEngine,peelChartTabsRail,peelChartTabsHtml,peelEvr,peelScreenFit,peelCandleClarity,peelRepoDeskEngine,peelRepoDeskRail,peelRepoDeskHtml,peelSovDeskEngine,peelSovDeskRail,peelSovDeskHtml,peelIndicatorControls,peelRiskMapEngine,peelRiskMapRail,peelRiskMapHtml,peelCreditBoardEngine,peelCreditBoardRail,peelCreditBoardHtml,peelMoneyFlowEngine,peelMoneyFlowRail,peelMoneyFlowHtml};

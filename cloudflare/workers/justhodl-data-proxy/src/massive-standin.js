@@ -182,6 +182,9 @@ export async function massiveBars(aggUrl, q, env, init) {
        at random). A busy or failing Massive is now answered like a refusal: from FMP. */
     if (!refused(r.status) && r.status !== 429 && r.status < 500) {
       const data = await r.json();
+      /* Massive leaves "results" out of an answer with no bars (ops 8096: EURUSD 1h and 4h came back empty and the empty-answer step
+         below never ran). Such an answer is read as an empty list. */
+      if (newestFirst && data && typeof data === 'object' && !Array.isArray(data.results)) data.results = [];
       if (newestFirst && data && Array.isArray(data.results)) {
         data.results.reverse();
         if (data.next_url && data.results.length > 1) data.results.shift();   // cut short: the oldest bar may be a part of one
@@ -196,7 +199,9 @@ export async function massiveBars(aggUrl, q, env, init) {
       return data;
     }
   }
-  return (await standInBars(q, env, init && init.cf && init.cf.cacheTtl)) || {results: []};
+  /* The whole asked window, not the first five FMP pages (ops 8096: a busy Massive gave NVDA 4h only from 2025-04-28). */
+  const pages = !q.tail && (q.span === 'minute' || q.span === 'hour') ? windowPages(q) : MAX_PAGES;
+  return (await standInBars(q, env, init && init.cf && init.cf.cacheTtl, pages)) || {results: []};
 }
 
 // Massive's newest-first answer was cut at 50,000 base bars (minutes), so every stock interval finer than a day began about

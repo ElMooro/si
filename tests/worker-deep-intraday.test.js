@@ -79,6 +79,21 @@ test('a pair Massive does not carry (EURUSD) is answered from FMP over the whole
   assert.ok(!r.asked.some(x => x.startsWith('financialmodelingprep.com/stable/historical-chart')), 'a daily view is left to the chart\'s daily routes');
 });
 
+test('an empty answer without a results list (how Massive sends no bars) is answered from FMP too', async () => {
+  for (const [path, iv] of [['/ohlc?ticker=EURUSD&span=hour&mult=1&days=730', '1hour'], ['/ohlc?ticker=EURUSD&span=hour&mult=4&days=1500', '4hour']]) {
+    const {doc, asked} = await ask(path, {body: {status: 'OK', resultsCount: 0, queryCount: 0}});
+    assert.ok(asked.some(x => x.startsWith('financialmodelingprep.com/stable/historical-chart/' + iv + '?symbol=EURUSD')), path);
+    assert.equal(doc.source, 'polygon stand-in: fmp (warehouse empty)', path);
+    assert.ok(doc.bars.length > 100, path + ' ' + doc.bars.length);
+  }
+});
+
+test('a busy Massive is answered from FMP over the whole asked window, not five pages', async () => {
+  const {asked} = await ask('/ohlc?ticker=NVDA&span=hour&mult=4&days=1500', {massive: 429});
+  const fmp = asked.filter(x => x.startsWith('financialmodelingprep.com/stable/historical-chart/4hour?symbol=NVDA'));
+  assert.ok(fmp.length > 5 && fmp.length <= 16, 'pages ' + fmp.length);   // the fixture's FMP has no bars before 2024-12-02, so paging stops there
+});
+
 test('4h asks FMP\'s own 4hour bars for the older part; an answer that was not cut asks FMP nothing', async () => {
   let r = await ask('/ohlc?ticker=SPY&span=hour&mult=4&days=1500');
   assert.ok(r.asked.some(x => x.startsWith('financialmodelingprep.com/stable/historical-chart/4hour')));

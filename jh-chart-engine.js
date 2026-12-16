@@ -2593,6 +2593,8 @@
       /* 2026-10-21: an index (^TNX, ^VIX, ^GSPC...) asks Yahoo itself first on daily spans - the banked copy only refreshes overnight and was days old */
       if(/^(1d|1wk|1mo)$/.test(yInt)) urls.unshift(PROXY+"/yf-ohlc?symbol="+encodeURIComponent(ys||t)+"&range="+yRange+"&interval="+yInt+"&nowarehouse=1");
     }
+    /* 2026-12-16 (ops 8096): a coin's hourly and minute bars are served for its BTC-USD spelling only; BTCUSD (asked as BTCUSDT) got none and every intraday view of Bitcoin stayed on daily bars */
+    if(ws.span!=="day" && ys && ys!==t && /^[A-Z0-9]{1,10}-USD$/.test(ys)) urls.unshift(PROXY+"/ohlc?ticker="+encodeURIComponent(ys)+"&span="+ws.span+"&mult="+ws.mult+"&days="+ws.days);
     if(rs.engine==="fred" || rs.engine==="series" || /^FRED:/i.test(rs.raw) || (window.JHChartCatalog && window.JHChartCatalog.isWarehouse && window.JHChartCatalog.isWarehouse(rs.raw))){
       var fid=rs.raw;
       urls.unshift(PROXY+"/series?id="+encodeURIComponent(fid));

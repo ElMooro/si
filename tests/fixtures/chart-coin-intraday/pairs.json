@@ -1,0 +1,23 @@
+{
+ "$comment": "Coin intraday on the main chart (2026-12-16, ops 8096; Khalid: \"4h time frame doesnt show full history\"): BTCUSD is asked as BTCUSDT, which the data proxy has no hourly or minute bars for, so every intraday view of Bitcoin stayed on daily bars. The proxy is now asked for the coin's BTC-USD spelling first on spans finer than a day. chart.html re-fetches the engine (&cin). The newest layer: peeled before the second pro tools pass.",
+ "jh-chart-engine.js": {
+  "after": "cdfeabddeb70be48b195533440a6102bf1bea63ed03c499bc0c1b70a95f9fdca",
+  "before": "b8e8bf3d1e96b4cbd12c51f3cb5663cdb25673f57321ccc2b45a2b1876495ee2",
+  "pairs": [
+   [
+    "    }\n    /* 2026-12-16 (ops 8096): a coin's hourly and minute bars are served for its BTC-USD spelling only; BTCUSD (asked as BTCUSDT) got none and every intraday view of Bitcoin stayed on daily bars */\n    if(ws.span!==\"day\" && ys && ys!==t && /^[A-Z0-9]{1,10}-USD$/.test(ys)) urls.unshift(PROXY+\"/ohlc?ticker=\"+encodeURIComponent(ys)+\"&span=\"+ws.span+\"&mult=\"+ws.mult+\"&days=\"+ws.days);\n    if(rs.engine===\"fred\" || rs.engine===\"series\" || /^FRED:/i.test(rs.raw) || (window.JHChartCatalog && window.JHChartCatalog.isWarehouse && window.JHChartCatalog.isWarehouse(rs.raw))){\n",
+    "    }\n    if(rs.engine===\"fred\" || rs.engine===\"series\" || /^FRED:/i.test(rs.raw) || (window.JHChartCatalog && window.JHChartCatalog.isWarehouse && window.JHChartCatalog.isWarehouse(rs.raw))){\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "70713ec4756e97775b8138c9fe45d8ebb450e7aa1afeffb8a498398e44cc8ff0",
+  "before": "6d9159d418d24489df2729250dd908b0803f6ff78d99f2b22affa842d5a4e9a5",
+  "pairs": [
+   [
+    "<script src=\"/jh-chart-reversal.js?v=20261211-r1\"></script><!-- early trend reversal radar (2026-12-11) -->\n<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&pat=20261215c&flc=20261216&trn=20261216b&rsl=20261216&ptl=20261216c&tff=20261216&cin=20261216&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n<script src=\"/jh-chart-evr.js?v=20261012evr\"></script>\n",
+    "<script src=\"/jh-chart-reversal.js?v=20261211-r1\"></script><!-- early trend reversal radar (2026-12-11) -->\n<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&pat=20261215c&flc=20261216&trn=20261216b&rsl=20261216&ptl=20261216c&tff=20261216&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n<script src=\"/jh-chart-evr.js?v=20261012evr\"></script>\n"
+   ]
+  ]
+ }
+}
