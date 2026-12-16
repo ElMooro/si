@@ -6315,6 +6315,13 @@
    "sha256": "04465bb9c8eee9a82fbc5584fb0affc3d5fcbc106513749ed4a52d816ddf2994",
    "status": "success"
   },
+  "aws/ops/pending/ops_8142_rs_line_words_off_proof.py": {
+   "commit": "7c3dbd4e37877307ac3d38fd3de698f494ced6d7",
+   "recorded_at": "2026-12-16T21:40:48Z",
+   "run_id": "49908695186",
+   "sha256": "0dcda1f5e9d3932a57c483a83854aef84556aba2ad1ecab8f41e8425cdab8647",
+   "status": "success"
+  },
   "aws/ops/pending/ops_8171_carry_trade_first_run.py": {
    "commit": "eb50860437fdd1cd32920b3ba018fe4e583409e2",
    "recorded_at": "2026-12-16T05:35:08Z",
