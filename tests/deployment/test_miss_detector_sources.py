@@ -17,11 +17,21 @@ import types
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 SRC = os.path.join(ROOT, 'aws', 'lambdas', 'justhodl-miss-detector', 'source')
 SHARED = os.path.join(ROOT, 'aws', 'shared')
-for p in (SRC, SHARED):
-    if p not in sys.path:
-        sys.path.insert(0, p)
+if SHARED not in sys.path:
+    sys.path.append(SHARED)
 
-import md_sources as M  # noqa: E402
+
+def _load_sources():
+    # loaded by file, not by putting the engine's folder on sys.path (other tests import their own lambda_function)
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('md_sources', os.path.join(SRC, 'md_sources.py'))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    sys.modules['md_sources'] = mod
+    return mod
+
+
+M = _load_sources()
 
 
 def text(*parts):
@@ -109,10 +119,34 @@ def test_a_partial_file_is_not_a_session_and_prefer_reads_the_same_source_first(
     assert M.whole_market_day(day, both, "b", stand_in=no_standin)[1] == "us-eod"
 
 
+class Patch:
+    """Plain setattr / sys.modules patching with undo (the deploy gate runs these tests without pytest fixtures)."""
+    def __init__(self):
+        self.undo = []
+
+    def setattr(self, obj, name, value):
+        old = getattr(obj, name)
+        self.undo.append(lambda: setattr(obj, name, old))
+        setattr(obj, name, value)
+
+    def setitem(self, d, key, value):
+        had, old = key in d, d.get(key)
+        self.undo.append(lambda: d.__setitem__(key, old) if had else d.pop(key, None))
+        d[key] = value
+
+    def setenv(self, key, value):
+        self.setitem(os.environ, key, value)
+
+    def close(self):
+        while self.undo:
+            self.undo.pop()()
+
+
 def _engine(monkeypatch):
     monkeypatch.setitem(sys.modules, 'managed_secret', types.SimpleNamespace(managed_secret=lambda *a, **k: ""))
     monkeypatch.setitem(sys.modules, 'system_events', types.SimpleNamespace(publish=lambda *a, **k: None))
     monkeypatch.setenv('SENTRY_LITE_DISABLE', '1')
+    monkeypatch.setitem(sys.modules, 'md_sources', M)
     import importlib.util
     spec = importlib.util.spec_from_file_location('miss_detector_lf', os.path.join(SRC, 'lambda_function.py'))
     mod = importlib.util.module_from_spec(spec)
@@ -120,7 +154,15 @@ def _engine(monkeypatch):
     return mod
 
 
-def test_the_night_run_writes_the_day_and_the_summary_from_the_forming_bar(monkeypatch):
+def test_the_night_run_writes_the_day_and_the_summary_from_the_forming_bar():
+    monkeypatch = Patch()
+    try:
+        _night_run(monkeypatch)
+    finally:
+        monkeypatch.close()
+
+
+def _night_run(monkeypatch):
     lf = _engine(monkeypatch)
     prev = grouped(4000, close=10.0, bump={"MOVR": 10.0, "DROP": 50.0})
     rows = {r["T"]: [r["o"], r["h"], r["l"], r["c"], r["v"], None, 0] for r in prev["results"]}
