@@ -39,6 +39,7 @@ tr:last-child td{border-bottom:none}
 <div class="hero"><h1>&#128202; Earnings Desk <span style="font-size:12px;color:var(--fg-2)">beat league &middot; growth calls</span></h1>
 <div id="sub" class="note">loading&hellip;</div>
 <div class="cards" id="stats"></div></div>
+<div id="ecl" data-jh-own-order></div>
 <div class="sec"><h2>Growth Calls &mdash; transcript-signal picks</h2>
 <div class="note">Rules lexicon scored per 10k words with verbatim evidence quotes; picks require score&ge;62, &ge;3 distinct positive phrases, &ge;3,000-word calls. AI one-liners activate automatically when the Anthropic account self-heals &mdash; until then every pick is tagged rules_only.</div>
 <div id="picks" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;margin-top:10px"></div></div>
@@ -119,5 +120,5 @@ const chip=(txt,neg)=>'<span style="font-size:10px;font-family:var(--mono);paddi
     for(const r of (d.biggest_misses||[]).slice(0,15))t2+=rowhtml(r);
     document.getElementById("misses").innerHTML=t2+'</table>';});
 })();
-</script><script src="/sidebar.js" defer></script>
+</script><script src="/jh-earnings-calls.js?v=20261216"></script><script src="/sidebar.js" defer></script>
 </body></html>

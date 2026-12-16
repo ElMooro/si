@@ -426,6 +426,21 @@ try {
     if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
   }
 
+  // ---- earnings calls, listen live (Khalid, Dec 16): the menu entry opens the Earnings desk with the call list drawn, S&P 500 members first ----
+  { const href = '/earnings.html';
+    const all = indexFull.sections.flatMap(s => s.items || []).map(i => i.href);
+    check('Earnings calls, listen live is in the menu', all.includes(href), all.length);
+    await T((t, h) => t.openItem({ type: 'page', href: h }, {}), href);
+    const st = await until(async () => { const s = await T((t) => t.tabs()); const x = s.tabs.find(t => t.id === s.active); return x && !x.loading && x.url.includes(href) ? x : null; }, 60000, 1000);
+    const js = "(function(){var h=document.getElementById('ecl');if(!h||h.getAttribute('data-ecl-ready')!=='1')return '';var b=[].slice.call(h.querySelectorAll('[data-ecl-view=\\'all\\']'));if(b[0]&&!b[0].classList.contains('on'))b[0].click();var r=[].slice.call(h.querySelectorAll('.ecl-row[data-ecl-t]'));return JSON.stringify({rows:r.length,firstSp:!!r.filter(function(x){return x.getAttribute('data-ecl-status')!=='live'}).slice(0,1).filter(function(x){return x.querySelector('.ecl-sp')}).length,listen:h.querySelectorAll('.ecl-act a').length})})()";
+    const got = st ? await until(() => T((t, a) => t.execInTab(a[0], a[1]), [st.id, js]).catch(() => ''), 60000, 1500) : '';
+    const v = got ? JSON.parse(got) : null;
+    check('the earnings call list draws in the app, S&P 500 first, with webcast links', !!v && v.rows >= 3 && v.firstSp && v.listen >= 3, v || (st && st.title));
+    await sleep(2000);
+    await windowShot('19h-earnings-calls');
+    if (st) await T((t, id) => t.closeTab(id), st.id).catch(() => {});
+  }
+
   // ---- chart tabs: a second ticker in its own tab, layouts, the reversal radar, volume in a change view ----
   await T((t) => t.newChartTab('NVDA'));
   // the chart page can take a while to finish loading on a busy runner; the tab and its label are what count here
