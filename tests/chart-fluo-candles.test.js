@@ -8,6 +8,7 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 const ledger = require('./helpers/chart-macro-line-preservation.cjs');
 const LAYER = require('./fixtures/chart-fluo-candles/pairs.json');
+const TURNS = require('./fixtures/chart-turns/pairs.json');
 const PAT = require('./fixtures/chart-patterns-v3/pairs.json');
 
 const R = path.join(__dirname, '..');
@@ -25,9 +26,10 @@ test('the main chart draws chart-pro\'s fluorescent bodies, borders and wicks on
 
 test('the ledger takes this layer off onto chart patterns', () => {
   for (const f of ['jh-chart-engine.js', 'chart.html']) {
-    const raw = read(f);
+    const raw = ledger.peelTurns(read(f), f); /* the Top / Bottom / Reversal layer sits on this one */
+    assert.equal(TURNS[f].before, LAYER[f].after, f + ' turns layer sits on this one');
     assert.equal(sha(raw), LAYER[f].after, f);
-    assert.equal(sha(ledger.peelFluoCandles(raw, f)), LAYER[f].before, f);
+    assert.equal(sha(ledger.peelFluoCandles(read(f), f)), LAYER[f].before, f);
     assert.equal(LAYER[f].before, PAT[f].after, f + ' sits on chart patterns');
   }
 });

@@ -147,6 +147,16 @@
     {id:"sep",n:"Session separators",c:"#787b86",on:0,k:"sep",cat:"Session"},
     {id:"ins",n:"Insider clusters",c:"#089981",on:0,k:"ins",cat:"Events"},
     {id:"buyb",n:"Buybacks",c:"#2962ff",on:0,k:"buyb",cat:"Events"},
+    /* 2026-12-16 Top / Bottom / Trend reversal studies (jh-chart-turns.js, each tested since 1996; the menus show the record) */
+    {id:"tftd",n:"Follow-through day",c:"#39ff14",on:0,k:"turn",cat:"Reversal"},
+    {id:"twrsi",n:"Weekly RSI washout",c:"#39ff14",on:0,k:"turn",cat:"Reversal"},
+    {id:"tvixs",n:"VIX spike reversal",c:"#39ff14",on:0,k:"turn",cat:"Reversal"},
+    {id:"tvixt",n:"VIX term structure flip",c:"#39ff14",on:0,k:"turn",cat:"Reversal"},
+    {id:"tcredb",n:"Credit relief",c:"#39ff14",on:0,k:"turn",cat:"Reversal"},
+    {id:"tcredt",n:"Credit warning",c:"#ff1744",on:0,k:"turn",cat:"Reversal"},
+    {id:"tewd",n:"Equal-weight breadth divergence",c:"#ff1744",on:0,k:"turn",cat:"Reversal"},
+    {id:"tfaber",n:"10-month trend switch",c:"#ffd600",on:0,k:"turn",cat:"Reversal"},
+    {id:"troct",n:"ROC trend switch",c:"#ffd600",on:0,k:"turn",cat:"Reversal"},
     {id:"erev",n:"Early reversal radar",c:"#f0b429",on:0,k:"erev",cat:"Reversal"},
     {id:"tdseq",n:"TD Sequential 9 / 13",c:"#f0b429",on:0,k:"tdseq",cat:"Reversal"},
     {id:"choch",n:"Change of character",c:"#26c6da",on:0,k:"choch",cat:"Reversal"},
@@ -3179,6 +3189,7 @@
           if(INDS.some(function(i){ return i.id==="struct"&&i.on&&!i.hide; })) mk=mk.concat(structureMarks(display));
           if(INDS.some(function(i){ return i.id==="rsidiv"&&i.on&&!i.hide; })) mk=mk.concat(rsiDivMarks(display, 14), macdDivMarks(display));
           if(INDS.some(function(i){ return i.id==="erev"&&i.on&&!i.hide; })) mk=mk.concat(reversalMarks(d));
+          if(typeof turnMarks==="function") mk=mk.concat(turnMarks(display));
           if(INDS.some(function(i){ return i.id==="tdseq"&&i.on&&!i.hide; })) mk=mk.concat(tdSeqMarks(display));
           if(INDS.some(function(i){ return i.id==="choch"&&i.on&&!i.hide; })) mk=mk.concat(chochMarks(display));
           if(INDS.some(function(i){ return i.id==="tdcombo"&&i.on&&!i.hide; })) mk=mk.concat(tdComboMarks(display));
@@ -6184,6 +6195,9 @@ else if(o.id==="rvol"){
       "<button class=drop id=btn-sc title='Scale: linear / log / percent / index'>"+scLab+" ▾</button>"+
       "<span class=sep></span>"+
       "<button class='drop' id=btn-ind title='Indicators Ctrl+I'>Indicators ▾</button>"+
+      "<button class='drop tturn' id=btn-ttop data-side=top title='Top: indicators that warn of a top, each with its tested record'><svg viewBox='0 0 16 16' width=14 height=14 aria-hidden=true><path d='M1 13 L8 3 L15 13' fill=none stroke='#ff1744' stroke-width=2 stroke-linejoin=round /><path d='M8 7 v6 M5.5 10.5 L8 13 L10.5 10.5' fill=none stroke='#ff1744' stroke-width=1.6 /></svg><span class=tl>Top</span></button>"+
+      "<button class='drop tturn' id=btn-tbot data-side=bottom title='Bottom: indicators that mark a bottom, each with its tested record'><svg viewBox='0 0 16 16' width=14 height=14 aria-hidden=true><path d='M1 3 L8 13 L15 3' fill=none stroke='#39ff14' stroke-width=2 stroke-linejoin=round /><path d='M8 9 v-6 M5.5 5.5 L8 3 L10.5 5.5' fill=none stroke='#39ff14' stroke-width=1.6 /></svg><span class=tl>Bottom</span></button>"+
+      "<button class='drop tturn' id=btn-trev data-side=rev title='Trend reversal: indicators that mark a change of trend, each with its tested record'><svg viewBox='0 0 16 16' width=14 height=14 aria-hidden=true><path d='M2 11 C4 3, 9 3, 11 8' fill=none stroke='#ffd600' stroke-width=2 /><path d='M8.6 7.4 L11.2 9.2 L12.6 6.4' fill=none stroke='#ffd600' stroke-width=1.6 stroke-linejoin=round /></svg><span class=tl>Reversal</span></button>"+
       "<button id=btn-cmp title=Compare>Compare</button>"+
       "<button id=btn-rep title=Replay>Replay</button>"+
       "<button id=btn-al title=Alert>Alert</button>"+
@@ -6333,6 +6347,11 @@ else if(o.id==="rvol"){
       if(m && m.className.indexOf("on")>=0 && m.querySelector("[data-tog]")){ closeMenu(); return; }
       openIndMenu(this);
     };
+    ["btn-ttop","btn-tbot","btn-trev"].forEach(function(tid){ var tb=document.getElementById(tid); if(tb) tb.onclick=function(){
+      var m=document.getElementById("menu");
+      if(m && m.className.indexOf("on")>=0 && m.getAttribute("data-turn")===tb.getAttribute("data-side")){ closeMenu(); return; }
+      openTurnMenu(tb, tb.getAttribute("data-side"));
+    }; });
     document.getElementById("btn-cmp").onclick=openCmp;
     document.getElementById("btn-rep").onclick=startReplay;
     document.getElementById("btn-al").onclick=function(){ var px=lastBars.length?lastBars[lastBars.length-1].close:0; if(px) addAlert(active,px); };
@@ -7565,6 +7584,56 @@ else if(o.id==="rvol"){
     toast(favs.indexOf(s)>=0?"Starred "+s:"Unstarred "+s);
   }
 
+  /* Top / Bottom / Trend reversal (2026-12-16): marks from jh-chart-turns.js and the three menus beside Indicators */
+  function turnNames(T){ if(T&&typeof T.nameOf==="function") INDS.forEach(function(i){ if(i.k==="turn") i.n=T.nameOf(i.id); }); }
+  function turnMarks(display){
+    var T=window.JHTurns; if(!T||typeof T.marks!=="function") return [];
+    turnNames(T);
+    var ids=INDS.filter(function(i){ return i.k==="turn"&&i.on&&!i.hide; }).map(function(i){ return i.id; });
+    if(!ids.length) return [];
+    try{ return T.marks({bars:display, sym:active, tf:tf, ids:ids, repaint:function(){ if(lastBars.length) paint(lastBars); }})||[]; }catch(e){ return []; }
+  }
+  var TURN_ALSO={
+    top:["rsidiv","distrib","wyckoff","tdseq","tdcombo","pats","erev","rsline","velo"],
+    bottom:["wvf","accum","wyckoff","tdseq","tdcombo","rsidiv","pats","erev","voldd"],
+    rev:["choch","struct","st","sar","gdx","htfma","erevs","copp","tdst"]
+  };
+  function openTurnMenu(btn, side){
+    ensureChartUi();
+    var T=window.JHTurns, mine=T&&typeof T.menuItems==="function"?T.menuItems(side):[];
+    turnNames(T);
+    var title={top:"TOP",bottom:"BOTTOM",rev:"TREND REVERSAL"}[side]||"";
+    function q(x){ return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/'/g,"&#39;"); }
+    function row(id, label, note){
+      var it=findStudy(id); if(!it) return "";
+      var on=!!it.on;
+      return "<div class='irow"+(on?" on":"")+"'><button type=button class=nm data-tog='"+id+"' title='"+q(note||"")+"'>"+(on?"✓  ":"")+q(label||it.n)+"</button>"+(note?"<button type=button class=gr data-why='"+id+"' title='How it was tested'>?</button>":"")+"</div>";
+    }
+    var named=OSC.concat(INDS).filter(function(o){ return /^RS Line\b/.test(o.n||""); }).map(function(o){ return o.id; });
+    var also=(side==="top"?named:[]).concat(TURN_ALSO[side]||[]);
+    var html="<div class=lab>"+title+" · "+(side==="rev"?"TESTED ON THE S&amp;P 500 SINCE 1996 AND BITCOIN SINCE 2014":"TESTED ON THE S&amp;P 500 SINCE 1996")+"</div>"+
+      mine.map(function(x){ return row(x.id, x.label, x.note); }).join("")+
+      (mine.length?"<button type=button data-turnall>Turn all "+mine.length+" on</button><button type=button data-turnoff>Turn them off</button>":"<div class=lab>Loading the tested record…</div>")+
+      "<div class=lab>ALSO ON THE CHART (NOT TESTED HERE)</div>"+
+      also.map(function(id){ return row(id); }).join("")+
+      "<div class=lab style='white-space:normal;text-transform:none;letter-spacing:0;line-height:1.35'>% right = share of signals that came within the window around a real "+(side==="rev"?"trend change":side)+"; chance = the same for a signal on any day. Tap ? for the full record.</div>";
+    openMenu(btn, html);
+    var m=document.getElementById("menu");
+    if(m){ m.style.minWidth="300px"; m.style.maxWidth="380px"; m.setAttribute("data-turn", side); }
+    function again(){ openTurnMenu(btn, side); }
+    function done(){ saveLay(); if(lastBars.length) paint(lastBars); again(); }
+    document.querySelectorAll("#menu [data-tog]").forEach(function(b){
+      b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); var it=findStudy(b.getAttribute("data-tog")); if(!it) return; it.on=!it.on;
+        if(it.on && OSC.indexOf(it)>=0 && OSC.filter(function(o){ return o.on; }).length>6) toast("6 panes max — "+it.n+" is armed and waits");
+        done(); };
+    });
+    document.querySelectorAll("#menu [data-why]").forEach(function(b){
+      b.onclick=function(e){ e.preventDefault(); e.stopPropagation(); var x=mine.filter(function(y){ return y.id===b.getAttribute("data-why"); })[0]; if(x) toast(x.note.split("\n").slice(0,3).join(" · ")); };
+    });
+    var all=document.querySelector("#menu [data-turnall]"), off=document.querySelector("#menu [data-turnoff]");
+    if(all) all.onclick=function(e){ e.preventDefault(); e.stopPropagation(); mine.forEach(function(x){ var it=findStudy(x.id); if(it) it.on=1; }); toast(title+": "+mine.length+" tested indicators on"); done(); };
+    if(off) off.onclick=function(e){ e.preventDefault(); e.stopPropagation(); mine.forEach(function(x){ var it=findStudy(x.id); if(it) it.on=0; }); done(); };
+  }
   function findStudy(id){
     return INDS.find(function(i){ return i.id===id; }) || OSC.find(function(o){ return o.id===id; });
   }

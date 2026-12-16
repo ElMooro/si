@@ -1,0 +1,831 @@
+{
+ "generated": "2026-12-16T04:17:41.347Z",
+ "method": "see scripts/turns_backtest.js header",
+ "inputs": {
+  "vix": "series:FRED:VIXCLS",
+  "vix3m": "series:FRED:VXVCLS",
+  "hy": "series:FRED:BAMLH0A0HYM2",
+  "baa": "series:FRED:BAA10Y",
+  "ew": "yf:^SPXEW",
+  "rut": "yf:^RUT",
+  "util": "XLU (8011)",
+  "credit": "series:FRED:BAMLH0A0HYM2"
+ },
+ "result": {
+  "dist": {
+   "settings": {
+    "k": 7,
+    "near": 0.08,
+    "gap": 30
+   },
+   "train": {
+    "n": 35,
+    "right": 10,
+    "pct": 29,
+    "turns": 17,
+    "caught": 7,
+    "lead_med": 32,
+    "base": 27
+   },
+   "test": {
+    "n": 34,
+    "right": 10,
+    "pct": 29,
+    "turns": 11,
+    "caught": 7,
+    "lead_med": 26,
+    "base": 23
+   },
+   "all": {
+    "n": 69,
+    "right": 20,
+    "pct": 29,
+    "turns": 28,
+    "caught": 14,
+    "lead_med": 26,
+    "base": 25
+   },
+   "basis": "S&P 500 daily since 1996",
+   "last_events": [
+    "2024-04-10 DIST 7",
+    "2024-08-01 DIST 7",
+    "2025-01-10 DIST 7",
+    "2025-02-27 DIST 7",
+    "2025-09-02 DIST 7",
+    "2026-02-27 DIST 7",
+    "2026-09-16 DIST 7",
+    "2026-10-30 DIST 7"
+   ],
+   "basket": {
+    "n": 2187,
+    "right": 468,
+    "pct": 21,
+    "turns": 2454,
+    "caught": 401,
+    "base": 28,
+    "lead_med": 29,
+    "symbols": 85
+   },
+   "ok": false
+  },
+  "obvd": {
+   "settings": {
+    "n": 42,
+    "sep": 5,
+    "gap": 30
+   },
+   "train": {
+    "n": 48,
+    "right": 13,
+    "pct": 27,
+    "turns": 17,
+    "caught": 10,
+    "lead_med": 20,
+    "base": 27
+   },
+   "test": {
+    "n": 52,
+    "right": 10,
+    "pct": 19,
+    "turns": 11,
+    "caught": 8,
+    "lead_med": 32,
+    "base": 23
+   },
+   "all": {
+    "n": 100,
+    "right": 23,
+    "pct": 23,
+    "turns": 28,
+    "caught": 18,
+    "lead_med": 28,
+    "base": 25
+   },
+   "basis": "S&P 500 daily since 1996",
+   "last_events": [
+    "2024-05-15 OBV DIV",
+    "2024-07-02 OBV DIV",
+    "2024-10-11 OBV DIV",
+    "2024-11-29 OBV DIV",
+    "2025-06-24 OBV DIV",
+    "2025-08-12 OBV DIV",
+    "2025-10-08 OBV DIV",
+    "2026-10-06 OBV DIV"
+   ],
+   "basket": {
+    "n": 4776,
+    "right": 1667,
+    "pct": 35,
+    "turns": 2454,
+    "caught": 1318,
+    "base": 29,
+    "lead_med": 18,
+    "symbols": 85
+   },
+   "ok": false
+  },
+  "vixd": {
+   "settings": {
+    "rise": 0.25,
+    "near": 0.04,
+    "gap": 30
+   },
+   "train": {
+    "n": 52,
+    "right": 13,
+    "pct": 25,
+    "turns": 17,
+    "caught": 8,
+    "lead_med": 15,
+    "base": 27
+   },
+   "test": {
+    "n": 63,
+    "right": 15,
+    "pct": 24,
+    "turns": 11,
+    "caught": 9,
+    "lead_med": 18,
+    "base": 23
+   },
+   "all": {
+    "n": 115,
+    "right": 28,
+    "pct": 24,
+    "turns": 28,
+    "caught": 17,
+    "lead_med": 18,
+    "base": 25
+   },
+   "basis": "S&P 500 daily since 1996 (series:FRED:VIXCLS)",
+   "last_events": [
+    "2025-10-10 VIX DIV",
+    "2025-11-24 VIX DIV",
+    "2026-01-20 VIX DIV",
+    "2026-03-04 VIX DIV",
+    "2026-06-05 VIX DIV",
+    "2026-07-29 VIX DIV",
+    "2026-09-10 VIX DIV",
+    "2026-10-22 VIX DIV"
+   ],
+   "ok": false
+  },
+  "credt": {
+   "settings": {
+    "widen": 0.3,
+    "near": 0.03,
+    "gap": 60
+   },
+   "train": {
+    "n": 6,
+    "right": 3,
+    "pct": 50,
+    "turns": 17,
+    "caught": 2,
+    "lead_med": 53,
+    "base": 27
+   },
+   "test": {
+    "n": 6,
+    "right": 2,
+    "pct": 33,
+    "turns": 11,
+    "caught": 1,
+    "lead_med": 58,
+    "base": 23
+   },
+   "all": {
+    "n": 12,
+    "right": 5,
+    "pct": 42,
+    "turns": 28,
+    "caught": 3,
+    "lead_med": 53,
+    "base": 25
+   },
+   "basis": "S&P 500 daily since 1996 (series:FRED:BAMLH0A0HYM2)",
+   "last_events": [
+    "2007-07-11 CREDIT",
+    "2007-10-04 CREDIT",
+    "2014-09-26 CREDIT",
+    "2014-12-22 CREDIT",
+    "2015-08-12 CREDIT",
+    "2015-11-05 CREDIT",
+    "2020-08-03 CREDIT",
+    "2026-10-22 CREDIT"
+   ],
+   "ok": true
+  },
+  "ewd": {
+   "settings": {
+    "near": 0.02,
+    "lag": 0.01,
+    "gap": 30
+   },
+   "train": {
+    "n": 5,
+    "right": 2,
+    "pct": 40,
+    "turns": 17,
+    "caught": 1,
+    "lead_med": 62,
+    "base": 27
+   },
+   "test": {
+    "n": 33,
+    "right": 12,
+    "pct": 36,
+    "turns": 11,
+    "caught": 9,
+    "lead_med": 40,
+    "base": 23
+   },
+   "all": {
+    "n": 38,
+    "right": 14,
+    "pct": 37,
+    "turns": 28,
+    "caught": 10,
+    "lead_med": 40,
+    "base": 25
+   },
+   "basis": "S&P 500 daily since 2006 (yf:^SPXEW)",
+   "last_events": [
+    "2024-07-03 EW LAG",
+    "2024-11-19 EW LAG",
+    "2025-06-10 EW LAG",
+    "2025-07-30 EW LAG",
+    "2025-09-12 EW LAG",
+    "2025-10-27 EW LAG",
+    "2026-04-22 EW LAG",
+    "2026-09-18 EW LAG"
+   ],
+   "ok": true
+  },
+  "wmacd": {
+   "settings": {
+    "look": 26,
+    "sep": 8,
+    "gap": 13
+   },
+   "train": {
+    "n": 26,
+    "right": 8,
+    "pct": 31,
+    "turns": 17,
+    "caught": 7,
+    "lead_med": 12,
+    "base": 27
+   },
+   "test": {
+    "n": 27,
+    "right": 5,
+    "pct": 19,
+    "turns": 11,
+    "caught": 5,
+    "lead_med": 33,
+    "base": 23
+   },
+   "all": {
+    "n": 53,
+    "right": 13,
+    "pct": 25,
+    "turns": 28,
+    "caught": 12,
+    "lead_med": 17,
+    "base": 25
+   },
+   "basis": "S&P 500 daily since 1996",
+   "last_events": [
+    "2023-12-01 WEEKLY MACD DIV",
+    "2024-05-17 WEEKLY MACD DIV",
+    "2024-08-23 WEEKLY MACD DIV",
+    "2025-01-24 WEEKLY MACD DIV",
+    "2025-06-27 WEEKLY MACD DIV",
+    "2025-11-28 WEEKLY MACD DIV",
+    "2026-04-17 WEEKLY MACD DIV",
+    "2026-08-07 WEEKLY MACD DIV"
+   ],
+   "basket": {
+    "n": 2157,
+    "right": 795,
+    "pct": 37,
+    "turns": 2454,
+    "caught": 788,
+    "base": 29,
+    "lead_med": 21,
+    "symbols": 85
+   },
+   "ok": false
+  },
+  "rutd": {
+   "settings": {
+    "near": 0.04,
+    "lag": 0.06,
+    "gap": 30
+   },
+   "train": {
+    "n": 18,
+    "right": 4,
+    "pct": 22,
+    "turns": 17,
+    "caught": 3,
+    "lead_med": 46,
+    "base": 27
+   },
+   "test": {
+    "n": 30,
+    "right": 10,
+    "pct": 33,
+    "turns": 11,
+    "caught": 7,
+    "lead_med": 8,
+    "base": 23
+   },
+   "all": {
+    "n": 48,
+    "right": 14,
+    "pct": 29,
+    "turns": 28,
+    "caught": 10,
+    "lead_med": 14,
+    "base": 25
+   },
+   "basis": "S&P 500 daily since 1996 (yf:^RUT)",
+   "last_events": [
+    "2024-05-29 SMALL LAG",
+    "2024-10-10 SMALL LAG",
+    "2024-12-20 SMALL LAG",
+    "2025-02-12 SMALL LAG",
+    "2025-08-01 SMALL LAG",
+    "2025-11-13 SMALL LAG",
+    "2026-09-01 SMALL LAG",
+    "2026-10-14 SMALL LAG"
+   ],
+   "ok": false
+  },
+  "defl": {
+   "settings": {
+    "near": 0.04,
+    "lead": 0.12,
+    "gap": 30
+   },
+   "train": {
+    "n": 5,
+    "right": 1,
+    "pct": 20,
+    "turns": 17,
+    "caught": 1,
+    "lead_med": -4,
+    "base": 27
+   },
+   "test": {
+    "n": 8,
+    "right": 0,
+    "pct": 0,
+    "turns": 11,
+    "caught": 0,
+    "lead_med": null,
+    "base": 23
+   },
+   "all": {
+    "n": 13,
+    "right": 1,
+    "pct": 8,
+    "turns": 28,
+    "caught": 1,
+    "lead_med": -4,
+    "base": 25
+   },
+   "basis": "S&P 500 daily since 1998 (XLU (8011))",
+   "last_events": [
+    "2014-04-11 DEFENSIVE",
+    "2014-12-29 DEFENSIVE",
+    "2016-06-13 DEFENSIVE",
+    "2019-09-03 DEFENSIVE",
+    "2024-05-08 DEFENSIVE",
+    "2024-10-01 DEFENSIVE",
+    "2026-02-13 DEFENSIVE",
+    "2026-11-02 DEFENSIVE"
+   ],
+   "ok": false
+  },
+  "ftd": {
+   "settings": {
+    "decl": 0.15,
+    "gain": 0.017,
+    "maxDay": 25
+   },
+   "train": {
+    "n": 13,
+    "right": 11,
+    "pct": 85,
+    "turns": 17,
+    "caught": 11,
+    "lead_med": 7,
+    "base": 13
+   },
+   "test": {
+    "n": 5,
+    "right": 5,
+    "pct": 100,
+    "turns": 10,
+    "caught": 5,
+    "lead_med": 7,
+    "base": 10
+   },
+   "all": {
+    "n": 18,
+    "right": 16,
+    "pct": 89,
+    "turns": 27,
+    "caught": 16,
+    "lead_med": 7,
+    "base": 12
+   },
+   "basis": "S&P 500 daily since 1996",
+   "last_events": [
+    "2009-03-18 FTD d7",
+    "2010-07-22 FTD d13",
+    "2011-10-18 FTD d10",
+    "2019-01-04 FTD d6",
+    "2020-04-02 FTD d8",
+    "2022-06-24 FTD d4",
+    "2022-10-21 FTD d5",
+    "2025-04-22 FTD d9"
+   ],
+   "basket": {
+    "n": 4106,
+    "right": 1941,
+    "pct": 47,
+    "turns": 2435,
+    "caught": 1841,
+    "base": 15,
+    "lead_med": 6,
+    "symbols": 85
+   },
+   "ok": true
+  },
+  "vixs": {
+   "settings": {
+    "over": 1.5,
+    "gap": 20
+   },
+   "train": {
+    "n": 12,
+    "right": 4,
+    "pct": 33,
+    "turns": 17,
+    "caught": 4,
+    "lead_med": 1,
+    "base": 13
+   },
+   "test": {
+    "n": 21,
+    "right": 4,
+    "pct": 19,
+    "turns": 10,
+    "caught": 4,
+    "lead_med": 1,
+    "base": 10
+   },
+   "all": {
+    "n": 33,
+    "right": 8,
+    "pct": 24,
+    "turns": 27,
+    "caught": 8,
+    "lead_med": 1,
+    "base": 12
+   },
+   "basis": "S&P 500 daily since 1996 (series:FRED:VIXCLS)",
+   "last_events": [
+    "2021-11-29 VIX SPIKE",
+    "2024-08-06 VIX SPIKE",
+    "2024-12-20 VIX SPIKE",
+    "2025-03-11 VIX SPIKE",
+    "2025-04-09 VIX SPIKE",
+    "2025-10-17 VIX SPIKE",
+    "2026-03-09 VIX SPIKE",
+    "2026-11-09 VIX SPIKE"
+   ],
+   "ok": true
+  },
+  "vixt": {
+   "settings": {
+    "inv": 1.05,
+    "back": 1,
+    "gap": 20
+   },
+   "train": {
+    "n": 10,
+    "right": 4,
+    "pct": 40,
+    "turns": 17,
+    "caught": 4,
+    "lead_med": 9,
+    "base": 13
+   },
+   "test": {
+    "n": 19,
+    "right": 5,
+    "pct": 26,
+    "turns": 10,
+    "caught": 5,
+    "lead_med": 7,
+    "base": 10
+   },
+   "all": {
+    "n": 29,
+    "right": 9,
+    "pct": 31,
+    "turns": 27,
+    "caught": 9,
+    "lead_med": 7,
+    "base": 12
+   },
+   "basis": "S&P 500 daily since 2007 (series:FRED:VXVCLS)",
+   "last_events": [
+    "2020-04-24 VIX CURVE",
+    "2020-11-04 VIX CURVE",
+    "2024-08-08 VIX CURVE",
+    "2024-12-19 VIX CURVE",
+    "2025-03-14 VIX CURVE",
+    "2025-04-25 VIX CURVE",
+    "2026-03-10 VIX CURVE",
+    "2026-11-09 VIX CURVE"
+   ],
+   "ok": true
+  },
+  "credb": {
+   "settings": {
+    "stress": 1.8,
+    "off": 0.1,
+    "gap": 60
+   },
+   "train": {
+    "n": 6,
+    "right": 4,
+    "pct": 67,
+    "turns": 17,
+    "caught": 4,
+    "lead_med": 20,
+    "base": 13
+   },
+   "test": {
+    "n": 3,
+    "right": 1,
+    "pct": 33,
+    "turns": 10,
+    "caught": 1,
+    "lead_med": 3,
+    "base": 10
+   },
+   "all": {
+    "n": 9,
+    "right": 5,
+    "pct": 56,
+    "turns": 27,
+    "caught": 5,
+    "lead_med": 19,
+    "base": 12
+   },
+   "basis": "S&P 500 daily since 1996 (series:FRED:BAMLH0A0HYM2)",
+   "last_events": [
+    "1999-02-03 CREDIT EASE",
+    "2008-04-07 CREDIT EASE",
+    "2008-12-26 CREDIT EASE",
+    "2009-03-25 CREDIT EASE",
+    "2009-06-19 CREDIT EASE",
+    "2020-03-26 CREDIT EASE",
+    "2020-06-22 CREDIT EASE",
+    "2020-09-16 CREDIT EASE"
+   ],
+   "ok": true
+  },
+  "wrsi": {
+   "settings": {
+    "lo": 30,
+    "up": 3
+   },
+   "train": {
+    "n": 8,
+    "right": 7,
+    "pct": 88,
+    "turns": 17,
+    "caught": 7,
+    "lead_med": 5,
+    "base": 13
+   },
+   "test": {
+    "n": 2,
+    "right": 2,
+    "pct": 100,
+    "turns": 10,
+    "caught": 2,
+    "lead_med": 4,
+    "base": 10
+   },
+   "all": {
+    "n": 10,
+    "right": 9,
+    "pct": 90,
+    "turns": 27,
+    "caught": 9,
+    "lead_med": 4,
+    "base": 12
+   },
+   "basis": "S&P 500 daily since 1996",
+   "last_events": [
+    "2002-08-09 WEEKLY RSI",
+    "2002-10-11 WEEKLY RSI",
+    "2008-10-31 WEEKLY RSI",
+    "2008-11-28 WEEKLY RSI",
+    "2009-03-13 WEEKLY RSI",
+    "2011-08-26 WEEKLY RSI",
+    "2020-03-27 WEEKLY RSI",
+    "2025-04-11 WEEKLY RSI"
+   ],
+   "basket": {
+    "n": 789,
+    "right": 559,
+    "pct": 71,
+    "turns": 2435,
+    "caught": 525,
+    "base": 15,
+    "lead_med": 6,
+    "symbols": 85
+   },
+   "ok": true
+  },
+  "roct": {
+   "settings": {
+    "mode": "swing",
+    "p": 365,
+    "s": 30,
+    "band": 20,
+    "conf": 1,
+    "cma": 100
+   },
+   "basis": "Bitcoin daily since 2014 (tuned 2014-2020, checked 2021-2026)",
+   "train": {
+    "lag_med": 25,
+    "caught": 9,
+    "turns": 23,
+    "n": 11,
+    "right": 9,
+    "pct": 82,
+    "move": 22.5,
+    "up_n": 6,
+    "up_pct": 83,
+    "down_n": 5,
+    "down_pct": 80,
+    "base_up": 71,
+    "base_down": 29
+   },
+   "test": {
+    "lag_med": 23,
+    "caught": 4,
+    "turns": 9,
+    "n": 11,
+    "right": 7,
+    "pct": 64,
+    "move": 22.5,
+    "up_n": 5,
+    "up_pct": 80,
+    "down_n": 6,
+    "down_pct": 50,
+    "base_up": 59,
+    "base_down": 40
+   },
+   "all": {
+    "lag_med": 25,
+    "caught": 13,
+    "turns": 32,
+    "n": 22,
+    "right": 16,
+    "pct": 73,
+    "move": 22.5,
+    "up_n": 11,
+    "up_pct": 82,
+    "down_n": 11,
+    "down_pct": 64,
+    "base_up": 65,
+    "base_down": 34
+   },
+   "last_events": [
+    "2023-01-27 ROC UP",
+    "2024-05-01 ROC DOWN",
+    "2024-06-03 ROC UP",
+    "2024-06-26 ROC DOWN",
+    "2024-09-22 ROC UP",
+    "2025-02-24 ROC DOWN",
+    "2025-05-08 ROC UP",
+    "2025-10-29 ROC DOWN"
+   ],
+   "spx": {
+    "lag_med": 62,
+    "caught": 22,
+    "turns": 55,
+    "n": 64,
+    "right": 30,
+    "pct": 47,
+    "move": 7.5,
+    "up_n": 32,
+    "up_pct": 69,
+    "down_n": 32,
+    "down_pct": 25,
+    "base_up": 65,
+    "base_down": 33
+   },
+   "basket": {
+    "n": 4889,
+    "right": 2317,
+    "pct": 47,
+    "up_n": 2438,
+    "up_pct": 59,
+    "down_n": 2451,
+    "down_pct": 36,
+    "base_up": 60,
+    "base_down": 37,
+    "symbols": 84
+   },
+   "ok": true
+  },
+  "faber": {
+   "settings": {
+    "n": 10,
+    "mom": 1
+   },
+   "train": {
+    "lag_med": 99,
+    "caught": 1,
+    "turns": 34,
+    "n": 6,
+    "right": 5,
+    "pct": 83,
+    "move": 7.5,
+    "up_n": 3,
+    "up_pct": 100,
+    "down_n": 3,
+    "down_pct": 67,
+    "base_up": 62,
+    "base_down": 36
+   },
+   "test": {
+    "lag_med": 47,
+    "caught": 6,
+    "turns": 21,
+    "n": 10,
+    "right": 6,
+    "pct": 60,
+    "move": 7.5,
+    "up_n": 5,
+    "up_pct": 80,
+    "down_n": 5,
+    "down_pct": 40,
+    "base_up": 69,
+    "base_down": 30
+   },
+   "all": {
+    "lag_med": 70,
+    "caught": 7,
+    "turns": 55,
+    "n": 16,
+    "right": 11,
+    "pct": 69,
+    "move": 7.5,
+    "up_n": 8,
+    "up_pct": 88,
+    "down_n": 8,
+    "down_pct": 50,
+    "base_up": 65,
+    "base_down": 33
+   },
+   "basis": "S&P 500 daily since 1996",
+   "last_events": [
+    "2015-12-31 TREND DOWN",
+    "2016-06-30 TREND UP",
+    "2018-12-31 TREND DOWN",
+    "2019-02-28 TREND UP",
+    "2020-03-31 TREND DOWN",
+    "2020-05-29 TREND UP",
+    "2022-04-29 TREND DOWN",
+    "2023-04-28 TREND UP"
+   ],
+   "basket": {
+    "n": 2111,
+    "right": 1038,
+    "pct": 49,
+    "up_n": 1050,
+    "up_pct": 60,
+    "down_n": 1061,
+    "down_pct": 39,
+    "base_up": 59,
+    "base_down": 37,
+    "symbols": 85
+   },
+   "ok": true
+  }
+ }
+}
