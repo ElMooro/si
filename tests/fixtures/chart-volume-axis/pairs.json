@@ -1,0 +1,23 @@
+{
+ "$comment": "Price axis flush right (2026-12-16, Khalid: \"The vertical axis is still not all.the way to the right\"): the chart's one price formatter also writes the volume pane's labels, so volume showed as 158,805,886.65 and widened the right price axis, leaving the price labels far from the window edge. Values of a million or more now read 158.81M / 1.23B / 2.00T. chart.html re-fetches the engine (&vax). The newest layer: peeled before FRED units.",
+ "jh-chart-engine.js": {
+  "after": "6d460654b30c2b5e3aa6ab33af87876064ecdb7ab8057e92d41bd37ba5a39546",
+  "before": "ac84e53cbe2d4878702b3249176bb00a51e29b84ce6dedd9dd0da05f0edd24e1",
+  "pairs": [
+   [
+    "    if(mode!==\"price\" || comparingOn() || scaleMode===2) return (p>=0?\"+\":\"\")+p.toFixed(2)+\"%\";\n    if(Math.abs(p)>=1e6){ var aBig=Math.abs(p); return (p<0?\"-\":\"\")+(aBig>=1e12?(aBig/1e12).toFixed(2)+\"T\":aBig>=1e9?(aBig/1e9).toFixed(2)+\"B\":(aBig/1e6).toFixed(2)+\"M\"); } /* 2026-12-16 short volume labels keep the price axis flush right (Khalid: the axis was not all the way to the right) */\n    return fmt(p);\n  }",
+    "    if(mode!==\"price\" || comparingOn() || scaleMode===2) return (p>=0?\"+\":\"\")+p.toFixed(2)+\"%\";\n    return fmt(p);\n  }"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "43cd52382eb9df43d4d6066f55d81d8a5e6b69848aa6bc2f763dbaac63bd413b",
+  "before": "60b5e8d3a9eb3c00c1990a1fcfbd6c0951c660bd581977a215764e036804c88a",
+  "pairs": [
+   [
+    "&smooth=20261216c&fu=20261216&vax=20261216&",
+    "&smooth=20261216c&fu=20261216&"
+   ]
+  ]
+ }
+}

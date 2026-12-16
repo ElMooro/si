@@ -322,6 +322,7 @@
     if(diffMode){ var ap=Math.abs(p); return (p>0?"+":"")+(ap>=1000?fmt(p):ap>=1?p.toFixed(2):ap>=0.01?p.toFixed(4):String(+p.toPrecision(4))); } /* 2026-12-11: short axis labels keep the price axis narrow (was 8 significant digits) */
     var fdA=mode!=="price"?(typeof fredDef==="function"?fredDef(mode):null):null; if(fdA&&!fdA.pct){ var apA=Math.abs(p), tA=apA>=1000?fmt(p):apA>=1?p.toFixed(2):apA>=0.01?p.toFixed(4):String(+p.toPrecision(4)); return (fdA.signed&&p>0?"+":"")+tA; }
     if(mode!=="price" || comparingOn() || scaleMode===2) return (p>=0?"+":"")+p.toFixed(2)+"%";
+    if(Math.abs(p)>=1e6){ var aBig=Math.abs(p); return (p<0?"-":"")+(aBig>=1e12?(aBig/1e12).toFixed(2)+"T":aBig>=1e9?(aBig/1e9).toFixed(2)+"B":(aBig/1e6).toFixed(2)+"M"); } /* 2026-12-16 short volume labels keep the price axis flush right (Khalid: the axis was not all the way to the right) */
     return fmt(p);
   }
   function rememberRecent(s, name, extra, type){

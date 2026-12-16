@@ -250,7 +250,7 @@ test('the engine layer is ledgered on top of the chart tool bars and comes off c
   const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
   const L = require('./fixtures/chart-fred-units/pairs.json');
   for (const f of ['jh-chart-engine.js', 'chart.html']) {
-    const raw = read(f);
+    const raw = ledger.peelVolumeAxis(read(f), f); /* the volume axis layer (Dec 16) sits on top */
     assert.equal(sha(raw), L[f].after, f);
     assert.equal(sha(ledger.peelFredUnits(raw, f)), L[f].before, f);
   }
