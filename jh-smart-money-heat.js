@@ -116,9 +116,11 @@
       s += '<g class="smh-tile" data-smh-tip="' + esc(d.tip || d.label) + '"' + (d.link ? ' data-smh-link="' + esc(d.link) + '"' : "") + ">" +
         '<rect x="' + r.x.toFixed(1) + '" y="' + r.y.toFixed(1) + '" width="' + Math.max(0, r.w - 1).toFixed(1) + '" height="' + Math.max(0, r.h - 1).toFixed(1) + '" fill="' + fill(d) + '"><title>' + esc(d.tip || d.label) + "</title></rect>";
       if (big) {
-        var fs = Math.max(9, Math.min(20, Math.min(r.w / Math.max(3, String(d.label).length) * 1.5, r.h / 2.4)));
+        var fit = function (txt, room) { return room / (Math.max(2, String(txt).length) * 0.62); };
+        var fs = Math.max(9, Math.min(20, fit(d.label, r.w - 6), r.h / 2.4));
         s += '<text class="smh-tl" x="' + (r.x + r.w / 2).toFixed(1) + '" y="' + (r.y + r.h / 2 + (two ? -2 : fs / 3)).toFixed(1) + '" font-size="' + fs.toFixed(1) + '" text-anchor="middle">' + esc(d.label) + "</text>";
-        if (two && d.sub) s += '<text class="smh-ts" x="' + (r.x + r.w / 2).toFixed(1) + '" y="' + (r.y + r.h / 2 + fs * 0.85).toFixed(1) + '" font-size="' + Math.max(8.5, fs * 0.62).toFixed(1) + '" text-anchor="middle">' + esc(d.sub) + "</text>";
+        var ss = Math.min(fs * 0.62, fit(d.sub || "", r.w - 6));
+        if (two && d.sub && ss >= 7) s += '<text class="smh-ts" x="' + (r.x + r.w / 2).toFixed(1) + '" y="' + (r.y + r.h / 2 + fs * 0.85).toFixed(1) + '" font-size="' + ss.toFixed(1) + '" text-anchor="middle">' + esc(d.sub) + "</text>";
       }
       s += "</g>";
     });
