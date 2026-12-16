@@ -83,11 +83,12 @@ test('VIP > Tools > Second chart opens chart-pro on the main chart symbol, and c
   assert.equal(win.jhSecondChart.url('A&B'), '/chart-pro.html?s=A%26B');
   assert.equal(win.jhSecondChart.url(''), '/chart-pro.html');
   assert.ok(fs.existsSync(path.join(R, 'chart-pro.html')));
-  assert.match(AIDESK, /s\.src = "\/jh-chart-vip\.js\?v=4";/);
+  assert.match(AIDESK, /s\.src = "\/jh-chart-vip\.js\?v=5";/);
 });
 
 test('the second chart window keeps chart-pro tidy: site banners and floating panels hidden inside it only', () => {
   assert.ok(V.includes('function tidySecond(f)'));
   for (const sel of ['#jh-chrome', '.jh-inv-v2-ticker', '#jh-chart-dock', '#jhpai-fab', '#jh-capital-structure-status']) assert.ok(V.includes(sel), sel);
   assert.ok(V.includes('st.id = "jh-second-tidy"'));
+  assert.ok(V.includes(".header>.brand,.header>.nav-links,#search-coverage{display:none!important}"), "second chart hides chart-pro brand line, site links and search-index strip");
 });

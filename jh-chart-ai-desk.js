@@ -161,7 +161,7 @@
     if (root.__jhVip) return;
     if (document.querySelector('script[src*="jh-chart-vip.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/jh-chart-vip.js?v=4"; /* bump with each change of jh-chart-vip.js */
+    s.src = "/jh-chart-vip.js?v=5"; /* bump with each change of jh-chart-vip.js */
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }

@@ -266,7 +266,9 @@
      floating panels that chart-pro picks up (top tape, inventory line, plumbing dock, page-explanation button, share-count note,
      ribbons) are hidden there so the chart has the room; "New tab" still opens the full chart-pro page with all of them. */
   var TIDY = "#jh-chrome,.jh-topbar,.jhnav-handle,.jh-inv-v2,.jh-inv-v2-ticker,#jh-chart-dock,#jhpai-fab,#jhpai-panel,#jh-capital-structure-status,.rr-bar,.aff-bar{display:none!important}" +
-    "body{padding-top:0!important}";
+    "body{padding-top:0!important}" +
+    /* 2026-12-16: chart-pro's own brand line, site links and search-index strip squeezed the chart to ~130 px here */
+    ".header>.brand,.header>.nav-links,#search-coverage{display:none!important}";
   function tidySecond(f) {
     try {
       var d = f.contentDocument;
