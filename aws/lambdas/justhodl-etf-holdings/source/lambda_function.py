@@ -181,6 +181,9 @@ def one_fund(f, ctx):
     snap = B.snapshot([ln for ln in lines if ln[6] not in NOT_A_HOLDING])
     hist = get_json(HIST % safe(t)) or {}
     snaps = hist.get("snaps") or []
+    for k, n in (hist.get("names") or {}).items():                       # a line it has since sold out keeps its name
+        names.setdefault(k, n)
+
     prev = doc.get("prev") or {}
     if not snaps and prev.get("as_of") and prev.get("q") and as_of and prev["as_of"] < as_of:   # the issuer's previous file seeds the history
         snaps = [{"as_of": prev["as_of"], "q": {k: [q, None, None, snap.get(k, [None, None, None, 0])[3]] for k, q in prev["q"].items() if q is not None}}]
@@ -188,6 +191,10 @@ def one_fund(f, ctx):
     changes = {}
     for name, back in B.WINDOWS:
         then = B.then_of(snaps, as_of, back)
+        if then:
+            for k in then["q"]:
+                if k not in names:
+                    names[k] = ((ctx.get("smeta") or {}).get(k) or {}).get("n") or k
         d = B.diff(snap, then["q"], names) if then else None
         if d:
             changes[name] = (then["as_of"], d)
@@ -226,7 +233,8 @@ def one_fund(f, ctx):
             continue
         page["overlap"].append([p, (meta.get(p) or {}).get("name"), r2(a), c, (meta.get(p) or {}).get("aum")])
     ctx["writer"].write("%s/f/%s.json" % (OUT, safe(t)), page)
-    ctx["writer"].write(HIST % safe(t), {"t": t, "version": B.VERSION, "snaps": snaps}, gz=True, cache="no-cache")
+    kept_keys = set(k for sn in snaps for k in sn["q"])
+    ctx["writer"].write(HIST % safe(t), {"t": t, "version": B.VERSION, "snaps": snaps, "names": {k: names[k] for k in sorted(kept_keys) if names.get(k)}}, gz=True, cache="no-cache")
 
     # what the stock side needs: (ticker, weight, shares, value) of each US line, and what the fund did in each
     held = {}
@@ -282,7 +290,7 @@ def build(event, log, generated, writer):
             inverse[k].append((j, v))
     del peer_lines
     log.append("benchmark %s: %d sectors; %d peers for overlap" % (B.BENCH, len(spy_mix), len(peers)))
-    ctx = {"secmap": secmap, "spy_mix": spy_mix, "spy_w": spy_w, "peers": peers, "inverse": inverse, "funds": meta, "generated": generated, "writer": writer}
+    ctx = {"secmap": secmap, "spy_mix": spy_mix, "spy_w": spy_w, "peers": peers, "inverse": inverse, "funds": meta, "generated": generated, "writer": writer, "smeta": smeta}
 
     todo = [f for f in funds if not only or f["t"] in only]
     rows, new_pos, as_ofs = [], [], Counter()
@@ -352,15 +360,18 @@ def stock_side(res, writer, generated):
 
 def headline(res, stocks, generated, run_s):
     funds = res["funds"]
-    act = [s for s in stocks if s.get("a_net_m1")]
-    alls = [s for s in stocks if s.get("net_m1")]
+    win = "month" if any(s.get("a_net_m1") or s.get("net_m1") for s in stocks) else "last"   # month boards once a month of files is kept
+    ak, nk = ("a_net_m1", "net_m1") if win == "month" else ("a_net", "net")
+    act = [s for s in stocks if s.get(ak)]
+    alls = [s for s in stocks if s.get(nk)]
     pick = lambda xs, key, rev: sorted(xs, key=lambda s: s[key], reverse=rev)[:BOARD]
     scols = ["t", "n", "sec", "funds", "val", "a_funds", "a_net", "a_net_m1", "a_added_m1", "a_cut_m1", "net", "net_m1"]
     board = lambda xs: {"columns": scols, "rows": [[s.get(c) for c in scols] for s in xs]}
     meta = res["meta"]
     act_new = sorted((n for n in res["new"] if (meta.get(n[0]) or {}).get("active")), key=lambda n: -(n[3] or 0))[:BOARD]
-    act_funds = sorted((f for f in funds if f.get("active") and (f.get("m1_bought") or f.get("m1_sold"))),
-                       key=lambda f: -((f.get("m1_bought") or 0) - (f.get("m1_sold") or 0)))[:BOARD]
+    fb, fs = ("m1_bought", "m1_sold") if win == "month" else ("bought", "sold")
+    act_funds = sorted((f for f in funds if f.get("active") and (f.get(fb) or f.get(fs))),
+                       key=lambda f: -((f.get(fb) or 0) + (f.get(fs) or 0)))[:BOARD]
     fcols = ["t", "name", "issuer", "aum", "as_of", "m1_since", "m1_bought", "m1_sold", "since", "bought", "sold"]
     sp = [f for f in funds if f["t"] in B.SP500]
     sp = sorted(sp, key=lambda f: B.SP500.index(f["t"]))
@@ -369,15 +380,16 @@ def headline(res, stocks, generated, run_s):
             "with_month": sum(1 for f in funds if f.get("m1_since")), "n_active": sum(1 for f in funds if f.get("active")),
             "holdings_month": dict(sorted(res["as_ofs"].items(), reverse=True)), "sources": dict(Counter(f.get("src") for f in funds)),
             "sp500": [{c: f.get(c) for c in ("t", "name", "aum", "as_of", "lines", "top10", "since", "bought", "sold", "m1_bought", "m1_sold")} for f in sp],
-            "active_bought": board(pick([s for s in act if s["a_net_m1"] > 0], "a_net_m1", True)),
-            "active_sold": board(pick([s for s in act if s["a_net_m1"] < 0], "a_net_m1", False)),
-            "all_bought": board(pick([s for s in alls if s["net_m1"] > 0], "net_m1", True)),
-            "all_sold": board(pick([s for s in alls if s["net_m1"] < 0], "net_m1", False)),
+            "boards_window": win,
+            "active_bought": board(pick([s for s in act if s[ak] > 0], ak, True)),
+            "active_sold": board(pick([s for s in act if s[ak] < 0], ak, False)),
+            "all_bought": board(pick([s for s in alls if s[nk] > 0], nk, True)),
+            "all_sold": board(pick([s for s in alls if s[nk] < 0], nk, False)),
             "active_new_columns": ["fund", "ticker", "name", "usd"], "active_new": act_new,
             "active_funds_columns": fcols, "active_funds": [[f.get(c) for c in fcols] for f in act_funds],
             "notes": ["Active funds are the ones their own profiles call actively managed: their buys and cuts are a manager's choice.",
                       "Every buy and cut is flow-adjusted: what money coming in or going out made a fund buy or sell in proportion is taken out.",
-                      "Month boards add each fund's decisions against its holdings file about a month before, in dollars at today's prices.",
+                      "Boards add each fund's decisions against its holdings file about a month before, in dollars at today's prices; until a month of files is kept they use each fund's newest file against its previous one.",
                       "History is kept from each fund's own holdings files; the issuers do not publish older daily files."]}
 
 

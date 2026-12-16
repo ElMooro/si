@@ -26,6 +26,8 @@ const FH_DOC = (t) => `data/warm/fundamentals-history/t/${t}.json.gz`;
 const COMPARE_DOC = (t) => `data/stock-compare/t/${t}.json`;
 const SMART_DOC = (t) => `data/smart-money-footprints/t/${t}.json`;
 // Kinds of stock after past months like today (justhodl-category-odds, daily 21:55 UTC) and its month calendar.
+const HOLD_FUND_DOC = (t) => `data/etf-holdings/f/${t}.json`;     // justhodl-etf-holdings: every line of a fund, what it added and cut
+const HOLD_STOCK_DOC = (t) => `data/etf-holdings/s/${t}.json`;    // and every fund holding a stock, with what each did
 const ODDS_DOC = 'data/category-odds.json';
 const ODDS_CAL = 'data/category-odds/calendar.json';
 const BENCH = 'SPY';
@@ -233,6 +235,44 @@ function cardRead(bars) {
   };
 }
 
+// A fund's holdings (justhodl-etf-holdings): its largest lines, sector mix against the S&P 500, what it bought and cut
+// beyond its own flows since its last file (or about a month back), and the funds it shares most with.
+function fundHoldingsRead(doc, t) {
+  if (!doc || str(doc.t).toUpperCase() !== t || !doc.holdings) return null;
+  const cols = doc.holdings.columns || [], at = (k) => cols.indexOf(k);
+  const top = (doc.holdings.rows || []).filter(r => r[at('what_the_line_is')] !== 'Cash').slice(0, 10)
+    .map(r => ({ t: str(r[at('ticker')]), name: str(r[at('name')]), w: num(r[at('weight_pct')]) }));
+  const tilt = (doc.tilt || []).length ? doc.tilt.map(x => ({ name: x[0], w: num(x[1]), spx: num(x[2]), diff: num(x[3]) }))
+    : (doc.mix || []).map(x => ({ name: x[0], w: num(x[1]), spx: null, diff: null }));
+  const mix = tilt.filter(x => x.w != null && x.w >= 0.5).sort((a, b) => b.w - a.w).slice(0, 6);
+  const ch = (doc.changes && (doc.changes.last || doc.changes.m1)) || null;
+  let changes = null;
+  if (ch) {
+    const cc = ch.columns || [], ci = (k) => cc.indexOf(k);
+    const lines = (ch.lines || []).map(r => ({ t: str(r[ci('ticker')]), name: str(r[ci('name')]), usd: num(r[ci('decision_usd')]), kind: str(r[ci('kind')]) })).filter(x => x.usd != null);
+    changes = { since: str(ch.since), bought: num(ch.bought_usd), sold: num(ch.sold_usd),
+      adds: lines.filter(x => x.usd > 0).sort((a, b) => b.usd - a.usd).slice(0, 5), cuts: lines.filter(x => x.usd < 0).sort((a, b) => a.usd - b.usd).slice(0, 5) };
+  }
+  const overlap = (doc.overlap || []).slice(0, 5).map(o => ({ t: str(o[0]), name: str(o[1]), pct: num(o[2]) }));
+  return { asOf: str(doc.as_of), source: str(doc.source), lines: num(doc.n_lines), top10: num(doc.top10_pct), effective: num(doc.effective_lines), top, mix, changes, overlap };
+}
+
+// Which funds hold a stock and what they did: the S&P 500 funds first, then the largest holders, and the active funds
+// that bought or sold most beyond their own flows over about a month.
+const SP500_FUNDS = ['SPY', 'IVV', 'VOO', 'SPYM', 'SPLG'];
+function stockFundsRead(doc, t) {
+  if (!doc || str(doc.t).toUpperCase() !== t || !Array.isArray(doc.rows)) return null;
+  const cols = doc.columns || [], at = (k) => cols.indexOf(k);
+  const rows = doc.rows.map(r => ({ t: str(r[at('fund')]), name: str(r[at('name')]), active: !!r[at('active')], w: num(r[at('weight_pct')]), val: num(r[at('value_usd')]),
+    last: str(r[at('last_kind')]), lastUsd: num(r[at('last_decision_usd')]), month: num(r[at('month_decision_usd')]) }));
+  const rank = (x) => { const i = SP500_FUNDS.indexOf(x.t); return i < 0 ? 99 : i; };
+  const holders = rows.filter(x => x.val).sort((a, b) => rank(a) - rank(b) || b.val - a.val).slice(0, 6);
+  const act = rows.filter(x => x.active && x.month);
+  return { funds: num(doc.funds), val: num(doc.val), out: num(doc.out), net: num(doc.net), netM1: num(doc.net_m1), aFunds: num(doc.a_funds), aNetM1: num(doc.a_net_m1),
+    aAdd: num(doc.a_added_m1), aCut: num(doc.a_cut_m1), holders,
+    activeBuys: act.filter(x => x.month > 0).sort((a, b) => b.month - a.month).slice(0, 4), activeSells: act.filter(x => x.month < 0).sort((a, b) => a.month - b.month).slice(0, 4) };
+}
+
 function build(t, kind, parts) {
   const smart = parts.smart || null;
   const sec = smart && str(smart.sec), ind = smart && str(smart.ind);
@@ -247,6 +287,8 @@ function build(t, kind, parts) {
     offExchange: offExchangeRead(smart),
     compare: kind === 'stock' ? compareRead(parts.compare, t) : null,
     profile: kind === 'stock' ? safeProfile(t, parts) : null,
+    holdings: kind === 'fund' ? fundHoldingsRead(parts.holdings, t) : null,
+    etfs: kind === 'stock' ? stockFundsRead(parts.etfs, t) : null,
   };
 }
 
@@ -323,10 +365,13 @@ class StockRead {
         this.doc(COMPARE_DOC(t)), this.monthlyFor(t).catch(() => []), this.doc(ODDS_DOC).catch(() => null), this.doc(ODDS_CAL).catch(() => null),
       ]);
       Object.assign(parts, { fh, flow: flows.map.get(t) || null, flowsDay: flows.day, fundBars, fundSmart, compare, monthly, odds, calendar });
+      parts.etfs = await this.doc(HOLD_STOCK_DOC(t)).catch(() => null);
+    } else {
+      parts.holdings = await this.doc(HOLD_FUND_DOC(t)).catch(() => null);
     }
     if (this.want !== want) return null;
     const next = build(t, kind, parts);
-    if (!next.price && !next.industry && !next.fundamentals && !next.issuance && !next.offExchange && !next.compare && !next.profile) { this.current = { symbol: t, kind, empty: true }; this.onChange(this.current); return this.current; }
+    if (!next.price && !next.industry && !next.fundamentals && !next.issuance && !next.offExchange && !next.compare && !next.profile && !next.holdings && !next.etfs) { this.current = { symbol: t, kind, empty: true }; this.onChange(this.current); return this.current; }
     this.current = next;
     this.onChange(next);
     return next;
@@ -339,4 +384,4 @@ class StockRead {
   }
 }
 
-module.exports = { cardRead, StockRead, build, priceRead, industryRead, industryFund, fundamentalsRead, issuanceRead, offExchangeRead, compareRead, flowsIndex, relative, cellVal, INDUSTRY_ETF, SECTOR_ETF, FLOWS_DOC, FH_DOC, COMPARE_DOC, ODDS_DOC, ODDS_CAL };
+module.exports = { fundHoldingsRead, stockFundsRead, HOLD_FUND_DOC, HOLD_STOCK_DOC, cardRead, StockRead, build, priceRead, industryRead, industryFund, fundamentalsRead, issuanceRead, offExchangeRead, compareRead, flowsIndex, relative, cellVal, INDUSTRY_ETF, SECTOR_ETF, FLOWS_DOC, FH_DOC, COMPARE_DOC, ODDS_DOC, ODDS_CAL };

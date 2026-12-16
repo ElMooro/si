@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ETF Holdings · What Every Fund Holds, Bought and Sold · JustHodl.AI</title>
+<meta name="description" content="Every US-listed ETF's holdings line by line from the funds' own files: sector mix against the S&amp;P 500, what each fund added and cut beyond its own flows, overlap with other funds, and which funds hold and traded each stock.">
+<meta name="jh-primary-engine" content="justhodl-etf-holdings">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🧺</text></svg>">
+<style>
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.ws-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.ws-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.ws-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.ws-status b{color:var(--txt)}
+.ws-warn{color:#e07a6a}
+.ws-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.ws-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.ws-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.ws-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.ws-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.ws-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.ws-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.ws-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.ws-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.ws-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.ws-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.ws-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.ws-legend span,.ws-tip span{display:inline-flex;align-items:center;gap:6px}
+.ws-legend i,.ws-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.ws-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.ws-tip b{color:var(--txt);font-weight:600}
+.ws-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.ws-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.ws-table th,table.ws-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ws-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.ws-table .l{text-align:left}
+table.ws-table tbody tr:hover{background:var(--panel2)}
+table.ws-table tr.ws-total td{border-top:1px solid var(--line2);color:var(--txt);font-weight:600}
+.ws-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.ws-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.ws-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.ws-btn:hover{border-color:var(--acc);color:var(--acc)}
+.ws-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.ws-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .ws-tv{font-size:18px}
+}
+.eh-up{color:#5cc8a8}.eh-down{color:#e07a6a}
+.eh-name{max-width:320px;overflow:hidden;text-overflow:ellipsis}
+.eh-open{color:var(--acc);text-decoration:none;font-weight:600}
+.eh-open:hover{text-decoration:underline}
+.eh-tag{font-size:9.5px;color:var(--dim);border:1px solid var(--line2);border-radius:4px;padding:0 4px;margin-left:3px}
+.eh-sort{background:none;border:0;color:inherit;font:inherit;cursor:pointer;padding:0}
+.eh-sort:hover{color:var(--acc)}
+.eh-wbar{height:6px;margin-left:6px;opacity:.75}
+.eh-gap{margin-top:12px}
+.ws-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+table.ws-table tr.eh-pin td{background:var(--panel2);border-bottom:1px solid var(--line2)}
+.eh-find{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0}
+.eh-find input{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font-family:var(--mono);font-size:12.5px;min-width:240px}
+.eh-filter{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 9px;font-family:var(--mono);font-size:11.5px;min-width:200px}
+.eh-h3{font-family:var(--mono);font-size:15px;color:var(--txt);margin:0 0 10px;letter-spacing:.5px}
+</style>
+</head>
+<body>
+<div class="container" id="eh-host" data-jh-own-order="1">
+  <header>
+    <h1>ETF Holdings</h1>
+    <p class="subtitle">What every US-listed fund holds, line by line, from the funds' own daily and monthly files, and what each one bought and sold beyond what its own inflows and outflows made it buy. Active managers' choices are on top: that is where the smart money's footprint shows. The S&amp;P 500 funds come first in every fund list.</p>
+    <nav class="crumbs">
+      <a href="/institutional-money.html">institutional money</a>
+      <a href="/smart-money-footprints.html">smart money footprints</a>
+      <a href="/sectors.html">sectors</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ws-status" id="eh-status" data-jh-chrome="1">Reading the documents…</div>
+    <form class="eh-find" id="eh-find" data-jh-chrome="1"><label class="ws-count" for="eh-q">Fund or stock</label><input id="eh-q" list="eh-list" placeholder="SPY, QQQ, ARKK, NVDA…" autocomplete="off"><datalist id="eh-list"></datalist><button type="submit" class="ws-btn">Open</button></form>
+  </header>
+
+  <section id="s-boards" data-jh-sec="1">
+    <h2>What funds bought and sold <span class="sub">each fund's own decisions beyond its flows, in dollars at today's prices · about a month once a month of files is kept · largest first</span></h2>
+    <div class="ws-row" data-jh-chrome="1"><button type="button" class="ws-btn" data-eh-board="active" aria-pressed="true">Active funds</button><button type="button" class="ws-btn" data-eh-board="all" aria-pressed="false">All funds</button></div>
+    <div class="ws-two">
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Bought most</h3><div class="ws-scroll" id="eh-bought"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Sold most</h3><div class="ws-scroll" id="eh-sold"></div></div>
+    </div>
+  </section>
+
+  <section id="s-new" data-jh-sec="2">
+    <h2>New positions and the busiest active funds <span class="sub">new lines in active funds' newest files · active funds by what they bought less what they sold</span></h2>
+    <div class="ws-two">
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">New positions, active funds</h3><div class="ws-scroll" id="eh-new"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Active funds trading most</h3><div class="ws-scroll" id="eh-afunds"></div></div>
+    </div>
+  </section>
+
+  <section id="s-fund" data-jh-sec="3">
+    <h2>A fund <span class="sub">every line, sector mix against the S&amp;P 500, what it added and cut, weights over time, the funds it overlaps</span></h2>
+    <h3 class="eh-h3" id="eh-fund-title" data-jh-chrome="1"></h3><span class="ws-count" id="eh-fund-status"></span>
+    <div class="ws-tiles" id="eh-fund-tiles" data-jh-chrome="1"></div>
+    <div class="ws-two eh-gap">
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Sector mix against the S&amp;P 500</h3><div id="eh-mix"></div></div>
+      <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">Weights of its largest lines over time</h3><div id="eh-weights"></div></div>
+    </div>
+    <div class="ws-chartwrap eh-gap" data-jh-chrome="1"><h3 class="ws-h4">What it added and cut, beyond its own flows</h3><div class="ws-spans" id="eh-wins"></div><div class="ws-scroll" id="eh-changes"></div></div>
+    <div class="ws-chartwrap eh-gap" data-jh-chrome="1"><h3 class="ws-h4">Every line</h3>
+      <div class="ws-row"><input class="eh-filter" id="eh-hold-filter" placeholder="Filter by ticker, name or sector"><span class="ws-count" id="eh-hold-count"></span><button type="button" class="ws-btn" id="eh-hold-more">Show 400 more</button><button type="button" class="ws-btn" id="eh-hold-all">Show all</button></div>
+      <div class="ws-scroll" id="eh-holdings"></div></div>
+    <div class="ws-chartwrap eh-gap" data-jh-chrome="1"><h3 class="ws-h4">Funds it overlaps most</h3><div class="ws-scroll" id="eh-overlap"></div></div>
+  </section>
+
+  <section id="s-stock" data-jh-sec="4">
+    <h2>A stock <span class="sub">every fund holding it and what each did · S&amp;P 500 funds first, then the largest holders</span></h2>
+    <h3 class="eh-h3" id="eh-stock-title" data-jh-chrome="1"></h3><span class="ws-count" id="eh-stock-status"></span>
+    <div id="eh-stock" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-funds" data-jh-sec="5">
+    <h2>Every fund <span class="sub">S&amp;P 500 funds first, then by net assets · click a column to sort</span></h2>
+    <div class="ws-row" data-jh-chrome="1"><input class="eh-filter" id="eh-funds-filter" placeholder="Filter by ticker, name or issuer"><button type="button" class="ws-btn" id="eh-funds-active" aria-pressed="false">Active funds only</button><span class="ws-count" id="eh-funds-count"></span><button type="button" class="ws-btn" id="eh-funds-more">Show 200 more</button></div>
+    <div class="ws-scroll" id="eh-funds" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-method" data-jh-sec="6">
+    <h2>How to read it, and whose figures these are</h2>
+    <div id="eh-notes" data-jh-chrome="1"></div>
+    <p class="ws-fine">Holdings come from each fund company's own published files (iShares, State Street, Vanguard, Invesco, First Trust, Global X, VanEck, ARK, ProShares, Direxion and others) and, for the rest, the holdings file Financial Modeling Prep carries. A fund's file can be a day to a month old (Vanguard publishes month-end files). Fund companies publish only their newest file, so the history here starts with the files kept from December 2026 on. Not investment advice.</p>
+  </section>
+</div>
+<script src="/jh-etf-holdings-desk.js?v=20261216a"></script>
+<script>
+  (function () { if (window.JHEtfHoldingsDesk) window.JHEtfHoldingsDesk.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

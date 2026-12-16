@@ -630,6 +630,7 @@ function stockReadHtml(b) {
     const signs = (p.signs || []).slice(0, 5).map(g => `<div class="mks tone-${esc(g.tone || 'none')}">${esc(g.text)}</div>`).join('');
     if (signs) h += `<div class="mksh">Early turn signs</div>${signs}`;
   }
+  h += fundHoldingsHtml(R.holdings, R.symbol);
   const I = R.industry;
   if (I && !I.missing) {
     const tr = I.trend;
@@ -675,6 +676,7 @@ function stockReadHtml(b) {
     const ins = [Q.insiderBuy ? `insiders bought ${usd(Q.insiderBuy)}${Q.insiderBuyers ? ' (' + Q.insiderBuyers + ')' : ''}` : '', Q.insiderSell ? `sold ${usd(Q.insiderSell)}${Q.insiderSellers ? ' (' + Q.insiderSellers + ')' : ''}` : ''].filter(Boolean).join(', ');
     if (ins) h += `<div class="srl" title="Open-market insider trades (SEC Form 4) counted by the share flows desk">${esc(ins.charAt(0).toUpperCase() + ins.slice(1))}</div>`;
   }
+  h += stockFundsHtml(R.etfs, R.symbol);
   if (CMP) h += compareRetailHtml(CMP);
   const O = R.offExchange;
   if (O) {
@@ -683,6 +685,37 @@ function stockReadHtml(b) {
     h += `<div class="srbar" title="${esc(tip)}"><span>${O.retail != null ? `${O.retail}% filled off-exchange outside dark pools (mostly retail); dark pools ${O.ats}%${O.atsChg != null ? ' (' + (O.atsChg >= 0 ? '+' : '−') + Math.abs(O.atsChg) + ' pts)' : ''}` : `${O.off}% of volume off-exchange`}</span><i class="stack"><b class="ret" style="width:${O.retail != null ? O.retail : 0}%"></b><b class="ats" style="width:${O.ats || 0}%"></b></i></div>`;
   }
   return h ? `<div class="sr">${h}</div>` : '';
+}
+// A fund's holdings and a stock's funds (justhodl-etf-holdings). Each heading opens the ETF holdings desk on it.
+function fundHoldingsHtml(H, sym) {
+  if (!H) return '';
+  const su = (v) => (v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + usd(Math.abs(v)));
+  const tip = `Every line of ${sym}'s holdings file of ${H.asOf} (${H.source}). Click for the ETF holdings desk: every line, sectors, what it added and cut, overlap.`;
+  let h = `<button class="srh srb" data-href="/etf-holdings-desk.html#f=${esc(encodeURIComponent(sym))}" title="${esc(tip)}"><span>Holdings</span><em>${esc(H.lines != null ? H.lines.toLocaleString('en-US') + ' lines' : '')}${H.top10 != null ? ' · top 10 ' + pct1(H.top10) : ''}</em></button>`;
+  if (H.top.length) h += `<div class="srl" title="${esc('Largest lines by weight, file of ' + H.asOf)}">${H.top.map(x => `${esc(x.t || x.name)} ${pct1(x.w)}`).join(' · ')}</div>`;
+  if (H.mix.length) {
+    const top = Math.max(...H.mix.map(x => x.w || 0), 1);
+    h += `<div class="mksh">Sector mix${H.mix.some(x => x.spx != null) ? ' against the S&amp;P 500' : ''}</div>` + H.mix.map(x => `<div class="srbar" title="${esc(x.name + ': ' + pct1(x.w) + (x.spx != null ? ', S&P 500 ' + pct1(x.spx) + ' (' + (x.diff >= 0 ? '+' : '−') + Math.abs(x.diff).toFixed(1) + ' pts)' : ''))}"><span>${esc(x.name)} ${pct1(x.w)}${x.diff != null ? ` <span class="${x.diff >= 0 ? 'up' : 'dn'}">${x.diff >= 0 ? '+' : '−'}${Math.abs(x.diff).toFixed(1)}</span>` : ''}</span><i><b class="mid" style="width:${(100 * (x.w || 0) / top).toFixed(0)}%"></b></i></div>`).join('');
+  }
+  const C = H.changes;
+  if (C) {
+    h += `<div class="mksh" title="${esc('Against its file of ' + C.since + ', beyond what its own inflows and outflows made it buy or sell')}">Since ${esc(C.since)}: bought ${esc(usd(C.bought))}, sold ${esc(usd(Math.abs(C.sold || 0)))}</div>`;
+    if (C.adds.length) h += `<div class="srl"><b class="up">Added</b> ${C.adds.map(x => `${esc(x.t || x.name)} ${esc(su(x.usd))}`).join(' · ')}</div>`;
+    if (C.cuts.length) h += `<div class="srl"><b class="dn">Cut</b> ${C.cuts.map(x => `${esc(x.t || x.name)} ${esc(su(x.usd))}`).join(' · ')}</div>`;
+  }
+  if (H.overlap.length) h += `<div class="srl" title="The smaller weight of every stock both funds hold, summed">Overlaps ${H.overlap.map(o => `${esc(o.t)} ${pct1(o.pct)}`).join(' · ')}</div>`;
+  return h;
+}
+function stockFundsHtml(E, sym) {
+  if (!E || !E.funds) return '';
+  const su = (v) => (v == null ? '–' : (v > 0 ? '+' : v < 0 ? '−' : '') + usd(Math.abs(v)));
+  const tip = `Every fund holding ${sym} in its newest holdings file, and what each did beyond its own flows. Click for the ETF holdings desk.`;
+  let h = `<button class="srh srb" data-href="/etf-holdings-desk.html#s=${esc(encodeURIComponent(sym))}" title="${esc(tip)}"><span>ETFs holding it</span><em>${esc(E.funds + ' funds · ' + usd(E.val) + (E.out != null ? ' · ' + pct1(E.out) + ' of shares' : ''))}</em></button>`;
+  if (E.aNetM1 != null) h += `<div class="srl" title="Active funds' own buying less selling against their files about a month back, in dollars at today's prices"><b class="${E.aNetM1 >= 0 ? 'up' : 'dn'}">Active funds ${E.aNetM1 >= 0 ? 'bought' : 'sold'} ${esc(usd(Math.abs(E.aNetM1)))}</b> in about a month: ${E.aAdd || 0} adding, ${E.aCut || 0} cutting</div>`;
+  if (E.activeBuys.length) h += `<div class="srl"><b class="up">Buying</b> ${E.activeBuys.map(x => `${esc(x.t)} ${esc(su(x.month))}`).join(' · ')}</div>`;
+  if (E.activeSells.length) h += `<div class="srl"><b class="dn">Selling</b> ${E.activeSells.map(x => `${esc(x.t)} ${esc(su(x.month))}`).join(' · ')}</div>`;
+  if (E.holders.length) h += `<div class="srl" title="The S&amp;P 500 funds first, then the largest holders">Held by ${E.holders.map(x => `${esc(x.t)} ${esc(usd(x.val))}`).join(' · ')}</div>`;
+  return h;
 }
 function sentenceCase(s) { s = String(s || '').replace(/_/g, ' ').toLowerCase(); return s.charAt(0).toUpperCase() + s.slice(1); }
 function briefSectionHtml() {

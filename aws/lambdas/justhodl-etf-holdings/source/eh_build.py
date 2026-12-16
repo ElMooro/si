@@ -14,7 +14,7 @@ from collections import Counter
 from datetime import date, timedelta
 import math
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 KEEP_RECENT_DAYS = 10          # every publication of the last 10 days is kept
 KEEP_MONTHS = 40               # and the last publication of each month for 40 months before that
 SNAP_TICKERS = 5000            # lines with a ticker kept in a snapshot
