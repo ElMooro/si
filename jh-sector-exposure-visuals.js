@@ -347,7 +347,7 @@
 
   function start() {
     var host = document.getElementById('sx'); if (!host) return;
-    if (!document.getElementById('sx-css')) { var st = document.createElement('style'); st.id = 'sx-css'; st.textContent = CSS + 'html,body{background:#000}'; document.head.appendChild(st); }
+    if (!document.getElementById('sx-css')) { var st = document.createElement('style'); st.id = 'sx-css'; st.textContent = CSS + 'html,body{background:#000!important}'; document.head.appendChild(st); }
     shell(host); bind(host);
     gj(DOC).then(function (d) {
       if (!d || !d.rows || !d.rows.length) { $('sx-read').textContent = 'Sector data is not available right now.'; return; }
