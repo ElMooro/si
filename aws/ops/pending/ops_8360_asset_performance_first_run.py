@@ -140,7 +140,7 @@ def main():
         r.log("stale: %s" % c.get("stale"))
         r.log("notes: %s" % json.dumps(c.get("notes"))[:1500])
         check(doc["assets"][0]["s"] == "^GSPC", "the S&P 500 is the first asset")
-        check((c.get("read") or 0) >= 0.85 * (c.get("symbols") or 1), "at least 85% of symbols read (%s of %s)" % (c.get("read"), c.get("symbols")))
+        check((c.get("read") or 0) >= 0.85 * (c.get("symbols") or 1), "at least 85%% of symbols read (%s of %s)" % (c.get("read"), c.get("symbols")))
         spx = doc["assets"][0]
         r.log("S&P 500: last %s on %s, %s" % (spx.get("last"), spx.get("at"), json.dumps(spx.get("r"))))
         for g in doc["groups"]:
