@@ -138,8 +138,10 @@ test('an outside daily series joins banked bars only when it is the same coin',(
  for(const coin of ['ARB','TON','AERO','JUP']){const v=fixture.vendor_agreement[coin].yahoo;assert.equal(v.verdict,'DIFFERENT');assert.ok(v.median_pct>99,coin);}
  for(const coin of ['BTC','ETH','SOL']){const v=fixture.vendor_agreement[coin];assert.equal(v.yahoo.verdict,'SAME');assert.ok(v.yahoo.median_pct<1&&v.coinbase.median_pct<1&&v.binance.median_pct<1,coin);}
 });
+// 2026-12-16: the currency-pair route (tests/chart-tf-favs.test.js) is the one later change inside resolveSym and klines; it is taken off before the byte comparisons below.
+const FX_BLOCK="    /* 2026-12-16 (Khalid: \"i dont think all the other [time frames] work\"): a currency pair (EURUSD, FX:EURUSD, OANDA:GBPJPY ...) drew nothing on any\n       interval (ops 8094). Yahoo names it EURUSD=X for the daily bars; the data proxy answers its intraday bars from FMP. */\n    var FX_CCY=\" USD EUR JPY GBP AUD NZD CAD CHF SEK NOK DKK HKD SGD CNY CNH MXN ZAR TRY PLN HUF CZK INR KRW BRL ILS THB TWD IDR PHP MYR CLP COP PEN SAR AED \", fxm=/^([A-Z]{3})([A-Z]{3})$/.exec(ticker);\n    if(fxm && fxm[1]!==fxm[2] && FX_CCY.indexOf(\" \"+fxm[1]+\" \")>=0 && FX_CCY.indexOf(\" \"+fxm[2]+\" \")>=0 && (!venue || /^(FX|OANDA|FX_IDC|FOREXCOM|SAXO|PEPPERSTONE|ICMARKETS|FXCM|CAPITALCOM|EIGHTCAP|TVC)$/.test(venue))){\n      return {raw:s, venue:\"\", ticker:ticker, yahoo:ticker+\"=X\", engine:\"equity\", fx:true};\n    }\n",unFx=s=>s.replace(FX_BLOCK,'').replace('String(sym).indexOf(":")>=0 && !rs.fx &&','String(sym).indexOf(":")>=0 &&');
 test('the engine\'s join asks that question before it merges, and merges exactly as before when the answer is yes',()=>{
- const klines=engine.slice(engine.indexOf('async function klines'),engine.indexOf('function computeChange')),old=engineBefore.slice(engineBefore.indexOf('async function klines'),engineBefore.indexOf('function computeChange'));
+ const klines=unFx(engine.slice(engine.indexOf('async function klines'),engine.indexOf('function computeChange'))),old=engineBefore.slice(engineBefore.indexOf('async function klines'),engineBefore.indexOf('function computeChange'));
  assert.equal(klines.split('if(ydC.length>=8 && sameCoinTape(ydC, d)){').length,2);assert.equal(old.split('if(ydC.length>=8){').length,2);
  assert.equal(klines.replace('if(ydC.length>=8 && sameCoinTape(ydC, d)){','if(ydC.length>=8){'),old);
  assert.ok(klines.indexOf('sameCoinTape(ydC, d)')<klines.indexOf('d=mergeByDay(ydC, tape);'));
@@ -171,5 +173,6 @@ test('the ledger reproduces both predecessors byte for byte',()=>{
  assert.equal(hash(watchBefore),'73960757ad566281eb496e729cca8e2c1b4aff32f4f42e75b7f6ff05a3dd4a95');assert.equal(hash(engineBefore),'3e155083ed083a0fe3e4c6cbf9973bc0ce71f3310b564a955c254ed568087272');
  assert.equal(typeof before.normalize,'function');
  for(const name of ['extraChart','fredId','providerRest','routeHints','formulaRoute','openSym','chartRouteText'])assert.equal(fn(watch,name),fn(watchBefore,name),name);
- for(const name of ['resolveSym','yahooSym','bare','isCryptoTape','mergeByDay','asDaily','goSymbol'])assert.equal(fn(engine,name),fn(engineBefore,name),name);
+ for(const name of ['resolveSym','yahooSym','bare','isCryptoTape','mergeByDay','asDaily','goSymbol'])assert.equal(unFx(fn(engine,name)),fn(engineBefore,name),name);
+ assert.ok(engine.includes(FX_BLOCK),'the currency-pair block is the one taken off');
 });

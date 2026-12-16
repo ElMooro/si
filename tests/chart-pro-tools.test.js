@@ -76,7 +76,7 @@ test('the engine draws the four tools and lists them; chart.html asks for the ne
 
 test('the pro tools layer sits on the short Top / Bottom / Reversal menus and comes off cleanly', () => {
   for (const f of ['jh-chart-engine.js', 'chart.html']) {
-    const raw = read(f);
+    const raw = ledger.peelTfFavs(read(f), f); /* the favourite time frames layer (2026-12-16) sits on this one */
     assert.equal(sha(raw), LAYER[f].after, f);
     assert.equal(sha(ledger.peelProTools(raw, f)), LAYER[f].before, f);
     assert.equal(LAYER[f].before, MENU[f].after, f + ' sits on the turns menu layer');

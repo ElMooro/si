@@ -595,6 +595,12 @@
     if(venue==="TVC" && ticker==="US10Y") { venue=""; ticker="^TNX"; s="^TNX"; }
     if(ticker==="BTCUSD") ticker="BTCUSDT";
     if(ticker==="ETHUSD") ticker="ETHUSDT";
+    /* 2026-12-16 (Khalid: "i dont think all the other [time frames] work"): a currency pair (EURUSD, FX:EURUSD, OANDA:GBPJPY ...) drew nothing on any
+       interval (ops 8094). Yahoo names it EURUSD=X for the daily bars; the data proxy answers its intraday bars from FMP. */
+    var FX_CCY=" USD EUR JPY GBP AUD NZD CAD CHF SEK NOK DKK HKD SGD CNY CNH MXN ZAR TRY PLN HUF CZK INR KRW BRL ILS THB TWD IDR PHP MYR CLP COP PEN SAR AED ", fxm=/^([A-Z]{3})([A-Z]{3})$/.exec(ticker);
+    if(fxm && fxm[1]!==fxm[2] && FX_CCY.indexOf(" "+fxm[1]+" ")>=0 && FX_CCY.indexOf(" "+fxm[2]+" ")>=0 && (!venue || /^(FX|OANDA|FX_IDC|FOREXCOM|SAXO|PEPPERSTONE|ICMARKETS|FXCM|CAPITALCOM|EIGHTCAP|TVC)$/.test(venue))){
+      return {raw:s, venue:"", ticker:ticker, yahoo:ticker+"=X", engine:"equity", fx:true};
+    }
     if(venue==="FRED"){
       var FRED_MKT={
         DGS10:{ yahoo:"^TNX", tv:"TVC:US10Y", ust:"ustpar:10Y" },
@@ -2539,7 +2545,7 @@
     }
     // Preserve the complete exchange id. This endpoint reports daily OHLC;
     // observations without OHLC cannot be manufactured into market candles.
-    if(String(sym).indexOf(":")>=0 && !/^(DATA|provider|DESK|CQSNAP|CQARM|CQDOC):/i.test(String(sym)) && !(/^\^/.test(String(rs.raw||"")))){ /* 2026-10-21: a TVC yield/index alias (^TNX, ^VIX, ^GSPC...) takes the live route, not a banked TradingView copy that stopped on Oct 2; 2026-11-19: so does every other id the alias table turns into an index (I:SPX, NASDAQ:NDX, DJ:DJI, CBOE:VIX) */
+    if(String(sym).indexOf(":")>=0 && !rs.fx && !/^(DATA|provider|DESK|CQSNAP|CQARM|CQDOC):/i.test(String(sym)) && !(/^\^/.test(String(rs.raw||"")))){ /* 2026-10-21: a TVC yield/index alias (^TNX, ^VIX, ^GSPC...) takes the live route, not a banked TradingView copy that stopped on Oct 2; 2026-11-19: so does every other id the alias table turns into an index (I:SPX, NASDAQ:NDX, DJ:DJI, CBOE:VIX) */
       var seriesUrl=PROXY+"/series?id="+encodeURIComponent(sym),tvRaw=null;
       try{
         if(!/^(1d|2d|3d|5d|1w|2w|1M|3M)$/.test(sp[0]))return [];
@@ -6274,12 +6280,39 @@ else if(o.id==="rvol"){
       if(w) w.className="watch"+(watchOpen?"":" hide");
     }
   }
+  /* 2026-12-16 Khalid: "i should favorite time frame which should stay visible at the bar and the ones i don't favoritw shouldnt".
+     Starred intervals sit on the bar in the menu's order; the rest live in the Interval menu (the ▾ beside them). Kept in this browser. */
+  var TF_FAV_KEY="jh-chart-tf-favs", TF_FAV_DEF=["1m","5m","15m","1h","1d","1w","1M","3M"];
+  function tfFavs(){
+    try{ var v=JSON.parse(localStorage.getItem(TF_FAV_KEY)||"null"); if(Array.isArray(v)) return v.filter(function(id){ return TFS.some(function(t){ return t[0]===id; }); }); }catch(eF){}
+    return TF_FAV_DEF.slice();
+  }
+  function tfMenuHtml(){
+    var fv=tfFavs();
+    return "<div class=lab>Interval · ★ keeps it on the bar</div>"+TFS.map(function(t){
+      var on=fv.indexOf(t[0])>=0, cur=t[0]===tf;
+      return "<div class='irow"+(cur?" on":"")+"'><button class='nm"+(cur?" on":"")+"' data-tfm='"+t[0]+"'>"+t[1]+"</button><button type=button class=gr data-tfstar='"+t[0]+"' title='"+(on?"On the bar · click to move it into this menu":"Click to keep it on the bar")+"' style='color:"+(on?"#fbbf24":"var(--mut)")+"'>"+(on?"★":"☆")+"</button></div>";
+    }).join("");
+  }
+  function wireTfMenu(){
+    document.querySelectorAll("#menu [data-tfm]").forEach(function(b){ b.onclick=function(){ tf=b.dataset.tfm; closeMenu(); renderTf(); load(); }; });
+    document.querySelectorAll("#menu [data-tfstar]").forEach(function(b){ b.onclick=function(e){
+      if(e) e.stopPropagation();
+      var id=b.dataset.tfstar, fv=tfFavs(), at=fv.indexOf(id);
+      if(at>=0) fv.splice(at,1); else fv.push(id);
+      fv=TFS.map(function(t){ return t[0]; }).filter(function(x){ return fv.indexOf(x)>=0; });
+      try{ localStorage.setItem(TF_FAV_KEY, JSON.stringify(fv)); }catch(eS){}
+      var m=document.getElementById("menu"); renderTf();
+      if(m){ m.className="menu on"; m.innerHTML=tfMenuHtml(); wireTfMenu(); }
+    }; });
+  }
+  window.jhTfFavs=tfFavs;
   function renderTf(){
     var kindLab=(KINDS.filter(function(k){return k[0]===kind;})[0]||KINDS[0])[1];
     var scLab=(SCALES.filter(function(s){return +s[0]===scaleMode;})[0]||SCALES[0])[1];
     var mdLab=(CHG.filter(function(t){return t[0]===mode;})[0]||CHG[0])[1];
     if(observationId(active)&&mode==="price")mdLab="Level";
-    var TF_FAVS=["1m","5m","15m","1h","1d","1w","1M","3M"];
+    var TF_FAVS=tfFavs();
     var favOn=TF_FAVS.indexOf(tf)>=0;
     var tfHtml=TFS.filter(function(t){ return TF_FAVS.indexOf(t[0])>=0; }).map(function(t){
       return "<button class='"+(t[0]===tf?"on":"")+"' data-tf='"+t[0]+"'>"+t[1]+"</button>";
@@ -6368,7 +6401,7 @@ else if(o.id==="rvol"){
       "<button type=button class=gokey id=btn-go title='GO — load the ticker or run the function. Empty opens the keyboard.'>GO</button>"+
       "<span class=sep></span>"+
       tfHtml+
-      "<button class=drop id=btn-tfmore title='All intervals'>▾</button>"+
+      "<button class=drop id=btn-tfmore title='All intervals · star the ones you want on the bar'>▾</button>"+
       "<span class=sep></span>"+
       "<button class=drop id=btn-kind>"+kindLab+" ▾</button>"+
       "<button class=drop id=btn-md title='Price change / relative'>"+mdLab+" ▾</button>"+
@@ -6506,8 +6539,8 @@ else if(o.id==="rvol"){
     var more=document.getElementById("btn-tfmore");
     if(more) more.onclick=function(){
       var self=this;
-      openMenu(self, "<div class=lab>Interval</div>"+TFS.map(function(t){ return "<button class='"+(t[0]===tf?"on":"")+"' data-tfm='"+t[0]+"'>"+t[1]+"</button>"; }).join(""));
-      document.querySelectorAll("#menu [data-tfm]").forEach(function(b){ b.onclick=function(){ tf=b.dataset.tfm; closeMenu(); renderTf(); load(); }; });
+      openMenu(self, tfMenuHtml());
+      wireTfMenu();
     };
     document.getElementById("btn-kind").onclick=function(){
       var self=this;

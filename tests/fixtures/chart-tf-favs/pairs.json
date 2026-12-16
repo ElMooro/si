@@ -1,0 +1,43 @@
+{
+ "$comment": "Favourite time frames and currency pairs (2026-12-16, Khalid: \"i should favorite time frame which should stay visible at the bar and the ones i dont favoritw shouldnt\" and \"i dont think all the other [time frames] work\"): a star beside each interval in the Interval menu; starred ones sit on the bar, the rest stay in the menu; kept in localStorage jh-chart-tf-favs. A currency pair (EURUSD, FX:EURUSD, OANDA:GBPJPY) resolves to Yahoo EURUSD=X for daily bars and the data proxy for intraday bars instead of drawing nothing. chart.html re-fetches the engine (&tff). The newest layer: peeled before the pro chart tools.",
+ "jh-chart-engine.js": {
+  "after": "6bab944d3dee64e8eac551ced3b4d65bb5f91b4dbbf6d8938fda105e3def587e",
+  "before": "7899b1442b3e10d07b633b8fd02dff8488b529e8c1121ad978f454487fa7345f",
+  "pairs": [
+   [
+    "    if(ticker===\"ETHUSD\") ticker=\"ETHUSDT\";\n    /* 2026-12-16 (Khalid: \"i dont think all the other [time frames] work\"): a currency pair (EURUSD, FX:EURUSD, OANDA:GBPJPY ...) drew nothing on any\n       interval (ops 8094). Yahoo names it EURUSD=X for the daily bars; the data proxy answers its intraday bars from FMP. */\n    var FX_CCY=\" USD EUR JPY GBP AUD NZD CAD CHF SEK NOK DKK HKD SGD CNY CNH MXN ZAR TRY PLN HUF CZK INR KRW BRL ILS THB TWD IDR PHP MYR CLP COP PEN SAR AED \", fxm=/^([A-Z]{3})([A-Z]{3})$/.exec(ticker);\n    if(fxm && fxm[1]!==fxm[2] && FX_CCY.indexOf(\" \"+fxm[1]+\" \")>=0 && FX_CCY.indexOf(\" \"+fxm[2]+\" \")>=0 && (!venue || /^(FX|OANDA|FX_IDC|FOREXCOM|SAXO|PEPPERSTONE|ICMARKETS|FXCM|CAPITALCOM|EIGHTCAP|TVC)$/.test(venue))){\n      return {raw:s, venue:\"\", ticker:ticker, yahoo:ticker+\"=X\", engine:\"equity\", fx:true};\n    }\n    if(venue===\"FRED\"){\n",
+    "    if(ticker===\"ETHUSD\") ticker=\"ETHUSDT\";\n    if(venue===\"FRED\"){\n"
+   ],
+   [
+    "    // observations without OHLC cannot be manufactured into market candles.\n    if(String(sym).indexOf(\":\")>=0 && !rs.fx && !/^(DATA|provider|DESK|CQSNAP|CQARM|CQDOC):/i.test(String(sym)) && !(/^\\^/.test(String(rs.raw||\"\")))){ /* 2026-10-21: a TVC yield/index alias (^TNX, ^VIX, ^GSPC...) takes the live route, not a banked TradingView copy that stopped on Oct 2; 2026-11-19: so does every other id the alias table turns into an index (I:SPX, NASDAQ:NDX, DJ:DJI, CBOE:VIX) */\n      var seriesUrl=PROXY+\"/series?id=\"+encodeURIComponent(sym),tvRaw=null;\n",
+    "    // observations without OHLC cannot be manufactured into market candles.\n    if(String(sym).indexOf(\":\")>=0 && !/^(DATA|provider|DESK|CQSNAP|CQARM|CQDOC):/i.test(String(sym)) && !(/^\\^/.test(String(rs.raw||\"\")))){ /* 2026-10-21: a TVC yield/index alias (^TNX, ^VIX, ^GSPC...) takes the live route, not a banked TradingView copy that stopped on Oct 2; 2026-11-19: so does every other id the alias table turns into an index (I:SPX, NASDAQ:NDX, DJ:DJI, CBOE:VIX) */\n      var seriesUrl=PROXY+\"/series?id=\"+encodeURIComponent(sym),tvRaw=null;\n"
+   ],
+   [
+    "  }\n  /* 2026-12-16 Khalid: \"i should favorite time frame which should stay visible at the bar and the ones i don't favoritw shouldnt\".\n     Starred intervals sit on the bar in the menu's order; the rest live in the Interval menu (the ▾ beside them). Kept in this browser. */\n  var TF_FAV_KEY=\"jh-chart-tf-favs\", TF_FAV_DEF=[\"1m\",\"5m\",\"15m\",\"1h\",\"1d\",\"1w\",\"1M\",\"3M\"];\n  function tfFavs(){\n    try{ var v=JSON.parse(localStorage.getItem(TF_FAV_KEY)||\"null\"); if(Array.isArray(v)) return v.filter(function(id){ return TFS.some(function(t){ return t[0]===id; }); }); }catch(eF){}\n    return TF_FAV_DEF.slice();\n  }\n  function tfMenuHtml(){\n    var fv=tfFavs();\n    return \"<div class=lab>Interval · ★ keeps it on the bar</div>\"+TFS.map(function(t){\n      var on=fv.indexOf(t[0])>=0, cur=t[0]===tf;\n      return \"<div class='irow\"+(cur?\" on\":\"\")+\"'><button class='nm\"+(cur?\" on\":\"\")+\"' data-tfm='\"+t[0]+\"'>\"+t[1]+\"</button><button type=button class=gr data-tfstar='\"+t[0]+\"' title='\"+(on?\"On the bar · click to move it into this menu\":\"Click to keep it on the bar\")+\"' style='color:\"+(on?\"#fbbf24\":\"var(--mut)\")+\"'>\"+(on?\"★\":\"☆\")+\"</button></div>\";\n    }).join(\"\");\n  }\n  function wireTfMenu(){\n    document.querySelectorAll(\"#menu [data-tfm]\").forEach(function(b){ b.onclick=function(){ tf=b.dataset.tfm; closeMenu(); renderTf(); load(); }; });\n    document.querySelectorAll(\"#menu [data-tfstar]\").forEach(function(b){ b.onclick=function(e){\n      if(e) e.stopPropagation();\n      var id=b.dataset.tfstar, fv=tfFavs(), at=fv.indexOf(id);\n      if(at>=0) fv.splice(at,1); else fv.push(id);\n      fv=TFS.map(function(t){ return t[0]; }).filter(function(x){ return fv.indexOf(x)>=0; });\n      try{ localStorage.setItem(TF_FAV_KEY, JSON.stringify(fv)); }catch(eS){}\n      var m=document.getElementById(\"menu\"); renderTf();\n      if(m){ m.className=\"menu on\"; m.innerHTML=tfMenuHtml(); wireTfMenu(); }\n    }; });\n  }\n  window.jhTfFavs=tfFavs;\n  function renderTf(){\n",
+    "  }\n  function renderTf(){\n"
+   ],
+   [
+    "    if(observationId(active)&&mode===\"price\")mdLab=\"Level\";\n    var TF_FAVS=tfFavs();\n    var favOn=TF_FAVS.indexOf(tf)>=0;\n",
+    "    if(observationId(active)&&mode===\"price\")mdLab=\"Level\";\n    var TF_FAVS=[\"1m\",\"5m\",\"15m\",\"1h\",\"1d\",\"1w\",\"1M\",\"3M\"];\n    var favOn=TF_FAVS.indexOf(tf)>=0;\n"
+   ],
+   [
+    "      tfHtml+\n      \"<button class=drop id=btn-tfmore title='All intervals · star the ones you want on the bar'>▾</button>\"+\n      \"<span class=sep></span>\"+\n",
+    "      tfHtml+\n      \"<button class=drop id=btn-tfmore title='All intervals'>▾</button>\"+\n      \"<span class=sep></span>\"+\n"
+   ],
+   [
+    "      var self=this;\n      openMenu(self, tfMenuHtml());\n      wireTfMenu();\n    };\n",
+    "      var self=this;\n      openMenu(self, \"<div class=lab>Interval</div>\"+TFS.map(function(t){ return \"<button class='\"+(t[0]===tf?\"on\":\"\")+\"' data-tfm='\"+t[0]+\"'>\"+t[1]+\"</button>\"; }).join(\"\"));\n      document.querySelectorAll(\"#menu [data-tfm]\").forEach(function(b){ b.onclick=function(){ tf=b.dataset.tfm; closeMenu(); renderTf(); load(); }; });\n    };\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "84b041461b44408b0e968184f8711a8d644275529ec7c85c86d31f029a5b0ce3",
+  "before": "a7bbe07a6dfa5471b2a5d2f8deb0f834bc2409adb8e247a4b66f7324b9052d57",
+  "pairs": [
+   [
+    "<script src=\"/jh-chart-reversal.js?v=20261211-r1\"></script><!-- early trend reversal radar (2026-12-11) -->\n<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&pat=20261215c&flc=20261216&trn=20261216b&rsl=20261216&ptl=20261216b&tff=20261216&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n<script src=\"/jh-chart-evr.js?v=20261012evr\"></script>\n",
+    "<script src=\"/jh-chart-reversal.js?v=20261211-r1\"></script><!-- early trend reversal radar (2026-12-11) -->\n<script src=\"/jh-chart-engine.js?v=20261002ac-shelves&line=20261005&watch=watchlist-transaction-v1&macro=20261006&candles=20261013&auc=20261014&cds=20261015&cbe=20261125&mflow=20261126&tabs=20261126&hbf=20261127&eva=20261128&cot=20261128b&gm=20261129&wd=20261129&im=20261130&ftd=20261203&bnk=20261207&dsk=20261211b&smfp=20261211&us10y=20261021c&wsts=20261211&kor=20261211&indc=20261212&unemp=20261212&mfg=20261212&rvx=20261213&bbg=20261213&fh=20261213&rvw=20261213b&dk=20261213b&fm=20261214&cp=20261214&xs=20261214&rsr=20261214b&sig=20261215&pat=20261215c&flc=20261216&trn=20261216b&rsl=20261216&ptl=20261216b&fit=20261112&wick=20261112&repo=20261121&rmap=20261124&sov=20261122&ind=20261123c&ldr=20261105\"></script>\n<script src=\"/jh-chart-evr.js?v=20261012evr\"></script>\n"
+   ]
+  ]
+ }
+}
