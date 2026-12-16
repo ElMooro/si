@@ -1,0 +1,76 @@
+'use strict';
+// Khalid, 2026-12-16 03:51 UTC: "Check rsline and do deep research and see if you can improve it even further. If done correctly it should
+// pick every market top perfectly bcs you should start to.roll over as the price going sideways. Make sure you create it real dontnjust
+// fake it. Just enhance it. You might leave tbe old RS live vs spy rollover and just create a new one call it RS Line"
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const ledger = require('./helpers/chart-macro-line-preservation.cjs');
+const LAYER = require('./fixtures/chart-rs-line/pairs.json');
+const TURNS = require('./fixtures/chart-turns/pairs.json');
+
+const R = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(R, f), 'utf8');
+const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+const ENGINE = read('jh-chart-engine.js');
+
+function core() {
+  const s = ENGINE.indexOf('  var RSL_BASKET='), e = ENGINE.indexOf('  function loadRslMkt(');
+  assert.ok(s > 0 && e > s);
+  return new Function(ENGINE.slice(s, e) + '\nreturn {rslBuild, rslDay, RSL_BASKET};')();
+}
+const day = (k) => Date.parse(k + 'T00:00:00Z') / 1000;
+function series(n, f) { const out = []; let t = day('2020-01-01'); for (let i = 0; i < n; i++) { out.push({ time: t + i * 86400, close: f(i) }); } return out; }
+
+test('RS Line is a new indicator next to the old one, which stays as it was', () => {
+  assert.ok(ENGINE.includes('{id:"rsline",n:"RS line vs SPY (rollover)",on:0,cat:"Stats",p:63},\n    {id:"rsl",n:"RS Line",on:0,cat:"Stats",p:63},'));
+  assert.ok(ENGINE.includes('row("rsline","RS line rollover (vs SPY)")+\n      row("rsl","RS Line (market top warning)")+'));
+  assert.ok(ENGINE.includes('else if(o.id==="rsline"){ addO(rsLine(d, spyBars), "#2962ff");'), 'old branch untouched');
+  assert.ok(read('chart.html').includes('&flc=20261216&trn=20261216&rsl=20261216&'));
+});
+
+test('day keys: warehouse midnight UTC stamps keep their date, New York stamps keep the session date', () => {
+  const { rslDay } = core();
+  assert.equal(rslDay(day('2026-12-15')), '2026-12-15');
+  assert.equal(rslDay(day('2026-12-15') + 5 * 3600), '2026-12-15');      // NY midnight
+  assert.equal(rslDay(day('2026-12-15') + 14.5 * 3600), '2026-12-15');   // open stamp
+  assert.equal(rslDay(day('2026-12-16') + 3600), '2026-12-15');          // 20:00 ET close stamp
+});
+
+test('amber when the broad market lags 3% over 63 days near the high; red only once the S&P 500 goes sideways', () => {
+  const { rslBuild, RSL_BASKET } = core();
+  // S&P 500 rises 0.1% a day for 400 days, then goes flat; the basket keeps pace, then lags from day 420.
+  const spx = series(520, (i) => 100 * Math.pow(1.001, Math.min(i, 400)));
+  const comp = series(520, (i) => spx[i].close * (i < 420 ? 1 : Math.pow(0.999, i - 420)));
+  const M = rslBuild(spx, RSL_BASKET.map(() => comp));
+  assert.deepEqual(M.missing, []);
+  assert.equal(M.keys.length, 520);
+  const firstA = M.amber.indexOf(true), firstR = M.red.indexOf(true);
+  assert.ok(firstA > 420 && firstA < 460, 'amber after about 30 days of a 0.1% daily lag: ' + firstA);
+  assert.equal(firstR, firstA, 'index already flat, so red with it');
+  // while the index is still climbing fast the same lag is amber only
+  const spx2 = series(520, (i) => 100 * Math.pow(1.001, i));
+  const M2 = rslBuild(spx2, RSL_BASKET.map(() => series(520, (i) => spx2[i].close * (i < 420 ? 1 : Math.pow(0.999, i - 420)))));
+  assert.ok(M2.amber.includes(true));
+  assert.ok(!M2.red.includes(true), 'S&P 500 up 2.1% over 21 days is not sideways');
+});
+
+test('missing series are named, never filled in; under three series there is no market warning', () => {
+  const { rslBuild, RSL_BASKET } = core();
+  const spx = series(400, (i) => 100 + i);
+  const M = rslBuild(spx, [spx, spx, [], [], []]);
+  assert.deepEqual(M.missing, RSL_BASKET.slice(2));
+  assert.equal(M.keys.length, 0);
+  assert.equal(M.last, null);
+});
+
+test('the ledger takes this layer off onto the Top / Bottom / Reversal layer', () => {
+  for (const f of ['jh-chart-engine.js', 'chart.html']) {
+    const raw = read(f);
+    assert.equal(sha(raw), LAYER[f].after, f);
+    assert.equal(sha(ledger.peelRsLine(raw, f)), LAYER[f].before, f);
+    assert.equal(LAYER[f].before, TURNS[f].after, f + ' sits on the Top / Bottom / Reversal layer');
+  }
+});

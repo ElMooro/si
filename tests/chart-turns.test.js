@@ -78,7 +78,7 @@ test('the chart has the three buttons beside Indicators, the menus and the marks
 test('the ledger takes this layer off onto fluorescent candles', () => {
   for (const f of ['jh-chart-engine.js', 'chart.html']) {
     const raw = read(f);
-    assert.equal(sha(raw), LAYER[f].after, f);
+    assert.equal(sha(ledger.peelRsLine(raw, f)), LAYER[f].after, f + ' under the RS Line layer');
     assert.equal(sha(ledger.peelTurns(raw, f)), LAYER[f].before, f);
   }
 });

@@ -207,6 +207,7 @@
     {id:"zscore",n:"Z-Score 20",on:0,cat:"Stats",p:20},
     {id:"beta",n:"Beta vs SPY",on:0,cat:"Stats",p:60},
     {id:"rsline",n:"RS line vs SPY (rollover)",on:0,cat:"Stats",p:63},
+    {id:"rsl",n:"RS Line",on:0,cat:"Stats",p:63},
     {id:"corrspy",n:"Corr vs SPY",on:0,cat:"Stats",p:60},
     {id:"volosc",n:"Volume Osc 5,20",on:0,cat:"Volume",p:5,p2:20},
     {id:"eom",n:"Ease of Movement",on:0,cat:"Volume",p:14},
@@ -1451,6 +1452,81 @@
       on=flag; last={pg:pg,rg:rg,flag:flag};
     }
     return {marks:out,now:!!(last&&last.flag),priceGap:last?last.pg:null,rsGap:last?last.rg:null};
+  }
+  /* 2026-12-16 RS Line (Khalid: "Check rsline and do deep research ... it should pick every market top perfectly bcs you should start to
+     roll over as the price going sideways ... just create a new one call it RS Line"). The old "RS line vs SPY (rollover)" stays as it is.
+     Researched on daily closes 1996-2026, rules set on 1996-2010 and checked on 2011-2026: near market tops the broad market (NYSE
+     Composite, Dow Transports, KBW Banks, Russell 2000, S&P 400 midcap) lags the S&P 500 while the index holds near its high.
+     RS rolling (amber dot) = S&P 500 within 3% of its 1-year closing high and that basket's RS line (geometric mean of the five / S&P 500)
+     down 3% or more over 63 days. TOP WARNING (red arrow) = the same while the S&P 500 goes sideways (21-day change +1% or less).
+     Amber came before 10 of the 15 S&P 500 drops of 10%+ since 1996 (13 false starts); red before 5 and within 7 days after 4 more
+     (9 false starts). A single stock's own RS roll near its high showed no edge in the same test, so the warnings are always the market's;
+     the line on a stock chart is that stock vs the S&P 500. Real daily closes only; nothing is filled in when a series is missing. */
+  var RSL_BASKET=["^NYA","^DJT","^BKX","^RUT","^MID"], RSL_NAMES={"^NYA":"NYSE Composite","^DJT":"Dow Transports","^BKX":"KBW Banks","^RUT":"Russell 2000","^MID":"S&P 400 midcap"}, rslMkt=null;
+  function rslDay(ts){
+    var t=+ts; if(!(t>0)) return "";
+    if(t%86400!==0) t-=7200;
+    return new Date(t*1000).toISOString().slice(0,10);
+  }
+  function rslBuild(spx, comps){
+    var maps=[], used=[], missing=[], i, k;
+    for(k=0;k<RSL_BASKET.length;k++){
+      var b=comps[k]||[];
+      if(b.length<300){ missing.push(RSL_BASKET[k]); continue; }
+      var m={}; for(i=0;i<b.length;i++) if(b[i]&&b[i].close>0) m[rslDay(b[i].time)]=b[i].close;
+      maps.push(m); used.push(RSL_BASKET[k]);
+    }
+    var out={keys:[],times:[],spx:[],rs:[],amber:[],red:[],used:used,missing:missing,startsA:[],startsR:[],last:null};
+    if(maps.length<3||!spx||spx.length<300) return out;
+    var last=new Array(maps.length);
+    for(i=0;i<spx.length;i++){
+      var s=spx[i]; if(!s||!(s.close>0)) continue;
+      var key=rslDay(s.time), ok=true, lg=0;
+      for(k=0;k<maps.length;k++){ var v=maps[k][key]; if(v>0) last[k]=v; if(!(last[k]>0)) ok=false; else lg+=Math.log(last[k]); }
+      if(!ok) continue;
+      out.keys.push(key); out.times.push(s.time); out.spx.push(s.close); out.rs.push(Math.exp(lg/maps.length)/s.close);
+    }
+    var n=out.keys.length, P=out.spx, R=out.rs, dq=[], la=-1e9, lr=-1e9;
+    for(i=0;i<n;i++){
+      while(dq.length&&P[dq[dq.length-1]]<=P[i]) dq.pop();
+      dq.push(i); while(dq[0]<=i-252) dq.shift();
+      var near=P[i]/P[dq[0]]-1, m63=i>=63?R[i]/R[i-63]-1:null, s21=i>=21?P[i]/P[i-21]-1:null;
+      var a=i>=252&&m63!=null&&near>=-0.03&&m63<=-0.03, r=a&&s21!=null&&s21<=0.01;
+      out.amber.push(a); out.red.push(r);
+      if(a){ if(i-la>21) out.startsA.push(i); la=i; }
+      if(r){ if(i-lr>21) out.startsR.push(i); lr=i; }
+      out.last={key:out.keys[i],near:near,m63:m63,s21:s21,amber:a,red:r};
+    }
+    return out;
+  }
+  function loadRslMkt(){
+    if(rslMkt) return;
+    rslMkt="pending";
+    Promise.all([loadSpxDaily()].concat(RSL_BASKET.map(function(s){ return klines(s,"1d",true).catch(function(){ return []; }); })))
+      .then(function(r){ rslMkt=rslBuild(r[0], r.slice(1)); if(lastBars.length) paint(lastBars); })
+      .catch(function(){ rslMkt={keys:[],rs:[],amber:[],red:[],startsA:[],startsR:[],used:[],missing:RSL_BASKET.slice(),last:null,failed:true}; if(lastBars.length) paint(lastBars); });
+  }
+  function rslLine(d, M){
+    var o=[], i, j=0, base=null, keys=M.keys;
+    if(!keys.length) return o;
+    for(i=0;i<(d||[]).length;i++){
+      var key=rslDay(d[i].time);
+      while(j+1<keys.length&&keys[j+1]<=key) j++;
+      if(keys[j]>key) continue;
+      if(base==null) base=M.rs[j];
+      o.push({time:d[i].time,value:100*M.rs[j]/base});
+    }
+    return o;
+  }
+  function rslMarks(d, M){
+    var bk=[], at={}, i, out=[];
+    for(i=0;i<(d||[]).length;i++) bk.push(rslDay(d[i].time));
+    if(!bk.length) return out;
+    function barFor(key){ var lo=0, hi=bk.length-1, ans=-1; while(lo<=hi){ var mid=(lo+hi)>>1; if(bk[mid]<=key){ ans=mid; lo=mid+1; } else hi=mid-1; } return ans; }
+    M.startsA.forEach(function(x){ var b=barFor(M.keys[x]); if(b>=0&&!at[b]) at[b]={time:d[b].time,position:"aboveBar",color:"#ffab00",shape:"circle",text:"RS rolling"}; });
+    M.startsR.forEach(function(x){ var b=barFor(M.keys[x]); if(b>=0) at[b]={time:d[b].time,position:"aboveBar",color:"#ff1744",shape:"arrowDown",text:"RS Line top"}; });
+    Object.keys(at).map(Number).sort(function(a,b){ return a-b; }).forEach(function(b){ out.push(at[b]); });
+    return out;
   }
   function betaVs(d, spy, n){
     n=n||60; var j=alignSpy(d,spy), o=[], i, k;
@@ -4295,6 +4371,23 @@ else if(o.id==="rvol"){
       else if(o.id==="rsline"){ addO(rsLine(d, spyBars), "#2962ff"); var rsS=oscSeries[oscSeries.length-1]; try{ var rs100=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false,autoscaleInfoProvider:function(){ return null; }}); rs100.setData((d||[]).map(function(b){return {time:b.time,value:100};})); oscSeries.push(rs100); }catch(e){}
         try{ var rr=rsRollover(d, spyBars, o.p||63); if(rr.marks.length&&rsS&&rsS.setMarkers) rsS.setMarkers(rr.marks); var veR=head.querySelector(".osc-v");
           if(veR&&rr.priceGap!=null){ veR.textContent+=rr.now?" · ROLLOVER":""; veR.title="Price "+rr.priceGap.toFixed(1)+"% from its "+(o.p||63)+"-bar high; RS line "+rr.rsGap.toFixed(1)+"% from its peak"+(rr.now?" (RS rolled over while price holds near the high)":""); if(rr.now) veR.style.color="#f23645"; } }catch(eRr){} }
+      else if(o.id==="rsl"){ /* RS Line (2026-12-16): market top warning from the broad market vs S&P 500, see rslBuild */
+        var rslSp=/^(SPY|\^?GSPC|\^?SPX|SP500|\^?INX|VOO|IVV|SPLG|ES=F|ES1!)$/i.test(String(active||"")), rslM=(rslMkt&&rslMkt!=="pending")?rslMkt:null;
+        if(!rslMkt) loadRslMkt();
+        addO(rslSp?(rslM?rslLine(d, rslM):[]):rsLine(d, spyBars), "#00e5ff"); var rslS=oscSeries[oscSeries.length-1];
+        try{ var rsl100=c.addLineSeries({color:"rgba(120,123,134,.4)",lineWidth:1,lineStyle:2,lastValueVisible:false,priceLineVisible:false,autoscaleInfoProvider:function(){ return null; }}); rsl100.setData((d||[]).map(function(b){return {time:b.time,value:100};})); oscSeries.push(rsl100); }catch(e){}
+        try{ var veL=head.querySelector(".osc-v"), rslWho=rslSp?"Broad market (NYSE Composite, Dow Transports, KBW Banks, Russell 2000, S&P 400 midcap) vs S&P 500":String(active)+" vs S&P 500";
+          if(!rslM){ if(veL) veL.title="RS Line: "+rslWho+". Loading the broad market for the market top warning."; }
+          else{
+            var rslMk=rslMarks(d, rslM); if(rslMk.length&&rslS&&rslS.setMarkers) rslS.setMarkers(rslMk);
+            var rL=rslM.last, rp=function(x){ return x==null?"n/a":(x>=0?"+":"")+(x*100).toFixed(1)+"%"; };
+            if(veL){
+              if(rL){ veL.textContent+=rL.red?" · TOP WARNING":(rL.amber?" · RS rolling":""); if(rL.red) veL.style.color="#ff1744"; else if(rL.amber) veL.style.color="#ffab00"; }
+              veL.title="RS Line: "+rslWho+"."+(rL?" Market on "+rL.key+": S&P 500 "+rp(rL.near)+" from its 1-year high, 21-day change "+rp(rL.s21)+"; broad market vs S&P 500 over 63 days "+rp(rL.m63)+".":" Broad market data did not load, so there is no market warning.")
+                +" Amber dot: RS rolling over with the S&P 500 within 3% of its high. Red arrow: TOP WARNING, RS rolling over while the S&P 500 goes sideways. Tested 1996-2026: amber came before 10 of 15 drops of 10% or more, red before 5 and within 7 days after 4 more; neither catches every top."
+                +(rslM.missing&&rslM.missing.length?" Not loaded: "+rslM.missing.map(function(s){ return RSL_NAMES[s]||s; }).join(", ")+".":"");
+            }
+          } }catch(eRl){} }
       else if(o.id==="corrspy"){ addO(rollCorr(d, spyBars, o.p||60), "#26c6da"); bands(-0.5, 0.8); }
       else if(o.id==="volosc"){ var vo=volOsc(d, o.p||5, o.p2||20); var hvo=c.addHistogramSeries({lastValueVisible:true,priceLineVisible:false}); hvo.setData(vo.map(function(p){return {time:p.time,value:p.value,color:p.value>=0?UP:DN};})); oscSeries.push(hvo); if(vo.length){ var veV=head.querySelector(".osc-v"); var lastV=vo[vo.length-1].value; if(veV&&lastV!=null) veV.textContent=lastV.toFixed(1)+"%"; } }
       else if(o.id==="eom") addO(eom(d, o.p||14), "#00897b");
@@ -7706,6 +7799,7 @@ else if(o.id==="rvol"){
       row("wvf","Williams VIX Fix (bottoms)")+
       row("velo","Velocity (candle size × volume)")+
       row("rsline","RS line rollover (vs SPY)")+
+      row("rsl","RS Line (market top warning)")+
       row("rsidiv","Divergence")+
       row("pat","Candle patterns")+
       row("pats","Chart patterns")+

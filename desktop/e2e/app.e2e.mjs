@@ -123,6 +123,20 @@ try {
     check('closing the second chart goes back to the main chart', shut === 'yes');
   }
 
+  // ---- RS Line (Khalid, 2026-12-16): Indicators > TREND REVERSAL > RS Line; its pane reads the market top warning from real closes ----
+  {
+    const turnOn = "(function(){if(document.querySelector(\".osc[data-oid='rsl']\"))return 'on';var b=document.getElementById('btn-ind');if(b)b.click();var t=document.querySelector(\"#menu [data-tog='rsl']\");if(!t)return '';t.click();return 'clicked'})()";
+    const on = await until(() => chartJs(turnOn), 240000, 3000);
+    check('Indicators menu offers RS Line next to the old RS line', !!on, on);
+    await chartJs("(function(){var m=document.getElementById('menu');if(m&&m.className.indexOf('on')>=0&&m.querySelector('[data-tog]')){var b=document.getElementById('btn-ind');if(b)b.click();}return 1})()");
+    const rsl = await until(() => chartJs("(function(){var v=document.querySelector(\".osc[data-oid='rsl'] .osc-v\");return v&&/Market on \\d{4}-\\d\\d-\\d\\d/.test(v.title||'')?JSON.stringify({text:v.textContent,title:v.title.slice(0,400)}):''})()"), 120000, 1000);
+    const rv = rsl ? JSON.parse(rsl) : null;
+    check('RS Line pane reads the market warning in the app', !!rv && /vs S&P 500/.test(rv.title) && !/did not load/.test(rv.title), rv);
+    await sleep(2500);
+    await windowShot('01d-rs-line');
+    await chartJs("(function(){var x=document.querySelector(\".osc[data-oid='rsl'] [data-act=x]\");if(x)x.click();return 1})()");
+  }
+
   const ua = await T((t) => t.userAgent());
   check('sign-in friendly user agent (no Electron)', !/Electron|JustHodl/.test(ua), ua);
 
