@@ -161,12 +161,24 @@
 
   function place(p) {
     var S = panes[p]; if (!S || !S.box) return;
-    /* keep clear of chart-pro's own Changes block when it is open */
-    var top = 28, sb = S.host.parentElement && S.host.parentElement.querySelector(".chg-statblock");
-    if (sb && sb.offsetParent && sb.offsetHeight) top = Math.max(top, Math.round(sb.getBoundingClientRect().bottom - S.host.getBoundingClientRect().top + 6));
-    S.box.style.top = top + "px";
+    S.box.style.top = clearTop(S) + "px";
     var size = paneSize(S);
     S.recs.style.width = size.w + "px"; S.recs.style.height = size.h + "px";
+  }
+  /* sit below whatever chart-pro already floats at the top left (its OHLC line, its source note, its Changes block) */
+  function clearTop(S) {
+    var hr = S.host.getBoundingClientRect(), top = 28, els = [];
+    Array.prototype.forEach.call(S.host.children, function (el) { els.push(el); });
+    if (S.host.parentElement) Array.prototype.forEach.call(S.host.parentElement.querySelectorAll(".chg-statblock"), function (el) { els.push(el); });
+    els.forEach(function (el) {
+      if (el === S.box || el === S.recs || el.querySelector("canvas") || el.tagName === "CANVAS" || /jhz-bar/.test(el.className || "")) return;
+      if (!el.offsetParent || !el.offsetHeight) return;
+      var r = el.getBoundingClientRect();
+      if (r.height > 90 && !/chg-statblock/.test(el.className || "")) return;
+      if (r.left - hr.left > 320 || r.top - hr.top > 140 || r.bottom < hr.top) return;
+      top = Math.max(top, Math.round(r.bottom - hr.top + 4));
+    });
+    return Math.min(top, Math.max(28, hr.height - 120));
   }
   function paneSize(S) {
     try { if (typeof S.chart.paneSize === "function") { var z = S.chart.paneSize(); if (z && z.width) return { w: z.width, h: z.height }; } } catch (e) {}
@@ -197,6 +209,7 @@
       (st.pct == null ? "" : sign + st.pct.toFixed(2) + "%") + "</span>" +
       '<span class="jhb-cur" style="display:none"></span>';
     S.cur = S.leg.querySelector(".jhb-cur");
+    if (S.lastHover) hover(p, S.lastHover);
     lines(S, st);
     drawRec(p);
   }
@@ -216,7 +229,10 @@
   }
   function hover(p, param) {
     var S = panes[p]; if (!S || !S.cur || !S.stats) return;
-    var i = param && param.logical != null ? Math.round(param.logical) : null, b = i != null ? (S.bars || [])[i] : null;
+    S.lastHover = param;
+    var i = param && param.logical != null ? Math.round(param.logical) : null;
+    if (i == null && param && param.time != null) { var t = toSec(param.time), k = indexAt(S.bars || [], t); if (S.bars && S.bars[k] && toSec(S.bars[k].time) === t) i = k; }
+    var b = i != null ? (S.bars || [])[i] : null;
     var c = closeOf(b);
     if (!b || c == null || !param.point) { S.cur.style.display = "none"; return; }
     var pct = S.stats.first ? (c / S.stats.first - 1) * 100 : null;
@@ -243,7 +259,8 @@
       if (x0 == null || x1 == null || !isFinite(x0) || !isFinite(x1)) return;
       x0 = Math.max(0, x0); x1 = Math.min(W, x1);
       if (x1 - x0 < 1) return;
-      html += '<i style="left:' + x0.toFixed(1) + "px;width:" + (x1 - x0).toFixed(1) + 'px"></i>';
+      html += '<i data-from="' + new Date(per[0] * 1000).toISOString().slice(0, 7) + '" data-to="' + new Date((per[1] - DAY) * 1000).toISOString().slice(0, 7) +
+        '" style="left:' + x0.toFixed(1) + "px;width:" + (x1 - x0).toFixed(1) + 'px"></i>';
     });
     S.recs.innerHTML = html;
     S.recs.title = "US recessions (" + recSource + ")";

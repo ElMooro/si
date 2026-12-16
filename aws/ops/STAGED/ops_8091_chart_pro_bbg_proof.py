@@ -1,4 +1,4 @@
-"""ops 8090 - read-only live proof: chart-pro's Bloomberg-style range read, range buttons and recession bands.
+"""ops 8091 - (rerun of 8090 after the hover and placement fixes) read-only live proof: chart-pro's Bloomberg-style range read, range buttons and recession bands.
 
 Khalid, 2026-12-16 03:46 UTC: "Do deep research and improve chart-pro chart, my second chart bloomberg quality".
 Checks, on chart-pro's own page (S&P 500 first), in the VIP > Second chart frame on the main chart, and on a phone:
@@ -23,7 +23,7 @@ _spec = importlib.util.spec_from_file_location("p8040", str(ROOT / "aws/ops/STAG
 p8040 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(p8040)
 
-NAME = "ops_8090_chart_pro_bbg_proof"
+NAME = "ops_8091_chart_pro_bbg_proof"
 BASE = "https://justhodl.ai"
 DAY = 86400
 
@@ -42,6 +42,11 @@ STATE_JS = """() => {
     out.legend = leg && vis(leg) ? leg.innerText.replace(/\\s+/g, ' ').slice(0, 220) : null;
     out.buttons = host ? [...host.querySelectorAll('.jhb-rng button')].filter(vis).map(b => b.textContent) : [];
     out.bandsShown = host ? [...host.querySelectorAll('.jhb-recs i')].filter(vis).length : 0;
+    out.bandDates = host ? [...host.querySelectorAll('.jhb-recs i')].map(i => i.dataset.from + '..' + i.dataset.to).join(' ') : '';
+    const box = host && host.querySelector('.jhb-box');
+    if (box) { const br = box.getBoundingClientRect(); out.boxTop = Math.round(br.top - host.getBoundingClientRect().top);
+      out.under = [...host.children].filter(el => el !== box && vis(el) && !el.querySelector('canvas')).map(el => { const r = el.getBoundingClientRect();
+        return (el.className || el.tagName) + '@' + Math.round(r.top - host.getBoundingClientRect().top) + '+' + Math.round(r.height) + ':' + (el.innerText || '').slice(0, 40).replace(/\\s+/g, ' '); }).slice(0, 8); }
     const cur = host && host.querySelector('.jhb-cur');
     out.hover = cur && vis(cur) ? cur.innerText.slice(0, 120) : null;
     const c = ChartSync.charts.get(p); let H = State._charts && State._charts[p];
@@ -61,7 +66,7 @@ def wait_deploy(r):
     for _ in range(70):
         js = p8040.get("/jh-chart-pro-bbg.js")
         dock = p8040.get("/jh-chart-pro-dock.js")
-        if "jhProBbg" in js and "jh-chart-pro-bbg" in dock:
+        if "clearTop" in js and "jh-chart-pro-bbg" in dock:
             r.kv(deployed=True)
             return True
         time.sleep(20)
@@ -146,8 +151,11 @@ def main():
                     if not moved:
                         fails.append("desktop: range read did not follow a pan")
                     p8040.safe_eval(page, "() => { const p = State.activeChartPane || 0; const c = ChartSync.charts.get(p) || State._charts[p].chart; c.timeScale().scrollToRealTime(); return true; }")
+                    page.wait_for_timeout(2000)
+                    page.mouse.move(880, 460)
+                    page.wait_for_timeout(300)
                     page.mouse.move(900, 450)
-                    page.wait_for_timeout(600)
+                    page.wait_for_timeout(800)
                     hv = p8040.safe_eval(page, STATE_JS)
                     r.log("hover: %s" % (hv or {}).get("hover"))
                     if not (hv or {}).get("hover"):
@@ -156,6 +164,7 @@ def main():
                     s20 = rounds.get("20Y") or {}
                     page.wait_for_timeout(2500)
                     s20 = p8040.safe_eval(page, STATE_JS) or s20
+                    r.log("bands on 20Y: %s ; box top %s ; floating at top: %s" % (s20.get("bandDates"), s20.get("boxTop"), json.dumps(s20.get("under"))))
                     r.kv(rec_source=(s20.get("state") or {}).get("recSource"), rec_periods=(s20.get("state") or {}).get("recPeriods"),
                          bands_shown=s20.get("bandsShown"), legend_20y=s20.get("legend"),
                          page_bg=s20.get("bodyBg"), chart_bg=json.dumps(s20.get("chartBg")), candles=json.dumps(s20.get("candles")),
