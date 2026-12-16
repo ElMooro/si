@@ -95,6 +95,8 @@ def test_mismatched_files_unit_changes_and_misread_lines_are_left_out():
     assert B.diff(base, dict(wide, **base)) is None
     # every line ten times bigger: the units changed, not the money
     assert B.diff({k: [v[0] * 10, v[1], v[2], 1] for k, v in base.items()}, base) is None
+    # most lines 2.3 times bigger within days (an allocation fund's look-through file, Dec 2026): units, not flows
+    assert B.diff({k: [v[0] * 2.29, v[1], v[2], 1] for k, v in base.items()}, base) is None
     # real buying still shows
     d = B.diff(dict(base, S1=[1500.0, 1.4, 1500.0, 1]), base)
     assert [x[0] for x in d["lines"]] == ["S1"] and d["lines"][0][9] == "added"

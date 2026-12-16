@@ -14,14 +14,14 @@ from collections import Counter
 from datetime import date, timedelta
 import math
 
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 KEEP_RECENT_DAYS = 10          # every publication of the last 10 days is kept
 KEEP_MONTHS = 40               # and the last publication of each month for 40 months before that
 SNAP_TICKERS = 5000            # lines with a ticker kept in a snapshot
 SNAP_NAMED = 300               # lines without a ticker kept (a bond fund's largest)
 NOISE = 0.005
 SAME_LINES = 0.4        # two files must share at least this share of the larger one's lines to be compared
-SCALE = (0.25, 4.0)     # the flow scale between two files outside this means the units changed, not the money
+SCALE = (0.5, 2.0)      # the flow scale between two files outside this means the units changed, not the money
 ODD = (0.02, 50.0)      # a line kept that moved beyond this against the fund's own scale is a misread line, left out                  # a decision smaller than half a percent of the line is not a decision
 WINDOWS = (("last", 0), ("m1", 28), ("m3", 85), ("y1", 360))   # the previous publication, then about a month, a quarter, a year before
 TOP_CHANGES = 120
