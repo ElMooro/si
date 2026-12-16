@@ -56,8 +56,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sleep 20
+          # Done when a site deploy started after this run was queued has finished (it carries this commit),
+          # or when no site deploy is waiting at all. Other threads push all day, so "none waiting" alone can take 30 minutes.
+          SINCE=$(date -u -d "$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}" --jq .created_at) - 90 seconds" +%Y-%m-%dT%H:%M:%SZ)
           for i in $(seq 1 60); do
-            P=$(gh api "repos/${{ github.repository }}/actions/workflows/pages.yml/runs?per_page=20" --jq '[.workflow_runs[]|select(.status!="completed")]|length' 2>/dev/null || echo 0)
+            R=$(gh api "repos/${{ github.repository }}/actions/workflows/pages.yml/runs?per_page=20" 2>/dev/null || echo '{"workflow_runs":[]}')
+            P=$(echo "$R" | jq '[.workflow_runs[]|select(.status!="completed")]|length')
+            D=$(echo "$R" | jq --arg s "$SINCE" '[.workflow_runs[]|select(.status=="completed" and .conclusion=="success" and .created_at>=$s)]|length')
+            if [ "$D" != "0" ]; then echo "a site deploy carrying this commit is live"; break; fi
             if [ "$P" = "0" ]; then echo "no site deploy waiting"; break; fi
             echo "site deploys still running: $P"; sleep 30
           done
