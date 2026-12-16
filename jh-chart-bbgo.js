@@ -166,6 +166,7 @@
     { id: "MOMAP", n: "Momentum map · most and least momentum", g: "Heat maps", href: "/momentum-map.html" },
     { id: "MFMAP", n: "Money flow map · what is bought and sold the most", g: "Heat maps", href: "/money-flow-map.html" },
     { id: "RTMAP", n: "Retail heat map · stocks, ETFs, crypto and metals retail is buying and selling", g: "Heat maps", href: "/retail-flow.html#s-heat" },
+    { id: "CYMAP", n: "Carry trade heat map · every carry pair borrowed in yen, franc, euro and dollar, plus the world map", g: "Heat maps", href: "/carry-trade.html#s-heat" },
     { id: "INDHM", n: "Industry heatmap · attractiveness by industry", g: "Heat maps", href: "/heatmap.html" },
     { id: "GMHM", n: "Global macro heatmap · every economy's measures", g: "Heat maps", href: "/global-macro.html" },
     { id: "RMAP", n: "Risk map · what is booming and what is being destroyed", g: "Heat maps", href: "/regime-map.html" },
@@ -292,6 +293,8 @@
     { id: "EFRG", n: "Euro fragmentation", g: "Rates, credit & plumbing", href: "/euro-fragmentation.html" },
     { id: "EURD", n: "Eurodollar funding", g: "Rates, credit & plumbing", href: "/eurodollar.html" },
     { id: "DXYI", n: "Dollar indexes", g: "Rates, credit & plumbing", href: "/dollar-indexes.html" },
+    { id: "CARRY", n: "Carry trade worldwide · liquidity adding or draining, unwind risk gauge", g: "Rates, credit & plumbing", href: "/carry-trade.html" },
+    { id: "UNWND", n: "Carry unwind warning · the factors that lead to unwinds and their tested record", g: "Rates, credit & plumbing", href: "/carry-trade.html#s-unwind" },
     { id: "CRRY", n: "Carry and income", g: "Rates, credit & plumbing", href: "/carry.html" },
     { id: "OFRF", n: "OFR financial stress and funding", g: "Rates, credit & plumbing", href: "/ofr.html" },
     { id: "CISS", n: "CISS · composite stress", g: "Rates, credit & plumbing", href: "/ciss.html" },
@@ -387,7 +390,7 @@
   CATALOG.forEach(function (f) { BY[f.id] = f; });
   /* Board order on bb-go.html: leaders first (S&P 500 at the top of it), then the heat maps, then the rest. */
   var GROUPS = ["Leaders & strength", "Heat maps", "Smart money & flows", "Wyckoff & setups", "Ideas & discovery", "Rates, credit & plumbing", "Global macro", "Options & volatility", "Crypto", "Research & fundamentals", "Equity", "Market", "Macro", "Chart", "Studies", "System"];
-  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "RTAT", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "GCYC", "MOST", "WEI"];
+  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "RTAT", "CARRY", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "GCYC", "MOST", "WEI"];
 
   function catalog() { return CATALOG.slice(); }
 

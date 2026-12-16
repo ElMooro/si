@@ -44,6 +44,7 @@
         "page:/money-flow-map.html|Money flow map",
         "page:/etf-holdings-desk.html|Smart money heat maps: crowding, risk on/off, buying and selling",
         "page:/retail-flow.html|Retail heat map: what retail buys, sells and capitulates on",
+        "page:/carry-trade.html|Carry trade heat map: carry worldwide, liquidity and unwind risk",
         "page:/heatmap.html|Industry heatmap",
         "desk:globalmacro|Global macro heatmap",
         "desk:riskmap|Risk map",
@@ -62,7 +63,7 @@
       "title": "Institutions & flows",
       "icon": "flow",
       "items": [
-        "desk:smfp|Smart money footprints", "page:/retail-flow.html|Retail trading: buying, selling, capitulation", "desk:13f", "desk:instmoney", "page:/etf-holdings-desk.html|ETF holdings: every line, what funds added and cut", "desk:etf", "desk:fl|Fund flows", "desk:flows", "desk:mflow|Global money flow",
+        "desk:smfp|Smart money footprints", "page:/retail-flow.html|Retail trading: buying, selling, capitulation", "desk:13f", "desk:instmoney", "page:/etf-holdings-desk.html|ETF holdings: every line, what funds added and cut", "desk:etf", "desk:fl|Fund flows", "desk:flows", "desk:mflow|Global money flow", "page:/carry-trade.html|Carry trade: liquidity adding or draining, unwind warning",
         "desk:ftd", "desk:borrow", "desk:dark", "desk:cot"
       ]
     },

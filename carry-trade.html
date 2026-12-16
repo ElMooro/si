@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carry Trade · Worldwide Carry, Liquidity and Unwind Risk · JustHodl.AI</title>
+<meta name="description" content="The world's carry trades every day since 1995: yen, franc, euro and dollar funded carry by currency pair and region, whether carry is adding liquidity to global markets or unwinding and draining it, and an unwind risk gauge tested against every carry unwind since 1996.">
+<meta name="jh-primary-engine" content="justhodl-carry-trade">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>💱</text></svg>">
+<style>
+:root{
+  --bg:#000;--panel:#0b0b0b;--panel2:#141414;--line:#262626;--line2:#383838;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#ececec;--mute:#b8b8b8;--dim:#8c8c8c;--faint:#666;--acc:#F0B429;--up:#22c55e;--down:#ef4444;--warn:#f59e0b;
+}
+*{box-sizing:border-box}
+html,body{background:#000}
+body{color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1400px;margin:0 auto;padding:24px 20px 60px}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1100px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line2);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.ct-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.ct-status b{color:var(--txt)}
+.ct-alarm{border:1px solid var(--line2);border-radius:10px;padding:16px 18px;background:var(--panel);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+.ct-alarm.hi{border-color:#7f1d1d;background:linear-gradient(180deg,#1a0505,#000)}
+.ct-alarm.el{border-color:#78350f;background:linear-gradient(180deg,#160d02,#000)}
+.ct-alarm.lo{border-color:#14532d}
+.ct-big{font-family:var(--mono);font-size:34px;font-weight:700;line-height:1.1;margin:4px 0}
+.ct-lbl{font-family:var(--mono);font-size:10.5px;letter-spacing:1.3px;text-transform:uppercase;color:var(--dim)}
+.ct-say{font-size:13px;color:var(--mute);margin:8px 0 0;line-height:1.6}
+.ct-say b{color:var(--txt)}
+.ct-gbar{position:relative;height:12px;border-radius:6px;background:linear-gradient(90deg,#14532d 0%,#365314 40%,#78350f 65%,#7f1d1d 85%,#991b1b 100%);margin:12px 0 4px}
+.ct-gbar i{position:absolute;top:-4px;width:5px;height:20px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #000}
+.ct-gbar s{position:absolute;top:-6px;height:24px;border-left:2px dashed #fca5a5}
+.ct-gl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--dim)}
+.ct-trig{width:100%;border-collapse:collapse;font-size:12px}
+.ct-trig td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.ct-trig td.n{color:var(--txt);white-space:nowrap}
+.ct-trig td.t{color:var(--dim);font-size:11px}
+.ct-tb{display:inline-block;height:8px;border-radius:4px;vertical-align:middle}
+.ct-gl{display:flex;justify-content:space-between;font-size:10px;color:var(--mute)}
+.ct-rk{text-align:right;font-variant-numeric:tabular-nums;width:30px;color:var(--txt)}
+.ct-legend i.bar{width:120px;background:linear-gradient(90deg,#b91c1c,#1a1a1a,#15803d)}
+.ct-rk{font-family:var(--mono);font-size:11px;color:var(--txt);width:34px;text-align:right}
+.ct-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px}
+.ct-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.ct-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0}
+.ct-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.up{color:var(--up)}.down{color:var(--down)}.warn{color:var(--warn)}.dim{color:var(--dim)}
+.ct-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px}
+.ct-row small{font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin-right:4px}
+.ct-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.ct-btn:hover{border-color:var(--acc);color:var(--acc)}
+.ct-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc);background:#1a1405}
+.ct-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table.ct-t{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.ct-t th,table.ct-t td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ct-t th{color:var(--dim);font-weight:600;font-size:10.5px;background:#0e0e0e;position:sticky;top:0}
+table.ct-t .l{text-align:left}
+table.ct-t tbody tr:hover{background:var(--panel2)}
+table.ct-t tr.pin td{background:#121008}
+table.ct-heat td.c{color:#fff;text-align:center;min-width:58px;font-weight:600}
+table.ct-heat th{text-align:center}
+.ct-state{font-size:10px;letter-spacing:.6px;border-radius:3px;padding:1px 5px;border:1px solid}
+.ct-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(560px,100%),1fr));gap:14px}
+.ct-card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.ct-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.ct-svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.ct-ax{fill:#8c8c8c;font-family:var(--mono);font-size:10px}
+.ct-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px}
+.ct-tip b{color:var(--txt)}
+.ct-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--mute);margin:8px 0 0;align-items:center}
+.ct-legend i{display:inline-block;width:14px;height:10px;border-radius:2px;vertical-align:-1px;margin-right:5px}
+.ct-legend i.bar{width:170px;height:8px;background:linear-gradient(90deg,#b91c1c,#1a1a1a,#15803d)}
+.ct-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1150px}
+.ct-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1150px}
+.ct-rules b{color:var(--txt)}
+.ct-strip td.c{min-width:16px;padding:0;height:22px;border-right:1px solid #000}
+.ct-strip th{font-size:9px}
+@media (max-width:760px){
+  .container{padding:16px 12px 48px}
+  .ct-alarm{grid-template-columns:1fr}
+  .ct-big{font-size:28px}
+  .ct-tv{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="container" id="ct-host" data-jh-own-order="1">
+  <header>
+    <h1>Carry Trade</h1>
+    <p class="subtitle">Borrowing in a cheap currency (the yen, the Swiss franc, the euro or the dollar) to hold a higher-yielding one is the carry trade. While it grows it sells the funding currency and pours money into higher-yielding markets; when it unwinds, the borrowed money is bought back in a rush and liquidity drains from stocks, credit and emerging markets at once. This page reads every major carry pair and region every day since 1995, whether carry is adding or draining liquidity, and the factors that have come before unwinds, tested on every unwind since 1996.</p>
+    <nav class="crumbs">
+      <a href="/carry.html">cross-asset carry</a>
+      <a href="/eurodollar.html">dollar funding</a>
+      <a href="/boj-detail.html">bank of japan</a>
+      <a href="/crisis-score.html">crisis score</a>
+      <a href="/alarm-board.html">alarm board</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ct-status" id="ct-status" data-jh-chrome="1">Reading the carry trade…</div>
+  </header>
+
+  <section id="s-unwind" data-jh-sec="1" hidden>
+    <h2>Unwind warning <span class="sub">the gauge ranks each factor against its last five years · weights and warning line set on 1996-2010, checked on 2011 onward</span></h2>
+    <div id="ct-alarm" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-glance" data-jh-sec="2" hidden>
+    <h2>At a glance <span class="sub">carry is the rate gap per year · returns include the rate gap</span></h2>
+    <div class="ct-tiles" id="ct-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-heat" data-jh-sec="3" hidden>
+    <h2>Heat map: every carry pair <span class="sub">rows are the currencies held, columns the currencies borrowed · the biggest carry markets first</span></h2>
+    <div class="ct-row" data-jh-chrome="1" id="ct-heat-pick"></div>
+    <div class="ct-scroll" id="ct-heat" data-jh-chrome="1"></div>
+    <div class="ct-legend" id="ct-heat-legend" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-map" data-jh-sec="4" hidden>
+    <div id="ct-map"></div>
+  </section>
+
+  <section id="s-triggers" data-jh-sec="5" hidden>
+    <h2>What leads to unwinds, week by week <span class="sub">each factor's rank against its last five years, last 52 weeks · red is closer to an unwind</span></h2>
+    <div class="ct-scroll" id="ct-strip" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-history" data-jh-sec="6" hidden>
+    <h2>History since 1995 <span class="sub">weekly · grey bands are past unwinds</span></h2>
+    <div class="ct-row" data-jh-chrome="1" id="ct-span"></div>
+    <div class="ct-two">
+      <div class="ct-card"><h3 class="ct-h4">Yen-funded carry (index, rate gap included)</h3><div id="ct-ch-yen"></div><div class="ct-tip" data-tip="yen"></div></div>
+      <div class="ct-card"><h3 class="ct-h4">Unwind risk gauge</h3><div id="ct-ch-gauge"></div><div class="ct-tip" data-tip="gauge"></div></div>
+      <div class="ct-card"><h3 class="ct-h4">Carry liquidity: adding (+) or draining (−)</h3><div id="ct-ch-liq"></div><div class="ct-tip" data-tip="liq"></div></div>
+      <div class="ct-card"><h3 class="ct-h4">Yen carry against a year ago (%)</h3><div id="ct-ch-yoy"></div><div class="ct-tip" data-tip="yoy"></div></div>
+    </div>
+  </section>
+
+  <section id="s-years" data-jh-sec="7" hidden>
+    <h2>Carry month by month <span class="sub">monthly return of each carry basket, rate gap included · the last column is the year</span></h2>
+    <div class="ct-row" data-jh-chrome="1" id="ct-years-pick"></div>
+    <div class="ct-scroll" id="ct-years" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-regions" data-jh-sec="8" hidden>
+    <h2>Regions <span class="sub">average of each region's currencies against the chosen funder</span></h2>
+    <div class="ct-scroll" id="ct-regions" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-pairs" data-jh-sec="9" hidden>
+    <h2>Every pair <span class="sub">the US dollar first, then the biggest carry currencies · spec = large speculators' net position, % of open interest (CFTC)</span></h2>
+    <div class="ct-row" data-jh-chrome="1" id="ct-pairs-pick"></div>
+    <div class="ct-scroll" id="ct-pairs" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-episodes" data-jh-sec="10" hidden>
+    <h2>Every unwind since 1996 <span class="sub">yen-funded carry falling 6% or more below its three-month high · what the gauge said before</span></h2>
+    <div class="ct-scroll" id="ct-episodes" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-record" data-jh-sec="11" hidden>
+    <h2>How well the warning has worked <span class="sub">out of sample means years the weights never saw</span></h2>
+    <div class="ct-tiles" id="ct-record" data-jh-chrome="1"></div>
+    <div class="ct-scroll" id="ct-lifts" data-jh-chrome="1" style="margin-top:12px"></div>
+  </section>
+
+  <section id="s-markets" data-jh-sec="12" hidden>
+    <h2>What markets did next <span class="sub">the S&amp;P 500 first · every day since 1996 · average and share of times up, 1 and 3 months later</span></h2>
+    <div class="ct-scroll" id="ct-markets" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-rules" data-jh-sec="13">
+    <h2>How it is read, sources, and paid data not used</h2>
+    <div id="ct-rules" data-jh-chrome="1"></div>
+  </section>
+</div>
+<script src="/jh-world-map.js?v=20261129d"></script>
+<script src="/jh-carry-trade.js?v=20261216a"></script>
+<script>
+  (function () { if (window.JHCarryTrade) window.JHCarryTrade.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>
