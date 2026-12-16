@@ -10,8 +10,9 @@ from datetime import date, datetime, timedelta, timezone
 import html
 import re
 
-VERSION = "1.0.0"
-LIVE_MIN = 75            # a call counts as live for this many minutes after its start
+VERSION = "1.0.1"
+LIVE_MIN = 75  # a call counts as live for this many minutes after its start
+STALE_D = 200  # an earnings release older than this is not last quarter's
 
 ZONES = {  # standard offset from UTC in hours, and whether the zone keeps US daylight time
     "ET": (-5, True), "CT": (-6, True), "MT": (-7, True), "PT": (-8, True),
@@ -97,7 +98,7 @@ def call_window(text: str) -> list[str]:
     ss = sentences(text)
     keep = []
     for i, s in enumerate(ss):
-        if CALL_WORDS.search(s) and not re.search(r"forward[- ]looking|safe harbor", s, re.I):
+        if CALL_WORDS.search(s) and not re.search(r"forward[- ]looking (?:statement|information)|safe harbor", s, re.I):
             for j in (i, i + 1):
                 if j < len(ss) and ss[j] not in keep:
                     keep.append(ss[j])
@@ -267,13 +268,22 @@ def plan_call(report_date: str, session: str | None, latest: dict | None, latest
                        webcast_url=announce.get("url") or (latest or {}).get("url"),
                        quote=announce.get("quote"), zone=announce["zone"])
             return res
-    # 3. last quarter's time on this quarter's date, if it fits the session
+    # 3. last quarter's time on this quarter's date, if it fits the session.
+    #    A release older than STALE_D days is not last quarter's (the company files results another way now).
+    if latest and latest_filed and (rd - et_date(latest_filed)).days > STALE_D:
+        res["stale"] = True
+        return res
     if latest:
         res["webcast_url"] = latest.get("url")
         res["basis"] = "page_only" if latest.get("url") else "unknown"
         if latest.get("hh") is not None:
-            st = to_utc(rd, latest["hh"], latest["mm"], latest["zone"])
-            if session_fits(session, et_hour(st)):
+            # keep last quarter's gap between the release and the call (e.g. results after the close, call next morning)
+            lag = 0
+            if latest.get("date") and latest_filed:
+                lag = (date.fromisoformat(latest["date"]) - et_date(latest_filed)).days
+                lag = lag if 0 <= lag <= 3 else 0
+            st = to_utc(rd + timedelta(days=lag), latest["hh"], latest["mm"], latest["zone"])
+            if lag or session_fits(session, et_hour(st)):
                 res.update(start_utc=st.isoformat().replace("+00:00", "Z"), basis="last_quarter",
                            quote=latest.get("quote"), zone=latest["zone"])
     return res

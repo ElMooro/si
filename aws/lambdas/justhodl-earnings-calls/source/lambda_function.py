@@ -249,7 +249,7 @@ def lambda_handler(event=None, context=None):
         if not sp and mc < MIN_MCAP_B:
             continue
         seen.add((t, d))
-        tm = str(r.get("time") or "").lower()
+        tm = str(r.get("time") or m.get("time") or "").lower()
         rows.append({"t": t, "date": d, "session": tm if tm in ("bmo", "amc") else None, "sp500": sp,
                      "mcap_b": round(mc, 1) if mc else None, "name": m.get("name"), "sector": m.get("sector"),
                      "eps_e": r.get("epsEstimated"), "eps_a": r.get("epsActual"),
@@ -292,7 +292,7 @@ def lambda_handler(event=None, context=None):
         if f:
             plan = B.plan_call(r["date"], r["session"], f.get("latest"), f.get("latest_filed"), f.get("announce"))
             src = f.get("announce_url") if plan["basis"] == "announced" else f.get("latest_url")
-            plan["sec_url"] = src
+            plan["sec_url"] = None if plan.get("stale") else src
         else:
             old = prev_rows.get((r["t"], r["date"])) or {}
             plan = {k: old.get(k) for k in ("start_utc", "basis", "webcast_url", "quote", "zone", "sec_url")}

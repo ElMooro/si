@@ -18,7 +18,7 @@ def check(name, cond, info=""):
 
 
 MU = ("<p>Investor Webcast</p><p>Micron will host a conference call on Wednesday, September 30, 2026 at 2&#58;30 p.m. "
-      "Mountain time to discuss its fourth quarter financial results. A live webcast of the call will be available "
+      "Mountain time to discuss its fourth quarter financial results and provide forward-looking guidance for its first quarter. A live webcast of the call will be available "
       "online at investors.micron.com. A webcast replay will be available for one year after the call.</p>")
 GIS = ("General Mills will issue pre-recorded remarks at 6:30 a.m. Eastern time) and will hold a live, webcasted "
        "question-and-answer session beginning at 8&#58;00 a.m. Eastern time. The pre-recorded remarks and the webcast "
@@ -88,6 +88,13 @@ def t_plan():
     p = B.plan_call("2026-12-18", "bmo", last_q, filed_sep, ann)
     check("announcement beats last quarter", p["basis"] == "announced" and p["start_utc"] == "2026-12-18T15:00:00Z"
           and p["webcast_url"] == "https://investors.micron.com", p)
+    len_q = {"hh": 11, "mm": 0, "zone": "ET", "date": "2026-09-17", "url": "https://investors.lennar.com", "quote": "q"}
+    p = B.plan_call("2026-12-16", "amc", len_q, datetime(2026, 9, 16, 20, 30, tzinfo=timezone.utc), None)
+    check("results after the close, call next morning: keeps the one-day gap",
+          p["basis"] == "last_quarter" and p["start_utc"] == "2026-12-17T16:00:00Z", p)
+    p = B.plan_call("2026-12-10", "amc", last_q, datetime(2022, 9, 1, 20, 0, tzinfo=timezone.utc), None)
+    check("a release years old is not last quarter's", p["basis"] == "unknown" and p.get("stale")
+          and not p["webcast_url"], p)
     p = B.plan_call("2026-12-18", "bmo", None, None, None)
     check("nothing", p["basis"] == "unknown" and p["start_utc"] is None, p)
 
