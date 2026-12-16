@@ -63,7 +63,7 @@ def main():
         live = False
         for _ in range(45):
             try:
-                if "jhf-vp{display" in fetch(BASE + "/jh-chart-pro-vol.js?t=%d" % (time.time() * 1000)):
+                if ".jhv-leg .inst{display:none}" in fetch(BASE + "/jh-chart-pro-vol.js?t=%d" % (time.time() * 1000)):
                     live = True
                     break
             except Exception:  # noqa: BLE001
