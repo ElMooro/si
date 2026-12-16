@@ -94,8 +94,13 @@ function send(channel, payload) {
 
 function sidebarWidth() { return store.get('sidebarCollapsed') ? LAYOUT.sidebarCollapsed : LAYOUT.sidebar; }
 
+// Khalid 2026-12-16: "the Go engine should always open full screen and have the mark to close it". While GO is open the page
+// that asked gets the whole window (side bar, top bar and status bar covered) until its X, Esc or a new page ends it.
+let fullViewWc = null;
 function pageBounds() {
   const [w, h] = win.getContentSize();
+  const a = tabs && tabs.active;
+  if (fullViewWc && !fullViewWc.isDestroyed() && a && a.view.webContents === fullViewWc) return { x: 0, y: 0, width: w, height: h };
   const x = sidebarWidth();
   return { x, y: LAYOUT.topbar, width: Math.max(100, w - x), height: Math.max(100, h - LAYOUT.topbar - LAYOUT.statusbar) };
 }
@@ -678,6 +683,17 @@ function wireIpc() {
     else store.setFavoriteColor(id, String(color || ''));
     send('prefs', prefs());
     return pageFavs();
+  });
+  ipcMain.on('page:full', (e, on) => {
+    if (!fromSitePage(e)) return;
+    const wc = e.sender;
+    if (on) {
+      fullViewWc = wc;
+      const off = () => { if (fullViewWc === wc) { fullViewWc = null; layout(); } };
+      wc.once('did-navigate', off);
+      wc.once('destroyed', () => { if (fullViewWc === wc) fullViewWc = null; });
+    } else if (fullViewWc === wc) fullViewWc = null;
+    layout();
   });
   ipcMain.on('page:open', (e, what) => {
     if (!fromSitePage(e) || !what) return;

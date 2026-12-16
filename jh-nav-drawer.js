@@ -74,7 +74,7 @@
       bar.innerHTML = '<a class="jhc-brand" href="/">JUSTHODL·AI</a>'
         + '<div class="jhc-tape" id="jhc-tape"></div>'
         + '<span class="jhc-clock" id="jhc-clock"></span>'
-        + '<a class="jhc-cc" href="/bb-go.html" title="Bloomberg GO: every engine by command">COMMAND CENTER →</a>'; /* Khalid 2026-12-15: Command Center goes back to Bloomberg GO, not the sign-in page */
+        + '<a class="jhc-cc" href="/bb-go.html" title="GO: every engine by command">COMMAND CENTER →</a>'; /* Khalid 2026-12-15: Command Center goes back to GO, not the sign-in page */
       var mount = function () {
         document.body.insertBefore(bar, document.body.firstChild);
         var ck = document.getElementById("jhc-clock");
@@ -202,7 +202,7 @@
     if (activeTagFilter && lastM) render(lastM); else buildTagFilter();
   }
   function toggleFav(h){ var f = getFavs(); var i = f.indexOf(h); if (i >= 0) f.splice(i, 1); else f.unshift(h); setFavs(f); queueSync(); favsChanged(); }
-  /* Khalid 2026-12-15: Bloomberg GO stars and colour-tags its commands in this same store (account-synced), so a
+  /* Khalid 2026-12-15: GO stars and colour-tags its commands in this same store (account-synced), so a
      command starred on the GO page shows in this side bar's Favorites with its colour, and the other way round. */
   function favsChanged(){ try { window.dispatchEvent(new Event("jh-favs-changed")); } catch(e){} }
   function setFavColor(h, color){
@@ -357,7 +357,7 @@
     }
     /* Khalid 2026-12-15: "bloomberg go should be at the top page of my sidebar" - pinned above Favorites, never filtered away */
     var html = '<a class="jhnav-go' + (here === "/bb-go.html" || here === "/bb-go" ? " jhnav-here" : "") + '" href="/bb-go.html" title="Every engine by command">'
-      + '<b>GO</b><span>Bloomberg GO</span><i>every engine by command</i></a>';
+      + '<b>GO</b><span>Every engine by command</span></a>' /* Khalid 2026-12-16: "change the Bloomberg Go name to just GO" */;
     var favPages = favs.map(function (h) { var fm = /^\/chart\.html\?fn=([A-Z0-9]+)$/.exec(h); return { href: h, title: titleByHref[h] || (fm ? fm[1] + " <GO> on the chart" : h.replace(/^\//,"").replace(/\.html$/,"").replace(/-/g," ")) }; }); /* ops 3269: a star never vanishes even if the manifest misses the page */
     if(!favs.length){favPages=[{href:'#',title:'No stars in THIS browser yet — favorites are per-browser; sign in on the browser that has them to sync (ops 3275)'}];}
     if (favPages.length) {
@@ -498,6 +498,12 @@
   }
 
   function inject() {
+    /* Khalid 2026-12-16 (tools like GO): Ctrl+G opens GO from any page, "?" lists every shortcut, GO shows recent pages */
+    try {
+      if (!window.__jhGoKeys && !document.querySelector("script[src*='jh-go-keys.js']")) {
+        var gk = document.createElement("script"); gk.src = "/jh-go-keys.js?v=20261216"; gk.defer = true; document.head.appendChild(gk);
+      }
+    } catch (e) {}
     var styleEl = document.createElement("style");
     styleEl.textContent = CSS
       + ".jhnav-item{display:flex;justify-content:space-between;align-items:center;gap:8px}"

@@ -93,7 +93,7 @@ test("engine ships Ichimoku displacement, cloud, RTH session, splits, and yellow
   assert.match(engine, /id:"split"/);
   assert.match(engine, /jhSetKind/);
   assert.match(engine, /jhSetScale/);
-  assert.match(engine, /Bloomberg <GO>/);
+  assert.match(engine, /"GO · "\+f\.g/); // Khalid 2026-12-16: "change the Bloomberg Go name to just GO"
   assert.doesNotMatch(engine, /\[object Object\]/);
 });
 
@@ -101,7 +101,7 @@ test("workspace overlay maps SPLC CF MA PORT MEMB and GO", () => {
   assert.match(rail, /splc: \["Supply chain"/);
   assert.match(rail, /cf: \["SEC filings"/);
   assert.match(rail, /go: \["Bloomberg <GO>/);
-  assert.match(desk, /JUSTHODL (<GO>|&lt;GO&gt;)/);
+  assert.match(desk, /<h1>GO<\/h1>/); // Khalid 2026-12-16: renamed to just GO (the byte-pinned rail keeps its old label; GO opens full screen from jh-chart-bbgo.js)
   assert.match(desk, /jh-chart-bbgo\.js/);
   assert.doesNotMatch(desk, /\[object Object\]/);
   assert.doesNotMatch(desk, /undefined%/);

@@ -95,7 +95,8 @@ test('on the chart a page command opens in the overlay; on the GO page it naviga
 });
 
 test('the GO page draws groups in order with a popular row, chips and a filter', () => {
-  assert.match(page, /JUSTHODL &lt;GO&gt;/, "the heading shows <GO> instead of swallowing it as a tag");
+  assert.match(page, /<h1>GO<\/h1>/, "the heading is just GO (Khalid 2026-12-16)");
+  assert.doesNotMatch(page, /Bloomberg <GO>|Bloomberg yellow-key/, "no Bloomberg name on GO");
   assert.match(page, /jh-chart-bbgo\.js/);
   assert.match(page, /GO\.groups/);
   assert.match(page, /GO\.popular/);

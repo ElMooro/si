@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bloomberg <GO> · function keyboard · JustHodl</title>
+<title>GO · every engine by command · JustHodl</title>
 <meta name="description" content="Type AAPL DES GO, or REPO, LEAD, HM. Every JustHodl engine by command, grouped: leaders, heat maps, smart money, setups, rates and plumbing, global macro, options, crypto, research.">
 <style>
 :root{--bg:#0b0c0e;--amber:#f6ae2d;--fg:#e8e6e1;--mut:#8a8680;--line:#2a2a28;--card:#141513;--up:#3ddc97;--dn:#ff5c5c}
@@ -62,12 +62,30 @@ h2 i{font-style:normal;color:#5d5a55;letter-spacing:0}
   .top .chips{flex-wrap:nowrap !important;overflow-x:auto !important}
   .top .chips a{flex:0 0 auto !important}
 }
+/* GO always fills the whole window, above the site's bars, with one clear X to close it (Khalid 2026-12-16) */
+.gofs{position:fixed;inset:0;z-index:2147480000;overflow:auto;background:var(--bg);overscroll-behavior:contain}
+#go-x{position:fixed;top:10px;right:14px;z-index:2147480001;width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#000;color:var(--amber);border:1px solid var(--amber);border-radius:6px;font:400 28px/1 system-ui,sans-serif;cursor:pointer;padding:0 0 3px}
+#go-x:hover,#go-x:focus-visible{background:var(--amber);color:#000;outline:0}
+@media (max-width:1320px){.gofs .wrap{padding-right:64px}}
+html.go-framed #go-x{display:none}
+/* Recent commands and pages (Khalid 2026-12-16, tools like GO) */
+#recent{display:none;margin:10px 0 2px}
+#recent .rrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}
+#recent .rrow b{font:700 10.5px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);min-width:130px}
+#recent .rc{background:#000;border:1px solid var(--line);color:var(--amber);font:600 12px "IBM Plex Mono",monospace;padding:4px 9px;cursor:pointer}
+#recent .rp{background:var(--card);border:1px solid var(--line);color:var(--fg);font-size:11.5px;padding:4px 9px;text-decoration:none;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#recent .rc:hover,#recent .rp:hover{border-color:var(--amber)}
+#recent .rclr{margin-left:auto;background:none;border:0;color:var(--mut);font-size:11px;cursor:pointer;text-decoration:underline}
+html.go-framed .gofs .wrap{padding-right:18px}
 </style>
 </head>
 <body>
+<!-- Khalid 2026-12-16: "the Go engine should always open full screen and have the mark to close it" -->
+<button type="button" id="go-x" aria-label="Close GO" title="Close GO (Esc)">&times;</button>
+<div class="gofs" id="gofs">
 <div class="wrap">
-  <h1>JUSTHODL &lt;GO&gt;</h1>
-  <p class="sub">Every JustHodl engine by command, in Bloomberg yellow-key language. Type a command such as <b>REPO</b>, <b>LEAD</b> or <b>HM</b>, or a ticker with a function such as <b>AAPL DES</b>, then GO. Words filter the board as you type. The same commands work in the chart's command bar and in the desktop app. Nothing here is a live Bloomberg feed; it is the same warehouse the rest of the site reads.</p>
+  <h1>GO</h1>
+  <p class="sub">Every JustHodl engine by command. Type a command such as <b>REPO</b>, <b>LEAD</b> or <b>HM</b>, or a ticker with a function such as <b>AAPL DES</b>, then GO. Words filter the board as you type. The same commands work in the chart's command bar and in the desktop app. Nothing here is a live Bloomberg feed; it is the same warehouse the rest of the site reads.</p>
   <div class="top" data-jh-chrome>
     <div class="bar">
       <input id="q" placeholder="REPO <GO> · AAPL DES <GO> · type to filter" autocomplete="off" spellcheck="false" aria-label="Command or filter">
@@ -76,9 +94,11 @@ h2 i{font-style:normal;color:#5d5a55;letter-spacing:0}
     <div id="hint"></div>
     <nav class="chips" id="chips" aria-label="Groups"></nav>
   </div>
+  <div id="recent" aria-label="Recent"></div>
   <div id="board"></div>
   <div id="pick" role="menu" aria-label="Star and colour"></div>
   <p class="note">Leaders come first and the S&amp;P 500 sits at the top of them. Groups: leaders and strength, heat maps, smart money and flows, Wyckoff and setups, ideas, rates, credit and plumbing, global macro, options, crypto, research, then the chart functions (Equity: DES FA GP GIP HP RV EE CN DVD HDS OWN 13F 13D SPLC CF MA ERN PEAD OMON; Market: TOP MOST MAGS WEI MEMB FL ETF PORT; Macro: YCRV WIRP FOMC ECO BTMM COT VIX; Chart and studies: GPEX TRA GSEAS SESS LOG PCT IDX RSI MACD ICHI VWAP). Cadence stays honest: 13F is quarterly, ATS weekly, the tape delayed. Star any command (☆, or right-click it) to keep it in Favourites at the top, with the same five colours as your side bar; it shows in the side bar's Favorites too, and in the desktop app's.</p>
+</div>
 </div>
 <script src="/jh-chart-bbgo.js?v=20261215a-engines"></script>
 <script>
@@ -271,7 +291,7 @@ h2 i{font-style:normal;color:#5d5a55;letter-spacing:0}
   q.oninput = filter;
   q.onkeydown = function (e) {
     if (e.key === "Enter") { e.preventDefault(); run(this.value); }
-    if (e.key === "Escape") { this.value = ""; filter(); }
+    if (e.key === "Escape" && this.value) { this.value = ""; filter(); e.stopPropagation(); }
   };
   var board = document.getElementById("board");
   board.addEventListener("click", function (e) {
@@ -284,6 +304,50 @@ h2 i{font-style:normal;color:#5d5a55;letter-spacing:0}
     var b = e.target.closest ? e.target.closest(".fn[data-fn]") : null;
     if (!b) return;
     e.preventDefault(); openPick(b, e.clientX + 200, e.clientY);
+  });
+  /* Full screen with one X (Khalid 2026-12-16). Inside the chart's window the window's own X closes it; on its own page the
+     X (or Esc with an empty command box) goes back to the page GO was opened from, or home. */
+  var framed = false;
+  try { framed = window.top !== window; } catch (e) { framed = true; }
+  if (framed) document.documentElement.classList.add("go-framed");
+  function closeGo() {
+    if (framed) { try { var px = parent.document.getElementById("wsx"); if (px) { px.click(); return; } } catch (e) {} }
+    var back = false;
+    try { var r = new URL(document.referrer); back = r.origin === location.origin && !/\/bb-go(\.html)?$/.test(r.pathname); } catch (e) {}
+    if (back && history.length > 1) history.back(); else location.href = "/";
+  }
+  window.jhCloseGo = closeGo;
+  /* Recent commands and pages, newest first (kept in this browser by jh-chart-bbgo.js and jh-go-keys.js) */
+  var recentBox = document.getElementById("recent");
+  function paintRecent() {
+    var cmds = [].concat(readJSON("jh_go_recent_cmd", [])).filter(function (x) { return x && typeof x.c === "string" && /^[A-Z0-9 .\-^=!]{1,40}$/.test(x.c); }).slice(0, 10);
+    var pgs = [].concat(readJSON("jh_go_recent_pg", [])).filter(function (x) { return x && typeof x.h === "string" && /^\/[A-Za-z0-9._\-\/]*$/.test(x.h); }).slice(0, 10);
+    if (!cmds.length && !pgs.length) { recentBox.style.display = "none"; recentBox.innerHTML = ""; return; }
+    var h = "";
+    if (cmds.length) h += "<div class=rrow><b>Recent commands</b>" + cmds.map(function (x) { return "<button type=button class=rc data-run='" + esc(x.c) + "' title='" + esc(x.t || x.c) + "'>" + esc(x.c) + "</button>"; }).join("") + "</div>";
+    if (pgs.length) h += "<div class=rrow><b>Recent pages</b>" + pgs.map(function (x) { return "<a class=rp href='" + esc(x.h) + "' title='" + esc(x.h) + "'>" + esc(x.t || x.h) + "</a>"; }).join("") + "<button type=button class=rclr>Clear recent</button></div>";
+    else h = h.replace(/<\/div>$/, "<button type=button class=rclr>Clear recent</button></div>");
+    recentBox.innerHTML = h;
+    recentBox.style.display = "block";
+  }
+  recentBox.addEventListener("click", function (e) {
+    var t = e.target;
+    if (t.closest(".rclr")) { try { localStorage.removeItem("jh_go_recent_cmd"); localStorage.removeItem("jh_go_recent_pg"); } catch (x) {} paintRecent(); return; }
+    var c = t.closest(".rc");
+    if (c) { run(c.getAttribute("data-run")); setTimeout(paintRecent, 50); return; }
+    var a = t.closest(".rp");
+    if (a && framed) {
+      try { if (parent.jhBbGo && parent.jhBbGo.openPage) { e.preventDefault(); parent.jhBbGo.openPage(a.getAttribute("href"), a.textContent); } } catch (x) {}
+    }
+  });
+  paintRecent();
+  window.addEventListener("storage", function (e) { if (e.key === "jh_go_recent_cmd" || e.key === "jh_go_recent_pg") paintRecent(); });
+  document.getElementById("go-x").onclick = closeGo;
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    var pk = document.getElementById("pick");
+    if (pk && pk.style.display === "block") { pk.style.display = "none"; return; }
+    closeGo();
   });
   paintFavs();
   loadApp();

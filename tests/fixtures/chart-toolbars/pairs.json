@@ -1,5 +1,5 @@
 {
- "$comment": "Dec 16 chart tool bars (Khalid 15:40 UTC: tools at the bottom and left, a main/second chart menu, search everything look): chart.html loads jh-chart-switch.js in the head, and jh-uni-search-look.js, jh-draw-kit.js, jh-chart-quickbar.js after the search",
+ "$comment": "Dec 16 chart tool bars (Khalid 15:40 UTC: tools at the bottom and left, a main/second chart menu, search everything look): chart.html loads jh-chart-switch.js in the head, and jh-uni-search-look.js, jh-draw-kit.js, jh-chart-quickbar.js after the search; Dec 16 17:43 UTC (Khalid: \"change the Bloomberg Go name to just GO\"): the chart's search labels GO commands \"GO · group\" in jh-chart-engine.js",
  "chart.html": {
   "after": "76825860ffbf5bda52c9cadde0173d1b8425622aa9a61a08ee89637e0f088920",
   "before": "2545fcdfee5c7500a57956ca527f45f2aae3dfee9e7fc0e3c7e3d891753ae127",
@@ -11,6 +11,16 @@
    [
     "<script src=\"/jh-uni-search.js?v=20261005-us3\"></script>\n<script src=\"/jh-uni-search-look.js?v=20261216\"></script>\n<script src=\"/jh-draw-kit.js?v=20261216\"></script>\n<script src=\"/jh-chart-quickbar.js?v=20261216\"></script>\n",
     "<script src=\"/jh-uni-search.js?v=20261005-us3\"></script>\n"
+   ]
+  ]
+ },
+ "jh-chart-engine.js": {
+  "after": "3fca3766d5989e056438449bc6760f04ed7958433587d6d8e8709abc4e340978",
+  "before": "385f517a2ca8245dde9e97f7c15883baee725daec559375c2683a97521614091",
+  "pairs": [
+   [
+    "        push(\"go\", f.id+\"  \"+f.n, function(){ window.jhBbGo.run(f.id, active); }, \"GO · \"+f.g);",
+    "        push(\"go\", f.id+\"  \"+f.n, function(){ window.jhBbGo.run(f.id, active); }, \"Bloomberg <GO> · \"+f.g);"
    ]
   ]
  }

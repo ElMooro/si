@@ -17,7 +17,9 @@ if (onSite()) {
     openDesk: (key, newTab) => ipcRenderer.send('page:open', { desk: String(key), newTab: !!newTab }),
     openPage: (path, newTab) => ipcRenderer.send('page:open', { path: String(path), newTab: !!newTab }),
     openChart: (symbol, background) => ipcRenderer.send('page:open', { chart: String(symbol || ''), background: !!background }),
-    // Khalid 2026-12-15: Bloomberg GO stars and colour-tags commands; they land in the app's own Favourites with the same colours.
+    // Khalid 2026-12-16: GO opens full screen; while it is open the page asks for the whole app window.
+    fullView: (on) => ipcRenderer.send('page:full', !!on),
+    // Khalid 2026-12-15: GO stars and colour-tags commands; they land in the app's own Favourites with the same colours.
     // Only page favourites are shared, and only a plain site path can be written.
     favorites: () => ipcRenderer.invoke('page:favs'),
     setFavorite: (path, color) => ipcRenderer.invoke('page:fav', String(path || ''), color == null ? null : String(color)),

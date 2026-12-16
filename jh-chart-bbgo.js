@@ -1,4 +1,4 @@
-/* Bloomberg <GO> command layer — maps popular Terminal functions onto JustHodl harvests + GP. */
+/* GO command layer (Khalid 2026-12-16: "change the Bloomberg Go name to just GO") — short commands onto JustHodl harvests + GP. */
 (function () {
   if (window.__jhBbGo) return;
   window.__jhBbGo = true;
@@ -479,6 +479,7 @@
   }
 
   function openPage(href, title) {
+    clearFull();
     if (window.jhOpenWorkspace) {
       var ov = document.getElementById("ws-overlay");
       if (ov) {
@@ -502,10 +503,58 @@
     dark: ["/institutional-money.html?tab=dark", "Dark pools · FINRA weekly off-exchange trading"],
     wei: ["/world-indices.html", "World equity indices · developed, emerging and frontier breadth"]
   };
+  /* GO opens full screen with one clear X (Khalid 2026-12-16: "the Go engine should always open full screen and have the mark
+     to close it"; "change the Bloomberg Go name to just GO"). The chart's window covers the whole page, Esc closes it, and in
+     the desktop app the page asks the app to give it the whole window (app 2.0.x with jhDesktop.fullView) while GO is open. */
+  function fullView(on) {
+    try { if (window.jhDesktop && typeof window.jhDesktop.fullView === "function") window.jhDesktop.fullView(!!on); } catch (e) {}
+  }
+  function goStyle() {
+    if (document.getElementById("jh-go-full-css")) return;
+    var st = document.createElement("style");
+    st.id = "jh-go-full-css";
+    st.textContent =
+      "#ws-overlay.on[data-full=go]{padding:0!important;background:#000!important;z-index:2147480000!important}" +
+      "#ws-overlay.on[data-full=go] .wsbox{border:0!important;border-radius:0!important;background:#0b0c0e!important}" +
+      "#ws-overlay.on[data-full=go] .wshd{height:44px!important;background:#0b0c0e!important;border-bottom:1px solid #2a2a28!important}" +
+      "#ws-overlay.on[data-full=go] .wshd span{color:#f6ae2d;letter-spacing:.08em;font-weight:800}" +
+      "#ws-overlay.on[data-full=go] .wshd .x{width:40px!important;height:40px!important;font-size:28px!important;line-height:1!important;color:#f6ae2d!important;background:#000!important;border:1px solid #f6ae2d!important;border-radius:6px!important;cursor:pointer;padding:0 0 3px!important}" +
+      "#ws-overlay.on[data-full=go] .wshd .x:hover{background:#f6ae2d!important;color:#000!important}" +
+      "#ws-overlay.on[data-full=go] iframe{background:#0b0c0e!important}";
+    (document.head || document.documentElement).appendChild(st);
+  }
+  function openGoFull() {
+    var ov = document.getElementById("ws-overlay");
+    if (!ov) { if (window.top && window.top !== window) window.top.location.href = "/bb-go.html"; else location.href = "/bb-go.html"; return true; }
+    goStyle();
+    ov.className = "on";
+    ov.setAttribute("data-full", "go");
+    ov.innerHTML = "<div class=wsbox><div class=wshd><span>GO</span><a href='/bb-go.html' target=_blank rel=noopener>Open page ↗</a>" +
+      "<button type=button class=x id=wsx aria-label='Close GO' title='Close GO (Esc)'>×</button></div>" +
+      "<iframe src='/bb-go.html' title='GO'></iframe></div>";
+    var shut = function () {
+      ov.className = ""; ov.removeAttribute("data-full"); ov.innerHTML = "";
+      document.removeEventListener("keydown", onKey, true);
+      fullView(false);
+    };
+    var onKey = function (e) { if (e.key === "Escape" && ov.getAttribute("data-full") === "go") { e.preventDefault(); shut(); } };
+    document.getElementById("wsx").onclick = shut;
+    ov.onclick = null;
+    document.addEventListener("keydown", onKey, true);
+    fullView(true);
+    return true;
+  }
+  /* any other desk opened over GO takes the normal window back */
+  function clearFull() {
+    var ov = document.getElementById("ws-overlay");
+    if (ov && ov.getAttribute && ov.getAttribute("data-full") === "go") { ov.removeAttribute("data-full"); fullView(false); }
+  }
   function wrapWorkspace() {
     var orig = window.jhOpenWorkspace;
     if (typeof orig !== "function" || orig.__jhReroute) return false;
     var wrapped = function (kind) {
+      if (kind === "go") return openGoFull();
+      clearFull();
       var r = REROUTE[kind];
       if (r) return openPage(r[0], r[1]);
       return orig.apply(this, arguments);
@@ -653,13 +702,28 @@
     return { ok: true, fn: fn, sym: sym || activeSym() };
   }
 
+  /* Recent commands (Khalid 2026-12-16, tools like GO): the last 24 commands run here, kept in this browser only, shown at
+     the top of GO. Same store and shape as jh-go-keys.js (jh_go_recent_cmd: {c, t, at}). */
+  function rememberRun(p) {
+    try {
+      var c = (p.sym ? p.sym + " " : "") + p.fn;
+      var f = BY[p.fn];
+      var a = JSON.parse(localStorage.getItem("jh_go_recent_cmd") || "[]");
+      if (!Array.isArray(a)) a = [];
+      a = a.filter(function (x) { return x && x.c !== c; });
+      a.unshift({ c: c, t: f ? f.n : "", at: Date.now() });
+      localStorage.setItem("jh_go_recent_cmd", JSON.stringify(a.slice(0, 24)));
+    } catch (e) {}
+  }
   function tryRun(raw, opts) {
     opts = opts || {};
     var p = parse(raw);
     if (!p) return { ok: false, err: "Type a ticker or a function (AAPL  ·  AAPL DES  ·  MOST)" };
     if (!p.fn && p.sym && (opts.page || opts.yellow)) p.fn = "GP";
     if (!p.fn) return { ok: false, err: "Type a ticker or a function (AAPL  ·  AAPL DES  ·  MOST)" };
-    return runFn(p.fn, p.sym, opts);
+    var r = runFn(p.fn, p.sym, opts);
+    if (r && r.ok) rememberRun(p);
+    return r;
   }
 
   window.jhBbGo = {
@@ -668,6 +732,8 @@
     tryRun: tryRun,
     run: runFn,
     reroute: REROUTE,
+    openPage: openPage,
+    openGo: openGoFull,
     groups: function () { return GROUPS.slice(); },
     popular: function () { return POPULAR.filter(function (id) { return BY[id]; }); }
   };
@@ -694,6 +760,16 @@
       if (fn) setTimeout(function () { runFn(String(fn).toUpperCase(), s ? String(s).toUpperCase() : null); }, 400);
     } catch (e) {}
   }
+
+  /* GO keys everywhere GO is (Ctrl+G opens GO, "?" lists every shortcut, recent pages): jh-go-keys.js */
+  try {
+    if (!window.__jhGoKeys && !document.querySelector("script[src*='jh-go-keys.js']")) {
+      var gk = document.createElement("script");
+      gk.src = "/jh-go-keys.js?v=20261216";
+      gk.defer = true;
+      (document.head || document.documentElement).appendChild(gk);
+    }
+  } catch (e) {}
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { wrapWorkspace(); bindInputs(); applyQuery(); });
   else { bindInputs(); applyQuery(); }

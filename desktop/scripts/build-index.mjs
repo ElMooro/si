@@ -103,6 +103,10 @@ function pageFile(href) {
   return String(href || '').split(/[?#]/)[0].replace(/^\/+/, '');
 }
 
+// Desks renamed in the app without touching the chart's byte-pinned desk list.
+// Khalid 2026-12-16: "change the Bloomberg Go name to just GO".
+export const DESK_RENAME = { go: { title: 'GO', subtitle: 'every engine by command' } };
+
 export function buildIndex({ registry, tvrailSrc, chartEngineSrc, navManifest, engineManifest, wiring, pageExists, now, commit }) {
   const problems = [];
   const desks = parseDeskMeta(tvrailSrc || '');
@@ -110,7 +114,7 @@ export function buildIndex({ registry, tvrailSrc, chartEngineSrc, navManifest, e
   const deskByKey = new Map();
   for (const d of desks) {
     const b = buttons.get(d.key);
-    const entry = { key: d.key, title: d.title, subtitle: d.subtitle, href: d.href };
+    const entry = { key: d.key, title: d.title, subtitle: d.subtitle, href: d.href, ...(DESK_RENAME[d.key] || {}) };
     if (b) Object.assign(entry, { button: b.button, label: b.label, glyph: b.glyph });
     deskByKey.set(d.key, entry);
   }

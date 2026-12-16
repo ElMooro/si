@@ -871,7 +871,7 @@ function renderSidebar() {
   const el = $('#side-scroll');
   if (!ix) { el.innerHTML = '<div style="padding:12px;color:var(--tx3)">Menu not loaded yet.</div>'; return; }
   // Khalid, 2026-12-15: "bloomberg go should be at the top page of my sidebar".
-  let h = `<button class="home-item go-item" id="go-item" title="Bloomberg GO · every engine by command"><b class="go-k">GO</b><span>Bloomberg GO</span></button>`;
+  let h = `<button class="home-item go-item" id="go-item" title="GO · every engine by command"><b class="go-k">GO</b><span>Every engine by command</span></button>`; // Khalid 2026-12-16: "change the Bloomberg Go name to just GO"
   h += `<button class="home-item" id="home-item" title="${esc(ix.home.title || 'Chart')} (Ctrl+H)">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`;
   // Khalid, 2026-12-16: "Under chart add icons just like how you have GO and chart but in different colors:
   // one for Heatmaps, one for Watch, one for favorites, one called Desks ..., Pages ... and Engines".

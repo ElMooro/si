@@ -8150,7 +8150,7 @@ else if(o.id==="rvol"){
     OSC.forEach(function(o){ push("osc", o.n, function(){ o.on=!o.on; if(lastBars.length) paint(lastBars); }, "oscillator · "+o.cat); });
     if(window.jhBbGo && window.jhBbGo.catalog){
       window.jhBbGo.catalog().forEach(function(f){
-        push("go", f.id+"  "+f.n, function(){ window.jhBbGo.run(f.id, active); }, "Bloomberg <GO> · "+f.g);
+        push("go", f.id+"  "+f.n, function(){ window.jhBbGo.run(f.id, active); }, "GO · "+f.g);
       });
     }
     allTools().forEach(function(t){ push("draw", t[2], function(){ tool=t[0]; renderRail(); }, "drawing"); });

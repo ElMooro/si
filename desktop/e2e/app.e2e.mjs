@@ -71,9 +71,9 @@ try {
   const order = await until(async () => { const o = await shell.evaluate(() => [...document.querySelectorAll('#side-scroll > *')].map(x => x.id || x.dataset.sec || x.className)); return o.includes('_watch') ? o : null; }, 45000, 1000)
     || await shell.evaluate(() => [...document.querySelectorAll('#side-scroll > *')].map(x => x.id || x.dataset.sec || x.className));
   const heatN = await shell.locator('#side-scroll .sec[data-sec="heatmaps"] .it').count();
-  // Khalid, 2026-12-15: Bloomberg GO sits at the very top, above Chart.
+  // Khalid, 2026-12-15: GO sits at the very top, above Chart (renamed from Bloomberg GO on 2026-12-16).
   // Khalid, 2026-12-16: coloured buttons under Chart (Heatmaps, Watch, Favorites, Desks, Pages, Engines) sit between Chart and the heat maps.
-  check('Bloomberg GO is first, then Chart, then the coloured buttons, then the heat maps, then Watch', order[0] === 'go-item' && order[1] === 'home-item' && order[2] === 'quick-items' && order[3] === 'heatmaps' && order[4] === '_watch' && heatN >= 12, { order: order.slice(0, 6), heatN });
+  check('GO is first, then Chart, then the coloured buttons, then the heat maps, then Watch', order[0] === 'go-item' && order[1] === 'home-item' && order[2] === 'quick-items' && order[3] === 'heatmaps' && order[4] === '_watch' && heatN >= 12, { order: order.slice(0, 6), heatN });
   const quick = await shell.evaluate(() => [...document.querySelectorAll('#quick-items [data-quick]')].map(b => ({ q: b.dataset.quick, label: b.textContent.trim(), border: getComputedStyle(b).borderTopColor, icon: getComputedStyle(b.querySelector('svg')).color, h: b.offsetHeight })));
   check('six coloured buttons under Chart: Heatmaps, Watch, Favorites, Desks, Pages, Engines, each its own colour',
     quick.map(x => x.q).join() === 'heatmaps,_watch,_fav,desks,pages,engines' && /^Heatmaps/.test(quick[0].label) && /^Engines/.test(quick[5].label)
@@ -167,6 +167,25 @@ try {
     await sleep(4000);
     await windowShot('01g-search-everything');
     await chartJs("(function(){if(window.JHUniSearch)window.JHUniSearch.close();return 1})()");
+  }
+
+  // ---- GO (Khalid, 2026-12-16): renamed from Bloomberg GO; always opens full screen with a clear X; Ctrl+G and "?" keys ----
+  {
+    const winW = await shell.evaluate(() => window.innerWidth);
+    await shell.click('#go-item');
+    const go = await until(() => chartJs("(function(){var o=document.getElementById('ws-overlay');if(!o||o.className!=='on'||o.getAttribute('data-full')!=='go')return '';var x=document.getElementById('wsx');var f=o.querySelector('iframe');var d=null;try{d=f&&f.contentDocument}catch(e){}var h1=d&&d.querySelector('h1');if(!h1)return '';return JSON.stringify({w:window.innerWidth,title:(o.querySelector('.wshd span')||{}).textContent,x:x?x.getBoundingClientRect().width:0,h1:h1.textContent,bloomberg:/Bloomberg/.test(d.title+' '+o.textContent),recent:!!d.getElementById('recent')})})()"), 90000, 1000);
+    const gv = go ? JSON.parse(go) : null;
+    check('GO opens full screen over the whole app window with a large X', !!gv && gv.w >= winW - 4 && gv.title === 'GO' && gv.h1 === 'GO' && !gv.bloomberg && gv.x >= 36 && gv.recent, { winW, go: gv });
+    const goLabel = await shell.evaluate(() => (document.getElementById('go-item') || {}).textContent || '');
+    check('the app calls it GO, not Bloomberg GO', /GO/.test(goLabel) && !/Bloomberg/.test(goLabel), goLabel);
+    await sleep(3000);
+    await windowShot('01h-go-full-screen');
+    await chartJs("(function(){var x=document.getElementById('wsx');if(x)x.click();return 1})()");
+    const back = await until(() => chartJs("(function(){var o=document.getElementById('ws-overlay');return o&&o.className===''?String(window.innerWidth):''})()"), 15000, 500);
+    check('the X closes GO and gives the app its side bar back', !!back && Number(back) < winW - 40, { winW, chartW: back });
+    const keys = await until(() => chartJs("(function(){if(!window.jhGoKeys)return '';document.dispatchEvent(new KeyboardEvent('keydown',{key:'g',ctrlKey:true,bubbles:true}));var o=document.getElementById('ws-overlay');var full=o&&o.getAttribute('data-full')==='go';var x=document.getElementById('wsx');if(x)x.click();document.dispatchEvent(new KeyboardEvent('keydown',{key:'?',bubbles:true}));var sh=document.getElementById('jgk');var n=sh?sh.querySelectorAll('kbd').length:0;if(window.jhGoKeys)window.jhGoKeys.closeSheet();return JSON.stringify({ctrlG:full,sheet:n})})()"), 30000, 1000);
+    const kv = keys ? JSON.parse(keys) : null;
+    check('Ctrl+G opens GO on the chart and "?" shows the shortcut sheet', !!kv && kv.ctrlG && kv.sheet >= 20, kv);
   }
 
   // ---- RS Line (Khalid, 2026-12-16): Indicators > TREND REVERSAL > RS Line; its pane reads the market top warning from real closes ----
