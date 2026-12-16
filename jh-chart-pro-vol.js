@@ -337,7 +337,7 @@
     ".jhv-leg button.on{background:#3a2a5a;color:#e0d4ff;border-color:#5b4691}" +
     ".jhv-leg .md{display:inline-flex;gap:3px}.jhv-leg .md button.on{background:#3d2a05;color:#ffcc66;border-color:#8a5a00}.jhv-leg .bs b{color:#39ff14}.jhv-leg .ss b{color:#ff1744}.jhv-leg .cv b{color:#4fc3f7}.jhv-leg .est{color:#ffb74d}" +
     ".jhv-leg .sh{display:none}.jhf-vp{display:none!important}.jhv-leg .ovb{margin-left:2px;padding-left:6px;border-left:1px solid #2a2e39}.jhv-leg .ovb button.on{background:#0b3340;color:#7fe7ff;border-color:#13708a}.jhv-leg .ud b.g{color:#39ff14}.jhv-leg .ud b.r{color:#ff1744}" +
-    "@media (max-width:640px){.jhv-leg{gap:5px;font-size:9.5px}.jhv-leg .n,.jhv-leg .ud,.jhv-leg .a,.jhv-leg .rv,.jhv-leg .lg{display:none}.jhv-leg .sh{display:inline}.jhv-leg .md button{padding:0 3px}}";
+    "@media (max-width:640px){.jhv-leg{gap:5px;font-size:9.5px}.jhv-leg .n,.jhv-leg .ud,.jhv-leg .a,.jhv-leg .rv,.jhv-leg .lg,.jhv-leg .dp,.jhv-leg .inst{display:none}.jhv-leg .sh{display:inline}.jhv-leg .md button{padding:0 3px}}";
   (document.head || document.documentElement).appendChild(css);
 
   var panes = {};
