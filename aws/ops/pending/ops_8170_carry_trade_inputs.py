@@ -64,6 +64,7 @@ def main():
         r.heading("Carry trade engine inputs")
         jobs = []
         for s in FX + RATES + DAILY:
+            jobs.append(("series:FRED:" + s, PX + "/series?id=" + urllib.request.quote("FRED:" + s)))
             jobs.append(("fred:" + s, PX + "/fred?series=%s&obs=20000" % s))
         for s in YF:
             q = "&nowarehouse=1" if s.startswith("^") else ""
