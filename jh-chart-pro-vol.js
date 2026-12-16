@@ -287,12 +287,18 @@
       h += "<span class='k'>Rel vol</span><b>" + (rv ? rv.value.toFixed(2) + "x" : "—") + "</b>" +
         (rv ? "<span class='n'>of the 50-bar median " + fmtVol(rv.med) + "</span>" + (rv.value >= 2 ? "<span class='a'><b>climax</b></span>" : rv.value < 0.5 ? "<span class='k'>dry-up</span>" : "") : "");
     } else if (mode === "bs" || mode === "delta") {
-      var x = (S.bsAt || {})[k], d = (S.dAt || {})[k];
+      var x = (S.bsAt || {})[k], d = (S.dAt || {})[k], back = "";
+      if (!x && !d && i === n - 1) {   /* at rest on a day the exchange split has not filled yet: show the last filled day */
+        for (var j = n - 2; j >= Math.max(0, n - 8); j--) {
+          var kj = key(bars[j].time); x = (S.bsAt || {})[kj]; d = (S.dAt || {})[kj];
+          if (x || d) { back = "<span class='n'>" + kj + "</span>"; break; }
+        }
+      }
       if (mode === "bs") h += "<span class='bs'><span class='k'>Buy</span> <b>" + (x ? fmtVol(x.buy) : "—") + "</b></span><span class='ss'><span class='k'>Sell</span> <b>" + (x ? fmtVol(x.vol - x.buy) : "—") + "</b></span>" +
         (x ? "<span class='k'>" + (x.buy / x.vol * 100).toFixed(1) + "% bought</span>" : "");
       else h += "<span class='" + (d && d.delta < 0 ? "ss" : "bs") + "'><span class='k'>Delta</span> <b>" + (d ? (d.delta > 0 ? "+" : "") + fmtVol(d.delta) : "—") + "</b></span>" +
         "<span class='cv'><span class='k'>Running</span> <b>" + (d ? (d.cvd > 0 ? "+" : "") + fmtVol(d.cvd) : "—") + "</b></span>";
-      h += srcNote(S, S.parts);
+      h += back + srcNote(S, S.parts);
     } else {
       h += "<span class='k'>Volume</span><b>" + fmtVol(volOf(b)) + "</b>" +
         "<span class='a'><span class='k'>SMAVG (" + SMA_N + ")</span> <b>" + fmtVol(avg) + "</b></span>";
