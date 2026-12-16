@@ -151,6 +151,10 @@ jobs:
         if: always() && github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
         run: |
           [ -d e2e/out ] || exit 0
+          # The bucket serves only .json and .html to the public, so each picture also goes out as shots/<name>.json (base64)
+          # for anyone who has to look at a test picture without AWS access.
+          mkdir -p e2e/out/shots
+          for f in e2e/out/*.png; do [ -f "$f" ] || continue; n=$(basename "$f" .png); printf '{"name":"%s","type":"image/png","png_base64":"%s"}' "$n" "$(base64 -w0 "$f")" > "e2e/out/shots/$n.json"; done
           aws s3 sync e2e/out s3://justhodl-dashboard-live/data/desktop/e2e/ --delete --cache-control "no-cache, max-age=0" --no-progress || true
       - name: Prove a newer download installs over an older install in place
         if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.publish)
