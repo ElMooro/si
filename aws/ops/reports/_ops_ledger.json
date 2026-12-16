@@ -225,6 +225,13 @@
    "sha256": "0323a2ed6d237315e0dcb41b2393f31433a079693f96c7a2f255a9e7b07dfdec",
    "status": "failure"
   },
+  "aws/ops/STAGED/ops_8091_chart_pro_bbg_proof.py": {
+   "commit": "3e4cd8e645e0bc0f1c11e4d023a73e69e317cc22",
+   "recorded_at": "2026-12-16T04:15:10Z",
+   "run_id": "49715057012",
+   "sha256": "1f1dfb6535c2b4b6fa23dae5ac9f0ecebeae22c62c2756bc4a6b71157acf800b",
+   "status": "success"
+  },
   "aws/ops/pending/1006_diagnose.py": {
    "commit": null,
    "recorded_at": "2026-09-11T21:25:51Z",
