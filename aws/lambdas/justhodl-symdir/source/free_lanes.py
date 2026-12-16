@@ -36,6 +36,16 @@ Three lanes, each serving the exact TradingView id with daily rows [date, o, h, 
             from justhodl-index-breadth's files (data/warm/free-lanes/index-breadth/<ID>.json): JustHodl's count over
             today's members and the Polygon end-of-day bank, labelled as such.  Also INDEX:MNTH / MOTH / MPTH, the
             all-US percent above the 200-day average one session, one week and one month back (INDEX:MMTH shifted).
+            v1.6 (2026-12-16): also the ids justhodl-exchange-breadth writes into the same folder (its summary
+            data/warm/free-lanes/exchange-breadth.json): per-exchange USI counts (USI:ADVN.NY, USI:YRHI.NQ,
+            USI:VOLD, USI:TVOL ...) and INDEX:MM<window> / INDEX:NC<window> (all-US and Nasdaq Composite percent
+            above N-day averages) from the whole-market day files.  A breadth id above whose market-internals series
+            is too short (USI:YRHI.US needs a year) falls through to these files.
+  cmcglobal (v1.6) CRYPTOCAP:BTC.D / ETH.D / TOTAL2 / TOTAL3 and, from early November 2026 on, STABLE.C.D / TOTALDEFI /
+            TOTALDEFI.D / TOTALES / TOTAL2ES / TOTAL3ES from CoinMarketCap's whole-market figures that JustHodl's
+            provider bank keeps (data/warm/provider-bank/cmc/global-metrics-historical/ since 2013, plus its daily
+            pulls).  CoinMarketCap's own figure, or simple arithmetic on it (TOTAL3 = total less bitcoin and ether),
+            labelled as such: TradingView counts its own coin list, so the values are close but not the same.
 
 Every lane returns None when it has nothing, so the caller moves on to its next source.
 """
@@ -49,7 +59,7 @@ import time
 import urllib.parse
 import urllib.request
 
-VERSION = "free-lanes.v1.5"
+VERSION = "free-lanes.v1.6"
 ROOT = "data/warm/free-lanes/"
 FRESH_S = 6 * 3600
 UA = {"User-Agent": "Mozilla/5.0 (JustHodl personal research)"}
@@ -71,7 +81,8 @@ BREADTH = {
 }
 
 IB_ROOT = ROOT + "index-breadth/"
-_IB_ID = re.compile(r"^INDEX:[A-Z0-9]{2}(FD|TW|FI|OH|OF|TH)$")
+_IB_ID = re.compile(r"^(INDEX:[A-Z0-9]{2}(FD|TW|FI|OH|OF|TH)|USI:[A-Z]{2,8}(\.[A-Z]{2})?)$")
+IB_SUMMARIES = ("index-breadth.json", "exchange-breadth.json")
 # TradingView's lagged copies of INDEX:MMTH: id -> (sessions back, label)
 MM_LAGS = {"INDEX:MNTH": (1, "previous session"), "INDEX:MOTH": (5, "one week earlier"), "INDEX:MPTH": (21, "one month earlier")}
 
@@ -79,6 +90,115 @@ MM_LAGS = {"INDEX:MNTH": (1, "previous session"), "INDEX:MOTH": (5, "one week ea
 def _ib_key(tv_id):
     t = (tv_id or "").upper()
     return IB_ROOT + t.replace(":", "__") + ".json" if _IB_ID.match(t) else None
+
+
+# ---------------------------------------------------------------- CoinMarketCap whole-market figures
+CMC_ROOT = "data/warm/provider-bank/cmc/"
+# id -> (how, label, unit)
+CMC_IDS = {
+    "CRYPTOCAP:BTC.D": ("btc_d", "Bitcoin's share of the crypto market (CoinMarketCap)", "percent"),
+    "CRYPTOCAP:ETH.D": ("eth_d", "Ether's share of the crypto market (CoinMarketCap)", "percent"),
+    "CRYPTOCAP:TOTAL2": ("alt", "Crypto market value without bitcoin (CoinMarketCap)", "US dollars"),
+    "CRYPTOCAP:TOTAL3": ("total3", "Crypto market value without bitcoin and ether (CoinMarketCap total less both shares)", "US dollars"),
+    "CRYPTOCAP:STABLE.C.D": ("stable_d", "Stablecoins' share of the crypto market (CoinMarketCap)", "percent"),
+    "CRYPTOCAP:TOTALDEFI": ("defi", "DeFi market value (CoinMarketCap)", "US dollars"),
+    "CRYPTOCAP:TOTALDEFI.D": ("defi_d", "DeFi's share of the crypto market (CoinMarketCap)", "percent"),
+    "CRYPTOCAP:TOTALES": ("total_es", "Crypto market value without stablecoins (CoinMarketCap)", "US dollars"),
+    "CRYPTOCAP:TOTAL2ES": ("alt_es", "Crypto market value without bitcoin and stablecoins (CoinMarketCap)", "US dollars"),
+    "CRYPTOCAP:TOTAL3ES": ("total3_es", "Crypto market value without bitcoin, ether and stablecoins (CoinMarketCap)", "US dollars"),
+}
+_CMCG = {"t": 0.0, "days": None}
+
+
+def _cmc_days(s3, bucket):
+    """{date: {total, alt, btc_d, eth_d, stable, defi}} from the provider bank's CoinMarketCap files, cached 6 hours."""
+    if _CMCG["days"] is not None and time.time() - _CMCG["t"] < FRESH_S:
+        return _CMCG["days"]
+    days = {}
+
+    def take(day, q):
+        usd = (q.get("quote") or {}).get("USD") or {}
+        row = days.setdefault(day, {})
+        for k, v in (("total", usd.get("total_market_cap")), ("alt", usd.get("altcoin_market_cap")),
+                     ("btc_d", q.get("btc_dominance")), ("eth_d", q.get("eth_dominance")),
+                     ("stable", usd.get("stablecoin_market_cap", q.get("stablecoin_market_cap"))),
+                     ("defi", usd.get("defi_market_cap", q.get("defi_market_cap")))):
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
+                row[k] = float(v)
+    doc, _ = _get(s3, bucket, CMC_ROOT + "global-metrics-historical/latest.json.gz")
+    for q in (((doc or {}).get("data") or {}).get("quotes") or []) if isinstance((doc or {}).get("data"), dict) else []:
+        if isinstance(q, dict) and len(str(q.get("timestamp") or "")) >= 10:
+            take(str(q["timestamp"])[:10], q)
+    keys = []
+    try:
+        tok = None
+        while True:
+            kw = {"Bucket": bucket, "Prefix": CMC_ROOT + "global-metrics/daily/"}
+            if tok:
+                kw["ContinuationToken"] = tok
+            r = s3.list_objects_v2(**kw)
+            keys += [o["Key"] for o in r.get("Contents") or [] if o["Key"].endswith(".json.gz")]
+            if not r.get("IsTruncated"):
+                break
+            tok = r.get("NextContinuationToken")
+    except Exception:  # noqa: BLE001
+        keys = []
+
+    def one(k):
+        d, _ = _get(s3, bucket, k)
+        return (d or {}).get("data")
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        for data in pool.map(one, sorted(keys)):
+            if isinstance(data, dict) and len(str(data.get("last_updated") or "")) >= 10:
+                take(str(data["last_updated"])[:10], data)
+    _CMCG.update({"t": time.time(), "days": days})
+    return days
+
+
+def _cmc_value(how, r):
+    tot, alt, bd, ed, st, df = (r.get(k) for k in ("total", "alt", "btc_d", "eth_d", "stable", "defi"))
+    if how in ("btc_d", "eth_d"):
+        return r.get(how)
+    if how == "alt":
+        return alt
+    if how == "defi":
+        return df
+    if not tot:
+        return None
+    if how == "total3":
+        return tot * (1 - (bd + ed) / 100.0) if bd and ed else None
+    if how == "stable_d":
+        return 100.0 * st / tot if st else None
+    if how == "defi_d":
+        return 100.0 * df / tot if df else None
+    if how == "total_es":
+        return tot - st if st else None
+    if how == "alt_es":
+        return alt - st if st and alt else None
+    if how == "total3_es":
+        return tot * (1 - (bd + ed) / 100.0) - st if st and bd and ed else None
+    return None
+
+
+def cmc_global(s3, bucket, tv_id):
+    spec = CMC_IDS.get((tv_id or "").upper())
+    if not spec:
+        return None
+    how, label, unit = spec
+    days = _cmc_days(s3, bucket)
+    pts = []
+    for d in sorted(days):
+        v = _cmc_value(how, days[d])
+        if v is not None and v == v:
+            pts.append((d, round(v, 4) if unit == "percent" else round(v)))
+    if len(pts) < 20:
+        return None
+    out = _doc(_rows(pts), "CoinMarketCap whole-market figures kept in JustHodl's provider bank", "CoinMarketCap",
+               "cmc:global-metrics " + how,
+               "CoinMarketCap's own figure or arithmetic on it; TradingView counts its own coin list, so values are close but not the same")
+    out["name"] = label
+    out["unit"] = unit
+    return out
 
 
 # ---------------------------------------------------------------- coin metrics
@@ -205,21 +325,29 @@ OFFICIAL_YIELDS = {
 
 def handles(tv_id):
     t = (tv_id or "").upper()
-    return t in BREADTH or t in MM_LAGS or bool(_ib_key(t) and _ib_known(t)) or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t)) or bool(_alias_entry(t))
+    return t in BREADTH or t in MM_LAGS or t in CMC_IDS or bool(_ib_key(t) and _ib_known(t)) or bool(_finra_symbol(t)) or bool(_cm_parts(t)) or bool(_fred_entry(t)) or bool(_alias_entry(t))
 
 
 _IBS = {"t": 0.0, "ids": None}
 
 
 def _ib_known(tv_id):
-    """Ids justhodl-index-breadth wrote (its summary), reread every 10 minutes; ids it never wrote are not claimed."""
+    """Ids justhodl-index-breadth or justhodl-exchange-breadth wrote (their summaries), reread every 10 minutes; ids
+    neither wrote are not claimed."""
     if _IBS["ids"] is None or time.time() - _IBS["t"] > 600:
+        ids = set()
         try:
             import boto3
-            o = boto3.client("s3").get_object(Bucket=os.environ.get("S3_BUCKET", "justhodl-dashboard-live"), Key=ROOT + "index-breadth.json")
-            _IBS["ids"] = {str(k).upper() for k in (json.loads(o["Body"].read()).get("ids") or {})}
+            s3 = boto3.client("s3")
+            for name in IB_SUMMARIES:
+                try:
+                    o = s3.get_object(Bucket=os.environ.get("S3_BUCKET", "justhodl-dashboard-live"), Key=ROOT + name)
+                    ids |= {str(k).upper() for k in (json.loads(o["Body"].read()).get("ids") or {})}
+                except Exception:  # noqa: BLE001
+                    continue
         except Exception:  # noqa: BLE001
-            _IBS["ids"] = _IBS["ids"] or set()
+            pass
+        _IBS["ids"] = ids or _IBS["ids"] or set()
         _IBS["t"] = time.time()
     return tv_id.upper() in _IBS["ids"]
 
@@ -692,13 +820,17 @@ def alias_lane(s3, bucket, tv_id):
 def bars(s3, bucket, tv_id):
     t = (tv_id or "").upper()
     if t in BREADTH:
-        return breadth(s3, bucket, t)
+        b = breadth(s3, bucket, t)
+        if b or not (_ib_key(t) and _ib_known(t)):
+            return b
     if t in MM_LAGS:
         return mm_lag(s3, bucket, t)
-    if _ib_key(t):
+    if _ib_key(t) and (t.startswith("INDEX:") or _ib_known(t)):
         ib = index_breadth(s3, bucket, t)
         if ib:
             return ib
+    if t in CMC_IDS:
+        return cmc_global(s3, bucket, t)
     if _finra_symbol(t):
         return finra_short(s3, bucket, t)
     if _cm_parts(t):

@@ -1,4 +1,4 @@
-"""free_lanes 1.5: INDEX:<code><window> from justhodl-index-breadth's files, and MMTH's lagged copies MNTH/MOTH/MPTH."""
+"""free_lanes 1.5-1.6: INDEX:<code><window> and USI ids from the index- and exchange-breadth files, and MMTH lagged copies MNTH/MOTH/MPTH."""
 import json
 import time
 import unittest
@@ -56,7 +56,7 @@ class IndexBreadthLane(unittest.TestCase):
         self.assertEqual(out["ohlc"][-1], [self.days[-1], 89.0, 89.0, 89.0, 89.0, 0])
         self.assertEqual(out["members"], 503)
         self.assertIn("today's members", out["reason"])
-        self.assertEqual(out["lane"], "free-lanes.v1.5")
+        self.assertEqual(out["lane"], "free-lanes.v1.6")
 
     def test_unwritten_or_odd_ids_not_claimed(self):
         self.assertFalse(free_lanes.handles("INDEX:S5XX"))
@@ -74,6 +74,25 @@ class IndexBreadthLane(unittest.TestCase):
         self.assertEqual(week["ohlc"][-1][:2], [self.days[-1], 34.0])
         self.assertEqual(month["ohlc"][0][:2], [self.days[21], 0.0])
         self.assertIn("one month earlier", month["name"])
+
+    def test_exchange_breadth_usi_ids(self):
+        rows = [[d, 1000 + i, 1000 + i, 1000 + i, 1000 + i, 0] for i, d in enumerate(self.days)]
+        self.s3.put("data/warm/free-lanes/index-breadth/USI__ADVN.NY.json",
+                    {"tv_symbol": "USI:ADVN.NY", "name": "NYSE-listed issues: advancing issues (JustHodl count)",
+                     "source": "JustHodl count", "reason": "today's listings applied back in time", "ohlc": rows})
+        self.s3.put("data/warm/free-lanes/index-breadth/USI__YRHI.US.json",
+                    {"tv_symbol": "USI:YRHI.US", "name": "US-listed issues: issues at a new 52-week high (JustHodl count)",
+                     "source": "JustHodl count", "reason": "closing prices", "ohlc": rows})
+        self.s3.put(free_lanes.INTERNALS, {"series": {"NEW_HIGHS": {self.days[-1]: 29}}})     # one point: too short
+        free_lanes._IBS.update({"t": time.time(), "ids": {"INDEX:S5TH", "USI:ADVN.NY", "USI:YRHI.US"}})
+        self.assertTrue(free_lanes.handles("USI:ADVN.NY"))
+        self.assertFalse(free_lanes.handles("USI:ADVN.AX"))          # never written
+        self.assertIsNone(free_lanes.bars(self.s3, "b", "USI:ADVN.AX"))
+        out = free_lanes.bars(self.s3, "b", "usi:advn.ny")
+        self.assertEqual(out["ohlc"][-1][:2], [self.days[-1], 1039])
+        self.assertIn("JustHodl count", out["name"])
+        hi = free_lanes.bars(self.s3, "b", "USI:YRHI.US")          # market internals too short: falls through
+        self.assertEqual(len(hi["ohlc"]), 40)
 
 
 if __name__ == "__main__":
