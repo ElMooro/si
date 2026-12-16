@@ -15,9 +15,14 @@ multi-strategy funds budget hundreds of analyst-hours per month for.
 
 METHOD (nightly 9PM ET, schedule: cron(0 1 * * ? *))
 ─────────────────────────────────────────────────────
-1. Pull the GROUPED daily bars for the prior trading session from Polygon's
-   /v2/aggs/grouped/locale/us/market/stocks/{date} endpoint — returns ALL
-   ~8000 US stocks in one call.
+1. Read the whole-market day of daily bars for the prior trading session (and
+   the session before it) from what the fleet already keeps - no provider is
+   asked (md_sources.py): the warehouse's whole-market file through the shared
+   reader massive_standin.stand_in(), justhodl-us-eod's own build, Khalid's
+   Sharadar bank (the backup), then the session's forming bar once it is past
+   the close.  Massive (Polygon) is cancelled; at 01:00 UTC the warehouse does
+   not hold the session that closed five hours earlier yet (us-eod writes it
+   02:44 UTC), so a weekday night is read from the forming bar.
 2. Compute |daily move %| for each (close vs prior close).
 3. Filter to candidates: |move| >= MOVE_THRESHOLD_PCT (default 5%), volume
    >= MIN_VOLUME (default 200k to filter out illiquid noise) and price
@@ -39,8 +44,9 @@ METHOD (nightly 9PM ET, schedule: cron(0 1 * * ? *))
           - regime_misfire   : a signal would have fired but was suppressed
             by a regime filter (placeholder for now — we don't yet record
             per-engine regime suppressions, so this counts as a near_miss).
-5. For each TRUE MISS, also pull recent news headlines from Polygon to seed
-   a future catalyst-class classifier.
+
+EVENTS: {} the nightly run (last completed session);  {"date": "YYYY-MM-DD"} or
+{"dates": [...]} those sessions instead (a re-run of a night that was skipped).
 
 OUTPUTS
 ───────
@@ -55,16 +61,10 @@ The miss-summary.json is the INPUT TO THE CALIBRATOR — when a signal type
 has > N near-misses with thresholds within X% of firing, the calibrator will
 propose tightening that threshold. That's the closed loop.
 """
-try:  # the day Massive refuses, the warehouse answers in its place (aws/shared/polygon_bankfirst + massive_standin)
-    from polygon_bankfirst import install as _polygon_bankfirst_install
-    _polygon_bankfirst_install()
-except Exception:  # noqa: BLE001 - the shim never blocks the engine
-    pass
-
 import json
 import os
 import time
-import urllib.error
+import re
 import urllib.parse
 import urllib.request
 from collections import defaultdict
@@ -76,12 +76,13 @@ from boto3.dynamodb.conditions import Attr
 
 from _sentry_lite import track_errors
 from managed_secret import managed_secret  # audit 2026-09-08 INST-06: no literal credentials
+import md_sources
+
+VERSION = "1.1.0"   # 1.1.0 (2026-12-16): bars from the fleet's own stores (warehouse, us-eod, Sharadar, forming bar), no Polygon call, no key in any log line
 
 REGION = "us-east-1"
 BUCKET = "justhodl-dashboard-live"
 SIGNALS_TABLE = "justhodl-signals"
-
-POLY_KEY = managed_secret(('POLY_KEY', 'POLYGON_API_KEY', 'POLYGON_KEY'), ("/justhodl/polygon/api-key",))
 
 MOVE_THRESHOLD_PCT = 5.0    # filter to ≥5% absolute daily move
 MIN_VOLUME = 200_000        # liquidity floor
@@ -112,16 +113,6 @@ def _decimal_default(o):
     raise TypeError(f"unencodeable {type(o)}")
 
 
-def http_get(url, timeout=30):
-    req = urllib.request.Request(url, headers={"User-Agent": "JustHodl miss-detector/1.0"})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return r.read().decode("utf-8")
-    except (urllib.error.HTTPError, urllib.error.URLError, TimeoutError) as e:
-        print(f"[miss] http_get fail {url}: {e}")
-        return None
-
-
 def prior_trading_session(today: datetime) -> str:
     """Return YYYY-MM-DD of the last completed US trading day relative to today UTC.
 
@@ -150,23 +141,12 @@ def trading_day_before(date_str: str) -> str:
             return d.strftime("%Y-%m-%d")
 
 
-def fetch_grouped_daily(date_str: str) -> list:
-    """Polygon grouped daily bars — every US stock in one call."""
-    url = (f"https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/{date_str}"
-            f"?adjusted=true&apiKey={POLY_KEY}")
-    body = http_get(url, timeout=45)
-    if not body:
-        return []
-    try:
-        d = json.loads(body)
-    except json.JSONDecodeError:
-        return []
-    if d.get("status") not in ("OK", "DELAYED"):
-        print(f"[miss] grouped status={d.get('status')} count={d.get('resultsCount')}")
-        return []
-    bars = d.get("results") or []
-    print(f"[miss] fetched {len(bars)} grouped daily bars for {date_str}")
-    return bars
+def fetch_grouped_daily(s3, date_str: str, prefer=None):
+    """Every US stock's daily bar of one session from the fleet's own stores: (bars, source, note)."""
+    bars, source, note = md_sources.whole_market_day(date_str, s3, BUCKET, prefer=prefer)
+    if bars:
+        print(f"[miss] {len(bars)} daily bars for {date_str} from {source}: {note}")
+    return bars, source, note
 
 
 def compute_candidates(bars: list, prev_bars_by_ticker: dict) -> list:
@@ -303,8 +283,8 @@ def send_telegram(text: str):
             f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage",
             data=data, method="POST")
         urllib.request.urlopen(req, timeout=15).read()
-    except Exception as e:
-        print(f"[miss] telegram fail: {e}")
+    except Exception as e:  # the token sits in the address: print the error's kind and code only
+        print(f"[miss] telegram fail: {type(e).__name__} {getattr(e, 'code', '')}".rstrip())
 
 
 def rolling_summary(s3, today_str: str) -> dict:
@@ -372,41 +352,19 @@ def rolling_summary(s3, today_str: str) -> dict:
     return summary
 
 
-@track_errors
-def handler(event, context):
-    started = datetime.now(timezone.utc)
-    s3 = boto3.client("s3", region_name=REGION)
-    dynamodb = boto3.resource("dynamodb", region_name=REGION)
-    table = dynamodb.Table(SIGNALS_TABLE)
+DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
-    # Determine which session to analyse — last completed trading day
-    target_date = prior_trading_session(started)
-    prev_date = trading_day_before(target_date)
-    print(f"[miss] target_date={target_date}  prev_date={prev_date}")
 
-    bars = fetch_grouped_daily(target_date)
-    if not bars:
-        print(f"[miss] no bars for {target_date} — skipping")
-        return {"statusCode": 200, "body": json.dumps({"ok": False, "reason": "no bars"})}
+def sessions_asked(event, started):
+    """The sessions to analyse: the event's "date" / "dates" (a re-run of a skipped night), else the last completed one."""
+    ev = event if isinstance(event, dict) else {}
+    asked = ev.get("dates") if isinstance(ev.get("dates"), list) else [ev.get("date")] if ev.get("date") else []
+    days = sorted({d for d in asked if isinstance(d, str) and DATE_RE.match(d) and d < started.strftime("%Y-%m-%d")})
+    return days[-10:] or [prior_trading_session(started)]
 
-    prev_bars = fetch_grouped_daily(prev_date)
-    if not prev_bars:
-        # Holiday on prev_date — walk back further
-        for back in range(2, 6):
-            alt = trading_day_before(prev_date)
-            prev_bars = fetch_grouped_daily(alt)
-            if prev_bars:
-                prev_date = alt
-                print(f"[miss] prev_date holiday — walked back to {alt}")
-                break
-            prev_date = alt
-    prev_by_ticker = {b.get("T"): b for b in prev_bars if b.get("T")}
-    print(f"[miss] {len(bars)} target bars, {len(prev_by_ticker)} prev_by_ticker")
 
-    candidates = compute_candidates(bars, prev_by_ticker)
-    print(f"[miss] {len(candidates)} candidates moved ≥{MOVE_THRESHOLD_PCT}%")
-
-    # Load universe + master-ranker for universe-aware classification
+def load_tickers(s3):
+    """(universe tickers, master-ranker tickers) for universe-aware classification."""
     universe_tickers = set()
     ranker_tickers = set()
     try:
@@ -418,7 +376,7 @@ def handler(event, context):
                 universe_tickers.add(t)
     except Exception as e:
         print(f"[miss] could not load universe.json: {e}")
-    
+
     try:
         r_obj = s3.get_object(Bucket=BUCKET, Key="data/master-ranker.json")
         r = json.loads(r_obj["Body"].read().decode("utf-8"))
@@ -428,11 +386,46 @@ def handler(event, context):
                 ranker_tickers.add(t)
     except Exception as e:
         print(f"[miss] could not load master-ranker.json: {e}")
-    
+
     print(f"[miss] universe={len(universe_tickers)} tickers, "
           f"ranker={len(ranker_tickers)} tickers")
+    return universe_tickers, ranker_tickers
 
-    since = started - timedelta(days=LOOKBACK_DAYS)
+
+def analyse_session(s3, table, target_date, started, tickers):
+    """Find the misses of one session and write data/misses/<date>.json. Returns the day record, or None (no bars)."""
+    prev_date = trading_day_before(target_date)
+    print(f"[miss] target_date={target_date}  prev_date={prev_date}")
+
+    bars, source, note = fetch_grouped_daily(s3, target_date)
+    if not bars:
+        print(f"[miss] no bars for {target_date} ({note}) — skipping")
+        return None
+
+    prev_bars, prev_source, prev_note = fetch_grouped_daily(s3, prev_date, prefer=source)
+    if not prev_bars:
+        # Holiday on prev_date — walk back further
+        for back in range(2, 6):
+            alt = trading_day_before(prev_date)
+            prev_bars, prev_source, prev_note = fetch_grouped_daily(s3, alt, prefer=source)
+            if prev_bars:
+                prev_date = alt
+                print(f"[miss] prev_date holiday — walked back to {alt}")
+                break
+            prev_date = alt
+    if not prev_bars:
+        print(f"[miss] no bars for the session before {target_date} — skipping")
+        return None
+    prev_by_ticker = {b.get("T"): b for b in prev_bars if b.get("T")}
+    print(f"[miss] {len(bars)} target bars, {len(prev_by_ticker)} prev_by_ticker")
+
+    candidates = compute_candidates(bars, prev_by_ticker)
+    print(f"[miss] {len(candidates)} candidates moved ≥{MOVE_THRESHOLD_PCT}%")
+
+    universe_tickers, ranker_tickers = tickers
+    # signals logged up to the night run after the session (01:00 UTC the next day), whenever this runs
+    night = datetime.strptime(target_date, "%Y-%m-%d").replace(tzinfo=timezone.utc) + timedelta(days=1, hours=1)
+    since = min(started, night) - timedelta(days=LOOKBACK_DAYS)
     misses = []
     attributed = 0
 
@@ -459,8 +452,13 @@ def handler(event, context):
 
     output = {
         "schema_version": "1.0",
+        "version": VERSION,
         "session_date": target_date,
         "generated_at": started.isoformat(),
+        "sources": {
+            "session": {"date": target_date, "source": source, "detail": note, "names": len(bars)},
+            "previous": {"date": prev_date, "source": prev_source, "detail": prev_note, "names": len(prev_by_ticker)},
+        },
         "params": {
             "move_threshold_pct": MOVE_THRESHOLD_PCT,
             "min_volume": MIN_VOLUME,
@@ -485,8 +483,36 @@ def handler(event, context):
         ContentType="application/json",
     )
 
+    return output
+
+
+@track_errors
+def handler(event, context):
+    started = datetime.now(timezone.utc)
+    s3 = boto3.client("s3", region_name=REGION)
+    dynamodb = boto3.resource("dynamodb", region_name=REGION)
+    table = dynamodb.Table(SIGNALS_TABLE)
+
+    asked = sessions_asked(event, started)
+    tickers = load_tickers(s3)
+    done = []
+    for day in asked:
+        out = analyse_session(s3, table, day, started, tickers)
+        if out:
+            done.append(out)
+    if not done:
+        return {"statusCode": 200, "body": json.dumps({"ok": False, "reason": "no bars", "sessions": asked, "version": VERSION})}
+    output = done[-1]
+    target_date = output["session_date"]
+    candidates_n = output["totals"]["candidates_scanned"]
+    attributed = output["totals"]["attributed_moves"]
+    misses = output["misses"]
+
     # Rolling 30-day summary — feeds the calibrator
     summary = rolling_summary(s3, target_date)
+    summary["version"] = VERSION
+    summary["latest_session"] = {"date": target_date, "source": output["sources"]["session"]["source"],
+                                 "candidates": candidates_n, "true_misses": len(misses)}
     s3.put_object(
         Bucket=BUCKET, Key="data/miss-summary.json",
         Body=json.dumps(summary, default=_decimal_default, separators=(",", ":")).encode("utf-8"),
@@ -497,7 +523,7 @@ def handler(event, context):
     top = sorted(misses, key=lambda m: -abs(m["move_pct"]))[:TOP_N_FOR_TELEGRAM]
     lines = [
         f"<b>📊 Miss Detector — {target_date}</b>",
-        f"Scanned <b>{len(candidates)}</b> movers ≥{MOVE_THRESHOLD_PCT}%, "
+        f"Scanned <b>{candidates_n}</b> movers ≥{MOVE_THRESHOLD_PCT}%, "
         f"<b>{attributed}</b> attributed, <b>{len(misses)}</b> missed.",
         "",
         "<b>Top missed:</b>",
@@ -518,7 +544,7 @@ def handler(event, context):
     send_telegram("\n".join(lines))
 
     print(f"[miss] {target_date}: {len(misses)} misses / {attributed} attributed "
-          f"from {len(candidates)} candidates")
+          f"from {candidates_n} candidates")
 
     # ─── Emit miss.detected event with aggregate counts ─────────────────
     # Coordinator currently routes this to audit-only, but downstream
@@ -527,7 +553,7 @@ def handler(event, context):
         from system_events import publish
         publish("miss.detected", {
             "session_date":      target_date,
-            "n_candidates":      len(candidates),
+            "n_candidates":      candidates_n,
             "n_attributed":      attributed,
             "n_misses":          len(misses),
             "by_category":       cats,
@@ -543,9 +569,12 @@ def handler(event, context):
         "body": json.dumps({
             "ok": True,
             "session_date": target_date,
-            "candidates": len(candidates),
+            "candidates": candidates_n,
             "attributed": attributed,
             "misses": len(misses),
+            "sessions_written": [o["session_date"] for o in done],
+            "source": output["sources"]["session"]["source"],
+            "version": VERSION,
         }),
     }
 
