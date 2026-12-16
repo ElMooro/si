@@ -6,12 +6,16 @@ Waits for the deploy of both functions first. Reads back what was published and 
 """
 import gzip
 import json
+import sys
 import time
+from pathlib import Path
 
 import boto3
 from botocore.config import Config
 
-from ops_report import report
+ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / "aws" / "ops"))
+from ops_report import report  # noqa: E402
 
 BUCKET = "justhodl-dashboard-live"
 
