@@ -16,7 +16,7 @@ PAGES = ["market-map.html", "etf-map.html", "bond-map.html", "commodity-map.html
 
 if __name__ == "__main__":
     base.run("assetmaps", "ops_8482_asset_maps_shots", pages=PAGES, phone=PAGES[1:],
-             wait_for=("crypto-map.html", "jh-asset-map.js"), strict=True,
+             wait_for=("jh-asset-map.js", "white-space:nowrap"), strict=True,
              extra={"etf-map.html desk": ["#groups", W1M],
                     "bond-map.html desk": ["#groups"],
                     "commodity-map.html desk": ["#groups", W1M],
