@@ -167,8 +167,8 @@ def main():
                     if not (f["rail"] and f["railBtns"] >= 15 and f["bar"] and f["quick"] >= 10 and f["handle"] and f["sw"] and f["search"]):
                         problems.append("second chart bars: %s" % json.dumps(f)[:300])
                     if f["bar"] and f["bar"][1] + f["bar"][3] > 900:
-                    problems.append("second chart bottom bar is below the window: %s" % f["bar"])
-                shots["p1-full"] = page.screenshot(type="jpeg", quality=62)
+                        problems.append("second chart bottom bar is below the window: %s" % f["bar"])
+                    shots["p1-full"] = page.screenshot(type="jpeg", quality=62)
                     # draw a trend line with the mouse
                     svg = page.evaluate("() => { const b = document.querySelector('.jhdk-svg').getBoundingClientRect(); return [b.x, b.y, b.width, b.height]; }")
                     x0, y0, w, h = svg
