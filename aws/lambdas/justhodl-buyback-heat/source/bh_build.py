@@ -22,9 +22,11 @@ from __future__ import annotations
 import math
 from statistics import median
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 FIRST_YEAR = 1996
 BIG_MOVE = 40.0          # a share count change beyond +-40% in a year is a merger, spin-off or unadjusted split
+FMP_JUMP = 25.0          # FMP-only years: a jump beyond +-25% is mostly a record from before listing or a merger (ops 8522)
+WHIPSAW = 10.0           # FMP-only years: +-10% one year and the other way the next is a broken record, not a buyback
 MATCH_TOL = math.log(1.15)
 SHRINK, DILUTE = -1.0, 2.0
 SECTORS_ORDER = ["Technology", "Information Technology", "Communication Services", "Consumer Discretionary", "Financials",
@@ -223,9 +225,30 @@ def share_change(r, p):
     return sec, "s"
 
 
+def clean_fmp_changes(chg, whose):
+    """Share count changes taken from FMP alone are left out when the record is plainly broken: the same count two
+    years running (a placeholder before listing), a jump beyond FMP_JUMP, or a WHIPSAW move undone the next year.
+    Checked on GOOGL, NFLX, META, ISRG, CRM records before they listed (ops 8522, Dec 16 2026)."""
+    out = list(chg)
+    f = [w[0] == "f" for w in whose]
+    for i, c in enumerate(chg):
+        if c is None or not f[i]:
+            continue
+        now, before = whose[i][1], whose[i][2]
+        if now and before and now == before:
+            out[i] = None
+        elif abs(c) > FMP_JUMP:
+            out[i] = None
+    for i in range(1, len(chg)):
+        a, b = chg[i - 1], chg[i]
+        if a is not None and b is not None and f[i - 1] and f[i] and abs(a) > WHIPSAW and abs(b) > WHIPSAW and (a > 0) != (b > 0):
+            out[i - 1] = out[i] = None
+    return out
+
+
 def company_years(rows, years):
     """{fy: row} -> arrays over `years`: chg (share count change %), bb, iss, sbc, ni, net, payout, src."""
-    chg, bb, iss, sbc, ni, net, pay, src = [], [], [], [], [], [], [], []
+    chg, bb, iss, sbc, ni, net, pay, src, whose = [], [], [], [], [], [], [], [], []
     for y in years:
         r, p = rows.get(y) or {}, rows.get(y - 1) or {}
         c, which = share_change(r, p)
@@ -240,6 +263,8 @@ def company_years(rows, years):
         pay.append(r2(b / n_ * 100, 1) if b is not None and n_ and n_ > 0 else None)
         dollars = {"sec": "s", "sec+fmp": "m", "fmp": "f"}.get(r.get("src"), ".")
         src.append(dollars if which in (None, "s") or dollars == "f" else "m")
+        whose.append((which, r.get("shf"), p.get("shf")))
+    chg = clean_fmp_changes(chg, whose)
     return {"chg": chg, "bb": bb, "iss": iss, "sbc": sbc, "ni": ni, "net": net, "payout": pay, "src": "".join(src)}
 
 
@@ -479,7 +504,7 @@ def build(members, table, issuers, company_rows, z1q, today, stamps=None, notes=
                 "sectors": sec_now},
         "years": {"years": yr, "partial": partial, "sp500": sp_years, "sectors": sec_years, "issuers": iss_years},
         "z1": z1,
-        "rules": {"shrinking": SHRINK, "diluting": DILUTE, "big_move": BIG_MOVE, "first_year": FIRST_YEAR},
+        "rules": {"shrinking": SHRINK, "diluting": DILUTE, "big_move": BIG_MOVE, "fmp_jump": FMP_JUMP, "whipsaw": WHIPSAW, "first_year": FIRST_YEAR},
         "stamps": stamps or {}, "notes": notes or [],
     }
     years_doc = {"contract": "buyback-heat-years.v1", "version": VERSION, "as_of": today, "years": yr, "partial": partial,

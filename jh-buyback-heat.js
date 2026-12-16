@@ -242,7 +242,7 @@
       }
       if (!all && yd.rows.length > n) h += '<tr><td class="l bh-stick" colspan="2"><button type="button" class="bh-btn" data-bh-yall="1">Show all ' + yd.rows.length + " companies</button></td></tr>";
     } else h += '<tr><td class="l bh-stick" colspan="3">Loading each company’s years…</td></tr>';
-    return h + "</tbody></table>" + '<p class="bh-note">' + (first > 0 ? "" : "") + "Fiscal years. * = not every company has filed that year yet. Share counts are on today's shares, so splits do not show as dilution; a change beyond ±40% (a merger or spin-off) is left out. " +
+    return h + "</tbody></table>" + '<p class="bh-note">' + (first > 0 ? "" : "") + "Fiscal years. * = not every company has filed that year yet. Share counts are on today's shares, so splits do not show as dilution; a change beyond ±40% (a merger or spin-off) is left out, and so are FMP-only years that jump more than 25% or swing one way and back (mostly records from before a company listed). The S&P 500 row is today's members, weighted by today's market value, so early years show the companies that became today's leaders. " +
       (meas === "net" ? "Net buybacks in $ billions (buybacks less new stock sold). " : meas === "payout" ? "Buybacks as % of net income. " : "Share count change in %, green = fewer shares. ") + "A white edge marks the year a row turned.</p>";
   }
 

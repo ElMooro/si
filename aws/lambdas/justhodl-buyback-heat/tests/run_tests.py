@@ -104,6 +104,19 @@ def test_pure_module_reads_nothing():
         assert word not in src, word
 
 
+def test_broken_fmp_records_before_listing_are_left_out():
+    # GOOGL's FMP record before it listed (ops 8522), then a placeholder repeat; SEC-era years kept
+    sh = {1999: 1700000000, 2000: 1340639463, 2001: 13750354499, 2002: 9690000000, 2003: 13750354499,
+          2004: 10926051334, 2005: 11033755586, 2006: 11033755586, 2007: 12056115177}
+    rows = {y: {"sh": None, "shf": float(v), "src": "fmp"} for y, v in sh.items()}
+    rows[2008], rows[2009] = {"sh": 1000.0, "shf": None, "src": "sec"}, {"sh": 700.0, "shf": None, "src": "sec"}
+    y = B.company_years(rows, list(range(2000, 2010)))["chg"]
+    assert y[:5] == [None] * 5, y   # 2000 -21% undone by +926%; jumps 2001-2003; 2004 -20.5% undoes 2003's +41.9%
+    assert y[5] == 0.99, y          # 2005 kept
+    assert y[6] is None, y          # 2006: same count as 2005 (placeholder)
+    assert y[7] == 9.27, y          # 2007 kept (+9.3%, nothing undoes it)
+    assert y[9] == -30.0, y         # a SEC change is never cut here (BIG_MOVE rules the averages)
+
 if __name__ == "__main__":
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     for t in tests:
