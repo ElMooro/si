@@ -1,0 +1,18 @@
+{
+ "runtime": "python3.12",
+ "memory": 1536,
+ "timeout": 900,
+ "handler": "lambda_function.lambda_handler",
+ "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+ "description": "Buyback heat maps (data/buyback-heat.json): S&P 500 share counts, buyback yields and stock pay today, and every fiscal year since 1996, plus the Fed's net equity issuance",
+ "env": {
+  "S3_BUCKET": "justhodl-dashboard-live"
+ },
+ "eventbridge_scheduler": {
+  "schedule_name": "justhodl-buyback-heat-daily",
+  "cron": "cron(5 9 * * ? *)",
+  "timezone": "UTC",
+  "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+  "description": "Buyback heat maps, daily 09:05 UTC: after the share flows desk (08:20) and the SEC fundamentals bank (08:10)"
+ }
+}

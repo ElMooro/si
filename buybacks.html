@@ -3,9 +3,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Buyback accounting research · JustHodl</title>
 <style>
-:root{--bg:#0a0e14;--fg:#e6edf3;--fg2:#9aa5b1;--fg3:#6b7480;--bd:#1d242e;--card:#0f141b;--grn:#34d399;--red:#f87171;--cyan:#38bdf8}
+:root{--bg:#000;--fg:#e6edf3;--fg2:#9aa5b1;--fg3:#6b7480;--bd:#1f1f1f;--card:#0a0a0a;--grn:#34d399;--red:#f87171;--cyan:#38bdf8}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,sans-serif}
-.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 90px}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 16px 90px}
 h1{font-size:22px;margin:0 0 4px}.sub{color:var(--fg2);font-size:13px;max-width:840px;margin:0 0 14px}
 input{max-width:280px;padding:8px 10px;margin:0 0 12px;background:var(--card);border:1px solid var(--bd);border-radius:7px;color:var(--fg)}
 table{width:100%;border-collapse:collapse}th,td{text-align:right;padding:7px 8px;border-bottom:1px solid var(--bd);font:12.5px ui-monospace,Menlo,monospace}
@@ -17,10 +17,49 @@ input{width:100%;max-width:360px}label{display:block;margin-bottom:6px;color:var
 .table-region{overflow:auto;max-width:100%;border:1px solid var(--bd);border-radius:8px}table{min-width:1850px}td details{min-width:220px;max-width:440px;margin:0}td pre{max-height:360px}summary{cursor:pointer}
 th:first-child,td:first-child{position:sticky;left:0;background:var(--card);z-index:1;min-width:82px}th:first-child{z-index:2}
 :focus-visible{outline:2px solid var(--cyan);outline-offset:3px}details{margin:18px 0}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto}#status{overflow-wrap:anywhere}a{color:var(--cyan)}
+.bh{margin:6px 0 30px}.bh h2,.rec-h{font-size:17px;margin:18px 0 6px}.bh-read{font-size:14px;color:var(--fg);max-width:980px;margin:0 0 10px}
+.bh-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:0 0 12px}
+.bh-tile-box{border:1px solid #333;border-left-width:4px;border-radius:8px;padding:8px 10px;background:#070707}.bh-k{font-size:11px;color:var(--fg3);text-transform:uppercase}.bh-v{font:600 20px ui-monospace,Menlo,monospace}.bh-s{font-size:11.5px;color:var(--fg2)}
+.bh-row{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.bh-row span{font-size:11px;color:var(--fg3);align-self:center;margin-right:2px}
+.bh button,.bh-btn{background:#111;border:1px solid #333;color:var(--fg2);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer}.bh button[aria-pressed=true]{background:#16a36e22;border-color:#16a36e;color:#fff}
+.bh-tm{width:100%;height:auto;display:block;background:#000;border-radius:6px}.bh-tile{cursor:pointer}.bh-tile:hover rect{stroke:#fff;stroke-width:1.5}
+.bh-tl{fill:#fff;font-weight:600;font-family:system-ui,sans-serif;pointer-events:none}.bh-ts{fill:#ffffffcc;font-family:ui-monospace,Menlo,monospace;pointer-events:none}.bh-gl{fill:#9aa5b1;font-size:10.5px;font-family:system-ui,sans-serif;text-transform:uppercase;pointer-events:none}
+.bh-legend{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--fg3);margin:6px 0}.bh-bar{display:inline-block;width:160px;height:9px;border-radius:5px;background:linear-gradient(90deg,#cd4034,#1e1e1e,#16a36e)}
+.bh-tipline{min-height:18px;font-size:12px;color:var(--fg2);margin:4px 0}#bh-detail{border:1px solid #2a2a2a;border-radius:8px;padding:8px 10px;margin:6px 0;font-size:13px;background:#060606}
+.bh-scroll{overflow:auto;max-width:100%}.bh table{min-width:0}.bh-table{width:100%;border-collapse:collapse}.bh-table th,.bh-table td{padding:4px 6px;font-size:11.5px;border-bottom:1px solid #151515;white-space:nowrap;text-align:right;position:static;background:none}
+.bh-table td.l,.bh-table th.l{text-align:left}.bh-table tr[data-bh-t]{cursor:pointer}.bh-years td{min-width:38px;text-align:center}.bh-years th{text-align:center;cursor:default}
+.bh-table .bh-stick{position:sticky;left:0;background:#000;z-index:1;min-width:190px;max-width:260px;overflow:hidden;text-overflow:ellipsis}.bh-sp td{font-weight:700}.bh-sub td{font-size:10.5px}.bh-co td.l [data-bh-t]{cursor:pointer}
+.bh-turn{box-shadow:inset 2px 0 0 #fff}.bh-x{color:var(--fg3);font-size:10px}.bh-note{font-size:11.5px;color:var(--fg3);margin:6px 0}.bh-warn{color:#f0b429}
+.bh-fed{width:100%;height:auto;display:block}.bh-ax{fill:#6b7480;font-size:11px;font-family:system-ui,sans-serif}.bh-strip td{text-align:center}.bh-strip td div{font-size:10px;color:#ffffffaa}
+@media(max-width:640px){.bh-tiles{grid-template-columns:1fr 1fr}.bh-v{font-size:17px}.bh-table .bh-stick{min-width:120px;max-width:140px}}
 </style></head>
 <body>
 <div class="wrap">
 <h1>Buyback accounting research</h1>
+<p class="sub">Who is shrinking its share count with buybacks and who is diluting, for the S&amp;P 500 first and the biggest companies first, today and every year since 1996. Green = fewer shares or more bought back; red = more shares. Click a tile or a row to see the company's own years.</p>
+<section id="bh" class="bh" aria-labelledby="bh-h">
+<h2 id="bh-h">Buyback heat map</h2>
+<p id="bh-read" class="bh-read">Loading the buyback heat maps…</p>
+<div id="bh-tiles"></div>
+<div class="bh-row" role="group" aria-label="View"><button type="button" data-bh-view="now" aria-pressed="true">Today</button><button type="button" data-bh-view="years" aria-pressed="false">Since 1996</button><button type="button" data-bh-view="sectors" aria-pressed="false">Sectors</button><button type="button" data-bh-view="fed" aria-pressed="false">Fed: all US companies</button></div>
+<p id="bh-tip" class="bh-tipline" aria-live="polite"></p>
+<div id="bh-detail" hidden></div>
+<div id="bh-v-now">
+<div class="bh-row" role="group" aria-label="Companies"><span>Companies</span><button type="button" data-bh-uni="sp500" aria-pressed="true">S&amp;P 500</button><button type="button" data-bh-uni="issuers" aria-pressed="false">This page's buyback announcers</button><button type="button" data-bh-uni="others" aria-pressed="false">Next 300 US companies</button></div>
+<div class="bh-row" role="group" aria-label="Colour by"><span>Colour by</span><button type="button" data-bh-m="sh_yoy" aria-pressed="true">Share count, 1 year</button><button type="button" data-bh-m="sh_3y" aria-pressed="false">Share count, 3 years</button><button type="button" data-bh-m="net_yield" aria-pressed="false">Net buyback yield</button><button type="button" data-bh-m="gross_yield" aria-pressed="false">Buyback yield</button><button type="button" data-bh-m="sbc_offset" aria-pressed="false">Stock pay vs buybacks</button></div>
+<div id="bh-map"></div>
+<div id="bh-list" class="bh-scroll"></div>
+</div>
+<div id="bh-v-years" hidden>
+<div class="bh-row" role="group" aria-label="Measure"><span>Measure</span><button type="button" data-bh-ym="chg" aria-pressed="true">Share count change</button><button type="button" data-bh-ym="payout" aria-pressed="false">Buybacks as % of profit</button><button type="button" data-bh-ym="net" aria-pressed="false">Net buybacks, $</button></div>
+<div class="bh-row" role="group" aria-label="Show"><span>Show</span><button type="button" data-bh-mode="level" aria-pressed="true">Level</button><button type="button" data-bh-mode="yoy" aria-pressed="false">Change on the year before</button></div>
+<div id="bh-years" class="bh-scroll"></div>
+</div>
+<div id="bh-v-sectors" hidden><div id="bh-sectors" class="bh-scroll"></div></div>
+<div id="bh-v-fed" hidden><div id="bh-fed" class="bh-scroll"></div></div>
+<p id="bh-status" class="bh-note"></p>
+</section>
+<h2 class="rec-h">Every issuer record</h2>
 <p class="sub">Every issuer record received from the buyback engine, with reported amounts, currency, period boundaries and calculation status. Share comparisons show their own prior/current dates. Use Inspect beside an issuer to read its complete evidence. Blank means unavailable. Historical cash flows do not establish buying today or predict a return. Sort with a header or its Enter/Space key.</p>
 <label for="q">Filter ticker, name, sector or source record</label>
 <input id="q" placeholder="filter ticker" autocomplete="off">
@@ -32,6 +71,8 @@ th:first-child,td:first-child{position:sticky;left:0;background:var(--card);z-in
 <b>2. Share comparison:</b> Positive reduction means fewer reported shares between the supplied endpoints. New accounting research requires an exact calendar-year pair. Splits and corporate actions are not adjusted, so the result does not prove dilution or execution.<br>
 <b>Inspect:</b> Open an issuer’s Inspect control for its full source responses, source row indices, units, comparison endpoints and missing-input reasons. Every unknown field also remains in the complete original publication. Legacy measurements are not verified by this page.</div>
 </div>
+<script src="/jh-buyback-heat.js?v=20261216"></script>
+<script>JHBuybackHeat.mount(window);</script>
 <script src="/jh-table-values.js"></script>
 <script src="/jh-statement-desk.js"></script>
 <script>JHStatementDesk.start({mode:"buyback",source:"/data/buyback-engine.json"});</script>

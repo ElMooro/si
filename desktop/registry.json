@@ -29,7 +29,8 @@
         "desk:earn", "desk:pead", "desk:cf", "desk:splc", "desk:memb",
         "desk:ma", "desk:spin", "desk:act", "desk:taiwansales", "desk:wstschips", "desk:koreatrade", "desk:industrycycle",
         "page:/fundamentals-history.html|Fundamentals history",
-        "page:/share-flows-desk.html|Share flows"
+        "page:/share-flows-desk.html|Share flows",
+        "page:/buybacks.html|Buyback accounting research"
       ]
     },
     {
@@ -46,6 +47,7 @@
         "page:/etf-holdings-desk.html|Smart money heat maps: crowding, risk on/off, buying and selling",
         "page:/retail-flow.html|Retail heat map: what retail buys, sells and capitulates on",
         "page:/carry-trade.html|Carry trade heat map: carry worldwide, liquidity and unwind risk",
+        "page:/buybacks.html|Buyback heat map: who shrinks or dilutes their share count, since 1996",
         "page:/heatmap.html|Industry heatmap",
         "desk:globalmacro|Global macro heatmap",
         "desk:riskmap|Risk map",
