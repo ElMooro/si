@@ -25,7 +25,7 @@ NAME = "ops_8027_earnings_season_first_run"
 BUCKET, PRIV = "justhodl-dashboard-live", "justhodl-ops-private-857687956942"
 FN, SCHED = "justhodl-earnings-season", "justhodl-earnings-season-daily"
 DOC = "data/earnings-season.json"
-PUSHED = datetime(2026, 12, 16, 7, 50, 0, tzinfo=timezone.utc)
+PUSHED = datetime(2026, 12, 16, 7, 25, 0, tzinfo=timezone.utc)
 BASE, UA = "https://justhodl.ai", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36 jh-ops"
 T0 = time.time()
 
