@@ -10735,6 +10735,7 @@ class NativeChart {
       });
       volSeries.priceScale().applyOptions({ scaleMargins: { top: 0.85, bottom: 0 } });
       volSeries.setData(bars.map(b => ({ time: b.time, value: (b.value != null ? b.value : (b.volume || 0)), color: b.close >= b.open ? 'rgba(38,255,175,0.25)' : 'rgba(255,85,119,0.25)' })));
+      chart.__jhVolSeries = volSeries;   // jh-chart-pro-vol.js moves volume into its own Bloomberg-style panel (Dec 16 2026)
       chart.timeScale().fitContent();
       State.nativeChart = chart; ChartSync.register(paneIdx, chart);
       
