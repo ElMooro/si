@@ -71,6 +71,19 @@ body.side-collapsed #sidebar { width: var(--side-c); }
 .go-item:hover { border-color: rgba(246,174,45,.7); }
 .go-item .go-k { flex: none; font: 800 10.5px/1 'IBM Plex Mono', Consolas, monospace; letter-spacing: .06em; color: #111; background: #f6ae2d; padding: 3px 5px; border-radius: 4px; }
 body.side-collapsed .go-item .go-k { display: inline-block; }
+/* 2026-12-16: coloured buttons under Chart, one colour each (Heatmaps, Watch, Favorites, Desks, Pages, Engines). */
+.quick { display: flex; flex-direction: column; gap: 4px; margin: -4px 0 8px; }
+.q-item { --qc: 34,197,94; height: 34px; margin-bottom: 0; background: linear-gradient(90deg, rgba(var(--qc),.16), rgba(var(--qc),.04)); border-color: rgba(var(--qc),.35); }
+.q-item:hover { border-color: rgba(var(--qc),.75); }
+.q-item svg { color: rgb(var(--qc)); }
+.q-item .qn { margin-left: auto; font-weight: 500; font-size: 11.5px; color: var(--tx3); }
+.q-heatmaps { --qc: 239,68,68; }
+.q-watch { --qc: 56,189,248; }
+.q-fav { --qc: 250,204,21; }
+.q-desks { --qc: 167,139,250; }
+.q-pages { --qc: 244,114,182; }
+.q-engines { --qc: 45,212,191; }
+.sec.q-flash > .sec-h { background: var(--bg3); color: var(--tx); }
 .sec { margin-top: 6px; }
 .sec-h { display: flex; align-items: center; gap: 9px; width: 100%; height: 30px; padding: 0 8px; border-radius: 6px; color: var(--tx2); font-size: 11.5px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
 .sec-h span:not(.n) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }

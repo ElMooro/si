@@ -835,6 +835,37 @@ function workspacesSectionHtml() {
   return sectionHtml('_ws', 'Workspaces', 'layout2', [], { keepEmpty: true, open: S.wsAsk, count: list.length, top: rows + ask + (S.wsAsk ? '' : save) });
 }
 
+// The coloured buttons under Chart. Heatmaps, Watch and Favorites open their section and scroll to it;
+// Desks, Pages and Engines open the full list of each (the same lists as "All chart desks" and so on).
+const QUICK = [
+  { q: 'heatmaps', label: 'Heatmaps', icon: 'heat', tip: 'Every heat map' },
+  { q: '_watch', label: 'Watch', icon: 'gauge', tip: 'The Watch list' },
+  { q: '_fav', label: 'Favorites', icon: 'star', tip: 'Your favourites' },
+  { q: 'desks', label: 'Desks', icon: 'desk', tip: 'All chart desks', lib: true },
+  { q: 'pages', label: 'Pages', icon: 'page', tip: 'All pages', lib: true },
+  { q: 'engines', label: 'Engines', icon: 'engine', tip: 'All engines', lib: true },
+];
+function quickItemsHtml(ix) {
+  const c = ix.counts || {};
+  const n = { desks: c.desks || (ix.desks || []).length, pages: c.pages || (ix.pages || []).length, engines: c.engines || (ix.engines || []).length };
+  return `<div class="quick" id="quick-items">` + QUICK.map(x =>
+    `<button class="home-item q-item q-${esc(x.q.replace(/^_/, ''))}" data-quick="${esc(x.q)}"${x.lib ? ' data-qlib="1"' : ''} title="${esc(x.tip)}">${JHIcon(x.icon)}<span>${esc(x.label)}</span>${x.lib && n[x.q] ? `<span class="qn">${n[x.q]}</span>` : ''}</button>`).join('') + `</div>`;
+}
+function openQuick(q, lib) {
+  if (lib) { jh.openPalette(q, ''); return; }
+  if (document.body.classList.contains('side-collapsed')) jh.setSidebar(false);
+  const sec = document.querySelector(`#side-scroll .sec[data-sec="${q}"]`);
+  // No favourites yet (or Watch still loading): the search box lists favourites and recent items.
+  if (!sec) { jh.openPalette('all', ''); return; }
+  if (sec.classList.contains('closed')) {
+    sec.classList.remove('closed');
+    jh.setSection(q, false);
+    S.prefs.collapsedSections = (S.prefs.collapsedSections || []).filter(x => x !== q);
+  }
+  sec.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  sec.classList.add('q-flash'); setTimeout(() => sec.classList.remove('q-flash'), 900);
+}
+
 function renderSidebar() {
   const ix = S.index;
   const el = $('#side-scroll');
@@ -842,6 +873,9 @@ function renderSidebar() {
   // Khalid, 2026-12-15: "bloomberg go should be at the top page of my sidebar".
   let h = `<button class="home-item go-item" id="go-item" title="Bloomberg GO · every engine by command"><b class="go-k">GO</b><span>Bloomberg GO</span></button>`;
   h += `<button class="home-item" id="home-item" title="${esc(ix.home.title || 'Chart')} (Ctrl+H)">${JHIcon('chart')}<span>${esc(ix.home.title || 'Chart')}</span></button>`;
+  // Khalid, 2026-12-16: "Under chart add icons just like how you have GO and chart but in different colors:
+  // one for Heatmaps, one for Watch, one for favorites, one called Desks ..., Pages ... and Engines".
+  h += quickItemsHtml(ix);
   // Khalid, 2026-12-14: "Put all the different heatmaps under the chart icon and above the watch icon".
   const heat = ix.sections.find(s => s.id === 'heatmaps');
   if (heat) h += sectionHtml(heat.id, heat.title, heat.icon || 'heat', heat.items);
@@ -1182,6 +1216,8 @@ document.addEventListener('click', (e) => {
   if (tgt.closest('#chart-menu')) { jh.chartMenu(); return; }
   if (tgt.closest('#go-item')) { jh.open({ type: 'desk', key: 'go' }, { newTab: e.ctrlKey || e.metaKey || e.shiftKey }); return; }
   if (tgt.closest('#home-item')) { jh.home(); return; }
+  const qb = tgt.closest('[data-quick]');
+  if (qb) { openQuick(qb.dataset.quick, !!qb.dataset.qlib); return; }
   if (tgt.closest('#search-btn')) { jh.openPalette('all', ''); return; }
   if (tgt.closest('#back')) { jh.back(); return; }
   if (tgt.closest('#fwd')) { jh.forward(); return; }

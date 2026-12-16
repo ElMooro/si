@@ -72,7 +72,26 @@ try {
     || await shell.evaluate(() => [...document.querySelectorAll('#side-scroll > *')].map(x => x.id || x.dataset.sec || x.className));
   const heatN = await shell.locator('#side-scroll .sec[data-sec="heatmaps"] .it').count();
   // Khalid, 2026-12-15: Bloomberg GO sits at the very top, above Chart.
-  check('Bloomberg GO is first, then Chart, then the heat maps, then Watch', order[0] === 'go-item' && order[1] === 'home-item' && order[2] === 'heatmaps' && order[3] === '_watch' && heatN >= 12, { order: order.slice(0, 5), heatN });
+  // Khalid, 2026-12-16: coloured buttons under Chart (Heatmaps, Watch, Favorites, Desks, Pages, Engines) sit between Chart and the heat maps.
+  check('Bloomberg GO is first, then Chart, then the coloured buttons, then the heat maps, then Watch', order[0] === 'go-item' && order[1] === 'home-item' && order[2] === 'quick-items' && order[3] === 'heatmaps' && order[4] === '_watch' && heatN >= 12, { order: order.slice(0, 6), heatN });
+  const quick = await shell.evaluate(() => [...document.querySelectorAll('#quick-items [data-quick]')].map(b => ({ q: b.dataset.quick, label: b.textContent.trim(), border: getComputedStyle(b).borderTopColor, icon: getComputedStyle(b.querySelector('svg')).color, h: b.offsetHeight })));
+  check('six coloured buttons under Chart: Heatmaps, Watch, Favorites, Desks, Pages, Engines, each its own colour',
+    quick.map(x => x.q).join() === 'heatmaps,_watch,_fav,desks,pages,engines' && /^Heatmaps/.test(quick[0].label) && /^Engines/.test(quick[5].label)
+      && new Set(quick.map(x => x.icon)).size === 6 && new Set(quick.map(x => x.border)).size === 6 && quick.every(x => x.h >= 30), quick);
+  await windowShot('00b-coloured-buttons');
+  // Watch button: closes nothing, opens the Watch section if it was folded and brings it into view.
+  await shell.evaluate(() => { const s = document.querySelector('#side-scroll .sec[data-sec="_watch"]'); if (s) s.classList.add('closed'); document.getElementById('side-scroll').scrollTop = 0; });
+  await shell.locator('#quick-items [data-quick="_watch"]').click();
+  const wv = await until(() => shell.evaluate(() => { const s = document.querySelector('#side-scroll .sec[data-sec="_watch"]'), sc = document.getElementById('side-scroll'); if (!s || s.classList.contains('closed')) return null; const r = s.getBoundingClientRect(), b = sc.getBoundingClientRect(); return r.top >= b.top - 2 && r.top < b.bottom ? { top: Math.round(r.top - b.top), scroll: sc.scrollTop } : null; }), 5000, 200);
+  check('the Watch button opens Watch and brings it into view', !!wv, wv);
+  await shell.evaluate(() => { document.getElementById('side-scroll').scrollTop = 0; });
+  // Engines button: opens the full list of engines in the search box.
+  await shell.locator('#quick-items [data-quick="engines"]').click();
+  const palQ = await pageByUrl(/palette\.html/);
+  const engRows = await until(async () => { if (!(await T((t) => t.paletteOpen()))) return null; const r = await T((t) => t.paletteRows()); return r && r.length >= 10 && new Set(r.map(x => x.k)).size === 1 ? r : null; }, 10000, 300);
+  check('the Engines button opens the list of all engines', !!engRows, engRows && engRows.slice(0, 3));
+  if (palQ) await palQ.keyboard.press('Escape');
+  await until(async () => !(await T((t) => t.paletteOpen())), 5000);
   const mom = await until(() => shell.evaluate(() => {
     const w = document.querySelector('#side-scroll .sec[data-sec="_watch"]'); if (!w) return null;
     const sp = [...w.querySelectorAll('.wr .wt')].find(e => /S&P 500 momentum/.test(e.textContent));
