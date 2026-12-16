@@ -1,0 +1,23 @@
+{
+ "$comment": "Pro chart tools, second pass (2026-12-16, after live checks ops 8023/8024): a Fixed range volume profile or Regression trend clicked right of the last bar ends at the last bar (the chart ignored such clicks, so the tool never finished). chart.html asks for the engine with &ptl=20261216c. Peeled first inside peelTfFavs.",
+ "jh-chart-engine.js": {
+  "after": "b8e8bf3d1e96b4cbd12c51f3cb5663cdb25673f57321ccc2b45a2b1876495ee2",
+  "before": "6bab944d3dee64e8eac551ced3b4d65bb5f91b4dbbf6d8938fda105e3def587e",
+  "pairs": [
+   [
+    "    var t=chart.timeScale().coordinateToTime(x);\n    if(t==null && (tool===\"frvp\"||tool===\"regtrend\") && lastBars.length){ var xLb=null; try{ xLb=chart.timeScale().timeToCoordinate(lastBars[lastBars.length-1].time); }catch(eLb){} if(xLb!=null && x>xLb) t=lastBars[lastBars.length-1].time; } /* 2026-12-16 a range tool clicked past the last bar ends at the last bar */\n    if(t==null||!mainSeries) return;\n",
+    "    var t=chart.timeScale().coordinateToTime(x); if(t==null||!mainSeries) return;\n"
+   ]
+  ]
+ },
+ "chart.html": {
+  "after": "6d9159d418d24489df2729250dd908b0803f6ff78d99f2b22affa842d5a4e9a5",
+  "before": "84b041461b44408b0e968184f8711a8d644275529ec7c85c86d31f029a5b0ce3",
+  "pairs": [
+   [
+    "&ptl=20261216c&",
+    "&ptl=20261216b&"
+   ]
+  ]
+ }
+}

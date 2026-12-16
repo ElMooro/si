@@ -219,9 +219,19 @@
     });
   }
   /* Every S&P 500 slump of at least `min` (as a fraction) from 1996, peak to low, from the benchmark's own closes. */
+  /* Falls from a record close, then falls of the same size from the highs on the way back up (2010 and 2011 sit inside 2007's). */
   function slumps(benchSeries, min, fromDate) {
     min = min || 0.15; fromDate = fromDate || '1996-01-01';
-    var a = (benchSeries || []).filter(function (p) { return p.d >= fromDate; }), out = [];
+    var a = (benchSeries || []).filter(function (p) { return p.d >= fromDate; }), top = recordFalls(a, min), out = top.slice();
+    top.forEach(function (s) {
+      var seg = a.filter(function (p) { return p.d > s.low && (!s.recovered || p.d < s.recovered); });
+      recordFalls(seg, min).forEach(function (x) { x.inside = s.peak; out.push(x); });
+    });
+    return out.sort(function (x, y) { return x.peak < y.peak ? -1 : 1; });
+  }
+  function recordFalls(a, min) {
+    var out = [];
+    if (!a.length) return out;
     var peak = a[0], low = null, open = false;
     for (var i = 1; i < a.length; i++) {
       var p = a[i];
@@ -348,9 +358,11 @@
     function row(name, x, w, rc, pin) {
       return '<tr' + (pin ? ' class="ps-pin"' : '') + '><td class="l">' + name + '</td><td>' + (w == null ? '' : pct(w)) + '</td><td>' + (rc == null ? '' : pct(rc)) + '</td><td class="' + cls(x.cagr) + '">' + spct(x.cagr) + '</td><td>' + pct(x.vol) + '</td><td>' + num(x.sharpe) + '</td><td>' + num(x.sortino) + '</td><td class="ps-bad">' + pct(x.mdd) + '</td><td>−' + pct(x.var95, 2) + '</td><td>−' + pct(x.var99, 2) + '</td><td>' + num(x.beta) + '</td></tr>';
     }
-    if (A.syms.indexOf(A.bench) < 0) h += row(benchName(A.bench) + ' <span class="ps-sym">benchmark</span>', A.benchStats, null, null, true);
+    var bi = A.syms.indexOf(A.bench);
+    if (bi < 0) h += row(benchName(A.bench) + ' <span class="ps-sym">benchmark</span>', A.benchStats, null, null, true);
+    else h += row(benchName(A.bench), A.holdings[bi], A.holdings[bi].w, A.risk[bi], true);
     h += row('<b>Your portfolio</b>', A.port, 1, 1, true);
-    order.forEach(function (i) { var x = A.holdings[i]; h += row(esc(x.sym === A.bench ? benchName(x.sym) : x.sym), x, x.w, A.risk[i], x.sym === A.bench); });
+    order.forEach(function (i) { if (i === bi) return; var x = A.holdings[i]; h += row(esc(x.sym), x, x.w, A.risk[i], false); });
     return h + '</tbody></table></div>';
   }
   function riskBarsHtml(A) {
@@ -481,7 +493,7 @@
   function stressHtml(A) {
     var h = '<div class="ps-scroll"><table class="ps-t"><thead><tr><th class="l">S&amp;P 500 slump</th><th>From the top</th><th>To the low</th><th>Days</th><th>S&amp;P 500</th><th>Your weights</th><th class="l">Worst holding</th><th class="l">Back at the top</th></tr></thead><tbody>';
     A.stress.slice().reverse().forEach(function (s) {
-      h += '<tr><td class="l">' + s.peak.slice(0, 7) + '</td><td>' + s.peak + '</td><td>' + s.low + '</td><td>' + s.days + '</td><td class="ps-bad">' + spct(s.drop) + '</td><td class="' + cls(s.port) + '">' + (s.port == null ? '<span class="ps-dim">not all traded: ' + esc(s.missing.join(', ')) + '</span>' : spct(s.port)) + '</td><td class="l">' + (s.worst && s.port != null ? esc(s.worst.sym) + ' ' + spct(s.worst.r) : '') + '</td><td class="l">' + (s.recovered || '<span class="ps-warn">not yet</span>') + '</td></tr>';
+      h += '<tr><td class="l">' + s.peak.slice(0, 7) + (s.inside ? ' <span class="ps-sym">on the way back from ' + s.inside.slice(0, 7) + '</span>' : '') + '</td><td>' + s.peak + '</td><td>' + s.low + '</td><td>' + s.days + '</td><td class="ps-bad">' + spct(s.drop) + '</td><td class="' + cls(s.port) + '">' + (s.port == null ? '<span class="ps-dim">not all traded: ' + esc(s.missing.join(', ')) + '</span>' : spct(s.port)) + '</td><td class="l">' + (s.worst && s.port != null ? esc(s.worst.sym) + ' ' + spct(s.worst.r) : '') + '</td><td class="l">' + (s.recovered || '<span class="ps-warn">not yet</span>') + '</td></tr>';
     });
     return h + '</tbody></table></div>';
   }

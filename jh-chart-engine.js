@@ -6153,7 +6153,9 @@ else if(o.id==="rvol"){
       var hit=nearestDraw(x,y); selDraw=hit?hit.id:null; renderProps(); drawSVG(); return;
     }
     if(tool==="eraser"){ var er=nearestDraw(x,y); if(er){ undo.push({op:"del",item:er}); drawings=drawings.filter(function(d){return d.id!==er.id;}); saveDraw(); drawSVG(); } return; }
-    var t=chart.timeScale().coordinateToTime(x); if(t==null||!mainSeries) return;
+    var t=chart.timeScale().coordinateToTime(x);
+    if(t==null && (tool==="frvp"||tool==="regtrend") && lastBars.length){ var xLb=null; try{ xLb=chart.timeScale().timeToCoordinate(lastBars[lastBars.length-1].time); }catch(eLb){} if(xLb!=null && x>xLb) t=lastBars[lastBars.length-1].time; } /* 2026-12-16 a range tool clicked past the last bar ends at the last bar */
+    if(t==null||!mainSeries) return;
     var p=mainSeries.coordinateToPrice(y); if(p==null) return;
     var pt=snapPt(t, Number(p));
     if(tool==="zoom"){

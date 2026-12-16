@@ -51,12 +51,12 @@ test('the bar reads the kept favourites and the menu is wired through one place'
   assert.ok(!ENGINE.includes('var TF_FAVS=["1m","5m","15m","1h","1d","1w","1M","3M"];'));
   assert.ok(ENGINE.includes('openMenu(self, tfMenuHtml());\n      wireTfMenu();'));
   assert.ok(ENGINE.includes('localStorage.setItem(TF_FAV_KEY, JSON.stringify(fv))'));
-  assert.ok(read('chart.html').includes('&ptl=20261216b&tff=20261216&'), 'chart.html fetches the new engine');
+  assert.ok(read('chart.html').includes('&ptl=20261216c&tff=20261216&'), 'chart.html fetches the new engine');
 });
 
 test('the layer is ledgered on top of the pro chart tools and comes off cleanly', () => {
   for (const f of ['jh-chart-engine.js', 'chart.html']) {
-    const raw = read(f);
+    const raw = ledger.peelProTools2(read(f), f); /* the pro tools second pass (2026-12-16) sits on this one */
     assert.equal(sha(raw), LAYER[f].after, f);
     assert.equal(sha(ledger.peelTfFavs(raw, f)), LAYER[f].before, f);
     assert.equal(LAYER[f].before, BELOW[f].after, f + ' sits on the pro chart tools');

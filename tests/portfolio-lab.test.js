@@ -95,6 +95,15 @@ test('slumps are found from the benchmark closes and replayed with held weights'
   assert.deepEqual(young[0].missing, ['NEW']);
 });
 
+test('a fall of the same size on the way back to a record counts too, marked as inside the bigger one', () => {
+  const px = [100, 50, 80, 64, 90, 101, 99];
+  const spy = px.map((c, i) => ({ d: '20' + String(10 + i) + '-01-04', c }));
+  const s = L.slumps(spy, 0.15, '2000-01-01');
+  assert.deepEqual(s.map(x => [x.peak.slice(0, 4), Math.round(x.drop * 100), x.inside ? x.inside.slice(0, 4) : null]), [['2010', -50, null], ['2012', -20, '2010']]);
+  assert.equal(s[0].recovered, '2015-01-04');
+  assert.ok(L.html.stress({ stress: L.replay(s, { SPY: spy }, ['SPY'], [1]) }).includes('on the way back from 2010-01'));
+});
+
 test('calendar years use year-end closes and leave out years a holding did not trade', () => {
   const s = { SPY: [{ d: '1995-12-29', c: 100 }, { d: '1996-12-31', c: 120 }, { d: '1997-12-31', c: 108 }], NEW: [{ d: '1996-12-31', c: 10 }, { d: '1997-12-31', c: 12 }] };
   const y = L.calendarYears(s, ['SPY', 'NEW'], [0.5, 0.5], 'SPY', 1996);
@@ -132,7 +141,7 @@ test('a full run on synthetic history: shared window, risk shares add to one, ye
   assert.match(L.analyse(U, L.parseHoldings('SPY, ZZZ'), {}).error, /no price history for ZZZ/);
   const html = [L.html.tiles(A), L.html.holdings(A), L.html.risk(A), L.html.corr(A.corr, A.syms), L.html.frontier(A), L.html.weights(A), L.html.years(A).html, L.html.yearBars(A), L.html.stress(A)].join('');
   assert.ok(!/NaN|undefined|Infinity/.test(html), 'no broken values');
-  const body = L.html.holdings(A); assert.ok(body.indexOf('S&P 500 (SPY)') < body.indexOf('AAA'), 'S&P 500 row comes first');
+  const body = L.html.holdings(A).split('<tbody>')[1]; assert.ok(body.indexOf('S&P 500 (SPY)') >= 0 && body.indexOf('S&P 500 (SPY)') < body.indexOf('Your portfolio') && body.indexOf('Your portfolio') < body.indexOf('AAA'), 'S&P 500 row comes first, then the portfolio');
 });
 
 test('the page loads the lab and is registered in GO, the desktop menu and the leaders rule', () => {
