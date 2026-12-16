@@ -793,7 +793,12 @@ app.whenReady().then(() => {
   sectorBoard.start();
   marketPulse = new MarketPulse({ fetchJson, fetchDoc, proxy: PROXY, log, onChange: (x) => send('markets', x) });
   marketPulse.start();
-  seriesLibrary = new SeriesLibrary({ files: LIBRARY_FILES, fetch: (url, opts) => net.fetch(url, opts), log });
+  // Each file read gives up after 12 s, so one stuck request can't leave the search box on "Searching..." for good;
+  // the lookup code then tries the data proxy.
+  seriesLibrary = new SeriesLibrary({ files: LIBRARY_FILES, fetch: (url, opts) => {
+    const ac = new AbortController(); const t = setTimeout(() => ac.abort(), 12000);
+    return net.fetch(url, Object.assign({}, opts, { signal: ac.signal })).finally(() => clearTimeout(t));
+  }, log });
   symbolIndex = new SymbolIndex({ fetchDoc, log });
   symbolIndex.start();
   dayMovers = new DayMovers({ fetchJson, proxy: PROXY, symbols: () => symbolIndex.list, log, onChange: (x) => send('movers', x) });

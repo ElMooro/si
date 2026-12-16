@@ -887,11 +887,11 @@ try {
     check('the search box knows every data series in the system (over a million)', !!li && Object.keys(li.counts).length >= 9, li);
     await T((t) => t.openPalette('unemployment rate'));
     const palL = await pageByUrl(/palette\.html/);
-    const ur = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^UNRATE · /.test(x.t)) ? r : null; }, 20000, 500);
+    const ur = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^UNRATE · /.test(x.t)) ? r : null; }, 45000, 500);
     report.searchUnemployment = ur && ur.slice(0, 8).map(x => `${x.t} [${x.k}] ${x.s}`);
     check('typing "unemployment rate" finds the US unemployment rate series', !!ur && ur.find(x => /^UNRATE · /.test(x.t)).k === 'Economy', report.searchUnemployment);
     await palL.locator('#filters button[data-m="economy"]').click();
-    const ue = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.length >= 5 && r.every(x => x.k === 'Economy') ? r : null; }, 20000, 500);
+    const ue = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.length >= 5 && r.every(x => x.k === 'Economy') ? r : null; }, 45000, 500);
     const ueCount = await palL.locator('#count').textContent().catch(() => '');
     report.searchEconomy = { rows: ue && ue.slice(0, 5).map(x => x.t), count: ueCount };
     check('the Economy filter keeps to economic series and counts every match', !!ue && /of [\d,]{4,}/.test(ueCount), report.searchEconomy);
