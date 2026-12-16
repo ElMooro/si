@@ -15512,6 +15512,21 @@
    ]
   },
   {
+   "expr": "cron(5 23 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-sector-exposure-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-sector-exposure",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
    "expr": "cron(5 9 * * ? *)",
    "group": "default",
    "kind": "scheduler",

@@ -27,6 +27,7 @@
    "justhodl-dep-graph",
    "justhodl-microcap-float-squeeze",
    "justhodl-options-flow-scanner",
+   "justhodl-sector-tilt",
    "justhodl-signal-portfolio",
    "justhodl-tape-reader",
    "justhodl-watchlist-debate"
@@ -44,7 +45,6 @@
    "justhodl-auction-interpreter",
    "justhodl-bond-regime-detector",
    "justhodl-ml-predictions",
-   "justhodl-sector-tilt",
    "justhodl-universe-builder"
   ],
   "15min": [],
@@ -495,11 +495,11 @@
   },
   "justhodl-sector-tilt": {
    "fired_hours": [
-    18
+    22
    ],
    "per_day": 1.0,
    "ticks": [
-    "4hourly"
+    "daily-eve"
    ]
   },
   "justhodl-signal-portfolio": {
@@ -841,5 +841,15 @@
   "removed": [
    "treasury-auto-updater"
   ]
+ },
+ "sector_tilt_2026_12_16": {
+  "why": "Khalid, 2026-12-16, of the Sector Exposure Research page: \"Sector exposure Research needs visuals and heatmaps.\" The tilt engine reads data/sector-rotation.json, written at 18:38 UTC, but fired at 18:06 from tick 4hourly, so the page always showed the day before's rotation (Dec 15 run: reference Dec 11 while rotation said Dec 14). It now fires from tick daily-eve (22:00 UTC), after rotation.",
+  "moved": {
+   "justhodl-sector-tilt": {
+    "from": "4hourly",
+    "to": "daily-eve"
+   }
+  },
+  "ops": "ops 8561"
  }
 }
