@@ -14,6 +14,7 @@ from datetime import date
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "aws" / "ops"))
+sys.path.insert(0, str(ROOT / "aws" / "shared"))
 NAME = "ops_8522_buyback_heat_ipo_probe"
 LISTED_LATE = ["GOOGL", "META", "V", "MA", "TSLA", "ABBV", "PM", "UBER", "PLTR", "AVGO", "NFLX", "CRM", "ISRG", "AMZN", "KHC", "GEV"]
 OLD = ["AAPL", "MSFT", "JPM", "XOM", "JNJ", "WMT", "KO", "PG", "IBM", "INTC", "HD", "CSCO"]
