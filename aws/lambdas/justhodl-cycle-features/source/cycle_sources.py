@@ -22,7 +22,7 @@ KEYS = frozenset([
 ] + [
     'data/warm/eurostat/data/' + name + '.dat.gz' for name in ('EI_BSCO_M', 'EI_BSSI_M_R2', 'EI_BSIN_M_R2', 'EI_LMHR_M')
 ] + ['data/asia-leads.json', 'data/global-sovereign.json', 'data/unemployment/world-history.json',
-    'data/warm/bcrp/cycle/PERU.json.gz'])
+    'data/warm/bcrp/cycle/PERU.json.gz', 'data/warm/imf/cycle/IMTS_M.csv.gz'])
 
 
 class EvidenceError(RuntimeError):

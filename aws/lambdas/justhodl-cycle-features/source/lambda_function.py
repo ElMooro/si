@@ -52,7 +52,7 @@ from datetime import date, datetime, timezone
 
 import boto3
 
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/cycle/features.json.gz"
 MANIFEST_KEY = "data/cycle/features-manifest.json"
@@ -296,6 +296,10 @@ BCRP_CODES = ("PD37981AM", "PN01770AM", "PN38714BM", "PN38718BM")
 BCRP_FEATURES = {"PD37981AM": ("biz_expect", "level"), "PN01770AM": ("gdp_m_yoy", "yoy"),
                  "PN38714BM": ("exports_yoy", "yoy"), "PN38718BM": ("imports_yoy", "yoy")}
 JSON_LANES = {"BCRP_PE"}
+IMF_TRADE_AREAS = ("PER", "MAR", "COL", "CRI", "ARG", "SAU", "THA", "MYS", "PHL", "VNM", "EGY", "HKG", "SGP", "TWN",
+                   "ARE", "QAT", "KWT", "BGR", "ROU", "HRV", "IND", "IDN", "ZAF", "BRA", "CHN", "ISR")
+LANE_HEADERS = {"IMF_IMTS": {"User-Agent": "JustHodl.AI cycle-features/1.0 (+https://justhodl.ai)",
+                             "Accept": "application/vnd.sdmx.data+csv;version=1.0.0"}}
 MONTH_ABBR = {m: i + 1 for i, m in enumerate(("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"))}
 LANES = {
     # name: (url, cache key, fallback warehouse key or None)
@@ -311,6 +315,11 @@ LANES = {
                 "data/warm/bis/cycle/WS_EER_M.csv.gz", "data/warm/bis/data/WS_EER.dat.gz"),
     "BIS_CBPOL": (f"https://stats.bis.org/api/v2/data/dataflow/BIS/WS_CBPOL/1.0/M.{ISO2_LIST}?startPeriod=1995-01&format=csv",
                   "data/warm/bis/cycle/WS_CBPOL_M.csv.gz", None),
+    # IMF monthly goods trade (IMTS, formerly DOTS), world total (G001): exports FOB and imports CIF in US$,
+    # for the economies whose trade the OECD files do not carry (ops 8204: 1995-01 onward, about 4 months behind)
+    "IMF_IMTS": ("https://api.imf.org/external/sdmx/2.1/data/IMF.STA,IMTS/" + "+".join(IMF_TRADE_AREAS)
+                 + ".XG_FOB_USD+MG_CIF_USD.G001.M?startPeriod=1995-01",
+                 "data/warm/imf/cycle/IMTS_M.csv.gz", None),
     # Peru's central bank (BCRP): business expectations survey, monthly GDP index, exports, imports
     "BCRP_PE": ("https://estadisticas.bcrp.gob.pe/estadisticas/series/api/" + "-".join(BCRP_CODES) + "/json/1995-1/2030-12/ing",
                 "data/warm/bcrp/cycle/PERU.json.gz", None),
@@ -321,7 +330,7 @@ def fetch_lane(name, status, pace_s=3):
     """Live pull -> cache; on failure cache (<= 45d) -> warehouse fallback. Returns (body, source_label)."""
     url, cache_key, fallback = LANES[name]
     time.sleep(pace_s)
-    body, st = http_get(url, timeout=150)
+    body, st = http_get(url, headers=LANE_HEADERS.get(name), timeout=150)
     if body is not None and name in JSON_LANES and not body.lstrip()[:1] == b"{":
         st = f"{st} not JSON (anti-bot page?)"
         body = None
@@ -571,6 +580,40 @@ def load_fleet_unemployment(feat, status):
     status["fleet_unemployment"] = {"ok": True, "countries": len(got), "isos": got,
                                     "generated_at": doc.get("generated_at")}
     log(f"site unemployment history: {len(got)} countries {got}")
+
+
+def load_imf_trade(feat, status):
+    """Exports and imports (% y/y) from the IMF's monthly trade file, only where no other source gave them."""
+    body, src = fetch_lane("IMF_IMTS", status, pace_s=1)
+    if body is None:
+        status["imf_trade"] = {"ok": False, "error": "no IMF IMTS answer from any lane"}
+        return
+    lv = defaultdict(lambda: Series("M"))
+    try:
+        for row in sdmx_rows(body):
+            area, ind = row.get("COUNTRY"), row.get("INDICATOR")
+            if area not in feat or row.get("COUNTERPART_COUNTRY") != "G001" or row.get("FREQUENCY") != "M":
+                continue
+            per = str(row.get("TIME_PERIOD") or "")
+            if len(per) != 8 or per[4:6] != "-M":
+                continue
+            lv[(area, ind)].put(per[:4] + "-" + per[6:8], fnum(row.get("OBS_VALUE")))
+    except Exception as e:  # noqa: BLE001
+        status["imf_trade"] = {"ok": False, "error": "unreadable IMF answer: " + str(e)[:80]}
+        return
+    got = defaultdict(list)
+    for (area, ind), level in lv.items():
+        name = {"XG_FOB_USD": "exports_yoy", "MG_CIF_USD": "imports_yoy"}.get(ind)
+        if name is None or (name in feat[area] and len(feat[area][name])) or len(level) < 36:
+            continue
+        s = level.yoy()
+        if len(s) < 24:
+            continue
+        s.src_override = "IMF IMTS " + ind + " (world total, US$)"
+        feat[area][name] = s
+        got[name].append(area)
+    status["imf_trade"] = {"ok": True, "source": src, "features": {k: sorted(v) for k, v in got.items()}}
+    log(f"IMF IMTS: {dict(got)}")
 
 
 def bcrp_columns(body):
@@ -1001,6 +1044,7 @@ def compile_features(now):
     load_eurostat(feat, status)
     load_fleet_unemployment(feat, status)
     load_bcrp_peru(feat, status)
+    load_imf_trade(feat, status)
     load_fleet_feeds(feat, status, fleet_context)
 
     countries = {}

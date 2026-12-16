@@ -46,7 +46,7 @@ def main():
                 raise RuntimeError(fn + " failed")
         man = read(s3, "data/cycle/features-manifest.json")
         r.log("features %s generated %s countries %s" % (man.get("version"), man.get("generated_at"), man.get("n_countries")))
-        for k in ("bcrp_peru", "fleet_unemployment", "oecd_kei", "lane_BCRP_PE"):
+        for k in ("bcrp_peru", "imf_trade", "fleet_unemployment", "oecd_kei", "lane_BCRP_PE", "lane_IMF_IMTS"):
             if k in (man.get("sources") or {}):
                 r.log("  source %s: %s" % (k, json.dumps(man["sources"][k])[:400]))
         cov = man.get("coverage") or {}
@@ -63,8 +63,9 @@ def main():
                          ",".join(sorted((comp.get("pillars") or {}).keys())), comp.get("as_of"),
                          row.get("cli_change_12m"), row.get("source"), c.get("fresh_features"),
                          json.dumps(c.get("features"))[:220]])
-        r.table(["iso", "phase", "cli", "trend", "basis", "pillars", "as_of", "chg_12m", "equity source", "fresh feats",
-                 "features (latest, months old)"], rows)
+        r.log("iso | phase | cli | trend | basis | pillars | as_of | chg_12m | equity source | fresh feats | features")
+        for x in rows:
+            r.log("  " + " | ".join(str(v) for v in x))
         n12 = sum(1 for v in bc.values() if isinstance(v, dict) and v.get("cli_change_12m") is not None)
         r.log("rows with a one-year change: %d of %d" % (n12, len(bc)))
         rec = read(s3, "data/global-recession.json")
