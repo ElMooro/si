@@ -6259,6 +6259,20 @@
    "sha256": "fb9417d3f8da22f859222d7ebbb4997971b4e7357db4ed93bf5792d28677cc72",
    "status": "success"
   },
+  "aws/ops/pending/ops_8101_rs_line_study_bars.py": {
+   "commit": "792c901ad6c73503b377fa09fc5b7e308882b504",
+   "recorded_at": "2026-12-16T04:08:01Z",
+   "run_id": "49714208409",
+   "sha256": "f33a5eacda58327b048d05b5fad17d0ea4b25490321a96526d8ef322bc5a0351",
+   "status": "success"
+  },
+  "aws/ops/pending/ops_8120_turn_indicator_inputs.py": {
+   "commit": "792c901ad6c73503b377fa09fc5b7e308882b504",
+   "recorded_at": "2026-12-16T04:05:21Z",
+   "run_id": "49714208409",
+   "sha256": "ab6bf7d543e4c6bd1580a702394922a83d36cb3329e5d43e13bcec44650c7a74",
+   "status": "success"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",

@@ -1,0 +1,133 @@
+# RS Line study - daily bars
+
+**Status:** success  
+**Duration:** 159.7s  
+**Finished:** 2026-12-16T04:08:01+00:00  
+
+## Data
+
+| bytes | symbols |
+|---|---|
+| 8313913 | 109 |
+
+## Log
+- `04:05:21` ^GSPC: 9307 bars 1990-01-02..2026-12-15 via proxy:yahoo
+- `04:05:22` ^NDX: 9307 bars 1990-01-02..2026-12-15 via proxy:yahoo
+- `04:05:23` ^IXIC: 9307 bars 1990-01-02..2026-12-15 via proxy:yahoo
+- `04:05:23` ^DJI: 8801 bars 1992-01-02..2026-12-15 via proxy:yahoo
+- `04:05:24` ^RUT: 9307 bars 1990-01-02..2026-12-15 via proxy:yahoo
+- `04:05:25` ^NYA: 9307 bars 1990-01-02..2026-12-15 via proxy:yahoo
+- `04:05:25` ^DJT: 8801 bars 1992-01-02..2026-12-15 via proxy:yahoo
+- `04:05:26` ^DJU: 8801 bars 1992-01-02..2026-12-15 via proxy:yahoo
+- `04:05:27` ^MID: 9307 bars 1990-01-02..2026-12-15 via proxy:yahoo
+- `04:05:27` ^SP600: 9307 bars 1990-01-02..2026-12-15 via proxy:yahoo
+- `04:05:28` ^SPXEW: 5021 bars 2006-12-08..2026-12-15 via proxy:yahoo
+- `04:05:28` ^SP500EW: 5021 bars 2006-12-08..2026-12-15 via proxy:yahoo
+- `04:05:29` ^SOX: 8210 bars 1994-05-04..2026-12-15 via proxy:yahoo
+- `04:05:30` ^XAU: 9307 bars 1990-01-02..2026-12-15 via proxy:yahoo
+- `04:05:31` ^BKX: 8511 bars 1993-02-22..2026-12-15 via proxy:yahoo
+- `04:05:31` ^VIX: 9310 bars 1990-01-02..2026-12-15 via proxy:yahoo
+- `04:05:32` ^W5000: 9207 bars 1990-01-02..2026-12-14 via proxy:yahoo
+- `04:05:33` ^SP500-45: no usable history (yahoo 429 (proxy: proxy:yahoo))
+- `04:05:33` ^SP500-40: no usable history (yahoo 429 (proxy: proxy:yahoo))
+- `04:05:33` ^SP500-25: no usable history (yahoo 429 (proxy: proxy:yahoo))
+- `04:05:33` ^SP500-30: no usable history (yahoo 429 (proxy: proxy:yahoo))
+- `04:05:34` ^SP500-55: no usable history (yahoo 429 (proxy: proxy:yahoo))
+- `04:05:34` ^SP500-20: no usable history (yahoo 429 (proxy: proxy:yahoo))
+- `04:05:34` ^SP500-35: no usable history (yahoo 429 (proxy: proxy:yahoo))
+- `04:05:34` ^SP500-10: no usable history (yahoo 429 (proxy: proxy:yahoo))
+- `04:05:35` ^SP500-15: no usable history (yahoo 429 (proxy: proxy:yahoo))
+- `04:05:35` ^SP500-50: no usable history (yahoo 429 (proxy: proxy:yahoo))
+- `04:05:35` SPY: 8528 bars 1993-01-29..2026-12-15 via proxy:warehouse
+- `04:05:36` RSP: 5945 bars 2003-05-01..2026-12-15 via proxy:warehouse
+- `04:05:37` QQQ: 6986 bars 1999-03-10..2026-12-15 via proxy:warehouse
+- `04:05:39` IWM: 6678 bars 2000-05-26..2026-12-15 via proxy:warehouse
+- `04:05:40` MDY: 7957 bars 1995-05-04..2026-12-15 via proxy:warehouse
+- `04:05:42` DIA: 7272 bars 1998-01-20..2026-12-15 via proxy:warehouse
+- `04:05:43` XLB: 7038 bars 1998-12-22..2026-12-15 via proxy:warehouse
+- `04:05:45` XLE: 7038 bars 1998-12-22..2026-12-15 via proxy:warehouse
+- `04:05:46` XLF: 7038 bars 1998-12-22..2026-12-15 via proxy:warehouse
+- `04:05:48` XLI: 7038 bars 1998-12-22..2026-12-15 via proxy:warehouse
+- `04:05:49` XLK: 7038 bars 1998-12-22..2026-12-15 via proxy:warehouse
+- `04:05:51` XLP: 7038 bars 1998-12-22..2026-12-15 via proxy:warehouse
+- `04:05:52` XLU: 7038 bars 1998-12-22..2026-12-15 via proxy:warehouse
+- `04:05:54` XLV: 7038 bars 1998-12-22..2026-12-15 via proxy:warehouse
+- `04:05:55` XLY: 7038 bars 1998-12-22..2026-12-15 via proxy:warehouse
+- `04:05:56` XLC: 2135 bars 2018-06-19..2026-12-15 via proxy:warehouse
+- `04:05:58` XLRE: 2813 bars 2015-10-08..2026-12-15 via proxy:warehouse
+- `04:05:59` SMH: 6673 bars 2000-06-05..2026-12-15 via proxy:warehouse
+- `04:06:01` IYT: 5775 bars 2004-01-02..2026-12-15 via proxy:warehouse
+- `04:06:02` KRE: 5153 bars 2006-06-22..2026-12-15 via proxy:warehouse
+- `04:06:03` XHB: 5248 bars 2006-02-06..2026-12-15 via proxy:warehouse
+- `04:06:04` HYG: 4953 bars 2007-04-11..2026-12-15 via proxy:warehouse
+- `04:06:05` LQD: 6135 bars 2002-07-30..2026-12-15 via proxy:warehouse
+- `04:06:07` TLT: 6135 bars 2002-07-30..2026-12-15 via proxy:warehouse
+- `04:06:08` IEF: 6135 bars 2002-07-30..2026-12-15 via proxy:warehouse
+- `04:06:10` GLD: 5553 bars 2004-11-18..2026-12-15 via proxy:warehouse
+- `04:06:11` SPHB: 3927 bars 2011-05-05..2026-12-15 via proxy:warehouse
+- `04:06:13` SPLV: 3927 bars 2011-05-05..2026-12-15 via proxy:warehouse
+- `04:06:14` MTUM: 3437 bars 2013-04-18..2026-12-15 via proxy:warehouse
+- `04:06:15` AAPL: 9356 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:17` MSFT: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:19` NVDA: 7136 bars 1999-01-22..2026-12-15 via proxy:warehouse
+- `04:06:20` AMZN: 7443 bars 1997-05-15..2026-12-15 via proxy:warehouse
+- `04:06:22` GOOGL: 5617 bars 2004-08-19..2026-12-15 via proxy:warehouse
+- `04:06:23` META: 3665 bars 2012-05-18..2026-12-15 via proxy:warehouse
+- `04:06:24` AVGO: 4367 bars 2009-08-06..2026-12-15 via proxy:warehouse
+- `04:06:25` TSLA: 4142 bars 2010-06-29..2026-12-15 via proxy:warehouse
+- `04:06:27` BRK-B: 7699 bars 1996-05-09..2026-12-14 via proxy:yahoo
+- `04:06:28` JPM: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:30` LLY: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:31` V: 4716 bars 2008-03-19..2026-12-15 via proxy:warehouse
+- `04:06:33` XOM: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:35` WMT: 9306 bars 1990-01-02..2026-12-14 via proxy:yahoo
+- `04:06:37` UNH: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:38` MA: 5172 bars 2006-05-25..2026-12-15 via proxy:warehouse
+- `04:06:40` PG: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:42` JNJ: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:43` HD: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:45` COST: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:47` ORCL: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:48` NFLX: 6180 bars 2002-05-23..2026-12-15 via proxy:warehouse
+- `04:06:49` CRM: 5657 bars 2004-06-23..2026-12-15 via proxy:warehouse
+- `04:06:51` AMD: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:53` ADBE: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:55` CSCO: 9273 bars 1990-02-16..2026-12-14 via proxy:yahoo
+- `04:06:56` INTC: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:06:58` QCOM: 8813 bars 1991-12-13..2026-12-15 via proxy:warehouse
+- `04:06:59` TXN: 9306 bars 1990-01-02..2026-12-14 via proxy:yahoo
+- `04:07:01` MU: 9306 bars 1990-01-02..2026-12-14 via proxy:yahoo
+- `04:07:03` IBM: 9306 bars 1990-01-02..2026-12-14 via proxy:yahoo
+- `04:07:05` KO: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:07` PEP: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:08` MRK: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:10` PFE: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:11` ABT: 9306 bars 1990-01-02..2026-12-14 via proxy:yahoo
+- `04:07:13` AMGN: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:15` GE: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:17` CAT: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:19` BA: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:20` C: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:23` BAC: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:25` WFC: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:26` GS: 6947 bars 1999-05-04..2026-12-14 via proxy:yahoo
+- `04:07:28` AIG: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:30` CVX: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:32` DIS: 9306 bars 1990-01-02..2026-12-14 via proxy:yahoo
+- `04:07:33` MCD: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:35` NKE: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:37` SBUX: 8677 bars 1992-06-26..2026-12-14 via proxy:yahoo
+- `04:07:38` EMC: 900 bars 2023-05-15..2026-12-14 via proxy:yahoo
+- `04:07:40` HPQ: 9306 bars 1990-01-02..2026-12-14 via proxy:yahoo
+- `04:07:41` DELL: 2597 bars 2016-08-17..2026-12-15 via proxy:warehouse
+- `04:07:42` EBAY: 7100 bars 1998-09-24..2026-12-15 via proxy:warehouse
+- `04:07:44` BKNG: 6970 bars 1999-03-31..2026-12-14 via proxy:yahoo
+- `04:07:45` ISRG: 6664 bars 2000-06-16..2026-12-15 via proxy:warehouse
+- `04:07:47` AMAT: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:49` LRCX: 9306 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:50` KLAC: 9306 bars 1990-01-02..2026-12-14 via proxy:yahoo
+- `04:07:52` GILD: 8787 bars 1992-01-22..2026-12-15 via proxy:warehouse
+- `04:07:53` CMCSA: 9306 bars 1990-01-02..2026-12-14 via proxy:yahoo
+- `04:07:55` T: 9307 bars 1990-01-02..2026-12-15 via proxy:warehouse
+- `04:07:56` VZ: 9306 bars 1990-01-02..2026-12-14 via proxy:yahoo
+- `04:08:01` ✅ bars written for 109 symbols
