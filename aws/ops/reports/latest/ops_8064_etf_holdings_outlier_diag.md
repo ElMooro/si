@@ -1,0 +1,216 @@
+## POOL
+
+**Status:** success  
+**Duration:** 5.9s  
+**Finished:** 2026-12-16T01:16:54+00:00  
+
+## Log
+- `01:16:49` POOL: funds 147 val 1310483634 sh 6200573 net -38846890456 a_net -27056967028
+- `01:16:49`   fund AOR: ["AOR", "iShares Core 60/40 Balanced Allocation ETF", "iShares", false, 0.0041, 924, 196059, "cut", -6164929712, null, "2026-12-14"]
+- `01:16:49`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 2.291545 n 9588 kinds {'cut': 575, 'added': 576, 'new': 3, 'closed': 8434} bought 688691703 sold -7520574983
+- `01:16:49`     change ["POOL", "POOL", 924.0, 12679400.0, -12678476.0, -29054494.0758, -6164929712, 0.0041, null, "cut"]
+- `01:16:49`     change ["FIVE", "FIVE BELOW", 1416.0, 1023928.0, -1022512.0, -2344961.2828, -451648486, 0.0058, null, "cut"]
+- `01:16:49`     change ["GOOG", "ALPHABET CLASS C", 121118.0, 119881.0, 1237.0, -153594.7289, -40671848, 0.6784, null, "cut"]
+- `01:16:49`     change [null, "TAIWAN SEMICONDUCTOR MANUFACTURING (2330) (2330)", 603796.0, 3071.0, 600725.0, 596758.6647, 36217280, 0.7751, null, "added"]
+- `01:16:49`     lines file as_of 2026-12-11 prev 2026-12-10: [["POOL", "POOL", 0.004147, 924.0, 196058.63, "US stocks", 1, "POOL"]]; prev q 12679400.0
+- `01:16:49`     lines file first rows: [["AAPL", "APPLE", 2.663956, 371879.0, 125936695, "US stocks", 1, "AAPL"], ["MSFT", "MICROSOFT", 1.76072, 189213.0, 83236832, "US stocks", 1, "MSFT"], ["NVDA", "NVIDIA", 1.663505, 616648.0, 78641075, "US stocks", 1, "NVDA"]]
+- `01:16:49`     history: [('2026-12-10', [12679400.0, None, None, 1], 9639), ('2026-12-11', [924.0, 0.0041, 196059, 1], 1156)]
+- `01:16:49`   fund AOA: ["AOA", "iShares Core 80/20 Aggressive Allocation ETF", "iShares", false, 0.0056, 938, 198921, "cut", -2824815596, null, "2026-12-14"]
+- `01:16:49`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 1.050616 n 9531 kinds {'cut': 662, 'new': 5, 'added': 688, 'closed': 8176} bought 1064816930 sold -3079170538
+- `01:16:49`     change ["POOL", "POOL", 938.0, 12679400.0, -12678462.0, -13320247.8843, -2824815596, 0.0056, null, "cut"]
+- `01:16:49`     change ["FIVE", "FIVE BELOW", 1437.0, 1023928.0, -1022491.0, -1074318.5736, -206889684, 0.0078, null, "cut"]
+- `01:16:49`     change ["MSFT", "MICROSOFT", 191985.0, 0.0, 191985.0, 191985.0, 84456066, 2.38, null, "new"]
+- `01:16:49`     change ["AVGO", "BROADCOM INC", 123005.0, 73.0, 122932.0, 122928.305, 43123424, 1.216, null, "added"]
+- `01:16:49`     lines file as_of 2026-12-11 prev 2026-12-10: [["POOL", "POOL", 0.005606, 938.0, 198920.87, "US stocks", 1, "POOL"]]; prev q 12679400.0
+- `01:16:49`     lines file first rows: [["AAPL", "APPLE", 3.600849, 377326.0, 127781386, "US stocks", 1, "AAPL"], ["MSFT", "MICROSOFT", 2.379952, 191985.0, 84456066, "US stocks", 1, "MSFT"], ["NVDA", "NVIDIA", 2.248547, 625680.0, 79792991, "US stocks", 1, "NVDA"]]
+- `01:16:49`     history: [('2026-12-10', [12679400.0, None, None, 1], 9639), ('2026-12-11', [938.0, 0.0056, 198921, 1], 1416)]
+- `01:16:49`   fund IRTR: ["IRTR", "iShares LifePath Retirement ETF", "iShares", true, 0.0026, 7, 1552, "cut", -2811202562, null, "2026-12-14"]
+- `01:16:50`     page as_of 2026-12-10 source iShares fund download since 2026-12-09 scale 1.0 n 7889 kinds {'cut': 277, 'added': 386, 'new': 46, 'closed': 7180} bought 4870772 sold -3012452357
+- `01:16:50`     change ["POOL", "POOL", 7.0, 12679400.0, -12679393.0, -12679393.0, -2811202562, 0.0026, null, "cut"]
+- `01:16:50`     change ["FIVE", "FIVE BELOW", 11.0, 1023928.0, -1023917.0, -1023917.0, -200501565, 0.0037, null, "cut"]
+- `01:16:50`     change [null, "HERMES INTERNATIONAL (RMS) (RMS)", 6.0, 372.0, -366.0, -366.0, -500139, 0.0139, null, "cut"]
+- `01:16:50`     change [null, "TAIWAN SEMICONDUCTOR MANUFACTURING (2330) (2330)", 4330.0, 24.0, 4306.0, 4306.0, 275012, 0.4699, null, "added"]
+- `01:16:50`     lines file as_of 2026-12-10 prev 2026-12-09: [["POOL", "POOL", 0.002637, 7.0, 1552.01, "US stocks", 1, "POOL"]]; prev q 12679400.0
+- `01:16:50`     lines file first rows: [["AAPL", "APPLE", 1.720415, 2966.0, 1012590, "US stocks", 1, "AAPL"], [null, "TREASURY NOTE (TNOTE)", 1.152254, 7964.0, 678185.65, "Treasuries", 0, "TNOTE"], ["MSFT", "MICROSOFT", 1.143413, 1524.0, 672982.15, "US stocks", 1, "MSFT"]]
+- `01:16:50`     history: [('2026-12-09', [12679400.0, None, None, 1], 8570), ('2026-12-10', [7.0, 0.0026, 1552, 1], 1075)]
+## FIVE
+
+- `01:16:50` FIVE: funds 191 val 1792281396 sh 8833287 net -3041307216 a_net -1966525702
+- `01:16:50`   fund AOR: ["AOR", "iShares Core 60/40 Balanced Allocation ETF", "iShares", false, 0.0058, 1416, 272727, "cut", -451648486, null, "2026-12-14"]
+- `01:16:50`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 2.291545 n 9588 kinds {'cut': 575, 'added': 576, 'new': 3, 'closed': 8434} bought 688691703 sold -7520574983
+- `01:16:50`     change ["POOL", "POOL", 924.0, 12679400.0, -12678476.0, -29054494.0758, -6164929712, 0.0041, null, "cut"]
+- `01:16:50`     change ["FIVE", "FIVE BELOW", 1416.0, 1023928.0, -1022512.0, -2344961.2828, -451648486, 0.0058, null, "cut"]
+- `01:16:50`     change ["GOOG", "ALPHABET CLASS C", 121118.0, 119881.0, 1237.0, -153594.7289, -40671848, 0.6784, null, "cut"]
+- `01:16:50`     change [null, "TAIWAN SEMICONDUCTOR MANUFACTURING (2330) (2330)", 603796.0, 3071.0, 600725.0, 596758.6647, 36217280, 0.7751, null, "added"]
+- `01:16:50`     lines file as_of 2026-12-11 prev 2026-12-10: [["FIVE", "FIVE BELOW", 0.005769, 1416.0, 272727.01, "US stocks", 1, "FIVE"]]; prev q 1023928.0
+- `01:16:50`     lines file first rows: [["AAPL", "APPLE", 2.663956, 371879.0, 125936695, "US stocks", 1, "AAPL"], ["MSFT", "MICROSOFT", 1.76072, 189213.0, 83236832, "US stocks", 1, "MSFT"], ["NVDA", "NVIDIA", 1.663505, 616648.0, 78641075, "US stocks", 1, "NVDA"]]
+- `01:16:50`     history: [('2026-12-10', [1023928.0, None, None, 1], 9639), ('2026-12-11', [1416.0, 0.0058, 272727, 1], 1156)]
+- `01:16:50`   fund AOK: ["AOK", "iShares Core 30/70 Conservative Allocation ETF", "iShares", false, 0.0028, 148, 28580, "cut", -211006632, null, "2026-12-14"]
+- `01:16:50`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 1.067296 n 9543 kinds {'cut': 347, 'added': 345, 'new': 3, 'closed': 8848} bought 51333219 sold -226090708
+- `01:16:50`     change ["FIVE", "FIVE BELOW", 148.0, 1023928.0, -1023780.0, -1092686.5462, -211006632, 0.0028, null, "cut"]
+- `01:16:50`     change [null, "HERMES INTERNATIONAL (RMS) (RMS)", 102.0, 5804.0, -5702.0, -6092.5876, -8120045, 0.0135, null, "cut"]
+- `01:16:50`     change [null, "TAIWAN SEMICONDUCTOR MANUFACTURING (2330) (2330)", 63266.0, 314.0, 62952.0, 62930.869, 3819281, 0.38, null, "added"]
+- `01:16:50`     change ["MU", "MICRON TECHNOLOGY", 3016.0, 151.0, 2865.0, 2854.8383, 2160235, 0.2259, null, "added"]
+- `01:16:50`     lines file as_of 2026-12-11 prev 2026-12-10: [["FIVE", "FIVE BELOW", 0.002829, 148.0, 28579.69, "US stocks", 1, "FIVE"]]; prev q 1023928.0
+- `01:16:50`     lines file first rows: [[null, "BLK Liquidity Temp Cash Inst #21 (TMCXX)", 2.422742, 24479632, 24479632, "Cash", 0, "TMCXX"], ["AAPL", "APPLE", 1.306139, 38970.0, 13197360, "US stocks", 1, "AAPL"], ["MSFT", "MICROSOFT", 0.863282, 19828.0, 8722687, "US stocks", 1, "MSFT"]]
+- `01:16:50`     history: [('2026-12-10', [1023928.0, None, None, 1], 9639), ('2026-12-11', [148.0, 0.0028, 28580, 1], 741)]
+- `01:16:50`   fund AOA: ["AOA", "iShares Core 80/20 Aggressive Allocation ETF", "iShares", false, 0.0078, 1437, 276734, "cut", -206889684, null, "2026-12-14"]
+- `01:16:50`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 1.050616 n 9531 kinds {'cut': 662, 'new': 5, 'added': 688, 'closed': 8176} bought 1064816930 sold -3079170538
+- `01:16:50`     change ["POOL", "POOL", 938.0, 12679400.0, -12678462.0, -13320247.8843, -2824815596, 0.0056, null, "cut"]
+- `01:16:50`     change ["FIVE", "FIVE BELOW", 1437.0, 1023928.0, -1022491.0, -1074318.5736, -206889684, 0.0078, null, "cut"]
+- `01:16:50`     change ["MSFT", "MICROSOFT", 191985.0, 0.0, 191985.0, 191985.0, 84456066, 2.38, null, "new"]
+- `01:16:50`     change ["AVGO", "BROADCOM INC", 123005.0, 73.0, 122932.0, 122928.305, 43123424, 1.216, null, "added"]
+- `01:16:51`     lines file as_of 2026-12-11 prev 2026-12-10: [["FIVE", "FIVE BELOW", 0.007798, 1437.0, 276733.58, "US stocks", 1, "FIVE"]]; prev q 1023928.0
+- `01:16:51`     lines file first rows: [["AAPL", "APPLE", 3.600849, 377326.0, 127781386, "US stocks", 1, "AAPL"], ["MSFT", "MICROSOFT", 2.379952, 191985.0, 84456066, "US stocks", 1, "MSFT"], ["NVDA", "NVIDIA", 2.248547, 625680.0, 79792991, "US stocks", 1, "NVDA"]]
+- `01:16:51`     history: [('2026-12-10', [1023928.0, None, None, 1], 9639), ('2026-12-11', [1437.0, 0.0078, 276734, 1], 1416)]
+## JPM
+
+- `01:16:51` JPM: funds 498 val 95731755601 sh 316940126 net 1605329441 a_net None
+- `01:16:51`   fund IVW: ["IVW", "iShares S&P 500 Growth ETF", "iShares", false, 1.7248, 3885093, 1176794670, "added", 1176791639, null, "2026-12-14"]
+- `01:16:51`     page as_of 2026-12-11 source iShares fund download since 2026-12-09 scale 1.000807 n 5 kinds {'added': 1, 'closed': 4} bought 1176791639 sold 0
+- `01:16:51`     change ["JPM", "JPMORGAN CHASE & CO", 3885093, 10.0, 3885083.0, 3885082.9919, 1176791639, 1.7248, null, "added"]
+- `01:16:51`     change [null, "USD CASH (USD) (USD)", 0.0, 53967423.0, -53967423.0, -54010961.4193, null, 0.0, null, "closed"]
+- `01:16:51`     change [null, "BLK CSH FND TREASURY SL AGENCY (XTSLA) (XTSLA)", 0.0, 8467866.0, -8467866.0, -8474697.4824, null, 0.0, null, "closed"]
+- `01:16:51`     change [null, "CASH COLLATERAL MSFUT USD (MSFUT) (MSFUT)", 0.0, 6158340.0, -6158340.0, -6163308.2637, null, 0.0, null, "closed"]
+- `01:16:51`     lines file as_of 2026-12-11 prev 2026-12-09: [["JPM", "JPMORGAN CHASE & CO", 1.72475, 3885093, 1176794670, "US stocks", 1, "JPM"], [null, "CASH COLLATERAL USD JPM (JPM)", 0.0, 10.0, 10.01, "Cash", 0, "JPM"]]; prev q 10.0
+- `01:16:51`     lines file first rows: [["MSFT", "MICROSOFT", 10.29023, 15960138, 7021024308, "US stocks", 1, "MSFT"], ["NVDA", "NVIDIA", 9.72209, 52014274, 6633380363, "US stocks", 1, "NVDA"], ["AAPL", "APPLE", 7.78454, 15684016, 5311392018, "US stocks", 1, "AAPL"]]
+- `01:16:51`     history: [('2026-12-09', [10.0, None, None, 1], 158), ('2026-12-11', [3885093, 1.7248, 1176794670, 1], 154)]
+- `01:16:51`   fund IVE: ["IVE", "iShares S&P 500 Value ETF", "iShares", false, 0.8794, 1405980, 425871342, "added", 425868313, null, "2026-12-14"]
+- `01:16:51`     page as_of 2026-12-11 source iShares fund download since 2026-12-09 scale 1.0 n 6 kinds {'added': 1, 'closed': 5} bought 425868313 sold 0
+- `01:16:51`     change ["JPM", "JPMORGAN CHASE & CO", 1405980, 10.0, 1405970.0, 1405970.0, 425868313, 0.8794, null, "added"]
+- `01:16:51`     change [null, "USD CASH (USD) (USD)", 0.0, 79556110.0, -79556110.0, -79556110.0, null, 0.0, null, "closed"]
+- `01:16:51`     change [null, "BLK CSH FND TREASURY SL AGENCY (XTSLA) (XTSLA)", 0.0, 72748815.0, -72748815.0, -72748815.0, null, 0.0, null, "closed"]
+- `01:16:51`     change [null, "CASH COLLATERAL MSFUT USD (MSFUT) (MSFUT)", 0.0, 11212360.0, -11212360.0, -11212360.0, null, 0.0, null, "closed"]
+- `01:16:51`     lines file as_of 2026-12-11 prev 2026-12-09: [["JPM", "JPMORGAN CHASE & CO", 0.87944, 1405980, 425871342, "US stocks", 1, "JPM"], [null, "CASH COLLATERAL USD JPM (JPM)", 0.0, 10.0, 10.01, "Cash", 0, "JPM"]]; prev q 10.0
+- `01:16:51`     lines file first rows: [["AAPL", "APPLE", 8.43471, 12061245, 4084540619, "US stocks", 1, "AAPL"], ["AMZN", "AMAZON.COM INC", 3.97424, 7625264, 1924540381, "US stocks", 1, "AMZN"], ["XOM", "EXXONMOBIL HOLDINGS CORP", 2.1409, 6796516, 1036740551, "US stocks", 1, "XOM"]]
+- `01:16:51`     history: [('2026-12-09', [10.0, None, None, 1], 439), ('2026-12-11', [1405980, 0.8794, 425871342, 1], 434)]
+- `01:16:51`   fund IYF: ["IYF", "iShares U.S. Financials ETF", "iShares", false, 10.0949, 1158263, 350837863, "added", 5213728, null, "2026-12-14"]
+- `01:16:51`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 0.998514 n 79 kinds {'added': 17, 'new': 1, 'cut': 56, 'closed': 5} bought 25136627 sold -19134366
+- `01:16:51`     change [null, "BERKSHIRE HATHAWAY INC CLASS B", 787021.0, 778786.0, 8235.0, 9391.9894, 5266276, 12.6977, null, "added"]
+- `01:16:51`     change ["JPM", "JPMORGAN CHASE & CO", 1158263, 1142748.0, 15515.0, 17212.7031, 5213728, 10.0949, null, "added"]
+- `01:16:51`     change ["UMBF", "UMB FINANCIAL", 41537.0, null, 41537.0, 41537.0, 4842799, 0.1393, null, "new"]
+- `01:16:51`     change ["BAC", "BANK OF AMERICA", 3422016, 3370055.0, 51961.0, 56967.6617, 2582344, 4.4634, null, "added"]
+- `01:16:51`     lines file as_of 2026-12-11 prev 2026-12-10: [["JPM", "JPMORGAN CHASE & CO", 10.09488, 1158263, 350837863, "US stocks", 1, "JPM"]]; prev q 1142748.0
+- `01:16:51`     lines file first rows: [[null, "BERKSHIRE HATHAWAY INC CLASS B", 12.69775, 787021.0, 441298415, "Foreign stocks", 0, "BERKSHIRE HATHAWAY INC CLASS B"], ["JPM", "JPMORGAN CHASE & CO", 10.09488, 1158263, 350837863, "US stocks", 1, "JPM"], ["BAC", "BANK OF AMERICA", 4.46336, 3422016, 155119985, "US stocks", 1, "BAC"]]
+- `01:16:51`     history: [('2026-12-10', [1142748.0, None, None, 1], 147), ('2026-12-11', [1158263, 10.0949, 350837863, 1], 143)]
+## SPCX
+
+- `01:16:51` SPCX: funds 349 val 28788317884 sh 198028462 net 531971032 a_net None
+- `01:16:51`   fund IWB: ["IWB", "iShares Russell 1000 ETF", "iShares", false, 0.629, 2024323, 293040997, "added", 230402104, null, "2026-12-14"]
+- `01:16:51`     page as_of 2026-12-11 source iShares fund download since 2026-12-09 scale 0.991207 n 857 kinds {'added': 457, 'new': 22, 'cut': 363, 'closed': 15} bought 748931281 sold -182814794
+- `01:16:51`     change ["SPCX", "SPACE EXPLORATION TECHNOLOGIES COR", 2024323, 436547.0, 1587776.0, 1591614.4255, 230402104, 0.629, null, "added"]
+- `01:16:51`     change ["SHOP", "SHOPIFY SUBORDINATE VOTING CLASS A", 768949.0, null, 768949.0, 768949.0, 124016095, 0.2662, null, "new"]
+- `01:16:51`     change ["ANT", "ANTHROPIC CLASS A", 693411.0, null, 693411.0, 693411.0, 84346514, 0.181, null, "new"]
+- `01:16:51`     change ["WCN", "WASTE CONNECTIONS", 172119.0, null, 172119.0, 172119.0, 30282617, 0.065, null, "new"]
+- `01:16:52`     lines file as_of 2026-12-11 prev 2026-12-09: [["SPCX", "SPACE EXPLORATION TECHNOLOGIES COR", 0.62896, 2024323, 293040997, "US stocks", 1, "SPCX"]]; prev q 436547.0
+- `01:16:52`     lines file first rows: [["AAPL", "APPLE", 7.40625, 10189424, 3450648438, "US stocks", 1, "AAPL"], ["MSFT", "MICROSOFT", 4.94209, 5234183, 2302569444, "US stocks", 1, "MSFT"], ["NVDA", "NVIDIA", 4.50109, 16444001, 2097103448, "US stocks", 1, "NVDA"]]
+- `01:16:52`     history: [('2026-12-09', [436547.0, None, None, 1], 1025), ('2026-12-11', [2024323, 0.629, 293040997, 1], 1032)]
+- `01:16:52`   fund IWY: ["IWY", "iShares Russell Top 200 Growth ETF", "iShares", false, 1.145, 1062765, 153845861, "added", 113578550, null, "2026-12-14"]
+- `01:16:52`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 0.888812 n 51 kinds {'added': 17, 'new': 8, 'cut': 20, 'closed': 6} bought 1505788562 sold -15766600
+- `01:16:52`     change ["NVDA", "NVIDIA", 11633193, 10659785.0, 973408.0, 2158653.4177, 275293070, 11.0419, null, "added"]
+- `01:16:52`     change ["AAPL", "APPLE", 3910479, 3736253.0, 174226.0, 589654.3363, 199686441, 9.8563, null, "added"]
+- `01:16:52`     change ["GOOGL", "ALPHABET CLASS A", 2907392, 2716831.0, 190561.0, 492641.3415, 132446625, 5.8176, null, "added"]
+- `01:16:52`     change ["GOOG", "ALPHABET CLASS C", 2414659, 2216942.0, 197717.0, 444215.4375, 117628248, 4.7589, null, "added"]
+- `01:16:52`     lines file as_of 2026-12-11 prev 2026-12-10: [["SPCX", "SPACE EXPLORATION TECHNOLOGIES COR", 1.14503, 1062765, 153845861, "US stocks", 1, "SPCX"]]; prev q 312964.0
+- `01:16:52`     lines file first rows: [["NVDA", "NVIDIA", 11.04191, 11633193, 1483581103, "US stocks", 1, "NVDA"], ["AAPL", "APPLE", 9.8563, 3910479, 1324283713, "US stocks", 1, "AAPL"], ["MSFT", "MICROSOFT", 6.08881, 1859668, 818086550, "US stocks", 1, "MSFT"]]
+- `01:16:52`     history: [('2026-12-10', [312964.0, None, None, 1], 105), ('2026-12-11', [1062765, 1.145, 153845861, 1], 107)]
+- `01:16:52`   fund IWV: ["IWV", "iShares Russell 3000 ETF", "iShares", false, 0.6048, 820818, 118821614, "added", 93201538, null, "2026-12-14"]
+- `01:16:52`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 1.002045 n 482 kinds {'added': 35, 'new': 26, 'cut': 404, 'closed': 17} bought 247892582 sold -241191608
+- `01:16:52`     change ["SPCX", "SPACE EXPLORATION TECHNOLOGIES COR", 820818.0, 176622.0, 644196.0, 643834.8801, 93201538, 0.6048, null, "added"]
+- `01:16:52`     change ["SHOP", "SHOPIFY SUBORDINATE VOTING CLASS A", 311914.0, null, 311914.0, 311914.0, 50305490, 0.2561, null, "new"]
+- `01:16:52`     change ["ANT", "ANTHROPIC CLASS A", 280625.0, null, 280625.0, 280625.0, 34135225, 0.1738, null, "new"]
+- `01:16:52`     change ["AAPL", "APPLE", 4129969, 4166850.0, -36881.0, -45400.5064, -15374881, 7.1195, null, "cut"]
+- `01:16:52`     lines file as_of 2026-12-11 prev 2026-12-10: [["SPCX", "SPACE EXPLORATION TECHNOLOGIES COR", 0.60485, 820818.0, 118821614, "US stocks", 1, "SPCX"]]; prev q 176622.0
+- `01:16:52`     lines file first rows: [["AAPL", "APPLE", 7.11954, 4129969, 1398614002, "US stocks", 1, "AAPL"], ["MSFT", "MICROSOFT", 4.75237, 2122226, 933588440, "US stocks", 1, "MSFT"], ["NVDA", "NVIDIA", 4.32586, 6663558, 849803552, "US stocks", 1, "NVDA"]]
+- `01:16:52`     history: [('2026-12-10', [176622.0, None, None, 1], 2582), ('2026-12-11', [820818.0, 0.6048, 118821614, 1], 2591)]
+## HONA
+
+- `01:16:52` HONA: funds 300 val 8604800057 sh 53895108 net 508613679 a_net None
+- `01:16:52`   fund IWP: ["IWP", "iShares Russell Mid-Cap Growth ETF", "iShares", false, 1.5189, 1664631, 269686868, "new", 269686868, null, "2026-12-14"]
+- `01:16:52`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 1.073677 n 151 kinds {'cut': 85, 'new': 15, 'added': 35, 'closed': 16} bought 1013582749 sold -681820520
+- `01:16:52`     change ["NET", "CLOUDFLARE CLASS A", 22943.0, 1807513.0, -1784570.0, -1917742.4494, -593407005, 0.04, null, "cut"]
+- `01:16:52`     change ["HONA", "HONEYWELL AEROSPACE INC", 1664631, null, 1664631.0, 1664631, 269686868, 1.5189, null, "new"]
+- `01:16:52`     change ["CIEN", "CIENA", 854420.0, null, 854420.0, 854420.0, 207632604, 1.1694, null, "new"]
+- `01:16:52`     change ["GKOS", "GLAUKOS", 341605.0, null, 341605.0, 341605.0, 87399639, 0.4922, null, "new"]
+- `01:16:52`     lines file as_of 2026-12-11 prev 2026-12-10: [["HONA", "HONEYWELL AEROSPACE INC", 1.5189, 1664631, 269686868, "US stocks", 1, "HONA"]]; prev q None
+- `01:16:52`     lines file first rows: [["SPG", "SIMON PROPERTY GROUP REIT INC", 2.48968, 1940701, 442052874, "US stocks", 1, "SPG"], ["COR", "CENCORA", 2.26589, 1112236, 402318006, "US stocks", 1, "COR"], ["TRGP", "TARGA RESOURCES", 2.11116, 1288925, 374845168, "US stocks", 1, "TRGP"]]
+- `01:16:52`     history: [('2026-12-10', None, 276), ('2026-12-11', [1664631, 1.5189, 269686868, 1], 275)]
+- `01:16:52`   fund IWR: ["IWR", "iShares Russell Mid-Cap ETF", "iShares", false, 0.4001, 1402523, 227222751, "new", 227222751, null, "2026-12-14"]
+- `01:16:53`     page as_of 2026-12-11 source iShares fund download since 2026-12-09 scale 0.973886 n 481 kinds {'cut': 238, 'new': 24, 'added': 196, 'closed': 23} bought 2179171252 sold -807905528
+- `01:16:53`     change ["NET", "CLOUDFLARE CLASS A", 57884.0, 1448721.0, -1390837.0, -1353004.6305, -418660220, 0.0315, null, "cut"]
+- `01:16:53`     change ["HONA", "HONEYWELL AEROSPACE INC", 1402523, null, 1402523.0, 1402523, 227222751, 0.4001, null, "new"]
+- `01:16:53`     change ["AZO", "AUTOZONE", 71038.0, null, 71038.0, 71038.0, 224877182, 0.396, null, "new"]
+- `01:16:53`     change ["WCN", "WASTE CONNECTIONS", 1089046, null, 1089046.0, 1089046, 191606753, 0.3374, null, "new"]
+- `01:16:53`     lines file as_of 2026-12-11 prev 2026-12-09: [["HONA", "HONEYWELL AEROSPACE INC", 0.40014, 1402523, 227222751, "US stocks", 1, "HONA"]]; prev q None
+- `01:16:53`     lines file first rows: [["SPG", "SIMON PROPERTY GROUP REIT INC", 0.56659, 1412527, 321745400, "US stocks", 1, "SPG"], ["COR", "CENCORA", 0.51525, 808885.0, 292589882, "US stocks", 1, "COR"], ["URI", "UNITED RENTALS", 0.50699, 272413.0, 287902403, "US stocks", 1, "URI"]]
+- `01:16:53`     history: [('2026-12-09', None, 826), ('2026-12-11', [1402523, 0.4001, 227222751, 1], 827)]
+- `01:16:53`   fund IWS: ["IWS", "iShares Russell Mid-Cap Value ETF", "iShares", false, 0.0705, 63685, 10317607, "new", 10317607, null, "2026-12-14"]
+- `01:16:53`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 1.003372 n 308 kinds {'new': 15, 'cut': 147, 'added': 127, 'closed': 19} bought 488629632 sold -94451513
+- `01:16:53`     change ["AZO", "AUTOZONE", 20484.0, null, 20484.0, 20484.0, 64843946, 0.4431, null, "new"]
+- `01:16:53`     change ["TEVA", "TEVA PHARMACEUTICAL INDUSTRIES", 1712491, null, 1712491.0, 1712491, 63773165, 0.4358, null, "new"]
+- `01:16:53`     change ["WCN", "WASTE CONNECTIONS", 344563.0, null, 344563.0, 344563.0, 60622414, 0.4143, null, "new"]
+- `01:16:53`     change ["CARR", "CARRIER GLOBAL", 1133877, null, 1133877.0, 1133877, 56886609, 0.3887, null, "new"]
+- `01:16:53`     lines file as_of 2026-12-11 prev 2026-12-10: [["HONA", "HONEYWELL AEROSPACE INC", 0.0705, 63685.0, 10317607, "US stocks", 1, "HONA"]]; prev q None
+- `01:16:53`     lines file first rows: [["ALL", "ALLSTATE CORP", 0.63317, 369106.0, 92660370, "US stocks", 1, "ALL"], ["DLR", "DIGITAL REALTY TRUST REIT", 0.621, 558736.0, 90878410, "US stocks", 1, "DLR"], ["KMI", "KINDER MORGAN", 0.6078, 2866512, 88947867, "US stocks", 1, "KMI"]]
+- `01:16:53`     history: [('2026-12-10', None, 720), ('2026-12-11', [63685.0, 0.0705, 10317607, 1], 716)]
+## SMCI
+
+- `01:16:53` SMCI: funds 271 val 2481097893 sh 94329260 net -89594931 a_net -91980107
+- `01:16:53`   fund BAI: ["BAI", "iShares A.I. Innovation and Tech Active ETF", "iShares", true, -0.0017, -8528, -184034, "cut", -91980107, null, "2026-12-14"]
+- `01:16:53`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 0.994884 n 32 kinds {'cut': 12, 'new': 3, 'added': 12, 'closed': 5} bought 126514091 sold -210358877
+- `01:16:53`     change ["SMCI", "SUPER MICRO COMPUTER INC", -8528.0, 4275635.0, -4284163.0, -4262290.4092, -91980107, -0.0017, null, "cut"]
+- `01:16:53`     change ["CSCO", "CISCO SYSTEMS INC", 517569.0, null, 517569.0, 517569.0, 60855763, 0.5572, null, "new"]
+- `01:16:53`     change ["SNDK", "SANDISK", -688.0, 690482.0, -691170.0, -687637.7457, -58854995, -0.0005, null, "cut"]
+- `01:16:53`     change ["LSCC", "LATTICE SEMICONDUCTOR", 259799.0, null, 259799.0, 259799.0, 38717845, 0.3545, null, "new"]
+- `01:16:53`     lines file as_of 2026-12-11 prev 2026-12-10: [["SMCI", "SUPER MICRO COMPUTER INC", -0.00168, -8528.0, -184034.24, "US stocks", 1, "SMCI"]]; prev q 4275635.0
+- `01:16:53`     lines file first rows: [["AVGO", "BROADCOM INC", 6.81145, 2120846, 743992777, "US stocks", 1, "AVGO"], ["ANT", "ANTHROPIC CLASS A", 6.45822, 5799167, 705410674, "US stocks", 1, "ANT"], ["AMD", "ADVANCED MICRO DEVICES", 5.44069, 1413983, 594268775, "US stocks", 1, "AMD"]]
+- `01:16:53`     history: [('2026-12-10', [4275635.0, None, None, 1], 57), ('2026-12-11', [-8528.0, -0.0017, -184034, 1], 54)]
+- `01:16:53`   fund IWR: ["IWR", "iShares Russell Mid-Cap ETF", "iShares", false, 0.0956, 2516662, 54309566, "added", 1171630, null, "2026-12-14"]
+- `01:16:53`     page as_of 2026-12-11 source iShares fund download since 2026-12-09 scale 0.973886 n 481 kinds {'cut': 238, 'new': 24, 'added': 196, 'closed': 23} bought 2179171252 sold -807905528
+- `01:16:53`     change ["NET", "CLOUDFLARE CLASS A", 57884.0, 1448721.0, -1390837.0, -1353004.6305, -418660220, 0.0315, null, "cut"]
+- `01:16:53`     change ["HONA", "HONEYWELL AEROSPACE INC", 1402523, null, 1402523.0, 1402523, 227222751, 0.4001, null, "new"]
+- `01:16:53`     change ["AZO", "AUTOZONE", 71038.0, null, 71038.0, 71038.0, 224877182, 0.396, null, "new"]
+- `01:16:53`     change ["WCN", "WASTE CONNECTIONS", 1089046, null, 1089046.0, 1089046, 191606753, 0.3374, null, "new"]
+- `01:16:53`     lines file as_of 2026-12-11 prev 2026-12-09: [["SMCI", "SUPER MICRO COMPUTER INC", 0.09564, 2516662, 54309566, "US stocks", 1, "SMCI"]]; prev q 2528397.0
+- `01:16:53`     lines file first rows: [["SPG", "SIMON PROPERTY GROUP REIT INC", 0.56659, 1412527, 321745400, "US stocks", 1, "SPG"], ["COR", "CENCORA", 0.51525, 808885.0, 292589882, "US stocks", 1, "COR"], ["URI", "UNITED RENTALS", 0.50699, 272413.0, 287902403, "US stocks", 1, "URI"]]
+- `01:16:53`     history: [('2026-12-09', [2528397.0, None, None, 1], 826), ('2026-12-11', [2516662, 0.0956, 54309566, 1], 827)]
+- `01:16:53`   fund IYW: ["IYW", "iShares U.S. Technology ETF", "iShares", false, 0.0752, 742825, 16030164, "added", 1004405, null, "2026-12-14"]
+- `01:16:54`     page as_of 2026-12-11 source iShares fund download since 2026-12-09 scale 1.008585 n 143 kinds {'new': 6, 'added': 69, 'cut': 62, 'closed': 6} bought 634666313 sold -184400679
+- `01:16:54`     change ["SHOP", "SHOPIFY SUBORDINATE VOTING CLASS A", 1351089, null, 1351089.0, 1351089, 217903634, 1.0226, null, "new"]
+- `01:16:54`     change ["ANT", "ANTHROPIC CLASS A", 1224570, null, 1224570.0, 1224570, 148956695, 0.6991, null, "new"]
+- `01:16:54`     change ["MU", "MICRON TECHNOLOGY", 907521.0, 737106.0, 170415.0, 164086.9695, 124172814, 3.223, null, "added"]
+- `01:16:54`     change ["META", "META PLATFORMS CLASS A", 1158441, 1224817.0, -66376.0, -76891.0132, -52850269, 3.7368, null, "cut"]
+- `01:16:54`     lines file as_of 2026-12-11 prev 2026-12-09: [["SMCI", "SUPER MICRO COMPUTER INC", 0.07523, 742825.0, 16030164, "US stocks", 1, "SMCI"]]; prev q 690355.0
+- `01:16:54`     lines file first rows: [["AAPL", "APPLE", 19.11653, 12028264, 4073371604, "US stocks", 1, "AAPL"], ["MSFT", "MICROSOFT", 12.77861, 6189631, 2722880573, "US stocks", 1, "MSFT"], ["NVDA", "NVIDIA", 11.63632, 19442330, 2479480345, "US stocks", 1, "NVDA"]]
+- `01:16:54`     history: [('2026-12-09', [690355.0, None, None, 1], 153), ('2026-12-11', [742825.0, 0.0752, 16030164, 1], 153)]
+## SNDK
+
+- `01:16:54` SNDK: funds 453 val 11875975485 sh 138219841 net -72885580 a_net -58857387
+- `01:16:54`   fund BAI: ["BAI", "iShares A.I. Innovation and Tech Active ETF", "iShares", true, -0.0005, -688, -58886, "cut", -58854995, null, "2026-12-14"]
+- `01:16:54`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 0.994884 n 32 kinds {'cut': 12, 'new': 3, 'added': 12, 'closed': 5} bought 126514091 sold -210358877
+- `01:16:54`     change ["SMCI", "SUPER MICRO COMPUTER INC", -8528.0, 4275635.0, -4284163.0, -4262290.4092, -91980107, -0.0017, null, "cut"]
+- `01:16:54`     change ["CSCO", "CISCO SYSTEMS INC", 517569.0, null, 517569.0, 517569.0, 60855763, 0.5572, null, "new"]
+- `01:16:54`     change ["SNDK", "SANDISK", -688.0, 690482.0, -691170.0, -687637.7457, -58854995, -0.0005, null, "cut"]
+- `01:16:54`     change ["LSCC", "LATTICE SEMICONDUCTOR", 259799.0, null, 259799.0, 259799.0, 38717845, 0.3545, null, "new"]
+- `01:16:54`     lines file as_of 2026-12-11 prev 2026-12-10: [["SNDK", "SANDISK", -0.00054, -688.0, -58885.92, "US stocks", 1, "SNDK"]]; prev q 690482.0
+- `01:16:54`     lines file first rows: [["AVGO", "BROADCOM INC", 6.81145, 2120846, 743992777, "US stocks", 1, "AVGO"], ["ANT", "ANTHROPIC CLASS A", 6.45822, 5799167, 705410674, "US stocks", 1, "ANT"], ["AMD", "ADVANCED MICRO DEVICES", 5.44069, 1413983, 594268775, "US stocks", 1, "AMD"]]
+- `01:16:54`     history: [('2026-12-10', [690482.0, None, None, 1], 57), ('2026-12-11', [-688.0, -0.0005, -58886, 1], 54)]
+- `01:16:54`   fund IYW: ["IYW", "iShares U.S. Technology ETF", "iShares", false, 0.5622, 1399739, 119803661, "cut", -4908982, null, "2026-12-14"]
+- `01:16:54`     page as_of 2026-12-11 source iShares fund download since 2026-12-09 scale 1.008585 n 143 kinds {'new': 6, 'added': 69, 'cut': 62, 'closed': 6} bought 634666313 sold -184400679
+- `01:16:54`     change ["SHOP", "SHOPIFY SUBORDINATE VOTING CLASS A", 1351089, null, 1351089.0, 1351089, 217903634, 1.0226, null, "new"]
+- `01:16:54`     change ["ANT", "ANTHROPIC CLASS A", 1224570, null, 1224570.0, 1224570, 148956695, 0.6991, null, "new"]
+- `01:16:54`     change ["MU", "MICRON TECHNOLOGY", 907521.0, 737106.0, 170415.0, 164086.9695, 124172814, 3.223, null, "added"]
+- `01:16:54`     change ["META", "META PLATFORMS CLASS A", 1158441, 1224817.0, -66376.0, -76891.0132, -52850269, 3.7368, null, "cut"]
+- `01:16:54`     lines file as_of 2026-12-11 prev 2026-12-09: [["SNDK", "SANDISK", 0.56224, 1399739, 119803661, "US stocks", 1, "SNDK"]]; prev q 1444691.0
+- `01:16:54`     lines file first rows: [["AAPL", "APPLE", 19.11653, 12028264, 4073371604, "US stocks", 1, "AAPL"], ["MSFT", "MICROSOFT", 12.77861, 6189631, 2722880573, "US stocks", 1, "MSFT"], ["NVDA", "NVIDIA", 11.63632, 19442330, 2479480345, "US stocks", 1, "NVDA"]]
+- `01:16:54`     history: [('2026-12-09', [1444691.0, None, None, 1], 153), ('2026-12-11', [1399739, 0.5622, 119803661, 1], 153)]
+- `01:16:54`   fund AOR: ["AOR", "iShares Core 60/40 Balanced Allocation ETF", "iShares", false, 0.0539, 29764, 2547479, "cut", -3230560, null, "2026-12-14"]
+- `01:16:54`     page as_of 2026-12-11 source iShares fund download since 2026-12-10 scale 2.291545 n 9588 kinds {'cut': 575, 'added': 576, 'new': 3, 'closed': 8434} bought 688691703 sold -7520574983
+- `01:16:54`     change ["POOL", "POOL", 924.0, 12679400.0, -12678476.0, -29054494.0758, -6164929712, 0.0041, null, "cut"]
+- `01:16:54`     change ["FIVE", "FIVE BELOW", 1416.0, 1023928.0, -1022512.0, -2344961.2828, -451648486, 0.0058, null, "cut"]
+- `01:16:54`     change ["GOOG", "ALPHABET CLASS C", 121118.0, 119881.0, 1237.0, -153594.7289, -40671848, 0.6784, null, "cut"]
+- `01:16:54`     change [null, "TAIWAN SEMICONDUCTOR MANUFACTURING (2330) (2330)", 603796.0, 3071.0, 600725.0, 596758.6647, 36217280, 0.7751, null, "added"]
+- `01:16:54`     lines file as_of 2026-12-11 prev 2026-12-10: [["SNDK", "SANDISK", 0.053887, 29764.0, 2547479, "US stocks", 1, "SNDK"]]; prev q 29460.0
+- `01:16:54`     lines file first rows: [["AAPL", "APPLE", 2.663956, 371879.0, 125936695, "US stocks", 1, "AAPL"], ["MSFT", "MICROSOFT", 1.76072, 189213.0, 83236832, "US stocks", 1, "MSFT"], ["NVDA", "NVIDIA", 1.663505, 616648.0, 78641075, "US stocks", 1, "NVDA"]]
+- `01:16:54`     history: [('2026-12-10', [29460.0, None, None, 1], 9639), ('2026-12-11', [29764.0, 0.0539, 2547479, 1], 1156)]
+- `01:16:54` ✅ read
