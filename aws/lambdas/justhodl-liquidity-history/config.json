@@ -1,0 +1,18 @@
+{
+  "runtime": "python3.12",
+  "memory": 512,
+  "timeout": 300,
+  "handler": "lambda_function.lambda_handler",
+  "role_arn": "arn:aws:iam::857687956942:role/lambda-execution-role",
+  "description": "US net liquidity and its drivers weekly since 2002, monetary base from 1996, Fed+ECB+BoJ in dollars, dollar, repo pressure, dealers' fails since 1990, beside the S&P 500 and Bitcoin. Feeds liquidity.html visuals. Warehouse only.",
+  "env": {
+    "S3_BUCKET": "justhodl-dashboard-live"
+  },
+  "eventbridge_scheduler": {
+    "schedule_name": "justhodl-liquidity-history-daily",
+    "cron": "cron(35 14 * * ? *)",
+    "timezone": "UTC",
+    "role_arn": "arn:aws:iam::857687956942:role/justhodl-scheduler-role",
+    "description": "Liquidity history, daily 14:35 UTC, after justhodl-liquidity-flow (14:10)"
+  }
+}
