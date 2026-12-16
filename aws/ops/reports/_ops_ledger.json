@@ -6294,6 +6294,13 @@
    "sha256": "d038800b4b85cadfda8fdb00ed4c4dbde2602e27a84495e6f70edaded197b430",
    "status": "success"
   },
+  "aws/ops/pending/ops_8140_rs_line_live_proof.py": {
+   "commit": "0b57ad6214e9c9ec8727f26cc018ad7e51fb9a48",
+   "recorded_at": "2026-12-16T04:48:45Z",
+   "run_id": "49718790238",
+   "sha256": "8e0e50c7e9a5ee47b3e533fface0124fda69cd69817a617fa6edf5a2b87aca8a",
+   "status": "success"
+  },
   "aws/ops/pending/ops_additional_safeguards.py": {
    "commit": "50e298acf507a541196d18adf2a1453ecd7fac5f",
    "recorded_at": "2026-10-17T03:42:18Z",
