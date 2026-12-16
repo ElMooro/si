@@ -133,7 +133,7 @@ def main():
             js = p8040.get("/jh-liquidity-visuals.js")
             html = p8040.get("/liquidity.html")
             doc = p8040.get("/data/liquidity-history.json")
-            if "JHLiqVisuals" in js and 'id="liquidity-visuals"' in html and "liquidity-history.v1" in doc:
+            if "JHLiqVisuals" in js and 'VERSION = "1.0.1"' in js and 'id="liquidity-visuals"' in html and "liquidity-history.v1" in doc:
                 live = True
                 break
             time.sleep(20)
