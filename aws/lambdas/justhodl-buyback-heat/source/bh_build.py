@@ -12,7 +12,7 @@ Measures
   today               from the share flows desk (last twelve months from SEC filings, market value at the last close)
 
 Sources by year
-  SEC filings bank (data/warm/fundamentals-history/) first; Financial Modeling Prep's yearly statements only for years
+  SEC filings bank (read through fundamentals_read) first; Financial Modeling Prep's yearly statements only for years
   the SEC bank does not hold (before a company's first tagged filing, usually 2007-2009). An FMP share count is used
   only when it meets the SEC bank's counts in the years both hold (within 15%; FMP serves counts already on today's
   shares), or for a company the SEC bank does not hold. Otherwise that company's early share counts are left out.

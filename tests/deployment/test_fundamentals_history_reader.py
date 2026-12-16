@@ -135,7 +135,8 @@ def test_nobody_else_names_the_banks_folder_and_no_engine_reads_it_yet():
         if re.search(r"^\s*(import fundamentals_read|from fundamentals_read)", text, re.M):
             importers.append(engine)
     # 2026-12-13: justhodl-stock-compare reads share counts, sales and earnings through the reader on purpose
-    assert importers == ["justhodl-stock-compare"]
+    # 2026-12-16: justhodl-buyback-heat reads yearly share counts and buyback lines through the reader on purpose
+    assert importers == ["justhodl-buyback-heat", "justhodl-stock-compare"]
     # 2026-12-07, "Everything should read the new bank": the statements in the paid source's shape (sec_statements) and
     # the bank reader that asks it first (fmp_bank) name the folder too; tests/deployment/test_sec_statements.py holds them
     for path in sorted(SHARED.glob("*.py")):

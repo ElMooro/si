@@ -20,6 +20,7 @@ import urllib.parse
 import urllib.request
 
 import bh_build as B
+import fundamentals_read
 
 ENGINE = "justhodl-buyback-heat"
 VERSION = B.VERSION
@@ -31,7 +32,6 @@ BANK = "buyback-heat-bank/"
 MARKET_MAP = "data/market-map.json"
 TABLE = "data/share-flows-desk/table.json"
 ISSUERS = "data/buyback-engine.json"
-SEC_T = "data/warm/fundamentals-history/t/%s.json.gz"
 Z1 = "BOGZ1FU103164103Q"
 UA = "JustHodl-BuybackHeat/1.0"
 KEEP_DAYS = 90
@@ -162,7 +162,7 @@ def run(event=None):
     wanted = sorted(set(members) | {B.norm(r.get("symbol") or r.get("ticker")) for r in issuers} - {""})
 
     def sec_job(t):
-        return t, get_json(client, SEC_T % t)
+        return t, fundamentals_read.load(client, BUCKET, t)
     with ThreadPoolExecutor(max_workers=24) as pool:
         secdocs = dict(pool.map(sec_job, wanted))
 
