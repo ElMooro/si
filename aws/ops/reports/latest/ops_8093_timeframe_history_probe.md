@@ -1,0 +1,184 @@
+## 1. data proxy intraday routes for SPY
+
+**Status:** success  
+**Duration:** 1861.5s  
+**Finished:** 2026-12-16T05:37:30+00:00  
+
+## Log
+- `05:06:29` /yf-ohlc?symbol=SPY&range=2y&interval=60m -> 200 8528 bars 1993-01-29 14:30 -> 2026-12-15 14:30; src warehouse
+- `05:06:30` /yf-ohlc?symbol=SPY&range=730d&interval=1h -> 200 8528 bars 1993-01-29 14:30 -> 2026-12-15 14:30; src warehouse
+- `05:06:30` /yf-ohlc?symbol=SPY&range=max&interval=60m -> 200 8528 bars 1993-01-29 14:30 -> 2026-12-15 14:30; src warehouse
+- `05:06:30` /yf-ohlc?symbol=SPY&range=60d&interval=15m -> 200 8528 bars 1993-01-29 14:30 -> 2026-12-15 14:30; src warehouse
+- `05:06:30` /yf-ohlc?symbol=SPY&range=60d&interval=5m -> 200 8528 bars 1993-01-29 14:30 -> 2026-12-15 14:30; src warehouse
+- `05:06:30` /yf-ohlc?symbol=SPY&range=7d&interval=1m -> 200 8528 bars 1993-01-29 14:30 -> 2026-12-15 14:30; src warehouse
+- `05:06:31` /yf-ohlc?symbol=BTC-USD&range=2y&interval=60m -> 200 keys ['symbol', 'bars', 'count', 'source', 'asked_interval'], no bars, {"symbol": "BTC-USD", "bars": [], "count": 0, "source": "no intraday bars on this route", "asked_interval": "60m"}
+- `05:06:33` /ohlc?ticker=SPY&mult=4&span=hour&days=1500 -> 200 258 bars 2026-09-29 05:00 -> 2026-12-15 21:00; src polygon (warehouse empty)
+- `05:06:34` /ohlc?ticker=SPY&mult=1&span=hour&days=730 -> 200 929 bars 2026-09-28 21:00 -> 2026-12-16 00:00; src polygon (warehouse empty)
+- `05:06:36` /ohlc?ticker=SPY&mult=15&span=minute&days=90 -> 200 3719 bars 2026-09-28 20:15 -> 2026-12-16 00:45; src polygon (warehouse empty)
+- `05:06:37` /ohlc?ticker=NVDA&mult=4&span=hour&days=1500 -> 200 243 bars 2026-10-02 05:00 -> 2026-12-15 21:00; src polygon (warehouse empty)
+- `05:06:37` installing playwright
+## 2. main chart, every interval
+
+- `05:07:37` {"chart": "main", "sym": "SPY", "tf": "1m", "n": 8525, "first": "1993-01-29T00:00", "last": "2026-12-15T00:00", "src": "data/warm/tv-bars/universe/US__SPY.json.gz", "evtf": "1d"}
+- `05:08:23` {"chart": "main", "sym": "SPY", "tf": "3m", "n": 8525, "first": "1993-01-29T00:00", "last": "2026-12-15T00:00", "src": "data/warm/tv-bars/universe/US__SPY.json.gz", "evtf": "1d"}
+- `05:09:08` {"chart": "main", "sym": "SPY", "tf": "5m", "n": 8525, "first": "1993-01-29T00:00", "last": "2026-12-15T00:00", "src": "data/warm/tv-bars/universe/US__SPY.json.gz", "evtf": "1d"}
+- `05:09:13` {"chart": "main", "sym": "SPY", "tf": "15m", "n": 3719, "first": "2026-09-28T20:15", "last": "2026-12-16T00:45", "src": "polygon (warehouse empty)", "evtf": "15m"}
+- `05:09:20` {"chart": "main", "sym": "SPY", "tf": "30m", "n": 1859, "first": "2026-09-28T20:30", "last": "2026-12-16T00:30", "src": "polygon (warehouse empty)", "evtf": "30m"}
+- `05:09:25` {"chart": "main", "sym": "SPY", "tf": "45m", "n": 1273, "first": "2026-09-28T21:15", "last": "2026-12-16T00:15", "src": "polygon (warehouse empty)", "evtf": "45m"}
+- `05:09:30` {"chart": "main", "sym": "SPY", "tf": "1h", "n": 929, "first": "2026-09-28T21:00", "last": "2026-12-16T00:00", "src": "polygon (warehouse empty)", "evtf": "1h"}
+- `05:09:34` {"chart": "main", "sym": "SPY", "tf": "2h", "n": 492, "first": "2026-09-28T23:00", "last": "2026-12-15T23:00", "src": "polygon (warehouse empty)", "evtf": "2h"}
+- `05:10:20` {"chart": "main", "sym": "SPY", "tf": "4h", "n": 492, "first": "2026-09-28T23:00", "last": "2026-12-15T23:00", "src": "polygon (warehouse empty)", "evtf": "2h"}
+- `05:10:24` {"chart": "main", "sym": "SPY", "tf": "12h", "n": 111, "first": "2026-09-29T17:00", "last": "2026-12-15T17:00", "src": "polygon (warehouse empty)", "evtf": "12h"}
+- `05:10:33` {"chart": "main", "sym": "SPY", "tf": "1d", "n": 8525, "first": "1993-01-29T00:00", "last": "2026-12-15T00:00", "src": "data/warm/tv-bars/universe/US__SPY.json.gz", "evtf": "1d"}
+- `05:10:39` {"chart": "main", "sym": "SPY", "tf": "2d", "n": 5187, "first": "1993-01-28T00:00", "last": "2026-12-15T00:00", "src": "data/warm/tv-bars/universe/US__SPY.json.gz", "evtf": "2d"}
+- `05:10:44` {"chart": "main", "sym": "SPY", "tf": "3d", "n": 4053, "first": "1993-01-27T00:00", "last": "2026-12-15T00:00", "src": "data/warm/tv-bars/universe/US__SPY.json.gz", "evtf": "3d"}
+- `05:10:48` {"chart": "main", "sym": "SPY", "tf": "5d", "n": 2476, "first": "1993-01-25T00:00", "last": "2026-12-13T00:00", "src": "data/warm/tv-bars/universe/US__SPY.json.gz", "evtf": "5d"}
+- `05:10:52` {"chart": "main", "sym": "SPY", "tf": "1w", "n": 1769, "first": "1993-01-25T00:00", "last": "2026-12-14T00:00", "src": "data/warm/tv-bars/universe/US__SPY.json.gz", "evtf": "1w"}
+- `05:10:56` {"chart": "main", "sym": "SPY", "tf": "2w", "n": 885, "first": "1993-01-14T00:00", "last": "2026-12-03T00:00", "src": "data/warm/tv-bars/universe/US__SPY.json.gz", "evtf": "2w"}
+- `05:11:00` {"chart": "main", "sym": "SPY", "tf": "1M", "n": 408, "first": "1993-01-01T00:00", "last": "2026-12-01T00:00", "src": "data/warm/tv-bars/universe/US__SPY.json.gz", "evtf": "1M"}
+- `05:11:03` {"chart": "main", "sym": "SPY", "tf": "3M", "n": 136, "first": "1993-01-01T00:00", "last": "2026-10-01T00:00", "src": "data/warm/tv-bars/universe/US__SPY.json.gz", "evtf": "3M"}
+- `05:11:14` {"chart": "main", "sym": "NVDA", "tf": "1m", "n": 6896, "first": "2026-12-09T02:00", "last": "2026-12-16T00:59", "src": "polygon (warehouse empty)", "evtf": "1m"}
+- `05:11:20` {"chart": "main", "sym": "NVDA", "tf": "3m", "n": 7640, "first": "2026-11-16T09:00", "last": "2026-12-16T00:57", "src": "polygon (warehouse empty)", "evtf": "3m"}
+- `05:12:05` {"chart": "main", "sym": "NVDA", "tf": "5m", "n": 7640, "first": "2026-11-16T09:00", "last": "2026-12-16T00:57", "src": "polygon (warehouse empty)", "evtf": "3m"}
+- `05:12:10` {"chart": "main", "sym": "NVDA", "tf": "15m", "n": 3528, "first": "2026-10-01T20:00", "last": "2026-12-16T00:45", "src": "polygon (warehouse empty)", "evtf": "15m"}
+- `05:12:15` {"chart": "main", "sym": "NVDA", "tf": "30m", "n": 1763, "first": "2026-10-01T20:30", "last": "2026-12-16T00:30", "src": "polygon (warehouse empty)", "evtf": "30m"}
+- `05:12:20` {"chart": "main", "sym": "NVDA", "tf": "45m", "n": 1208, "first": "2026-10-01T20:30", "last": "2026-12-16T00:15", "src": "polygon (warehouse empty)", "evtf": "45m"}
+- `05:13:05` {"chart": "main", "sym": "NVDA", "tf": "1h", "n": 1208, "first": "2026-10-01T20:30", "last": "2026-12-16T00:15", "src": "polygon (warehouse empty)", "evtf": "45m"}
+- `05:13:10` {"chart": "main", "sym": "NVDA", "tf": "2h", "n": 465, "first": "2026-10-01T23:00", "last": "2026-12-15T23:00", "src": "polygon (warehouse empty)", "evtf": "2h"}
+- `05:13:14` {"chart": "main", "sym": "NVDA", "tf": "4h", "n": 243, "first": "2026-10-02T05:00", "last": "2026-12-15T21:00", "src": "polygon (warehouse empty)", "evtf": "4h"}
+- `05:13:19` {"chart": "main", "sym": "NVDA", "tf": "12h", "n": 105, "first": "2026-10-02T17:00", "last": "2026-12-15T17:00", "src": "polygon (warehouse empty)", "evtf": "12h"}
+- `05:13:27` {"chart": "main", "sym": "NVDA", "tf": "1d", "n": 7005, "first": "1999-01-22T00:00", "last": "2026-12-15T00:00", "src": "data/warm/tv-bars/universe/US__NVDA.json.gz", "evtf": "1d"}
+- `05:13:32` {"chart": "main", "sym": "NVDA", "tf": "2d", "n": 4277, "first": "1999-01-21T00:00", "last": "2026-12-15T00:00", "src": "data/warm/tv-bars/universe/US__NVDA.json.gz", "evtf": "2d"}
+- `05:13:37` {"chart": "main", "sym": "NVDA", "tf": "3d", "n": 3338, "first": "1999-01-20T00:00", "last": "2026-12-15T00:00", "src": "data/warm/tv-bars/universe/US__NVDA.json.gz", "evtf": "3d"}
+- `05:13:41` {"chart": "main", "sym": "NVDA", "tf": "5d", "n": 2039, "first": "1999-01-19T00:00", "last": "2026-12-13T00:00", "src": "data/warm/tv-bars/universe/US__NVDA.json.gz", "evtf": "5d"}
+- `05:13:45` {"chart": "main", "sym": "NVDA", "tf": "1w", "n": 1457, "first": "1999-01-18T00:00", "last": "2026-12-14T00:00", "src": "data/warm/tv-bars/universe/US__NVDA.json.gz", "evtf": "1w"}
+- `05:13:49` {"chart": "main", "sym": "NVDA", "tf": "2w", "n": 729, "first": "1999-01-07T00:00", "last": "2026-12-03T00:00", "src": "data/warm/tv-bars/universe/US__NVDA.json.gz", "evtf": "2w"}
+- `05:13:53` {"chart": "main", "sym": "NVDA", "tf": "1M", "n": 336, "first": "1999-01-01T00:00", "last": "2026-12-01T00:00", "src": "data/warm/tv-bars/universe/US__NVDA.json.gz", "evtf": "1M"}
+- `05:13:56` {"chart": "main", "sym": "NVDA", "tf": "3M", "n": 112, "first": "1999-01-01T00:00", "last": "2026-10-01T00:00", "src": "data/warm/tv-bars/universe/US__NVDA.json.gz", "evtf": "3M"}
+- `05:14:51` {"chart": "main", "sym": "BTCUSD", "tf": "1m", "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1d"}
+- `05:15:36` {"chart": "main", "sym": "BTCUSD", "tf": "3m", "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1d"}
+- `05:16:22` {"chart": "main", "sym": "BTCUSD", "tf": "5m", "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1d"}
+- `05:17:08` {"chart": "main", "sym": "BTCUSD", "tf": "15m", "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1d"}
+- `05:17:54` {"chart": "main", "sym": "BTCUSD", "tf": "30m", "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1d"}
+- `05:18:39` {"chart": "main", "sym": "BTCUSD", "tf": "45m", "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1d"}
+- `05:19:24` {"chart": "main", "sym": "BTCUSD", "tf": "1h", "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1d"}
+- `05:20:09` {"chart": "main", "sym": "BTCUSD", "tf": "2h", "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1d"}
+- `05:20:54` {"chart": "main", "sym": "BTCUSD", "tf": "4h", "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1d"}
+- `05:21:39` {"chart": "main", "sym": "BTCUSD", "tf": "12h", "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1d"}
+- `05:21:44` {"chart": "main", "sym": "BTCUSD", "tf": "1d", "n": 4466, "first": "2014-09-17T00:00", "last": "2026-12-16T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1d"}
+- `05:21:49` {"chart": "main", "sym": "BTCUSD", "tf": "2d", "n": 2237, "first": "2014-09-17T00:00", "last": "2026-12-15T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "2d"}
+- `05:21:53` {"chart": "main", "sym": "BTCUSD", "tf": "3d", "n": 1492, "first": "2014-09-16T00:00", "last": "2026-12-15T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "3d"}
+- `05:21:57` {"chart": "main", "sym": "BTCUSD", "tf": "5d", "n": 895, "first": "2014-09-17T00:00", "last": "2026-12-13T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "5d"}
+- `05:22:01` {"chart": "main", "sym": "BTCUSD", "tf": "1w", "n": 640, "first": "2014-09-15T00:00", "last": "2026-12-14T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1w"}
+- `05:22:05` {"chart": "main", "sym": "BTCUSD", "tf": "2w", "n": 320, "first": "2014-09-11T00:00", "last": "2026-12-03T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "2w"}
+- `05:22:09` {"chart": "main", "sym": "BTCUSD", "tf": "1M", "n": 148, "first": "2014-09-01T00:00", "last": "2026-12-01T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "1M"}
+- `05:22:12` {"chart": "main", "sym": "BTCUSD", "tf": "3M", "n": 50, "first": "2014-07-01T00:00", "last": "2026-10-01T00:00", "src": "data/warm/katlin/crypto-bars/BTC.json.gz", "evtf": "3M"}
+- `05:23:59` {"chart": "main", "sym": "EURUSD", "tf": "1m", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:24:44` {"chart": "main", "sym": "EURUSD", "tf": "3m", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:25:29` {"chart": "main", "sym": "EURUSD", "tf": "5m", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:26:14` {"chart": "main", "sym": "EURUSD", "tf": "15m", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:26:59` {"chart": "main", "sym": "EURUSD", "tf": "30m", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:27:45` {"chart": "main", "sym": "EURUSD", "tf": "45m", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:28:30` {"chart": "main", "sym": "EURUSD", "tf": "1h", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:29:15` {"chart": "main", "sym": "EURUSD", "tf": "2h", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:30:00` {"chart": "main", "sym": "EURUSD", "tf": "4h", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:30:45` {"chart": "main", "sym": "EURUSD", "tf": "12h", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:31:30` {"chart": "main", "sym": "EURUSD", "tf": "1d", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:32:15` {"chart": "main", "sym": "EURUSD", "tf": "2d", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:33:01` {"chart": "main", "sym": "EURUSD", "tf": "3d", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:33:46` {"chart": "main", "sym": "EURUSD", "tf": "5d", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:34:31` {"chart": "main", "sym": "EURUSD", "tf": "1w", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:35:16` {"chart": "main", "sym": "EURUSD", "tf": "2w", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:36:01` {"chart": "main", "sym": "EURUSD", "tf": "1M", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+- `05:36:46` {"chart": "main", "sym": "EURUSD", "tf": "3M", "n": 0, "first": null, "last": null, "src": "", "evtf": null}
+## 3. chart-pro, every interval button
+
+- `05:37:04` {"chart": "pro", "sym": "SPY", "tf": "5m", "n": 826, "first": "2026-12-11T02:00", "last": "2026-12-16T00:55", "src": "$687.70 +0.02% \u00b7 826 bars \u00b7 Polygon", "evtf": "{\"mult\":5,\"span\":\"minute\",\"days\":5}"}
+- `05:37:09` {"chart": "pro", "sym": "SPY", "tf": "1H", "n": 382, "first": "2026-11-16T09:00", "last": "2026-12-16T00:00", "src": "$687.70 +0.00% \u00b7 382 bars \u00b7 Polygon", "evtf": "{\"mult\":1,\"span\":\"hour\",\"days\":30}"}
+- `05:37:13` {"chart": "pro", "sym": "SPY", "tf": "1D", "n": 8525, "first": "1993-01-29T00:00", "last": "2026-12-15T00:00", "src": "$688.69 -1.25% \u00b7 8,525 bars \u00b7 main chart data \u00b7 since 1993", "evtf": "{\"mult\":1,\"span\":\"day\",\"days\":250}"}
+- `05:37:17` {"chart": "pro", "sym": "SPY", "tf": "5Y", "n": 8525, "first": "1993-01-29T00:00", "last": "2026-12-15T00:00", "src": "$688.69 -1.25% \u00b7 8,525 bars \u00b7 main chart data \u00b7 since 1993", "evtf": "{\"mult\":1,\"span\":\"day\",\"days\":1825}"}
+- `05:37:21` {"chart": "pro", "sym": "SPY", "tf": "1W", "n": 1769, "first": "1993-01-25T00:00", "last": "2026-12-14T00:00", "src": "$688.69 -2.35% \u00b7 1,769 bars \u00b7 main chart data \u00b7 since 1993", "evtf": "{\"mult\":1,\"span\":\"week\",\"days\":1825}"}
+- `05:37:26` {"chart": "pro", "sym": "SPY", "tf": "1M", "n": 408, "first": "1993-01-01T00:00", "last": "2026-12-01T00:00", "src": "$688.69 -6.03% \u00b7 408 bars \u00b7 main chart data \u00b7 since 1993", "evtf": "{\"mult\":1,\"span\":\"month\",\"days\":3650}"}
+- `05:37:30` {"chart": "pro", "sym": "SPY", "tf": "MAX", "n": 1769, "first": "1993-01-25T00:00", "last": "2026-12-14T00:00", "src": "$688.69 -2.35% \u00b7 1,769 bars \u00b7 main chart data \u00b7 since 1993", "evtf": "{\"mult\":1,\"span\":\"week\",\"days\":9999}"}
+## 4. table
+
+- `05:37:30` main  SPY     1m   n=8525   1993-01-29T00:00 -> 2026-12-15T00:00 | data/warm/tv-bars/universe/US__SPY.json.gz
+- `05:37:30` main  SPY     3m   n=8525   1993-01-29T00:00 -> 2026-12-15T00:00 | data/warm/tv-bars/universe/US__SPY.json.gz
+- `05:37:30` main  SPY     5m   n=8525   1993-01-29T00:00 -> 2026-12-15T00:00 | data/warm/tv-bars/universe/US__SPY.json.gz
+- `05:37:30` main  SPY     15m  n=3719   2026-09-28T20:15 -> 2026-12-16T00:45 | polygon (warehouse empty)
+- `05:37:30` main  SPY     30m  n=1859   2026-09-28T20:30 -> 2026-12-16T00:30 | polygon (warehouse empty)
+- `05:37:30` main  SPY     45m  n=1273   2026-09-28T21:15 -> 2026-12-16T00:15 | polygon (warehouse empty)
+- `05:37:30` main  SPY     1h   n=929    2026-09-28T21:00 -> 2026-12-16T00:00 | polygon (warehouse empty)
+- `05:37:30` main  SPY     2h   n=492    2026-09-28T23:00 -> 2026-12-15T23:00 | polygon (warehouse empty)
+- `05:37:30` main  SPY     4h   n=492    2026-09-28T23:00 -> 2026-12-15T23:00 | polygon (warehouse empty)
+- `05:37:30` main  SPY     12h  n=111    2026-09-29T17:00 -> 2026-12-15T17:00 | polygon (warehouse empty)
+- `05:37:30` main  SPY     1d   n=8525   1993-01-29T00:00 -> 2026-12-15T00:00 | data/warm/tv-bars/universe/US__SPY.json.gz
+- `05:37:30` main  SPY     2d   n=5187   1993-01-28T00:00 -> 2026-12-15T00:00 | data/warm/tv-bars/universe/US__SPY.json.gz
+- `05:37:30` main  SPY     3d   n=4053   1993-01-27T00:00 -> 2026-12-15T00:00 | data/warm/tv-bars/universe/US__SPY.json.gz
+- `05:37:30` main  SPY     5d   n=2476   1993-01-25T00:00 -> 2026-12-13T00:00 | data/warm/tv-bars/universe/US__SPY.json.gz
+- `05:37:30` main  SPY     1w   n=1769   1993-01-25T00:00 -> 2026-12-14T00:00 | data/warm/tv-bars/universe/US__SPY.json.gz
+- `05:37:30` main  SPY     2w   n=885    1993-01-14T00:00 -> 2026-12-03T00:00 | data/warm/tv-bars/universe/US__SPY.json.gz
+- `05:37:30` main  SPY     1M   n=408    1993-01-01T00:00 -> 2026-12-01T00:00 | data/warm/tv-bars/universe/US__SPY.json.gz
+- `05:37:30` main  SPY     3M   n=136    1993-01-01T00:00 -> 2026-10-01T00:00 | data/warm/tv-bars/universe/US__SPY.json.gz
+- `05:37:30` main  NVDA    1m   n=6896   2026-12-09T02:00 -> 2026-12-16T00:59 | polygon (warehouse empty)
+- `05:37:30` main  NVDA    3m   n=7640   2026-11-16T09:00 -> 2026-12-16T00:57 | polygon (warehouse empty)
+- `05:37:30` main  NVDA    5m   n=7640   2026-11-16T09:00 -> 2026-12-16T00:57 | polygon (warehouse empty)
+- `05:37:30` main  NVDA    15m  n=3528   2026-10-01T20:00 -> 2026-12-16T00:45 | polygon (warehouse empty)
+- `05:37:30` main  NVDA    30m  n=1763   2026-10-01T20:30 -> 2026-12-16T00:30 | polygon (warehouse empty)
+- `05:37:30` main  NVDA    45m  n=1208   2026-10-01T20:30 -> 2026-12-16T00:15 | polygon (warehouse empty)
+- `05:37:30` main  NVDA    1h   n=1208   2026-10-01T20:30 -> 2026-12-16T00:15 | polygon (warehouse empty)
+- `05:37:30` main  NVDA    2h   n=465    2026-10-01T23:00 -> 2026-12-15T23:00 | polygon (warehouse empty)
+- `05:37:30` main  NVDA    4h   n=243    2026-10-02T05:00 -> 2026-12-15T21:00 | polygon (warehouse empty)
+- `05:37:30` main  NVDA    12h  n=105    2026-10-02T17:00 -> 2026-12-15T17:00 | polygon (warehouse empty)
+- `05:37:30` main  NVDA    1d   n=7005   1999-01-22T00:00 -> 2026-12-15T00:00 | data/warm/tv-bars/universe/US__NVDA.json.gz
+- `05:37:30` main  NVDA    2d   n=4277   1999-01-21T00:00 -> 2026-12-15T00:00 | data/warm/tv-bars/universe/US__NVDA.json.gz
+- `05:37:30` main  NVDA    3d   n=3338   1999-01-20T00:00 -> 2026-12-15T00:00 | data/warm/tv-bars/universe/US__NVDA.json.gz
+- `05:37:30` main  NVDA    5d   n=2039   1999-01-19T00:00 -> 2026-12-13T00:00 | data/warm/tv-bars/universe/US__NVDA.json.gz
+- `05:37:30` main  NVDA    1w   n=1457   1999-01-18T00:00 -> 2026-12-14T00:00 | data/warm/tv-bars/universe/US__NVDA.json.gz
+- `05:37:30` main  NVDA    2w   n=729    1999-01-07T00:00 -> 2026-12-03T00:00 | data/warm/tv-bars/universe/US__NVDA.json.gz
+- `05:37:30` main  NVDA    1M   n=336    1999-01-01T00:00 -> 2026-12-01T00:00 | data/warm/tv-bars/universe/US__NVDA.json.gz
+- `05:37:30` main  NVDA    3M   n=112    1999-01-01T00:00 -> 2026-10-01T00:00 | data/warm/tv-bars/universe/US__NVDA.json.gz
+- `05:37:30` main  BTCUSD  1m   n=4466   2014-09-17T00:00 -> 2026-12-16T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  3m   n=4466   2014-09-17T00:00 -> 2026-12-16T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  5m   n=4466   2014-09-17T00:00 -> 2026-12-16T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  15m  n=4466   2014-09-17T00:00 -> 2026-12-16T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  30m  n=4466   2014-09-17T00:00 -> 2026-12-16T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  45m  n=4466   2014-09-17T00:00 -> 2026-12-16T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  1h   n=4466   2014-09-17T00:00 -> 2026-12-16T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  2h   n=4466   2014-09-17T00:00 -> 2026-12-16T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  4h   n=4466   2014-09-17T00:00 -> 2026-12-16T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  12h  n=4466   2014-09-17T00:00 -> 2026-12-16T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  1d   n=4466   2014-09-17T00:00 -> 2026-12-16T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  2d   n=2237   2014-09-17T00:00 -> 2026-12-15T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  3d   n=1492   2014-09-16T00:00 -> 2026-12-15T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  5d   n=895    2014-09-17T00:00 -> 2026-12-13T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  1w   n=640    2014-09-15T00:00 -> 2026-12-14T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  2w   n=320    2014-09-11T00:00 -> 2026-12-03T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  1M   n=148    2014-09-01T00:00 -> 2026-12-01T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  BTCUSD  3M   n=50     2014-07-01T00:00 -> 2026-10-01T00:00 | data/warm/katlin/crypto-bars/BTC.json.gz
+- `05:37:30` main  EURUSD  1m   n=0      None -> None | 
+- `05:37:30` main  EURUSD  3m   n=0      None -> None | 
+- `05:37:30` main  EURUSD  5m   n=0      None -> None | 
+- `05:37:30` main  EURUSD  15m  n=0      None -> None | 
+- `05:37:30` main  EURUSD  30m  n=0      None -> None | 
+- `05:37:30` main  EURUSD  45m  n=0      None -> None | 
+- `05:37:30` main  EURUSD  1h   n=0      None -> None | 
+- `05:37:30` main  EURUSD  2h   n=0      None -> None | 
+- `05:37:30` main  EURUSD  4h   n=0      None -> None | 
+- `05:37:30` main  EURUSD  12h  n=0      None -> None | 
+- `05:37:30` main  EURUSD  1d   n=0      None -> None | 
+- `05:37:30` main  EURUSD  2d   n=0      None -> None | 
+- `05:37:30` main  EURUSD  3d   n=0      None -> None | 
+- `05:37:30` main  EURUSD  5d   n=0      None -> None | 
+- `05:37:30` main  EURUSD  1w   n=0      None -> None | 
+- `05:37:30` main  EURUSD  2w   n=0      None -> None | 
+- `05:37:30` main  EURUSD  1M   n=0      None -> None | 
+- `05:37:30` main  EURUSD  3M   n=0      None -> None | 
+- `05:37:30` pro   SPY     5m   n=826    2026-12-11T02:00 -> 2026-12-16T00:55 | $687.70 +0.02% · 826 bars · Polygon
+- `05:37:30` pro   SPY     1H   n=382    2026-11-16T09:00 -> 2026-12-16T00:00 | $687.70 +0.00% · 382 bars · Polygon
+- `05:37:30` pro   SPY     1D   n=8525   1993-01-29T00:00 -> 2026-12-15T00:00 | $688.69 -1.25% · 8,525 bars · main chart data · since 1993
+- `05:37:30` pro   SPY     5Y   n=8525   1993-01-29T00:00 -> 2026-12-15T00:00 | $688.69 -1.25% · 8,525 bars · main chart data · since 1993
+- `05:37:30` pro   SPY     1W   n=1769   1993-01-25T00:00 -> 2026-12-14T00:00 | $688.69 -2.35% · 1,769 bars · main chart data · since 1993
+- `05:37:30` pro   SPY     1M   n=408    1993-01-01T00:00 -> 2026-12-01T00:00 | $688.69 -6.03% · 408 bars · main chart data · since 1993
+- `05:37:30` pro   SPY     MAX  n=1769   1993-01-25T00:00 -> 2026-12-14T00:00 | $688.69 -2.35% · 1,769 bars · main chart data · since 1993
+- `05:37:30` ✅ probe done: 79 rows
