@@ -124,6 +124,13 @@ export function intervalFor(span, mult) {
 const iso = s => new Date(s * 1000).toISOString().slice(0, 10);
 
 // {results: [{t, o, h, l, c, v}], stand_in} for a Massive aggregates request, from FMP; null when FMP has none.
+// FMP's windows of one request, asked side by side rather than one after another (ops 8097: a cold 4h view of SPY took longer than
+// the chart waits, sixteen pages in a row). A window that ended more than three days ago no longer changes and is kept a day.
+async function fmpWindows(windows, pathFor, env, ttl) {
+  const old = Math.floor(Date.now() / 1000) - 3 * DAY;
+  return Promise.all(windows.map(([from, to]) => fmp(pathFor(from, to), env, to < old ? Math.max(ttl, 86400) : ttl)));
+}
+
 export async function standInBars(q, env, ttl = 60, maxPages = MAX_PAGES) {
   const symbol = fmpSymbol(q.ticker);
   if (!/^[A-Z0-9\-^]{1,12}$/.test(symbol)) return null;
@@ -144,16 +151,21 @@ export async function standInBars(q, env, ttl = 60, maxPages = MAX_PAGES) {
   } else {
     const iv = intervalFor(q.span, mult);
     if (!iv) return null;
-    const rows = [];
+    const windows = [];
     let to = Math.floor(Date.parse(q.to + 'T00:00:00Z') / 1000);
     const first = Math.floor(Date.parse(q.from + 'T00:00:00Z') / 1000);
     for (let page = 0; page < maxPages && to >= first; page++) {
       const from = Math.max(first, to - (REACH[iv[0]] - 1) * DAY);
-      const got = await fmp(`historical-chart/${iv[0]}?symbol=${encodeURIComponent(symbol)}&from=${iso(from)}&to=${iso(to)}`, env, ttl);
-      if (!got) { if (!page) return null; break; }
-      if (!got.length && page) break;
-      rows.push(...got);
+      windows.push([from, to]);
       to = from - DAY;
+    }
+    const parts = await fmpWindows(windows, (from, to) => `historical-chart/${iv[0]}?symbol=${encodeURIComponent(symbol)}&from=${iso(from)}&to=${iso(to)}`, env, ttl);
+    if (!parts[0]) return null;
+    const rows = [];
+    for (let page = 0; page < parts.length; page++) {
+      const got = parts[page];
+      if (page && (!got || !got.length)) break;
+      rows.push(...got);
     }
     bars = rowsToBars(rows, true);
     source = 'fmp historical-chart ' + iv[0];
@@ -329,14 +341,17 @@ export async function olderCoinRows(rows, product, baseSeconds, days, env, ttl =
   if (first - want < baseSeconds * 24) return none;
   const overlapEnd = first + 2 * DAY;
   const pages = Math.max(1, Math.min(OLDER_PAGES, Math.ceil((overlapEnd - want) / DAY / iv[1]) + 1));
-  const got = [];
+  const windows = [];
   let to = overlapEnd;
   for (let page = 0; page < pages && to > want; page++) {
     const from = Math.max(want, to - (iv[1] - 1) * DAY);
-    const part = await fmp(`historical-chart/${iv[0]}?symbol=${m[1]}USD&from=${iso(from)}&to=${iso(to)}`, env, ttl);
+    windows.push([from, to]);
+    to = from - DAY;
+  }
+  const got = [];
+  for (const part of await fmpWindows(windows, (from, to) => `historical-chart/${iv[0]}?symbol=${m[1]}USD&from=${iso(from)}&to=${iso(to)}`, env, ttl)) {
     if (!part || !part.length) break;
     got.push(...part);
-    to = from - DAY;
   }
   let bars = rowsToBars(got, true).map(b => ({time: b.t / 1000, open: b.o, high: b.h, low: b.l, close: b.c, value: b.v}));
   if (baseSeconds === 21600) bars = aggregateBars(bars, 'hour', 6, 'hour', 1);

@@ -94,6 +94,25 @@ test('a busy Massive is answered from FMP over the whole asked window, not five 
   assert.ok(fmp.length > 5 && fmp.length <= 16, 'pages ' + fmp.length);   // the fixture's FMP has no bars before 2024-12-02, so paging stops there
 });
 
+test('FMP\'s windows are asked side by side, and a window wholly in the past is kept a day', async () => {
+  const {standInBars} = await import(pathToFileURL(path.join(SRC, 'massive-standin.js')));
+  const original = global.fetch, ttls = [];
+  let open = 0, most = 0;
+  global.Date = HeldDate;
+  global.fetch = async (input, init) => {
+    open++; most = Math.max(most, open); ttls.push(init && init.cf && init.cf.cacheTtl);
+    await new Promise(done => setTimeout(done, 5)); open--;
+    const q = new URL(typeof input === 'string' ? input : input.url).searchParams;
+    return Response.json(fmpHourly(q.get('from'), q.get('to')));
+  };
+  try {
+    const got = await standInBars({ticker: 'SPY', span: 'hour', mult: 4, from: '2022-11-07', to: '2026-12-16'}, {FMP_KEY: 'k'}, 120, 13);
+    assert.ok(got.results.length > 100);
+    assert.ok(most > 4, 'at most ' + most + ' at once');
+    assert.equal(ttls[0], 120); assert.ok(ttls.slice(1).every(t => t === 86400), JSON.stringify(ttls));
+  } finally { global.Date = RealDate; global.fetch = original; }
+});
+
 test('4h asks FMP\'s own 4hour bars for the older part; an answer that was not cut asks FMP nothing', async () => {
   let r = await ask('/ohlc?ticker=SPY&span=hour&mult=4&days=1500');
   assert.ok(r.asked.some(x => x.startsWith('financialmodelingprep.com/stable/historical-chart/4hour')));
