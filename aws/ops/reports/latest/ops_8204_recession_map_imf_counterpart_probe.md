@@ -1,0 +1,56 @@
+# Recession map: IMF trade world code for Morocco
+
+**Status:** success  
+**Duration:** 14.9s  
+**Finished:** 2026-12-16T06:24:43+00:00  
+
+## Log
+- `06:24:29` MAR.XG_FOB_USD.G001.M?startPeriod=2024-01 -> 200 743 ms 33 lines, 32 MAR rows, counterparts ['G001'], periods 2024-M01..2026-M08
+- `06:24:29`   sample: IMF.STA:IMTS(1.0.0),MAR,XG_FOB_USD,G001,M,2024-M01,4426819600,6,,,XG,FOB,USD,M,OL,,,,,IMF,STA,datahelp@imf.org,F10_E,"L81,F10_I,F10_E",,DOTS,EN,2026-12-04T01:06:25.668410300Z,2026-12-04T01:06:25.800634200Z,IMTS,,PUBLIC_OPEN,,PUB,,Country Authorities; National Summary Data Pages (NDSPs),,© Internatio
+- `06:24:31` MAR.XG_FOB_USD.W00.M?startPeriod=2024-01 -> 200 515 ms 3 lines, 0 MAR rows, counterparts [], periods -..-
+- `06:24:32` MAR.XG_FOB_USD.W.M?startPeriod=2024-01 -> 200 757 ms 3 lines, 0 MAR rows, counterparts [], periods -..-
+- `06:24:34` MAR.XG_FOB_USD._T.M?startPeriod=2024-01 -> 200 557 ms 3 lines, 0 MAR rows, counterparts [], periods -..-
+- `06:24:35` MAR.XG_FOB_USD.WLD.M?startPeriod=2024-01 -> 200 534 ms 3 lines, 0 MAR rows, counterparts [], periods -..-
+- `06:24:37` MAR.XG_FOB_USD..M?startPeriod=2026-01 -> 200 850 ms 1597 lines, 1596 MAR rows, counterparts ['AFG', 'AGO', 'AIA', 'ALB', 'ARE', 'ARG', 'ARM', 'ATG', 'AUS', 'AUT', 'AZE', 'BDI', 'BEL', 'BEN', 'BFA', 'BGD', 'BGR', 'BHR', 'BHS', 'BIH', 'BLR', 'BMU', 'BOL', 'BRA', 'BRB', 'BRN', 'BWA', 'CAF', 'CAN', 'CHE', 'CHL', 'CHN', 'CIV', 'CMR', 'COD', 'COG', 'COL', 'COM', 'CPV', 'CRI'], periods ..2026-M08
+- `06:24:37`   sample: IMF.STA:IMTS(1.0.0),MAR,XG_FOB_USD,AFG,M,,,6,,,,,,,OL,,,,,IMF,STA,datahelp@imf.org,,"L81,F10_I,F10_E",,DOTS,EN,2026-12-04T01:06:25.668410300Z,2026-12-04T01:06:25.800634200Z,IMTS,,PUBLIC_OPEN,,PUB,,Country Authorities; National Summary Data Pages (NDSPs),,© International Monetary Fund Copyright. All 
+- `06:24:39` MAR..G001.M?startPeriod=2026-01 -> 200 631 ms 26 lines, 24 MAR rows, counterparts ['G001'], periods 2026-M01..2026-M08
+- `06:24:39`   sample: IMF.STA:IMTS(1.0.0),MAR,MG_CIF_USD,G001,M,2026-M01,9404795308,6,,,MG,CIF,USD,M,OL,,,,,IMF,STA,datahelp@imf.org,F10_I,"L81,F10_I,F10_E",,DOTS,EN,2026-12-04T01:06:25.668410300Z,2026-12-04T01:06:25.800634200Z,IMTS,,PUBLIC_OPEN,,PUB,,Country Authorities; National Summary Data Pages (NDSPs),,© Internatio
+- `06:24:41` MAR.XG_FOB_USD.G001.?startPeriod=2024-01 -> 200 690 ms 45 lines, 44 MAR rows, counterparts ['G001'], periods 2024..2026-Q2
+- `06:24:41`   sample: IMF.STA:IMTS(1.0.0),MAR,XG_FOB_USD,G001,A,2024,72452891615,6,,,XG,FOB,USD,M,OL,,,,,IMF,STA,datahelp@imf.org,F10_E,"L81,F10_I,F10_E",,DOTS,EN,2026-12-04T01:06:25.668410300Z,2026-12-04T01:06:25.800634200Z,IMTS,,PUBLIC_OPEN,,PUB,,Country Authorities; National Summary Data Pages (NDSPs),,© International
+- `06:24:43` bulk G001 -> 200 1558 ms 8326553 bytes 36 series
+- `06:24:43`   ARE|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   ARE|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   ARG|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   ARG|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   BGR|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   BGR|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   COL|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   COL|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   CRI|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   CRI|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   EGY|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   EGY|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   HKG|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   HKG|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   KWT|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   KWT|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   MAR|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   MAR|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   MYS|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   MYS|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   PER|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   PER|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   PHL|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   PHL|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   QAT|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   QAT|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   ROU|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   ROU|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   SAU|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   SAU|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   SGP|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   SGP|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   THA|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   THA|XG_FOB_USD n=380 1995-M01..2026-M08
+- `06:24:43`   VNM|MG_CIF_USD n=380 1995-M01..2026-M08
+- `06:24:43`   VNM|XG_FOB_USD n=380 1995-M01..2026-M08
