@@ -50,6 +50,10 @@ def test_tilts_to_risk_on_when_stock_funds_take_it():
          etf("SGOV", "iShares 0-3 Month Treasury Bond ETF", "Fixed Income", "U.S. Government", "Treasury", 125e9, w20=-3e9, w5=-1e9, w60=-2e9, w1=-0.2e9)]
     risk = {r["w"]: r for r in B.risk_read(B.groups_from(B.flows_by_bucket(s)))}
     assert risk["w20"]["verdict"] == "RISK ON" and risk["w1"]["verdict"] == "RISK ON"
+    assert risk["w20"]["stocks_share"] == round(100 * 30 / 33, 1) and risk["w20"]["basis"].startswith("against fund sizes")
+    past = {"w20": [risk["w20"]["tilt"] + d for d in (-20, -10, 0, 10, 20) * 9]}
+    again = {r["w"]: r for r in B.risk_read(B.groups_from(B.flows_by_bucket(s)), past)}
+    assert again["w20"]["verdict"] == "BALANCED" and again["w20"]["basis"] == "against its own last 45 days"
 
 
 def test_crowding_compares_shares_of_managers():
@@ -69,7 +73,7 @@ def test_boards_need_buying_to_last_for_accumulation():
               {"t": "B", "score": 60, "prev_score": -5, "mcap": 5e11},
               {"t": "C", "score": -70, "prev_score": -60, "mcap": 2e11},
               {"t": "D", "score": 30, "prev_score": 28, "mcap": 1e11}]
-    inst = {"A": {"net": 5e9, "h": 100, "hb": 90, "new": 5}, "B": {"net": 1e9}, "C": {"net": -2e9}, "D": {"net": -1e9}}
+    inst = {"A": {"net": 5e9, "h": 100, "hb": 90, "new": 5}, "B": {"net": 1e9}, "C": {"net": -2e9, "h": 80, "hb": 90}, "D": {"net": -1e9}}
     b = B.stock_boards(stocks, inst, {})
     assert [x["t"] for x in b["buying"]] == ["A", "B", "D"]
     assert [x["t"] for x in b["accumulating"]] == ["A"]          # D bought but managers sold over the quarter
@@ -77,6 +81,9 @@ def test_boards_need_buying_to_last_for_accumulation():
     assert [x["t"] for x in b["distributing"]] == ["C"] and [x["t"] for x in b["selling"]] == ["C"]
     hist = {"B": [["2026-12-%02d" % d, 40] for d in range(1, 12)] + [["2026-12-12", 60]]}
     assert [x["t"] for x in B.stock_boards(stocks, inst, hist)["starting"]] == []   # it has bought for weeks
+    small = [dict(stocks[0], t="TINY", mcap=5e8)] + stocks
+    assert "TINY" not in [x["t"] for x in B.stock_boards(small, inst, {})["buying"]]   # no microcaps
+    assert [x["t"] for x in B.stock_boards(stocks, inst, {}, sp={"D"})["buying"]] == ["D", "A", "B"]   # S&P 500 first
 
 
 def test_fund_boards_and_starting_inflows():
@@ -84,7 +91,7 @@ def test_fund_boards_and_starting_inflows():
     b = B.etf_boards(e, {})
     assert [x["t"] for x in b["accumulating"]] == ["SGOV"]
     assert {x["t"] for x in b["distributing"]} == {"GLD"}
-    assert [x["t"] for x in b["starting"]] == ["TLT", "BND"]
+    assert [x["t"] for x in b["starting"]] == ["BND", "TLT"]   # largest first
 
 
 def test_z1_years_and_tilt():

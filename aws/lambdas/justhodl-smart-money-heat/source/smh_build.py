@@ -15,19 +15,24 @@ CASH = re.compile(r"0-3 Month|0-1|1-3 Month|T-?Bill|Treasury Bill|Money Market|U
                   r"Treasury Floating|Short Treasury|Cash|Government Money|3-Month|6 Month|1-3 Month", re.I)
 CASH_TICKERS = {"SGOV", "BIL", "USFR", "TFLO", "SHV", "BILS", "XHLF", "TBIL", "CLIP", "GBIL", "IQMM", "MINT", "JPST", "PULS",
                 "ICSH", "GSY", "FLOT", "JMST", "VUSB", "BOXX", "USTB", "XBIL", "OBIL", "ZTRE"}
+SHORT_TERM = re.compile(r"Short[- ]Term|Ultra[- ]?Short|Short Duration|Short Maturity|Short Treasury|Short Corporate|"
+                        r"Short[- ]Dated|Short Govern|Short Muni|Short Bond|Short High Yield|0-5 Year|1-5 Year|1-3 Year", re.I)
 RISK_WINDOWS = (("w1", "1 day"), ("w5", "1 week"), ("w20", "1 month"), ("w60", "3 months"))
 
 
 def bucket(cls, cat, focus, name, t, lev=None, bear=None):
     """(group, bucket) for a fund, or None for a leveraged or inverse fund (shown elsewhere, never counted as flows)."""
-    if lev or bear:
-        return None
     cls, cat, focus, name, t = cls or "", cat or "", focus or "", name or "", (t or "").upper()
+    if lev or (bear and not SHORT_TERM.search(name)):
+        return None
     if cls == "Equity":
         if cat == "Sector":
             if focus == "Real Estate":
                 return ("Real estate", "Real estate")
-            return ("Stocks", "Sector: " + (focus or "other"))
+            focus = "Information Technology" if focus == "Technology" else focus
+            if focus in SECTOR_ORDER:
+                return ("Stocks", "Sector: " + focus)
+            return ("Stocks", "Other stock funds")
         if t in SP500_FUNDS or "S&P 500" in name:
             return ("Stocks", "S&P 500 funds")
         if INTL.search(name) or focus in ("Europe", "Asia-Pacific", "Emerging Markets"):
@@ -155,26 +160,48 @@ def groups_from(rows):
     return res
 
 
-def risk_read(groups, scale=1.0):
-    """Risk on / risk off per window: money moving into stock funds (and high yield, crypto) against money moving into
-    money market and T-bill funds, Treasuries and gold, each as % of its own assets. Score -100..100."""
+def risk_read(groups, past=None):
+    """Risk on / risk off per window. Of the money that moved into (or out of) stock, bond and money market funds:
+    dollars into stock funds less dollars into bond and money market funds, per 100 dollars that moved (the tilt),
+    against what a split matching their sizes would give. Bond and T-bill funds have grown faster than stock funds
+    for years, so the tilt is read against its own normal: the days this engine has kept (once 40 are kept), or until
+    then fund sizes and, for the shorter windows, the last three months as well. Score -100..100."""
     by = {g["group"]: g for g in groups}
+    raws, rows = {}, {}
+    for w, label in RISK_WINDOWS:
+        st, bd, mm = (by.get(k) or {} for k in ("Stocks", "Bonds", "Money market"))
+        if st.get(w) is None or mm.get(w) is None:
+            continue
+        aums = [st.get("aum") or 0, bd.get("aum") or 0, mm.get("aum") or 0]
+        flows = [st.get(w) or 0, bd.get(w) or 0, mm.get(w) or 0]
+        gross = sum(abs(f) for f in flows)
+        size_share = 100.0 * aums[0] / sum(aums) if sum(aums) else 0.0
+        tilt = 100.0 * (flows[0] - flows[1] - flows[2]) / gross if gross else 0.0
+        raws[w] = tilt - (2 * size_share - 100.0)
+        rows[w] = {"stocks_share": round(100.0 * flows[0] / gross, 1) if gross else None, "stocks_size": round(size_share, 1)}
     out = []
     for w, label in RISK_WINDOWS:
         p = "p" + w[1:]
-        st = (by.get("Stocks") or {}).get(p)
-        mm = (by.get("Money market") or {}).get(p)
-        bd = (by.get("Bonds") or {}).get(p)
-        if st is None or mm is None:
+        if w not in raws:
             out.append({"w": w, "label": label, "score": None, "verdict": "NO DATA"})
             continue
-        safe = mm if bd is None else (mm + bd) / 2.0
-        k = {"w1": 0.15, "w5": 0.5, "w20": 1.5, "w60": 3.0}[w] * scale
-        score = round(100.0 * math.tanh((st - safe) / k), 1)
+        raw = raws[w]
+        hist = [v for v in (past or {}).get(w, []) if v is not None]
+        if len(hist) >= 40:
+            mean = sum(hist) / len(hist)
+            sd = (sum((v - mean) ** 2 for v in hist) / len(hist)) ** 0.5 or 1.0
+            score, basis = 100.0 * math.tanh((raw - mean) / (2 * sd)), "against its own last %d days" % len(hist)
+        elif w != "w60" and "w60" in raws:
+            score = 50.0 * math.tanh(raw / 40.0) + 50.0 * math.tanh((raw - raws["w60"]) / 30.0)
+            basis = "against fund sizes and the last three months"
+        else:
+            score, basis = 100.0 * math.tanh(raw / 40.0), "against stock funds' share of fund assets"
+        score = round(score, 1)
         verdict = "RISK ON" if score >= 25 else ("RISK OFF" if score <= -25 else "BALANCED")
-        dollars = {g: (by.get(g) or {}).get(w) for g in ("Stocks", "Bonds", "Money market", "Crypto", "Gold and metals")}
-        out.append({"w": w, "label": label, "score": score, "verdict": verdict, "stocks_pct": st, "bonds_pct": bd,
-                     "money_pct": mm, "usd": dollars})
+        dollars = {g: (by.get(g) or {}).get(w) for g in ("Stocks", "Bonds", "Money market", "Crypto", "Gold and metals", "Commodities")}
+        out.append(dict(rows[w], w=w, label=label, score=score, verdict=verdict, tilt=round(raw, 1), basis=basis,
+                        stocks_pct=(by.get("Stocks") or {}).get(p), bonds_pct=(by.get("Bonds") or {}).get(p),
+                        money_pct=(by.get("Money market") or {}).get(p), usd=dollars))
     return out
 
 
@@ -211,64 +238,70 @@ def year_back(quarters, period, back=4):
     return qs[i] if i >= 0 else None
 
 
-def _band(score):
-    return "STRONG" if abs(score) >= 50 else ""
+def _pick(items, limit, sp=None):
+    """Largest first, S&P 500 members ahead of the rest (leaders on top), at most `limit`."""
+    sp = sp or set()
+    items.sort(key=lambda x: (0 if x["t"] in sp else 1, -(x["size"] or 0)))
+    return items[:limit]
 
 
-def stock_boards(stocks, inst, history, limit=60):
-    """stocks: footprints rows (t, n, sec, mcap, score, prev_score, verdict, inst_net, inst_dh, d21, tape).
-    inst: ticker -> institutions row. history: ticker -> list of [date, score] (oldest first) kept by this engine.
-    Five boards. Accumulating / distributing need the buying or selling to have lasted: the smart money score has
-    been on that side over the days this engine has kept (or the day before when it has kept none yet) and 13F
-    managers moved the same way over the quarter. Just starting: the score crossed into buying lately, or 13F
-    managers opened many new positions while the score turned up."""
+def stock_boards(stocks, inst, history, limit=60, sp=None, min_size=2e9):
+    """stocks: footprints rows (t, n, sec, mcap, score, prev_score, verdict, inst_net, tape). inst: ticker ->
+    institutions row. history: ticker -> [[date, score]] kept by this engine (oldest first). Companies worth at least
+    `min_size`, S&P 500 members and the largest first.
+      buying / selling: the smart money score is +25 or more / -25 or less today;
+      accumulating: buying today, buying on average over the days kept (or yesterday when none are kept yet), and
+        13F managers both added dollars and added holders over the quarter;
+      distributing: the mirror;
+      just starting: the score crossed into buying from below +10 lately, or many 13F managers opened positions
+        (new holders at least a quarter of last quarter's) while the score turned up, and it is not already
+        accumulating."""
     rows = {k: [] for k in ("buying", "selling", "accumulating", "distributing", "starting")}
     for s in stocks:
         sc = _num(s.get("score"))
         if sc is None:
+            continue
+        i = inst.get(s["t"]) or {}
+        size = _num(s.get("mcap")) or _num(i.get("val")) or 0
+        if size < min_size:
             continue
         past = [v for _, v in history.get(s["t"], [])][-21:-1]
         prev = _num(s.get("prev_score"))
         if not past and prev is not None:
             past = [prev]
         held = (sum(past) / len(past)) if past else None
-        i = inst.get(s["t"]) or {}
         net13 = _num(i.get("net"))
         if net13 is None:
             net13 = _num(s.get("inst_net"))
-        hb, new = i.get("hb") or 0, i.get("new") or 0
-        size = _num(s.get("mcap")) or _num(i.get("val")) or 0
+        h, hb, new = i.get("h") or 0, i.get("hb") or 0, i.get("new") or 0
         item = {"t": s["t"], "n": s.get("n"), "sec": s.get("sec"), "score": sc, "held": round(held, 1) if held is not None else None,
-                "net13": net13, "new13": new, "size": size, "verdict": s.get("verdict"), "tape": s.get("tape")}
+                "net13": net13, "new13": new, "dh13": (h - hb) if (h or hb) else None, "size": size, "verdict": s.get("verdict")}
         if sc >= 25:
             rows["buying"].append(item)
         if sc <= -25:
             rows["selling"].append(item)
-        if sc >= 25 and held is not None and held >= 20 and (net13 or 0) > 0:
+        acc = sc >= 25 and held is not None and held >= 25 and (net13 or 0) > 0 and h > hb
+        if acc:
             rows["accumulating"].append(item)
-        if sc <= -25 and held is not None and held <= -20 and (net13 or 0) < 0:
+        if sc <= -25 and held is not None and held <= -25 and (net13 or 0) < 0 and h < hb:
             rows["distributing"].append(item)
         crossed = held is not None and held < 10 and sc >= 25
-        surge = hb >= 20 and new >= 0.15 * hb and (i.get("h") or 0) > hb and sc > 0
-        if crossed or surge:
-            item = dict(item, why="score turned to buying" if crossed else "many managers opened new positions")
-            rows["starting"].append(item)
-    for k in rows:
-        sign = -1 if k in ("selling", "distributing") else 1
-        rows[k].sort(key=lambda x: (-sign * x["score"], -x["size"]))
-        rows[k] = rows[k][:limit]
-    return rows
+        surge = hb >= 50 and new >= 0.25 * hb and h > hb and sc > 0
+        if (crossed or surge) and not acc:
+            rows["starting"].append(dict(item, why="score turned to buying" if crossed else "many managers opened new positions"))
+    return {k: _pick(v, limit, sp) for k, v in rows.items()}
 
 
-def etf_boards(etfs, inst, limit=60):
-    """Fund boards by group from the footprint score and creations / redemptions. Accumulating: buying with money
-    coming in over a week, a month and three months; distributing the mirror; just starting: money came in over the
-    last week and month after leaving over three months, with the score on the buying side."""
+def etf_boards(etfs, inst, limit=60, min_size=3e8):
+    """Fund boards from the footprint score and creations / redemptions, funds with at least `min_size` of assets,
+    the S&P 500 funds and the largest first. Accumulating: buying, with money coming in over a week, a month and three
+    months; distributing the mirror; just starting: money came in over the last week and month after leaving over
+    three months, with the score on the buying side."""
     rows = {k: [] for k in ("buying", "selling", "accumulating", "distributing", "starting")}
     for e in etfs:
         b = bucket(e.get("cls"), e.get("cat"), e.get("focus"), e.get("n"), e.get("t"), e.get("lev"), e.get("bear"))
         sc, aum = _num(e.get("score")), _num(e.get("aum"))
-        if not b or sc is None or not aum:
+        if not b or sc is None or not aum or aum < min_size:
             continue
         w5, w20, w60 = (_num(e.get(k)) for k in ("w5", "w20", "w60"))
         i = inst.get(e["t"]) or {}
@@ -284,11 +317,7 @@ def etf_boards(etfs, inst, limit=60):
             rows["distributing"].append(item)
         if sc > 0 and w5 is not None and w20 is not None and w60 is not None and w5 > 0 and w20 > 0 and w60 <= 0:
             rows["starting"].append(dict(item, why="money started coming in after three months of leaving"))
-    for k in rows:
-        sign = -1 if k in ("selling", "distributing") else 1
-        rows[k].sort(key=lambda x: (-sign * x["score"], -x["size"]))
-        rows[k] = rows[k][:limit]
-    return rows
+    return {k: _pick(v, limit, SP500_FUNDS) for k, v in rows.items()}
 
 
 def z1_years(series, start=1996):

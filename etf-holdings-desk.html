@@ -79,13 +79,31 @@ table.ws-table tr.eh-pin td{background:var(--panel2);border-bottom:1px solid var
 .eh-find input{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:7px 10px;font-family:var(--mono);font-size:12.5px;min-width:240px}
 .eh-filter{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 9px;font-family:var(--mono);font-size:11.5px;min-width:200px}
 .eh-h3{font-family:var(--mono);font-size:15px;color:var(--txt);margin:0 0 10px;letter-spacing:.5px}
+.smh-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.smh-tm{display:block;width:100%;height:auto;background:#0f0e0a;border-radius:6px}
+.smh-tile{cursor:pointer}.smh-tile:hover rect{stroke:#F0B429;stroke-width:1.5}
+.smh-tl{fill:#fff;font-family:var(--mono);font-weight:600;pointer-events:none}
+.smh-ts{fill:#f2ecdf;opacity:.85;font-family:var(--mono);pointer-events:none}
+.smh-gl{fill:#F0B429;font-family:var(--mono);font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;pointer-events:none}
+.smh-legend{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:11px;color:var(--dim);margin:6px 0 0;font-family:var(--mono)}
+.smh-bar{display:inline-block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgb(205,64,52),rgb(36,33,26),rgb(22,163,110))}
+.smh-mid{color:var(--mute);margin-left:8px}
+table.smh-grid td.smh-c{color:#fff;text-align:center;font-size:11px;padding:5px 6px}
+.smh-p{display:block;font-size:9.5px;opacity:.8}
+table.smh-grid tr.smh-ghead td{background:var(--panel2);color:var(--txt)}
+.smh-ind{padding-left:20px!important}
+.smh-stick{position:sticky;left:0;background:var(--panel);z-index:1}
+.smh-years th,.smh-years td.smh-c{min-width:44px}
+.smh-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(460px,100%),1fr));gap:12px}
+.smh-score{font-size:14px;opacity:.85}
+.smh-tipline{font-family:var(--mono);font-size:11.5px;color:var(--txt);min-height:34px;margin:8px 0 0;padding:6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
 </style>
 </head>
 <body>
 <div class="container" id="eh-host" data-jh-own-order="1">
   <header>
     <h1>ETF Holdings</h1>
-    <p class="subtitle">What every US-listed fund holds, line by line, from the funds' own daily and monthly files, and what each one bought and sold beyond what its own inflows and outflows made it buy. Active managers' choices are on top: that is where the smart money's footprint shows. The S&amp;P 500 funds come first in every fund list.</p>
+    <p class="subtitle">Smart money heat maps first: where 13F managers are crowded, whether money is moving into stocks or hiding in money market and bond funds (risk on or risk off), and what smart money is buying, selling, accumulating, distributing and just starting to accumulate, across stocks, bonds, money market funds, crypto, metals and commodities. Then what every US-listed fund holds, line by line, from the funds' own daily and monthly files, and what each one bought and sold beyond what its own inflows and outflows made it buy. Active managers' choices are on top: that is where the smart money's footprint shows. The S&amp;P 500 funds come first in every fund list.</p>
     <nav class="crumbs">
       <a href="/institutional-money.html">institutional money</a>
       <a href="/smart-money-footprints.html">smart money footprints</a>
@@ -96,7 +114,52 @@ table.ws-table tr.eh-pin td{background:var(--panel2);border-bottom:1px solid var
     <form class="eh-find" id="eh-find" data-jh-chrome="1"><label class="ws-count" for="eh-q">Fund or stock</label><input id="eh-q" list="eh-list" placeholder="SPY, QQQ, ARKK, NVDA…" autocomplete="off"><datalist id="eh-list"></datalist><button type="submit" class="ws-btn">Open</button></form>
   </header>
 
-  <section id="s-boards" data-jh-sec="1">
+  <section id="s-heat" data-jh-sec="1">
+    <h2>Smart money heat maps <span class="sub">crowding · risk on / risk off · buying, selling, accumulating, distributing · every market · S&amp;P 500 and leaders first</span></h2>
+    <div class="ws-status" id="smh-status" data-jh-chrome="1">Reading the heat maps…</div>
+    <div id="smh-host" data-jh-chrome="1">
+      <div class="smh-tabs eh-gap">
+        <button type="button" class="ws-btn" data-smh-view="risk" aria-pressed="true">Risk on / risk off</button>
+        <button type="button" class="ws-btn" data-smh-view="stocks" aria-pressed="false">Crowded stocks</button>
+        <button type="button" class="ws-btn" data-smh-view="funds" aria-pressed="false">Crowded funds</button>
+        <button type="button" class="ws-btn" data-smh-view="boards" aria-pressed="false">Buying and selling</button>
+        <button type="button" class="ws-btn" data-smh-view="markets" aria-pressed="false">Every market</button>
+      </div>
+      <div id="smh-v-risk">
+        <div class="ws-tiles" id="smh-risk"></div>
+        <div class="ws-chartwrap eh-gap"><h3 class="ws-h4">Money moving between stock, bond, money market, crypto, metal and commodity funds</h3><p class="ws-note">Creations less redemptions of every US-listed fund (leveraged and inverse funds left out). Colour is the flow as a share of the bucket's own assets.</p><div class="ws-scroll" id="smh-flows"></div></div>
+        <div class="ws-chartwrap eh-gap"><h3 class="ws-h4">Money market, bond and stock funds every year since 1996 (Federal Reserve)</h3>
+          <div class="ws-row"><button type="button" class="ws-btn" data-smh-years="flow" aria-pressed="true">Net buying each year</button><button type="button" class="ws-btn" data-smh-years="yoy" aria-pressed="false">Change vs the year before</button></div>
+          <p class="ws-note">Mutual funds' and ETFs' net buying of stocks and of bonds, and money flowing into money market funds, from the Fed's Z.1 accounts. Colour is the flow as a share of the class's assets at the start of the year. * the year so far.</p>
+          <div class="ws-scroll" id="smh-years"></div></div>
+        <div class="ws-two eh-gap">
+          <div class="ws-chartwrap"><h3 class="ws-h4">The last four years, quarter by quarter</h3><div class="ws-scroll" id="smh-quarters"></div></div>
+          <div class="ws-chartwrap"><h3 class="ws-h4">Money funds week by week and month by month</h3><div class="ws-scroll" id="smh-mmf"></div></div>
+        </div>
+      </div>
+      <div id="smh-v-stocks" hidden>
+        <div class="ws-row"><button type="button" class="ws-btn" data-smh-stocks="quarter" aria-pressed="true">Change since last quarter</button><button type="button" class="ws-btn" data-smh-stocks="year" aria-pressed="false">Change over a year</button></div>
+        <div class="ws-chartwrap"><h3 class="ws-h4">Stocks held by the most 13F managers</h3><div id="smh-crowd-stocks"></div></div>
+        <div class="ws-chartwrap eh-gap"><h3 class="ws-h4">Stocks held by the most ETFs</h3><div id="smh-etf-owned"></div></div>
+        <div class="ws-chartwrap eh-gap"><h3 class="ws-h4">Quarter by quarter: the 40 most held stocks</h3><p class="ws-note">Colour is the change over a year in the share of managers holding it.</p><div class="ws-scroll" id="smh-grid-stocks"></div></div>
+      </div>
+      <div id="smh-v-funds" hidden>
+        <div class="ws-row"><button type="button" class="ws-btn" data-smh-funds="quarter" aria-pressed="true">Change since last quarter</button><button type="button" class="ws-btn" data-smh-funds="year" aria-pressed="false">Change over a year</button></div>
+        <div class="ws-chartwrap"><h3 class="ws-h4">Funds held by the most 13F managers: stocks, bonds, money market, crypto, gold and metals, commodities</h3><div id="smh-crowd-funds"></div></div>
+        <div class="ws-chartwrap eh-gap"><h3 class="ws-h4">Quarter by quarter: the 40 most held funds</h3><div class="ws-scroll" id="smh-grid-funds"></div></div>
+      </div>
+      <div id="smh-v-boards" hidden>
+        <div class="ws-row"><button type="button" class="ws-btn" data-smh-board="stocks" aria-pressed="true">Stocks</button><button type="button" class="ws-btn" data-smh-board="funds" aria-pressed="false">Funds: stocks, bonds, money market, crypto, metals, commodities</button></div>
+        <div id="smh-boards"></div>
+      </div>
+      <div id="smh-v-markets" hidden>
+        <div class="ws-chartwrap"><h3 class="ws-h4">Every market by what smart money is doing in it</h3><p class="ws-note">Each leg runs from −100 (selling) to +100 (buying); hover a cell for the reading behind it.</p><div class="ws-scroll" id="smh-markets"></div></div>
+      </div>
+      <div class="smh-tipline" id="smh-tip">Hover or tap a tile for its figures; click a tile to open the stock or the fund below.</div>
+    </div>
+  </section>
+
+  <section id="s-boards" data-jh-sec="2">
     <h2>What funds bought and sold <span class="sub">each fund's own decisions beyond its flows, in dollars at today's prices · about a month once a month of files is kept · largest first</span></h2>
     <div class="ws-row" data-jh-chrome="1"><button type="button" class="ws-btn" data-eh-board="active" aria-pressed="true">Active funds</button><button type="button" class="ws-btn" data-eh-board="all" aria-pressed="false">All funds</button></div>
     <div class="ws-two">
@@ -105,7 +168,7 @@ table.ws-table tr.eh-pin td{background:var(--panel2);border-bottom:1px solid var
     </div>
   </section>
 
-  <section id="s-new" data-jh-sec="2">
+  <section id="s-new" data-jh-sec="3">
     <h2>New positions and the busiest active funds <span class="sub">new lines in active funds' newest files · active stock funds by what they bought less what they sold</span></h2>
     <div class="ws-two">
       <div class="ws-chartwrap" data-jh-chrome="1"><h3 class="ws-h4">New positions, active funds</h3><div class="ws-scroll" id="eh-new"></div></div>
@@ -113,7 +176,7 @@ table.ws-table tr.eh-pin td{background:var(--panel2);border-bottom:1px solid var
     </div>
   </section>
 
-  <section id="s-fund" data-jh-sec="3">
+  <section id="s-fund" data-jh-sec="4">
     <h2>A fund <span class="sub">every line, sector mix against the S&amp;P 500, what it added and cut, weights over time, the funds it overlaps</span></h2>
     <h3 class="eh-h3" id="eh-fund-title" data-jh-chrome="1"></h3><span class="ws-count" id="eh-fund-status"></span>
     <div class="ws-tiles" id="eh-fund-tiles" data-jh-chrome="1"></div>
@@ -128,27 +191,28 @@ table.ws-table tr.eh-pin td{background:var(--panel2);border-bottom:1px solid var
     <div class="ws-chartwrap eh-gap" data-jh-chrome="1"><h3 class="ws-h4">Funds it overlaps most</h3><div class="ws-scroll" id="eh-overlap"></div></div>
   </section>
 
-  <section id="s-stock" data-jh-sec="4">
+  <section id="s-stock" data-jh-sec="5">
     <h2>A stock <span class="sub">every fund holding it and what each did · S&amp;P 500 funds first, then the largest holders</span></h2>
     <h3 class="eh-h3" id="eh-stock-title" data-jh-chrome="1"></h3><span class="ws-count" id="eh-stock-status"></span>
     <div id="eh-stock" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-funds" data-jh-sec="5">
+  <section id="s-funds" data-jh-sec="6">
     <h2>Every fund <span class="sub">S&amp;P 500 funds first, then by net assets · click a column to sort</span></h2>
     <div class="ws-row" data-jh-chrome="1"><input class="eh-filter" id="eh-funds-filter" placeholder="Filter by ticker, name or issuer"><button type="button" class="ws-btn" id="eh-funds-active" aria-pressed="false">Active funds only</button><span class="ws-count" id="eh-funds-count"></span><button type="button" class="ws-btn" id="eh-funds-more">Show 200 more</button></div>
     <div class="ws-scroll" id="eh-funds" data-jh-chrome="1"></div>
   </section>
 
-  <section id="s-method" data-jh-sec="6">
+  <section id="s-method" data-jh-sec="7">
     <h2>How to read it, and whose figures these are</h2>
     <div id="eh-notes" data-jh-chrome="1"></div>
     <p class="ws-fine">Holdings come from each fund company's own published files (iShares, State Street, Vanguard, Invesco, First Trust, Global X, VanEck, ARK, ProShares, Direxion and others) and, for the rest, the holdings file Financial Modeling Prep carries. A fund's file can be a day to a month old (Vanguard publishes month-end files). Fund companies publish only their newest file, so the history here starts with the files kept from December 2026 on. Not investment advice.</p>
   </section>
 </div>
 <script src="/jh-etf-holdings-desk.js?v=20261216a"></script>
+<script src="/jh-smart-money-heat.js?v=20261216a"></script>
 <script>
-  (function () { if (window.JHEtfHoldingsDesk) window.JHEtfHoldingsDesk.mount(window); })();
+  (function () { if (window.JHEtfHoldingsDesk) window.JHEtfHoldingsDesk.mount(window); if (window.JHSmartMoneyHeat) window.JHSmartMoneyHeat.mount(window); })();
 </script>
 <script defer src="/jh-nav-drawer.js"></script>
 <script src="/sidebar.js" defer></script>

@@ -41,7 +41,7 @@ from botocore.config import Config
 import smh_build as B
 
 ENGINE = "justhodl-smart-money-heat"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 S3_BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOCUMENT = "data/smart-money-heat.json"
 HISTORY = "data/smart-money-heat/history.json"
@@ -52,17 +52,17 @@ HISTORY_GRID = 40          # stocks and funds drawn quarter by quarter
 FRED_START = "1994-01-01"
 Z1 = {   # name -> FRED series (Federal Reserve Z.1 financial accounts, $ millions)
     "mmf_level": "MMMFFAQ027S",
-    "mmf_flow": "BOGZ1FA634090005Q",
+    "mmf_flow": "MMMFTAQ027S",                      # total financial assets, transactions (seasonally adjusted annual rate)
     "mf_stocks_flow": "BOGZ1FA653064100Q",
     "mf_stocks_level": "BOGZ1FL653064100Q",
     "mf_bonds_flow": "BOGZ1FA654022005Q",
-    "mf_bonds_level": "BOGZ1FL654022005Q",
+    "mf_bonds_level": ("BOGZ1LM654022005Q", "BOGZ1FL654022005Q"),   # market value level; first that answers
     "etf_stocks_flow": "BOGZ1FA563064100Q",
     "etf_stocks_level": "BOGZ1FL563064100Q",
     "etf_bonds_flow": "BOGZ1FA564022005Q",
-    "etf_bonds_level": "BOGZ1FL564022005Q",
+    "etf_bonds_level": ("BOGZ1LM564022005Q", "BOGZ1FL564022005Q"),
 }
-WEEKLY = {"retail_mmf": "WRMFNS", "inst_mmf": "WIMFNS"}     # H.6 weekly money funds ($ billions), when FRED has them
+WEEKLY = {"retail_mmf": "WRMFNS"}     # H.6 weekly retail money funds ($ billions); the institutional series stopped in 2021
 
 _S3 = None
 
@@ -243,7 +243,13 @@ def lambda_handler(event=None, context=None):
     # ---- 2. money moving between cash, bonds, stocks, crypto, metals and commodities
     buckets = B.flows_by_bucket(fp_etf)
     groups = B.groups_from(buckets)
-    risk = B.risk_read(groups)
+    tilts = state.get("risk_tilts") or {}
+    past = {w: [v for d, v in sorted(rows) if d != day] for w, rows in tilts.items()}
+    risk = B.risk_read(groups, past)
+    for r in risk:
+        if r.get("tilt") is not None:
+            rows = [x for x in tilts.get(r["w"], []) if x[0] != day] + [[day, r["tilt"]]]
+            tilts[r["w"]] = sorted(rows)[-400:]
     markets = []
     for m in assets.get("markets") or []:
         markets.append({"id": m.get("id"), "name": m.get("name"), "cls": m.get("cls"), "score": m.get("score"),
@@ -278,13 +284,16 @@ def lambda_handler(event=None, context=None):
     # Fed Z.1 flows by year since 1996 (quarterly, $ millions, annual rates for flows)
     key = fred_key()
     z1, missing = {}, []
-    for name, sid in list(Z1.items()) + list(WEEKLY.items()):
-        pts = fred(sid, key, log)
-        if pts:
-            z1[name] = pts
+    for name, sids in list(Z1.items()) + list(WEEKLY.items()):
+        sids = sids if isinstance(sids, tuple) else (sids,)
+        for sid in sids:
+            pts = fred(sid, key, log)
+            time.sleep(0.4)
+            if pts:
+                z1[name] = pts
+                break
         else:
-            missing.append(sid)
-        time.sleep(0.4)
+            missing.append(sids[0])
     log("[fred] %d of %d series answered%s" % (len(z1), len(Z1) + len(WEEKLY), (", missing " + ", ".join(missing)) if missing else ""))
     years = B.z1_years(z1)
     qtrs = B.z1_quarters(z1)
@@ -297,7 +306,7 @@ def lambda_handler(event=None, context=None):
 
     # ---- 3. boards: buying, selling, accumulating, distributing, just starting
     sc_hist = state.get("scores") or {}
-    st_boards = B.stock_boards(fp_st, by_inst, sc_hist)
+    st_boards = B.stock_boards(fp_st, by_inst, sc_hist, sp=sp)
     et_boards = B.etf_boards(fp_etf, by_inst)
     sc_hist = B.keep_history(sc_hist, day, {r["t"]: r.get("score") for r in fp_st if r.get("score") is not None}, days=60)
     for k, rows in st_boards.items():
@@ -330,8 +339,9 @@ def lambda_handler(event=None, context=None):
         "notes": [
             "Crowding is the share of all 13F managers that hold a security, so quarters with more filers compare fairly.",
             "Fund flows count creations and redemptions; leveraged and inverse funds are left out of the flow buckets.",
-            "Risk on / risk off weighs money going into stock funds against money going into money market, T-bill "
-            "and bond funds, each as a share of its own assets.",
+            "Risk on / risk off: of every 100 dollars moving into or out of stock, bond and money market funds, how many "
+            "went to stocks, against what their size alone would give, read against its own recent normal because "
+            "bond and T-bill funds have been growing faster than stock funds for years.",
             "Accumulating and distributing need the buying or selling to have lasted: the score stayed on that side and "
             "13F managers moved the same way over the quarter (stocks), or money kept moving the same way over a week, "
             "a month and three months (funds).",
@@ -344,7 +354,7 @@ def lambda_handler(event=None, context=None):
     dry = bool((event or {}).get("dry_run"))
     if not dry:
         put_json(HISTORY, hist_doc, cache="max-age=3600")
-        put_json(STATE, {"scores": sc_hist, "updated": now_iso()}, cache="no-store")
+        put_json(STATE, {"scores": sc_hist, "risk_tilts": tilts, "updated": now_iso()}, cache="no-store")
         size = put_json(DOCUMENT, doc)
         log("[write] %s %d bytes" % (DOCUMENT, size))
     return {"ok": True, "version": VERSION, "seconds": doc["run_seconds"], "buckets": len(buckets),

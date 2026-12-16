@@ -13,6 +13,8 @@ test('the menu has a Heatmaps section with every heatmap page', () => {
   assert.ok(s && s.icon === 'heat');
   for (const it of ['desk:heat|Universe heatmap', 'page:/market-map.html|S&P 500 market map', 'page:/heatmap.html|Industry heatmap', 'desk:globalmacro|Global macro heatmap', 'desk:riskmap|Risk map', 'desk:corr|Correlation heatmap'])
     assert.ok(s.items.includes(it), it);
+  // Khalid, 2026-12-16: smart money heat maps (crowding, risk on/off, buying, selling, accumulating) on the ETF holdings desk.
+  assert.ok(s.items.includes('page:/etf-holdings-desk.html|Smart money heat maps: crowding, risk on/off, buying and selling'));
   for (const it of s.items.filter((x) => x.startsWith('page:'))) {
     const f = it.slice(6).split('|')[0].replace(/^\//, '');
     assert.ok(fs.existsSync(path.join(ROOT, f.endsWith('/') ? f + 'index.html' : f)), f);
