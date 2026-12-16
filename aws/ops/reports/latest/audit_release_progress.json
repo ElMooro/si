@@ -1,5 +1,5 @@
 {
-  "observed_at": "2026-12-16T06:19:17.519703+00:00",
+  "observed_at": "2026-12-16T06:19:43.837624+00:00",
   "runs": [
     {
       "id": 49732097124,
@@ -345,18 +345,18 @@
       "id": 49731701679,
       "path": ".github/workflows/pages.yml",
       "head_sha": "6e779eda40b57a23361dd66bc7ae87b86ccad314",
-      "status": "in_progress",
-      "conclusion": null,
+      "status": "completed",
+      "conclusion": "success",
       "created_at": "2026-12-16T06:04:53Z",
-      "updated_at": "2026-12-16T06:11:03Z",
+      "updated_at": "2026-12-16T06:19:33Z",
       "jobs": [
         {
           "id": 153201994509,
           "name": "build",
-          "status": "in_progress",
-          "conclusion": null,
+          "status": "completed",
+          "conclusion": "success",
           "started_at": "2026-12-16T06:11:02Z",
-          "completed_at": null,
+          "completed_at": "2026-12-16T06:19:14Z",
           "steps": [
             {
               "number": 1,
@@ -585,36 +585,111 @@
             {
               "number": 29,
               "name": "Run actions/upload-pages-artifact@v3",
-              "status": "in_progress",
-              "conclusion": null,
+              "status": "completed",
+              "conclusion": "success",
               "started_at": "2026-12-16T06:19:08Z",
-              "completed_at": null
+              "completed_at": "2026-12-16T06:19:11Z"
             },
             {
               "number": 56,
               "name": "Post Set up Python 3.12 (review hashes are bound to 3.12)",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T06:19:11Z",
+              "completed_at": "2026-12-16T06:19:12Z"
             },
             {
               "number": 57,
               "name": "Post Set up Node 22",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T06:19:12Z",
+              "completed_at": "2026-12-16T06:19:12Z"
             },
             {
               "number": 58,
               "name": "Post Run actions/checkout@v4",
-              "status": "pending",
-              "conclusion": null,
-              "started_at": null,
-              "completed_at": null
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T06:19:12Z",
+              "completed_at": "2026-12-16T06:19:12Z"
+            },
+            {
+              "number": 59,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T06:19:12Z",
+              "completed_at": "2026-12-16T06:19:12Z"
             }
           ]
+        },
+        {
+          "id": 153205945763,
+          "name": "deploy",
+          "status": "completed",
+          "conclusion": "success",
+          "started_at": "2026-12-16T06:19:19Z",
+          "completed_at": "2026-12-16T06:19:32Z",
+          "steps": [
+            {
+              "number": 1,
+              "name": "Set up job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T06:19:20Z",
+              "completed_at": "2026-12-16T06:19:21Z"
+            },
+            {
+              "number": 2,
+              "name": "Run actions/deploy-pages@v4",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T06:19:21Z",
+              "completed_at": "2026-12-16T06:19:29Z"
+            },
+            {
+              "number": 3,
+              "name": "Report deploy outcome",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T06:19:29Z",
+              "completed_at": "2026-12-16T06:19:29Z"
+            },
+            {
+              "number": 4,
+              "name": "Purge Cloudflare cache on success (ops 4366 \u2014 success path never purged)",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T06:19:29Z",
+              "completed_at": "2026-12-16T06:19:30Z"
+            },
+            {
+              "number": 5,
+              "name": "Fail this run when Pages was not deployed",
+              "status": "completed",
+              "conclusion": "skipped",
+              "started_at": "2026-12-16T06:19:30Z",
+              "completed_at": "2026-12-16T06:19:30Z"
+            },
+            {
+              "number": 6,
+              "name": "Complete job",
+              "status": "completed",
+              "conclusion": "success",
+              "started_at": "2026-12-16T06:19:30Z",
+              "completed_at": "2026-12-16T06:19:30Z"
+            }
+          ]
+        },
+        {
+          "id": 153206087533,
+          "name": "self-heal",
+          "status": "completed",
+          "conclusion": "skipped",
+          "started_at": "2026-12-16T06:19:33Z",
+          "completed_at": "2026-12-16T06:19:33Z",
+          "steps": []
         }
       ]
     },
@@ -3388,16 +3463,6 @@
           }
         }
       ]
-    },
-    {
-      "id": 49728603982,
-      "path": ".github/workflows/pages.yml",
-      "head_sha": "9e3c2c95d97f3172f3d8ec96446f222111e37f7e",
-      "status": "completed",
-      "conclusion": "cancelled",
-      "created_at": "2026-12-16T05:42:17Z",
-      "updated_at": "2026-12-16T05:42:46Z",
-      "jobs": []
     },
     {
       "id": 34312891397,
