@@ -1,0 +1,250 @@
+/* JustHodl FRED units and frequency (2026-12-16).
+ * Khalid, Dec 16 17:36 UTC: "On my main chart right next to the ticker name and time frame add: value, yoy%, and all these in units
+ * from the picture (make sure they actually work and they actually transform the data just like in fred chart) and below it add
+ * frequency just like in the picture and again make sure they work just like in fred. Add them to both my main chart and second chart"
+ *
+ * Pure math, no DOM, no network. Follows FRED's own rules (fred.stlouisfed.org/docs/api/fred/series_observations.html):
+ *   1. frequency first: observations are aggregated to the lower frequency (average by default, or sum, or end of period),
+ *   2. then units on the aggregated series, n = observations per year of that frequency:
+ *        lin  Levels                                         x(t)
+ *        chg  Change                                         x(t) - x(t-1)
+ *        ch1  Change from Year Ago                           x(t) - x(t-n)
+ *        pch  Percent Change                                 ((x(t)/x(t-1)) - 1) * 100
+ *        pc1  Percent Change from Year Ago                   ((x(t)/x(t-n)) - 1) * 100
+ *        pca  Compounded Annual Rate of Change               (((x(t)/x(t-1)) ^ n) - 1) * 100
+ *        cch  Continuously Compounded Rate of Change         (ln(x(t)) - ln(x(t-1))) * 100
+ *        cca  Continuously Compounded Annual Rate of Change  ((ln(x(t)) - ln(x(t-1))) * 100) * n
+ *        idx  Index (Scale value to 100 for chosen date)     x(t) / x(base) * 100
+ *   Period dates are FRED's: weekly and biweekly periods are dated on their ending day, months/quarters/halves/years on their first day.
+ *   "A year ago" is the same period a year earlier on the calendar (for business-daily data 260 observations = 52 weeks), so a missing
+ *   observation never shifts the comparison onto the wrong date: if that period has no value, the point is left out, as FRED does.
+ * Checked against FRED's own output by ops 8114 (DGS10, CBBTCUSD, WALCL, RESPPALGUONNWW, ICSA, CPIAUCSL, GDP). */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else root.JHFredUnits = factory();
+})(typeof window === "object" ? window : globalThis, function () {
+  "use strict";
+  var DAY = 86400;
+  var UNITS = [
+    ["lin", "Levels", "Value"],
+    ["chg", "Change", "Chg"],
+    ["ch1", "Change from Year Ago", "Chg yr ago"],
+    ["pch", "Percent Change", "% Chg"],
+    ["pc1", "Percent Change from Year Ago", "YoY %"],
+    ["pca", "Compounded Annual Rate of Change", "Ann. rate"],
+    ["cch", "Continuously Compounded Rate of Change", "Cont. chg"],
+    ["cca", "Continuously Compounded Annual Rate of Change", "Cont. ann."],
+    ["idx", "Index (Scale value to 100 for chosen date)", "Index =100"]
+  ];
+  var WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  // id -> [label, rank (lower = more frequent), n per year]
+  var FREQS = {
+    wef: ["Weekly, Ending Friday", 3, 52, 5], weth: ["Weekly, Ending Thursday", 3, 52, 4], wew: ["Weekly, Ending Wednesday", 3, 52, 3],
+    wetu: ["Weekly, Ending Tuesday", 3, 52, 2], wem: ["Weekly, Ending Monday", 3, 52, 1], wesu: ["Weekly, Ending Sunday", 3, 52, 0],
+    wesa: ["Weekly, Ending Saturday", 3, 52, 6],
+    bwew: ["Biweekly, Ending Wednesday", 4, 26, 3], bwem: ["Biweekly, Ending Monday", 4, 26, 1],
+    m: ["Monthly", 5, 12], q: ["Quarterly", 6, 4], sa: ["Semiannual", 7, 2], a: ["Annual", 8, 1]
+  };
+  var FREQ_ORDER = ["wef", "weth", "wew", "wetu", "wem", "wesu", "wesa", "bwew", "bwem", "m", "q", "sa", "a"];
+  var METHODS = [["avg", "Average"], ["sum", "Sum"], ["eop", "End of Period"]];
+  /* Biweekly periods: a period ends on this day (day number since 1970-01-01) and every 14 days from it. Set from FRED by ops 8114. */
+  var BW_ANCHOR = { bwew: 18267 /* Wed 2020-01-08 */, bwem: 18265 /* Mon 2020-01-06 */ };
+
+  /* ---------- time: any chart time <-> day number ---------- */
+  function kindOf(t) { return typeof t === "number" ? "sec" : typeof t === "string" ? "str" : t && typeof t === "object" ? "obj" : "sec"; }
+  function dayOf(t) {
+    if (typeof t === "number") return Math.floor(t / DAY);
+    if (typeof t === "string") { var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t); return m ? Math.floor(Date.UTC(+m[1], +m[2] - 1, +m[3]) / 864e5) : NaN; }
+    if (t && typeof t === "object") return Math.floor(Date.UTC(t.year, t.month - 1, t.day) / 864e5);
+    return NaN;
+  }
+  function ymd(day) { var d = new Date(day * 864e5); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() }; }
+  function dayFromYmd(y, m, d) { return Math.floor(Date.UTC(y, m - 1, d) / 864e5); }
+  function iso(day) { var a = ymd(day); return a.y + "-" + (a.m < 10 ? "0" : "") + a.m + "-" + (a.d < 10 ? "0" : "") + a.d; }
+  function timeOut(day, kind) {
+    if (kind === "str") return iso(day);
+    if (kind === "obj") { var a = ymd(day); return { year: a.y, month: a.m, day: a.d }; }
+    return day * DAY;
+  }
+  function weekday(day) { return ((day % 7) + 7 + 4) % 7; }
+
+  /* ---------- native frequency ---------- */
+  function clean(points) {
+    var out = [];
+    for (var i = 0; i < (points || []).length; i++) {
+      var p = points[i]; if (!p) continue;
+      var v = p.value != null ? +p.value : (p.close != null ? +p.close : NaN);
+      if (!isFinite(v) || p.time == null) continue;
+      out.push({ time: p.time, value: v });
+    }
+    return out;
+  }
+  function median(a) { if (!a.length) return 0; var s = a.slice().sort(function (x, y) { return x - y; }); return s[Math.floor(s.length / 2)]; }
+  function nativeOf(points) {
+    var pts = clean(points), n = pts.length;
+    if (n < 2) return { id: "d", label: "Daily", rank: 1, n: 260, intraday: false, lagDays: 364 };
+    var secs = pts.map(function (p) { return typeof p.time === "number" ? p.time : dayOf(p.time) * DAY; });
+    var gaps = [], wk = [0, 0, 0, 0, 0, 0, 0], days = {};
+    for (var i = 1; i < n; i++) gaps.push(secs[i] - secs[i - 1]);
+    for (i = Math.max(0, n - 400); i < n; i++) { var dd = Math.floor(secs[i] / DAY); wk[weekday(dd)]++; days[dd] = 1; }
+    var g = median(gaps) / DAY;
+    if (g < 0.9) {
+      var nd = Object.keys(days).length, perDay = Math.min(n, 400) / Math.max(1, nd);
+      return { id: "i", label: "Intraday", rank: 0, n: Math.round(260 * perDay), intraday: true, lagDays: 364 };
+    }
+    if (g < 4) {
+      var tot = wk.reduce(function (a, b) { return a + b; }, 0), we = (wk[0] + wk[6]) / Math.max(1, tot);
+      return we > 0.1 ? { id: "d7", label: "Daily, 7-Day", rank: 1, n: 365, intraday: false, lagDays: 365 }
+        : { id: "d", label: "Daily", rank: 1, n: 260, intraday: false, lagDays: 364 };
+    }
+    if (g < 10) { var w = wk.indexOf(Math.max.apply(null, wk)); return { id: "w", label: "Weekly, Ending " + WD[w], rank: 3, n: 52, wd: w }; }
+    if (g < 20) return { id: "bw", label: "Biweekly", rank: 4, n: 26 };
+    if (g < 45) return { id: "m", label: "Monthly", rank: 5, n: 12 };
+    if (g < 135) return { id: "q", label: "Quarterly", rank: 6, n: 4 };
+    if (g < 270) return { id: "sa", label: "Semiannual", rank: 7, n: 2 };
+    return { id: "a", label: "Annual", rank: 8, n: 1 };
+  }
+  /* Frequencies FRED offers below the native one (FRED only aggregates down). */
+  function choices(native) {
+    var nat = native && native.rank != null ? native : nativeOf(native);
+    return FREQ_ORDER.filter(function (id) {
+      var f = FREQS[id];
+      if (f[1] <= nat.rank) return false;
+      return !(nat.id === "w" && f[1] === 3);
+    }).map(function (id) { return { id: id, label: FREQS[id][0] }; });
+  }
+
+  /* ---------- period of a day for a target frequency: returns the period's label day ---------- */
+  function periodOf(day, freq, anchor) {
+    var f = FREQS[freq], a;
+    if (!f) return day;
+    if (f[1] === 3) return day + ((f[3] - weekday(day) + 7) % 7);
+    if (f[1] === 4) {
+      var end = day + ((f[3] - weekday(day) + 7) % 7), A = anchor != null ? anchor : BW_ANCHOR[freq];
+      var k = Math.round((end - A) / 7);
+      return (((k % 2) + 2) % 2) ? end + 7 : end;
+    }
+    a = ymd(day);
+    if (freq === "m") return dayFromYmd(a.y, a.m, 1);
+    if (freq === "q") return dayFromYmd(a.y, a.m - ((a.m - 1) % 3), 1);
+    if (freq === "sa") return dayFromYmd(a.y, a.m <= 6 ? 1 : 7, 1);
+    return dayFromYmd(a.y, 1, 1);
+  }
+  /* last day of the period labelled `label` */
+  function periodEnd(label, freq) {
+    var f = FREQS[freq];
+    if (f[1] === 3 || f[1] === 4) return label;
+    var a = ymd(label), months = freq === "m" ? 1 : freq === "q" ? 3 : freq === "sa" ? 6 : 12;
+    return dayFromYmd(a.y, a.m + months, 1) - 1;
+  }
+  /* the latest native observation date on or before `day` (used to tell a finished period from one still filling) */
+  function nativeFloor(day, nat, firstDay) {
+    if (!nat) return day;
+    if (nat.id === "d") { var w = weekday(day); return w === 0 ? day - 2 : w === 6 ? day - 1 : day; }
+    if (nat.id === "d7" || nat.id === "i") return day;
+    if (nat.id === "w") return day - ((weekday(day) - nat.wd + 7) % 7);
+    if (nat.id === "bw") return day - (((day - firstDay) % 14) + 14) % 14;
+    var a = ymd(day);
+    if (nat.id === "m") return dayFromYmd(a.y, a.m, 1);
+    if (nat.id === "q") return dayFromYmd(a.y, a.m - ((a.m - 1) % 3), 1);
+    if (nat.id === "sa") return dayFromYmd(a.y, a.m <= 6 ? 1 : 7, 1);
+    return dayFromYmd(a.y, 1, 1);
+  }
+
+  /* ---------- 1. frequency aggregation ---------- */
+  function aggregate(points, freq, method, opts) {
+    opts = opts || {};
+    var pts = clean(points);
+    if (!FREQS[freq] || !pts.length) return { points: pts.map(function (p) { return { time: p.time, value: p.value }; }), dropped: 0 };
+    var kind = kindOf(pts[0].time), nat = opts.native || nativeOf(pts), groups = [], cur = null, i;
+    method = method === "sum" || method === "eop" ? method : "avg";
+    for (i = 0; i < pts.length; i++) {
+      var day = dayOf(pts[i].time); if (!isFinite(day)) continue;
+      var lab = periodOf(day, freq, opts.anchor);
+      if (!cur || cur.lab !== lab) { cur = { lab: lab, sum: 0, n: 0, last: null, lastDay: day }; groups.push(cur); }
+      cur.sum += pts[i].value; cur.n++; cur.last = pts[i].value; cur.lastDay = day;
+    }
+    var dropped = 0;
+    if (opts.partial !== "keep" && groups.length) {
+      // the last period counts only once its last native observation is in (FRED does not publish a period still filling)
+      var g = groups[groups.length - 1], end = periodEnd(g.lab, freq), firstDay = dayOf(pts[0].time);
+      if (g.lastDay < nativeFloor(end, nat, firstDay)) { groups.pop(); dropped = 1; }
+    }
+    var out = groups.map(function (g) {
+      var v = method === "sum" ? g.sum : method === "eop" ? g.last : g.sum / g.n;
+      return { time: timeOut(g.lab, kind), value: v, count: g.n };
+    });
+    return { points: out, dropped: dropped };
+  }
+
+  /* ---------- 2. units ---------- */
+  function lagIndex(pts, days, kindN, nat, freq) {
+    /* index of the observation one year before each point, on the calendar (same period a year earlier) */
+    var byDay = {}, i, out = new Array(pts.length);
+    for (i = 0; i < pts.length; i++) byDay[days[i]] = i;
+    for (i = 0; i < pts.length; i++) {
+      var d = days[i], j;
+      if (freq && FREQS[freq] && FREQS[freq][1] >= 5) { var a = ymd(d); j = byDay[dayFromYmd(a.y - 1, a.m, a.d)]; }
+      else if (freq && FREQS[freq]) j = byDay[d - (FREQS[freq][1] === 4 ? 364 : 364)];
+      else if (nat.id === "m" || nat.id === "q" || nat.id === "sa" || nat.id === "a") {
+        var b = ymd(d); j = byDay[dayFromYmd(b.y - 1, b.m, b.d)];
+        if (j === undefined) j = i - kindN >= 0 && Math.abs(days[i - kindN] - (d - 365)) <= 31 ? i - kindN : undefined;
+      } else if (nat.id === "w" || nat.id === "bw" || nat.id === "d") j = byDay[d - 364];
+      else if (nat.id === "d7") j = byDay[d - 365];
+      else j = undefined;
+      out[i] = j;
+    }
+    return out;
+  }
+  function transform(points, unit, opts) {
+    opts = opts || {};
+    var pts = clean(points), n = opts.n || 1, out = [], i;
+    if (!pts.length) return out;
+    if (unit === "lin" || !unit) return pts.map(function (p) { return { time: p.time, value: p.value }; });
+    if (unit === "idx") {
+      var bi = 0;
+      if (opts.indexTime != null) {
+        var bd = dayOf(opts.indexTime);
+        for (bi = 0; bi < pts.length && dayOf(pts[bi].time) < bd; bi++);
+        if (bi >= pts.length) bi = pts.length - 1;
+      }
+      var base = pts[bi].value;
+      if (!base) return out;
+      for (i = 0; i < pts.length; i++) out.push({ time: pts[i].time, value: pts[i].value / base * 100, base_time: pts[bi].time });
+      return out;
+    }
+    var days = pts.map(function (p) { return dayOf(p.time); });
+    var yr = unit === "ch1" || unit === "pc1" ? lagIndex(pts, days, n, opts.native || nativeOf(pts), opts.freq) : null;
+    for (i = 0; i < pts.length; i++) {
+      var j = yr ? yr[i] : i - 1;
+      if (j == null || j < 0 || j >= i) continue;
+      var x = pts[i].value, b = pts[j].value, v = null;
+      if (unit === "chg" || unit === "ch1") v = x - b;
+      else if (unit === "pch" || unit === "pc1") v = b === 0 ? null : (x / b - 1) * 100;
+      else if (unit === "pca") v = b === 0 || x / b < 0 ? null : (Math.pow(x / b, n) - 1) * 100;
+      else if (unit === "cch") v = x > 0 && b > 0 ? (Math.log(x) - Math.log(b)) * 100 : null;
+      else if (unit === "cca") v = x > 0 && b > 0 ? (Math.log(x) - Math.log(b)) * 100 * n : null;
+      if (v !== null && isFinite(v)) out.push({ time: pts[i].time, value: v, base_time: pts[j].time });
+    }
+    return out;
+  }
+
+  /* ---------- both, FRED's order ---------- */
+  function compute(points, sel) {
+    sel = sel || {};
+    var pts = clean(points), nat = nativeOf(pts), freq = sel.freq && FREQS[sel.freq] && FREQS[sel.freq][1] > nat.rank ? sel.freq : "",
+      agg = freq ? aggregate(pts, freq, sel.method, { native: nat, partial: sel.partial, anchor: sel.anchor }) : { points: pts, dropped: 0 },
+      n = freq ? FREQS[freq][2] : nat.n, unit = sel.unit || "lin";
+    var res = transform(agg.points, unit, { n: n, indexTime: sel.indexTime, native: nat, freq: freq });
+    return { points: res, native: nat, freq: freq, freqLabel: freq ? FREQS[freq][0] : nat.label, n: n, unit: unit, unitLabel: unitLabel(unit), dropped: agg.dropped };
+  }
+  function unitLabel(u) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i][0] === u) return UNITS[i][1]; return "Levels"; }
+  function shortLabel(u) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i][0] === u) return UNITS[i][2]; return "Value"; }
+  function isAbs(u) { return u === "chg" || u === "ch1"; }
+
+  return {
+    UNITS: UNITS, FREQS: FREQS, FREQ_ORDER: FREQ_ORDER, METHODS: METHODS, BW_ANCHOR: BW_ANCHOR,
+    nativeOf: nativeOf, choices: choices, aggregate: aggregate, transform: transform, compute: compute,
+    unitLabel: unitLabel, shortLabel: shortLabel, isAbs: isAbs, dayOf: dayOf, iso: iso, periodOf: periodOf
+  };
+});
