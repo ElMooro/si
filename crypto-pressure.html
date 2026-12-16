@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="en" data-jh-no-design="1"><head><script src="/jh-design.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Crypto Buy and Sell Pressure — which coins are bought, sold, and where volume flows — JustHodl AI</title>
+<meta name="description" content="Crypto buy and sell pressure from exchange-reported taker trades: which coins are bought most and sold most, where volume is flowing in and out, the altcoin spot buy/sell imbalance, heat maps, months and years since 2017.">
+<meta name="jh-primary-engine" content="justhodl-crypto-pressure">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>⚖️</text></svg>">
+<style>
+:root{--bg:#000;--bg1:#0b0c0f;--bg2:#121419;--line:#1f232c;--tx:#e8ebf1;--tx2:#a6acb8;--tx3:#646b78;--acc:#f7931a;--up:#39ff14;--dn:#ff1744;--mono:'IBM Plex Mono',ui-monospace,monospace}
+*{box-sizing:border-box}html,body{background:#000!important}body{margin:0;color:var(--tx);font-family:Inter,system-ui,sans-serif}
+header.cp-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(0,0,0,.94);z-index:50}
+.brand{font-family:var(--mono);font-weight:800}.brand i{display:inline-block;width:8px;height:8px;background:var(--acc);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--acc)}
+header nav a{color:var(--tx2);text-decoration:none;font-size:12.5px;margin-left:14px}header nav a:hover,header nav a.on{color:var(--acc)}
+.wrap{max-width:1500px;margin:0 auto;padding:16px 20px 40px}
+h1{font-size:23px;margin:4px 0 2px}.sub{color:var(--tx2);font-size:13px;margin:0 0 8px;max-width:1000px;line-height:1.5}
+h2{font-size:16px;margin:26px 0 6px}section{scroll-margin-top:64px}h2 span{color:var(--tx3);font-size:12px;font-weight:400;margin-left:6px}
+a{color:var(--acc)}.mut{color:var(--tx3)}
+#cp-status{font-family:var(--mono);font-size:11.5px;color:var(--tx3);margin:4px 0 8px}
+#cp-read{font-size:13.5px;color:var(--tx);margin:4px 0 10px;line-height:1.5;max-width:1100px}
+.cp-bar{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}
+.cp-bar label{font-family:var(--mono);font-size:9.5px;letter-spacing:1px;color:var(--tx3);text-transform:uppercase;margin-right:4px}
+.cp-chips{display:flex;flex-wrap:wrap;gap:4px}
+.cp-chip{font-family:var(--mono);font-size:11.5px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--tx2);background:var(--bg1)}
+.cp-chip.on{color:#000;background:var(--acc);font-weight:800;border-color:transparent}
+#cp-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0}
+.cp-tile{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-family:var(--mono)}
+.cp-tile h3{margin:0 0 4px;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--tx2)}
+.cp-tile b{font-size:20px;display:block}.cp-tile div{font-size:11px;color:var(--tx3);margin-top:2px}
+.cp-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:10px}
+table.cp-t{border-collapse:separate;border-spacing:2px;font-family:var(--mono);font-size:12px;min-width:100%}
+.cp-t th,.cp-t td{padding:6px 8px;text-align:center;white-space:nowrap}
+.cp-t thead th{font-size:10px;letter-spacing:.4px;color:var(--tx3);text-transform:uppercase;font-weight:600;background:#000;position:sticky;top:0}
+.cp-t th.cp-h{cursor:pointer}.cp-t th.cp-h.on{color:var(--acc)}
+.cp-t th.cp-n{text-align:left;position:sticky;left:0;background:#000;z-index:2;min-width:140px;max-width:220px}
+.cp-t th.cp-n b{display:block;font-size:12.5px;color:var(--tx);overflow:hidden;text-overflow:ellipsis}.cp-t th.cp-n span{display:block;font-size:10px;color:var(--tx3);font-weight:400;overflow:hidden;text-overflow:ellipsis;text-transform:none;letter-spacing:0}
+.cp-t td.cp-c{border-radius:4px;font-weight:700;min-width:70px}
+.cp-t td.cp-s{font-size:10.5px;color:var(--tx2);text-align:left;font-weight:400}
+.cp-t tr.bench th.cp-n b{color:var(--acc)}.cp-t tr.bench td{box-shadow:0 2px 0 rgba(247,147,26,.5)}
+.cp-t tbody tr{cursor:pointer}.cp-t tbody tr:hover th.cp-n b{color:var(--acc)}
+.cp-t.sm{font-size:10.5px}.cp-t.sm td.cp-c{min-width:44px;padding:5px 4px;font-weight:600}
+.cp-note{font-family:var(--mono);font-size:11px;color:var(--tx3);margin:6px 0 0;line-height:1.5}
+.cp-svg{width:100%;height:300px;display:block;background:var(--bg1);border:1px solid var(--line);border-radius:10px}
+.cp-svg text{fill:var(--tx3);font-size:11px;font-family:var(--mono)}.cp-svg .g{stroke:#1a1d24;stroke-width:1}.cp-svg .z{stroke:#5d6472;stroke-width:1.2}
+#cp-map{position:relative;width:100%;height:460px;border-radius:10px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.cp-tm{position:absolute;border:1px solid #000;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;font-family:var(--mono);text-align:center;line-height:1.15;color:#fff}
+.cp-tm b{font-weight:800;white-space:nowrap}.cp-tm span{white-space:nowrap;opacity:.95}.cp-tm:hover{box-shadow:0 0 0 2px #fff inset;z-index:2}
+#cp-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.cp-col{background:var(--bg1);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.cp-col h3{font-size:12px;font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--tx2);margin:0 0 6px}
+.cp-row{display:grid;grid-template-columns:22px 62px minmax(0,1fr) 86px 58px;gap:6px;align-items:center;font-family:var(--mono);font-size:11.5px;padding:4px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.cp-row em{font-style:normal;color:var(--tx3)}.cp-row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx3)}
+.cp-row i{font-style:normal;text-align:right;border-radius:5px;padding:3px 5px;font-weight:700}.cp-row u{text-decoration:none;text-align:right;color:var(--tx2)}
+.cp-row.bench{border-bottom:2px solid rgba(247,147,26,.5)}.cp-row.bench b{color:var(--acc)}
+#cp-coin-sel{background:var(--bg1);color:var(--tx);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-family:var(--mono);font-size:12px;max-width:100%}
+#cp-tip{position:fixed;pointer-events:none;background:#0a0b0e;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-family:var(--mono);font-size:11px;color:var(--tx2);z-index:99;display:none;max-width:300px;line-height:1.5}
+#cp-tip b{color:var(--tx)}
+#cp-method ul{color:var(--tx2);font-size:12.5px;line-height:1.6;padding-left:18px}
+@media (max-width:700px){.wrap{padding:10px 10px 30px}header.cp-top{flex-wrap:wrap;padding:10px 12px;position:static}section{scroll-margin-top:8px}header nav{display:flex;flex-wrap:wrap;gap:4px 12px}header nav a{margin-left:0}
+  h1{font-size:19px}#cp-tiles{grid-template-columns:repeat(2,1fr)}.cp-tile b{font-size:16px}#cp-map{height:380px}.cp-svg{height:230px}
+  .cp-t th.cp-n{min-width:96px;max-width:120px}.cp-t td.cp-c{min-width:58px}.cp-row{grid-template-columns:20px 52px minmax(0,1fr) 76px}.cp-row u{display:none}}
+</style></head><body>
+<header class="cp-top"><div class="brand"><i></i>JustHodl<span class="mut">.AI</span></div>
+<nav><a href="/">Desk</a><a href="/crypto-pressure.html" class="on">Crypto buy/sell pressure</a><a href="/crypto/">Crypto intelligence</a><a href="/crypto-map.html">Crypto map</a><a href="/chart-pro.html?t=BTCUSD">Second chart</a></nav></header>
+<div class="wrap">
+<h1>Crypto Buy and Sell Pressure</h1>
+<p class="sub">Which coins are being bought and sold, and where trading volume is flowing in and out. Buy volume is dollars traded by buyers who crossed the spread (market buys), sell volume by sellers who crossed it. The exchange marks the side of every trade, so these are counts, not estimates. Bitcoin is the first row of every list, the leaders come next. Click any coin for its own tape since it listed.</p>
+<div id="cp-status">Reading the document…</div>
+<div id="cp-read"></div>
+<div id="cp-tiles"></div>
+
+<section id="s-imb" data-jh-sec="1">
+  <h2>Spot buy/sell imbalance <span>buy minus sell dollars, rolling · altcoins leave out Bitcoin, Ether and stablecoins</span></h2>
+  <div class="cp-bar"><label>Coins</label><div class="cp-chips" id="cp-imb-g"></div><label style="margin-left:10px">View</label><div class="cp-chips" id="cp-imb-v"></div></div>
+  <svg class="cp-svg" id="cp-imb" viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Spot buy minus sell volume"></svg>
+  <p class="cp-note" id="cp-imb-note"></p>
+</section>
+
+<section id="s-grid" data-jh-sec="2">
+  <h2>Every coin, a day to a year <span>each column has its own colour scale · click a column to sort · leaders first</span></h2>
+  <div class="cp-bar"><label>Show</label><div class="cp-chips" id="cp-metric"></div></div>
+  <div class="cp-scroll" id="cp-grid"></div>
+  <p class="cp-note" id="cp-grid-note"></p>
+</section>
+
+<section id="s-map" data-jh-sec="3">
+  <h2>Heat map <span>tiles sized by dollars traded, coloured by buy share (green = more market buying)</span></h2>
+  <div class="cp-bar"><label>Window</label><div class="cp-chips" id="cp-mapwin"></div><label style="margin-left:10px">Size</label><div class="cp-chips" id="cp-mapsize"></div></div>
+  <div id="cp-map"></div>
+</section>
+
+<section id="s-boards" data-jh-sec="4">
+  <h2>Bought most, sold most, volume in and out <span>coins with at least $30M traded in 30 days · Bitcoin pinned first</span></h2>
+  <div class="cp-bar"><label>Window</label><div class="cp-chips" id="cp-bwin"></div></div>
+  <div id="cp-boards"></div>
+</section>
+
+<section id="s-months" data-jh-sec="5">
+  <h2>Month by month <span>buy share of each month, the 40 most traded coins, newest month on the right</span></h2>
+  <div class="cp-scroll" id="cp-months"></div>
+</section>
+
+<section id="s-years" data-jh-sec="6">
+  <h2>Every year since the coin listed <span>calendar years, newest first · change on a year spots turns</span></h2>
+  <div class="cp-bar"><label>Show</label><div class="cp-chips" id="cp-ymode"></div></div>
+  <div class="cp-scroll" id="cp-years"></div>
+</section>
+
+<section id="s-coin" data-jh-sec="7">
+  <h2>One coin's tape <span>price, daily buy minus sell, cumulative volume delta</span></h2>
+  <div class="cp-bar"><label>Coin</label><select id="cp-coin-sel" aria-label="Coin"></select><label style="margin-left:10px">Range</label><div class="cp-chips" id="cp-crange"></div></div>
+  <svg class="cp-svg" id="cp-coin" viewBox="0 0 1000 300" preserveAspectRatio="none" role="img" aria-label="Coin tape"></svg>
+  <p class="cp-note" id="cp-coin-note"></p>
+  <div class="cp-scroll" id="cp-coin-years"></div>
+</section>
+
+<section id="s-method" data-jh-sec="9">
+  <h2>Method and sources</h2>
+  <div id="cp-method"></div>
+</section>
+</div>
+<div id="cp-tip"></div>
+<script src="/jh-crypto-pressure.js?v=20261216a"></script>
+<script src="/jh-nav-drawer.js" defer></script>
+<script src="/sidebar.js" defer></script>
+</body></html>

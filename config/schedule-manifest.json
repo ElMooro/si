@@ -15497,6 +15497,21 @@
    ]
   },
   {
+   "expr": "cron(40 0 * * ? *)",
+   "group": "default",
+   "kind": "scheduler",
+   "name": "justhodl-crypto-pressure-daily",
+   "state": "ENABLED",
+   "timezone": "UTC",
+   "targets": [
+    {
+     "arn": "arn:aws:lambda:us-east-1:857687956942:function:justhodl-crypto-pressure",
+     "input": "{}",
+     "path": null
+    }
+   ]
+  },
+  {
    "expr": "cron(45 22 * * ? *)",
    "group": "default",
    "kind": "scheduler",

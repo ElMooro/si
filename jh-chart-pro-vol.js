@@ -21,7 +21,19 @@
    $35.8B). The panel now draws Yahoo's consolidated volume for every day, week or month Yahoo has, and the chart's own figure only
    where Yahoo has none; a coin is always US dollars traded across the major exchanges (CoinMarketCap's aggregate, via Yahoo), and a
    coin bar in another unit is left out rather than drawn 1,000x too small. Only this panel changes; the main chart's volume is
-   untouched. */
+   untouched.
+   Volume modes (Khalid, 2026-12-16 17:05 UTC: "Give me ideas of different volume we can use for my 2nd chart ... i just want the volume
+   to be perfect so i can view the wyckoff tape"). Buttons in the panel's legend, remembered as localStorage jh-pro-vmode:
+     Vol    the Bloomberg columns above (dollars for coins, shares for stocks).
+     RVol   relative volume: each bar against the median of the 50 bars before it (1.0x = a normal bar), with 2x+ climax bars
+            lit white. Wyckoff's effort: climaxes, springs and tests show as spikes or as dry-ups under 0.5x.
+     Buy/Sell  green = volume bought by takers, red = sold, stacked to the bar's total. Coins: exact, Binance USDT taker dollars
+            from data/crypto-pressure/c/<COIN>.json (justhodl-crypto-pressure; the exchange marks the side of every trade), days,
+            weeks and months. Stocks and everything else: an estimate by bulk volume classification (each bar's volume split by
+            the normal curve of its close-to-close move over its own 50-bar spread; Easley, Lopez de Prado and O'Hara 2012),
+            always labelled est. US stock feeds carry no trade side for free.
+     Delta  buy minus sell per bar with the running total (cumulative volume delta) over the loaded bars; exact for coins,
+            est. for the rest. Divergence between price and the running total is the Wyckoff tell. */
 (function () {
   "use strict";
   if (typeof window === "undefined" || window.jhProVol) return;
@@ -129,6 +141,59 @@
     }
     return out;
   }
+  /* RVOL: each bar's volume over the median of the n bars before it (needs 10 of them) */
+  function relVol(bars, n) {
+    n = n || 50;
+    var out = [], q = [];
+    for (var i = 0; i < bars.length; i++) {
+      var v = volOf(bars[i]);
+      if (q.length >= 10 && v > 0) {
+        var srt = q.slice().sort(function (a, b) { return a - b; }), m = srt.length, med = m % 2 ? srt[m >> 1] : (srt[m / 2 - 1] + srt[m / 2]) / 2;
+        if (med > 0) out.push({ time: bars[i].time, value: v / med, vol: v, med: med });
+      }
+      if (v > 0) { q.push(v); if (q.length > n) q.shift(); }
+    }
+    return out;
+  }
+  /* the normal curve, for bulk volume classification */
+  function phi(z) {
+    var t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989422804 * Math.exp(-z * z / 2);
+    var p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))));
+    return z > 0 ? 1 - p : p;
+  }
+  /* estimated buy part of each bar (BVC): volume x phi(close change / spread of the n close changes before it). Marked est. */
+  function bvc(bars, n) {
+    n = n || 50;
+    var out = [], ch = [], prev = null;
+    for (var i = 0; i < bars.length; i++) {
+      var b = bars[i], c = b && b.close != null ? +b.close : null, v = volOf(b);
+      if (prev != null && c != null && prev > 0 && c > 0) {
+        var r = Math.log(c / prev);
+        if (ch.length >= 10 && v > 0) {
+          var mu = ch.reduce(function (a, x) { return a + x; }, 0) / ch.length;
+          var sd = Math.sqrt(ch.reduce(function (a, x) { return a + (x - mu) * (x - mu); }, 0) / (ch.length - 1));
+          if (sd > 0) out.push({ time: b.time, vol: v, buy: v * phi(r / sd), est: true });
+        }
+        ch.push(r); if (ch.length > n) ch.shift();
+      }
+      if (c != null && c > 0) prev = c;
+    }
+    return out;
+  }
+  /* exact taker buy and sell dollars per bar from the crypto pressure rows [date, close, usd_vol, usd_buy, ...], summed into the
+     chart's weeks or months; a bar the rows do not cover gets none */
+  function exactBS(bars, rows, sp) {
+    var m = {}, out = [];
+    (rows || []).forEach(function (r) { if (!r || !(+r[2] > 0)) return; var k = bucket(r[0], sp), x = m[k] || (m[k] = { vol: 0, buy: 0 }); x.vol += +r[2]; x.buy += +r[3] || 0; });
+    for (var i = 0; i < bars.length; i++) { var k = bucket(bars[i].time, sp), x = m[k]; if (x && x.vol > 0) out.push({ time: bars[i].time, vol: x.vol, buy: Math.min(x.buy, x.vol), est: false }); }
+    return out;
+  }
+  /* buy minus sell and its running total */
+  function deltas(parts) {
+    var s = 0;
+    return parts.map(function (x) { var d = 2 * x.buy - x.vol; s += d; return { time: x.time, delta: d, cvd: s, est: x.est }; });
+  }
+
   /* dark-pool part of each column from FINRA's weekly rows: [week, ats_shares, ats_usd, ats_trades, otc_shares, otc_usd, otc_trades,
      all_usd, ats_pct_of_volume, off_exchange_pct_of_volume]. span "week": the week's own shares; "day": the day's volume at the
      week's dark-pool percentage (dollars over dollars, as FINRA's page states it). Other spans get none. */
@@ -163,7 +228,20 @@
     return darkCache[sym];
   }
 
-  var api = { fmtVol: fmtVol, smavg: smavg, columns: columns, darkParts: darkParts, monday: monday, darkSym: darkSym, volOf: volOf, ySym: ySym, consolidate: consolidate };
+  var coinCache = {};
+  function loadCoin(base) {
+    if (!base || typeof fetch !== "function") return Promise.resolve(null);
+    if (!coinCache[base]) coinCache[base] = fetch("/data/crypto-pressure/c/" + encodeURIComponent(base) + ".json", { cache: "no-cache" })
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+    return coinCache[base];
+  }
+  var MODES = [["vol", "Vol", "Volume, Bloomberg columns"], ["rvol", "RVol", "Relative volume: the bar against the median of the 50 before it"],
+    ["bs", "Buy/Sell", "Volume bought (green) and sold (red) by takers: exact for coins, estimated for the rest"],
+    ["delta", "Delta", "Buy minus sell per bar and its running total"]];
+  var mode = store("jh-pro-vmode") || "vol";
+  if (!MODES.some(function (m) { return m[0] === mode; })) mode = "vol";
+  var api = { fmtVol: fmtVol, smavg: smavg, columns: columns, darkParts: darkParts, monday: monday, darkSym: darkSym, volOf: volOf, ySym: ySym, consolidate: consolidate,
+    relVol: relVol, bvc: bvc, phi: phi, exactBS: exactBS, deltas: deltas, modes: MODES.map(function (m) { return m[0]; }) };
   window.jhProVol = api;
   if (!onPage) return;
 
@@ -174,7 +252,8 @@
     ".jhv-leg b{color:#fff;font-weight:600}.jhv-leg .a b{color:" + AVG + "}.jhv-leg .k{color:#d1d4dc}.jhv-leg .dp b{color:#b388ff}.jhv-leg .n{color:#6b7280}" +
     ".jhv-leg button{all:unset;pointer-events:auto;cursor:pointer;padding:0 5px;border:1px solid #2a2e39;border-radius:3px;color:#8a8f98;font:600 10px/1.5 'IBM Plex Mono',monospace}" +
     ".jhv-leg button.on{background:#3a2a5a;color:#e0d4ff;border-color:#5b4691}" +
-    "@media (max-width:640px){.jhv-leg{gap:6px;font-size:9.5px}.jhv-leg .n{display:none}}";
+    ".jhv-leg .md{display:inline-flex;gap:3px}.jhv-leg .md button.on{background:#3d2a05;color:#ffcc66;border-color:#8a5a00}.jhv-leg .bs b{color:#39ff14}.jhv-leg .ss b{color:#ff1744}.jhv-leg .cv b{color:#4fc3f7}.jhv-leg .est{color:#ffb74d}" +
+    "@media (max-width:640px){.jhv-leg{gap:6px;font-size:9.5px}.jhv-leg .n{display:none}.jhv-leg .md button{padding:0 3px}}";
   (document.head || document.documentElement).appendChild(css);
 
   var panes = {};
@@ -190,28 +269,64 @@
     S.pc = S.el = S.chart = S.inner = null;
   }
 
+  function modeBtns() {
+    return "<span class='md'>" + MODES.map(function (m) { return "<button class='mdb" + (m[0] === mode ? " on" : "") + "' data-m='" + m[0] + "' title='" + m[2] + "'>" + m[1] + "</button>"; }).join("") + "</span>";
+  }
+  function srcNote(S, parts) {
+    if (!parts || !parts.length) return "";
+    return parts[0].est ? "<span class='est'>est. from price moves</span>" : "<span class='n'>Binance taker, exact</span>";
+  }
   function legend(S, i) {
     if (!S.leg) return;
     var bars = S.bars, n = bars.length; if (!n) return;
     if (i == null || i < 0 || i >= n) i = n - 1;
-    var b = bars[i], avg = S.avgAt[key(b.time)], dp = S.darkAt[key(b.time)];
-    var h = "<span class='k'>Volume</span><b>" + fmtVol(volOf(b)) + "</b>" +
-      "<span class='a'><span class='k'>SMAVG (" + SMA_N + ")</span> <b>" + fmtVol(avg) + "</b></span>";
-    if (S.dark && S.dark.points.length) {
-      if (instOn) {
-        h += "<span class='dp'><span class='k'>Dark pools" + (S.span === "day" ? " est." : "") + "</span> <b>" + (dp ? fmtVol(dp.value) : "—") + "</b>" +
-          (dp && dp.pct != null ? " " + dp.pct.toFixed(1) + "%" : "") + (dp && dp.trades && S.span === "week" ? " · " + Math.round(dp.shares / dp.trades) + " sh/trade" : "") + "</span>";
-        h += "<span class='n'>FINRA weekly, to wk of " + S.dark.last + "</span>";
+    var b = bars[i], k = key(b.time), avg = S.avgAt[k], dp = S.darkAt[k];
+    var h = modeBtns();
+    if (mode === "rvol") {
+      var rv = (S.rvAt || {})[k];
+      h += "<span class='k'>Rel vol</span><b>" + (rv ? rv.value.toFixed(2) + "x" : "—") + "</b>" +
+        (rv ? "<span class='n'>of the 50-bar median " + fmtVol(rv.med) + "</span>" + (rv.value >= 2 ? "<span class='a'><b>climax</b></span>" : rv.value < 0.5 ? "<span class='k'>dry-up</span>" : "") : "");
+    } else if (mode === "bs" || mode === "delta") {
+      var x = (S.bsAt || {})[k], d = (S.dAt || {})[k];
+      if (mode === "bs") h += "<span class='bs'><span class='k'>Buy</span> <b>" + (x ? fmtVol(x.buy) : "—") + "</b></span><span class='ss'><span class='k'>Sell</span> <b>" + (x ? fmtVol(x.vol - x.buy) : "—") + "</b></span>" +
+        (x ? "<span class='k'>" + (x.buy / x.vol * 100).toFixed(1) + "% bought</span>" : "");
+      else h += "<span class='" + (d && d.delta < 0 ? "ss" : "bs") + "'><span class='k'>Delta</span> <b>" + (d ? (d.delta > 0 ? "+" : "") + fmtVol(d.delta) : "—") + "</b></span>" +
+        "<span class='cv'><span class='k'>Running</span> <b>" + (d ? (d.cvd > 0 ? "+" : "") + fmtVol(d.cvd) : "—") + "</b></span>";
+      h += srcNote(S, S.parts);
+    } else {
+      h += "<span class='k'>Volume</span><b>" + fmtVol(volOf(b)) + "</b>" +
+        "<span class='a'><span class='k'>SMAVG (" + SMA_N + ")</span> <b>" + fmtVol(avg) + "</b></span>";
+      if (S.dark && S.dark.points.length) {
+        if (instOn) {
+          h += "<span class='dp'><span class='k'>Dark pools" + (S.span === "day" ? " est." : "") + "</span> <b>" + (dp ? fmtVol(dp.value) : "—") + "</b>" +
+            (dp && dp.pct != null ? " " + dp.pct.toFixed(1) + "%" : "") + (dp && dp.trades && S.span === "week" ? " · " + Math.round(dp.shares / dp.trades) + " sh/trade" : "") + "</span>";
+          h += "<span class='n'>FINRA weekly, to wk of " + S.dark.last + "</span>";
+        }
+        h += "<button class='inst" + (instOn ? " on" : "") + "' title='Institutional volume: FINRA dark-pool (ATS) shares, weekly'>Inst</button>";
       }
-      h += "<button class='" + (instOn ? "on" : "") + "' title='Institutional volume: FINRA dark-pool (ATS) shares, weekly'>Inst</button>";
+      if (S.cons && S.cons.ok) h += "<span class='n'>" + (S.coin ? "US$ traded, major exchanges" : "consolidated, all US venues") + "</span>";
     }
-    if (S.cons && S.cons.ok) h += "<span class='n'>" + (S.coin ? "US$ traded, major exchanges" : "consolidated, all US venues") + "</span>";
     S.leg.innerHTML = h;
-    var btn = S.leg.querySelector("button");
+    var btn = S.leg.querySelector("button.inst");
     if (btn) btn.onclick = function (e) {
       e.preventDefault(); e.stopPropagation(); instOn = !instOn; store("jh-pro-inst", instOn ? "1" : "0");
-      Object.keys(panes).forEach(function (k) { var P = panes[k]; if (P.darkSeries) P.darkSeries.applyOptions({ visible: instOn }); legend(P, P.hover); });
+      Object.keys(panes).forEach(function (k) { var P = panes[k]; if (P.darkSeries) P.darkSeries.applyOptions({ visible: instOn && mode === "vol" }); legend(P, P.hover); });
     };
+    Array.prototype.forEach.call(S.leg.querySelectorAll("button.mdb"), function (mb) {
+      mb.onclick = function (e) {
+        e.preventDefault(); e.stopPropagation(); var m = mb.getAttribute("data-m"); if (m === mode) return;
+        mode = m; store("jh-pro-vmode", m);
+        Object.keys(panes).forEach(function (k) { var P = panes[k]; if (P.pc) draw(P); });
+      };
+    });
+  }
+  /* the panel's value at bar i in the current mode, for the crosshair */
+  function valAt(S, i) {
+    var k = key(S.bars[i].time);
+    if (mode === "rvol") return ((S.rvAt || {})[k] || {}).value || 0;
+    if (mode === "bs") return ((S.bsAt || {})[k] || {}).vol || 0;
+    if (mode === "delta") return ((S.dAt || {})[k] || {}).delta || 0;
+    return volOf(S.bars[i]);
   }
 
   function widths(S) {
@@ -249,7 +364,7 @@
     var vs = pc.addHistogramSeries({ priceFormat: { type: "volume" }, priceLineVisible: false, lastValueVisible: true, base: 0 });
     var as = pc.addLineSeries({ color: AVG, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: { type: "volume" } });
     S.vs = vs; S.as = as;
-    S.darkAt = {}; S.dark = null; S.darkSeries = null; S.cons = null;
+    S.darkAt = {}; S.dark = null; S.darkSeries = null; S.cons = null; S.exact = null; S.bsSeries = null; S.cvSeries = null;
     S.idx = {}; bars.forEach(function (b, i) { S.idx[key(b.time)] = i; });
     draw(S);
     /* zoom and scroll move both panels; the logical index is the bar index in both */
@@ -268,7 +383,7 @@
       var k = param && param.time != null ? key(param.time) : null, i = k != null ? S.idx[k] : null;
       S.hover = i; legend(S, i);
       xlock = true;
-      try { if (i != null) pc.setCrosshairPosition(volOf(S.bars[i]), S.bars[i].time, vs); else pc.clearCrosshairPosition(); } catch (e) {}
+      try { if (i != null) pc.setCrosshairPosition(valAt(S, i), S.bars[i].time, vs); else pc.clearCrosshairPosition(); } catch (e) {}
       xlock = false;
     });
     pc.subscribeCrosshairMove(function (param) {
@@ -289,6 +404,12 @@
       S.cons = { ok: !!rows, fixed: c.fixed, same: c.same, own: c.own, dropped: c.dropped, sym: ys };
       if (rows || c.dropped) { S.bars = c.bars; draw(S); }
       else legend(S, S.hover);
+      if (!S.coin || (want !== "day" && want !== "week" && want !== "month")) return null;
+      return loadCoin(ys.replace(/-USD$/, "")).then(function (doc) {
+        if (S.pc !== pc || !doc || !Array.isArray(doc.rows)) return;
+        var ex = exactBS(S.bars, doc.rows, want);
+        if (ex.length) { S.exact = ex; S.exactSrc = doc.source || ""; if (mode === "bs" || mode === "delta") draw(S); }
+      });
     }).then(function () {
       if (S.pc !== pc || !sym || (want !== "day" && want !== "week")) return null;
       return loadDark(sym);
@@ -298,18 +419,61 @@
         if (!d.points.length) return;
         S.dark = d;
         d.points.forEach(function (x) { S.darkAt[key(x.time)] = x; });
-        var ds = pc.addHistogramSeries({ priceFormat: { type: "volume" }, priceLineVisible: false, lastValueVisible: false, base: 0, color: DARK, visible: instOn });
+        var ds = pc.addHistogramSeries({ priceFormat: { type: "volume" }, priceLineVisible: false, lastValueVisible: false, base: 0, color: DARK, visible: instOn && mode === "vol" });
         ds.setData(d.points.map(function (x) { return { time: x.time, value: x.value }; }));
         S.darkSeries = ds;
         legend(S, S.hover);
     });
   }
-  /* columns, SMAVG and the legend from S.bars */
+  /* the panel from S.bars in the current mode */
+  var VOLFMT = { type: "volume" }, XFMT = { type: "custom", minMove: 0.01, formatter: function (v) { return (+v).toFixed(2) + "x"; } };
   function draw(S) {
-    S.vs.setData(columns(S.bars));
     var avg = smavg(S.bars, SMA_N);
-    S.as.setData(avg);
     S.avgAt = {}; avg.forEach(function (x) { S.avgAt[key(x.time)] = x.value; });
+    var cols = columns(S.bars), colAt = {};
+    cols.forEach(function (c) { colAt[key(c.time)] = c.color; });
+    if (!S.bsSeries && (mode === "bs" || mode === "delta")) {
+      S.bsSeries = S.pc.addHistogramSeries({ priceFormat: VOLFMT, priceLineVisible: false, lastValueVisible: false, base: 0 });
+      S.cvSeries = S.pc.addLineSeries({ color: "#4fc3f7", lineWidth: 1.5, priceScaleId: "cvd", priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: VOLFMT });
+      try { S.pc.priceScale("cvd").applyOptions({ scaleMargins: { top: 0.16, bottom: 0.04 } }); } catch (e) {}
+    }
+    if (S.darkSeries) S.darkSeries.applyOptions({ visible: instOn && mode === "vol" });
+    S.rvAt = {}; S.bsAt = {}; S.dAt = {}; S.parts = null;
+    var empty = [];
+    if (mode === "rvol") {
+      var rv = relVol(S.bars, 50);
+      rv.forEach(function (x) { S.rvAt[key(x.time)] = x; });
+      S.vs.applyOptions({ priceFormat: XFMT });
+      S.vs.setData(rv.map(function (x) {
+        var c = x.value >= 2 ? "rgba(255,255,255,0.95)" : x.value < 0.5 ? "rgba(110,116,128,0.75)" : colAt[key(x.time)] || FLAT;
+        return { time: x.time, value: x.value, color: c };
+      }));
+      S.as.applyOptions({ priceFormat: XFMT, color: AVG, lineStyle: 2 });
+      S.as.setData(rv.map(function (x) { return { time: x.time, value: 1 }; }));
+    } else if (mode === "bs" || mode === "delta") {
+      var parts = S.exact && S.exact.length ? S.exact : bvc(S.bars, 50);
+      S.parts = parts;
+      parts.forEach(function (x) { S.bsAt[key(x.time)] = x; });
+      S.vs.applyOptions({ priceFormat: VOLFMT });
+      S.as.setData(empty);
+      if (mode === "bs") {
+        S.vs.setData(parts.map(function (x) { return { time: x.time, value: x.vol, color: DN }; }));
+        S.bsSeries.setData(parts.map(function (x) { return { time: x.time, value: x.buy, color: UP }; }));
+        S.cvSeries.setData(empty);
+      } else {
+        var d = deltas(parts);
+        d.forEach(function (x) { S.dAt[key(x.time)] = x; });
+        S.vs.setData(d.map(function (x) { return { time: x.time, value: x.delta, color: x.delta >= 0 ? UP : DN }; }));
+        S.bsSeries.setData(empty);
+        S.cvSeries.setData(d.map(function (x) { return { time: x.time, value: x.cvd }; }));
+      }
+    } else {
+      S.vs.applyOptions({ priceFormat: VOLFMT });
+      S.vs.setData(cols);
+      S.as.applyOptions({ priceFormat: VOLFMT, color: AVG, lineStyle: 0 });
+      S.as.setData(avg);
+    }
+    if (mode !== "bs" && mode !== "delta" && S.bsSeries) { S.bsSeries.setData(empty); S.cvSeries.setData(empty); }
     legend(S, S.hover);
   }
 
@@ -329,11 +493,13 @@
     Object.keys(panes).forEach(function (k) { var S = panes[k]; if (S.el && S.host && !S.host.isConnected) teardown(S); });
   }
   setInterval(scan, 600);
+  api.setMode = function (m) { if (!MODES.some(function (x) { return x[0] === m; })) return false; mode = m; store("jh-pro-vmode", m); Object.keys(panes).forEach(function (k) { var P = panes[k]; if (P.pc) draw(P); }); return true; };
   api.state = function (p) {
     var S = panes[p == null ? 0 : p];
     if (!S || !S.pc) return null;
     return { bars: S.bars.length, span: S.span, last: volOf(S.bars[S.bars.length - 1]), avg: S.avgAt[key(S.bars[S.bars.length - 1].time)],
       dark: S.dark ? { points: S.dark.points.length, last: S.dark.last } : null, inst: instOn, cons: S.cons, ys: S.ys || "",
+      mode: mode, exact: S.exact ? S.exact.length : 0, parts: S.parts ? S.parts.length : 0, partsEst: S.parts && S.parts.length ? !!S.parts[0].est : null,
       tail: S.bars.slice(-6).map(function (b) { return [key(b.time), volOf(b)]; }), legend: S.leg ? S.leg.textContent : "", width: S.w || null };
   };
 })();

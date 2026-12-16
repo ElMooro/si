@@ -96,3 +96,37 @@ test('the panel takes the consolidated figure for every bar it has, keeps its ow
   const wk = V.consolidate([{ time: '2026-11-16', close: 1, volume: 1384365207 }], [{ time: ny('2026-11-16'), value: 2046957100 }], 'week', false);
   assert.equal(wk.bars[0].volume, 2046957100, 'weeks match on their Monday');
 });
+// Khalid 2026-12-16 17:05 UTC: "Give me ideas of different volume we can use for my 2nd chart ... so i can view the wyckoff tape".
+test('relative volume divides each bar by the median of the bars before it', () => {
+  const bars = Array.from({ length: 14 }, (_, i) => ({ time: day(i), close: 1, volume: i < 12 ? 100 : i === 12 ? 300 : 40 }));
+  const r = V.relVol(bars, 50);
+  assert.equal(r[0].time, day(10), 'starts once 10 bars are behind it');
+  assert.equal(r.find((x) => x.time === day(12)).value, 3, 'a climax bar reads 3x');
+  assert.equal(r.find((x) => x.time === day(13)).value, 0.4, 'a dry-up bar reads 0.4x');
+});
+test('estimated buy share follows the normal curve of the move against its own spread, and says it is an estimate', () => {
+  assert.ok(Math.abs(V.phi(0) - 0.5) < 1e-6 && Math.abs(V.phi(1.96) - 0.975) < 1e-3 && Math.abs(V.phi(-1) - 0.1587) < 1e-3);
+  let px = 100;
+  const bars = Array.from({ length: 40 }, (_, i) => { px *= i % 2 ? 1.01 : 0.99; return { time: day(i), close: px, volume: 1000 }; });
+  bars.push({ time: day(40), close: px * 1.05, volume: 1000 }, { time: day(41), close: px, volume: 1000 });
+  const e = V.bvc(bars, 50);
+  const up = e.find((x) => x.time === day(40)), dn = e.find((x) => x.time === day(41));
+  assert.ok(up.buy > 990 && up.est, 'a big up close is almost all buying');
+  assert.ok(dn.buy < 10, 'a big down close is almost all selling');
+  for (const x of e) assert.ok(x.buy >= 0 && x.buy <= x.vol);
+});
+test('coins take the exchange-marked buy dollars, summed into weeks; delta and its running total add up', () => {
+  const rows = [['2026-11-02', 1, 100, 60], ['2026-11-03', 1, 200, 80], ['2026-11-09', 1, 50, 30]];
+  const days = V.exactBS([{ time: '2026-11-02', close: 1 }, { time: '2026-11-03', close: 1 }, { time: '2026-11-04', close: 1 }], rows, 'day');
+  assert.deepEqual(days.map((x) => [x.time, x.vol, x.buy, x.est]), [['2026-11-02', 100, 60, false], ['2026-11-03', 200, 80, false]]);
+  const weeks = V.exactBS([{ time: '2026-11-02', close: 1 }, { time: '2026-11-09', close: 1 }], rows, 'week');
+  assert.deepEqual(weeks.map((x) => [x.vol, x.buy]), [[300, 140], [50, 30]]);
+  const d = V.deltas(weeks);
+  assert.deepEqual(d.map((x) => [x.delta, x.cvd]), [[-20, -20], [10, -10]]);
+});
+test('the four modes are offered and the main chart still never loads the panel', () => {
+  assert.deepEqual(J(V.modes), ['vol', 'rvol', 'bs', 'delta']);
+  assert.ok(src.includes('jh-pro-vmode'));
+  assert.ok(src.includes('est. from price moves') && src.includes('Binance taker, exact'));
+  assert.ok(src.includes('/data/crypto-pressure/c/'));
+});
