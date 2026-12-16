@@ -341,6 +341,9 @@
   (document.head || document.documentElement).appendChild(css);
 
   var panes = {};
+  /* the main chart's design (jh-chart-pro-main.js, the VIP Second chart window): the dates sit at the very bottom, under the
+     volume panel, like the main chart, not between the price and the volume */
+  function mainLook() { try { return document.documentElement.classList.contains("jh-look-main"); } catch (e) { return false; } }
   function isPhone() { try { return window.matchMedia("(max-width:640px)").matches; } catch (e) { return false; } }
   function handle(p) { try { var H = (State._charts || {})[p]; return H && H.chart && H.series ? H : null; } catch (e) { return null; } }
   function span() { try { return (State.tf && State.tf.span) || "day"; } catch (e) { return "day"; } }
@@ -352,7 +355,8 @@
     S.ov = null; S.ovRead = null;
     if (S.host && S.h0 != null) S.host.style.height = S.h0;
     try { if (S.inner) S.inner.applyOptions({ visible: true }); } catch (e) {}
-    S.pc = S.el = S.chart = S.inner = null;
+    try { if (S.tsMoved && S.chart) S.chart.applyOptions({ timeScale: { visible: true } }); } catch (e) {}
+    S.pc = S.el = S.chart = S.inner = null; S.tsMoved = false;
   }
 
 
@@ -620,10 +624,15 @@
       layout: { background: { color: "#000000" }, textColor: "#d1d4dc", fontFamily: "'IBM Plex Mono',monospace", fontSize: 10 },
       grid: { vertLines: { color: "rgba(42,46,57,0.35)" }, horzLines: { color: "rgba(42,46,57,0.35)" } },
       rightPriceScale: { borderColor: "#2a2e39", scaleMargins: { top: 0.16, bottom: 0 } },
-      timeScale: { visible: false, borderColor: "#2a2e39" },
+      timeScale: { visible: mainLook(), borderColor: "#2a2e39" },
       crosshair: { mode: 1 }, handleScroll: true, handleScale: true,
     });
     S.pc = pc;
+    if (mainLook()) {
+      try { H.chart.applyOptions({ timeScale: { visible: false } }); S.tsMoved = true; } catch (e) {}
+      try { pc.applyOptions({ grid: { vertLines: { visible: false }, horzLines: { visible: false } } }); } catch (e) {}
+      el.style.height = (ph + 26) + "px"; host.style.height = "calc(" + S.h0 + " - " + (ph + 26) + "px)";
+    }
     var vs = pc.addHistogramSeries({ priceFormat: { type: "volume" }, priceLineVisible: false, lastValueVisible: true, base: 0 });
     var as = pc.addLineSeries({ color: AVG, lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: { type: "volume" } });
     S.vs = vs; S.as = as;
