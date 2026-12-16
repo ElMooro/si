@@ -14,12 +14,15 @@ from collections import Counter
 from datetime import date, timedelta
 import math
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 KEEP_RECENT_DAYS = 10          # every publication of the last 10 days is kept
 KEEP_MONTHS = 40               # and the last publication of each month for 40 months before that
 SNAP_TICKERS = 5000            # lines with a ticker kept in a snapshot
 SNAP_NAMED = 300               # lines without a ticker kept (a bond fund's largest)
-NOISE = 0.005                  # a decision smaller than half a percent of the line is not a decision
+NOISE = 0.005
+SAME_LINES = 0.4        # two files must share at least this share of the larger one's lines to be compared
+SCALE = (0.25, 4.0)     # the flow scale between two files outside this means the units changed, not the money
+ODD = (0.02, 50.0)      # a line kept that moved beyond this against the fund's own scale is a misread line, left out                  # a decision smaller than half a percent of the line is not a decision
 WINDOWS = (("last", 0), ("m1", 28), ("m3", 85), ("y1", 360))   # the previous publication, then about a month, a quarter, a year before
 TOP_CHANGES = 120
 SPLITS = (2.0, 3.0, 4.0, 5.0, 10.0, 20.0, 1 / 2, 1 / 3, 1 / 4, 1 / 5, 1 / 10, 1 / 20, 1.5, 2 / 3)
@@ -167,10 +170,15 @@ def diff(now, then, names=None):
         return None
     names = names or {}
     ratios = [now[k][0] / then[k][0] for k in now if k in then and now[k][0] and then[k][0] and now[k][0] > 0 and then[k][0] > 0]
+    big = max(sum(1 for v in now.values() if v[0] and v[0] > 0), sum(1 for v in then.values() if v and v[0] and v[0] > 0))
+    if big >= 10 and len(ratios) < SAME_LINES * big:
+        return None                           # two files that share too few lines are not the same kind of file
     k = _median(ratios) if len(ratios) >= 5 else 1.0
     if not k or k <= 0:
         k = 1.0
-    out, splits = [], 0
+    if not SCALE[0] <= k <= SCALE[1]:
+        return None                           # no fund's money moves that much between two files: units changed
+    out, splits, odd = [], 0, 0
     for key, v1 in now.items():
         q1, w1, mv1 = v1[:3]
         us = v1[3] if len(v1) > 3 else 0
@@ -187,6 +195,9 @@ def diff(now, then, names=None):
             if _split(q1 / q0 if q0 else None, k, w0, w1):
                 splits += 1
                 continue
+            if q1 > 0 and not ODD[0] <= q1 / (k * q0) <= ODD[1]:
+                odd += 1                      # a line kept at a sliver of, or many times, its size is a misread file line
+                continue
             dec = q1 - k * q0
             if abs(dec) <= NOISE * k * q0:
                 continue
@@ -201,7 +212,7 @@ def diff(now, then, names=None):
         out.append([key, names.get(key), 0.0, q0, -q0, dec, dec * px if px else None, 0.0, w0, "closed", v0[3] if len(v0) > 3 else 0])
     out.sort(key=lambda x: -abs(x[6] if x[6] is not None else 0.0))
     kinds = Counter(x[9] for x in out)
-    return {"scale": round(k, 6), "n": len(out), "kinds": dict(kinds), "splits": splits,
+    return {"scale": round(k, 6), "n": len(out), "kinds": dict(kinds), "splits": splits, "odd": odd,
             "bought_usd": round(sum(x[6] for x in out if x[6] and x[6] > 0)), "sold_usd": round(sum(x[6] for x in out if x[6] and x[6] < 0)),
             "lines": out}
 

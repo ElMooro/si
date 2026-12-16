@@ -186,7 +186,9 @@ def one_fund(f, ctx):
 
     prev = doc.get("prev") or {}
     if not snaps and prev.get("as_of") and prev.get("q") and as_of and prev["as_of"] < as_of:   # the issuer's previous file seeds the history
-        snaps = [{"as_of": prev["as_of"], "q": {k: [q, None, None, snap.get(k, [None, None, None, 0])[3]] for k, q in prev["q"].items() if q is not None}}]
+        seen = Counter(ln[7] for ln in lines)                             # a key two lines share (a stock and a cash line) is not seeded
+        snaps = [{"as_of": prev["as_of"], "q": {k: [q, None, None, snap.get(k, [None, None, None, 0])[3]] for k, q in prev["q"].items()
+                                                if q is not None and seen.get(k, 0) < 2}}]
     snaps = B.keep(snaps, as_of, snap)
     changes = {}
     for name, back in B.WINDOWS:
@@ -295,7 +297,7 @@ def build(event, log, generated, writer):
     todo = [f for f in funds if not only or f["t"] in only]
     rows, new_pos, as_ofs = [], [], Counter()
     by_stock = defaultdict(list)        # ticker -> [fund, weight, shares, value, last kind, last $, month $]
-    failures = 0
+    failures, dates = 0, {}
     with ThreadPoolExecutor(THREADS) as ex:
         for f, res in zip(todo, ex.map(lambda f: safe_one(f, ctx), todo)):
             if res is None:
@@ -306,6 +308,7 @@ def build(event, log, generated, writer):
             rows.append(res["row"])
             new_pos += res["new"]
             as_ofs[(res["as_of"] or "")[:7]] += 1
+            dates[f["t"]] = res["as_of"]
             last, m1 = res["did"].get("last") or {}, res["did"].get("m1") or {}
             for k, (w, q, mv) in res["held"].items():
                 lk = last.get(k)
@@ -317,7 +320,7 @@ def build(event, log, generated, writer):
                 lk, mk = last.get(k), m1.get(k)
                 by_stock[k].append((f["t"], 0.0, 0.0, 0.0, lk[0] if lk else None, lk[1] if lk else None, mk[1] if mk else None))
     log.append("%d funds read, %d could not be read" % (len(rows), failures))
-    return {"funds": rows, "by_stock": by_stock, "new": new_pos, "meta": meta, "smeta": smeta, "as_ofs": as_ofs, "failures": failures, "only": bool(only)}
+    return {"funds": rows, "by_stock": by_stock, "new": new_pos, "meta": meta, "smeta": smeta, "as_ofs": as_ofs, "dates": dates, "failures": failures, "only": bool(only)}
 
 
 def safe_one(f, ctx):
@@ -352,7 +355,7 @@ def stock_side(res, writer, generated):
             "schema": "etf-holdings-stock.v1", "generated_at": generated, "t": k, "name": m.get("n"), "sector": m.get("sec"), **{x: row[x] for x in ("funds", "val", "sh", "out", "added", "cut", "net", "net_m1", "a_funds", "a_net", "a_net_m1", "a_added_m1", "a_cut_m1")},
             "columns": ["fund", "name", "issuer", "active", "weight_pct", "shares", "value_usd", "last_kind", "last_decision_usd", "month_decision_usd", "fund_as_of"],
             "rows": [[h[0], (meta.get(h[0]) or {}).get("name"), (meta.get(h[0]) or {}).get("issuer"), (meta.get(h[0]) or {}).get("active"), r4(h[1]), r0(h[2]), r0(h[3]),
-                      h[4], r0(h[5]), r0(h[6]), (meta.get(h[0]) or {}).get("as_of")] for h in order],
+                      h[4], r0(h[5]), r0(h[6]), res["dates"].get(h[0]) or (meta.get(h[0]) or {}).get("as_of")] for h in order],
             "notes": ["A fund's decision is flow-adjusted: what money coming in or going out made it buy or sell in proportion is taken out.",
                       "Last is each fund's newest holdings file against its previous one; month is against its file about a month before."]})
     return rows
@@ -370,7 +373,7 @@ def headline(res, stocks, generated, run_s):
     meta = res["meta"]
     act_new = sorted((n for n in res["new"] if (meta.get(n[0]) or {}).get("active")), key=lambda n: -(n[3] or 0))[:BOARD]
     fb, fs = ("m1_bought", "m1_sold") if win == "month" else ("bought", "sold")
-    act_funds = sorted((f for f in funds if f.get("active") and (f.get(fb) or f.get(fs))),
+    act_funds = sorted((f for f in funds if f.get("active") and f.get("cls") == "Equity" and (f.get(fb) or f.get(fs))),
                        key=lambda f: -((f.get(fb) or 0) + (f.get(fs) or 0)))[:BOARD]
     fcols = ["t", "name", "issuer", "aum", "as_of", "m1_since", "m1_bought", "m1_sold", "since", "bought", "sold"]
     sp = [f for f in funds if f["t"] in B.SP500]

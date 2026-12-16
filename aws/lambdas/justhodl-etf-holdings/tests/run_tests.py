@@ -79,6 +79,27 @@ def test_sp500_funds_come_first():
     assert [r["t"] for r in B.fund_order(rows)] == ["SPY", "VOO", "VTI", "QQQ"]
 
 
+def test_mismatched_files_unit_changes_and_misread_lines_are_left_out():
+    import eh_build as B
+    base = {"S%d" % i: [1000.0, 1.0, 1000.0, 1] for i in range(20)}
+    # a misread line: kept at a sliver of its size while the fund held steady (iShares allocation funds, Dec 2026)
+    now = dict(base, POOL=[924.0, 0.004, 196000.0, 1])
+    then = dict(base, POOL=[12679400.0, None, None, 1])
+    d = B.diff(now, then)
+    assert d["odd"] == 1 and all(x[0] != "POOL" for x in d["lines"]), d
+    # a stock line whose earlier quantity was a cash line's under the same key
+    d = B.diff(dict(base, JPM=[3885093.0, 1.7, 1.1e9, 1]), dict(base, JPM=[10.0, None, None, 1]))
+    assert all(x[0] != "JPM" for x in d["lines"])
+    # two files that share few lines (a look-through file against a plain one) are not compared
+    wide = {"W%d" % i: [5.0, 0.01, 5.0, 0] for i in range(200)}
+    assert B.diff(base, dict(wide, **base)) is None
+    # every line ten times bigger: the units changed, not the money
+    assert B.diff({k: [v[0] * 10, v[1], v[2], 1] for k, v in base.items()}, base) is None
+    # real buying still shows
+    d = B.diff(dict(base, S1=[1500.0, 1.4, 1500.0, 1]), base)
+    assert [x[0] for x in d["lines"]] == ["S1"] and d["lines"][0][9] == "added"
+
+
 # ------------------------------------------------------------------------------------------------- a whole run in memory
 def lines_doc(t, as_of, rows, prev=None):
     return {"schema": "etf-universe-lines.v1", "t": t, "as_of": as_of, "source": "test",
