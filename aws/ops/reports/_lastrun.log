@@ -1,98 +1,22 @@
-executing-against: 4834aad23be9c0f98c3e12c536588dd55be2c66a
-── 1. deploy and schedule ──
-[06:17:15] deployed 2026-12-16T06:17:11.000+0000, 1024 MB, 600 s
-[06:17:15] ✅ the engine is deployed
-[06:17:15] ✅ schedule cron(45 22 * * ? *) ENABLED
-[06:17:16] ✅ bucket schedule manifest already lists justhodl-asset-performance-daily
-── 2. first run ──
-[06:17:57] run 1 log: REPORT RequestId: b0432d2c-428c-488f-906c-39a5abf9d8f2	Duration: 21495.68 ms	Billed Duration: 21650 ms	Memory Size: 1024 MB	Max Memory Used: 311 MB	Init Duration: 154.22 ms	
-XRAY TraceId: 1-6b222cec-150baf5722ddf13c01bf73c3	SegmentId: 72931b307f7c0c44	Sampled: true
-[06:17:57] ✅ the engine wrote data/asset-performance.json
-[06:17:57] as of 2026-12-15, 177 of 177 symbols read, 21.2 s
-[06:17:57] left out: []
-[06:17:57] stale: []
-[06:17:57] notes: {}
-[06:17:57] ✅ the S&P 500 is the first asset
-[06:17:57] ✅ at least 85% of symbols read (177 of 177)
-[06:17:57] S&P 500: last 6893.46 on 2026-12-15, {"d": -1.3, "w": -5.01, "m": -8.84, "q": -9.13, "h": -8.75, "y": 1.13, "ytd": 0.7}
-[06:17:57] group key: 14 assets, up today 3, median {"d": -0.45, "w": -5.65, "m": -8.43, "q": -13.36, "h": -13.89, "y": -1.38, "ytd": -3.13}
-[06:17:57] group stocks: 40 assets, up today 7, median {"d": -1.32, "w": -4.86, "m": -6.35, "q": 1.56, "h": 2.63, "y": 12.58, "ytd": 11.18}
-[06:17:57] group etfs: 40 assets, up today 6, median {"d": -1.24, "w": -4.89, "m": -7.94, "q": -9.14, "h": -8.89, "y": 1.17, "ytd": 1.4}
-[06:17:57] group crypto: 11 assets, up today 10, median {"d": 1.02, "w": -7.37, "m": -22.94, "q": -41.36, "h": -28.3, "y": -54.65, "ytd": -54.46}
-[06:17:57] group metals: 7 assets, up today 3, median {"d": -0.97, "w": -5.67, "m": -9.21, "q": -25.89, "h": -20.98, "y": -16.45, "ytd": -17.73}
-[06:17:57] group commod: 14 assets, up today 7, median {"d": 0.14, "w": -2.47, "m": -2.88, "q": -14.57, "h": 5.64, "y": 18.16, "ytd": 17.88}
-[06:17:57] group us: 11 assets, up today 0, median {"d": -1.34, "w": -4.82, "m": -7.94, "q": -8.41, "h": -9.51, "y": 2.17, "ytd": 2.38}
-[06:17:57] group world: 18 assets, up today 3, median {"d": -0.7, "w": -2.92, "m": -4.78, "q": -4.7, "h": -3.88, "y": 4.82, "ytd": 4.29}
-[06:17:57] group sectors: 18 assets, up today 1, median {"d": -1.47, "w": -4.64, "m": -5.9, "q": -5.33, "h": -4.05, "y": 4.13, "ytd": 4.1}
-[06:17:57] group bonds: 11 assets, up today 7, median {"d": 0.01, "w": 0.69, "m": 0.44, "q": 0.02, "h": -3.95, "y": -4.26, "ytd": -4.25}
-[06:17:57] group fx: 12 assets, up today 0, median {"d": -0.14, "w": -1.23, "m": -1.31, "q": -3.89, "h": -3.84, "y": -4.51, "ytd": -4.31}
-leaders and laggards
-[06:17:57] d best: ORCL 9.89%, LTCUSD 4.2%, PANW 2.21%, ^TWII 2.12%, AVAXUSD 1.88%, AMD 1.78%
-[06:17:57] d worst: NVDA -3.56%, IEMG -3.13%, XOM -3.04%, EEM -2.96%, CVX -2.77%, HD -2.74%
-[06:17:57] w best: LTCUSD 18.02%, AVGO 12.15%, MU 11.74%, ORCL 11.49%, NGUSD 6.8%, TLT 2.43%
-[06:17:57] w worst: MSFT -11.45%, BTCUSD -11.39%, SOLUSD -10.86%, XOP -10.37%, DOGEUSD -9.95%, CVX -9.9%
-[06:17:57] m best: PANW 36.43%, NGUSD 24.79%, CSCO 23.84%, CTUSX 17.62%, IBM 7.49%, PLTR 5.93%
-[06:17:57] m worst: BTCUSD -31.14%, NVDA -26.79%, BNBUSD -26.66%, DOTUSD -26.14%, DOGEUSD -24.56%, LINKUSD -23.44%
-[06:17:57] q best: NGUSD 34.76%, AMGN 23.54%, LLY 18.6%, PANW 17.21%, PG 17.16%, COST 12.25%
-[06:17:57] q worst: INTC -47.17%, DOTUSD -46.87%, DOGEUSD -45.04%, NVDA -43.81%, SOLUSD -43.65%, XRPUSD -43.02%
-[06:17:57] h best: PANW 54.51%, TMO 39.89%, AMGN 32.39%, PLTR 32.11%, MA 30.42%, V 28.79%
-[06:17:57] h worst: INTC -59.86%, DOGEUSD -48.97%, DOTUSD -46.52%, NVDA -43.88%, ORCL -43.76%, CAT -43.41%
-[06:17:57] y best: MU 212.95%, PANW 136.52%, AMD 100.3%, CSCO 51.36%, HOUSD 47.67%, CTUSX 43.53%
-[06:17:57] y worst: DOTUSD -71.5%, ADAUSD -68.71%, DOGEUSD -66.27%, XRPUSD -61.64%, SOLUSD -56.98%, AVAXUSD -54.65%
-[06:17:57] ytd best: MU 160.42%, PANW 138.68%, AMD 94.15%, CSCO 53.76%, HOUSD 48.16%, AMGN 41.79%
-[06:17:57] ytd worst: DOTUSD -69.71%, ADAUSD -63.74%, DOGEUSD -62.1%, XRPUSD -59.76%, SOLUSD -55.37%, AVAXUSD -54.46%
-[06:17:57] ✅ no stock, fund or index moved more than 60% in a quarter (a sign of an unadjusted split): []
-[06:17:57] GCUSD: {"last": 3702.0, "at": "2026-12-16", "r": {"d": -0.97, "w": -2.63, "m": -3.92, "q": -15.62, "h": -14.98, "y": -14.55, "ytd": -14.72}, "first": "1990-01-02"}
-[06:17:57] SIUSD: {"last": 42.54, "at": "2026-12-16", "r": {"d": -1.83, "w": -7.3, "m": -9.22, "q": -34.47, "h": -39.24, "y": -32.82, "ytd": -39.75}, "first": "1990-01-02"}
-[06:17:57] BTCUSD: {"last": 44651.8, "at": "2026-12-16", "r": {"d": 0.87, "w": -11.39, "m": -31.14, "q": -41.36, "h": -31.95, "y": -49.17, "ytd": -48.97}, "first": "2009-10-05"}
-[06:17:57] ETHUSD: {"last": 1402.33, "at": "2026-12-16", "r": {"d": 1.61, "w": -7.06, "m": -22.94, "q": -41.97, "h": -21.71, "y": -52.66, "ytd": -52.73}, "first": "2015-08-07"}
-[06:17:57] CLUSD: {"last": 76.06, "at": "2026-12-16", "r": {"d": -0.03, "w": -7.26, "m": -11.27, "q": -25.74, "h": 0.01, "y": 37.62, "ytd": 32.46}, "first": "1999-07-29"}
-[06:17:57] TLT: {"last": 82.33, "at": "2026-12-15", "r": {"d": -0.01, "w": 2.43, "m": 3.72, "q": 2.01, "h": -3.95, "y": -5.8, "ytd": -5.54}, "first": "2002-07-30"}
-[06:17:57] DX-Y.NYB: {"last": 105.695, "at": "2026-12-16", "r": {"d": 0.0, "w": 1.0, "m": 2.07, "q": 5.37, "h": 6.18, "y": 7.69, "ytd": 7.54}, "first": "1990-01-01"}
-[06:17:57] month-end rows starting by 1996: 72 of 177
-[06:17:57] later starts: BRK-B 1996-05, AMZN 1997-05, ^TWII 1997-07, FTSEMIB.MI 1997-12, XLK 1998-12, XLY 1998-12, XLF 1998-12, XLV 1998-12, XLI 1998-12, XLP 1998-12, XLE 1998-12, XLB 1998-12, XLU 1998-12, NVDA 1999-01, QQQ 1999-03, CLUSD 1999-07, IVV 2000-05, IJH 2000-05, IWF 2000-05, IJR 2000-05, IWD 2000-05, IWM 2000-05, IVW 2000-05, SMH 2000-05, NGUSD 2000-08, HOUSD 2000-09, VTI 2001-05, IGV 2001-07, EFA 2001-08, CTUSX 2001-08, TLT 2002-07, SHY 2002-07, IEF 2002-07, LQD 2002-07, EEM 2003-04, RSP 2003-05, AGG 2003-09, TIP 2003-12, VUG 2004-01, VTV 2004-01, VGT 2004-01, VO 2004-01, ITOT 2004-01, VB 2004-01, GOOGL 2004-08, GLD 2004-11, VWO 2005-03, SPYM 2005-11, DBC 2006-02, XBI 2006-02, XHB 2006-02, MA 2006-05, VIG 2006-05, GDX 2006-05, BZUSD 2006-05, ITA 2006-05, KRE 2006-06, XOP 2006-06, VYM 2006-11, VEU 2007-03, HYG 2007-04, BND 2007-04, BIL 2007-05, VEA 2007-07, ^NSEI 2007-09, MUB 2007-09, EMB 2007-12, V 2008-03, PM 2008-03, ACWI 2008-03, VT 2008-06, AVGO 2009-08, BTCUSD 2009-10, SCHX 2009-11, VCIT 2009-11, SCHF 2009-11, SIL 2010-04, TSLA 2010-06, VOO 2010-09, VXUS 2011-01, SCHD 2011-10, USMV 2011-10, META 2012-05, PANW 2012-07, IEFA 2012-10, IEMG 2012-10, ABBV 2012-12, MTUM 2013-04, BNDX 2013-06, QUAL 2013-07, LTCUSD 2013-11, ETHUSD 2015-08, XLRE 2015-10, XRPUSD 2017-01, DOGEUSD 2017-05, LINKUSD 2017-09, BNBUSD 2017-11, ADAUSD 2017-11, XLC 2018-06, SOLUSD 2020-04, SGOV 2020-05, PLTR 2020-09, AVAXUSD 2020-09, QQQM 2020-10, DOTUSD 2021-06
-[06:17:57] ✅ month-end history: 177 rows, S&P 500 from 1995-12, gold from 1995-12
-── 3. the live page in a real browser ──
-[06:17:58] ✅ the site serves asset-performance.html and its script
-[06:17:58] ✅ Bloomberg GO knows APMAP
-[06:17:58] installing playwright
+executing-against: f6c797ec477b85597a01c33a508ff4cde8a81ca1
+── 1. the fixed page is served ──
+[06:33:49] ✅ the site serves the fixed asset-performance.html
+── 2. real browser ──
+[06:33:49] installing playwright
 
 [notice] A new release of pip is available: 26.3 -> 26.3.1
 [notice] To update, run: pip install --upgrade pip
-[06:18:03] desktop: {"status": "Closes to Tue, Dec 15, 2026 \u00b7 177 assets \u00b7 updated daily after the US close", "strip": 10, "stripFirst": "^GSPC", "gridRows": 15, "gridFirst": "^GSPC", "gridHead": ["KEY ASSETS\n14", "DAY \u25bc", "WEEK", "MONTH", "QUARTER", "HALF YEAR", "YEAR", "YEAR TO DATE", "FROM 52W HIGH"], "maps": [["stocks", 40], ["etfs", 40], ["crypto", 11], ["metals", 7], ["commod", 14], ["world", 18], ["sectors", 18], ["us", 11], ["bonds", 11], ["fx", 12], ["key", 14]], "lead": "LEADERS \u00b7 DAY \u2014 S&P 500 benchmark -1.30% 1 ORCL Top stocks \u00b7 Oracle Corporation +9.89% 2 LTC Crypto \u00b7 Litecoin +4.20% 3 PANW Top stocks \u00b7 Palo Alto Networks, Inc. +2.21% 4 Taiwan TAIEX World stock markets \u00b7 Taiwan TAIEX +2.12% 5 AVAX Crypto \u00b7 Avalanche +1.88% 6 AMD Top stocks \u00b7 Advanced Micro Devices, Inc. +1.78% 7 ETH Key assets \u00b7 Ether +1.61% 8 DOT Crypto \u00b7 Polkadot +1.42% 9 SOL Crypto \u00b7 Solana +1.26% 10 PLTR Top stocks \u00b7 Palantir Technologies Inc. +1.18% LAGGARDS \u00b7 DAY \u2014 S&P 500 benchmark -1.30% 1 NVDA Top stocks \u00b7 NVIDIA Corporation -3.56% 2 IEMG Top ETFs \u00b7 iShares Core MSCI Emerging Markets ETF -3.13% 3 XOM Top stocks \u00b7 Exxonmobil Holdings Corporation -3.04% 4 EEM Key assets \u00b7 Emerging-", "leadRows": 22, "daysRows": 15, "daysFirst": "^GSPC", "yearsRows": 15, "yearsFirst": "^GSPC", "years1996": true, "yoy": "S&P 500 \u00b7 Now +0.70% over 12 months (Dec 2026); it last turned up in Apr 2023. -40% -20% 0% +20% +40% 2000 2005 2010 2015 2020 2025 YEAR JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC 2026 +15% +16% +16% +29% +28% +21% +18% +19% +14% +11% +7% +1% 2025 +25% +17% +7% +11% +12% +14% +15% +14% +16% +20", "yoySvg": 1, "opts": 177, "bg": "rgb(0, 0, 0)", "htmlBg": "rgb(0, 0, 0)", "wide": 0}
-[06:18:03] ✅ desktop: the S&P 500 is the first row of every table
-[06:18:03] ✅ desktop: grid 15 rows, 11 heat maps with tiles: [['stocks', 40], ['etfs', 40], ['crypto', 11], ['metals', 7], ['commod', 14], ['world', 18], ['sectors', 18], ['us', 11], ['bonds', 11], ['fx', 12], ['key', 14]]
-[06:18:03] ✅ desktop: years since 1996 and the year-over-year chart
-[06:18:03] ✅ desktop: black background (rgb(0, 0, 0) / rgb(0, 0, 0))
-[06:18:03] ✅ desktop: nothing off the side (0 px)
-[06:18:07] ✅ desktop: no script error
-[06:18:08] phone: {"status": "Closes to Tue, Dec 15, 2026 \u00b7 177 assets \u00b7 updated daily after the US close", "strip": 10, "stripFirst": "^GSPC", "gridRows": 15, "gridFirst": "^GSPC", "gridHead": ["KEY ASSETS\n14", "DAY \u25bc", "WEEK", "MONTH", "QUARTER", "HALF YEAR", "YEAR", "YEAR TO DATE", "FROM 52W HIGH"], "maps": [["stocks", 40], ["etfs", 40], ["crypto", 11], ["metals", 7], ["commod", 14], ["world", 18], ["sectors", 18], ["us", 11], ["bonds", 11], ["fx", 12], ["key", 14]], "lead": "LEADERS \u00b7 DAY \u2014 S&P 500 benchmark -1.30% 1 ORCL Top stocks \u00b7 Oracle Corporation +9.89% 2 LTC Crypto \u00b7 Litecoin +4.20% 3 PANW Top stocks \u00b7 Palo Alto Networks, Inc. +2.21% 4 Taiwan TAIEX World stock markets \u00b7 Taiwan TAIEX +2.12% 5 AVAX Crypto \u00b7 Avalanche +1.88% 6 AMD Top stocks \u00b7 Advanced Micro Devices, Inc. +1.78% 7 ETH Key assets \u00b7 Ether +1.61% 8 DOT Crypto \u00b7 Polkadot +1.42% 9 SOL Crypto \u00b7 Solana +1.26% 10 PLTR Top stocks \u00b7 Palantir Technologies Inc. +1.18% LAGGARDS \u00b7 DAY \u2014 S&P 500 benchmark -1.30% 1 NVDA Top stocks \u00b7 NVIDIA Corporation -3.56% 2 IEMG Top ETFs \u00b7 iShares Core MSCI Emerging Markets ETF -3.13% 3 XOM Top stocks \u00b7 Exxonmobil Holdings Corporation -3.04% 4 EEM Key assets \u00b7 Emerging-", "leadRows": 22, "daysRows": 15, "daysFirst": "^GSPC", "yearsRows": 15, "yearsFirst": "^GSPC", "years1996": true, "yoy": "S&P 500 \u00b7 Now +0.70% over 12 months (Dec 2026); it last turned up in Apr 2023. -40% -20% 0% +20% +40% 2000 2005 2010 2015 2020 2025 YEAR JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC 2026 +15% +16% +16% +29% +28% +21% +18% +19% +14% +11% +7% +1% 2025 +25% +17% +7% +11% +12% +14% +15% +14% +16% +20", "yoySvg": 1, "opts": 177, "bg": "rgb(0, 0, 0)", "htmlBg": "rgb(0, 0, 0)", "wide": 0}
-[06:18:08] ✅ phone: the S&P 500 is the first row of every table
-[06:18:08] ✅ phone: grid 15 rows, 11 heat maps with tiles: [['stocks', 40], ['etfs', 40], ['crypto', 11], ['metals', 7], ['commod', 14], ['world', 18], ['sectors', 18], ['us', 11], ['bonds', 11], ['fx', 12], ['key', 14]]
-[06:18:08] ✅ phone: years since 1996 and the year-over-year chart
-[06:18:08] ✅ phone: black background (rgb(0, 0, 0) / rgb(0, 0, 0))
-[06:18:08] ✅ phone: nothing off the side (0 px)
-[06:18:09] ✅ phone: no script error
-[06:18:09] ✅ asset performance heat maps live: https://justhodl.ai/asset-performance.html
+[06:33:54] phone: {"pos": "static", "headBottom": 115, "mapsTop": 1734, "rows": 15, "opts": 177, "doubled": [], "firstOpt": "S&P 500", "wide": 0} / after scroll {"pos": "static", "headBottom": -1611, "mapsTop": 8, "rows": 15, "opts": 177, "doubled": [], "firstOpt": "S&P 500", "wide": 0}
+[06:33:54] ✅ phone: header scrolls away with the page (position static)
+[06:33:54] ✅ phone: nothing covers the heat map heading (header bottom -1611, section top 8)
+[06:33:54] ✅ phone: asset list names each asset once (first: S&P 500)
+[06:33:54] ✅ phone: nothing off the side (0 px)
+[06:33:54] ✅ phone: no script error
+[06:33:55] desktop: {"pos": "sticky", "headBottom": 77, "mapsTop": 1198, "rows": 15, "opts": 177, "doubled": [], "firstOpt": "S&P 500", "wide": 0} / after scroll {"pos": "sticky", "headBottom": 45, "mapsTop": 64, "rows": 15, "opts": 177, "doubled": [], "firstOpt": "S&P 500", "wide": 0}
+[06:33:55] ✅ desktop: header stays on top (position sticky)
+[06:33:55] ✅ desktop: heat map heading clears the header (header bottom 45, section top 64)
+[06:33:55] ✅ desktop: asset list names each asset once (first: S&P 500)
+[06:33:55] ✅ desktop: nothing off the side (0 px)
+[06:33:55] ✅ desktop: no script error
 
-→ Report written to aws/ops/reports/latest/ops_8360_asset_performance_first_run.md
-ops 8173 - delete ops 8170's private scratch copy
-[06:18:10] ✅ deleted s3://justhodl-dashboard-live/ops-scratch/8170-carry-inputs.json.gz
-
-→ Report written to aws/ops/reports/latest/ops_8173_carry_scratch_cleanup.md
-── 0. wait for the page and the document ──
-── desktop ──
-[06:18:18] desktop: {"ready": true, "head": "\u00a72Calm \u00b7 hot spots: Dollar (3 of 3)", "lead": "3 of 44 measures with a clear stress direction sit in the most stressed tenth of their own record since 1996. The middle measure ranks 46 out of 100. Three months ago 0% were that high; a year ago 2%. The last time this many were this high was Mar 2025.", "bands": ["0High", "3Elevated", "7Watch", "10Normal", "24Calm"], "top": [6, 5, 4], "heatRows": 44, "heatW": 998, "heatH": 676, "breadthPaths": 2, "spreads": [{"id": "hy_ig", "big": "281 bp Dec 11, 2026", "path": 4269}, {"id": "ccc_bb", "big": "1,150 bp Dec 11, 2026", "path": 4245}, {"id": "sofr_iorb", "big": "-1.0 bp Dec 14, 2026", "path": 1240}, {"id": "obfr_iorb", "big": "-2.0 bp Dec 14, 2026", "path": 1497}, {"id": "usd_eur_overnight", "big": "170 bp Dec 14, 2026", "path": 975}, {"id": "usd_three_month_eur_overnight", "big": "193 bp Dec 11, 2026", "path": 980}, {"id": "usd_jpy_three_month", "big": "244 bp Nov 1, 2026", "path": 3427}], "options": 58, "explorePath": 2897, "bg": "rgb(0, 0, 0)", "hostBg": "rgb(0, 0, 0)", "docW": 1440, "winW": 1440, "visTop": 234, "prTop": 5316, "count": "57 / 62 measurements within age rules now; every other one shows its latest real reading with its date.", "withheld": 0, "aged": 0, "gone": 5, "signal": "WAIT \u00b7 research abstainsInspect official conditions, credit, funding and currencies.", "wide": []}
-[06:18:19] desktop: spreads Change on a year ok: 4269,4245,1240,1497,975,980,3427 -> 3984,3944,1050,1332,853,876,3211
-[06:18:19] desktop: breadth Change on a year -> 2 paths
-── phone ──
-[06:18:27] phone: {"ready": true, "head": "\u00a72.1Calm \u00b7 hot spots: Dollar (3 of 3)", "lead": "3 of 44 measures with a clear stress direction sit in the most stressed tenth of their own record since 1996. The middle measure ranks 46 out of 100. Three months ago 0% were that high; a year ago 2%. The last time this many were this high was Mar 2025.", "bands": ["0High", "3Elevated", "7Watch", "10Normal", "24Calm"], "top": [6, 5, 4], "heatRows": 44, "heatW": 202, "heatH": 588, "breadthPaths": 2, "spreads": [{"id": "hy_ig", "big": "281 bp Dec 11, 2026", "path": 4269}, {"id": "ccc_bb", "big": "1,150 bp Dec 11, 2026", "path": 4245}, {"id": "sofr_iorb", "big": "-1.0 bp Dec 14, 2026", "path": 1240}, {"id": "obfr_iorb", "big": "-2.0 bp Dec 14, 2026", "path": 1497}, {"id": "usd_eur_overnight", "big": "170 bp Dec 14, 2026", "path": 975}, {"id": "usd_three_month_eur_overnight", "big": "193 bp Dec 11, 2026", "path": 980}, {"id": "usd_jpy_three_month", "big": "244 bp Nov 1, 2026", "path": 3427}], "options": 58, "explorePath": 2897, "bg": "rgb(0, 0, 0)", "hostBg": "rgb(0, 0, 0)", "docW": 390, "winW": 390, "visTop": 329, "prTop": 7419, "count": "57 / 62 measurements within age rules now; every other one shows its latest real reading with its date.", "withheld": 0, "aged": 0, "gone": 5, "signal": "WAIT \u00b7 research abstainsInspect official conditions, credit, funding and currencies.", "wide": []}
-[06:18:28] phone: spreads Change on a year ok: 4269,4245,1240,1497,975,980,3427 -> 3984,3944,1050,1332,853,876,3211
-[06:18:28] phone: breadth Change on a year -> 2 paths
-── desktop_app ──
-[06:18:37] desktop_app: {"ready": true, "head": "\u00a72.1Calm \u00b7 hot spots: Dollar (3 of 3)", "lead": "3 of 44 measures with a clear stress direction sit in the most stressed tenth of their own record since 1996. The middle measure ranks 46 out of 100. Three months ago 0% were that high; a year ago 2%. The last time this many were this high was Mar 2025.", "bands": ["0High", "3Elevated", "7Watch", "10Normal", "24Calm"], "top": [6, 5, 4], "heatRows": 44, "heatW": 778, "heatH": 676, "breadthPaths": 2, "spreads": [{"id": "hy_ig", "big": "281 bp Dec 11, 2026", "path": 4269}, {"id": "ccc_bb", "big": "1,150 bp Dec 11, 2026", "path": 4245}, {"id": "sofr_iorb", "big": "-1.0 bp Dec 14, 2026", "path": 1240}, {"id": "obfr_iorb", "big": "-2.0 bp Dec 14, 2026", "path": 1497}, {"id": "usd_eur_overnight", "big": "170 bp Dec 14, 2026", "path": 975}, {"id": "usd_three_month_eur_overnight", "big": "193 bp Dec 11, 2026", "path": 980}, {"id": "usd_jpy_three_month", "big": "244 bp Nov 1, 2026", "path": 3427}], "options": 58, "explorePath": 2897, "bg": "rgb(0, 0, 0)", "hostBg": "rgb(0, 0, 0)", "docW": 1100, "winW": 1100, "visTop": 234, "prTop": 5119, "count": "57 / 62 measurements within age rules now; every other one shows its latest real reading with its date.", "withheld": 0, "aged": 0, "gone": 5, "signal": "WAIT \u00b7 research abstainsInspect official conditions, credit, funding and currencies.", "wide": []}
-[06:18:38] desktop_app: spreads Change on a year ok: 4269,4245,1240,1497,975,980,3427 -> 3984,3944,1050,1332,853,876,3211
-[06:18:38] desktop_app: breadth Change on a year -> 2 paths
-[06:18:41] ✅ crisis.html draws the status, lists, heat map, breadth and spread charts on desktop, phone and app widths; switches work; no Withheld
-
-→ Report written to aws/ops/reports/latest/ops_8302_crisis_plumbing_visuals_live_proof.md
+→ Report written to aws/ops/reports/latest/ops_8361_asset_performance_phone_recheck.md
