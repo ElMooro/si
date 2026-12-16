@@ -705,7 +705,7 @@
     "#jhdk-fly .it{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;cursor:pointer}",
     "#jhdk-fly .it:hover{background:#11151a}#jhdk-fly .it.on{color:#39ff14}",
     "#jhdk-fly .it .nm{flex:1}#jhdk-fly .it .st{opacity:.35;display:flex}#jhdk-fly .it .st.on{opacity:1;color:#ffb000}",
-    "#jhdk-bar{display:flex;align-items:center;gap:2px;height:32px;flex:0 0 32px;background:#000;border-top:1px solid #1a1d22;padding:0 64px 0 50px;position:sticky;bottom:0;z-index:30;font:12px 'IBM Plex Mono',monospace;color:#9aa0a6;overflow:hidden}",
+    "#jhdk-bar{display:flex;align-items:center;gap:2px;height:32px;flex:0 0 32px;background:#000;border-top:1px solid #1a1d22;padding:0 64px 0 50px;font:12px 'IBM Plex Mono',monospace;color:#9aa0a6;overflow:hidden}",
     "#jhdk-bar .fv{display:flex;align-items:center;gap:1px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}",
     "#jhdk-bar .fv::-webkit-scrollbar{display:none}",
     "#jhdk-bar button{height:26px;min-width:28px;display:flex;align-items:center;justify-content:center;border:0;border-radius:5px;background:transparent;color:#c9ccd1;cursor:pointer;padding:0 4px;font:inherit}",
@@ -713,6 +713,7 @@
     "#jhdk-bar .sep{width:1px;height:18px;background:#23272e;margin:0 6px;flex:0 0 1px}",
     "#jhdk-bar input[type=date]{background:#0b0d10;border:1px solid #23272e;border-radius:5px;color:#c9ccd1;height:24px;padding:0 4px;font:11px 'IBM Plex Mono',monospace;color-scheme:dark}",
     "#jhdk-bar .clk{color:#e6e6e6;white-space:nowrap;padding-left:8px}",
+    "#jhdk-bar.fix{position:fixed;left:0;right:0;bottom:0;z-index:40;padding-right:200px}",
     ".jhdk-svg{position:absolute;left:0;top:0;z-index:6;pointer-events:none;overflow:visible}",
     ".jhdk-svg .jhdk-catch{pointer-events:none}",
     ".jhdk-svg.on .jhdk-catch{pointer-events:all}",
@@ -812,6 +813,18 @@
   }
 
   /* ------------------------------------------------------------------ mounting on chart-pro */
+  /* chart-pro opened on its own carries the site's banners above the chart, so the page runs past the window and the bar
+     would sit under the fold: pin it to the bottom of the window then. In the main chart's second chart window the chart
+     fits and the bar stays in its place. */
+  function pinBar() {
+    var b = doc.getElementById("jhdk-bar"); if (!b) return false;
+    var framed = false; try { framed = root.parent && root.parent !== root; } catch (e) { framed = true; }
+    b.classList.remove("fix");
+    var r = b.getBoundingClientRect(), y = root.scrollY || root.pageYOffset || 0, need = !framed && r.bottom + y > (root.innerHeight || 0) + 2;
+    b.classList.toggle("fix", need);
+    if (doc.body) doc.body.style.paddingBottom = need ? "32px" : "";
+    return need;
+  }
   function mount() {
     patchNative();
     if (doc.getElementById("jhdk-rail")) return true;
@@ -844,6 +857,8 @@
     doc.addEventListener("pointerdown", function (e) { if (S.sel && !(e.target.closest && e.target.closest(".jhdk-svg,#jhdk-props,#jhdk-rail,#jhdk-bar"))) { S.sel = null; renderProps(); render(); } }, true);
     renderRail(); renderBottom();
     setInterval(function () { var c = doc.querySelector("#jhdk-bar .clk"); if (c) c.textContent = clockText(); }, 1000);
+    pinBar(); setTimeout(pinBar, 1500); setTimeout(pinBar, 5000);
+    root.addEventListener("resize", function () { setTimeout(pinBar, 120); });
     try { root.dispatchEvent(new Event("resize")); } catch (e) {}
     tick();
     return true;
@@ -866,7 +881,7 @@
     setTool: setTool, tool: function () { return S.tool; }, toggle: toggle,
     list: function () { return S.drawings.map(function (d) { return { id: d.id, kind: d.k, name: TOOLS[d.k] ? TOOLS[d.k][0] : d.k, points: d.pts.length }; }); },
     add: function (d) { ensureLayer(); snapshot(); d.id = d.id || newId(); S.drawings.push(d); save(); render(); return d.id; },
-    clear: clearAll, undo: undo, redo: redo, favs: favs, setFavs: setFavs, goToDate: goToDate, mount: mount, handle: handle,
+    clear: clearAll, pinBar: pinBar, undo: undo, redo: redo, favs: favs, setFavs: setFavs, goToDate: goToDate, mount: mount, handle: handle,
     _geom: { toNum: toNum, times: times, timeAt: timeAt, logicalAt: logicalAt, extendTo: extendTo, clockText: clockText }, _render: render, _state: S
   };
 

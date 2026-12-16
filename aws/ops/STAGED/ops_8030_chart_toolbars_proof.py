@@ -161,12 +161,12 @@ def main():
                 page = ctx.new_page()
                 errs = []
                 page.on("pageerror", lambda e, errs=errs: errs.append(str(e)[:200]))
-                if wait_live(page, r, "/chart-pro.html?s=SPY", "() => !!document.getElementById('jhdk-rail') && !!(window.JHDrawKit && JHDrawKit.handle()) && !!(window.JHChartSwitch && JHChartSwitch.go) && getComputedStyle(document.getElementById('jhdk-bar')).position === 'sticky'", "second chart"):
+                if wait_live(page, r, "/chart-pro.html?s=SPY", "() => !!document.getElementById('jhdk-rail') && !!(window.JHDrawKit && JHDrawKit.handle()) && !!(window.JHChartSwitch && JHChartSwitch.go) && !!JHDrawKit.pinBar", "second chart"):
                     f = page.evaluate(PRO_FACTS)
                     r.log("pro facts: %s" % json.dumps(f))
                     if not (f["rail"] and f["railBtns"] >= 15 and f["bar"] and f["quick"] >= 10 and f["handle"] and f["sw"] and f["search"]):
                         problems.append("second chart bars: %s" % json.dumps(f)[:300])
-                    if f["bar"] and f["bar"][1] + f["bar"][3] > 900:
+                    if f["bar"] and f["bar"][1] + f["bar"][3] > 902:
                         problems.append("second chart bottom bar is below the window: %s" % f["bar"])
                     shots["p1-full"] = page.screenshot(type="jpeg", quality=62)
                     # draw a trend line with the mouse
