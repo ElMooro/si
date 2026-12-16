@@ -133,6 +133,11 @@ try {
     const nv = nav ? JSON.parse(nav) : null;
     check('the blue navigator strip under the chart is gone', !!nv && nv.h === 0 && !nv.on && nv.kids === 0, nv);
   }
+  { // Khalid, Dec 16: the price axis sits flush right; volume labels (158.81M) no longer widen it
+    const ax = await until(() => chartJs("(function(){if(!document.querySelector('script[src*=\"vax=\"]'))return '';var t=document.querySelector('.tv-lightweight-charts table');if(!t)return '';var tr=t.querySelector('tr');var td=tr&&tr.lastElementChild;if(!td)return '';var r=td.getBoundingClientRect(),w=t.getBoundingClientRect();return r.width>0?JSON.stringify({axis:Math.round(r.width),chartRight:Math.round(w.right),axisRight:Math.round(r.right),win:innerWidth}):''})()"), 600000, 5000);
+    const av = ax ? JSON.parse(ax) : null;
+    check('the price axis is narrow, so its labels sit at the right edge', !!av && av.axis <= 92, av);
+  }
 
   // ---- the chart's Technical tab (bottom dock): year change first, then trend, averages and the golden/death cross ----
   const techText = () => chartJs("(function(){var p=window.jhDockPlus;if(!p)return '';if(p.current()!=='tech')p.open('tech');var b=document.querySelector('#jh-dp .dp-body');return b?b.textContent:''})()");
