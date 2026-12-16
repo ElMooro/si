@@ -6315,6 +6315,13 @@
    "sha256": "04465bb9c8eee9a82fbc5584fb0affc3d5fcbc106513749ed4a52d816ddf2994",
    "status": "success"
   },
+  "aws/ops/pending/ops_8171_carry_trade_first_run.py": {
+   "commit": "eb50860437fdd1cd32920b3ba018fe4e583409e2",
+   "recorded_at": "2026-12-16T05:35:08Z",
+   "run_id": "49725796374",
+   "sha256": "e0899b2c21549909255872ab49e1becf0eabae0ef203ef591d61cc8d6b6f64b7",
+   "status": "success"
+  },
   "aws/ops/pending/ops_8260_liquidity_visual_inputs.py": {
    "commit": "5f1f668ceca1851e61d8f640c882564acb59dbc5",
    "recorded_at": "2026-12-16T05:11:16Z",
