@@ -90,6 +90,8 @@ def main():
                 r.log("%s %s: range %s, panel %s, legend %s" % (label, mode, st.get("range"), st.get("panelRange"), (st.get("legend") or "")[:160]))
                 check(same(base, st.get("range")), "%s %s: main chart keeps its dates (%s -> %s)" % (label, mode, base, st.get("range")))
                 check(same(st.get("range"), st.get("panelRange")), "%s %s: volume panel lines up with the main chart (%s vs %s)" % (label, mode, st.get("range"), st.get("panelRange")))
+                if mode == "bs":
+                    check(bool(st.get("est")) != crypto, "%s Buy/Sell: %s" % (label, "exact Binance split" if crypto else "marked as an estimate"))
                 if keep_shots:
                     shots["%s-%d-%s" % (label, i, mode)] = page.screenshot(type="jpeg", quality=62)
                     try:
@@ -148,8 +150,6 @@ def main():
                 r.log("vip %s ready: %s" % (sym, json.dumps(st)[:500]))
                 fits = bool(st.get("h")) and st.get("top") is not None and st["top"] + st["h"] <= (st.get("vh") or 0) + 1
                 check(fits, "%s: the volume panel fits inside the Second chart window (top %s + %s px, window %s px)" % (sym, st.get("top"), st.get("h"), st.get("vh")))
-                if sym == "BTCUSD":
-                    check(st.get("exact", 0) > 1000 and st.get("est") is False, "BTCUSD: Buy/Sell uses the exact Binance split (%s days)" % st.get("exact"))
                 modes(frame, "vip-" + sym, crypto, page, frame.locator(".jhv-pane").first, True)
                 ev(page, "() => { try { window.jhSecondChart.close && window.jhSecondChart.close(); } catch (e) {} return true; }")
             mainv = ev(page, "() => ({panes: document.querySelectorAll('.jhv-pane').length, proVol: !!window.jhProVol})")
