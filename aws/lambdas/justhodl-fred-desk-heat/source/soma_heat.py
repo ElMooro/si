@@ -9,10 +9,11 @@ both print (fh_common.splice). The totals come first in every table.
 """
 from fh_common import Line, clean, month_ends, pct, rank_pct, rnd, splice, shift, d2
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 CONTRACT = "soma-heat.v1"
 WEEKS = [("w1", 1), ("w4", 4), ("w13", 13), ("w26", 26), ("w52", 52), ("w156", 156), ("w260", 260)]
 HIST_FROM = "1990-01"
+EPISODES_FROM = "1990-01-01"
 
 # id, name, short, group, long-record pieces summed (joined before the line starts when they agree with it)
 LINES = [
@@ -107,6 +108,8 @@ def episodes(L):
     """buying / steady / shrinking runs of the total since its start (13-week change)."""
     marks = []
     for d, v in L.rows:
+        if d < EPISODES_FROM:                        # the long record reaches 1914; runs are told from 1990 on
+            continue
         then = L.at(shift(d, 91), tolerance=10)
         p = pct(v, then[1]) if then else None
         if p is None:

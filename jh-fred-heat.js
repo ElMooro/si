@@ -18,7 +18,7 @@
 
   function num(v) { return typeof v === 'number' && isFinite(v); }
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
-  function sg(v, nd, unit) { if (!num(v)) return '—'; return (v > 0 ? '+' : '') + v.toFixed(nd == null ? 1 : nd) + (unit || ''); }
+  function sg(v, nd, unit) { if (!num(v)) return '—'; if (unit === '%' && Math.abs(v) >= 1000) return v > 0 ? '>+999%' : '<-999%'; return (v > 0 ? '+' : '') + v.toFixed(nd == null ? 1 : nd) + (unit || ''); }
   function bn(v) { if (!num(v)) return '—'; var a = Math.abs(v); return (v < 0 ? '-' : '') + '$' + (a >= 1000 ? (a / 1000).toFixed(2) + 'T' : a >= 10 ? a.toFixed(0) + 'bn' : a.toFixed(1) + 'bn'); }
   function sbn(v) { if (!num(v)) return '—'; return (v > 0 ? '+' : v < 0 ? '' : '') + bn(v); }
   function heat(v, span) {
@@ -61,7 +61,7 @@
     var rows = grouped(doc).map(function (r) {
       if (r.head) return r;
       var vals = years.map(function (y, i) {
-        var v = (r.years || {})[y], p = i ? (r.years || {})[years[i - 1]] : null;
+        var v = (r.years || {})[y], p = (r.years || {})[String(+y - 1)];
         if (!v) return null;
         if (kind === 'soma') {
           if (mode === 'lvl') return v[0];
@@ -428,7 +428,7 @@
     return host;
   }
 
-  var api = { mount: mount, grouped: grouped, yoy: yoy, yearMatrix: yearMatrix, weekMatrix: weekMatrix, shareSeries: shareSeries, VERSION: '1.0.0' };
+  var api = { mount: mount, grouped: grouped, yoy: yoy, yearMatrix: yearMatrix, weekMatrix: weekMatrix, shareSeries: shareSeries, VERSION: '1.0.1' };
   root.JHFredHeat = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

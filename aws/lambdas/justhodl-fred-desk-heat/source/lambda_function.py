@@ -22,7 +22,7 @@ import soma_heat
 import bofa_heat
 
 ENGINE = "justhodl-fred-desk-heat"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 RESOLVER = os.environ.get("JH_RESOLVER", "https://justhodl-data-proxy.raafouis.workers.dev")
 CLIENT = "JustHodl-FredDeskHeat/1.0"
