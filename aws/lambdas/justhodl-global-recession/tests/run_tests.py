@@ -123,7 +123,7 @@ class Tests(unittest.TestCase):
             self.assertEqual(store.sha(memory.rows[op['original']['key']]), op['original']['sha256'])
         self.assertNotIn('test-credential-never-retained', str(manifest))
         self.assertEqual(set(manifest['compiler_sha256']), store.COMPILERS)
-        self.assertEqual(len(packet['countries']), 34)
+        self.assertEqual(len(packet['countries']), 61)
         self.assertEqual(packet['us_crosscheck']['yield_curve_probit']['t10y3m_spread_pp'], 0.0)
         self.assertIsNone(packet['global_recession_prob_pct'])
         self.assertIs(loaded.s3, memory); self.assertIsNone(loaded._research_session)

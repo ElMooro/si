@@ -2,7 +2,7 @@
 
 v1.1.0 (ops 5102): live-first OECD lanes. The walked DSD_KEI@DF_KEI file is
 truncated at the walker's 40MB cap (5 of 22 measures), so KEI is now pulled
-live for our 34 countries (22 measures: production, retail, exports, imports,
+live for our 61 countries (22 measures: production, retail, exports, imports,
 BCI, CCI, unemployment, long/short rates, money, CLI...), plus DF_BTS (order
 books, production expectations, export orders), DF_CS (consumer confidence),
 DF_FINMARK (rates fallback), and the BIS API for monthly REER (34/34) and
@@ -52,21 +52,29 @@ from datetime import date, datetime, timezone
 
 import boto3
 
-VERSION = "1.1.3"
+VERSION = "1.2.0"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUT_KEY = "data/cycle/features.json.gz"
 MANIFEST_KEY = "data/cycle/features-manifest.json"
 CLI_CACHE_KEY = "data/warm/oecd/cycle/DF_CLI.csv.gz"
+UNEMP_HISTORY_KEY = "data/unemployment/world-history.json"
 GRID_START = "2001-01"
 S3 = boto3.client("s3", region_name="us-east-1")
 
 ISO3 = ["USA", "CHN", "JPN", "DEU", "IND", "GBR", "FRA", "ITA", "CAN", "BRA", "KOR", "AUS", "ESP", "MEX", "IDN", "NLD",
         "TUR", "CHE", "POL", "BEL", "SWE", "IRL", "AUT", "NOR", "ZAF", "DNK", "FIN", "CZE", "HUN", "CHL", "PRT", "GRC",
-        "NZL", "ISR"]
+        "NZL", "ISR",
+        # Dec 16 2026: more economies (Peru, Morocco and others with free monthly data: BIS exchange rates and
+        # policy rates, OECD and Eurostat surveys where published, and the site's own unemployment history).
+        "PER", "MAR", "COL", "CRI", "ARG", "SAU", "THA", "MYS", "PHL",
+        "VNM", "EGY", "HKG", "SGP", "TWN", "ARE", "QAT", "KWT", "EST",
+        "LVA", "LTU", "SVK", "SVN", "LUX", "ISL", "BGR", "HRV", "ROU"]
 ISO2 = {"USA": "US", "CHN": "CN", "JPN": "JP", "DEU": "DE", "IND": "IN", "GBR": "GB", "FRA": "FR", "ITA": "IT", "CAN": "CA",
         "BRA": "BR", "KOR": "KR", "AUS": "AU", "ESP": "ES", "MEX": "MX", "IDN": "ID", "NLD": "NL", "TUR": "TR", "CHE": "CH",
         "POL": "PL", "BEL": "BE", "SWE": "SE", "IRL": "IE", "AUT": "AT", "NOR": "NO", "ZAF": "ZA", "DNK": "DK", "FIN": "FI",
-        "CZE": "CZ", "HUN": "HU", "CHL": "CL", "PRT": "PT", "GRC": "GR", "NZL": "NZ", "ISR": "IL"}
+        "CZE": "CZ", "HUN": "HU", "CHL": "CL", "PRT": "PT", "GRC": "GR", "NZL": "NZ", "ISR": "IL",
+        "PER": "PE", "MAR": "MA", "COL": "CO", "CRI": "CR", "ARG": "AR", "SAU": "SA", "THA": "TH", "MYS": "MY", "PHL": "PH", "VNM": "VN", "EGY": "EG", "HKG": "HK", "SGP": "SG", "TWN": "TW",
+        "ARE": "AE", "QAT": "QA", "KWT": "KW", "EST": "EE", "LVA": "LV", "LTU": "LT", "SVK": "SK", "SVN": "SI", "LUX": "LU", "ISL": "IS", "BGR": "BG", "HRV": "HR", "ROU": "RO"}
 ISO2_TO_3 = {v: k for k, v in ISO2.items()}
 ISO2_TO_3.update({"UK": "GBR", "EL": "GRC"})
 NAME_TO_ISO3 = {"United States": "USA", "China": "CHN", "Japan": "JPN", "Germany": "DEU", "India": "IND",
@@ -75,7 +83,9 @@ NAME_TO_ISO3 = {"United States": "USA", "China": "CHN", "Japan": "JPN", "Germany
                 "Indonesia": "IDN", "Netherlands": "NLD", "Turkey": "TUR", "Türkiye": "TUR", "Switzerland": "CHE",
                 "Poland": "POL", "Belgium": "BEL", "Sweden": "SWE", "Ireland": "IRL", "Austria": "AUT", "Norway": "NOR",
                 "South Africa": "ZAF", "Denmark": "DNK", "Finland": "FIN", "Czech Republic": "CZE", "Czechia": "CZE",
-                "Hungary": "HUN", "Chile": "CHL", "Portugal": "PRT", "Greece": "GRC", "New Zealand": "NZL", "Israel": "ISR"}
+                "Hungary": "HUN", "Chile": "CHL", "Portugal": "PRT", "Greece": "GRC", "New Zealand": "NZL", "Israel": "ISR",
+                "Peru": "PER", "Morocco": "MAR", "Colombia": "COL", "Costa Rica": "CRI", "Argentina": "ARG", "Saudi Arabia": "SAU", "Thailand": "THA", "Malaysia": "MYS", "Philippines": "PHL", "Vietnam": "VNM", "Egypt": "EGY", "Hong Kong": "HKG", "Singapore": "SGP", "Taiwan": "TWN",
+                "United Arab Emirates": "ARE", "Qatar": "QAT", "Kuwait": "KWT", "Estonia": "EST", "Latvia": "LVA", "Lithuania": "LTU", "Slovakia": "SVK", "Slovenia": "SVN", "Luxembourg": "LUX", "Iceland": "ISL", "Bulgaria": "BGR", "Croatia": "HRV", "Romania": "ROU"}
 
 # feature name -> (pillar, sign, transform label)
 FEATURE_META = {
@@ -517,6 +527,38 @@ def load_oecd_unemployment(feat, status):
     log(f"OECD LFS unemployment: {got} countries")
 
 
+def load_fleet_unemployment(feat, status):
+    """Unemployment for economies the OECD and Eurostat files do not carry, from the site's own
+    worldwide unemployment engine (BCRP for Peru, OECD, Eurostat, ILO quarterly, Hong Kong C&SD).
+    Only monthly or quarterly rates are used; yearly rates are too slow for a monthly reading."""
+    doc = get_json(UNEMP_HISTORY_KEY)
+    rows = (doc or {}).get("countries") if isinstance(doc, dict) else None
+    if not isinstance(rows, dict):
+        status["fleet_unemployment"] = {"ok": False, "error": "missing or unreadable"}
+        return
+    got = []
+    for iso in feat:
+        if "unemp_12m" in feat[iso]:
+            continue
+        r = rows.get(iso)
+        if not isinstance(r, dict) or r.get("freq") not in ("M", "Q") or not isinstance(r.get("rate"), list):
+            continue
+        s = Series(r["freq"])
+        for pt in r["rate"]:
+            if isinstance(pt, list) and len(pt) == 2:
+                s.put(str(pt[0]), fnum(pt[1]))
+        if len(s) >= (36 if r["freq"] == "M" else 12):
+            d = s.diff(12)
+            d.freq = r["freq"]
+            feat[iso]["unemp_12m"] = d
+            feat[iso]["unemp_12m"].level = s
+            feat[iso]["unemp_12m"].src_override = "site unemployment engine (" + str(r.get("src") or "?") + ", " + r["freq"] + ")"
+            got.append(iso)
+    status["fleet_unemployment"] = {"ok": True, "countries": len(got), "isos": got,
+                                    "generated_at": doc.get("generated_at")}
+    log(f"site unemployment history: {len(got)} countries {got}")
+
+
 # ── OECD business tendency + consumer surveys + FINMARK ───────────────────────
 def _stes_candidates(body, feat, keep_measures):
     cand = defaultdict(lambda: Series("M"))
@@ -872,7 +914,7 @@ def load_fleet_feeds(feat, status, context=None):
 
 # ── assemble ──────────────────────────────────────────────────────────────────
 def compile_features(now):
-    """Compile the whole 34-country projection from captured or replayed inputs."""
+    """Compile the whole country projection from captured or replayed inputs."""
     t0 = time.time()
     LOG.clear()
     end_month = now.strftime("%Y-%m")
@@ -890,6 +932,7 @@ def compile_features(now):
     load_bis_live(feat, status)
     load_bis(feat, status)
     load_eurostat(feat, status)
+    load_fleet_unemployment(feat, status)
     load_fleet_feeds(feat, status, fleet_context)
 
     countries = {}

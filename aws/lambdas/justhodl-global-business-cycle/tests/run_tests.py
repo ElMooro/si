@@ -75,7 +75,9 @@ def module(memory):
 
 class Tests(unittest.TestCase):
     def test_complete_predecessor_calculations_and_inputs_are_unchanged(self):
-        previous=ast.parse((ROOT/'tests/fixtures/pre-research-global-business-cycle.py.txt').read_text(encoding='utf-8'))
+        # 3.1.0 (Dec 16, 2026) reviewed calculation change: 27 more economies and the one-year change of each
+        # reading. The hash-pinned pre-research fixture stays as it was; this is the newest reviewed copy.
+        previous=ast.parse((ROOT/'tests/fixtures/reviewed-global-business-cycle-3.1.0.py.txt').read_text(encoding='utf-8'))
         current=ast.parse((HERE.parent/'source/lambda_function.py').read_text(encoding='utf-8'))
         current.body=[n for n in current.body if not (isinstance(n,ast.Import) and any(a.name=='business_cycle_store' for a in n.names))
                       and not (isinstance(n,ast.FunctionDef) and n.name=='lambda_handler')]

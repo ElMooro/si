@@ -70,7 +70,7 @@ class AcquisitionTests(unittest.TestCase):
             engine.lambda_handler()
         packet=store.strict(memory.rows[store.HEAD]);ctx=packet['publication_context'];ref=ctx['native_acquisition']['manifest']
         manifest=store.strict(memory.rows[ref['key']])
-        self.assertEqual(len(packet['by_country']),34)
+        self.assertEqual(len(packet['by_country']),len(engine.COUNTRY_MAP))
         self.assertEqual(set(manifest['complete_native_calculations']),set(store.KEYS))
         self.assertEqual({r['key'] for r in manifest['operations'] if r['kind']=='s3'},acq.FIXED)
         for key,raw in original.items():self.assertIn(raw,memory.rows.values())

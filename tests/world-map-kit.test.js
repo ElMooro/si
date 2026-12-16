@@ -94,7 +94,18 @@ test('the cycle desks: the model\'s 34 economies by its own labels, and the rece
   assert.equal(D.DESKS.cycle.model(null, F.recession, F.oecd), null);
   // a sheet and a table
   const sheet = model.sheet('USA', {});
-  assert.match(sheet, /Model classification/);
+  assert.match(sheet, /<small>Status<\/small><b[^>]*>(Expanding|Slowing|Contracting|Recovering)</);
+  assert.match(sheet, /its normal \(100\)/, 'the reading is put in plain words');
+  // the status word and the 3-month arrow travel with each reading
+  const usa = by.USA, word = { EXPANSION: 'Expanding', AT_RISK: 'Slowing', RECESSION: 'Contracting', RECOVERY: 'Recovering' }[usa.phase];
+  assert.equal(phase.text, usa.cli_level.toFixed(1) + ({ rising: '\u2191', falling: '\u2193' }[usa.trend] || ''));
+  assert.match(phase.note, new RegExp(word));
+  // a one-year change layer appears once the document carries it
+  const withYear = JSON.parse(JSON.stringify(F.cycle));
+  for (const iso of Object.keys(withYear.by_country)) { withYear.by_country[iso].cli_level_12m_ago = 100; withYear.by_country[iso].cli_change_12m = withYear.by_country[iso].cli_level - 100; }
+  const yModel = D.DESKS.cycle.model(withYear, F.recession, F.oecd), yl = yModel.layers.find((l) => l.key === 'year');
+  assert.ok(yl, 'the one-year change layer is drawn');
+  assert.equal(yl.value('USA', {}).v, withYear.by_country.USA.cli_change_12m);
   assert.match(sheet, /data-jwm-go='USA'/);
   assert.match(sheet, /diagnostic output, not a probability/);
   const T = M.tableRows(model, S({ layer: 'phase' }));

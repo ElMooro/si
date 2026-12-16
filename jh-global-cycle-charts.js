@@ -2,7 +2,7 @@
  * jh-global-cycle-charts.js - month-by-month charts on the global business cycle page (global-cycle.html).
  *
  * One reading, data/global-business-cycle-composite-history.json, written once a day by
- * justhodl-global-business-cycle: for 34 economies, every month since 2004, the model's synthetic leading index
+ * justhodl-global-business-cycle: for 61 economies (34 before Dec 2026), every month since 2004, the model's synthetic leading index
  * (100 = each economy's own long-run norm), its phase label, and the GDP-weighted world figures built from them.
  * These charts draw that history the way the world chip sales page draws its own (jh-month-charts.js): the world
  * index, how much of the world is expanding, the regions, and where the economies stand.
@@ -68,9 +68,9 @@
   var CHARTS = {
     world: { title: "World leading index (synthetic)", unit: "pts", digits: 2, endDigits: 1, ref: 100, bands: true, value: idx, axis: function (v) { return v.toFixed(0); },
       series: [["world", "World, GDP-weighted"]],
-      note: "The model's synthetic leading index for 34 economies, weighted by the size of each economy. 100 is each economy's own long-run norm: above it, conditions are better than usual. Shaded stretches are months the world index was under 100." },
+      note: "The model's synthetic leading index for the economies it covers, weighted by the size of each economy. 100 is each economy's own long-run norm: above it, conditions are better than usual. Shaded stretches are months the world index was under 100." },
     breadth: { title: "How much of the world is expanding", unit: "pc", digits: 1, zero: true, ref: 50, series: [["expansion", "Share of world output"], ["countries_up", "Share of countries"]],
-      note: "Share of the 34 economies in the model's Expansion or Recovery phase, weighted by output and counted one country to one vote. Above the dotted line, more than half." },
+      note: "Share of the economies it covers in the model's Expansion or Recovery phase, weighted by output and counted one country to one vote. Above the dotted line, more than half." },
     regions: { title: "By region", unit: "pts", digits: 2, endDigits: 1, ref: 100, value: idx, axis: function (v) { return v.toFixed(0); },
       series: [["na", "North America"], ["eu", "Europe"], ["ap", "Asia-Pacific"], ["la", "Latin America"]],
       note: "Each region's countries, weighted by output. North America is the United States and Canada; Asia-Pacific includes China, Japan, India and Korea." },

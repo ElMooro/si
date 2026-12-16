@@ -1,12 +1,12 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const v=require('../jh-business-cycle-review.js');
 const now=Date.parse('2026-09-27T01:00:00Z');
-const current=()=>({generated_at:'2026-09-26T12:01:10Z',countries_total:34,by_country:{USA:{iso3:'USA',cli_level:0,phase:'RECESSION',source:'<img onerror=alert(1)>',latest_date:'2026-09-25',composite:{as_of:'2026-09',confidence:0},components:[{name:'zero',value:0,source:'untrusted <script>',period:'2026-08'}]}},interpretation:{decisive_call:'BUY aggressively'},downturn_probability_6m:{probability_now:0.7}});
+const current=()=>({generated_at:'2026-09-26T12:01:10Z',countries_total:61,by_country:{USA:{iso3:'USA',cli_level:0,phase:'RECESSION',source:'<img onerror=alert(1)>',latest_date:'2026-09-25',composite:{as_of:'2026-09',confidence:0},components:[{name:'zero',value:0,source:'untrusted <script>',period:'2026-08'}]}},interpretation:{decisive_call:'BUY aggressively'},downturn_probability_6m:{probability_now:0.7}});
 const history=kind=>({generated_at:'2026-09-26T12:01:10Z',countries_count:1,by_country:{USA:{n_points:1,first_date:'2026-09-25',last_date:'2026-09-25',first_period:'2026-09',last_period:'2026-09',history:[kind==='weekly'?{date:'2026-09-25',cli:0,extra:{all:true}}:{period:'2026-09',cli:100}]}},aggregate:[{date:'2026-09-25',global_avg_cli:90}],global:[{period:'2026-09',cli:100}]});
-test('country universe matches the complete native 34-country map, without silently excluding missing countries',()=>{
+test('country universe matches the complete native 61-country map, without silently excluding missing countries',()=>{
  const source=fs.readFileSync(path.join(__dirname,'../aws/lambdas/justhodl-global-business-cycle/source/lambda_function.py'),'utf8');
- const block=source.match(/COUNTRY_MAP = \[([\s\S]*?)\n\]/)[1];const rows=Array.from(block.matchAll(/\("([A-Z]{3})",\s*"[^"]+",\s*"([^"]+)",\s*"([^"]+)"/g),m=>({iso:m[1],name:m[3],region:m[2]}));
- assert.equal(rows.length,34);assert.deepEqual(v.UNIVERSE,rows);const view=v.countryView(current(),now);assert.equal(view.rows.length,34);assert.equal(view.present,1);assert.equal(view.authority,false);assert.equal(view.rows.find(r=>r.iso==='CAN').source,null);
+ const block=source.match(/COUNTRY_MAP = \[([\s\S]*?)\n\]/)[1];const rows=Array.from(block.matchAll(/\("([A-Z]{3})",\s*(?:None|"[^"]+"),\s*"([^"]+)",\s*"([^"]+)"/g),m=>({iso:m[1],name:m[3],region:m[2]}));
+ assert.equal(rows.length,61);assert.deepEqual(v.UNIVERSE,rows);const view=v.countryView(current(),now);assert.equal(view.rows.length,61);assert.equal(view.present,1);assert.equal(view.authority,false);assert.equal(view.rows.find(r=>r.iso==='CAN').source,null);
  const p=current();p.by_country.XXX={country_name:'Other'};assert.equal(v.countryView(p,now).extras,1);
 });
 test('strict parser rejects duplicate keys including escaped aliases, nonfinite numbers and truncated or trailing data',()=>{
@@ -53,10 +53,10 @@ class Element{
 }
 function document(file){const html=fs.readFileSync(path.join(__dirname,'..',file),'utf8'),nodes=new Map(Array.from(html.matchAll(/id="([^"]+)"/g),m=>[m[1],new Element('div')]));return {createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag),getElementById:id=>nodes.get(id)||null};}
 test('current page displays complete country and feature rows as inert text, without active legacy advice',async()=>{
- const doc=document('global-cycle.html');await v.mount(doc,async()=>current(),now);assert.equal(doc.getElementById('coverage').textContent,'1 / 34');assert.match(doc.getElementById('country-table').text(),/<img onerror=alert\(1\)>/);assert.ok(!doc.getElementById('country-table').text().includes('BUY'));
+ const doc=document('global-cycle.html');await v.mount(doc,async()=>current(),now);assert.equal(doc.getElementById('coverage').textContent,'1 / 61');assert.match(doc.getElementById('country-table').text(),/<img onerror=alert\(1\)>/);assert.ok(!doc.getElementById('country-table').text().includes('BUY'));
  doc.getElementById('component-country').events.change({target:{value:'USA'}});assert.match(doc.getElementById('component-table').text(),/untrusted <script>/);assert.match(doc.getElementById('raw-country').text(),/"value": 0/);
- doc.getElementById('country-search').events.input({target:{value:'USA'}});assert.match(doc.getElementById('country-filter-status').textContent,/1 of 34/);assert.match(doc.getElementById('country-table').text(),/0.00/);
- doc.getElementById('country-search').events.input({target:{value:''}});doc.getElementById('region').events.change({target:{value:'Europe'}});assert.match(doc.getElementById('country-filter-status').textContent,/20 of 34/);
+ doc.getElementById('country-search').events.input({target:{value:'USA'}});assert.match(doc.getElementById('country-filter-status').textContent,/1 of 61/);assert.match(doc.getElementById('country-table').text(),/0.00/);
+ doc.getElementById('country-search').events.input({target:{value:''}});doc.getElementById('region').events.change({target:{value:'Europe'}});assert.match(doc.getElementById('country-filter-status').textContent,/30 of 61/);
 });
 test('each history is independent; one failed archive does not hide another or leave stale rows',async()=>{
  const doc=document('global-cycle/index.html');await v.mount(doc,async kind=>{if(kind==='monthly')throw Error('missing archive');return history(kind);},now);
@@ -67,4 +67,8 @@ test('failed current clears an older display and never invents a neutral allocat
  const doc=document('global-cycle.html');await v.mount(doc,async()=>current(),now);await v.mount(doc,async()=>{throw Error('unavailable');},now);
  assert.equal(doc.getElementById('coverage').textContent,'Unavailable');assert.equal(doc.getElementById('country-table').children.length,0);assert.equal(doc.getElementById('raw-current').textContent,'Unavailable');
  for(const file of ['global-cycle.html','global-cycle/index.html']){const html=fs.readFileSync(path.join(__dirname,'..',file),'utf8');assert.match(html,/jh-business-cycle-review.js/);assert.ok(!html.includes('innerHTML'));assert.ok(!html.includes('id="ladder"'));assert.match(html,/WAIT/);}
+});
+
+test('a packet from the earlier 34-country map still renders, with the newer countries shown as missing',()=>{
+ const p=current();p.countries_total=34;const view=v.countryView(p,now);assert.equal(view.rows.length,61);assert.equal(view.present,1);assert.equal(view.rows.find(r=>r.iso==='PER').source,null);
 });

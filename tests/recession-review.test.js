@@ -4,7 +4,7 @@ const now=Date.parse('2026-09-27T02:00:00Z');
 const fixture=()=>({generated_at:'2026-09-26T12:40:04Z',coverage:{n_countries_scored:1,n_excluded:1},countries:[{iso3:'USA',region:'North America',phase:'<img onerror=alert(1)>',cli_level:0,six_month_change:1.25,dist_200ma_pct:0,gdp_weight:0,latest_date:'2026-09-25',terms:{all:true},recession_prob_pct:99}],excluded:[{iso3:'CAN',phase:'UNKNOWN',reason:'missing series',gdp_weight:1}],by_region:{'North America':{n_countries:1,gdp_weight:0}},us_crosscheck:{yield_curve_probit:{t10y3m_spread_pp:0,as_of:'2026-09-25',prob_12m_pct:99},sahm_rule:{value:-0.07,as_of:'2026-08-01'}},equity_beta_guidance:{rule:'BUY 100%'}});
 test('all configured countries stay visible with excluded and missing distinctions',()=>{
  const base=require('../jh-business-cycle-review.js');assert.deepEqual(v.UNIVERSE,base.UNIVERSE);
- const output=v.view(fixture(),now);assert.equal(output.rows.length,34);assert.equal(output.present,1);assert.equal(output.excluded,1);assert.equal(output.missing,32);assert.equal(output.authority,false);
+ const output=v.view(fixture(),now);assert.equal(output.rows.length,61);assert.equal(output.present,1);assert.equal(output.excluded,1);assert.equal(output.missing,59);assert.equal(output.authority,false);
  assert.equal(output.rows.find(r=>r.iso==='CAN').excluded.reason,'missing series');assert.equal(output.rows.find(r=>r.iso==='JPN').source,null);
 });
 test('bad clocks, duplicate identities, mismatched coverage and malformed JSON fail',()=>{
@@ -28,8 +28,8 @@ test('page preserves percent units and zero, safe text, every field, and country
  const content=doc.getElementById('recession-countries').text();assert.match(content,/1\.25/);assert.ok(!content.includes('125.00'));assert.match(content,/0\.00/);assert.match(content,/<img onerror/);assert.ok(!content.includes('99.00'));
  assert.equal(doc.getElementById('recession-spread').textContent,'0.00 pp');assert.equal(doc.getElementById('recession-sahm').textContent,'-0.07 pp');
  doc.getElementById('recession-country').onchange({target:{value:'USA'}});assert.match(doc.getElementById('recession-components').text(),/"all":true/);
- doc.getElementById('recession-search').oninput({target:{value:'USA'}});assert.match(doc.getElementById('recession-filter-status').textContent,/1 of 34/);
- doc.getElementById('recession-search').oninput({target:{value:''}});doc.getElementById('recession-region').onchange({target:{value:'Europe'}});assert.match(doc.getElementById('recession-filter-status').textContent,/20 of 34/);
+ doc.getElementById('recession-search').oninput({target:{value:'USA'}});assert.match(doc.getElementById('recession-filter-status').textContent,/1 of 61/);
+ doc.getElementById('recession-search').oninput({target:{value:''}});doc.getElementById('recession-region').onchange({target:{value:'Europe'}});assert.match(doc.getElementById('recession-filter-status').textContent,/30 of 61/);
  assert.equal(doc.getElementById('recession-sources').children[0].children[1].children.length,5);
 });
 test('failed reload clears every prior display and event handler, preserving no stale score',async()=>{

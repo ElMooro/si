@@ -143,8 +143,8 @@ class Tests(unittest.TestCase):
         env['get_json'] = lambda key: gs if key == 'data/global-sovereign.json' else None
         env['lambda_handler']()
         head = pub.strict(pub.decoded(m.rows[pub.HEAD]));manifest = pub.strict(m.rows[pub.MANIFEST])
-        self.assertEqual(len(head['countries']), 34)
-        self.assertEqual(len(manifest['coverage']), 34)
+        self.assertEqual(len(head['countries']), len(env['ISO3']))
+        self.assertEqual(len(manifest['coverage']), len(env['ISO3']))
         for country in head['countries'].values():
             row = country['features']['curve']
             self.assertEqual(row['latest_period'], '2026-08')

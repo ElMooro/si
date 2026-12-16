@@ -24,8 +24,16 @@
   /* ================================================================================================================
      1. The global business cycle and the global recession research (global-cycle.html, global-recession.html)
      ================================================================================================================ */
-  var PHASES = [{ k: "EXPANSION", label: "Expansion", t: 1 }, { k: "RECOVERY", label: "Recovery", t: 0.45 }, { k: "AT_RISK", label: "At risk", t: -0.45 }, { k: "RECESSION", label: "Recession", t: -1 }];
-  var PHASE_NAME = { EXPANSION: "Expansion", RECOVERY: "Recovery", AT_RISK: "At risk", RECESSION: "Recession" };
+  var PHASES = [{ k: "EXPANSION", label: "Expanding", t: 1 }, { k: "RECOVERY", label: "Recovering", t: 0.45 }, { k: "AT_RISK", label: "Slowing", t: -0.45 }, { k: "RECESSION", label: "Contracting", t: -1 }];
+  var PHASE_NAME = { EXPANSION: "Expanding", RECOVERY: "Recovering", AT_RISK: "Slowing", RECESSION: "Contracting" };
+  var ARROW = { rising: "\u2191", falling: "\u2193" };
+  /* Plain words for a reading: 100 is the economy's own normal, the scale runs 80 to 120. */
+  function readWords(cli, trend) {
+    if (!isNum(cli)) return "no reading";
+    var d = cli - 100, a = Math.abs(d), side = d >= 0 ? "above" : "below";
+    var size = a < 1 ? "about at its normal (100)" : (a < 4 ? "a little " : a < 9 ? "clearly " : "far ") + side + " its normal (100)";
+    return size + (trend === "rising" ? ", improving over 3 months" : trend === "falling" ? ", weakening over 3 months" : trend === "flat" ? ", steady over 3 months" : "");
+  }
   var PILLARS = [["survey", "Surveys"], ["financial", "Financial"], ["activity", "Activity"], ["trade", "Trade"], ["equity", "Equity"]];
   var CHANGE = { "1M": "mom_change", "3M": "three_month_change", "6M": "six_month_change", "1Y": "yoy_change" };
   var CHANGE_WORD = { "1M": "one month", "3M": "three months", "6M": "six months", "1Y": "one year" };
@@ -42,12 +50,16 @@
     var layers = [
       { key: "phase", label: "Model classification", kind: "cat", cats: PHASES,
         title: "Where the model places each economy in the cycle",
-        note: "A synthetic model's label for each economy, built from five pillars (surveys, financial conditions, activity, trade, equity); it is not an official determination of any country's cycle and not a forecast. The figure on a country is its synthetic index: 100 is its own long-run trend.",
-        value: function (iso) { var r = by[iso]; return r && r.phase ? { cat: r.phase, text: isNum(r.cli_level) ? r.cli_level.toFixed(1) : "", note: "· synthetic index " + (isNum(r.cli_level) ? r.cli_level.toFixed(2) : "–") + ", " + (r.trend || "") } : null; } },
+        note: "The number on a country is its reading against its own normal: 100 is normal, above 100 stronger, below 100 weaker (the scale runs 80 to 120; about 109 is one standard deviation above normal). The arrow is the direction over the last three months. Expanding = 100 or above and rising, Slowing = 100 or above and falling, Contracting = below 100 and falling, Recovering = below 100 and rising. Built from five groups of data (surveys, financial conditions, activity, trade, stocks); the site's own model: not an official determination of any country's cycle, not a recession call and not a forecast.",
+        value: function (iso) { var r = by[iso]; return r && r.phase ? { cat: r.phase, text: isNum(r.cli_level) ? r.cli_level.toFixed(1) + (ARROW[r.trend] || "") : "", note: "· " + (PHASE_NAME[r.phase] || "") + ": " + readWords(r.cli_level, r.trend) } : null; } },
       { key: "level", label: "Synthetic index", kind: "div", span: 4, legend: function (v) { return (100 + v).toFixed(0); },
-        title: "Synthetic index points: above or below each economy's own trend (100)",
-        note: "The model's index for each economy, where 100 is its long-run trend. A synthetic model, not the official OECD indicator (that is its own layer).",
-        value: function (iso) { var r = by[iso]; return r && isNum(r.cli_level) ? { v: r.cli_level - 100, text: r.cli_level.toFixed(1), note: "synthetic index points" } : null; } },
+        title: "Each economy against its own normal (100)",
+        note: "The model's reading for each economy: 100 is its own normal, above is stronger, below is weaker, bounded at 80 and 120. A synthetic model, not the official OECD indicator (that is its own layer).",
+        value: function (iso) { var r = by[iso]; return r && isNum(r.cli_level) ? { v: r.cli_level - 100, text: r.cli_level.toFixed(1), note: readWords(r.cli_level, r.trend) } : null; } },
+      { key: "year", label: "Change on a year", kind: "div", span: 8, legend: function (v) { return M.fmtSigned(v, 0); },
+        title: "How far each reading moved over the last twelve months",
+        note: "This month's reading minus the reading twelve months ago, in index points. Plus means the economy is stronger against its own normal than a year ago, minus weaker.",
+        value: function (iso) { var r = by[iso]; return r && isNum(r.cli_change_12m) ? { v: r.cli_change_12m, text: M.fmtSigned(r.cli_change_12m, 1), note: "points since " + (isNum(r.cli_level_12m_ago) ? r.cli_level_12m_ago.toFixed(1) : "a year ago") } : null; } },
       { key: "change", label: "Stock market change", kind: "div", windows: [["1M", "1M"], ["3M", "3M"], ["6M", "6M"], ["1Y", "1Y"]], window: "6M", span: { "1M": 5, "3M": 8, "6M": 10, "1Y": 20 }, unit: "%",
         title: function (S) { return "Stock market change over " + CHANGE_WORD[S.win] + ", percent (the country's equity index, not the cycle model)"; },
         note: "The change of each country's stock market index over the window, in percent. It is one of the model's inputs, not the synthetic cycle index, so a country can be in recovery while its stocks fall.",
@@ -62,6 +74,7 @@
         note: "The OECD's amplitude-adjusted composite leading indicator (100 is the long-term trend), for the economies the OECD publishes one for. It is the official series, shown beside the model, and arrives about a month late.",
         value: function (iso) { var r = oecd[iso]; return r && !r.aggregate && isNum(r.cli) ? { v: r.cli - 100, text: r.cli.toFixed(1), note: "OECD CLI" } : null; } }
     ];
+    if (!isos.some(function (iso) { return isNum(by[iso].cli_change_12m); })) layers = layers.filter(function (l) { return l.key !== "year"; });
     if (rec && rec.countries) {
       layers.push({ key: "agree", label: "Agreement", kind: "cat", cats: AGREE, labels: false,
         title: "Does other evidence agree with the model's label?",
@@ -74,7 +87,8 @@
     }
     var cols = [
       { k: "phase", label: "Model classification", left: true, get: function (iso) { return by[iso].phase || null; }, text: function (v) { return PHASE_NAME[v] || "–"; } },
-      { k: "cli", label: "Synthetic index", get: function (iso) { return num(by[iso].cli_level); }, text: function (v) { return isNum(v) ? v.toFixed(2) : "–"; } },
+      { k: "cli", label: "Reading (100 = normal)", get: function (iso) { return num(by[iso].cli_level); }, text: function (v) { return isNum(v) ? v.toFixed(2) : "–"; } },
+      { k: "cli12", label: "Reading change on a year", tone: true, get: function (iso) { return num(by[iso].cli_change_12m); }, text: function (v) { return M.fmtSigned(v, 2); } },
       { k: "m1", label: "Stocks 1M %", tone: true, get: function (iso) { return num(by[iso].mom_change); }, text: function (v) { return M.fmtPct(v, 2); } },
       { k: "m3", label: "Stocks 3M %", tone: true, get: function (iso) { return num(by[iso].three_month_change); }, text: function (v) { return M.fmtPct(v, 2); } },
       { k: "m6", label: "Stocks 6M %", tone: true, get: function (iso) { return num(by[iso].six_month_change); }, text: function (v) { return M.fmtPct(v, 2); } },
@@ -99,7 +113,10 @@
       tip: function (iso) {
         var r = by[iso], o = oecd[iso], out = [];
         if (!r) return out;
-        out.push(["Model classification", (PHASE_NAME[r.phase] || "–") + " (" + (r.phase_basis || "") + ")"]);
+        out.push(["Reading", (isNum(r.cli_level) ? r.cli_level.toFixed(1) + " · " : "") + (PHASE_NAME[r.phase] || "–")]);
+        out.push(["What it says", readWords(r.cli_level, r.trend)]);
+        if (isNum(r.cli_change_12m)) out.push(["A year ago", (isNum(r.cli_level_12m_ago) ? r.cli_level_12m_ago.toFixed(1) + " · " : "") + M.fmtSigned(r.cli_change_12m, 1) + " since"]);
+        out.push(["Based on", r.phase_basis === "multi-pillar" ? "five groups of economic data" : "the stock market alone (" + (r.phase_basis || "thin") + ")"]);
         out.push(["Stock market change", "1M " + M.fmtPct(r.mom_change, 1) + " · 6M " + M.fmtPct(r.six_month_change, 1) + " · 1Y " + M.fmtPct(r.yoy_change, 1)]);
         if (o && isNum(o.cli)) out.push(["OECD indicator", o.cli.toFixed(2)]);
         return out;
@@ -107,8 +124,9 @@
       sheet: function (iso) {
         var r = by[iso], o = oecd[iso], g = recBy[iso], lg = legacy[iso], c = r && r.composite, h = "";
         if (!r) return null;
-        h += "<div class='jwm-tiles'>" + tile("Model classification", PHASE_NAME[r.phase] || "–", "basis: " + (r.phase_basis || "–") + " · trend " + (r.trend || "–") + " · not an official cycle call", r.phase === "EXPANSION" || r.phase === "RECOVERY" ? 1 : -1) +
-          tile("Synthetic index", isNum(r.cli_level) ? r.cli_level.toFixed(2) : "–", "100 is its own trend · z over five years " + M.fmtSigned(r.z_5y, 2)) +
+        h += "<div class='jwm-tiles'>" + tile("Status", PHASE_NAME[r.phase] || "–", "basis: " + (r.phase_basis || "–") + " · 3-month direction " + (r.trend || "–") + " · not an official cycle call", r.phase === "EXPANSION" || r.phase === "RECOVERY" ? 1 : -1) +
+          tile("Reading", isNum(r.cli_level) ? r.cli_level.toFixed(2) : "–", readWords(r.cli_level, r.trend) + " · 80 to 120 scale") +
+          (isNum(r.cli_change_12m) ? tile("Change on a year", M.fmtSigned(r.cli_change_12m, 2), "reading a year ago " + (isNum(r.cli_level_12m_ago) ? r.cli_level_12m_ago.toFixed(2) : "–"), r.cli_change_12m) : "") +
           tile("Stock market change", M.fmtPct(r.six_month_change, 2), "six months · 1M " + M.fmtPct(r.mom_change, 1) + " · 3M " + M.fmtPct(r.three_month_change, 1) + " · 1Y " + M.fmtPct(r.yoy_change, 1), r.six_month_change) +
           tile("Distance to its 200-day trend", M.fmtPct(r.dist_200ma_pct, 2), "equity source " + (r.source || "–") + " · " + day(r.latest_date), r.dist_200ma_pct) +
           (o && isNum(o.cli) ? tile("OECD leading indicator", o.cli.toFixed(2), "the official series" + (cli.as_of_period ? ", " + M.monthOf(cli.as_of_period) : "") + (isNum(o.composite_cli) ? " · model " + o.composite_cli.toFixed(2) : ""), o.cli - 100) : "") +
@@ -130,7 +148,7 @@
         return PHASES.map(function (p) {
           var rows = isos.filter(function (iso) { return by[iso].phase === p.k; }).sort(function (a, b) { return (by[b].cli_level || 0) - (by[a].cli_level || 0); });
           return { title: p.label, sub: rows.length + (rows.length === 1 ? " economy" : " economies"), rows: rows.map(function (iso) {
-            return { iso: iso, name: M.nameOf(iso), text: isNum(by[iso].cli_level) ? by[iso].cli_level.toFixed(1) : "–", sub: "6M " + M.fmtPct(by[iso].six_month_change, 1), tone: p.t };
+            return { iso: iso, name: M.nameOf(iso), text: isNum(by[iso].cli_level) ? by[iso].cli_level.toFixed(1) + (ARROW[by[iso].trend] || "") : "–", sub: (isNum(by[iso].cli_change_12m) ? "1Y " + M.fmtSigned(by[iso].cli_change_12m, 1) + " · " : "") + "stocks 6M " + M.fmtPct(by[iso].six_month_change, 1), tone: p.t };
           }) };
         });
       }

@@ -99,7 +99,7 @@ except Exception as _cce:  # noqa: BLE001
     CC = None
     print(f"[gbc] cycle_composite unavailable: {_cce}")
 
-ENGINE_VERSION = "3.0.5"
+ENGINE_VERSION = "3.1.0"
 FRED_KEY = managed_secret(('FRED_KEY', 'FRED_API_KEY'), ("/justhodl/fred/api-key",))
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 OUTPUT_KEY = "data/global-business-cycle.json"
@@ -163,6 +163,36 @@ COUNTRY_MAP = [
     ("GRC", "GD.AT",       "Europe",        "Greece",             0.2,  "GR"),
     ("NZL", "^NZ50",       "Asia-Pacific",  "New Zealand",        0.3,  "NZ"),
     ("ISR", "^TA125.TA",   "Middle East",   "Israel",             0.5,  "IL"),
+    # v3.1.0: 27 more economies. Weight = share of world GDP (IMF WEO 2025, %).
+    # Primary None = no free, fresh stock index; reading comes from the
+    # multi-pillar composite only (or the row stays out as UNKNOWN).
+    ("SAU", "^TASI.SR",    "Middle East",   "Saudi Arabia",       1.1,  "SA"),
+    ("TWN", "^TWII",       "Asia-Pacific",  "Taiwan",             0.8,  "TW"),
+    ("ARG", "ARGT",        "Latin America", "Argentina",          0.6,  "AR"),  # ^MERV stopped printing Oct 2026
+    ("ARE", "UAE",         "Middle East",   "United Arab Emirates", 0.5, "AE"),
+    ("SGP", "^STI",        "Asia-Pacific",  "Singapore",          0.5,  "SG"),
+    ("THA", "^SET.BK",     "Asia-Pacific",  "Thailand",           0.5,  "TH"),
+    ("VNM", "VNM",         "Asia-Pacific",  "Vietnam",            0.4,  "VN"),
+    ("PHL", "EPHE",        "Asia-Pacific",  "Philippines",        0.4,  "PH"),
+    ("MYS", "^KLSE",       "Asia-Pacific",  "Malaysia",           0.4,  "MY"),
+    ("COL", "COLO",        "Latin America", "Colombia",           0.4,  "CO"),
+    ("HKG", "^HSI",        "Asia-Pacific",  "Hong Kong",          0.4,  "HK"),
+    ("ROU", None,          "Europe",        "Romania",            0.4,  "RO"),
+    ("EGY", "^CASE30",     "Africa",        "Egypt",              0.3,  "EG"),
+    ("PER", "EPU",         "Latin America", "Peru",               0.3,  "PE"),
+    ("QAT", "QAT",         "Middle East",   "Qatar",              0.2,  "QA"),
+    ("MAR", None,          "Africa",        "Morocco",            0.2,  "MA"),  # MASI has no free feed
+    ("KWT", "KWT",         "Middle East",   "Kuwait",             0.1,  "KW"),
+    ("SVK", None,          "Europe",        "Slovakia",           0.1,  "SK"),
+    ("BGR", None,          "Europe",        "Bulgaria",           0.1,  "BG"),
+    ("HRV", None,          "Europe",        "Croatia",            0.1,  "HR"),
+    ("CRI", None,          "Latin America", "Costa Rica",         0.1,  "CR"),
+    ("LUX", None,          "Europe",        "Luxembourg",         0.1,  "LU"),
+    ("LTU", None,          "Europe",        "Lithuania",          0.1,  "LT"),
+    ("SVN", None,          "Europe",        "Slovenia",           0.1,  "SI"),
+    ("LVA", None,          "Europe",        "Latvia",             0.04, "LV"),
+    ("EST", None,          "Europe",        "Estonia",            0.04, "EE"),
+    ("ISL", None,          "Europe",        "Iceland",            0.03, "IS"),
 ]
 
 # Countries with fresh supplementary FRED data (≤3mo)
@@ -243,6 +273,17 @@ SYMBOL_FALLBACKS = {
     "CHL": ["^IPSA", "^SPCLXIPSA"],              # if ECH fails, try Santiago direct
     "NOR": ["OBX.OL", "^OBX", "^OSEBX"],         # ^OSEAX stopped printing 2026-07-17
     "GRC": ["^ATG"],                             # GD.AT intermittently stops mid-July
+    "SAU": ["KSA"],
+    "ARG": ["^MERV"],
+    "THA": ["THD"],
+    "PHL": ["PSEI.PS"],
+    "MYS": ["EWM"],
+    "COL": ["^COLCAP"],
+    "HKG": ["EWH"],
+    "SGP": ["EWS"],
+    "TWN": ["EWT"],
+    "EGY": ["EGPT"],
+    "PER": ["^SPBLPGPT"],
 }
 
 # Equal-weight blue-chip BASKETS — the national index reconstructed from its own
@@ -266,6 +307,9 @@ POLYGON_ETF = {
     "SWE": "EWD", "IRL": "EIRL", "AUT": "EWO", "NOR": "ENOR", "ZAF": "EZA",
     "DNK": "EDEN", "FIN": "EFNL", "CHL": "ECH", "PRT": "PGAL", "GRC": "GREK",
     "NZL": "ENZL", "ISR": "EIS",
+    "SAU": "KSA", "TWN": "EWT", "ARG": "ARGT", "ARE": "UAE", "SGP": "EWS",
+    "THA": "THD", "VNM": "VNM", "PHL": "EPHE", "MYS": "EWM", "COL": "COLO",
+    "HKG": "EWH", "PER": "EPU", "QAT": "QAT", "KWT": "KWT",
 }
 
 
@@ -408,7 +452,7 @@ def resolve_prices(iso3, primary, lane):
     (prices, source_label, attempts, degraded_reason_or_None)."""
     attempts = []
     best_stale = None          # (last_date, prices, label) of the freshest rejected-for-staleness candidate
-    for sym in [primary] + SYMBOL_FALLBACKS.get(iso3, []):
+    for sym in [x for x in [primary] + SYMBOL_FALLBACKS.get(iso3, []) if x]:
         px = _yahoo_fetch_one(sym, "5y", retries=2 if sym != primary else 3)
         ok, why = acceptable(px)
         attempts.append({"candidate": f"yahoo:{sym}", "ok": ok, "why": why})
@@ -1565,6 +1609,19 @@ def _produce(event=None, context=None):
             row["composite"] = nc
             row["components"] = built.get("components")
             composite_hist[iso3] = built.get("history") or []
+            # One-year change of the reading itself (same model, same month a year earlier),
+            # so the map can show how far each economy moved against its own normal.
+            if row.get("phase_basis") == "multi-pillar" and nc:
+                _byp = {h.get("period"): h.get("cli") for h in composite_hist[iso3] if isinstance(h, dict)}
+                _asof = nc.get("as_of")
+                if _asof and len(_asof) == 7:
+                    _y, _m = int(_asof[:4]), int(_asof[5:7])
+                    _prev = f"{_y - 1:04d}-{_m:02d}"
+                    _old = _byp.get(_prev)
+                    if isinstance(_old, (int, float)) and isinstance(nc.get("cli"), (int, float)):
+                        row["cli_level_12m_ago"] = round(float(_old), 2)
+                        row["cli_12m_ago_period"] = _prev
+                        row["cli_change_12m"] = round(float(nc["cli"]) - float(_old), 2)
             _eqn = sum(1 for v in eq if v is not None)
             _eqz = next((c.get("z") for c in (built.get("components") or []) if c.get("name") == "equity_momentum"), None)
             _eqr = next((c.get("reason") for c in (built.get("components") or []) if c.get("name") == "equity_momentum"), None)
