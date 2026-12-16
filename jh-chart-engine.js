@@ -8693,10 +8693,14 @@ else if(o.id==="rvol"){
   function liveLight(d){
     if(!mainSeries||mode!=="price"||kind!=="candles"||!lastBars.length||!d||d.length!==lastBars.length||d.length<3) return false;
     var n=d.length, i, a, b, k;
+    /* jh-chart-bbfix.js rescales a coin's volume in place (lastBars.__jhVol), so a fresh fetch never matches the shown frame's
+       volume (ops 8109: every 15 s tick became a whole new frame). Such a frame is compared on prices, and a live volume is put
+       on the frame's scale: bbfix turns coin-unit bars (volume/close under 100) into dollars by multiplying by the close. */
+    var scaled=!!lastBars.__jhVol;
     for(i=0;i<n;i++){
       a=lastBars[i]; b=d[i];
       if(!a||!b||a.time!==b.time) return false;
-      if(i<n-2&&(a.open!==b.open||a.high!==b.high||a.low!==b.low||a.close!==b.close||a.volume!==b.volume)) return false;
+      if(i<n-2&&(a.open!==b.open||a.high!==b.high||a.low!==b.low||a.close!==b.close||(!scaled&&a.volume!==b.volume))) return false;
     }
     var old=null, oldV=null;
     try{ old=mainSeries.data(); oldV=volSeries?volSeries.data():null; }catch(e){ return false; }
@@ -8704,6 +8708,9 @@ else if(o.id==="rvol"){
     try{
       for(k=n-2;k<n;k++){
         a=lastBars[k]; b=d[k];
+        if(scaled&&a.close>0&&a.volume>0&&b.close>0&&b.volume>0&&a.volume/a.close>=100&&b.volume/b.close<100){
+          var bs={}, kk; for(kk in b) bs[kk]=b[kk]; bs.volume=b.volume*b.close; b=bs;
+        }
         if(a.open===b.open&&a.high===b.high&&a.low===b.low&&a.close===b.close&&a.volume===b.volume) continue;
         var rb=roundBar(b), pt={}, key;
         for(key in old[k]) pt[key]=old[k][key];

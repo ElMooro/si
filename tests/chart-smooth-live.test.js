@@ -54,11 +54,20 @@ test('a new candle, a changed older candle or another view still takes the full 
  c=harness();c.mainSeries.pts.pop();d=bars(6);d[5]={...d[5],close:7};assert.equal(c.liveLight(d),false,'series holds other points');
  assert.equal(harness().mainSeries.updates.length,0);
 });
+test('a coin frame whose volume the page rescaled is compared on prices, and the live volume is put on the same scale',()=>{
+ const raw=bars(6).map(b=>({...b,close:60000+b.close,open:60000+b.open,high:60000+b.high,low:60000+b.low,volume:1500+b.time%7}));
+ const shown=raw.map(b=>({...b,volume:b.volume*b.close}));shown.__jhVol=1;
+ const c=harness({lastBars:shown}),d=raw.map(b=>({...b}));d[5]={...d[5],close:d[5].close+50,volume:900};
+ assert.equal(c.liveLight(d),true,'interior volumes differ only by the page\'s rescale');
+ assert.equal(c.lastBars[5].volume,900*d[5].close);assert.equal(c.volSeries.updates[0].value,900*d[5].close);assert.equal(d[5].volume,900,'the fetched bar is left as it came');
+ const c2=harness({lastBars:shown.slice()});c2.lastBars.__jhVol=1;const d2=raw.map(b=>({...b}));d2[2]={...d2[2],close:1};assert.equal(c2.liveLight(d2),false,'a price revision still repaints');
+ const plain=harness(),d3=bars(6);d3[2]={...d3[2],volume:1};assert.equal(plain.liveLight(d3),false,'without the rescale a volume revision still repaints');
+});
 test('the live tick tries the in-place update first and falls back to a repaint',()=>{
  const t=fn(engine,E,'tickLive');
  assert.ok(t.includes('try{ light=liveLight(d); }catch(eL){ light=false; }'));
  assert.ok(t.includes('if(!light && JSON.stringify(lastBars)!==JSON.stringify(d)){ await paint(d); }'));
- assert.ok(read('chart.html').includes('&nonav=20261216&smooth=20261216&'),'chart.html fetches the new engine');
+ assert.ok(read('chart.html').includes('&nonav=20261216&smooth=20261216b&'),'chart.html fetches the new engine');
 });
 test('the layer is ledgered on top of the navigator removal and comes off cleanly',()=>{
  const L=JSON.parse(read('tests/fixtures/chart-smooth-live/pairs.json'));
