@@ -77,6 +77,18 @@ def yields_live_then_fred():
 
 
 @t
+def stale_live_yield_falls_back_to_treasury_close():
+    q = {"2YY=F": {"price": 4.82, "prev": 4.795, "time": "2026-12-10T21:00:00+00:00", "src": "Yahoo"}}
+    rows = {"DGS2": [["2026-12-10", 4.78], ["2026-12-11", 4.74], ["2026-12-15", 4.70, "U.S. Treasury par yield"]]}
+    it = {x["id"]: x for x in B.yield_items(q, rows, now="2026-12-16T18:00:00+00:00")}
+    two = it["us02y"]
+    assert two["as_of"] == "2026-12-15" and two["src"] == "U.S. Treasury par yield", two
+    assert abs(two["chg"] + 4.0) < 1e-6 and two["dir"] == "down"
+    fresh = {x["id"]: x for x in B.yield_items(q, rows, now="2026-12-11T18:00:00+00:00")}
+    assert fresh["us02y"]["src"] == "Yahoo"
+
+
+@t
 def sofr_relative_change_and_fed_balance_sheet():
     s = B.fred_level_item("sofr", "SOFR", [["2026-12-12", 3.60], ["2026-12-15", 3.64]], "SOFR", "/repo.html", rel=True)
     assert s["chg_txt"].startswith("+1.11%") and "+4.0 bp" in s["chg_txt"]

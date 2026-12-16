@@ -31,7 +31,7 @@ import chain_guard          # the fleet-wide trigger cap: every engine start is 
 import tb_build as B
 
 ENGINE = "justhodl-top-band"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 BUCKET = os.environ.get("S3_BUCKET", "justhodl-dashboard-live")
 DOC = "data/top-band.json"
 STATE = "data/top-band/_state.json"
@@ -164,6 +164,39 @@ def fmp_daily(key, sym, since):
     return rows if len(rows) >= 60 else []
 
 
+def treasury_curve(state, key, now):
+    """Treasury's daily par yields (FMP's copy of the Treasury table), refreshed hourly. Often a day newer than FRED's DGS
+    series, which the band uses for the 2-year when no live 2-year quote answers."""
+    cur = state.get("curve") or {}
+    if cur.get("rows") and now.timestamp() - (cur.get("at") or 0) < 3600:
+        return cur["rows"]
+    rows = cur.get("rows") or []
+    if key:
+        try:
+            since = (now - timedelta(days=14)).date().isoformat()
+            url = "https://financialmodelingprep.com/stable/treasury-rates?from=%s&to=%s&apikey=%s" % (
+                since, now.date().isoformat(), urllib.parse.quote(key))
+            data = http_json(url, timeout=25)
+            got = [{"date": x.get("date"), "year2": B.num(x.get("year2")), "year10": B.num(x.get("year10")),
+                    "year30": B.num(x.get("year30"))} for x in (data if isinstance(data, list) else []) if isinstance(x, dict) and x.get("date")]
+            if got:
+                rows = sorted(got, key=lambda r: r["date"])
+        except Exception as e:  # noqa: BLE001
+            print("[curve] %s" % type(e).__name__)
+    state["curve"] = {"rows": rows, "at": now.timestamp()}
+    return rows
+
+
+def yield_rows(fred, curve, sid, field):
+    """FRED's rows, with the Treasury table's newer days added after them."""
+    rows = [list(r[:2]) for r in (fred.get(sid) or [])]
+    last = rows[-1][0] if rows else ""
+    for r in curve or []:
+        if r["date"] > last and r.get(field) is not None:
+            rows.append([r["date"], r[field], "U.S. Treasury par yield"])
+    return rows
+
+
 def all_symbols():
     syms = []
     for _i, _l, _g, ss, _c in B.INDEXES:
@@ -272,7 +305,9 @@ def lambda_handler(event, context=None, now=None):
     hy = B.fred_level_item("hy_ytw", "ICE BofA US HY yield to worst", fred.get("HYYTW"), "BAMLH0A0HYM2SYTW", "/credit-desk.html")
     if hy:
         hy["tip"] += ". ICE BofA US High Yield Index, semi-annual yield to worst."
-    rates = B.yield_items(quotes, {"DGS2": fred.get("DGS2"), "DGS10": fred.get("DGS10"), "DGS30": fred.get("DGS30")})
+    curve = treasury_curve(state, key, now)
+    rates = B.yield_items(quotes, {sid: yield_rows(fred, curve, sid, f) for sid, f in
+                                   (("DGS2", "year2"), ("DGS10", "year10"), ("DGS30", "year30"))}, now=now.isoformat())
     dxy = [x for x in B.index_items(quotes, stats) if x["id"] == "dxy"]
     parts = {
         "indexes": [x for x in B.index_items(quotes, stats) if x["id"] != "dxy"],

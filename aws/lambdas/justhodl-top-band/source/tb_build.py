@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import copy
 import math
-from datetime import date, datetime, timedelta  # noqa: F401
+from datetime import date, datetime, timedelta, timezone  # noqa: F401
 
 # (id, label, group, quote symbols tried in order, chart symbol). S&P 500 first, always.
 INDEXES = [
@@ -160,10 +160,35 @@ def index_items(quotes, stats):
     return out
 
 
-def yield_items(quotes, fred):
+def _days_old(iso, now):
+    """Days between a quote's time (ISO) and now (ISO); None when either is missing."""
+    try:
+        a = datetime.fromisoformat(str(iso).replace("Z", "+00:00"))
+        b = datetime.fromisoformat(str(now).replace("Z", "+00:00"))
+        if a.tzinfo is None:
+            a = a.replace(tzinfo=timezone.utc)
+        if b.tzinfo is None:
+            b = b.replace(tzinfo=timezone.utc)
+        return (b - a).total_seconds() / 86400.0
+    except (TypeError, ValueError):
+        return None
+
+
+def yield_items(quotes, fred, now=None, stale_days=3.5):
+    """Live yield when a quote younger than stale_days answers; otherwise the newest daily close. A row is
+    [date, value] or [date, value, source] (Treasury's par yields via FMP can be a day newer than FRED's copy)."""
     out = []
     for id_, label, syms, sid, chart in YIELDS:
-        sym = next((s for s in syms if (quotes.get(s) or {}).get("price") is not None), None)
+        sym = None
+        for s in syms:
+            q = quotes.get(s) or {}
+            if q.get("price") is None:
+                continue
+            old = _days_old(q.get("time"), now) if now else None
+            if old is not None and old > stale_days:
+                continue                      # e.g. the 2-year yield future stops quoting between contracts
+            sym = s
+            break
         if sym:
             q = quotes[sym]
             v, prev = num(q["price"]), num(q.get("prev"))
@@ -175,13 +200,14 @@ def yield_items(quotes, fred):
             it["tip"] = "%s yield %.3f%%, %s on the day" % (label, v, fmt_bp(bp))
             out.append(it)
             continue
-        rows = [(d, num(v)) for d, v in (fred.get(sid) or []) if num(v) is not None]
+        rows = sorted([(r[0], num(r[1]), (r[2] if len(r) > 2 else "FRED " + sid)) for r in (fred.get(sid) or [])
+                       if num(r[1]) is not None])
         if len(rows) >= 2:
-            (d1, v1), (_d0, v0) = rows[-1], rows[-2]
+            (d1, v1, src), (_d0, v0, _s0) = rows[-1], rows[-2]
             bp = (v1 - v0) * 100.0
-            it = item(id_, "rates", label, "%.2f%%" % v1, bp, fmt_bp(bp), as_of=d1, src="FRED " + sid,
+            it = item(id_, "rates", label, "%.2f%%" % v1, bp, fmt_bp(bp), as_of=d1, src=src,
                       sym=chart, d=direction(bp, 0.05))
-            it["tip"] = "%s yield %.2f%% at the close of %s (FRED %s), %s on the day" % (label, v1, short_date(d1), sid, fmt_bp(bp))
+            it["tip"] = "%s yield %.2f%% at the close of %s (%s), %s on the day" % (label, v1, short_date(d1), src, fmt_bp(bp))
             out.append(it)
     return out
 
