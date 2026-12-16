@@ -373,7 +373,7 @@ try {
     const before = Object.fromEntries(ids.slice(0, 2).map(id => [id, 'TEST-PREVIOUS']));
     const w2 = await T((t, st) => t.watchAgainFrom(st), before);
     const toasts = await T((t) => t.toasts());
-    check('a reading that moved shows in What changed and as a Windows toast', w2.log.length >= 2 && toasts.length >= 2 && /Was TEST-PREVIOUS/.test(toasts[0].body), toasts.slice(0, 2));
+    check('a reading that moved shows in What changed and as a Windows toast', w2.log.length >= 2 && toasts.filter(x => /Was TEST-PREVIOUS/.test(x.body)).length >= 1, toasts.filter(x => /Was TEST-PREVIOUS/.test(x.body)).slice(0, 2).concat(toasts.slice(0, 2)));  /* a real release reminder can land first */
     await sleep(500);
     await windowShot('09-watch');
     await T((t) => t.saveWorkspace('E2E workspace'));
