@@ -256,7 +256,7 @@ test('/poly: what FMP does not have stays Massive\'s refusal, and indicators are
 
 test('the worker change is eleven ledgered hunks and both preservation chains know it', () => {
   const hash = s => crypto.createHash('sha256').update(s).digest('hex'), t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-massive-standin/transition.json'), 'utf8'));
-  let raw = fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8');
+  let raw = require('./helpers/worker-userstore-preservation.cjs').peelDeepIntraday(fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8'), t.path);   // 2026-12-16: the deep intraday layer is the newest
   /* 2026-12-15: a later ledgered change (the stale-bank tail) sits on top of this one; it is peeled first, hunk for hunk. */
   const later = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-stale-tail/transition.json'), 'utf8'));
   if (hash(raw) === later.after_sha256) { for (const e of [...later.replacements].reverse()) { assert.equal(raw.split(e.after).length, 2); raw = raw.replace(e.after, () => e.before); } assert.equal(hash(raw), later.before_sha256); }

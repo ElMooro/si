@@ -100,7 +100,8 @@ test('Yahoo failing, a stock, a monthly read and a current bank all serve the ba
 
 test('the worker change is two ledgered hunks and both preservation chains know it', () => {
   const hash = s => crypto.createHash('sha256').update(s).digest('hex'), t = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/worker-stale-tail/transition.json'), 'utf8'));
-  let raw = fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8');
+  /* the newest layer (2026-12-16, fixtures/worker-deep-intraday) sits on this one and is taken off first */
+  let raw = require('./helpers/worker-userstore-preservation.cjs').peelDeepIntraday(fs.readFileSync(path.join(__dirname, '..', t.path), 'utf8'), t.path);
   assert.equal(hash(raw), t.after_sha256); assert.equal(t.replacements.length, 2);
   for (const e of [...t.replacements].reverse()) { assert.equal(raw.split(e.after).length, 2); raw = raw.replace(e.after, () => e.before); }
   assert.equal(hash(raw), t.before_sha256);

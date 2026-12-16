@@ -191,7 +191,7 @@ test('only banked coins, only intraday, only the dollar tape: every other reques
 });
 test('the worker change is five ledgered hunks and both preservation chains know it',()=>{
  const hash=s=>crypto.createHash('sha256').update(s).digest('hex'),t=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/worker-crypto-tape/transition.json'),'utf8'));
- let raw=fs.readFileSync(path.join(__dirname,'..',t.path),'utf8');
+ let raw=require('./helpers/worker-userstore-preservation.cjs').peelDeepIntraday(fs.readFileSync(path.join(__dirname,'..',t.path),'utf8'),t.path);   // 2026-12-16: the deep intraday layer sits on top of all of these
  /* 2026-12-02: a later ledgered change (the stand-in for Massive) sits on top of this one; it is peeled first, hunk for hunk. */
  const top=JSON.parse(fs.readFileSync(path.join(__dirname,'fixtures/worker-stale-tail/transition.json'),'utf8'));   // 2026-12-15: the stale-bank tail sits on top of the stand-in
  if(hash(raw)===top.after_sha256){for(const e of [...top.replacements].reverse()){assert.equal(raw.split(e.after).length,2);raw=raw.replace(e.after,()=>e.before);}assert.equal(hash(raw),top.before_sha256);}

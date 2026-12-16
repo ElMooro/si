@@ -124,7 +124,7 @@ export function intervalFor(span, mult) {
 const iso = s => new Date(s * 1000).toISOString().slice(0, 10);
 
 // {results: [{t, o, h, l, c, v}], stand_in} for a Massive aggregates request, from FMP; null when FMP has none.
-export async function standInBars(q, env, ttl = 60) {
+export async function standInBars(q, env, ttl = 60, maxPages = MAX_PAGES) {
   const symbol = fmpSymbol(q.ticker);
   if (!/^[A-Z0-9\-^]{1,12}$/.test(symbol)) return null;
   const mult = Number(q.mult) || 1;
@@ -147,7 +147,7 @@ export async function standInBars(q, env, ttl = 60) {
     const rows = [];
     let to = Math.floor(Date.parse(q.to + 'T00:00:00Z') / 1000);
     const first = Math.floor(Date.parse(q.from + 'T00:00:00Z') / 1000);
-    for (let page = 0; page < MAX_PAGES && to >= first; page++) {
+    for (let page = 0; page < maxPages && to >= first; page++) {
       const from = Math.max(first, to - (REACH[iv[0]] - 1) * DAY);
       const got = await fmp(`historical-chart/${iv[0]}?symbol=${encodeURIComponent(symbol)}&from=${iso(from)}&to=${iso(to)}`, env, ttl);
       if (!got) { if (!page) return null; break; }
@@ -177,16 +177,39 @@ export async function massiveBars(aggUrl, q, env, init) {
        Such bars are asked newest-first and turned round; a window that fits is the same bars either way. */
     const newestFirst = (q.span === 'minute' || q.span === 'hour') && !q.tail && aggUrl.includes('&sort=asc&');
     const r = await fetch(newestFirst ? aggUrl.replace('&sort=asc&', '&sort=desc&') : aggUrl, init);
-    if (!refused(r.status)) {
+    /* 2026-12-16 (Khalid: "4h time frame doesnt show full history it stops at 27 oct 26"): Massive's free plan answers 429 when asked
+       more than a few times a minute, and that empty answer was cached and drawn as nothing (ops 8093: 1m, 5m, 1h and 4h failed
+       at random). A busy or failing Massive is now answered like a refusal: from FMP. */
+    if (!refused(r.status) && r.status !== 429 && r.status < 500) {
       const data = await r.json();
       if (newestFirst && data && Array.isArray(data.results)) {
         data.results.reverse();
         if (data.next_url && data.results.length > 1) data.results.shift();   // cut short: the oldest bar may be a part of one
+        if (data.next_url && data.results.length) await olderFromFmp(data, q, env, init && init.cf && init.cf.cacheTtl);
       }
       return data;
     }
   }
   return (await standInBars(q, env, init && init.cf && init.cf.cacheTtl)) || {results: []};
+}
+
+// Massive's newest-first answer was cut at 50,000 base bars (minutes), so every stock interval finer than a day began about
+// 50 sessions back (ops 8093: SPY 15m to 12h all started 2026-09-28). The window before Massive's oldest bar comes from FMP's
+// intraday history (the paid plan already in the system), paged back to the start of the asked window, and is put in front.
+// data.older names it, so the source line says which bars are whose.
+export const OLDER_PAGES = 16;
+async function olderFromFmp(data, q, env, ttl) {
+  const firstMs = data.results[0].t, firstDay = Math.floor(firstMs / 1000 / DAY) * DAY;
+  if (!q.from || iso(firstDay) <= q.from) return;
+  const iv = intervalFor(q.span, Number(q.mult) || 1);
+  if (!iv) return;
+  const pages = Math.min(OLDER_PAGES, Math.ceil((firstDay - Date.parse(q.from + 'T00:00:00Z') / 1000) / DAY / REACH[iv[0]]) + 1);
+  let got = null;
+  try { got = await standInBars({...q, to: iso(firstDay)}, env, ttl, pages); } catch (e) { got = null; }
+  const older = got && Array.isArray(got.results) ? got.results.filter(b => b.t < firstMs) : [];
+  if (!older.length) return;
+  data.results = older.concat(data.results);
+  data.older = {source: got.stand_in && got.stand_in.source || 'fmp', bars: older.length, from: iso(Math.floor(older[0].t / 1000)), to: iso(Math.floor(older[older.length - 1].t / 1000))};
 }
 
 // ---------------------------------------------------------------------------------------------- the chart's panels
