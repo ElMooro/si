@@ -31,7 +31,7 @@ const NAMED = {
   SPMAP: '/market-map.html', ILMAP: '/industry-leaders-map.html', MOMAP: '/momentum-map.html', MFMAP: '/money-flow-map.html',
   SMFP: '/smart-money-footprints.html', LIQD: '/liquidity.html', PLMB: '/plumbing.html', CRSC: '/crisis-score.html',
   ALBD: '/alarm-board.html', TBUY: '/treasury-buyers.html', INDC: '/industry-cycle.html', UNEM: '/unemployment.html',
-  WSCL: '/wyckoff-desk.html?tab=sc', FORT: '/fortress.html', KATL: '/katlin.html', CRYP: '/crypto/',
+  WSCL: '/wyckoff-desk.html?tab=sc', RTAT: '/retail-flow.html', RTMAP: '/retail-flow.html#s-heat', RTCAP: '/retail-flow.html#s-capitulation', FORT: '/fortress.html', KATL: '/katlin.html', CRYP: '/crypto/',
 };
 
 test('his named engines are GO commands that open their pages', () => {

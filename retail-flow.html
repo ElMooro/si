@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retail Trading · What Retail Is Buying, Selling and Capitulating On · JustHodl.AI</title>
+<meta name="description" content="Nasdaq's Retail Trading Activity Tracker read every day since 2016: what retail investors are buying and selling in stocks, ETFs, crypto and metals, where they are capitulating or chasing, how concentrated their money is, and how it lines up with smart money.">
+<meta name="jh-primary-engine" content="justhodl-retail-flow">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='80'>🛒</text></svg>">
+<style>
+
+:root{
+  --bg:#0C0B09;--panel:#12110C;--panel2:#17150E;--line:#2B2820;--line2:#3A3628;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --txt:#e8e2d4;--mute:#b5ad99;--dim:#8a836f;--faint:#6a6455;--acc:#F0B429;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--txt);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;margin:0;font-size:14px;line-height:1.5}
+.container{max-width:1380px;margin:0 auto;padding:24px 20px 60px;position:relative}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:8px}
+h1{font-family:var(--mono);font-size:22px;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 8px;color:var(--acc)}
+h2{font-family:var(--mono);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--mute);margin:34px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2 .sub{font-size:10.5px;color:var(--dim);letter-spacing:1px;text-transform:none}
+.subtitle{color:var(--mute);font-size:12.5px;margin:0;max-width:1080px;line-height:1.65}
+nav.crumbs{margin-top:12px;display:flex;flex-wrap:wrap;gap:14px}
+nav.crumbs a{color:var(--mute);text-decoration:none;font-family:var(--mono);font-size:11px;letter-spacing:1px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:2px}
+nav.crumbs a:hover{color:var(--acc);border-bottom-color:var(--acc)}
+a{color:var(--acc)}
+.ws-fine{color:var(--dim);font-size:11.5px;margin:8px 0 0;line-height:1.6;max-width:1100px}
+.ws-note{color:var(--mute);font-size:12px;margin:0 0 8px;max-width:1000px}
+.ws-status{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:6px;padding:10px 14px;margin:14px 0 0;font-size:12.5px;color:var(--mute);line-height:1.6}
+.ws-status b{color:var(--txt)}
+.ws-warn{color:#e07a6a}
+.ws-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:10px}
+.ws-tile{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:11px 13px;min-width:0}
+.ws-tl{font-family:var(--mono);font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim)}
+.ws-tv{font-family:var(--mono);font-size:22px;font-weight:600;margin:2px 0;overflow-wrap:anywhere}
+.ws-ts{font-size:11.5px;color:var(--mute);line-height:1.5}
+.ws-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(520px,100%),1fr));gap:14px}
+.ws-chartwrap{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.ws-h4{font-family:var(--mono);font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);margin:0 0 8px}
+.ws-chart{display:block;width:100%;height:auto;touch-action:pan-y}
+.ws-ax{fill:#8a836f;font-family:var(--mono);font-size:11px}
+.ws-val{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.ws-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:11.5px;color:var(--mute);margin:0 0 6px}
+.ws-legend span,.ws-tip span{display:inline-flex;align-items:center;gap:6px}
+.ws-legend i,.ws-tip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.ws-tip{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px;display:flex;flex-wrap:wrap;gap:4px 16px}
+.ws-tip b{color:var(--txt);font-weight:600}
+.ws-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table.ws-table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:11.5px}
+table.ws-table th,table.ws-table td{padding:6px 9px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+table.ws-table th{color:var(--dim);font-weight:600;font-size:10.5px;letter-spacing:.5px;background:var(--panel)}
+table.ws-table .l{text-align:left}
+table.ws-table tbody tr:hover{background:var(--panel2)}
+table.ws-table tr.ws-total td{border-top:1px solid var(--line2);color:var(--txt);font-weight:600}
+.ws-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}
+.ws-count{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.ws-btn{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 11px;font-family:var(--mono);font-size:11px;cursor:pointer}
+.ws-btn:hover{border-color:var(--acc);color:var(--acc)}
+.ws-rules{margin:0;padding-left:18px;color:var(--mute);font-size:12.5px;line-height:1.7;max-width:1100px}
+.ws-rules b{color:var(--txt)}
+@media (max-width:640px){
+  .container{padding:16px 12px 48px}
+  .ws-tv{font-size:18px}
+}
+.ws-meter{position:relative;height:6px;border-radius:3px;background:linear-gradient(90deg,#2B2820,#3A3628);margin:9px 0 4px}
+.ws-meter i{position:absolute;top:-3px;width:4px;height:12px;margin-left:-2px;border-radius:2px;background:#c98500;box-shadow:0 0 0 2px #12110C}
+.ws-ml{font-size:10.5px;color:var(--dim);line-height:1.4}
+.ws-ids{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.ws-credits{margin-bottom:12px}
+.ws-ko{color:var(--faint);font-size:10.5px}
+.ws-barcell{width:22%;min-width:90px}
+.ws-bar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:#c98500;vertical-align:middle}
+table.ws-table tr.ws-missing td{color:var(--faint);font-style:italic}
+details.ws-fine summary{cursor:pointer;color:var(--mute)}
+details.ws-fine ul{margin:6px 0 0;padding-left:18px}
+.ws-credit{color:var(--dim);font-size:11px;margin:6px 0 0;font-family:var(--mono)}
+.ws-credit a{color:var(--mute)}
+.ws-verdict{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:8px;padding:12px 14px;margin:0 0 10px}
+.ws-vv{font-family:var(--mono);font-size:19px;font-weight:600;margin:3px 0;color:var(--txt)}
+table.ws-table tr.ws-down td{color:#d9a48f}
+.ws-spans{display:flex;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.ws-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.ws-chartwrap.ws-wide{grid-column:1/-1}
+.rf-up{color:#5cc8a8}.rf-down{color:#e07a6a}.rf-dim{color:var(--dim);font-size:10.5px}
+.rf-cell{color:#f3eee2}
+table.ws-table tr.rf-pin td{background:var(--panel2);border-bottom:1px solid var(--line2)}
+.rf-t{background:none;border:0;color:var(--txt);font:inherit;font-weight:600;padding:0;cursor:pointer}
+.rf-t:hover{color:var(--acc);text-decoration:underline}
+.rf-n{max-width:240px;overflow:hidden;text-overflow:ellipsis;color:var(--mute)}
+.rf-tag{font-size:9px;letter-spacing:.6px;color:var(--dim);border:1px solid var(--line2);border-radius:3px;padding:0 3px;vertical-align:1px}
+.rf-state{border-left:3px solid;padding-left:6px}
+.rf-ct{color:var(--dim)}
+.rf-tm{display:block;width:100%;height:auto;aspect-ratio:1000/620;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.rf-tile{cursor:pointer}.rf-tile:hover rect{stroke:#F0B429;stroke-width:1.5}
+.rf-gl{fill:#b5ad99;font-family:var(--mono);font-size:10px;letter-spacing:.8px;text-transform:uppercase}
+.rf-tl{fill:#f3eee2;font-family:var(--mono);font-weight:600;pointer-events:none}
+.rf-ts{fill:#e8e2d4;opacity:.85;font-family:var(--mono);pointer-events:none}
+.rf-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:11.5px;color:var(--mute);margin:8px 0 0}
+.rf-legend span{display:inline-flex;align-items:center;gap:6px}
+.rf-legend i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.rf-legend i.rf-bar{width:180px;height:8px;background:linear-gradient(90deg,#d6452f,#2a2720,#1f9e6e)}
+.rf-legend i.rf-bar-surge{background:linear-gradient(90deg,#3987e5,#2a2720,#d9a326)}
+.rf-tipline{font-family:var(--mono);font-size:11.5px;color:var(--mute);min-height:20px;margin-top:6px}
+.rf-statebar{display:flex;height:14px;border-radius:4px;overflow:hidden;margin:4px 0 0;border:1px solid var(--line)}
+.rf-statebar i{display:block;height:100%}
+.rf-grid{display:block;width:100%;height:auto}
+.rf-ax{fill:#8a836f;font-family:var(--mono);font-size:10px}
+.rf-gn{fill:#e8e2d4;font-family:var(--mono);font-size:11px}
+.rf-gap{margin-top:12px}
+.rf-barcell{width:40%;min-width:120px}
+.rf-hbar{display:inline-block;height:8px;border-radius:0 4px 4px 0;background:#c98500;vertical-align:middle}
+.rf-big{font-size:13px;color:var(--txt)}
+.rf-pre{white-space:pre-wrap;font-family:var(--mono);font-size:11.5px;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:10px 0}
+.rf-tkform{display:flex;gap:8px;align-items:center;margin:0 0 10px}
+.rf-tkform input{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 9px;font-family:var(--mono);font-size:12px;width:120px;text-transform:uppercase}
+.rf-pickrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 10px}
+.rf-pickrow select{background:var(--panel);color:var(--txt);border:1px solid var(--line2);border-radius:6px;padding:5px 8px;font-family:var(--mono);font-size:11.5px}
+.ws-btn[aria-pressed=true]{border-color:var(--acc);color:var(--acc)}
+.ws-chartwrap.ws-wide{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="container" id="rf-host" data-jh-own-order="1" data-jh-axis="1">
+  <header>
+    <h1>Retail Trading</h1>
+    <p class="subtitle">What retail investors are buying and selling every day, read from Nasdaq's Retail Trading Activity Tracker: each name's share of all retail dollars and its net retail buying over the last 10 trading days, for stocks, ETFs, crypto and metals, back to 2016. Where retail is capitulating, chasing, buying the dip or selling into strength, how concentrated retail money is, and how it lines up with smart money. The S&amp;P 500 is first and leaders are on top of every board.</p>
+    <nav class="crumbs">
+      <a href="/smart-money-footprints.html">smart money</a>
+      <a href="/etf-holdings-desk.html">ETF holdings</a>
+      <a href="/money-flow-map.html">money flow map</a>
+      <a href="/momentum-map.html">momentum map</a>
+      <a href="/sentiment.html">sentiment</a>
+      <a href="/chart.html">chart</a>
+    </nav>
+    <div class="ws-status" id="rf-status" data-jh-chrome="1">Reading the document…</div>
+  </header>
+
+  <section id="rf-waiting" hidden>
+    <h2>What this page shows once Nasdaq's tracker is read</h2>
+    <ul class="ws-rules">
+      <li><b>At a glance</b>: S&amp;P 500 stocks and SPY first, all stocks, how many names retail is capitulating on, and how concentrated retail money is.</li>
+      <li><b>Every group</b>: S&amp;P 500 stocks, all stocks, stock funds, leveraged and inverse funds, crypto, metals, bonds and cash funds, with the change against a year ago.</li>
+      <li><b>Heat map</b>: every name retail trades most, sized by its share of retail dollars and coloured by net buying, by how far it is from its own normal, by state, or by retail against smart money.</li>
+      <li><b>Where retail is capitulating</b>, buying the dip, chasing or selling into strength, and the boards for buying, selling, turning and surges, leaders first.</li>
+      <li><b>History since 2016</b>, month by month, with the change against a year ago; what happened to the market after heavy retail buying or selling; and each ticker's own page.</li>
+    </ul>
+  </section>
+
+  <section id="s-glance" data-jh-sec="1" data-rf-live hidden>
+    <h2>At a glance <span class="sub">the S&amp;P 500 first · net buying runs from −100 (all selling) to +100 (all buying)</span></h2>
+    <div class="ws-tiles" id="rf-tiles" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-groups" data-jh-sec="2" data-rf-live hidden>
+    <h2>Every group <span class="sub">S&amp;P 500 stocks first · shares of all retail dollars · "against its year" is standard deviations from the group's own last year</span></h2>
+    <div class="ws-scroll" id="rf-board" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-heat" data-jh-sec="3" data-rf-live hidden>
+    <h2>Heat map: what retail is buying and selling <span class="sub">size is the share of retail dollars over 20 days · click a name for its page</span></h2>
+    <div class="ws-row" data-jh-chrome="1"><button type="button" class="ws-btn" data-rf-view="sen" aria-pressed="true">Net buying</button><button type="button" class="ws-btn" data-rf-view="z" aria-pressed="false">Against its own normal</button><button type="button" class="ws-btn" data-rf-view="chg5" aria-pressed="false">5-day change</button><button type="button" class="ws-btn" data-rf-view="surge" aria-pressed="false">Activity surge</button><button type="button" class="ws-btn" data-rf-view="state" aria-pressed="false">State</button><button type="button" class="ws-btn" data-rf-view="sm" aria-pressed="false">Retail vs smart money</button></div>
+    <div class="ws-row" data-jh-chrome="1"><button type="button" class="ws-btn" data-rf-focus="all" aria-pressed="true">Everything</button><button type="button" class="ws-btn" data-rf-focus="S&amp;P 500" aria-pressed="false">S&amp;P 500</button><button type="button" class="ws-btn" data-rf-focus="Other stocks" aria-pressed="false">Other stocks</button><button type="button" class="ws-btn" data-rf-focus="Stock funds" aria-pressed="false">Stock funds</button><button type="button" class="ws-btn" data-rf-focus="Leveraged and inverse" aria-pressed="false">Leveraged and inverse</button><button type="button" class="ws-btn" data-rf-focus="Crypto" aria-pressed="false">Crypto</button><button type="button" class="ws-btn" data-rf-focus="Metals" aria-pressed="false">Metals</button><button type="button" class="ws-btn" data-rf-focus="Bond funds" aria-pressed="false">Bonds</button><button type="button" class="ws-btn" data-rf-focus="Cash and T-bill funds" aria-pressed="false">Cash and T-bills</button></div>
+    <div id="rf-map" data-jh-chrome="1"></div>
+    <div id="rf-legend" data-jh-chrome="1"></div>
+    <div class="rf-tipline" id="rf-tip" data-jh-chrome="1">Point at a name for its read.</div>
+  </section>
+
+  <section id="s-capitulation" data-jh-sec="4" data-rf-live hidden>
+    <h2>Where retail is capitulating <span class="sub">and where it is buying the dip, chasing or selling into strength · leaders first</span></h2>
+    <div id="rf-states" data-jh-chrome="1"></div>
+    <div class="ws-two rf-gap" id="rf-extremes" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-boards" data-jh-sec="5" data-rf-live hidden>
+    <h2>Boards <span class="sub">the S&amp;P 500 fund first, then leaders, then the rest as ranked</span></h2>
+    <div class="ws-row" id="rf-list-tabs" data-jh-chrome="1"></div>
+    <div class="ws-row" data-jh-chrome="1"><button type="button" class="ws-btn" data-rf-mode="lead" aria-pressed="true">Leaders first</button><button type="button" class="ws-btn" data-rf-mode="rank" aria-pressed="false">Ranked by strength</button></div>
+    <div class="ws-scroll" id="rf-list" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-history" data-jh-sec="6" data-rf-live hidden>
+    <h2>History since 2016 <span class="sub">every group, month by month, with the change against a year ago</span></h2>
+    <div class="ws-row" data-jh-chrome="1"><button type="button" class="ws-btn" data-rf-grid="sen" aria-pressed="true">Net buying</button><button type="button" class="ws-btn" data-rf-grid="sen_yoy" aria-pressed="false">Net buying vs a year ago</button><button type="button" class="ws-btn" data-rf-grid="share" aria-pressed="false">Share of retail dollars</button><button type="button" class="ws-btn" data-rf-grid="share_yoy" aria-pressed="false">Share vs a year ago</button><button type="button" class="ws-btn" data-rf-grid="z" aria-pressed="false">Against its own normal</button></div>
+    <div class="ws-row" data-jh-chrome="1"><button type="button" class="ws-btn" data-rf-gspan="2" aria-pressed="false">2 years</button><button type="button" class="ws-btn" data-rf-gspan="5" aria-pressed="false">5 years</button><button type="button" class="ws-btn" data-rf-gspan="all" aria-pressed="true">Since 2016</button></div>
+    <div class="ws-scroll" id="rf-hgrid" data-jh-chrome="1"></div>
+    <div class="rf-pickrow rf-gap" data-jh-chrome="1"><label class="ws-count" for="rf-pick">Group</label><select id="rf-pick"></select>
+      <span class="mc-spans" role="group" aria-label="How much history the charts show"><button type="button" class="mc-btn" data-mc-span="5" aria-pressed="false">5 years</button><button type="button" class="mc-btn" data-mc-span="all" aria-pressed="true">Since 2016</button></span></div>
+    <div class="ws-two">
+      <div class="ws-chartwrap"><h3 class="ws-h4" id="rf-chart-sen-title">Net buying, month by month</h3><div id="rf-chart-sen"></div><div class="ws-tip" data-mc-tip="sen"></div></div>
+      <div class="ws-chartwrap"><h3 class="ws-h4" id="rf-chart-share-title">Share of retail dollars</h3><div id="rf-chart-share"></div><div class="ws-tip" data-mc-tip="share"></div></div>
+    </div>
+  </section>
+
+  <section id="s-conc" data-jh-sec="7" data-rf-live hidden>
+    <h2>How concentrated retail money is <span class="sub">share of all retail dollars in the biggest names</span></h2>
+    <div id="rf-conc" data-jh-chrome="1"></div>
+    <div class="ws-chartwrap rf-gap"><h3 class="ws-h4">Concentration, month by month</h3><div id="rf-chart-conc"></div><div class="ws-tip" data-mc-tip="conc"></div></div>
+  </section>
+
+  <section id="s-sectors" data-jh-sec="8" data-rf-live hidden>
+    <h2>Stocks by sector <span class="sub">biggest share of retail dollars first</span></h2>
+    <div class="ws-scroll" id="rf-sectors" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-ticker" data-jh-sec="9" data-rf-live hidden>
+    <h2>One name: <span id="rf-tk-title">SPY</span> <span class="sub">weekly since 2016 · type a ticker or click one anywhere on the page</span></h2>
+    <form class="rf-tkform" id="rf-tk-form" data-jh-chrome="1"><input id="rf-tk-input" aria-label="Ticker" placeholder="TICKER" maxlength="12" autocomplete="off"><button type="submit" class="ws-btn">Show</button></form>
+    <div id="rf-tk" data-jh-chrome="1"></div>
+    <div class="ws-chartwrap rf-gap"><h3 class="ws-h4">Net buying and share of retail dollars, month by month</h3><div id="rf-chart-tk"></div><div class="ws-tip" data-mc-tip="tk"></div></div>
+  </section>
+
+  <section id="s-research" data-jh-sec="10" data-rf-live hidden>
+    <h2>What happened next <span class="sub">past weeks and past states, against the benchmark · median, share that beat it, count</span></h2>
+    <div class="ws-two" id="rf-research" data-jh-chrome="1"></div>
+  </section>
+
+  <section id="s-rules" data-jh-sec="11">
+    <h2>How it is read, and whose data this is</h2>
+    <div id="rf-rules" data-jh-chrome="1"><p class="ws-credit">Source: <a href="https://data.nasdaq.com/databases/RTAT" rel="noopener" target="_blank">Nasdaq Retail Trading Activity Tracker</a>, Nasdaq Data Link. Licensed data: the raw daily rows stay private; this page shows reads made from them.</p></div>
+  </section>
+</div>
+<script src="/jh-month-charts.js?v=20261216a"></script>
+<script src="/jh-retail-flow.js?v=20261216a"></script>
+<script>
+  (function () { if (window.JHRetailFlow) window.JHRetailFlow.mount(window); })();
+</script>
+<script defer src="/jh-nav-drawer.js"></script>
+<script src="/sidebar.js" defer></script>
+</body>
+</html>

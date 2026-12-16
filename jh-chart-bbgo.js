@@ -165,11 +165,14 @@
     { id: "ILMAP", n: "Industry leaders map · the largest companies of every industry", g: "Heat maps", href: "/industry-leaders-map.html" },
     { id: "MOMAP", n: "Momentum map · most and least momentum", g: "Heat maps", href: "/momentum-map.html" },
     { id: "MFMAP", n: "Money flow map · what is bought and sold the most", g: "Heat maps", href: "/money-flow-map.html" },
+    { id: "RTMAP", n: "Retail heat map · stocks, ETFs, crypto and metals retail is buying and selling", g: "Heat maps", href: "/retail-flow.html#s-heat" },
     { id: "INDHM", n: "Industry heatmap · attractiveness by industry", g: "Heat maps", href: "/heatmap.html" },
     { id: "GMHM", n: "Global macro heatmap · every economy's measures", g: "Heat maps", href: "/global-macro.html" },
     { id: "RMAP", n: "Risk map · what is booming and what is being destroyed", g: "Heat maps", href: "/regime-map.html" },
     { id: "XAHM", n: "Cross-asset heatmap · regime across asset classes", g: "Heat maps", href: "/cross-asset.html" },
     { id: "SGHM", n: "Signal correlation heatmap · which signals overlap", g: "Heat maps", href: "/signal-orthogonality.html" },
+    { id: "RTAT", n: "Retail trading · what retail buys, sells and capitulates on (Nasdaq tracker)", g: "Smart money & flows", href: "/retail-flow.html" },
+    { id: "RTCAP", n: "Retail capitulation · where retail is capitulating, chasing or buying the dip", g: "Smart money & flows", href: "/retail-flow.html#s-capitulation" },
     { id: "SMFP", n: "Smart money footprints · every stock, fund and market", g: "Smart money & flows", href: "/smart-money-footprints.html" },
     { id: "INST", n: "Institutional money · block trades, dark pools, 13F", g: "Smart money & flows", href: "/institutional-money.html" },
     { id: "IFP", n: "Institutional footprint", g: "Smart money & flows", href: "/institutional-footprint.html" },
@@ -384,7 +387,7 @@
   CATALOG.forEach(function (f) { BY[f.id] = f; });
   /* Board order on bb-go.html: leaders first (S&P 500 at the top of it), then the heat maps, then the rest. */
   var GROUPS = ["Leaders & strength", "Heat maps", "Smart money & flows", "Wyckoff & setups", "Ideas & discovery", "Rates, credit & plumbing", "Global macro", "Options & volatility", "Crypto", "Research & fundamentals", "Equity", "Market", "Macro", "Chart", "Studies", "System"];
-  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "GCYC", "MOST", "WEI"];
+  var POPULAR = ["SPXD", "LEAD", "SPMAP", "REPO", "HM", "SMFP", "MOMN", "INDC", "ILMAP", "MFMAP", "RTAT", "STRG", "CRSC", "ALBD", "LIQD", "13F", "WSCL", "TBUY", "UNEM", "GCYC", "MOST", "WEI"];
 
   function catalog() { return CATALOG.slice(); }
 
