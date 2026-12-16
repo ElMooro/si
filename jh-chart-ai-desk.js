@@ -126,7 +126,7 @@
     if (root.__jhLegendPlus) return;
     if (document.querySelector('script[src*="jh-chart-legend-plus.js"]')) return;
     var s = document.createElement("script");
-    s.src = "/jh-chart-legend-plus.js?v=1"; /* bump with each change of jh-chart-legend-plus.js */
+    s.src = "/jh-chart-legend-plus.js?v=2"; /* bump with each change of jh-chart-legend-plus.js */
     s.async = true;
     (document.head || document.documentElement).appendChild(s);
   }

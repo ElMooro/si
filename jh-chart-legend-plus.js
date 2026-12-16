@@ -64,6 +64,9 @@
     var cmps = host.querySelectorAll(".leg-row[data-kind=cmp]");
     if (cmps.length) after = cmps[cmps.length - 1];
     if (vol && after && after.nextSibling !== vol) after.parentNode.insertBefore(vol, after.nextSibling);
+    // 2026-12-16: a second paint (an indicator whose data arrives later, like RS Line) used to leave the earlier pane and drawing rows
+    // in place on the phone, so each showed twice. Take the old rows off before adding the current ones.
+    Array.prototype.slice.call(host.querySelectorAll(".leg-row[data-kind=pane],.leg-row[data-kind=draw]")).forEach(function (n) { if (n.parentNode) n.parentNode.removeChild(n); });
     var html = "";
     paneList().forEach(function (o) {
       html += row("pane", o.id, o.c || "#2962ff", o.n || o.id, "own pane", !!o.hide);
