@@ -248,6 +248,7 @@
   var css = document.createElement("style");
   css.textContent =
     ".jhv-pane{position:relative;width:100%;flex:none;background:#000;border-top:1px solid #2a2e39}" +
+    ".jhv-cv{position:absolute;left:0;right:0;top:0;bottom:0}.jhv-pane .jhcm{display:none!important}" +
     ".jhv-leg{position:absolute;top:3px;left:8px;z-index:6;display:flex;gap:10px;align-items:center;font:500 10.5px/1.4 'IBM Plex Mono',monospace;color:#8a8f98;pointer-events:none;white-space:nowrap}" +
     ".jhv-leg b{color:#fff;font-weight:600}.jhv-leg .a b{color:" + AVG + "}.jhv-leg .k{color:#d1d4dc}.jhv-leg .dp b{color:#b388ff}.jhv-leg .n{color:#6b7280}" +
     ".jhv-leg button{all:unset;pointer-events:auto;cursor:pointer;padding:0 5px;border:1px solid #2a2e39;border-radius:3px;color:#8a8f98;font:600 10px/1.5 'IBM Plex Mono',monospace}" +
@@ -357,8 +358,11 @@
     host.parentNode.insertBefore(el, host.nextSibling);
     S.el = el;
     var leg = document.createElement("div"); leg.className = "jhv-leg"; el.appendChild(leg); S.leg = leg;
+    /* the chart sits in its own box inside the pane, so the site's Value / % chg / YoY switch (jh-chart-modes, which puts its
+       buttons in the chart box's parent) lands inside .jhv-pane, where CSS hides it: changes of volume mean nothing */
+    var cv = document.createElement("div"); cv.className = "jhv-cv"; el.appendChild(cv);
     var LC = window.LightweightCharts;
-    var pc = LC.createChart(el, {
+    var pc = LC.createChart(cv, {
       autoSize: true,
       layout: { background: { color: "#000000" }, textColor: "#d1d4dc", fontFamily: "'IBM Plex Mono',monospace", fontSize: 10 },
       grid: { vertLines: { color: "rgba(42,46,57,0.35)" }, horzLines: { color: "rgba(42,46,57,0.35)" } },
@@ -462,10 +466,11 @@
     if (!S.bsSeries && (mode === "bs" || mode === "delta")) {
       S.bsSeries = S.pc.addHistogramSeries({ priceFormat: VOLFMT, priceLineVisible: false, lastValueVisible: false, base: 0 });
       S.cvSeries = S.pc.addLineSeries({ color: "#4fc3f7", lineWidth: 1.5, priceScaleId: "cvd", priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false, priceFormat: VOLFMT });
-      try { S.pc.priceScale("cvd").applyOptions({ scaleMargins: { top: 0.16, bottom: 0.04 } }); } catch (e) {}
+      try { S.pc.priceScale("cvd").applyOptions({ scaleMargins: { top: 0.18, bottom: 0.1 } }); } catch (e) {}
     }
     if (S.darkSeries) S.darkSeries.applyOptions({ visible: instOn && mode === "vol" });
     S.rvAt = {}; S.bsAt = {}; S.dAt = {}; S.parts = null;
+    try { S.pc.priceScale("right").applyOptions({ scaleMargins: { top: 0.16, bottom: mode === "delta" ? 0.08 : 0 } }); } catch (e) {}
     var empty = [];
     if (mode === "rvol") {
       var rv = relVol(S.bars, 50);

@@ -143,3 +143,8 @@ test('the panel keeps every bar date in each mode, so a later-starting buy/sell 
   assert.match(src, /S\.as\.setData\(S\.bars\.map\(function \(b\) \{ return \{ time: b\.time, value: 1 \}; \}\)\);/);
   assert.match(src, /dates: dts\(S\.chart\), panelDates: dts\(S\.pc\)/);
 });
+
+test('the panel chart has its own box so the site Value / % chg switch stays hidden on volume', () => {
+  assert.match(src, /var pc = LC\.createChart\(cv, \{/);
+  assert.match(src, /\.jhv-pane \.jhcm\{display:none!important\}/);
+});

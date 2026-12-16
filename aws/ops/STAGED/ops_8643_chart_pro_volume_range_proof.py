@@ -21,7 +21,8 @@ VOL_JS = """() => { try { const p = (window.State && State.activeChartPane) || 0
   if (!st) return {none: true}; const pane = document.querySelector('.jhv-pane'); const r = pane ? pane.getBoundingClientRect() : null;
   return {bars: st.bars, cons: !!st.cons, exact: st.exact, parts: st.parts, est: st.partsEst, mode: st.mode, legend: (st.legend || '').slice(0, 220),
           range: st.range, panelRange: st.panelRange, dates: st.dates, panelDates: st.panelDates, top: r ? Math.round(r.top) : null, h: r ? Math.round(r.height) : 0,
-          vh: window.innerHeight, vw: window.innerWidth}; } catch (e) { return {err: String(e).slice(0, 160)}; } }"""
+          vh: window.innerHeight, vw: window.innerWidth,
+          sw: r ? [...document.querySelectorAll('.jhcm')].filter(e => { const b = e.getBoundingClientRect(); return getComputedStyle(e).display !== 'none' && b.width > 0 && b.top >= r.top - 2 && b.bottom <= r.bottom + 2; }).length : null}; } catch (e) { return {err: String(e).slice(0, 160)}; } }"""
 
 
 def load(stem):
@@ -61,7 +62,7 @@ def main():
         live = False
         for _ in range(45):
             try:
-                if "panelDates" in fetch(BASE + "/jh-chart-pro-vol.js?t=%d" % (time.time() * 1000)):
+                if "jhv-cv" in fetch(BASE + "/jh-chart-pro-vol.js?t=%d" % (time.time() * 1000)):
                     live = True
                     break
             except Exception:  # noqa: BLE001
@@ -90,6 +91,7 @@ def main():
                 r.log("%s %s: range %s, dates %s, panel dates %s, legend %s" % (label, mode, st.get("range"), st.get("dates"), st.get("panelDates"), (st.get("legend") or "")[:160]))
                 check(same(base, st.get("range")), "%s %s: main chart keeps its dates (%s -> %s)" % (label, mode, base, st.get("range")))
                 check(bool(st.get("dates")) and st.get("dates") == st.get("panelDates"), "%s %s: volume panel shows the same dates as the candles (%s vs %s)" % (label, mode, st.get("dates"), st.get("panelDates")))
+                check(st.get("sw") == 0, "%s %s: no Value / %% chg switch on the volume panel (%s)" % (label, mode, st.get("sw")))
                 if mode == "bs":
                     check(bool(st.get("est")) != crypto, "%s Buy/Sell: %s" % (label, "exact Binance split" if crypto else "marked as an estimate"))
                 if keep_shots:
