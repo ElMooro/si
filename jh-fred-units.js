@@ -278,7 +278,10 @@
     var pts = clean(points), nat = nativeOf(pts), freq = sel.freq && FREQS[sel.freq] && FREQS[sel.freq][1] > nat.rank ? sel.freq : "",
       agg = freq ? aggregate(pts, freq, sel.method, { native: nat, partial: sel.partial, anchor: sel.anchor }) : { points: pts, dropped: 0 },
       n = freq ? FREQS[freq][2] : nat.n, unit = sel.unit || "lin";
-    var res = transform(agg.points, unit, { n: n, indexTime: sel.indexTime, native: nat, freq: freq });
+    var ixT = sel.indexTime;
+    // the chosen index date counts as the period that holds it once the series is rolled up (FRED indexes the period, not the day)
+    if (unit === "idx" && freq && ixT != null && isFinite(dayOf(ixT))) ixT = periodStart(periodOf(dayOf(ixT), freq, sel.anchor), freq) * DAY;
+    var res = transform(agg.points, unit, { n: n, indexTime: ixT, native: nat, freq: freq });
     return { points: res, native: nat, freq: freq, freqLabel: freq ? FREQS[freq][0] : nat.label, n: n, unit: unit, unitLabel: unitLabel(unit), dropped: agg.dropped };
   }
   function unitLabel(u) { for (var i = 0; i < UNITS.length; i++) if (UNITS[i][0] === u) return UNITS[i][1]; return "Levels"; }

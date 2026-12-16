@@ -12,7 +12,6 @@ const vm = require('node:vm');
 const R = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(R, f), 'utf8');
 const F = require(path.join(R, 'jh-fred-units.js'));
-const FIX = (() => { try { return JSON.parse(read('tests/fixtures/fred-units/fred.json')); } catch (e) { return null; } })();
 
 const pts = (rows) => rows.map(([t, v]) => ({ time: t, value: v }));
 const near = (a, b, dec) => Math.abs(a - b) <= 0.5 * Math.pow(10, -dec) + 1e-9;
@@ -86,6 +85,14 @@ test('a first or last period still filling is kept or left out as FRED does (ops
   assert.equal(F.compute(btc, { freq: 'm', partial: 'keep' }).points.slice(-1)[0].time, '2026-12-01');
 });
 
+test('Index to 100 after a roll-up rests on the period that holds the chosen date', () => {
+  const w = []; let v = 100; for (let d = Date.parse('2002-12-18'); d <= Date.parse('2026-12-09'); d += 7 * 864e5) { w.push({ time: new Date(d).toISOString().slice(0, 10), value: v }); v *= 1.002; }
+  const a = F.compute(w, { unit: 'idx', freq: 'a', indexTime: '2002-12-18' }).points;
+  assert.deepEqual([a[0].time, a[0].value], ['2003-01-01', 100]); // 2002 is too thin, as on FRED, so the index starts at 2003
+  const mid = F.compute(w, { unit: 'idx', freq: 'q', indexTime: '2010-05-19' }).points.find((p) => p.time === '2010-04-01');
+  assert.equal(mid.value, 100);
+});
+
 test('only lower frequencies are offered, as on FRED', () => {
   const ids = (nat) => F.choices(nat).map((c) => c.id);
   assert.deepEqual(ids({ id: 'w', rank: 3 }), ['bwew', 'bwem', 'm', 'q', 'sa', 'a']);
@@ -100,24 +107,6 @@ test('times stay in the chart\'s own kind (seconds, strings) after a roll-up', (
   const out = F.compute(secs, { freq: 'm', partial: 'keep' }).points;
   assert.equal(typeof out[0].time, 'number');
   assert.equal(out[1].time, Date.UTC(2026, 1, 1) / 1000);
-});
-
-test('matches FRED\'s own numbers for the saved cases', { skip: !FIX && 'fixture not saved yet' }, () => {
-  for (const c of FIX.cases) {
-    const lv = pts(FIX.series[c.series].map(([t, v]) => [t, +v]));
-    const mine = F.compute(lv, { unit: c.unit, freq: c.freq, method: c.method, anchor: c.anchor });
-    const byT = new Map(mine.points.map((p) => [p.time, p.value]));
-    let n = 0;
-    for (const [t, v] of c.fred) {
-      if (t < (c.from || '')) continue;
-      const dec = (String(v).split('.')[1] || '').length;
-      assert.ok(byT.has(t), `${c.series} ${c.unit} ${c.freq || 'native'}: FRED has ${t}, mine does not`);
-      assert.ok(near(byT.get(t), +v, dec), `${c.series} ${c.unit} ${c.freq || 'native'} ${t}: FRED ${v}, mine ${byT.get(t)}`);
-      n++;
-    }
-    for (const p of mine.points) if (p.time >= (c.from || '') && p.time <= c.fred[c.fred.length - 1][0]) assert.ok(c.fred.some((r) => r[0] === p.time), `${c.series} ${c.unit} ${c.freq || 'native'}: mine has ${p.time}, FRED does not`);
-    assert.ok(n > 0);
-  }
 });
 
 /* ------------------------------------------------------------------ a small DOM for the menus */

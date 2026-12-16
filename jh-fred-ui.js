@@ -20,7 +20,7 @@
   var PRO = /chart-pro\.html/i.test(location.pathname || "");
 
   /* shared choice for this page: unit, frequency ("" = native), roll-up method, index date (day number) */
-  var sel = { unit: "lin", freq: "", method: "avg", indexDay: null };
+  var sel = { unit: "lin", freq: "", method: "avg", indexDay: null }, baseDay = null;
   var PCT = { pch: 1, pc1: 1, pca: 1, cch: 1, cca: 1 }, SIGNED = { chg: 1, ch1: 1, pch: 1, pc1: 1, pca: 1, cch: 1, cca: 1 };
   var ENGINE_LABEL = { price: "Value", dod: "DoD %", wow: "WoW %", mom: "MoM %", qoq: "QoQ %", yoy: "YoY %", yoyd: "Chg from yr ago", pch: "% Chg", chg: "Change", ytd: "YTD %", fromhigh: "From high", fromlow: "From low", vsspy: "vs SPX" };
 
@@ -33,10 +33,12 @@
     if (sel.unit === "idx" && sel.indexDay != null) s.indexTime = sel.indexDay * 86400;
     return s;
   }
+  /* the period the index really rests on (after a roll-up it is the period holding the chosen date) */
+  function noteBase(r) { var p = r && r.points && r.points[0]; baseDay = sel.unit === "idx" && p && p.base_time != null && U() ? U().dayOf(p.base_time) : null; }
   function shortLabel() {
     var fu = U(); if (!fu) return "Value";
     var t = fu.shortLabel(sel.unit);
-    if (sel.unit === "idx" && sel.indexDay != null) t = "Index " + fu.iso(sel.indexDay) + "=100";
+    if (sel.unit === "idx" && sel.indexDay != null) t = "Index " + fu.iso(baseDay != null ? baseDay : sel.indexDay) + "=100";
     return t;
   }
   function fmtNum(v, unit) {
@@ -162,7 +164,7 @@
     TX.change = function (points, mode) {
       if (typeof mode === "string" && mode.indexOf("fu_") === 0) {
         var s = selFor(points); s.unit = mode.slice(3);
-        var r = fu.compute(points, s); lastRes = r; return r.points;
+        var r = fu.compute(points, s); lastRes = r; noteBase(r); return r.points;
       }
       return change.apply(this, arguments);
     };
@@ -268,7 +270,7 @@
       restore(H);
       if (!isDefault()) {
         var pts = points(H); if (pts.length < 2) return;
-        var res = fu.compute(pts, selFor(pts)), unit = sel.unit;
+        var res = fu.compute(pts, selFor(pts)), unit = sel.unit; noteBase(res);
         var hidden = [];
         H.all.forEach(function (x) { if (x.right) { try { x.s.applyOptions({ visible: false }); hidden.push(x.s); } catch (e) {} } });
         var mode = null; try { mode = H.ch.priceScale("right").options().mode; } catch (e) {}
