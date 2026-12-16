@@ -137,3 +137,9 @@ test('switching volume modes keeps the main chart on the same dates', () => {
   assert.match(src, /if \(restore\) restore\(\);\n  \}/);
   assert.match(src, /Date\.now\(\) < \(S\.holdUntil \|\| 0\)\) return;/);
 });
+
+test('the panel keeps every bar date in each mode, so a later-starting buy/sell split cannot shift bars onto other dates', () => {
+  assert.match(src, /S\.as\.setData\(S\.bars\.map\(function \(b\) \{ return \{ time: b\.time \}; \}\)\);/);
+  assert.match(src, /S\.as\.setData\(S\.bars\.map\(function \(b\) \{ return \{ time: b\.time, value: 1 \}; \}\)\);/);
+  assert.match(src, /dates: dts\(S\.chart\), panelDates: dts\(S\.pc\)/);
+});

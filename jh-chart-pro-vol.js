@@ -476,13 +476,15 @@
         return { time: x.time, value: x.value, color: c };
       }));
       S.as.applyOptions({ priceFormat: XFMT, color: AVG, lineStyle: 2 });
-      S.as.setData(rv.map(function (x) { return { time: x.time, value: 1 }; }));
+      S.as.setData(S.bars.map(function (b) { return { time: b.time, value: 1 }; }));   /* every bar's date, so the panel lines up */
     } else if (mode === "bs" || mode === "delta") {
       var parts = S.exact && S.exact.length ? S.exact : bvc(S.bars, 50);
       S.parts = parts;
       parts.forEach(function (x) { S.bsAt[key(x.time)] = x; });
       S.vs.applyOptions({ priceFormat: VOLFMT });
-      S.as.setData(empty);
+      /* the split can start later than the price history (Binance from 2017): blank points keep every bar's date on the
+         panel's time axis, so bar N on the panel is bar N on the main chart */
+      S.as.setData(S.bars.map(function (b) { return { time: b.time }; }));
       if (mode === "bs") {
         S.vs.setData(parts.map(function (x) { return { time: x.time, value: x.vol, color: DN }; }));
         S.bsSeries.setData(parts.map(function (x) { return { time: x.time, value: x.buy, color: UP }; }));
@@ -523,6 +525,7 @@
   setInterval(scan, 600);
   api.setMode = function (m) { if (!MODES.some(function (x) { return x[0] === m; })) return false; mode = m; store("jh-pro-vmode", m); Object.keys(panes).forEach(function (k) { var P = panes[k]; if (P.pc) draw(P); }); return true; };
   function rng(c) { try { var r = c.timeScale().getVisibleLogicalRange(); return r ? [Math.round(r.from * 10) / 10, Math.round(r.to * 10) / 10] : null; } catch (e) { return null; } }
+  function dts(c) { try { var r = c.timeScale().getVisibleRange(); return r ? [key(r.from), key(r.to)] : null; } catch (e) { return null; } }
   api.state = function (p) {
     var S = panes[p == null ? 0 : p];
     if (!S || !S.pc) return null;
@@ -530,6 +533,6 @@
       dark: S.dark ? { points: S.dark.points.length, last: S.dark.last } : null, inst: instOn, cons: S.cons, ys: S.ys || "",
       mode: mode, exact: S.exact ? S.exact.length : 0, parts: S.parts ? S.parts.length : 0, partsEst: S.parts && S.parts.length ? !!S.parts[0].est : null,
       tail: S.bars.slice(-6).map(function (b) { return [key(b.time), volOf(b)]; }), legend: S.leg ? S.leg.textContent : "", width: S.w || null,
-      range: rng(S.chart), panelRange: rng(S.pc) };
+      range: rng(S.chart), panelRange: rng(S.pc), dates: dts(S.chart), panelDates: dts(S.pc) };
   };
 })();

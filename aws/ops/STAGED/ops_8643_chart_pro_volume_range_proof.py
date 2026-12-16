@@ -20,7 +20,7 @@ MODES = ("vol", "rvol", "bs", "delta")
 VOL_JS = """() => { try { const p = (window.State && State.activeChartPane) || 0, st = window.jhProVol && window.jhProVol.state(p);
   if (!st) return {none: true}; const pane = document.querySelector('.jhv-pane'); const r = pane ? pane.getBoundingClientRect() : null;
   return {bars: st.bars, cons: !!st.cons, exact: st.exact, parts: st.parts, est: st.partsEst, mode: st.mode, legend: (st.legend || '').slice(0, 220),
-          range: st.range, panelRange: st.panelRange, top: r ? Math.round(r.top) : null, h: r ? Math.round(r.height) : 0,
+          range: st.range, panelRange: st.panelRange, dates: st.dates, panelDates: st.panelDates, top: r ? Math.round(r.top) : null, h: r ? Math.round(r.height) : 0,
           vh: window.innerHeight, vw: window.innerWidth}; } catch (e) { return {err: String(e).slice(0, 160)}; } }"""
 
 
@@ -61,7 +61,7 @@ def main():
         live = False
         for _ in range(45):
             try:
-                if "panelRange" in fetch(BASE + "/jh-chart-pro-vol.js?t=%d" % (time.time() * 1000)):
+                if "panelDates" in fetch(BASE + "/jh-chart-pro-vol.js?t=%d" % (time.time() * 1000)):
                     live = True
                     break
             except Exception:  # noqa: BLE001
@@ -87,9 +87,9 @@ def main():
                 ev(target, "(m) => window.jhProVol.setMode(m)", mode)
                 time.sleep(1.8)
                 st = ev(target, VOL_JS) or {}
-                r.log("%s %s: range %s, panel %s, legend %s" % (label, mode, st.get("range"), st.get("panelRange"), (st.get("legend") or "")[:160]))
+                r.log("%s %s: range %s, dates %s, panel dates %s, legend %s" % (label, mode, st.get("range"), st.get("dates"), st.get("panelDates"), (st.get("legend") or "")[:160]))
                 check(same(base, st.get("range")), "%s %s: main chart keeps its dates (%s -> %s)" % (label, mode, base, st.get("range")))
-                check(same(st.get("range"), st.get("panelRange")), "%s %s: volume panel lines up with the main chart (%s vs %s)" % (label, mode, st.get("range"), st.get("panelRange")))
+                check(bool(st.get("dates")) and st.get("dates") == st.get("panelDates"), "%s %s: volume panel shows the same dates as the candles (%s vs %s)" % (label, mode, st.get("dates"), st.get("panelDates")))
                 if mode == "bs":
                     check(bool(st.get("est")) != crypto, "%s Buy/Sell: %s" % (label, "exact Binance split" if crypto else "marked as an estimate"))
                 if keep_shots:
