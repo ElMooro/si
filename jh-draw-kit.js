@@ -705,7 +705,7 @@
     "#jhdk-fly .it{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;cursor:pointer}",
     "#jhdk-fly .it:hover{background:#11151a}#jhdk-fly .it.on{color:#39ff14}",
     "#jhdk-fly .it .nm{flex:1}#jhdk-fly .it .st{opacity:.35;display:flex}#jhdk-fly .it .st.on{opacity:1;color:#ffb000}",
-    "#jhdk-bar{display:flex;align-items:center;gap:2px;height:32px;flex:0 0 32px;background:#000;border-top:1px solid #1a1d22;padding:0 6px 0 50px;font:12px 'IBM Plex Mono',monospace;color:#9aa0a6;overflow:hidden}",
+    "#jhdk-bar{display:flex;align-items:center;gap:2px;height:32px;flex:0 0 32px;background:#000;border-top:1px solid #1a1d22;padding:0 64px 0 50px;position:sticky;bottom:0;z-index:30;font:12px 'IBM Plex Mono',monospace;color:#9aa0a6;overflow:hidden}",
     "#jhdk-bar .fv{display:flex;align-items:center;gap:1px;overflow-x:auto;scrollbar-width:none;flex:1;min-width:0}",
     "#jhdk-bar .fv::-webkit-scrollbar{display:none}",
     "#jhdk-bar button{height:26px;min-width:28px;display:flex;align-items:center;justify-content:center;border:0;border-radius:5px;background:transparent;color:#c9ccd1;cursor:pointer;padding:0 4px;font:inherit}",
