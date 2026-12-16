@@ -201,17 +201,17 @@ XRAY TraceId: 1-6b2239e0-012517c11e7d2ed77b2de289	SegmentId: ed132b3539762f6f	Sa
 - `09:45:04` ERR 12-14 01:00:11 [miss] telegram fail: HTTP Error 401: Unauthorized
 - `09:45:04` ERR 12-15 01:00:05 [massive-standin] Massive is off: the warehouse answers alone, what it does not hold is refused here
 - `09:45:04` ERR 12-15 01:00:05 [massive-standin] Massive is off: nothing held for /v2/aggs/grouped/locale/us/market/stocks/<day> - refused here
-- `09:45:04` ERR 12-15 01:00:05 [miss] http_get fail https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/2026-12-14?adjusted=true&apiKey=zvEY_KYYMHoAN0JqY7n2Ze6q0kBuJX_d: HTTP Error 403: Forbidden
+- `09:45:04` ERR 12-15 01:00:05 [miss] http_get fail https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/2026-12-14?adjusted=true&apiKey=REDACTED: HTTP Error 403: Forbidden
 - `09:45:05` ERR 12-16 01:00:05 [massive-standin] Massive is off: the warehouse answers alone, what it does not hold is refused here
 - `09:45:05` ERR 12-16 01:00:05 [massive-standin] Massive is off: nothing held for /v2/aggs/grouped/locale/us/market/stocks/<day> - refused here
-- `09:45:05` ERR 12-16 01:00:05 [miss] http_get fail https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/2026-12-15?adjusted=true&apiKey=zvEY_KYYMHoAN0JqY7n2Ze6q0kBuJX_d: HTTP Error 403: Forbidden
+- `09:45:05` ERR 12-16 01:00:05 [miss] http_get fail https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/2026-12-15?adjusted=true&apiKey=REDACTED: HTTP Error 403: Forbidden
 - `09:45:05` last stream $LATEST]6495927ec4cd414292af3977f67a7a15
 - `09:45:05`   12-16 01:00:04 INIT_START Runtime Version: python:3.12.mainlinev2.v86	Runtime Version ARN: arn:aws:lambda:us-east-1::runtime:9d15a516fef11563a8c452bd8d3fe5a5a120b73013e74783e925235557467534
 - `09:45:05`   12-16 01:00:04 START RequestId: 4cf132da-282a-474f-84dc-5e117a6da38e Version: $LATEST
 - `09:45:05`   12-16 01:00:05 [miss] target_date=2026-12-15  prev_date=2026-12-14
 - `09:45:05`   12-16 01:00:05 [massive-standin] Massive is off: the warehouse answers alone, what it does not hold is refused here
 - `09:45:05`   12-16 01:00:05 [massive-standin] Massive is off: nothing held for /v2/aggs/grouped/locale/us/market/stocks/<day> - refused here
-- `09:45:05`   12-16 01:00:05 [miss] http_get fail https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/2026-12-15?adjusted=true&apiKey=zvEY_KYYMHoAN0JqY7n2Ze6q0kBuJX_d: HTTP Error 403: Forbidden
+- `09:45:05`   12-16 01:00:05 [miss] http_get fail https://api.polygon.io/v2/aggs/grouped/locale/us/market/stocks/2026-12-15?adjusted=true&apiKey=REDACTED: HTTP Error 403: Forbidden
 - `09:45:05`   12-16 01:00:05 [miss] no bars for 2026-12-15 — skipping
 - `09:45:05`   12-16 01:00:05 END RequestId: 4cf132da-282a-474f-84dc-5e117a6da38e
 - `09:45:05`   12-16 01:00:05 REPORT RequestId: 4cf132da-282a-474f-84dc-5e117a6da38e	Duration: 626.13 ms	Billed Duration: 929 ms	Memory Size: 1024 MB	Max Memory Used: 98 MB	Init Duration: 302.14 ms	
