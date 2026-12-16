@@ -186,7 +186,9 @@ test('GO page shows Recent commands and pages; GO commands are remembered when t
   assert.match(page, /\/\^\\\/\[A-Za-z0-9\._\\-\\\/\]\*\$\/\.test\(x\.h\)/, 'only plain site paths become links');
   assert.match(page, /parent\.jhBbGo\.openPage\(a\.getAttribute\("href"\), a\.textContent\)/);
   const js = read('jh-chart-bbgo.js');
-  assert.match(js, /if \(r && r\.ok\) rememberRun\(p\);/);
+  // remembered before the run: a page opened from GO on the chart replaces GO's own window (ops 8033)
+  assert.match(js, /if \(BY\[p\.fn\]\) rememberRun\(p\);\n    var r = runFn\(p\.fn, p\.sym, opts\);/);
+  assert.match(js, /else if \(BY\[p\.fn\]\) \{ try \{ if \(before === null\) localStorage\.removeItem\("jh_go_recent_cmd"\)/);
   assert.match(js, /gk\.src = "\/jh-go-keys\.js\?v=20261216"/);
   assert.match(read('jh-nav-drawer.js'), /gk\.src = "\/jh-go-keys\.js\?v=20261216"/);
 });

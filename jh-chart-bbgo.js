@@ -722,8 +722,13 @@
     if (!p) return { ok: false, err: "Type a ticker or a function (AAPL  ·  AAPL DES  ·  MOST)" };
     if (!p.fn && p.sym && (opts.page || opts.yellow)) p.fn = "GP";
     if (!p.fn) return { ok: false, err: "Type a ticker or a function (AAPL  ·  AAPL DES  ·  MOST)" };
+    /* remember first: a page opened from GO on the chart replaces GO's own window, and its storage goes with it */
+    var before = null;
+    try { before = localStorage.getItem("jh_go_recent_cmd"); } catch (e) {}
+    if (BY[p.fn]) rememberRun(p);
     var r = runFn(p.fn, p.sym, opts);
-    if (r && r.ok) rememberRun(p);
+    if (r && r.ok) { if (!BY[p.fn]) rememberRun(p); }
+    else if (BY[p.fn]) { try { if (before === null) localStorage.removeItem("jh_go_recent_cmd"); else localStorage.setItem("jh_go_recent_cmd", before); } catch (e2) {} }
     return r;
   }
 
