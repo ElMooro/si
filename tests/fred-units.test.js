@@ -1,0 +1,235 @@
+'use strict';
+// Khalid, 2026-12-16 17:36 UTC: "On my main chart right next to the ticker name and time frame add: value, yoy%, and all these in
+// units from the picture (make sure they actually work and they actually transform the data just like in fred chart) and below it
+// add frequency just like in the picture and again make sure they work just like in fred. Add them to both my main chart and second
+// chart". jh-fred-units.js is the math (checked against FRED's own output by ops 8114/8115), jh-fred-ui.js the two menus.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const R = path.join(__dirname, '..');
+const read = (f) => fs.readFileSync(path.join(R, f), 'utf8');
+const F = require(path.join(R, 'jh-fred-units.js'));
+const FIX = (() => { try { return JSON.parse(read('tests/fixtures/fred-units/fred.json')); } catch (e) { return null; } })();
+
+const pts = (rows) => rows.map(([t, v]) => ({ time: t, value: v }));
+const near = (a, b, dec) => Math.abs(a - b) <= 0.5 * Math.pow(10, -dec) + 1e-9;
+
+/* ------------------------------------------------------------------ math */
+test('FRED unit formulas on a quarterly series (n = 4)', () => {
+  const q = pts([['2025-01-01', 100], ['2025-04-01', 102], ['2025-07-01', 101], ['2025-10-01', 104], ['2026-01-01', 110]]);
+  const at = (unit) => F.compute(q, { unit }).points.map((p) => [p.time, +p.value.toFixed(6)]);
+  assert.deepEqual(at('chg').slice(-1), [['2026-01-01', 6]]);
+  assert.deepEqual(at('ch1'), [['2026-01-01', 10]]);
+  assert.deepEqual(at('pch').slice(-1), [['2026-01-01', +((110 / 104 - 1) * 100).toFixed(6)]]);
+  assert.deepEqual(at('pc1'), [['2026-01-01', 10]]);
+  assert.deepEqual(at('pca').slice(-1), [['2026-01-01', +((Math.pow(110 / 104, 4) - 1) * 100).toFixed(6)]]);
+  assert.deepEqual(at('cch').slice(-1), [['2026-01-01', +(Math.log(110 / 104) * 100).toFixed(6)]]);
+  assert.deepEqual(at('cca').slice(-1), [['2026-01-01', +(Math.log(110 / 104) * 400).toFixed(6)]]);
+  const idx = F.compute(q, { unit: 'idx', indexTime: '2025-07-01' }).points;
+  assert.equal(idx[2].value, 100); assert.ok(near(idx[4].value, 110 / 101 * 100, 9));
+  assert.equal(F.compute(q, {}).native.id, 'q');
+});
+
+test('a change needs the period just before it: the day after a holiday and the month after a missed release are left out, like FRED', () => {
+  const d = pts([['2026-06-30', 1], ['2026-07-01', 2], ['2026-07-02', 3], ['2026-07-06', 4], ['2026-07-07', 5]]);
+  assert.deepEqual(F.compute(d, { unit: 'chg' }).points.map((p) => p.time), ['2026-07-01', '2026-07-02', '2026-07-07']);
+  const m = [];
+  for (let y = 2024; y <= 2026; y++) for (let k = 1; k <= 12; k++) if (!(y === 2025 && k === 10)) m.push([y + '-' + String(k).padStart(2, '0') + '-01', 300 + y + k / 10]);
+  const pc1 = F.compute(pts(m), { unit: 'pc1' }).points.map((p) => p.time);
+  assert.ok(!pc1.includes('2026-10-01'), 'no year-ago base for October 2026');
+  assert.ok(pc1.includes('2026-11-01'));
+  const chg = F.compute(pts(m), { unit: 'chg' }).points.map((p) => p.time);
+  assert.ok(!chg.includes('2025-11-01') && chg.includes('2025-12-01'));
+});
+
+test('frequency is rolled up first (average, sum, end of period), then the unit, with periods dated as FRED dates them', () => {
+  const rows = [];
+  for (let d = Date.UTC(2026, 0, 1); d <= Date.UTC(2026, 3, 30); d += 864e5) {
+    const w = new Date(d).getUTCDay(); if (w === 0 || w === 6) continue;
+    rows.push([new Date(d).toISOString().slice(0, 10), new Date(d).getUTCMonth() + 1]);
+  }
+  const avg = F.compute(pts(rows), { freq: 'm' });
+  assert.equal(avg.native.id, 'd');
+  assert.deepEqual(avg.points.map((p) => [p.time, p.value]), [['2026-01-01', 1], ['2026-02-01', 2], ['2026-03-01', 3], ['2026-04-01', 4]]);
+  const sum = F.compute(pts(rows), { freq: 'm', method: 'sum' }).points;
+  assert.equal(sum[0].value, 22); // 22 weekdays in January 2026
+  const wk = F.compute(pts(rows), { freq: 'wef', method: 'eop' }).points;
+  assert.equal(wk[0].time, '2026-01-02'); // weeks end on Friday and carry that date
+  const yoy = F.compute(pts(rows), { unit: 'pch', freq: 'm' }).points;
+  assert.equal(yoy[0].time, '2026-02-01'); assert.ok(near(yoy[0].value, 100, 9)); // January 1 -> February 2: +100%
+  assert.equal(F.compute(pts(rows), { freq: 'm' }).n, 12);
+  assert.equal(F.compute(pts(rows), { freq: 'q' }).points[0].time, '2026-01-01');
+});
+
+test('only lower frequencies are offered, as on FRED', () => {
+  const ids = (nat) => F.choices(nat).map((c) => c.id);
+  assert.deepEqual(ids({ id: 'w', rank: 3 }), ['bwew', 'bwem', 'm', 'q', 'sa', 'a']);
+  assert.deepEqual(ids({ id: 'm', rank: 5 }), ['q', 'sa', 'a']);
+  assert.deepEqual(ids({ id: 'a', rank: 8 }), []);
+  assert.ok(ids({ id: 'd', rank: 1 }).includes('wef'));
+});
+
+test('times stay in the chart\'s own kind (seconds, strings) after a roll-up', () => {
+  const secs = [];
+  for (let i = 0; i < 70; i++) secs.push({ time: Date.UTC(2026, 0, 1) / 1000 + i * 86400, value: i });
+  const out = F.compute(secs, { freq: 'm', partial: 'keep' }).points;
+  assert.equal(typeof out[0].time, 'number');
+  assert.equal(out[1].time, Date.UTC(2026, 1, 1) / 1000);
+});
+
+test('matches FRED\'s own numbers for the saved cases', { skip: !FIX && 'fixture not saved yet' }, () => {
+  for (const c of FIX.cases) {
+    const lv = pts(FIX.series[c.series].map(([t, v]) => [t, +v]));
+    const mine = F.compute(lv, { unit: c.unit, freq: c.freq, method: c.method, anchor: c.anchor });
+    const byT = new Map(mine.points.map((p) => [p.time, p.value]));
+    let n = 0;
+    for (const [t, v] of c.fred) {
+      if (t < (c.from || '')) continue;
+      const dec = (String(v).split('.')[1] || '').length;
+      assert.ok(byT.has(t), `${c.series} ${c.unit} ${c.freq || 'native'}: FRED has ${t}, mine does not`);
+      assert.ok(near(byT.get(t), +v, dec), `${c.series} ${c.unit} ${c.freq || 'native'} ${t}: FRED ${v}, mine ${byT.get(t)}`);
+      n++;
+    }
+    for (const p of mine.points) if (p.time >= (c.from || '') && p.time <= c.fred[c.fred.length - 1][0]) assert.ok(c.fred.some((r) => r[0] === p.time), `${c.series} ${c.unit} ${c.freq || 'native'}: mine has ${p.time}, FRED does not`);
+    assert.ok(n > 0);
+  }
+});
+
+/* ------------------------------------------------------------------ a small DOM for the menus */
+class El {
+  constructor(tag) { this.tagName = String(tag).toUpperCase(); this.children = []; this.parentNode = null; this.style = {}; this.attrs = {}; this._ls = {}; this._html = ''; this._text = ''; this.id = ''; this.type = ''; this.title = ''; this.value = '';
+    const self = this; this.classList = { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, contains(c) { return this._s.has(c); }, toggle(c, on) { if (on === undefined) on = !this._s.has(c); if (on) this._s.add(c); else this._s.delete(c); return on; } };
+    Object.defineProperty(this, 'className', { get() { return [...self.classList._s].join(' '); }, set(v) { self.classList._s = new Set(String(v).split(/\s+/).filter(Boolean)); } }); }
+  setAttribute(k, v) { this.attrs[k] = String(v); } getAttribute(k) { return this.attrs[k] == null ? null : this.attrs[k]; }
+  appendChild(c) { if (c.parentNode) c.parentNode.removeChild(c); c.parentNode = this; this.children.push(c); return c; }
+  insertBefore(c, ref) { if (c.parentNode) c.parentNode.removeChild(c); c.parentNode = this; const i = ref ? this.children.indexOf(ref) : -1; if (i < 0) this.children.push(c); else this.children.splice(i, 0, c); return c; }
+  removeChild(c) { const i = this.children.indexOf(c); if (i >= 0) this.children.splice(i, 1); c.parentNode = null; return c; }
+  remove() { if (this.parentNode) this.parentNode.removeChild(this); }
+  get previousSibling() { const p = this.parentNode; if (!p) return null; const i = p.children.indexOf(this); return i > 0 ? p.children[i - 1] : null; }
+  get nextSibling() { const p = this.parentNode; if (!p) return null; const i = p.children.indexOf(this); return p.children[i + 1] || null; }
+  set innerHTML(h) { this._html = h; this.children.forEach((c) => { c.parentNode = null; }); this.children = []; }
+  get innerHTML() { return this._html; }
+  set textContent(t) { this._text = t; this.children = []; } get textContent() { return this._text; }
+  get isConnected() { let n = this; while (n.parentNode) n = n.parentNode; return n === DOC.documentElement; }
+  addEventListener(t, f) { (this._ls[t] = this._ls[t] || []).push(f); }
+  dispatch(t, extra) { const e = Object.assign({ type: t, target: this, preventDefault() {}, stopPropagation() {} }, extra || {}); (this._ls[t] || []).forEach((f) => f(e)); }
+  contains(n) { while (n) { if (n === this) return true; n = n.parentNode; } return false; }
+  closest() { return null; }
+  getBoundingClientRect() { return { left: 10, top: 10, right: 60, bottom: 24, width: 50, height: 14 }; }
+  get offsetWidth() { return 200; } get offsetHeight() { return 100; }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+  querySelectorAll(sel) { const out = []; const m = sel.match(/^\.([\w-]+)$/); const walk = (n) => { n.children.forEach((c) => { if (m && c.classList.contains(m[1])) out.push(c); walk(c); }); }; walk(this); return out; }
+}
+let DOC;
+function page(extra) {
+  DOC = { documentElement: new El('html'), createElement: (t) => new El(t), addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: (id) => DOC._ids[id] || null, _ids: {} };
+  DOC.head = DOC.documentElement.appendChild(new El('head')); DOC.body = DOC.documentElement.appendChild(new El('body'));
+  const intervals = [], timeouts = [];
+  const ctx = Object.assign({ Math, Date, Object, Array, String, Number, JSON, isFinite, isNaN, Map, Set, Promise, console,
+    document: DOC, location: { pathname: '/chart.html' }, innerWidth: 1200, innerHeight: 800,
+    setInterval: (f) => { intervals.push(f); return intervals.length; }, clearInterval() {}, setTimeout: (f) => { timeouts.push(f); return timeouts.length; }, clearTimeout() {},
+    MutationObserver: class { constructor(cb) { this.cb = cb; } observe() {} }, JHFredUnits: F }, extra || {});
+  ctx.window = ctx; ctx.globalThis = ctx;
+  ctx.flush = () => { let g = 0; while (timeouts.length && g++ < 50) timeouts.shift()(); };
+  return ctx;
+}
+
+test('main chart: Units sits on the ticker line, Frequency under it, and a pick sets a FRED view the engine draws', () => {
+  const calls = [];
+  const TX = { DEF: { yoy: { pct: true } }, change: (p, m) => 'engine:' + m };
+  const ctx = page({ JHChartTransforms: TX, jhSetMode: (m) => { calls.push(m); return true; }, jhGetView: () => ({ mode: calls[calls.length - 1] || 'price' }) });
+  const bars = [];
+  for (let i = 0; i < 400; i++) { const t = Date.UTC(2025, 0, 1) / 1000 + i * 7 * 86400; bars.push({ time: t, close: 100 + i }); }
+  ctx.lastBars = bars;
+  const legend = new El('div'); legend.id = 'legend'; DOC.body.appendChild(legend); DOC._ids.legend = legend;
+  const sym = legend.appendChild(new El('div')); sym.className = 'leg-sym';
+  vm.runInNewContext(read('jh-fred-ui.js'), ctx);
+  // nine FRED units become change modes; the engine's own modes still go to its own code
+  for (const u of ['lin', 'chg', 'ch1', 'pch', 'pc1', 'pca', 'cch', 'cca', 'idx']) assert.ok(TX.DEF['fu_' + u] && TX.DEF['fu_' + u].fred, u);
+  assert.equal(TX.change([], 'yoy'), 'engine:yoy');
+  assert.equal(TX.DEF.fu_pc1.pct, true); assert.equal(TX.DEF.fu_chg.pct, false); assert.equal(TX.DEF.fu_idx.zero, 100);
+  const unit = sym.querySelector('.jhfu-u'); assert.ok(unit, 'Units button on the ticker line');
+  const row = legend.children[1]; assert.ok(row.classList.contains('jhfu-f'), 'Frequency row right under the ticker line');
+  const [ub] = unit.children;
+  assert.match(ub.innerHTML, /^Value/);
+  // pick "Percent Change from Year Ago"
+  ub.dispatch('click');
+  const menu = DOC.body.children.find((c) => c.classList.contains('jhfu-m')); assert.ok(menu, 'menu opens');
+  assert.match(menu.innerHTML, /Percent Change from Year Ago/); assert.match(menu.innerHTML, /Compounded Annual Rate of Change/); assert.match(menu.innerHTML, /Index \(Scale value to 100 for chosen date\)/);
+  const btn = new El('button'); btn.attrs = { 'data-k': 'unit', 'data-v': 'pc1' }; btn.closest = () => btn;
+  menu.dispatch('click', { target: btn });
+  assert.equal(calls.pop(), 'fu_pc1');
+  const out = TX.change(bars.map((b) => ({ time: b.time, value: b.close })), 'fu_pc1');
+  assert.ok(out.length > 300 && near(out[out.length - 1].value, (499 / 447 - 1) * 100, 9), 'year-ago on the weekly grid');
+  // then roll it up to monthly: the mode stays the FRED one and its label says so
+  const fb = row.children[0]; fb.dispatch('click');
+  const menu2 = DOC.body.children.find((c) => c.classList.contains('jhfu-m'));
+  assert.match(menu2.innerHTML, /Weekly, Ending .* \(native\)/); assert.match(menu2.innerHTML, /Monthly/); assert.doesNotMatch(menu2.innerHTML, /Weekly, Ending Friday</);
+  const b2 = new El('button'); b2.attrs = { 'data-k': 'freq', 'data-v': 'm' }; b2.closest = () => b2;
+  menu2.dispatch('click', { target: b2 });
+  assert.equal(calls.pop(), 'fu_pc1');
+  assert.equal(TX.DEF.fu_pc1.label, 'YoY % · Monthly');
+  const mo = TX.change(bars.map((b) => ({ time: b.time, value: b.close })), 'fu_pc1');
+  assert.equal(new Date(mo[0].time * 1000).getUTCDate(), 1, 'monthly periods dated on the 1st');
+  // back to Levels at the native frequency = the plain price view
+  ctx.jhFredUnits.set({ unit: 'lin', freq: '' });
+  assert.equal(calls.pop(), 'price');
+});
+
+test('second chart: hides the price series and draws the transformed line on the same axis, and puts it back for Levels', () => {
+  const made = [];
+  function chart() {
+    const series = [];
+    const ch = { removed: [], priceScale: () => ({ _o: { mode: 1 }, options() { return this._o; }, applyOptions(o) { Object.assign(this._o, o); } }), removeSeries(s) { ch.removed.push(s); } };
+    for (const k of ['addCandlestickSeries', 'addBarSeries', 'addLineSeries', 'addAreaSeries', 'addBaselineSeries', 'addHistogramSeries']) {
+      ch[k] = (o) => { const s = { k, o: o || {}, data: null, vis: true, lines: [], setData(d) { this.data = d; }, applyOptions(x) { if ('visible' in x) this.vis = x.visible; }, createPriceLine(l) { this.lines.push(l); } }; series.push(s); return s; };
+    }
+    ch.series = series; made.push(ch); return ch;
+  }
+  const NativeChart = { createChart: () => chart(), render() {} };
+  const ctx = page({ NativeChart, State: { activeTicker: 'WALCL', activeChartPane: 0 }, location: { pathname: '/chart-pro.html' } });
+  const cont = new El('div'); cont.id = 'tv-container-0'; DOC.body.appendChild(cont);
+  const head = cont.appendChild(new El('div')); head.className = 'native-chart-head';
+  head.appendChild(new El('div')).className = 'nch-sym'; head.appendChild(new El('div')).className = 'nch-meta';
+  ctx.document.querySelectorAll = (sel) => (/tv-container/.test(sel) ? [cont] : []);
+  DOC._ids['tv-container-0'] = cont;
+  vm.runInNewContext('var NativeChart = window.NativeChart, State = window.State;\n' + read('jh-fred-ui.js'), ctx);
+  const el = new El('div'); el.id = 'nch-chart-0'; el.closest = () => cont; cont.appendChild(el);
+  const ch = ctx.NativeChart.createChart(el, {});
+  const main = ch.addCandlestickSeries({}); const ma = ch.addLineSeries({}); const vol = ch.addHistogramSeries({ priceScaleId: 'vol' });
+  const rows = []; for (let i = 0; i < 120; i++) rows.push({ time: new Date(Date.UTC(2024, 0, 3) + i * 7 * 864e5).toISOString().slice(0, 10), open: 1, high: 1, low: 1, close: 100 + i });
+  main.setData(rows); ctx.flush();
+  assert.ok(head.querySelector('.jhfu-u'), 'Units button in the header');
+  ctx.jhFredUnits.set({ unit: 'pc1' });
+  assert.equal(main.vis, false); assert.equal(ma.vis, false); assert.equal(vol.vis, true, 'volume keeps its own scale');
+  const fu = ch.series[ch.series.length - 1];
+  assert.equal(fu.k, 'addLineSeries'); assert.equal(fu.data.length, 120 - 52);
+  assert.ok(near(fu.data[fu.data.length - 1].value, (219 / 167 - 1) * 100, 9));
+  assert.deepEqual(fu.lines.map((l) => l.price), [0]);
+  ctx.jhFredUnits.set({ unit: 'lin', freq: '' });
+  assert.equal(main.vis, true); assert.equal(ma.vis, true); assert.ok(ch.removed.includes(fu));
+});
+
+test('both pages load it: chart.html after the engine, chart-pro through its helper list', () => {
+  const html = read('chart.html');
+  assert.match(html, /<script src="\/jh-fred-units\.js\?v=[^"]+"><\/script><script src="\/jh-fred-ui\.js\?v=[^"]+" defer><\/script>/);
+  assert.match(read('jh-chart-pro-dock.js'), /"jh-fred-ui"/);
+  const eng = read('jh-chart-engine.js');
+  assert.match(eng, /function chgLabel\(m\)/);
+  assert.match(eng, /window\.jhSetMode=function\(m\)\{[^\n]*typeof fredDef==="function"&&fredDef\(m\)/);
+});
+
+test('the engine layer is ledgered on top of the chart tool bars and comes off cleanly', () => {
+  const ledger = require('./helpers/chart-macro-line-preservation.cjs');
+  const crypto = require('node:crypto');
+  const sha = (s) => crypto.createHash('sha256').update(s).digest('hex');
+  const L = require('./fixtures/chart-fred-units/pairs.json');
+  for (const f of ['jh-chart-engine.js', 'chart.html']) {
+    const raw = read(f);
+    assert.equal(sha(raw), L[f].after, f);
+    assert.equal(sha(ledger.peelFredUnits(raw, f)), L[f].before, f);
+  }
+});

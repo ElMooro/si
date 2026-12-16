@@ -48,7 +48,7 @@
   var FREQ_ORDER = ["wef", "weth", "wew", "wetu", "wem", "wesu", "wesa", "bwew", "bwem", "m", "q", "sa", "a"];
   var METHODS = [["avg", "Average"], ["sum", "Sum"], ["eop", "End of Period"]];
   /* Biweekly periods: a period ends on this day (day number since 1970-01-01) and every 14 days from it. Set from FRED by ops 8114. */
-  var BW_ANCHOR = { bwew: 18267 /* Wed 2020-01-08 */, bwem: 18265 /* Mon 2020-01-06 */ };
+  var BW_ANCHOR = { bwew: 18274 /* Wed 2020-01-15 */, bwem: 18272 /* Mon 2020-01-13 */ }; /* ops 8114: matches FRED on WALCL, RESPPALGUONNWW, DGS10 */
 
   /* ---------- time: any chart time <-> day number ---------- */
   function kindOf(t) { return typeof t === "number" ? "sec" : typeof t === "string" ? "str" : t && typeof t === "object" ? "obj" : "sec"; }
@@ -188,13 +188,29 @@
       else if (freq && FREQS[freq]) j = byDay[d - (FREQS[freq][1] === 4 ? 364 : 364)];
       else if (nat.id === "m" || nat.id === "q" || nat.id === "sa" || nat.id === "a") {
         var b = ymd(d); j = byDay[dayFromYmd(b.y - 1, b.m, b.d)];
-        if (j === undefined) j = i - kindN >= 0 && Math.abs(days[i - kindN] - (d - 365)) <= 31 ? i - kindN : undefined;
       } else if (nat.id === "w" || nat.id === "bw" || nat.id === "d") j = byDay[d - 364];
       else if (nat.id === "d7") j = byDay[d - 365];
       else j = undefined;
       out[i] = j;
     }
     return out;
+  }
+  /* the period just before day d on the series' own grid (FRED leaves a change out when that period has no value, e.g. the day
+     after a market holiday or the month after a missed release) */
+  function prevDay(d, nat, freq) {
+    var f = freq && FREQS[freq], a;
+    if (f) {
+      if (f[1] === 3) return d - 7;
+      if (f[1] === 4) return d - 14;
+      a = ymd(d); return dayFromYmd(a.y, a.m - (freq === "m" ? 1 : freq === "q" ? 3 : freq === "sa" ? 6 : 12), a.d);
+    }
+    if (!nat || nat.id === "i") return null;
+    if (nat.id === "d") { var w = weekday(d); return w === 1 ? d - 3 : w === 0 ? d - 2 : d - 1; }
+    if (nat.id === "d7") return d - 1;
+    if (nat.id === "w") return d - 7;
+    if (nat.id === "bw") return d - 14;
+    a = ymd(d);
+    return dayFromYmd(a.y, a.m - (nat.id === "m" ? 1 : nat.id === "q" ? 3 : nat.id === "sa" ? 6 : 12), a.d);
   }
   function transform(points, unit, opts) {
     opts = opts || {};
@@ -214,9 +230,13 @@
       return out;
     }
     var days = pts.map(function (p) { return dayOf(p.time); });
-    var yr = unit === "ch1" || unit === "pc1" ? lagIndex(pts, days, n, opts.native || nativeOf(pts), opts.freq) : null;
+    var natT = opts.native || nativeOf(pts);
+    var yr = unit === "ch1" || unit === "pc1" ? lagIndex(pts, days, n, natT, opts.freq) : null;
+    var byDayT = {}; for (i = 0; i < pts.length; i++) byDayT[days[i]] = i;
     for (i = 0; i < pts.length; i++) {
-      var j = yr ? yr[i] : i - 1;
+      var j;
+      if (yr) j = yr[i];
+      else { var pd = prevDay(days[i], natT, opts.freq); j = pd == null ? i - 1 : byDayT[pd]; }
       if (j == null || j < 0 || j >= i) continue;
       var x = pts[i].value, b = pts[j].value, v = null;
       if (unit === "chg" || unit === "ch1") v = x - b;

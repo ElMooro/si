@@ -36,6 +36,10 @@
   var LIVE = "https://justhodl.ai";
   var TFS = [["1s","1s","1m","1d"],["1m","1m","1m","5d"],["3m","3m","5m","1mo"],["5m","5m","5m","1mo"],["15m","15m","15m","3mo"],["30m","30m","30m","6mo"],["45m","45m","60m","6mo"],["1h","1h","60m","2y"],["2h","2h","60m","2y"],["4h","4h","60m","2y"],["12h","12h","60m","2y"],["1d","D","1d","max"],["2d","2D","1d","max"],["3d","3D","1d","max"],["5d","5D","1d","max"],["1w","W","1wk","max"],["2w","2W","1wk","max"],["1M","M","1mo","max"],["3M","3M","3mo","max"]];
   var CHG = [["price","Price"],["dod","DoD"],["wow","WoW"],["mom","MoM"],["qoq","QoQ"],["yoy","YoY"],["yoyd","Chg from yr ago"],["pch","% Chg"],["chg","Change"],["ytd","YTD"],["fromhigh","From High"],["fromlow","From Low"],["vsspy","vs SPX"],["_rev","Early reversal"],["accel","Momentum accel"],["vel","Velocity"],["updn","Up vs down volume"],["macdh","MACD histogram"],["rsi","RSI 14"],["stretch","Stretch (z-score)"],["vs50","vs 50-bar avg"],["vs200","vs 200-bar avg"]];
+  /* 2026-12-16 Khalid: FRED-style Units and Frequency beside the ticker (jh-fred-ui.js registers them in JHChartTransforms.DEF with
+     fred:true). chgLabel names any change mode, those included; fredDef returns that entry or null. */
+  function fredDef(m){ var TXf=window.JHChartTransforms; return TXf&&TXf.DEF&&TXf.DEF[m]&&TXf.DEF[m].fred?TXf.DEF[m]:null; }
+  function chgLabel(m){ var t=CHG.filter(function(x){return x[0]===m;})[0]; if(t) return t[1]; var fd=fredDef(m); return fd&&fd.label?fd.label:m; }
   var REVM={accel:1,vel:1,updn:1,macdh:1,rsi:1,stretch:1,vs50:1,vs200:1}, REVN={rsi:1,stretch:1,vel:1}, REVH={accel:1,vel:1,updn:1,macdh:1};
   var BARS = { dod:1, wow:5, mom:21, qoq:63, yoy:252 };
   var TABS = ["SPY","QQQ","IWM","AAPL","MSFT","NVDA","AMZN","META","TSLA","XLE","TLT","GLD"];
@@ -316,6 +320,7 @@
     p=Number(p);
     if(!isFinite(p)) return "";
     if(diffMode){ var ap=Math.abs(p); return (p>0?"+":"")+(ap>=1000?fmt(p):ap>=1?p.toFixed(2):ap>=0.01?p.toFixed(4):String(+p.toPrecision(4))); } /* 2026-12-11: short axis labels keep the price axis narrow (was 8 significant digits) */
+    var fdA=mode!=="price"?(typeof fredDef==="function"?fredDef(mode):null):null; if(fdA&&!fdA.pct){ var apA=Math.abs(p), tA=apA>=1000?fmt(p):apA>=1?p.toFixed(2):apA>=0.01?p.toFixed(4):String(+p.toPrecision(4)); return (fdA.signed&&p>0?"+":"")+tA; }
     if(mode!=="price" || comparingOn() || scaleMode===2) return (p>=0?"+":"")+p.toFixed(2)+"%";
     return fmt(p);
   }
@@ -3082,10 +3087,10 @@
     obsDisplay="";
     if(chgMode){
       var cpts=TX&&TX.DEF[mode]?TX.change(d.map(function(b){return {time:b.time,value:b.close};}),mode):(computeChange(d,mode)||[]);
-      var cfmt={type:"custom",formatter:rightPriceFormatter,minMove:0.0001}, clab=(CHG.filter(function(t){return t[0]===mode;})[0]||[0,mode])[1];
+      var cfmt={type:"custom",formatter:rightPriceFormatter,minMove:0.0001}, clab=typeof chgLabel==="function"?chgLabel(mode):(CHG.filter(function(t){return t[0]===mode;})[0]||[0,mode])[1];
       mainSeries=kind==="columns"?chart.addHistogramSeries({priceFormat:cfmt,lastValueVisible:true,priceLineVisible:false}):chart.addLineSeries({color:ACC,lineWidth:2,pointMarkersVisible:cpts.length<=120,pointMarkersRadius:2.5,title:"",priceFormat:cfmt,lastValueVisible:true,priceLineVisible:false});
       mainSeries.setData(cpts.map(function(q){return kind==="columns"?{time:q.time,value:q.value,color:q.value>=0?UP:DN}:{time:q.time,value:q.value};}));series.push(mainSeries);
-      try{mainSeries.createPriceLine({price:0,color:"rgba(128,128,128,.55)",lineWidth:1,lineStyle:2,axisLabelVisible:false});}catch(eZ){}
+      var fdO=(typeof fredDef==="function"?fredDef(mode):null); try{if(!fdO||fdO.zero!=null)mainSeries.createPriceLine({price:fdO?fdO.zero:0,color:"rgba(128,128,128,.55)",lineWidth:1,lineStyle:2,axisLabelVisible:false});}catch(eZ){}
       chart.applyOptions({localization:{priceFormatter:rightPriceFormatter}});
       obsDisplay=clab+" · computed from the plotted source observations · "+cpts.length+" points · periods without an exact comparison base are omitted";
       if(!cpts.length)toast(clab+" needs a comparable earlier period; none exists at this series' frequency");
@@ -3153,6 +3158,7 @@
     var lineKinds={line:1,step:1,points:1,kagi:1,renko:1,linebreak:1,pnf:1,range:1};
     if(mode==="vsspy"&&candleKinds[k]) k="line"; /* relative strength has no honest intrabar open/high/low */
     if(typeof REVM!=="undefined"&&REVM[mode]) k=REVH[mode]?"columns":"line"; /* early-reversal views: bars for pushes, a line for levels; never a moved candle */
+    var fdP=(typeof fredDef==="function"?fredDef(mode):null); if(fdP&&!lineKinds[k]&&k!=="columns") k="line"; /* FRED units/frequency: periods can differ from the bars, so no moved candle */
     if(candleKinds[k]){
       var cb=changeBars(d,pct);
       if(k==="heikin") cb=heikin(cb);
@@ -3170,7 +3176,7 @@
       s=chart.addHistogramSeries({ priceFormat:chgFmt, lastValueVisible:true, priceLineVisible:false });
       s.setData(pct.map(function(q){ return {time:q.time,value:q.value,color:q.color||(q.value>=0?UP:DN)}; }));
     }
-    try{ s.createPriceLine({price:0,color:"rgba(128,128,128,.55)",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}
+    try{ if(!fdP||fdP.zero!=null) s.createPriceLine({price:fdP?fdP.zero:0,color:"rgba(128,128,128,.55)",lineWidth:1,lineStyle:2,axisLabelVisible:false}); }catch(eZ){}
     try{ if(mode==="rsi"){ s.createPriceLine({price:70,color:"rgba(242,54,69,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); s.createPriceLine({price:30,color:"rgba(8,153,129,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); } else if(mode==="stretch"){ s.createPriceLine({price:2,color:"rgba(242,54,69,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); s.createPriceLine({price:-2,color:"rgba(8,153,129,.5)",lineWidth:1,lineStyle:2,axisLabelVisible:true}); } }catch(eRb){}
     if(!lastChgBars.length) lastChgBars=pct.filter(function(q){ return isFinite(q.value); }).map(function(q){ return {time:q.time,high:q.value,low:q.value}; });
     try{ window.jhChangeKind=k; }catch(eW){}
@@ -3724,7 +3730,7 @@
       /* 2026-12-11: compare symbols follow the change mode too (Khalid: percent and yearly percent change on every chart). Each one is
          changed against its own base, the same way as the main series. Absolute-change modes leave them out: a dollar change of two
          different prices on one axis says nothing. */
-      if(mode!=="chg"&&mode!=="yoyd"&&!(typeof REVM!=="undefined"&&REVM[mode])){
+      if(mode!=="chg"&&mode!=="yoyd"&&!(typeof REVM!=="undefined"&&REVM[mode])&&!(function(){var fq=typeof fredDef==="function"?fredDef(mode):null;return fq&&!fq.pct&&!fq.compare;})()){
         for(var cj=0;cj<compare.length;cj++){
           try{
             if(chartId(compare[cj])===chartId(active) || bare(compare[cj])===bare(active)) continue;
@@ -6350,7 +6356,7 @@ else if(o.id==="rvol"){
   function renderTf(){
     var kindLab=(KINDS.filter(function(k){return k[0]===kind;})[0]||KINDS[0])[1];
     var scLab=(SCALES.filter(function(s){return +s[0]===scaleMode;})[0]||SCALES[0])[1];
-    var mdLab=(CHG.filter(function(t){return t[0]===mode;})[0]||CHG[0])[1];
+    var mdLab=(typeof fredDef==="function"?fredDef(mode):null)?(typeof chgLabel==="function"?chgLabel(mode):mode):(CHG.filter(function(t){return t[0]===mode;})[0]||CHG[0])[1];
     if(observationId(active)&&mode==="price")mdLab="Level";
     var TF_FAVS=tfFavs();
     var favOn=TF_FAVS.indexOf(tf)>=0;
@@ -8259,7 +8265,7 @@ else if(o.id==="rvol"){
     if(pin){ bar=lastBars[lastBars.length-1]; ix=lastBars.length-1; time=bar.time; seriesPt=null; }
     var o,h,l,c, cvLab=null, cvVal=null;
     /* 2026-12-13: in a Change view the hovered point is a single value; show it by name and keep the real bar's O H L C beside it */
-    if(seriesPt&&seriesPt.open==null&&seriesPt.value!=null&&typeof mode!=="undefined"&&mode!=="price"&&typeof CHG!=="undefined"){ cvVal=seriesPt.value; cvLab=(CHG.filter(function(t){return t[0]===mode;})[0]||[0,mode])[1]; seriesPt=null; }
+    if(seriesPt&&seriesPt.open==null&&seriesPt.value!=null&&typeof mode!=="undefined"&&mode!=="price"&&typeof CHG!=="undefined"){ cvVal=seriesPt.value; cvLab=typeof chgLabel==="function"?chgLabel(mode):(CHG.filter(function(t){return t[0]===mode;})[0]||[0,mode])[1]; seriesPt=null; }
     if(seriesPt){
       o=seriesPt.open!=null?seriesPt.open:seriesPt.value;
       h=seriesPt.high!=null?seriesPt.high:seriesPt.value;
@@ -8876,7 +8882,7 @@ else if(o.id==="rvol"){
   window.jhReversalSummary=function(){ var r=reversalScan(lastBars); return r?{text:reversalSummary(r),latest:r.latest,stats:r.stats,events:r.events.slice(-12)}:null; };
   window.jhSetKind=function(k){ if(!k) return; kind=k; renderTf(); if(lastBars.length) paint(lastBars); saveLay(); };
   window.jhSetTool=function(t){ if(!allTools().some(function(x){ return x[0]===t; })) return false; tool=t; pending=null; try{ closeFly(); }catch(e){} renderRail(); return true; };
-  window.jhSetMode=function(m){ if(m==="_rev"||!CHG.some(function(t){return t[0]===m;})) return false; mode=m; renderTf(); if(lastBars.length) paint(lastBars); return true; };
+  window.jhSetMode=function(m){ if(m==="_rev"||(!CHG.some(function(t){return t[0]===m;})&&!(typeof fredDef==="function"&&fredDef(m)))) return false; mode=m; renderTf(); if(lastBars.length) paint(lastBars); return true; };
   window.jhGetView=function(){ return {symbol:active,tf:tf,kind:kind,mode:mode,scale:scaleMode}; };
   /* watchlist quotes for symbols the warehouse quote endpoint cannot price: the same bar resolver the chart draws with (2026-10-06) */
   window.jhKlines=function(sym,tfId){ return klines(String(sym||""), tfId||"1d", true); };
