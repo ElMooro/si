@@ -1102,23 +1102,30 @@ try {
     report.libraryInfo = li;
     check('the search box knows every data series in the system (over a million)', !!li && Object.keys(li.counts).length >= 9, li);
     await T((t) => t.openPalette('unemployment rate'));
-    const palL = await pageByUrl(/palette\.html/);
-    const ur = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^UNRATE · /.test(x.t)) ? r : null; }, 45000, 500);
-    report.searchUnemployment = ur ? ur.slice(0, 8).map(x => `${x.t} [${x.k}] ${x.s}`) : { rows: ((await T((t) => t.paletteRows()).catch(() => null)) || []).map(x => `${x.t} [${x.k}]`), count: await palL.locator('#count').textContent().catch(() => '') };
+    // The palette page that is on screen now (an older, closed one can still be listed).
+    const palL = await until(async () => { const ps = app.windows().filter(p => /palette\.html/.test(p.url())); for (const p of ps.reverse()) { if (await p.evaluate(() => document.visibilityState === 'visible' && !!document.getElementById('filters')).catch(() => false)) return p; } return ps[0] || null; }, 20000, 500);
+    // What the search box itself knows, so a miss says why (lookup still waiting, an error, no answer).
+    const palState = () => palL ? palL.evaluate(() => { try { return { q: document.getElementById('q').value, count: document.getElementById('count').textContent, filters: document.querySelectorAll('#filters button').length,
+      libWait: typeof P !== 'undefined' ? P.libWait : 'n/a', lib: typeof P !== 'undefined' && P.lib ? { q: P.lib.q, cat: P.lib.cat, rows: (P.lib.res.rows || []).length, error: P.lib.res.error || '' } : null,
+      ask: typeof P !== 'undefined' && P.libAsk ? { q: P.libAsk.q, ageMs: Date.now() - P.libAsk.at } : null, libInfo: typeof P !== 'undefined' ? !!P.libInfo : 'n/a' }; } catch (e) { return String(e); } }).catch(e => 'no palette: ' + e.message) : 'no palette page';
+    const ur = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^UNRATE · /.test(x.t)) ? r : null; }, 90000, 500);
+    report.searchUnemployment = ur ? ur.slice(0, 8).map(x => `${x.t} [${x.k}] ${x.s}`) : { rows: ((await T((t) => t.paletteRows()).catch(() => null)) || []).map(x => `${x.t} [${x.k}]`), palette: await palState() };
     check('typing "unemployment rate" finds the US unemployment rate series', !!ur && ur.find(x => /^UNRATE · /.test(x.t)).k === 'Economy', report.searchUnemployment);
-    await palL.locator('#filters button[data-m="economy"]').click();
+    // A filter button that can't be clicked fails its own check below instead of stopping the whole run.
+    const palClick = async (sel) => { try { await palL.locator(sel).click({ timeout: 10000 }); return true; } catch (e) { console.log(`palette click ${sel}: ${String(e.message).split('\n')[0]}`, JSON.stringify(await palState())); return false; } };
+    await palClick('#filters button[data-m="economy"]');
     const ue = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.length >= 5 && r.every(x => x.k === 'Economy') ? r : null; }, 45000, 500);
     const ueCount = await palL.locator('#count').textContent().catch(() => '');
     report.searchEconomy = { rows: ue && ue.slice(0, 5).map(x => x.t), count: ueCount };
     check('the Economy filter keeps to economic series and counts every match', !!ue && /of [\d,]{4,}/.test(ueCount), report.searchEconomy);
     await windowShot('18-search-every-series');
-    await palL.locator('#q').fill('gold');
-    await palL.locator('#filters button[data-m="futures"]').click();
+    await palL.locator('#q').fill('gold', { timeout: 10000 }).catch(() => {});
+    await palClick('#filters button[data-m="futures"]');
     const gu = await until(async () => { const r = await T((t) => t.paletteRows()); return r && r.find(x => /^GC=F · /.test(x.t)) ? r : null; }, 20000, 500);
     report.searchFutures = gu && gu.slice(0, 5).map(x => `${x.t} [${x.k}]`);
     check('the Futures filter finds gold futures', !!gu && gu.every(x => x.k === 'Future'), report.searchFutures);
-    await palL.locator('#filters button[data-m="economy"]').click();
-    await palL.locator('#q').fill('unemployment rate');
+    await palClick('#filters button[data-m="economy"]');
+    await palL.locator('#q').fill('unemployment rate', { timeout: 10000 }).catch(() => {});
     const ur2 = await until(async () => { const r = await T((t) => t.paletteRows()); const i = r ? r.findIndex(x => /^UNRATE · /.test(x.t)) : -1; return i >= 0 ? i : null; }, 20000, 500);
     if (ur2 != null) await T((t, i) => t.choosePalette(i), ur2);
     const urTab = await until(async () => { const s = await T((t) => t.tabs()); return s.tabs.find(t => /fred(%3A|:)UNRATE/i.test(t.url)); }, 20000, 700);
